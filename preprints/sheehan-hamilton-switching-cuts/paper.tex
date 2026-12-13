@@ -57,11 +57,13 @@ occur as exact crossing sets. For eight edges, a second Hamilton cycle
 using two, four or eight crossings exists if a singleton support graph
 or its complement on either shore lacks a perfect matching. The same
 conclusion holds without the support hypothesis when one shore has at most
-five vertices. The proofs permit coincident cut endpoints.
+ten vertices. The proofs permit coincident cut endpoints.
 
 We formalize these results in Lean~4. The eight-cut support argument
 reduces the graph problem to thirteen finite cases. The kernel checks
-each refutation by reverse unit propagation. We also prove marked
+each refutation by reverse unit propagation. For the short-shore result
+we instead certify local path covers and their consequences for parity
+on a shore of arbitrary size. We also prove marked
 switching results for four-edge cuts and a criterion for simultaneous
 rectangle switches. Finally, for every $k\ge 1$, a single $4$-connected
 quartic graph on $40k$ vertices has at least $7^k$ Hamilton cycles for
@@ -485,13 +487,19 @@ Applying it to the graph reduction proves Theorem~\ref{thm:eight-support}
 
 \subsection{Short shores without a support assumption}
 \begin{theorem}\label{thm:short}
-In the same eight-cut setting, if one blue cycle has at most five vertices,
+In the same eight-cut setting, if one blue cycle has at most ten vertices,
 a second Hamilton cycle uses two, four or eight cut edges, regardless of
 the two support graphs.
 \end{theorem}
 \begin{proof}
-Suppose $|X|\le 5$. The four red paths on $X$ have $|X|-4$ internal
-edges altogether. We pair up these paths so that \emph{every} choice of
+Take $X$ to be the short shore and suppose there is no such second
+cycle. We use the parity and splicing constraints above without imposing
+a matching condition (\lean{Sheehan.EightCutShort.second\_of\_no\_shore}).
+The four red paths on $X$ have $n-4$ internal edges altogether, where
+$n=|X|$. In particular $n\ge 4$.
+
+\emph{The square and pentagon.}
+For $n\le 5$ we pair up these paths so that \emph{every} choice of
 one end from each path in a pair gives a blue edge. Two ends of a
 singleton stand for distinct labels at the same vertex.
 
@@ -518,8 +526,95 @@ four-crossing splice
 (\lean{Sheehan.EightCutShort.supported\_split\_forbidden}).
 But $A_Y(P)=1$ forces at least one of the four completions to be odd.
 Lean checks this implication for all 256 coordinate words and all three
-pairings of the four paths. This proves the claim
-(\lean{Sheehan.eightCut\_short\_shore\_headline}).
+pairings of the four paths (\lean{Sheehan.EightCutShort.small}).
+
+\emph{A local certificate for $6\le n\le 10$.}
+Number the vertices of the blue cycle from $0$ to $n-1$ in cyclic order.
+Simplicity puts the red edges in a set $F$ of $n-4$ diagonals.
+Assign labels $0,\ldots,7$ to the ends of the four red paths in pairs
+according to $P$. The number of labels at $v$ is $2-\deg_F(v)$.
+Consequently any two such assignments are related by a permutation
+preserving $P$. Indeed, match the labels at each vertex bijectively.
+Connectivity along the same red paths forces mates to go to mates
+(\lean{Sheehan.EightCutCensus.align}). This also covers singleton paths.
+
+Index the matchings from zero by recursively pairing the least unused
+label with each other unused label in increasing order. For each of the
+following five sets of indices, at least one indexed completion $M$
+satisfies $A_Y(M)=1$.
+\[
+ \{0\},\quad \{15,30\},\quad \{16,17,31,32\},\quad
+ \{4,5,7,8\},\quad \{19,20,21,34,35,36\}.
+\]
+Indeed, index zero gives $P$, and for each displayed set the
+corresponding rows of $K$ sum to the row of $P$ over $\Ftwo$.
+Lean checks the required implication directly on all 256 coordinate
+words, testing each set whenever the entry at $P$ is one.
+Permuting the coordinates of $x_Y$ by the label bijection preserves
+connectivity and fixes $P$, so this test applies after our choice of
+labels (\lean{Sheehan.EightCutCensus.odd\_row}).
+
+The certificate chooses one set and forces $A_Y(M)=0$ for every member.
+To force $y_{ij|kl}=0$ on $Y$, exhibit a spanning two-cover on $X$
+realizing the artificial pairing on block $ij$ or block $kl$. A nonzero
+split on $Y$ gives a different pairing on that block and thus a
+four-crossing splice (\lean{Sheehan.EightCutCensus.split\_zero}).
+There are two ways to finish.
+\begin{itemize}
+\item Force $y_{ij|kl}=0$ and exhibit singleton supports on $X$ for
+$e_i,e_j$. Then $s_i=s_j=0$ on $Y$ and the pair identity gives $A_Y(M)=0$.
+\item Force all three splits to vanish. Sum the three pair identities
+with $i$ fixed. The four singleton bits sum to zero, leaving $A_Y(M)=0$
+(\lean{Sheehan.EightCutCensus.three\_splits}).
+\end{itemize}
+
+Usually a blue edge between different red paths certifies a singleton
+support by deletion. Four of the ten-vertex certificates instead give
+the spanning path and all three complementary paths explicitly
+(\lean{Sheehan.EightCutCensus.partition\_sound}). For example, take the
+red path $(4,1,6,3,0,5,8)$ and isolated vertices $2,7,9$, with port
+positions $(2,2,7,7,4,8,9,9)$ in label order. Completions $15$ and $30$
+pair the labels at $2$ with those at $7$ in the two possible ways,
+retaining $45$ and $67$. Either pair between $2$ and $7$ is supported by
+\[
+ (2,1,0,9,8,5,4,3,6,7),\qquad
+ \text{with complement }(2,3,0,5,6,1,4),\ (7,8),\ (9).
+\]
+The two paths $(4,5,0,1,2,3,6,7,8)$ and $(9)$ realize $45|67$.
+Thus the first rule excludes both completions.
+
+\emph{Exhaustion.}
+Choose a cyclic numbering maximizing
+$\sum_{(i,j)\in F}2^{n^2-ni-j}$, writing $i<j$ for each diagonal
+(\lean{Sheehan.EightCutCensus.maximal\_frame}). Branch on taking or
+skipping each successive diagonal. If a rotation or reflection of the
+selected diagonals alone scores higher than the current score plus the
+weights of all remaining candidates, no extension is maximal. Once
+$n-4$ diagonals are selected the remaining allowance is zero. Other
+branches end when too few diagonals remain, a degree exceeds two, or a
+nonempty union of completed red components has all degrees two. The
+last case would have no path to a label.
+
+Every remaining leaf supplies the local certificate above. Lean checks
+the walks against the actual edges, the prescribed endpoints, the degree
+deficits and coverage of every vertex
+(\lean{Sheehan.EightCutCensus.verify\_sound}). The counts below describe
+the proof trees. Their coverage follows from checking both children at
+each branch (\lean{Sheehan.EightCutCensus.check\_sound},
+\lean{Sheehan.EightCutCensus.exhaustive}).
+\[
+\begin{array}{r|rrrrr}
+ n & 6 & 7 & 8 & 9 & 10 \\ \hline
+ \text{Path certificates} & 6 & 29 & 242 & 2{,}273 & 25{,}325 \\
+ \text{Improving symmetries} & 15 & 70 & 439 & 3{,}323 & 31{,}816 \\
+ \text{Too few candidates} & 3 & 13 & 100 & 942 & 11{,}310 \\
+ \text{Excess degrees} & 0 & 2 & 13 & 269 & 6{,}156 \\
+ \text{Closed components} & 0 & 1 & 16 & 187 & 2{,}759
+\end{array}
+\]
+This contradicts the assumed absence of a second cycle for each size
+through ten (\lean{Sheehan.EightCutCensus.no\_short\_shore}). Exchanging
+shores gives \lean{Sheehan.eightCut\_short\_shore\_headline}.
 \end{proof}
 
 \section{Exponential weak-domination obstructions and preserved finite certificates}\label{sec:weakdom}
@@ -638,11 +733,11 @@ including private ones. The allowed axioms are \lean{propext},
 for the build, replay and audit results, and
 \path{lean/docs/sheehan-hamilton-switching-cuts.md} for the proof map.
 
-The dossier reports an additional support-free census of shores through
-order twelve in \path{sheehan-eight-short-side.md}. Theorem~\ref{thm:short}
-treats orders four and five. The remaining orders six through twelve are outside
-the present short-shore proof. In particular, no lower bound of thirteen
-on the shore orders in a counterexample follows from this formalization.
+Theorem~\ref{thm:short} forces both shores of a counterexample to have at
+least eleven vertices. The dossier reports a census through order twelve
+in \path{sheehan-eight-short-side.md}. Orders eleven and twelve remain
+outside the present proof. The unrestricted eight-cut case and Sheehan's
+conjecture remain open.
 
 \begin{thebibliography}{9}
 

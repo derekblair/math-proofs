@@ -10,7 +10,7 @@ Let a Hamilton cycle `R` in a finite simple 4-regular graph have two complementa
 |---|---|
 | Six cut edges | [`Sheehan.sixCut_twoCycle_headline`](../MathProofs/Sheehan/Main.lean) gives another Hamilton cycle using all six, or at least nine distinct pairs that each occur as the exact cut set of a Hamilton cycle. |
 | Eight cut edges and at least one of the two singleton support graphs or their complements lacks a perfect matching | [`Sheehan.eightCut_support_headline`](../MathProofs/Sheehan/Main.lean) gives a second Hamilton cycle using exactly two, four or eight cut edges. The theorem has no extra certificate hypothesis. |
-| Eight cut edges and either shore has at most five vertices | [`Sheehan.eightCut_short_shore_headline`](../MathProofs/Sheehan/Main.lean) gives the same conclusion for every support graph and any size of the opposite shore. |
+| Eight cut edges and either shore has at most ten vertices | [`Sheehan.eightCut_short_shore_headline`](../MathProofs/Sheehan/Main.lean) gives the same conclusion for every support graph and any size of the opposite shore. |
 
 A singleton support edge joins two labels if the shore has a spanning path with those endpoints whose unused internal edges form a spanning three-path cover on the other six labels. A single vertex can form a path with two labels. The complement is taken on the 28 unordered pairs of distinct labels. A path with an arbitrary unused edge set does not suffice for this definition.
 
@@ -25,6 +25,26 @@ A singleton support edge joins two labels if the shore has a spanning path with 
 ## Direct proof for four or five vertices
 
 [`eightCut_to_parity_data`](../MathProofs/Sheehan/EightCutParity.lean) separates the parity and splicing constraints from the extra assumption about a missing matching. [EightCutShort](../MathProofs/Sheehan/EightCutShort.lean) retains the actual short shore. The four red paths can be grouped in pairs so that every choice of one end from each path in a pair gives a blue edge. In a square take opposite edges. In a pentagon pair the sole red chord with the singleton at the common blue neighbor of its ends. The other two singletons are adjacent. Removing a blue joining edge proves singleton support. Adding two such edges to the red paths at the opposite ends realizes the two-cover. The lemma `supported_split_forbidden` shows that any completion containing those two pairs must have even parity on the opposite shore in a counterexample. But the reference parity is odd. The kernel checks all 256 profile words for each pairing of the four vertices and shows that one of four completions has odd parity.
+
+## Exhaustive proof for six through ten vertices
+
+[EightCutShort.Shore](../MathProofs/Sheehan/EightCutShort.lean) packages the actual internal graph, its red four-path cover, the complementary blue Hamilton cycle, and their links to the parity data. The reduction `second_of_no_shore` only assumes the absence of another Hamilton cycle using two, four or eight cut edges. A six-crossing cycle is allowed.
+
+1. [Frame](../MathProofs/Sheehan/EightCutCensus/Frame.lean) numbers the vertices in blue cyclic order. Simplicity makes the `n − 4` red edges a sublist of the diagonals. [Symmetry](../MathProofs/Sheehan/EightCutCensus/Symmetry.lean) chooses a numbering maximizing a sum of positive diagonal weights. A rotation or reflection of a partial choice can already beat the score of every extension in the current numbering. Such a branch cannot contain the maximizer.
+2. [Paths](../MathProofs/Sheehan/EightCutCensus/Paths.lean) checks the edges of walks, endpoint labels, vertex degrees and spanning condition. The lemma `align` matches labels vertex by vertex. Connectivity along the fixed red paths forces the resulting permutation to preserve the reference matching `P = 01|23|45|67`. This handles two labels at one vertex.
+3. [Closure](../MathProofs/Sheehan/EightCutCensus/Closure.lean) proves `odd_row`. The opposite shore has odd closure parity at `P`. In any labelling preserving `P`, each of five lists of completions contains at least one with odd closure parity. This follows by checking all 256 words for the matching-connectivity profile.
+4. [Certificate](../MathProofs/Sheehan/EightCutCensus/Certificate.lean) chooses one list and rules out every member. A two-cover on the short shore realizing the artificial pairing on either block forces the opposite split bit to vanish. If two singleton bits for that split also vanish, the pair identity rules out odd parity. Alternatively, three vanishing splits suffice by summing the pair identities. Singleton support is proved by deleting a blue edge joining different red paths or by [an explicit edge partition](../MathProofs/Sheehan/EightCutCensus/Literal.lean). Four ten-vertex certificates use the latter method.
+5. [Search](../MathProofs/Sheehan/EightCutCensus/Search.lean) proves that both choices at each fork cover the parent state. Other leaves check a length bound, excess degree, closed component or improving symmetry. The following counts describe the checked proof trees. Coverage does not depend on the counts or on uniqueness of representatives.
+
+| Shore order | Path certificates | Better symmetry | Too few diagonals | Excess degree | Closed component |
+|---:|---:|---:|---:|---:|---:|
+| [6](../MathProofs/Sheehan/EightCutCensus/Order6.lean) | 6 | 15 | 3 | 0 | 0 |
+| [7](../MathProofs/Sheehan/EightCutCensus/Order7.lean) | 29 | 70 | 13 | 2 | 1 |
+| [8](../MathProofs/Sheehan/EightCutCensus/Order8.lean) | 242 | 439 | 100 | 13 | 16 |
+| [9](../MathProofs/Sheehan/EightCutCensus/Order9.lean) | 2,273 | 3,323 | 942 | 269 | 187 |
+| [10](../MathProofs/Sheehan/EightCutCensus/Order10.lean) | 25,325 | 31,816 | 11,310 | 6,156 | 2,759 |
+
+For a small worked proof, start with `Order6`. For the larger sizes, [Packed](../MathProofs/Sheehan/EightCutCensus/Packed.lean) decodes hexadecimal numbers into the same walk and split witnesses. The checker validates the resulting data. [Order10](../MathProofs/Sheehan/EightCutCensus/Order10.lean) joins 47 [subtrees](../MathProofs/Sheehan/EightCutCensus/Ten/) with the remaining smaller branches. [Result](../MathProofs/Sheehan/EightCutCensus/Result.lean) applies `no_short_shore` to the graph reduction. [Main](../MathProofs/Sheehan/Main.lean) allows either orientation of the cut. The theorem has no hypothesis about a search, a solver, the other shore's order or either support graph.
 
 ## Other theorem families
 
@@ -42,4 +62,4 @@ A singleton support edge joins two labels if the shore has a spanning path with 
 
 ## Limits and evidence
 
-The [dossier](../../research/reports/2026-11-29-sheehan-three-cut/) also reports a support-free eight-cut result for a shore of order at most twelve. Orders six through twelve remain outside the proof without a support assumption. The general lift of arbitrary quartic skeletons and the proof that the fixture enumeration accounts for every Hamilton cycle retaining a fixed rim matching are also outside the formalization. Neither the unrestricted eight-cut case nor Sheehan's conjecture follows. The [preprint](../../preprints/sheehan-hamilton-switching-cuts/paper.pdf) and [verification receipt](../../VERIFY-149.md) record the claims and checks.
+The [dossier](../../research/reports/2026-11-29-sheehan-three-cut/) also reports a support-free eight-cut result for a shore of order at most twelve. The support-free proof here leaves orders eleven and twelve open. In particular, the new lower bound on each shore of a counterexample is eleven. The general lift of arbitrary quartic skeletons and the proof that the fixture enumeration accounts for every Hamilton cycle retaining a fixed rim matching are also outside the formalization. Neither the unrestricted eight-cut case nor Sheehan's conjecture follows. The [preprint](../../preprints/sheehan-hamilton-switching-cuts/paper.pdf) and [verification receipt](../../VERIFY-149.md) record the claims and checks.

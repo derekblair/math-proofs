@@ -8,9 +8,11 @@ Suppose the edges left after removing a Hamilton cycle from a finite simple 4-re
 |---|---|
 | Six | Another Hamilton cycle uses all six, or at least nine distinct pairs are realized as exact crossing sets. |
 | Eight | Another Hamilton cycle uses two, four or eight if either singleton support graph or either of their complements has no perfect matching. |
-| Eight, with a shore of order at most five | The same conclusion holds without any support hypothesis. The other shore can have any size. |
+| Eight, with a shore of order at most ten | The same conclusion holds without any support hypothesis. The other shore can have any size. |
 
 A singleton support edge requires a spanning path on the shore **and** a complementary three-path cover on the other six labels. The support theorem includes a kernel proof that the parity model is empty. Its 13 cases use reverse unit propagation with initial clauses derived from the graph constraints. Neither a solver result nor a certificate-validity assumption appears in the graph theorem.
+
+For the short-shore theorem the square and pentagon have a direct proof. For sizes six through ten, Lean checks [branching proofs over the possible red diagonals](../../lean/MathProofs/Sheehan/EightCutCensus/Search.lean) with 27,875 local path certificates. Section 6.3 gives a ten-vertex example. Each certificate forces a contradiction on the other shore using parity and actual path covers.
 
 The paper also treats spanning-tree and Hamilton-decomposition parity, marked four-cut switching and alternating rectangles. For every positive `k` the explicit four-vertex-connected quartic graph on `40k` vertices has a family of `7^k` distinct Hamilton cycles, each failing the weak blue-domination criterion. The 22-vertex locked-matching example has a separate connectivity certificate.
 
@@ -30,16 +32,16 @@ import Mathproofs.Combinatorics.SheehanFixtureConnectivity
 #check SheehanBothFixedMatchings.fixture_fourVertexConnected
 ```
 
-The [dossier](../../research/reports/2026-11-29-sheehan-three-cut/) reports a support-free census through order twelve. The short-shore argument here covers orders four and five. Orders six through twelve, a lift for arbitrary quartic skeletons, and the full graph interpretation of the fixed-matching enumeration are outside the formalization. The unrestricted eight-cut case and Sheehan's conjecture remain open.
+The [dossier](../../research/reports/2026-11-29-sheehan-three-cut/) reports a support-free census through order twelve. The short-shore theorem covers orders four through ten. Orders eleven and twelve, a lift for arbitrary quartic skeletons, and the full graph interpretation of the fixed-matching enumeration are outside the formalization. The unrestricted eight-cut case and Sheehan's conjecture remain open.
 
 ## Reproducing the paper
 
-In this directory, run `pdflatex -no-shell-escape -halt-on-error -interaction=nonstopmode paper.tex` three times. The [receipt](../../VERIFY-149.md) records the image, timestamp settings, and Lean commands. The PDF has nine pages.
+In this directory, run `pdflatex -no-shell-escape -halt-on-error -interaction=nonstopmode paper.tex` three times. The [receipt](../../VERIFY-149.md) records the image, timestamp settings, and Lean commands. The PDF has eleven pages.
 
 | Artifact | SHA-256 |
 |---|---|
-| `paper.tex` | `2db2e1a6bcb63d605987e90b4d6cc1f37ec781964f00c04115c8c2df3ee9c7b3` |
-| `paper.pdf` | `55be9bf4ded1860e6125b445658ab9f3a67d56ee4323f6151a7855e43791d0c9` |
+| `paper.tex` | `f61840a3cda2330d8f3de35a6a88ffc5372a5c761e4a70ef4f70d125972466cc` |
+| `paper.pdf` | `f46e0be847fecd41dfd72cba22d798a4283fac72e3700b4a37b6028cce17024e` |
 
 ## Citation
 
