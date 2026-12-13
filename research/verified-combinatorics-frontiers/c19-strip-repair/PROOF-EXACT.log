@@ -1,0 +1,14 @@
+verified 72 covers; 176 saturated masks; 111 forbidden fibers
+integer bound at coordinate (0, 0) sign -1 rational -17 / 6 rounded -2
+integer bound at coordinate (0, 1) sign -1 rational -6 / 2 rounded -3
+integer bound at coordinate (0, 2) sign -1 rational -17 / 6 rounded -2
+integer bound at coordinate (0, 3) sign -1 rational -24 / 8 rounded -3
+integer bound at coordinate (0, 4) sign -1 rational -39 / 14 rounded -2
+integer bound at coordinate (0, 5) sign 1 rational 6 / 4 rounded 2
+integer bound at coordinate (0, 5) sign -1 rational -56 / 20 rounded -2
+integer bound at coordinate (0, 6) sign 1 rational 14 / 28 rounded 1
+integer bound at coordinate (0, 6) sign -1 rational -11 / 8 rounded -1
+integer bound at coordinate (0, 10) sign -1 rational -28 / 11 rounded -2
+integer bound at coordinate (0, 11) sign 1 rational 7 / 3 rounded 3
+exact final contradiction: 0 >= 8 / 8
+projected target 201 impossible; exact wide repair optimum 200
