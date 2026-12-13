@@ -64,3 +64,5 @@ import Mathproofs.MatrixExponent
 import MathProofs.FiveCycleRamsey.Main
 -- Erdos #940 ordered r-full progression lower bound (r >= 4 coprime, r >= 5 general)
 import MathProofs.Erdos940.Main
+-- C19 40-anchor wide strip repair exact optimum (local 200, total 235)
+import MathProofs.C19StripRepair.Main
