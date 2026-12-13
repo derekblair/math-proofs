@@ -82,8 +82,8 @@ theorem statement8_iff_remaining : Statement 8 ↔ Remaining8 := by
 /-- **Unconditional Tokushige's problem at `k = 8` (`n = 25`).**
 Every 25 words in `𝔽₃²⁵` admit a word `w ∈ 𝔽₃²⁵` with `g(uᵢ, w) < i` for all `i = 1, …, 25`. -/
 theorem statement8 : Statement 8 :=
-  statement_of_walkK (k := 8) (by decide) goodTree8 goodTree8_valid goodTree8_certified
-    badShapes8 allPartsCovered8 res8 badShapes8_covered res8_solvable
+  statement_of_walkK_tree (k := 8) (by decide) goodTree8 goodTree8_valid goodTree8_certified
+    badTree8 badTree8_valid allPartsCovered8 res8 badTree8_covered res8_solvable
 
 /-- **`Remaining8` is completely discharged by `statement8`.** -/
 theorem remaining8_proved : Remaining8 :=

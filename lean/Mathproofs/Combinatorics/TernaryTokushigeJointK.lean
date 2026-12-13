@@ -1034,6 +1034,246 @@ theorem jointBankFactsK_of_allOK {stride w s : Nat} (hs : 1 ≤ stride)
       · exact hneg_lift d δ h0 hxs3
     exact ⟨hmem, hs3, hvalid, hvalidS3⟩
 
+/-- Memory-bounded chunked kernel check for large 2D banks (`s ≥ 21`): verifies a subset `fdChunk`
+of `fundDomain s` and confirms that every bank index in `bankIdxs` is produced by `fdChunk`. -/
+def jointBankChunkOK (stride w s : Nat) (bank bankS3 : List Nat)
+    (fdChunk : List ColorCounts) (bankIdxs : List Nat) : Bool :=
+  let m := balanced0 s
+  if s % 3 = 0 then
+    let pairs := fdChunk.map fun h =>
+      let d1 := jointDistFast stride w m h
+      let d2 := jointDistFast stride w m (negCounts h)
+      (d1, d2)
+    let allD := pairs.flatMap fun p => [p.1, p.2]
+    pairs.all (fun p => bank.contains p.1 && bank.contains p.2 &&
+      (bankS3.contains p.1 || bankS3.contains p.2)) &&
+    bankIdxs.all (fun i => allD.contains (bank.getD i 0))
+  else
+    let groups := fdChunk.map fun (a, b, c) => (orb6 a b c).map (jointDistFast stride w m)
+    let allD := groups.flatMap id
+    groups.all (fun ds => ds.all (fun x => bank.contains x) && ds.any (fun x => bankS3.contains x)) &&
+    bankIdxs.all (fun i => allD.contains (bank.getD i 0))
+
+/-- Assemble `JointBankFactsK` from independent per-chunk `jointBankChunkOK` theorems so each
+chunk stays under `~1.5 GB` peak kernel RSS (even for `s = 25`). -/
+theorem jointBankFactsK_of_chunks {stride w s : Nat} (hs : 1 ≤ stride)
+    {bankS3 bankOf : Nat → List Nat}
+    (chunks : List (List ColorCounts × List Nat))
+    (hfd_eq : (chunks.flatMap Prod.fst == fundDomain s) = true)
+    (hidx_ok : (List.range (bankOf s).length).all
+      (fun i => chunks.any fun p => p.2.contains i) = true)
+    (hs3_sub : (bankS3 s).all (fun x => (bankOf s).contains x) = true)
+    (hchunks : ∀ p ∈ chunks, jointBankChunkOK stride w s (bankOf s) (bankS3 s) p.1 p.2 = true) :
+    JointBankFactsK stride w bankS3 bankOf s := by
+  have hfd_flat : chunks.flatMap Prod.fst = fundDomain s := beq_iff_eq.mp hfd_eq
+  have hmem_fd_iff : ∀ h, h ∈ fundDomain s ↔ ∃ p ∈ chunks, h ∈ p.1 := fun h => by
+    rw [← hfd_flat, List.mem_flatMap]
+  have hs3_mem : ∀ x ∈ bankS3 s, x ∈ bankOf s := fun x hx =>
+    List.elem_iff.mp (List.all_eq_true.mp hs3_sub x hx)
+  have hbank_idx : ∀ x ∈ bankOf s, ∃ p ∈ chunks, ∃ i ∈ p.2, (bankOf s).getD i 0 = x := by
+    intro x hx
+    let i := (bankOf s).idxOf x
+    have hi : i < (bankOf s).length := List.idxOf_lt_length_of_mem hx
+    have hget : (bankOf s).getD i 0 = x := by
+      rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hi]; simp [i]
+    have h1 := List.all_eq_true.mp hidx_ok i (List.mem_range.mpr hi)
+    obtain ⟨p, hp, hpi⟩ := List.any_eq_true.mp h1
+    exact ⟨p, hp, i, List.elem_iff.mp hpi, hget⟩
+  have hpos_lift : ∀ (d δ : Digit) (h0 : ColorCounts),
+      jointDistFast stride w (balanced0 s) (shiftCounts δ h0) ∈ bankS3 s →
+      ∃ (sgn : Bool) (δ' : Digit),
+        enc (2 ^ w) (distJK stride
+          (if sgn then negCounts (shiftCounts d (balanced0 s)) else shiftCounts d (balanced0 s))
+          (shiftCounts δ' (if sgn then negCounts (shiftCounts d h0) else shiftCounts d h0))) ∈ bankS3 s := by
+    intro d δ h0 hmem'
+    refine ⟨false, δ, ?_⟩
+    simp only [Bool.false_eq_true, ite_false]
+    rw [shiftCounts_comm δ d, distJK_shift, ← jointDistFast_eq_enc hs w]
+    exact hmem'
+  have hneg_lift : ∀ (d δ : Digit) (h0 : ColorCounts),
+      jointDistFast stride w (balanced0 s) (shiftCounts δ (negCounts h0)) ∈ bankS3 s →
+      ∃ (sgn : Bool) (δ' : Digit),
+        enc (2 ^ w) (distJK stride
+          (if sgn then negCounts (shiftCounts d (balanced0 s)) else shiftCounts d (balanced0 s))
+          (shiftCounts δ' (if sgn then negCounts (shiftCounts d h0) else shiftCounts d h0))) ∈ bankS3 s := by
+    intro d δ h0 hmem'
+    let δ₀ : Digit := if s % 3 = 2 then .c else .a
+    refine ⟨true, addDigit δ₀ δ, ?_⟩
+    simp only [ite_true]
+    rw [negCounts_shiftCounts, negCounts_shiftCounts, negCounts_balanced0]
+    change enc (2 ^ w) (distJK stride
+      (shiftCounts (negDigit d) (shiftCounts δ₀ (balanced0 s)))
+      (shiftCounts (addDigit δ₀ δ) (shiftCounts (negDigit d) (negCounts h0)))) ∈ bankS3 s
+    rw [shiftCounts_add, shiftCounts_add]
+    have h1 : addDigit (addDigit δ₀ δ) (negDigit d) = addDigit (addDigit (negDigit d) δ₀) δ := by
+      cases δ <;> cases δ₀ <;> cases d <;> rfl
+    have h2 : shiftCounts (addDigit (addDigit (negDigit d) δ₀) δ) (negCounts h0) =
+        shiftCounts (addDigit (negDigit d) δ₀) (shiftCounts δ (negCounts h0)) :=
+      (shiftCounts_add _ _ _).symm
+    rw [h1, h2, distJK_shift, ← jointDistFast_eq_enc hs w]
+    exact hmem'
+  by_cases hm3 : s % 3 = 0
+  · have hfd_ok : ∀ h ∈ fundDomain s,
+        (jointDistFast stride w (balanced0 s) h ∈ bankOf s ∧
+         jointDistFast stride w (balanced0 s) (negCounts h) ∈ bankOf s) ∧
+        (jointDistFast stride w (balanced0 s) h ∈ bankS3 s ∨
+         jointDistFast stride w (balanced0 s) (negCounts h) ∈ bankS3 s) := by
+      intro h hh
+      obtain ⟨p, hp, hhp⟩ := (hmem_fd_iff h).mp hh
+      have hc := hchunks p hp
+      unfold jointBankChunkOK at hc
+      simp only [hm3, ite_true, Bool.and_eq_true, Bool.or_eq_true, List.all_eq_true,
+        List.mem_map, List.elem_iff] at hc
+      exact hc.1 _ ⟨h, hhp, rfl⟩
+    have hmem : JointBankForK stride w bankOf s := by
+      intro m hm h hh
+      obtain ⟨d, rfl⟩ := exists_shift_of_mem_balancedOf hm
+      let h0 := shiftCounts (negDigit d) h
+      have hh0 : h0 ∈ simplex s := mem_simplex_shiftCounts (negDigit d) hh
+      have hshift : shiftCounts d h0 = h := by
+        simp only [h0]; have hnn : negDigit (negDigit d) = d := by cases d <;> rfl
+        have := shiftCounts_inv (negDigit d) h; rwa [hnn] at this
+      rw [← hshift, distJK_shift]
+      obtain ⟨hf, hfm, ⟨δ, hfeq⟩ | ⟨δ, hfeq⟩⟩ := exists_fundDomain_of_simplex hh0
+      · rw [hfeq, ← shiftCounts_balanced0_mod3 hm3 δ, distJK_shift, ← jointDistFast_eq_enc hs w]
+        exact (hfd_ok hf hfm).1.1
+      · rw [hfeq, ← shiftCounts_balanced0_mod3 hm3 δ, distJK_shift, ← jointDistFast_eq_enc hs w]
+        exact (hfd_ok hf hfm).1.2
+    have hvalid : JointBankValid (2 ^ w) (stride * s) (tauOf s) (bankOf s) := by
+      intro x hx
+      obtain ⟨p, hp, i, hi, hget⟩ := hbank_idx x hx
+      have hc := hchunks p hp
+      unfold jointBankChunkOK at hc
+      simp only [hm3, ite_true, Bool.and_eq_true, List.all_eq_true,
+        List.mem_flatMap, List.mem_map, List.elem_iff] at hc
+      obtain ⟨qpair, ⟨⟨a, b, c⟩, hfm_p, rfl⟩, hxq⟩ := hc.2 i hi
+      rw [hget] at hxq
+      have hfm : (a, b, c) ∈ fundDomain s := (hmem_fd_iff _).mpr ⟨p, hp, hfm_p⟩
+      have htot := ((mem_fundDomain_iff s a b c).mp hfm).1
+      simp only [List.mem_cons, List.not_mem_nil, or_false] at hxq
+      rcases hxq with rfl | rfl
+      · refine ⟨distJK stride (balanced0 s) (a, b, c), jointDistFast_eq_enc hs w _ _, ?_, ?_⟩
+        · rw [distJK_sum hs, htot, balanced0_multinomial]
+        · rw [distJK_length, htot]
+      · refine ⟨distJK stride (balanced0 s) (negCounts (a, b, c)), jointDistFast_eq_enc hs w _ _, ?_, ?_⟩
+        · rw [distJK_sum hs, show (negCounts (a, b, c)).1 + (negCounts (a, b, c)).2.1 +
+            (negCounts (a, b, c)).2.2 = s by simp [negCounts]; omega, balanced0_multinomial]
+        · rw [distJK_length, show (negCounts (a, b, c)).1 + (negCounts (a, b, c)).2.1 +
+            (negCounts (a, b, c)).2.2 = s by simp [negCounts]; omega]
+    have hvalidS3 : JointBankValid (2 ^ w) (stride * s) (tauOf s) (bankS3 s) :=
+      fun x hx => hvalid x (hs3_mem x hx)
+    have hs3 : JointBankS3ForK stride w bankS3 s := by
+      intro m hm h hh
+      obtain ⟨d, rfl⟩ := exists_shift_of_mem_balancedOf hm
+      let h0 := shiftCounts (negDigit d) h
+      have hh0 : h0 ∈ simplex s := mem_simplex_shiftCounts (negDigit d) hh
+      have hshift : shiftCounts d h0 = h := by
+        simp only [h0]; have hnn : negDigit (negDigit d) = d := by cases d <;> rfl
+        have := shiftCounts_inv (negDigit d) h; rwa [hnn] at this
+      rw [← hshift]
+      obtain ⟨hf, hfm, ⟨δ, hfeq⟩ | ⟨δ, hfeq⟩⟩ := exists_fundDomain_of_simplex hh0
+      · rcases (hfd_ok hf hfm).2 with h1 | h2
+        · have h1' : jointDistFast stride w (balanced0 s) (shiftCounts (negDigit δ) h0) ∈ bankS3 s := by
+            rw [hfeq, shiftCounts_inv]; exact h1
+          exact hpos_lift d (negDigit δ) h0 h1'
+        · have h2' : jointDistFast stride w (balanced0 s) (shiftCounts δ (negCounts h0)) ∈ bankS3 s := by
+            rw [hfeq, negCounts_shiftCounts, shiftCounts_inv']; exact h2
+          exact hneg_lift d δ h0 h2'
+      · rcases (hfd_ok hf hfm).2 with h1 | h2
+        · have h1' : jointDistFast stride w (balanced0 s) (shiftCounts δ (negCounts h0)) ∈ bankS3 s := by
+            rw [hfeq, negCounts_shiftCounts, shiftCounts_inv', negCounts_negCounts]; exact h1
+          exact hneg_lift d δ h0 h1'
+        · have h2' : jointDistFast stride w (balanced0 s) (shiftCounts (negDigit δ) h0) ∈ bankS3 s := by
+            rw [hfeq, shiftCounts_inv]; exact h2
+          exact hpos_lift d (negDigit δ) h0 h2'
+    exact ⟨hmem, hs3, hvalid, hvalidS3⟩
+  · have hgrp_ok : ∀ a b c, (a, b, c) ∈ fundDomain s →
+        (∀ x ∈ (orb6 a b c).map (jointDistFast stride w (balanced0 s)), x ∈ bankOf s) ∧
+        (∃ x ∈ (orb6 a b c).map (jointDistFast stride w (balanced0 s)), x ∈ bankS3 s) := by
+      intro a b c hfm
+      obtain ⟨p, hp, hhp⟩ := (hmem_fd_iff (a, b, c)).mp hfm
+      have hc := hchunks p hp
+      unfold jointBankChunkOK at hc
+      simp only [hm3, ite_false, Bool.and_eq_true, List.all_eq_true, List.any_eq_true,
+        List.mem_map, List.elem_iff] at hc
+      exact hc.1 _ ⟨(a, b, c), hhp, rfl⟩
+    have horb_mem_simplex : ∀ (a b c : Nat), a + b + c = s → ∀ q ∈ orb6 a b c, q ∈ simplex s := by
+      intro a b c htot q hq
+      have hq' := List.mem_eraseDups.mp hq
+      simp only [List.mem_cons, List.not_mem_nil, or_false] at hq'
+      rcases hq' with rfl | rfl | rfl | rfl | rfl | rfl <;>
+        exact (mem_simplex s _ _ _).mpr (by omega)
+    have hmem : JointBankForK stride w bankOf s := by
+      intro m hm h hh
+      obtain ⟨d, rfl⟩ := exists_shift_of_mem_balancedOf hm
+      let h0 := shiftCounts (negDigit d) h
+      have hh0 : h0 ∈ simplex s := mem_simplex_shiftCounts (negDigit d) hh
+      have hshift : shiftCounts d h0 = h := by
+        simp only [h0]; have hnn : negDigit (negDigit d) = d := by cases d <;> rfl
+        have := shiftCounts_inv (negDigit d) h; rwa [hnn] at this
+      rw [← hshift, distJK_shift, ← jointDistFast_eq_enc hs w]
+      obtain ⟨⟨a, b, c⟩, hfm, horb⟩ := exists_fundDomain_of_simplex hh0
+      have h0_in : h0 ∈ orb6 a b c := by
+        apply mem_orb6_of_perm
+        rcases horb with ⟨δ, hfeq⟩ | ⟨δ, hfeq⟩ <;> rw [hfeq] <;> cases δ <;> simp [shiftCounts, negCounts]
+      exact (hgrp_ok a b c hfm).1 _ (List.mem_map.mpr ⟨h0, h0_in, rfl⟩)
+    have hvalid : JointBankValid (2 ^ w) (stride * s) (tauOf s) (bankOf s) := by
+      intro x hx
+      obtain ⟨p, hp, i, hi, hget⟩ := hbank_idx x hx
+      have hc := hchunks p hp
+      unfold jointBankChunkOK at hc
+      simp only [hm3, ite_false, Bool.and_eq_true, List.all_eq_true,
+        List.mem_flatMap, List.mem_map, id_eq, List.elem_iff] at hc
+      obtain ⟨ds, ⟨⟨a, b, c⟩, hfm_p, rfl⟩, hxds⟩ := hc.2 i hi
+      rw [hget] at hxds
+      have hfm : (a, b, c) ∈ fundDomain s := (hmem_fd_iff _).mpr ⟨p, hp, hfm_p⟩
+      obtain ⟨q, hq, rfl⟩ := List.mem_map.mp hxds
+      have hqs := horb_mem_simplex a b c ((mem_fundDomain_iff s a b c).mp hfm).1 q hq
+      have hqtot : q.1 + q.2.1 + q.2.2 = s := (mem_simplex s q.1 q.2.1 q.2.2).mp hqs
+      refine ⟨distJK stride (balanced0 s) q, jointDistFast_eq_enc hs w _ _, ?_, ?_⟩
+      · rw [distJK_sum hs, hqtot, balanced0_multinomial]
+      · rw [distJK_length, hqtot]
+    have hvalidS3 : JointBankValid (2 ^ w) (stride * s) (tauOf s) (bankS3 s) :=
+      fun x hx => hvalid x (hs3_mem x hx)
+    have hs3 : JointBankS3ForK stride w bankS3 s := by
+      intro m hm h hh
+      obtain ⟨d, rfl⟩ := exists_shift_of_mem_balancedOf hm
+      let h0 := shiftCounts (negDigit d) h
+      have hh0 : h0 ∈ simplex s := mem_simplex_shiftCounts (negDigit d) hh
+      have hshift : shiftCounts d h0 = h := by
+        simp only [h0]; have hnn : negDigit (negDigit d) = d := by cases d <;> rfl
+        have := shiftCounts_inv (negDigit d) h; rwa [hnn] at this
+      rw [← hshift]
+      obtain ⟨⟨a, b, c⟩, hfm, horb⟩ := exists_fundDomain_of_simplex hh0
+      obtain ⟨x, hxds, hxs3⟩ := (hgrp_ok a b c hfm).2
+      obtain ⟨q, hq, rfl⟩ := List.mem_map.mp hxds
+      have hq' := List.mem_eraseDups.mp hq
+      have hq_rel : (∃ δ : Digit, q = shiftCounts δ h0) ∨ (∃ δ : Digit, q = shiftCounts δ (negCounts h0)) := by
+        have hq_from_f : (∃ δ' : Digit, q = shiftCounts δ' (a, b, c)) ∨
+            (∃ δ' : Digit, q = shiftCounts δ' (negCounts (a, b, c))) := by
+          simp only [List.mem_cons, List.not_mem_nil, or_false] at hq'
+          rcases hq' with rfl | rfl | rfl | rfl | rfl | rfl
+          · exact Or.inl ⟨.a, rfl⟩
+          · exact Or.inl ⟨.b, rfl⟩
+          · exact Or.inl ⟨.c, rfl⟩
+          · exact Or.inr ⟨.a, rfl⟩
+          · exact Or.inr ⟨.b, rfl⟩
+          · exact Or.inr ⟨.c, rfl⟩
+        rcases horb with ⟨δ1, h1⟩ | ⟨δ1, h1⟩ <;> rcases hq_from_f with ⟨δ2, h2⟩ | ⟨δ2, h2⟩
+        · refine Or.inl ⟨addDigit δ2 (negDigit δ1), ?_⟩
+          rw [h2, h1, shiftCounts_add]; congr 1; cases δ1 <;> cases δ2 <;> rfl
+        · refine Or.inr ⟨addDigit δ2 δ1, ?_⟩
+          rw [h2, h1, negCounts_shiftCounts, shiftCounts_add]; congr 1; cases δ1 <;> cases δ2 <;> rfl
+        · refine Or.inr ⟨addDigit δ2 δ1, ?_⟩
+          rw [h2, h1, negCounts_shiftCounts, negCounts_negCounts, shiftCounts_add]
+          congr 1; cases δ1 <;> cases δ2 <;> rfl
+        · refine Or.inl ⟨addDigit δ2 (negDigit δ1), ?_⟩
+          rw [h2, h1, shiftCounts_add]; congr 1; cases δ1 <;> cases δ2 <;> rfl
+      rcases hq_rel with ⟨δ, rfl⟩ | ⟨δ, rfl⟩
+      · exact hpos_lift d δ h0 hxs3
+      · exact hneg_lift d δ h0 hxs3
+    exact ⟨hmem, hs3, hvalid, hvalidS3⟩
+
 /-- Symmetry-reduced 1D domain of `simplex s` exploiting `distL_neg` + `distL_shift`:
 * `s % 3 = 0`: `S₃`-invariant (`fundDomain s`, 6× smaller);
 * `s % 3 = 1`: `b ↔ c` swap-invariant (`c ≤ b`, 2× smaller);

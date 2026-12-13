@@ -1888,12 +1888,11 @@ theorem runPicks_sound {ps : List (Nat × List (Nat × Nat))}
       · exact ⟨cs, cs', hf⟩
       · exact ih h p hp
 
-/-- 8-slot multiset-permutation walker for one bad shape `sh` with fixed max `n0` and remaining
-8-element multiset `rem8`. Prunes `n2 > n1` immediately at slot 2, checks `isCanonMax` at the leaf,
-and consumes one certificate per `CanonMax` profile from `cs`. -/
-noncomputable def walk8 (tree : KeyTree) (res : List (List Nat)) (k baseKey n0 : Nat)
-    (rem8 : List (Nat × Nat)) (cs : List Nat) : Option (List Nat) :=
-  runPicks (picks rem8) (fun n1 rem7 cs =>
+/-- 7-slot multiset-permutation walker after fixing `n0` and slot 1 (`n1`). Enables splitting
+large bad shapes (`> 800` profiles) across `picks rem8` so every single `decide +kernel`
+theorem checks at most `~720` profiles (`< 1 GB` peak RSS). -/
+noncomputable def walk7 (tree : KeyTree) (res : List (List Nat)) (k baseKey n0 n1 : Nat)
+    (rem7 : List (Nat × Nat)) (cs : List Nat) : Option (List Nat) :=
   runPicks (picks rem7) (fun n2 rem6 cs =>
     Bool.rec (some cs) (
       runPicks (picks rem6) (fun n3 rem5 cs =>
@@ -1911,7 +1910,14 @@ noncomputable def walk8 (tree : KeyTree) (res : List (List Nat)) (k baseKey n0 :
         ) (isCanonMax n0 n1 n2 n3 n4 n5 n6 n7 n8)
       ) cs) cs) cs) cs) cs) cs
     ) (Nat.ble n2 n1)
-  ) cs) cs
+  ) cs
+
+/-- 8-slot multiset-permutation walker for one bad shape `sh` with fixed max `n0` and remaining
+8-element multiset `rem8`. Prunes `n2 > n1` immediately at slot 2, checks `isCanonMax` at the leaf,
+and consumes one certificate per `CanonMax` profile from `cs`. -/
+noncomputable def walk8 (tree : KeyTree) (res : List (List Nat)) (k baseKey n0 : Nat)
+    (rem8 : List (Nat × Nat)) (cs : List Nat) : Option (List Nat) :=
+  runPicks (picks rem8) (fun n1 rem7 cs => walk7 tree res k baseKey n0 n1 rem7 cs) cs
 
 /-- One-shot kernel check verifying that EVERY `CanonMax` profile of bad shape `sh` is covered
 by `tree` (via coalescing) or `res` (explicit split-block residuals). -/
@@ -2094,6 +2100,206 @@ theorem statement_of_walkK {k : Nat} (hk : 2 ≤ k)
   let n := profile (u' ⟨0, by omega⟩) (u' ⟨1, by omega⟩) (u' ⟨2, by omega⟩)
   have hsum : sum9 n = 3 * k + 1 := sum9_profile _ _ _ (hu' _) (hu' _) (hu' _)
   rcases shapeOf_mem_good_or_bad hvalid hparts hsum with hInGood | hInBad
+  · exact statement_of_shapeCertified_ordinary hk u' hu' (hgood _ hInGood)
+  · rcases hbad _ hInBad n hcm rfl with ⟨β, φ, hbgood, hband⟩ | hInRes
+    · exact statement_of_shapeCertified_blocks hk u' hu' β φ (hgood _ hbgood) hband
+    · exact hres u' hu' hInRes
+
+/-- **Soundness of per-`n1`-pick sharded `walk7` checks** for large bad shapes (`> 800` profiles). -/
+theorem badShapeCovered_of_picks {tree : KeyTree} (hv : tree.valid = true)
+    {res : List (List Nat)} {k : Nat} {sh : List Nat} {n0 : Nat}
+    {rem8 : List (Nat × Nat)}
+    (hmeta : (let flat := expandMS rem8;
+      decide (flat.length = 8) && flat.all (fun x => decide (x ≤ n0)) &&
+      decide (sortNZ (n0 :: flat) = sh)) = true)
+    (hpicks : ∀ p ∈ picks rem8, ∃ cs, (walk7 tree res k (shapeKey sh) n0 p.1 p.2 cs).isSome = true) :
+    BadShapeCovered k tree.vals res sh := by
+  simp only [Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true] at hmeta
+  obtain ⟨⟨hlen8, hmax_rem⟩, hsort_sh⟩ := hmeta
+  intro n hcm hsh
+  have hsort_eq : sortNZ (toList9 n) = sortNZ (n0 :: expandMS rem8) := by
+    rw [← shapeOf_eq_sortNZ, hsh, hsort_sh]
+  have hpos_cnt : ∀ d, 0 < d → (toList9 n).count d = (n0 :: expandMS rem8).count d := fun d hd => by
+    rw [← count_sortNZ d hd (toList9 n), ← count_sortNZ d hd (n0 :: expandMS rem8), hsort_eq]
+  have hlen_eq : (toList9 n).length = (n0 :: expandMS rem8).length := by
+    simp [toList9, hlen8]
+  have hall_cnt : ∀ d, (toList9 n).count d = (n0 :: expandMS rem8).count d := fun d => by
+    by_cases hd0 : d = 0
+    · subst hd0; exact count_zero_of_length_eq hlen_eq hpos_cnt
+    · exact hpos_cnt d (by omega)
+  have hmax_n : ∀ x ∈ [n 1, n 2, n 3, n 4, n 5, n 6, n 7, n 8], x ≤ n 0 := by
+    intro x hx
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at hx
+    rcases hx with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+    · exact canonMax_max hcm 1
+    · exact canonMax_max hcm 2
+    · exact canonMax_max hcm 3
+    · exact canonMax_max hcm 4
+    · exact canonMax_max hcm 5
+    · exact canonMax_max hcm 6
+    · exact canonMax_max hcm 7
+    · exact canonMax_max hcm 8
+  have hn0 : n 0 = n0 := list_max_eq_of_counts hmax_n hmax_rem hall_cnt
+  have hrem8 : ∀ x, (expandMS rem8).count x = [n 1, n 2, n 3, n 4, n 5, n 6, n 7, n 8].count x := fun x => by
+    have h := hall_cnt x
+    change (n 0 :: [n 1, n 2, n 3, n 4, n 5, n 6, n 7, n 8]).count x = (n0 :: expandMS rem8).count x at h
+    rw [hn0] at h
+    conv at h => lhs; rw [List.count_cons]
+    conv at h => rhs; rw [List.count_cons]
+    omega
+  obtain ⟨rem7, hp1, hrem7⟩ := pick_step hrem8
+  obtain ⟨rem6, hp2, hrem6⟩ := pick_step hrem7
+  obtain ⟨rem5, hp3, hrem5⟩ := pick_step hrem6
+  obtain ⟨rem4, hp4, hrem4⟩ := pick_step hrem5
+  obtain ⟨rem3, hp5, hrem3⟩ := pick_step hrem4
+  obtain ⟨rem2, hp6, hrem2⟩ := pick_step hrem3
+  obtain ⟨rem1, hp7, hrem1⟩ := pick_step hrem2
+  obtain ⟨rem0, hp8, _⟩ := pick_step hrem1
+  obtain ⟨cs1, hsome⟩ := hpicks (n 1, rem7) hp1
+  cases h1 : walk7 tree res k (shapeKey sh) n0 (n 1) rem7 cs1 with
+  | none => rw [h1] at hsome; cases hsome
+  | some cs1' =>
+    unfold walk7 at h1
+    obtain ⟨cs2, cs2', h2⟩ := runPicks_sound h1 (n 2, rem6) hp2
+    rw [brec_ble, ite_eq_left (canonMax_n2_le_n1 hcm)] at h2
+    obtain ⟨cs3, cs3', h3⟩ := runPicks_sound h2 (n 3, rem5) hp3
+    obtain ⟨cs4, cs4', h4⟩ := runPicks_sound h3 (n 4, rem4) hp4
+    obtain ⟨cs5, cs5', h5⟩ := runPicks_sound h4 (n 5, rem3) hp5
+    obtain ⟨cs6, cs6', h6⟩ := runPicks_sound h5 (n 6, rem2) hp6
+    obtain ⟨cs7, cs7', h7⟩ := runPicks_sound h6 (n 7, rem1) hp7
+    obtain ⟨cs8, cs8', h8⟩ := runPicks_sound h7 (n 8, rem0) hp8
+    rw [← hn0, isCanonMax_of_canonMax hcm] at h8
+    cases cs8 with
+    | nil => cases h8
+    | cons code rest =>
+      dsimp only at h8
+      cases hl : leafOK tree res k (shapeKey sh) (n 0) (n 1) (n 2) (n 3) (n 4) (n 5) (n 6) (n 7) (n 8) code with
+      | false => rw [hl] at h8; cases h8
+      | true =>
+        have hbase : shapeKey sh = shapeKey (toList9 n) := by
+          rw [← hsh, shapeOf_eq_sortNZ, shapeKey_sortNZ]
+        exact leafOK_sound hv hbase hl
+
+/-- `O(N log N)` partition coverage check using `KeyTree.hasKey` for BOTH good and bad shapes
+(replaces the `O(N²)` linear `badShapes.contains` scan, cutting `WalkAll` RSS from `14.3 GB` to `< 1 GB`). -/
+noncomputable def allPartsCoveredTree (n : Nat) (goodTree badTree : KeyTree) : Bool :=
+  (enumParts 9 n 1).all fun s =>
+    let k := shapeKey s
+    goodTree.hasKey k || badTree.hasKey k
+
+theorem shapeOf_mem_good_or_bad_tree {n : Nat} {goodTree badTree : KeyTree}
+    (hvGood : goodTree.valid = true) (hvBad : badTree.valid = true)
+    (hcov : allPartsCoveredTree n goodTree badTree = true)
+    {p : Fin 9 → Nat} (hsum : sum9 p = n) :
+    shapeOf p ∈ goodTree.vals ∨ shapeOf p ∈ badTree.vals := by
+  have hsort : isSortedFrom 1 (shapeOf p) = true := by
+    rw [shapeOf_eq_sortNZ]; exact sortNZ_sorted _
+  have hlen : (shapeOf p).length ≤ 9 := by
+    rw [shapeOf_eq_sortNZ]; have := length_sortNZ_le (toList9 p); simpa [toList9] using this
+  have hmem : shapeOf p ∈ enumParts 9 n 1 := by
+    rw [shapeOf_eq_sortNZ]
+    exact mem_enumParts (sortNZ_sorted _) (Nat.le_refl 1)
+      (by have := length_sortNZ_le (toList9 p); simpa [toList9] using this)
+      (by rw [sum_sortNZ, sum_toList9, hsum])
+  have h := List.all_eq_true.mp hcov (shapeOf p) hmem
+  rcases Bool.or_eq_true _ _ |>.mp h with hg | hb
+  · obtain ⟨v, hv, hvs, hvl, hvk⟩ := KeyTree.hasKey_sound hvGood hg
+    have heq : v = shapeOf p := shapeKey_inj hvs hsort hvl hlen hvk
+    exact Or.inl (heq ▸ hv)
+  · obtain ⟨v, hv, hvs, hvl, hvk⟩ := KeyTree.hasKey_sound hvBad hb
+    have heq : v = shapeOf p := shapeKey_inj hvs hsort hvl hlen hvk
+    exact Or.inr (heq ▸ hv)
+
+/-- Structurally-recursive `O(N log N)` merge sort by `shapeKey` for `O(N log N)` subset checks
+`tree.vals == sortByKey shapes`. -/
+def mergeByKey : Nat → List (Nat × List Nat) → List (Nat × List Nat) → List (Nat × List Nat)
+  | 0, xs, ys => xs ++ ys
+  | _ + 1, [], ys => ys
+  | _ + 1, xs, [] => xs
+  | f + 1, x :: xs, y :: ys =>
+    if x.1 ≤ y.1 then x :: mergeByKey f xs (y :: ys)
+    else y :: mergeByKey f (x :: xs) ys
+
+theorem mem_mergeByKey {a : Nat × List Nat} : ∀ {f : Nat} {xs ys : List (Nat × List Nat)},
+    a ∈ mergeByKey f xs ys → a ∈ xs ∨ a ∈ ys
+  | 0, _, _, h => List.mem_append.mp h
+  | _ + 1, [], _, h => Or.inr h
+  | _ + 1, _ :: _, [], h => Or.inl h
+  | f + 1, x :: xs, y :: ys, h => by
+    simp only [mergeByKey] at h
+    split at h
+    · rcases List.mem_cons.mp h with rfl | h'
+      · exact Or.inl List.mem_cons_self
+      · rcases mem_mergeByKey h' with hx | hy
+        · exact Or.inl (List.mem_cons_of_mem _ hx)
+        · exact Or.inr hy
+    · rcases List.mem_cons.mp h with rfl | h'
+      · exact Or.inr List.mem_cons_self
+      · rcases mem_mergeByKey h' with hx | hy
+        · exact Or.inl hx
+        · exact Or.inr (List.mem_cons_of_mem _ hy)
+
+def mergePairs : List (List (Nat × List Nat)) → List (List (Nat × List Nat))
+  | a :: b :: rest => mergeByKey (a.length + b.length) a b :: mergePairs rest
+  | l => l
+
+theorem mem_mergePairs {x : Nat × List Nat} : ∀ {ls : List (List (Nat × List Nat))},
+    (∃ a ∈ mergePairs ls, x ∈ a) → ∃ a ∈ ls, x ∈ a
+  | [], ⟨_, h, _⟩ => by cases h
+  | [a], h => h
+  | a :: b :: rest, ⟨c, hc, hxc⟩ => by
+    simp only [mergePairs, List.mem_cons] at hc
+    rcases hc with rfl | hc'
+    · rcases mem_mergeByKey hxc with ha | hb
+      · exact ⟨a, List.mem_cons_self, ha⟩
+      · exact ⟨b, List.mem_cons_of_mem _ List.mem_cons_self, hb⟩
+    · obtain ⟨d, hd, hxd⟩ := mem_mergePairs ⟨c, hc', hxc⟩
+      exact ⟨d, List.mem_cons_of_mem _ (List.mem_cons_of_mem _ hd), hxd⟩
+
+def mergeAll : Nat → List (List (Nat × List Nat)) → List (Nat × List Nat)
+  | 0, [] => []
+  | 0, a :: _ => a
+  | _ + 1, [] => []
+  | _ + 1, [a] => a
+  | fuel + 1, ls => mergeAll fuel (mergePairs ls)
+
+theorem mem_mergeAll {x : Nat × List Nat} : ∀ {fuel : Nat} {ls : List (List (Nat × List Nat))},
+    x ∈ mergeAll fuel ls → ∃ a ∈ ls, x ∈ a
+  | 0, [], h => by cases h
+  | 0, a :: _, h => ⟨a, List.mem_cons_self, h⟩
+  | _ + 1, [], h => by cases h
+  | _ + 1, [a], h => ⟨a, List.mem_cons_self, h⟩
+  | fuel + 1, a :: b :: rest, h => mem_mergePairs (mem_mergeAll h)
+
+def sortByKey (l : List (List Nat)) : List (List Nat) :=
+  (mergeAll 12 (l.map fun s => [(shapeKey s, s)])).map Prod.snd
+
+theorem mem_of_mem_sortByKey {l : List (List Nat)} {x : List Nat} (h : x ∈ sortByKey l) : x ∈ l := by
+  obtain ⟨p, hp, rfl⟩ := List.mem_map.mp h
+  obtain ⟨a, ha, hpa⟩ := mem_mergeAll hp
+  obtain ⟨s, hs, rfl⟩ := List.mem_map.mp ha
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hpa
+  exact hpa ▸ hs
+
+/-- **Top-level universal theorem (`statement_of_walkK_tree`)** using `O(N log N)` `KeyTree` lookup
+for both good and bad shapes. -/
+theorem statement_of_walkK_tree {k : Nat} (hk : 2 ≤ k)
+    (goodTree : KeyTree) (hvalidGood : goodTree.valid = true)
+    (hgood : ∀ sh ∈ goodTree.vals, ShapeCertified k sh)
+    (badTree : KeyTree) (hvalidBad : badTree.valid = true)
+    (hparts : allPartsCoveredTree (3 * k + 1) goodTree badTree = true)
+    (res : List (List Nat))
+    (hbad : ∀ sh ∈ badTree.vals, BadShapeCovered k goodTree.vals res sh)
+    (hres : ∀ u : Fin (3 * k + 1) → Word, (∀ j, (u j).length = 3 * k + 1) →
+      toList9 (profile (u ⟨0, by omega⟩) (u ⟨1, by omega⟩) (u ⟨2, by omega⟩)) ∈ res →
+      Solvable k u) :
+    Statement k := by
+  intro u hu
+  obtain ⟨u', hu', hcm, hsolv⟩ := exists_canonMax hk u hu
+  apply hsolv
+  let n := profile (u' ⟨0, by omega⟩) (u' ⟨1, by omega⟩) (u' ⟨2, by omega⟩)
+  have hsum : sum9 n = 3 * k + 1 := sum9_profile _ _ _ (hu' _) (hu' _) (hu' _)
+  rcases shapeOf_mem_good_or_bad_tree hvalidGood hvalidBad hparts hsum with hInGood | hInBad
   · exact statement_of_shapeCertified_ordinary hk u' hu' (hgood _ hInGood)
   · rcases hbad _ hInBad n hcm rfl with ⟨β, φ, hbgood, hband⟩ | hInRes
     · exact statement_of_shapeCertified_blocks hk u' hu' β φ (hgood _ hbgood) hband
