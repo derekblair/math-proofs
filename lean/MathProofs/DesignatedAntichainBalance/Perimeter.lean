@@ -2898,11 +2898,14 @@ theorem relaxed_nine_obstruction :
     (∀ i j : Fin 9, i < j →
       42 ≤ (relaxedNineMixture.map fun (p, q, r, s, z) =>
         z * intPerimSign [p, q] [r, s] i j).sum) ∧
+    (∃ i j : Fin 9, i < j ∧
+      (relaxedNineMixture.map fun (p, q, r, s, z) =>
+        z * intPerimSign [p, q] [r, s] i j).sum = 42) ∧
     (1 : ℚ) / 3 < (19 / 20 : ℚ) * (42 / 116) := by
-  refine ⟨by decide, by decide, by decide, by norm_num⟩
+  refine ⟨by decide, by decide, by decide, by decide, by norm_num⟩
 
-/-- Sharpness of the one-sided relaxed threshold `2k + 1` at `m = 2k` (`k ≥ 2`): exact bias
-`k / (3k - 2) > 1 / 3`. -/
+/-- Arithmetic for the one-sided relaxed threshold. The extremal mixture and dual
+bound are proved in `RelaxedFront`. -/
 theorem relaxed_one_sided_sharp (k : ℤ) (hk : 2 ≤ k) :
     (2 * k - 2) + k = 3 * k - 2 ∧ k ≤ 2 * k - 2 ∧
     (2 * k - 2) + (2 - k) = k ∧ (3 * k - 2 : ℚ) < 3 * k := by
@@ -2910,12 +2913,34 @@ theorem relaxed_one_sided_sharp (k : ℤ) (hk : 2 ≤ k) :
   have : (2 : ℚ) ≤ k := by exact_mod_cast hk
   linarith
 
-/-- Abstract 4-label two-endpoint tilt sharpness witness (`balance-endpoint-tilt-star-cuts.md`):
-total weight `216`, all six forward counts `≥ 156 > 2 * 216 / 3 = 144`. -/
+/-- The 24 words on a four-element antichain, in lexicographic order. -/
+def fourTiltWords : List (Fin 4 × Fin 4 × Fin 4 × Fin 4) :=
+  [(0,1,2,3), (0,1,3,2), (0,2,1,3), (0,2,3,1), (0,3,1,2), (0,3,2,1),
+   (1,0,2,3), (1,0,3,2), (1,2,0,3), (1,2,3,0), (1,3,0,2), (1,3,2,0),
+   (2,0,1,3), (2,0,3,1), (2,1,0,3), (2,1,3,0), (2,3,0,1), (2,3,1,0),
+   (3,0,1,2), (3,0,2,1), (3,1,0,2), (3,1,2,0), (3,2,0,1), (3,2,1,0)]
+
+/-- The weight depends only on the first and last letters, numbered from zero. -/
+def fourTiltWeight (a d : Fin 4) : ℕ :=
+  if a = 0 ∧ d = 3 then 49 else
+  if (a = 0 ∧ d = 2) ∨ (a = 1 ∧ d = 3) then 25 else 1
+
+/-- Weighted number of words in which i precedes j. -/
+def fourTiltBefore (i j : Fin 4) : ℕ :=
+  (fourTiltWords.map fun (a,b,c,d) =>
+    if [a,b,c,d].idxOf i < [a,b,c,d].idxOf j then fourTiltWeight a d else 0).sum
+
+/-- Sharpness for two-endpoint tilts. Verify the whole sample space, the normalizing
+constant and all six comparisons directly from the positive endpoint weights. -/
 theorem abstract_four_twin_tilt_obstruction :
-    let counts : List ℕ := [156, 180, 204, 156, 180, 156]
-    counts.all (fun c => decide (2 * 216 < 3 * c)) = true := by
-  decide
+    fourTiltWords.Nodup ∧
+    (∀ a b c d : Fin 4, (a,b,c,d) ∈ fourTiltWords ↔ [a,b,c,d].Nodup) ∧
+    (∀ a d, 0 < fourTiltWeight a d) ∧
+    (fourTiltWords.map fun (a,_,_,d) => fourTiltWeight a d).sum = 216 ∧
+    ([(0,1), (0,2), (0,3), (1,2), (1,3), (2,3)].map
+      fun p => fourTiltBefore p.1 p.2) = [156, 180, 204, 156, 180, 156] ∧
+    ∀ i j : Fin 4, i < j → 2 * 216 < 3 * fourTiltBefore i j := by
+  exact ⟨by decide, by decide, by decide, by decide, by decide, by decide⟩
 
 end RelaxedSharpness
 

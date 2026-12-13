@@ -49,7 +49,7 @@ private theorem two_point_cover (F : Finset (Finset α)) (hF : F.card ≤ 4)
   obtain ⟨D, ⟨hD, V, hV, hVD, z, hzD, hzV⟩, hDA, hDB, hDC⟩ := hd
   have hall : ∀ E ∈ F, E = A ∨ E = B ∨ E = C ∨ E = D := by
     have hsub : ({D,C,B,A} : Finset (Finset α)) ⊆ F := by
-      simp [hA, hB, hC, hD]
+      simp [insert_subset_iff, hA, hB, hC, hD]
     have heq := eq_of_subset_of_card_le hsub (by
       simpa [hBA, hCA, hCB, hDA, hDB, hDC] using hF)
     intro E hE

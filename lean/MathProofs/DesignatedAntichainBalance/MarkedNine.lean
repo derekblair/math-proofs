@@ -1546,10 +1546,13 @@ theorem S9_obstruction :
     (∀ i j : Fin 9, i < j →
       33 ≤ (S9Mixture.map fun (p, q, r, s, z) =>
         z * s9PerimSign [p, q] [r, s] i j).sum) ∧
+    (∃ i j : Fin 9, i < j ∧
+      (S9Mixture.map fun (p, q, r, s, z) =>
+        z * s9PerimSign [p, q] [r, s] i j).sum = 33) ∧
     (1 : ℚ) / 3 < (19 / 20 : ℚ) * (33 / 92) ∧
     (S9Mixture.map fun t => (t.1, t.2.2.1, t.2.2.2.1)).Nodup ∧
     (S9Mixture.map fun t => (t.1, t.2.1, t.2.2.2.1)).Nodup := by
-  refine ⟨by decide, by decide, by decide, by norm_num, by decide, by decide⟩
+  refine ⟨by decide, by decide, by decide, by decide, by norm_num, by decide, by decide⟩
 
 /-- The `β`-uniformly mixed endpoint-tuple distribution of a 9-label abstract mixture `rows` of
 total integer weight `tot`. -/

@@ -43,8 +43,8 @@ Umbrella module for the Lean 4 formalization of PR #146
   Stanley order-polytope volume, `AddSlot1` / `AddSlot2` identities, Prékopa log-concavity,
   FKG/Holley positive association, and the harmonic/quadratic/reverse-moment inequalities.
 * `DesignatedAntichainBalance.FourCapOne`: unconditional cap-`(1, 1)` balance at `t ≥ 4`.
-* `DesignatedAntichainBalance.OmissionRamsey`: omission-graph independence, Ramsey `R(3, 3) = 6`,
-  `R(3, 4) = 9`, triangle-free `t ≥ 9`, bipartite `t ≥ 7`, and two-matching `t ≥ 7` balance.
+* `DesignatedAntichainBalance.OmissionRamsey`: omission-graph independence, Ramsey `R(3, 3) ≤ 6`,
+  `R(3, 4) ≤ 9`, triangle-free `t ≥ 9`, bipartite `t ≥ 7`, and two-matching `t ≥ 7` balance.
 * `DesignatedAntichainBalance.FourDisjointCert`, `DesignatedAntichainBalance.FourDisjoint`:
   unconditional four-disjoint-omissions balance (`four_disjoint_omissions_balance`), flagged
   independent sets, overlap-budget, and conflict-count balance.
@@ -62,7 +62,7 @@ Umbrella module for the Lean 4 formalization of PR #146
   `M ≤ 21` (`≤ 9 / 44`), high-`M ≥ 2500` (`< 5 / 24`), and explicit asymptotic `M ≥ 2^24`
   (`< 1 / 6`).
 * `DesignatedAntichainBalance.SplitSix`: sharp `TwoStar` `1 / 9` unilateral family, private-cohort
-  common-gate `≤ 8 / 45`, exact split-six cross-bias identity, and all unconditional split-six
+  common-gate `≤ 8 / 45`, exact split-six cross-bias identity, and six families of split-six
   balance theorems.
 * `DesignatedAntichainBalance.UnilateralPinLimit`: global linear pin bound
   `pinProb ≤ 1 / 9 + 13447298 β`, the explicit eighth-root estimate at `M ≥ 2^64`,

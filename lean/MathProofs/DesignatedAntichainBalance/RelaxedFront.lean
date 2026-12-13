@@ -53,9 +53,10 @@ theorem relaxed_front_witness {k : ℕ} (hk : 1 ≤ k) :
   have hkn : (1 : ℝ) ≤ k := by exact_mod_cast hk
   have hw : (∑ a ∈ insert z L, w a) = 3 * (k : ℝ) - 2 := by
     have hwL : (∑ a ∈ L, w a) = ∑ _a ∈ L, (1 : ℝ) :=
-      sum_congr rfl fun a ha => if_neg (ne_of_mem_of_not_mem ha hz)
+      sum_congr rfl fun a ha => ite_eq_right (ne_of_mem_of_not_mem ha hz)
     rw [sum_insert hz, hwL]
-    simp [w, hLcard] <;> ring
+    simp [w, hLcard]
+    ring
   refine ⟨insert z L, F, w, ?_, hw, ?_⟩
   · intro a ha
     rcases mem_insert.1 ha with rfl | ha
@@ -75,7 +76,7 @@ theorem relaxed_front_witness {k : ℕ} (hk : 1 ≤ k) :
   have hnum : (k : ℝ) ≤ frontSum (insert z L) F w i j := by
     rw [hexp, front_sign L]
     by_cases hi : i ∈ L
-    · rw [if_pos hi]
+    · rw [ite_eq_left hi]
       by_cases hj : j ∈ L
       · have hs : (∑ a ∈ L, ((if a = i then (1 : ℝ) else 0) -
             (if a = j then (1 : ℝ) else 0))) ≤ ∑ a ∈ L, sortedPerimSign (insert a H) ∅ i j := by
@@ -94,8 +95,8 @@ theorem relaxed_front_witness {k : ℕ} (hk : 1 ≤ k) :
           refine sum_le_sum fun a _ => ?_
           rw [front_sign]
           by_cases he : a = i
-          · simp [he]
-          · rw [if_neg he]; split_ifs <;> norm_num
+          · norm_num [he]
+          · rw [ite_eq_right he]; split_ifs <;> norm_num
         rw [sum_sub_distrib] at hs
         simp [hi, hLcard] at hs
         linarith
@@ -111,14 +112,14 @@ theorem relaxed_front_witness {k : ℕ} (hk : 1 ≤ k) :
 
 /-- One unit on each arc into the penultimate label, and `k` units on the final arc.
 The total score of any single sorted front is at most `k`. -/
-private lemma star_score {k : ℕ} {b c : Fin (2 * k)} (hbc : b < c)
+private lemma star_score {k : ℕ} (b c : Fin (2 * k))
     (hb : b.val = 2 * k - 2) (F : Finset (Fin (2 * k))) (hF : F.card = k) :
     (∑ i ∈ Iio b, sortedPerimSign F ∅ i b) + k * sortedPerimSign F ∅ b c ≤ (k : ℝ) := by
   have hcnt : (∑ i ∈ Iio b, if i ∈ F then (1 : ℝ) else 0) = ((Iio b ∩ F).card : ℝ) := by
     rw [sum_boole, filter_mem_eq_inter]
   by_cases h : b ∈ F
   · have hlt : (Iio b ∩ F).card < k := by
-      rw [← hF]
+      refine lt_of_lt_of_eq ?_ hF
       exact card_lt_card ⟨inter_subset_right, fun hs => (lt_irrefl b)
         (mem_Iio.1 (mem_inter.1 (hs h)).1)⟩
     have hbound : ((Iio b ∩ F).card : ℝ) + 1 ≤ k := by
@@ -129,10 +130,10 @@ private lemma star_score {k : ℕ} {b c : Fin (2 * k)} (hbc : b < c)
     have hsum : (∑ i ∈ Iio b, sortedPerimSign F ∅ i b) =
         ∑ i ∈ Iio b, (2 * (if i ∈ F then (1 : ℝ) else 0) - 1) := by
       refine sum_congr rfl fun i _ => ?_
-      rw [front_sign, if_pos h]
+      rw [front_sign, ite_eq_left h]
       split_ifs <;> norm_num
     rw [hsum, sum_sub_distrib, ← mul_sum, hcnt, sum_const, nsmul_eq_mul, hcard,
-      front_sign, if_pos h]
+      front_sign, ite_eq_left h]
     linarith
   · have hbound : ((Iio b ∩ F).card : ℝ) ≤ k := by
       exact_mod_cast ((card_le_card inter_subset_right).trans hF.le : (Iio b ∩ F).card ≤ k)
@@ -157,7 +158,7 @@ theorem relaxed_front_upper {k : ℕ} (hk : 1 ≤ k) {ι : Type*}
     rw [sum_comm, mul_sum, ← sum_add_distrib, mul_sum]
     refine sum_le_sum fun a ha => ?_
     rw [← mul_sum, mul_left_comm (k : ℝ) (w a), ← mul_add, mul_comm (k : ℝ) (w a)]
-    exact mul_le_mul_of_nonneg_left (star_score hbc rfl _ (hF a ha)) (hw a ha)
+    exact mul_le_mul_of_nonneg_left (star_score b c rfl _ (hF a ha)) (hw a ha)
   by_contra! hn
   let W := (k : ℝ) * ∑ a ∈ s, w a
   let d := 3 * (k : ℝ) - 2

@@ -3295,8 +3295,9 @@ private def sixProdPairSigned (i j : Fin 6) : ℤ :=
 theorem six_product_weight_obstruction :
     sixProdTotal = 19738 ∧
     (∀ i j : Fin 6, i < j → 6762 ≤ (sixProdPairSigned i j).natAbs) ∧
+    (∃ i j : Fin 6, i < j ∧ (sixProdPairSigned i j).natAbs = 6762) ∧
     (1 : ℚ) / 3 < 6762 / 19738 := by
-  refine ⟨by decide, by decide, by norm_num⟩
+  refine ⟨by decide, by decide, by decide, by norm_num⟩
 
 /-- **Non-Realizability of the 6-Label Product-Weight Law**: no actual cap-`(2, 2)` designated
 antichain `T` of size `6` in any finite poset can have ordered endpoint probabilities equal to

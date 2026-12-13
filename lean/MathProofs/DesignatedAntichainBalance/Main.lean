@@ -17,7 +17,7 @@ Packages the unconditional full-poset theorems of the designated-antichain balan
    - `exists_canonical_order_or_margin`: majority-tournament reduction with unbiased baseline event.
    - `weighted_perimeter_balance`, `sparse_perimeter_balance`: weighted and sparse perimeter bounds.
    - `cap_one_sided_lower_balance`, `cap_one_sided_upper_balance`, `cap_one_sided_triple_balance`:
-     one-sided cap `k` balance at `t = 2k + 1` (and `3` for `k = 1`), matching sharp relaxed family.
+     one-sided cap `k` balance at `t ≥ 2k + 1` for `k ≥ 1`.
    - `cap_two_two_ten_balance`: cap-`(2, 2)` balance for `|T| ≥ 10`.
    - `cap_two_one_seven_balance`, `cap_one_two_seven_balance`: cap-`(2, 1)` and cap-`(1, 2)`
      balance for `|T| ≥ 7`.
@@ -75,8 +75,7 @@ namespace DesignatedAntichainBalance
 
 open PosetSharedMiddle
 
-/-- Bundled headline summary for all unconditional finite-poset balance thresholds proved across
-the designated-antichain balance formalization. -/
+/-- The cap-(1,1), cap-(2,1), cap-(2,2) and disjoint-omission thresholds. -/
 theorem headline_balance_thresholds :
     (∀ {α : Type*} [PartialOrder α] [Fintype α] {T : Finset α},
       IsDesignatedAntichain T → HasSideCaps T 1 1 → 4 ≤ T.card → HasStrictBalance T) ∧
@@ -99,7 +98,7 @@ theorem headline_balance_thresholds :
    fun hT hdisj hcard => by
       classical exact four_disjoint_omissions_strict_balance hT hcard hdisj⟩
 
-/-- Bundled headline summary for all unconditional unilateral cap-two pin bounds. -/
+/-- Five finite unilateral cap-two pin bounds. -/
 theorem headline_unilateral_pin_bounds :
     (∀ {α : Type*} [PartialOrder α] [Fintype α] [DecidableEq α] {T : Finset α},
       IsUnilateralTriple T → ∀ (σ : Fin 3 ≃ T),

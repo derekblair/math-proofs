@@ -303,7 +303,7 @@ theorem unilateral_pin_le_ninth_add_rate {T : Finset α} (hU : IsUnilateralTripl
     rw [uni_pinProb_eq hU σ, hMdef, hPdef]; field_simp
   rw [hβeq, hpin_eq, div_le_iff₀ hM0]
   have hexp : (1 / 9 + 13447298 * (6 / N.M)) * N.M = N.M / 9 + 3 * 5186 ^ 2 := by
-    field_simp <;> ring
+    field_simp; ring
   rw [hexp]
   exact uniNorm_pin_le_ninth_rate N
 

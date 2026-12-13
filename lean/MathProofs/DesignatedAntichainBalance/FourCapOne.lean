@@ -2857,7 +2857,7 @@ private theorem four_cap_one_balance_exact4 {S : Finset α} (hS : IsDesignatedAn
 
 /-- **Unconditional Four-Label Cap-1 Balance Theorem** (`balance-four-full-neutral.md`):
 in ANY finite poset `α` (arbitrary neutral relations), every designated antichain `T` with
-`4 ≤ T.card` and `HasSideCaps T 1 1` contains a pair whose orientation probabilities both exceed
+`4 ≤ T.card` and `HasSideCaps T 1 1` contains a pair whose orientation probabilities are both at least
 `1 / 3 + 10 / (3 * (|α| + 4)^2)`. -/
 theorem four_cap_one_balance {T : Finset α} (hT : IsDesignatedAntichain T)
     (hcard : 4 ≤ T.card) (hcaps : HasSideCaps T 1 1) :
