@@ -1,0 +1,4 @@
+'StaticTransfer.safe_possible' depends on axioms: [propext, Quot.sound]
+'StaticTransfer.snapshot_sound' depends on axioms: [propext, Quot.sound]
+'StaticTransfer.checked_order61' depends on axioms: [propext]
+'StaticTransfer.checked_order63' depends on axioms: [propext]

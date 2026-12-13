@@ -1,0 +1,48 @@
+invisible-c1 1-0 {'iso': 1, 'typed': 1, 'bags': 6, 'shortBase': 0, 'route': 32858, 'radius': 0, 'cycle16': 0, 'path14': 191160, 'invisible': 0}
+invisible-c1 4-1 {'iso': 2, 'typed': 4, 'bags': 4, 'shortBase': 2, 'route': 1118, 'radius': 0, 'cycle16': 0, 'path14': 384, 'invisible': 66048}
+invisible-c1 4-2 {'iso': 3, 'typed': 18, 'bags': 18, 'shortBase': 14, 'route': 52, 'radius': 0, 'cycle16': 0, 'path14': 0, 'invisible': 28064}
+invisible-c1 4-5 {'iso': 2, 'typed': 4, 'bags': 20, 'shortBase': 10, 'route': 1134, 'radius': 0, 'cycle16': 0, 'path14': 2816, 'invisible': 16512}
+invisible-c1 5-27 {'iso': 1, 'typed': 1, 'bags': 30, 'shortBase': 14, 'route': 46720, 'radius': 0, 'cycle16': 0, 'path14': 436320, 'invisible': 0}
+invisible-c1 5-37 {'iso': 1, 'typed': 1, 'bags': 36, 'shortBase': 0, 'route': 91970, 'radius': 0, 'cycle16': 0, 'path14': 477144, 'invisible': 0}
+invisible-c1 5-39 {'iso': 1, 'typed': 1, 'bags': 16, 'shortBase': 0, 'route': 75084, 'radius': 4, 'cycle16': 0, 'path14': 534552, 'invisible': 0}
+invisible-twins 3-1 {'iso': 1, 'typed': 1, 'bags': 4, 'shortBase': 2, 'route': 398, 'radius': 0, 'cycle16': 0, 'path14': 0, 'invisible': 2448, 'twins': 6864}
+invisible-twins 3-2 {'iso': 1, 'typed': 1, 'bags': 1, 'shortBase': 0, 'route': 1615, 'radius': 0, 'cycle16': 0, 'path14': 144, 'invisible': 5136, 'twins': 14112}
+invisible-twins 4-0 {'iso': 2, 'typed': 4, 'bags': 20, 'shortBase': 10, 'route': 5270, 'radius': 0, 'cycle16': 0, 'path14': 1664, 'invisible': 14528, 'twins': 32256}
+invisible-twins 4-3 {'iso': 1, 'typed': 1, 'bags': 25, 'shortBase': 10, 'route': 44394, 'radius': 0, 'cycle16': 0, 'path14': 97728, 'invisible': 25344, 'twins': 37440}
+invisible-tight 0-2 {'iso': 1, 'typed': 1, 'bags': 5, 'shortBase': 0, 'route': 344687, 'radius': 0, 'cycle16': 0, 'path14': 3268080, 'invisible': 0, 'twins': 0}
+invisible-tight 3-3 {'iso': 1, 'typed': 1, 'bags': 16, 'shortBase': 4, 'route': 36162, 'radius': 0, 'cycle16': 0, 'path14': 44352, 'invisible': 86400, 'twins': 203904}
+invisible-tight 3-5 {'iso': 1, 'typed': 1, 'bags': 4, 'shortBase': 0, 'route': 86530, 'radius': 0, 'cycle16': 0, 'path14': 108864, 'invisible': 153792, 'twins': 292896}
+invisible-tight 3-6 {'iso': 1, 'typed': 1, 'bags': 1, 'shortBase': 0, 'route': 27847, 'radius': 0, 'cycle16': 0, 'path14': 31104, 'invisible': 264384, 'twins': 222912}
+invisible-tight 5-24 {'iso': 1, 'typed': 1, 'bags': 214, 'shortBase': 46, 'route': 198068, 'radius': 0, 'cycle16': 0, 'path14': 1421624, 'invisible': 0, 'twins': 0}
+invisible-tight 5-26 {'iso': 1, 'typed': 1, 'bags': 160, 'shortBase': 52, 'route': 321112, 'radius': 12, 'cycle16': 0, 'path14': 2758848, 'invisible': 0, 'twins': 0}
+shard 4-13-0-5 {'iso': 1, 'typed': 1, 'bags': 125, 'shortBase': 2, 'route': 51357, 'radius': 0, 'cycle16': 0, 'path14': 412776, 'invisible': 0, 'twins': 0}
+shard 4-13-5-10 {'iso': 1, 'typed': 1, 'bags': 125, 'shortBase': 3, 'route': 62608, 'radius': 0, 'cycle16': 0, 'path14': 407664, 'invisible': 0, 'twins': 0}
+shard 4-13-10-15 {'iso': 1, 'typed': 1, 'bags': 125, 'shortBase': 1, 'route': 111862, 'radius': 0, 'cycle16': 0, 'path14': 869904, 'invisible': 0, 'twins': 0}
+shard 4-13-15-20 {'iso': 1, 'typed': 1, 'bags': 125, 'shortBase': 0, 'route': 80091, 'radius': 0, 'cycle16': 0, 'path14': 756504, 'invisible': 0, 'twins': 0}
+shard 4-13-20-25 {'iso': 1, 'typed': 1, 'bags': 125, 'shortBase': 1, 'route': 29524, 'radius': 0, 'cycle16': 0, 'path14': 324288, 'invisible': 0, 'twins': 0}
+shard 4-13-25-30 {'iso': 1, 'typed': 1, 'bags': 125, 'shortBase': 3, 'route': 88980, 'radius': 0, 'cycle16': 0, 'path14': 503568, 'invisible': 0, 'twins': 0}
+shard 4-13-30-35 {'iso': 1, 'typed': 1, 'bags': 125, 'shortBase': 1, 'route': 161472, 'radius': 0, 'cycle16': 0, 'path14': 1107744, 'invisible': 0, 'twins': 0}
+shard 4-13-35-40 {'iso': 1, 'typed': 1, 'bags': 125, 'shortBase': 1, 'route': 76160, 'radius': 0, 'cycle16': 0, 'path14': 653976, 'invisible': 0, 'twins': 0}
+shard 4-13-40-45 {'iso': 1, 'typed': 1, 'bags': 125, 'shortBase': 0, 'route': 150310, 'radius': 0, 'cycle16': 0, 'path14': 1161612, 'invisible': 0, 'twins': 0}
+shard 4-13-45-50 {'iso': 1, 'typed': 1, 'bags': 125, 'shortBase': 0, 'route': 114050, 'radius': 0, 'cycle16': 0, 'path14': 933864, 'invisible': 0, 'twins': 0}
+shard 4-13-50-55 {'iso': 1, 'typed': 1, 'bags': 125, 'shortBase': 0, 'route': 121025, 'radius': 0, 'cycle16': 0, 'path14': 957180, 'invisible': 0, 'twins': 0}
+shard 4-13-55-60 {'iso': 1, 'typed': 1, 'bags': 125, 'shortBase': 0, 'route': 43025, 'radius': 0, 'cycle16': 0, 'path14': 377280, 'invisible': 0, 'twins': 0}
+shard 4-13-60-65 {'iso': 1, 'typed': 1, 'bags': 125, 'shortBase': 5, 'route': 0, 'radius': 0, 'cycle16': 0, 'path14': 0, 'invisible': 0, 'twins': 0}
+shard 4-13-65-70 {'iso': 1, 'typed': 1, 'bags': 125, 'shortBase': 1, 'route': 165840, 'radius': 0, 'cycle16': 0, 'path14': 946968, 'invisible': 0, 'twins': 0}
+shard 4-13-70-75 {'iso': 1, 'typed': 1, 'bags': 125, 'shortBase': 1, 'route': 158092, 'radius': 0, 'cycle16': 0, 'path14': 962520, 'invisible': 0, 'twins': 0}
+shard 4-13-75-80 {'iso': 1, 'typed': 1, 'bags': 125, 'shortBase': 1, 'route': 153644, 'radius': 0, 'cycle16': 0, 'path14': 944352, 'invisible': 0, 'twins': 0}
+shard 4-13-80-85 {'iso': 1, 'typed': 1, 'bags': 125, 'shortBase': 0, 'route': 108338, 'radius': 0, 'cycle16': 0, 'path14': 905928, 'invisible': 0, 'twins': 0}
+shard 4-13-85-90 {'iso': 1, 'typed': 1, 'bags': 125, 'shortBase': 0, 'route': 133860, 'radius': 0, 'cycle16': 0, 'path14': 1071084, 'invisible': 0, 'twins': 0}
+shard 4-13-90-95 {'iso': 1, 'typed': 1, 'bags': 125, 'shortBase': 0, 'route': 159072, 'radius': 0, 'cycle16': 0, 'path14': 1229064, 'invisible': 0, 'twins': 0}
+shard 4-13-95-100 {'iso': 1, 'typed': 1, 'bags': 125, 'shortBase': 0, 'route': 83988, 'radius': 0, 'cycle16': 0, 'path14': 731556, 'invisible': 0, 'twins': 0}
+shard 4-13-100-105 {'iso': 1, 'typed': 1, 'bags': 125, 'shortBase': 0, 'route': 134470, 'radius': 0, 'cycle16': 0, 'path14': 1079892, 'invisible': 0, 'twins': 0}
+shard 4-13-105-110 {'iso': 1, 'typed': 1, 'bags': 125, 'shortBase': 0, 'route': 157080, 'radius': 0, 'cycle16': 0, 'path14': 1225032, 'invisible': 0, 'twins': 0}
+shard 4-13-110-115 {'iso': 1, 'typed': 1, 'bags': 125, 'shortBase': 0, 'route': 67203, 'radius': 0, 'cycle16': 0, 'path14': 543132, 'invisible': 0, 'twins': 0}
+shard 4-13-115-120 {'iso': 1, 'typed': 1, 'bags': 125, 'shortBase': 0, 'route': 43025, 'radius': 0, 'cycle16': 0, 'path14': 364968, 'invisible': 0, 'twins': 0}
+shard 4-13-120-125 {'iso': 1, 'typed': 1, 'bags': 125, 'shortBase': 5, 'route': 0, 'radius': 0, 'cycle16': 0, 'path14': 0, 'invisible': 0, 'twins': 0}
+shard 4-20-0-5 {'iso': 1, 'typed': 1, 'bags': 25, 'shortBase': 0, 'route': 518408, 'radius': 0, 'cycle16': 0, 'path14': 4337712, 'invisible': 0, 'twins': 0}
+shard 4-20-5-10 {'iso': 1, 'typed': 1, 'bags': 25, 'shortBase': 0, 'route': 558135, 'radius': 0, 'cycle16': 0, 'path14': 4357512, 'invisible': 0, 'twins': 0}
+shard 4-20-10-15 {'iso': 1, 'typed': 1, 'bags': 25, 'shortBase': 0, 'route': 682162, 'radius': 0, 'cycle16': 0, 'path14': 5007744, 'invisible': 0, 'twins': 0}
+shard 4-20-15-20 {'iso': 1, 'typed': 1, 'bags': 25, 'shortBase': 0, 'route': 511353, 'radius': 0, 'cycle16': 0, 'path14': 3826728, 'invisible': 0, 'twins': 0}
+shard 4-20-20-25 {'iso': 1, 'typed': 1, 'bags': 25, 'shortBase': 0, 'route': 510885, 'radius': 0, 'cycle16': 0, 'path14': 3807720, 'invisible': 0, 'twins': 0}
+19 exact independent negatives; 30 deterministic shards; 129/129 cumulative

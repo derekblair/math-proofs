@@ -1,0 +1,188 @@
+[
+  {
+    "path": "build/assembly.tex",
+    "git_blob_sha1": "ea0295b5c2744565bb129f49aeffa95bb0f19dce",
+    "sha256": "51a367f7daa6a3626ca35b0cd79c42cbd9ef04a1595eff0b7a8949cf40f0c9a3",
+    "bytes": 17953
+  },
+  {
+    "path": "build/background.tex",
+    "git_blob_sha1": "ecfeb36718c435f4cb5d76ff1d09cc285559b421",
+    "sha256": "345a8495660aa4bb07f9432235df2473bb3c3cf8fb64bdeda22aca538d5fbea8",
+    "bytes": 5426
+  },
+  {
+    "path": "build/boundary.tex",
+    "git_blob_sha1": "0740c567d31c9ab742316ee83bdde160d080344c",
+    "sha256": "04391783652b9e52ebfab77bbc9ef54d8bc04f0774f5252ea6a1a992290445c6",
+    "bytes": 10529
+  },
+  {
+    "path": "build/consequences.tex",
+    "git_blob_sha1": "61e5d4c58aafaac610a5b848a5f68dd04cb303c5",
+    "sha256": "7132e6aa93b7c4b53b314aa2cd862d6a5fa35f7251593e1a97df22712cf4115c",
+    "bytes": 4394
+  },
+  {
+    "path": "build/contact.tex",
+    "git_blob_sha1": "93cafcb85f937b660041fd91b4edb91b9b05b013",
+    "sha256": "213f551dc14438155aa634cb6dae8b9066475c06da587c4f5ad8720f60415871",
+    "bytes": 35626
+  },
+  {
+    "path": "build/core-width.tex",
+    "git_blob_sha1": "821a20f4214f54be2d03cdd8cb816228b515bb41",
+    "sha256": "52631ce508b4acf8f982473766a396d4952f90a90deb97a9daec3684ad09a88a",
+    "bytes": 27531
+  },
+  {
+    "path": "build/fermions.tex",
+    "git_blob_sha1": "5ec27d9858464052f3cb4f04686bacc99d675d9b",
+    "sha256": "dad721791b3022095106c00aa51ef315bd6434b4bdd8dbbdde67c51dacb831d1",
+    "bytes": 13383
+  },
+  {
+    "path": "build/history.tex",
+    "git_blob_sha1": "ad7b6c535c1e7a0f7c32a0aa6c888e617a26a122",
+    "sha256": "ec39f49ad605f21e06789bc99e2de331818c7670ca3bfea40401b33682320939",
+    "bytes": 3860
+  },
+  {
+    "path": "build/incidence.tex",
+    "git_blob_sha1": "cc1ff8343028f3ad8e718a1f1f374e6efd88266a",
+    "sha256": "bb2aae6f36762210622908d5581444d14c57eb7dace24dc73830f0455edb0f19",
+    "bytes": 9940
+  },
+  {
+    "path": "build/intro.tex",
+    "git_blob_sha1": "82b36d928a495e72a27fd6bb666443e802d8fd5b",
+    "sha256": "e65c9d0db16a716794515a549fe132afac849e9c87154dd083af6c808ec09b0f",
+    "bytes": 14043
+  },
+  {
+    "path": "build/list.tex",
+    "git_blob_sha1": "2d09e2ab48a3f3435ffb68122d51a57b0d63f6fb",
+    "sha256": "4a3601cf8fd4519ec984538a6f7f6eedeab9338fcf3226e6bd56c73481c12120",
+    "bytes": 10333
+  },
+  {
+    "path": "build/local-motion.tex",
+    "git_blob_sha1": "df853a62914d1ec8a174a90c767224d53c0e6855",
+    "sha256": "80c2d54c1c1dae7e2aacf75502155315c05b39836b040411811ef53759641c56",
+    "bytes": 12336
+  },
+  {
+    "path": "build/local-plant.tex",
+    "git_blob_sha1": "332945fd4c37dbf7b390c7c91bf88a87ce967c29",
+    "sha256": "4835930317e4f8b82c324ec9a3f4437c67c8f28e7e975c7a38eab3b62d14a309",
+    "bytes": 15883
+  },
+  {
+    "path": "build/local.tex",
+    "git_blob_sha1": "fb039677d9fd88ba3de28fe970acabf9a06be15b",
+    "sha256": "a9e3964f3d35bb4cc87c474e7a260a7d35fe25386cc8deef9f12befffab3e2b3",
+    "bytes": 20562
+  },
+  {
+    "path": "build/locators.tex",
+    "git_blob_sha1": "b874241faa85be5e7df081937da234db6d0057d1",
+    "sha256": "7ac0c8286b3f4c55f1f629913efb831e50406cdfa69aef5ed6bb2b9e3fa5a31d",
+    "bytes": 503
+  },
+  {
+    "path": "build/lookup.tex",
+    "git_blob_sha1": "de9a72481b09915b4dbf7d5a288d40e8b27382a3",
+    "sha256": "a43a6ad5a3281922c6c72cf6edf598a5a55598f278e56b35e1c5b6c83328aeba",
+    "bytes": 2750
+  },
+  {
+    "path": "build/main.tex",
+    "git_blob_sha1": "4dc9f5c516b8fef5c179042fa4d6c59762000377",
+    "sha256": "097200c7b15a7a2a3ea1537d72c125f12678e8620481625bdbc310f9a94d2ed8",
+    "bytes": 1574
+  },
+  {
+    "path": "build/motion.tex",
+    "git_blob_sha1": "9432d77608822598aec611fbe4c7119a35acfb9a",
+    "sha256": "c8d877a5ff426d5ead2e6494a1db856d721e4aa6198998c51752ec6c3fcb867c",
+    "bytes": 21469
+  },
+  {
+    "path": "build/obstruction.tex",
+    "git_blob_sha1": "e817b4580eb69a590234ddd2dc50982d366e6939",
+    "sha256": "278bc0cd9fb9697056bcbd3cbefede89d07d965af83cb72a160ffb25f1521dfa",
+    "bytes": 9352
+  },
+  {
+    "path": "build/prices.tex",
+    "git_blob_sha1": "873481c9be8c257b89848f75da4e7546427e65a8",
+    "sha256": "1b9ddc45e8b7db3b554c61e89d4996ab72ece2f75c6ad4e1c0b836f86acbb862",
+    "bytes": 19419
+  },
+  {
+    "path": "build/references.bib",
+    "git_blob_sha1": "759c54791e5cd50486c28759eebdc1bf38d72cd3",
+    "sha256": "bb636e2516b416dcceb286be6e976b21925171de3a856a4c5c5e12d270f2a380",
+    "bytes": 16636
+  },
+  {
+    "path": "build/round-iteration.tex",
+    "git_blob_sha1": "1198e4e39197ef1bde4a8cf2709e6b7795a3d126",
+    "sha256": "d6f02c15a97a248247a414ec5117b6049a2bbb3aa3191099fa8a60c8ff0bd854",
+    "bytes": 6853
+  },
+  {
+    "path": "build/rounds.tex",
+    "git_blob_sha1": "fef8e5ff5817944ab99d4f13ee9f69992bb13f77",
+    "sha256": "b90fd6b657f086b0d59efdaa22f32d7be4831c9f292a6df12986536e37a2e586",
+    "bytes": 20032
+  },
+  {
+    "path": "build/shaving.tex",
+    "git_blob_sha1": "ce3de9bb50ae58f5e015cf330ba981e5037c00e5",
+    "sha256": "7ea6936f1cef0759a6b3f200049d6308371c15baeb7e1b870a4df8befa528365",
+    "bytes": 6227
+  },
+  {
+    "path": "build/sorting.tex",
+    "git_blob_sha1": "dc93da058eecbea4f4a09c6adabffbb6f3be5f17",
+    "sha256": "598f099f1b8d3d049781f249e9b2d71de0c16371ad47707af14cba5c56522423",
+    "bytes": 49516
+  },
+  {
+    "path": "build/sphere.tex",
+    "git_blob_sha1": "4089d600fee89ca282ff1ab4ea18afc6cf5d290a",
+    "sha256": "4f8912577fd5ea50d4707b1ee059376724ce788d830056d9e07f98b794bc0f2b",
+    "bytes": 17221
+  },
+  {
+    "path": "build/style.tex",
+    "git_blob_sha1": "0529337a5851fa4487a502d0539c67945aae020e",
+    "sha256": "1ad4e3d0be281a747223a135cfe07fc089732c822c16c917745b4fb8ccf32beb",
+    "bytes": 2277
+  },
+  {
+    "path": "build/sync.tex",
+    "git_blob_sha1": "9187222deb47d0c00b668c4721081e81d7c30673",
+    "sha256": "bb474dbf44e4e2e38c85e8acd5c466fb9fdab33dc019172d9863c548bdbe7d41",
+    "bytes": 12464
+  },
+  {
+    "path": "build/valued.tex",
+    "git_blob_sha1": "8474d3a4396f465dc4bb5d1a835ce799c05eef45",
+    "sha256": "a146e4bd2bb517e65997db6d37b105fdd5d03961f1de25afe977b9bf4eff776a",
+    "bytes": 16079
+  },
+  {
+    "path": "README.upstream.md",
+    "git_blob_sha1": "c9b902564933531951aac69de94d638f92a723f7",
+    "sha256": "c83864717e5f42acbbef76c7a17a4a8a9ead8df9d07f7701e4a70eb97e127834",
+    "bytes": 1921
+  },
+  {
+    "path": "LICENSE.upstream",
+    "git_blob_sha1": "261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64",
+    "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+    "bytes": 11357
+  }
+]

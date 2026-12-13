@@ -1,0 +1,22 @@
+Polynomial.Splits.{u_1} {R : Type u_1} [Semiring R] (f : Polynomial R) : Prop
+Submonoid.closure_induction.{u_1} {M : Type u_1} [MulOneClass M] {s : Set M}
+  {motive : (x : M) → x ∈ Submonoid.closure s → Prop} (mem : ∀ (x : M) (h : x ∈ s), motive x ⋯) (one : motive 1 ⋯)
+  (mul :
+    ∀ (x y : M) (hx : x ∈ Submonoid.closure s) (hy : y ∈ Submonoid.closure s),
+      motive x hx → motive y hy → motive (x * y) ⋯)
+  {x : M} (hx : x ∈ Submonoid.closure s) : motive x hx
+Polynomial.Splits.eval_derivative_eq_eval_mul_sum.{u_1} {R : Type u_1} [Field R] {f : Polynomial R} (hf : f.Splits)
+  {x : R} (hx : Polynomial.eval x f ≠ 0) :
+  Polynomial.eval x (Polynomial.derivative f) = Polynomial.eval x f * (Multiset.map (fun z => 1 / (x - z)) f.roots).sum
+Polynomial.derivative_mul.{u} {R : Type u} [Semiring R] {f g : Polynomial R} :
+  Polynomial.derivative (f * g) = Polynomial.derivative f * g + f * Polynomial.derivative g
+Polynomial.sturmSeq.{u_1} {K : Type u_1} [Field K] [DecidableEq K] (p q : Polynomial K) : List (Polynomial K)
+Polynomial.sturmSeq_cons.{u_1} {K : Type u_1} [Field K] [DecidableEq K] {p q : Polynomial K} (hp : p ≠ 0) :
+  p.sturmSeq q = p :: q.sturmSeq (-p % q)
+Polynomial.hermite : ℕ → Polynomial ℤ
+MvPolynomial.psum_eq_mul_esymm_sub_sum.{u_1, u_2} (σ : Type u_1) [Fintype σ] (R : Type u_2) [CommRing R] (k : ℕ)
+  (h : 0 < k) :
+  MvPolynomial.psum σ R k =
+    (-1) ^ (k + 1) * ↑k * MvPolynomial.esymm σ R k -
+      ∑ a ∈ Finset.antidiagonal k with a.1 ∈ Set.Ioo 0 k,
+        (-1) ^ a.1 * MvPolynomial.esymm σ R a.1 * MvPolynomial.psum σ R a.2
