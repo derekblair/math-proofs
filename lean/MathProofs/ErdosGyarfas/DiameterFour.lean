@@ -75,6 +75,16 @@ Umbrella module for the Lean part of `research/eg-diameter-four-hubs/` and of th
   `CaseB3`, `CaseT2`, `CaseT3`) backed by 1,507 hub-free/hub-anchored refutation certificates
   (`CertsT0`, `CertsB3`, `CertsT2`, `CertsT3*` and `Normalize*`, 121,263 nodes total, 1 cut-piece
   orbit).
+* `DiameterFour.L2Chart`: shared parameterized layer-two-edge (`a₂ = 1`, `b₃ = 0`) chart builder
+  and labelling for both `m = false` (same-branch `L₂` edge) and `m = true` (cross-branch `L₂`
+  edge), with automorphism group (`l2Aut`), feasibility predicate (`l2IsFeas`), and branch-coverage
+  masks.
+* `DiameterFour.MixedHub41`: hubs of degrees four and five at order `41` force a `C₄` or a `C₈`
+  (`MixedHub41.false_of_41`), via an eight-step non-circular reduction (`Defs`, `Basic`, `CaseT0`,
+  `CaseA2`, `CaseB3T2`, `CaseT2`, `CaseB3T13`, `CaseT3`) backed by 3,590 kernel-checked
+  refutation certificates across 24 generated `Certs*`/`Normalize*` modules (236,092 certificate
+  nodes total, 2 cut-piece orbits in `CertsB3T2_Cut`). Together with `MixedHub43`, `MixedHub45`,
+  and `TwoHubs`, this proves `MixedHubGap` unconditionally (`mixedHubGap`).
 * `DiameterFour.SingleHub43`: one hub of eccentricity four at order `43` forces a `C₄` or a `C₈`
   (`SingleHub43.false_of_43`). Three folds are excluded; one horizontal edge and one fold give 54
   labelled charts, with all 3,006 placement-and-degree rows in `SingleHub43.Chart*`.
@@ -85,12 +95,13 @@ Umbrella module for the Lean part of `research/eg-diameter-four-hubs/` and of th
 * `DiameterFour.Reduction`: each headline theorem from Theorem 5.1 (through its restrictions)
   and its gap proposition (`singleHubTheorem_of`, `twoDegreeFourTheorem_of`,
   `mixedHubTheorem_of`, and the `_of_small` forms).
-* `DiameterFour.Residual`: the unconditional order bounds `40`, `40`, `41`
-  (`card_le_40_of_single_hub`, `card_le_40_of_two_degree_four`, `card_le_41_of_mixed`), the
-  unconditional gap theorems `singleHubGap` and `twoDegreeFourGap`, the headline theorems for S
-  and T from Theorem 5.1 (or its restrictions) alone (`singleHubTheorem_of_dd`,
-  `singleHubTheorem_of_singleHubSmall`, `twoDegreeFourTheorem_of_dd`,
-  `twoDegreeFourTheorem_of_small_adj`), and for M from Theorem 5.1 (or `MixedHubSmall`) plus
-  `MixedHubResidualGap41` (`mixedHubTheorem_of_residual41`, `mixedHubTheorem_of_small_residual41`),
-  retaining all earlier bridge theorems unchanged.
+* `DiameterFour.Residual`: the unconditional order bounds `40`, `40`, `40`
+  (`card_le_40_of_single_hub`, `card_le_40_of_two_degree_four`, `card_le_40_of_mixed`), the
+  unconditional order-`> 40` `{C₄, C₈}` theorems (`singleHub_four_or_eight_of_gt_40`,
+  `twoDegreeFour_four_or_eight_of_gt_40`, `mixedHub_four_or_eight_of_gt_40`), all three
+  unconditional gap theorems (`singleHubGap`, `twoDegreeFourGap`, `mixedHubGap`), and all three
+  headline theorems from Ducoffe–Dumitru Theorem 5.1 (or its four profile restrictions) alone
+  (`singleHubTheorem_of_dd`, `singleHubTheorem_of_singleHubSmall`, `twoDegreeFourTheorem_of_dd`,
+  `twoDegreeFourTheorem_of_small_adj`, `mixedHubTheorem_of_dd`,
+  `mixedHubTheorem_of_mixedHubSmall`), retaining all earlier bridge theorems unchanged.
 -/

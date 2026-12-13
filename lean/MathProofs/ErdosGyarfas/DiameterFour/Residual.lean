@@ -11,16 +11,17 @@ import MathProofs.ErdosGyarfas.DiameterFour.SingleHub41
 import MathProofs.ErdosGyarfas.DiameterFour.TwoDegreeFour42
 import MathProofs.ErdosGyarfas.DiameterFour.MixedHub45
 import MathProofs.ErdosGyarfas.DiameterFour.MixedHub43
+import MathProofs.ErdosGyarfas.DiameterFour.MixedHub41
 
 /-!
-# The gap cases discharged (S, T) and reduced to order 41 (M) (PR #140)
+# All finite-order gap cases discharged unconditionally (S, T, M) (PR #140)
 
 The dossier settles each gap proposition of `Statements` by written proofs at its top orders and
 by exact C++17 enumeration below them. All written proofs (`SingleHubFar`, `TwoHubs`,
 `TwoDegreeFour46`), all single-hub gap orders 41–44 (`SingleHub41`–`SingleHub44`), all
-two-degree-four gap orders 42 and 44 (`TwoDegreeFour42`, `TwoDegreeFour44`), and mixed-hub
-orders 45 and 43 (`MixedHub45`, `MixedHub43`) are formalized in Lean with kernel-checked
-certificates.
+two-degree-four gap orders 42 and 44 (`TwoDegreeFour42`, `TwoDegreeFour44`), and all mixed-hub
+gap orders 41, 43, and 45 (`MixedHub41`, `MixedHub43`, `MixedHub45`) are formalized in Lean with
+kernel-checked certificates.
 
 **Order bounds, unconditional.** For a graph of diameter at most four,
 
@@ -32,19 +33,18 @@ certificates.
   (`card_le_40_of_two_degree_four`; it is even, at most `48`, not `48` by `false_of_top_order`,
   not `46` by `TwoDegreeFour46.false_of_46`, not `44` by `TwoDegreeFour44.false_of_44`, and not
   `42` by `TwoDegreeFour42.false_of_42`);
-* hubs of degrees four and five, others cubic, no `C₄` and no `C₈`: the order is at most `41`
-  (`card_le_41_of_mixed`; it is odd, at most `49`, not `49` by `false_of_top_order`, not `47`
-  by `false_of_mixed_47`, not `45` by `MixedHub45.false_of_45`, and not `43` by
-  `MixedHub43.false_of_43`).
+* hubs of degrees four and five, others cubic, no `C₄` and no `C₈`: the order is at most `40`
+  (`card_le_40_of_mixed`; it is odd, at most `49`, not `49` by `false_of_top_order`, not `47`
+  by `false_of_mixed_47`, not `45` by `MixedHub45.false_of_45`, not `43` by
+  `MixedHub43.false_of_43`, and not `41` by `MixedHub41.false_of_41`).
 
-**The gap cases.** Both `SingleHubGap` (`singleHubGap`) and `TwoDegreeFourGap`
-(`twoDegreeFourGap`) are proved unconditionally in Lean, so Claims S and T follow directly from
-Theorem 5.1 or its profile restrictions alone (`singleHubTheorem_of_dd`,
+**The gap cases.** All three gap propositions — `SingleHubGap` (`singleHubGap`),
+`TwoDegreeFourGap` (`twoDegreeFourGap`), and `MixedHubGap` (`mixedHubGap`) — are proved
+unconditionally in Lean, so Claims S, T, and M follow directly from Ducoffe–Dumitru Theorem 5.1
+or its four profile restrictions alone (`singleHubTheorem_of_dd`,
 `singleHubTheorem_of_singleHubSmall`, `twoDegreeFourTheorem_of_dd`,
-`twoDegreeFourTheorem_of_small_adj`). For Claim M, `MixedHubResidualGap` reduces to order `41`
-(`MixedHubResidualGap41` via `mixedHubResidualGap43_of_41` and `mixedHubResidualGap_of_41`, giving
-`mixedHubTheorem_of_residual41` and `mixedHubTheorem_of_small_residual41`). All earlier bridge
-theorems are preserved unchanged.
+`twoDegreeFourTheorem_of_small_adj`, `mixedHubTheorem_of_dd`,
+`mixedHubTheorem_of_mixedHubSmall`). All earlier bridge theorems are preserved unchanged.
 -/
 
 namespace MathProofs.ErdosGyarfas.DiameterFour
@@ -207,6 +207,26 @@ theorem card_le_41_of_mixed (hdiam : DiamLE G 4) {h k : V} (dh : G.degree h = 4)
   have hn := card_le_43_of_mixed hdiam dh dk hcub no4 no8
   have hpar := card_odd_of_mixed dh dk hcub
   have n43 : Fintype.card V ≠ 43 := MixedHub43.false_of_43 hdiam dh dk hcub no4 no8
+  omega
+
+/-- **Mixed hubs.** With no `C₄` and no `C₈`, the order is at most `40`: it is odd, at most `41`
+(`card_le_41_of_mixed`) and not `41` (`MixedHub41.false_of_41`). -/
+theorem card_le_40_of_mixed (hdiam : DiamLE G 4) {h k : V} (dh : G.degree h = 4)
+    (dk : G.degree k = 5) (hcub : ∀ v, v ≠ h → v ≠ k → G.degree v = 3)
+    (no4 : ¬HasCycleOfLength G 4) (no8 : ¬HasCycleOfLength G 8) : Fintype.card V ≤ 40 := by
+  have hn := card_le_41_of_mixed hdiam dh dk hcub no4 no8
+  have n41 : Fintype.card V ≠ 41 := fun e =>
+    MixedHub41.false_of_41 e hdiam dh dk hcub no4 no8
+  omega
+
+/-- **Mixed hubs, order > 40 (unconditional).** Every mixed-hub graph of diameter at most four
+and order greater than `40` contains a `C₄` or a `C₈`. -/
+theorem mixedHub_four_or_eight_of_gt_40 (hdiam : DiamLE G 4) {h k : V} (dh : G.degree h = 4)
+    (dk : G.degree k = 5) (hcub : ∀ v, v ≠ h → v ≠ k → G.degree v = 3)
+    (h40 : 40 < Fintype.card V) : HasCycleOfLength G 4 ∨ HasCycleOfLength G 8 := by
+  by_contra hc
+  rw [not_or] at hc
+  have := card_le_40_of_mixed hdiam dh dk hcub hc.1 hc.2
   omega
 
 end Bounds
@@ -547,5 +567,36 @@ theorem mixedHubTheorem_of_small_residual41 (small : MixedHubSmall.{u})
 theorem mixedHubTheorem_of_residual41 (dd : DucoffeDumitruOrder40.{u})
     (gap : MixedHubResidualGap41.{u}) : MixedHubTheorem.{u} :=
   mixedHubTheorem_of_residual43 dd (mixedHubResidualGap43_of_41 gap)
+
+/-- **Mixed hubs, order 41 (proved).** `MixedHub41.false_of_41` discharges
+`MixedHubResidualGap41` unconditionally. -/
+theorem mixedHubResidualGap41 : MixedHubResidualGap41.{u} := by
+  intro V _ G _ h k hdiam dh dk hcub hn
+  by_contra hc
+  exact MixedHub41.false_of_41 hn hdiam dh dk hcub (fun c => hc (Or.inl c))
+    (fun c => hc (Or.inr c))
+
+/-- **Mixed hubs, orders 41 and 43 (proved).** Discharges `MixedHubResidualGap43`
+unconditionally. -/
+theorem mixedHubResidualGap43 : MixedHubResidualGap43.{u} :=
+  mixedHubResidualGap43_of_41 mixedHubResidualGap41
+
+/-- **Mixed hubs, orders 41, 43, 45 (proved).** Discharges `MixedHubResidualGap`
+unconditionally. -/
+theorem mixedHubResidualGap : MixedHubResidualGap.{u} :=
+  mixedHubResidualGap_of_41 mixedHubResidualGap41
+
+/-- **Mixed hubs, orders 41, 43, 45, 47, 49 (proved).** Discharges `MixedHubGap`
+unconditionally. -/
+theorem mixedHubGap : MixedHubGap.{u} :=
+  mixedHubGap_of_residual mixedHubResidualGap
+
+/-- **Mixed hubs.** `MixedHubSmall` alone implies `MixedHubTheorem`. -/
+theorem mixedHubTheorem_of_mixedHubSmall (small : MixedHubSmall.{u}) : MixedHubTheorem.{u} :=
+  mixedHubTheorem_of_small small mixedHubGap
+
+/-- **Mixed hubs.** Theorem 5.1(1) alone implies `MixedHubTheorem`. -/
+theorem mixedHubTheorem_of_dd (dd : DucoffeDumitruOrder40.{u}) : MixedHubTheorem.{u} :=
+  mixedHubTheorem_of dd mixedHubGap
 
 end MathProofs.ErdosGyarfas.DiameterFour
