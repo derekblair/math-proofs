@@ -24,14 +24,14 @@ theorem mass_congr {r t : α → Nat} (B : Nat) (a : α) (s : List α)
 
 /-- Process a legal word from right to left. Only ranks already fixed in
 the suffix occur in the sum. -/
-theorem realize (B : Nat) (s : List α) (h : Legal s) :
-    ∃ r : α → Nat, ∀ a ∈ s, r a = mass B r a s := by
+theorem realize (B : Nat) (key : α → Nat) (s : List α) (h : Legal s) :
+    ∃ r : α → Nat, ∀ a ∈ s, r a = mass B r a s * B + key a := by
   classical
   induction s with
   | nil => exact ⟨fun _ => 0, by simp⟩
   | cons x s ih =>
     obtain ⟨r,hr⟩ := ih (legal_cons.mp h).2
-    let t := fun a => if a = x then mass B r x s else r a
+    let t := fun a => if a = x then mass B r x s * B + key x else r a
     have eq : ∀ y ∈ s, t y = r y := by
       intro y hy
       by_cases ey : y = x
@@ -93,25 +93,45 @@ theorem mass_compare [DecidableEq α] (B : Nat) (pos : 1 < B) (r : α → Nat) (
       · simp [eq]
     omega
 
-theorem ranking_of_mass (B : Nat) (s : List α) (r : α → Nat) (base : 1 < B)
-    (large : s.length < B) (eq : ∀ a ∈ s, r a = mass B r a s) : Ranking r s where
-  reverse x hx y hy lt := by
+theorem exists_injective (s : List α) (h : Legal s) :
+    ∃ r, Ranking r s ∧ ∀ x ∈ s, ∀ y ∈ s, r x = r y → x = y := by
+  classical
+  let B := s.length + 2
+  have base : 1 < B := by unfold B; omega
+  have large : s.length < B := by unfold B; omega
+  obtain ⟨r,eq⟩ := realize B (fun a => s.idxOf a) s h
+  have mono (x) (hx : x ∈ s) (y) (hy : y ∈ s) (le : r x ≤ r y) :
+      mass B r x s ≤ mass B r y s := by
+    by_contra! gt
+    have e := Nat.mul_le_mul_right B (show mass B r y s + 1 ≤ mass B r x s from gt)
+    rw [Nat.succ_mul] at e
+    have := List.idxOf_lt_length_iff.mpr hy
+    rw [eq x hx,eq y hy] at le
+    omega
+  refine ⟨r,⟨?_,?_⟩,?_⟩
+  · intro x hx y hy lt
     have first : r y < 2 ^ r y := Nat.lt_two_pow_self
     have second : 2 ^ r y ≤ B ^ r y := Nat.pow_le_pow_left base _
-    exact (first.trans_le (second.trans (mass_ge B r lt hy))).trans_eq (eq x hx).symm
-  exchange a ha b hb z hz ab _ rank bz az := by
-    classical
+    have small := first.trans_le (second.trans (mass_ge B r lt hy))
+    have mul := Nat.mul_le_mul_left (mass B r x s) base.le
+    rw [Nat.mul_one] at mul
+    rw [eq x hx]; omega
+  · intro a ha b hb z hz ab _ rank bz az
     by_contra fail
     have low (c : α) (hc : c ∈ s) (ac : a < c) (bc : ¬ b ≤ c) : r c < r z :=
       Nat.lt_of_not_ge fun le => fail ⟨c,hc,ac,bc,le⟩
-    have h := mass_compare B base r a b z bz az s low ab
-    rw [ite_eq_left hz, ← eq a ha, ← eq b hb, Nat.mul_comm (B ^ r z) B] at h
-    have := Nat.mul_le_mul_right B rank
+    have bound := mass_compare B base r a b z bz az s low ab
+    rw [ite_eq_left hz,Nat.mul_comm (B ^ r z) B] at bound
+    have := Nat.mul_le_mul_right B (mono b hb a ha rank)
     have := Nat.mul_lt_mul_of_pos_right large (Nat.pow_pos (n := r z) (by omega : 0 < B))
     omega
+  · intro x hx y hy e
+    have m := Nat.le_antisymm (mono x hx y hy e.le) (mono y hy x hx e.ge)
+    rw [eq x hx,eq y hy,m] at e
+    exact (List.idxOf_inj hx).mp (Nat.add_left_cancel e)
 
 theorem exists_ranking (s : List α) (h : Legal s) : ∃ r, Ranking r s := by
-  obtain ⟨r,e⟩ := realize (s.length + 2) s h
-  exact ⟨r, ranking_of_mass _ _ r (by omega) (by omega) e⟩
+  obtain ⟨r,hr,_⟩ := exists_injective s h
+  exact ⟨r,hr⟩
 
 end CompressedJump.Priority

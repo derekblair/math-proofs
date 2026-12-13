@@ -1,4 +1,5 @@
 import Mathlib.Data.Nat.Find
+import MathProofs.CompressedJump.Sequential
 import MathProofs.CompressedJump.Trace
 import MathProofs.CompressedJump.Compression
 import MathProofs.CompressedJump.Expansion
