@@ -57,7 +57,7 @@ theorem exists_greedy (r : α → Nat) (p : Option α) (w : List α) (h : Legal 
       refine ⟨fun b hb => win b (ep.subset hb.1) ?_,gu⟩
       exact ⟨ep.subset hb.1,fun y hy => hb.2 y (ep.symm.subset hy)⟩
 
-/-- Every explicit extension admits numerical priorities and a greedy
+/-- Every explicit extension has numerical priorities and a greedy
 maximizer. Moreover every legal greedy output with these priorities wins. -/
 theorem literal_optimum (w : List α) (h : Legal w) (nd : w.Nodup) :
     ∃ r : α → Nat, Ranking r w ∧
