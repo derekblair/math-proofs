@@ -12,6 +12,8 @@ of the procedure that found the tree.
 
 namespace Sheehan.EightCutCensus
 
+open EightCutShort (Shore)
+
 open Finset Multigraph EightCutParity
 open scoped Classical
 

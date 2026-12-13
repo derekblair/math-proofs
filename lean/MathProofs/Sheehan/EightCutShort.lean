@@ -640,6 +640,52 @@ lemma shore_simple {V : Type*} [Fintype V] [DecidableEq V] (G : SimpleGraph V)
   intro e f h
   exact Subtype.ext ((back e).symm.trans ((congrArg (Sym2.map Subtype.val) h).trans (back f)))
 
+/-- Data supplied by a putative counterexample, before choosing a frame. -/
+structure Shore (V E : Type*) [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E] where
+  G : Multigraph V E
+  S : Finset E
+  p : Fin 8 → V
+  m : EightCutParityData
+  inj : Function.Injective G.ends
+  red : G.IsPathCover (m := 4) p P_canon8 S
+  blue : G.IsHamiltonCycle Sᶜ
+  singles : ∀ a b, HasSingletonSupport G p a b → s(a,b) ∈ m.supX
+  doubles : ∀ ι μ, HasTwoCoverSupport G p ι μ → m.twoCovX ι μ = true
+
+/-- The graph-to-shore reduction shared by the direct and enumerated cases. -/
+theorem second_of_no_shore {V : Type*} [Fintype V] [DecidableEq V]
+    (G : SimpleGraph V) (hreg : IsFourRegularSimple G)
+    (R B_X B_Y : Finset (Sym2 V)) (X : Finset V)
+    (hR : IsHamiltonCycleEdges G R)
+    (hBX : IsCycleOn G X B_X) (hBY : IsCycleOn G Xᶜ B_Y)
+    (hdisjX : Disjoint R B_X) (hdisjY : Disjoint R B_Y)
+    (hcut : (cutEdges G X).card = 8)
+    (exclude : ∀ _ : Shore {v // v ∈ X} {e // e ∈ internalEdges G X}, False) :
+    ∃ H : Finset (Sym2 V), IsHamiltonCycleEdges G H ∧ H ≠ R ∧
+      ((H ∩ cutEdges G X).card = 2 ∨ (H ∩ cutEdges G X).card = 4 ∨
+        H ∩ cutEdges G X = cutEdges G X) := by
+  let eCut : Fin 8 ≃ {e : Sym2 V // e ∈ cutEdges G X} :=
+    Fintype.equivOfCardEq (by rw [Fintype.card_fin, Fintype.card_coe, hcut])
+  obtain ⟨_, hsub, _, _, _, _⟩ := twoCycle_decomp_edges G hreg hR hBX hBY hdisjX hdisjY
+  have h8 : (R ∩ cutEdges G X).card = 8 := by rwa [inter_eq_right.mpr hsub]
+  by_contra hnone
+  push Not at hnone
+  obtain ⟨m, p, S, hp, hG, hs, ht, _⟩ := eightCut_to_parity_data G hreg R B_X B_Y X
+    hR hBX hBY hdisjX hdisjY eCut
+    (fun H hH he => by by_contra hne; exact (hnone H hH hne).2.2 he)
+    (fun H hH h2 => (hnone H hH (by rintro rfl; omega)).1 h2)
+    (fun H hH h4 => (hnone H hH (by rintro rfl; omega)).2.1 h4)
+  exact exclude ⟨_,S,p,m,shore_simple G X _,hp,hG,hs,ht⟩
+
+/-- The square and pentagon are eliminated directly. -/
+theorem small {V E : Type*} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E]
+    (s : Shore V E) (hn : Fintype.card V ≤ 5) : False := by
+  apply joins_impossible _ s.m s.red s.blue s.singles s.doubles
+  have hlow := cover_order s.red
+  rcases (show Fintype.card V = 4 ∨ Fintype.card V = 5 by omega) with h | h
+  · exact four_joins h s.red s.blue
+  · exact five_joins h s.inj s.red s.blue
+
 /-- An eight-cut with a shore of order at most five has a second Hamilton cycle using
 two, four or eight cut edges. The labels are arbitrary and may coincide at
 either end. The other shore is unrestricted. -/
@@ -653,23 +699,8 @@ theorem short_shore {V : Type*} [Fintype V] [DecidableEq V]
     ∃ H : Finset (Sym2 V), IsHamiltonCycleEdges G H ∧ H ≠ R ∧
       ((H ∩ cutEdges G X).card = 2 ∨ (H ∩ cutEdges G X).card = 4 ∨
         H ∩ cutEdges G X = cutEdges G X) := by
-  let eCut : Fin 8 ≃ {e : Sym2 V // e ∈ cutEdges G X} :=
-    Fintype.equivOfCardEq (by rw [Fintype.card_fin, Fintype.card_coe, hcut])
-  obtain ⟨_, hsub, _, _, _, _⟩ := twoCycle_decomp_edges G hreg hR hBX hBY hdisjX hdisjY
-  have h8 : (R ∩ cutEdges G X).card = 8 := by rwa [inter_eq_right.mpr hsub]
-  by_contra hnone
-  push Not at hnone
-  obtain ⟨m, _, _, hp, hG, hs, ht, _⟩ := eightCut_to_parity_data G hreg R B_X B_Y X
-    hR hBX hBY hdisjX hdisjY eCut
-    (fun H hH he => by by_contra hne; exact (hnone H hH hne).2.2 he)
-    (fun H hH h2 => (hnone H hH (by rintro rfl; omega)).1 h2)
-    (fun H hH h4 => (hnone H hH (by rintro rfl; omega)).2.1 h4)
-  apply joins_impossible _ m hp hG hs ht
-  have hlow := cover_order hp
-  rw [Fintype.card_coe] at hlow
-  rcases (show X.card = 4 ∨ X.card = 5 by omega) with h | h
-  · exact four_joins (by rw [Fintype.card_coe, h]) hp hG
-  · exact five_joins (by rw [Fintype.card_coe, h]) (shore_simple G X _) hp hG
+  apply second_of_no_shore G hreg R B_X B_Y X hR hBX hBY hdisjX hdisjY hcut
+  exact fun s => small s (by rwa [Fintype.card_coe])
 
 /-- An eight-cut with a four-vertex shore has a second Hamilton cycle using
 two, four or eight cut edges. The labels are arbitrary and may coincide at

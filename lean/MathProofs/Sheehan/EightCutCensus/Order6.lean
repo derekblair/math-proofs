@@ -10,6 +10,8 @@ The proof tree checks 6 path certificates, 15 improving symmetries,
 
 namespace Sheehan.EightCutCensus
 
+open EightCutShort (Shore)
+
 variable {V E : Type*} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E]
 
 set_option maxRecDepth 4096

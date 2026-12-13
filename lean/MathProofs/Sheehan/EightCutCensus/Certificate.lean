@@ -14,17 +14,7 @@ namespace Sheehan.EightCutCensus
 open Finset Multigraph EightCutParity EightCutCert FourCut
 open scoped Classical
 
-/-- Data supplied by a putative counterexample, before choosing a frame. -/
-structure Shore (V E : Type*) [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E] where
-  G : Multigraph V E
-  S : Finset E
-  p : Fin 8 → V
-  m : EightCutParityData
-  inj : Function.Injective G.ends
-  red : G.IsPathCover (m := 4) p P_canon8 S
-  blue : G.IsHamiltonCycle Sᶜ
-  singles : ∀ a b, HasSingletonSupport G p a b → s(a,b) ∈ m.supX
-  doubles : ∀ ι μ, HasTwoCoverSupport G p ι μ → m.twoCovX ι μ = true
+open EightCutShort (Shore)
 
 structure Split where
   other : Bool
