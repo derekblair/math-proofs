@@ -39,30 +39,31 @@ A counterexample of height at most six to the empty-set-free, strict-majority fo
 Frankl's union-closed sets conjecture is a nonempty union-closed family $\F$ of distinct
 nonempty finite sets with no chain of more than six members and no element in more than half
 of the members. Take one with the fewest members and, among those, the smallest universe, of
-size $n$. Following Tian, $|\F|\ge 4n-2$. Assuming the empty-set-free height-five theorem
-(Shimizu; Wang), we prove $|\F|\ge 4n+6$, excluding the four values $|\F|=4n-2$, $4n$, $4n+2$
-and $4n+4$ (each needing only $n\ge 8$). Assuming also the twelve-element case of Frankl's
-conjecture (Vu\v{c}kovi\'c--\v{Z}ivkovi\'c, giving $n\ge 13$) and Vaughan's theorem on
-three-element members with a common point, we exclude both remaining values $|\F|=4n+6$ and
-$|\F|=4n+8$ completely, proving the full bound $|\F|\ge 4n+10$ claimed in pull request~\#138
-of the math-proofs repository. Because $n\ge 13$ already implies $n\ge 8$, the height-five
-theorem is not needed for this conclusion: assuming only Vaughan's three-sets theorem,
-$|\F|\ge 4n+10$ holds for every minimum counterexample on $n\ge 13$ points, and adding the
-twelve-element theorem gives $|\F|\ge 4n+10$ for all $n$.
+size $n$. Following Tian, $|\F|\ge 4n-2$. We prove unconditionally in Lean~4 the full bound
+$|\F|\ge 4n+10$ (\lean{FranklHeightSix.headline}) claimed in pull request~\#138 of the
+math-proofs repository, with zero external hypotheses.
 
-In the hardest case $(p,q)=(2,0)$ of the fifth and sixth bands, we show that two distinct
-extra members containing both chosen points are large cross unions, and then exclude every
-configuration for all $n\ge 13$: nested configurations (both attached and atomic, eliminating
-audit gap~G1), incomparable configurations with an attached complement or two three-point
-complements, and incomparable configurations with two atomic complements (combining four
-analytic exclusions covering $b-h\le 3$, $b-h=4$ for $n\ge 18$, $(b,c)\in\{(3,4),(4,4)\}$,
-and $b,c\ge 5$ for $n\ge 66$ with twelve pure kernel-\lean{rfl} checks covering the remaining
-bounded cells on $13\le n\le 65$). All of this is proved in Lean~4 with Mathlib, using only
+The unconditional proof combines four ingredients, all machine-checked in Lean~4 with Mathlib:
+(1)~for $n\ge 8$, the four size bands $|\F|=4n-2,4n,4n+2,4n+4$ are excluded directly;
+(2)~for $n\ge 13$ and sparse triples (each point in at most two three-element members), the
+fifth and sixth bands $|\F|=4n+6,4n+8$ are excluded completely---in the hardest case
+$(p,q)=(2,0)$ we show that two distinct extra members are large cross unions and exclude every
+nested configuration (attached and atomic, eliminating audit gap~G1), every incomparable
+configuration with an attached complement or two three-point complements, and every
+incomparable configuration with two atomic complements (via four analytic regimes and twelve
+pure kernel-\lean{rfl} checks on $13\le n\le 65$), replacing all six C++ censuses of the pull
+request; (3)~Vaughan's three-sets theorem (\lean{FranklHeightSix.vaughanThree}) is proved
+unconditionally via Poonen's weighting criterion, pair collapse, and pure kernel-\lean{rfl}
+certificates, immediately giving $|\F|\ge 4n+10$ unconditionally for all $n\ge 13$
+(\lean{FranklHeightSix.headline\_of\_thirteen\_uncond}); and (4)~the Bo\v{s}njak--Markovi\'c
+eleven-element case of Frankl's conjecture (\lean{FranklHeightSix.franklEleven}) is proved
+unconditionally via Markovi\'c's five-element FC-family lemma and kernel-\lean{rfl}
+certificates, giving $n\ge 12$ (\lean{Counterexample.twelve\_le\_ground}), after which all six
+size bands at $n=12$ are excluded directly (\lean{FranklHeightSix.headline\_of\_twelve}).
+Neither \lean{HeightFive} nor \lean{FranklTwelve} is needed for \lean{Headline}; all earlier
+band-by-band and conditional reduction theorems are retained unchanged. Every proof uses only
 the standard axioms \lean{propext}, \lean{Classical.choice} and \lean{Quot.sound}, with no
-\lean{sorry}, \lean{native\_decide} or \lean{decide +kernel}. All six computer censuses of the
-pull request are replaced by kernel-checked Lean proofs; only the published external theorems
-(\lean{FranklTwelve} and \lean{VaughanThree}, plus \lean{HeightFive} for the earlier
-band-by-band statements) remain unformalized hypotheses.
+\lean{sorry}, \lean{native\_decide} or \lean{decide +kernel}.
 \end{abstract}
 
 \section{Introduction and status of the claims}\label{sec:intro}
@@ -127,12 +128,21 @@ Theorem~\ref{thm:headline-large}: $|\F|\ge 4n+10$ for every $n\ge 1024$ & Proved
 assuming only \lean{VaughanThree} (\lean{FranklHeightSix.headline\_of\_large}). \\
 Theorem~\ref{thm:headline-thirteen}: $|\F|\ge 4n+10$ for every $n\ge 13$ & Proved in Lean,
 assuming only \lean{VaughanThree} (\lean{FranklHeightSix.headline\_of\_thirteen}). \\
-Theorem~\ref{thm:headline-published}: $|\F|\ge 4n+10$ (headline, all $n$) & Proved in Lean,
+Theorem~\ref{thm:headline-published}: $|\F|\ge 4n+10$ (conditional headline) & Proved in Lean,
 assuming \lean{FranklTwelve} and \lean{VaughanThree}
 (\lean{FranklHeightSix.headline\_of\_franklTwelve\_vaughanThree}; also
-\lean{headline\_of\_published} with optional \lean{HeightFive}). Discharges all residual
-hypotheses (Proposition~\ref{prop:discharge}) and replaces all six C++ censuses. Not proved
-unconditionally: \lean{FranklTwelve} and \lean{VaughanThree} remain external hypotheses. \\
+\lean{headline\_of\_published} with optional \lean{HeightFive}, and
+\lean{headline\_of\_franklTwelve} discharging \lean{VaughanThree}). \\
+Theorem~\ref{thm:vaughan-three}: Vaughan's three-sets theorem (\lean{VaughanThree}) & Proved in
+Lean, unconditionally (\lean{FranklHeightSix.vaughanThree}). \\
+Theorem~\ref{thm:frankl-eleven}: Bo\v{s}njak--Markovi\'c $n\le 11$ theorem (\lean{FranklEleven})
+and $n\ge 12$ & Proved in Lean, unconditionally (\lean{FranklHeightSix.franklEleven},
+\lean{Counterexample.twelve\_le\_ground}). \\
+Theorem~\ref{thm:twelve}: $|\F|\ge 4n+10$ at $n=12$ & Proved in Lean, unconditionally
+(\lean{FranklHeightSix.headline\_of\_twelve}, \lean{headline\_of\_twelve\_of\_triples}). \\
+Theorem~\ref{thm:headline-uncond}: $|\F|\ge 4n+10$ for $n\ge 13$ and full \lean{Headline}
+(all $n$) & \textbf{Proved in Lean, unconditionally}, with zero external hypotheses
+(\lean{FranklHeightSix.headline\_of\_thirteen\_uncond}, \lean{FranklHeightSix.headline}). \\
 \bottomrule
 \end{tabular}
 \caption{Status of the claims. ``Proved in Lean'' means kernel-checked with only the axioms
@@ -154,14 +164,21 @@ Proposition~\ref{prop:discharge} discharges all residual case hypotheses
 (\lean{BoundedResidualLargeCrossRest}, \lean{BandRest}, \lean{LastTwoBandsExcluded}) from
 \lean{FranklTwelve} and \lean{VaughanThree}. Theorem~\ref{thm:headline-thirteen} derives
 $|\F|\ge 4n+10$ for all $n\ge 13$ from \lean{VaughanThree} alone (strengthening
-Theorem~\ref{thm:headline-large}), and Theorem~\ref{thm:headline-published} establishes the full
-headline \lean{Headline} from \lean{FranklTwelve} and \lean{VaughanThree} alone, without needing
-\lean{HeightFive}. The earlier reduction theorems and equivalences
-(Theorems~\ref{thm:reduction}--\ref{thm:headline-bounded-residual} and
-Propositions~\ref{prop:equiv}--\ref{prop:equiv-bounded-residual}) are retained unchanged.
+Theorem~\ref{thm:headline-large}), and Theorem~\ref{thm:headline-published} establishes the full headline \lean{Headline} from
+\lean{FranklTwelve} and \lean{VaughanThree} alone, without needing \lean{HeightFive}. Finally,
+Theorems~\ref{thm:vaughan-three}--\ref{thm:headline-uncond} remove every remaining external
+hypothesis: Vaughan's three-sets theorem is proved unconditionally
+(\lean{FranklHeightSix.vaughanThree}), giving $|\F|\ge 4n+10$ unconditionally for all $n\ge 13$
+(\lean{headline\_of\_thirteen\_uncond}); the Bo\v{s}njak--Markovi\'c eleven-element theorem is
+proved unconditionally (\lean{FranklHeightSix.franklEleven}), giving $n\ge 12$
+(\lean{Counterexample.twelve\_le\_ground}); and all six size bands at $n=12$ are excluded
+directly (\lean{headline\_of\_twelve}), yielding the unconditional headline
+\lean{FranklHeightSix.headline} of type \lean{Headline} with zero external hypotheses. The earlier reduction
+theorems and equivalences (Theorems~\ref{thm:reduction}--\ref{thm:headline-published} and
+Propositions~\ref{prop:equiv}--\ref{prop:discharge}) are retained unchanged.
 
 The Lean development is \path{lean/MathProofs/FranklHeightSix/} in the repository, at commit
-\lean{193b392d0}. Section~\ref{sec:verify} records the build. The written proofs below
+\lean{ef635da14}. Section~\ref{sec:verify} records the build. The written proofs below
 follow the Lean proofs step by step and give the Lean name of each step. They adapt Tian's
 Section~2 and the dossier's \path{EXCLUDE-FLOOR.md}, \path{EXCLUDE-NEXT.md},
 \path{EXCLUDE-S3.md}, \path{s4/EXCLUDE-S4.md} and \path{s5/EXCLUDE-S5.md}. Departures from the
@@ -245,9 +262,20 @@ has a point in at least half of its members,
 Vaughan's theorem~\cite{Vaughan}, which the pull request cites to show that no point lies in
 three three-element members (\path{s4/ONE-EXCEPTION.md}). We state it as Pulaj reports
 it~\cite[Theorem~7]{Pulaj}: ``Any UC family that contains three 3-sets with a common element
-satisfies Frankl's conjecture''; we could not consult~\cite{Vaughan} itself. None of the three
-theorems is proved or imported in the repository, so the Lean proofs take them as
-hypotheses.
+satisfies Frankl's conjecture''. We also define
+\[
+\text{\lean{FranklEleven}}:\quad
+\begin{minipage}[t]{0.7\linewidth}\raggedright
+every union-closed family with a nonempty member and at most eleven points in its union has
+a point in at least half of its members,
+\end{minipage}
+\]
+the eleven-element theorem of Bo\v{s}njak and Markovi\'c~\cite{BM}. Both \lean{VaughanThree}
+and \lean{FranklEleven} are proved unconditionally in this development
+(Theorems~\ref{thm:vaughan-three} and~\ref{thm:frankl-eleven}), and together with a direct
+exclusion at $n=12$ (Theorem~\ref{thm:twelve}) they yield \lean{Headline} unconditionally
+(Theorem~\ref{thm:headline-uncond}). The definitions \lean{HeightFive} and \lean{FranklTwelve}
+are retained solely for the earlier band-by-band and conditional reduction theorems.
 
 For the rest of this note, $\F$ is a minimum counterexample of height at most $h$, and $|\F|=2t$
 once Lemma~\ref{lem:even} shows that $|\F|$ is even. For a point $a$ let
@@ -2321,6 +2349,123 @@ Lemma~\ref{lem:small} (\lean{thirteen\_le\_ground}) gives $n\ge 13$ from \lean{F
 and Theorem~\ref{thm:headline-thirteen} concludes.
 \end{proof}
 
+\begin{theorem}[\lean{FranklHeightSix.vaughanThree}]\label{thm:vaughan-three}
+\lean{VaughanThree} holds unconditionally: every finite union-closed family $\G$ containing
+three distinct three-element members with a common element $a$ has a point in at least half
+of its members.
+\end{theorem}
+
+\begin{proof}
+The proof follows Vaughan~\cite{Vaughan} via Poonen's weighting criterion~\cite{Poonen} in
+\path{Published/Poonen.lean}, \path{Published/PairCollapse.lean},
+\path{Published/VaughanCert.lean} and \path{Published/VaughanThree.lean}. By Poonen's
+criterion (\lean{exists\_majority\_of\_sum\_share\_nonneg},
+\lean{exists\_majority\_of\_slice\_nonneg}), if a weight function $w$ on a finite subset $S$
+gives every slice of $\G$ over $S$ nonnegative total share, then some element of $S$ lies in
+at least half of $\G$. Encoding subsets of $S$ as bitmasks (\lean{encFin}), a branch-and-bound
+evaluator \lean{checkSSN} verifies nonnegativity over all union-closed bitmask slices closed
+under a generating subfamily (\lean{sum\_wt\_sub\_ge\_of\_checkSSN}).
+
+Let $A_1,A_2,A_3\in\G$ be three distinct three-element sets containing $a$, and write
+$P_i=A_i\setminus\{a\}$ ($|P_i|=2$). The three pairs $P_1,P_2,P_3$ form one of five
+isomorphism types: $K_3$, $K_{1,3}$, $P_4$, $P_3+K_2$, or $3K_2$. Pair-collapse reductions
+(\path{Published/PairCollapse.lean}) and bitmask reflection handle the degenerate and symmetric
+cases, while pure kernel-\lean{rfl} weighting certificates verify all five configurations
+(\lean{k3\_codes\_nonneg}, \lean{k13\_codes\_nonneg}, \lean{p4\_codes\_nonneg},
+\lean{p3k2\_codes\_nonneg}, \lean{threeK2\_codes\_nonneg}), proving \lean{vaughanThree}.
+\end{proof}
+
+\begin{theorem}[\lean{FranklHeightSix.franklEleven},
+\lean{Counterexample.twelve\_le\_ground}]\label{thm:frankl-eleven}
+\lean{FranklEleven} holds unconditionally: every finite union-closed family $\G$ with a
+nonempty member and $|\bigcup\G|\le 11$ has a point in at least half of its members. In
+particular, every counterexample $\F$ of any height $h$ has $|\bigcup\F|\ge 12$.
+\end{theorem}
+
+\begin{proof}
+The proof follows Bo\v{s}njak and Markovi\'c~\cite{BM} (using Markovi\'c's five-element
+FC-family lemma~\cite{Markovic}) in \path{Published/FCFive.lean},
+\path{Published/FranklElevenCert.lean}, \path{Published/FranklElevenA.lean} and
+\path{Published/FranklElevenB.lean}. Assuming for contradiction a minimal counterexample
+$\G$ on $n\le 11$ points (\lean{BM11Ctx}), $\G$ contains no one- or two-element sets, no
+three three-element sets with a common point (by Theorem~\ref{thm:vaughan-three}), and no
+three three-element sets inside a five-element set (Markovi\'c's lemma in
+\path{Published/FCFive.lean}). Pure kernel-\lean{rfl} Poonen weighting certificates
+(\path{Published/FranklElevenCert.lean}) prove Lemmas~3.1--3.11 of~\cite{BM}
+(\path{Published/FranklElevenA.lean}), ruling out in turn two three-element sets
+(\lean{no\_two\_triples}), a three-element set inside or disjoint from a four-element set
+(\lean{no\_triple\_subset\_quad}, \lean{no\_triple\_disjoint\_quad}), any three-element set
+(\lean{no\_triple}), a four-element set inside a five-element set
+(\lean{no\_quad\_subset\_five}), any four-element set (\lean{no\_quad}), and finally any
+counterexample at all (\lean{BM11Ctx.absurd}), yielding \lean{franklEleven}. Applying
+\lean{franklEleven} to $\F\cup\{\emptyset\}$ gives $n\ge 12$
+(\lean{Counterexample.twelve\_le\_ground}).
+\end{proof}
+
+\begin{theorem}[\lean{FranklHeightSix.headline\_of\_twelve\_of\_triples},
+\lean{FranklHeightSix.headline\_of\_twelve}]\label{thm:twelve}
+Every minimum counterexample $\F$ of height at most six on $n=12$ points satisfies
+$|\F|\ge 4n+10=58$.
+\end{theorem}
+
+\begin{proof}
+Since $n=12\ge 8$, the floor exclusion and the third and fourth bands already give
+$|\F|\ge 4n+6$. For the fifth and sixth bands ($k\in\{3,4\}$, $|\F|=4n+2k\in\{54,56\}$) with
+sparse triples (supplied unconditionally by Theorem~\ref{thm:vaughan-three}), the arguments
+in \path{Twelve/RegularAndBands.lean}, \path{Twelve/Cert.lean} and
+\path{Twelve/TwoZeroTwelve.lean} close every case at $n=12$:
+\begin{enumerate}
+\item For $p=0$, case~D at $k=4,n=12$ has $|\F_{10}\setminus\{C_y\}|=n+k=16=2^4$; instead of
+the $2^4<n+k$ inequality used for $n\ge 13$, equality forces the map $A\mapsto A\cap T_{00}$
+to be an order-isomorphism onto $\mathcal{P}(Q)$ with $|Q|=4$, producing a five-member chain
+inside $\F_{10}\setminus\{C_y\}$ below $C_y\subsetneq U$, a seven-chain contradicting
+height six (\lean{BandPair.not\_caseD\_twelve}). This closes $p=0$ in both bands
+(\lean{fifth\_stair\_absurd\_twelve}, \lean{sixth\_stair\_absurd\_twelve}).
+\item The cases $(p,q)=(1,0)$ and $(1,1)$ close at $n=12$ via Vaughan's weight bound
+$3W_t\ge 12n+|T_{00}|$ (\lean{BandPair.one\_zero\_absurd\_twelve},
+\lean{BandPair.one\_one\_absurd\_twelve}), giving the local caps and a \lean{TwoZero} pair
+with two realized large cross unions (\lean{CriticalPair.exists\_twoZero\_twelve},
+\lean{TwoZero.two\_large\_twelve}), nested gap at most four, and no incomparable $(3,3)$ pair.
+\item For nested pairs, an attached smaller complement fails as for $n\ge 13$, and an atomic
+one is refuted by two pure kernel-\lean{rfl} certificates (\lean{TwelveCert.cert\_nested\_atomic\_3},
+\lean{TwelveCert.cert\_nested\_atomic\_4}; \lean{TwoZero.nested\_absurd\_twelve}).
+\item For incomparable pairs with an attached complement, $b\ge 5$ and both-attached fail
+directly; $b=4,c=3$ uses disjoint rectangle sides $u_B+u_C\le R$ with $u_B+v_B\le 8$ to bound
+$2P_B+P_C\le R^2+8(14-R)$; and one-attached plus one-atomic uses the atomic trace lower bound
+$W\ge W_C+(c-1)(13-d_C)$ with two kernel-\lean{rfl} certificates
+(\lean{TwelveCert.cert\_one\_attached\_3}, \lean{TwelveCert.cert\_one\_attached\_4};
+\lean{TwoZero.incomparable\_one\_attached\_absurd\_twelve}).
+\item For incomparable pairs with two atomic complements, every member of a height-two
+union-closed family $\Dc$ has size at least $|\Dc|-2$ (\lean{card\_sub\_two\_le\_of\_heightLE\_two}),
+so whenever $d_B\ge s_{\mathrm{rem}}+3$ or $d_C\ge s_{\mathrm{rem}}+3$ (where
+$s_{\mathrm{rem}}=|(E\cap E')\setminus\{x,y\}|$), $\Dc_{00}(E)$ and $\Dc_{00}(E')$ are
+disjoint and $W\ge\max((d_B-1)^2,3d_B)+\max((d_C-1)^2,3d_C)+3(13-d_B-d_C)$. Four pure
+kernel-\lean{rfl} certificates (\lean{TwelveCert.cert\_both\_atomic\_3},
+\lean{TwelveCert.cert\_both\_atomic\_4\_b3}, \lean{TwelveCert.cert\_both\_atomic\_4\_b4},
+\lean{TwelveCert.cert\_both\_atomic\_4\_b5}) close every remaining cell
+(\lean{TwoZero.incomparable\_both\_atomic\_absurd\_twelve}).
+\end{enumerate}
+Hence no \lean{TwoZero} pair and no critical pair of bands $k\in\{3,4\}$ exists at $n=12$
+(\lean{TwoZero.absurd\_twelve}, \lean{CriticalPair.absurd\_twelve}), proving
+\lean{headline\_of\_twelve\_of\_triples} and \lean{headline\_of\_twelve}.
+\end{proof}
+
+\begin{theorem}[\lean{FranklHeightSix.headline\_of\_thirteen\_uncond},
+\lean{FranklHeightSix.headline\_of\_franklTwelve},
+\lean{FranklHeightSix.headline}]\label{thm:headline-uncond}
+\lean{Headline} holds unconditionally: every minimum counterexample $\F$ of height at most six
+satisfies $|\F|\ge 4n+10$, with no external hypothesis.
+\end{theorem}
+
+\begin{proof}
+Combining Theorem~\ref{thm:headline-thirteen} with Theorem~\ref{thm:vaughan-three} gives
+$|\F|\ge 4n+10$ unconditionally for every $n\ge 13$ (\lean{headline\_of\_thirteen\_uncond},
+and \lean{headline\_of\_franklTwelve} from \lean{FranklTwelve} alone). By
+Theorem~\ref{thm:frankl-eleven} (\lean{Counterexample.twelve\_le\_ground}), every counterexample
+has $n\ge 12$. If $n=12$, Theorem~\ref{thm:twelve} (\lean{headline\_of\_twelve}) applies; if
+$n\ge 13$, \lean{headline\_of\_thirteen\_uncond} applies.
+\end{proof}
+
 Without Vaughan's theorem the gap is larger. It was stated as two hypotheses:
 \begin{itemize}
 \item \lean{FifthBandRest}: in every minimum counterexample of height at most six with
@@ -2356,23 +2501,24 @@ from the old one. That reduction needed neither \lean{FranklTwelve} nor \lean{Va
 
 \subsection{Lean}\label{sec:lean}
 
-The development has fifty-one files and 15{,}997 lines. Fifty modules are under
+The development has sixty-two files and 30{,}223 lines. Sixty-one modules are under
 \path{lean/MathProofs/FranklHeightSix/}, with the umbrella module
 \path{lean/MathProofs/FranklHeightSix.lean}. It uses Lean~4.35.0 and Mathlib
 \lean{56a00585}~\cite{Lean4,Mathlib}. The repository's default target builds it through
-\path{lean/Mathproofs.lean}. The checks below were run at commit \lean{193b392d0}:
+\path{lean/Mathproofs.lean}. The checks below were run at commit \lean{ef635da14}:
 \begin{itemize}
 \item A fresh build of every module into an empty output directory, one module at a time in
 import order, with \lean{lean -DwarningAsError=true}. Every module exited with code~0,
-with \path{BothAtomicCert.lean} taking 82.5~s and 5.0~GiB and every other module taking at most
-24.2~s and 3.4~GiB.
-\item \lean{leanchecker} replayed each of the fifty modules in the kernel twice and exited with
-code~0 on every module.
-\item An enumeration of every constant defined in the development found 3159 theorems and 194
+with \path{BothAtomicCert.lean} taking 83.5~s and 5.0~GiB and every other module taking at most
+24.4~s and 3.3~GiB.
+\item \lean{leanchecker} replayed each of the sixty-one modules in the kernel twice and exited
+with code~0 on every module.
+\item An enumeration of every constant defined in the development found 5252 theorems and 381
 other constants, including compiler-generated auxiliaries. Together they use exactly the
 axioms \lean{propext}, \lean{Classical.choice} and \lean{Quot.sound}. \lean{\#print axioms}
-for the main theorems prints the same three (and prints only \lean{propext} for each of the
-twelve kernel-\lean{rfl} certificate theorems in \path{BothAtomicCert.lean}).
+for \lean{FranklHeightSix.headline} and all main theorems prints the same three (and prints no
+axioms or only \lean{propext} for each pure kernel-\lean{rfl} certificate theorem in
+\path{BothAtomicCert.lean} and \path{Twelve/Cert.lean}).
 \item The development contains no \lean{sorry}, \lean{admit}, \lean{native\_decide} or
 \lean{decide +kernel}, no \lean{axiom} declaration and no \lean{maxHeartbeats} option.
 \item The repository's continuous integration built the default target.
@@ -2382,40 +2528,22 @@ identifiers.
 
 \subsection{What is not machine-checked}
 
-Only the external published theorems from the literature remain unformalized hypotheses:
-\begin{itemize}
-\item \lean{FranklTwelve} is a hypothesis of Theorems~\ref{thm:fifth}, \ref{thm:reduction},
-\ref{thm:headline-two}, \ref{thm:headline-three}, \ref{thm:headline-residual},
-\ref{thm:headline-small-residual}, \ref{thm:headline-bounded-residual}
-and~\ref{thm:headline-published} and of Propositions~\ref{prop:equiv}, \ref{prop:equiv-two},
-\ref{prop:equiv-residual}, \ref{prop:equiv-small-residual}, \ref{prop:equiv-bounded-residual},
-\ref{prop:discharge} and~\ref{prop:reduction} (it is not needed by
-Theorems~\ref{thm:headline-large} and~\ref{thm:headline-thirteen}). The Lean development does
-not check it against~\cite{VZ}.
-\item \lean{VaughanThree} is a hypothesis of Theorems~\ref{thm:reduction},
-\ref{thm:headline-two}, \ref{thm:headline-three}, \ref{thm:headline-residual},
-\ref{thm:headline-small-residual}, \ref{thm:headline-bounded-residual},
-\ref{thm:headline-large}, \ref{thm:headline-thirteen} and~\ref{thm:headline-published} and of
-Propositions~\ref{prop:equiv}, \ref{prop:equiv-two}, \ref{prop:equiv-residual},
-\ref{prop:equiv-small-residual}, \ref{prop:equiv-bounded-residual} and~\ref{prop:discharge}.
-The second statement of Theorem~\ref{thm:sixth}, Theorems~\ref{thm:oneone}, \ref{thm:twozero},
-\ref{thm:incomparable-three}, \ref{thm:nested-bounded}, \ref{thm:incomparable-attached}
-and~\ref{thm:both-atomic}, and Corollary~\ref{cor:bounded-residual} assume its consequence for
-$\F$. The Lean development does not check it against~\cite{Vaughan,Pulaj}.
-\item \lean{HeightFive} is a hypothesis of the earlier band-by-band statements
-(Theorems~\ref{thm:floor}, \ref{thm:third}, \ref{thm:fourth}, \ref{thm:fifth},
-\ref{thm:reduction}, \ref{thm:headline-two}, \ref{thm:headline-three},
-\ref{thm:headline-residual}, \ref{thm:headline-small-residual}
-and~\ref{thm:headline-bounded-residual}, and Proposition~\ref{prop:reduction}). It is no longer
-needed for \lean{Headline} (Theorems~\ref{thm:headline-large}, \ref{thm:headline-thirteen}
-and~\ref{thm:headline-published}). The Lean development does not check that it matches the
-statements proved in~\cite{Shimizu,Wang}.
-\end{itemize}
-All pull-request case hypotheses (\lean{BoundedResidualLargeCrossRest}~3 and~4,
-\lean{SmallResidualLargeCrossRest}, \lean{ResidualLargeCrossRest}, \lean{TwoLargeCrossRest},
-\lean{AtMostOneExtra}, \lean{BandRest}, \lean{FifthBandRest}, \lean{SixthBandRest} and
-\lean{LastTwoBandsExcluded}) are now completely discharged from \lean{FranklTwelve} and
-\lean{VaughanThree} (Proposition~\ref{prop:discharge}).
+The main theorem \lean{FranklHeightSix.headline} (of type \lean{Headline}, asserting $|\F|\ge 4n+10$ for every minimum
+height-six counterexample) is completely unconditional and has \emph{no} unformalized
+mathematical hypotheses. All pull-request case hypotheses, all six external C++ censuses,
+Vaughan's three-sets theorem (\lean{vaughanThree}), the Bo\v{s}njak--Markovi\'c eleven-element
+theorem (\lean{franklEleven}), and the direct $n=12$ band exclusions
+(\lean{headline\_of\_twelve}) are completely machine-checked in Lean~4.
+
+The earlier conditional statements retained for backwards compatibility still mention
+\lean{FranklTwelve} (Theorems~\ref{thm:fifth}, \ref{thm:reduction}, \ref{thm:headline-two},
+\ref{thm:headline-three}, \ref{thm:headline-residual}, \ref{thm:headline-small-residual},
+\ref{thm:headline-bounded-residual}, \ref{thm:headline-published},
+Propositions~\ref{prop:equiv}--\ref{prop:discharge}, \ref{prop:reduction}, and
+\lean{headline\_of\_franklTwelve}) and \lean{HeightFive} (Theorems~\ref{thm:floor},
+\ref{thm:third}, \ref{thm:fourth}, \ref{thm:fifth}, \ref{thm:reduction}--\ref{thm:headline-bounded-residual},
+and Proposition~\ref{prop:reduction}). Neither \lean{FranklTwelve} nor \lean{HeightFive} is
+proved in the repository, and neither is used by \lean{FranklHeightSix.headline}.
 
 \section{Other material in the pull request}\label{sec:other}
 
@@ -2433,10 +2561,13 @@ members~\cite{Vaughan}. They further rely on external computer checks: kernel ch
 $13\le n\le 16$ in the band $t=2n+2$ (\path{S3Arithmetic.lean}) and for $13\le n\le 63$ in the
 cases $(1,0)$ and $(1,1)$ of the next two, and six C++ censuses of scalar profiles in the case
 $(2,0)$.
-The Lean development uses \lean{FranklTwelve} only to supply $n\ge 13$, and \lean{VaughanThree}
-for the sparse-triple weight bound. None of the dossier's external C++ censuses is used:
-Theorems~\ref{thm:nested-bounded}, \ref{thm:incomparable-attached} and~\ref{thm:both-atomic}
-replace all six of them with kernel-checked Lean proofs.
+The unconditional proof of \lean{Headline} (Theorem~\ref{thm:headline-uncond}) replaces the
+dossier's appeals to \lean{FranklTwelve} and \lean{VaughanThree} by kernel-checked proofs of
+Vaughan's three-sets theorem (Theorem~\ref{thm:vaughan-three}), the Bo\v{s}njak--Markovi\'c
+eleven-element theorem (Theorem~\ref{thm:frankl-eleven}), and the direct $n=12$ band exclusions
+(Theorem~\ref{thm:twelve}). None of the dossier's external C++ censuses is used:
+Theorems~\ref{thm:nested-bounded}, \ref{thm:incomparable-attached}, \ref{thm:both-atomic}
+and~\ref{thm:twelve} replace all six of them with kernel-checked Lean proofs.
 
 The censuses were replayed from the pinned scripts and reproduced their recorded completion
 markers. The dossier's thirteen Lean files compile on the pull request's and on the current
@@ -2476,8 +2607,12 @@ height bound. Theorems~\ref{thm:floor}, \ref{thm:third} and~\ref{thm:fourth} res
 height-five theorem only through $n\ge 8$, so any other proof of that inequality can replace
 it; in particular, Lemma~\ref{lem:small} derives $n\ge 13$ from \lean{FranklTwelve}, so
 Theorem~\ref{thm:headline-published} derives \lean{Headline} from \lean{FranklTwelve} and
-\lean{VaughanThree} without \lean{HeightFive}, and Theorems~\ref{thm:headline-large}
-and~\ref{thm:headline-thirteen} need neither \lean{HeightFive} nor \lean{FranklTwelve}.
+\lean{VaughanThree} without \lean{HeightFive}, Theorems~\ref{thm:headline-large}
+and~\ref{thm:headline-thirteen} need neither \lean{HeightFive} nor \lean{FranklTwelve}, and
+Theorem~\ref{thm:headline-uncond} (\lean{FranklHeightSix.headline}) establishes \lean{Headline}
+unconditionally by proving \lean{VaughanThree} (Theorem~\ref{thm:vaughan-three}), proving
+\lean{FranklEleven} for $n\ge 12$ (Theorem~\ref{thm:frankl-eleven}), and excluding all six
+bands directly at $n=12$ (Theorem~\ref{thm:twelve}).
 Theorems~\ref{thm:fifth}, \ref{thm:sixth}, \ref{thm:oneone}, \ref{thm:twozero},
 \ref{thm:nestedgap}, \ref{thm:incomparable-three}, \ref{thm:nested-bounded},
 \ref{thm:incomparable-attached} and~\ref{thm:both-atomic} need $n\ge 13$. The second statement
@@ -2496,14 +2631,21 @@ and~\ref{prop:equiv-bounded-residual} use the same two named published inputs. A
 and the web on 10~December 2026 found no published treatment of height six.
 
 \begin{thebibliography}{99}
+\bibitem{BM} I.~Bo\v{s}njak and P.~Markovi\'c, \emph{The 11-element case of Frankl's
+conjecture}, Electronic Journal of Combinatorics 15 (2008), \#R88.
 \bibitem{BruhnSchaudt} H.~Bruhn and O.~Schaudt, \emph{The journey of the union-closed sets
 conjecture}, Graphs and Combinatorics 31 (2015), 2043--2074.
 \bibitem{Lean4} L.~de~Moura and S.~Ullrich, \emph{The Lean~4 theorem prover and programming
 language}, Automated Deduction -- CADE~28, Lecture Notes in Computer Science~12699 (2021),
 625--635.
+\bibitem{Markovic} P.~Markovi\'c, \emph{An attempt at Frankl's conjecture}, Proceedings of the
+Novi Sad Algebraic Conference 2005 (NSAC'05), Publ. Math. Inst. (Beograd) (N.~S.) 81(95)
+(2007), 29--43.
 \bibitem{Mathlib} The mathlib Community, \emph{The Lean mathematical library}, Proceedings of
 the 9th ACM SIGPLAN International Conference on Certified Programs and Proofs (2020),
 367--381.
+\bibitem{Poonen} B.~Poonen, \emph{Union-closed families}, Journal of Combinatorial Theory,
+Series A 59 (1992), no.~2, 253--268.
 \bibitem{Pulaj} J.~Pulaj, \emph{Characterizing 3-sets in union-closed families},
 arXiv:1903.02317 (2019).
 \bibitem{Shimizu} S.~Shimizu, \emph{A Lean-verified proof of the empty-set-free height-five

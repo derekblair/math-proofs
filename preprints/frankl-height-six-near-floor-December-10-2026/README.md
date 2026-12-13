@@ -1,9 +1,10 @@
 # Minimum height-six Frankl counterexamples: four size bands and a reduction of the last two
 
 [`paper.tex`](paper.tex) records pull request #138 at the scope at which it is established
-(the updated `paper.tex` governs tranche 8; [`paper.pdf`](paper.pdf) is the historical 36-page
-tranche-7 PDF pending regeneration on a machine with Tectonic/LaTeX). The verification receipt is
-[`VERIFY-138.md`](../../VERIFY-138.md) at the repository root.
+(the updated `paper.tex` governs tranche 9 — the **unconditional** Lean proof of `Headline`;
+[`paper.pdf`](paper.pdf) is the historical 36-page tranche-7 PDF pending regeneration on a machine
+with Tectonic/LaTeX). The verification receipt is [`VERIFY-138.md`](../../VERIFY-138.md) at the
+repository root.
 
 ## Result
 
@@ -34,15 +35,11 @@ members and an undominated point `y` in more than half of the members avoiding `
 | Incomparable configurations with an attached complement (size ≥ 5, both attached, paired with size 3, or paired with an atomic complement) are impossible | **Proved in Lean** (`TwoZero.incomparable_attached_five_absurd`, `TwoZero.incomparable_both_attached_absurd`, `TwoZero.incomparable_attached_three_absurd`, `TwoZero.incomparable_one_attached_absurd`). This replaces the pull request's two one-attached censuses |
 | Incomparable configurations with two atomic complements are impossible for every `n ≥ 13` | **Proved in Lean** (`TwoZero.incomparable_both_atomic_absurd`, combining analytic exclusions for `min(b, c) ≤ 4`, `b - h ≤ 4, c ≥ 5`, and `b, c ≥ 5, n ≥ 66` with twelve pure kernel-`rfl` checks in `BothAtomicCert.lean` on `13 ≤ n ≤ 65`). Replaces the pull request's two both-atomic censuses. Hence no `TwoZero` pair and no critical pair of bands `k = 3, 4` exists for `n ≥ 13` (`TwoZero.absurd`, `CriticalPair.absurd`; earlier `BoundedCrossFree` and `card_lt_1024` retained unchanged) |
 | `|F| ≥ 4n + 10` for all `n ≥ 1024` | **Proved in Lean**, assuming only Vaughan's three-sets theorem (`FranklHeightSix.headline_of_large`; neither `HeightFive` nor `FranklTwelve` is needed) |
-| `|F| ≥ 4n + 10` for all `n ≥ 13` | **Proved in Lean**, assuming only Vaughan's three-sets theorem (`FranklHeightSix.headline_of_thirteen`; neither `HeightFive` nor `FranklTwelve` is needed) |
-| The purely bounded residual configurations (`n < 1024`) ⇒ \|F\| ≥ 4n + 10 | **Proved in Lean**, with `HeightFive`, `FranklTwelve`, `VaughanThree`, `BoundedResidualLargeCrossRest 3` and `BoundedResidualLargeCrossRest 4` as hypotheses (`FranklHeightSix.headline_of_boundedResidualLargeCrossRest`). All residual case hypotheses (`BoundedResidualLargeCrossRest`, `BandRest`, `LastTwoBandsExcluded`) are now discharged from `FranklTwelve` and `VaughanThree` (`boundedResidualLargeCrossRest_of_published`, `bandRest_of_published`, `lastTwoBandsExcluded_of_published`) |
-| The four cases of `BandRest 3` and `BandRest 4` ⇒ \|F\| ≥ 4n + 10 | **Proved in Lean**, with `HeightFive`, `FranklTwelve`, `VaughanThree`, `BandRest 3` and `BandRest 4` as hypotheses (`FranklHeightSix.headline_of_bandRest`) |
-| The two remaining cases ⇒ \|F\| ≥ 4n + 10 | **Proved in Lean**, with `HeightFive`, `FranklTwelve`, `VaughanThree`, `AtMostOneExtra 3` and `AtMostOneExtra 4` as hypotheses (`FranklHeightSix.headline_of_atMostOneExtra`). Given `FranklTwelve` and `VaughanThree`, `AtMostOneExtra k` is equivalent to `BandRest k` for k = 3, 4 (`bandRest_iff_atMostOneExtra`) |
-| The configurations with two large cross unions ⇒ \|F\| ≥ 4n + 10 | **Proved in Lean**, with `HeightFive`, `FranklTwelve`, `VaughanThree`, `TwoLargeCrossRest 3` and `TwoLargeCrossRest 4` as hypotheses (`FranklHeightSix.headline_of_twoLargeCrossRest`). Given `FranklTwelve` and `VaughanThree`, `TwoLargeCrossRest k` is equivalent to `AtMostOneExtra k` for k = 3, 4 (`atMostOneExtra_iff_twoLargeCrossRest`) |
-| The incomparable and small-gap configurations ⇒ \|F\| ≥ 4n + 10 | **Proved in Lean**, with `HeightFive`, `FranklTwelve`, `VaughanThree`, `ResidualLargeCrossRest 3` and `ResidualLargeCrossRest 4` as hypotheses (`FranklHeightSix.headline_of_residualLargeCrossRest`). Given `FranklTwelve` and `VaughanThree`, these are equivalent to `TwoLargeCrossRest 3` and `TwoLargeCrossRest 4` (`twoLargeCrossRest_iff_residualLargeCrossRest`) |
-| The other incomparable configurations and small nested gaps ⇒ \|F\| ≥ 4n + 10 | **Proved in Lean**, with `HeightFive`, `FranklTwelve`, `VaughanThree`, `SmallResidualLargeCrossRest 3` and `SmallResidualLargeCrossRest 4` as hypotheses (`FranklHeightSix.headline_of_smallResidualLargeCrossRest`). These are equivalent to the previous residual hypotheses (`residualLargeCrossRest_iff_smallResidualLargeCrossRest`) |
-| The five cases left without Vaughan's theorem ⇒ \|F\| ≥ 4n + 10 | **Proved in Lean**, with `HeightFive`, `FranklTwelve`, `FifthBandRest` and `SixthBandRest` as hypotheses (`FranklHeightSix.headline_of_bandRests`) |
-| \|F\| ≥ 4n + 10 (the pull request's headline, all `n`) | **Proved in Lean, assuming `FranklTwelve` and `VaughanThree`** (`FranklHeightSix.headline_of_franklTwelve_vaughanThree`; `HeightFive` is not needed, and `headline_of_published` retains it as an optional third argument). All six size bands, audit gap G1, and all six C++ censuses of PR #138 are completely replaced by kernel-checked Lean proofs. Not proved unconditionally: `FranklTwelve` and `VaughanThree` remain external published hypotheses |
+| Vaughan's three-sets theorem (`VaughanThree`) | **Proved in Lean, unconditionally** (`FranklHeightSix.vaughanThree`, via Poonen's weighting criterion, pair collapse, and pure kernel-`rfl` certificates in `Published/VaughanCert.lean`) |
+| Bošnjak–Marković `n ≤ 11` theorem (`FranklEleven`) and `n ≥ 12` for every counterexample | **Proved in Lean, unconditionally** (`FranklHeightSix.franklEleven`, `Counterexample.twelve_le_ground`, via Marković's `FCFive` and pure kernel-`rfl` certificates in `Published/FranklElevenCert.lean`) |
+| `|F| ≥ 4n + 10` for all `n ≥ 13` | **Proved in Lean, unconditionally** (`FranklHeightSix.headline_of_thirteen_uncond`; earlier conditional `headline_of_thirteen` retained) |
+| `|F| ≥ 4n + 10` at `n = 12` | **Proved in Lean, unconditionally** (`FranklHeightSix.headline_of_twelve`, via `Twelve/RegularAndBands.lean`, `Twelve/Cert.lean`, `Twelve/TwoZeroTwelve.lean`, and `vaughanThree`) |
+| \|F\| ≥ 4n + 10 (the pull request's headline, all `n`) | **Proved in Lean, unconditionally** (`FranklHeightSix.headline : Headline`, zero external hypotheses; combining `Counterexample.twelve_le_ground`, `headline_of_twelve`, and `headline_of_thirteen_uncond`). All six size bands, audit gap G1, all six C++ censuses of PR #138, `VaughanThree`, and the small-universe lower bound (`n ≤ 11` + `n = 12`) are completely machine-checked in Lean 4 with standard axioms only. All earlier conditional statements (`headline_of_franklTwelve`, `headline_of_franklTwelve_vaughanThree`, `headline_of_published`, etc.) are retained unchanged |
 
 Details of the Lean results:
 - The development is in
@@ -51,32 +48,22 @@ Details of the Lean results:
 - The proofs use only the standard axioms `propext`, `Classical.choice` and `Quot.sound`.
   They have no `sorry` and no `native_decide`.
 - The repository's CI builds them, through `lean/Mathproofs.lean`.
-- The height-five theorem (Shimizu, Zenodo 23244603; Wang, Zenodo 23252932) enters as the
-  explicit hypothesis `HeightFive` in the earlier band-by-band bounds, and only to give `n ≥ 8`.
-  It is no longer needed for `Headline` (`headline_of_franklTwelve_vaughanThree`), because
-  `FranklTwelve` already gives `n ≥ 13 ≥ 8` (`headline_of_published` retains it as an optional
-  third argument).
-- The twelve-element case of Frankl's conjecture (Vučković–Živković) enters as the explicit
-  hypothesis `FranklTwelve`, and only to give `n ≥ 13`, as in the pull request.
-- Vaughan's three-sets theorem (2004), "any union-closed family that contains three 3-sets with
-  a common element satisfies Frankl's conjecture" in the form reported by Pulaj
-  (arXiv:1903.02317, Theorem 7), enters as the explicit hypothesis `VaughanThree`. It supplies
-  the sparse-triple weight bound in the sixth band's case (p, q) = (1, 0), in the case (1, 1)
-  of both bands, and in the incomparable exclusions.
-- All pull-request case hypotheses (`BoundedResidualLargeCrossRest 3, 4`, `BandRest 3, 4`,
-  `LastTwoBandsExcluded`, and every equivalent earlier residual hypothesis) are now completely
-  discharged from `FranklTwelve` and `VaughanThree` (`boundedResidualLargeCrossRest_of_published`,
-  `bandRest_of_published`, `lastTwoBandsExcluded_of_published`). Nested pairs are impossible
-  whether the smaller complement is attached or atomic (`TwoZero.nested_absurd`), incomparable
-  pairs with an attached complement are impossible (`TwoZero.incomparable_one_attached_absurd`),
-  and incomparable pairs with two atomic complements are impossible for every `n ≥ 13`
-  (`TwoZero.incomparable_both_atomic_absurd`). Thus no `TwoZero` pair and no critical pair of
-  bands `k = 3, 4` exists for `n ≥ 13` (`TwoZero.absurd`, `CriticalPair.absurd`). Audit gap G1
-  is completely discharged. For every `n ≥ 13`, `|F| ≥ 4n + 10` is proved from `VaughanThree`
-  alone (`FranklHeightSix.headline_of_thirteen`); adding `FranklTwelve` gives the full `Headline`
-  (`FranklHeightSix.headline_of_franklTwelve_vaughanThree`). Only the external published theorems
-  (`FranklTwelve` and `VaughanThree`, plus `HeightFive` for the earlier per-band statements)
-  remain unformalized hypotheses.
+- **Unconditional `Headline` (`FranklHeightSix.headline`).** Zero external hypotheses remain:
+  - Vaughan's three-sets theorem (2004) is proved unconditionally as `FranklHeightSix.vaughanThree`
+    (`Published/Poonen.lean`, `Published/PairCollapse.lean`, `Published/VaughanCert.lean`,
+    `Published/VaughanThree.lean`), immediately yielding `|F| ≥ 4n + 10` unconditionally for all
+    `n ≥ 13` (`FranklHeightSix.headline_of_thirteen_uncond`).
+  - The Bošnjak–Marković eleven-element case of Frankl's conjecture (2008) is proved
+    unconditionally as `FranklHeightSix.franklEleven` (`Published/FCFive.lean`,
+    `Published/FranklElevenCert.lean`, `Published/FranklElevenA.lean`,
+    `Published/FranklElevenB.lean`), forcing `n ≥ 12` for every counterexample
+    (`Counterexample.twelve_le_ground`).
+  - All six size bands at `n = 12` are excluded directly (`Twelve/RegularAndBands.lean`,
+    `Twelve/Cert.lean`, `Twelve/TwoZeroTwelve.lean`, yielding `FranklHeightSix.headline_of_twelve`).
+  - Combining `Counterexample.twelve_le_ground`, `headline_of_twelve`, and
+    `headline_of_thirteen_uncond` proves `FranklHeightSix.headline : Headline` with no external
+    hypotheses. `HeightFive` and `FranklTwelve` are no longer needed for `Headline` (they are
+    retained only in the earlier conditional theorems preserved unchanged).
 - Two weight bounds replace Vaughan's theorem in other arguments: the top of the family avoiding
   both coordinates and the trace weight (Remarks 6.7 and 8.3 of the paper). In the case (1, 1)
   the top also replaces the pull request's disjoint-support bound and its kernel-checked banks
@@ -105,9 +92,9 @@ The paper makes no claim of a solution of the height-six case and no claim of pr
 
 The historical 36-page tranche-7 PDF (`paper.pdf`, sha256
 `9ae125fd3dfa9b66bc88554cd3f052c27c2153c2e8026dc9d26ced13384bd442`) was built offline with
-Tectonic 0.17.0 and its cached bundle. `paper.tex` has since been updated for tranche 8 (complete
-both-atomic exclusion and `Headline` from `FranklTwelve` and `VaughanThree`); `paper.pdf` awaits
-regeneration on a machine with Tectonic or LaTeX installed:
+Tectonic 0.17.0 and its cached bundle. `paper.tex` has since been updated for tranche 9
+(unconditional `FranklHeightSix.headline : Headline`, 62 Lean files, 30,223 lines, commit
+`ef635da14`); `paper.pdf` awaits regeneration on a machine with Tectonic or LaTeX installed:
 
 ```sh
 SOURCE_DATE_EPOCH=1796860800 tectonic --only-cached --keep-logs --outdir <dir> paper.tex
