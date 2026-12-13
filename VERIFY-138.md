@@ -4656,3 +4656,383 @@ The other 41 Lean files of the development are unchanged from §25.
 | PR C++ census families left unformalized | 3 (6 programs) | 1 (2 programs) | **0 (all 6 replaced)** |
 | `Headline` (`|F| ≥ 4n + 10`) from `VaughanThree` alone | `n ≥ 1024` | `n ≥ 1024` | **`n ≥ 13`** |
 | Full `Headline` hypotheses | `HeightFive` + `FranklTwelve` + `VaughanThree` + `BoundedResidualLargeCrossRest 3, 4` | same (strictly smaller `BoundedCrossFree`) | **`FranklTwelve` + `VaughanThree` alone** (`HeightFive` optional) |
+
+## 27. Tranche 9: unconditional proof of `Headline` (`VaughanThree`, `FranklEleven`, and direct `n = 12` closure) (math-formalize9r-138)
+
+**Verdict: PARTIAL (Lean `Headline` 100% UNCONDITIONAL; `paper.pdf` rebuild pending TeX host).**
+`FranklHeightSix.headline : FranklHeightSix.Headline` (`∀ F : Finset (Finset ℕ), IsMinimum 6 F → 4 * (ground F).card + 10 ≤ F.card`) is now **completely proved in Lean 4 with ZERO external hypotheses** and standard axioms only (`propext`, `Classical.choice`, `Quot.sound`). Specifically, Lean now proves unconditionally:
+
+- **Vaughan's three-sets theorem (`VaughanThree`).**
+  `FranklHeightSix.vaughanThree` (`Published/Poonen.lean`, `Published/PairCollapse.lean`, `Published/VaughanCert.lean`, `Published/VaughanThree.lean`) discharges `VaughanThree` unconditionally from Poonen's weighting criterion (1992), pair-collapse reductions, and pure kernel-`rfl` weighting certificates covering all five configurations of three 3-sets with a common element (`K_3`, `K_{1,3}`, `P_4`, `P_3 + K_2`, `3K_2`). Immediately yields `headline_of_thirteen_uncond` (`|F| ≥ 4n + 10` for all `n ≥ 13`, with zero external hypotheses) and `headline_of_franklTwelve : FranklTwelve → Headline`.
+- **Bošnjak–Marković eleven-element theorem (`FranklEleven`) and `n ≥ 12`.**
+  `FranklHeightSix.franklEleven` and `FranklHeightSix.Counterexample.twelve_le_ground` (`Published/FCFive.lean`, `Published/FranklElevenCert.lean`, `Published/FranklElevenA.lean`, `Published/FranklElevenB.lean`) prove Frankl's conjecture for every union-closed family on `n ≤ 11` points unconditionally from Marković's five-element FC-family lemma (2007), pure kernel-`rfl` Poonen weighting certificates, and Lemmas 3.1–3.11 of Bošnjak–Marković (2008). Every counterexample of any height therefore satisfies `n ≥ 12`.
+- **Direct exclusion of all six size bands at `n = 12`.**
+  `Twelve/RegularAndBands.lean`, `Twelve/Cert.lean`, and `Twelve/TwoZeroTwelve.lean` close all six bands at `n = 12` given sparse triples (`headline_of_twelve_of_triples`), combining with `vaughanThree` to give `FranklHeightSix.headline_of_twelve` unconditionally.
+- **Unconditional `Headline` (`FranklHeightSix.headline`).**
+  Combining `Counterexample.twelve_le_ground` (`n ≥ 12`), `headline_of_twelve` (`n = 12`), and `headline_of_thirteen_uncond` (`n ≥ 13`) proves `FranklHeightSix.headline : Headline` with **zero external hypotheses**. Neither `FranklTwelve` nor `HeightFive` is needed for `Headline` (both definitions and all prior conditional endpoints remain byte-for-byte unchanged).
+
+**Exact remaining gap (PDF artifact only — zero mathematical or Lean gap):**
+
+1. **Mathematical / Lean gap: NONE.** `FranklHeightSix.headline : FranklHeightSix.Headline` is proved unconditionally with standard axioms only (`[propext, Classical.choice, Quot.sound]`), zero `sorry`, zero `admit`, zero `native_decide`, zero `decide +kernel`, zero `maxHeartbeats`, and zero external hypotheses.
+2. **Preprint PDF rebuild pending TeX host:** `paper.tex`, `README.md`, `lean/docs/frankl-height-six-near-floor.md`, and root `CONTENTS.md` are updated to match verified Lean head `ef635da14`, verified 100% ASCII with 444/444 Lean declaration names matched against the fresh 5,633-constant dump; `paper.pdf` remains the untouched historical 36-page §25 PDF because `dominic` has no LaTeX or Tectonic installation and standing rules prohibit fresh software installs without explicit per-machine permission. Hence the tranche bar verdict is honestly **PARTIAL** solely pending `paper.pdf` regeneration on a TeX-equipped host.
+
+The verified Lean head is **`ef635da14`** (`ef635da141374024bb7fff6252fa165a988061ed`), which merges `origin/master` (`d623013f4`, PRs #318 and #142) cleanly on top of the three Lean formalization commits `e332efbe7` (`VaughanThree`), `ae071b9e4` (`FranklEleven`), and `131cf13b9` (`Twelve/*` + unconditional `headline`), with a byte-identical `FranklHeightSix` tree (`git diff --quiet 131cf13b9 ef635da14 -- lean/MathProofs/FranklHeightSix lean/MathProofs/FranklHeightSix.lean` exits 0). The paper/docs commit **`09bfdd77f`** (`09bfdd77f53ab79f2083f78c9c69132c964c1228`) has a byte-identical `lean/MathProofs` tree (`git diff --quiet ef635da14 09bfdd77f -- lean/MathProofs` exits 0). Both are pushed to `lane/math-verify-138-wip-20261210` and `brian/frankl-height-six-near-floor`.
+
+### 27.1 Route, and what changed since section 26
+
+Starting from §26 (`81487c9a3`, whose `lean/` tree is byte-identical to `193b392d0`), this tranche adds 11 new modules under `Published/` and `Twelve/` and wires unconditional `headline : Headline` into `Main.lean` without altering any prior constant:
+
+1. **Vaughan's three-sets theorem (`Published/Poonen.lean`, `Published/PairCollapse.lean`, `Published/VaughanCert.lean`, `Published/VaughanThree.lean`; commit `e332efbe7`):**
+   Formalizes Poonen's weighting criterion (`exists_majority_of_sum_share_nonneg`, `exists_majority_of_slice_nonneg`), bitmask encoding (`encFin`, `pullFin`), a branch-and-bound verifier `checkSSN` with proved soundness (`sum_wt_sub_ge_of_checkSSN`), pair-collapse reductions (`PairCollapse.lean`), and pure kernel-`rfl` certificates for the five isomorphism types of three 3-sets with a common element (`k3_codes_nonneg`, `k13_codes_nonneg`, `p4_codes_nonneg`, `p3k2_codes_nonneg`, `threeK2_codes_nonneg`), proving `FranklHeightSix.vaughanThree : VaughanThree` unconditionally.
+2. **Bošnjak–Marković eleven-element theorem (`Published/FCFive.lean`, `Published/FranklElevenCert.lean`, `Published/FranklElevenA.lean`, `Published/FranklElevenB.lean`; commit `ae071b9e4`):**
+   Formalizes Marković's five-element FC-family lemma (`FCFive.lean`, using `vaughanThree`), pure kernel-`rfl` Poonen weighting certificates (`FranklElevenCert.lean`), Bošnjak–Marković Lemmas 3.1–3.11 (`FranklElevenA.lean`), and the final exclusion cascade `no_two_triples`, `no_triple_subset_quad`, `no_triple_disjoint_quad`, `no_triple`, `no_quad_subset_five`, `no_quad`, `BM11Ctx.absurd` (`FranklElevenB.lean`), proving `FranklHeightSix.franklEleven : FranklEleven` and `Counterexample.twelve_le_ground` (`12 ≤ (ground F).card` for every counterexample).
+3. **Direct `n = 12` closure (`Twelve/Cert.lean`, `Twelve/RegularAndBands.lean`, `Twelve/TwoZeroTwelve.lean`; commit `131cf13b9`):**
+   - In `Twelve/RegularAndBands.lean`: at `n = 12, k = 4`, case D has `|F10 \ {C_y}| = 16 = 2^4`, which forces `A ↦ A ∩ T00` to be an order-isomorphism onto `P(Q)` (`|Q| = 4`) and yields a 5-chain inside `F10 \ {C_y}` below `C_y ⊂ U`, a 7-chain contradicting `HeightLE F 6` (`BandPair.not_caseD_twelve`). Closes `p = 0`, `(1, 0)`, `(1, 1)`, local caps, `TwoZero` existence, two large cross unions, nested gap `≤ 4`, and incomparable `(3, 3)` at `n = 12`.
+   - In `Twelve/TwoZeroTwelve.lean` and `Twelve/Cert.lean`: closes nested attached directly, nested atomic via two kernel-`rfl` certificates (`cert_nested_atomic_3/4`), incomparable `b = 4, c = 3` via disjoint rectangle sides `2 P_B + P_C ≤ R^2 + 8(14 - R)`, incomparable one-attached via the atomic trace lower bound `W ≥ W_C + (c - 1)(13 - d_C)` and two kernel-`rfl` certificates (`cert_one_attached_3/4`), and incomparable both-atomic via `card_sub_two_le_of_heightLE_two` (in a height-two union-closed family `D`, every member has size `≥ |D| - 2`, forcing `Disjoint D00(E) D00(E')` whenever `d_B ≥ sRem + 3 ∨ d_C ≥ sRem + 3`) and four kernel-`rfl` certificates (`cert_both_atomic_3`, `cert_both_atomic_4_b3/b4/b5`). Yields `TwoZero.absurd_twelve`, `CriticalPair.absurd_twelve`, and `headline_of_twelve_of_triples`.
+4. **Assembly and master merge (`Main.lean`, `FranklHeightSix.lean`; commits `131cf13b9`, `ef635da14`):**
+   Adds `headline_of_twelve` and unconditional `headline : Headline`, and merges `origin/master` (`d623013f4`) cleanly (union on `CONTENTS.md`, clean auto-merge on `lean/Mathproofs.lean`, zero diff on `FranklHeightSix`).
+
+### 27.2 Statement identity and dossier invariance
+
+- **Dossier invariance:** `git diff --quiet 3b516ac15 HEAD -- research/dossiers/frankl-height-six-near-floor` exits 0.
+- **Prior-declaration invariance against §26 verified Lean head `193b392d0` (whose `lean/` tree is byte-identical to `81487c9a3`):** comparing the fresh elaborated constant dump `dump_ef635da14.tsv` (5,633 constants) against `cert-t8/dump_193b392d0.tsv` (3,353 constants) found **3,353 of 3,353 prior constants 100% byte-for-byte identical** in kind, module, elaborated type, and definition body (`changed: []`, `removed: []`), plus **2,280 newly added constants** (`new_count: 5633`). Zero prior theorems, definitions, or hypotheses were weakened or altered.
+- **Branch/master ancestry:** `git merge-base --is-ancestor origin/master HEAD` exits 0 (`origin/master` = `d623013f4`).
+
+### 27.3 Commands and exit codes
+
+Here `$CERT` is `/root/projects/math/scratch/verify-138-cache/cert-9r` (on `/dev/sdb`, ≥550 GiB free; `/` maintained ≥118 GiB free throughout, well above the 100 GiB floor), `$TC` is the pinned Lean 4.35.0 toolchain (`eb6cafb7290e`), and `$OUT` is `$CERT/build`, created empty before the fresh build.
+
+| Check | Command | Exit |
+|---|---|---|
+| Master ancestry | `git merge-base --is-ancestor origin/master HEAD` (`d623013f4`) | 0 |
+| Lean identity (`131cf13b9`→`ef635da14`) | `git diff --quiet 131cf13b9 ef635da14 -- lean/MathProofs/FranklHeightSix lean/MathProofs/FranklHeightSix.lean` | 0 |
+| Lean identity (`ef635da14`→`09bfdd77f`) | `git diff --quiet ef635da14 09bfdd77f -- lean/MathProofs` | 0 |
+| Export (`ef635da14`) | `git archive ef635da14 lean/MathProofs/FranklHeightSix lean/MathProofs/FranklHeightSix.lean \| tar -x -C $CERT/tree` | 0 |
+| Fresh build (`ef635da14`) | `lean -DwarningAsError=true -R $CERT/tree/lean -o ...` per file in import order (`cert-9r/run_cert.py`) | 0 for all 62 files; `FRESH_BUILD_STATUS(ef635da14)=0` |
+| Axioms | `LEAN_PATH="$OUT:..." $TC/bin/lean $CERT/Axioms.lean` | 0 (5,252 theorems, 381 other constants; 0 non-standard) |
+| Type dump (`ef635da14`) | `DUMP_OUT=$CERT/dump_ef635da14.tsv $TC/bin/lean $CERT/Dump.lean` | 0 (5,633 constants) |
+| Dump comparison vs `193b392d0` | `compare_dumps(cert-t8/dump_193b392d0.tsv, $CERT/dump_ef635da14.tsv)` | 3,353 identical, 0 changed, 0 removed, 2,280 added |
+| `leanchecker` replay (×2) | `$TC/bin/leanchecker MathProofs.FranklHeightSix.<M>` on all 61 modules, twice | 0 for all 61 modules, both runs (`run1=0`, `run2=0`) |
+| Forbidden tokens | §18.4 `grep -rnE` on exported `ef635da14` tree | 1 (no match) |
+| Layout | Python scan of line lengths (≤100), tabs, trailing whitespace | 0 (62 files, 30,223 lines, 0 violations) |
+| Dossier invariance | `git diff --quiet 3b516ac15 HEAD -- research/dossiers/frankl-height-six-near-floor` | 0 |
+| Paper checks | ASCII, brace balance, label/ref/cite check, `\lean{...}` name check vs `dump_ef635da14.tsv` | 0 (0 non-ASCII, 0 missing refs/cites, 444/444 declarations matched) |
+| CI | `gh run list` on `brian/frankl-height-six-near-floor` & `lane/math-verify-138-wip-20261210` | `success` on all runs in §27.8 |
+
+The build used the pinned Lean 4.35.0 (`eb6cafb7290e8bd5f2937522d8d804f58f02bafc`) and read-only Mathlib `56a00585` oleans. No software was installed, removed, or reconfigured.
+
+### 27.4 Fresh build
+
+Every module of the `ef635da14` archive export was compiled into empty `$OUT`, one module at a time in topological import order, with `lean -DwarningAsError=true`. No module printed any output or warning (`FRESH_BUILD_STATUS(ef635da14)=0`).
+
+| Module (`lean/MathProofs/FranklHeightSix/…`) | Lines | Exit | Wall time (s) | Max RSS (MiB) |
+|---|---:|---:|---:|---:|
+| `Band/Incomparable/Scalar.lean` | 245 | 0 | 10.4 | 1932 |
+| `Band/Incomparable/OneAttachedScalar.lean` | 333 | 0 | 13.2 | 2440 |
+| `Band/Incomparable/BothAtomicLargeBScalar.lean` | 122 | 0 | 2.4 | 1785 |
+| `Band/TwoZero/Scalar.lean` | 203 | 0 | 7.4 | 1804 |
+| `Band/NestedGap/Scalar.lean` | 39 | 0 | 2.2 | 1724 |
+| `Basic.lean` | 160 | 0 | 1.3 | 1687 |
+| `Height.lean` | 231 | 0 | 1.3 | 1713 |
+| `Deletion.lean` | 100 | 0 | 1.3 | 1680 |
+| `Small.lean` | 158 | 0 | 1.3 | 1695 |
+| `Minimality.lean` | 234 | 0 | 1.4 | 1717 |
+| `LargeClosure.lean` | 171 | 0 | 1.4 | 1697 |
+| `Staircase.lean` | 231 | 0 | 1.5 | 1731 |
+| `CrossBound.lean` | 232 | 0 | 1.4 | 1715 |
+| `LowWeight.lean` | 141 | 0 | 1.5 | 1719 |
+| `Floor.lean` | 167 | 0 | 1.6 | 1834 |
+| `Trim.lean` | 167 | 0 | 1.5 | 1824 |
+| `Vaughan.lean` | 63 | 0 | 1.4 | 1805 |
+| `Band/Basic.lean` | 300 | 0 | 1.7 | 1829 |
+| `Band/ExceptionalPair.lean` | 810 | 0 | 2.7 | 1894 |
+| `Band/TwoZero.lean` | 413 | 0 | 2.5 | 1875 |
+| `Band/NestedGap.lean` | 379 | 0 | 1.8 | 1859 |
+| `Band/OneOne/Scalar.lean` | 275 | 0 | 3.7 | 1843 |
+| `Band/OneOne.lean` | 418 | 0 | 3.0 | 1911 |
+| `Band/Incomparable.lean` | 300 | 0 | 2.7 | 1860 |
+| `Band/TwoZero/Geometry.lean` | 443 | 0 | 4.0 | 1893 |
+| `Band/Incomparable/Attached.lean` | 450 | 0 | 9.8 | 1954 |
+| `Band/Incomparable/BothAtomic.lean` | 579 | 0 | 3.8 | 1968 |
+| `Band/TwoZero/Symmetry.lean` | 419 | 0 | 2.5 | 1942 |
+| `Band/Incomparable/BothAtomicCert.lean` | 1106 | 0 | 83.5 | 5158 |
+| `Band/Incomparable/BothAtomicSmallBScalar.lean` | 663 | 0 | 21.8 | 2733 |
+| `Band/Incomparable/BothAtomicPairFourScalar.lean` | 812 | 0 | 12.6 | 2627 |
+| `Band/Incomparable/BothAtomicComplete.lean` | 958 | 0 | 8.6 | 2347 |
+| `Band/Incomparable/OneAttached.lean` | 142 | 0 | 3.9 | 1922 |
+| `Band/NestedSmall/Scalar.lean` | 144 | 0 | 9.9 | 1857 |
+| `Band/NestedSmall.lean` | 786 | 0 | 7.8 | 2084 |
+| `Band/NestedSmall/CompleteScalar.lean` | 827 | 0 | 24.4 | 3422 |
+| `Band/NestedSmall/Complete.lean` | 405 | 0 | 4.4 | 1963 |
+| `Band/Regular.lean` | 255 | 0 | 2.3 | 1883 |
+| `Band/Exceptional.lean` | 299 | 0 | 2.4 | 1864 |
+| `ThirdBand/Scalar.lean` | 100 | 0 | 3.2 | 1752 |
+| `ThirdBand.lean` | 62 | 0 | 2.3 | 1824 |
+| `FourthBand/Scalar.lean` | 182 | 0 | 5.5 | 1793 |
+| `FourthBand.lean` | 61 | 0 | 1.7 | 1832 |
+| `FifthBand/Scalar.lean` | 128 | 0 | 4.1 | 1764 |
+| `FifthBand.lean` | 98 | 0 | 1.8 | 1855 |
+| `SixthBand/Scalar.lean` | 119 | 0 | 7.9 | 1777 |
+| `SixthBand.lean` | 121 | 0 | 1.8 | 1874 |
+| `LastBands.lean` | 133 | 0 | 2.0 | 1890 |
+| `Band/BoundedResidual.lean` | 111 | 0 | 1.3 | 1880 |
+| `Published/Poonen.lean` | 934 | 0 | 2.4 | 1892 |
+| `Published/PairCollapse.lean` | 537 | 0 | 1.9 | 1879 |
+| `Published/VaughanCert.lean` | 898 | 0 | 10.7 | 2075 |
+| `Published/VaughanThree.lean` | 589 | 0 | 6.9 | 2018 |
+| `Published/FCFive.lean` | 775 | 0 | 8.9 | 1938 |
+| `Published/FranklElevenCert.lean` | 936 | 0 | 12.1 | 2393 |
+| `Published/FranklElevenA.lean` | 3895 | 0 | 16.5 | 2911 |
+| `Published/FranklElevenB.lean` | 3312 | 0 | 10.1 | 2703 |
+| `Twelve/Cert.lean` | 637 | 0 | 21.6 | 2724 |
+| `Twelve/RegularAndBands.lean` | 851 | 0 | 14.0 | 2355 |
+| `Twelve/TwoZeroTwelve.lean` | 807 | 0 | 12.9 | 2344 |
+| `Main.lean` | 624 | 0 | 1.6 | 1980 |
+| `FranklHeightSix.lean (umbrella)` | 133 | 0 | 1.3 | 1909 |
+| **Total** | **30,223** | | | |
+
+The slowest and largest module remains `Band/Incomparable/BothAtomicCert.lean` (83.5 s, 5,158 MiB); all 11 newly added modules under `Published/` and `Twelve/` compiled in 1.9–21.6 s and 1,879–2,911 MiB.
+
+### 27.5 Forbidden tokens and layout
+
+The §18.4 scan on the exported `ef635da14` tree finds no `sorry`, `admit`, `native_decide`, `axiom`, `implemented_by`, `@[extern`, `unsafe`, `maxHeartbeats`, `skipKernelTC`, or `decide +kernel`; `grep` exits 1 (no match). The only `set_option` lines in the entire 62-file tree remain the nine pre-existing local `set_option hygiene false in` declarations in `Band/ExceptionalPair.lean`. Across all 62 files (30,223 lines), 0 lines exceed 100 characters, 0 lines have trailing whitespace, and 0 files contain tabs.
+
+### 27.6 Axioms (verbatim, from the fresh build)
+
+`Axioms.lean` imported `MathProofs.FranklHeightSix` against the fresh `$OUT`, enumerated every constant across all 61 non-umbrella modules, and ran `#print axioms` and `#check` on all main and new theorems. Output (verbatim):
+
+```text
+modules: 61; theorems: 5252; other constants: 381
+axioms used (union, sorted): [Classical.choice, Quot.sound, propext]
+constants with a non-standard axiom: 0 []
+'FranklHeightSix.tian_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FranklHeightSix.floor_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FranklHeightSix.third_band_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FranklHeightSix.fourth_band_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FranklHeightSix.fifth_band_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FranklHeightSix.headline_of_bandRests' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FranklHeightSix.headline_of_bandRest' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FranklHeightSix.headline_of_atMostOneExtra' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FranklHeightSix.headline_of_twoLargeCrossRest' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FranklHeightSix.headline_of_residualLargeCrossRest' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FranklHeightSix.headline_of_smallResidualLargeCrossRest' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FranklHeightSix.headline_of_boundedResidualLargeCrossRest' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FranklHeightSix.headline_of_large' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FranklHeightSix.headline_of_thirteen' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FranklHeightSix.headline_of_franklTwelve_vaughanThree' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FranklHeightSix.headline_of_published' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FranklHeightSix.vaughanThree' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FranklHeightSix.franklEleven' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FranklHeightSix.Counterexample.twelve_le_ground' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FranklHeightSix.TwelveCert.cert_nested_atomic_3' does not depend on any axioms
+'FranklHeightSix.TwelveCert.cert_nested_atomic_4' does not depend on any axioms
+'FranklHeightSix.TwelveCert.cert_one_attached_3' does not depend on any axioms
+'FranklHeightSix.TwelveCert.cert_one_attached_4' does not depend on any axioms
+'FranklHeightSix.TwelveCert.cert_both_atomic_3' depends on axioms: [propext]
+'FranklHeightSix.TwelveCert.cert_both_atomic_4_b3' depends on axioms: [propext]
+'FranklHeightSix.TwelveCert.cert_both_atomic_4_b4' depends on axioms: [propext]
+'FranklHeightSix.TwelveCert.cert_both_atomic_4_b5' depends on axioms: [propext]
+'FranklHeightSix.TwoZero.absurd_twelve' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FranklHeightSix.CriticalPair.absurd_twelve' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FranklHeightSix.headline_of_twelve_of_triples' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FranklHeightSix.headline_of_thirteen_uncond' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FranklHeightSix.headline_of_franklTwelve' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FranklHeightSix.headline_of_twelve' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FranklHeightSix.headline' depends on axioms: [propext, Classical.choice, Quot.sound]
+FranklHeightSix.vaughanThree : FranklHeightSix.VaughanThree
+FranklHeightSix.franklEleven : FranklHeightSix.FranklEleven
+@FranklHeightSix.Counterexample.twelve_le_ground : ∀ {h : ℕ} {F : Finset (Finset ℕ)},
+  FranklHeightSix.Counterexample h F → 12 ≤ (FranklHeightSix.ground F).card
+FranklHeightSix.headline_of_twelve_of_triples {F : Finset (Finset ℕ)} (hF : FranklHeightSix.IsMinimum 6 F)
+  (h12 : (FranklHeightSix.ground F).card = 12) (htri : ∀ (a : ℕ), {A ∈ F | A.card = 3 ∧ a ∈ A}.card ≤ 2) :
+  4 * (FranklHeightSix.ground F).card + 10 ≤ F.card
+FranklHeightSix.headline_of_thirteen_uncond {F : Finset (Finset ℕ)} (hF : FranklHeightSix.IsMinimum 6 F)
+  (h13 : 13 ≤ (FranklHeightSix.ground F).card) : 4 * (FranklHeightSix.ground F).card + 10 ≤ F.card
+FranklHeightSix.headline_of_franklTwelve (VZ : FranklHeightSix.FranklTwelve) : FranklHeightSix.Headline
+FranklHeightSix.headline_of_twelve {F : Finset (Finset ℕ)} (hF : FranklHeightSix.IsMinimum 6 F)
+  (h12 : (FranklHeightSix.ground F).card = 12) : 4 * (FranklHeightSix.ground F).card + 10 ≤ F.card
+FranklHeightSix.headline : FranklHeightSix.Headline
+def FranklHeightSix.Headline : Prop :=
+∀ (F : Finset (Finset ℕ)), FranklHeightSix.IsMinimum 6 F → 4 * (FranklHeightSix.ground F).card + 10 ≤ F.card
+def FranklHeightSix.VaughanThree : Prop :=
+∀ (G : Finset (Finset ℕ)),
+  FranklHeightSix.UnionClosed G →
+    ∀ (a : ℕ),
+      ∀ A ∈ G,
+        ∀ B ∈ G,
+          ∀ C ∈ G,
+            A ≠ B →
+              A ≠ C →
+                B ≠ C →
+                  A.card = 3 →
+                    B.card = 3 → C.card = 3 → a ∈ A → a ∈ B → a ∈ C → ∃ x, G.card ≤ 2 * FranklHeightSix.freq G x
+def FranklHeightSix.FranklTwelve : Prop :=
+∀ (G : Finset (Finset ℕ)),
+  FranklHeightSix.UnionClosed G →
+    (∃ A ∈ G, A.Nonempty) → (FranklHeightSix.ground G).card ≤ 12 → ∃ x, G.card ≤ 2 * FranklHeightSix.freq G x
+def FranklHeightSix.HeightFive : Prop :=
+∀ (G : Finset (Finset ℕ)), ¬FranklHeightSix.Counterexample 5 G
+```
+
+In total, 5,252 theorems and 381 other constants (compiler-generated auxiliaries included) across all 61 modules use exclusively `propext`, `Classical.choice`, and `Quot.sound`; zero constants use any non-standard axiom. Four of the eight `TwelveCert` pure-`rfl` certificates depend on **no axioms at all**, and the other four depend solely on `propext`.
+
+### 27.7 `leanchecker` replay
+
+`leanchecker` from the pinned 4.35.0 toolchain replayed every one of the 61 non-umbrella modules of the fresh `$OUT` build in the kernel, twice. All 61 modules exited 0 with empty output in both runs (`LEANCHECKER_STATUS(run1)=0`, `LEANCHECKER_STATUS(run2)=0`).
+
+| Module (`MathProofs.FranklHeightSix.…`) | Exit | Wall time (s), run 1 / run 2 | Max RSS (MiB), run 1 | Max RSS (MiB), run 2 |
+|---|---:|---:|---:|---:|
+| `Band.Incomparable.Scalar` | 0 | 12.0 / 10.7 | 1436 | 1467 |
+| `Band.Incomparable.OneAttachedScalar` | 0 | 13.2 / 13.8 | 1466 | 1498 |
+| `Band.Incomparable.BothAtomicLargeBScalar` | 0 | 9.8 / 9.7 | 1435 | 1466 |
+| `Band.TwoZero.Scalar` | 0 | 9.4 / 9.5 | 1439 | 1471 |
+| `Band.NestedGap.Scalar` | 0 | 9.2 / 9.3 | 1427 | 1459 |
+| `Basic` | 0 | 9.0 / 9.1 | 1406 | 1440 |
+| `Height` | 0 | 9.2 / 9.1 | 1420 | 1452 |
+| `Deletion` | 0 | 9.1 / 9.2 | 1413 | 1445 |
+| `Small` | 0 | 9.1 / 9.2 | 1411 | 1443 |
+| `Minimality` | 0 | 9.2 / 9.4 | 1415 | 1448 |
+| `LargeClosure` | 0 | 9.3 / 9.1 | 1417 | 1446 |
+| `Staircase` | 0 | 9.4 / 9.4 | 1419 | 1451 |
+| `CrossBound` | 0 | 9.3 / 9.3 | 1428 | 1460 |
+| `LowWeight` | 0 | 9.4 / 9.2 | 1436 | 1467 |
+| `Floor` | 0 | 9.4 / 9.3 | 1525 | 1558 |
+| `Trim` | 0 | 9.2 / 9.2 | 1517 | 1551 |
+| `Vaughan` | 0 | 9.3 / 9.2 | 1517 | 1551 |
+| `Band.Basic` | 0 | 9.6 / 9.7 | 1518 | 1552 |
+| `Band.ExceptionalPair` | 0 | 9.4 / 9.3 | 1520 | 1553 |
+| `Band.TwoZero` | 0 | 13.0 / 12.4 | 4472 | 5119 |
+| `Band.NestedGap` | 0 | 10.1 / 10.3 | 2373 | 2202 |
+| `Band.OneOne.Scalar` | 0 | 10.1 / 10.3 | 1460 | 1460 |
+| `Band.OneOne` | 0 | 12.0 / 11.8 | 2941 | 3003 |
+| `Band.Incomparable` | 0 | 56.4 / 80.5 | 20585 | 17478 |
+| `Band.TwoZero.Geometry` | 0 | 9.7 / 10.1 | 1567 | 1553 |
+| `Band.Incomparable.Attached` | 0 | 9.9 / 11.8 | 1575 | 1574 |
+| `Band.Incomparable.BothAtomic` | 0 | 9.9 / 12.3 | 1583 | 1581 |
+| `Band.TwoZero.Symmetry` | 0 | 9.6 / 10.7 | 1586 | 1583 |
+| `Band.Incomparable.BothAtomicCert` | 0 | 51.1 / 54.9 | 3329 | 3328 |
+| `Band.Incomparable.BothAtomicSmallBScalar` | 0 | 18.8 / 18.5 | 1493 | 1493 |
+| `Band.Incomparable.BothAtomicPairFourScalar` | 0 | 15.4 / 15.8 | 1504 | 1503 |
+| `Band.Incomparable.BothAtomicComplete` | 0 | 12.8 / 12.5 | 1627 | 1626 |
+| `Band.Incomparable.OneAttached` | 0 | 9.6 / 9.9 | 1588 | 1585 |
+| `Band.NestedSmall.Scalar` | 0 | 10.1 / 10.1 | 1469 | 1468 |
+| `Band.NestedSmall` | 0 | 20.9 / 21.5 | 6066 | 6236 |
+| `Band.NestedSmall.CompleteScalar` | 0 | 19.0 / 19.2 | 1506 | 1506 |
+| `Band.NestedSmall.Complete` | 0 | 9.7 / 9.8 | 1602 | 1603 |
+| `Band.Regular` | 0 | 9.8 / 9.9 | 1557 | 1557 |
+| `Band.Exceptional` | 0 | 10.2 / 9.5 | 1555 | 1554 |
+| `ThirdBand.Scalar` | 0 | 10.3 / 9.4 | 1459 | 1464 |
+| `ThirdBand` | 0 | 12.9 / 10.4 | 2403 | 2312 |
+| `FourthBand.Scalar` | 0 | 10.4 / 9.6 | 1463 | 1465 |
+| `FourthBand` | 0 | 10.8 / 10.6 | 2506 | 2512 |
+| `FifthBand.Scalar` | 0 | 9.4 / 9.3 | 1470 | 1466 |
+| `FifthBand` | 0 | 11.7 / 10.4 | 2479 | 2323 |
+| `SixthBand.Scalar` | 0 | 10.3 / 9.3 | 1465 | 1466 |
+| `SixthBand` | 0 | 12.4 / 10.6 | 2535 | 2599 |
+| `LastBands` | 0 | 10.9 / 9.7 | 1572 | 1574 |
+| `Band.BoundedResidual` | 0 | 9.7 / 9.3 | 1617 | 1616 |
+| `Published.Poonen` | 0 | 9.7 / 9.3 | 1542 | 1547 |
+| `Published.PairCollapse` | 0 | 10.1 / 9.6 | 1552 | 1554 |
+| `Published.VaughanCert` | 0 | 17.8 / 15.4 | 1641 | 1648 |
+| `Published.VaughanThree` | 0 | 9.9 / 9.9 | 1574 | 1585 |
+| `Published.FCFive` | 0 | 11.1 / 9.8 | 1641 | 1647 |
+| `Published.FranklElevenCert` | 0 | 17.2 / 15.1 | 2062 | 2075 |
+| `Published.FranklElevenA` | 0 | 12.9 / 12.8 | 1599 | 1599 |
+| `Published.FranklElevenB` | 0 | 12.6 / 13.3 | 1608 | 1608 |
+| `Twelve.Cert` | 0 | 21.6 / 23.2 | 1973 | 1973 |
+| `Twelve.RegularAndBands` | 0 | 12.6 / 13.3 | 1650 | 1650 |
+| `Twelve.TwoZeroTwelve` | 0 | 12.1 / 12.7 | 1655 | 1646 |
+| `Main` | 0 | 9.6 / 10.2 | 1667 | 1658 |
+
+All 11 newly added modules replayed in 9.3–23.2 s and 1,542–2,075 MiB. As noted in §26.7, `leanchecker MathProofs.FranklHeightSix.Band.Incomparable` checks all nine modules carrying that prefix in one process.
+
+### 27.8 CI
+
+All runs are the workflow `Lean Action CI` (`.github/workflows/lean_action_ci.yml`, unchanged); times are UTC.
+
+| Run | Branch | Event | Head | Result | Created–completed |
+|---|---|---|---|---|---|
+| 49070316256 | `lane/math-verify-138-wip-20261210` | push | `e332efbe7` | success | 2026-12-13 05:10:54–05:48:37 |
+| 49077408303 | `lane/math-verify-138-wip-20261210` | push | `ae071b9e4` | success | 2026-12-13 06:35:20–06:56:56 |
+| 49079346367 | `lane/math-verify-138-wip-20261210` | push | `131cf13b9` | success | 2026-12-13 06:58:17–07:01:55 |
+| 49079467288 | `lane/math-verify-138-wip-20261210` | push | `ef635da14` | success | 2026-12-13 06:59:46–07:06:11 |
+| 49082461179 | `lane/math-verify-138-wip-20261210` | push | `09bfdd77f` | success | 2026-12-13 07:34:03–07:46:09 |
+| 49082464331 | `brian/frankl-height-six-near-floor` (PR head) | push | `09bfdd77f` | success | 2026-12-13 07:34:05–07:46:04 |
+| 49082469604 | `brian/frankl-height-six-near-floor` (PR head) | pull_request | `09bfdd77f` | success | 2026-12-13 07:34:08–07:42:55 |
+
+The verified Lean head `ef635da14` and the paper/docs commit `09bfdd77f` have byte-identical `lean/MathProofs` trees (`git diff --quiet ef635da14 09bfdd77f -- lean/MathProofs` exits 0). The runs triggered by this receipt commit itself are reported in the lane's completion summary.
+
+After the pushes, PR #138 remains open, draft, `MERGEABLE` (`CLEAN`), unmerged, and uncommented. `origin/master` (`d623013f4`) is an ancestor of the branch head.
+
+### 27.9 Paper and PDF status
+
+**Title.** *Minimum height-six Frankl counterexamples: four size bands and a reduction of the last two* (draft, 10 December 2026), unchanged. Its source (`paper.tex`), `README.md`, `lean/docs/frankl-height-six-near-floor.md`, and root `CONTENTS.md` entry all match verified Lean head `ef635da14`.
+
+**What changed.**
+- Abstract, Table 1 (`tab:status`), Section 1, and Section 2 updated to state that `FranklHeightSix.headline` proves `Headline` (`|F| ≥ 4n + 10`) **unconditionally** in Lean 4 with zero external hypotheses (at commit `ef635da14`), summarizing `vaughanThree`, `franklEleven` / `Counterexample.twelve_le_ground`, `headline_of_twelve`, and `headline_of_thirteen_uncond`, while preserving all earlier conditional statements unchanged.
+- Section 13 adds Theorems `thm:vaughan-three` (`FranklHeightSix.vaughanThree`), `thm:frankl-eleven` (`FranklHeightSix.franklEleven`, `Counterexample.twelve_le_ground`), `thm:twelve` (`headline_of_twelve_of_triples`, `headline_of_twelve`), and `thm:headline-uncond` (`headline_of_thirteen_uncond`, `headline_of_franklTwelve`, `FranklHeightSix.headline`).
+- Sections 14, 15, and 16 updated with exact tranche-9 counts (62 files, 30,223 lines, 5,252 theorems, 381 other constants), noting that `FranklHeightSix.headline` has zero unformalized mathematical hypotheses.
+- Bibliography adds `Poonen` (1992), `Markovic` (2007), and `BM` (Bošnjak–Marković, 2008).
+
+**Source checks.**
+- ASCII only: `0` non-ASCII lines.
+- Structural checks: 119 labels (0 duplicates), 441 references (`0` missing), 20 citations (`0` missing), balanced braces (`final = 0`, `min = 0`).
+- Name check against `dump_ef635da14.tsv` (5,633 constants): 463 distinct `\lean{...}` tokens extracted; **444 match a constant of the development**, 15 are expected non-declarations (`ef635da14`, `56a00585`, `Classical.choice`, `Quot.sound`, `propext`, `#print axioms`, `admit`, `axiom`, `decide +kernel`, `lean -DwarningAsError=true`, `leanchecker`, `maxHeartbeats`, `native_decide`, `rfl`, `sorry`), and 4 are the same expected non-matches as in §25.9 and §26.9 (`proper_fiber_cap`, `W`, `Wb`, `Wt`).
+
+**PDF status (honest host limitation).** As in §26.9, `dominic` has no LaTeX or Tectonic installation and standing rules prohibit fresh installs without explicit per-machine permission. Therefore `paper.pdf` was **not** rebuilt on `dominic` and remains untouched as the historical 36-page §25 PDF (`9ae125fd3dfa9b66bc88554cd3f052c27c2153c2e8026dc9d26ced13384bd442`). Both `README.md` and root `CONTENTS.md` record that `paper.tex` governs tranche 9 and that `paper.pdf` awaits regeneration on a TeX-equipped machine via the deterministic Tectonic command in `README.md`.
+
+**Digests (sha256).**
+
+```text
+9ae125fd3dfa9b66bc88554cd3f052c27c2153c2e8026dc9d26ced13384bd442  paper.pdf  (historical §25 PDF, 36 pages)
+fc578fc080ff29bceedb44cc70453e6ad1ae58971c2cd81006c68911efb56d23  paper.tex
+18be9ea342fb7a30413557bdb3b0f13b6297a3b5961dae37e537e0849fd54cc8  README.md
+eaad576e1eb44c3b17d66965687c56328adc8c07a85096fdde7381d73b11cb3a  CONTENTS.md (root)
+```
+
+### 27.10 Files (sha256)
+
+The Lean proof sources under `lean/MathProofs/FranklHeightSix` are byte-identical at `131cf13b9`, `ef635da14`, and `09bfdd77f`. New or changed `FranklHeightSix` Lean and scope files against `193b392d0` (§26):
+
+```text
+53cdf94d5e2236a188b484f3a0c6bb6025364b0124a9786f1ffda86868cf9f06  lean/MathProofs/FranklHeightSix.lean
+6939fef2889e55455c346c062ed72251636abc1daa1642abda820938a17622d7  lean/MathProofs/FranklHeightSix/Main.lean
+bb0bcea4e68298298d43faeb4b2c550f903b0c158a2c53f8a2bbbbc82f7b1d94  lean/MathProofs/FranklHeightSix/Published/Poonen.lean
+66339edbf9c75772b3f78407cf32acceb1886b74e8d9e8e820e084c10c677045  lean/MathProofs/FranklHeightSix/Published/PairCollapse.lean
+97fa3aa5702e2572cd6407082aa682c37e799cadfa41a53b721c4785b58b2194  lean/MathProofs/FranklHeightSix/Published/VaughanCert.lean
+8248c20943442412951c41db74fcd97fb150ca740249d13241079fdb688b69d6  lean/MathProofs/FranklHeightSix/Published/VaughanThree.lean
+fc3197cbb5d135c40844c3970628de4f18e849af018295c662fdec85e49bad5a  lean/MathProofs/FranklHeightSix/Published/FCFive.lean
+2e1a1e21f4f0aa92ca706173cd3ad2c86037d7d2739c61fbcc3d2545e60459b5  lean/MathProofs/FranklHeightSix/Published/FranklElevenCert.lean
+883b29726c54ab3e3dcdc190ea18c1d12eb7294bfaec7487c8081ccf7dfbb76c  lean/MathProofs/FranklHeightSix/Published/FranklElevenA.lean
+3855527f265257051f32dc6832c9e203771e7612d348d45a64d1597ae85e6068  lean/MathProofs/FranklHeightSix/Published/FranklElevenB.lean
+0228bd465b56ca49cf2697e05da6f39a5814bf91f9f2bb6da9822c3002a915ca  lean/MathProofs/FranklHeightSix/Twelve/Cert.lean
+9449d13065ffa4e1a6a36b38b56ddb2ef915e759d8eea4c12edfd59e78e0fc5d  lean/MathProofs/FranklHeightSix/Twelve/RegularAndBands.lean
+2dbd8e944872cc046d4718c311bb1231ec3c5be6999ee53ed74c3f2e968cec5f  lean/MathProofs/FranklHeightSix/Twelve/TwoZeroTwelve.lean
+6e1889f694ef3ddcd701f556e41b5187312bd4e8808ffcbe8581dcdcfec51f97  lean/docs/frankl-height-six-near-floor.md
+```
+
+The other 49 Lean files under `lean/MathProofs/FranklHeightSix/` are unchanged from §26.
+
+### 27.11 Bar
+
+| Bar item | Result |
+|---|---|
+| `Headline` proved unconditionally | **Met.** `FranklHeightSix.headline : FranklHeightSix.Headline` proved with **zero external hypotheses** (`vaughanThree` + `franklEleven` + `headline_of_twelve` + `headline_of_thirteen_uncond`). |
+| Prior hypotheses and endpoints never weakened | **Met.** 3,353 of 3,353 constants at `193b392d0` (`81487c9a3`) are 100% byte-for-byte identical in kind, module, type, and body (`changed: []`, `removed: []`; 2,280 added). |
+| Fresh build (`-DwarningAsError=true`) | **Met.** 62 of 62 exported files exit 0 with empty output (30,223 lines; §27.4). |
+| No `sorry`, `admit`, `native_decide`, `decide +kernel`, `maxHeartbeats` | **Met.** Forbidden-token scan exits 1 (0 matches; §27.5). |
+| `#print axioms`: standard only | **Met.** All 5,252 theorems and 381 other constants across 61 modules use only `propext`, `Classical.choice`, `Quot.sound` (0 non-standard; §27.6). |
+| `leanchecker` replay | **Met.** 61 of 61 modules exit 0 with empty output, twice (§27.7). |
+| Paper updated and PDF rebuilt | **Partial (sole remaining bar item).** `paper.tex`, `README.md`, `lean/docs/frankl-height-six-near-floor.md`, and `CONTENTS.md` updated to match `ef635da14` (ASCII-only, 444/444 Lean names matched, 0 missing refs/cites); `paper.pdf` not rebuilt on `dominic` due to absence of LaTeX/Tectonic and standing no-fresh-install rule (§27.9). |
+| Master merged (`d623013f4`) | **Met.** `origin/master` (`d623013f4`) is an ancestor of `HEAD`. |
+| Disk floor (`/` ≥ 100 GiB free) | **Met.** `/` held ≥118 GiB free and `/dev/sdb` held ≥550 GiB free throughout; builds ran one at a time. |
+| No merge, no un-draft, no PR comment | **Met.** PR #138 remains open, draft, `MERGEABLE`, `CLEAN`, unmerged, and uncommented. |
+| CI | **Met.** All `Lean Action CI` runs in §27.8 exited 0 (`success`). |
+
+| Progress across tranches | §25 | §26 | §27 |
+|---|---|---|---|
+| PR C++ census families left unformalized | 1 (2 programs) | **0 (all 6 replaced)** | **0 (all 6 replaced)** |
+| `VaughanThree` | external hypothesis | external hypothesis | **PROVED unconditionally (`vaughanThree`)** |
+| Small-universe lower bound | `FranklTwelve` hypothesis (`n ≥ 13`) | `FranklTwelve` hypothesis (`n ≥ 13`) | **PROVED unconditionally (`franklEleven` `n ≥ 12` + direct `n = 12` closure `headline_of_twelve`)** |
+| `Headline` (`|F| ≥ 4n + 10`) for `n ≥ 13` | `n ≥ 1024` (from `VaughanThree`) | `n ≥ 13` (from `VaughanThree`) | **UNCONDITIONAL (`headline_of_thirteen_uncond`)** |
+| Full `Headline` (`|F| ≥ 4n + 10`, all `n`) | `HeightFive` + `FranklTwelve` + `VaughanThree` + `BoundedResidualLargeCrossRest 3, 4` | `FranklTwelve` + `VaughanThree` alone | **100% UNCONDITIONAL (`FranklHeightSix.headline`, ZERO external hypotheses)** |
