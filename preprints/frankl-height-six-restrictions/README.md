@@ -55,8 +55,9 @@ preprint's theorem claims.
 - `paper.tex` — pure-ASCII LaTeX manuscript claiming strictly what the 12 Lean files
   prove (100% of `\lean{...}` declarations verified against fresh Lean 4.35.0 `.olean`
   constant dumps).
-- `paper.pdf` — pending compilation on a TeX-equipped host (the verification host
-  `dominic` has no LaTeX / `pdflatex` / `tectonic` / `article.cls` installed). Build on
+- `paper.pdf` — compiled PDF (**10 pages**, 423,920 bytes, SHA-256
+  `4c3f69748a3dc41c4fe6cfc1bcfa477dea46c774a0a4847d49a8256386d5d44a`) matching `paper.tex`
+  (SHA-256 `512ed40ce5fbc09be3915251f836e4b5c55200caa7c3327d594ca471fee36af4`). Rebuild on
   any LaTeX or Tectonic host with:
   ```sh
   pdflatex -interaction=nonstopmode paper.tex && pdflatex -interaction=nonstopmode paper.tex

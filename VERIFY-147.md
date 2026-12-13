@@ -2,7 +2,7 @@
 
 ## Summary Verdict
 
-- **Overall Bar Verdict:** `PARTIAL` (Formalized Lean increment **PASS** unconditionally with standard axioms only and full `leanchecker --fresh` replay; **two explicit gaps** prevent `PASS`: (1) `preprints/frankl-height-six-restrictions/paper.pdf` is pending compilation on a TeX-equipped host because `dominic` has no LaTeX/`pdflatex`/`tectonic`/`article.cls` installed, and (2) the dossier's written finite ground-label cutoffs down to `n < 23,000`, high-mass bridge `t ≤ 19n`, and projected quartic/cubic cell certificates remain unformalized in Lean).
+- **Overall Bar Verdict:** `PARTIAL` (Formalized Lean increment **PASS** unconditionally with standard axioms only, full `leanchecker --fresh` replay, and matching compiled 10-page `paper.pdf`; **one remaining scope gap** prevents full dossier `PASS`: the dossier's written finite ground-label cutoffs down to `n < 23,000`, high-mass bridge `t ≤ 19n`, and projected quartic/cubic cell certificates remain unformalized in Lean).
 - **Lean & Mathematical Bar (Formalized Increment):** **PASS** — **12 new Lean modules (8,445 lines)** under `lean/MathProofs/FranklHeightSixRestrictions/` plus umbrella `lean/MathProofs/FranklHeightSixRestrictions.lean`, wired into `lean/Mathproofs.lean`, freshly compiled from scratch with `-DwarningAsError=true` at the exact repository pin (`leanprover/lean4:v4.35.0`, Mathlib `56a005855ea17e0b0958f73ec801ae140b0a1679`), independently replayed per-module and `--fresh` by `leanchecker`:
   1. **Sauer–Shelah VC height bound & PR #138 complement bridge (`VCHeight`, `Normalized`):** `card_bound_on_ground`, `card_bound`, `counterexample_card_le_sauer_shelah`, `InterClosed`, `occurs`, `pointOccurs`, `Normalized`, exact `chainRank` (`chainRank_le_properSubsets_card`), `complementFamily`, `normalized_complementFamily`, and `isMinimum_complement_params` (importing PR #138's `FranklHeightSix.headline` and `Counterexample.twelve_le_ground` directly without re-proving PR #138).
   2. **Ported structural & conditional Lean modules (`UniversalPlane`, `ThreePairPlanes`, `PointWitness`, `LinearPropagation`):** `universal_rank_three_plane_cap` (`10 g(P) ≤ 3|F| + 22n`), `six_rank_two_exterior_cover`, `counterexample_universal_rank_three_plane_cap`, `three_distinct_pair_planes_no_cutoff`, `minimal_deletion_dichotomy`, `pointSystem_of_minimal`, `dominated_point_transfer`, `card_mul_le_residual_of_two_layers`, and conditional `40n` linear propagation (`conditional_linear_family_bound` for `n ≥ 1,800,000`, `conditional_sharper_linear_family_bound` for `n ≥ 749,620`).
@@ -14,7 +14,7 @@
 - **Preserved Research Dossier:** Byte-for-byte unmodified relative to PR #147 initial draft head `86d09bd54104665d7914d00117c6fa4211b811cb` (`git diff --quiet 86d09bd54 HEAD -- research/reports/2026-11-29-frankl-height-six` exit `0`).
 - **Preprint & PDF Status:**
   - `preprints/frankl-height-six-restrictions/paper.tex` (**642 lines, 35,994 bytes**, pure ASCII, SHA-256 `512ed40ce5fbc09be3915251f836e4b5c55200caa7c3327d594ca471fee36af4`) claims strictly what Lean proves, with **90/90 unique `\lean{...}` declarations** verified against the fresh `.olean` constant dump (`exit 0`), 0 non-ASCII bytes, 0 `\lean{...}` in math mode, balanced `$` (`384` pairs) and environments (`25`).
-  - `preprints/frankl-height-six-restrictions/paper.pdf`: **PENDING compilation on a TeX-equipped host**.
+  - `preprints/frankl-height-six-restrictions/paper.pdf`: **PRESENT (10 pages, 423,920 bytes, SHA-256 `4c3f69748a3dc41c4fe6cfc1bcfa477dea46c774a0a4847d49a8256386d5d44a`)**, compiled from `paper.tex` (`512ed40ce5fbc09be3915251f836e4b5c55200caa7c3327d594ca471fee36af4`) on TinyTeX.
 
 ## Exact Written Claims of PR #147 vs. Original Lean vs. New Repo Lean
 
@@ -45,7 +45,8 @@
   - `e9e5ac224` — Formalize sharp three-term cubic star-moment asymptotics and `PG(2, q)` sharpness
   - `61e780939` — Add `FranklHeightSixRestrictions` umbrella, docs, pure-ASCII preprint, and `CONTENTS.md` entry
   - `e144a0a86` — Union merge `origin/master` (`992c75ee9`, PR #144) into `research/frankl-height-six-restrictions` (**certified Lean + preprint tree head**)
-  - Receipt commit — Adds this `VERIFY-147.md` (zero changes to any Lean or preprint file)
+  - `b891fe85f` — Add `VERIFY-147.md` verification receipt (`Lean Action CI` both `push` `49116295767` and `pull_request` `49116300915` PASSED)
+  - PDF commit — Commit 10-page compiled `preprints/frankl-height-six-restrictions/paper.pdf` (`4c3f69748a3dc41c4fe6cfc1bcfa477dea46c774a0a4847d49a8256386d5d44a`) and update `VERIFY-147.md`, preprint `README.md`, and `CONTENTS.md`
 
 ## 1. Phase A — Fresh Build from Scratch (`-DwarningAsError=true`)
 
