@@ -91,3 +91,6 @@ import MathProofs.CompressedJump.Elementary
 
 -- A 2k-edge matching in a strong clique forces a 2k-cycle for k ≥ 3 (CCKP 4.3, PR #153).
 import MathProofs.StrongCliqueMatching
+
+-- Sharp dyadic bounds and the exceptional cube assignments in regular A₅ lifts (PR #154).
+import MathProofs.A5Lifts
