@@ -1,1 +1,2 @@
 import MathProofs.SparseEditRootedTraces.VertexWords
+import MathProofs.SparseEditRootedTraces.Cycles

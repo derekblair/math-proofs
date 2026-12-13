@@ -1,0 +1,376 @@
+% Build with the command in README.md. This is a standalone plain pdfTeX source.
+\pdfoutput=1
+\input plain
+\pdfpagewidth=8.5in \pdfpageheight=11in
+\pdftrailerid{}
+\pdfinfo{/Title (Subquadratic exact rooted traces from adjacency after sparse graph edits)
+ /Subject (Combinatorics and algorithms)}
+\hoffset=.04in \voffset=0in \hsize=6.42in \vsize=8.95in
+\font\titlefont=cmbx12 at 20pt
+\font\bighead=cmbx12 at 15pt
+\font\smallhead=cmssbx10 at 10pt
+\font\small=cmss10 at 9pt
+\font\foliofont=cmssbx10 at 9pt
+\font\code=cmtt10 at 9pt
+\def\ink{\pdfliteral direct {0.07 0.19 0.29 rg 0.07 0.19 0.29 RG}}
+\def\teal{\pdfliteral direct {0.02 0.37 0.39 rg 0.02 0.37 0.39 RG}}
+\def\black{\pdfliteral direct {0 g 0 G}}
+\headline={\teal\smallhead COMBINATORICS\quad /\quad ALGORITHMS\hfil
+  \small SPARSE EDITS\quad 13 DECEMBER 2026\black}
+\footline={\ink\small Rooted traces from adjacency\hfil\foliofont\folio\black}
+\parindent=0pt \parskip=4.5pt \baselineskip=13.5pt
+\abovedisplayskip=6pt plus 1pt minus 2pt
+\belowdisplayskip=6pt plus 1pt minus 2pt
+\abovedisplayshortskip=4pt \belowdisplayshortskip=5pt
+\emergencystretch=2em \tolerance=1800
+\def\section#1#2{\teal\hrule height1.1pt\black\vskip13pt
+  \hbox{\teal\bighead #1\quad\ink #2\black}\vskip6pt}
+\def\sub#1{\par\vskip5pt{\teal\smallhead #1\black}\par\nobreak}
+\def\nextpage{\par\vfill\eject}
+\def\Osoft{\widetilde O}
+\def\cn{{\rm CNB}}
+\def\del{\mathop{\rm del}}
+\def\abs#1{\left|#1\right|}
+\def\floor#1{\lfloor #1\rfloor}
+\def\ceil#1{\lceil #1\rceil}
+\def\bin#1#2{{#1\choose #2}}
+\def\lean#1{{\code #1}}
+\def\tagline#1{\par\vfill\teal\hrule height.5pt\black
+  \vskip5pt\noindent{\small #1}\par\eject}
+
+\teal\hrule height1.1pt\black
+\vskip17pt
+{\ink\titlefont
+\hbox{Subquadratic exact rooted traces from}
+\vskip4pt\hbox{adjacency after sparse graph edits}\black}
+\vskip12pt
+{\it A graph can have several plausible transitive restorations. One can recover
+every requested count without identifying which restoration was intended.}
+
+\sub{1\quad The problem}
+Let $G$ be a simple undirected graph given by adjacency lists on $n>0$ labels.
+At vertex $x$ and length $h$ count lists $x=x_0,x_1,\ldots,x_{h-1}$ satisfying
+$$
+ \{x_j,x_{j+1}\}\in G,\qquad x_j\ne x_{j+2}
+ \qquad (j\ {\rm modulo}\ h).
+$$
+Write $F_G(x,h)$ for this number. We want all $nH$ integers for
+$1\le h\le H$, with $H=O(\log n)$. Periodic lists count once.
+The directions are distinguished. These cyclically nonbacktracking words
+can visit a vertex several times.
+
+\sub{Theorem 1\quad Adjacency alone}
+Suppose $G$ has bounded degree and is obtained from an unknown vertex-transitive
+graph $X$ on the same labels by $i$ insertions and $j$ deletions. For fixed
+edit budgets, each of the following promises gives a deterministic exact
+algorithm using $O(n(1+\log n)^6)$ bit time for fixed short thresholds.
+
+\item{(a)} All edits have one sign. An upper bound on their number suffices,
+even if the sign is unknown. This covers a whole erased star at fixed degree.
+\item{(b)} The girth of $X$ exceeds $s$. Every inserted edge lies on a cycle
+of length at most $s$ in $G$. The cycles may share inserted edges.
+\item{(c)} More than half the vertices retain the common base vector through
+length $a$. Both ends of every insertion have a different short vector.
+
+In (b) and (c) the counts $i,j$ may be given. Fixed upper bounds suffice by
+pooling the candidates for each possible pair. No coordinates for $X$, edit
+locations, automorphisms or certificates of symmetry are needed.
+
+\sub{Why this can work}
+For each candidate, propagate only selected columns of two sparse walk
+matrices. A finite telescoping identity converts them to a correction for
+every root. Competing answers can then be compared using single-root queries.
+The proof gives separate bounds for growing thresholds and an improved
+search when witnesses are independent.
+
+\tagline{Scope\quad The theorem is about the stated promises. No general recognition algorithm,
+simple-cycle count at all lengths or lower bound for implicit solvers is asserted.}
+
+\section{2}{From a candidate to a full proposal}
+
+Let $Y$ be a proposed restoration and $U=G\cup Y$. A dart is an ordered
+orientation of an edge. Index both transition matrices by the darts of $U$.
+For $A=G,Y$ put
+$$
+ T_A((u,v),(w,z))=[\,uv,vz\in A\,]\,[\,v=w\,]\,[\,u\ne z\,].
+$$
+Rows and columns of absent darts vanish. Define $C=T_G$, $B=T_Y$.
+The zero-th power is the identity on the entire common index set. For $h>0$,
+$$
+ F_A(x,h)=\sum_{y:\,xy\in U}(T_A^h)_{(x,y),(x,y)}. \eqno(1)
+$$
+Indeed, in a sequence of $h$ transitions returning to $(x,y)$, read off
+the source labels of the first $h$ darts. Appending $x,y$ to that list
+recovers all $h$ consecutive triples, each of which passes the transition
+test. Conversely these triples determine exactly that sequence. This also
+accounts for the reversal test across the join. Padding contributes zero.
+
+\sub{A finite difference of powers}
+Let $P$ contain the darts of $U$ pointing into any edited endpoint,
+where the edits are the symmetric difference of $G$ and $Y$. The rows of
+$C-B$ outside $P$ vanish. If the difference has size at most $k$ and
+the union degree is at most $b$, then $|P|\le 2kb$. The identity
+$$
+ C^h-B^h=\sum_{u=0}^{h-1} C^u(C-B)B^{h-1-u} \eqno(2)
+$$
+follows by cancelling adjacent terms, without commuting the two matrices.
+For one diagonal entry $e$ the summand at $u$, with $v=h-1-u$, equals
+$$
+ \sum_{p\in P} (C^u)_{e,p}
+ \left(\sum_{q:\,C_{p,q}=1}(B^v)_{q,e}-(B^{v+1})_{p,e}\right). \eqno(3)
+$$
+Thus the needed columns of $C^u$ end at $P$. The needed rows of $B^v$
+start at $P$ or its $C$-successors. Reverse both the walk and its darts
+to turn every such row into a column. For any target $p$ fill column
+entries by summing the previous level over the successors of each dart.
+
+\sub{The only speculative step}
+Fix an arbitrary input label $r$. Compute $F_Y(r,h)$ with at most $b$
+additional columns. Add to this number, at every $x$, the sum of (3)
+over $u$ and the darts $e$ out of $x$. Equation (2) makes the result exactly
+$$ F_G(x,h)+F_Y(r,h)-F_Y(x,h). $$
+For $Y=X$ an automorphism carrying $r$ to $x$ gives a bijection of the
+rooted lists. The last two terms cancel. Individual darts need not be
+equivalent under automorphisms. For a false $Y$ the difference may persist.
+
+\tagline{Formal checks\quad VertexWords, Walks, Split, Update and Tables prove (1)--(3),
+reversal, constancy and equality of the sparse table program with the proposal.}
+
+\section{3}{Ambiguous bases and pure edits}
+
+\sub{A tournament on output vectors}
+Let $M$ proposals be available, one correct. Compare the first two
+in a fixed order of vertices and lengths. If they coincide, keep either.
+Otherwise find a vertex $x$ at which their length vectors differ. Query
+$F_G(x,\cdot)$ by sparse propagation from the darts of $G$ out of $x$.
+Keep the first proposal if its vector at $x$ is correct, and the second
+otherwise. Play the winner against the next proposal until just one remains.
+
+If either contestant is globally correct, the winner is globally correct.
+When both are wrong, keeping even a demonstrably incorrect contestant is
+harmless. Induction gives the exact complete answer after at most $M-1$
+queries and $M-1$ scans of an $n$ by $H$ rectangle. Each query uses
+at most $\Delta$ columns for maximum input degree $\Delta$. No decision
+procedure for vertex transitivity occurs here.
+
+\sub{Recovery from one-sided discrepancies}
+For $k$ pure insertions use the minimum observed degree, and for $k$ pure
+deletions the maximum. When $n>2k$, some vertex is untouched, hence this
+extremum is the original common degree. The vertices whose degree differs
+from it are exactly the touched ones. If there are more than $2k$, reject
+the trial. When $n\le 2k$, use all the vertices directly.
+
+Toggle each $k$-subset of unordered pairs on these vertices. Put
+$$
+     R(k)=\bin{\bin{2k}2}{k},\qquad R(0)=1.
+$$
+There are at most $R(k)$ attempts. They include $X$ since toggling the
+symmetric difference again undoes it. The algorithm may simply retain
+all trials. It can also discard trials inconsistent with the promised sign
+and degree pattern. For unknown sign and $k\le K$, concatenate both lists
+for each $k=0,\ldots,K$, with at most $2\sum_{k=0}^K R(k)$ proposals.
+
+\sub{A concrete ambiguity}
+Delete $23$ and $80$ from the cycle $0123456780$. Adding $20$ and $38$
+instead gives a triangle and a six-cycle, another regular completion. At
+length three its rooted vector is two on the triangle and zero elsewhere.
+Using reference vertex 0, the proposal is two on the six-cycle even though
+the observed graph is a forest. A query there detects the discrepancy.
+
+\sub{The common mixed step}
+Write $I=G\setminus X$ and $J=X\setminus G$. For any list of sets of at most
+$i$ edges containing $I$, remove each listed set in turn and call the pure
+deletion construction with $j=|J|$. The true leaf is $X\setminus J$.
+Each trial differs from $G$ by at most $i+j$ edges, by the triangle inequality.
+
+\tagline{Formal checks\quad Tournament, Recovery and Mixed. In particular, a false
+leaf may be disconnected, nonregular or nontransitive.}
+
+\section{4}{Short detours with shared insertions}
+
+Take $\Delta=D+1$, $D\ge2$, bounding the observed degree. Suppose
+$g(X)>s\ge3$. An edge $uv$ has a short witness if $G-uv$ contains a walk
+from $u$ to $v$ of length at most $s-1$. Erasing closed subwalks gives a
+simple alternate path. Reattaching $uv$ gives a cycle of length at most $s$.
+The converse follows by removing the edge from the cycle.
+
+\sub{Discovering an observable set}
+In $G-uv$ grow balls about $u,v$ of radii $\floor{(s-1)/2}$ and
+$r=\floor{s/2}$, respectively. A hit is equivalent to a witness by cutting
+a walk at its midpoint, or concatenating the two paths to a hit. Write $U_s$
+for the set of edges with hits. Each ball has at most
+$$ 1+(D+1)\sum_{j=0}^{r-1}D^j \le 3D^r $$
+vertices, since shortest paths never immediately reverse. Sparse visited
+dictionaries avoid clearing an $n$-entry array per start. For logarithmic
+$s$, the bit cost of all tests is $\Osoft(nD^r)$ at fixed degree.
+
+Each short cycle meets an insertion, or it would already lie in $X$.
+Hence each edge of $U_s$ has an endpoint within distance $r$ of an
+insertion endpoint in $G$. In particular
+$$ |U_s|\le 6i(D+1)D^r. \eqno(4) $$
+The formal proof follows the two balls until either an insertion is met
+or both arms also exist in the base with the tested edge erased.
+
+\sub{Branch once for dependent witnesses}
+Suppose every insertion is in $U_s$ and $i>0$. Follow two successful
+search paths back to a tested edge. Together they give a set $A$ of at
+most $s$ edges including that edge. If $A\subseteq X$, it would certify
+a forbidden short detour in $X$. Choose the first insertion from $A\cap U_s$
+in all possible ways. Choose the other $i-1$ from the remaining $U_s$.
+There are at most $s\bin{|U_s|-1}{i-1}$ insertion trials. For example in
+an eight-cycle with chords $02,03$, the triangle $023$ needs both chords.
+Removing $02$ first destroys the only triangle witnessing $03$. The
+anchored search still includes the correct pair.
+
+\sub{Branch repeatedly for independent witnesses}
+If every inserted edge has an alternate short path entirely in $G\cap X$,
+branch on removing each edge of $A$ and repeat to depth $i$. Along a true
+branch every remaining insertion retains its witness. There are at most
+$s^i$ leaves and at most $i s^i$ internal nodes. For two insertions both
+methods take $\Osoft(nD^r)$ with fixed $j$, even for logarithmic $s$.
+
+\tagline{Formal checks\quad Balls, Detours, Witness, Independent and Screen.
+Neither witnesses nor an order of removal are supplied to either algorithm.}
+
+\section{5}{A fingerprint for degree-preserving edits}
+
+Suppose instead that the short vectors $f(x)=(F_G(x,h))_{1\le h\le a}$
+coincide with the common base vector at strictly more than half the
+vertices. Suppose both ends of each insertion have changed vector. These
+are promises about the input, with no specified list of exceptional labels.
+
+\sub{Finding the base vector}
+For a dart $e$ and $h\le a$, enumerate forward walks of length $\floor{h/2}$
+from $e$ and forward walks of length $\ceil{h/2}$ from the reversed dart.
+Group by final dart and reverse the second set of keys. Take the sum of
+products of multiplicities at matching keys. Each closed transition word
+has a unique midpoint. Thus the sum equals $(C^h)_{e,e}$ and (1) gives
+$f$. For logarithmic $a$ this takes $\Osoft(nD^{\ceil{a/2}})$ bit time.
+
+Cancel unequal vectors in pairs, storing one current candidate and a
+balance. At balance zero take the next vector with balance one. Otherwise
+increment on agreement and decrement on disagreement. Each cancellation
+removes at most one copy of the majority vector, so it must prevail.
+Let $W$ be the vertices disagreeing with it. The $q$ edges of $G[W]$
+contain $I$. Use their $\bin qi$ possible insertion sets in the mixed step.
+
+\sub{Why the list stays small}
+Let $Z$ be all edited endpoints. If the radius-$\floor{a/2}$ ball in $G$
+about $x$ misses $Z$, then the short vector at $x$ is unchanged. Indeed
+the outgoing darts at $x$ are unchanged. From a dart $xy$ the forward
+half checks rows whose heads are within $\floor{h/2}$ steps of $x$.
+Starting at the reversed dart, the other half checks heads within
+$\ceil{h/2}-1$ steps. The rows agree throughout, so both half counts
+agree by induction, even for deleted edges. Consequently
+$$ q\le 6(i+j)(D+1)D^{\floor{a/2}}. \eqno(5) $$
+
+\sub{A switch without shorter cycles}
+Let $X$ be the Cartesian product of a large triangle-free vertex-transitive
+bounded-degree graph $Y$ of positive degree and a pentagon. Remove the
+vertical $01$ edges over labels $p,q$ at distance at least four in $Y$.
+Join the two 0 ends and the two 1 ends. A cycle using just one new edge
+has at least four other steps by projection. With both new edges the
+remaining paths either cross the same distance or replace a removed
+edge by at least three steps each. No new cycle of length at most four
+appears. All four endpoints lose a square, and other squares survive.
+At length four the rooted words are precisely oriented squares. Locality
+gives the majority for large $Y$. Degrees and girth are unchanged.
+
+\tagline{Formal checks\quad Modal and Locality prove the fingerprint method and (5).
+The product example illustrates the hypotheses on paper.}
+
+\section{6}{The finite schedule and its bit cost}
+
+The input is an indexed list of neighbors for each label. Use sorted arrays
+or comparison dictionaries on integer keys. Logical sets in the formulas
+specify distinct keys. Iterate only adjacency lists, active darts, and the
+indicated subsets and ranges. In particular no table on all label pairs is
+needed. Fix a deterministic label order for any unconstrained choice.
+
+\sub{Counting the records}
+Let $d$ bound the input degree, $k$ bound the edits per candidate, $b=d+k$,
+$w=2kb$. Allowing $b$ accounts for false restorations. A table with $m$
+targets has at most $(H+1)nbm$ cells. Each cell takes one initialization
+and at most $b$ additions. The two target counts are at most $w$ and
+$b+w+wb$. Equation (3) needs at most $nbH^2w$ slots for all roots, each
+with at most $b+3$ arithmetic operations. The reference, scan and output
+rectangles take $O(nb(H+1))$ records. The same bounds with $b$ targets
+cover one probe. For at most $M$ attempts the arithmetic schedule uses
+$$ O\big(n(H+1)^2 M (b+1)^3(w+1)\big) $$
+records, with explicit constants in \lean{factor} and \lean{probeFactor}.
+
+Enumerate subsets by increasing indices, spending polynomial work in
+$k+1$ per attempt after scanning the pool. Recompute the degrees once
+per leaf. With $M$ the attempt bound including completions, reserve
+$n(M+1)(d+k+1)^3$ records for setup and copying, up to constant factors.
+For the independent search, visited internal nodes are charged separately.
+For the short passes count each visited ball at each radius, or every
+emitted half walk at every depth with a further traversal per length.
+Their totals are bounded by $nP$, with $P$ respectively zero,
+$O((s+1)D^{\floor{s/2}})$, $O(i s^i(s+1)D^{\floor{s/2}})$ and
+$O((a+1)^2D^{\ceil{a/2}})$ at fixed degree.
+
+\sub{Signed arithmetic}
+Entries of a power through $H$ are at most $b^H$ for $b\ge1$.
+A sum of $m$ signed numbers needs at most $m$ extra magnitude bits.
+Applying this loose bound inside (3) gives, even for a false proposal,
+$$ (2b+1)H + 2kb+2b+4 $$
+magnitude bits. With $H\le L(1+\floor{\log_2 n})$ and fixed parameters
+the keys, counts and addresses have $O(1+\log n)$ bits. A fourth power
+of this width per record suffices for schoolbook arithmetic, sorting and
+indexed lookups. The resulting bill is bounded by an explicit constant
+times $n(1+\floor{\log_2 n})^6$. This is $o(n^2)$ since every fixed
+polynomial in the label width is dominated by its exponential.
+
+\tagline{Lean counts the indexed schedule and bounds its bit charge. The conversion to standard
+sorting, storage and integer operations above is a mathematical implementation argument.}
+
+\section{7}{Regimes and comparison}
+
+For logarithmic edit counts and thresholds, let $k=i+j$. Suppress powers
+of $\log n$ in $\Osoft$. For specified counts the search and arithmetic
+bounds combine as follows, using $R$ from Section 3 and $r=\floor{s/2}$.
+$$\vbox{\offinterlineskip
+\halign{\strut\vrule height13pt depth5pt width0pt #\hfil\quad&
+  $\displaystyle#$\hfil\cr
+ \smallhead Promise&\hbox{\smallhead Bit time at fixed degree}\cr
+ \noalign{\hrule}
+ One sign&\Osoft(nR(k))\cr
+ Shared witnesses, $i>0$&\Osoft(nD^r+ns\bin{|U_s|-1}{i-1}R(j))\cr
+ Independent witnesses&\Osoft(ns^i(D^r+R(j)))\cr
+ Majority profile&\Osoft(nD^{\ceil{a/2}}+n\bin qi R(j))\cr
+}}$$
+Here $\log R(k)=O(k\log(k+1))$, so one sign with
+$k=o(\log n/\log\log n)$ costs $n^{1+o(1)}$. Fixed edits and thresholds
+$O(\log\log n)$ still give near-linear time by (4) and (5).
+On a shortest even cycle of length $g\ge6$ delete antipodal edges and
+close the two remaining paths individually. This is a degree-preserving
+switch with two independent witnesses of length $s=g/2$. The degree-$D+1$
+tree of radius $g/2-1$ in the base gives $D^{g/4}=O(\sqrt n)$, hence
+$\Osoft(n^{3/2})$ time. These are consequences of the finite bounds.
+
+\sub{An explicit half-table comparison}
+Use a bipartite degree-six Ramanujan Cayley graph $Y$ from [1], on $N$
+vertices. Its nonbacktracking vertex count matrices satisfy $P_1=A$,
+$P_2=A^2-6I$ and $P_l=AP_{l-1}-5P_{l-2}$ for $l\ge3$ by excluding the
+reverse step. On the nontrivial spectrum the second-kind Chebyshev
+formula [2] bounds the eigenvalues by $O((l+1)5^{l/2})$.
+The two trivial eigenspaces give $12\cdot5^{l-1}/N$ on compatible pairs.
+The squared Frobenius error is $O(N(l+1)^2 5^l)$, so for
+$l\ge(1+\epsilon)\log_5 N$, $l=O(\log N)$, all but $o(N^2)$ compatible
+pairs have at least $6\cdot5^{l-1}/N$ walks. Two deletions destroy at
+most $4l5^{l-1}$ walks by position and orientation, wiping out only
+$O(Nl)$ such pairs. Each surviving pair forces a distinct positive
+dart entry of power $l-1$. The same support survives in a horizontal
+layer of Section 5. Thus explicitly storing balanced halves for
+$h=2(l-1)$ can require quadratic space on the same fast inputs.
+
+\sub{References for the comparison}
+{\small [1] A. Lubotzky, R. Phillips and P. Sarnak. Ramanujan graphs.
+Combinatorica 8 (1988), 261--277. doi:10.1007/BF02126799.\par
+[2] N. Alon, I. Benjamini, E. Lubetzky and S. Sodin. Non-backtracking random
+walks mix faster. arXiv:math/0610550, Section 2.\par}
+
+\tagline{This comparison concerns explicit materialization. The spectral examples and
+comparisons are separate from the formal adjacency-only theorems.}
+\end
