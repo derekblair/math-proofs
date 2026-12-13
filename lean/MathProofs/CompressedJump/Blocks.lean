@@ -1,5 +1,5 @@
 import MathProofs.CompressedJump.Alternate
-import MathProofs.CompressedJump.Target
+import MathProofs.CompressedJump.Runs
 
 /-! # Compressing the run representatives of an antichain -/
 namespace CompressedJump
