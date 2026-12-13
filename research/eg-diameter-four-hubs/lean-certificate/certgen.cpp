@@ -714,7 +714,10 @@ static int wrapDeadU(const State& s, const vector<pair<int, int>>& deadPr, U ign
   return tail;
 }
 
+static int uMaxPool = 0;
+
 static int solveFastU(State s, U ignoreMask) {
+  if (openLeaf || (uMaxPool > 0 && (int)pool.size() > uMaxPool)) { openLeaf = true; return mk(FAR, 0, 0); }
   {
     U b2[64];
     for (int i = 0; i < N; i++) b2[i] = ball2(s, i);
@@ -6351,6 +6354,1403 @@ static void runUDD15(const string& outdir) {
           all.size(), lists[0].size(), lists[1].size(), lists[2].size(), lists[3].size(), grandNodes, fileNo);
 }
 
+// ---------------------------------------------------------------- U-S40 & U-S39 (Single hub orders 40 & 39)
+
+static bool buildL2ChartN(int nVerts, bool mode, const vector<pair<int, int>>& near,
+                          const vector<pair<int, int>>& hor,
+                          const vector<pair<int, int>>& folds,
+                          vector<pair<int, int>>& EOut, vector<int>& brOut) {
+  EOut.clear();
+  for (int i = 1; i <= 3; i++) EOut.push_back({0, i});
+  for (int i = 4; i < 10; i++) EOut.push_back({1 + (i - 4) / 2, i});
+  int par[10], br[10];
+  if (!mode) {
+    EOut.push_back({4, 5});
+    int p[10] = {4, 5, 6, 6, 7, 7, 8, 8, 9, 9};
+    for (int i = 0; i < 10; i++) { par[i] = p[i]; br[i] = 1 + (p[i] - 4) / 2; }
+  } else {
+    EOut.push_back({4, 6});
+    int p[10] = {4, 5, 5, 6, 7, 7, 8, 8, 9, 9};
+    for (int i = 0; i < 10; i++) { par[i] = p[i]; br[i] = 1 + (p[i] - 4) / 2; }
+  }
+  for (int i = 0; i < 10; i++) EOut.push_back({par[i], 10 + i});
+  int cap[20] = {0};
+  for (int i = 10; i < 20; i++) cap[i] = 2;
+  for (auto [u, ex] : near) cap[u] += ex;
+  for (auto [a, b] : hor) {
+    if (a == b) return false;
+    cap[a]--; cap[b]--;
+    EOut.push_back({a, b});
+  }
+  for (int i = 10; i < 20; i++) if (cap[i] < 0) return false;
+  brOut.assign(nVerts, 0);
+  int v = 20;
+  for (auto [a, b] : folds) {
+    if (cap[a] <= 0 || cap[b] <= 0) return false;
+    cap[a]--; cap[b]--;
+    if (v >= nVerts) return false;
+    EOut.push_back({a, v}); EOut.push_back({b, v});
+    brOut[v] = br[a - 10];
+    v++;
+  }
+  for (int i = 10; i < 20; i++) {
+    for (int c = 0; c < cap[i]; c++) {
+      if (v >= nVerts) return false;
+      EOut.push_back({i, v});
+      brOut[v] = br[i - 10];
+      v++;
+    }
+  }
+  return v == nVerts;
+}
+
+static int solveUniversalChartTry(int nVerts, const vector<pair<int, int>>& E, int nClosed,
+                                  U ignoreMask, int maxPool, int& totalNodesOut) {
+  N = nVerts; FULL = (N == 64) ? ~0ULL : bit(N) - 1;
+  State S0{};
+  for (auto [a, b] : E) addE(S0, a, b);
+  for (int i = 0; i < nClosed; i++) S0.S |= bit(i);
+  addA(S0, 0, 0);
+  uOpenV.clear(); for (int i = nClosed; i < N; i++) uOpenV.push_back(i);
+  for (int i = 0; i < N; i++) delta[i] = 3;
+
+  pool.clear(); pieces.clear(); holeStates.clear();
+  int rt = -1;
+  vector<int> bc;
+  if (baseCycleU(S0, bc)) {
+    rt = mkl(bc.size() == 4 ? CYC4 : CYC8, 0, bc);
+  } else {
+    int d[64][64];
+    for (int s = 0; s < N; s++) {
+      fill(d[s], d[s] + N, 99); d[s][s] = 0;
+      queue<int> q; q.push(s);
+      while (!q.empty()) {
+        int x = q.front(); q.pop();
+        for (U z = S0.P[x]; z;) { int y = take(z); if (d[s][y] == 99) { d[s][y] = d[s][x] + 1; q.push(y); } }
+      }
+    }
+    vector<pair<pair<int, int>, vector<int>>> unsafe;
+    for (size_t a = 0; a < uOpenV.size(); a++)
+      for (size_t b = a + 1; b < uOpenV.size(); b++) {
+        vector<int> cyc;
+        if (cycleWith(S0, uOpenV[a], uOpenV[b], cyc)) unsafe.push_back({{uOpenV[a], uOpenV[b]}, cyc});
+      }
+    State S1 = S0;
+    for (auto& e : unsafe) addA(S1, e.first.first, e.first.second);
+    clauses.clear();
+    for (int a = 0; a < N; a++) for (int b = a + 1; b < N; b++) if (d[a][b] > 4) {
+      int da = 99, db = 99;
+      for (int r : uOpenV) { da = min(da, d[a][r]); db = min(db, d[b][r]); }
+      if (da + db < 3) continue;
+      Clause cl{a, b, {}};
+      for (size_t x = 0; x < uOpenV.size(); x++) for (size_t y = x + 1; y < uOpenV.size(); y++) {
+        int i = uOpenV[x], j = uOpenV[y];
+        if (!(S1.A[i] & bit(j)) && (d[a][i] + d[b][j] <= 3 || d[a][j] + d[b][i] <= 3)) cl.pr.push_back({i, j});
+      }
+      clauses.push_back(cl);
+    }
+    openLeaf = false;
+    uMaxPool = maxPool;
+    rt = solveFastU(S1, ignoreMask);
+    uMaxPool = 0;
+    if (openLeaf) return -1;
+    for (int k = (int)unsafe.size() - 1; k >= 0; k--) {
+      int y = mkl(unsafe[k].second.size() == 4 ? CYC4 : CYC8, 0, unsafe[k].second);
+      rt = mk(SPLIT, unsafe[k].first.first, unsafe[k].first.second, y, rt);
+    }
+  }
+  totalNodesOut = nodeCount(rt);
+  if (!replay(rt, S0)) { fprintf(stderr, "universal try replay failed\n"); exit(1); }
+  for (int i = 0; i < N; i++) if ((ignoreMask & bit(i)) && mentionsHub(rt, i)) {
+    fprintf(stderr, "universal try cert mentions ignored vertex %d\n", i); exit(1);
+  }
+  cut(rt, S0);
+  for (auto& p : pieces) holeStates.push_back(p.second);
+  for (size_t k = 0; k < pieces.size(); k++) {
+    if (!replay(pieces[k].first, pieces[k].second)) { fprintf(stderr, "try piece %zu replay failed\n", k); exit(1); }
+    for (int i = 0; i < N; i++) if ((ignoreMask & bit(i)) && mentionsHub(pieces[k].first, i)) {
+      fprintf(stderr, "try piece %zu mentions ignored vertex %d\n", k, i); exit(1);
+    }
+  }
+  if (!replay(rt, S0)) { fprintf(stderr, "try post-cut root replay failed\n"); exit(1); }
+  return rt;
+}
+
+static bool mentionsHubAny(int rt, int q) {
+  if (mentionsHub(rt, q)) return true;
+  for (auto& p : pieces) if (mentionsHub(p.first, q)) return true;
+  return false;
+}
+
+// Greedy universal set-cover emitter over `hubs`, optionally sharding covering blocks across files
+// via `onBlock(blkStr, bnc)` before returning the wrapper theorem string in `wrapOut`.
+static int emitHubCoverSharded(string& wrapOut, const string& tag, int nVerts,
+                               const vector<pair<int, int>>& E, int nClosed,
+                               const string& initExpr, const string& hubSetExpr,
+                               const vector<int>& hubs,
+                               const function<void(const string&, int)>& onBlock) {
+  U allMask = 0;
+  for (int h : hubs) allMask |= bit(h);
+  int nc = 0;
+  int rtAll = solveUniversalChartTry(nVerts, E, nClosed, allMask, 8000, nc);
+  if (rtAll >= 0) {
+    string blk;
+    emitUniversalBlock(blk, tag + "_b0", nVerts, initExpr, hubSetExpr, rtAll, false, 0);
+    onBlock(blk, nc);
+    wrapOut += "theorem " + tag + " (p D : ℕ) (hp : p ∈ " + hubSetExpr + ") : Refuted " +
+               to_string(nVerts) + " [(p, D)] " + initExpr + " :=\n  " + tag + "_b0 p D hp\n\n";
+    return nc;
+  }
+  vector<int> rem = hubs;
+  vector<vector<int>> covs;
+  int tot = 0;
+  while (!rem.empty()) {
+    int bid = (int)covs.size();
+    string btag = tag + "_b" + to_string(bid);
+    int rt = -1, bnc = 0;
+    vector<int> cov;
+    if (rem.size() > 1) {
+      U remMask = 0;
+      for (int h : rem) remMask |= bit(h);
+      rt = solveUniversalChartTry(nVerts, E, nClosed, remMask, 3000, bnc);
+      if (rt >= 0) cov = rem;
+    }
+    if (rt < 0) {
+      int p = rem[0];
+      rt = solveUniversalChart(nVerts, E, nClosed, 0, 0, {}, bit(p), bnc);
+      for (int q : rem) if (!mentionsHubAny(rt, q)) cov.push_back(q);
+      assert(!cov.empty() && find(cov.begin(), cov.end(), p) != cov.end());
+    }
+    string blk;
+    emitUniversalBlock(blk, btag, nVerts, initExpr, listLit(cov), rt, false, 0);
+    onBlock(blk, bnc);
+    tot += bnc;
+    covs.push_back(cov);
+    vector<int> nextRem;
+    for (int q : rem) if (find(cov.begin(), cov.end(), q) == cov.end()) nextRem.push_back(q);
+    rem = nextRem;
+  }
+  if (covs.size() == 1) {
+    wrapOut += "theorem " + tag + " (p D : ℕ) (hp : p ∈ " + hubSetExpr + ") : Refuted " +
+               to_string(nVerts) + " [(p, D)] " + initExpr + " :=\n  " + tag + "_b0 p D hp\n\n";
+    return tot;
+  }
+  wrapOut += "theorem " + tag + " (p D : ℕ) (hp : p ∈ " + hubSetExpr + ") : Refuted " +
+             to_string(nVerts) + " [(p, D)] " + initExpr + " := by\n";
+  for (size_t k = 0; k + 1 < covs.size(); k++) {
+    wrapOut += "  by_cases h" + to_string(k) + " : p ∈ " + listLit(covs[k]) + "\n";
+    wrapOut += "  · exact " + tag + "_b" + to_string(k) + " p D h" + to_string(k) + "\n";
+  }
+  wrapOut += "  refine " + tag + "_b" + to_string(covs.size() - 1) + " p D ?_\n";
+  wrapOut += "  have hall : ∀ q ∈ " + hubSetExpr + ", ";
+  for (size_t k = 0; k + 1 < covs.size(); k++) wrapOut += "q ∉ " + listLit(covs[k]) + " → ";
+  wrapOut += "q ∈ " + listLit(covs.back()) + " := by decide\n";
+  wrapOut += "  exact hall p hp";
+  for (size_t k = 0; k + 1 < covs.size(); k++) wrapOut += " h" + to_string(k);
+  wrapOut += "\n\n";
+  return tot;
+}
+
+static void runUS40(const string& outdir) {
+  auto writeFile = [&](const string& fname, const string& body) {
+    FILE* f = fopen(fname.c_str(), "w");
+    if (!f) { perror(fname.c_str()); exit(1); }
+    fputs(body.c_str(), f);
+    fclose(f);
+  };
+  auto ancOf = [](int u) -> int { return (u - 10) / 4 + 1; };
+  auto mapEdgeT = [](int code, pair<int, int> e) -> pair<int, int> {
+    return minmax(tcFullAut(code, e.first), tcFullAut(code, e.second));
+  };
+  auto mapListT = [&](int code, const vector<pair<int, int>>& es) {
+    vector<pair<int, int>> r;
+    for (auto e : es) r.push_back(mapEdgeT(code, e));
+    sort(r.begin(), r.end());
+    return r;
+  };
+  auto mMapEdge = [](int code, pair<int, int> e) -> pair<int, int> {
+    return minmax(mcAut(code, e.first), mcAut(code, e.second));
+  };
+  auto mMapList = [&](int code, const vector<pair<int, int>>& es) {
+    vector<pair<int, int>> r;
+    for (auto e : es) r.push_back(mMapEdge(code, e));
+    sort(r.begin(), r.end());
+    return r;
+  };
+
+  long long grandTotal = 0;
+
+  // ==================== 1. CertsA2_*.lean + CertsA2.lean (m = false, true, 0h0f) ====================
+  {
+    vector<int> hubs; for (int p = 20; p < 40; p++) hubs.push_back(p);
+    int shardNo = 0, curNodes = 0;
+    long long nA2 = 0;
+    string curBody, wraps;
+    auto flushA2 = [&]() {
+      if (curBody.empty()) return;
+      char mod[64], fn[512];
+      snprintf(mod, sizeof mod, "CertsA2_%02d", shardNo);
+      snprintf(fn, sizeof fn, "%s/%s.lean", outdir.c_str(), mod);
+      string out =
+        "import MathProofs.ErdosGyarfas.DiameterFour.SingleHub40.Defs\n\n"
+        "/-!\n# Certificates for `SingleHub40` (`a₂ = 1`, `0h0f`), shard " + string(mod) + "\n\n"
+        "Generated by `certgen.cpp U-S40`; do not edit by hand.\n-/\n\n"
+        "namespace MathProofs.ErdosGyarfas.DiameterFour.SingleHub40.CertsA2\n\n"
+        "open Completion L2Chart SingleHub40.Defs\n\n";
+      out += curBody;
+      out += "end MathProofs.ErdosGyarfas.DiameterFour.SingleHub40.CertsA2\n";
+      writeFile(fn, out);
+      fprintf(stderr, "U-S40 %s: %d nodes\n", mod, curNodes);
+      curBody.clear(); curNodes = 0; shardNo++;
+    };
+    auto addA2Block = [&](const string& blk, int bnc) {
+      if (curNodes > 0 && curNodes + bnc > 40000) flushA2();
+      curBody += blk; curNodes += bnc; nA2 += bnc;
+      if (curNodes >= 35000) flushA2();
+    };
+    for (int mi = 0; mi < 2; mi++) {
+      bool mode = (mi == 1);
+      string ms = mode ? "true" : "false";
+      vector<pair<int, int>> E; vector<int> br;
+      assert(buildL2ChartN(40, mode, {}, {}, {}, E, br));
+      string initExpr = "(init 40 (L2Chart.E " + ms + " [] [] []) l2cl 0 0)";
+      emitHubCoverSharded(wraps, "ref_a2_" + ms, 40, E, 20, initExpr, "s40RimL2", hubs, addA2Block);
+    }
+    flushA2();
+    string out;
+    for (int k = 0; k < shardNo; k++) {
+      char buf[128]; snprintf(buf, sizeof buf, "import MathProofs.ErdosGyarfas.DiameterFour.SingleHub40.CertsA2_%02d\n", k);
+      out += buf;
+    }
+    out += "\n/-!\n# Assembly of `SingleHub40` (`a₂ = 1`, `0h0f`) certificates\n\n"
+           "Generated by `certgen.cpp U-S40`; do not edit by hand.\n-/\n\n"
+           "namespace MathProofs.ErdosGyarfas.DiameterFour.SingleHub40.CertsA2\n\n"
+           "open Completion L2Chart SingleHub40.Defs\n\n";
+    out += wraps;
+    out += "theorem refuted_a2 (m : Bool) (p D : ℕ) (hp : p ∈ s40RimL2) :\n"
+           "    Refuted 40 [(p, D)] (init 40 (L2Chart.E m [] [] []) l2cl 0 0) := by\n"
+           "  cases m\n"
+           "  · exact ref_a2_false p D hp\n"
+           "  · exact ref_a2_true p D hp\n\n"
+           "end MathProofs.ErdosGyarfas.DiameterFour.SingleHub40.CertsA2\n";
+    writeFile(outdir + "/CertsA2.lean", out);
+    grandTotal += nA2;
+    fprintf(stderr, "U-S40 A2 TOTAL: %lld nodes (%d shards)\n", nA2, shardNo);
+  }
+
+  // ==================== 2. CertsB3 & NormalizeB3 (1h0f and 0h2f on MergedChart) ====================
+  {
+    int mPar[11] = {4, 4, 5, 5, 6, 7, 7, 8, 8, 9, 9};
+    int mBr[11]  = {-1, 0, 0, 0, 1, 1, 1, 2, 2, 2, 2};
+    vector<pair<int, int>> validMFolds;
+    for (int i = 0; i < 11; i++) for (int j = i + 1; j < 11; j++)
+      if (mBr[i] >= 0 && mBr[i] == mBr[j] && mPar[i] != mPar[j])
+        validMFolds.push_back({10 + i, 10 + j});
+    assert(validMFolds.size() == 8);
+
+    struct B3Orb { vector<pair<int, int>> hor, folds; };
+    vector<B3Orb> orbs;
+    map<pair<int, int>, pair<int, int>> tbl1h;
+    map<pair<int, int>, pair<int, int>> tbl2f;
+
+    // 1h0f orbits under mAut (0..63)
+    for (int a = 10; a < 21; a++) for (int b = a + 1; b < 21; b++) {
+      vector<pair<int, int>> E;
+      assert(buildMergedChart(40, {}, {{a, b}}, {}, E));
+      int foundIdx = -1, foundCode = -1;
+      for (size_t idx = 0; idx < orbs.size() && foundIdx < 0; idx++) {
+        if (orbs[idx].hor.size() != 1) continue;
+        for (int c = 0; c < 64; c++)
+          if (mMapEdge(c, orbs[idx].hor[0]) == make_pair(a, b)) { foundIdx = idx; foundCode = c; break; }
+      }
+      if (foundIdx < 0) {
+        foundIdx = (int)orbs.size(); foundCode = 0;
+        orbs.push_back({{{a, b}}, {}});
+      }
+      tbl1h[{a, b}] = {foundCode, foundIdx};
+    }
+    int n1hOrbs = (int)orbs.size();
+
+    // 0h2f orbits under mAut (0..63)
+    for (int i = 0; i < 8; i++) for (int j = i + 1; j < 8; j++) {
+      vector<pair<int, int>> fs = {validMFolds[i], validMFolds[j]};
+      vector<pair<int, int>> E;
+      if (!buildMergedChart(40, {}, {}, fs, E)) continue;
+      sort(fs.begin(), fs.end());
+      int foundIdx = -1, foundCode = -1;
+      for (size_t idx = n1hOrbs; idx < orbs.size() && foundIdx < 0; idx++) {
+        for (int c = 0; c < 64; c++)
+          if (mMapList(c, orbs[idx].folds) == fs) { foundIdx = idx; foundCode = c; break; }
+      }
+      if (foundIdx < 0) {
+        foundIdx = (int)orbs.size(); foundCode = 0;
+        orbs.push_back({{}, fs});
+      }
+      tbl2f[{i, j}] = {foundCode, foundIdx};
+    }
+    fprintf(stderr, "U-S40 B3: %d 1h0f orbits + %zu 0h2f orbits = %zu total\n",
+            n1hOrbs, orbs.size() - n1hOrbs, orbs.size());
+
+    vector<int> hubs; for (int p = 21; p < 40; p++) hubs.push_back(p);
+    int shardNo = 0, curNodes = 0;
+    long long totB3 = 0;
+    string curBody, wraps;
+    auto flushB3 = [&]() {
+      if (curBody.empty()) return;
+      char mod[64], fn[512];
+      snprintf(mod, sizeof mod, "CertsB3_%02d", shardNo);
+      snprintf(fn, sizeof fn, "%s/%s.lean", outdir.c_str(), mod);
+      string out =
+        "import MathProofs.ErdosGyarfas.DiameterFour.SingleHub40.Defs\n\n"
+        "/-!\n# Certificates for `SingleHub40` (`b₃ = 1`), shard " + string(mod) + "\n\n"
+        "Generated by `certgen.cpp U-S40`; do not edit by hand.\n-/\n\n"
+        "namespace MathProofs.ErdosGyarfas.DiameterFour.SingleHub40.CertsB3\n\n"
+        "open Completion MergedChart SingleHub40.Defs\n\n";
+      out += curBody;
+      out += "end MathProofs.ErdosGyarfas.DiameterFour.SingleHub40.CertsB3\n";
+      writeFile(fn, out);
+      fprintf(stderr, "U-S40 %s: %d nodes\n", mod, curNodes);
+      curBody.clear(); curNodes = 0; shardNo++;
+    };
+    auto addB3Block = [&](const string& blk, int bnc) {
+      if (curNodes > 0 && curNodes + bnc > 40000) flushB3();
+      curBody += blk; curNodes += bnc; totB3 += bnc;
+      if (curNodes >= 35000) flushB3();
+    };
+    for (size_t idx = 0; idx < orbs.size(); idx++) {
+      vector<pair<int, int>> E;
+      assert(buildMergedChart(40, {}, orbs[idx].hor, orbs[idx].folds, E));
+      string initExpr = "(init 40 (MergedChart.E [] " + pairListLit(orbs[idx].hor) + " " +
+                        pairListLit(orbs[idx].folds) + ") mcl 0 0)";
+      emitHubCoverSharded(wraps, "ref_b3_" + to_string(idx), 40, E, 21, initExpr, "s40RimM", hubs, addB3Block);
+    }
+    flushB3();
+    grandTotal += totB3;
+
+    // Assembly CertsB3.lean
+    {
+      string out;
+      for (int k = 0; k < shardNo; k++) {
+        char buf[128]; snprintf(buf, sizeof buf, "import MathProofs.ErdosGyarfas.DiameterFour.SingleHub40.CertsB3_%02d\n", k);
+        out += buf;
+      }
+      out += "\n/-!\n# Assembly of `SingleHub40` (`b₃ = 1`) certificates\n\n"
+             "Generated by `certgen.cpp U-S40`; do not edit by hand.\n-/\n\n"
+             "namespace MathProofs.ErdosGyarfas.DiameterFour.SingleHub40.CertsB3\n\n"
+             "open Completion MergedChart SingleHub40.Defs\n\n";
+      out += wraps;
+      out += "def orbitsB3 : List (List (ℕ × ℕ) × List (ℕ × ℕ)) := [\n";
+      for (size_t k = 0; k < orbs.size(); k++) {
+        out += "  (" + pairListLit(orbs[k].hor) + ", " + pairListLit(orbs[k].folds) + ")";
+        out += (k + 1 < orbs.size() ? ",\n" : "]\n\n");
+      }
+      out += "theorem refuted_b3 (o : List (ℕ × ℕ) × List (ℕ × ℕ)) (ho : o ∈ orbitsB3)\n"
+             "    (p D : ℕ) (hp : p ∈ s40RimM) :\n"
+             "    Refuted 40 [(p, D)] (init 40 (MergedChart.E [] o.1 o.2) mcl 0 0) := by\n"
+             "  simp only [orbitsB3, List.mem_cons, List.not_mem_nil, or_false] at ho\n"
+             "  rcases ho with";
+      for (size_t k = 0; k < orbs.size(); k++) out += (k == 0 ? " rfl" : " | rfl");
+      out += "\n  exacts [\n";
+      for (size_t k = 0; k < orbs.size(); k++)
+        out += "    ref_b3_" + to_string(k) + " p D hp" + (k + 1 < orbs.size() ? ",\n" : "]\n\n");
+      out += "end MathProofs.ErdosGyarfas.DiameterFour.SingleHub40.CertsB3\n";
+      writeFile(outdir + "/CertsB3.lean", out);
+    }
+
+    // NormalizeB3.lean
+    {
+      string nout =
+        "import MathProofs.ErdosGyarfas.DiameterFour.SingleHub40.CertsB3\n\n"
+        "/-!\n# Orbit normalization tables for `SingleHub40` (`b₃ = 1`)\n\n"
+        "Generated by `certgen.cpp U-S40`; do not edit by hand.\n-/\n\n"
+        "namespace MathProofs.ErdosGyarfas.DiameterFour.SingleHub40.NormalizeB3\n\n"
+        "open MergedChart MixedHub43.Defs SingleHub40.Defs SingleHub40.CertsB3\n\n";
+      nout += "def lookupB3_1h (a b : ℕ) : ℕ × (ℕ × ℕ) :=\n  match a * 32 + b with\n";
+      for (auto& [ab, cr] : tbl1h) {
+        auto rep = orbs[cr.second].hor[0];
+        nout += "  | " + to_string(ab.first * 32 + ab.second) + " => (" + to_string(cr.first) + ", (" +
+                to_string(rep.first) + ", " + to_string(rep.second) + "))\n";
+      }
+      nout += "  | _ => (0, (10, 11))\n\n";
+      nout += "theorem lookupB3_1h_ok : ∀ a ∈ mparents, ∀ b ∈ mparents, a < b →\n"
+              "    let r := lookupB3_1h a b\n"
+              "    ([r.2], []) ∈ orbitsB3 ∧ normEdge (mAut r.1) r.2 = (a, b) := by decide +kernel\n\n";
+      nout += "def lookupB3_2f (i j : ℕ) : ℕ × List (ℕ × ℕ) :=\n  match i * 8 + j with\n";
+      for (auto& [ij, cr] : tbl2f) {
+        nout += "  | " + to_string(ij.first * 8 + ij.second) + " => (" + to_string(cr.first) + ", " +
+                pairListLit(orbs[cr.second].folds) + ")\n";
+      }
+      nout += "  | _ => (0, [])\n\n";
+      nout += "theorem lookupB3_2f_ok : ∀ i ∈ List.range 8, ∀ j ∈ List.range 8, i < j →\n"
+              "    let f₁ := validMFolds.getD i (11, 12)\n"
+              "    let f₂ := validMFolds.getD j (11, 12)\n"
+              "    mIsFeas [] [] [f₁, f₂] = true →\n"
+              "    let r := lookupB3_2f i j\n"
+              "    ([], r.2) ∈ orbitsB3 ∧ mapsEdgeSet (mAut r.1) r.2 [f₁, f₂] = true := by decide +kernel\n\n";
+      nout += "end MathProofs.ErdosGyarfas.DiameterFour.SingleHub40.NormalizeB3\n";
+      writeFile(outdir + "/NormalizeB3.lean", nout);
+    }
+    fprintf(stderr, "U-S40 B3 TOTAL: %lld nodes (%d shards)\n", totB3, shardNo);
+  }
+
+  // ==================== 3. CertsTight & NormalizeTight (2h2f and 3h0f on TreeChart) ====================
+  {
+    vector<pair<int, int>> eligTree, eligNo18, eligNoAB, eligC;
+    for (int a = 10; a < 22; a++) for (int b = a + 1; b < 22; b++) {
+      if (ancOf(a) != ancOf(b) || ancOf(a) == 3) {
+        eligTree.push_back({a, b});
+        if (a != 18 && b != 18) eligNo18.push_back({a, b});
+        if (ancOf(a) == 3 || ancOf(b) == 3) eligNoAB.push_back({a, b});
+        if (ancOf(a) == 3 && ancOf(b) == 3) eligC.push_back({a, b});
+      }
+    }
+    assert(eligTree.size() == 54 && eligNo18.size() == 43 && eligNoAB.size() == 38 && eligC.size() == 6);
+
+    // 2h2f: fixed folds [(18, 20), (18, 21)], codes < 1024 preserving fold set
+    vector<pair<int, int>> f2 = {{18, 20}, {18, 21}};
+    vector<int> stab2f;
+    for (int c = 0; c < 1024; c++) if (mapListT(c, f2) == f2) stab2f.push_back(c);
+    vector<vector<pair<int, int>>> orbs2h2f;
+    map<int, string> tbl2h2f;
+    for (size_t i = 0; i < eligNo18.size(); i++) for (size_t j = i + 1; j < eligNo18.size(); j++) {
+      vector<pair<int, int>> hs = {eligNo18[i], eligNo18[j]};
+      vector<pair<int, int>> E; vector<int> br;
+      if (!buildTreeChart(40, {}, hs, f2, E, br)) continue;
+      sort(hs.begin(), hs.end());
+      int foundIdx = -1, foundCode = -1;
+      for (size_t idx = 0; idx < orbs2h2f.size() && foundIdx < 0; idx++)
+        for (int c : stab2f)
+          if (mapListT(c, orbs2h2f[idx]) == hs) { foundIdx = idx; foundCode = c; break; }
+      if (foundIdx < 0) { foundIdx = (int)orbs2h2f.size(); foundCode = 0; orbs2h2f.push_back(hs); }
+      tbl2h2f[(int)(i * 64 + j)] = "(" + to_string(foundCode) + ", " + pairListLit(orbs2h2f[foundIdx]) + ")";
+    }
+
+    // 3h0f: folds [], codes < 1024
+    vector<vector<pair<int, int>>> orbs3h0f;
+    auto findOrAdd3h0f = [&](vector<pair<int, int>> hs, int& codeOut) -> int {
+      sort(hs.begin(), hs.end());
+      for (size_t idx = 0; idx < orbs3h0f.size(); idx++)
+        for (int c = 0; c < 1024; c++)
+          if (mapListT(c, orbs3h0f[idx]) == hs) { codeOut = c; return (int)idx; }
+      codeOut = 0;
+      orbs3h0f.push_back(hs);
+      return (int)orbs3h0f.size() - 1;
+    };
+    map<int, string> tbl3hAB, tbl3hAC, tbl3hC;
+    for (size_t i = 0; i < eligTree.size(); i++) for (size_t j = i + 1; j < eligTree.size(); j++) {
+      if (eligTree[i] == make_pair(10, 14) || eligTree[j] == make_pair(10, 14)) continue;
+      vector<pair<int, int>> hs = {{10, 14}, eligTree[i], eligTree[j]};
+      vector<pair<int, int>> E; vector<int> br;
+      if (!buildTreeChart(40, {}, hs, {}, E, br)) continue;
+      int code = 0; int idx = findOrAdd3h0f(hs, code);
+      tbl3hAB[(int)(i * 64 + j)] = "(" + to_string(code) + ", " + pairListLit(orbs3h0f[idx]) + ")";
+    }
+    for (size_t i = 0; i < eligNoAB.size(); i++) for (size_t j = i + 1; j < eligNoAB.size(); j++) {
+      if (eligNoAB[i] == make_pair(10, 18) || eligNoAB[j] == make_pair(10, 18)) continue;
+      vector<pair<int, int>> hs = {{10, 18}, eligNoAB[i], eligNoAB[j]};
+      vector<pair<int, int>> E; vector<int> br;
+      if (!buildTreeChart(40, {}, hs, {}, E, br)) continue;
+      int code = 0; int idx = findOrAdd3h0f(hs, code);
+      tbl3hAC[(int)(i * 64 + j)] = "(" + to_string(code) + ", " + pairListLit(orbs3h0f[idx]) + ")";
+    }
+    for (size_t i = 0; i < eligC.size(); i++)
+      for (size_t j = i + 1; j < eligC.size(); j++)
+        for (size_t k = j + 1; k < eligC.size(); k++) {
+          vector<pair<int, int>> hs = {eligC[i], eligC[j], eligC[k]};
+          vector<pair<int, int>> E; vector<int> br;
+          if (!buildTreeChart(40, {}, hs, {}, E, br)) continue;
+          int code = 0; int idx = findOrAdd3h0f(hs, code);
+          tbl3hC[(int)(i * 36 + j * 6 + k)] = "(" + to_string(code) + ", " + pairListLit(orbs3h0f[idx]) + ")";
+        }
+
+    // Solve all 2h2f and 3h0f orbits universally ignoring branch 3 rim!
+    struct TightEntry { vector<pair<int, int>> hor; string certStr; };
+    struct CutEntry { vector<pair<int, int>> hor; string tag; string blk; };
+    vector<TightEntry> ent2h2f, ent3h0f;
+    vector<CutEntry> cut2h2f, cut3h0f;
+    long long n2h2f = 0, n3h0f = 0;
+    for (size_t idx = 0; idx < orbs2h2f.size(); idx++) {
+      auto& hs = orbs2h2f[idx];
+      vector<pair<int, int>> E; vector<int> br;
+      assert(buildTreeChart(40, {}, hs, f2, E, br));
+      U hmask = 0; for (int v = 22; v < 40; v++) if (br[v] == 3) hmask |= bit(v);
+      int nc = 0;
+      int rt = solveUniversalChart(40, E, 22, 0, 0, {}, hmask, nc);
+      if (pieces.empty()) {
+        string cs; emitTerm(cs, rt);
+        ent2h2f.push_back({hs, cs});
+      } else {
+        string tag = "cut2h2f_" + to_string(idx), blk;
+        string hsLit = pairListLit(hs);
+        emitUniversalBlock(blk, tag, 40, "(init 40 (TreeChart.E [] " + hsLit + " [(18, 20), (18, 21)]) cl 0 0)",
+                           "(branchRim 40 [] " + hsLit + " [(18, 20), (18, 21)] 3)", rt, false, 0);
+        cut2h2f.push_back({hs, tag, blk});
+      }
+      n2h2f += nc;
+    }
+    for (size_t idx = 0; idx < orbs3h0f.size(); idx++) {
+      auto& hs = orbs3h0f[idx];
+      vector<pair<int, int>> E; vector<int> br;
+      assert(buildTreeChart(40, {}, hs, {}, E, br));
+      U hmask = 0; for (int v = 22; v < 40; v++) if (br[v] == 3) hmask |= bit(v);
+      int nc = 0;
+      int rt = solveUniversalChart(40, E, 22, 0, 0, {}, hmask, nc);
+      if (pieces.empty()) {
+        string cs; emitTerm(cs, rt);
+        ent3h0f.push_back({hs, cs});
+      } else {
+        string tag = "cut3h0f_" + to_string(idx), blk;
+        string hsLit = pairListLit(hs);
+        emitUniversalBlock(blk, tag, 40, "(init 40 (TreeChart.E [] " + hsLit + " []) cl 0 0)",
+                           "(branchRim 40 [] " + hsLit + " [] 3)", rt, false, 0);
+        cut3h0f.push_back({hs, tag, blk});
+      }
+      n3h0f += nc;
+    }
+    grandTotal += n2h2f + n3h0f;
+    fprintf(stderr, "U-S40 Tight: %zu 2h2f (%zu cut, %lld nodes) + %zu 3h0f (%zu cut, %lld nodes)\n",
+            orbs2h2f.size(), cut2h2f.size(), n2h2f, orbs3h0f.size(), cut3h0f.size(), n3h0f);
+
+    // Emit CertsTight.lean using compact chunked List.all verification + individual cut blocks!
+    {
+      string out =
+        "import MathProofs.ErdosGyarfas.DiameterFour.SingleHub40.Defs\n\n"
+        "/-!\n# Certificates for `SingleHub40` (`FarTight`: `2h2f` and `3h0f`)\n\n"
+        "Generated by `certgen.cpp U-S40`; do not edit by hand.\n-/\n\n"
+        "namespace MathProofs.ErdosGyarfas.DiameterFour.SingleHub40.CertsTight\n\n"
+        "open Completion TreeChart SingleHub40.Defs\n\n"
+        "private noncomputable def checkTight40 (folds : List (ℕ × ℕ)) (entry : List (ℕ × ℕ) × Cert) : Bool :=\n"
+        "  let st := init 40 (TreeChart.E [] entry.1 folds) cl 0 0\n"
+        "  check 40 [] [] entry.2 st.1 st.2.1 st.2.2 &&\n"
+        "  (branchRim 40 [] entry.1 folds 3).all fun p => !mentions entry.2 p\n\n";
+
+      auto emitTightFamily = [&](const string& fam, const string& foldsExpr,
+                                 const string& orbName, const string& thmName,
+                                 const vector<TightEntry>& vec, const vector<CutEntry>& cuts) {
+        for (auto& ce : cuts) out += ce.blk;
+        int chunkSz = 40;
+        int nCh = ((int)vec.size() + chunkSz - 1) / chunkSz;
+        for (int ci = 0; ci < nCh; ci++) {
+          int lo = ci * chunkSz, hi = min((int)vec.size(), lo + chunkSz);
+          out += "private def " + fam + "Ch" + to_string(ci) + " : List (List (ℕ × ℕ) × Cert) := [\n";
+          for (int k = lo; k < hi; k++)
+            out += "  (" + pairListLit(vec[k].hor) + ", " + vec[k].certStr + ")" +
+                   (k + 1 < hi ? ",\n" : "]\n\n");
+          out += "def " + fam + "Ch" + to_string(ci) + "Orbits : List (List (ℕ × ℕ)) := [\n";
+          for (int k = lo; k < hi; k++)
+            out += "  " + pairListLit(vec[k].hor) + (k + 1 < hi ? ",\n" : "]\n\n");
+          out += "private theorem " + fam + "Ch" + to_string(ci) + "Orbits_eq : " +
+                 fam + "Ch" + to_string(ci) + "Orbits = " + fam + "Ch" + to_string(ci) + ".map Prod.fst := rfl\n";
+          out += "private theorem " + fam + "Ch" + to_string(ci) + "_ok :\n"
+                 "    (" + fam + "Ch" + to_string(ci) + ".all (checkTight40 " + foldsExpr + ")) = true := by decide +kernel\n\n";
+        }
+        out += "def " + orbName + " : List (List (ℕ × ℕ)) :=\n  ";
+        for (size_t k = 0; k < cuts.size(); k++) out += pairListLit(cuts[k].hor) + " :: ";
+        if (!cuts.empty()) out += "(";
+        for (int ci = 0; ci < nCh; ci++)
+          out += (ci ? " ++ " : "") + fam + "Ch" + to_string(ci) + "Orbits";
+        if (!cuts.empty()) out += ")";
+        out += "\n\n";
+        out += "theorem " + thmName + " (hor : List (ℕ × ℕ)) (ho : hor ∈ " + orbName + ")\n"
+               "    (p D : ℕ) (hp : p ∈ branchRim 40 [] hor " + foldsExpr + " 3) :\n"
+               "    Refuted 40 [(p, D)] (init 40 (TreeChart.E [] hor " + foldsExpr + ") cl 0 0) := by\n";
+        string pat = "h0";
+        for (int ci = 1; ci < nCh; ci++) pat = "(" + pat + " | h" + to_string(ci) + ")";
+        if (!cuts.empty()) {
+          out += "  simp only [" + orbName + ", List.mem_cons] at ho\n";
+          out += "  rcases ho with";
+          for (size_t k = 0; k < cuts.size(); k++) out += (k ? " | rfl" : " rfl");
+          out += " | hbulk\n";
+          for (size_t k = 0; k < cuts.size(); k++)
+            out += "  · exact " + cuts[k].tag + " p D hp\n";
+          out += "  have hfind : ∃ c, checkTight40 " + foldsExpr + " (hor, c) = true := by\n";
+          if (nCh == 1) {
+            out += "    rw [" + fam + "Ch0Orbits_eq, List.mem_map] at hbulk\n"
+                   "    obtain ⟨⟨h', c⟩, hmem, rfl⟩ := hbulk\n"
+                   "    exact ⟨c, List.all_eq_true.mp " + fam + "Ch0_ok _ hmem⟩\n";
+          } else {
+            out += "    simp only [List.mem_append] at hbulk\n"
+                   "    rcases hbulk with " + pat + "\n";
+            for (int ci = 0; ci < nCh; ci++)
+              out += "    · rw [" + fam + "Ch" + to_string(ci) + "Orbits_eq, List.mem_map] at h" + to_string(ci) + "\n"
+                     "      obtain ⟨⟨h', c⟩, hmem, rfl⟩ := h" + to_string(ci) + "\n"
+                     "      exact ⟨c, List.all_eq_true.mp " + fam + "Ch" + to_string(ci) + "_ok _ hmem⟩\n";
+          }
+        } else {
+          out += "  have hfind : ∃ c, checkTight40 " + foldsExpr + " (hor, c) = true := by\n";
+          if (nCh == 1) {
+            out += "    simp only [" + orbName + "] at ho\n"
+                   "    rw [" + fam + "Ch0Orbits_eq, List.mem_map] at ho\n"
+                   "    obtain ⟨⟨h', c⟩, hmem, rfl⟩ := ho\n"
+                   "    exact ⟨c, List.all_eq_true.mp " + fam + "Ch0_ok _ hmem⟩\n";
+          } else {
+            out += "    simp only [" + orbName + ", List.mem_append] at ho\n"
+                   "    rcases ho with " + pat + "\n";
+            for (int ci = 0; ci < nCh; ci++)
+              out += "    · rw [" + fam + "Ch" + to_string(ci) + "Orbits_eq, List.mem_map] at h" + to_string(ci) + "\n"
+                     "      obtain ⟨⟨h', c⟩, hmem, rfl⟩ := h" + to_string(ci) + "\n"
+                     "      exact ⟨c, List.all_eq_true.mp " + fam + "Ch" + to_string(ci) + "_ok _ hmem⟩\n";
+          }
+        }
+        out += "  obtain ⟨c, hc⟩ := hfind\n"
+               "  dsimp only [checkTight40, init] at hc\n"
+               "  simp only [Bool.and_eq_true] at hc\n"
+               "  have hnm : mentions c p = false := by simpa using List.all_eq_true.mp hc.2 p hp\n"
+               "  exact check_sound (R := []) refuted_nil c _ _ _ (check_one_of_nil _ _ _ hnm hc.1)\n\n";
+      };
+
+      emitTightFamily("t2h2f", "[(18, 20), (18, 21)]", "orbitsT2h2f", "refuted_t2h2f", ent2h2f, cut2h2f);
+      emitTightFamily("t3h0f", "[]", "orbitsT3h0f", "refuted_t3h0f", ent3h0f, cut3h0f);
+      out += "end MathProofs.ErdosGyarfas.DiameterFour.SingleHub40.CertsTight\n";
+      writeFile(outdir + "/CertsTight.lean", out);
+    }
+
+    // Emit NormalizeTight.lean
+    {
+      string nout =
+        "import MathProofs.ErdosGyarfas.DiameterFour.SingleHub40.CertsTight\n\n"
+        "/-!\n# Orbit normalization tables for `SingleHub40` (`FarTight`: `2h2f` and `3h0f`)\n\n"
+        "Generated by `certgen.cpp U-S40`; do not edit by hand.\n-/\n\n"
+        "namespace MathProofs.ErdosGyarfas.DiameterFour.SingleHub40.NormalizeTight\n\n"
+        "open RootedTree TreeChart MixedHub43.Defs SingleHub40.Defs SingleHub40.CertsTight\n\n";
+
+      // Anchor normalizers for AB -> (10,14) and AC/BC -> (10,18) using fullAut code < 1024
+      nout += "def normAB (a b : ℕ) : ℕ :=\n  match a * 32 + b with\n";
+      for (auto [a, b] : eligTree) if (ancOf(a) != 3 && ancOf(b) != 3) {
+        int fc = -1;
+        for (int c = 0; c < 1024; c++) if (mapEdgeT(c, {10, 14}) == make_pair(a, b)) { fc = c; break; }
+        assert(fc >= 0);
+        nout += "  | " + to_string(a * 32 + b) + " => " + to_string(fc) + "\n";
+      }
+      nout += "  | _ => 0\n\n"
+              "theorem normAB_ok : ∀ e ∈ eligHorTree, anc e.1 ≠ 3 → anc e.2 ≠ 3 →\n"
+              "    normAB e.1 e.2 < 1024 ∧ normEdge (fullAut (normAB e.1 e.2)) (10, 14) = e := by decide +kernel\n\n";
+
+      nout += "def normAC (a b : ℕ) : ℕ :=\n  match a * 32 + b with\n";
+      for (auto [a, b] : eligNoAB) if (ancOf(a) != 3 && ancOf(b) == 3) {
+        int fc = -1;
+        for (int c = 0; c < 1024; c++) if (mapEdgeT(c, {10, 18}) == make_pair(a, b)) { fc = c; break; }
+        assert(fc >= 0);
+        nout += "  | " + to_string(a * 32 + b) + " => " + to_string(fc) + "\n";
+      }
+      nout += "  | _ => 0\n\n"
+              "theorem normAC_ok : ∀ e ∈ eligHorNoAB, anc e.1 ≠ 3 → anc e.2 = 3 →\n"
+              "    normAC e.1 e.2 < 1024 ∧ normEdge (fullAut (normAC e.1 e.2)) (10, 18) = e := by decide +kernel\n\n";
+
+      // 2h2f lookup
+      nout += "def lookup2h2f (i j : ℕ) : ℕ × List (ℕ × ℕ) :=\n";
+      emitTwoLevelMatch(nout, "i * 64 + j", tbl2h2f, "(0, [])", 64);
+      nout += "\n";
+      for (int c = 0; c < 2; c++) {
+        int lo = c == 0 ? 0 : 21, hi = c == 0 ? 21 : 43;
+        nout += "private theorem lookup2h2f_ok_" + to_string(c) + " :\n"
+                "    ∀ i ∈ (List.range " + to_string(hi - lo) + ").map (· + " + to_string(lo) + "), ∀ j ∈ List.range 43, i < j →\n"
+                "    let e₁ := eligHorNo18.getD i (10, 14); let e₂ := eligHorNo18.getD j (10, 14)\n"
+                "    isFeas [] [e₁, e₂] [(18, 20), (18, 21)] = true →\n"
+                "    let r := lookup2h2f i j\n"
+                "    r.1 < 1024 ∧ mapsEdgeSet (fullAut r.1) [(18, 20), (18, 21)] [(18, 20), (18, 21)] = true ∧\n"
+                "    r.2 ∈ orbitsT2h2f ∧ mapsEdgeSet (fullAut r.1) r.2 [e₁, e₂] = true := by decide +kernel\n\n";
+      }
+      nout += "theorem lookup2h2f_ok {i j : ℕ} (hi : i < 43) (hj : j < 43) (hij : i < j)\n"
+              "    (hf : isFeas [] [eligHorNo18.getD i (10, 14), eligHorNo18.getD j (10, 14)] [(18, 20), (18, 21)] = true) :\n"
+              "    let r := lookup2h2f i j\n"
+              "    r.1 < 1024 ∧ mapsEdgeSet (fullAut r.1) [(18, 20), (18, 21)] [(18, 20), (18, 21)] = true ∧\n"
+              "    r.2 ∈ orbitsT2h2f ∧ mapsEdgeSet (fullAut r.1) r.2 [eligHorNo18.getD i (10, 14), eligHorNo18.getD j (10, 14)] = true := by\n"
+              "  by_cases h0 : i < 21\n"
+              "  · exact lookup2h2f_ok_0 i (List.mem_map.mpr ⟨i, List.mem_range.mpr h0, by omega⟩) j (List.mem_range.mpr hj) hij hf\n"
+              "  · exact lookup2h2f_ok_1 i (List.mem_map.mpr ⟨i - 21, List.mem_range.mpr (by omega), by omega⟩) j (List.mem_range.mpr hj) hij hf\n\n";
+
+      // 3h0f AB lookup (54 edges, 3 chunks of 18)
+      nout += "def lookup3h0f_AB (i j : ℕ) : ℕ × List (ℕ × ℕ) :=\n";
+      emitTwoLevelMatch(nout, "i * 64 + j", tbl3hAB, "(0, [])", 64);
+      nout += "\n";
+      for (int c = 0; c < 3; c++) {
+        int lo = c * 18, hi = (c + 1) * 18;
+        nout += "private theorem lookup3h0f_AB_ok_" + to_string(c) + " :\n"
+                "    ∀ i ∈ (List.range " + to_string(hi - lo) + ").map (· + " + to_string(lo) + "), ∀ j ∈ List.range 54, i < j →\n"
+                "    let e₁ := eligHorTree.getD i (10, 14); let e₂ := eligHorTree.getD j (10, 14)\n"
+                "    e₁ ≠ (10, 14) → e₂ ≠ (10, 14) → isFeas [] [(10, 14), e₁, e₂] [] = true →\n"
+                "    let r := lookup3h0f_AB i j\n"
+                "    r.1 < 1024 ∧ r.2 ∈ orbitsT3h0f ∧ mapsEdgeSet (fullAut r.1) r.2 [(10, 14), e₁, e₂] = true := by decide +kernel\n\n";
+      }
+      nout += "theorem lookup3h0f_AB_ok {i j : ℕ} (hi : i < 54) (hj : j < 54) (hij : i < j)\n"
+              "    (h1 : eligHorTree.getD i (10, 14) ≠ (10, 14)) (h2 : eligHorTree.getD j (10, 14) ≠ (10, 14))\n"
+              "    (hf : isFeas [] [(10, 14), eligHorTree.getD i (10, 14), eligHorTree.getD j (10, 14)] [] = true) :\n"
+              "    let r := lookup3h0f_AB i j\n"
+              "    r.1 < 1024 ∧ r.2 ∈ orbitsT3h0f ∧ mapsEdgeSet (fullAut r.1) r.2 [(10, 14), eligHorTree.getD i (10, 14), eligHorTree.getD j (10, 14)] = true := by\n"
+              "  by_cases h0 : i < 18\n"
+              "  · exact lookup3h0f_AB_ok_0 i (List.mem_map.mpr ⟨i, List.mem_range.mpr h0, by omega⟩) j (List.mem_range.mpr hj) hij h1 h2 hf\n"
+              "  · by_cases h1' : i < 36\n"
+              "    · exact lookup3h0f_AB_ok_1 i (List.mem_map.mpr ⟨i - 18, List.mem_range.mpr (by omega), by omega⟩) j (List.mem_range.mpr hj) hij h1 h2 hf\n"
+              "    · exact lookup3h0f_AB_ok_2 i (List.mem_map.mpr ⟨i - 36, List.mem_range.mpr (by omega), by omega⟩) j (List.mem_range.mpr hj) hij h1 h2 hf\n\n";
+
+      // 3h0f AC lookup (38 edges, 2 chunks of 19)
+      nout += "def lookup3h0f_AC (i j : ℕ) : ℕ × List (ℕ × ℕ) :=\n";
+      emitTwoLevelMatch(nout, "i * 64 + j", tbl3hAC, "(0, [])", 64);
+      nout += "\n";
+      for (int c = 0; c < 2; c++) {
+        int lo = c * 19, hi = (c + 1) * 19;
+        nout += "private theorem lookup3h0f_AC_ok_" + to_string(c) + " :\n"
+                "    ∀ i ∈ (List.range " + to_string(hi - lo) + ").map (· + " + to_string(lo) + "), ∀ j ∈ List.range 38, i < j →\n"
+                "    let e₁ := eligHorNoAB.getD i (10, 18); let e₂ := eligHorNoAB.getD j (10, 18)\n"
+                "    e₁ ≠ (10, 18) → e₂ ≠ (10, 18) → isFeas [] [(10, 18), e₁, e₂] [] = true →\n"
+                "    let r := lookup3h0f_AC i j\n"
+                "    r.1 < 1024 ∧ r.2 ∈ orbitsT3h0f ∧ mapsEdgeSet (fullAut r.1) r.2 [(10, 18), e₁, e₂] = true := by decide +kernel\n\n";
+      }
+      nout += "theorem lookup3h0f_AC_ok {i j : ℕ} (hi : i < 38) (hj : j < 38) (hij : i < j)\n"
+              "    (h1 : eligHorNoAB.getD i (10, 18) ≠ (10, 18)) (h2 : eligHorNoAB.getD j (10, 18) ≠ (10, 18))\n"
+              "    (hf : isFeas [] [(10, 18), eligHorNoAB.getD i (10, 18), eligHorNoAB.getD j (10, 18)] [] = true) :\n"
+              "    let r := lookup3h0f_AC i j\n"
+              "    r.1 < 1024 ∧ r.2 ∈ orbitsT3h0f ∧ mapsEdgeSet (fullAut r.1) r.2 [(10, 18), eligHorNoAB.getD i (10, 18), eligHorNoAB.getD j (10, 18)] = true := by\n"
+              "  by_cases h0 : i < 19\n"
+              "  · exact lookup3h0f_AC_ok_0 i (List.mem_map.mpr ⟨i, List.mem_range.mpr h0, by omega⟩) j (List.mem_range.mpr hj) hij h1 h2 hf\n"
+              "  · exact lookup3h0f_AC_ok_1 i (List.mem_map.mpr ⟨i - 19, List.mem_range.mpr (by omega), by omega⟩) j (List.mem_range.mpr hj) hij h1 h2 hf\n\n";
+
+      // 3h0f C lookup (6 edges, all C(6,3) triples)
+      nout += "def lookup3h0f_C (i j k : ℕ) : ℕ × List (ℕ × ℕ) :=\n  match i * 36 + j * 6 + k with\n";
+      for (auto& [key, val] : tbl3hC) nout += "  | " + to_string(key) + " => " + val + "\n";
+      nout += "  | _ => (0, [])\n\n"
+              "theorem lookup3h0f_C_ok : ∀ i ∈ List.range 6, ∀ j ∈ List.range 6, ∀ k ∈ List.range 6,\n"
+              "    i < j → j < k →\n"
+              "    let e₁ := eligHorC.getD i (18, 19); let e₂ := eligHorC.getD j (18, 19); let e₃ := eligHorC.getD k (18, 19)\n"
+              "    isFeas [] [e₁, e₂, e₃] [] = true →\n"
+              "    let r := lookup3h0f_C i j k\n"
+              "    r.1 < 1024 ∧ r.2 ∈ orbitsT3h0f ∧ mapsEdgeSet (fullAut r.1) r.2 [e₁, e₂, e₃] = true := by decide +kernel\n\n"
+              "end MathProofs.ErdosGyarfas.DiameterFour.SingleHub40.NormalizeTight\n";
+      writeFile(outdir + "/NormalizeTight.lean", nout);
+    }
+  }
+  fprintf(stderr, "U-S40 GRAND TOTAL: %lld nodes\n", grandTotal);
+}
+
+static void runUS39(const string& outdir) {
+  auto writeFile = [&](const string& fname, const string& body) {
+    FILE* f = fopen(fname.c_str(), "w");
+    if (!f) { perror(fname.c_str()); exit(1); }
+    fputs(body.c_str(), f);
+    fclose(f);
+  };
+  auto ancOf = [](int u) -> int { return (u - 10) / 4 + 1; };
+  auto mapEdgeT = [](int code, pair<int, int> e) -> pair<int, int> {
+    return minmax(tcFullAut(code, e.first), tcFullAut(code, e.second));
+  };
+  auto mapListT = [&](int code, const vector<pair<int, int>>& es) {
+    vector<pair<int, int>> r;
+    for (auto e : es) r.push_back(mapEdgeT(code, e));
+    sort(r.begin(), r.end());
+    return r;
+  };
+  auto mMapEdge = [](int code, pair<int, int> e) -> pair<int, int> {
+    return minmax(mcAut(code, e.first), mcAut(code, e.second));
+  };
+  auto mMapList = [&](int code, const vector<pair<int, int>>& es) {
+    vector<pair<int, int>> r;
+    for (auto e : es) r.push_back(mMapEdge(code, e));
+    sort(r.begin(), r.end());
+    return r;
+  };
+  auto l2MapEdge = [](bool mode, int code, pair<int, int> e) -> pair<int, int> {
+    return minmax(l2AutC(mode, code, e.first), l2AutC(mode, code, e.second));
+  };
+
+  long long grandTotal = 0;
+
+  // ==================== 1. CertsA2 & NormalizeA2 (0h1f on L2Chart) ====================
+  {
+    vector<pair<int, int>> vf[2];
+    int p0[10] = {4, 5, 6, 6, 7, 7, 8, 8, 9, 9};
+    int p1[10] = {4, 5, 5, 6, 7, 7, 8, 8, 9, 9};
+    for (int mi = 0; mi < 2; mi++) {
+      int* p = mi ? p1 : p0;
+      for (int a = 0; a < 10; a++) for (int b = a + 1; b < 10; b++)
+        if ((p[a] - 4) / 2 == (p[b] - 4) / 2 && p[a] != p[b])
+          vf[mi].push_back({10 + a, 10 + b});
+    }
+    assert(vf[0].size() == 9 && vf[1].size() == 8);
+
+    struct A2Orb { bool mode; pair<int, int> fold; };
+    vector<A2Orb> orbs;
+    map<pair<int, pair<int, int>>, pair<int, int>> tblA2;
+    for (int mi = 0; mi < 2; mi++) {
+      bool mode = (mi == 1);
+      int nAut = mode ? 64 : 256;
+      for (auto fd : vf[mi]) {
+        int foundIdx = -1, foundCode = -1;
+        for (size_t idx = 0; idx < orbs.size() && foundIdx < 0; idx++) {
+          if (orbs[idx].mode != mode) continue;
+          for (int c = 0; c < nAut; c++)
+            if (l2MapEdge(mode, c, orbs[idx].fold) == fd) { foundIdx = idx; foundCode = c; break; }
+        }
+        if (foundIdx < 0) { foundIdx = (int)orbs.size(); foundCode = 0; orbs.push_back({mode, fd}); }
+        tblA2[{mi, fd}] = {foundCode, foundIdx};
+      }
+    }
+    fprintf(stderr, "U-S39 A2: %zu orbits\n", orbs.size());
+
+    vector<int> hubs; for (int p = 20; p < 39; p++) hubs.push_back(p);
+    int shardNo = 0, curNodes = 0;
+    long long nA2 = 0;
+    string curBody, wraps;
+    auto flushA2 = [&]() {
+      if (curBody.empty()) return;
+      char mod[64], fn[512];
+      snprintf(mod, sizeof mod, "CertsA2_%02d", shardNo);
+      snprintf(fn, sizeof fn, "%s/%s.lean", outdir.c_str(), mod);
+      string out =
+        "import MathProofs.ErdosGyarfas.DiameterFour.SingleHub39.Defs\n\n"
+        "/-!\n# Certificates for `SingleHub39` (`a₂ = 1`, `0h1f`), shard " + string(mod) + "\n\n"
+        "Generated by `certgen.cpp U-S39`; do not edit by hand.\n-/\n\n"
+        "namespace MathProofs.ErdosGyarfas.DiameterFour.SingleHub39.CertsA2\n\n"
+        "open Completion L2Chart SingleHub39.Defs\n\n";
+      out += curBody;
+      out += "end MathProofs.ErdosGyarfas.DiameterFour.SingleHub39.CertsA2\n";
+      writeFile(fn, out);
+      fprintf(stderr, "U-S39 %s: %d nodes\n", mod, curNodes);
+      curBody.clear(); curNodes = 0; shardNo++;
+    };
+    auto addA2Block = [&](const string& blk, int bnc) {
+      if (curNodes > 0 && curNodes + bnc > 40000) flushA2();
+      curBody += blk; curNodes += bnc; nA2 += bnc;
+      if (curNodes >= 35000) flushA2();
+    };
+    for (size_t idx = 0; idx < orbs.size(); idx++) {
+      auto [mode, fd] = orbs[idx];
+      string ms = mode ? "true" : "false";
+      vector<pair<int, int>> E; vector<int> br;
+      assert(buildL2ChartN(39, mode, {}, {}, {fd}, E, br));
+      string initExpr = "(init 39 (L2Chart.E " + ms + " [] [] [(" + to_string(fd.first) + ", " +
+                        to_string(fd.second) + ")]) l2cl 0 0)";
+      emitHubCoverSharded(wraps, "ref_a2_" + to_string(idx), 39, E, 20, initExpr, "s39RimL2", hubs, addA2Block);
+    }
+    flushA2();
+    string out;
+    for (int k = 0; k < shardNo; k++) {
+      char buf[128]; snprintf(buf, sizeof buf, "import MathProofs.ErdosGyarfas.DiameterFour.SingleHub39.CertsA2_%02d\n", k);
+      out += buf;
+    }
+    out += "\n/-!\n# Assembly of `SingleHub39` (`a₂ = 1`, `0h1f`) certificates\n\n"
+           "Generated by `certgen.cpp U-S39`; do not edit by hand.\n-/\n\n"
+           "namespace MathProofs.ErdosGyarfas.DiameterFour.SingleHub39.CertsA2\n\n"
+           "open Completion L2Chart SingleHub39.Defs\n\n";
+    out += wraps;
+    out += "def orbitsA2 : List (Bool × (ℕ × ℕ)) := [\n";
+    for (size_t k = 0; k < orbs.size(); k++)
+      out += "  (" + string(orbs[k].mode ? "true" : "false") + ", (" + to_string(orbs[k].fold.first) + ", " +
+             to_string(orbs[k].fold.second) + "))" + (k + 1 < orbs.size() ? ",\n" : "]\n\n");
+    out += "theorem refuted_a2 (o : Bool × (ℕ × ℕ)) (ho : o ∈ orbitsA2) (p D : ℕ) (hp : p ∈ s39RimL2) :\n"
+           "    Refuted 39 [(p, D)] (init 39 (L2Chart.E o.1 [] [] [o.2]) l2cl 0 0) := by\n"
+           "  simp only [orbitsA2, List.mem_cons, List.not_mem_nil, or_false] at ho\n"
+           "  rcases ho with";
+    for (size_t k = 0; k < orbs.size(); k++) out += (k == 0 ? " rfl" : " | rfl");
+    out += "\n  exacts [\n";
+    for (size_t k = 0; k < orbs.size(); k++)
+      out += "    ref_a2_" + to_string(k) + " p D hp" + (k + 1 < orbs.size() ? ",\n" : "]\n\n");
+    out += "end MathProofs.ErdosGyarfas.DiameterFour.SingleHub39.CertsA2\n";
+    writeFile(outdir + "/CertsA2.lean", out);
+    grandTotal += nA2;
+    fprintf(stderr, "U-S39 A2 TOTAL: %lld nodes (%d shards)\n", nA2, shardNo);
+
+    // NormalizeA2.lean
+    {
+      string nout =
+        "import MathProofs.ErdosGyarfas.DiameterFour.SingleHub39.CertsA2\n\n"
+        "/-!\n# Orbit normalization table for `SingleHub39` (`a₂ = 1`, `0h1f`)\n\n"
+        "Generated by `certgen.cpp U-S39`; do not edit by hand.\n-/\n\n"
+        "namespace MathProofs.ErdosGyarfas.DiameterFour.SingleHub39.NormalizeA2\n\n"
+        "open L2Chart MixedHub43.Defs SingleHub39.CertsA2\n\n"
+        "def lookupA2 (m : Bool) (u v : ℕ) : ℕ × (ℕ × ℕ) :=\n"
+        "  match m, u, v with\n";
+      for (auto& [k, cr] : tblA2) {
+        auto rep = orbs[cr.second].fold;
+        nout += "  | " + string(k.first ? "true" : "false") + ", " + to_string(k.second.first) + ", " +
+                to_string(k.second.second) + " => (" + to_string(cr.first) + ", (" +
+                to_string(rep.first) + ", " + to_string(rep.second) + "))\n";
+      }
+      nout += "  | _, _, _ => (0, (10, 11))\n\n"
+              "theorem lookupA2_ok (m : Bool) : ∀ fd ∈ l2ValidFolds m,\n"
+              "    let r := lookupA2 m fd.1 fd.2\n"
+              "    (m, r.2) ∈ orbitsA2 ∧ normEdge (l2Aut m r.1) r.2 = fd := by\n"
+              "  cases m <;> decide +kernel\n\n"
+              "end MathProofs.ErdosGyarfas.DiameterFour.SingleHub39.NormalizeA2\n";
+      writeFile(outdir + "/NormalizeA2.lean", nout);
+    }
+  }
+
+  // ==================== 2. CertsB3 & NormalizeB3 (1h1f and 0h3f on MergedChart) ====================
+  {
+    int mPar[11] = {4, 4, 5, 5, 6, 7, 7, 8, 8, 9, 9};
+    int mBr[11]  = {-1, 0, 0, 0, 1, 1, 1, 2, 2, 2, 2};
+    vector<pair<int, int>> validMFolds;
+    for (int i = 0; i < 11; i++) for (int j = i + 1; j < 11; j++)
+      if (mBr[i] >= 0 && mBr[i] == mBr[j] && mPar[i] != mPar[j])
+        validMFolds.push_back({10 + i, 10 + j});
+    assert(validMFolds.size() == 8);
+
+    struct B3Orb { vector<pair<int, int>> hor, folds; };
+    vector<B3Orb> orbs;
+    map<int, string> tbl1h1f, tbl0h3f;
+
+    // 1h1f
+    for (int a = 10; a < 21; a++) for (int b = a + 1; b < 21; b++)
+      for (int fi = 0; fi < 8; fi++) {
+        vector<pair<int, int>> hs = {{a, b}}, fs = {validMFolds[fi]};
+        vector<pair<int, int>> E;
+        if (!buildMergedChart(39, {}, hs, fs, E)) continue;
+        int foundIdx = -1, foundCode = -1;
+        for (size_t idx = 0; idx < orbs.size() && foundIdx < 0; idx++) {
+          if (orbs[idx].hor.size() != 1) continue;
+          for (int c = 0; c < 64; c++)
+            if (mMapEdge(c, orbs[idx].hor[0]) == hs[0] && mMapEdge(c, orbs[idx].folds[0]) == fs[0]) {
+              foundIdx = idx; foundCode = c; break;
+            }
+        }
+        if (foundIdx < 0) { foundIdx = (int)orbs.size(); foundCode = 0; orbs.push_back({hs, fs}); }
+        int key = ((a - 10) * 16 + (b - 10)) * 8 + fi;
+        tbl1h1f[key] = "(" + to_string(foundCode) + ", (" + pairListLit(orbs[foundIdx].hor) + ", " +
+                       pairListLit(orbs[foundIdx].folds) + "))";
+      }
+    int n1h1fOrbs = (int)orbs.size();
+
+    // 0h3f
+    for (int i = 0; i < 8; i++) for (int j = i + 1; j < 8; j++) for (int k = j + 1; k < 8; k++) {
+      vector<pair<int, int>> fs = {validMFolds[i], validMFolds[j], validMFolds[k]};
+      vector<pair<int, int>> E;
+      if (!buildMergedChart(39, {}, {}, fs, E)) continue;
+      sort(fs.begin(), fs.end());
+      int foundIdx = -1, foundCode = -1;
+      for (size_t idx = n1h1fOrbs; idx < orbs.size() && foundIdx < 0; idx++) {
+        for (int c = 0; c < 64; c++)
+          if (mMapList(c, orbs[idx].folds) == fs) { foundIdx = idx; foundCode = c; break; }
+      }
+      if (foundIdx < 0) { foundIdx = (int)orbs.size(); foundCode = 0; orbs.push_back({{}, fs}); }
+      int key = i * 64 + j * 8 + k;
+      tbl0h3f[key] = "(" + to_string(foundCode) + ", " + pairListLit(orbs[foundIdx].folds) + ")";
+    }
+    fprintf(stderr, "U-S39 B3: %d 1h1f orbits + %zu 0h3f orbits = %zu total\n",
+            n1h1fOrbs, orbs.size() - n1h1fOrbs, orbs.size());
+
+    vector<int> hubs; for (int p = 21; p < 39; p++) hubs.push_back(p);
+    int shardNo = 0, curNodes = 0;
+    long long totB3 = 0;
+    string curBody, wraps;
+    auto flushB3 = [&]() {
+      if (curBody.empty()) return;
+      char mod[64], fn[512];
+      snprintf(mod, sizeof mod, "CertsB3_%02d", shardNo);
+      snprintf(fn, sizeof fn, "%s/%s.lean", outdir.c_str(), mod);
+      string out =
+        "import MathProofs.ErdosGyarfas.DiameterFour.SingleHub39.Defs\n\n"
+        "/-!\n# Certificates for `SingleHub39` (`b₃ = 1`), shard " + string(mod) + "\n\n"
+        "Generated by `certgen.cpp U-S39`; do not edit by hand.\n-/\n\n"
+        "namespace MathProofs.ErdosGyarfas.DiameterFour.SingleHub39.CertsB3\n\n"
+        "open Completion MergedChart SingleHub39.Defs\n\n";
+      out += curBody;
+      out += "end MathProofs.ErdosGyarfas.DiameterFour.SingleHub39.CertsB3\n";
+      writeFile(fn, out);
+      fprintf(stderr, "U-S39 %s: %d nodes\n", mod, curNodes);
+      curBody.clear(); curNodes = 0; shardNo++;
+    };
+    auto addB3Block = [&](const string& blk, int bnc) {
+      if (curNodes > 0 && curNodes + bnc > 40000) flushB3();
+      curBody += blk; curNodes += bnc; totB3 += bnc;
+      if (curNodes >= 35000) flushB3();
+    };
+    for (size_t idx = 0; idx < orbs.size(); idx++) {
+      vector<pair<int, int>> E;
+      assert(buildMergedChart(39, {}, orbs[idx].hor, orbs[idx].folds, E));
+      string initExpr = "(init 39 (MergedChart.E [] " + pairListLit(orbs[idx].hor) + " " +
+                        pairListLit(orbs[idx].folds) + ") mcl 0 0)";
+      emitHubCoverSharded(wraps, "ref_b3_" + to_string(idx), 39, E, 21, initExpr, "s39RimM", hubs, addB3Block);
+    }
+    flushB3();
+    grandTotal += totB3;
+
+    // Assembly CertsB3.lean
+    {
+      string out;
+      for (int k = 0; k < shardNo; k++) {
+        char buf[128]; snprintf(buf, sizeof buf, "import MathProofs.ErdosGyarfas.DiameterFour.SingleHub39.CertsB3_%02d\n", k);
+        out += buf;
+      }
+      out += "\n/-!\n# Assembly of `SingleHub39` (`b₃ = 1`) certificates\n\n"
+             "Generated by `certgen.cpp U-S39`; do not edit by hand.\n-/\n\n"
+             "namespace MathProofs.ErdosGyarfas.DiameterFour.SingleHub39.CertsB3\n\n"
+             "open Completion MergedChart SingleHub39.Defs\n\n";
+      out += wraps;
+      out += "def orbitsB3 : List (List (ℕ × ℕ) × List (ℕ × ℕ)) := [\n";
+      for (size_t k = 0; k < orbs.size(); k++) {
+        out += "  (" + pairListLit(orbs[k].hor) + ", " + pairListLit(orbs[k].folds) + ")";
+        out += (k + 1 < orbs.size() ? ",\n" : "]\n\n");
+      }
+      out += "theorem refuted_b3 (o : List (ℕ × ℕ) × List (ℕ × ℕ)) (ho : o ∈ orbitsB3)\n"
+             "    (p D : ℕ) (hp : p ∈ s39RimM) :\n"
+             "    Refuted 39 [(p, D)] (init 39 (MergedChart.E [] o.1 o.2) mcl 0 0) := by\n"
+             "  simp only [orbitsB3, List.mem_cons, List.not_mem_nil, or_false] at ho\n"
+             "  rcases ho with";
+      for (size_t k = 0; k < orbs.size(); k++) out += (k == 0 ? " rfl" : " | rfl");
+      out += "\n  exacts [\n";
+      for (size_t k = 0; k < orbs.size(); k++)
+        out += "    ref_b3_" + to_string(k) + " p D hp" + (k + 1 < orbs.size() ? ",\n" : "]\n\n");
+      out += "end MathProofs.ErdosGyarfas.DiameterFour.SingleHub39.CertsB3\n";
+      writeFile(outdir + "/CertsB3.lean", out);
+    }
+
+    // NormalizeB3.lean
+    {
+      string nout =
+        "import MathProofs.ErdosGyarfas.DiameterFour.SingleHub39.CertsB3\n\n"
+        "/-!\n# Orbit normalization tables for `SingleHub39` (`b₃ = 1`)\n\n"
+        "Generated by `certgen.cpp U-S39`; do not edit by hand.\n-/\n\n"
+        "namespace MathProofs.ErdosGyarfas.DiameterFour.SingleHub39.NormalizeB3\n\n"
+        "open MergedChart MixedHub43.Defs SingleHub39.Defs SingleHub39.CertsB3\n\n";
+      nout += "def lookupB3_1h1f (a b fi : ℕ) : ℕ × (List (ℕ × ℕ) × List (ℕ × ℕ)) :=\n";
+      emitTwoLevelMatch(nout, "((a - 10) * 16 + (b - 10)) * 8 + fi", tbl1h1f, "(0, ([], []))", 64);
+      nout += "\n"
+              "theorem lookupB3_1h1f_ok : ∀ a ∈ mparents, ∀ b ∈ mparents, a < b → ∀ fi ∈ List.range 8,\n"
+              "    let f := validMFolds.getD fi (11, 12)\n"
+              "    mIsFeas [] [(a, b)] [f] = true →\n"
+              "    let r := lookupB3_1h1f a b fi\n"
+              "    r.2 ∈ orbitsB3 ∧ mapsEdgeSet (mAut r.1) r.2.1 [(a, b)] = true ∧\n"
+              "    mapsEdgeSet (mAut r.1) r.2.2 [f] = true := by decide +kernel\n\n";
+      nout += "def lookupB3_0h3f (i j k : ℕ) : ℕ × List (ℕ × ℕ) :=\n  match i * 64 + j * 8 + k with\n";
+      for (auto& [key, val] : tbl0h3f) nout += "  | " + to_string(key) + " => " + val + "\n";
+      nout += "  | _ => (0, [])\n\n"
+              "theorem lookupB3_0h3f_ok : ∀ i ∈ List.range 8, ∀ j ∈ List.range 8, ∀ k ∈ List.range 8,\n"
+              "    i < j → j < k →\n"
+              "    let f₁ := validMFolds.getD i (11, 12); let f₂ := validMFolds.getD j (11, 12); let f₃ := validMFolds.getD k (11, 12)\n"
+              "    mIsFeas [] [] [f₁, f₂, f₃] = true →\n"
+              "    let r := lookupB3_0h3f i j k\n"
+              "    ([], r.2) ∈ orbitsB3 ∧ mapsEdgeSet (mAut r.1) r.2 [f₁, f₂, f₃] = true := by decide +kernel\n\n"
+              "end MathProofs.ErdosGyarfas.DiameterFour.SingleHub39.NormalizeB3\n";
+      writeFile(outdir + "/NormalizeB3.lean", nout);
+    }
+    fprintf(stderr, "U-S39 B3 TOTAL: %lld nodes (%d shards)\n", totB3, shardNo);
+  }
+
+  // ==================== 3. CertsTight & NormalizeTight (3h1f on TreeChart) ====================
+  {
+    vector<pair<int, int>> eligTree, eligNoAB, eligNo18_20, eligC;
+    for (int a = 10; a < 22; a++) for (int b = a + 1; b < 22; b++) {
+      if (ancOf(a) != ancOf(b) || ancOf(a) == 3) {
+        eligTree.push_back({a, b});
+        if (ancOf(a) == 3 || ancOf(b) == 3) {
+          eligNoAB.push_back({a, b});
+          if (!(ancOf(a) != 3 && (b == 18 || b == 20))) eligNo18_20.push_back({a, b});
+        }
+        if (ancOf(a) == 3 && ancOf(b) == 3) eligC.push_back({a, b});
+      }
+    }
+    assert(eligTree.size() == 54 && eligNoAB.size() == 38 && eligNo18_20.size() == 22 && eligC.size() == 6);
+
+    vector<pair<int, int>> f1 = {{18, 20}};
+    vector<int> stab1f;
+    for (int c = 0; c < 1024; c++) if (mapEdgeT(c, {18, 20}) == make_pair(18, 20)) stab1f.push_back(c);
+    assert(stab1f.size() == 256);
+
+    vector<vector<pair<int, int>>> orbs3h1f;
+    auto findOrAdd3h1f = [&](vector<pair<int, int>> hs, int& codeOut) -> int {
+      sort(hs.begin(), hs.end());
+      for (size_t idx = 0; idx < orbs3h1f.size(); idx++)
+        for (int c : stab1f)
+          if (mapListT(c, orbs3h1f[idx]) == hs) { codeOut = c; return (int)idx; }
+      codeOut = 0;
+      orbs3h1f.push_back(hs);
+      return (int)orbs3h1f.size() - 1;
+    };
+
+    map<int, string> tblAB, tblAC18, tblAC19, tblC;
+    for (size_t i = 0; i < eligTree.size(); i++) for (size_t j = i + 1; j < eligTree.size(); j++) {
+      if (eligTree[i] == make_pair(10, 14) || eligTree[j] == make_pair(10, 14)) continue;
+      vector<pair<int, int>> hs = {{10, 14}, eligTree[i], eligTree[j]};
+      vector<pair<int, int>> E; vector<int> br;
+      if (!buildTreeChart(39, {}, hs, f1, E, br)) continue;
+      int code = 0; int idx = findOrAdd3h1f(hs, code);
+      tblAB[(int)(i * 64 + j)] = "(" + to_string(code) + ", " + pairListLit(orbs3h1f[idx]) + ")";
+    }
+    for (size_t i = 0; i < eligNoAB.size(); i++) for (size_t j = i + 1; j < eligNoAB.size(); j++) {
+      if (eligNoAB[i] == make_pair(10, 18) || eligNoAB[j] == make_pair(10, 18)) continue;
+      vector<pair<int, int>> hs = {{10, 18}, eligNoAB[i], eligNoAB[j]};
+      vector<pair<int, int>> E; vector<int> br;
+      if (!buildTreeChart(39, {}, hs, f1, E, br)) continue;
+      int code = 0; int idx = findOrAdd3h1f(hs, code);
+      tblAC18[(int)(i * 64 + j)] = "(" + to_string(code) + ", " + pairListLit(orbs3h1f[idx]) + ")";
+    }
+    for (size_t i = 0; i < eligNo18_20.size(); i++) for (size_t j = i + 1; j < eligNo18_20.size(); j++) {
+      if (eligNo18_20[i] == make_pair(10, 19) || eligNo18_20[j] == make_pair(10, 19)) continue;
+      vector<pair<int, int>> hs = {{10, 19}, eligNo18_20[i], eligNo18_20[j]};
+      vector<pair<int, int>> E; vector<int> br;
+      if (!buildTreeChart(39, {}, hs, f1, E, br)) continue;
+      int code = 0; int idx = findOrAdd3h1f(hs, code);
+      tblAC19[(int)(i * 32 + j)] = "(" + to_string(code) + ", " + pairListLit(orbs3h1f[idx]) + ")";
+    }
+    for (size_t i = 0; i < eligC.size(); i++)
+      for (size_t j = i + 1; j < eligC.size(); j++)
+        for (size_t k = j + 1; k < eligC.size(); k++) {
+          vector<pair<int, int>> hs = {eligC[i], eligC[j], eligC[k]};
+          vector<pair<int, int>> E; vector<int> br;
+          if (!buildTreeChart(39, {}, hs, f1, E, br)) continue;
+          int code = 0; int idx = findOrAdd3h1f(hs, code);
+          tblC[(int)(i * 36 + j * 6 + k)] = "(" + to_string(code) + ", " + pairListLit(orbs3h1f[idx]) + ")";
+        }
+
+    struct TightEntry { vector<pair<int, int>> hor; string certStr; };
+    struct CutEntry { vector<pair<int, int>> hor; string tag; string blk; };
+    vector<TightEntry> ent3h1f;
+    vector<CutEntry> cut3h1f;
+    long long n3h1f = 0;
+    for (size_t idx = 0; idx < orbs3h1f.size(); idx++) {
+      auto& hs = orbs3h1f[idx];
+      vector<pair<int, int>> E; vector<int> br;
+      assert(buildTreeChart(39, {}, hs, f1, E, br));
+      U hmask = 0; for (int v = 22; v < 39; v++) if (br[v] == 3) hmask |= bit(v);
+      int nc = 0;
+      int rt = solveUniversalChart(39, E, 22, 0, 0, {}, hmask, nc);
+      if (pieces.empty()) {
+        string cs; emitTerm(cs, rt);
+        ent3h1f.push_back({hs, cs});
+      } else {
+        string tag = "cut3h1f_" + to_string(idx), blk;
+        string hsLit = pairListLit(hs);
+        emitUniversalBlock(blk, tag, 39, "(init 39 (TreeChart.E [] " + hsLit + " [(18, 20)]) cl 0 0)",
+                           "(branchRim 39 [] " + hsLit + " [(18, 20)] 3)", rt, false, 0);
+        cut3h1f.push_back({hs, tag, blk});
+      }
+      n3h1f += nc;
+    }
+    grandTotal += n3h1f;
+    fprintf(stderr, "U-S39 Tight: %zu 3h1f (%zu cut, %lld nodes)\n", orbs3h1f.size(), cut3h1f.size(), n3h1f);
+
+    // Emit CertsTight.lean
+    {
+      string out =
+        "import MathProofs.ErdosGyarfas.DiameterFour.SingleHub39.Defs\n\n"
+        "/-!\n# Certificates for `SingleHub39` (`FarTight`: `3h1f`)\n\n"
+        "Generated by `certgen.cpp U-S39`; do not edit by hand.\n-/\n\n"
+        "namespace MathProofs.ErdosGyarfas.DiameterFour.SingleHub39.CertsTight\n\n"
+        "open Completion TreeChart SingleHub40.Defs SingleHub39.Defs\n\n"
+        "private noncomputable def checkTight39 (entry : List (ℕ × ℕ) × Cert) : Bool :=\n"
+        "  let st := init 39 (TreeChart.E [] entry.1 [(18, 20)]) cl 0 0\n"
+        "  check 39 [] [] entry.2 st.1 st.2.1 st.2.2 &&\n"
+        "  (branchRim 39 [] entry.1 [(18, 20)] 3).all fun p => !mentions entry.2 p\n\n";
+      for (auto& ce : cut3h1f) out += ce.blk;
+      int chunkSz = 50;
+      int nCh = ((int)ent3h1f.size() + chunkSz - 1) / chunkSz;
+      for (int ci = 0; ci < nCh; ci++) {
+        int lo = ci * chunkSz, hi = min((int)ent3h1f.size(), lo + chunkSz);
+        out += "private def t3h1fCh" + to_string(ci) + " : List (List (ℕ × ℕ) × Cert) := [\n";
+        for (int k = lo; k < hi; k++)
+          out += "  (" + pairListLit(ent3h1f[k].hor) + ", " + ent3h1f[k].certStr + ")" +
+                 (k + 1 < hi ? ",\n" : "]\n\n");
+        out += "def t3h1fCh" + to_string(ci) + "Orbits : List (List (ℕ × ℕ)) := [\n";
+        for (int k = lo; k < hi; k++)
+          out += "  " + pairListLit(ent3h1f[k].hor) + (k + 1 < hi ? ",\n" : "]\n\n");
+        out += "private theorem t3h1fCh" + to_string(ci) + "Orbits_eq : t3h1fCh" + to_string(ci) +
+               "Orbits = t3h1fCh" + to_string(ci) + ".map Prod.fst := rfl\n";
+        out += "private theorem t3h1fCh" + to_string(ci) + "_ok :\n"
+               "    (t3h1fCh" + to_string(ci) + ".all checkTight39) = true := by decide +kernel\n\n";
+      }
+      out += "def orbitsT3h1f : List (List (ℕ × ℕ)) :=\n  ";
+      for (size_t k = 0; k < cut3h1f.size(); k++) out += pairListLit(cut3h1f[k].hor) + " :: ";
+      if (!cut3h1f.empty()) out += "(";
+      for (int ci = 0; ci < nCh; ci++)
+        out += (ci ? " ++ " : "") + string("t3h1fCh") + to_string(ci) + "Orbits";
+      if (!cut3h1f.empty()) out += ")";
+      out += "\n\n"
+             "theorem refuted_t3h1f (hor : List (ℕ × ℕ)) (ho : hor ∈ orbitsT3h1f)\n"
+             "    (p D : ℕ) (hp : p ∈ branchRim 39 [] hor [(18, 20)] 3) :\n"
+             "    Refuted 39 [(p, D)] (init 39 (TreeChart.E [] hor [(18, 20)]) cl 0 0) := by\n";
+      string pat = "h0";
+      for (int ci = 1; ci < nCh; ci++) pat = "(" + pat + " | h" + to_string(ci) + ")";
+      if (!cut3h1f.empty()) {
+        out += "  simp only [orbitsT3h1f, List.mem_cons] at ho\n"
+               "  rcases ho with";
+        for (size_t k = 0; k < cut3h1f.size(); k++) out += (k ? " | rfl" : " rfl");
+        out += " | hbulk\n";
+        for (size_t k = 0; k < cut3h1f.size(); k++)
+          out += "  · exact " + cut3h1f[k].tag + " p D hp\n";
+        out += "  have hfind : ∃ c, checkTight39 (hor, c) = true := by\n";
+        if (nCh == 1) {
+          out += "    rw [t3h1fCh0Orbits_eq, List.mem_map] at hbulk\n"
+                 "    obtain ⟨⟨h', c⟩, hmem, rfl⟩ := hbulk\n"
+                 "    exact ⟨c, List.all_eq_true.mp t3h1fCh0_ok _ hmem⟩\n";
+        } else {
+          out += "    simp only [List.mem_append] at hbulk\n"
+                 "    rcases hbulk with " + pat + "\n";
+          for (int ci = 0; ci < nCh; ci++)
+            out += "    · rw [t3h1fCh" + to_string(ci) + "Orbits_eq, List.mem_map] at h" + to_string(ci) + "\n"
+                   "      obtain ⟨⟨h', c⟩, hmem, rfl⟩ := h" + to_string(ci) + "\n"
+                   "      exact ⟨c, List.all_eq_true.mp t3h1fCh" + to_string(ci) + "_ok _ hmem⟩\n";
+        }
+      } else {
+        out += "  have hfind : ∃ c, checkTight39 (hor, c) = true := by\n";
+        if (nCh == 1) {
+          out += "    simp only [orbitsT3h1f] at ho\n"
+                 "    rw [t3h1fCh0Orbits_eq, List.mem_map] at ho\n"
+                 "    obtain ⟨⟨h', c⟩, hmem, rfl⟩ := ho\n"
+                 "    exact ⟨c, List.all_eq_true.mp t3h1fCh0_ok _ hmem⟩\n";
+        } else {
+          out += "    simp only [orbitsT3h1f, List.mem_append] at ho\n"
+                 "    rcases ho with " + pat + "\n";
+          for (int ci = 0; ci < nCh; ci++)
+            out += "    · rw [t3h1fCh" + to_string(ci) + "Orbits_eq, List.mem_map] at h" + to_string(ci) + "\n"
+                   "      obtain ⟨⟨h', c⟩, hmem, rfl⟩ := h" + to_string(ci) + "\n"
+                   "      exact ⟨c, List.all_eq_true.mp t3h1fCh" + to_string(ci) + "_ok _ hmem⟩\n";
+        }
+      }
+      out += "  obtain ⟨c, hc⟩ := hfind\n"
+             "  dsimp only [checkTight39, init] at hc\n"
+             "  simp only [Bool.and_eq_true] at hc\n"
+             "  have hnm : mentions c p = false := by simpa using List.all_eq_true.mp hc.2 p hp\n"
+             "  exact check_sound (R := []) refuted_nil c _ _ _ (check_one_of_nil _ _ _ hnm hc.1)\n\n"
+             "end MathProofs.ErdosGyarfas.DiameterFour.SingleHub39.CertsTight\n";
+      writeFile(outdir + "/CertsTight.lean", out);
+    }
+
+    // Emit NormalizeTight.lean
+    {
+      string nout =
+        "import MathProofs.ErdosGyarfas.DiameterFour.SingleHub39.CertsTight\n\n"
+        "/-!\n# Orbit normalization tables for `SingleHub39` (`FarTight`: `3h1f`)\n\n"
+        "Generated by `certgen.cpp U-S39`; do not edit by hand.\n-/\n\n"
+        "namespace MathProofs.ErdosGyarfas.DiameterFour.SingleHub39.NormalizeTight\n\n"
+        "open RootedTree TreeChart MixedHub43.Defs SingleHub40.Defs SingleHub39.CertsTight\n\n";
+
+      // Anchor normalizers preserving {18, 20} inside fullAut (code < 1024)
+      nout += "def normAB (a b : ℕ) : ℕ :=\n  match a * 32 + b with\n";
+      for (auto [a, b] : eligTree) if (ancOf(a) != 3 && ancOf(b) != 3) {
+        int fc = -1;
+        for (int c : stab1f) if (mapEdgeT(c, {10, 14}) == make_pair(a, b)) { fc = c; break; }
+        assert(fc >= 0);
+        nout += "  | " + to_string(a * 32 + b) + " => " + to_string(fc) + "\n";
+      }
+      nout += "  | _ => 0\n\n"
+              "theorem normAB_ok : ∀ e ∈ eligHorTree, anc e.1 ≠ 3 → anc e.2 ≠ 3 →\n"
+              "    normAB e.1 e.2 < 1024 ∧ normEdge (fullAut (normAB e.1 e.2)) (18, 20) = (18, 20) ∧\n"
+              "    normEdge (fullAut (normAB e.1 e.2)) (10, 14) = e := by decide +kernel\n\n";
+
+      nout += "def normAC18 (a b : ℕ) : ℕ :=\n  match a * 32 + b with\n";
+      for (auto [a, b] : eligNoAB) if (ancOf(a) != 3 && (b == 18 || b == 20)) {
+        int fc = -1;
+        for (int c : stab1f) if (mapEdgeT(c, {10, 18}) == make_pair(a, b)) { fc = c; break; }
+        assert(fc >= 0);
+        nout += "  | " + to_string(a * 32 + b) + " => " + to_string(fc) + "\n";
+      }
+      nout += "  | _ => 0\n\n"
+              "theorem normAC18_ok : ∀ e ∈ eligHorNoAB, anc e.1 ≠ 3 → (e.2 = 18 ∨ e.2 = 20) →\n"
+              "    normAC18 e.1 e.2 < 1024 ∧ normEdge (fullAut (normAC18 e.1 e.2)) (18, 20) = (18, 20) ∧\n"
+              "    normEdge (fullAut (normAC18 e.1 e.2)) (10, 18) = e := by decide +kernel\n\n";
+
+      nout += "def normAC19 (a b : ℕ) : ℕ :=\n  match a * 32 + b with\n";
+      for (auto [a, b] : eligNo18_20) if (ancOf(a) != 3 && (b == 19 || b == 21)) {
+        int fc = -1;
+        for (int c : stab1f) if (mapEdgeT(c, {10, 19}) == make_pair(a, b)) { fc = c; break; }
+        assert(fc >= 0);
+        nout += "  | " + to_string(a * 32 + b) + " => " + to_string(fc) + "\n";
+      }
+      nout += "  | _ => 0\n\n"
+              "theorem normAC19_ok : ∀ e ∈ eligHorNo18_20, anc e.1 ≠ 3 → (e.2 = 19 ∨ e.2 = 21) →\n"
+              "    normAC19 e.1 e.2 < 1024 ∧ normEdge (fullAut (normAC19 e.1 e.2)) (18, 20) = (18, 20) ∧\n"
+              "    normEdge (fullAut (normAC19 e.1 e.2)) (10, 19) = e := by decide +kernel\n\n";
+
+      // AB lookup (54 edges, 3 chunks of 18)
+      nout += "def lookup3h1f_AB (i j : ℕ) : ℕ × List (ℕ × ℕ) :=\n";
+      emitTwoLevelMatch(nout, "i * 64 + j", tblAB, "(0, [])", 64);
+      nout += "\n";
+      for (int c = 0; c < 3; c++) {
+        int lo = c * 18, hi = (c + 1) * 18;
+        nout += "private theorem lookup3h1f_AB_ok_" + to_string(c) + " :\n"
+                "    ∀ i ∈ (List.range " + to_string(hi - lo) + ").map (· + " + to_string(lo) + "), ∀ j ∈ List.range 54,\n"
+                "    let e₁ := eligHorTree.getD i (10, 14); let e₂ := eligHorTree.getD j (10, 14)\n"
+                "    ((i < j ∧ e₁ ≠ (10, 14)) ∧ (e₂ ≠ (10, 14) ∧ isFeas [] [(10, 14), e₁, e₂] [(18, 20)] = true)) →\n"
+                "    let r := lookup3h1f_AB i j\n"
+                "    (r.1 < 1024 ∧ normEdge (fullAut r.1) (18, 20) = (18, 20)) ∧\n"
+                "    (r.2 ∈ orbitsT3h1f ∧ mapsEdgeSet (fullAut r.1) r.2 [(10, 14), e₁, e₂] = true) := by decide +kernel\n\n";
+      }
+      nout += "theorem lookup3h1f_AB_ok {i j : ℕ} (hi : i < 54) (hj : j < 54) (hij : i < j)\n"
+              "    (h1 : eligHorTree.getD i (10, 14) ≠ (10, 14)) (h2 : eligHorTree.getD j (10, 14) ≠ (10, 14))\n"
+              "    (hf : isFeas [] [(10, 14), eligHorTree.getD i (10, 14), eligHorTree.getD j (10, 14)] [(18, 20)] = true) :\n"
+              "    let r := lookup3h1f_AB i j\n"
+              "    r.1 < 1024 ∧ normEdge (fullAut r.1) (18, 20) = (18, 20) ∧\n"
+              "    r.2 ∈ orbitsT3h1f ∧ mapsEdgeSet (fullAut r.1) r.2 [(10, 14), eligHorTree.getD i (10, 14), eligHorTree.getD j (10, 14)] = true := by\n"
+              "  have hp : ((i < j ∧ eligHorTree.getD i (10, 14) ≠ (10, 14)) ∧\n"
+              "      (eligHorTree.getD j (10, 14) ≠ (10, 14) ∧ isFeas [] [(10, 14), eligHorTree.getD i (10, 14), eligHorTree.getD j (10, 14)] [(18, 20)] = true)) :=\n"
+              "    ⟨⟨hij, h1⟩, ⟨h2, hf⟩⟩\n"
+              "  have hres : (let r := lookup3h1f_AB i j; (r.1 < 1024 ∧ normEdge (fullAut r.1) (18, 20) = (18, 20)) ∧\n"
+              "      (r.2 ∈ orbitsT3h1f ∧ mapsEdgeSet (fullAut r.1) r.2 [(10, 14), eligHorTree.getD i (10, 14), eligHorTree.getD j (10, 14)] = true)) := by\n"
+              "    by_cases h0 : i < 18\n"
+              "    · exact lookup3h1f_AB_ok_0 i (List.mem_map.mpr ⟨i, List.mem_range.mpr h0, by omega⟩) j (List.mem_range.mpr hj) hp\n"
+              "    · by_cases h1' : i < 36\n"
+              "      · exact lookup3h1f_AB_ok_1 i (List.mem_map.mpr ⟨i - 18, List.mem_range.mpr (by omega), by omega⟩) j (List.mem_range.mpr hj) hp\n"
+              "      · exact lookup3h1f_AB_ok_2 i (List.mem_map.mpr ⟨i - 36, List.mem_range.mpr (by omega), by omega⟩) j (List.mem_range.mpr hj) hp\n"
+              "  exact ⟨hres.1.1, hres.1.2, hres.2.1, hres.2.2⟩\n\n";
+
+      // AC18 lookup (38 edges, 2 chunks of 19)
+      nout += "def lookup3h1f_AC18 (i j : ℕ) : ℕ × List (ℕ × ℕ) :=\n";
+      emitTwoLevelMatch(nout, "i * 64 + j", tblAC18, "(0, [])", 64);
+      nout += "\n";
+      for (int c = 0; c < 2; c++) {
+        int lo = c * 19, hi = (c + 1) * 19;
+        nout += "private theorem lookup3h1f_AC18_ok_" + to_string(c) + " :\n"
+                "    ∀ i ∈ (List.range " + to_string(hi - lo) + ").map (· + " + to_string(lo) + "), ∀ j ∈ List.range 38,\n"
+                "    let e₁ := eligHorNoAB.getD i (10, 18); let e₂ := eligHorNoAB.getD j (10, 18)\n"
+                "    ((i < j ∧ e₁ ≠ (10, 18)) ∧ (e₂ ≠ (10, 18) ∧ isFeas [] [(10, 18), e₁, e₂] [(18, 20)] = true)) →\n"
+                "    let r := lookup3h1f_AC18 i j\n"
+                "    (r.1 < 1024 ∧ normEdge (fullAut r.1) (18, 20) = (18, 20)) ∧\n"
+                "    (r.2 ∈ orbitsT3h1f ∧ mapsEdgeSet (fullAut r.1) r.2 [(10, 18), e₁, e₂] = true) := by decide +kernel\n\n";
+      }
+      nout += "theorem lookup3h1f_AC18_ok {i j : ℕ} (hi : i < 38) (hj : j < 38) (hij : i < j)\n"
+              "    (h1 : eligHorNoAB.getD i (10, 18) ≠ (10, 18)) (h2 : eligHorNoAB.getD j (10, 18) ≠ (10, 18))\n"
+              "    (hf : isFeas [] [(10, 18), eligHorNoAB.getD i (10, 18), eligHorNoAB.getD j (10, 18)] [(18, 20)] = true) :\n"
+              "    let r := lookup3h1f_AC18 i j\n"
+              "    r.1 < 1024 ∧ normEdge (fullAut r.1) (18, 20) = (18, 20) ∧\n"
+              "    r.2 ∈ orbitsT3h1f ∧ mapsEdgeSet (fullAut r.1) r.2 [(10, 18), eligHorNoAB.getD i (10, 18), eligHorNoAB.getD j (10, 18)] = true := by\n"
+              "  have hp : ((i < j ∧ eligHorNoAB.getD i (10, 18) ≠ (10, 18)) ∧\n"
+              "      (eligHorNoAB.getD j (10, 18) ≠ (10, 18) ∧ isFeas [] [(10, 18), eligHorNoAB.getD i (10, 18), eligHorNoAB.getD j (10, 18)] [(18, 20)] = true)) :=\n"
+              "    ⟨⟨hij, h1⟩, ⟨h2, hf⟩⟩\n"
+              "  have hres : (let r := lookup3h1f_AC18 i j; (r.1 < 1024 ∧ normEdge (fullAut r.1) (18, 20) = (18, 20)) ∧\n"
+              "      (r.2 ∈ orbitsT3h1f ∧ mapsEdgeSet (fullAut r.1) r.2 [(10, 18), eligHorNoAB.getD i (10, 18), eligHorNoAB.getD j (10, 18)] = true)) := by\n"
+              "    by_cases h0 : i < 19\n"
+              "    · exact lookup3h1f_AC18_ok_0 i (List.mem_map.mpr ⟨i, List.mem_range.mpr h0, by omega⟩) j (List.mem_range.mpr hj) hp\n"
+              "    · exact lookup3h1f_AC18_ok_1 i (List.mem_map.mpr ⟨i - 19, List.mem_range.mpr (by omega), by omega⟩) j (List.mem_range.mpr hj) hp\n"
+              "  exact ⟨hres.1.1, hres.1.2, hres.2.1, hres.2.2⟩\n\n";
+
+      // AC19 lookup (22 edges, 1 chunk!)
+      nout += "def lookup3h1f_AC19 (i j : ℕ) : ℕ × List (ℕ × ℕ) :=\n";
+      emitTwoLevelMatch(nout, "i * 32 + j", tblAC19, "(0, [])", 32);
+      nout += "\n"
+              "private theorem lookup3h1f_AC19_ok_raw : ∀ i ∈ List.range 22, ∀ j ∈ List.range 22,\n"
+              "    let e₁ := eligHorNo18_20.getD i (10, 19); let e₂ := eligHorNo18_20.getD j (10, 19)\n"
+              "    ((i < j ∧ e₁ ≠ (10, 19)) ∧ (e₂ ≠ (10, 19) ∧ isFeas [] [(10, 19), e₁, e₂] [(18, 20)] = true)) →\n"
+              "    let r := lookup3h1f_AC19 i j\n"
+              "    (r.1 < 1024 ∧ normEdge (fullAut r.1) (18, 20) = (18, 20)) ∧\n"
+              "    (r.2 ∈ orbitsT3h1f ∧ mapsEdgeSet (fullAut r.1) r.2 [(10, 19), e₁, e₂] = true) := by decide +kernel\n\n"
+              "theorem lookup3h1f_AC19_ok {i j : ℕ} (hi : i < 22) (hj : j < 22) (hij : i < j)\n"
+              "    (h1 : eligHorNo18_20.getD i (10, 19) ≠ (10, 19)) (h2 : eligHorNo18_20.getD j (10, 19) ≠ (10, 19))\n"
+              "    (hf : isFeas [] [(10, 19), eligHorNo18_20.getD i (10, 19), eligHorNo18_20.getD j (10, 19)] [(18, 20)] = true) :\n"
+              "    let r := lookup3h1f_AC19 i j\n"
+              "    r.1 < 1024 ∧ normEdge (fullAut r.1) (18, 20) = (18, 20) ∧\n"
+              "    r.2 ∈ orbitsT3h1f ∧ mapsEdgeSet (fullAut r.1) r.2 [(10, 19), eligHorNo18_20.getD i (10, 19), eligHorNo18_20.getD j (10, 19)] = true := by\n"
+              "  have hres := lookup3h1f_AC19_ok_raw i (List.mem_range.mpr hi) j (List.mem_range.mpr hj) ⟨⟨hij, h1⟩, ⟨h2, hf⟩⟩\n"
+              "  exact ⟨hres.1.1, hres.1.2, hres.2.1, hres.2.2⟩\n\n";
+
+      // C lookup (6 edges, all triples)
+      nout += "def lookup3h1f_C (i j k : ℕ) : ℕ × List (ℕ × ℕ) :=\n  match i * 36 + j * 6 + k with\n";
+      for (auto& [key, val] : tblC) nout += "  | " + to_string(key) + " => " + val + "\n";
+      nout += "  | _ => (0, [])\n\n"
+              "theorem lookup3h1f_C_ok : ∀ i ∈ List.range 6, ∀ j ∈ List.range 6, ∀ k ∈ List.range 6,\n"
+              "    i < j → j < k →\n"
+              "    let e₁ := eligHorC.getD i (18, 19); let e₂ := eligHorC.getD j (18, 19); let e₃ := eligHorC.getD k (18, 19)\n"
+              "    isFeas [] [e₁, e₂, e₃] [(18, 20)] = true →\n"
+              "    let r := lookup3h1f_C i j k\n"
+              "    r.1 < 1024 ∧ normEdge (fullAut r.1) (18, 20) = (18, 20) ∧\n"
+              "    r.2 ∈ orbitsT3h1f ∧ mapsEdgeSet (fullAut r.1) r.2 [e₁, e₂, e₃] = true := by decide +kernel\n\n"
+              "end MathProofs.ErdosGyarfas.DiameterFour.SingleHub39.NormalizeTight\n";
+      writeFile(outdir + "/NormalizeTight.lean", nout);
+    }
+  }
+  fprintf(stderr, "U-S39 GRAND TOTAL: %lld nodes\n", grandTotal);
+}
+
 int main(int argc, char** argv) {
   if (argc < 3) { fprintf(stderr, "usage: certgen CHART OUTDIR [ROWS_PER_FILE] [PIECE_LIMIT] [VARIANTS]\n"); return 2; }
   string chartName = argv[1], outdir = argv[2];
@@ -6362,6 +7762,8 @@ int main(int argc, char** argv) {
   if (chartName == "U-M41") { limit = argc > 3 ? atoi(argv[3]) : 4000; runUM41(outdir); return 0; }
   if (chartName == "U-TAdj") { limit = argc > 3 ? atoi(argv[3]) : 4000; runUTAdj(outdir); return 0; }
   if (chartName == "U-DD15") { limit = argc > 3 ? atoi(argv[3]) : 4000; runUDD15(outdir); return 0; }
+  if (chartName == "U-S40") { limit = argc > 3 ? atoi(argv[3]) : 4000; runUS40(outdir); return 0; }
+  if (chartName == "U-S39") { limit = argc > 3 ? atoi(argv[3]) : 4000; runUS39(outdir); return 0; }
   int rowsPerFile = argc > 3 ? atoi(argv[3]) : 16;
   limit = argc > 4 ? atoi(argv[4]) : 4000;
   variants = argc > 5 ? atoi(argv[5]) : 16;
