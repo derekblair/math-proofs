@@ -1,6 +1,7 @@
 import MathProofs.FranklHeightSix.Band.BoundedResidual
 import MathProofs.FranklHeightSix.Band.Incomparable
 import MathProofs.FranklHeightSix.LastBands
+import MathProofs.FranklHeightSix.Published.VaughanThree
 
 /-!
 # Main results for PR #138
@@ -581,5 +582,16 @@ theorem headline_of_franklTwelve_vaughanThree (VZ : FranklTwelve) (VT : VaughanT
 theorem headline_of_published (_H5 : HeightFive) (VZ : FranklTwelve) (VT : VaughanThree) :
     Headline :=
   headline_of_franklTwelve_vaughanThree VZ VT
+
+/-- **The headline for every `n ≥ 13`, unconditionally**: Vaughan's three-sets theorem is proved
+in `FranklHeightSix.vaughanThree`, so no external hypothesis is needed for `n ≥ 13`. -/
+theorem headline_of_thirteen_uncond {F : Finset (Finset ℕ)} (hF : IsMinimum 6 F)
+    (h13 : 13 ≤ (ground F).card) : 4 * (ground F).card + 10 ≤ F.card :=
+  headline_of_thirteen vaughanThree hF h13
+
+/-- **PR #138's headline from `FranklTwelve` alone**: `VaughanThree` is proved unconditionally
+(`FranklHeightSix.vaughanThree`), leaving `FranklTwelve` as the sole remaining hypothesis. -/
+theorem headline_of_franklTwelve (VZ : FranklTwelve) : Headline :=
+  headline_of_franklTwelve_vaughanThree VZ vaughanThree
 
 end FranklHeightSix
