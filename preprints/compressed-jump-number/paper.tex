@@ -48,11 +48,11 @@
 For a finite poset on $q$ types, replace each type by a nonempty chain
 of a prescribed binary length. We prove that every attainable jump count
 has a witness of at most $5q^2+4q$ powers of words of length at most two.
-We also give an executable generator for the exact GreedLex order.
-From the quotient and the lengths alone it produces a maximizing word
-in at most $8q^2+20q$ powers of width at most $2q$. We prove explicit
-bounds on exponent queries, literal tests and division operands. The
-sharper elementary operation bound of the research draft remains open.
+We also give two generators for the exact GreedLex order. Each
+produces a maximizing word in at most $8q^2+20q$ powers of width
+at most $2q$. The direct method takes $O(q^3\log(q+1))$ indexed
+elementary operations on logarithmic-size integers for nonempty
+inputs, including construction of the priorities and scoring.
 
 \head{Model} Let $Q$ be the type poset and let $L_x>0$ for each $x\in Q$.
 The expansion has $N=\sum_x L_x$ elements. Every copy of $x$ must
@@ -77,7 +77,7 @@ satisfying all three bounds below.
 $$ \#\hbox{factors}\le (5q+4)q,\qquad |W|\le2,\qquad 0\le e\le N. $$
 With indexed types this takes
 $O(q^2(\log(q+1)+\log(N+1)))$ bits for nonempty inputs.
-Theorem~3 gives a separate construction preserving the full greedy order.
+Theorems 3 and 4 preserve the full greedy order.
 
 \head{Example} With $a<b$ and $z$ incomparable to both, take lengths
 $k,k+1,2k$ for $k>0$ in the order $a,b,z$. The word $(az)^k(bz)^k b$ has
@@ -481,8 +481,8 @@ other offsets zero. The index rule gives $c$ priority over $a$ at
 equal depth. Together they stay above $b$ until their last copies.
 After $a$ is exhausted, both $b$ and $d$ have height $2n$, but only
 $b$ gives a jump from $a$. Thus the word is $(ca)^{3n}(bd)^{2n}$,
-with $10n-1$ jumps. For $n=10^{100}$ the executable returns exactly
-these two factors.
+with $10n-1$ jumps. For $n=10^{100}$ the longest-prefix generator
+returns these two factors. The direct method can split the same powers.
 \finish{Priority.rank\string_by, Scheduler.heights\string_eq, winner, bits\string_eq}
 
 \section{09}{A size bound without changing the word}
@@ -607,22 +607,19 @@ $b$, and each dividend is at most $N+b$. Even a speculative product
 of a trial index and a base count is at most $(N+1)b$. Positive
 lengths give $q\le N$, so these operands have logarithmic bit length.
 
-\head{What remains} A literal choice searches competing active types.
-A division row can also require an activity test. The counts above
-bound specific loops, leaving their internal work separate. In
-particular the quintic row bound does not establish the dossier's
-$O(q^3\log(q+1))$ elementary operation count for its direct round
-scheduler. The longest-prefix implementation makes a different
-choice of batches. Section~12 gives local bounds for the direct
-method.
+\head{Two ways to choose a batch} These counts concern the
+longest-prefix generator. Its comparison rows can require further
+activity tests. The direct generator uses the round structure to
+avoid the search over widths. We next prove the repeat limits,
+give a global stopping rule and account for the elementary work
+of this second construction.
 \finish{greedy\string_generation, Scheduler.produce\string_eq, Work.measured\string_spec}
 
 \section{12}{Direct batches at a fixed active set}
 \noindent
-The dossier proposes grouping the rounds of Section~9 directly.
-The following local results are proved in Lean independently of the
-longest-prefix implementation. They apply after the entry comparison,
-while the previous letter still belongs to the active antichain.
+The direct scheduler groups the rounds of Section~9. After the
+entry comparison the previous letter still belongs to the active
+antichain unless a type has just been exhausted.
 
 \head{A common limit} Write $f_x=h_x+R_x$. In the tied case take
 $A$ to be the active set. In the dominant case remove the unblocked
@@ -660,18 +657,151 @@ nonexhausting round. In the dominant case induction on the remaining
 top competitors gives at most $2m$ further steps until the nonexhausting
 prefix ends or a tie occurs. Each continuing pair removes one of
 those competitors and preserves a terminal condition on the smaller
-set. These local bounds leave the global implementation and elementary
-cost of the direct method to be verified.
+set. These bounds control the transition to a tied group.
 \finish{Bulk.tied\string_prefix, paired\string_prefix, paired\string_end, growth, dominant\string_short}
 
-\section{13}{Upper certificates and scope}
+\section{13}{A direct generator and its stopping rule}
+\noindent
+The second generator, {\code Scheduler.Fast.direct}, uses the same
+tables as Theorem~3. It goes straight from the current inventory to a
+base and a repeat count. It never tests potential base widths.
+
+\head{Theorem 4} On the input of Theorem~3 the direct generator
+satisfies the same three size bounds and gives the same expanded word.
+With indexed tables, generation and scoring take at most
+$$ 10{,}000\,(q+1)^3\ell(q),\qquad
+       \ell(t)=1+\lfloor\log_2(\max(1,t))\rfloor $$
+elementary instruction slots. A graph presenting the order needs at
+most $100(q+1)^3$ extra slots. For $q>0$ the total is
+$O(q^3\log(q+1))$ on integers of $O(\log(N+1))$ bits. Section~14
+specifies the operations.
+
+\head{One stage} Cache the active antichain $A$. Use the incoming
+edge to choose the first letter. With just one active type write its
+entire remaining power. Otherwise write one literal. Stop if it
+exhausts a type. Until the first exhaustion, the previous letter is
+active and every other active letter gives a jump. A tournament on
+$A$ minus the previous letter now suffices. The greatest available
+letter beats every opponent, so the tournament needs no ordering
+assumption on unused entries of the pair table.
+
+\head{Ties} Before taking a batch, test whether the chosen letter
+has one copy left. If so, write it and end the stage. Otherwise,
+with a tied top, sort the group by priority. Exchange the first two
+if the previous letter blocks the first. Compute the next round
+order with the new predecessor. If the orders differ, take just one
+round. Otherwise use the full limit of Section~12. A zero limit
+switches to literals through exhaustion.
+
+Write $a=|A|$, $t=|T|$. Allow $2(a-t)+e$ units, with $e=1$ on
+arrival at a new top group. A growing group consumes at least one
+unit even after restoring $e=1$. An exceptional single round at an
+unchanged group sets $e=0$. By the three-round property of Section~9
+it cannot recur on that group. A maximal batch without growth leaves
+a member with one copy. Fewer than $t$ nonexhausting letters remain,
+since a complete round would use that copy. Including the final
+literal, $3a+2$ moves suffice from a tie.
+\finish{Fast.direct\string_eq, Live.fire, Live.tied, Live.from\string_tie}
+
+\section{14}{From the leader to the last literal}
+\noindent
+A unique leader blocked on entry costs one competitor choice. The
+leader stays strictly ahead after this debit. With the leader free,
+sort the top competitors, interleave and apply the paired limit.
+A positive batch ends at a competitor, leaving the leader free
+again. The last strict guard implies the new leader height is
+strictly above the new competitor height. The proof checks this
+after subtracting $km$ and $k$ respectively.
+
+\head{Terminal transition} If the runner group grows, restart with
+one less missing competitor. Otherwise the alternatives at the end
+of Section~12 apply. The same alternatives hold immediately for
+a zero paired limit. In each case suppress further leader batching.
+Emit literals as long as the top is unique. This costs at most $2m$
+nonexhausting steps before the stage ends or the tied procedure
+takes over. A final exhausting step is allowed separately. Combining
+these bounds gives $6a+3$ moves from a free leader. After the entry
+letter, $8q+8$ loop iterations cover all cases.
+
+\head{Stage boundaries} Cut the reference word at the first last
+occurrence of a type. All earlier letters still occur at or after
+this cut, so they keep the active set unchanged. The powered steps
+match the reference prefix by uniqueness of the next choice. Each
+base letter of $W^k$ debits its indexed counter by $k$, including
+every occurrence of a repeated leader. The predecessor is the last
+letter of the base. Replaying those debits on the stage-entry table
+and carrying the true predecessor into the next stage therefore
+gives precisely the next suffix. At most $q$ stages are needed.
+Unused stages find an empty set. There are at most $(8q+9)q$
+factors of width at most $2q$. Removing empty bases bounds every
+exponent by the length $N$ of the decoded word.
+
+\head{Machine convention} A slot is one indexed read or write,
+comparison, control transfer, Boolean operation, conversion,
+arithmetic operation or allocation of a record or contiguous region.
+Initialization costs a write per cell. A table of pairs uses a row
+pointer and a cell. Type names are indices. Lists store pointers and
+may share tails. A pass charges two slots to terminate and five per
+cell for control and the two reads, plus its body. The formal cost
+semantics pairs the mathematical value with an instruction schedule.
+Sequential costs add and repetitions multiply. Unused conditional
+slots may be padded. This is an indexed algorithm model. Lean's
+functional maps specify the contents of arrays.
+\finish{Live.leader, Live.complete, stage\string_eq, stages\string_eq, RAM.Op, RAM.cost}
+
+\section{15}{Accounting for the elementary operations}
+\noindent
+\head{Preprocessing} For a graph input, pivot over the types using
+$R'_{ij}=R_{ij}\lor(R_{ik}\land R_{kj})$. This retains all arcs
+and closes paths through the processed pivots. At termination the
+result is strict reachability. Add equality for the weak order.
+Discard a strict pair from the cover table exactly when some type
+lies strictly between its ends. Both triple loops and all table
+writes fit the extra cubic allowance of Theorem~4.
+
+\head{Sorting and keys} For $n\le 2^h$, merge sort with comparator
+cost $c$ uses at most $4+nh(64+c)$ slots. A merge of total length
+$n$ costs at most $4+n(12+c)$ by removing one head per comparison.
+Counting and copying the two halves and charging both recursive
+calls gives the displayed bound by induction on $h$. For offsets
+take $h=\ell(q)$ and charge the two successor counts in every
+comparison. For pairs take $h=2\ell(q)$ and compare two maxima
+of stored offsets. Each of the $q^2$ rows has two linear candidate
+scans, two tournaments and two index searches. Including creation,
+sorting, reversal, initialization and filling, the two tables and
+the total length cost at most $700(q+1)^3$.
+
+\head{Generation and score} Put $r=(q+1)\ell(q)$. Selecting and
+sorting a height group costs at most $160r$. Reserve a second such
+sort for a leader. The lead and tie plans include all guard scans,
+list comparisons, swaps and base construction. With selection,
+debits and output the cost per iteration is at most $800r$, plus
+two slots at loop termination. Activity tests cost at most
+$40(q+1)r$ per stage. The stage bound including entry is
+$6600(q+1)r$, with $500(q+1)r$ for replay and concatenation.
+Allow $7200(q+1)r$ per stage including control. Reserve a separate
+array copy at entry. Trimming and scoring need at most
+$1100(q+1)^3$ slots. For $W^k$, $k>0$, charge the score from the
+incoming predecessor, the last letter, and a cyclic score multiplied
+by $k-1$. Addition gives Theorem~4.
+
+\head{Integers} Every partial debit stays nonnegative by conservation.
+Heights and stock dividends are at most $N$. Paired division uses
+positive divisors at most $q$ and dividends at most $N$. Splits can
+halve by shifting. All partial scores are bounded by $N$. Even the
+work counter and intermediate signed differences fit in
+$16+4\ell(N)$ magnitude bits. The payload uses
+$O(q^3\log(q+1)+q^2\log(N+1))$ bits.
+\finish{RAM.elementary, graph\string_elementary, compute\string_ranges, word\string_bound, payload\string_bound}
+
+\section{16}{Upper certificates and scope}
 \noindent
 Mark each type deleted, isolated, or assigned a group. The local
 check requires every incomparable pair of surviving types to have
 the same group. In particular, no isolated type has an incomparable
 survivor. A valid assignment need not list graph components explicitly.
 
-\head{Theorem 4} Let $D$ count deleted labels, $I$ count isolated
+\head{Theorem 5} Let $D$ count deleted labels, $I$ count isolated
 labels, and $g$ count distinct groups present. Every extension satisfies
 $$ J(w)+g\le N+D-I. $$
 If a checked code attains equality, its score is the maximum over all
@@ -693,9 +823,9 @@ it attains the single-group bound $2s-1$. Otherwise deleting the
 shorter type and isolating the longer gives the matching bound $2s$.
 This calculation holds for all lengths, with no finite cutoff.
 
-\head{Scope of the proof} Lean proves all four theorems. The operation
-counts in Section~11 cover the specified tasks of the generator.
-An end-to-end complexity proof for the faster proposal remains open.
+\head{Scope of the proof} Lean proves all five theorems. The
+operation bound applies to the explicit schedules of Sections~14--15.
+Compiler costs and native execution time are outside this model.
 The cut bound supplies one direction of the alternate maximum formula.
 Universal attainment by cuts, the algorithms using tree decompositions
 and the separate counting results are outside the formal statements.
