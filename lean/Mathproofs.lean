@@ -72,3 +72,7 @@ import MathProofs.C19StripRepair.Main
 -- Uniquely restricted matching on bounded treewidth (PR #145): weighted/cardinality DP,
 -- exact signed counting DP, and bipartite DFVS-to-URM treewidth-preserving reduction
 import MathProofs.URMTreewidth
+
+-- Erdős–Gyárfás linear C₃ lifts of K₃,₃ and Q₃, plus terminal-residue lemmas (PR #144)
+import MathProofs.ErdosGyarfas.TerminalResidues
+import MathProofs.ErdosGyarfas.LinearC3
