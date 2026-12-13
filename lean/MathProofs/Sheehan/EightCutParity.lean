@@ -1263,7 +1263,7 @@ section GlobalEightCut
 variable {V : Type*} [Fintype V] [DecidableEq V]
 
 /-- Transport an 8-port path cover along a port permutation `σ : Equiv.Perm (Fin 8)`. -/
-private lemma transport_isPathCover_fin8 {W F : Type*} [Fintype W] [DecidableEq W]
+lemma transport_isPathCover_fin8 {W F : Type*} [Fintype W] [DecidableEq W]
     [Fintype F] [DecidableEq F] (σ : Equiv.Perm (Fin 8))
     (H : Multigraph W F) (q : Fin 8 → W) (μ : PerfMatch 8) (S : Finset F)
     (hP : H.IsPathCover (m := 4) q μ S) :

@@ -581,6 +581,47 @@ private theorem joins_impossible (hj : Joins G S p)
     (ht _ _ (two_cover hp j u e' f' (mem_compl.mp heS') (mem_compl.mp hfS') he' hf'))
   exact of_decide_eq_true ((profile_eq_rowBit m.xY (closureIdx j u)).trans hu)
 
+
+private def movePair (a b : Fin 8) : Equiv.Perm (Fin 8) :=
+  if b = mate a then Equiv.swap a b
+  else (Equiv.swap a b).trans (Equiv.swap (mate a) (mate b))
+
+private def sendPair (a b : Fin 8) : Equiv.Perm (Fin 8) :=
+  let τ := movePair 0 a
+  τ.trans (movePair (τ 2) b)
+
+set_option maxRecDepth 4096 in
+private theorem sendPair_spec : ∀ a b : Fin 8, a ≠ b → mate a ≠ b →
+    sendPair a b 0 = a ∧ sendPair a b 2 = b ∧
+      ∀ i, sendPair a b (mate i) = mate (sendPair a b i) := by
+  decide
+
+/-- Any blue edge joining ends of distinct red paths supplies a singleton
+support, with the complementary three paths on the unused labels. -/
+theorem singleton_of_blue (hG : G.IsHamiltonCycle Sᶜ)
+    (hp : G.IsPathCover (m := 4) p P_canon8 S) {a b : Fin 8}
+    (hne : a ≠ b) (hd : P_canon8.mate a ≠ b)
+    (hadj : (G.toSimpleGraph Sᶜ).Adj (p a) (p b)) : HasSingletonSupport G p a b := by
+  let σ := sendPair a b
+  have h := sendPair_spec a b hne hd
+  have ha : σ 0 = a := h.1
+  have hb : σ 2 = b := h.2.1
+  have he : P_canon8.permute σ.symm = P_canon8 := by
+    apply PerfMatch.ext
+    funext i
+    exact σ.symm_apply_eq.mpr (h.2.2 i).symm
+  have hq := transport_isPathCover_fin8 σ.symm G p P_canon8 S hp
+  rw [he] at hq
+  obtain ⟨e, heS, hend⟩ := hadj
+  have hh : HasSingletonSupport G (p ∘ σ) 0 2 :=
+    singleton hG hq 0 0 false e heS (by
+      change G.ends e = s(p (σ 0),p (σ 2))
+      rwa [ha,hb])
+  obtain ⟨_, A, ι, κ, μ, h0, h1, hs, hP, hQ⟩ := hh
+  refine ⟨hne, A, ι.trans σ.toEmbedding, κ.trans σ.toEmbedding, μ,
+    (congrArg σ h0).trans ha, (congrArg σ h1).trans hb, ?_, hP, hQ⟩
+  exact fun i j => σ.injective.ne (hs i j)
+
 end LocalCovers
 
 private lemma shore_simple {V : Type*} [Fintype V] [DecidableEq V] (G : SimpleGraph V)
