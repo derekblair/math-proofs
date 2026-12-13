@@ -57,6 +57,7 @@ import MathProofs.NestedThreshold
 -- Height-six Frankl counterexamples of PR #138: Tian's floor |F| ≥ 4n - 2 and, assuming the
 -- height-five theorem, the first two size bands |F| ≥ 4n + 2
 import MathProofs.FranklHeightSix
+import MathProofs.FranklTwelve.Reduction
 
 import Mathproofs.JacobiStirling
 
