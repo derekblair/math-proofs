@@ -1,6 +1,6 @@
 import MathProofs.CompressedJump.NearPhase
 
-/-! # A paired move either admits another runner or reaches the terminal regime -/
+/-! # A paired move either adds another runner or reaches the terminal regime -/
 namespace CompressedJump.Scheduler.Fast
 open Batch Bulk
 variable {α : Type*} [DecidableEq α] {s : Data α} {A B T U u v : List α}

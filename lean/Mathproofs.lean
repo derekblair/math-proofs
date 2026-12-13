@@ -87,4 +87,4 @@ import MathProofs.FranklHeightSixRestrictions
 import MathProofs.DesignatedAntichainBalance
 
 -- Exact jump support and succinct chain-substitution witnesses (PR #150)
-import MathProofs.CompressedJump.Main
+import MathProofs.CompressedJump.Elementary
