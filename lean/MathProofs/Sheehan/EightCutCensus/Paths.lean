@@ -97,12 +97,11 @@ lemma Frame.cover (h : Frame G S n v) (hi : Function.Injective G.ends)
     · exact ((goes_sound ht (hw w hw')).2 x hmem).symm
 
 omit [Fintype V] in
-theorem two_sound (h : Frame G S n v) (hi : Function.Injective G.ends)
-    (ht : Represents G S v F) {p : Fin 4 → Nat} {W : List (Leg 4)}
-    (hw : two n F p W = true) : ∃ U, G.IsPathCover (m := 2) (v ∘ p) matchI U := by
-  simp only [two, Bool.and_eq_true, List.all_eq_true, Bool.or_eq_true] at hw
-  obtain ⟨⟨hf,he⟩, hw⟩ := hw
-  have ha (t : Edge) (hmem : t ∈ walkEdges p W) : ∃ e, G.ends e = edgeAt v t := by
+theorem realize (h : Frame G S n v) (hi : Function.Injective G.ends)
+    (ht : Represents G S v F) {T : List Edge} (hf : simple n T = true)
+    (he : ∀ e ∈ T, rim n e.1 e.2 = true ∨ has F e.1 e.2 = true) :
+    ∃ U, Represents G U v T := by
+  have ha (t : Edge) (hmem : t ∈ T) : ∃ e, G.ends e = edgeAt v t := by
     obtain ⟨hab,hb⟩ := of_decide_eq_true (List.all_eq_true.mp (Bool.and_eq_true_iff.mp hf).1 _ hmem)
     rcases he _ hmem with hr | hr
     · obtain ⟨e, _, he'⟩ := h.blue (hab.trans hb) hb hr
@@ -110,7 +109,15 @@ theorem two_sound (h : Frame G S n v) (hi : Function.Injective G.ends)
     · simp only [has, Bool.or_eq_true, List.contains_iff_mem] at hr
       obtain ⟨e, _, he'⟩ := ht.adj hr
       exact ⟨e,he'⟩
-  obtain ⟨U,hU⟩ := represents_of_edges hi ha
+  exact represents_of_edges hi ha
+
+omit [Fintype V] in
+theorem two_sound (h : Frame G S n v) (hi : Function.Injective G.ends)
+    (ht : Represents G S v F) {p : Fin 4 → Nat} {W : List (Leg 4)}
+    (hw : two n F p W = true) : ∃ U, G.IsPathCover (m := 2) (v ∘ p) matchI U := by
+  simp only [two, Bool.and_eq_true, List.all_eq_true, Bool.or_eq_true] at hw
+  obtain ⟨⟨hf,he⟩, hw⟩ := hw
+  obtain ⟨U,hU⟩ := realize h hi ht hf he
   exact ⟨U,h.cover hi hU hf hw⟩
 
 omit [Fintype E] in

@@ -27,8 +27,10 @@ import MathProofs.Sheehan.QuarticPacking
 import MathProofs.Sheehan.EightCutShort
 import MathProofs.Sheehan.EightCutCensus.Frame
 import MathProofs.Sheehan.EightCutCensus.Paths
+import MathProofs.Sheehan.EightCutCensus.Literal
 import MathProofs.Sheehan.EightCutCensus.Closure
 import MathProofs.Sheehan.EightCutCensus.Certificate
+import MathProofs.Sheehan.EightCutCensus.Packed
 import MathProofs.Sheehan.EightCutCensus.Symmetry
 import MathProofs.Sheehan.EightCutCensus.Search
 import MathProofs.Sheehan.EightCutCensus.Order6

@@ -4,7 +4,7 @@ import MathProofs.Sheehan.EightCutShort
 # Forbidden completions on the unbounded shore
 
 After any permutation preserving the four red pairs, the reference
-completion is still odd. Four small lists of possible odd completions
+completion is still odd. Five small lists of possible odd completions
 suffice for the census. A split is zero if its artificial pairing occurs
 as an actual two-cover on the short shore.
 -/
@@ -16,15 +16,16 @@ open scoped Classical
 
 abbrev Relabelling := Equiv.Perm (Fin 8)
 
-def rows (t : Fin 4) : List (Fin 105) :=
+def rows (t : Fin 5) : List (Fin 105) :=
   match t.val with
   | 0 => [0]
   | 1 => [15,30]
   | 2 => [16,17,31,32]
-  | _ => [4,5,7,8]
+  | 3 => [4,5,7,8]
+  | _ => [19,20,21,34,35,36]
 
 set_option maxRecDepth 4096 in
-private theorem rows_force : ∀ (t : Fin 4) (r : Fin 256), rowBit r.val 0 = true →
+private theorem rows_force : ∀ (t : Fin 5) (r : Fin 256), rowBit r.val 0 = true →
     (rows t).any (fun j => rowBit r.val j.val) = true := by decide
 
 noncomputable def oddY (m : EightCutParityData) (M : PerfMatch 8) : Bool :=
@@ -47,7 +48,7 @@ private theorem odd_ref (m : EightCutParityData) : oddY m P_canon8 = true := by
   exact decide_eq_true odd_one
 
 theorem odd_row (m : EightCutParityData) (σ : Relabelling) (hσ : P_canon8.permute σ = P_canon8)
-    (t : Fin 4) : ∃ j ∈ rows t, oddY m ((match105 j).permute σ) = true := by
+    (t : Fin 5) : ∃ j ∈ rows t, oddY m ((match105 j).permute σ) = true := by
   let x (μ : PerfMatch 8) := m.xY (μ.permute σ)
   let r : Fin 256 := ⟨_, packCoords_lt x⟩
   have hcoord (j : Fin 105) : oddY m ((match105 j).permute σ) = rowBit r.val j.val := by

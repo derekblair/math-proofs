@@ -1,4 +1,4 @@
-import MathProofs.Sheehan.EightCutCensus.Paths
+import MathProofs.Sheehan.EightCutCensus.Literal
 import MathProofs.Sheehan.EightCutCensus.Closure
 
 /-!
@@ -23,6 +23,7 @@ structure Split where
 inductive Reason where
   | single (ab : Split)
   | triple (ab ac ad : Split)
+  | explicitPaths (ab : Split) (left right : Partition)
 
 structure Row where
   a : Fin 8
@@ -34,7 +35,7 @@ structure Row where
 structure Proof where
   p : Fin 8 → Nat
   red : List (Leg 8)
-  template : Fin 4
+  template : Fin 5
   blocked : List (Fin 105 × Row)
 
 def splitTest (n : Nat) (F : List Edge) (p : Fin 8 → Nat) (M : PerfMatch 8)
@@ -51,6 +52,8 @@ def rowTest (n : Nat) (F : List Edge) (p : Fin 8 → Nat) (M : PerfMatch 8) (r :
     separate M b c && separate M b d && separate M c d &&
     match w with
     | .single u => singleTest n p M a && singleTest n p M b && splitTest n F p M a b c d u
+    | .explicitPaths u l r => partitionTest n F p a (M.mate a) l &&
+        partitionTest n F p b (M.mate b) r && splitTest n F p M a b c d u
     | .triple u v w => splitTest n F p M a b c d u && splitTest n F p M a c b d v &&
       splitTest n F p M a d b c w
 
@@ -74,6 +77,14 @@ private structure Situated (s : Shore V E) (n : Nat) (F : List Edge)
 
 variable {s : Shore V E} {n : Nat} {F : List Edge} {v : Nat → V}
   {p : Fin 8 → Nat} {σ : Relabelling} {M : PerfMatch 8}
+
+private lemma Situated.explicitSingle (z : Situated s n F v p σ) {a b : Fin 8} {w : Partition}
+    (h : partitionTest n F p a b w = true) (M : PerfMatch 8) :
+    s.m.sY M s(σ a,σ b) = false := by
+  have hsup := s.singles _ _ (partition_sound z.frame z.rep z.link h)
+  cases he : s.m.sY M s(σ a,σ b)
+  · rfl
+  · exact (disjoint_left.mp s.m.hsup_disj hsup (s.m.hsY_imp _ _ he)).elim
 
 private lemma Situated.single (z : Situated s n F v p σ) {a : Fin 8}
     (h : singleTest n p M a = true) : s.m.sY (M.permute σ) (pair σ M a) = false := by
@@ -132,6 +143,14 @@ private lemma Situated.block (z : Situated s n F v p σ) (ho : oddY s.m (M.permu
     have hp := s.m.hsplitY_pair _ (pair_mem σ M a) (pair_mem σ M b) (separate_ne σ hab)
     unfold oddY at ho
     rw [ho,z.single hw.1.1,z.single hw.1.2,z.split hab hac had hbc hbd hcd hw.2] at hp
+    contradiction
+  | explicitPaths u l r =>
+    simp only [Bool.and_eq_true] at hw
+    have hp := s.m.hsplitY_pair _ (pair_mem σ M a) (pair_mem σ M b) (separate_ne σ hab)
+    have h1 : s.m.sY (M.permute σ) (pair σ M a) = false := z.explicitSingle hw.1.1 _
+    have h2 : s.m.sY (M.permute σ) (pair σ M b) = false := z.explicitSingle hw.1.2 _
+    unfold oddY at ho
+    rw [ho,h1,h2,z.split hab hac had hbc hbd hcd hw.2] at hp
     contradiction
   | triple u u' u'' =>
     simp only [Bool.and_eq_true] at hw

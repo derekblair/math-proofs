@@ -29,6 +29,7 @@ import Mathproofs.Combinatorics.SheehanFixtureConnectivity
 #print axioms Sheehan.EightCutCensus.represent_in_frame
 #print axioms Sheehan.EightCutCensus.maximal_frame
 #print axioms Sheehan.EightCutCensus.two_sound
+#print axioms Sheehan.EightCutCensus.partition_sound
 #print axioms Sheehan.EightCutCensus.align
 #print axioms Sheehan.EightCutCensus.odd_row
 #print axioms Sheehan.EightCutCensus.split_zero
@@ -77,5 +78,5 @@ open Lean
             throwError "{n} in {m} relies on {ax}"
         checked := checked + 1
       IO.println s!"{m} {data.constNames.size}"
-  if modules != 45 || checked == 0 then throwError "Unexpected audit scope of {modules} modules"
+  if modules != 47 || checked == 0 then throwError "Unexpected audit scope of {modules} modules"
   IO.println s!"MODULES={modules} DECLARATIONS={checked} NONSTANDARD=0"
