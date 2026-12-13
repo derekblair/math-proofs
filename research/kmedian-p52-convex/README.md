@@ -159,3 +159,13 @@ re-checked for this problem.
 * **Formal check:** the Lean kernel, toolchains as above, on a shared 8-core, 15.6 GB box.
 * **Human review:** not yet done. Accountability: Derek Blair.
 * **Release status:** draft. No external submission, author contact or announcement.
+
+
+## Independent proofs and credits (added 12 December 2026)
+
+Two other groups proved the same answer independently. Any use of this result must cite both:
+
+* **FlareZ123/sniper** ("Critic" agent), [convex-obstructions-critic.md](https://github.com/FlareZ123/sniper/blob/ac920676f48d65176c24169f01d125026c1ed82f/problems/convex-medico-obstructions/im-results/convex-obstructions-critic.md). First commit 62e815f (2026-12-08 10:24 UTC), verification commit 2ab32cd (11:13 UTC). Same one-medico theorem for finite simple graphs; reviewed in sniper issues #4291 and #4292.
+* **TruReTuring**, [Problem 5.2 page](https://www.trureturing.org/research/yan-xie-huang-xu-2026-problem-5-2/), Lean theorem `exists_convex_punctured_cube_or_k23` in `YanResolution.lean`. Preregistered in issue #43006 (2026-12-10 23:24 UTC), frozen at 7ea4fbe (2026-12-11 20:53 UTC).
+
+Chronology (GitHub metadata only): this PR and proof commit f5a882b were opened on 2026-12-07 at 21:39 UTC and merged on 2026-12-09 at 20:56 UTC (f390be5). Neither independent proof was built or fully replayed here. **No priority claim is made.** The "no competing claim" sentence in paper.pdf §Status reflects the screen of 7 December 2026 and is superseded by this section and by [CREDITS-NOTE.pdf](CREDITS-NOTE.pdf), which also carries the dated solved-status screen of 12 December 2026 and the AI disclosure.
