@@ -1,1 +1,1 @@
-import MathProofs.SparseEditRootedTraces.Results
+import MathProofs.SparseEditRootedTraces.VertexWords
