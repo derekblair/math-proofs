@@ -1,0 +1,708 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage[hyphens]{url}
+\urlstyle{tt}
+\usepackage[hidelinks]{hyperref}
+\setlength{\emergencystretch}{5em}
+\tolerance=1000
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\lean}[1]{\begingroup\ttfamily\def\_{\textunderscore\allowbreak}#1\endgroup}
+\newcommand{\F}{\mathcal{F}}
+\newcommand{\G}{\mathcal{G}}
+\newcommand{\Bfam}{\mathcal{B}}
+\newcommand{\Sfam}{\mathcal{S}}
+\newcommand{\Pg}{\mathrm{PG}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\title{An Unconditional 23,000 Ground-Label Cutoff, High-Mass Bridge,\\
+and Sharp Three-Term Cubic Star-Moment Asymptotics\\
+for Height-Six Frankl Counterexamples}
+\author{}
+\date{Draft, 13 December 2026}
+\hypersetup{pdftitle={An Unconditional 23,000 Ground-Label Cutoff, High-Mass Bridge, and Sharp Three-Term Cubic Star-Moment Asymptotics for Height-Six Frankl Counterexamples}}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We formalize completely in Lean~4 with Mathlib (18 files, 17,536 lines,
+namespace \lean{FranklHeightSixRestrictions}) the density restrictions,
+high-mass bridge, kernel-verified projected quartic/cubic certificates,
+unconditional $23{,}000$ ground-label cutoff, and sharp three-term cubic
+star-moment asymptotics of pull request~\#147 of the \texttt{math-proofs}
+repository, building directly on pull request~\#138
+(\lean{FranklHeightSix.headline}, which proves $|\F| \ge 4n + 10$ and
+$n \ge 12$ for every minimum empty-set-free strict-majority Frankl
+counterexample $\F$ of inclusion height at most six on $n$ ground labels).
+
+Our main unconditional theorem on height-six counterexamples proves that every
+minimum height-six counterexample $\F$ over $\N$ has strictly fewer than
+$23{,}000$ ground labels
+(\lean{FranklHeightSixRestrictions.ProjectedCertificates.isMinimum\_ground\_lt\_23000},
+bundled with PR~\#138 as $12 \le n < 23{,}000$ and $|\F| \ge 4n + 10$ in
+\lean{FranklHeightSixRestrictions.frankl\_height\_six\_restrictions\_cutoff\_headline},
+with immediate corollaries $n < 24{,}000$ through $n < 64{,}000{,}000$).
+The proof combines four formally verified components:
+(1)~the normalized complement bridge to PR~\#138, Sauer--Shelah height bound,
+universal rank-three plane cap, three-pair-planes bound, and point-witness
+infrastructure (\texttt{VCHeight}, \texttt{Normalized}, \texttt{UniversalPlane},
+\texttt{ThreePairPlanes}, \texttt{PointWitness}, \texttt{LinearPropagation});
+(2)~the full block-hypergraph double count and strong rank-three plane occupancy
+caps $g(P) < 0.70\,t$, $0.691\,t$, and $0.69\,t$ (\texttt{PlaneOccupancyCap})
+together with the ambient third-intersection and weighted rank-four star-moment
+theorems forcing long rank-two lines ($> 0.02607\,n$, $> 0.02925\,n$,
+$> 0.02952\,n$) across the three mass regimes at $n \ge 23{,}000$
+(\texttt{AmbientThirdIntersection}, bundled in
+\lean{FranklHeightSixRestrictions.frankl\_height\_six\_restrictions\_isMinimum\_headline});
+(3)~the unconditional high-mass bridge $|\F| \le 38n$ ($t \le 19n$) for
+$n \ge 23{,}000$, proved strictly upstream of the projected-certificate modules
+via retained-plane tuple injections, three seeded line stages, exterior
+near-cover bounds ($< 2{,}435$ uncovered labels), the one-line $0.865n$ cap,
+two-noncoplanar exclusion, and coplanar two-, three-, and four-line exclusions
+(\texttt{MinimumPointSystem}, \texttt{HighMassLines}, \texttt{HighMassLowCover},
+\texttt{HighMassCoplanar}, headline
+\lean{FranklHeightSixRestrictions.HighMassCoplanar.isMinimum\_high\_mass\_bound});
+and (4)~projected rank-three quotient geometry, Bonferroni line-count ceilings,
+analytic quartic/cubic/tiny-cubic cell eliminations, and pure Lean-kernel
+\texttt{decide} verification (zero \lean{native\_decide}, GCD-free integer
+fraction arithmetic \lean{FranklHeightSixRestrictions.ProjectedCertificates.PFrac}) of all 11 adaptive quartic cells (155 checked
+$q$-steps) across $(T, K) \in \{(12, 0.02607), (15.9, 0.02925), (19, 0.02952)\}$
+(\texttt{ProjectedGeometry}, \texttt{ProjectedCertificates}).
+
+In parallel, we formalize completely the sharp three-term cubic star-moment
+theorem from the head commit of PR~\#147: explicit finite bounds
+$P \le \alpha/4 + 2\alpha^2$ ($\alpha \le 1/8$) and
+$P \le \alpha/4 + (3/2)\alpha^2 + 28\alpha^3$ ($\alpha \le 1/16$), constructive
+third-order upper envelope $(P - \alpha/4 - (3/2)\alpha^2)/\alpha^3 \le -4 + \varepsilon$
+for all literal finite nonempty intersection-closed families, and explicit
+projective-plane families $\Pg(2, q)$ over $\Z/q\Z$ proving exact $-4$ sharpness
+along primes (\texttt{StarMoment}, \texttt{ProjectivePlaneSharpness}, bundled in
+\lean{FranklHeightSixRestrictions.frankl\_height\_six\_restrictions\_star\_moment\_headline}).
+
+The remaining finite range $12 \le n < 23{,}000$ has not been searched and
+height six remains open. Every formalized declaration depends only on the
+standard axioms \lean{propext}, \lean{Classical.choice}, and \lean{Quot.sound},
+with zero \lean{sorry}, zero \lean{admit}, and zero \lean{native\_decide}.
+\end{abstract}
+
+\section{Introduction and exact scope}\label{sec:intro}
+
+A counterexample of inclusion height at most $h$ to the empty-set-free,
+strict-majority form of Frankl's union-closed sets conjecture is a nonempty
+union-closed finite family $\F$ of nonempty finite sets with no chain of more
+than $h$ members and no ground element in more than $|\F|/2$ members
+(\lean{FranklHeightSix.Counterexample}). A \emph{minimum} counterexample
+(\lean{FranklHeightSix.IsMinimum}) minimizes $|\F|$ first and then the ground
+universe size $n = |\bigcup \F|$. Pull request~\#138 of \texttt{math-proofs}
+established unconditionally in Lean~4 that every minimum height-six
+counterexample satisfies $|\F| \ge 4n + 10$ (\lean{FranklHeightSix.headline})
+and $n \ge 12$ (\lean{FranklHeightSix.Counterexample.twelve\_le\_ground}),
+together with Vaughan's three-sets theorem (\lean{FranklHeightSix.vaughanThree})
+and the Bo\v{s}njak--Markovi\'c $n \le 11$ theorem
+(\lean{FranklHeightSix.franklEleven}).
+
+Pull request~\#147 (\texttt{research/reports/2026-11-29-frankl-height-six/})
+investigates the complementary upper-bound and structural geometry of the
+complement family
+$\G = \{U \setminus A : A \in \F\}$
+on $U = \bigcup \F$, which is intersection-closed, contains $\emptyset$, omits
+$U$, has height at most six (strict chain rank at most five), and satisfies
+half-frequency $|\G| \le 2\,\mathrm{pointOccurs}(\G, x)$ for every $x \in U$.
+This manuscript documents the complete Lean~4 formalization of PR~\#147 in
+\lean{MathProofs.FranklHeightSixRestrictions}, comprising 18 files (17,536
+lines) at Lean~4.35.0 and Mathlib commit \texttt{56a005855}.
+
+\subsection{Exact alignment between Lean theorems and dossier claims}
+
+To prevent overclaiming, we record the exact scope of what is proved in Lean~4:
+
+\begin{itemize}
+\item \textbf{Formalized and kernel-checked (unconditional):}
+  (i)~the bilateral cutoff $12 \le n < 23{,}000$ and $|\F| \ge 4n + 10$ for
+  every \lean{FranklHeightSix.IsMinimum}~$6\,\F$ over $\N$, matching
+  \texttt{frankl-23000-cutoff.md} verbatim (Sections~\ref{sec:proj}--\ref{sec:cert});
+  (ii)~the high-mass bridge $|\F| \le 38n$ ($t \le 19n$) for $n \ge 23{,}000$,
+  matching \texttt{frankl-23000-high-mass.md} verbatim and proved strictly
+  upstream of the projected-certificate modules (Section~\ref{sec:highmass});
+  (iii)~the Sauer--Shelah height bound, PR~\#138 complement bridge, universal
+  rank-three plane cap, six-line exterior cover, no-cutoff three-pair-planes
+  bound, minimal deletion dichotomy, point-witness transfer, and two-layer
+  upper-fiber excess (Sections~\ref{sec:vc}--\ref{sec:prop});
+  (iv)~the three-step proof of the strong rank-three plane occupancy caps
+  $g(P) < 0.70\,t$, $0.691\,t$, and $0.69\,t$ (Section~\ref{sec:cap});
+  (v)~the ambient third-intersection and weighted rank-four star-moment
+  theorems yielding large low-rank sets and unconditional long rank-two lines
+  ($> 0.02607\,n$, $> 0.02925\,n$, $> 0.02952\,n$) at $n \ge 23{,}000$
+  (Section~\ref{sec:ambient}); and
+  (vi)~the complete sharp three-term cubic star-moment theorem with explicit
+  finite bounds, constructive third-order upper envelope ($-4$), and literal
+  intersection-closed $\Pg(2, q)$ sharpness along all primes $q$
+  (Sections~\ref{sec:starmoment}--\ref{sec:pg2}).
+\item \textbf{Formalized and kernel-checked (explicitly conditional):}
+  the $40n$ linear family-size propagation from explicit rank-two and rank-three
+  container/size caps at $n \ge 1{,}800{,}000$ and $n \ge 749{,}620$
+  (Section~\ref{sec:prop}).
+\item \textbf{Outside scope (remaining open problem and safety boundaries):}
+  the remaining finite ground-label range $12 \le n < 23{,}000$ has not been
+  searched, no upper bound on $|\F|$ below $n = 23{,}000$ beyond Sauer--Shelah
+  is proved, and height six remains open. Earlier intermediate cutoff drafts in
+  the dossier ($64{,}000{,}000$ down to $24{,}000$) follow immediately as
+  corollaries of $n < 23{,}000$. All Python and JavaScript scripts under
+  \texttt{research/reports/2026-11-29-frankl-height-six/} were audited as text
+  only and never executed, and all 147 dossier files remain unmodified.
+\end{itemize}
+
+\section{Sauer--Shelah height bound and normalized complement bridge}\label{sec:vc}\label{sec:norm}
+
+\subsection{Union-closed Sauer--Shelah bound (\texttt{VCHeight.lean})}
+
+If a finite union-closed family $\F$ on a finite ground set $U$ shatters a
+subset $T \subseteq U$ of size $m$, then selecting sets $A_x \in \F$ realizing
+$T \setminus \{x\}$ inside $T$ and forming cumulative unions
+$B_k = \bigcup_{i < k} A_{x_i}$ produces a strictly increasing chain of length
+$m + 1$ in $\F$. Consequently, if every strict chain in $\F$ has length at most
+$h$, no set of size $h$ is shattered, and Mathlib's Sauer--Shelah lemma gives
+the polynomial bound.
+
+\begin{theorem}[Union-closed Sauer--Shelah bound]\label{thm:vc}
+Let $\F$ be a finite union-closed family of subsets of a finite ground set $U$
+with no strictly increasing chain of length greater than $h$. Then
+$|\F| \le \sum_{i=0}^{h-1} \binom{|U|}{i}$. In particular, every height-$h$
+counterexample satisfies $|\F| \le \sum_{i=0}^{h-1} \binom{|\bigcup \F|}{i}$.
+\end{theorem}
+
+Lean declarations:
+\lean{FranklHeightSixRestrictions.card\_bound\_on\_ground},
+\lean{FranklHeightSixRestrictions.card\_bound}, and
+\lean{FranklHeightSixRestrictions.counterexample\_card\_le\_sauer\_shelah}.
+
+\subsection{Normalized complement model and PR~\#138 bridge (\texttt{Normalized.lean})}
+
+For a finite set family $\G$, we define intersection closure
+\lean{FranklHeightSixRestrictions.InterClosed}, container count
+$g(S) = \mathrm{occurs}(\G, S) = |\{A \in \G : S \subseteq A\}|$
+(\lean{FranklHeightSixRestrictions.occurs}), and point occurrence
+$\mathrm{pointOccurs}(\G, x) = |\{A \in \G : x \in A\}|$
+(\lean{FranklHeightSixRestrictions.pointOccurs}). The structure
+\lean{FranklHeightSixRestrictions.Normalized} packages an intersection-closed
+family $\G \subseteq 2^U$ with $\emptyset \in \G$, $U \notin \G$,
+$|\G| \le 2\,\mathrm{pointOccurs}(\G, x)$ for all $x \in U$, and a strictly
+monotone rank function $r : \G \to \{0, \dots, 5\}$. We define exact
+chain-length rank \lean{FranklHeightSixRestrictions.chainRank} as the maximum
+cardinality of a strict chain in $\G$ strictly below $A$, guaranteeing at least
+$\mathrm{chainRank}(\G, A)$ proper closed subsets
+(\lean{FranklHeightSixRestrictions.chainRank\_le\_properSubsets\_card}).
+
+\begin{theorem}[Complement bridge from PR~\#138]\label{thm:bridge}
+For every \lean{FranklHeightSix.Counterexample}~$6\,\F$, the complement family
+$\G = \mathrm{complementFamily}(\F)$ on $U = \bigcup \F$ satisfies
+\lean{FranklHeightSixRestrictions.Normalized} with rank function
+\lean{FranklHeightSixRestrictions.chainRank}. Moreover, for every
+\lean{FranklHeightSix.IsMinimum}~$6\,\F$ over $\N$, setting $n = |U|$ and
+$t = |\F|/2$, we have $|\G| = 2t$, $2n + 5 \le t$, $12 \le n$, and
+$t \le \mathrm{pointOccurs}(\G, x)$ for all $x \in U$.
+\end{theorem}
+
+Lean declarations:
+\lean{FranklHeightSixRestrictions.normalized\_complementFamily} and
+\lean{FranklHeightSixRestrictions.isMinimum\_complement\_params}.
+
+\section{Universal plane cap, three pair planes, point witnesses, and linear propagation}\label{sec:univ}\label{sec:three}\label{sec:witness}\label{sec:prop}
+
+Four standalone structural Lean developments from PR~\#147 are refactored onto
+the shared \lean{Normalized} infrastructure at Lean~4.35.0 and linked to
+\lean{FranklHeightSix.Counterexample}.
+
+\begin{theorem}[Universal rank-three plane cap and exterior cover]\label{thm:univ}
+In any normalized rank-at-most-five intersection-closed family $\G$ on $U$,
+every rank-three member $P \in \G$ with $|P| \ge 3$ satisfies
+$10\,\mathrm{occurs}(\G, P) \le 3|\G| + 22|U|$, and four exterior planes yield
+an at-most-six-line exterior cover of every doubly-hit exterior point.
+\end{theorem}
+
+Lean declarations:
+\lean{FranklHeightSixRestrictions.universal\_rank\_three\_plane\_cap},
+\lean{FranklHeightSixRestrictions.universal\_rank\_three\_plane\_cap\_real},
+\lean{FranklHeightSixRestrictions.six\_rank\_two\_exterior\_cover}, and
+\lean{FranklHeightSixRestrictions.counterexample\_universal\_rank\_three\_plane\_cap}.
+
+\begin{theorem}[No-cutoff three-distinct-pair-planes bound]\label{thm:three}
+Let $\G$ be a normalized rank-at-most-five family on $U$ of size $2t$ with
+$n = |U| > 0$, $\eta = 2t / n > 0$, and three distinct pair-closed rank-two
+lines $L_1, L_2, L_3 \in \G$ whose pairwise closures $P_{ij} \in \G$ are three
+distinct rank-three planes, with every rank-three plane having occupancy below
+$t$. Then $(6 - \eta)\,|L_1 \cup L_2 \cup L_3| \le 4n + \eta$.
+\end{theorem}
+
+Lean declaration:
+\lean{FranklHeightSixRestrictions.three\_distinct\_pair\_planes\_no\_cutoff}.
+
+\begin{theorem}[Minimal deletion dichotomy, point-witness transfer, and two-layer excess]\label{thm:witness}
+Minimal point-deletion on an intersection-closed family $\G \subseteq 2^U$ with
+$U \notin \G$ and half-frequency $|\G| \le 2\,\mathrm{pointOccurs}(\G, x)$
+yields a strict dichotomy between pair-witness domination and injective
+normalization-preserving projection
+(\lean{FranklHeightSixRestrictions.minimal\_deletion\_dichotomy}). The
+resulting \lean{FranklHeightSixRestrictions.PointSystem}
+(\lean{FranklHeightSixRestrictions.pointSystem\_of\_minimal}) gives
+dominated-point transfer
+(\lean{FranklHeightSixRestrictions.dominated\_point\_transfer}), exact pair and
+rank-two seed lower bounds
+(\lean{FranklHeightSixRestrictions.exact\_pair\_lower},
+\lean{FranklHeightSixRestrictions.rank\_two\_seed\_lower}), and two-layer
+upper-fiber disjointness
+(\lean{FranklHeightSixRestrictions.disjoint\_excess\_of\_two\_layers},
+\lean{FranklHeightSixRestrictions.card\_mul\_le\_residual\_of\_two\_layers}).
+\end{theorem}
+
+\begin{theorem}[Conditional linear family-size propagation]\label{thm:prop}
+Under explicit uniform rank-two and rank-three container and size caps on a
+normalized rank-at-most-five family on $n$ labels, upper-fiber excess bounds
+propagate linearly to $|\G| \le 40n$ for $n \ge 1{,}800{,}000$
+(\lean{FranklHeightSixRestrictions.conditional\_linear\_family\_bound}) and,
+with sharpened caps, for $n \ge 749{,}620$
+(\lean{FranklHeightSixRestrictions.conditional\_sharper\_linear\_family\_bound}).
+\end{theorem}
+
+\section{Strong rank-three plane occupancy caps (\texttt{PlaneOccupancyCap.lean})}\label{sec:cap}
+
+Fix a normalized rank-at-most-five family $\G$ on $U$ of size $|\G| = 2t$ and a
+rank-three member $P \in \G$. Partition $\G$ into containers
+$\mathcal{C} = \{A \in \G : P \subseteq A\}$ of size $g = \mathrm{occurs}(\G, P)$,
+proper subsets $\mathcal{L} = \{A \in \G : A \subsetneq P\}$ of size $\ell$, and
+incomparable sets $\mathcal{R} = \G \setminus (\mathcal{C} \cup \mathcal{L})$ of
+size $r_0 = 2t - (g + \ell)$. Above $P$, distinct rank-four containers
+$X \in \F_4$ have pairwise disjoint excess blocks $X \setminus P$; rank-five
+containers disjoint from $E_0 = (U \setminus P) \setminus \bigcup_{X \in \F_4}(X \setminus P)$
+form a linear hypergraph on $\F_4$.
+
+\begin{theorem}[Half-family cap and exact block-hypergraph double count]\label{thm:planecap}
+Let $\G$ be a normalized rank-at-most-five family of size $2t$ on $U$, and let
+$P \in \G$ have rank $3$.
+\begin{enumerate}
+\item If $\ell \ge 1$, then $g + \ell \le t$
+  (\lean{FranklHeightSixRestrictions.rank\_three\_u\_le\_t}).
+\item If $\ell \ge 3$, then there exist integers $x, M, d \ge 0$ with
+  $x + 1 \le g$, $d^2 \le 2g$,
+  $M \le t - (g + \ell) - x + 2 + 2d$, and
+  $(g - 1 - x)(g + \ell - 2x) \le M(2t - (g + \ell) + 1 - M)$
+  (\lean{FranklHeightSixRestrictions.rank\_three\_double\_count}).
+\end{enumerate}
+\end{theorem}
+
+\begin{corollary}[Strong plane occupancy caps]\label{cor:planecap}
+For any normalized rank-at-most-five family $\G$ of size $2t$ and any rank-three
+$P \in \G$ with $\ell \ge 3$: $g(P) < 0.70\,t$ for $t \ge 45{,}999$,
+$g(P) < 0.691\,t$ for $t \ge 276{,}000$, and $g(P) < 0.69\,t$ for
+$t \ge 365{,}700$
+(\lean{FranklHeightSixRestrictions.rank\_three\_occupancy\_cap\_70},
+\lean{FranklHeightSixRestrictions.rank\_three\_occupancy\_cap\_691},
+\lean{FranklHeightSixRestrictions.rank\_three\_occupancy\_cap\_69}).
+Transferring via \lean{isMinimum\_complement\_params} yields the corresponding
+unconditional caps on every \lean{FranklHeightSix.IsMinimum}~$6\,\F$ for
+$n \ge 22{,}997$, $t \ge 276{,}000$, and $t \ge 365{,}700$
+(\lean{FranklHeightSixRestrictions.isMinimum\_rank\_three\_occupancy\_cap\_70},
+\lean{FranklHeightSixRestrictions.isMinimum\_rank\_three\_occupancy\_cap\_691},
+\lean{FranklHeightSixRestrictions.isMinimum\_rank\_three\_occupancy\_cap\_69}).
+\end{corollary}
+
+\section{Ambient third-intersection bounds and long rank-two lines (\texttt{AmbientThirdIntersection.lean})}\label{sec:ambient}
+
+\begin{lemma}[Trace marginal bound and ordered triple expectation]\label{lem:trace}
+Let $\G$ be a normalized rank-at-most-five family on $U$ of size $2t$.
+\begin{enumerate}
+\item If every proper closed subset $Y \in \G$ of $X \in \G$ satisfies
+  $|Y| \le K$, then $(t - g(X))\,|X| \le (2t - g(X))\,K$
+  (\lean{FranklHeightSixRestrictions.AmbientThirdIntersection.trace\_marginal\_bound}).
+\item Over ordered distinct triples $(A, B, C)$ of $\G$,
+  $\sum_{(A,B,C)} |A \cap B \cap C| \ge |U|\,t(t-1)(t-2)$
+  (\lean{FranklHeightSixRestrictions.AmbientThirdIntersection.ordered\_triple\_inter\_sum\_ge}).
+\end{enumerate}
+\end{lemma}
+
+Combining Lemma~\ref{lem:trace} with pair-mass, Bonferroni, Cauchy--Schwarz,
+heavy/light, and weighted rank-four star moment inequalities
+(\lean{FranklHeightSixRestrictions.AmbientThirdIntersection.star\_pair\_sum\_le},
+\lean{FranklHeightSixRestrictions.AmbientThirdIntersection.star\_bonferroni\_sum\_le},
+\lean{FranklHeightSixRestrictions.AmbientThirdIntersection.star\_cauchy\_schwarz\_sum},
+\lean{FranklHeightSixRestrictions.AmbientThirdIntersection.star\_triple\_prob\_heavy\_light},
+\lean{FranklHeightSixRestrictions.AmbientThirdIntersection.weighted\_star\_triple\_bound},
+\lean{FranklHeightSixRestrictions.AmbientThirdIntersection.weighted\_root\_lt}),
+together with rank-one atomicity from point separation
+(\lean{FranklHeightSixRestrictions.AmbientThirdIntersection.rank\_one\_card\_le\_one\_of\_separating})
+and Corollary~\ref{cor:planecap}, forces long rank-two lines in all three
+regimes at $n \ge 23{,}000$.
+
+\begin{theorem}[Unconditional large low-rank sets and long rank-two lines at $n \ge 23{,}000$]\label{thm:ambient}
+Let $\G$ be a normalized rank-at-most-five family of size $2t$ on $n \ge 23{,}000$
+labels. Then there exists $X \in \G$ with $r(X) \le 3$ such that
+$|X| > 0.113\,n$ when $t \ge 2n - 1$
+(\lean{FranklHeightSixRestrictions.AmbientThirdIntersection.exists\_large\_low\_rank\_low}),
+$|X| > 0.1242\,n$ when $t \ge 12n$
+(\lean{FranklHeightSixRestrictions.AmbientThirdIntersection.exists\_large\_low\_rank\_middle}),
+and $|X| > 0.12477\,n$ when $10t \ge 159n$
+(\lean{FranklHeightSixRestrictions.AmbientThirdIntersection.exists\_large\_low\_rank\_high}).
+Consequently, for every \lean{FranklHeightSix.IsMinimum}~$6\,\F$ over $\N$ with
+$n = |\bigcup \F| \ge 23{,}000$ and $t = |\F|/2$, the complement family
+$\G = \mathrm{complementFamily}(\F)$ contains a rank-two line $L \in \G$
+satisfying $|L| > 0.02607\,n$ unconditionally
+(\lean{FranklHeightSixRestrictions.AmbientThirdIntersection.isMinimum\_exists\_long\_line\_low}),
+$|L| > 0.02925\,n$ when $t \ge 12n$
+(\lean{FranklHeightSixRestrictions.AmbientThirdIntersection.isMinimum\_exists\_long\_line\_middle}),
+and $|L| > 0.02952\,n$ when $10t \ge 159n$
+(\lean{FranklHeightSixRestrictions.AmbientThirdIntersection.isMinimum\_exists\_long\_line\_high}).
+\end{theorem}
+
+The Sauer--Shelah bound, universal plane cap, strong occupancy caps, and all
+three long-line theorems are bundled in
+\lean{FranklHeightSixRestrictions.frankl\_height\_six\_restrictions\_isMinimum\_headline}.
+
+\section{Unconditional high-mass bridge $t \le 19n$ at $n \ge 23{,}000$}\label{sec:highmass}
+
+Four modules (\texttt{MinimumPointSystem.lean}, \texttt{HighMassLines.lean},
+\texttt{HighMassLowCover.lean}, \texttt{HighMassCoplanar.lean}) completely
+formalize the high-mass bridge of \texttt{frankl-23000-high-mass.md}, strictly
+upstream of the projected-certificate modules.
+
+\subsection{Shared geometry and quotient infrastructure (\texttt{MinimumPointSystem.lean})}
+
+To support both the high-mass bridge and the projected elimination, we prove:
+(i)~Sauer--Shelah fiber bounds $|C| \le B(|E|) = 1 + |E| + \binom{|E|}{2}$ for
+rank-gap-two subfibers and rank-three fibers
+(\lean{FranklHeightSixRestrictions.interClosed\_card\_le\_sauer\_shelah},
+\lean{FranklHeightSixRestrictions.card\_subfiber\_le\_B\_of\_rank\_gap\_two},
+\lean{FranklHeightSixRestrictions.card\_fiber\_le\_B\_of\_rank\_three});
+(ii)~greedy closure of a rank-at-most-three set containing all points whose
+fourfold residual common occurrence exceeds $n$
+(\lean{FranklHeightSixRestrictions.greedy\_closure\_rank\_le\_three});
+(iii)~the long-line singleton property for \lean{FranklHeightSix.IsMinimum}~$6\,\F$:
+every rank-one set is a singleton
+(\lean{FranklHeightSixRestrictions.isMinimum\_rank\_one\_card\_eq\_one}) and,
+via minimal deletion and pair witnesses, every point of a rank-two line of size
+at least $3$ forms a closed singleton in $\G$
+(\lean{FranklHeightSixRestrictions.isMinimum\_long\_line\_singletons}), forcing
+$g(L) \ge (1 - 1/(|L|-1))\,t$
+(\lean{FranklHeightSixRestrictions.rank\_two\_occurs\_lower\_nat});
+(iv)~discrete tangent/Jensen inequalities for $m(m-1)(m-2)$, $(m-2)^3$, and
+$(m-3)^4$
+(\lean{FranklHeightSixRestrictions.sum\_falling\_cube\_ge},
+\lean{FranklHeightSixRestrictions.sum\_pow\_three\_sub\_two\_ge},
+\lean{FranklHeightSixRestrictions.sum\_pow\_four\_sub\_three\_ge}); and
+(v)~the abstract rank-three quotient interface
+\lean{FranklHeightSixRestrictions.RankThreeQuotient} together with its fixed-trace
+construction
+(\lean{FranklHeightSixRestrictions.quotient\_of\_fixed\_trace}),
+Bonferroni block lower bound
+(\lean{FranklHeightSixRestrictions.RankThreeQuotient.bonferroni\_blocks}),
+line-star pair packing
+(\lean{FranklHeightSixRestrictions.RankThreeQuotient.pair\_packing\_lines}),
+and cubic block-frequency lower bound
+(\lean{FranklHeightSixRestrictions.RankThreeQuotient.cubic\_block\_frequency\_bound}).
+
+\subsection{Seeded stages and near-cover (\texttt{HighMassLines.lean})}
+
+Assuming $n \ge 23{,}000$ and $t > 19n$, Corollary~\ref{cor:planecap} gives
+$g(P) < 0.69\,t$ for every rank-three plane. For any noncoplanar triple of long
+lines, retaining pair planes of pure class size $\ge 0.02\,t$ yields two- and
+three-plane tuple injections
+(\lean{FranklHeightSixRestrictions.HighMassLines.tuple\_injection\_two},
+\lean{FranklHeightSixRestrictions.HighMassLines.tuple\_injection\_three}) and
+pure-product lower bounds
+(\lean{FranklHeightSixRestrictions.HighMassLines.two\_pure\_product\_lower},
+\lean{FranklHeightSixRestrictions.HighMassLines.three\_pure\_product\_lower})
+that bound $g(W) < 17{,}778 < n$ while common fourfold residual witnesses force
+$g(W) > n$
+(\lean{FranklHeightSixRestrictions.HighMassLines.noncoplanar\_triple\_excluded\_norm}).
+Therefore every collection of long lines has size at most $4$ and is coplanar
+whenever at least $3$ lines exist
+(\lean{FranklHeightSixRestrictions.HighMassLines.at\_most\_four\_coplanar\_long\_lines\_norm}).
+Exterior marginal propagation with factors $131/31$, $37/18$, and $2.001$
+(\lean{FranklHeightSixRestrictions.HighMassLines.marginal\_propagation\_exterior\_norm})
+drives four thresholds in sequence---starting at $1 + \lceil 2.8\sqrt{n}\rceil$
+to produce a macro line $> 0.089\,n$, then seeding triples at thresholds $171$,
+$101$, and $71$ (raising the macro line past $0.185\,n$ and $0.212\,n$)---until
+at most $4$ lines of size $\ge 71$ leave strictly fewer than $2{,}435$ exterior
+points uncovered
+(\lean{FranklHeightSixRestrictions.HighMassLines.high\_mass\_near\_cover\_lines}).
+
+\subsection{One-line cap, two noncoplanar lines, and coplanar exclusions (\texttt{HighMassLowCover.lean}, \texttt{HighMassCoplanar.lean})}
+
+Each remaining configuration of $1 \le q \le 4$ near-covering lines is
+eliminated unconditionally:
+
+\begin{itemize}
+\item \textbf{One-line cap ($< 0.865\,n$):} A uniform trace cap
+  (\lean{FranklHeightSixRestrictions.HighMassLowCover.one\_line\_uniform\_cap})
+  and zero-high trace count
+  (\lean{FranklHeightSixRestrictions.HighMassLowCover.zero\_high\_trace\_count\_le})
+  force every rank-two line of size $\ge 71$ to satisfy $|H| \le 0.865\,n$
+  (\lean{FranklHeightSixRestrictions.HighMassLowCover.one\_line\_cap\_865}),
+  immediately eliminating $q = 1$.
+\item \textbf{Two noncoplanar lines:} Cross-pair singleton demands
+  (\lean{FranklHeightSixRestrictions.HighMassLowCover.singletons\_cross\_pair\_lower}),
+  the uniform bound $t < 0.615\,n^2$, reverse-support bounding, and a five-high-block
+  $6d + 7$ contradiction rule out two noncoplanar lines covering $> n - 2{,}435$
+  points
+  (\lean{FranklHeightSixRestrictions.HighMassLowCover.two\_noncoplanar\_excluded}).
+\item \textbf{Coplanar configurations ($q \in \{2, 3, 4\}$):} Using the coplanar
+  cover-product injection
+  (\lean{FranklHeightSixRestrictions.HighMassCoplanar.coplanar\_cover\_product\_injection}),
+  exact exclusive/exterior frequency bounds
+  (\lean{FranklHeightSixRestrictions.HighMassCoplanar.coplanar\_excl\_freq},
+  \lean{FranklHeightSixRestrictions.HighMassCoplanar.coplanar\_ext\_total\_freq}),
+  and quotient top-block summaries
+  (\lean{FranklHeightSixRestrictions.HighMassCoplanar.quotient\_top\_block\_summary},
+  \lean{FranklHeightSixRestrictions.HighMassCoplanar.quotient\_top\_three\_blocks}),
+  we eliminate:
+  (a)~two coplanar lines with union $> 0.8841\,n$ (unifying $q = 2$ and the
+  dropped-small-line case of $q = 3$,
+  \lean{FranklHeightSixRestrictions.HighMassCoplanar.two\_coplanar\_excluded\_8841});
+  (b)~three coplanar lines all of size $\ge 0.01\,n$
+  (\lean{FranklHeightSixRestrictions.HighMassCoplanar.three\_coplanar\_all\_large\_excluded});
+  and (c)~four coplanar lines of size $\ge 71$
+  (\lean{FranklHeightSixRestrictions.HighMassCoplanar.four\_coplanar\_excluded}).
+\end{itemize}
+
+\begin{theorem}[Unconditional high-mass bridge at $n \ge 23{,}000$]\label{thm:highmass}
+Every \lean{FranklHeightSix.IsMinimum}~$6\,\F$ over $\N$ with
+$n = |\bigcup \F| \ge 23{,}000$ satisfies $|\F| \le 38n$ (equivalently
+$t = |\F|/2 \le 19n$).
+\end{theorem}
+
+Lean declarations:
+\lean{FranklHeightSixRestrictions.HighMassCoplanar.isMinimum\_high\_mass\_bound}
+and top-level export
+\lean{FranklHeightSixRestrictions.isMinimum\_high\_mass\_bound}.
+
+\section{Projected quotient geometry and kernel-verified certificates}\label{sec:proj}\label{sec:cert}
+
+\subsection{Projected quotient and analytic cell contradictions (\texttt{ProjectedGeometry.lean})}
+
+Given any \lean{FranklHeightSix.IsMinimum}~$6\,\F$ with $n \ge N \ge 23{,}000$,
+$t \le Tn$, and a rank-two line $H \in \G$ with $|H| > Kn$, applying
+\lean{FranklHeightSixRestrictions.quotient\_of\_fixed\_trace} to the container fiber of
+$H$ constructs an explicit \lean{RankThreeQuotient} $(D, \Bfam, s)$
+(\lean{FranklHeightSixRestrictions.ProjectedGeometry.projected\_quotient\_of\_long\_line})
+with $|\Bfam| \le (1 - K)\,n$, $s \ge S\,n$ where
+$S = 1 - (1 + T(1 + 1/(KN - 1))) / (KN)$, and the Bonferroni overlap ceiling
+$|D| \le \frac{j}{j-1} T n + \frac{j}{2}|\Bfam|$ for all $2 \le j \le |\Bfam|$.
+Inside $(D, \Bfam, s)$ we prove:
+\begin{itemize}
+\item scaled line-length upper bounds
+  (\lean{FranklHeightSixRestrictions.ProjectedGeometry.line\_card\_le\_cap},
+  \lean{FranklHeightSixRestrictions.ProjectedGeometry.line\_card\_le\_scaled});
+\item Bonferroni upper bounds on the number of heavy ($\ge 300$) and long
+  ($\ge 40$) rank-two lines
+  (\lean{FranklHeightSixRestrictions.ProjectedGeometry.star\_collection\_bonferroni},
+  \lean{FranklHeightSixRestrictions.ProjectedGeometry.lines\_card\_lt\_of\_bonferroni});
+\item the quartic cell elimination inequality for $b/n \in [l, u]$ via fourth-power
+  discrete Jensen (\lean{sum\_pow\_four\_sub\_three\_ge}) after stripping the
+  $q \in \{0, \dots, q_h - 1\}$ heavy lines
+  (\lean{FranklHeightSixRestrictions.ProjectedGeometry.quartic\_cell\_contradiction});
+\item the cubic cell elimination inequality for $b/n \in [0.02, 0.12]$ via
+  \lean{sum\_pow\_three\_sub\_two\_ge}
+  (\lean{FranklHeightSixRestrictions.ProjectedGeometry.cubic\_cell\_contradiction}); and
+\item the tiny-block elimination for $0 < b/n \le 0.02$ via
+  \lean{RankThreeQuotient.cubic\_block\_frequency\_bound}
+  (\lean{FranklHeightSixRestrictions.ProjectedGeometry.tiny\_cubic\_contradiction}).
+\end{itemize}
+
+\subsection{Pure kernel-verified certificates and the $23{,}000$ cutoff (\texttt{ProjectedCertificates.lean})}
+
+To eliminate all quartic cells across the three regimes
+$(T, K) \in \{(12, 0.02607), (15.9, 0.02925), (19, 0.02952)\}$ inside Lean's
+trusted kernel with zero \lean{native\_decide} and fast replay under
+\texttt{leanchecker}, we introduce unnormalized positive-denominator fractions
+\lean{FranklHeightSixRestrictions.ProjectedCertificates.PFrac} (completely
+avoiding \texttt{Nat.gcd} reduction inside the kernel) and a sound Boolean
+verifier \lean{FranklHeightSixRestrictions.ProjectedCertificates.checkQuarticCell}
+(\lean{FranklHeightSixRestrictions.ProjectedCertificates.checkQuarticCell\_sound},
+\lean{FranklHeightSixRestrictions.ProjectedCertificates.quartic\_cells\_eliminate}).
+An adaptive 11-cell partition covers $[0.12, 1 - K]$ across all three regimes:
+2~quartic cells in the low regime ($T = 12$, $S_{\mathrm{lo}} = 24{,}457/25{,}000$,
+$q_h = 19$, $q_l = 32$), 3~quartic cells in the middle regime ($T = 15.9$,
+$S_{\mathrm{lo}} = 24{,}371/25{,}000$, $q_h = 25$, $q_l = 51$), and 6~quartic
+cells in the high regime ($T = 19$, $S_{\mathrm{lo}} = 970{,}501/1{,}000{,}000$,
+$q_h = 29$, $q_l = 76$), totaling 155 checked $q$-steps, all verified by pure
+kernel \texttt{decide}. Pairing these with the analytic cubic ($[0.02, 0.12]$)
+and tiny-cubic ($(0, 0.02]$) eliminations rules out each regime completely
+(\lean{FranklHeightSixRestrictions.ProjectedCertificates.regime\_low\_impossible},
+\lean{FranklHeightSixRestrictions.ProjectedCertificates.regime\_mid\_impossible},
+\lean{FranklHeightSixRestrictions.ProjectedCertificates.regime\_high\_impossible}).
+
+\begin{theorem}[Unconditional 23,000 ground-label cutoff]\label{thm:cutoff23k}
+Every smallest empty-set-free strict-majority Frankl counterexample $\F$ of
+inclusion height at most $6$ over $\N$ (\lean{FranklHeightSix.IsMinimum}~$6\,\F$)
+satisfies
+\[
+  12 \;\le\; \left|\bigcup \F\right| \;<\; 23{,}000
+  \qquad\text{and}\qquad
+  |\F| \;\ge\; 4\left|\bigcup \F\right| + 10.
+\]
+\end{theorem}
+
+\begin{proof}
+Suppose $n = |\bigcup \F| \ge 23{,}000$. By Theorem~\ref{thm:highmass}
+(\lean{isMinimum\_high\_mass\_bound}) and evenness of $|\F|$, we have
+$t = |\F|/2 \le 19n$. Splitting into the three regimes $t \le 12n$,
+$12n < t \le 15.9n$, and $15.9n < t \le 19n$, Theorem~\ref{thm:ambient}
+supplies a rank-two line of length $> 0.02607\,n$, $> 0.02925\,n$, or
+$> 0.02952\,n$ respectively, which contradicts
+\lean{FranklHeightSixRestrictions.ProjectedCertificates.regime\_low\_impossible},
+\lean{FranklHeightSixRestrictions.ProjectedCertificates.regime\_mid\_impossible}, or
+\lean{FranklHeightSixRestrictions.ProjectedCertificates.regime\_high\_impossible}. Combining $n < 23{,}000$ with PR~\#138
+(\lean{FranklHeightSix.Counterexample.twelve\_le\_ground} and
+\lean{FranklHeightSix.headline}) yields the bilateral statement.
+\end{proof}
+
+Lean declarations:
+\lean{FranklHeightSixRestrictions.ProjectedCertificates.isMinimum\_ground\_lt\_23000},
+\lean{FranklHeightSixRestrictions.isMinimum\_ground\_lt\_23000},
+\lean{FranklHeightSixRestrictions.frankl\_height\_six\_restrictions\_cutoff\_headline},
+and immediate corollaries
+\lean{FranklHeightSixRestrictions.ProjectedCertificates.isMinimum\_ground\_lt\_24000}
+through
+\lean{FranklHeightSixRestrictions.ProjectedCertificates.isMinimum\_ground\_lt\_64000000}.
+
+\section{Sharp three-term cubic star-moment asymptotics (\texttt{StarMoment.lean})}\label{sec:starmoment}
+
+We also formalize completely the main theorem from the head commit of PR~\#147.
+Let $\F$ be a finite nonempty family of $M$ distinct sets, and let
+$\Bfam \subseteq \F$ be a collection of $m$ pairwise-incomparable members whose
+containing stars $S_X = \{A \in \F : X \subseteq A\}$ satisfy
+$|S_X \cap S_Y| \le 1$ ($X \ne Y$) and $|S_X| \le \alpha M$. Define the cubic
+star moment $P(\F, \Bfam) = \sum_{X \in \Bfam} (|S_X|/M)^3$
+(\lean{FranklHeightSixRestrictions.StarMoment.starCubicMoment}).
+
+Removing the $m$ private base members $X \in \Bfam$ leaves reduced stars
+$S'_X = S_X \setminus \{X\} \subseteq \F \setminus \Bfam$; when $\F$ is
+literally intersection-closed and $\alpha < 1$, its global bottom
+$\bigcap \F \in \F \setminus \Bfam$ lies in no reduced star
+(\lean{FranklHeightSixRestrictions.StarMoment.exists\_bottom\_of\_interClosed},
+\lean{FranklHeightSixRestrictions.StarMoment.exists\_residual\_without\_bottom}),
+tightening the residual fraction from $\rho = 1 - x$ to $\rho = 1 - x - b$.
+
+\begin{theorem}[Explicit finite bounds and sharp third-order upper envelope]\label{thm:starmoment}
+Let $\F$ be a finite nonempty set family and $\Bfam \subseteq \F$ a
+pairwise-incomparable subfamily with $|S_X \cap S_Y| \le 1$ ($X \ne Y$) and
+$|S_X| \le \alpha |\F|$ for all $X \in \Bfam$.
+\begin{enumerate}
+\item If $0 \le \alpha \le 1/8$, then $P(\F, \Bfam) \le \alpha/4 + 2\alpha^2$
+  (\lean{FranklHeightSixRestrictions.StarMoment.cubic\_star\_moment\_two}).
+\item If $0 \le \alpha \le 1/16$, then
+  $P(\F, \Bfam) \le \alpha/4 + \frac{3}{2}\alpha^2 + 28\alpha^3$
+  (\lean{FranklHeightSixRestrictions.StarMoment.cubic\_star\_moment\_sharp\_second}).
+\item Assume moreover that $\F$ is intersection-closed. Then for every
+  $\varepsilon > 0$ there exists $\alpha_0 > 0$ (explicitly
+  $\alpha_0 = \min(1/10{,}000, \varepsilon/25{,}000)$) such that whenever
+  $0 < \alpha \le \alpha_0$,
+  \[
+    \frac{P(\F, \Bfam) - \alpha/4 - \frac{3}{2}\alpha^2}{\alpha^3} \;\le\; -4 + \varepsilon
+  \]
+  (\lean{FranklHeightSixRestrictions.StarMoment.cubic\_star\_moment\_third\_order\_upper}).
+\end{enumerate}
+\end{theorem}
+
+\section{Projective-plane sharpness over $\Pg(2, q)$ (\texttt{ProjectivePlaneSharpness.lean})}\label{sec:pg2}
+
+For every prime $q$, we construct $\Pg(2, q)$ explicitly via normalized
+coordinates \lean{FranklHeightSixRestrictions.ProjectivePlaneSharpness.Proj2}
+over $\Z/q\Z$ of size $q^2 + q + 1$
+(\lean{FranklHeightSixRestrictions.ProjectivePlaneSharpness.card\_proj2}),
+establish unique join/meet via the 3D cross product
+(\lean{FranklHeightSixRestrictions.ProjectivePlaneSharpness.join\_unique}), and
+prove every point bundle has size $q + 1$
+(\lean{FranklHeightSixRestrictions.ProjectivePlaneSharpness.card\_bundle}).
+Defining
+$\F_q = \{\emptyset\} \cup \{\{\ell\}\} \cup \{\mathrm{bundle}(q, p)\}$
+(\lean{FranklHeightSixRestrictions.ProjectivePlaneSharpness.projPlaneFamily})
+and $\Bfam_q = \{\{\ell\}\}$
+(\lean{FranklHeightSixRestrictions.ProjectivePlaneSharpness.projPlaneBases})
+yields a literal intersection-closed family
+(\lean{FranklHeightSixRestrictions.ProjectivePlaneSharpness.projPlaneFamily\_interClosed})
+of size $M_q = 2(q^2 + q + 1) + 1$
+(\lean{FranklHeightSixRestrictions.ProjectivePlaneSharpness.card\_projPlaneFamily})
+with $|S_X| = q + 2$
+(\lean{FranklHeightSixRestrictions.ProjectivePlaneSharpness.occurs\_projPlaneBases})
+and $|S_X \cap S_Y| \le 1$
+(\lean{FranklHeightSixRestrictions.ProjectivePlaneSharpness.projPlaneBases\_star\_inter\_le\_one}).
+
+\begin{theorem}[Exact projective-plane formulas and $-4$ sharpness]\label{thm:pg2}
+For every prime $q$, with $\alpha_q = (q + 2)/(2(q^2 + q + 1) + 1)$
+(\lean{FranklHeightSixRestrictions.ProjectivePlaneSharpness.projAlpha}):
+\begin{align*}
+  \frac{P(\F_q, \Bfam_q) - \alpha_q/4}{\alpha_q^2}
+  &= \frac{12q^3 + 20q^2 + 20q + 7}{8q^3 + 24q^2 + 28q + 24}, \\
+  \frac{P(\F_q, \Bfam_q) - \alpha_q/4 - \frac{3}{2}\alpha_q^2}{\alpha_q^3}
+  &= -\frac{16q^2 + 22q + 29}{4(q + 2)^2}
+\end{align*}
+(\lean{FranklHeightSixRestrictions.ProjectivePlaneSharpness.projPlane\_second\_order\_quotient},
+\lean{FranklHeightSixRestrictions.ProjectivePlaneSharpness.projPlane\_third\_order\_quotient}).
+Consequently, for every $\varepsilon > 0$ and $\alpha_0 > 0$ there exists a
+prime $q$ with $0 < \alpha_q \le \alpha_0$ and
+$-4 < (P(\F_q, \Bfam_q) - \alpha_q/4 - \frac{3}{2}\alpha_q^2)/\alpha_q^3 \le -4 + \varepsilon$
+(\lean{FranklHeightSixRestrictions.ProjectivePlaneSharpness.cubic\_star\_moment\_third\_order\_sharp}).
+\end{theorem}
+
+Theorems~\ref{thm:starmoment} and~\ref{thm:pg2} are bundled in
+\lean{FranklHeightSixRestrictions.frankl\_height\_six\_restrictions\_star\_moment\_headline}.
+
+\section{Architecture and verification summary}\label{sec:verify}
+
+Table~\ref{tab:modules} lists all 18 Lean~4 files under
+\texttt{lean/MathProofs/FranklHeightSixRestrictions/}. Every module compiles
+from an empty output directory with \texttt{-DwarningAsError=true} at
+Lean~4.35.0 and Mathlib \texttt{56a005855}, passes independent kernel replay
+with \texttt{leanchecker} (both per-module and \texttt{--fresh} on the
+umbrella), passes an exhaustive \texttt{Lean.collectAxioms} sweep confirming
+standard axioms \lean{propext}, \lean{Classical.choice}, and \lean{Quot.sound}
+only, and passes full \texttt{import Mathlib} open-namespace clash checks.
+Complete verification commands, exit codes, and verbatim axiom outputs are
+recorded in \texttt{VERIFY-147.md}.
+
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{@{}lrl@{}}
+\toprule
+Module & Lines & Contents \\
+\midrule
+\texttt{VCHeight.lean} & 152 & Union-closed Sauer--Shelah bound and height-$h$ corollary \\
+\texttt{Normalized.lean} & 402 & Shared normalized complement model, \texttt{chainRank}, PR~\#138 bridge \\
+\texttt{UniversalPlane.lean} & 856 & Universal rank-3 plane cap and six-line exterior cover \\
+\texttt{ThreePairPlanes.lean} & 609 & No-cutoff three-distinct-pair-planes union bound \\
+\texttt{PointWitness.lean} & 499 & Deletion dichotomy, point-witness transfer, two-layer excess \\
+\texttt{LinearPropagation.lean} & 332 & Conditional $40n$ propagation ($n \ge 1.8\times 10^6$ and $749{,}620$) \\
+\texttt{PlaneOccupancyCap.lean} & 1,692 & Steps 1--3 strong plane caps ($0.70\,t$, $0.691\,t$, $0.69\,t$) \\
+\texttt{AmbientThirdIntersection.lean} & 1,457 & Ambient third-intersection bounds and long lines ($n \ge 23{,}000$) \\
+\texttt{StarMoment.lean} & 1,585 & Explicit finite bounds and sharp $-4$ third-order upper envelope \\
+\texttt{ProjectivePlaneSharpness.lean} & 700 & $\Pg(2, q)$ family, exact quotients, and $-4$ sharpness along primes \\
+\texttt{MinimumPointSystem.lean} & 1,691 & Fiber bounds, long-line singletons, Jensen tangents, \texttt{RankThreeQuotient} \\
+\texttt{HighMassLines.lean} & 1,687 & Tuple injections, 3 seeded stages, exterior near-cover ($< 2{,}435$) \\
+\texttt{HighMassLowCover.lean} & 2,026 & One-line $0.865n$ cap and two-noncoplanar exclusion \\
+\texttt{HighMassCoplanar.lean} & 1,582 & Coplanar 2/3/4-line exclusions and high-mass bridge $|\F| \le 38n$ \\
+\texttt{ProjectedGeometry.lean} & 1,306 & Projected quotient, Bonferroni ceilings, analytic quartic/cubic cells \\
+\texttt{ProjectedCertificates.lean} & 741 & Kernel \texttt{decide} 11-cell \texttt{PFrac} certificates and cutoff $n < 23{,}000$ \\
+\texttt{Main.lean} & 218 & Bundled cutoff, high-mass, \texttt{IsMinimum}, and star-moment headlines \\
+\texttt{FranklHeightSixRestrictions.lean} & 1 & Umbrella module wired into \texttt{Mathproofs.lean} \\
+\midrule
+Total & 17,536 & Zero \texttt{sorry}, zero \texttt{native\_decide}, standard axioms only \\
+\bottomrule
+\end{tabular}
+\caption{Lean~4 module inventory for \texttt{MathProofs.FranklHeightSixRestrictions}.}\label{tab:modules}
+\end{table}
+
+\end{document}
