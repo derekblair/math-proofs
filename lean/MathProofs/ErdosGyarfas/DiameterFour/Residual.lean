@@ -12,35 +12,36 @@ import MathProofs.ErdosGyarfas.DiameterFour.TwoDegreeFour42
 import MathProofs.ErdosGyarfas.DiameterFour.MixedHub45
 
 /-!
-# The gap cases reduced to their enumeration parts (PR #140)
+# The gap cases discharged (S, T) and reduced to orders 41 and 43 (M) (PR #140)
 
 The dossier settles each gap proposition of `Statements` by written proofs at its top orders and
-by exact C++17 enumeration below them. The written proofs are formalized in `SingleHubFar`,
-`TwoHubs` and `TwoDegreeFour46`, the order-44 cases in `SingleHub44` and `TwoDegreeFour44`, and
-the order-43 and order-42 single-hub cases in `SingleHub43` and `SingleHub42`, with
-kernel-checked certificates.
+by exact C++17 enumeration below them. All written proofs (`SingleHubFar`, `TwoHubs`,
+`TwoDegreeFour46`), all single-hub gap orders 41–44 (`SingleHub41`–`SingleHub44`), all
+two-degree-four gap orders 42 and 44 (`TwoDegreeFour42`, `TwoDegreeFour44`), and mixed-hub
+order 45 (`MixedHub45`) are formalized in Lean with kernel-checked certificates.
 
 **Order bounds, unconditional.** For a graph of diameter at most four,
 
 * one hub, others cubic, no `C₄` and no `C₈`: the hub has eccentricity four and the order is at
-  most `41` (`card_le_41_of_single_hub`; `radius_three`, `SingleHubFar.card_le_44`,
-  `SingleHub44.false_of_44`, `SingleHub43.false_of_43`, `SingleHub42.false_of_42`);
-* two nonadjacent degree-four hubs, others cubic, no `C₄` and no `C₈`: the order is at most `42`
-  (`card_le_42_of_two_degree_four`; it is even, at most `48`, not `48` by `false_of_top_order`,
-  not `46` by `TwoDegreeFour46.false_of_46` and not `44` by `TwoDegreeFour44.false_of_44`);
-* hubs of degrees four and five, others cubic, no `C₈`: the order is at most `45`
-  (`card_le_45_of_mixed`; it is odd, at most `49`, not `49` by `false_of_top_order` and not `47`
-  by `false_of_mixed_47`).
+  most `40` (`card_le_40_of_single_hub`; `radius_three`, `SingleHubFar.card_le_44`,
+  `SingleHub44.false_of_44`, `SingleHub43.false_of_43`, `SingleHub42.false_of_42`,
+  `SingleHub41.false_of_41`);
+* two nonadjacent degree-four hubs, others cubic, no `C₄` and no `C₈`: the order is at most `40`
+  (`card_le_40_of_two_degree_four`; it is even, at most `48`, not `48` by `false_of_top_order`,
+  not `46` by `TwoDegreeFour46.false_of_46`, not `44` by `TwoDegreeFour44.false_of_44`, and not
+  `42` by `TwoDegreeFour42.false_of_42`);
+* hubs of degrees four and five, others cubic, no `C₄` and no `C₈`: the order is at most `43`
+  (`card_le_43_of_mixed`; it is odd, at most `49`, not `49` by `false_of_top_order`, not `47`
+  by `false_of_mixed_47`, and not `45` by `MixedHub45.false_of_45`).
 
-**The gap cases.** Hence each gap proposition follows from its residual part
-(`singleHubGap_of_residual`, `twoDegreeFourGap_of_residual`, `mixedHubGap_of_residual`), the
-single-hub residual part from its order-41 part (`singleHubResidualGap_of_41`,
-`singleHubResidualGap_horiz_of_41`, `singleHubResidualGap_of_42` and
-`singleHubResidualGap_of_43`), the two-degree-four residual part from its order-42 case
-(`twoDegreeFourResidualGap_of_42`), and each headline theorem follows from Theorem 5.1, or just
-its restrictions to the profile, and the residual part (`singleHubTheorem_of_residual41`,
-`singleHubTheorem_of_small_residual41`, `twoDegreeFourTheorem_of_small_residual42` and
-`twoDegreeFourTheorem_of_residual42`).
+**The gap cases.** Both `SingleHubGap` (`singleHubGap`) and `TwoDegreeFourGap`
+(`twoDegreeFourGap`) are proved unconditionally in Lean, so Claims S and T follow directly from
+Theorem 5.1 or its profile restrictions alone (`singleHubTheorem_of_dd`,
+`singleHubTheorem_of_singleHubSmall`, `twoDegreeFourTheorem_of_dd`,
+`twoDegreeFourTheorem_of_small_adj`). For Claim M, `MixedHubResidualGap` reduces to orders `41`
+and `43` (`MixedHubResidualGap43` via `mixedHubResidualGap_of_43`, giving
+`mixedHubTheorem_of_residual43` and `mixedHubTheorem_of_small_residual43`). All earlier bridge
+theorems are preserved unchanged.
 -/
 
 namespace MathProofs.ErdosGyarfas.DiameterFour

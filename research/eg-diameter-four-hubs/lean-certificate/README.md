@@ -1,12 +1,16 @@
-# Lean certificates for the order-42, order-43 and order-44 hub cases
+# Lean certificates for the order-41 through order-45 hub cases
 
-This tool produces the kernel-checked certificates used in Lean for six cases:
-- `TwoDegreeFour44.false_of_44`, replacing the enumeration in `two-degree-four/n44-t0.cpp` and `n44-not0.cpp` (order 42 is not covered);
+This tool produces the kernel-checked certificates used in Lean for ten cases:
+- `TwoDegreeFour44.false_of_44`, replacing the enumeration in `two-degree-four/n44-t0.cpp` and `n44-not0.cpp`;
+- `TwoDegreeFour42.false_of_42`, replacing the enumeration in `two-degree-four/n42-t0.cpp` and `n42-not0.cpp` (completing `TwoDegreeFourGap`);
 - `SingleHub44.false_of_44`, replacing all 297 rows of `single-hub/44.cpp`;
-- `SingleHub43.false_of_43`, replacing the no-far-C6 enumeration in `single-hub/odd.cpp 43` (order 41 is not covered);
+- `SingleHub43.false_of_43`, replacing the no-far-C6 enumeration in `single-hub/odd.cpp 43`;
 - `SingleHubHex42.false_of_42`, replacing the far-C6 enumeration `single-hub/42.cpp 0` at order 42;
 - `SingleHub42F.two_horiz_of_42`, replacing the one-horizontal-edge, two-fold enumeration `single-hub/42.cpp 1` at order 42;
-- `SingleHub42H.false_of_two_horiz_tight`, replacing the two-horizontal-edge, zero-fold enumeration `single-hub/42.cpp 2` at order 42 (together with the two preceding modules, this completes `SingleHub42.false_of_42`).
+- `SingleHub42H.false_of_two_horiz_tight`, replacing the two-horizontal-edge, zero-fold enumeration `single-hub/42.cpp 2` at order 42 (together with the two preceding modules, this completes `SingleHub42.false_of_42`);
+- `SingleHubHex41.false_of_41`, replacing the far-C6 enumeration at order 41;
+- `SingleHub41H.false_of_41`, replacing the two-horizontal-edge, one-fold enumeration at order 41 (together with `SingleHubHex41` and `SingleHubRim`, this completes `SingleHub41.false_of_41` and `SingleHubGap`);
+- `MixedHub45.false_of_45`, replacing the order-45 enumeration `mixed-hubs/n45.cpp`.
 
 **Nothing in this folder is trusted.** `certgen.cpp` is an untrusted oracle. Lean re-checks every certificate:
 - The checker `Completion.check` (in `DiameterFour/Completion.lean`) is evaluated by `decide +kernel`, never `native_decide`.
@@ -64,6 +68,19 @@ With `SHARE_DEGREES=1`, rows at one hub label are emitted together. When identic
 
 `S42H-a1-b1-a2-b2` denotes the full-tree chart with two distinct horizontal edges `(a1, b1)` and `(a2, b2)` outside a far branch and 20 distinct rim slots (`22`–`41`). Under the `1,024` rooted-tree automorphisms preserving branch `C` (`SingleHub42H.Normalize`), the `1,431` pairs of distinct eligible horizontal edges fall into **29** orbits. Across all 29 orbit representatives there are **175** C-rim hub positions and **1,400** rows (odd degrees `5, 7, …, 19`), totalling **2,539,657** search nodes before degree sharing. With `SHARE_DEGREES=1 SHARE_ALL_DEGREES=1`, every one of the 175 hub positions has a hub-independent certificate shared across all eight odd degrees (`175` main certificates and `73` separately checked cut pieces below the 8,000-node limit), in **71** generated modules (`SingleHub42H/Chart*`).
 
+### Universal hub-free certificates (`U-S41Hex`, `U-S41H`, `U-T42`, `U-M45`)
+
+For `SingleHub41`, `TwoDegreeFour42` and `MixedHub45`, `certgen.cpp` searches directly with `ex = []` (no hub degree targets assumed) while forbidding `sat`/`deg` references to any vertex in a set `S` of possible hub positions (`Completion.check_nonhub_set`). A single hub-free certificate then refutes every hub placement inside `S` and every hub degree simultaneously, avoiding per-row blowup:
+
+- **`U-S41Hex`** (`SingleHubHex41`, 5 generated modules): excludes a far `C₆` at order 41 across both fold orbits (`(11, 12)` and `(17, 19)`), covering all 360 placement-and-degree rows in **5 certificates** and **33,206 nodes** (10 cut pieces: fold `(11, 12)` bulk `58` + hub `22` `189`; fold `(17, 19)` bulk `106` + hub `21` `14,552` [3 cut pieces] + hub `34` `18,301` [7 cut pieces]). This overcomes the 615k-node single-row blowup measured by the legacy `S41-17-19` probe below.
+- **`U-S41H`** (`SingleHub41H`, 3 generated modules): covers all **49** feasible two-horizontal-edge, one-fold orbits at order 41 in **5,974 nodes** (0 cut pieces), refuting every C-rim hub position and every even degree `D ∈ {4, 6, …, 20}` simultaneously.
+- **`U-T42`** (`TwoDegreeFour42`, 7 generated modules including `Normalize.lean`): covers all **294** orbits/charts at order 42 in **38,463 nodes** (1 cut piece):
+  - `t = 0` (`CertsT0.lean`): `1` merged-tree chart (`41` nodes) + `11` one-edge-two-fold orbits (`1,953` nodes) + `21` two-edge-zero-fold orbits (`3,159` nodes) = `33` charts, `5,153` nodes;
+  - `t ∈ {1, 2}` merged (`CertsMixed.lean`): `5` charts, `2,953` nodes;
+  - `t = 1` tree (`CertsT1_00.lean`, `CertsT1_01.lean`, `CertsT1.lean`): `181` orbits, `21,382` nodes;
+  - `t = 2` tree (`CertsT2.lean`): `75` orbits, `8,975` nodes.
+- **`U-M45`** (`MixedHub45`, 1 generated module `Certs.lean`): covers all **6** universal order-45 mixed-hub cases (`t = 0`: `9,777` nodes [2 cut pieces]; `t = 1`: `85`; `t = 2` folds `(18, 20)`/`(19, 20)`: `533`/`104`; `t = 3` hubs `{18, 19}`/`{18, 20}`: `200`/`195`), totalling **10,894 nodes** (2 cut pieces).
+
 A certificate is a tree:
 - `split` branches on whether a pair of vertices is an edge;
 - `sat` records that a vertex has all its edges;
@@ -76,9 +93,9 @@ The search is the dossier's branch-and-propagate scheme: degree-forced edges, di
 
 ## Files
 
-- `certgen.cpp`: the generator, sha256 `7c854825d17c85c0aa5c426ee7f109509deced22e8308e48fc473fb21f1e44de`.
+- `certgen.cpp`: the generator, sha256 `063c4c15deb0f3137c5013c73aa23330481cf54fa55490203a9ad144bb1c1549`.
   - `certgen CHART OUTDIR [ROWS_PER_FILE] [PIECE_LIMIT] [VARIANTS]` writes `OUTDIR/Rows00.lean`, `OUTDIR/Rows01.lean`, … and the assembly `OUTDIR/All.lean`, which proves `Chart<CHART>.refuted` for every row.
-  - `CHART` is `A`, `B1h`, `B1s`, `B2s`, `B2c`, `S44-AB`, `S44-AC`, `S44-Cs`, `S44-Cn`, `S44-F`, `S42`, `S42F-t-a-b`, `S42H-a1-b1-a2-b2`, `S43-a-b`, or `S41-u-v` for the order-41 feasibility probe below.
+  - `CHART` is `A`, `B1h`, `B1s`, `B2s`, `B2c`, `S44-AB`, `S44-AC`, `S44-Cs`, `S44-Cn`, `S44-F`, `S42`, `S42F-t-a-b`, `S42H-a1-b1-a2-b2`, `S43-a-b`, `S41-u-v` (legacy feasibility probe), or the universal hub-free generators `U-S41Hex`, `U-S41H`, `U-T42`, `U-M45` (`certgen U-<MODE> OUTDIR [PIECE_LIMIT]`).
   - It prints one line per row to standard error.
   - `PRINT_E=1` also prints the chart's edge list, for comparison with the Lean chart definitions.
   - `SHARE_DEGREES=1` enables the proved degree-sharing output optimization described above (`S42`). `SHARE_ALL_DEGREES=1` additionally reuses a single unmentioned certificate across all degrees of that hub (`S42H`). The older commands are unchanged.
@@ -96,8 +113,7 @@ module uses it. It measures the cost of that case with this search:
 | `17, 19` (the third branch) | `21, 4`; `28, 6` | 615,236 (239 pieces); 455,748 (139 pieces) |
 | `17, 19` | `40, 20` | 7 |
 
-With the fold in the third branch the certificates are far too large for the kernel; that case
-needs a different search or a symmetry argument before it can be formalized.
+With the fold in the third branch, per-row certificates from the legacy search were far too large for the kernel; this was subsequently resolved by the universal hub-free mode `U-S41Hex` above, which refutes all 360 rows of `SingleHubHex41` in 33,206 nodes total.
 
 ## Regenerating
 
@@ -139,6 +155,11 @@ for spec in \
   18_19_18_20 18_19_20_21 18_20_18_21 18_20_19_21; do
   SHARE_DEGREES=1 SHARE_ALL_DEGREES=1 ./certgen S42H-${spec//_/-} $G2/Chart$spec 400 8000 32
 done
+D=../../../../lean/MathProofs/ErdosGyarfas/DiameterFour
+./certgen U-S41Hex $D/SingleHubHex41 4000
+./certgen U-S41H   $D/SingleHub41H   4000
+./certgen U-T42    $D/TwoDegreeFour42 4000
+./certgen U-M45    $D/MixedHub45     4000
 ```
 
-This rewrites all 578 generated modules byte for byte: 19 two-hub modules, 20 order-44 single-hub modules, 250 order-43 modules, 46 order-42 far-`C₆` modules, 172 order-42 one-edge two-fold modules, and 71 order-42 two-edge modules. The search is deterministic; the ten order-44 runs take only a few seconds. The complete proof builds with `lake build MathProofs.ErdosGyarfas.DiameterFour`.
+This rewrites all 594 generated modules byte for byte: 19 order-44 two-hub modules, 20 order-44 single-hub modules, 250 order-43 modules, 46 order-42 far-`C₆` modules, 172 order-42 one-edge two-fold modules, 71 order-42 two-edge modules, 5 order-41 far-`C₆` modules, 3 order-41 two-edge one-fold modules, 7 order-42 two-hub modules (including `Normalize.lean`), and 1 order-45 mixed-hub module. The search is deterministic; the four `U-*` runs together take under 3 seconds. The complete proof builds with `lake build MathProofs.ErdosGyarfas.DiameterFour`.

@@ -71,50 +71,63 @@ The scope document is
     orbit representatives with 1,400 rows (175 hub positions, each sharing one hub-independent
     certificate across all eight odd degrees; 73 cut pieces below 8,000 nodes; 2,539,657 search
     nodes before degree sharing).
+- **Order 41 in S — `SingleHubGap` proved unconditionally** (`SingleHub41.false_of_41`,
+  `card_le_40_of_single_hub`, `singleHubGap`). Using hub-independent universal certificates
+  (`Completion.check_nonhub_set`), `SingleHubHex41` excludes a far C6 across both fold orbits in
+  5 certificates (33,206 nodes, 10 cut pieces, covering all 360 rows), and `SingleHub41H` refutes
+  all 49 feasible two-edge, one-fold orbits (5,974 nodes, no cut pieces). Thus every gap order
+  41–46 of S is now proved in Lean (`singleHub_four_or_eight_of_gt_40`).
+- **Order 42 in T — `TwoDegreeFourGap` proved unconditionally** (`TwoDegreeFour42.false_of_42`,
+  `card_le_40_of_two_degree_four`, `twoDegreeFourGap`). Built on the shared parameterized chart
+  engines `TreeChart` and `MergedChart`, the proof covers `t = 0` (33 orbits/charts, 5,153 nodes),
+  `t ∈ {1, 2}` merged (`b₃ = 1`, 5 charts, 2,953 nodes), `t = 1` tree (181 orbits, 21,382 nodes),
+  and `t = 2` tree (75 orbits, 8,975 nodes) — 294 orbits/charts and 38,463 certificate nodes
+  total (1 cut piece). Thus every nonadjacent-hub gap order 42, 44, 46, 48 of T is now proved in
+  Lean (`twoDegreeFour_four_or_eight_of_gt_40`).
+- **Order 45 in M** (`MixedHub45.false_of_45`, `card_le_43_of_mixed`). Built on `TreeChart`, the
+  proof excludes `b₃ = 1` at `t ∈ {1, 2, 3}` and refutes the six remaining cases (`t = 0, 1, 2, 3`)
+  via 6 universal hub-free certificates (10,894 nodes, 2 cut pieces), tightening Claim M's
+  unconditional order bound (no C4, no C8) from 45 to 43.
 - **The certificates.** The untrusted generator is
   [`certgen.cpp`](../../research/eg-diameter-four-hubs/lean-certificate/certgen.cpp). It
-  regenerates all 578 committed certificate modules byte for byte. The certificates use only
-  `decide +kernel`, never `native_decide`. Order-44 rows and `SingleHub42F` rows use no holes;
-  44 order-43 pieces, 1,051 `SingleHubHex42` pieces (before sharing), and 73 `SingleHub42H`
-  pieces are separately checked and referenced by holes. At order 42, certificates that never
-  mention the hub are shared across degrees via the proved `Completion.check_hub_degree` lemma.
-- **The reduction.** S, T and M each follow from two inputs that Lean does not prove:
-  - Theorem 5.1 of Ducoffe–Dumitru (arXiv:2609.28594v1), parts (1) and (3). Only its
-    restrictions to the three profiles are used: `SingleHubSmall`, `TwoDegreeFourSmall`,
-    `TwoDegreeFourAdjacent` and `MixedHubSmall`. Lean proves each of them from Theorem 5.1.
-  - One residual proposition per claim, the part the dossier settles only by enumeration:
-    - `SingleHubResidualGap41`: a hub of eccentricity four at order 41. It implies
-      `SingleHubResidualGap42Horiz`, `SingleHubResidualGap42NoFarC6`, `SingleHubResidualGap42`,
-      `SingleHubResidualGap43` and `SingleHubResidualGap`
-      (`singleHubResidualGap_horiz_of_41`, `singleHubResidualGap_of_41`, and the earlier chain);
-    - `TwoDegreeFourResidualGap42`: two nonadjacent hubs at order 42. The previous
-      `TwoDegreeFourResidualGap`, at orders 42 and 44, follows from it
-      (`twoDegreeFourResidualGap_of_42`);
-    - `MixedHubResidualGap`: orders 41, 43 and 45.
+  regenerates all 594 committed generated modules byte for byte (578 legacy per-row modules plus
+  16 universal hub-free modules for `SingleHubHex41`, `SingleHub41H`, `TwoDegreeFour42`, and
+  `MixedHub45`). The certificates use only `decide +kernel`, never `native_decide`.
+- **The reduction.** Every gap order in S and T is completely discharged, leaving:
+  - Theorem 5.1 of Ducoffe–Dumitru (arXiv:2609.28594v1), parts (1) and (3), through its four
+    profile restrictions `SingleHubSmall`, `TwoDegreeFourSmall`, `TwoDegreeFourAdjacent` and
+    `MixedHubSmall` (each proved from Theorem 5.1 in Lean);
+  - One remaining residual gap proposition, in Claim M only: `MixedHubResidualGap43` (orders 41
+    and 43). `MixedHubResidualGap` (orders 41, 43 and 45) follows from it
+    (`mixedHubResidualGap_of_43`).
 
-  The Lean theorems are `singleHubTheorem_of_residual41`, `twoDegreeFourTheorem_of_residual42`
-  and `mixedHubTheorem_of_residual`, which use Theorem 5.1. The
-  `singleHubTheorem_of_small_residual41`, `twoDegreeFourTheorem_of_small_residual42` and
-  `mixedHubTheorem_of_small_residual` forms use only the restrictions. Every earlier theorem and
-  proposition remains available with an unchanged statement.
+  The Lean theorems are `singleHubTheorem_of_dd` and `twoDegreeFourTheorem_of_dd` (from Theorem
+  5.1 alone, zero residual gap), `singleHubTheorem_of_singleHubSmall` and
+  `twoDegreeFourTheorem_of_small_adj` (from the restrictions alone), and
+  `mixedHubTheorem_of_residual43` / `mixedHubTheorem_of_small_residual43` (for M with
+  `MixedHubResidualGap43`). Every earlier theorem and proposition remains available with an
+  unchanged statement.
 
 The claims themselves are stated exactly in Lean (`SingleHubTheorem`, `TwoDegreeFourTheorem`,
-`MixedHubTheorem`) but are **not proved there**. Lean uses two inputs it does not prove:
-- Theorem 5.1 is an external computer verification and enters only as a hypothesis.
-- The dossier settles the residual cases by exact C++17 enumerations. These are replayed
-  (`replay.sh`), not formalized.
+`MixedHubTheorem`) but are **not proved unconditionally there**. Lean uses unproved inputs:
+- Theorem 5.1 is an external computer verification and enters only as a hypothesis (for S, T, M).
+- For M at orders 41 and 43 (`MixedHubResidualGap43`), the dossier settles the residual cases by
+  exact C++17 enumerations, which are replayed (`replay.sh`), not formalized.
 
 The Lean proofs use only the axioms `propext`, `Classical.choice` and `Quot.sound`. They have
-no `sorry`, no `admit` and no `native_decide`. The order-42, order-43 and order-44 certificates are checked
-by `decide +kernel`, which the Lean kernel evaluates. The repository's CI builds them through
-`lean/Mathproofs.lean`.
+no `sorry`, no `admit` and no `native_decide`. All certificates are checked by `decide +kernel`,
+which the Lean kernel evaluates. The repository's CI builds them through `lean/Mathproofs.lean`.
 
 The paper makes no claim about the general conjecture and no priority claim.
 
 ## Build
 
-The PDF was built offline with Tectonic 0.17.0 and its cached bundle. No TeX installation was
-used or changed:
+`paper.tex` has been updated to match the complete tranche-6 Lean formalization (`SingleHub41`,
+`TwoDegreeFour42`, `MixedHub45`, unconditional `SingleHubGap` and `TwoDegreeFourGap`, and
+`MixedHubResidualGap43`). The committed `paper.pdf` (24 pages, sha256
+`a21a8b3b98ff240220aa51cb9d4a0c1bae18e94461d22e35f049f716cbbfe382`) is the verified Tectonic 0.17.0
+build from commit `274d17a59` (through `SingleHub42`) and is pending Tectonic regeneration on a
+TeX-equipped machine (no TeX or Tectonic binary is installed on `dominic`):
 
 ```sh
 SOURCE_DATE_EPOCH=1796860800 tectonic --only-cached --untrusted --keep-logs --outdir <dir> paper.tex

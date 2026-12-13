@@ -52,20 +52,40 @@ Umbrella module for the Lean part of `research/eg-diameter-four-hubs/` and of th
 * `DiameterFour.SingleHub42`: one hub of eccentricity four at order `42` forces a `C₄` or a `C₈`
   (`SingleHub42.false_of_42`), combining `SingleHubHex42`, `SingleHubRim`, `SingleHub42F` and
   `SingleHub42H`.
+* `DiameterFour.SingleHubHex41`, `DiameterFour.SingleHub41H`, `DiameterFour.SingleHub41`: one hub
+  of eccentricity four at order `41` forces a `C₄` or a `C₈` (`SingleHub41.false_of_41`).
+  `SingleHubHex41` excludes a far `C₆` via 5 hub-independent merged-tree certificates (33,206
+  nodes, 10 cut pieces, covering all 360 placement-and-degree rows across both fold orbits via
+  `Completion.check_nonhub_set`); `SingleHub41H` excludes two horizontal edges and one fold via 49
+  orbit representatives (5,974 nodes, no cut pieces). Together with `SingleHub42`–`SingleHub44`
+  and `SingleHubFar`, this proves `SingleHubGap` unconditionally (`singleHubGap`).
+* `DiameterFour.TreeChart`, `DiameterFour.MergedChart`: shared parameterized full-tree and
+  merged-tree chart builders and labellings supporting arbitrary degree-excess hubs in layer three,
+  horizontal edges, and rim folds, with hub-free refutation transfers.
+* `DiameterFour.TwoDegreeFour42`: two nonadjacent degree-four hubs at order `42` force a `C₄` or
+  a `C₈` (`TwoDegreeFour42.false_of_42`), with `Basic`, `CaseT0`, `CaseNot0Mixed`, `CaseNot0Tree`,
+  `Normalize`, and `Certs*` (294 orbits/charts, 38,463 certificate nodes, 1 cut piece). Together
+  with `TwoDegreeFour44`, `TwoDegreeFour46` and `TwoHubs`, this proves `TwoDegreeFourGap`
+  unconditionally (`twoDegreeFourGap`).
+* `DiameterFour.MixedHub45`: hubs of degrees four and five at order `45` force a `C₄` or a `C₈`
+  (`MixedHub45.false_of_45`), via six universal hub-free certificates (`MixedHub45.Certs`, 10,894
+  nodes, 2 cut pieces) covering `t ∈ {0, 1, 2, 3}` and excluding `b₃ = 1`.
 * `DiameterFour.SingleHub43`: one hub of eccentricity four at order `43` forces a `C₄` or a `C₈`
   (`SingleHub43.false_of_43`). Three folds are excluded; one horizontal edge and one fold give 54
   labelled charts, with all 3,006 placement-and-degree rows in `SingleHub43.Chart*`.
 * `DiameterFour.Statements`: the three headline theorems, Ducoffe–Dumitru Theorem 5.1 (1) and
   (3) and their restrictions to the three profiles, the finite-order gap cases and their residual
-  parts, including `SingleHubResidualGap41`, `SingleHubResidualGap42Horiz` and
-  `TwoDegreeFourResidualGap42`.
+  parts, including `SingleHubResidualGap41`, `SingleHubResidualGap42Horiz`,
+  `TwoDegreeFourResidualGap42`, and `MixedHubResidualGap43` (orders `41` and `43`).
 * `DiameterFour.Reduction`: each headline theorem from Theorem 5.1 (through its restrictions)
   and its gap proposition (`singleHubTheorem_of`, `twoDegreeFourTheorem_of`,
   `mixedHubTheorem_of`, and the `_of_small` forms).
-* `DiameterFour.Residual`: the unconditional order bounds `41`, `42`, `45`, each gap
-  proposition from its residual part, `SingleHubResidualGap` from its order-41 part,
-  `TwoDegreeFourResidualGap` from its order-42 part, and each headline theorem from Theorem 5.1
-  and the residual part (`singleHubTheorem_of_residual41`,
-  `twoDegreeFourTheorem_of_residual42`, `mixedHubTheorem_of_residual`, and the `_of_small_*`
-  forms).
+* `DiameterFour.Residual`: the unconditional order bounds `40`, `40`, `43`
+  (`card_le_40_of_single_hub`, `card_le_40_of_two_degree_four`, `card_le_43_of_mixed`), the
+  unconditional gap theorems `singleHubGap` and `twoDegreeFourGap`, the headline theorems for S
+  and T from Theorem 5.1 (or its restrictions) alone (`singleHubTheorem_of_dd`,
+  `singleHubTheorem_of_singleHubSmall`, `twoDegreeFourTheorem_of_dd`,
+  `twoDegreeFourTheorem_of_small_adj`), and for M from Theorem 5.1 (or `MixedHubSmall`) plus
+  `MixedHubResidualGap43` (`mixedHubTheorem_of_residual43`, `mixedHubTheorem_of_small_residual43`),
+  retaining all earlier bridge theorems unchanged.
 -/
