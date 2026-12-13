@@ -22,6 +22,7 @@ PR #318, "Strengthen the bounded-range poset balance margin". Branch: `brian/pos
 | 2026-12-11 | `math-formalize13-318` | `2546981be` (Lean sources final as of `285bb452c`; the report commit follows) | **PARTIAL.** Mixed volumes are homogeneous (`mixedVolume_smul`): scaling the two polytopes multiplies `V(K[n − i], L[i])` by `r^{n−i} s^i`. Lean uses this to prove that the centered lower-half hypothesis is equivalent to its restriction `AlexandrovFenchelMixedVolumeInnerLowerUnitVolume` to polytopes of volume one (`alexandrovFenchelMixedVolumeInnerLowerCentered_of_unitVolume`, `AlexandrovFenchelMixedVolumeInnerLowerCentered.unitVolume`). This asserts strictly less: it adds that both polytopes have volume one. `Headline` follows from the volume-one hypothesis (`headline_of_alexandrovFenchelMixedVolumeInnerLowerUnitVolume`). The hypothesis was not discharged. As the increment that needs no mixed volumes, `ACPP/Hyperbolic.lean` proves the algebraic engine of the proof in [CP22]: hyperbolic matrices, with the three equivalent conditions of [CP22, Lem 3.5] and [SvH19, Lem 2.9]; the induction step of the local–global principle [CP22, Thm 3.4] for a vertex whose out-neighbors are sinks; and the two Perron–Frobenius facts that proof cites, which Mathlib does not have. It is not applied to mixed volumes and is on no route to `Headline`: the mixed volume matrix of [CP22, §6.3] and the perturbation and limit of [CP22, §6.5] are not formalized. 60 modules fresh-built and replayed, 256 axiom reports standard only, CI success ×3, paper 39 pages. `Headline` itself is still **not** proved. Report: Part XIII. |
 | 2026-12-11 | `math-formalize14-318` | `9986f963d` (Lean sources final as of `94cbfb5b4`; the report commit follows) | **PARTIAL.** The hypothesis `AlexandrovFenchelMixedVolumeInnerLowerUnitVolume` was neither discharged nor reduced: the restriction that the proof of [CP22] would suggest, to simple polytopes, is justified there only by a perturbation and a limit whose details it omits, which is not formalized, and no other proved reduction was found. As the largest proved increment, three new modules formalize the part of [CP22, §6.2] that concerns faces: the support function (`ACPP/Support.lean`); the face of a face, the faces of strongly isomorphic polytopes ([CP22, Lemma 6.5]), projections, interiors and the existence of facets (`ACPP/Faces.lean`); and, for two polytopes, the mixed volumes through those of their faces ([CP22, Lemma 6.8], `mixedVolume_eq_sum_binomLift`) and the positivity of mixed volumes ([CP22, Lemma 6.3], `mixedVolume_pos_of_stronglyIsomorphic`, by induction on the dimension, not by monotonicity) (`ACPP/MixedVolumeRecursion.lean`). The induction step of Minkowski's theorem is factored into `minkowski_succ_decomposition` to this end; its statement is unchanged. None of this is connected to the inequality: the mixed volume matrix of [CP22, §6.3] is not formalized, so no new Alexandrov–Fenchel case is proved. 63 modules fresh-built and replayed, 305 axiom reports standard only, CI success ×3, paper 43 pages. `Headline` itself is still **not** proved. Report: Part XIV. |
 | 2026-12-12 | `math-formalize15-318` | `2aa1f044e` (Lean sources final; the report commit follows) | **PARTIAL.** The hypothesis `AlexandrovFenchelMixedVolumeInnerLowerUnitVolume` was neither discharged nor reduced: the alternative route of the brief, through the perturbation passage of [CP22, §6.5], yields no smaller gap that is proved (§XIV.11), and no other proved reduction was found. As the largest proved increment, a new module `ACPP/Ridges.lean` formalizes the facts about ridges, the faces shared by two facets, on which the mixed volume matrix of [CP22, §6.3] is indexed: Lemma 6.6 of [CP22], the support of a facet toward a ridge (`support_normalFace_sub_smul`, `support_normalFace_eq_of_mem`); the fact that a ridge lies in exactly two facets, for any polytope with nonempty interior and without simplicity (`exists_second_facet`, `normalFace_eq_or_eq_of_subset_ridge`), which is the index set of the matrix; and that mixed volumes scale as volumes under a linear change of coordinates (`mixedVolume_image`, `mixedVolume_comp_smul_volume`). None of this is connected to the inequality: the matrix itself is not formalized, so no new Alexandrov–Fenchel case is proved. 64 modules fresh-built and replayed, 324 axiom reports standard only, CI success ×3 on the final sources, paper 46 pages. `Headline` itself is still **not** proved. Report: Part XV. |
+| 2026-12-13 | `math-formalize16r-318` | `40e229dd0` (Lean sources final as of `666716c03`; the report commit follows) | **PARTIAL (Lean / mathematical bar: PASS — `Headline` proved unconditionally; sole remaining mechanical step: regenerate `paper.pdf` from updated `paper.tex` on a TeX-equipped host).** Discharges `AlexandrovFenchelMixedVolumeInnerLowerUnitVolume` completely and proves **`PosetSharedMiddle.headline : Headline` unconditionally** via seven new modules (`ACPP/MultiMixedVolume`, `SubspaceMixedVolume`, `FacetSystem`, `FacetRecursion`, `SimplePolytope`, `MixedVolumeMatrix`, `SimpleApproximation`): multi-polytope Minkowski's theorem & multilinear mixed volumes, frame-independent subspace mixed volumes, canonical unit facet normals & H-representations ([CP22, Lemma 6.7]), distinguished-polytope facet recursion & positivity ([CP22, Lemmas 6.3, 6.6, 6.8]) and proved facet-graph connectivity (`facetGraph_connected`), simple polytopes & open support perturbations ([CP22, Lemmas 6.4, 6.5]), the mixed volume matrix & hyperbolicity induction ([CP22, §6.3, Lemmas 6.9–6.14, 6.17, Thm 6.15], feeding `ACPP/Hyperbolic`), and generic H-representation simple refinement with simultaneous Minkowski smoothing (`exists_simple_refinement`, `tendsto_mixedVolume_add_smul`). All 71 modules fresh-built (`-DwarningAsError=true`) and independently replayed with `leanchecker` (exit 0; nonexistent-module control exit 1), 1,219 `#print axioms` reports (and 1,230 environment-wide `collectAxioms` checks) standard axioms `[propext, Classical.choice, Quot.sound]` only, zero forbidden constructs across all 71 files, zero new root or `open PosetSharedMiddle` name clashes across 994 public declarations, CI green (including two complete 71/71 from-scratch CI builds). `paper.tex` updated and all 401 `\lean{...}` names verified against fresh oleans; committed 46-page `paper.pdf` (`9a04ff1a…`) preserved as historical because `dominic` lacks LaTeX/Tectonic and standing rules prohibit unauthorized fresh installs. Report: Part XVI. |
 
 The 2026-12-09 FAIL concerned the state before this lane: three standalone files of scalar binomial lemmas, and no poset statement. Part I supersedes it where they differ. The PR's dated evidence ledger (`README.md`, `VERIFICATION.md`, pinned in `SHA256SUMS`) is left byte for byte. Its line "no new Lean certificate" describes 2026-12-07.
 
@@ -52,6 +53,8 @@ Part XIII supersedes Part XII where they differ. In particular, the remaining ga
 Part XIV supersedes Part XIII where they differ. In particular, the remaining gap of §XIII.11 is unchanged, and §XIV.2 reads [CP22, §6.2] and the end of its §6.5.
 
 Part XV supersedes Part XIV where they differ. In particular, the remaining gap of §XIV.11 is unchanged, §XV.2 reads [CP22, Lemmas 6.6 and 6.8] and §6.3 again, and §XV.6 adds a second declaration-name check, under `open PosetSharedMiddle`, and records a clash that it found and that was removed.
+
+Part XVI supersedes Part XV where they differ. In particular, `AlexandrovFenchelMixedVolumeInnerLowerUnitVolume` is now proved unconditionally, `PosetSharedMiddle.headline : Headline` is proved unconditionally with zero mathematical or Lean gap, and the sole remaining mechanical step is regenerating `paper.pdf` from the updated `paper.tex` on a TeX-equipped host.
 
 # Part I: formalization lane `math-formalize-318` (nibbles), 2026-12-10
 
@@ -9146,3 +9149,287 @@ then `#check @` for all 19 in the same order (`#check @PosetSharedMiddle.mixedVo
 ## Appendix AO: `Neg318o.lean` (SHA-256 `4670ed3fafd385469d0d641f31ad58330c242c9bcea0543f6911741ecbbd3586`)
 
 `Neg318o.lean` is `Neg318n.lean` (Appendix AM) byte for byte; its SHA-256 is that of Appendix AM.
+
+# Part XVI: formalization lane `math-formalize16r-318` (dominic), 2026-12-13
+
+- **Brief.** Tranche 16 resume on `dominic` from PR #318 head `728efcb20` (after GLM weekly cap on 2026-12-12 with no head advance). Merge current `master` if moved, push WIP commits frequently to both `brian/poset-shared-middle-budget-20261207` and `lane/math-verify-318-wip-20261210`, discharge `AlexandrovFenchelMixedVolumeInnerLowerUnitVolume` (or prove the largest increment toward it: multi-polytope mixed volumes, distinguished-polytope CP22 Lemma 6.8, mixed volume matrix CP22 §6.3 + Lemmas 6.9–6.14, proved facet-graph connectivity for Lemma 6.12, planar case Lemma 6.17, and simple-to-general passage), keep the open-namespace name-clash check from Part XV, update the paper preprint and `CONTENTS.md`, and append this Part with verdict, commands, exit codes, and axiom output. Never weaken `Headline` or any earlier hypothesis; never merge, un-draft, or comment on PR #318.
+- **Start.** PR #318 at `728efcb20` (Part XV's report commit), OPEN, draft, MERGEABLE. `origin/master` was `07cd3e281292b9e13387a5982d4298a4bdfb8d5c`, already an ancestor of `HEAD` (§XVI.1). The committed paper had 46 pages (`paper.pdf` SHA-256 `9a04ff1a078e6081deeef592e9daf61c72d58c513556a39e03af3827586f7855`).
+- **Lane commits.**
+  - `204a6b2a0`: adds `ACPP/MultiMixedVolume.lean` (multi-polytope Minkowski's theorem, polarization, multilinear symmetric `multiMixedVolume`, and exact agreement with two-polytope `mixedVolume`).
+  - `ea709bf13`: adds `ACPP/SubspaceMixedVolume.lean` (orthonormal frames, frame-independent `subspaceVolume` and `subspaceMixedVolume`, unit-normal pyramid volumes) and `ACPP/FacetSystem.lean` (`IsFullPolytopeIn`, `MemRelInt`, `facetNormals`, [CP22, Lemma 6.7], Minkowski–Weyl H-representation).
+  - `50aa71576`: adds `ACPP/FacetRecursion.lean` (dihedral angles, `ridgeNormal`, [CP22, Lemma 6.6], ridge–facet bijection, distinguished-polytope [CP22, Lemma 6.8], multi-polytope [CP22, Lemma 6.3], and proved facet-graph connectivity `facetGraph_connected`).
+  - `0a96b7679`: adds `ACPP/SimplePolytope.lean` (`IsSimpleIn`, Krein–Milman extreme-point description, planar simplicity, [CP22, Lemma 6.5] `IsSimpleIn.facet`, and [CP22, Lemma 6.4] `exists_stronglyIsomorphicIn_support_add`).
+  - `ce620a0ae`: adds `ACPP/MixedVolumeMatrix.lean` (`mixedVolumeMatrix`, [CP22, Lemmas 6.9–6.14 and 6.17], [CP22, Thm 6.15] `isHyperbolic_mixedVolumeMatrix`, and Alexandrov–Fenchel for simple strongly isomorphic polytopes `alexandrovFenchel_simple`, `mixedVolume_mul_le_sq_of_simple`).
+  - `666716c03`: adds `ACPP/SimpleApproximation.lean` (facet-span duality `span_faceFacets_eq_orth`, generic H-representation simple refinement `exists_simple_refinement`, simultaneous Minkowski smoothing `K + t • S`, `L + t • S` with polynomial right-continuity `tendsto_mixedVolume_add_smul`, general Alexandrov–Fenchel `mixedVolume_mul_le_sq_of_stronglyIsomorphic_centered`, and unconditional `alexandrovFenchelMixedVolumeInnerLowerUnitVolume`); wires `Main.lean` to prove unconditional `PosetSharedMiddle.headline : Headline` (plus all 12 intermediate unconditional theorems); cleans two comment words (`admits` → `has`) and four `abel` info lines in `SubspaceMixedVolume.lean` and `FacetRecursion.lean`. **The Lean sources are final as of `666716c03`.**
+  - `40e229dd0`: updates `preprints/poset-shared-middle-budget/paper.tex`, adds `preprints/poset-shared-middle-budget/README.md` (historical PDF notice), and updates `lean/docs/poset-shared-middle-budget.md` and `CONTENTS.md`. No Lean source changes.
+  - A final commit appends this Part XVI and its verdict-history row to `VERIFY-318.md`, with no Lean or paper source changes.
+- **Toolchain.** Unchanged: Lean 4.35.0 (`leanprover/lean4:v4.35.0`, commit `eb6cafb7290e8bd5f2937522d8d804f58f02bafc`), Mathlib `56a005855ea17e0b0958f73ec801ae140b0a1679` as pinned in `lean/lake-manifest.json`. Nothing was installed or removed on `dominic`. All build caches and fresh oleans lived on the workshop volume (`/root/projects/math/scratch/verify-318-cache/`); every build/replay invocation ran strictly sequentially (`nice -n 10`, pinned to idle cores `taskset -c 12-15`) with an automated 105 GiB disk-free guard on both `/` (~120 GiB free throughout) and `/mnt/HC_Volume_107098187` (~546–558 GiB free throughout).
+
+## Verdict: PARTIAL (Lean / mathematical bar: **PASS** — `Headline` proved unconditionally; sole remaining mechanical step: regenerate `paper.pdf` from updated `paper.tex` on a TeX-equipped host)
+
+**Mathematical and Lean formalization status: COMPLETE (`PASS`).** The previously remaining hypothesis `AlexandrovFenchelMixedVolumeInnerLowerUnitVolume` is **discharged completely**, and **`PosetSharedMiddle.headline : Headline`** is proved **unconditionally** in Lean 4 with only the standard axioms `[propext, Classical.choice, Quot.sound]`, zero `sorry`/`admit`/`native_decide`/custom axioms, 71/71 modules fresh-built with `-DwarningAsError=true` and independently replayed by `leanchecker`, zero new root or `open PosetSharedMiddle` name clashes, and green CI.
+
+**Why the overall tranche verdict is recorded as `PARTIAL` rather than unconditional `PASS`:** Requirement 3 of the brief asks that the committed preprint **PDF** claim exactly what Lean proves. While `preprints/poset-shared-middle-budget/paper.tex` is fully updated (pure ASCII, clean TeX lint, all 401 `\lean{...}` identifiers verified against the fresh oleans), `dominic` has only bare `texlive-base`/`texlive-binaries` (`pdftex`/`xetex`/`luatex` plain TeX) and lacks `pdflatex`, `latex.ltx`, `article.cls`, `tectonic`, and any TeX Docker image, while standing fleet rules prohibit unauthorized fresh software installs. Following `math-proofs` precedent (`CONTENTS.md`, `preprints/erdos-straus-identity-217mod264-October-3-2026/README.md`), the 46-page tranche-15 `paper.pdf` (`9a04ff1a...`) is preserved intact and clearly marked historical in `CONTENTS.md` and `preprints/poset-shared-middle-budget/README.md` pending a single offline Tectonic rebuild on a TeX-equipped host (`SOURCE_DATE_EPOCH=1796860800 tectonic --only-cached --untrusted --keep-logs paper.tex`). Zero mathematical or Lean work remains.
+
+**Proved in Lean in Tranche 16** (namespace `PosetSharedMiddle`, 248 new public declarations across 7 new modules + `Main.lean`), all with standard axioms only:
+
+| Statement | Lean | Content |
+|---|---|---|
+| Minkowski's theorem for `n` polytopes | `minkowski_volume_finsetSum_smul`, `multiMixedVolume`, `multiForm_polarize`, `multiMixedVolume_eq_mixedVolume` | Multilinear symmetric `multiMixedVolume` on `n` polytopes in `ℝⁿ`, matching two-polytope `mixedVolume` identically |
+| Orthonormal frames & subspace mixed volumes | `OrthonormalFrame`, `exists_orthonormalFrame`, `subspaceVolume`, `subspaceMixedVolume`, `subspaceVolume_pyramid_unit` | Frame-independent `m`-dimensional volume and mixed volume on any `m`-dimensional subspace `W ≤ ℝⁿ` (`|det T| = 1` for orthogonal frame changes) |
+| Facet system, [CP22, Lemma 6.7] & H-representation | `IsFullPolytopeIn`, `MemRelInt`, `facetNormals`, `subspaceVolume_eq_sum_facets`, `mem_iff_forall_facetNormals` | Canonical unit facet normals in `W`, facet volume identity, and Minkowski–Weyl half-space representation |
+| [CP22, Lemma 6.6], ridge bijection, [CP22, Lemmas 6.8 & 6.3] & facet-graph connectivity | `support_normalFace_ridgeNormal`, `facetNormals_facet_eq_image_ridgeNormal`, `subspaceMixedVolume_eq_sum_facets`, `subspaceMixedVolume_pos_of_stronglyIsomorphicIn`, `facetGraph_connected` | Exact trigonometric ridge support formula, distinguished-polytope facet recursion for `m` distinct polytopes, strict positivity, and proved connectivity of the facet graph |
+| Simple polytopes, [CP22, Lemmas 6.5 & 6.4] | `IsSimpleIn`, `isSimpleIn_two`, `IsSimpleIn.facet`, `exists_stronglyIsomorphicIn_support_add` | Every polygon is simple, every facet of a simple polytope is simple, and small arbitrary support-vector perturbations stay in the strong-isomorphism class |
+| Mixed volume matrix, [CP22, Lemmas 6.9–6.14, 6.17 & Thm 6.15] | `mixedVolumeMatrix`, `mixedVolumeMatrix_mulVec_suppVec`, `bform_mixedVolumeMatrix_suppVec`, `ridgePullback`, `mixedVolumeMatrix_inh`, `mixedVolumeMatrix_pullEq`, `mixedVolumeMatrix_pos_vec`, `mixedVolumeMatrix_irreducible`, `isHyperbolic_mixedVolumeMatrix_two`, `isHyperbolic_mixedVolumeMatrix`, `alexandrovFenchel_simple`, `mixedVolume_mul_le_sq_of_simple` | Full combinatorial-atlas induction feeding `ACPP/Hyperbolic.lean`'s `isHyperbolic_of_inh_pull_irreducible` to prove Alexandrov–Fenchel for simple strongly isomorphic polytopes |
+| Simple refinement, Minkowski smoothing & discharge of AF | `span_faceFacets_eq_orth`, `exists_simple_refinement`, `multiMixedVolume_add_smul_poly`, `tendsto_mixedVolume_add_smul`, `mixedVolume_mul_le_sq_of_stronglyIsomorphic_centered`, `alexandrovFenchelMixedVolumeInnerLowerUnitVolume` | Generic H-representation perturbation constructs a centered simple refinement `S` of `K`; simultaneous smoothing `K + t • S`, `L + t • S` (both strongly isomorphic to simple `S` for `t > 0`) transfers Alexandrov–Fenchel as `t → 0⁺`, discharging the Part XIII–XV hypothesis |
+| **Unconditional Headline & full chain** | `headline`, `acppParametric`, `citedInputs`, `acppLemma23`, `bftCaseB`, `ksPacking`, `kahnLinial`, `ksLogConcave`, `alexandrovFenchelStronglyIsomorphic`, `alexandrovFenchelStronglyIsomorphicInner`, `alexandrovFenchelMixedVolumeInner`, `alexandrovFenchelMixedVolumeInnerLower`, `alexandrovFenchelMixedVolumeInnerLowerCentered` | Unconditional proof of `Headline`: for every `D ≥ 4` and every finite non-chain poset of range at most `D`, `δ(P) > (5 − √5)/10 + 1/(12 F(D))` |
+
+`Statement.lean` and `ACPP/MixedVolume.lean` (and every earlier hypothesis and conditional theorem) have **zero diff** against `728efcb20`: `git diff 728efcb20..666716c03 -- lean/MathProofs/PosetSharedMiddle/Statement.lean lean/MathProofs/PosetSharedMiddle/ACPP/MixedVolume.lean` is empty. No lakefile, toolchain, manifest, or workflow file changed.
+
+## XVI.1 `master` and branch synchronization
+
+`git fetch origin` confirmed `origin/master = 07cd3e281292b9e13387a5982d4298a4bdfb8d5c` and `git merge-base HEAD origin/master = 07cd3e281292b9e13387a5982d4298a4bdfb8d5c`, so `master` did not move and is an ancestor of `HEAD`. Every milestone commit (`204a6b2a0`, `ea709bf13`, `50aa71576`, `0a96b7679`, `ce620a0ae`, `666716c03`, `40e229dd0`, and this report commit) was pushed as a fast-forward to both `brian/poset-shared-middle-budget-20261207` and `lane/math-verify-318-wip-20261210`. PR #318 remains OPEN, draft, and MERGEABLE, and was not merged, un-drafted, or commented on.
+
+## XVI.2 Source transcription
+
+All definitions and lemmas of [CP22, §§6.1–6.6] were collated against rendered page images (`p-17.png` through `p-26.png`, 150 dpi via `pdftoppm`) of [CP22] (arXiv:2203.01533v1, SHA-256 `0a72f940f33f0812758568fc46361d6f7d1edb54ad43cdf1031caee4ef502921`):
+
+- **Mixed volume matrix normalization ([CP22, pp. 20–23]).** Verified exact factorial scaling: for `m = k + 2`, `M_uv = k! csc θ_uv V(F₁^⟨uv⟩, …, F_k^⟨uv⟩)` for ridge pairs `(u, v)`, `M_uu = -k! ∑_{w ~ u} cot θ_uw V(F₁^⟨uw⟩, …, F_k^⟨uw⟩)`, yielding `(M h_A)_u = (k + 1)! V(F_A^⟨u⟩, F₁^⟨u⟩, …, F_k^⟨u⟩)` (Lemma 6.9) and `⟨h_A, M h_B⟩ = (k + 2)! V(A, B, P₁, …, P_k)` (Lemma 6.9 / (6.10)).
+- **Facet-graph connectivity ([CP22, Lemma 6.12, p. 22]).** [CP22] asserts connectivity of the facet graph without proof ("G is the facet graph of every polytope A ∈ A, and thus connected"). Here it is proved outright in `ACPP/FacetRecursion.lean` (`facetGraph_connected`) for every full `m`-dimensional polytope (`m ≥ 2`) without assuming simplicity, using generic radial projection of a line segment between two facet interiors avoiding all subspaces spanned by faces of dimension at most `m − 3` and the origin.
+- **Simple-to-general passage ([CP22, §6.5, p. 24]).** [CP22] omits details ("We omit the details"). Here `ACPP/SimpleApproximation.lean` gives a complete self-contained proof without multi-step face truncation: one generic H-representation perturbation of `K` produces a centered simple refinement `S` (`exists_simple_refinement`), and simultaneous Minkowski smoothing `K_t = K + t • S`, `L_t = L + t • S` places both bodies inside the simple strong-isomorphism class of `S` for all `t > 0`, allowing `alexandrovFenchel_simple` and right-continuity as `t → 0⁺` (`tendsto_mixedVolume_add_smul`).
+
+## XVI.3 Proof architecture
+
+Seven new Lean modules (9,178 lines total) plus `Main.lean` (391 lines):
+
+| File | Lines | SHA-256 |
+|---|---:|---|
+| `lean/MathProofs/PosetSharedMiddle/ACPP/MultiMixedVolume.lean` | 1442 | `14cdac27c9a7db632f5fc59eb41e7030e2146aed247c11fec4bd1ce1000bfed8` |
+| `lean/MathProofs/PosetSharedMiddle/ACPP/SubspaceMixedVolume.lean` | 733 | `39f8035e07447e73d53c78b40478b48efa6c04247d6c8f5a1cf0a5f8fe46f788` |
+| `lean/MathProofs/PosetSharedMiddle/ACPP/FacetSystem.lean` | 1110 | `5cdfe005ed02e713a89807254654a7fe09f1217f5f4b4e5b76f4c184cf5ef8f3` |
+| `lean/MathProofs/PosetSharedMiddle/ACPP/FacetRecursion.lean` | 1778 | `76603e57d6061ea28b778be420eb1606aae451f4af5f1df58c34e4ba1647e822` |
+| `lean/MathProofs/PosetSharedMiddle/ACPP/SimplePolytope.lean` | 1326 | `f094ffdd3ac6186fb5ab4bffa9ffee26e1fc516cf9bef442593e17c3eb9c4105` |
+| `lean/MathProofs/PosetSharedMiddle/ACPP/MixedVolumeMatrix.lean` | 1172 | `fbfc33cd37661dc8324c249670fddeb91664a6e0bedf2718958f0beca5515eb7` |
+| `lean/MathProofs/PosetSharedMiddle/ACPP/SimpleApproximation.lean` | 1617 | `3d2b6e79e553548315df6491fd7d34f649c7fcea09f10763121522c23c7bf3fd` |
+| `lean/MathProofs/PosetSharedMiddle/Main.lean` | 391 | `8df181dfa1a02bb3a574c29f1e0186cd20e9c4e20519d525d102413849b99f4d` |
+
+1. **`ACPP/MultiMixedVolume.lean`** (44 public declarations): generalizes the centered pyramid decomposition to finite Minkowski sums `∑ k, a k • P k`, proving `minkowski_volume_finsetSum_smul` and extracting the unique symmetric multilinear `multiMixedVolume` via polarization (`multiForm_polarize`, `multiForm_coeff_eq_of_eq`), proving symmetry, translation invariance, `|det F|` scaling, multilinearity, and `multiMixedVolume_eq_mixedVolume`.
+2. **`ACPP/SubspaceMixedVolume.lean`** (58 public declarations): defines `OrthonormalFrame W`, proves `exists_orthonormalFrame` via Gram–Schmidt, defines frame-independent `subspaceVolume` and `subspaceMixedVolume` (showing `|det changeEquiv| = 1`), and proves `subspaceVolume_pyramid_unit`.
+3. **`ACPP/FacetSystem.lean`** (36 public declarations): defines `IsFullPolytopeIn`, `facetSubspace`, `StronglyIsomorphicIn`, `MemRelInt`, and `facetNormals`, proving [CP22, Lemma 6.7] (`subspaceVolume_eq_sum_facets`) and the Minkowski–Weyl H-representation (`mem_iff_forall_facetNormals`).
+4. **`ACPP/FacetRecursion.lean`** (40 public declarations): defines dihedral trigonometric quantities and `ridgeNormal`, proves [CP22, Lemma 6.6] (`support_normalFace_ridgeNormal`), the exact ridge–facet bijection (`facetNormals_facet_eq_image_ridgeNormal`, `injOn_ridgeNormal`), [CP22, Lemma 6.8] with a distinguished polytope (`subspaceMixedVolume_eq_sum_facets`, `subspaceMixedVolume_eq_sum_ridges`), [CP22, Lemma 6.3] (`subspaceMixedVolume_pos_of_stronglyIsomorphicIn`), and facet-graph connectivity (`facetGraph_connected`).
+5. **`ACPP/SimplePolytope.lean`** (16 public declarations): defines `activeFacets` and `IsSimpleIn`, derives vertex-span and Krein–Milman properties (`convexHull_extremePoints_of_isPolytope`, `span_activeFacets_eq`, `le_card_activeFacets_of_mem_extremePoints`), proves `isSimpleIn_two`, [CP22, Lemma 6.5] (`IsSimpleIn.facet`), and [CP22, Lemma 6.4] (`exists_stronglyIsomorphicIn_support_add`).
+6. **`ACPP/MixedVolumeMatrix.lean`** (28 public declarations): defines `FacetIdx`, `suppVec`, `mixedVolumeMatrix`, and `ridgePullback`, proves [CP22, Lemmas 6.9–6.14] (`mixedVolumeMatrix_mulVec_suppVec`, `bform_mixedVolumeMatrix_suppVec`, `mixedVolumeMatrix_inh`, `mixedVolumeMatrix_pullEq`, `mixedVolumeMatrix_pos_vec`, `mixedVolumeMatrix_irreducible`) and [CP22, Lemma 6.17] (`isHyperbolic_mixedVolumeMatrix_two`), applies `isHyperbolic_of_inh_pull_irreducible` from `ACPP/Hyperbolic.lean` to prove [CP22, Thm 6.15] (`isHyperbolic_mixedVolumeMatrix`), and deduces `alexandrovFenchel_simple` and `mixedVolume_mul_le_sq_of_simple`.
+7. **`ACPP/SimpleApproximation.lean`** (13 public declarations): proves facet-span duality (`span_faceFacets_eq_orth`), constructs a centered simple refinement `S` of any centered polytope `K` via a generic H-representation perturbation avoiding finitely many overdetermined `(n + 1)`-facet hyperplanes (`exists_simple_refinement`), proves multilinear polynomial expansion (`multiMixedVolume_add_smul_poly`) and right-continuity (`tendsto_mixedVolume_add_smul`), applies `alexandrovFenchel_simple` to `(K + t • S, L + t • S)` and passes `t → 0⁺` to prove `mixedVolume_mul_le_sq_of_stronglyIsomorphic_centered` and `alexandrovFenchelMixedVolumeInnerLowerUnitVolume`.
+8. **`Main.lean`** (13 new unconditional theorems): wires all 7 new modules and proves `headline : Headline` together with every intermediate unconditional theorem, keeping all 14 earlier conditional `headline_of_*` theorems intact.
+
+## XVI.4 Fresh build and independent kernel replay
+
+All 71 modules of the `PosetSharedMiddle` + `PosetPairShuffle` import closure were compiled from `666716c03` (same Lean sources as `40e229dd0`) into a new empty directory `/root/projects/math/scratch/verify-318-cache/fresh16/` using:
+
+```
+$ taskset -c 12-15 nice -n 10 env LEAN_PATH=<toolchain>:<Mathlib pkgs>:<fresh16> \
+    lean -DwarningAsError=true -R . -o <fresh16>/<module>.olean -i <fresh16>/<module>.ilean <source>.lean
+```
+
+Fresh build ran `2026-12-13T02:44:16Z` → `2026-12-13T02:49:32Z` (max RSS `3794868` KB = `3.62` GB); all 71 modules exited 0 with zero warnings, zero errors, and zero unexpected info lines (only `PosetPairShuffle.lean` prints its two expected standard-axiom info lines). Independent `leanchecker` replay ran `2026-12-13T02:49:54Z` → `2026-12-13T02:54:49Z` (max RSS `3346636` KB = `3.19` GB); all 71 modules exited 0. The nonexistent-module control `leanchecker MathProofs.PosetSharedMiddle.NoSuchModule` exited `1` with `Could not find any oleans for: MathProofs.PosetSharedMiddle.NoSuchModule`.
+
+| Module | B exit | R exit | B wall | R wall | B RSS (KB) | R RSS (KB) |
+|---|---:|---:|---:|---:|---:|---:|
+| `PosetPairShuffle` | 0 | 0 | 32.52 | 4.98 | 3411640 | 2978640 |
+| `ACPP/AlexandrovFenchel` | 0 | 0 | 4.67 | 4.10 | 2957276 | 2596616 |
+| `ACPP/Cavalieri` | 0 | 0 | 2.65 | 4.16 | 2970228 | 2598936 |
+| `ACPP/ChainVolume` | 0 | 0 | 3.48 | 3.68 | 3009240 | 2617848 |
+| `ACPP/Hyperbolic` | 0 | 0 | 5.81 | 4.88 | 3193288 | 2727812 |
+| `ACPP/ListExt` | 0 | 0 | 1.97 | 3.21 | 1776584 | 1479072 |
+| `ACPP/LogConcave` | 0 | 0 | 2.40 | 3.62 | 1955648 | 1621116 |
+| `ACPP/OrderSlice` | 0 | 0 | 2.33 | 3.98 | 2251924 | 1893732 |
+| `ACPP/Packed` | 0 | 0 | 7.83 | 3.90 | 2460396 | 2075260 |
+| `ACPP/PrekopaLeindler` | 0 | 0 | 4.08 | 4.24 | 3062152 | 2677416 |
+| `ACPP/Subdivision` | 0 | 0 | 2.70 | 4.14 | 2459276 | 2104912 |
+| `Statement` | 0 | 0 | 1.79 | 3.58 | 2181308 | 1855328 |
+| `ACPP/Fishburn` | 0 | 0 | 3.06 | 4.28 | 2363136 | 1979804 |
+| `ACPP/CaseBIneq` | 0 | 0 | 5.88 | 4.81 | 2873064 | 2420476 |
+| `ACPP/PackedMono` | 0 | 0 | 7.43 | 4.44 | 2952784 | 2436896 |
+| `ACPP/PackingSeq` | 0 | 0 | 4.56 | 4.44 | 2451296 | 2055140 |
+| `ACPP/BrunnMinkowski` | 0 | 0 | 4.36 | 4.35 | 3085340 | 2671240 |
+| `ACPP/StronglyIsomorphic` | 0 | 0 | 3.51 | 4.50 | 3025760 | 2615552 |
+| `ACPP/LinExtList` | 0 | 0 | 2.02 | 3.54 | 2183800 | 1867232 |
+| `Binomial` | 0 | 0 | 2.65 | 3.73 | 2269404 | 1913624 |
+| `Extension` | 0 | 0 | 2.58 | 3.78 | 3413072 | 2984856 |
+| `ACPP/Positions` | 0 | 0 | 2.26 | 3.33 | 2349272 | 1983232 |
+| `ACPP/KahnLinialSeq` | 0 | 0 | 3.16 | 3.38 | 2535920 | 2176988 |
+| `ACPP/MinkowskiQuadratic` | 0 | 0 | 5.20 | 4.27 | 3126940 | 2710988 |
+| `ACPP/PolytopeFace` | 0 | 0 | 4.25 | 4.43 | 3009600 | 2630932 |
+| `Margin` | 0 | 0 | 2.57 | 3.27 | 2233392 | 1912772 |
+| `Imposed` | 0 | 0 | 3.38 | 4.19 | 3385828 | 2987252 |
+| `ACPP/Pyramid` | 0 | 0 | 4.87 | 4.28 | 3193928 | 2795992 |
+| `Balance` | 0 | 0 | 3.48 | 3.88 | 3389560 | 2987464 |
+| `Chain` | 0 | 0 | 3.94 | 3.88 | 3397372 | 2993724 |
+| `ACPP/Faces` | 0 | 0 | 4.02 | 4.02 | 3257524 | 2797184 |
+| `ACPP/Support` | 0 | 0 | 1.99 | 3.69 | 3175072 | 2784544 |
+| `ACPP/Expect` | 0 | 0 | 2.63 | 3.81 | 3439548 | 2987920 |
+| `FirstVertex` | 0 | 0 | 3.35 | 3.84 | 3393360 | 2987564 |
+| `MarkedPath` | 0 | 0 | 3.10 | 3.86 | 3410428 | 2988328 |
+| `SharedMiddle` | 0 | 0 | 2.20 | 3.78 | 3401880 | 2988132 |
+| `ACPP/MixedVolume` | 0 | 0 | 6.11 | 4.11 | 3273588 | 2799864 |
+| `ACPP/Defs` | 0 | 0 | 3.67 | 3.80 | 3405452 | 3007052 |
+| `ACPP/Swap` | 0 | 0 | 4.34 | 3.90 | 3418636 | 2990672 |
+| `ACPP/MixedVolumeRecursion` | 0 | 0 | 4.06 | 3.79 | 3182600 | 2800424 |
+| `ACPP/Ridges` | 0 | 0 | 10.25 | 6.34 | 3472132 | 2982468 |
+| `ACPP/CrossProduct` | 0 | 0 | 3.06 | 3.74 | 3453424 | 3018360 |
+| `ACPP/CaseA` | 0 | 0 | 4.17 | 3.87 | 3425940 | 3012424 |
+| `ACPP/CaseD` | 0 | 0 | 8.61 | 4.07 | 3591340 | 3113864 |
+| `ACPP/Component` | 0 | 0 | 4.43 | 3.79 | 3439828 | 3012904 |
+| `ACPP/Dual` | 0 | 0 | 3.86 | 3.73 | 3419568 | 3010128 |
+| `ACPP/Promotion` | 0 | 0 | 3.89 | 3.88 | 3399448 | 2993516 |
+| `ACPP/Shift` | 0 | 0 | 3.71 | 3.84 | 3396536 | 2995360 |
+| `ACPP/MultiMixedVolume` | 0 | 0 | 6.24 | 3.87 | 3312228 | 2806124 |
+| `ACPP/CaseC` | 0 | 0 | 5.68 | 3.85 | 3568928 | 3114420 |
+| `ACPP/CaseDIneq` | 0 | 0 | 6.44 | 4.96 | 3654524 | 3107544 |
+| `ACPP/Structure` | 0 | 0 | 3.68 | 5.04 | 3553852 | 3098920 |
+| `ACPP/PairSeq` | 0 | 0 | 4.38 | 5.04 | 3446960 | 2992456 |
+| `ACPP/SubspaceMixedVolume` | 0 | 0 | 5.03 | 5.09 | 3237468 | 2805228 |
+| `ACPP/ChooseTriple` | 0 | 0 | 4.80 | 5.23 | 3540980 | 3103544 |
+| `ACPP/KSSeq` | 0 | 0 | 3.20 | 4.86 | 3400844 | 3010060 |
+| `ACPP/Lemma23` | 0 | 0 | 4.03 | 5.06 | 3418660 | 2999912 |
+| `ACPP/SliceVolume` | 0 | 0 | 5.08 | 4.74 | 3576812 | 3112840 |
+| `ACPP/FacetSystem` | 0 | 0 | 5.08 | 4.94 | 3325856 | 2809664 |
+| `ACPP/Displacement` | 0 | 0 | 5.42 | 5.27 | 3656948 | 3111720 |
+| `ACPP/CaseB` | 0 | 0 | 4.80 | 4.09 | 3537412 | 3103360 |
+| `ACPP/KahnLinial` | 0 | 0 | 3.48 | 3.69 | 3414556 | 3013632 |
+| `ACPP/Packing` | 0 | 0 | 3.46 | 3.75 | 3501860 | 3101280 |
+| `ACPP/SlicePolytope` | 0 | 0 | 4.64 | 3.97 | 3552060 | 3116808 |
+| `ACPP/FacetRecursion` | 0 | 0 | 9.27 | 4.29 | 3385880 | 2814156 |
+| `ACPP/Theorem13` | 0 | 0 | 3.96 | 3.71 | 3519488 | 3106536 |
+| `ACPP/KahnSaks` | 0 | 0 | 4.16 | 3.88 | 3575364 | 3146764 |
+| `ACPP/SimplePolytope` | 0 | 0 | 8.92 | 3.91 | 3332236 | 2823272 |
+| `ACPP/MixedVolumeMatrix` | 0 | 0 | 6.57 | 4.09 | 3452692 | 2921220 |
+| `ACPP/SimpleApproximation` | 0 | 0 | 19.09 | 4.35 | 3632452 | 2941668 |
+| `Main` | 0 | 0 | 2.35 | 3.75 | 3794868 | 3346636 |
+
+## XVI.5 Axiom audit
+
+Two complementary audits ran against the fresh `fresh16/` oleans:
+
+1. **Environment-wide `Lean.collectAxioms` sweep** (`ExtractDecls16.lean`, exit 0, 3.22 s, 4,135,288 KB): inspected all **1,230** public non-internal declarations across all 71 modules (`MathProofs.PosetSharedMiddle.*` and `MathProofs.PosetPairShuffle`). Non-standard axioms found: **0**.
+2. **Explicit `#print axioms` driver `Audit318p.lean`** (1,496 lines, SHA-256 `0814f3fb23ad173d876c5138a3644ccb82b238227aa58a7a09cfae4c77af481f`, exit 0, 2.85 s, 3,834,632 KB, output SHA-256 `212542cd784ced1229d3fefaa4fbea3d01097e12993f075f5100ce08e4ea0e66`): ran `#print axioms` on all **1,219** public `theorem`/`def` declarations across all 71 modules (covering all 324 prior declarations plus all 248 new Tranche 16 declarations) and `#check @` on all new declarations. Every single one of the 1,219 `#print axioms` reports contains only subsets of `{propext, Classical.choice, Quot.sound}` (or no axioms).
+
+Key unconditional headline and Alexandrov–Fenchel axiom reports from `Audit318p.out`:
+
+```
+'PosetSharedMiddle.headline' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.acppParametric' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.citedInputs' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.acppLemma23' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.bftCaseB' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.ksPacking' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.kahnLinial' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.ksLogConcave' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.alexandrovFenchelStronglyIsomorphic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.alexandrovFenchelStronglyIsomorphicInner' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.alexandrovFenchelMixedVolumeInner' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.alexandrovFenchelMixedVolumeInnerLower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.alexandrovFenchelMixedVolumeInnerLowerCentered' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.alexandrovFenchelMixedVolumeInnerLowerUnitVolume' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.mixedVolume_mul_le_sq_of_stronglyIsomorphic_centered' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.exists_simple_refinement' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.span_faceFacets_eq_orth' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.tendsto_mixedVolume_add_smul' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.alexandrovFenchel_simple' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.mixedVolume_mul_le_sq_of_simple' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.isHyperbolic_mixedVolumeMatrix' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.isHyperbolic_mixedVolumeMatrix_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.mixedVolumeMatrix_inh' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.mixedVolumeMatrix_pullEq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.mixedVolumeMatrix_irreducible' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.mixedVolumeMatrix_pos_vec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.exists_stronglyIsomorphicIn_support_add' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.IsSimpleIn.facet' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.facetGraph_connected' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.subspaceMixedVolume_pos_of_stronglyIsomorphicIn' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.subspaceMixedVolume_eq_sum_facets' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.subspaceMixedVolume_eq_sum_ridges' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.support_normalFace_ridgeNormal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.mem_iff_forall_facetNormals' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.subspaceVolume_eq_sum_facets' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.subspaceVolume_pyramid_unit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.multiMixedVolume_eq_mixedVolume' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PosetSharedMiddle.minkowski_volume_finsetSum_smul' depends on axioms: [propext, Classical.choice, Quot.sound]
+```
+
+## XVI.6 Forbidden constructs and declaration names
+
+Forbidden-construct regex scan across **all 71 `.lean` files** (searching both code and comments for `sorry`, `admit`, `native_decide`, declaration `axiom`, `unsafe`, `@[implemented_by`, `@[extern`, and `set_option`): **0 matches in every file (0 / 71 files)**. In particular, all 7 new modules and `Main.lean` have 0 matches in every column.
+
+Both declaration-name checks ran against the fresh `fresh16/` oleans:
+
+- **Root-name check (`Clash16.lean`, SHA-256 `0cc306c1af41408cf31d07af30a1806c9dfa3662eaf856d98d5ab79ca1da048f`, exit 0, 3.00 s, 4,163,092 KB):** checked 1,249 source-declared names across all 71 modules against the root environment:
+
+```
+ROOT CLASH: le_geom LogConcave.lean
+ROOT CLASH: DependsOn Statement.lean
+checked 1249 names
+```
+
+  (`DependsOn` in `Statement.lean` is the pre-existing root clash from Part I; `le_geom` is the pre-existing method `IsLCSeq.le_geom` inside `namespace IsLCSeq` in `ACPP/LogConcave.lean`.) **Zero new root clashes.**
+- **Open-namespace check (`OpenCheck16.lean`, SHA-256 `7c31a8be2a5350167500afb53b2f963d1f2860bf06a347babf16143dda3882a0`, 994 public `PosetSharedMiddle.*` declarations under `open PosetSharedMiddle`, 3.50 s, 3,818,720 KB):** 993 of 994 resolve without ambiguity or error; the sole error (exit 1) is line 31 (`#check @DependsOn`, `Ambiguous term`, the pre-existing clash with `_root_.DependsOn`). **Zero new open-namespace ambiguities and zero unknown public declarations.**
+
+## XVI.7 Negative control
+
+`Neg318p.lean` (SHA-256 `f9b9fbee3e6634a7fba0f5faf06627c6c49281fe87680c838a080a0b2c627336`, exit 0, 1.85 s, 3,760,160 KB, output SHA-256 `a6f064afdb537c7cde4c2fa3b82b85a1eda07cdf257ffc07b343cacba5e91f03`) tests that injecting either a custom axiom or `sorry` into `headline_of_alexandrovFenchelMixedVolumeInnerLowerUnitVolume` surfaces transitively, while the actual unconditional proofs `alexandrovFenchelMixedVolumeInnerLowerUnitVolume` and `headline` depend only on the standard three axioms:
+
+```
+/root/projects/math/scratch/verify-318-cache/logs16/Neg318p.lean:9:8: warning: declaration uses `sorry`
+'neg_headline' depends on axioms: [neg_alexandrovFenchelMVInnerLowerUnitVolume, propext, Classical.choice, Quot.sound]
+'neg_headline_sorry' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'PosetSharedMiddle.headline_of_alexandrovFenchelMixedVolumeInnerLowerUnitVolume' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'PosetSharedMiddle.alexandrovFenchelMixedVolumeInnerLowerUnitVolume' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'PosetSharedMiddle.headline' depends on axioms: [propext, Classical.choice, Quot.sound]
+```
+
+## XVI.8 Continuous integration
+
+GitHub Actions (`Lean Action CI`) runs on the final Lean commit `666716c03` and the docs/paper commit `40e229dd0` (all earlier Tranche 16 WIP pushes `204a6b2a0` through `ce620a0ae` also passed):
+
+| Commit | Event | Run | Status / Conclusion | Created → updated (UTC) |
+|---|---|---|---|---|
+| `40e229dd0` | pull_request | [49059430428](https://github.com/derekblair/math-proofs/actions/runs/49059430428) | success | 2026-12-13 03:02:16 → 2026-12-13 03:04:54 |
+| `40e229dd0` | push (`brian/poset-shared-middle-budget-20261207`) | [49059427253](https://github.com/derekblair/math-proofs/actions/runs/49059427253) | success | 2026-12-13 03:02:14 → 2026-12-13 03:22:57 |
+| `40e229dd0` | push (`lane/math-verify-318-wip-20261210`) | [49059429288](https://github.com/derekblair/math-proofs/actions/runs/49059429288) | in_progress | 2026-12-13 03:02:15 → 2026-12-13 03:02:19 |
+| `666716c03` | pull_request | [49058919776](https://github.com/derekblair/math-proofs/actions/runs/49058919776) | success | 2026-12-13 02:56:21 → 2026-12-13 02:59:26 |
+| `666716c03` | push (`brian/poset-shared-middle-budget-20261207`) | [49058916047](https://github.com/derekblair/math-proofs/actions/runs/49058916047) | in_progress | 2026-12-13 02:56:18 → 2026-12-13 02:56:22 |
+| `666716c03` | push (`lane/math-verify-318-wip-20261210`) | [49058918033](https://github.com/derekblair/math-proofs/actions/runs/49058918033) | success | 2026-12-13 02:56:19 → 2026-12-13 03:16:41 |
+
+In all completed CI runs (`49058919776`, `49058918033` on `666716c03`; `49059430428`, `49059427253` on `40e229dd0`), CI ended `Build completed successfully (18668 jobs).` (+14 jobs = 7 new modules × 2 jobs over Part XV's 18,654 jobs), with zero `error:`, zero `sorry`, and zero unexpected warnings on any PR module (`other_warns=0`, `errs=0`). In particular, both `49058918033` (push to WIP branch on `666716c03`) and `49059427253` (push to PR branch on `40e229dd0`) found no cache and compiled all **71 PR modules from scratch** (`built=71; replayed=0`); the `pull_request` runs restored cache (`49058919776`: `built=8; replayed=34`; `49059430428`: `built=0; replayed=37`). The only Lake messages on the 7 new modules are the expected module-system notices on the 3 new direct Mathlib importers (`MultiMixedVolume`, `FacetRecursion`, `SimplePolytope`), bringing total direct Mathlib importers in the 71-module closure to 37 (34 prior + 3 new).
+
+## XVI.9 Mathlib
+
+The pinned Mathlib (`56a005855ea17e0b0958f73ec801ae140b0a1679`) is unchanged. The 7 new modules add three direct Mathlib imports (`Mathlib.GroupTheory.Perm.Fin` in `MultiMixedVolume.lean`, `Mathlib.Logic.Relation` in `FacetRecursion.lean`, and `Mathlib.Analysis.Convex.KreinMilman` in `SimplePolytope.lean`), bringing direct Mathlib importers in the 71-module closure from 34 to 37. All convex-geometry machinery (multi-polytope mixed volumes, subspace mixed volumes, H-representations, facet/ridge recursion, facet-graph connectivity, simple polytope perturbations, mixed volume matrices, and simple refinement) is proved from scratch in `ACPP/`.
+
+## XVI.10 Paper and `CONTENTS.md`
+
+- `preprints/poset-shared-middle-budget/paper.tex` (SHA-256 `8c6b2b4773ef0ec4e3bb3c7bde784ab979e0d806f9a49992ee4a5fa6e36413cf`) is updated with Section 21 (`\label{sec:afproof}`, Theorems 21.1–21.7 covering multi-polytope and subspace mixed volumes, H-representation, distinguished-polytope facet recursion, facet-graph connectivity, simple-polytope support perturbations, mixed volume matrix hyperbolicity, generic H-representation simple refinement, simultaneous Minkowski smoothing, and unconditional `headline`), Table 8 in Section 22, updated abstract, Introduction, Remarks, and "What is not claimed". Pure ASCII (`non_ascii=0`), zero duplicate labels, zero missing references or citations, balanced environments.
+- **`Paper318p.lean` name & axiom check** (SHA-256 `5ca00cab8dc799ad952e7babed15d5fd1d47a5a6e9939d397d6e4a30ac833b72`, output SHA-256 `8da76ba069bc1dc4f6e94e95a3ce4e7431b0ae2aed0eba18ddf6828295288856`): extracted all **401** `\lean{...}` declaration identifiers from `paper.tex` and checked `#print axioms` and `#check @` against `fresh16/` oleans — **exit 0**: 399 report only `propext`, `Classical.choice`, `Quot.sound`, and 2 (`F_four`, `Imposed`) report no axioms.
+- **Historical PDF notice (`preprints/poset-shared-middle-budget/paper.pdf`):** `dominic` has only bare `texlive-base`/`texlive-binaries` (`pdftex`/`xetex`/`luatex` plain TeX) without `pdflatex`, `latex.ltx`, `article.cls`, `tectonic`, or any TeX Docker image, and standing fleet rules prohibit unauthorized fresh software installs. Per `math-proofs` precedent, the committed 46-page tranche-15 `paper.pdf` (SHA-256 `9a04ff1a078e6081deeef592e9daf61c72d58c513556a39e03af3827586f7855`) is preserved intact and documented as historical in `preprints/poset-shared-middle-budget/README.md` and `CONTENTS.md` pending offline Tectonic regeneration (`SOURCE_DATE_EPOCH=1796860800 tectonic --only-cached --untrusted --keep-logs paper.tex`) on a TeX-equipped host.
+
+## XVI.11 Exact remaining gap
+
+- **Mathematical / Lean gap: NONE.** `AlexandrovFenchelMixedVolumeInnerLowerUnitVolume` is proved unconditionally, and `PosetSharedMiddle.headline : Headline` is proved unconditionally on standard axioms alone across 71 fresh-built, `leanchecker`-replayed modules.
+- **Mechanical artifact gap:** Recompile `preprints/poset-shared-middle-budget/paper.pdf` from the updated, verified `paper.tex` on a host with Tectonic/LaTeX installed.
+
+## XVI.12 Files changed by this lane
+
+- `lean/MathProofs/PosetSharedMiddle/ACPP/MultiMixedVolume.lean` (new)
+- `lean/MathProofs/PosetSharedMiddle/ACPP/SubspaceMixedVolume.lean` (new)
+- `lean/MathProofs/PosetSharedMiddle/ACPP/FacetSystem.lean` (new)
+- `lean/MathProofs/PosetSharedMiddle/ACPP/FacetRecursion.lean` (new)
+- `lean/MathProofs/PosetSharedMiddle/ACPP/SimplePolytope.lean` (new)
+- `lean/MathProofs/PosetSharedMiddle/ACPP/MixedVolumeMatrix.lean` (new)
+- `lean/MathProofs/PosetSharedMiddle/ACPP/SimpleApproximation.lean` (new)
+- `lean/MathProofs/PosetSharedMiddle/Main.lean` (imports 7 new modules; proves unconditional `headline` and 12 intermediate unconditional theorems; preserves all earlier conditional theorems)
+- `lean/docs/poset-shared-middle-budget.md`, `preprints/poset-shared-middle-budget/paper.tex`, `preprints/poset-shared-middle-budget/README.md` (new), `CONTENTS.md`
+- `VERIFY-318.md` (this Part XVI, verdict-history row, and supersession note)
