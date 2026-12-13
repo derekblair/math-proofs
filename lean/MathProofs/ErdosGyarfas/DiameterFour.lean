@@ -88,10 +88,11 @@ Umbrella module for the Lean part of `research/eg-diameter-four-hubs/` and of th
   masks.
 * `DiameterFour.MixedHub41`: hubs of degrees four and five at order `41` force a `C₄` or a `C₈`
   (`MixedHub41.false_of_41`), via an eight-step non-circular reduction (`Defs`, `Basic`, `CaseT0`,
-  `CaseA2`, `CaseB3T2`, `CaseT2`, `CaseB3T13`, `CaseT3`) backed by 3,590 kernel-checked
-  refutation certificates across 24 generated `Certs*`/`Normalize*` modules (236,092 certificate
-  nodes total, 2 cut-piece orbits in `CertsB3T2_Cut`). Together with `MixedHub43`, `MixedHub45`,
-  and `TwoHubs`, this proves `MixedHubGap` unconditionally (`mixedHubGap`).
+  `CaseA2`, `CaseB3T2`, `CaseT2`, `CaseB3T13`, `CaseT3`) backed by 3,585 orbits (3,592
+  kernel-checked refutation certificates, 26 cut pieces across `CertsT0_M*` and `CertsB3T2_Cut`)
+  across 24 generated `Certs*`/`Normalize*` modules (236,092 certificate nodes total). Together
+  with `MixedHub43`, `MixedHub45`, and `TwoHubs`, this proves `MixedHubGap` unconditionally
+  (`mixedHubGap`).
 * `DiameterFour.SingleHub43`: one hub of eccentricity four at order `43` forces a `C₄` or a `C₈`
   (`SingleHub43.false_of_43`). Three folds are excluded; one horizontal edge and one fold give 54
   labelled charts, with all 3,006 placement-and-degree rows in `SingleHub43.Chart*`.
