@@ -1,7 +1,9 @@
 import MathProofs.FranklHeightSix.Band.BoundedResidual
 import MathProofs.FranklHeightSix.Band.Incomparable
 import MathProofs.FranklHeightSix.LastBands
+import MathProofs.FranklHeightSix.Published.FranklElevenB
 import MathProofs.FranklHeightSix.Published.VaughanThree
+import MathProofs.FranklHeightSix.Twelve.TwoZeroTwelve
 
 /-!
 # Main results for PR #138
@@ -71,12 +73,21 @@ points has `|F| ≥ 4n + 10`. Writing `|F| = 2t`, it excludes six size bands abo
 * `headline_of_franklTwelve_vaughanThree`: `FranklTwelve → VaughanThree → Headline` (`HeightFive`
   is not even needed, because `FranklTwelve` already forces `n ≥ 13 ≥ 8`);
 * `headline_of_published`: `HeightFive → FranklTwelve → VaughanThree → Headline`, discharging PR
-  #138's headline completely modulo only the published theorems cited by the PR.
+  #138's headline modulo only the published theorems cited by the PR;
+* `headline_of_thirteen_uncond`: unconditional `|F| ≥ 4n + 10` for all `n ≥ 13`, discharging
+  `VaughanThree` via `FranklHeightSix.vaughanThree` (`Published/VaughanThree.lean`);
+* `headline_of_franklTwelve`: `FranklTwelve → Headline`, discharging `VaughanThree`;
+* `headline_of_twelve`: unconditional `|F| ≥ 4n + 10` at `n = 12`, via
+  `Twelve/RegularAndBands.lean`, `Twelve/Cert.lean`, `Twelve/TwoZeroTwelve.lean`, and
+  `vaughanThree`;
+* `headline`: **unconditional `Headline`** (`∀ F, IsMinimum 6 F → 4n + 10 ≤ |F|`) with zero
+  external hypotheses, combining Bošnjak–Marković (`franklEleven`,
+  `Counterexample.twelve_le_ground`, giving `n ≥ 12`), `headline_of_twelve` (`n = 12`), and
+  `headline_of_thirteen_uncond` (`n ≥ 13`).
 
 All six residual case hypotheses (`BoundedResidualLargeCrossRest`, `SmallResidualLargeCrossRest`,
-`ResidualLargeCrossRest`, `TwoLargeCrossRest`, `AtMostOneExtra`, `BandRest`) and their earlier
-equivalence theorems are retained unchanged; the only external inputs remaining for `Headline`
-are the published theorems `FranklTwelve` and `VaughanThree` (with `HeightFive` optional).
+`ResidualLargeCrossRest`, `TwoLargeCrossRest`, `AtMostOneExtra`, `BandRest`) and all earlier
+conditional reductions are retained unchanged; `headline : Headline` is completely unconditional.
 -/
 
 namespace FranklHeightSix
@@ -593,5 +604,21 @@ theorem headline_of_thirteen_uncond {F : Finset (Finset ℕ)} (hF : IsMinimum 6 
 (`FranklHeightSix.vaughanThree`), leaving `FranklTwelve` as the sole remaining hypothesis. -/
 theorem headline_of_franklTwelve (VZ : FranklTwelve) : Headline :=
   headline_of_franklTwelve_vaughanThree VZ vaughanThree
+
+/-- **The headline at `n = 12`, unconditionally**: combining `headline_of_twelve_of_triples` with
+`vaughanThree` excludes all six size bands on `n = 12` points with no external hypothesis. -/
+theorem headline_of_twelve {F : Finset (Finset ℕ)} (hF : IsMinimum 6 F)
+    (h12 : (ground F).card = 12) : 4 * (ground F).card + 10 ≤ F.card :=
+  headline_of_twelve_of_triples hF h12 (hF.counterexample.card_triples_le_two vaughanThree)
+
+/-- **PR #138's headline, unconditionally**: every minimum height-six Frankl counterexample on
+`n` points has `|F| ≥ 4n + 10`, with zero external hypotheses. Bošnjak–Marković (`franklEleven`)
+gives `n ≥ 12` (`Counterexample.twelve_le_ground`), `headline_of_twelve` closes `n = 12`, and
+`headline_of_thirteen_uncond` closes all `n ≥ 13`. -/
+theorem headline : Headline := fun _ hF => by
+  have h12 := hF.counterexample.twelve_le_ground
+  rcases Nat.eq_or_lt_of_le h12 with h | h
+  · exact headline_of_twelve hF h.symm
+  · exact headline_of_thirteen_uncond hF h
 
 end FranklHeightSix

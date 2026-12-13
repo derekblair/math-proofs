@@ -106,12 +106,28 @@ Umbrella module for the Lean formalization of PR #138
   (`CriticalPair.ground_lt_both`); the local caps (`IsMinimum.freq_avoid_lt`); so every critical
   pair is in the case `(2, 0)` and has two large cross unions
   (`CriticalPair.two_large_crosses`).
+* `FranklHeightSix.Published.Poonen`, `FranklHeightSix.Published.PairCollapse`,
+  `FranklHeightSix.Published.VaughanCert`, `FranklHeightSix.Published.VaughanThree`:
+  unconditional proof of Vaughan's three-sets theorem (`FranklHeightSix.vaughanThree`), via
+  Poonen's weighting criterion (1992), pair-collapse reductions, and pure kernel `rfl`
+  certificates for the finite configurations of three 3-sets with a common element (Vaughan 2004).
+* `FranklHeightSix.Published.FCFive`, `FranklHeightSix.Published.FranklElevenCert`,
+  `FranklHeightSix.Published.FranklElevenA`, `FranklHeightSix.Published.FranklElevenB`:
+  unconditional proof of the Bošnjak–Marković `n ≤ 11` theorem (`FranklHeightSix.franklEleven`,
+  2008) and Marković's five-element FC-family lemma (`FCFive`, 2007), yielding `n ≥ 12` for every
+  minimum counterexample (`Counterexample.twelve_le_ground`).
+* `FranklHeightSix.Twelve.RegularAndBands`, `FranklHeightSix.Twelve.Cert`,
+  `FranklHeightSix.Twelve.TwoZeroTwelve`: complete exclusion of all six size bands at `n = 12`
+  given sparse triples (`headline_of_twelve_of_triples`), closing `not_caseD_twelve` via a
+  seven-chain, bands 5 and 6 (`p ≤ 1`), and every `TwoZero` branch at `n = 12`.
 * `FranklHeightSix.Main`: `tian_bound`, `floor_bound`, `third_band_bound`, `fourth_band_bound`,
   `fifth_band_bound`, all prior reductions of `Headline` (`headline_of_bandRests` through
   `headline_of_boundedResidualLargeCrossRest` and `headline_of_large`), their complete discharge
   (`boundedResidualLargeCrossRest_of_published`, `bandRest_of_published`,
-  `lastTwoBandsExcluded_of_published`), `headline_of_thirteen` (`|F| ≥ 4n + 10` for all `n ≥ 13`
-  from `VaughanThree` alone), `headline_of_franklTwelve_vaughanThree` (`Headline` from
-  `FranklTwelve` and `VaughanThree`, without needing `HeightFive`), and `headline_of_published`
-  (`Headline` from `HeightFive`, `FranklTwelve`, and `VaughanThree`).
+  `lastTwoBandsExcluded_of_published`), `headline_of_thirteen`,
+  `headline_of_franklTwelve_vaughanThree`, `headline_of_published`,
+  `headline_of_thirteen_uncond` (unconditional for `n ≥ 13`), `headline_of_franklTwelve`,
+  `headline_of_twelve` (unconditional at `n = 12`), and the **unconditional**
+  `FranklHeightSix.headline : Headline` (`∀ F, IsMinimum 6 F → 4n + 10 ≤ |F|`, zero external
+  hypotheses).
 -/
