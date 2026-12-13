@@ -70,22 +70,27 @@ Umbrella module for the Lean part of `research/eg-diameter-four-hubs/` and of th
 * `DiameterFour.MixedHub45`: hubs of degrees four and five at order `45` force a `C₄` or a `C₈`
   (`MixedHub45.false_of_45`), via six universal hub-free certificates (`MixedHub45.Certs`, 10,894
   nodes, 2 cut pieces) covering `t ∈ {0, 1, 2, 3}` and excluding `b₃ = 1`.
+* `DiameterFour.MixedHub43`: hubs of degrees four and five at order `43` force a `C₄` or a `C₈`
+  (`MixedHub43.false_of_43`), via a non-circular nine-step reduction (`Defs`, `Basic`, `CaseT0`,
+  `CaseB3`, `CaseT2`, `CaseT3`) backed by 1,507 hub-free/hub-anchored refutation certificates
+  (`CertsT0`, `CertsB3`, `CertsT2`, `CertsT3*` and `Normalize*`, 121,263 nodes total, 1 cut-piece
+  orbit).
 * `DiameterFour.SingleHub43`: one hub of eccentricity four at order `43` forces a `C₄` or a `C₈`
   (`SingleHub43.false_of_43`). Three folds are excluded; one horizontal edge and one fold give 54
   labelled charts, with all 3,006 placement-and-degree rows in `SingleHub43.Chart*`.
 * `DiameterFour.Statements`: the three headline theorems, Ducoffe–Dumitru Theorem 5.1 (1) and
   (3) and their restrictions to the three profiles, the finite-order gap cases and their residual
   parts, including `SingleHubResidualGap41`, `SingleHubResidualGap42Horiz`,
-  `TwoDegreeFourResidualGap42`, and `MixedHubResidualGap43` (orders `41` and `43`).
+  `TwoDegreeFourResidualGap42`, `MixedHubResidualGap43`, and `MixedHubResidualGap41` (order `41`).
 * `DiameterFour.Reduction`: each headline theorem from Theorem 5.1 (through its restrictions)
   and its gap proposition (`singleHubTheorem_of`, `twoDegreeFourTheorem_of`,
   `mixedHubTheorem_of`, and the `_of_small` forms).
-* `DiameterFour.Residual`: the unconditional order bounds `40`, `40`, `43`
-  (`card_le_40_of_single_hub`, `card_le_40_of_two_degree_four`, `card_le_43_of_mixed`), the
+* `DiameterFour.Residual`: the unconditional order bounds `40`, `40`, `41`
+  (`card_le_40_of_single_hub`, `card_le_40_of_two_degree_four`, `card_le_41_of_mixed`), the
   unconditional gap theorems `singleHubGap` and `twoDegreeFourGap`, the headline theorems for S
   and T from Theorem 5.1 (or its restrictions) alone (`singleHubTheorem_of_dd`,
   `singleHubTheorem_of_singleHubSmall`, `twoDegreeFourTheorem_of_dd`,
   `twoDegreeFourTheorem_of_small_adj`), and for M from Theorem 5.1 (or `MixedHubSmall`) plus
-  `MixedHubResidualGap43` (`mixedHubTheorem_of_residual43`, `mixedHubTheorem_of_small_residual43`),
+  `MixedHubResidualGap41` (`mixedHubTheorem_of_residual41`, `mixedHubTheorem_of_small_residual41`),
   retaining all earlier bridge theorems unchanged.
 -/
