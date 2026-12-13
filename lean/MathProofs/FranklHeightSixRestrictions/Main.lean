@@ -8,6 +8,12 @@ import MathProofs.FranklHeightSixRestrictions.PlaneOccupancyCap
 import MathProofs.FranklHeightSixRestrictions.AmbientThirdIntersection
 import MathProofs.FranklHeightSixRestrictions.StarMoment
 import MathProofs.FranklHeightSixRestrictions.ProjectivePlaneSharpness
+import MathProofs.FranklHeightSixRestrictions.MinimumPointSystem
+import MathProofs.FranklHeightSixRestrictions.HighMassLines
+import MathProofs.FranklHeightSixRestrictions.HighMassLowCover
+import MathProofs.FranklHeightSixRestrictions.HighMassCoplanar
+import MathProofs.FranklHeightSixRestrictions.ProjectedGeometry
+import MathProofs.FranklHeightSixRestrictions.ProjectedCertificates
 
 /-!
 # Density and Structural Restrictions for Height-Six Frankl Counterexamples (PR #147)
@@ -45,19 +51,71 @@ Summary entry point bundling the formalized unconditional and conditional theore
    upper envelope `≤ -4 + ε` as `α → 0` for all literal finite nonempty intersection-closed
    families, and explicit `PG(2, q)` projective-plane construction proving exact `-4` sharpness
    along primes).
+10. `MinimumPointSystem`: shared infrastructure for the high-mass bridge and projected geometry —
+    Sauer–Shelah fiber bounds (`card_fiber_le_B_of_rank_three`), greedy rank-≤3 closure
+    (`greedy_closure_rank_le_three`), long-line singleton property
+    (`isMinimum_long_line_singletons`), discrete Jensen tangent bounds
+    (`sum_falling_cube_ge`, `sum_pow_three_sub_two_ge`, `sum_pow_four_sub_three_ge`), and the
+    abstract `RankThreeQuotient` calculus (`quotient_of_fixed_trace`,
+    `cubic_block_frequency_bound`, `pair_packing_lines`).
+11. `HighMassLines`, `HighMassLowCover`, & `HighMassCoplanar`: complete unconditional high-mass
+    bridge ruling out `t > 19n` (`|F| > 38n`) for every `FranklHeightSix.IsMinimum 6 F` with
+    `n ≥ 23,000` (`HighMassCoplanar.isMinimum_high_mass_bound`), via the retained-plane tuple
+    injection, three seeded line stages (`1 + ⌈2.8 √n⌉`, `171`, `101`, `71`), exterior near-cover
+    bound `< 2,435` (`high_mass_near_cover_lines`), one-line `0.865n` cap (`one_line_cap_865`),
+    two-noncoplanar exclusion (`two_noncoplanar_excluded`), and coplanar 2/3/4-line exclusions
+    (`two_coplanar_excluded_8841`, `three_coplanar_all_large_excluded`, `four_coplanar_excluded`).
+12. `ProjectedGeometry` & `ProjectedCertificates`: projected rank-3 quotient construction on a
+    long rank-2 line (`projected_quotient_of_long_line`), Bonferroni line-count ceilings
+    (`lines_card_lt_of_bonferroni`), quartic, cubic, and tiny-cubic analytic elimination theorems
+    (`quartic_cell_contradiction`, `cubic_cell_contradiction`, `tiny_cubic_contradiction`), pure
+    kernel `decide` verification of all 11 adaptive quartic cells across the three `(T, K)` regimes
+    via GCD-free `PFrac` arithmetic (`lowCells_verified`, `midCells_verified`,
+    `highCells_verified`), and the unconditional finite ground-label cutoff
+    `ProjectedCertificates.isMinimum_ground_lt_23000` (together with all intermediate cutoffs
+    `< 24,000`, `< 26,000`, `< 35,000`, `< 50,000`, `< 80,000`, `< 990,000`, `< 64,000,000`).
 
-## Explicitly outside Lean scope (unformalized written claims of PR #147)
+## Remaining open range (outside Lean and dossier scope)
 
-* The written finite ground-label cutoffs (`n < 64,000,000` down to `n < 23,000`), including the
-  high-mass bridge ruling out `t > 19n` (`frankl-23000-high-mass.md`) and the projected quartic
-  and cubic cell certificates (`frankl-24000-cutoff.md`, `frankl-23000-cutoff.md`).
-* Written asymptotic line-size / near-cover / dense-pair exclusions outside the formalized modules
-  above.
+* Every `FranklHeightSix.IsMinimum 6 F` satisfies `12 ≤ n < 23,000` and `|F| ≥ 4n + 10`; the
+  remaining finite range `12 ≤ n < 23,000` has not been searched and height six remains open.
+* Auxiliary historical dossier notes subsumed by the direct `n < 23,000` proof were not
+  individually mirrored; all `.py`/`.js` scripts in `research/reports/2026-11-29-frankl-height-six/`
+  were read as text only and never executed.
 -/
 
 namespace FranklHeightSixRestrictions
 
 open Finset
+
+/-- **Unconditional finite ground-label cutoff headline (`frankl-23000-cutoff.md`, combined with
+PR #138):**
+Every smallest empty-set-free strict-majority Frankl counterexample `F` of inclusion height at most
+6 over `ℕ` has `12 ≤ n < 23,000` ground labels and at least `4n + 10` members. -/
+theorem frankl_height_six_restrictions_cutoff_headline
+    {F : Finset (Finset ℕ)} (hF : FranklHeightSix.IsMinimum 6 F) :
+    12 ≤ (FranklHeightSix.ground F).card ∧
+    (FranklHeightSix.ground F).card < 23000 ∧
+    4 * (FranklHeightSix.ground F).card + 10 ≤ F.card :=
+  ⟨FranklHeightSix.Counterexample.twelve_le_ground hF.counterexample,
+    ProjectedCertificates.isMinimum_ground_lt_23000 hF,
+    FranklHeightSix.headline F hF⟩
+
+/-- Top-level export of the unconditional `n < 23,000` ground-label cutoff
+(`ProjectedCertificates.isMinimum_ground_lt_23000`). -/
+theorem isMinimum_ground_lt_23000 {F : Finset (Finset ℕ)}
+    (hF : FranklHeightSix.IsMinimum 6 F) :
+    (FranklHeightSix.ground F).card < 23000 :=
+  ProjectedCertificates.isMinimum_ground_lt_23000 hF
+
+/-- Top-level export of the unconditional high-mass bridge `|F| ≤ 38n` (`t ≤ 19n`) for `n ≥ 23,000`
+(`HighMassCoplanar.isMinimum_high_mass_bound`, proved strictly upstream of `ProjectedGeometry` and
+`ProjectedCertificates`). -/
+theorem isMinimum_high_mass_bound {F : Finset (Finset ℕ)}
+    (hF : FranklHeightSix.IsMinimum 6 F)
+    (hn : 23000 ≤ (FranklHeightSix.ground F).card) :
+    F.card ≤ 38 * (FranklHeightSix.ground F).card :=
+  HighMassCoplanar.isMinimum_high_mass_bound hF hn
 
 /-- Bundled unconditional structural restrictions for every `FranklHeightSix.IsMinimum 6 F`
 over `ℕ` with at least `23,000` ground labels (extending PR #138's `|F| ≥ 4n + 10` lower bound
