@@ -15,11 +15,10 @@ open Finset Poonen VaughanCert BM11Cert
 variable {F : Finset (Finset ℕ)} {h : ℕ}
 
 /-- The three arguments are the two sizes and the size of the union.
-The alternatives are two distinct triples, a disjoint triple and quadruple,
+The alternatives are two distinct triples,
 two distinct quadruples meeting in at least two points, or a quadruple in a five-set. -/
 def pattern (a b u : ℕ) : Bool :=
   (a == 3 && b == 3 && 3 < u) ||
-  (a == 3 && b == 4 && u == 7) ||
   (a == 4 && b == 4 && 4 < u && u ≤ 6) ||
   (a == 4 && b == 5 && u == 5)
 
@@ -119,17 +118,142 @@ theorem valid32 : row32.Valid := by
     fin_cases i <;> rfl
   simp [h]
 
-private theorem bound25 (hd : ∀ A ∈ F, 3 ≤ A.card) (hn : ¬HasPair F)
-    (k : ℕ) (hk : k ≤ 12 - row25.m) (B : Finset ℕ) (c : row25.Cube F k B) :
-    (row25.target k : ℤ) ≤ row25.share k B := by
-  change k ≤ 9 at hk
+/-- A family of four-subsets of a nine-set with no common pair uses six
+distinct pairs per member out of a total of 36. -/
+private theorem packing (hn : ¬HasPair F) {D : Finset (Finset ℕ)} {R : Finset ℕ}
+    (hr : R.card = 9) (hd : ∀ X ∈ D, X ∈ F ∧ X.card = 4 ∧ X ⊆ R) : D.card ≤ 6 := by
+  let pairs := fun X : Finset ℕ => X.powersetCard 2
+  have disj : (D : Set (Finset ℕ)).PairwiseDisjoint pairs := by
+    intro X hx Y hy hne
+    obtain ⟨hX, h4, -⟩ := hd X hx
+    obtain ⟨hY, h4', -⟩ := hd Y hy
+    apply disjoint_left.mpr
+    intro P hp hq
+    obtain ⟨hpx, h2⟩ := mem_powersetCard.mp hp
+    have hi := card_le_card (subset_inter hpx (mem_powersetCard.mp hq).1)
+    have hu := card_union_add_card_inter X Y
+    have hu' : 4 < (X ∪ Y).card := by
+      by_contra! h
+      exact hne ((eq_of_subset_of_card_le subset_union_left
+         (by omega : (X ∪ Y).card ≤ X.card)).trans
+        (eq_of_subset_of_card_le subset_union_right (by omega : (X ∪ Y).card ≤ Y.card)).symm)
+    have h6 : (X ∪ Y).card ≤ 6 := by omega
+    apply hn
+    exact ⟨_, hX, _, hY, by simp [pattern, h4, h4', hu', h6]⟩
+  have sub : D.biUnion pairs ⊆ R.powersetCard 2 := by
+    intro P hp
+    obtain ⟨X, hx, hm⟩ := mem_biUnion.mp hp
+    obtain ⟨hsub, h2⟩ := mem_powersetCard.mp hm
+    exact mem_powersetCard.mpr ⟨hsub.trans (hd _ hx).2.2, h2⟩
+  have hs := card_le_card sub
+  rw [card_biUnion disj, card_powersetCard, hr] at hs
+  have he : ∑ X ∈ D, (pairs X).card = ∑ _ ∈ D, 6 := by
+    refine sum_congr rfl fun X hx => ?_
+    rw [show pairs X = X.powersetCard 2 from rfl, card_powersetCard, (hd _ hx).2.1]
+    decide
+  rw [he, sum_const, smul_eq_mul] at hs
+  change D.card * 6 ≤ 36 at hs
+  omega
+
+/-- A negative share at a four-point base requires the base itself to be in F.
+In that case singleton traces would give a four-set inside a five-set. -/
+private theorem four25 (hd : ∀ A ∈ F, 3 ≤ A.card) (hn : ¬HasPair F)
+    {B : Finset ℕ} (c : row25.Cube F 4 B) :
+    0 ≤ row25.share 4 B ∨ (0 ∈ B ∧ -2 ≤ row25.share 4 B) := by
+  by_cases h0 : 0 ∈ B
+  · right
+    refine ⟨h0, ?_⟩
+    have ban : ∀ y ∈ [1, 2, 4], y ∉ B := by
+      obtain ⟨f, -, hf, hun⟩ := c.realization
+      intro y hy hyB
+      apply hn
+      refine ⟨_, (hf 0 h0).1, _, (hf y hyB).1, ?_⟩
+      rw [(hf 0 h0).2, (hf y hyB).2, hun 0 h0 y hyB, (hf _ (c.unions 0 h0 y hyB)).2]
+      have ok : ∀ i ∈ [1, 2, 4], pattern (4 + row25.size 0) (4 + row25.size i)
+          (4 + row25.size (Nat.lor 0 i)) = true := by decide
+      exact ok y hy
+    exact c.lowerAt (tp := 0) (tn := 2) valid25 hd (forced := []) rfl ban (by simp)
+  · left
+    exact c.lower valid25 hd (extra := [0]) (forced := []) rfl (by simpa) (by simp)
+
+private theorem other25 (hd : ∀ A ∈ F, 3 ≤ A.card) (hn : ¬HasPair F)
+    {k : ℕ} (hk : k ≤ 9) (hn4 : k ≠ 4) {B : Finset ℕ} (c : row25.Cube F k B) :
+    0 ≤ row25.share k B := by
+  refine (Nat.cast_nonneg (row25.target k)).trans ?_
   interval_cases k
   · exact c.simple valid25 hd rfl
   · exact c.pairs valid25 hd hn (xs := []) rfl
   · exact c.pairs valid25 hd hn (xs := [3, 5, 6]) rfl
   · exact c.pairs valid25 hd hn (xs := [1, 2, 4]) rfl
-  · exact c.pairs valid25 hd hn (xs := []) rfl
+  · exact (hn4 rfl).elim
   all_goals exact c.simple valid25 hd rfl
+
+/-- The top slice contributes at least 18. At most six four-point bases
+can each lose two, so their combined loss cannot cancel the top. -/
+private theorem exclude25 (hc : Counterexample h F) (h12 : (ground F).card = 12)
+    (hd : ∀ A ∈ F, 3 ≤ A.card) (hn : ¬HasPair F) {e : Fin 3 → ℕ}
+    (he : Function.Injective e) (hm : univ.image e ∈ F) : False := by
+  let S := univ.image e
+  let R := ground F \ S
+  let bases := F.image (· \ S)
+  let gain := fun K : Finset ℕ => row25.share K.card (row25.codes e F K)
+  have hr : R.card = 9 := by
+    rw [show R = ground F \ S from rfl, card_sdiff, inter_eq_left.2 (subset_ground hm),
+      h12, card_image_of_injective _ he, card_univ,
+      Fintype.card_fin]
+  have htop : R ∈ bases := mem_image.2 ⟨ground F, hc.closed.ground_mem hc.nonempty, rfl⟩
+  have sub : ∀ K ∈ bases, K ⊆ R := by
+    intro K hk
+    obtain ⟨A, ha, rfl⟩ := mem_image.mp hk
+    exact sdiff_subset_sdiff (subset_ground ha) subset_rfl
+  have cube : ∀ K ∈ bases, row25.Cube F K.card (row25.codes e F K) := by
+    intro K hk
+    refine Row.make_cube valid25 he hc.closed hm (by decide) ?_ hk
+    intro x hx
+    change x ∈ [7] at hx
+    rw [List.mem_singleton] at hx
+    exact gen he univ hm (by rw [hx]; decide)
+  have ht : 18 ≤ gain R := by
+    have c := cube R htop
+    unfold gain
+    rw [hr] at c ⊢
+    exact c.lowerAt (tp := 18) (tn := 0) valid25 hd (extra := []) (forced := []) rfl
+      (by simp) (by simp)
+  let rest := bases.erase R
+  let bad := fun K : Finset ℕ => K.card = 4 ∧ K ∈ F
+  have hb : (rest.filter bad).card ≤ 6 := by
+    apply packing hn hr
+    intro K hk
+    obtain ⟨hk, h4, hF⟩ := mem_filter.mp hk
+    exact ⟨hF, h4, sub K (mem_of_mem_erase hk)⟩
+  have lb : ∑ K ∈ rest, (if bad K then (-2 : ℤ) else 0) ≤ ∑ K ∈ rest, gain K := by
+    refine sum_le_sum fun K hk => ?_
+    have hK := mem_of_mem_erase hk
+    have c := cube K hK
+    have hle : (if bad K then (-2 : ℤ) else 0) ≤ 0 := by split <;> decide
+    unfold gain
+    by_cases h4 : K.card = 4
+    · rw [h4] at c
+      conv_rhs => rw [h4]
+      rcases four25 hd hn c with h | ⟨h0, h⟩
+      · exact hle.trans h
+      have hdis : Disjoint K S := by
+        obtain ⟨A, -, rfl⟩ := mem_image.mp hK
+        exact disjoint_sdiff.symm
+      obtain ⟨X, hx, hx0⟩ := mem_image.mp h0
+      obtain ⟨hxs, hmem⟩ := (BM11.mem_slice_iff_union hdis).mp hx
+      have hp : pullFin e X = ∅ := encFin_inj (by simpa [encFin] using hx0)
+      have heq := (BM11.BM11Ctx.pullFin_eq_empty_iff hxs).mp hp
+      have hbK : bad K := ⟨h4, by simpa [heq] using hmem⟩
+      simp only [hbK, ite_true]
+      exact h
+    · exact hle.trans (other25 hd hn ((card_le_card (sub _ hK)).trans hr.le) h4 c)
+  rw [← sum_filter, sum_const, nsmul_eq_mul] at lb
+  change ((rest.filter bad).card : ℤ) * (-2) ≤ ∑ K ∈ rest, gain K at lb
+  have hu : ∑ K ∈ bases, gain K ≤ 0 := Row.sum_nonpos valid25 hc h12 he hm
+  rw [← add_sum_erase bases gain htop] at hu
+  change gain R + ∑ K ∈ rest, gain K ≤ 0 at hu
+  omega
 
 private theorem bound32 (hd : ∀ A ∈ F, 4 ≤ A.card) (hn : ¬HasPair F)
     (k : ℕ) (hk : k ≤ 12 - row32.m) (B : Finset ℕ) (c : row32.Cube F k B) :
@@ -143,7 +267,7 @@ private theorem bound32 (hd : ∀ A ∈ F, 4 ≤ A.card) (hn : ¬HasPair F)
   · exact c.pairs valid32 hd hn (xs := [0]) rfl
   all_goals exact c.simple valid32 hd rfl
 
-/-- A counterexample has a pair of one of the four indicated types. -/
+/-- A counterexample has a pair of one of the three indicated types. -/
 theorem forced_pair (hc : Counterexample h F) (h12 : (ground F).card = 12) :
     HasPair F := by
   by_contra hn
@@ -152,11 +276,7 @@ theorem forced_pair (hc : Counterexample h F) (h12 : (ground F).card = 12) :
   · obtain ⟨A, ha, heq⟩ := ht
     obtain ⟨e, he, hs⟩ := enumerate heq
     have hm : univ.image e ∈ F := hs.symm ▸ ha
-    refine Row.exclude valid25 hc h12 he hm (by decide) ?_ (bound25 hd hn)
-    intro x hx
-    change x ∈ [7] at hx
-    rw [List.mem_singleton] at hx
-    exact gen he univ hm (by rw [hx]; decide)
+    exact exclude25 hc h12 hd hn he hm
   have hd' : ∀ A ∈ F, 4 ≤ A.card := by
     intro A ha
     have := hd A ha

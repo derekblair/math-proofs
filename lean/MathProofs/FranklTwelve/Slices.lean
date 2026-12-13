@@ -5,9 +5,9 @@ import Mathlib.Data.Fintype.EquivFin
 # Weighted slices on twelve points
 
 Vučković and Živković, *The 12-Element Case of Frankl's Conjecture* (2017),
-Corollary 2 and Algorithms 2–4. We work with the nonempty members only, so we
-ask for a strictly positive total share. A positive upper slice and nonnegative
-remaining slices suffice. The finite checks use the proved verifier from Poonen.lean.
+Corollary 2 and Algorithms 2–4. We omit the empty set and seek a strictly
+positive total share. Some rows have a positive top slice and nonnegative remaining
+slices. Other rows need a global sum. The finite checks use the proved share verifier.
 -/
 
 namespace FranklHeightSix.VZ
@@ -62,18 +62,21 @@ structure Cube (F : Finset (Finset ℕ)) (k : ℕ) (B : Finset ℕ) : Prop where
 def mask (k d : ℕ) (extra : List ℕ) : ℕ :=
   forbMask (extra ++ r.order.filter fun x => Nat.blt (k + r.size x) d)
 
-def check (k d : ℕ) (extra : List ℕ := []) (forced : List ℕ := []) : Bool :=
+def checkAt (k d tp tn : ℕ) (extra forced : List ℕ) : Bool :=
   let ban := r.mask k d extra
   let neg := shNeg (r.value k) r.total
   checkSSN r.gens (shPos (r.value k) r.total) neg ((2 ^ r.m - 1) :: forced)
-    ban (r.target k) 0 (mkNegF neg ban r.order)
+    ban tp tn (mkNegF neg ban r.order)
+
+def check (k d : ℕ) (extra : List ℕ := []) (forced : List ℕ := []) : Bool :=
+  r.checkAt k d (r.target k) 0 extra forced
 
 variable {r} {k d : ℕ} {B : Finset ℕ}
 
-theorem Cube.lower (c : r.Cube F k B) (v : r.Valid) (hd : ∀ A ∈ F, d ≤ A.card)
-    {extra forced : List ℕ} (test : r.check k d extra forced = true)
+theorem Cube.lowerAt {tp tn : ℕ} (c : r.Cube F k B) (v : r.Valid) (hd : ∀ A ∈ F, d ≤ A.card)
+    {extra forced : List ℕ} (test : r.checkAt k d tp tn extra forced = true)
     (ban : ∀ x ∈ extra, x ∉ B) (req : ∀ x ∈ forced, x ∈ B) :
-    (r.target k : ℤ) ≤ r.share k B := by
+    (tp : ℤ) - tn ≤ r.share k B := by
   obtain ⟨f, -, hf, -⟩ := c.realization
   have hn : ∀ x ∈ B, (r.mask k d extra).testBit x = false := by
     intro x hx
@@ -90,11 +93,17 @@ theorem Cube.lower (c : r.Cube F k B) (v : r.Valid) (hd : ∀ A ∈ F, d ≤ A.c
     rcases List.mem_cons.mp hx with rfl | h
     · exact c.top
     · exact req _ h
-  have h := sum_wt_sub_ge_of_checkSSN (m := r.m) (wt := r.value k) (thr := r.total)
+  exact sum_wt_sub_ge_of_checkSSN (m := r.m) (wt := r.value k) (thr := r.total)
     (init := (2 ^ r.m - 1) :: forced) (forbid := r.mask k d extra)
-    (tp := r.target k) (tn := 0) v.closed v.order test c.bound ⟨_, c.top⟩ c.unions
+    (tp := tp) (tn := tn) v.closed v.order test c.bound ⟨_, c.top⟩ c.unions
     c.stable hi hn
-  simpa only [share, Nat.cast_zero, sub_zero] using h
+
+theorem Cube.lower (c : r.Cube F k B) (v : r.Valid) (hd : ∀ A ∈ F, d ≤ A.card)
+    {extra forced : List ℕ} (test : r.check k d extra forced = true)
+    (ban : ∀ x ∈ extra, x ∉ B) (req : ∀ x ∈ forced, x ∈ B) :
+    (r.target k : ℤ) ≤ r.share k B := by
+  simpa only [Nat.cast_zero, sub_zero] using
+    c.lowerAt (tp := r.target k) (tn := 0) v hd test ban req
 
 theorem Cube.simple (c : r.Cube F k B) (v : r.Valid) (hd : ∀ A ∈ F, d ≤ A.card)
     (test : r.check k d = true) : (r.target k : ℤ) ≤ r.share k B :=
@@ -217,12 +226,9 @@ private theorem incidences (hc : Counterexample h F) (S : Finset ℕ) :
       omega
     _ = _ := by rw [sum_const, nsmul_eq_mul, mul_comm]
 
-theorem exclude (v : r.Valid) (hc : Counterexample h F) (h12 : (ground F).card = 12)
-    {e : Fin r.m → ℕ} (he : Function.Injective e) (hS : univ.image e ∈ F)
-    (ht : encFin (univ : Finset (Fin r.m)) = 2 ^ r.m - 1)
-    (hg : ∀ a ∈ r.gens, ∃ X ∈ F, X ⊆ univ.image e ∧ encFin (pullFin e X) = a)
-    (tests : ∀ k ≤ 12 - r.m, ∀ B, r.Cube F k B → (r.target k : ℤ) ≤ r.share k B) :
-    False := by
+theorem sum_nonpos (v : r.Valid) (hc : Counterexample h F) (h12 : (ground F).card = 12)
+    {e : Fin r.m → ℕ} (he : Function.Injective e) (hS : univ.image e ∈ F) :
+    ∑ K ∈ F.image (· \ univ.image e), r.share K.card (r.codes e F K) ≤ 0 := by
   let S := univ.image e
   let R := ground F \ S
   have hs : S.card = r.m := by
@@ -271,6 +277,23 @@ theorem exclude (v : r.Valid) (hc : Counterexample h F) (h12 : (ground F).card =
     refine sum_congr rfl fun A hA => ?_
     simp only [gain, value, size_code v he (inter_subset_right (s₁ := A) (s₂ := S)),
       (mem_filter.mp hA).2, Nat.cast_mul, Nat.cast_ofNat, Nat.cast_add, S]
+  exact hsum ▸ hnonpos
+
+theorem exclude (v : r.Valid) (hc : Counterexample h F) (h12 : (ground F).card = 12)
+    {e : Fin r.m → ℕ} (he : Function.Injective e) (hS : univ.image e ∈ F)
+    (ht : encFin (univ : Finset (Fin r.m)) = 2 ^ r.m - 1)
+    (hg : ∀ a ∈ r.gens, ∃ X ∈ F, X ⊆ univ.image e ∧ encFin (pullFin e X) = a)
+    (tests : ∀ k ≤ 12 - r.m, ∀ B, r.Cube F k B → (r.target k : ℤ) ≤ r.share k B) :
+    False := by
+  let S := univ.image e
+  let R := ground F \ S
+  have hs : S.card = r.m := by
+    rw [show S = univ.image e from rfl, card_image_of_injective _ he, card_univ,
+      Fintype.card_fin]
+  have hr : R.card = 12 - r.m := by
+    unfold R
+    rw [card_sdiff, inter_eq_left.2 (subset_ground hS), h12, hs]
+  let bases := F.image (· \ S)
   have htop : R ∈ bases := mem_image.2 ⟨ground F, hc.closed.ground_mem hc.nonempty, rfl⟩
   have lb : ∀ K ∈ bases, (r.target K.card : ℤ) ≤ r.share K.card (r.codes e F K) := by
     intro K hK
@@ -282,7 +305,7 @@ theorem exclude (v : r.Valid) (hc : Counterexample h F) (h12 : (ground F).card =
     apply sum_pos' (fun K hK => (Nat.cast_nonneg _).trans (lb K hK))
     refine ⟨R, htop, lt_of_lt_of_le ?_ (lb _ htop)⟩
     simp [target, hr]
-  exact (not_lt_of_ge hnonpos) (hsum.symm ▸ hpos)
+  exact (not_lt_of_ge (sum_nonpos v hc h12 he hS)) hpos
 
 end Row
 

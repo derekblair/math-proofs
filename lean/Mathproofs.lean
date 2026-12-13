@@ -54,9 +54,9 @@ import MathProofs.ErdosGyarfas.TorusWrap
 import MathProofs.ErdosGyarfas.Doubling
 -- Nested threshold site frontier of PR #137: exact capsule/site optimum for four domains
 import MathProofs.NestedThreshold
--- Height-six Frankl counterexamples of PR #138: Tian's floor |F| ≥ 4n - 2 and, assuming the
--- height-five theorem, the first two size bands |F| ≥ 4n + 2
+-- PR #138 proves |F| ≥ 4n + 10 for minimum height-six Frankl counterexamples.
 import MathProofs.FranklHeightSix
+-- Independent reduction of the full twelve-element problem.
 import MathProofs.FranklTwelve.Reduction
 
 import Mathproofs.JacobiStirling
