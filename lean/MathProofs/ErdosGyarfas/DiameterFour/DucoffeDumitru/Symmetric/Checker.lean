@@ -1,11 +1,12 @@
-import MathProofs.ErdosGyarfas.DiameterFour.DucoffeDumitru.Symmetric.State
+import MathProofs.ErdosGyarfas.DiameterFour.DucoffeDumitru.Symmetric.Endpoints
 
 /-!
 # Checking a tree of edge decisions up to local symmetries
 
 The negative branch excludes the entire class only after the positive branch
 has refuted one representative. A ban carries a concrete path witnessing a
-forbidden cycle if an edge is present. Cuts can name only previously proved states.
+forbidden cycle if an edge is present. A cover leaf checks several endpoints
+per simple prefix in one row. Cuts can name only previously proved states.
 -/
 
 namespace MathProofs.ErdosGyarfas.DiameterFour.DucoffeDumitru.Symmetric
@@ -17,6 +18,7 @@ inductive Tree where
   | close (u : ℕ) (neighbours : List ℕ) (next : Tree)
   | ban (u v : ℕ) (path : List ℕ) (next : Tree)
   | short (u w : ℕ) (possible : List ℕ)
+  | cover (u x y a b c : ℕ)
   | cut (k : ℕ)
 
 noncomputable def forbid (n u A : ℕ) (xs : List ℕ) : ℕ :=
@@ -48,6 +50,7 @@ noncomputable def check (n D : ℕ) (R : List State) : Tree → ℕ → ℕ → 
     (fun u w l P A S =>
       (Nat.blt u n && Nat.blt w n && pb n P u w && Nat.blt (lenB l) 3) &&
         Nat.beq (Nat.land (poss n P A S u) (Nat.xor (fullM n) (listMask l))) 0)
+    (fun u x y a b c P A S => finish n P A S u x y a b c)
     (fun k P A S =>
       Nat.blt k (lenR R) && (Nat.beq P (nth R k).1 &&
         (Nat.beq A (nth R k).2.1 && Nat.beq S (nth R k).2.2)))
@@ -134,6 +137,9 @@ theorem check_sound {R : List State} (hR : ∀ st ∈ R, Refuted n D st) :
     simp only [Bool.and_eq_true, Nat.blt_eq, lenB_eq, Nat.beq_eq] at hc
     obtain ⟨⟨⟨⟨hu, hw⟩, hp⟩, hlen⟩, hz⟩ := hc
     exact short (u := ⟨u, hu⟩) (w := ⟨w, hw⟩) hG hI hp hlen hz
+  | cover u x y a b c =>
+    intro P A S hc G _ hG hI _
+    exact finish_sound (u := u) (x := x) (y := y) (a := a) (b := b) (c := c) hG hI hc
   | cut k =>
     intro P A S hc
     change (Nat.blt k (lenR R) && (Nat.beq P (nth R k).1 &&
