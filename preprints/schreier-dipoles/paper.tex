@@ -77,7 +77,7 @@ holds when $A$ itself is a $2$-group.
 
 \head{Theorem 3}
 The question is equivalent to its restriction to finite $G$ with
-$|A|$ odd, $A\not\le H$, and at least one relation on $D$.
+$|A|$ odd, $A\not\le H$, and a nonzero relation of radius at most three.
 We may further restrict to graphs without a contraction as defined
 in Section 6. Stabilizers need not be normal.
 \finish{headline\_iff\enspace (in namespace SchreierDipole)}
@@ -371,7 +371,55 @@ formal list this gives a contraction. This is a sufficient test.
 We use no claim that the list exhausts small quotients.
 \finish{compress\quad Projected.paths\_contract\quad Projected.roster\_contracts}
 
-\section{07}{Reduction and scope}
+\section{07}{Eliminating the two longer differences}
+\noindent
+Assume $[G:H]$ finite and $G'$ abelian. We prove that if there is
+no nonzero marked relation of radius at most three, the graph has a
+dyadic cycle or admits a contraction. Write $L$ for the lattice
+of relations in $G/(HG')$.
+
+\head{Two choices of identity}
+Assume there is no dyadic cycle. By Theorem 1 we have
+$(3,1)\in L$ or $(2,2)\in L$. Now use $x^{-1}, yx^{-1}$ as marks.
+Multiplying the right shore of this new graph by $x$ and leaving the
+left shore alone carries edges to the original graph. In the old
+coordinates the new displacement $(i,j)$ is $(-i-j,j)$. This change
+preserves the radius, interchanging $|i|$ and $|i+j|$. Applying
+Theorem 1 again, $(-4,1)\in L$ or $(-4,2)\in L$.
+
+Add one of the first two possibilities to one of the second two.
+The four sums are
+$$
+ (-1,2),\quad(-1,3),\quad(-2,3),\quad(-2,4).
+$$
+Only the last has radius greater than three. Therefore $L$ contains
+both $(2,2)$ and $(-4,2)$, hence also $(6,0)$.
+
+\head{Exact lattice}
+For any $(i,j)$ set
+$$
+ b=\lfloor j/2\rfloor,\qquad
+ a=\lfloor(i-2b+3)/6\rfloor .
+$$
+Subtract $a(6,0)+b(2,2)$. The remainder lies in
+$[-3,2]\times[0,1]$, so its radius is at most three. If the original
+vector belongs to $L$, this remainder must vanish. Conversely, a
+zero remainder suffices. Thus the lattice is exactly the span over
+the integers of $(6,0),(2,2)$.
+
+\head{Three short paths}
+Take $B=HG'$. The test of Section 6 now applies with triple
+$(6,2,2)$. For clarity, the words are
+$$
+ {\code 0101}\qquad{\code 1212}\qquad{\code 2020}.
+$$
+Their left endpoints after four steps have common code $(4,0)$.
+The three interior left codes are $(5,0),(3,1),(0,1)$ respectively.
+The six interior right codes are $(0,0),(5,0)$, then $(1,0),(4,1)$,
+then $(0,1),(4,0)$. This proves the required contraction directly.
+\finish{Radius.transfer\quad Radius.classify\quad Radius.dichotomy}
+
+\section{08}{Reduction and scope}
 \noindent
 Assume the restricted assertion of Theorem 3. The right action on
 $\Hq$ gives a homomorphism to a finite permutation group by sending
@@ -403,16 +451,19 @@ Project from $H$ to $HN$. Parallel projected labels are handled
 by Section 5. In the proper case we can divide out $N$ without
 changing the projected graph. In the resulting group the derived
 subgroup has odd order. If it lies in the new stabilizer, Section 4
-applies. If all the differences in $D$ survive, Theorem 1 applies.
+applies.
 For the odd case argue by strong induction on the shore size. A
 contraction reduces the problem by Section 6, since $K'\le G'$ is
-abelian of odd order. Otherwise the restricted assertion applies.
+abelian of odd order. Without a contraction, Section 7 gives a
+cycle unless there is a nonzero relation of radius at most three.
+The restricted assertion covers precisely this last case.
 Lift the resulting cycle using Section 5. This proves the nontrivial
 direction of Theorem 3. The converse is restriction.
 
 \head{Verification boundary}
 The formal equivalence leaves open the finite odd-derived case with
-a short marked relation, nontrivial derived action and no contraction. The separate
+a marked relation of radius one to three, nontrivial derived action
+and no contraction. The separate
 affine and enumeration arguments in the research dossier would need
 to be connected to the coset graph and proved exhaustive to complete
 that route. No conclusion about all cubic bipartite graphs follows.
