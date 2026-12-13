@@ -78,9 +78,20 @@ Umbrella module for the Lean formalization of PR #138
   nested pairs with an atomic smaller complement are impossible for all `n ≥ 13`
   (`TwoZero.nested_atomic_absurd`: `Q`-trace quotas and the three-cell bound at a gap point), so
   no nested pair exists at all (`TwoZero.nested_absurd`).
-* `FranklHeightSix.Band.BoundedResidual`: `BoundedCrossFree` (incomparable, two atomic complements,
-  `n < 1024`), `TwoZero.boundedCrossFree`, `TwoZero.card_lt_1024`, and
-  `CriticalPair.card_lt_1024`.
+* `FranklHeightSix.Band.Incomparable.BothAtomicSmallBScalar`,
+  `FranklHeightSix.Band.Incomparable.BothAtomicPairFourScalar`,
+  `FranklHeightSix.Band.Incomparable.BothAtomicLargeBScalar`,
+  `FranklHeightSix.Band.Incomparable.BothAtomicCert`,
+  `FranklHeightSix.Band.Incomparable.BothAtomicComplete`: complete exclusion of incomparable pairs
+  with two atomic complements for every `n ≥ 13` (`TwoZero.incomparable_both_atomic_absurd`),
+  combining single-sided exclusions (`b - h ≤ 3, c ≥ 5` for `n ≥ 13`; `b - h = 4, c ≥ 5` for
+  `n ≥ 18`), `(b, c) ∈ {(3, 4), (4, 4)}` (`n ≥ 13`), the `b, c ≥ 5` analytic tail (`n ≥ 66`), and
+  a pure kernel `rfl` certificate (`BothAtomicCert`) on the remaining bounded cells (`13 ≤ n ≤ 65`).
+  This replaces the final two of the PR's six C++ censuses (`s4/both_atomic.cpp`,
+  `s5/both_atomic.cpp`).
+* `FranklHeightSix.Band.BoundedResidual`: `BoundedCrossFree`, `TwoZero.boundedCrossFree`,
+  `TwoZero.card_lt_1024`, `CriticalPair.card_lt_1024`, and the complete exclusions `TwoZero.absurd`
+  and `CriticalPair.absurd` for all `n ≥ 13`.
 * `FranklHeightSix.ThirdBand.Scalar`, `FranklHeightSix.ThirdBand`: the third band (`k = 1`),
   `|F| ≥ 4n + 4`.
 * `FranklHeightSix.FourthBand.Scalar`, `FranklHeightSix.FourthBand`: the fourth band (`k = 2`),
@@ -96,18 +107,11 @@ Umbrella module for the Lean formalization of PR #138
   pair is in the case `(2, 0)` and has two large cross unions
   (`CriticalPair.two_large_crosses`).
 * `FranklHeightSix.Main`: `tian_bound`, `floor_bound`, `third_band_bound`, `fourth_band_bound`,
-  `fifth_band_bound`, and the reductions of `Headline` to the unformalized cases:
-  `headline_of_bandRests` (to `FifthBandRest` and `SixthBandRest`), `headline_of_bandRest`
-  (with `VaughanThree`, to `BandRest 3` and `BandRest 4`), `headline_of_atMostOneExtra` (with
-  `VaughanThree`, to `AtMostOneExtra 3` and `AtMostOneExtra 4`, the case `(2, 0)`) and
-  `headline_of_twoLargeCrossRest` (with `VaughanThree`, to `TwoLargeCrossRest 3` and
-  `TwoLargeCrossRest 4`, the case `(2, 0)` with two large cross unions), and
-  `headline_of_residualLargeCrossRest` (to `ResidualLargeCrossRest 3` and `ResidualLargeCrossRest
-  4`, the incomparable and small-gap configurations left after `TwoZero.nestedGapSmall`), and
-  `headline_of_smallResidualLargeCrossRest` (to `SmallResidualLargeCrossRest 3` and
-  `SmallResidualLargeCrossRest 4`, excluding also the incomparable both-size-three branch),
-  `headline_of_boundedResidualLargeCrossRest` (to the purely bounded `n < 1024` hypotheses
-  `BoundedResidualLargeCrossRest 3` and `BoundedResidualLargeCrossRest 4`, with audit gap G1
-  discharged), and `headline_of_large` (`|F| ≥ 4n + 10` for all `n ≥ 1024` from `VaughanThree`
-  alone).
+  `fifth_band_bound`, all prior reductions of `Headline` (`headline_of_bandRests` through
+  `headline_of_boundedResidualLargeCrossRest` and `headline_of_large`), their complete discharge
+  (`boundedResidualLargeCrossRest_of_published`, `bandRest_of_published`,
+  `lastTwoBandsExcluded_of_published`), `headline_of_thirteen` (`|F| ≥ 4n + 10` for all `n ≥ 13`
+  from `VaughanThree` alone), `headline_of_franklTwelve_vaughanThree` (`Headline` from
+  `FranklTwelve` and `VaughanThree`, without needing `HeightFive`), and `headline_of_published`
+  (`Headline` from `HeightFive`, `FranklTwelve`, and `VaughanThree`).
 -/

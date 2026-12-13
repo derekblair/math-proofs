@@ -1,24 +1,28 @@
+import MathProofs.FranklHeightSix.Band.Incomparable.BothAtomicComplete
 import MathProofs.FranklHeightSix.Band.Incomparable.OneAttached
 import MathProofs.FranklHeightSix.Band.NestedSmall.Complete
 import MathProofs.FranklHeightSix.LastBands
 
 /-!
-# Bounded residual configurations for the last two size bands
+# Complete exclusion of residual configurations for the last two size bands
 
-Combining all analytic exclusions of `Band/NestedGap.lean`, `Band/Incomparable.lean`,
+Combining all exclusions of `Band/NestedGap.lean`, `Band/Incomparable.lean`,
 `Band/NestedSmall.lean`, `Band/NestedSmall/Complete.lean`, `Band/Incomparable/Attached.lean`,
-`Band/Incomparable/OneAttached.lean`, and `Band/Incomparable/BothAtomic.lean`, every `TwoZero`
-pair in bands `k = 3, 4` (`n ≥ 13`, with at most two triples through each point) satisfies
-`BoundedCrossFree`:
+`Band/Incomparable/OneAttached.lean`, `Band/Incomparable/BothAtomic.lean`, and
+`Band/Incomparable/BothAtomicComplete.lean`:
 
 * no nested pair exists at all (`TwoZero.nested_absurd`: an attached smaller complement is
   impossible and an atomic one is impossible, discharging audit gap G1);
-* an incomparable pair has two atomic complements (`TwoZero.incomparable_both_attached_absurd`,
-  `TwoZero.incomparable_one_attached_absurd`) and `n < 1024`
-  (`TwoZero.incomparable_both_atomic_large_absurd`).
+* no incomparable pair with an attached complement exists
+  (`TwoZero.incomparable_both_attached_absurd`, `TwoZero.incomparable_one_attached_absurd`);
+* no incomparable pair with two atomic complements exists for any `n ≥ 13`
+  (`TwoZero.incomparable_both_atomic_absurd`, combining the analytic exclusions for `min(b, c) ≤ 4`,
+  `b - h ≤ 4, c ≥ 5`, and `b, c ≥ 5, n ≥ 66` with the pure kernel `rfl` certificate
+  `BothAtomicCert` on the remaining bounded cells `13 ≤ n ≤ 65`).
 
-In particular, no `TwoZero` pair — and hence no critical pair of the fifth or sixth band — exists
-for `n ≥ 1024` (`TwoZero.card_lt_1024`, `CriticalPair.card_lt_1024`).
+Hence no `TwoZero` pair — and no critical pair of the fifth or sixth band — exists for any
+`n ≥ 13` (`TwoZero.absurd`, `CriticalPair.absurd`). The earlier `BoundedCrossFree` and
+`card_lt_1024` statements are retained unchanged.
 -/
 
 namespace FranklHeightSix
@@ -78,6 +82,14 @@ theorem card_lt_1024 (ht : TwoZero F x y E E' k) (hF : IsMinimum 6 F)
     (ground F).card < 1024 :=
   (ht.boundedCrossFree hF hk3 hk4 h13 htri).card_lt_1024
 
+/-- No `TwoZero` pair exists in bands `k = 3, 4` on `n ≥ 13` points (given sparse triples). -/
+theorem absurd (ht : TwoZero F x y E E' k) (hF : IsMinimum 6 F)
+    (hk3 : 3 ≤ k) (hk4 : k ≤ 4) (h13 : 13 ≤ (ground F).card)
+    (htri : ∀ a, (F.filter (fun A => A.card = 3 ∧ a ∈ A)).card ≤ 2) : False := by
+  have hb := ht.boundedCrossFree hF hk3 hk4 h13 htri
+  exact ht.incomparable_both_atomic_absurd hF hk3 hk4 h13 htri ⟨hb.2.1, hb.2.2.1⟩
+    hb.2.2.2.1 hb.2.2.2.2.1
+
 end TwoZero
 
 /-- No critical pair exists in bands `k = 3, 4` on `n ≥ 1024` points (given sparse triples). -/
@@ -87,5 +99,13 @@ theorem CriticalPair.card_lt_1024 {x y : α} {k : ℕ} (hc : CriticalPair F x y 
     (h13 : 13 ≤ (ground F).card) : (ground F).card < 1024 := by
   obtain ⟨E, E', ht⟩ := hc.exists_twoZero hF hk3 hk4 h13 htri
   exact ht.card_lt_1024 hF hk3 hk4 h13 htri
+
+/-- No critical pair exists in bands `k = 3, 4` on `n ≥ 13` points (given sparse triples). -/
+theorem CriticalPair.absurd {x y : α} {k : ℕ} (hc : CriticalPair F x y k)
+    (hF : IsMinimum 6 F) (hk3 : 3 ≤ k) (hk4 : k ≤ 4)
+    (htri : ∀ a, (F.filter (fun A => A.card = 3 ∧ a ∈ A)).card ≤ 2)
+    (h13 : 13 ≤ (ground F).card) : False := by
+  obtain ⟨E, E', ht⟩ := hc.exists_twoZero hF hk3 hk4 h13 htri
+  exact ht.absurd hF hk3 hk4 h13 htri
 
 end FranklHeightSix

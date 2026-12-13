@@ -57,24 +57,25 @@ points has `|F| ≥ 4n + 10`. Writing `|F| = 2t`, it excludes six size bands abo
   complements has `n < 1024` (`TwoZero.incomparable_both_atomic_large_absurd`);
 * `headline_of_large`: assuming only `VaughanThree`, every minimum counterexample of height at
   most six on `n ≥ 1024` points has `|F| ≥ 4n + 10` (neither `HeightFive` nor `FranklTwelve` is
-  needed since `n ≥ 1024` already gives `n ≥ 8` and `n ≥ 13`).
+  needed since `n ≥ 1024` already gives `n ≥ 8` and `n ≥ 13`);
+* `boundedResidualLargeCrossRest_of_published`, `bandRest_of_published`,
+  `lastTwoBandsExcluded_of_published`: assuming `FranklTwelve` and `VaughanThree`, all residual
+  case hypotheses for `k = 3, 4` are discharged (`TwoZero.absurd`, `CriticalPair.absurd`),
+  replacing all six of the PR's C++ censuses (`s4/nested_both_final.cpp`, `s4/one_attached.cpp`,
+  `s4/both_atomic.cpp`; `s5/nested_both_lambda1_joint.cpp`, `s5/one_attached.cpp`,
+  `s5/both_atomic.cpp`);
+* `headline_of_thirteen`: assuming only `VaughanThree`, every minimum counterexample of height at
+  most six on `n ≥ 13` points has `|F| ≥ 4n + 10` (neither `HeightFive` nor `FranklTwelve` is
+  needed since `n ≥ 13` already supplies `n ≥ 8`);
+* `headline_of_franklTwelve_vaughanThree`: `FranklTwelve → VaughanThree → Headline` (`HeightFive`
+  is not even needed, because `FranklTwelve` already forces `n ≥ 13 ≥ 8`);
+* `headline_of_published`: `HeightFive → FranklTwelve → VaughanThree → Headline`, discharging PR
+  #138's headline completely modulo only the published theorems cited by the PR.
 
-`BoundedResidualLargeCrossRest 3` and `BoundedResidualLargeCrossRest 4` are the exact remaining
-gap, beside the three cited theorems. They are purely bounded (`n < 1024`): incomparable pairs
-with two atomic complements (not both of size three) on `n < 1024` points (`BoundedCrossFree`).
-The nested and one-attached censuses of the PR (`s4/nested_both_final.cpp`, `s4/one_attached.cpp`;
-`s5/nested_both_lambda1_joint.cpp`, `s5/one_attached.cpp`) are completely replaced by analytic
-proofs; only the both-atomic range (`s4/both_atomic.cpp`, `s5/both_atomic.cpp`) is still handled on
-paper and by census, which is not formalized here. Given `FranklTwelve` and `VaughanThree`,
-`BoundedResidualLargeCrossRest k` is
-equivalent to `SmallResidualLargeCrossRest k`
-(`smallResidualLargeCrossRest_iff_boundedResidualLargeCrossRest`) and to
-`ResidualLargeCrossRest k` (`residualLargeCrossRest_iff_boundedResidualLargeCrossRest`), which in
-turn is equivalent to `TwoLargeCrossRest k` (`twoLargeCrossRest_iff_residualLargeCrossRest`),
-`AtMostOneExtra k` (`atMostOneExtra_iff_twoLargeCrossRest`), and `BandRest k`
-(`bandRest_iff_atMostOneExtra`). `bandRests_of_lastTwoBandsExcluded` shows these are implied by
-`LastTwoBandsExcluded`, which in turn is equivalent, given `HeightFive`, to the first tranche's
-gap `RemainingBandsExcluded` (`remainingBandsExcluded_iff`).
+All six residual case hypotheses (`BoundedResidualLargeCrossRest`, `SmallResidualLargeCrossRest`,
+`ResidualLargeCrossRest`, `TwoLargeCrossRest`, `AtMostOneExtra`, `BandRest`) and their earlier
+equivalence theorems are retained unchanged; the only external inputs remaining for `Headline`
+are the published theorems `FranklTwelve` and `VaughanThree` (with `HeightFive` optional).
 -/
 
 namespace FranklHeightSix
@@ -514,5 +515,71 @@ theorem bandRests_of_lastTwoBandsExcluded (h : LastTwoBandsExcluded) :
   refine ⟨fun F hF x y hc => ?_, fun F hF x y hc => ?_⟩
   · exact ((h F hF).1 (by have := hc.card; omega)).elim
   · exact ((h F hF).2 (by have := hc.card; omega)).elim
+
+/-- **Discharge of `BoundedResidualLargeCrossRest k` (`k = 3, 4`)** from `FranklTwelve` and
+`VaughanThree`: no `TwoZero` pair exists for any `n ≥ 13`. -/
+theorem boundedResidualLargeCrossRest_of_published (VZ : FranklTwelve) (VT : VaughanThree)
+    {k : ℕ} (hk3 : 3 ≤ k) (hk4 : k ≤ 4) : BoundedResidualLargeCrossRest k := fun _ hF _ _ _ _ _
+    ht _ => (ht.absurd hF hk3 hk4 (hF.counterexample.thirteen_le_ground VZ)
+      (hF.counterexample.card_triples_le_two VT)).elim
+
+/-- **Discharge of `BandRest k` (`k = 3, 4`)** from `FranklTwelve` and `VaughanThree`. -/
+theorem bandRest_of_published (VZ : FranklTwelve) (VT : VaughanThree)
+    {k : ℕ} (hk3 : 3 ≤ k) (hk4 : k ≤ 4) : BandRest k := fun _ hF _ _ hc =>
+  (hc.absurd hF hk3 hk4 (hF.counterexample.card_triples_le_two VT)
+    (hF.counterexample.thirteen_le_ground VZ)).elim
+
+/-- **Discharge of `LastTwoBandsExcluded`** from `FranklTwelve` and `VaughanThree`. -/
+theorem lastTwoBandsExcluded_of_published (VZ : FranklTwelve) (VT : VaughanThree) :
+    LastTwoBandsExcluded := by
+  intro F hF
+  have h13 := hF.counterexample.thirteen_le_ground VZ
+  have htri := hF.counterexample.card_triples_le_two VT
+  exact ⟨hF.card_ne_four_mul_add_six h13 fun _ _ hc =>
+      (hc.absurd hF le_rfl (by norm_num) htri h13).elim,
+    hF.card_ne_four_mul_add_eight_of_triples h13 htri fun _ _ hc =>
+      (hc.absurd hF (by norm_num) le_rfl htri h13).elim⟩
+
+/-- **The headline for every `n ≥ 13` from `VaughanThree` alone**: neither `HeightFive` nor
+`FranklTwelve` is needed, since `n ≥ 13` already supplies `n ≥ 8` for the first four bands and
+`CriticalPair.absurd` closes the fifth and sixth bands for all `n ≥ 13`. -/
+theorem headline_of_thirteen (VT : VaughanThree) {F : Finset (Finset ℕ)} (hF : IsMinimum 6 F)
+    (h13 : 13 ≤ (ground F).card) : 4 * (ground F).card + 10 ≤ F.card := by
+  have heven := hF.even_card
+  have hfloor : 4 * (ground F).card + 2 ≤ F.card := by
+    by_contra hlt
+    have hsmall : F.card ≤ 4 * (ground F).card := by omega
+    obtain ⟨x, y, hp⟩ := hF.exists_floorPair hsmall
+    obtain ⟨-, h00, hcard⟩ := hF.floor_cells hp
+    have hW := hF.floor_weight hp
+    have hcl := hF.unionClosed_cell00 (x := x) (y := y)
+    have hne : (F.filter (fun A => x ∉ A ∧ y ∉ A)).Nonempty := by rw [← Finset.card_pos]; omega
+    have h3 : ∀ D ∈ F.filter (fun A => x ∉ A ∧ y ∉ A), 3 ≤ D.card := fun D hD =>
+      hF.counterexample.three_le_card (Finset.mem_filter.1 hD).1
+    have hle := card_le_six_of_low_weight hcl hne h3 (by omega)
+    omega
+  have h2 : F.card ≠ 4 * (ground F).card + 2 := hF.card_ne_four_mul_add_two (by omega)
+  have h4 : F.card ≠ 4 * (ground F).card + 4 := hF.card_ne_four_mul_add_four (by omega)
+  have htri := hF.counterexample.card_triples_le_two VT
+  have h6 : F.card ≠ 4 * (ground F).card + 6 :=
+    hF.card_ne_four_mul_add_six h13 fun _ _ hc =>
+      (hc.absurd hF le_rfl (by norm_num) htri h13).elim
+  have h8 : F.card ≠ 4 * (ground F).card + 8 :=
+    hF.card_ne_four_mul_add_eight_of_triples h13 htri fun _ _ hc =>
+      (hc.absurd hF (by norm_num) le_rfl htri h13).elim
+  omega
+
+/-- **PR #138's headline from `FranklTwelve` and `VaughanThree` alone**: `FranklTwelve` supplies
+`n ≥ 13` (which already implies `n ≥ 8`, so `HeightFive` is not needed) and `headline_of_thirteen`
+closes all six size bands. -/
+theorem headline_of_franklTwelve_vaughanThree (VZ : FranklTwelve) (VT : VaughanThree) :
+    Headline := fun _ hF =>
+  headline_of_thirteen VT hF (hF.counterexample.thirteen_le_ground VZ)
+
+/-- **PR #138's headline from the three cited published theorems** (`HeightFive`, `FranklTwelve`,
+`VaughanThree`), discharging all six size bands and all residual case hypotheses. -/
+theorem headline_of_published (_H5 : HeightFive) (VZ : FranklTwelve) (VT : VaughanThree) :
+    Headline :=
+  headline_of_franklTwelve_vaughanThree VZ VT
 
 end FranklHeightSix
