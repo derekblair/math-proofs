@@ -235,4 +235,12 @@ def MixedHubResidualGap : Prop :=
       (Fintype.card V = 41 ∨ Fintype.card V = 43 ∨ Fintype.card V = 45) →
       HasCycleOfLength G 4 ∨ HasCycleOfLength G 8
 
+/-- **Mixed hubs, orders 41 and 43** (`mixed-hubs/N43-PROOF.md`, `mixed-hubs/N41-ENUMERATION.md`):
+the part of `MixedHubResidualGap` left after order `45`, which is proved (`MixedHub45`). -/
+def MixedHubResidualGap43 : Prop :=
+  ∀ (V : Type u) [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj] (h k : V),
+    DiamLE G 4 → G.degree h = 4 → G.degree k = 5 → (∀ v, v ≠ h → v ≠ k → G.degree v = 3) →
+      (Fintype.card V = 41 ∨ Fintype.card V = 43) →
+      HasCycleOfLength G 4 ∨ HasCycleOfLength G 8
+
 end MathProofs.ErdosGyarfas.DiameterFour

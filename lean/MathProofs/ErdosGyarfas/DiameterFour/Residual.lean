@@ -9,6 +9,7 @@ import MathProofs.ErdosGyarfas.DiameterFour.SingleHubRim
 import MathProofs.ErdosGyarfas.DiameterFour.SingleHub42
 import MathProofs.ErdosGyarfas.DiameterFour.SingleHub41
 import MathProofs.ErdosGyarfas.DiameterFour.TwoDegreeFour42
+import MathProofs.ErdosGyarfas.DiameterFour.MixedHub45
 
 /-!
 # The gap cases reduced to their enumeration parts (PR #140)
@@ -184,6 +185,16 @@ theorem card_le_45_of_mixed (hdiam : DiamLE G 4) {h k : V} (dh : G.degree h = 4)
   have n47 : Fintype.card V ≠ 47 := false_of_mixed_47 hdiam dh dk hcub no8
   omega
 
+/-- **Mixed hubs.** With no `C₄` and no `C₈`, the order is at most `43`: it is odd, at most `45`
+(`card_le_45_of_mixed`) and not `45` (`MixedHub45.false_of_45`). -/
+theorem card_le_43_of_mixed (hdiam : DiamLE G 4) {h k : V} (dh : G.degree h = 4)
+    (dk : G.degree k = 5) (hcub : ∀ v, v ≠ h → v ≠ k → G.degree v = 3)
+    (no4 : ¬HasCycleOfLength G 4) (no8 : ¬HasCycleOfLength G 8) : Fintype.card V ≤ 43 := by
+  have hn := card_le_45_of_mixed hdiam dh dk hcub no8
+  have hpar := card_odd_of_mixed dh dk hcub
+  have n45 : Fintype.card V ≠ 45 := MixedHub45.false_of_45 hdiam dh dk hcub no4 no8
+  omega
+
 end Bounds
 
 /-! ### The gap propositions from their residual parts -/
@@ -272,6 +283,17 @@ theorem mixedHubGap_of_residual (gap : MixedHubResidualGap.{u}) : MixedHubGap.{u
   by_contra hc
   have hle := card_le_45_of_mixed hdiam dh dk hcub (fun c => hc (Or.inr c))
   exact hc (gap V G h k hdiam dh dk hcub (by omega))
+
+/-- `MixedHubResidualGap43` (orders `41, 43`) implies `MixedHubResidualGap` (orders `41, 43, 45`):
+order `45` is `MixedHub45.false_of_45`. -/
+theorem mixedHubResidualGap_of_43 (gap : MixedHubResidualGap43.{u}) : MixedHubResidualGap.{u} := by
+  intro V _ G _ h k hdiam dh dk hcub hn
+  rcases hn with hn | hn | hn
+  · exact gap V G h k hdiam dh dk hcub (Or.inl hn)
+  · exact gap V G h k hdiam dh dk hcub (Or.inr hn)
+  · by_contra hc
+    exact MixedHub45.false_of_45 hdiam dh dk hcub (fun c => hc (Or.inl c))
+      (fun c => hc (Or.inr c)) hn
 
 /-! ### The headline theorems from Theorem 5.1 and the residual cases -/
 
@@ -475,5 +497,15 @@ theorem mixedHubTheorem_of_small_residual (small : MixedHubSmall.{u})
 theorem mixedHubTheorem_of_residual (dd : DucoffeDumitruOrder40.{u})
     (gap : MixedHubResidualGap.{u}) : MixedHubTheorem.{u} :=
   mixedHubTheorem_of dd (mixedHubGap_of_residual gap)
+
+/-- **Mixed hubs.** `MixedHubSmall` and `MixedHubResidualGap43` imply `MixedHubTheorem`. -/
+theorem mixedHubTheorem_of_small_residual43 (small : MixedHubSmall.{u})
+    (gap : MixedHubResidualGap43.{u}) : MixedHubTheorem.{u} :=
+  mixedHubTheorem_of_small_residual small (mixedHubResidualGap_of_43 gap)
+
+/-- **Mixed hubs.** Theorem 5.1(1) and `MixedHubResidualGap43` imply `MixedHubTheorem`. -/
+theorem mixedHubTheorem_of_residual43 (dd : DucoffeDumitruOrder40.{u})
+    (gap : MixedHubResidualGap43.{u}) : MixedHubTheorem.{u} :=
+  mixedHubTheorem_of_residual dd (mixedHubResidualGap_of_43 gap)
 
 end MathProofs.ErdosGyarfas.DiameterFour
