@@ -1,226 +1,282 @@
-# Verification Receipt — PR #149 (`research/sheehan-marked-three-cut`)
+# PR #149 verification
 
-## Summary Verdict
+**PASS** for the six-cut dichotomy, the eight-cut support and complement theorem, and the support-free eight-cut theorem through shore order five. **PARTIAL** for the broader dossier, including its support-free result through shore order twelve. This receipt concerns [the research branch](https://github.com/derekblair/math-proofs/pull/149). The PR remains a draft.
 
-- **Overall Bar Verdict:** `PARTIAL`
-- **Why `PARTIAL` (exact formal boundary):**
-  - **Proved unconditionally in Lean 4 (arbitrary finite simple graphs / loopless multigraphs, zero external axioms):**
-    1. **Berman's Theorem 5 & Thomason's 1978 4-regular loopless multigraph parities** (`Multigraph.lean`, `Thomason.lean`): `Sheehan.Multigraph.berman_even_spanningTree_decomps`, `Sheehan.Multigraph.thomason_even_diff_ordered`, `Sheehan.Multigraph.thomason_even_diff`, `Sheehan.Multigraph.thomason_even_vertexSplit`, `Sheehan.Multigraph.thomason_even_total`, `Sheehan.Multigraph.thomason_even_same`, `Sheehan.Multigraph.exists_second_hamDecomp`, bundled in `Sheehan.thomason_fourRegular_parity_headline`.
-    2. **Unconditional Six-Cut Two-Cycle Dichotomy** (`PortCut.lean`, `SixCut.lean`): `Sheehan.sixCut_twoCycle_second_hamilton` (either another all-6 Hamilton cycle or at least 9 distinct 2-element subsets of the 6-edge cut occurring as exact cut-edge sets of Hamilton cycles, allowing coincident cut ports) and `Sheehan.sixCut_twoCycle_exists_second`, bundled in `Sheehan.sixCut_twoCycle_headline`, backed by the kernel-checked 15-matching / 128-state table (`Sheehan.SixCutTable.all_128_support_eq_12`, `canonical_support_card_ge_twelve`, `any_ref_support_card_ge_twelve`) and `Sheehan.sixCut_odd_A_implies_path_support`.
-    3. **Unconditional Four-Cut Marked-Edge Switching** (`FourCutSwitching.lean`): arbitrary arm orders, coincident ports allowed — mark-free side (`Sheehan.FourCut.fourCut_markFreeSide_second_hamilton`), universal `(1, 1, 1)` three-mark switching (`Sheehan.FourCut.fourCut_one_one_cut_second_hamilton`, bundled in `Sheehan.fourCut_unconditional_headline`), aligned `(2, 1)` switching (`Sheehan.FourCut.fourCut_aligned_two_one_second_hamilton`), and coincident-port aligned `(2, 1)` switching (`Sheehan.FourCut.fourCut_repeated_ports_two_one_second_hamilton`).
-    4. **Unconditional Eight-Cut Alternating-Rectangle Switching & Odd-Shore Family** (`EightCutRectangles.lean`): exact single-switch characterization (`Sheehan.EightCutRectangles.single_switch_iff`), negative signed-cycle & opposite-sign pair criteria (`signed_cycle_second_hamilton`, `opposite_sign_pair_second_hamilton`), double-switch interlacing (`double_switch_interlacing_hamilton`, `double_switch_interlacing_second_hamilton`), same-pair order correlation (`same_pair_order_correlation_second_hamilton`), complete 6-pair criterion (`complete_six_pairs_second_hamilton`), exact pairwise-disjoint pool ear lemma (`disjoint_pool_switch_iff`, bundled in `Sheehan.eightCut_rectangles_pool_headline`), and explicit unbounded odd-length shore family of order `2k + 15` (`oddShoreOrder`, `oddShore_blue_disjoint_red`, `oddShore_realization_second_hamilton`).
-    5. **Unconditional Eight-Cut Graph-to-Parity Reduction** (`EightCutParity.lean`): canonical 8-port relabeling (`exists_perm_canonical_fin8`), closure-parity equivalence (`all4Decomps_odd_iff_closureParity8`), Thomason split-parity identities (`eightCut_split_parity_pair`, `eightCut_split_parity_sum_s`), support extraction (`singletonSplit_nonempty_implies_support`, `twoTwoSplit_nonempty_implies_twoCover`), 2- and 4-crossing splicing (`eightCut_twoCrossing_splice`, `eightCut_fourCrossing_splice`), complement transfer (`eightCut_complement_implies_other_side`), and unconditional model extraction `Sheehan.EightCutParity.eightCut_to_parity_model` (together with the conditional bridge `Sheehan.EightCutParity.eightCut_support_second_hamilton_of_unsat` modulo `IsEmpty Sheehan.EightCutParity.EightCutParityModel`, bundled in `Sheehan.eightCut_parity_reduction_headline`).
-    6. **Unconditional Exponential Weak-Domination Obstructions** (`WeakDomination.lean`): abstract port-packing theorem (`Sheehan.WeakDomination.port_packing_no_weak_dom`), kernel-checked 8-vertex block & 7 distinct replacement covers (`variantRedBool_injective`, `ordinary_bool8_three_ports`, `modified_bool8_one_port`), explicit simple 4-regular family `weakObsGraph` on `40 * k` vertices (`weakObsGraph_isFourRegular`), and `7 ^ k` distinct Hamilton cycles all defeating `IsWeakBlueDomSet` (`obsCycleEdges_isHamilton`, `obsCycleEdges_injective`, `obsCycleEdges_no_weak_dom`, `exists_exp_weak_dom_obstructions`, bundled in `Sheehan.weakDomination_exponential_headline`).
-    7. **Preserved pre-existing PR #149 finite certificates** (`lean/Mathproofs/Combinatorics/SheehanOddGuardModule.lean`, `SheehanBothFixedMatchings.lean`): `SheehanOddGuardModule.module_certificate`, `no_nonempty_local_guard`, `SheehanBothFixedMatchings.fixed_matchings_certificate`, and `alternate_certificate`.
-  - **Exact gaps remaining outside Lean 4 (why verdict is `PARTIAL`, not `PASS`):**
-    1. **`IsEmpty Sheehan.EightCutParity.EightCutParityModel`** (`sheehan-eight-support.md`): the finite parity refutation is discharged externally in the dossier via a 3,770-variable / 12,694-clause CNF and a 737,806-step CaDiCaL binary LRAT proof; not executed per safety rules and not internalized as a Lean kernel proof. `eightCut_support_second_hamilton_of_unsat` carries `IsEmpty EightCutParityModel` explicitly as a hypothesis.
-    2. **Short-side eight-cut census for shore length `n ≤ 12`** (`sheehan-eight-short-side.md`): 4,521,361 dihedral orbits of spanning red 4-path forests across `4 ≤ n ≤ 12` (including 4,182,205 orbits at `n = 12`) checked externally via Python/C++ scripts in the dossier remain outside Lean.
-    3. **Secondary dossier items & connectivity/packing supplements:** 4-vertex-connectivity proofs for `weakObsGraph` and the 22-vertex `SheehanBothFixedMatchings` graph, the greedy `⌈m/17⌉` packing bound on arbitrary 4-edge-connected skeletons, the `n ≤ 10` four-cut arm census, nonaligned same-blue repeated-port cases, Harris degree-16 load bounds, and auxiliary fixtures among the 145 Markdown notes, 88 standalone dossier `.lean` sketches, and 200 script files in `research/reports/2026-11-29-sheehan-three-cut/` remain outside Lean.
-    4. **Open conjectures:** Sheehan's conjecture and the unrestricted eight-cut two-cycle case remain open.
-- **Scoped Lean Size & Axioms:** **12 files, 14,872 lines** (`10` new files under `lean/MathProofs/Sheehan/` totaling `14,756` lines + `2` preserved files totaling `116` lines). Exhaustive `Lean.collectAxioms` across all **2,243 declarations** (`2,211` in `Sheehan.*`, `32` in `SheehanOddGuardModule.*` + `SheehanBothFixedMatchings.*`) reports **0 non-standard axioms** (subsets of `[propext, Classical.choice, Quot.sound]` only), **0 `sorry`**, **0 `admit`**, **0 `native_decide`**, **0 `decide +kernel`**, and **0 `set_option`** overrides anywhere under `lean/MathProofs/Sheehan/`.
-- **Preprint & PDF:**
-  - `preprints/sheehan-hamilton-switching-cuts/paper.tex`: **626 lines, 35,858 bytes**, pure ASCII (`0` non-ASCII characters), **154/154 `\lean{...}` references** (`120` unique declarations, `0` missing), SHA-256 `ce8964d87fc692f30578a1fdd013ea2cc57c081cadbda8a64855414980f5f552`.
-  - `preprints/sheehan-hamilton-switching-cuts/paper.pdf`: freshly compiled via 3-pass `pdflatex` in `alexgshaw/overfull-hbox:20251031` — **9 pages**, 0 errors, 0 warnings, 0 overfull hboxes, 100% embedded Type 1 fonts (`pdffonts`), visually inspected page-by-page (`pdftoppm -png -r 150`), SHA-256 `efe0e4191f50fae1a365ffaa4659abfdc2783b86b7f36452eb3c7230c5aad226`.
-- **Safety & Dossier Integrity:** Per the SAFETY ADDENDUM, zero `.py`/`.js`/`.mjs`/`.cjs`/`.sh`/`.cpp` files under `research/` were executed or compiled, and every git command ran with `-c core.hooksPath=/dev/null`. Both the research dossier and the two pre-existing PR #149 Lean modules are byte-for-byte unmodified (`exit 0`).
+The fresh Lean 4.35.0 build and kernel replay passed for all 34 library modules. The axiom audit covered 6,527 declarations and found only `propext`, `Classical.choice` and `Quot.sound`. The nine-page PDF matches the source.
 
-## Exact Written Claims vs. Original PR Lean vs. New Repo Lean vs. Gaps
+## Part I · Baseline
 
-| Written claim (PR #149 dossier) | Original PR #149 repo Lean (`lean/Mathproofs/Combinatorics/`) | New repo Lean (`lean/MathProofs/Sheehan/`) | Remaining gap outside Lean |
-|---|---|---|---|
-| Berman Thm 5 & Thomason 1978 4-regular loopless multigraph parities (cited throughout dossier) | Not formalized | **Proved unconditionally:** `berman_even_spanningTree_decomps`, `thomason_even_diff_ordered`, `thomason_even_diff`, `thomason_even_vertexSplit`, `thomason_even_total`, `thomason_even_same`, `exists_second_hamDecomp`, `thomason_fourRegular_parity_headline` | None |
-| Six-cut two-cycle dichotomy: another all-6 Hamilton cycle or `≥ 9` distinct 2-cut Hamilton cycles, coincident ports allowed (`sheehan-six-red-cut-two-blue.md`) | Not in `lean/` (dossier had finite table sketch only) | **Proved unconditionally on arbitrary `SimpleGraph V`:** `all_128_support_eq_12`, `any_ref_support_card_ge_twelve`, `sixCut_odd_A_implies_path_support`, `sixCut_twoCycle_second_hamilton`, `sixCut_twoCycle_exists_second`, `sixCut_twoCycle_headline` | None (sharpness fixtures on `n = 6, 12` remain dossier scripts) |
-| Four-cut marked-edge switching: mark-free side, `(1, 1, 1)` three-mark, aligned `(2, 1)`, coincident-port `(2, 1)` (`sheehan-four-cut-*.md`) | Not in `lean/` (dossier had finite mod-2 sketches only) | **Proved unconditionally on arbitrary `SimpleGraph V`, arbitrary arm sizes, coincident ports allowed:** `singleMark_parity_eq`, `doubleMark_parity_eq`, `fourCut_markFreeSide_second_hamilton`, `fourCut_one_one_cut_second_hamilton`, `fourCut_aligned_two_one_second_hamilton`, `fourCut_repeated_ports_two_one_second_hamilton`, `fourCut_unconditional_headline` | `n ≤ 10` arm census and nonaligned same-blue repeated-port partial cases |
-| Eight-cut alternating-rectangle switching, signed cycles, interlacing, order correlation, complete 6-pair, exact disjoint-pool ear lemma, unbounded `2k + 15` odd-shore family (`sheehan-eight-alternating-rectangles.md`) | Not in `lean/` (dossier had reduced orientation check only) | **Proved unconditionally on arbitrary `SimpleGraph V`:** `single_switch_iff`, `signed_cycle_second_hamilton`, `opposite_sign_pair_second_hamilton`, `double_switch_interlacing_hamilton`, `double_switch_interlacing_second_hamilton`, `same_pair_order_correlation_second_hamilton`, `complete_six_pairs_second_hamilton`, `disjoint_pool_switch_iff`, `oddShore_blue_disjoint_red`, `oddShore_realization_second_hamilton`, `eightCut_rectangles_pool_headline` | 60 finite literal graph replays in dossier |
-| Eight-cut support theorem: if either side's singleton support graph or complement lacks a perfect matching, a 2-, 4-, or 8-crossing second Hamilton cycle exists (`sheehan-eight-support.md`) | Not in `lean/` (dossier had external CaDiCaL LRAT + scalar identity check) | **Graph-to-parity reduction proved unconditionally:** `exists_perm_canonical_fin8`, `all4Decomps_odd_iff_closureParity8`, `eightCut_split_parity_pair`, `eightCut_split_parity_sum_s`, `singletonSplit_nonempty_implies_support`, `twoTwoSplit_nonempty_implies_twoCover`, `eightCut_twoCrossing_splice`, `eightCut_fourCrossing_splice`, `eightCut_complement_implies_other_side`, `eightCut_to_parity_model`; **conditional bridge:** `eightCut_support_second_hamilton_of_unsat` / `eightCut_parity_reduction_headline` | **`IsEmpty EightCutParityModel`** (3,770-var / 12,694-clause CNF, 737,806-step CaDiCaL LRAT refutation outside Lean kernel) |
-| Eight-cut short-side theorem for shore length `n ≤ 12` (`sheehan-eight-short-side.md`) | Not in `lean/` | Split-parity laws and 2/4-splicing infrastructure formalized in `EightCutParity.lean` | **4,521,361-orbit census** for `4 ≤ n ≤ 12` (`4,182,205` orbits at `n = 12`) via external Python/C++ scripts |
-| Exponential weak-domination obstructions: `40k`-vertex simple 4-regular graph with `7^k` Hamilton cycles failing weak blue domination (`MANY-HAMILTON-WEAK-OBSTRUCTIONS.md`) | Not in `lean/` (dossier checked 8-vertex block only) | **Proved unconditionally end-to-end:** `port_packing_no_weak_dom`, `variantRedBool_injective`, `ordinary_bool8_three_ports`, `modified_bool8_one_port`, `weakObsGraph_isFourRegular`, `obsCycleEdges_isHamilton`, `obsCycleEdges_injective`, `obsCycleEdges_no_weak_dom`, `exists_exp_weak_dom_obstructions`, `weakDomination_exponential_headline` | 4-vertex-connectivity of `weakObsGraph`; greedy `⌈m/17⌉` packing on arbitrary 4-edge-connected skeletons |
-| 9-vertex odd guard module & 22-vertex both-fixed-matchings locked fixtures (`BOTH-FIXED-MATCHINGS-LOCKED.md`, etc.) | `SheehanOddGuardModule.lean` (49 lines), `SheehanBothFixedMatchings.lean` (67 lines) | **Preserved unmodified and re-verified at Lean 4.35.0** (`leanchecker` + exhaustive axiom sweep) | 4-vertex-connectivity and full 5,051-cycle enumeration of the 22-vertex fixture; secondary exploratory dossier notes |
+At `7d980fd74aae04cb8e1c950d53a238c3ea9e2a91` the two library files checked a nine-vertex guard calculation and a 22-vertex fixture's two matching enumerations and alternate ordering. These finite computations did not imply the cut theorems. The [first receipt](https://github.com/derekblair/math-proofs/blob/a80c41b928b9970785e570aa7906f5e7cbe7efce/VERIFY-149.md) recorded the twelve-module intermediate result. The six-cut theorem was complete but the eight-cut support argument still required `IsEmpty EightCutParityModel`.
 
-## Environment, Disk Guard, Dossier Integrity & Commit Lineage
+On resuming at `c19476dde5ed125459a53b6d12c7310264ba951b`, I found the 13 refutations and their application to the support theorem already on the branch. I checked the graph statements and the certificate reduction, extended the proofs and rebuilt the entire scope. The figures below refer to that fresh run.
 
-- **Host:** `dominic` (Linux x86_64; `/` **117 GiB** free ≥ 100 GiB floor; `/mnt/HC_Volume_107098187` **537 GiB** free).
-- **Toolchain:** `leanprover/lean4:v4.35.0` (`/root/projects/math/scratch/verify-138-cache/elan/toolchains/leanprover--lean4---v4.35.0/bin/lean` and `leanchecker`).
-- **Mathlib pin:** `56a005855ea17e0b0958f73ec801ae140b0a1679` (`lean/lakefile.lean`).
-- **Dossier & legacy Lean immutability:**
-  ```text
-  $ git -c core.hooksPath=/dev/null diff --quiet 7d980fd74 HEAD -- research/reports/2026-11-29-sheehan-three-cut
-  DOSSIER_UNMODIFIED_EXIT=0
+## Part II · What the graph theorems prove
 
-  $ git -c core.hooksPath=/dev/null diff --quiet 7d980fd74 HEAD -- lean/Mathproofs/Combinatorics/SheehanOddGuardModule.lean lean/Mathproofs/Combinatorics/SheehanBothFixedMatchings.lean
-  LEGACY_LEAN_UNMODIFIED_EXIT=0
-  ```
-- **First-parent commit lineage on `research/sheehan-marked-three-cut`:**
-  - `7d980fd74` — Original PR #149 base commit
-  - `cb327c67c` — Union-merge `origin/master` (`26614aa2e`, PR #296) into PR #149 branch
-  - `544097daf` — `Multigraph.lean`, `Thomason.lean`
-  - `b78a3ce6e` — `PortCut.lean`, `SixCut.lean`
-  - `f527d3f44` — `FourCutSwitching.lean`
-  - `92d46e7e5` — `EightCutRectangles.lean`
-  - `6c325b68d` — `EightCutParity.lean`
-  - `0200911bd` — `WeakDomination.lean`
-  - `bc418beec` — `Main.lean`, `Sheehan.lean`, `lean/Mathproofs.lean`
-  - `42bc129e4` — `lean/docs/sheehan-hamilton-switching-cuts.md`, `preprints/sheehan-hamilton-switching-cuts/{paper.tex, paper.pdf, README.md}`, `CONTENTS.md` (clean-archive certified head; `Lean Action CI` run `49137800237`: `success`)
+Let `R` be a Hamilton cycle of a finite simple 4-regular graph. Suppose the remaining edges form two blue cycles spanning complementary vertex sets `X` and `Xᶜ`. Count cut edges by label, permitting coincident endpoints. Cycles are undirected edge sets.
 
-## 1. Clean-Archive Fresh Build (`--trust=0 -DwarningAsError=true`)
+* [Six edges](lean/MathProofs/Sheehan/Main.lean) — `Sheehan.sixCut_twoCycle_headline` gives another all-six Hamilton cycle or at least nine distinct two-element subsets of the cut, each the exact crossing set of a Hamilton cycle. Either alternative implies a second cycle.
+* [Eight edges with a support condition](lean/MathProofs/Sheehan/Main.lean) — `Sheehan.eightCut_support_headline` gives a second Hamilton cycle using two, four or eight cut edges when either singleton support graph or either complement lacks a perfect matching. A singleton support edge requires a spanning path and a complementary three-path cover on the remaining labels. The complement uses the 28 unordered pairs of distinct labels.
+* [Eight edges with a short shore](lean/MathProofs/Sheehan/Main.lean) — `Sheehan.eightCut_short_shore_headline` gives the same conclusion if either shore has at most five vertices, without a matching condition or a bound on the other shore. The [short-shore argument](lean/MathProofs/Sheehan/EightCutShort.lean) constructs the required covers directly on the square and pentagon.
+* [Obstructions](lean/MathProofs/Sheehan/WeakConnectivity.lean) — for each positive `k`, a single four-vertex-connected simple quartic graph on `40k` vertices has a family of `7^k` distinct Hamilton cycles failing the weak blue-domination criterion. [Packing](lean/MathProofs/Sheehan/QuarticPacking.lean) bounds the largest distance-three packing in any simple quartic skeleton of order `m` between `⌈m/17⌉` and `⌊m/5⌋`. The [22-vertex graph](lean/Mathproofs/Combinatorics/SheehanFixtureConnectivity.lean) is also quartic and four-vertex-connected, by four internally disjoint routes from each of four roots.
 
-Exported from `git -c core.hooksPath=/dev/null archive 42bc129e4228b68b89ebf950c3ecf53a26df3637` into an empty tree (`/root/projects/math/scratch/verify-149-cache/cert/tree`) and compiled sequentially into an empty build directory (`/root/projects/math/scratch/verify-149-cache/cert/build`) via `lean --trust=0 -DwarningAsError=true -R <tree>/lean` (**0 errors, 0 warnings, 82.09s total**):
+These statements correspond to the dossier's [six-cut dichotomy](research/reports/2026-11-29-sheehan-three-cut/sheehan-six-red-cut-two-blue.md), [eight-cut support theorem](research/reports/2026-11-29-sheehan-three-cut/sheehan-eight-support.md) and [exponential obstruction family](research/reports/2026-11-29-sheehan-three-cut/MANY-HAMILTON-WEAK-OBSTRUCTIONS.md). The [proof map](lean/docs/sheehan-hamilton-switching-cuts.md) also covers the Berman and Thomason parity theorems, four-cut switching with its precise mark restrictions, the alternating-rectangle criterion and the odd-shore family.
 
-| # | Module | Lines | Exit | Wall Time |
-|---:|---|---:|---:|---:|
-| 1 | `MathProofs.Sheehan.Multigraph` | 955 | 0 | 1.87s |
-| 2 | `MathProofs.Sheehan.Thomason` | 1,754 | 0 | 5.12s |
-| 3 | `MathProofs.Sheehan.PortCut` | 1,851 | 0 | 4.02s |
-| 4 | `MathProofs.Sheehan.SixCut` | 1,587 | 0 | 8.28s |
-| 5 | `MathProofs.Sheehan.FourCutSwitching` | 2,481 | 0 | 8.93s |
-| 6 | `MathProofs.Sheehan.EightCutRectangles` | 2,546 | 0 | 25.47s |
-| 7 | `MathProofs.Sheehan.EightCutParity` | 2,048 | 0 | 6.73s |
-| 8 | `MathProofs.Sheehan.WeakDomination` | 1,340 | 0 | 6.13s |
-| 9 | `MathProofs.Sheehan.Main` | 185 | 0 | 1.32s |
-| 10 | `MathProofs.Sheehan` | 9 | 0 | 1.07s |
-| 11 | `Mathproofs.Combinatorics.SheehanOddGuardModule` | 49 | 0 | 6.07s |
-| 12 | `Mathproofs.Combinatorics.SheehanBothFixedMatchings` | 67 | 0 | 7.08s |
-| | **Total (12 scoped files)** | **14,872** | **0** | **82.09s** |
+### How the certificate premise was discharged
 
-## 2. Verbatim `#print axioms`, Non-Vacuity Probes & Exhaustive Namespace Sweep
+[EightCutParity](lean/MathProofs/Sheehan/EightCutParity.lean) constructs the parity data under the assumption that no other Hamilton cycle uses two, four or eight cut edges. The proof imposes no condition on six-crossing cycles. The missing-matching restriction on one shore is added only for the support theorem. [ModelReduction](lean/MathProofs/Sheehan/EightCutCert/ModelReduction.lean) identifies all 105 matchings, proves the eight-bit profile identities and reduces the odd pairing to 13 representatives. Its `origClause_sound` proves the original clauses on 448 Boolean variables from the model. The [kernel checker](lean/MathProofs/Sheehan/EightCutCert/RupKernel.lean) proves soundness of reverse unit propagation. Across `Orbit00` through `Orbit12`, the proof checks 7,679 initial clauses and 2,741 derived clauses, ending in an empty clause for each representative. Thus [`Sheehan.EightCutParity.eightCutParityModel_isEmpty`](lean/MathProofs/Sheehan/EightCutCert/Unsat.lean) supplies the premise of `eightCut_support_second_hamilton_of_unsat`. The exported graph theorem takes no SAT or certificate-validity premise. The dossier's separate 737,806-step external refutation is unnecessary.
 
-Executed against the freshly compiled clean-archive `.olean` artifacts (`lean --trust=0 SweepAndProbe149.lean`, `SWEEP_EXIT=0`, `TIME=6.58s`):
+### Remaining scope
 
-### Verbatim `#print axioms` on all 58 headline theorems
+The [short-side note](research/reports/2026-11-29-sheehan-three-cut/sheehan-eight-short-side.md) reports 4,521,361 forest orbits for orders four through twelve. This proof handles the first two orders directly. It does not certify the remaining 4,521,359 cases at orders six through twelve or imply a thirteen-vertex lower bound. The unrestricted eight-cut case and Sheehan's conjecture remain open.
+
+For the [locked-matching fixture](research/reports/2026-11-29-sheehan-three-cut/BOTH-FIXED-MATCHINGS-LOCKED.md), Lean verifies that each phase of the enumeration returns 22 entries and one passes the connectivity test. It also checks an alternate cyclic ordering, regularity and vertex connectivity. The formalization does not yet prove that the enumeration represents every Hamilton cycle retaining the matching, that every minimum edge cut isolates a vertex or that the graph has exactly 5,051 Hamilton cycles.
+
+Further claims outside this audit include the lift for arbitrary quartic skeletons, the remaining four-cut census and nonaligned cases, multi-component extensions and exploratory notes. The standalone research files are outside the library build.
+
+## Reproduction and observed results
+
+The libraries and paper were checked at `7276cd1bc6d643243787e00171f88d59bac5c628`. The first run of the standalone audit exited 1 after the 30 individual axiom reports. Lean inferred `MessageData` for the module counter. Commit `543ba132c16d6fb0c6ef99eb866ffb3fec56c09e` annotated both counters as `Nat` and changed only `lean/SheehanAudit.lean`. The corrected audit ran against the same fresh library outputs. The commands below use that corrected source commit throughout.
+
+The [paper](preprints/sheehan-hamilton-switching-cuts/paper.pdf) and [Lean files](lean/MathProofs/Sheehan/) can be compared against this commit independently of this receipt. The standard repository pin is `leanprover/lean4:v4.35.0`. The nine existing dependency checkouts matched all nine revisions in `lean/lake-manifest.json` and had no tracked modifications. I reused their compiled libraries and the installed toolchain. No previous project output directory was on the verification search path.
+
+```text
+mathlib 56a005855ea17e0b0958f73ec801ae140b0a1679
+plausible dfa4f38190d07c37e315953e08b90fe2d95b3c24
+LeanSearchClient d6b4c7be5be75ec4917c873ac50c756dc1436372
+importGraph a41f0e9a4dea23188ea9cc1c41ac9f8bbafe0b93
+proofwidgets df72b022e558978a1c50264cfc4d7fec86fa8e04
+aesop 4a174c490d8707121c4a9290800489f105d85e07
+Qq dce0ad79c486cb1fb504af04f953c3466b0c6db8
+batteries 66e469188fe07963e5cf666c7d4433f45b8131c5
+Cli c24fe6078c630e89b489bffe59b3e20ac30d12c8
+Lean (version 4.35.0, x86_64-unknown-linux-gnu, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)
+```
+
+I used `git -c core.hooksPath=/dev/null` for Git operations on `dominic`. I treated the dossier scripts and executables only as data. No Git hooks ran. The working files and build outputs stayed on the workshop volume. The process acquired `/tmp/dominic-lean-build.lock`, ran one compilation at a time and checked `df -h / "$S"` and the 100 GiB free-space floor before each build. Root had 114 GiB free at the start of the fresh build.
+
+During setup I invoked `leanchecker --help` without pinning it. It started work instead of printing help. I pinned and stopped that process and discarded the probe. The missing-module test and full verification replay both started pinned to CPU 15.
+
+The following Bash commands reproduce the scope. Set `S` to an empty directory on that volume, `PKG` to the existing pinned Lake packages directory and `LEAN_SYSROOT` to the pinned Lean installation.
+
+```bash
+set -euo pipefail
+exec 9>/tmp/dominic-lean-build.lock
+flock 9
+git_no_hooks() { git -c core.hooksPath=/dev/null "$@"; }
+guard_disk() {
+  df -h / "$S"
+  test "$(df -B1 --output=avail / | tail -1)" -ge 107374182400
+}
+mkdir "$S/tree" "$S/lib" "$S/tmp"
+export TMPDIR="$S/tmp"
+test "$(git_no_hooks diff --name-only 7276cd1bc6d643243787e00171f88d59bac5c628 543ba132c16d6fb0c6ef99eb866ffb3fec56c09e)" = lean/SheehanAudit.lean
+git_no_hooks archive 543ba132c16d6fb0c6ef99eb866ffb3fec56c09e lean | tar -x -C "$S/tree"
+src="$S/tree/lean"
+bin="$LEAN_SYSROOT/bin"
+"$bin/lean" --version
+python3 - "$src/lake-manifest.json" "$PKG" <<'PY'
+import json, pathlib, subprocess, sys
+for p in json.load(open(sys.argv[1]))['packages']:
+    dep = pathlib.Path(sys.argv[2]) / p['name']
+    cmd = ['git', '-c', 'core.hooksPath=/dev/null', '-C', str(dep)]
+    assert subprocess.check_output(cmd + ['rev-parse', 'HEAD'], text=True).strip() == p['rev']
+    subprocess.run(cmd + ['diff', '--quiet', 'HEAD'], check=True)
+PY
+export LEAN_PATH="$S/lib:$LEAN_SYSROOT/lib/lean"
+for d in "$PKG"/*/.lake/build/lib/lean; do LEAN_PATH="$LEAN_PATH:$d"; done
+mapfile -t modules < <(awk '/^import / { print $2 }' "$src/MathProofs/Sheehan.lean")
+modules+=(MathProofs.Sheehan Mathproofs.Combinatorics.SheehanOddGuardModule
+          Mathproofs.Combinatorics.SheehanBothFixedMatchings
+          Mathproofs.Combinatorics.SheehanFixtureConnectivity)
+for m in "${modules[@]}"; do
+  guard_disk
+  file="${m//.//}"
+  mkdir -p "$(dirname "$S/lib/$file.olean")"
+  "$bin/lean" --trust=0 -DwarningAsError=true -R "$src" \
+    -o "$S/lib/$file.olean" "$src/$file.lean"
+done
+export LEAN_NUM_THREADS=1
+check=(taskset -c 15 nice -n 10 "$bin/leanchecker" -v)
+guard_disk
+if "${check[@]}" MathProofs.Sheehan.DoesNotExist > "$S/missing.log" 2>&1; then
+  exit 1
+else
+  test "$?" -eq 1
+fi
+grep -F 'Could not find any oleans for: MathProofs.Sheehan.DoesNotExist' "$S/missing.log"
+guard_disk
+"${check[@]}" MathProofs.Sheehan Mathproofs.Combinatorics 2>&1 | tee "$S/replay.log"
+printf '%s\n' "${modules[@]}" | sort > "$S/expected"
+awk '/^replaying / { print $2 }' "$S/replay.log" | sort > "$S/actual"
+diff -u "$S/expected" "$S/actual"
+guard_disk
+"$bin/lean" --trust=0 -DwarningAsError=true "$src/SheehanAudit.lean"
+```
+
+The archive, extraction, pin check, and version check each exited 0. Each of the 34 library modules below was built from source, covering 23,906 lines. The separate [audit driver](lean/SheehanAudit.lean) is run against those libraries. The repository-wide aggregate and unrelated projects are outside the build. The intentionally missing module returned 1 with `Could not find any oleans for: MathProofs.Sheehan.DoesNotExist`. The pinned single-core replay exited 0 after 162.37 seconds. The set of verbose `replaying` lines agreed exactly with the build list, including the umbrella and all three combinatorics modules.
+
+| Module | Lean exit | Kernel replay |
+|---|---:|---|
+| `MathProofs.Sheehan.Multigraph` | 0 | replayed |
+| `MathProofs.Sheehan.Thomason` | 0 | replayed |
+| `MathProofs.Sheehan.PortCut` | 0 | replayed |
+| `MathProofs.Sheehan.SixCut` | 0 | replayed |
+| `MathProofs.Sheehan.FourCutSwitching` | 0 | replayed |
+| `MathProofs.Sheehan.EightCutRectangles` | 0 | replayed |
+| `MathProofs.Sheehan.EightCutParity` | 0 | replayed |
+| `MathProofs.Sheehan.EightCutCert.RupKernel` | 0 | replayed |
+| `MathProofs.Sheehan.EightCutCert.Tables` | 0 | replayed |
+| `MathProofs.Sheehan.EightCutCert.ModelReduction` | 0 | replayed |
+| `MathProofs.Sheehan.EightCutCert.Orbit00` | 0 | replayed |
+| `MathProofs.Sheehan.EightCutCert.Orbit01` | 0 | replayed |
+| `MathProofs.Sheehan.EightCutCert.Orbit02` | 0 | replayed |
+| `MathProofs.Sheehan.EightCutCert.Orbit03` | 0 | replayed |
+| `MathProofs.Sheehan.EightCutCert.Orbit04` | 0 | replayed |
+| `MathProofs.Sheehan.EightCutCert.Orbit05` | 0 | replayed |
+| `MathProofs.Sheehan.EightCutCert.Orbit06` | 0 | replayed |
+| `MathProofs.Sheehan.EightCutCert.Orbit07` | 0 | replayed |
+| `MathProofs.Sheehan.EightCutCert.Orbit08` | 0 | replayed |
+| `MathProofs.Sheehan.EightCutCert.Orbit09` | 0 | replayed |
+| `MathProofs.Sheehan.EightCutCert.Orbit10` | 0 | replayed |
+| `MathProofs.Sheehan.EightCutCert.Orbit11` | 0 | replayed |
+| `MathProofs.Sheehan.EightCutCert.Orbit12` | 0 | replayed |
+| `MathProofs.Sheehan.EightCutCert.Unsat` | 0 | replayed |
+| `MathProofs.Sheehan.WeakDomination` | 0 | replayed |
+| `MathProofs.Sheehan.QuarticPacking` | 0 | replayed |
+| `MathProofs.Sheehan.EightCutShort` | 0 | replayed |
+| `MathProofs.Sheehan.VertexConnectivity` | 0 | replayed |
+| `MathProofs.Sheehan.WeakConnectivity` | 0 | replayed |
+| `MathProofs.Sheehan.Main` | 0 | replayed |
+| `MathProofs.Sheehan` | 0 | replayed |
+| `Mathproofs.Combinatorics.SheehanOddGuardModule` | 0 | replayed |
+| `Mathproofs.Combinatorics.SheehanBothFixedMatchings` | 0 | replayed |
+| `Mathproofs.Combinatorics.SheehanFixtureConnectivity` | 0 | replayed |
+
+The audit exited 0. It checks the count of modules and uses `Lean.collectAxioms` on the constant names in each module's data, including private lemmas and generated tables. The following is the verbatim audit output.
 
 ```text
 'Sheehan.Multigraph.berman_even_spanningTree_decomps' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Sheehan.Multigraph.thomason_even_diff_ordered' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Sheehan.Multigraph.thomason_even_diff' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Sheehan.Multigraph.thomason_even_vertexSplit' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Sheehan.Multigraph.thomason_even_total' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Sheehan.Multigraph.thomason_even_same' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Sheehan.Multigraph.exists_second_hamDecomp_diff' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Sheehan.Multigraph.exists_second_hamDecomp_same' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Sheehan.Multigraph.exists_second_hamDecomp' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Sheehan.SixCutTable.canonical_support_card_ge_twelve' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Sheehan.SixCutTable.any_ref_support_card_ge_twelve' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Sheehan.sixCut_odd_A_implies_path_support' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Sheehan.sixCut_twoCycle_second_hamilton' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Sheehan.sixCut_twoCycle_exists_second' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Sheehan.FourCut.fourCut_markFreeSide_second_hamilton' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Sheehan.FourCut.fourCut_one_one_cut_second_hamilton' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Sheehan.FourCut.fourCut_aligned_two_one_second_hamilton' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Sheehan.FourCut.fourCut_repeated_ports_two_one_second_hamilton' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Sheehan.EightCutRectangles.single_switch_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Sheehan.EightCutRectangles.signed_cycle_second_hamilton' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Sheehan.EightCutRectangles.opposite_sign_pair_second_hamilton' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Sheehan.EightCutRectangles.double_switch_interlacing_hamilton' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Sheehan.EightCutRectangles.double_switch_interlacing_second_hamilton' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Sheehan.EightCutRectangles.same_pair_order_correlation_second_hamilton' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Sheehan.EightCutRectangles.complete_six_pairs_second_hamilton' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Sheehan.EightCutRectangles.disjoint_pool_switch_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Sheehan.EightCutRectangles.oddShore_blue_disjoint_red' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Sheehan.EightCutRectangles.oddShore_realization_second_hamilton' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Sheehan.EightCutParity.exists_perm_canonical_fin8' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Sheehan.EightCutParity.all4Decomps_odd_iff_closureParity8' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Sheehan.EightCutParity.eightCut_split_parity_pair' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Sheehan.EightCutParity.eightCut_split_parity_sum_s' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Sheehan.EightCutParity.singletonSplit_nonempty_implies_support' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Sheehan.EightCutParity.twoTwoSplit_nonempty_implies_twoCover' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Sheehan.EightCutParity.eightCut_twoCrossing_splice' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Sheehan.EightCutParity.eightCut_fourCrossing_splice' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Sheehan.EightCutParity.eightCut_complement_implies_other_side' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Sheehan.EightCutParity.eightCut_to_parity_model' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Sheehan.EightCutParity.eightCut_support_second_hamilton_of_unsat' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Sheehan.WeakDomination.port_packing_no_weak_dom' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Sheehan.WeakDomination.variantRedBool_injective' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Sheehan.WeakDomination.ordinary_bool8_three_ports' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Sheehan.WeakDomination.modified_bool8_one_port' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Sheehan.WeakDomination.weakObsGraph_isFourRegular' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Sheehan.WeakDomination.obsCycleEdges_isHamilton' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Sheehan.WeakDomination.obsCycleEdges_injective' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Sheehan.WeakDomination.obsCycleEdges_no_weak_dom' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Sheehan.WeakDomination.exists_exp_weak_dom_obstructions' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Sheehan.thomason_fourRegular_parity_headline' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Sheehan.sixCut_twoCycle_headline' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Sheehan.fourCut_unconditional_headline' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sheehan.FourCut.fourCut_aligned_two_one_second_hamilton' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sheehan.FourCut.fourCut_repeated_ports_two_one_second_hamilton' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
 'Sheehan.eightCut_rectangles_pool_headline' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Sheehan.eightCut_parity_reduction_headline' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sheehan.EightCutRectangles.oddShore_realization_second_hamilton' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Sheehan.EightCutParity.eightCut_to_parity_data' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sheehan.EightCutParity.eightCut_to_parity_model' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sheehan.EightCutCert.parityModel_to_canonical_orbit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sheehan.EightCutCert.origClause_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sheehan.EightCutCert.checkRange_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sheehan.EightCutParity.eightCutParityModel_isEmpty' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sheehan.EightCutParity.eightCut_support_second_hamilton' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sheehan.eightCut_support_headline' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sheehan.EightCutShort.supported_split_forbidden' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sheehan.eightCut_short_shore_headline' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sheehan.eightCut_four_vertex_shore_headline' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Sheehan.weakDomination_exponential_headline' depends on axioms: [propext, Classical.choice, Quot.sound]
-'SheehanOddGuardModule.module_certificate' depends on axioms: [propext]
+'Sheehan.WeakDomination.packing_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sheehan.WeakDomination.packing_upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sheehan.WeakDomination.weakObsGraph_fourVertexConnected' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sheehan.WeakDomination.connected_exp_weak_dom_obstructions' depends on axioms: [propext, Classical.choice, Quot.sound]
 'SheehanOddGuardModule.no_nonempty_local_guard' depends on axioms: [propext, Quot.sound]
 'SheehanBothFixedMatchings.fixed_matchings_certificate' does not depend on any axioms
 'SheehanBothFixedMatchings.alternate_certificate' does not depend on any axioms
+'Sheehan.FourVertexConnected.of_routes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SheehanBothFixedMatchings.fixture_fourRegular' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SheehanBothFixedMatchings.fixture_fourVertexConnected' depends on axioms: [propext, Classical.choice, Quot.sound]
+MathProofs.Sheehan.Multigraph 143
+MathProofs.Sheehan.Thomason 137
+MathProofs.Sheehan.PortCut 173
+MathProofs.Sheehan.SixCut 141
+MathProofs.Sheehan.FourCutSwitching 345
+MathProofs.Sheehan.EightCutRectangles 896
+MathProofs.Sheehan.EightCutParity 289
+MathProofs.Sheehan.EightCutCert.RupKernel 221
+MathProofs.Sheehan.EightCutCert.Tables 786
+MathProofs.Sheehan.EightCutCert.ModelReduction 556
+MathProofs.Sheehan.EightCutCert.Orbit00 185
+MathProofs.Sheehan.EightCutCert.Orbit01 87
+MathProofs.Sheehan.EightCutCert.Orbit02 277
+MathProofs.Sheehan.EightCutCert.Orbit03 135
+MathProofs.Sheehan.EightCutCert.Orbit04 228
+MathProofs.Sheehan.EightCutCert.Orbit05 133
+MathProofs.Sheehan.EightCutCert.Orbit06 268
+MathProofs.Sheehan.EightCutCert.Orbit07 167
+MathProofs.Sheehan.EightCutCert.Orbit08 133
+MathProofs.Sheehan.EightCutCert.Orbit09 153
+MathProofs.Sheehan.EightCutCert.Orbit10 260
+MathProofs.Sheehan.EightCutCert.Orbit11 73
+MathProofs.Sheehan.EightCutCert.Orbit12 264
+MathProofs.Sheehan.EightCutCert.Unsat 4
+MathProofs.Sheehan.WeakDomination 272
+MathProofs.Sheehan.QuarticPacking 9
+MathProofs.Sheehan.EightCutShort 77
+MathProofs.Sheehan.VertexConnectivity 12
+MathProofs.Sheehan.WeakConnectivity 35
+MathProofs.Sheehan.Main 13
+MathProofs.Sheehan 0
+Mathproofs.Combinatorics.SheehanOddGuardModule 7
+Mathproofs.Combinatorics.SheehanBothFixedMatchings 25
+Mathproofs.Combinatorics.SheehanFixtureConnectivity 23
+MODULES=34 DECLARATIONS=6527 NONSTANDARD=0
 ```
 
-### Exhaustive `Lean.collectAxioms` sweep across all scoped namespaces
+### Scope, integrity and paper checks
+
+```bash
+if rg -nw 'sorry|admit|native_decide' lean/MathProofs/Sheehan \
+  lean/MathProofs/Sheehan.lean lean/Mathproofs/Combinatorics/Sheehan*.lean lean/SheehanAudit.lean; then
+  exit 1
+else
+  test "$?" -eq 1
+fi
+git_no_hooks diff --quiet 7d980fd74 HEAD -- research/reports/2026-11-29-sheehan-three-cut \
+  research/reports/sheehan-bicirc-switch-radius research/reports/sheehan-six-cut \
+  lean/Mathproofs/Combinatorics/{SheehanOddGuardModule,SheehanBothFixedMatchings}.lean
+git_no_hooks diff --check f0a66022fe9b7eec848bc0075aabe561c883d7dc HEAD -- lean CONTENTS.md preprints/sheehan-hamilton-switching-cuts VERIFY-149.md
+```
+
+The token scan returned 1 (no matches), including comments. The original dossier and two original modules were byte-for-byte unchanged (diff exit 0). Scoped whitespace checks returned 0. The full branch comparison returned 2 from whitespace in 33 inherited research files, all in the unchanged paths above.
+
+I compiled the document in an isolated directory that initially contained only a copy of the source. The locally installed image ID was `sha256:67fe0ccc0ff2305d6fcb3652977d377b901bb7bd96904b6765835935574992e1`.
+
+```bash
+P=preprints/sheehan-hamilton-switching-cuts
+mkdir "$S/tex"
+cp "$P/paper.tex" "$S/tex/"
+guard_disk
+docker run --rm --pull=never --network none --cap-drop ALL --security-opt=no-new-privileges \
+  -e SOURCE_DATE_EPOCH=1797120000 -e FORCE_SOURCE_DATE=1 \
+  -v "$(realpath "$S/tex"):/work" -w /work --entrypoint /bin/sh \
+  alexgshaw/overfull-hbox:20251031 -ec \
+  'for i in 1 2 3; do pdflatex -no-shell-escape -halt-on-error -interaction=nonstopmode paper.tex > "pass$i.log"; done'
+cmp "$S/tex/paper.pdf" "$P/paper.pdf"
+pdfinfo "$P/paper.pdf"
+pdffonts "$P/paper.pdf"
+pdftotext -layout "$P/paper.pdf" "$S/tex/paper.txt"
+pdftoppm -scale-to 430 -png "$P/paper.pdf" "$S/tex/last"
+sha256sum "$P/paper.tex" "$P/paper.pdf"
+python3 - "$P/paper.tex" > "$S/PaperNames.lean" <<'PY'
+import re, sys
+print('import MathProofs.Sheehan')
+for mod in ['SheehanBothFixedMatchings', 'SheehanFixtureConnectivity', 'SheehanOddGuardModule']:
+    print('import Mathproofs.Combinatorics.' + mod)
+for name in sorted(set(x.replace(r'\_', '_') for x in re.findall(r'\\lean\{([^}]+)\}', open(sys.argv[1]).read()))):
+    print('#check ' + name)
+PY
+guard_disk
+"$bin/lean" --trust=0 -DwarningAsError=true "$S/PaperNames.lean"
+flock -u 9
+```
+
+All three passes and the PDF checks exited 0. Repeating the three passes gave the same bytes. Nine pages, 16 embedded Type 1 fonts, no overfull boxes or unresolved references. TeX reported twelve underfull boxes. The declaration check exited 0 for all 131 distinct names in 140 references.
 
 ```text
-EXHAUSTIVE_AXIOMS checked=2243 sheehan=2211 legacy=32 non_standard=0
-SWEEP_EXIT=0 TIME=6.58s
+2db2e1a6bcb63d605987e90b4d6cc1f37ec781964f00c04115c8c2df3ee9c7b3  preprints/sheehan-hamilton-switching-cuts/paper.tex
+55be9bf4ded1860e6125b445658ab9f3a67d56ee4323f6151a7855e43791d0c9  preprints/sheehan-hamilton-switching-cuts/paper.pdf
 ```
-
-Non-vacuity concrete probes (`weakDomination_exponential_headline 1` producing an explicit 40-vertex simple 4-regular graph with 7 distinct weak-domination-failing Hamilton cycles; `oddShoreOrder 0 = 15`, `oddShoreOrder 1 = 17`) all typechecked cleanly in the same run (`EXIT=0`).
-
-## 3. Independent Pinned 1-Core `leanchecker` Replay
-
-Command template: `taskset -c 15 nice -n 10 /root/projects/math/scratch/verify-138-cache/elan/toolchains/leanprover--lean4---v4.35.0/bin/leanchecker <Module>` with `LEAN_PATH` rooted at `/root/projects/math/scratch/verify-149-cache/cert/build`.
-
-### Nonexistent-module control
-
-```text
-$ taskset -c 15 nice -n 10 $CHECKER_BIN MathProofs.Sheehan.DoesNotExist
-CONTROL_EXIT=1
-uncaught exception: Could not find any oleans for: MathProofs.Sheehan.DoesNotExist
-```
-
-### All 12 scoped modules (`EXIT=0`, `143.22s` total)
-
-| # | Module | Exit | Wall Time |
-|---:|---|---:|---:|
-| 1 | `MathProofs.Sheehan.Multigraph` | 0 | 6.58s |
-| 2 | `MathProofs.Sheehan.Thomason` | 0 | 6.93s |
-| 3 | `MathProofs.Sheehan.PortCut` | 0 | 6.68s |
-| 4 | `MathProofs.Sheehan.SixCut` | 0 | 9.58s |
-| 5 | `MathProofs.Sheehan.FourCutSwitching` | 0 | 7.43s |
-| 6 | `MathProofs.Sheehan.EightCutRectangles` | 0 | 12.64s |
-| 7 | `MathProofs.Sheehan.EightCutParity` | 0 | 7.33s |
-| 8 | `MathProofs.Sheehan.WeakDomination` | 0 | 9.43s |
-| 9 | `MathProofs.Sheehan.Main` | 0 | 6.42s |
-| 10 | `MathProofs.Sheehan` | 0 | 49.45s |
-| 11 | `Mathproofs.Combinatorics.SheehanOddGuardModule` | 0 | 9.78s |
-| 12 | `Mathproofs.Combinatorics.SheehanBothFixedMatchings` | 0 | 10.99s |
-| | **Total (12 modules)** | **0** | **143.22s** |
-
-## 4. Source Hygiene Scan (All 12 Scoped Lean Files)
-
-```text
-[sorry]         0 code hits (1 docstring mention in Multigraph.lean:14)
-[admit]         0
-[axiom]         0
-[native_decide] 0 code hits (1 docstring mention in Multigraph.lean:14)
-[decide_kernel] 0
-[unsafe]        0
-[implemented_by] 0
-[extern]        0
-[set_option]    0 in lean/MathProofs/Sheehan/** (4 pre-existing lines in SheehanOddGuardModule.lean:31-32 and SheehanBothFixedMatchings.lean:41-42)
-```
-
-## 5. Preprint & PDF Verification
-
-- **ASCII & identifier check on `preprints/sheehan-hamilton-switching-cuts/paper.tex`:**
-  ```text
-  ASCII_CHECK non_ascii=0
-  LEAN_REFS total=154 unique=120 missing=0
-  lines=626 bytes=35858
-  sha256=ce8964d87fc692f30578a1fdd013ea2cc57c081cadbda8a64855414980f5f552
-  ```
-- **3-pass Docker `pdflatex` build (`alexgshaw/overfull-hbox:20251031`):**
-  ```text
-  PASS_1_EXIT=0  PASS_2_EXIT=0  PASS_3_EXIT=0
-  WARNINGS / OVERFULL / ERROR (PASS 3): NONE
-  Pages: 9 (612 x 792 pts, PDF 1.5)
-  Fonts: 20/20 Type 1 embedded subset with Unicode ToUnicode maps (pdffonts)
-  Visual check: all 9 pages rendered via pdftoppm -png -r 150 and inspected
-  sha256=efe0e4191f50fae1a365ffaa4659abfdc2783b86b7f36452eb3c7230c5aad226
-  ```
-
-## 6. GitHub Actions `Lean Action CI` Confirmation
-
-- Run ID **`49137800237`** (job **`151155494058`**, event `push`, head `42bc129e4228b68b89ebf950c3ecf53a26df3637`): **`completed` / `success`** (`Build completed successfully (19774 jobs)` in `4m6s`, including all 10 `MathProofs.Sheehan.*` modules and the full `mathproofs` repository target).
-- The subsequent receipt-only commit adds `VERIFY-149.md` without modifying any `.lean` or `.tex` source.
