@@ -2,7 +2,7 @@
 
 Derek Blair · December 13, 2026 edition (PR #318, Tranche 16)
 
-> **Historical PDF notice:** The committed [PDF](paper.pdf) (46 pages, SHA-256 `9a04ff1a078e6081deeef592e9daf61c72d58c513556a39e03af3827586f7855`) is the historical December 12, 2026 tranche-15 Tectonic build predating the unconditional discharge of `AlexandrovFenchelMixedVolumeInnerLowerUnitVolume` and `Headline`. The updated [LaTeX source](paper.tex) governs pending PDF regeneration on a TeX-equipped host: `dominic` has only bare `texlive-base`/`texlive-binaries` (`pdftex`/`xetex`/`luatex` plain TeX) without `pdflatex`, `latex.ltx`, `article.cls`, `tectonic`, or a TeX Docker image, and standing fleet rules prohibit unauthorized fresh software installs.
+> **PDF:** [paper.pdf](paper.pdf) (49 pages, SHA-256 `9f9f893f62ee96c4e485e5bf63cd2827f824ba464aea5398b680e7be19ca2627`) was regenerated 2026-12-12 from the governing [LaTeX source](paper.tex) (SHA-256 `8c6b2b4773ef0ec4e3bb3c7bde784ab979e0d806f9a49992ee4a5fa6e36413cf`) with pdflatex (TinyTeX) on the coordinator desk, replacing the historical tranche-15 build.
 
 ## Summary
 
