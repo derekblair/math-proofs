@@ -765,4 +765,41 @@ theorem allThreeTheorems_of_reduced
     SingleHubTheorem.{u} ∧ TwoDegreeFourTheorem.{u} ∧ MixedHubTheorem.{u} :=
   allThreeTheorems_of_ddMin40 fun n h15 h40 G _ hG => hRed n h15 h40 G hG.isReduced
 
+/-! ### Markström (`n ≤ 17`): residual lower end raised to `18` (tranche 10r) -/
+
+/-- **Single hub from minimal counterexamples on `18 ≤ n ≤ 38`.** Orders `≤ 17` are proved
+unconditionally (`DucoffeDumitru.hasDyadicCycle_of_le_17`) and orders `> 38` force a `C₄` or a `C₈`
+unconditionally (`singleHub_four_or_eight_of_gt_38`). -/
+theorem singleHubTheorem_of_ddMin17_38 (hDD : DucoffeDumitruMin 17 38) : SingleHubTheorem.{u} :=
+  singleHubTheorem_of_ddMin38 (DucoffeDumitru.ducoffeDumitruMin_15_of_17 hDD)
+
+/-- **Mixed hubs from minimal counterexamples on `18 ≤ n ≤ 39`.** -/
+theorem mixedHubTheorem_of_ddMin17_39 (hDD : DucoffeDumitruMin 17 39) : MixedHubTheorem.{u} :=
+  mixedHubTheorem_of_ddMin39 (DucoffeDumitru.ducoffeDumitruMin_15_of_17 hDD)
+
+/-- **Two degree-four hubs from minimal counterexamples on `18 ≤ n ≤ 40`.** -/
+theorem twoDegreeFourTheorem_of_ddMin17_40 (hDD : DucoffeDumitruMin 17 40) :
+    TwoDegreeFourTheorem.{u} :=
+  twoDegreeFourTheorem_of_ddMin40 (DucoffeDumitru.ducoffeDumitruMin_15_of_17 hDD)
+
+/-- **All three headline theorems from minimal counterexamples on `18 ≤ n ≤ 40`** (tightening to
+`18 ≤ n ≤ 38` for single hubs and `18 ≤ n ≤ 39` for mixed hubs). -/
+theorem allThreeTheorems_of_ddMin17_40 (hDD : DucoffeDumitruMin 17 40) :
+    SingleHubTheorem.{u} ∧ TwoDegreeFourTheorem.{u} ∧ MixedHubTheorem.{u} :=
+  allThreeTheorems_of_ddMin40 (DucoffeDumitru.ducoffeDumitruMin_15_of_17 hDD)
+
+/-- **All three headline theorems from the Ducoffe–Dumitru Table 1 search outcomes.** The only
+hypotheses are the `SMSRefuted` zero-counts of Section 5 (`E₀` on each order `18 ≤ n ≤ 30`, `E₁` or
+`E₂` on each order `31 ≤ n ≤ 40`); encoding soundness (`IsMinCounterexample.satE0/satE1/satE2`),
+search completeness (`DucoffeDumitru.sms_complete`), Royle (`n ≤ 15`), and Markström
+(`n ∈ {16, 17}`) are proved in Lean. -/
+theorem allThreeTheorems_of_sms
+    (hE0 : ∀ n, 17 < n → n ≤ 30 →
+      DucoffeDumitru.SMSRefuted n (fun G _ => DucoffeDumitru.SatE0 G))
+    (hE12 : ∀ n, 31 ≤ n → n ≤ 40 →
+      DucoffeDumitru.SMSRefuted n (fun G _ => DucoffeDumitru.SatE1 G) ∨
+        DucoffeDumitru.SMSRefuted n (fun G _ => DucoffeDumitru.SatE2 G)) :
+    SingleHubTheorem.{u} ∧ TwoDegreeFourTheorem.{u} ∧ MixedHubTheorem.{u} :=
+  allThreeTheorems_of_ddMin17_40 (DucoffeDumitru.ducoffeDumitruMin_17_40_of_sms hE0 hE12)
+
 end MathProofs.ErdosGyarfas.DiameterFour

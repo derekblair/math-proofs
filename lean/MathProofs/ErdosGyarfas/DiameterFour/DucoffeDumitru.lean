@@ -5,6 +5,8 @@ import MathProofs.ErdosGyarfas.DiameterFour.DucoffeDumitru.Connectivity
 import MathProofs.ErdosGyarfas.DiameterFour.DucoffeDumitru.Conjectures
 import MathProofs.ErdosGyarfas.DiameterFour.DucoffeDumitru.SmallOrders
 import MathProofs.ErdosGyarfas.DiameterFour.DucoffeDumitru.Royle15
+import MathProofs.ErdosGyarfas.DiameterFour.DucoffeDumitru.Markstrom17
+import MathProofs.ErdosGyarfas.DiameterFour.DucoffeDumitru.Section5
 
 /-!
 # Ducoffe–Dumitru structural theory and Royle (`n ≤ 15`) reduction (PR #140)
@@ -117,6 +119,57 @@ theorem ducoffeDumitruOrder40_of_reduced
       ∀ (G : SimpleGraph (Fin n)) [DecidableRel G.Adj], ¬IsReducedMinCounterexample G) :
     DucoffeDumitruOrder40 :=
   ducoffeDumitruOrder40_of_min15 fun n h15 h40 G _ hG => hRed n h15 h40 G hG.isReduced
+
+/-! ### Markström (`n ≤ 17`) and Section 5 coverage (tranche 10r) -/
+
+/-- No minimal counterexample has order `≤ 17` (Markström's theorem, `Markstrom17.lean`). -/
+theorem not_isMinCounterexample_of_le_17 {n : ℕ} (hn : n ≤ 17) (G : SimpleGraph (Fin n))
+    [DecidableRel G.Adj] : ¬IsMinCounterexample G := fun hG => by
+  have h18 := hG.eighteen_le_card
+  rw [Fintype.card_fin] at h18
+  omega
+
+/-- **`16 ≤ n ≤ 17` discharged unconditionally:** `DucoffeDumitruMin 15 17` holds. -/
+theorem ducoffeDumitruMin_15_17 : DucoffeDumitruMin 15 17 :=
+  fun _ _ hn G _ => not_isMinCounterexample_of_le_17 hn G
+
+/-- **Residual lower end raised from `15` to `17`.** For every `hi`, the exact residual
+`DucoffeDumitruMin 17 hi` (orders `18 ≤ n ≤ hi`) implies `DucoffeDumitruMin 15 hi`. -/
+theorem ducoffeDumitruMin_15_of_17 {hi : ℕ} (h : DucoffeDumitruMin 17 hi) :
+    DucoffeDumitruMin 15 hi := fun n _ hhi G _ => by
+  by_cases h17 : 17 < n
+  · exact h n h17 hhi G
+  · exact not_isMinCounterexample_of_le_17 (by omega) G
+
+/-- **Reduction of `DucoffeDumitruOrder40` to `18 ≤ n ≤ 40` minimal counterexamples.** -/
+theorem ducoffeDumitruOrder40_of_min17 (hDD : DucoffeDumitruMin 17 40) :
+    DucoffeDumitruOrder40 :=
+  ducoffeDumitruOrder40_of_min15 (ducoffeDumitruMin_15_of_17 hDD)
+
+/-- **Ducoffe–Dumitru Theorem 5.1(1), Section 5.3 argument, with the `n ≤ 17` input proved.**
+The only hypotheses are the Table 1 search outcomes, stated as `SMSRefuted` zero-counts: `E₀` on
+each order `18 ≤ n ≤ 30`, and `E₁` or `E₂` on each order `31 ≤ n ≤ 40`. The orders `n ≤ 15`
+(Royle) and `n ∈ {16, 17}` (Markström) are discharged in Lean. -/
+theorem theorem51_part1_of_sms
+    (hE0 : ∀ n, 17 < n → n ≤ 30 → SMSRefuted n (fun G _ => SatE0 G))
+    (hE12 : ∀ n, 31 ≤ n → n ≤ 40 →
+      SMSRefuted n (fun G _ => SatE1 G) ∨ SMSRefuted n (fun G _ => SatE2 G)) :
+    DucoffeDumitruOrder40.{u} :=
+  theorem51_part1_of_sms_from 17 (fun _ hn G _ => not_isMinCounterexample_of_le_17 hn G) hE0 hE12
+
+/-- **Exact residual from the Table 1 search outcomes.** The `SMSRefuted` zero-counts of
+Table 1 (`E₀` on `18 ≤ n ≤ 30`, `E₁` or `E₂` on `31 ≤ n ≤ 40`) imply `DucoffeDumitruMin 17 40`. -/
+theorem ducoffeDumitruMin_17_40_of_sms
+    (hE0 : ∀ n, 17 < n → n ≤ 30 → SMSRefuted n (fun G _ => SatE0 G))
+    (hE12 : ∀ n, 31 ≤ n → n ≤ 40 →
+      SMSRefuted n (fun G _ => SatE1 G) ∨ SMSRefuted n (fun G _ => SatE2 G)) :
+    DucoffeDumitruMin 17 40 := fun n h17 h40 G _ hG => by
+  by_cases h30 : n ≤ 30
+  · exact sms_complete (fun _ _ _ _ e h => h.of_iso e) (hE0 n h17 h30) G
+      hG.toIsCounterexample.satE0 hG.no_dyadic
+  · rcases hE12 n (by omega) h40 with h1 | h2
+    · exact sms_complete (fun _ _ _ _ e h => h.of_iso e) h1 G hG.satE1 hG.no_dyadic
+    · exact sms_complete (fun _ _ _ _ e h => h.of_iso e) h2 G hG.satE2 hG.no_dyadic
 
 end DucoffeDumitru
 
