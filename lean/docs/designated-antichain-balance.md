@@ -1,66 +1,91 @@
-# Strict Balance Inside Designated Antichains (PR #146)
+# Strict balance inside designated antichains
 
-**[PROVED]** All 16 submodules in [`lean/MathProofs/DesignatedAntichainBalance/`](../MathProofs/DesignatedAntichainBalance/) and the umbrella [`lean/MathProofs/DesignatedAntichainBalance.lean`](../MathProofs/DesignatedAntichainBalance.lean) (17 files, 35,720 lines) are kernel-checked at Lean 4.35.0 + Mathlib `56a005855` with `-DwarningAsError=true`. Every declaration in `DesignatedAntichainBalance.*` depends only on Lean's standard axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`, zero `native_decide`, zero `decide +kernel`, and zero `set_option` overrides.
+[Paper](../../preprints/designated-antichain-balance/paper.pdf) · [Source](../../preprints/designated-antichain-balance/paper.tex) · [Verification](../../VERIFY-146.md) · [Original dossier](../../research/reports/2026-11-29-designated-antichain-balance/)
 
-## Headline statements
+Choose a linear extension uniformly from a finite partial order on `n` elements. Fix an antichain `T` of `t` labels. The pair we seek must lie **inside** `T`. An outsider below at least one label is a lower distinguisher. An outsider above at least one label is an upper distinguisher. Its omission set consists of the labels incomparable with it. Neutral outsiders are incomparable with every label.
 
-Every theorem below is proved unconditionally for arbitrary finite posets (`[PartialOrder α] [Fintype α]`) without external assumptions:
+The headline result is `four_cap_one_balance`. If `t ≥ 4` and every distinguisher omits at most one label, there are distinct `x,y ∈ T` with
 
-| Theorem | Statement |
-|---|---|
-| `exists_canonical_order_or_margin` | Majority-tournament reduction: given an unbiased event `E` on `T` and `1 - prob E ≤ 3 * θ`, either `HasBalanceMargin T ((1 - θ) / 2)` or `T` admits a canonical transitive ordering with `θ < signedBias (σ i) (σ j)` for all `i < j`. |
-| `twin_prob_before_eq_half` | Twin fairness: distinct elements of `T` with identical outside comparability profiles satisfy `P[a ≺ b] = 1 / 2`. |
-| `weighted_perimeter_balance`, `sparse_perimeter_balance` | Weighted and sparse perimeter balance inequalities connecting side omission caps to explicit strict balance margins above `1 / 3` (`|T| ≥ 3(ℓ + r) + 1` gives `1 / 3 + 1 / (6 * |α|^(ℓ + r))`). |
-| `cap_one_sided_lower_balance`, `cap_one_sided_upper_balance`, `cap_one_sided_triple_balance` | One-sided cap-`k` balance at `|T| ≥ 2k + 1` (and `|T| ≥ 3` for `k = 1`, margin `1 / 3 + 1 / (6 * |α|^k)`), with sharp relaxed obstruction (`relaxed_one_sided_sharp`). |
-| `cap_two_two_ten_balance` | Cap-`(2, 2)` balance: every designated antichain with `HasSideCaps T 2 2` and `10 ≤ T.card` satisfies `HasBalanceMargin T (1 / 3 + 1 / (6 * |α|^4))`. |
-| `cap_two_one_seven_balance`, `cap_one_two_seven_balance` | Asymmetric cap-`(2, 1)` and cap-`(1, 2)` balance at `7 ≤ T.card` with explicit margin `1 / 3 + 1 / (6 * |α|^3)`. |
-| `endpoint_tilt_pq_twins`, `endpoint_tilt_three_one_sided`, `endpoint_tilt_five_twins` | Exact two-block twin endpoint-tilt bounds (comparing with `abstract_four_twin_tilt_obstruction`). |
-| `actual_lower_bound_pr`, `witness_n7_k0`, `witness_n11_k1`, `witness_n14_pairOnly`, `witness_n15_k2`, `witness_n16_five`, `witness_n17_uniform`, `witness_n21_uniform` | General cap-`(p, r)` lower construction at `|T| = p + r + 1` (`1 ≤ p + r`), plus seven kernel-verified exact bitmask-DP counterexample posets: `n = 7` (`|T| = 3`, cap-`(1, 1)`, disjoint, 18 extensions), `n = 11` (`|T| = 4`, cap-`(2, 1)`, 154), `n = 14` (`|T| = 4`, cap-`(2, 1)`, 6,192), `n = 15` (`|T| = 5`, cap-`(2, 2)`, 1,374), `n = 16` (`|T| = 5`, cap-`(2, 2)`, 1,605,888), `n = 17` (`|T| = 4`, cap-`(2, 2)`, 54,230), and `n = 21` (`|T| = 5`, cap-`(2, 2)`, 2,159,808). |
-| `volume_orderPolytope`, `card_linExt_addSlot1`, `card_linExt_addSlot2`, `gapSurvival_logConcave`, `prob_all_gap_ge_prod`, `expect_gap_mul_ge` | Order-polytope marked-gap engine: Stanley volume, `AddSlot1`/`AddSlot2` identities, Prékopa log-concavity, FKG/Holley joint positive association, and positive covariance. |
-| `marked_gap_all_moment_harmonic`, `marked_gap_rank1_product`, `marked_gap_rank2_harmonic`, `marked_gap_sq_le_two_sq_mean`, `marked_gap_quad_envelope`, `marked_gap_reverse_moment`, `marked_gap_rank2_two` | All-moment marked-gap harmonic inequality, rank-1 product competition, rank-2 harmonic bound, IFR second-moment bound `E[G²] ≤ 2 E[G]²`, two-set quadratic envelope `(E[G₁²]/2)(E[G₂²]/2) ≤ E[G₁ G₂]²`, and reverse-moment inequality. |
-| `four_cap_one_balance`, `four_cap_one_strict_balance` | Unconditional cap-`(1, 1)` four-label balance: every designated antichain `T` with `4 ≤ T.card` and `HasSideCaps T 1 1` has strict balance (`HasStrictBalance T`) with an explicit positive margin above `1 / 3` for arbitrary neutral outsiders. |
-| `indep_four_omission_balance`, `ramsey_R33_six`, `ramsey_R34_nine`, `triangle_free_nine_balance`, `bipartite_seven_balance`, `two_matchings_seven_balance` | Omission-graph Ramsey and structure theorems: 4-element independent set in the omission conflict graph forces strict balance; triangle-free at `|T| ≥ 9`, bipartite at `|T| ≥ 7`, and two-matching at `|T| ≥ 7`. |
-| `four_disjoint_omissions_balance`, `four_disjoint_omissions_strict_balance` | Sharp disjoint-omission threshold: every designated antichain `T` with `4 ≤ T.card` and `HasDisjointOmissions T` (no size cap, arbitrary neutrals) has strict balance with explicit margin (matching `witness_n7_k0` at `|T| = 3`). |
-| `indep_four_flagged_balance`, `overlap_budget_balance`, `conflict_count_balance` | Exact thresholds by overlap/conflict budget (`k = 0, 1, 2` conflicts give `|T| ≥ 4, 5, 6`, sharp via `witness_n7_k0`, `witness_n11_k1`, `witness_n15_k2`). |
-| `second_slot_competition`, `reverse_moment_bound`, `heavy_first_budget_le_two`, `S9_obstruction`, `M9_not_realizable`, `S9_not_realizable` | Marked-nine geometric necessary conditions (`second_slot_competition`, heavy-first budget `≤ 2`) ruling out both the relaxed obstruction `M9` and the stronger abstract profile `S9` in actual posets. |
-| `card_linExt_prefixPoset_exact`, `hammock_word_count_eq`, `hammock_swap_ratio_le`, `regular_hammock_five_balance`, `regular_hammock_six_balance`, `six_product_weight_obstruction`, `six_product_weight_not_realizable` | Arbitrary-cap side opening formula, central binomial hammock convolution, Abel swap-ratio monotonicity, regular hammock margins `51 / 151` (`|T| ≥ 5`) and `9 / 25` (`|T| ≥ 6`), and non-realizability of the 6-label product-weight obstruction (`6762 / 19738`). |
-| `sole_pair_is_01`, `unilateral_pair_free_pin_lt_eighth` | Unilateral cap-two triple canonical-last pin bound: any sole size-2 omission type must be `{σ 0, σ 1}`, and a pair-free last label obeys `pinProb T (σ 2).1 < 1 / 8`. |
-| `unilateral_pin_deficit_29_120` | Unconditional quantitative unilateral pin deficit: `pinProb T (σ 2).1 < 1 / 3 - 29 * prob (IsBaseline T) / 120`. |
-| `unilateral_pin_medium_M21` | Medium-baseline unilateral pin bound: `2 / 7 ≤ prob (IsBaseline T)` (`M ≤ 21`) implies `pinProb T (σ 2).1 ≤ 9 / 44` via a kernel-checked 79-leaf certificate (`UnilateralPinCert`). |
-| `unilateral_pin_high_M2500`, `unilateral_pin_high_M_2pow24` | High-`M` unilateral pin bounds for arbitrary neutral relations: `prob (IsBaseline T) ≤ 3 / 1250` (`M ≥ 2500`) implies `pinProb T (σ 2).1 < 5 / 24`, and `prob (IsBaseline T) ≤ 6 / 2^24` (`M ≥ 2^24`) implies `pinProb T (σ 2).1 < 1 / 6`. |
-| `twoStar_isUnilateralTriple`, `twoStar_not_strictBalance`, `twoStar_pin_prob`, `twoStar_pin_tendsto_one_ninth` | Sharp unilateral `1 / 9` family `TwoStar b`: `pinProb (twoStarT b) (twoStar2 b) = b / (3(3b + 4)) → 1 / 9` as `b → ∞` while `¬ HasStrictBalance (twoStarT b)` for `1 ≤ b`. |
-| `private_cohort_common_gate_pin_le` | Private-cohort common-gate bound: under `HasPrivateCohortsCommonGate T`, `pinProb T (σ 2).1 ≤ 8 / 45` at every baseline. |
-| `split_six_cross_bias_eq`, `split_six_cross_bias_le`, `split_six_pair_free_balance`, `split_six_unomitted_left_balance` / `_right_balance`, `split_six_mixed_medium_balance_left` / `_right`, `split_six_mixed_high_M_balance_left` / `_right`, `split_six_both_high_M_balance`, `split_six_mixed_private_cohort_balance_left` / `_right` | Exact split-six cross-bias identity `signedBias a b = prob (IsPinned A a ∨ IsUpperPinned B b)` and unconditional strict balance in all six split-six regimes (pair-free, unomitted label, mixed `M ≤ 21`, mixed `M ≥ 2500`, both `M ≥ 2^24`, and mixed private-cohort common-gate). |
-| `headline_balance_thresholds`, `headline_unilateral_pin_bounds` | Bundled top-level summaries of the balance thresholds and unilateral pin bounds. |
+$$
+\min\{\Pr[x\prec y],\Pr[y\prec x]\}\ \ge\ \frac13+\frac{10}{3(n+4)^2}.
+$$
+
+Neutral outsiders can have arbitrary relations consistent with the partial order. The threshold four is sharp. In `witness_n7_k0` the seven-element order has 18 extensions and three designated labels, with no pair in that triple strictly balanced.
+
+## Import and entry points
+
+```lean
+import MathProofs.DesignatedAntichainBalance
+
+open DesignatedAntichainBalance
+
+#check four_cap_one_balance
+#check four_disjoint_omissions_balance
+#check headline_balance_thresholds
+#check headline_unilateral_pin_bounds
+#check unilateral_pin_sharp_limit_one_ninth
+```
+
+The [umbrella](../MathProofs/DesignatedAntichainBalance.lean) is imported by [Mathproofs.lean](../Mathproofs.lean). The family uses `PosetSharedMiddle.LinExt` and `PosetSharedMiddle.prob`. The two bundles in [Main](../MathProofs/DesignatedAntichainBalance/Main.lean) collect four strict-balance thresholds and five finite pin estimates. The individual theorems expose their precise margins and hypotheses.
+
+## Thresholds for finite orders
+
+`HasSideCaps T ℓ r` bounds each lower omission by `ℓ` and each upper omission by `r`. `HasBalanceMargin T m` means both orientation probabilities for some pair are at least `m`. `HasStrictBalance T` requires both to exceed `1/3`. In the table, `d(n)` denotes
+
+$$
+d(n)=\frac{1}{18\binom n4\binom{n-4}{\lfloor(n-4)/2\rfloor}}.
+$$
+
+| Sufficient hypothesis | Minimum number of labels required by the theorem | Guaranteed excess over 1/3 | Lean theorem |
+|---|---:|---|---|
+| Caps (1,1) | 4 | `10 / (3(n+4)²)` | `four_cap_one_balance` |
+| Distinct omission sets disjoint on each side, with no cap | 4 | `d(n)` | `four_disjoint_omissions_balance` |
+| Caps (2,2) with `q` conflicts | `q+4` | `d(n)` | `type_conflict_balance` |
+| Caps (2,2) with at most four distinct nonempty types pooled across both sides | 6 | `d(n)` | `six_four_types_balance` |
+| Caps (2,1) or (1,2) | 7 | `1 / (6n³)` | `cap_two_one_seven_balance`, `cap_one_two_seven_balance` |
+| Caps (2,2) | 10 | `1 / (6n⁴)` | `cap_two_two_ten_balance` |
+| Caps (k,0) or (0,k), `k ≥ 1` | `2k+1` | `1 / (6n^k)` | `cap_one_sided_lower_balance`, `cap_one_sided_upper_balance` |
+| General caps (ℓ,r) | `max(2, 3(ℓ+r)+1)` | `1 / (6n^(ℓ+r))` | `sparse_perimeter_balance` |
+
+A **conflict** is an unordered pair of distinct intersecting omission sets on one side. Count the two sides separately and ignore repetitions of a type on a side. One conflict can flag two edges of the graph on labels. The graph-edge count appears in `conflict_count_balance`. The side-by-side type count appears in `typeConflictCount`. Picking one common label from each conflict covers the flagged graph. For budgets 0, 1 and 2 the thresholds 4, 5 and 6 are exact by `type_conflict_sharp`, using the orders of sizes 7, 11 and 15.
 
 ## Proof map
 
-All modules live under `lean/MathProofs/DesignatedAntichainBalance/` and are imported by the default target via `lean/MathProofs/DesignatedAntichainBalance.lean` and `lean/Mathproofs.lean`.
+The [source directory](../MathProofs/DesignatedAntichainBalance/) contains 20 modules, including `Main`.
 
-| Module | Lines | Role |
-|---|---:|---|
-| `Basic` | 627 | Designated antichains, outsider partition (`lowerDist`, `upperDist`, `neutral`), `omissionSet`, `HasSideCaps`, `HasDisjointOmissions`, `signedBias`, `HasBalanceMargin`, `HasStrictBalance`, `OrderDual` symmetry, twin fairness, and `exists_canonical_order_or_margin`. |
-| `Perimeter` | 2,922 | Unbiased baseline event `IsBaseline`, polynomial/binomial baseline lower bounds, weighted and sparse perimeter balance, one-sided cap balance, cap-`(2, 2)` at `t ≥ 10`, cap-`(2, 1)`/`(1, 2)` at `t ≥ 7`, and relaxed/abstract obstructions. |
-| `EndpointTilt` | 1,661 | Two-block twin endpoint-tilt bounds (`endpoint_tilt_pq_twins`, `endpoint_tilt_three_one_sided`, `endpoint_tilt_five_twins`). |
-| `Witnesses` | 2,385 | Kernel-verified bitmask-DP verifier (`BitTrie`, `checkDPMap_sound`, `checkAllPairsImbalanced_sound`) and exact small-poset witnesses (`n = 7, 11, 14, 15, 16, 17, 21`). |
-| `MarkedGapPolytope` | 2,434 | Stanley volume (`volume_orderPolytope`), `AddSlot1`/`AddSlot2` identities, Prékopa log-concavity (`gapSurvival_logConcave`), FKG/Holley positive association (`prob_all_gap_ge_prod`), and positive covariance (`expect_gap_mul_ge`). |
-| `MarkedGap` | 1,103 | All-moment harmonic bound (`marked_gap_all_moment_harmonic`), rank-1 product competition, rank-2 harmonic bound, quadratic envelope, and reverse-moment inequality. |
-| `FourCapOne` | 2,877 | Four-label cap-`(1, 1)` balance (`four_cap_one_balance`, `four_cap_one_strict_balance`) via `AddSlot1` rotation and rank-1 product bounds. |
-| `OmissionRamsey` | 573 | Omission-graph independence (`indep_four_omission_balance`), Ramsey `R(3, 3) = 6` and `R(3, 4) = 9`, triangle-free `t ≥ 9`, bipartite `t ≥ 7`, and two-matching `t ≥ 7` balance. |
-| `FourDisjointCert` | 1,181 | Kernel-checked branch-and-bound certificate (`dualList_ok`, `branchList_ok`, `fourDisjoint_profile_sound`) for the four-disjoint-omissions moment cone. |
-| `FourDisjoint` | 4,969 | Unconditional full-poset four-disjoint-omissions balance (`four_disjoint_omissions_balance`), flagged independent sets, overlap-budget, and conflict-count balance. |
-| `UnilateralPinCert` | 1,681 | Kernel-checked 79-leaf SDP/SOC/harmonic branch-and-bound certificate (`certTree_ok`, `unilateralPinM21_cert_sound`) for `M ≤ 21 → pin ≤ 9 / 44`. |
-| `MarkedNine` | 1,689 | Second-slot competition (`marked_gap_addSlot2_competition`, `second_slot_competition`), reverse-moment and heavy-first budget bounds, `S9_obstruction`, and non-realizability of `M9` and `S9`. |
-| `RegularHammock` | 3,375 | `SumDisjoint`/`FlatPoset`/`AddTop` combinatorics, exact arbitrary-cap side opening formula, central binomial hammock convolution, Abel swap-ratio monotonicity, regular hammock balance (`51 / 151` at `t ≥ 5`, `9 / 25` at `t ≥ 6`), and 6-label product-weight non-realizability. |
-| `UnilateralPin` | 4,568 | First-slot competition on `AddSlot2`, full 31-variable marked-gap moment cone (16 literal cuts, 24 SOCs, 7×7 Gram PSD, 21 harmonic cuts), `sole_pair_is_01`, pair-free `< 1 / 8`, deficit `< 1/3 - 29β/120`, medium `M ≤ 21`, high `M ≥ 2500`, and asymptotic `M ≥ 2^24`. |
-| `SplitSix` | 3,483 | Sharp `TwoStar b` `1 / 9` family, pure-polynomial private-cohort common-gate `≤ 8 / 45` via order-polytope Fubini, exact split-six cross-bias identity, and all six unconditional split-six balance theorems. |
-| `Main` | 130 | Bundled headline entry points (`headline_balance_thresholds`, `headline_unilateral_pin_bounds`). |
-| `DesignatedAntichainBalance` | 62 | Umbrella module importing all 16 submodules. |
+| Modules | Role |
+|---|---|
+| `Basic`, `Perimeter` | Reduce failure of a margin to a canonical majority order. Cancel middle comparisons by swaps. Bound the baseline probability and score sorted perimeter patterns. |
+| `RelaxedFront` | Prove the optimum minimum forward bias `k/(3k−2)` on `2k` labels for mixtures of sorted size-`k` fronts. The construction survives positive uniform dilution. |
+| `EndpointTilt` | Obtain strict balance among internal twins under positive endpoint weights. The thresholds are `3(p+q)+1` for `p+q ≥ 1`, three for one first slot and five for first and last slots. `Perimeter` evaluates the four-label counterexample on every permutation. |
+| `Witnesses` | Construct actual obstructions on `p+r+1` labels for `p+r ≥ 1`. Certify order-ideal recurrences, extension totals and failure of strict balance on orders of sizes 7, 11, 14, 15, 16, 17 and 21. |
+| `MarkedGapPolytope`, `MarkedGap` | Prove order-polytope volume and slot identities, log-concavity, positive association and moment inequalities. These connect the finite certificates to the extension measure. |
+| `FourCapOne`, `OmissionRamsey` | Bound endpoint competition and rotation costs. Transfer the margin through an independent four-set in the omission graph, including triangle-free graphs on at least nine labels and bipartite graphs on at least seven. |
+| `FourDisjointCert`, `FourDisjoint` | Verify profile bounds and apply them to actual extension counts, then transfer through independent sets and vertex covers in the flagged graph. |
+| `FourTypes`, `TypeConflicts` | Cover all active types with two labels for the four-type criterion. Count actual type pairs and certify the first three sharp conflict budgets. |
+| `MarkedNine` | Derive necessary second-slot and heavy-first inequalities. Exclude two specified mixed nine-label laws, `M9` and `S9`. |
+| `RegularHammock` | Count openings and prove a swap-ratio bound for regular hammocks. Guarantee both orientations at least `51/151` for five or more labels and `9/25` for six or more. Exclude a specified six-label product law. |
+| `UnilateralPinCert`, `UnilateralPin` | Relate the 31-variable moment constraints to triples and verify the 79-leaf certificate for `M ≤ 21`. Prove the deficit, pair-free and large-`M` estimates. |
+| `SplitSix`, `UnilateralPinLimit` | Prove the cross-bias identity, six sufficient regimes, the private-cohort bound and the sharp limiting pin value. |
 
-## Scope, open frontiers, and preserved dossier
+## Pins and split triples
 
-- **What is formally proved in Lean:** Every unconditional theorem, exact witness, non-realizability certificate, and split-six regime listed above holds in Lean 4.35.0 on arbitrary finite posets (`[PartialOrder α] [Fintype α]`), upgrading the dossier's standalone algebraic/abstract certificates to full poset-level proofs.
-- **Open mathematical frontiers (stated openly in the dossier):** The general 1/3–2/3 conjecture, the unconditional cap-`(2, 2)` threshold on `|T| ∈ {6, 7, 8, 9}`, the general cap-`(2, 2)` split-six case, and the arbitrary-geometry unilateral pin bound in the intermediate baseline window `21 < M < 2500` remain open.
-- **Items outside Lean scope / unverified by execution:** Per the PR #146 safety policy, none of the fetched `.py`, `.js`, or `.cpp` replay scripts in the dossier were executed or compiled; in particular, the C++ brute-force census asserting no 6-label cap-`(2, 2)` obstruction for `n ≤ 13` (`balance-six-actual-census*.cpp`), the alternative `n = 19` height-3 witness (`balance-five-actual-witness.py`), the 67-element negative-correlation split-six example (`balance-split-pin-negative-canonical.py`), and the 1,646-extension fixture (`balance-unilateral-triple-pin-fixture.py`) are marked unverified-by-execution. Also not separately packaged in Lean are the elementary 6-label four-distinct-omission-types extractor (`balance-six-actual-census.md` §1), the asymptotic `limsup ≤ 1/9` quantitative `M ≥ 2^64` decay rate (`balance-unilateral-pin-asymptotic.md`), the no-neutral Stanley rank-log-concavity remark (`Q_I C ≤ S_I²`, `balance-mixed-high-M-and-private-cohorts.md` §3), and the separate stretched-chain link (`poset-chain-wide-gap-sharper.md`, outside PR #146).
-- **Preserved dossier:** All 72 files under `research/reports/2026-11-29-designated-antichain-balance/` remain byte-for-byte unmodified (`git diff --quiet 183ebd69c HEAD -- research/reports/2026-11-29-designated-antichain-balance`).
-- **Preprint and verification receipt:** Pure-ASCII LaTeX preprint [`preprints/designated-antichain-balance/paper.tex`](../../preprints/designated-antichain-balance/paper.tex) and compiled 12-page PDF [`preprints/designated-antichain-balance/paper.pdf`](../../preprints/designated-antichain-balance/paper.pdf), plus full verification receipt [`VERIFY-146.md`](../../VERIFY-146.md).
+For a unilateral triple with caps (2,0), order its labels so that every forward comparison has probability at least `2/3`. Write `β` for the probability of no excursion, `M = 6/β`, and `p` for the probability that the last label of this order precedes some lower distinguisher. The following bounds have no restrictions on neutral relations.
+
+| Hypothesis | Bound on `p` |
+|---|---|
+| All such triples | `p < 1/3 − 29β/120` and `p ≤ 1/9 + 13,447,298β` |
+| `M ≤ 21` | `p ≤ 9/44` |
+| `M ≥ 2500` | `p < 5/24` |
+| `M ≥ 2²⁴` | `p < 1/6` |
+| `M ≥ 2⁶⁴`, `η = M^(−1/8)` | `p ≤ max(2/M + 24η, 1/9 + 32η²) < 1/6` |
+
+The two-star family has `p = b/(3(3b+4))` and `β ≤ 2/(b+2)`. This proves optimality of the limiting `1/9` as `β → 0`. The limit theorem makes no uniform finite `1/9` claim.
+
+For `IsSplitSix A B` the lower omissions lie in `A` and upper omissions in `B`. Each block has three labels. The signed cross bias equals the probability of the union of the corresponding pin events. The union bound gives strict balance when both sides have at most one pair type, when one side has an unomitted label, or when both have `M ≥ 2²⁴`. Three further cases pair a side with at most one pair type with an opposite side satisfying `M ≤ 21`, `M ≥ 2500`, or the private-cohort common-gate hypothesis. The latter gives `p ≤ 8/45` under that extra geometry.
+
+The stronger conclusion in `split_six_pair_free_cross` applies when both sides have at most one pair type and neither triple has a strict internal pair. Both orientations of a cross pair then exceed `3/8`. In `split_six_small_pin_balance_left` a single lower pin at most `29β_B/120` guarantees strict balance with no restriction on the number of pair types. The right-hand version is dual.
+
+## Scope
+
+The sharp thresholds ten and `2k+1` concern the exchangeable-middle relaxation. In actual posets the unrestricted cap-(2,2) threshold remains between six and ten. The proofs leave open the general split-six case, the exact threshold for conflict budget three and the unrestricted 1/3–2/3 conjecture. No blanket mixed-case estimate fills `21 < M < 2500`. The [receipt](../../VERIFY-146.md) distinguishes proved results from unverified computational claims and other statements outside the formalization.

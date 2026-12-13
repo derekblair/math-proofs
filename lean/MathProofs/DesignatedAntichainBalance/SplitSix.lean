@@ -5,19 +5,19 @@ import Mathlib.Topology.Algebra.Order.LiminfLimsup
 /-!
 # Sharp Unilateral Family, Private-Cohort Common-Gate Bound, and Split-Six Balance
 
-Formalizes the remaining unconditional full-poset theorems of the designated-antichain balance
-program:
+Proves the following results for finite posets.
 - **Section 1 (`TwoStar`)**: the sharp unilateral cap-two family `TwoStar b` (`1 ⊔ Star_b ⊔
   Star_{2b+2}`), proving `IsUnilateralTriple (twoStarT b)`, `¬ HasStrictBalance (twoStarT b)` for
   `1 ≤ b`, `pinProb (twoStarT b) (twoStar2 b) = b / (3 * (3 * b + 4))`, and convergence to `1 / 9`
   as `b → ∞`.
 - **Section 2–3 (`HasPrivateCohortsCommonGate`)**: pure-polynomial 2D integral bounds and
   order-polytope Fubini factorization proving `private_cohort_common_gate_pin_le`:
-  `pinProb T (σ 2).1 ≤ 8 / 45` for every private-cohort triple with arbitrary common gates.
+  `pinProb T (σ 2).1 ≤ 8 / 45` for a canonical order of a private-cohort triple with common gates.
 - **Section 4 (`IsSplitSix`)**: exact cross-bias identity
   `signedBias a b = prob (fun L => IsPinned A a L ∨ IsUpperPinned B b L)`, union bound
-  `|signedBias a b| ≤ pinProb A a + upperPinProb B b`, `OrderDual` transfer, and all unconditional
-  split-six balance theorems (pair-free, unomitted label, mixed medium `M ≤ 21`, mixed high
+  `|signedBias a b| ≤ pinProb A a + upperPinProb B b`, `OrderDual` transfer, a strict
+  cross margin above 3/8 in the pair-free case without an internal strict pair, and sufficient
+  conditions for balance (small pin, unomitted label, mixed medium `M ≤ 21`, mixed high
   `M ≥ 2500`, both high `M ≥ 2^24`, and mixed private-cohort common-gate).
 -/
 
@@ -2731,7 +2731,7 @@ theorem private_cohort_common_gate_pin_le {T : Finset α}
 
 end PrivateCohortsCommonGate
 
-/-! ## Section 4: Split-Six Cross-Bias Identity and All Unconditional Balance Theorems -/
+/-! ## Section 4: Split-Six Cross-Bias Identity and Sufficient Conditions for Balance -/
 
 section SplitSixBalance
 
@@ -3126,16 +3126,77 @@ theorem split_six_cross_bias_le {A B : Finset α} (hS : IsSplitSix A B)
   refine div_le_div_of_nonneg_right (Finset.sum_le_sum fun L _ => ?_) hpos.le
   by_cases h1 : IsPinned A a L <;> by_cases h2 : IsUpperPinned B b L <;> simp [h1, h2]
 
+/-- A quantitative cross comparison, with no independence assumption on the two pins. -/
+theorem split_six_cross_margin {A B : Finset α} (hS : IsSplitSix A B)
+    {a b : α} (ha : a ∈ A) (hb : b ∈ B) {m : ℝ}
+    (hlt : pinProb A a + upperPinProb B b < 1 - 2 * m) :
+    m < prob (fun L : LinExt α => L.Before a b) ∧
+    m < prob (fun L : LinExt α => L.Before b a) := by
+  have hne : a ≠ b := fun h => Finset.disjoint_left.1 hS.1 ha (h ▸ hb)
+  have habs := abs_lt.1 (lt_of_le_of_lt (split_six_cross_bias_le hS ha hb) hlt)
+  rw [(prob_before_of_signedBias hne).1, (prob_before_of_signedBias hne).2]
+  constructor <;> linarith
+
 private lemma split_six_strictBalance_of_pin_sum_lt_third {A B : Finset α} (hS : IsSplitSix A B)
     {a b : α} (ha : a ∈ A) (hb : b ∈ B)
     (hlt : pinProb A a + upperPinProb B b < 1 / 3) :
     HasStrictBalance (A ∪ B) := by
   have hne : a ≠ b := fun h => Finset.disjoint_left.1 hS.1 ha (h ▸ hb)
-  have hbias := split_six_cross_bias_le hS ha hb
-  have habs := abs_lt.1 (lt_of_le_of_lt hbias hlt)
-  obtain ⟨h1, h2⟩ := prob_before_of_signedBias hne
-  exact ⟨a, Finset.mem_union_left _ ha, b, Finset.mem_union_right _ hb, hne,
-    by linarith, by linarith⟩
+  obtain ⟨h₁,h₂⟩ := split_six_cross_margin hS ha hb (m := 1/3) (by linarith)
+  exact ⟨a, Finset.mem_union_left _ ha, b, Finset.mem_union_right _ hb, hne, h₁, h₂⟩
+
+/-- The stronger cross margin holds when neither triple has a strict internal pair. -/
+theorem split_six_pair_free_cross {A B : Finset α} (hS : IsSplitSix A B)
+    (hsoleA : ∀ d₁ ∈ lowerDist A, ∀ d₂ ∈ lowerDist A,
+      (omissionSet A d₁).card = 2 → (omissionSet A d₂).card = 2 →
+      omissionSet A d₁ = omissionSet A d₂)
+    (hsoleB : ∀ u₁ ∈ upperDist B, ∀ u₂ ∈ upperDist B,
+      (omissionSet B u₁).card = 2 → (omissionSet B u₂).card = 2 →
+      omissionSet B u₁ = omissionSet B u₂)
+    (hA : ¬ HasStrictBalance A) (hB : ¬ HasStrictBalance B) :
+    ∃ a ∈ A, ∃ b ∈ B,
+      3 / 8 < prob (fun L : LinExt α => L.Before a b) ∧
+      3 / 8 < prob (fun L : LinExt α => L.Before b a) := by
+  have hUA := hS.isUnilateralTriple_left
+  have hUB := hS.isUnilateralTriple_right_dual
+  obtain ⟨σA, hmajA⟩ := exists_unilateral_canonical_order hUA hA
+  have hnbB' : ¬ HasStrictBalance (B.map OrderDual.toDual.toEmbedding) :=
+    fun h => hB (hasStrictBalance_of_dual h)
+  obtain ⟨σB, hmajB⟩ := exists_unilateral_canonical_order hUB hnbB'
+  have hsoleB' : ∀ d₁ ∈ lowerDist (B.map OrderDual.toDual.toEmbedding),
+      ∀ d₂ ∈ lowerDist (B.map OrderDual.toDual.toEmbedding),
+      (omissionSet (B.map OrderDual.toDual.toEmbedding) d₁).card = 2 →
+      (omissionSet (B.map OrderDual.toDual.toEmbedding) d₂).card = 2 →
+      omissionSet (B.map OrderDual.toDual.toEmbedding) d₁ =
+        omissionSet (B.map OrderDual.toDual.toEmbedding) d₂ := by
+    intro d₁ hd₁ d₂ hd₂ hc₁ hc₂
+    have hu₁ : OrderDual.ofDual d₁ ∈ upperDist B :=
+      mem_lowerDist_dual.1 (by simpa using hd₁)
+    have hu₂ : OrderDual.ofDual d₂ ∈ upperDist B :=
+      mem_lowerDist_dual.1 (by simpa using hd₂)
+    have hom₁ : omissionSet (B.map OrderDual.toDual.toEmbedding) d₁ =
+        (omissionSet B (OrderDual.ofDual d₁)).map OrderDual.toDual.toEmbedding := by
+      simpa using omissionSet_dual (T := B) (OrderDual.ofDual d₁)
+    have hom₂ : omissionSet (B.map OrderDual.toDual.toEmbedding) d₂ =
+        (omissionSet B (OrderDual.ofDual d₂)).map OrderDual.toDual.toEmbedding := by
+      simpa using omissionSet_dual (T := B) (OrderDual.ofDual d₂)
+    rw [hom₁, Finset.card_map] at hc₁
+    rw [hom₂, Finset.card_map] at hc₂
+    rw [hom₁, hom₂, hsoleB _ hu₁ _ hu₂ hc₁ hc₂]
+  have hpfA := sole_pair_is_01 hUA σA hmajA hsoleA
+  have hpfB := sole_pair_is_01 hUB σB hmajB hsoleB'
+  have hpinA : pinProb A (σA 2).1 < 1 / 8 :=
+    unilateral_pair_free_pin_lt_eighth hUA σA hmajA
+      (fun d hd => (hpfA d hd).1) (fun d hd => (hpfA d hd).2)
+  have hpinB' : pinProb (B.map OrderDual.toDual.toEmbedding) (σB 2).1 < 1 / 8 :=
+    unilateral_pair_free_pin_lt_eighth hUB σB hmajB
+      (fun d hd => (hpfB d hd).1) (fun d hd => (hpfB d hd).2)
+  obtain ⟨b, hbB, hb_eq⟩ := Finset.mem_map.1 (σB 2).2
+  have hpinB : upperPinProb B b < 1 / 8 := by
+    rw [← pinProb_dual_eq_upperPinProb B b]
+    have heq : OrderDual.toDual b = (σB 2).1 := hb_eq
+    rwa [heq]
+  exact ⟨_, (σA 2).2, b, hbB, split_six_cross_margin hS (σA 2).2 hbB (by linarith)⟩
 
 /-- **Split-Six Pair-Free Balance Theorem** (`balance-unilateral-triple-pin-bound.md`):
 if a split-six antichain `A ∪ B` has at most one size-2 omission type on the lower side and at most
@@ -3153,46 +3214,36 @@ theorem split_six_pair_free_balance {A B : Finset α} (hS : IsSplitSix A B)
   · exact hA.mono Finset.subset_union_left
   · by_cases hB : HasStrictBalance B
     · exact hB.mono Finset.subset_union_right
-    · have hUA := hS.isUnilateralTriple_left
-      have hUB := hS.isUnilateralTriple_right_dual
-      obtain ⟨σA, hmajA⟩ := exists_unilateral_canonical_order hUA hA
-      have hnbB' : ¬ HasStrictBalance (B.map OrderDual.toDual.toEmbedding) :=
-        fun h => hB (hasStrictBalance_of_dual h)
-      obtain ⟨σB, hmajB⟩ := exists_unilateral_canonical_order hUB hnbB'
-      have hsoleB' : ∀ d₁ ∈ lowerDist (B.map OrderDual.toDual.toEmbedding),
-          ∀ d₂ ∈ lowerDist (B.map OrderDual.toDual.toEmbedding),
-          (omissionSet (B.map OrderDual.toDual.toEmbedding) d₁).card = 2 →
-          (omissionSet (B.map OrderDual.toDual.toEmbedding) d₂).card = 2 →
-          omissionSet (B.map OrderDual.toDual.toEmbedding) d₁ =
-            omissionSet (B.map OrderDual.toDual.toEmbedding) d₂ := by
-        intro d₁ hd₁ d₂ hd₂ hc₁ hc₂
-        have hu₁ : OrderDual.ofDual d₁ ∈ upperDist B :=
-          mem_lowerDist_dual.1 (by simpa using hd₁)
-        have hu₂ : OrderDual.ofDual d₂ ∈ upperDist B :=
-          mem_lowerDist_dual.1 (by simpa using hd₂)
-        have hom₁ : omissionSet (B.map OrderDual.toDual.toEmbedding) d₁ =
-            (omissionSet B (OrderDual.ofDual d₁)).map OrderDual.toDual.toEmbedding := by
-          simpa using omissionSet_dual (T := B) (OrderDual.ofDual d₁)
-        have hom₂ : omissionSet (B.map OrderDual.toDual.toEmbedding) d₂ =
-            (omissionSet B (OrderDual.ofDual d₂)).map OrderDual.toDual.toEmbedding := by
-          simpa using omissionSet_dual (T := B) (OrderDual.ofDual d₂)
-        rw [hom₁, Finset.card_map] at hc₁
-        rw [hom₂, Finset.card_map] at hc₂
-        rw [hom₁, hom₂, hsoleB _ hu₁ _ hu₂ hc₁ hc₂]
-      have hpfA := sole_pair_is_01 hUA σA hmajA hsoleA
-      have hpfB := sole_pair_is_01 hUB σB hmajB hsoleB'
-      have hpinA : pinProb A (σA 2).1 < 1 / 8 :=
-        unilateral_pair_free_pin_lt_eighth hUA σA hmajA
-          (fun d hd => (hpfA d hd).1) (fun d hd => (hpfA d hd).2)
-      have hpinB' : pinProb (B.map OrderDual.toDual.toEmbedding) (σB 2).1 < 1 / 8 :=
-        unilateral_pair_free_pin_lt_eighth hUB σB hmajB
-          (fun d hd => (hpfB d hd).1) (fun d hd => (hpfB d hd).2)
-      obtain ⟨b, hbB, hb_eq⟩ := Finset.mem_map.1 (σB 2).2
-      have hpinB : upperPinProb B b < 1 / 8 := by
-        rw [← pinProb_dual_eq_upperPinProb B b]
-        have heq : OrderDual.toDual b = (σB 2).1 := hb_eq
-        rwa [heq]
-      exact split_six_strictBalance_of_pin_sum_lt_third hS (σA 2).2 hbB (by linarith)
+    · obtain ⟨a, ha, b, hb, h₁, h₂⟩ := split_six_pair_free_cross hS hsoleA hsoleB hA hB
+      have hne : a ≠ b := fun h => Finset.disjoint_left.1 hS.1 ha (h ▸ hb)
+      exact ⟨a, Finset.mem_union_left _ ha, b, Finset.mem_union_right _ hb, hne,
+        by linarith, by linarith⟩
+
+/-- Any one lower pin small enough to fit the opposite triple's deficit suffices,
+even when several pair types occur on both sides. -/
+theorem split_six_small_pin_balance_left {A B : Finset α} (hS : IsSplitSix A B)
+    {a : α} (ha : a ∈ A) (hpin : pinProb A a ≤ 29 * prob (IsBaseline B) / 120) :
+    HasStrictBalance (A ∪ B) := by
+  by_cases hB : HasStrictBalance B
+  · exact hB.mono Finset.subset_union_right
+  have hUB := hS.isUnilateralTriple_right_dual
+  obtain ⟨σ, hmaj⟩ := exists_unilateral_canonical_order hUB
+    (fun h => hB (hasStrictBalance_of_dual h))
+  have hq := unilateral_pin_deficit_29_120 hUB σ hmaj
+  obtain ⟨b, hb, heq⟩ := Finset.mem_map.1 (σ 2).2
+  have he : OrderDual.toDual b = (σ 2).1 := heq
+  rw [← he, pinProb_dual_eq_upperPinProb, baseline_prob_dual] at hq
+  exact split_six_strictBalance_of_pin_sum_lt_third hS ha hb (by linarith)
+
+/-- Upper-pin form of the deficit criterion. -/
+theorem split_six_small_pin_balance_right {A B : Finset α} (hS : IsSplitSix A B)
+    {b : α} (hb : b ∈ B) (hpin : upperPinProb B b ≤ 29 * prob (IsBaseline A) / 120) :
+    HasStrictBalance (A ∪ B) := by
+  apply hasStrictBalance_of_dual
+  rw [Finset.union_comm, Finset.map_union]
+  apply split_six_small_pin_balance_left hS.dual (Finset.mem_map.2 ⟨b, hb, rfl⟩)
+  change pinProb (B.map OrderDual.toDual.toEmbedding) (OrderDual.toDual b) ≤ _
+  rwa [pinProb_dual_eq_upperPinProb, baseline_prob_dual]
 
 /-- **Split-Six Unomitted-Label Balance Theorem (Left)** (`balance-unilateral-pin-third.md`):
 if a split-six antichain `A ∪ B` has a label `a ∈ A` that is never omitted by any lower
@@ -3201,38 +3252,19 @@ holds for ANY unrestricted cap-2 upper side `B`. -/
 theorem split_six_unomitted_left_balance {A B : Finset α} (hS : IsSplitSix A B)
     {a : α} (ha : a ∈ A) (hunom : ∀ d ∈ lowerDist A, a ∉ omissionSet A d) :
     HasStrictBalance (A ∪ B) := by
-  by_cases hB : HasStrictBalance B
-  · exact hB.mono Finset.subset_union_right
-  · have hUA := hS.isUnilateralTriple_left
-    have hUB := hS.isUnilateralTriple_right_dual
-    have hnbB' : ¬ HasStrictBalance (B.map OrderDual.toDual.toEmbedding) :=
-      fun h => hB (hasStrictBalance_of_dual h)
-    obtain ⟨σB, hmajB⟩ := exists_unilateral_canonical_order hUB hnbB'
-    have hpinA : pinProb A a = 0 := by
-      unfold pinProb prob
-      have hemp : IsEmpty {L : LinExt α // IsPinned A a L} := by
-        refine ⟨fun ⟨L, d, hd, had⟩ => ?_⟩
-        have hlt : d < a := lt_of_mem_lowerDist_not_mem_omission hUA.1 hd ha (hunom d hd)
-        exact lt_asymm (L.2 hlt) had
-      have hzero : Nat.card {L : LinExt α // IsPinned A a L} = 0 :=
-        Nat.card_eq_zero.2 (Or.inl hemp)
-      rw [hzero]; simp
-    have hpinB' := unilateral_pin_deficit_29_120 hUB σB hmajB
-    have hbase_pos : 0 < prob (IsBaseline (B.map OrderDual.toDual.toEmbedding)) := by
-      have hge := baseline_prob_ge_pow hUB.1 hUB.2.2 (by rw [hUB.2.1]; omega)
-      have hα : 0 < Fintype.card αᵒᵈ := by
-        have := Finset.card_le_univ (B.map OrderDual.toDual.toEmbedding)
-        rw [hUB.2.1] at this; omega
-      have hpos : (0 : ℝ) < 1 / (Fintype.card αᵒᵈ : ℝ) ^ (2 + 0) := by
-        have : (0 : ℝ) < (Fintype.card αᵒᵈ : ℝ) := by exact_mod_cast hα
-        positivity
-      linarith
-    obtain ⟨b, hbB, hb_eq⟩ := Finset.mem_map.1 (σB 2).2
-    have hpinB : upperPinProb B b < 1 / 3 := by
-      rw [← pinProb_dual_eq_upperPinProb B b]
-      have heq : OrderDual.toDual b = (σB 2).1 := hb_eq
-      rw [heq]; linarith
-    exact split_six_strictBalance_of_pin_sum_lt_third hS ha hbB (by linarith)
+  have hUA := hS.isUnilateralTriple_left
+  have hpinA : pinProb A a = 0 := by
+    unfold pinProb prob
+    have hemp : IsEmpty {L : LinExt α // IsPinned A a L} := by
+      refine ⟨fun ⟨L, d, hd, had⟩ => ?_⟩
+      have hlt : d < a := lt_of_mem_lowerDist_not_mem_omission hUA.1 hd ha (hunom d hd)
+      exact lt_asymm (L.2 hlt) had
+    have hzero : Nat.card {L : LinExt α // IsPinned A a L} = 0 :=
+      Nat.card_eq_zero.2 (Or.inl hemp)
+    rw [hzero]; simp
+  apply split_six_small_pin_balance_left hS ha
+  rw [hpinA]
+  exact div_nonneg (mul_nonneg (by norm_num) (prob_nonneg _)) (by norm_num)
 
 /-- **Split-Six Unomitted-Label Balance Theorem (Right)** (dual of
 `split_six_unomitted_left_balance`). -/
