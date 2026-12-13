@@ -48,11 +48,11 @@
 For a finite poset on $q$ types, replace each type by a nonempty chain
 of a prescribed binary length. We prove that every attainable jump count
 has a witness of at most $5q^2+4q$ powers of words of length at most two.
-The construction preserves the counts of all types and the score. It can
-change the order. We also give an interval proof with a fixed incoming
-edge, a separate reduction from a supplied high witness to a target, and
-a checkable upper bound that certifies some maxima. A second theorem
-reduces checking a GreedLex trace to at most four copies per power.
+We also give an executable generator for the exact GreedLex order.
+From the quotient and the lengths alone it produces a maximizing word
+in at most $8q^2+20q$ powers of width at most $2q$. We prove explicit
+bounds on exponent queries, literal tests and division operands. The
+sharper elementary operation bound of the research draft remains open.
 
 \head{Model} Let $Q$ be the type poset and let $L_x>0$ for each $x\in Q$.
 The expansion has $N=\sum_x L_x$ elements. Every copy of $x$ must
@@ -77,7 +77,7 @@ satisfying all three bounds below.
 $$ \#\hbox{factors}\le (5q+4)q,\qquad |W|\le2,\qquad 0\le e\le N. $$
 With indexed types this takes
 $O(q^2(\log(q+1)+\log(N+1)))$ bits for nonempty inputs.
-The size assertion alone gives no running time for finding an optimum.
+Theorem~3 gives a separate construction preserving the full greedy order.
 
 \head{Example} With $a<b$ and $z$ incomparable to both, take lengths
 $k,k+1,2k$ for $k>0$ in the order $a,b,z$. The word $(az)^k(bz)^k b$ has
@@ -423,22 +423,199 @@ last handles possible exhaustions. Short powers have no untested copies.
 This proves the test for a factor. The inventory and predecessor updates
 prove the assertion for a concatenation.
 
-\head{What this test needs} The comparison data exist for every input.
-The proof constructs them using the expanded labels. It also gives an
-accepted word by literal greedy choice. It gives no guarantee that this
-particular word has a short code. The compression in Theorem~1 can
-change the sequence of greedy choices.
+\head{What this test needs} An arbitrary table need not encode a
+sequential order. Section~8 constructs a correct table from the quotient.
+The compression used in Theorem~1 can permute letters. To preserve the
+greedy sequence we need the separate argument of Section~9.
 
 \finish{Batch.test\string_iff, Batch.trace\string_iff, Batch.checked\string_traces}
 
-\section{08}{Upper certificates and scope}
+\section{08}{Building the comparison table}
+\noindent
+Fix the order of the input list of types. Use the larger list index
+when two labels have identical strict successor sets. This convention
+selects one allowed sequential labelling. We can now specify the output
+without giving the algorithm any expanded labels, ranks or certificates.
+
+\head{Theorem 3} On the quotient and positive lengths alone, the Lean
+function {\code Scheduler.produce} returns a code $C$ such that
+$ \#C\le 2(4q+10)q,\qquad |W|\le 2q,\qquad e\le N $
+for each factor $W^e$. Its expansion agrees letter by letter with the
+GreedLex order under the convention above. In particular its score
+is the maximum. The empty input returns the empty code.
+
+\head{A reference order} In Section~5 take $B=N+q+2$ and use
+the type index as the low digit. Only copies in a chain can have
+equal digits, and they have distinct ranks by strict decrease.
+The same exchange proof applies. Equal successor sets give equal
+sums and comparison by index. This proves existence of a reference
+labelling. The following computation uses only the order comparisons
+that such a labelling must give.
+
+\head{Offsets} Each strict successor of $a$ has fewer strict successors
+than $a$ itself. Process types in order of increasing successor count
+and take the maxima from Section~6. The resulting $h_a+L_a$ is at
+most the number of labels at types weakly above $a$. Indeed a type
+attaining the maximum contributes its own upper set, disjoint from
+the $L_a$ copies of $a$. Induction gives $h_a+L_a\le N$.
+
+\head{Pair entries} Process all ordered pairs by increasing
+$D=\max(h_a,h_b)$. Set unused entries for disjoint depth intervals
+to false. Otherwise compare $x=(a,D-h_a)$ and $y=(b,D-h_b)$.
+Seek the greatest-ranked strict successor of $x$ that is not a
+strict successor of $y$, and conversely. Of each type $c$, try
+only its first label if $c\ne a$, and the next label after $x$
+if $c=a$. Discard absent or ineligible labels. If any private successor
+of this type exists, this candidate precedes or equals it, is itself
+private by transitivity and has at least its rank.
+
+All candidates have smaller depth than $D$. Compare their depths,
+using already computed entries at equality. The side with the
+greater private maximum wins by the exchange rule. A nonempty side
+beats an empty one. Two empty sides use the index rule. Induction on
+$D$ gives exactly the required comparisons.
+\finish{Priority.rank\string_by, Scheduler.heights\string_eq, winner, bits\string_eq}
+
+\section{09}{A size bound without changing the word}
+\noindent
+First fix any sequential labelling and consider its literal greedy
+word. We prove that it has a code of width $2q$ with at most
+$(4q+10)q$ factors. This argument supplies a bound to the algorithm
+in Section~10. The algorithm never needs that code as input.
+
+\head{Phases} Split just after every last occurrence of a type.
+There are at most $q$ pieces. Set aside the final step of each piece
+as one literal and, if a step remains, also its first step. This
+accounts for the incoming comparison even when a previous exhaustion
+has just made a comparable type eligible. Throughout the interior
+the active set $A$ is fixed. For a singleton it suffices to write a
+power of one letter. Otherwise $A$ is an antichain of size $a\ge2$.
+Now choose a greatest height $h_x+R_x$ among all types in $A$ except
+the last used, resolve equalities by the pair table, and lower that
+one height by a unit.
+
+\head{Tied maximum} Suppose the top height $H$ occurs on $T$,
+with $|T|\ge2$. Unless stopped earlier, the next $|T|$ steps use
+every member once. A chosen member falls to $H-1$ and the others
+remain available. After this round the top set can only grow.
+Inside the round only the first choice can be blocked by the incoming
+letter. The rest are in decreasing priority order. Of three successive
+complete rounds on the same set the last two therefore coincide.
+For two types the order repeats after the first round. For at least
+three the last letter cannot be the highest priority, since that
+letter is taken first or second. Priorities agree throughout by
+Section~6. Each growth thus allows an exceptional round and a power
+of a stable round, with a final fragment if necessary. This takes at
+most $2(a-|T|)+3$ factors. The same bound holds without a blocked
+letter, allowing also a singleton top set.
+
+\head{Unique leader} If the unique leader $d$ is blocked, record
+one other choice. While $d$ remains strictly ahead, selections
+alternate between $d$ and the best remaining competitor. Stop this
+part immediately upon a pick of $d$ that creates a tie. The competitor
+subsequence is precisely the unblocked walk on $A\setminus\{d\}$.
+Apply the round argument to it and insert $d$ before every letter
+of each base. This commutes with repetition. A possible unmatched
+$d$ costs one literal. Once tied, apply the tied bound on $A$.
+Together the interior needs at most $4a+8$ factors, each of width
+at most $2a$. Restoring both reserved steps proves the claim.
+\finish{Scheduler.stable, layers, split\string_leader, pack\string_run, exact\string_code}
+
+\section{10}{Finding the longest next power}
+\noindent
+Let $b=2q$. From the current inventory and predecessor, generate up
+to $b$ literal greedy letters. Try every prefix length from one
+through $b$, truncating at the end. Every nonempty base that can
+start a positive power of width at most $b$ occurs among these
+prefixes. For each base $W$ find its greatest admissible exponent
+up to $N$. Choose the candidate with greatest expanded length.
+
+\head{Prefix test} Require $e\,c_x\le R_x$ for all $x$ and use the
+four-copy rule of Section~7. This works even though the code under
+test need only be a prefix. At each step the actual greedy choice
+is unique. Hence a passing candidate is a prefix, and conversely.
+Admissibility for a given base is downward closed in the exponent.
+
+\head{Interior deadlines} At each position of $W$, let $x$ be the
+proposed choice and $S$ the inventory after the preceding positions
+of this base, starting at $R$. Use the predecessor at a repeat seam
+for the first position. Consider each type $y$ active at $S$ with
+the same incoming edge score. Set $\epsilon=0$ if $x$ wins a tie
+against $y$, and $1$ otherwise. In copy $i$ its comparison requires
+$ i(c_x-c_y)\le M,\qquad M=h_x+S_x-h_y-S_y-\epsilon. $
+For $c_x>c_y$ record $\lfloor\max(0,M)/(c_x-c_y)\rfloor$.
+Let $F$ be the minimum recorded value capped by $N$, or $N$ with
+none recorded. Form the trial bound
+$ m=\min\left(N,\ \min_{c_x>0}\lfloor R_x/c_x\rfloor,\ F+2\right). $
+A valid power of exponent $e\ge3$ satisfies the inequalities at
+$i=e-2$ with a copy in reserve. Hence $e\le m$, also immediate for
+$e\le2$ under the capacity restriction.
+
+If two copies are valid and $m\ge2$, at least $m-1$ copies are valid.
+Reserve the last of $m$ budgeted copies. From copy one through $m-2$
+the active sets, seam and edge comparisons stay fixed. The comparisons
+with nonpositive slope persist from copy one. Those with positive
+slope hold through $m-2$ by the deadlines. Copy zero was already
+verified. Thus it suffices to test $m$, $m-1$ (truncated at zero)
+and $1$ in that order, using zero if none passes. A rejected second
+copy rules out every larger power. No search through the binary
+length of an exponent is necessary.
+\finish{Scheduler.accepts\string_iff, bound\string_upper, bound\string_lower, exponent\string_spec, longest\string_spec}
+
+\section{11}{Stopping and counting the work}
+\noindent
+Write the chosen factor, decrement each inventory entry by the
+exponent times the base multiplicity and retain the final letter
+as predecessor. If the best expanded length is zero the remaining
+word is empty, since a first letter alone would have been a candidate.
+
+\head{Why two steps suffice} Consider a remaining suffix of any
+width-$b$ factorization of the literal word. If this suffix starts
+inside a factor $U^k$, its part through the end of that factor is
+a whole number of copies of a rotation of $U$ followed by a fragment
+of length at most $b$. For instance, if $U=AB$ and we have just
+passed $A$, the residual $B(AB)^j$ equals $(BA)^jB$. A longest
+choice covers at least the whole repeated rotation. If it stops short
+of the boundary, a single base of length at most $b$ covers the
+remaining fragment. The next longest choice reaches or crosses the
+boundary. If already past the factor, nothing is needed.
+Induction on the reference code of Section~9 therefore gives a fuel
+bound $f=2(4q+10)q$. Combined with the comparison construction,
+prefix test and optimality in Section~5, this proves Theorem~3.
+
+\head{Formal resource counts} The instrumented evaluator returns
+the same code and logs its exponent queries. There are at most $fb$
+queries, allowing for an early stopping call. Each query proposes
+three trial exponents and schedules at most four literal copies per
+trial. The initial previews cost at most $fb$ further literal steps.
+For the exponent calculation each query uses $q$ capacity rows and
+one comparison row per base position and type. Thus the bounds are
+$ 3fb\ \hbox{power trials},\qquad 12fb^2\ \hbox{test letters},
+   \qquad fb(b+1)q\ \hbox{division rows}. $
+These totals count skipped tests and inactive rows as well. A zero
+divisor skips the division. Each actual divisor lies between $1$ and
+$b$, and each dividend is at most $N+b$. Even a speculative product
+of a trial index and a base count is at most $(N+1)b$. Positive
+lengths give $q\le N$, so these operands have logarithmic bit length.
+
+\head{What remains} A literal choice searches competing active types.
+A division row can also require an activity test. The counts above
+bound specific loops, leaving their internal work separate. In
+particular the quintic row bound does not establish the dossier's
+$O(q^3\log(q+1))$ elementary operation count for its direct round
+scheduler. The longest-prefix implementation makes a different
+choice of batches. The bounds here give no lower bound against the
+direct method.
+\finish{greedy\string_generation, Scheduler.produce\string_eq, Work.measured\string_spec}
+
+\section{12}{Upper certificates and scope}
 \noindent
 Mark each type deleted, isolated, or assigned a group. The local
 check requires every incomparable pair of surviving types to have
 the same group. In particular, no isolated type has an incomparable
 survivor. A valid assignment need not list graph components explicitly.
 
-\head{Theorem 3} Let $D$ count deleted labels, $I$ count isolated
+\head{Theorem 4} Let $D$ count deleted labels, $I$ count isolated
 labels, and $g$ count distinct groups present. Every extension satisfies
 $$ J(w)+g\le N+D-I. $$
 If a checked code attains equality, its score is the maximum over all
@@ -460,10 +637,9 @@ it attains the single-group bound $2s-1$. Otherwise deleting the
 shorter type and isolating the longer gives the matching bound $2s$.
 This calculation holds for all lengths, with no finite cutoff.
 
-\head{Scope of the proof} The formal results include all three theorems.
-They leave open the verification of the draft's efficient construction
-of the comparison table, the batched scheduler that produces the exact
-GreedLex word and the bounds on events and arithmetic operations.
+\head{Scope of the proof} Lean proves all four theorems. The operation
+counts in Section~11 cover the specified tasks of the generator.
+An end-to-end complexity proof for the faster proposal remains open.
 The cut bound supplies one direction of the alternate maximum formula.
 Universal attainment by cuts, the algorithms using tree decompositions
 and the separate counting results are outside the formal statements.
