@@ -40,11 +40,10 @@ umbrella under [`lean/MathProofs/URMTreewidth/`](../../lean/MathProofs/URMTreewi
 - `paper.tex` — pure-ASCII LaTeX manuscript claiming strictly what the 15 Lean files
   prove (100% of `\lean{...}` declarations verified against fresh Lean 4.35.0 `.olean`
   constant dumps).
-- `paper.pdf` — **pending compilation on a TeX-equipped host**. The verification machine
-  (`dominic`) has only plain TeX (`texlive-base` / `texlive-binaries`: `pdftex`, `luatex`,
-  `xetex`) and lacks LaTeX (`pdflatex`, `xelatex`, `lualatex`, `article.cls`, `amsmath.sty`)
-  and `tectonic`; fleet standing rules prohibit fresh software installations without
-  explicit owner permission. Build `paper.pdf` on any LaTeX or Tectonic host with:
+- `paper.pdf` — compiled 2026-12-13 on the coordinator desk (TinyTeX pdflatex, 9 pages,
+  sha256 `3bb179dd2cae10f987a6d5767c1d20905f0ac65d0f34d4bd2e505b7770e1e3ce`) from the
+  governing `paper.tex` (sha256 `30e36da1f02ccdbf7ae5552c5d8a6f48307717d1b2d19ff50e5b83ea62405718`).
+  Rebuild on any LaTeX or Tectonic host with:
   ```sh
   pdflatex -interaction=nonstopmode paper.tex && pdflatex -interaction=nonstopmode paper.tex
   ```
