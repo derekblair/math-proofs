@@ -1,6 +1,6 @@
 import MathProofs.SchreierDipole.Odd
 import MathProofs.SchreierDipole.Two
-import MathProofs.SchreierDipole.Theta
+import MathProofs.SchreierDipole.Roster
 import MathProofs.SchreierDipole.Wide
 
 /-! Precise remaining cases of the finite-index theorem. Neither
