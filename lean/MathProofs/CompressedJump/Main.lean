@@ -1,4 +1,5 @@
 import Mathlib.Data.Nat.Find
+import MathProofs.CompressedJump.Produce
 import MathProofs.CompressedJump.CheckTrace
 import MathProofs.CompressedJump.Compression
 import MathProofs.CompressedJump.Expansion
@@ -129,5 +130,31 @@ theorem spectrum (types : List α) (nd : types.Nodup) (all : ∀ a, a ∈ types)
   · intro lo hi
     obtain ⟨w,hw,rfl⟩ := realize lo hi
     exact pack w hw
+
+end CompressedJump
+
+namespace CompressedJump
+open Scheduler
+attribute [local instance] Scheduler.labelLE
+variable {α : Type*} [PartialOrder α] [DecidableEq α] [DecidableLE α] [DecidableLT α]
+
+/-- From the finite quotient and its multiplicities alone, generate a
+maximizing GreedLex trace with a fixed type-index tie break. The literal
+trace, sequential ranks and signatures occur only in the specification. -/
+theorem greedy_generation (types : List α) (nd : types.Nodup) (all : ∀ a, a ∈ types)
+    (L : α → Nat) (pos : ∀ a, 0 < L a) :
+    let c := produce types L
+    Small types.length (total types L) c ∧ Fits L (decode c) ∧
+    (∃ r sig, Priority.Sequential r (number (decode c)) sig ∧
+      ByIndex types r (decode c) ∧ Priority.Greedy r none (number (decode c))) ∧
+    ∀ v, Fits L v → jumps v ≤ scan none c := by
+  obtain ⟨u,e,ok⟩ := legal_order types
+  have fit : Fits L (inflate L u) := by
+    refine ⟨inflate_legal L ok,fun a => ?_⟩
+    rw [inflate_count,e.count_eq,nd.count_of_mem (all a),Nat.one_mul]
+  obtain ⟨w,r,sig,hw,s,idx,g⟩ := indexed_greedy types L all _ fit
+  obtain ⟨eq,small⟩ := produce_eq types L nd all pos hw s idx g
+  subst w
+  exact ⟨small,hw,⟨r,sig,s,idx,g⟩,optimal L hw s g⟩
 
 end CompressedJump
