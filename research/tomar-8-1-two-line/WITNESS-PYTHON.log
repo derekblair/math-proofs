@@ -1,0 +1,4 @@
+PASS STS(27): 117 triples in 13 parallel classes; all 351 point pairs occur once
+PASS lines [[0, 1, 2, 3], [3, 4, 5, 6]] orthogonal resolutions: 18 parallel classes; compatible intersections {0: 27, 1: 54}
+PASS connected-component orders [[9, 9, 9], [27]]
+PASS five mutation controls

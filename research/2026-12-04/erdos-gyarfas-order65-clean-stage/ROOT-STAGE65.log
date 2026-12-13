@@ -1,0 +1,2 @@
+all no-ear e>=4 covered 56 {'seeds': 5696, 'nodes': 845418, 'lookups': 12495908, 'rejects': 3875, 'shards': 394}
+all t=0 ear covered {'seeds': 130, 'nodes': 450419, 'lookups': 26414504}

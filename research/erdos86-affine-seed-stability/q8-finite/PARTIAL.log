@@ -1,0 +1,15 @@
+radius 7
+source 0 radius 7 calls 173812 pruned 155427 partial pruned 2336712 incidence pruned 16604 revisits 673 expanded 1108 relaxed result 0
+source 1 radius 7 calls 211729 pruned 193661 partial pruned 2343518 incidence pruned 16100 revisits 834 expanded 1134 relaxed result 0
+source 2 radius 7 calls 102598 pruned 85660 partial pruned 1879953 incidence pruned 15754 revisits 265 expanded 919 relaxed result 0
+source 3 radius 7 calls 180979 pruned 163435 partial pruned 2278919 incidence pruned 15881 revisits 555 expanded 1108 relaxed result 0
+radius 8
+source 0 radius 8 calls 5276230 pruned 5052617 partial pruned 37135004 incidence pruned 122789 revisits 86756 expanded 14068 relaxed result 0
+source 1 radius 8 calls 5417044 pruned 5177103 partial pruned 34986328 incidence pruned 132458 revisits 94042 expanded 13441 relaxed result 0
+source 2 radius 8 calls 3179569 pruned 3059995 partial pruned 35831801 incidence pruned 68350 revisits 36597 expanded 14627 relaxed result 0
+source 3 radius 8 calls 4891666 pruned 4687706 partial pruned 35340671 incidence pruned 113903 revisits 76427 expanded 13630 relaxed result 0
+radius 9
+source 0 radius 9 calls 67202407 pruned 61728373 partial pruned 199994922 incidence pruned 2800160 revisits 2619505 expanded 54369 relaxed result 0
+source 1 radius 9 calls 64922386 pruned 59475976 partial pruned 202266823 incidence pruned 2774945 revisits 2614261 expanded 57204 relaxed result 0
+source 2 radius 9 calls 50155741 pruned 47080940 partial pruned 197950170 incidence pruned 1563980 revisits 1458066 expanded 52755 relaxed result 0
+source 3 radius 9 calls 62207716 pruned 57354834 partial pruned 202646122 incidence pruned 2472610 revisits 2323842 expanded 56430 relaxed result 0

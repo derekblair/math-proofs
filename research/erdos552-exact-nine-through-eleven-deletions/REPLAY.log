@@ -1,0 +1,41 @@
+b 0 cores 1
+r 9 a 8 b 0 nucleus 1 score 7
+r 9 a 9 b 0 nucleus 0 score 0
+r 10 a 9 b 0 nucleus 1 score 8
+r 10 a 10 b 0 nucleus 0 score 0
+b 1 cores 1
+r 9 a 7 b 1 nucleus 1 score 6
+r 9 a 8 b 1 nucleus 0 score 0
+r 10 a 8 b 1 nucleus 1 score 7
+r 10 a 9 b 1 nucleus 0 score 0
+b 2 cores 2
+r 9 a 6 b 2 nucleus 1 score 6
+r 9 a 7 b 2 nucleus 0 score 1
+r 10 a 7 b 2 nucleus 1 score 7
+r 10 a 8 b 2 nucleus 0 score 1
+b 3 cores 8
+r 9 a 5 b 3 nucleus 1 score 7
+r 9 a 6 b 3 nucleus 0 score 3
+r 10 a 6 b 3 nucleus 1 score 8
+r 10 a 7 b 3 nucleus 0 score 3
+b 4 cores 54
+r 9 a 4 b 4 nucleus 1 score 7
+r 9 a 5 b 4 nucleus 0 score 4
+r 10 a 5 b 4 nucleus 1 score 8
+r 10 a 6 b 4 nucleus 0 score 4
+b 5 cores 548
+r 9 a 3 b 5 nucleus 1 score 6
+r 9 a 4 b 5 nucleus 0 score 5
+r 10 a 4 b 5 nucleus 1 score 8
+r 10 a 5 b 5 nucleus 0 score 6
+b 6 cores 7984
+r 9 a 2 b 6 nucleus 1 score 6
+r 9 a 3 b 6 nucleus 0 score 6
+r 10 a 3 b 6 nucleus 1 score 8
+r 10 a 4 b 6 nucleus 0 score 7
+b 7 cores 163440
+r 9 a 2 b 7 nucleus 0 score 6
+r 10 a 2 b 7 nucleus 1 score 7
+r 10 a 3 b 7 nucleus 0 score 7
+b 8 cores 4599908
+r 10 a 2 b 8 nucleus 0 score 7

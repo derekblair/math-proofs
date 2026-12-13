@@ -1,0 +1,14 @@
+e / coefficient dimension / row bits / helper bytes: 12 32 10 40
+e / coefficient dimension / row bits / helper bytes: 13 30 10 43
+e / coefficient dimension / row bits / helper bytes: 14 28 11 50
+header, dependent, full raw setup matrix, individual public key: 2464 32 39200 5600
+canonical bytes: 72997 7877 saved: 65120
+setup: 75776 397600 strict crossover: 5
+last-hop baseline / separate unicast / one shared header: 133925 147653 12133
+last-hop header copies with strict advantage: 1..50
+Lean (version 4.27.0, x86_64-unknown-linux-gnu, commit db93fe1608548721853390a10cd40580fe7d22ae, Release)
+'BatchedProjection.wire_exact' does not depend on any axioms
+'BatchedProjection.setup_exact' does not depend on any axioms
+'BatchedProjection.setup_crossover_bracket' does not depend on any axioms
+'BatchedProjection.full_unicast_and_header_crossover' does not depend on any axioms
+'BatchedProjection.projection_profiles' does not depend on any axioms

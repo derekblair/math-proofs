@@ -1,0 +1,4 @@
+processed slice 0 798 of 798; target 682
+r 0 raw 798 pruned 0 nodes 800 ties 2 distinct 0 histogram 0:796 1:2
+r 1 raw 238103 pruned 203344 nodes 35517 ties 38 distinct 3 histogram 0:34001 1:758
+r 2 raw 35403623 pruned 34643714 nodes 760298 ties 6 distinct 1 histogram 0:709901 1:49817 2:293 3:6
