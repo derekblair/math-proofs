@@ -1,5 +1,6 @@
 import MathProofs.DesignatedAntichainBalance.Basic
 import MathProofs.DesignatedAntichainBalance.Perimeter
+import MathProofs.DesignatedAntichainBalance.RelaxedFront
 import MathProofs.DesignatedAntichainBalance.EndpointTilt
 import MathProofs.DesignatedAntichainBalance.Witnesses
 import MathProofs.DesignatedAntichainBalance.MarkedGapPolytope
@@ -8,6 +9,8 @@ import MathProofs.DesignatedAntichainBalance.FourCapOne
 import MathProofs.DesignatedAntichainBalance.OmissionRamsey
 import MathProofs.DesignatedAntichainBalance.FourDisjointCert
 import MathProofs.DesignatedAntichainBalance.FourDisjoint
+import MathProofs.DesignatedAntichainBalance.FourTypes
+import MathProofs.DesignatedAntichainBalance.TypeConflicts
 import MathProofs.DesignatedAntichainBalance.UnilateralPinCert
 import MathProofs.DesignatedAntichainBalance.MarkedNine
 import MathProofs.DesignatedAntichainBalance.RegularHammock
@@ -31,6 +34,7 @@ Umbrella module for the Lean 4 formalization of PR #146
 * `DesignatedAntichainBalance.Perimeter`: unbiased baseline event, baseline lower bounds,
   weighted and sparse perimeter balance, one-sided cap balance, cap-`(2, 2)` at `t ≥ 10`,
   cap-`(2, 1)` / `(1, 2)` at `t ≥ 7`, and relaxed/abstract obstructions.
+* `DesignatedAntichainBalance.RelaxedFront`: a matching mixture and dual star bound on `2k` labels.
 * `DesignatedAntichainBalance.EndpointTilt`: exact two-block twin endpoint-tilt bounds
   (`endpoint_tilt_pq_twins`, `endpoint_tilt_three_one_sided`, `endpoint_tilt_five_twins`).
 * `DesignatedAntichainBalance.Witnesses`: kernel-verified bitmask-DP counterexample witnesses
@@ -44,6 +48,8 @@ Umbrella module for the Lean 4 formalization of PR #146
 * `DesignatedAntichainBalance.FourDisjointCert`, `DesignatedAntichainBalance.FourDisjoint`:
   unconditional four-disjoint-omissions balance (`four_disjoint_omissions_balance`), flagged
   independent sets, overlap-budget, and conflict-count balance.
+* `DesignatedAntichainBalance.TypeConflicts`: side-wise counts of unordered intersecting type
+  pairs and sharpness at budgets zero, one and two.
 * `DesignatedAntichainBalance.MarkedNine`: second-slot competition, reverse-moment and heavy-first
   budget bounds, `S9_obstruction`, and non-realizability of both `M9` and `S9`.
 * `DesignatedAntichainBalance.RegularHammock`: exact arbitrary-cap side opening formula, central
@@ -58,10 +64,11 @@ Umbrella module for the Lean 4 formalization of PR #146
 * `DesignatedAntichainBalance.SplitSix`: sharp `TwoStar` `1 / 9` unilateral family, private-cohort
   common-gate `≤ 8 / 45`, exact split-six cross-bias identity, and all unconditional split-six
   balance theorems.
-* `DesignatedAntichainBalance.UnilateralPinLimit`: explicit rate
-  `pinProb ≤ 1 / 9 + 3 / t + (2 + 4 t²)² β / 2` (`unilateral_pin_le_ninth_add_rate`), the uniform
-  limiting bound `limsup_{β → 0} pinProb ≤ 1 / 9` (`unilateral_pin_limsup_le_one_ninth`), and its
-  sharpness bundle with the `TwoStar` family (`unilateral_pin_sharp_limit_one_ninth`).
+* `DesignatedAntichainBalance.UnilateralPinLimit`: global linear pin bound
+  `pinProb ≤ 1 / 9 + 13447298 β`, the explicit eighth-root estimate at `M ≥ 2^64`,
+  and the sharp limiting bound with the two-star family.
+* `DesignatedAntichainBalance.FourTypes`: six labels suffice under cap two with at most
+  four distinct nonempty omission types across both sides.
 * `DesignatedAntichainBalance.Main`: bundled headline theorems (`headline_balance_thresholds`,
   `headline_unilateral_pin_bounds`).
 -/

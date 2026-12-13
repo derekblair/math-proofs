@@ -7,11 +7,10 @@ Formalizes the upper half of `balance-unilateral-pin-asymptotic.md` ("Sharp limi
 triple pin bound: 1/9") for unilateral cap-two triples `T` (`IsUnilateralTriple T`) in arbitrary
 finite posets with arbitrary neutral outsiders, as an explicit quantitative rate:
 
-- `uniNorm_pin_le_ninth_rate`: on the normalized marked-gap moment bundle `UniNorm`, for every
-  parameter `t ≥ 36` with `3 (2 + 4 t²)² < M`,
-  `PIN ≤ (1 / 9 + 3 / t) M + 3 (2 + 4 t²)²`,
-- `unilateral_pin_le_ninth_add_rate`: for every `t ≥ 36` with `(2 + 4 t²)² β < 2`
-  (`β = prob (IsBaseline T)`), `pinProb T (σ 2) ≤ 1 / 9 + 3 / t + (2 + 4 t²)² β / 2`,
+- `uniNorm_pin_le_ninth_rate`: normalized pin mass at most `M / 9 + 3 · 5186²`.
+- `unilateral_pin_le_ninth_add_rate`: the pin probability is at most `1 / 9 + 13447298 β`
+  for every baseline probability `β`.
+- `unilateral_pin_dossier_rate`: the explicit eighth-root estimate at `M ≥ 2^64`.
 - `unilateral_pin_limsup_le_one_ninth`: for every `ε > 0` there is a uniform `β₀ > 0` (independent
   of the poset) such that every unilateral cap-two triple with canonical `≥ 2 / 3` ordering and
   `β ≤ β₀` satisfies `pinProb T (σ 2) ≤ 1 / 9 + ε`,
@@ -22,15 +21,11 @@ finite posets with arbitrary neutral outsiders, as an explicit quantitative rate
   `TwoStar` family (`twoStar_pin_tendsto_one_ninth`, `twoStar_not_strictBalance`), whose
   baseline probabilities tend to `0` while canonical-last pin probabilities converge to `1 / 9`.
 
-The explicit rate here, `O(M^{-1/5})` after optimizing `t`, is weaker than the dossier's
-`max {2 / M + 24 η, 1 / 9 + 32 η²}` with `η = M^{-1/8}` at `M ≥ 2^64`; that specific rate is not
-formalized.
-
-The proof is a parametric version of the dossier's `2^24` cutoff argument
-(`unilateral_pin_high_M_2pow24`): split at pure-pair moment `Q_ij ≥ t⁴`; in that branch the
-rank-two harmonic cuts force the complementary label and all off-pair double excursions to be
-`O(1 / t)`, and otherwise exactly one label carries a large first-slot mass and the row
-competition `x y ≤ s²` caps the pin at `1 / 9` up to an `O(1 / M)` error.
+Keep the high and low pure-pair branches separate. At the fixed cutoff `Q_ij ≥ 36⁴`,
+the high branch gives `PIN ≤ M / 12 + 4`, already below the limiting slope `1 / 9`.
+In the low branch the off-first mass is bounded by an absolute constant, so row
+competition gives an additive constant on top of `M / 9`. Dividing by `M = 6 / β`
+therefore gives an error linear in `β`.
 -/
 
 namespace DesignatedAntichainBalance
@@ -254,31 +249,28 @@ private lemma uniNorm_pin_low (N : UniNorm) {u : ℝ} (hu : 1296 ≤ u)
   have hΔ_le : Δ ≤ 2 * (2 + 4 * u) ^ 2 := by rw [hΔ]; linarith
   linarith
 
-/-- **Parametric normalized pin bound.** On the normalized moment bundle, for every `t ≥ 36`
-with `3 (2 + 4 t²)² < M`, the canonical-last pin mass satisfies
-`PIN ≤ (1 / 9 + 3 / t) M + 3 (2 + 4 t²)²`. -/
-lemma uniNorm_pin_le_ninth_rate (N : UniNorm) {t : ℝ} (ht : 36 ≤ t)
-    (hM : 3 * (2 + 4 * t ^ 2) ^ 2 < N.M) :
-    N.PIN ≤ (1 / 9 + 3 / t) * N.M + 3 * (2 + 4 * t ^ 2) ^ 2 := by
-  have ht0 : 0 < t := by linarith
-  have hu : 1296 ≤ t ^ 2 := by nlinarith
-  have hFs : 1000 ≤ (2 + 4 * t ^ 2) ^ 2 := by nlinarith
-  have hM0 : 0 < N.M := by linarith
-  have h3t : 0 ≤ 3 / t * N.M := by positivity
+/-- The high branch has slope at most `1 / 12`. Keeping its bound separate from the
+low branch gives a uniform additive error on the unnormalized scale. -/
+lemma uniNorm_pin_le_ninth_rate (N : UniNorm) :
+    N.PIN ≤ N.M / 9 + 3 * 5186 ^ 2 := by
+  rcases lt_or_ge (3 * (2 + 4 * (36 : ℝ) ^ 2) ^ 2) N.M with hM | hM
+  case inr =>
+    have hpin : N.PIN ≤ N.M := by
+      linarith [N.PIN_eq, N.M_eq, N.L_nn 0, N.L_nn 1, N.D_nn 0 1, N.D_nn 1 0]
+    linarith
+  let t : ℝ := 36
+  have hu : 1296 ≤ t ^ 2 := by norm_num [t]
   have hM100 : 100 < N.M := by linarith
-  have hc0 : 0 ≤ 6 / t := by positivity
-  have hc6 : 6 / t ≤ 1 / 6 := by rw [div_le_iff₀ ht0]; linarith
-  have hκ1 : 8 / t ^ 2 ≤ 1 / 100 := by rw [div_le_iff₀ (by positivity)]; linarith
-  have hκc : 4 * (8 / t ^ 2) ≤ (6 / t) ^ 2 := by
-    rw [div_pow, show 4 * (8 / t ^ 2) = 32 / t ^ 2 by ring]
-    gcongr
-    norm_num
+  have hc0 : 0 ≤ 6 / t := by norm_num [t]
+  have hc6 : 6 / t ≤ 1 / 6 := by norm_num [t]
+  have hκ1 : 8 / t ^ 2 ≤ 1 / 100 := by norm_num [t]
+  have hκc : 4 * (8 / t ^ 2) ≤ (6 / t) ^ 2 := by norm_num [t]
   have hu3 : 3 ≤ t ^ 2 := by linarith
   by_cases h01 : (t ^ 2) ^ 2 ≤ 1 + N.P 0 1 + N.K 0 1
   · obtain ⟨hL2, hK02, hK12⟩ := uniNorm_high_pair_kappa N (i := 0) (j := 1) (k := 2)
       (by decide) (by decide) (by decide) hu3 h01
     have hP := uniNorm_pin_high01 N hc0 hc6 hκ1 hκc hL2 hK02 hK12
-    have hcM : 6 / t * (N.M / 2) = 3 / t * N.M := by ring
+    dsimp [t] at hP
     linarith
   by_cases h02 : (t ^ 2) ^ 2 ≤ 1 + N.P 0 2 + N.K 0 2
   · obtain ⟨hL1, hK01, hK21⟩ := uniNorm_high_pair_kappa N (i := 0) (j := 2) (k := 1)
@@ -290,19 +282,15 @@ lemma uniNorm_pin_le_ninth_rate (N : UniNorm) {t : ℝ} (ht : 36 ≤ t)
     exact (uniNorm_high12_false N hc0 hc6 hκ1 hκc hM100 hL0 hK10 hK20).elim
   push Not at h01 h02 h12
   have hlow := uniNorm_pin_low N hu hM h01 h02 h12
+  dsimp [t] at hlow
   linarith
 
-/-- **Quantitative unilateral pin rate toward `1 / 9`.** For any unilateral cap-two triple `T`
-with canonical `≥ 2 / 3` ordering `σ` and any `t ≥ 36` with `(2 + 4 t²)² β < 2`
-(`β = prob (IsBaseline T)`), `pinProb T (σ 2) ≤ 1 / 9 + 3 / t + (2 + 4 t²)² β / 2`. -/
+/-- Uniform linear error in the baseline probability for every canonical unilateral triple. -/
 theorem unilateral_pin_le_ninth_add_rate {T : Finset α} (hU : IsUnilateralTriple T)
     (σ : Fin 3 ≃ T)
     (hmaj : ∀ i j : Fin 3, i < j →
-      (2 : ℝ) / 3 ≤ prob (fun L : LinExt α => L.Before (σ i).1 (σ j).1))
-    {t : ℝ} (ht : 36 ≤ t)
-    (hβ : (2 + 4 * t ^ 2) ^ 2 * prob (IsBaseline T) < 2) :
-    pinProb T (σ 2).1 ≤
-      1 / 9 + 3 / t + (2 + 4 * t ^ 2) ^ 2 * prob (IsBaseline T) / 2 := by
+      (2 : ℝ) / 3 ≤ prob (fun L : LinExt α => L.Before (σ i).1 (σ j).1)) :
+    pinProb T (σ 2).1 ≤ 1 / 9 + 13447298 * prob (IsBaseline T) := by
   let N := mkUniNorm hU σ hmaj
   have hC : 0 < uniC hU := uniC_pos hU
   have hZ_pos : 0 < vDot vZ (uniVec hU σ) := uniZ_pos hU σ
@@ -313,17 +301,44 @@ theorem unilateral_pin_le_ninth_add_rate {T : Finset α} (hU : IsUnilateralTripl
     rw [uni_baseline_prob_eq hU σ, hMdef]; field_simp
   have hpin_eq : pinProb T (σ 2).1 = N.PIN / N.M := by
     rw [uni_pinProb_eq hU σ, hMdef, hPdef]; field_simp
-  set Fs : ℝ := (2 + 4 * t ^ 2) ^ 2 with hFs_def
-  have hFs0 : 0 ≤ Fs := by positivity
-  rw [hβeq] at hβ ⊢
-  have hM : 3 * Fs < N.M := by
-    rw [mul_div_assoc', div_lt_iff₀ hM0] at hβ; linarith
-  have hcore := uniNorm_pin_le_ninth_rate N ht hM
-  rw [hpin_eq, div_le_iff₀ hM0]
-  have hexp : (1 / 9 + 3 / t + Fs * (6 / N.M) / 2) * N.M =
-      (1 / 9 + 3 / t) * N.M + 3 * Fs := by
-    field_simp; ring
-  rw [hexp]; exact hcore
+  rw [hβeq, hpin_eq, div_le_iff₀ hM0]
+  have hexp : (1 / 9 + 13447298 * (6 / N.M)) * N.M = N.M / 9 + 3 * 5186 ^ 2 := by
+    field_simp <;> ring
+  rw [hexp]
+  exact uniNorm_pin_le_ninth_rate N
+
+/-- The quantitative bound from the dossier at `M ≥ 2^64`, with
+`η = (β / 6)^(1/8)`. In fact the second term alone suffices. -/
+theorem unilateral_pin_dossier_rate {T : Finset α} (hU : IsUnilateralTriple T)
+    (σ : Fin 3 ≃ T)
+    (hmaj : ∀ i j : Fin 3, i < j →
+      (2 : ℝ) / 3 ≤ prob (fun L : LinExt α => L.Before (σ i).1 (σ j).1))
+    (hβ : prob (IsBaseline T) ≤ 6 / (2 : ℝ) ^ 64) :
+    let β := prob (IsBaseline T)
+    let η := (β / 6) ^ ((8 : ℝ)⁻¹)
+    pinProb T (σ 2).1 ≤ max (β / 3 + 24 * η) (1 / 9 + 32 * η ^ 2) ∧
+      max (β / 3 + 24 * η) (1 / 9 + 32 * η ^ 2) < 1 / 6 := by
+  intro β η
+  have hβ0 : 0 ≤ β := prob_nonneg _
+  have hη0 : 0 ≤ η := by unfold η; positivity
+  have h8 : η ^ 8 = β / 6 := by
+    simpa only [Nat.cast_ofNat] using Real.rpow_inv_natCast_pow
+      (x := β / 6) (n := 8) (by positivity) (by decide)
+  have hbound : η ≤ 1 / 256 := by
+    by_contra! h
+    have hp := pow_lt_pow_left₀ h (by norm_num) (show 8 ≠ 0 by decide)
+    change β ≤ _ at hβ
+    linarith
+  have h2 := pow_le_pow_left₀ hη0 hbound 2
+  have h6 := pow_le_pow_left₀ hη0 hbound 6
+  have hsmall := mul_le_mul_of_nonneg_right h6 (sq_nonneg η)
+  rw [← pow_add] at hsmall
+  norm_num at hsmall
+  change β ≤ _ at hβ
+  have hpin : pinProb T (σ 2).1 ≤ 1 / 9 + 13447298 * β :=
+    unilateral_pin_le_ninth_add_rate hU σ hmaj
+  refine ⟨le_trans ?_ (le_max_right _ _), max_lt (by linarith) (by linarith)⟩
+  linarith [sq_nonneg η]
 
 end UnilateralPinLimit
 
@@ -418,29 +433,9 @@ theorem unilateral_pin_limsup_le_one_ninth {ε : ℝ} (hε : 0 < ε) :
         (∀ i j : Fin 3, i < j →
           (2 : ℝ) / 3 ≤ prob (fun L : LinExt α => L.Before (σ i).1 (σ j).1)) →
         prob (IsBaseline T) ≤ β₀ → pinProb T (σ 2).1 ≤ 1 / 9 + ε := by
-  set t : ℝ := max 36 (6 / ε) with ht_def
-  have ht36 : 36 ≤ t := le_max_left _ _
-  have ht0 : 0 < t := by linarith
-  have h3t : 3 / t ≤ ε / 2 := by
-    rw [div_le_iff₀ ht0]
-    have h := le_max_right 36 (6 / ε)
-    rw [← ht_def, div_le_iff₀ hε] at h
-    linarith
-  set Fs : ℝ := (2 + 4 * t ^ 2) ^ 2 with hFs_def
-  have hFs : 1 ≤ Fs := by rw [hFs_def]; nlinarith [sq_nonneg t]
-  have hFs0 : 0 < Fs := by linarith
-  refine ⟨min (1 / Fs) (ε / Fs), lt_min (by positivity) (by positivity), ?_⟩
+  refine ⟨ε / 13447298, by positivity, ?_⟩
   intro α _ _ _ T hU σ hmaj hβ
-  have hβ0 : 0 ≤ prob (IsBaseline T) := prob_nonneg _
-  have hβ1 : Fs * prob (IsBaseline T) ≤ 1 := by
-    have h := hβ.trans (min_le_left _ _)
-    rw [le_div_iff₀ hFs0] at h; linarith
-  have hβε : Fs * prob (IsBaseline T) ≤ ε := by
-    have h := hβ.trans (min_le_right _ _)
-    rw [le_div_iff₀ hFs0] at h; linarith
-  have hrate := unilateral_pin_le_ninth_add_rate hU σ hmaj ht36 (by linarith)
-  rw [← hFs_def] at hrate
-  linarith
+  linarith [unilateral_pin_le_ninth_add_rate hU σ hmaj]
 
 /-- Canonical `≥ 2 / 3` ordering `twoStar0 ≺ twoStar1 ≺ twoStar2` of the two-star triple
 (`1 ≤ b`), so `twoStar2 b` is its canonical-last label. -/
