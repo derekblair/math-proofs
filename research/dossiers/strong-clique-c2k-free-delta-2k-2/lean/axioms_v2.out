@@ -1,0 +1,43 @@
+'STRC6.gkAdjBool_symm' does not depend on any axioms
+'STRC6.gkAdjBool_self' does not depend on any axioms
+'STRC6.gk_adj_iff' does not depend on any axioms
+'STRC6.mem_gkPairsList_iff' depends on axioms: [propext, Quot.sound]
+'STRC6.gkPairsList_nodup' depends on axioms: [propext, Quot.sound]
+'STRC6.gkEdgesList_nodup' depends on axioms: [propext, Quot.sound]
+'STRC6.gkEdges_card_eq' depends on axioms: [propext, Quot.sound]
+'STRC6.mem_gkEdges_val_iff' depends on axioms: [propext, Quot.sound]
+'STRC6.hasCycleBool_false_imp' depends on axioms: [propext, Quot.sound]
+'STRC6.gk3_card_edges' depends on axioms: [propext, Quot.sound]
+'STRC6.gk3_maxDeg_bool' does not depend on any axioms
+'STRC6.gk3_maxDeg' depends on axioms: [propext, Quot.sound]
+'STRC6.gk3_deg_attained' does not depend on any axioms
+'STRC6.gk3_strongPairs_bool' does not depend on any axioms
+'STRC6.gk3_strongClique' depends on axioms: [propext, Quot.sound]
+'STRC6.gk3_c6_free_bool' does not depend on any axioms
+'STRC6.gk3_c6_free' depends on axioms: [propext, Quot.sound]
+'STRC6.gk3_refutes_conj7' depends on axioms: [propext, Quot.sound]
+'STRC6.gk4_card_edges' depends on axioms: [propext, Quot.sound]
+'STRC6.gk4_maxDeg_bool' does not depend on any axioms
+'STRC6.gk4_maxDeg' depends on axioms: [propext, Quot.sound]
+'STRC6.gk4_deg_attained' does not depend on any axioms
+'STRC6.gk4_strongPairs_bool' does not depend on any axioms
+'STRC6.gk4_strongClique' depends on axioms: [propext, Quot.sound]
+'STRC6.gk4_c8_free_bool' does not depend on any axioms
+'STRC6.gk4_c8_free' depends on axioms: [propext, Quot.sound]
+'STRC6.gk4_refutes_conj7' depends on axioms: [propext, Quot.sound]
+'STRC6.gk_card_edges' depends on axioms: [propext, Quot.sound]
+'STRC6.gk_maxDeg' depends on axioms: [propext, Quot.sound]
+'STRC6.gk_deg_attained' depends on axioms: [propext, Quot.sound]
+'STRC6.gk_strongClique' depends on axioms: [propext, Quot.sound]
+'STRC6.gk_cge_free' depends on axioms: [propext, Quot.sound]
+'STRC6.gk_c2k_free' depends on axioms: [propext, Quot.sound]
+'STRC6.gk_refutes_conj7' depends on axioms: [propext, Quot.sound]
+'STRC6.conj7_false_all_k_ge_3' depends on axioms: [propext, Quot.sound]
+'STRC6.finDeg_eq_degree' depends on axioms: [propext, Classical.choice, Quot.sound]
+'STRC6.maxDegreeLe_iff_forall_degree_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'STRC6.maxDegreeLe_iff_maxDegree_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'STRC6.gk_maxDegree_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'STRC6.strongAdj_iff_lineGraph_edist_le_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+'STRC6.isStrongClique_iff_mathlib' depends on axioms: [propext, Classical.choice, Quot.sound]
+'STRC6.hasCycle_iff_exists_walk_isCycle' depends on axioms: [propext, Classical.choice, Quot.sound]
+'STRC6.conj7_false_mathlib' depends on axioms: [propext, Classical.choice, Quot.sound]
