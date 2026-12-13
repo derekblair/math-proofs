@@ -38,6 +38,7 @@ import MathProofs.SeamB.C055.Solution
 import MathProofs.SeamB.A186424.Solution
 import MathProofs.SeamB.C085.Solution
 import MathProofs.SeamB.C064.Solution
+
 -- Erdős #902: arc-reversal repairs of vertex-deleted Paley 67 (PR #301)
 import MathProofs.Erdos902.CoverBudget
 import MathProofs.Erdos902.PaleyRepair.PaleyS4
@@ -79,6 +80,11 @@ import MathProofs.ErdosGyarfas.LinearC3
 -- point-witness deletion dichotomy, conditional linear propagation, ambient third-intersection
 -- long rank-2 lines at n >= 23,000, and sharp three-term cubic star-moment asymptotics with PG(2,q)
 import MathProofs.FranklHeightSixRestrictions
+
+-- Designated antichain balance (PR #146): perimeter/cap balance, exact witnesses, marked-gap
+-- order-polytope engine, cap-(1,1) and disjoint-omission 4-label balance, marked-nine & hammock
+-- theorems, unilateral cap-two pin bounds, private-cohort 8/45, and split-six balance
+import MathProofs.DesignatedAntichainBalance
 
 -- Hamilton-cycle switching and Sheehan cut/obstruction modules (PR #149)
 import Mathproofs.Combinatorics.SheehanOddGuardModule
