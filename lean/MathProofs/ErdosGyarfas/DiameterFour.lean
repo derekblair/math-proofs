@@ -1,4 +1,4 @@
-import MathProofs.ErdosGyarfas.DiameterFour.Residual
+import MathProofs.ErdosGyarfas.DiameterFour.SingleHub
 
 /-!
 # Erdős–Gyárfás in diameter four: one or two exceptional degrees (PR #140)
@@ -140,4 +140,7 @@ Umbrella module for the Lean part of `research/eg-diameter-four-hubs/` and of th
   `allThreeTheorems_of_bounded31` uses the extra degree bounds, and `allThreeTheorems_of_tableOne31`
   states the remaining CNF obligations. `singleHub_of_degree_ge_nine` and
   `singleHubTheorem_of_bounded31` use the original hub directly.
+* `DiameterFour.SingleHub`: the direct theorem `singleHubTheorem` at every order.
+  The remaining degrees use `DucoffeDumitru.Symmetric.Hub` and its five families of
+  diameter certificates for the original graph.
 -/
