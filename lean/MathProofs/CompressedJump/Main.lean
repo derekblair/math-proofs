@@ -1,6 +1,5 @@
 import Mathlib.Data.Nat.Find
-import MathProofs.CompressedJump.Batch
-import MathProofs.CompressedJump.Signatures
+import MathProofs.CompressedJump.Trace
 import MathProofs.CompressedJump.Compression
 import MathProofs.CompressedJump.Expansion
 import MathProofs.CompressedJump.Certified
