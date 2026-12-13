@@ -94,3 +94,6 @@ import MathProofs.StrongCliqueMatching
 
 -- Sharp dyadic bounds and the exceptional cube assignments in regular A₅ lifts (PR #154).
 import MathProofs.A5Lifts
+
+-- Exact adaptive and fixed-table product laws for ideal rotating shares (PR #160).
+import MathProofs.IdealRefresh
