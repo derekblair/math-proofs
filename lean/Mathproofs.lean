@@ -81,5 +81,10 @@ import MathProofs.ErdosGyarfas.LinearC3
 -- long rank-2 lines at n >= 23,000, and sharp three-term cubic star-moment asymptotics with PG(2,q)
 import MathProofs.FranklHeightSixRestrictions
 
+-- Designated antichain balance (PR #146): perimeter/cap balance, exact witnesses, marked-gap
+-- order-polytope engine, cap-(1,1) and disjoint-omission 4-label balance, marked-nine & hammock
+-- theorems, unilateral cap-two pin bounds, private-cohort 8/45, and split-six balance
+import MathProofs.DesignatedAntichainBalance
+
 -- Exact jump support and succinct chain-substitution witnesses (PR #150)
 import MathProofs.CompressedJump.Main
