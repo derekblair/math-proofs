@@ -350,7 +350,21 @@ audit poset-spine-transfer-audit.lean exit=0
 
 Two diagnostics became errors under `-DwarningAsError=true`. In `jump-count-optimal-orders-treewidth-audit.lean:49`, `if_neg` was deprecated. The proof now uses `ite_eq_right`. In `optimal-chain-stretch-audit.lean:64`, the hypothesis `hu : 0 ≤ u` was unused. It remains in the theorem under the binder name `_hu`. This changes the name for named argument calls. No assumptions or conclusions changed and no linter was disabled. The scripts and the other 13 Lean files in the dossier are byte-for-byte unchanged.
 
-The two edited audits are queued for a strict recheck.
+Commit `bf7c19d6577017d435f623a2900cb9875f9c17ff` contains the fixes. Two attempts to repeat the standalone command-line checks exited 143 while waiting for the shared build lock. Neither started the compiler. For the edited files the final recheck used the pinned Lean language server, with no new object build. The editor client ran `LEAN_NUM_THREADS=1 lean -DwarningAsError=true --server` with the pinned dependency search path, submitted each complete, byte-matched source in a separate untitled buffer and requested `textDocument/waitForDiagnostics`. It rejected errors, warnings or missing axiom reports. Both the server and client exited 0. The leading 3 below denotes information-level diagnostics. These supplementary results are separate from the fresh command-line build and kernel replay of the 26 imported modules.
+
+```text
+jump-count-optimal-orders-treewidth-audit.lean 0 errors or warnings, 3 axiom reports
+3 'JumpFullOrderAudit.bump_subset_transform' depends on axioms: [propext, Classical.choice, Quot.sound]
+3 'JumpFullOrderAudit.signed_covering_domain' depends on axioms: [propext, Classical.choice, Quot.sound]
+3 'JumpFullOrderAudit.normalize_one_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+optimal-chain-stretch-audit.lean 0 errors or warnings, 6 axiom reports
+3 'OptimalStretch.positiveOffDiagonal' depends on axioms: [propext, Classical.choice, Quot.sound]
+3 'OptimalStretch.endpointTransport' depends on axioms: [propext, Classical.choice, Quot.sound]
+3 'OptimalStretch.twoPlaceAtom' depends on axioms: [propext, Classical.choice, Quot.sound]
+3 'OptimalStretch.endpointWeight' depends on axioms: [propext, Classical.choice, Quot.sound]
+3 'OptimalStretch.widthFourMixture' depends on axioms: [propext, Classical.choice, Quot.sound]
+3 'OptimalStretch.exactSmallEnvelopes' depends on axioms: [propext, Classical.choice, Quot.sound]
+```
 
 ## Preprint
 
