@@ -506,6 +506,8 @@ Thirteen modules across [`lean/Mathproofs/Topology/`](lean/Mathproofs/Topology/)
 
 - [Matchings in strong cliques and even cycles](preprints/strong-clique-matching/) ([PDF](preprints/strong-clique-matching/paper.pdf), [source](preprints/strong-clique-matching/paper.tex), PR #153). **[PROVED]** A corrected proof of Cho–Choi–Kim–Park, Lemma 4.3. For `k ≥ 3`, any ordinary matching of `2k` edges inside a strong clique forces a simple cycle of length `2k`. In a host with no such cycle the sharp matching bound is `2k − 1`. The extension to `k = 2` fails. [Lean](lean/MathProofs/StrongCliqueMatching.lean) · [Proof map](lean/docs/strong-clique-matching.md) · [Verification](VERIFY-153.md) · [Dossier](research/dossiers/strong-clique-cckp-lemma43-corrected/)
 
+- [Sharp dyadic cycle bounds in regular A₅ lifts of K₃,₃ and the cube](preprints/a5-lifts/) ([PDF](preprints/a5-lifts/paper.pdf), [source](preprints/a5-lifts/paper.tex), PR #154). **[PROVED]** Every regular A₅ voltage lift of K₃,₃ has a simple cycle of length 4, 8 or 16. The cube bound is 32. Both bounds are sharp even on connected lifts. Exactly 960 cube tuples in tree gauge attain 32, forming sixteen free simultaneous A₅ conjugation orbits. All give connected lifts. The supplementary counts by first length 4, 8 and 16 are outside Lean. [Lean](lean/MathProofs/A5Lifts.lean) · [Proof map](lean/docs/a5-lifts.md) · [Verification](VERIFY-154.md) · [Dossier](research/erdos-gyarfas/a5-lifts/)
+
 ## Versions and citations
 
 Corrections and revisions are recorded as new versions, with previously released versions remaining accessible in git history — see [`history.md`](history.md). To cite an individual manuscript, use the BibTeX block in its `preprints/<slug>/README.md`.
