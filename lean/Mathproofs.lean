@@ -72,6 +72,9 @@ import MathProofs.C19StripRepair.Main
 -- Uniquely restricted matching on bounded treewidth (PR #145): weighted/cardinality DP,
 -- exact signed counting DP, and bipartite DFVS-to-URM treewidth-preserving reduction
 import MathProofs.URMTreewidth
+-- Erdős–Gyárfás linear C₃ lifts of K₃,₃ and Q₃, plus terminal-residue lemmas (PR #144)
+import MathProofs.ErdosGyarfas.TerminalResidues
+import MathProofs.ErdosGyarfas.LinearC3
 -- Designated antichain balance (PR #146): perimeter/cap balance, exact witnesses, marked-gap
 -- order-polytope engine, cap-(1,1) and disjoint-omission 4-label balance, marked-nine & hammock
 -- theorems, unilateral cap-two pin bounds, private-cohort 8/45, and split-six balance
