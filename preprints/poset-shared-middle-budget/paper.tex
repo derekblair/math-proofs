@@ -10,7 +10,7 @@
 \hypersetup{
   pdftitle={A Shared Middle-Anchor Budget for Linear Extensions of Posets of Bounded Range},
   pdfauthor={Derek Blair},
-  pdfsubject={Lean 4 kernel-checked components of math-proofs PR 318, of the argument of Aires, Chan, Pak and Panova, of the cross product inequality of Brightwell, Felsner and Trotter, of the packing lemma, Case B and the Kahn-Linial bound from the Kahn-Saks inequality, of the Kahn-Saks inequality from the Alexandrov-Fenchel inequality for two strongly isomorphic polytopes, and of the Brunn-Minkowski inequality, Minkowski's quadratic inequality and Minkowski's theorem for two polytopes, of homogeneity of mixed volumes, and of hyperbolic matrices and the local-global principle for them; conditional margin}
+  pdfsubject={Unconditional Lean 4 kernel-checked proof of math-proofs PR 318: bounded-range poset balance margin via the shared middle-anchor budget, the argument of Aires, Chan, Pak and Panova, Brightwell-Felsner-Trotter, Kahn-Linial, Kahn-Saks, and the Chan-Pak combinatorial-atlas proof and simple-refinement smoothing of the Alexandrov-Fenchel inequality for strongly isomorphic polytopes}
 }
 
 \newtheorem{theorem}{Theorem}[section]
@@ -36,7 +36,7 @@
 \title{A Shared Middle-Anchor Budget for Linear Extensions\\
 of Posets of Bounded Range, with a Lean Formalization}
 \author{Derek Blair}
-\date{December 10, 2026}
+\date{December 13, 2026}
 
 \begin{document}
 \maketitle
@@ -71,25 +71,21 @@ geometry. We also formalize the proof of Kahn and Saks, which derives their
 inequality from the Alexandrov--Fenchel inequality through the volumes of
 slices of the order polytope. Applied to slices near the two ends, it needs
 that inequality only for two strongly isomorphic polytopes with nonempty
-interior, and does not need Minkowski's theorem on mixed volumes. We prove
-the Brunn--Minkowski inequality, by Ball's proof, and from it the first and
-last of the inequalities that this case asserts, which are cases of Minkowski's
-quadratic inequality; in dimension at most~$3$ there are no others. We also
-prove Minkowski's theorem on mixed volumes for two polytopes, so the other
-inequalities are statements about mixed volumes. Symmetry reduces them to their
-lower half, $2\le j$ with $2j\le m$, translation invariance further
-reduces that to polytopes with the origin in their interiors, and homogeneity
-to polytopes of volume one. We also prove the algebraic engine of the proof of
-that inequality by Chan and Pak, namely hyperbolic matrices, the
-local--global principle for them, and the two facts it takes from the
-Perron--Frobenius theorem; we do not formalize the mixed volume matrices on
-which that engine runs.
-Substituted into the argument, our
-bounds give $\delta(P)>(5-\sqrt5)/10+1/(12F(D))$ for every non-chain $P$ when
-$D\ge 4$. Lean proves this bound only \emph{conditionally}, from this lower
-half of the inner-index Alexandrov--Fenchel inequality for polytopes of
-volume one, which is not formalized. We do not claim a formal proof of the
-bound.
+interior. We prove the Brunn--Minkowski inequality by Ball's proof, Minkowski's
+theorem on mixed volumes for two and for $m$ polytopes, and the complete
+combinatorial-atlas proof of the Alexandrov--Fenchel inequality of Chan and Pak
+for simple strongly isomorphic polytopes, including frame-independent subspace
+mixed volumes, the distinguished-polytope facet recursion, positivity of mixed
+volumes, facet-graph connectivity, open support-vector perturbations of simple
+polytopes, the mixed volume matrix, and its hyperbolicity via the local--global
+principle and Perron--Frobenius ingredients. To pass from simple to general
+strongly isomorphic polytopes, we construct a generic H-representation simple
+refinement $S$ of $K$, apply the simple inequality to the simultaneous
+Minkowski smoothings $K+tS$ and $L+tS$ (both strongly isomorphic to $S$ for
+$t>0$), and take the right-continuous limit $t\to0^+$.
+Substituted into the argument, our bounds yield an \emph{unconditional},
+kernel-checked Lean~4 proof of $\delta(P)>(5-\sqrt5)/10+1/(12F(D))$ for every
+finite non-chain poset $P$ of range at most $D\ge 4$.
 We also observe that Lemma~2.2 of Brightwell, Felsner and Trotter is false as
 printed, and prove its comparison of heights for finitely supported sequences
 when two of its conditions are required in the stronger form in which they hold
@@ -194,9 +190,8 @@ lies in it.
   A matrix with the inheritance and pullback properties of a combinatorial
   atlas whose out-neighbors are hyperbolic is hyperbolic, given the two
   facts that~\cite{CP} takes from the Perron--Frobenius theorem
-  (Theorem~\ref{thm:lg} and Proposition~\ref{prop:pf}). This is not applied to
-  mixed volumes: the mixed volume matrices are not formalized, so it yields
-  no new case of the Alexandrov--Fenchel inequality.
+  (Theorem~\ref{thm:lg} and Proposition~\ref{prop:pf}). Section~\ref{sec:afproof}
+  applies this engine directly to the mixed volume matrices of simple polytopes.
 \item \textbf{Faces, facets and the mixed volume recursion}
   (Section~\ref{sec:faces}). The facts about support vectors and faces
   of~\cite[\S6.2]{CP} are formalized: the face of a face is a face
@@ -208,71 +203,41 @@ lies in it.
   (\cite[Lemma~6.3]{CP}, Theorem~\ref{thm:mvpos}); the support of a facet toward
   a ridge (\cite[Lemma~6.6]{CP}, Lemma~\ref{lem:ridge}) and the fact that a ridge
   lies in exactly two facets (Theorem~\ref{thm:ridges}), which is the index set of
-  the mixed volume matrix. This too is not applied to the inequality: the mixed
-  volume matrices are not formalized, so it yields no new case of the
-  Alexandrov--Fenchel inequality.
+  the mixed volume matrix.
+\item \textbf{The Alexandrov--Fenchel inequality and the unconditional margin}
+  (Section~\ref{sec:afproof}). We formalize Minkowski's theorem and multilinear
+  mixed volumes for $m$ polytopes (Theorem~\ref{thm:multimink}), frame-independent
+  subspace mixed volumes, unit facet normals and H-representations
+  (Theorem~\ref{thm:hrep}), the distinguished-polytope facet recursion
+  (\cite[Lemma~6.8]{CP}, Theorem~\ref{thm:distrec}), positivity of multi-polytope
+  mixed volumes (\cite[Lemma~6.3]{CP}) and facet-graph connectivity
+  (Theorem~\ref{thm:facetconn}), open support-vector perturbations of simple
+  polytopes (\cite[Lemma~6.4]{CP}, Theorem~\ref{thm:simplepert}), the mixed volume
+  matrix and its hyperbolicity (\cite[Theorem~6.15]{CP}, Theorem~\ref{thm:afsimple}),
+  and the passage to general strongly isomorphic polytopes via generic
+  H-representation simple refinement and simultaneous Minkowski smoothing
+  (Theorems~\ref{thm:simpleref} and~\ref{thm:afgen}). This discharges
+  Definition~\ref{def:afmvlower unit} and proves the headline margin
+  $\delta(P)>\cz+1/(12F(D))$ unconditionally for all $D\ge4$
+  (Theorem~\ref{thm:uncond}).
 \end{itemize}
 
 \paragraph{What Lean proves.}
-The first four items are kernel-checked theorems of Lean~4.35.0 with Mathlib
-(Section~\ref{sec:lean}). The fifth is kernel-checked as an implication
-\lean{ACPPParametric -> Headline}, and the sixth as an implication
-\lean{CitedInputs -> ACPPLemma23 -> ACPPParametric}. The sixth formalizes the
-argument of~\cite[\S\S2--4]{ACPP}: the reduction to a connected incomparability
-graph, Corollary~2.2, Lemmas~2.4, 3.1, 3.2, 4.1 and~4.2, and~\S4.3. Its
-hypotheses are the three results that~\cite{ACPP} cites without proof
-(Lemma~2.1, from~\cite{KL}; Theorems~4.1 and~4.2 of~\cite{BFT}; and the
-inequalities of~\cite{BFT} used in~\cite[(2.1)--(2.2)]{ACPP}) together
-with~\cite[Lemma~2.3]{ACPP}. The seventh formalizes the proof of Lemma~2.3
-in~\cite[Appendix~A]{ACPP}, and~\cite[Theorem~4.1, \S5, \S6]{BFT}. Together they
-give \lean{headline\_of\_bft}: the margin follows from Lemma~2.1, the packing
-lemma, and Theorems~3.2 and~4.2 of~\cite{BFT}. The eighth formalizes
-\cite[\S3]{BFT}: Theorem~3.2, with Fishburn's inequality and Lemma~3.5. So the
-inequalities of~\cite{BFT} used in~\cite[(2.1)--(2.2)]{ACPP} hold outright
-(\lean{bftCaseDIneq}), and \lean{headline\_of\_kahnLinial\_packing\_caseB}
-gives the margin from Lemma~2.1, the packing lemma and Theorem~4.2
-of~\cite{BFT}. The ninth proves the packing lemma and Theorem~4.2 from the
-Kahn--Saks inequality, with a lemma of Kahn and Saks~\cite[Lemma~2.3]{FT} and a
-corrected form of~\cite[Lemma~2.2]{BFT} proved outright; so
-\lean{headline\_of\_kahnLinial\_logConcave} gives the margin from Lemma~2.1 and
-the Kahn--Saks inequality. The tenth proves Lemma~2.1 from the Kahn--Saks
-inequality, so \lean{headline\_of\_logConcave} gives the margin from the
-Kahn--Saks inequality alone. The eleventh proves the Kahn--Saks inequality
-from the Alexandrov--Fenchel inequality for two strongly isomorphic polytopes
-with nonempty interior (Definition~\ref{def:afsi}), so
-\lean{headline\_of\_alexandrovFenchelStronglyIsomorphic} gives the margin
-from that case. Lean also derives Definition~\ref{def:afsi} from Minkowski's theorem and the
-Alexandrov--Fenchel inequality for two convex bodies
-(Definition~\ref{def:af}), so \lean{headline\_of\_alexandrovFenchel} gives the
-margin from these. The twelfth proves the Brunn--Minkowski inequality and the
-inequalities of Definition~\ref{def:afsi} for $j=1$ and $j=m-1$, so
-\lean{headline\_of\_alexandrovFenchelStronglyIsomorphicInner} gives the margin
-from its inequalities for $2\le j\le m-2$ (Definition~\ref{def:afsiinner}).
-The thirteenth proves Minkowski's theorem for two polytopes and the symmetry,
-the translation invariance and the homogeneity of their mixed volumes. It
-proves that the inner-index Alexandrov--Fenchel inequality for these mixed
-volumes is equivalent to its lower half, to the centered restriction of that
-lower half and to its restriction to polytopes of volume one, so that
-\lean{headline\_of\_alexandrovFenchelMixedVolumeInnerLowerUnitVolume} gives
-the margin from the normalized hypothesis of
-Definition~\ref{def:afmvlower unit}. The earlier conditional forms are
-retained. A fourteenth part, Section~\ref{sec:hyp}, proves the
-algebraic engine of the proof of the inequality in~\cite[\S3]{CP}. It is not
-connected to mixed volumes, and no theorem of it is used on any route to the
-margin. A fifteenth part, Section~\ref{sec:faces}, proves the facts about
-support vectors and faces of~\cite[\S6.2]{CP} and, for two polytopes, the
-expression of their mixed volumes through those of their
-faces~\cite[Lemma~6.8]{CP}, the positivity of mixed
-volumes~\cite[Lemma~6.3]{CP}, the support of a facet toward a
-ridge~\cite[Lemma~6.6]{CP} and the two facets of a ridge. It too is not
-connected to the inequality, and no theorem of it is used on any route to the
-margin.
-These are classical theorems, but the version of Mathlib used here has neither
-mixed volumes nor the Alexandrov--Fenchel inequality, and we formalize the mixed
-volumes of two polytopes but not that inequality, so \lean{Headline}, the margin
-itself, is \emph{not} formally proved. All proofs
-use only the axioms \lean{propext}, \lean{Classical.choice} and \lean{Quot.sound};
-none uses \lean{sorry} or \lean{native\_decide}.
+The entire chain from PR~\#122 and the four new components to the headline
+margin $\delta(P)>\cz+1/(12F(D))$ ($D\ge4$) is now kernel-checked
+\emph{unconditionally} in Lean~4.35.0 with Mathlib (Section~\ref{sec:lean},
+71 modules). Every earlier conditional reduction
+(\lean{headline\_of\_acppParametric} through
+\lean{headline\_of\_alexandrovFenchelMixedVolumeInnerLowerUnitVolume}) is
+retained unchanged, and Section~\ref{sec:afproof} proves
+\lean{alexandrovFenchelMixedVolumeInnerLowerUnitVolume}, yielding the
+unconditional theorems \lean{alexandrovFenchelStronglyIsomorphic},
+\lean{ksLogConcave}, \lean{kahnLinial}, \lean{ksPacking}, \lean{bftCaseB},
+\lean{acppLemma23}, \lean{citedInputs}, \lean{acppParametric} and
+\lean{headline} (of type \lean{Headline}) in \path{PosetSharedMiddle/Main.lean}.
+All proofs use only the standard axioms \lean{propext}, \lean{Classical.choice}
+and \lean{Quot.sound} (with \lean{F\_four} and \lean{Imposed} using no axioms);
+none uses \lean{sorry}, \lean{admit}, \lean{native\_decide} or custom axioms.
 
 Since $F(D)\le 8^D<(D+1)^{3(D+1)}$, the margin $1/(12F(D))$ is larger than
 $\eta_D$ for every $D\ge1$ (Lemma~\ref{lem:Ffacts}). The theorems of Brightwell
@@ -2256,31 +2221,13 @@ the upper indices $2j>m$ of Definition~\ref{def:afmv} for $m\ge5$. The centered
 form asserts nothing for $m\le3$. The existence and identification of the mixed
 volumes are proved by Theorem~\ref{thm:mink}, the upper indices are recovered
 by symmetry, arbitrary interior points are moved to the origin by translation,
-and the volumes are normalized by scaling. What remains is the lower half of
-the inner-index Alexandrov--Fenchel inequality for two strongly isomorphic
-polytopes of volume one with the origin in their interiors. Chan and
-Pak derive the full inequality from the hyperbolicity of the mixed volume
-matrices of simple strongly isomorphic polytopes~\cite[Theorem~6.15]{CP},
-which they prove by induction on the dimension; the case of the plane rests on
-the Brunn--Minkowski inequality in the plane~\cite[Theorem~6.16,
-Lemma~6.17]{CP}, which Theorem~\ref{thm:bm} proves. Their argument uses the
-mixed volumes of $m$ polytopes and the facet formula~\cite[Lemma~6.8]{CP} for
-them, while Theorem~\ref{thm:mink} and Theorem~\ref{thm:recursion} give the mixed
-volumes of two polytopes and that formula for two polytopes only. They then
-pass from simple to general polytopes by a perturbation and a
-limit, of which they write ``We omit the details''~\cite[\S6.5]{CP}. The
-restriction of Definition~\ref{def:afmvlower unit} to simple polytopes
-would be a weaker hypothesis. We do not state it, since deriving the full
-inequality from it would need that perturbation, which is not formalized.
-Section~\ref{sec:hyp} formalizes the algebraic ingredients of their induction,
-which are independent of mixed volumes, and Section~\ref{sec:faces} the facts
-about faces, ridges and support vectors that precede them: Lemmas 6.3, 6.5, 6.6
-and~6.8 of~\cite{CP}, the last three for two polytopes or in two parts. Feeding
-the induction still needs the mixed volume matrix of~\cite[\S6.3]{CP}, its
-inheritance and pullback properties and the irreducibility of its facet
-graph~\cite[Lemmas~6.9--6.14]{CP}. The
-hypothesis of Definition~\ref{def:afmvlower unit} is therefore not reduced
-further.
+and the volumes are normalized by scaling. Section~\ref{sec:afproof} discharges
+Definition~\ref{def:afmvlower unit} completely in Lean by combining the
+algebraic engine of Section~\ref{sec:hyp}, the face and ridge infrastructure of
+Section~\ref{sec:faces}, the mixed volume matrix induction of~\cite[\S6.3--6.5]{CP}
+for simple strongly isomorphic polytopes, and a generic H-representation simple
+refinement with simultaneous Minkowski smoothing for general strongly isomorphic
+polytopes.
 \end{remark}
 
 \section{Hyperbolic matrices and the local--global principle}\label{sec:hyp}
@@ -2294,9 +2241,9 @@ which is the shape of the atlas of~\cite[\S6.4]{CP}; and the two facts that the
 proof of that theorem takes from the Perron--Frobenius theorem. The version of
 Mathlib used here has the spectral theorem for Hermitian matrices and the
 irreducibility of nonnegative matrices, but no Perron--Frobenius theorem, so
-the two facts are proved. Nothing in this section is applied to mixed
-volumes: the mixed volume matrix of~\cite[\S6.3]{CP} is not formalized, so no
-Alexandrov--Fenchel inequality is derived here.
+the two facts are proved. Section~\ref{sec:afproof} applies this engine to the
+mixed volume matrices of simple strongly isomorphic polytopes to prove the
+Alexandrov--Fenchel inequality.
 
 For a real square matrix $M$, let $\langle v,w\rangle_M=v^{\top}Mw$ (Lean
 \lean{bform}). All matrices in this section are real and square, with rows and
@@ -2472,11 +2419,10 @@ of~\cite[\S6.2]{CP}: the support function; the face of a face; the faces of
 strongly isomorphic polytopes~\cite[Lemma~6.5]{CP}; the existence of facets;
 the expression of the mixed volumes of two polytopes through those of their
 faces~\cite[Lemma~6.8]{CP}; and the positivity of mixed
-volumes~\cite[Lemma~6.3]{CP}. Like Section~\ref{sec:hyp}, it is not connected
-to the Alexandrov--Fenchel inequality: the mixed volume matrix
-of~\cite[\S6.3]{CP} is not formalized. Chan and Pak state the last two lemmas
-for $m$ polytopes $P_1,\dots,P_m\subseteq W$; here they are stated for two
-polytopes, $V(K[m-j],L[j])$ in place of $V(P_1,\dots,P_m)$.
+volumes~\cite[Lemma~6.3]{CP}. Chan and Pak state the last two lemmas
+for $m$ polytopes $P_1,\dots,P_m\subseteq W$; here they are stated first for two
+polytopes, $V(K[m-j],L[j])$ in place of $V(P_1,\dots,P_m)$, and then extended
+to $m$ distinct polytopes in a linear subspace in Section~\ref{sec:afproof}.
 
 Throughout, $K$ and $L$ are polytopes in $\mathbb{R}^m$, $F(K,u)$ is the face
 of Section~\ref{sec:af}, and $h_K(u)=\sup_{y\in K}\langle y,u\rangle$ is the
@@ -2851,10 +2797,341 @@ and by (1) both the mixed volumes and the volumes are multiplied by $|\det T|$.
 \end{proof}
 
 So the facet recursion of Theorem~\ref{thm:recursion} can be iterated through
-the ridges without a dependence on the chosen projections. The induction
-of\cite[\S6.4--6.5]{CP} also needs the mixed volume matrix of\cite[\S6.3]{CP}
-and its properties, which are not formalized; so this section, too, yields no
-new case of the Alexandrov--Fenchel inequality.
+the ridges without a dependence on the chosen projections. Section~\ref{sec:afproof}
+extends this infrastructure to $m$ distinct polytopes in subspaces, builds the
+mixed volume matrix of~\cite[\S6.3]{CP}, runs the induction of~\cite[\S6.4--6.5]{CP}
+for simple polytopes, and passes to general strongly isomorphic polytopes to
+discharge Definition~\ref{def:afmvlower unit} unconditionally.
+
+\section{The mixed volume matrix, simple refinement and the unconditional margin}\label{sec:afproof}
+
+This section completes the formal proof of the Alexandrov--Fenchel inequality
+for strongly isomorphic polytopes and thereby proves the headline margin
+unconditionally. It spans seven Lean modules in \path{ACPP/}:
+\path{MultiMixedVolume.lean}, \path{SubspaceMixedVolume.lean},
+\path{FacetSystem.lean}, \path{FacetRecursion.lean},
+\path{SimplePolytope.lean}, \path{MixedVolumeMatrix.lean} and
+\path{SimpleApproximation.lean}.
+
+\paragraph{Multi-polytope and subspace mixed volumes.}
+To state and iterate the mixed volume matrix of~\cite[\S6.3]{CP}, we extend
+Minkowski's theorem from two polytopes to arbitrary tuples of $n$ polytopes
+and pass to affine subspaces through orthonormal frames.
+
+\begin{theorem}[Minkowski's theorem for $n$ polytopes]\label{thm:multimink}
+For any $n\ge 0$ and any polytopes $P_0,\dots,P_{n-1}\subset\mathbb{R}^n$,
+there is a unique symmetric multilinear coefficient
+$V(P_0,\dots,P_{n-1})\ge 0$ (\lean{multiMixedVolume}) such that for all
+$a_0,\dots,a_{n-1}\ge 0$,
+\[
+  \mathrm{vol}\Bigl(\sum_{k=0}^{n-1} a_k P_k\Bigr)
+  = \sum_{k_1,\dots,k_n} a_{k_1}\cdots a_{k_n}\,
+    V(P_{k_1},\dots,P_{k_n}).
+\]
+Moreover, $V$ is symmetric under permutations of its arguments
+(\lean{multiMixedVolume\_comp\_equiv}), translation invariant
+(\lean{multiMixedVolume\_add\_singleton}), scales by $|\det F|$ under linear
+isomorphisms (\lean{multiMixedVolume\_image}), is multilinear in each argument
+(\lean{multiMixedVolume\_cons\_smul\_add\_smul}), and agrees identically with
+the two-polytope mixed volume $V_j(K,L)$ when $j$ arguments equal $L$ and
+$n-j$ equal $K$ (\lean{multiMixedVolume\_eq\_mixedVolume}).
+\end{theorem}
+
+\begin{proof}
+Induction on $n$ generalizes the centered pyramid decomposition of
+Theorem~\ref{thm:mink} to sums $\sum_k a_k P_k$
+(\lean{minkowski\_volume\_finsetSum\_smul},
+\lean{minkowski\_volume\_finsetSum\_smul\_nonneg}), after which polarization
+(\lean{multiForm\_polarize}, \lean{multiForm\_coeff\_eq\_of\_eq}) uniquely
+extracts the symmetrized multilinear coefficient \lean{multiMixedVolume}.
+Multilinearity follows by comparing the volume polynomials of
+$\sum_k a_k P_k$ when one argument is replaced by $c_1 A + c_2 B$.
+\end{proof}
+
+Every $m$-dimensional linear subspace $W\le\mathbb{R}^n$ has an orthonormal
+frame (\lean{OrthonormalFrame}, \lean{exists\_orthonormalFrame}), obtained by
+Gram--Schmidt orthonormalization. Because any change of orthonormal frame is
+an orthogonal isomorphism of $\mathbb{R}^m$ with $|\det T|=1$
+(\lean{OrthonormalFrame.abs\_det\_changeEquiv}), the $m$-dimensional volume
+(\lean{subspaceVolume}) and mixed volume (\lean{subspaceMixedVolume}) of
+polytopes lying in translates of $W$ are independent of the chosen frame
+(\lean{subspaceVolume\_eq\_of\_frame}, \lean{subspaceMixedVolume\_eq\_of\_frame})
+and satisfy the unit-normal pyramid formula
+(\lean{subspaceVolume\_pyramid\_unit}).
+
+\paragraph{Facet systems, H-representation, facet recursion and connectivity.}
+Call $P\subset\mathbb{R}^n$ a \emph{full polytope in $W$}
+(\lean{IsFullPolytopeIn}) if $P$ is a polytope, $\mathrm{aff}' P = W$, and
+$\dim W = m$. Such a polytope has a nonempty relative interior in $W$
+(\lean{MemRelInt}, \lean{exists\_memRelInt}) and a finite set of canonical
+unit outer facet normals $u\in W$ (\lean{facetNormals}), which depends only on
+the strong isomorphism class in $W$ (\lean{StronglyIsomorphicIn},
+\lean{facetNormals\_eq\_of\_stronglyIsomorphicIn}).
+
+\begin{theorem}[Facet volume formula and H-representation]\label{thm:hrep}
+Let $P$ be a full $m$-dimensional polytope in $W$ with $m\ge 1$.
+\textup{(1)} (\cite[Lemma~6.7]{CP}; \lean{subspaceVolume\_eq\_sum\_facets})
+For any point $p\in P$,
+$m\,\mathrm{vol}_W(P) = \sum_{u\in\mathcal{F}(P)} h_P(u)\,\mathrm{vol}_{W_u}(F(P,u))$,
+where $W_u = W\cap u^\perp$.
+\textup{(2)} (\lean{mem\_iff\_forall\_facetNormals}) For any $p\in P$,
+$P = \{x\in p + W : \langle u, x\rangle \le h_P(u)\ \text{for all } u\in\mathcal{F}(P)\}$.
+\end{theorem}
+
+\begin{proof}
+(1) Translate $p$ to $0\in\mathrm{relint}_W(P)$, decompose into unit-normal
+pyramids over the facets (\lean{subspaceVolume\_eq\_sum\_facets\_of\_zero}),
+and observe that translation shifts the right-hand side by
+$\langle\cdot,p\rangle\cdot\sum_u u\,\mathrm{vol}_{W_u}(F(P,u))=0$
+(\lean{sum\_subspaceVolume\_facet\_smul\_eq\_zero}).
+(2) If $x\in (p+W)\setminus P$, moving along the ray from an interior point
+$q\in\mathrm{relint}_W(P)$ to $x$ exits $P$ at a boundary point lying on some
+facet $F(P,u)$ (\lean{exists\_mem\_facet\_of\_not\_memRelInt}), where
+$\langle u,q\rangle < h_P(u) = \langle u,y\rangle < \langle u,x\rangle$.
+\end{proof}
+
+For two distinct unit facet normals $u,v\in\mathcal{F}(P)$ whose facets share
+an $(m-2)$-dimensional ridge (\lean{IsRidgePair}), let
+$\cos\theta_{uv}=\langle u,v\rangle$,
+$\sin\theta_{uv}=\sqrt{1-\cos^2\theta_{uv}}>0$,
+$\csc\theta_{uv}=1/\sin\theta_{uv}$, $\cot\theta_{uv}=\cos\theta_{uv}/\sin\theta_{uv}$,
+and let $u_{uv} = (v - \cos\theta_{uv}\,u)/\sin\theta_{uv}$
+(\lean{ridgeNormal}) be the unit outer normal of the ridge inside $W_u$.
+Then Lemma~6.6 of~\cite{CP} takes the exact trigonometric form
+$h_{F(P,u)}(u_{uv}) = \csc\theta_{uv}\,h_P(v) - \cot\theta_{uv}\,h_P(u)$
+(\lean{support\_normalFace\_ridgeNormal}), and the map $v\mapsto u_{uv}$ is a
+bijection from the ridge neighbors of $u$ onto $\mathcal{F}(F(P,u))$
+(\lean{facetNormals\_facet\_eq\_image\_ridgeNormal},
+\lean{injOn\_ridgeNormal}).
+
+\begin{theorem}[Distinguished-polytope facet recursion, positivity and connectivity]
+\label{thm:distrec}\label{thm:facetconn}
+Let $m\ge 1$ and let $P_0,P_1,\dots,P_{m-1}$ be full $m$-dimensional polytopes
+in $W$ that are pairwise strongly isomorphic.
+\textup{(1)} (\cite[Lemma~6.8]{CP}; \lean{subspaceMixedVolume\_eq\_sum\_facets})
+\[
+  m\,V_W(P_0,P_1,\dots,P_{m-1})
+  = \sum_{u\in\mathcal{F}(P_0)} h_{P_0}(u)\,
+    V_{W_u}\bigl(F(P_1,u),\dots,F(P_{m-1},u)\bigr).
+\]
+\textup{(2)} (\cite[Lemma~6.3]{CP}; \lean{subspaceMixedVolume\_pos\_of\_stronglyIsomorphicIn})
+$V_W(P_0,\dots,P_{m-1}) > 0$.
+\textup{(3)} (Facet-graph connectivity; \lean{facetGraph\_connected})
+For $m\ge 2$, any two unit facet normals $u,v\in\mathcal{F}(P_0)$ are joined by
+a path of ridge pairs.
+\end{theorem}
+
+\begin{proof}
+(1) By induction on $m$. Substituting the ridge bijection and
+\lean{support\_normalFace\_ridgeNormal} into the induction hypothesis shows
+that the right-hand side is symmetric in $P_0$ and $P_1$
+(\lean{subspaceMixedVolume\_eq\_sum\_ridges}), hence equals its average over
+all $m$ arguments, which by polarizing Theorem~\ref{thm:hrep}(1) equals
+$m\,V_W(P_0,\dots,P_{m-1})$.
+(2) Immediate by induction on $m$ from~(1) after translating $0$ into the
+relative interior of $P_0$.
+(3) Translate $0$ into the relative interior of $P_0$ and choose generic points
+$p\in\mathrm{relint}(F(P_0,u))$, $q\in\mathrm{relint}(F(P_0,v))$ such that the
+open segment $(p,q)$ avoids every $(m-2)$-dimensional subspace spanned by a
+$(m-3)$-face (or lower) of $P_0$ and $0$. Radial projection of $[p,q]$ onto
+$\partial P_0$ via the Minkowski gauge produces a piecewise-active sequence of
+facets meeting successively along $(m-2)$-dimensional ridges.
+\end{proof}
+
+\paragraph{Simple polytopes and the mixed volume matrix.}
+A full $m$-dimensional polytope $P$ in $W$ is \emph{simple} (\lean{IsSimpleIn})
+if every extreme point $x\in\mathrm{ext}(P)$ lies on at most $m$ (hence
+exactly $m$, by \lean{le\_card\_activeFacets\_of\_mem\_extremePoints}) facets
+of $P$. Every polygon ($m=2$) is simple (\lean{isSimpleIn\_two}), and every
+facet of a simple polytope is simple (\cite[Lemma~6.5]{CP},
+\lean{IsSimpleIn.facet}).
+
+\begin{theorem}[Open support perturbations of simple polytopes; {\cite[Lemma~6.4]{CP}}]
+\label{thm:simplepert}
+Let $P$ be a simple full $m$-dimensional polytope in $W$ ($m\ge 1$), and let
+$z\colon\mathcal{F}(P)\to\mathbb{R}$ be any real vector on its facet normals.
+For all sufficiently small $t>0$, there exists a full $m$-dimensional polytope
+$Q$ in $W$, strongly isomorphic to $P$, whose support vector satisfies
+$h_Q(u) = h_P(u) + t\,z(u)$ for every $u\in\mathcal{F}(P)$
+(\lean{exists\_stronglyIsomorphicIn\_support\_add}).
+\end{theorem}
+
+\begin{proof}
+At each vertex $x$ of $P$, the $m$ active facet normals form a basis of $W$
+(\lean{span\_activeFacets\_eq}), so perturbing the H-representation right-hand
+sides to $h_P(u)+t\,z(u)$ shifts each vertex $x$ linearly in $t$ while
+preserving strict slack on all non-active facets for small $t>0$. The perturbed
+polytope is therefore combinatorially and strongly isomorphic to $P$ with
+exact support values $h_P(u)+t\,z(u)$ on every facet normal.
+\end{proof}
+
+Given a simple full $(k+2)$-dimensional polytope $P_0$ in $W$ and $k$ full
+polytopes $P_1,\dots,P_k$ in $W$ strongly isomorphic to $P_0$, define the
+\emph{mixed volume matrix} $M = M(W, P_0, P_1,\dots,P_k)$
+(\lean{mixedVolumeMatrix}, indexed by \lean{FacetIdx} $= \mathcal{F}(P_0)$) by
+\[
+  M_{uv} = \begin{cases}
+    k!\,\csc\theta_{uv}\,V_{W_{uv}}(F(P_1,u,v),\dots,F(P_k,u,v)),
+      & \text{if $(u,v)$ is a ridge pair},\\
+    -k!\sum_{w\sim u}\cot\theta_{uw}\,V_{W_{uw}}(F(P_1,u,w),\dots,F(P_k,u,w)),
+      & \text{if $u=v$},\\
+    0, & \text{otherwise}.
+  \end{cases}
+\]
+By Theorem~\ref{thm:distrec}(1) and \lean{support\_normalFace\_ridgeNormal},
+for any $A,B$ strongly isomorphic to $P_0$ with support vectors $h_A,h_B$
+(\lean{suppVec}),
+\[
+  (M h_A)_u = (k+1)!\,V_{W_u}(F(A,u),F(P_1,u),\dots,F(P_k,u)),
+  \qquad
+  \langle h_A, M h_B\rangle = (k+2)!\,V_W(A,B,P_1,\dots,P_k)
+\]
+(\cite[Lemma~6.9]{CP}; \lean{mixedVolumeMatrix\_mulVec\_suppVec},
+\lean{bform\_mixedVolumeMatrix\_suppVec}).
+
+\begin{theorem}[Hyperbolicity of $M$ and Alexandrov--Fenchel for simple polytopes;
+{\cite[Theorem~6.15]{CP}}]\label{thm:afsimple}
+\textup{(1)} For every $k\ge 0$, the mixed volume matrix
+$M(W,P_0,P_1,\dots,P_k)$ is symmetric and hyperbolic
+(\lean{isHyperbolic\_mixedVolumeMatrix}).
+\textup{(2)} Consequently, for any simple full $(k+2)$-dimensional polytope
+$P_0$ in $W$ and any $A,B,P_1,\dots,P_k$ strongly isomorphic to $P_0$,
+\[
+  V_W(A,A,P_1,\dots,P_k)\,V_W(B,B,P_1,\dots,P_k)
+  \le V_W(A,B,P_1,\dots,P_k)^2
+\]
+(\lean{alexandrovFenchel\_simple}; in particular
+\lean{mixedVolume\_mul\_le\_sq\_of\_simple} for two polytopes).
+\end{theorem}
+
+\begin{proof}
+We proceed by induction on $k$. For $k=0$ ($m=2$, \cite[Lemma~6.17]{CP},
+\lean{isHyperbolic\_mixedVolumeMatrix\_two}), Theorem~\ref{thm:mq}
+(Brunn--Minkowski in the plane) gives $V_W(A,A)V_W(B,B)\le V_W(A,B)^2$
+(\lean{alexandrovFenchel\_dim\_two}); using Theorem~\ref{thm:simplepert} to
+express any vector orthogonal to $M h_{P_0}$ as $(h_A - h_{P_0})/t$ yields
+$\langle v,Mv\rangle\le 0$ on $(M h_{P_0})^\perp$, so $M$ is hyperbolic by
+\lean{isHyperbolic\_of\_complement}.
+
+For $k+1$, let $M^{(u)}$ be the mixed volume matrix of the $(k+2)$-dimensional
+facet $F(P_0,u)$ and let $T^{(u)}$ (\lean{ridgePullback}) be the ridge pullback
+matrix mapping $h_A$ to $h_{F(A,u)}$ via \lean{support\_normalFace\_ridgeNormal}
+(\lean{ridgePullback\_mulVec\_suppVec}). By the induction hypothesis and
+\lean{IsHyperbolic.pullback}, each $B^{(u)} = (T^{(u)})^\top M^{(u)} T^{(u)}$
+is hyperbolic. Using Theorem~\ref{thm:simplepert} to pass from support vectors
+to arbitrary vectors (\lean{linear\_eq\_of\_eq\_on\_simple\_support},
+\lean{bilinear\_eq\_of\_eq\_on\_simple\_support}) verifies the inheritance
+(\cite[Lemma~6.11]{CP}, \lean{mixedVolumeMatrix\_inh}) and pullback-sum
+(\cite[Lemma~6.14]{CP}, \lean{mixedVolumeMatrix\_pullEq}) identities. By
+Theorem~\ref{thm:distrec}(2)--(3), $M$ has strictly positive off-diagonal
+entries exactly on ridge pairs, so a shift $cI+M$ is nonnegative and
+irreducible (\cite[Lemma~6.12]{CP}, \lean{mixedVolumeMatrix\_irreducible}), and
+after centering $P_1$ its support vector satisfies $h>0$ and $Mh>0$
+(\cite[Lemma~6.13]{CP}, \lean{mixedVolumeMatrix\_pos\_vec}). Applying
+\lean{isHyperbolic\_of\_inh\_pull\_irreducible} (Section~\ref{sec:hyp}) proves
+that $M$ is hyperbolic. Part~(2) follows by evaluating hyperbolicity on $h_A$
+and $h_B$ using \lean{bform\_mixedVolumeMatrix\_suppVec}.
+\end{proof}
+
+\paragraph{Simple refinement, Minkowski smoothing and the unconditional margin.}
+To bridge from Theorem~\ref{thm:afsimple} to general (non-simple) strongly
+isomorphic polytopes---the step whose details~\cite[\S6.5]{CP} omits---we
+avoid multi-step face truncation altogether and instead perturb the
+H-representation of $K$ once.
+
+\begin{theorem}[Simple refinement]\label{thm:simpleref}
+Let $n\ge 1$ and let $K\subset\mathbb{R}^n$ be a polytope with
+$0\in\mathrm{int}(K)$. Then there exists a simple polytope $S\subset\mathbb{R}^n$
+with $0\in\mathrm{int}(S)$ such that for every $u\in\mathbb{R}^n$,
+\[
+  \mathrm{aff}'\,F(K,u) \le \mathrm{aff}'\,F(S,u)
+\]
+(\lean{exists\_simple\_refinement}).
+\end{theorem}
+
+\begin{proof}
+Write $K = \{x : \langle f,x\rangle \le h_K(f)\ \forall f\in\mathcal{F}(K)\}$
+by Theorem~\ref{thm:hrep}(2). For each proper face $E = F(K,u)$, let
+$\mathcal{F}_E = \{f\in\mathcal{F}(K) : E\subseteq F(K,f)\}$
+(\lean{faceFacets}). Facet-span duality (\lean{span\_faceFacets\_eq\_orth})
+shows that $\mathrm{span}\,\mathcal{F}_E = (\mathrm{aff}' E)^\perp$
+(\lean{orthSubspace}), while every $f\in\mathcal{F}(K)\setminus\mathcal{F}_E$
+has strict slack at a relative interior point $p_E\in\mathrm{relint}(E)$.
+
+Choose $\varepsilon>0$ uniformly smaller than $h_K(f)/2$ and smaller than the
+Lipschitz-scaled slack margins over all faces $E$, all bases $B\subseteq\mathcal{F}_E$
+of $(\mathrm{aff}' E)^\perp$, and all $f\in\mathcal{F}(K)\setminus\mathcal{F}_E$.
+In the open box $\{w\in\mathbb{R}^{\mathcal{F}(K)} : |w_f|<\varepsilon\}$,
+each overdetermined $(n+1)$-tuple consisting of an $n$-element basis
+$B\subseteq\mathcal{F}(K)$ and $f_0\in\mathcal{F}(K)\setminus B$ forbids a
+proper affine hyperplane (nontrivial because $w_{f_0}$ enters with coefficient
+$-1$), so there exists a generic perturbation $v$ in the box avoiding all
+finitely many bad hyperplanes. Set
+$S = \{x : \langle f,x\rangle \le h_K(f)+v_f\ \forall f\in\mathcal{F}(K)\}$.
+Then $\tfrac12 K\subseteq S\subseteq 2K$, so $S$ is a compact convex polytope
+with $0\in\mathrm{int}(S)$, and genericity guarantees that at most $n$
+inequalities are tight at each extreme point of $S$, making $S$ simple.
+
+For any nonzero direction $u\in(\mathrm{aff}' E)^\perp$, restrict the perturbed
+$\mathcal{F}_E$-inequalities to $(\mathrm{aff}' E)^\perp$ with the cut
+$\langle u,y\rangle\ge 0$. Compactness on the unit sphere of
+$(\mathrm{aff}' E)^\perp$ yields an extreme maximizer $y_v$ of
+$\langle u,\cdot\rangle$ solved by a basis $B\subseteq\mathcal{F}_E$. Writing
+$p_E = p_V + p_O$ with $p_V\in\mathrm{aff}' E$, $p_O\in(\mathrm{aff}' E)^\perp$
+(\lean{decomp\_orthSubspace}), the choice of $\varepsilon$ keeps
+$x^* = p_V + y_v$ strictly slack on $\mathcal{F}(K)\setminus\mathcal{F}_E$ and
+maximizing $\langle u,\cdot\rangle$ on $S$. Hence $x^* + tw \in F(S,u)$ for
+every $w\in\mathrm{aff}' E$ and small $t>0$, giving
+$\mathrm{aff}' F(K,u)\le \mathrm{aff}' F(S,u)$.
+\end{proof}
+
+\begin{theorem}[Alexandrov--Fenchel for general strongly isomorphic polytopes]
+\label{thm:afgen}
+For every $n\ge 2$, all strongly isomorphic polytopes $K,L\subset\mathbb{R}^n$
+with $0\in\mathrm{int}(K)$ and $0\in\mathrm{int}(L)$, and every
+$1\le i\le n-1$,
+\[
+  V_{i-1}(K,L)\,V_{i+1}(K,L) \le V_i(K,L)^2
+\]
+(\lean{mixedVolume\_mul\_le\_sq\_of\_stronglyIsomorphic\_centered}). In
+particular, Definition~\ref{def:afmvlower unit} holds unconditionally
+(\lean{alexandrovFenchelMixedVolumeInnerLowerUnitVolume}).
+\end{theorem}
+
+\begin{proof}
+Let $S$ be the simple refinement of $K$ from Theorem~\ref{thm:simpleref}.
+Because $K$ and $L$ are strongly isomorphic,
+$\mathrm{aff}' F(L,u) = \mathrm{aff}' F(K,u) \le \mathrm{aff}' F(S,u)$ for
+every $u$. For every $t>0$, the Minkowski smoothings $K_t = K + tS$ and
+$L_t = L + tS$ satisfy
+$\mathrm{aff}' F(K_t,u) = \mathrm{aff}' F(K,u) + \mathrm{aff}' F(S,u) = \mathrm{aff}' F(S,u)$,
+and identically for $L_t$; thus both $K_t$ and $L_t$ are strongly isomorphic to
+the simple polytope $S$. Theorem~\ref{thm:afsimple}(2) applied with $P_0=S$
+gives $V_{i-1}(K_t,L_t)\,V_{i+1}(K_t,L_t)\le V_i(K_t,L_t)^2$ for all $t>0$.
+By multilinearity (\lean{multiMixedVolume\_add\_smul\_poly}), each function
+$t\mapsto V_j(K+tS,L+tS)$ is a polynomial in $t\ge 0$ with constant term
+$V_j(K,L)$, hence right-continuous at $0$ (\lean{tendsto\_mixedVolume\_add\_smul}).
+Letting $t\to 0^+$ yields $V_{i-1}(K,L)\,V_{i+1}(K,L)\le V_i(K,L)^2$.
+\end{proof}
+
+\begin{theorem}[Unconditional headline margin; Lean \lean{headline}]
+\label{thm:uncond}
+For every $D\ge 4$ and every finite non-chain poset $P$ of range at most $D$,
+\[
+  \delta(P) > \cz + \frac{1}{12F(D)}.
+\]
+\end{theorem}
+
+\begin{proof}
+Combine Theorem~\ref{thm:afgen}
+(\lean{alexandrovFenchelMixedVolumeInnerLowerUnitVolume}) with
+Corollary~\ref{cor:afmv2}
+(\lean{headline\_of\_alexandrovFenchelMixedVolumeInnerLowerUnitVolume}).
+In Lean this also discharges every intermediate statement unconditionally:
+\lean{alexandrovFenchelStronglyIsomorphic}, \lean{ksLogConcave},
+\lean{kahnLinial}, \lean{ksPacking}, \lean{bftCaseB}, \lean{acppLemma23},
+\lean{citedInputs} and \lean{acppParametric}.
+\end{proof}
 
 \section{The Lean formalization}\label{sec:lean}
 
@@ -3145,8 +3422,7 @@ Theorem~\ref{thm:lg} & \lean{normalized}, \lean{normalized\_mulVec\_self},
 Theorem~\ref{prop:pf} & \lean{eigenvalue\_le\_one\_of\_irreducible},
   \lean{eq\_smul\_of\_eigenvalue\_one} (\lean{ACPP.Hyperbolic})\\
 After Theorem~\ref{prop:pf} & \lean{isHyperbolic\_of\_inh\_pull\_irreducible},
-  \lean{isHyperbolic\_onesTwo} (\lean{ACPP.Hyperbolic}); used on no route to the
-  margin\\
+  \lean{isHyperbolic\_onesTwo} (\lean{ACPP.Hyperbolic})\\
 \end{tabular}
 \end{table}
 
@@ -3160,7 +3436,7 @@ Result & Lean (module) \\
 Lemma~\ref{lem:support} & \lean{support}, \lean{mem\_normalFace\_iff\_support\_eq},
   \lean{exists\_support\_eq}, \lean{support\_add\_singleton},
   \lean{support\_smul\_add\_smul}, \lean{support\_pos\_of\_mem\_interior}
-  (\lean{ACPP.Support}); used on no route to the margin\\
+  (\lean{ACPP.Support})\\
 Theorem~\ref{thm:faceface} & \lean{normalFace\_normalFace},
   \lean{exists\_normalFace\_normalFace\_eq\_normalFace} (\lean{ACPP.Faces})\\
 Lemma~\ref{lem:proj} & \lean{normalFace\_removeNth\_image},
@@ -3181,7 +3457,7 @@ Theorem~\ref{thm:recursion} & \lean{volume\_smul\_add\_smul\_eq\_zero\_of\_span\
   \lean{exists\_neg\_smul\_subset\_of\_mem\_interior},
   \lean{mixedVolume\_eq\_sum\_binomLift} (\lean{ACPP.MixedVolumeRecursion})\\
 Theorem~\ref{thm:mvpos} & \lean{mixedVolume\_pos\_of\_stronglyIsomorphic}
-  (\lean{ACPP.MixedVolumeRecursion}); used on no route to the margin\\
+  (\lean{ACPP.MixedVolumeRecursion})\\
 Lemma~\ref{lem:ridge} & \lean{support\_normalFace\_sub\_smul},
   \lean{support\_normalFace\_eq\_of\_mem},
   \lean{support\_normalFace\_sub\_smul\_of\_mem},
@@ -3192,11 +3468,73 @@ Lemma~\ref{lem:sharedface} & \lean{normalFace\_normalFace\_eq\_inter},
 Theorem~\ref{thm:ridges} & \lean{exists\_second\_facet},
   \lean{normalFace\_eq\_or\_eq\_of\_subset\_ridge},
   \lean{facet\_of\_facet\_eq\_or\_eq},
-  \lean{finrank\_vectorSpan\_le\_of\_hyperplane} (\lean{ACPP.Ridges}); used on no
-  route to the margin\\
+  \lean{finrank\_vectorSpan\_le\_of\_hyperplane} (\lean{ACPP.Ridges})\\
 Lemma~\ref{lem:mvscale2} & \lean{mixedVolume\_image},
   \lean{mixedVolume\_comp\_smul\_volume},
   \lean{mixedVolume\_comp\_smul\_volume'} (\lean{ACPP.Ridges})\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[tp]
+\centering
+\small
+\begin{tabular}{>{\raggedright}p{0.24\textwidth}>{\raggedright\arraybackslash}p{0.66\textwidth}}
+\toprule
+Result & Lean (module) \\
+\midrule
+Theorem~\ref{thm:multimink} & \lean{minkowski\_volume\_finsetSum\_smul},
+  \lean{minkowski\_volume\_finsetSum\_smul\_nonneg}, \lean{multiMixedVolume},
+  \lean{multiForm\_polarize}, \lean{multiForm\_coeff\_eq\_of\_eq},
+  \lean{multiMixedVolume\_comp\_equiv}, \lean{multiMixedVolume\_add\_singleton},
+  \lean{multiMixedVolume\_image}, \lean{multiMixedVolume\_cons\_smul\_add\_smul},
+  \lean{multiMixedVolume\_eq\_mixedVolume} (\lean{ACPP.MultiMixedVolume})\\
+Subspace mixed volumes & \lean{OrthonormalFrame}, \lean{exists\_orthonormalFrame},
+  \lean{OrthonormalFrame.abs\_det\_changeEquiv}, \lean{subspaceVolume},
+  \lean{subspaceMixedVolume}, \lean{subspaceVolume\_eq\_of\_frame},
+  \lean{subspaceMixedVolume\_eq\_of\_frame}, \lean{subspaceVolume\_pyramid\_unit}
+  (\lean{ACPP.SubspaceMixedVolume})\\
+Theorem~\ref{thm:hrep} & \lean{IsFullPolytopeIn}, \lean{StronglyIsomorphicIn},
+  \lean{MemRelInt}, \lean{exists\_memRelInt}, \lean{facetNormals},
+  \lean{facetNormals\_eq\_of\_stronglyIsomorphicIn},
+  \lean{subspaceVolume\_eq\_sum\_facets},
+  \lean{subspaceVolume\_eq\_sum\_facets\_of\_zero},
+  \lean{sum\_subspaceVolume\_facet\_smul\_eq\_zero},
+  \lean{exists\_mem\_facet\_of\_not\_memRelInt},
+  \lean{mem\_iff\_forall\_facetNormals} (\lean{ACPP.FacetSystem})\\
+Theorem~\ref{thm:distrec} & \lean{IsRidgePair}, \lean{ridgeNormal},
+  \lean{support\_normalFace\_ridgeNormal},
+  \lean{facetNormals\_facet\_eq\_image\_ridgeNormal},
+  \lean{injOn\_ridgeNormal}, \lean{subspaceMixedVolume\_eq\_sum\_facets},
+  \lean{subspaceMixedVolume\_eq\_sum\_ridges},
+  \lean{subspaceMixedVolume\_pos\_of\_stronglyIsomorphicIn},
+  \lean{facetGraph\_connected} (\lean{ACPP.FacetRecursion})\\
+Theorem~\ref{thm:simplepert} & \lean{IsSimpleIn},
+  \lean{le\_card\_activeFacets\_of\_mem\_extremePoints}, \lean{span\_activeFacets\_eq},
+  \lean{isSimpleIn\_two}, \lean{IsSimpleIn.facet},
+  \lean{exists\_stronglyIsomorphicIn\_support\_add} (\lean{ACPP.SimplePolytope})\\
+Theorem~\ref{thm:afsimple} & \lean{FacetIdx}, \lean{suppVec},
+  \lean{mixedVolumeMatrix}, \lean{mixedVolumeMatrix\_mulVec\_suppVec},
+  \lean{bform\_mixedVolumeMatrix\_suppVec}, \lean{ridgePullback},
+  \lean{ridgePullback\_mulVec\_suppVec},
+  \lean{linear\_eq\_of\_eq\_on\_simple\_support},
+  \lean{bilinear\_eq\_of\_eq\_on\_simple\_support},
+  \lean{mixedVolumeMatrix\_inh}, \lean{mixedVolumeMatrix\_pullEq},
+  \lean{mixedVolumeMatrix\_pos\_vec}, \lean{mixedVolumeMatrix\_irreducible},
+  \lean{alexandrovFenchel\_dim\_two}, \lean{isHyperbolic\_mixedVolumeMatrix\_two},
+  \lean{isHyperbolic\_mixedVolumeMatrix}, \lean{alexandrovFenchel\_simple},
+  \lean{mixedVolume\_mul\_le\_sq\_of\_simple} (\lean{ACPP.MixedVolumeMatrix})\\
+Theorems~\ref{thm:simpleref}--\ref{thm:afgen} & \lean{orthSubspace},
+  \lean{decomp\_orthSubspace}, \lean{faceFacets},
+  \lean{span\_faceFacets\_eq\_orth}, \lean{exists\_simple\_refinement},
+  \lean{multiMixedVolume\_add\_smul\_poly}, \lean{tendsto\_mixedVolume\_add\_smul},
+  \lean{mixedVolume\_mul\_le\_sq\_of\_stronglyIsomorphic\_centered},
+  \lean{alexandrovFenchelMixedVolumeInnerLowerUnitVolume}
+  (\lean{ACPP.SimpleApproximation})\\
+Theorem~\ref{thm:uncond} & \lean{headline}, \lean{acppParametric},
+  \lean{citedInputs}, \lean{acppLemma23}, \lean{bftCaseB}, \lean{ksPacking},
+  \lean{kahnLinial}, \lean{ksLogConcave},
+  \lean{alexandrovFenchelStronglyIsomorphic} (\lean{Main})\\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -3229,77 +3567,19 @@ Lean proves each of them in general.
 \section{What is not claimed}
 
 \begin{itemize}
-\item The margin $\delta(P)>\cz+1/(12F(D))$ is not formally proved. It is
-  proved conditionally on Definition~\ref{def:afmvlower unit}
-  (Corollary~\ref{cor:afmv2}), the lower half $2\le j$, $2j\le m$ of the
-  inner-index Alexandrov--Fenchel inequality for the mixed volumes of two
-  strongly isomorphic polytopes of volume one with the origin in their
-  interiors, which is not formalized. This is
-  equivalent to Definitions~\ref{def:afmvlower centered}, \ref{def:afmvlower},
-  \ref{def:afmv} and~\ref{def:afsiinner}, and hence to
-  Definition~\ref{def:afsi}. The cases $j=1$ and $j=m-1$ are proved
-  (Theorem~\ref{thm:mq}), and the upper inner indices follow from the lower
-  ones by the symmetry of Lemma~\ref{lem:mvsymm}. Lean derives
-  Definition~\ref{def:afsi} from Definition~\ref{def:af}, Minkowski's theorem on
-  mixed volumes and the Alexandrov--Fenchel inequality for two convex bodies.
-  Minkowski's theorem is formalized only for two polytopes
-  (Theorem~\ref{thm:mink}), and the Alexandrov--Fenchel inequality only for
-  the indices $j=1$ and $j=m-1$ (Theorem~\ref{thm:mq}). Definition~\ref{def:af} is
-  transcribed from~\cite[Theorems~6.1, 6.2]{CP}, with convex bodies as
-  in~\cite{SvH}. Definition~\ref{def:afsi} is transcribed
-  from~\cite[Theorem~6.2]{CP}, with polytopes and faces as
-  in~\cite[\S2.1.1]{SvH}, strong isomorphism as in~\cite[\S5]{SvH19}
-  and~\cite[\S6.2]{CP}, and the dimension of a set as in~\cite[\S4]{vHYZ}.
-  Definition~\ref{def:afsiinner} restricts Definition~\ref{def:afsi} to the
-  indices $2\le j\le m-2$. Theorem~\ref{thm:mink} and the symmetry of
-  Lemma~\ref{lem:mvsymm} are transcribed from~\cite[Theorem~6.1, \S6.1]{CP},
-  the theorem for polytopes with $r=2$. Definitions~\ref{def:afmv}
-  and~\ref{def:afmvlower} are from~\cite[Theorem~6.2]{CP}, the latter retaining
-  only the indices $2\le j$, $2j\le m$.
-  Definitions~\ref{def:afmvlower centered} and~\ref{def:afmvlower unit} restrict
-  it further, to polytopes with the origin in their interiors and to polytopes
-  of volume one; the latter restriction is a normalization of this
-  formalization, and Lemma~\ref{lem:mvscale} is the multilinearity
-  of~\cite[\S6.1]{CP} in each argument. Section~\ref{sec:faces} is transcribed
-  from~\cite[\S6.2]{CP}: Theorem~\ref{thm:recursion} and Theorem~\ref{thm:mvpos}
-  are Lemmas~6.8 and~6.3 of~\cite{CP} for two polytopes, and the proof of
-  Theorem~\ref{thm:mvpos} is an induction on the dimension, not the appeal to
-  the monotonicity of mixed volumes that~\cite{CP} makes. Lemma~\ref{lem:ridge}
-  is Lemma~6.6 of~\cite{CP} in its two parts, for directions in place of the unit
-  normals, and Theorem~\ref{thm:ridges} is the structure of the faces of
-  dimension $m-2$ that~\cite[\S6.2--6.3]{CP} takes as known; the mixed volume
-  matrix is not defined here. Section~\ref{sec:hyp}
-  is transcribed from~\cite[\S3.2--3.4]{CP} and~\cite[Lemma~2.9]{SvH19};
-  Theorem~\ref{prop:pf} proves, for the matrices to which~\cite{CP} applies it,
-  the two consequences of the Perron--Frobenius theorem that the proof
-  of~\cite[Theorem~3.4]{CP} cites, and does not reprove that theorem in general.
-  The proof of Theorem~\ref{thm:mink} uses the
-  decomposition into pyramids from the proof of~\cite[Lemma~6.7]{CP}; the
-  textbook proofs of Minkowski's theorem that~\cite{CP} cites were not
-  consulted. Theorem~\ref{thm:bm} and Lemmas~\ref{lem:bm1}
-  and~\ref{lem:pl1} are transcribed from~\cite[Lecture~5]{Ball}, and the case
-  of the plane from~\cite[Theorem~6.16]{CP}; Lemma~\ref{lem:pl1} assumes $f$
-  and $g$ bounded, the case to which Ball reduces, and that reduction is not
-  formalized. Section~\ref{sec:af} follows the account of the proof of Kahn
-  and Saks in~\cite[\S3.1]{vHYZ}. The Kahn--Saks inequality is transcribed
-  from~\cite[Theorem~2.4]{FT}; neither was compared with~\cite{KS}. Input~1 of Definition~\ref{def:inputs}, now proved from it
-  (Theorem~\ref{thm:kl}), is transcribed from~\cite{ACPP} and was not compared
-  with~\cite{KL}. The three cited results of
-  Definition~\ref{def:bft}, and Theorem~3.4 and Lemma~3.5 of~\cite{BFT}, were
-  compared with the published~\cite{BFT}; for the packing lemma, see
-  Remark~\ref{rem:lemma22}. Theorem~\ref{thm:fishburn} was not compared
-  with~\cite{Fish}.
-\item The algebraic engine of Section~\ref{sec:hyp} and the facts of
-  Section~\ref{sec:faces} are not applied to the inequality. The mixed volume
-  matrix of~\cite[\S6.3]{CP}, its relation to the support vectors of the
-  facets~\cite[Lemmas~6.9--6.11, 6.14]{CP}, the irreducibility of its
-  facet graph~\cite[Lemma~6.12]{CP} and the planar case~\cite[Lemma~6.17]{CP} are
-  not formalized, nor are the perturbation of the support vector of a simple
-  polytope~\cite[Lemma~6.4]{CP} and the passage from simple to general
-  polytopes~\cite[\S6.5]{CP}. So neither section yields a new case of the
-  Alexandrov--Fenchel inequality beyond Theorem~\ref{thm:mq}, no theorem of
-  either is used on any route to the margin, and the hypothesis of
-  Definition~\ref{def:afmvlower unit} is not reduced further.
+\item The margin $\delta(P)>\cz+1/(12F(D))$ ($D\ge4$) is formally proved
+  unconditionally (\lean{headline}, Theorem~\ref{thm:uncond}), using only
+  standard Lean axioms across 71 modules. Within convex geometry, however, we
+  formalize Minkowski's theorem for $m$ polytopes (Theorem~\ref{thm:multimink})
+  and the Alexandrov--Fenchel inequality for strongly isomorphic polytopes with
+  nonempty interior (Theorems~\ref{thm:afsimple} and~\ref{thm:afgen},
+  \lean{alexandrovFenchelStronglyIsomorphic}), which is all that the Kahn--Saks
+  order-polytope proof requires. We do not formalize Minkowski's theorem or the
+  Alexandrov--Fenchel inequality for arbitrary (non-polytope, non-strongly-isomorphic)
+  convex bodies (\lean{AlexandrovFenchelTwoBodies}), nor the monotonicity of
+  mixed volumes, nor the general Perron--Frobenius theorem beyond the two
+  consequences of Theorem~\ref{prop:pf}, nor the reduction of
+  Lemma~\ref{lem:pl1} from arbitrary measurable functions to bounded ones.
 \item The cross product conjecture~\cite[Conjecture~3.1]{BFT} is proved only in
   the case $i=j=1$ of~\cite[Theorem~3.2]{BFT}.
 \item No new bound for posets of unbounded range is claimed, and the
