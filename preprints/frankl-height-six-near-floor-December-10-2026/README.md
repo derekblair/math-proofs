@@ -61,8 +61,7 @@ Details of the Lean results:
     `Twelve/Cert.lean`, `Twelve/TwoZeroTwelve.lean`, yielding `FranklHeightSix.headline_of_twelve`).
   - Combining `Counterexample.twelve_le_ground`, `headline_of_twelve`, and
     `headline_of_thirteen_uncond` proves `FranklHeightSix.headline : Headline` with no external
-    hypotheses. `HeightFive` and `FranklTwelve` are no longer needed for `Headline` (they are
-    retained only in the earlier conditional theorems preserved unchanged).
+    hypotheses. `HeightFive` and `FranklTwelve` are no longer needed for `Headline`.
 - Two weight bounds replace Vaughan's theorem in other arguments: the top of the family avoiding
   both coordinates and the trace weight (Remarks 6.7 and 8.3 of the paper). In the case (1, 1)
   the top also replaces the pull request's disjoint-support bound and its kernel-checked banks
@@ -86,6 +85,25 @@ Details of the Lean results:
 - The partner coordinate is chosen by minimality, not by the height-five theorem.
 
 The paper makes no claim of a solution of the height-six case and no claim of priority.
+
+## Separate twelve-point supplement
+
+Theorem 13.17 proves the result for grounds of size at most eleven. The
+inequality `n ≥ 12` in the closing discussion is its consequence for
+counterexamples. Theorem 13.18 handles the six size bands at twelve points.
+
+The [supplement](../../lean/MathProofs/FranklTwelve/Reduction.lean) proves two
+cases of the full twelve-element theorem. In a union-closed family with a
+nonempty member on at most twelve points, some point lies in at least half the
+members if either condition holds.
+
+- No four-element member is contained in a five-element member.
+- There are `t` triples and `q` four-sets with `11t + 7q < 51`.
+
+The full `FranklTwelve` statement remains open in Lean.
+[`franklTwelve_iff_residual` and the proof map](../../lean/docs/frankl-height-six-near-floor.md#supplement-on-the-twelve-element-theorem)
+specify the remaining families. This supplement is independent of the paper's
+62-file proof of the height-six bound.
 
 ## Build
 

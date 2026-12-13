@@ -42,9 +42,44 @@
 
 **[CONDITIONAL]** `FranklHeightSix.headline_of_lastTwoBandsExcluded`: `HeightFive` and `LastTwoBandsExcluded` together imply `Headline`. `bandRests_of_lastTwoBandsExcluded` shows that `LastTwoBandsExcluded` implies `FifthBandRest` and `SixthBandRest`. Given `HeightFive`, `remainingBandsExcluded_iff` shows that the first tranche's gap `RemainingBandsExcluded` is equivalent to `LastTwoBandsExcluded`.
 
-**Proved unconditionally:** `FranklHeightSix.headline : Headline` proves PR #138's full title claim `|F| ≥ 4n + 10` for all `n` with **zero external hypotheses**. Every original argument of PR #138 (all six size bands, audit gap G1, and all six C++ censuses), Vaughan's three-sets theorem (`vaughanThree`), the Bošnjak–Marković eleven-element theorem (`franklEleven`), and the direct `n = 12` band exclusions (`headline_of_twelve`) are completely machine-checked in Lean 4. `FranklTwelve` and `HeightFive` are no longer needed for `Headline` (they remain as definitions only for the retained earlier conditional theorems).
+**Proved unconditionally:** `FranklHeightSix.headline : Headline` proves PR #138's full title claim `|F| ≥ 4n + 10` for all `n` with **zero external hypotheses**. Every original argument of PR #138 (all six size bands, audit gap G1, and all six C++ censuses), Vaughan's three-sets theorem (`vaughanThree`), the Bošnjak–Marković eleven-element theorem (`franklEleven`), and the direct `n = 12` band exclusions (`headline_of_twelve`) are completely machine-checked in Lean 4. `FranklTwelve` and `HeightFive` are no longer needed for `Headline`.
 
 All theorems are kernel-checked. Their only axioms are `propext`, `Classical.choice` and `Quot.sound`. They use no `sorry`, no `native_decide` and no `decide +kernel`.
+
+## Supplement on the twelve-element theorem
+
+The paper's proof of `Headline` uses the eleven-element theorem and a direct argument on twelve points. The separate [twelve-element development](../MathProofs/FranklTwelve/) works toward the full statement of [Vučković and Živković, Theorem 2 and its extension to smaller grounds](https://ipsitransactions.org/journals/papers/tir/2017jan/fullPaper.pdf#page=67). The repository builds the supplement through `Mathproofs.lean`. The paper's count of 62 files covers the original height-six proof.
+
+The following statements use the namespace `FranklHeightSix`. Let `G` be a finite union-closed family with a nonempty member and at most twelve points. It may contain the empty set. Write `t` and `q` for its numbers of three- and four-element members.
+
+- [`franklTwelve_of_no_nested`](../MathProofs/FranklTwelve/Reduction.lean) proves that some point belongs to at least half of `G` if no four-element member is contained in a five-element member.
+- [`franklTwelve_of_few_small`](../MathProofs/FranklTwelve/Reduction.lean) proves the same conclusion if `11t + 7q < 51`. This includes every triple-free family with at most seven four-sets.
+- [`franklTwelve_iff_residual`](../MathProofs/FranklTwelve/Reduction.lean) proves `FranklTwelve ↔ TwelveResidual`. The general theorem remains open in this formalization.
+
+### What remains
+
+It suffices to rule out a family `F` on exactly twelve points after deleting the empty set and minimizing inside the remaining family. It must satisfy all of the following.
+
+- The family is nonempty, its members are nonempty, it is union-closed, and each point belongs to at most half the members. Its height is at most ten, since every member has size at least three.
+- There is a four-set inside a five-set (Table I, row 30), and `11t + 7q ≥ 51`.
+- Its size is even and at least 46. At height at most six it is at least 58.
+- Deleting any point identifies two distinct members. Each point belongs to at most two triples.
+- Every smaller nonempty union-closed subfamily has a strict-majority point.
+
+### How the reduction works
+
+[Weighted slices](../MathProofs/FranklTwelve/Slices.lean) partition the family by the part of each member outside a fixed support. The share of a member is twice its weight minus the weight of the whole ground. If all point frequencies are at most half, the total share is nonpositive. Each active slice contains its top. The Lean verifier checks lower bounds over union-closed traces stable under the generators. Every forbidden code has a proof using actual members of the family.
+
+| Module | Step |
+|---|---|
+| [Fives](../MathProofs/FranklTwelve/Fives.lean) | With minimum size five, row 29 rules out adjacent five-sets. This limits singleton traces in row 33. Counting handles minimum size at least six. |
+| [Staircase](../MathProofs/FranklTwelve/Staircase.lean) | Deletion and the eleven-element theorem force separation. Removing a least frequent coordinate repeatedly gives distinct large outside traces. |
+| [Pairs](../MathProofs/FranklTwelve/Pairs.lean) | In the absence of two triples or a nested four- and five-set, row 25 gives a gain of at least 48 against at most 42 in losses. Row 32 gives 56 against 48. Packing bounds the number of exceptional bases. |
+| [TripleChecks](../MathProofs/FranklTwelve/TripleChecks.lean) and [Triples](../MathProofs/FranklTwelve/Triples.lean) | With no nested pair, exclude two triples meeting in one point, two points, or zero points, in that order. The large slices contribute at least 67, 54 and 32 respectively. Vaughan bounds the possible losses by 56, 30 and 24. |
+| [Deficit](../MathProofs/FranklTwelve/Deficit.lean) | On the nested pair, add 11 per triple and 7 per four-set to the shares. The bottom slice contributes at least 9 and the large slices a further 42. |
+| [Reduction](../MathProofs/FranklTwelve/Reduction.lean) | Translate between the two empty-set conventions, prove the two sufficient conditions, and isolate the exact remaining proposition. |
+
+The checks use the supports of Table I, rows 4, 17, 18, 25, 29, 30, 32 and 33. The weights in rows 4 and 30 are chosen here. Row 4 uses 4 on the support and 1 outside, and row 30 uses 2 and 1 before the adjustments. The proof computes its own bounds with Lean's kernel. It does not assume the published program output or claim a replay of all 33 rows.
 
 ## The statement
 
