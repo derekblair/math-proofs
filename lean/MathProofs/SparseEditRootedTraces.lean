@@ -1,2 +1,1 @@
-import MathProofs.SparseEditRootedTraces.Words
-import MathProofs.SparseEditRootedTraces.Locality
+import MathProofs.SparseEditRootedTraces.Complexity
