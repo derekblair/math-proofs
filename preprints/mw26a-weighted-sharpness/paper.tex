@@ -1,0 +1,425 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs,longtable,array}
+\usepackage[hidelinks]{hyperref}
+\DeclareUnicodeCharacter{2212}{\ensuremath{-}}
+\DeclareUnicodeCharacter{2264}{\ensuremath{\le}}
+\setlength{\emergencystretch}{3em}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newcommand{\A}{A}
+\newcommand{\Lag}[1]{\mathcal L(#1)}
+\title{Exact weighted counterexamples beyond the Ma--Wang\newline Jacobi--Stirling real-rootedness theorem}
+\author{Derek Blair}
+\date{2 December 2026; draft}
+\hypersetup{pdftitle={Exact weighted counterexamples beyond the Ma--Wang Jacobi--Stirling real-rootedness theorem},pdfauthor={Derek Blair}}
+\begin{document}
+\maketitle
+\begin{abstract}
+Ma and Wang prove that every nonzero nonnegative combination of fixed-deletion Jacobi--Stirling descent polynomials is real-rooted for five boundary families. We package five exact counterexamples to extending that assertion to all deletion levels, including degree 18 at $(k,i)=(13,7)$, four deletions at $(31,4)$, and three retained bars at $(28,25)$. Each has precisely one nonreal conjugate pair by exact Sturm computation; a negative Laguerre form supplies a shorter certificate of nonsplitting. Exhaustive common-interlacer checks through $k=12$, together with the known positive families, give the computationally certified minimum $k=13$.
+
+This is not the first weighted obstruction: Davis's public repository already supplied the same $(13,7)$ deletion sets with weight $234$ on 24 November 2026, as well as an earlier $(14,8)$ example. We use weight $155$, record the additional specified witnesses and finite minimum check, and keep computational conclusions separate from the Lean degree, coefficient, and nonsplitting theorems. The stated Ma--Wang theorem and the equal-weight Gessel--Lin--Zeng assertion are not contradicted.
+\end{abstract}
+
+\section{Statement, normalization, and prior work}
+Let $[k]=\{1,\ldots,k\}$. Delete the barred letters indexed by $S\subseteq[k]$ from the Jacobi--Stirling multiset, and let $A_{k,S}(t)$ enumerate the resulting permutations by internal descents. Write
+\[
+ A_{k,i}(t)=\sum_{\substack{S\subseteq[k]\\|S|=i}}A_{k,S}(t).
+\]
+This is the normalization of Ma--Wang~\cite{MW}; the original Gessel--Lin--Zeng numerator~\cite{GLZ} has one additional factor of $t$. Ma--Wang's Theorem~2 and Corollary~2 say that for
+\[
+ i\in\{1,2,3,k-2,k-1\}\cap[k],
+\]
+every nonzero nonnegative combination $\sum_{|S|=i}c_S A_{k,S}$ has only simple negative roots. Each individual summand is simple negative real-rooted for every deletion set. Our counterexamples concern an extension beyond the displayed five families, not that published theorem.
+
+\paragraph{Priority boundary.}
+The live check on 2 December 2026 found prior public obstruction notes by Cinna Davis~\cite{DavisEarly,DavisBarrier}. The first, committed at 08:25:33 UTC on 24 November, gives
+$A_{14,[8]}+150A_{14,\{7,\ldots,14\}}$ and a negative Laguerre form at $-5$. The second, committed at 14:29:05 UTC that day, already gives
+\[
+ A_{13,[7]}+234A_{13,\{7,\ldots,13\}},
+\]
+with degree 18 and 16 simple negative roots. We inspected the original commit and replayed its integer checker. That note does not claim a minimal value of $k$. It also gives structural root-order and asymptotic obstructions; those arguments are not re-proved or depended on here. No first-discovery or exclusive-priority claim is made for the present package.
+
+The live search also found Tang and Ding's version 1.2.0 repository, dated 30 November 2026, claiming a computer-assisted proof of the uniform-sum conjecture~\cite{TD}. That separate claim was not audited here. Our finite checks and counterexamples do not depend on its status.
+
+\section{Insertion definitions and independent generators}
+For $f\in\mathbb Z[t]$, define
+\begin{equation}\label{eq:D}
+ D_L f=(1+Lt)f+t(1-t)f',\qquad
+ [t^r]D_Lf=(r+1)c_r+(L-r+1)c_{r-1},
+\end{equation}
+where $f=\sum c_rt^r$ and $c_{-1}=0$. Starting with $A_{0,\varnothing}=1$, set
+\begin{equation}\label{eq:rec}
+ A_{k,S}=\begin{cases}
+ D_L A_{k-1,S\cap[k-1]},&k\in S,\\
+ D_{L+1}D_L A_{k-1,S\cap[k-1]},&k\notin S,
+ \end{cases}
+ \quad L=3(k-1)-|S\cap[k-1]|.
+\end{equation}
+These recurrences are the definitions used by the formal development. The combinatorial identification follows the insertion construction in Ma--Wang, equations (8)--(10); it is not claimed as a formalized bijection.
+
+The independent verifier instead tracks a variable \texttt{cur\_len}, initially zero, and processes labels $j=1,\ldots,k$ in increasing order. If $j\in S$, it applies $D_{\texttt{cur\_len}}$ and increments the length by 2. Otherwise it applies $D_{\texttt{cur\_len}+1}D_{\texttt{cur\_len}}$ and increments it by 3. Before label $j$, there have been $j-1$ labels, contributing three letters each except for one removed letter per deletion. Thus
+\[
+ \texttt{cur\_len}=3(j-1)-|S\cap[j-1]|,
+\]
+which proves agreement with~\eqref{eq:rec}, including operator order. RealRooted's development~\cite{RR} uses the same recurrence over $\mathbb R[t]$; it is a reference for definitions, not a dependency.
+
+A second generator works in the variable $u=t/(1-t)$:
+\[
+ T_jb=(1+(j+1)u)b+u(1+u)b'.
+\]
+At $j=1$ initialize $B$ to 1 if $1\in S$ and to $1+2u$ otherwise. For $j\ge2$, apply $T_j$ once if $j\in S$ and twice otherwise. With $d=2k-|S|-1$, convert by
+\[
+ A_{k,S}(t)=(1-t)^d B_{k,S}\!\left(\frac{t}{1-t}\right).
+\]
+Both generators produce identical integer coefficient vectors for all ten summands used below. The uniform sum can independently be obtained from
+\[
+ A_{0,0}=1,\qquad
+ A_{k,i}=D_{3k-i-2}\bigl(D_{3k-i-3}A_{k-1,i}+A_{k-1,i-1}\bigr),
+\]
+with out-of-range indices zero. Its sanity checks are
+\[
+ A_{k,i}(0)=\binom{k}{i},\quad \deg A_{k,i}=2k-i-1,\quad
+ A_{k,i}(1)=\frac{(3k-i)!}{3^{k-i}2^i i!(k-i)!}.
+\]
+For a fixed set, $A_{k,S}(0)=1$ and each application of $D_L$ multiplies the evaluation at 1 by $L+1$. These give direct checks of the constants and sums of the vectors in Appendix~\ref{sec:coeffs}.
+
+\section{Five exact obstructions}
+Write $S_-=\{1,\ldots,i\}$ and $S_+=\{k-i+1,\ldots,k\}$, and put
+$P_{k,i}=aA_{k,S_-}+bA_{k,S_+}$ with the weights in Table~\ref{tab:witnesses}.
+\begin{theorem}\label{thm:weighted}
+Each of the five polynomials in Table~\ref{tab:witnesses} has the indicated degree and does not split over $\mathbb R$. Exact Sturm computations give the indicated number of distinct real roots, all negative, and show that every root is simple. Consequently each polynomial has one nonreal conjugate pair.
+\end{theorem}
+\begin{table}[ht]
+\centering
+\begin{tabular}{@{}rrrrrrr@{}}
+\toprule
+$k$ & $i$ & $a$ & $b$ & degree & real roots & test point $x$\\
+\midrule
+13&7&1&155&18&16&$-8$\\
+14&6&1&370&21&19&$-12$\\
+16&5&1&600&26&24&$-20$\\
+28&25&3&800&30&28&$-22/3$\\
+31&4&1&924&57&55&$-23$\\
+\bottomrule
+\end{tabular}
+\caption{Exact weighted witnesses. Degree and nonsplitting are formalized; exact root counts and square-freeness are computational claims.}\label{tab:witnesses}
+\end{table}
+
+The following elementary certificate proves the nonsplitting part without constructing complex roots or formalizing Sturm's theorem.
+\begin{lemma}[Laguerre inequality]\label{lem:laguerre}
+If a real polynomial $p$ splits over $\mathbb R$, then
+\[
+ \Lag p(x):=p'(x)^2-p(x)p''(x)\ge0\qquad(x\in\mathbb R).
+\]
+\end{lemma}
+\begin{proof}
+Polynomial differentiation and expansion give the identity
+\[
+ \Lag{(fg)}(x)=g(x)^2\Lag f(x)+f(x)^2\Lag g(x).
+\]
+For a constant polynomial the Laguerre expression is zero; for $t-r$ it is one. A polynomial that splits is a product of constants and monic real linear factors. Induction on that product proves the inequality, since squares and sums of nonnegative terms are nonnegative. This argument includes the zero polynomial and repeated roots, requires no division, and is the argument used in the Lean lemma.
+\end{proof}
+For the first row the exact recurrence gives
+\begin{align*}
+ P(-8)&=-95721373342787010891166863828,\\
+ P'(-8)&=99579140448582965986272908286,\\
+ P''(-8)&=-970493180046422586729112296108,
+\end{align*}
+and hence
+\begin{multline*}
+ \Lag P(-8)=\\
+ -82980934801373617873947137986532179238314148990073882923628<0.
+\end{multline*}
+The other four rows give the same strict negative sign at their listed rational points by exact integer/rational arithmetic. Complete coefficients are printed below, so these evaluations are reproducible independently. For $x=-22/3$, denominators can be cleared by evaluating $3^dP(-22/3)$, $3^{d-1}P'(-22/3)$, and $3^{d-2}P''(-22/3)$; the sign of $\Lag P(-22/3)$ is unchanged by multiplication by $3^{2d-2}$.
+
+\paragraph{Exact Sturm counts.}
+For each polynomial, compute the polynomial gcd with its derivative, then a Sturm sequence using negative remainders. The integer method cancels leading terms with strictly positive scalings and divides by positive contents, preserving every sign in the rational Sturm sequence. At infinity, a sequence member of degree $e$ and leading coefficient $c$ has sign $\operatorname{sgn}(c)$ at $+\infty$ and $(-1)^e\operatorname{sgn}(c)$ at $-\infty$. Differences of sign-variation counts give the distinct real-root count. The square-free degree equals the polynomial degree in all five cases. Positive coefficients exclude nonnegative real roots.
+
+The shipped C++/GMP implementation and the independent Python integer implementation give all five counts. Python's separate \texttt{fractions.Fraction} Euclidean implementation also agrees for the first three rows. It is not run for the degree-30 and degree-57 rows in the supplied independent-verifier configuration. Thus ``dual verification'' for the latter two refers to the C++/GMP and Python integer implementations, together with two polynomial generators; it does not mean a third rational-Euclidean replay. The local Python verifier completed all checks on 2 December 2026. Exact Laguerre checks provide an additional independent obstruction for every row.
+
+\section{The finite minimum check}
+\begin{proposition}[Computationally certified minimum]\label{prop:minimum}
+For every $k\le12$ and $0\le i\le k$, the family $\{A_{k,S}:S\subseteq[k],\ |S|=i\}$ has a common interlacer (with trivial constant cases understood). Every nonzero nonnegative combination is real-rooted. Together with the first row of Table~\ref{tab:witnesses}, the least $k$ permitting a non-real-rooted such combination is 13.
+\end{proposition}
+The five positive Ma--Wang families and the singleton levels $i=0,k$ settle all cases except $7\le k\le12$, $4\le i\le k-3$. The remaining 21 levels were checked by enumerating \emph{every} deletion subset, not just the two extremes. In the transformed variable $u$, all roots lie in $(-1,0)$. Exact Sturm bisection supplies rational lower and upper bounds with denominator $2^{28}$ for every ordered root. For each consecutive pair of positions $j,j+1$, the check verifies
+\[
+ \max_S\operatorname{upper}(r_j(S))
+ <\min_S\operatorname{lower}(r_{j+1}(S)).
+\]
+Choosing one point in each resulting gap supplies a strict common interlacer. The monotone map $t=u/(1+u)$ transfers the root order back to the original variable. A real-rooted equal-degree family with positive leading coefficients and a common interlacer has all nonnegative combinations real-rooted; here strict gaps yield strict sign changes for nonzero nonnegative weights. The local exhaustive C++ replay returned YES for all 21 levels in 27.88 seconds. A strengthened replay checks the root-count preconditions of each bisection, square-freeness, and expected degree in 30.797726 seconds. A separate exhaustive generator audit verifies agreement of the two generators for every one of the 6756 summands in 0.368371 seconds. The original checker assumes the individual-summand theorem when initializing its Sturm counts; the strengthened replay makes that computational premise explicit. These finite exhaustive calculations are not Lean proofs of minimality.
+
+\section{Formal scope and limitations}
+The companion family \texttt{Mathproofs.JacobiStirling} defines its polynomials internally; it does not import RealRooted. Its proof architecture is: prove the exact coefficient expansion from the insertion recurrence, establish the Laguerre inequality for split real polynomials, and verify the negative exact evaluations. Nonsplitting is stated for the image of the integer polynomial in $\mathbb R[t]$. This is equivalent to saying that the integer polynomial does not split under the canonical map $\mathbb Z\to\mathbb R$, and avoids having to name a complex root.
+
+\textbf{Draft verification status.} All five Lean coefficient equalities, degree theorems, and nonsplitting theorems compile, including the degree-57 case. The corresponding twenty printed declarations report only \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}. The recurrence coefficient computations use \texttt{decide}; the negative rational evaluations use \texttt{norm\_num} and the proved Horner evaluator. No witness is parked. The final family build completed successfully in 7.364323 seconds; the complete verification script, which checks every new source file, completed in 17.097917 seconds. The actual outputs, source hashes, and commands are committed in \texttt{lean/docs/017.md} and the family's committed \texttt{verification.log}. The exact Sturm root counts, the small-$k$ global-minimum computation, and the combinatorial recurrence identification remain separate from those Lean theorems. The draft also awaits coordinator PDF compilation and crossed review.
+
+\paragraph{What this does NOT show.}
+% The following two caveats are copied verbatim from BRIEF.md for exact provenance:
+% This does NOT refute Gessel–Lin–Zeng Conjecture 15: the uniform sum A_{k,i}(t)
+% IS simple negative real-rooted at all five witness pairs.
+% This does NOT prove minimality of k=31 for i=4 or k=28 for i=k−3: for k ≥ 13 only
+% the extremal pair (S_min, S_max) was searched; an intermediate pair could fail
+% slightly earlier. Only k=13 is a proven global minimum (exhaustive k ≤ 12).
+\begin{quote}
+This does NOT refute Gessel–Lin–Zeng Conjecture 15: the uniform sum $A_{k,i}(t)$ IS simple negative real-rooted at all five witness pairs.
+
+This does NOT prove minimality of $k=31$ for $i=4$ or $k=28$ for $i=k−3$: for $k\ge13$ only the extremal pair $(S_{\min},S_{\max})$ was searched; an intermediate pair could fail slightly earlier. Only $k=13$ is a proven global minimum (exhaustive $k\le12$).
+\end{quote}
+Here ``proven global minimum'' refers to Proposition~\ref{prop:minimum}'s exact exhaustive computational certificate plus the stated positive theorem, not a formalized universal minimality theorem. The endpoint warning describes the scope of the supplied search; it does not dispute the structural extremal-reduction claim in Davis's note, which is not relied on in this package.
+
+\appendix
+\section{Exact coefficient vectors}\label{sec:coeffs}
+For each row below, $P_{k,i}(t)=\sum_{r=0}^{d}c_rt^r$. All entries are exact integers in ascending exponent order. Line breaks inside a long integer insert no spaces or extra digits. The constant terms are respectively $156,371,601,803,925$, equal to $a+b$. These vectors were extracted after exact agreement of the two independent generators for both summands.
+\subsection{$(k,i)=(13,7)$}
+\noindent $P_{13,7}(1)=$ \texttt{126904903806}\allowbreak{}\texttt{32064000000}.
+{\small
+\begin{longtable}{@{}r>{\raggedright\arraybackslash}p{0.87\textwidth}@{}}
+\toprule
+$r$ & $c_r$\\
+\midrule
+\endfirsthead
+\toprule
+$r$ & $c_r$ (continued)\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+0 & \texttt{156}\\
+1 & \texttt{109406622}\\
+2 & \texttt{368265489930}\\
+3 & \texttt{132542790292}\allowbreak{}\texttt{068}\\
+4 & \texttt{126666465946}\allowbreak{}\texttt{80676}\\
+5 & \texttt{471295567716}\allowbreak{}\texttt{109630}\\
+6 & \texttt{832723350509}\allowbreak{}\texttt{4337314}\\
+7 & \texttt{784719548319}\allowbreak{}\texttt{71430968}\\
+8 & \texttt{423986917399}\allowbreak{}\texttt{230393572}\\
+9 & \texttt{137523047935}\allowbreak{}\texttt{9410785496}\\
+10 & \texttt{275462833740}\allowbreak{}\texttt{8129041200}\\
+11 & \texttt{345943048535}\allowbreak{}\texttt{2407780624}\\
+12 & \texttt{273608876374}\allowbreak{}\texttt{7295059232}\\
+13 & \texttt{135554937486}\allowbreak{}\texttt{8047560000}\\
+14 & \texttt{414167208417}\allowbreak{}\texttt{946637568}\\
+15 & \texttt{758112301851}\allowbreak{}\texttt{23810304}\\
+16 & \texttt{788782141388}\allowbreak{}\texttt{1761280}\\
+17 & \texttt{418090473789}\allowbreak{}\texttt{327360}\\
+18 & \texttt{838854426009}\allowbreak{}\texttt{6000}\\
+\end{longtable}
+}
+\subsection{$(k,i)=(14,6)$}
+\noindent $P_{14,6}(1)=$ \texttt{669871344924}\allowbreak{}\texttt{015820185600}\allowbreak{}\texttt{000}.
+{\small
+\begin{longtable}{@{}r>{\raggedright\arraybackslash}p{0.87\textwidth}@{}}
+\toprule
+$r$ & $c_r$\\
+\midrule
+\endfirsthead
+\toprule
+$r$ & $c_r$ (continued)\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+0 & \texttt{371}\\
+1 & \texttt{2077536580}\\
+2 & \texttt{235941277503}\allowbreak{}\texttt{54}\\
+3 & \texttt{206048534096}\allowbreak{}\texttt{99076}\\
+4 & \texttt{411182787545}\allowbreak{}\texttt{2336074}\\
+5 & \texttt{296558439109}\allowbreak{}\texttt{256157372}\\
+6 & \texttt{978969630205}\allowbreak{}\texttt{7961998268}\\
+7 & \texttt{169826076379}\allowbreak{}\texttt{206314742780}\\
+8 & \texttt{168946432131}\allowbreak{}\texttt{701385179329}\allowbreak{}\texttt{5}\\
+9 & \texttt{102108617256}\allowbreak{}\texttt{738673645108}\allowbreak{}\texttt{80}\\
+10 & \texttt{389705605560}\allowbreak{}\texttt{795691358429}\allowbreak{}\texttt{70}\\
+11 & \texttt{963358134276}\allowbreak{}\texttt{774865248799}\allowbreak{}\texttt{20}\\
+12 & \texttt{156622388541}\allowbreak{}\texttt{762549380624}\allowbreak{}\texttt{748}\\
+13 & \texttt{168643199240}\allowbreak{}\texttt{241545346165}\allowbreak{}\texttt{296}\\
+14 & \texttt{120209359758}\allowbreak{}\texttt{036765552075}\allowbreak{}\texttt{936}\\
+15 & \texttt{562891798244}\allowbreak{}\texttt{222156557093}\allowbreak{}\texttt{12}\\
+16 & \texttt{170519518154}\allowbreak{}\texttt{156026905342}\allowbreak{}\texttt{72}\\
+17 & \texttt{326208983552}\allowbreak{}\texttt{613001275724}\allowbreak{}\texttt{8}\\
+18 & \texttt{380160925835}\allowbreak{}\texttt{048635753728}\\
+19 & \texttt{255026663519}\allowbreak{}\texttt{77476587520}\\
+20 & \texttt{883965907540}\allowbreak{}\texttt{864512000}\\
+21 & \texttt{118561918090}\allowbreak{}\texttt{93632000}\\
+\end{longtable}
+}
+\subsection{$(k,i)=(16,5)$}
+\noindent $P_{16,5}(1)=$ \texttt{614273365352}\allowbreak{}\texttt{595897978286}\allowbreak{}\texttt{47321600000}.
+{\small
+\begin{longtable}{@{}r>{\raggedright\arraybackslash}p{0.87\textwidth}@{}}
+\toprule
+$r$ & $c_r$\\
+\midrule
+\endfirsthead
+\toprule
+$r$ & $c_r$ (continued)\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+0 & \texttt{601}\\
+1 & \texttt{107639807409}\\
+2 & \texttt{929303104832}\allowbreak{}\texttt{6411}\\
+3 & \texttt{349261425599}\allowbreak{}\texttt{10480983}\\
+4 & \texttt{227503955082}\allowbreak{}\texttt{26336836530}\\
+5 & \texttt{462791056466}\allowbreak{}\texttt{256161737279}\allowbreak{}\texttt{0}\\
+6 & \texttt{397464623211}\allowbreak{}\texttt{988131671046}\allowbreak{}\texttt{666}\\
+7 & \texttt{171726976860}\allowbreak{}\texttt{237886008325}\allowbreak{}\texttt{69074}\\
+8 & \texttt{417115369734}\allowbreak{}\texttt{807798442768}\allowbreak{}\texttt{444797}\\
+9 & \texttt{613773807235}\allowbreak{}\texttt{101727920976}\allowbreak{}\texttt{2364845}\\
+10 & \texttt{576493268915}\allowbreak{}\texttt{417164059065}\allowbreak{}\texttt{45118519}\\
+11 & \texttt{358794768196}\allowbreak{}\texttt{657887673805}\allowbreak{}\texttt{916802035}\\
+12 & \texttt{151998720073}\allowbreak{}\texttt{342864840110}\allowbreak{}\texttt{7735858680}\\
+13 & \texttt{446738827871}\allowbreak{}\texttt{138711915005}\allowbreak{}\texttt{0573070908}\\
+14 & \texttt{922749811522}\allowbreak{}\texttt{002918556411}\allowbreak{}\texttt{1033510276}\\
+15 & \texttt{134984454655}\allowbreak{}\texttt{564016271773}\allowbreak{}\texttt{79474207508}\\
+16 & \texttt{140284460133}\allowbreak{}\texttt{233128447868}\allowbreak{}\texttt{60764298800}\\
+17 & \texttt{103448406199}\allowbreak{}\texttt{359405272226}\allowbreak{}\texttt{90957148192}\\
+18 & \texttt{538237084579}\allowbreak{}\texttt{084254275566}\allowbreak{}\texttt{9144035968}\\
+19 & \texttt{195545588446}\allowbreak{}\texttt{786376209230}\allowbreak{}\texttt{2728249984}\\
+20 & \texttt{488309914717}\allowbreak{}\texttt{761760609329}\allowbreak{}\texttt{523418112}\\
+21 & \texttt{819689785198}\allowbreak{}\texttt{648643083088}\allowbreak{}\texttt{86168320}\\
+22 & \texttt{897040409695}\allowbreak{}\texttt{717434741591}\allowbreak{}\texttt{0709248}\\
+23 & \texttt{613222305905}\allowbreak{}\texttt{146304280426}\allowbreak{}\texttt{522624}\\
+24 & \texttt{245519554774}\allowbreak{}\texttt{561591200944}\allowbreak{}\texttt{94720}\\
+25 & \texttt{512431997947}\allowbreak{}\texttt{623686209536}\allowbreak{}\texttt{000}\\
+26 & \texttt{414912863078}\allowbreak{}\texttt{574981120000}\allowbreak{}\texttt{0}\\
+\end{longtable}
+}
+\subsection{$(k,i)=(28,25)$}
+\noindent $P_{28,25}(1)=$ \texttt{267170513298}\allowbreak{}\texttt{418272949501}\allowbreak{}\texttt{825290724776}\allowbreak{}\texttt{11250000}.
+{\small
+\begin{longtable}{@{}r>{\raggedright\arraybackslash}p{0.87\textwidth}@{}}
+\toprule
+$r$ & $c_r$\\
+\midrule
+\endfirsthead
+\toprule
+$r$ & $c_r$ (continued)\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+0 & \texttt{803}\\
+1 & \texttt{232142977437}\allowbreak{}\texttt{9}\\
+2 & \texttt{107882838843}\allowbreak{}\texttt{5808801}\\
+3 & \texttt{144970606733}\allowbreak{}\texttt{03546773525}\\
+4 & \texttt{276910359397}\allowbreak{}\texttt{824811586263}\allowbreak{}\texttt{60}\\
+5 & \texttt{148715126336}\allowbreak{}\texttt{813143673821}\allowbreak{}\texttt{76740}\\
+6 & \texttt{318338747244}\allowbreak{}\texttt{095343858499}\allowbreak{}\texttt{3285776}\\
+7 & \texttt{332430415585}\allowbreak{}\texttt{587680263735}\allowbreak{}\texttt{095720848}\\
+8 & \texttt{192462130395}\allowbreak{}\texttt{148395664820}\allowbreak{}\texttt{96121511592}\\
+9 & \texttt{673490880288}\allowbreak{}\texttt{465985743176}\allowbreak{}\texttt{026323019432}\\
+10 & \texttt{151422156251}\allowbreak{}\texttt{191188905994}\allowbreak{}\texttt{569316793878}\allowbreak{}\texttt{72}\\
+11 & \texttt{228726327986}\allowbreak{}\texttt{419055405388}\allowbreak{}\texttt{963293842244}\allowbreak{}\texttt{448}\\
+12 & \texttt{240004451940}\allowbreak{}\texttt{758177085720}\allowbreak{}\texttt{083969694904}\allowbreak{}\texttt{6400}\\
+13 & \texttt{179428938924}\allowbreak{}\texttt{473377999620}\allowbreak{}\texttt{040946345076}\allowbreak{}\texttt{26624}\\
+14 & \texttt{974307389147}\allowbreak{}\texttt{194994107653}\allowbreak{}\texttt{952285003106}\allowbreak{}\texttt{20544}\\
+15 & \texttt{389884376675}\allowbreak{}\texttt{093176409952}\allowbreak{}\texttt{165447049845}\allowbreak{}\texttt{512064}\\
+16 & \texttt{116211808217}\allowbreak{}\texttt{024180359340}\allowbreak{}\texttt{465380343317}\allowbreak{}\texttt{9605760}\\
+17 & \texttt{259935968500}\allowbreak{}\texttt{102612244123}\allowbreak{}\texttt{082607387013}\allowbreak{}\texttt{0973952}\\
+18 & \texttt{438292058188}\allowbreak{}\texttt{573370421276}\allowbreak{}\texttt{768330439701}\allowbreak{}\texttt{0053376}\\
+19 & \texttt{558167911955}\allowbreak{}\texttt{367921034535}\allowbreak{}\texttt{449262616914}\allowbreak{}\texttt{2738176}\\
+20 & \texttt{536494866954}\allowbreak{}\texttt{308263739262}\allowbreak{}\texttt{695925150136}\allowbreak{}\texttt{8262656}\\
+21 & \texttt{387882970866}\allowbreak{}\texttt{256553332759}\allowbreak{}\texttt{501615559464}\allowbreak{}\texttt{7104512}\\
+22 & \texttt{209623427765}\allowbreak{}\texttt{038292853330}\allowbreak{}\texttt{324581697694}\allowbreak{}\texttt{1850624}\\
+23 & \texttt{838652869567}\allowbreak{}\texttt{315613257095}\allowbreak{}\texttt{860182633993}\allowbreak{}\texttt{003008}\\
+24 & \texttt{244959056682}\allowbreak{}\texttt{836028155290}\allowbreak{}\texttt{090508897473}\allowbreak{}\texttt{855488}\\
+25 & \texttt{512220286060}\allowbreak{}\texttt{854638007999}\allowbreak{}\texttt{765655583229}\allowbreak{}\texttt{54240}\\
+26 & \texttt{745526085877}\allowbreak{}\texttt{752376661357}\allowbreak{}\texttt{117521335091}\allowbreak{}\texttt{2000}\\
+27 & \texttt{724083637715}\allowbreak{}\texttt{195227051599}\allowbreak{}\texttt{416713789440}\allowbreak{}\texttt{000}\\
+28 & \texttt{438165919445}\allowbreak{}\texttt{535434277888}\allowbreak{}\texttt{215600332800}\allowbreak{}\texttt{00}\\
+29 & \texttt{145437031985}\allowbreak{}\texttt{433099685091}\allowbreak{}\texttt{863953408000}\allowbreak{}\texttt{0}\\
+30 & \texttt{194421199591}\allowbreak{}\texttt{997694564599}\allowbreak{}\texttt{07072000000}\\
+\end{longtable}
+}
+\subsection{$(k,i)=(31,4)$}
+\noindent $P_{31,4}(1)=$ \texttt{362875370699}\allowbreak{}\texttt{111811095461}\allowbreak{}\texttt{086586166881}\allowbreak{}\texttt{927947875016}\allowbreak{}\texttt{636803026517}\allowbreak{}\texttt{535582988542}\allowbreak{}\texttt{148608000000}\allowbreak{}\texttt{0000000}.
+{\small
+\begin{longtable}{@{}r>{\raggedright\arraybackslash}p{0.87\textwidth}@{}}
+\toprule
+$r$ & $c_r$\\
+\midrule
+\endfirsthead
+\toprule
+$r$ & $c_r$ (continued)\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+0 & \texttt{925}\\
+1 & \texttt{355664274572}\allowbreak{}\texttt{205896455}\\
+2 & \texttt{883208004286}\allowbreak{}\texttt{066035409325}\allowbreak{}\texttt{3652595}\\
+3 & \texttt{250224954300}\allowbreak{}\texttt{282526615737}\allowbreak{}\texttt{646779401575}\allowbreak{}\texttt{305}\\
+4 & \texttt{173102848625}\allowbreak{}\texttt{877929677555}\allowbreak{}\texttt{390376861602}\allowbreak{}\texttt{744078650}\\
+5 & \texttt{114315602310}\allowbreak{}\texttt{241109195515}\allowbreak{}\texttt{233372028994}\allowbreak{}\texttt{729068350161}\allowbreak{}\texttt{10}\\
+6 & \texttt{148725227702}\allowbreak{}\texttt{955651811973}\allowbreak{}\texttt{231829642276}\allowbreak{}\texttt{756338374415}\allowbreak{}\texttt{505090}\\
+7 & \texttt{584976355167}\allowbreak{}\texttt{931264154813}\allowbreak{}\texttt{918197433578}\allowbreak{}\texttt{527907499746}\allowbreak{}\texttt{784304150}\\
+8 & \texttt{912998004906}\allowbreak{}\texttt{914118960979}\allowbreak{}\texttt{255962307015}\allowbreak{}\texttt{293871075632}\allowbreak{}\texttt{345961009095}\\
+9 & \texttt{678433554478}\allowbreak{}\texttt{624196242438}\allowbreak{}\texttt{439248896597}\allowbreak{}\texttt{396784982733}\allowbreak{}\texttt{486692908565}\allowbreak{}\texttt{925}\\
+10 & \texttt{272658601445}\allowbreak{}\texttt{276271617109}\allowbreak{}\texttt{886961245793}\allowbreak{}\texttt{963706698530}\allowbreak{}\texttt{764273183391}\allowbreak{}\texttt{993065}\\
+11 & \texttt{650101170218}\allowbreak{}\texttt{960361828162}\allowbreak{}\texttt{224097090967}\allowbreak{}\texttt{225935345529}\allowbreak{}\texttt{067650354174}\allowbreak{}\texttt{86072555}\\
+12 & \texttt{985486771084}\allowbreak{}\texttt{849005095079}\allowbreak{}\texttt{643141249201}\allowbreak{}\texttt{070714426443}\allowbreak{}\texttt{842130433681}\allowbreak{}\texttt{0269183680}\\
+13 & \texttt{100163017033}\allowbreak{}\texttt{913516678676}\allowbreak{}\texttt{841228742174}\allowbreak{}\texttt{621162919816}\allowbreak{}\texttt{766563879200}\allowbreak{}\texttt{407237240848}\allowbreak{}\texttt{0}\\
+14 & \texttt{711643560138}\allowbreak{}\texttt{999016475445}\allowbreak{}\texttt{118582068314}\allowbreak{}\texttt{609790137783}\allowbreak{}\texttt{103030926465}\allowbreak{}\texttt{975908123335}\allowbreak{}\texttt{00}\\
+15 & \texttt{365422552648}\allowbreak{}\texttt{056547311042}\allowbreak{}\texttt{244985234518}\allowbreak{}\texttt{229546303818}\allowbreak{}\texttt{113532352712}\allowbreak{}\texttt{911992254821}\allowbreak{}\texttt{4660}\\
+16 & \texttt{139335930244}\allowbreak{}\texttt{047517132624}\allowbreak{}\texttt{629805297453}\allowbreak{}\texttt{114865195022}\allowbreak{}\texttt{935950078934}\allowbreak{}\texttt{991945999425}\allowbreak{}\texttt{030235}\\
+17 & \texttt{403402998537}\allowbreak{}\texttt{053545617756}\allowbreak{}\texttt{470503153851}\allowbreak{}\texttt{879357015157}\allowbreak{}\texttt{533462507154}\allowbreak{}\texttt{801493374643}\allowbreak{}\texttt{7396705}\\
+18 & \texttt{903378878149}\allowbreak{}\texttt{138946415912}\allowbreak{}\texttt{677416326208}\allowbreak{}\texttt{277198796209}\allowbreak{}\texttt{108072439346}\allowbreak{}\texttt{740485871700}\allowbreak{}\texttt{25186325}\\
+19 & \texttt{158931504361}\allowbreak{}\texttt{314275131520}\allowbreak{}\texttt{072383599217}\allowbreak{}\texttt{726195588886}\allowbreak{}\texttt{878660460757}\allowbreak{}\texttt{341317947958}\allowbreak{}\texttt{1736327375}\\
+20 & \texttt{222572151833}\allowbreak{}\texttt{915415653400}\allowbreak{}\texttt{908656941351}\allowbreak{}\texttt{249374976719}\allowbreak{}\texttt{169798093278}\allowbreak{}\texttt{291179300274}\allowbreak{}\texttt{91020880450}\\
+21 & \texttt{250905181038}\allowbreak{}\texttt{561724975998}\allowbreak{}\texttt{469066893662}\allowbreak{}\texttt{540036499908}\allowbreak{}\texttt{565150312725}\allowbreak{}\texttt{368126642400}\allowbreak{}\texttt{176355130630}\\
+22 & \texttt{229865635033}\allowbreak{}\texttt{493267139654}\allowbreak{}\texttt{734527254406}\allowbreak{}\texttt{992777373946}\allowbreak{}\texttt{011284584757}\allowbreak{}\texttt{537832321887}\allowbreak{}\texttt{234706267557}\allowbreak{}\texttt{0}\\
+23 & \texttt{172549843217}\allowbreak{}\texttt{907660221827}\allowbreak{}\texttt{918625892740}\allowbreak{}\texttt{241009895243}\allowbreak{}\texttt{468141676988}\allowbreak{}\texttt{496934007835}\allowbreak{}\texttt{983498055424}\allowbreak{}\texttt{70}\\
+24 & \texttt{106874155452}\allowbreak{}\texttt{168669231791}\allowbreak{}\texttt{413138613616}\allowbreak{}\texttt{406309810020}\allowbreak{}\texttt{010319173737}\allowbreak{}\texttt{542752424289}\allowbreak{}\texttt{964157114081}\allowbreak{}\texttt{025}\\
+25 & \texttt{549478467551}\allowbreak{}\texttt{404805771190}\allowbreak{}\texttt{290654666610}\allowbreak{}\texttt{997141092319}\allowbreak{}\texttt{307901064323}\allowbreak{}\texttt{641528505709}\allowbreak{}\texttt{654663000980}\allowbreak{}\texttt{915}\\
+26 & \texttt{235704001914}\allowbreak{}\texttt{335380842305}\allowbreak{}\texttt{876564539557}\allowbreak{}\texttt{299138374642}\allowbreak{}\texttt{133524183741}\allowbreak{}\texttt{932727285371}\allowbreak{}\texttt{062021414721}\allowbreak{}\texttt{9375}\\
+27 & \texttt{847228189527}\allowbreak{}\texttt{879006895657}\allowbreak{}\texttt{093652295581}\allowbreak{}\texttt{428171819803}\allowbreak{}\texttt{205959040800}\allowbreak{}\texttt{132707303839}\allowbreak{}\texttt{480824874781}\allowbreak{}\texttt{7885}\\
+28 & \texttt{256109441376}\allowbreak{}\texttt{552294650743}\allowbreak{}\texttt{287993426263}\allowbreak{}\texttt{968207008765}\allowbreak{}\texttt{321539966779}\allowbreak{}\texttt{534786736552}\allowbreak{}\texttt{011190985601}\allowbreak{}\texttt{22340}\\
+29 & \texttt{653041628223}\allowbreak{}\texttt{179357507948}\allowbreak{}\texttt{254220131292}\allowbreak{}\texttt{254276056007}\allowbreak{}\texttt{200749113892}\allowbreak{}\texttt{254016461382}\allowbreak{}\texttt{717779075399}\allowbreak{}\texttt{22700}\\
+30 & \texttt{140796008127}\allowbreak{}\texttt{912546571833}\allowbreak{}\texttt{544629387138}\allowbreak{}\texttt{987131514075}\allowbreak{}\texttt{441041811998}\allowbreak{}\texttt{623128420414}\allowbreak{}\texttt{471974975128}\allowbreak{}\texttt{669680}\\
+31 & \texttt{257146646208}\allowbreak{}\texttt{425386638031}\allowbreak{}\texttt{006075558561}\allowbreak{}\texttt{941966467419}\allowbreak{}\texttt{760807538613}\allowbreak{}\texttt{813094544506}\allowbreak{}\texttt{317323164036}\allowbreak{}\texttt{425920}\\
+32 & \texttt{398377318905}\allowbreak{}\texttt{806295989841}\allowbreak{}\texttt{047921501163}\allowbreak{}\texttt{408531010744}\allowbreak{}\texttt{066405124004}\allowbreak{}\texttt{892694245710}\allowbreak{}\texttt{137291771157}\allowbreak{}\texttt{991200}\\
+33 & \texttt{523959538555}\allowbreak{}\texttt{787024369091}\allowbreak{}\texttt{271279449288}\allowbreak{}\texttt{173389470269}\allowbreak{}\texttt{896752486511}\allowbreak{}\texttt{268034841550}\allowbreak{}\texttt{535111443874}\allowbreak{}\texttt{084960}\\
+34 & \texttt{585255705260}\allowbreak{}\texttt{823742476398}\allowbreak{}\texttt{032616589112}\allowbreak{}\texttt{461425408879}\allowbreak{}\texttt{044105717216}\allowbreak{}\texttt{065914436004}\allowbreak{}\texttt{186204340237}\allowbreak{}\texttt{030400}\\
+35 & \texttt{555117111537}\allowbreak{}\texttt{038249446552}\allowbreak{}\texttt{513422704833}\allowbreak{}\texttt{026192502618}\allowbreak{}\texttt{723270896546}\allowbreak{}\texttt{815385903323}\allowbreak{}\texttt{297146519424}\allowbreak{}\texttt{161920}\\
+36 & \texttt{446838255460}\allowbreak{}\texttt{918121345028}\allowbreak{}\texttt{522718525581}\allowbreak{}\texttt{405024375930}\allowbreak{}\texttt{113753204176}\allowbreak{}\texttt{970038479997}\allowbreak{}\texttt{356767828930}\allowbreak{}\texttt{403840}\\
+37 & \texttt{304904003014}\allowbreak{}\texttt{512700164569}\allowbreak{}\texttt{780555683065}\allowbreak{}\texttt{499034742971}\allowbreak{}\texttt{312527647970}\allowbreak{}\texttt{214192526957}\allowbreak{}\texttt{675680277900}\allowbreak{}\texttt{464640}\\
+38 & \texttt{176083780028}\allowbreak{}\texttt{584817040766}\allowbreak{}\texttt{730077759653}\allowbreak{}\texttt{060523058188}\allowbreak{}\texttt{208810320595}\allowbreak{}\texttt{949259693627}\allowbreak{}\texttt{762754093250}\allowbreak{}\texttt{140160}\\
+39 & \texttt{858774731950}\allowbreak{}\texttt{378958761574}\allowbreak{}\texttt{549678465989}\allowbreak{}\texttt{162561341923}\allowbreak{}\texttt{970463623252}\allowbreak{}\texttt{414827819603}\allowbreak{}\texttt{948336677724}\allowbreak{}\texttt{16000}\\
+40 & \texttt{352736331858}\allowbreak{}\texttt{964144062181}\allowbreak{}\texttt{042258739577}\allowbreak{}\texttt{561337975555}\allowbreak{}\texttt{235740355378}\allowbreak{}\texttt{192232670192}\allowbreak{}\texttt{394912268862}\allowbreak{}\texttt{25920}\\
+41 & \texttt{121608736799}\allowbreak{}\texttt{453224394009}\allowbreak{}\texttt{436674500942}\allowbreak{}\texttt{490914991965}\allowbreak{}\texttt{883676220312}\allowbreak{}\texttt{340114376059}\allowbreak{}\texttt{794877690176}\allowbreak{}\texttt{30720}\\
+42 & \texttt{350471550467}\allowbreak{}\texttt{452667700366}\allowbreak{}\texttt{167580412656}\allowbreak{}\texttt{774078264749}\allowbreak{}\texttt{926108943935}\allowbreak{}\texttt{842551869736}\allowbreak{}\texttt{814939685421}\allowbreak{}\texttt{0560}\\
+43 & \texttt{840243472120}\allowbreak{}\texttt{477109899034}\allowbreak{}\texttt{396783920562}\allowbreak{}\texttt{861143770769}\allowbreak{}\texttt{020498237920}\allowbreak{}\texttt{092084312726}\allowbreak{}\texttt{955701675622}\allowbreak{}\texttt{400}\\
+44 & \texttt{166620334346}\allowbreak{}\texttt{992000423492}\allowbreak{}\texttt{571326734638}\allowbreak{}\texttt{995728640849}\allowbreak{}\texttt{539716229880}\allowbreak{}\texttt{991984192128}\allowbreak{}\texttt{357895995392}\allowbreak{}\texttt{000}\\
+45 & \texttt{271445568330}\allowbreak{}\texttt{222791495387}\allowbreak{}\texttt{856632293965}\allowbreak{}\texttt{604882993296}\allowbreak{}\texttt{574676143485}\allowbreak{}\texttt{100666686241}\allowbreak{}\texttt{182485643264}\allowbreak{}\texttt{00}\\
+46 & \texttt{360418553935}\allowbreak{}\texttt{598736930771}\allowbreak{}\texttt{562814315530}\allowbreak{}\texttt{124054123309}\allowbreak{}\texttt{494186871411}\allowbreak{}\texttt{761993658507}\allowbreak{}\texttt{894365618176}\allowbreak{}\texttt{0}\\
+47 & \texttt{386374075660}\allowbreak{}\texttt{864602620001}\allowbreak{}\texttt{076690052855}\allowbreak{}\texttt{659102050965}\allowbreak{}\texttt{218056110728}\allowbreak{}\texttt{361247279546}\allowbreak{}\texttt{353728880640}\\
+48 & \texttt{330682229418}\allowbreak{}\texttt{737808140780}\allowbreak{}\texttt{743102834590}\allowbreak{}\texttt{270802502819}\allowbreak{}\texttt{724236800484}\allowbreak{}\texttt{069886660007}\allowbreak{}\texttt{33466787840}\\
+49 & \texttt{222915928517}\allowbreak{}\texttt{511684779815}\allowbreak{}\texttt{209355494534}\allowbreak{}\texttt{144934222544}\allowbreak{}\texttt{399297100227}\allowbreak{}\texttt{149288948576}\allowbreak{}\texttt{6085836800}\\
+50 & \texttt{116410263084}\allowbreak{}\texttt{146735507856}\allowbreak{}\texttt{391398100294}\allowbreak{}\texttt{048257919607}\allowbreak{}\texttt{751148602897}\allowbreak{}\texttt{045376657682}\allowbreak{}\texttt{155438080}\\
+51 & \texttt{461205453407}\allowbreak{}\texttt{857217295878}\allowbreak{}\texttt{620920058042}\allowbreak{}\texttt{725356957494}\allowbreak{}\texttt{700660627007}\allowbreak{}\texttt{343466146632}\allowbreak{}\texttt{3025920}\\
+52 & \texttt{134912685185}\allowbreak{}\texttt{653206846251}\allowbreak{}\texttt{209991370552}\allowbreak{}\texttt{333724248791}\allowbreak{}\texttt{876060094642}\allowbreak{}\texttt{591266638921}\allowbreak{}\texttt{728000}\\
+53 & \texttt{280817162059}\allowbreak{}\texttt{865169553468}\allowbreak{}\texttt{335705117739}\allowbreak{}\texttt{186679207118}\allowbreak{}\texttt{465478722738}\allowbreak{}\texttt{887464058880}\allowbreak{}\texttt{0000}\\
+54 & \texttt{394374268551}\allowbreak{}\texttt{770885099844}\allowbreak{}\texttt{776481461371}\allowbreak{}\texttt{090678346775}\allowbreak{}\texttt{003391793219}\allowbreak{}\texttt{764224000000}\allowbreak{}\texttt{00}\\
+55 & \texttt{343988886832}\allowbreak{}\texttt{175483449623}\allowbreak{}\texttt{977092868430}\allowbreak{}\texttt{460349041500}\allowbreak{}\texttt{066402254035}\allowbreak{}\texttt{353600000000}\\
+56 & \texttt{161046389930}\allowbreak{}\texttt{649456807363}\allowbreak{}\texttt{059660690768}\allowbreak{}\texttt{693626791324}\allowbreak{}\texttt{769029036441}\allowbreak{}\texttt{6000000000}\\
+57 & \texttt{290002738681}\allowbreak{}\texttt{439819832709}\allowbreak{}\texttt{812944740569}\allowbreak{}\texttt{644463367259}\allowbreak{}\texttt{160576000000}\allowbreak{}\texttt{0000000}\\
+\end{longtable}
+}
+
+\begin{thebibliography}{9}
+\bibitem{GLZ} I.~M. Gessel, Z. Lin, and J. Zeng, \emph{Jacobi--Stirling polynomials and $P$-partitions}, European J. Combin. \textbf{33} (2012), 1987--2000. \href{https://arxiv.org/abs/1201.0622}{arXiv:1201.0622}.
+\bibitem{MW} S.-M. Ma and M.-X. Wang, \emph{Binomial expansions of Jacobi--Stirling numbers and real-rootedness of Jacobi--Stirling descent polynomials}, submitted 2 October 2026. \href{https://arxiv.org/abs/2610.03111}{arXiv:2610.03111}.
+\bibitem{DavisEarly} C. Davis, \emph{An obstruction to a common interlacer for Jacobi--Stirling descent polynomials}, public repository note, 24 November 2026, commit \texttt{ef5b1e4}. \href{https://github.com/1337isnot1337/solved-conjectures/blob/ef5b1e420b3a880a9e0c4bf107d4ac269e707c1f/research/gessel-lin-zeng-common-interlacer/obstruction.md}{Primary note and checker}.
+\bibitem{DavisBarrier} C. Davis, \emph{A structural obstruction to the common-interlacing approach to Gessel--Lin--Zeng}, public repository note, 24 November 2026, commit \texttt{6a7a4f5}. \href{https://github.com/1337isnot1337/solved-conjectures/blob/6a7a4f5eef3b1d16d071fca6a3e363b246bd6520/research/gessel-lin-zeng-descent-roots/COMMON-INTERLACING-BARRIER.md}{Original note}; \href{https://github.com/1337isnot1337/solved-conjectures/issues/84#issuecomment-7134752588}{public announcement}. See also the author's \href{https://itsdavis.com/solved-conjectures/}{research site}.
+\bibitem{RR} P. Alexandersson and contributors, \emph{RealRooted: Jacobi--Stirling descent development}, repository snapshot \texttt{05a61a81}, inspected 2 December 2026. \href{https://github.com/PerAlexandersson/RealRooted/blob/05a61a81a863dfd199e4d98f57893deedea185cd/RealRooted/CombinatorialExamples/JacobiStirling/Descent/Basic.lean}{Definitions}; \href{https://peralexandersson.github.io/RealRooted/families/jacobi-stirling/}{catalogue}.
+\bibitem{TD} Z. Tang and M. Ding, \emph{A Computer-Assisted Proof of the Gessel--Lin--Zeng Conjecture}, version 1.2.0, 30 November 2026. \href{https://doi.org/10.5281/zenodo.24660096}{doi:10.5281/zenodo.24660096}; \href{https://github.com/Tang1206cc/glz-conjecture-proof}{repository}. Cited as a public claim; not independently audited here.
+\end{thebibliography}
+\end{document}

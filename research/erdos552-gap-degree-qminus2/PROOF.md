@@ -1,0 +1,39 @@
+# Degree-q−2 concentration in the remaining C4 extremal gap
+
+Let q be sufficiently large and even, put n=q²+q−1, k=q+1, and M=q(q+1)²/2. If a simple C4-free graph G on n vertices has e(G)≥M−2q+1, then it has Ω(q^(1/8)) vertices of degree exactly q−2. The implicit lower constant is universal. Moreover all but O(1) degree-q−2 vertices have at least q/3 degree-(q+1) neighbors for which they are the unique missing common-neighbor partner.
+
+## Signed charge and moments
+
+Write z_v=k−d(v), Δ=Σz_v=3q+c, W={z=0}, L={z>0}, R={z<0}, b=|L|, h=|W|, p=|R|, P=Σ_R(−z), Q=Δ+P, and σ=Q−b. The preceding unrestricted bound at u=1 gives c∈{−5,−3} by parity. Its near-equality estimates give P=O(1) and Σz²=O(q). In particular d(v)≥q−O(√q) everywhere. [Draft #276 baseline](https://github.com/derekblair/math-proofs/blob/e040cc354ba0c52330e6513fb33e2ca13eb6590d/research/erdos552-unrestricted-fixed-offset-extremal/PROOF.md)
+
+Let A be adjacency, D mark distinct pairs with zero common neighbors, and put a_v=(Az)_v and r_v=d_L(v). The row degree of D is q z_v+a_v−2. For v∈W, its odd neighborhood induces a matching with an isolated vertex, so a_v≥3. Define η=Σ_W(a_v−3), ρ=Σ_R d_D(v), and χ=Σ_L z_v(z_v−1). The exact column loss is
+`V=χ+Σ_L z_v r_v+Σ_R(−z_v)d_(W∪R)(v)`.
+All these quantities are nonnegative. Counting Σ_(W∪R) a_v by rows and by columns gives
+`V+η+ρ=qΔ−3h−2p=(c+6)q+3c+3+3P+p−3σ`.
+Since V≥χ≥2σ, this gives σ≤3q/5+O(1). It also gives η, V, ρ and e(G[L]) each O(q).
+
+Call w∈W tight if a_w=3. Its unique D-neighbor f(w) is adjacent to w. The identity A²=qI+J−D−diag(z) gives A_(u,f(v))=A_(f(u),v) between tight vertices u,v. For a tight pair u,v partnered to each other, u has no other tight neighbor w. Otherwise applying the identity to v,w gives edge vf(w) and produces C4 u,w,f(w),v,u. The four vertices are distinct by partner uniqueness. Such a u has at most 3+P neighbors in L, at most p neighbors in R, and one tight neighbor, so it has q−O(1) nontight neighbors in W. Those nontight vertices have total count O(q), and any two neighborhoods intersect in at most one vertex. Fixed-size inclusion–exclusion bounds the number of such u by O(1). Every remaining D edge inside W touches a nontight vertex of W, and their total D degrees are ≤2η. Thus u_WW=O(q), writing u_XY for unordered D edges between the indicated layers.
+
+Since ρ=O(q), u_WR=O(q), and also u_LR≤bp=O(q). The local row formula summed over W gives u_LW=h+O(q). Over L it then gives 2u_LL=qQ−h+O(q). In this calculation Σ_L a_v=Σ_L z_v r_v−Σ_R(−z_v)r_v=O(q). Covered pairs in L have unique common neighbor, and Σr_v=qb−σ. Consequently
+`Σ r_v²=qb−σ+b(b−1)−2u_LL=b²−qσ+h+O(q)`.
+
+Define w_v=r_v−3 on W, r_v on L, and r_v−1+z_v on R. Then d_W(v)≤q−w_v for all v. Also Σ(w_v)_+=O(q). On W this follows by summing w_v^+≤a_v−3+Σ_{x∈R,x∼v}(−z_x), on L from 2e(G[L]), and on R from p=O(1). As Σ_W r_v=qb+O(q) and the modification on R contributes only O(q) to the sum of squares, the preceding formula gives
+`Σw_v²=b²−6qb+10h−qσ+O(q)=q²−qσ+σ²+O(q)`.
+Here b=3q−σ+O(1) and h=q²−2q+σ+O(1).
+
+Let J₃ be the number of vertices with z≥3. For v∈W with w_v<0, r_v is one or two. Put t_v=Σ_{x∈L,x∼v}(z_x−1). If r_v=2, w_v²=1≤t_v. If r_v=1, its sole low neighbor has z≥3, and w_v²=4≤t_v+2. Thus the sum of negative squares on W is ≤qσ+2q J₃, since every low degree is at most q. Negative squares on R total O(1). Hence
+`Σ(w_v)_+²≥(q−σ)²−O(q(J₃+1))`.
+
+## Clean full-degree core and reinsertion
+
+Put T=q−σ≥q/3 for sufficiently large q. Fix a constant ℓ large enough that Σ(w_v)_+≤ℓT. Sun's Lemma 5.4 with T as scale implies that if the ℓ largest nonnegative weights sum to S≤T, then their total squared moment over all vertices is at most TS. So the ℓ largest sum to at least T−O(J₃+1), also true if S>T. Choose distinct vertices with these weights, filling any zero padding from L. Deleting this set loses at most ℓ(q+1)−S vertices of W, counting both removed vertices and their neighbors. The remaining graph G₀ has q²+q+1−s' vertices, where s'=ℓ+2. Its full vertices number at least q²−(s'−1)q−O(J₃+1), meeting Sun B.3 with some t'=O(J₃+1).
+
+Sun B.3 is uniform when q≥10^6(s'+t'+1)^8. Indeed with K=s'+t' and D=K², A.4–A.11 and B.2 have scales bounded by that expression. In A.5, A₀≤2(K+1), B₀≤2(K+1)², and D*≤(K+1)² give degree seven. In A.11, a₀≤6(K+1)² and f(a₀)≤42a₀⁴ give degree eight. All other conditions have degree ≤4. Therefore if J₃≤c₀ q^(1/8) for a sufficiently small fixed c₀ and q is large, G₀ lies in a polarity graph P* of order q with s' omitted points. Use the full point subset C of the stated size. Every old polar line has at most K points outside C, from B.2 or by counting the omitted lines and the additional t' points. [Sun, Lemma 5.4, Theorem A.2, Theorem B.3](https://hexagonmath.org/pdf/2611.00176v1)
+
+Reinsert each removed vertex v using the polar lines of its remaining neighbors. These at least q−O(√q) lines meet pairwise outside C by C4-freeness. The bounded-pencil argument of Sun's Lemma 2.5 yields their common point since q−O(√q)>K(K−1)+1. The point is omitted, because an old point already has at least q+1−K neighbor lines indexed in C, whereas no neighbor of v lies in C. The restored points are distinct by the same pencil-size bound and the fact that two neighborhoods share at most one vertex. This restores all edges to old vertices. The even-order polarity graph has at most M edges and minimum degree q, so its restriction to old points has at most M−s'q+binom(s',2) edges. On the other hand G₀ has at least M−s'q−O(1) edges by the original lower count and the bounded maximum degree surplus. Only O(1) edges of that old restriction are missing from G₀. If an edge between restored vertices were absent in the polarity graph, the polarity incidence bijection between their two polar lines gives q−O(√q) distinct old edges between the respective neighbor sets, as in the reinsertion proof of Sun Theorem 1.3. Each such edge would make a C4 in G and so must be missing from G₀. This contradiction restores all edges. The resulting G is contained in P* with two points deleted. In any even-order polarity two absolute points are nonadjacent, and each nonabsolute point has degree q+1. Thus deleting any pair costs at least 2q edges, contradicting e(G)≥M−2q+1.
+
+Finally J₃ counts degree q−2 or below. Only O(1) vertices can have z≥4. Apart from O(1) vertices with r_v≥q/4, each z≥4 vertex has Ω(q) neighbors in W by the minimum-degree bound, and all but at most p of these share no neighbor in R with it, by C4-freeness. The latter neighbors are nontight. Packing their subsets with pairwise intersection at most one in the O(q)-size nontight layer bounds the number of such z≥4 vertices by O(1). For the stronger q−2 property, the exceptional W vertices that are nontight or have f in W∪R number O(q) by u_WW and ρ. The same packing shows that only O(1) z=3 vertices have at least q/4 neighbors in this exceptional set (the neighbor-pair sets of distinct centers are disjoint, so their number is at most the ambient set's pair count divided by binom(ceil(q/4),2)). Exclude also the O(1) centers with at least q/4 low neighbors, using 2e(G[L])=O(q). Any center shares at most one neighbor with each vertex of R by C4-freeness, so at most p further neighbors can have an R neighbor. Every remaining z=3 vertex has at least q/3 tight full neighbors with no R neighbor. It is their sole low neighbor by tightness, hence their partner.
+
+## Verification scope
+
+This is a written analytic implication using the cited polarity-recognition theorem, not a Lean formalization. The Node replay verifies identities, cutoffs and the largest-weight inequality on fixtures; it is not a search for hypothetical extremizers. Neither of the two remaining edge counts is proved impossible, and no priority or finite-order cutoff is claimed.

@@ -2,6 +2,14 @@
 import Mathproofs.Basic
 import Mathproofs.NumberTheory
 import Mathproofs.Combinatorics
+import Mathproofs.Combinatorics.Erdos552FixedOffsetCharge
+import Mathproofs.Combinatorics.Erdos552OneEdgeMoment
+import Mathproofs.Combinatorics.Erdos552TightParity
+import Mathproofs.Combinatorics.Erdos552TightDeletionGap
+import Mathproofs.Combinatorics.Erdos552TopHelperCompression
+import Mathproofs.Combinatorics.Erdos552RichNeighbor
+import Mathproofs.Combinatorics.Erdos552RichIncidence
+import Mathproofs.Combinatorics.Erdos552ExactSubplane
 import Mathproofs.Topology
 import Mathproofs.Dynamics
 
@@ -16,6 +24,7 @@ import SeamC.A363166.Statement
 import SeamC.A401496
 import SeamC.A381494
 import SeamC.A401673
+import MathProofs.PosetSharedMiddle.Main
 import MathProofs.SeamB.C049_A372556
 import MathProofs.SeamB.C042.Solution
 import MathProofs.SeamB.C018.Solution
@@ -29,3 +38,23 @@ import MathProofs.SeamB.C055.Solution
 import MathProofs.SeamB.A186424.Solution
 import MathProofs.SeamB.C085.Solution
 import MathProofs.SeamB.C064.Solution
+
+-- Erdős #902: arc-reversal repairs of vertex-deleted Paley 67 (PR #301)
+import MathProofs.Erdos902.CoverBudget
+import MathProofs.Erdos902.PaleyRepair.PaleyS4
+import MathProofs.Erdos902.PaleyRepair.Main
+-- Erdős–Gyárfás modules of PR #291: parity identification, torus lattice
+-- cycles, cut masks, and the doubling-density proof (Claims cl:excl, cl:main)
+import MathProofs.ErdosGyarfas.CutMasks
+import MathProofs.ErdosGyarfas.ParityIdentification
+import MathProofs.ErdosGyarfas.TorusClosing
+import MathProofs.ErdosGyarfas.TorusHNF
+import MathProofs.ErdosGyarfas.TorusPatch
+import MathProofs.ErdosGyarfas.TorusWrap
+import MathProofs.ErdosGyarfas.Doubling
+-- Nested threshold site frontier of PR #137: exact capsule/site optimum for four domains
+import MathProofs.NestedThreshold
+
+import Mathproofs.JacobiStirling
+
+import Mathproofs.MatrixExponent
