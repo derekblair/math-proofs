@@ -3866,3 +3866,208 @@ The master-merge commit `eb3bda801` (`49070492158` / `49070489145`) and this rec
 - Adds Section `\ref{sec:m43}` ("Mixed hubs at order 43", Theorem `\ref{thm:m43}` = `MixedHub43.false_of_43`, Corollary `\ref{cor:m41}` = `card_le_41_of_mixed`) documenting the non-circular 9-step elimination and all 1,507 orbit/chart certificates (121,263 nodes across 12 generated modules), adds `MixedHubResidualGap41` to Definition `\ref{def:residual}`, extends Theorem `\ref{thm:residual}` with item (13), updates the abstract, Table 1 (status), Table 2 (module map), and Section "What is not proved" to state accurately that order 41 (`MixedHubResidualGap41`) is the sole remaining finite-order residual gap alongside Theorem 5.1.
 - Structural checks passed: balanced braces and environments, 71 `\label`s, 57 `\ref`s, 0 missing references, and all 20 newly cited Lean identifiers verified by Lean `#check`.
 - **PDF status:** `dominic` has no TeX or Tectonic installation and standing rules forbid fresh software installs without owner permission. Therefore `paper.pdf` remains the verified 24-page Tectonic 0.17.0 build from `274d17a59`, sha256 **`a21a8b3b98ff240220aa51cb9d4a0c1bae18e94461d22e35f049f716cbbfe382`**, pending Tectonic regeneration (`SOURCE_DATE_EPOCH=1796860800 tectonic --only-cached --untrusted --keep-logs --outdir <dir> paper.tex`) on a TeX-equipped machine.
+
+
+---
+
+# Part IX: ninth formalization tranche (`math-formalize8r-140`) — Claim M order 41 (`MixedHub41`) and adjacent degree-four hubs for all orders `> 40` (`TwoDegreeFourAdj`) proved unconditionally; `DucoffeDumitruCubic48` eliminated
+
+**Verdict: PARTIAL (headline).** Every finite-order gap case across **all three claims** — **Claim S** (`SingleHubGap`, orders `41`–`46`), **Claim T** (`TwoDegreeFourGap`, nonadjacent hubs at orders `42, 44, 46, 48`, **and** `TwoDegreeFourAdj`, adjacent hubs at orders `42, 44, 46, 48`), and **Claim M** (`MixedHubGap`, orders `41, 43, 45, 47, 49`, completing order `41` via `MixedHub41.false_of_41`) — is now **proved unconditionally in Lean** with kernel-checked certificates. Every finite connected simple graph of diameter at most four and order **`n > 40`** in any of the three profiles is proved unconditionally to contain a `C₄` or a `C₈` (`singleHub_four_or_eight_of_gt_40`, `twoDegreeFour_four_or_eight_of_gt_40_all`, `mixedHub_four_or_eight_of_gt_40`). Moreover, `TwoDegreeFourAdj` eliminates **`DucoffeDumitruCubic48` (Theorem 5.1(3))** completely from all three headline claims (`twoDegreeFourAdjacent_of_dd40`, `twoDegreeFourTheorem_of_dd40`, `allThreeTheorems_of_dd40`). Zero finite-order residual gaps remain; the **sole** remaining unformalized input across all three headline theorems is **`DucoffeDumitruOrder40` (`n ≤ 40`, Theorem 5.1(1))**, plus the committed `paper.pdf` remains the prior 24-page build pending TeX rebuild (§IX.1, §IX.12). No statement or prior theorem signature of Parts I–VIII was changed or weakened (§IX.3).
+
+| Bar item | Result |
+|---|---|
+| Headline S/T/M unconditional | **Not met (strictly reduced to `n ≤ 40`).** All three headline theorems follow from `DucoffeDumitruOrder40` (`n ≤ 40`, Theorem 5.1(1)) **alone** (`allThreeTheorems_of_dd40`), with **zero** finite-order residual gaps and **without** `DucoffeDumitruCubic48` (Theorem 5.1(3) eliminated, §IX.1). |
+| Headline and prior hypotheses not weakened | **Met.** `Statements.lean` has `0` diff lines vs `5a869d199` (all 23 definitions byte-identical); all 60 prior theorem signatures in `Residual.lean` are byte-identical; `TwoDegreeFour42.false_of_42` preserves its exact Prop type (§IX.3). |
+| Largest proved increment | **`MixedHub41`** + **`L2Chart`** (34 new Lean modules: `L2Chart`, `MixedHub41`, `Defs`, `Basic`, `CaseT0`, `CaseA2`, `CaseB3T2`, `CaseT2`, `CaseB3T13`, `CaseT3`, plus 24 generated `Certs*`/`Normalize*` modules — **3,585 orbits / 3,592 certificates, 236,092 nodes, 26 cut pieces**) discharging `MixedHubResidualGap41` and `MixedHubGap`; and **`TwoDegreeFourAdj`** + generalized **`TwoDegreeFour42`** (6 new Lean modules: `TwoDegreeFourAdj`, `Order44`, `Order46`, plus 3 generated zero-cut modules `Certs42`, `Certs44`, `Certs46` — **70 certificates, 11,547 nodes**) discharging adjacent degree-four hubs for all orders `> 40` and eliminating `DucoffeDumitruCubic48` (§IX.2). |
+| Fresh build, pinned toolchain, empty build directory | **Met.** `git archive 0169861f5 lean` with absent `.lake/build` (toolchain `leanprover/lean4:v4.35.0`, Mathlib `56a005855ea17e0b0958f73ec801ae140b0a1679`): `lake build MathProofs.ErdosGyarfas.DiameterFour` built all **2,000 jobs** with exit **`0`** (`29m19.56s`, peak RSS **`4.58 GiB`**, `0` non-module-system warnings). `1,220/1,220` tracked `lean/` files verified blob-identical (§IX.5). |
+| Warnings as errors | **Met.** All **45** added/modified `DiameterFour` Lean files individually passed `lake env lean -DwarningAsError=true` in the fresh export with exit **`0`** and zero output (§IX.6). |
+| No `sorry`, `admit` or `native_decide` | **Met.** Zero matches across all **723** `DiameterFour` files on both forbidden-token scans (`9,932` `decide +kernel` evaluations, §IX.7). |
+| `#print axioms` & constant sweep | **Met.** Only `propext`, `Classical.choice`, and `Quot.sound` across all **723** `DiameterFour` modules (**42,089** constants swept, `axioms=0, opaques=0, unsafe=0, non-standard=0`, §IX.8). |
+| `leanchecker` replay | **Met.** All **723** `DiameterFour` modules replayed via `LeanChecker.replayFromImports` across 4 balanced shards (`elapsed=985s`, peak shard RSS `4.62 GiB`, `total_replayed=723`, `fail=0`); negative control `DoesNotExist` exited **`1`** as intended (§IX.9). |
+| Certificate regeneration | **Met.** `certgen.cpp` (sha256 `99f75fb0…`) compiles cleanly with `g++ -O2 -std=c++17 -Wall -Wextra` (0 warnings) and regenerates all **55** universal modules across all seven `U-*` modes (`U-S41Hex`, `U-S41H`, `U-T42`, `U-M45`, `U-M43`, `U-M41`, `U-TAdj`) with **`0`** byte differences (`~41.5s` total, §IX.4). |
+| CI | **Green** on `0169861f5` (`pull_request` run **`49100294889`**, **`20,292` jobs**, `mathproofs:exe` built cleanly in `1h06m42s`) after fixing `CaseB3T2.orbitsB3T2_edge_mask` from a 23.4 GB `decide +kernel` to a 2.17 GB structural proof; also green on `cfd2c1e07` (`49079190653` / `49079186702`). Master-merge commit `7d6439f59` (`0` diff lines in `DiameterFour`) and this receipt commit follow in GitHub Actions (§IX.11). |
+| Paper (`paper.tex` / `paper.pdf`) | **`paper.tex` updated; `paper.pdf` stale pending TeX rebuild.** `paper.tex` updated to match Lean exactly (`9a91f7d4…`, pure ASCII, `77` labels, `224` refs, `0` missing, all `46` newly cited Lean identifiers `#check`-verified). Committed `paper.pdf` remains the verified 24-page Tectonic 0.17.0 build from `274d17a59`, sha256 `a21a8b3b98ff240220aa51cb9d4a0c1bae18e94461d22e35f049f716cbbfe382` (no TeX/Tectonic installed on `dominic`; fresh installs prohibited without owner permission, §IX.12). |
+
+**Run details**
+- Lane: `math-formalize8r-140` (Antigravity sole writer on `dominic`, 2026-12-13 UTC), worktree `/root/projects/math/math-proofs/worktrees/math-verify-140-agy` on `peter/eg-diameter-four-hubs-20261129` (mirrored to `origin/lane/math-verify-140-wip-20261210`).
+- Start: PR head `5a869d199c0b3fea2cfa5096a1b5d1a747ca96f9` (Part VIII). `origin/master` moved three times during the session and was merged cleanly as unions each time: PR #142 (`d623013f4` → `cfd2c1e07`), PR #138 (`c8d61c150` → `d92472bf0`), and PR #145 (`c27af0180` → `7d6439f59`).
+- Commits on branch since `5a869d199`:
+  - `cfd2c1e07b3d5526bd76c107cca5ffb6b298fbf5`: "Merge origin/master (d623013f4, PR #142) into PR #140 branch"
+  - `1f888404da83505da66e8040bc7fbcd459743bd6`: "Discharge MixedHubResidualGap41 (order 41) and MixedHubGap unconditionally"
+  - `f0f82a9d1aed21a4616c8069eb46a8f501fc407e`: "Eliminate DucoffeDumitruCubic48: prove adjacent degree-four hubs for all orders > 40"
+  - `99c22ac9423d667e7e4c734ebd52f5dad4aef1e8`: "docs(diameter-four): sync paper.tex, READMEs, scope doc, and CONTENTS.md for MixedHub41 and TwoDegreeFourAdj"
+  - `d92472bf092724d12d9ae55aaabfbdb69937dce9`: "Merge origin/master (c8d61c150, PR #138) into PR #140 branch"
+  - `0169861f5c8f4b87f82ca495840140fb3b418abc`: "perf(diameter-four): prove CaseB3T2 orbitsB3T2_edge_mask structurally (23.4 GB -> 2.17 GB)"
+  - `7d6439f59aaf170ed6a0e593c0197ee2a46542bd`: "Merge origin/master (c27af0180, PR #145) into PR #140 branch"
+  - Receipt commit: this commit adding Part IX to `VERIFY-140.md` (changes no Lean file).
+- Dossier integrity: `git diff 5a869d199..7d6439f59 -- research/eg-diameter-four-hubs/ ':!research/eg-diameter-four-hubs/lean-certificate/'` is empty (`0` diff lines).
+- Disk guard: root `/dev/sda1` stayed at `118 GiB` free (above `100 GiB` hard floor); workshop volume `/mnt/HC_Volume_107098187` stayed at `547 GiB` free; all temporary scratch/fresh export directories (`fresh9`, `fresh9b`, `certgen-regen9`, `audit9`, `probe41`, `probe_adj`) deleted. PR remains draft, unmerged, no PR comment posted.
+
+## IX.1 The exact remaining gap
+
+Lean now proves unconditionally in `Residual.lean`:
+- All finite-order gap cases across all three claims:
+  - **S:** `singleHubResidualGap41`, `singleHubResidualGap`, `singleHubGap`, `card_le_40_of_single_hub`, `singleHub_four_or_eight_of_gt_40`;
+  - **T (nonadjacent and adjacent):** `twoDegreeFourResidualGap42`, `twoDegreeFourResidualGap`, `twoDegreeFourGap`, `card_le_40_of_two_degree_four`, `twoDegreeFour_four_or_eight_of_gt_40`, `TwoDegreeFourAdj.card_le_40_of_two_degree_four_adj`, `TwoDegreeFourAdj.twoDegreeFour_four_or_eight_of_gt_40_adj`, `card_le_40_of_two_degree_four_all`, `twoDegreeFour_four_or_eight_of_gt_40_all`;
+  - **M:** `MixedHub41.false_of_41`, `mixedHubResidualGap41`, `mixedHubResidualGap43`, `mixedHubResidualGap`, `mixedHubGap`, `card_le_40_of_mixed`, `mixedHub_four_or_eight_of_gt_40`.
+- Complete elimination of `DucoffeDumitruCubic48` (Theorem 5.1(3)) and reduction of all three headline claims to `DucoffeDumitruOrder40` (`n ≤ 40`) alone:
+  - `singleHubTheorem_of_singleHubSmall : SingleHubSmall → SingleHubTheorem`, `singleHubTheorem_of_dd : DucoffeDumitruOrder40 → SingleHubTheorem`;
+  - `twoDegreeFourAdjacent_of_dd40 : DucoffeDumitruOrder40 → TwoDegreeFourAdjacent`, `twoDegreeFourTheorem_of_dd40 : DucoffeDumitruOrder40 → TwoDegreeFourTheorem`;
+  - `mixedHubTheorem_of_mixedHubSmall : MixedHubSmall → MixedHubTheorem`, `mixedHubTheorem_of_dd : DucoffeDumitruOrder40 → MixedHubTheorem`;
+  - `allThreeTheorems_of_dd40 : DucoffeDumitruOrder40 → SingleHubTheorem ∧ TwoDegreeFourTheorem ∧ MixedHubTheorem`.
+
+The sole remaining unformalized mathematical input across the entire PR is strictly:
+
+| Unproved input | Content | Settled outside Lean by |
+|---|---|---|
+| `DucoffeDumitruOrder40` (`n ≤ 40`, minimum degree `≥ 3`, restricted to S, T, M) | Every nonempty finite simple graph of order `n ≤ 40` and minimum degree at least `3` has a dyadic cycle | Ducoffe–Dumitru Theorem 5.1(1) (arXiv:2609.28594v1, external SAT-modulo-symmetries computation; cannot be discharged by `{C₄, C₈}`-freeness alone because e.g. the 28-vertex Coxeter graph is cubic, diameter 4, and `{C₄, C₈}`-free, requiring a `C₁₆`) |
+
+Zero finite-order residual enumeration propositions remain unformalized, and `DucoffeDumitruCubic48` (Theorem 5.1(3)) is no longer needed.
+
+## IX.2 What is new in Lean (`5a869d199..7d6439f59`, `DiameterFour` delta)
+
+Total `DiameterFour` Lean files increased from `683` at Part VIII to **`723`** (`+40` new modules: `1` `L2Chart` + `33` `MixedHub41` + `6` `TwoDegreeFourAdj`, plus `5` updated modules):
+
+| Module(s) | Content |
+|---|---|
+| `L2Chart.lean` (1,659 lines) | Shared parameterized layer-two-edge (`horiz₂ = 2, b₂ = b₃ = 0`) chart builder and labelling for both isomorphism types of the 20-vertex radius-three ball: sibling L2 edge `(4, 5)` (`mode = false`, `256`-element automorphism group `l2Aut false`) and cross-branch L2 edge `(4, 6)` (`mode = true`, `64`-element automorphism group `l2Aut true`), with rim-fold geometry and distance lemmas. |
+| `MixedHub41/Defs.lean`, `Basic.lean` | Order-41 mixed-hub infrastructure: `Hyp`, `IsW`, `IsWEdgeRoot`, `exists_w_edge`, `identity`, `no_b3_eq_2_of_wedge`, `no_t1_b3_eq_0`, disjoint-fold and branch-coverage lemmas for tree, merged-tree, and L2 charts. |
+| `MixedHub41/CaseT0.lean`, `CertsT0_M.lean`, `CertsT0_M22a.lean`, `CertsT0_M22b.lean`, `CertsT0_T.lean`, `NormalizeT0.lean` | Step 1 (`Hyp.no_t0`): `16` universal merged charts (`81,377` nodes, `16` cut pieces) + `66` full-tree orbits (`3` `1+1+1` + `10` `2+1+0` + `53` `2h+1f`; `8,100` nodes). |
+| `MixedHub41/CaseA2.lean`, `CertsA2.lean`, `NormalizeA2.lean` | Step 3 (`Hyp.no_a2`, built on `L2Chart`): `100` orbits (`1` `t = 1` + `3` `t = 2` + `96` `t = 3`, 4 chunks; `13,904` nodes). |
+| `MixedHub41/CaseB3T2.lean`, `CertsB3T2_Cut.lean`, `CertsB3T2.lean`, `NormalizeB3T2.lean` | Step 4a (`Hyp.no_b3_eq_1_t2`): `102` orbits covered by `109` specs (`2` cut-piece specs with `10` cut pieces + `107` uncut specs across 6 chunks; `53,893` nodes). Commit `0169861f5` proved `orbitsB3T2_edge_mask` structurally via `mRimMask_of_mem_E` instead of a 22,440-way `decide +kernel`, cutting `CaseB3T2.lean` peak RSS from `23.4 GB` (`198.6s`) to `2.17 GB` (`5.36s`). |
+| `MixedHub41/CaseT2.lean`, `CertsT2_Base.lean`, `CertsT2_Real.lean`, `CertsT2.lean`, `NormalizeT2_A.lean`, `NormalizeT2_B.lean` | Step 4b (`Hyp.no_b3_eq_0_t2`): `760` orbits (`554` base + `206` real across 21 chunks; `22,671` nodes). |
+| `MixedHub41/CaseB3T13.lean`, `CertsB3T13.lean`, `NormalizeB3T13.lean` | Steps 5b & 6 (`Hyp.no_b3_eq_1_t1`, `Hyp.no_b3_eq_1_t3_of_wedge`): `2` `t = 1` charts + `60` `t = 3` orbits across 3 chunks (`7,973` nodes). |
+| `MixedHub41/CaseT3.lean`, `CertsT3_Base.lean`, `CertsT3_00.lean`, `CertsT3_01.lean`, `CertsT3.lean`, `NormalizeT3_A.lean`, `NormalizeT3_B.lean`, `NormalizeT3_C.lean` | Step 7 (`Hyp.no_b3_eq_0_t3`): `2,479` orbits (`2,046` base + `433` real across 66 chunks; `48,174` nodes). |
+| `MixedHub41.lean` | Non-circular 8-step DAG assembly proving `MixedHub41.false_of_41`. Total: **3,585 orbits (3,592 certificates, 26 cut pieces), 236,092 nodes** across 24 generated modules (`15` `Certs*`, `9` `Normalize*`). |
+| `TwoDegreeFour42/{Basic,CaseNot0Tree}.lean`, `TwoDegreeFour42.lean`, `TwoDegreeFourAdj/Certs42.lean` | Drops `¬G.Adj h k` from `TwoDegreeFour42.Hyp`, adds the adjacent-hub `|W| ≥ 19, |S'| ≤ 12` branch in `exists_far_two_nbrs`, dispatches adjacent `t = 2` hubs `(18, 19)` and `(18, 20)` to `Certs42.ref_42_19`/`ref_42_20` (`2` one-node certs), and exports `TwoDegreeFour42.false_of_42_any` while preserving `TwoDegreeFour42.false_of_42`. |
+| `TwoDegreeFourAdj/Order44.lean`, `Certs44.lean` | Proves `TwoDegreeFourAdj.false_of_44`: `t = 0` via `Hyp44.false_of_a1` + `1` universal hub-independent certificate `Certs44.ref_44_t0` (`411` nodes), `exists_far_two_nbrs` (`|W| ≥ 21, |S| ≤ 12`), and pure analytical `t = 1` and `t = 2` contradictions. |
+| `TwoDegreeFourAdj/Order46.lean`, `Certs46.lean` | Proves `TwoDegreeFourAdj.false_of_46`: `TwoHubs.false_of_sub_two` + same-cone hubs (`1` diff-branch cert + `13` direct + `40` extended same-branch certs) + different-cone fork (`1` `ref_46_fork_24` + `12` `refuted_fork_ext`) = `67` zero-cut certs (`11,134` nodes). |
+| `TwoDegreeFourAdj.lean` | Combines `TwoHubs.false_of_top_order` (order 48), `false_of_46`, `false_of_44`, and `TwoDegreeFour42.false_of_42_any` → `card_le_40_of_two_degree_four_adj` and `twoDegreeFour_four_or_eight_of_gt_40_adj` (**70 zero-cut certificates, 11,547 nodes** across 3 generated modules). |
+| `Residual.lean`, `DiameterFour.lean` | Appends 13 new theorems (`card_le_40_of_mixed`, `mixedHub_four_or_eight_of_gt_40`, `mixedHubResidualGap41`, `mixedHubResidualGap43`, `mixedHubResidualGap`, `mixedHubGap`, `mixedHubTheorem_of_mixedHubSmall`, `mixedHubTheorem_of_dd`, `card_le_40_of_two_degree_four_all`, `twoDegreeFour_four_or_eight_of_gt_40_all`, `twoDegreeFourAdjacent_of_dd40`, `twoDegreeFourTheorem_of_dd40`, `allThreeTheorems_of_dd40`) and updates umbrella docstring. |
+
+## IX.3 Statement fidelity
+
+Comparison between `5a869d199` (Part VIII head) and `7d6439f59` / `0169861f5`:
+- `Statements.lean`: `git diff 5a869d199..HEAD -- lean/MathProofs/ErdosGyarfas/DiameterFour/Statements.lean` is empty (`0` diff lines; all 23 definitions byte-for-byte identical).
+- `Residual.lean`: Python theorem-signature extractor reports `Residual old=60 new=73 removed=[] changed=[]` (all 60 prior theorem signatures byte-for-byte identical; 13 theorems added).
+- `TwoDegreeFour42.false_of_42`: exact same Prop type (`hnadj` prefixed `_hnadj` for unused-variable hygiene, delegating to `false_of_42_any`).
+- All 15 universe-0 bridge `example`s in `AxiomAudit9.lean` (including all three Part I bridges `singleHubTheorem_of`, `twoDegreeFourTheorem_of`, `mixedHubTheorem_of`, all three unconditional gap proofs `singleHubGap`, `twoDegreeFourGap`, `mixedHubGap`, and `allThreeTheorems_of_dd40`) type-check cleanly. All 46 Lean identifiers newly cited in `paper.tex` were `#check`ed in Lean (exit `0`).
+
+## IX.4 Certificates and byte-for-byte reproduction
+
+The generator `research/eg-diameter-four-hubs/lean-certificate/certgen.cpp` (sha256 `99f75fb029709bb873880209923ab7e3576a43c3d336766cbd11c0f8162ea0ec`) compiles cleanly with `g++ -O2 -std=c++17 -Wall -Wextra` (exit `0`, `0` warnings). All seven universal modes (`U-S41Hex`, `U-S41H`, `U-T42`, `U-M45`, `U-M43`, `U-M41`, `U-TAdj`) were regenerated from scratch into a temporary directory and diffed byte-for-byte (`diff -u`) against all **55** committed universal generated files:
+
+```text
+=== U-S41Hex ===  (elapsed=0.16s)
+U-S41Hex 11-12: bulk=58 nodes, p22=189 nodes
+U-S41Hex 17-19: bulk=106, p21=14552, p34=18301 nodes
+=== U-S41H ===    (elapsed=0.02s)
+U-S41H: total 5974 nodes across 49 orbits (2 files)
+=== U-T42 ===     (elapsed=0.18s)
+U-T42 GRAND TOTAL: 38463 nodes
+=== U-M45 ===     (elapsed=0.13s)
+U-M45 total: 10894 nodes
+=== U-M43 ===     (elapsed=10.79s)
+U-M43 GRAND TOTAL: 121263 nodes
+=== U-M41 ===     (elapsed=29.70s)
+U-M41 step1a (t=0,b3=1): 16 certs, 81377 nodes
+U-M41 step1b (t=0,b3=0): 3 111 + 10 210 + 53 2h1f, 8100 nodes
+U-M41 step3 (a2=1): 1 t1 + 3 t2 + 96 t3 (4 chunks), 13904 nodes
+U-M41 step4a (b3=1,t=2): 102 orbs (2 cut + 107 uncut, 6 chunks), 53893 nodes
+U-M41 step4b (b3=0,t=2): 760 total (554 base + 206 real, 21 chunks), 22671 nodes
+U-M41 step5b+6 (b3=1,t1+t3): 2 t1 + 60 t3 (3 chunks), 7973 nodes
+U-M41 step7 (b3=0,t=3): 2479 total (2046 base + 433 real, 66 chunks), 48174 nodes
+U-M41 GRAND TOTAL: 236092 nodes
+=== U-TAdj ===    (elapsed=0.47s)
+U-TAdj 42: 2 certs, 2 nodes
+U-TAdj 44: 1 universal cert, 411 nodes
+U-TAdj 46: 1 diff + 13 direct + 40 ext (4 chunks) + 13 fork, 11134 nodes
+U-TAdj GRAND TOTAL: 11547 nodes
+REGEN_SUMMARY: total_files=55 total_diffs=0
+```
+
+Across all of `DiameterFour` there are now **633** generated modules (`578` legacy per-row + `55` universal `U-*`) and **9,932** `decide +kernel` evaluations.
+
+## IX.5 Fresh build (pinned toolchain, empty build directory)
+
+A clean export of `lean/` was extracted with `git archive 0169861f5 lean` into `/root/projects/math/scratch/verify-140-cache/fresh9b/lean` (prebuilt pinned `.lake/packages` hardlinked via `cp -al`, `.lake/build` confirmed absent via `test ! -e`; toolchain `leanprover/lean4:v4.35.0`, Mathlib `56a005855ea17e0b0958f73ec801ae140b0a1679`):
+- Blob verification: `FRESH_EXPORT_BLOB_MATCH=OK files=1220 mismatches=0`.
+- Clean build: `/usr/bin/time -v nice -n 10 taskset -c 0-7 lake build MathProofs.ErdosGyarfas.DiameterFour` → **`Build completed successfully (2000 jobs)`**, exit **`0`**, wall **`29:19.56`**, peak RSS **`4,799,540 KB`** (`4.58 GiB`), **`ZERO non-module-system warnings`** across all 723 modules.
+- After merging `origin/master` (`c27af0180`, PR #145) into `7d6439f59`, `git diff 0169861f5 -- lean/MathProofs/ErdosGyarfas/DiameterFour lean/MathProofs/ErdosGyarfas/DiameterFour.lean` was `0` lines and `lake build MathProofs.ErdosGyarfas.DiameterFour` exited `0` (`2,000 jobs`).
+
+## IX.6 Warnings as errors
+
+All **45** added or modified `DiameterFour` Lean files between `5a869d199` and `0169861f5` (`L2Chart.lean`, `MixedHub41.lean`, all 32 `MixedHub41/*.lean`, `TwoDegreeFourAdj.lean`, all 5 `TwoDegreeFourAdj/*.lean`, `TwoDegreeFour42.lean`, `TwoDegreeFour42/{Basic,CaseNot0Tree}.lean`, `Residual.lean`, and `DiameterFour.lean`) were individually elaborated in the fresh export with `lake env lean -DwarningAsError=true <file>`: **all 45 exited `0` with zero output** (`ALL_WERROR_PASSED count=45`).
+
+## IX.7 Forbidden-token scan
+
+On all **723** `.lean` files of `DiameterFour` in the fresh export (`0169861f5`):
+
+```sh
+grep -nwE "sorry|admit|native_decide|axiom|implemented_by|extern|unsafe|opaque|partial|elab|syntax|run_cmd|initialize|debug" <723 files>
+grep -nE "sorryAx|ofReduceBool|skipKernelTC|set_option|Lean\.Elab|Lean\.Meta|@\[" <723 files>
+```
+
+**Both scans returned zero matches** (`scan1_exit=123, scan2_exit=123`).
+
+## IX.8 `#print axioms` and the 723-module constant sweep
+
+`AxiomAudit9.lean` was run in the fresh export (`0169861f5`; `lake env lean AxiomAudit9.lean`, exit **`0`**, `wall=2.96 s maxrss=2238748 KB`):
+- `#print axioms` on `radius_three`, `singleHubGap`, `twoDegreeFourGap`, `mixedHubGap`, `MixedHub41.false_of_41`, `card_le_40_of_mixed`, `mixedHub_four_or_eight_of_gt_40`, `TwoDegreeFour42.false_of_42_any`, `TwoDegreeFourAdj.false_of_44`, `TwoDegreeFourAdj.false_of_46`, `TwoDegreeFourAdj.card_le_40_of_two_degree_four_adj`, `TwoDegreeFourAdj.twoDegreeFour_four_or_eight_of_gt_40_adj`, `card_le_40_of_two_degree_four_all`, `twoDegreeFour_four_or_eight_of_gt_40_all`, `singleHubTheorem_of_dd`, `twoDegreeFourAdjacent_of_dd40`, `twoDegreeFourTheorem_of_dd40`, `mixedHubTheorem_of_dd`, and `allThreeTheorems_of_dd40` all report strictly:
+  `depends on axioms: [propext, Classical.choice, Quot.sound]`.
+- Full constant sweep via `Lean.collectAxioms` across all **723** `DiameterFour` modules:
+
+```text
+modules swept: 723; total constants swept: 42089; axioms=0, opaques=0, unsafe=0, partial=2 [MathProofs.ErdosGyarfas.DiameterFour.Completion.mentions._unsafe_rec, MathProofs.ErdosGyarfas.DiameterFour.SingleHub42F.rimSource._unsafe_rec]; axiom union = [Quot.sound, Classical.choice, propext]; non-standard = 0 []
+```
+
+## IX.9 `leanchecker` replay
+
+`CheckAll9_shard0.lean` through `CheckAll9_shard3.lean` (round-robin balanced: `181`, `181`, `181`, `180` modules, partitioning all **723** `DiameterFour` modules) executed `LeanChecker.replayFromImports` in the fresh export (`0169861f5`):
+
+```text
+SHARD 0 OK: replayed=181 (shard0 wall=885.57 s maxrss=4630572 KB, SHARD_0_RC=0)
+SHARD 1 OK: replayed=181 (shard1 wall=984.98 s maxrss=4373092 KB, SHARD_1_RC=0)
+SHARD 2 OK: replayed=181 (shard2 wall=717.44 s maxrss=3297700 KB, SHARD_2_RC=0)
+SHARD 3 OK: replayed=180 (shard3 wall=969.18 s maxrss=4840156 KB, SHARD_3_RC=0)
+leanchecker_elapsed=985s ALL_723_LEANCHECKER_REPLAY=OK
+```
+
+Negative control `CheckMissing9.lean` (`MathProofs.ErdosGyarfas.DiameterFour.DoesNotExist`) exited **`1`** as intended (`object file ... DoesNotExist.olean ... does not exist`).
+
+## IX.10 Commands
+
+| Step | Command | Exit |
+|---|---|---:|
+| Generator build & 7-mode universal regeneration | `g++ -O2 -std=c++17 -Wall -Wextra certgen.cpp`, then `U-S41Hex`, `U-S41H`, `U-T42`, `U-M45`, `U-M43`, `U-M41`, `U-TAdj` + `diff -u` | 0; 0 diffs across all 55 files (`~41.5s`) |
+| Statement & theorem fidelity (`5a869d199` vs `0169861f5`) | `git diff` on `Statements.lean` + Python extractor on `Residual.lean` | 0; 23/23 defs + 60/60 theorems identical; 13 theorems added |
+| Dossier unchanged check | `git diff 5a869d199..7d6439f59 -- research/eg-diameter-four-hubs/ ':!…/lean-certificate/'` | 0; 0 diff lines |
+| Fresh export & blob verification | `git archive 0169861f5 lean`, 1,220 `git hash-object` checks | 0; 1,220/1,220 match |
+| Fresh build (empty `.lake/build`) | `nice -n 10 taskset -c 0-7 lake build MathProofs.ErdosGyarfas.DiameterFour` | 0 (`2,000` jobs, `29m19.56s`, `4.58 GiB` peak RSS, `0` non-module-system warnings) |
+| Warnings as errors | `lake env lean -DwarningAsError=true` on all 45 added/modified files | 0; no output |
+| Forbidden-token scans | Both `grep` scans of §IX.7 on all 723 `DiameterFour` files | no matches (`exit=123`) |
+| Axiom audit & 723-module sweep | `lake env lean AxiomAudit9.lean` | 0 (`42,089` constants, `non-standard = 0`) |
+| Paper structural & identifier check | Python ASCII/brace/env/label/ref check + Lean `#check` of all 46 newly cited identifiers | 0 (`77` labels, `224` refs, `0` missing; all 46 checked) |
+| Exact kernel replay | `CheckAll9_shard0..3.lean` (`LeanChecker.replayFromImports` on all 723 modules) | 0 (`total_replayed=723`, `fail=0`, `985s`) |
+| Replay negative control | `lake env lean CheckMissing9.lean` | 1, as intended |
+
+## IX.11 CI
+
+The workflow is "Lean Action CI" (`leanprover/lean-action@v1`), building the full repository default target `mathproofs:exe`:
+
+| Head | Event | Run | Result | Created → updated (UTC) |
+|---|---|---|---|---|
+| `cfd2c1e07` | push | 49079186702 | success | 2026-12-13 06:56:22 → 06:59:15 |
+| `cfd2c1e07` | pull_request | 49079190653 | success | 2026-12-13 06:56:25 → 06:59:40 |
+| `f0f82a9d1` | push | 49090552978 | failure (runner OOM on `CaseB3T2` 23.4 GB `decide +kernel`, fixed in `0169861f5`) | 2026-12-13 09:04:26 → 10:33:35 |
+| `d92472bf0` | pull_request | 49091278390 | failure (same `CaseB3T2` runner OOM, fixed in `0169861f5`) | 2026-12-13 09:12:06 → 10:52:15 |
+| `0169861f5` | pull_request | 49100294889 | **success** (`20,292` jobs, `mathproofs:exe` built cleanly) | 2026-12-13 10:49:08 → 11:55:50 |
+
+The `push` run on `0169861f5` (`49100291467`), the PR #145 master-merge commit `7d6439f59`, and this receipt commit follow in GitHub Actions.
+
+## IX.12 Paper
+
+`preprints/erdos-gyarfas-diameter-four-hubs-December-10-2026/paper.tex` (sha256 `9a91f7d434e3d632c6cf3b611068ee2cfec9f4058dbab2bc7b08533396694f71`) has been updated to match the exact tranche-8r Lean formalization:
+- Adds Section `\ref{sec:m41}` ("Mixed hubs at order 41", Theorem `\ref{thm:m41}` = `MixedHub41.false_of_41`, Corollary `\ref{cor:m40}` = `card_le_40_of_mixed`, `mixedHub_four_or_eight_of_gt_40`, `mixedHubGap`) and Section `\ref{sec:tadj}` ("Adjacent degree-four hubs at orders above 40", Theorem `\ref{thm:tadj}` = `TwoDegreeFourAdj.card_le_40_of_two_degree_four_adj`, Corollary `\ref{cor:tadj}` = `card_le_40_of_two_degree_four_all`, `twoDegreeFourAdjacent_of_dd40`); extends Theorem `\ref{thm:residual}` with items (14)–(15); updates the abstract, Table 1 (status), Table 2 (module map), and Section "What is not proved" to state accurately that every finite-order gap across S, T (adjacent and nonadjacent), and M is proved unconditionally in Lean and that `DucoffeDumitruOrder40` (`n ≤ 40`, Theorem 5.1(1)) is the sole remaining unformalized input.
+- Structural checks passed: pure ASCII (`0` non-ASCII lines), balanced braces and environments, `77` `\label`s, `224` `\ref`s, `0` missing references, and all `46` newly cited Lean identifiers verified by Lean `#check`.
+- **PDF status:** `dominic` has no TeX or Tectonic installation and standing rules forbid fresh software installs without owner permission. Therefore `paper.pdf` was **not** regenerated on `dominic`; the committed `paper.pdf` remains the verified **24-page** Tectonic 0.17.0 build from `274d17a59` (through `SingleHub42`), `184,501` bytes, sha256 **`a21a8b3b98ff240220aa51cb9d4a0c1bae18e94461d22e35f049f716cbbfe382`**, pending Tectonic regeneration (`SOURCE_DATE_EPOCH=1796860800 tectonic --only-cached --untrusted --keep-logs --outdir <dir> paper.tex`) on a TeX-equipped host.
