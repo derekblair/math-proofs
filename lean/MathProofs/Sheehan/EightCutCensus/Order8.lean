@@ -20,21 +20,21 @@ set_option maxHeartbeats 6000000
 private def tree8_000 : Search :=
   .excess 0
 
-theorem part8_000 (s : Shore V E) :
+private theorem part8_000 (s : Shore V E) :
     Safe s 8 [(0,2),(0,3),(0,4)] [(0,5),(0,6),(1,3),(1,4),(1,5),(1,6),(1,7),(2,4),(2,5),(2,6),(2,7),(3,5),(3,6),(3,7),(4,6),(4,7),(5,7)] 1 :=
   check_sound s (tree := tree8_000) (by decide +kernel)
 
 private def tree8_001 : Search :=
   .excess 0
 
-theorem part8_001 (s : Shore V E) :
+private theorem part8_001 (s : Shore V E) :
     Safe s 8 [(0,2),(0,3),(0,5)] [(0,6),(1,3),(1,4),(1,5),(1,6),(1,7),(2,4),(2,5),(2,6),(2,7),(3,5),(3,6),(3,7),(4,6),(4,7),(5,7)] 1 :=
   check_sound s (tree := tree8_001) (by decide +kernel)
 
 private def tree8_002 : Search :=
   .excess 0
 
-theorem part8_002 (s : Shore V E) :
+private theorem part8_002 (s : Shore V E) :
     Safe s 8 [(0,2),(0,3),(0,6)] [(1,3),(1,4),(1,5),(1,6),(1,7),(2,4),(2,5),(2,6),(2,7),(3,5),(3,6),(3,7),(4,6),(4,7),(5,7)] 1 :=
   check_sound s (tree := tree8_002) (by decide +kernel)
 
@@ -81,7 +81,7 @@ private def tree8_003 : Search :=
   (.improve 11)
   (.short))))))))))))))
 
-theorem part8_003 (s : Shore V E) :
+private theorem part8_003 (s : Shore V E) :
     Safe s 8 [(0,2),(0,3),(1,3)] [(1,4),(1,5),(1,6),(1,7),(2,4),(2,5),(2,6),(2,7),(3,5),(3,6),(3,7),(4,6),(4,7),(5,7)] 1 :=
   check_sound s (tree := tree8_003) (by decide +kernel)
 
@@ -89,7 +89,7 @@ private def tree8_004 : Search :=
   .finish ⟨![6,6,7,7,2,3,4,5],[(0,[]),(2,[]),(4,[0,3]),(6,[1,5])],1,[(15,⟨0,1,4,6,.single ⟨true,[(0,[3]),(2,[1,0,7,6,5])]⟩⟩),
     (30,⟨0,1,4,6,.single ⟨true,[(0,[3]),(2,[1,0,7,6,5])]⟩⟩)]⟩
 
-theorem part8_004 (s : Shore V E) :
+private theorem part8_004 (s : Shore V E) :
     Safe s 8 [(0,2),(0,3),(1,4),(1,5)] [(1,6),(1,7),(2,4),(2,5),(2,6),(2,7),(3,5),(3,6),(3,7),(4,6),(4,7),(5,7)] 0 :=
   check_sound s (tree := tree8_004) (by decide +kernel)
 
@@ -142,7 +142,7 @@ private def tree8_005 : Search :=
     (30,⟨0,1,4,6,.single ⟨true,[(0,[3]),(2,[0,7,6,5,4])]⟩⟩)]⟩)
   (.short))))))))))))
 
-theorem part8_005 (s : Shore V E) :
+private theorem part8_005 (s : Shore V E) :
     Safe s 8 [(0,2),(0,3),(1,4)] [(1,6),(1,7),(2,4),(2,5),(2,6),(2,7),(3,5),(3,6),(3,7),(4,6),(4,7),(5,7)] 1 :=
   check_sound s (tree := tree8_005) (by decide +kernel)
 
@@ -198,7 +198,7 @@ private def tree8_006 : Search :=
     (32,⟨1,5,0,4,.single ⟨false,[(0,[0,2,1,5,4]),(2,[6])]⟩⟩)]⟩)
   (.short))))))))))))
 
-theorem part8_006 (s : Shore V E) :
+private theorem part8_006 (s : Shore V E) :
     Safe s 8 [(0,2),(0,3),(1,5)] [(1,6),(1,7),(2,4),(2,5),(2,6),(2,7),(3,5),(3,6),(3,7),(4,6),(4,7),(5,7)] 1 :=
   check_sound s (tree := tree8_006) (by decide +kernel)
 
@@ -248,7 +248,7 @@ private def tree8_007 : Search :=
     (32,⟨1,5,0,4,.single ⟨false,[(0,[4]),(2,[1,2,0,7,5])]⟩⟩)]⟩)
   (.short)))))))))))
 
-theorem part8_007 (s : Shore V E) :
+private theorem part8_007 (s : Shore V E) :
     Safe s 8 [(0,2),(0,3),(1,6)] [(1,7),(2,4),(2,5),(2,6),(2,7),(3,5),(3,6),(3,7),(4,6),(4,7),(5,7)] 1 :=
   check_sound s (tree := tree8_007) (by decide +kernel)
 
@@ -291,7 +291,7 @@ private def tree8_008 : Search :=
     (32,⟨1,5,0,4,.single ⟨true,[(0,[0,3,4]),(2,[7,5,6])]⟩⟩)]⟩)
   (.short))))))))))
 
-theorem part8_008 (s : Shore V E) :
+private theorem part8_008 (s : Shore V E) :
     Safe s 8 [(0,2),(0,3),(1,7)] [(2,4),(2,5),(2,6),(2,7),(3,5),(3,6),(3,7),(4,6),(4,7),(5,7)] 1 :=
   check_sound s (tree := tree8_008) (by decide +kernel)
 
@@ -326,7 +326,7 @@ private def tree8_009 : Search :=
     (30,⟨0,1,4,6,.single ⟨true,[(0,[2,0,7,6,5,4]),(2,[])]⟩⟩)]⟩)
   (.short)))))))))
 
-theorem part8_009 (s : Shore V E) :
+private theorem part8_009 (s : Shore V E) :
     Safe s 8 [(0,2),(0,3),(2,4)] [(2,5),(2,6),(2,7),(3,5),(3,6),(3,7),(4,6),(4,7),(5,7)] 1 :=
   check_sound s (tree := tree8_009) (by decide +kernel)
 
@@ -364,7 +364,7 @@ private def tree8_010 : Search :=
     (8,⟨2,3,0,4,.single ⟨false,[(0,[0,1,2,5,4]),(2,[6])]⟩⟩)]⟩)
   (.short))))))))
 
-theorem part8_010 (s : Shore V E) :
+private theorem part8_010 (s : Shore V E) :
     Safe s 8 [(0,2),(0,3),(2,5)] [(2,6),(2,7),(3,5),(3,6),(3,7),(4,6),(4,7),(5,7)] 1 :=
   check_sound s (tree := tree8_010) (by decide +kernel)
 
@@ -395,7 +395,7 @@ private def tree8_011 : Search :=
     (8,⟨2,3,0,4,.single ⟨true,[(0,[]),(2,[3,0,2,6,7,5])]⟩⟩)]⟩)
   (.short)))))))
 
-theorem part8_011 (s : Shore V E) :
+private theorem part8_011 (s : Shore V E) :
     Safe s 8 [(0,2),(0,3),(2,6)] [(2,7),(3,5),(3,6),(3,7),(4,6),(4,7),(5,7)] 1 :=
   check_sound s (tree := tree8_011) (by decide +kernel)
 
@@ -419,7 +419,7 @@ private def tree8_012 : Search :=
   (.improve 10)
   (.short))))))
 
-theorem part8_012 (s : Shore V E) :
+private theorem part8_012 (s : Shore V E) :
     Safe s 8 [(0,2),(0,3),(2,7)] [(3,5),(3,6),(3,7),(4,6),(4,7),(5,7)] 1 :=
   check_sound s (tree := tree8_012) (by decide +kernel)
 
@@ -498,21 +498,21 @@ private def tree8_013 : Search :=
   (.short))
   (.short)))))
 
-theorem part8_013 (s : Shore V E) :
+private theorem part8_013 (s : Shore V E) :
     Safe s 8 [(0,2),(0,3)] [(3,5),(3,6),(3,7),(4,6),(4,7),(5,7)] 2 :=
   check_sound s (tree := tree8_013) (by decide +kernel)
 
 private def tree8_014 : Search :=
   .excess 0
 
-theorem part8_014 (s : Shore V E) :
+private theorem part8_014 (s : Shore V E) :
     Safe s 8 [(0,2),(0,4),(0,5)] [(0,6),(1,3),(1,4),(1,5),(1,6),(1,7),(2,4),(2,5),(2,6),(2,7),(3,5),(3,6),(3,7),(4,6),(4,7),(5,7)] 1 :=
   check_sound s (tree := tree8_014) (by decide +kernel)
 
 private def tree8_015 : Search :=
   .excess 0
 
-theorem part8_015 (s : Shore V E) :
+private theorem part8_015 (s : Shore V E) :
     Safe s 8 [(0,2),(0,4),(0,6)] [(1,3),(1,4),(1,5),(1,6),(1,7),(2,4),(2,5),(2,6),(2,7),(3,5),(3,6),(3,7),(4,6),(4,7),(5,7)] 1 :=
   check_sound s (tree := tree8_015) (by decide +kernel)
 
@@ -570,7 +570,7 @@ private def tree8_016 : Search :=
     (30,⟨0,1,4,6,.single ⟨true,[(0,[0,7,6,5,4]),(2,[3])]⟩⟩)]⟩)
   (.short))))))))))))))
 
-theorem part8_016 (s : Shore V E) :
+private theorem part8_016 (s : Shore V E) :
     Safe s 8 [(0,2),(0,4),(1,3)] [(1,4),(1,5),(1,6),(1,7),(2,4),(2,5),(2,6),(2,7),(3,5),(3,6),(3,7),(4,6),(4,7),(5,7)] 1 :=
   check_sound s (tree := tree8_016) (by decide +kernel)
 
@@ -616,7 +616,7 @@ private def tree8_017 : Search :=
     (30,⟨0,1,4,6,.single ⟨true,[(0,[4,5,6,7,0,2]),(2,[])]⟩⟩)]⟩)
   (.short)))))))))))))
 
-theorem part8_017 (s : Shore V E) :
+private theorem part8_017 (s : Shore V E) :
     Safe s 8 [(0,2),(0,4),(1,4)] [(1,5),(1,6),(1,7),(2,4),(2,5),(2,6),(2,7),(3,5),(3,6),(3,7),(4,6),(4,7),(5,7)] 1 :=
   check_sound s (tree := tree8_017) (by decide +kernel)
 
@@ -669,7 +669,7 @@ private def tree8_018 : Search :=
     (30,⟨0,1,4,6,.single ⟨true,[(0,[5,4,3,2,0,7]),(2,[])]⟩⟩)]⟩)
   (.short))))))))))))
 
-theorem part8_018 (s : Shore V E) :
+private theorem part8_018 (s : Shore V E) :
     Safe s 8 [(0,2),(0,4),(1,5)] [(1,6),(1,7),(2,4),(2,5),(2,6),(2,7),(3,5),(3,6),(3,7),(4,6),(4,7),(5,7)] 1 :=
   check_sound s (tree := tree8_018) (by decide +kernel)
 
@@ -715,7 +715,7 @@ private def tree8_019 : Search :=
     (30,⟨0,1,4,6,.single ⟨true,[(0,[6]),(2,[4,3,2,0,7])]⟩⟩)]⟩)
   (.short)))))))))))
 
-theorem part8_019 (s : Shore V E) :
+private theorem part8_019 (s : Shore V E) :
     Safe s 8 [(0,2),(0,4),(1,6)] [(1,7),(2,4),(2,5),(2,6),(2,7),(3,5),(3,6),(3,7),(4,6),(4,7),(5,7)] 1 :=
   check_sound s (tree := tree8_019) (by decide +kernel)
 
@@ -756,7 +756,7 @@ private def tree8_020 : Search :=
     (30,⟨0,1,4,6,.single ⟨true,[(0,[7,0,2,3,4,5]),(2,[])]⟩⟩)]⟩)
   (.short))))))))))
 
-theorem part8_020 (s : Shore V E) :
+private theorem part8_020 (s : Shore V E) :
     Safe s 8 [(0,2),(0,4),(1,7)] [(2,4),(2,5),(2,6),(2,7),(3,5),(3,6),(3,7),(4,6),(4,7),(5,7)] 1 :=
   check_sound s (tree := tree8_020) (by decide +kernel)
 
@@ -781,7 +781,7 @@ private def tree8_021 : Search :=
   (.closed [0,2,4])
   (.short)))))))))
 
-theorem part8_021 (s : Shore V E) :
+private theorem part8_021 (s : Shore V E) :
     Safe s 8 [(0,2),(0,4),(2,4)] [(2,5),(2,6),(2,7),(3,5),(3,6),(3,7),(4,6),(4,7),(5,7)] 1 :=
   check_sound s (tree := tree8_021) (by decide +kernel)
 
@@ -809,7 +809,7 @@ private def tree8_022 : Search :=
     (8,⟨2,3,0,4,.single ⟨false,[(0,[0,1,2,3]),(2,[5,6])]⟩⟩)]⟩)
   (.short))))))))
 
-theorem part8_022 (s : Shore V E) :
+private theorem part8_022 (s : Shore V E) :
     Safe s 8 [(0,2),(0,4),(2,5)] [(2,6),(2,7),(3,5),(3,6),(3,7),(4,6),(4,7),(5,7)] 1 :=
   check_sound s (tree := tree8_022) (by decide +kernel)
 
@@ -901,14 +901,14 @@ private def tree8_023 : Search :=
   (.short))
   (.short)))))))
 
-theorem part8_023 (s : Shore V E) :
+private theorem part8_023 (s : Shore V E) :
     Safe s 8 [(0,2),(0,4)] [(2,6),(2,7),(3,5),(3,6),(3,7),(4,6),(4,7),(5,7)] 2 :=
   check_sound s (tree := tree8_023) (by decide +kernel)
 
 private def tree8_024 : Search :=
   .improve 8
 
-theorem part8_024 (s : Shore V E) :
+private theorem part8_024 (s : Shore V E) :
     Safe s 8 [(0,2),(0,5),(0,6)] [(1,3),(1,4),(1,5),(1,6),(1,7),(2,4),(2,5),(2,6),(2,7),(3,5),(3,6),(3,7),(4,6),(4,7),(5,7)] 1 :=
   check_sound s (tree := tree8_024) (by decide +kernel)
 
@@ -960,7 +960,7 @@ private def tree8_025 : Search :=
   (.improve 3)
   (.short))))))))))))))
 
-theorem part8_025 (s : Shore V E) :
+private theorem part8_025 (s : Shore V E) :
     Safe s 8 [(0,2),(0,5),(1,3)] [(1,4),(1,5),(1,6),(1,7),(2,4),(2,5),(2,6),(2,7),(3,5),(3,6),(3,7),(4,6),(4,7),(5,7)] 1 :=
   check_sound s (tree := tree8_025) (by decide +kernel)
 
@@ -1007,7 +1007,7 @@ private def tree8_026 : Search :=
   (.improve 3)
   (.short)))))))))))))
 
-theorem part8_026 (s : Shore V E) :
+private theorem part8_026 (s : Shore V E) :
     Safe s 8 [(0,2),(0,5),(1,4)] [(1,5),(1,6),(1,7),(2,4),(2,5),(2,6),(2,7),(3,5),(3,6),(3,7),(4,6),(4,7),(5,7)] 1 :=
   check_sound s (tree := tree8_026) (by decide +kernel)
 
@@ -1052,7 +1052,7 @@ private def tree8_027 : Search :=
   (.improve 3)
   (.short))))))))))))
 
-theorem part8_027 (s : Shore V E) :
+private theorem part8_027 (s : Shore V E) :
     Safe s 8 [(0,2),(0,5),(1,5)] [(1,6),(1,7),(2,4),(2,5),(2,6),(2,7),(3,5),(3,6),(3,7),(4,6),(4,7),(5,7)] 1 :=
   check_sound s (tree := tree8_027) (by decide +kernel)
 
@@ -1099,7 +1099,7 @@ private def tree8_028 : Search :=
   (.improve 3)
   (.short)))))))))))
 
-theorem part8_028 (s : Shore V E) :
+private theorem part8_028 (s : Shore V E) :
     Safe s 8 [(0,2),(0,5),(1,6)] [(1,7),(2,4),(2,5),(2,6),(2,7),(3,5),(3,6),(3,7),(4,6),(4,7),(5,7)] 1 :=
   check_sound s (tree := tree8_028) (by decide +kernel)
 
@@ -1233,7 +1233,7 @@ private def tree8_029 : Search :=
   (.short))
   (.short))))))))))
 
-theorem part8_029 (s : Shore V E) :
+private theorem part8_029 (s : Shore V E) :
     Safe s 8 [(0,2),(0,5)] [(1,7),(2,4),(2,5),(2,6),(2,7),(3,5),(3,6),(3,7),(4,6),(4,7),(5,7)] 2 :=
   check_sound s (tree := tree8_029) (by decide +kernel)
 
@@ -1284,7 +1284,7 @@ private def tree8_030 : Search :=
     (32,⟨0,5,1,4,.single ⟨true,[(0,[0,2,3,1]),(2,[5,7])]⟩⟩)]⟩)
   (.short))))))))))))))
 
-theorem part8_030 (s : Shore V E) :
+private theorem part8_030 (s : Shore V E) :
     Safe s 8 [(0,2),(0,6),(1,3)] [(1,4),(1,5),(1,6),(1,7),(2,4),(2,5),(2,6),(2,7),(3,5),(3,6),(3,7),(4,6),(4,7),(5,7)] 1 :=
   check_sound s (tree := tree8_030) (by decide +kernel)
 
@@ -1429,7 +1429,7 @@ private def tree8_031 : Search :=
   (.improve 8)
   (.short)))))))))))))
 
-theorem part8_031 (s : Shore V E) :
+private theorem part8_031 (s : Shore V E) :
     Safe s 8 [(0,2),(0,6)] [(1,4),(1,5),(1,6),(1,7),(2,4),(2,5),(2,6),(2,7),(3,5),(3,6),(3,7),(4,6),(4,7),(5,7)] 2 :=
   check_sound s (tree := tree8_031) (by decide +kernel)
 
@@ -1471,7 +1471,7 @@ private def tree8_032 : Search :=
   (.short))
   (.short)))))))))))))
 
-theorem part8_032 (s : Shore V E) :
+private theorem part8_032 (s : Shore V E) :
     Safe s 8 [(0,2),(1,3)] [(1,4),(1,5),(1,6),(1,7),(2,4),(2,5),(2,6),(2,7),(3,5),(3,6),(3,7),(4,6),(4,7),(5,7)] 2 :=
   check_sound s (tree := tree8_032) (by decide +kernel)
 
@@ -1592,7 +1592,7 @@ private def tree8_033 : Search :=
   (.short))
   (.short))))))))))))
 
-theorem part8_033 (s : Shore V E) :
+private theorem part8_033 (s : Shore V E) :
     Safe s 8 [(0,2),(1,4)] [(1,5),(1,6),(1,7),(2,4),(2,5),(2,6),(2,7),(3,5),(3,6),(3,7),(4,6),(4,7),(5,7)] 2 :=
   check_sound s (tree := tree8_033) (by decide +kernel)
 
@@ -1700,28 +1700,28 @@ private def tree8_034 : Search :=
   (.short))
   (.short)))))))))))
 
-theorem part8_034 (s : Shore V E) :
+private theorem part8_034 (s : Shore V E) :
     Safe s 8 [(0,2)] [(1,5),(1,6),(1,7),(2,4),(2,5),(2,6),(2,7),(3,5),(3,6),(3,7),(4,6),(4,7),(5,7)] 3 :=
   check_sound s (tree := tree8_034) (by decide +kernel)
 
 private def tree8_035 : Search :=
   .excess 0
 
-theorem part8_035 (s : Shore V E) :
+private theorem part8_035 (s : Shore V E) :
     Safe s 8 [(0,3),(0,4),(0,5)] [(0,6),(1,3),(1,4),(1,5),(1,6),(1,7),(2,4),(2,5),(2,6),(2,7),(3,5),(3,6),(3,7),(4,6),(4,7),(5,7)] 1 :=
   check_sound s (tree := tree8_035) (by decide +kernel)
 
 private def tree8_036 : Search :=
   .improve 2
 
-theorem part8_036 (s : Shore V E) :
+private theorem part8_036 (s : Shore V E) :
     Safe s 8 [(0,3),(0,4),(0,6)] [(1,3),(1,4),(1,5),(1,6),(1,7),(2,4),(2,5),(2,6),(2,7),(3,5),(3,6),(3,7),(4,6),(4,7),(5,7)] 1 :=
   check_sound s (tree := tree8_036) (by decide +kernel)
 
 private def tree8_037 : Search :=
   .improve 7
 
-theorem part8_037 (s : Shore V E) :
+private theorem part8_037 (s : Shore V E) :
     Safe s 8 [(0,3),(0,4),(1,3)] [(1,4),(1,5),(1,6),(1,7),(2,4),(2,5),(2,6),(2,7),(3,5),(3,6),(3,7),(4,6),(4,7),(5,7)] 1 :=
   check_sound s (tree := tree8_037) (by decide +kernel)
 
@@ -1764,7 +1764,7 @@ private def tree8_038 : Search :=
   (.improve 3)
   (.short)))))))))))))
 
-theorem part8_038 (s : Shore V E) :
+private theorem part8_038 (s : Shore V E) :
     Safe s 8 [(0,3),(0,4),(1,4)] [(1,5),(1,6),(1,7),(2,4),(2,5),(2,6),(2,7),(3,5),(3,6),(3,7),(4,6),(4,7),(5,7)] 1 :=
   check_sound s (tree := tree8_038) (by decide +kernel)
 
@@ -1808,7 +1808,7 @@ private def tree8_039 : Search :=
   (.improve 3)
   (.short))))))))))))
 
-theorem part8_039 (s : Shore V E) :
+private theorem part8_039 (s : Shore V E) :
     Safe s 8 [(0,3),(0,4),(1,5)] [(1,6),(1,7),(2,4),(2,5),(2,6),(2,7),(3,5),(3,6),(3,7),(4,6),(4,7),(5,7)] 1 :=
   check_sound s (tree := tree8_039) (by decide +kernel)
 
@@ -1846,7 +1846,7 @@ private def tree8_040 : Search :=
   (.improve 3)
   (.short)))))))))))
 
-theorem part8_040 (s : Shore V E) :
+private theorem part8_040 (s : Shore V E) :
     Safe s 8 [(0,3),(0,4),(1,6)] [(1,7),(2,4),(2,5),(2,6),(2,7),(3,5),(3,6),(3,7),(4,6),(4,7),(5,7)] 1 :=
   check_sound s (tree := tree8_040) (by decide +kernel)
 
@@ -1944,7 +1944,7 @@ private def tree8_041 : Search :=
   (.short))
   (.short))))))))))
 
-theorem part8_041 (s : Shore V E) :
+private theorem part8_041 (s : Shore V E) :
     Safe s 8 [(0,3),(0,4)] [(1,7),(2,4),(2,5),(2,6),(2,7),(3,5),(3,6),(3,7),(4,6),(4,7),(5,7)] 2 :=
   check_sound s (tree := tree8_041) (by decide +kernel)
 
@@ -2079,21 +2079,21 @@ private def tree8_042 : Search :=
   (.improve 8)
   (.short)))))))))))))))
 
-theorem part8_042 (s : Shore V E) :
+private theorem part8_042 (s : Shore V E) :
     Safe s 8 [(0,3),(0,5)] [(0,6),(1,3),(1,4),(1,5),(1,6),(1,7),(2,4),(2,5),(2,6),(2,7),(3,5),(3,6),(3,7),(4,6),(4,7),(5,7)] 2 :=
   check_sound s (tree := tree8_042) (by decide +kernel)
 
 private def tree8_043 : Search :=
   .improve 2
 
-theorem part8_043 (s : Shore V E) :
+private theorem part8_043 (s : Shore V E) :
     Safe s 8 [(0,3),(0,6)] [(1,3),(1,4),(1,5),(1,6),(1,7),(2,4),(2,5),(2,6),(2,7),(3,5),(3,6),(3,7),(4,6),(4,7),(5,7)] 2 :=
   check_sound s (tree := tree8_043) (by decide +kernel)
 
 private def tree8_044 : Search :=
   .improve 7
 
-theorem part8_044 (s : Shore V E) :
+private theorem part8_044 (s : Shore V E) :
     Safe s 8 [(0,3),(1,3)] [(1,4),(1,5),(1,6),(1,7),(2,4),(2,5),(2,6),(2,7),(3,5),(3,6),(3,7),(4,6),(4,7),(5,7)] 2 :=
   check_sound s (tree := tree8_044) (by decide +kernel)
 
@@ -2154,7 +2154,7 @@ private def tree8_045 : Search :=
   (.improve 4)
   (.short))))))))))))
 
-theorem part8_045 (s : Shore V E) :
+private theorem part8_045 (s : Shore V E) :
     Safe s 8 [(0,3),(1,4)] [(1,5),(1,6),(1,7),(2,4),(2,5),(2,6),(2,7),(3,5),(3,6),(3,7),(4,6),(4,7),(5,7)] 2 :=
   check_sound s (tree := tree8_045) (by decide +kernel)
 
@@ -2257,7 +2257,7 @@ private def tree8_046 : Search :=
   (.improve 4)
   (.short)))))))))))
 
-theorem part8_046 (s : Shore V E) :
+private theorem part8_046 (s : Shore V E) :
     Safe s 8 [(0,3)] [(1,5),(1,6),(1,7),(2,4),(2,5),(2,6),(2,7),(3,5),(3,6),(3,7),(4,6),(4,7),(5,7)] 3 :=
   check_sound s (tree := tree8_046) (by decide +kernel)
 
@@ -2372,7 +2372,7 @@ private def tree8_047 : Search :=
   (.improve 1)
   (.short)))))))))))))))
 
-theorem part8_047 (s : Shore V E) :
+private theorem part8_047 (s : Shore V E) :
     Safe s 8 [] [(0,4),(0,5),(0,6),(1,3),(1,4),(1,5),(1,6),(1,7),(2,4),(2,5),(2,6),(2,7),(3,5),(3,6),(3,7),(4,6),(4,7),(5,7)] 4 :=
   check_sound s (tree := tree8_047) (by decide +kernel)
 

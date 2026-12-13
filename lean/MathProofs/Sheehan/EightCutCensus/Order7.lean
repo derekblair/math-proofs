@@ -66,7 +66,7 @@ private def tree7_000 : Search :=
     (30,⟨0,1,4,6,.single ⟨true,[(0,[0,6,5,4,3]),(2,[])]⟩⟩)]⟩)
   (.short))))))))))))
 
-theorem part7_000 (s : Shore V E) :
+private theorem part7_000 (s : Shore V E) :
     Safe s 7 [(0,2),(0,3)] [(0,4),(0,5),(1,3),(1,4),(1,5),(1,6),(2,4),(2,5),(2,6),(3,5),(3,6),(4,6)] 1 :=
   check_sound s (tree := tree7_000) (by decide +kernel)
 
@@ -108,7 +108,7 @@ private def tree7_001 : Search :=
   (.improve 3)
   (.short)))))))))))
 
-theorem part7_001 (s : Shore V E) :
+private theorem part7_001 (s : Shore V E) :
     Safe s 7 [(0,2),(0,4)] [(0,5),(1,3),(1,4),(1,5),(1,6),(2,4),(2,5),(2,6),(3,5),(3,6),(4,6)] 1 :=
   check_sound s (tree := tree7_001) (by decide +kernel)
 
@@ -217,7 +217,7 @@ private def tree7_002 : Search :=
   (.short))
   (.short))))))))))
 
-theorem part7_002 (s : Shore V E) :
+private theorem part7_002 (s : Shore V E) :
     Safe s 7 [(0,2)] [(0,5),(1,3),(1,4),(1,5),(1,6),(2,4),(2,5),(2,6),(3,5),(3,6),(4,6)] 2 :=
   check_sound s (tree := tree7_002) (by decide +kernel)
 
@@ -327,7 +327,7 @@ private def tree7_003 : Search :=
   (.improve 2)
   (.short)))))))))))
 
-theorem part7_003 (s : Shore V E) :
+private theorem part7_003 (s : Shore V E) :
     Safe s 7 [] [(0,3),(0,4),(0,5),(1,3),(1,4),(1,5),(1,6),(2,4),(2,5),(2,6),(3,5),(3,6),(4,6)] 3 :=
   check_sound s (tree := tree7_003) (by decide +kernel)
 

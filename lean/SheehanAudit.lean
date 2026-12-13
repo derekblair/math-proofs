@@ -23,6 +23,25 @@ import Mathproofs.Combinatorics.SheehanFixtureConnectivity
 #print axioms Sheehan.EightCutParity.eightCut_support_second_hamilton
 #print axioms Sheehan.eightCut_support_headline
 #print axioms Sheehan.EightCutShort.supported_split_forbidden
+#print axioms Sheehan.EightCutShort.second_of_no_shore
+#print axioms Sheehan.EightCutShort.small
+#print axioms Sheehan.EightCutShort.singleton_of_blue
+#print axioms Sheehan.EightCutCensus.represent_in_frame
+#print axioms Sheehan.EightCutCensus.maximal_frame
+#print axioms Sheehan.EightCutCensus.two_sound
+#print axioms Sheehan.EightCutCensus.align
+#print axioms Sheehan.EightCutCensus.odd_row
+#print axioms Sheehan.EightCutCensus.split_zero
+#print axioms Sheehan.EightCutCensus.three_splits
+#print axioms Sheehan.EightCutCensus.verify_sound
+#print axioms Sheehan.EightCutCensus.check_sound
+#print axioms Sheehan.EightCutCensus.exhaustive
+#print axioms Sheehan.EightCutCensus.order6
+#print axioms Sheehan.EightCutCensus.order7
+#print axioms Sheehan.EightCutCensus.order8
+#print axioms Sheehan.EightCutCensus.order9
+#print axioms Sheehan.EightCutCensus.no_short_shore
+#print axioms Sheehan.EightCutCensus.short_shore
 #print axioms Sheehan.eightCut_short_shore_headline
 #print axioms Sheehan.eightCut_four_vertex_shore_headline
 #print axioms Sheehan.weakDomination_exponential_headline
@@ -58,5 +77,5 @@ open Lean
             throwError "{n} in {m} relies on {ax}"
         checked := checked + 1
       IO.println s!"{m} {data.constNames.size}"
-  if modules != 34 || checked == 0 then throwError "Unexpected audit scope of {modules} modules"
+  if modules != 45 || checked == 0 then throwError "Unexpected audit scope of {modules} modules"
   IO.println s!"MODULES={modules} DECLARATIONS={checked} NONSTANDARD=0"

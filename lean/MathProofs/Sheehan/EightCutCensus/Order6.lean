@@ -80,7 +80,7 @@ private def tree6_000 : Search :=
   (.improve 1)
   (.short))))))))
 
-theorem part6_000 (s : Shore V E) :
+private theorem part6_000 (s : Shore V E) :
     Safe s 6 [] [(0,2),(0,3),(0,4),(1,3),(1,4),(1,5),(2,4),(2,5),(3,5)] 2 :=
   check_sound s (tree := tree6_000) (by decide +kernel)
 
