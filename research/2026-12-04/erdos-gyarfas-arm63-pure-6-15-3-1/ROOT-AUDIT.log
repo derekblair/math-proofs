@@ -1,0 +1,6 @@
+0 {'iso': 2, 'typed': 2, 'bags': 12, 'shortBase': 0, 'route': 243, 'ordinary': 0, 'ordinaryDone': 0, 'pair': 0, 'zeroCheck': 0, 'c16': 0}
+1 {'iso': 2, 'typed': 2, 'bags': 2, 'shortBase': 0, 'route': 42, 'ordinary': 0, 'ordinaryDone': 0, 'pair': 0, 'zeroCheck': 0, 'c16': 0}
+2 {'iso': 4, 'typed': 4, 'bags': 4, 'shortBase': 0, 'route': 43, 'ordinary': 0, 'ordinaryDone': 0, 'pair': 0, 'zeroCheck': 0, 'c16': 0}
+3 {'iso': 2, 'typed': 4, 'bags': 4, 'shortBase': 0, 'route': 480, 'ordinary': 0, 'ordinaryDone': 0, 'pair': 0, 'zeroCheck': 0, 'c16': 0}
+4 {'iso': 2, 'typed': 4, 'bags': 0, 'shortBase': 0, 'route': 0, 'ordinary': 0, 'ordinaryDone': 0, 'pair': 0, 'zeroCheck': 0, 'c16': 0}
+5 exact negatives before invisible ordinary completion

@@ -1,0 +1,4 @@
+rational face patterns 64 interior maxima [(4, 2), (6, 5), (8, 9)]
+cap bounds by defect pattern [1536, 1794]
+patch vertices 17, shared edges 4, one boundary C16, marked-root radius 4
+wedge overlap possibilities 3, immediate reroute 1; all 64 cyclic signs checked

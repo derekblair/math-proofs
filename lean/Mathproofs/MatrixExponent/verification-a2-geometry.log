@@ -1,0 +1,11 @@
+Lean (version 4.35.0, arm64-apple-darwin24.6.0, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)
+'Mathproofs.MatrixExponent.Batcher.merge_count' depends on axioms: [propext, Quot.sound]
+'Mathproofs.MatrixExponent.Batcher.sort_count' depends on axioms: [propext, Quot.sound]
+'Mathproofs.MatrixExponent.Batcher.merge_bounded' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mathproofs.MatrixExponent.Batcher.sort_bounded' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mathproofs.MatrixExponent.Batcher.execute_map' depends on axioms: [propext, Quot.sound]
+'Mathproofs.MatrixExponent.Batcher.execute_sorted_of_bools' depends on axioms: [propext, Quot.sound]
+'Mathproofs.MatrixExponent.Batcher.antipode_offsets' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mathproofs.MatrixExponent.Batcher.antipode_zero_arc' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mathproofs.MatrixExponent.Batcher.antipode_mod' depends on axioms: [propext, Quot.sound]
+'Mathproofs.MatrixExponent.Batcher.split_cyclic_zero_arc' depends on axioms: [propext, Classical.choice, Quot.sound]

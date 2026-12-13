@@ -1,0 +1,565 @@
+% paper.tex -- preprint for research/reports/2026-12-07-directed-prime-power-hamiltonicity
+% (math-proofs PR #323, head ed5d0b27ff66d4b08094e45982496df95c1a15ea).
+% Build: tectonic --only-cached paper.tex   (XeTeX; article 11pt, AMS, geometry, array,
+% booktabs, url, hyperref, Latin Modern T1 fonts).  ASCII-only source.
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\usepackage{array,booktabs}
+\usepackage[hyphens]{url}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{inlemma}{Lemma}
+\renewcommand{\theinlemma}{\Alph{inlemma}}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{indef}[inlemma]{Definition}
+
+\newcommand{\leanus}{\textunderscore\allowbreak}
+\newcommand{\lean}[1]{\texttt{\let\_\leanus #1}}
+\newcommand{\Aut}{\operatorname{Aut}}
+\newcommand{\Cay}{\operatorname{Cay}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Fp}{\mathbb{F}_p}
+\setlength{\emergencystretch}{3em}
+
+\hypersetup{pdftitle={Directed Hamilton cycles in vertex-transitive digraphs of prime-power order},
+  pdfauthor={Derek Blair}}
+
+\title{Directed Hamilton cycles in vertex-transitive digraphs\\ of prime-power order\\[6pt]
+\large A literature-derived corollary of Maghsoudi, Maru\v{s}i\v{c} and Miraftab,\\
+with Lean-checked lifting lemmas}
+\author{Derek Blair}
+\date{Draft preprint, 9 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Maghsoudi, Maru\v{s}i\v{c} and Miraftab recently proved that every connected
+vertex-transitive graph of order $p^n\ge 3$, with $p$ prime, has a Hamilton cycle. We
+record that their argument carries over to digraphs: every finite strongly connected
+vertex-transitive digraph of order $p^n$, $n\ge 1$, has a directed Hamilton cycle, and
+weak connectivity suffices. The proof is a written proof that invokes lemmas stated and
+proved in their preprint, including Witte's theorem on Cayley digraphs of $p$-groups, a
+group lemma of Zhang, and their cyclic-layer lemma. It changes one step: the layered
+spanning subdigraph is built from the actual arcs of the digraph instead of from
+symmetrized edges. We make no independent priority claim and do not address
+Lov\'asz's question beyond these orders. Separately, thirteen Lean~4/Mathlib
+declarations formalize the combinatorial lifting steps of the argument: transport of
+Hamilton cycles along a bijection, the group-action arc identity that identifies the
+layered subdigraph with a cyclic-layer digraph, a matching permutation through any
+prescribed arc, return paths from finiteness, and the passage from weak to strong
+connectivity for cyclic-layer digraphs. They compile with only the standard axioms, and
+they are re-checked by Lean's kernel replay and by an independent type checker. The group-theoretic reduction, the cited lemmas and
+the induction are not formalized, so the main theorem is \emph{not} machine-checked end
+to end.
+\end{abstract}
+
+\section{Introduction}
+
+A graph or digraph is \emph{vertex-transitive} if its automorphism group acts
+transitively on its vertices. Lov\'asz~\cite{Lov70} asked whether every finite connected
+vertex-transitive graph has a Hamilton path; the question remains open in general. For
+prime-power orders the starting point is Witte's theorem~\cite{Wit86}: every strongly
+connected Cayley digraph of a nontrivial finite $p$-group has a directed Hamilton cycle.
+As recalled in the introduction of~\cite{MMM26}, Maru\v{s}i\v{c}~\cite{Mar85} proved
+that every vertex-transitive digraph of order $p^k$ with $k\le 3$ is a Cayley digraph,
+and Chen~\cite{Che98} and Zhang~\cite{Zha15} proved that connected vertex-transitive
+digraphs of order $p^4$ and $p^5$, respectively, have directed Hamilton cycles.
+Maghsoudi, Maru\v{s}i\v{c} and Miraftab~\cite[Theorem~1.1]{MMM26} then proved that every
+connected vertex-transitive graph of order $p^n\ge 3$ has a Hamilton cycle, for every
+$n$.
+
+Theorem~1.1 of~\cite{MMM26} is stated for undirected graphs. This note records the
+directed version (Theorem~\ref{thm:main}). Its proof is the proof of~\cite{MMM26} with
+one modification. In~\cite[Lemma~3.7]{MMM26} a strongly connected layered spanning
+subdigraph is obtained after every edge has been replaced by two opposite arcs. Here
+only the arcs that are actually present, running from one orbit layer to the next, are
+kept (Step~4 of Section~\ref{sec:proof}). Every other ingredient is used in the form in
+which~\cite{MMM26} states it. In particular, its cyclic-layer lemma~\cite[Lemma~2.4]{MMM26}
+already concerns directed layer transitions with arbitrary nonempty label sets.
+
+\paragraph{Status of the claims.} We keep three levels apart.
+\begin{enumerate}
+\item Theorem~\ref{thm:main} and Corollary~\ref{cor:weak} are established by the
+  written proof in Sections~\ref{sec:proof} and~\ref{sec:weak}. It depends on the lemmas
+  of~\cite{MMM26} listed in Section~\ref{sec:inputs}. We checked that~\cite{MMM26}
+  (arXiv v1) states them in the form used here; we did not re-verify their proofs.
+\item Thirteen Lean declarations formalize the combinatorial lifting steps
+  (Section~\ref{sec:lean}). They are machine-checked.
+\item The theorem itself is not formalized. No Lean statement mentions $p$-groups,
+  vertex-transitivity or prime-power orders, and the lemmas of~\cite{MMM26} are not
+  formalized.
+\end{enumerate}
+The result is an immediate adaptation of~\cite{MMM26}, not an independent priority
+claim. It has not been peer reviewed.
+
+\section{Conventions and statement}\label{sec:statement}
+
+\begin{definition}
+A \emph{digraph} $X$ consists of a finite vertex set $V(X)$ and an irreflexive arc
+relation on $V(X)$; we write $x\to y$ for an arc. Its \emph{underlying graph} joins
+distinct $x,y$ whenever $x\to y$ or $y\to x$. The digraph $X$ is \emph{strongly
+connected} if every vertex can be reached from every other by a directed walk, and
+\emph{weakly connected} if its underlying graph is connected. $\Aut(X)$ is the group of
+permutations of $V(X)$ preserving arcs, and $X$ is \emph{vertex-transitive} if $\Aut(X)$
+is transitive on $V(X)$. If $|V(X)|=N\ge 2$, a \emph{directed Hamilton cycle} of $X$ is
+an enumeration $x_0,\dots,x_{N-1}$ of $V(X)$ without repetition such that
+$x_i\to x_{i+1}$ for every $i\in\Z_N$. For $N=2$ this means that both arcs $x_0\to x_1$
+and $x_1\to x_0$ are present.
+\end{definition}
+
+This is the predicate \lean{Hamiltonian} of the Lean file (Section~\ref{sec:lean}): it
+asks for $n\ge 2$ and a bijection $e\colon\{0,\dots,n-1\}\to V$ with
+$R(e(i),e(i+1\bmod n))$ for every $i$. Loops play no role, because consecutive vertices
+of such an enumeration are distinct.
+
+\begin{theorem}\label{thm:main}
+Let $p$ be a prime, let $n\ge 1$, and let $X$ be a finite strongly connected
+vertex-transitive digraph with $|V(X)|=p^n$. Then $X$ has a directed Hamilton cycle.
+\end{theorem}
+
+\begin{corollary}\label{cor:weak}
+The conclusion of Theorem~\ref{thm:main} also holds when $X$ is only assumed to be
+weakly connected.
+\end{corollary}
+
+\begin{remark}\label{rem:two}
+(a) The case $p^n=2$ is included. A strongly connected digraph on two vertices contains
+both opposite arcs, and they form a directed Hamilton cycle. For undirected graphs $K_2$
+has to be excluded, which is why~\cite[Theorem~1.1]{MMM26} assumes $p^n\ge 3$.
+(b) Let $\Gamma$ be a connected vertex-transitive graph of order $p^n\ge 3$. Replacing
+each edge by two opposite arcs gives a strongly connected vertex-transitive digraph, and
+a directed Hamilton cycle of it is a Hamilton cycle of $\Gamma$. Theorem~\ref{thm:main}
+therefore contains~\cite[Theorem~1.1]{MMM26}. Since the proof below is theirs with one
+change, this is not a new proof of their theorem.
+\end{remark}
+
+\section{\texorpdfstring{Inputs from~\cite{MMM26}}{Inputs from [MMM26]}}\label{sec:inputs}
+
+We use the following statements of~\cite{MMM26}, lettered A--H here to avoid a clash
+with the numbering of~\cite{MMM26}, which is given in brackets. Groups act on the
+left.
+
+\begin{indef}[{\cite[Definition~2.1]{MMM26}}]\label{def:layer}
+Let $A$ be a finite group, $m\ge 1$, and $\emptyset\ne S_i\subseteq A$ for
+$i\in\Z_m$. The \emph{cyclic-layer digraph} $D(A;m;S_0,\dots,S_{m-1})$ has vertex set
+$A\times\Z_m$ and arcs $(x,i)\to(xs,i+1)$ for $x\in A$, $i\in\Z_m$, $s\in S_i$.
+\end{indef}
+
+No inverse-closure or other symmetry condition is placed on the sets $S_i$.
+
+\begin{inlemma}[{\cite[Lemma~2.3]{MMM26}}, Burnside basis theorem]\label{lem:burnside}
+If $P$ is a finite $p$-group, then $P/\Phi(P)$ is an $\Fp$-vector space. In particular
+it is abelian.
+\end{inlemma}
+
+\begin{inlemma}[{\cite[Lemma~2.4]{MMM26}}]\label{lem:cyclic}
+Let $A$ be a finite $p$-group, $m\ge 1$, and $\emptyset\ne S_i\subseteq A$ for
+$i\in\Z_m$. If $D(A;m;S_0,\dots,S_{m-1})$ is strongly connected, then it has a directed
+Hamilton cycle.
+\end{inlemma}
+
+\begin{inlemma}[{\cite[Corollary~2.6]{MMM26}}; Witte~\cite{Wit86}]\label{lem:witte}
+Every strongly connected Cayley digraph $\Cay(A;S)$, with arcs $x\to xs$ for $s\in S$,
+of a nontrivial finite $p$-group $A$ has a directed Hamilton cycle.
+\end{inlemma}
+
+\begin{inlemma}[{\cite[Lemma~3.3]{MMM26}}; Zhang~{\cite[Lemma~2.3]{Zha15}}]\label{lem:zhang}
+Let $P$ be a finite $p$-group and $\{1\}<H<P$ with $H\cap Z(P)=\{1\}$. There is an
+element $w\in Z(H)$ of order $p$ such that $N=\langle wgw^{-1}g^{-1} : g\in P\rangle$
+satisfies $N\cap H=\{1\}$.
+\end{inlemma}
+
+\begin{inlemma}[{\cite[Lemma~3.4]{MMM26}}]\label{lem:minimal}
+A finite transitive permutation group of degree $p^n$ contains a transitive
+$p$-subgroup. If $P$ is an inclusion-minimal transitive $p$-subgroup and $H$ is a point
+stabilizer in $P$, then $H\le\Phi(P)$ and $H\cap Z(P)=\{1\}$.
+\end{inlemma}
+
+\begin{inlemma}[{\cite[Lemma~3.5]{MMM26}}]\label{lem:layers}
+Let $Y$ be a finite digraph and $N\le\Aut(Y)$ such that only the identity of $N$ fixes a
+vertex. Let $B_0,\dots,B_{m-1}$, with $m\ge 2$, be the $N$-orbits. Assume that every arc
+of $Y$ goes from some $B_i$ to $B_{i+1}$, and that for every $i\in\Z_m$ some arc goes
+from $B_i$ to $B_{i+1}$. Then every component of the underlying graph of $Y$ induces a
+strongly connected subdigraph of $Y$ and meets every $B_i$.
+\end{inlemma}
+
+\begin{inlemma}[{\cite[Lemma~3.6]{MMM26}}]\label{lem:connect}
+Let $P$ be a finite $p$-group acting transitively on a finite set $\Omega$. Fix
+$v\in\Omega$, choose $w\in Z(P_v)$, and let $N=\langle wgw^{-1}g^{-1}:g\in P\rangle$. If
+$F$ is a graph on $\Omega$ with $N\cup\{w\}\subseteq\Aut(F)$ and every component of $F$
+meets every $N$-orbit, then $F$ is connected.
+\end{inlemma}
+
+Lemma~\ref{lem:layers} is already a statement about digraphs. Lemma~\ref{lem:connect}
+concerns undirected graphs and is applied below to an underlying graph.
+In~\cite[Lemma~3.7]{MMM26} the two lemmas are combined for the digraph obtained from a
+graph by doubling its edges. Step~4 below combines them for the arcs of the given
+digraph instead.
+
+\section{\texorpdfstring{Proof of Theorem~\ref{thm:main}}{Proof of the main theorem}}\label{sec:proof}
+
+Fix $p$. We prove Theorem~\ref{thm:main} by induction on $n$. Let $X$ be a finite
+strongly connected vertex-transitive digraph of order $p^n$, and assume the theorem for
+all digraphs of order $p^k$ with $1\le k<n$. The case $p^n=2$ is
+Remark~\ref{rem:two}(a); it is also covered by the regular case of Step~1.
+
+\paragraph{Step 1: a minimal transitive $p$-subgroup.}
+Since $\Aut(X)$ is a transitive permutation group of degree $p^n$,
+Lemma~\ref{lem:minimal} gives an inclusion-minimal transitive $p$-subgroup
+$P\le\Aut(X)$. Fix $v\in V(X)$ and put $H=P_v$. Then $H\le\Phi(P)$ and
+$H\cap Z(P)=\{1\}$. This step concerns only the permutation group and does not use the
+arcs.
+
+\emph{The regular case $H=\{1\}$.} The map $g\mapsto gv$ is then a bijection
+$P\to V(X)$. Put $S=\{s\in P : v\to sv\}$. Since $P\le\Aut(X)$, for $g,h\in P$ we have
+$gv\to hv$ if and only if $v\to g^{-1}hv$, that is, if and only if $g^{-1}h\in S$. So
+$g\mapsto gv$ is an isomorphism from $\Cay(P;S)$, with arcs $g\to gs$, onto $X$. This is
+the digraph form of the identification in~\cite[Lemma~3.8]{MMM26}; the set $S$ need not
+be inverse-closed. $\Cay(P;S)$ is strongly connected because $X$ is, and $P$ is a
+nontrivial $p$-group, so Lemma~\ref{lem:witte} gives a directed Hamilton cycle of $X$.
+
+When $n=1$ the case $H\ne\{1\}$ cannot occur: it forces $n\ge 2$, as shown at the end of
+Step~2. So the base case of the induction is covered by the regular case.
+
+\paragraph{Step 2: a semiregular normal subgroup.}
+Assume $H\ne\{1\}$. Since $P$ is transitive on $p^n\ge 2$ points, $H\ne P$, so
+$\{1\}<H<P$ and $H\cap Z(P)=\{1\}$. Lemma~\ref{lem:zhang} gives $w\in Z(H)$ of order
+$p$ such that
+\[
+  N=\langle \delta(g) : g\in P\rangle,\qquad \delta(g)=wgw^{-1}g^{-1},
+\]
+satisfies $N\cap H=\{1\}$. Following~\cite{MMM26}:
+\begin{enumerate}
+\item[(a)] $N$ is normal in $P$, because $a\,\delta(g)\,a^{-1}=\delta(a)^{-1}\delta(ag)$
+  for $a,g\in P$.
+\item[(b)] $N\ne\{1\}$. Otherwise $w$ would commute with all of $P$, so $w\in H\cap Z(P)$,
+  although $w\ne 1$.
+\item[(c)] $N$ acts semiregularly. If $n\in N$ fixes $gv$, then $g^{-1}ng$ fixes $v$, so
+  $g^{-1}ng\in N\cap H=\{1\}$ by normality, and $n=1$.
+\item[(d)] $N\le\Phi(P)$. By Lemma~\ref{lem:burnside}, $P/\Phi(P)$ is abelian, so every
+  commutator $\delta(g)$ lies in $\Phi(P)$. Hence $K:=NH\le\Phi(P)<P$; $K$ is a subgroup
+  because $N$ is normal.
+\end{enumerate}
+Write $|N|=p^a$ with $a\ge 1$. By (c) every $N$-orbit has $p^a$ elements, so there are
+$m=p^{n-a}$ orbits. Since $N$ is normal, $P$ permutes the $N$-orbits transitively, and
+the setwise stabilizer of the orbit $Nv$ is $NH=K$: indeed $g(Nv)=Nv$ if and only if
+$gv=nv$ for some $n\in N$, that is, if and only if $g\in NH$. Hence $m=|P:K|$, and
+$K<P$ gives $m\ge p$. Also $m<p^n$ because $a\ge 1$. In particular $1\le n-a<n$, which
+forces $n\ge 2$.
+
+\paragraph{Step 3: the quotient digraph.}
+Let $Q$ be the digraph whose vertices are the $m$ orbits of $N$, with an arc $B\to B'$
+for distinct orbits $B\ne B'$ whenever some arc $x\to y$ of $X$ has $x\in B$ and
+$y\in B'$. Projecting a directed walk of $X$ onto the orbits and deleting consecutive
+repetitions gives a directed walk of $Q$, so $Q$ is strongly connected. Because $N$ is
+normal in $P$, every $g\in P$ maps $N$-orbits to $N$-orbits, and it maps arcs of $X$ to
+arcs of $X$. Hence $P$ acts on $Q$ by automorphisms, transitively, and $Q$ is
+vertex-transitive of order $p^{n-a}$ with $1\le n-a<n$. By the induction hypothesis $Q$
+has a directed Hamilton cycle. Label its vertices
+\[
+  B_0\to B_1\to\cdots\to B_{m-1}\to B_0,\qquad\text{indices in }\Z_m.
+\]
+For $m=2$ this is the directed $2$-cycle $B_0\to B_1\to B_0$. Both arcs exist because $Q$
+is strongly connected; no convention about undirected edges is involved.
+
+\paragraph{Step 4: the layered subdigraph (directed form of~\cite[Lemma~3.7]{MMM26}).}
+Let $Y$ be the spanning subdigraph of $X$ whose arcs are the arcs of $X$ that go from
+some $B_i$ to $B_{i+1}$, $i\in\Z_m$. No reverse arcs are added, so $Y\subseteq X$.
+\begin{enumerate}
+\item[(i)] For every $i$ some arc of $Y$ goes from $B_i$ to $B_{i+1}$, because
+  $B_i\to B_{i+1}$ is an arc of $Q$.
+\item[(ii)] $N\le\Aut(Y)$, because $N\le\Aut(X)$ fixes every $B_i$ setwise.
+\item[(iii)] $w\in\Aut(Y)$. Since $w^{-1}\in H$ fixes $v$, for $g\in P$ we have
+  $w(gv)=wgw^{-1}v=\delta(g)(gv)$. So $w$ maps every vertex into its own $N$-orbit and
+  fixes every $B_i$ setwise. As $w\in\Aut(X)$, it preserves $Y$.
+\end{enumerate}
+By construction every arc of $Y$ goes from some $B_i$ to $B_{i+1}$, the $N$-orbits are
+$B_0,\dots,B_{m-1}$ with $m\ge p\ge 2$, and $N$ is semiregular by Step~2(c). Together
+with (i) and (ii), $Y$ satisfies the hypotheses of Lemma~\ref{lem:layers}.
+Every component of the underlying graph $F$ of $Y$ therefore induces a strongly connected
+subdigraph of $Y$ and meets every $N$-orbit.
+
+The mechanism is the one formalized in Section~\ref{sec:lean}. For an arc $x\to y$ of $Y$
+from $B_i$ to $B_{i+1}$, the translates $nx\to ny$, $n\in N$, form a perfect matching from
+$B_i$ to $B_{i+1}$, because $N$ acts regularly on each orbit and preserves $Y$. Use this
+matching for transition $i$ and any such matching for every other transition. The union
+is a permutation $\sigma$ of $V(X)$ with $z\to\sigma(z)$ in $Y$ for every $z$ and
+$\sigma(x)=y$. Since $V(X)$ is finite, $\sigma^k=\mathrm{id}$ for some $k\ge 1$, and the
+directed walk $y=\sigma(x)\to\sigma^2(x)\to\cdots\to\sigma^k(x)=x$ returns from $y$ to
+$x$. Thus the two ends of every edge of $F$ can reach each other in $Y$.
+
+By (ii) and (iii), $N\cup\{w\}\subseteq\Aut(F)$, and $w\in Z(H)=Z(P_v)$. So
+Lemma~\ref{lem:connect}, applied to the transitive action of $P$ on $\Omega=V(X)$, shows
+that $F$ is connected. Since each component of $F$ is strongly connected in $Y$, the
+digraph $Y$ is strongly connected. No arc of $X$ has been symmetrized.
+
+\paragraph{Step 5: lifting the cycle.}
+Choose $v_i\in B_i$ for $i\in\Z_m$. Since $N$ acts regularly on each orbit,
+\[
+  \Psi\colon N\times\Z_m\to V(X),\qquad (g,i)\mapsto g\,v_i,
+\]
+is a bijection. Put $S_i=\{s\in N : v_i\to s\,v_{i+1}\text{ in }Y\}$. Each $S_i$ is
+nonempty. By (i) there is an arc $gv_i\to hv_{i+1}$ of $Y$, and translating it by
+$g^{-1}\in N$ gives $v_i\to g^{-1}h\,v_{i+1}$. Because $Y$ is $N$-invariant and contains
+only forward arcs, for $g,h\in N$ and $i,j\in\Z_m$ we have
+\[
+  g\,v_i\to h\,v_j\ \text{in }Y
+  \iff j=i+1\ \text{and}\ v_i\to(g^{-1}h)\,v_{i+1}\ \text{in }Y
+  \iff j=i+1\ \text{and}\ g^{-1}h\in S_i .
+\]
+So $\Psi$ is an isomorphism from $D(N;m;S_0,\dots,S_{m-1})$ onto $Y$. The middle
+equivalence is the Lean lemma \lean{layer\_arc\_iff}, and the transport of a Hamilton
+cycle along $\Psi$ is \lean{lift\_of\_cycle}. The digraph $D(N;m;S_0,\dots,S_{m-1})$ is
+strongly connected because $Y$ is, and $N$ is a finite $p$-group with nonempty label sets
+$S_i$. Lemma~\ref{lem:cyclic} needs no symmetry of the labels, so it gives a directed
+Hamilton cycle of $D(N;m;S_0,\dots,S_{m-1})$. Its image under $\Psi$ is a directed
+Hamilton cycle of $Y$, and hence of $X\supseteq Y$. This completes the induction and the
+proof of Theorem~\ref{thm:main}. \qed
+
+\section{\texorpdfstring{Weak connectivity: proof of Corollary~\ref{cor:weak}}{Weak connectivity}}\label{sec:weak}
+
+Let $X$ be a finite weakly connected vertex-transitive digraph. Its strong components
+partition $V(X)$. The \emph{condensation} has one vertex for each strong component, and
+an arc $C\to C'$ for $C\ne C'$ whenever some arc of $X$ goes from $C$ to $C'$. It is a
+finite acyclic digraph, so it has a source, that is, a component with no incoming arc.
+Automorphisms of $X$ permute the strong components and induce automorphisms of the
+condensation. Since $\Aut(X)$ is transitive on $V(X)$, it is transitive on the
+components, so every component is a source. Hence the condensation has no arcs. If there
+were two or more components, weak connectivity would give an arc of $X$ between two
+different components, which would be an arc of the condensation. So $X$ has a single
+strong component and is strongly connected, and Theorem~\ref{thm:main} applies. \qed
+
+\section{Lean formalization}\label{sec:lean}
+
+\subsection{What is formalized}
+
+The file \path{DirectedPrimePowerLift.lean} (130 lines, namespace
+\lean{DirectedPrimePower}) contains 3 definitions and 10 theorems. Their statements are
+listed below in mathematical notation. Throughout, $R$ is a binary relation on a type $V$,
+$R^{*}$ is its reflexive-transitive closure, $G$ is a group, and ``$R$ is $G$-invariant''
+means $R(gx,gy)\iff R(x,y)$ for all $g,x,y$. No declaration assumes that $G$ is a
+$p$-group; each holds for all groups, finite where stated.
+
+\medskip
+\noindent
+{\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.36\textwidth}>{\raggedright\arraybackslash}p{0.60\textwidth}@{}}
+\toprule
+Declaration & Statement \\
+\midrule
+\lean{Hamiltonian R} (def) & $\exists\, n\ge 2$ and a bijection
+  $e\colon\{0,\dots,n-1\}\to V$ with $R(e(i),e(i+1\bmod n))$ for all $i$. \\
+\lean{hamiltonian\_map} & If $e\colon V\to W$ is a bijection and $R(x,y)\Rightarrow
+  S(ex,ey)$, then $R$ Hamiltonian implies $S$ Hamiltonian. \\
+\lean{layer\_arc\_iff} & $G$ acts on $V$, $R$ is $G$-invariant, $v\colon I\to V$. Then
+  $R(g\,v_i,h\,v_j)\iff R(v_i,(g^{-1}h)\,v_j)$. \\
+\lean{lift\_of\_cycle} & $G$ acts on $V$, $R$ is $G$-invariant, $\nu\colon I\to I$,
+  $v\colon I\to V$, and $e\colon G\times I\to V$ is a bijection with $e(g,i)=g\,v_i$. If
+  the relation $(g,i)\to(h,j)\iff j=\nu(i)\wedge R(v_i,(g^{-1}h)\,v_j)$ on $G\times I$ is
+  Hamiltonian, then $R$ is Hamiltonian. \\
+\lean{perm\_walk} & If $\sigma$ is a permutation with $R(x,\sigma x)$ for all $x$, then
+  $R^{*}(x,\sigma^{k}x)$ for all $x$ and $k$. \\
+\lean{matching\_returns} & $V$ finite, $\sigma$ as above: $R^{*}(\sigma x,x)$. \\
+\lean{reverse\_each\_arc} & $V$ finite. If every arc $x\to y$ satisfies $\sigma x=y$ for
+  some permutation $\sigma$ with $R(z,\sigma z)$ for all $z$, then
+  $R(x,y)\Rightarrow R^{*}(y,x)$. \\
+\lean{matchingPerm} (def) & For a permutation $\nu$ of $I$ and $s\colon I\to G$, the
+  permutation $(g,i)\mapsto(g\,s_i,\nu(i))$ of $G\times I$. \\
+\lean{LayerArc} (def) & $(g,i)\to(h,j)\iff j=\nu(i)\wedge\exists s\in S_i,\ h=gs$. With
+  $I=\Z_m$ and $\nu(i)=i+1$ this is $D(G;m;S_0,\dots,S_{m-1})$ of
+  Definition~\ref{def:layer}. \\
+\lean{layer\_arc\_matching} & If every $S_i\ne\emptyset$, every layer arc $p\to q$ lies in
+  a permutation $\sigma$ of $G\times I$ with $\sigma p=q$ and $z\to\sigma z$ a layer arc
+  for all $z$. \\
+\lean{layer\_arcs\_return} & $G$, $I$ finite, every $S_i\ne\emptyset$: a layer arc
+  $p\to q$ implies a directed layer walk from $q$ back to $p$. \\
+\lean{weak\_walk\_to\_directed} & If every arc $x\to y$ of $R$ has $R^{*}(y,x)$, then
+  $(R\cup R^{-1})^{*}(x,y)\Rightarrow R^{*}(x,y)$. \\
+\lean{weakly\_connected\_layers\_strong} & $G$, $I$ finite, every $S_i\ne\emptyset$: if
+  the layer digraph is weakly connected, it is strongly connected. \\
+\bottomrule
+\end{tabular}}
+
+\subsection{Role in the proof}
+
+The declarations formalize the two places where Section~\ref{sec:proof} passes between
+the given digraph and a cyclic-layer model.
+\begin{itemize}
+\item Step~5 (lifting): \lean{layer\_arc\_iff} is the arc identity
+  $g\,v_i\to h\,v_j\iff v_i\to(g^{-1}h)\,v_j$; \lean{lift\_of\_cycle} transports a
+  Hamilton cycle of $D(N;m;S_0,\dots,S_{m-1})$ along $\Psi$; \lean{hamiltonian\_map} is
+  the underlying transport lemma, which also passes from $Y$ to $X\supseteq Y$.
+\item Step~4 (the mechanism of Lemma~\ref{lem:layers}, on the abstract layer model
+  $G\times I$, where $G$ acts by left multiplication and arcs are right multiplications):
+  \lean{matchingPerm} and \lean{layer\_arc\_matching} build the matching permutation
+  through a prescribed arc; \lean{perm\_walk}, \lean{matching\_returns},
+  \lean{reverse\_each\_arc} and \lean{layer\_arcs\_return} give the return walk from
+  finiteness; \lean{weak\_walk\_to\_directed} and
+  \lean{weakly\_connected\_layers\_strong} turn weak into strong connectivity.
+\end{itemize}
+
+\subsection{What is not formalized}
+
+The following are \emph{not} formalized: Lemma~\ref{lem:minimal} and the existence of a
+minimal transitive $p$-subgroup; Zhang's Lemma~\ref{lem:zhang}; normality, nontriviality
+and semiregularity of $N$ and the bound $m\ge p$ (Step~2); the quotient digraph and the
+induction (Step~3); Lemma~\ref{lem:connect}; the cyclic-layer Lemma~\ref{lem:cyclic};
+Witte's theorem (Lemma~\ref{lem:witte}); the identification of the concrete digraph $Y$
+with the abstract layer model beyond the arc identity; the part of
+Lemma~\ref{lem:layers} stating that every component meets every layer; and
+Corollary~\ref{cor:weak}. The Lean lemmas are not composed into one statement; the glue
+between them is the prose of Section~\ref{sec:proof}.
+
+\subsection{Verification record}
+
+All checks were rerun on 9 December 2026 on a Linux x86\_64 host, with the toolchain
+and Mathlib revision pinned by the repository:
+\begin{center}
+{\small
+\begin{tabular}{@{}ll@{}}
+Pull-request head & \texttt{ed5d0b27ff66d4b08094e45982496df95c1a15ea} \\
+Lean, Lake & \texttt{v4.35.0} (commit \texttt{eb6cafb7}), Lake 5.0.0 \\
+Mathlib & \texttt{56a005855ea17e0b0958f73ec801ae140b0a1679} \\
+Source SHA-256 & \texttt{42a0bf23c263a4de9c82a3fc94f0c330c16c6b5d9ef0a44801102801a0b66997} \\
+\end{tabular}}
+\end{center}
+Mathlib's prebuilt \texttt{.olean} files came from the Mathlib cache
+(\texttt{lake exe cache get}: 9030 cached files decompressed, none downloaded); Mathlib
+was not rebuilt.
+
+\begin{enumerate}
+\item \emph{Fresh elaboration.} From the \texttt{lean/} directory,
+  \texttt{lake env lean} was run on the dossier's Lean file: exit code 0, with no errors
+  or warnings. The file's eleven \texttt{\#print axioms} commands report the axiom sets
+  below, transcribed from the build output. The two rows marked $\dagger$ are
+  definitions that the file does not print; their sets come from the audit in item~4.
+  \begin{center}
+  {\small
+  \begin{tabular}{@{}ll@{}}
+  \toprule
+  Declaration & Axioms reported \\
+  \midrule
+  \lean{Hamiltonian}$^{\dagger}$ & \texttt{propext}, \texttt{Quot.sound} \\
+  \lean{hamiltonian\_map} & \texttt{propext}, \texttt{Quot.sound} \\
+  \lean{layer\_arc\_iff} & \texttt{propext} \\
+  \lean{lift\_of\_cycle} & \texttt{propext}, \texttt{Quot.sound} \\
+  \lean{perm\_walk} & \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound} \\
+  \lean{matching\_returns} & \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound} \\
+  \lean{reverse\_each\_arc} & \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound} \\
+  \lean{matchingPerm} & \texttt{propext}, \texttt{Quot.sound} \\
+  \lean{LayerArc}$^{\dagger}$ & \texttt{Quot.sound} \\
+  \lean{layer\_arc\_matching} & \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound} \\
+  \lean{layer\_arcs\_return} & \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound} \\
+  \lean{weak\_walk\_to\_directed} & none \\
+  \lean{weakly\_connected\_layers\_strong} & \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound} \\
+  \bottomrule
+  \end{tabular}}
+  \end{center}
+\item \emph{Compiled module and kernel replay.} The file was compiled to an
+  \texttt{.olean} in a fresh scratch directory (exit 0), and
+  \texttt{leanchecker DirectedPrimePowerLift} replayed its declarations in the Lean kernel
+  (exit 0).
+\item \emph{Independent type checker.} \texttt{leanexport} exported the 13 declarations
+  together with their dependency closure. The independent checker \texttt{nanoda}
+  0.4.19, with permitted axioms exactly \texttt{propext}, \texttt{Classical.choice} and
+  \texttt{Quot.sound} and unpermitted axioms a hard error, reported ``Checked 4043
+  declarations with no errors'' (exit 0).
+\item \emph{Complete axiom audit.} A separate audit file imports the module and
+  enumerates every constant that the module itself defines: 17 kernel constants, namely
+  the 13 declarations and 4 auxiliary proof terms, plus 5 compiler-only auxiliary names.
+  Every axiom closure is contained in $\{$\texttt{propext}, \texttt{Classical.choice},
+  \texttt{Quot.sound}$\}$; there are no \texttt{axiom} declarations and no unsafe
+  constants. The two definitions not printed by the file have closures
+  \texttt{[propext, Quot.sound]} (\lean{Hamiltonian}) and \texttt{[Quot.sound]}
+  (\lean{LayerArc}).
+\item \emph{Trust-escape scan.} The source contains no occurrence of \texttt{sorry},
+  \texttt{admit}, \texttt{native\_decide} or \texttt{axiom}, and none of
+  \texttt{sorryAx}, \texttt{implemented\_by}, \texttt{extern}, \texttt{unsafe},
+  \texttt{opaque}, \texttt{partial}, \texttt{set\_option}, \texttt{macro},
+  \texttt{elab} or \texttt{notation}. It has no comments or string literals, so the scan
+  covers the whole text.
+\item \emph{Non-vacuity checks}, all kernel-checked with standard axioms only: the
+  directed $3$-cycle on $\Z_3$ is \lean{Hamiltonian}; one vertex with a loop is not; a
+  single arc on two vertices is not, while the two opposite arcs are; a full application
+  of \lean{lift\_of\_cycle} with every hypothesis discharged proves that the Cayley
+  digraph $x\to x\cdot c$ on $\Z_3$, with $c$ a generator, is Hamiltonian; and
+  \lean{layer\_arcs\_return} produces a return walk in a concrete two-layer instance over
+  $\Z_2$.
+\end{enumerate}
+
+\section{Scope and limitations}
+
+\begin{itemize}
+\item \emph{What is proved, and how.} Theorem~\ref{thm:main} and
+  Corollary~\ref{cor:weak} rest on a written proof. That proof depends on
+  Lemmas~2.3, 2.4, 3.3, 3.4, 3.5 and 3.6 and Corollary~2.6 of~\cite{MMM26} (Lemmas~B--H
+  here), in its arXiv v1 form; Lemma~3.3 is Zhang's~\cite[Lemma~2.3]{Zha15}, and Corollary~2.6 is Witte's
+  theorem~\cite{Wit86}. We checked that the statements match their use here but did not
+  re-verify their proofs.
+\item \emph{What is machine-checked.} Only the thirteen lifting and transport declarations
+  of Section~\ref{sec:lean}. The main theorem is not formalized end to end.
+\item \emph{Priority.} The result is an immediate directed adaptation of~\cite{MMM26}.
+  The directed cases $n\le 5$ were known before~\cite{Wit86, Mar85, Che98, Zha15}. No
+  independent novelty is claimed, and no claim is made about Lov\'asz's question for
+  vertex-transitive graphs or digraphs of other orders.
+\item \emph{Review.} The dossier records one informal written review (7 December 2026)
+  that agrees with the directed adaptation. This note has not been peer reviewed.
+\end{itemize}
+
+\paragraph{Source.} The dossier is the directory
+\path{research/reports/2026-12-07-directed-prime-power-hamiltonicity/} of the
+\texttt{math-proofs} repository (pull request \#323). Besides this paper it contains the
+README, the Lean file \path{DirectedPrimePowerLift.lean} and the verification report
+\path{VERIFY-323.md}.
+
+\begin{thebibliography}{MMM26}
+
+\bibitem[Che98]{Che98}
+Y.~Q. Chen.
+\newblock On {H}amiltonicity of vertex-transitive graphs and digraphs of order $p^4$.
+\newblock \emph{J. Combin. Theory Ser. B}, 72(1):110--121, 1998.
+\newblock doi:10.1006/jctb.1997.1796.
+
+\bibitem[Lov70]{Lov70}
+L.~Lov\'asz.
+\newblock Problem 11.
+\newblock In \emph{Combinatorial Structures and Their Applications (Proc. Calgary
+  Internat. Conf., Calgary, Alberta, 1969)}, pages 243--246. Gordon and Breach, New York,
+  1970.
+
+\bibitem[Mar85]{Mar85}
+D.~Maru\v{s}i\v{c}.
+\newblock Vertex transitive graphs and digraphs of order $p^k$.
+\newblock In \emph{Cycles in Graphs (Burnaby, B.C., 1982)}, volume~27 of \emph{Ann.
+  Discrete Math.}, pages 115--128. North-Holland, Amsterdam, 1985.
+\newblock doi:10.1016/S0304-0208(08)73001-9.
+
+\bibitem[MMM26]{MMM26}
+F.~Maghsoudi, D.~Maru\v{s}i\v{c}, and B.~Miraftab.
+\newblock Hamilton cycles in vertex-transitive graphs of prime-power order.
+\newblock arXiv:2611.13415v1 [math.CO], 10 November 2026.
+
+\bibitem[Wit86]{Wit86}
+D.~Witte.
+\newblock Cayley digraphs of prime-power order are hamiltonian.
+\newblock \emph{J. Combin. Theory Ser. B}, 40(1):107--112, 1986.
+\newblock doi:10.1016/0095-8956(86)90068-7.
+
+\bibitem[Zha15]{Zha15}
+J.-Y. Zhang.
+\newblock Vertex-transitive digraphs of order $p^5$ are {H}amiltonian.
+\newblock \emph{Electron. J. Combin.}, 22(1):P1.76, 2015.
+\newblock doi:10.37236/4034.
+
+\end{thebibliography}
+
+\end{document}

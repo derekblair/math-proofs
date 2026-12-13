@@ -1,0 +1,7 @@
+'TwoLine.tomar_8_1_counterexample' depends on axioms: [propext, Quot.sound]
+'TwoLine.projective_labels' depends on axioms: [propext, Quot.sound]
+'TwoLine.steiner' depends on axioms: [propext]
+'TwoLine.base_resolution' depends on axioms: [propext]
+'TwoLine.orthogonal' depends on axioms: [propext]
+'TwoLine.compatible' depends on axioms: [propext]
+'TwoLine.no_closed_nine_at_zero' depends on axioms: [propext, Quot.sound]

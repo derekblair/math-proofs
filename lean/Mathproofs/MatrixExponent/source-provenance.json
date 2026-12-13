@@ -1,0 +1,10 @@
+{
+  "repository": "openai/math",
+  "ref": "92b516ef",
+  "path": "preprints/The-matrix-multiplication-exponent-is-nine-fourths-November-24-2026/build/obstruction.tex",
+  "blob_sha": "e817b4580eb69a590234ddd2dc50982d366e6939",
+  "url": "https://github.com/openai/math/blob/92b516ef/preprints/The-matrix-multiplication-exponent-is-nine-fourths-November-24-2026/build/obstruction.tex",
+  "method": "GitHub connector fetch_file; complete TeX received and inspected; no PDF rendering",
+  "reviewed_sections": "§2.1 definitions and D_w; §2.2 first proof paragraph (sorting construction only). No lower-bound or assembly proof relied upon.",
+  "retrieved_utc": "2026-12-05"
+}

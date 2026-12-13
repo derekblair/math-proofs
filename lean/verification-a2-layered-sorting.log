@@ -1,0 +1,10 @@
+Lean 4.35.0 (arm64-apple-darwin24.6.0), Mathlib 56a005855ea17e0b0958f73ec801ae140b0a1679
+Sorting.lean dependency read back byte-exact from PR head 39655eda15980cf4b43ea59da2c482a86f0e53f4.
+Local command: lake env lean --trust=0 -DwarningAsError=true --root=<isolated-dir> <isolated-dir>/LayeredSortingR4.lean
+Exit code 0
+Source SHA256: ca665dce96925a1a5b0ff8d4642a40331420630dc8a7f38fd929ae2bd7009d9a
+
+'Mathproofs.MatrixExponent.Batcher.execute_sortLayers_sorted' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mathproofs.MatrixExponent.Batcher.execute_sortLayers' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mathproofs.MatrixExponent.Batcher.sortLayers_depth' depends on axioms: [propext, Quot.sound]
+'Mathproofs.MatrixExponent.Batcher.sortLayers_valid' depends on axioms: [propext, Quot.sound]
