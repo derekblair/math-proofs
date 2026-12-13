@@ -76,3 +76,6 @@ import MathProofs.URMTreewidth
 -- Erdős–Gyárfás linear C₃ lifts of K₃,₃ and Q₃, plus terminal-residue lemmas (PR #144)
 import MathProofs.ErdosGyarfas.TerminalResidues
 import MathProofs.ErdosGyarfas.LinearC3
+
+-- Exact jump support and succinct chain-substitution witnesses (PR #150)
+import MathProofs.CompressedJump.Main
