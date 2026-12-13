@@ -66,14 +66,14 @@ theorem statement9_certified (u : Fin 28 → Word) (hu : ∀ j, (u j).length = 2
   · exact statement9_accepted u hu h
   · exact statement9_blocks u hu β φ hacc hband
 
-/-- The part of Statement 9 not proved here: the centre sequences whose profile shape is not
-among the 136 accepted 1D envelope shapes. -/
+/-- The restriction of Statement 9 to profiles outside the original 136 one-dimensional
+envelope shapes. The theorem `remaining9_proved` below discharges this restriction. -/
 def Remaining9 : Prop :=
   ∀ u : Fin 28 → Word, (∀ j, (u j).length = 28) →
     shapeOf (profile (u 0) (u 1) (u 2)) ∉ acceptedShapes9 →
     ∃ w : Word, w.length = 28 ∧ ∀ j : Fin 28, g3 28 (u j) w < 3 * (j.val + 1)
 
-/-- **The exact remaining gap for k = 9** relative to the 136 accepted 1D envelope shapes. -/
+/-- The original 136 shapes reduce Statement 9 to its restriction `Remaining9`. -/
 theorem statement9_iff_remaining : Statement 9 ↔ Remaining9 := by
   unfold Statement Remaining9
   constructor
@@ -85,7 +85,7 @@ theorem statement9_iff_remaining : Statement 9 ↔ Remaining9 := by
     · exact h u hu hacc
 
 /-- **Unconditional Tokushige's problem at `k = 9` (`n = 28`).**
-Every 28 words in `𝔽₃²⁸` admit a word `w ∈ 𝔽₃²⁸` with `g(uᵢ, w) < i` for all `i = 1, …, 28`. -/
+For any 28 words in `𝔽₃²⁸`, there is a word `w ∈ 𝔽₃²⁸` with `g(uᵢ, w) < i` for all `i = 1, …, 28`. -/
 theorem statement9 : Statement 9 :=
   statement_of_walkK_tree (k := 9) (by decide) goodTree9 goodTree9_valid goodTree9_certified
     badTree9 badTree9_valid allPartsCovered9 res9 badTree9_covered res9_solvable

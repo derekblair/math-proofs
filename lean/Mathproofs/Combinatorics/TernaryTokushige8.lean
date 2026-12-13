@@ -61,14 +61,14 @@ theorem statement8_certified (u : Fin 25 → Word) (hu : ∀ j, (u j).length = 2
   · exact statement8_accepted u hu h
   · exact statement8_blocks u hu β φ hacc hband
 
-/-- The part of Statement 8 not proved here: the centre sequences whose profile shape is not
-among the 180 accepted 1D envelope shapes. -/
+/-- The restriction of Statement 8 to profiles outside the original 180 one-dimensional
+envelope shapes. The theorem `remaining8_proved` below discharges this restriction. -/
 def Remaining8 : Prop :=
   ∀ u : Fin 25 → Word, (∀ j, (u j).length = 25) →
     shapeOf (profile (u 0) (u 1) (u 2)) ∉ acceptedShapes8 →
     ∃ w : Word, w.length = 25 ∧ ∀ j : Fin 25, g3 25 (u j) w < 3 * (j.val + 1)
 
-/-- **The exact remaining gap for k = 8** relative to the 180 accepted 1D envelope shapes. -/
+/-- The original 180 shapes reduce Statement 8 to its restriction `Remaining8`. -/
 theorem statement8_iff_remaining : Statement 8 ↔ Remaining8 := by
   unfold Statement Remaining8
   constructor
@@ -80,7 +80,7 @@ theorem statement8_iff_remaining : Statement 8 ↔ Remaining8 := by
     · exact h u hu hacc
 
 /-- **Unconditional Tokushige's problem at `k = 8` (`n = 25`).**
-Every 25 words in `𝔽₃²⁵` admit a word `w ∈ 𝔽₃²⁵` with `g(uᵢ, w) < i` for all `i = 1, …, 25`. -/
+For any 25 words in `𝔽₃²⁵`, there is a word `w ∈ 𝔽₃²⁵` with `g(uᵢ, w) < i` for all `i = 1, …, 25`. -/
 theorem statement8 : Statement 8 :=
   statement_of_walkK_tree (k := 8) (by decide) goodTree8 goodTree8_valid goodTree8_certified
     badTree8 badTree8_valid allPartsCovered8 res8 badTree8_covered res8_solvable
