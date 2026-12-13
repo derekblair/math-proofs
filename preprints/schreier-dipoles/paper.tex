@@ -1,0 +1,423 @@
+% Plain pdfTeX. No external class, figures or bibliography files.
+\pdfoutput=1
+\pdfinfoomitdate=1
+\pdftrailerid{}
+\pdfsuppressptexinfo=15
+\pdfpagewidth=8.5in \pdfpageheight=11in
+\pdfinfo{/Title (Dyadic cycles in Schreier dipoles)
+ /Subject (Checked cases and reduction to odd derived groups)}
+\hsize=6.05in \vsize=8.6in \hoffset=.225in \voffset=.16in
+\font\titlefont=cmbx12 scaled \magstep2
+\font\secfont=cmssbx10 scaled \magstep1
+\font\label=cmssbx10 at 9pt
+\font\meta=cmss10 at 9pt
+\font\code=cmtt9
+\font\small=cmr9
+\baselineskip=13.7pt \parindent=14pt \parskip=3pt
+\abovedisplayskip=7pt plus2pt minus2pt
+\belowdisplayskip=7pt plus2pt minus2pt
+\tolerance=1500 \emergencystretch=1em
+\def\navy{\pdfliteral{0.07 0.19 0.30 rg 0.07 0.19 0.30 RG}}
+\def\green{\pdfliteral{0.00 0.38 0.36 rg 0.00 0.38 0.36 RG}}
+\def\black{\pdfliteral{0 g 0 G}}
+\headline={\ifnum\pageno=1\hfil\else
+  \green\label DISCRETE MATHEMATICS\hfil\meta Schreier dipoles\black\fi}
+\footline={\navy\meta Dyadic cycles\hfil December 2026\qquad
+  \label\folio\black}
+\def\section#1#2{\noindent\green{\label #1}\quad\navy{\secfont #2}\black
+  \par\vskip3pt\hrule height.45pt\vskip9pt}
+\def\head#1{\par\vskip5pt\noindent\navy{\bf #1.}\black\enspace}
+\def\finish#1{\par\vfill\noindent\green\vrule width 2pt\hskip 7pt
+  \vbox{\hsize=5.8in\noindent\meta Formalization\quad\black\code #1}\black\eject}
+\def\Z{{\bf Z}}
+\def\Hq{H\backslash G}
+\def\ker{\mathop{\rm ker}}
+\def\im{\mathop{\rm im}}
+\def\ep{\epsilon}
+\def\row#1#2{\noindent\hbox to 88pt{\small #1\hfil}{\code #2}\par}
+\noindent\green{\label GRAPH THEORY}\quad\meta Group actions and cycle lengths\black\rm
+\vskip15pt
+\noindent\navy{\titlefont Dyadic cycles in Schreier dipoles}\par
+\vskip4pt
+\noindent{\secfont A local bound and a reduction to odd derived groups}\black
+\vskip12pt\hrule height .6pt\vskip8pt
+
+\noindent
+Consider a subgroup $H$ of a group $G$ and two marks $x,y\in G$.
+Take two copies of $\Hq$ as the shores of a bipartite graph. Join
+$Hg$ on the left to $Hg$, $Hgx$ and $Hgy$ on the right. Call the graph
+{\it proper} if these three neighbors are distinct at every left vertex.
+Right multiplication is a permutation on the cosets, so a proper graph
+is simple and cubic. A {\it dyadic cycle} is a simple cycle of length
+$2^k$ for some $k\ge 2$.
+
+\head{Question}
+Suppose $G=\langle x,y\rangle$, the derived subgroup $A=G'$ is abelian,
+and $[G:H]$ is finite. Must every proper graph of this form have a dyadic
+cycle? The research dossier gives an affirmative argument involving a
+number of finite certificates. We give proofs of the following cases
+and isolate a remaining assertion. We do not prove that assertion here.
+
+\head{Theorem 1}
+Write $\bar x,\bar y$ for the images of the marks in $G/(HA)$. Put
+$$
+ r(i,j)=\max\{|i|,|j|,|i+j|\},\qquad
+ D=\{d\in\Z^2:0<r(d)\le3\}\cup\{\pm(3,1),\pm(2,2)\}.
+$$
+If $A$ is abelian and $\bar x^i\bar y^j\ne1$ on $D$, the graph has
+a $16$- or $32$-cycle. This works for arbitrary $H$ and arbitrary
+index. It suffices to exclude nonzero relations with $|i|+|j|\le6$.
+Only twenty differences up to sign actually need testing.
+
+\head{Theorem 2}
+For a proper graph, $A\le H$ implies the existence of a $4$-, $8$- or
+$16$-cycle. More generally, at finite index there is a dyadic cycle if
+$A\le HN$ for a normal $2$-subgroup $N$ of $G$. In particular this
+holds when $A$ itself is a $2$-group.
+
+\head{Theorem 3}
+The question is equivalent to its restriction to finite $G$ with
+$|A|$ odd, $A\not\le H$, and at least one relation on $D$.
+We may further restrict to graphs without a contraction as defined
+in Section 6. Stabilizers need not be normal.
+\finish{headline\_iff\enspace (in namespace SchreierDipole)}
+
+\section{01}{Actual cosets and signed flows}
+\noindent
+We prove Theorem 1. Write $p=(i,j)$, $e=(1,0)$ and $f=(0,1)$.
+Choose representatives $q_p=y^jx^i$ in the group, indexed by the
+integer grid. Different sites may represent the same outer coset.
+The fiber used at every site is the abelian group
+$F=A/(H\cap A)$, written additively. For $a\in A$ put
+$$
+ P(p,[a])=Ha q_p,\qquad
+ L_p=[q_p y q_{p+f}^{-1}].
+$$
+The element in brackets lies in $A$ by abelianization. Changing $a$
+by an element of $H\cap A$ does not change $P$. At a fixed $p$ this
+parametrization is injective, since $Ha q_p=Hb q_p$ implies
+$b a^{-1}\in H\cap A$. At different sites $p,q$ a coincidence requires
+$p-q$ to be a marked relation in $G/(HA)$. In particular it is
+impossible when $p-q\in D$.
+
+\head{Transport}
+From a left state $(p,t)$ the three right states, in label order,
+are
+$$
+ (p,t),\qquad(p+e,t),\qquad(p+f,t+L_p).
+$$
+Indeed $q_p x=q_{p+e}$, and the correction on a $y$ move occurs to the
+left of $q_{p+f}$. Reversing a vertical step subtracts the increment
+at its lower site. We use no action of $G$ by conjugation on $F$.
+In particular a vanishing relation among increments need not vanish
+after translating their indices.
+
+\head{Faces}
+Set $C_p=L_{p+e}-L_p$. Start a word $w$ on the left at $(0,0)$
+with fiber value zero. The letters $0,1,2$ designate $1,x,y$.
+Read forward and backward alternately. Record the shore, the site
+and the signed list of vertical increments {\it before} each step.
+Keep the endpoint separately. A row in face variables is checked
+by replacing each $C_p$ with $L_{p+e}-L_p$ and comparing the
+positive and negative lists after moving all terms to one side.
+Equality up to permutation suffices over any abelian group.
+
+\head{Simplicity test}
+If the endpoint is the starting state, inspect every same-shore pair
+among the recorded positions. A nonzero difference of sites in $D$
+is safe. At equal sites we need the difference of the two flows
+to be nonzero. The tests on the next page account for every such
+pair. Thus the emitted vertices are distinct and the last edge
+returns to the first vertex.
+\finish{grid\quad State.walk\quad State.nodup\quad Tape.sound}
+
+\section{02}{Thirteen words}
+\noindent
+A word may be run with a specified initial site $p$ by using
+$L'_s=L_{p+s}$. In the table the indicated shift is applied to the
+actual walk. All thirteen words return to their starting shore and
+integral site. For each pair on the same shore the site difference
+is either zero or in $D$.
+
+\head{Pairs}
+For each direction $u=e,f,f-e$, put $a=C_0$, $b=C_{2u}$.
+The three words in its block have, respectively, the following
+return and possible same-site collision rows, up to signs.
+$$
+\matrix{
+ {\rm return}&{\rm collision\ rows}\cr
+ 0 & a,\ b,\ a-b,\ a+b\cr
+ a-b & a\cr
+ a+b & a\cr}
+$$
+\begingroup\parskip=0pt\baselineskip=12.4pt
+\row{$e,\ (0,1)$}{10101201210102102012102101020120}
+\row{$e,\ (2,0)$}{0101201210102102}
+\row{$e,\ (3,0)$}{0101012012102012}
+\smallskip
+\row{$f,\ (1,0)$}{20202102120201201021201202010210}
+\row{$f,\ (0,2)$}{0202102120201201}
+\row{$f,\ (0,3)$}{0202021021201021}
+\smallskip
+\row{$f-e,\ (0,0)$}{21212012021210210120210212101201}
+\row{$f-e,\ (-1,2)$}{1212012021210210}
+\row{$f-e,\ (-2,3)$}{1212120120210120}
+\endgroup
+
+\noindent
+If $a,b$ are both nonzero, equality or opposition gives a simple
+$16$-cycle, and all other cases give a simple $32$-cycle. Translating
+this whole argument shows that under the absence of both lengths,
+$$
+ C_p=0\quad\hbox{or}\quad C_{p+2u}=0 \qquad (p\in\Z^2).
+ \eqno(1)
+$$
+
+\head{The remaining words}
+The first three have no same-site collisions. The fourth will be used
+at the origin. We give the return expressions on the next page.
+\begingroup\parskip=0pt\baselineskip=12.4pt
+\row{A}{1020202102010212}
+\row{B}{2102021010102101}
+\row{C}{2021010102121010}
+\row{D}{10101201010210102021020201012020}
+\endgroup
+
+\noindent
+Every entry can be verified by the step rule in Section 1.
+The formal proof uses exact list permutations and kernel reduction
+of the thirteen tests.
+\finish{Catalogue.lean\quad Short.east\quad Short.north\quad Short.slant}
+
+\section{03}{Forcing a cycle from the support}
+\noindent
+Assume neither length occurs. If every face value is zero,
+word A already gives a simple $16$-cycle. We may therefore shift
+the origin so that $C_{0,0}\ne0$. Write $ij$ for $C_{i,j}$ in
+the next display, with a bar denoting a negative index. The two
+runs of A, starting at $(-1,-1)$ and $(2,-2)$, and the two runs
+of B, starting at $(1,-1)$ and $(0,2)$, have respective returns
+$$
+\eqalign{
+ &\bar2 0 + \bar1\bar1 + \bar1 0 + \bar1 1,\cr
+ &1\bar1 + 2\bar2 + 2\bar1 + 20,\cr
+ &0\bar2 + 0\bar1 + 1\bar2 + 2\bar2,\cr
+ &\bar1 1 + \bar1 2 + 01 + 11.\cr}
+$$
+Each of these four sums is nonzero. By (1) the entries at
+$(-2,0),(2,0),(0,-2),(2,-2)$ vanish.
+
+\head{A forced zero}
+Suppose $C_{1,-1}\ne0$. By (1) the entries at $(-1,1),(1,1)$
+and $(-1,-1)$ vanish. The first sum forces $C_{-1,0}\ne0$,
+so the entries at $(-1,2)$ and $(1,-2)$ vanish. The fourth
+sum now forces $C_{0,1}\ne0$, whence $C_{0,-1}=0$. This
+makes the third sum zero, a contradiction.
+
+\head{Two surviving values}
+We have proved $C_{1,-1}=0$. The second sum gives $b=C_{2,-1}\ne0$,
+so $C_{0,-1}=0$. The third sum gives $a=C_{1,-2}\ne0$.
+Run C from $(3,-2)$. Its return is
+$$
+ C_{0,-1}+C_{1,-2}+C_{1,-1}+C_{2,-2}+C_{2,-1}=a+b,
+$$
+and therefore $a+b\ne0$.
+
+\head{Last step}
+D at the origin has return
+$C_{2,-2}-C_{0,-2}-C_{0,-1}-C_{1,-1}=0$.
+Its possible collision rows, up to sign, are
+$$
+ a+C_{2,-2},\qquad a+C_{2,-2}+b,\qquad C_{2,-2}+b .
+$$
+They are $a,a+b,b$, all nonzero. The resulting simple $32$-cycle
+is the required contradiction. This proof uses neither division by
+two nor any cardinality estimate on the fiber.
+\finish{Short.impossible\quad Grid.short\quad clear\_short\quad unwrapped}
+
+\section{04}{When the action factors through the abelianization}
+\noindent
+Suppose $A\le H$. In this case the outer sites describe the
+actual cosets, with no additional fiber. The kernel of
+$(i,j)\mapsto \bar x^i\bar y^j$ is a lattice of relations $R$
+(possibly of rank less than two). Properness excludes the six
+nonzero vectors of radius one, namely $\pm e,\pm f,\pm(e-f)$.
+
+\head{Shell test}
+Take a nonzero $z\in R$ of smallest radius $r$, where $r=2$ or $3$.
+Up to negating $z$, the following table gives one word for each
+possibility. Each word has endpoint $z$ on the left. For every
+same-shore difference $d$ of its recorded sites, at least one of
+$d,d+z,d-z$ has radius between $1$ and $r-1$. This can be checked
+by starting at zero and alternately adding and subtracting the
+indicated unit vectors, using zero for label $0$. A collision would
+put all three differences in $R$, contradicting minimality.
+$$
+\vcenter{\offinterlineskip\halign{\strut$#$\hfil&\quad\code#\hfil\cr
+ (0,2)&2020\cr (1,-2)&1202\cr (1,1)&2010\cr
+ (2,-2)&1212\cr (2,-1)&1210\cr (2,0)&1010\cr}}
+\qquad\qquad
+\vcenter{\offinterlineskip\halign{\strut$#$\hfil&\quad\code#\hfil\cr
+ (0,3)&21202010\cr (1,-3)&12120102\cr (1,2)&21201010\cr
+ (2,-3)&12020210\cr (2,1)&20201210\cr (3,-3)&12120210\cr
+ (3,-2)&12021010\cr (3,-1)&20121210\cr (3,0)&20121010\cr}}
+$$
+
+\head{No relation of radius at most three}
+Use the word {\code 0101012010201212}. It returns to site zero.
+All distinct same-shore positions have nonzero difference of radius
+at most three. Thus it gives a simple $16$-cycle. The three
+possibilities prove the abelian assertion of Theorem 2, even for
+infinite groups.
+
+\head{What is checked}
+The shell enumeration takes place inside $[-3,3]^2$.
+The cycle proof uses the same vertex and walk definitions as
+Theorem 1. It checks the last edge, where a nonzero relation allows
+the final integral site to differ from the initial one.
+\finish{Flat.simple\quad Flat.shells\quad Flat.bound\quad abelian\_case}
+
+\section{05}{Lifting through a normal 2-subgroup}
+\noindent
+Let $N$ be a normal $2$-subgroup and let $[G:H]$ be finite.
+Project $Hg$ to $HNg$. The fibers are transitive $N$-sets. Indeed
+two representatives over the same coset differ by left multiplication
+by $hn$ with $h\in H,n\in N$, and $ng=g(g^{-1}ng)$.
+Project both shores in this way. Each matching acts bijectively
+between the corresponding fibers.
+
+\head{Period lemma}
+A permutation $T$ normalizing a transitive finite $2$-group $P$ of
+permutations has a point of power-of-two period. Use induction on
+$|P|$. A trivial group acts transitively only on a singleton. Otherwise
+the center $Z$ is nontrivial. Its orbits are permuted by $T$.
+The induced transitive group on those orbits has order at most
+$|P/Z|$. Hence some orbit returns to itself under $T^{2^s}$.
+It is an abelian torsor for $Z$, since a central element fixing one
+point fixes every point by transitivity. In its coordinates the
+return is affine, $U(t)=Lt+a$.
+
+Write the order of $U$ as $2^b m$ with $m$ odd. Multiplication by
+$m$ is invertible on a finite abelian $2$-group. The average of the
+$m$ points $U^{j2^b}(t)$, $0\le j<m$, is fixed by $U^{2^b}$,
+because affine maps preserve this average. Its least positive period
+under $T$ divides $2^{s+b}$, as required.
+
+\head{Laps}
+Read a simple dyadic cycle downstairs with its matching labels. If
+two labels agree at a projected left vertex, use those two distinct
+labels as a closed walk of length two there instead. On the starting
+fiber the word gives a permutation normalizing the image of $N$, by
+normality. That image is a finite transitive $2$-group even if $N$
+is infinite. Choose the point in the lemma and run the word for
+its least return period. Different projected positions are distinct.
+At equal positions on two laps, the prefix bijection would force
+the two starting points of those laps to agree. Thus the lift is
+simple. A projected digon cannot close in one lap since the original
+graph is proper. All resulting lengths are dyadic and at least four.
+
+If $A\le HN$, Section 4 supplies the required projected cycle whenever
+the projected graph is proper. This proves Theorem 2.
+\finish{Transfer.Readout.lean\quad lift\_normal\_two\quad two\_by\_abelian}
+
+\section{06}{Three paths between fibers}
+\noindent
+Call the graph {\it contractible} here if for some subgroup
+$K=\langle a,b\rangle\le G$ we have
+$$
+ R=(H\cap K)\backslash K,\qquad |R|<[G:H],
+$$
+and the following paths exist. Embed two copies of $R$ injectively
+into the vertex set. For each $r$ in the first copy give three
+simple paths to $r,ra,rb$ in the second copy, all of one length
+$2^k$ with $k>0$. All interiors must be disjoint from the embedded
+vertices and from one another, including across distinct starts.
+The two copies need not lie on opposite shores.
+
+\head{Descent}
+If two targets coincide at any start, the corresponding paths give
+a simple cycle of length $2^{k+1}$. Otherwise the graph on the
+copies of $R$ with the three indicated matchings is proper. A simple
+dyadic cycle in it gives one in the original graph by expanding each
+edge, reversing its path when necessary. No edge occurs twice on
+a simple cycle of length at least four. The disjointness assumptions
+ensure simplicity, and the length is multiplied by $2^k$.
+
+\head{Obtaining the paths}
+Suppose $H\le B\le G$ and the shore size is finite. In the graph
+on $B\backslash G$ take three internally disjoint simple paths
+from the left vertex $B$ to a distinct left vertex $Bg$, each of
+length $2^k$, $k>0$. Lift them from the identity by reading matching
+labels, choosing one wherever labels coincide. Let their respective
+group endpoints be $g_0,g_1,g_2$. Put
+$$
+ a=g_1 g_0^{-1},\qquad b=g_2 g_0^{-1},\qquad K=\langle a,b\rangle\le B .
+$$
+Use $Ht$ and $Ht g_0$ for the two images of $(H\cap K)t$.
+They lie over different vertices, so the first image misses $Hg_0$
+on the original left shore and the size decreases strictly. Reading
+the lifted words from $Ht$ gives exactly the required targets.
+A repeated interior vertex would project to the same path and position.
+Canceling the common prefix gives equal starting cosets and hence the
+same element of $R$. Projection also separates interiors from endpoints.
+
+\head{A finite test}
+When $G'\le B$, compare sites by
+$((i-b\lfloor j/d\rfloor)\bmod a,\ j\bmod d)$ for integers
+$a,d>0$ and $0\le b<a$. Whenever equal codes are equivalent to
+equal cosets $By^jx^i$, one can check the three words just by
+recording codes and shores. For each of the 27 triples in the
+formal list this gives a contraction. This is a sufficient test.
+We use no claim that the list exhausts small quotients.
+\finish{compress\quad Projected.paths\_contract\quad Projected.roster\_contracts}
+
+\section{07}{Reduction and scope}
+\noindent
+Assume the restricted assertion of Theorem 3. The right action on
+$\Hq$ gives a homomorphism to a finite permutation group by sending
+$g$ to the permutation induced by $g^{-1}$. Its kernel $K$ lies in
+$H$, as one sees at the coset $H$. For a surjection $\pi$ with
+$\ker\pi\le H$, the map
+$$
+ Hg\longmapsto \pi(H)\pi(g)
+$$
+is bijective and intertwines both right moves. It preserves properness
+and transports simple cycles in either direction. Derived groups
+map onto derived groups under a surjection, and the generating
+condition also passes to the image. Thus it suffices to work with
+finite $G$.
+
+\head{One quotient}
+In the finite metabelian group put
+$$
+ N=\{a\in A : a^{2^k}=1\hbox{ for some }k\ge 0\}.
+$$
+This is a subgroup by commutativity of $A$, and normal since the
+condition is invariant under conjugation. The derived subgroup
+of $G/N$ has odd order. Otherwise an element of order two in that
+derived subgroup lifts to $a\in A$ with $a^2\in N$, forcing
+$a\in N$.
+
+\head{Conclusion}
+Project from $H$ to $HN$. Parallel projected labels are handled
+by Section 5. In the proper case we can divide out $N$ without
+changing the projected graph. In the resulting group the derived
+subgroup has odd order. If it lies in the new stabilizer, Section 4
+applies. If all the differences in $D$ survive, Theorem 1 applies.
+For the odd case argue by strong induction on the shore size. A
+contraction reduces the problem by Section 6, since $K'\le G'$ is
+abelian of odd order. Otherwise the restricted assertion applies.
+Lift the resulting cycle using Section 5. This proves the nontrivial
+direction of Theorem 3. The converse is restriction.
+
+\head{Verification boundary}
+The formal equivalence leaves open the finite odd-derived case with
+a short marked relation, nontrivial derived action and no contraction. The separate
+affine and enumeration arguments in the research dossier would need
+to be connected to the coset graph and proved exhaustive to complete
+that route. No conclusion about all cubic bipartite graphs follows.
+The proof files are under {\code MathProofs/SchreierDipole}.
+The accompanying verification record identifies the source revision,
+the independently checked data and the limits of those checks.
+\finish{Projection.lean\quad derived\_odd\quad finite\_image\quad headline\_iff}
+\bye
