@@ -17,25 +17,27 @@ Packages the unconditional full-poset theorems of the designated-antichain balan
    - `exists_canonical_order_or_margin`: majority-tournament reduction with unbiased baseline event.
    - `weighted_perimeter_balance`, `sparse_perimeter_balance`: weighted and sparse perimeter bounds.
    - `cap_one_sided_lower_balance`, `cap_one_sided_upper_balance`, `cap_one_sided_triple_balance`:
-     one-sided cap `ℓ` balance at `t = 2ℓ + 2` (and `4` for triples), matching sharp relaxed family.
+     one-sided cap `k` balance at `t = 2k + 1` (and `3` for `k = 1`), matching sharp relaxed family.
    - `cap_two_two_ten_balance`: cap-`(2, 2)` balance for `|T| ≥ 10`.
    - `cap_two_one_seven_balance`, `cap_one_two_seven_balance`: cap-`(2, 1)` and cap-`(1, 2)`
      balance for `|T| ≥ 7`.
    - `relaxed_nine_obstruction`, `relaxed_one_sided_sharp`, `abstract_four_twin_tilt_obstruction`.
 
 2. **Exact Small-Poset Witnesses & Endpoint Tilt** (`Witnesses`, `EndpointTilt`):
-   - `witness_n7_k0` (`n = 7`, `|T| = 3`, cap-`(2, 0)`), `witness_n11_k1` (`n = 11`, `|T| = 4`,
-     cap-`(2, 2)`), `witness_n15_k2` (`n = 15`, `|T| = 5`, cap-`(2, 2)`), `witness_n14_pairOnly`
-     (`n = 14`, `|T| = 5`, cap-`(2, 2)`), `witness_n16_five` (`n = 16`, `|T| = 5`, cap-`(2, 2)`),
-     `witness_n17_uniform` (`n = 17`, `|T| = 5`, cap-`(2, 2)`), `witness_n21_uniform` (`n = 21`,
-     `|T| = 5`, cap-`(2, 2)`).
+   - `actual_lower_bound_pr` (general cap-`(p, r)` lower construction at `|T| = p + r + 1`),
+     `witness_n7_k0` (`n = 7`, `|T| = 3`, cap-`(1, 1)`, disjoint), `witness_n11_k1` (`n = 11`,
+     `|T| = 4`, cap-`(2, 1)`), `witness_n15_k2` (`n = 15`, `|T| = 5`, cap-`(2, 2)`),
+     `witness_n14_pairOnly` (`n = 14`, `|T| = 4`, cap-`(2, 1)`), `witness_n16_five` (`n = 16`,
+     `|T| = 5`, cap-`(2, 2)`), `witness_n17_uniform` (`n = 17`, `|T| = 4`, cap-`(2, 2)`),
+     `witness_n21_uniform` (`n = 21`, `|T| = 5`, cap-`(2, 2)`).
    - `endpoint_tilt_pq_twins`, `endpoint_tilt_three_one_sided`, `endpoint_tilt_five_twins`.
 
 3. **Order-Polytope Marked-Gap Engine** (`MarkedGapPolytope`, `MarkedGap`):
    - `volume_orderPolytope`, `card_linExt_addSlot1`, `card_linExt_addSlot2`,
      `gapSurvival_logConcave`, `prob_all_gap_ge_prod`, `expect_gap_mul_ge`,
      `marked_gap_all_moment_harmonic`, `marked_gap_rank1_product`, `marked_gap_rank2_harmonic`,
-     `marked_gap_quad_envelope`, `marked_gap_reverse_moment`, `marked_gap_rank2_two`.
+     `marked_gap_sq_le_two_sq_mean`, `marked_gap_quad_envelope`, `marked_gap_reverse_moment`,
+     `marked_gap_rank2_two`.
 
 4. **Cap-`(1, 1)` Four-Label, Omission Ramsey, and Four-Disjoint** (`FourCapOne`, `OmissionRamsey`,
    `FourDisjointCert`, `FourDisjoint`):

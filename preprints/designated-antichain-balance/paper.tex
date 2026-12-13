@@ -1,0 +1,815 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage[hyphens]{url}
+\urlstyle{tt}
+\usepackage[hidelinks]{hyperref}
+\setlength{\emergencystretch}{5em}
+\tolerance=1000
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\DeclareRobustCommand{\lean}[1]{\ifmmode\text{\ttfamily\def\_{\textunderscore\allowbreak}#1}\else\begingroup\ttfamily\def\_{\textunderscore\allowbreak}#1\endgroup\fi}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prob}{\mathbb{P}}
+
+\title{Strict Balance Inside Designated Antichains:\\
+Machine-Checked Perimeter Bounds, Order-Polytope Marked-Gap Inequalities,\\
+and Split-Six Regimes}
+\author{}
+\date{Draft, 13 December 2026}
+\hypersetup{pdftitle={Strict Balance Inside Designated Antichains: Machine-Checked Perimeter Bounds, Order-Polytope Marked-Gap Inequalities, and Split-Six Regimes}}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We present a complete, unconditional Lean~4 formalization (Lean~4.35.0 with
+Mathlib \texttt{56a005855}, 16~submodules plus umbrella under
+\texttt{lean/MathProofs/DesignatedAntichainBalance/}, 17~files, 35{,}720~lines,
+standard axioms \lean{propext}, \lean{Classical.choice}, and \lean{Quot.sound}
+only, zero \texttt{sorry}, zero \texttt{native\_decide}, zero
+\texttt{decide +kernel}, and zero \texttt{set\_option} overrides) of the
+designated-antichain balance program of pull request~\#146 of the
+\texttt{math-proofs} repository.
+Every result holds unconditionally for arbitrary finite posets $P$ and
+designated antichains $T \subseteq P$ without external assumptions:
+(1)~the majority-tournament reduction, twin fairness, weighted and sparse
+perimeter balance, sharp one-sided cap-$k$ balance at $|T| \ge 2k+1$,
+asymmetric cap-$(2,1)$ and $(1,2)$ balance at $|T| \ge 7$, symmetric
+cap-$(2,2)$ balance at $|T| \ge 10$, and two-block twin endpoint-tilt bounds;
+(2)~a general cap-$(p,r)$ actual poset lower construction at $|T| = p+r+1$
+together with seven kernel-checked exact bitmask-DP counterexample posets
+($|P| \in \{7,11,14,15,16,17,21\}$);
+(3)~an order-polytope marked-gap engine proving Stanley's volume identity,
+one- and two-slot insertion identities, Pr\'ekopa log-concavity, FKG/Holley
+positive association, all-moment harmonic bounds, rank-$1$ and rank-$2$
+competition, and the quadratic and reverse-moment envelopes;
+(4)~unconditional cap-$(1,1)$ balance at $|T| \ge 4$ with arbitrary neutral
+outsiders, omission-graph Ramsey transfer (triangle-free at $|T| \ge 9$,
+bipartite and two-matching at $|T| \ge 7$), and the sharp four-disjoint-omissions
+and overlap-budget thresholds ($|T| \ge k+4$);
+(5)~second-slot competition and heavy-first budget bounds ruling out
+realizability of the abstract nine-label obstructions $M_9$ and $S_9$, plus
+exact regular-hammock balance ($51/151$ at $|T| \ge 5$, $9/25$ at $|T| \ge 6$)
+and non-realizability of the six-label product-weight obstruction; and
+(6)~the full suite of unilateral cap-two triple canonical-last pin bounds
+($< 1/8$ pair-free, $< 1/3 - 29\beta/120$ unconditionally, $\le 9/44$ for
+$\beta \ge 2/7$ via a kernel-checked 79-leaf certificate, $< 5/24$ for
+$\beta \le 3/1250$, $< 1/6$ for $\beta \le 6/2^{24}$, and $\le 8/45$ for
+private cohorts with common gates), the sharp $1/9$ two-star family, and
+strict balance across all six split-six regimes.
+This manuscript claims strictly what is kernel-checked in Lean~4; open
+mathematical frontiers (the general $1/3$--$2/3$ conjecture, unconditional
+cap-$(2,2)$ thresholds on $|T| \in \{6,7,8,9\}$, general split-six, and
+arbitrary-geometry baselines $21 < M < 2500$) and unexecuted dossier replay
+scripts remain explicitly outside the formal scope.
+\end{abstract}
+
+\section{Introduction, definitions, and verification scope}\label{sec:intro}
+
+The $1/3$--$2/3$ conjecture of Kislitsyn, Fredman, and Linial asks whether every
+finite poset $P$ that is not a chain contains a pair of elements $x,y \in P$
+satisfying $1/3 \le \Prob[x \prec y] \le 2/3$ under a uniformly random linear
+extension of $P$ (see~\cite{KS84,BFT95,ACPP26}). Pull request~\#146 of the
+\texttt{math-proofs} repository
+(\texttt{research/reports/2026-11-29-designated-antichain-balance/}) investigates
+the local designated version: given a prescribed antichain $T \subseteq P$ whose
+distinguishing outsiders omit only a bounded or structured set of labels in $T$,
+when must $T$ itself contain a \emph{strictly balanced} pair $x \neq y \in T$,
+meaning $\Prob[x \prec y] > 1/3$ and $\Prob[y \prec x] > 1/3$?
+
+Let $(\alpha, \le)$ be a finite partial order (\texttt{[PartialOrder }\(\alpha\)\texttt{] [Fintype }\(\alpha\)\texttt{]})
+and write $\mathrm{LinExt}(\alpha)$ for the finite nonempty set of its linear
+extensions, equipped with the uniform probability measure $\Prob$
+(\lean{PosetSharedMiddle.prob}). For a subset $T \subseteq \alpha$:
+\begin{itemize}
+\item $T$ is a \emph{designated antichain}
+  (\lean{DesignatedAntichainBalance.IsDesignatedAntichain}) if every distinct
+  pair $x \neq y \in T$ is incomparable.
+\item Every outsider $x \notin T$ belongs to exactly one of three classes:
+  the \emph{lower distinguishers}
+  $D(T) = \{x \notin T : \exists t \in T,\, x < t\}$
+  (\lean{DesignatedAntichainBalance.lowerDist}),
+  the \emph{upper distinguishers}
+  $U(T) = \{x \notin T : \exists t \in T,\, t < x\}$
+  (\lean{DesignatedAntichainBalance.upperDist}), and
+  the \emph{neutral outsiders}
+  $N(T) = \{x \notin T : \forall t \in T,\, x \parallel t\}$
+  (\lean{DesignatedAntichainBalance.neutral}).
+\item The \emph{omission set} of $x \in \alpha$ in $T$ is
+  $S_T(x) = \{t \in T : x \parallel t\}$
+  (\lean{DesignatedAntichainBalance.omissionSet}).
+\item $T$ has \emph{side caps} $(\ell, r)$
+  (\lean{DesignatedAntichainBalance.HasSideCaps}) if
+  $|S_T(d)| \le \ell$ for all $d \in D(T)$ and $|S_T(u)| \le r$ for all
+  $u \in U(T)$.
+\item $T$ has \emph{disjoint omissions}
+  (\lean{DesignatedAntichainBalance.HasDisjointOmissions}) if distinct
+  omission sets on $D(T)$ are pairwise disjoint, and distinct omission sets
+  on $U(T)$ are pairwise disjoint (with no size cap and arbitrary $N(T)$).
+\item For $x, y \in \alpha$, the \emph{signed bias} is
+  $\Delta(x,y) = \Prob[x \prec y] - \Prob[y \prec x]$
+  (\lean{DesignatedAntichainBalance.signedBias}).
+  The antichain $T$ satisfies \emph{balance margin} $m \in \R$
+  (\lean{DesignatedAntichainBalance.HasBalanceMargin}) if there exist distinct
+  $x, y \in T$ with $\Prob[x \prec y] \ge m$ and $\Prob[y \prec x] \ge m$,
+  and \emph{strict balance}
+  (\lean{DesignatedAntichainBalance.HasStrictBalance}) if there exist distinct
+  $x, y \in T$ with $\Prob[x \prec y] > 1/3$ and $\Prob[y \prec x] > 1/3$.
+\end{itemize}
+
+In the original 72-file dossier of PR~\#146, twenty standalone Lean~4.34.1 files
+checked finite algebraic inequalities, integer DP recurrences, or branch-and-bound
+certificate matrices, while the poset-level reductions, order-polytope geometry,
+Pr\'ekopa log-concavity, FKG/Holley association, and split-six transfers were
+written proofs or Python/JavaScript/C++ replay scripts. The present formalization
+brings the entire mathematical architecture into the repository \texttt{lean/}
+package under \texttt{lean/MathProofs/DesignatedAntichainBalance/} (16~submodules
+plus umbrella, wired into \texttt{lean/Mathproofs.lean}), upgrading the dossier's
+algebraic and abstract certificates to unconditional full-poset theorems on
+arbitrary finite partial orders.
+
+\begin{remark}[Scope boundary and unexecuted dossier scripts]\label{rem:scope}
+This paper claims strictly what is kernel-checked in Lean~4. In particular:
+\begin{enumerate}
+\item The following open mathematical questions noted in the dossier remain open:
+  the general $1/3$--$2/3$ conjecture; the exact unconditional cap-$(2,2)$
+  designated threshold inside $\{6,7,8,9\}$; general split-six cap-$(2,2)$
+  balance; and arbitrary-geometry unilateral triple pin bounds in the
+  intermediate baseline range $21 < M < 2500$ (where $M = 6/\beta$).
+\item Per the PR~\#146 safety policy, all fetched \texttt{.py}, \texttt{.js},
+  and \texttt{.cpp} replay scripts in the preserved dossier were audited as text
+  only and never executed or compiled. Consequently, computational claims
+  supported only by executing those scripts---specifically the C++ brute-force
+  census claiming no six-label cap-$(2,2)$ obstruction for $|P| \le 13$
+  (\texttt{balance-six-actual-census*.cpp}), the alternative $19$-element
+  height-$3$ five-label witness (\texttt{balance-five-actual-witness.py}), the
+  $67$-element negative-correlation split-six example
+  (\texttt{balance-split-pin-negative-canonical.py}), and the $1{,}646$-extension
+  unilateral fixture (\texttt{balance-unilateral-triple-pin-fixture.py})---are
+  marked unverified-by-execution and are not claimed here.
+\item Also not separately packaged in Lean are the elementary six-label
+  four-distinct-omission-types extractor (\texttt{balance-six-actual-census.md},
+  Section~1), the asymptotic $\limsup \le 1/9$ rate bound for $M \ge 2^{64}$
+  (\texttt{balance-unilateral-pin-asymptotic.md}), the no-neutral Stanley
+  rank-log-concavity remark $Q_I C \le S_I^2$
+  (\texttt{balance-mixed-high-M-and-private-cohorts.md}, Section~3), and the
+  external stretched-chain link (\texttt{poset-chain-wide-gap-sharper.md}).
+\end{enumerate}
+\end{remark}
+
+\section{Majority-tournament reduction, perimeter bounds, and endpoint tilts}\label{sec:perimeter}
+
+\subsection{Twin fairness, baseline event, and majority-tournament reduction}
+
+If two distinct elements $a, b \in T$ have identical comparabilities with all
+outsiders $x \notin T$, swapping $a$ and $b$ is an order automorphism of $P$,
+yielding exact fairness (\lean{DesignatedAntichainBalance.twin\_prob\_before\_eq\_half}):
+$\Prob[a \prec b] = 1/2$.
+More generally, call an event $E \subseteq \mathrm{LinExt}(\alpha)$
+\emph{unbiased on $T$} (\lean{DesignatedAntichainBalance.UnbiasedOn}) if
+$|\{L : E(L) \wedge L.\mathrm{Before}(x,y)\}| = |\{L : E(L) \wedge L.\mathrm{Before}(y,x)\}|$
+for all $x \neq y \in T$.
+
+\begin{theorem}[Majority-tournament reduction;
+\lean{DesignatedAntichainBalance.exists\_canonical\_order\_or\_margin}]
+\label{thm:maj}
+Let $T \subseteq \alpha$ be a finite set and $E$ an event unbiased on $T$.
+If $\theta \in \R$ satisfies $1 - \Prob(E) \le 3\theta$, then either
+\lean{DesignatedAntichainBalance.HasBalanceMargin}\ $T\ ((1-\theta)/2)$ holds,
+or there exists a bijection $\sigma : \mathrm{Fin}(|T|) \simeq T$ such that
+$\Delta(\sigma(i), \sigma(j)) > \theta$ for all $i < j$.
+\end{theorem}
+
+The canonical unbiased event for a designated antichain $T$ is the
+\emph{baseline event} (\lean{DesignatedAntichainBalance.IsBaseline}):
+\[
+\mathrm{IsBaseline}(T, L) \iff
+  (\forall d \in D(T),\, \forall t \in T,\, d \prec_L t) \;\wedge\;
+  (\forall u \in U(T),\, \forall t \in T,\, t \prec_L u).
+\]
+Conditional on $\mathrm{IsBaseline}(T)$, all permutations of $T$ occur with equal
+multiplicity (\lean{DesignatedAntichainBalance.unbiasedOn\_baseline}). Under side
+caps $(\ell, r)$ with $\ell + r < |T|$, the baseline probability $\beta(T) = \Prob(\mathrm{IsBaseline}(T))$
+is strictly positive with explicit polynomial and binomial lower bounds
+$\beta(T) \ge |P|^{-(\ell+r)}$
+(\lean{DesignatedAntichainBalance.baseline\_prob\_ge\_pow}) and
+$\beta(T) \ge \binom{|P|}{\ell+r}^{-1}$
+(\lean{DesignatedAntichainBalance.baseline\_prob\_ge\_choose}).
+
+\subsection{Weighted perimeter, sparse perimeter, and explicit cap thresholds}
+
+On any non-baseline extension $L$, at most $\ell$ labels of $T$ can precede some
+lower distinguisher and at most $r$ labels of $T$ can follow some upper
+distinguisher; the interior labels between them remain exchangeable. Averaging
+nonnegative weights $w_{ij}$ over pairs $i < j$ in the canonical majority order
+reduces strict balance to a finite worst-case perimeter sign check
+\lean{DesignatedAntichainBalance.sortedPerimSign}:
+
+\begin{theorem}[Perimeter and cap thresholds;
+\lean{DesignatedAntichainBalance.weighted\_perimeter\_balance},
+\lean{DesignatedAntichainBalance.sparse\_perimeter\_balance},
+\lean{DesignatedAntichainBalance.cap\_one\_sided\_lower\_balance},
+\lean{DesignatedAntichainBalance.cap\_one\_sided\_upper\_balance},
+\lean{DesignatedAntichainBalance.cap\_one\_sided\_triple\_balance},
+\lean{DesignatedAntichainBalance.cap\_two\_one\_seven\_balance},
+\lean{DesignatedAntichainBalance.cap\_one\_two\_seven\_balance},
+\lean{DesignatedAntichainBalance.cap\_two\_two\_ten\_balance}]
+\label{thm:perimeter}
+Let $T \subseteq \alpha$ be a designated antichain in a finite poset $\alpha$
+with $n = |\alpha|$ and side caps $(\ell, r)$:
+\begin{enumerate}
+\item \emph{Weighted perimeter:} If $\ell + r < |T|$ and nonnegative pair weights
+  $w_{ij}$ with $\sum_{i<j} w_{ij} > 0$ satisfy
+  $\sum_{i<j} w_{ij}\,\mathrm{sortedPerimSign}(F,R,i,j) \le \frac{1}{3}\sum_{i<j} w_{ij}$
+  for all disjoint $F, R \subseteq \mathrm{Fin}(|T|)$ with $|F|=\ell$, $|R|=r$,
+  then $T$ satisfies \lean{HasBalanceMargin}\ $T\ (1/3 + \beta(T)/6)$.
+\item \emph{Sparse perimeter:} If $|T| \ge \max(2, 3(\ell+r)+1)$, then
+  \lean{HasBalanceMargin}\ $T\ (1/3 + 1/(6 n^{\ell+r}))$.
+\item \emph{One-sided caps:} If $k \ge 1$, $|T| \ge 2k+1$, and $T$ has side caps
+  $(k, 0)$ or $(0, k)$, then
+  \lean{HasBalanceMargin}\ $T\ (1/3 + 1/(6 n^k))$. In particular, for cap $(1,0)$
+  and $|T| \ge 3$, \lean{HasBalanceMargin}\ $T\ (1/3 + 1/(6 n))$.
+\item \emph{Asymmetric cap $(2,1)$ and $(1,2)$:} If $|T| \ge 7$ and $T$ has side
+  caps $(2,1)$ or $(1,2)$, then
+  \lean{HasBalanceMargin}\ $T\ (1/3 + 1/(6 n^3))$.
+\item \emph{Symmetric cap $(2,2)$:} If $|T| \ge 10$ and $T$ has side caps $(2,2)$,
+  then \lean{HasBalanceMargin}\ $T\ (1/3 + 1/(6 n^4))$.
+\end{enumerate}
+\end{theorem}
+
+The thresholds $2k+1$ (one-sided) and $10$ (cap $(2,2)$) are sharp for the
+abstract exchangeable-perimeter relaxation:
+\lean{DesignatedAntichainBalance.relaxed\_one\_sided\_sharp} verifies sharpness of
+the one-sided bound for all $k \ge 2$, and
+\lean{DesignatedAntichainBalance.relaxed\_nine\_obstruction} verifies the explicit
+9-label integer mixture \lean{DesignatedAntichainBalance.relaxedNineMixture}
+(total weight $116$, every pair signed sum $\ge 42$, and
+$(19/20)(42/116) > 1/3$).
+
+\subsection{Two-block twin endpoint tilts}
+
+In \texttt{EndpointTilt.lean}, an internal-twin antichain $A \subseteq \alpha$
+(\lean{DesignatedAntichainBalance.IsInternalTwins}) is equipped with a strictly
+positive weight function $w : \mathrm{LinExt}(\alpha) \to \R_{>0}$ depending only
+on the first $p$ and last $q$ positions of the linear extension. Three exact
+weighted strict-balance theorems (\lean{DesignatedAntichainBalance.HasWeightedStrictBalance})
+are proved unconditionally:
+\begin{itemize}
+\item \lean{DesignatedAntichainBalance.endpoint\_tilt\_pq\_twins}:
+  $p + q \ge 1$ and $|A| \ge 3(p+q)+1$;
+\item \lean{DesignatedAntichainBalance.endpoint\_tilt\_three\_one\_sided}:
+  $(p,q) = (1,0)$ and $|A| \ge 3$;
+\item \lean{DesignatedAntichainBalance.endpoint\_tilt\_five\_twins}:
+  $(p,q) = (1,1)$ and $|A| \ge 5$.
+\end{itemize}
+By contrast, \lean{DesignatedAntichainBalance.abstract\_four\_twin\_tilt\_obstruction}
+certifies the abstract 4-label obstruction with pair counts
+$[156, 180, 204, 156, 180, 156]$ out of $216$ (each exceeding $2 \cdot 216 / 3$).
+
+\section{General lower construction and kernel-checked small witnesses}\label{sec:witnesses}
+
+On the lower-bound side, \texttt{Witnesses.lean} establishes both a general
+asymptotic construction for arbitrary side caps $(p,r)$ and seven concrete
+finite posets verified inside the Lean kernel via an exact bitmask dynamic
+program over binary tries (\lean{DesignatedAntichainBalance.BitTrie},
+\lean{DesignatedAntichainBalance.checkDPMap\_sound},
+\lean{DesignatedAntichainBalance.checkAllPairsImbalanced\_sound},
+\lean{DesignatedAntichainBalance.checkAntiAndCaps\_sound},
+\lean{DesignatedAntichainBalance.checkDisjointOmissions\_sound}).
+
+\begin{theorem}[General actual cap-$(p,r)$ lower construction;
+\lean{DesignatedAntichainBalance.actual\_lower\_bound\_pr}]
+\label{thm:lower_pr}
+For all $p, r \in \N$ with $p + r \ge 1$, there exists a finite poset $\alpha$
+and a designated antichain $T \subseteq \alpha$ of size $|T| = p + r + 1$
+satisfying \lean{HasSideCaps}\ $T\ p\ r$ and $\neg \lean{HasStrictBalance}\ T$.
+\end{theorem}
+
+The construction builds nested geometric-tail chains of lengths determined by
+\lean{DesignatedAntichainBalance.geomTail} on the lower and upper sides, forcing
+the unique target ordering of $T$ to carry probability strictly above $2/3$.
+For concrete small posets, Table~\ref{tab:witnesses} summarizes all seven
+kernel-checked witnesses proved in \texttt{Witnesses.lean}.
+
+\begin{table}[t]
+\centering
+\small
+\caption{Kernel-verified exact finite counterexample posets in \texttt{Witnesses.lean}.
+Each theorem constructs an explicit finite poset $(\alpha,\le)$ and designated
+antichain $T \subseteq \alpha$ with $\neg\lean{HasStrictBalance}\ T$.}
+\label{tab:witnesses}
+\smallskip
+\begin{tabular}{@{}lrrccrl@{}}
+\toprule
+Lean theorem & $|\alpha|$ & $|T|$ & Side caps & Disjoint? & $|\mathrm{LinExt}(\alpha)|$ & Role \\
+\midrule
+\lean{witness\_n7\_k0} & 7 & 3 & $(1,1)$ & Yes & 18 & Sharp $k=0$ / cap-$(1,1)$ lower bound \\
+\lean{witness\_n11\_k1} & 11 & 4 & $(2,1)$ & No & 154 & Sharp $k=1$ overlap lower bound \\
+\lean{witness\_n14\_pairOnly} & 14 & 4 & $(2,1)$ & No & 6{,}192 & $k=1$ without nested singletons \\
+\lean{witness\_n15\_k2} & 15 & 5 & $(2,2)$ & No & 1{,}374 & Sharp $k=2$ overlap lower bound \\
+\lean{witness\_n16\_five} & 16 & 5 & $(2,2)$ & No & 1{,}605{,}888 & Small 5-label cap-$(2,2)$ witness \\
+\lean{witness\_n17\_uniform} & 17 & 4 & $(2,2)$ & No & 54{,}230 & Uniform size-2-only $k=1$ witness \\
+\lean{witness\_n21\_uniform} & 21 & 5 & $(2,2)$ & No & 2{,}159{,}808 & Uniform size-2-only $k=2$ witness \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Order-polytope marked-gap engine}\label{sec:markedgap}
+
+To move beyond exchangeable-perimeter relaxations to actual finite posets,
+\texttt{MarkedGapPolytope.lean} and \texttt{MarkedGap.lean} formalize the
+continuous order-polytope marked-gap framework. Given a finite poset $Q$, its
+order polytope $\mathcal{O}(Q) \subseteq [0,1]^Q$ has Lebesgue volume
+$|\mathrm{LinExt}(Q)| / |Q|!$
+(\lean{DesignatedAntichainBalance.volume\_orderPolytope}; cf.~\cite{Sta86}).
+For a distinguished element $m_0 \in Q$ and a subset $E \subseteq \{d \in Q : d < m_0\}$,
+define the \emph{marked gap} $G_E(x) = x(m_0) - \max_{d \in \{d < m_0\} \setminus E} x(d)$
+(with the empty maximum taken as $0$), its survival function
+$S_E(t) = \Prob_{\mathcal{O}(Q)}[G_E \ge t]$, and its uniform order-polytope
+expectation $\E[f] = \lean{DesignatedAntichainBalance.polyExpect}(f)$.
+
+\begin{theorem}[Marked-gap polytope identities, log-concavity, and FKG;
+\lean{DesignatedAntichainBalance.volume\_orderPolytope},
+\lean{DesignatedAntichainBalance.card\_linExt\_addSlot1},
+\lean{DesignatedAntichainBalance.card\_linExt\_addSlot2},
+\lean{DesignatedAntichainBalance.gapSurvival\_logConcave},
+\lean{DesignatedAntichainBalance.prob\_all\_gap\_ge\_prod},
+\lean{DesignatedAntichainBalance.expect\_gap\_mul\_ge}]
+\label{thm:polytope}
+Let $Q$ be a finite poset and $m_0 \in Q$.
+\begin{enumerate}
+\item \emph{One-slot insertion:} Adjoining a new element below $m_0$ and above
+  all $\{d < m_0\} \setminus E$ (\lean{DesignatedAntichainBalance.AddSlot1})
+  multiplies $|\mathrm{LinExt}(Q)|$ by $(|Q|+1)\,\E[G_E]$.
+\item \emph{Two-slot ordered insertion:} For $E_1 \subseteq E_2 \subseteq \{d < m_0\}$,
+  adjoining two ordered slots below $m_0$ omitting $E_1$ and $E_2$ respectively
+  (\lean{DesignatedAntichainBalance.AddSlot2}) multiplies $|\mathrm{LinExt}(Q)|$ by
+  $(|Q|+2)(|Q|+1)\,\E[G_{E_1} G_{E_2} - G_{E_2}^2/2]$.
+\item \emph{Pr\'ekopa log-concavity:} For every $E \subseteq Q$, the survival
+  function $t \mapsto S_E(t)$ is log-concave on $\R$:
+  $S_E(t_1)^{1-\theta} S_E(t_2)^{\theta} \le S_E((1-\theta)t_1 + \theta t_2)$
+  for all $\theta \in (0,1)$ (proved via the Brunn--Minkowski / Pr\'ekopa--Leindler
+  infrastructure of \texttt{PosetSharedMiddle.ACPP}~\cite{Pre73}).
+\item \emph{FKG / Holley positive association:} For any family
+  $E_1, \dots, E_k \subseteq \{d < m_0\}$ and thresholds $t_1, \dots, t_k \in \R$,
+  $\prod_{i=1}^k S_{E_i}(t_i) \le \Prob_{\mathcal{O}(Q)}[\forall i,\, G_{E_i} \ge t_i]$,
+  and consequently $\E[G_{E_1}]\,\E[G_{E_2}] \le \E[G_{E_1} G_{E_2}]$~\cite{FKG71,Hol74}.
+\end{enumerate}
+\end{theorem}
+
+Combining Theorem~\ref{thm:polytope}(3)--(4) with exponential-matching integration
+yields the complete suite of marked-gap moment inequalities used throughout the
+subsequent modules:
+
+\begin{theorem}[Marked-gap moment inequalities;
+\lean{DesignatedAntichainBalance.marked\_gap\_all\_moment\_harmonic},
+\lean{DesignatedAntichainBalance.marked\_gap\_rank1\_product},
+\lean{DesignatedAntichainBalance.marked\_gap\_rank2\_harmonic},
+\lean{DesignatedAntichainBalance.marked\_gap\_sq\_le\_two\_sq\_mean},
+\lean{DesignatedAntichainBalance.marked\_gap\_quad\_envelope},
+\lean{DesignatedAntichainBalance.marked\_gap\_reverse\_moment},
+\lean{DesignatedAntichainBalance.marked\_gap\_rank2\_two}]
+\label{thm:moments}
+Let $Q$ be a finite poset, $m_0 \in Q$, and $E, E_1, \dots, E_k, B_E \subseteq \{d \in Q : d < m_0\}$
+with $k \ge 1$. Write $G_U = G_U(x)$ and $U^* = \bigcup_{i=1}^k E_i$. Then:
+\begin{enumerate}
+\item \emph{All-moment harmonic bound:} For every real $r > 0$,
+  \[
+  \left(\sum_{i=1}^k \E[G_{E_i}^r]^{-1/r}\right)^{-1}
+    \le \E[G_{U^*}^r]^{1/r}.
+  \]
+  In particular, $r = 1$ gives the rank-$1$ product competition
+  $(\E[G_{E_1}] - \E[G_{E_1 \cup E_2}])(\E[G_{E_2}] - \E[G_{E_1 \cup E_2}]) \le \E[G_{E_1 \cup E_2}]^2$,
+  and $r = 2$ gives the rank-$2$ harmonic inequality
+  $(\sum_{i=1}^k \E[G_{E_i}^2]^{-1/2})^{-1} \le \E[G_{U^*}^2]^{1/2}$
+  and its two-set product form
+  $(\sqrt{Q_1}-\sqrt{Q_{12}})(\sqrt{Q_2}-\sqrt{Q_{12}}) \le Q_{12}$
+  with $Q_U = \E[G_U^2]/2$.
+\item \emph{IFR second-moment and quadratic envelope:}
+  $\E[G_E^2] \le 2\,\E[G_E]^2$, and for any $E_1, E_2$,
+  $(\E[G_{E_1}^2]/2)(\E[G_{E_2}^2]/2) \le \E[G_{E_1} G_{E_2}]^2$.
+\item \emph{Reverse-moment inequality:} With $H_{12} = G_{E_1 \cup E_2}$,
+  $W_{ij} = \E[G_{E_i} H_{12} - H_{12}^2/2]$, and $C = \E[G_{B_E}^2]/2$,
+  \[
+  W_{12}^2 \cdot C \le 4\,\E[G_{E_1} G_{B_E}]^2 \cdot W_{21}.
+  \]
+\end{enumerate}
+\end{theorem}
+
+\section{Cap-$(1,1)$, omission-graph Ramsey, four disjoint omissions, and overlap budgets}\label{sec:four}
+
+\subsection{Unconditional cap-$(1,1)$ balance and omission-graph transfer}
+
+Applying \lean{card\_linExt\_addSlot1} rotation and
+\lean{marked\_gap\_rank1\_product} to a four-element designated antichain with
+cap $(1,1)$ and arbitrary neutral outsiders eliminates every canonical majority
+profile in \texttt{FourCapOne.lean}:
+
+\begin{theorem}[Four-label cap-$(1,1)$ balance;
+\lean{DesignatedAntichainBalance.four\_cap\_one\_balance},
+\lean{DesignatedAntichainBalance.four\_cap\_one\_strict\_balance}]
+\label{thm:fourcapone}
+Every designated antichain $T$ with $|T| \ge 4$ and \lean{HasSideCaps}\ $T\ 1\ 1$
+in an arbitrary finite poset $\alpha$ satisfies
+\[
+\lean{DesignatedAntichainBalance.HasBalanceMargin}\ T\
+  \left(\frac{1}{3} + \frac{10}{3(|\alpha| + 4)^2}\right),
+\]
+and in particular \lean{HasStrictBalance}\ $T$.
+\end{theorem}
+
+Defining the \emph{omission graph} $G_{\mathrm{om}}(T)$ on $T$
+(\lean{DesignatedAntichainBalance.omissionGraph}) by joining distinct $x,y \in T$
+whenever some lower or upper distinguisher omits both $x$ and $y$, any
+$4$-element independent set $S \subseteq T$ induces cap $(1,1)$ on $S$ (with
+$T \setminus S$ absorbed into neutral outsiders). \texttt{OmissionRamsey.lean}
+formalizes the Ramsey numbers $R(3,3) \le 6$
+(\lean{DesignatedAntichainBalance.ramsey\_R33\_six}) and $R(3,4) \le 9$
+(\lean{DesignatedAntichainBalance.ramsey\_R34\_nine}) together with bipartite
+coloring of the union of two matchings to deduce:
+
+\begin{corollary}[Omission-graph transfer;
+\lean{DesignatedAntichainBalance.indep\_four\_omission\_balance},
+\lean{DesignatedAntichainBalance.triangle\_free\_nine\_balance},
+\lean{DesignatedAntichainBalance.bipartite\_seven\_balance},
+\lean{DesignatedAntichainBalance.two\_matchings\_seven\_balance}]
+\label{cor:ramsey}
+Let $T$ be a designated antichain in $\alpha$. The explicit margin
+$1/3 + 10/(3(|\alpha|+4)^2)$ holds whenever any of the following is satisfied:
+(i)~$G_{\mathrm{om}}(T)$ has an independent set of size at least $4$;
+(ii)~$|T| \ge 9$ and $G_{\mathrm{om}}(T)$ is triangle-free;
+(iii)~$|T| \ge 7$ and $G_{\mathrm{om}}(T)$ is bipartite; or
+(iv)~$|T| \ge 7$ and both the lower and upper pair omissions form matchings on $T$.
+\end{corollary}
+
+\subsection{Sharp four-disjoint-omissions and overlap-budget thresholds}
+
+When distinct omission sets on each side are pairwise disjoint
+(\lean{HasDisjointOmissions}), \texttt{FourDisjointCert.lean} and
+\texttt{FourDisjoint.lean} prove that four labels already suffice with no size
+cap and arbitrary neutral outsiders. The proof reduces to $10 \times 10$
+side-matching profiles, connects actual linear-extension cell masses to the
+marked-gap cuts, and discharges every profile via a kernel-checked
+branch-and-bound Farkas certificate
+(\lean{DesignatedAntichainBalance.FourDisjointCert.dualList\_ok},
+\lean{DesignatedAntichainBalance.FourDisjointCert.branchList\_ok},
+\lean{DesignatedAntichainBalance.FourDisjointCert.fourDisjoint\_profile\_sound}):
+
+\begin{theorem}[Sharp four-disjoint-omissions and overlap-budget balance;
+\lean{DesignatedAntichainBalance.four\_disjoint\_omissions\_balance},
+\lean{DesignatedAntichainBalance.four\_disjoint\_omissions\_strict\_balance},
+\lean{DesignatedAntichainBalance.indep\_four\_flagged\_balance},
+\lean{DesignatedAntichainBalance.overlap\_budget\_balance},
+\lean{DesignatedAntichainBalance.conflict\_count\_balance}]
+\label{thm:fourdisjoint}
+Let $T$ be a designated antichain in a finite poset $\alpha$ with $n = |\alpha|$,
+and set $m_{\mathrm{disj}}(n) = \frac{1}{3} + \bigl(18 \binom{n}{4}\binom{n-4}{\lfloor (n-4)/2 \rfloor}\bigr)^{-1}$.
+\begin{enumerate}
+\item If $|T| \ge 4$ and \lean{HasDisjointOmissions}\ $T$, then
+  \lean{HasBalanceMargin}\ $T\ m_{\mathrm{disj}}(n)$ (hence \lean{HasStrictBalance}\ $T$).
+  This threshold is sharp by \lean{witness\_n7\_k0} ($|T|=3$).
+\item Under \lean{HasSideCaps}\ $T\ 2\ 2$, let
+  $G_{\mathrm{flag}}(T) = \lean{DesignatedAntichainBalance.flaggedGraph}\ T$
+  be the graph on $T$ whose edges are size-$2$ omission types intersecting
+  another distinct nonempty omission type on the same side. Then
+  \lean{HasBalanceMargin}\ $T\ m_{\mathrm{disj}}(n)$ holds whenever:
+  (a)~$G_{\mathrm{flag}}(T)$ contains an independent set of size $4$;
+  (b)~$G_{\mathrm{flag}}(T)$ has a vertex cover $K \subseteq T$ with
+  $|K| + 4 \le |T|$; or
+  (c)~$|E(G_{\mathrm{flag}}(T))| + 4 \le |T|$.
+\end{enumerate}
+\end{theorem}
+
+For conflict budgets $k \in \{0,1,2\}$, the sufficient sizes $|T| \ge 4, 5, 6$
+of Theorem~\ref{thm:fourdisjoint}(2) are exact by \lean{witness\_n7\_k0},
+\lean{witness\_n11\_k1}, and \lean{witness\_n15\_k2} (and remain sharp even
+without nested singletons or with uniform size-$2$ omissions by
+\lean{witness\_n14\_pairOnly}, \lean{witness\_n17\_uniform}, and
+\lean{witness\_n21\_uniform}). The four unconditional balance thresholds
+(cap $(1,1)$ at $4$, cap $(2,1)$ at $7$, cap $(2,2)$ at $10$, and disjoint
+omissions at $4$) are bundled in
+\lean{DesignatedAntichainBalance.headline\_balance\_thresholds}.
+
+\section{Marked-nine non-realizability and regular hammocks}\label{sec:ninehammock}
+
+\subsection{Second-slot competition and non-realizability of $M_9$ and $S_9$}
+
+For cap-$(2,2)$ antichains with $|T| \ge 5$, write
+$\mathrm{endProb}(T,i,j,k,l)$ for the probability that a random linear extension
+opens on $T$ with $(i,j)$ and closes with $(l,k)$. Using
+\lean{card\_linExt\_addSlot2} and the two-slot competition inequality
+\lean{DesignatedAntichainBalance.marked\_gap\_addSlot2\_competition},
+\texttt{MarkedNine.lean} establishes three poset-level necessary conditions:
+\begin{itemize}
+\item \emph{Second-slot competition} (\lean{DesignatedAntichainBalance.second\_slot\_competition}):
+  for distinct $i,j,h,r,k,l \in T$ (with $r$ distinct from $i,k,l$),
+  $\mathrm{endProb}(i,j,k,l)\,\mathrm{endProb}(i,h,k,l) \le
+   \mathrm{endProb}(i,r,k,l)\,(\mathrm{endProb}(i,j,k,l) + \mathrm{endProb}(i,h,k,l))$.
+\item \emph{Reverse-moment bound} (\lean{DesignatedAntichainBalance.reverse\_moment\_bound}):
+  $\mathrm{endProb}(i,j,k,l)^2 \cdot C \le 4(C + B_i)^2 \cdot \mathrm{endProb}(j,i,k,l)$.
+\item \emph{Heavy-first budget} (\lean{DesignatedAntichainBalance.heavy\_first\_budget\_le\_two}):
+  for fixed closing pair $(k,l)$, at most two distinct opening labels $i_1, i_2$
+  can satisfy $\mathrm{endProb}(i,j,k,l) > 18 C$.
+\end{itemize}
+
+\begin{theorem}[Non-realizability of $M_9$ and $S_9$;
+\lean{DesignatedAntichainBalance.S9\_obstruction},
+\lean{DesignatedAntichainBalance.M9\_not\_realizable},
+\lean{DesignatedAntichainBalance.S9\_not\_realizable}]
+\label{thm:markednine}
+Although both \lean{relaxedNineMixture} ($M_9$, weight sum $116$) and the
+stronger second-slot-respecting abstract profile $S_9$
+(\lean{S9\_obstruction}, weight sum $92$, minimum signed sum $33$,
+$(19/20)(33/92) > 1/3$) violate strict balance on $9$ labels, neither endpoint
+law is realizable by any actual finite poset with a $9$-element cap-$(2,2)$
+designated antichain (for $M_9$ at every baseline $\beta \le 995/1000$, and for
+$S_9$ at $\beta = 1/20$).
+\end{theorem}
+
+\subsection{Exact hammock combinatorics and regular hammock balance}
+
+In \texttt{RegularHammock.lean}, a \emph{hammock}
+(\lean{DesignatedAntichainBalance.IsHammock}) satisfies $D(T) < N(T) < U(T)$
+with each side decomposing as a disjoint sum of constant-omission posets.
+For arbitrary lower cap $p$, the exact side opening factor on a prefix poset
+is proved in closed form
+(\lean{DesignatedAntichainBalance.card\_linExt\_prefixPoset\_exact}):
+\[
+\frac{|\mathrm{LinExt}(\mathrm{PrefixPoset}(D,c,k))|}{|\mathrm{LinExt}(D)|}
+  = \prod_{j=0}^{k-1} \frac{|D| + j + 1}{|D| + j + 1 - m(j+1)},
+\]
+leading to the exact central binomial hammock convolution
+\lean{DesignatedAntichainBalance.hammock\_word\_count\_eq} and Abel
+summation-by-parts swap-ratio monotonicity
+\lean{DesignatedAntichainBalance.hammock\_swap\_ratio\_le}.
+Under equal omission incidences on each side
+(\lean{DesignatedAntichainBalance.IsRegularHammock}):
+
+\begin{theorem}[Regular hammock balance and product-weight non-realizability;
+\lean{DesignatedAntichainBalance.regular\_hammock\_five\_balance},
+\lean{DesignatedAntichainBalance.regular\_hammock\_six\_balance},
+\lean{DesignatedAntichainBalance.six\_product\_weight\_obstruction},
+\lean{DesignatedAntichainBalance.six\_product\_weight\_not\_realizable}]
+\label{thm:hammock}
+\begin{enumerate}
+\item Every regular cap-$(2,2)$ hammock $T$ with $|T| \ge 5$ satisfies
+  \lean{HasBalanceMargin}\ $T\ (51/151)$; if $|T| \ge 6$, it satisfies
+  \lean{HasBalanceMargin}\ $T\ (9/25)$.
+\item The abstract $6$-label product-weight law $(A,B)$ of total weight
+  $19{,}738$ has minimum absolute signed pair numerator $6{,}762$
+  ($6762/19738 > 1/3$), yet is not realizable as the endpoint distribution
+  $\mathrm{endProb}$ of any actual finite poset with a $6$-element cap-$(2,2)$
+  designated antichain.
+\end{enumerate}
+\end{theorem}
+
+\section{Unilateral cap-two pin bounds, sharp $1/9$ family, and split-six balance}\label{sec:unilateral}
+
+\subsection{Unilateral triples and the 31-variable marked-gap moment cone}
+
+A \emph{unilateral cap-two triple}
+(\lean{DesignatedAntichainBalance.IsUnilateralTriple}) is a designated
+antichain $T$ with $|T| = 3$ and \lean{HasSideCaps}\ $T\ 2\ 0$ (arbitrary
+neutral outsiders allowed). A label $t \in T$ is \emph{pinned} in $L$
+(\lean{DesignatedAntichainBalance.IsPinned}) if $t \prec_L d$ for some
+$d \in D(T)$, with probability $p_T(t) = \lean{DesignatedAntichainBalance.pinProb}\ T\ t$
+(dually \lean{DesignatedAntichainBalance.IsUpperPinned} and
+\lean{DesignatedAntichainBalance.upperPinProb}).
+If $\neg\lean{HasStrictBalance}\ T$, the $\ge 2/3$ majority relation on $T$ is
+transitive, giving a canonical ordering $\sigma : \mathrm{Fin}\,3 \simeq T$
+with $\Prob[\sigma(i) \prec \sigma(j)] \ge 2/3$ for all $i < j$
+(\lean{DesignatedAntichainBalance.exists\_unilateral\_canonical\_order}).
+
+Using first-slot competition on \lean{AddSlot2}
+(\lean{DesignatedAntichainBalance.marked\_gap\_addSlot2\_first\_competition})
+together with Theorem~\ref{thm:moments}, \texttt{UnilateralPin.lean} constructs
+the full 31-variable marked-gap moment vector of an arbitrary finite unilateral
+triple (verifying all 16 literal linear inequalities, 24 second-order cone cuts,
+the $7 \times 7$ Gram positive-semidefinite form, and 21 harmonic cuts) and
+proves all six unconditional canonical-last pin bounds (the last five bundled
+in \lean{DesignatedAntichainBalance.headline\_unilateral\_pin\_bounds}):
+
+\begin{theorem}[Unilateral cap-two triple canonical-last pin bounds;
+\lean{DesignatedAntichainBalance.sole\_pair\_is\_01},
+\lean{DesignatedAntichainBalance.unilateral\_pair\_free\_pin\_lt\_eighth},
+\lean{DesignatedAntichainBalance.unilateral\_pin\_deficit\_29\_120},
+\lean{DesignatedAntichainBalance.unilateral\_pin\_medium\_M21},
+\lean{DesignatedAntichainBalance.unilateral\_pin\_high\_M2500},
+\lean{DesignatedAntichainBalance.unilateral\_pin\_high\_M\_2pow24},
+\lean{DesignatedAntichainBalance.private\_cohort\_common\_gate\_pin\_le}]
+\label{thm:pin}
+Let $T$ be a unilateral cap-two triple in a finite poset $\alpha$, let
+$\sigma : \mathrm{Fin}\,3 \simeq T$ satisfy
+$\Prob[\sigma(i) \prec \sigma(j)] \ge 2/3$ for all $i < j$, and write
+$\beta = \Prob(\mathrm{IsBaseline}(T))$ and $p_2 = \mathrm{pinProb}(T, \sigma(2))$.
+\begin{enumerate}
+\item \emph{Sole-pair rigidity and pair-free bound:} If at most one size-$2$
+  omission set occurs in $D(T)$, then no $d \in D(T)$ omits both $\sigma(2)$
+  and either $\sigma(0)$ or $\sigma(1)$. Whenever $\sigma(2)$ lies in no
+  size-$2$ omission set, $p_2 < 1/8$.
+\item \emph{Unconditional quantitative deficit:} $p_2 < 1/3 - 29\beta/120$.
+\item \emph{Medium baseline ($\beta \ge 2/7$, i.e.\ $M = 6/\beta \le 21$):}
+  $p_2 \le 9/44$ (certified by the kernel-checked 79-leaf SDP/SOC/harmonic
+  branch-and-bound tree \lean{DesignatedAntichainBalance.UnilateralPinCert.certTree\_ok} and
+  \lean{DesignatedAntichainBalance.UnilateralPinCert.unilateralPinM21\_cert\_sound}).
+\item \emph{High $M$ ($\beta \le 3/1250$, i.e.\ $M \ge 2500$):} $p_2 < 5/24$.
+\item \emph{Asymptotic cutoff ($\beta \le 6/2^{24}$, i.e.\ $M \ge 2^{24}$):}
+  $p_2 < 1/6$.
+\item \emph{Private cohorts with common gate:} Under
+  \lean{DesignatedAntichainBalance.HasPrivateCohortsCommonGate}\ $T$,
+  $p_2 \le 8/45$ at every baseline $\beta$ (proved via order-polytope Fubini
+  conditioning and pure polynomial inequalities in \texttt{SplitSix.lean}).
+\end{enumerate}
+\end{theorem}
+
+The limiting constant $1/9$ as $\beta \to 0$ is attained by the explicit two-star
+family \lean{DesignatedAntichainBalance.TwoStar}\ $b$ (an isolated label $0$, a
+star of $b$ lower leaves below $1$, and a star of $2b+2$ lower leaves below $2$):
+
+\begin{theorem}[Sharp $1/9$ two-star family;
+\lean{DesignatedAntichainBalance.twoStar\_isUnilateralTriple},
+\lean{DesignatedAntichainBalance.twoStar\_prob\_01},
+\lean{DesignatedAntichainBalance.twoStar\_prob\_02},
+\lean{DesignatedAntichainBalance.twoStar\_prob\_12},
+\lean{DesignatedAntichainBalance.twoStar\_not\_strictBalance},
+\lean{DesignatedAntichainBalance.twoStar\_pin\_prob},
+\lean{DesignatedAntichainBalance.twoStar\_pin\_tendsto\_one\_ninth}]
+\label{thm:twostar}
+For every $b \in \N$, \lean{twoStarT}\ $b$ is a unilateral cap-two triple with
+exact canonical comparison probabilities
+$\Prob[0 \prec 1] = \frac{b+1}{b+2}$,
+$\Prob[0 \prec 2] = \frac{2b+3}{2b+4}$, and
+$\Prob[1 \prec 2] = \frac{2b+3}{3b+4}$.
+For every $b \ge 1$, $\neg\lean{HasStrictBalance}(\lean{twoStarT}\ b)$, while
+\[
+\mathrm{pinProb}(\lean{twoStarT}\ b, \lean{twoStar2}\ b)
+  = \frac{b}{3(3b+4)} \longrightarrow \frac{1}{9}
+  \qquad (b \to \infty).
+\]
+\end{theorem}
+
+\subsection{Split-six cross-bias identity and unconditional balance regimes}
+
+A \emph{split-six} antichain (\lean{DesignatedAntichainBalance.IsSplitSix}\ $A\ B$)
+partitions a 6-element cap-$(2,2)$ designated antichain as $T = A \sqcup B$ with
+$|A| = |B| = 3$, every lower omission set contained in $A$, and every upper
+omission set contained in $B$ (arbitrary neutral outsiders allowed).
+\texttt{SplitSix.lean} proves the exact cross-bias identity
+(\lean{DesignatedAntichainBalance.split\_six\_cross\_bias\_eq})
+\[
+\Delta(a,b) = \Prob\bigl[\mathrm{IsPinned}(A,a) \vee \mathrm{IsUpperPinned}(B,b)\bigr]
+  \qquad (a \in A,\, b \in B),
+\]
+whence $|\Delta(a,b)| \le \mathrm{pinProb}(A,a) + \mathrm{upperPinProb}(B,b)$
+(\lean{DesignatedAntichainBalance.split\_six\_cross\_bias\_le}).
+Combining this union bound with Theorem~\ref{thm:pin} and its order dual
+immediately proves strict balance across all six split-six regimes:
+
+\begin{theorem}[Unconditional split-six balance regimes;
+\lean{DesignatedAntichainBalance.split\_six\_pair\_free\_balance},
+\lean{DesignatedAntichainBalance.split\_six\_unomitted\_left\_balance},
+\lean{DesignatedAntichainBalance.split\_six\_unomitted\_right\_balance},
+\lean{DesignatedAntichainBalance.split\_six\_mixed\_medium\_balance\_left},
+\lean{DesignatedAntichainBalance.split\_six\_mixed\_medium\_balance\_right},
+\lean{DesignatedAntichainBalance.split\_six\_mixed\_high\_M\_balance\_left},
+\lean{DesignatedAntichainBalance.split\_six\_mixed\_high\_M\_balance\_right},
+\lean{DesignatedAntichainBalance.split\_six\_both\_high\_M\_balance},
+\lean{DesignatedAntichainBalance.split\_six\_mixed\_private\_cohort\_balance\_left},
+\lean{DesignatedAntichainBalance.split\_six\_mixed\_private\_cohort\_balance\_right}]
+\label{thm:splitsix}
+Let $(A, B)$ satisfy \lean{IsSplitSix}\ $A\ B$ in an arbitrary finite poset
+$\alpha$. Then \lean{HasStrictBalance}\ $(A \cup B)$ holds in each of the
+following regimes (and their left-right order duals):
+\begin{enumerate}
+\item \emph{Both sides sole-pair:} each of $D(A)$ and $U(B)$ has at most one
+  size-$2$ omission set ($1/8 + 1/8 < 1/3$).
+\item \emph{Unomitted label on one side:} some $a \in A$ belongs to no lower
+  omission set (or dually some $b \in B$ to no upper omission set), with no
+  restriction on the opposite side ($0 + (1/3 - 29\beta/120) < 1/3$).
+\item \emph{Mixed medium baseline:} $D(A)$ has at most one size-$2$ omission set
+  and $\Prob(\mathrm{IsBaseline}(B)) \ge 2/7$ ($1/8 + 9/44 = 29/88 < 1/3$).
+\item \emph{Mixed high $M$:} $D(A)$ has at most one size-$2$ omission set and
+  $\Prob(\mathrm{IsBaseline}(B)) \le 3/1250$ ($1/8 + 5/24 = 1/3$, both strict).
+\item \emph{Both sides high $M$:} $\Prob(\mathrm{IsBaseline}(A)) \le 6/2^{24}$
+  and $\Prob(\mathrm{IsBaseline}(B)) \le 6/2^{24}$ ($1/6 + 1/6 = 1/3$, both strict).
+\item \emph{Mixed private cohorts with common gate:} $D(A)$ has at most one
+  size-$2$ omission set and $B^{\mathrm{op}}$ satisfies
+  \lean{HasPrivateCohortsCommonGate} ($1/8 + 8/45 = 109/360 < 1/3$).
+\end{enumerate}
+\end{theorem}
+
+\section{Formal verification architecture and audit}\label{sec:verify}
+
+The entire formalization comprises 16~submodules plus umbrella under
+\texttt{lean/MathProofs/DesignatedAntichainBalance/} (Table~\ref{tab:modules}),
+imported by default via \texttt{lean/Mathproofs.lean}.
+
+\begin{table}[t]
+\centering
+\small
+\caption{Module map of \texttt{lean/MathProofs/DesignatedAntichainBalance/}
+(17~files, 35{,}720~lines).}
+\label{tab:modules}
+\smallskip
+\begin{tabular}{@{}lrl@{}}
+\toprule
+Module & Lines & Contents \\
+\midrule
+\texttt{Basic} & 627 & Antichains, outsider partition, caps, twin fairness, majority reduction \\
+\texttt{Perimeter} & 2{,}922 & Baseline bounds, weighted/sparse/one-sided/cap-$(2,1)$/$(2,2)$ balance \\
+\texttt{EndpointTilt} & 1{,}661 & Two-block twin endpoint-tilt bounds ($(p,q)$, $(1,0)$, $(1,1)$) \\
+\texttt{Witnesses} & 2{,}385 & General $(p,r)$ lower construction and 7 exact bitmask-DP witnesses \\
+\texttt{MarkedGapPolytope} & 2{,}434 & Order-polytope volume, \texttt{AddSlot1}/\texttt{AddSlot2}, Pr\'ekopa, FKG \\
+\texttt{MarkedGap} & 1{,}103 & All-moment harmonic, rank-1/rank-2, IFR, quadratic \& reverse bounds \\
+\texttt{FourCapOne} & 2{,}877 & Unconditional cap-$(1,1)$ balance at $|T| \ge 4$ with arbitrary neutrals \\
+\texttt{OmissionRamsey} & 573 & $R(3,3)=6$, $R(3,4)=9$, triangle-free, bipartite, two-matching bounds \\
+\texttt{FourDisjointCert} & 1{,}181 & Kernel-checked branch-and-bound Farkas certificate for 4-disjoint \\
+\texttt{FourDisjoint} & 4{,}969 & Sharp 4-disjoint balance, flagged graph, overlap/conflict budgets \\
+\texttt{UnilateralPinCert} & 1{,}681 & Kernel-checked 79-leaf SDP/SOC/harmonic certificate ($M \le 21$) \\
+\texttt{MarkedNine} & 1{,}689 & Second-slot competition, heavy-first budget, $M_9$/$S_9$ non-realizability \\
+\texttt{RegularHammock} & 3{,}375 & Prefix-poset formula, hammock convolution, $51/151$ \& $9/25$ margins \\
+\texttt{UnilateralPin} & 4{,}568 & 31-var moment cone, sole-pair, $<1/8$, $29\beta/120$, $M\le 21$, $M\ge 2500, 2^{24}$ \\
+\texttt{SplitSix} & 3{,}483 & Sharp $1/9$ \texttt{TwoStar}, private-cohort $8/45$, 6 split-six regimes \\
+\texttt{Main} & 130 & Bundled \lean{headline\_balance\_thresholds} and \lean{headline\_unilateral\_pin\_bounds} \\
+\texttt{DesignatedAntichainBalance} & 62 & Umbrella module importing all 16~submodules \\
+\midrule
+\textbf{Total (17~files)} & \textbf{35{,}720} & Zero \texttt{sorry}, zero \texttt{native\_decide}, standard axioms only \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+All 17~files were certified from a clean \texttt{git archive} export at
+Lean~4.35.0 with Mathlib~\texttt{56a005855} under \texttt{-DwarningAsError=true}
+(zero errors, zero warnings, zero \texttt{sorry}, zero \texttt{admit}, zero
+\texttt{native\_decide}, zero \texttt{decide +kernel}, and zero
+\texttt{set\_option} overrides), independently replayed twice per module through
+\texttt{leanchecker} plus a full \texttt{leanchecker --fresh} transitive kernel
+replay, and exhaustively checked across all 2{,}532 declarations in
+\texttt{DesignatedAntichainBalance.*} for standard axioms (\lean{propext},
+\lean{Classical.choice}, \lean{Quot.sound}) only. The original 72-file dossier
+under \texttt{research/reports/2026-11-29-designated-antichain-balance/} is
+preserved byte-for-byte unmodified relative to commit \texttt{183ebd69c}. Complete
+commands, exit codes, axiom outputs, timings, and SHA-256 digests are recorded
+in \texttt{VERIFY-146.md}.
+
+\begin{thebibliography}{9}
+
+\bibitem{ACPP26}
+M.~Aires, S.~H.~Chan, I.~Pak, and G.~Panova.
+\newblock New lower bounds for the $1/3$--$2/3$ conjecture.
+\newblock Preprint, 2026.
+\newblock \url{https://arxiv.org/abs/2609.30888v2}.
+
+\bibitem{BFT95}
+G.~R.~Brightwell, S.~Felsner, and W.~T.~Trotter.
+\newblock Balancing pairs and the cross product conjecture.
+\newblock \emph{Order}, 12(4):327--349, 1995.
+
+\bibitem{FKG71}
+C.~M.~Fortuin, P.~W.~Kasteleyn, and J.~Ginibre.
+\newblock Correlation inequalities on some partially ordered sets.
+\newblock \emph{Communications in Mathematical Physics}, 22(2):89--103, 1971.
+
+\bibitem{Hol74}
+R.~Holley.
+\newblock Remarks on the FKG inequalities.
+\newblock \emph{Communications in Mathematical Physics}, 36(3):227--231, 1974.
+
+\bibitem{KS84}
+J.~Kahn and M.~Saks.
+\newblock Balancing poset extensions.
+\newblock \emph{Order}, 1(2):113--126, 1984.
+
+\bibitem{Pre73}
+A.~Pr\'ekopa.
+\newblock On logarithmic concave measures and functions.
+\newblock \emph{Acta Scientiarum Mathematicarum (Szeged)}, 34:335--343, 1973.
+
+\bibitem{Sta86}
+R.~P.~Stanley.
+\newblock Two poset polytopes.
+\newblock \emph{Discrete \& Computational Geometry}, 1(1):9--23, 1986.
+
+\end{thebibliography}
+
+\end{document}
