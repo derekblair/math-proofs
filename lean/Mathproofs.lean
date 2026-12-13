@@ -62,3 +62,5 @@ import Mathproofs.MatrixExponent
 -- Verified combinatorics frontiers (PR #142):
 -- Five-cycle Ramsey upper bound (C5-free edge/independence bounds and R_K(C5))
 import MathProofs.FiveCycleRamsey.Main
+-- Erdos #940 ordered r-full progression lower bound (r >= 4 coprime, r >= 5 general)
+import MathProofs.Erdos940.Main
