@@ -5036,3 +5036,136 @@ The other 49 Lean files under `lean/MathProofs/FranklHeightSix/` are unchanged f
 | Small-universe lower bound | `FranklTwelve` hypothesis (`n ≥ 13`) | `FranklTwelve` hypothesis (`n ≥ 13`) | **PROVED unconditionally (`franklEleven` `n ≥ 12` + direct `n = 12` closure `headline_of_twelve`)** |
 | `Headline` (`|F| ≥ 4n + 10`) for `n ≥ 13` | `n ≥ 1024` (from `VaughanThree`) | `n ≥ 13` (from `VaughanThree`) | **UNCONDITIONAL (`headline_of_thirteen_uncond`)** |
 | Full `Headline` (`|F| ≥ 4n + 10`, all `n`) | `HeightFive` + `FranklTwelve` + `VaughanThree` + `BoundedResidualLargeCrossRest 3, 4` | `FranklTwelve` + `VaughanThree` alone | **100% UNCONDITIONAL (`FranklHeightSix.headline`, ZERO external hypotheses)** |
+
+## 28. Tranche 9 resumed on dominic, 2026-12-13 (math-formalize9r-138)
+
+**Headline verdict — PASS.** `FranklHeightSix.headline : Headline` has no mathematical inputs beyond the stated minimum-counterexample premise. The paper and its 40-page PDF now agree. This resolves the PDF item in §27.11.
+
+**Full twelve-point formalization — PARTIAL.** The new [supplement](lean/docs/frankl-height-six-near-floor.md#supplement-on-the-twelve-element-theorem) proves two sufficient conditions for the usual half-frequency conclusion. It also proves `FranklTwelve ↔ TwelveResidual`. Proving `TwelveResidual` remains open. The headline has no dependency on the supplement.
+
+### 28.1 Branch and statement checks
+
+At resumption, `gh pr view 138 --json state,mergedAt,headRefOid,mergeCommit,headRefName` (exit 0) already reported `MERGED` at 07:57:54 UTC. The head was `44b500d0ef1e7d55334b2c8f89269bcfb17d8bfa`, with merge commit `c8d61c150cc7f729a5c957717b51bdac5f9457d4`. No PR action, review, comment, or push to the PR branch or master was made in this run. All new work is on the existing `lane/math-verify-138-wip-20261210` branch.
+
+The WIP branch fast-forwarded to `26614aa2e35533e467bae91d7a1f137b60ab1ac0` and subsequently incorporated `f0a66022fe9b7eec848bc0075aabe561c883d7dc` (PR #147). Both catalogue entries and default imports are present. The proof and documentation snapshot for the following checks is `4fc9130574478c3f0b3dbc640fd47bf9ad44bfc6`.
+
+| Command | Exit | Result |
+|---|---:|---|
+| `git fetch origin master`, `git merge --ff-only origin/master`, later `git merge --no-edit origin/master` | 0 each | Master incorporated into WIP only |
+| `git merge-base --is-ancestor origin/master HEAD`, `git merge-base --is-ancestor c8d61c150 HEAD` | 0 each | Both histories included |
+| `git diff --exit-code 81487c9a3 HEAD -- lean/MathProofs/FranklHeightSix/Basic.lean` | 0 | Original definitions and hypotheses unchanged |
+| `git diff --exit-code ef635da14 HEAD -- lean/MathProofs/FranklHeightSix{,.lean}` | 0 | All 62 paper proof files unchanged |
+| `git diff --check origin/master...HEAD` | 0 | Clean |
+| `git push origin HEAD:refs/heads/lane/math-verify-138-wip-20261210` | 0 | Fast-forward WIP pushes |
+
+### 28.2 Source comparison and exact gap
+
+The [published abstract of Vaughan (2004)](https://combinatorialpress.com/jcmcc-articles/volume-049/three-sets-in-a-union-closed-family/) bounds the number of triples through a point in a counterexample. The contrapositive in `Basic.lean` requires three pairwise distinct triples with a common point and concludes `∃ x, G.card ≤ 2 * freq G x`. The proof in `Published/VaughanThree.lean` is already unconditional. It uses Poonen weights, pair collapse and kernel-checked finite cases.
+
+I checked [Vučković and Živković (2017), Table I, Lemma 4 and Theorem 2](https://ipsitransactions.org/journals/papers/tir/2017jan/fullPaper.pdf#page=67) against the original `FranklTwelve` and the supplementary row definitions. Theorem 2 handles twelve points and the paper also gives the at-most-twelve consequence. The Lean formulation explicitly requires a nonempty member, so it excludes the degenerate empty-ground family. The supplementary proof removes ∅, checks the strict-majority version for the remaining family, and translates the conclusions back. The earlier proof of `franklEleven` handles smaller grounds.
+
+The supplementary calculations use the supports of rows 25, 29, 32 and 33 with their tabulated weights. For rows 4, 18 and 17, the two triples have intersection sizes one, two and zero respectively. The Lean checks use weights 4, 4 and 3 on these supports, each with unit outside weight. Row 4 thus uses a different weighting from the paper. Row 30 uses weights 2 and 1 with an added contribution of 11 per triple and 7 per four-set. These are independent inequalities proved by the kernel, with no reliance on the published numerical minima.
+
+Let `t` count the triples and `q` the four-sets. In the original at-most-twelve formulation, `franklTwelve_of_no_nested` proves the conclusion when no four-set lies inside a five-set. Independently, `franklTwelve_of_few_small` proves it when `11t + 7q < 51`. In particular a triple-free obstruction needs at least eight four-sets.
+
+The remaining task is to exclude an inclusion-minimal nonempty union-closed family of nonempty sets on exactly twelve points with no strict-majority point. It must contain a four-set inside a five-set (row 30) and have `11t + 7q ≥ 51`. Height is at most ten, the size is even and at least 46, and at height at most six the size is at least 58. Each coordinate deletion identifies two members, each point occurs in at most two triples, and every smaller nonempty union-closed subfamily has a strict-majority point. The [equivalence](lean/MathProofs/FranklTwelve/Reduction.lean) proves that these restrictions suffice. This does not certify the whole of row 30 or replay all 33 rows.
+
+### 28.3 Fresh verification
+
+Lean 4.35.0, Mathlib `56a005855ea17e0b0958f73ec801ae140b0a1679`. The workshop run directory was `/root/projects/math/scratch/verify-138-cache/resume9-20261213T193606` (`$A`). Fresh outputs and temporary files were on the workshop volume. The shared build lock was `/tmp/dominic-lean-build.lock`. The pre-build guards used `df -h / "$A"` and a root free-space floor of 107374182400 bytes. At the first check root had 114 GiB available and the workshop had 539 GiB available.
+
+The §27 proof tree was exported from `26614aa2e` and built from an empty output directory. The supplementary proof tree was exported separately, with matching source files checked against the WIP snapshot. The Lean path contained only the fresh output directory, the installed package dependencies and the toolchain. No previous project outputs were used.
+
+```sh
+git archive 26614aa2e lean/MathProofs/FranklHeightSix{,.lean} | tar x -C "$A/tree"
+TMPDIR="$A/tmp" flock /tmp/dominic-lean-build.lock python3 "$A/build.py"
+# Per module in dependency order, with the fresh output directory first in LEAN_PATH
+lean -DwarningAsError=true -R "$A/tree/lean" -o "$A/build/$module.olean" "$A/tree/lean/$module.lean"
+lean "$A/Axioms.lean"
+```
+
+All commands exited 0. The fresh build recorded 62/62 files, 30,223 lines and no warnings or other diagnostics. The first axiom audit reported the following.
+
+```text
+modules: 61; theorems: 5252; other constants: 381
+axioms used (union, sorted): [Classical.choice, Quot.sound, propext]
+constants with a non-standard axiom: 0 []
+'FranklHeightSix.headline' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FranklHeightSix.vaughanThree' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FranklHeightSix.franklEleven' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FranklHeightSix.Counterexample.twelve_le_ground' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FranklHeightSix.headline_of_twelve' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FranklHeightSix.headline_of_thirteen_uncond' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FranklHeightSix.headline_of_franklTwelve' depends on axioms: [propext, Classical.choice, Quot.sound]
+FranklHeightSix.headline : FranklHeightSix.Headline
+FranklHeightSix.vaughanThree : FranklHeightSix.VaughanThree
+FranklHeightSix.franklEleven : FranklHeightSix.FranklEleven
+```
+
+The supplement is imported by the repository default target independently of `MathProofs.FranklHeightSix`. These are the expanded per-file build commands for the additional modules.
+
+```sh
+cd "$A/tree/lean"
+for name in Slices Fives Staircase Pairs TripleChecks Triples Deficit Reduction
+do
+  module="MathProofs/FranklTwelve/$name"
+  lean --trust=0 -DwarningAsError=true -R . -o "$A/build/$module.olean" "$module.lean"
+done
+lean --trust=0 -DwarningAsError=true "$A/Additional.lean"
+```
+
+Each of the eight new modules exited 0 with no diagnostics, and the combined audit exited 0. The supplement has 1,922 lines, bringing the total to 32,145. The declaration scan selected all modules with prefix `MathProofs.FranklHeightSix.` or `MathProofs.FranklTwelve.` plus the height-six umbrella. The umbrella declares no constants. The audit used `Lean.collectAxioms` on each declaration and `#print axioms` on the individual endpoints.
+
+```text
+modules: 69; theorems: 5560; other constants: 458
+axioms used (union, sorted): [Classical.choice, Quot.sound, propext]
+constants with a non-standard axiom: 0 []
+'FranklHeightSix.VZ.no_adjacent_fives' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FranklHeightSix.VZ.small_member' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FranklHeightSix.VZ.forced_pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FranklHeightSix.VZ.lower_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FranklHeightSix.franklTwelve_iff_residual' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FranklHeightSix.VZ.obstruction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FranklHeightSix.VZ.nested' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FranklHeightSix.franklTwelve_of_no_nested' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FranklHeightSix.VZ.small_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FranklHeightSix.franklTwelve_of_few_small' depends on axioms: [propext, Classical.choice, Quot.sound]
+```
+
+From the repository root, these commands checked the exported inputs and the full scope.
+
+```sh
+diff -qr "$A/tree/lean/MathProofs/FranklTwelve" lean/MathProofs/FranklTwelve
+diff -qr "$A/tree/lean/MathProofs/FranklHeightSix" lean/MathProofs/FranklHeightSix
+cmp "$A/tree/lean/MathProofs/FranklHeightSix.lean" lean/MathProofs/FranklHeightSix.lean
+rg -nw 'sorry|admit|native_decide|axiom|maxHeartbeats|unsafe|implemented_by' \
+  lean/MathProofs/FranklHeightSix{,.lean} lean/MathProofs/FranklTwelve
+```
+
+The comparisons exited 0. The scan exited 1 with no matches in any of the 70 files.
+
+### 28.4 Paper
+
+`git diff --exit-code 44b500d0e HEAD -- "$pre/paper.tex" "$pre/paper.pdf"`, `pdfinfo`, `pdftotext -raw` and `sha256sum` all exited 0 for `pre=preprints/frankl-height-six-near-floor-December-10-2026`. The rebuilt PDF has **40 pages**. The text includes Theorems 13.16–13.19 and the §14 scope of the 62-file height-six development. The lower bound `n ≥ 12` is the consequence for counterexamples of the theorem for grounds of size at most eleven. All six bands are excluded directly at twelve. The paper does not claim the general twelve-point result.
+
+```text
+a31fbb01990e69bebd20d8d5c5d22958c7f44ebf1662ba6cf0c44197df3dcde8  paper.pdf
+fc578fc080ff29bceedb44cc70453e6ad1ae58971c2cd81006c68911efb56d23  paper.tex
+```
+
+Commit `44b500d0e` supplied the PDF from two pdfLaTeX passes on the unchanged §27 source. No new TeX build was needed. This host has raw pdfTeX but no pdfLaTeX format or Tectonic. The catalogue, README and Lean proof map now distinguish the paper from the independent supplement.
+
+### 28.5 CI
+
+`gh run view 49084277877` and `gh run view 49084283189` (exit 0 each) both report **success** at the merged PR head `44b500d0e` ([push](https://github.com/derekblair/math-proofs/actions/runs/49084277877), [pull request](https://github.com/derekblair/math-proofs/actions/runs/49084283189)). The WIP pushes have separate CI. The following snapshot comes from `gh run list -b lane/math-verify-138-wip-20261210 -L6 --json databaseId,status,conclusion,headSha` at 20:20 UTC (exit 0).
+
+| WIP commit | Lean Action CI | State at snapshot |
+|---|---|---|
+| `142fa8f07` | [49154321967](https://github.com/derekblair/math-proofs/actions/runs/49154321967) | in progress |
+| `460b519c4` | [49155836285](https://github.com/derekblair/math-proofs/actions/runs/49155836285) | in progress |
+| `4bff719c0` | [49156190193](https://github.com/derekblair/math-proofs/actions/runs/49156190193) | queued |
+| `946be89a1` | [49156543164](https://github.com/derekblair/math-proofs/actions/runs/49156543164) | queued |
+| `ee5e63994` | [49157068230](https://github.com/derekblair/math-proofs/actions/runs/49157068230) | queued |
+| `4fc913057` | [49157737891](https://github.com/derekblair/math-proofs/actions/runs/49157737891) | queued |
+
+The [branch run history](https://github.com/derekblair/math-proofs/actions?query=branch%3Alane%2Fmath-verify-138-wip-20261210) includes subsequent status changes and the receipt-only push. The local verification results above are independent of the GitHub queue.
