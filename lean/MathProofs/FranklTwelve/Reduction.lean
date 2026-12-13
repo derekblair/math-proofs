@@ -52,17 +52,6 @@ theorem lower_bounds (hc : Counterexample h F) :
     have := headline G hg
     omega
 
-/-- Deleting a point must identify two members, or we would have a smaller ground. -/
-theorem collision (hc : Counterexample h F) (hn : (ground F).card = 12)
-    (x : ℕ) (hx : x ∈ ground F) : ¬ Set.InjOn (·.erase x) (F : Set (Finset ℕ)) := by
-  intro hinj
-  have hs : ({x} : Finset ℕ) ∉ F := fun hm => by
-    have := hc.three_le_card hm
-    simp at this
-  have ht := (hc.image_erase hinj hs).twelve_le_ground
-  rw [ground_image_erase, card_erase_of_mem hx, hn] at ht
-  omega
-
 /-- Restrict to an inclusion-minimal counterexample inside the given one. -/
 theorem irreducible_below (hc : Counterexample h F) :
     ∃ G ⊆ F, Counterexample h G ∧
@@ -89,7 +78,7 @@ The families to exclude are inclusion-minimal, have an even number of members,
 and every coordinate deletion causes a collision. -/
 def TwelveResidual : Prop :=
   ∀ F : Finset (Finset ℕ), Counterexample 10 F → (ground F).card = 12 →
-    VZ.HasPair F →
+    VZ.SmallObstruction F →
     46 ≤ F.card → (HeightLE F 6 → 58 ≤ F.card) → 2 * (F.card / 2) = F.card →
     (∀ x ∈ ground F, ¬ Set.InjOn (·.erase x) (F : Set (Finset ℕ))) →
     (∀ x, (F.filter (fun A => A.card = 3 ∧ x ∈ A)).card ≤ 2) →
@@ -138,7 +127,7 @@ theorem franklTwelve_iff_residual : FranklTwelve ↔ TwelveResidual := by
       exact mem_ground.mpr ⟨A, hs ha, hx⟩
     exact le_antisymm ((card_le_card hsub).trans hleE) hc.twelve_le_ground
   obtain ⟨hl, hl6⟩ := VZ.lower_bounds hc
-  refine residual F hc hn (VZ.forced_pair hc hn) hl hl6 ?_ (VZ.collision hc hn)
+  refine residual F hc hn (VZ.obstruction hc hn) hl hl6 ?_ (VZ.collision hc hn)
     (hc.card_triples_le_two vaughanThree) hmin
   obtain ⟨A, ha, hm⟩ := exists_min_image F card hc.nonempty
   have hcard := card_erase_of_mem ha
