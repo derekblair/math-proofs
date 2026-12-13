@@ -1,0 +1,365 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1.05in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\ev}{\operatorname{ev}}
+\newcommand{\Haar}{\mathcal H}
+\newcommand{\class}{\operatorname{class}}
+\newcommand{\code}[1]{\texttt{#1}}
+\setlength{\emergencystretch}{2em}
+\title{Ordinary girth at most 78 for cubic Haar graphs\smallskip\\
+  of nilpotency class at most eleven}
+\author{Derek Blair}
+\date{December 9, 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Let $G$ be a group with $\gamma_{12}(G)=\{1\}$, and let $r,s,t$ be three
+pairwise distinct elements of $G$. The bipartite Haar graph with edges
+$(0,g)\sim(1,gu)$ for $u\in\{r,s,t\}$ contains a simple even cycle of
+length between $4$ and $78$. No finiteness, connectedness, generation, or
+group-order hypothesis is imposed. The proof uses an explicit 78-port
+word whose alternating evaluation is a conjugate of a commutator in
+$[\gamma_5(G),\gamma_7(G)]\leq\gamma_{12}(G)$. A shortest repeated
+segment of the resulting closed walk supplies a simple cycle; a change
+of coordinates returns it to the original three ports. The accompanying
+Lean sources formalize both the group identities and the cycle
+extraction. This is an upper bound on ordinary girth, with no claim of
+sharpness, prescribed cycle length, power-of-two cycle length, or
+priority.
+\end{abstract}
+
+\section{Statement and conventions}
+
+Use the commutator convention $[a,b]=aba^{-1}b^{-1}$ and write
+\[
+ \gamma_1(G)=G,\qquad \gamma_{n+1}(G)=[\gamma_n(G),G].
+\]
+Thus nilpotency class at most eleven means $\gamma_{12}(G)=\{1\}$.
+The formalization uses the zero-indexed notation
+$L_G(i)=(\top:\operatorname{Subgroup}G).\code{lowerCentralSeries}\ i$,
+so $L_G(i)=\gamma_{i+1}(G)$ and the exact hypothesis is $L_G(11)=\bot$.
+
+For a group $G$ and ports $r,s,t\in G$, define $\Haar(G;r,s,t)$ on
+$\{0,1\}\times G$ by
+\begin{equation}\label{eq:adj}
+ (0,g)\sim(1,h)\quad\Longleftrightarrow\quad
+ h=gr\ \text{or}\ h=gs\ \text{or}\ h=gt,
+\end{equation}
+and take the symmetric adjacency relation. When the ports are pairwise
+distinct, this is a simple cubic bipartite graph: every vertex has three
+distinct neighbors by cancellation in $G$. No assumption that the ports
+generate $G$ is needed.
+
+\begin{theorem}\label{thm:main}
+Suppose $\gamma_{12}(G)=\{1\}$ and $r,s,t\in G$ are pairwise distinct.
+There exist an even integer $k$, $4\leq k\leq78$, and an injective map
+$v:\mathbb Z/k\mathbb Z\longrightarrow\{0,1\}\times G$ such that
+$v(i)\sim v(i+1)$ for all $i$. Consequently the ordinary girth of
+$\Haar(G;r,s,t)$ is at most $78$.
+\end{theorem}
+
+In Lean, \code{HaarClassEleven.any\_ports} gives this result.
+The predicate \code{HasPortCycle} requires an injective map from
+\code{Fin k} to \code{Bool}$\times G$ with adjacency at every cyclic
+successor. This is the ordinary simple-cycle condition in
+\eqref{eq:adj}; it does not merely assert the existence of a closed
+walk. The lower bound $k\geq4$ explicitly excludes the empty and
+two-step cases. The result applies to infinite groups as well as finite
+ones.
+
+\section{An explicit port certificate}
+
+For now use normalized ports $1,x,y$ and encode them by $0,1,2$.
+For a word $U=u_0u_1\cdots u_{m-1}$ over this alphabet, put
+\[
+ p(0)=1,\quad p(1)=x,\quad p(2)=y,\qquad
+ \ev(U)=\prod_{j=0}^{m-1}p(u_j)^{(-1)^j},
+\]
+with factors in the displayed order. The sign starts positive.
+Concatenation is literal concatenation of port strings, so its sign
+convention depends on the length of the preceding string.
+
+The certificate uses the following literal words:
+\begin{align*}
+ P&=\mathtt{01201201012012102101021010},\\
+ Q&=\mathtt{0101201210210102102012},\\
+ W&=W_1W_2W_3,
+\end{align*}
+where the three lines below are concatenated with no separators:
+\begin{align*}
+ W_1&=\mathtt{20120101201210210210210102},\\
+ W_2&=\mathtt{10201201012010120121021010},\\
+ W_3&=\mathtt{21021021020120101201210210}.
+\end{align*}
+The lengths are $|P|=26$, $|Q|=22$, and $|W|=78$. The three segments of
+$W$ each have length $26$. In particular, each segment boundary
+preserves the alternating sign convention. The Lean literal is the
+authoritative certificate; \code{w\_len} verifies its length by finite
+kernel computation. Consecutive letters of $W$ differ, a further finite
+fact established by \code{good\_adj}.
+
+Write $p=\ev(P)$, $q=\ev(Q)$ and define
+\[
+ H=[y,x^{-1}],\quad C=[x,y],\quad R=[y,x],\qquad
+ T=yx^{-1}y^{-1}x^{-1}yxy^{-1}x^{-1}.
+\]
+Direct group-word reduction gives
+\begin{align}
+ q&=T[C,[R,x]^{-1}]T^{-1},\label{eq:q}\\
+ p&=H^{-1}qH.\label{eq:p}
+\end{align}
+Let
+\begin{equation}\label{eq:d}
+ D=[H^{-1},q^{-1}]=H^{-1}q^{-1}Hq=p^{-1}q.
+\end{equation}
+The identity that closes the certificate is
+\begin{equation}\label{eq:w}
+ \ev(W)=(xp)[p,D](xp)^{-1}.
+\end{equation}
+The three main word identities \eqref{eq:q}, \eqref{eq:p}, and
+\eqref{eq:w} are formalized as \code{q\_id}, \code{p\_id}, and
+\code{w\_id}. They hold in every group; no nilpotency assumption enters
+their normalization. In the Lean proof, $D$ is defined by the first
+commutator in \eqref{eq:d}, so the proof of \eqref{eq:w} does not depend
+on an external search certificate or expansion program.
+
+\section{Why the word closes in class eleven}
+
+The lower-central estimate used throughout is
+\begin{equation}\label{eq:bracket}
+ [\gamma_a(G),\gamma_b(G)]\leq\gamma_{a+b}(G)
+ \qquad(a,b\geq1).
+\end{equation}
+In zero-indexed form, \code{bracket\_le} proves
+$[L_G(i),L_G(j)]\leq L_G(i+j+1)$. Its formal proof proceeds by induction
+on $j$. For the successor step it passes to
+$G/L_G(i+j+2)$, transports the lower-central series under the quotient
+map, and uses a rotation identity for triple subgroup commutators.
+Two commutator subgroups vanish by the induction hypothesis; the
+rotated one then vanishes as well. Pulling this equality back along the
+quotient map gives the desired containment. All subgroup transport and
+commutator steps are part of the checked proof.
+
+\begin{lemma}\label{lem:depth}
+For every group $G$ and all $x,y\in G$,
+\[
+ q,p\in\gamma_5(G),\qquad D\in\gamma_7(G),\qquad
+ \ev(W)\in\gamma_{12}(G).
+\]
+If $\gamma_{12}(G)=\{1\}$, then $\ev(W)=1$.
+\end{lemma}
+
+\begin{proof}
+The elements $C,R,H$ belong to $\gamma_2(G)$. Hence
+$[R,x]\in\gamma_3(G)$ and, by \eqref{eq:bracket},
+\[
+ [C,[R,x]^{-1}]\in[\gamma_2(G),\gamma_3(G)]
+ \leq\gamma_5(G).
+\]
+The subgroups of the lower-central series are normal. Equation
+\eqref{eq:q} therefore yields $q\in\gamma_5(G)$, and
+\eqref{eq:p} yields $p\in\gamma_5(G)$. Taking inverses preserves
+membership, so
+\[
+ D=[H^{-1},q^{-1}]\in[\gamma_2(G),\gamma_5(G)]
+ \leq\gamma_7(G).
+\]
+Finally $[p,D]\in[\gamma_5(G),\gamma_7(G)]\leq\gamma_{12}(G)$.
+Conjugating as in \eqref{eq:w} preserves this membership. If
+$\gamma_{12}(G)$ is trivial, \eqref{eq:w} reduces to the identity.
+\end{proof}
+
+The Lean statements \code{q\_layer}, \code{p\_layer}, and
+\code{delt\_layer} use indices $4,4,6$ respectively. The final
+commutator has index $4+6+1=11$. Thus the hypothesis $L_G(11)=\bot$
+is precisely the depth needed; it does not mean that $L_G(10)$ is
+trivial. The closure theorem \code{closes} applies to arbitrary $x,y$,
+including coincident or identity choices. Distinctness is needed in the
+graph argument below, where it prevents immediate backtracking.
+
+\section{From closure to an ordinary simple cycle}
+
+Write the letters of $W$ as $u_0,\ldots,u_{77}$. Define a path by
+\[
+ g_0=1,\qquad g_{j+1}=g_jp(u_j)^{(-1)^j},\qquad
+ a_j=(j\bmod2,g_j)\quad(0\leq j\leq78).
+\]
+Every consecutive pair $a_j,a_{j+1}$ is adjacent in
+$\Haar(G;1,x,y)$. For even $j$ the step multiplies by a port; for odd
+$j$ it multiplies by its inverse and traverses an edge in the reverse
+direction. The identity \code{path\_end} says $g_{78}=\ev(W)$.
+Under the class-eleven hypothesis, Lemma~\ref{lem:depth} therefore gives
+$a_{78}=a_0$.
+
+Suppose $x\neq1$, $y\neq1$, and $x\neq y$. The map $p$ from the
+three-letter alphabet to $G$ is injective. If $a_{j+2}=a_j$ for
+$j+2\leq78$, cancellation in the path recurrence would force
+$p(u_j)=p(u_{j+1})$, contradicting the distinctness of consecutive
+letters of $W$. Thus this closed walk has no immediate backtracking
+along any of its linear two-step segments.
+
+\begin{lemma}\label{lem:extract}
+Let $a_0,\ldots,a_N$ be an adjacent walk with $N\geq4$, $a_N=a_0$,
+alternating sides, and $a_{i+2}\neq a_i$ whenever $i+2\leq N$.
+It contains a simple even cycle of length $k$ with $4\leq k\leq N$.
+\end{lemma}
+
+\begin{proof}
+Choose the least positive integer $k$ for which some $i$ satisfies
+$i+k\leq N$ and $a_{i+k}=a_i$. Such a $k$ exists because $a_N=a_0$.
+Equality of sides implies that $k$ is even. The nonbacktracking
+condition rules out $k=2$, so $k\geq4$. Minimality shows that
+$a_i,a_{i+1},\ldots,a_{i+k-1}$ are pairwise distinct: any repeated pair
+inside this segment would have a smaller positive separation. All
+successor edges come from the walk, including the final edge back to
+$a_i=a_{i+k}$. This is the required simple cycle.
+\end{proof}
+
+The Lean theorem \code{extract} proves this statement directly using
+a least positive repeated separation. It needs no assertion that the
+whole 78-step walk is simple and no cyclic nonbacktracking assumption
+across the seam between the last and first steps. Applying it to the
+path above gives the normalized cycle.
+
+To finish Theorem~\ref{thm:main}, normalize arbitrary ports by
+\[
+ x=sr^{-1},\qquad y=tr^{-1}.
+\]
+Pairwise distinctness of $r,s,t$ gives $x\neq1$, $y\neq1$, and
+$x\neq y$. Map vertices back to the original graph by
+\[
+ F(0,g)=(0,g),\qquad F(1,g)=(1,gr).
+\]
+Right cancellation makes $F$ injective. It sends the three normalized
+edges from $(0,g)$ to the edges ending at $(1,gr)$, $(1,gs)$, and
+$(1,gt)$ respectively. Thus it preserves adjacency and the distinctness
+of vertices in the extracted cycle. The formal lemmas
+\code{unnormalize\_inj}, \code{adj\_map}, and \code{map\_cycle}
+implement this transport. The final assembled theorem discharges the
+walk-closure hypothesis using \code{closes}; closure is not an extra
+assumption left to the reader.
+
+\section{Lean verification and scope of the certificate}
+
+The source dossier consists of four modules, in dependency order:
+\begin{center}
+\begin{tabular}{ll}
+\toprule
+Module & Role\\
+\midrule
+\code{HaarClassElevenWord} & Literal words and length\\
+\code{HaarClassElevenClosure} & Group identities and closure\\
+\code{HaarClassElevenGraph} & Walk, extraction, and port transport\\
+\code{HaarClassEleven} & Assembled theorem\\
+\bottomrule
+\end{tabular}
+\end{center}
+This verification concerns repository head
+\code{03a443b8195c69ad7909a0f69e19885ae993b0bb}. The repository pin is
+Lean \code{4.35.0}, with Mathlib revision
+\begin{center}
+\code{56a005855ea17e0b0958f73ec801ae140b0a1679}.
+\end{center}
+The dossier's earlier replay instructions instead name Lean
+\code{4.34.1} and Mathlib revision
+\code{d13f23b723b8a846827a245b89c10fc7d3f11612}. That historical replay
+description is not evidence of a fresh build under the repository pin.
+The present verification uses the repository pin, preserves the original
+Lean sources, and uses cached Mathlib artifacts without rebuilding
+Mathlib.
+
+An initial run with \code{-{}-trust=0 -DwarningAsError=true} fails the
+strict warning gate under Lean \code{4.35.0}: unused-tactic diagnostics
+occur in \code{HaarClassElevenClosure.lean} at lines 65, 69, and 73,
+and in \code{HaarClassElevenGraph.lean} at line 88. These diagnostics
+must not be described as a warning-free strict replay. The proof build
+is separately assessed using \code{-{}-trust=0 -DwarningAsError=false},
+retaining rather than suppressing the warnings. Dossier artifacts are
+removed before that build, and every module is compiled anew.
+
+\paragraph{Fresh-build result.}
+All four modules compiled from clean dossier output with exit code
+$0$ under \code{-{}-trust=0 -DwarningAsError=false}. The four unused-tactic
+warnings above remain visible; there were no proof-hole warnings.
+The initial strict run returned exit codes $0,1,1,1$ in the module order
+shown above, with the final failure caused by unavailable strict-build
+imports. Thus the proof check succeeds, while the strict warning gate
+does not. The companion verification report records the final
+verified-proof-and-PDF verdict after rendering the paper.
+
+\paragraph{Forbidden declarations and axiom audit.}
+A whole-word source scan found zero occurrences of \code{sorry},
+\code{admit}, \code{native\_decide}, or \code{axiom} in the four Lean
+files. A separate \code{\#print axioms} audit of all 21 public theorems
+completed with exit code $0$ under the strict warning setting. Every
+reported dependency is among \code{propext}, \code{Classical.choice},
+and \code{Quot.sound}; some theorems use fewer, and
+\code{unnormalize\_inj} uses none. The assembled theorem reports
+exactly these three standard axioms:
+\begin{center}
+\code{HaarClassEleven.any\_ports}:\\[2pt]
+\code{[propext, Classical.choice, Quot.sound]}.
+\end{center}
+The complete commands, diagnostics, and printed axiom output are
+recorded in the companion \code{VERIFY-332.md}. A source search and an
+axiom audit serve different purposes: the former examines the four
+source files, while the latter checks the actual dependencies of the
+elaborated theorems.
+
+The central statement is a full cycle-existence theorem under its
+explicit class bound and distinct-port hypotheses. It has no remaining
+external search premise or assumed cycle-extraction step. The graph is
+specified by its adjacency relation and an injective cyclic sequence;
+the dossier does not package it as a Mathlib \code{SimpleGraph} object
+or invoke Mathlib's girth function. The ordinary-girth consequence in
+Theorem~\ref{thm:main} is the direct interpretation of that cycle
+predicate.
+
+The external search and Magnus-expansion scripts described in the
+dossier are discovery and supplementary computation. Neither is a
+dependency of the Lean theorem. This paper makes no claim that $78$
+is optimal, that there exists a cycle of length exactly $78$, or that
+one of the guaranteed even lengths is a power of two. It gives no
+general class-twelve bound and does not settle the full
+Erd\H{o}s--Gy\'arf\'as conjecture.
+
+\section{Context}
+
+Exoo and Jajcay study girth in voltage-graph lifts, including bounds
+related to nilpotent voltage groups~\cite{exoo-jajcay}. Elkasapy and
+Thom study short nontrivial elements in derived and lower-central
+series~\cite{elkasapy-thom}; Elkasapy gives a further construction for
+short elements in the lower-central series~\cite{elkasapy}. These works
+provide context for the group-word approach. Their word-length
+questions and general constructions are not substituted for the
+literal port certificate proved here. No numeric comparison with their
+bounds and no novelty or priority assertion is needed for the theorem.
+
+\begin{thebibliography}{9}
+\bibitem{exoo-jajcay}
+G.~Exoo and R.~Jajcay,
+\emph{On the girth of voltage graph lifts},
+European Journal of Combinatorics \textbf{32}(4) (2011), 554--562.
+\href{https://doi.org/10.1016/j.ejc.2010.12.003}{doi:10.1016/j.ejc.2010.12.003}.
+
+\bibitem{elkasapy-thom}
+A.~Elkasapy and A.~Thom,
+\emph{On the length of the shortest non-trivial element in the derived
+and the lower central series},
+arXiv:1311.0138 [math.GR] (2013).
+\url{https://arxiv.org/abs/1311.0138}.
+
+\bibitem{elkasapy}
+A.~Elkasapy,
+\emph{A new construction for the shortest non-trivial element in the
+lower central series},
+arXiv:1610.09725 [math.GR] (2016).
+\url{https://arxiv.org/abs/1610.09725}.
+\end{thebibliography}
+\end{document}

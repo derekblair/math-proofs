@@ -1,0 +1,50 @@
+[
+  {
+    "run": 1,
+    "locale": "C",
+    "prefix": "",
+    "sha256": "26385ab7926ad5628196696b56c2b4ca957d4ef599e33e868df95fd0a7ada664"
+  },
+  {
+    "run": 1,
+    "locale": "C",
+    "prefix": "./",
+    "sha256": "31de7aca40915c2f33fe0ec404e247677942f48a8a3056003c080a23f6af6fb5"
+  },
+  {
+    "run": 1,
+    "locale": "en_US.UTF-8",
+    "prefix": "",
+    "sha256": "7301542534135dc15b58cafddd6f542653ed0a972c2bad5c7723bd85d9ae690d"
+  },
+  {
+    "run": 1,
+    "locale": "en_US.UTF-8",
+    "prefix": "./",
+    "sha256": "72ced912d267dd47e453f112665b9dae149894c78e94c9ad9ef3bf033835a594"
+  },
+  {
+    "run": 2,
+    "locale": "C",
+    "prefix": "",
+    "sha256": "26385ab7926ad5628196696b56c2b4ca957d4ef599e33e868df95fd0a7ada664"
+  },
+  {
+    "run": 2,
+    "locale": "C",
+    "prefix": "./",
+    "sha256": "31de7aca40915c2f33fe0ec404e247677942f48a8a3056003c080a23f6af6fb5"
+  },
+  {
+    "run": 2,
+    "locale": "en_US.UTF-8",
+    "prefix": "",
+    "sha256": "7301542534135dc15b58cafddd6f542653ed0a972c2bad5c7723bd85d9ae690d"
+  },
+  {
+    "run": 2,
+    "locale": "en_US.UTF-8",
+    "prefix": "./",
+    "sha256": "72ced912d267dd47e453f112665b9dae149894c78e94c9ad9ef3bf033835a594"
+  }
+]

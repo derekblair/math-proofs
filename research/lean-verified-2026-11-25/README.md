@@ -5,7 +5,7 @@ This research drop contains 15 distinct conjectures or posed open questions. Eac
 | Result | Exact Lean entry point |
 | --- | --- |
 | Graffiti.pc #255, counterexample | [WowII255.refutesConjecture](graffiti-255/WowII255.lean) |
-| Graffiti.pc #256, counterexample | [WowII256.refutesConjecture](graffiti-256/WowII256.lean) |
+| Graffiti.pc #256, independent Lean formalization of the 15-vertex counterexample in Tony Newton's earlier refutation (Zenodo, 2026-11-21, [DOI 10.5281/zenodo.24427699](https://doi.org/10.5281/zenodo.24427699)) | [WowII256.refutesConjecture](graffiti-256/WowII256.lean) |
 | Graffiti.pc #268, proof | [Wow268.conjecture268](graffiti-268/Result.lean) |
 | Graffiti.pc #269, counterexample | [Refute269.not_graffiti269](graffiti-269/Answer269.lean) |
 | Graffiti.pc #271, proof | [Wow271.conjecture271](graffiti-271/Answer271.lean) |
@@ -24,7 +24,7 @@ The separator result is not a general classification. The Catalan result does no
 
 ## Reproduce Lean verification
 
-Use Lean 4.34.1 and the built Mathlib checkout at revision `d13f23b723b8a846827a245b89c10fc7d3f11612` (the revision pinned under the repository's `lean/` directory). If Mathlib modules are missing, run `lake exe cache get` in the `lean/` project before verification.
+Use Lean 4.35.0 and the built Mathlib checkout at revision `56a005855ea17e0b0958f73ec801ae140b0a1679` (the revision pinned under the repository's `lean/` directory). If Mathlib modules are missing, run `lake exe cache get` in the `lean/` project before verification.
 
 ```sh
 python3 research/lean-verified-2026-11-25/verify.py lean/.lake/packages/mathlib

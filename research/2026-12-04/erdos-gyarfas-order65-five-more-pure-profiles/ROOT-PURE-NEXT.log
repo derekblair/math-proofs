@@ -1,0 +1,26 @@
+alt-primary/0-0.log alt-cold/0-0.log {'stats': {'iso': 2, 'typed': 1, 'bags': 1, 'shortBase': 0, 'route': 5536, 'ordinary': 0, 'ordinaryDone': 0, 'pair': 0, 'zeroCheck': 0, 'c16': 0}, 'w': None, 'capped': False}
+alt-primary/0-1.log alt-cold/0-1.log {'stats': {'iso': 4, 'typed': 1, 'bags': 1, 'shortBase': 0, 'route': 704, 'ordinary': 0, 'ordinaryDone': 0, 'pair': 0, 'zeroCheck': 0, 'c16': 0}, 'w': None, 'capped': False}
+closed [6, 18, 0, 2] 2
+alt-primary/2-0.log alt-cold/2-0.log {'stats': {'iso': 4, 'typed': 6, 'bags': 6, 'shortBase': 0, 'route': 7203, 'ordinary': 0, 'ordinaryDone': 0, 'pair': 0, 'zeroCheck': 0, 'c16': 0}, 'w': None, 'capped': False}
+alt-primary/2-1.log alt-cold/2-1.log {'stats': {'iso': 6, 'typed': 3, 'bags': 3, 'shortBase': 0, 'route': 357, 'ordinary': 0, 'ordinaryDone': 0, 'pair': 0, 'zeroCheck': 0, 'c16': 0}, 'w': None, 'capped': False}
+alt-primary/2-2.log alt-cold/2-2.log {'stats': {'iso': 6, 'typed': 4, 'bags': 1, 'shortBase': 0, 'route': 326, 'ordinary': 0, 'ordinaryDone': 0, 'pair': 0, 'zeroCheck': 0, 'c16': 0}, 'w': None, 'capped': False}
+closed [7, 16, 1, 2] 3
+alt-primary/3-0.log alt-cold/3-0.log {'stats': {'iso': 18, 'typed': 104, 'bags': 104, 'shortBase': 0, 'route': 2434, 'ordinary': 0, 'ordinaryDone': 0, 'pair': 0, 'zeroCheck': 0, 'c16': 0}, 'w': None, 'capped': False}
+alt-primary/3-1.log alt-cold/3-1.log {'stats': {'iso': 18, 'typed': 165, 'bags': 458, 'shortBase': 0, 'route': 7811, 'ordinary': 0, 'ordinaryDone': 0, 'pair': 0, 'zeroCheck': 0, 'c16': 0}, 'w': None, 'capped': False}
+alt-primary/3-2.log alt-cold/3-2.log {'stats': {'iso': 19, 'typed': 112, 'bags': 112, 'shortBase': 0, 'route': 409, 'ordinary': 0, 'ordinaryDone': 0, 'pair': 0, 'zeroCheck': 0, 'c16': 0}, 'w': None, 'capped': False}
+alt-primary/3-3.log alt-cold/3-3.log {'stats': {'iso': 18, 'typed': 102, 'bags': 350, 'shortBase': 0, 'route': 7747, 'ordinary': 0, 'ordinaryDone': 0, 'pair': 0, 'zeroCheck': 0, 'c16': 0}, 'w': None, 'capped': False}
+alt-primary/3-4.log alt-cold/3-4.log {'stats': {'iso': 18, 'typed': 102, 'bags': 54, 'shortBase': 0, 'route': 817, 'ordinary': 0, 'ordinaryDone': 0, 'pair': 0, 'zeroCheck': 0, 'c16': 0}, 'w': None, 'capped': False}
+alt-primary/3-5.log alt-cold/3-5.log {'stats': {'iso': 19, 'typed': 230, 'bags': 138, 'shortBase': 0, 'route': 418, 'ordinary': 0, 'ordinaryDone': 0, 'pair': 0, 'zeroCheck': 0, 'c16': 0}, 'w': None, 'capped': False}
+alt-primary/3-6.log alt-cold/3-6.log {'stats': {'iso': 19, 'typed': 7, 'bags': 7, 'shortBase': 0, 'route': 18, 'ordinary': 0, 'ordinaryDone': 0, 'pair': 0, 'zeroCheck': 0, 'c16': 0}, 'w': None, 'capped': False}
+alt-primary/3-7.log alt-cold/3-7.log {'stats': {'iso': 13, 'typed': 11, 'bags': 11, 'shortBase': 2, 'route': 11, 'ordinary': 0, 'ordinaryDone': 0, 'pair': 0, 'zeroCheck': 0, 'c16': 0}, 'w': None, 'capped': False}
+alt-primary/3-8.log alt-cold/3-8.log {'stats': {'iso': 18, 'typed': 36, 'bags': 61, 'shortBase': 0, 'route': 3864, 'ordinary': 0, 'ordinaryDone': 0, 'pair': 0, 'zeroCheck': 0, 'c16': 0}, 'w': None, 'capped': False}
+alt-primary/3-9.log alt-cold/3-9.log {'stats': {'iso': 18, 'typed': 36, 'bags': 14, 'shortBase': 0, 'route': 172, 'ordinary': 0, 'ordinaryDone': 0, 'pair': 0, 'zeroCheck': 0, 'c16': 0}, 'w': None, 'capped': False}
+alt-primary/3-10.log alt-cold/3-10.log {'stats': {'iso': 19, 'typed': 102, 'bags': 26, 'shortBase': 0, 'route': 145, 'ordinary': 0, 'ordinaryDone': 0, 'pair': 0, 'zeroCheck': 0, 'c16': 0}, 'w': None, 'capped': False}
+alt-primary/3-11.log alt-cold/3-11.log {'stats': {'iso': 19, 'typed': 102, 'bags': 0, 'shortBase': 0, 'route': 0, 'ordinary': 0, 'ordinaryDone': 0, 'pair': 0, 'zeroCheck': 0, 'c16': 0}, 'w': None, 'capped': False}
+closed [8, 13, 4, 1] 12
+alt-primary/4-0.log alt-cold/4-0.log {'stats': {'iso': 18, 'typed': 3, 'bags': 3, 'shortBase': 0, 'route': 32, 'ordinary': 0, 'ordinaryDone': 0, 'pair': 0, 'zeroCheck': 0, 'c16': 0}, 'w': None, 'capped': False}
+closed [8, 14, 2, 2] 1
+small-tight-primary/3-0.log small-tight-cold/3-0.log {'stats': {'iso': 1, 'typed': 1, 'bags': 1, 'shortBase': 0, 'route': 197173, 'ordinary': 1009476, 'ordinaryDone': 0, 'pair': 0, 'zeroCheck': 0, 'c16': 0}, 'w': None, 'capped': False}
+small-tight-primary/3-1.log small-tight-cold/3-1.log {'stats': {'iso': 1, 'typed': 1, 'bags': 1, 'shortBase': 0, 'route': 3560, 'ordinary': 18240, 'ordinaryDone': 0, 'pair': 0, 'zeroCheck': 0, 'c16': 0}, 'w': None, 'capped': False}
+small-tight-primary/3-2.log small-tight-cold/3-2.log {'stats': {'iso': 2, 'typed': 1, 'bags': 1, 'shortBase': 0, 'route': 122, 'ordinary': 541, 'ordinaryDone': 0, 'pair': 0, 'zeroCheck': 0, 'c16': 0}, 'w': None, 'capped': False}
+closed [4, 21, 0, 1] 3

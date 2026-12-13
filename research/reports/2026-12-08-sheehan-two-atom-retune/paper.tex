@@ -1,0 +1,753 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage[hyphens]{url}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={A Two-Atom Barrier to Uniform Weight Retuning at Degree Sixteen},
+  pdfauthor={Derek Blair}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\cD}{\mathcal D}
+\newcommand{\cF}{\mathcal F}
+\newcommand{\cR}{\mathcal R}
+\newcommand{\cB}{\mathcal B}
+\newcommand{\Prp}{\Pr\nolimits_p}
+\setlength{\parskip}{3pt}
+\setlength{\parindent}{1.2em}
+\setlength{\emergencystretch}{1.5em}
+\title{A Two-Atom Barrier to Uniform Weight Retuning\\at Degree Sixteen}
+\author{Derek Blair}
+\date{December 9, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Liu, Liu and Ning proved that every $r$-regular Hamiltonian graph with
+$r\geq17$ has a second Hamilton cycle. Their proof verifies an atom-wise
+form of Harris's criterion for the Moser--Tardos algorithm (their
+inequality (2.3)), with Bernoulli parameter $p$ and atom weights
+$\alpha^{|Z|}\beta^{|R|}$. We show that for one explicit simple
+16-regular graph on 384 vertices with a specified Hamilton cycle, no
+uniform choice of these parameters with $0<2\beta\leq\alpha<1$ and
+$0\leq p\leq1$ satisfies that criterion. For every deleted root, some
+atom of their bad-event family violates it. The proof exhibits two
+atoms, one requiring eleven ones and one requiring fifteen zeros. Their
+instances of the criterion force $p\leq\beta/(1+15\alpha^{15})$ and
+$1-p\leq\alpha/P_0(\alpha,\beta)^{1/15}$, where $P_0$ is an explicit
+polynomial with nonnegative integer coefficients. An exact integer box
+certificate and a short boundary argument show that the two right-hand
+sides always sum to less than one. The theorem is formalized in Lean~4
+with Mathlib. The kernel itself decides the atom certificates and the box
+certificate, and the proof depends only on the standard axioms. The
+computations were also checked by exact replay and by an independent
+re-implementation. The graph has a second Hamilton cycle, so this is an
+obstruction to one proof method, not a counterexample to Sheehan's
+conjecture. Weights with $\beta>\alpha/2$, non-uniform weights, and
+other criteria or algorithms are not addressed. No priority claim is
+made.
+\end{abstract}
+
+\section{Introduction and scope}
+
+Sheehan's conjecture asserts that every Hamiltonian 4-regular graph has
+a second Hamilton cycle (see \cite[Conjecture~1.1]{LLN}). Liu, Liu and
+Ning~\cite{LLN} proved that every $r$-regular Hamiltonian graph with
+$r\geq17$ has a second Hamilton cycle. Following Thomassen, they fix a
+Hamilton cycle $C$ and seek a vertex set that is independent along $C$
+and dominating in the remaining graph. They construct such a set with
+the Moser--Tardos algorithm, justified by an atom-wise criterion
+\cite[(2.3) and Corollary~2.6]{LLN} adapted from Harris
+\cite[Lemma~2.4]{LLN}. The criterion is applied to Bernoulli variables
+with parameter $p$ and to atom weights $\alpha^{|Z|}\beta^{|R|}$; the
+published proof takes $\alpha=29/40$, $\beta=14/40$ and $p=13/40$.
+
+It is natural to ask whether retuning these three parameters could make
+the same criterion succeed at degree~16. This note shows that, for one
+explicit graph, it cannot while the weights are uniform and satisfy
+$2\beta\leq\alpha$ (Theorem~\ref{thm:main}). That regime is the one in
+which the two singleton transversals of a single edge constraint have
+total weight $2\beta\leq\alpha$, the first case of the transversal
+estimate \cite[Lemma~3.5]{LLN}. It is not a hypothesis of criterion~(2.3)
+itself.
+
+The following lie \emph{outside} the result: weights with
+$\beta>\alpha/2$, non-uniform weights or probabilities, other bad-event
+families, other criteria and other algorithms. The graph is the
+16-regular graph of the companion construction~\cite{SJL}, which has a
+second Hamilton cycle. The result is therefore an obstruction to one
+proof method on one graph, not a counterexample to Sheehan's
+conjecture. No priority claim is made.
+
+\paragraph{Verification status.}
+The proof combines a short written reduction (Sections~\ref{sec:atoms}
+and~\ref{sec:incompatible}) with exact integer computation
+(Sections~\ref{sec:computation} and~\ref{sec:incompatible}).
+Theorem~\ref{thm:main} is formalized in Lean~4 with Mathlib
+(Section~\ref{sec:lean}). The formal statement is built from
+transcriptions of the definitions in Sections~\ref{sec:criterion}
+and~\ref{sec:graph}, and the Lean kernel checks every computation the
+proof uses. The formal proof needs only the inequalities ``$\geq$'' in
+Lemmas~\ref{lem:pos} and~\ref{lem:zero}. The equalities stated there,
+which rest on exhaustive enumeration, are not formalized.
+Section~\ref{sec:verification} records what was actually checked.
+
+\section{The criterion}\label{sec:criterion}
+
+We follow the definitions of \cite[Sections~2--3]{LLN}. Let $G$ have a
+Hamilton cycle $C$. The edges of $C$ are \emph{red}, and the remaining
+edges form the \emph{green} graph $H=G-E(C)$. For a vertex $v$ let
+$D_v=N_H[v]$ be its closed green neighbourhood, and let $\cD$ be the
+family of distinct sets $D_v$. Fix a root $\rho\in V(C)$, put
+$P=C-\rho$, and let $V(P)=A\sqcup B$ be the bipartition of the path $P$
+with at most one endpoint of $P$ in $A$.
+
+For the graph below, $|V(C)|=384$ is even. The path $P$ therefore has an
+odd number of vertices and its two endpoints $\rho\pm1$ lie in the same
+class. So $B$ is exactly the set of labels whose parity differs from
+that of $\rho$, with labels taken in cyclic order along $C$.
+
+Each $b\in B$ carries an independent Bernoulli variable $\xi_b$ with
+$\Pr(\xi_b=1)=p$. For $D\in\cD$ put
+\[
+ Z_D=D\cap B,\qquad \cF_D=\{N_P(a):a\in D\cap A\},
+\]
+and let $\cR_D$ be the set of inclusion-minimal transversals of $\cF_D$
+that are disjoint from $Z_D$. For $R\in\cR_D$ the atom $E(D,R)$ is the
+event that $\xi_b=0$ for all $b\in Z_D$ and $\xi_b=1$ for all $b\in R$.
+We identify it with its specification $(Z_E,R_E)=(Z_D,R)$. The
+bad-event family $\cB_\rho$ is the set of \emph{distinct}
+specifications $E(D,R)$ with $\rho\notin D$ and $R\in\cR_D$. Closures
+containing $\rho$ are treated separately in \cite{LLN} and are not
+members of $\cB_\rho$. For an atom $E$ let
+\[
+ \mu(E)=\alpha^{|Z_E|}\beta^{|R_E|},\qquad
+ \Prp(E)=(1-p)^{|Z_E|}p^{|R_E|}.
+\]
+The coordinate loads and the product of opposite-coordinate factors are
+\begin{gather*}
+ \Lambda_0(i)=\sum_{E\in\cB_\rho,\ i\in Z_E}\mu(E),\qquad
+ \Lambda_1(i)=\sum_{E\in\cB_\rho,\ i\in R_E}\mu(E),\\
+ \Phi(E)=\prod_{i\in Z_E}\bigl(1+\Lambda_1(i)\bigr)
+         \prod_{i\in R_E}\bigl(1+\Lambda_0(i)\bigr).
+\end{gather*}
+Criterion~(2.3) of \cite{LLN} requires
+\begin{equation}\label{eq:crit}
+ \Prp(E)\bigl(\mu(E)+\Phi(E)\bigr)\leq\mu(E)
+ \qquad\text{for every }E\in\cB_\rho .
+\end{equation}
+By \cite[Corollary~2.6]{LLN} it implies that the Moser--Tardos algorithm
+terminates and avoids $\cB_\rho$. Dividing by $\mu(E)>0$ gives the
+normalized form $\Prp(E)+\Prp(E)\Phi(E)/\mu(E)\leq1$. We use only the
+weaker consequence $\Prp(E)\,\Phi(E)\leq\mu(E)$, obtained by dropping
+the nonnegative additive term.
+
+\begin{theorem}\label{thm:main}
+Let $(G,C)$ be the 16-regular graph on 384 vertices with Hamilton cycle
+$C$ defined in Section~\ref{sec:graph}. Let $\rho\in V(C)$ be any root,
+let $\alpha,\beta$ be real with $0<2\beta\leq\alpha<1$, and let
+$p\in[0,1]$. Then some atom $E\in\cB_\rho$ violates~\eqref{eq:crit},
+that is, $\Prp(E)\bigl(\mu(E)+\Phi(E)\bigr)>\mu(E)$.
+\end{theorem}
+
+\section{The graph}\label{sec:graph}
+
+The graph is that of \cite{SJL}. Label the vertices of $C=C_{384}$ by
+$0,\dots,383$ in cyclic order, so the red edges are $\{x,x+1\}$ modulo
+384. Block $j\in\{0,1,2,3\}$ consists of the vertices $96j+\ell$ with
+local labels $0\leq\ell<96$, and its \emph{target parity} is
+$t_j=j\bmod2$. Let $B_j$ be the 48 vertices of the block with parity
+$t_j$ and $A_j$ the other 48. Let $b_j$ be the vertex with local label
+$2$ if $t_j=0$ and $1$ if $t_j=1$. Its red neighbours $x_0=b_j-1$ and
+$x_1=b_j+1$ are the first two vertices of $A_j$. Split $B_j$, in
+increasing order, into three sets $U_0,U_1,U_2$ of 16 vertices each.
+The green edges in block $j$ are as follows.
+\begin{enumerate}
+\item On $U_0$: $K_{16}$ minus the perfect matching $m$ that pairs the
+$i$th and $(i+8)$th vertices, $0\leq i<8$.
+\item For $s\in\{0,1\}$: on $U_{s+1}$, with $X_s$ its first 14
+vertices and $Y_s$ its last two, $K_{16}$ minus the 14-cycle on $X_s$
+(in increasing cyclic order) and minus the edge $Y_s$. In addition, all
+edges from $x_s$ to $X_s$.
+\item On the remaining 46 vertices of $A_j$ (the \emph{filler}): the
+seventh power of the 46-cycle in increasing local order.
+\end{enumerate}
+No green edge joins different blocks. By \cite{SJL}, $H$ is 14-regular
+and edge-disjoint from $C$, so $G$ is 16-regular. Replacing the red
+segment $4,5,6,7$ by $4,6,5,7$ gives a second Hamilton cycle. Two
+further facts are immediate from the definition:
+\begin{itemize}
+\item every closed green neighbourhood of a vertex of block $j$ lies in
+block $j$;
+\item the rotation $x\mapsto x+192$ is an automorphism of $(G,C)$ that
+preserves parity and maps block $j$ to block $j+2$ (indices modulo~4).
+\end{itemize}
+This verification re-checked all of these properties by rebuilding the
+graph independently from the written definition
+(Section~\ref{sec:verification}).
+
+\section{Two atoms}\label{sec:atoms}
+
+Fix a root $\rho$ and let $h=\lfloor\rho/96\rfloor$ be its block. Call
+block $j$ \emph{intact} if $j\neq h$. Each target parity occurs for two
+blocks, so for each parity there is an intact block with that target
+parity. A closure that meets an intact block lies in it, and therefore
+avoids $\rho$.
+
+\begin{lemma}[Pure-positive atom]\label{lem:pos}
+Let $j\neq h$ with $t=t_j\equiv\rho\pmod2$, and read local labels in
+block~$j$. Let $D^+=N_H[62+t]$ and
+\[
+ R^+=\{31,35,37,41,43,47,49,53,55,59,61\}+t .
+\]
+Then $E^+=(\varnothing,R^+)\in\cB_\rho$, $|R^+|=11$, and
+$\Lambda_0(r)=15\alpha^{15}$ for each $r\in R^+$. Consequently,
+\eqref{eq:crit} for $E^+$ implies
+\begin{equation}\label{eq:pos}
+ p\leq\frac{\beta}{1+15\alpha^{15}} .
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+The vertex $62+t$ is the last vertex of $U_1$, so it lies in $Y_0$. Its
+only non-neighbour in $U_1$ is the other vertex $60+t$ of $Y_0$, and it
+is not adjacent to $x_0$. Hence
+$D^+=U_1\setminus\{60+t\}=\{32+t,34+t,\dots,58+t,62+t\}$. These labels
+have parity $t$, the parity of $\rho$, so $D^+\subseteq A$ and
+$Z_{D^+}=\varnothing$. Also $\rho\notin D^+$, since $D^+$ lies in the
+intact block.
+
+For $a\in D^+$ we have $N_P(a)=\{a-1,a+1\}$. So $\cF_{D^+}$ consists of
+the 14 edges of the path $31+t,33+t,\dots,59+t$ (step two) and the edge
+$\{61+t,63+t\}$. The set $R^+$ meets each of these 15 pairs. Each of its
+elements also has a private pair, which for $t=0$ is
+\[
+\begin{aligned}
+&31\colon\{31,33\},\quad 35\colon\{33,35\},\quad 37\colon\{37,39\},\quad
+ 41\colon\{39,41\},\quad 43\colon\{43,45\},\quad 47\colon\{45,47\},\\
+&49\colon\{49,51\},\quad 53\colon\{51,53\},\quad 55\colon\{55,57\},\quad
+ 59\colon\{57,59\},\quad 61\colon\{61,63\},
+\end{aligned}
+\]
+shifted by one when $t=1$. Thus $R^+\in\cR_{D^+}$ and
+$E^+\in\cB_\rho$.
+
+Each $r\in R^+$ is a filler vertex of block $j$, and the filler is a
+union of green components. So a closure containing $r$ is $N_H[v]$ for
+one of the 15 vertices $v\in N_H[r]$, and it lies in the filler. Such a
+closure has 15 vertices, all in $B$, and no constraint, so its only atom
+is $(N_H[v],\varnothing)$, of weight $\alpha^{15}$. The 15 closures are
+distinct, being the 15 windows of length 15 around $r$ in the 46-cycle
+order, and all of them avoid $\rho$. Hence exactly 15 atoms of
+$\cB_\rho$ contain $r$ in their zero set, and
+$\Lambda_0(r)=15\alpha^{15}$.
+
+Finally $\Prp(E^+)=p^{11}$, $\mu(E^+)=\beta^{11}$ and
+$\Phi(E^+)=(1+15\alpha^{15})^{11}$. So \eqref{eq:crit} gives
+$p^{11}(1+15\alpha^{15})^{11}\leq\beta^{11}$, which is~\eqref{eq:pos}.
+\end{proof}
+
+\begin{lemma}[Pure-zero atom]\label{lem:zero}
+Let $j\neq h$ with $t=t_j\not\equiv\rho\pmod2$, and read local labels in
+block~$j$. Let $u^*$ be the vertex $7$ if $t=1$ and $0$ if $t=0$, let
+$w=m(u^*)$ be its matching partner in $U_0$ (local $23$, respectively
+$16$), and put $Z^0=N_H[w]=U_0\setminus\{u^*\}$. Then
+$E^0=(Z^0,\varnothing)\in\cB_\rho$ and
+\[
+ \Phi(E^0)=P_0^{(t)}(\alpha,\beta):=\prod_{z\in Z^0}\bigl(1+\Lambda_1(z)\bigr),
+\]
+where each $\Lambda_1(z)$ is the polynomial recorded in
+Table~\ref{tab:loads}. In particular, $P_0^{(t)}$ has nonnegative
+integer coefficients, each of its nonconstant monomials has positive
+degree in $\beta$, and $P_0^{(t)}$ depends on $\rho$ only through $t$.
+Consequently, \eqref{eq:crit} for $E^0$ implies
+\begin{equation}\label{eq:zero}
+ 1-p\leq\frac{\alpha}{P_0^{(t)}(\alpha,\beta)^{1/15}} .
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+In $U_0$ the only non-neighbour of $w$ is $m(w)=u^*$, so
+$N_H[w]=U_0\setminus\{u^*\}$ has 15 vertices. They have target parity,
+which is the parity of $B$, so $Z^0\subseteq B$, the constraint family is
+empty, and the unique minimal transversal is $\varnothing$. Also
+$\rho\notin Z^0$ because the block is intact. Hence $E^0\in\cB_\rho$,
+and $\Phi(E^0)=\prod_{z\in Z^0}(1+\Lambda_1(z))$ because
+$R_{E^0}=\varnothing$.
+
+Let $z\in Z^0$, and let $E\in\cB_\rho$ arise from a closure $D$ with
+$z\in R_E$. By minimality of $R_E$, the vertex $z$ lies in some
+constraint $N_P(a)$ with $a\in D\cap A$, so $a\in\{z-1,z+1\}$. For
+$z\in U_0$ both red neighbours lie in block $j$; for the smallest label
+(local $1$ or $2$) they are $x_0$ and $x_1$. Every closure containing a
+vertex of block $j$ lies in block $j$, so every closure that can
+contribute to $\Lambda_1(z)$ lies in block $j$ and avoids $\rho$.
+
+For such a closure $D$, both $Z_D$ and $\cF_D$ are determined by the
+block. Each constraint $N_P(a)=\{a-1,a+1\}$ consists of two vertices of
+$B$-parity, possibly in an adjacent block, and neither can be $\rho$.
+Hence the atoms with $z\in R_E$, and so $\Lambda_1(z)$, are the same for
+every root of the opposite parity outside block $j$. The rotation by
+$192$ identifies the two blocks of target parity $t$. The coefficients
+in Table~\ref{tab:loads} come from exhaustive enumeration with the
+representative roots $\rho=0$ ($j=1$, $t=1$) and $\rho=1$ ($j=2$,
+$t=0$); see Section~\ref{sec:computation}.
+
+Finally, \eqref{eq:crit} for $E^0$ gives
+$(1-p)^{15}P_0^{(t)}\leq\alpha^{15}$, which is~\eqref{eq:zero}.
+\end{proof}
+
+\section{Exact enumeration of the zero-coordinate loads}\label{sec:computation}
+
+The dossier script \path{two-atom-certificate.cjs}~\cite{DOS} reconstructs $G$
+and, for a given root, enumerates every atom. For each vertex it forms
+the closure $D$; a closure containing $\rho$ is set aside. Otherwise
+$Z_D$ is removed from every constraint, and a closure with an emptied
+constraint yields no atom. Minimal transversals are enumerated by a
+depth-first search. It repeatedly branches on the vertices of an unhit
+constraint and keeps a cover only if every selected vertex has a
+private constraint. Specifications $(Z,R)$ are then deduplicated
+globally.
+
+This search finds every minimal transversal. Follow the branch that
+agrees with a given minimal transversal: until that transversal has been
+selected, every unhit constraint contains one of its vertices.
+
+Counting the distinct atoms with $z\in R$ by $(|Z|,|R|)$ gives
+Table~\ref{tab:loads}; the dossier file
+\path{zero-load-coefficients.json} records these counts. For $\rho=0$
+and $\rho=1$ the families $\cB_\rho$ contain $12{,}042$ and $12{,}630$
+atoms respectively.
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{rrrrrrr}
+\toprule
+\multicolumn{2}{c}{local label of $z$} & & & & & \\
+$t=1$ & $t=0$ & $N_{14,1}$ & $N_{0,8}$ & $N_{0,9}$ & $N_{0,10}$ & $N_{0,11}$\\
+\midrule
+1 & 2 & 30 & 0 & 0 & 0 & 0 \\
+3 & 4 & 15 & 8 & 216 & 370 & 35 \\
+5 & 6 & 0 & 64 & 453 & 304 & 5 \\
+-- & 8 & 0 & 22 & 377 & 514 & 38 \\
+9 & 10 & 0 & 58 & 366 & 285 & 24 \\
+11 & 12 & 0 & 34 & 427 & 394 & 8 \\
+13 & 14 & 0 & 54 & 357 & 356 & 29 \\
+15 & 16 & 0 & 44 & 425 & 299 & 15 \\
+17 & 18 & 0 & 52 & 379 & 355 & 9 \\
+19 & 20 & 0 & 52 & 409 & 277 & 20 \\
+21 & 22 & 0 & 52 & 402 & 303 & 8 \\
+23 & 24 & 0 & 58 & 401 & 278 & 8 \\
+25 & 26 & 0 & 54 & 412 & 252 & 11 \\
+27 & 28 & 0 & 62 & 407 & 262 & 3 \\
+29 & 30 & 0 & 58 & 411 & 225 & 5 \\
+31 & -- & 0 & 64 & 417 & 226 & 2 \\
+\bottomrule
+\end{tabular}
+\caption{Loads on the fifteen zero coordinates of $E^0$:
+$\Lambda_1(z)=N_{14,1}\,\alpha^{14}\beta+\sum_{k=8}^{11}N_{0,k}\,\beta^{k}$,
+where $N_{i,k}$ is the number of distinct atoms $E\in\cB_\rho$ with
+$z\in R_E$, $|Z_E|=i$ and $|R_E|=k$. No other $(i,k)$ occurs. Labels are
+local to the chosen block. Each parity uses fifteen rows; a dash marks a
+label that is absent for that parity (local $7$ is omitted for $t=1$,
+and the list for $t=0$ is $2,4,\dots,30$).}
+\label{tab:loads}
+\end{table}
+
+The first row is the coordinate $b_j$ of~\cite{SJL}, whose one load
+$30\beta\alpha^{14}$ is attained there. The monomials $\beta^k$ come from
+closures of filler vertices, which lie entirely in $A$ and so have
+empty zero set.
+
+\section{The two inequalities are incompatible}\label{sec:incompatible}
+
+For $t\in\{0,1\}$ put
+\[
+ Q_t(\alpha,\beta)=\frac{\alpha}{P_0^{(t)}(\alpha,\beta)^{1/15}}
+ +\frac{\beta}{1+15\alpha^{15}} .
+\]
+
+\begin{proposition}\label{prop:Q}
+For $t\in\{0,1\}$ and all real $\alpha,\beta$ with
+$0<2\beta\leq\alpha<1$, we have $Q_t(\alpha,\beta)<1$.
+\end{proposition}
+
+\begin{lemma}[Box test]\label{lem:box}
+Let $0\leq a_L\leq a_U\leq1$ and $0\leq b_L\leq b_U$ with
+$2b_L\leq a_U$. Put $b_M=\min(b_U,a_U/2)$ and
+$c=1-b_M/(1+15a_L^{15})$, so $c\geq1/2>0$. If
+\begin{equation}\label{eq:box}
+ P_0^{(t)}(a_L,b_L)\,c^{15}>a_U^{15},
+\end{equation}
+then $Q_t(\alpha,\beta)<1$ for all
+$(\alpha,\beta)\in[a_L,a_U]\times[b_L,b_U]$ with $2\beta\leq\alpha$.
+\end{lemma}
+
+\begin{proof}
+All coefficients of $P_0^{(t)}$ are nonnegative, and
+$\beta\leq\min(b_U,\alpha/2)\leq b_M$. Hence
+\[
+ P_0^{(t)}(\alpha,\beta)\geq P_0^{(t)}(a_L,b_L)
+ \quad\text{and}\quad
+ 1-\frac{\beta}{1+15\alpha^{15}}\geq1-\frac{b_M}{1+15a_L^{15}}=c .
+\]
+Combining these with
+\eqref{eq:box} and $\alpha\leq a_U$ gives
+$\alpha^{15}<c^{15}P_0^{(t)}(\alpha,\beta)$. Taking fifteenth roots,
+\[
+ \frac{\alpha}{P_0^{(t)}(\alpha,\beta)^{1/15}}<c\leq1-\frac{\beta}{1+15\alpha^{15}} .\qedhere
+\]
+\end{proof}
+
+\paragraph{The region $\alpha\leq15/16$.}
+The dossier certificate starts from the rectangle
+$[0,15/16]\times[0,1/2]$ and works with rectangles whose endpoints lie
+in $2^{-14}\mathbb Z$. A rectangle with $2b_L>a_U$ contains no point
+with $2\beta\leq\alpha$ and is discarded. Otherwise
+inequality~\eqref{eq:box} is tested in exact integer (BigInt)
+arithmetic after clearing the common denominator $2^{14}$. The value
+$a_U/2$ enters through a separate factor $2$ rather than by rounding. On
+failure, the longer side is split at its integer midpoint, and the two
+closed halves share that midpoint, so they cover their parent.
+
+For $t=1$ the replay examined $1513$ rectangles: $737$ satisfy
+\eqref{eq:box}, $20$ are empty, and none is undecided, with maximum
+depth $19$. For $t=0$ it examined $1655$ rectangles: $808$ satisfy
+\eqref{eq:box}, $20$ are empty, and none is undecided, with maximum
+depth $19$. Lemma~\ref{lem:box} therefore gives $Q_t<1$ wherever
+$0\leq2\beta\leq\alpha\leq15/16$.
+
+\paragraph{The region $15/16\leq\alpha<1$.}
+Let $15/16\leq\alpha<1$ and $0<\beta\leq\alpha/2<1/2$. By
+Table~\ref{tab:loads}, two zero coordinates have
+$\Lambda_1\geq30\alpha^{14}\beta$ and $\Lambda_1\geq15\alpha^{14}\beta$,
+and all other terms are nonnegative. So
+\[
+ P_0^{(t)}\geq(1+30\alpha^{14}\beta)(1+15\alpha^{14}\beta)
+ \geq1+45\alpha^{14}\beta\geq1+45\bigl(\tfrac{15}{16}\bigr)^{14}\beta .
+\]
+The two integer inequalities checked by the script are
+\begin{align}
+ 45\cdot15^{14}\cdot8^{15}&\geq2\,(9^{15}-8^{15})\cdot16^{14},
+ &&\text{i.e. } 2\bigl((9/8)^{15}-1\bigr)\leq45\,(15/16)^{14},
+ \label{eq:i1}\\
+ 72\cdot16^{15}&\leq15\,(16^{15}+15\cdot15^{15}),
+ &&\text{i.e. } \tfrac92\leq\tfrac{15}{16}\bigl(1+15\,(15/16)^{15}\bigr).
+ \label{eq:i2}
+\end{align}
+Numerically, \eqref{eq:i1} reads $9.70\ldots\leq18.23\ldots$ and
+\eqref{eq:i2} reads $4.5\leq6.278\ldots$.
+
+The function $\beta\mapsto(1+\beta/4)^{15}$ is convex. On $[0,1/2]$ it
+therefore lies below its chord $1+2\bigl((9/8)^{15}-1\bigr)\beta$, which
+by \eqref{eq:i1} is at most $1+45(15/16)^{14}\beta\leq P_0^{(t)}$. Hence
+$\bigl(P_0^{(t)}\bigr)^{1/15}\geq1+\beta/4$, and
+$\alpha/\bigl(P_0^{(t)}\bigr)^{1/15}\leq4\alpha/(4+\beta)$. Since
+$\alpha(1+15\alpha^{15})$ is increasing, \eqref{eq:i2} gives
+$\alpha(1+15\alpha^{15})\geq9/2\geq4+\beta$, so
+$\beta/(1+15\alpha^{15})\leq\alpha\beta/(4+\beta)$. Adding,
+\[
+ Q_t(\alpha,\beta)\leq\frac{4\alpha+\alpha\beta}{4+\beta}=\alpha<1 .
+\]
+This proves Proposition~\ref{prop:Q}. No logarithmic approximation or
+floating-point optimization enters the argument.
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Fix $\rho$, $\alpha$, $\beta$ and $p$ as in the theorem, and choose
+intact blocks $j^+\equiv\rho$ and $j^0\not\equiv\rho\pmod2$. Suppose
+\eqref{eq:crit} held for every atom of $\cB_\rho$. It would hold in
+particular for $E^+$ (built in $j^+$) and $E^0$ (built in $j^0$). Adding
+\eqref{eq:pos} and \eqref{eq:zero} would give
+$1=p+(1-p)\leq Q_t(\alpha,\beta)$ with $t=j^0\bmod2$, contradicting
+Proposition~\ref{prop:Q}.
+\end{proof}
+
+\begin{remark}[Margin; floating point, not part of the proof]\label{rem:margin}
+On the grid $\alpha\in\{0.001,0.002,\dots,0.999\}$, $\beta=k\alpha/200$
+with $1\leq k\leq100$, the largest value of $Q_t$ found was $0.99762$ for
+$t=1$ and $0.99782$ for $t=0$, near $(\alpha,\beta)\approx(0.73,0.355)$.
+At the published weights $(\alpha,\beta)=(29/40,14/40)$ one has
+$Q_1\approx0.99706$ and $Q_0\approx0.99725$, so the barrier is narrow
+there. Moreover $P_0^{(t)}\to1$ as $\beta\to0$, so $Q_t\to\alpha$. The
+strict inequality of Proposition~\ref{prop:Q} is therefore not uniform
+near the corner $(\alpha,\beta)=(1,0)$.
+\end{remark}
+
+\section{Verification}\label{sec:verification}
+
+\subsection{Lean verification}\label{sec:lean}
+Theorem~\ref{thm:main} is formalized in Lean~4 (toolchain
+\texttt{v4.35.0}) with Mathlib (commit \texttt{56a00585}), the versions
+pinned by the repository. Five modules in the dossier~\cite{DOS} make up
+the formalization.
+\begin{description}
+\item[\path{TwoAtomDefs.lean}] The objects in the statement: the graph of
+Section~\ref{sec:graph} and the criterion of Section~\ref{sec:criterion}.
+Nothing in this module is computed.
+\item[\path{TwoAtomData.lean}] Untrusted certificate data, generated by
+\path{gen_data.py}: for each block, witness closures and the minimal
+transversals that meet the zero coordinates of $E^0$.
+\item[\path{TwoAtomAnalytic.lean}] Table~\ref{tab:loads} as two lists of
+polynomials, Proposition~\ref{prop:Q} in root-free form, the box
+certificate with its soundness proof, and the high-$\alpha$ argument.
+\item[\path{TwoAtomCert.lean}] Lemmas~\ref{lem:pos} and~\ref{lem:zero}
+in lower-bound form, the bridge from list tests to membership in
+$\cB_\rho$, and sanity checks on the graph.
+\item[\path{TwoAtomBarrier.lean}] Theorem~\ref{thm:main} and its proof.
+\end{description}
+
+\paragraph{The statement.}
+The theorem \texttt{TwoAtom.two\_atom\_barrier} reads as follows. For every
+natural number $\rho<384$ and all reals $\alpha,\beta,p$ with $0<2\beta$,
+$2\beta\leq\alpha$ and $\alpha<1$, some $E\in\texttt{family}\,\rho$ satisfies
+\[
+ \texttt{weight}\,\alpha\,\beta\,E<\texttt{prob}\,p\,E\cdot
+ \bigl(\texttt{weight}\,\alpha\,\beta\,E+\texttt{Phi}\,\rho\,\alpha\,\beta\,E\bigr).
+\]
+The Lean statement holds for every real $p$, so it contains the case
+$p\in[0,1]$ of Theorem~\ref{thm:main}. Table~\ref{tab:lean} lists the
+definitions it uses. Each one transcribes a definition of
+Sections~\ref{sec:criterion} and~\ref{sec:graph}. The class $B$ is
+defined from positions along $P$, as in Section~\ref{sec:criterion}. Its
+description by parity is a lemma (\texttt{mem\_Bside}), not part of the
+definition.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{ll}
+\toprule
+Lean (\path{TwoAtomDefs.lean}) & Paper\\
+\midrule
+\texttt{V}, \texttt{red} & $V(C)=\{0,\dots,383\}$, red edges $\{x,x+1\bmod 384\}$\\
+\texttt{green} (via \texttt{greenBB}, \texttt{greenAB}, \texttt{greenAA}) & $H$, items 1--3 of Section~\ref{sec:graph}\\
+\texttt{closedNbhd} & $D_v=N_H[v]$\\
+\texttt{pathPos}, \texttt{Bside}, \texttt{Aside} & bipartition of $P=C-\rho$, both endpoints in $B$\\
+\texttt{pathNbrs}, \texttt{zeroSet}, \texttt{constraints} & $N_P(a)$, $Z_D$, $\cF_D$\\
+\texttt{minTransversals} & $\cR_D$ (minimal transversals of $\cF_D$ disjoint from $Z_D$)\\
+\texttt{family} & $\cB_\rho$, a finite set of pairs $(Z,R)$\\
+\texttt{weight}, \texttt{prob} & $\mu$, $\Prp$\\
+\texttt{load0}, \texttt{load1}, \texttt{Phi} & $\Lambda_0$, $\Lambda_1$, $\Phi$\\
+\texttt{Criterion} & inequality \eqref{eq:crit} for every $E\in\cB_\rho$\\
+\bottomrule
+\end{tabular}
+\caption{Lean definitions used in the statement of Theorem~\ref{thm:main}.}
+\label{tab:lean}
+\end{table}
+
+\paragraph{The proof.}
+The formal proof follows Sections~\ref{sec:atoms}
+and~\ref{sec:incompatible}.
+\begin{itemize}
+\item \texttt{pos\_atom}: $E^+\in\cB_\rho$, $|R^+|=11$ and
+$\Phi(E^+)\geq(1+15\alpha^{15})^{11}$. For each $r\in R^+$, fifteen
+distinct filler atoms $(N_H[u],\varnothing)$, $u\in N_H[r]$, are certified,
+so $\Lambda_0(r)\geq15\alpha^{15}$.
+\item \texttt{zero\_atom}: $E^0\in\cB_\rho$, $|Z^0|=15$ and
+$\Phi(E^0)\geq P_0^{(t)}(\alpha,\beta)$. For each block the kernel checks
+the following: each witness closure equals $N_H[v]$ and lies in the
+block; $N_H[w]$ lies in $B$ and in the block; every listed $R$ is a
+minimal transversal of $\cF_D$ disjoint from $Z_D$; the listed atoms are
+distinct; and, for each of the fifteen zero coordinates $z$, the listed
+atoms with $z\in R$ have exactly the shape counts of that row of
+Table~\ref{tab:loads}. This gives $\Lambda_1(z)\geq$ the tabulated
+polynomial. The four blocks carry $2388$, $2462$, $2388$ and $2462$
+certified atoms. Each block is checked directly, so the rotation by
+$192$ is not used.
+\item \texttt{key}: $\alpha^{15}<P_0^{(t)}(\alpha,\beta)
+\bigl(1-\beta/(1+15\alpha^{15})\bigr)^{15}$ for $0<2\beta\leq\alpha<1$,
+which is Proposition~\ref{prop:Q} after taking fifteenth roots. For
+$\alpha\leq15/16$ the kernel decides a recursive box test, and
+\texttt{boxCheck\_sound} proves it sound. The test uses the start
+rectangle, split rule and corner test of the dossier script. A
+literal port visits the same $1513$ and $1655$ rectangles. For
+$\alpha\geq15/16$ the proof combines four ingredients. The first is the
+chord bound from convexity of $x\mapsto x^{15}$ on $[1,9/8]$. The second
+is \eqref{eq:i1}. The third is $1+15(15/16)^{15}\geq24/5$, used in place
+of \eqref{eq:i2}. The fourth is the identity
+$(1+\beta/4)(1-\beta/s)-1=\beta(s-4-\beta)/(4s)$ with
+$s=1+15\alpha^{15}$.
+\item \texttt{two\_atom\_barrier}: if the criterion held, $E^+$ would give
+$p\leq\beta/s$ and $E^0$ would give $(1-p)^{15}P_0^{(t)}\leq\alpha^{15}$,
+contradicting \texttt{key}.
+\end{itemize}
+The bridge lemma \texttt{mem\_family\_of\_checkAtom} turns the list test
+for one atom into membership in \texttt{family}\,$\rho$. It is proved
+once, for every root and every closure.
+
+\paragraph{Kernel computation.}
+The twelve large finite checks are discharged by \texttt{decide +kernel}:
+four zero-block certificates, four positive-block certificates, two box
+certificates and two graph checks. The kernel evaluates each Boolean
+test and accepts a reflexivity proof. A few small facts, such as the
+degree bound $i+k\leq15$ for the shapes of Table~\ref{tab:loads}, use
+plain \texttt{decide}, whose proofs the kernel also checks.
+\texttt{native\_decide} is not used, so no proof depends on
+\texttt{Lean.ofReduceBool} or on the compiler.
+
+\paragraph{Build and axioms.}
+From the dossier directory the command is
+\begin{quote}\small
+\texttt{MATHLIB\_PACKAGES=}\textit{dir}\texttt{ ./build-lean.sh }\textit{out}
+\end{quote}
+Here \textit{dir} is a \path{.lake/packages} directory with prebuilt Mathlib
+oleans. Each module is compiled with \texttt{lean --trust=0
+-DwarningAsError=true}. A fresh build into an empty directory on
+December~9, 2026 exited with code~$0$ after about three minutes. A token scan
+of the five modules finds no \texttt{sorry}, \texttt{admit},
+\texttt{native\_decide} or \texttt{axiom} declaration. The build prints
+\begin{quote}\small
+\begin{verbatim}
+'TwoAtom.two_atom_barrier' depends on axioms:
+    [propext, Classical.choice, Quot.sound]
+'TwoAtom.not_criterion' depends on axioms:
+    [propext, Classical.choice, Quot.sound]
+\end{verbatim}
+\end{quote}
+Here \texttt{not\_criterion} is the restatement
+$\neg\,\texttt{Criterion}\,\rho\,\alpha\,\beta\,p$.
+
+\paragraph{The graph.}
+The kernel checks that \texttt{green} is symmetric, loopless and
+14-regular on $V$ and contains no red edge (\texttt{green\_symm},
+\texttt{green\_irrefl}, \texttt{green\_degree}, \texttt{green\_not\_red}).
+It follows at once that $G=C\cup H$ is 16-regular with Hamilton cycle $C$;
+that consequence is not stated separately in Lean, and the proof of
+Theorem~\ref{thm:main} does not use these four facts. Two further
+checks were made during verification and are not part of the dossier.
+\begin{itemize}
+\item A kernel decision confirmed that \texttt{green} agrees, on all
+$384^2$ pairs, with the per-block \texttt{green} of the companion file
+\path{SharpLoadsFixture.lean} of~\cite{SJL}, copied verbatim.
+\item A Python port of the definition has the same $2688$ edges as the
+graph built by the dossier script.
+\end{itemize}
+
+\subsection{Computational replay}\label{sec:replay}
+From the dossier directory, \texttt{node two-atom-certificate.cjs} was
+run with Node.js~v26.13.1. It exited with code~0 after about
+$1.5$~seconds and printed
+\begin{quote}\small
+\begin{verbatim}
+odd-target {"n":1513,"skip":20,"pass":737,"maxDepth":19,"fail":null}
+even-target {"n":1655,"skip":20,"pass":808,"maxDepth":19,"fail":null}
+high-alpha boundary checks PASS
+\end{verbatim}
+\end{quote}
+The script also asserts that the zero atom $E^0$ exists for both
+representative roots and that the two load coefficients used in the
+high-$\alpha$ region are present. Its SHA-256 digest, as stated in the
+dossier README, is
+\begin{quote}\small
+\texttt{181784a1a0590240e12c05511f7a7657218fac844169b7186aa936c127ba0a56}.
+\end{quote}
+
+\subsection{Independent checks made for this paper}\label{sec:indep}
+\begin{enumerate}
+\item \emph{Snapshot.} The counts in \path{zero-load-coefficients.json},
+which the script does not read, equal the recomputed counts for both
+parities.
+\item \emph{All roots.} With the dossier's own enumeration code, every
+root $\rho\in\{0,\dots,383\}$ and every intact block of each required
+parity were checked: $1152$ block instances in all. In each, $E^0$ is
+present with exactly the loads of Table~\ref{tab:loads}, and $E^+$ is
+present with $\Lambda_0(r)=15\alpha^{15}$ for all eleven
+$r\in R^+$. No discrepancy occurred. This confirms the root-independence
+argument of Lemmas~\ref{lem:pos} and~\ref{lem:zero} exhaustively.
+\item \emph{Independent re-implementation.} A separate Python program,
+sharing no code with the dossier, did the following.
+\begin{itemize}
+\item It rebuilt $G$ from the written definition and checked
+14-regularity of $H$, disjointness from $C$, the absence of green edges
+between blocks, the rotation automorphism $x\mapsto x+192$, and the
+second Hamilton cycle (green edges $\{4,6\}$ and $\{5,7\}$).
+\item It enumerated minimal transversals by Berge's sequential algorithm
+instead of the depth-first search.
+\item For $\rho=0$ and $\rho=1$ it reproduced exactly the same atom
+families ($12{,}042$ and $12{,}630$ distinct specifications) as the
+dossier code, the counts of Table~\ref{tab:loads}, the atom $E^+$, and
+the loads $\Lambda_0(r)=15\alpha^{15}$.
+\item It also confirmed the closure, path and private-pair statements of
+Lemma~\ref{lem:pos}, the identity $N_H[w]=U_0\setminus\{u^*\}$, and the
+locality of the closures used in Lemma~\ref{lem:zero}.
+\end{itemize}
+\item \emph{Independent box certificate.} An exact rational
+re-implementation of Lemma~\ref{lem:box} used a different splitting
+rule, quadrisection of both sides. It decided all of
+$[0,15/16]\times[0,1/2]$: $1161$ proved and $43$ empty rectangles for
+$t=1$, and $1311$ proved and $43$ empty for $t=0$, with maximum depth
+$10$ and none undecided. Inequalities \eqref{eq:i1} and \eqref{eq:i2}
+were re-checked in exact rational arithmetic.
+\end{enumerate}
+
+\subsection{Trust base and what remains unformalized}
+The formal proof of Theorem~\ref{thm:main} trusts three things: the Lean
+kernel, Mathlib, and the statement-level definitions in
+\path{TwoAtomDefs.lean}. That those definitions match the criterion
+of~\cite{LLN} and the graph of~\cite{SJL} is a matter of reading them
+against Sections~\ref{sec:criterion} and~\ref{sec:graph}, and
+Table~\ref{tab:lean} is the guide. The certificate data and
+\path{gen_data.py} are not trusted, because the kernel re-checks every
+fact used from them. The Node.js replay and the Python checks of
+Sections~\ref{sec:replay} and~\ref{sec:indep} now corroborate the result; they are not part of
+its trust base.
+
+The following are not formalized:
+\begin{itemize}
+\item the equality cases of Lemmas~\ref{lem:pos} and~\ref{lem:zero},
+that is, exhaustiveness of Table~\ref{tab:loads} and
+$\Lambda_0(r)=15\alpha^{15}$;
+\item the facts of Section~\ref{sec:graph} that the proof does not use,
+namely the second Hamilton cycle and the rotation automorphism;
+\item Corollary~2.6 of~\cite{LLN}, which links the criterion to the
+Moser--Tardos algorithm and is not part of Theorem~\ref{thm:main};
+\item the margin computation of Remark~\ref{rem:margin}, which is floating-point.
+\end{itemize}
+
+\section{Scope}
+
+Theorem~\ref{thm:main} concerns one graph, the family $\cB_\rho$ of
+distinct atomic specifications of~\cite{LLN}, uniform monomial weights
+in the regime $0<2\beta\leq\alpha<1$, and a uniform Bernoulli
+parameter. It shows that criterion~(2.3) of~\cite{LLN} then fails for at
+least one atom; which of the two atoms fails depends on $p$. It does not
+show that the Moser--Tardos algorithm fails on this graph, and it does
+not address $\beta>\alpha/2$, coordinate- or event-dependent weights,
+other criteria, or other algorithms.
+
+Since $G$ has a second Hamilton cycle, nothing here bears on the truth
+of Sheehan's conjecture. The argument is tied to the exact weights and
+criteria of~\cite{LLN} and is not a general lower bound for
+local-lemma methods. No priority claim is made.
+
+\begin{thebibliography}{9}
+\raggedright
+\bibitem{LLN}
+Haiyang Liu, Xu Liu, and Bo Ning.
+\emph{Every $r$-regular Hamiltonian graph with $r\geq17$ contains a
+second Hamilton cycle}.
+arXiv:2611.06985v1 [math.CO], November 4, 2026.
+\url{https://arxiv.org/abs/2611.06985v1}.
+
+\bibitem{SJL}
+Derek Blair.
+\emph{Simultaneous sharp coordinate loads at degree sixteen}.
+math-proofs, \path{research/reports/2026-12-08-sheehan-joint-sharp-loads/}
+(pull request~\#342, construction pinned at commit \texttt{7b82cdb1}),
+December 2026.
+
+\bibitem{DOS}
+math-proofs pull request~\#343, dossier
+\path{research/reports/2026-12-08-sheehan-two-atom-retune/}:
+\path{README.md}, \path{two-atom-certificate.cjs} and
+\path{zero-load-coefficients.json} (commit \texttt{10fa4c62}), and the
+Lean formalization \path{TwoAtom*.lean}, \path{gen_data.py} and
+\path{build-lean.sh} (added December~9, 2026).
+\end{thebibliography}
+
+\end{document}
