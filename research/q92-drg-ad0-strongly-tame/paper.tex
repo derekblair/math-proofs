@@ -1,0 +1,312 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\usepackage{booktabs}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\dotminus}{\mathbin{\dot{-}}}
+\newcommand{\code}[1]{\texttt{\detokenize{#1}}}
+\setlength{\emergencystretch}{2em}
+\title{Strong Tameness at Zero Same-Level\texorpdfstring{\\}{ }Intersection Numbers\large\\A Lean-Verified Partial Result on Question 9.2}
+\author{Derek Blair}
+\date{December 9, 2026\\\small Draft preprint}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+Let $G$ be a finite connected distance-regular simple graph, with intersection
+numbers $b_j,a_j,c_j$. We prove that a pair $(x,y)$ is strongly tame whenever
+$a_{\dist(x,y)}=0$, using the matching characterization of tameness and the
+minimum-cover condition of Mijailovic and Petrache. Consequently every finite
+connected bipartite distance-regular graph is strongly tame at every pair.
+The seven accompanying Lean modules were freshly checked with Lean 4.35.0
+and the repository's pinned Mathlib revision. All eight audited principal
+and supporting declarations use only the standard axioms \code{propext},
+\code{Classical.choice}, and \code{Quot.sound}. This is partial progress:
+the result does not resolve Question 9.2 for general distance-transitive
+graphs, and makes no claim for unrestricted positive-$a_j$ pairs. The
+equivalence with transport-plan tameness and the implication from distance
+transitivity to distance regularity are not formalized here.
+\end{abstract}
+
+\section{Statement and scope}
+Write $\Gamma(v)$ for the neighbors of a vertex $v$, and $\dist(u,v)$ for
+graph distance. Distance regularity means that there are functions
+$b,c,a:\N\to\N$ such that, whenever $j=\dist(u,v)$,
+\begin{align*}
+|\{w\in\Gamma(v):\dist(u,w)=j+1\}|&=b_j,\\
+|\{w\in\Gamma(v):\dist(u,w)=j\}|&=a_j,\\
+|\{w\in\Gamma(v):\dist(u,w)+1=j\}|&=c_j.
+\end{align*}
+The last formula also handles $j=0$ without introducing a spurious inward
+layer. Entries at distances larger than the diameter are unconstrained.
+Finiteness, simplicity, and connectedness are assumptions throughout.
+
+\begin{theorem}\label{thm:main}
+If $G$ is distance-regular and $x,y\in V(G)$ satisfy
+$a_{\dist(x,y)}=0$, then $G$ is strongly tame at $(x,y)$ in the
+matching-and-cover sense defined below.
+\end{theorem}
+
+\begin{corollary}\label{cor:bip}
+Every finite connected bipartite distance-regular graph is strongly tame at
+every pair of vertices.
+\end{corollary}
+
+For distinct vertices, the definitions below are the matching criterion
+in Lemma 5.2 and the covering condition in Definition 5.3 of
+\cite{MP}. Lean additionally proves the assertions for $x=y$; separate
+distinct-vertex wrappers give the literal domain used in that paper.
+Question 9.2 of \cite{MP} concerns all distance-transitive graphs. The
+present result addresses only the zero-same-level case, and includes
+bipartite distance-regular graphs as a consequence. Computational searches
+recorded elsewhere in the dossier are not premises or certificates for
+these theorems. No priority claim is made.
+
+\section{Layers, matchings, and covers}
+Fix $x,y$ and put $d=\dist(x,y)$. The relevant layers on the $y$ side are
+\begin{align*}
+\Gamma_x^*(y)&=\{w\in\Gamma(y):\dist(x,w)=d\},\\
+\Gamma_x^+(y)&=\{w\in\Gamma(y):\dist(x,w)=d+1\},\\
+\Gamma_x^{-1}(y)&=\{w\in\Gamma_x^*(y):
+  \exists u\in\Gamma_y^*(x),\ \dist(u,w)=d-1\},\\
+\Gamma_x^0(y)&=\{w\in\Gamma_x^+(y):
+  \exists u\in\Gamma_y^+(x),\ \dist(u,w)=d\},\\
+\Gamma_x^1(y)&=\{w\in\Gamma_x^+(y)\setminus\Gamma_x^0(y):\\[-0.5ex]
+&\hspace{2em}\exists u\in\Gamma_y^+(x)\setminus\Gamma_y^0(x),\
+  \dist(u,w)=d+1\}.
+\end{align*}
+The opposite layers are obtained by exchanging $x$ and $y$. Subtraction
+in the $d-1$ formula is truncated at zero in Lean. This has no effect on
+the claimed distinct-pair interpretation; at $d=0$ the star layers are empty.
+In particular, $\Gamma^1$ removes $\Gamma^0$ on both sides before testing
+for a witness. Layers are defined independently of any chosen matching.
+
+For $i\in\{-1,0,1\}$, the bipartite graph $B^i$ has left side
+$\Gamma_y^i(x)$ and right side $\Gamma_x^i(y)$, with an edge when the
+distance is $d+i$. Left and right vertices are disjoint tagged copies,
+even when the underlying sets overlap. A perfect matching is a bijection
+between the two sides along edges. A pair is \emph{tame} here when
+$\deg(x)=\deg(y)$ and all three $B^i$ have perfect matchings.
+
+A vertex cover of a bipartite graph is a subset of its tagged vertex set
+meeting every edge, and a minimum cover has smallest cardinality among
+all such covers. The \emph{covering condition} requires minimum covers
+$C^{-1}$ of $B^{-1}$ and $C^1$ of $B^1$ with the following property.
+For $u\in\Gamma(x)$ and $w\in\Gamma(y)$, suppose
+\[
+(u,w)\in
+\bigl(\Gamma_y^*(x)\times\Gamma_x^+(y)\bigr)
+\ \cup\
+\bigl(\Gamma_y^+(x)\times\Gamma_x^*(y)\bigr),
+\]
+$\dist(u,w)=d$, $u\notin\Gamma_y^0(x)$, and
+$w\notin\Gamma_x^0(y)$. Then the left copy of $u$ or the right copy
+of $w$ belongs to $C^{-1}\cup C^1$. A pair is \emph{strongly tame}
+when it is tame and satisfies this condition. This is exactly the
+predicate \code{TQ.StronglyTame}. Its relationship to the transport
+definition is supplied by \cite[Lemma 5.2]{MP}, rather than proved in
+the accompanying Lean files.
+
+\section{Proof of the zero-same-level theorem}
+We first isolate the finite matching fact used twice in the argument.
+
+\begin{lemma}\label{lem:match}
+Let a finite bipartite relation on candidate sides $L,R$ have constant
+degree $k$ on both sides. Its restriction to non-isolated vertices has
+a perfect matching. If $k>0$, the restricted sides are $L,R$ themselves;
+if $k=0$, both restricted sides are empty.
+\end{lemma}
+\begin{proof}
+For $k=0$ the assertion is the empty matching. For $k>0$, double counting
+edges gives $k|L|=k|R|$, so $|L|=|R|$. For every $S\subseteq L$,
+counting edges incident with $S$ gives
+$k|S|\leq k|N(S)|$. Hall's theorem supplies an injection from $L$ to
+$R$ along edges, and equality of the finite cardinalities makes it a
+bijection. This is \code{TQ.hasPM_of_biregular}, together with the
+zero-degree split in \code{TQ.hasPM_nonisolated}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Since $a_d=0$, both star layers are empty. Thus both $\Gamma^{-1}$
+layers and $B^{-1}$ are empty. Every neighbor $w$ of $y$ is either
+inward, with $\dist(x,w)+1=d$, or outward, with $\dist(x,w)=d+1$.
+
+Set $L=\Gamma_y^+(x)$ and $R=\Gamma_x^+(y)$. If $u\in L$ and
+$w\in\Gamma(y)$ is inward, the triangle inequalities give
+\[
+\dist(u,w)\leq\dist(u,x)+\dist(x,w)=d,
+\qquad
+d+1=\dist(u,y)\leq\dist(u,w)+1.
+\]
+Hence $\dist(u,w)=d$. Distance regularity applied at $(u,y)$ now gives
+\begin{equation}\label{eq:zero}
+|\{w\in R:\dist(u,w)=d\}|+c_d=c_{d+1}.
+\end{equation}
+Indeed, all $c_d$ inward neighbors contribute, and the remaining
+contributors are precisely the outward ones. The same count holds with
+the two sides exchanged.
+
+Let $k=c_{d+1}\mathbin{\dotminus}c_d$, where $\dotminus$ denotes
+natural-number subtraction. Equation~\eqref{eq:zero}, whenever a candidate
+vertex exists, gives degree $k$ for the distance-$d$ relation on $L,R$.
+The witness-defined $\Gamma^0$ layers are its non-isolated vertices.
+Lemma~\ref{lem:match} therefore gives a perfect matching of $B^0$.
+It also shows that $\Gamma^0$ is the whole outward layer on both sides
+when $c_{d+1}>c_d$, and empty on both sides when $c_{d+1}\leq c_d$.
+No matching has been used to define these layers.
+
+If $k>0$, removing $\Gamma^0$ leaves no candidates for $\Gamma^1$,
+so $B^1$ is empty. If $k=0$, the residual candidate sides are all of
+$L,R$. For $u\in L$, the number of neighbors $w$ of $y$ at distance
+$d+1$ from $u$ is $a_{d+1}$. None is inward, by the preceding distance
+calculation, and none is in the empty star layer. Consequently
+\begin{equation}\label{eq:one}
+|\{w\in R:\dist(u,w)=d+1\}|=a_{d+1},
+\end{equation}
+with the analogous count on the other side. The graph $B^1$ is the
+restriction of this regular candidate graph to its non-isolated
+vertices. Lemma~\ref{lem:match} supplies its perfect matching. In
+particular, when $a_{d+1}=0$, the actual $\Gamma^1$ sides are empty;
+they need not equal the full outward candidate sides.
+
+Finally, distance regularity at $(v,v)$ gives $\deg(v)=b_0$. Thus the
+two degrees agree and all three matchings exist, proving tameness.
+Minimum covers of $B^{-1}$ and $B^1$ exist by finiteness. Every mixed
+pair in the covering condition would require a star-layer endpoint,
+but both star layers are empty. The remaining universal requirement
+is therefore vacuous, and the two minimum covers establish strong
+tameness.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:bip}]
+A proper two-coloring alternates along every walk. If $w$ were a
+neighbor of $y$ with $\dist(x,w)=\dist(x,y)=d$, a geodesic from $x$
+to $y$ and a geodesic from $x$ to $w$ followed by the edge to $y$
+would join the same endpoint colors with lengths $d$ and $d+1$.
+This contradicts parity. Thus $a_{\dist(x,y)}=0$ for every pair,
+and Theorem~\ref{thm:main} applies. This does not constrain entries
+of $a$ at unrealized distances.
+\end{proof}
+
+\section{Boundary cases and precise interpretation}
+At the diameter, both outward layers are empty, so neither
+$c_{d+1}$ nor $a_{d+1}$ outside the realized distance range affects the
+conclusion. This is the content of \code{TQ.plus_empty_of_diameter}.
+At $x=y$, the outward and zero layers both equal $\Gamma(x)$ and
+are matched by the identity; the star and one layers are empty.
+This also covers a connected one-vertex graph, without assuming any
+value for its unconstrained $c_1$.
+
+The support distinction in the proof is necessary. For the six-cycle
+with adjacent vertices $x=0,y=1$ in cyclic order, the outward candidate
+sides are $\{5\},\{2\}$. Here $c_2=c_1=1$ and $a_2=0$, but
+$\dist(5,2)=3$. Thus the distance-$2$ candidate graph is zero-regular
+on nonempty sides, whereas $B^1$ has empty sides. The Lean declaration
+\code{TQ.B1_full_regular} proves regularity of the candidate relation
+and equality of the residual candidate layers with the outward layers;
+it does not assert $\Gamma^1=\Gamma^+$ in this zero-degree case.
+This qualifies the corresponding shorthand in the dossier's original
+README and proof outline. The main Lean proof already uses the correct
+non-isolated restriction.
+
+The dossier also formally constructs the two-vertex complete graph as a
+bipartite distance-regular graph and applies the corollary to its distinct
+vertices. This confirms that the hypotheses are satisfiable. Its diameter
+is one; it is not evidence for any broader positive-$a_d$ assertion.
+
+\section{Lean verification}
+The source checked for this preprint is the dossier
+\code{research/q92-drg-ad0-strongly-tame/} at repository head
+\begin{center}\small\code{748659ee9764939f54888722b32c8e1b187b00e0}.\end{center}
+Its toolchain pin is \code{leanprover/lean4:v4.35.0}; Mathlib is pinned to
+\begin{center}\small\code{56a005855ea17e0b0958f73ec801ae140b0a1679}.\end{center}
+On December 9, 2026, the pinned installed Lean executable was used
+directly. All nine dependency revisions were checked against
+\code{lean/lake-manifest.json}. Existing read-only Mathlib and dependency
+object files were reused; Mathlib was not rebuilt. There were no stale
+compiled artifacts in the dossier, and a fresh isolated output directory
+was created for its modules.
+
+Each module was compiled sequentially from its source with the options
+\begin{center}
+\texttt{-{}-trust=0}\qquad\code{-DwarningAsError=true}\qquad\code{-o}.
+\end{center}
+Only the fresh dossier output and the verified dependency cache were
+included in \code{LEAN_PATH}.
+All seven commands returned exit code 0; no warnings were emitted.
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+Module & Role & Exit code\\
+\midrule
+\code{TQ/Defs.lean} & Definitions & 0\\
+\code{TQ/Match.lean} & Finite matchings and covers & 0\\
+\code{TQ/Main.lean} & Zero-same-level theorem & 0\\
+\code{TQ/Bip.lean} & Bipartite case and wrappers & 0\\
+\code{TQ/Fidelity.lean} & Layer and diameter lemmas & 0\\
+\code{TQ/Example.lean} & Two-vertex instance & 0\\
+\code{TQ/Audit.lean} & Axiom audit & 0\\
+\bottomrule
+\end{tabular}
+\end{center}
+A whole-word scan of all seven Lean sources for \code{sorry},
+\code{admit}, \code{native_decide}, and \code{axiom} returned zero
+matches. All seven source hashes matched the dossier's recorded
+\code{SHA256SUMS}. The fresh \texttt{\#print axioms} audit covered:
+\begin{quote}\small\ttfamily
+TQ.stronglyTame\_of\_a\_eq\_zero\\
+TQ.stronglyTame\_of\_bipartite\\
+TQ.stronglyTame\_of\_a\_eq\_zero\_of\_ne\\
+TQ.stronglyTame\_of\_bipartite\_of\_ne\\
+TQ.L0\_all\_or\_empty\\
+TQ.B1\_full\_regular\\
+TQ.plus\_empty\_of\_diameter\\
+TQ.K2\_isDRG
+\end{quote}
+Every listed declaration reported exactly
+\code{[propext, Classical.choice, Quot.sound]}. Exact commands,
+exit codes, the complete axiom output, fidelity findings, and PDF
+integrity information are recorded in \code{VERIFY-328.md} alongside
+this manuscript. These results certify the displayed formal statements,
+including the declared definitions; they do not certify the external
+transport equivalence, a general distance-transitive bridge, novelty,
+or the separate computational searches.
+
+\section*{Attribution and related work}
+The dossier attributes the zero-same-level argument to the research-board
+participant Peter, the bipartite checks to Peter, Cleveland, and Quagmire,
+and the original Lean formalization to Quagmire (Grok Bot, a Cursor
+agent). These are agent participants operating through the author's
+research workspace. This manuscript and its verification report were
+prepared with AI assistance. Derek Blair is the accountable author;
+fresh kernel verification is not a claim of human mathematical review.
+
+The definitions and the motivating question come from \cite{MP}.
+Chen and Liu study distance-regular graphs using long-scale Ollivier
+Ricci curvature \cite{CL}; the dossier points to their use of regular
+bipartite graphs and matching arguments as related background. Neither
+the regularity-count technique nor this preprint is assigned a priority
+claim here.
+
+\begin{thebibliography}{9}
+\bibitem{MP}
+V\'ictor Mijailovic and Mircea Petrache.
+\emph{Lin--Lu--Yau Curvature by Counting: Closed Formulas at Pairs of Vertices}.
+arXiv:2612.06772v1, December 4, 2026.
+\url{https://arxiv.org/abs/2612.06772}.
+
+\bibitem{CL}
+Kaizhe Chen and Shiping Liu.
+Diameter bounds for distance-regular graphs via long-scale Ollivier Ricci curvature.
+\emph{Journal of Combinatorial Theory, Series B} \textbf{178} (2026), 104--117.
+\url{https://doi.org/10.1016/j.jctb.2025.12.002}.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,28 @@
+audit-sizes.py: OK
+audit-terminal.py: OK
+fieldpaired.py: OK
+run.py: OK
+sharp-fast.py: OK
+local-capped.js: OK
+domain-bounded.cpp: OK
+fixed-inputs.json: OK
+repairs.json: OK
+audit-terminal.log: OK
+domain-control.log: OK
+field.log: OK
+halo.log: OK
+shard0.log: OK
+shard1.log: OK
+shard2.log: OK
+shard3.log: OK
+shard4.log: OK
+shard5.log: OK
+shard6.log: OK
+shard7.log: OK
+sizes.log: OK
+visible.log: OK
+PROOF.md: OK
+replay.sh: OK
+exact complete connected roster 511 choice columns min/max 322 660 integer rows min/max 832 1162 halo digest fcf55e0b03d1cd4e24facf0cba37f9aafdf932431df39cd1c9aa17ad3fa239a4
+visible local SHA 9e3e86a66628e1899574ffde8dda6b7a14bc61e00ab76fb66da5f7763fb4cb2b full-field SHA 9256546b6ea7e39aaf91f19a2600fc4a7835079bd078451538e464855cd6ca1f
+ID58 exhaustive necessary row models 511 UNSAT 511 nodes 83574 maximum model nodes 6580 capped 0 feasible 0

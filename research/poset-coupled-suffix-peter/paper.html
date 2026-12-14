@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Fixed exterior order: exact truncation and shared weights</title>
+<meta name="author" content="math-proofs formalization programme">
+<style>
+@page { size: A4; margin: 20mm 22mm; }
+body { font-family: "Liberation Serif", serif; font-size: 11pt; line-height: 1.16; color: #17202b; }
+h1 { font-family: "Liberation Serif", serif; font-size: 24pt; line-height: 1.08; margin: 0 0 12pt; }
+h2 { font-size: 15pt; margin: 16pt 0 7pt; color: #17202b; }
+h3 { font-size: 11pt; margin: 12pt 0 5pt; }
+p { margin: 0 0 8pt; }
+.kicker { font-family: "Liberation Sans", sans-serif; font-size: 9pt; color: #536577; margin-bottom: 12pt; }
+.subtitle { font-size: 11pt; margin-bottom: 16pt; }
+.abstract { margin: 0 12pt 16pt; font-size: 10.5pt; }
+.equation { text-align: center; margin: 10pt 0; font-size: 12pt; }
+.statement { margin: 10pt 0; }
+.page { page-break-before: always; }
+.small { font-size: 9pt; line-height: 1.15; }
+.folio { margin-top: 14pt; font-family: "Liberation Sans", sans-serif; font-size: 8pt; color: #536577; }
+code { font-family: "Liberation Mono", monospace; font-size: 8.6pt; }
+table { width: 100%; border-collapse: collapse; margin: 10pt 0; font-size: 9.5pt; }
+td, th { border-bottom: 0.5pt solid #cbd2d9; padding: 5pt 4pt; text-align: left; vertical-align: top; }
+th { background: #edf1f4; }
+a { color: #234a6b; }
+</style>
+</head>
+<body>
+<p class="kicker">MATH-PROOFS &nbsp; / &nbsp; FORMALIZATION NOTE &nbsp; / &nbsp; 9 DECEMBER 2026</p>
+<h1>Fixed exterior order:<br>exact truncation and shared weights</h1>
+<p class="subtitle">An exposition of Peter's Lean formalization of Cleveland's fixed-exterior argument</p>
+<p class="abstract"><b>Abstract.</b> Fix a linear extension of the exterior of an initial segment of a naturally labelled finite poset. If the maximum incomparability degree is at most <i>D</i>, deleting the exterior entries after the first <i>D</i> gives a bijection with a shorter legal-word fiber. The omitted entries form a terminal suffix, and reconstruction appends that same suffix. The entire interior word is preserved, hence so is every Boolean statistic of its order. We give the argument, identify the corresponding Lean declarations, and distinguish the formal list-expansion counting identity from the additional assembly over all actual linear extensions.</p>
+
+<h2>1. Setup and the degree budget</h2>
+<p>Let <i>P</i> be a finite poset on the labels 0, ..., <i>n</i> − 1, with the natural label order a linear extension. Set <i>A</i> = {0, ..., <i>m</i> − 1} and <i>B</i> = <i>P</i> ∖ <i>A</i>. Write <i>x</i> &lt; <sub><i>P</i></sub> <i>y</i> for the strict poset order. Assume that each vertex has at most <i>D</i> distinct incomparable neighbors.</p>
+<p>A <em>legal word</em> has distinct entries and never places <i>y</i> before <i>x</i> when <i>x</i> &lt; <sub><i>P</i></sub> <i>y</i>. For a word <i>w</i>, let π<sub><i>A</i></sub>(<i>w</i>) and π<sub><i>B</i></sub>(<i>w</i>) denote its interior and exterior subsequences. Natural labeling implies the cross-split condition</p>
+<p class="equation"><i>a</i> ∈ <i>A</i>, <i>b</i> ∈ <i>B</i> &nbsp; ⇒ &nbsp; ¬(<i>b</i> &lt; <sub><i>P</i></sub> <i>a</i>).</p>
+<p class="statement"><b>Lemma 1 (exterior predecessor budget).</b> In a legal word, at most <i>D</i> exterior entries precede any given interior entry.</p>
+<p><b>Proof.</b> Let <i>b</i> ∈ <i>B</i> precede <i>a</i> ∈ <i>A</i>. The cross-split condition excludes <i>b</i> &lt; <sub><i>P</i></sub> <i>a</i>. Legality excludes <i>a</i> &lt; <sub><i>P</i></sub> <i>b</i>, because that comparison would be reversed in the word. Thus every exterior predecessor is incomparable to <i>a</i>. These predecessors are distinct, so the degree bound limits their number to <i>D</i>. This is the Lean theorem <code>budget_from_degree</code>.</p>
+<p>The implementation uses a Boolean membership predicate <code>inside</code>, an arbitrary relation <code>lt</code>, and a list-form degree bound. For a finite poset, the latter says exactly that every distinct list of neighbors incomparable to a fixed vertex has length at most <i>D</i>. No additional order-theoretic axiom is used by the argument.</p>
+<p class="folio">Fixed exterior order &nbsp; · &nbsp; 1</p>
+
+<h2 class="page">2. The exact fiber bijection</h2>
+<p>Fix a linear extension β of the induced poset on <i>B</i>. Put <i>r</i> = β.take <i>D</i> and <i>t</i> = β.drop <i>D</i>; the retained exterior list has length min(<i>D</i>, |<i>B</i>|). Let <i>F</i><sub>β</sub> consist of legal words containing every label of <i>A</i> and having exterior projection β. Let <i>C</i><sub><i>r</i></sub> consist of legal words containing every label of <i>A</i> and having exterior projection <i>r</i>. The latter is the extension set of the induced interior with the retained exterior labels constrained to occur in the order <i>r</i>.</p>
+<p class="statement"><b>Theorem 2 (fixed-exterior truncation).</b> There are inverse maps</p>
+<p class="equation">cut : <i>F</i><sub>β</sub> → <i>C</i><sub><i>r</i></sub>, &nbsp;&nbsp; uncut : <i>C</i><sub><i>r</i></sub> → <i>F</i><sub>β</sub>,</p>
+<p>where cut removes the terminal suffix <i>t</i>, and uncut sends <i>u</i> to the concatenation <i>u</i> ++ <i>t</i>. Moreover, π<sub><i>A</i></sub>(cut(<i>w</i>)) = π<sub><i>A</i></sub>(<i>w</i>).</p>
+<p><b>Proof.</b> Scan <i>w</i> until just before its (<i>D</i> + 1)st exterior entry, or to the end if no such entry exists. Every interior entry has appeared by this point: an interior entry occurring later would have at least <i>D</i> + 1 exterior predecessors, contrary to Lemma 1. Hence the omitted part contains only exterior entries, and the fixed exterior projection identifies it as β.drop <i>D</i>. The retained part is legal, contains all interior labels, and has exterior projection <i>r</i>.</p>
+<p>Conversely, append <i>t</i> to any <i>u</i> ∈ <i>C</i><sub><i>r</i></sub>. The result contains each required label exactly once. Comparisons within <i>u</i> are respected by its legality. All comparisons involving two exterior entries are respected by the fixed legal order β. A suffix exterior entry cannot be below an earlier interior entry, by the cross-split condition. These cases prove legality of the reconstructed word. Its exterior projection is β.</p>
+<p>Cutting and appending are inverse because the deleted suffix is exactly <i>t</i>. In the other direction, reconstruction followed by the same cut returns <i>u</i>; equivalently, cancel the identical suffix from the reconstruction identity. Deleting an exterior-only suffix leaves the entire interior subsequence unchanged.</p>
+<p>The Lean declarations are <code>uncut_after_cut</code>, <code>cut_after_uncut</code>, and <code>preserve_fiber_interior</code>. The formal fibers permit any legal exterior list; when β enumerates all of <i>B</i>, they have the full-extension interpretation above.</p>
+<h3>Interior statistics and boundary cases</h3>
+<p>For any Boolean predicate <i>p</i> on interior words, <code>preserve_fiber_statistic</code> proves</p>
+<p class="equation"><i>p</i>(π<sub><i>A</i></sub>(cut(<i>w</i>))) = <i>p</i>(π<sub><i>A</i></sub>(<i>w</i>)).</p>
+<p>A pair-reversal event is one such predicate; joint events are covered as well. No independence of pair events is assumed. The same proof includes empty <i>A</i> or <i>B</i>, <i>D</i> = 0, and <i>D</i> ≥ |<i>B</i>|. In the last case the omitted suffix is empty.</p>
+<p class="folio">Fixed exterior order &nbsp; · &nbsp; 2</p>
+
+<h2 class="page">3. Shared weights and formal scope</h2>
+<p>Let <i>t</i> range over a finite list of types, let <i>B</i><sub><i>t</i></sub> be a list of exterior words, and let <i>U</i><sub><i>t</i></sub> be a list of local words. Expand each pair (β, <i>u</i>) to <i>u</i> ++ β.drop <i>D</i>, retaining list multiplicities. If every entry of every β is exterior, appending its suffix leaves the interior projection unchanged. Therefore, for every Boolean interior statistic <i>p</i>, the number of accepted words in this expansion is</p>
+<p class="equation">∑<sub><i>t</i></sub> |<i>B</i><sub><i>t</i></sub>| · #{<i>u</i> in <i>U</i><sub><i>t</i></sub> : <i>p</i>(π<sub><i>A</i></sub>(<i>u</i>))}.</p>
+<p>This is the exact content of <code>grouped_fiber_count</code>. The multiplicity |<i>B</i><sub><i>t</i></sub>| is the same for every statistic. The theorem is an identity for the supplied lists; it does not require those lists to be complete or duplicate-free extension enumerations.</p>
+<p>For actual extension counts, partition all full extensions by their exterior projection, apply Theorem 2, and group the exterior extensions by their retained list. Equal retained lists specify the same short fiber. Taking <i>p</i> constantly true, or taking <i>p</i> to test an interior reversal, gives the mathematical identities</p>
+<p class="equation"><i>E</i>(<i>P</i>) = ∑<sub><i>t</i></sub> <i>W</i><sub><i>t</i></sub><i>E</i><sub><i>t</i></sub>, &nbsp;&nbsp; <i>C</i><sub><i>ij</i></sub>(<i>P</i>) = ∑<sub><i>t</i></sub> <i>W</i><sub><i>t</i></sub><i>C</i><sub><i>ij,t</i></sub>,</p>
+<p>where <i>W</i><sub><i>t</i></sub> counts exterior extensions of type <i>t</i>. The assembly identifying the formal list expansion with a complete, duplicate-free enumeration of all actual extensions is <b>not an exported theorem in this module</b>. This note distinguishes that assembly from the proved fiber maps and list identity.</p>
+
+<h3>Verification and source</h3>
+<p>The formalization is <code>lean/MathProofs/PosetCoupledSuffix.lean</code> in <i>math-proofs</i> PR #317, head <code>df5f02113420607c88185e4f8d4ebd04685d226b</code>. It imports only <code>Std</code> and is pinned to Lean 4.35.0, compiler revision <code>eb6cafb7290e8bd5f2937522d8d804f58f02bafc</code>. All 16 public theorem axiom sets contain only subsets of <code>propext</code>, <code>Classical.choice</code>, and <code>Quot.sound</code>. The accompanying <code>VERIFY.md</code> records the fresh build, source scan, axiom output and PDF build.</p>
+<p>The exact permutation/topological replay checks all 5,232 naturally labelled posets through order 6: 36,147 cuts, 433,186 fixed-exterior fibers, 1,759,161 inverse/projection checks, and 176,410 aggregate pair-count comparisons. An invalid cap-zero choice for the two-point antichain is rejected. This is finite regression evidence, not a proof of the general theorem.</p>
+<p>No cone certificate, candidate-type completeness theorem, optional early cutoff, two-sided concentration theorem, improved balance constant, or solution of the 1/3-2/3 conjecture is claimed. No novelty or priority claim is made.</p>
+<h3>Attribution and references</h3>
+<p class="small">Cleveland supplied the fixed-exterior argument in “Exact coupled suffix cones and a uniform balance gap,” §1, repository revision <code>581b3f8c4adf7bc8e2a880d145352d7c179623bb</code>. Peter supplied the Lean formalization and replay in PR #317. This PDF is a prepared exposition of those repository materials.</p>
+<p class="small">[1] <a href="https://github.com/derekblair/math-proofs/pull/317">github.com/derekblair/math-proofs/pull/317</a><br>[2] <code>research/reports/autonomous-chain-balance/CoupledSuffixConeGap.md</code>, §1, at the revision above.<br>[3] <code>research/poset-coupled-suffix-peter/README.md</code> and <code>replay.py</code>.</p>
+<p class="folio">Fixed exterior order &nbsp; · &nbsp; 3</p>
+</body>
+</html>

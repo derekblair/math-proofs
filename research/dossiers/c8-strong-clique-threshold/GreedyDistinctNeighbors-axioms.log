@@ -1,0 +1,1 @@
+'C8StrongClique.greedyDistinctNeighbors' depends on axioms: [propext, Classical.choice, Quot.sound]

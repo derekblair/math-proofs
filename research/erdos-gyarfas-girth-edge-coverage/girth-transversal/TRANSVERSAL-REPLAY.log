@@ -1,0 +1,4 @@
+CUBIC fixture |G|=556 |H|=7 girth 5, no C8; |D|=5, flex=[(0, 2), (1, 2)], 5 edge-transversal
+KRAFT equality r=2, neutral 4, vertices 7, girth 4 < target 5
+KRAFT equality r=3, neutral 8, vertices 15, girth 4 < target 7
+KRAFT equality r=4, neutral 16, vertices 31, girth 4 < target 9

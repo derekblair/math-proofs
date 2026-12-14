@@ -1,0 +1,12 @@
+$ python3 -B projected_envelope.py
+small exact RS reconstructions and exposure-support tuples: (9280, 163840)
+GF(1024) fixture decoder runs and all 4-row determinants: (24, 635376)
+fixture: 40 helper bytes, 72997 signed bytes, 256-bit ideal prekey projection
+exit 0
+
+$ lean -j1 ProjectedEnvelope.lean
+'ProjectedEnvelope.common_word_radius' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ProjectedEnvelope.projected_alphabet_min' depends on axioms: [propext, Quot.sound]
+'ProjectedEnvelope.helper_fixed_byte_floor' depends on axioms: [propext, Quot.sound]
+'ProjectedEnvelope.words_and_total_bytes' does not depend on any axioms
+exit 0 (same source replayed through pinned Lean 4.27.0 stdin)

@@ -1,0 +1,34 @@
+PROOF.md: OK
+RESULT.log: OK
+replay.sh: OK
+BASE-322.md: OK
+BASE-B12.md: OK
+BASE-METHOD.md: OK
+bases.py: OK
+rooted.py: OK
+parity57.py: OK
+decoder.py: OK
+sizing.py: OK
+pilot.py: OK
+even16-pair.out: OK
+markers.in: OK
+anchor-fixed-inputs.json: OK
+census.py: OK
+decode.py: OK
+orbits.py: OK
+independent-boundary.cpp: OK
+independent-crossing.py: OK
+independent-filter.py: OK
+independent-anchor.py: OK
+CENSUS.log: OK
+DECODE.log: OK
+ORBITS.log: OK
+INDEPENDENT-BOUNDARY.log: OK
+INDEPENDENT-CROSSING.log: OK
+INDEPENDENT-FILTER.log: OK
+INDEPENDENT-ANCHOR.log: OK
+crossings.json: OK
+facets.json: OK
+Marker 82: 19 marked boundaries, 97 rooted placements, 732 stems, 1116 raw permutations, 120 literal crossings.
+Strict suffix: 700 stems, 1066 raw permutations, 107 literal crossings; 84 direct exclusions, 23 decoded survivors.
+Whole marker: 24 geometric and affine survivors, all in one literal S4 orbit of the previously terminal-excluded 41-square mask; zero completions with 683 edges in this scoped marker.

@@ -1,0 +1,371 @@
+% Plain pdfTeX. Run pdftex -no-shell-escape -halt-on-error paper.tex
+\input glyphtounicode
+\pdfgentounicode=1
+\pdfinfoomitdate=1
+\pdftrailerid{}
+\pdfsuppressptexinfo=15
+\pdfinfo{/Title (Exact edge counts for signed hypercubes and prescribed stars)
+ /Author (Math Proofs project) /Subject (Extremal combinatorics)}
+\pdfpagewidth=210mm \pdfpageheight=297mm
+\hsize=430pt \vsize=680pt \hoffset=11.5pt \voffset=4pt
+\parindent=14pt \parskip=2pt \baselineskip=13.6pt
+\abovedisplayskip=7pt plus2pt minus2pt \belowdisplayskip=\abovedisplayskip
+\abovedisplayshortskip=4pt \belowdisplayshortskip=5pt
+\tolerance=1450 \emergencystretch=12pt
+\widowpenalty=10000 \clubpenalty=10000
+\font\titlefont=cmbx12 at 19pt
+\font\headfont=cmbx12 at 14pt
+\font\labelfont=cmssbx10 at 9pt
+\font\smallfont=cmss10 at 9pt
+\font\mono=cmtt10 at 9pt
+\def\accenton{\pdfcolorstack 0 push {0.02 0.31 0.36 rg 0.02 0.31 0.36 RG}}
+\def\accentoff{\pdfcolorstack 0 pop}
+\def\label#1{{\accenton\labelfont #1\accentoff}}
+\def\heading#1#2{\par\noindent{\accenton\headfont #1\quad #2\accentoff}\par
+  \nobreak\vskip7pt\noindent\ignorespaces}
+\def\topic#1{\par\vskip7pt\noindent{\bf #1.}\enspace\ignorespaces}
+\def\claim#1#2{\par\vskip8pt\noindent{\accenton\bf #1\accentoff}\enspace
+  {\it #2.}\enspace\ignorespaces}
+\def\barline{\accenton\hrule height.55pt\accentoff}
+\def\next{\par\vfill\eject}
+\def\Q{Q}
+\def\sign{\{-1,1\}}
+\def\eps{\varepsilon}
+\def\ex{{\rm ex}}
+\def\qed{\unskip\nobreak\hfill\hbox{\vrule width5pt height5pt}}
+\headline={\ifnum\pageno>1 \label{SIGNED HYPERCUBES}\hfil
+  {\smallfont Exact edge counts and prescribed stars}\else\hfil\fi}
+\footline={\smallfont Math Proofs project\hfil\label{\folio}}
+\def\proofmap#1{\par\vfill\barline\vskip6pt
+  \noindent\label{LEAN}\quad{\mono #1}\par}
+\noindent\label{COMBINATORICS}\hfill{\smallfont Math Proofs project \quad 13 December 2026}
+\par\vskip8pt\barline\vskip16pt
+\noindent{\titlefont Exact edge counts for signed hypercubes}\par
+\vskip5pt\noindent{\titlefont and prescribed stars}\par
+\vskip11pt
+\noindent We determine the minimum number of negative edges in fully frustrated
+hypercubes in two families of dimensions near squares. The same signings
+maximize the larger colour class when both classes are square-free.
+We also determine the optimum for a prescribed pattern of square parities
+in terms of a smaller cube. All three results have proofs in Lean.
+
+\topic{Three extremal problems}
+Write $\Q_n$ for the graph on binary words of length $n$ joined at Hamming
+distance one. Give each edge a sign in $\sign$. A square is a face in two
+coordinate directions. A signing is {\it fully frustrated\/} if the product
+on every square is $-1$. Let $F_n$ be the minimum number of negative
+edges in such a signing. Let $B_n$ be the maximum number of positive edges
+among all signings with no monochromatic square. Finally, in $\Q_{N+1}$
+distinguish a center direction. Require product $+1$ on squares containing
+that direction and $-1$ on all others. Forbid all-positive squares. Write
+$S_{N+1}$ for the largest number of positive edges under these requirements.
+
+\claim{Theorem 1}{Weighted families}
+Take integers $k\ge3$, $d\ge1$, and put $R=2^k$, $r=dR$.
+Choose an integer $a$ with $1\le a\le 3R/8$ or $a=R-1$. For either sign $\eps=\pm1$ put
+$$n=r^2+1+2\eps da,\qquad \mu=r+{\eps da\over r}.$$
+The largest mean signed degree among fully frustrated signings is $\mu$, and
+$$ F_n=(n-\mu)2^{n-2},\qquad B_n=(n+\mu)2^{n-2},\qquad S_{n+1}=2B_n. $$
+\noindent For $r=8$ and $d=1$ the two extreme choices of $a$ give the following values.
+\medskip
+\centerline{\vbox{\offinterlineskip
+\halign{\strut\vrule height10pt depth4pt width0pt\hfil$#$\hfil&
+ \quad\hfil$#$\hfil&\qquad\hfil$#$\hfil&\qquad\hfil$#$&
+ \qquad\hfil$#$&\qquad\hfil$#$\cr
+ n&\eps a&\mu&F_n&B_n&S_{n+1}\cr
+ \noalign{\smallskip\hrule\smallskip}
+ 51&-7&57/8&351\cdot2^{46}&465\cdot2^{46}&465\cdot2^{47}\cr
+ 63&-1&63/8&441\cdot2^{58}&567\cdot2^{58}&567\cdot2^{59}\cr
+ 67&+1&65/8&471\cdot2^{62}&601\cdot2^{62}&601\cdot2^{63}\cr
+ 79&+7&71/8&561\cdot2^{74}&703\cdot2^{74}&703\cdot2^{75}\cr}}}
+\medskip
+\claim{Theorem 2}{Prescribed stars}
+For every odd $N\ge1$ we have
+$$ S_{N+1}=2\bigl(N2^{N-1}-F_N\bigr). \eqno(1) $$
+The same holds whenever a fully frustrated signing of $\Q_N$ has all signed
+degrees in $\{r-1,r+1\}$ for an integer $r\ge5$. Two explicit families are
+$$ S_{r^2+2}=(r^2+r+1)2^{r^2}\quad(r\ge5),\qquad
+ S_{4^j+1}=(4^j+2^j)2^{4^j-1}\quad(j\ge1). $$
+\noindent The two-colour problem gives a lower bound $\ex(\Q_n,C_4)\ge B_n$.
+An unrestricted square-free graph can have a square in its complement,
+so our upper bounds do not resolve the unrestricted problem.
+\next
+\heading{1}{A sharp moment bound}
+For a signing $A$ write $s_i(x)$ for the sign in direction $i$ at a vertex
+$x$, and write $x^i$ for the opposite endpoint. Thus $s_i(x^i)=s_i(x)$.
+Use $A$ also for the operator $(Af)(x)=\sum_i s_i(x)f(x^i)$.
+Put $h=A{\bf1}$, $M(A)=\sum_x h(x)$, and $V=2^n$.
+If $P(A)$ and $D(A)$ count positive and negative edges, each edge has two ends, so
+$$ 4P(A)=nV+M(A),\qquad 4D(A)=nV-M(A). \eqno(2) $$
+A fully frustrated signing always exists. Order the coordinates and set
+$s_i(x)=(-1)^{\sum_{j<i}x_j}$. Changing the earlier of two bits reverses the
+later sign, and changing the later bit leaves the earlier sign unchanged.
+In any fully frustrated signing the two length-two paths across a square
+have opposite sign products. Their terms in $A^2$ cancel. The $n$ paths
+using a direction twice each contribute the identity. Thus $A^2=nI$ and,
+by symmetry,
+$$ \sum_x (Af)(x)^2=n\sum_x f(x)^2. \eqno(3) $$
+
+\topic{The second colour}
+Let $A$ now be any signing with both colours square-free. In the expansion
+of $\sum_x h(x)^2$ the diagonal terms total $nV$. Each square with cyclic
+edge signs $b,c,e,f$ contributes
+$$ 2(bc+ce+ef+fb)=2(b+e)(c+f) $$
+to the cross terms. This vanishes if either opposite pair has different
+signs. Otherwise the square must alternate, giving $-8$. With $t$ alternating
+squares we obtain
+$$ \sum_x h(x)^2=nV-8t. \eqno(4) $$
+In particular, the fully frustrated class is contained in the two-colour
+class and has $t=0$.
+
+\claim{Lemma 3}{Two allowed degrees}
+Suppose $r$ is a positive integer of parity opposite to $n$. Then
+$$ 2rM(A)+8t\le (n+r^2-1)V. \eqno(5) $$
+A fully frustrated signing has $2rM(A)=(n+r^2-1)V$ if and only if
+$h(x)\in\{r-1,r+1\}$ everywhere.
+
+\topic{Proof}
+Since $h(x)\equiv n\pmod2$, we have $(h(x)-r)^2\ge1$ at each vertex.
+Sum this inequality and use (4). Equality requires each of the nonnegative
+integers $(h(x)-r)^2-1$ to vanish, which is also sufficient.\qed
+
+\topic{Consequences}
+One fully frustrated witness with these two allowed degrees simultaneously
+minimizes $D$ in its class and maximizes $P$ over the two-colour class.
+Indeed (5) bounds $M$ on the larger class and (2) translates the bound
+in both directions. More precisely, for $\mu=(n+r^2-1)/(2r)$,
+every signing in the larger class satisfies
+$$ D(A)\ge(n-\mu)2^{n-2}+{t\over r}. $$
+In Theorem 1 the mean becomes
+$$ {n+r^2-1\over 2r}=r+{\eps da\over r}. $$
+The remaining task is to construct the witness. We give a pointwise
+version of the weight refinements of Wang [1, Lemma 2.1 and Theorem 2.2].
+It suffices to keep each field in an allowed set throughout the construction.
+\proofmap{Fully.adj\string_sq \quad Both.degree\string_sq\string_add\string_flags
+\quad Fully.score\string_eq\string_iff \quad exact\string_of\string_two}
+\next
+\heading{2}{From weights to ordinary cube edges}
+A signed step $p$ on a nonempty set $X$ consists of an involution $T_p$
+and a sign $s_p(x)$ unchanged by that involution. Call the steps compatible
+if for any two distinct indices $p,q$ we have
+$$T_qT_p=T_pT_q,\qquad
+  s_p(x)s_q(T_p x)=-s_q(x)s_p(T_q x). \eqno(6)$$
+For nonnegative integer weights $w_p$ the field at $x$ is
+$\sum_p w_p s_p(x)$. An ordinary fully frustrated cube supplies such steps
+by bit flips. Conversely, given $n$ compatible steps of weight one, choose
+$x_0\in X$ and map a word $y$ to $\pi(y)=(\prod_{i:y_i=1}T_i)(x_0)$.
+Commutation and involutivity imply $\pi(y^i)=T_i\pi(y)$. Assign edge $i$
+at $y$ the sign $s_i(\pi(y))$. It agrees at both ends and satisfies (6)
+on each square. Its signed degree is the field at $\pi(y)$. The same pullback keeps the
+weighted field if we retain arbitrary weights on the coordinates.
+
+\claim{Lemma 4}{Pointwise lifting}
+If the weights have no common odd divisor greater than one, there is a fully
+frustrated signing in dimension $\sum_p w_p^2$ whose signed degrees belong
+to the set of original field values.
+
+\topic{Pair refinement}
+Replace steps $p,q$ of weights $u+v,u-v$ with four steps of weights
+$u,u,v,v$, where $u\ge v\ge0$. Enlarge $X$ by two bits $b,c$. For $i,j$
+in $\{0,1\}$ use the following two pairs. A minus on a step negates only its sign.
+$$\vcenter{\halign{\hfil$#$\hfil&\qquad\hfil$#$\hfil&\qquad\hfil$#$\hfil&
+ \qquad\hfil$#$\hfil&\qquad\hfil$#$\hfil\cr
+ {\rm step}&{\rm weight}&{\rm test}&{\rm true\ /\ false}&{\rm bit\ flipped}\cr
+ \noalign{\smallskip\hrule\smallskip}
+ L_i&u& b=i &p\ /\ q&c\cr
+ R_j&v& c=j &p\ /\ {-q}&b\cr}}$$
+Each step preserves the bit that selects its action. Within either pair
+the two actions use opposite choices of old step, so (6) holds. For
+$L_i,R_j$, if the two tests initially agree, the two paths perform the
+same ordered pair of old steps. If they disagree, one path repeats $p$
+and the other repeats $q$. In both cases their unsigned destinations agree,
+their original sign products agree, and exactly one path negates a sign
+because the left step reverses the right test. The untouched steps act
+trivially on both bits, hence retain (6) with every new step.
+The two left signs sum to $s_p+s_q$, the right signs to $s_p-s_q$.
+Thus the new contribution is
+$$ u(s_p+s_q)+v(s_p-s_q)=(u+v)s_p+(u-v)s_q. $$
+The squared weight sum is unchanged since $2u^2+2v^2=(u+v)^2+(u-v)^2$.
+
+\topic{Four equal parts}
+Adjoin a bit toggled by every old step. A new stationary step, signed
+$(-1)^{\rm bit}$, satisfies (6) with all of them. Give it weight zero.
+Taking $u=v$ now replaces $2u$ by four copies of $u$. Zero weights can
+also simply be deleted.
+
+\topic{Termination}
+Delete zeros, split positive even weights, or take any two unequal odd
+weights as $u+v>u-v$ in the pair rule. Each operation strictly decreases
+the sum of costs $w^2-1$ for $w>0$ and $1$ for $w=0$. Any divisor common
+to the outputs divides every input. At termination the remaining weights
+are equal odd integers, necessarily units. Their number is the original
+squared weight sum. Pull back as above.\qed
+\proofmap{Realizes.pair \quad Realizes.four \quad refine\string_units
+\quad Realizes.lift \quad Realizes.to\string_cube}
+\next
+\heading{3}{Constructing the two weight families}
+We seek compatible steps of squared weight sum $R^2$ and constant field
+$R$, with two distinct indices of weights $a$ and $1$. Only the first
+will change after scaling. Here and below weights form a multiset, so
+we may refine any selected submultiset and retain the other steps.
+
+\topic{Dyadic synthesis}
+For $q$ a power of two, two copies of $q$ suffice to produce any prescribed
+integer weight $1\le a\le q/2$. We prove this by induction. There is no
+target for $q=1$. Write $q=2u$. Split one $q$ into four copies of $u$.
+Keep two of these and the untouched $q$ in reserve. Let $c$ be a nearest
+member of $\{0,u,2u\}$ to $2a$ and put $b=|2a-c|\le u/2$.
+
+If $b=0$, then $a=u$ is available or $2a=u$ can be split into four
+copies of $a$. If $b>0$, the induction hypothesis applied to the other
+two copies of $u$ produces $b$. When $c=0$ split $b=2a$ into four parts.
+Otherwise $c>b$ is in reserve, and $b,c$ have the same parity.
+The pair refinement produces both $(c+b)/2$ and $(c-b)/2$, one of
+which is $a$. This proves the induction.
+
+A third copy of $q$ extends the range to $3q/4$. Indeed, when
+$q/2<a\le3q/4$, make $b=2a-q$ with the first two copies. Then
+$0<b\le q/2$ and pairing $b$ with $q$ produces $a$.
+Start now with one stationary positive step of weight $R$, and split
+into four copies of $q=R/2$. Use three as just proved and split the
+fourth repeatedly to units. This supplies the required distinct indices
+even for $a=1$.
+
+\topic{The Hamming endpoint}
+For $a=R-1$ put $m=2R-1$. Label the $m$ coordinates by the nonzero binary
+columns of length $k+1$. Let $\eta$ indicate the words whose selected
+columns sum to zero over the binary field. A word with nonzero sum has
+a unique neighbour of sum zero, obtained by flipping the column equal to
+the sum. A zero-sum word has none. For a fully frustrated signed adjacency
+$A$ on $\Q_m$, put $g=A\eta$. Thus $g$ vanishes where $\eta=1$ and has
+absolute value one elsewhere. Also $Ag=m\eta$.
+
+Take two layers with signs $A,-A$ and positive matching edges of weight
+$R-1$. Their unweighted signs are fully frustrated, including on mixed
+squares. The column below has entries in $\sign$, and
+$$ \pmatrix{A&(R-1)I\cr(R-1)I&-A\cr}
+   \pmatrix{g+\eta\cr g-\eta\cr}=R\pmatrix{g+\eta\cr g-\eta\cr}. $$
+Indeed $m-(R-1)=R$. Multiply each edge sign by the column entries at its
+two endpoints. This preserves square products and makes the field $R$
+everywhere. The squared weight sum is $(R-1)^2+m=R^2$.
+
+\topic{Perturbation}
+Multiply all weights by $d$, then change $da$ to $da+\eps$. The squared
+weight sum becomes $n$ and the field changes from $r$ by one in absolute
+value. The weights $d,da+\eps$ force common divisor one. If $da=1$
+and $\eps=-1$, the changed weight is zero and can be dropped. Lemma 4
+now gives the required signing. Since $r$ is even and $n$ odd, Lemma 3
+proves the first two counts of Theorem 1.
+\proofmap{synthesize \quad dyadic\string_seed \quad hamming\string_seed \quad
+ heavy\string_seed \quad Seed.perturb \quad headline}
+\next
+\heading{4}{The center direction}
+Represent a star by its lower and upper leaf signings $L,U$ and the signs
+$c(x)$ of the center edges. The leaf signings are fully frustrated.
+For neighbouring leaf vertices $x,y$, mixed parity is exactly
+$$ U_{xy}=c(x)L_{xy}c(y). $$
+Call $x$ a hole when $c(x)=1$. If both $x,y$ are holes, both leaf signs
+must be negative. These are all the constraints. A fully frustrated leaf
+$A$ gives a valid star by taking $L=U=A$ and all $c=-1$, with $2P(A)$
+positive edges.
+
+\topic{Odd leaf dimension}
+At a hole the two leaf degrees sum to a nonpositive number. Each neighbour
+contributes either zero, for opposite center signs, or $-2$, for two holes.
+If $N$ is odd, one leaf degree is therefore at most $-1$. Reverse the
+leaf edges at this vertex in that layer and reverse its center sign.
+Square products are unchanged, and every affected mixed square now has a
+negative center edge. The number of positive leaf edges increases by the
+negative of the chosen degree, paying for the lost center edge. Repeat
+until all center edges are negative. The two layers then agree. This proves
+(1) by doubling an optimal leaf, and proves the last count of Theorem 1.
+
+\topic{A bound valid for adjacent holes}
+Put $V=2^N$, let $k$ be the number of holes, and let $f$ indicate the
+nonholes. Write $h=Lf$ and let $q(x)$ count the holes adjacent to $x$.
+By (3), $\sum h^2=N(V-k)$, and $\sum q=Nk$. Comparing the two signs on
+each leaf edge as above gives
+$$ M(L)+M(U)\le 2\sum_x f(x)h(x). $$
+Take $\delta=0$, or take $\delta=1$ when $N$ and $r$ have opposite parity.
+For every $x$,
+$$ 2rf(x)h(x)\le h(x)^2+(r^2-\delta)f(x)+\delta q(x). $$
+At a hole the right side is nonnegative. Elsewhere use $(h-r)^2\ge0$,
+improved to $\ge1$ if $\delta=1$ and $q=0$ by the parity of $h$.
+Suppose a fully frustrated leaf $A$ has $2rM(A)=(N+r^2-\delta)V$,
+$r>0$. Sum the inequalities and use (2). For $P_*=P(L)+P(U)+k$ we get
+$$ 4r(P_*-2P(A))+(N+r^2-\delta-\delta N-4r)k\le0. \eqno(7) $$
+With two allowed degrees take $\delta=1$ by Lemma 3. The coefficient
+$r^2-1-4r$ is positive for $r\ge5$, so doubling is optimal and every
+maximizer is hole-free. This proves the second assertion of Theorem 2.
+
+\topic{Two explicit families}
+For $N=r^2+1$, use a step of weight $r$ that flips a bit with sign $+1$,
+and a stationary unit step signed by the bit's parity. They satisfy (6)
+and give fields $r\pm1$. Lemmas 3 and 4 yield mean $r$. For $N=4^j$
+split one positive weight $r=2^j$ repeatedly to units for constant field
+$r$. Now $\delta=0$ in (7) gives coefficient $2r^2-4r\ge0$. Thus in both
+cases the optimum is $(N+r)2^{N-1}$, as claimed.\qed
+\proofmap{star\string_even \quad star\string_of\string_mean \quad
+ star\string_square\string_plus\string_one \quad star\string_power\string_four}
+\next
+\heading{5}{Numerical checks and scope}
+In an optimal fully frustrated signing of Theorem 1, Lemma 3 fixes
+the two possible degrees. The mean fixes the proportion of vertices of
+degree $r+1$. Writing it as $p$, we have
+$$ \mu=(r-1)(1-p)+(r+1)p,\qquad
+   p={1\over2}+{\eps a\over2R}. \eqno(8) $$
+The same formula holds on an ordinary weighted cube with fully frustrated
+signs, squared weight sum $n$ and fields $r\pm1$. The proof of (3) gives
+the weighted identity directly, since the two paths in a cancelling pair
+carry the same weight product and a return in direction $i$ carries
+$w_i^2$. Thus the mean and the two frequencies on the final cube can be
+computed without counting preimages in the refinement maps.
+
+\topic{Small witnesses}
+For $d=1$ and $R=8$ the choices $a=1,7$ allow compact weighted checks.
+For $a=1$ split $8$, then one $4$, then one $2$, obtaining
+$$ (1,1,1,1,2,2,2,4,4,4). $$
+Pull the constant field back to that weighted cube.
+Change the first $1$ to $2$, or delete it after setting its bit to zero.
+For $a=7$ use the Hamming construction of Section 3 with fifteen light
+coordinates and change $7$ to $6$ or $8$. In the table $m$ counts the
+remaining weighted coordinates, so each row counts $2^m$ words.
+\medskip
+\centerline{\vbox{\offinterlineskip
+\halign{\strut\vrule height11pt depth5pt width0pt\hfil$#$&
+ \qquad\hfil$#$&\qquad\hfil$#$&\qquad\hfil$#$&\qquad\hfil$#$\cr
+ n&m&h=7&h=9&p\cr
+ \noalign{\smallskip\hrule\smallskip}
+ 51&16&61\,440&4\,096&1/16\cr
+ 63&9&288&224&7/16\cr
+ 67&10&448&576&9/16\cr
+ 79&16&4\,096&61\,440&15/16\cr}}}
+\medskip
+\noindent For example, at $n=63$ equation (8) gives $\mu=7+2(7/16)=63/8$.
+The two edge counts are $(504\mp63)2^{58}$, and doubling the larger
+one gives $S_{64}=567\cdot2^{59}$. None of the proofs requires enumerating
+the final cubes.
+
+\topic{Relation to Wang}
+For $r=8$, the dimensions in [1, Theorem 1.1] from $r^2+1$ and the six
+offsets $\pm r/2,\pm r,\pm3r/2$ are $53,57,61,65,69,73,77$. The four
+examples above are outside that list. Wang gives the pair refinement and
+primitive lifting in [1, Section 2]. Our signed-step argument only needs
+the implication for allowed field values. The dyadic induction simplifies
+the synthesis of [1, Lemma 4.1] for powers of two, and the endpoint generalizes
+the Hamming construction in [1, Lemma 3.2]. For the two-colour bound see also
+[1, Proposition 6.1]. No historical priority is asserted.
+
+\topic{Formal scope}
+The Lean theorems quantify over actual edge signings. They prove the
+extrema in Theorems 1 and 2, including attainment. The finite weighted
+counts in this section are independent checks. The proofs construct the
+Hamming code and prove the needed lifting statement internally.
+
+\par\vfill\barline\vskip7pt
+\noindent [1]\quad Lujia Wang, {\it The frustration index of fully frustrated hypercubes},
+11 November 2026.\par
+\noindent\hskip21pt\pdfstartlink attr {/Border [0 0 0]} user
+{/Subtype /Link /A << /S /URI /URI (https://arxiv.org/abs/2611.14906v1) >>}
+{\accenton\mono https://arxiv.org/abs/2611.14906v1\accentoff}\pdfendlink
+\bye
