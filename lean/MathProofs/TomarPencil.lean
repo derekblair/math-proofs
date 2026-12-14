@@ -1,2 +1,1 @@
-import MathProofs.TomarPencil.Subarrays
 import MathProofs.TomarPencil.Reduction

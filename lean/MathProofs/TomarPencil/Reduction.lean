@@ -1,6 +1,6 @@
 import MathProofs.TomarPencil.Catalog
 import MathProofs.TomarPencil.Normalization
-import MathProofs.TomarPencil.Extension
+import MathProofs.TomarPencil.Special
 
 /-! The exact interface between the finite computation, the incidence proof,
 and Tomar's external theorem. -/
@@ -44,5 +44,11 @@ theorem exclude_pencil [DecidableEq L] (cover : Complete A) (cap : A.LineCap) : 
 theorem exclude_of_finite [DecidableEq L] (boards : GridCensus P L Catalog.entries)
     (arrays : NoExtension P L) : IsEmpty (Pencil A) :=
   exclude_pencil (complete_of_grids boards) (lineCap_of_noExtension arrays)
+
+/-- The concentrated case only needs nonextension of arrays with three
+simultaneous subarrays, a restricted alternative to the general line cap. -/
+theorem exclude_of_triplets [DecidableEq L] (boards : GridCensus P L Catalog.entries)
+    (arrays : NoTripletExtension P L) : IsEmpty (Pencil A) :=
+  ⟨fun D => D.exclude_concentrated arrays (concentrated_of_complete (complete_of_grids boards) D)⟩
 
 end TomarPencil

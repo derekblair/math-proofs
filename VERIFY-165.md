@@ -3,7 +3,7 @@
 **PARTIAL.** The computer-assisted proof gives an exclusion. The Lean theorem `TomarPencil.exclude_pencil` still takes two hypotheses. This pass derives each from an explicit finite problem. Neither finite problem has a complete Lean proof.
 
 1. **Coverage.** `complete_of_grids` derives `Complete A` from `GridCensus P L Catalog.entries`. For each of 19 deficit types, the remaining task is to exhaust the assignments of zero pairs and their grid placements that pass the board tests, then find an entry, direction order, pivots and a single bit key such that all four computed mask sets are included in its lists. The kernel checks the reduction to 19 types, row search completeness and rejection of the 322 supplied tables. It does not yet check the intervening grid census or those list inclusions.
-2. **Common line.** `lineCap_of_noExtension` derives `A.LineCap` from `NoExtension P L`. A failure of the bound supplies four planes, a TD(5,9) and an extension by compatible spreads. Nonexistence of that extension is open in this formalization. The actual-plane corollary uses [Tomar, Theorem A and Section 7](https://hexagonmath.org/pdf/2611.00389v1). The classification of arrays and the 1,855 SAT exclusions in Theorem 7.6 were not replayed.
+2. **Common line.** `lineCap_of_noExtension` derives `A.LineCap` from `NoExtension P L`. A failure of the bound supplies four planes, a TD(5,9) and an extension by compatible spreads. The pencil-specific alternative only needs arrays admitting three simultaneous subarrays. Nonexistence of an extension even in this restricted case is open here. The actual-plane corollary uses [Tomar, Theorem A and Section 7](https://hexagonmath.org/pdf/2611.00389v1). The classification of arrays and the 1,855 SAT exclusions in Theorem 7.6 were not replayed.
 
 The zero-block-free assertion needs the first input. The corollary about the arc from a subplane and its free points uses both. Neither result addresses the other intersection profiles or the existence of an order-twelve plane.
 
@@ -21,6 +21,8 @@ In the concentrated case `Arc.fourth` obtains closure of the fourth plane by cou
 theorem exclude_of_finite [DecidableEq L] (boards : GridCensus P L Catalog.entries)
     (arrays : NoExtension P L) : IsEmpty (Pencil A)
 ```
+
+A more restricted result, `exclude_of_triplets`, uses the same grid census and `NoTripletExtension P L`. The second shared line of the other two original planes must itself lie in four planes. This gives three simultaneous nine-row subarrays, each a TD(4,3) in the four affine columns using all nine fifth-column symbols once. Their triples coincide on one affine column and are pairwise disjoint in each of the other three. Lean proves the necessity of this condition. The remaining nonextension test can be restricted to these arrays.
 
 ## Original verification at the preceding draft
 

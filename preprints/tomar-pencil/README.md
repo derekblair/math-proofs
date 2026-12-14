@@ -5,7 +5,7 @@
 The paper gives a computer-assisted exclusion of the zero-block-free case. An independent computation uses disjoint pairs of secants and exact covers on singleton radials. For a full block it uses [Tomar's Theorem A](https://hexagonmath.org/pdf/2611.00389v1) to exclude the resulting third subplane through a line. The overall Lean status is **partial**. Pages 6 and 7 describe two new formal reductions. The [Lean map](../../lean/docs/tomar-pencil.md) gives the theorem names and statements.
 
 * The kernel checks that 188 deficit patterns suffice and that reordering the packet columns reduces them to 34 types. Excluding repeated unbalanced labels across distinct triples leaves 19. These describe the deficits of zero points before grid placement. Lean proves the projected row search exhaustive and rejects the 322 supplied tables. The remaining `GridCensus` obligation is to cover all placements of those types that pass the tests and prove inclusion of their computed masks in the lists.
-* Three closed planes on one line force a fourth and a transversal design with 81 rows and five columns. Lean constructs an extension by 117 spreads. The proof that no such extension exists remains external.
+* Three closed planes on one line force a fourth and a transversal design with 81 rows and five columns. Lean constructs an extension by 117 spreads. For a pencil the array must also have three simultaneous TD(4,3) subarrays sharing a triple in one column and disjoint in the other three affine columns. Exclusion even in this special case remains external.
 
 The independent computation below uses the orbit enumeration on page 5. The deficit classification gives a separate way to organize a formal census.
 

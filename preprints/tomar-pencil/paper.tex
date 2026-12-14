@@ -317,12 +317,13 @@ coverage. The comparison itself and the exhaustive grid quotient on
 page 5 remain outside the kernel.
 \tagline{The 19 deficit types and the 322 charts refer to different stages of the search.}
 
+\baselineskip=12.7pt \parskip=3.25pt
 \section{7}{What a failure of the line bound entails}
 \sub{Three planes force a fourth}
-Distinct closed planes $X,Y$ in the arc have at most four points in
-common. Choose $u$ in $Y$ outside $X$. The joins from $u$ to the common
-points are distinct since $X$ is closed, and all are internal to $Y$.
-There are only four such lines through $u$.
+Distinct closed planes $X,Y$ in the arc have exactly four points in
+common. Choose $u$ in $Y$ outside $X$. Each of the four lines of $Y$
+through $u$ meets $X$ once. These four points are distinct and exhaust
+the intersection by uniqueness of joins.
 
 Suppose $X,Y,Z$ are three distinct closed planes containing the arc
 block $R$ of a secant $d$. The pair intersections are all $R$. Define
@@ -358,10 +359,20 @@ $R$ and six transversal lines. The ten blocks must partition $K$. Every
 pair of disjoint blocks must occur together exactly once across all 117
 spreads.
 
-Lean constructs this extension from a violation of the line bound.
-Excluding such extensions is a separate finite problem. The proof of
-[1, Theorem 7.6] uses a classification of 371 arrays and a SAT exclusion
-with five choices of distinguished column for each. Those classifications
-and refutations have not been formalized here.
-\tagline{Both the grid census and nonexistence of the extensions are explicit Lean hypotheses.}
+For the general line bound [1, Theorem 7.6] uses 371 classified arrays
+and five choices of distinguished column per array. These SAT exclusions
+remain external.
+
+\sub{A restriction specific to the pencil}
+Let $d$ be the shared line of two original planes in the concentrated
+case. The other two share a second line $m$ through $O$. Exactly one of
+the four planes on $d$ contains $m$, by joining $O$ to any other arc
+point of $m$. This gives a third plane on $m$, hence a fourth. Each of
+the three planes on $m$ not containing $d$ selects three symbols per affine
+column. Its nine lines avoiding $O$ form a transversal design of order
+three on these symbols and meet every fifth-column symbol once. The
+three selections coincide in the column containing $m$ and are disjoint
+in the other three, since pair intersections are exactly the block of $m$.
+Lean proves that excluding extensions of just these arrays suffices.
+\tagline{The grid census and the restricted nonextension assertion remain explicit hypotheses.}
 \bye

@@ -18,7 +18,7 @@ structure Axis (A : Arc P L) where
 theorem Arc.axis_of_three {l : L} {X Y Z : Finset P} (hl : l ∈ A.sec)
     (hX : A.Closed X) (hY : A.Closed Y) (hZ : A.Closed Z)
     (x : A.block l ⊆ X) (y : A.block l ⊆ Y) (z : A.block l ⊆ Z)
-    (xy : X ≠ Y) (xz : X ≠ Z) (yz : Y ≠ Z) : ∃ F : Axis A, F.line = l := by
+    (xy : X ≠ Y) (xz : X ≠ Z) (yz : Y ≠ Z) : ∃ F : Axis A, F.line = l ∧ Z ∈ F.planes := by
   have n := A.block_card hl
   obtain ⟨W,hW,wx,wy,wz,c⟩ := Arc.fourth hX hY hZ n x
     (Arc.meet_eq hX hY xy n x y) (Arc.meet_eq hX hZ xz n x z) (Arc.meet_eq hY hZ yz n y z)
@@ -28,7 +28,7 @@ theorem Arc.axis_of_three {l : L} {X Y Z : Finset P} (hl : l ∈ A.sec)
     have k := hW.size
     rw [e,n] at k; contradiction
   have w : A.block l ⊆ W := by rw [← wx]; exact inter_subset_right
-  refine ⟨⟨l,hl,{X,Y,Z,W},by simp [xy,xz,yz,diff _ wx,diff _ wy,diff _ wz],?_,?_,?_⟩,rfl⟩
+  refine ⟨⟨l,hl,{X,Y,Z,W},by simp [xy,xz,yz,diff _ wx,diff _ wy,diff _ wz],?_,?_,?_⟩,rfl,by simp⟩
   · intro T h
     simp only [mem_insert,mem_singleton] at h
     rcases h with rfl | rfl | rfl | rfl <;> assumption

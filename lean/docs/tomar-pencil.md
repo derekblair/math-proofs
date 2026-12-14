@@ -45,9 +45,10 @@ The common key maps bit positions to pairs of line names. The same key is used a
 
 | Files | Main results |
 |---|---|
-| Fourth, Axis | `Arc.small_inter` bounds the intersection of two distinct closed sets by four. `Arc.fourth` constructs a fourth plane through a shared line by counting traces modulo three. `Arc.axis_of_failure` extracts the four planes from failure of the line bound. |
+| Fourth, Axis | `Arc.inter_size` gives exactly four common points for distinct closed planes. `Arc.fourth` constructs a fourth plane through a shared line by counting traces modulo three. `Arc.axis_of_failure` extracts the four planes from failure of the line bound. |
 | Transversals | `Axis.design` gives a transversal design TD(5,9). Its columns are the four affine parts and the nine outside points on the axis. Each pair of symbols in different columns occurs exactly once. |
 | Spreads, Extension | `Arc.sec_size` and `Arc.outside_size` give 130 blocks and 117 spreads. `Axis.six` counts six transversal blocks in each spread off the axis. `Axis.extension` constructs all the data of `TD.Extension`, including compatible partitions covering each disjoint block pair exactly once. |
+| Subarrays, Crossing, Special | `Axis.subarray` gives nine rows forming a TD(4,3) on the affine columns and meeting every fifth-column symbol once. `Pencil.second_axis` constructs a second line with four planes. `Axis.crossing` and `Pencil.triplet` force three subarrays sharing the triple of one affine column and disjoint on the others. |
 
 `NoExtension P L` says that none of the designs admits this extension. Nonexistence is open here. The actual-plane argument cites [Tomar, Theorem A and Section 7](https://hexagonmath.org/pdf/2611.00389v1). The classification and the SAT exclusions in that paper are external.
 
@@ -59,5 +60,7 @@ The original `exclude_pencil` still assumes `Complete A` and `A.LineCap`. The ne
 theorem exclude_of_finite [DecidableEq L] (boards : GridCensus P L Catalog.entries)
     (arrays : NoExtension P L) : IsEmpty (Pencil A)
 ```
+
+`exclude_of_triplets` has the same grid premise and substitutes `NoTripletExtension P L` for `NoExtension P L`. Only arrays with the three simultaneous subarrays need be excluded. The original line bound and this more restricted nonextension assertion both remain open in Lean.
 
 Neither argument has been discharged unconditionally. The residual table rejection, the geometric constructions, the pattern classification and the exhaustiveness of the row search have no such premises.
