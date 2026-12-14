@@ -330,8 +330,8 @@ instead gives nine unmarked vertices and the same circuit lifts to
 length eight.
 
 \head{Formal scope.}
-In \code{MathProofs.ProjectiveNine}, the theorem
-\code{ProjectiveNine.projective\_nine} begins with facial walks,
+The Lean theorem \code{ProjectiveNine.projective\_nine} takes
+the original graph and its facial walks, together with
 cubicity, Euler's formula and the bound on unmarked vertices. It
 derives the incidence rules of Section 1. The reduction
 constructs the pieces, their map and the lifts. Paths carry their
@@ -339,9 +339,9 @@ internal vertex sets, so the final witness is a Mathlib walk
 satisfying \code{IsCycle}. The checker proves that the stored list
 of records equals the filtered enumeration, validates each leaf by
 kernel reduction, and justifies the tree by induction. No solver
-output is assumed correct. The interpretation of a surface as
-facial walks with Euler characteristic one and the illustration above are mathematical
-explanations outside the formal statement.
+output is assumed correct. The passage from a geometric embedding to
+facial walks with Euler characteristic one and the example above
+are outside the formal statement.
 
 \begin{thebibliography}{9}\small
 \bibitem{powers}
