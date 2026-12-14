@@ -12,6 +12,7 @@ import MathProofs.C8StrongClique.Exceptions5
 namespace C8Profile
 open C8Skeleton C8MaxMatching
 
+set_option maxRecDepth 50000 in
 set_option maxHeartbeats 3000000 in
 theorem Family.bound {V : Type} [Fintype V] [DecidableEq V] {G H : SimpleGraph V}
     [DecidableRel G.Adj] [DecidableRel H.Adj] {d k : ℕ}
