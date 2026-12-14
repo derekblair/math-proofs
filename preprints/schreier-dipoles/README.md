@@ -8,6 +8,8 @@ The paper proves an unconditional local bound of 16 or 32 under fourteen explici
 
 The [one-point supplement](one-point.md) gives a separate computational proof for an odd derived group acting transitively. It uses two of the research dossier's words and three possible starting values in each scalar coordinate. It is independent of the paper's Lean results.
 
+The [slope-zero supplement](slope-zero.md) gives the verifier for Appendix A and the [838-node certificate](slope-zero.json). It proves a cycle bound of 32 on three levels for any abelian fiber and common automorphism, provided all three local affine maps are fixed-point free. This is a separate integer calculation. Its finite and infinite cases both remain outside Lean.
+
 ## Rebuild the paper
 
 Run `pdftex -no-shell-escape -interaction=nonstopmode -halt-on-error paper.tex` in this directory. The source uses plain pdfTeX and Computer Modern. All word lists and proofs are in the source. No external data or scripts are needed.
