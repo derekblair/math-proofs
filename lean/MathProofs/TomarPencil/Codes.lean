@@ -28,13 +28,19 @@ theorem unpack (U : Finset P) :
 namespace Sieved
 variable {B} {U V W : Finset P}
 
+theorem sum_three {x : P} (h : B.Sieved) (hx : x ∈ B.Z) :
+    B.deficit 0 x + B.deficit 1 x + B.deficit 2 x = 3 := by
+  have t := h.three hx
+  rw [three_indices (p := 0) (q := 1) (r := 2) (by decide) (by decide) (by decide),
+    sum_insert (by decide),sum_insert (by decide),sum_singleton,← add_assoc] at t
+  exact t
+
+theorem value_mem {x : P} (h : B.Sieved) (hx : x ∈ B.Z) : B.value x ∈ Patterns.labels :=
+  Patterns.label_mem (h.bound 0 hx) (h.bound 1 hx) (h.bound 2 hx) (h.sum_three hx)
+
 theorem code_mem (h : B.Sieved) (hu : U ∈ B.parts) : B.code U ∈ Patterns.parts := by
   have m (x) (hx : x ∈ U) : B.value x ∈ Patterns.labels := by
-    have k := (h.valid.part _ hu).2 hx
-    have w := h.three k
-    rw [three_indices (p := 0) (q := 1) (r := 2) (by decide) (by decide) (by decide),
-      sum_insert (by decide),sum_insert (by decide),sum_singleton,← add_assoc] at w
-    exact Patterns.label_mem (h.bound 0 k) (h.bound 1 k) (h.bound 2 k) w
+    exact h.value_mem ((h.valid.part _ hu).2 hx)
   obtain ⟨x,y,z,a,b,c,e⟩ := card_eq_three.mp (h.valid.part _ hu).1
   unfold code
   rw [e,sum_insert (by simp [a,b]),sum_insert (by simp [c]),sum_singleton,← add_assoc]

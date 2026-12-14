@@ -1,4 +1,4 @@
-import MathProofs.TomarPencil.Orders
+import MathProofs.TomarPencil.Separation
 import MathProofs.TomarPencil.Masks
 
 /-! Reorder just the three columns of the deficit matrix. No change to the
@@ -24,13 +24,11 @@ theorem Sieved.signature_eq (h : B.Sieved) (hu : U ∈ B.parts) (hp : p ∈ orde
       B.value x ∈ labels ∧ rename p (B.value x) =
         weight (B.deficit p.1 x) (B.deficit p.2.1 x) (B.deficit p.2.2 x) := by
     have k := (h.valid.part _ hu).2 hx
-    have n := h.three k
-    rw [three_indices (p := 0) (q := 1) (r := 2) (by decide) (by decide) (by decide),
-      sum_insert (by decide),sum_insert (by decide),sum_singleton,← add_assoc] at n
+    have n := h.sum_three k
     have e (i : Fin 3) : (if i = 0 then B.deficit 0 x else
         if i = 1 then B.deficit 1 x else B.deficit 2 x) = B.deficit i x := by
       fin_cases i <;> rfl
-    refine ⟨label_mem (h.bound 0 k) (h.bound 1 k) (h.bound 2 k) n,?_⟩
+    refine ⟨h.value_mem k,?_⟩
     have lt (i) : B.deficit i x < 3 := Nat.lt_succ_of_le (h.bound _ k)
     have r := rename_weight p hp ⟨_,lt 0⟩ ⟨_,lt 1⟩ ⟨_,lt 2⟩ n
     unfold reorder at r
@@ -45,9 +43,10 @@ theorem Sieved.signature_eq (h : B.Sieved) (hu : U ∈ B.parts) (hp : p ∈ orde
     sum_insert (by simp [a,b]),sum_insert (by simp [c]),sum_singleton,← add_assoc,
     ← add_assoc,relabel_sum p hp _ i _ j _ k,r,s,t]
 
-theorem Sieved.normal (h : B.Sieved) : ∃ t ∈ representatives, B.HasType t := by
-  obtain ⟨t,ht,X,Y,Z,e,rfl⟩ := h.pattern
-  obtain ⟨p,hp,v⟩ := compress _ ht
+theorem Sieved.normal (h : B.Sieved) : ∃ t ∈ refined, B.HasType t := by
+  obtain ⟨t,ht,hm⟩ := h.pattern
+  obtain ⟨p,hp,v⟩ := refine_order _ ht (h.separated_parts hm)
+  obtain ⟨X,Y,Z,e,rfl⟩ := hm
   refine ⟨_,v,p,hp,X,Y,Z,e,?_⟩
   rw [h.signature_eq (U := X) (by simp [e]) hp,h.signature_eq (U := Y) (by simp [e]) hp,
     h.signature_eq (U := Z) (by simp [e]) hp]
@@ -55,10 +54,10 @@ theorem Sieved.normal (h : B.Sieved) : ∃ t ∈ representatives, B.HasType t :=
 
 end Board
 
-/-- A sufficient test using the 34 representatives. Each test still ranges over
+/-- A sufficient test using the 19 representatives. Each test still ranges over
 the grids of that type and must compare the computed masks with catalog lists. -/
 def GridCensus (P L : Type*) [DecidableEq P] [DecidableEq L] (tables : List Entry) : Prop :=
-  ∀ t ∈ Patterns.representatives, ∀ B : Board P L, B.Sieved → B.HasType t →
+  ∀ t ∈ Patterns.refined, ∀ B : Board P L, B.Sieved → B.HasType t →
     ∃ e ∈ tables, ∃ key choose dirs, B.Listed key choose e.choices dirs
 
 theorem census_of_grids {tables : List Entry} (g : GridCensus P L tables) :

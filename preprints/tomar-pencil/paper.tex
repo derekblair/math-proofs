@@ -302,9 +302,11 @@ three codes. Retain triples of codes with column sums nine, even balanced
 count and at most one other two outside each triple containing a two in
 the same column. Indexing the last code by the missing sums and parity
 gives 188 entries. Trying the six column orders reduces this list to
-34 representatives. Lean checks both the lookup tables and coverage of
-all boards by these representatives. A representative specifies deficits
-only. Many grid placements may have that type.
+34 representatives. If two vertices in different triples had the same
+unbalanced label, their edge would be forced into two packets, one
+by a sum of zero and the other by a sum of four. Excluding such repeats
+leaves 19 types. Lean checks the lookups and proves coverage by this
+last list. Many grid placements may have the same type.
 
 \sub{The remaining catalog check}
 For each type one must cover every surviving placement by some catalog
@@ -313,7 +315,7 @@ directions. For each direction the entry must contain all masks produced by
 the finite row search. Lean proves that this suffices for geometric
 coverage. The comparison itself and the exhaustive grid quotient on
 page 5 remain outside the kernel.
-\tagline{The 34 deficit types and the 322 charts refer to different stages of the search.}
+\tagline{The 19 deficit types and the 322 charts refer to different stages of the search.}
 
 \section{7}{What a failure of the line bound entails}
 \sub{Three planes force a fourth}
