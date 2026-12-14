@@ -1,4 +1,4 @@
-import MathProofs.C4Input.Bounds
+import MathProofs.C4Input.Scan
 
 /-! For every size threshold there is a concrete regular family above it.
 No incidence, number-theoretic or algorithmic conjecture is assumed. -/
@@ -20,12 +20,15 @@ structure Floor : Prop where
     Fintype.card {e : Edge P // ln e = v} = q P + 1
   negative : Simple (base (P := P)) ∧ ¬ Cycle (base (P := P))
   positive : ∀ s : Switch P, Simple (crossed s) ∧ Cycle (crossed s)
+  altered : ∀ s : Switch P, #{i : Slot P | read (crossed s) i ≠ read base i} = 4
   total : Fintype.card (Switch P) = edges P * q P ^ 3
   marginal : ∀ i : Slot P,
     #{s : Switch P | read (crossed s) i ≠ read base i} = 2 * q P ^ 3
   explicit : ∀ {Ω : Type} [MeasurableSpace Ω] (μ : Measure Ω)
     (A : Ω → Strategy (Slot P) P), Detects μ A read →
     (edges P : ℝ) ≤ 6 * expected μ A (edges P) (read base)
+  scan : ∃ a : Strategy (Slot P) P,
+    ∀ g : Input P, Halts a (read g) [] (decide (Cycle g)) (edges P)
   packed : ∀ {Ω : Type} [MeasurableSpace Ω] (μ : Measure Ω)
     (L : Layout P) {w : ℕ}, width P ≤ w →
     ∀ A : Ω → Strategy ℕ (Fin w → Bool), Detects μ A (window L w) →
@@ -40,9 +43,11 @@ theorem planeFloor : Floor P where
   regular := rowSizes
   negative := ⟨baseSimple, noCycle⟩
   positive := fun s => ⟨crossedSimple s, yesCycle s⟩
+  altered := fourSlots
   total := countSwitches
   marginal := slotCount
   explicit := fun μ => explicitBound μ
+  scan := scanUpper P
   packed := fun μ L _ hw => packedBound μ L hw
 
 /-- Every prime gives an instance, including the smallest prime 2. -/

@@ -63,6 +63,20 @@ theorem changed (s : Switch P) (i : Slot P) :
     cases b <;> simp [read, base, crossed, show Equiv.swap (first s) (second s) e = e from he]
   · rintro (rfl|rfl) <;> cases b <;> simp [read, base, crossed, hp, hl, hp.symm, hl.symm]
 
+theorem fourSlots [Fintype P] (s : Switch P) :
+    #{i : Slot P | read (crossed s) i ≠ read base i} = 4 := by
+  let pair : Finset (Edge P) := {first s, second s}
+  have h : (univ.filter fun i : Slot P => read (crossed s) i ≠ read base i) =
+      (univ : Finset Bool) ×ˢ pair := by
+    apply Finset.ext
+    intro i
+    rw [mem_filter, mem_product, changed]
+    simp only [Hits, pair, mem_insert, mem_singleton, mem_univ, true_and]
+    exact or_congr eq_comm eq_comm
+  have ne : first s ≠ second s := s.property.ne
+  rw [h, card_product]
+  simp [pair, ne]
+
 private theorem incidence (s : Switch P) (e : Edge P) :
     pt e ∈ ln (crossed s e) ↔ ¬ Hits s e := by
   constructor
