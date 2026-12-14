@@ -42,6 +42,8 @@ theorem order13 (D : Design) (A : Action D) :
 
 [Doubled](../MathProofs/Kirkman27/Doubled.lean) checks that having a closed layer is invariant under the coordinate moves. In the winner both layers contain a pair whose third point lies outside that layer. Hence `Rotational.doubled` excludes the cyclic double construction, even for the weaker coverage test.
 
+[Count](../MathProofs/Kirkman27/Count.lean) proves that the normalized list has no duplicate or missing transversal. For each of the thirteen masks, the role of the infinity block is uniquely determined for each entry. `numberOfTransversals` gives a bijection with the 648 indices.
+
 Role bit 0 is the least significant bit. The positive representative retains mask 1917 and omits roles 1, 7, 11 and 12. A direction or normal is represented by the smaller base-three code of its two nonzero vectors.
 
 ## What the kernel checks

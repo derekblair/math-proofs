@@ -1,3 +1,4 @@
+import MathProofs.Kirkman27.Count
 import MathProofs.Kirkman27.Regular
 import MathProofs.Kirkman27.Rotational
 import MathProofs.Kirkman27.Chart
@@ -32,5 +33,9 @@ theorem positive :
   intro d hd
   have m : Intrinsic (orbit d) := intrinsic_iff.mpr (allowed_iff.mpr ⟨d,hd,rfl⟩)
   exact ⟨partition hd,m,Rotational.split m⟩
+
+theorem numberOfTransversals {r : Nat} (h : Intrinsic r) : Exactly648 (code winner) r := by
+  obtain ⟨d,hd,rfl⟩ := allowed_iff.mp (intrinsic_iff.mp h)
+  exact Rotational.count hd
 
 end Kirkman27
