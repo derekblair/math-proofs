@@ -1540,7 +1540,7 @@ abbrev Valid448Row (rx ry : Nat) (kind : Criterion := .support) :=
   Valid448 (fun M => rowBit rx (equivMatch105.symm M).val)
            (fun M => rowBit ry (equivMatch105.symm M).val) kind
 
-/-- Both criteria admit the same two-stage permutation reduction. -/
+/-- Both criteria use the same two-stage permutation reduction. -/
 theorem data_to_canonical_orbit (m : EightCutParityData) {kind : Criterion}
     (hk : Admissible m kind) :
     ∃ o, o < 13 ∧ Nonempty (Valid448Row (orbRep o).1 (orbRep o).2 kind) := by

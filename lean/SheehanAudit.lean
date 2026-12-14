@@ -22,6 +22,21 @@ import Mathproofs.Combinatorics.SheehanFixtureConnectivity
 #print axioms Sheehan.EightCutParity.eightCutParityModel_isEmpty
 #print axioms Sheehan.EightCutParity.eightCut_support_second_hamilton
 #print axioms Sheehan.eightCut_support_headline
+#print axioms Sheehan.EightCutParity.eightCut_to_realized_data
+#print axioms Sheehan.EightCutCert.Cell.exchange
+#print axioms Sheehan.EightCutCert.exchange_of_splits
+#print axioms Sheehan.EightCutCert.data_to_canonical_orbit
+#print axioms Sheehan.EightCutCert.Lines.clause_sound
+#print axioms Sheehan.EightCutCert.Lines.check_sound
+#print axioms Sheehan.EightCutCert.Lines.refute
+#print axioms Sheehan.EightCutCert.Lines.admissible
+#print axioms Sheehan.eightCut_twoCycle_second_hamilton
+#print axioms Sheehan.eightCut_twoCycle_headline
+#print axioms Sheehan.FourCut.hamilton_cut_size
+#print axioms Sheehan.SmallBoundary.reroute
+#print axioms Sheehan.hamilton_reroute_small_boundary
+#print axioms Sheehan.twoCycle_small_cut_headline
+#print axioms Sheehan.twoCycle_cut_at_least_ten
 #print axioms Sheehan.EightCutShort.supported_split_forbidden
 #print axioms Sheehan.EightCutShort.second_of_no_shore
 #print axioms Sheehan.EightCutShort.small
@@ -92,5 +107,5 @@ open Lean
             throwError "{n} in {m} relies on {ax}"
         checked := checked + 1
       IO.println s!"{m} {data.constNames.size}"
-  if modules != 250 || checked == 0 then throwError "Unexpected audit scope of {modules} modules"
+  if modules != 269 || checked == 0 then throwError "Unexpected audit scope of {modules} modules"
   IO.println s!"MODULES={modules} DECLARATIONS={checked} NONSTANDARD=0"

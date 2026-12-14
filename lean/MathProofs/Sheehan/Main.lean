@@ -6,6 +6,8 @@ import MathProofs.Sheehan.FourCutSwitching
 import MathProofs.Sheehan.EightCutRectangles
 import MathProofs.Sheehan.EightCutParity
 import MathProofs.Sheehan.EightCutCert.Unsat
+import MathProofs.Sheehan.EightCutCert.Lines.Result
+import MathProofs.Sheehan.SmallBoundary
 import MathProofs.Sheehan.EightCutCensus.Result
 import MathProofs.Sheehan.WeakConnectivity
 
@@ -48,7 +50,11 @@ Bundles the Lean 4 formalization of the major theorems in pull request #149
    `EightCutCensus.short_shore` combines the direct argument through five
    with checked searches for orders six through twelve. Neither shore needs
    a support assumption.
-7. **Unconditional Exponential Weak-Domination Obstruction Family** (`WeakDomination.lean`):
+7. **Unrestricted eight-cut theorem** (`EightCutCert/Lines/`):
+   `eightCut_twoCycle_headline` removes both size and support restrictions.
+   Combining it with `hamilton_reroute_small_boundary` and the six-cut
+   theorem gives `twoCycle_cut_at_least_ten` for a putative counterexample.
+8. **Unconditional Exponential Weak-Domination Obstruction Family** (`WeakDomination.lean`):
    `port_packing_no_weak_dom`, `weakObsGraph_isFourRegular`, `obsCycleEdges_isHamilton`,
    `obsCycleEdges_injective`, `obsCycleEdges_no_weak_dom`, and
    `exists_exp_weak_dom_obstructions` (`7 ^ k` distinct Hamilton cycles of the same
@@ -204,6 +210,58 @@ theorem eightCut_support_headline {V : Type*} [Fintype V] [DecidableEq V]
       ((H ∩ cutEdges G X).card = 2 ∨ (H ∩ cutEdges G X).card = 4 ∨
         H ∩ cutEdges G X = cutEdges G X) :=
   eightCut_support_second_hamilton G hreg R B_X B_Y X hR hBX hBY hdisjX hdisjY eCut hnoPM
+
+/-- If the complementary cycles have eight edges between them, a second
+Hamilton cycle uses two, four or all eight, with arbitrary shore sizes. -/
+theorem eightCut_twoCycle_headline {V : Type*} [Fintype V] [DecidableEq V]
+    (G : SimpleGraph V) (hreg : IsFourRegularSimple G)
+    (R B_X B_Y : Finset (Sym2 V)) (X : Finset V)
+    (hR : IsHamiltonCycleEdges G R)
+    (hBX : IsCycleOn G X B_X) (hBY : IsCycleOn G Xᶜ B_Y)
+    (hdisjX : Disjoint R B_X) (hdisjY : Disjoint R B_Y)
+    (hcut : (cutEdges G X).card = 8) :
+    ∃ H : Finset (Sym2 V), IsHamiltonCycleEdges G H ∧ H ≠ R ∧
+      ((H ∩ cutEdges G X).card = 2 ∨ (H ∩ cutEdges G X).card = 4 ∨
+        H ∩ cutEdges G X = cutEdges G X) :=
+  eightCut_twoCycle_second_hamilton G hreg R B_X B_Y X hR hBX hBY hdisjX hdisjY hcut
+
+/-- With two complementary cycles, every cut size up to eight suffices
+for a second Hamilton cycle. -/
+theorem twoCycle_small_cut_headline {V : Type*} [Fintype V] [DecidableEq V]
+    (G : SimpleGraph V) (hreg : IsFourRegularSimple G)
+    (R B_X B_Y : Finset (Sym2 V)) (X : Finset V)
+    (hR : IsHamiltonCycleEdges G R)
+    (hBX : IsCycleOn G X B_X) (hBY : IsCycleOn G Xᶜ B_Y)
+    (hdisjX : Disjoint R B_X) (hdisjY : Disjoint R B_Y)
+    (hcut : (cutEdges G X).card ≤ 8) :
+    ∃ H : Finset (Sym2 V), IsHamiltonCycleEdges G H ∧ H ≠ R := by
+  obtain ⟨_, hsub, _, _, _, _⟩ := twoCycle_decomp_edges G hreg R B_X B_Y X hR hBX hBY hdisjX hdisjY
+  have ha := FourCut.hamilton_cut_size G hR hBX.1 hBY.1
+  rw [inter_eq_right.mpr hsub] at ha
+  rcases (show (cutEdges G X).card ≤ 4 ∨ (cutEdges G X).card = 6 ∨
+      (cutEdges G X).card = 8 by omega) with hs | hs | hs
+  · obtain ⟨H, hH, hne, _⟩ := hamilton_reroute_small_boundary G R B_X X hR hBX hdisjX hBY.1
+      ((card_le_card inter_subset_right).trans hs)
+    exact ⟨H, hH, hne⟩
+  · exact sixCut_twoCycle_exists_second G hreg R B_X B_Y X hR hBX hBY hdisjX hdisjY hs
+  · obtain ⟨H, hH, hne, _⟩ := eightCut_twoCycle_headline G hreg R B_X B_Y X hR hBX hBY hdisjX hdisjY hs
+    exact ⟨H, hH, hne⟩
+
+/-- A uniquely Hamiltonian quartic graph with two complementary cycles
+would require at least ten edges between them. -/
+theorem twoCycle_cut_at_least_ten {V : Type*} [Fintype V] [DecidableEq V]
+    (G : SimpleGraph V) (hreg : IsFourRegularSimple G)
+    (R B_X B_Y : Finset (Sym2 V)) (X : Finset V)
+    (hR : IsHamiltonCycleEdges G R)
+    (hBX : IsCycleOn G X B_X) (hBY : IsCycleOn G Xᶜ B_Y)
+    (hdisjX : Disjoint R B_X) (hdisjY : Disjoint R B_Y)
+    (hu : ∀ H, IsHamiltonCycleEdges G H → H = R) : 10 ≤ (cutEdges G X).card := by
+  obtain ⟨_, hsub, _, _, _, _⟩ := twoCycle_decomp_edges G hreg R B_X B_Y X hR hBX hBY hdisjX hdisjY
+  have ha := FourCut.hamilton_cut_size G hR hBX.1 hBY.1
+  rw [inter_eq_right.mpr hsub] at ha
+  by_contra h
+  obtain ⟨H, hH, hne⟩ := twoCycle_small_cut_headline G hreg R B_X B_Y X hR hBX hBY hdisjX hdisjY (by omega)
+  exact hne (hu H hH)
 
 /-- In the two-cycle setting a shore of order at most twelve on either side suffices,
 regardless of the size of the other shore or the singleton support graphs. -/
