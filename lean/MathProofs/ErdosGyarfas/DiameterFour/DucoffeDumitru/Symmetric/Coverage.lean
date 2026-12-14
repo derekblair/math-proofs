@@ -64,18 +64,22 @@ private theorem padded {m n D : ℕ} {H : SimpleGraph (Fin m)} [DecidableRel H.A
       exact h.upper u
     · exact (Nat.eq_zero_of_not_pos ha).le.trans (Nat.zero_le _)
 
+/-- The star and its exterior neighbours fit in the prescribed initial labels. -/
+theorem star_bounds {m D t : ℕ} (ht : 2 * t ≤ D) (hb : 1 + 3 * D - 2 * t ≤ m) :
+    ∀ p ∈ ddEdgesH1 D t, p.1 < m ∧ p.2 < m := by
+  intro p hp
+  simp only [ddEdgesH1, List.mem_append, List.mem_map, List.mem_range, List.mem_flatMap,
+    List.mem_cons, List.not_mem_nil, or_false] at hp
+  rcases hp with (((⟨i, hi, rfl⟩ | ⟨i, hi, rfl⟩) | ⟨i, hi, rfl⟩) | ⟨j, hj, rfl | rfl⟩) <;>
+    dsimp only <;> omega
+
 /-- Refuting a rooted prefix at a larger order suffices at every smaller
 order where its labels fit. All additional vertices remain isolated. -/
 theorem CoveredFrom.mono {m n lo : ℕ} (proofs : CoveredFrom n lo) (hle : m ≤ n) :
     CoveredFrom m lo := by
   classical
   intro D t hd ht hb G _ hG hI _
-  have hr : ∀ p ∈ ddEdgesH1 D t, p.1 < m ∧ p.2 < m := by
-    intro p hp
-    simp only [ddEdgesH1, List.mem_append, List.mem_map, List.mem_range, List.mem_flatMap,
-      List.mem_cons, List.not_mem_nil, or_false] at hp
-    rcases hp with (((⟨i, hi, rfl⟩ | ⟨i, hi, rfl⟩) | ⟨i, hi, rfl⟩) | ⟨j, hj, rfl | rfl⟩) <;>
-      dsimp only <;> omega
+  have hr := star_bounds ht hb
   let f := Fin.castLEEmb hle
   apply proofs D t hd ht (hb.trans hle) (G.map f) (padded hG hle)
   · refine ddInit_inv (fun p hp => ⟨(hr p hp).1.trans_le hle, (hr p hp).2.trans_le hle⟩)

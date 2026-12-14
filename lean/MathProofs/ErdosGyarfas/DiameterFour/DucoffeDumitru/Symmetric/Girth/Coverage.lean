@@ -116,18 +116,21 @@ theorem Cases.incident (c : Cases n hi) {m D : ℕ} (hle : m ≤ n)
   let e : H.induce H.support ↪g H := SimpleGraph.Embedding.induce H.support
   exact hH.avoids ⟨k, hk.of_injective e.toHom e.injective⟩
 
-theorem Cases.covered (c : Cases n hi) : Covered n := by
-  intro D t hd ht hb H _ hH hI _
-  have hr : ∀ p ∈ ddEdgesH1 D t, p.1 < n ∧ p.2 < n := by
-    intro p hp
-    simp only [ddEdgesH1, List.mem_append, List.mem_map, List.mem_range, List.mem_flatMap,
-      List.mem_cons, List.not_mem_nil, or_false] at hp
-    rcases hp with (((⟨i, hi, rfl⟩ | ⟨i, hi, rfl⟩) | ⟨i, hi, rfl⟩) | ⟨j, hj, rfl | rfl⟩) <;>
-      dsimp only <;> omega
+/-- The full star mask has an incident edge. The cap and saturation bits
+may be chosen independently of the degree used in the star. -/
+theorem Cases.star (c : Cases n hi) {m D t B S : ℕ} (hle : m ≤ n) (hd : 3 ≤ D)
+    (ht : 2 * t ≤ D) (hb : 1 + 3 * D - 2 * t ≤ m)
+    {H : SimpleGraph (Fin m)} [DecidableRel H.Adj] (hH : Candidate B H)
+    (hI : Inv H (pairListMask m (ddEdgesH1 D t)) 0 S) : False := by
+  have hr := star_bounds ht hb
   have he : (0,1) ∈ ddEdgesH1 D t := by
     simp only [ddEdgesH1, List.mem_append, List.mem_map, List.mem_range]
     exact Or.inl (Or.inl (Or.inl ⟨0,by omega,rfl⟩))
-  exact c.incident le_rfl hH (hI.pos ⟨0,(hr _ he).1⟩ ⟨1,(hr _ he).2⟩
+  exact c.incident hle hH (hI.pos ⟨0,(hr _ he).1⟩ ⟨1,(hr _ he).2⟩
     ((pb_pairListMask _ hr (hr _ he).1 (hr _ he).2).mpr (Or.inl he)))
+
+theorem Cases.covered (c : Cases n hi) : Covered n := by
+  intro D t hd ht hb H _ hH hI _
+  exact c.star le_rfl hd ht hb hH hI
 
 end MathProofs.ErdosGyarfas.DiameterFour.DucoffeDumitru.Symmetric.Girth
