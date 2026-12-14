@@ -1,6 +1,8 @@
 # Strong cliques in graphs without an eight-cycle
 
-**The unconditional profile passed a fresh build. Single-core replay is in progress.**
+**PASS.** The claimed profile holds for all natural degree caps. Lean proves
+both the upper bound and attainment unconditionally. A fresh build and
+single-core kernel replay passed for all 123 modules.
 
 The input was draft PR #157 at
 `2bbab387c40d95c5a4e11f11c43cc65ce3ce3e6a`. The working branch incorporates
@@ -8,7 +10,10 @@ The input was draft PR #157 at
 `e7860f632c2d7e9d6e00d4d842ee28cc056d2753`. It also includes the subsequent
 `master` tip `1b5b27b92b65a74729239bc75202a4b1fa0a23c7` via
 `13b1bf07a90363834e64c5d483e14dcb79807deb`. Only the catalogue needed
-conflict resolution. Both the proof and preprint stayed byte-identical.
+conflict resolution. The final update from `master` at
+`17fa64c155a015b3d83be2738fa33bdbc5b71d82` was incorporated via
+`6b528c7ca620612d21543fad8cab271862c80a14`. Both the proof and preprint
+stayed byte-identical through these updates.
 
 ## Claim and scope
 
@@ -30,7 +35,8 @@ The quantity optimized is the cardinality of the unordered edge finset of `H`.
 
 The top-level statement in [Final.lean](lean/MathProofs/C8StrongClique/Final.lean)
 is `C8Profile.exact_profile (d : ℕ) : IsGreatest (sizes d) (target d)`.
-It requires both an attainable value and the unrestricted upper bound.
+Its only parameter is the degree cap. Membership in `sizes d` proves
+attainment, and the upper-bound component applies to every such pair.
 
 ## Proof map
 
@@ -111,6 +117,20 @@ C8Profile.exact_profile (d : ℕ) : IsGreatest (C8Profile.sizes d) (C8Profile.ta
 'C8Profile.special4' depends on axioms: [propext, Classical.choice, Quot.sound]
 'C8Profile.rows4_0_2637' depends on axioms: [propext, Classical.choice, Quot.sound]
 ```
+
+### Kernel replay
+
+I then ran the checker against the fresh output with the same dependency
+search path. The build and replay held the shared build lock in succession.
+
+```sh
+LEAN_NUM_THREADS=1 taskset -c 15 leanchecker --verbose MathProofs.C8StrongClique
+```
+
+The checker exited 0 on 14 December 2026 at 06:25:33 UTC. Its 123
+replayed module names exactly matched the sorted list of built modules.
+All 123 source hashes still matched after replay and the final update
+from `master`.
 
 The scoped source manifest has SHA-256
 `fa79b904dbda6436fe2161f14c3dfc8b22276b8d6ca50c5a5dc25e0b7e9c76ef`.
