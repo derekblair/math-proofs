@@ -72,7 +72,7 @@ to its 13 points are distinct by pair closure and exhaust the pencil.
 A spread therefore has exactly one line of $X_i$, since $13=10+3$.
 Throughout, a line of a subplane means its ambient extension when discussing
 outside points.
-\tagline{The proof uses an independent finite search. Page 5 specifies its interface with Lean.}
+\tagline{The proof uses an independent finite search. Pages 5--7 specify its interface with Lean.}
 
 \section{2}{The radial groups and the packets}
 The 13 secants through $O$ are the {\it radials}. Each supplies a group of
@@ -251,16 +251,115 @@ and five first fail on three. The computation in the accompanying
 logs. This completes the computer-assisted proof of Theorem 1.
 
 \sub{What Lean proves}
-The {\code TomarPencil} modules prove arc and subplane counts, singleton
-saturation, the spread table, orthogonality and the full-block implication.
-They also check all 322 supplied tables by kernel reduction and exclude
-every pencil realizing their masks. Generation and completeness of the
-catalog, including the orbit and exact-cover searches, remain external.
-The actual-plane Lean statement explicitly assumes both catalog coverage
-and the line bound of [1]. The headline has no unconditional Lean proof here.
+Lean constructs the grids, the required colorings and the four covers
+from the incidence axioms. It proves that exact-cover search retains a
+mask of each actual cover, and the kernel rejects all 322 supplied tables.
+Two computations remain external. One must connect the grids to these
+specific lists. The other must exclude the extensions in the common-line
+case. Pages 6 and 7 give the formal reductions for these two steps.
+The Lean exclusion is conditional.
 
 \sub{Reference}
 [1] T.~S.~Tomar, {\it Subplanes of order 3 and maximal arcs in projective
 planes of order 12}, Theorem A and Section 7, Hexagon 2611.00389v1.\par
 {\code https://hexagonmath.org/pdf/2611.00389v1}
+\nextpage
+
+\section{6}{A smaller census of deficit patterns}
+The formal reduction also gives an alternative starting point for an
+exhaustion. It works before any placement of edges in the three grids.
+
+\sub{Seven labels for a zero}
+Write $y(z)=(y_0(z),y_1(z),y_2(z))$. The six cross-group pairs incident
+with $z$ belong to the three packets, so the sum of its deficits is three.
+If the sum of the $p$-deficits at the ends of a cross-group pair is zero
+or greater than three, that pair must belong to $p$. Any other assignment
+would violate the endpoint bound on page 3.
+
+Suppose $y_p(z)=3$. There is no $p$-edge at $z$, so every zero outside
+its triple must have $p$-deficit zero. The entire deficit sum of nine
+then lies in that one triple. Its three vertices are unused by $p$, forcing
+a full block on the other two triples. Thus in the free case every label is
+$$
+ (1,1,1)\quad\hbox{or a permutation of}\quad(0,1,2).
+$$
+Call the first label balanced. Modulo two the product of any two distinct
+coordinates is one exactly at a balanced vertex. The parity result of
+page 3 therefore forces an even number of balanced vertices.
+
+\sub{An exhaustive list of types}
+Each column has equally many twos and zeros since its sum is nine. A
+column of ones would have odd dot product with another column. Moreover
+each vertex with a two has degree one in that packet and must join every
+two outside its triple. Thus if twos occur in two different triples,
+each of those triples has just one and the third has none. In particular
+each column has between one and three twos.
+
+There are $ {9\choose3}=84$ multisets of three labels. Give each triple
+an additive code recording the three column sums, the balanced count,
+the three counts of twos and the number of labels $(0,1,2)$. Sort the
+three codes. Retain triples of codes with column sums nine, even balanced
+count and at most one other two outside each triple containing a two in
+the same column. Indexing the last code by the missing sums and parity
+gives 188 entries. Trying the six column orders reduces this list to
+34 representatives. Lean checks both the lookup tables and coverage of
+all boards by these representatives. A representative specifies deficits
+only. Many grid placements may have that type.
+
+\sub{The remaining catalog check}
+For each type one must cover every surviving placement by some catalog
+entry, with a common assignment of bit positions and an order of the
+directions. For each direction the entry must contain all masks produced by
+the finite row search. Lean proves that this suffices for geometric
+coverage. The comparison itself and the exhaustive grid quotient on
+page 5 remain outside the kernel.
+\tagline{The 34 deficit types and the 322 charts refer to different stages of the search.}
+
+\section{7}{What a failure of the line bound entails}
+\sub{Three planes force a fourth}
+Distinct closed planes $X,Y$ in the arc have at most four points in
+common. Choose $u$ in $Y$ outside $X$. The joins from $u$ to the common
+points are distinct since $X$ is closed, and all are internal to $Y$.
+There are only four such lines through $u$.
+
+Suppose $X,Y,Z$ are three distinct closed planes containing the arc
+block $R$ of a secant $d$. The pair intersections are all $R$. Define
+$$
+ W=R\cup\bigl(K\setminus(X\cup Y\cup Z)\bigr).
+$$
+Then $W$ has 13 points and meets each plane in precisely $R$. Write
+$n_T$ for the number of points of $T$ on a given secant. Counting with
+multiplicity gives
+$$
+ n_X+n_Y+n_Z+n_W=4+3n_R.
+$$
+Each of the first three terms is one or four, so $n_W$ is congruent to
+one modulo three. It too is one or four, proving closure. The four
+affine parts obtained by deleting $R$ now partition $K\setminus R$.
+
+\sub{Five columns and 81 rows}
+Take the four affine parts as groups of nine and add the nine points of
+$d$ outside $K$ as a fifth group. A secant disjoint from $R$ meets $d$ in
+the fifth group and contains one point of each affine part. Indeed each
+closed plane supplies at least one point and the secant has just four arc
+points. Two symbols in different groups determine one such secant.
+For two affine groups a join meeting $R$ would be internal to the first
+plane, a contradiction. With one symbol on $d$ the conclusion follows
+from uniqueness of intersection. There are $9\cdot9=81$ rows, giving
+a transversal design $ {\rm TD}(5,9)$.
+
+\sub{What remains to exclude}
+The design fixes the spreads at the nine outside points of $d$. There are
+117 outside points altogether, by counting incidences on the 130 secants.
+Each remaining spread includes four lines through the four points of
+$R$ and six transversal lines. The ten blocks must partition $K$. Every
+pair of disjoint blocks must occur together exactly once across all 117
+spreads.
+
+Lean constructs this extension from a violation of the line bound.
+Excluding such extensions is a separate finite problem. The proof of
+[1, Theorem 7.6] uses a classification of 371 arrays and a SAT exclusion
+with five choices of distinguished column for each. Those classifications
+and refutations have not been formalized here.
+\tagline{Both the grid census and nonexistence of the extensions are explicit Lean hypotheses.}
 \bye

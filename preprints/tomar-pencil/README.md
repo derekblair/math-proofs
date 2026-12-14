@@ -2,7 +2,12 @@
 
 [Paper](paper.pdf) · [TeX](paper.tex) · [Lean](../../lean/MathProofs/TomarPencil/) · [Verification report](../../VERIFY-165.md)
 
-The paper gives a computer-assisted exclusion of the zero-block-free case. An independent computation uses disjoint pairs of secants and exact covers on singleton radials. For a full block it uses [Tomar's Theorem A](https://hexagonmath.org/pdf/2611.00389v1) to exclude the resulting third subplane through a line. The overall Lean status is **partial**. In particular the proof of `Catalog.verified` checks compatibility on the supplied tables. Neither their completeness nor Tomar's line bound is asserted as a Lean theorem here.
+The paper gives a computer-assisted exclusion of the zero-block-free case. An independent computation uses disjoint pairs of secants and exact covers on singleton radials. For a full block it uses [Tomar's Theorem A](https://hexagonmath.org/pdf/2611.00389v1) to exclude the resulting third subplane through a line. The overall Lean status is **partial**. Pages 6 and 7 describe two new formal reductions. The [Lean map](../../lean/docs/tomar-pencil.md) gives the theorem names and statements.
+
+* The kernel checks that 188 deficit patterns suffice and that reordering the packet columns reduces them to 34 types. These describe the deficits of zero points before grid placement. Lean proves the projected row search exhaustive and rejects the 322 supplied tables. The remaining `GridCensus` obligation is to cover all placements of those types that pass the tests and prove inclusion of their computed masks in the lists.
+* Three closed planes on one line force a fourth and a transversal design with 81 rows and five columns. Lean constructs an extension by 117 spreads. The proof that no such extension exists remains external.
+
+The independent computation below uses the orbit enumeration on page 5. The deficit classification gives a separate way to organize a formal census.
 
 ## Reproduce the independent computation
 
