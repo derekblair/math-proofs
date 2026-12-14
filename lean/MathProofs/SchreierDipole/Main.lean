@@ -1,3 +1,4 @@
+import MathProofs.SchreierDipole.Seven
 import MathProofs.SchreierDipole.OneRoot
 import MathProofs.SchreierDipole.Cyclic
 import MathProofs.SchreierDipole.RailRoot
@@ -20,9 +21,9 @@ def Headline : Prop :=
       Proper H x y → Dyadic (Edge H x y)
 
 def Outstanding (L : AddSubgroup Site) : Prop :=
-  Strip.Exact L (1,0,2) ∨ Strip.Exact L (7,2,1)
+  Strip.Exact L (1,0,2)
 
-/-- Two small markings suffice.
+/-- Only the order-two marking remains.
 Only odd, nontrivial derived actions without a smaller arm contraction are needed. -/
 def Residual : Prop :=
   ∀ (G : Type u) [Group G] [Finite G] [IsMulCommutative (commutator G)]
@@ -65,10 +66,10 @@ theorem odd_case (rest : Residual.{u}) (n : ℕ) :
         · obtain ⟨m,hm,exactness⟩ := more
           simp only [List.mem_cons,List.not_mem_nil,or_false] at hm
           rcases hm with rfl|rfl|rfl|rfl
-          · exact rest G H a b ha hb odd ab hc (.inl exactness)
+          · exact rest G H a b ha hb odd ab hc exactness
           · exact Rail.klein Rail.n0 ha odd ab exactness
           · exact Rail.cyclic Rail.n0 ha odd ab exactness
-          · exact rest G H a b ha hb odd ab hc (.inr exactness)
+          · exact Double.seven ha odd ab exactness
 
 /-- In the finite case first project through the 2-primary derived subgroup,
 then divide it out. A projected parallel pair is handled by the lift itself. -/
