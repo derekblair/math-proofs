@@ -3,7 +3,8 @@ import MathProofs.SchreierDipole.RailCheck
 /-! The opposite-face comparison, with expanded interior points for
 every path from the cyclic-four chart. -/
 namespace SchreierDipole.Rail
-open Affine
+open Affine (Step step_of_word)
+open Deduction
 set_option maxRecDepth 4096
 set_option maxHeartbeats 4000000
 

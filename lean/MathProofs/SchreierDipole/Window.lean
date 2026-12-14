@@ -6,11 +6,12 @@ The offset indices start at 96 to allow twelve inverse translates. -/
 namespace SchreierDipole.Affine
 
 inductive Shape where
-  | line | rise | band | rail
+  | line | rise | band | rail | slit
 
 namespace Shape
 
 def allowed : Shape → Bool → ℕ → Bool
+  | slit, _, i => i < 2
   | rail, _, i => i < 4
   | line, _, i => i < 3
   | rise, false, i => i < 5
@@ -22,6 +23,7 @@ def horizontal : Shape → ℕ → ℕ
   | _, i => i+1
 
 def east : Shape → ℕ → Bool
+  | slit, i => i == 0
   | rail, i => i < 2
   | band, i => i != 2
   | _, _ => true
@@ -31,6 +33,7 @@ def dark : Shape → ℕ → Bool
   | _, _ => false
 
 def lamps : Shape → ℕ
+  | slit => 2
   | rail => 4
   | line => 3
   | rise => 4
@@ -38,6 +41,7 @@ def lamps : Shape → ℕ
 
 def dest : Shape → ℕ → ℕ
   | rail, i => if i % 2 == 0 then i+1 else i-1
+  | slit, i => i
   | line, i => i
   | rise, i => i+2
   | band, i => if i < 3 then i+3 else i-3
@@ -48,6 +52,7 @@ def twist : Shape → ℕ → Bool
   | _, _ => true
 
 def targets : Shape → List Row
+  | slit => [⟨[0],[]⟩,⟨[1],[]⟩,⟨[0,0],[1]⟩,⟨[1,1],[0]⟩]
   | rail => [⟨[0],[]⟩,⟨[2,3],[]⟩]
   | line => [⟨[0],[]⟩,⟨[1],[]⟩,⟨[2],[]⟩]
   | rise => [⟨[0,2],[1]⟩,⟨[1,3],[2]⟩,⟨[0],[]⟩,⟨[1],[]⟩,⟨[2],[]⟩,⟨[3],[]⟩]

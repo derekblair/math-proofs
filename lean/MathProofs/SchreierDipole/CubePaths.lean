@@ -13,21 +13,7 @@ theorem simple (l : List (Place F)) (n : ℕ)
     (bound : ∀ p ∈ l, p.1.2 < 4)
     (hn : l.Nodup) (hk : 2 ≤ n) (hl : l.length = 2^n)
     {x : Vertex S} (hw : Walk E x (l.map (realize w)) x) : Dyadic E := by
-  refine ⟨n,hk,x,_,hw,?_,by simpa using hl⟩
-  clear hw hl
-  induction l with
-  | nil => simp
-  | cons p l ih =>
-    rw [List.map_cons,List.nodup_cons]
-    rw [List.nodup_cons] at hn
-    rw [List.forall_mem_cons] at bound
-    refine ⟨?_,ih bound.2 hn.2⟩
-    intro m
-    obtain ⟨q,hq,e⟩ := List.mem_map.mp m
-    obtain ⟨hb,he⟩ := Prod.mk.inj e.symm
-    obtain ⟨hi,ha⟩ := w.sep (b := p.1.1) (decide_eq_true bound.1)
-      (decide_eq_true (bound.2 q hq)) he
-    exact hn.1 ((show q = p from (Prod.ext (Prod.ext hb hi) ha).symm) ▸ hq)
+  exact simple_cycle w l n (fun a ha => decide_eq_true (bound a ha)) hn hk hl hw
 
 theorem cube (u c : F) (hu : u ≠ 0)
     (x0 : ∀ a, E (false,w.site 0 a) (true,w.site 1 (a+u)))

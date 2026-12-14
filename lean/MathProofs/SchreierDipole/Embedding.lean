@@ -14,6 +14,7 @@ def loc : Shape → ℕ → Site
 
 def period : Shape → Site
   | .rail => 0
+  | .slit => (0,1)
   | .line => (0,1)
   | .rise => (-2,1)
   | .band => (0,2)
@@ -49,7 +50,7 @@ theorem vertical (d : Shape) (hd : d ≠ .rail) (i : ℕ) (hi : i < d.lamps) (h 
   congr 1
   group
 
-theorem embedded (d : Shape) (hd : d ≠ .rail) (proof : Reject.{u} d [])
+theorem embedded (d : Shape) (hd : d ≠ .rail ∧ d ≠ .slit) (proof : Reject.{u} d [])
     (hp : period d ∈ periods H x y) (sep : Separated (periods H x y) d)
     (proper : d = .line → Proper H x y) : Dyadic (Edge H x y) := by
   obtain ⟨h,hh⟩ := representative H x y hp
@@ -59,7 +60,7 @@ theorem embedded (d : Shape) (hd : d ≠ .rail) (proof : Reject.{u} d [])
       s (d.dest i) ((if d.twist i then T a else a) + c) := by
     intro i
     by_cases hi : i < d.lamps
-    · obtain ⟨c,hc⟩ := vertical H x y d hd i hi h hh
+    · obtain ⟨c,hc⟩ := vertical H x y d hd.1 i hi h hh
       exact ⟨c,fun a _ => hc a⟩
     · exact ⟨0,fun _ h' => (hi h').elim⟩
   let c i := (choose i).choose
@@ -72,7 +73,7 @@ theorem embedded (d : Shape) (hd : d ≠ .rail) (proof : Reject.{u} d [])
   have w : Window (Edge H x y) d v := by
     refine ⟨s,?_,edge_symm H x y,fun _ _ => Or.inl rfl,?_,
       fun i a hi => Or.inr (Or.inr (by
-        have h0 : d.dark i = false := by cases d <;> first | rfl | contradiction
+        have h0 : d.dark i = false := by have := hd.1; cases d <;> first | rfl | contradiction
         rw [h0]
         exact move_y i a hi))⟩
     · intro b i j a t hi hj eq
@@ -85,8 +86,10 @@ theorem embedded (d : Shape) (hd : d ≠ .rail) (proof : Reject.{u} d [])
       right
       left
       obtain ⟨a,rfl⟩ := coord_surj H a
-      simp only [s,sheet_coord,move_coset,horizontal d hd i he,mul_assoc,east_rep]
+      simp only [s,sheet_coord,move_coset,horizontal d hd.1 i he,mul_assoc,east_rep]
+  obtain ⟨hr,hs⟩ := hd
   cases d with
+  | slit => contradiction
   | rail => contradiction
   | rise => exact rise w proof
   | band => exact band w proof

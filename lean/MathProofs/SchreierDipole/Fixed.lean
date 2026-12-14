@@ -41,6 +41,26 @@ abbrev Place (F : Type u) := (Bool × ℕ) × F
 def realize (w : Window E d v) (p : Place F) : Vertex S :=
   (p.1.1,w.site p.1.2 p.2)
 
+theorem simple_cycle (w : Window E d v) (l : List (Place F)) (n : ℕ)
+    (bound : ∀ p ∈ l, d.allowed p.1.1 p.1.2)
+    (hn : l.Nodup) (hk : 2 ≤ n) (hl : l.length = 2^n)
+    {x : Vertex S} (hw : Walk E x (l.map (realize w)) x) : Dyadic E := by
+  refine ⟨n,hk,x,_,hw,?_,by simpa using hl⟩
+  clear hw hl
+  induction l with
+  | nil => simp
+  | cons p l ih =>
+    rw [List.map_cons,List.nodup_cons]
+    rw [List.nodup_cons] at hn
+    rw [List.forall_mem_cons] at bound
+    refine ⟨?_,ih bound.2 hn.2⟩
+    intro m
+    obtain ⟨q,hq,e⟩ := List.mem_map.mp m
+    obtain ⟨hb,he⟩ := Prod.mk.inj e.symm
+    obtain ⟨hi,ha⟩ := w.sep (b := p.1.1) bound.1
+      (by rw [hb]; exact bound.2 q hq) he
+    exact hn.1 ((show q = p from (Prod.ext (Prod.ext hb hi) ha).symm) ▸ hq)
+
 theorem cycle (w : Window E d v) (l : List (Place F)) (n : ℕ)
     (ha : ∀ p ∈ l, d.allowed p.1.1 p.1.2)
     (hn : (l.map Prod.fst).Nodup) (hk : 2 ≤ n) (hl : l.length = 2^n)
