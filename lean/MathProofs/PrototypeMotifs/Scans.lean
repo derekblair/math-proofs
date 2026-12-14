@@ -1,4 +1,6 @@
 import MathProofs.PrototypeMotifs.Recovery
+import Mathlib.Algebra.BigOperators.Ring.Finset
+import Mathlib.Algebra.Group.Action.Defs
 
 /-! Raw-list charges. The length test can discard a long second list
 without reading it. The packing pass and the assignment pass are both
