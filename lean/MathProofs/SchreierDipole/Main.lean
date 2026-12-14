@@ -1,4 +1,6 @@
 import MathProofs.SchreierDipole.OneRoot
+import MathProofs.SchreierDipole.Cyclic
+import MathProofs.SchreierDipole.RailRoot
 import MathProofs.SchreierDipole.Odd
 import MathProofs.SchreierDipole.Two
 import MathProofs.SchreierDipole.Cases
@@ -17,13 +19,16 @@ def Headline : Prop :=
     [Finite (Coset H)] (x y : G), Subgroup.closure ({x,y} : Set G) = ⊤ →
       Proper H x y → Dyadic (Edge H x y)
 
-/-- Four small markings suffice.
+def Outstanding (L : AddSubgroup Site) : Prop :=
+  Strip.Exact L (1,0,2) ∨ Strip.Exact L (7,2,1)
+
+/-- Two small markings suffice.
 Only odd, nontrivial derived actions without a smaller arm contraction are needed. -/
 def Residual : Prop :=
   ∀ (G : Type u) [Group G] [Finite G] [IsMulCommutative (commutator G)]
     (H : Subgroup G) (x y : G), Subgroup.closure ({x,y} : Set G) = ⊤ →
       Proper H x y → ¬2 ∣ Nat.card (commutator G) → ¬commutator G ≤ H → ¬Contractible H x y →
-      Strip.FinalCases (periods H x y) → Dyadic (Edge H x y)
+      Outstanding (periods H x y) → Dyadic (Edge H x y)
 
 theorem odd_case (rest : Residual.{u}) (n : ℕ) :
     ∀ (G : Type u) [Group G] [Finite G] [IsMulCommutative (commutator G)]
@@ -57,7 +62,13 @@ theorem odd_case (rest : Residual.{u}) (n : ℕ) :
       · exact done
       · rcases Strip.drop_one last with one | more
         · exact One.one_site H a b One.Data.solved ha hb odd one
-        · exact rest G H a b ha hb odd ab hc more
+        · obtain ⟨m,hm,exactness⟩ := more
+          simp only [List.mem_cons,List.not_mem_nil,or_false] at hm
+          rcases hm with rfl|rfl|rfl|rfl
+          · exact rest G H a b ha hb odd ab hc (.inl exactness)
+          · exact Rail.klein Rail.n0 ha odd ab exactness
+          · exact Rail.cyclic Rail.n0 ha odd ab exactness
+          · exact rest G H a b ha hb odd ab hc (.inr exactness)
 
 /-- In the finite case first project through the 2-primary derived subgroup,
 then divide it out. A projected parallel pair is handled by the lift itself. -/
