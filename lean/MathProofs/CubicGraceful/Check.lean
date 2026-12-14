@@ -78,14 +78,19 @@ theorem accepts_sound [DecidableRel G.Adj] (hc : Cubic G) {L : List ℕ}
 
 def AtOrder (n : ℕ) : Prop := ∀ G : SimpleGraph (Fin n), G.Connected → Cubic G → Graceful G
 
-theorem of_batch (labels : List (List ℕ)) (h : batch (enumerate n n) labels = true) :
+def Checked (ps : List (Table n)) : Prop := ∀ p ∈ ps, ∃ L, accepts p L = true
+
+theorem of_checked (h : Checked (enumerate n n)) :
     AtOrder n := by
   classical
   intro G conn hc
   obtain ⟨H,⟨iso⟩,ho⟩ := normalize G
   have ch := Cubic.of_iso iso hc
   have hh := enumerate_complete ch (iso.connected_iff.mpr conn) ho
-  obtain ⟨_,valid⟩ := batch_entry h hh
+  obtain ⟨_,valid⟩ := h _ hh
   exact Graceful.of_iso iso.symm (accepts_sound ch valid)
+
+theorem of_batch (labels : List (List ℕ)) (h : batch (enumerate n n) labels = true) :
+    AtOrder n := of_checked (fun _ hp => batch_entry h hp)
 
 end CubicGraceful

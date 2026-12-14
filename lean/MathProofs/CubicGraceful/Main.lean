@@ -1,5 +1,6 @@
 import MathProofs.CubicGraceful.Decode
 import MathProofs.CubicGraceful.Small
+import MathProofs.CubicGraceful.Twelve
 
 /-! The theorem boundary for the connected cubic census. -/
 namespace CubicGraceful
@@ -49,9 +50,21 @@ theorem of_atOrder (conn : G.Connected) (hc : Cubic G) (h : AtOrder (Nat.card V)
 theorem through10 (conn : G.Connected) (hc : Cubic G) (bound : Nat.card V ≤ 10) :
     Graceful G := of_atOrder conn hc (small _ bound)
 
-/-- The five inputs here remain external computations. -/
+theorem through12 (conn : G.Connected) (hc : Cubic G) (bound : Nat.card V ≤ 12) :
+    Graceful G := by
+  by_cases h : Nat.card V ≤ 10
+  · exact through10 conn hc h
+  apply of_atOrder conn hc
+  generalize hn : Nat.card V = n at *
+  intro H con cub
+  have := degree_count cub
+  have eq : n = 12 := by omega
+  clear hn
+  subst n
+  exact order12 H con cub
+
+/-- The four inputs here remain external computations. -/
 theorem through20_of_censuses
-    (h12 : Census 12 85 11543439600)
     (h14 : Census 14 509 19491385914000)
     (h16 : Census 16 4060 50233275604512000)
     (h18 : Census 18 41301 187663723374359232000)
@@ -65,7 +78,7 @@ theorem through20_of_censuses
   have := degree_count cub
   have cases : n = 12 ∨ n = 14 ∨ n = 16 ∨ n = 18 ∨ n = 20 := by omega
   rcases cases with rfl | rfl | rfl | rfl | rfl
-  · exact h12.atOrder H con cub
+  · exact order12 H con cub
   · exact h14.atOrder H con cub
   · exact h16.atOrder H con cub
   · exact h18.atOrder H con cub
