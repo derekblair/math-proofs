@@ -570,7 +570,6 @@ class Search {
     int v = pop(live);
     map<int,Swaps> witnesses;
     Mask others = alternatives(s,u,v,live,&witnesses);
-    if (mode != Mode::General || !witnesses.empty()) ++orbits;
     permutations += witnesses.size();
     ++branches;
     skipped += count(others);
@@ -586,6 +585,7 @@ class Search {
     }
     bool simple = mode == Mode::General && witnesses.empty();
     bool single = local(mode) && !others;
+    if (!simple && !single) ++orbits;
     string op = single ? "(.pick " : simple ? "(.branch " : "(.orbit ";
     string rest = simple ? indices(others) : moves(v,others,witnesses);
     int cost = 2 + int(witnesses.size())*6 + (mode != Mode::General ? 3*count(others) : 0);

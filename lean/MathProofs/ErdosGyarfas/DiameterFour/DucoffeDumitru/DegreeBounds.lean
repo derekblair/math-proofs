@@ -1,15 +1,12 @@
-import MathProofs.ErdosGyarfas.DiameterFour.DucoffeDumitru.Symmetric.Coverage
+import MathProofs.ErdosGyarfas.DiameterFour.DucoffeDumitru.Symmetric.Girth.Orders38
 import MathProofs.ErdosGyarfas.DiameterFour.DucoffeDumitru.Symmetric.Orders33.All
 import MathProofs.ErdosGyarfas.DiameterFour.DucoffeDumitru.Symmetric.Orders34.All
 import MathProofs.ErdosGyarfas.DiameterFour.DucoffeDumitru.Symmetric.Orders36.All
-import MathProofs.ErdosGyarfas.DiameterFour.DucoffeDumitru.Symmetric.Orders38.All
-import MathProofs.ErdosGyarfas.DiameterFour.DucoffeDumitru.Symmetric.Orders40.All
 
 /-!
-# General coverage through 33, with higher maximum degrees through 40
+# All degrees through 38 and maximum degrees at least ten through 40
 
-At each smaller order we can reuse every result for higher degrees.
-At 33 the last four degree cases complete the general coverage.
+The earlier degree intervals are retained as consequences of the new bound.
 -/
 
 namespace MathProofs.ErdosGyarfas.DiameterFour.DucoffeDumitru
@@ -19,26 +16,21 @@ open MathProofs.ErdosGyarfas.DiameterFour.DucoffeDumitru.Symmetric
 
 universe u
 
-theorem covered40 : CoveredFrom 40 10 := Orders40.covered
-theorem covered38 : CoveredFrom 38 9 := covered40.extend (by decide) Orders38.covered
-theorem covered36 : CoveredFrom 36 8 := covered38.extend (by decide) Orders36.covered
-theorem covered34 : CoveredFrom 34 7 := covered36.extend (by decide) Orders34.covered
-theorem covered33 : Covered 33 := covered34.extend (by decide) Orders33.covered
+theorem covered36 : CoveredFrom 36 8 :=
+  fun D t hd ht hb => general38.mono (by decide) D t (by omega) ht hb
 
-/-- First maximum degree excluded by the additional searches for orders up to 40. -/
-def degreeCutoff (n : ℕ) : ℕ :=
-  if n ≤ 33 then 3 else if n ≤ 34 then 7 else if n ≤ 36 then 8 else if n ≤ 38 then 9 else 10
+theorem covered34 : CoveredFrom 34 7 :=
+  fun D t hd ht hb => general38.mono (by decide) D t (by omega) ht hb
+
+theorem covered33 : Covered 33 := general38.mono (by decide)
+
+/-- First excluded maximum degree for orders up to 40. -/
+def degreeCutoff (n : ℕ) : ℕ := if n ≤ 38 then 3 else 10
 
 theorem covered_of_le_40 {n : ℕ} (hn : n ≤ 40) : CoveredFrom n (degreeCutoff n) := by
   unfold degreeCutoff
   split
-  · exact covered33.mono (by omega)
-  split
-  · exact covered34.mono (by omega)
-  split
-  · exact covered36.mono (by omega)
-  split
-  · exact covered38.mono (by omega)
+  · exact general38.mono (by omega)
   · exact covered40.mono hn
 
 theorem IsMinCounterexample.maxDegree_lt_cutoff {V : Type u} [Fintype V]

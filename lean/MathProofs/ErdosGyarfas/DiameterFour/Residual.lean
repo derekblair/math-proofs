@@ -18,7 +18,7 @@ import MathProofs.ErdosGyarfas.DiameterFour.SingleHub40
 import MathProofs.ErdosGyarfas.DiameterFour.SingleHub39
 
 /-!
-# All finite-order gap cases discharged unconditionally, plus S ≤ 38, M ≤ 39, and all orders through 33 (PR #140)
+# All finite-order gap cases discharged unconditionally, plus S ≤ 38, M ≤ 39, and all orders through 38 (PR #140)
 
 The dossier settles each gap proposition of `Statements` by written proofs at its top orders and
 by exact C++17 enumeration below them. All written proofs (`SingleHubFar`, `TwoHubs`,
@@ -45,10 +45,9 @@ Royle's theorem `n ≤ 15` (`Royle15`).
 `SingleHubGap` (`singleHubGap`), `TwoDegreeFourGap` (`twoDegreeFourGap`), and `MixedHubGap`
 (`mixedHubGap`) — together with the order-`> 40` part of `TwoDegreeFourAdjacent`
 (`TwoDegreeFourAdj`) are proved unconditionally in Lean, eliminating `DucoffeDumitruCubic48`
-completely. The general theorem `DucoffeDumitru.hasDyadicCycle_of_le_33` leaves
-`DucoffeDumitruMin 33 38` for S, `DucoffeDumitruMin 33 39` for M and
-`DucoffeDumitruMin 33 40` for T and the joint conclusion. `allThreeTheorems_of_tableOne33`
-requires a refutation of either E₁ or E₂ at each order from 34 to 40.
+completely. The general theorem `DucoffeDumitru.hasDyadicCycle_of_le_38` proves the small
+orders needed for S. In the general reduction only orders 39 and 40 remain for the joint
+conclusion. `TwoHubTheorems` also proves T and M directly using their degree profiles.
 `singleHub_of_degree_ge_nine` settles all orders at hub degrees at least nine.
 -/
 
@@ -893,8 +892,8 @@ theorem singleHub_of_degree_ge_nine {V : Type u} [Fintype V] {G : SimpleGraph V}
     (hcub : ∀ v, v ≠ h → G.degree v = 3) : HasDyadicCycle G := by
   by_cases hn : Fintype.card V ≤ 38
   · apply DucoffeDumitru.hasDyadicCycle_of_large_hub (h := h) hcub (by omega)
-    unfold DucoffeDumitru.degreeCutoff
-    split_ifs <;> omega
+    rw [DucoffeDumitru.degreeCutoff, ite_eq_left hn]
+    omega
   exact hasDyadicCycle_of_four_or_eight
     (singleHub_four_or_eight_of_gt_38 hdiam (h := h) (by omega) hcub (by omega))
 

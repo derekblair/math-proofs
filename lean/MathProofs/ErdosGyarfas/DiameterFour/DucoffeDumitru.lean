@@ -8,6 +8,7 @@ import MathProofs.ErdosGyarfas.DiameterFour.DucoffeDumitru.Royle15
 import MathProofs.ErdosGyarfas.DiameterFour.DucoffeDumitru.Orders17
 import MathProofs.ErdosGyarfas.DiameterFour.DucoffeDumitru.Orders26
 import MathProofs.ErdosGyarfas.DiameterFour.DucoffeDumitru.Orders33
+import MathProofs.ErdosGyarfas.DiameterFour.DucoffeDumitru.Orders38
 import MathProofs.ErdosGyarfas.DiameterFour.DucoffeDumitru.DegreeBounds
 import MathProofs.ErdosGyarfas.DiameterFour.DucoffeDumitru.BoundedSearch
 
@@ -16,7 +17,7 @@ import MathProofs.ErdosGyarfas.DiameterFour.DucoffeDumitru.BoundedSearch
 
 Umbrella module assembling the complete formalization of Sections 2–4 of Ducoffe–Dumitru,
 *Towards a more structured search for Erdős–Gyárfás counter-examples*, arXiv:2609.28594v1,
-together with the proof through order 33 and the Section 5 reduction.
+together with the proof through order 38 and the Section 5 reduction.
 
 * **Section 2 (`Connectivity.lean`):** Lemma 2.1 (`edge_in_dyadic_plus_one_cycle`),
   Corollary 2.2 (`connected`, `not_isBridge`, `isEdgeConnected_two`),
@@ -34,13 +35,15 @@ together with the proof through order 33 and the Section 5 reduction.
   (`hasDyadicCycle_of_le_15`, `IsMinCounterexample.sixteen_le_card`);
 * **Orders 16 and 17** (`Orders17.lean`) use `Cert16` to include 16-cycles.
 * **Section 5** (`Section5.lean`) proves the reduction to semantic SMS zero-counts.
-* **Orders through 33** (`Orders33.lean`) follow from checked permutations, path covers
-  and isolated padding. `Orders26` shares the larger certificates. `DegreeBounds` gives
-  stronger maximum-degree restrictions through order 40. Only the Table 1 rows at orders
-  34 through 40 remain hypotheses in `theorem51_part1_of_sms33`.
-* **Exact residual reduction:** `DucoffeDumitruMin lo hi` asserts that no lexicographically minimal
-  Erdős–Gyárfás counterexample exists on `Fin n` for `lo < n ≤ hi`. In particular,
-  `ducoffeDumitruOrder40_of_min33` requires only `DucoffeDumitruMin 33 40`.
+* **Orders through 38** (`Orders38.lean`) follow from maximum-degree exclusions
+  and a split by triangle type and shortest cycle. `Symmetric.Girth` proves
+  coverage using relabelling and isolated padding. The previous degree and
+  single-hub roots follow by restriction to the support.
+* **The remaining orders of Theorem 5.1(1)** are 39 and 40. At both orders a minimal
+  counterexample would have maximum degree at most nine. `DucoffeDumitruMin lo hi`
+  excludes such minimal counterexamples on `Fin n` for `lo < n ≤ hi`, with no
+  degree restriction. `ducoffeDumitruOrder40_of_min38` requires only
+  `DucoffeDumitruMin 38 40`.
 -/
 
 namespace MathProofs.ErdosGyarfas.DiameterFour
@@ -260,6 +263,64 @@ theorem ducoffeDumitruMin_33_of_bounded {hi : ℕ} (hhi : hi ≤ 40)
   have hd := hG.maxDegree_lt_cutoff (by rw [Fintype.card_fin]; omega)
   rw [Fintype.card_fin] at hd
   exact h n hn hl G hd hG.isReduced
+
+/-! ### The order-38 exclusion and the two remaining orders of Theorem 5.1(1) -/
+
+theorem ducoffeDumitruMin_15_38 : DucoffeDumitruMin 15 38 := by
+  intro n _ hn G _ hG
+  have h39 := hG.thirtynine_le_card
+  rw [Fintype.card_fin] at h39
+  omega
+
+theorem ducoffeDumitruMin_33_38 : DucoffeDumitruMin 33 38 :=
+  fun n hn hl G _ => ducoffeDumitruMin_15_38 n (by omega) hl G
+
+theorem ducoffeDumitruMin_15_of_38 {hi : ℕ} (h : DucoffeDumitruMin 38 hi) :
+    DucoffeDumitruMin 15 hi := by
+  intro n h15 hhi G _
+  by_cases hn : 38 < n
+  · exact h n hn hhi G
+  · exact ducoffeDumitruMin_15_38 n h15 (by omega) G
+
+theorem ducoffeDumitruOrder40_of_min38 (h : DucoffeDumitruMin 38 40) :
+    DucoffeDumitruOrder40 :=
+  ducoffeDumitruOrder40_of_min15 (ducoffeDumitruMin_15_of_38 h)
+
+/-- The choice of encoding may be made separately at 39 and 40. -/
+theorem theorem51_part1_of_sms38
+    (h : ∀ n, 38 < n → n ≤ 40 →
+      SMSRefuted n (fun G _ => SatE1 G) ∨ SMSRefuted n (fun G _ => SatE2 G)) :
+    DucoffeDumitruOrder40.{u} := by
+  apply theorem51_part1_of_sms33
+  intro n hn hl
+  by_cases h38 : n ≤ 38
+  · exact Or.inl (smsRefuted_E1_of_le_38 (by omega) h38)
+  · exact h n (by omega) hl
+
+open TableOne in
+theorem theorem51_part1_of_tableOne38
+    (h : ∀ n, 38 < n → n ≤ 40 → Refutation (e1 n) ∨ Refutation (e2 n)) :
+    DucoffeDumitruOrder40.{u} :=
+  theorem51_part1_of_sms38 fun n hn hl =>
+    (h n hn hl).imp refutation_e1.mp (refutation_e2 (by omega)).mp
+
+open Gate TableOne in
+/-- At each order we may limit the search to graphs of maximum degree at most nine. -/
+theorem theorem51_part1_of_boundedTableOne38
+    (h : ∀ n, 38 < n → n ≤ 40 →
+      Refutation (both (e1 n) (below n)) ∨ Refutation (both (e2 n) (below n))) :
+    DucoffeDumitruOrder40.{u} :=
+  theorem51_part1_of_tableOne38 fun n hn hl =>
+    (h n hn hl).imp (split_e1 hl).2.mp (split_e2 (by omega) hl).2.mp
+
+/-- In the two outstanding rows only maximum degrees at most nine remain. -/
+theorem theorem51_part1_of_bounded38
+    (h : ∀ n, 38 < n → n ≤ 40 → ∀ (G : SimpleGraph (Fin n)) [DecidableRel G.Adj],
+      G.maxDegree ≤ 9 → ¬IsReducedMinCounterexample G) : DucoffeDumitruOrder40.{u} := by
+  apply ducoffeDumitruOrder40_of_min38
+  intro n hn hl G _ hG
+  have hd := covered40.maxDegree_lt hG (by simpa)
+  exact h n hn hl G (by omega) hG.isReduced
 
 end DucoffeDumitru
 
