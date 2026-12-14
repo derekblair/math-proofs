@@ -1437,10 +1437,9 @@ theorem eightCut_complement_implies_other_side (G : SimpleGraph V) (X : Finset V
     exact mem_sdiff.mpr ⟨perfMatch8_pairs_subset_allPairs8 M he,
       fun hmY => Finset.disjoint_left.mp hdisj (hMX he) hmY⟩
 
-/-- Extract the parity data and the actual left shore in canonical port order.
-The last implication transports the optional matching restriction on the right.
-Keeping it separate lets short shores use the same reduction without assuming it. -/
-theorem eightCut_to_parity_data (G : SimpleGraph V) (hreg : IsFourRegularSimple G)
+/-- Keep the provenance of both 2+2 split tables. This permits comparing
+different completions on the same internal edge sets. -/
+theorem eightCut_to_realized_data (G : SimpleGraph V) (hreg : IsFourRegularSimple G)
     (R B_X B_Y : Finset (Sym2 V)) (X : Finset V)
     (hR : IsHamiltonCycleEdges G R)
     (hBX : IsCycleOn G X B_X) (hBY : IsCycleOn G Xᶜ B_Y)
@@ -1452,11 +1451,16 @@ theorem eightCut_to_parity_data (G : SimpleGraph V) (hreg : IsFourRegularSimple 
     (hno4 : ∀ H : Finset (Sym2 V), IsHamiltonCycleEdges G H → (H ∩ cutEdges G X).card ≠ 4) :
     let GX := sideMultigraph G X (internalEdges G X) (Subset.refl _)
       ⟨Classical.choose hBX.1, Classical.choose_spec hBX.1⟩
+    let GY := sideMultigraph G Xᶜ (internalEdges G Xᶜ) (Subset.refl _)
+      ⟨Classical.choose hBY.1, Classical.choose_spec hBY.1⟩
     ∃ (m : EightCutParityData) (p : Fin 8 → {v : V // v ∈ X}) (S : Finset {e // e ∈ internalEdges G X}),
       GX.IsPathCover (m := 4) p P_canon8 S ∧ GX.IsHamiltonCycle Sᶜ ∧
       (∀ a b, HasSingletonSupport GX p a b → s(a, b) ∈ m.supX) ∧
       (∀ ι μ, HasTwoCoverSupport GX p ι μ → m.twoCovX ι μ = true) ∧
-      (¬ HasPerfMatch8 (otherSideSingletonSupportGraph G X hBY.1 eCut) → ¬ HasPerfMatch8 m.supY) := by
+      (¬ HasPerfMatch8 (otherSideSingletonSupportGraph G X hBY.1 eCut) → ¬ HasPerfMatch8 m.supY) ∧
+      m.yX = extTwoTwoParity GX p ∧
+      ∃ q : Fin 8 → {v : V // v ∈ Xᶜ}, m.yY = extTwoTwoParity GY q ∧
+        ∀ ι μ, HasTwoCoverSupport GY q ι μ → m.twoCovY ι μ = true := by
   obtain ⟨_, hcut_subR, hdegX4, hdegY4, hsdiffX, hsdiffY⟩ :=
     twoCycle_decomp_edges G hreg hR hBX hBY hdisjX hdisjY
   let vX : {v : V // v ∈ X} := ⟨Classical.choose hBX.1, Classical.choose_spec hBX.1⟩
@@ -1840,7 +1844,7 @@ theorem eightCut_to_parity_data (G : SimpleGraph V) (hreg : IsFourRegularSimple 
       obtain ⟨H, hH, h4⟩ := eightCut_fourCrossing_splice G X hBX.1 hBY.1 eCut ι0 hne hX0 hY0
       exact hno4 H hH h4
   }
-  refine ⟨m, pX, R_X, hRX_cov, hRXc_ham, ?_, ?_, ?_⟩
+  refine ⟨m, pX, R_X, hRX_cov, hRXc_ham, ?_, ?_, ?_, rfl, pY, rfl, fun _ _ hs => decide_eq_true hs⟩
   · intro a b hs
     exact mem_filter.mpr ⟨mem_filter.mpr ⟨mem_univ _, fun hd =>
       hs.1 (Sym2.mk_isDiag_iff.mp hd)⟩, a, b, rfl, hs⟩
@@ -1860,6 +1864,30 @@ theorem eightCut_to_parity_data (G : SimpleGraph V) (hreg : IsFourRegularSimple 
       apply Sym2.map.injective σ.injective
       rw [hEq]; simp [PerfMatch.permute]
     exact hEq' ▸ he0
+
+/-- Extract the parity data and the actual left shore in canonical port order.
+The last implication transports the optional matching restriction on the right.
+Keeping it separate lets short shores use the same reduction without assuming it. -/
+theorem eightCut_to_parity_data (G : SimpleGraph V) (hreg : IsFourRegularSimple G)
+    (R B_X B_Y : Finset (Sym2 V)) (X : Finset V)
+    (hR : IsHamiltonCycleEdges G R)
+    (hBX : IsCycleOn G X B_X) (hBY : IsCycleOn G Xᶜ B_Y)
+    (hdisjX : Disjoint R B_X) (hdisjY : Disjoint R B_Y)
+    (eCut : Fin 8 ≃ {e : Sym2 V // e ∈ cutEdges G X})
+    (hnoAll8 : ∀ R' : Finset (Sym2 V), IsHamiltonCycleEdges G R' →
+      R' ∩ cutEdges G X = cutEdges G X → R' = R)
+    (hno2 : ∀ H : Finset (Sym2 V), IsHamiltonCycleEdges G H → (H ∩ cutEdges G X).card ≠ 2)
+    (hno4 : ∀ H : Finset (Sym2 V), IsHamiltonCycleEdges G H → (H ∩ cutEdges G X).card ≠ 4) :
+    let GX := sideMultigraph G X (internalEdges G X) (Subset.refl _)
+      ⟨Classical.choose hBX.1, Classical.choose_spec hBX.1⟩
+    ∃ (m : EightCutParityData) (p : Fin 8 → {v : V // v ∈ X}) (S : Finset {e // e ∈ internalEdges G X}),
+      GX.IsPathCover (m := 4) p P_canon8 S ∧ GX.IsHamiltonCycle Sᶜ ∧
+      (∀ a b, HasSingletonSupport GX p a b → s(a, b) ∈ m.supX) ∧
+      (∀ ι μ, HasTwoCoverSupport GX p ι μ → m.twoCovX ι μ = true) ∧
+      (¬ HasPerfMatch8 (otherSideSingletonSupportGraph G X hBY.1 eCut) → ¬ HasPerfMatch8 m.supY) := by
+  obtain ⟨m, p, S, ha, hb, hc, hd, he, _⟩ :=
+    eightCut_to_realized_data G hreg R B_X B_Y X hR hBX hBY hdisjX hdisjY eCut hnoAll8 hno2 hno4
+  exact ⟨m, p, S, ha, hb, hc, hd, he⟩
 
 /-- Specialize the common reduction to a matching obstruction on the right. -/
 private lemma eightCut_parity_model_from_sideY (G : SimpleGraph V) (hreg : IsFourRegularSimple G)
