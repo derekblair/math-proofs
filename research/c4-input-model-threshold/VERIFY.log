@@ -1,0 +1,5 @@
+p 2 vertices 14 edges 21 ordered switches 168
+p 3 vertices 26 edges 52 ordered switches 1404
+p 5 vertices 62 edges 186 ordered switches 23250
+p 7 vertices 114 edges 456 ordered switches 156408
+PASS exact C4-free incidence, regular switch counts and witness survival
