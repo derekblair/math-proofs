@@ -1,5 +1,9 @@
 # Verification of PR #167 · Consecutive powerful numbers
 
+**Full-range build pending.** The [new regional cover](lean/MathProofs/Erdos366/Cover.lean) targets all $10^{27}$, including the previous residual cases. Its 281 regions include 290,498 independent box reductions and the pure-cube case. The [new proof terms](lean/MathProofs/Erdos366/Extended.lean) use this cover to derive the value of the original Boolean. An independent count of their intervals gives 3,626,664,451 noncube candidates through the cutoff. The fresh kernel build and audit of these changes are pending.
+
+## Last completed verification at fca57aecb
+
 **PARTIAL.** Lean proves the inclusive directional exclusion through $10^{23}$ and excludes every 3-full perfect-power successor through $10^{27}$. The theorem `Erdos366.sweep27_iff_remaining` identifies the outstanding proposition exactly. It concerns $10^{23}<n<10^{27}$ with $n+1$ a 3-full integer that is not a perfect power. Independent arithmetic counts **3,448,898,007** such candidates. The external replay finds zero hits over the full range. The result at the full bound remains conditional in Lean. The [Pell census](#the-pell-count-correction) has **1,875** relevant inputs. The larger cache size of 2,322 includes preliminary checks.
 
 [Paper](preprints/erdos366/paper.pdf) · [TeX](preprints/erdos366/paper.tex) · [Lean](lean/MathProofs/Erdos366/Main.lean) · [Proof map](lean/docs/erdos366.md) · [Independent arithmetic](preprints/erdos366/checks/)
