@@ -12,7 +12,7 @@
 \font\label=cmssbx10 at 9pt
 \font\meta=cmss10 at 9pt
 \font\code=cmtt9
-\baselineskip=13.7pt \parindent=14pt \parskip=3pt
+\baselineskip=15pt \parindent=14pt \parskip=3pt
 \abovedisplayskip=7pt plus2pt minus2pt
 \belowdisplayskip=7pt plus2pt minus2pt
 \tolerance=1500 \emergencystretch=1em
@@ -29,7 +29,6 @@
 \def\finish#1{\par\vfill\noindent\green\vrule width 2pt\hskip 7pt
   \vbox{\hsize=5.8in\noindent\meta Lean\quad\black\code #1}\black\eject}
 \def\E{{\bf E}}
-\def\Prb{{\bf P}}
 \def\ceil#1{\lceil #1\rceil}
 \def\T{T_{\!*}}
 
@@ -44,8 +43,9 @@
 How far can wide registers speed up a graph algorithm if each input read
 still supplies just one neighbor? We give a family in which changing
 four of the $2m$ adjacency entries creates a four-cycle. Each entry is
-equally likely to change. Even a detector given the entire original
-graph for free must read a constant fraction of its edges in expectation.
+equally likely to change. Even if the detector knows the baseline graph in advance,
+it must read a constant fraction of the explicit list entries in expectation
+to distinguish that baseline from its modifications.
 
 \head{Input}
 A simple bipartite graph is given by reciprocal adjacency lists.
@@ -72,6 +72,16 @@ The inequalities $n^3\le 8m^2$ and $m^2\le n^3$ follow by substitution.
 Primes are unbounded, giving infinitely many sizes. In particular the
 worst-case expected cost is $\Omega(n^{3/2})$ explicit reads or
 $\Omega(n^{3/2}\log n/w)$ packed reads along this sequence.
+
+\head{An example of the edit}
+Switch edges $PL$ and $QM$ with both crossed edges absent.
+The four slots keep their addresses. Every other entry stays fixed.
+\vskip7pt
+\centerline{\vbox{\halign{#\quad&\hfil#\hfil\quad&\hfil#\hfil\quad&\hfil#\hfil\quad&\hfil#\hfil\cr
+\label Row holding the slot&Point $P$&Point $Q$&Line $L$&Line $M$\cr
+\noalign{\vskip3pt\hrule\vskip3pt}
+\label Before&$L$&$M$&$P$&$Q$\cr
+\label After&$M$&$L$&$Q$&$P$\cr}}}
 \finish{C4Input.headline \quad primeFloor \quad scale}
 
 \section{01}{A regular graph and its four changed cells}
@@ -92,7 +102,7 @@ to line slots specifies a reciprocal presentation. If the slot at $P$
 is matched to a slot at $M$, the former reads $M$ and the latter reads
 $P$. The identity matching gives $X$.
 
-Choose an ordered pair of flags $a=(P,L)$ and $b=(Q,M)$ with
+Choose uniformly among ordered pairs of flags $a=(P,L)$ and $b=(Q,M)$ with
 $Q\notin L$ and $P\notin M$. Transpose their partners. This removes
 $PL,QM$ and inserts $PM,QL$. Neither new edge was present, so the
 matching still defines a simple graph. Precisely the two slots at
@@ -120,6 +130,12 @@ changing either specified slot of any one flag is $2q^3/(mq^3)=2/m$.
 3&26&52&1,404&54\cr
 5&62&186&23,250&250\cr
 7&114&456&156,408&686\cr}}}
+
+\head{Small orders}
+An independent enumeration using affine coordinates and the line at
+infinity gives the counts in the table. It checks 181,230 ordered switches.
+For $q=2$ the two discarded points leave exactly one surviving path,
+so even this smallest case needs no exception.
 \finish{C4Input.fourSlots \quad yesCycle \quad partners \quad slotCount}
 
 \section{02}{Coupling an adaptive run}
@@ -130,7 +146,7 @@ state derived from the tape, public data and observations. In particular,
 on the baseline there is just one sequence of queried addresses for that
 tape. Use the same tape on every switched graph.
 
-\head{How many switches can a probe see?}
+\head{Switches visible to one probe}
 Let $S$ be the set of ordered switches, so $|S|=mq^3$. For any fixed
 address the number of switches changing its reply is at most
 $$d=2q^3 k,\qquad
@@ -140,8 +156,9 @@ Indeed, a window starting at bit $a$ touches fields with indices
 $\lfloor(a+b)/\ell\rfloor$ for $0\le b<w$. Each index belongs to
 the half-open interval
 $$[\lfloor a/\ell\rfloor,\ \lfloor a/\ell\rfloor+k).$$
-This follows by bounding $a$ and $b$ separately by the ends of
-their fields. An unchanged field has unchanged bits under any fixed
+Here $a<\ell(\lfloor a/\ell\rfloor+1)$ and
+$b<\ell(\lfloor(w-1)/\ell\rfloor+1)$. Adding gives the strict upper
+endpoint, while $b\ge0$ gives the lower endpoint. An unchanged field has unchanged bits under any fixed
 encoding. A union bound over these $k$ possible fields proves the
 claim, including a window straddling row boundaries.
 
@@ -161,9 +178,11 @@ accepting baseline the first term suffices. Any run of length at least
 $m$ is covered by $dm\ge |S|$, even if it never stops.
 
 \head{Averaging}
-Integrate the inequality over the tape. A gap of $1/3$ between mean
-switched acceptance and baseline acceptance gives $|S|/3\le d\E\T$.
-Two-sided correctness gives this gap directly. Substitution yields
+Integrate the inequality over the tape. Two-sided correctness
+gives $\E A_0\le1/3$ and $\E A_s\ge2/3$ for every $s$. Hence
+$$ {|S|\over 3}\le \sum_{s\in S}\E A_s-|S|\E A_0\le d\E\T.$$
+Only the indicators and the capped cost have to be integrated. The
+argument still works if the uncapped time has infinite expectation. Substitution yields
 $m\le6k\E\T$, and $k\ell\le3w$ in the packed case.
 \finish{C4Input.cover \quad mixtureSeparates \quad coupling \quad window\_bound \quad probeBound}
 
@@ -180,9 +199,11 @@ has zero error.
 
 \head{Distributional interpretation}
 Give $X$ mass $1/2$ and use a uniform ordered switch for the other
-half. If average error under this distribution is at most $1/3$,
-the average acceptance on switches exceeds baseline acceptance by at
-least $1/3$. The same proof applies. The expected cost under the
+half. Write $\bar A=|S|^{-1}\sum_{s\in S}\E A_s$. Average error at most
+$1/3$ under this distribution implies
+$$ {1\over2}\E A_0+{1\over2}(1-\bar A)\le {1\over3},\qquad
+  \bar A-\E A_0\ge {1\over3}.$$
+This gives the same gap as before. The expected cost under the
 mixture is at least half the expected cost on $X$,
 hence at least $m/(12k)$.
 
