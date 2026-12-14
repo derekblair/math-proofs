@@ -1,0 +1,26 @@
+import MathProofs.Erdos366.Directional
+import MathProofs.Erdos366.Closed
+import MathProofs.Erdos366.LocalRows
+import MathProofs.Erdos366.Pell
+import MathProofs.Erdos366.Powers
+
+/-!
+# Erdős 366
+
+* `sweep27_iff` is the exact reduction to the large Boolean computation.
+  Its evaluation is an open proof obligation. `directional_of_sweep`
+  states the target with that hypothesis explicit.
+* `exclusion15` verifies the entire smaller computation in the kernel.
+* `local_iff_everywhere` and `Census.local_census` give the all-moduli
+  characterization and the fixed-coefficient census.
+* `full_cube_iff` and `full_fourth_iff` justify the power-slice tests.
+* `pell_test_iff` states the two classical inputs explicitly.
+-/
+
+namespace Erdos366
+
+/-- The inclusive directional bound verified by the closed computation. -/
+theorem exclusion15 : Exclusion (10 ^ 15) :=
+  (clear_with_endpoint (limit := 100001) (by decide) (by decide) endpoint15).mp clear15
+
+end Erdos366
