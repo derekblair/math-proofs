@@ -2,7 +2,9 @@
 
 [Paper](paper.pdf) · [TeX](paper.tex) · [Lean entry point](../../lean/MathProofs/Erdos366/Main.lean) · [Proof map](../../lean/docs/erdos366.md) · [Verification report](../../VERIFY-167.md)
 
-**Partial formalization.** The finite directional assertion covers the smaller member from 1 through $10^{27}$ inclusive. The exact search at that height uses external arithmetic. Lean proves the reduction in both directions and finishes the entire search through $10^{15}$. It also proves the fixed-coefficient local criterion and counts, and checks the numerical part of the restricted Pell argument. The latter uses two classical inputs at all heights.
+**Partial formalization.** Lean excludes a positive 2-full $n$ followed by a 3-full $n+1$ through $10^{23}$ inclusive. It also excludes every such pair with $n+1$ a perfect power through $10^{27}$. The full assertion is equivalent in Lean to the remaining range $10^{23}<n<10^{27}$ with $n+1$ outside the perfect powers. The independent external count gives 3,448,898,007 remaining candidates, with zero hits in the replay. Their formal exclusion remains open.
+
+Lean also proves the fixed-coefficient local criterion and counts, and checks the numerical part of the restricted Pell argument. The all-height Pell exclusion uses two explicit classical inputs.
 
 The multiplier count for the Pell search is **1,875**. The larger number 2,322 in the archived log includes preliminary checks. Section 5 and the [corrected dossier note](../../research/erdos366-consecutive-three-full/kernel-Pell/README.md) explain the difference.
 

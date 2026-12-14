@@ -15,8 +15,18 @@ Start at [MathProofs.Erdos366.Main](../MathProofs/Erdos366/Main.lean). All names
 | [Scan](../MathProofs/Erdos366/Scan.lean) | `scan_iff` handles pruning by monotonicity. `band_iff` proves the check for $a\in[\mathrm{lo},\mathrm{hi})$. `clear_iff_exclusion` transfers the exhaustive search to the original predicate. |
 | [Directional](../MathProofs/Erdos366/Directional.lean) | `sweep27_iff` proves `sweep27 = true ↔ Exclusion (10 ^ 27)`. The full evaluation is open. `directional_of_sweep` and `both_three_26_of_sweep` display the required input. |
 | [Closed](../MathProofs/Erdos366/Closed.lean), [Main](../MathProofs/Erdos366/Main.lean) | The 44 adjoining intervals cover every $1\le a\le100000$. `clear15` joins their proofs. `exclusion15` adds the last successor. |
+| [Streams](../MathProofs/Erdos366/Streams.lean), [Boxes](../MathProofs/Erdos366/Boxes.lean) | `stream_spec` checks a consecutive run in $a$. `Boxes.checked` verifies all three upper faces and each admitted pair $b,c$. The cut lemmas join contiguous intervals. |
+| [Limit](../MathProofs/Erdos366/Limit.lean), [Cover](../MathProofs/Erdos366/Cover.lean) | `Boxes.large_eq` checks the product of primes through 39,811. The 33 region files prove coverage through $10^{23}$ with one cube row and 16,530 independent box checks. |
+| [Cubes](../MathProofs/Erdos366/Cubes.lean) | `cubes27` handles $m=x^3$ by testing a quadratic on the possible linear factors. |
+| [Squares](../MathProofs/Erdos366/Squares.lean) | `squares27` deduces that the square root of a 3-full square is 2-full. It tests both neighbors of this root. For fourth powers the linear factor gives a shorter list. |
+| [PrimeTable](../MathProofs/Erdos366/PrimeTable.lean), [HighPowers](../MathProofs/Erdos366/HighPowers.lean) | `primeTable_eq` certifies the full prime product in 16 parts. `highPowers27` treats all exponents from 5 to 89 and rules out higher exponents by height. |
+| [Extended](../MathProofs/Erdos366/Extended.lean) | `exclusion23` handles the last successor using 11. `perfectPowers27` combines the power cases. `sweep27_iff_remaining` makes the outstanding range exact. |
 
-The closed Boolean at the larger bound has no input files. The upper member $m=a^3b^4c^5$ ranges through $10^{27}$. Its predecessor must be positive. The separate theorem `endpoint27` handles $10^{27}+1$. The evaluation would need to account for 4,626,664,450 positive candidates. The much smaller computation is an unconditional regression theorem.
+## The remaining range
+
+The closed Boolean `sweep27` has no input files. Its specification ranges over $m=a^3 b^4 c^5$ through $10^{27}$ with $m>1$. The theorem `endpoint27` handles $m=10^{27}+1$. The full question is now equivalent to `Remaining`, which restricts to $10^{23}<n<10^{27}$ and excludes every representation $n+1=x^k$ with $k\ge2$. The candidate count of 3,448,898,007 in that range is external.
+
+The [partition generator](../../preprints/erdos366/checks/partition.py) writes only Lean declarations. A row can be skipped only when the kernel validates the pruning condition. Every other test reduces in the kernel, including the checks of unbounded faces. Interleaved imports allow two chains of regions to build concurrently. Reproducing the proof from the checked-in sources requires no generator run.
 
 ## Fixed coefficients and special powers
 
