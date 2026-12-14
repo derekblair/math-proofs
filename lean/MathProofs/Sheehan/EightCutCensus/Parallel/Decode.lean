@@ -14,6 +14,10 @@ set. Tag k+1 gives six digits of port positions (four bits each) and k
 six-digit witnesses. The low twelve bits of a witness give its four
 three-bit labels. The remaining bits mark cycle edges starting at vertex
 zero, then selected diagonals in lexicographic order.
+
+Bounds occupy two 64-bit fields and the auxiliary data a third. Each
+witness needs at most 66 edge bits, 12 label bits and one activity bit.
+The 80-bit fields start at bit 192. The examples use at most six.
 -/
 
 namespace Sheehan.EightCutCensus.Parallel.Decode
@@ -36,7 +40,7 @@ private def scatter (n len low val : Nat) : Nat := Id.run do
     let b := 1 <<< rest.log2
     if val.testBit (12+n+j) then g := g ||| b
     rest := rest ^^^ b
-  return g ||| ((val &&& 4095) <<< (len+n))
+  return g ||| (((val &&& 4095) + 4096) <<< (len+n))
 
 /-- Generate rows in a 1024-bit scratch layout, before transposition. -/
 private def unpack (n start : Nat) (s : String) : Array Nat × Nat := Id.run do
@@ -104,7 +108,7 @@ private def table (n start : Nat) (s : String) : Table := Id.run do
   let aux := (List.range (n+32)).map fun j => t[128+j]!
   let graphs := (List.range count).map fun k =>
     let offset := 192+80*k
-    (pos.map fun j => t[offset+j]!) ++ ((List.range 12).map fun j => t[offset+ks.length+n+j]!)
+    (pos.map fun j => t[offset+j]!) ++ ((List.range 13).map fun j => t[offset+ks.length+n+j]!)
   return bound 0 :: bound 64 :: aux :: graphs
 
 elab "columns% " n:num start:num s:str : term => do

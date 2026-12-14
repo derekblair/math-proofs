@@ -35,6 +35,7 @@ def edges (n : Nat) : List Edge :=
   ((List.range n).flatMap fun x => (List.range n).map fun y => (x,y)).filter (ordered n)
 
 structure Witness where
+  active : Nat
   graph : Edge → Nat
   labels : Fin 4 → Word
 
@@ -50,9 +51,12 @@ def lookup (o : Nat) (p : Ports) (w : Witness) (l : Fin 4) (x : Nat) :=
 def valid (n o : Nat) (a : Edge → Nat) (p : Ports) (w : Witness) :=
   available n o a w.graph &&& cover n o (edges n) w.graph (lookup o p w) matchI
 
-def found (n o : Nat) (a : Edge → Nat) (p : Ports) (pool : List Witness)
+def Confirmed (i n o : Nat) (A : Edge → Nat) (p : Ports) (pool : List Witness) :=
+  ∀ w ∈ pool, Reads i w.active → Reads i (valid n o A p w)
+
+def found (o : Nat) (pool : List Witness)
     (M : PerfMatch 8) (b c : Fin 8) :=
-  someBit pool fun w => valid n o a p w &&&
+  someBit pool fun w => w.active &&&
     everyBit o (List.finRange 4) fun l => isDigit 3 o (w.labels l) (slots M b c l).val
 
 variable {p : Ports} {q : Fin 8 → Nat} {w : Witness}
@@ -75,7 +79,8 @@ variable {V E : Type*} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E]
 
 /-- All facts about one realization of the red graph used by the parity step. -/
 structure Aligned (s : Shore V E) (n o i : Nat) (A : Edge → Nat) (p : Ports)
-    (v : Nat → V) (q : Fin 8 → Nat) (σ : Relabelling) : Prop where
+    (v : Nat → V) (q : Fin 8 → Nat) (σ : Relabelling) (pool : List Witness) : Prop where
+  confirmed : Confirmed i n o A p pool
   active : Reads i o
   simpleEdges : simple n (edges n) = true
   frame : Frame s.G s.S n v
@@ -85,12 +90,13 @@ structure Aligned (s : Shore V E) (n o i : Nat) (A : Edge → Nat) (p : Ports)
   link : ∀ j, s.p (σ j) = v (q j)
   perm : P_canon8.permute σ = P_canon8
 
-lemma Aligned.doubled (z : Aligned s n o i A p v q σ) {b c : Fin 8}
-    (hd : separate M b c = true) (h : Reads i (found n o A p pool M b c)) :
+lemma Aligned.doubled (z : Aligned s n o i A p v q σ pool) {b c : Fin 8}
+    (hd : separate M b c = true) (h : Reads i (found o pool M b c)) :
     s.m.yY (M.permute σ) (pair σ M b) (pair σ M c) = false := by
-  simp only [found, valid, reads_some, reads_and, reads_every z.active, List.mem_finRange,
+  simp only [found, reads_some, reads_and, reads_every z.active, List.mem_finRange,
     true_implies] at h
-  obtain ⟨w,_,⟨ha,hc⟩,hw⟩ := h
+  obtain ⟨w,hmem,hactive,hw⟩ := h
+  obtain ⟨ha,hc⟩ := reads_and.mp (z.confirmed w hmem hactive)
   have he : ∀ e ∈ select i (edges n) w.graph, rim n e.1 e.2 = true ∨
       has (select i (keys n) A) e.1 e.2 = true := by
     intro e hmem

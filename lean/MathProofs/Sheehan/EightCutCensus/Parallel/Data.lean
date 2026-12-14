@@ -5,7 +5,8 @@ import MathProofs.Sheehan.EightCutCensus.Parallel.Check
 
 A rectangular table of natural numbers suffices as input. Rows zero
 and one hold the two prefix bounds, row two the closed set and the port
-positions. Each further row holds an edge indicator and four port labels.
+positions. Each further row holds an edge indicator and four port labels,
+followed by a bit indicating which rows use this witness.
 Missing entries count as zero. The range theorem applies to every table.
 -/
 
@@ -20,6 +21,7 @@ def data (n : Nat) (t : Table) : Columns :=
   let aux := t[2]?.getD []
   ⟨graph n (t[0]?.getD []), graph n (t[1]?.getD []), fun x => aux[x]?.getD 0,
     fun j x => aux[n + 4*j.val + x]?.getD 0,
-    (t.drop 3).map fun l => ⟨graph n l, fun j x => l[n*(n-1)/2 + 3*j.val + x]?.getD 0⟩⟩
+    (t.drop 3).map fun l =>
+      ⟨l[n*(n-1)/2 + 12]?.getD 0, graph n l, fun j x => l[n*(n-1)/2 + 3*j.val + x]?.getD 0⟩⟩
 
 end Sheehan.EightCutCensus.Parallel
