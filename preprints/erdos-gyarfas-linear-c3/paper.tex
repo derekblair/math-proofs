@@ -1,0 +1,370 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage[hidelinks]{hyperref}
+
+\hypersetup{
+  pdftitle={A Sharp Dyadic Cycle Bound for All Linear C3 Lifts of K3,3 and Q3},
+  pdfauthor={Derek Blair},
+  pdfsubject={Lean 4 kernel-checked theorems EGLinearC3.k33_linear_c3_isCycle, q3_linear_c3_isCycle, k33_sharpness_32, q3_sharpness_32}
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\lean}[1]{\texttt{#1}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Ktt}{K_{3,3}}
+\newcommand{\Qt}{Q_3}
+\newcommand{\Cthree}{C_3}
+\setlength{\emergencystretch}{2em}
+\frenchspacing
+
+\title{A Sharp Dyadic Cycle Bound for All Linear $\Cthree$ Lifts\\
+of $\Ktt$ and $\Qt$}
+\author{Derek Blair}
+\date{December 13, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+The Erd\H{o}s--Gy\'arf\'as conjecture asks whether every graph of minimum
+degree at least~$3$ contains a simple cycle whose length is a power of~$2$.
+We determine the exact dyadic cycle threshold for the entire family of regular
+voltage lifts of $\Ktt$ and $\Qt$ by linear semidirect products
+$V \rtimes_T \Cthree$, where $K$ is any field, $V$ is any $K$-vector space
+(finite- or infinite-dimensional), and $T : V \to V$ is any $K$-linear map
+with $T^3 = I$. Every such lift---whether connected or disconnected---contains
+a simple cycle of length $4$, $8$, $16$, or~$32$. The same upper bound holds
+for every additive abelian group $A$ on which multiplication by~$3$ is
+bijective and multiplication by $\{2, 5, 7, 13, 19, 31\}$ is injective (in
+particular, every finite abelian group of order coprime to
+$2 \cdot 3 \cdot 5 \cdot 7 \cdot 13 \cdot 19 \cdot 31$) with any automorphism
+$T$ satisfying $T^3 = I$.
+
+The bound~$32$ is sharp for connected lifts of both base graphs: explicit
+connected regular voltage lifts of $\Ktt$ by $\F_{139} \rtimes_{42} \Cthree$
+($2{,}502$ vertices) and of $\Qt$ by $\F_{103} \rtimes_{46} \Cthree$
+($2{,}472$ vertices) contain no simple cycle of length $4$, $8$, or~$16$, and
+contain a simple cycle of length~$32$.
+
+Every theorem in this paper is formally verified in Lean~4 (Lean~4.35.0 with
+Mathlib) using only the standard axioms \lean{propext},
+\lean{Classical.choice}, and \lean{Quot.sound}, with no \lean{sorry}, no
+\lean{admit}, and no \lean{native\_decide}. All finite certificate checks and
+meet-in-the-middle cycle exclusions are reduced inside the Lean kernel itself.
+A companion module formalizes the terminal-residue algebraic lemmas and the
+longest-path chorded-cycle obstruction for graphs of minimum degree at
+least~$3$.
+\end{abstract}
+
+\section{Introduction and Main Results}
+
+The Erd\H{o}s--Gy\'arf\'as conjecture (1995) asserts that every graph with
+minimum degree at least~$3$ has a simple cycle of length~$2^k$ for some
+integer $k \ge 2$. Regular voltage lifts of small cubic base graphs such as
+$\Ktt$ and the cube $\Qt$ provide structured infinite families of $3$-regular
+graphs whose cycle structure is controlled by word equations in the voltage
+group.
+
+Let $G = (U, E)$ be a simple graph and $H$ a group. A \emph{symmetric voltage
+assignment} is a map $\alpha : U \times U \to H$ such that
+$\alpha(v, u) = \alpha(u, v)^{-1}$ whenever $\{u, v\} \in E$. The
+\emph{regular voltage lift} $G^\alpha$ (\lean{EGLinearC3.voltageLift}) has
+vertex set $U \times H$ and edges between $(u, g)$ and $(v, g\,\alpha(u,v))$
+whenever $\{u, v\} \in E$. Given an additive abelian group $A$ and an
+automorphism $T \in \mathrm{Aut}(A)$ satisfying $T^3 = \mathrm{id}_A$
+(\lean{EGLinearC3.C3Action}), the semidirect product $A \rtimes_T \Cthree$
+(\lean{EGLinearC3.SemidirectC3}) has underlying set $A \times (\Z/3\Z)$ and
+group law
+\[
+  (a, e) \cdot (a', e') = (a + T^e a',\; e + e').
+\]
+
+Our main theorems establish the sharp upper bound $32$ across all fields, all
+vector spaces, and all coprime-order abelian groups, together with connected
+sharpness witnesses for both $\Ktt$ and $\Qt$.
+
+\begin{theorem}[Linear $\Cthree$ bound for $\Ktt$ and $\Qt$]\label{thm:linear}
+Let $K$ be any field, $V$ any $K$-vector space, and $T : V \to_K V$ any
+$K$-linear map with $T^3 = I$. For $G \in \{\Ktt, \Qt\}$ and every symmetric
+voltage assignment $\alpha$ on $G$ into $V \rtimes_T \Cthree$, the regular
+voltage lift $G^\alpha$ contains a simple cycle of length in $\{4, 8, 16, 32\}$.
+\end{theorem}
+
+In Lean, Theorem~\ref{thm:linear} is proved as
+\lean{EGLinearC3.k33\_linear\_c3\_bound} and
+\lean{EGLinearC3.q3\_linear\_c3\_bound} (in terms of
+\lean{EGLinearC3.HasSmallDyadicCycle}), and in Mathlib's standard
+\lean{SimpleGraph.Walk.IsCycle} predicate as
+\lean{EGLinearC3.k33\_linear\_c3\_isCycle} and
+\lean{EGLinearC3.q3\_linear\_c3\_isCycle}. As an immediate specialization to
+scalar actions $T(v) = \omega v$ with $\omega^3 = 1$ in $K$, we obtain
+\lean{EGLinearC3.k33\_scalar\_translation\_bound} and
+\lean{EGLinearC3.q3\_scalar\_translation\_bound}.
+
+\begin{theorem}[Coprime-order abelian group extension]\label{thm:abelian}
+Let $A$ be an additive abelian group on which multiplication by~$3$ is
+bijective and multiplication by each prime in $\{2, 5, 7, 13, 19, 31\}$ is
+injective, and let $T \in \mathrm{Aut}(A)$ satisfy $T^3 = \mathrm{id}_A$.
+In particular, this holds for every finite abelian group $A$ whose order is
+coprime to $2 \cdot 3 \cdot 5 \cdot 7 \cdot 13 \cdot 19 \cdot 31 = 1{,}607{,}970$.
+Then every regular voltage lift of $\Ktt$ or $\Qt$ by $A \rtimes_T \Cthree$
+contains a simple cycle of length in $\{4, 8, 16, 32\}$.
+\end{theorem}
+
+In Lean, Theorem~\ref{thm:abelian} is proved in full generality as
+\lean{EGLinearC3.k33\_abelian\_c3\_bound} and
+\lean{EGLinearC3.q3\_abelian\_c3\_bound}, and for finite abelian groups as
+\lean{EGLinearC3.k33\_coprime\_abelian\_c3\_bound},
+\lean{EGLinearC3.q3\_coprime\_abelian\_c3\_bound},
+\lean{EGLinearC3.k33\_coprime\_abelian\_c3\_isCycle}, and
+\lean{EGLinearC3.q3\_coprime\_abelian\_c3\_isCycle}.
+
+\begin{theorem}[Connected sharpness at length $32$]\label{thm:sharp}
+\leavevmode
+\begin{enumerate}
+  \item The regular voltage lift \lean{EGLinearC3.sharpK33Graph} of $\Ktt$ by
+  $\F_{139} \rtimes_{42} \Cthree$ (spanning-tree gauged with quotient code
+  $q = 1$ and chord translations $a = [0, 64, 104, 73]$, on $2{,}502$ vertices)
+  is connected, has no simple cycle of length $4$, $8$, or~$16$, and has a
+  simple cycle of length~$32$ (\lean{EGLinearC3.k33\_sharpness\_32}).
+  \item The regular voltage lift \lean{EGLinearC3.sharpQ3Graph} of $\Qt$ by
+  $\F_{103} \rtimes_{46} \Cthree$ (spanning-tree gauged with quotient code
+  $q = 36$ and chord translations $a = [15, 75, 0, 98, 41]$, on $2{,}472$
+  vertices) is connected, has no simple cycle of length $4$, $8$, or~$16$, and
+  has a simple cycle of length~$32$ (\lean{EGLinearC3.q3\_sharpness\_32}).
+\end{enumerate}
+\end{theorem}
+
+\section{Gauge Reduction, Symmetry, and Equivariant Splitting}
+
+Fix a base graph $B \in \{\Ktt, \Qt\}$ with $r = |E(B)| - |V(B)| + 1$ chords
+($r = 4$ for $\Ktt$ and $r = 5$ for $\Qt$) relative to a fixed spanning tree
+(\lean{EGLinearC3.BaseKind}).
+
+\paragraph{Spanning-tree gauge and quotient inversion.}
+Re-gauging $\alpha(u, v) \mapsto h(u)\,\alpha(u, v)\,h(v)^{-1}$ yields an
+isomorphic lift (\lean{EGLinearC3.hasSmallDyadicCycle\_of\_gauge}). Choosing
+$h$ to be the spanning-tree potential reduces every lift to one that takes the
+identity on all spanning-tree edges and values $c_i = (a_i, e_i)$ on the $r$
+oriented chords (\lean{EGLinearC3.gauge\_reduction\_K33},
+\lean{EGLinearC3.gauge\_reduction\_Q3}).
+
+Let $q = \sum_{i=0}^{r-1} e_i 3^i \in \{0, \dots, 3^r - 1\}$ encode the
+$\Cthree$-quotient vector $e = (e_0, \dots, e_{r-1}) \in (\Z/3\Z)^r$. The
+bijection $(a, e) \mapsto (a, -e)$ is a group isomorphism from
+$A \rtimes_T \Cthree$ to $A \rtimes_{T^2} \Cthree$
+(\lean{EGLinearC3.SemidirectC3.negExpHom}). Consequently, it suffices to prove
+the dyadic bound for \emph{canonical} quotient codes $q$ whose first nonzero
+base-$3$ digit (if any) equals~$1$ (\lean{EGLinearC3.reduce\_to\_canonicalQ}).
+This cuts the $81$ quotient vectors of $\Ktt$ to $41$ canonical cases, and the
+$243$ quotient vectors of $\Qt$ to $122$ canonical cases.
+
+\paragraph{Four equivariant models.}
+Conjugation by a pure translation $(t, 0)$ leaves all spanning-tree edges
+trivial and shifts chord $i$ by $a_i \mapsto a_i + t - T^{e_i} t$
+(\lean{EGLinearC3.hasSmallDyadicCycle\_of\_gauged\_conj}). Depending on the
+characteristic $p = \mathrm{char}(K)$ (or torsion assumptions on $A$), we
+embed $(A, T)$ equivariantly into one of four explicit models
+(\lean{LinearC3/Algebra.lean}):
+\begin{enumerate}
+  \item \textbf{Generic / coprime case ($\mathrm{MulBij}(A, 3)$):}
+  Writing $p_0(a) = 3^{-1}(a + Ta + T^2 a)$ and $p_1(a) = a - p_0(a)$ gives an
+  injective equivariant map $A \hookrightarrow A_0 \times A_1$ where $T = I$ on
+  $A_0$ and $I + T + T^2 = 0$ on $A_1$, making $A_1$ a module over the
+  Eisenstein integers $\Z[z]/(z^2 + z + 1)$
+  (\lean{EGLinearC3.exists\_split\_of\_mulBij\_three}). Moreover,
+  $t \mapsto t - Tt$ is surjective on $A_1$, zeroing the $A_1$-component of
+  the first exponent-$1$ chord.
+  \item \textbf{Characteristics $p \in \{2, 5\}$:}
+  Since $3$ is invertible in $\F_p$ and $z^2 + z + 1$ is irreducible over
+  $\F_p$, the same splitting embeds $A \hookrightarrow A_0 \times A_1$ with
+  $A_0$ a trivial $\F_p$-module and $A_1$ an $\F_p[z]/(z^2 + z + 1)$-module
+  (\lean{EGLinearC3.EisModP}), where every nonzero element of
+  $\F_p[z]/(z^2 + z + 1)$ acts injectively
+  (\lean{EGLinearC3.EisModP.smul\_eq\_zero\_imp}).
+  \item \textbf{Split prime characteristics $p \in \{7, 13, 19, 31\}$:}
+  Here $z^2 + z + 1$ splits modulo $p$ with primitive cube root of unity
+  $\omega \in \{2, 3, 7, 5\}$ respectively. Explicit Lagrange idempotents
+  embed $A \hookrightarrow A \times A \times A$ into the three scalar
+  eigenspaces with multipliers $1, \omega, \omega^2$, and conjugation zeroes
+  the $\omega$- and $\omega^2$-components of the first exponent-$1$ chord
+  (\lean{EGLinearC3.exists\_triple\_embedding}).
+  \item \textbf{Characteristic $p = 3$:}
+  On any $3$-torsion group $A$ with $T^3 = I$, $N = T - I$ satisfies $N^3 = 0$,
+  so $a \mapsto (a, Na, N^2 a)$ is an injective equivariant embedding
+  $A \hookrightarrow (A^3, J_3)$ into the single $3 \times 3$ Jordan block
+  $J_3(x, y, z) = (x + y, y + z, z)$, and conjugation by $(0, x_1, x_2)$ zeroes
+  the first two coordinates of the first exponent-$1$ chord
+  (\lean{EGLinearC3.exists\_jordan3\_embedding}). No module classification or
+  PID structure theory is needed.
+\end{enumerate}
+
+\section{Simultaneous Collision Refinement and Kernel Verification}
+
+\subsection{The abstract descent rule}
+
+The soundness backbone (\lean{EGLinearC3.Certificate.sound} in
+\lean{LinearC3/Collision.lean}) is a strong-induction descent principle over a
+finite index set of regions $R_s$ equipped with ranks $\rho(s) \in \mathbb{N}$
+and closed dyadic walks $w_s$ of length $2^{k_s} \in \{4, 8, 16, 32\}$. If
+every parameter vector $x \in R_s$ yields a closed walk $w_s(x)$, and every
+vertex collision $w_s(x)(i) = w_s(x)(j)$ ($i \neq j$) forces $x \in R_t$ for
+some node $t$ of strictly smaller rank $\rho(t) < \rho(s)$, then every
+$x \in R_s$ admits a simple cycle of length in $\{4, 8, 16, 32\}$. We also
+prove the exact equivalence between injective cyclic vertex sequences
+(\lean{EGLinearC3.HasSimpleCycle}) and Mathlib's
+\lean{SimpleGraph.Walk.IsCycle} (\lean{EGLinearC3.HasSimpleCycle.exists\_isCycle},
+\lean{EGLinearC3.hasSimpleCycle\_of\_isCycle}).
+
+\subsection{Zero-GCD integer-cleared and finite-field kernels}
+
+To verify all certificates purely inside Lean's kernel without rational
+arithmetic or \lean{Nat.gcd}, each node stores its reduced row-echelon
+relations explicitly:
+\begin{itemize}
+  \item \textbf{Generic kernel (\lean{EGLinearC3.checkGenCert}):}
+  Each row on side~$0$ is stored as $(d_i, r_i) \in \mathbb{N} \times \Z^r$
+  with $r_i[i] = d_i$, and on side~$1$ as
+  $(d_i, r_i) \in \mathbb{N} \times (\Z[z]/(z^2+z+1))^r$ with
+  $r_i[i] = (d_i, 0)$. For a collision vector $v$, clearing denominators by
+  $D = \prod d_i$ gives a reduced vector $\mathrm{red}$ satisfying
+  $\mathrm{eval}(\mathrm{red}, x) = D \cdot \mathrm{eval}(v, x)$ on the
+  current subspace (\lean{EGLinearC3.evalInt\_reduceInt},
+  \lean{EGLinearC3.evalEis\_reduceEis}). If $\mathrm{red}$ has first nonzero
+  entry $u = \mathrm{red}[p]$ of norm $N(u) = u \bar{u}$, the kernel checks
+  smoothness of $N(u)$ and every $d_i$ with respect to a per-$q$ prime bitmask
+  \lean{cert.mask} over $\{2, 3, 5, 7, 13, 19, 31\}$, checks divisibility
+  $d_{\mathrm{new}} \mid N(u)$ and $d_i' \mid d_{\mathrm{new}} d_i$, and checks
+  exact integer identities
+  $(N(u)/d_{\mathrm{new}})\,r_{\mathrm{new}} = \bar{u}\,\mathrm{red}$ and
+  $(d_{\mathrm{new}} d_i / d_i')\,r_i' = d_{\mathrm{new}}\,r_i - c\,r_{\mathrm{new}}$.
+  Soundness (\lean{EGLinearC3.checkGenCert\_sound}) uses only injectivity of
+  the primes enabled in \lean{cert.mask} (\lean{EGLinearC3.MaskInj}).
+  \item \textbf{Finite-field kernels (\lean{FpKernel}, \lean{QuadraticKernel},
+  \lean{TripleKernel}, \lean{Jordan3Kernel}):}
+  All arithmetic is pure natural-number arithmetic modulo~$p$, with zero field
+  inversions for $p \in \{2, 5, 7, 13, 19, 31\}$ (checking
+  $u \cdot r_{\mathrm{new}} \equiv \mathrm{red} \pmod p$ and
+  $r_i' + c\,r_{\mathrm{new}} \equiv r_i \pmod p$ directly) and canonical
+  row-echelon restriction \lean{EGLinearC3.restrictMod3} (using $u^{-1} = u$
+  in $\F_3$) on the $3r$-coordinate block in characteristic~$3$.
+\end{itemize}
+
+\subsection{Per-quotient prime-mask pruning}
+
+In characteristic $p \neq 3$, every prime $\ell \neq p$ is invertible on $V$.
+Therefore, for any canonical quotient code $q$ whose generic certificate does
+not set bit $p$ in \lean{cert.mask}, \lean{EGLinearC3.checkGenCert\_sound}
+already discharges $q$ in characteristic~$p$. Characteristic-specific
+certificates are needed only for those canonical $q$'s whose generic pivot
+norms are divisible by~$p$ (and all $41 + 122$ canonical $q$'s in
+characteristic~$3$, where $3$ is not invertible). Table~\ref{tab:certs}
+summarizes all $13$ kernel-checked certificate modules (grand total:
+$6{,}611$ DAG nodes across all characteristics and both base graphs).
+
+\begin{table}[ht]
+\centering
+\caption{Summary of kernel-checked certificate modules (\lean{decide +kernel}).}
+\label{tab:certs}
+\begin{tabular}{llrrr}
+\toprule
+Model & Lean modules & Base & Canonical $q$'s & Nodes \\
+\midrule
+Generic ($\Z \times \Z[\omega]$) & \lean{Cert.GenK33A}, \lean{GenK33B} & $\Ktt$ & 41 & 906 \\
+Generic ($\Z \times \Z[\omega]$) & \lean{Cert.GenQ3A}--\lean{GenQ3D} & $\Qt$ & 122 & 2{,}536 \\
+Char $2$ ($\F_2 \times \F_4$) & \lean{Cert.Char2} & $\Ktt$ / $\Qt$ & 41 / 96 & 82 / 192 \\
+Char $5$ ($\F_5 \times \F_{25}$) & \lean{Cert.Char5} & $\Ktt$ / $\Qt$ & 6 / 7 & 124 / 206 \\
+Char $7$ ($\F_7^3$) & \lean{Cert.Char7} & $\Ktt$ / $\Qt$ & 7 / 16 & 216 / 333 \\
+Char $13$ ($\F_{13}^3$) & \lean{Cert.Char13\_19\_31} & $\Ktt$ / $\Qt$ & 5 / 1 & 236 / 76 \\
+Char $19$ ($\F_{19}^3$) & \lean{Cert.Char13\_19\_31} & $\Ktt$ / $\Qt$ & 3 / 1 & 144 / 86 \\
+Char $31$ ($\F_{31}^3$) & \lean{Cert.Char13\_19\_31} & $\Ktt$ / $\Qt$ & 1 / 0 & 61 / 0 \\
+Char $3$ ($J_3$ over $\F_3$) & \lean{Cert.Char3K33} & $\Ktt$ & 41 & 422 \\
+Char $3$ ($J_3$ over $\F_3$) & \lean{Cert.Char3Q3A}, \lean{Char3Q3B} & $\Qt$ & 122 & 991 \\
+\midrule
+\textbf{Total} & \textbf{13 data modules} & & & \textbf{6{,}611} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Metadata-only coverage lemmas in \lean{LinearC3/Main.lean} verify by
+\lean{decide} that every canonical $q < 3^r$ appears in the generic and
+characteristic-$3$ tables, and that every generic certificate whose mask sets
+prime $p \in \{2, 5, 7, 13, 19, 31\}$ has a matching certificate in the
+corresponding characteristic-$p$ table.
+
+\section{Connected Sharpness Witnesses at Length $32$}
+
+Theorem~\ref{thm:sharp} is proved in \lean{LinearC3/Sharpness.lean} by three
+direct, self-contained kernel arguments for both \lean{sharpK33Graph}
+($\Ktt$, $p = 139$, $\omega = 42$, $q = 1$, $a = [0, 64, 104, 73]$) and
+\lean{sharpQ3Graph} ($\Qt$, $p = 103$, $\omega = 46$, $q = 36$,
+$a = [15, 75, 0, 98, 41]$):
+\begin{enumerate}
+  \item \textbf{Connectedness (\lean{sharpK33\_connected},
+  \lean{sharpQ3\_connected}):} Every vertex $(u, g)$ is connected along
+  spanning-tree edges to $(0, g)$. For $\Ktt$, chord~$1$ carries pure
+  translation $(64, 0)$ with $63 \cdot 64 \equiv 1 \pmod{139}$ and chord~$0$
+  carries pure rotation $(0, 1)$, generating all of $\F_{139} \rtimes_{42} \Cthree$.
+  For $\Qt$, chord~$0$ carries $(15, 0)$ with $55 \cdot 15 \equiv 1 \pmod{103}$
+  and chord~$2$ carries $(0, 1)$, generating all of $\F_{103} \rtimes_{46} \Cthree$.
+  \item \textbf{Meet-in-the-middle exclusion of lengths $4$, $8$, $16$
+  (\lean{noShortCycleMITM\_sound}):} Any simple cycle of length $2h$
+  ($h \in \{2, 4, 8\}$) can be rotated to start at a vertex of minimum base
+  index $i_0$ and left-translated to sheet $(0, 0)$, splitting into two simple
+  $h$-paths from $(i_0, 0, 0)$ that stay in base vertices $\ge i_0$, share the
+  same endpoint, and have disjoint interiors. The kernel enumerates all simple
+  $h$-paths from $(i_0, 0, 0)$ ($408$ paths total for $\Ktt$ at $h = 8$; $483$
+  paths total for $\Qt$ at $h = 8$) and verifies that every pair of $h$-paths
+  with a common endpoint shares an interior vertex distinct from $(i_0, 0, 0)$.
+  \item \textbf{Explicit $32$-cycle (\lean{checkSharp32Cycle\_sound}):}
+  Two concrete $32$-step walks (\lean{sharpK33Walk32} and
+  \lean{sharpQ3Walk32}) are verified in the kernel to traverse valid edges,
+  close at sheet $(0, 0)$, and visit $32$ distinct lifted vertices.
+\end{enumerate}
+
+\section{Companion Terminal-Residue Results and Scope}
+
+The companion module \lean{MathProofs.ErdosGyarfas.TerminalResidues}
+(namespace \lean{EGTerminalResidues}) ports the three algebraic residue lemmas
+\lean{three\_arcs}, \lean{theta\_same\_arc}, and \lean{theta\_distinct\_arcs}
+(showing that over any commutative ring $R$ in which multiplication by~$2$ is
+injective---verified for $\Z/m\Z$ with $m$ odd by
+\lean{two\_mul\_eq\_zero\_zmod}---the pair-path residue congruences for three
+terminals on a cycle or on a theta graph force every arc residue to vanish)
+and proves the longest-path chorded-cycle obstruction
+\lean{exists\_theta\_cycles\_of\_minDegree\_ge\_three},
+\lean{theta\_unit\_branch\_not\_all\_dvd}, and
+\lean{exists\_simple\_cycle\_not\_dvd\_of\_minDegree\_ge\_three}: in any
+nonempty finite simple graph with minimum degree at least~$3$, there are three
+simple cycles of lengths $a + b$, $a + 1$, and $b + 1$ ($a, b \ge 2$), and
+consequently for every odd integer $m > 1$ there is a simple cycle whose length
+is not divisible by~$m$.
+
+\paragraph{Scope boundaries.}
+The formalization proves the entire headline of the research dossier
+unconditionally: Theorem~\ref{thm:linear}, Theorem~\ref{thm:abelian}, the
+scalar-translation corollary, Theorem~\ref{thm:sharp}, and the terminal-residue
+obstruction for nonempty finite simple graphs of minimum degree at least~$3$
+and odd moduli $m > 1$. Companion notes in
+\lean{research/erdos-gyarfas/modular-covers/} that are \emph{not} formalized
+in Lean include the Menger $2$-fan reduction for general $2$-connected graphs
+in \lean{terminal-residues/}, the auxiliary per-prime $\le 16$ scans in
+\lean{affine-prime/finite.cpp} and \lean{voltage-21/} (subsumed at bound~$32$
+by Theorem~\ref{thm:linear}), and the empirical witness density counts in
+\lean{affine-prime/witnesses.txt}.
+
+\end{document}

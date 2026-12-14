@@ -1,0 +1,743 @@
+% paper.tex -- preprint for research/reports/2026-12-07-sunflower-balance
+% (math-proofs PR #331, head 64f54e6980ea099a25615ecc264932562ded2fc4).
+% Build: tectonic --only-cached paper.tex   (XeTeX; article 11pt, AMS, geometry, array,
+% booktabs, url, hyperref, Latin Modern T1 fonts).  ASCII-only source.
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\usepackage{array,booktabs}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\inc}{\parallel}
+\newcommand{\lean}[1]{\texttt{#1}}
+\DeclareUrlCommand\fname{\urlstyle{tt}\def\UrlBreaks{\do\_\do\.}}
+\newcommand{\Pred}{\operatorname{Pred}}
+\newcommand{\Succ}{\operatorname{Succ}}
+\newcommand{\pr}{\Pr}
+\setlength{\emergencystretch}{3em}
+
+\hypersetup{pdftitle={Sunflower certificates for balanced pairs and a sharp order floor for near-maximum marked antichains},
+  pdfauthor={Derek Blair}}
+
+\title{Sunflower certificates for balanced pairs\\ and a sharp order floor for near-maximum
+marked antichains\\[6pt]
+\large Written structural theorems with a Lean-checked certificate layer}
+\author{Derek Blair}
+\date{Draft preprint, 9 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Let $P$ be a finite poset, $A$ an antichain of $P$ whose elements we call marks, and for
+a mark $a$ let $M(a)$ be the set of elements outside $A$ that are incomparable to $a$.
+A pair of marks is \emph{balanced} if each of its two relative orders has probability
+at least $1/3$ in a uniformly random linear extension. We prove three results. (1)
+\emph{Sunflower criterion:} if the sets $M(a)$ of five marks form a sunflower, two of
+those marks form a balanced pair; for three marks the same holds under an additional
+one-sidedness condition. The proof conditions on the order of the unmarked elements and
+reduces the claim to a finite linear certificate on $31$ first/last patterns.
+(2) \emph{Class eliminations:} if every mark has at most $t$ outside misses, then $A$
+contains a balanced pair as soon as $|A|>t!\,4^t$, or $|A|\ge 3$ for $t\le 1$, or
+$|A|\ge 9$ for $t=2$. Consequently, a poset of maximum incomparability degree $D$ and
+width $w$ satisfies the $1/3$--$2/3$ conjecture when $D\ge 3$ and $w\ge D$, or when
+$D\ge 10$ and $w\ge D-1$. (3) \emph{Sharp floor:} if $|A|=k\ge 2$ and $D\le k$, then
+every prescribed order of the $k$ marks has probability at least $2k/(k+2)!$, and this
+is attained for every $k$.
+
+\smallskip\noindent\textbf{Scope.} The three structural theorems have written proofs
+only. The Lean~4 formalization checks the finite score certificates behind (1), their
+lift to arbitrary finite nonnegative mixtures, and one arithmetic inequality used in (3).
+No poset, linear extension or probability appears in the Lean code. One ingredient of
+(2), a directional shuffle bound, is a separately merged Lean theorem of the same
+project. An independent review of the sunflower criterion is still pending. These are
+partial results toward the $1/3$--$2/3$ conjecture, not its resolution, and no novelty
+or priority is claimed.
+\end{abstract}
+
+\section{Introduction}
+
+For a finite poset $P$ let $L$ be a uniformly random linear extension, and write
+$\pr(x\prec y)$ for the probability that $x$ precedes $y$ in $L$. The $1/3$--$2/3$
+conjecture of Kislitsyn~\cite{Kislitsyn}, Fredman~\cite{Fredman} and
+Linial~\cite{Linial} asserts that every finite poset that is not a chain has a pair
+$x,y$ with $1/3\le\pr(x\prec y)\le 2/3$. Brightwell, Felsner and Trotter~\cite{BFT}
+proved that such a pair exists with $1/3$ replaced by $(5-\sqrt5)/10$. The case of width two is classical~\cite{Linial}.
+For surveys and recent progress see~\cite{ChanPak,ACPP,Aires}.
+
+This note works with a fixed antichain $A$, the \emph{marks}, and asks when two marks
+form a balanced pair. The data that drive every argument are the sets $M(a)$ of outside
+elements missed by each mark. If $D$ is the maximum incomparability degree of $P$ and
+$|A|=k$, then $|M(a)|\le D-k+1$. So a large antichain forces small miss sets, and the
+results below turn small or structured miss sets into balanced pairs or order floors.
+
+\paragraph{Status.} This preprint presents the dossier
+\url{research/reports/2026-12-07-sunflower-balance} of the math-proofs project (pull
+request~\#331~\cite{PR331}). The structural arguments are written proofs. The
+Lean-checked layer is described exactly in Section~\ref{sec:lean}. The sharp-floor
+argument uses the localization lemma of the project draft~\#329~\cite{PR329}, which is
+itself a written proof. The dossier records a written review of the sharp-floor
+factorization; that review is not in the repository and is not relied on here.
+
+\section{Setting}\label{sec:setting}
+
+Throughout, $P$ is a finite poset, $e(P)$ is its number of linear extensions, and $L$ is
+uniform among them. For $v\in P$ let $\mathrm{Inc}(v)$ be the set of elements
+incomparable to $v$ (excluding $v$), $\deg v=|\mathrm{Inc}(v)|$, and
+$D=\max_v\deg v$.
+
+Fix an antichain $A$ with $|A|=k$, and let $O=P\setminus A$ be the \emph{outside}
+elements. For $a\in A$ put
+\[
+M(a)=\mathrm{Inc}(a)\cap O,\qquad \Pred(a)=\{x\in O: x<a\},\qquad
+\Succ(a)=\{x\in O: x>a\}.
+\]
+Since $A\setminus\{a\}\subseteq\mathrm{Inc}(a)$, we have $|M(a)|\le D-k+1$. A pair of
+marks $a,b$ is \emph{balanced} if $1/3\le\pr(a\prec b)\le 2/3$.
+
+\begin{lemma}[Direction]\label{lem:direction}
+If $x\in O$ is comparable to two distinct marks $a,b$, then $x<a$ if and only if $x<b$.
+\end{lemma}
+
+\begin{proof}
+If $b<x<a$ or $a<x<b$, then $a$ and $b$ would be comparable.
+\end{proof}
+
+Consequently, every outside element is of exactly one of five kinds: below all marks
+(a \emph{common predecessor}), above all marks (a \emph{common successor}), below some
+marks and incomparable to the others (\emph{lower}), above some marks and incomparable
+to the others (\emph{upper}), or incomparable to all marks (\emph{neutral}). For
+$a\in A$ let $L_a\subseteq M(a)$ and $H_a\subseteq M(a)$ be the lower and the upper
+elements of $M(a)$. Every element of $M(a)\setminus(L_a\cup H_a)$ is neutral and
+therefore lies in every $M(b)$.
+
+A family $(F_i)_{i\in I}$ of sets, indexed so that repetitions are allowed, is a
+\emph{sunflower} if there is a set $C$ (the \emph{core}) with $F_i\cap F_j=C$ for all
+$i\ne j$. The \emph{petals} $F_i\setminus C$ are then pairwise disjoint.
+
+\section{The sunflower criterion}\label{sec:sunflower}
+
+\begin{theorem}[Five marks]\label{thm:five}
+Let $X\subseteq A$ with $|X|=5$, and suppose that $(M(a))_{a\in X}$ is a sunflower.
+Then some pair of marks in $X$ is balanced.
+\end{theorem}
+
+\begin{theorem}[Three marks, one-sided]\label{thm:three}
+Let $X\subseteq A$ with $|X|=3$, and suppose that $(M(a))_{a\in X}$ is a sunflower
+and that either $\Succ(a)$ is the same set for all $a\in X$, or $\Pred(a)$ is the same
+set for all $a\in X$. Then some pair of marks in $X$ is balanced. In particular this
+holds if no outside element is above (respectively below) any mark of $X$.
+\end{theorem}
+
+\paragraph{Reduction to $A=X$.} Each mark $b\in A\setminus X$ is incomparable to every
+mark of $X$. Treating $b$ as an outside element adds it to every $M(a)$, $a\in X$. This
+only enlarges the common core, so the sunflower property is preserved, and $\Pred$ and
+$\Succ$ are unchanged. We therefore assume $A=X$ for the rest of this section, and write
+$m=|X|\in\{3,5\}$.
+
+\begin{lemma}[Common window]\label{lem:window}
+Assume $m\ge 3$ and that $(M(a))_{a\in X}$ is a sunflower. Fix a linear order $\sigma$
+of $O$ that is induced by at least one linear extension, and let $F_\sigma$ be the set of
+linear extensions inducing $\sigma$. Then $F_\sigma$ can be partitioned into classes,
+each carrying a \emph{pattern} $(f,g)$ with $f,g\in X\cup\{\bot\}$ and $f\ne g$ unless
+$f=g=\bot$, such that, within each class, (i) $f$ (if not $\bot$) precedes every other
+mark; (ii) $g$ (if not $\bot$) follows every other mark; and (iii) the relative order of
+the remaining marks is uniformly distributed.
+\end{lemma}
+
+\begin{proof}
+Write $n=|O|$ and $\sigma=(\sigma_1,\dots,\sigma_n)$. \emph{Slot} $j\in\{0,\dots,n\}$
+is the gap after $\sigma_1,\dots,\sigma_j$. A mark $a$ may occupy exactly the slots
+from $r(a)$ to $d(a)$, where $r(a)$ is the largest $j$ with $\sigma_j<a$ ($0$ if none)
+and $d(a)+1$ is the smallest $j$ with $\sigma_j>a$ ($d(a)=n$ if none). Since the marks
+are pairwise incomparable, the elements of $F_\sigma$ correspond bijectively to the
+choices of a slot in $[r(a),d(a)]$ for every mark, together with an order of the marks
+sharing each slot.
+
+Let $R=\max_a r(a)$ and $S=\min_a d(a)$. We claim that at most one mark $e$ has
+$r(e)<R$. This is clear if $R=0$. If $R>0$, then $z=\sigma_R$ lies below some mark $a^\ast$ with $r(a^\ast)=R$. If
+$r(a)<R$, then $z$ is not below $a$; it is not above $a$ either, since then $a<z<a^\ast$.
+So $z\in M(a)\setminus M(a^\ast)$. Then $z$ is not in the core, so it lies in the petal
+of $a$. Petals are disjoint, so $a$ is unique. Dually, at most one mark $l$ has
+$d(l)>S$. Since $m\ge 3$, some mark has $r=R$ and $d=S$, and $F_\sigma\ne\emptyset$
+gives $R\le S$. Every mark's interval $[r(a),d(a)]$ contains $[R,S]$.
+
+Split $F_\sigma$ according to whether $e$ (if it exists) is placed in a slot $<R$, and
+which; and whether $l$ (if it exists) is placed in a slot $>S$, and which. In a class,
+let $f=e$ if $e$ is placed before $R$, and $f=\bot$ otherwise; let $g=l$ if $l$ is
+placed after $S$, and $g=\bot$ otherwise. No mark can be both, so $f\ne g$ unless both
+are $\bot$. Every other mark of $X$ has $r=R$ and $d=S$, except possibly $e$ or $l$
+placed inside $[R,S]$. So within the class, every other mark is placed freely in
+$[R,S]$, with free order inside shared slots, and every one of them may legally use
+every slot of $[R,S]$. Permuting the labels of these marks is therefore a bijection of
+the class onto itself, which gives (iii). Properties (i) and (ii) hold because every
+other mark lies in a slot of $[R,S]$, and $f$ lies before slot $R$ while $g$ lies after
+slot $S$. This also covers the cases where $e$ or $l$ does not exist, or where the
+predecessor or successor sets are empty.
+\end{proof}
+
+For distinct marks $i,j$ and a pattern $(f,g)$ define the \emph{conditional signed
+margin}
+\[
+\mu_{f,g}(i,j)=\begin{cases}
++1 & \text{if } i=f \text{ or } j=g,\\
+-1 & \text{if } j=f \text{ or } i=g,\\
+0 & \text{otherwise.}
+\end{cases}
+\]
+The two cases are mutually exclusive whenever $f\ne g$. By Lemma~\ref{lem:window}, in a
+class with pattern $(f,g)$ we have $2\pr(i\prec j\mid\text{class})-1=\mu_{f,g}(i,j)$.
+Summing over all $\sigma$ and all classes, with weights $w_\tau=|\tau|$ equal to the
+class sizes, gives
+\begin{equation}\label{eq:mixture}
+2\pr(i\prec j)-1=\frac{\sum_\tau w_\tau\,\mu_{f_\tau,g_\tau}(i,j)}{\sum_\tau w_\tau}.
+\end{equation}
+
+\begin{lemma}[Transitive majorities]\label{lem:tournament}
+If no pair of marks in $X$ is balanced, then the relation $i\to j$ defined by
+$\pr(i\prec j)>2/3$ is a transitive tournament on $X$.
+\end{lemma}
+
+\begin{proof}
+Every pair is unbalanced, so exactly one of $i\to j$ and $j\to i$ holds. If
+$i\to j\to h\to i$, the three events $\{i\prec j\}$, $\{j\prec h\}$, $\{h\prec i\}$ each
+fail with probability $<1/3$. By the union bound they hold simultaneously with positive
+probability, which is impossible in a linear order. A tournament without directed
+triangles is transitive.
+\end{proof}
+
+\paragraph{The score certificates.} Label the marks $0,1,\dots,m-1$ along the
+transitive tournament, so that $\pr(i\prec i+1)>2/3$, that is,
+$\mu_i:=2\pr(i\prec i+1)-1>1/3$ for every adjacent pair. For $m=5$ give the four
+adjacent pairs the weights $(1,2,2,1)$, which sum to $6$. Table~\ref{tab:five} lists,
+for each of the $31$ valid patterns, the weighted score
+$s(f,g)=\mu_{f,g}(0,1)+2\mu_{f,g}(1,2)+2\mu_{f,g}(2,3)+\mu_{f,g}(3,4)$.
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{c|cccccc}
+\toprule
+$f\backslash g$ & $0$ & $1$ & $2$ & $3$ & $4$ & $\bot$\\
+\midrule
+$0$ & -- & $-1$ & $1$ & $2$ & $2$ & $1$\\
+$1$ & $1$ & -- & $-1$ & $2$ & $2$ & $1$\\
+$2$ & $-1$ & $1$ & -- & $-1$ & $1$ & $0$\\
+$3$ & $-2$ & $-2$ & $1$ & -- & $-1$ & $-1$\\
+$4$ & $-2$ & $-2$ & $-1$ & $1$ & -- & $-1$\\
+$\bot$ & $-1$ & $-1$ & $0$ & $1$ & $1$ & $0$\\
+\bottomrule
+\end{tabular}
+\caption{Weighted score $s(f,g)$ with weights $(1,2,2,1)$ for every valid first/last
+pattern ($f$ forced first, $g$ forced last, $\bot$ = none). The maximum is $2$.
+Computed from the Lean definition \lean{signed}; the bound $s\le 2$ is the Lean theorem
+\lean{five\_score}.}
+\label{tab:five}
+\end{table}
+
+The table can also be read off by hand. With boundary weights $w_{-1}=w_4=0$, a forced
+first mark $f$ alone contributes $w_f-w_{f-1}$, which is $(1,1,0,-1,-1)$ for
+$f=0,\dots,4$. A forced last mark $g$ alone contributes the negatives,
+$(-1,-1,0,1,1)$. When both are present, the contributions add, except when $f,g$ are
+adjacent. A forward-adjacent pair ($g=f+1$) double-counts the edge $(f,f+1)$, so we
+subtract its weight. A reverse-adjacent pair ($f=g+1$) double-counts a negative edge, so
+we add its weight. Each reverse-adjacent case then scores exactly $1$. Hence
+$\max s=2$.
+
+For $m=3$ in the case of equal successor sets, all marks have the same $d(a)$, so no
+exceptional late mark exists and every pattern has $g=\bot$. With weights $(1,2)$ the
+scores of $f=0,1,2,\bot$ are $1,1,-2,0$. In the case of equal predecessor sets every
+pattern has $f=\bot$; with weights $(2,1)$ the scores of $g=0,1,2,\bot$ are
+$-2,1,1,0$. In both cases the maximum is $1$ and the weights sum to $3$.
+
+\begin{proof}[Proof of Theorems~\ref{thm:five} and~\ref{thm:three}]
+Suppose that $X$ has no balanced pair, and label its marks as in
+Lemma~\ref{lem:tournament}. For $m=5$, equation~\eqref{eq:mixture} and
+Table~\ref{tab:five} give
+\[
+\mu_0+2\mu_1+2\mu_2+\mu_3=\frac{\sum_\tau w_\tau\,s(f_\tau,g_\tau)}{\sum_\tau w_\tau}
+\le 2,
+\]
+while $\mu_i>1/3$ for all four adjacent pairs gives
+$\mu_0+2\mu_1+2\mu_2+\mu_3>6/3=2$. This is a contradiction. The case $m=3$ is identical,
+with weight sum $3$ and score bound $1$. The final contradiction, for an arbitrary finite
+family of nonnegative class weights, is the Lean theorem \lean{five\_mixture}
+(respectively \lean{three\_mixture}).
+\end{proof}
+
+\begin{remark}[Tightness of the certificates; verifier observation]\label{rem:tight}
+The strict inequality $\mu_i>1/3$ is essential to the certificate. Weights $2$ and $1$ on
+the patterns $(f,g)=(0,4)$ and $(1,3)$ give adjacent margins exactly
+$(1/3,1/3,1/3,1/3)$. Weights $2,1$ on $f=0,1$ (respectively $1,2$ on $g=1,2$) do the same
+for three marks. So the linear certificates are tight. This is checked in the audit of
+Section~\ref{sec:lean}; it says nothing about whether the poset theorems are sharp.
+\end{remark}
+
+\section{Class eliminations}\label{sec:classes}
+
+\begin{lemma}[Twins]\label{lem:twins}
+If $a\ne b$ are marks with $M(a)=M(b)$, then $\pr(a\prec b)=1/2$.
+\end{lemma}
+
+\begin{proof}
+An outside $x\notin M(a)$ is comparable to both $a$ and $b$, in the same direction by
+Lemma~\ref{lem:direction}. Other marks are incomparable to both. Hence the transposition
+of $a$ and $b$ is an automorphism of $P$, and it maps extensions with $a\prec b$
+bijectively onto those with $b\prec a$.
+\end{proof}
+
+\begin{lemma}[Sunflower lemma, Erd\H{o}s--Rado~\cite{ErdosRado}]\label{lem:er}
+A family of more than $t!\,4^t$ distinct sets, each of size at most $t$, contains five
+members forming a sunflower.
+\end{lemma}
+
+\begin{proof}[Proof sketch]
+Pad each set of size $<t$ with private new elements up to size $t$. Distinctness is
+kept, and a sunflower of padded sets projects to a sunflower of the original sets,
+because no padding element lies in two sets. For $t$-uniform families use induction.
+A maximal disjoint subfamily either has five members, or its union $Z$ has at most $4t$
+elements and meets every member. In the second case, some $u\in Z$ lies in more than
+$t!\,4^t/(4t)=(t-1)!\,4^{t-1}$ members. Delete $u$ from those members, which keeps them
+distinct, and apply induction. Then restore $u$ to the core. The case $t=0$ is vacuous.
+\end{proof}
+
+\begin{corollary}\label{cor:er}
+If every mark has $|M(a)|\le t$ and $k>t!\,4^t$, then $A$ contains a balanced pair.
+\end{corollary}
+
+\begin{proof}
+If two marks have equal miss sets, Lemma~\ref{lem:twins} applies. Otherwise
+Lemma~\ref{lem:er} yields five marks whose miss sets form a sunflower, and
+Theorem~\ref{thm:five} applies.
+\end{proof}
+
+\begin{lemma}[Directional shuffle~\cite{Shuffle}]\label{lem:shuffle}
+Let $a,b\in P$ be incomparable, and put
+$U=\{u: u\le a,\ u\inc b\}$ and $V=\{v: v\ge b,\ v\inc a\}$ (so $a\in U$, $b\in V$).
+Then $\pr(a\prec b)\ge\binom{|U|+|V|}{|U|}^{-1}$.
+\end{lemma}
+
+\begin{proof}[Proof outline]
+Stably sort the members of $U$ before those of $V$ within their joint positions. The
+result is a linear extension with $a\prec b$. A member of $U$ moving left past an
+outside $y$ that must precede it is impossible: such a $y$ lies below $a$ and is
+comparable to $b$ (otherwise $y\in U$), and $y<b$ puts $y$ before every member of $V$,
+while $b<y$ contradicts $a\inc b$. Moving members of $V$ right is dual, and no member of
+$V$ lies below a member of $U$. The original extension is recovered from the output and
+the binary $U/V$ word, so each output has at most $\binom{|U|+|V|}{|U|}$ preimages.
+This statement is the merged Lean theorem
+\lean{PosetFiber.choose\_bound\_for\_rank\_extensions}, applied with $(x,y)=(b,a)$.
+Its \lean{groupB} is $U$ and its \lean{groupA} is $V$.
+\end{proof}
+
+\begin{lemma}\label{lem:LH}
+For distinct marks $a,b$:
+$\Pred(a)\setminus\Pred(b)=L_b\setminus L_a$ and $\Succ(b)\setminus\Succ(a)=H_a\setminus
+H_b$. Hence, in Lemma~\ref{lem:shuffle}, $|U|=1+|L_b\setminus L_a|$ and
+$|V|=1+|H_a\setminus H_b|$. Consequently, if
+\[
+|L_b\setminus L_a|+|H_a\setminus H_b|\le 1\quad\text{and}\quad
+|L_a\setminus L_b|+|H_b\setminus H_a|\le 1,
+\]
+then $\{a,b\}$ is balanced.
+\end{lemma}
+
+\begin{proof}
+If $x<a$ and $x\not<b$, then $x\not>b$ by Lemma~\ref{lem:direction}, so $x\in M(b)$ and
+$x$ is lower; and $x\notin M(a)$. Conversely, let $x\in L_b\setminus L_a$, with
+$x<c$ for some mark $c$. Since $x$ is lower and $x\notin L_a$, we have $x\notin M(a)$,
+so $x$ is comparable to $a$, and $x<a$ by Lemma~\ref{lem:direction} (or directly if
+$c=a$). As $x\in M(b)$, also $x\notin\Pred(b)$. The upper identity is dual. No mark other than $a$ is below $a$, which gives the formula for
+$|U|$, and dually for $|V|$. Under the displayed condition, $|U|,|V|\ge 1$ and
+$|U|+|V|\le 3$, so the binomial is at most $3$. Applying the same bound to $(b,a)$
+gives $\pr(b\prec a)\ge 1/3$ as well.
+\end{proof}
+
+Neutral misses lie in every $M(a)$. They affect neither $U$ nor $V$, so they can be
+disregarded in Lemma~\ref{lem:LH}.
+
+\begin{theorem}\label{thm:smallt}
+Suppose every mark has $|M(a)|\le t$.
+\begin{enumerate}
+\item[(a)] If $t=0$ and $k\ge 2$, or $t\le 1$ and $k\ge 3$, then $A$ contains a balanced
+pair.
+\item[(b)] If $t=2$ and $k\ge 9$, then $A$ contains a balanced pair.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(a) For $t=0$ any two marks are twins. Let $t=1$. If some neutral element exists, it is
+the unique miss of every mark, and all marks are twins. Otherwise each mark has no
+miss, a single lower miss, or a single upper miss. Two marks of the same kind, or a mark
+with no miss together with any other mark, satisfy the condition of Lemma~\ref{lem:LH}.
+Among three marks such a pair always exists.
+
+(b) If a neutral element exists, it lies in every $M(a)$, so every mark has at most
+one further miss. Neutral misses do not affect Lemma~\ref{lem:LH} and do not break
+twins, so the argument of (a) applies verbatim. Otherwise, sort the marks into three classes:
+\emph{lower-only} ($H_a=\emptyset$, including $M(a)=\emptyset$), \emph{upper-only}
+($L_a=\emptyset$, $H_a\ne\emptyset$) and \emph{mixed} ($|L_a|=|H_a|=1$).
+\begin{itemize}
+\item \emph{Three lower-only marks.} If two of them share a lower miss, that pair
+satisfies Lemma~\ref{lem:LH}. Otherwise their miss sets are pairwise disjoint, a
+sunflower with empty core. Their successor sets coincide: an element of
+$\Succ(a)\setminus\Succ(b)$ would lie in $H_b=\emptyset$. So Theorem~\ref{thm:three}
+applies. Three upper-only marks are dual.
+\item \emph{Five mixed marks.} If two share a lower or an upper miss, that pair
+satisfies Lemma~\ref{lem:LH}. Otherwise all five miss sets are pairwise disjoint, and
+Theorem~\ref{thm:five} applies.
+\end{itemize}
+If no such group exists, then $k\le 2+2+4=8$.
+\end{proof}
+
+\begin{corollary}\label{cor:width}
+Let $P$ have maximum incomparability degree $D$ and width $w$. If $D\ge 3$ and
+$w\ge D$, or if $D\ge 10$ and $w\ge D-1$, then $P$ has a balanced pair, so $P$
+satisfies the $1/3$--$2/3$ conjecture.
+\end{corollary}
+
+\begin{proof}
+Take $A$ to be a maximum antichain, $k=w$. Then $|M(a)|\le D-w+1$. If $w\ge D\ge 3$,
+then $t\le 1$ and $k\ge 3$. If $w\ge D-1\ge 9$, then $t\le 2$ and $k\ge 9$. Apply
+Theorem~\ref{thm:smallt}.
+\end{proof}
+
+These are explicit class eliminations, not a universal width threshold.
+
+\section{A sharp floor for near-maximum antichains}\label{sec:floor}
+
+\begin{theorem}\label{thm:floor}
+Let $A$ be an antichain of $P$ with $k\ge 2$ marks, and suppose $D\le k$. Then for every
+ordering $\pi=(\pi_1,\dots,\pi_k)$ of $A$,
+\[
+\pr(\pi_1\prec\pi_2\prec\dots\prec\pi_k)\ \ge\ \frac{2k}{(k+2)!}.
+\]
+For every $k\ge 2$ there are $P$, $A$ and $\pi$ attaining equality.
+\end{theorem}
+
+Since $D\le k$, every mark has $|M(a)|\le 1$. This is the only way the hypothesis is
+used.
+
+\begin{lemma}[Localization, from draft \#329~\cite{PR329}]\label{lem:local}
+Cut every linear extension of $P$ into its prefix through the last common predecessor,
+its suffix from the first common successor, and the middle block (either cut may be
+empty). Fix the prefix and suffix words. The middle block is then uniformly distributed
+over the linear extensions of the subposet $Q$ induced on its elements. $Q$ contains
+all marks, and every unmarked element of $Q$ misses at least one mark.
+\end{lemma}
+
+\begin{proof}[Proof outline]
+All common predecessors precede all marks and all common successors follow them, so the
+cuts are disjoint and the middle contains every mark. For fixed prefix and suffix words,
+any linear extension of $Q$ concatenates to a linear extension of $P$ in the same fiber,
+and conversely. An unmarked element of $Q$ is neither a common predecessor nor a common
+successor. By Lemma~\ref{lem:direction} it is therefore not comparable to all marks.
+\end{proof}
+
+The probability in Theorem~\ref{thm:floor} is a weighted average of the corresponding
+probabilities in the subposets $Q$. Since $Q$ is an induced subposet, each mark still
+misses at most one unmarked element of $Q$. So it suffices to prove the bound for $Q$.
+Let $W$ be the unmarked elements of $Q$, and for $x\in W$ let $\emptyset\ne S_x\subseteq
+A$ be the set of marks incomparable to $x$. Because each mark misses at most one element,
+the sets $S_x$ are pairwise disjoint.
+
+\begin{lemma}[Structure]\label{lem:structure}
+At least one of the following holds.
+\begin{enumerate}
+\item[(0)] $W=\emptyset$, or $W=\{x\}$ with $S_x=A$.
+\item[(1)] $W=\{x,y\}$ with $S_x\sqcup S_y=A$, where $x$ is below $A\setminus S_x$ and
+$y$ is above $A\setminus S_y$. (The exceptional case; $x<y$ may or may not hold.)
+\item[(2)] Every $x\in W$ is a \emph{lower} (below every mark of $A\setminus S_x$) or an
+\emph{upper} (above every mark of $A\setminus S_x$). Lowers are pairwise incomparable,
+uppers are pairwise incomparable, and every lower is below every upper.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+If some $S_x=A$, disjointness forces $W=\{x\}$. Otherwise each $x$ is comparable to the
+nonempty set $A\setminus S_x$, in one direction by Lemma~\ref{lem:direction}. If $x<y$
+are two lowers, then every mark above $y$ is above $x$, so $S_x\subseteq S_y$,
+contradicting disjointness. Uppers are dual. An upper $y$ below a lower $x$ would give
+$a<y<x<b$ for marks $a\notin S_y$ and $b\notin S_x$, which is impossible. A lower $x$
+and an upper $y$ with a common comparable mark $c\notin S_x\cup S_y$ satisfy
+$x<c<y$. If no such mark exists for some lower $x$ and upper $y$, then
+$S_x\sqcup S_y=A$, and disjointness forces $W=\{x,y\}$, which is case~(1). Otherwise
+case~(2) holds.
+\end{proof}
+
+\begin{lemma}[Counting]\label{lem:count}
+In case~(2), when case~(1) does not hold, with $\ell$ lowers and $u$ uppers, fix $\pi$. For a lower $x$ let $r_x$ be
+the length of the initial run of $\pi$ inside $S_x$. For an upper $y$ let $s_y$ be the
+length of the terminal run inside $S_y$. Then the number $N(\pi)$ of linear extensions of
+$Q$ in which the marks appear in the order $\pi$ is
+\[
+N(\pi)=\ell!\,u!\Big(1+\frac1\ell\sum_x r_x\Big)\Big(1+\frac1u\sum_y s_y\Big),
+\]
+where a factor is omitted if its type is empty. In particular $N(\pi)\ge\ell!\,u!$.
+\end{lemma}
+
+\begin{proof}
+Since the $S_x$ are disjoint, at most one lower $x_0$ has $r_{x_0}>0$ (the one with
+$\pi_1\in S_{x_0}$). Every other lower precedes $\pi_1$, hence all marks. Similarly at
+most one upper $y_0$ has $s_{y_0}>0$. Placing all lowers first (in any of $\ell!$ orders)
+and all uppers last gives $\ell!\,u!$ extensions. Alternatively, $x_0$ can be placed
+after $\pi_j$ for $1\le j\le r_{x_0}$, with the other lowers in $(\ell-1)!$ orders before
+all marks. The uppers are dual. A simultaneous displacement of $x_0$ and $y_0$ is always
+compatible with $x_0<y_0$: the initial and terminal runs are disjoint and not
+exhaustive (otherwise we would be in case~(1)), so a mark separates them. Hence the
+lower and upper choices multiply.
+\end{proof}
+
+\begin{lemma}[Two stars]\label{lem:stars}
+Let $A=S\sqcup T$ with $S,T\ne\emptyset$, and add two elements $x,y$ with the only
+relations $x<t$ for $t\in T$ and $s<y$ for $s\in S$. The resulting poset has exactly
+$(k+2)!/((|S|+1)(|T|+1))\le(k+2)!/(2k)$ linear extensions.
+\end{lemma}
+
+\begin{proof}
+In a uniform permutation of the $k+2$ elements, the events ``$x$ precedes $T$'' and
+``$y$ follows $S$'' involve disjoint sets of elements. So they are independent, with
+probabilities $1/(|T|+1)$ and $1/(|S|+1)$. With $s=|S|\in[1,k-1]$,
+$(s+1)(k-s+1)-2k=(s-1)(k-s-1)\ge 0$. This inequality is the Lean theorem
+\lean{two\_star\_denominator}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:floor}]
+We bound $\pr_Q(\pi)$ in each case of Lemma~\ref{lem:structure}.
+
+\emph{Case (0).} All $k!$ mark orders are equally likely, and
+$1/k!\ge 2k/(k+2)!$.
+
+\emph{Case (1).} The order $x,\pi_1,\dots,\pi_k,y$ is legal, so $N(\pi)\ge 1$. The
+extensions of $Q$ are among those of the two-star poset with $S=S_x$ and $T=S_y$ (a
+relation $x<y$ only removes extensions). Lemma~\ref{lem:stars} gives
+$e(Q)\le(k+2)!/(2k)$.
+
+\emph{Case (2), and not case (1); one type.} Say $u=0$. Then $e(Q)/\ell!=\frac1\ell\sum_x\sum_\pi(1+r_x)$,
+and $\sum_\pi(1+r_x)$ counts orders of $A\cup\{x\}$ in which $x$ precedes the
+$k-|S_x|$ marks it is below, namely $(k+1)!/(k-|S_x|+1)\le(k+1)!/2$. Hence
+$\pr_Q(\pi)\ge 2/(k+1)!\ge 2k/(k+2)!$.
+
+\emph{Case (2), and not case (1); both types.} The normalized factor of Lemma~\ref{lem:count} is
+$\mathbb{E}_x[1+r_x]\cdot\mathbb{E}_y[1+s_y]$ over independent uniform lowers $x$ and
+uppers $y$. Thus
+\[
+\frac{e(Q)}{\ell!\,u!}=\mathbb{E}_{x,y}\sum_\pi(1+r_x)(1+s_y).
+\]
+For fixed $x,y$, inserting $x$ into one of the first $1+r_x$ gaps and $y$ into one of
+the last $1+s_y$ gaps of $\pi$ is an injection into the orders of $A\cup\{x,y\}$ in
+which $x$ precedes $A\setminus S_x$ and $y$ follows $A\setminus S_y$. Enlarge $S_x$ and
+$S_y$ to a partition $S\sqcup T=A$ with $S_x\subseteq S$ and $S_y\subseteq T$. This
+removes constraints, so it can only increase the count, and Lemma~\ref{lem:stars} bounds
+it by $(k+2)!/(2k)$. Combined with $N(\pi)\ge\ell!\,u!$ this gives
+$\pr_Q(\pi)\ge 2k/(k+2)!$.
+
+Averaging over the fibers of Lemma~\ref{lem:local} proves the bound for $P$.
+\end{proof}
+
+\begin{proposition}[Sharpness]\label{prop:sharp}
+For $k\ge 2$ let $P_k$ be the disjoint union of a two-element chain $x<a$ and the poset
+$c_1,\dots,c_{k-1}<y$ (the $c_i$ pairwise incomparable). Then $A=\{a,c_1,\dots,c_{k-1}\}$
+is an antichain, $D=k$, $e(P_k)=(k+2)!/(2k)$, and the order $a,c_1,\dots,c_{k-1}$ is
+realized by exactly one extension, namely $x,a,c_1,\dots,c_{k-1},y$.
+\end{proposition}
+
+\begin{proof}
+The degrees are $\deg x=\deg a=\deg c_i=k$ and $\deg y=2$. Each mark misses exactly one
+outside element ($a$ misses $y$, each $c_i$ misses $x$). The count is
+Lemma~\ref{lem:stars} with $|S|=k-1$ and $|T|=1$. In the target order $a$ comes first, so
+$x$ precedes all marks, and $y$ follows all the $c_i$.
+\end{proof}
+
+\begin{remark}
+The draft~\#329~\cite{PR329} shows that the condition $D\le k$ cannot simply be dropped.
+For three marks and $D=4$ it exhibits a seven-element poset in which a prescribed order
+has probability $1/71$, below the value $1/20$ that the formula $2k/(k+2)!$ would give
+for $k=3$.
+\end{remark}
+
+\section{Formal verification}\label{sec:lean}
+
+\subsection{What is checked in Lean}
+
+The file \lean{SunflowerBalance.lean} (99 lines) has SHA-256
+\begin{center}\small\ttfamily
+44027136e829563b0a202f857b0fbd1aae0bb2eec8dfd1e81e2904d64e615249
+\end{center}
+It imports Mathlib~\cite{Mathlib} and proves six theorems in namespace
+\lean{SunflowerBalance}, checked by the Lean~4 kernel~\cite{Lean4}. Patterns are encoded with
+$5\in\mathrm{Fin}\,6$ (respectively $3\in\mathrm{Fin}\,4$) standing for $\bot$, and
+\lean{Valid e l} means $e\ne l\lor e=5$. The definition \lean{signed e l i} is
+$\mu_{e,l}(i,i+1)$; \lean{early}$\,e\,i$ is \lean{signed}$(e,\bot,i)$ for three marks,
+and \lean{late}$=-$\lean{early} is \lean{signed}$(\bot,l,i)$.
+
+\begin{center}
+\small
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.24\textwidth}>{\raggedright\arraybackslash}p{0.68\textwidth}}
+\toprule
+Lean theorem & Statement (mathematical form)\\
+\midrule
+\lean{five\_score} & For all $e,l\in\mathrm{Fin}\,6$ with \lean{Valid}$\,e\,l$:
+$s(e,l)\le 2$ (Table~\ref{tab:five}). Proof: \lean{decide}.\\
+\lean{five\_mixture} & For a finite type $\Omega$, patterns $e,l:\Omega\to\mathrm{Fin}\,6$,
+all valid, and weights $w:\Omega\to\mathbb{R}_{\ge 0}$: it is impossible that
+$\frac13\sum_x w_x<\sum_x w_x\,\mu_{e_x,l_x}(i,i+1)$ for all four $i$.\\
+\lean{three\_early\_score} & For all $e\in\mathrm{Fin}\,4$: \lean{early}$\,e\,0+2\,$%
+\lean{early}$\,e\,1\le 1$. Proof: \lean{decide}.\\
+\lean{three\_late\_score} & For all $l\in\mathrm{Fin}\,4$: $2\,$\lean{late}$\,l\,0+$%
+\lean{late}$\,l\,1\le 1$. Proof: \lean{decide}.\\
+\lean{three\_mixture} & For finite $\Omega$, $w\ge 0$, $s:\Omega\to\mathbb{Z}^2$ and reals
+$a,b\ge 0$ with $a+b=3$ and $a\,s_x(0)+b\,s_x(1)\le 1$ for all $x$: it is impossible that
+$\frac13\sum_x w_x<\sum_x w_x s_x(i)$ for $i=0,1$.\\
+\lean{two\_star\_denominator} & For $k,s\in\mathbb{N}$ with $1\le s<k$:
+$2k\le(s+1)(k-s+1)$.\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{What this does and does not establish.} The Lean code certifies the finite
+linear-programming step that ends the proofs of Theorems~\ref{thm:five}
+and~\ref{thm:three}, uniformly over all finite nonnegative mixtures of valid patterns, and
+the denominator inequality of Lemma~\ref{lem:stars}. It does \emph{not} formalize posets,
+linear extensions, probability, the common-window Lemma~\ref{lem:window}, the
+transitivity Lemma~\ref{lem:tournament}, the class eliminations of
+Section~\ref{sec:classes}, the localization and counting of Section~\ref{sec:floor}, or
+the sharpness example. Those are written proofs. The theorem \lean{three\_mixture} is
+stated for an arbitrary score vector $s$; its instantiation with \lean{early} ($a=1$,
+$b=2$) and \lean{late} ($a=2$, $b=1$) is immediate and was checked in the verification
+audit. The directional shuffle (Lemma~\ref{lem:shuffle}) is a separate, already merged
+Lean theorem of the project~\cite{Shuffle}, rebuilt during this verification.
+
+\subsection{Build and axiom audit}
+
+The project pins the toolchain \lean{leanprover/lean4:v4.35.0} and the Mathlib commit
+\begin{center}\small\ttfamily
+56a005855ea17e0b0958f73ec801ae140b0a1679.
+\end{center}
+The dossier README names Lean~4.34.1 and Mathlib \lean{d13f23b7}. The file was built from a clean state on both, with existing
+Mathlib caches used read-only, by
+\begin{verbatim}
+LEAN_PATH=<mathlib cache> lean -j1 --trust=0 -DwarningAsError=true \
+    -o SunflowerBalance.olean SunflowerBalance.lean
+\end{verbatim}
+Both builds exited with code~$0$ and printed no warnings. The output, byte-identical on
+both versions, is the file's own \lean{\#print axioms} report:
+\begin{flushleft}\small\ttfamily
+\textquotesingle{}SunflowerBalance.five\_score\textquotesingle{} depends on axioms: [propext]\\
+\textquotesingle{}SunflowerBalance.five\_mixture\textquotesingle{} depends on axioms:\\
+\hspace*{2em}[propext, Classical.choice, Quot.sound]\\
+\textquotesingle{}SunflowerBalance.three\_early\_score\textquotesingle{} depends on axioms: [propext]\\
+\textquotesingle{}SunflowerBalance.three\_late\_score\textquotesingle{} depends on axioms: [propext]\\
+\textquotesingle{}SunflowerBalance.three\_mixture\textquotesingle{} depends on axioms:\\
+\hspace*{2em}[propext, Classical.choice, Quot.sound]\\
+\textquotesingle{}SunflowerBalance.two\_star\_denominator\textquotesingle{} depends on axioms:\\
+\hspace*{2em}[propext, Classical.choice, Quot.sound]
+\end{flushleft}
+The source has no \lean{sorry}, \lean{admit}, \lean{native\_decide} or \lean{axiom}
+declaration. The finite checks use kernel \lean{decide}. An import audit of the fresh
+olean lists the module's $15$ constants (six theorems, the four definitions, a
+\lean{Decidable} instance and four auxiliary lemmas), none of which is an axiom. The
+audit also confirms that there are exactly $31$ valid patterns with maximum score $2$,
+and it checks the tightness witnesses of Remark~\ref{rem:tight}. The independent kernel
+checker \lean{leanchecker SunflowerBalance} exits with code~$0$, and its negative controls
+fail as expected.
+
+\subsection{Computational evidence (supplementary)}
+
+The dossier's scripts were re-run with exact integer arithmetic. The first,
+\fname{sunflower_balance_replay.py}, re-checks the $31$-pattern certificate and finds a
+balanced pair in each of $1{,}500$ seeded random sunflower configurations (three and five
+marks). The second, \fname{maximal_antichain_floor.py}, enumerates the localized
+size/sign profiles for $k=2,\dots,5$ ($8$, $22$, $58$ and $132$ profiles, $17{,}380$ target
+orders). Its minima are $1/6$, $1/20$, $1/90$ and $1/504$, which equal $2k/(k+2)!$. An
+independent exact check written for this verification covers all $101{,}659$ naturally
+labelled posets on at most $7$ elements (so every isomorphism type) and $6{,}000$ random
+posets on $8$ to $10$ elements (where the floor check is limited to $k\le 6$). On these
+it tests Theorem~\ref{thm:floor}, Theorems~\ref{thm:five} and~\ref{thm:three},
+Lemma~\ref{lem:shuffle} and Corollary~\ref{cor:width}, and finds no violation. On the
+exhaustive range the floor is attained with equality for each $k=2,3,4,5$. These
+computations are evidence only and play no role in the proofs.
+
+\section{Status and limitations}
+
+\begin{itemize}
+\item The three structural theorems (Sections~\ref{sec:sunflower}--\ref{sec:floor}) are
+written proofs. Only their finite certificates and one inequality are Lean-checked.
+\item The sharp floor relies on the localization lemma of the open draft~\#329, which is
+itself written.
+\item An independent review of the sunflower criterion is pending. A written review of
+the sharp-floor factorization is reported in the dossier but is not part of the
+repository.
+\item The dossier reports a literature search (7 December 2026), including
+Aires--Chan--Pak--Panova~\cite{ACPP} and Aires~\cite{Aires}, which address stronger
+asymptotic balance statements; neither full text contains ``sunflower''. Absolute
+priority has not been established, and none is claimed.
+\item This preprint was prepared from the project dossier during an automated
+verification pass. The structure, counting and two-star lemmas of
+Section~\ref{sec:floor} restate the dossier's argument in expanded form. The only
+addition is Remark~\ref{rem:tight}, a verifier observation about the finite certificates;
+no new claim about posets is made.
+\end{itemize}
+
+\begin{thebibliography}{99}
+
+\bibitem{Aires} M.~Aires, \emph{Proof of the Kahn Saks conjecture}, arXiv:2609.30895v1,
+2026.
+
+\bibitem{ACPP} M.~Aires, S.~H.~Chan, I.~Pak and G.~Panova, \emph{Breaking the infinite
+barrier in the $\frac13$--$\frac23$ conjecture}, arXiv:2609.30888v2, 2026.
+
+\bibitem{BFT} G.~Brightwell, S.~Felsner and W.~T.~Trotter, \emph{Balancing pairs and the
+cross product conjecture}, Order \textbf{12} (1995), 327--349.
+
+\bibitem{ChanPak} S.~H.~Chan and I.~Pak, \emph{Linear extensions of finite posets}, survey,
+arXiv:2311.02743, 2023.
+
+\bibitem{ErdosRado} P.~Erd\H{o}s and R.~Rado, \emph{Intersection theorems for systems of
+sets}, J.\ London Math.\ Soc.\ \textbf{35} (1960), 85--90.
+
+\bibitem{Fredman} M.~L.~Fredman, \emph{How good is the information theory bound in
+sorting?}, Theoret.\ Comput.\ Sci.\ \textbf{1} (1976), 355--361.
+
+\bibitem{Kislitsyn} S.~S.~Kislitsyn, \emph{Finite partially ordered sets and their
+associated sets of permutations}, Mat.\ Zametki \textbf{4} (1968), 511--518.
+
+\bibitem{Linial} N.~Linial, \emph{The information-theoretic bound is good for merging},
+SIAM J.\ Comput.\ \textbf{13} (1984), 795--801.
+
+\bibitem{PR329} \emph{Disprove the proposed universal three-marked-order floor},
+math-proofs project draft, pull request~\#329 (open), head
+\lean{8405094ab7a5003d7446f8ae40c398f833c3070c},
+\url{https://github.com/derekblair/math-proofs/pull/329}.
+
+\bibitem{PR331} \emph{Sunflower balanced-pair criterion and sharp marked-antichain order
+floor}, math-proofs project draft, pull request~\#331 (open), head
+\lean{64f54e6980ea099a25615ecc264932562ded2fc4},
+\url{https://github.com/derekblair/math-proofs/pull/331}.
+
+\bibitem{Shuffle} \emph{A sharp directional bound for sorting probabilities in finite
+posets}, math-proofs repository, \url{research/dossiers/poset-pair-shuffle} (merged in
+commit \lean{c7e7d49ef}), Lean theorem
+\lean{PosetFiber.choose\_bound\_for\_rank\_extensions}.
+
+\bibitem{Lean4} L.~de~Moura and S.~Ullrich, \emph{The Lean~4 theorem prover and programming
+language}, in: Automated Deduction -- CADE~28, Lecture Notes in Comput.\ Sci.\
+\textbf{12699}, Springer, 2021, 625--635.
+
+\bibitem{Mathlib} The mathlib Community, \emph{The Lean mathematical library}, in: Proc.\
+9th ACM SIGPLAN Int.\ Conf.\ on Certified Programs and Proofs (CPP 2020), ACM, 2020,
+367--381.
+
+\end{thebibliography}
+
+\end{document}
