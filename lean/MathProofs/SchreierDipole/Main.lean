@@ -9,8 +9,8 @@ import MathProofs.SchreierDipole.Two
 import MathProofs.SchreierDipole.Cases
 import MathProofs.SchreierDipole.StripRoots
 
-/-! The finite-index theorem. The reduction and its last two-row
-case are stated separately, then composed in `headline`. -/
+/-! The finite-index theorem. The reduction and the affine cases
+are proved separately, then composed in `headline`. -/
 namespace SchreierDipole
 
 universe u
@@ -22,16 +22,13 @@ def Headline : Prop :=
     [Finite (Coset H)] (x y : G), Subgroup.closure ({x,y} : Set G) = ⊤ →
       Proper H x y → Dyadic (Edge H x y)
 
-def Outstanding (L : AddSubgroup Site) : Prop :=
-  Strip.Exact L (1,0,2)
-
-/-- It suffices to consider the order-two marking.
+/-- Three long strips and seven small markings suffice.
 Only odd, nontrivial derived actions without a smaller arm contraction are needed. -/
 def Residual : Prop :=
   ∀ (G : Type u) [Group G] [Finite G] [IsMulCommutative (commutator G)]
     (H : Subgroup G) (x y : G), Subgroup.closure ({x,y} : Set G) = ⊤ →
       Proper H x y → ¬2 ∣ Nat.card (commutator G) → ¬commutator G ≤ H → ¬Contractible H x y →
-      Outstanding (periods H x y) → Dyadic (Edge H x y)
+      Strip.Remaining (periods H x y) ∨ Strip.Small (periods H x y) → Dyadic (Edge H x y)
 
 theorem odd_case (rest : Residual.{u}) (n : ℕ) :
     ∀ (G : Type u) [Group G] [Finite G] [IsMulCommutative (commutator G)]
@@ -60,18 +57,8 @@ theorem odd_case (rest : Residual.{u}) (n : ℕ) :
     rcases split.resolve_left hc with long | sm
     · rcases Strip.narrow H a b long with done | more
       · exact done.dyadic
-      · exact Strip.remaining H a b Strip.roots hb more
-    · rcases Strip.small H a b Strip.roots sm with done | last
-      · exact done
-      · rcases Strip.drop_one last with one | more
-        · exact One.one_site H a b One.Data.solved ha hb odd one
-        · obtain ⟨m,hm,exactness⟩ := more
-          simp only [List.mem_cons,List.not_mem_nil,or_false] at hm
-          rcases hm with rfl|rfl|rfl|rfl
-          · exact rest G H a b ha hb odd ab hc exactness
-          · exact Rail.klein Rail.n0 ha odd ab exactness
-          · exact Rail.cyclic Rail.n0 ha odd ab exactness
-          · exact Double.seven ha odd ab exactness
+      · exact rest G H a b ha hb odd ab hc (.inl more)
+    · exact rest G H a b ha hb odd ab hc (.inr sm)
 
 /-- In the finite case first project through the 2-primary derived subgroup,
 then divide it out. A projected parallel pair is handled by the lift itself. -/
@@ -113,10 +100,23 @@ theorem headline_iff : Headline.{u} ↔ Residual.{u} := by
   · intro h G _ _ H _ x y gen proper
     exact finite_image H x y h gen proper
 
-/-- The two-row calculation discharges the restricted statement. -/
+/-- Discharge the original three strips and seven small markings directly.
+The calculations work even without the noncontraction hypothesis. -/
 theorem residual : Residual.{u} := by
-  intro G _ _ _ H x y gen proper odd ab _ m
-  exact Slit.order_two Slit.solved gen proper odd ab m
+  intro G _ _ _ H x y gen proper odd ab _ split
+  rcases split with long | sm
+  · exact Strip.remaining H x y Strip.roots proper long
+  rcases Strip.small H x y Strip.roots sm with done | last
+  · exact done
+  rcases Strip.drop_one last with one | more
+  · exact One.one_site H x y One.Data.solved gen proper odd one
+  obtain ⟨m,hm,exactness⟩ := more
+  simp only [List.mem_cons,List.not_mem_nil,or_false] at hm
+  rcases hm with rfl|rfl|rfl|rfl
+  · exact Slit.order_two Slit.solved gen proper odd ab exactness
+  · exact Rail.klein Rail.n0 gen odd ab exactness
+  · exact Rail.cyclic Rail.n0 gen odd ab exactness
+  · exact Double.seven gen odd ab exactness
 
 /-- Every proper finite-index metabelian Schreier dipole has a simple
 cycle of length a power of two, with exponent at least two. -/
