@@ -45,3 +45,18 @@ I regenerated the complete [Lean catalog](lean/MathProofs/TomarPencil/Catalog.le
 ## Formal boundary
 
 The [Lean map](lean/docs/tomar-pencil.md) lists each lemma and its assumptions. `TomarPencil.residual_exclusion` and `TomarPencil.Pencil.concentration_forces_third` are unconditional implications about the supplied tables and the concentrated configuration, respectively. The final statement is `TomarPencil.exclude_pencil (cover : Complete A) (cap : A.LineCap) : IsEmpty (Pencil A)`. Neither hypothesis is silently postulated.
+
+## Fresh verification record
+
+Master subsequently advanced to `1b5b27b92b65a74729239bc75202a4b1fa0a23c7`. I incorporated it in `2c552f4c632d561125c8525b8e4f930460f5b6b1`, retaining the index entries and imports from #160, #164 and #165. This is the source revision used for the fresh build. The final artifact commit adds the PDF and updates this report.
+
+* I compared all nine cached dependency revisions with the manifest. The build used Lean 4.35.0 (`eb6cafb7290e8bd5f2937522d8d804f58f02bafc`) and Mathlib `56a005855ea17e0b0958f73ec801ae140b0a1679`.
+* I archived the scoped Lean sources into a fresh directory, compiled in import order with `lean -DwarningAsError=true -R . -o …` and no previous family objects, and ran `leanchecker --verbose MathProofs.TomarPencil` pinned to core 0. All 12 family modules and the umbrella compiled and replayed. The repository-wide aggregate was outside the build scope. The shared build lock was held and the root disk had 114 GiB available.
+* The scoped sources contain zero uses of `sorry`, `admit` or `native_decide`. Applying `Lean.collectAxioms` across 315 constants, including 199 theorem declarations, gave exactly `propext`, `Classical.choice` and `Quot.sound`. The same three appear for the conditional theorem and for `residual_exclusion`. The table check `Catalog.verified` uses only `propext` and `Quot.sound`.
+* As a separate check of the four-color test I split the within-packet graphs into two subgraphs with the required degrees and tested each for maximum degree at most two and bipartiteness. Paths and even cycles are exactly the nontrivial components that admit alternating two-edge colors. Across 83,358 grid occurrences in the surviving packet partitions this recovered exactly the same 50 packet orbits and 322 chart indices.
+* Two independent pdfTeX runs on the same source yielded byte-identical [five-page PDFs](preprints/tomar-pencil/paper.pdf), 172,508 bytes each. I inspected all five rendered pages.
+
+| File | SHA-256 |
+|---|---|
+| `paper.tex` | `753fa037b494e7e915281fba99571ced148c1837bdd06d1cd951dd4e4dc52c0b` |
+| `paper.pdf` | `f9d42d397632ef3df666bed0cccae2576ec8381e0eeb0f56385d764d4a3711da` |
