@@ -181,17 +181,6 @@ theorem statement7 : Statement 7 :=
 theorem burningNumber_22 : BurningNumberIs 22 16 :=
   burningNumber_22_of_statement7 statement7
 
-/-- **All 2,444 residual profiles are proved.** -/
-theorem statement7_residual : Residual7 :=
-  statement7_residual_of_jointCertificates jointShapeCertificates7
-
-/-- **Tokushige's Statement 7, unconditionally.** -/
-theorem statement7 : Statement 7 := statement7_iff_residual.mpr statement7_residual
-
-/-- The burning number of `H(22,3)` is `16`, unconditionally. -/
-theorem burningNumber_22 : BurningNumberIs 22 16 :=
-  burningNumber_22_of_statement7 statement7
-
 end Tokushige7
 
 namespace TokushigeProblem
