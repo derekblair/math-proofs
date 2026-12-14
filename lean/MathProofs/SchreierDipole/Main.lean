@@ -1,7 +1,7 @@
 import MathProofs.SchreierDipole.Odd
 import MathProofs.SchreierDipole.Two
 import MathProofs.SchreierDipole.Cases
-import MathProofs.SchreierDipole.Band
+import MathProofs.SchreierDipole.StripRoots
 
 /-! Precise remaining cases of the finite-index theorem. The
 equivalence below leaves the restricted assertion open. -/
@@ -16,13 +16,13 @@ def Headline : Prop :=
     [Finite (Coset H)] (x y : G), Subgroup.closure ({x,y} : Set G) = ⊤ →
       Proper H x y → Dyadic (Edge H x y)
 
-/-- Three long strips and seven small markings suffice.
+/-- Five small markings suffice.
 Only odd, nontrivial derived actions without a smaller arm contraction are needed. -/
 def Residual : Prop :=
   ∀ (G : Type u) [Group G] [Finite G] [IsMulCommutative (commutator G)]
     (H : Subgroup G) (x y : G), Subgroup.closure ({x,y} : Set G) = ⊤ →
       Proper H x y → ¬2 ∣ Nat.card (commutator G) → ¬commutator G ≤ H → ¬Contractible H x y →
-      Strip.Remaining (periods H x y) ∨ Strip.Small (periods H x y) → Dyadic (Edge H x y)
+      Strip.Last (periods H x y) → Dyadic (Edge H x y)
 
 theorem odd_case (rest : Residual.{u}) (n : ℕ) :
     ∀ (G : Type u) [Group G] [Finite G] [IsMulCommutative (commutator G)]
@@ -51,8 +51,10 @@ theorem odd_case (rest : Residual.{u}) (n : ℕ) :
     rcases split.resolve_left hc with long | sm
     · rcases Strip.narrow H a b long with done | more
       · exact done.dyadic
-      · exact rest G H a b ha hb odd ab hc (.inl more)
-    · exact rest G H a b ha hb odd ab hc (.inr sm)
+      · exact Strip.remaining H a b Strip.roots hb more
+    · rcases Strip.small H a b Strip.roots sm with done | last
+      · exact done
+      · exact rest G H a b ha hb odd ab hc last
 
 /-- In the finite case first project through the 2-primary derived subgroup,
 then divide it out. A projected parallel pair is handled by the lift itself. -/
