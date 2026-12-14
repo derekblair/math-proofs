@@ -1,2 +1,2 @@
-import MathProofs.TomarPencil.Neighbors
+import MathProofs.TomarPencil.Spectrum
 import MathProofs.TomarPencil.Reduction
