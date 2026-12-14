@@ -115,3 +115,6 @@ import MathProofs.C4Input.Main
 
 -- Projective cubic maps with at most nine vertices outside triangular faces (PR #169).
 import MathProofs.ProjectiveNine
+
+-- Exact ordinary and induced copies near unknown neighborhood prototypes (PR #173).
+import MathProofs.PrototypeMotifs
