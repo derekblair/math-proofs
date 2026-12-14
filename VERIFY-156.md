@@ -1,6 +1,6 @@
 # PR #156 verification · Exact rooted traces after sparse graph edits
 
-**Verification in progress.** The theorem sources, paper and independent small checks are in place. The serialized fresh compiler, kernel replay and PDF checks are pending.
+**Verification in progress.** The paper was rebuilt twice with identical bytes. The fresh Lean build and replay are in progress.
 
 [Draft PR](https://github.com/derekblair/math-proofs/pull/156) · [Paper](preprints/sparse-edit-rooted-traces/paper.pdf) · [TeX](preprints/sparse-edit-rooted-traces/paper.tex) · [Lean family](lean/MathProofs/SparseEditRootedTraces.lean) · [Proof map](lean/docs/sparse-edit-rooted-traces.md)
 
@@ -49,4 +49,13 @@ I checked the written comparison in Section 7 separately. For a bipartite Ramanu
 
 Starting PR commit `e9abb36cfc30d7ed1859260378a638ac710d330a` was combined with master `4d8225c75e3daecab390c67541c1842af5ed523a` in `c29c5cb25800caa2f797cb75bd94ec275b996fb4` before the new verification work. The dossier retains tree `95c99755a4c9946fde8405156f5a94263f20c333`. All nine dependency revisions matched `lean/lake-manifest.json`. There are no changes to the pin, package configuration or dependency manifest.
 
-The 23 family files plus their umbrella are imported by `lean/Mathproofs.lean`. The proof directory has tree `a25f461882740ac82665dbf42ad4525e7785dc66` and the umbrella has blob `4275cd3715dba888900a0406b504f51874d69e47` at `1bf90796b295d1ca6a5de8b42b93956e13de59ef`.
+The 23 family files plus their umbrella are imported by `lean/Mathproofs.lean`. The proof directory has tree `1a08fe292e79a1a527f6152cabb3ce742d8be8d8` and the umbrella has blob `4275cd3715dba888900a0406b504f51874d69e47` at `431ac24cafdd819b640aa9a0dc7bd0836a7dbe45`.
+
+## Manuscript
+
+The [paper](preprints/sparse-edit-rooted-traces/paper.pdf) has **7 pages** and 201,164 bytes. The [reproduction instructions](preprints/sparse-edit-rooted-traces/README.md) use plain pdfTeX 1.40.28 (TeX Live 2025/Debian) in initialization mode, with shell escape disabled and source epoch `1797163200`. Two builds in separate directories produced identical bytes. Both logs were free of missing characters and overfull or underfull boxes. All seven pages were rendered and inspected.
+
+| File | SHA-256 |
+| --- | --- |
+| `paper.tex` | `bff93969790aec189072c8d9c401da24a0a0702ea7920042278c340468f8440a` |
+| `paper.pdf` | `566f4ebf70032d11c6c27ba469abc6bdf00c6b63199c8bb6036e3dd4a41e0ca3` |
