@@ -1,6 +1,6 @@
 # Verification of PR #167 · Consecutive powerful numbers
 
-**PARTIAL.** The full directional assertion is equivalent in Lean to `Erdos366.sweep27 = true`. Its kernel evaluation is open. The same method gives an unconditional theorem through $10^{15}$. The [Pell multiplier count](#the-pell-count-correction) needs a correction from 2,322 to **1,875**. This changes no exclusion.
+**PARTIAL.** The independent external replay found zero hits among 4,626,664,450 positive candidates through $10^{27}$. The full directional assertion is equivalent in Lean to `Erdos366.sweep27 = true`. Its kernel evaluation is open. The same method gives an unconditional theorem through $10^{15}$. The [Pell multiplier count](#the-pell-count-correction) needs a correction from 2,322 to **1,875**. This changes no exclusion.
 
 [Paper](preprints/erdos366/paper.pdf) · [TeX](preprints/erdos366/paper.tex) · [Lean](lean/MathProofs/Erdos366/Main.lean) · [Proof map](lean/docs/erdos366.md) · [Independent arithmetic](preprints/erdos366/checks/)
 
@@ -33,7 +33,7 @@ The linear factors generate the separate cubic and quartic searches. Those searc
 
 ### Results of the new replay
 
-All five runs completed on 14 December 2026. For the power slices, the wheel acts on the stripped quadratic after the linear tests. The reverse control tests $m+1$ for every 3-full $m$ through the stated bound, including $m=1$.
+All five runs completed on 14 December 2026. The six-thread main run took 8 minutes 46.492 seconds of wall time on this machine. For the power slices, the wheel acts on the stripped quadratic after the linear tests. The reverse control tests $m+1$ for every 3-full $m$ through the stated bound, including $m=1$.
 
 | Search | Tested | After wheel | Hits |
 | --- | ---: | ---: | ---: |
@@ -48,7 +48,7 @@ The reverse outputs 9 and 12,168 give exactly the controls above. The fourth-pow
 
 ### Fixed coefficients
 
-The [local theorem](lean/MathProofs/Erdos366/Local.lean) characterizes solvability of $A v^3=B u^2+1$ modulo every positive integer. The proof at primes away from $6AB$ uses a sum over a finite field. The lifts and Chinese remainder argument are included. For $A=b^4 c^5$, $B=d^3$ with pairwise coprime squarefree $b,c,d$, $A$ at most $10^9$ and $d$ at most 2,000, [coefficients.py](preprints/erdos366/checks/coefficients.py) independently counted 249 choices of $A$, 1,215 choices of $d$, 211,189 coprime pairs, 181,052 obstructions, and 30,137 locally soluble pairs. It tests moduli 8 and 9 directly and enumerates residue images at the remaining coefficient primes. A locally soluble pair need not give a global integer solution.
+The [local theorem](lean/MathProofs/Erdos366/Local.lean) characterizes solvability of $A v^3=B u^2+1$ modulo every positive integer. The proof at primes away from $6AB$ uses a sum over a finite field. The lifts and Chinese remainder argument are included. For $A=b^4 c^5$, $B=d^3$ with pairwise coprime squarefree $b,c,d$, $A$ at most $10^9$ and $d$ at most 2,000, [coefficients.py](preprints/erdos366/checks/coefficients.py) independently counted 249 choices of $A$, 1,215 choices of $d$, 211,189 coprime pairs, 181,052 obstructions, and 30,137 locally soluble pairs. All nine blocks of the formal census also matched independent subtotals for both admissible and soluble pairs. The independent calculation tests moduli 8 and 9 directly and enumerates residue images at the remaining coefficient primes. A locally soluble pair need not give a global integer solution.
 
 ### The Pell count correction
 
@@ -77,3 +77,118 @@ for mode in small reverse quartics cubes main; do
   "$WORK/census" "$mode"
 done
 ```
+
+## Fresh verification at the repository pin
+
+The import closure of `MathProofs.Erdos366.Main` comprises 18 modules and 3,430 lines. The family has Git tree ID `6efe0052edd58db124a99f3f3f1c675ded1bcb45`. The repository umbrella imports that entry point. The scope of the build is the family, excluding the unrelated umbrella imports.
+
+On 14 December 2026 the scoped build started at 04:46:51 UTC and finished at 04:53:50 UTC. It used Lean 4.35.0 (`eb6cafb7290e8bd5f2937522d8d804f58f02bafc`) and Mathlib `56a005855ea17e0b0958f73ec801ae140b0a1679`. The prebuilt dependency workspace matched the checked-in manifest byte for byte. The fresh project output directory began empty. All modules compiled with warnings as errors. The single-core `leanchecker` replay on CPU 12 returned 0. Its verbose module list matched the exact build closure. The 18 source hashes remained unchanged.
+
+There are no uses of `sorry`, `admit` or `native_decide` and no added axioms in this scope. The audit traversed 835 declarations, including generated and private names, with zero nonstandard dependencies. Twenty of the 21 explicit queries returned all three standard axioms. Only `isPower_iff` omitted `Classical.choice`. The union over the audited declarations was `propext`, `Classical.choice`, `Quot.sound`. A standard axiom check does not discharge any hypotheses in the type.
+
+### Build and replay
+
+From `lean/`, put the pinned toolchain on the path, set `DEPS` to the directory containing a matching manifest and prebuilt `.lake/packages`, and point `WORK` at a scratch directory on the project volume. The following commands reproduce the scoped check on the verification machine.
+
+```bash
+set -euo pipefail
+export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=core.hooksPath GIT_CONFIG_VALUE_0=/dev/null
+exec 9>/tmp/dominic-lean-build.lock
+flock 9
+guard() {
+  df -h / "$WORK"
+  for vol in / "$WORK"; do
+    test "$(df -B1 --output=avail "$vol" | tail -1)" -gt 112742891520
+  done
+}
+guard
+lean --version
+cmp lake-manifest.json "$DEPS/lake-manifest.json"
+packages="$DEPS/.lake/packages"
+test "$(git -C "$packages/mathlib" rev-parse HEAD)" = 56a005855ea17e0b0958f73ec801ae140b0a1679
+out=$(mktemp -d "$WORK/erdos366.XXXXXXXX")
+mkdir -p "$out/MathProofs/Erdos366"
+export TMPDIR="$out" LEAN_PATH="$(lean --print-prefix)/lib/lean"
+for p in mathlib batteries aesop Qq importGraph LeanSearchClient plausible proofwidgets; do
+  LEAN_PATH="$LEAN_PATH:$packages/$p/.lake/build/lib/lean"
+done
+LEAN_PATH="$LEAN_PATH:$out"
+sha256sum MathProofs/Erdos366/*.lean > "$out/files"
+for m in Full Roots Residual Primes Balanced Fast Normal Scan Directional Closed \
+         Local LocalCount LocalRows Pell PellCount Residues Powers Main; do
+  guard
+  f="MathProofs/Erdos366/$m"
+  lean -j2 -DwarningAsError=true -R . -o "$out/$f.olean" "$f.lean"
+done
+guard
+lean -j2 -DwarningAsError=true "$WORK/Audit.lean"
+guard
+LEAN_NUM_THREADS=1 taskset -c 12 leanchecker -v MathProofs.Erdos366
+sha256sum -c "$out/files"
+```
+
+Use this as `$WORK/Audit.lean` for the print queries and transitive dependency audit above.
+
+```lean
+import MathProofs.Erdos366.Main
+
+#print Erdos366.Full
+#print Erdos366.Exclusion
+#print Erdos366.sweep27
+#check Erdos366.directional_of_sweep
+#check Erdos366.exclusion15
+#check Erdos366.local_iff_everywhere
+#check Erdos366.Census.mem_pairs
+#check Erdos366.Census.local_census
+#check Erdos366.pell_test_iff
+#check Erdos366.PellCheck.no_pell_solution
+#check Erdos366.ramified_cube_neighbors
+#print axioms Erdos366.sweep27_iff
+#print axioms Erdos366.directional_of_sweep
+#print axioms Erdos366.exclusion15
+#print axioms Erdos366.both_three_26_of_sweep
+#print axioms Erdos366.reverse_controls
+#print axioms Erdos366.full_three_iff
+#print axioms Erdos366.normal_three_unique
+#print axioms Erdos366.classifier_10pow27
+#print axioms Erdos366.band_iff
+#print axioms Erdos366.isPower_iff
+#print axioms Erdos366.local_iff_everywhere
+#print axioms Erdos366.Census.local_census
+#print axioms Erdos366.pell_reduction
+#print axioms Erdos366.pell_test_iff
+#print axioms Erdos366.PellCheck.no_pell_solution
+#print axioms Erdos366.PellCheck.relevant_count
+#print axioms Erdos366.PellCheck.squarefree_count
+#print axioms Erdos366.PellCheck.warmed_count
+#print axioms Erdos366.ramified_cube_neighbors
+#print axioms Erdos366.full_cube_iff
+#print axioms Erdos366.full_fourth_iff
+
+open Lean in
+#eval show CoreM Unit from do
+  let env ← getEnv
+  let std : List Name := [``propext, ``Classical.choice, ``Quot.sound]
+  let mut n := 0
+  let mut bad := 0
+  for mod in env.header.moduleNames, md in env.header.moduleData do
+    if (`MathProofs.Erdos366).isPrefixOf mod then
+      IO.println s!"{mod} {md.constNames.size}"
+      for nm in md.constNames do
+        n := n + 1
+        let ax ← collectAxioms nm
+        for a in ax do
+          unless std.contains a do
+            bad := bad + 1
+            IO.println s!"NONSTANDARD {nm}: {a}"
+  IO.println s!"swept {n} declarations, nonstandard={bad}"
+```
+
+## Paper
+
+The committed PDF has seven A4 pages. Two isolated renders with plain pdfTeX produced identical bytes. Both used `SOURCE_DATE_EPOCH=1797120000 FORCE_SOURCE_DATE=1 pdftex -no-shell-escape -halt-on-error -interaction=nonstopmode paper.tex`. The log had no overfull boxes or missing characters. All seven pages were inspected after rendering.
+
+| File | SHA-256 |
+| --- | --- |
+| [paper.tex](preprints/erdos366/paper.tex) | `c387fbd25772dcacea9b81d4de9aba57f0001ec7455cb93beab293c45a7e5a30` |
+| [paper.pdf](preprints/erdos366/paper.pdf) | `500c0d5001aee1108c0c582c58af7fd2e1d2e60ad4c4750e99fe29f71c12ece7` |
