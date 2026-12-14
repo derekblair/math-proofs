@@ -57,8 +57,7 @@ theorem census (s : Nat) (hs : Cover starters s) :
   | ind i ih =>
     have smaller (d : Bool) (e : change d i < i) :
         ∃ k, k < 821 ∧ Coordinates s (selected (code k)) ∧ Cover starters (selected (code k)) := by
-      have hv := hit_image.mpr (n := 1640) (s := s) (f := change d)
-        (i := change d i) ⟨i,by omega,hi,rfl⟩
+      have hv : Hit (reindex d s) (change d i) := hit_image.mpr ⟨i,by omega,hi,rfl⟩
       obtain ⟨k,hk,r,c⟩ := ih _ e _ (preserve d hs) hv (by omega)
       exact ⟨k,hk,.step d r,c⟩
     rcases alternatives hp with e|e|a
