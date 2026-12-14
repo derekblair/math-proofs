@@ -4591,7 +4591,7 @@ the orders in the first table of Part XI.
 
 # Part XII — Tranche 11r, all three diameter-four theorems
 
-**The three proofs compile.** Lean proves the three original propositions at
+**Headline verdict — PASS.** Lean proves the three original propositions at
 every order. None takes a general small-order exclusion, a solver result,
 or a certificate as a hypothesis. The common assumptions are a finite
 connected simple graph of diameter at most four, with every vertex other than the
@@ -4600,8 +4600,8 @@ listed hubs cubic. Triangles and adjacent hubs are allowed.
 | Exceptional degrees | Theorem | Orders handled directly by the new diameter searches | Stronger conclusion of a four- or eight-cycle |
 |---|---|---|---|
 | S, one degree greater than three | `singleHubTheorem` | 34–38 after the general bound | `n > 38` |
-| M, a four and a five | `mixedHubTheorem` | All through 39 | `n > 39` |
-| T, two fours | `twoDegreeFourTheorem` | All through 40 | `n > 40` |
+| M, degrees four and five | `mixedHubTheorem` | All through 39 | `n > 39` |
+| T, two vertices of degree four | `twoDegreeFourTheorem` | All through 40 | `n > 40` |
 
 Each conclusion includes the existence of a cycle of power-of-two length.
 The conjunction is `allThreeTheorems`. The stronger thresholds in the
@@ -4925,11 +4925,261 @@ found no unsafe definitions and 11 compiler-generated partial helpers,
 all ending in `._unsafe_rec`. No scoped source declares a partial definition.
 The final audit took 0:11.36 with peak RSS 7,339,256 KiB.
 
-## XII.7–8 Verification in progress
+## XII.7 Kernel replay
 
-The strict build, axiom audit and source scans passed. The first three
-passes of the single-core replay completed. The final pass is in progress.
-The manuscript update and final replay inventory will follow.
+The driver from §XI.7, SHA-256
+`6c779a905addd6ba188e2dc406cb35cde86c00235084a9bb4da195c2f08c86d3`,
+called `LeanChecker.replayFromImports` sequentially. The command below
+was pinned to CPU 0. Each input list used the exact qualified names.
+A module became eligible only after its Lake trace appeared.
+
+```sh
+export CHECK_LIST="$T/$group"
+/usr/bin/time -v taskset -c 0 lake -f lakefile.strict.lean env lean -j1 "$T/Replay.lean"
+```
+
+| Pass | Modules replayed | Wall time | Peak RSS in KiB | Exit |
+|---|---:|---:|---:|---:|
+| 1 | 865 of 865 | 2:24:56 | 5,081,508 | 0 |
+| 2 | 1,714 of 1,714 | 2:50:08 | 4,921,388 | 0 |
+| 3 | 808 of 808 | 1:40:50 | 4,571,392 | 0 |
+| 4 | 6,605 of 6,605 | 12:49:25 | 7,995,272 | 0 |
+
+The exits above are for the timed Lean commands. After the first
+one finished, an edited shell wrapper tried to compare files for
+pass 4 before they existed. That comparison returned 2. An explicit
+comparison of sorted `group1.ok` against `group1.txt` then returned
+0 with no differences. The first two passes together matched the
+2,579 source modules of stage 1, and the next comparison matched
+3,386 at stage 2.
+
+For the final comparison, take the first two lists without the obsolete
+umbrella, then the third list including its new umbrella. Remove all
+superseded modules and add the last list. The following comparisons
+exited 0, with no output. No duplicates were discarded.
+
+```sh
+export LC_ALL=C
+(sort group1.ok group2.ok | grep -vx MathProofs.ErdosGyarfas.DiameterFour; cat group3.ok) | sort > prior-ok.txt
+comm -23 prior-ok.txt superseded.txt | diff -u retained.txt -
+sort retained.txt group4.ok | diff -u allT.txt -
+awk '/^Checked /{print $2}' auditT.log | sort | diff -u allT.txt -
+awk '/Built MathProofs/{print $4}' build3.log | sort | diff -u group4.txt -
+```
+
+The negative control called the same pinned `replayFromImports` function on
+`MathProofs.ErdosGyarfas.DiameterFour.DoesNotExist`. It exited 1 with
+the missing-object error. The final inventory contains 8,600
+modules, each with a successful build, axiom audit and replay.
+
+<details>
+<summary>Reproduce the independent audit and replay on the final tree</summary>
+
+Save the two snippets as `FinalT.lean` and `Replay.lean` in the scratch
+directory `T`. They run outside the project. To check the final source
+in a single pass from `$T/lean`, use the audit command in §XII.6 and
+prepare an unused list path for the replay command in §XII.7.
+
+```sh
+d=MathProofs/ErdosGyarfas/DiameterFour
+group=complete
+find "$d" "$d.lean" -name '*.lean' | sed 's/\.lean$//;s@/@.@g' | LC_ALL=C sort > "$T/$group.txt"
+test ! -e "$T/$group.ok"
+```
+
+```lean
+import MathProofs.ErdosGyarfas.DiameterFour
+import Lean
+
+open Lean Elab Command
+open MathProofs.ErdosGyarfas.DiameterFour
+open MathProofs.ErdosGyarfas.DiameterFour.DucoffeDumitru
+
+#print axioms radius_three
+#print axioms singleHub_four_or_eight_of_gt_38
+#print axioms mixedHub_four_or_eight_of_gt_39
+#print axioms twoDegreeFour_four_or_eight_of_gt_40_all
+#print axioms checkDD_sound
+#print axioms hasDyadicCycle_of_le_17
+#print axioms Symmetric.check_sound
+#print axioms Symmetric.Orders26.covered
+#print axioms Symmetric.exclude_minimal
+#print axioms hasDyadicCycle_of_le_26
+#print axioms IsMinCounterexample.twentyseven_le_card
+#print axioms ducoffeDumitruMin_15_26
+#print axioms sms_complete
+#print axioms Gate.equisat
+#print axioms TableOne.e0_equisat
+#print axioms TableOne.e1_equisat
+#print axioms TableOne.e2_equisat
+#print axioms TableOne.closed_iff_noModel
+#print axioms TableOne.refutation_e0_of_le_26
+#print axioms theorem51_part1_of_sms26
+#print axioms theorem51_part2_of_sms
+#print axioms theorem51_part3_of_sms
+#print axioms singleHubTheorem_of_ddMin26_38
+#print axioms mixedHubTheorem_of_ddMin26_39
+#print axioms twoDegreeFourTheorem_of_ddMin26_40
+#print axioms allThreeTheorems_of_ddMin26_40
+#print axioms allThreeTheorems_of_reduced26
+#print axioms allThreeTheorems_of_sms26
+#print axioms allThreeTheorems_of_tableOne
+#print axioms Symmetric.packed_excludes
+#print axioms Symmetric.finish_sound
+#print axioms Symmetric.exclude_permutation
+#print axioms Symmetric.CoveredFrom.mono
+#print axioms Symmetric.CoveredFrom.extend
+#print axioms Symmetric.CoveredFrom.cycle
+#print axioms Symmetric.CoveredFrom.maxDegree_lt
+#print axioms Symmetric.Orders33.covered
+#print axioms Symmetric.Orders34.covered
+#print axioms Symmetric.Orders36.covered
+#print axioms Symmetric.Orders38.covered
+#print axioms Symmetric.Orders40.covered
+#print axioms hasDyadicCycle_of_le_33
+#print axioms IsMinCounterexample.thirtyfour_le_card
+#print axioms ducoffeDumitruMin_15_33
+#print axioms smsRefuted_E0_of_le_33
+#print axioms smsRefuted_E1_of_le_33
+#print axioms smsRefuted_E2_of_le_33
+#print axioms TableOne.refutation_e0_of_le_33
+#print axioms TableOne.refutation_e1_of_le_33
+#print axioms TableOne.refutation_e2_of_le_33
+#print axioms covered_of_le_40
+#print axioms IsMinCounterexample.maxDegree_lt_cutoff
+#print axioms hasDyadicCycle_of_large_hub
+#print axioms TableOne.below_of_avoids
+#print axioms TableOne.split_e1
+#print axioms TableOne.split_e2
+#print axioms theorem51_part1_of_sms33
+#print axioms ducoffeDumitruMin_33_of_sms
+#print axioms ducoffeDumitruMin_33_of_bounded
+#print axioms ducoffeDumitruMin_33_of_tableOne
+#print axioms singleHubTheorem_of_ddMin33_38
+#print axioms mixedHubTheorem_of_ddMin33_39
+#print axioms twoDegreeFourTheorem_of_ddMin33_40
+#print axioms allThreeTheorems_of_ddMin33_40
+#print axioms allThreeTheorems_of_bounded33
+#print axioms allThreeTheorems_of_sms33
+#print axioms allThreeTheorems_of_tableOne33
+#print axioms allThreeTheorems_of_boundedTableOne33
+#print axioms singleHub_of_degree_ge_nine
+#print axioms singleHubTheorem_of_bounded33
+#print axioms Symmetric.exclude_permutation_of_iso
+#print axioms Symmetric.orbit_spec_of_iso
+#print axioms Symmetric.Hub.restrict_inv
+#print axioms Symmetric.Hub.distant_sound
+#print axioms Symmetric.Hub.check_sound
+#print axioms Symmetric.Hub.Covered.cycle
+#print axioms Symmetric.Hub.Degree4.covered
+#print axioms Symmetric.Hub.Degree5.covered
+#print axioms Symmetric.Hub.Degree6.covered
+#print axioms Symmetric.Hub.Degree7.covered
+#print axioms Symmetric.Hub.Degree8.covered
+#print axioms singleHubTheorem
+#print axioms covered33
+#print axioms Symmetric.Hub.PairCovered.cycle
+#print axioms Symmetric.Hub.Pair4.covered
+#print axioms Symmetric.Hub.Pair5.covered
+#print axioms twoDegreeFourTheorem
+#print axioms mixedHubTheorem
+#print axioms allThreeTheorems
+
+run_cmd do
+  let env ← getEnv
+  let scope := `MathProofs.ErdosGyarfas.DiameterFour
+  let mods := env.header.moduleNames.filter (fun m => scope.isPrefixOf m)
+  let mut total : Nat := 0
+  let mut thms : Nat := 0
+  let mut union : NameSet := {}
+  for m in mods do
+    let some i := env.getModuleIdx? m | throwError "no module {m}"
+    let names := env.header.moduleData[i.toNat]!.constNames
+    for c in names do
+      let some ci := env.find? c | throwError "missing constant {c}"
+      match ci with
+      | .axiomInfo _ | .opaqueInfo _ => throwError "axiom or opaque {c}"
+      | .defnInfo d =>
+        if d.safety == .unsafe then logInfo m!"unsafe definition {c}"
+        if d.safety == .partial then logInfo m!"partial definition {c}"
+      | .thmInfo _ => thms := thms + 1
+      | _ => pure ()
+      for a in (← Lean.collectAxioms c) do
+        unless [`propext, `Classical.choice, `Quot.sound].contains a do
+          throwError "unexpected axiom {a} in {c}"
+        union := union.insert a
+    total := total + names.size
+    logInfo m!"Checked {m} ({names.size})"
+  logInfo m!"Modules {mods.size}, constants {total}, theorems {thms}, axiom union {union.toList}, nonstandard 0"
+```
+
+```lean
+import LeanChecker
+open Lean
+
+unsafe def verifyReady : IO Unit := do
+  initSearchPath (← findSysroot)
+  let some base ← IO.getEnv "CHECK_LIST" | throw (IO.userError "missing CHECK_LIST")
+  let names := (← IO.FS.readFile (base ++ ".txt")).splitOn "\n" |>.filter (· != "")
+  let mut pending := names
+  let mut count := 0
+  let mut stale := 0
+  while !pending.isEmpty do
+    let mut later := []
+    for s in pending do
+      let name := s.toName
+      let trace : System.FilePath := ".lake/build/lib/lean/" ++ (s.replace "." "/") ++ ".trace"
+      if ← trace.pathExists then
+        replayFromImports name
+        IO.FS.withFile (base ++ ".ok") .append fun out => out.putStrLn s
+        count := count + 1
+      else
+        later := s :: later
+    if pending.length == later.length then
+      stale := stale + 1
+      if stale ≥ 90 then throw (IO.userError s!"waiting on {later.length} modules")
+      IO.sleep 20000
+    else
+      stale := 0
+    pending := later.reverse
+  IO.println s!"Replayed {count} of {names.length} modules"
+
+#eval verifyReady
+```
+
+</details>
+
+## XII.8 Paper
+
+[Source](preprints/erdos-gyarfas-diameter-four-hubs-December-10-2026/paper.tex)
+and [PDF](preprints/erdos-gyarfas-diameter-four-hubs-December-10-2026/paper.pdf).
+Sections 22, 24 and 25 explain the order-33 bound and the two types of
+diameter search. Section 27 separates the remaining general exclusions.
+
+| Artifact | SHA-256 |
+|---|---|
+| `paper.tex` | `455ea8e8e90599f6068df9148dac88331e06d1eff3537cd0513af417cbec2f77` |
+| `paper.pdf` (36 pages, 461,363 bytes) | `d0d612b111f4276489e8fcafb251cccee67671594e1a0e56550782c730f6afac` |
+
+The local TeX installation lacked the LaTeX format. The build used the
+existing offline `alexgshaw/overfull-hbox:20251031` image, ID
+`sha256:67fe0ccc0ff2305d6fcb3652977d377b901bb7bd96904b6765835935574992e1`.
+This uses pdfTeX 1.40.25, the Computer Modern fallback and standard
+table rules. Each of two fresh directories contained only a copy
+of the source before the following command ran, under the shared lock.
+
+```sh
+docker run --pull=never --rm --network=none --cap-drop=ALL \
+  -v "$PWD:/work" -w /work -e SOURCE_DATE_EPOCH=1797120000 \
+  alexgshaw/overfull-hbox:20251031 sh -ec '
+  for pass in 1 2 3; do
+    pdflatex -no-shell-escape -interaction=nonstopmode -halt-on-error paper.tex >pass$pass.txt
+  done'
+```
+
+The third passes reported 19 underfull boxes each, no overfull boxes
+and no LaTeX warnings. The two PDFs and the checked-in PDF agreed
+byte for byte. Both input copies matched the checked-in TeX.
 
 ## XII.9 GitHub Actions
 
@@ -4945,8 +5195,12 @@ finished as follows on 14 December 2026. Times are UTC.
 The [PR job](https://github.com/derekblair/math-proofs/actions/runs/49170875445/job/151261138594)
 ran from 00:19:45 to 06:20:02. Its check annotation gives the reason
 `The job has exceeded the maximum execution time of 6h0m0s`.
-The verdict above uses local checks of the complete diameter-four
-formalization on the pinned toolchain.
+At 19:17 UTC the [feature push](https://github.com/derekblair/math-proofs/actions/runs/49226425087),
+[WIP push](https://github.com/derekblair/math-proofs/actions/runs/49226425047)
+and [PR run](https://github.com/derekblair/math-proofs/actions/runs/49226443689)
+for the strict build commit `ba2cf002e` were in progress. The verdict
+above uses local checks of the complete diameter-four formalization on
+the pinned toolchain.
 
 ## XII.10 Subsequent integrations
 

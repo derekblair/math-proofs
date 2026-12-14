@@ -1,10 +1,9 @@
-# Erdős–Gyárfás in diameter four with one or two exceptional degrees: the radius-three theorem and order bounds in Lean, and a reduction to finitely many enumerated cases
+# Erdős–Gyárfás in diameter four with one or two exceptional degrees
 
-[`paper.tex`](paper.tex) and the [34-page PDF](paper.pdf) record the results through
-tranche 9r of [PR #140](https://github.com/derekblair/math-proofs/pull/140). The Lean
-development now extends the general small-order theorem from 15 to 26. This README
-and [Part XI of the verification receipt](../../VERIFY-140.md) describe that extension.
-The paper still states the earlier, weaker bound.
+The [paper](paper.pdf) and [source](paper.tex) give Lean proofs of all three claims.
+The separate bound for general graphs reaches order 33, with further degree restrictions
+through order 40. [Part XII of the verification receipt](../../VERIFY-140.md) records the
+checks for [PR #140](https://github.com/derekblair/math-proofs/pull/140).
 
 ## The dossier's claims
 
@@ -17,7 +16,25 @@ The graphs are finite connected simple graphs of diameter at most four. Triangle
 - **M, mixed hubs.** One vertex has degree four, one has degree five, and all others are cubic.
   Then G has a dyadic cycle, and a C4 or a C8 if the order exceeds 40.
 
-## What Lean proves
+## The three proofs
+
+| Claim | Lean theorem | Orders covered by diameter searches | A four- or eight-cycle is guaranteed |
+|---|---|---|---|
+| S | `singleHubTheorem` | 34–38 after the general and degree bounds | `n > 38` |
+| T | `twoDegreeFourTheorem` | All orders up to 40 | `n > 40` |
+| M | `mixedHubTheorem` | All orders up to 39 | `n > 39` |
+
+[SingleHub.lean](../../lean/MathProofs/ErdosGyarfas/DiameterFour/SingleHub.lean) uses
+five searches, one per possible remaining hub degree. The degree sum fixes the parity
+of the order. [TwoHubTheorems.lean](../../lean/MathProofs/ErdosGyarfas/DiameterFour/TwoHubTheorems.lean)
+covers both choices of adjacency and both possible counts of common neighbours in
+the absence of a square. Its theorem `allThreeTheorems` proves the conjunction.
+
+The same checked diameter test works in all seven searches. Each pair of nonisolated
+vertices must have a common point in its two closed radius-two balls. Adding isolates
+preserves this property, so each search covers several orders.
+
+## Ingredients and order bounds
 
 All of it is in
 [`lean/MathProofs/ErdosGyarfas/DiameterFour/`](../../lean/MathProofs/ErdosGyarfas/DiameterFour/).
@@ -96,7 +113,7 @@ The scope document is
   `TwoDegreeFourAdj.false_of_44` (1 universal certificate in `Certs44`, 411 nodes, plus analytical
   `t = 1, 2` contradictions), and `TwoDegreeFour42.false_of_42_any` (2 certificates in `Certs42`,
   2 nodes) — 70 zero-cut certificates and 11,547 nodes total. Theorem 5.1(3)
-  (`DucoffeDumitruCubic48`) is no longer needed anywhere in PR #140.
+  (`DucoffeDumitruCubic48`) is no longer needed to prove T.
 - **Order 45 in M** (`MixedHub45.false_of_45`, `card_le_43_of_mixed`). Built on `TreeChart`, the
   proof excludes `b₃ = 1` at `t ∈ {1, 2, 3}` and refutes the six remaining cases (`t = 0, 1, 2, 3`)
   via 6 universal hub-free certificates (10,894 nodes, 2 cut pieces), tightening Claim M's
@@ -140,36 +157,28 @@ The scope document is
   unconditionally for every graph of minimum degree `≥ 3` (`hasDyadicCycle_of_le_15`,
   `IsMinCounterexample.sixteen_le_card`, 115 degree-sequence cases across 17 certificate shards,
   720,972 nodes).
-- **General orders through 26.** `DucoffeDumitru.hasDyadicCycle_of_le_26` proves that every
-  nonempty finite simple graph with at most 26 vertices and minimum degree at least three
-  has a dyadic cycle. It requires no diameter bound. A separate degree-profile proof
-  covers 16 and 17. The stronger proof checks 31 rooted cases at order 26 and allows
-  isolated padding vertices to cover every smaller order.
+- **General orders through 33.** `DucoffeDumitru.hasDyadicCycle_of_le_33` applies to every
+  nonempty finite simple graph of minimum degree at least three. Its 50 possible rooted cases use
+  checked permutations and paths. Isolates allow padding of smaller orders.
+- **Maximum degree.** Four higher-degree searches give upper bounds of 6 at order 34, 7 at 35–36, 8 at 37–38 and 9 at 39–40 for a minimal counterexample. In S a hub
+  of degree at least nine forces a dyadic cycle at any order (`singleHub_of_degree_ge_nine`).
 - **Ducoffe–Dumitru Section 5.** Lean proves the coverage implications for all three parts
-  of Theorem 5.1, and the concrete CNF equivalences and search rules for the general-graph
-  encodings E₀, E₁ and E₂. The order-26 theorem supplies the E₀ zero-counts through 26.
-  The verification concerns the mathematics of the search. It does not validate the
-  external SAT solver, its propagators or its reported counts.
-- **The certificates.** The [two C++ generators](../../research/eg-diameter-four-hubs/lean-certificate/)
-  write 1,329 Lean modules. The kernel checks each refutation using `decide +kernel`.
-  The proof does not assume the generators are correct.
+  of Theorem 5.1 and the Table 1 CNF and search equivalences. The graph theorem supplies
+  all required E₀ refutations and both E₁ and E₂ at 31–33. For the remaining rows it suffices
+  to search below the degree cutoffs, by `TableOne.split_e1` and `TableOne.split_e2`.
+- **Certificates.** The [two generators](../../research/eg-diameter-four-hubs/lean-certificate/)
+  write Lean declarations. The kernel checks each refutation with `decide +kernel`.
+  No reported external solver result is assumed.
 
-## What remains conditional
+## The separate general question
 
-The [reductions](../../lean/MathProofs/ErdosGyarfas/DiameterFour/Residual.lean) require
-the absence of general Erdős–Gyárfás counterexamples minimal in the pair
-(number of vertices, number of edges) on the following intervals.
-
-| Claim | Unconditional orders | Remaining input | Lean reduction |
-|---|---|---|---|
-| S | `n ≤ 26` or `n > 38` | `DucoffeDumitruMin 26 38` | `singleHubTheorem_of_ddMin26_38` |
-| M | `n ≤ 26` or `n > 39` | `DucoffeDumitruMin 26 39` | `mixedHubTheorem_of_ddMin26_39` |
-| T | `n ≤ 26` or `n > 40` | `DucoffeDumitruMin 26 40` | `twoDegreeFourTheorem_of_ddMin26_40` |
-
-`allThreeTheorems_of_ddMin26_40` gives the joint reduction. Alternatively,
-`allThreeTheorems_of_tableOne` needs a closed search for E₀ on each order 27–30
-and for either E₁ or E₂ on each order 31–40. Neither route assumes any unproved
-hub-specific gap case or the cubic part of Theorem 5.1.
+The unconditional general exclusion `ducoffeDumitruMin_15_33` leaves orders 34–38
+for the corresponding assertion through 38, and also 39 and 40 for the full first
+part of Ducoffe–Dumitru Theorem 5.1. The [reductions](../../lean/MathProofs/ErdosGyarfas/DiameterFour/Residual.lean)
+from general minimal counterexamples remain available. In particular,
+`allThreeTheorems_of_boundedTableOne33` takes a closed search for either capped
+E₁ or capped E₂ at each of 34–40. The direct proofs above use the original degree
+profile and diameter, which may be lost when taking a minimal counterexample.
 
 The Lean proofs use only the axioms `propext`, `Classical.choice` and `Quot.sound`. They have
 no `sorry`, no `admit` and no `native_decide`. All certificates are checked by `decide +kernel`,
@@ -179,11 +188,6 @@ The paper makes no claim about the general conjecture and no priority claim.
 
 ## Build
 
-`paper.tex` (sha256 `05dafb7512fb9efd9d20a7aecddc89d719e744348e2ba9ce902d4b582e4a33a8`) matches
-the complete tranche-9r Lean formalization (`DucoffeDumitru` Sections 2–4, analytical `n ≤ 9`,
-unconditional Royle `n ≤ 15`, `SingleHub40`, `SingleHub39`, `card_le_38_of_single_hub`,
-`card_le_39_of_mixed`, and tightened reductions `allThreeTheorems_of_ddMin40` /
-`allThreeTheorems_of_reduced`). The committed `paper.pdf` (**34 pages**, `505,115` bytes, sha256
-`d8497c16b62fa8edcaa92ffd1379ef1015c9677376d71fb3c5f5441271dd5d83`) is the verified coordinator
-TinyTeX build from this source (pdfTeX 1.40.29). The digest identifies that particular
-build. TeX engines, packages and build metadata may change the bytes of a local rebuild.
+Run pdfLaTeX three times on `paper.tex` with shell escape disabled. The source uses
+Latin Modern and booktabs when available, with Computer Modern and standard table
+rules as fallbacks. [Part XII](../../VERIFY-140.md) records the reproducible build and digests.
