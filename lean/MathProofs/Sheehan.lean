@@ -7,6 +7,7 @@ import MathProofs.Sheehan.EightCutRectangles
 import MathProofs.Sheehan.EightCutParity
 import MathProofs.Sheehan.EightCutCert.RupKernel
 import MathProofs.Sheehan.EightCutCert.Tables
+import MathProofs.Sheehan.EightCutCert.Exchange
 import MathProofs.Sheehan.EightCutCert.ModelReduction
 import MathProofs.Sheehan.EightCutCert.Orbit00
 import MathProofs.Sheehan.EightCutCert.Orbit01
