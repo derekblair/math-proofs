@@ -97,3 +97,6 @@ import MathProofs.A5Lifts
 
 -- Weighted hypercube families and prescribed-star maxima (PR #164).
 import MathProofs.CubeParity.Main
+
+-- Exact rooted cyclically nonbacktracking traces after sparse edits (PR #156).
+import MathProofs.SparseEditRootedTraces
