@@ -1,33 +1,37 @@
 import Mathproofs.Combinatorics.TernaryTokushigeJointBlocks
+import Mathproofs.Combinatorics.TernaryTokushigeJointEnv
 import Mathproofs.Combinatorics.TernaryTokushige7BankFacts
 
 /-!
-# Joint-colour certificates for Tokushige's problem
+# Hybrid joint-colour certificates for Tokushige's problem (`k = 7`)
 
-The joint distribution counts differences of colours `0` and `1` together. Consequently one
-weighted sum bounds the words failing any of the three colour bands of one centre, with no
-factor of three, and the eleven later centres are bounded by eleven weights of the same packed
-product. A certificate for a block shape (`JointCert`) bounds these eleven weights for every
-product of bank elements of that shape; the kernel checks the bounds on the leaves of shard
-tasks (`JointCertChecked`). `jointCert_sound` turns a checked certificate into bounds for
-every product set of that block shape, and `statement7_of_joint_cert` into Tokushige's
-statement for a centre list whose coalesced types have that block shape.
+For a block shape whose eleven one-colour window bounds sum to at least a third of the mass, we
+bound the `split` narrow windows (`r < split`) by exact two-colour joint distributions and the
+remaining wide windows (`r ≥ split`) by three times the one-colour bounds of `PackedWindows`.
+
+The narrow-window bounds are verified in the kernel via adjoint upper envelopes and
+branch-and-bound (`TokushigeJointEnv`), combined with `C₃` cyclic shift symmetry on the centre
+word for the first block (`JointBankC3For`). `statement7_of_joint_cert` turns a checked
+certificate into Tokushige's statement for every centre sequence whose coalesced types have
+that block shape.
 -/
 
 namespace TokushigeJointCheck
 
 open TernaryCover TernaryContingency TernaryNumericRows PackedConv PackedCoeff BlockDist
 open BlockProduct PackedWindows TokushigeProblem TokushigeProduct TokushigeBlocks OneCenterBudget
-open TokushigeJoint TokushigeJointBlocks Tokushige7
+open TokushigeJoint TokushigeJointBlocks TokushigeJointEnv Tokushige7
 open ExactPairConvolution (weighted weighted_congr)
 
 /-- The bit width of the base `2 ^ jointW` in which the joint distributions are packed. Every
-coefficient of a product is at most its mass, below `2 ^ 20`, and `11` times a mass is below
-`2 ^ jointW`. -/
+coefficient of a product is at most its mass, below `2 ^ 20`, so every envelope entry and
+convolution product stays below `2 ^ 23 < 2 ^ jointW`. -/
 def jointW : Nat := 24
 
 /-- The base of the joint packing. -/
 def JB : Nat := 2 ^ jointW
+
+theorem jointW_pos : 1 ≤ jointW := by decide
 
 theorem JB_gt : 11 < JB := by decide
 
@@ -127,6 +131,20 @@ theorem mem_prods_perm {banks other : List (List Nat)} (h : banks.Perm other) {q
       simp [Nat.mul_left_comm]⟩⟩
   | trans h₁ h₂ ih₁ ih₂ => exact ih₂ (ih₁ hq)
 
+/-! ## Joint banks and `C₃` shift-orbit banks -/
+
+/-- Cyclic shift of a colour-count triple matching `shiftWord δ`. -/
+def shiftCounts : Digit → ColorCounts → ColorCounts
+  | .a, (a, b, c) => (a, b, c)
+  | .b, (a, b, c) => (c, a, b)
+  | .c, (a, b, c) => (b, c, a)
+
+theorem mem_simplex_shiftCounts (δ : Digit) {s : Nat} {h : ColorCounts} (hh : h ∈ simplex s) :
+    shiftCounts δ h ∈ simplex s := by
+  rcases h with ⟨a, b, c⟩
+  have hs := (mem_simplex _ _ _ _).mp hh
+  cases δ <;> simp only [shiftCounts, mem_simplex] <;> omega
+
 /-- Kernel check for one row of joint centre histograms. -/
 def jointBankRowOK (B : Nat) (m : ColorCounts) (bank : List Nat) (a : Nat) : Bool :=
   (List.range (m.1 + m.2.1 + m.2.2 - a + 1)).all fun b =>
@@ -161,51 +179,322 @@ theorem jointBankFor_of_checks (B : Nat) (bankOf : Nat → List Nat) (s : Nat)
   rw [show m.1 + m.2.1 + m.2.2 - a - b = c by omega] at hb
   exact List.elem_iff.mp hb
 
-/-- A joint-colour certificate for one block shape: the sorted block sizes, the groups of
-equal sizes, the number `split` of narrow windows whose bounds are joint bounds, those
-bounds, the depth of the shard tasks, and the one-colour certificate whose window bounds
-cover the remaining wide windows (three times, once per colour). -/
+/-- Kernel check for one row of `C₃` shift representatives: for every centre histogram `h`,
+at least one cyclic shift `shiftCounts δ h` lands in `bankC3`. -/
+def jointBankC3RowOK (B : Nat) (m : ColorCounts) (bankC3 : List Nat) (a : Nat) : Bool :=
+  (List.range (m.1 + m.2.1 + m.2.2 - a + 1)).all fun b =>
+    let c := m.1 + m.2.1 + m.2.2 - a - b
+    bankC3.contains (jointP B m (a, b, c)) ||
+    bankC3.contains (jointP B m (c, a, b)) ||
+    bankC3.contains (jointP B m (b, c, a))
+
+/-- All rows for one balanced orientation in the `C₃` orbit bank. -/
+def jointBankC3PartOK (B : Nat) (bankC3 : Nat → List Nat) (s i : Nat) : Bool :=
+  match (balancedOf s)[i]? with
+  | some m => (List.range (s + 1)).all (jointBankC3RowOK B m (bankC3 s))
+  | none => true
+
+/-- A `C₃` orbit bank contains at least one cyclic shift of every balanced joint distribution. -/
+def JointBankC3For (B : Nat) (bankC3 : Nat → List Nat) (s : Nat) : Prop :=
+  ∀ m ∈ balancedOf s, ∀ h ∈ simplex s, ∃ δ : Digit, jointP B m (shiftCounts δ h) ∈ bankC3 s
+
+theorem jointBankC3For_of_checks (B : Nat) (bankC3 : Nat → List Nat) (s : Nat)
+    (h0 : jointBankC3PartOK B bankC3 s 0 = true) (h1 : jointBankC3PartOK B bankC3 s 1 = true)
+    (h2 : jointBankC3PartOK B bankC3 s 2 = true) : JointBankC3For B bankC3 s := by
+  intro m hm h hh
+  obtain ⟨i, hi, hget⟩ := List.getElem_of_mem hm
+  have hi3 : i < 3 := Nat.lt_of_lt_of_le hi (balancedOf_length s)
+  have hpart : jointBankC3PartOK B bankC3 s i = true := by
+    rcases (show i = 0 ∨ i = 1 ∨ i = 2 by omega) with rfl | rfl | rfl <;> assumption
+  have hget' : (balancedOf s)[i]? = some m := by rw [List.getElem?_eq_getElem hi, hget]
+  simp only [jointBankC3PartOK, hget', List.all_eq_true, List.mem_range] at hpart
+  have htot := total_of_mem_balancedOf hm
+  rcases h with ⟨a, b, c⟩
+  have hs := (mem_simplex _ _ _ _).mp hh
+  have hrow := hpart a (by omega)
+  have hb := List.all_eq_true.mp hrow b (List.mem_range.mpr (by omega))
+  rw [show m.1 + m.2.1 + m.2.2 - a - b = c by omega] at hb
+  simp only [Bool.or_eq_true, List.elem_iff] at hb
+  rcases hb with (ha | hbb) | hc
+  · exact ⟨.a, ha⟩
+  · exact ⟨.b, hbb⟩
+  · exact ⟨.c, hc⟩
+
+/-- Complete bank facts for size `s`: full membership, `C₃` orbit membership, and packed validity
+of every member of both banks. -/
+structure JointBankAllFacts (B : Nat) (bankC3 bankOf : Nat → List Nat) (s : Nat) : Prop where
+  mem : JointBankFor B bankOf s
+  c3 : JointBankC3For B bankC3 s
+  valid : JointBankValid B (24 * s) (tauOf s) (bankOf s)
+  validC3 : JointBankValid B (24 * s) (tauOf s) (bankC3 s)
+
+/-! ## `C₃` shift invariance of `badWord` and block histograms -/
+
+theorem diff_addDigit (x y δ : Digit) :
+    diff (addDigit x δ) y = addDigit (diff x y) (negDigit δ) := by
+  cases x <;> cases y <;> cases δ <;> rfl
+
+theorem shiftWord_cons (δ x : Digit) (xs : Word) :
+    shiftWord δ (x :: xs) = addDigit x δ :: shiftWord δ xs := rfl
+
+theorem differenceWord_shiftWord (δ : Digit) : ∀ (e w : Word),
+    differenceWord (shiftWord δ e) w = shiftWord (negDigit δ) (differenceWord e w)
+  | [], _ => rfl
+  | _ :: _, [] => rfl
+  | x :: xs, y :: ys => by
+    rw [shiftWord_cons, differenceWord, differenceWord, shiftWord_cons, diff_addDigit,
+      differenceWord_shiftWord δ xs ys]
+
+theorem tally_shiftWord_b (u : Word) :
+    tally .a (shiftWord .b u) = tally .c u ∧
+    tally .b (shiftWord .b u) = tally .a u ∧
+    tally .c (shiftWord .b u) = tally .b u := by
+  induction u with
+  | nil => exact ⟨rfl, rfl, rfl⟩
+  | cons x xs ih =>
+    have e (d : Digit) (v : Word) (y : Digit) : tally d (y :: v) = bit (decide (y = d)) + tally d v := rfl
+    rw [shiftWord_cons, e, e, e, e, e, e, ih.1, ih.2.1, ih.2.2]
+    cases x <;> exact ⟨rfl, rfl, rfl⟩
+
+theorem tally_shiftWord_c (u : Word) :
+    tally .a (shiftWord .c u) = tally .b u ∧
+    tally .b (shiftWord .c u) = tally .c u ∧
+    tally .c (shiftWord .c u) = tally .a u := by
+  induction u with
+  | nil => exact ⟨rfl, rfl, rfl⟩
+  | cons x xs ih =>
+    have e (d : Digit) (v : Word) (y : Digit) : tally d (y :: v) = bit (decide (y = d)) + tally d v := rfl
+    rw [shiftWord_cons, e, e, e, e, e, e, ih.1, ih.2.1, ih.2.2]
+    cases x <;> exact ⟨rfl, rfl, rfl⟩
+
+theorem wordCounts_shiftWord (δ : Digit) (u : Word) :
+    wordCounts (shiftWord δ u) = shiftCounts δ (wordCounts u) := by
+  unfold wordCounts
+  cases δ with
+  | a => rw [shiftWord_a]; rfl
+  | b =>
+    have h := tally_shiftWord_b u
+    simp only [shiftCounts, h.1, h.2.1, h.2.2]
+  | c =>
+    have h := tally_shiftWord_c u
+    simp only [shiftCounts, h.1, h.2.1, h.2.2]
+
+theorem good_shiftCounts (k i : Nat) (δ : Digit) (c : ColorCounts) :
+    good k i (shiftCounts δ c) = good k i c := by
+  rcases c with ⟨a, b, d⟩
+  unfold good shiftCounts
+  cases δ
+  · rfl
+  · cases goodColor k i a <;> cases goodColor k i b <;> cases goodColor k i d <;> rfl
+  · cases goodColor k i a <;> cases goodColor k i b <;> cases goodColor k i d <;> rfl
+
+theorem badWord_shiftWord (k i : Nat) (δ : Digit) (e w : Word) :
+    badWord k i (shiftWord δ e) w = badWord k i e w := by
+  unfold badWord
+  rw [differenceWord_shiftWord, wordCounts_shiftWord, good_shiftCounts]
+
+theorem cols_shiftWord (δ : Digit) : ∀ (v2 v3 e : Word),
+    cols v2 v3 (shiftWord δ e) = (cols v2 v3 e).map fun q => (q.1, addDigit q.2 δ)
+  | [], _, _ => rfl
+  | _ :: _, [], _ => rfl
+  | _ :: _, _ :: _, [] => rfl
+  | y :: ys, z :: zs, x :: xs => by
+    rw [shiftWord_cons, cols, cols, List.map_cons, cols_shiftWord δ ys zs xs]
+
+theorem blockCols_shift (β : Fin 9 → Fin 9) (δ : Digit) (cs : List (Fin 9 × Digit)) :
+    blockCols β (cs.map fun q => (q.1, addDigit q.2 δ)) =
+      (blockCols β cs).map fun q => (q.1, addDigit q.2 δ) := by
+  simp [blockCols, List.map_map]
+
+theorem esub_shift {κ : Type} [DecidableEq κ] (b : κ) (δ : Digit) :
+    ∀ (cs : List (κ × Digit)),
+      esub b (cs.map fun q => (q.1, addDigit q.2 δ)) = shiftWord δ (esub b cs)
+  | [] => rfl
+  | (k, x) :: cs => by
+    simp only [List.map_cons, esub]
+    split
+    · simp only [shiftWord, List.map_cons, esub_shift b δ cs]
+    · exact esub_shift b δ cs
+
+theorem wordCounts_esub_blocks_shift (β : Fin 9 → Fin 9) (δ : Digit) (v2 v3 e : Word) (b : Fin 9) :
+    wordCounts (esub b (blockCols β (cols v2 v3 (shiftWord δ e)))) =
+      shiftCounts δ (wordCounts (esub b (blockCols β (cols v2 v3 e)))) := by
+  rw [cols_shiftWord, blockCols_shift, esub_shift, wordCounts_shiftWord]
+
+/-! ## Hybrid joint certificates with adjoint envelopes -/
+
+/-- A hybrid joint-colour certificate for one block shape: the sorted block sizes, the size
+`headSize` of the block placed first under `C₃` shift symmetry, the remaining equal-size groups
+`tailGroups`, the number `split` of narrow windows bounded jointly, their bounds, and the
+one-colour certificate whose window bounds cover the remaining wide windows. -/
 structure JointCert where
   shape : List Nat
-  groups : List (Nat × Nat)
+  headSize : Nat
+  tailGroups : List (Nat × Nat)
   split : Nat
   bounds : List Nat
-  depth : Nat
   marg : Cert
 
 /-- The mass of the balanced product set. -/
 def JointCert.mass (c : JointCert) : Nat := (c.shape.map tauOf).prod
 
-/-- The joint banks, grouped by equal block size. -/
-def JointCert.banks (bankOf : Nat → List Nat) (c : JointCert) : JointGroups :=
-  c.groups.map fun (s, count) => (count, bankOf s)
+/-- The block sizes in the certificate's branching order (`headSize` followed by `tailGroups`). -/
+def JointCert.blockSizes (c : JointCert) : List Nat :=
+  c.headSize :: (c.tailGroups.flatMap fun (s, count) => List.replicate count s)
 
-/-- The block sizes after expanding every multiplicity. -/
-def JointCert.expandedShape (c : JointCert) : List Nat :=
-  c.groups.flatMap fun (s, count) => List.replicate count s
+/-- The grouped banks: one `C₃`-reduced bank for `headSize`, followed by the full banks for
+`tailGroups`. -/
+def JointCert.groupsOf (bankC3 bankOf : Nat → List Nat) (c : JointCert) : JointGroups :=
+  (1, bankC3 c.headSize) :: c.tailGroups.map fun (s, count) => (count, bankOf s)
 
-/-- The shard tasks: all tasks at the certificate's depth. -/
-def JointCert.tasks (bankOf : Nat → List Nat) (c : JointCert) : List JTask :=
-  taskShards c.depth (JTask.start (c.banks bankOf))
+/-- Boolean permutation check for lists of block sizes in `0..10`. -/
+def permCountsOK (xs ys : List Nat) : Bool :=
+  xs.all (fun x => decide (x ≤ 10)) && ys.all (fun y => decide (y ≤ 10)) &&
+    (List.range 11).all fun s => decide (xs.count s = ys.count s)
 
-theorem start_levels_length (bankOf : Nat → List Nat) (c : JointCert) :
-    (JTask.start (c.banks bankOf)).levels.length = (c.groups.map Prod.snd).sum := by
-  rw [JTask.start, levelsOf_length]
-  simp only [JointCert.banks, List.map_map]
-  rfl
+theorem perm_of_permCountsOK {xs ys : List Nat} (h : permCountsOK xs ys = true) :
+    xs.Perm ys := by
+  simp only [permCountsOK, Bool.and_eq_true, List.all_eq_true, List.mem_range,
+    decide_eq_true_eq] at h
+  obtain ⟨⟨hxs, hys⟩, hcnt⟩ := h
+  rw [List.perm_iff_count]
+  intro a
+  by_cases ha : a < 11
+  · exact hcnt a ha
+  · have h1 : a ∉ xs := fun hm => by have := hxs a hm; omega
+    have h2 : a ∉ ys := fun hm => by have := hys a hm; omega
+    rw [List.count_eq_zero.mpr h1, List.count_eq_zero.mpr h2]
 
-theorem flatGroups_banks (bankOf : Nat → List Nat) (groups : List (Nat × Nat)) :
-    flatGroups (groups.map fun (s, count) => (count, bankOf s)) =
-      (groups.flatMap fun (s, count) => List.replicate count s).map bankOf := by
-  induction groups with
-  | nil => rfl
-  | cons gb gs ih =>
-    rcases gb with ⟨s, count⟩
-    simp only [List.map_cons, List.flatMap_cons, flatGroups, List.map_append]
-    rw [List.map_replicate]
-    change List.replicate count (bankOf s) ++
-      flatGroups (gs.map fun (s, count) => (count, bankOf s)) = _
-    rw [ih]
+/-- Expand a multiplicity into `(isNew, size)` pairs. -/
+def groupLevelsB : Nat → Nat → List (Bool × Nat)
+  | 0, _ => []
+  | count + 1, s => (true, s) :: List.replicate count (false, s)
+
+/-- The flat `(isNew, size)` sequence for `(headSize, tailGroups)`. -/
+def groupSizes (headSize : Nat) (tailGroups : List (Nat × Nat)) : List (Bool × Nat) :=
+  (true, headSize) :: tailGroups.flatMap fun (s, count) => groupLevelsB count s
+
+/-- Product of block masses of the remaining items. -/
+def suffixMass : List (Bool × Nat) → Nat
+  | [] => 1
+  | (_, s) :: rest => tauOf s * suffixMass rest
+
+/-- Construct the `EnvLevel` list from the flat `(isNew, size)` list and the intermediate
+reversed envelopes `envs` (`[R_1, …, R_{m-1}]`), terminating at `Rfinal`. -/
+def mkEnvLevelsGo (bankC3 bankOf : Nat → List Nat) (useC3 : Bool) (Rfinal : Nat) :
+    List (Bool × Nat) → List Nat → Nat → List EnvLevel
+  | [], _, _ => []
+  | [(isNew, s)], _, pref =>
+    [⟨isNew, 24 * s, tauOf s, if useC3 then bankC3 s else bankOf s, Rfinal, pref + 24 * s, 1⟩]
+  | (isNew, s) :: rest, envs, pref =>
+    let Rnext := envs.getD 0 0
+    let prefNext := pref + 24 * s
+    ⟨isNew, 24 * s, tauOf s, if useC3 then bankC3 s else bankOf s, Rnext, prefNext, suffixMass rest⟩ ::
+      mkEnvLevelsGo bankC3 bankOf false Rfinal rest (envs.drop 1) prefNext
+
+/-- Construct the `EnvLevel` list for a certificate and one window's envelopes. -/
+def mkEnvLevels (bankC3 bankOf : Nat → List Nat) (headSize : Nat) (tailGroups : List (Nat × Nat))
+    (envs : List Nat) (Rfinal : Nat) : List EnvLevel :=
+  mkEnvLevelsGo bankC3 bankOf true Rfinal (groupSizes headSize tailGroups) envs 0
+
+theorem map_toLevel_mkEnvLevelsGo_false (bankC3 bankOf : Nat → List Nat) (Rfinal : Nat) :
+    ∀ (items : List (Bool × Nat)) (envs : List Nat) (pref : Nat),
+      (mkEnvLevelsGo bankC3 bankOf false Rfinal items envs pref).map EnvLevel.toLevel =
+        items.map fun p => (p.1, bankOf p.2)
+  | [], _, _ => rfl
+  | [(_, _)], _, _ => rfl
+  | (_, _) :: x :: xs, envs, pref => by
+    simp only [mkEnvLevelsGo, List.map_cons, EnvLevel.toLevel, Bool.false_eq_true, ite_false]
+    congr 1
+    exact map_toLevel_mkEnvLevelsGo_false bankC3 bankOf Rfinal (x :: xs) (envs.drop 1) _
+
+theorem map_groupLevelsB (bankOf : Nat → List Nat) (count s : Nat) :
+    (groupLevelsB count s).map (fun p => (p.1, bankOf p.2)) = groupLevels count (bankOf s) := by
+  cases count with
+  | zero => rfl
+  | succ count =>
+    simp only [groupLevelsB, groupLevels, List.map_cons, List.map_replicate]
+
+theorem map_flatMap_groupLevelsB (bankOf : Nat → List Nat) :
+    ∀ (gs : List (Nat × Nat)),
+      (gs.flatMap fun (s, count) => groupLevelsB count s).map (fun p => (p.1, bankOf p.2)) =
+        levelsOf (gs.map fun (s, count) => (count, bankOf s))
+  | [] => rfl
+  | (s, count) :: gs => by
+    simp only [List.flatMap_cons, List.map_append, List.map_cons, levelsOf,
+      map_groupLevelsB, map_flatMap_groupLevelsB bankOf gs]
+
+theorem mkEnvLevels_toLevel (bankC3 bankOf : Nat → List Nat) (headSize : Nat)
+    (tailGroups : List (Nat × Nat)) (envs : List Nat) (Rfinal : Nat) :
+    (mkEnvLevels bankC3 bankOf headSize tailGroups envs Rfinal).map EnvLevel.toLevel =
+      levelsOf ((1, bankC3 headSize) :: tailGroups.map fun (s, count) => (count, bankOf s)) := by
+  unfold mkEnvLevels groupSizes
+  cases htail : tailGroups.flatMap (fun (s, count) => groupLevelsB count s) with
+  | nil =>
+    simp only [mkEnvLevelsGo, List.map_cons, List.map_nil, EnvLevel.toLevel, ite_true,
+      levelsOf, groupLevels, List.replicate_zero, List.cons_append, List.nil_append]
+    rw [← map_flatMap_groupLevelsB bankOf tailGroups, htail]
+    rfl
+  | cons x xs =>
+    simp only [mkEnvLevelsGo, List.map_cons, EnvLevel.toLevel, ite_true,
+      map_toLevel_mkEnvLevelsGo_false, levelsOf, groupLevels, List.replicate_zero,
+      List.cons_append, List.nil_append]
+    congr 1
+    rw [← map_flatMap_groupLevelsB bankOf tailGroups, htail]
+    rfl
+
+theorem mem_groupLevelsB_snd {count s : Nat} {p : Bool × Nat} (hp : p ∈ groupLevelsB count s) :
+    p.2 = s := by
+  cases count with
+  | zero => simp [groupLevelsB] at hp
+  | succ count =>
+    simp only [groupLevelsB, List.mem_cons, List.mem_replicate] at hp
+    rcases hp with rfl | ⟨_, rfl⟩ <;> rfl
+
+theorem mkEnvLevels_banks_valid {bankC3 bankOf : Nat → List Nat} {c : JointCert}
+    (hbanks : ∀ s ∈ c.blockSizes, JointBankAllFacts JB bankC3 bankOf s)
+    (envs : List Nat) (Rfinal : Nat) :
+    ∀ l ∈ mkEnvLevels bankC3 bankOf c.headSize c.tailGroups envs Rfinal,
+      JointBankValid JB l.deg l.tau l.bank := by
+  have hgo : ∀ (useC3 : Bool) (items : List (Bool × Nat)) (es : List Nat) (pref : Nat),
+      (∀ p ∈ items, JointBankAllFacts JB bankC3 bankOf p.2) →
+      ∀ l ∈ mkEnvLevelsGo bankC3 bankOf useC3 Rfinal items es pref,
+        JointBankValid JB l.deg l.tau l.bank := by
+    intro useC3 items
+    induction items generalizing useC3 with
+    | nil => intro _ _ _ _ hl; simp [mkEnvLevelsGo] at hl
+    | cons p rest ih =>
+      intro es pref hall l hl
+      have hp := hall p List.mem_cons_self
+      cases rest with
+      | nil =>
+        simp only [mkEnvLevelsGo, List.mem_singleton] at hl
+        subst hl
+        cases useC3
+        · exact hp.valid
+        · exact hp.validC3
+      | cons q qs =>
+        simp only [mkEnvLevelsGo, List.mem_cons] at hl
+        rcases hl with rfl | hl'
+        · cases useC3
+          · exact hp.valid
+          · exact hp.validC3
+        · exact ih false (es.drop 1) (pref + 24 * p.2)
+            (fun x hx => hall x (List.mem_cons_of_mem _ hx)) l hl'
+  apply hgo true (groupSizes c.headSize c.tailGroups) envs 0
+  intro p hp
+  simp only [groupSizes, List.mem_cons, List.mem_flatMap] at hp
+  rcases hp with rfl | ⟨⟨s, count⟩, hsc, hpg⟩
+  · exact hbanks c.headSize (by simp [JointCert.blockSizes])
+  · have hps := mem_groupLevelsB_snd hpg
+    rw [hps]
+    apply hbanks s
+    simp only [JointCert.blockSizes, List.mem_cons, List.mem_flatMap, List.mem_replicate]
+    right
+    refine ⟨(s, count), hsc, ?_, rfl⟩
+    cases count with
+    | zero => simp [groupLevelsB] at hpg
+    | succ _ => exact Nat.succ_ne_zero _
 
 /-- The eleven bounds of the union bound: the joint bounds for the narrow windows, and three
 times the one-colour bounds for the wide ones. -/
@@ -231,186 +520,261 @@ theorem margCertOK_facts {bankOf : Nat → List Nat} {c : Cert} (hc : margCertOK
   simp only [margCertOK, Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true] at hc
   exact ⟨hc.1.1.1, hc.1.1.2, hc.1.2, hc.2⟩
 
-/-- The checks of a certificate that the kernel runs in one evaluation. -/
-def jointCertOK (_bankOf : Nat → List Nat) (c : JointCert) : Bool :=
-  c.shape.all (fun s => decide (1 ≤ s ∧ s ≤ maxPart)) && decide (c.bounds.length = c.split) &&
-    decide (c.split ≤ 11) && decide (11 * c.mass < JB) &&
-    decide (c.expandedShape = c.shape) && decide (c.depth ≤ (c.groups.map Prod.snd).sum) &&
+/-- The cheap checks of a hybrid certificate. -/
+def jointCertOK (c : JointCert) : Bool :=
+  c.shape.all (fun s => decide (1 ≤ s ∧ s ≤ 10)) && decide (c.bounds.length = c.split) &&
+    decide (c.split ≤ 11) && decide (1 ≤ c.mass) && decide (11 * c.mass < JB) &&
+    permCountsOK c.blockSizes c.shape &&
     decide (c.total.length = 11) && decide (c.total.sum < c.mass) &&
     decide (c.marg.shape = c.shape) && margCertOK bankOf7 c.marg
 
-/-- What a passing certificate check gives. -/
-structure JointCertFacts (bankOf : Nat → List Nat) (c : JointCert) : Prop where
-  sizes : ∀ s ∈ c.shape, 1 ≤ s ∧ s ≤ maxPart
+/-- What a passing hybrid certificate check gives. -/
+structure JointCertFacts (c : JointCert) : Prop where
+  sizes : ∀ s ∈ c.shape, 1 ≤ s ∧ s ≤ 10
   len : c.bounds.length = c.split
   le : c.split ≤ 11
+  massPos : 1 ≤ c.mass
   prod : 11 * c.mass < JB
-  groups : c.expandedShape = c.shape
-  depth : c.depth ≤ (c.groups.map Prod.snd).sum
+  perm : c.blockSizes.Perm c.shape
   totalLen : c.total.length = 11
   totalSum : c.total.sum < c.mass
   margShape : c.marg.shape = c.shape
   marg : margCertOK bankOf7 c.marg = true
 
-theorem jointCertOK_facts {bankOf : Nat → List Nat} {c : JointCert}
-    (hc : jointCertOK bankOf c = true) : JointCertFacts bankOf c := by
+theorem jointCertOK_facts {c : JointCert} (hc : jointCertOK c = true) : JointCertFacts c := by
   simp only [jointCertOK, Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true] at hc
   exact ⟨hc.1.1.1.1.1.1.1.1.1, hc.1.1.1.1.1.1.1.1.2, hc.1.1.1.1.1.1.1.2, hc.1.1.1.1.1.1.2,
-    hc.1.1.1.1.1.2, hc.1.1.1.1.2, hc.1.1.1.2, hc.1.1.2, hc.1.2, hc.2⟩
+    hc.1.1.1.1.1.2, perm_of_permCountsOK hc.1.1.1.1.2, hc.1.1.1.2, hc.1.1.2, hc.1.2, hc.2⟩
 
-/-- **Everything the kernel checks for one certificate.** `Rs` holds the packed reversed
-weights of the `split` narrow windows; every shard task has all its leaves within the joint
-bounds. -/
-structure JointCertChecked (bankOf : Nat → List Nat) (Rs : List Nat) (c : JointCert) : Prop where
-  cert : jointCertOK bankOf c = true
+/-- One narrow window `r < c.split` verified by an adjoint envelope chain and `bnbOK`. -/
+def WinChecked (bankC3 bankOf : Nat → List Nat) (Rs : List Nat) (c : JointCert) (r : Nat) : Prop :=
+  ∃ R0 envs,
+    let lvls := mkEnvLevels bankC3 bankOf c.headSize c.tailGroups envs (Rs.getD r 0)
+    envChainOK jointW 528 (Rs.getD r 0) lvls R0 0 c.mass = true ∧
+    bnbOK jointW (c.bounds.getD r 0) lvls R0 0 0 1 = true
+
+/-- **Everything the kernel checks for one hybrid certificate.** -/
+structure JointCertChecked (bankC3 bankOf : Nat → List Nat) (Rs : List Nat) (c : JointCert) : Prop where
+  cert : jointCertOK c = true
   kernels : ∀ r < c.split, Rs.getD r 0 = RstarOf JB (winW r)
-  shards : (c.tasks bankOf).all (taskOK jointW Rs c.bounds) = true
+  wins : ∀ r < c.split, WinChecked bankC3 bankOf Rs c r
 
-/-- The conclusion of a joint certificate for one distribution. -/
-def JointSound (c : JointCert) (D : List Nat) : Prop :=
-  D.sum = c.mass ∧ ∀ r, r < c.split →
-    badL (8 - (r + 4)) (7 + (r + 4)) D ≤ c.bounds.getD r 0
+theorem flatGroups_tail (bankOf : Nat → List Nat) :
+    ∀ (groups : List (Nat × Nat)),
+      flatGroups (groups.map fun (s, count) => (count, bankOf s)) =
+        (groups.flatMap fun (s, count) => List.replicate count s).map bankOf
+  | [] => rfl
+  | (s, count) :: gs => by
+    simp only [List.map_cons, List.flatMap_cons, flatGroups, List.map_append, List.map_replicate]
+    congr 1
+    exact flatGroups_tail bankOf gs
 
-/-- **Joint certificate soundness** for distributions drawn from the appropriate banks. -/
-theorem jointCert_sound {bankOf : Nat → List Nat} {Rs : List Nat} {c : JointCert}
-    (hc : JointCertChecked bankOf Rs c)
+theorem flatGroups_groupsOf (bankC3 bankOf : Nat → List Nat) (c : JointCert) :
+    flatGroups (c.groupsOf bankC3 bankOf) =
+      bankC3 c.headSize :: (c.tailGroups.flatMap fun (s, count) => List.replicate count s).map bankOf := by
+  simp only [JointCert.groupsOf, flatGroups, List.flatMap_cons, List.replicate_one,
+    List.singleton_append]
+  congr 1
+  exact flatGroups_tail bankOf c.tailGroups
+
+/-- **Joint certificate soundness with `C₃` shift symmetry:** for any profile `n` of shape `c.shape`,
+any balanced block histograms `m`, and any centre histograms `h`, there exists a cyclic shift `δ`
+such that the shifted joint distribution has total mass `c.mass` and satisfies every narrow-window
+bound `r < c.split`. -/
+theorem jointCert_sound_c3 {bankC3 bankOf : Nat → List Nat} {Rs : List Nat} {c : JointCert}
+    (hc : JointCertChecked bankC3 bankOf Rs c)
+    (hbanks : ∀ s ∈ c.shape, JointBankAllFacts JB bankC3 bankOf s)
     (hbank0 : bankOf 0 = [1]) (n : Fin 9 → Nat)
-    (hshape : shapeOf n = c.shape) (f : Fin 9 → List Nat)
-    (hzero : ∀ t, n t = 0 → f t = [1])
-    (hbank : ∀ t, enc JB (f t) ∈ bankOf (n t))
-    (hmass : ∀ t, n t ≠ 0 → (f t).sum = tauOf (n t))
-    (hnil : ∀ t, f t ≠ [])
-    (hdeg : ((List.finRange 9).map fun t => (f t).length - 1).sum = 528) :
-    JointSound c (convNest ((List.finRange 9).map f)) := by
-  obtain ⟨hsizes, hlen, hle, hprod, hgroups, hdepth, -, -, -, hmarg⟩ :=
-    jointCertOK_facts hc.cert
+    (hshape : shapeOf n = c.shape) (m h : Fin 9 → ColorCounts)
+    (hm : ∀ t, m t ∈ balancedOf (n t)) (hh : ∀ t, h t ∈ simplex (n t))
+    (hN : sum9 n = 22) :
+    ∃ δ : Digit,
+      (convNest ((List.finRange 9).map fun t => distJ (m t) (shiftCounts δ (h t)))).sum = c.mass ∧
+      ∀ r, r < c.split →
+        badL (8 - (r + 4)) (7 + (r + 4))
+          (convNest ((List.finRange 9).map fun t => distJ (m t) (shiftCounts δ (h t)))) ≤
+          c.bounds.getD r 0 := by
+  have hf := jointCertOK_facts hc.cert
   have hord : c.shape = (typeOrder n).map n := by rw [← hshape, shapeOf]
   have hperm1 : (typeOrder n).Perm ((List.finRange 9).filter fun t => n t != 0) :=
     typeOrder_perm n
   have hne : ∀ t ∈ typeOrder n, n t ≠ 0 := by
     intro t ht
-    have := hperm1.mem_iff.mp ht
-    simpa using this
+    simpa using hperm1.mem_iff.mp ht
+  -- Find a nonempty block `t₀ ∈ typeOrder n` of size `c.headSize`
+  have hhead_mem_shape : c.headSize ∈ c.shape :=
+    hf.perm.subset (by simp [JointCert.blockSizes])
+  have hhead_mem_map : c.headSize ∈ (typeOrder n).map n := hord ▸ hhead_mem_shape
+  obtain ⟨t₀, ht₀, hnt₀⟩ := List.mem_map.mp hhead_mem_map
+  -- Choose `δ` so block `t₀` lands in `bankC3 c.headSize`
+  have hbc3 := (hbanks c.headSize hhead_mem_shape).c3 (m t₀) (hnt₀ ▸ hm t₀) (h t₀) (hnt₀ ▸ hh t₀)
+  obtain ⟨δ, hδ⟩ := hbc3
+  refine ⟨δ, ?_⟩
+  let h' : Fin 9 → ColorCounts := fun t => shiftCounts δ (h t)
+  have hh' : ∀ t, h' t ∈ simplex (n t) := fun t => mem_simplex_shiftCounts δ (hh t)
+  let f : Fin 9 → List Nat := fun t => distJ (m t) (h' t)
+  have hpart : ∀ t, n t ≠ 0 → n t ∈ c.shape := by
+    intro t ht
+    rw [hord]
+    exact List.mem_map.mpr ⟨t, hperm1.mem_iff.mpr (by simpa using ht), rfl⟩
+  have hz : ∀ t, n t = 0 → f t = [1] := by
+    intro t ht
+    have hmt := hm t
+    have hht := hh' t
+    rw [ht, balancedOf_zero, List.mem_singleton] at hmt
+    rcases hhx : h' t with ⟨a, b, d⟩
+    rw [hhx, ht, mem_simplex] at hht
+    simp only [f, hhx, hmt, show a = 0 by omega, show b = 0 by omega, show d = 0 by omega]
+    decide
+  have hmass_t : ∀ t, n t ≠ 0 → (f t).sum = tauOf (n t) := by
+    intro t ht
+    simp only [f, distJ_sum]
+    have hht : (h' t).1 + (h' t).2.1 + (h' t).2.2 = n t := (mem_simplex _ _ _ _).mp (hh' t)
+    rw [hht]
+    have hsz := hf.sizes (n t) (hpart t ht)
+    exact (bankFacts_all (n t) hsz.1 (by unfold maxPart; omega)).mass (m t) (hm t)
   let zs := (List.finRange 9).filter fun t => !(n t != 0)
   have hzs : ∀ D ∈ zs.map f, D = [1] := by
     intro D hD
     obtain ⟨t, ht, rfl⟩ := List.mem_map.mp hD
-    exact hzero t (by simpa [zs] using ht)
-  have hperm : ((List.finRange 9).map f).Perm
-      ((typeOrder n).map f ++ zs.map f) := by
+    exact hz t (by simpa [zs] using ht)
+  have hpermF : ((List.finRange 9).map f).Perm ((typeOrder n).map f ++ zs.map f) := by
     rw [← List.map_append]
     apply List.Perm.map
     exact ((hperm1.append_right zs).trans (List.filter_append_perm _ _)).symm
-  have hsum : (convNest ((typeOrder n).map f)).sum = c.mass := by
+  have hsum_ord : (convNest ((typeOrder n).map f)).sum = c.mass := by
     rw [sum_convNest, JointCert.mass, hord, List.map_map, List.map_map]
     congr 1
-    exact map_congr_mem fun t ht => hmass t (hne t ht)
+    exact map_congr_mem fun t ht => hmass_t t (hne t ht)
   have hmassTotal : (convNest ((List.finRange 9).map f)).sum = c.mass := by
     have htail : tail 0 (convNest ((List.finRange 9).map f)) =
         tail 0 (convNest ((typeOrder n).map f)) := by
-      rw [tail_convNest_perm hperm, convNest_append_ones _ _ hzs]
-    rw [← tail_zero, htail, tail_zero, hsum]
-  have hbperm : ((List.finRange 9).map fun t => bankOf (n t)).Perm
-      ((typeOrder n).map (fun t => bankOf (n t)) ++ zs.map fun t => bankOf (n t)) := by
+      rw [tail_convNest_perm hpermF, convNest_append_ones _ _ hzs]
+    rw [← tail_zero, htail, tail_zero, hsum_ord]
+  -- Now show `enc JB (convNest ((List.finRange 9).map f)) ∈ prodsByGroups (c.groupsOf bankC3 bankOf)`
+  let restTypes := (typeOrder n).erase t₀
+  have hperm_t₀ : (typeOrder n).Perm (t₀ :: restTypes) := List.perm_cons_erase ht₀
+  have hperm_rest_n : (restTypes.map n).Perm
+      (c.tailGroups.flatMap fun (s, count) => List.replicate count s) := by
+    have h1 : (c.headSize :: restTypes.map n).Perm c.shape := by
+      rw [hord, ← hnt₀, ← List.map_cons]
+      exact hperm_t₀.symm.map n
+    have h2 : (c.headSize :: restTypes.map n).Perm
+        (c.headSize :: (c.tailGroups.flatMap fun (s, count) => List.replicate count s)) :=
+      h1.trans hf.perm.symm
+    exact h2.cons_inv
+  let bankAt : Fin 9 → List Nat := fun t => if t = t₀ then bankC3 c.headSize else bankOf (n t)
+  have hbank_t₀ : enc JB (f t₀) ∈ bankC3 c.headSize := by
+    simp only [f, ← jointP_eq]
+    exact hδ
+  have hbank_all : ∀ t, enc JB (f t) ∈ bankAt t := by
+    intro t
+    by_cases ht : t = t₀
+    · subst ht; simp only [bankAt, ite_true]; exact hbank_t₀
+    · simp only [bankAt, ht, ite_false]
+      by_cases hnt : n t = 0
+      · rw [hz t hnt, hnt, hbank0]; exact List.mem_singleton.mpr rfl
+      · simp only [f, ← jointP_eq]
+        exact (hbanks (n t) (hpart t hnt)).mem (m t) (hm t) (h' t) (hh' t)
+  have hmemAll : Forall2 (fun D b => enc JB D ∈ b) ((List.finRange 9).map f)
+      ((List.finRange 9).map bankAt) :=
+    forall2_map (List.finRange 9) fun t _ => hbank_all t
+  have hbperm1 : ((List.finRange 9).map bankAt).Perm
+      ((typeOrder n).map bankAt ++ zs.map bankAt) := by
     rw [← List.map_append]
     apply List.Perm.map
     exact ((hperm1.append_right zs).trans (List.filter_append_perm _ _)).symm
-  have hmemAll : Forall2 (fun D b => enc JB D ∈ b) ((List.finRange 9).map f)
-      ((List.finRange 9).map fun t => bankOf (n t)) :=
-    forall2_map (List.finRange 9) fun t _ => hbank t
-  have hq0 := mem_prods_perm hbperm (enc_mem_prods hmemAll)
-  have hq1 : enc JB (convNest ((List.finRange 9).map f)) ∈
-      prods ((typeOrder n).map fun t => bankOf (n t)) :=
+  have hq0 := mem_prods_perm hbperm1 (enc_mem_prods hmemAll)
+  have ht₀_ne : n t₀ ≠ 0 := hne t₀ ht₀
+  have hq1 : enc JB (convNest ((List.finRange 9).map f)) ∈ prods ((typeOrder n).map bankAt) :=
     mem_prods_append_ones hq0 (fun b hb => by
       obtain ⟨t, ht, rfl⟩ := List.mem_map.mp hb
-      have hn : n t = 0 := by simpa [zs] using ht
-      rw [hn]
-      exact hbank0)
-  have he : flatGroups (c.banks bankOf) = c.expandedShape.map bankOf := flatGroups_banks bankOf c.groups
-  have hqflat : enc JB (convNest ((List.finRange 9).map f)) ∈
-      prods (flatGroups (c.banks bankOf)) := by
-    rw [he, hgroups, hord, List.map_map]
-    exact hq1
-  have hq : enc JB (convNest ((List.finRange 9).map f)) ∈ prodsByGroups (c.banks bankOf) :=
-    mem_prodsByGroups_of_flat hqflat
-  -- the leaves of the initial task are the leaves of the shard tasks
-  have htasks : ∀ s ∈ c.tasks bankOf, taskOK jointW Rs c.bounds s = true :=
-    fun s hs => List.all_eq_true.mp hc.shards s hs
-  have htask : taskOK jointW Rs c.bounds (JTask.start (c.banks bankOf)) = true :=
-    taskOK_of_shards jointW Rs c.bounds c.depth _ (by
-      rw [start_levels_length]
-      exact hdepth) htasks
-  have hleaf : enc JB (convNest ((List.finRange 9).map f)) ∈
-      (JTask.start (c.banks bankOf)).leaves := mem_leaves_start hq
-  refine ⟨hmassTotal, fun r hr => ?_⟩
-  -- the digits of the product
-  have hDsnil : ∀ D ∈ (List.finRange 9).map f, D ≠ [] := by
+      have hnt : n t = 0 := by simpa [zs] using ht
+      have hne0 : t ≠ t₀ := fun e => ht₀_ne (e ▸ hnt)
+      simp only [bankAt, hne0, ite_false, hnt, hbank0])
+  have hnodup_ord : (typeOrder n).Nodup := hperm1.nodup_iff.mpr (List.Pairwise.filter _ nodup_finRange9)
+  have ht₀_not_rest : t₀ ∉ restTypes := by
+    have hnd := hperm_t₀.nodup_iff.mp hnodup_ord
+    exact (List.nodup_cons.mp hnd).1
+  have hrest_map : restTypes.map bankAt = restTypes.map (fun t => bankOf (n t)) := by
+    apply List.map_congr_left
+    intro t ht
+    have hne0 : t ≠ t₀ := fun e => ht₀_not_rest (e ▸ ht)
+    simp [bankAt, hne0]
+  have hbperm2 : ((typeOrder n).map bankAt).Perm (flatGroups (c.groupsOf bankC3 bankOf)) := by
+    rw [flatGroups_groupsOf]
+    have h1 : ((typeOrder n).map bankAt).Perm
+        (bankC3 c.headSize :: restTypes.map (fun t => bankOf (n t))) := by
+      have hp := hperm_t₀.map bankAt
+      simpa only [List.map_cons, bankAt, ite_true, hrest_map] using hp
+    have h2 : (bankC3 c.headSize :: restTypes.map (fun t => bankOf (n t))).Perm
+        (bankC3 c.headSize ::
+          (c.tailGroups.flatMap fun (s, count) => List.replicate count s).map bankOf) := by
+      apply List.Perm.cons
+      have hm : restTypes.map (fun t => bankOf (n t)) = (restTypes.map n).map bankOf := by
+        rw [List.map_map]; rfl
+      rw [hm]
+      exact hperm_rest_n.map bankOf
+    exact h1.trans h2
+  have hq : enc JB (convNest ((List.finRange 9).map f)) ∈
+      prodsByGroups (c.groupsOf bankC3 bankOf) :=
+    mem_prodsByGroups_of_flat (mem_prods_perm hbperm2 hq1)
+  obtain ⟨as, hAs, hasProd⟩ := mem_prods hq
+  obtain ⟨xs, hsel, hxsProd⟩ := sel_levelsOf (c.groupsOf bankC3 bankOf) as hAs
+  have hprod_eq : enc JB (convNest ((List.finRange 9).map f)) = xs.prod := by
+    rw [hxsProd, hasProd]
+  -- Digits and length of `Dreal := convNest ((List.finRange 9).map f)`
+  let Dreal := convNest ((List.finRange 9).map f)
+  have hDnil : ∀ D ∈ (List.finRange 9).map f, D ≠ [] := by
     intro D hD
     obtain ⟨t, _, rfl⟩ := List.mem_map.mp hD
-    exact hnil t
-  have hDslen : (convNest ((List.finRange 9).map f)).length = 529 := by
-    rw [convNest_length _ hDsnil]
-    simp only [List.map_map, Function.comp_def]
-    omega
-  have hmt : ((List.finRange 9).map f |>.map List.sum).prod = c.mass := by
-    rw [← sum_convNest]
-    exact hmassTotal
-  have hDsdig : ∀ d ∈ convNest ((List.finRange 9).map f), d < JB := by
-    intro d hd
-    have hle := le_sum_of_mem hd
-    rw [sum_convNest, hmt] at hle
-    omega
-  have hle := taskOK_le jointW htask hleaf r (by rw [hlen]; exact hr)
-  have hw := winP_enc jointW (convNest ((List.finRange 9).map f)) r (Rs.getD r 0)
-    (hc.kernels r hr) JB_gt (Nat.le_of_eq hDslen) hDsdig (by rw [sum_convNest, hmt]; exact hprod)
-  rw [show (2 ^ jointW : Nat) = JB from rfl] at hw
-  rw [hw] at hle
-  exact hle
-
-/-- Joint certificate soundness specialized to balanced block and centre histograms. -/
-theorem jointCert_sound_dist {bankOf : Nat → List Nat} {Rs : List Nat} {c : JointCert}
-    (hc : JointCertChecked bankOf Rs c)
-    (hbanks : ∀ s, s ∈ c.shape → JointBankFor JB bankOf s)
-    (hbank0 : bankOf 0 = [1]) (n : Fin 9 → Nat)
-    (hshape : shapeOf n = c.shape) (m h : Fin 9 → ColorCounts)
-    (hm : ∀ t, m t ∈ balancedOf (n t)) (hh : ∀ t, h t ∈ simplex (n t))
-    (hN : sum9 n = 22) :
-    JointSound c (convNest ((List.finRange 9).map fun t => distJ (m t) (h t))) := by
-  have hz : ∀ t, n t = 0 → distJ (m t) (h t) = [1] := by
-    intro t ht
-    have hmt := hm t
-    have hht := hh t
-    rw [ht, balancedOf_zero, List.mem_singleton] at hmt
-    rcases hh' : h t with ⟨a, b, d⟩
-    rw [hh', ht, mem_simplex] at hht
-    rw [hmt, show a = 0 by omega, show b = 0 by omega, show d = 0 by omega]
-    decide
-  have hpart : ∀ t, n t ≠ 0 → n t ∈ c.shape := by
-    intro t ht
-    rw [← hshape, shapeOf]
-    exact List.mem_map.mpr ⟨t, (typeOrder_perm n).mem_iff.mpr (by simpa using ht), rfl⟩
-  refine jointCert_sound hc hbank0 n hshape _ hz ?_ ?_ ?_ ?_
-  · intro t
-    by_cases ht : n t = 0
-    · rw [hz t ht, ht, hbank0]
-      exact List.mem_singleton.mpr rfl
-    · rw [← jointP_eq]
-      exact hbanks (n t) (hpart t ht) (m t) (hm t) (h t) (hh t)
-  · intro t ht
-    rw [distJ_sum]
-    have hht := (mem_simplex _ _ _ _).mp (hh t)
-    rw [hht]
-    exact (bankFacts_all (n t) ((jointCertOK_facts hc.cert).sizes (n t) (hpart t ht)).1
-      ((jointCertOK_facts hc.cert).sizes (n t) (hpart t ht)).2).mass (m t) (hm t)
-  · intro t
-    simp [distJ]
-  · simp only [distJ_length, Nat.add_sub_cancel]
-    have he : (List.finRange 9).map (fun t => 24 * ((h t).1 + (h t).2.1 + (h t).2.2)) =
+    simp [f, distJ]
+  have hDlen : Dreal.length = 529 := by
+    rw [convNest_length _ hDnil]
+    simp only [List.map_map, Function.comp_def, f, distJ_length, Nat.add_sub_cancel]
+    have he : (List.finRange 9).map (fun t => 24 * ((h' t).1 + (h' t).2.1 + (h' t).2.2)) =
         (List.finRange 9).map (fun t => 24 * n t) :=
-      map_congr_mem fun t _ => congrArg (24 * ·) ((mem_simplex _ _ _ _).mp (hh t))
+      map_congr_mem fun t _ => congrArg (24 * ·) ((mem_simplex _ _ _ _).mp (hh' t))
     rw [he, sum9_eq_map]
     simp only [sum9] at hN ⊢
     omega
+  have hDdig : ∀ d ∈ Dreal, d < JB := by
+    intro d hd
+    have hle := le_sum_of_mem hd
+    have hm1 : Dreal.sum = c.mass := hmassTotal
+    have hp1 := hf.prod
+    omega
+  refine ⟨hmassTotal, fun r hr => ?_⟩
+  obtain ⟨R0, envs, hchain, hbnb⟩ := hc.wins r hr
+  have hker := hc.kernels r hr
+  rw [hker] at hchain
+  have hsel' : Sel ((mkEnvLevels bankC3 bankOf c.headSize c.tailGroups envs
+      (RstarOf JB (winW r))).map EnvLevel.toLevel) 0 xs := by
+    rw [mkEnvLevels_toLevel]
+    exact hsel
+  have hbanks_blk : ∀ s ∈ c.blockSizes, JointBankAllFacts JB bankC3 bankOf s :=
+    fun s hs => hbanks s (hf.perm.subset hs)
+  have hWlt : ∀ x ∈ winW r, x < JB := by
+    intro x hx
+    have hi := List.idxOf_lt_length_of_mem hx
+    have hget : (winW r).getD ((winW r).idxOf x) 0 = x := by
+      rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hi]; simp
+    have hle := winW_le r ((winW r).idxOf x)
+    rw [hget] at hle
+    exact Nat.lt_of_le_of_lt hle JB_gt
+  have hip := bnbOK_sound (w := jointW) (L := 528) (bound := c.bounds.getD r 0) (M0 := c.mass)
+    (W := winW r) jointW_pos (winW_length r) hWlt
+    (mkEnvLevels bankC3 bankOf c.headSize c.tailGroups envs (RstarOf JB (winW r))) R0
+    hchain (mkEnvLevels_banks_valid hbanks_blk envs _) hf.massPos
+    (by have := hf.prod; unfold JB at this; omega)
+    (by rw [← hker]; exact hbnb) hDdig hsel' hprod_eq
+  -- Identify `ip 529 Dreal (winW r)` with `badL (8 - (r + 4)) (7 + (r + 4)) Dreal`
+  have hbad_eq : ip 529 Dreal (winW r) = badL (8 - (r + 4)) (7 + (r + 4)) Dreal := by
+    rw [ip, badL_eq_sumTo, hDlen]
+    apply HammingCover.sumTo_congr
+    intro code hcode
+    rw [getD_winW, ite_eq_left hcode]
+  rwa [hbad_eq] at hip
 
 theorem sum9_swap (f : Fin 9 → Fin 9 → Nat) :
     sum9 (fun a => sum9 (fun b => f a b)) = sum9 (fun b => sum9 (fun a => f a b)) := by
@@ -441,7 +805,6 @@ theorem marg_windows {bankOf : Nat → List Nat} {c : Cert} (hc : MargFacts bank
   obtain ⟨hsizes, hlen, hprod, hok⟩ := hc
   have hfacts : ∀ s ∈ c.order, BankFacts bankOf s := fun s hs =>
     hbanks s (hsizes s (mem_order hs)).1 (hsizes s (mem_order hs)).2
-  -- the order of multiplication, as a list of types
   let ord := if c.desc then (typeOrder n).reverse else typeOrder n
   have hord : c.order = ord.map n := by
     simp only [Cert.order, ord, ← hshape, shapeOf]
@@ -455,9 +818,7 @@ theorem marg_windows {bankOf : Nat → List Nat} {c : Cert} (hc : MargFacts bank
     exact this.trans (typeOrder_perm n)
   have hne : ∀ t ∈ ord, n t ≠ 0 := by
     intro t ht
-    have := (hperm1.mem_iff).mp ht
-    simpa using this
-  -- the empty types
+    simpa using hperm1.mem_iff.mp ht
   let zs := (List.finRange 9).filter fun t => !(n t != 0)
   have hzs : ∀ D ∈ zs.map f, D = [1] := by
     intro D hD
@@ -470,7 +831,6 @@ theorem marg_windows {bankOf : Nat → List Nat} {c : Cert} (hc : MargFacts bank
   have htail : ∀ x, tail x (convNest ((List.finRange 9).map f)) = tail x (convNest (ord.map f)) := by
     intro x
     rw [tail_convNest_perm hperm, convNest_append_ones _ _ hzs]
-  -- the kernel check
   have hv : Forall2 (fun sb τ => ∀ q ∈ sb.2, ValidLen B τ (sb.1 + 1) q) (c.banks bankOf)
       (c.order.map tauOf) :=
     forall2_map (f := fun s => (s, bankOf s)) (g := tauOf) c.order fun s hs =>
@@ -501,11 +861,9 @@ theorem marg_windows {bankOf : Nat → List Nat} {c : Cert} (hc : MargFacts bank
     simpa [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (show r < c.bounds.length by omega)]
       using hw
 
-/-- **The one-colour window bounds of the product set over merged blocks**: for every centre
-histogram, the window counts of the product set's one-colour distributions are within the
-one-colour certificate's bounds. -/
-theorem marg_sound_dist {bankOf : Nat → List Nat} {Rs : List Nat} {c : JointCert}
-    (hc : JointCertChecked bankOf Rs c)
+/-- **The one-colour window bounds of the product set over merged blocks.** -/
+theorem marg_sound_dist {bankC3 bankOf : Nat → List Nat} {Rs : List Nat} {c : JointCert}
+    (hc : JointCertChecked bankC3 bankOf Rs c)
     (hbanks : ∀ s, 1 ≤ s → s ≤ maxPart → BankFacts bankOf7 s)
     (n : Fin 9 → Nat) (hshape : shapeOf n = c.shape) (m h : Fin 9 → ColorCounts)
     (hm : ∀ t, m t ∈ balancedOf (n t)) (hh : ∀ t, h t ∈ simplex (n t)) (r : Nat) (hr : r < 11) :
@@ -563,9 +921,7 @@ theorem count_mono_of_imp {α : Type} {p q : α → Bool} : ∀ xs : List α,
       have hb : 0 ≤ bit (q x) := Nat.zero_le _
       omega
 
-/-- **A word bad for a centre is bad in at least one colour**, so the words of a set that are
-bad for the centre number at most the sum over the colours of the words failing the band in
-that colour. -/
+/-- **A word bad for a centre is bad in at least one colour.** -/
 theorem count_badWord_le (P : Word → Bool) (k i : Nat) (e : Word)
     (he : e.length = 3 * k + 1) :
     count (fun w => P w && badWord k i e w) (words (3 * k + 1)) ≤
@@ -593,11 +949,8 @@ theorem count_badWord_le (P : Word → Bool) (k i : Nat) (e : Word)
       | false => simp
       | true => rw [h0, h1, h2] at hbad; exact absurd hbad (by simp)
 
-/-- Three times a number, as a sum of three terms. -/
 theorem three_mul (g : Nat) : g + (g + (g + 0)) = 3 * g := by omega
 
-/-- The sum over the three colour predicates, unrolled. Stated over an abstract list so that
-the definitional equality check never has to reduce `List.sum` over `List.map`. -/
 theorem colourPreds_map_sum {P : Word → Bool} {k i : Nat} {e : Word} {xs : List Word} :
     ((colourPreds k i e).map (fun f => count (fun w => P w && f w) xs)).sum =
       (count (fun w => P w && !goodColor k i (agreeW (shiftWord Digit.a e) w)) xs +
@@ -605,8 +958,6 @@ theorem colourPreds_map_sum {P : Word → Bool} {k i : Nat} {e : Word} {xs : Lis
           (count (fun w => P w && !goodColor k i (agreeW (shiftWord Digit.c e) w)) xs + 0))) := by
   simp only [colourPreds, List.map_cons, List.map_nil, List.sum_cons, List.sum_nil]
 
-/-- The bound for window `r` in the union bound: three times the one-colour bound when
-`r ≥ split`. -/
 theorem getD_map_of {α : Type} (f : α → Nat) (d : α) : ∀ (l : List α) (i : Nat),
     (l.map f).getD i (f d) = f (l.getD i d)
   | [], _ => by simp
@@ -635,10 +986,10 @@ theorem total_getD_of_le {c : JointCert} {r : Nat} (hlen : c.bounds.length = c.s
   congr 2
   omega
 
-/-- **Tokushige's statement from one joint certificate and a coalescing.** -/
-theorem statement7_of_joint_cert {bankOf : Nat → List Nat} {Rs : List Nat} {c : JointCert}
-    (hc : JointCertChecked bankOf Rs c)
-    (hbanks : ∀ s, s ∈ c.shape → JointBankFor JB bankOf s)
+/-- **Tokushige's statement from one hybrid joint certificate and a coalescing.** -/
+theorem statement7_of_joint_cert {bankC3 bankOf : Nat → List Nat} {Rs : List Nat} {c : JointCert}
+    (hc : JointCertChecked bankC3 bankOf Rs c)
+    (hbanks : ∀ s ∈ c.shape, JointBankAllFacts JB bankC3 bankOf s)
     (hbanks1 : ∀ s, 1 ≤ s → s ≤ maxPart → BankFacts bankOf7 s)
     (hbank0 : bankOf 0 = [1])
     (u : Fin 22 → Word) (hu : ∀ j, (u j).length = 22) (β : Fin 9 → Fin 9) (φ : Fin 9 → Nat)
@@ -666,13 +1017,8 @@ theorem statement7_of_joint_cert {bankOf : Nat → List Nat} {Rs : List Nat} {c 
     unfold blockSize
     rw [sum9_swap, sum9_congr (fun t => sum9_single (β t) (fun _ => (typesOf v2 v3).count t))]
     exact hraw
-  -- the joint soundness, for the narrow windows
-  have hsound : ∀ e : Word, e.length = 22 →
-      JointSound c (jointCols m (blockCols β (cols v2 v3 e))) := fun e he =>
-    jointCert_sound_dist hc hbanks hbank0 _ hshape m _ hm
-      (wordCounts_esub_blocks_mem β v2 v3 e h1 (by rw [hv, he])) hN
   have hlenb : 2 * 7 ≤ c.total.length + 3 := by rw [hf.totalLen]; omega
-  -- the one-colour bounds, for every centre and colour
+  -- The one-colour bounds, for every centre and colour
   have hcol : ∀ (e : Word), e.length = 22 → ∀ (d : Digit) (r : Nat), r < 11 →
       count (fun w => inS ((typesOf v2 v3).map β) m w &&
           !goodColor 7 (r + 4) (agreeW (shiftWord d e) w)) (words 22) ≤
@@ -686,36 +1032,50 @@ theorem statement7_of_joint_cert {bankOf : Nat → List Nat} {Rs : List Nat} {c 
     rw [hlen] at h
     rw [blockCols_fst β _ _ _ h1 (by rw [hv, he']), blockCols_snd β _ _ _ h1 (by rw [hv, he'])] at h
     rw [h]
-    refine marg_sound_dist hc hbanks1 _ hshape m _ hm ?_ r ?_
-    · intro t
-      exact wordCounts_esub_blocks_mem β v2 v3 (shiftWord d e) h1 (by rw [hv, he']) t
-    · exact hr
+    refine marg_sound_dist hc hbanks1 _ hshape m _ hm ?_ r hr
+    intro t
+    exact wordCounts_esub_blocks_mem β v2 v3 (shiftWord d e) h1 (by rw [hv, he']) t
   have hbad : ∀ r, r < c.total.length →
       count (fun w => inS ((typesOf v2 v3).map β) m w &&
         badWord 7 (r + 4) (vOf (ctrOf u (u 0)) (r + 3)) w) (words (3 * 7 + 1)) ≤
           c.total.getD r 0 := by
     intro r hr
-    have he : v2.length = (vOf (ctrOf u (u 0)) (r + 3)).length := by rw [hv, hv]
+    let e := vOf (ctrOf u (u 0)) (r + 3)
+    have he : v2.length = e.length := by rw [hv, hv]
     by_cases hrs : r < c.split
-    · have h := count_total_bad_cols 7 (r + 4)
-        (blockCols β (cols v2 v3 (vOf (ctrOf u (u 0)) (r + 3)))) m
-        ((blockCols_length β v2 v3 _ h1 he).trans (hv 1))
-      rw [blockCols_fst β _ _ _ h1 he, blockCols_snd β _ _ _ h1 he] at h
-      rw [h, total_getD_of_lt hf.len hrs]
-      exact (hsound _ (hv _)).2 r hrs
+    · obtain ⟨δ, _, hbound_r⟩ := jointCert_sound_c3 hc hbanks hbank0 _ hshape m _ hm
+        (wordCounts_esub_blocks_mem β v2 v3 e h1 he) hN
+      have hshift_eq : count (fun w => inS ((typesOf v2 v3).map β) m w &&
+            badWord 7 (r + 4) e w) (words 22) =
+          count (fun w => inS ((typesOf v2 v3).map β) m w &&
+            badWord 7 (r + 4) (shiftWord δ e) w) (words 22) :=
+        count_congr_mem fun w _ => by rw [badWord_shiftWord]
+      have he' : v2.length = (shiftWord δ e).length := by rw [shiftWord_length]; exact he
+      have h := count_total_bad_cols 7 (r + 4)
+        (blockCols β (cols v2 v3 (shiftWord δ e))) m
+        ((blockCols_length β v2 v3 _ h1 he').trans (hv 1))
+      rw [blockCols_fst β _ _ _ h1 he', blockCols_snd β _ _ _ h1 he'] at h
+      have hjc : jointCols m (blockCols β (cols v2 v3 (shiftWord δ e))) =
+          convNest ((List.finRange 9).map fun t =>
+            distJ (m t) (shiftCounts δ (wordCounts (esub t (blockCols β (cols v2 v3 e)))))) := by
+        unfold jointCols
+        exact congrArg convNest (List.map_congr_left fun t _ => by
+          rw [wordCounts_esub_blocks_shift])
+      rw [show (3 * 7 + 1 : Nat) = 22 from rfl, hshift_eq, h, hjc, total_getD_of_lt hf.len hrs]
+      exact hbound_r r hrs
     · have hle : c.split ≤ r := Nat.le_of_not_lt hrs
       have hr11 : r < 11 := by
         have := hf.totalLen
         omega
       have hc1 := count_badWord_le (fun w => inS ((typesOf v2 v3).map β) m w) 7 (r + 4)
-        (vOf (ctrOf u (u 0)) (r + 3)) (by rw [hv])
-      have hsum : ((colourPreds 7 (r + 4) (vOf (ctrOf u (u 0)) (r + 3))).map (fun f =>
+        e (by rw [hv])
+      have hsum : ((colourPreds 7 (r + 4) e).map (fun f =>
           count (fun w => inS ((typesOf v2 v3).map β) m w && f w) (words (3 * 7 + 1)))).sum ≤
           3 * c.marg.bounds.getD r 0 := by
-        have e3 : (vOf (ctrOf u (u 0)) (r + 3)).length = 22 := by rw [hv]
-        have ha := hcol _ e3 Digit.a r hr11
-        have hb := hcol _ e3 Digit.b r hr11
-        have hcc := hcol _ e3 Digit.c r hr11
+        have e3 : e.length = 22 := by rw [hv]
+        have ha := hcol e e3 Digit.a r hr11
+        have hb := hcol e e3 Digit.b r hr11
+        have hcc := hcol e e3 Digit.c r hr11
         have h3 : 3 * c.marg.bounds.getD r 0 =
             c.marg.bounds.getD r 0 + (c.marg.bounds.getD r 0 + (c.marg.bounds.getD r 0 + 0)) :=
           (three_mul _).symm
@@ -727,7 +1087,21 @@ theorem statement7_of_joint_cert {bankOf : Nat → List Nat} {Rs : List Nat} {c 
   have hsum : c.total.sum < count (inS ((typesOf v2 v3).map β) m) (words (3 * 7 + 1)) := by
     have h := count_inS_cols (blockCols β (cols v2 v3 v2)) m
     rw [blockCols_fst β _ _ _ h1 rfl, blockCols_length β _ _ _ h1 rfl, hv] at h
-    rw [h, ← jointCols_sum, (hsound v2 (hv 1)).1]
+    obtain ⟨δ, hmass_eq, _⟩ := jointCert_sound_c3 hc hbanks hbank0 _ hshape m _ hm
+      (wordCounts_esub_blocks_mem β v2 v3 v2 h1 rfl) hN
+    have hsame_sum : (distCols m (blockCols β (cols v2 v3 v2))).sum =
+        (convNest ((List.finRange 9).map fun t =>
+          distJ (m t) (shiftCounts δ (wordCounts (esub t (blockCols β (cols v2 v3 v2))))))).sum := by
+      unfold distCols
+      rw [sum_convNest, sum_convNest, List.map_map, List.map_map]
+      exact congrArg List.prod (map_congr_mem fun t _ => by
+        simp only [Function.comp_apply, distJ_sum, distL_sum]
+        rcases wordCounts (esub t (blockCols β (cols v2 v3 v2))) with ⟨a, b, d⟩
+        cases δ
+        · rfl
+        · simp only [shiftCounts]; rw [show a + b + d = d + a + b by omega]
+        · simp only [shiftCounts]; rw [show a + b + d = b + d + a by omega])
+    rw [h, hsame_sum, hmass_eq]
     exact hf.totalSum
   obtain ⟨w, hw, hg⟩ := exists_good_word_total_of 7 (ctrOf u (u 0)) hl
     (inS ((typesOf v2 v3).map β) m) (first_three_blocks 7 (ctrOf u (u 0)) hl β m hband)
@@ -738,9 +1112,9 @@ end TokushigeJointCheck
 
 #print axioms TokushigeJointCheck.exists_good_word_total_of
 #print axioms TokushigeJointCheck.jointBankFor_of_checks
+#print axioms TokushigeJointCheck.jointBankC3For_of_checks
 #print axioms TokushigeJointCheck.marg_windows
-#print axioms TokushigeJointCheck.jointCert_sound
-#print axioms TokushigeJointCheck.jointCert_sound_dist
+#print axioms TokushigeJointCheck.jointCert_sound_c3
 #print axioms TokushigeJointCheck.marg_sound_dist
 #print axioms TokushigeJointCheck.count_badWord_le
 #print axioms TokushigeJointCheck.statement7_of_joint_cert
