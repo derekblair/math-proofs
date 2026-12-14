@@ -8,8 +8,8 @@ namespace C8Profile
 open C8Skeleton C8Skeleton.Ports C8Skeleton.ContactMask C8ActualIncidence Finset
 open C8MaxMatching
 
-variable {k : ℕ} {V : Type} [Fintype V] [DecidableEq V]
-  {G H : SimpleGraph V} [DecidableRel G.Adj] [DecidableRel H.Adj]
+variable {k : ℕ} {V : Type} [Fintype V]
+  {G H : SimpleGraph V} [DecidableRel G.Adj]
   {c : Fin (2*k) ↪ V} {g : Graph} {d : ℕ}
 
 structure Setting (G H : SimpleGraph V) [DecidableRel G.Adj] (c : Fin (2*k) ↪ V)
@@ -29,6 +29,7 @@ theorem Setting.basic (S : Setting G H c g d) :
     (∀ ⦃x y⦄, H.Adj x y → x ∈ Set.range c ∨ y ∈ Set.range c) ∧
     (∀ (q : Fin k) (x y : Exterior c), H.Adj (c (pairEnd q false)) x.val →
       H.Adj (c (pairEnd q true)) y.val → x = y) := by
+  classical
   let e (q : Fin k) (b : Bool) := c (pairEnd q b)
   have inj : Function.Injective (fun p : Fin k × Bool => e p.1 p.2) :=
     c.injective.comp (pairIndexEquiv k).injective
@@ -49,6 +50,8 @@ def paired (g : Graph) (r : Fin (2*k) → ℕ) (b : Fin k → ℕ) : ℕ :=
   (insideCand (k := k) g).card +
     ∑ q : Fin k, max (r (pairEnd q false)) (max (r (pairEnd q true)) (b q))
 
+variable [DecidableRel H.Adj]
+
 theorem Setting.count [Fintype (Exterior c)] (S : Setting G H c g d)
     (r : Fin (2*k) → ℕ) (b : Fin k → ℕ)
     (room : ∀ i, spokeCount H c i ≤ r i)
@@ -56,7 +59,7 @@ theorem Setting.count [Fintype (Exterior c)] (S : Setting G H c g d)
       H.Adj (c (pairEnd q true)) x.val → 2 ≤ b q) :
     H.edgeFinset.card ≤ paired g r b := by
   let T (p : Fin k × Bool) (u : Exterior c) := H.Adj (c (pairEnd p.1 p.2)) u.val
-  letI : DecidableRel T := fun p u => inferInstanceAs (Decidable (H.Adj (c (pairEnd p.1 p.2)) u.val))
+  let : DecidableRel T := fun p u => inferInstanceAs (Decidable (H.Adj (c (pairEnd p.1 p.2)) u.val))
   have total := C8OppositePairStocks.pair_total T (fun p => r (pairEnd p.1 p.2)) b
     both (fun p => room _) S.basic.2
   have eq : (∑ p : Fin k × Bool, (univ.filter (T p)).card) =
@@ -108,7 +111,7 @@ theorem ordinary_sound {r : Row k} {hi : ℕ} {xs : List (Graph × ℕ)}
     (special : ∀ p ∈ xs, Closed k p.1 p.2) : Closed k r.g d := by
   intro V _ _ G H _ _ c S
   classical
-  letI : Fintype (Exterior c) := Fintype.ofFinite _
+  let : Fintype (Exterior c) := Fintype.ofFinite _
   obtain ⟨len,zero,hull,arith⟩ := h
   rcases arith ⟨d,by omega⟩ low S.row with good | bad
   · refine (S.count' (roomAt r.g d r.w) ?_).trans good

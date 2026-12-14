@@ -23,7 +23,7 @@ def pairIndexEquiv (k : Nat) : (Fin k × Bool) ≃ Fin (2*k) where
         omega
       · change (2*i.val+1)/2 = i.val
         omega
-    · cases b <;> simp [pairIndex,pairEnd,Bool.toNat] <;> omega
+    · cases b <;> simp [pairIndex,pairEnd,Bool.toNat]
   right_inv := by
     intro i
     apply Fin.ext

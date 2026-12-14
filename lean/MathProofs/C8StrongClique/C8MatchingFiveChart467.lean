@@ -42,7 +42,7 @@ theorem row467_low_upper {V : Type*} [Fintype V] (G H : SimpleGraph V)
     (Δ : Nat) (low : 6 ≤ Δ) (hi : Δ ≤ 7)
     (cap : ∀ v, G.degree v ≤ Δ) : H.edgeFinset.card ≤ capTarget Δ := by
   classical
-  letI : Fintype (C8ActualIncidence.Exterior c) := Fintype.ofFinite _
+  let : Fintype (C8ActualIncidence.Exterior c) := Fintype.ofFinite _
   have len : (B).length = 10 := by decide +kernel
   have zero : OutsideZero (k := 5) B := by decide +kernel
   have actual (i : F) (x : V) (off : ∀ j, x ≠ c j) (spoke : H.Adj (c i) x) :

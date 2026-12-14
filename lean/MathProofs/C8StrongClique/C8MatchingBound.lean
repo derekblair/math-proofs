@@ -1453,16 +1453,16 @@ theorem remains_after_add {g : Graph} {e : EdgeIndex} {i j : Nat}
   unfold adj at *
   rw [row_add _ _ _ _ hi]
   split
-  · rw [Nat.testBit_or, old] <;> rfl
+  · rw [Nat.testBit_or, old]; rfl
   · split
-    · rw [Nat.testBit_or, old] <;> rfl
+    · rw [Nat.testBit_or, old]; rfl
     · exact old
 
 theorem add_hits {g : Graph} {i j : Nat} (hi : i < g.length) :
     adj (addEdge g (i,j)) i j = true := by
   unfold addEdge adj
   rw [row_add _ _ _ _ hi]
-  simp [Nat.testBit_or, Nat.testBit_two_pow]
+  simp [Nat.testBit_or]
 
 theorem add_hit_reverse {g : Graph} {i j : Nat} (hj : j < g.length) :
     adj (addEdge g (i,j)) j i = true := by
@@ -1472,7 +1472,7 @@ theorem add_hit_reverse {g : Graph} {i j : Nat} (hj : j < g.length) :
   unfold addEdge adj
   rw [row_add _ _ _ _ hj]
   have hs : (j == i) = false := by simp [Ne.symm same]
-  simp [hs, Nat.testBit_or, Nat.testBit_two_pow]
+  simp [hs, Nat.testBit_or]
 
 def AmbientBits {V : Type*} (G : SimpleGraph V) (v : Nat → V) (n : Nat)
     (g : Graph) : Prop :=

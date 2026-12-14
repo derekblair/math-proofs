@@ -24,6 +24,7 @@ def Cut.check (g : Graph) (d : ℕ) (p : Plan k) (a b : Fin (2*k))
   (∀ s ∈ pairedMaskBank g d p.paths, b ∈ potential g s →
     (∀ i ∈ z.right, i ∈ s) ∧ (z.bridge = true → a ∉ s))
 
+set_option synthInstance.maxSize 512 in
 instance (g : Graph) (d : ℕ) (p : Plan k) (a b : Fin (2*k)) (z : Cut k) :
     Decidable (z.check g d p a b) := by unfold Cut.check; infer_instance
 
@@ -68,7 +69,7 @@ theorem oneOfThree (p : Plan k) (a b f : Fin (2*k)) (ab af bf : Cut k)
     (xf : paired g (suppress p.r a b) p.b ≤ target d) : Closed k g d := by
   intro V _ _ G H _ _ c S
   classical
-  letI : Fintype (Exterior c) := Fintype.ofFinite _
+  let : Fintype (Exterior c) := Fintype.ofFinite _
   have excludes {i j : Fin (2*k)} {z : Cut k} (cert : Exclusive g d p i j z)
       (live : (fan H c i).Nonempty) : ¬ (fan H c j).Nonempty := by
     obtain ⟨x,hx⟩ := live
@@ -102,7 +103,7 @@ theorem sharedContact (p : Plan k) (a b : Fin (2*k)) (z : Cut k)
     (x1 : paired g (fun i => if i = b then 1 else p.r i) p.b ≤ target d) : Closed k g d := by
   intro V _ _ G H _ _ c S
   classical
-  letI : Fintype (Exterior c) := Fintype.ofFinite _
+  let : Fintype (Exterior c) := Fintype.ofFinite _
   by_cases A : (fan H c a).Nonempty
   · obtain ⟨x,hx⟩ := A
     refine S.withBounds ok _ ?_ x1
@@ -129,7 +130,7 @@ theorem threePairs (p : Plan 3) (w v : ℕ) (ok : Verified g 4 p)
     Closed 3 g 4 := by
   intro V _ _ G H _ _ c S
   classical
-  letI : Fintype (Exterior c) := Fintype.ofFinite _
+  let : Fintype (Exterior c) := Fintype.ofFinite _
   by_contra high
   have all (i : Fin 3) : Joint H c i := by
     by_contra missing

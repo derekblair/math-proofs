@@ -62,6 +62,7 @@ theorem validPaths.sound {paths : List (ContactPath k)} (v : validPaths g paths)
 
 variable {paths : List (ContactPath k)}
 
+omit [Fintype V] in
 theorem outside (x : Exterior c) (i : Fin (2*k)) : x.val ≠ c i :=
   fun h => x.property ⟨i,h.symm⟩
 
@@ -82,26 +83,30 @@ def fan (G : SimpleGraph V) [DecidableRel G.Adj] (c : Fin (2*k) ↪ V)
     [Fintype (Exterior c)] (i : Fin (2*k)) : Finset (Exterior c) :=
   univ.filter fun x => G.Adj (c i) x.val
 
+omit [Fintype V] in
 theorem fan_mem {x : Exterior c} {i : Fin (2*k)} :
     x ∈ fan G c i ↔ G.Adj (c i) x.val := by simp [fan]
 
+omit [DecidableRel H.Adj] in
 theorem Setting.budget (S : Setting G H c g d) (j : Fin (2*k)) :
     (fan G c j).card ≤ d - rowCount g j := by
   simpa only [fan,rowCount_chart c S.amb] using row_bound G c j d (S.cap _)
 
+omit [DecidableRel H.Adj] in
 set_option maxHeartbeats 800000 in
 theorem Setting.block (S : Setting G H c g d) (ok : Sound k g paths)
     {x y : Exterior c} {p t : Step k} (xp : Hits G c x p) (yt : Hits G c y t)
     (b : Block g d p t) : x = y := by
   rcases b with ⟨j,a,e,r⟩ | ⟨w,_,cyc⟩
   · exact card_le_one.mp ((S.budget j).trans r)
-      (fan_mem.mpr (xp j a).symm) (fan_mem.mpr (yt j e).symm)
+      x (fan_mem.mpr (xp j a).symm) y (fan_mem.mpr (yt j e).symm)
   · by_contra h
     have no := two_outside_no_cycle ok.len ok.high c x.val y.val
       (fun e => h (Subtype.ext e)) (outside x) (outside y) S.amb p.pattern t.pattern
       xp yt false (by simp) S.free w
     exact Bool.false_ne_true (no.symm.trans cyc)
 
+omit [DecidableRel H.Adj] in
 set_option maxHeartbeats 1000000 in
 theorem Setting.scan (S : Setting G H c g d) (ok : Sound k g paths)
     (A : Finset (Exterior c)) (u : ℕ) (ps : List (Step k))
@@ -219,6 +224,7 @@ theorem Setting.rooms (S : Setting G H c g d) (ok : Verified g d p) (i : Fin (2*
     obtain ⟨w,hw,hit⟩ := cover _ t hi
     exact ⟨w,hw,fun j hj => ((mem_contacts c x.val j).mp (hit j hj)).symm⟩
 
+omit [Fintype (Exterior c)] in
 theorem Setting.cross (S : Setting G H c g d) (ok : Verified g d p) (q : Fin k)
     (h : Joint H c q) : 2 ≤ p.b q := by
   rcases ok.2.2 q with le | no
@@ -236,7 +242,7 @@ theorem closePlan (p : Plan k) (ok : Verified g d p) (arith : paired g p.r p.b �
     Closed k g d := by
   intro V _ _ G H _ _ c S
   classical
-  letI : Fintype (Exterior c) := Fintype.ofFinite _
+  let : Fintype (Exterior c) := Fintype.ofFinite _
   exact S.withBounds ok p.r (S.rooms ok) arith
 
 end C8Profile

@@ -419,7 +419,7 @@ theorem matching_six_supported_bounds {V : Type*} [Fintype V]
   have sizeG : g.length = 12 := by
     have all : ∀ k : Fin 14, supportBank6[k.val]!.length = 12 := by decide +kernel
     exact all J
-  letI : Fintype (C8ActualIncidence.Exterior c) := Fintype.ofFinite _
+  let : Fintype (C8ActualIncidence.Exterior c) := Fintype.ofFinite _
   have ineq := interior_le_insideCand c same pairH strong sub
   have port (u : C8ActualIncidence.Exterior c) (i : Fin 12) (ha : H.Adj (c i) u.val) :
       w.testBit i.val = true := by

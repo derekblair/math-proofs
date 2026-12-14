@@ -6,7 +6,7 @@ namespace C8Skeleton.Ports
 variable {k : ℕ}
 
 def pairEnd (q : Fin k) (side : Bool) : Fin (2*k) :=
-  ⟨2*q.val+side.toNat, by cases side <;> simp [Bool.toNat] <;> have := q.isLt <;> omega⟩
+  ⟨2*q.val+side.toNat, by have := q.isLt; cases side <;> simp [Bool.toNat]; omega⟩
 
 def rootHits (g : Graph) (a : Fin (2*k)) (q : Fin k) : Bool :=
   a == pairEnd q false || a == pairEnd q true ||
@@ -139,7 +139,7 @@ theorem port_must_be_weighted {V : Type*} {G H : SimpleGraph V}
     rcases hu with rfl | ⟨q,hm,rfl⟩
     · exact (sub ha).symm
     · by_cases p : G.Adj x (c (pairEnd q false))
-      · simpa [pick,p] using p
+      · simp [pick,p]
       · have qq := (missing q hm).resolve_left p
         simpa [pick,p] using qq
   obtain ⟨p,_,hp⟩ := List.any_eq_true.mp (hull a hbit pick)
