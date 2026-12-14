@@ -1,6 +1,10 @@
 # PR #149 verification
 
-**Verification in progress for the extension through ten.** The [draft PR](https://github.com/derekblair/math-proofs/pull/149) now includes five more shore orders. The [previous verification](https://github.com/derekblair/math-proofs/blob/8ad8a0967457e9271cdb806ec1380b297f10a7fe/VERIFY-149.md) passed for 34 modules with 6,527 declarations, including the six-cut dichotomy, the eight-cut support and complement theorem, and the support-free result through order five.
+**PASS for the extension through order ten.** The support-free eight-cut theorem now covers either shore of order at most ten with the opposite shore unrestricted. **PARTIAL for the dossier through order twelve.** Orders eleven and twelve remain unverified without the support condition.
+
+The fresh Lean 4.35.0 build and single-core kernel replay passed for all 95 scoped modules. The audit covered 13,193 declarations and found only `propext`, `Classical.choice` and `Quot.sound`. The eleven-page PDF was reproduced byte for byte.
+
+The [draft PR](https://github.com/derekblair/math-proofs/pull/149) now includes five more shore orders. The [previous verification](https://github.com/derekblair/math-proofs/blob/8ad8a0967457e9271cdb806ec1380b297f10a7fe/VERIFY-149.md) passed for 34 modules with 6,527 declarations, including the six-cut dichotomy, the eight-cut support and complement theorem, and the support-free result through order five.
 
 ## Part I · Baseline
 
@@ -25,7 +29,7 @@ These statements correspond to the dossier's [six-cut dichotomy](research/report
 
 ## Part III · Support-free eight-cut theorem through order ten
 
-The starting head was `8ad8a0967457e9271cdb806ec1380b297f10a7fe`. Both GitHub build jobs were queued at the initial check. The branch already contained the base `f0a66022fe9b7eec848bc0075aabe561c883d7dc`.
+The starting head was `8ad8a0967457e9271cdb806ec1380b297f10a7fe`. The two GitHub builds on that commit were queued at the initial check. Both later passed ([first run](https://github.com/derekblair/math-proofs/actions/runs/49165728951/job/151244688438), [second run](https://github.com/derekblair/math-proofs/actions/runs/49165724472/job/151244673886)). These results apply only to the starting commit. The branch already contained the then-current base `f0a66022fe9b7eec848bc0075aabe561c883d7dc`. The subsequent base updates through `1b5b27b92b65a74729239bc75202a4b1fa0a23c7` preserved both families of imports and catalog entries. None of those base updates changed the scoped Lean sources, pins or audit.
 
 The new cases are **6, 7, 8, 9 and 10**. Either shore can be short, the other has arbitrary size, and cut edges may share endpoints. No six-crossing splice is required. The conclusion still prescribes **two, four or all eight** crossing edges on a Hamilton cycle distinct from the reference.
 
@@ -47,8 +51,399 @@ These are counts of proof-tree leaves. The 27,875 path certificates plus the squ
 
 ### Remaining scope
 
-The [short-side note](research/reports/2026-11-29-sheehan-three-cut/sheehan-eight-short-side.md) reports 4,521,361 forest orbits for orders four through twelve. The support-free theorem forces each shore of a counterexample to have at least eleven vertices. Two orders remain outside the proof, with 311,279 and 4,182,205 reported orbits respectively (4,493,484 total). The stronger lower bound of thirteen does not follow from this verification. The unrestricted eight-cut case and Sheehan's conjecture remain open.
+The [short-side note](research/reports/2026-11-29-sheehan-three-cut/sheehan-eight-short-side.md) reports 4,521,361 forest orbits for orders four through twelve. The support-free theorem forces each shore of a counterexample to have at least eleven vertices. The two remaining orders have 311,279 reported orbits at order eleven and 4,182,205 at order twelve (4,493,484 total). The stronger lower bound of thirteen does not follow from this verification. The unrestricted eight-cut case and Sheehan's conjecture remain open.
 
 For the [locked-matching fixture](research/reports/2026-11-29-sheehan-three-cut/BOTH-FIXED-MATCHINGS-LOCKED.md), Lean verifies that each phase of the enumeration returns 22 entries and one passes the connectivity test. It also checks an alternate cyclic ordering, regularity and vertex connectivity. The formalization does not yet prove that the enumeration represents every Hamilton cycle retaining the matching, that every minimum edge cut isolates a vertex or that the graph has exactly 5,051 Hamilton cycles.
 
 Further claims outside this audit include the lift for arbitrary quartic skeletons, the remaining four-cut census and nonaligned cases, multi-component extensions and exploratory notes. The standalone research files are outside the library build.
+
+## Reproduction and observed results
+
+The build used a fresh archive of `e6c4eef63cf25fbe2fa264a1c602a16315e0995c`. All scoped Lean sources, including the audit, are identical on the branch containing this receipt. The [paper](preprints/sheehan-hamilton-switching-cuts/paper.pdf) and [source](preprints/sheehan-hamilton-switching-cuts/paper.tex) are from `500cbf9b10a135505591f1e833d7e154ec307b59`. The nine existing dependency checkouts matched the revisions in `lean/lake-manifest.json` and had no tracked changes. The build reused the pinned toolchain and dependency libraries. Its only project output path started empty.
+
+```text
+mathlib 56a005855ea17e0b0958f73ec801ae140b0a1679
+plausible dfa4f38190d07c37e315953e08b90fe2d95b3c24
+LeanSearchClient d6b4c7be5be75ec4917c873ac50c756dc1436372
+importGraph a41f0e9a4dea23188ea9cc1c41ac9f8bbafe0b93
+proofwidgets df72b022e558978a1c50264cfc4d7fec86fa8e04
+aesop 4a174c490d8707121c4a9290800489f105d85e07
+Qq dce0ad79c486cb1fb504af04f953c3466b0c6db8
+batteries 66e469188fe07963e5cf666c7d4433f45b8131c5
+Cli c24fe6078c630e89b489bffe59b3e20ac30d12c8
+Lean (version 4.35.0, x86_64-unknown-linux-gnu, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)
+```
+
+Git operations used `-c core.hooksPath=/dev/null`. The dossier scripts and programs were treated as data. The project outputs stayed on the workshop volume. Each build ran with the shared lock on `dominic` and a 100 GiB free-space check on root. Root had 114 GiB available at the start. The negative control and full kernel replay ran with `LEAN_NUM_THREADS=1` on CPU 15. The commands below hold the lock across the sequence.
+
+The fresh build ran in three stages in the same directory. To reduce queueing on the shared machine I changed how often the driver released the lock after modules 55 and 65. Both earlier drivers were stopped while waiting for the lock (exit 143, no compilation running). Before each continuation I confirmed the earlier modules had built successfully, checked their output files and compared all 96 source files byte for byte with the archive commit. The next modules were `Ten.Batch16` and `Ten.Batch26`, respectively. The last driver held the lock through replay and audit and exited 0. No module was skipped or taken from a prior build.
+
+The following Bash commands reproduce the scope. Set `S` to an empty directory on that volume, `PKG` to the existing pinned Lake packages directory and `LEAN_SYSROOT` to the pinned Lean installation.
+
+```bash
+set -euo pipefail
+exec 9>/tmp/dominic-lean-build.lock
+flock 9
+git_no_hooks() { git -c core.hooksPath=/dev/null "$@"; }
+guard_disk() {
+  df -h / "$S"
+  test "$(df -B1 --output=avail / | tail -1)" -ge 107374182400
+}
+mkdir "$S/tree" "$S/lib" "$S/tmp"
+export TMPDIR="$S/tmp"
+git_no_hooks archive e6c4eef63cf25fbe2fa264a1c602a16315e0995c lean | tar -x -C "$S/tree"
+src="$S/tree/lean"
+bin="$LEAN_SYSROOT/bin"
+test "$(cat "$src/lean-toolchain")" = leanprover/lean4:v4.35.0
+"$bin/lean" --version
+python3 - "$src/lake-manifest.json" "$PKG" <<'PY'
+import json, pathlib, subprocess, sys
+for p in json.load(open(sys.argv[1]))['packages']:
+    dep = pathlib.Path(sys.argv[2]) / p['name']
+    cmd = ['git', '-c', 'core.hooksPath=/dev/null', '-C', str(dep)]
+    assert subprocess.check_output(cmd + ['rev-parse', 'HEAD'], text=True).strip() == p['rev']
+    subprocess.run(cmd + ['diff', '--quiet', 'HEAD'], check=True)
+PY
+export LEAN_PATH="$S/lib:$LEAN_SYSROOT/lib/lean"
+for d in "$PKG"/*/.lake/build/lib/lean; do LEAN_PATH="$LEAN_PATH:$d"; done
+mapfile -t modules < <(awk '/^import / { print $2 }' "$src/MathProofs/Sheehan.lean")
+modules+=(MathProofs.Sheehan Mathproofs.Combinatorics.SheehanOddGuardModule
+          Mathproofs.Combinatorics.SheehanBothFixedMatchings
+          Mathproofs.Combinatorics.SheehanFixtureConnectivity)
+for m in "${modules[@]}"; do
+  guard_disk
+  file="${m//.//}"
+  mkdir -p "$(dirname "$S/lib/$file.olean")"
+  "$bin/lean" --trust=0 -DwarningAsError=true -R "$src" \
+    -o "$S/lib/$file.olean" "$src/$file.lean"
+done
+export LEAN_NUM_THREADS=1
+check=(taskset -c 15 nice -n 10 "$bin/leanchecker" -v)
+guard_disk
+if "${check[@]}" MathProofs.Sheehan.DoesNotExist > "$S/missing.log" 2>&1; then
+  exit 1
+else
+  test "$?" -eq 1
+fi
+grep -F 'Could not find any oleans for: MathProofs.Sheehan.DoesNotExist' "$S/missing.log"
+guard_disk
+"${check[@]}" MathProofs.Sheehan Mathproofs.Combinatorics 2>&1 | tee "$S/replay.log"
+printf '%s\n' "${modules[@]}" | sort > "$S/expected"
+awk '/^replaying / { print $2 }' "$S/replay.log" | sort > "$S/actual"
+diff -u "$S/expected" "$S/actual"
+guard_disk
+"$bin/lean" --trust=0 -DwarningAsError=true "$src/SheehanAudit.lean"
+```
+
+The archive, extraction, dependency and version checks exited 0. All 95 scoped library modules (105,793 source lines) built with warnings as errors. The repository-wide aggregate and unrelated projects are outside this run. The intentionally missing module returned 1 with the expected diagnostic. The full replay exited 0 in 4036.74 seconds. Its verbose module list agreed exactly with the build list.
+
+| Module | Lean exit | Build seconds | Kernel replay |
+|---|---:|---:|---|
+| `MathProofs.Sheehan.Multigraph` | 0 | 1.70 | replayed |
+| `MathProofs.Sheehan.Thomason` | 0 | 4.74 | replayed |
+| `MathProofs.Sheehan.PortCut` | 0 | 3.57 | replayed |
+| `MathProofs.Sheehan.SixCut` | 0 | 7.68 | replayed |
+| `MathProofs.Sheehan.FourCutSwitching` | 0 | 8.36 | replayed |
+| `MathProofs.Sheehan.EightCutRectangles` | 0 | 21.70 | replayed |
+| `MathProofs.Sheehan.EightCutParity` | 0 | 5.81 | replayed |
+| `MathProofs.Sheehan.EightCutCert.RupKernel` | 0 | 0.76 | replayed |
+| `MathProofs.Sheehan.EightCutCert.Tables` | 0 | 95.73 | replayed |
+| `MathProofs.Sheehan.EightCutCert.ModelReduction` | 0 | 10.18 | replayed |
+| `MathProofs.Sheehan.EightCutCert.Orbit00` | 0 | 11.21 | replayed |
+| `MathProofs.Sheehan.EightCutCert.Orbit01` | 0 | 4.07 | replayed |
+| `MathProofs.Sheehan.EightCutCert.Orbit02` | 0 | 17.13 | replayed |
+| `MathProofs.Sheehan.EightCutCert.Orbit03` | 0 | 7.10 | replayed |
+| `MathProofs.Sheehan.EightCutCert.Orbit04` | 0 | 14.02 | replayed |
+| `MathProofs.Sheehan.EightCutCert.Orbit05` | 0 | 9.11 | replayed |
+| `MathProofs.Sheehan.EightCutCert.Orbit06` | 0 | 20.12 | replayed |
+| `MathProofs.Sheehan.EightCutCert.Orbit07` | 0 | 10.12 | replayed |
+| `MathProofs.Sheehan.EightCutCert.Orbit08` | 0 | 6.53 | replayed |
+| `MathProofs.Sheehan.EightCutCert.Orbit09` | 0 | 7.13 | replayed |
+| `MathProofs.Sheehan.EightCutCert.Orbit10` | 0 | 17.01 | replayed |
+| `MathProofs.Sheehan.EightCutCert.Orbit11` | 0 | 3.83 | replayed |
+| `MathProofs.Sheehan.EightCutCert.Orbit12` | 0 | 17.52 | replayed |
+| `MathProofs.Sheehan.EightCutCert.Unsat` | 0 | 1.21 | replayed |
+| `MathProofs.Sheehan.WeakDomination` | 0 | 6.30 | replayed |
+| `MathProofs.Sheehan.QuarticPacking` | 0 | 1.25 | replayed |
+| `MathProofs.Sheehan.EightCutShort` | 0 | 3.90 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Frame` | 0 | 1.31 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Paths` | 0 | 1.31 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Literal` | 0 | 1.39 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Closure` | 0 | 3.23 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Certificate` | 0 | 1.34 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Packed` | 0 | 1.20 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Symmetry` | 0 | 1.30 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Search` | 0 | 1.54 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Order6` | 0 | 1.57 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Order7` | 0 | 3.27 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Order8` | 0 | 23.47 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Order9` | 0 | 288.05 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Ten.Batch00` | 0 | 58.53 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Ten.Batch01` | 0 | 18.97 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Ten.Batch02` | 0 | 18.70 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Ten.Batch03` | 0 | 139.55 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Ten.Batch04` | 0 | 21.49 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Ten.Batch05` | 0 | 151.21 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Ten.Batch06` | 0 | 144.66 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Ten.Batch07` | 0 | 129.32 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Ten.Batch08` | 0 | 95.58 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Ten.Batch09` | 0 | 77.74 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Ten.Batch10` | 0 | 31.84 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Ten.Batch11` | 0 | 28.74 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Ten.Batch12` | 0 | 153.44 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Ten.Batch13` | 0 | 132.55 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Ten.Batch14` | 0 | 84.93 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Ten.Batch15` | 0 | 118.42 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Ten.Batch16` | 0 | 143.47 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Ten.Batch17` | 0 | 106.74 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Ten.Batch18` | 0 | 76.26 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Ten.Batch19` | 0 | 62.07 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Ten.Batch20` | 0 | 186.56 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Ten.Batch21` | 0 | 102.25 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Ten.Batch22` | 0 | 114.82 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Ten.Batch23` | 0 | 82.50 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Ten.Batch24` | 0 | 83.07 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Ten.Batch25` | 0 | 63.19 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Ten.Batch26` | 0 | 175.72 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Ten.Batch27` | 0 | 48.53 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Ten.Batch28` | 0 | 87.30 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Ten.Batch29` | 0 | 59.35 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Ten.Batch30` | 0 | 43.00 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Ten.Batch31` | 0 | 171.62 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Ten.Batch32` | 0 | 29.95 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Ten.Batch33` | 0 | 70.11 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Ten.Batch34` | 0 | 53.19 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Ten.Batch35` | 0 | 145.24 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Ten.Batch36` | 0 | 33.43 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Ten.Batch37` | 0 | 63.14 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Ten.Batch38` | 0 | 59.66 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Ten.Batch39` | 0 | 25.49 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Ten.Batch40` | 0 | 70.50 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Ten.Batch41` | 0 | 66.80 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Ten.Batch42` | 0 | 123.70 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Ten.Batch43` | 0 | 57.14 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Ten.Batch44` | 0 | 112.71 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Ten.Batch45` | 0 | 55.08 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Ten.Batch46` | 0 | 26.23 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Order10` | 0 | 18.95 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Result` | 0 | 1.28 | replayed |
+| `MathProofs.Sheehan.VertexConnectivity` | 0 | 1.21 | replayed |
+| `MathProofs.Sheehan.WeakConnectivity` | 0 | 3.25 | replayed |
+| `MathProofs.Sheehan.Main` | 0 | 1.51 | replayed |
+| `MathProofs.Sheehan` | 0 | 1.06 | replayed |
+| `Mathproofs.Combinatorics.SheehanOddGuardModule` | 0 | 52.85 | replayed |
+| `Mathproofs.Combinatorics.SheehanBothFixedMatchings` | 0 | 7.08 | replayed |
+| `Mathproofs.Combinatorics.SheehanFixtureConnectivity` | 0 | 13.25 | replayed |
+
+The [standalone audit](lean/SheehanAudit.lean) exited 0. It reports 51 named declarations individually, then uses `Lean.collectAxioms` on every constant name in the scoped module data, including private declarations and generated tables. It rejects any dependency outside the three standard axioms. Its output follows.
+
+```text
+'Sheehan.Multigraph.berman_even_spanningTree_decomps' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sheehan.thomason_fourRegular_parity_headline' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sheehan.sixCut_twoCycle_headline' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sheehan.fourCut_unconditional_headline' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sheehan.FourCut.fourCut_aligned_two_one_second_hamilton' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sheehan.FourCut.fourCut_repeated_ports_two_one_second_hamilton' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Sheehan.eightCut_rectangles_pool_headline' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sheehan.EightCutRectangles.oddShore_realization_second_hamilton' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Sheehan.EightCutParity.eightCut_to_parity_data' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sheehan.EightCutParity.eightCut_to_parity_model' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sheehan.EightCutCert.parityModel_to_canonical_orbit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sheehan.EightCutCert.origClause_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sheehan.EightCutCert.checkRange_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sheehan.EightCutParity.eightCutParityModel_isEmpty' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sheehan.EightCutParity.eightCut_support_second_hamilton' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sheehan.eightCut_support_headline' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sheehan.EightCutShort.supported_split_forbidden' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sheehan.EightCutShort.second_of_no_shore' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sheehan.EightCutShort.small' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sheehan.EightCutShort.singleton_of_blue' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sheehan.EightCutCensus.represent_in_frame' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sheehan.EightCutCensus.maximal_frame' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sheehan.EightCutCensus.two_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sheehan.EightCutCensus.partition_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sheehan.EightCutCensus.align' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sheehan.EightCutCensus.odd_row' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sheehan.EightCutCensus.split_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sheehan.EightCutCensus.three_splits' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sheehan.EightCutCensus.verify_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sheehan.EightCutCensus.check_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sheehan.EightCutCensus.exhaustive' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sheehan.EightCutCensus.order6' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sheehan.EightCutCensus.order7' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sheehan.EightCutCensus.order8' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sheehan.EightCutCensus.order9' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sheehan.EightCutCensus.order10' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sheehan.EightCutCensus.no_short_shore' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sheehan.EightCutCensus.short_shore' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sheehan.eightCut_short_shore_headline' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sheehan.eightCut_four_vertex_shore_headline' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sheehan.weakDomination_exponential_headline' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sheehan.WeakDomination.packing_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sheehan.WeakDomination.packing_upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sheehan.WeakDomination.weakObsGraph_fourVertexConnected' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sheehan.WeakDomination.connected_exp_weak_dom_obstructions' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SheehanOddGuardModule.no_nonempty_local_guard' depends on axioms: [propext, Quot.sound]
+'SheehanBothFixedMatchings.fixed_matchings_certificate' does not depend on any axioms
+'SheehanBothFixedMatchings.alternate_certificate' does not depend on any axioms
+'Sheehan.FourVertexConnected.of_routes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SheehanBothFixedMatchings.fixture_fourRegular' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SheehanBothFixedMatchings.fixture_fourVertexConnected' depends on axioms: [propext, Classical.choice, Quot.sound]
+MathProofs.Sheehan.Multigraph 143
+MathProofs.Sheehan.Thomason 137
+MathProofs.Sheehan.PortCut 173
+MathProofs.Sheehan.SixCut 141
+MathProofs.Sheehan.FourCutSwitching 345
+MathProofs.Sheehan.EightCutRectangles 896
+MathProofs.Sheehan.EightCutParity 289
+MathProofs.Sheehan.EightCutCert.RupKernel 221
+MathProofs.Sheehan.EightCutCert.Tables 786
+MathProofs.Sheehan.EightCutCert.ModelReduction 556
+MathProofs.Sheehan.EightCutCert.Orbit00 185
+MathProofs.Sheehan.EightCutCert.Orbit01 87
+MathProofs.Sheehan.EightCutCert.Orbit02 277
+MathProofs.Sheehan.EightCutCert.Orbit03 135
+MathProofs.Sheehan.EightCutCert.Orbit04 228
+MathProofs.Sheehan.EightCutCert.Orbit05 133
+MathProofs.Sheehan.EightCutCert.Orbit06 268
+MathProofs.Sheehan.EightCutCert.Orbit07 167
+MathProofs.Sheehan.EightCutCert.Orbit08 133
+MathProofs.Sheehan.EightCutCert.Orbit09 153
+MathProofs.Sheehan.EightCutCert.Orbit10 260
+MathProofs.Sheehan.EightCutCert.Orbit11 73
+MathProofs.Sheehan.EightCutCert.Orbit12 264
+MathProofs.Sheehan.EightCutCert.Unsat 4
+MathProofs.Sheehan.WeakDomination 272
+MathProofs.Sheehan.QuarticPacking 9
+MathProofs.Sheehan.EightCutShort 107
+MathProofs.Sheehan.EightCutCensus.Frame 39
+MathProofs.Sheehan.EightCutCensus.Paths 38
+MathProofs.Sheehan.EightCutCensus.Literal 34
+MathProofs.Sheehan.EightCutCensus.Closure 26
+MathProofs.Sheehan.EightCutCensus.Certificate 126
+MathProofs.Sheehan.EightCutCensus.Packed 8
+MathProofs.Sheehan.EightCutCensus.Symmetry 26
+MathProofs.Sheehan.EightCutCensus.Search 90
+MathProofs.Sheehan.EightCutCensus.Order6 9
+MathProofs.Sheehan.EightCutCensus.Order7 18
+MathProofs.Sheehan.EightCutCensus.Order8 47
+MathProofs.Sheehan.EightCutCensus.Order9 377
+MathProofs.Sheehan.EightCutCensus.Ten.Batch00 142
+MathProofs.Sheehan.EightCutCensus.Ten.Batch01 43
+MathProofs.Sheehan.EightCutCensus.Ten.Batch02 40
+MathProofs.Sheehan.EightCutCensus.Ten.Batch03 214
+MathProofs.Sheehan.EightCutCensus.Ten.Batch04 43
+MathProofs.Sheehan.EightCutCensus.Ten.Batch05 223
+MathProofs.Sheehan.EightCutCensus.Ten.Batch06 220
+MathProofs.Sheehan.EightCutCensus.Ten.Batch07 181
+MathProofs.Sheehan.EightCutCensus.Ten.Batch08 127
+MathProofs.Sheehan.EightCutCensus.Ten.Batch09 124
+MathProofs.Sheehan.EightCutCensus.Ten.Batch10 37
+MathProofs.Sheehan.EightCutCensus.Ten.Batch11 34
+MathProofs.Sheehan.EightCutCensus.Ten.Batch12 139
+MathProofs.Sheehan.EightCutCensus.Ten.Batch13 256
+MathProofs.Sheehan.EightCutCensus.Ten.Batch14 136
+MathProofs.Sheehan.EightCutCensus.Ten.Batch15 199
+MathProofs.Sheehan.EightCutCensus.Ten.Batch16 160
+MathProofs.Sheehan.EightCutCensus.Ten.Batch17 103
+MathProofs.Sheehan.EightCutCensus.Ten.Batch18 88
+MathProofs.Sheehan.EightCutCensus.Ten.Batch19 70
+MathProofs.Sheehan.EightCutCensus.Ten.Batch20 127
+MathProofs.Sheehan.EightCutCensus.Ten.Batch21 136
+MathProofs.Sheehan.EightCutCensus.Ten.Batch22 196
+MathProofs.Sheehan.EightCutCensus.Ten.Batch23 76
+MathProofs.Sheehan.EightCutCensus.Ten.Batch24 118
+MathProofs.Sheehan.EightCutCensus.Ten.Batch25 100
+MathProofs.Sheehan.EightCutCensus.Ten.Batch26 217
+MathProofs.Sheehan.EightCutCensus.Ten.Batch27 55
+MathProofs.Sheehan.EightCutCensus.Ten.Batch28 139
+MathProofs.Sheehan.EightCutCensus.Ten.Batch29 67
+MathProofs.Sheehan.EightCutCensus.Ten.Batch30 46
+MathProofs.Sheehan.EightCutCensus.Ten.Batch31 202
+MathProofs.Sheehan.EightCutCensus.Ten.Batch32 49
+MathProofs.Sheehan.EightCutCensus.Ten.Batch33 106
+MathProofs.Sheehan.EightCutCensus.Ten.Batch34 58
+MathProofs.Sheehan.EightCutCensus.Ten.Batch35 205
+MathProofs.Sheehan.EightCutCensus.Ten.Batch36 43
+MathProofs.Sheehan.EightCutCensus.Ten.Batch37 181
+MathProofs.Sheehan.EightCutCensus.Ten.Batch38 193
+MathProofs.Sheehan.EightCutCensus.Ten.Batch39 16
+MathProofs.Sheehan.EightCutCensus.Ten.Batch40 85
+MathProofs.Sheehan.EightCutCensus.Ten.Batch41 70
+MathProofs.Sheehan.EightCutCensus.Ten.Batch42 112
+MathProofs.Sheehan.EightCutCensus.Ten.Batch43 69
+MathProofs.Sheehan.EightCutCensus.Ten.Batch44 141
+MathProofs.Sheehan.EightCutCensus.Ten.Batch45 139
+MathProofs.Sheehan.EightCutCensus.Ten.Batch46 133
+MathProofs.Sheehan.EightCutCensus.Order10 137
+MathProofs.Sheehan.EightCutCensus.Result 3
+MathProofs.Sheehan.VertexConnectivity 12
+MathProofs.Sheehan.WeakConnectivity 35
+MathProofs.Sheehan.Main 13
+MathProofs.Sheehan 0
+Mathproofs.Combinatorics.SheehanOddGuardModule 7
+Mathproofs.Combinatorics.SheehanBothFixedMatchings 25
+Mathproofs.Combinatorics.SheehanFixtureConnectivity 23
+MODULES=95 DECLARATIONS=13193 NONSTANDARD=0
+```
+
+### Scope, integrity and paper checks
+
+```bash
+if rg -nw 'sorry|admit|native_decide' lean/MathProofs/Sheehan \
+  lean/MathProofs/Sheehan.lean lean/Mathproofs/Combinatorics/Sheehan*.lean lean/SheehanAudit.lean; then
+  exit 1
+else
+  test "$?" -eq 1
+fi
+git_no_hooks diff --quiet 7d980fd74 HEAD -- research/reports/2026-11-29-sheehan-three-cut \
+  research/reports/sheehan-bicirc-switch-radius research/reports/sheehan-six-cut \
+  lean/Mathproofs/Combinatorics/{SheehanOddGuardModule,SheehanBothFixedMatchings}.lean
+git_no_hooks diff --quiet e6c4eef63cf25fbe2fa264a1c602a16315e0995c HEAD -- lean/MathProofs/Sheehan lean/MathProofs/Sheehan.lean lean/SheehanAudit.lean 'lean/Mathproofs/Combinatorics/Sheehan*.lean' lean/lean-toolchain lean/lakefile.lean lean/lake-manifest.json
+git_no_hooks diff --quiet 500cbf9b10a135505591f1e833d7e154ec307b59 HEAD -- preprints/sheehan-hamilton-switching-cuts/paper.{tex,pdf}
+git_no_hooks diff --check 1b5b27b92b65a74729239bc75202a4b1fa0a23c7 HEAD -- lean CONTENTS.md preprints/sheehan-hamilton-switching-cuts VERIFY-149.md
+```
+
+The token scan returned 1 (no matches), including comments. The original dossier and two original modules were byte-for-byte unchanged (diff exit 0). Scoped whitespace checks returned 0. The full branch comparison returned 2 from whitespace in 33 inherited research files, all in the unchanged paths above.
+
+I compiled the document in an isolated directory that initially contained only a copy of the source. The locally installed image ID was `sha256:67fe0ccc0ff2305d6fcb3652977d377b901bb7bd96904b6765835935574992e1`.
+
+```bash
+P=preprints/sheehan-hamilton-switching-cuts
+mkdir "$S/tex"
+cp "$P/paper.tex" "$S/tex/"
+guard_disk
+docker run --rm --pull=never --network none --cap-drop ALL --security-opt=no-new-privileges \
+  -e SOURCE_DATE_EPOCH=1797120000 -e FORCE_SOURCE_DATE=1 \
+  -v "$(realpath "$S/tex"):/work" -w /work --entrypoint /bin/sh \
+  alexgshaw/overfull-hbox:20251031 -ec \
+  'for i in 1 2 3; do pdflatex -no-shell-escape -halt-on-error -interaction=nonstopmode paper.tex > "pass$i.log"; done'
+cmp "$S/tex/paper.pdf" "$P/paper.pdf"
+pdfinfo "$P/paper.pdf"
+pdffonts "$P/paper.pdf"
+pdftotext -layout "$P/paper.pdf" "$S/tex/paper.txt"
+pdftoppm -scale-to 430 -png "$P/paper.pdf" "$S/tex/last"
+sha256sum "$P/paper.tex" "$P/paper.pdf"
+python3 - "$P/paper.tex" > "$S/PaperNames.lean" <<'PY'
+import re, sys
+print('import MathProofs.Sheehan')
+for mod in ['SheehanBothFixedMatchings', 'SheehanFixtureConnectivity', 'SheehanOddGuardModule']:
+    print('import Mathproofs.Combinatorics.' + mod)
+for name in sorted(set(x.replace(r'\_', '_') for x in re.findall(r'\\lean\{([^}]+)\}', open(sys.argv[1]).read()))):
+    print('#check ' + name)
+PY
+guard_disk
+"$bin/lean" --trust=0 -DwarningAsError=true "$S/PaperNames.lean"
+flock -u 9
+```
+
+The PDF was built twice in separate directories, each with three successful passes. Comparison, metadata, text extraction, rasterization and hash checks exited 0. Both results matched the checked-in PDF. The eleven pages have 18 embedded Type 1 fonts. The final pass had twelve underfull boxes, no overfull boxes or unresolved references. The Lean name check exited 0 for 143 distinct declarations in 152 references.
+
+```text
+f61840a3cda2330d8f3de35a6a88ffc5372a5c761e4a70ef4f70d125972466cc  preprints/sheehan-hamilton-switching-cuts/paper.tex
+f46e0be847fecd41dfd72cba22d798a4283fac72e3700b4a37b6028cce17024e  preprints/sheehan-hamilton-switching-cuts/paper.pdf
+```
