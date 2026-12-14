@@ -74,6 +74,8 @@ On 2026-12-14 UTC I exported the scoped files and pin metadata from commit `58b6
 
 I checked axioms transitively by the module of each declaration, including generated and private names. Across 1,269 declarations including 777 theorem declarations the union was exactly `propext`, `Classical.choice`, `Quot.sound`. All 19 individual `#print axioms` checks also passed. The table computation used only `propext`. The check does not count a proposition such as `Residual` as proved merely because the definition itself has no disallowed axioms.
 
+The fresh kernel replay passed on 2026-12-14 UTC. I first ran a negative control with the nonexistent module `MathProofs.SchreierDipole.Missing`. The checker rejected it for missing oleans. I then ran `taskset -c 0 leanchecker --fresh -v MathProofs.SchreierDipole.Main`. It reported `replaying MathProofs.SchreierDipole.Main with --fresh` and exited successfully. The fresh mode replays the imported declarations and the target into an empty kernel environment. Both runs were pinned to CPU 0. I held the shared build lock through the compilation, axiom audit and replay. The minimum recorded free space on the root filesystem in the 50 samples from that job was 121,927,950,336 bytes.
+
 ### Reproduction
 
 Use the pinned compiler and dependency outputs with a fresh output path as above. Starting in the exported `lean/` directory, use the following module order. Here `out` is the absolute path of the empty output directory and `LEAN_PATH` already points to the packages. The single-core replay below uses CPU 0 as in this run.
