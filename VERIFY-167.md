@@ -31,7 +31,20 @@ The new [census.cpp](preprints/erdos366/checks/census.cpp) enumerates squarefree
 
 The linear factors generate the separate cubic and quartic searches. Those searches form only quadratic residuals bounded by $10^{28}+10^{14}+1$. The largest one-past product in the main enumeration is at most eight times the height. These bounds fit unsigned 128-bit integers. Products of multiple leaves and the prime tables use GMP. The code does not construct $x^3$ or $x^4$ at $x=10^{14}$.
 
-**Replay status.** The native replay and the fresh scoped build are queued under the shared build lock. The table above is independently counted. The wheel totals and zero-hit claims in the source paper await comparison with the new replay.
+### Results of the new replay
+
+All five runs completed on 14 December 2026. For the power slices, the wheel acts on the stripped quadratic after the linear tests. The reverse control tests $m+1$ for every 3-full $m$ through the stated bound, including $m=1$.
+
+| Search | Tested | After wheel | Hits |
+| --- | ---: | ---: | ---: |
+| Forward control to $10^7$ | 712 | 185 | 0 |
+| Reverse control to $10^7$ | 713 | 167 | 2 |
+| Fourth powers, $2\le x\le10^{14}$ | 44 | 14 | 0 |
+| Cubes, $2\le x\le10^{14}$ | 28,659,687 | 13,137,855 | 0 |
+| General forward to $10^{26}$ | 2,144,335,390 | 623,140,593 | 0 |
+| General forward to $10^{27}$ | 4,626,664,450 | 1,345,050,485 | 0 |
+
+The reverse outputs 9 and 12,168 give exactly the controls above. The fourth-power run first generated 8,010,922 distinct odd powerful numbers. The linear tests left seven even and 37 odd values of $x$. For the full directional replay there were 9,380,000 kernels, split into 9,411,106 jobs. The two main candidate totals differ by 2,482,329,060. No finite output is imported as a proof in Lean.
 
 ### Fixed coefficients
 
