@@ -89,6 +89,9 @@ import MathProofs.DesignatedAntichainBalance
 -- Exact jump support and succinct chain-substitution witnesses (PR #150)
 import MathProofs.CompressedJump.Elementary
 
+-- Schreier dipoles (PR #155). Finite-index theorem for metabelian actions.
+import MathProofs.SchreierDipole.Main
+
 -- A 2k-edge matching in a strong clique forces a 2k-cycle for k ≥ 3 (CCKP 4.3, PR #153).
 import MathProofs.StrongCliqueMatching
 
