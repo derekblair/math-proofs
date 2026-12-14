@@ -235,7 +235,7 @@ theorem twoCycle_small_cut_headline {V : Type*} [Fintype V] [DecidableEq V]
     (hdisjX : Disjoint R B_X) (hdisjY : Disjoint R B_Y)
     (hcut : (cutEdges G X).card ≤ 8) :
     ∃ H : Finset (Sym2 V), IsHamiltonCycleEdges G H ∧ H ≠ R := by
-  obtain ⟨_, hsub, _, _, _, _⟩ := twoCycle_decomp_edges G hreg R B_X B_Y X hR hBX hBY hdisjX hdisjY
+  obtain ⟨_, hsub, _, _, _, _⟩ := twoCycle_decomp_edges G hreg hR hBX hBY hdisjX hdisjY
   have ha := FourCut.hamilton_cut_size G hR hBX.1 hBY.1
   rw [inter_eq_right.mpr hsub] at ha
   rcases (show (cutEdges G X).card ≤ 4 ∨ (cutEdges G X).card = 6 ∨
@@ -256,7 +256,7 @@ theorem twoCycle_cut_at_least_ten {V : Type*} [Fintype V] [DecidableEq V]
     (hBX : IsCycleOn G X B_X) (hBY : IsCycleOn G Xᶜ B_Y)
     (hdisjX : Disjoint R B_X) (hdisjY : Disjoint R B_Y)
     (hu : ∀ H, IsHamiltonCycleEdges G H → H = R) : 10 ≤ (cutEdges G X).card := by
-  obtain ⟨_, hsub, _, _, _, _⟩ := twoCycle_decomp_edges G hreg R B_X B_Y X hR hBX hBY hdisjX hdisjY
+  obtain ⟨_, hsub, _, _, _, _⟩ := twoCycle_decomp_edges G hreg hR hBX hBY hdisjX hdisjY
   have ha := FourCut.hamilton_cut_size G hR hBX.1 hBY.1
   rw [inter_eq_right.mpr hsub] at ha
   by_contra h
