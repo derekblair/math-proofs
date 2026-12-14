@@ -1,3 +1,4 @@
+import MathProofs.Erdos366.Balanced
 import MathProofs.Erdos366.Fast
 import MathProofs.Erdos366.Normal
 
@@ -90,9 +91,9 @@ def cubeBand (root : ℕ → Bool) (P A X lo hi k : ℕ) : Bool :=
 
 def band (root : ℕ → Bool) (P Q X lo hi k : ℕ) : Bool :=
   (scan (inside 5 (lo ^ 3) X) (fun c =>
-    !(Nat.beq (Q % c) 0) ||
+    !(clean Q c) ||
     scan (inside 4 (lo ^ 3 * c ^ 5) X) (fun b =>
-      !(Nat.beq (Q % b) 0 && Nat.beq (b.gcd c) 1) ||
+      !(clean Q b && Nat.beq (b.gcd c) 1) ||
       cubeBand root P (c ^ 5 * b ^ 4) X lo hi k) 1 k) 1 k)
 
 variable {root : ℕ → Bool} {B D X lo hi k : ℕ}
@@ -104,7 +105,7 @@ structure Bounds (B D X lo hi k : ℕ) : Prop where
   start : lo ^ 3 ≤ X
   width : hi ≤ lo + 2 ^ k
   depth : X < (2 ^ k) ^ 3
-  table : X < (D + 1) ^ 4
+  table : X < (D ^ 2 + 1) ^ 4
   cutoff : X ≤ B ^ 5
   bound : X ≤ 10 ^ 27
 
@@ -140,7 +141,7 @@ theorem cubeBand_iff
 private theorem guard_iff (a b : Bool) :
     (!a || b) = true ↔ (a = true → b = true) := by cases a <;> simp
 
-private theorem within {c : ℕ} (h : Bounds B D X lo hi k) (hc : c ^ 4 ≤ X) : c ≤ D := by
+private theorem within {c : ℕ} (h : Bounds B D X lo hi k) (hc : c ^ 4 ≤ X) : c ≤ D ^ 2 := by
   have := (Nat.pow_lt_pow_iff_left (by decide : 4 ≠ 0)).mp (hc.trans_lt h.table)
   omega
 
@@ -151,14 +152,14 @@ theorem band_iff
   have hpos : 0 < lo ^ 3 := Nat.pow_pos h.pos
   rw [band, scan_inside hpos (by simpa using h.start) (by decide) (by decide) h.depth]
   have hbScan (c : ℕ) (hc : 1 ≤ c) (h₁ : lo ^ 3 * c ^ 5 ≤ X) :
-      (Nat.beq (primorial D % c) 0 = true) ↔ Squarefree c := by
+      (clean (primorial D) c = true) ↔ Squarefree c := by
     have hd := within h ((Nat.pow_le_pow_right hc (by decide : 4 ≤ 5)).trans
       ((Nat.le_mul_of_pos_left _ hpos).trans h₁))
-    rw [Nat.beq_eq, ← Nat.dvd_iff_mod_eq_zero, squarefree_iff_dvd hd]
+    exact clean_iff hc hd
   have hstep (c : ℕ) (hc : 1 ≤ c) (h₁ : lo ^ 3 * c ^ 5 ≤ X) :
-      (!Nat.beq (primorial D % c) 0 ||
+      (!clean (primorial D) c ||
         scan (inside 4 (lo ^ 3 * c ^ 5) X) (fun b =>
-          !(Nat.beq (primorial D % b) 0 && Nat.beq (b.gcd c) 1) ||
+          !(clean (primorial D) b && Nat.beq (b.gcd c) 1) ||
           cubeBand root (primorial B) (c ^ 5 * b ^ 4) X lo hi k) 1 k) = true ↔
       (Squarefree c → ∀ b, 1 ≤ b → lo ^ 3 * c ^ 5 * b ^ 4 ≤ X →
         Squarefree b → Nat.Coprime b c →
@@ -171,13 +172,13 @@ theorem band_iff
     apply forall_congr'
     intro b
     apply forall_congr'
-    intro _
+    intro hb
     apply forall_congr'
     intro h₂
     have hd := within h ((Nat.le_mul_of_pos_left _ hp).trans h₂)
     have hA : c ^ 5 * b ^ 4 * lo ^ 3 ≤ X := by rwa [mul_comm _ (lo ^ 3), ← mul_assoc]
-    rw [guard_iff, Bool.and_eq_true_iff, Nat.beq_eq, Nat.beq_eq, ← Nat.dvd_iff_mod_eq_zero,
-      ← squarefree_iff_dvd hd, Nat.coprime_iff_gcd_eq_one, cubeBand_iff hr h hA, and_imp]
+    rw [guard_iff, Bool.and_eq_true_iff, clean_iff hb hd, Nat.beq_eq,
+      Nat.coprime_iff_gcd_eq_one, cubeBand_iff hr h hA, and_imp]
   constructor
   · intro ht c hc sc b hb sb hbc a ha ha' hh
     have h₂ : lo ^ 3 * c ^ 5 * b ^ 4 ≤ X := by

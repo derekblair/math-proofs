@@ -38,12 +38,13 @@ theorem clear_with_endpoint {N limit : ℕ} (h : N < limit ^ 3)
 /-- A closed finite Boolean. It uses only the indicated two primorials,
 exact integer arithmetic and the residue filters verified in Roots. -/
 def sweep27 : Bool :=
-  band isPower (primorial 251189) (primorial 5623413) (10 ^ 27) 1 1000000001 30
+  band isPower (sieve primes2000 2000 251189 18) (primorial 2500) (10 ^ 27) 1 1000000001 30
 
 /-- Evaluation of the closed Boolean is exactly the directional question
 in the indicated range. This equivalence does not evaluate the Boolean. -/
 theorem sweep27_iff : sweep27 = true ↔ Exclusion (10 ^ 27) := by
-  have h : Bounds 251189 5623413 (10 ^ 27) 1 1000000001 30 := by constructor <;> decide
+  have h : Bounds 251189 2500 (10 ^ 27) 1 1000000001 30 := by constructor <;> decide
+  rw [sweep27, primes27_eq]
   exact (band_iff (fun _ => isPower_iff) h).trans
     (clear_with_endpoint (by decide) (by decide) endpoint27)
 
