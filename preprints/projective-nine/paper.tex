@@ -66,13 +66,14 @@ of that edge. Distinct vertices cannot belong to the same three faces,
 as this would give three edges between the vertices. Thus two distinct
 vertices are adjacent exactly when they have two faces in common.
 
-These observations give our finite input. Each face is specified by
-its set of at least three vertices, called its rim. We require the
-three incidences at each vertex, the pair and triple intersection
-properties just given, and connectivity of each rim in the adjacency
-relation above. Each rim has degree two at every one of its vertices
-by taking the two face pairs containing that face. Finally, for $v$
-vertices and $f$ faces we have
+In fact the formal input only needs simple facial walks covering
+each edge at least twice, with any two different faces sharing at most
+two vertices. To recover the sectors, note that every face at $x$
+uses two of its three neighbors. A pair of neighbors can occur in
+only one such face, and double coverage forces all three pairs.
+Two faces through $x$ thus share an edge there and no other vertex
+besides its ends. The vertex set of each facial walk, its rim, is
+connected. Finally, for $v$ vertices and $f$ faces we have
 \[
                  v-3v/2+f=1,\qquad v+2=2f.
 \]
@@ -330,15 +331,16 @@ length eight.
 
 \head{Formal scope.}
 In \code{MathProofs.ProjectiveNine}, the theorem
-\code{ProjectiveNine.projective\_nine} begins with Section 1's
-incidences and adjacency in the original graph. The reduction
+\code{ProjectiveNine.projective\_nine} begins with facial walks,
+cubicity, Euler's formula and the bound on unmarked vertices. It
+derives the incidence rules of Section 1. The reduction
 constructs the pieces, their map and the lifts. Paths carry their
 internal vertex sets, so the final witness is a Mathlib walk
 satisfying \code{IsCycle}. The checker proves that the stored list
 of records equals the filtered enumeration, validates each leaf by
 kernel reduction, and justifies the tree by induction. No solver
-output is assumed correct. The translation of a geometric embedding
-into finite map data and the illustration above are mathematical
+output is assumed correct. The interpretation of a surface as
+facial walks with Euler characteristic one and the illustration above are mathematical
 explanations outside the formal statement.
 
 \begin{thebibliography}{9}\small
