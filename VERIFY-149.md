@@ -1,10 +1,8 @@
 # PR #149 verification
 
-**PASS for the extension through order ten.** The support-free eight-cut theorem now covers either shore of order at most ten with the opposite shore unrestricted. **PARTIAL for the dossier through order twelve.** Orders eleven and twelve remain unverified without the support condition.
+**Fresh build and axiom audit passed through shore order twelve.** The fresh build of `d2c4e335c5cb7aaeb5fa05dd733afc9d1d5112b4` used Lean 4.35.0 with warnings as errors. All 250 modules passed, and the audit of 16,025 declarations found only `propext`, `Classical.choice` and `Quot.sound`. The independent kernel replay, updated paper and final-head CI checks are pending. The full verification receipt below is for the previous order-ten result.
 
-The fresh Lean 4.35.0 build and single-core kernel replay passed for all 95 scoped modules. The audit covered 13,193 declarations and found only `propext`, `Classical.choice` and `Quot.sound`. The eleven-page PDF was reproduced byte for byte.
-
-The [draft PR](https://github.com/derekblair/math-proofs/pull/149) now includes five more shore orders. The [previous verification](https://github.com/derekblair/math-proofs/blob/8ad8a0967457e9271cdb806ec1380b297f10a7fe/VERIFY-149.md) passed for 34 modules with 6,527 declarations, including the six-cut dichotomy, the eight-cut support and complement theorem, and the support-free result through order five.
+This [draft PR](https://github.com/derekblair/math-proofs/pull/149) extends the [order-ten verification](https://github.com/derekblair/math-proofs/blob/ef7d9382d12cd9bde7c6aca59fee6cb5bc83378c/VERIFY-149.md), which checked 95 modules and 13,193 declarations. The [earlier order-five verification](https://github.com/derekblair/math-proofs/blob/8ad8a0967457e9271cdb806ec1380b297f10a7fe/VERIFY-149.md) covered 34 modules and 6,527 declarations.
 
 ## Part I · Baseline
 
@@ -18,7 +16,7 @@ Let `R` be a Hamilton cycle of a finite simple 4-regular graph. Suppose the rema
 
 * [Six edges](lean/MathProofs/Sheehan/Main.lean) — `Sheehan.sixCut_twoCycle_headline` gives another all-six Hamilton cycle or at least nine distinct two-element subsets of the cut, each the exact crossing set of a Hamilton cycle. Either alternative implies a second cycle.
 * [Eight edges with a support condition](lean/MathProofs/Sheehan/Main.lean) — `Sheehan.eightCut_support_headline` gives a second Hamilton cycle using two, four or eight cut edges when either singleton support graph or either complement lacks a perfect matching. A singleton support edge requires a spanning path and a complementary three-path cover on the remaining labels. The complement uses the 28 unordered pairs of distinct labels.
-* [Eight edges with a short shore](lean/MathProofs/Sheehan/Main.lean) — `Sheehan.eightCut_short_shore_headline` gives the same conclusion if either shore has at most ten vertices, without a matching condition or a bound on the other shore. The [short-shore argument](lean/MathProofs/Sheehan/EightCutShort.lean) constructs the required covers directly on the square and pentagon.
+* [Eight edges with a short shore](lean/MathProofs/Sheehan/Main.lean) — `Sheehan.eightCut_short_shore_headline` gives the same conclusion if either shore has at most twelve vertices, without a matching condition or a bound on the other shore. The [short-shore argument](lean/MathProofs/Sheehan/EightCutShort.lean) constructs the required covers directly on the square and pentagon.
 * [Obstructions](lean/MathProofs/Sheehan/WeakConnectivity.lean) — for each positive `k`, a single four-vertex-connected simple quartic graph on `40k` vertices has a family of `7^k` distinct Hamilton cycles failing the weak blue-domination criterion. [Packing](lean/MathProofs/Sheehan/QuarticPacking.lean) bounds the largest distance-three packing in any simple quartic skeleton of order `m` between `⌈m/17⌉` and `⌊m/5⌋`. The [22-vertex graph](lean/Mathproofs/Combinatorics/SheehanFixtureConnectivity.lean) is also quartic and four-vertex-connected, by four internally disjoint routes from each of four roots.
 
 These statements correspond to the dossier's [six-cut dichotomy](research/reports/2026-11-29-sheehan-three-cut/sheehan-six-red-cut-two-blue.md), [eight-cut support theorem](research/reports/2026-11-29-sheehan-three-cut/sheehan-eight-support.md) and [exponential obstruction family](research/reports/2026-11-29-sheehan-three-cut/MANY-HAMILTON-WEAK-OBSTRUCTIONS.md). The [proof map](lean/docs/sheehan-hamilton-switching-cuts.md) also covers the Berman and Thomason parity theorems, four-cut switching with its precise mark restrictions, the alternating-rectangle criterion and the odd-shore family.
@@ -31,7 +29,7 @@ These statements correspond to the dossier's [six-cut dichotomy](research/report
 
 The starting head was `8ad8a0967457e9271cdb806ec1380b297f10a7fe`. The two GitHub builds on that commit were queued at the initial check. Both later passed ([first run](https://github.com/derekblair/math-proofs/actions/runs/49165728951/job/151244688438), [second run](https://github.com/derekblair/math-proofs/actions/runs/49165724472/job/151244673886)). These results apply only to the starting commit. The branch already contained the then-current base `f0a66022fe9b7eec848bc0075aabe561c883d7dc`. The subsequent base updates through `1b5b27b92b65a74729239bc75202a4b1fa0a23c7` preserved both families of imports and catalog entries. None of those base updates changed the scoped Lean sources, pins or audit.
 
-The new cases are **6, 7, 8, 9 and 10**. Either shore can be short, the other has arbitrary size, and cut edges may share endpoints. No six-crossing splice is required. The conclusion still prescribes **two, four or all eight** crossing edges on a Hamilton cycle distinct from the reference.
+That stage covered **6, 7, 8, 9 and 10**. Either shore can be short, the other has arbitrary size, and cut edges may share endpoints. No six-crossing splice is required. The conclusion still prescribes **two, four or all eight** crossing edges on a Hamilton cycle distinct from the reference.
 
 * [Reduction](lean/MathProofs/Sheehan/EightCutShort.lean) — `second_of_no_shore` retains the actual short shore and the parity consequences of a counterexample. No matching restriction enters this reduction.
 * [Coverage](lean/MathProofs/Sheehan/EightCutCensus/Search.lean) — after [cyclic numbering](lean/MathProofs/Sheehan/EightCutCensus/Frame.lean), the red paths use `n − 4` diagonals. [Maximality](lean/MathProofs/Sheehan/EightCutCensus/Symmetry.lean) justifies pruning by rotations and reflections. `check_sound` and `exhaustive` account for every branch, including insufficient remaining diagonals, an excessive degree and a closed component without labels. The proof does not assume an orbit count.
@@ -49,15 +47,32 @@ The new cases are **6, 7, 8, 9 and 10**. Either shore can be short, the other ha
 
 These are counts of proof-tree leaves. The 27,875 path certificates plus the square and pentagon agree with the dossier's counts for the covered orders. The argument uses its own witnesses and does not verify the dossier's programs or require that the witnesses be pairwise inequivalent.
 
+## Part IV · Support-free orders eleven and twelve
+
+Work resumed at `ef7d9382d12cd9bde7c6aca59fee6cb5bc83378c`. The two builds were queued when work resumed. The base incorporated for this report is `da5b02b57332d8bb6ef0ba17f49e68acb5c378a1`. The original dossier files remained data only. I generated new witnesses from the cyclic graph formulation in separate scratch space.
+
+**Claim.** In the two-cycle setting of Part II with exactly eight crossing edges, either `X.card ≤ 12` or `Xᶜ.card ≤ 12` suffices. The second cycle uses exactly two, exactly four or all eight crossing edges. Neither a bound on the larger shore nor a restriction on singleton support occurs in the theorem.
+
+**Why the enumeration is exhaustive.** [Choose a maximal binary word](lean/MathProofs/Sheehan/EightCutCensus/Parallel/Range.lean) for the red diagonals over all cyclic numberings. For each prefix, the all-zero and all-one suffixes give the lower and upper words. Every completion includes the lower edges and is contained in the upper set. [Successor checks](lean/MathProofs/Sheehan/EightCutCensus/Parallel/Interval.lean) account for consecutive prefixes, and `combine` joins half-open batch ranges. The ranges run from zero to the exclusive upper bound `2^44` or `2^54`. [Pruning](lean/MathProofs/Sheehan/EightCutCensus/Parallel/Prune.lean) checks each size, degree, symmetry or closed-component obstruction. The proof allows ties in the choice of a maximal word.
+
+**Why the witnesses suffice.** A [bit column](lean/MathProofs/Sheehan/EightCutCensus/Parallel/Bits.lean) gives one bit per interval. [Cover](lean/MathProofs/Sheehan/EightCutCensus/Parallel/Cover.lean) proves the pointwise degree, endpoint multiplicity and reachability checks give actual path covers. [Pool](lean/MathProofs/Sheehan/EightCutCensus/Parallel/Pool.lean) checks that the two-covers use available edges and have the claimed port labels. [Block](lean/MathProofs/Sheehan/EightCutCensus/Parallel/Block.lean) rules out an entire list of possible odd completions. The [batch theorem](lean/MathProofs/Sheehan/EightCutCensus/Parallel/Check.lean) validates every active witness and handles exceptional cases using the original walk verifier. Multiple kernel reductions limit memory use. The [decoder](lean/MathProofs/Sheehan/EightCutCensus/Parallel/Decode.lean) supplies ordinary natural numbers. The soundness theorem applies to arbitrary input tables.
+
+| Order | Diagonals | Batches | Intervals | Column certificates | Walk certificates | Of which use explicit partitions |
+|---:|---:|---:|---:|---:|---:|---:|
+| [11](lean/MathProofs/Sheehan/EightCutCensus/Order11.lean) | 44 | [16](lean/MathProofs/Sheehan/EightCutCensus/Eleven/) | 1,007,957 | 311,212 | 67 | 6 |
+| [12](lean/MathProofs/Sheehan/EightCutCensus/Order12.lean) | 54 | [127](lean/MathProofs/Sheehan/EightCutCensus/Twelve/) | 15,166,203 | 4,181,008 | 1,197 | 276 |
+
+The two certificate columns sum to 311,279 and 4,182,205, respectively. Adding the 27,875 certificates for sizes six through ten and the two direct sizes gives 4,521,361 cases, in agreement with the [short-side note](research/reports/2026-11-29-sheehan-three-cut/sheehan-eight-short-side.md). The proof uses no premise about orbit counts and does not certify that different witnesses lie in different orbits.
+
 ### Remaining scope
 
-The [short-side note](research/reports/2026-11-29-sheehan-three-cut/sheehan-eight-short-side.md) reports 4,521,361 forest orbits for orders four through twelve. The support-free theorem forces each shore of a counterexample to have at least eleven vertices. The two remaining orders have 311,279 reported orbits at order eleven and 4,182,205 at order twelve (4,493,484 total). The stronger lower bound of thirteen does not follow from this verification. The unrestricted eight-cut case and Sheehan's conjecture remain open.
+A counterexample to the prescribed crossing conclusion would require at least thirteen vertices on both shores. The unrestricted eight-cut case and Sheehan's conjecture remain open.
 
 For the [locked-matching fixture](research/reports/2026-11-29-sheehan-three-cut/BOTH-FIXED-MATCHINGS-LOCKED.md), Lean verifies that each phase of the enumeration returns 22 entries and one passes the connectivity test. It also checks an alternate cyclic ordering, regularity and vertex connectivity. The formalization does not yet prove that the enumeration represents every Hamilton cycle retaining the matching, that every minimum edge cut isolates a vertex or that the graph has exactly 5,051 Hamilton cycles.
 
 Further claims outside this audit include the lift for arbitrary quartic skeletons, the remaining four-cut census and nonaligned cases, multi-component extensions and exploratory notes. The standalone research files are outside the library build.
 
-## Reproduction and observed results
+## Previous run through order ten at `ef7d9382d`
 
 The build used a fresh archive of `e6c4eef63cf25fbe2fa264a1c602a16315e0995c`. All scoped Lean sources, including the audit, are identical on the branch containing this receipt. The [paper](preprints/sheehan-hamilton-switching-cuts/paper.pdf) and [source](preprints/sheehan-hamilton-switching-cuts/paper.tex) are from `500cbf9b10a135505591f1e833d7e154ec307b59`. The nine existing dependency checkouts matched the revisions in `lean/lake-manifest.json` and had no tracked changes. The build reused the pinned toolchain and dependency libraries. Its only project output path started empty.
 

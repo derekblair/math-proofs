@@ -10,7 +10,7 @@ Let a Hamilton cycle `R` in a finite simple 4-regular graph have two complementa
 |---|---|
 | Six cut edges | [`Sheehan.sixCut_twoCycle_headline`](../MathProofs/Sheehan/Main.lean) gives another Hamilton cycle using all six, or at least nine distinct pairs that each occur as the exact cut set of a Hamilton cycle. |
 | Eight cut edges and at least one of the two singleton support graphs or their complements lacks a perfect matching | [`Sheehan.eightCut_support_headline`](../MathProofs/Sheehan/Main.lean) gives a second Hamilton cycle using exactly two, four or eight cut edges. The theorem has no extra certificate hypothesis. |
-| Eight cut edges and either shore has at most ten vertices | [`Sheehan.eightCut_short_shore_headline`](../MathProofs/Sheehan/Main.lean) gives the same conclusion for every support graph and any size of the opposite shore. |
+| Eight cut edges and either shore has at most twelve vertices | [`Sheehan.eightCut_short_shore_headline`](../MathProofs/Sheehan/Main.lean) gives the same conclusion for every support graph and any size of the opposite shore. |
 
 A singleton support edge joins two labels if the shore has a spanning path with those endpoints whose unused internal edges form a spanning three-path cover on the other six labels. A single vertex can form a path with two labels. The complement is taken on the 28 unordered pairs of distinct labels. A path with an arbitrary unused edge set does not suffice for this definition.
 
@@ -44,7 +44,23 @@ A singleton support edge joins two labels if the shore has a spanning path with 
 | [9](../MathProofs/Sheehan/EightCutCensus/Order9.lean) | 2,273 | 3,323 | 942 | 269 | 187 |
 | [10](../MathProofs/Sheehan/EightCutCensus/Order10.lean) | 25,325 | 31,816 | 11,310 | 6,156 | 2,759 |
 
-For a small worked proof, start with `Order6`. For the larger sizes, [Packed](../MathProofs/Sheehan/EightCutCensus/Packed.lean) decodes hexadecimal numbers into the same walk and split witnesses. The checker validates the resulting data. [Order10](../MathProofs/Sheehan/EightCutCensus/Order10.lean) joins 47 [subtrees](../MathProofs/Sheehan/EightCutCensus/Ten/) with the remaining smaller branches. [Result](../MathProofs/Sheehan/EightCutCensus/Result.lean) applies `no_short_shore` to the graph reduction. [Main](../MathProofs/Sheehan/Main.lean) allows either orientation of the cut. The theorem has no hypothesis about a search, a solver, the other shore's order or either support graph.
+For a small worked proof, start with `Order6`. For larger branching proofs, [Packed](../MathProofs/Sheehan/EightCutCensus/Packed.lean) decodes hexadecimal numbers into the same walk and split witnesses. The checker validates the resulting data. [Order10](../MathProofs/Sheehan/EightCutCensus/Order10.lean) joins 47 [subtrees](../MathProofs/Sheehan/EightCutCensus/Ten/) with the remaining smaller branches.
+
+## Interval proofs for eleven and twelve vertices
+
+Write a word with one bit per diagonal in lexicographic order, most significant bit first. A candidate's word is maximal in some cyclic numbering. The [range proof](../MathProofs/Sheehan/EightCutCensus/Parallel/Range.lean) works even when several numberings tie. Every prefix covers an interval. For example, among five-bit words, `101` covers 20 through 23. Any word in that interval includes the edges of `10100` and uses only edges of `10111`.
+
+* [Bits](../MathProofs/Sheehan/EightCutCensus/Parallel/Bits.lean) and [Interval](../MathProofs/Sheehan/EightCutCensus/Parallel/Interval.lean) prove the meaning of each bit in a batch. A shift aligns each upper word with the next lower word. The successor test and the outer endpoints establish coverage.
+* [Prune](../MathProofs/Sheehan/EightCutCensus/Parallel/Prune.lean) checks size, degree and symmetry bounds. Once the lower word has all `n − 4` edges, the only possible candidate is that word. A nonempty closed set of degree-two vertices is impossible because no label is reachable from it.
+* [Cover](../MathProofs/Sheehan/EightCutCensus/Parallel/Cover.lean) checks degrees, label multiplicities and reachability. [Pool](../MathProofs/Sheehan/EightCutCensus/Parallel/Pool.lean) validates two-covers against the available edges. [Block](../MathProofs/Sheehan/EightCutCensus/Parallel/Block.lean) applies the same odd-completion argument as for smaller orders. Cases requiring explicit singleton partitions or more than six two-covers use the original walk verifier.
+* [Decode](../MathProofs/Sheehan/EightCutCensus/Parallel/Decode.lean) expands compact data to a literal [table](../MathProofs/Sheehan/EightCutCensus/Parallel/Data.lean) of naturals. [Check](../MathProofs/Sheehan/EightCutCensus/Parallel/Check.lean) proves soundness for **any** such table. A valid proof requires the kernel to check all intervals, including the boundary between consecutive batches.
+
+| Shore order | Diagonals | Intervals | Path certificates | Better symmetry | Too few diagonals | Excess degree | Closed component |
+|---:|---:|---:|---:|---:|---:|---:|---:|
+| [11](../MathProofs/Sheehan/EightCutCensus/Order11.lean) | 44 | 1,007,957 | 311,279 | 220,378 | 151,874 | 283,049 | 41,377 |
+| [12](../MathProofs/Sheehan/EightCutCensus/Order12.lean) | 54 | 15,166,203 | 4,182,205 | 2,719,433 | 2,257,672 | 5,343,627 | 663,266 |
+
+These counts describe the supplied proofs. The theorem requires no count of orbits or assumption of a unique maximal numbering. [Result](../MathProofs/Sheehan/EightCutCensus/Result.lean) applies `no_short_shore` to the graph reduction. [Main](../MathProofs/Sheehan/Main.lean) allows either orientation of the cut. The theorem has no hypothesis about a search, a solver, the other shore's order or either support graph.
 
 ## Other theorem families
 
@@ -62,4 +78,4 @@ For a small worked proof, start with `Order6`. For the larger sizes, [Packed](..
 
 ## Limits and evidence
 
-The [dossier](../../research/reports/2026-11-29-sheehan-three-cut/) also reports a support-free eight-cut result for a shore of order at most twelve. The support-free proof here leaves orders eleven and twelve open. In particular, the new lower bound on each shore of a counterexample is eleven. The general lift of arbitrary quartic skeletons and the proof that the fixture enumeration accounts for every Hamilton cycle retaining a fixed rim matching are also outside the formalization. Neither the unrestricted eight-cut case nor Sheehan's conjecture follows. The [preprint](../../preprints/sheehan-hamilton-switching-cuts/paper.pdf) and [verification receipt](../../VERIFY-149.md) record the claims and checks.
+The [dossier](../../research/reports/2026-11-29-sheehan-three-cut/) reports a census through order twelve. The theorem for that range forces each shore of any counterexample to the prescribed crossing conclusion to have at least thirteen vertices. The general lift of arbitrary quartic skeletons and the proof that the fixture enumeration accounts for every Hamilton cycle retaining a fixed rim matching are also outside the formalization. Neither the unrestricted eight-cut case nor Sheehan's conjecture follows. The [preprint](../../preprints/sheehan-hamilton-switching-cuts/paper.pdf) and [verification receipt](../../VERIFY-149.md) record the claims and checks.
