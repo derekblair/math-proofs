@@ -522,6 +522,8 @@ Thirteen modules across [`lean/Mathproofs/Topology/`](lean/Mathproofs/Topology/)
 
 - [Orthogonal lines in Kirkman systems of order 27](preprints/kirkman-27/) ([PDF](preprints/kirkman-27/paper.pdf), [source](preprints/kirkman-27/paper.tex), PR #166). **[PROVED]** No resolution of a cyclic triple system admits an orthogonal line. With an order-13 symmetry of the resolution, only the affine direction resolution admits one, for exactly the thirteen intrinsic projective lines. [Lean](lean/MathProofs/Kirkman27.lean) · [Proof map](lean/docs/kirkman-27.md) · [Verification](VERIFY-166.md) · [Dossier](research/tomar-cyclic-sts27-orthogonal-line/README-CYCLIC.md)
 
+- [The cost of reading a graph for four-cycle detection](preprints/c4-input/) ([PDF](preprints/c4-input/paper.pdf), [source](preprints/c4-input/paper.tex), [Lean map](lean/docs/c4-input.md), [verification](VERIFY-168.md), PR #168). **[PROVED]** On an unbounded family of regular bipartite graphs, two-sided randomized detection with error at most $1/3$ requires at least $m/6$ expected explicit neighbor reads on the negative input. A scan uses $m$ reads. For contiguous $\ell=\lceil\log_2 n\rceil$ bit IDs, the lower bound is $m\ell/(18w)$ expected $w$-bit probes when $w\ge\ell$. Here $m=\Theta(n^{3/2})$. See `C4Input.headline`.
+
 ## Versions and citations
 
 Corrections and revisions are recorded as new versions, with previously released versions remaining accessible in git history — see [`history.md`](history.md). To cite an individual manuscript, use the BibTeX block in its `preprints/<slug>/README.md`.
