@@ -1,2 +1,1 @@
-import MathProofs.TomarPencil.Spectrum
 import MathProofs.TomarPencil.Reduction

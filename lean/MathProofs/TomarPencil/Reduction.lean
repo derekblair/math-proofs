@@ -1,5 +1,5 @@
 import MathProofs.TomarPencil.Catalog
-import MathProofs.TomarPencil.Encoding
+import MathProofs.TomarPencil.Classification
 import MathProofs.TomarPencil.Extension
 
 /-! The exact interface between the finite computation, the incidence proof,
@@ -20,6 +20,10 @@ def Complete (A : Arc P L) : Prop :=
 /-- Derive geometric coverage from a census of finite boards and abstract covers. -/
 theorem complete_of_enumerated [DecidableEq L] (h : Enumerated P L Catalog.entries) :
     Complete A := fun D => D.located_of_enumerated h
+
+theorem complete_of_patterns [DecidableEq L]
+    (h : ∀ t ∈ Patterns.candidates, CoversPattern P L Catalog.entries t) : Complete A :=
+  complete_of_enumerated (enumerated_of_cases h)
 
 theorem concentrated_of_complete (cover : Complete A) (D : Pencil A) :
     D.Concentrated := by
