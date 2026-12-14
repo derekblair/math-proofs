@@ -1,0 +1,4 @@
+'CleanCycleCertificate.saturated_rows' does not depend on any axioms
+'CleanCycleCertificate.safe_transfer' depends on axioms: [propext, Quot.sound]
+'CleanCycleCertificate.safe_report' depends on axioms: [propext, Quot.sound]
+'CleanCycleCertificate.order57_roster' depends on axioms: [propext, Quot.sound]

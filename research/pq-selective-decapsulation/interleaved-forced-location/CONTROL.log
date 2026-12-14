@@ -1,0 +1,5 @@
+exhaustive synthetic mismatches 4 1601
+exhaustive synthetic mismatches 8 772
+projective distinct-pair checks 702
+64/8/12 full-rank positive and noncollision rank-two rejection controls
+exact bounds, numerator, bytes, scaled upper/lower: 74958198140788019253 355 0.8134920634920635 3.363770220945812

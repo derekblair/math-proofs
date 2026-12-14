@@ -1,0 +1,4 @@
+total 103098 unique 2637
+{'dual': 20, 'paired': 704, 'split': 697, 'charged': 5, 'forced': 1}
+max nodes 99
+1427 early-cover nodes replayed with independent support and cycle checks.
