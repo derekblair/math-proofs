@@ -4,7 +4,7 @@ import MathProofs.Erdos366.Roots
 /-!
 # Contiguous runs in the cube coordinate
 
-The small gcd normally suffices to exhibit an offending prime. Only its
+The gcd using primes through 2,000 normally suffices to exhibit an offending prime. Only its
 survivors pay for the larger primorial and then, if needed, the root test.
 We take the conjunction in groups of sixteen, passing the unevaluated
 remainder of the computation from one test to the next.
@@ -12,13 +12,9 @@ remainder of the computation from one test to the next.
 
 namespace Erdos366
 
-private def smallPrimes : ℕ := 2305567963945518424753102147331756070
-
-private theorem smallPrimes_eq : smallPrimes = primorial 97 := by decide +kernel
-
 private def nextCube (P A a : ℕ) (rest : Bool) : Bool :=
   let n := Nat.sub (Nat.mul A (Nat.pow a 3)) 1
-  let h := Nat.gcd n smallPrimes
+  let h := Nat.gcd n primes2000
   bif Nat.beq (Nat.mod n (Nat.mul h h)) 0 then
     let g := Nat.gcd n P
     bif Nat.beq (Nat.mod n (Nat.mul g g)) 0 then
@@ -83,7 +79,7 @@ private theorem nextCube_spec (B A : ℕ) :
     Covers (Excluded B A) 1 (nextCube (primorial B) A) := by
   intro i z ht
   let n := A * i ^ 3 - 1
-  let h := n.gcd smallPrimes
+  let h := n.gcd primes2000
   let g := n.gcd (primorial B)
   change (bif Nat.beq (n % (h * h)) 0 then
       bif Nat.beq (n % (g * g)) 0 then
@@ -100,8 +96,8 @@ private theorem nextCube_spec (B A : ℕ) :
   intro hp hb hx hf
   have hn : 0 < n := Nat.sub_pos_of_lt hp
   have hd : Nat.beq (n % (h * h)) 0 = true := by
-    have hh : h = detected 0 97 n := by
-      rw [detected, ← Nat.gcd_rec, ← primorial_eq, ← smallPrimes_eq]
+    have hh : h = detected 0 2000 n := by
+      rw [detected, ← Nat.gcd_rec, ← primorial_eq, primorial_2000]
     rw [Nat.beq_eq, ← Nat.dvd_iff_mod_eq_zero, ← pow_two, hh, detected_sq_dvd_iff hn]
     exact fun p hprime hpn _ _ => hf p hprime hpn
   have hc := (accepts_iff (fun _ => isPower_iff) hn

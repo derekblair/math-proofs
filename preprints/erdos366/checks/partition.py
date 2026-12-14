@@ -10,9 +10,10 @@ from pathlib import Path
 import sys
 
 
-HEIGHT = 10**23
-RUN = 24576
-GROUP = 8_000_000
+HEIGHT = 10**27
+RUN = 16384
+GROUP = 20_000_000
+CHAINS = 12
 
 
 def root(n, e):
@@ -44,6 +45,7 @@ class Box:
     term: str
     children: tuple = ()
     size: int = 1
+    runs: int = 0
 
 
 def numbers(values):
@@ -52,7 +54,9 @@ def numbers(values):
 
 def check(bounds, widths, work):
     args = numbers(bounds + widths)
-    return Box(bounds, work, f"verify {args} (by decide +kernel)")
+    full = (widths == (RUN, 1, 1) and
+            bounds[3:] == (bounds[0]+RUN, bounds[1]+1, bounds[2]+1))
+    return Box(bounds, work, f"box% {args}", runs=int(full))
 
 
 def join(axis, items):
@@ -72,7 +76,11 @@ def join(axis, items):
     bounds[axis+3] = r.bounds[axis+3]
     for i in range(6):
         assert i % 3 == axis or l.bounds[i] == r.bounds[i]
-    return Box(tuple(bounds), total, "cut" + "ABC"[axis], (l, r), l.size + r.size)
+    # A sequence of equal full-width pieces can be written as a single
+    # macro call. Lean reconstructs each intermediate cut and reduction.
+    runs = l.runs + r.runs if axis == 0 and l.runs and r.runs else 0
+    return Box(tuple(bounds), total, "cut" + "ABC"[axis], (l, r),
+               l.size + r.size, runs)
 
 
 def rows(c, w, dc):
@@ -91,8 +99,8 @@ def rows(c, w, dc):
         # Group similar-length runs. Limit the number of b-c pairs
         # even on the fringe where only one a can occur.
         plateau = fourth(top // limit**3) - b + 1
-        cap = min(2048, 2 * RUN // limit)
-        db = min(last - b + 1, max(1, cap // dc), max(plateau, b // (6 if c > 60 else 16)))
+        cap = min(8192, 2 * RUN // limit)
+        db = min(2048, last - b + 1, max(1, cap // dc), max(plateau, b // (6 if c > 60 else 16)))
         v = 0 if b + db > last else b + db
         pairs = sum(squarefree[k] and squarefree[j] and gcd(j, k) == 1
                     for k in range(c, c + dc) for j in range(b, b + db))
@@ -124,7 +132,8 @@ def partition():
 class Writer:
     def __init__(self, folder):
         self.folder = folder
-        self.history = []
+        self.next_id = 1
+        self.chains = [(0, "Runs")] * CHAINS
 
     def module(self, name, imports, body):
         contents = [f"import MathProofs.Erdos366.{m}" for m in imports]
@@ -135,21 +144,26 @@ class Writer:
         (self.folder / (name + ".lean")).write_text("\n".join(contents))
 
     def write(self, tree):
-        if tree.work > GROUP:
+        if tree.work > GROUP or tree.size > 6000:
             l, r = (self.write(child) for child in tree.children)
             return f"({tree.term} {l} {r})"
-        num = len(self.history) + 1
+        num = self.next_id
+        self.next_id += 1
         module = f"Region{num:02d}"
         claim = f"region{num:02d}"
-        # Two chains bound the concurrent memory cost of a Lake build.
-        imports = [self.history[-2] if num > 2 else "Limit"]
-        self.history.append(module)
+        # Keep the longest dependency paths roughly equal in cost.
+        slot = min(range(CHAINS), key=lambda i: self.chains[i][0])
+        work, dependency = self.chains[slot]
+        self.chains[slot] = work + tree.work, module
+        imports = [dependency]
         lines = []
         count = 0
 
         def emit(box, outer=False):
             nonlocal count
-            if not box.children:
+            if 1 < box.runs <= 32:
+                term = f"cubeRuns% {numbers(box.bounds[:3])} {box.runs}"
+            elif not box.children:
                 term = box.term
             else:
                 l, r = (emit(child) for child in box.children)
@@ -176,6 +190,7 @@ if __name__ == "__main__":
     assert tree.bounds == (1, 1, 1, 0, 0, 0)
     writer = Writer(out)
     proof = writer.write(tree)
-    writer.module("Cover", writer.history[-2:],
+    writer.module("Cover", [name for _, name in writer.chains],
                   [f"theorem cover : Cell 1 1 1 0 0 0 :=\n  {proof}"])
     print("Boxes", tree.size, "work estimate", tree.work)
+    print("Chain costs", [work for work, _ in writer.chains])

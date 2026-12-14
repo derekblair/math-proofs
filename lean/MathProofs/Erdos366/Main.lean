@@ -11,10 +11,11 @@ import MathProofs.Erdos366.Powers
 /-!
 # Erdős 366
 
-* `sweep27_iff` is the exact reduction to the large Boolean computation.
-  Its evaluation is an open proof obligation. `directional_of_sweep`
-  states the target with that hypothesis explicit.
-* `exclusion23` includes its endpoint. `sweep27_iff_remaining` isolates the gap.
+* `exclusion27` and `directional27` give the inclusive directional theorem.
+  `both_three_27` is the corollary for two consecutive 3-full integers.
+* `sweep27_verified` proves the value of the original Boolean from the
+  region proofs and the exact equivalence `sweep27_iff`.
+* `remaining_verified` covers the earlier gap above 10^23.
 * `exclusion15` verifies the entire smaller computation in the kernel.
 * `cubes27` proves the full pure-cube slice through the target height.
 * `squares27` covers the 3-full squares, including all fourth powers.

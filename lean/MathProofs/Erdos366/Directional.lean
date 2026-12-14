@@ -2,7 +2,7 @@ import MathProofs.Erdos366.Roots
 import MathProofs.Erdos366.Scan
 
 /-!
-# The directional bound and its single remaining computation
+# The directional bound and its closed Boolean test
 
 The statement is inclusive in the smaller member. At a power of ten
 we can check the last successor separately and run the main enumeration
@@ -41,7 +41,8 @@ def sweep27 : Bool :=
   band isPower (sieve primes2000 2000 251189 18) (primorial 2500) (10 ^ 27) 1 1000000001 30
 
 /-- Evaluation of the closed Boolean is exactly the directional question
-in the indicated range. This equivalence does not evaluate the Boolean. -/
+in the indicated range. The converse is used in `Extended` to certify
+the Boolean from the regional computations. -/
 theorem sweep27_iff : sweep27 = true ↔ Exclusion (10 ^ 27) := by
   have h : Bounds 251189 2500 (10 ^ 27) 1 1000000001 30 := by constructor <;> decide
   rw [sweep27, primes27_eq]

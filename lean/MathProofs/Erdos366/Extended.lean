@@ -2,15 +2,33 @@ import MathProofs.Erdos366.Cover
 import MathProofs.Erdos366.Squares
 import MathProofs.Erdos366.HighPowers
 
-/-! ## Inclusive bound and the exact residual question at 10^27 -/
+/-! ## Unconditional inclusive directional exclusion at 10^27 -/
 
 namespace Erdos366
 
 theorem endpoint23 : ¬ Full 3 (10 ^ 23 + 1) :=
   fun h => (by decide : ¬ 11 ^ 3 ∣ 10 ^ 23 + 1) (h 11 (by decide) (by decide))
 
+/-- All canonical triples lie in the region cover. The last successor
+is handled separately, so the bound on the smaller member is inclusive. -/
+theorem exclusion27 : Exclusion (10 ^ 27) :=
+  Boxes.global endpoint27 Boxes.cover
+
+/-- Transfer the result back to the original closed Boolean by its
+specification. The separate box computation avoids unfolding one huge term. -/
+theorem sweep27_verified : sweep27 = true := sweep27_iff.mpr exclusion27
+
+theorem directional27 (n : ℕ) (hn : 0 < n) (hu : n ≤ 10 ^ 27) (h : Full 2 n) :
+    ¬ Full 3 (n + 1) :=
+  exclusion27 n hn hu h
+
+theorem both_three_27 {n : ℕ} (hn : 0 < n) (hu : n ≤ 10 ^ 27) (h : Full 3 n) :
+    ¬ Full 3 (n + 1) :=
+  directional27 n hn hu fun p hp hd =>
+    (pow_dvd_pow p (by decide : 2 ≤ 3)).trans (h p hp hd)
+
 theorem exclusion23 : Exclusion (10 ^ 23) :=
-  Boxes.global endpoint23 Boxes.cover
+  monotone_exclusion exclusion27 (by decide)
 
 /-- No 3-full perfect power in the target interval has a squarefull predecessor. -/
 theorem perfectPowers27 {m : ℕ} (h₁ : 1 < m) (h₂ : m ≤ 10 ^ 27)
@@ -29,7 +47,7 @@ theorem perfectPowers27 {m : ℕ} (h₁ : 1 < m) (h₂ : m ≤ 10 ^ 27)
   · rw [show x ^ 4 = (x ^ 2) ^ 2 from pow_mul x 2 2] at h₂ hf ⊢
     exact squares27 (hx.trans (Nat.le_self_pow (by decide) _)) h₂ hf
 
-/-- The unresolved range omits both the checked endpoint and all perfect powers. -/
+/-- The earlier residual range omits the checked endpoint and all perfect powers. -/
 def Remaining : Prop :=
   ∀ n : ℕ, 10 ^ 23 < n → n < 10 ^ 27 → (¬ ∃ x k : ℕ, 2 ≤ k ∧ n + 1 = x ^ k) →
     Full 2 n → ¬ Full 3 (n + 1)
@@ -47,5 +65,8 @@ theorem sweep27_iff_remaining : sweep27 = true ↔ Remaining := by
   intro hp
   exact perfectPowers27 (m := n + 1) (by omega) hlt hg hp
     (by rwa [Nat.add_sub_cancel])
+
+/-- In particular the entire residual range from the previous bound is closed. -/
+theorem remaining_verified : Remaining := sweep27_iff_remaining.mp sweep27_verified
 
 end Erdos366
