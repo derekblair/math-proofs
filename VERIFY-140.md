@@ -1,5 +1,10 @@
 # PR #140: verification receipt
 
+> **[Part XII](#part-xii--tranche-11r-all-three-diameter-four-theorems) gives the current result.**
+> Lean proves all three diameter-four claims at every order.
+> The separate general exclusion reaches 33. Orders 34–38 remain to reach 38.
+> Earlier verdicts below describe the corresponding historical revisions.
+
 > **Part II** (at the end) records a second formalization tranche, math-formalize-140. It proves the dossier's written gap proofs and narrows the gap below to four restrictions of Theorem 5.1 and three residual propositions. The headline verdict is still PARTIAL.
 
 > **Part III** (at the end) records a third formalization tranche, math-formalize2-140. It proves order 44 in T in Lean, with certificates that the kernel checks, so T's residual proposition narrows to order 42. The headline verdict is still PARTIAL.
@@ -4581,3 +4586,371 @@ and [WIP push](https://github.com/derekblair/math-proofs/actions/runs/4915739651
 were queued. The build, axiom and replay results above are local results for
 the complete scoped tree. The three headline claims remain conditional on
 the orders in the first table of Part XI.
+
+---
+
+# Part XII — Tranche 11r, all three diameter-four theorems
+
+**The three proofs compile.** Lean proves the three original propositions at
+every order. None takes a general small-order exclusion, a solver result,
+or a certificate as a hypothesis. The common assumptions are a finite
+connected simple graph of diameter at most four, with every vertex other than the
+listed hubs cubic. Triangles and adjacent hubs are allowed.
+
+| Exceptional degrees | Theorem | Orders handled directly by the new diameter searches | Stronger conclusion of a four- or eight-cycle |
+|---|---|---|---|
+| S, one degree greater than three | `singleHubTheorem` | 34–38 after the general bound | `n > 38` |
+| M, a four and a five | `mixedHubTheorem` | All through 39 | `n > 39` |
+| T, two fours | `twoDegreeFourTheorem` | All through 40 | `n > 40` |
+
+Each conclusion includes the existence of a cycle of power-of-two length.
+The conjunction is `allThreeTheorems`. The stronger thresholds in the
+last column are `singleHub_four_or_eight_of_gt_38`,
+`mixedHub_four_or_eight_of_gt_39` and
+`twoDegreeFour_four_or_eight_of_gt_40_all`. The original propositions
+in `Statements.lean` retain their exact conclusions.
+
+**General Ducoffe–Dumitru exclusion — PARTIAL.** The common bound rises
+from 26 to 33. This closes orders 27, 28, 29, 30, 31, 32 and 33.
+`DucoffeDumitru.hasDyadicCycle_of_le_33` applies to any nonempty finite
+simple graph with minimum degree at least three. There is no diameter or
+connectivity assumption. `IsMinCounterexample.thirtyfour_le_card` and
+`DucoffeDumitru.ducoffeDumitruMin_15_33` give the exclusions under minimality.
+The interval in `DucoffeDumitruMin lo hi` is `lo < n ≤ hi`. A proof of
+`ducoffeDumitruMin_15_38` still needs **34–38**. The full first part
+of Theorem 5.1 would also need 39 and 40. The direct diameter proofs
+do not certify these general orders. For scale, a scratch general search
+at 38 labels required 5,295,886 splits for maximum degree three alone
+and hit a limit of 12,000,000 splits while still in the first degree-four
+case. These pilot counts supply no Lean evidence.
+
+## XII.1 What is excluded inside the remaining orders
+
+At each order let `b` denote `DucoffeDumitru.degreeCutoff n`.
+`IsMinCounterexample.maxDegree_lt_cutoff` forces maximum degree strictly
+below `b`. The last column instead concerns the original graph in S.
+
+| Order | b | Possible maximum degrees of a minimal counterexample, before other restrictions | Degrees passed to the direct proof of S |
+|---|---:|---|---|
+| 34 | 7 | 3–6 | 5 |
+| 35 | 8 | 4–7 | 4, 6 |
+| 36 | 8 | 3–7 | 5, 7 |
+| 37 | 9 | 4–8 | 4, 6, 8 |
+| 38 | 9 | 3–8 | 5, 7 |
+| 39 | 10 | 4–9 | closed |
+| 40 | 10 | 3–9 | closed |
+
+A graph with minimum degree three and maximum degree three is cubic,
+so handshaking excludes that degree at odd orders. In S the degree sum
+`3(n − 1) + deg(h)` is even. `singleHub_of_degree_ge_nine` proves the
+dyadic-cycle conclusion for every order at hub degree at least nine.
+`singleHubTheorem_of_bounded33` uses the original profile, diameter bound,
+exclusion of four- and eight-cycles, degree cutoff and parity. These leave
+the 10 pairs in the last column. A minimal subgraph can lose the original
+profile. The smaller list therefore belongs only to the direct proof of S.
+
+## XII.2 Search and Section 5
+
+Choose a maximum-degree vertex of degree `D`. Its neighbours are cubic
+by minimality and independence of the high vertices, or directly by the
+single-hub hypothesis. Excluding four-cycles makes the induced neighbourhood
+a matching of size `t` with isolates and gives distinct exterior neighbours.
+The labelled prefix uses `1 + 3D − 2t` vertices. A search at order `N`
+allows isolates, bounds degrees by three on the root's neighbours and by
+`D` elsewhere, and requires degree at least three at every incident vertex.
+`Symmetric.CoveredFrom.mono` proves that padding by isolates transfers
+coverage to smaller orders. `CoveredFrom.extend` attaches a new interval
+of degrees to the coverage already proved for higher degrees.
+
+| N | D searched | Feasible roots | Binary splits | Proofs including roots | Shards |
+|---:|---:|---:|---:|---:|---:|
+| 33 | 3–6 | 12 | 4,346,649 | 55,993 | 3,778 |
+| 34 | 7 | 4 | 68,988 | 824 | 61 |
+| 36 | 8 | 5 | 66,604 | 851 | 62 |
+| 38 | 9 | 5 | 68,815 | 917 | 69 |
+| 40 | ≥10 | 47 | 119,889 | 1,687 | 121 |
+| **Total** | | **73** | **4,670,945** | **60,272** | **4,091** |
+
+There are 50 feasible prefixes for 33 labels. The last four rows
+above cover the 38 of these with `D ≥ 7`. The first row covers the rest.
+`DucoffeDumitru.covered33` combines all five rows. It also gives the
+31 earlier order-26 roots by padding.
+
+Two extensions of the checker keep the data smaller.
+
+- `Symmetric.exclude_permutation` allows a branch on `uv` to cover other
+  choices `uw`. A product of swaps must fix `u`, send `v` to `w` and
+  preserve present and absent edges, saturation and degree bounds. Both
+  masks are symmetric. Checking the affected rows suffices. Pulling a
+  putative completion back along the permutation contradicts the positive
+  child. The permutation acts on the partial state.
+- `Symmetric.packed_excludes` checks a simple prefix from `u` of length
+  2, 6 or 14. Every neighbour of its last vertex outside the prefix is
+  excluded as a neighbour of `u`, since the two further edges would close
+  a cycle of length 4, 8 or 16. Invalid prefixes contribute the empty set.
+  `Symmetric.finish_sound` checks that an incident vertex has at most
+  two possible neighbours left. The prefix counts and labels use six
+  bits each. The kernel computes the masks from the witnesses.
+
+The independent source count found 4,522,772 `branch`, 148,173 `orbit`,
+764,590 `close` and 4,671,018 `cover` nodes. This gives 10,106,553 nodes
+excluding 60,199 references to separately proved states. The leaves equal
+the splits plus the 73 roots. The three blocks encode 7,911,321,
+35,544,406 and 12,801,319 prefixes respectively. For each family the root
+names agree exactly with enumeration of `2t ≤ D` and `1 + 3D − 2t ≤ N`
+in its degree range. Each assembly also proves coverage in Lean.
+
+For every positive order through 33, `smsRefuted_E0_of_le_33`,
+`smsRefuted_E1_of_le_33` and `smsRefuted_E2_of_le_33` use the filter
+retaining all graphs. The three `TableOne.refutation_e*_of_le_33`
+theorems give existence of closed searches (for E₂ from order three).
+This covers all required E₀ rows and both E₁ and E₂ at 31–33. The proof uses
+the graph certificates and the equivalences of Part XI.
+
+Write `B` for `TableOne.below n`, the gate asserting that every degree
+is below the cutoff. Both E₁ and E₂ enforce minimum degree three and
+independence of the high vertices. Hence the maximum-degree argument
+applies before minimizing. Through order 40, `TableOne.split_e1` and
+`TableOne.split_e2` prove a refutation of `E ∧ ¬B` and equivalence of
+refutability for `E ∧ B` and `E` (E₂ from order three). The extension to
+the new gate may choose fresh auxiliary variables over the same graph.
+
+`allThreeTheorems_of_boundedTableOne33` needs a closed search for
+**either** capped encoding at each remaining order, chosen independently.
+`allThreeTheorems_of_sms33` and `allThreeTheorems_of_tableOne33` accept
+the corresponding uncapped evidence. `allThreeTheorems_of_bounded33`
+uses the degree bound on reduced minimal counterexamples directly.
+
+## XII.3 The diameter test and the three proofs
+
+In `DucoffeDumitru.Symmetric.Hub`, `Local` requires a common point of
+the two closed radius-two balls at any two nonisolated vertices. Take
+a midpoint of a shortest path in the original graph. This condition
+is invariant under relabelling and survives padding by isolates.
+For a `far` leaf, `restrict_inv` removes impossible neighbours with path
+witnesses. The remaining rows still contain every actual neighbour.
+The checker takes their two-step closures with the centres included.
+It verifies disjointness and an incident edge at each centre.
+`distant_sound` proves the contradiction. `check_sound` uses this
+test, the shortage test and the same symmetry argument as above.
+
+### One hub
+
+`SingleHub.lean` uses the general result through 33, the earlier
+four- or eight-cycle theorem above 38 and the five new families below.
+Label zero has a complete row. Every other nonisolated vertex is cubic.
+For even hub degree the order is odd, so 37 labels suffice. For odd hub
+degree we use 38. The labelled prefix at each degree is the same as
+in §XII.2. `Covered.cycle` transfers each refutation to the original
+graph. This proves `singleHubTheorem` via `singleHubTheorem_of_bounded33`.
+
+### Two hubs
+
+`TwoHubTheorems.lean` uses the diameter test on all graphs of the given
+profiles up to 39 for M and 40 for T. Above these orders the stronger
+cycle-length results apply. `Hub.PairCovered.cycle` gives labels 0 and
+`N − 1` to the hubs of degrees `D` and four. Two distinct common
+neighbours would force a square. Write `a` for adjacency and `c` for the
+number of common neighbours. Both are in `{0,1}`. List the `c` common
+neighbours, then the `D − a − c` private neighbours of the first hub and
+the `4 − a − c` private neighbours of the second. Both hub rows are
+complete. The cap parameter `N − 2` bounds every intermediate label by
+three. Each of the eight roots is explicitly checked, including the
+case of a triangle through both hubs. No general order-39 or order-40
+result enters these arguments.
+
+| Directory | Labels | Roots | Split nodes | Shortages | Distance tests | Proofs including roots | Shards |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| `Degree4` | 37 | 3 | 123,747 | 72,747 | 51,003 | 1,707 | 123 |
+| `Degree5` | 38 | 3 | 370,144 | 256,151 | 113,996 | 5,331 | 366 |
+| `Degree6` | 37 | 4 | 267,208 | 234,472 | 32,740 | 3,273 | 224 |
+| `Degree7` | 38 | 4 | 60,489 | 45,719 | 14,774 | 845 | 63 |
+| `Degree8` | 37 | 5 | 16,764 | 13,337 | 3,432 | 230 | 24 |
+| `Pair4` | 40 | 4 | 1,583,354 | 755,012 | 828,346 | 22,392 | 1,471 |
+| `Pair5` | 39 | 4 | 1,515,200 | 749,758 | 765,446 | 20,643 | 1,343 |
+
+An independent count of the source terms found 2,075,553 nodes and
+11,367 cut references in the five single-hub families. The two-hub
+families have 7,704,292 nodes and 43,027 cut references. Counts exclude
+the cut references from the nodes. In each family the number of
+shortage and distance leaves is the number of splits plus the number
+of roots. The separately proved statements number one per cut plus
+one per root. The eight pair indices in the declarations agree with
+the independent enumeration of `2a + c` for both degrees.
+
+## XII.4 Source and regeneration
+
+The resumed head was `76e8383722df1d3bb6f1087d383afca63bf0b4f2`. The first
+integration `c7870f2612876d335fe21d20e94e8d8f80acb063` includes `master`
+at `99a35a27571248e3ccaf5b97cd7a66b1d5fb9e48` (#153) with both sets of
+catalogue entries and imports. The next two merges of `master` into the
+feature branch were `2bd1cbb9e9145c812e9d1bd39f23f2719bd6a8ca` (#150 at
+`4d8225c75e3daecab390c67541c1842af5ed523a`) and
+`da446a27ac4f80b6f0d10135b82f9a2b84c10542` (#154 at
+`210af353f3d165c5b15d45dde1bf2db48818f9df`). The next integration was
+`322072ec83c96f74d9a87c3c09fa81fbd6d059a8` (#156 at
+`9a576cbcf7cecf471158dbcfb8d35a0f90969c01`). The catalogue entries
+and import sets were checked against both parents. At that integration
+the totals were 226 nonblank catalogue lines and 64 imports. The proof commit
+is `8705001250d061c58b99a4a15d4987b7d5f00e20`.
+Its scoped directory is Git tree `00ef87164a72274060f0de87ae8a8300130511f1` and its
+umbrella is blob `5b1b03adb1437bad274621f09f4cbf3a2f1432e2`.
+
+The next integration `39207594a59a78cd2af545b877ae020bfca83745`
+includes #160 (`7be66b0575e6512055defe10f092bc1644736999`) and #164
+(`1b5b27b92b65a74729239bc75202a4b1fa0a23c7`). The same checks gave
+228 nonblank catalogue lines and 66 imports. After #155
+(`75e7916dae76cf5534cf122f1c22445a5cc22739`) and #166
+(`17fa64c155a015b3d83be2738fa33bdbc5b71d82`) the integration
+`ba2cf002ef29befef22a29189492934358ff511f` yielded 230 nonblank
+catalogue lines and 68 imports. The scoped Lean tree,
+umbrella, generator, toolchain, Lake configuration and dependency
+manifest matched the proof commit exactly. Git hooks were disabled
+throughout.
+
+The pin, Lake configuration and manifest, `Statements.lean` and the
+dossier outside `lean-certificate/` are unchanged from the resumed head.
+The 95 previous declaration blocks in `Residual.lean` and the 17 in
+`DucoffeDumitru.lean` were present verbatim, including proofs. The scoped
+`git diff --no-renames --check` passed. The two raw scans in §XI.4 both
+returned 1 with empty output. The scan after stripping comments also found
+zero forbidden tokens. This covers 8,600 scoped Lean files including the
+umbrella, of which 8,471 are generated.
+
+The untrusted generator `lean-certificate/symmetric.cpp` has SHA-256
+`e884b5a4d9a2a23cb41ed8afd118c129fc2b618e37fd80fca65b4d887688964b`.
+The [regeneration commands](research/eg-diameter-four-hubs/lean-certificate/README.md#rooted-searches-through-33-and-high-maximum-degrees-through-40)
+use weight 3,400 for the general families and 3,200 for the seven diameter
+families. Recursive byte comparisons passed on all twelve directories,
+including the assembly modules. At weight 3,000 the compatibility mode reproduced all 575
+previous order-26 files. The branch replaces those 574 shards with the
+restriction of the order-33 result, keeping all 31 root statements and
+`Orders26.covered` in `Orders26/All.lean`. No dossier script was executed.
+
+### Negative controls
+
+For the order-33 degree-three piece `piece4` in `Certs000.lean`,
+the unchanged declaration succeeded. Dropping the packed path witnesses
+and substituting the identity for a nontrivial permutation each
+independently produced exit 1 at the `decide` proof. For `Degree8`,
+`Certs000.lean`, the single-hub `piece0` with 15 distance tests passed.
+Replacing the second centre and its witness by the first pair, or
+deleting the distance exclusions, each gave exit 1 at `decide`.
+All controls ran on scratch copies.
+
+## XII.5 Fresh strict build
+
+The pinned Lean version is 4.35.0, commit
+`eb6cafb7290e8bd5f2937522d8d804f58f02bafc`. Mathlib is at
+`56a005855ea17e0b0958f73ec801ae140b0a1679`. The work used the build
+volume and the shared `flock /tmp/dominic-lean-build.lock`. Before
+each build, `df` had to show more than 100 GiB free on the root volume.
+
+The following reproduces the final check in one export. `T` is a fresh
+scratch directory, `PACKAGES` an absolute path to the pinned dependency
+cache. No project build artifacts are needed.
+
+```sh
+set -eu
+df -h / "$T"
+test "$(df --output=avail -B1 / | tail -1)" -gt 107374182400
+git -c core.hooksPath=/dev/null archive ba2cf002ef29befef22a29189492934358ff511f lean | tar -x -C "$T"
+cd "$T/lean"
+mkdir -p .lake "$T/tmp"
+export TMPDIR="$T/tmp"
+ln -s "$PACKAGES" .lake/packages
+sed '/^lean_lib MathProofs where$/a\  moreLeanArgs := #["-DwarningAsError=true"]' lakefile.lean > lakefile.strict.lean
+flock /tmp/dominic-lean-build.lock /usr/bin/time -v lake -f lakefile.strict.lean build MathProofs.ErdosGyarfas.DiameterFour
+```
+
+The recorded run was staged, starting with no project oleans.
+A prior attempt at stage 3 on `39207594a` ended with signal 15 after
+180 modules with no logged Lean error. I set the entire interrupted
+export aside. The recorded stage 3 began again with a new export and
+a new copy of the stage 2 artifacts. It reused no results from the
+interrupted attempt. The strict
+Lake file had SHA-256
+`38e22c7031a4cf368d6b4a8d0be35f4fde61b5126549a4e69878acd2c8262631`.
+Stage 0 compiled the existing dependencies of the older order bounds,
+the chart cases, `Orders17`, `Search`, `Symmetric.Checker` and
+`Symmetric.Coverage`. Stage 1 built the umbrella and `Symmetric.Hub.Coverage`.
+Stage 2 built the umbrella and `Symmetric.Hub.Pair`. Stage 3 built
+the umbrella, which now imports all the proofs.
+
+| Stage | Git commit | Lake jobs | Scoped modules compiled | Wall time | Peak RSS in KiB | Exit |
+|---|---|---:|---:|---:|---:|---:|
+| 0 | `c7870f261` | 2,145 | 867 | 30:28.64 | 4,800,112 | 0 |
+| 1 | `803fca447` | 3,857 | 1,714 | 42:26.55 | 3,481,320 | 0 |
+| 2 | `d61af4886` | 4,664 | 808 | 28:14.84 | 3,838,932 | 0 |
+| 3 | `ba2cf002e` | 9,878 | 6,605 | 3:27:36 | 6,951,780 | 0 |
+
+The intermediate order-31 search was replaced by the order-33 family
+at `e369bfab2af373017e13b04009f498552d0992d7`. For the final export
+each source blob was hashed as a Git blob and compared with `git ls-tree`
+(9,951 matches). The only project artifacts carried forward came from
+these strict builds. All files for retired and affected modules were
+moved out of the copied build directory before the last build. The
+1,995 retained oleans and their Lake traces were byte-compared with
+the previous stage. No changed source was in that set. The remaining
+6,605 modules had no pre-existing trace. Their names exactly matched
+the final Lake log's list of compilations. The union of the retained
+modules and these compilations is the complete final source list.
+Each log contains 32 Lake advisories about importing Mathlib modules
+designed for the module system. There were no other warnings. The
+project modules compiled with `-DwarningAsError=true` throughout.
+
+## XII.6 Axiom audit
+
+A separate file imported the final umbrella and Lean. The command
+`lake -f lakefile.strict.lean env lean -j1 -DwarningAsError=true "$T/FinalT.lean"`
+exited 0. The file's SHA-256 was
+`8728781d0dd58f6a473c887cebaa1ea7eff34ba6a0525c66bc0b6480c9eda17a`. It used `#print axioms`
+on the named results and the complete constant check of §XI.6. It rejected
+any scoped axiom or opaque declaration and any dependency outside the
+three standard axioms. Module lists were compared with the source tree
+as exact multisets.
+
+| Stage | Scoped modules | Constants | Theorems | Nonstandard axioms |
+|---|---:|---:|---:|---:|
+| General bound through 31 | 2,579 | 124,209 | 87,186 | 0 |
+| Single hub with the intermediate bound | 3,386 | 158,490 | 110,074 | 0 |
+| Final umbrella | 8,600 | 394,802 | 267,614 | 0 |
+
+For `singleHubTheorem`, `twoDegreeFourTheorem`, `mixedHubTheorem`,
+`allThreeTheorems`, `hasDyadicCycle_of_le_33` and
+`ducoffeDumitruMin_15_33`, the dependency list is
+`[propext, Classical.choice, Quot.sound]`. The union across every scoped
+constant is the same set. All 89 `#print axioms` results agreed. The sweep
+found no unsafe definitions and 11 compiler-generated partial helpers,
+all ending in `._unsafe_rec`. No scoped source declares a partial definition.
+The final audit took 0:11.36 with peak RSS 7,339,256 KiB.
+
+## XII.7–8 Verification in progress
+
+The strict build, axiom audit and source scans passed. The first three
+passes of the single-core replay completed. The final pass is in progress.
+The manuscript update and final replay inventory will follow.
+
+## XII.9 GitHub Actions
+
+The three runs for the resumed head `76e8383722df1d3bb6f1087d383afca63bf0b4f2`
+finished as follows on 14 December 2026. Times are UTC.
+
+| Event | Result | Finished |
+|---|---|---|
+| [Feature push](https://github.com/derekblair/math-proofs/actions/runs/49170866672) | Success | 03:03 |
+| [WIP push](https://github.com/derekblair/math-proofs/actions/runs/49170866799) | Success | 05:13 |
+| [Pull request](https://github.com/derekblair/math-proofs/actions/runs/49170875445) | Cancelled at the six-hour limit | 06:20 |
+
+The [PR job](https://github.com/derekblair/math-proofs/actions/runs/49170875445/job/151261138594)
+ran from 00:19:45 to 06:20:02. Its check annotation gives the reason
+`The job has exceeded the maximum execution time of 6h0m0s`.
+The verdict above uses local checks of the complete diameter-four
+formalization on the pinned toolchain.
+
+## XII.10 Subsequent integrations
+
+After #157 (`da5b02b57332d8bb6ef0ba17f49e68acb5c378a1`) the integration
+`ab0a37a1365f8633bca4150fbe9c1f132a81ece0` gave 231 nonblank catalogue
+lines and 68 imports. The scoped Lean files, generator and build inputs
+matched the strict build commit byte for byte.
