@@ -1,6 +1,6 @@
 # Strong cliques in graphs without an eight-cycle
 
-**The headline has compiled. The fresh rebuild and single-core replay are pending.**
+**The unconditional profile passed a fresh build. Single-core replay is in progress.**
 
 The input was draft PR #157 at
 `2bbab387c40d95c5a4e11f11c43cc65ce3ce3e6a`. The working branch incorporates
@@ -69,10 +69,25 @@ The checked Lean sources are those at
 `56a005855ea17e0b0958f73ec801ae140b0a1679`. All dependency revisions
 matched `lean/lake-manifest.json`.
 
-The development build and the following probe returned exit code 0.
-The proof uses kernel reduction for the finite certificates. The scan of
-all 123 files, including the umbrella module, found zero occurrences of
-`sorry`, `admit`, `native_decide`, or custom axiom declarations.
+I rebuilt all 123 modules from source in dependency order with a new,
+empty output directory. The search path contained this directory and
+the pinned dependency libraries. Each invocation used the following
+form from the repository root, with the output path mirroring the
+module name.
+
+```sh
+lean -j4 --trust=0 -DwarningAsError=true -R lean -o "$object" "$source"
+```
+
+Every invocation exited 0 with an empty diagnostic log. The module set
+was exactly the import closure of `MathProofs.C8StrongClique`. The scan
+of these files found zero occurrences of `sorry`, `admit`, `native_decide`,
+or custom axiom declarations. The SHA-256 checks of all sources passed
+before and after compilation.
+
+The following probe ran with `--trust=0 -DwarningAsError=true` on both
+the development and fresh outputs. Both runs exited 0 with identical
+results.
 
 ```lean
 import MathProofs.C8StrongClique
