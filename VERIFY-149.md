@@ -1,6 +1,6 @@
 # PR #149 verification
 
-**Fresh build and axiom audit passed through shore order twelve.** The fresh build of `d2c4e335c5cb7aaeb5fa05dd733afc9d1d5112b4` used Lean 4.35.0 with warnings as errors. All 250 modules passed, and the audit of 16,025 declarations found only `propext`, `Classical.choice` and `Quot.sound`. The independent kernel replay, updated paper and final-head CI checks are pending. The full verification receipt below is for the previous order-ten result.
+**Scoped verification passed through shore order twelve.** The graph theorem is unconditional under the stated two-cycle and cut hypotheses. Lean 4.35.0 built all 250 scoped modules with warnings as errors and replayed them in the kernel on one core. The audit found only `propext`, `Classical.choice` and `Quot.sound` across 16,025 declarations. The 12-page paper was reproduced byte for byte. [GitHub CI](https://github.com/derekblair/math-proofs/pull/149/checks) is tracked on the PR for the current commit.
 
 This [draft PR](https://github.com/derekblair/math-proofs/pull/149) extends the [order-ten verification](https://github.com/derekblair/math-proofs/blob/ef7d9382d12cd9bde7c6aca59fee6cb5bc83378c/VERIFY-149.md), which checked 95 modules and 13,193 declarations. The [earlier order-five verification](https://github.com/derekblair/math-proofs/blob/8ad8a0967457e9271cdb806ec1380b297f10a7fe/VERIFY-149.md) covered 34 modules and 6,527 declarations.
 
@@ -49,7 +49,7 @@ These are counts of proof-tree leaves. The 27,875 path certificates plus the squ
 
 ## Part IV · Support-free orders eleven and twelve
 
-Work resumed at `ef7d9382d12cd9bde7c6aca59fee6cb5bc83378c`. The two builds were queued when work resumed. The base incorporated for this report is `da5b02b57332d8bb6ef0ba17f49e68acb5c378a1`. The original dossier files remained data only. I generated new witnesses from the cyclic graph formulation in separate scratch space.
+Work resumed at `ef7d9382d12cd9bde7c6aca59fee6cb5bc83378c`. Both checks on that starting commit were queued at the initial check and at 14:35 UTC on 14 December 2026. Their live results are available in the [first run](https://github.com/derekblair/math-proofs/actions/runs/49207969792/job/151380726971) and [second run](https://github.com/derekblair/math-proofs/actions/runs/49207964798/job/151380710685). The branch incorporates master through `da5b02b57332d8bb6ef0ba17f49e68acb5c378a1` and retains both sets of imports and catalog entries. The base updates left the scoped Lean sources and pins unchanged. The original dossier files remained data only. I generated new witnesses from the cyclic graph formulation in separate scratch space.
 
 **Claim.** In the two-cycle setting of Part II with exactly eight crossing edges, either `X.card ≤ 12` or `Xᶜ.card ≤ 12` suffices. The second cycle uses exactly two, exactly four or all eight crossing edges. Neither a bound on the larger shore nor a restriction on singleton support occurs in the theorem.
 
@@ -72,9 +72,9 @@ For the [locked-matching fixture](research/reports/2026-11-29-sheehan-three-cut/
 
 Further claims outside this audit include the lift for arbitrary quartic skeletons, the remaining four-cut census and nonaligned cases, multi-component extensions and exploratory notes. The standalone research files are outside the library build.
 
-## Previous run through order ten at `ef7d9382d`
+## Reproduction and observed results
 
-The build used a fresh archive of `e6c4eef63cf25fbe2fa264a1c602a16315e0995c`. All scoped Lean sources, including the audit, are identical on the branch containing this receipt. The [paper](preprints/sheehan-hamilton-switching-cuts/paper.pdf) and [source](preprints/sheehan-hamilton-switching-cuts/paper.tex) are from `500cbf9b10a135505591f1e833d7e154ec307b59`. The nine existing dependency checkouts matched the revisions in `lean/lake-manifest.json` and had no tracked changes. The build reused the pinned toolchain and dependency libraries. Its only project output path started empty.
+The build used a fresh archive of `d2c4e335c5cb7aaeb5fa05dd733afc9d1d5112b4`. All scoped Lean sources, including the audit, are identical on the branch containing this receipt. The [paper](preprints/sheehan-hamilton-switching-cuts/paper.pdf) and [source](preprints/sheehan-hamilton-switching-cuts/paper.tex) are from `f79c90d1ba8ab2408a29194c3a49c20a96e96cd4`. The nine existing dependency checkouts matched the revisions in `lean/lake-manifest.json` and had no tracked changes. The build reused the pinned toolchain and dependency libraries. Its only project output path started empty.
 
 ```text
 mathlib 56a005855ea17e0b0958f73ec801ae140b0a1679
@@ -89,9 +89,7 @@ Cli c24fe6078c630e89b489bffe59b3e20ac30d12c8
 Lean (version 4.35.0, x86_64-unknown-linux-gnu, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)
 ```
 
-Git operations used `-c core.hooksPath=/dev/null`. The dossier scripts and programs were treated as data. The project outputs stayed on the workshop volume. Each build ran with the shared lock on `dominic` and a 100 GiB free-space check on root. Root had 114 GiB available at the start. The negative control and full kernel replay ran with `LEAN_NUM_THREADS=1` on CPU 15. The commands below hold the lock across the sequence.
-
-The fresh build ran in three stages in the same directory. To reduce queueing on the shared machine I changed how often the driver released the lock after modules 55 and 65. Both earlier drivers were stopped while waiting for the lock (exit 143, no compilation running). Before each continuation I confirmed the earlier modules had built successfully, checked their output files and compared all 96 source files byte for byte with the archive commit. The next modules were `Ten.Batch16` and `Ten.Batch26`, respectively. The last driver held the lock through replay and audit and exited 0. No module was skipped or taken from a prior build.
+Git operations used `-c core.hooksPath=/dev/null`. The dossier scripts and programs were treated as data. The project outputs stayed on the workshop volume. Each build ran with the shared lock on `dominic` and a 100 GiB free-space check on root. Root had 114 GiB free when queued and 113 GiB when compilation began. The negative control and full kernel replay ran with `LEAN_NUM_THREADS=1` on CPU 15. The commands below hold the lock across the sequence.
 
 The following Bash commands reproduce the scope. Set `S` to an empty directory on that volume, `PKG` to the existing pinned Lake packages directory and `LEAN_SYSROOT` to the pinned Lean installation.
 
@@ -106,7 +104,10 @@ guard_disk() {
 }
 mkdir "$S/tree" "$S/lib" "$S/tmp"
 export TMPDIR="$S/tmp"
-git_no_hooks archive e6c4eef63cf25fbe2fa264a1c602a16315e0995c lean | tar -x -C "$S/tree"
+git_no_hooks archive d2c4e335c5cb7aaeb5fa05dd733afc9d1d5112b4 \
+  lean/MathProofs/Sheehan lean/MathProofs/Sheehan.lean lean/SheehanAudit.lean \
+  lean/lean-toolchain lean/lake-manifest.json lean/lakefile.lean \
+  lean/Mathproofs/Combinatorics/{SheehanOddGuardModule,SheehanBothFixedMatchings,SheehanFixtureConnectivity}.lean | tar -x -C "$S/tree"
 src="$S/tree/lean"
 bin="$LEAN_SYSROOT/bin"
 test "$(cat "$src/lean-toolchain")" = leanprover/lean4:v4.35.0
@@ -135,6 +136,8 @@ done
 export LEAN_NUM_THREADS=1
 check=(taskset -c 15 nice -n 10 "$bin/leanchecker" -v)
 guard_disk
+"$bin/lean" --trust=0 -DwarningAsError=true "$src/SheehanAudit.lean"
+guard_disk
 if "${check[@]}" MathProofs.Sheehan.DoesNotExist > "$S/missing.log" 2>&1; then
   exit 1
 else
@@ -146,111 +149,264 @@ guard_disk
 printf '%s\n' "${modules[@]}" | sort > "$S/expected"
 awk '/^replaying / { print $2 }' "$S/replay.log" | sort > "$S/actual"
 diff -u "$S/expected" "$S/actual"
-guard_disk
-"$bin/lean" --trust=0 -DwarningAsError=true "$src/SheehanAudit.lean"
 ```
 
-The archive, extraction, dependency and version checks exited 0. All 95 scoped library modules (105,793 source lines) built with warnings as errors. The repository-wide aggregate and unrelated projects are outside this run. The intentionally missing module returned 1 with the expected diagnostic. The full replay exited 0 in 4036.74 seconds. Its verbose module list agreed exactly with the build list.
+The archive, extraction, dependency and version checks exited 0. All 250 scoped library modules (113,267 source lines) built with warnings as errors. This local run covers the Sheehan family and its three companion modules. The intentionally missing module returned 1 with the expected diagnostic. The full replay exited 0 in 7477.08 seconds. Its verbose module list agreed exactly with the build list.
 
 | Module | Lean exit | Build seconds | Kernel replay |
 |---|---:|---:|---|
-| `MathProofs.Sheehan.Multigraph` | 0 | 1.70 | replayed |
-| `MathProofs.Sheehan.Thomason` | 0 | 4.74 | replayed |
-| `MathProofs.Sheehan.PortCut` | 0 | 3.57 | replayed |
-| `MathProofs.Sheehan.SixCut` | 0 | 7.68 | replayed |
-| `MathProofs.Sheehan.FourCutSwitching` | 0 | 8.36 | replayed |
-| `MathProofs.Sheehan.EightCutRectangles` | 0 | 21.70 | replayed |
-| `MathProofs.Sheehan.EightCutParity` | 0 | 5.81 | replayed |
+| `MathProofs.Sheehan.Multigraph` | 0 | 23.95 | replayed |
+| `MathProofs.Sheehan.Thomason` | 0 | 5.58 | replayed |
+| `MathProofs.Sheehan.PortCut` | 0 | 4.10 | replayed |
+| `MathProofs.Sheehan.SixCut` | 0 | 8.87 | replayed |
+| `MathProofs.Sheehan.FourCutSwitching` | 0 | 9.84 | replayed |
+| `MathProofs.Sheehan.EightCutRectangles` | 0 | 25.17 | replayed |
+| `MathProofs.Sheehan.EightCutParity` | 0 | 6.76 | replayed |
 | `MathProofs.Sheehan.EightCutCert.RupKernel` | 0 | 0.76 | replayed |
-| `MathProofs.Sheehan.EightCutCert.Tables` | 0 | 95.73 | replayed |
-| `MathProofs.Sheehan.EightCutCert.ModelReduction` | 0 | 10.18 | replayed |
-| `MathProofs.Sheehan.EightCutCert.Orbit00` | 0 | 11.21 | replayed |
-| `MathProofs.Sheehan.EightCutCert.Orbit01` | 0 | 4.07 | replayed |
-| `MathProofs.Sheehan.EightCutCert.Orbit02` | 0 | 17.13 | replayed |
-| `MathProofs.Sheehan.EightCutCert.Orbit03` | 0 | 7.10 | replayed |
-| `MathProofs.Sheehan.EightCutCert.Orbit04` | 0 | 14.02 | replayed |
-| `MathProofs.Sheehan.EightCutCert.Orbit05` | 0 | 9.11 | replayed |
-| `MathProofs.Sheehan.EightCutCert.Orbit06` | 0 | 20.12 | replayed |
-| `MathProofs.Sheehan.EightCutCert.Orbit07` | 0 | 10.12 | replayed |
-| `MathProofs.Sheehan.EightCutCert.Orbit08` | 0 | 6.53 | replayed |
-| `MathProofs.Sheehan.EightCutCert.Orbit09` | 0 | 7.13 | replayed |
-| `MathProofs.Sheehan.EightCutCert.Orbit10` | 0 | 17.01 | replayed |
-| `MathProofs.Sheehan.EightCutCert.Orbit11` | 0 | 3.83 | replayed |
-| `MathProofs.Sheehan.EightCutCert.Orbit12` | 0 | 17.52 | replayed |
-| `MathProofs.Sheehan.EightCutCert.Unsat` | 0 | 1.21 | replayed |
-| `MathProofs.Sheehan.WeakDomination` | 0 | 6.30 | replayed |
-| `MathProofs.Sheehan.QuarticPacking` | 0 | 1.25 | replayed |
-| `MathProofs.Sheehan.EightCutShort` | 0 | 3.90 | replayed |
-| `MathProofs.Sheehan.EightCutCensus.Frame` | 0 | 1.31 | replayed |
-| `MathProofs.Sheehan.EightCutCensus.Paths` | 0 | 1.31 | replayed |
-| `MathProofs.Sheehan.EightCutCensus.Literal` | 0 | 1.39 | replayed |
-| `MathProofs.Sheehan.EightCutCensus.Closure` | 0 | 3.23 | replayed |
-| `MathProofs.Sheehan.EightCutCensus.Certificate` | 0 | 1.34 | replayed |
-| `MathProofs.Sheehan.EightCutCensus.Packed` | 0 | 1.20 | replayed |
-| `MathProofs.Sheehan.EightCutCensus.Symmetry` | 0 | 1.30 | replayed |
-| `MathProofs.Sheehan.EightCutCensus.Search` | 0 | 1.54 | replayed |
-| `MathProofs.Sheehan.EightCutCensus.Order6` | 0 | 1.57 | replayed |
-| `MathProofs.Sheehan.EightCutCensus.Order7` | 0 | 3.27 | replayed |
-| `MathProofs.Sheehan.EightCutCensus.Order8` | 0 | 23.47 | replayed |
-| `MathProofs.Sheehan.EightCutCensus.Order9` | 0 | 288.05 | replayed |
-| `MathProofs.Sheehan.EightCutCensus.Ten.Batch00` | 0 | 58.53 | replayed |
-| `MathProofs.Sheehan.EightCutCensus.Ten.Batch01` | 0 | 18.97 | replayed |
-| `MathProofs.Sheehan.EightCutCensus.Ten.Batch02` | 0 | 18.70 | replayed |
-| `MathProofs.Sheehan.EightCutCensus.Ten.Batch03` | 0 | 139.55 | replayed |
-| `MathProofs.Sheehan.EightCutCensus.Ten.Batch04` | 0 | 21.49 | replayed |
-| `MathProofs.Sheehan.EightCutCensus.Ten.Batch05` | 0 | 151.21 | replayed |
-| `MathProofs.Sheehan.EightCutCensus.Ten.Batch06` | 0 | 144.66 | replayed |
-| `MathProofs.Sheehan.EightCutCensus.Ten.Batch07` | 0 | 129.32 | replayed |
-| `MathProofs.Sheehan.EightCutCensus.Ten.Batch08` | 0 | 95.58 | replayed |
-| `MathProofs.Sheehan.EightCutCensus.Ten.Batch09` | 0 | 77.74 | replayed |
-| `MathProofs.Sheehan.EightCutCensus.Ten.Batch10` | 0 | 31.84 | replayed |
-| `MathProofs.Sheehan.EightCutCensus.Ten.Batch11` | 0 | 28.74 | replayed |
-| `MathProofs.Sheehan.EightCutCensus.Ten.Batch12` | 0 | 153.44 | replayed |
-| `MathProofs.Sheehan.EightCutCensus.Ten.Batch13` | 0 | 132.55 | replayed |
-| `MathProofs.Sheehan.EightCutCensus.Ten.Batch14` | 0 | 84.93 | replayed |
-| `MathProofs.Sheehan.EightCutCensus.Ten.Batch15` | 0 | 118.42 | replayed |
-| `MathProofs.Sheehan.EightCutCensus.Ten.Batch16` | 0 | 143.47 | replayed |
-| `MathProofs.Sheehan.EightCutCensus.Ten.Batch17` | 0 | 106.74 | replayed |
-| `MathProofs.Sheehan.EightCutCensus.Ten.Batch18` | 0 | 76.26 | replayed |
-| `MathProofs.Sheehan.EightCutCensus.Ten.Batch19` | 0 | 62.07 | replayed |
-| `MathProofs.Sheehan.EightCutCensus.Ten.Batch20` | 0 | 186.56 | replayed |
-| `MathProofs.Sheehan.EightCutCensus.Ten.Batch21` | 0 | 102.25 | replayed |
-| `MathProofs.Sheehan.EightCutCensus.Ten.Batch22` | 0 | 114.82 | replayed |
-| `MathProofs.Sheehan.EightCutCensus.Ten.Batch23` | 0 | 82.50 | replayed |
-| `MathProofs.Sheehan.EightCutCensus.Ten.Batch24` | 0 | 83.07 | replayed |
-| `MathProofs.Sheehan.EightCutCensus.Ten.Batch25` | 0 | 63.19 | replayed |
-| `MathProofs.Sheehan.EightCutCensus.Ten.Batch26` | 0 | 175.72 | replayed |
-| `MathProofs.Sheehan.EightCutCensus.Ten.Batch27` | 0 | 48.53 | replayed |
-| `MathProofs.Sheehan.EightCutCensus.Ten.Batch28` | 0 | 87.30 | replayed |
-| `MathProofs.Sheehan.EightCutCensus.Ten.Batch29` | 0 | 59.35 | replayed |
-| `MathProofs.Sheehan.EightCutCensus.Ten.Batch30` | 0 | 43.00 | replayed |
-| `MathProofs.Sheehan.EightCutCensus.Ten.Batch31` | 0 | 171.62 | replayed |
-| `MathProofs.Sheehan.EightCutCensus.Ten.Batch32` | 0 | 29.95 | replayed |
-| `MathProofs.Sheehan.EightCutCensus.Ten.Batch33` | 0 | 70.11 | replayed |
-| `MathProofs.Sheehan.EightCutCensus.Ten.Batch34` | 0 | 53.19 | replayed |
-| `MathProofs.Sheehan.EightCutCensus.Ten.Batch35` | 0 | 145.24 | replayed |
-| `MathProofs.Sheehan.EightCutCensus.Ten.Batch36` | 0 | 33.43 | replayed |
-| `MathProofs.Sheehan.EightCutCensus.Ten.Batch37` | 0 | 63.14 | replayed |
-| `MathProofs.Sheehan.EightCutCensus.Ten.Batch38` | 0 | 59.66 | replayed |
-| `MathProofs.Sheehan.EightCutCensus.Ten.Batch39` | 0 | 25.49 | replayed |
-| `MathProofs.Sheehan.EightCutCensus.Ten.Batch40` | 0 | 70.50 | replayed |
-| `MathProofs.Sheehan.EightCutCensus.Ten.Batch41` | 0 | 66.80 | replayed |
-| `MathProofs.Sheehan.EightCutCensus.Ten.Batch42` | 0 | 123.70 | replayed |
-| `MathProofs.Sheehan.EightCutCensus.Ten.Batch43` | 0 | 57.14 | replayed |
-| `MathProofs.Sheehan.EightCutCensus.Ten.Batch44` | 0 | 112.71 | replayed |
-| `MathProofs.Sheehan.EightCutCensus.Ten.Batch45` | 0 | 55.08 | replayed |
-| `MathProofs.Sheehan.EightCutCensus.Ten.Batch46` | 0 | 26.23 | replayed |
-| `MathProofs.Sheehan.EightCutCensus.Order10` | 0 | 18.95 | replayed |
-| `MathProofs.Sheehan.EightCutCensus.Result` | 0 | 1.28 | replayed |
-| `MathProofs.Sheehan.VertexConnectivity` | 0 | 1.21 | replayed |
-| `MathProofs.Sheehan.WeakConnectivity` | 0 | 3.25 | replayed |
-| `MathProofs.Sheehan.Main` | 0 | 1.51 | replayed |
-| `MathProofs.Sheehan` | 0 | 1.06 | replayed |
-| `Mathproofs.Combinatorics.SheehanOddGuardModule` | 0 | 52.85 | replayed |
-| `Mathproofs.Combinatorics.SheehanBothFixedMatchings` | 0 | 7.08 | replayed |
-| `Mathproofs.Combinatorics.SheehanFixtureConnectivity` | 0 | 13.25 | replayed |
+| `MathProofs.Sheehan.EightCutCert.Tables` | 0 | 91.85 | replayed |
+| `MathProofs.Sheehan.EightCutCert.ModelReduction` | 0 | 10.88 | replayed |
+| `MathProofs.Sheehan.EightCutCert.Orbit00` | 0 | 13.09 | replayed |
+| `MathProofs.Sheehan.EightCutCert.Orbit01` | 0 | 4.23 | replayed |
+| `MathProofs.Sheehan.EightCutCert.Orbit02` | 0 | 18.98 | replayed |
+| `MathProofs.Sheehan.EightCutCert.Orbit03` | 0 | 6.44 | replayed |
+| `MathProofs.Sheehan.EightCutCert.Orbit04` | 0 | 13.71 | replayed |
+| `MathProofs.Sheehan.EightCutCert.Orbit05` | 0 | 9.14 | replayed |
+| `MathProofs.Sheehan.EightCutCert.Orbit06` | 0 | 20.40 | replayed |
+| `MathProofs.Sheehan.EightCutCert.Orbit07` | 0 | 8.67 | replayed |
+| `MathProofs.Sheehan.EightCutCert.Orbit08` | 0 | 6.63 | replayed |
+| `MathProofs.Sheehan.EightCutCert.Orbit09` | 0 | 7.44 | replayed |
+| `MathProofs.Sheehan.EightCutCert.Orbit10` | 0 | 16.73 | replayed |
+| `MathProofs.Sheehan.EightCutCert.Orbit11` | 0 | 4.07 | replayed |
+| `MathProofs.Sheehan.EightCutCert.Orbit12` | 0 | 17.08 | replayed |
+| `MathProofs.Sheehan.EightCutCert.Unsat` | 0 | 1.29 | replayed |
+| `MathProofs.Sheehan.WeakDomination` | 0 | 7.28 | replayed |
+| `MathProofs.Sheehan.QuarticPacking` | 0 | 1.36 | replayed |
+| `MathProofs.Sheehan.EightCutShort` | 0 | 4.48 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Frame` | 0 | 1.54 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Paths` | 0 | 1.34 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Literal` | 0 | 1.41 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Closure` | 0 | 2.94 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Certificate` | 0 | 1.41 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Packed` | 0 | 1.21 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Symmetry` | 0 | 1.36 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Search` | 0 | 1.50 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Order6` | 0 | 1.60 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Order7` | 0 | 3.79 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Order8` | 0 | 31.07 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Order9` | 0 | 321.13 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Ten.Batch00` | 0 | 79.52 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Ten.Batch01` | 0 | 22.59 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Ten.Batch02` | 0 | 23.01 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Ten.Batch03` | 0 | 169.53 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Ten.Batch04` | 0 | 25.21 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Ten.Batch05` | 0 | 184.39 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Ten.Batch06` | 0 | 180.25 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Ten.Batch07` | 0 | 147.08 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Ten.Batch08` | 0 | 121.77 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Ten.Batch09` | 0 | 104.69 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Ten.Batch10` | 0 | 40.58 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Ten.Batch11` | 0 | 37.65 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Ten.Batch12` | 0 | 186.44 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Ten.Batch13` | 0 | 168.11 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Ten.Batch14` | 0 | 119.66 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Ten.Batch15` | 0 | 156.70 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Ten.Batch16` | 0 | 143.36 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Ten.Batch17` | 0 | 98.38 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Ten.Batch18` | 0 | 75.52 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Ten.Batch19` | 0 | 61.90 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Ten.Batch20` | 0 | 190.98 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Ten.Batch21` | 0 | 111.95 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Ten.Batch22` | 0 | 129.76 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Ten.Batch23` | 0 | 86.57 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Ten.Batch24` | 0 | 93.18 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Ten.Batch25` | 0 | 67.60 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Ten.Batch26` | 0 | 207.92 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Ten.Batch27` | 0 | 59.64 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Ten.Batch28` | 0 | 102.96 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Ten.Batch29` | 0 | 69.87 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Ten.Batch30` | 0 | 49.84 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Ten.Batch31` | 0 | 198.63 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Ten.Batch32` | 0 | 59.54 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Ten.Batch33` | 0 | 87.97 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Ten.Batch34` | 0 | 85.58 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Ten.Batch35` | 0 | 163.91 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Ten.Batch36` | 0 | 42.42 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Ten.Batch37` | 0 | 76.35 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Ten.Batch38` | 0 | 70.75 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Ten.Batch39` | 0 | 34.02 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Ten.Batch40` | 0 | 84.91 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Ten.Batch41` | 0 | 82.12 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Ten.Batch42` | 0 | 150.38 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Ten.Batch43` | 0 | 70.60 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Ten.Batch44` | 0 | 140.37 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Ten.Batch45` | 0 | 87.75 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Ten.Batch46` | 0 | 33.32 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Order10` | 0 | 23.39 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Parallel.Bits` | 0 | 1.39 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Parallel.Interval` | 0 | 1.46 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Parallel.Range` | 0 | 1.43 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Parallel.Prune` | 0 | 1.39 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Parallel.Cover` | 0 | 1.31 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Parallel.Pool` | 0 | 1.37 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Parallel.Block` | 0 | 1.43 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Parallel.Check` | 0 | 1.31 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Parallel.Data` | 0 | 1.31 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Parallel.Decode` | 0 | 1.57 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Eleven.Batch000` | 0 | 21.02 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Eleven.Batch001` | 0 | 19.69 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Eleven.Batch002` | 0 | 26.45 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Eleven.Batch003` | 0 | 18.91 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Eleven.Batch004` | 0 | 17.82 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Eleven.Batch005` | 0 | 20.44 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Eleven.Batch006` | 0 | 18.35 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Eleven.Batch007` | 0 | 19.78 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Eleven.Batch008` | 0 | 18.24 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Eleven.Batch009` | 0 | 18.01 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Eleven.Batch010` | 0 | 16.78 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Eleven.Batch011` | 0 | 15.95 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Eleven.Batch012` | 0 | 17.33 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Eleven.Batch013` | 0 | 19.25 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Eleven.Batch014` | 0 | 19.11 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Eleven.Batch015` | 0 | 25.63 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Order11` | 0 | 1.64 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Twelve.Batch000` | 0 | 28.92 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Twelve.Batch001` | 0 | 26.71 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Twelve.Batch002` | 0 | 24.75 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Twelve.Batch003` | 0 | 23.72 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Twelve.Batch004` | 0 | 22.62 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Twelve.Batch005` | 0 | 28.98 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Twelve.Batch006` | 0 | 30.53 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Twelve.Batch007` | 0 | 25.83 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Twelve.Batch008` | 0 | 32.62 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Twelve.Batch009` | 0 | 47.22 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Twelve.Batch010` | 0 | 35.35 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Twelve.Batch011` | 0 | 21.32 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Twelve.Batch012` | 0 | 31.11 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Twelve.Batch013` | 0 | 31.95 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Twelve.Batch014` | 0 | 41.17 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Twelve.Batch015` | 0 | 38.94 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Twelve.Batch016` | 0 | 44.83 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Twelve.Batch017` | 0 | 28.79 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Twelve.Batch018` | 0 | 45.45 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Twelve.Batch019` | 0 | 38.18 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Twelve.Batch020` | 0 | 37.75 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Twelve.Batch021` | 0 | 39.83 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Twelve.Batch022` | 0 | 31.96 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Twelve.Batch023` | 0 | 40.17 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Twelve.Batch024` | 0 | 37.36 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Twelve.Batch025` | 0 | 37.91 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Twelve.Batch026` | 0 | 37.33 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Twelve.Batch027` | 0 | 40.51 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Twelve.Batch028` | 0 | 25.15 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Twelve.Batch029` | 0 | 23.59 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Twelve.Batch030` | 0 | 21.39 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Twelve.Batch031` | 0 | 20.09 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Twelve.Batch032` | 0 | 20.43 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Twelve.Batch033` | 0 | 22.64 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Twelve.Batch034` | 0 | 22.50 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Twelve.Batch035` | 0 | 26.35 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Twelve.Batch036` | 0 | 21.39 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Twelve.Batch037` | 0 | 19.90 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Twelve.Batch038` | 0 | 20.62 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Twelve.Batch039` | 0 | 21.14 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Twelve.Batch040` | 0 | 22.31 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Twelve.Batch041` | 0 | 21.06 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Twelve.Batch042` | 0 | 21.94 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Twelve.Batch043` | 0 | 19.27 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Twelve.Batch044` | 0 | 26.65 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Twelve.Batch045` | 0 | 20.92 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Twelve.Batch046` | 0 | 18.63 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Twelve.Batch047` | 0 | 19.78 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Twelve.Batch048` | 0 | 21.51 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Twelve.Batch049` | 0 | 21.45 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Twelve.Batch050` | 0 | 21.37 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Twelve.Batch051` | 0 | 21.12 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Twelve.Batch052` | 0 | 23.65 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Twelve.Batch053` | 0 | 22.45 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Twelve.Batch054` | 0 | 27.25 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Twelve.Batch055` | 0 | 34.24 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Twelve.Batch056` | 0 | 24.56 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Twelve.Batch057` | 0 | 23.71 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Twelve.Batch058` | 0 | 30.52 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Twelve.Batch059` | 0 | 22.23 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Twelve.Batch060` | 0 | 23.45 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Twelve.Batch061` | 0 | 23.39 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Twelve.Batch062` | 0 | 25.18 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Twelve.Batch063` | 0 | 22.83 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Twelve.Batch064` | 0 | 29.62 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Twelve.Batch065` | 0 | 23.71 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Twelve.Batch066` | 0 | 20.95 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Twelve.Batch067` | 0 | 21.97 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Twelve.Batch068` | 0 | 21.13 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Twelve.Batch069` | 0 | 25.51 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Twelve.Batch070` | 0 | 26.95 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Twelve.Batch071` | 0 | 22.55 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Twelve.Batch072` | 0 | 23.29 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Twelve.Batch073` | 0 | 23.29 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Twelve.Batch074` | 0 | 20.24 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Twelve.Batch075` | 0 | 21.34 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Twelve.Batch076` | 0 | 21.13 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Twelve.Batch077` | 0 | 18.97 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Twelve.Batch078` | 0 | 24.77 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Twelve.Batch079` | 0 | 20.66 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Twelve.Batch080` | 0 | 19.22 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Twelve.Batch081` | 0 | 21.45 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Twelve.Batch082` | 0 | 22.80 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Twelve.Batch083` | 0 | 22.26 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Twelve.Batch084` | 0 | 19.53 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Twelve.Batch085` | 0 | 19.47 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Twelve.Batch086` | 0 | 21.37 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Twelve.Batch087` | 0 | 20.17 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Twelve.Batch088` | 0 | 23.02 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Twelve.Batch089` | 0 | 22.10 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Twelve.Batch090` | 0 | 23.11 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Twelve.Batch091` | 0 | 22.05 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Twelve.Batch092` | 0 | 22.23 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Twelve.Batch093` | 0 | 26.13 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Twelve.Batch094` | 0 | 23.09 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Twelve.Batch095` | 0 | 23.10 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Twelve.Batch096` | 0 | 24.01 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Twelve.Batch097` | 0 | 32.26 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Twelve.Batch098` | 0 | 28.44 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Twelve.Batch099` | 0 | 21.81 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Twelve.Batch100` | 0 | 21.04 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Twelve.Batch101` | 0 | 22.24 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Twelve.Batch102` | 0 | 28.96 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Twelve.Batch103` | 0 | 20.12 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Twelve.Batch104` | 0 | 28.49 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Twelve.Batch105` | 0 | 29.88 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Twelve.Batch106` | 0 | 23.59 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Twelve.Batch107` | 0 | 30.57 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Twelve.Batch108` | 0 | 25.19 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Twelve.Batch109` | 0 | 26.57 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Twelve.Batch110` | 0 | 21.23 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Twelve.Batch111` | 0 | 22.96 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Twelve.Batch112` | 0 | 22.26 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Twelve.Batch113` | 0 | 24.14 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Twelve.Batch114` | 0 | 21.23 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Twelve.Batch115` | 0 | 23.01 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Twelve.Batch116` | 0 | 19.97 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Twelve.Batch117` | 0 | 21.41 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Twelve.Batch118` | 0 | 21.93 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Twelve.Batch119` | 0 | 22.91 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Twelve.Batch120` | 0 | 23.51 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Twelve.Batch121` | 0 | 30.88 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Twelve.Batch122` | 0 | 43.38 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Twelve.Batch123` | 0 | 42.77 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Twelve.Batch124` | 0 | 41.59 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Twelve.Batch125` | 0 | 36.85 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Twelve.Batch126` | 0 | 14.21 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Order12` | 0 | 2.04 | replayed |
+| `MathProofs.Sheehan.EightCutCensus.Result` | 0 | 1.63 | replayed |
+| `MathProofs.Sheehan.VertexConnectivity` | 0 | 1.33 | replayed |
+| `MathProofs.Sheehan.WeakConnectivity` | 0 | 3.39 | replayed |
+| `MathProofs.Sheehan.Main` | 0 | 1.55 | replayed |
+| `MathProofs.Sheehan` | 0 | 1.10 | replayed |
+| `Mathproofs.Combinatorics.SheehanOddGuardModule` | 0 | 70.90 | replayed |
+| `Mathproofs.Combinatorics.SheehanBothFixedMatchings` | 0 | 8.83 | replayed |
+| `Mathproofs.Combinatorics.SheehanFixtureConnectivity` | 0 | 14.30 | replayed |
 
-The [standalone audit](lean/SheehanAudit.lean) exited 0. It reports 51 named declarations individually, then uses `Lean.collectAxioms` on every constant name in the scoped module data, including private declarations and generated tables. It rejects any dependency outside the three standard axioms. Its output follows.
+The [standalone audit](lean/SheehanAudit.lean) exited 0. It reports 64 named declarations individually, then uses `Lean.collectAxioms` on every constant name in the scoped module data, including private declarations and generated tables. It rejects any dependency outside the three standard axioms. Its output follows.
 
 ```text
 'Sheehan.Multigraph.berman_even_spanningTree_decomps' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -293,6 +449,19 @@ The [standalone audit](lean/SheehanAudit.lean) exited 0. It reports 51 named dec
 'Sheehan.EightCutCensus.order8' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Sheehan.EightCutCensus.order9' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Sheehan.EightCutCensus.order10' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sheehan.EightCutCensus.Parallel.locate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sheehan.EightCutCensus.Parallel.exclude' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sheehan.EightCutCensus.Parallel.row_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sheehan.EightCutCensus.Parallel.batch' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sheehan.EightCutCensus.Parallel.cover_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sheehan.EightCutCensus.Parallel.Aligned.doubled' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sheehan.EightCutCensus.Parallel.Aligned.block' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sheehan.EightCutCensus.Parallel.refuted_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sheehan.EightCutCensus.Parallel.approveParts' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sheehan.EightCutCensus.Parallel.confirmed_of_checks' depends on axioms: [propext, Quot.sound]
+'Sheehan.EightCutCensus.Parallel.checked' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sheehan.EightCutCensus.order11' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sheehan.EightCutCensus.order12' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Sheehan.EightCutCensus.no_short_shore' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Sheehan.EightCutCensus.short_shore' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Sheehan.eightCut_short_shore_headline' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -395,6 +564,161 @@ MathProofs.Sheehan.EightCutCensus.Ten.Batch44 141
 MathProofs.Sheehan.EightCutCensus.Ten.Batch45 139
 MathProofs.Sheehan.EightCutCensus.Ten.Batch46 133
 MathProofs.Sheehan.EightCutCensus.Order10 137
+MathProofs.Sheehan.EightCutCensus.Parallel.Bits 56
+MathProofs.Sheehan.EightCutCensus.Parallel.Interval 61
+MathProofs.Sheehan.EightCutCensus.Parallel.Range 16
+MathProofs.Sheehan.EightCutCensus.Parallel.Prune 35
+MathProofs.Sheehan.EightCutCensus.Parallel.Cover 32
+MathProofs.Sheehan.EightCutCensus.Parallel.Pool 57
+MathProofs.Sheehan.EightCutCensus.Parallel.Block 24
+MathProofs.Sheehan.EightCutCensus.Parallel.Check 42
+MathProofs.Sheehan.EightCutCensus.Parallel.Data 3
+MathProofs.Sheehan.EightCutCensus.Parallel.Decode 8
+MathProofs.Sheehan.EightCutCensus.Eleven.Batch000 16
+MathProofs.Sheehan.EightCutCensus.Eleven.Batch001 17
+MathProofs.Sheehan.EightCutCensus.Eleven.Batch002 20
+MathProofs.Sheehan.EightCutCensus.Eleven.Batch003 16
+MathProofs.Sheehan.EightCutCensus.Eleven.Batch004 16
+MathProofs.Sheehan.EightCutCensus.Eleven.Batch005 16
+MathProofs.Sheehan.EightCutCensus.Eleven.Batch006 16
+MathProofs.Sheehan.EightCutCensus.Eleven.Batch007 16
+MathProofs.Sheehan.EightCutCensus.Eleven.Batch008 16
+MathProofs.Sheehan.EightCutCensus.Eleven.Batch009 16
+MathProofs.Sheehan.EightCutCensus.Eleven.Batch010 16
+MathProofs.Sheehan.EightCutCensus.Eleven.Batch011 12
+MathProofs.Sheehan.EightCutCensus.Eleven.Batch012 16
+MathProofs.Sheehan.EightCutCensus.Eleven.Batch013 16
+MathProofs.Sheehan.EightCutCensus.Eleven.Batch014 16
+MathProofs.Sheehan.EightCutCensus.Eleven.Batch015 21
+MathProofs.Sheehan.EightCutCensus.Order11 3
+MathProofs.Sheehan.EightCutCensus.Twelve.Batch000 17
+MathProofs.Sheehan.EightCutCensus.Twelve.Batch001 16
+MathProofs.Sheehan.EightCutCensus.Twelve.Batch002 16
+MathProofs.Sheehan.EightCutCensus.Twelve.Batch003 16
+MathProofs.Sheehan.EightCutCensus.Twelve.Batch004 12
+MathProofs.Sheehan.EightCutCensus.Twelve.Batch005 17
+MathProofs.Sheehan.EightCutCensus.Twelve.Batch006 19
+MathProofs.Sheehan.EightCutCensus.Twelve.Batch007 18
+MathProofs.Sheehan.EightCutCensus.Twelve.Batch008 22
+MathProofs.Sheehan.EightCutCensus.Twelve.Batch009 25
+MathProofs.Sheehan.EightCutCensus.Twelve.Batch010 19
+MathProofs.Sheehan.EightCutCensus.Twelve.Batch011 17
+MathProofs.Sheehan.EightCutCensus.Twelve.Batch012 18
+MathProofs.Sheehan.EightCutCensus.Twelve.Batch013 22
+MathProofs.Sheehan.EightCutCensus.Twelve.Batch014 26
+MathProofs.Sheehan.EightCutCensus.Twelve.Batch015 26
+MathProofs.Sheehan.EightCutCensus.Twelve.Batch016 26
+MathProofs.Sheehan.EightCutCensus.Twelve.Batch017 20
+MathProofs.Sheehan.EightCutCensus.Twelve.Batch018 26
+MathProofs.Sheehan.EightCutCensus.Twelve.Batch019 26
+MathProofs.Sheehan.EightCutCensus.Twelve.Batch020 26
+MathProofs.Sheehan.EightCutCensus.Twelve.Batch021 26
+MathProofs.Sheehan.EightCutCensus.Twelve.Batch022 23
+MathProofs.Sheehan.EightCutCensus.Twelve.Batch023 26
+MathProofs.Sheehan.EightCutCensus.Twelve.Batch024 26
+MathProofs.Sheehan.EightCutCensus.Twelve.Batch025 26
+MathProofs.Sheehan.EightCutCensus.Twelve.Batch026 26
+MathProofs.Sheehan.EightCutCensus.Twelve.Batch027 25
+MathProofs.Sheehan.EightCutCensus.Twelve.Batch028 17
+MathProofs.Sheehan.EightCutCensus.Twelve.Batch029 17
+MathProofs.Sheehan.EightCutCensus.Twelve.Batch030 16
+MathProofs.Sheehan.EightCutCensus.Twelve.Batch031 16
+MathProofs.Sheehan.EightCutCensus.Twelve.Batch032 16
+MathProofs.Sheehan.EightCutCensus.Twelve.Batch033 16
+MathProofs.Sheehan.EightCutCensus.Twelve.Batch034 17
+MathProofs.Sheehan.EightCutCensus.Twelve.Batch035 18
+MathProofs.Sheehan.EightCutCensus.Twelve.Batch036 16
+MathProofs.Sheehan.EightCutCensus.Twelve.Batch037 12
+MathProofs.Sheehan.EightCutCensus.Twelve.Batch038 12
+MathProofs.Sheehan.EightCutCensus.Twelve.Batch039 17
+MathProofs.Sheehan.EightCutCensus.Twelve.Batch040 17
+MathProofs.Sheehan.EightCutCensus.Twelve.Batch041 16
+MathProofs.Sheehan.EightCutCensus.Twelve.Batch042 16
+MathProofs.Sheehan.EightCutCensus.Twelve.Batch043 16
+MathProofs.Sheehan.EightCutCensus.Twelve.Batch044 17
+MathProofs.Sheehan.EightCutCensus.Twelve.Batch045 16
+MathProofs.Sheehan.EightCutCensus.Twelve.Batch046 12
+MathProofs.Sheehan.EightCutCensus.Twelve.Batch047 16
+MathProofs.Sheehan.EightCutCensus.Twelve.Batch048 16
+MathProofs.Sheehan.EightCutCensus.Twelve.Batch049 16
+MathProofs.Sheehan.EightCutCensus.Twelve.Batch050 17
+MathProofs.Sheehan.EightCutCensus.Twelve.Batch051 17
+MathProofs.Sheehan.EightCutCensus.Twelve.Batch052 17
+MathProofs.Sheehan.EightCutCensus.Twelve.Batch053 17
+MathProofs.Sheehan.EightCutCensus.Twelve.Batch054 17
+MathProofs.Sheehan.EightCutCensus.Twelve.Batch055 17
+MathProofs.Sheehan.EightCutCensus.Twelve.Batch056 16
+MathProofs.Sheehan.EightCutCensus.Twelve.Batch057 16
+MathProofs.Sheehan.EightCutCensus.Twelve.Batch058 16
+MathProofs.Sheehan.EightCutCensus.Twelve.Batch059 16
+MathProofs.Sheehan.EightCutCensus.Twelve.Batch060 16
+MathProofs.Sheehan.EightCutCensus.Twelve.Batch061 17
+MathProofs.Sheehan.EightCutCensus.Twelve.Batch062 12
+MathProofs.Sheehan.EightCutCensus.Twelve.Batch063 17
+MathProofs.Sheehan.EightCutCensus.Twelve.Batch064 17
+MathProofs.Sheehan.EightCutCensus.Twelve.Batch065 16
+MathProofs.Sheehan.EightCutCensus.Twelve.Batch066 16
+MathProofs.Sheehan.EightCutCensus.Twelve.Batch067 16
+MathProofs.Sheehan.EightCutCensus.Twelve.Batch068 12
+MathProofs.Sheehan.EightCutCensus.Twelve.Batch069 17
+MathProofs.Sheehan.EightCutCensus.Twelve.Batch070 17
+MathProofs.Sheehan.EightCutCensus.Twelve.Batch071 16
+MathProofs.Sheehan.EightCutCensus.Twelve.Batch072 17
+MathProofs.Sheehan.EightCutCensus.Twelve.Batch073 17
+MathProofs.Sheehan.EightCutCensus.Twelve.Batch074 16
+MathProofs.Sheehan.EightCutCensus.Twelve.Batch075 16
+MathProofs.Sheehan.EightCutCensus.Twelve.Batch076 16
+MathProofs.Sheehan.EightCutCensus.Twelve.Batch077 12
+MathProofs.Sheehan.EightCutCensus.Twelve.Batch078 17
+MathProofs.Sheehan.EightCutCensus.Twelve.Batch079 12
+MathProofs.Sheehan.EightCutCensus.Twelve.Batch080 12
+MathProofs.Sheehan.EightCutCensus.Twelve.Batch081 16
+MathProofs.Sheehan.EightCutCensus.Twelve.Batch082 16
+MathProofs.Sheehan.EightCutCensus.Twelve.Batch083 16
+MathProofs.Sheehan.EightCutCensus.Twelve.Batch084 12
+MathProofs.Sheehan.EightCutCensus.Twelve.Batch085 12
+MathProofs.Sheehan.EightCutCensus.Twelve.Batch086 12
+MathProofs.Sheehan.EightCutCensus.Twelve.Batch087 12
+MathProofs.Sheehan.EightCutCensus.Twelve.Batch088 18
+MathProofs.Sheehan.EightCutCensus.Twelve.Batch089 16
+MathProofs.Sheehan.EightCutCensus.Twelve.Batch090 17
+MathProofs.Sheehan.EightCutCensus.Twelve.Batch091 16
+MathProofs.Sheehan.EightCutCensus.Twelve.Batch092 16
+MathProofs.Sheehan.EightCutCensus.Twelve.Batch093 18
+MathProofs.Sheehan.EightCutCensus.Twelve.Batch094 17
+MathProofs.Sheehan.EightCutCensus.Twelve.Batch095 16
+MathProofs.Sheehan.EightCutCensus.Twelve.Batch096 17
+MathProofs.Sheehan.EightCutCensus.Twelve.Batch097 17
+MathProofs.Sheehan.EightCutCensus.Twelve.Batch098 17
+MathProofs.Sheehan.EightCutCensus.Twelve.Batch099 16
+MathProofs.Sheehan.EightCutCensus.Twelve.Batch100 16
+MathProofs.Sheehan.EightCutCensus.Twelve.Batch101 16
+MathProofs.Sheehan.EightCutCensus.Twelve.Batch102 16
+MathProofs.Sheehan.EightCutCensus.Twelve.Batch103 12
+MathProofs.Sheehan.EightCutCensus.Twelve.Batch104 18
+MathProofs.Sheehan.EightCutCensus.Twelve.Batch105 17
+MathProofs.Sheehan.EightCutCensus.Twelve.Batch106 17
+MathProofs.Sheehan.EightCutCensus.Twelve.Batch107 21
+MathProofs.Sheehan.EightCutCensus.Twelve.Batch108 19
+MathProofs.Sheehan.EightCutCensus.Twelve.Batch109 19
+MathProofs.Sheehan.EightCutCensus.Twelve.Batch110 16
+MathProofs.Sheehan.EightCutCensus.Twelve.Batch111 17
+MathProofs.Sheehan.EightCutCensus.Twelve.Batch112 16
+MathProofs.Sheehan.EightCutCensus.Twelve.Batch113 17
+MathProofs.Sheehan.EightCutCensus.Twelve.Batch114 16
+MathProofs.Sheehan.EightCutCensus.Twelve.Batch115 17
+MathProofs.Sheehan.EightCutCensus.Twelve.Batch116 16
+MathProofs.Sheehan.EightCutCensus.Twelve.Batch117 16
+MathProofs.Sheehan.EightCutCensus.Twelve.Batch118 16
+MathProofs.Sheehan.EightCutCensus.Twelve.Batch119 16
+MathProofs.Sheehan.EightCutCensus.Twelve.Batch120 16
+MathProofs.Sheehan.EightCutCensus.Twelve.Batch121 21
+MathProofs.Sheehan.EightCutCensus.Twelve.Batch122 26
+MathProofs.Sheehan.EightCutCensus.Twelve.Batch123 26
+MathProofs.Sheehan.EightCutCensus.Twelve.Batch124 26
+MathProofs.Sheehan.EightCutCensus.Twelve.Batch125 26
+MathProofs.Sheehan.EightCutCensus.Twelve.Batch126 12
+MathProofs.Sheehan.EightCutCensus.Order12 3
 MathProofs.Sheehan.EightCutCensus.Result 3
 MathProofs.Sheehan.VertexConnectivity 12
 MathProofs.Sheehan.WeakConnectivity 35
@@ -403,7 +727,7 @@ MathProofs.Sheehan 0
 Mathproofs.Combinatorics.SheehanOddGuardModule 7
 Mathproofs.Combinatorics.SheehanBothFixedMatchings 25
 Mathproofs.Combinatorics.SheehanFixtureConnectivity 23
-MODULES=95 DECLARATIONS=13193 NONSTANDARD=0
+MODULES=250 DECLARATIONS=16025 NONSTANDARD=0
 ```
 
 ### Scope, integrity and paper checks
@@ -418,9 +742,9 @@ fi
 git_no_hooks diff --quiet 7d980fd74 HEAD -- research/reports/2026-11-29-sheehan-three-cut \
   research/reports/sheehan-bicirc-switch-radius research/reports/sheehan-six-cut \
   lean/Mathproofs/Combinatorics/{SheehanOddGuardModule,SheehanBothFixedMatchings}.lean
-git_no_hooks diff --quiet e6c4eef63cf25fbe2fa264a1c602a16315e0995c HEAD -- lean/MathProofs/Sheehan lean/MathProofs/Sheehan.lean lean/SheehanAudit.lean 'lean/Mathproofs/Combinatorics/Sheehan*.lean' lean/lean-toolchain lean/lakefile.lean lean/lake-manifest.json
-git_no_hooks diff --quiet 500cbf9b10a135505591f1e833d7e154ec307b59 HEAD -- preprints/sheehan-hamilton-switching-cuts/paper.{tex,pdf}
-git_no_hooks diff --check 1b5b27b92b65a74729239bc75202a4b1fa0a23c7 HEAD -- lean CONTENTS.md preprints/sheehan-hamilton-switching-cuts VERIFY-149.md
+git_no_hooks diff --quiet d2c4e335c5cb7aaeb5fa05dd733afc9d1d5112b4 HEAD -- lean/MathProofs/Sheehan lean/MathProofs/Sheehan.lean lean/SheehanAudit.lean 'lean/Mathproofs/Combinatorics/Sheehan*.lean' lean/lean-toolchain lean/lakefile.lean lean/lake-manifest.json
+git_no_hooks diff --quiet f79c90d1ba8ab2408a29194c3a49c20a96e96cd4 HEAD -- preprints/sheehan-hamilton-switching-cuts/paper.{tex,pdf}
+git_no_hooks diff --check da5b02b57332d8bb6ef0ba17f49e68acb5c378a1 HEAD -- lean CONTENTS.md preprints/sheehan-hamilton-switching-cuts VERIFY-149.md
 ```
 
 The token scan returned 1 (no matches), including comments. The original dossier and two original modules were byte-for-byte unchanged (diff exit 0). Scoped whitespace checks returned 0. The full branch comparison returned 2 from whitespace in 33 inherited research files, all in the unchanged paths above.
@@ -441,7 +765,7 @@ cmp "$S/tex/paper.pdf" "$P/paper.pdf"
 pdfinfo "$P/paper.pdf"
 pdffonts "$P/paper.pdf"
 pdftotext -layout "$P/paper.pdf" "$S/tex/paper.txt"
-pdftoppm -scale-to 430 -png "$P/paper.pdf" "$S/tex/last"
+pdftoppm -scale-to 700 -png "$P/paper.pdf" "$S/tex/last"
 sha256sum "$P/paper.tex" "$P/paper.pdf"
 python3 - "$P/paper.tex" > "$S/PaperNames.lean" <<'PY'
 import re, sys
@@ -456,9 +780,9 @@ guard_disk
 flock -u 9
 ```
 
-The PDF was built twice in separate directories, each with three successful passes. Comparison, metadata, text extraction, rasterization and hash checks exited 0. Both results matched the checked-in PDF. The eleven pages have 18 embedded Type 1 fonts. The final pass had twelve underfull boxes, no overfull boxes or unresolved references. The Lean name check exited 0 for 143 distinct declarations in 152 references.
+I built the PDF twice in separate directories with three successful passes in each. Comparison, metadata, text extraction, rasterization and hash checks exited 0. Both results matched the checked-in PDF. The 12 pages use 18 embedded Type 1 fonts. The final pass reported 12 underfull boxes, no overfull boxes and no unresolved references. Lean checked all 150 distinct names from 159 references in the paper with exit 0.
 
 ```text
-f61840a3cda2330d8f3de35a6a88ffc5372a5c761e4a70ef4f70d125972466cc  preprints/sheehan-hamilton-switching-cuts/paper.tex
-f46e0be847fecd41dfd72cba22d798a4283fac72e3700b4a37b6028cce17024e  preprints/sheehan-hamilton-switching-cuts/paper.pdf
+fd5431f3189c41a4d7eaf9fc1873ad9a1bd169703bc41e18f72660faca2bd2fd  preprints/sheehan-hamilton-switching-cuts/paper.tex
+7786ace4c213e644203e169208af47f9f2a130bfc651cd4473891569f6937bc4  preprints/sheehan-hamilton-switching-cuts/paper.pdf
 ```
