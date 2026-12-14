@@ -1,0 +1,4 @@
+3x3 gamma=2 count=2 lemma5viol=0
+5x5 gamma=3 count=6 lemma5viol=0
+7x7 gamma=4 count=22 lemma5viol=0
+9x9 gamma=5 count=90 lemma5viol=0  (same program, run 2026-12-06, 55 s)

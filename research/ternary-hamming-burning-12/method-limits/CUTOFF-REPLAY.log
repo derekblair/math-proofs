@@ -1,0 +1,4 @@
+residue 0 successes [3, 6, 9] first later margin -19926
+residue 1 successes [4, 7, 10, 13, 16, 19, 22, 25] first later margin -981304993588
+residue 2 successes [5, 8, 11, 14, 17] first later margin -164430363
+PASS exact finite cutoff and monotone comparison polynomials
