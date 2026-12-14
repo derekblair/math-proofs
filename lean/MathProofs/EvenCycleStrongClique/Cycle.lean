@@ -14,7 +14,7 @@ private theorem next_edge (n : ℕ) [NeZero n] (hn : 2 < n) (i : Fin n) :
   exact SimpleGraph.cycleGraph_adj.mpr (Or.inr
     (sub_eq_iff_eq_add.mpr (by simp [add_comm])))
 
-/-- A one - chord graph cannot contain a cycle of length 2k if after removing
+/-- A one-chord graph cannot contain a cycle of length 2k if after removing
 vertices with unique neighbors, one partition class has at most k−1 members.
 Only one exceptional pair is allowed outside that class in the core. -/
 theorem free_of_one_chord {V : Type*} [Fintype V] [DecidableEq V]

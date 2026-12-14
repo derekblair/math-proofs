@@ -1,0 +1,146 @@
+% Plain pdfTeX, with the diagram drawn directly in the page content.
+\pdfoutput=1
+\pdfinfoomitdate=1
+\pdftrailerid{}
+\pdfsuppressptexinfo=15
+\pdfpagewidth=8.5in \pdfpageheight=11in
+\pdfinfo{/Title (One chord defeats the even-cycle strong-clique bound)
+ /Subject (Counterexamples to Conjecture 7 at maximum degree 2k-2)}
+\hsize=6.05in \vsize=8.6in \hoffset=.225in \voffset=.16in
+\font\titlefont=cmbx12 scaled \magstep2
+\font\secfont=cmssbx10 scaled \magstep1
+\font\label=cmssbx10 at 9pt
+\font\meta=cmss10 at 9pt
+\font\code=cmtt9
+\baselineskip=14.6pt \parindent=14pt \parskip=3pt
+\abovedisplayskip=7pt plus2pt minus2pt
+\belowdisplayskip=7pt plus2pt minus2pt
+\tolerance=1500 \emergencystretch=1em
+\def\navy{\pdfliteral{0.07 0.19 0.30 rg 0.07 0.19 0.30 RG}}
+\def\teal{\pdfliteral{0.00 0.38 0.36 rg 0.00 0.38 0.36 RG}}
+\def\black{\pdfliteral{0 g 0 G}}
+\headline={\ifnum\pageno=1\hfil\else
+  \teal\label GRAPH THEORY\hfil\meta Strong cliques and forbidden cycles\black\fi}
+\footline={\navy\meta One-chord counterexamples\hfil December 2026\qquad
+  \label\folio\black}
+\def\head#1{\par\vskip5pt\noindent\navy{\bf #1.}\black\enspace}
+\def\finish#1{\par\vfill\noindent\teal\vrule width 2pt\hskip 7pt
+  \vbox{\hsize=5.8in\noindent\meta Lean\quad\black\code #1}\black\eject}
+\def\cl{\omega'_2}
+\def\here#1#2#3{\rlap{\kern#1bp\raise#2bp\hbox to0pt{\hss#3\hss}}}
+
+\noindent\teal{\label GRAPH THEORY}\quad\meta Extremal combinatorics\black\rm
+\vskip15pt
+\noindent\navy{\titlefont One chord defeats the even-cycle}\par
+\vskip4pt
+\noindent{\titlefont strong-clique bound}\black
+\vskip12pt\hrule height .6pt\vskip9pt
+
+\noindent
+A {\it strong clique} in a simple graph $G$ is a collection of edges
+at pairwise distance at most two in the line graph of $G$. Equivalently,
+each pair shares a vertex or has an edge joining their endpoints.
+Write $\cl(G)$ for the largest size of such a collection.
+
+\head{The proposed bound}
+Conjecture 7 of Cames van Batenburg, Kang and Pirot [1] proposes that
+a graph of maximum degree $d$ containing no simple cycle of length $2k$
+satisfies
+$$\cl(G)\le (2k-1)(d-k+1).$$
+The authors give an example attaining this expression from $d=2k-2$
+onward. At that first degree their example is the complete graph on
+$2k-1$ vertices. The following construction beats it for every $k\ge3$.
+
+\head{Theorem}
+For each integer $k\ge3$ and $d=2k-2$, there exists a $C_{2k}$-free
+simple graph $G$ of maximum degree exactly $d$ with
+$$\cl(G)=|E(G)|=kd-1=(2k-1)(d-k+1)+(k-2).$$
+
+\head{Construction}
+More generally let $d\ge k$. Begin with a complete bipartite graph
+with sides $A$ of size $d$ and $B$ of size $k-1$. Choose two distinct
+vertices $u,v\in A$ and add the chord $uv$. Give each of $u$ and $v$
+exactly $d-k$ new neighbors of degree one. The chord joins the two
+groups of pendant edges. At the same time it is the only core edge
+avoiding the small side $B$.
+
+\vskip13pt
+\noindent\hbox to\hsize{%
+\vbox{\hbox to224bp{\vrule width0pt height112bp
+\pdfliteral{q
+  0.32 0.43 0.54 RG 1 w 1 J
+  68 87 m 22 37 l 68 87 m 82 37 l 68 87 m 142 37 l 68 87 m 202 37 l
+  156 87 m 22 37 l 156 87 m 82 37 l 156 87 m 142 37 l 156 87 m 202 37 l S
+  0.00 0.44 0.40 RG 2.4 w
+  65 7 m 82 37 l 142 37 l 159 7 l S
+  0.07 0.19 0.30 RG 8 w
+  68 87 m 68.01 87 l 156 87 m 156.01 87 l
+  22 37 m 22.01 37 l 82 37 m 82.01 37 l
+  142 37 m 142.01 37 l 202 37 m 202.01 37 l S
+  0.00 0.44 0.40 RG 7 w 65 7 m 65.01 7 l 159 7 m 159.01 7 l S
+  Q}%
+\here{68}{97}{$b_1$}\here{156}{97}{$b_2$}%
+\here{22}{22}{$a_1$}\here{89}{22}{$u$}\here{135}{22}{$v$}\here{202}{22}{$a_2$}%
+\hfil}}\hfil
+\vbox to112bp{\hsize=2.55in\vfil
+\noindent\teal{\label THE SMALLEST CASE}\black\par
+\noindent For $k=3$ and $d=4$, the eight base edges, one chord
+and two pendant edges give a strong clique of size eleven.
+The proposed bound is ten. Only the marked dots represent vertices.
+\par\vfil}}
+\finish{OneChordFamily.boundary\_counterexample}
+
+\noindent\navy{\secfont Proof and degree comparison}\black
+\par\vskip4pt\hrule height.45pt\vskip8pt
+
+\head{Maximum degree}
+Each vertex of $B$ has all $d$ vertices of $A$ as neighbors.
+At each hub the degree is $(k-1)+1+(d-k)=d$. The other vertices of
+$A$ have degree $k-1$, and every pendant vertex has degree one.
+
+\head{Exclusion of the cycle}
+Suppose a simple cycle of length $2k$ exists. A leaf cannot occur on
+it, since the cycle requires two distinct neighbors there. At most
+$k-1$ cycle vertices belong to $B$. Together they account for at most
+$2(k-1)$ cycle edges. At least two distinct cycle edges therefore have
+both ends in $A$. There is only one such edge, $uv$. This contradiction
+also rules out cycles with additional chords in the host graph.
+
+\head{One strong clique}
+Every edge has an endpoint in $A$. Any base edge has an endpoint in
+$B$, adjacent to that $A$ endpoint of any other edge. The remaining
+edges consist of the chord and the pendants. The chord meets each
+pendant edge. Pendants at the same hub meet, and those at distinct
+hubs are joined by the chord. Thus the whole edge set is a strong clique.
+
+\head{Exact excess}
+Counting the base edges, the chord and the leaves gives
+$$\eqalign{
+ m=|E(G)|&=d(k-1)+1+2(d-k)=(k+1)d-2k+1,\cr
+ m-(2k-1)(d-k+1)&=(k-2)(2k-1-d).\cr}$$
+At $d=2k-2$ this gives $m=kd-1$ and the positive excess $k-2$,
+proving the theorem. For this same family the excess vanishes at
+$d=2k-1$ and becomes negative for $d\ge2k$.
+
+\vskip9pt
+\centerline{\vbox{\halign{\hfil#\quad&\hfil#\quad&\hfil#\quad&\hfil#\quad&\hfil#\cr
+\label Forbidden cycle&\label Degree&\label Strong edges&\label Proposed cap&\label Excess\cr
+\noalign{\vskip3pt\hrule\vskip3pt}
+$C_6$&4&11&10&1\cr
+$C_8$&6&23&21&2\cr
+$C_{10}$&8&39&36&3\cr
+$C_{12}$&10&59&55&4\cr
+$C_{14}$&12&83&78&5\cr}}}
+
+\head{Scope}
+The conclusion concerns Conjecture 7 as printed. The graph contains
+triangles. A restriction to bipartite graphs or to $d\ge2k-1$ is a
+different question. No assertion of global optimality or priority is needed.
+
+\par\vskip9pt\hrule\vskip6pt
+\noindent{\meta [1] W. Cames van Batenburg, R. J. Kang and F. Pirot.
+Strong cliques and forbidden cycles.}\par
+\noindent{\meta Conjecture 7, Section 1 (2019).}\quad
+{\code https://arxiv.org/abs/1903.06087}
+\finish{OneChordCycle.free\_of\_one\_chord\quad OneChordFamily.comparison}
+\bye

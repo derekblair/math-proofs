@@ -27,7 +27,7 @@ theorem strong (k : ℕ) (hd : 2 ≤ d) :
   rintro ⟨a, b⟩ hab ⟨c, e⟩ hce
   have l : (graph k d hd).Adj a b := SimpleGraph.mem_edgeFinset.mp hab
   have r : (graph k d hd).Adj c e := SimpleGraph.mem_edgeFinset.mp hce
-  rcases all_edges_strong hd l r with h|h|h|h|h|h|h|h
+  rcases all_edges_strong hd l r with h | h | h | h | h | h | h | h
   · exact ⟨a, c, Sym2.mem_mk_left _ _, Sym2.mem_mk_left _ _, .inl h⟩
   · exact ⟨a, e, Sym2.mem_mk_left _ _, Sym2.mem_mk_right _ _, .inl h⟩
   · exact ⟨b, c, Sym2.mem_mk_right _ _, Sym2.mem_mk_left _ _, .inl h⟩
@@ -83,6 +83,7 @@ theorem boundary_counterexample (k : ℕ) (hk : 3 ≤ k) :
   refine ⟨h₁, h₂, ?_⟩
   rw [h₂]
   exact Nat.lt_add_of_pos_right (by omega)
+
 /-- Comparison in the natural numbers, written additively to avoid truncated differences.
 The excess of the construction over the target is (k−2)(2k−1−d) in integers. -/
 theorem comparison (hk : 3 ≤ k) (hkd : k ≤ d) :
@@ -108,7 +109,7 @@ theorem below_target (hk : 3 ≤ k) (hd : 2 * k ≤ d) :
     Nat.mul_lt_mul_of_pos_left (by omega) (by omega)
   omega
 
-/-- The ten - cycle example uses eight vertices on the large side, four on the
+/-- The ten-cycle example uses eight vertices on the large side, four on the
 small side, and three private leaves at each hub. -/
 abbrev witness10 := graph 5 8 (by decide)
 
