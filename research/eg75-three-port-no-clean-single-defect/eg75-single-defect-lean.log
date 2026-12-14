@@ -1,0 +1,6 @@
+Source SHA-256 027b3da3a762054af9f1c221a1aaf420bdd17dbbf46dc1e20d97bc7a8ee0455c
+Read-only run with official Lean --stdin; exit 0.
+Lean (version 4.34.1, x86_64-unknown-linux-gnu, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)
+'EG75SingleDefect.coordinate_constant' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EG75SingleDefect.exterior_pair_rigidity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EG75SingleDefect.single_defect_port_contradiction' depends on axioms: [propext, Quot.sound]

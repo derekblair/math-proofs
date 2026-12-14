@@ -1,0 +1,17 @@
+{
+ "L_drop_hC8": {
+  "rc": 1,
+  "expect": "FAIL",
+  "verdict": "REJECTED"
+ },
+ "M_drop_hmax": {
+  "rc": 1,
+  "expect": "FAIL",
+  "verdict": "REJECTED"
+ },
+ "N_drop_hCdist": {
+  "rc": 1,
+  "expect": "FAIL",
+  "verdict": "REJECTED"
+ }
+}

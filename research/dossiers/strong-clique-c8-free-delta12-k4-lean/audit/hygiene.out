@@ -1,0 +1,33 @@
+# V3 hygiene 2026-11-30 18:58 PST
+\bsorry\b: 0
+\badmit\b: 0
+native_decide: 0
+^\s*axiom\b: 0
+\bunsafe\b: 0
+implemented_by: 0
+@\[extern: 0
+decide +kernel: 0
+Lean.ofReduceBool: 0
+debug.skipKernelTC: 0
+set_option lines:
+  src/K4D12/L7AH_02.lean:18:set_option linter.unusedVariables false
+  src/K4D12/L7AH_07.lean:18:set_option linter.unusedVariables false
+  src/K4D12/L7P6_00.lean:18:set_option linter.unusedVariables false
+  src/K4D12/L7P6_02.lean:18:set_option linter.unusedVariables false
+  src/K4D12/L7P6_05.lean:18:set_option linter.unusedVariables false
+  src/K4D12/L7AH_06.lean:18:set_option linter.unusedVariables false
+  src/K4D12/L7AH_00.lean:18:set_option linter.unusedVariables false
+  src/K4D12/L7P6.lean:25:set_option linter.unusedVariables false
+  src/K4D12/L7P6_01.lean:18:set_option linter.unusedVariables false
+  src/K4D12/L7P6_07.lean:18:set_option linter.unusedVariables false
+  src/K4D12/L7AH.lean:25:set_option linter.unusedVariables false
+  src/K4D12/L7AH_01.lean:18:set_option linter.unusedVariables false
+  src/K4D12/L7P6_06.lean:18:set_option linter.unusedVariables false
+  src/K4D12/L7AH_05.lean:18:set_option linter.unusedVariables false
+  src/K4D12/L7P6_04.lean:18:set_option linter.unusedVariables false
+  src/K4D12/Cell43.lean:18:set_option linter.unusedTactic false
+  src/K4D12/Cell43.lean:19:set_option linter.unreachableTactic false
+  src/K4D12/Cell43.lean:23:set_option linter.unusedSectionVars false
+  src/K4D12/L7AH_04.lean:18:set_option linter.unusedVariables false
+  src/K4D12/L7P6_03.lean:18:set_option linter.unusedVariables false
+  src/K4D12/L7AH_03.lean:18:set_option linter.unusedVariables false

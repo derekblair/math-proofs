@@ -1,0 +1,18 @@
+audit-sizes.py: OK
+fieldpaired.py: OK
+sharp-fast.py: OK
+local-capped.js: OK
+fixed-inputs.json: OK
+repairs.json: OK
+field.log: OK
+halo.log: OK
+sizes.log: OK
+visible.log: OK
+PROOF.md: OK
+replay.sh: OK
+1 {"total":1,"E41":1,"baseMasks":256,"chordMasks":256,"degreeChecks":3987,"survivors":1573,"sat":256,"recursion":378845}
+full visible-field profiles 1573 323 Counter({8: 185, 7: 99, 9: 39})
+halo options 323 retained 309 ranges (329, 835) (620, 1065)
+exact connected roster 309 choice columns min/max 329 620 integer rows min/max 835 1066 halo digest b1a3ed3b7ec690ac1fd414d361cee585ba4713590e8753d4049bf7ed98f2e5a3
+visible local SHA c3a804f60bd7077d64fcb7d65850167481a337cdaa23fbb51c1ea60dea50255f full-field SHA 56935ac5c9a20cda826d18d736c1380879fc382379e874c8903fbbbbfad4dc0b
+dropped profiles [(10, 'EMPTY-DOMAIN'), (49, 'EMPTY-DOMAIN'), (76, 'EMPTY-DOMAIN'), (81, 'EMPTY-DOMAIN'), (108, 'EMPTY-DOMAIN'), (135, 'EMPTY-DOMAIN'), (143, 'EMPTY-DOMAIN'), (149, 'EMPTY-DOMAIN'), (159, 'EMPTY-DOMAIN'), (160, 'EMPTY-DOMAIN'), (198, 'EMPTY-DOMAIN'), (233, 'EMPTY-DOMAIN'), (295, 'EMPTY-DOMAIN'), (308, 'EMPTY-DOMAIN')] reason counts [('EMPTY-DOMAIN', 14)]

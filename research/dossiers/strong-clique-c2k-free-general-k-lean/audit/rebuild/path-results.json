@@ -1,0 +1,805 @@
+{
+  "checked_utc": "2026-12-05T03:59:38.404374+00:00",
+  "records": [
+    {
+      "source": "README.md",
+      "line": 3,
+      "citation": "[PROVED IN LEAN, UNCONDITIONAL]",
+      "kind": "code, declaration, namespace, option, or session identifier"
+    },
+    {
+      "source": "README.md",
+      "line": 4,
+      "citation": "0df444a3",
+      "kind": "code, declaration, namespace, option, or session identifier"
+    },
+    {
+      "source": "README.md",
+      "line": 5,
+      "citation": "sorry",
+      "kind": "code, declaration, namespace, option, or session identifier"
+    },
+    {
+      "source": "README.md",
+      "line": 5,
+      "citation": "native_decide",
+      "kind": "code, declaration, namespace, option, or session identifier"
+    },
+    {
+      "source": "README.md",
+      "line": 13,
+      "citation": "KGen.CCKP43M.*",
+      "kind": "code, declaration, namespace, option, or session identifier"
+    },
+    {
+      "source": "README.md",
+      "line": 13,
+      "citation": "KGen.TutteBerge*",
+      "kind": "code, declaration, namespace, option, or session identifier"
+    },
+    {
+      "source": "README.md",
+      "line": 13,
+      "citation": "KGen.Defs",
+      "kind": "code, declaration, namespace, option, or session identifier"
+    },
+    {
+      "source": "README.md",
+      "line": 15,
+      "citation": "audit/PORT_DIFF_LOG.md",
+      "kind": "file",
+      "target": "audit/PORT_DIFF_LOG.md",
+      "exists": true
+    },
+    {
+      "source": "README.md",
+      "line": 16,
+      "citation": "tools/check_port_diff.py",
+      "kind": "file",
+      "target": "tools/check_port_diff.py",
+      "exists": true
+    },
+    {
+      "source": "README.md",
+      "line": 20,
+      "citation": "KGen",
+      "kind": "code, declaration, namespace, option, or session identifier"
+    },
+    {
+      "source": "README.md",
+      "line": 20,
+      "citation": "audit/VERIFY_KG.md",
+      "kind": "file",
+      "target": "audit/VERIFY_KG.md",
+      "exists": true
+    },
+    {
+      "source": "README.md",
+      "line": 22,
+      "citation": "c2kfree_strongClique_le",
+      "kind": "code, declaration, namespace, option, or session identifier"
+    },
+    {
+      "source": "README.md",
+      "line": 22,
+      "citation": "lean/KGen/Main.lean",
+      "kind": "file",
+      "target": "lean/KGen/Main.lean",
+      "exists": true
+    },
+    {
+      "source": "README.md",
+      "line": 23,
+      "citation": "V",
+      "kind": "code, declaration, namespace, option, or session identifier"
+    },
+    {
+      "source": "README.md",
+      "line": 23,
+      "citation": "Fintype",
+      "kind": "code, declaration, namespace, option, or session identifier"
+    },
+    {
+      "source": "README.md",
+      "line": 23,
+      "citation": "G : SimpleGraph V",
+      "kind": "code, declaration, namespace, option, or session identifier"
+    },
+    {
+      "source": "README.md",
+      "line": 23,
+      "citation": "[DecidableRel G.Adj]",
+      "kind": "code, declaration, namespace, option, or session identifier"
+    },
+    {
+      "source": "README.md",
+      "line": 24,
+      "citation": "3 \u2264 k",
+      "kind": "code, declaration, namespace, option, or session identifier"
+    },
+    {
+      "source": "README.md",
+      "line": 24,
+      "citation": "5 * k - 2 \u2264 \u0394",
+      "kind": "code, declaration, namespace, option, or session identifier"
+    },
+    {
+      "source": "README.md",
+      "line": 24,
+      "citation": "G.maxDegree \u2264 \u0394",
+      "kind": "code, declaration, namespace, option, or session identifier"
+    },
+    {
+      "source": "README.md",
+      "line": 25,
+      "citation": "\u00ac \u2203 u (p : G.Walk u u), p.IsCycle \u2227 p.length = 2 * k",
+      "kind": "code, declaration, namespace, option, or session identifier"
+    },
+    {
+      "source": "README.md",
+      "line": 27,
+      "citation": "C : Finset (Sym2 V)",
+      "kind": "code, declaration, namespace, option, or session identifier"
+    },
+    {
+      "source": "README.md",
+      "line": 27,
+      "citation": "e \u2208 C",
+      "kind": "code, declaration, namespace, option, or session identifier"
+    },
+    {
+      "source": "README.md",
+      "line": 27,
+      "citation": "G",
+      "kind": "code, declaration, namespace, option, or session identifier"
+    },
+    {
+      "source": "README.md",
+      "line": 27,
+      "citation": "C",
+      "kind": "code, declaration, namespace, option, or session identifier"
+    },
+    {
+      "source": "README.md",
+      "line": 27,
+      "citation": "G.lineGraph.edist \u2264 2",
+      "kind": "code, declaration, namespace, option, or session identifier"
+    },
+    {
+      "source": "README.md",
+      "line": 28,
+      "citation": "C",
+      "kind": "code, declaration, namespace, option, or session identifier"
+    },
+    {
+      "source": "README.md",
+      "line": 30,
+      "citation": "C.card \u2264 (2 * k - 1) * (\u0394 - k + 1)",
+      "kind": "code, declaration, namespace, option, or session identifier"
+    },
+    {
+      "source": "README.md",
+      "line": 30,
+      "citation": "_maxDegree",
+      "kind": "code, declaration, namespace, option, or session identifier"
+    },
+    {
+      "source": "README.md",
+      "line": 30,
+      "citation": "G.maxDegree",
+      "kind": "code, declaration, namespace, option, or session identifier"
+    },
+    {
+      "source": "README.md",
+      "line": 30,
+      "citation": "_fin",
+      "kind": "code, declaration, namespace, option, or session identifier"
+    },
+    {
+      "source": "README.md",
+      "line": 30,
+      "citation": "V = Fin N",
+      "kind": "code, declaration, namespace, option, or session identifier"
+    },
+    {
+      "source": "README.md",
+      "line": 32,
+      "citation": "hairyKDelta_sharp",
+      "kind": "code, declaration, namespace, option, or session identifier"
+    },
+    {
+      "source": "README.md",
+      "line": 34,
+      "citation": "hairyKDelta_attains_theoremA1",
+      "kind": "code, declaration, namespace, option, or session identifier"
+    },
+    {
+      "source": "README.md",
+      "line": 36,
+      "citation": "c2kfree_strongClique_stability",
+      "kind": "code, declaration, namespace, option, or session identifier"
+    },
+    {
+      "source": "README.md",
+      "line": 36,
+      "citation": "[DecidableEq V]",
+      "kind": "code, declaration, namespace, option, or session identifier"
+    },
+    {
+      "source": "README.md",
+      "line": 37,
+      "citation": "|C| \u2265 (2k \u2212 2)\u0394 \u2212 (2k \u2212 1)(k \u2212 1) + 5k \u2212 1",
+      "kind": "code, declaration, namespace, option, or session identifier"
+    },
+    {
+      "source": "README.md",
+      "line": 41,
+      "citation": "c2kfree_strongClique_unique_extremal",
+      "kind": "code, declaration, namespace, option, or session identifier"
+    },
+    {
+      "source": "README.md",
+      "line": 41,
+      "citation": "|C| = (2k \u2212 1)(\u0394 \u2212 k + 1)",
+      "kind": "code, declaration, namespace, option, or session identifier"
+    },
+    {
+      "source": "README.md",
+      "line": 42,
+      "citation": "(SimpleGraph.fromEdgeSet C).induce",
+      "kind": "code, declaration, namespace, option, or session identifier"
+    },
+    {
+      "source": "README.md",
+      "line": 43,
+      "citation": "\u2243g",
+      "kind": "code, declaration, namespace, option, or session identifier"
+    },
+    {
+      "source": "README.md",
+      "line": 45,
+      "citation": "boundary_k3_d13",
+      "kind": "code, declaration, namespace, option, or session identifier"
+    },
+    {
+      "source": "README.md",
+      "line": 45,
+      "citation": "boundary_k4_d18",
+      "kind": "code, declaration, namespace, option, or session identifier"
+    },
+    {
+      "source": "README.md",
+      "line": 47,
+      "citation": "empty_graph_nonvacuity",
+      "kind": "code, declaration, namespace, option, or session identifier"
+    },
+    {
+      "source": "README.md",
+      "line": 48,
+      "citation": "lean/audit/AuditTypes.lean",
+      "kind": "file",
+      "target": "lean/audit/AuditTypes.lean",
+      "exists": true
+    },
+    {
+      "source": "README.md",
+      "line": 48,
+      "citation": "open Classical",
+      "kind": "code, declaration, namespace, option, or session identifier"
+    },
+    {
+      "source": "README.md",
+      "line": 65,
+      "citation": "proof/PROOF_A1.md",
+      "kind": "file",
+      "target": "proof/PROOF_A1.md",
+      "exists": false
+    },
+    {
+      "source": "README.md",
+      "line": 70,
+      "citation": "LargeD_Step3",
+      "kind": "code, declaration, namespace, option, or session identifier"
+    },
+    {
+      "source": "README.md",
+      "line": 75,
+      "citation": "HamAvg",
+      "kind": "code, declaration, namespace, option, or session identifier"
+    },
+    {
+      "source": "README.md",
+      "line": 75,
+      "citation": "CycleInterp_*",
+      "kind": "code, declaration, namespace, option, or session identifier"
+    },
+    {
+      "source": "README.md",
+      "line": 75,
+      "citation": "SmallD_Closure",
+      "kind": "code, declaration, namespace, option, or session identifier"
+    },
+    {
+      "source": "README.md",
+      "line": 77,
+      "citation": "SmallD_T0Bounds",
+      "kind": "code, declaration, namespace, option, or session identifier"
+    },
+    {
+      "source": "README.md",
+      "line": 77,
+      "citation": "SmallD_Forest",
+      "kind": "code, declaration, namespace, option, or session identifier"
+    },
+    {
+      "source": "README.md",
+      "line": 77,
+      "citation": "SmallD_PermLift",
+      "kind": "code, declaration, namespace, option, or session identifier"
+    },
+    {
+      "source": "README.md",
+      "line": 77,
+      "citation": "SmallD_Refute",
+      "kind": "code, declaration, namespace, option, or session identifier"
+    },
+    {
+      "source": "README.md",
+      "line": 78,
+      "citation": "Step5Bipartite",
+      "kind": "code, declaration, namespace, option, or session identifier"
+    },
+    {
+      "source": "README.md",
+      "line": 80,
+      "citation": "audit/VERIFY_KG.md",
+      "kind": "file",
+      "target": "audit/VERIFY_KG.md",
+      "exists": true
+    },
+    {
+      "source": "README.md",
+      "line": 81,
+      "citation": "PROOF_A1.md",
+      "kind": "basename reference",
+      "target": "proof/PROOF_A1.md",
+      "exists": false
+    },
+    {
+      "source": "README.md",
+      "line": 82,
+      "citation": "proof/CRITIQUE_KG.md",
+      "kind": "file",
+      "target": "proof/CRITIQUE_KG.md",
+      "exists": false
+    },
+    {
+      "source": "README.md",
+      "line": 87,
+      "citation": "proof/",
+      "kind": "directory",
+      "target": "proof/",
+      "exists": false
+    },
+    {
+      "source": "README.md",
+      "line": 88,
+      "citation": "audit/VERIFY_KG.md",
+      "kind": "file",
+      "target": "audit/VERIFY_KG.md",
+      "exists": true
+    },
+    {
+      "source": "README.md",
+      "line": 89,
+      "citation": "neon-review-mp-pr220-20261130",
+      "kind": "code, declaration, namespace, option, or session identifier"
+    },
+    {
+      "source": "README.md",
+      "line": 91,
+      "citation": "audit/BUILD_REPORT.md",
+      "kind": "file",
+      "target": "audit/BUILD_REPORT.md",
+      "exists": true
+    },
+    {
+      "source": "README.md",
+      "line": 91,
+      "citation": "audit/BUILD_PROGRESS.md",
+      "kind": "file",
+      "target": "audit/BUILD_PROGRESS.md",
+      "exists": true
+    },
+    {
+      "source": "README.md",
+      "line": 91,
+      "citation": "lean/axioms.out",
+      "kind": "file",
+      "target": "lean/axioms.out",
+      "exists": true
+    },
+    {
+      "source": "README.md",
+      "line": 92,
+      "citation": "audit/vmhwm_submitter_rebuild.tsv",
+      "kind": "file",
+      "target": "audit/vmhwm_submitter_rebuild.tsv",
+      "exists": true
+    },
+    {
+      "source": "README.md",
+      "line": 92,
+      "citation": "fix-mp-pr220",
+      "kind": "code, declaration, namespace, option, or session identifier"
+    },
+    {
+      "source": "README.md",
+      "line": 96,
+      "citation": "proof/KGEN.md",
+      "kind": "file",
+      "target": "proof/KGEN.md",
+      "exists": false
+    },
+    {
+      "source": "README.md",
+      "line": 98,
+      "citation": "proof/PROOF_A1.md",
+      "kind": "file",
+      "target": "proof/PROOF_A1.md",
+      "exists": false
+    },
+    {
+      "source": "README.md",
+      "line": 98,
+      "citation": "proof/PLAN_KG.md",
+      "kind": "file",
+      "target": "proof/PLAN_KG.md",
+      "exists": false
+    },
+    {
+      "source": "README.md",
+      "line": 99,
+      "citation": "proof/CRITIQUE_KG.md",
+      "kind": "file",
+      "target": "proof/CRITIQUE_KG.md",
+      "exists": false
+    },
+    {
+      "source": "README.md",
+      "line": 101,
+      "citation": "proof/PLAN_KG_ERRATA.md",
+      "kind": "file",
+      "target": "proof/PLAN_KG_ERRATA.md",
+      "exists": false
+    },
+    {
+      "source": "README.md",
+      "line": 102,
+      "citation": "audit/BUILD_REPORT.md",
+      "kind": "file",
+      "target": "audit/BUILD_REPORT.md",
+      "exists": true
+    },
+    {
+      "source": "README.md",
+      "line": 102,
+      "citation": "audit/BUILD_PROGRESS.md",
+      "kind": "file",
+      "target": "audit/BUILD_PROGRESS.md",
+      "exists": true
+    },
+    {
+      "source": "README.md",
+      "line": 104,
+      "citation": ".olean",
+      "kind": "filename extension"
+    },
+    {
+      "source": "README.md",
+      "line": 108,
+      "citation": "audit/VERIFY_KG.md",
+      "kind": "file",
+      "target": "audit/VERIFY_KG.md",
+      "exists": true
+    },
+    {
+      "source": "README.md",
+      "line": 109,
+      "citation": ".olean",
+      "kind": "filename extension"
+    },
+    {
+      "source": "README.md",
+      "line": 110,
+      "citation": "#print axioms",
+      "kind": "code, declaration, namespace, option, or session identifier"
+    },
+    {
+      "source": "README.md",
+      "line": 118,
+      "citation": "sorry",
+      "kind": "code, declaration, namespace, option, or session identifier"
+    },
+    {
+      "source": "README.md",
+      "line": 120,
+      "citation": "audit/REBUILD_SUBMITTER.md",
+      "kind": "file",
+      "target": "audit/REBUILD_SUBMITTER.md",
+      "exists": true
+    },
+    {
+      "source": "README.md",
+      "line": 121,
+      "citation": ".olean",
+      "kind": "filename extension"
+    },
+    {
+      "source": "README.md",
+      "line": 122,
+      "citation": "lean/axioms.out",
+      "kind": "file",
+      "target": "lean/axioms.out",
+      "exists": true
+    },
+    {
+      "source": "README.md",
+      "line": 126,
+      "citation": "SmallD_Bounds",
+      "kind": "code, declaration, namespace, option, or session identifier"
+    },
+    {
+      "source": "README.md",
+      "line": 126,
+      "citation": "SmallD_T0Bounds",
+      "kind": "code, declaration, namespace, option, or session identifier"
+    },
+    {
+      "source": "README.md",
+      "line": 137,
+      "citation": "lean/MATHLIB-REVISION.txt",
+      "kind": "file",
+      "target": "lean/MATHLIB-REVISION.txt",
+      "exists": true
+    },
+    {
+      "source": "README.md",
+      "line": 138,
+      "citation": "module",
+      "kind": "code, declaration, namespace, option, or session identifier"
+    },
+    {
+      "source": "README.md",
+      "line": 138,
+      "citation": "--setup",
+      "kind": "code, declaration, namespace, option, or session identifier"
+    },
+    {
+      "source": "README.md",
+      "line": 138,
+      "citation": "lean/gen_setup.py",
+      "kind": "file",
+      "target": "lean/gen_setup.py",
+      "exists": true
+    },
+    {
+      "source": "README.md",
+      "line": 140,
+      "citation": "#print axioms",
+      "kind": "code, declaration, namespace, option, or session identifier"
+    },
+    {
+      "source": "README.md",
+      "line": 140,
+      "citation": "<out>/CheckAxioms.out",
+      "kind": "runtime output placeholder",
+      "explanation": "Created below caller-supplied replay output directory, not a source-tree path."
+    },
+    {
+      "source": "README.md",
+      "line": 142,
+      "citation": "tools/check_port_diff.py",
+      "kind": "file",
+      "target": "tools/check_port_diff.py",
+      "exists": true
+    },
+    {
+      "source": "README.md",
+      "line": 142,
+      "citation": "lean/replay_kg.py",
+      "kind": "file",
+      "target": "lean/replay_kg.py",
+      "exists": true
+    },
+    {
+      "source": "README.md",
+      "line": 146,
+      "citation": "audit/PRIOR_WORK.md",
+      "kind": "file",
+      "target": "audit/PRIOR_WORK.md",
+      "exists": true
+    },
+    {
+      "source": "audit/REBUILD_SUBMITTER.md",
+      "line": 4,
+      "citation": "lean/axioms.out",
+      "kind": "file",
+      "target": "lean/axioms.out",
+      "exists": true
+    },
+    {
+      "source": "audit/REBUILD_SUBMITTER.md",
+      "line": 4,
+      "citation": "audit/vmhwm_submitter_rebuild.tsv",
+      "kind": "file",
+      "target": "audit/vmhwm_submitter_rebuild.tsv",
+      "exists": true
+    },
+    {
+      "source": "audit/REBUILD_SUBMITTER.md",
+      "line": 5,
+      "citation": "fix-mp-pr220",
+      "kind": "code, declaration, namespace, option, or session identifier"
+    },
+    {
+      "source": "audit/REBUILD_SUBMITTER.md",
+      "line": 5,
+      "citation": "audit/BUILD_REPORT.md",
+      "kind": "file",
+      "target": "audit/BUILD_REPORT.md",
+      "exists": true
+    },
+    {
+      "source": "audit/REBUILD_SUBMITTER.md",
+      "line": 8,
+      "citation": ".lean",
+      "kind": "filename extension"
+    },
+    {
+      "source": "audit/REBUILD_SUBMITTER.md",
+      "line": 8,
+      "citation": "lean/KGen",
+      "kind": "directory",
+      "target": "lean/KGen",
+      "exists": true
+    },
+    {
+      "source": "audit/REBUILD_SUBMITTER.md",
+      "line": 8,
+      "citation": "audit/HASHES.sha256",
+      "kind": "file",
+      "target": "audit/HASHES.sha256",
+      "exists": true
+    },
+    {
+      "source": "audit/REBUILD_SUBMITTER.md",
+      "line": 9,
+      "citation": "python3 lean/replay_kg.py --lean <lean v4.33.1> --mathlib-path \"<pinned Mathlib LEAN_PATH>\" --src <dir> --out <empty dir>\n  --audit lean/audit/CheckAxioms.lean lean/audit/AuditTypes.lean --wrap \"<memory-gated runner> 600\"",
+      "kind": "command template",
+      "explanation": "Executable paths verified separately; angle-bracket arguments are user-supplied placeholders."
+    },
+    {
+      "source": "audit/REBUILD_SUBMITTER.md",
+      "line": 11,
+      "citation": "-j1 -M 1400 -s 65536 -DElab.async=false",
+      "kind": "code, declaration, namespace, option, or session identifier"
+    },
+    {
+      "source": "audit/REBUILD_SUBMITTER.md",
+      "line": 12,
+      "citation": "--setup",
+      "kind": "code, declaration, namespace, option, or session identifier"
+    },
+    {
+      "source": "audit/REBUILD_SUBMITTER.md",
+      "line": 12,
+      "citation": "lean/gen_setup.py",
+      "kind": "file",
+      "target": "lean/gen_setup.py",
+      "exists": true
+    },
+    {
+      "source": "audit/REBUILD_SUBMITTER.md",
+      "line": 14,
+      "citation": "#print axioms",
+      "kind": "code, declaration, namespace, option, or session identifier"
+    },
+    {
+      "source": "audit/REBUILD_SUBMITTER.md",
+      "line": 15,
+      "citation": ".olean",
+      "kind": "filename extension"
+    },
+    {
+      "source": "audit/REBUILD_SUBMITTER.md",
+      "line": 15,
+      "citation": "audit/OLEAN_HASHES_build.sha256",
+      "kind": "file",
+      "target": "audit/OLEAN_HASHES_build.sha256",
+      "exists": true
+    },
+    {
+      "source": "audit/REBUILD_SUBMITTER.md",
+      "line": 16,
+      "citation": "lean/audit/CheckAxioms.lean",
+      "kind": "file",
+      "target": "lean/audit/CheckAxioms.lean",
+      "exists": true
+    },
+    {
+      "source": "audit/REBUILD_SUBMITTER.md",
+      "line": 16,
+      "citation": "lean/axioms.out",
+      "kind": "file",
+      "target": "lean/axioms.out",
+      "exists": true
+    },
+    {
+      "source": "audit/REBUILD_SUBMITTER.md",
+      "line": 17,
+      "citation": "[propext, Classical.choice, Quot.sound]",
+      "kind": "code, declaration, namespace, option, or session identifier"
+    },
+    {
+      "source": "audit/REBUILD_SUBMITTER.md",
+      "line": 18,
+      "citation": "AuditTypes.lean",
+      "kind": "basename reference",
+      "target": "lean/audit/AuditTypes.lean",
+      "exists": true
+    },
+    {
+      "source": "audit/REBUILD_SUBMITTER.md",
+      "line": 18,
+      "citation": "open Classical",
+      "kind": "code, declaration, namespace, option, or session identifier"
+    },
+    {
+      "source": "audit/REBUILD_SUBMITTER.md",
+      "line": 19,
+      "citation": "KGen.SmallD_T0Bounds",
+      "kind": "code, declaration, namespace, option, or session identifier"
+    },
+    {
+      "source": "audit/REBUILD_SUBMITTER.md",
+      "line": 20,
+      "citation": "audit/vmhwm_submitter_rebuild.tsv",
+      "kind": "file",
+      "target": "audit/vmhwm_submitter_rebuild.tsv",
+      "exists": true
+    },
+    {
+      "source": "README.md and audit/REBUILD_SUBMITTER.md commands",
+      "citation": "lean/replay_kg.py",
+      "kind": "command file",
+      "target": "lean/replay_kg.py",
+      "exists": true
+    },
+    {
+      "source": "README.md and audit/REBUILD_SUBMITTER.md commands",
+      "citation": "lean/audit/CheckAxioms.lean",
+      "kind": "command file",
+      "target": "lean/audit/CheckAxioms.lean",
+      "exists": true
+    },
+    {
+      "source": "README.md and audit/REBUILD_SUBMITTER.md commands",
+      "citation": "lean/audit/AuditTypes.lean",
+      "kind": "command file",
+      "target": "lean/audit/AuditTypes.lean",
+      "exists": true
+    }
+  ],
+  "missing_files": [
+    "proof/CRITIQUE_KG.md",
+    "proof/KGEN.md",
+    "proof/PLAN_KG.md",
+    "proof/PLAN_KG_ERRATA.md",
+    "proof/PROOF_A1.md"
+  ],
+  "missing_directories": [
+    "proof/"
+  ],
+  "note": "The generic proof/ directory citation is the absent parent of the five missing author files, not an additional author artifact."
+}
