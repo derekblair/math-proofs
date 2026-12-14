@@ -1,4 +1,4 @@
-import MathProofs.ErdosGyarfas.DiameterFour.SingleHub
+import MathProofs.ErdosGyarfas.DiameterFour.TwoHubTheorems
 
 /-!
 # Erdős–Gyárfás in diameter four: one or two exceptional degrees (PR #140)
@@ -143,4 +143,7 @@ Umbrella module for the Lean part of `research/eg-diameter-four-hubs/` and of th
 * `DiameterFour.SingleHub`: the direct theorem `singleHubTheorem` at every order.
   The remaining degrees use `DucoffeDumitru.Symmetric.Hub` and its five families of
   diameter certificates for the original graph.
+* `DiameterFour.TwoHubTheorems`: the direct two-hub results `mixedHubTheorem` and
+  `twoDegreeFourTheorem` from the sealed neighbourhoods, and the joint result
+  `allThreeTheorems`.
 -/

@@ -1,4 +1,4 @@
-# Lean certificates for the hub cases (orders 39–46) and general graphs through order 31
+# Lean certificates for the hub cases at all orders and general graphs through order 33
 
 The two generators supply certificates for the following Lean results.
 - `TwoDegreeFour44.false_of_44`, replacing the enumeration in `two-degree-four/n44-t0.cpp` and `n44-not0.cpp`;
@@ -18,9 +18,10 @@ The two generators supply certificates for the following Lean results.
 - `DucoffeDumitru.Royle15`, refuting all 115 degree-sequence cases of minimal Erdős–Gyárfás counterexamples on `10 ≤ n ≤ 15` (proving Royle's theorem `n ≤ 15` unconditionally via `DucoffeDumitru/Cert.lean`).
 
 - `DucoffeDumitru.Orders17` gives a second degree-profile search for the next two orders, 16 and 17.
-- `DucoffeDumitru.Orders31` covers all graphs through 31. `DegreeBounds` and `BoundedSearch` cover high maximum degrees through 40.
+- `DucoffeDumitru.Orders33` covers all graphs through 33. `DegreeBounds` and `BoundedSearch` cover high maximum degrees through 40.
+- `SingleHub.lean` and `TwoHubTheorems.lean` use the seven [diameter searches](#diameter-searches) for the three profiles.
 
-**Trust boundary.** Lean rechecks the output of both generators. The hub cases use the following checker.
+**Trust boundary.** Lean rechecks the output of both generators. The smaller-order hub searches use `Symmetric.Hub.check_sound` as described below. The earlier chart cases use the following checker.
 - The checker `Completion.check` (in `DiameterFour/Completion.lean`) is evaluated by `decide +kernel`, never `native_decide`.
 - `Completion.check_sound` proves that an accepted certificate rules out every completion.
 
@@ -207,10 +208,10 @@ D=../../../lean/MathProofs/ErdosGyarfas/DiameterFour
 
 The `certgen.cpp` commands cover 754 generated modules, including the 84 for orders 16 and 17.
 
-## Rooted searches through 31 and high maximum degrees through 40
+## Rooted searches through 33 and high maximum degrees through 40
 
-`symmetric.cpp` (SHA-256 `a813d97b85cc07d1d042a05f5b86b760d8e664cf70f23121f1e7d694bc4bbc58`)
-writes the six families below. To regenerate under a scratch directory on the build
+`symmetric.cpp` (SHA-256 `e884b5a4d9a2a23cb41ed8afd118c129fc2b618e37fd80fca65b4d887688964b`)
+writes the five general families below. To regenerate under a scratch directory on the build
 volume, run from this directory with `TMPDIR` pointing to that volume.
 
 ```sh
@@ -218,7 +219,7 @@ set -eu
 D=../../../lean/MathProofs/ErdosGyarfas/DiameterFour/DucoffeDumitru/Symmetric
 out=$(mktemp -d)
 g++ -O3 -std=c++17 -Wall -Wextra symmetric.cpp -o "$out/symmetric"
-for spec in '31' '33 6 7' '34 7 8' '36 8 9' '38 9 10' '40 10'; do
+for spec in '33 3 7' '34 7 8' '36 8 9' '38 9 10' '40 10'; do
   set -- $spec
   n=$1
   shift
@@ -237,13 +238,12 @@ adding isolates. `Orders26/All.lean` derives all 31 earlier roots by restriction
 
 | Order | New maximum degrees | Roots | Split nodes | Proofs including roots | Shards |
 |---:|---:|---:|---:|---:|---:|
-| 31 | all | 44 | 1,614,432 | 18,261 | 1,240 |
-| 33 | 6 | 4 | 164,019 | 1,995 | 140 |
+| 33 | 3–6 | 12 | 4,346,649 | 55,993 | 3,778 |
 | 34 | 7 | 4 | 68,988 | 824 | 61 |
 | 36 | 8 | 5 | 66,604 | 851 | 62 |
 | 38 | 9 | 5 | 68,815 | 917 | 69 |
 | 40 | ≥10 | 47 | 119,889 | 1,687 | 121 |
-| Total | | 109 | 2,102,747 | 24,535 | 1,693 |
+| Total | | 73 | 4,670,945 | 60,272 | 4,091 |
 
 A branch tests one neighbour. Simple twins have identical rows, saturation and
 degree caps. An `orbit` branch supplies products of swaps, which Lean verifies on the
@@ -258,7 +258,59 @@ Adding an edge back to the start would close a 4-, 8- or 16-cycle. Invalid paths
 contribute no endpoints. The two allowed labels and the computed endpoints must
 cover every remaining possible neighbour.
 
-There are 2,020,462 `branch`, 82,285 `orbit`, 313,359 `close` and 2,102,856 `cover`
-nodes, plus 24,426 checked cuts. The 1,693 shards and six assembly modules bring
-the total with `certgen.cpp` to 2,453 generated modules. From `lean/`, run
+There are 4,522,772 `branch`, 148,173 `orbit`, 764,590 `close` and 4,671,018 `cover`
+nodes, plus 60,199 checked cuts. The five families have 4,091 shards and five
+assembly modules. The older order-26 generator invocation uses weight 3,000.
+For a compatibility check compare that output with the corresponding directory
+at `76e838372`.
+
+## Diameter searches
+
+Continue with the variables and executable from the preceding section.
+
+```sh
+for i in 4 5 6 7 8; do
+  n=$((37 + i % 2))
+  mkdir "$out/Degree$i"
+  "$out/symmetric" "$n" "$out/Degree$i" 3200 "$i" "$((i + 1))" hub
+  diff -ru "$D/Hub/Degree$i" "$out/Degree$i"
+done
+for i in 4 5; do
+  n=$((44 - i))
+  mkdir "$out/Pair$i"
+  "$out/symmetric" "$n" "$out/Pair$i" 3200 "$i" "$((i + 1))" pair
+  diff -ru "$D/Hub/Pair$i" "$out/Pair$i"
+done
+```
+
+In `hub` mode, label zero has its entire neighbourhood recorded. All other
+nonisolated vertices are cubic. For even hub degrees the order is odd, so
+37 labels suffice. Odd degrees use 38 labels.
+
+In `pair` mode the hubs have labels zero and `n − 1`. Their degrees are `i`
+and four respectively. The root index is `2a + c`, with `a` the indicator of
+adjacency and `c` the number of common neighbours. A second common neighbour
+would force a square. Both vertices start sealed. The bound parameter `n − 2`
+makes all intermediate labels cubic whenever incident to an edge.
+
+The `far` leaf supplies two vertices with incident edges. The checker
+overestimates each closed radius-two ball by following possible neighbours
+twice. Optional blocks of path witnesses delete impossible neighbours for
+this test. Disjoint balls contradict the midpoint property on nonisolated
+vertices proved in `Symmetric/Hub/Distance.lean`. This property survives
+adding isolates, so smaller graphs are covered too.
+
+| Directory | Labels | Roots | Split nodes | Shortages | Distance tests | Proofs including roots | Shards |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| `Degree4` | 37 | 3 | 123,747 | 72,747 | 51,003 | 1,707 | 123 |
+| `Degree5` | 38 | 3 | 370,144 | 256,151 | 113,996 | 5,331 | 366 |
+| `Degree6` | 37 | 4 | 267,208 | 234,472 | 32,740 | 3,273 | 224 |
+| `Degree7` | 38 | 4 | 60,489 | 45,719 | 14,774 | 845 | 63 |
+| `Degree8` | 37 | 5 | 16,764 | 13,337 | 3,432 | 230 | 24 |
+| `Pair4` | 40 | 4 | 1,583,354 | 755,012 | 828,346 | 22,392 | 1,471 |
+| `Pair5` | 39 | 4 | 1,515,200 | 749,758 | 765,446 | 20,643 | 1,343 |
+
+The diameter searches contribute 3,621 generated modules including the seven
+assembly files. Together with the five general families and the 754 modules from
+`certgen.cpp` the total is 8,471. From `lean/` run
 `lake build MathProofs.ErdosGyarfas.DiameterFour` for the kernel checks.
