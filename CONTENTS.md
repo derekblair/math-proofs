@@ -512,6 +512,8 @@ Thirteen modules across [`lean/Mathproofs/Topology/`](lean/Mathproofs/Topology/)
 
 - [Subquadratic exact rooted traces from adjacency after sparse graph edits](preprints/sparse-edit-rooted-traces/) ([PDF](preprints/sparse-edit-rooted-traces/paper.pdf), [source](preprints/sparse-edit-rooted-traces/paper.tex), PR #156). **[PROVED]** For bounded degree, fixed edit budgets and fixed short thresholds, recover every vertex's cyclically nonbacktracking counts through logarithmic length in near-linear time. The hidden base is vertex-transitive. The proof covers one-sided edits, short-cycle witnesses with or without dependencies, and a strict majority short-profile promise. [Lean](lean/MathProofs/SparseEditRootedTraces.lean) · [Proof map](lean/docs/sparse-edit-rooted-traces.md) · [Verification](VERIFY-156.md) · [Dossier](research/near-double-girth-cycle-counting/)
 
+- [Excluding four subplanes in a pencil in a Tomar arc of order twelve](preprints/tomar-pencil/) ([PDF](preprints/tomar-pencil/paper.pdf), [source](preprints/tomar-pencil/paper.tex), [verification](VERIFY-165.md), PR #165). **[PARTIAL]** The independent computer-assisted proof reduces 3,177,800 zero-block-free charts to 322 projection tables. Lean verifies the spread counts, the full-block implication and the incompatibility of every supplied table. The actual-plane theorem in Lean assumes catalog completeness and Tomar’s line bound.
+
 ## Versions and citations
 
 Corrections and revisions are recorded as new versions, with previously released versions remaining accessible in git history — see [`history.md`](history.md). To cite an individual manuscript, use the BibTeX block in its `preprints/<slug>/README.md`.
