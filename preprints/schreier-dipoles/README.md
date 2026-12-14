@@ -8,7 +8,7 @@ The paper proves an unconditional local bound of 16 or 32 under fourteen explici
 
 The [one-point supplement](one-point.md) gives a separate computational proof for an odd derived group acting transitively. It uses two of the research dossier's words and three possible starting values in each scalar coordinate. It is independent of the paper's Lean results.
 
-The [strip supplement](strips.md) gives the common verifier for Appendices A and B and three integer certificates for [slope zero](slope-zero.json), [slope two](slope-two.json) and [two rows](two-rows.json). These give a length bound of 32 for all three remaining long models over arbitrary abelian fibers. These calculations are outside Lean.
+The [strip supplement](strips.md) gives the common verifier for Appendices A and B and three integer certificates for [slope zero](slope-zero.json), [slope two](slope-two.json) and [two rows](two-rows.json). These give a length bound of 32 for all three remaining long models over arbitrary abelian fibers. They also cover the order-five and order-six markings. These calculations are outside Lean.
 
 ## Rebuild the paper
 
