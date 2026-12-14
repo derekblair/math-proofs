@@ -101,12 +101,12 @@ theorem two_outside_no_cycle {g : Graph} (len : g.length = 2*k)
       G.Adj (lab e.1) (lab e.2) := by
     by_cases b : bridge = true
     · intro e he
-      simp only [if_pos b, List.mem_cons] at he
+      simp only [ite_eq_left b, List.mem_cons] at he
       rcases he with rfl | he
       · simp only [atx,aty]
         exact hbridge b
       · exact mapped e he
-    · simpa only [if_neg b] using mapped
+    · simpa only [ite_eq_right b] using mapped
   exact (grow_bits _ _ base all).cycle_free inj free
 
 end C8Skeleton.ContactMask

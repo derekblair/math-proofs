@@ -57,11 +57,11 @@ theorem obstruction_gives_cycle {V : Type*} {G : SimpleGraph V}
   have inj : InjectiveOnPrefix lab (2*k+1) := by
     intro i j hi hj e
     by_cases pi : i < (2*k) <;> by_cases pj : j < (2*k)
-    · simp only [lab, dif_pos pi, dif_pos pj] at e
+    · simp only [lab, dite_eq_left pi, dite_eq_left pj] at e
       exact congrArg Fin.val (c.injective e)
-    · simp only [lab, dif_pos pi, dif_neg pj] at e
+    · simp only [lab, dite_eq_left pi, dite_eq_right pj] at e
       exact (hx ⟨i,pi⟩ e.symm).elim
-    · simp only [lab, dif_neg pi, dif_pos pj] at e
+    · simp only [lab, dite_eq_right pi, dite_eq_left pj] at e
       exact (hx ⟨j,pj⟩ e).elim
     · omega
   have base : AmbientBits G lab (2*k+1) (g ++ [0]) := by
@@ -74,7 +74,7 @@ theorem obstruction_gives_cycle {V : Type*} {G : SimpleGraph V}
         simp only [List.getElem!_eq_getElem?_getD, List.getElem?_eq_getElem iq,
           List.getElem?_eq_getElem hp, Option.getD_some, List.getElem_append_left hp]
       have old : adj g i j = true := by simpa only [adj, row] using e
-      simpa only [lab, dif_pos pi, dif_pos pj] using (amb ⟨i,pi⟩ ⟨j,pj⟩).1 old
+      simpa only [lab, dite_eq_left pi, dite_eq_left pj] using (amb ⟨i,pi⟩ ⟨j,pj⟩).1 old
     · exact False.elim (by
         have h := zero ⟨i,hi⟩ ⟨j,hj⟩ (Or.inr (by change j=(2*k); omega))
         rw [h] at e

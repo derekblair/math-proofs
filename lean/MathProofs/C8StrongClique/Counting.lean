@@ -79,7 +79,7 @@ theorem Setting.count' [Fintype (Exterior c)] (S : Setting G H c g d)
     lt_of_lt_of_le (Finset.card_pos.mpr ⟨x,mem_filter.mpr ⟨mem_univ _,h⟩⟩) (room i)
   apply S.count r _ room
   intro q x a b
-  rw [doubleAt, if_pos ⟨pos _ x a,pos _ x b⟩]
+  rw [doubleAt, ite_eq_left ⟨pos _ x a,pos _ x b⟩]
 
 structure Row (k : ℕ) where
   g : Graph

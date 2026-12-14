@@ -30,8 +30,8 @@ theorem ChartTree.lookup_eq (t : ChartTree) (ok : t.valid = true) (n : Nat) :
     obtain ⟨⟨r,va⟩,vb⟩ := ok
     subst k
     by_cases h : n < a.rows.length
-    · simpa only [ChartTree.lookup,if_pos h,ChartTree.rows,List.getElem?_append_left h] using ihA va n
-    · simpa only [ChartTree.lookup,if_neg h,ChartTree.rows,
+    · simpa only [ChartTree.lookup,ite_eq_left h,ChartTree.rows,List.getElem?_append_left h] using ihA va n
+    · simpa only [ChartTree.lookup,ite_eq_right h,ChartTree.rows,
         List.getElem?_append_right (Nat.le_of_not_gt h)] using ihB vb (n-a.rows.length)
 
 def CompletionCert.checkTree (bank : ChartTree) (g : Graph) (es : List EdgeIndex)

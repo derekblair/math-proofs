@@ -18,7 +18,7 @@ theorem smallUpper {V : Type} [Fintype V] (G H : SimpleGraph V)
   induction edge using Sym2.inductionOn with
   | _ x y =>
     have xy := H.mem_edgeSet.mp (mem_edgeFinset.mp he)
-    let side (a b : V) := ((G.neighborFinset a).erase b).biUnion G.incidenceFinset
+    let side (a b : V) := ((G.neighborFinset a).erase b).biUnion (fun v => G.incidenceFinset v)
     have budget (a b : V) (ab : G.Adj a b) : (side a b).card ≤ (d-1)*d := by
       apply (card_biUnion_le_card_mul _ _ d (fun i _ => (G.card_incidenceFinset_eq_degree i).trans_le
         (cap i))).trans
@@ -35,9 +35,9 @@ theorem smallUpper {V : Type} [Fintype V] (G H : SimpleGraph V)
           apply mem_biUnion.mpr
           rcases h with ⟨h,n⟩ | ⟨h,n⟩
           · exact ⟨u,mem_erase.mpr ⟨n.symm,(G.mem_neighborFinset _ _).mpr h⟩,
-              mem_incidenceFinset.mpr (mk'_mem_incidenceSet_left_iff.mpr (sub uv))⟩
+              mem_incidenceFinset.mpr (G.mk'_mem_incidenceSet_left_iff.mpr (sub uv))⟩
           · exact ⟨v,mem_erase.mpr ⟨n.symm,(G.mem_neighborFinset _ _).mpr h⟩,
-              mem_incidenceFinset.mpr (mk'_mem_incidenceSet_right_iff.mpr (sub uv))⟩
+              mem_incidenceFinset.mpr (G.mk'_mem_incidenceSet_right_iff.mpr (sub uv))⟩
         rw [mem_insert,mem_union,Sym2.eq_iff]
         by_cases xu : x = u
         · by_cases yv : y = v
@@ -65,7 +65,9 @@ theorem smallUpper {V : Type} [Fintype V] (G H : SimpleGraph V)
     have hu := card_union_le (side x y) (side y x)
     have bx := budget x y (sub xy)
     have by' := budget y x (sub xy).symm
-    interval_cases d <;> norm_num [target] at bx by' ⊢ <;> omega
+    refine (Nat.add_le_add_right (hu.trans (Nat.add_le_add bx by')) 1).trans ?_
+    have : 1 ≤ d := pos
+    interval_cases d <;> decide
 
 private theorem few_free {n : ℕ} (lt : n < 8) (G : SimpleGraph (Fin n)) : Free G := by
   intro h

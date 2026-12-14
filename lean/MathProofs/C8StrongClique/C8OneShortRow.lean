@@ -29,7 +29,7 @@ theorem bound_from_one_short_root [Fintype V] [DecidableRel G.Adj] [DecidableRel
   · subst i
     simpa [shortStock] using few
   · by_cases yes : i ∈ allowed
-    · simpa only [shortStock, restrictedStock, if_neg h, if_pos yes] using
+    · simpa only [shortStock, restrictedStock, ite_eq_right h, ite_eq_left yes] using
         (spokeCount_le_budget g c amb sub Δ cap i)
     · have zero := spokeCount_empty c i (fun x off edge => yes (used i x off edge))
       simp [shortStock, restrictedStock, h, yes, zero]

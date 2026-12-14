@@ -538,10 +538,8 @@ theorem row_add (g : Graph) (x y i : Nat) (hi : i < g.length) :
       if i == x then g[i]! ||| (2^y)
       else if i == y then g[i]! ||| (2^x)
       else g[i]! := by
-  have hia : i < (add g x y).length := by simpa using hi
   have hr : i < (List.range g.length).length := by simpa using hi
-  simp [List.getElem!_eq_getElem?_getD, List.getElem?_eq_getElem hia,
-    List.getElem?_eq_getElem hr, add]
+  simp [List.getElem!_eq_getElem?_getD, List.getElem?_eq_getElem hr, add]
 
 theorem adj_add_true {g : Graph} {x y i j : Nat} (hi : i < g.length)
     (ha : adj (add g x y) i j = true) :
@@ -551,7 +549,7 @@ theorem adj_add_true {g : Graph} {x y i j : Nat} (hi : i < g.length)
   by_cases hx : i = x
   · have he : (i == x) = true := beq_iff_eq.mpr hx
     rw [he] at ha
-    simp only [if_true, Nat.testBit_or, Nat.testBit_two_pow, Bool.or_eq_true] at ha
+    simp only [ite_true, Nat.testBit_or, Nat.testBit_two_pow, Bool.or_eq_true] at ha
     rcases ha with hd | hd
     · exact Or.inl hd
     · exact Or.inr (Or.inl ⟨hx,(of_decide_eq_true hd).symm⟩)
@@ -563,7 +561,7 @@ theorem adj_add_true {g : Graph} {x y i j : Nat} (hi : i < g.length)
     by_cases hy : i = y
     · have heb : (i == y) = true := beq_iff_eq.mpr hy
       rw [heb] at ha
-      simp only [Bool.false_eq_true, if_false, if_true, Nat.testBit_or,
+      simp only [Bool.false_eq_true, ite_false, ite_true, Nat.testBit_or,
         Nat.testBit_two_pow, Bool.or_eq_true] at ha
       rcases ha with hd | hd
       · exact Or.inl hd
@@ -730,19 +728,19 @@ noncomputable def Realized.append {V : Type*} {G : SimpleGraph V} {spoke m g}
   · intro i j hi hj hh
     rw [ss] at hi hj
     by_cases a : i < g.length <;> by_cases b : j < g.length
-    · simp only [Realized.appendLab, if_pos a, if_pos b] at hh
+    · simp only [Realized.appendLab, ite_eq_left a, ite_eq_left b] at hh
       exact R.injective i j a b hh
-    · simp only [Realized.appendLab, if_pos a, if_neg b] at hh
+    · simp only [Realized.appendLab, ite_eq_left a, ite_eq_right b] at hh
       obtain ⟨k,hk,he⟩ := R.in_range a
       rw [he] at hh
       have ee := inj k j (by omega) (by omega) hh
       omega
-    · simp only [Realized.appendLab, if_neg a, if_pos b] at hh
+    · simp only [Realized.appendLab, ite_eq_right a, ite_eq_left b] at hh
       obtain ⟨k,hk,he⟩ := R.in_range b
       rw [he] at hh
       have ee := inj i k (by omega) (by omega) hh
       omega
-    · simp only [Realized.appendLab, if_neg a, if_neg b] at hh
+    · simp only [Realized.appendLab, ite_eq_right a, ite_eq_right b] at hh
       exact inj i j (by omega) (by omega) hh
   · intro i j hi hj he
     let k := g.map fun r => r % (2^g.length)
@@ -758,22 +756,22 @@ noncomputable def Realized.append {V : Type*} {G : SimpleGraph V} {spoke m g}
         simp only [Bool.and_eq_true] at ht
         have ja : j < g.length := of_decide_eq_true ht.1
         have ex := R.edge i j ix ja ht.2
-        simpa only [Realized.appendLab,if_pos ix,if_pos ja] using ex
+        simpa only [Realized.appendLab,ite_eq_left ix,ite_eq_left ja] using ex
       · unfold adj at ht
         rw [row_append_zero k i (by omega) (by rw [ss] at hi; omega)] at ht
         simp at ht
     · have h0 : ¬(2*m < 2*m) := by omega
       have h1 : ¬(2*m+1 < 2*m) := by omega
-      simpa only [Realized.appendLab,sz,if_neg h0,if_neg h1] using last
+      simpa only [Realized.appendLab,sz,ite_eq_right h0,ite_eq_right h1] using last
     · have h0 : ¬(2*m < 2*m) := by omega
       have h1 : ¬(2*m+1 < 2*m) := by omega
-      simpa only [Realized.appendLab,sz,if_neg h0,if_neg h1] using last.symm
+      simpa only [Realized.appendLab,sz,ite_eq_right h0,ite_eq_right h1] using last.symm
   · intro k hk
     by_cases ho : k < m
     · obtain ⟨i,hi,hs⟩ := R.sameSpoke k ho
       have ha : 2*k < g.length := by omega
       have hb : 2*k+1 < g.length := by omega
-      exact ⟨i,by omega,by simpa only [Realized.appendLab,if_pos ha,if_pos hb] using hs⟩
+      exact ⟨i,by omega,by simpa only [Realized.appendLab,ite_eq_left ha,ite_eq_left hb] using hs⟩
     · have h : k=m := by omega
       subst k
       have ha : ¬2*m < g.length := by omega

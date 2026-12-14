@@ -8,7 +8,7 @@ open C8Skeleton C8Skeleton.ContactMask
 private theorem agree {d : ℕ} (low : 6 ≤ d) : capTarget d = target d := by
   rcases low.eq_or_lt with e | lt
   · subst d; rfl
-  · rw [tail_eq lt, capTarget, if_neg (by omega)]
+  · rw [tail_eq lt, capTarget, ite_eq_right (by omega)]
 
 theorem hairyClosed {d : ℕ} (low : 6 ≤ d) : Closed 5 supportBank5[0]! d := by
   intro V _ _ G H _ _ c S
