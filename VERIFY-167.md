@@ -4,6 +4,12 @@
 
 [Paper](preprints/erdos366/paper.pdf) · [TeX](preprints/erdos366/paper.tex) · [Lean](lean/MathProofs/Erdos366/Main.lean) · [Proof map](lean/docs/erdos366.md) · [Independent arithmetic](preprints/erdos366/checks/)
 
+## Pending verification of the extension
+
+The [extension](lean/MathProofs/Erdos366/Extended.lean) targets an inclusive $10^{23}$ bound and every 3-full perfect-power successor through $10^{27}$. Its full fresh build, replay and axiom audit are pending. The completed verification below refers to the earlier scope.
+
+The [33 regions](lean/MathProofs/Erdos366/Cover.lean) use 16,530 closed [box checks](lean/MathProofs/Erdos366/Boxes.lean) and a [separate cube argument](lean/MathProofs/Erdos366/Cubes.lean). The [partition generator](preprints/erdos366/checks/partition.py) produces the boundaries without computing any predecessor verdict. Separate checks treat [3-full squares](lean/MathProofs/Erdos366/Squares.lean) and [higher powers](lean/MathProofs/Erdos366/HighPowers.lean). The [independent count](preprints/erdos366/checks/canonical.py) gives 3,448,898,007 3-full successors outside all perfect powers with $10^{23}<n<10^{27}$.
+
 ## Direction and endpoints
 
 For each **positive** $n$ up to and including $10^{27}$, the assertion excludes the simultaneous conditions that $p^2$ divides $n$ for every prime divisor $p$ of $n$ and that $q^3$ divides $n+1$ for every prime divisor $q$ of $n+1$. The order matters. The reversed pairs $(8,9)$ and $(12167,12168)$ are controls in Lean and in the independent checks.
