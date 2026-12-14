@@ -1,9 +1,14 @@
 # Strong cliques in graphs without an eight-cycle
 
-**WIP — kernel replay pending.** The input was draft PR #157 at
+**The headline has compiled. The fresh rebuild and single-core replay are pending.**
+
+The input was draft PR #157 at
 `2bbab387c40d95c5a4e11f11c43cc65ce3ce3e6a`. The working branch incorporates
 `master` at `4d8225c75e3daecab390c67541c1842af5ed523a` via
-`e7860f632c2d7e9d6e00d4d842ee28cc056d2753`.
+`e7860f632c2d7e9d6e00d4d842ee28cc056d2753`. It also includes the subsequent
+`master` tip `1b5b27b92b65a74729239bc75202a4b1fa0a23c7` via
+`13b1bf07a90363834e64c5d483e14dcb79807deb`. Only the catalogue needed
+conflict resolution. Both the proof and preprint stayed byte-identical.
 
 ## Claim and scope
 
@@ -55,3 +60,63 @@ weight inequalities separately. The finite examples at caps 3–6 have
 respectively 7, 9, 12 and 13 vertices, with 10, 15, 23 and 23 ambient
 edges. Direct simple-path search found no eight-cycle. The chosen strong
 edge sets have 10, 14, 19 and 23 edges.
+
+## Lean verification
+
+The checked Lean sources are those at
+`af2b50b00b67d46378a5523c90479a5df0ffa771`. Lean is pinned to 4.35.0
+(`eb6cafb7290e8bd5f2937522d8d804f58f02bafc`) and Mathlib to
+`56a005855ea17e0b0958f73ec801ae140b0a1679`. All dependency revisions
+matched `lean/lake-manifest.json`.
+
+The development build and the following probe returned exit code 0.
+The proof uses kernel reduction for the finite certificates. The scan of
+all 123 files, including the umbrella module, found zero occurrences of
+`sorry`, `admit`, `native_decide`, or custom axiom declarations.
+
+```lean
+import MathProofs.C8StrongClique
+#check C8Profile.exact_profile
+#print axioms C8Profile.exact_profile
+#print axioms C8Profile.attained
+#print axioms C8Profile.upper
+#print axioms C8Profile.six_exceeds_formula
+#print axioms C8Skeleton.book4_covers
+#print axioms C8Profile.special4
+#print axioms C8Profile.rows4_0_2637
+```
+
+```text
+C8Profile.exact_profile (d : ℕ) : IsGreatest (C8Profile.sizes d) (C8Profile.target d)
+'C8Profile.exact_profile' depends on axioms: [propext, Classical.choice, Quot.sound]
+'C8Profile.attained' depends on axioms: [propext, Classical.choice, Quot.sound]
+'C8Profile.upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+'C8Profile.six_exceeds_formula' depends on axioms: [propext, Classical.choice, Quot.sound]
+'C8Skeleton.book4_covers' depends on axioms: [propext, Classical.choice, Quot.sound]
+'C8Profile.special4' depends on axioms: [propext, Classical.choice, Quot.sound]
+'C8Profile.rows4_0_2637' depends on axioms: [propext, Classical.choice, Quot.sound]
+```
+
+The scoped source manifest has SHA-256
+`fa79b904dbda6436fe2161f14c3dfc8b22276b8d6ca50c5a5dc25e0b7e9c76ef`.
+To reproduce it from the repository root, run
+
+```sh
+find lean/MathProofs/C8StrongClique lean/MathProofs/C8StrongClique.lean \
+  -type f -name '*.lean' -print0 | LC_ALL=C sort -z | xargs -0 sha256sum | sha256sum
+```
+
+## Preprint
+
+[The PDF](preprints/c8-strong-clique/paper.pdf) has five pages.
+I ran three passes of pdfLaTeX from TeX Live 2023 with
+`SOURCE_DATE_EPOCH=1797206400` and the flags
+`-interaction=nonstopmode -halt-on-error -no-shell-escape` on
+[paper.tex](preprints/c8-strong-clique/paper.tex). All three exited 0.
+The final log has no warnings or overfull or underfull boxes. I inspected
+all five rendered pages and compared both files to the build directory.
+
+| File | SHA-256 |
+| --- | --- |
+| `paper.tex` | `c8c9230162935554362be446fffc42836f51e1bf9561a811346b54b5c84ec328` |
+| `paper.pdf` | `633f9d7631aa0d189d023c8f8c301ec50d15e0f0fa9682a36a37e1459675cc27` |
