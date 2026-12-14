@@ -1002,6 +1002,78 @@ section FourCutGraph
 
 variable {V : Type*} [Fintype V] [DecidableEq V]
 
+/-- A Hamilton cycle crosses every proper nonempty cut a positive even number of times. -/
+lemma hamilton_cut_size (G : SimpleGraph V) {C : Finset (Sym2 V)} {X : Finset V}
+    (hC : IsHamiltonCycleEdges G C) (hx : X.Nonempty) (hy : Xᶜ.Nonempty) :
+    2 ≤ (C ∩ cutEdges G X).card ∧ (C ∩ cutEdges G X).card % 2 = 0 := by
+  let MC := simpleSubMultigraph G C hC.1
+  have hsub := MC.sum_deg_subset univ X
+  have hdeg2 : ∀ v ∈ X, MC.deg univ v = 2 := fun v _ => by
+    rw [simpleSubMultigraph_deg]
+    have hmap : (univ : Finset {e : Sym2 V // e ∈ C}).map ⟨Subtype.val, Subtype.val_injective⟩ = C := by
+      ext e; simp
+    rw [hmap]; exact hC.2.2 v
+  rw [sum_congr rfl hdeg2, sum_const, smul_eq_mul, mul_comm] at hsub
+  have hcut_C : (univ.filter fun e : {e : Sym2 V // e ∈ C} =>
+      (univ.filter fun x : V => x ∈ X ∧ x ∈ MC.ends e).card = 1).card = (C ∩ cutEdges G X).card := by
+    refine Finset.card_bij (fun e _ => e.1) ?_ (fun _ _ _ _ h => Subtype.ext h) ?_
+    · intro e he
+      have hc1 : (univ.filter fun x : V => x ∈ X ∧ x ∈ e.1).card = 1 := (mem_filter.mp he).2
+      rcases MC.exists_ends_pair e with ⟨a, b, hab, hend⟩
+      change e.1 = s(a, b) at hend
+      have hF : e.1 ∈ G.edgeFinset := SimpleGraph.mem_edgeFinset.mpr (hC.1 e.1 e.2)
+      by_cases ha : a ∈ X <;> by_cases hb : b ∈ X
+      · have hs : (univ.filter fun x : V => x ∈ X ∧ x ∈ e.1) = {a, b} := by
+          ext x; simp only [mem_filter, mem_univ, true_and, hend, Sym2.mem_iff, mem_insert, mem_singleton]
+          exact ⟨fun h => h.2, fun h => by rcases h with rfl | rfl <;> exact ⟨‹_›, by simp⟩⟩
+        rw [hs, card_pair hab] at hc1; omega
+      · exact mem_inter.mpr ⟨e.2, mem_filter.mpr ⟨hF, ⟨a, ha, by simp [hend]⟩, ⟨b, mem_compl.mpr hb, by simp [hend]⟩⟩⟩
+      · exact mem_inter.mpr ⟨e.2, mem_filter.mpr ⟨hF, ⟨b, hb, by simp [hend]⟩, ⟨a, mem_compl.mpr ha, by simp [hend]⟩⟩⟩
+      · have hs : (univ.filter fun x : V => x ∈ X ∧ x ∈ e.1) = ∅ := by
+          ext x; simp only [mem_filter, mem_univ, true_and, hend, Sym2.mem_iff, notMem_empty, iff_false]
+          rintro ⟨hx, rfl | rfl⟩ <;> contradiction
+        rw [hs, card_empty] at hc1; omega
+    · intro e he
+      rcases mem_inter.mp he with ⟨heC, heK⟩
+      rcases mem_filter.mp heK with ⟨_, ⟨a, ha, hae⟩, ⟨b, hb, hbe⟩⟩
+      have hab : a ≠ b := fun h => (mem_compl.mp hb) (h ▸ ha)
+      have hend : e = s(a, b) := by
+        have h1 := MC.ends_eq_mk_other ⟨e, heC⟩ a hae
+        change e = s(a, _) at h1
+        rw [h1, Sym2.mem_iff] at hbe
+        rw [h1, (hbe.resolve_left hab.symm).symm]
+      refine ⟨⟨e, heC⟩, mem_filter.mpr ⟨mem_univ _, ?_⟩, rfl⟩
+      have hs : (univ.filter fun x : V => x ∈ X ∧ x ∈ MC.ends ⟨e, heC⟩) = {a} := by
+        ext x; simp only [mem_filter, mem_univ, true_and, MC, simpleSubMultigraph, hend,
+          Sym2.mem_iff, mem_singleton]
+        constructor
+        · rintro ⟨hx, rfl | rfl⟩
+          · rfl
+          · exact absurd hx (mem_compl.mp hb)
+        · rintro rfl; exact ⟨ha, Or.inl rfl⟩
+      rw [hs, card_singleton]
+  rw [hcut_C] at hsub
+  have hpos : 0 < (C ∩ cutEdges G X).card := by
+    obtain ⟨x₀, hx₀⟩ := hx
+    obtain ⟨y₀, hy₀⟩ := hy
+    rcases hC.2.1 x₀ y₀ with ⟨w⟩
+    have hfind : ∀ {a b : V} (q : (SimpleGraph.fromEdgeSet (C : Set (Sym2 V))).Walk a b),
+        a ∈ X → b ∈ Xᶜ → ∃ e ∈ C ∩ cutEdges G X, True := by
+      intro a b q
+      induction q with
+      | nil => intro ha hb; exact absurd ha (mem_compl.mp hb)
+      | @cons u v z huv _ ih =>
+        intro hu hz
+        by_cases hv : v ∈ X
+        · exact ih hv hz
+        · have heC : s(u, v) ∈ C := by rw [SimpleGraph.fromEdgeSet_adj] at huv; exact huv.1
+          have heF : s(u, v) ∈ G.edgeFinset := SimpleGraph.mem_edgeFinset.mpr (hC.1 _ heC)
+          exact ⟨s(u, v), mem_inter.mpr ⟨heC, mem_filter.mpr ⟨heF, ⟨u, hu, by simp⟩,
+            ⟨v, mem_compl.mpr hv, by simp⟩⟩⟩, trivial⟩
+    obtain ⟨e, he, _⟩ := hfind w hx₀ hy₀
+    exact Finset.card_pos.mpr ⟨e, he⟩
+  omega
+
 /-- Structural facts for a 4-edge cut `(X, Xᶜ)` (`2 ≤ |X|`, `2 ≤ |Xᶜ|`) in a finite simple
 4-regular graph decomposing into edge-disjoint Hamilton cycles `R` and `B`:
 - `R ∪ B = G.edgeFinset`,
@@ -1217,78 +1289,10 @@ lemma fourCut_decomp_edges (G : SimpleGraph V) (hreg : IsFourRegularSimple G)
     · rw [h3] at hsub hint_le; omega
   have hX4 : 4 ≤ X.card := hge4 X hX2 hcut4
   have hXc4 : 4 ≤ Xᶜ.card := hge4 Xᶜ hXc2 ((congrArg Finset.card hcut_sym).trans hcut4)
-  -- Prove `(C ∩ cutEdges G X).card` is positive and even for any Hamilton cycle `C` of `G`!
-  have hcut_ge2 : ∀ {C : Finset (Sym2 V)}, IsHamiltonCycleEdges G C → 2 ≤ (C ∩ cutEdges G X).card := by
-    intro C hC
-    let MC := simpleSubMultigraph G C hC.1
-    have hsub := MC.sum_deg_subset univ X
-    have hdeg2 : ∀ v ∈ X, MC.deg univ v = 2 := fun v _ => by
-      rw [simpleSubMultigraph_deg]
-      have hmap : (univ : Finset {e : Sym2 V // e ∈ C}).map ⟨Subtype.val, Subtype.val_injective⟩ = C := by
-        ext e; simp
-      rw [hmap]; exact hC.2.2 v
-    rw [sum_congr rfl hdeg2, sum_const, smul_eq_mul, mul_comm] at hsub
-    have hcut_C : (univ.filter fun e : {e : Sym2 V // e ∈ C} =>
-        (univ.filter fun x : V => x ∈ X ∧ x ∈ MC.ends e).card = 1).card = (C ∩ cutEdges G X).card := by
-      refine Finset.card_bij (fun e _ => e.1) ?_ (fun _ _ _ _ h => Subtype.ext h) ?_
-      · intro e he
-        have hc1 : (univ.filter fun x : V => x ∈ X ∧ x ∈ e.1).card = 1 := (mem_filter.mp he).2
-        rcases MC.exists_ends_pair e with ⟨a, b, hab, hend⟩
-        change e.1 = s(a, b) at hend
-        have hF : e.1 ∈ G.edgeFinset := SimpleGraph.mem_edgeFinset.mpr (hC.1 e.1 e.2)
-        by_cases ha : a ∈ X <;> by_cases hb : b ∈ X
-        · have hs : (univ.filter fun x : V => x ∈ X ∧ x ∈ e.1) = {a, b} := by
-            ext x; simp only [mem_filter, mem_univ, true_and, hend, Sym2.mem_iff, mem_insert, mem_singleton]
-            exact ⟨fun h => h.2, fun h => by rcases h with rfl | rfl <;> exact ⟨‹_›, by simp⟩⟩
-          rw [hs, card_pair hab] at hc1; omega
-        · exact mem_inter.mpr ⟨e.2, mem_filter.mpr ⟨hF, ⟨a, ha, by simp [hend]⟩, ⟨b, mem_compl.mpr hb, by simp [hend]⟩⟩⟩
-        · exact mem_inter.mpr ⟨e.2, mem_filter.mpr ⟨hF, ⟨b, hb, by simp [hend]⟩, ⟨a, mem_compl.mpr ha, by simp [hend]⟩⟩⟩
-        · have hs : (univ.filter fun x : V => x ∈ X ∧ x ∈ e.1) = ∅ := by
-            ext x; simp only [mem_filter, mem_univ, true_and, hend, Sym2.mem_iff, notMem_empty, iff_false]
-            rintro ⟨hx, rfl | rfl⟩ <;> contradiction
-          rw [hs, card_empty] at hc1; omega
-      · intro e he
-        rcases mem_inter.mp he with ⟨heC, heK⟩
-        rcases mem_filter.mp heK with ⟨_, ⟨a, ha, hae⟩, ⟨b, hb, hbe⟩⟩
-        have hab : a ≠ b := fun h => (mem_compl.mp hb) (h ▸ ha)
-        have hend : e = s(a, b) := by
-          have h1 := MC.ends_eq_mk_other ⟨e, heC⟩ a hae
-          change e = s(a, _) at h1
-          rw [h1, Sym2.mem_iff] at hbe
-          rw [h1, (hbe.resolve_left hab.symm).symm]
-        refine ⟨⟨e, heC⟩, mem_filter.mpr ⟨mem_univ _, ?_⟩, rfl⟩
-        have hs : (univ.filter fun x : V => x ∈ X ∧ x ∈ MC.ends ⟨e, heC⟩) = {a} := by
-          ext x; simp only [mem_filter, mem_univ, true_and, MC, simpleSubMultigraph, hend,
-            Sym2.mem_iff, mem_singleton]
-          constructor
-          · rintro ⟨hx, rfl | rfl⟩
-            · rfl
-            · exact absurd hx (mem_compl.mp hb)
-          · rintro rfl; exact ⟨ha, Or.inl rfl⟩
-        rw [hs, card_singleton]
-    rw [hcut_C] at hsub
-    have hpos : 0 < (C ∩ cutEdges G X).card := by
-      obtain ⟨x₀, hx₀⟩ := Finset.card_pos.mp (by omega : 0 < X.card)
-      obtain ⟨y₀, hy₀⟩ := Finset.card_pos.mp (by omega : 0 < Xᶜ.card)
-      rcases hC.2.1 x₀ y₀ with ⟨w⟩
-      have hfind : ∀ {a b : V} (q : (SimpleGraph.fromEdgeSet (C : Set (Sym2 V))).Walk a b),
-          a ∈ X → b ∈ Xᶜ → ∃ e ∈ C ∩ cutEdges G X, True := by
-        intro a b q
-        induction q with
-        | nil => intro ha hb; exact absurd ha (mem_compl.mp hb)
-        | @cons u v z huv _ ih =>
-          intro hu hz
-          by_cases hv : v ∈ X
-          · exact ih hv hz
-          · have heC : s(u, v) ∈ C := by rw [SimpleGraph.fromEdgeSet_adj] at huv; exact huv.1
-            have heF : s(u, v) ∈ G.edgeFinset := SimpleGraph.mem_edgeFinset.mpr (hC.1 _ heC)
-            exact ⟨s(u, v), mem_inter.mpr ⟨heC, mem_filter.mpr ⟨heF, ⟨u, hu, by simp⟩,
-              ⟨v, mem_compl.mpr hv, by simp⟩⟩⟩, trivial⟩
-      obtain ⟨e, he, _⟩ := hfind w hx₀ hy₀
-      exact Finset.card_pos.mpr ⟨e, he⟩
-    omega
-  have hR_ge2 := hcut_ge2 hR
-  have hB_ge2 := hcut_ge2 hB
+  have hx := Finset.card_pos.mp (by omega : 0 < X.card)
+  have hy := Finset.card_pos.mp (by omega : 0 < Xᶜ.card)
+  have hR_ge2 := (hamilton_cut_size G hR hx hy).1
+  have hB_ge2 := (hamilton_cut_size G hB hx hy).1
   have hdisj_cut : Disjoint (R ∩ cutEdges G X) (B ∩ cutEdges G X) :=
     hdisj.mono inter_subset_left inter_subset_left
   have hunion_cut : (R ∩ cutEdges G X) ∪ (B ∩ cutEdges G X) = cutEdges G X := by
