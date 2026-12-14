@@ -4,7 +4,7 @@ import MathProofs.SchreierDipole.Balance
 a no-carry check. The base is a speed choice and has no mathematical role. -/
 namespace SchreierDipole.Affine
 
-def base : ℕ := 65536
+def base : ℕ := 1048576
 
 theorem pos : 0 < base := by decide
 
