@@ -518,6 +518,8 @@ Thirteen modules across [`lean/Mathproofs/Topology/`](lean/Mathproofs/Topology/)
 
 - [Adaptive and static bounds for ideal rotating shares](preprints/ideal-refresh/) ([PDF](preprints/ideal-refresh/paper.pdf), [source](preprints/ideal-refresh/paper.tex), PR #160). **[PROVED]** The optimal probability of guessing both target bits from four one-bit answers is `5/8` for adaptive Boolean functions and `1/2` for fixed functions. For `r` independent copies with one view of one copy per query the exact optima are `(5/8)^r` and `(1/2)^r`. Both hold for chronological order and arbitrary interleaving, including joint decoding. [Lean](lean/MathProofs/IdealRefresh.lean) · [Proof map](lean/docs/ideal-refresh.md) · [Verification](VERIFY-160.md) · [Dossier](research/reports/2026-11-29-ideal-adaptive-refresh/README.md)
 
+- [Orthogonal lines in Kirkman systems of order 27](preprints/kirkman-27/) ([PDF](preprints/kirkman-27/paper.pdf), [source](preprints/kirkman-27/paper.tex), PR #166). **[PROVED]** No resolution of a cyclic triple system admits an orthogonal line. With an order-13 symmetry of the resolution, only the affine direction resolution admits one, for exactly the thirteen intrinsic projective lines. [Lean](lean/MathProofs/Kirkman27.lean) · [Proof map](lean/docs/kirkman-27.md) · [Verification](VERIFY-166.md) · [Dossier](research/tomar-cyclic-sts27-orthogonal-line/README-CYCLIC.md)
+
 ## Versions and citations
 
 Corrections and revisions are recorded as new versions, with previously released versions remaining accessible in git history — see [`history.md`](history.md). To cite an individual manuscript, use the BibTeX block in its `preprints/<slug>/README.md`.

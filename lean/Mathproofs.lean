@@ -106,3 +106,6 @@ import MathProofs.SparseEditRootedTraces
 
 -- Exact adaptive and fixed-table product laws for ideal rotating shares (PR #160).
 import MathProofs.IdealRefresh
+
+-- Orthogonal lines in cyclic and order-thirteen rotational systems (PR #166).
+import MathProofs.Kirkman27
