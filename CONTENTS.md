@@ -526,6 +526,8 @@ Thirteen modules across [`lean/Mathproofs/Topology/`](lean/Mathproofs/Topology/)
 
 - [The cost of reading a graph for four-cycle detection](preprints/c4-input/) ([PDF](preprints/c4-input/paper.pdf), [source](preprints/c4-input/paper.tex), [Lean map](lean/docs/c4-input.md), [verification](VERIFY-168.md), PR #168). **[PROVED]** On an unbounded family of regular bipartite graphs, two-sided randomized detection with error at most $1/3$ requires at least $m/6$ expected explicit neighbor reads on the negative input. A scan uses $m$ reads. For contiguous $\ell=\lceil\log_2 n\rceil$ bit IDs, the lower bound is $m\ell/(18w)$ expected $w$-bit probes when $w\ge\ell$. Here $m=\Theta(n^{3/2})$. See `C4Input.headline`.
 
+- [One chord defeats the even-cycle strong-clique bound](preprints/even-cycle-strong-clique/) ([PDF](preprints/even-cycle-strong-clique/paper.pdf), [source](preprints/even-cycle-strong-clique/paper.tex), [Lean map](lean/docs/even-cycle-strong-clique.md), [verification](VERIFY-171.md), PR #171). **[PROVED]** For every $k\ge3$ there is a $C_{2k}$-free graph with maximum degree $d=2k-2$ whose $kd-1$ edges form a strong clique. This exceeds the cap in [Conjecture 7](https://arxiv.org/html/1903.06087#S1) by exactly $k-2$ (`OneChordFamily.boundary_counterexample`).
+
 ## Versions and citations
 
 Corrections and revisions are recorded as new versions, with previously released versions remaining accessible in git history — see [`history.md`](history.md). To cite an individual manuscript, use the BibTeX block in its `preprints/<slug>/README.md`.
