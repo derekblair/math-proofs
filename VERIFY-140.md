@@ -1,8 +1,8 @@
 # PR #140: verification receipt
 
-> **[Part XII](#part-xii--tranche-11r-all-three-diameter-four-theorems) gives the current result.**
+> **[Part XIII](#part-xiii--tranche-12-general-graphs-through-order-38) records the pending verification.**
 > Lean proves all three diameter-four claims at every order.
-> The separate general exclusion reaches 33. Orders 34–38 remain to reach 38.
+> The extension to general order 38 awaits a fresh strict build and full axiom audit.
 > Earlier verdicts below describe the corresponding historical revisions.
 
 > **Part II** (at the end) records a second formalization tranche, math-formalize-140. It proves the dossier's written gap proofs and narrows the gap below to four restrictions of Theorem 5.1 and three residual propositions. The headline verdict is still PARTIAL.
@@ -5208,3 +5208,173 @@ After #157 (`da5b02b57332d8bb6ef0ba17f49e68acb5c378a1`) the integration
 `ab0a37a1365f8633bca4150fbe9c1f132a81ece0` gave 231 nonblank catalogue
 lines and 68 imports. The scoped Lean files, generator and build inputs
 matched the strict build commit byte for byte.
+
+# Part XIII — Tranche 12, general graphs through order 38
+
+**Verification in progress** The extension covers **all five requested orders 34–38**.
+For every nonempty finite simple graph of minimum degree at least
+three on at most 38 vertices, Lean proves the existence of a cycle
+whose length is a power of two. There is no connectivity, diameter,
+parity or degree-profile assumption. The three diameter-four results
+continue to hold at every order.
+
+The proof revision is `3d7a042994939d8bbf6ba016d4800ffb076dfe76`.
+The scoped directory is Git tree `3163b11f368ada30a4085d54e5233fd43bd17922`.
+The previous draft head was `4f262d171077784a9e3c2c6a802c25b61c683a0e`.
+`Statements.lean`, `lean-toolchain`, `lakefile.lean` and the manifest
+are unchanged. The dossier is unchanged outside the certificate directory.
+
+## XIII.1 Result and remaining general cases
+
+[Orders38.lean](lean/MathProofs/ErdosGyarfas/DiameterFour/DucoffeDumitru/Orders38.lean)
+proves `DucoffeDumitru.hasDyadicCycle_of_le_38` and
+`IsMinCounterexample.thirtynine_le_card`. In
+[DucoffeDumitru.lean](lean/MathProofs/ErdosGyarfas/DiameterFour/DucoffeDumitru.lean),
+`ducoffeDumitruMin_15_38` excludes the full interval `(15,38]`,
+and `ducoffeDumitruMin_33_38` isolates this tranche. The graph
+theorem gives the semantic SMS zero counts and the corresponding
+Table 1 search refutations for E₀ and E₁ on 1–38 and E₂ on 3–38.
+For the semantic search we can retain every graph. The equivalences
+in `Search.lean` then give existence of a closed search. No external
+solver run or reported zero count enters the proof.
+
+For Ducoffe–Dumitru Theorem 5.1(1) **general orders 39 and 40 remain
+conditional**. Each minimal counterexample would have maximum degree
+at most nine. The following sufficient hypotheses refer to those
+two orders alone.
+
+| Result in `DucoffeDumitru` | Hypothesis |
+|---|---|
+| `ducoffeDumitruOrder40_of_min38` | `DucoffeDumitruMin 38 40` |
+| `theorem51_part1_of_bounded38` | No reduced minimal counterexample with maximum degree at most nine |
+| `theorem51_part1_of_sms38` | Semantic zero count for either E₁ or E₂ at each order |
+| `theorem51_part1_of_tableOne38` | Closed Table 1 search for either encoding at each order |
+| `theorem51_part1_of_boundedTableOne38` | Same choice with the strict cap `degree < 10` |
+
+[SingleHub.lean](lean/MathProofs/ErdosGyarfas/DiameterFour/SingleHub.lean)
+now applies `singleHubTheorem_of_ddMin38` to the proved interval.
+The two-hub searches at orders 39 and 40 apply only to the indicated
+profiles of diameter at most four. They do not close either general
+order.
+
+## XIII.2 Coverage and checked computation
+
+Choose a counterexample minimizing first order and then size. Vertices
+of degree at least four are independent. At any such vertex of degree
+`D` the neighbours are cubic. The absence of a square makes the edges
+among them a matching of size `t` and forces distinct neighbours
+outside the closed neighbourhood. This pattern uses `1 + 3D − 2t`
+vertices. Padding with isolates preserves the lower bound on incident
+vertices. The two maximum-degree families exclude degrees at least ten
+through order 40 and degree nine through order 38.
+
+1. If a high vertex is on a triangle, choose it as centre. The degree is
+   between four and eight and `1 ≤ t ≤ D/2`. Seal its entire row. The
+   chosen centre need not maximize the degree. The fourteen searches
+   impose no upper degree bound elsewhere, using independence of high
+   vertices to close rows locally.
+2. Every remaining triangle is entirely cubic. Start with a triangle
+   and enforce this fact whenever a triangle occurs among the recorded
+   edges. Four neighbours at a triangle vertex close the branch.
+3. With triangles gone, consider cycles of lengths five, six and seven
+   in turn. Each is labelled in cyclic order. Every shorter length has
+   either been excluded or is dyadic. After length seven, choose any
+   edge and use the absence of cycles of lengths three through eight.
+4. [Coverage.lean](lean/MathProofs/ErdosGyarfas/DiameterFour/DucoffeDumitru/Symmetric/Girth/Coverage.lean)
+   proves the case split. `Cases.cycle` passes from minimal
+   counterexamples to arbitrary graphs. `Cases.incident` restricts a
+   padded completion with a recorded edge to its nonempty support.
+   This recovers the old star statements without duplicate searches.
+   The 21 earlier general roots at 33, 34 and 36 and 19 single-hub
+   roots at degrees four through eight retain their conclusions.
+   The 31 order-26 roots still follow by restriction.
+
+[Rules.lean](lean/MathProofs/ErdosGyarfas/DiameterFour/DucoffeDumitru/Symmetric/Girth/Rules.lean)
+and [Checker.lean](lean/MathProofs/ErdosGyarfas/DiameterFour/DucoffeDumitru/Symmetric/Girth/Checker.lean)
+prove the semantics and soundness of the tree checker. Each split
+tries a pair. Certified permutations allow its negative branch to
+exclude interchangeable choices. A cut requires equality of both pair
+masks and the set of saturated vertices. A shortage leaf gives an
+incident vertex and proves at most two neighbours possible. A prefix
+of length `k` excludes endpoints that would close a cycle of length
+`k + 2` when this length is 4, 8 or 16, or below the current girth
+bound. The case `g = 3` alone allows the cubic-triangle rules.
+
+| Directory | Labels | Roots | Split nodes | Proofs including roots | Shards |
+|---|---:|---:|---:|---:|---:|
+| `Orders40` | 40 | 47 | 119,889 | 1,687 | 121 |
+| `Orders38` | 38 | 5 | 68,815 | 917 | 69 |
+| `High4` | 38 | 2 | 5,846,231 | 119,086 | 8,007 |
+| `High5` | 38 | 2 | 1,833,926 | 33,986 | 2,295 |
+| `High6` | 38 | 3 | 732,138 | 12,574 | 854 |
+| `High7` | 38 | 3 | 265,288 | 4,315 | 296 |
+| `High8` | 38 | 4 | 125,345 | 1,946 | 137 |
+| `Case3` | 38 | 1 | 5,572,013 | 103,858 | 7,064 |
+| `Case5` | 38 | 1 | 420,217 | 8,728 | 622 |
+| `Case6` | 38 | 1 | 97,093 | 1,899 | 144 |
+| `Case7` | 38 | 1 | 475 | 8 | 4 |
+| `Case9` | 38 | 1 | 36 | 1 | 1 |
+| Total | | 71 | 15,081,466 | 289,005 | 19,614 |
+
+The ten new families contain 6,216,827 single-pair splits and 8,675,935
+splits with alternatives. The leaves consist of 14,389,850 shortages
+and 502,931 contradictions at triangle vertices, with 286,382 exact
+references to earlier proofs. These counts come from the Lean terms.
+For each family the number of terminal leaves equals splits plus
+roots. Proofs including roots equal references plus roots. The
+shard counts exclude `All.lean`.
+
+The untrusted generator
+[`symmetric.cpp`](research/eg-diameter-four-hubs/lean-certificate/symmetric.cpp)
+has SHA-256 `2dc5e3975fadc63f34e95e17af4c4b5a7119f0474be3c291f8c5760d3782b30f`. The generation commands are in the
+[certificate notes](research/eg-diameter-four-hubs/lean-certificate/README.md#general-graphs-through-38-and-the-maximum-degree-bound-at-39-and-40).
+The independent regeneration comparison is pending.
+
+## XIII.3 Fresh strict Lean build
+
+The build used Lean 4.35.0 (`eb6cafb7290e8bd5f2937522d8d804f58f02bafc`)
+and Mathlib `56a005855ea17e0b0958f73ec801ae140b0a1679`. Only the
+pinned package cache was linked into the fresh export. There were no
+project oleans at the start. Every build used the shared lock and
+checked the 100 GiB free-space floor on the root volume. The strict
+Lake configuration was a scratch copy. To reproduce in one pass, set
+`T` to a new directory on the build volume and `PACKAGES` to the
+absolute path of the pinned dependency cache.
+
+```sh
+set -eu
+df -h / "$T"
+test "$(df --output=avail -B1 / | tail -1)" -gt 107374182400
+git -c core.hooksPath=/dev/null archive 3d7a042994939d8bbf6ba016d4800ffb076dfe76 lean | tar -x -C "$T"
+cd "$T/lean"
+mkdir -p .lake "$T/tmp"
+export TMPDIR="$T/tmp"
+ln -s "$PACKAGES" .lake/packages
+sed '/^lean_lib MathProofs where$/a\  moreLeanArgs := #["-DwarningAsError=true"]' lakefile.lean > lakefile.strict.lean
+flock /tmp/dominic-lean-build.lock /usr/bin/time -v lake -f lakefile.strict.lean build MathProofs.ErdosGyarfas.DiameterFour
+```
+
+The fresh strict build is pending. Its logs and module coverage will be recorded on completion.
+
+## XIII.4 Source and axioms
+
+The two source scans in Part XII found zero matches on this revision as well. The final umbrella axiom check is pending.
+
+## XIII.5 Paper
+
+The revised PDF and reproducibility checks are pending.
+
+## XIII.6 Integration
+
+Before proof work, `f88762b1a145fa7ab9271f1c52e3a19d327b4ae9`
+integrated `379cd50b7e949009bb884ae26d104fb4b3dbe52b` after #170.
+`e47f2ba459b2ea114b07b46e70f3cdc8c7d4e990` then integrated
+`0ed875e0c1b436de2e45bfc1cbfd3cdf2660da78` after #169.
+The nonblank catalogue entries and Lean imports were checked against
+the parent unions, with 234 and 68 entries respectively at the first
+integration and 235 and 70 at the second.
+
+
+Git hooks were disabled. The PR remains a draft. The coordinator
+requested local verification and the manuscript PDF as the gate,
+so this receipt makes no claim about the GitHub Actions queue.

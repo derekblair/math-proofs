@@ -1,4 +1,4 @@
-# Lean certificates for the hub cases at all orders and general graphs through order 33
+# Lean certificates for the hub cases at all orders and general graphs through order 38
 
 The two generators supply certificates for the following Lean results.
 - `TwoDegreeFour44.false_of_44`, replacing the enumeration in `two-degree-four/n44-t0.cpp` and `n44-not0.cpp`;
@@ -18,10 +18,10 @@ The two generators supply certificates for the following Lean results.
 - `DucoffeDumitru.Royle15`, refuting all 115 degree-sequence cases of minimal Erdős–Gyárfás counterexamples on `10 ≤ n ≤ 15` (proving Royle's theorem `n ≤ 15` unconditionally via `DucoffeDumitru/Cert.lean`).
 
 - `DucoffeDumitru.Orders17` gives a second degree-profile search for the next two orders, 16 and 17.
-- `DucoffeDumitru.Orders33` covers all graphs through 33. `DegreeBounds` and `BoundedSearch` cover high maximum degrees through 40.
-- `SingleHub.lean` and `TwoHubTheorems.lean` use the seven [diameter searches](#diameter-searches) for the three profiles.
+- `DucoffeDumitru.Orders38` proves the general graph theorem through 38. `DegreeBounds` and `BoundedSearch` exclude maximum degrees at least ten through 40.
+- `SingleHub.lean` uses the general result for orders through 38. `TwoHubTheorems.lean` uses two [diameter searches](#diameter-searches).
 
-**Trust boundary.** Lean rechecks the output of both generators. The smaller-order hub searches use `Symmetric.Hub.check_sound` as described below. The earlier chart cases use the following checker.
+**Trust boundary.** Lean checks the output of both generators. The general searches use `Symmetric.check_sound` and `Symmetric.Girth.check_sound`, and the two-hub searches use `Symmetric.Hub.check_sound`. The earlier chart cases use the following checker.
 - The checker `Completion.check` (in `DiameterFour/Completion.lean`) is evaluated by `decide +kernel`, never `native_decide`.
 - `Completion.check_sound` proves that an accepted certificate rules out every completion.
 
@@ -208,84 +208,117 @@ D=../../../lean/MathProofs/ErdosGyarfas/DiameterFour
 
 The `certgen.cpp` commands cover 754 generated modules, including the 84 for orders 16 and 17.
 
-## Rooted searches through 33 and high maximum degrees through 40
+## General graphs through 38 and the maximum-degree bound at 39 and 40
 
-`symmetric.cpp` (SHA-256 `e884b5a4d9a2a23cb41ed8afd118c129fc2b618e37fd80fca65b4d887688964b`)
-writes the five general families below. To regenerate under a scratch directory on the build
-volume, run from this directory with `TMPDIR` pointing to that volume.
+`symmetric.cpp` (SHA-256 `2dc5e3975fadc63f34e95e17af4c4b5a7119f0474be3c291f8c5760d3782b30f`) generates twelve general families
+and two more for diameter four. Run from this directory with `TMPDIR`
+pointing to a scratch volume with room for the generated files.
 
 ```sh
 set -eu
 D=../../../lean/MathProofs/ErdosGyarfas/DiameterFour/DucoffeDumitru/Symmetric
 out=$(mktemp -d)
 g++ -O3 -std=c++17 -Wall -Wextra symmetric.cpp -o "$out/symmetric"
-for spec in '33 3 7' '34 7 8' '36 8 9' '38 9 10' '40 10'; do
+for spec in '38 9 10' '40 10'; do
   set -- $spec
   n=$1
   shift
   mkdir "$out/Orders$n"
   "$out/symmetric" "$n" "$out/Orders$n" 3400 "$@"
-  diff -ru "$D/Orders$n" "$out/Orders$n"
+  diff -qr "$D/Orders$n" "$out/Orders$n"
+done
+for d in 4 5 6 7 8; do
+  mkdir "$out/High$d"
+  "$out/symmetric" 38 "$out/High$d" 3400 "$d" "$((d+1))" high
+  diff -qr "$D/Girth/High$d" "$out/High$d"
+done
+for g in 3 5 6 7 9; do
+  mkdir "$out/Case$g"
+  "$out/symmetric" 38 "$out/Case$g" 3400 "$g" "$((g+1))" cycle
+  diff -qr "$D/Girth/Case$g" "$out/Case$g"
 done
 ```
 
-After the piece weight, the optional first and stop degrees select a half-open
-interval. Without them the generator uses all feasible degrees from three on.
-The initial ball uses `1 + 3D − 2t` labels for maximum degree `D` and a matching of
-size `t` among the root's neighbours. Each assembly theorem proves coverage from
-the stated degree interval, `2t ≤ D` and the ball size. Smaller orders embed by
-adding isolates. `Orders26/All.lean` derives all 31 earlier roots by restriction.
+In the default mode, the two arguments after the weight select a half-open
+interval of maximum degrees, with no further upper bound when the last
+argument is omitted. The initial ball uses `1 + 3D − 2t` labels for degree
+`D` and a matching of size `t` in the neighbourhood. `Orders40` handles
+`D ≥ 10` and `Orders38` handles `D = 9`. These cases bound the maximum
+degree in a minimal counterexample on at most 38 vertices by eight.
 
-| Order | New maximum degrees | Roots | Split nodes | Proofs including roots | Shards |
-|---:|---:|---:|---:|---:|---:|
-| 33 | 3–6 | 12 | 4,346,649 | 55,993 | 3,778 |
-| 34 | 7 | 4 | 68,988 | 824 | 61 |
-| 36 | 8 | 5 | 66,604 | 851 | 62 |
-| 38 | 9 | 5 | 68,815 | 917 | 69 |
-| 40 | ≥10 | 47 | 119,889 | 1,687 | 121 |
-| Total | | 73 | 4,670,945 | 60,272 | 4,091 |
+In `high` mode the centre lies on a triangle, so `t ≥ 1`. It need not
+maximize the degree. Only the centre starts sealed. The general degree
+cap is replaced by independence of vertices of degree at least four.
+A `near` node records three neighbours of a vertex and four of one of
+its neighbours. The vertex is therefore cubic and its row is complete.
 
-A branch tests one neighbour. Simple twins have identical rows, saturation and
-degree caps. An `orbit` branch supplies products of swaps, which Lean verifies on the
-affected rows. Each permutation must fix the branching vertex and send the chosen
-neighbour to the alternative. The negative child excludes all verified alternatives.
+In `cycle` mode, `g` selects the following initial edges and conditions.
 
-A `cover` leaf gives a vertex, an actual neighbour, a second permitted label and
-three packed blocks. Each block starts with a six-bit count, followed by that many
-paths of 2, 6 or 14 six-bit labels respectively, low field first. Each verified
-simple prefix excludes all neighbours of its last vertex outside the prefix.
-Adding an edge back to the start would close a 4-, 8- or 16-cycle. Invalid paths
-contribute no endpoints. The two allowed labels and the computed endpoints must
-cover every remaining possible neighbour.
+| `g` | Initial edges | Additional restriction |
+|---:|---|---|
+| 3 | Triangle | Every vertex on any triangle is cubic |
+| 5, 6, 7 | Cycle of length `g` | No cycles of lengths 3 through `g − 1` |
+| 9 | One edge | No cycles of lengths 3 through 8 |
 
-There are 4,522,772 `branch`, 148,173 `orbit`, 764,590 `close` and 4,671,018 `cover`
-nodes, plus 60,199 checked cuts. The five families have 4,091 shards and five
-assembly modules. The older order-26 generator invocation uses weight 3,000.
-For a compatibility check compare that output with the corresponding directory
-at `76e838372`.
+A `low` node completes the row of a vertex on a triangle when three
+neighbours are present. A `clash` leaf exhibits four neighbours at such
+a vertex. The checker admits these two rules only in the first case.
+The other cases successively exclude a shortest cycle, using the fact
+that lengths four and eight are already forbidden.
+
+| Directory | Labels | Roots | Split nodes | Proofs including roots | Shards |
+|---|---:|---:|---:|---:|---:|
+| `Orders40` | 40 | 47 | 119,889 | 1,687 | 121 |
+| `Orders38` | 38 | 5 | 68,815 | 917 | 69 |
+| `High4` | 38 | 2 | 5,846,231 | 119,086 | 8,007 |
+| `High5` | 38 | 2 | 1,833,926 | 33,986 | 2,295 |
+| `High6` | 38 | 3 | 732,138 | 12,574 | 854 |
+| `High7` | 38 | 3 | 265,288 | 4,315 | 296 |
+| `High8` | 38 | 4 | 125,345 | 1,946 | 137 |
+| `Case3` | 38 | 1 | 5,572,013 | 103,858 | 7,064 |
+| `Case5` | 38 | 1 | 420,217 | 8,728 | 622 |
+| `Case6` | 38 | 1 | 97,093 | 1,899 | 144 |
+| `Case7` | 38 | 1 | 475 | 8 | 4 |
+| `Case9` | 38 | 1 | 36 | 1 | 1 |
+| Total | | 71 | 15,081,466 | 289,005 | 19,614 |
+
+Each split chooses a pair. A plain `pick` has just the positive and
+negative alternatives. A `branch` in the maximum-degree searches can
+group equivalent choices with identical rows, saturation and degree caps.
+For `orbit` the checker verifies the supplied permutations of the current
+state. They must fix the branching vertex and send the chosen neighbour
+to the indicated alternative. The negative child excludes every verified
+alternative. A `cut` may cite an earlier proof only at its exact state.
+
+A `cover` leaf gives a vertex, an actual neighbour, a second permitted
+label and three packed blocks. Each block starts with a six-bit count,
+followed by that many paths of 2, 6 or 14 six-bit labels respectively,
+low field first. A simple path prefix excludes every neighbour of its
+last vertex outside the prefix. Joining any such endpoint to the start
+would close a 4-, 8- or 16-cycle. Additional blocks record prefixes of
+length `k` with `3 ≤ k + 2 < g`. Invalid paths contribute no endpoints.
+Together the two allowed labels and the computed endpoints must cover
+every possible neighbour, contradicting minimum degree three on the
+support.
+
+The assembly files `All.lean` are additional to the shards.
+`Girth/Orders38.lean` combines the twelve families. The earlier root
+theorems for orders 26, 33, 34 and 36 and for single hubs of degrees
+four through eight now follow by restriction. These directories have
+no generated shards.
 
 ## Diameter searches
 
 Continue with the variables and executable from the preceding section.
 
 ```sh
-for i in 4 5 6 7 8; do
-  n=$((37 + i % 2))
-  mkdir "$out/Degree$i"
-  "$out/symmetric" "$n" "$out/Degree$i" 3200 "$i" "$((i + 1))" hub
-  diff -ru "$D/Hub/Degree$i" "$out/Degree$i"
-done
 for i in 4 5; do
   n=$((44 - i))
   mkdir "$out/Pair$i"
   "$out/symmetric" "$n" "$out/Pair$i" 3200 "$i" "$((i + 1))" pair
-  diff -ru "$D/Hub/Pair$i" "$out/Pair$i"
+  diff -qr "$D/Hub/Pair$i" "$out/Pair$i"
 done
 ```
-
-In `hub` mode, label zero has its entire neighbourhood recorded. All other
-nonisolated vertices are cubic. For even hub degrees the order is odd, so
-37 labels suffice. Odd degrees use 38 labels.
 
 In `pair` mode the hubs have labels zero and `n − 1`. Their degrees are `i`
 and four respectively. The root index is `2a + c`, with `a` the indicator of
@@ -302,15 +335,10 @@ adding isolates, so smaller graphs are covered too.
 
 | Directory | Labels | Roots | Split nodes | Shortages | Distance tests | Proofs including roots | Shards |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| `Degree4` | 37 | 3 | 123,747 | 72,747 | 51,003 | 1,707 | 123 |
-| `Degree5` | 38 | 3 | 370,144 | 256,151 | 113,996 | 5,331 | 366 |
-| `Degree6` | 37 | 4 | 267,208 | 234,472 | 32,740 | 3,273 | 224 |
-| `Degree7` | 38 | 4 | 60,489 | 45,719 | 14,774 | 845 | 63 |
-| `Degree8` | 37 | 5 | 16,764 | 13,337 | 3,432 | 230 | 24 |
 | `Pair4` | 40 | 4 | 1,583,354 | 755,012 | 828,346 | 22,392 | 1,471 |
 | `Pair5` | 39 | 4 | 1,515,200 | 749,758 | 765,446 | 20,643 | 1,343 |
 
-The diameter searches contribute 3,621 generated modules including the seven
-assembly files. Together with the five general families and the 754 modules from
-`certgen.cpp` the total is 8,471. From `lean/` run
-`lake build MathProofs.ErdosGyarfas.DiameterFour` for the kernel checks.
+The two-hub searches contribute 2,816 generated modules including their
+two assembly files. The twelve general families supply 19,626 modules.
+With 754 more from `certgen.cpp` the total is 23,196.
+From `lean/` run `lake build MathProofs.ErdosGyarfas.DiameterFour`.

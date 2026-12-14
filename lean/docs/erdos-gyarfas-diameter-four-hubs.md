@@ -54,56 +54,54 @@ are unchanged. The order bounds and finite searches below explain how the proofs
 - Section 4 (`Conjectures.lean`): Theorem 4.2 (`conjecture41_iff_erdosGyarfas`) and Theorem 4.4 (`conjecture43_iff_bipartite_erdosGyarfas`);
 - Analytical `n ≤ 9` (`SmallOrders.lean`: `hasCycleOfLength_four_of_le_9`) and unconditional Royle's theorem `n ≤ 15` (`Cert.lean`, `Royle15.lean`, `Royle15/{Defs,Certs00..Certs16,All}.lean`: 115 degree-sequence cases — 6 `h = 0`, 14 `h = 1`, 80 `h = 2`, 15 `h = 3` — across 17 certificate shards totalling 720,972 nodes, proving `DucoffeDumitru.hasDyadicCycle_of_le_15` and `IsMinCounterexample.sixteen_le_card`).
 
-### General graphs through order 33
+### General graphs through order 38
 
-**[PROVED]** [Orders33.lean](../MathProofs/ErdosGyarfas/DiameterFour/DucoffeDumitru/Orders33.lean)
-proves that every nonempty finite simple graph with at most 33 vertices and minimum degree at
-least three contains a dyadic cycle. There is no diameter or connectedness assumption.
+**[PROVED]** [Orders38.lean](../MathProofs/ErdosGyarfas/DiameterFour/DucoffeDumitru/Orders38.lean)
+proves that every nonempty finite simple graph with at most 38 vertices and minimum
+degree at least three has a cycle of power-of-two length. No connectedness, diameter
+or degree-profile hypothesis is needed. In particular
+`IsMinCounterexample.thirtynine_le_card` gives a lower bound of 39.
 
-1. Minimize a hypothetical counterexample by the pair (vertices, edges). Root it at a vertex of
-   maximum degree `D`. Its neighbours are cubic, by maximality for `D = 3` and by independence
-   of high vertices otherwise.
-2. With no square, the edges among these neighbours form a matching of size `t`. The labelled
-   ball uses `1 + 3D − 2t` vertices. Pad to 33 by adding isolates, which cannot occur on cycles.
-   Only vertices incident to present edges need degree at least three. There are 50 possible
-   pairs `(D,t)`.
-3. The [checker](../MathProofs/ErdosGyarfas/DiameterFour/DucoffeDumitru/Symmetric/Checker.lean)
-   accepts a permutation of the current state only if it preserves the two pair masks,
-   saturation and the degree caps. It can refute a whole set of alternatives by one positive
-   decision. The negative child then excludes every certified alternative.
-4. [Endpoints.lean](../MathProofs/ErdosGyarfas/DiameterFour/DucoffeDumitru/Symmetric/Endpoints.lean)
-   verifies a path of 2, 6 or 14 edges and rules out all endpoints that would close a 4-, 8-
-   or 16-cycle. A shortage needs an actual incident edge. A cut must match a separately
-   refuted state. Twelve roots are checked at order 33. The other 38 use
-   the higher-degree results below. All certificate proofs use `decide +kernel`.
-   `CoveredFrom.mono` recovers the previous 31 roots on 26 vertices by padding. The separate
-   degree-profile proofs for 16 and 17 remain in `Orders17`.
+1. Minimize a hypothetical counterexample first by order, then by edge count.
+   Vertices of degree at least four are independent. At such a vertex of degree
+   `D`, every neighbour is cubic. The absence of a square forces a matching of
+   size `t` among the neighbours and distinct outside neighbours. The prescribed
+   edges therefore use `1 + 3D − 2t` vertices. The maximum-degree searches exclude
+   `D ≥ 10` on 40 labels and `D = 9` on 38 labels, including smaller graphs by
+   padding with isolates.
+2. If a triangle has a vertex of degree at least four, root the same pattern there.
+   The degree lies between four and eight and `t ≥ 1`. The 14 cases seal the
+   root's neighbourhood while allowing higher degrees elsewhere. This is essential
+   because the chosen triangle need not contain a vertex of maximum degree.
+3. Now every triangle is entirely cubic. Root at one such triangle, if present,
+   and enforce that constraint on every triangle encountered. Next exclude cycles
+   of lengths five, six and seven in order. A four- or eight-cycle would suffice
+   already. Finally start with a single edge and exclude all completions with
+   no cycle of length below nine. [Cycles.lean](../MathProofs/ErdosGyarfas/DiameterFour/DucoffeDumitru/Symmetric/Girth/Cycles.lean)
+   justifies the labellings and the successive girth bounds.
+4. [Checker.lean](../MathProofs/ErdosGyarfas/DiameterFour/DucoffeDumitru/Symmetric/Girth/Checker.lean)
+   verifies edge splits, permutations, degree bounds, path exclusions and references
+   to exact earlier states. A vertex on a recorded edge needs at least three
+   neighbours. A leaf may rule out all but two by showing that each extra edge
+   would close a dyadic cycle or a cycle shorter than the current girth bound.
+   A vertex on a triangle with four recorded neighbours is also impossible in
+   the cubic-triangle case. All certificate computations use `decide +kernel`.
+5. [Coverage.lean](../MathProofs/ErdosGyarfas/DiameterFour/DucoffeDumitru/Symmetric/Girth/Coverage.lean)
+   combines the cases. In the reverse direction, restricting a padded completion
+   with a known edge to its support gives a nonempty graph of minimum degree at
+   least three. This yields the old star and single-hub root statements without
+   a second computation.
 
-**[PROVED]** [DegreeBounds.lean](../MathProofs/ErdosGyarfas/DiameterFour/DucoffeDumitru/DegreeBounds.lean)
-combines 61 rooted cases from orders 34, 36, 38 and 40. A minimal counterexample on at most 40 vertices must have
-maximum degree strictly below `degreeCutoff n`. The same proof applies directly to the
-original single hub, since its neighbours are cubic.
-
-| Order | First excluded maximum degree | Remaining single-hub degrees after parity |
-|---|---:|---|
-| 34 | 7 | 5 |
-| 35 | 8 | 4, 6 |
-| 36 | 8 | 5, 7 |
-| 37 | 9 | 4, 6, 8 |
-| 38 | 9 | 5, 7 |
-| 39–40 | 10 | Already settled by the diameter bound |
-
-These are necessary conditions. `singleHub_of_degree_ge_nine` proves the dyadic cycle
-conclusion at all orders for every hub of degree at least nine. The alternative
-`singleHubTheorem_of_bounded33` uses the 10 remaining pairs in the original graph.
-The general minimal-counterexample reduction need not preserve that profile.
+[DegreeBounds.lean](../MathProofs/ErdosGyarfas/DiameterFour/DucoffeDumitru/DegreeBounds.lean)
+gives a strict upper bound `degreeCutoff n` on the maximum degree of a minimal
+counterexample of order at most 40. It is 3 through order 38 and 10 at orders 39
+and 40. Only the last two orders can occur under this bound.
 
 ### Completing the three profiles
 
-[SingleHub.lean](../MathProofs/ErdosGyarfas/DiameterFour/SingleHub.lean) handles the ten
-pairs above with five searches. Even degrees use 37 labels and odd degrees use 38. There are
-19 rooted cases, one for each possible matching size at each degree. The row of the root is
-complete. Every other label has degree zero or three.
+[SingleHub.lean](../MathProofs/ErdosGyarfas/DiameterFour/SingleHub.lean) uses
+`ducoffeDumitruMin_15_38` and `singleHubTheorem_of_ddMin38`. The general result
+handles every order through 38. Above 38 a four- or eight-cycle is guaranteed.
 
 [TwoHubTheorems.lean](../MathProofs/ErdosGyarfas/DiameterFour/TwoHubTheorems.lean) covers
 orders up to 39 in M and 40 in T. [Pair.lean](../MathProofs/ErdosGyarfas/DiameterFour/DucoffeDumitru/Symmetric/Hub/Pair.lean)
@@ -111,7 +109,7 @@ labels the hubs first and last. They may be adjacent or nonadjacent, with zero o
 neighbour. Two common neighbours would form a square. This gives four initial states for
 each profile. Both hub rows start complete.
 
-In all three proofs adding isolates preserves the following condition on nonisolated
+In both two-hub searches adding isolates preserves the following condition on nonisolated
 vertices. Every pair has intersecting closed radius-two balls, witnessed by a midpoint
 of a shortest path. [Distance.lean](../MathProofs/ErdosGyarfas/DiameterFour/DucoffeDumitru/Symmetric/Hub/Distance.lean)
 bounds the balls from above using the remaining possible neighbours and verified path
@@ -140,28 +138,25 @@ adjacency-word order. If the symmetry test gives no witness, splitting is still 
 Only the edge projection enters either graph test. The search calculus does not certify
 the execution of CaDiCaL, Glasgow or the authors' propagators.
 
-**[REDUCED]** [Residual.lean](../MathProofs/ErdosGyarfas/DiameterFour/Residual.lean)
-retains the earlier implications from *general* minimal-counterexample exclusions. These
-are sufficient alternative hypotheses for the three theorems. The direct proofs do not
-use any general exclusion beyond order 33.
+**[REDUCED]** The general part of Theorem 5.1 would follow from excluding minimal
+counterexamples at orders 39 and 40. The graph theorem gives the E₀ and E₁
+refutations for every positive order through 38, and E₂ for 3 through 38.
+`theorem51_part1_of_sms38` and `theorem51_part1_of_tableOne38` allow either
+E₁ or E₂ at each of the two remaining orders. The two-hub proofs above
+rely on extra hypotheses and give no such general refutations.
 
-| Claim | Upper threshold | Sufficient general orders | Lean reduction |
-|---|---|---|---|
-| S | `n > 38` | 34–38 | `singleHubTheorem_of_ddMin33_38` |
-| M | `n > 39` | 34–39 | `mixedHubTheorem_of_ddMin33_39` |
-| T, including adjacent hubs | `n > 40` | 34–40 | `twoDegreeFourTheorem_of_ddMin33_40` |
-
-`allThreeTheorems_of_ddMin33_40` takes `DucoffeDumitruMin 33 40`.
-`allThreeTheorems_of_bounded33` uses the structural restrictions and degree cutoffs.
-The graph theorem implies all positive E₀ and E₁ zero counts through 33 and the E₂
-refutations from 3 through 33. Thus either E₁ or E₂ at each of 34–40 suffices.
+[Residual.lean](../MathProofs/ErdosGyarfas/DiameterFour/Residual.lean) retains
+the earlier implications from general minimal-counterexample exclusions.
+`ducoffeDumitruMin_15_of_38` combines the new result with an exclusion starting
+above 38. For M the general route would need just 39, and for T it would need
+both 39 and 40. All three claims are already proved unconditionally.
 
 [BoundedSearch.lean](../MathProofs/ErdosGyarfas/DiameterFour/DucoffeDumitru/BoundedSearch.lean)
 proves `TableOne.split_e1` and `TableOne.split_e2`. Both encodings enforce the lower degree
 bound and independence of high vertices. The large-degree part has a refutation, and a
 refutation exists with the additional strict cap precisely when one exists without it.
 The proof transfers the edge projection between assignments and reselects the auxiliary
-bits. `allThreeTheorems_of_boundedTableOne33` asks for the capped searches alone.
+bits. `theorem51_part1_of_boundedTableOne38` asks for the capped searches alone.
 
 Every theorem here uses only the axioms `propext`, `Classical.choice` and `Quot.sound`. There is no `sorry`, no `admit` and no `native_decide`. The certificate modules use `decide +kernel`; the kernel evaluates the checker on each certificate. Plain `decide` checks small finite facts about the charts.
 
@@ -303,11 +298,11 @@ Graphs are finite simple graphs (`SimpleGraph V` with `Fintype V`). The order is
 | `DucoffeDumitru.IsMinCounterexample.cut_vertex_structure`, `biconnected_of_even`, `edges_le_two_mul_sub_two`, `three_mul_high_add_three_le`, `no_dyadic_subdivision`, `conjecture41_iff_erdosGyarfas`, `conjecture43_iff_bipartite_erdosGyarfas` | Complete formalization of Ducoffe–Dumitru (arXiv:2609.28594v1) Sections 2–4. |
 | `DucoffeDumitruMin`, `DucoffeDumitru.IsReducedMinCounterexample`, `ducoffeDumitruOrder40_of_min15`, `ducoffeDumitruOrder40_of_reduced` | Exact minimal-counterexample residual on `(lo, hi]` and reduction of `DucoffeDumitruOrder40` to structurally reduced minimal counterexamples on `16 ≤ n ≤ 40`. |
 | `singleHubTheorem_of_ddMin38`, `mixedHubTheorem_of_ddMin39`, `twoDegreeFourTheorem_of_ddMin40`, `allThreeTheorems_of_ddMin40`, `allThreeTheorems_of_reduced` | Earlier reductions of all three headline theorems to minimal counterexamples on `16 ≤ n ≤ 38` (S), `16 ≤ n ≤ 39` (M), and `16 ≤ n ≤ 40` (T). |
-| `Symmetric.check_sound`, `Symmetric.exclude_minimal`, `hasDyadicCycle_of_le_33` | Padded rooted search and the general theorem through order 33. |
+| `Symmetric.Girth.check_sound`, `Symmetric.Girth.cases38`, `hasDyadicCycle_of_le_38` | Soundness, coverage and the general graph theorem through order 38. |
 | `Gate.equisat`, `TableOne.e0_equisat`, `TableOne.e1_equisat`, `TableOne.e2_equisat` | Correct CNFs on shared edge bits, with existential counter variables. |
 | `TableOne.closed_iff_noModel`, `refutation_e0`, `refutation_e1`, `refutation_e2` | Search refutations and semantic zero-counts agree. |
-| `ducoffeDumitruMin_15_33`, `ducoffeDumitruOrder40_of_min33`, `theorem51_part1_of_sms33` | Orders 16–33 discharged. Orders 34–40 remain conditional. |
-| `allThreeTheorems_of_ddMin33_40`, `allThreeTheorems_of_bounded33`, `allThreeTheorems_of_sms33`, `allThreeTheorems_of_boundedTableOne33` | Joint reductions through order 40. |
+| `ducoffeDumitruMin_15_38`, `ducoffeDumitruOrder40_of_min38`, `theorem51_part1_of_sms38` | Orders 16–38 discharged. Only orders 39 and 40 remain for the general theorem through 40. |
+| `theorem51_part1_of_bounded38`, `theorem51_part1_of_boundedTableOne38` | Reductions by maximum degree and by closed search, each sufficient at orders 39 and 40. |
 | `singleHubTheorem`, `mixedHubTheorem`, `twoDegreeFourTheorem` | All three conclusions at every order. |
 | `allThreeTheorems` | `SingleHubTheorem ∧ TwoDegreeFourTheorem ∧ MixedHubTheorem`. |
 
@@ -354,17 +349,17 @@ All modules are in `lean/MathProofs/ErdosGyarfas/DiameterFour/`. The default tar
 | `SingleHub39` | `SingleHub39.false_of_39`: `Defs`, and 8 generated modules (`CertsA2_00`, `CertsA2`, `NormalizeA2`, `CertsB3_00`, `CertsB3`, `NormalizeB3`, `CertsTight`, `NormalizeTight`; 4 `a₂ = 1` + 47 `b₃ = 1` + 290 `3h1f` orbits, 32,836 nodes, 1 `.hole` cut piece). |
 | `DucoffeDumitru` | Full formalization of Ducoffe–Dumitru §§2–4 and Royle's theorem `n ≤ 15`: `Basic`, `Doubling`, `Connectivity`, `Conjectures`, `SmallOrders`, `Cert`, `Royle15`, `Royle15/Defs`, and 18 generated modules (`Royle15/Certs00..Certs16`, `Royle15/All`; 115 degree-sequence cases, 720,972 nodes), plus umbrella `DucoffeDumitru.lean` (`DucoffeDumitruMin`, `IsReducedMinCounterexample`). |
 | `DucoffeDumitru/Cert16`, `Orders17` | Diameter-free checker with 16-cycles and 129 degree-profile cases in 83 shards and one assembly module. |
-| `DucoffeDumitru/Symmetric`, `Orders33`, `DegreeBounds`, `BoundedSearch` | `State`, `Endpoints`, `Permutations`, `Checker`, `Coverage`, 4,091 generated shards and five assembly modules. |
+| `DucoffeDumitru/Symmetric`, `Symmetric/Girth`, `Orders38`, `DegreeBounds`, `BoundedSearch` | Maximum-degree exclusions and triangle and girth cases, with 19,614 generated shards and twelve assembly modules. |
 | `DucoffeDumitru/Section5`, `Threshold`, `TableOne`, `Search` | SMS semantics, Section 5 coverage, sequential-counter composition, concrete CNFs and partial assignments. |
-| `Residual` | Unconditional upper bounds 38 (S), 39 (M), 40 (T), the three gap propositions, and reductions to general orders above 33. |
-| `DucoffeDumitru.Symmetric.Hub` | Midpoint condition, upper bounds on balls, sound checker, label assignments and seven certificate families. |
-| `SingleHub`, `TwoHubTheorems` | Combine the direct diameter searches with the order bounds for all three profiles. |
+| `Residual` | Unconditional upper bounds 38 (S), 39 (M), 40 (T), the three gap propositions, and reductions to general minimal counterexamples. |
+| `DucoffeDumitru.Symmetric.Hub` | The midpoint condition, upper bounds on balls, checker soundness, two families of two-hub certificates and the earlier single-hub roots by restriction. |
+| `SingleHub`, `TwoHubTheorems` | Combine the general theorem, diameter searches and upper bounds to cover every order for the three profiles. |
 
 ## Scope
 
-- **General question.** The general part of Theorem 5.1 through order 40 remains open in Lean on 34–40. The other two parts have conditional coverage theorems for bipartite graphs through 66 and cubic graphs through 48.
+- **General question.** The general part of Theorem 5.1 through order 40 remains open in Lean at orders 39 and 40. The other two parts have conditional coverage theorems for bipartite graphs through 66 and cubic graphs through 48.
 - **Unconditional results** include all three full claims, the following general bound and the stronger thresholds.
-  - General `δ ≥ 3` on 1–33 by `DucoffeDumitru.hasDyadicCycle_of_le_33`.
+  - General `δ ≥ 3` on 1–38 by `DucoffeDumitru.hasDyadicCycle_of_le_38`.
   - S: orders `n > 38` (`SingleHubFar`, `SingleHub44`–`SingleHub39`) → `singleHubGap`, `card_le_38_of_single_hub`, `singleHub_four_or_eight_of_gt_38`.
   - T (nonadjacent hubs): orders `n > 40` (`TwoHubs`, `TwoDegreeFour46`, `TwoDegreeFour44`, `TwoDegreeFour42`) → `twoDegreeFourGap`, `card_le_40_of_two_degree_four`, `twoDegreeFour_four_or_eight_of_gt_40`.
   - T (adjacent hubs): orders `n > 40` (`TwoHubs`, `TwoDegreeFourAdj/Order46`, `TwoDegreeFourAdj/Order44`, `TwoDegreeFour42.false_of_42_any`) → `TwoDegreeFourAdj.card_le_40_of_two_degree_four_adj`, `card_le_40_of_two_degree_four_all`, `twoDegreeFour_four_or_eight_of_gt_40_all`.
@@ -373,4 +368,4 @@ All modules are in `lean/MathProofs/ErdosGyarfas/DiameterFour/`. The default tar
 The [certificate directory](../../research/eg-diameter-four-hubs/lean-certificate/) describes both generators and the kernel checks.
 - **Dossier Lean files.** The dossier's `single-hub/Deficit.lean`, `two-degree-four/Deficit.lean` and `single-hub/RimSaturation.lean` target Lean 4.27.0. They stay outside the `lean/` package and are not used here. The module `Deficit` of this package derives the layer equations that the dossier's `Deficit.lean` takes as hypotheses.
 
-The [preprint](../../preprints/erdos-gyarfas-diameter-four-hubs-December-10-2026/) and [Part XII of the verification receipt](../../VERIFY-140.md) give the current order and degree bounds.
+The [preprint](../../preprints/erdos-gyarfas-diameter-four-hubs-December-10-2026/) and [Part XIII of the verification receipt](../../VERIFY-140.md) give the current order and degree bounds.
