@@ -127,4 +127,14 @@ theorem small (r : Roots.{u}) (h : Small (periods H x y)) :
   · exact .inl (six H x y r e)
   · exact .inr ⟨_,by decide,e⟩
 
+def FinalCases (L : AddSubgroup Site) : Prop :=
+  ∃ h ∈ ([(1,0,2),(2,0,2),(2,1,2),(7,2,1)] : List Marking), Exact L h
+
+theorem drop_one {L : AddSubgroup Site} (h : Last L) :
+    Exact L (1,0,1) ∨ FinalCases L := by
+  obtain ⟨m,h,e⟩ := h
+  rcases List.mem_cons.mp h with rfl|hm
+  · exact .inl e
+  · exact .inr ⟨m,hm,e⟩
+
 end SchreierDipole.Strip
