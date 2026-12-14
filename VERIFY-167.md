@@ -121,11 +121,11 @@ The import closure of `MathProofs.Erdos366.Main` comprises 60 modules and 11,553
 
 The toolchain was Lean 4.35.0 (`eb6cafb7290e8bd5f2937522d8d804f58f02bafc`) and Mathlib `56a005855ea17e0b0958f73ec801ae140b0a1679`. The prebuilt dependency workspace matched the checked-in manifest byte for byte.
 
-On 14 December 2026 the fresh build began at 14:48:26 UTC with an empty project output directory. All 60 modules compiled with warnings as errors by 15:58:03 UTC. The separate single-core replay is in progress.
+On 14 December 2026 the fresh build began at 14:48:26 UTC with an empty project output directory. All 60 modules compiled with warnings as errors by 15:58:03 UTC. The single-core `leanchecker` replay finished at 16:55:02 UTC. Each invocation ran on CPU 12 with `LEAN_NUM_THREADS=1` and returned zero. The 60 verbose replay names matched the import closure exactly. All source hashes matched the manifest taken before the build. Compilation and replay overlapped and together took 2 hours, 6 minutes and 36 seconds.
 
 The audit traversed 21,457 declarations, including generated and private names, with zero nonstandard dependencies. The only axioms were `propext`, `Classical.choice` and `Quot.sound`. Of 30 explicit queries, 29 returned all three and `isPower_iff` omitted `Classical.choice`. The sources in this scope contain no `sorry`, `admit`, `native_decide` or axiom declarations.
 
-The first large region, [Region02](lean/MathProofs/Erdos366/Region02.lean), covers 4,620,288 indices for $b=2,c=1$. It compiled in 207.89 seconds and replayed in 223.60 seconds. At that replay rate even 3,448,898,007 individual tests would take about 46 hours. This estimate assumes a constant cost per index. The larger cutoff needs a different prime table, the work per index varies, and the original `sweep27` enumerates a larger set.
+The first large region, [Region02](lean/MathProofs/Erdos366/Region02.lean), covers 4,620,288 indices for $b=2,c=1$. It compiled in 207.89 seconds and replayed in 223.60 seconds. At that replay rate even 3,448,898,007 individual tests would take about 46 hours. This estimate assumes a constant cost per index. The larger cutoff uses a bigger prime table and the work varies by index. The original `sweep27` also enumerates the already resolved cases. The $10^{23}$ cutoff is the largest complete interval checked in this run. It gives no limit on what a different algorithm could achieve.
 
 ### Build and replay
 
