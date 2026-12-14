@@ -1,4 +1,4 @@
-import MathProofs.ProjectiveNine.Checker
+import MathProofs.ProjectiveNine.Cache
 
 /-! The 33 leaves of the integer split tree. Each pair consists of an
 integral multiplier and a rule. The checker verifies both the legality of
@@ -569,7 +569,173 @@ private def proofTree : Tree :=
         leaf31)
       leaf32))
 
-private theorem checked : proofTree.check [] = true := by decide +kernel
+private theorem valid0 : leaf0.check [.upper 18 8, .upper 8 0, .upper 4 5, .upper 16 0, .upper 10 0, .upper 16 1, .upper 13 0, .upper 16 2, .upper 9 1, .upper 9 2, .upper 6 0, .upper 16 3, .upper 17 0] = true := by
+  rw [leaf0, Tree.check, validate, Corner.exact_cache]
+  decide +kernel
+
+private theorem valid1 : leaf1.check [.lower 18 9, .upper 8 0, .upper 4 5, .upper 16 0, .upper 10 0, .upper 16 1, .upper 13 0, .upper 16 2, .upper 9 1, .upper 9 2, .upper 6 0, .upper 16 3, .upper 17 0] = true := by
+  rw [leaf1, Tree.check, validate, Corner.exact_cache]
+  decide +kernel
+
+private theorem valid2 : leaf2.check [.lower 8 1, .upper 4 5, .upper 16 0, .upper 10 0, .upper 16 1, .upper 13 0, .upper 16 2, .upper 9 1, .upper 9 2, .upper 6 0, .upper 16 3, .upper 17 0] = true := by
+  rw [leaf2, Tree.check, validate, Corner.exact_cache]
+  decide +kernel
+
+private theorem valid3 : leaf3.check [.lower 4 6, .upper 16 0, .upper 10 0, .upper 16 1, .upper 13 0, .upper 16 2, .upper 9 1, .upper 9 2, .upper 6 0, .upper 16 3, .upper 17 0] = true := by
+  rw [leaf3, Tree.check, validate, Corner.exact_cache]
+  decide +kernel
+
+private theorem valid4 : leaf4.check [.lower 16 1, .upper 10 0, .upper 16 1, .upper 13 0, .upper 16 2, .upper 9 1, .upper 9 2, .upper 6 0, .upper 16 3, .upper 17 0] = true := by
+  rw [leaf4, Tree.check, validate, Corner.exact_cache]
+  decide +kernel
+
+private theorem valid5 : leaf5.check [.upper 10 1, .lower 10 1, .upper 16 1, .upper 13 0, .upper 16 2, .upper 9 1, .upper 9 2, .upper 6 0, .upper 16 3, .upper 17 0] = true := by
+  rw [leaf5, Tree.check, validate, Corner.exact_cache]
+  decide +kernel
+
+private theorem valid6 : leaf6.check [.lower 10 2, .lower 10 1, .upper 16 1, .upper 13 0, .upper 16 2, .upper 9 1, .upper 9 2, .upper 6 0, .upper 16 3, .upper 17 0] = true := by
+  rw [leaf6, Tree.check, validate, Corner.exact_cache]
+  decide +kernel
+
+private theorem valid7 : leaf7.check [.lower 16 2, .upper 13 0, .upper 16 2, .upper 9 1, .upper 9 2, .upper 6 0, .upper 16 3, .upper 17 0] = true := by
+  rw [leaf7, Tree.check, validate, Corner.exact_cache]
+  decide +kernel
+
+private theorem valid8 : leaf8.check [.upper 16 1, .lower 13 1, .upper 16 2, .upper 9 1, .upper 9 2, .upper 6 0, .upper 16 3, .upper 17 0] = true := by
+  rw [leaf8, Tree.check, validate, Corner.exact_cache]
+  decide +kernel
+
+private theorem valid9 : leaf9.check [.lower 16 2, .lower 13 1, .upper 16 2, .upper 9 1, .upper 9 2, .upper 6 0, .upper 16 3, .upper 17 0] = true := by
+  rw [leaf9, Tree.check, validate, Corner.exact_cache]
+  decide +kernel
+
+private theorem valid10 : leaf10.check [.lower 16 3, .upper 9 1, .upper 9 2, .upper 6 0, .upper 16 3, .upper 17 0] = true := by
+  rw [leaf10, Tree.check, validate, Corner.exact_cache]
+  decide +kernel
+
+private theorem valid11 : leaf11.check [.lower 9 2, .upper 9 2, .upper 6 0, .upper 16 3, .upper 17 0] = true := by
+  rw [leaf11, Tree.check, validate, Corner.exact_cache]
+  decide +kernel
+
+private theorem valid12 : leaf12.check [.lower 9 3, .upper 6 0, .upper 16 3, .upper 17 0] = true := by
+  rw [leaf12, Tree.check, validate, Corner.exact_cache]
+  decide +kernel
+
+private theorem valid13 : leaf13.check [.upper 16 2, .upper 9 1, .upper 6 1, .lower 6 1, .upper 16 3, .upper 17 0] = true := by
+  rw [leaf13, Tree.check, validate, Corner.exact_cache]
+  decide +kernel
+
+private theorem valid14 : leaf14.check [.lower 16 3, .upper 9 1, .upper 6 1, .lower 6 1, .upper 16 3, .upper 17 0] = true := by
+  rw [leaf14, Tree.check, validate, Corner.exact_cache]
+  decide +kernel
+
+private theorem valid15 : leaf15.check [.lower 9 2, .upper 6 1, .lower 6 1, .upper 16 3, .upper 17 0] = true := by
+  rw [leaf15, Tree.check, validate, Corner.exact_cache]
+  decide +kernel
+
+private theorem valid16 : leaf16.check [.upper 16 2, .upper 6 2, .lower 6 2, .lower 6 1, .upper 16 3, .upper 17 0] = true := by
+  rw [leaf16, Tree.check, validate, Corner.exact_cache]
+  decide +kernel
+
+private theorem valid17 : leaf17.check [.lower 16 3, .upper 6 2, .lower 6 2, .lower 6 1, .upper 16 3, .upper 17 0] = true := by
+  rw [leaf17, Tree.check, validate, Corner.exact_cache]
+  decide +kernel
+
+private theorem valid18 : leaf18.check [.upper 16 2, .upper 6 3, .lower 6 3, .lower 6 2, .lower 6 1, .upper 16 3, .upper 17 0] = true := by
+  rw [leaf18, Tree.check, validate, Corner.exact_cache]
+  decide +kernel
+
+private theorem valid19 : leaf19.check [.lower 16 3, .upper 6 3, .lower 6 3, .lower 6 2, .lower 6 1, .upper 16 3, .upper 17 0] = true := by
+  rw [leaf19, Tree.check, validate, Corner.exact_cache]
+  decide +kernel
+
+private theorem valid20 : leaf20.check [.upper 16 2, .upper 6 4, .lower 6 4, .lower 6 3, .lower 6 2, .lower 6 1, .upper 16 3, .upper 17 0] = true := by
+  rw [leaf20, Tree.check, validate, Corner.exact_cache]
+  decide +kernel
+
+private theorem valid21 : leaf21.check [.lower 16 3, .upper 6 4, .lower 6 4, .lower 6 3, .lower 6 2, .lower 6 1, .upper 16 3, .upper 17 0] = true := by
+  rw [leaf21, Tree.check, validate, Corner.exact_cache]
+  decide +kernel
+
+private theorem valid22 : leaf22.check [.upper 16 1, .lower 6 5, .lower 6 4, .lower 6 3, .lower 6 2, .lower 6 1, .upper 16 3, .upper 17 0] = true := by
+  rw [leaf22, Tree.check, validate, Corner.exact_cache]
+  decide +kernel
+
+private theorem valid23 : leaf23.check [.lower 16 2, .lower 6 5, .lower 6 4, .lower 6 3, .lower 6 2, .lower 6 1, .upper 16 3, .upper 17 0] = true := by
+  rw [leaf23, Tree.check, validate, Corner.exact_cache]
+  decide +kernel
+
+private theorem valid24 : leaf24.check [.upper 16 4, .upper 9 1, .upper 1 0, .lower 16 4, .upper 17 0] = true := by
+  rw [leaf24, Tree.check, validate, Corner.exact_cache]
+  decide +kernel
+
+private theorem valid25 : leaf25.check [.lower 16 5, .upper 9 1, .upper 1 0, .lower 16 4, .upper 17 0] = true := by
+  rw [leaf25, Tree.check, validate, Corner.exact_cache]
+  decide +kernel
+
+private theorem valid26 : leaf26.check [.lower 9 2, .upper 1 0, .lower 16 4, .upper 17 0] = true := by
+  rw [leaf26, Tree.check, validate, Corner.exact_cache]
+  decide +kernel
+
+private theorem valid27 : leaf27.check [.upper 16 4, .lower 1 1, .lower 16 4, .upper 17 0] = true := by
+  rw [leaf27, Tree.check, validate, Corner.exact_cache]
+  decide +kernel
+
+private theorem valid28 : leaf28.check [.lower 16 5, .lower 1 1, .lower 16 4, .upper 17 0] = true := by
+  rw [leaf28, Tree.check, validate, Corner.exact_cache]
+  decide +kernel
+
+private theorem valid29 : leaf29.check [.upper 16 1, .upper 17 1, .upper 16 3, .lower 17 1] = true := by
+  rw [leaf29, Tree.check, validate, Corner.exact_cache]
+  decide +kernel
+
+private theorem valid30 : leaf30.check [.lower 16 2, .upper 17 1, .upper 16 3, .lower 17 1] = true := by
+  rw [leaf30, Tree.check, validate, Corner.exact_cache]
+  decide +kernel
+
+private theorem valid31 : leaf31.check [.lower 17 2, .upper 16 3, .lower 17 1] = true := by
+  rw [leaf31, Tree.check, validate, Corner.exact_cache]
+  decide +kernel
+
+private theorem valid32 : leaf32.check [.lower 16 4, .lower 17 1] = true := by
+  rw [leaf32, Tree.check, validate, Corner.exact_cache]
+  decide +kernel
+
+
+private theorem checked : proofTree.check [] = true :=
+  Bool.and_eq_true_iff.mpr ⟨Bool.and_eq_true_iff.mpr ⟨Bool.and_eq_true_iff.mpr ⟨Bool.and_eq_true_iff.mpr ⟨Bool.and_eq_true_iff.mpr ⟨Bool.and_eq_true_iff.mpr ⟨Bool.and_eq_true_iff.mpr ⟨Bool.and_eq_true_iff.mpr ⟨Bool.and_eq_true_iff.mpr ⟨Bool.and_eq_true_iff.mpr ⟨Bool.and_eq_true_iff.mpr ⟨Bool.and_eq_true_iff.mpr ⟨Bool.and_eq_true_iff.mpr ⟨valid0,
+      valid1⟩,
+      valid2⟩,
+      valid3⟩,
+      valid4⟩,
+      Bool.and_eq_true_iff.mpr ⟨valid5,
+      valid6⟩⟩,
+      valid7⟩,
+      Bool.and_eq_true_iff.mpr ⟨valid8,
+      valid9⟩⟩,
+      valid10⟩,
+      valid11⟩,
+      valid12⟩,
+      Bool.and_eq_true_iff.mpr ⟨Bool.and_eq_true_iff.mpr ⟨Bool.and_eq_true_iff.mpr ⟨valid13,
+      valid14⟩,
+      valid15⟩,
+      Bool.and_eq_true_iff.mpr ⟨Bool.and_eq_true_iff.mpr ⟨valid16,
+      valid17⟩,
+      Bool.and_eq_true_iff.mpr ⟨Bool.and_eq_true_iff.mpr ⟨valid18,
+      valid19⟩,
+      Bool.and_eq_true_iff.mpr ⟨Bool.and_eq_true_iff.mpr ⟨valid20,
+      valid21⟩,
+      Bool.and_eq_true_iff.mpr ⟨valid22,
+      valid23⟩⟩⟩⟩⟩⟩,
+      Bool.and_eq_true_iff.mpr ⟨Bool.and_eq_true_iff.mpr ⟨Bool.and_eq_true_iff.mpr ⟨valid24,
+      valid25⟩,
+      valid26⟩,
+      Bool.and_eq_true_iff.mpr ⟨valid27,
+      valid28⟩⟩⟩,
+      Bool.and_eq_true_iff.mpr ⟨Bool.and_eq_true_iff.mpr ⟨Bool.and_eq_true_iff.mpr ⟨valid29,
+      valid30⟩,
+      valid31⟩,
+      valid32⟩⟩
 
 theorem impossible {F V : Type} [Fintype F] [Fintype V] {s : Survey F V} (h : Sound s) :
     False :=
