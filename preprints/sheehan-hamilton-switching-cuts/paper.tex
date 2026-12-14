@@ -44,7 +44,7 @@
 Weak-Domination Obstructions Around Sheehan's Conjecture:\\
 A Machine-Checked Lean~4 Formalization}
 \author{}
-\date{Draft, 13 December 2026}
+\date{Draft, 14 December 2026}
 
 \begin{document}
 \maketitle
@@ -57,7 +57,7 @@ occur as exact crossing sets. For eight edges, a second Hamilton cycle
 using two, four or eight crossings exists if a singleton support graph
 or its complement on either shore lacks a perfect matching. The same
 conclusion holds without the support hypothesis when one shore has at most
-ten vertices. The proofs permit coincident cut endpoints.
+twelve vertices. The proofs permit coincident cut endpoints.
 
 We formalize these results in Lean~4. The eight-cut support argument
 reduces the graph problem to thirteen finite cases. The kernel checks
@@ -487,7 +487,7 @@ Applying it to the graph reduction proves Theorem~\ref{thm:eight-support}
 
 \subsection{Short shores without a support assumption}
 \begin{theorem}\label{thm:short}
-In the same eight-cut setting, if one blue cycle has at most ten vertices,
+In the same eight-cut setting, if one blue cycle has at most twelve vertices,
 a second Hamilton cycle uses two, four or eight cut edges, regardless of
 the two support graphs.
 \end{theorem}
@@ -528,7 +528,7 @@ But $A_Y(P)=1$ forces at least one of the four completions to be odd.
 Lean checks this implication for all 256 coordinate words and all three
 pairings of the four paths (\lean{Sheehan.EightCutShort.small}).
 
-\emph{A local certificate for $6\le n\le 10$.}
+\emph{A local certificate for $6\le n\le 12$.}
 Number the vertices of the blue cycle from $0$ to $n-1$ in cyclic order.
 Simplicity puts the red edges in a set $F$ of $n-4$ diagonals.
 Assign labels $0,\ldots,7$ to the ends of the four red paths in pairs
@@ -583,7 +583,7 @@ retaining $45$ and $67$. Either pair between $2$ and $7$ is supported by
 The two paths $(4,5,0,1,2,3,6,7,8)$ and $(9)$ realize $45|67$.
 Thus the first rule excludes both completions.
 
-\emph{Exhaustion.}
+\emph{Branching proofs for $6\le n\le 10$.}
 Choose a cyclic numbering maximizing
 $\sum_{(i,j)\in F}2^{n^2-ni-j}$, writing $i<j$ for each diagonal
 (\lean{Sheehan.EightCutCensus.maximal\_frame}). Branch on taking or
@@ -612,8 +612,68 @@ each branch (\lean{Sheehan.EightCutCensus.check\_sound},
  \text{Closed components} & 0 & 1 & 16 & 187 & 2{,}759
 \end{array}
 \]
-This contradicts the assumed absence of a second cycle for each size
-through ten (\lean{Sheehan.EightCutCensus.no\_short\_shore}). Exchanging
+
+\emph{Interval proofs for $n=11,12$.}
+Encode $F$ by its incidence word on the $D=n(n-3)/2$ diagonals,
+with the lexicographically first diagonal most significant. Choose a
+cyclic numbering maximizing this integer over all numberings in both
+orientations. Existence suffices, even if several numberings tie
+(\lean{Sheehan.EightCutCensus.Parallel.exclude}).
+
+For example, a prefix fixing the first three bits to $101$ describes
+the interval $[5\cdot 2^{D-3},6\cdot 2^{D-3})$. In general a row gives
+the least and greatest words $L,U$ sharing a prefix. Lean checks that
+they agree on this prefix and have tails of zeros and ones respectively.
+Thus a word in the interval selects a set between $L$ and $U$ under
+inclusion. Rows begin at zero, end at $2^D-1$, and each successive
+lower bound equals the previous upper bound plus one
+(\lean{Sheehan.EightCutCensus.Parallel.locate}). Adjacent batches
+join at their common half-open endpoint.
+
+A row fails to contain a maximal candidate if $U$ has fewer than $n-4$
+edges, $L$ has a vertex of degree above two, or some rotation or
+reflection of $L$ exceeds $U$ numerically. Once $L$ contains $n-4$
+edges, any candidate must equal $L$, so the comparison may use $L$
+as the upper bound. We can then test for a closed component or apply
+the local parity argument above
+(\lean{Sheehan.EightCutCensus.Parallel.row\_sound}).
+
+To check many rows together, store a bit for each row of a batch in
+one natural number for each diagonal. Bitwise operations implement
+the tests simultaneously, with a shift aligning consecutive rows.
+For a proposed cover, use further columns to mark its edges and label
+positions. Starting with equality or adjacency, update reachability by
+\[
+ W_{k+1}(x,y)=W_k(x,y)\lor(W_k(x,k)\land W_k(k,y)).
+\]
+Each true bit certifies a walk by induction. Lean checks that mates are
+connected, every vertex reaches a label, and the degree plus the number
+of labels at each vertex is two. It also checks that every proposed
+two-cover uses only available edges. These tests produce actual path
+covers (\lean{Sheehan.EightCutCensus.Parallel.cover\_sound}). The
+same two-cover can witness more than one zero split. Rows needing
+explicit singleton partitions or a larger collection of witnesses
+use the earlier walk verifier.
+
+The table records the reasons supplied for the intervals. More than one
+reason may apply to a row.
+\[
+\begin{array}{l|rr}
+ n & 11 & 12 \\ \hline
+ \text{Path certificates} & 311{,}279 & 4{,}182{,}205 \\
+ \text{Improving symmetries} & 220{,}378 & 2{,}719{,}433 \\
+ \text{Too few candidates} & 151{,}874 & 2{,}257{,}672 \\
+ \text{Excess degrees} & 283{,}049 & 5{,}343{,}627 \\
+ \text{Closed components} & 41{,}377 & 663{,}266 \\ \hline
+ \text{Intervals} & 1{,}007{,}957 & 15{,}166{,}203
+\end{array}
+\]
+Coverage follows from the interval checks for arbitrary input tables
+(\lean{Sheehan.EightCutCensus.Parallel.checked}). Lean checks the decoded tables directly. Coverage is independent
+of the reported orbit counts and the decoding algorithm.
+Combining \lean{Sheehan.EightCutCensus.order11} and
+\lean{Sheehan.EightCutCensus.order12} with the smaller cases proves
+\lean{Sheehan.EightCutCensus.no\_short\_shore}. Exchanging
 shores gives \lean{Sheehan.eightCut\_short\_shore\_headline}.
 \end{proof}
 
@@ -733,11 +793,11 @@ including private ones. The allowed axioms are \lean{propext},
 for the build, replay and audit results, and
 \path{lean/docs/sheehan-hamilton-switching-cuts.md} for the proof map.
 
-Theorem~\ref{thm:short} forces both shores of a counterexample to have at
-least eleven vertices. The dossier reports a census through order twelve
-in \path{sheehan-eight-short-side.md}. Orders eleven and twelve remain
-outside the present proof. The unrestricted eight-cut case and Sheehan's
-conjecture remain open.
+In the eight-cut setting of Theorem~\ref{thm:short}, any counterexample
+to the prescribed crossing conclusion must have at least thirteen
+vertices on each shore. This covers the range reported in
+\path{sheehan-eight-short-side.md}. The unrestricted eight-cut case
+and Sheehan's conjecture remain open.
 
 \begin{thebibliography}{9}
 
