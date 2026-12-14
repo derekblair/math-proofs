@@ -2172,27 +2172,4 @@ theorem bank6_symm (i : Fin bank6.length) :
     have test : ∀ a b : Fin 12, adj bank6[2]! a.val b.val = adj bank6[2]! b.val a.val := by decide +kernel
     exact test ⟨a,ha⟩ ⟨b,hb⟩
 
-theorem support6_atlas {V : Type*} (G H : SimpleGraph V) (spoke : Nat → V)
-    (inj : InjectiveOnPrefix spoke 12)
-    (spokeH : ∀ j, j < 6 → H.Adj (spoke (2*j)) (spoke (2*j+1)))
-    (sub : H ≤ G) (strong : StrongEdges G H)
-    (free : ¬ ∃ x : V, ∃ p : G.Walk x x, p.IsCycle ∧ p.length = 8) :
-    ∃ (i : Fin bank6.length) (R : Realized G spoke 6 bank6[i.val]!),
-      ∃ r, r.length = 12 ∧
-        (∀ a b, a < 12 → b < 12 → (adj r a b = true ↔ G.Adj (R.lab a) (R.lab b))) ∧
-        ∃ j perm, j < supportBank6.length ∧ isomorphic r supportBank6[j]! perm = true := by
-  have ex : ∃ i : Fin bank6.length, Nonempty (Realized G spoke 6 bank6[i.val]!) := by
-    simpa [middleBank] using
-      (middle_realized_bank G H spoke 6 (by decide) (by decide) inj spokeH sub strong free)
-  obtain ⟨i,⟨R⟩⟩ := ex
-  obtain ⟨C, hc⟩ := support6_cases i
-  refine ⟨i,R,C.covers_ambient ?_ ?_ free ?_ hc⟩
-  · exact ⟨R.size, fun a b ha hb e => R.edge a b (by simpa only [R.size] using ha)
-        (by simpa only [R.size] using hb) e⟩
-  · simpa only [R.size] using R.injective
-  · intro a b ha hb hn
-    exact missingEdges_listed (bank6_symm i) a b
-      (by simpa only [R.size] using ha) (by simpa only [R.size] using hb) hn
-
-
 end C8Skeleton

@@ -12,12 +12,6 @@ import MathProofs.C8StrongClique.Exceptions5
 namespace C8Profile
 open C8Skeleton C8MaxMatching
 
-private theorem fromSix {d n : ℕ} (h : 6 ≤ d)
-    (b : (7 ≤ d → n ≤ 7*d-21) ∧ (d = 6 → n ≤ 23)) : n ≤ target d := by
-  rcases h.eq_or_lt with e | lt
-  · subst d; exact b.2 rfl
-  · rw [tail_eq lt]; exact b.1 lt
-
 set_option maxHeartbeats 3000000 in
 theorem Family.bound {V : Type} [Fintype V] [DecidableEq V] {G H : SimpleGraph V}
     [DecidableRel G.Adj] [DecidableRel H.Adj] {d k : ℕ}
@@ -57,11 +51,12 @@ theorem Family.bound {V : Type} [Fintype V] [DecidableEq V] {G H : SimpleGraph V
     rw [show (5 : ℕ).choose 2 = 10 by decide] at h
     rw [tail_eq (by omega)]
     omega
-  · exact fromSix (hs le_rfl) (matching_six_bounds G H F.e F.inj F.edges F.maximum F.sub
-      F.strong F.free d F.cap)
+  · exact F.six (hs le_rfl)
   · have b := card_edges_le_of_matching_seven G H F.sub F.strong F.free F.e F.inj F.edges d
       (hs (by decide)) F.cap
-    exact fromSix (hs (by decide)) ⟨fun _ => b,fun e => by subst d; omega⟩
+    rcases (hs (by decide)).eq_or_lt with rfl | high
+    · exact b.trans (by decide)
+    · rw [tail_eq high]; exact b
 
 theorem upper {V : Type} [Fintype V] (G H : SimpleGraph V)
     [DecidableRel G.Adj] [DecidableRel H.Adj] {d : ℕ}
@@ -71,7 +66,7 @@ theorem upper {V : Type} [Fintype V] (G H : SimpleGraph V)
   by_cases low : d ≤ 2
   · exact smallUpper G H low sub strong cap
   obtain ⟨k,e,inj,edges,maximum⟩ := exists_maximum_indexed H
-  exact Family.bound (k := k) ⟨sub,strong,free,cap,e,inj,edges,maximum⟩ (by omega)
+  exact Family.bound (G := G) (k := k) ⟨sub,strong,free,cap,e,inj,edges,maximum⟩ (by omega)
 
 /-- The maximum size at every natural degree cap, with attainment. -/
 theorem exact_profile (d : ℕ) : IsGreatest (sizes d) (target d) := by

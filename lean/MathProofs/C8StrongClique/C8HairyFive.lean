@@ -163,8 +163,8 @@ theorem exterior_leaf_unique (sub : H ≤ G)
 
 open Finset
 
-/-- A seven-clique covering all edges of H yields the sharp C8 bound by counting
-incident ambient edges, without requiring the seven-clique edges in H. -/
+/-- The five-clique meets all but at most one selected edge. Each of its
+vertices has room for at most Δ - 4 neighbors outside the clique. -/
 theorem count_with_exception {V : Type*} [Fintype V] (G H : SimpleGraph V)
     [DecidableRel G.Adj] [DecidableRel H.Adj]
     (c : Fin 5 ↪ V) (Δ : ℕ)
@@ -177,9 +177,9 @@ theorem count_with_exception {V : Type*} [Fintype V] (G H : SimpleGraph V)
     H.edgeFinset.card ≤ 5 * Δ - 9 := by
   classical
   let internal := ((univ : Finset (Fin 5)).product univ).filter fun ij => ij.1 < ij.2
-  have h21 : internal.card = 10 := by decide
+  have h10 : internal.card = 10 := by decide
   let EI : Finset (Sym2 V) := internal.image fun ij => s(c ij.1, c ij.2)
-  have cardI : EI.card ≤ 10 := Finset.card_image_le.trans_eq h21
+  have cardI : EI.card ≤ 10 := Finset.card_image_le.trans_eq h10
   let outside (i : Fin 5) :=
     (G.neighborFinset (c i)).filter fun x => ¬ ∃ j, x = c j
   have countOutside (i : Fin 5) : (outside i).card ≤ Δ - 4 := by

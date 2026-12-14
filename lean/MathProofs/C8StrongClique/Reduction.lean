@@ -5,8 +5,8 @@ import MathProofs.C8StrongClique.C8MatchingSixCount
 namespace C8Profile
 open C8Skeleton C8MaxMatching
 
-variable {V : Type} [Fintype V] [DecidableEq V]
-    {G H : SimpleGraph V} [DecidableRel G.Adj] [DecidableRel H.Adj] {k d : ℕ}
+variable {V : Type} [Fintype V]
+    {G H : SimpleGraph V} [DecidableRel G.Adj] {k d : ℕ}
 
 structure Family (G H : SimpleGraph V) [DecidableRel G.Adj] (d k : ℕ) where
   sub : H ≤ G
@@ -45,6 +45,8 @@ theorem Family.number (F : Family G H d k) {m : ℕ} (pos : 0 < m) (le : m ≤ k
     have q : (2*j+1)%2=1 := by omega
     simpa [s,pair,a,b,p,q,Nat.mod_eq_of_lt (by omega : j < k)] using F.edges ⟨j,by omega⟩
 
+variable [DecidableEq V]
+
 theorem Family.seven (F : Family G H d k) : k ≤ 7 := by
   by_contra! h
   let a (i : Fin 8) : Fin k := ⟨i.val,by omega⟩
@@ -54,14 +56,17 @@ theorem Family.seven (F : Family G H d k) : k ≤ 7 := by
   have eq : (a u.1,u.2) = (a v.1,v.2) := F.inj e
   exact Prod.ext (Fin.ext (congrArg (fun p : Fin k × Bool => p.1.val) eq)) (congrArg Prod.snd eq)
 
+omit [DecidableEq V] in
 set_option maxHeartbeats 0 in
 theorem Family.capSix (F : Family G H d k) (h : 6 ≤ k) : 6 ≤ d := by
   obtain ⟨s,inj,edges⟩ := F.number (by decide : 0 < 6) h
   obtain ⟨j,hj,c,amb,_⟩ := normalized_support6 G H s inj edges F.sub F.strong F.free
   have checks : ∀ j : Fin supportBank6.length, ∃ i : Fin 12,
-      6 ≤ rowCount6 supportBank6[j.val]! i := by decide +kernel
+      6 ≤ Ports.rowCount (k := 6) supportBank6[j.val]! i := by decide +kernel
   obtain ⟨i,hi⟩ := checks ⟨j,hj⟩
-  exact hi.trans ((rowCount_le_degree G c amb i).trans (F.cap _))
+  exact hi.trans ((Pointwise.rowCount_le_degree (k := 6) G c amb i).trans (F.cap _))
+
+variable [DecidableRel H.Adj]
 
 theorem Family.three (F : Family G H d 3) (charts : List Graph)
     (cert : ∀ i : Fin bank3.length, Certifies charts bank3[i.val]! (missingEdges bank3[i.val]!))
@@ -85,5 +90,10 @@ theorem Family.five (F : Family G H d 5)
   obtain ⟨s,inj,edges⟩ := F.number (by decide : 0 < 5) le_rfl
   obtain ⟨j,hj,c,amb,pr⟩ := normalized_support5 G H s inj edges F.sub F.strong F.free
   exact all j hj G H c ⟨amb,pr,F.sub,F.strong,F.free,F.cap,F.maximum⟩
+
+theorem Family.six (F : Family G H d 6) (hd : 6 ≤ d) : H.edgeFinset.card ≤ target d := by
+  obtain ⟨s,inj,edges⟩ := F.number (by decide : 0 < 6) le_rfl
+  obtain ⟨j,hj,c,amb,pr⟩ := normalized_support6 G H s inj edges F.sub F.strong F.free
+  exact sixClosed hd ⟨j,hj⟩ G H c ⟨amb,pr,F.sub,F.strong,F.free,F.cap,F.maximum⟩
 
 end C8Profile
