@@ -26,11 +26,11 @@ private def nextCube (P A a : ℕ) (rest : Bool) : Bool :=
     else rest
   else rest
 
-private def four (w : ℕ) (f : ℕ → Bool → Bool) (i : ℕ) (z : Bool) : Bool :=
+def four (w : ℕ) (f : ℕ → Bool → Bool) (i : ℕ) (z : Bool) : Bool :=
   f i (f (Nat.add i w)
     (f (Nat.add i (Nat.mul 2 w)) (f (Nat.add i (Nat.mul 3 w)) z)))
 
-private def chunks (w : ℕ) (f : ℕ → Bool → Bool) (i : ℕ) (z : Bool) : ℕ → Bool
+def chunks (w : ℕ) (f : ℕ → Bool → Bool) (i : ℕ) (z : Bool) : ℕ → Bool
   | 0 => z
   | k + 1 => f (Nat.add i (Nat.mul k w)) (chunks w f i z k)
 
@@ -41,10 +41,10 @@ def stream (P A i d : ℕ) : Bool :=
   let blocks := chunks 16 (four 4 (four 1 f)) i true k
   chunks 1 f (Nat.add i (Nat.mul k 16)) blocks (Nat.mod d 16)
 
-private def Covers (R : ℕ → Prop) (w : ℕ) (f : ℕ → Bool → Bool) : Prop :=
+def Covers (R : ℕ → Prop) (w : ℕ) (f : ℕ → Bool → Bool) : Prop :=
   ∀ ⦃i z⦄, f i z = true → z = true ∧ ∀ a, i ≤ a → a < i + w → R a
 
-private theorem Covers.quad {R w f} (h : Covers R w f) : Covers R (4 * w) (four w f) := by
+theorem Covers.quad {R w f} (h : Covers R w f) : Covers R (4 * w) (four w f) := by
   intro i z ht
   simp only [four, Nat.add_eq, Nat.mul_eq] at ht
   obtain ⟨h₁, e₀⟩ := h ht
@@ -60,7 +60,7 @@ private theorem Covers.quad {R w f} (h : Covers R w f) : Covers R (4 * w) (four 
   · exact e₂ a (by omega) (by omega)
   exact e₃ a (by omega) (by omega)
 
-private theorem Covers.groups {R w f} (h : Covers R w f) (k : ℕ) :
+theorem Covers.groups {R w f} (h : Covers R w f) (k : ℕ) :
     Covers R (k * w) (fun i z => chunks w f i z k) := by
   intro i z ht
   induction k with

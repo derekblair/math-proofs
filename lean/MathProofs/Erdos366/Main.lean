@@ -1,6 +1,7 @@
 import MathProofs.Erdos366.Directional
 import MathProofs.Erdos366.Closed
 import MathProofs.Erdos366.Cubes
+import MathProofs.Erdos366.Squares
 import MathProofs.Erdos366.Extended
 import MathProofs.Erdos366.LocalRows
 import MathProofs.Erdos366.PellCount
@@ -16,6 +17,7 @@ import MathProofs.Erdos366.Powers
 * `exclusion23` includes its endpoint. `sweep27_iff_remaining` isolates the gap.
 * `exclusion15` verifies the entire smaller computation in the kernel.
 * `cubes27` proves the full pure-cube slice through the target height.
+* `squares27` covers the 3-full squares, including all fourth powers.
 * `local_iff_everywhere` and `Census.local_census` give the all-moduli
   characterization and the fixed-coefficient census.
 * `full_cube_iff` and `full_fourth_iff` justify the power-slice tests.
