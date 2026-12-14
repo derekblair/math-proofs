@@ -1,3 +1,4 @@
+import MathProofs.TomarPencil.Partners
 import MathProofs.TomarPencil.Radials
 import MathProofs.TomarPencil.Covers
 import MathProofs.TomarPencil.Endpoints
