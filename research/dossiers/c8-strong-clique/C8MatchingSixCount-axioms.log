@@ -1,0 +1,16 @@
+Pinned Lean 4.34.1: arm64-apple-darwin24.6.0, Lean commit 5045d0056413266e57c625dcd7c365b10e377c52.
+Mathlib d13f23b723b8a846827a245b89c10fc7d3f11612.
+Exact composed source replayed on Mac with lean --stdin; exit 0.
+SHA256 of composed input from replay-six-lean.sh: 64970fe1d1a8f66b693dcf9829335235afa29f84a4033c43e53d19979b379126.
+SHA256 of the Lean module: 2cb433efd908a2ed802cb6b389118ba284656d896e7b83c6e06dafa719d75935.
+The following print exactly propext, Classical.choice, Quot.sound:
+C8Skeleton.obstruction_gives_cycle
+C8Skeleton.port_must_be_weighted
+C8Skeleton.support6_has_port_hull
+C8Skeleton.interior_le_insideCand
+C8Skeleton.support6_num
+C8Skeleton.support6_num_degree_six
+C8Skeleton.normalized_support6
+C8Skeleton.matching_six_supported_bounds
+C8Skeleton.matching_six_bounds
+No sorryAx, native_decide, external ILP or numerical optimizers.
