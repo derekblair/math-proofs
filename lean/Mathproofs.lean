@@ -91,3 +91,15 @@ import MathProofs.CompressedJump.Elementary
 
 -- A 2k-edge matching in a strong clique forces a 2k-cycle for k ≥ 3 (CCKP 4.3, PR #153).
 import MathProofs.StrongCliqueMatching
+
+-- Sharp dyadic bounds and the exceptional cube assignments in regular A₅ lifts (PR #154).
+import MathProofs.A5Lifts
+
+-- Weighted hypercube families and prescribed-star maxima (PR #164).
+import MathProofs.CubeParity.Main
+
+-- Exact rooted cyclically nonbacktracking traces after sparse edits (PR #156).
+import MathProofs.SparseEditRootedTraces
+
+-- Exact adaptive and fixed-table product laws for ideal rotating shares (PR #160).
+import MathProofs.IdealRefresh
