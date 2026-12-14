@@ -20,46 +20,6 @@ variable {n d : ℕ} {V : Type u} [Fintype V] {G : SimpleGraph V} [DecidableRel 
 def Covered (n d : ℕ) : Prop :=
   ∀ t, 2 * t ≤ d → 1 + 3 * d - 2 * t ≤ n → Refuted n n (initial n d t)
 
-private theorem seal_root {H : SimpleGraph (Fin n)} [DecidableRel H.Adj] {t : ℕ}
-    (h0 : 0 < n) (hd : H.degree ⟨0,h0⟩ = d)
-    (hr : ∀ p ∈ ddEdgesH1 d t, p.1 < n ∧ p.2 < n)
-    (he : ∀ p ∈ ddEdgesH1 d t, ∀ (a : p.1 < n) (b : p.2 < n), H.Adj ⟨p.1,a⟩ ⟨p.2,b⟩) :
-    Inv H (pairListMask n (ddEdgesH1 d t)) 0 1 := by
-  have hI : Inv H (pairListMask n (ddEdgesH1 d t)) 0 0 :=
-    ddInit_inv (NonE := []) hr (fun _ h => nomatch h) he (fun _ h => nomatch h)
-  refine ⟨hI.pos, hI.neg, hI.symm, ?_⟩
-  intro a b ha hab
-  have hh : a = ⟨0,h0⟩ := by
-    change tb (Nat.shiftLeft 1 0) a = true at ha
-    rw [tb_one_shiftLeft, decide_eq_true_iff] at ha
-    exact Fin.ext ha.symm
-  subst a
-  let L := (List.range d).map Nat.succ
-  have hr' : ∀ i ∈ L, i < n := by
-    intro i hi
-    obtain ⟨j,hj,rfl⟩ := List.mem_map.mp hi
-    have hm : (0,j+1) ∈ ddEdgesH1 d t := by
-      simp only [ddEdgesH1, List.mem_append, List.mem_map]
-      exact Or.inl (Or.inl (Or.inl ⟨j,hj,rfl⟩))
-    exact (hr _ hm).2
-  have hp (i : Fin n) (hi : i ∈ finsetOf n L) :
-      pb n (pairListMask n (ddEdgesH1 d t)) 0 i = true := by
-    simp only [finsetOf, Finset.mem_filter, Finset.mem_univ, true_and] at hi
-    obtain ⟨j,hj,hji⟩ := List.mem_map.mp hi
-    refine (pb_pairListMask _ hr h0 i.isLt).mpr (Or.inl ?_)
-    simp only [ddEdgesH1, List.mem_append, List.mem_map]
-    exact Or.inl (Or.inl (Or.inl ⟨j,hj,Prod.ext rfl hji⟩))
-  have hs : finsetOf n L ⊆ H.neighborFinset ⟨0,h0⟩ := by
-    intro i hi
-    exact (H.mem_neighborFinset _ _).mpr (hI.pos _ _ (hp i hi))
-  have hc : (H.neighborFinset ⟨0,h0⟩).card ≤ (finsetOf n L).card := by
-    rw [card_neighborFinset_eq_degree, hd, card_finsetOf_eq n hr'
-      (List.nodup_range.map Nat.succ_injective)]
-    simp [L]
-  apply hp b
-  rw [Finset.eq_of_subset_of_card_le hs hc, mem_neighborFinset]
-  exact hab
-
 theorem Covered.cycle (covered : Covered n d) {r : V} (hdiam : DiamLE G 4)
     (hd : G.degree r = d) (hbig : 3 < d) (hcub : ∀ v, v ≠ r → G.degree v = 3)
     (hle : Fintype.card V ≤ n) : HasDyadicCycle G := by

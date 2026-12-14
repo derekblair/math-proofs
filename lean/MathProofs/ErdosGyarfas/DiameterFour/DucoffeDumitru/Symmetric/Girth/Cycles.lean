@@ -19,6 +19,14 @@ variable {n g : ℕ} {G : SimpleGraph (Fin n)} [DecidableRel G.Adj]
 def ring (g : ℕ) : List (ℕ × ℕ) :=
   (List.range g).map fun i => (i, if i + 1 = g then 0 else i + 1)
 
+/-- The centre has precisely the displayed neighbours. Other high vertices
+need neither a degree cap nor a prescribed position. -/
+noncomputable def highStart (n d t : ℕ) : State :=
+  (pairListMask n (Royle15.ddEdgesH1 d t), 0, 1)
+
+def AtHigh (n d : ℕ) : Prop :=
+  ∀ t, 1 ≤ t → 2 * t ≤ d → 1 + 3 * d - 2 * t ≤ n → Refuted n 0 (highStart n d t)
+
 def AtCycle (n g : ℕ) : Prop := Refuted n g (ddInit n (ring g) [])
 
 structure WithoutTriangles (n : ℕ) : Prop where
