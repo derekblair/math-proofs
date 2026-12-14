@@ -1,0 +1,22 @@
+PASS k=7 i=4: all 35 summands DL=Tk, expected degree
+PASS k=8 i=4: all 70 summands DL=Tk, expected degree
+PASS k=8 i=5: all 56 summands DL=Tk, expected degree
+PASS k=9 i=4: all 126 summands DL=Tk, expected degree
+PASS k=9 i=5: all 126 summands DL=Tk, expected degree
+PASS k=9 i=6: all 84 summands DL=Tk, expected degree
+PASS k=10 i=4: all 210 summands DL=Tk, expected degree
+PASS k=10 i=5: all 252 summands DL=Tk, expected degree
+PASS k=10 i=6: all 210 summands DL=Tk, expected degree
+PASS k=10 i=7: all 120 summands DL=Tk, expected degree
+PASS k=11 i=4: all 330 summands DL=Tk, expected degree
+PASS k=11 i=5: all 462 summands DL=Tk, expected degree
+PASS k=11 i=6: all 462 summands DL=Tk, expected degree
+PASS k=11 i=7: all 330 summands DL=Tk, expected degree
+PASS k=11 i=8: all 165 summands DL=Tk, expected degree
+PASS k=12 i=4: all 495 summands DL=Tk, expected degree
+PASS k=12 i=5: all 792 summands DL=Tk, expected degree
+PASS k=12 i=6: all 924 summands DL=Tk, expected degree
+PASS k=12 i=7: all 792 summands DL=Tk, expected degree
+PASS k=12 i=8: all 495 summands DL=Tk, expected degree
+PASS k=12 i=9: all 220 summands DL=Tk, expected degree
+PASS total=6756; wall_seconds=0.368371
