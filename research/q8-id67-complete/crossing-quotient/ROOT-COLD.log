@@ -1,0 +1,16 @@
+bases.py: OK
+decoder.py: OK
+id67.py: OK
+parity57.py: OK
+pilot.py: OK
+pilot67.py: OK
+rooted.py: OK
+sizing.py: OK
+markers.in: OK
+even16-pair.out: OK
+design.log: OK
+pilot.log: OK
+PROOF.md: OK
+replay.sh: OK
+summary 7 16240 84408
+lifted totals [('coface', 552), ('multiplicity', 96), ('raw', 84408), ('u1', 24)]

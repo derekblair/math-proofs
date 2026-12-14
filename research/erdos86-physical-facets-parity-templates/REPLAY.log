@@ -1,0 +1,10 @@
+coupled degree dual verified on 165 local states; E41 forces >=92 holes
+template maximum optional-edge budget through 23 holes: [93, 100, 107, 114, 119, 123, 129, 132, 139, 142, 148, 152, 157, 162, 165, 169, 171, 175, 178, 180, 185, 187, 191, 194] exact compositions 17550
+odd_minamoto hist {1: 301, 3: 1491} opposite 0 adjacent 0
+  axes (connectors, disagreement, even_cross, signed_D, star_penalty): [(82, 220, 0, 0, 7), (86, 196, 0, 0, 8), (82, 208, 0, 0, 7), (86, 224, 0, 0, 6), (88, 240, 0, 0, 8), (84, 230, 0, 0, 8), (86, 240, 0, 0, 6), (88, 234, 0, 0, 6)]
+  per-axis chosen-template hole counts: [23, 16, 20, 21, 19, 21, 20, 18] total 158 least six sum 114
+  template disagreement: 486 mixed adjacent squares: 0
+nonodd_branch hist {1: 295, 2: 12, 3: 1485} opposite 2 adjacent 10
+  axes (connectors, disagreement, even_cross, signed_D, star_penalty): [(85, 233, 2, 0, 0), (85, 221, 12, -2, 0), (87, 231, 2, 0, 0), (81, 215, 2, -1, 0), (85, 223, 2, -1, 0), (85, 217, 2, 0, 0), (89, 241, 2, 0, 0), (85, 219, 0, 0, 0)]
+  per-axis chosen-template hole counts: [21, 21, 18, 22, 20, 20, 18, 20] total 160 least six sum 117
+  template disagreement: 490 mixed adjacent squares: 1

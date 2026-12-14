@@ -1,0 +1,6 @@
+D=128: calls=4240, dense calls=66564, terminal value bits=606
+D=256: calls=8554, dense calls=264196, terminal value bits=1226
+D=512: calls=17204, dense calls=1052676, terminal value bits=2466
+D=1024: calls=34512, dense calls=4202500, terminal value bits=4950
+D=2048: calls=69144, dense calls=16793604, terminal value bits=9919
+PASS 4293 dense comparisons; max sampled calls/(D+1)=9.468
