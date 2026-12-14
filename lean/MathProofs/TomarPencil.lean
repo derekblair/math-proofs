@@ -1,2 +1,1 @@
-import MathProofs.TomarPencil.Transversals
 import MathProofs.TomarPencil.Reduction

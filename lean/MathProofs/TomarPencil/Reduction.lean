@@ -1,5 +1,6 @@
 import MathProofs.TomarPencil.Catalog
 import MathProofs.TomarPencil.Encoding
+import MathProofs.TomarPencil.Extension
 
 /-! The exact interface between the finite computation, the incidence proof,
 and Tomar's external theorem. -/
@@ -28,5 +29,10 @@ theorem concentrated_of_complete (cover : Complete A) (D : Pencil A) :
 /-- Conditional form of the actual-plane corollary. -/
 theorem exclude_pencil [DecidableEq L] (cover : Complete A) (cap : A.LineCap) : IsEmpty (Pencil A) :=
   ⟨fun D => D.concentration_forces_third (concentrated_of_complete cover D) cap⟩
+
+/-- Both remaining premises are stated solely in terms of finite designs. -/
+theorem exclude_of_finite [DecidableEq L] (boards : Enumerated P L Catalog.entries)
+    (arrays : NoExtension P L) : IsEmpty (Pencil A) :=
+  exclude_pencil (complete_of_enumerated boards) (lineCap_of_noExtension arrays)
 
 end TomarPencil
