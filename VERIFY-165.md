@@ -24,6 +24,19 @@ theorem exclude_of_finite [DecidableEq L] (boards : GridCensus P L Catalog.entri
 
 A more restricted result, `exclude_of_triplets`, uses the same grid census and `NoTripletExtension P L`. The second shared line of the other two original planes must itself lie in four planes. This gives three simultaneous nine-row subarrays, each a TD(4,3) in the four affine columns using all nine fifth-column symbols once. Their triples coincide on one affine column and are pairwise disjoint in each of the other three. Lean proves the necessity of this condition. The remaining nonextension test can be restricted to these arrays.
 
+### Fresh build and seven-page paper
+
+I built the Tomar pencil family from a fresh archive of `c6fc1b6eb6111c6f15ef12bccd1ea73817dc5666`. The accompanying artifact commit changes only this report and the PDF. All nine cached dependencies matched the manifest. The toolchain was Lean 4.35.0 (`eb6cafb7290e8bd5f2937522d8d804f58f02bafc`) with Mathlib `56a005855ea17e0b0958f73ec801ae140b0a1679`.
+
+* Under the shared build lock, with 113 GiB free on the root filesystem, I compiled all 47 modules and the umbrella in import order using `lean -DwarningAsError=true -R . -o …` and a fresh output directory. All 48 units passed replay with `taskset -c 0 leanchecker --verbose MathProofs.TomarPencil`. This check covers the family only.
+* The scoped sources have zero uses of `sorry`, `admit` or `native_decide`. I applied `Lean.collectAxioms` to all 1,119 declarations from the family, including 739 theorems. The union was exactly `propext`, `Classical.choice` and `Quot.sound`. Both `exclude_pencil` and `exclude_of_triplets` use these three. `Catalog.verified` uses only `propext` and `Quot.sound`. The open obligations are explicit theorem arguments.
+* Two separate [pdfTeX builds](preprints/tomar-pencil/#reproduce-the-pdf) from the same source produced byte-identical seven-page PDFs of 187,390 bytes. I inspected all seven rendered pages.
+
+| File | SHA-256 |
+|---|---|
+| [`paper.tex`](preprints/tomar-pencil/paper.tex) | `264bf36a01c11cb522db6b56ab3c6aea4e7944b902f975056f5f875e77b8b58f` |
+| [`paper.pdf`](preprints/tomar-pencil/paper.pdf) | `5f78db5754b0fc0a5b80625458ceb69fd482d97b64e4bf84c34033beb2709b8e` |
+
 ## Original verification at the preceding draft
 
 ### Source and scope
