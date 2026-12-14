@@ -1,0 +1,3 @@
+six-U face palettes: [[1, 3], [3], [0, 1, 4, 5], [2, 3, 6], [3, 4, 5], [5, 6], [0, 1, 6], [0, 1, 2, 3], [0, 1, 2, 3, 4, 5]]
+exact lift controls; all hold: 22
+T<=3: zero survivors; T>=4: companion heavy-triangle bound

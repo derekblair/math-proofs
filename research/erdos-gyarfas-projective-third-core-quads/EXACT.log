@@ -1,0 +1,8 @@
+B-edge (0, 1) neighbor types by d5..11 [0, 0, 2, 1, 2, 2, 2]
+B-edge (1, 1) neighbor types by d5..11 [0, 0, 0, 0, 1, 1, 4]
+B-edge (1, 3) neighbor types by d5..11 [0, 0, 0, 0, 3, 3, 9]
+B-edge (0, 3) neighbor types by d5..11 [0, 0, 0, 0, 0, 0, 3]
+two B neighbors 7 (0, 0, 0, 0, 0, 1, 3) yields 23 35
+two B neighbors 7 (0, 0, 0, 1, 1, 1, 1) yields 23 35
+two B neighbors 8 (0, 0, 0, 0, 0, 1, 1, 1) yields 23 34
+third-core quad checks pass
