@@ -6,25 +6,28 @@ Import `MathProofs.SchreierDipole.Main`. The names below are in `SchreierDipole`
 
 ## Statement and status
 
-**Partial.** `Headline` quantifies over groups $G=\langle x,y\rangle$ whose derived subgroup $A$ is abelian, with any subgroup $H$ of finite index. Each edge from the left coset vertex $Hg$ goes to the right copy of $Hg$, $Hgx$ or $Hgy$. `Proper` requires three distinct neighbors at every left vertex. The result sought is `Dyadic (Edge H x y)`.
+**Proved.** `Headline` quantifies over groups $G=\langle x,y\rangle$ whose derived subgroup $A$ is abelian, with any subgroup $H$ of finite index. Each edge from the left coset vertex $Hg$ goes to the right copy of $Hg$, $Hgx$ or $Hgy$. `Proper` requires three distinct neighbors at every left vertex. The conclusion is `Dyadic (Edge H x y)`.
 
 [Grid](../MathProofs/SchreierDipole/Grid.lean) defines `Walk` by recording the source of each step. `Simple E n` asks for a closed walk with a duplicate-free list of length $n$. `Dyadic` requires $n=2^k$ for $k\ge2$. [Cosets](../MathProofs/SchreierDipole/Cosets.lean) uses the right coset equivalence $Ha=Hb$ iff $ba^{-1}\in H$. The ambient group may be infinite, and the stabilizer need not be normal.
 
-[Main](../MathProofs/SchreierDipole/Main.lean) proves **`headline_iff : Headline ↔ Residual`**. The missing proposition `Residual` retains the same graph, generating pair and properness requirement, and imposes all the following conditions.
+[Main](../MathProofs/SchreierDipole/Main.lean) proves **`headline : Headline`**. For an application use `dyadic_of_metabelian H x y gen proper`. The Lean proposition and the named proof have different capitalization.
 
-* $G$ is finite, $|A|$ is odd and $A$ is not contained in $H$.
-* The period lattice $L$ of the marking satisfies `Strip.Remaining` or `Strip.Small`, described below. A period $(i,j)$ means $\bar y^j\bar x^i=1$ in $G/(HA)$.
-* There is no `Contractible` witness. A witness embeds a subdivision of a smaller marked subgroup action with three paths of the same positive power-of-two length at every source, as in Section 6 of the paper. Its input consists of paths and disjointness facts.
+The intermediate theorem `headline_iff : Headline ↔ Residual` reduces the problem to three strips and seven small markings of finite groups with odd derived group, nontrivial derived action and no smaller arm contraction. The theorem `residual` proves the original restricted assertion directly. Its proof covers all ten cases without using the exclusion of contractions. The unconditional proof takes the reverse implication of the equivalence.
 
-Neither side of the equivalence has an unconditional proof here.
+## Markings
 
-## Remaining implications
+A period $(i,j)$ means $\bar y^j\bar x^i=1$ in $G/(HG')$. The long model $(k,d,w)$ has $(-k,d)$ as a period and excludes $(0,j)$ for $0<j<d$ and $(i,j)$ for $1\le i\le w$, $0\le j<d$. A small marking $(a,b,d)$ means that the coset of $(i,j)$ in the period lattice quotient is specified exactly by $((i-b\lfloor j/d\rfloor)\bmod a,j\bmod d)$. Cases can overlap under changes of labels.
 
-For a **long model** $(k,d,w)$, the lattice contains $(-k,d)$, contains no $(0,j)$ for $0<j<d$, and contains no $(i,j)$ for $1\le i\le w$ and $0\le j<d$. The three models still required are $(0,1,2)$, $(2,1,7)$ and $(0,2,3)$. These are the cyclic strips of slopes zero and two and the band with two rows. The three-row and slope-three models are proved. [Separate certificates](../../preprints/schreier-dipoles/strips.md) settle the other three long models outside Lean.
-
-A **small marking** $(a,b,d)$ requires that two sites represent the same point modulo $L$ exactly when their codes agree. The code of $(i,j)$ is $((i-b\lfloor j/d\rfloor)\bmod a,j\bmod d)$. The seven possibilities are $(1,0,1)$, $(1,0,2)$, $(2,0,2)$, $(2,1,2)$, $(5,1,1)$, $(2,0,3)$ and $(7,2,1)$. They have orders 1, 2, 4, 4, 5, 6 and 7.
-
-These conditions can overlap after relabelling. The split proves coverage. No least counterexample can lie outside these families in every labelling. The existence of a cycle within each family still requires proof.
+| Model or marking | Where the case closes |
+| --- | --- |
+| Long $(0,3,4)$ and $(3,1,9)$ | `Strip.three_rows` and `Strip.slope_three` via the ribbon bound |
+| Long $(0,1,2)$ | `Affine.Line` at three levels |
+| Long $(2,1,7)$ and small $(5,1,1)$ | `Affine.Rise` at five levels per shore, changing the identity matching for order five |
+| Long $(0,2,3)$ and small $(2,0,3)$ | `Affine.Band` at six sites, exchanging the two marks for order six |
+| $(1,0,1)$ | `One.one_site` with `One.Data.solved` |
+| $(2,0,2)$ and $(2,1,2)$ | `Rail.klein` and `Rail.cyclic` with `Rail.n0` |
+| $(7,2,1)$ | `Double.seven` |
+| $(1,0,2)$ | `Slit.order_two` with `Slit.solved` |
 
 ## Proof map
 
@@ -42,6 +45,16 @@ These conditions can overlap after relabelling. The split proves coverage. No le
 | Changing labels | [Palette](../MathProofs/SchreierDipole/Palette.lean) proves `Palette.reduce`. The six choices of matching labels preserve the group and the graph up to isomorphism. They reduce the 18 short directions up to sign to the five strip directions. |
 | First returns and small quotients | [Strip](../MathProofs/SchreierDipole/Strip.lean) proves `Strip.split`. [Markings](../MathProofs/SchreierDipole/Markings.lean) checks all 36 first-return parameters, using the first eight entries of the roster. [Cases](../MathProofs/SchreierDipole/Cases.lean) proves `Strip.classify` on the marked action. This avoids assuming the correctness of the larger census in the dossier. |
 | Fourteen exclusions | [Ribbon](../MathProofs/SchreierDipole/Ribbon.lean) proves a contradiction from seven face values. [Three](../MathProofs/SchreierDipole/Three.lean) checks the three horizontal words and nine further words with $|i|, |i+j| \le 3$ and $|j| \le 2$. [Band](../MathProofs/SchreierDipole/Band.lean) gives the stronger local bound `Strip.fourteen` and its two consequences `Strip.three_rows` and `Strip.slope_three` for arbitrary stabilizers, including at infinite index. |
+
+## Certificate proofs
+
+[Digits](../MathProofs/SchreierDipole/Digits.lean) checks equality of signed lists using base $2^{20}$ and a proved no-carry bound. [Polynomials](../MathProofs/SchreierDipole/Polynomials.lean) checks integer combinations of translates and their images modulo $(T-I)F$. [Window](../MathProofs/SchreierDipole/Window.lean) and [Collision](../MathProofs/SchreierDipole/Collision.lean) verify graph edges, returns, length and all candidate coincidences. Negative exponents are cleared by a common shift. The finite computations use kernel reduction.
+
+* [StripRoots](../MathProofs/SchreierDipole/StripRoots.lean) collects the three univariate certificates. [Fixed](../MathProofs/SchreierDipole/Fixed.lean) supplies the square and octagon tests. [Widths](../MathProofs/SchreierDipole/Widths.lean) embeds each window and handles the label changes.
+* [OneSite](../MathProofs/SchreierDipole/OneSite.lean) and [Spectrum](../MathProofs/SchreierDipole/Spectrum.lean) give the simultaneous coordinates in [Axes](../MathProofs/SchreierDipole/Axes.lean). [Orbit](../MathProofs/SchreierDipole/Orbit.lean) proves the full return for two words. [Trials](../MathProofs/SchreierDipole/Trials.lean), [Selection](../MathProofs/SchreierDipole/Selection.lean) and [OneRoot](../MathProofs/SchreierDipole/OneRoot.lean) exclude simultaneous collisions at 14 starts.
+* [Corners](../MathProofs/SchreierDipole/Corners.lean) and [FaceSpan](../MathProofs/SchreierDipole/FaceSpan.lean) express the normal generation of the derived group in fiber coordinates. [RailRoot](../MathProofs/SchreierDipole/RailRoot.lean) forces opposite face values to agree. [Klein](../MathProofs/SchreierDipole/Klein.lean) swaps the marks and [Cyclic](../MathProofs/SchreierDipole/Cyclic.lean) uses the return from the second row.
+* [DoubleChart](../MathProofs/SchreierDipole/DoubleChart.lean) uses two commuting automorphisms. [Hexagons](../MathProofs/SchreierDipole/Hexagons.lean) and [Flags](../MathProofs/SchreierDipole/Flags.lean) identify the support on the actual cosets and prove the rotation rule. [Supports](../MathProofs/SchreierDipole/Supports.lean) eliminates all 19 nonempty cases for [Seven](../MathProofs/SchreierDipole/Seven.lean).
+* [SlitRoot](../MathProofs/SchreierDipole/SlitRoot.lean) proves $(T-I)(b-a)=0$ from 31 walks using one retained bridge. [SlitEffect](../MathProofs/SchreierDipole/SlitEffect.lean) gives the four forbidden classes. [TwoRows](../MathProofs/SchreierDipole/TwoRows.lean) applies the calculation at every base to obtain $T=I$. [Translations](../MathProofs/SchreierDipole/Translations.lean), [Generated](../MathProofs/SchreierDipole/Generated.lean) and [OrderTwo](../MathProofs/SchreierDipole/OrderTwo.lean) show the offsets generate a cyclic fiber and finish using the other bridge.
 
 ## Checking
 

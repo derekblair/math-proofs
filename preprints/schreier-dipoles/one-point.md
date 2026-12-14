@@ -1,6 +1,6 @@
 # One outer coset via a three-value test
 
-This is an independent finite check for the [one-point case](../../research/erdos-gyarfas/dipole-linear-c3/metabelian-witness/base-one-affine/PROOF.md) of PR #155. It uses the two words from that proof. It replaces the split by field size and the tables of signatures with a short search using polynomial identities. This supplement is outside the Lean proof.
+This is an independent finite check for the [one-point case](../../research/erdos-gyarfas/dipole-linear-c3/metabelian-witness/base-one-affine/PROOF.md) of PR #155. It uses the two words from that proof. It replaces the split by field size and the tables of signatures with a short search using polynomial identities. The field calculation below is separate from [Appendix C](paper.pdf). The [Lean proof](../../lean/MathProofs/SchreierDipole/OneRoot.lean) uses 14 starts and polynomial identities directly on finite abelian quotients.
 
 **Claim.** Suppose the proper marked action of a finite metabelian group $G=\langle x,y\rangle$ satisfies $G=HG'$ and $|G'|$ is odd. There is a simple cycle of length 32.
 

@@ -1,6 +1,6 @@
 # A uniform bound for three affine strips
 
-This supplement to [Dyadic cycles in Schreier dipoles](paper.pdf) proves that the three remaining long models in the Lean reduction all contain a simple cycle of length 4, 8, 16 or 32. The proof uses three certificates and the common verifier below. It is outside the Lean development.
+This supplement to [Dyadic cycles in Schreier dipoles](paper.pdf) proves that the three long models of Appendices A and B all contain a simple cycle of length 4, 8, 16 or 32. The proof uses three certificates and the common verifier below. The [Lean development](../../lean/MathProofs/SchreierDipole/StripRoots.lean) checks these walks and branches using explicit integer combinations. The verifier here provides a separate way to check the compact data.
 
 ## Slope zero
 

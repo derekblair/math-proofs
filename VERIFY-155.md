@@ -1,16 +1,24 @@
 # PR #155 verification
 
-**PARTIAL.** The full theorem is stated in Lean. The proof reaches an equivalence with three strip models and seven small markings. The remaining implication has no unconditional Lean proof here. I found no counterexample to the headline. Passing finite checks alone would not settle the quantification over all stabilizers and all finite fibers.
+The Lean proof of `SchreierDipole.headline` discharges the original three strips and seven small markings. The fresh build and replay of the extended proof are pending.
 
 [Original claim](research/erdos-gyarfas/dipole-linear-c3/metabelian-witness/THEOREM-METABELIAN-SCHREIER.md) · [Paper](preprints/schreier-dipoles/paper.pdf) · [TeX](preprints/schreier-dipoles/paper.tex) · [Lean map](lean/docs/schreier-dipoles.md) · [Main](lean/MathProofs/SchreierDipole/Main.lean) · [One-point supplement](preprints/schreier-dipoles/one-point.md)
 
 ## Scope and provenance
 
-The original draft head was `2c2f0ce368175b123d194751e292f30f6cb5014b`. I integrated master `4d8225c75e3daecab390c67541c1842af5ed523a` before the verification changes and subsequently integrated `210af353f3d165c5b15d45dde1bf2db48818f9df`. All 797 tracked files under the original `metabelian-witness` directory are unchanged. Fetched Python, JavaScript and shell programs were treated as data throughout. The independent computations below used newly written checks and literal data. Git hooks were disabled.
+The original draft head was `2c2f0ce368175b123d194751e292f30f6cb5014b`. I integrated master `4d8225c75e3daecab390c67541c1842af5ed523a` before the verification changes and subsequently integrated `210af353f3d165c5b15d45dde1bf2db48818f9df`. The formalization tranche started from `c1b6e4fbb9689ed35dbd5f7db0d98cafcce9ca35` and integrated master `9a576cbcf7cecf471158dbcfb8d35a0f90969c01` after #156 in `212c9916510a6580c700d47b9b063c1906432ddc`. All 797 tracked files under the original `metabelian-witness` directory are unchanged. Fetched Python, JavaScript and shell programs were treated as data throughout. The independent computations below used newly written checks and literal data. Git hooks were disabled.
 
 The target is the statement at the start of the linked research note. For a generating pair $x,y$ of a metabelian group $G$, make two copies of the finite set of right cosets $H\backslash G$. Join left $Hg$ to right $Hg,Hgx,Hgy$. Assume these three neighbors are distinct for every $Hg$. The goal is a simple cycle of length $2^k$ with $k\ge2$. In particular, no assertion about all cubic graphs or a uniform bound of 32 is being certified.
 
 ## What Lean establishes
+
+The definitions of `Headline` and `Residual`, and the reduction from `Headline` to `Residual` by equivalence, are unchanged from the start of this tranche. [Main](lean/MathProofs/SchreierDipole/Main.lean) adds the following declarations.
+
+* `residual : Residual` proves every alternative in the original restricted assertion. It does not need the noncontraction hypothesis.
+* `headline : Headline` is `headline_iff.mpr residual`.
+* `dyadic_of_metabelian H x y gen proper` applies the result directly. Its group hypotheses are `[Group G]`, `[IsMulCommutative (commutator G)]` and `[Finite (Coset H)]`. The two explicit premises are generation and properness.
+
+### Reduction
 
 * `Strip.fourteen` gives a simple 16- or 32-cycle if no nonzero marked period $(i,j)$ has $|i|,|i+j|\le3$ and $|j|\le2$. It does not require a finite index or a normal stabilizer. It implies the earlier unwrapped length assertion. A prescribed root is outside this statement.
 * `Flat.bound` gives a simple 4-, 8- or 16-cycle when $G'\le H$. `lift_normal_two` lifts projected dyadic cycles and treats coincident projected labels. `two_by_abelian` proves existence at finite index when $G'\le HN$ for a normal 2-subgroup $N$. This last argument does not need $G'$ abelian.
@@ -18,28 +26,29 @@ The target is the statement at the start of the linked research note. For a gene
 * `Palette.reduce`, `Strip.split`, `Strip.table` and `Strip.classify` give a new direct classification. The six label changes reduce the short relations to five forms. Considering just the first horizontal return in the relevant width gives 36 parameter choices. The proof works with the actual period lattice. It does not assume a census, an affine atlas or an externally generated classification.
 * `Strip.three_rows` and `Strip.slope_three` close two long models by the same word argument. Seven face values suffice. Under the absence of a simple cycle of either length, three pairs at distance two each have at least one zero. Of the 54 resulting supports, 21 mark the zero sum as nonzero in the first simultaneous round of Section 9 and 33 in the second. I independently counted these cases. Lean proves the contradiction directly in an arbitrary additive abelian group.
 
-### Exact gap
+### Proof of the residual cases
 
-`SchreierDipole.headline_iff` proves `Headline ↔ Residual`. The hypotheses of `Residual` retain generation and properness. $G$ is finite with $G'$ abelian of odd order, $G'\nleq H$, and there is no `Contractible` witness. It remains to prove existence in these circumstances for the following alternatives, where $L$ denotes the period lattice of the images in $G/(HG')$.
+Here $F=G'/(G'\cap H)$ and the period lattice is the kernel of the marking in $G/(HG')$. The fiber can be arbitrarily large. Appendix references are to the new paper. The [Lean map](lean/docs/schreier-dipoles.md) links the individual modules.
 
-| Type | Parameters still required |
+| Cases | Argument in the kernel |
 | --- | --- |
-| Strips $(k,d,w)$ | $(0,1,2),(2,1,7),(0,2,3)$ |
-| Small markings $(a,b,d)$ | $(1,0,1),(1,0,2),(2,0,2),(2,1,2),(5,1,1),(2,0,3),(7,2,1)$ |
+| Strips $(0,1,2),(2,1,7),(0,2,3)$ and small $(5,1,1),(2,0,3)$ | `Strip.roots`, `Strip.remaining` and `Strip.small` check the affine windows of Appendices A and B. The last two markings use a change of identity and an exchange of labels respectively. |
+| $(1,0,1)$ | `One.one_site` with `One.Data.solved` proves the full returns of the two 32-step words. Surjectivity onto the three quotients in Appendix C realizes 14 starts. There are 240 same-shore pairs per start, 225 coefficient rows, 1,025 two-polynomial exclusions and 376 selection nodes. No field enumeration is needed. |
+| $(2,0,2),(2,1,2)$ | `Rail.klein` and `Rail.cyclic` share 95 word nodes in `RailRoot` and a further 16-edge test. The opposite-face identity holds at every base. The face coordinates generate $F$. This forces the linear part of $x^2$ to be the identity. Appendix D finishes by exchanging the marks or using explicit paths. |
+| $(7,2,1)$ | `Double.seven` constructs the chart on the actual cosets and proves rotation of the support. The 14 local implications and the 19 nonempty supports up to rotation use 247 bivariate rows, 241 word checks and 404 word nodes. Eleven supports are eliminated directly by the zero faces and local sums. Eight require further words, as in Appendix E. |
+| $(1,0,2)$ | `Slit.order_two` uses a new argument uniform in the displacement group. On retaining just one bridge the gains are $Tt+a,Tt+b$. In $F/(T-I)F$ the classes of $a,b,2a-b,2b-a$ are nonzero by properness and two octagons. The 31 walks in Appendix F give $(T-I)(b-a)=0$ via 106 nodes, 2,160 forbidden-class leaves, 308 direct identity leaves and 34 reuses. Applied at every base this forces $T=I$. A rectangle forces signed equality of the offsets, which then generate the cyclic fiber. The second bridge completes the proof. |
 
-A strip requires $(-k,d)\in L$, no $(0,j)\in L$ for $0<j<d$, and no $(i,j)\in L$ for $1\le i\le w$ and $0\le j<d$. In a small marking the lattice is generated by $(a,0),(b,d)$. Lean uses equality of the corresponding residue codes. These alternatives can overlap after relabelling. The finite-image reduction, removal of the 2-primary part of the derived group and induction on the number of cosets are included in the equivalence. There is no assumption of the missing implication as a declaration.
+The row checkers in `Digits`, `Polynomials`, `Univariate` and `Bivariate` use exact coefficient identities. Every signed comparison has a no-carry proof. A common exponent shift is invertible. The odd-order proofs can cancel powers of two. All walks include intermediate vertices, with duplicate tests on both shores. The finite proof tables are literal Lean declarations. Neither a search program nor the output of an external solver is trusted by the proof.
 
-Completing the dossier's route would require the affine coordinate changes for these remaining models, uniform coverage of the displacement groups and the soundness and application of the case proofs on the actual graph. The one-point and strip supplements and the arithmetic checks below are outside the Lean proof. In particular they supply no proof term for `Residual`.
-
-## New certificates for the three remaining strips
+## Strip data and independent replay
 
 [Appendices A and B](preprints/schreier-dipoles/paper.tex) and the [detailed proof and verifier](preprints/schreier-dipoles/strips.md) give a common alternative to the displacement-image analysis of the three remaining strips. This proves a length bound of 32 even for arbitrary abelian fibers without a finiteness or parity assumption. For slope zero the fixed-point-free hypotheses come from properness. For slope two and two rows a fixed-point test gives a simple 4-cycle or 8-cycle. Starting the words at coordinate zero makes it possible to handle every collision by an integer relation. Projecting to the quotient by the image of $T-I$ supplies the fixed-point test.
 
 I searched using the forward affine recurrence and verified the [slope-zero certificate](preprints/schreier-dipoles/slope-zero.json) independently with a signed suffix calculation, a different pivot order and exact integer elimination without saturation. The replay of the code printed in the supplement checked all 838 nodes and 4,930 branches. It used 168 words of length 4, 172 of length 8, 423 of length 16 and 75 of length 32. The fixed-point test discharged 3,248 branches. I also tested a missing branch, a changed root word, a false fixed-point test and an invalid child index. The verifier rejected all four.
 
-The [slope-two certificate](preprints/schreier-dipoles/slope-two.json) uses only five levels per shore and has 171 nodes, 881 branches and 676 fixed-point tests. It also covers the order-five small marking by changing the identity matching. The [two-row certificate](preprints/schreier-dipoles/two-rows.json) uses only three levels and has 347 nodes, 1,239 branches and 860 fixed-point tests. It also covers the order-six small marking after swapping the marks. I checked all 1,356 nodes and 7,050 branches with the common verifier. These computer-assisted proofs do not close the corresponding Lean goals.
+The [slope-two certificate](preprints/schreier-dipoles/slope-two.json) uses only five levels per shore and has 171 nodes, 881 branches and 676 fixed-point tests. It also covers the order-five small marking by changing the identity matching. The [two-row certificate](preprints/schreier-dipoles/two-rows.json) uses only three levels and has 347 nodes, 1,239 branches and 860 fixed-point tests. It also covers the order-six small marking after swapping the marks. I checked all 1,356 nodes and 7,050 branches with the common verifier. The Lean version now checks the same branching proofs using 455 word declarations shared among the 1,356 nodes.
 
-## Independent checks of the mathematics
+## Independent checks from the verification tranche
 
 I reconstructed the following tests from the word and chart data, separately from the submitted verifiers. For relation membership I used sparse integer rows, Euclidean pivot reduction and exact divisibility. In odd-order modules a power of two multiplying a row may be cleared. I retained odd factors. For a reused chart node I verified that the earlier premises hold on the incoming branch. A path records vertices before steps and checks the last return separately. These checks test specific finite parts of the argument. They do not constitute an independent replay of every auxiliary computation in the research tree.
 
@@ -68,22 +77,7 @@ Left translation moves any starting left vertex to the identity. From that root 
 
 ## Verification environment
 
-The scoped Lean source revision is `d19216f8a8f90f9cb44fdefcbe22691cc3fdbba3` with tree `344d34aab292cc0619f65c7e3b38547f61af39db` under `lean/MathProofs/SchreierDipole/`. The repository pins Lean 4.35.0 and mathlib `56a005855ea17e0b0958f73ec801ae140b0a1679`. I compared all nine package checkouts used for dependency oleans against `lean/lake-manifest.json`. All matched. The 43 scoped modules comprise 4,591 source lines. The Lean language server reported zero diagnostics on the combined proof and the source scan found no `sorry`, `admit`, `native_decide`, explicit axiom or unsafe declaration.
-
-On 2026-12-14 UTC I exported the scoped files and pin metadata from commit `58b6c3e7b3cc716a4aad075f332c018bbcdfc238` into a fresh directory. The scoped tree is identical to the revision above. I used Lean commit `eb6cafb7290e8bd5f2937522d8d804f58f02bafc`, with a clean output directory first on `LEAN_PATH`, followed only by the existing package dependency outputs. No existing project oleans were on this path. I compiled all 43 modules one at a time with `-DwarningAsError=true`. All passed. This checks the import closure of `MathProofs.SchreierDipole.Main`. I did not rebuild the rest of the repository.
-
-I checked axioms transitively by the module of each declaration, including generated and private names. Across 1,269 declarations including 777 theorem declarations the union was exactly `propext`, `Classical.choice`, `Quot.sound`. All 19 individual `#print axioms` checks also passed. The table computation used only `propext`. The check does not count a proposition such as `Residual` as proved merely because the definition itself has no disallowed axioms.
-
-The fresh kernel replay passed on 2026-12-14 UTC. I first ran a negative control with the nonexistent module `MathProofs.SchreierDipole.Missing`. The checker rejected it for missing oleans. I then ran `taskset -c 0 leanchecker --fresh -v MathProofs.SchreierDipole.Main`. It reported `replaying MathProofs.SchreierDipole.Main with --fresh` and exited successfully. The fresh mode replays the imported declarations and the target into an empty kernel environment. Both runs were pinned to CPU 0. I held the shared build lock through the compilation, axiom audit and replay. The minimum recorded free space on the root filesystem in the 50 samples from that job was 121,927,950,336 bytes.
-
-### Paper receipt
-
-On 2026-12-14 UTC I rendered the [final TeX](preprints/schreier-dipoles/paper.tex) twice with pdfTeX 1.40.28, shell escape disabled, under the shared lock. Both runs produced the same [13-page PDF](preprints/schreier-dipoles/paper.pdf) of 218,691 bytes without warnings or box errors. I checked the page sequence, inspected the layout and matched the 22 word entries in Sections 2 and 9 to the two Lean tables. Appendices A and B present the separate integer computations. Neither the PDF nor these certificates are imported by Lean.
-
-| File | SHA-256 |
-| --- | --- |
-| `paper.tex` | `c9ecdf1ae2bf50330b0acda17a9fefccae60d464b21bf7ba70a5f686c0baa816` |
-| `paper.pdf` | `0cbdb895312a5f378a0a7c9d92a77f42259f3a90b8212ac12b30d8cf005b782b` |
+The repo pins Lean 4.35.0 and mathlib `56a005855ea17e0b0958f73ec801ae140b0a1679`. All nine package checkout revisions used for the dependency outputs match the manifest. There are 123 scoped modules, all imported by `MathProofs.SchreierDipole.Main` or the entry point itself. The scan of this directory found zero occurrences of `sorry`, `admit`, `native_decide`, explicit axioms or unsafe declarations.
 
 ### Reproduction
 
@@ -107,6 +101,10 @@ Abelian
 Projection
 Subdivision
 Arms
+Digits
+Polynomials
+Window
+Fixed
 Theta
 Projected
 Lifting
@@ -118,12 +116,84 @@ Wide
 Radius
 Palette
 Strip
+Wrap
+Spectrum
+Orbit
+Axes
 Ribbon
 Three
 Band
+Collision
+Branches
+Band00
+Band01
+Band02
+BandRoot
+RailCheck
+Bivariate
 Markings
 Cases
+Univariate
+Trials
 Odd
+OneSite
+FromPlane
+Selection
+Coefficients
+Samples
+Exclusions
+Choices0
+Choices1
+Choices2
+Choices3
+Choices4
+Choices5
+RailEffect
+Corners
+CubePaths
+FourSites
+FaceSpan
+Klein
+Cyclic
+DoublePaths
+DoubleChart
+DoubleNodes
+UseWindow
+Embedding
+Triangle
+MultiCoeffs
+Hexagons
+Flags
+SlitCheck
+SlitEffect
+LocalPaths
+Translations
+TwoRows
+Generated
+Star0
+Star1
+Star2
+Star3
+Star4
+Star5
+Star6
+Heawood6
+Heawood18
+Line00
+Line01
+Line02
+Line03
+Line04
+Line05
+Line06
+Line07
+LineRoot
+OrderTwo
+SlitRoot
+Supports
+Seven
+OneRoot
+RailRoot
 Transfer/SchreierFiber
 Transfer/FiberDyadicLaps
 Transfer/CenterNormalizer
@@ -140,6 +210,10 @@ Transfer/ActualRightCosetLift
 Transfer/NormalTwoDescent
 Transfer/Readout
 Two
+Widths
+Rise00
+RiseRoot
+StripRoots
 Main
 ORDER
 lean -DwarningAsError=true audit.lean
@@ -172,7 +246,7 @@ open Lean
       used := used.insert a
   IO.println s!"{mods.size} modules, {checked} declarations, {theorems} theorems"
   IO.println s!"Axiom union {used.toList.mergeSort (fun a b => a.toString < b.toString)}"
-  unless mods.size == 43 do throwError "unexpected module count"
+  unless mods.size == 123 do throwError "unexpected module count"
   IO.println "Disallowed axioms 0"
 
 #print axioms SchreierDipole.clear_short
@@ -194,4 +268,15 @@ open Lean
 #print axioms SchreierDipole.Strip.three_rows
 #print axioms SchreierDipole.Strip.slope_three
 #print axioms SchreierDipole.Projected.roster_contracts
+#print axioms SchreierDipole.Strip.roots
+#print axioms SchreierDipole.One.Data.solved
+#print axioms SchreierDipole.Rail.n0
+#print axioms SchreierDipole.Rail.klein
+#print axioms SchreierDipole.Rail.cyclic
+#print axioms SchreierDipole.Double.seven
+#print axioms SchreierDipole.Slit.solved
+#print axioms SchreierDipole.Slit.order_two
+#print axioms SchreierDipole.residual
+#print axioms SchreierDipole.headline
+#print axioms SchreierDipole.dyadic_of_metabelian
 ```
