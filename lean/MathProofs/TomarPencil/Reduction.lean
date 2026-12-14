@@ -1,5 +1,5 @@
 import MathProofs.TomarPencil.Catalog
-import MathProofs.TomarPencil.Masks
+import MathProofs.TomarPencil.Normalization
 import MathProofs.TomarPencil.Extension
 
 /-! The exact interface between the finite computation, the incidence proof,
@@ -28,6 +28,9 @@ theorem complete_of_patterns [DecidableEq L]
 theorem complete_of_census [DecidableEq L] (h : Census P L Catalog.entries) : Complete A :=
   complete_of_enumerated (enumerated_of_census h)
 
+theorem complete_of_grids [DecidableEq L] (h : GridCensus P L Catalog.entries) : Complete A :=
+  complete_of_census (census_of_grids h)
+
 theorem concentrated_of_complete (cover : Complete A) (D : Pencil A) :
     D.Concentrated := by
   by_contra h
@@ -38,8 +41,8 @@ theorem exclude_pencil [DecidableEq L] (cover : Complete A) (cap : A.LineCap) : 
   ⟨fun D => D.concentration_forces_third (concentrated_of_complete cover D) cap⟩
 
 /-- Both remaining premises are stated solely in terms of finite designs. -/
-theorem exclude_of_finite [DecidableEq L] (boards : Census P L Catalog.entries)
+theorem exclude_of_finite [DecidableEq L] (boards : GridCensus P L Catalog.entries)
     (arrays : NoExtension P L) : IsEmpty (Pencil A) :=
-  exclude_pencil (complete_of_census boards) (lineCap_of_noExtension arrays)
+  exclude_pencil (complete_of_grids boards) (lineCap_of_noExtension arrays)
 
 end TomarPencil
