@@ -1,3 +1,5 @@
+import MathProofs.SchreierDipole.OrderTwo
+import MathProofs.SchreierDipole.SlitRoot
 import MathProofs.SchreierDipole.Seven
 import MathProofs.SchreierDipole.OneRoot
 import MathProofs.SchreierDipole.Cyclic
@@ -7,8 +9,8 @@ import MathProofs.SchreierDipole.Two
 import MathProofs.SchreierDipole.Cases
 import MathProofs.SchreierDipole.StripRoots
 
-/-! Precise remaining cases of the finite-index theorem. The
-equivalence below leaves the restricted assertion open. -/
+/-! The finite-index theorem. The reduction and its last two-row
+case are stated separately, then composed in `headline`. -/
 namespace SchreierDipole
 
 universe u
@@ -23,7 +25,7 @@ def Headline : Prop :=
 def Outstanding (L : AddSubgroup Site) : Prop :=
   Strip.Exact L (1,0,2)
 
-/-- Only the order-two marking remains.
+/-- It suffices to consider the order-two marking.
 Only odd, nontrivial derived actions without a smaller arm contraction are needed. -/
 def Residual : Prop :=
   ∀ (G : Type u) [Group G] [Finite G] [IsMulCommutative (commutator G)]
@@ -110,5 +112,18 @@ theorem headline_iff : Headline.{u} ↔ Residual.{u} := by
     exact h G H x y gen proper
   · intro h G _ _ H _ x y gen proper
     exact finite_image H x y h gen proper
+
+/-- The two-row calculation discharges the restricted statement. -/
+theorem residual : Residual.{u} := by
+  intro G _ _ _ H x y gen proper odd ab _ m
+  exact Slit.order_two Slit.solved gen proper odd ab m
+
+/-- Every proper finite-index metabelian Schreier dipole has a simple
+cycle of length a power of two, with exponent at least two. -/
+theorem headline : Headline.{u} := headline_iff.mpr residual
+
+theorem dyadic_of_metabelian [Finite (Coset H)] [IsMulCommutative (commutator G)]
+    (gen : Subgroup.closure ({x,y} : Set G) = ⊤) (proper : Proper H x y) :
+    Dyadic (Edge H x y) := headline G H x y gen proper
 
 end SchreierDipole
