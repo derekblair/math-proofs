@@ -140,13 +140,13 @@ private theorem pair_invariant {M : ℕ} (e : Equiv.Perm (Fin n))
     rw [sym i j, f j i hj, sym (e j) (e i)]
   rw [he, he, fixed hi, fixed hj]
 
-/-- It suffices to refute completions isomorphic to the given graph. This form
-also transports additional hypotheses such as a bound on distances. -/
-theorem exclude_permutation_of_iso [DecidableRel G.Adj] (hG : Candidate D G) (hI : Inv G P A S)
-    (hA : SymmetricMask n A) {u v w : Fin n} (h : preserves n D P A S s = true)
-    (hu : relabel s u = u) (hv : relabel s v = w)
-    (hy : ∀ (H : SimpleGraph (Fin n)) [DecidableRel H.Adj], Candidate D H →
-      Inv H (addPair n P u v) A S → (H ≃g G) → False) : ¬G.Adj u w := by
+/-- Relabel just the two edge masks and the saturation invariant. Returning
+the permutation lets callers transport any graph property preserved by isomorphism. -/
+theorem permuted_state (hI : Inv G P A S) (hA : SymmetricMask n A)
+    {u v w : Fin n} (h : preserves n D P A S s = true)
+    (hu : relabel s u = u) (hv : relabel s v = w) (huw : G.Adj u w) :
+    ∃ e : Equiv.Perm (Fin n), (∀ i : Fin n, cap D i = cap D (e i)) ∧
+      Inv (G.comap e) (addPair n P u v) A S := by
   have hc (i : ℕ) (hi : Touched s i) := checked h hi
   simp only [checkRow, Bool.and_eq_true, Nat.blt_eq, Nat.beq_eq, beq_iff_eq] at hc
   obtain ⟨e,he⟩ := perm_of_bounds (n := n) (s := s) (fun i hi => (hc i hi).1.1.1.1)
@@ -158,25 +158,36 @@ theorem exclude_permutation_of_iso [DecidableRel G.Adj] (hG : Candidate D G) (hI
     · exact ⟨(hc i hi).1.1.1.2,(hc i hi).1.1.2⟩
     · rw [fixed hi]; exact ⟨rfl,rfl⟩
   let H := G.comap e
-  let iso : H ≃g G := comapIso G e
-  have hH : Candidate D H := by
-    refine ⟨fun a b hab => ?_, fun a => ?_, ?_⟩
-    · rw [← iso.degree_eq]
-      exact hG.lower _ _ (iso.map_rel_iff.mpr hab)
-    · rw [← iso.degree_eq, (eq a).1]
-      exact hG.upper _
-    · exact fun h => hG.avoids ((hasDyadicCycle_iff_of_iso iso).mp h)
   have hJ : Inv H P A S := by
     refine ⟨fun a b hab => hI.pos (e a) (e b) ((hp a b) ▸ hab),
       fun a b hab => hI.neg (e a) (e b) ((ha a b) ▸ hab), hI.symm, ?_⟩
     intro a b hsa hab
     rw [hp]
     exact hI.sat _ _ ((eq a).2 ▸ hsa) hab
-  intro huw
   have hadj : H.Adj u v := by
     change G.Adj (e u) (e v)
     rwa [show e u = u from Fin.ext ((he u).trans hu), show e v = w from Fin.ext ((he v).trans hv)]
-  exact hy H hH (hJ.addPair_pos hadj) iso
+  exact ⟨e, fun i => (eq i).1, hJ.addPair_pos hadj⟩
+
+/-- It suffices to refute completions isomorphic to the given graph. This form
+also transports additional hypotheses such as a bound on distances. -/
+theorem exclude_permutation_of_iso [DecidableRel G.Adj] (hG : Candidate D G) (hI : Inv G P A S)
+    (hA : SymmetricMask n A) {u v w : Fin n} (h : preserves n D P A S s = true)
+    (hu : relabel s u = u) (hv : relabel s v = w)
+    (hy : ∀ (H : SimpleGraph (Fin n)) [DecidableRel H.Adj], Candidate D H →
+      Inv H (addPair n P u v) A S → (H ≃g G) → False) : ¬G.Adj u w := by
+  intro huw
+  obtain ⟨e,eq,hJ⟩ := permuted_state (u := u) (v := v) hI hA h hu hv huw
+  let H := G.comap e
+  let iso : H ≃g G := comapIso G e
+  have hH : Candidate D H := by
+    refine ⟨fun a b hab => ?_, fun a => ?_, ?_⟩
+    · rw [← iso.degree_eq]
+      exact hG.lower _ _ (iso.map_rel_iff.mpr hab)
+    · rw [← iso.degree_eq, eq a]
+      exact hG.upper _
+    · exact fun h => hG.avoids ((hasDyadicCycle_iff_of_iso iso).mp h)
+  exact hy H hH hJ iso
 
 /-- A permuted completion would contradict the positive child for the representative. -/
 theorem exclude_permutation [DecidableRel G.Adj] (hG : Candidate D G) (hI : Inv G P A S)

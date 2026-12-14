@@ -84,10 +84,10 @@ private theorem block_spec {u v : Fin n} {bits : ℕ}
     rw [tb_lor, Bool.or_eq_true] at h
     exact h.elim (fun hp => ⟨bits,hp⟩) ih
 
-theorem packed_excludes [DecidableRel G.Adj] (hG : Candidate D G) (hI : Inv G P A S)
-    {u v : Fin n} {bits : ℕ} (hk : k = 2 ∨ k = 6 ∨ k = 14)
-    (h : tb (packed n P u k bits) v = true) : ¬G.Adj u v := by
-  intro huv
+/-- If a closing edge is present, a successful prefix yields its exact cycle length. -/
+theorem packed_cycle (hI : Inv G P A S) {u v : Fin n} {bits : ℕ} (hk : 1 ≤ k)
+    (h : tb (packed n P u k bits) v = true) (huv : G.Adj u v) :
+    HasCycleOfLength G (k + 2) := by
   let Q := addPair n P v u
   have sub (i j : Fin n) (hp : pb n P i j = true) : pb n Q i j = true := by
     unfold Q
@@ -111,6 +111,13 @@ theorem packed_excludes [DecidableRel G.Adj] (hG : Candidate D G) (hI : Inv G P 
     (List.forall_mem_cons.mpr ⟨v.isLt, List.forall_mem_cons.mpr
       ⟨u.isLt, fun i hi => (hm i hi).1⟩⟩) hnd' ((Bool.and_eq_true _ _).mpr ⟨hedge,hp⟩)
   simp only [List.length_cons, hl] at hc
+  exact hc
+
+theorem packed_excludes [DecidableRel G.Adj] (hG : Candidate D G) (hI : Inv G P A S)
+    {u v : Fin n} {bits : ℕ} (hk : k = 2 ∨ k = 6 ∨ k = 14)
+    (h : tb (packed n P u k bits) v = true) : ¬G.Adj u v := by
+  intro huv
+  have hc := packed_cycle (u := u) (v := v) (k := k) hI (by omega) h huv
   apply hG.avoids
   rcases hk with rfl | rfl | rfl
   · exact ⟨2,hc⟩

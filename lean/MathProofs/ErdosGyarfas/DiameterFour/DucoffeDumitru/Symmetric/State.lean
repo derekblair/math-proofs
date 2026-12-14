@@ -99,9 +99,9 @@ theorem exclude_swap (hG : Candidate D G) (hI : Inv G P A S) (hA : SymmetricMask
   exact hy H hH (hJ.addPair_pos hadj) hA
 
 /-- Saturation needs only an upper bound, with equality forced by distinct known neighbours. -/
-theorem close_vertex (hG : Candidate D G) (hI : Inv G P A S) {u : Fin n} {l : List ℕ}
+theorem close_of_degree_le (hI : Inv G P A S) {u : Fin n} {l : List ℕ}
     (hlt : ∀ a ∈ l, a < n) (hnd : l.Nodup) (hnb : ∀ a ∈ l, pb n P u a = true)
-    (hlen : l.length = cap D u) : Inv G P A (Nat.lor S (Nat.shiftLeft 1 u)) where
+    (hd : G.degree u ≤ l.length) : Inv G P A (Nat.lor S (Nat.shiftLeft 1 u)) where
   pos := hI.pos
   neg := hI.neg
   symm := hI.symm
@@ -116,12 +116,17 @@ theorem close_vertex (hG : Candidate D G) (hI : Inv G P A S) {u : Fin n} {l : Li
       simp only [finsetOf, Finset.mem_filter, Finset.mem_univ, true_and] at hx
       exact (G.mem_neighborFinset _ _).mpr (hI.pos _ _ (hnb x hx))
     have hcard : (G.neighborFinset u).card ≤ (finsetOf n l).card := by
-      rw [card_neighborFinset_eq_degree, card_finsetOf_eq n hlt hnd, hlen]
-      exact hG.upper u
+      rw [card_neighborFinset_eq_degree, card_finsetOf_eq n hlt hnd]
+      exact hd
     have hb : b ∈ finsetOf n l := by
       rw [Finset.eq_of_subset_of_card_le hsub hcard, mem_neighborFinset]; exact hab
     simp only [finsetOf, Finset.mem_filter, Finset.mem_univ, true_and] at hb
     exact hnb b hb
+
+theorem close_vertex (hG : Candidate D G) (hI : Inv G P A S) {u : Fin n} {l : List ℕ}
+    (hlt : ∀ a ∈ l, a < n) (hnd : l.Nodup) (hnb : ∀ a ∈ l, pb n P u a = true)
+    (hlen : l.length = cap D u) : Inv G P A (Nat.lor S (Nat.shiftLeft 1 u)) :=
+  close_of_degree_le hI hlt hnd hnb (hlen.symm ▸ hG.upper u)
 
 /-- A vertex with a known neighbour cannot have fewer than three possible neighbours. -/
 theorem short (hG : Candidate D G) (hI : Inv G P A S) {u w : Fin n} {l : List ℕ}
