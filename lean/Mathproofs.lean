@@ -97,3 +97,6 @@ import MathProofs.A5Lifts
 
 -- Exact rooted cyclically nonbacktracking traces after sparse edits (PR #156).
 import MathProofs.SparseEditRootedTraces
+
+-- Tomar all-pencil incidence reduction and residual projection checks (PR #165).
+import MathProofs.TomarPencil
