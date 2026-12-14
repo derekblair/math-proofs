@@ -35,6 +35,9 @@ def adj (G : Graph V) (x : V) := univ.filter fun y => edge x y ∈ G
 @[simp] theorem mem_adj {G : Graph V} {x y : V} : y ∈ adj G x ↔ edge x y ∈ G := by
   simp [adj]
 
+theorem reverse_adj {G : Graph V} {x y : V} (h : y ∈ adj G x) : x ∈ adj G y := by
+  rw [mem_adj, edge_comm]; exact mem_adj.mp h
+
 def steps (G : Graph V) (e : Dart V) : Finset (Dart V) :=
   if edge e.1 e.2 ∈ G then ((adj G e.2).erase e.1).image (Prod.mk e.2) else ∅
 

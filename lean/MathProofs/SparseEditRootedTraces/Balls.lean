@@ -16,9 +16,6 @@ theorem center (G : Graph V) (k : ℕ) (x : V) : x ∈ ball G k x := by
 theorem extend {G : Graph V} {x y z : V} {k : ℕ} (h : y ∈ adj G x) (hz : z ∈ ball G k y) :
     z ∈ ball G (k+1) x := mem_insert_of_mem (mem_biUnion.mpr ⟨y,h,hz⟩)
 
-theorem reverse_adj {G : Graph V} {x y : V} (h : y ∈ adj G x) : x ∈ adj G y := by
-  rw [mem_adj, edge_comm]; exact mem_adj.mp h
-
 theorem extend_end {G : Graph V} {x y z : V} {k : ℕ} (h : y ∈ adj G x)
     (hz : x ∈ ball G k z) : y ∈ ball G (k+1) z := by
   induction k generalizing z with
