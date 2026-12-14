@@ -44,9 +44,9 @@ Bundles the Lean 4 formalization of the major theorems in pull request #149
    `eightCut_support_second_hamilton` / `eightCut_support_headline`
    (preserving `eightCut_support_second_hamilton_of_unsat` and
    `eightCut_parity_reduction_headline`).
-6. **Shores of order at most ten** (`EightCutShort.lean`, `EightCutCensus/`):
+6. **Shores of order at most eleven** (`EightCutShort.lean`, `EightCutCensus/`):
    `EightCutCensus.short_shore` combines the direct argument through five
-   with checked searches for orders six through ten. Neither shore needs
+   with checked searches for orders six through eleven. Neither shore needs
    a support assumption.
 7. **Unconditional Exponential Weak-Domination Obstruction Family** (`WeakDomination.lean`):
    `port_packing_no_weak_dom`, `weakObsGraph_isFourRegular`, `obsCycleEdges_isHamilton`,
@@ -205,7 +205,7 @@ theorem eightCut_support_headline {V : Type*} [Fintype V] [DecidableEq V]
         H ∩ cutEdges G X = cutEdges G X) :=
   eightCut_support_second_hamilton G hreg R B_X B_Y X hR hBX hBY hdisjX hdisjY eCut hnoPM
 
-/-- In the two-cycle setting a shore of order at most ten on either side suffices,
+/-- In the two-cycle setting a shore of order at most eleven on either side suffices,
 regardless of the size of the other shore or the singleton support graphs. -/
 theorem eightCut_short_shore_headline {V : Type*} [Fintype V] [DecidableEq V]
     (G : SimpleGraph V) (hreg : IsFourRegularSimple G)
@@ -213,7 +213,7 @@ theorem eightCut_short_shore_headline {V : Type*} [Fintype V] [DecidableEq V]
     (hR : IsHamiltonCycleEdges G R)
     (hBX : IsCycleOn G X B_X) (hBY : IsCycleOn G Xᶜ B_Y)
     (hdisjX : Disjoint R B_X) (hdisjY : Disjoint R B_Y)
-    (hcut : (cutEdges G X).card = 8) (hn : X.card ≤ 10 ∨ Xᶜ.card ≤ 10) :
+    (hcut : (cutEdges G X).card = 8) (hn : X.card ≤ 11 ∨ Xᶜ.card ≤ 11) :
     ∃ H : Finset (Sym2 V), IsHamiltonCycleEdges G H ∧ H ≠ R ∧
       ((H ∩ cutEdges G X).card = 2 ∨ (H ∩ cutEdges G X).card = 4 ∨
         H ∩ cutEdges G X = cutEdges G X) := by
