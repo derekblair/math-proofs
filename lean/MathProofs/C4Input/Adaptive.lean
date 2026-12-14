@@ -22,6 +22,21 @@ inductive Halts (a : Strategy Q R) (x : Q → R) : List R → Bool → ℕ → P
   | ask {h i b n} (next : a h = .inr i) (rest : Halts a x (x i :: h) b n) :
       Halts a x h b (n + 1)
 
+theorem Halts.unique {a : Strategy Q R} {x : Q → R} {h b n c t}
+    (left : Halts a x h b n) (right : Halts a x h c t) : b = c ∧ n = t := by
+  induction left generalizing c t with
+  | stop done =>
+    cases right with
+    | stop done' => exact ⟨Sum.inl.inj (done.symm.trans done'), rfl⟩
+    | ask next _ => simp [done] at next
+  | ask next _ ih =>
+    cases right with
+    | stop done => simp [done] at next
+    | @ask _ j _ _ next' rest =>
+      have hij := Sum.inr.inj (next.symm.trans next')
+      subst j
+      exact ⟨(ih rest).1, congrArg Nat.succ (ih rest).2⟩
+
 def Accepts (a : Strategy Q R) (x : Q → R) (h : List R) := ∃ n, Halts a x h true n
 
 def score (a : Strategy Q R) (x : Q → R) : ℝ := if Accepts a x [] then 1 else 0
@@ -29,11 +44,12 @@ def score (a : Strategy Q R) (x : Q → R) : ℝ := if Accepts a x [] then 1 els
 def cost (m : ℕ) (a : Strategy Q R) (x : Q → R) : ℕ :=
   if h : ∃ n, ∃ b, Halts a x [] b n then min m (Nat.find h) else m
 
-theorem cost_le {a : Strategy Q R} {x : Q → R} {b n} (m : ℕ)
-    (h : Halts a x [] b n) : cost m a x ≤ n := by
+theorem cost_eq {a : Strategy Q R} {x : Q → R} {b n} (m : ℕ)
+    (h : Halts a x [] b n) : cost m a x = min m n := by
   have hex : ∃ k, ∃ c, Halts a x [] c k := ⟨n,b,h⟩
   rw [cost, dite_eq_left hex]
-  exact (min_le_right _ _).trans (Nat.find_min' hex ⟨b,h⟩)
+  obtain ⟨c,hc⟩ := Nat.find_spec hex
+  rw [(hc.unique h).2]
 
 variable [Fintype S] {x : Q → R} {y : S → Q → R} {d : ℕ}
 
@@ -106,6 +122,22 @@ structure Separates (m : ℕ) (z : Q → R) (w : S → Q → R) : Prop where
   alternatives : ∀ s, Integrable (fun ω => score (A ω) (w s)) μ
   time : Integrable (fun ω => (cost m (A ω) z : ℝ)) μ
   gap : (Fintype.card S : ℝ) * (probability μ A z + 1/3) ≤ ∑ s, probability μ A (w s)
+
+/-- Average error at most one third under the balanced mixture of the baseline
+and a uniformly chosen alternative. We clear the denominator |S|. -/
+def MixtureErrorBound (z : Q → R) (w : S → Q → R) :=
+  (Fintype.card S : ℝ) * probability μ A z + (∑ s, (1 - probability μ A (w s))) ≤
+    2 * Fintype.card S / 3
+
+theorem mixtureSeparates {m : ℕ}
+    (hx : Integrable (fun ω => score (A ω) x) μ)
+    (hy : ∀ s, Integrable (fun ω => score (A ω) (y s)) μ)
+    (ht : Integrable (fun ω => (cost m (A ω) x : ℝ)) μ)
+    (he : MixtureErrorBound μ A x y) : Separates μ A m x y := by
+  refine ⟨hx,hy,ht,?_⟩
+  unfold MixtureErrorBound at he
+  rw [sum_sub_distrib, sum_const, card_univ, nsmul_eq_mul] at he
+  linarith
 
 /-- Integrate only after bounding divergence separately for each seed. -/
 theorem coupling {m : ℕ} (hd : ∀ i, #{s | y s i ≠ x i} ≤ d)

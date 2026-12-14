@@ -2,7 +2,7 @@ import MathProofs.C4Input.Adaptive
 import MathProofs.C4Input.Packed
 
 /-! Two-sided detection implies a gap, and hence a lower bound on the
-expected number of probes on the single cycle-free input. -/
+expected number of probes on the fixed C₄-free input. -/
 
 noncomputable section
 namespace C4Input
