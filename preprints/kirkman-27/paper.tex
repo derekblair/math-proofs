@@ -1,0 +1,333 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=1in,headheight=14pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,array}
+\usepackage[hyphens]{url}
+\IfFileExists{lmodern.sty}{\usepackage[T1]{fontenc}\usepackage{lmodern}}{}
+\IfFileExists{etoolbox.sty}{%
+  \usepackage[hidelinks]{hyperref}%
+  \hypersetup{pdftitle={Orthogonal lines in Kirkman systems of order 27}}%
+}{%
+  \ifdefined\pdfinfo\pdfinfo{/Title (Orthogonal lines in Kirkman systems of order 27)}\fi
+}
+\pagestyle{myheadings}
+\markright{\normalfont\small\textsc{Orthogonal lines}\hspace{1em}$\cdot$\hspace{1em}Kirkman systems of order 27}
+\newtheorem{theorem}{Theorem}
+\newcommand{\F}{\mathbb F}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\code}[1]{\textnormal{\texttt{#1}}}
+\newcommand{\head}[1]{\par\medskip\noindent\textbf{#1}\quad\ignorespaces}
+\newcommand{\page}[1]{\clearpage\section{#1}}
+\setlength{\emergencystretch}{3em}
+\setlength{\parindent}{1.15em}
+\setlength{\parskip}{3pt}
+\renewcommand{\arraystretch}{1.17}
+\linespread{1.04}
+\raggedbottom
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+{\LARGE\bfseries Orthogonal lines in Kirkman systems\\[3pt] of order 27\par}
+\vspace{7pt}
+{\small Math Proofs project \enspace$\cdot$\enspace 14 December 2026}
+\end{center}
+
+\begin{abstract}
+Can nine classes of a resolution of a Steiner triple system of order 27
+be resolved again so that each new class meets each old class once?
+We exclude this for every resolution of a cyclic system. For resolved
+systems with a symmetry of order 13 we identify a single example up to
+isomorphism, with exactly thirteen choices of the nine classes.
+A block missed by all eligible transversals rules out every negative
+case. We give the positive partition explicitly and describe a Lean
+proof that checks the finite reductions and the searches.
+\end{abstract}
+
+\section{Two different symmetry hypotheses}
+
+A Steiner triple system on 27 points consists of 117 triples, called
+blocks, in which every pair occurs once. A parallel class is a partition of
+the points into nine blocks. A Kirkman resolution partitions the blocks
+into thirteen parallel classes, which we call roles. Retain nine roles
+and omit four. A \emph{transversal} is a parallel class with one block
+from each retained role. An \emph{orthogonal line} means a partition of
+the 81 retained blocks into nine transversals, as in \cite[Def.~3.3]{tomar}
+when the omitted roles label a line. We allow any four roles.
+
+\begin{theorem}\label{thm}
+If the underlying triple system has a regular cyclic point action,
+no choice of resolution and omissions admits an orthogonal line.
+If the resolved system has an automorphism of order 13, an orthogonal
+line exists precisely in the following case up to isomorphism. The blocks
+are the lines of $\mathrm{AG}(3,3)$, the roles are its direction classes,
+and the four omitted directions are the points of a line in the intrinsic
+$\mathrm{PG}(2,3)$ of directions. These omissions form one orbit of
+length 13. Their blocks induce three disjoint copies of $K_9$ on the points.
+\end{theorem}
+
+In the first assertion a translation may carry a resolution to a
+different resolution. In the second it must permute the roles, but no
+action on a prescribed projective labelling is assumed. In particular,
+the four-set test is independent of the collineation hypothesis in
+\cite[Prop.~6.4]{tomar}. We make no deduction about the existence of a
+projective plane of order 12 in general.
+
+\page{From a cyclic link to eight developments}
+
+Identify the points with $\Z/27$. At the origin the blocks form a
+matching on the other 26 points. Write $B(x,y)$ when $\{0,x,y\}$ is a
+block. Choosing another point of the block as origin and ordering the
+other two entries gives the pairs
+\[
+ (x,y),\quad(-x,y-x),\quad(-y,x-y)
+ \qquad\text{and their reversals}.
+\]
+All six must be in $B$ together. Conversely, a matching closed under
+these choices determines the entire system. Translate any pair of
+points to one through zero and use its unique partner. Closure makes
+the resulting block independent of the choice of endpoint.
+
+\head{Finite reduction.}
+Take one candidate for each set of such pairs that is itself a partial
+matching. Its columns are the first entries of the pairs. A matching
+closed under translation is exactly a disjoint cover of the 26 columns.
+The proof checks the dictionary in both directions, including repeated
+entries for the short orbit. There are 97 candidates. Exact cover gives
+144 labelled families. For each leaf the proof exhibits a unit and
+checks equality of the whole directed matching with the scaled
+development of one row in Table~\ref{cyctab}.
+
+\begin{table}[h]
+\centering\small
+\begin{tabular}{@{}c l r r r@{}}
+\hline
+& Four full starters & Classes & Resolutions & Translation orbits\\
+\hline
+0 & $(1,3)\ (4,11)\ (5,15)\ (6,14)$ &769&0&0\\
+1 & $(1,3)\ (4,11)\ (5,15)\ (6,19)$ &814&0&0\\
+2 & $(1,3)\ (4,11)\ (5,17)\ (6,14)$ &625&6&2\\
+3 & $(1,3)\ (4,11)\ (5,17)\ (6,19)$ &751&77,360&8,604\\
+4 & $(1,3)\ (4,14)\ (5,11)\ (7,15)$ &589&96,440&10,724\\
+5 & $(1,3)\ (4,14)\ (5,11)\ (7,19)$ &679&0&0\\
+6 & $(1,3)\ (4,17)\ (5,21)\ (7,15)$ &526&0&0\\
+7 & $(1,3)\ (4,17)\ (5,21)\ (7,19)$ &652&54&6\\
+\hline
+& Total &5,405&173,860&19,336\\
+\hline
+\end{tabular}
+\caption{Independent enumeration. Each pair denotes a block with zero.
+Include also the nine translates of $\{0,9,18\}$.}\label{cyctab}
+\end{table}
+
+For a second derivation, a block stabilizer acts freely on three
+points, so the orbit length is 27 or 9. Only cosets of the subgroup of
+order three give a short orbit. Counting 117 blocks forces that orbit
+and four full ones. Each full starter consumes three distinct unsigned
+differences, none equal to 9. Covering the twelve remaining differences
+gives the same reduction. The resolution total up to translation agrees
+with the count in \cite[Sec.~3.4]{topalova}. Our proof needs no
+identification of translation orbits with abstract isomorphism classes.
+
+\page{A covering obstruction across all resolutions}
+
+For each development, form the incidence matrix with points as columns
+and blocks as rows. Its exact covers are the parallel classes. The next
+matrix has the 117 blocks as columns and the parallel classes as rows.
+Here an exact cover is a base resolution $R$. The formal proof shows
+that every parallel class has an index, and chooses one index per
+class when passing from arbitrary families to the second matrix.
+
+\head{The common support test.}
+As rows $P$ of a resolution are selected, intersect the candidate set
+of parallel classes with
+\[
+                 A_P=\{T: |T\cap P|\leq 1\}.
+\]
+At the end call this intersection $A$. All members of a proposed
+second resolution must lie in $A$. They have the same support, meaning
+the set of base rows that they touch. Moreover, they must cover every
+block of every row of that support.
+
+Suppose a block $b$ of $P\in R$ belongs to no member of $A$.
+Then $P$ cannot be in the support. Delete from $A$ every class that
+touches $P$. This argument can be repeated with the smaller set.
+If necessary split on a row $P$, keeping just the classes meeting $P$
+in one branch and just those missing $P$ in the other. Each branch
+preserves every possible second resolution with the specified choice.
+Empty candidate sets refute both branches. This even excludes a nonempty
+family of overlapping transversals with full coverage.
+
+\head{Symmetry during the proof.}
+Translation acts on the parallel classes. Number each orbit so that
+one step decreases every index except the first. Check this action
+against the block incidence, intersection and compatibility tables.
+If the smallest row of a possible resolution is not first in its
+orbit, moving the entire configuration produces a smaller minimum.
+Strong induction thus permits searching only the first rows, with all
+remaining indices at least the selected minimum. This uses no assumed
+periodicity of an individual resolution.
+
+\head{Independent numerical check.}
+In a separate unrestricted enumeration we found the counts in
+Table~\ref{cyctab}. Every resolution was invariant under translation
+by nine. For each translation representative we sorted the members
+of $A$ by support. Among $19{,}336\binom{13}{4}=13{,}825{,}240$ tests,
+77,918 had a transversal and just 16 had at least nine. Every union
+missed a retained block. This is a check on the obstruction, independent
+of the short deletion proofs used by Lean.
+
+\page{Resolved symmetries of order thirteen}
+
+Let $\sigma$ be the point symmetry. It fixes a point $\infty$ since
+$13\nmid 27$. If it fixed every role, it would preserve the pair of
+partners of $\infty$ in each role. A permutation of order dividing 13
+on two points is trivial, so all points would be fixed. The roles
+therefore form a cycle. Number them by $\Z/13$. Write $S_0,T_0$ for
+the partners at role zero. Their images $S_i,T_i$ are the partners
+at role $i$. These 26 points are distinct by unique pair coverage,
+and the action adds one on both layers.
+
+\head{The first parallel class.}
+Remove $\{\infty,S_0,T_0\}$. The eight other triples cover the 24
+nonzero layer points. Their sides must represent every pair orbit
+remaining after the diagonal $S_iT_i$ is removed. The six unsigned
+differences on each layer and the twelve nonzero differences $j-i$
+of $S_iT_j$ give 24 further columns. Each admissible triple thus
+occupies six distinct columns. Conversely, developing an exact cover
+gives the required resolved design. The proof derives the column
+conditions from actual translated pairs, including uniqueness.
+
+\head{Normalizing the search.}
+There are 1,640 admissible triples. At least one lies in a single layer.
+Otherwise the twelve within-layer offsets would need twelve disjoint
+triples on 24 points. List the 320 single-layer triples first and group
+them by their orbits under doubling the indices and exchanging layers.
+Within each group, order by distance to a representative using these
+two moves. The proof checks that the moves permute the incidence
+conditions and that a noninitial smallest index can be decreased.
+The fourteen remaining first choices give 821 presentations, deliberately
+retaining some equivalent copies. The proof verifies that every solution
+appears in these coordinates. A separate orbit count gives 14,520
+labelled first classes and 657 representatives under dilation and layer
+exchange, agreeing with \cite[Remark~6.3]{tomar} on the correction
+to \cite{janko}.
+
+\head{All role masks.}
+A transversal has one block through $\infty$. Subtract its role,
+fixing the distinguished block. Enumerate eight more blocks covering
+the other points exactly once and using distinct nonzero roles.
+Restore the subtracted role in all thirteen ways. Thus a test in these
+coordinates loses no choice of omitted set. For every negative mask
+that occurs, a fixed retained block is missed by every transversal
+of that mask. A mask with no transversal fails immediately.
+
+\page{The surviving partition}
+
+Use point numbers $S_i=i$, $T_i=13+i$ and $\infty=26$.
+The nine blocks of role zero, in slot order from 0 to 8, are
+\[
+\begin{array}{lll}
+(0,13,26)&(1,3,9)&(14,16,22)\\
+(2,12,21)&(4,5,20)&(6,10,24)\\
+(7,17,18)&(8,15,25)&(11,19,23).
+\end{array}
+\]
+Block $9i+j$ is slot $j$ translated by $i$. Omit roles
+$\{1,7,11,12\}$. The following array gives nine transversals by block
+number, with a column for each retained role.
+\[
+\begin{array}{r|rrrrrrrrr}
+i&0&2&3&4&5&6&8&9&10\\ \hline
+&0&21&30&39&47&56&75&84&93\\
+&1&20&33&36&51&57&78&89&91\\
+&8&25&27&40&48&61&76&86&97\\
+&4&23&34&44&49&54&74&85&95\\
+&5&26&31&38&50&59&77&81&96\\
+&7&19&35&43&52&55&80&88&90\\
+&6&18&32&42&46&62&79&82&92\\
+&2&24&28&37&53&58&72&83&94\\
+&3&22&29&41&45&60&73&87&98
+\end{array}
+\]
+Each column uses its nine slots once. Substituting the translated
+blocks checks that each row covers all 27 points once.
+
+\head{Affine identification.}
+Encode $(x,y,z)\in\F_3^3$ by $x+3y+9z$. In point order the coordinates are
+\[
+\begin{array}{rrrrrrrrrrrrr}
+1&3&9&4&12&13&16&25&20&5&15&22&11\\
+2&6&18&8&24&26&23&14&10&7&21&17&19
+\end{array}
+\quad\text{and }0.
+\]
+On every block the consecutive vector differences agree. Taking the
+smaller code of a nonzero difference and its negative gives one fixed
+direction per role, in order
+\[
+          1,\ 3,\ 9,\ 4,\ 12,\ 13,\ 16,\ 14,\ 10,\ 5,\ 15,\ 17,\ 11.
+\]
+These are all thirteen directions. The omitted ones are precisely
+those perpendicular to $(1,0,1)$. For the thirteen successive shifts,
+the normal codes are $10,3,9,1,5,16,15,11,4,14,17,13,12$.
+This list exhausts all projective normals. The omitted blocks join two
+distinct points precisely when their dot products with the normal
+agree. The three fibres have size nine each, proving the graph assertion.
+
+\page{Verification and scope}
+
+\head{Independent count by support.}
+On the 657 representatives, each four-set has thirteen distinct translates
+since 13 is prime. The 55 orbits per system give the following counts.
+\[
+\begin{array}{r|rrrrrr}
+\text{Transversals}&0&1&2&12&24&648\\ \hline
+\text{System and mask orbits}&35{,}790&323&17&1&3&1
+\end{array}
+\]
+In the five cases reaching nine transversals, the union sizes are
+$45$, $66$, $68$, $78$ and $81$. In particular the first case covers
+all nine eligible infinity blocks, so checking only those would be
+insufficient. The final case is the example on the preceding page.
+The doubled family with a closed layer of 13 points contributes
+28 representatives. No affine system can have such a subsystem.
+Taking one of its points as zero would give closure under negation
+and hence addition, forcing the size to be a power of three.
+
+\head{Why the certificates suffice.}
+A search state consists of the selected rows, the live rows and
+optionally a pool of transversals. At each internal node the checker
+requires a mandatory column untouched by the selected rows. In any
+extending solution there is a live row meeting this column. The checker
+examines the indicated children and clears their bits from the set of
+options. The branch list must end with no option left. Conflicts with
+the selected row are removed in a child. At a terminal invoking a
+classification test there must be no live row, so the selected set
+equals the putative solution. Induction proves soundness even for
+untrusted branch offsets and candidate tables.
+
+For the cyclic search the terminal tests certify class indexing
+and the deletions of Section~3. For the two-layer search they certify
+membership among the 821 presentations and a missing block for every
+transversal outside the affine orbit. The three Lean entry points
+in \code{MathProofs.Kirkman27} are \code{Cyclic.regular},
+\code{order13} and \code{positive} in namespace \code{Kirkman27}.
+The proof uses the actual incidence tests, independent of the census
+totals reported here. This completes the proof of Theorem~\ref{thm}.
+
+\begingroup\small
+\begin{thebibliography}{9}
+\setlength{\itemsep}{1pt}
+\bibitem{janko} Z.~Janko and T.~van Trung.
+On projective planes of order 12 with an automorphism of order 13.
+I. Kirkman designs of order 27. \emph{Geom.\ Dedicata} 11 (1981), 257--284.
+\url{https://doi.org/10.1007/BF00149351}
+\bibitem{topalova} S.~Topalova.
+On the resolutions of cyclic Steiner triple systems with small parameters.
+\emph{J.\ Algebra Comb.\ Discrete Appl.} 3 (2016), 201--208.
+\url{https://dergipark.org.tr/en/download/article-file/226206}
+\bibitem{tomar} T.~S.~Tomar.
+Subplanes of order 3 and maximal arcs in projective planes of order 12.
+\url{https://hexagonmath.org/pdf/2611.00389v1}
+\end{thebibliography}
+\endgroup
+\end{document}
