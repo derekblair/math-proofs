@@ -1,7 +1,8 @@
 import MathProofs.Erdos366.Directional
 import MathProofs.Erdos366.Closed
 import MathProofs.Erdos366.LocalRows
-import MathProofs.Erdos366.Pell
+import MathProofs.Erdos366.PellCount
+import MathProofs.Erdos366.Residues
 import MathProofs.Erdos366.Powers
 
 /-!
@@ -14,7 +15,9 @@ import MathProofs.Erdos366.Powers
 * `local_iff_everywhere` and `Census.local_census` give the all-moduli
   characterization and the fixed-coefficient census.
 * `full_cube_iff` and `full_fourth_iff` justify the power-slice tests.
-* `pell_test_iff` states the two classical inputs explicitly.
+* `PellCheck.no_pell_solution` states the two classical inputs explicitly.
+  The counts `PellCheck.relevant_count` and `PellCheck.warmed_count` are unconditional.
+* `ramified_cube_neighbors` gives the residue exclusions for coprime exponents.
 -/
 
 namespace Erdos366
