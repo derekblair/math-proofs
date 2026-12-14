@@ -1,0 +1,58 @@
+PASS 5 1 0 1 68 {32: 2, 'contradiction': 66} depth 2
+PASS 5 1 1 0 68 {32: 2, 'contradiction': 66} depth 2
+PASS 5 1 1 2 55 {32: 1, 'contradiction': 50, 16: 1, 8: 3} depth 3
+PASS 5 1 1 3 55 {32: 1, 'contradiction': 50, 8: 3, 16: 1} depth 3
+PASS 5 1 1 4 89 {32: 2, 'contradiction': 81, 16: 6} depth 3
+total 5 1 335
+PASS 5 2 0 1 84 {32: 2, 'contradiction': 77, 8: 3, 16: 2} depth 3
+PASS 5 2 1 0 85 {32: 2, 'contradiction': 78, 16: 2, 8: 3} depth 3
+PASS 5 2 1 2 70 {32: 1, 'contradiction': 65, 16: 3, 8: 1} depth 2
+PASS 5 2 1 3 70 {32: 1, 'contradiction': 65, 16: 3, 8: 1} depth 2
+PASS 5 2 1 4 88 {32: 2, 'contradiction': 81, 8: 3, 16: 2} depth 3
+total 5 2 397
+PASS 5 3 0 1 82 {32: 2, 'contradiction': 76, 8: 2, 16: 2} depth 3
+PASS 5 3 1 0 88 {32: 2, 'contradiction': 81, 8: 3, 16: 2} depth 3
+PASS 5 3 1 2 84 {32: 2, 'contradiction': 77, 8: 3, 16: 2} depth 3
+PASS 5 3 1 3 85 {32: 2, 'contradiction': 78, 16: 2, 8: 3} depth 3
+PASS 5 3 1 4 72 {32: 1, 'contradiction': 67, 16: 3, 8: 1} depth 2
+total 5 3 411
+PASS 7 1 0 1 77 {32: 2, 'contradiction': 75} depth 2
+PASS 7 1 1 0 77 {32: 2, 'contradiction': 75} depth 2
+PASS 7 1 1 2 51 {32: 1, 'contradiction': 49, 8: 1} depth 2
+PASS 7 1 1 3 67 {32: 1, 'contradiction': 64, 8: 1, 16: 1} depth 2
+PASS 7 1 1 4 51 {32: 1, 'contradiction': 49, 8: 1} depth 2
+PASS 7 1 1 5 91 {32: 2, 'contradiction': 85, 8: 4} depth 3
+PASS 7 1 1 6 77 {32: 1, 'contradiction': 73, 16: 3} depth 2
+total 7 1 491
+PASS 7 2 0 1 85 {32: 3, 'contradiction': 80, 8: 2} depth 3
+PASS 7 2 1 0 97 {32: 3, 'contradiction': 90, 8: 3, 16: 1} depth 3
+PASS 7 2 1 2 117 {32: 4, 'contradiction': 106, 16: 6, 8: 1} depth 4
+PASS 7 2 1 3 126 {32: 4, 'contradiction': 118, 16: 2, 8: 2} depth 4
+PASS 7 2 1 4 126 {32: 4, 'contradiction': 118, 16: 2, 8: 2} depth 4
+PASS 7 2 1 5 126 {32: 4, 'contradiction': 118, 16: 2, 8: 2} depth 4
+PASS 7 2 1 6 123 {32: 4, 'contradiction': 116, 16: 2, 8: 1} depth 4
+total 7 2 800
+PASS 7 3 0 1 90 {32: 2, 'contradiction': 85, 8: 2, 16: 1} depth 3
+PASS 7 3 1 0 90 {32: 2, 'contradiction': 85, 8: 2, 16: 1} depth 3
+PASS 7 3 1 2 90 {32: 2, 'contradiction': 85, 8: 2, 16: 1} depth 4
+PASS 7 3 1 3 90 {32: 2, 'contradiction': 85, 8: 2, 16: 1} depth 3
+PASS 7 3 1 4 90 {32: 2, 'contradiction': 85, 8: 2, 16: 1} depth 4
+PASS 7 3 1 5 90 {32: 2, 'contradiction': 85, 8: 2, 16: 1} depth 3
+PASS 7 3 1 6 90 {32: 2, 'contradiction': 85, 8: 2, 16: 1} depth 3
+total 7 3 630
+PASS 7 4 0 1 126 {32: 4, 'contradiction': 118, 8: 2, 16: 2} depth 3
+PASS 7 4 1 0 97 {32: 3, 'contradiction': 90, 8: 3, 16: 1} depth 3
+PASS 7 4 1 2 130 {32: 4, 'contradiction': 121, 16: 3, 8: 2} depth 4
+PASS 7 4 1 3 126 {32: 4, 'contradiction': 118, 16: 2, 8: 2} depth 4
+PASS 7 4 1 4 120 {32: 4, 'contradiction': 113, 16: 2, 8: 1} depth 4
+PASS 7 4 1 5 126 {32: 4, 'contradiction': 118, 16: 2, 8: 2} depth 4
+PASS 7 4 1 6 91 {32: 3, 'contradiction': 82, 8: 3, 16: 3} depth 3
+total 7 4 816
+PASS 7 5 0 1 90 {32: 2, 'contradiction': 85, 8: 2, 16: 1} depth 3
+PASS 7 5 1 0 90 {32: 2, 'contradiction': 85, 8: 2, 16: 1} depth 3
+PASS 7 5 1 2 90 {32: 2, 'contradiction': 85, 8: 2, 16: 1} depth 3
+PASS 7 5 1 3 90 {32: 2, 'contradiction': 85, 8: 2, 16: 1} depth 3
+PASS 7 5 1 4 90 {32: 2, 'contradiction': 85, 8: 2, 16: 1} depth 3
+PASS 7 5 1 5 90 {32: 2, 'contradiction': 85, 8: 2, 16: 1} depth 3
+PASS 7 5 1 6 90 {32: 2, 'contradiction': 85, 8: 2, 16: 1} depth 4
+total 7 5 630
