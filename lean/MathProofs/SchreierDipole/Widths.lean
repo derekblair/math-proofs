@@ -64,11 +64,11 @@ theorem remaining (r : Roots.{u}) (proper : Proper H x y)
   obtain ⟨s,hs,hr,hk,a,c⟩ := m
   simp only [models,List.mem_cons,List.not_mem_nil,or_false] at hs
   rcases hs with rfl|rfl|rfl|rfl|rfl
-  · exact embedded H x y .line r.line a.1 (separated_line c) (fun _ => proper)
-  · exact embedded H x y .rise r.rise a.1 (separated_rise (fun i hi b =>
+  · exact embedded H x y .line (by simp) r.line a.1 (separated_line c) (fun _ => proper)
+  · exact embedded H x y .rise (by simp) r.rise a.1 (separated_rise (fun i hi b =>
       c i hi (le_trans b (by decide)))) (by simp)
   · exact (hk rfl).elim
-  · exact embedded H x y .band r.band a.1 (separated_band a (fun i hi b =>
+  · exact embedded H x y .band (by simp) r.band a.1 (separated_band a (fun i hi b =>
       c i hi (le_trans b (by decide)))) (by simp)
   · exact (hr rfl).elim
 
@@ -81,7 +81,7 @@ theorem five (r : Roots.{u}) (h : Exact (periods H x y) (5,1,1)) :
     rw [sub_zero] at hx
     exact hx
   apply Radius.transfer H x y
-  apply embedded H _ _ .rise r.rise ((mem _).mpr (by decide)) _ (by simp)
+  apply embedded H _ _ .rise (by simp) r.rise ((mem _).mpr (by decide)) _ (by simp)
   apply separated_rise
   intro i hi b j hj t
   rw [mem]
@@ -107,7 +107,7 @@ theorem six (r : Roots.{u}) (h : Exact (periods H x y) (2,0,3)) :
     rw [mem]
     simp [key,Palette.flip]
     omega
-  have z := embedded H y x .band r.band a.1 (separated_band a c) (by simp)
+  have z := embedded H y x .band (by simp) r.band a.1 (separated_band a c) (by simp)
   apply z.map id Function.injective_id
   rintro ⟨_ | _,s⟩ ⟨_ | _,t⟩ <;> simp [Edge, or_comm]
 

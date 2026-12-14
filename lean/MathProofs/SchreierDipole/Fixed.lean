@@ -108,13 +108,13 @@ theorem rectangle (w : Window E .band v) (i : ℕ) (hi : i < 3)
   obtain ⟨a,ha⟩ := (zero_iff _).mp h'
   let b := a + offset v i
   have u : E (false,w.site i a) (true,w.site (i+3) b) := by
-    simpa [Shape.dest,Shape.twist,hi, Nat.not_le.mpr hi,b,offset] using
+    simpa [Shape.dest,Shape.dark,Shape.twist,hi, Nat.not_le.mpr hi,b,offset] using
       w.up i a (by change i < 6;omega)
   have s : E (false,w.site (i+3) b) (true,w.site i a) := by
     have e : v.T b + offset v (i+3) = a := by
       rw [show b = a + offset v i from rfl,map_add,add_assoc,ha]
     unfold offset at e
-    simpa [Shape.dest,Shape.twist,e] using
+    simpa [Shape.dest,Shape.dark,Shape.twist,e] using
       (w.up (i+3) b (by change i+3 < 6;omega))
   refine cycle w [((false,i),a),((true,i+3),b),((false,i+3),b),((true,i),a)]
     2 ?_ ?_ (by decide) rfl

@@ -1,40 +1,54 @@
 import MathProofs.SchreierDipole.Polynomials
 
-/-! Three finite windows of an affine graph. Coordinates may be in
+/-! Finite windows of an affine graph. Coordinates may be in
 an infinite abelian group. Number the sites of the second row 3,4,5.
 The offset indices start at 96 to allow twelve inverse translates. -/
 namespace SchreierDipole.Affine
 
 inductive Shape where
-  | line | rise | band
+  | line | rise | band | rail
 
 namespace Shape
 
 def allowed : Shape → Bool → ℕ → Bool
+  | rail, _, i => i < 4
   | line, _, i => i < 3
   | rise, false, i => i < 5
   | rise, true, i => 1 ≤ i && i < 6
   | band, _, i => i < 6
 
+def horizontal : Shape → ℕ → ℕ
+  | rail, i => i+2
+  | _, i => i+1
+
 def east : Shape → ℕ → Bool
+  | rail, i => i < 2
   | band, i => i != 2
   | _, _ => true
 
+def dark : Shape → ℕ → Bool
+  | rail, i => i == 1
+  | _, _ => false
+
 def lamps : Shape → ℕ
+  | rail => 4
   | line => 3
   | rise => 4
   | band => 6
 
 def dest : Shape → ℕ → ℕ
+  | rail, i => if i % 2 == 0 then i+1 else i-1
   | line, i => i
   | rise, i => i+2
   | band, i => if i < 3 then i+3 else i-3
 
 def twist : Shape → ℕ → Bool
+  | rail, i => i % 2 == 0
   | band, i => 3 ≤ i
   | _, _ => true
 
 def targets : Shape → List Row
+  | rail => [⟨[0],[]⟩,⟨[2,3],[]⟩]
   | line => [⟨[0],[]⟩,⟨[1],[]⟩,⟨[2],[]⟩]
   | rise => [⟨[0,2],[1]⟩,⟨[1,3],[2]⟩,⟨[0],[]⟩,⟨[1],[]⟩,⟨[2],[]⟩,⟨[3],[]⟩]
   | band => [⟨[0,3],[]⟩,⟨[1,4],[]⟩,⟨[2,5],[]⟩]
@@ -50,9 +64,9 @@ structure Window (E : Vertex S → Vertex S → Prop) (d : Shape) (v : Values F)
     site i a = site j c → i = j ∧ a = c
   symm : ∀ {a b}, E a b → E b a
   stay : ∀ i a, E (false, site i a) (true, site i a)
-  east : ∀ i a, d.east i → E (false, site i a) (true, site (i+1) a)
+  east : ∀ i a, d.east i → E (false, site i a) (true, site (d.horizontal i) a)
   up : ∀ i a, i < d.lamps → E (false, site i a)
-    (true, site (d.dest i) ((if d.twist i then v.T a else a) + v.f (96+i)))
+    (true, site (d.dest i) ((if d.twist i then v.T a else a) + (if d.dark i then 0 else v.f (96+i))))
 
 /-- A putative counterexample. The projection only needs invariance
 and the nonvanishing tests. -/
@@ -78,9 +92,9 @@ structure Point where
 namespace Point
 
 def link (d : Shape) (i j : ℕ) (a b : Pack) : Bool :=
-  ((i == j || (d.east i && i+1 == j)) && a.agrees b) ||
+  ((i == j || (d.east i && d.horizontal i == j)) && a.agrees b) ||
   (decide (i < d.lamps) && d.dest i == j &&
-    ((if d.twist i then a.shift 8 else a).plus (.atom (96+i))).agrees b)
+    ((if d.twist i then a.shift 8 else a).plus (if d.dark i then .zero else .atom (96+i))).agrees b)
 
 def check (d : Shape) (p q : Point) : Bool :=
   p.right != q.right && if p.right then link d q.site p.site q.row.pack p.row.pack
@@ -108,7 +122,12 @@ theorem link_sound {i j : ℕ} {a b : Row} (h : link d i j a.pack b.pack) :
       split
       · exact (a.valid _).shift 8 v.T v.step
       · exact a.valid _
-    rw [← (ht.plus (Pack.valid_atom _)).eq (b.valid _) hb]
+    have hv : Pack.Valid v.f (if d.dark i then .zero else .atom (96+i))
+        (if d.dark i then 0 else v.f (96+i)) := by
+      split
+      · exact Pack.valid_zero
+      · exact Pack.valid_atom _
+    rw [← (ht.plus hv).eq (b.valid _) hb]
     exact w.up _ _ hl
 
 theorem check_sound {p q : Point} (h : check d p q) : E (p.read w) (q.read w) := by

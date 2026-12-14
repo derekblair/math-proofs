@@ -13,6 +13,7 @@ def loc : Shape → ℕ → Site
   | _, i => (i,0)
 
 def period : Shape → Site
+  | .rail => 0
   | .line => (0,1)
   | .rise => (-2,1)
   | .band => (0,2)
@@ -20,12 +21,12 @@ def period : Shape → Site
 def Separated (L : AddSubgroup Site) (d : Shape) : Prop :=
   ∀ b i j, d.allowed b i → d.allowed b j → loc d i - loc d j ∈ L → i = j
 
-theorem horizontal (d : Shape) (i : ℕ) (he : d.east i) :
-    loc d (i+1) = loc d i + (1,0) := by
-  cases d <;> simp [Shape.east,loc] at *
+theorem horizontal (d : Shape) (hd : d ≠ .rail) (i : ℕ) (he : d.east i) :
+    loc d (d.horizontal i) = loc d i + (1,0) := by
+  cases d <;> simp [Shape.east,Shape.horizontal,loc] at *
   split_ifs <;> simp <;> omega
 
-theorem vertical (d : Shape) (i : ℕ) (hi : i < d.lamps) (h : H)
+theorem vertical (d : Shape) (hd : d ≠ .rail) (i : ℕ) (hi : i < d.lamps) (h : H)
     (hh : Abelianization.of (h : G) = marked x y (period d)) :
     ∃ c : Fiber H, ∀ a, move H y (sheet H x y (loc d i) a) =
       sheet H x y (loc d (d.dest i)) ((if d.twist i then linear H h a else a) + c) := by
@@ -48,7 +49,7 @@ theorem vertical (d : Shape) (i : ℕ) (hi : i < d.lamps) (h : H)
   congr 1
   group
 
-theorem embedded (d : Shape) (proof : Reject.{u} d [])
+theorem embedded (d : Shape) (hd : d ≠ .rail) (proof : Reject.{u} d [])
     (hp : period d ∈ periods H x y) (sep : Separated (periods H x y) d)
     (proper : d = .line → Proper H x y) : Dyadic (Edge H x y) := by
   obtain ⟨h,hh⟩ := representative H x y hp
@@ -58,7 +59,7 @@ theorem embedded (d : Shape) (proof : Reject.{u} d [])
       s (d.dest i) ((if d.twist i then T a else a) + c) := by
     intro i
     by_cases hi : i < d.lamps
-    · obtain ⟨c,hc⟩ := vertical H x y d i hi h hh
+    · obtain ⟨c,hc⟩ := vertical H x y d hd i hi h hh
       exact ⟨c,fun a _ => hc a⟩
     · exact ⟨0,fun _ h' => (hi h').elim⟩
   let c i := (choose i).choose
@@ -70,7 +71,10 @@ theorem embedded (d : Shape) (proof : Reject.{u} d [])
     exact (choose i).choose_spec a hi
   have w : Window (Edge H x y) d v := by
     refine ⟨s,?_,edge_symm H x y,fun _ _ => Or.inl rfl,?_,
-      fun i a hi => Or.inr (Or.inr (move_y i a hi))⟩
+      fun i a hi => Or.inr (Or.inr (by
+        have h0 : d.dark i = false := by cases d <;> first | rfl | contradiction
+        rw [h0]
+        exact move_y i a hi))⟩
     · intro b i j a t hi hj eq
       have clear : ∀ p, p = loc d i - loc d j → marked x y p ∈ stabilizerImage H → p = 0 := by
         rintro _ rfl mem
@@ -81,8 +85,9 @@ theorem embedded (d : Shape) (proof : Reject.{u} d [])
       right
       left
       obtain ⟨a,rfl⟩ := coord_surj H a
-      simp only [s,sheet_coord,move_coset,horizontal d i he,mul_assoc,east_rep]
+      simp only [s,sheet_coord,move_coset,horizontal d hd i he,mul_assoc,east_rep]
   cases d with
+  | rail => contradiction
   | rise => exact rise w proof
   | band => exact band w proof
   | line =>
