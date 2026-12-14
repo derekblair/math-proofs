@@ -1,12 +1,12 @@
 # Verification of PR #164 · Exact hypercube families
 
-**Verification in progress.** All named results passed source diagnostics. The fresh per-module build, declaration sweep and kernel replay are queued.
+**PASS.** The weighted and prescribed-star families hold as stated. Lean proves both headline theorems unconditionally at the repository pin. All 16 modules passed the fresh warning-as-error build and kernel replay.
 
 [Paper](preprints/cube-exact-parity-families/paper.pdf) · [TeX](preprints/cube-exact-parity-families/paper.tex) · [Lean](lean/MathProofs/CubeParity/Main.lean) · [Proof map](lean/docs/cube-parity.md)
 
 ## Claims checked
 
-The original [weighted](research/cube-exact-parity-families/FAMILY.md) and [prescribed-star](research/cube-exact-parity-families/STAR-FAMILY.md) statements at `4802be30db375cff6deb23599a538c90ad9c020f` hold. The branch incorporates master `210af353f3d165c5b15d45dde1bf2db48818f9df`. The original dossier is unchanged. The Lean subtree at `lean/MathProofs/CubeParity` has Git tree ID `6e0dfd2eee1bd91493345fcd1876de1ea1c89d8b`.
+The original [weighted](research/cube-exact-parity-families/FAMILY.md) and [prescribed-star](research/cube-exact-parity-families/STAR-FAMILY.md) statements at `4802be30db375cff6deb23599a538c90ad9c020f` hold. The branch first incorporated master `210af353f3d165c5b15d45dde1bf2db48818f9df` and then `9a576cbcf7cecf471158dbcfb8d35a0f90969c01` after PR #156 landed. The second update preserved the checked Lean subtree, pins and paper byte for byte. The original dossier is unchanged. The Lean subtree at `lean/MathProofs/CubeParity` has Git tree ID `6e0dfd2eee1bd91493345fcd1876de1ea1c89d8b`.
 
 **Weighted dimensions.** Let $r=d2^k$ with $k\ge3$, $d\ge1$ and let $1\le a\le3\cdot2^{k-3}$ or $a=2^k-1$. For $\varepsilon\in\{-1,1\}$, put $n=r^2+1+2\varepsilon da$ and $\mu=r+\varepsilon da/r$. The theorem `CubeParity.headline` proves the four attained extrema in `Values`.
 
@@ -43,7 +43,13 @@ To reproduce the calculation, number bits from zero. For the Hamming spin let $b
 
 ## Build scope
 
-The 16 modules under `lean/MathProofs/CubeParity/` form the full local import closure of `MathProofs.CubeParity.Main`. The repository umbrella `lean/Mathproofs.lean` imports this entry point. The scoped checks use Lean 4.35.0 and Mathlib `56a005855ea17e0b0958f73ec801ae140b0a1679` from the checked-in manifest. The commands below describe the verification with a prebuilt matching dependency cache. They do not require any dossier program.
+The 16 modules under `lean/MathProofs/CubeParity/` form the full local import closure of `MathProofs.CubeParity.Main`. The repository umbrella `lean/Mathproofs.lean` imports this entry point. The scoped checks use Lean 4.35.0 and Mathlib `56a005855ea17e0b0958f73ec801ae140b0a1679` from the checked-in manifest. The fresh build on 14 December 2026 used a matching prebuilt dependency cache, checked against the manifest and Mathlib commit. All 16 family modules (2,186 source lines) compiled with warnings as errors from an empty project output directory. No previous project artifacts, dossier files or other local proof libraries were on the Lean search path. The scope excludes unrelated modules imported by the repository umbrella.
+
+The source scan found zero occurrences of `sorry`, `admit` or `native_decide` and no added axioms. All 15 explicit `#print axioms` queries below returned exactly `[propext, Classical.choice, Quot.sound]`. The full `collectAxioms` sweep covered **448 declarations** with **zero nonstandard dependencies**. The build ran under the shared lock with disk checks before compilation and replay.
+
+The pinned `leanchecker` replayed the new declarations of all 16 modules against their imports on CPU 12 only and exited 0. Its verbose module list matched the build closure exactly. All 16 source SHA-256 checks were unchanged at the end of replay. The fresh run lasted from 00:47:31 to 00:48:53 UTC and also reproduced the committed PDF from the isolated TeX source.
+
+### Reproduction
 
 With the pinned toolchain on `PATH`, run from `lean/`. Set `DEPS` to the matching Lean workspace with built dependencies in `.lake/packages` and `WORK` to the scratch directory on the project volume. The build uses an empty output directory as its only project search path.
 
