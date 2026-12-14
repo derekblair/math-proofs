@@ -48,13 +48,17 @@ This exercise gives 1,023 independent examples, including the boundary case. The
 
 ## Provenance
 
-The draft began at `f453b4c16a165b11315dac8cda86b4c8ce25bb0c`. The first pushed revision `13a088493c067c5506e9114d359f24b9ab9a0bc1` incorporated master `17fa64c155a015b3d83be2738fa33bdbc5b71d82`. The branch also incorporated master `da5b02b57332d8bb6ef0ba17f49e68acb5c378a1` in `a0c6ce88e729969aa10adde0d0b028d595688a56`. The original 1,277 research additions are preserved. Hooks were disabled. The clean proof build used `52b882903479d195c9e7bfec40c600b794811761`. Subsequent manuscript and receipt updates preserve the scoped Lean sources. After all 28 compiler invocations succeeded, the first audit process was interrupted by SIGTERM. I verified the source digests against the clean build and resumed the audit and replay using its isolated outputs.
+The draft began at `f453b4c16a165b11315dac8cda86b4c8ce25bb0c`. The first pushed revision `13a088493c067c5506e9114d359f24b9ab9a0bc1` incorporated master `17fa64c155a015b3d83be2738fa33bdbc5b71d82`. The branch also incorporated master `da5b02b57332d8bb6ef0ba17f49e68acb5c378a1` in `a0c6ce88e729969aa10adde0d0b028d595688a56`. The original 1,277 research additions are preserved. Hooks were disabled. The initial clean proof build used `52b882903479d195c9e7bfec40c600b794811761`. Subsequent manuscript and receipt updates preserve the scoped Lean sources. After all 28 compiler invocations succeeded, the first audit process was interrupted by SIGTERM. I verified the source digests against the clean build and resumed the audit and replay using its isolated outputs.
+
+The union with master `379cd50b7e949009bb884ae26d104fb4b3dbe52b` in `5079b64f740fde8f567ac3255e5b5eb262d4f3ec` adds the material from #168 and #170. Both parents' imports and contents entries are preserved in order. The post-merge verification uses a new archive and empty build directory. The ProjectiveNine sources and the paper are unchanged.
 
 ```bash
 src=52b882903479d195c9e7bfec40c600b794811761
 git -c core.hooksPath=/dev/null diff --exit-code f453b4c16 HEAD -- research/erdos-gyarfas-projective-nine-unmarked-complete
-git -c core.hooksPath=/dev/null diff --exit-code a0c6ce88e HEAD -- research
-git -c core.hooksPath=/dev/null diff --exit-code "$src" HEAD -- lean/MathProofs/ProjectiveNine{,.lean} lean/Mathproofs.lean
+git -c core.hooksPath=/dev/null diff --exit-code a0c6ce88e 5a7a1ac52 -- research
+git -c core.hooksPath=/dev/null diff --exit-code 5079b64f7 HEAD -- research lean/Mathproofs.lean CONTENTS.md
+git -c core.hooksPath=/dev/null diff --exit-code "$src" HEAD -- lean/MathProofs/ProjectiveNine{,.lean}
+git -c core.hooksPath=/dev/null diff --exit-code 5a7a1ac52 HEAD -- preprints/projective-nine
 git -c core.hooksPath=/dev/null diff --exit-code 17fa64c15 HEAD -- lean/lean-toolchain lean/lakefile.lean lean/lake-manifest.json
 ```
 
@@ -80,7 +84,7 @@ Run in Bash from the repository root with `TC` pointing to the pinned toolchain,
 ```bash
 set -euo pipefail
 export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=core.hooksPath GIT_CONFIG_VALUE_0=/dev/null
-src=52b882903479d195c9e7bfec40c600b794811761
+src=$(git rev-parse HEAD)
 export PATH="$TC/bin:$PATH" LEAN_SYSROOT="$TC"
 exec 9>/tmp/dominic-lean-build.lock
 flock 9
