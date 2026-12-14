@@ -1,0 +1,4 @@
+source 0 radius 8 calls 285926965 pruned 285698290 revisits 90901 expanded 137774 relaxed result 0
+source 1 radius 8 calls 279882328 pruned 279636739 revisits 98759 expanded 146830 relaxed result 0
+source 2 radius 8 calls 284149426 pruned 284027282 revisits 38688 expanded 83456 relaxed result 0
+source 3 radius 8 calls 280196758 pruned 279988340 revisits 80108 expanded 128310 relaxed result 0

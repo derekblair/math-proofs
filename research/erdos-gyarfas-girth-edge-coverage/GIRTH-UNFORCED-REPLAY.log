@@ -1,0 +1,11 @@
+K4 (3, 4, 6, 6, True)
+K3,3 (4, 9, 9, 9, True)
+cube (4, 6, 12, 12, True)
+Petersen (5, 12, 15, 15, True)
+dodecahedron (5, 12, 30, 30, True)
+Heawood (6, 28, 21, 21, True)
+Foster (10, 216, 135, 135, True)
+truncated K4 (3, 4, 12, 0, False)
+labelled 4 count 1 profile [((3, True, True), 1)]
+labelled 6 count 70 profile [((3, False, True), 60), ((4, True, True), 10)]
+labelled 8 count 19355 profile [((3, False, True), 15960), ((3, True, True), 35), ((4, True, True), 3360)]

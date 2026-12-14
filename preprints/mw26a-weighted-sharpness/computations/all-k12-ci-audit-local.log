@@ -1,0 +1,24 @@
+Command: ./audit_all_k12_ci
+k=7, i=4 (C(k,i)=35, deg=9): ENTIRE family has certified common interlacer? YES; minimum dyadic gap=3189482/2^28
+k=8, i=4 (C(k,i)=70, deg=11): ENTIRE family has certified common interlacer? YES; minimum dyadic gap=1313189/2^28
+k=8, i=5 (C(k,i)=56, deg=10): ENTIRE family has certified common interlacer? YES; minimum dyadic gap=1985552/2^28
+k=9, i=4 (C(k,i)=126, deg=13): ENTIRE family has certified common interlacer? YES; minimum dyadic gap=550615/2^28
+k=9, i=5 (C(k,i)=126, deg=12): ENTIRE family has certified common interlacer? YES; minimum dyadic gap=825466/2^28
+k=9, i=6 (C(k,i)=84, deg=11): ENTIRE family has certified common interlacer? YES; minimum dyadic gap=1254601/2^28
+k=10, i=4 (C(k,i)=210, deg=15): ENTIRE family has certified common interlacer? YES; minimum dyadic gap=233933/2^28
+k=10, i=5 (C(k,i)=252, deg=14): ENTIRE family has certified common interlacer? YES; minimum dyadic gap=348565/2^28
+k=10, i=6 (C(k,i)=210, deg=13): ENTIRE family has certified common interlacer? YES; minimum dyadic gap=525698/2^28
+k=10, i=7 (C(k,i)=120, deg=12): ENTIRE family has certified common interlacer? YES; minimum dyadic gap=801144/2^28
+k=11, i=4 (C(k,i)=330, deg=17): ENTIRE family has certified common interlacer? YES; minimum dyadic gap=100381/2^28
+k=11, i=5 (C(k,i)=462, deg=16): ENTIRE family has certified common interlacer? YES; minimum dyadic gap=148876/2^28
+k=11, i=6 (C(k,i)=462, deg=15): ENTIRE family has certified common interlacer? YES; minimum dyadic gap=223279/2^28
+k=11, i=7 (C(k,i)=330, deg=14): ENTIRE family has certified common interlacer? YES; minimum dyadic gap=337937/2^28
+k=11, i=8 (C(k,i)=165, deg=13): ENTIRE family has certified common interlacer? YES; minimum dyadic gap=515533/2^28
+k=12, i=4 (C(k,i)=495, deg=19): ENTIRE family has certified common interlacer? YES; minimum dyadic gap=43404/2^28
+k=12, i=5 (C(k,i)=792, deg=18): ENTIRE family has certified common interlacer? YES; minimum dyadic gap=64142/2^28
+k=12, i=6 (C(k,i)=924, deg=17): ENTIRE family has certified common interlacer? YES; minimum dyadic gap=95789/2^28
+k=12, i=7 (C(k,i)=792, deg=16): ENTIRE family has certified common interlacer? YES; minimum dyadic gap=144250/2^28
+k=12, i=8 (C(k,i)=495, deg=15): ENTIRE family has certified common interlacer? YES; minimum dyadic gap=218729/2^28
+k=12, i=9 (C(k,i)=220, deg=14): ENTIRE family has certified common interlacer? YES; minimum dyadic gap=333666/2^28
+Exit status: 0
+Wall time seconds: 30.797726

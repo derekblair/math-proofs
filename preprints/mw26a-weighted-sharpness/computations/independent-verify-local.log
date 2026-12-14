@@ -1,0 +1,12 @@
+=== PART A: PURE-PYTHON INDEPENDENT VERIFICATION OF A_{k,i}(t) ===
+[PASS] All 21 open cases for 7 <= k <= 12 verified by Gen A == Gen B (== Gen C for k<=10) AND dual Sturm (int PRS + Q[t] Fraction).
+[PASS] All 11 boundary/midpoint spot-checks up to k=30 (deg up to 55) verified in pure Python.
+
+=== PART B: PURE-PYTHON INDEPENDENT VERIFICATION OF MW26a COROLLARY 2 OBSTRUCTION WITNESSES ===
+  [PASS] smallest k (i=7) (k=13, |S|= 7): 1*A_{k,S_min} + 155*A_{k,S_max} -> deg=18, sqfree=True, real_roots=16 (non-real pair confirmed; DL==Tk + Q[t] Fraction Sturm MATCH, 0.09s)
+  [PASS] i=6              (k=14, |S|= 6): 1*A_{k,S_min} + 370*A_{k,S_max} -> deg=21, sqfree=True, real_roots=19 (non-real pair confirmed; DL==Tk + Q[t] Fraction Sturm MATCH, 0.31s)
+  [PASS] i=5              (k=16, |S|= 5): 1*A_{k,S_min} + 600*A_{k,S_max} -> deg=26, sqfree=True, real_roots=24 (non-real pair confirmed; DL==Tk + Q[t] Fraction Sturm MATCH, 1.64s)
+  [PASS] i=k-3 (3 ret.)   (k=28, |S|=25): 3*A_{k,S_min} + 800*A_{k,S_max} -> deg=30, sqfree=True, real_roots=28 (non-real pair confirmed; DL==Tk, 0.05s)
+  [PASS] i=4 (4 del.)     (k=31, |S|= 4): 1*A_{k,S_min} + 924*A_{k,S_max} -> deg=57, sqfree=True, real_roots=55 (non-real pair confirmed; DL==Tk, 2.18s)
+
+ALL INDEPENDENT PURE-PYTHON VERIFICATIONS PASSED in 8.47s.

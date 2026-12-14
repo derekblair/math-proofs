@@ -1,0 +1,5 @@
+# Complete exclusion of zero-based pattern 11 at 1,371
+
+In the necessary 13/14 independent-hole normal form, [the preliminary catalogue](preliminary/README.md) excludes 11 of the 13 near-origin cases of zero-based pattern 11. The remaining anchored component has even collision pressure at most eight. The tail closes pressure [eight and six](tail/COLD-REPLAY.md), [four](pressure-four/README.md), and [zero and two](pressure-zero-two/README.md), through 28, 26, 36, 66, and 37 verified positive-hint LRAT traces respectively. Together with the eleven preliminary traces this is a 204-trace main chain; two redundant contact proofs and three cross-checked ternary proofs are separate.
+
+The prescribed eight-leaf-star Q9 signing interval remains **1,370–1,371**. See the [coverage audit](pressure-zero-two/COVERAGE-AUDIT.md) for the six smaller total-hole splits and the other 13/14 field and pattern branches that are not closed by this chain. The full 1,371 endpoint and unrestricted Erdős #86 remain open. No end-to-end Lean claim.

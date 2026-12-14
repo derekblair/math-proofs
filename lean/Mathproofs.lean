@@ -2,6 +2,14 @@
 import Mathproofs.Basic
 import Mathproofs.NumberTheory
 import Mathproofs.Combinatorics
+import Mathproofs.Combinatorics.Erdos552FixedOffsetCharge
+import Mathproofs.Combinatorics.Erdos552OneEdgeMoment
+import Mathproofs.Combinatorics.Erdos552TightParity
+import Mathproofs.Combinatorics.Erdos552TightDeletionGap
+import Mathproofs.Combinatorics.Erdos552TopHelperCompression
+import Mathproofs.Combinatorics.Erdos552RichNeighbor
+import Mathproofs.Combinatorics.Erdos552RichIncidence
+import Mathproofs.Combinatorics.Erdos552ExactSubplane
 import Mathproofs.Topology
 import Mathproofs.Dynamics
 
@@ -16,6 +24,7 @@ import SeamC.A363166.Statement
 import SeamC.A401496
 import SeamC.A381494
 import SeamC.A401673
+import MathProofs.PosetSharedMiddle.Main
 import MathProofs.SeamB.C049_A372556
 import MathProofs.SeamB.C042.Solution
 import MathProofs.SeamB.C018.Solution
@@ -29,3 +38,74 @@ import MathProofs.SeamB.C055.Solution
 import MathProofs.SeamB.A186424.Solution
 import MathProofs.SeamB.C085.Solution
 import MathProofs.SeamB.C064.Solution
+
+-- Erdős #902: arc-reversal repairs of vertex-deleted Paley 67 (PR #301)
+import MathProofs.Erdos902.CoverBudget
+import MathProofs.Erdos902.PaleyRepair.PaleyS4
+import MathProofs.Erdos902.PaleyRepair.Main
+-- Erdős–Gyárfás modules of PR #291: parity identification, torus lattice
+-- cycles, cut masks, and the doubling-density proof (Claims cl:excl, cl:main)
+import MathProofs.ErdosGyarfas.CutMasks
+import MathProofs.ErdosGyarfas.ParityIdentification
+import MathProofs.ErdosGyarfas.TorusClosing
+import MathProofs.ErdosGyarfas.TorusHNF
+import MathProofs.ErdosGyarfas.TorusPatch
+import MathProofs.ErdosGyarfas.TorusWrap
+import MathProofs.ErdosGyarfas.Doubling
+-- Nested threshold site frontier of PR #137: exact capsule/site optimum for four domains
+import MathProofs.NestedThreshold
+-- Height-six Frankl counterexamples of PR #138: Tian's floor |F| ≥ 4n - 2 and, assuming the
+-- height-five theorem, the first two size bands |F| ≥ 4n + 2
+import MathProofs.FranklHeightSix
+
+import Mathproofs.JacobiStirling
+
+import Mathproofs.MatrixExponent
+
+-- Verified combinatorics frontiers (PR #142):
+-- Five-cycle Ramsey upper bound (C5-free edge/independence bounds and R_K(C5))
+import MathProofs.FiveCycleRamsey.Main
+-- Erdos #940 ordered r-full progression lower bound (r >= 4 coprime, r >= 5 general)
+import MathProofs.Erdos940.Main
+-- C19 40-anchor wide strip repair exact optimum (local 200, total 235)
+import MathProofs.C19StripRepair.Main
+-- Uniquely restricted matching on bounded treewidth (PR #145): weighted/cardinality DP,
+-- exact signed counting DP, and bipartite DFVS-to-URM treewidth-preserving reduction
+import MathProofs.URMTreewidth
+-- Erdős–Gyárfás linear C₃ lifts of K₃,₃ and Q₃, plus terminal-residue lemmas (PR #144)
+import MathProofs.ErdosGyarfas.TerminalResidues
+import MathProofs.ErdosGyarfas.LinearC3
+-- Density and structural restrictions for height-six Frankl counterexamples (PR #147):
+-- Sauer-Shelah VC bound, universal and strong rank-3 plane caps, three-pair-planes bound,
+-- point-witness deletion dichotomy, conditional linear propagation, ambient third-intersection
+-- long rank-2 lines at n >= 23,000, and sharp three-term cubic star-moment asymptotics with PG(2,q)
+import MathProofs.FranklHeightSixRestrictions
+
+-- Designated antichain balance (PR #146): perimeter/cap balance, exact witnesses, marked-gap
+-- order-polytope engine, cap-(1,1) and disjoint-omission 4-label balance, marked-nine & hammock
+-- theorems, unilateral cap-two pin bounds, private-cohort 8/45, and split-six balance
+import MathProofs.DesignatedAntichainBalance
+
+-- Exact jump support and succinct chain-substitution witnesses (PR #150)
+import MathProofs.CompressedJump.Elementary
+
+-- Schreier dipoles (PR #155). Finite-index theorem for metabelian actions.
+import MathProofs.SchreierDipole.Main
+
+-- A 2k-edge matching in a strong clique forces a 2k-cycle for k ≥ 3 (CCKP 4.3, PR #153).
+import MathProofs.StrongCliqueMatching
+
+-- Sharp dyadic bounds and the exceptional cube assignments in regular A₅ lifts (PR #154).
+import MathProofs.A5Lifts
+
+-- Weighted hypercube families and prescribed-star maxima (PR #164).
+import MathProofs.CubeParity.Main
+
+-- Exact rooted cyclically nonbacktracking traces after sparse edits (PR #156).
+import MathProofs.SparseEditRootedTraces
+
+-- Exact adaptive and fixed-table product laws for ideal rotating shares (PR #160).
+import MathProofs.IdealRefresh
+
+-- Orthogonal lines in cyclic and order-thirteen rotational systems (PR #166).
+import MathProofs.Kirkman27

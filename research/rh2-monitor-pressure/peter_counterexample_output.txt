@@ -1,0 +1,11 @@
+Li2(1/2) = 0.5822405264650125059026563201596801087442  closed form pi^2/12-(ln2)^2/2 = 0.5822405264650125059026563201596801087442
+Z' = 2.825179615777007222123259213179511203811  sup = log Z' = 1.038571943383250745707108224944277329885
+partial E_pi*[R] up to N=10: 1.2342173  (grows like log N)
+partial E_pi*[R] up to N=1000: 3.1542498  (grows like log N)
+partial E_pi*[R] up to N=1000000: 6.0648497  (grows like log N)
+N=1: J(trunc)=0.540871640913  logZ'+log mass=0.540871640913
+N=10: J(trunc)=0.978976709755  logZ'+log mass=0.978976709755
+N=100: J(trunc)=1.03250459823  logZ'+log mass=1.03250459823
+N=10000: J(trunc)=logZ'+log mass=1.03851115186  gap=6.079e-5
+N=1000000: J(trunc)=logZ'+log mass=1.03857133546  gap=6.079e-7
+KL(pi*||pi_ref) = E_pi*[r]/beta - log Z' <= sup r/beta - log Z': checked on 1000 random instances
