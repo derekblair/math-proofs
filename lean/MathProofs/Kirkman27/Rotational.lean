@@ -1,3 +1,4 @@
+import MathProofs.Kirkman27.First
 import MathProofs.Kirkman27.Normalize
 import MathProofs.Kirkman27.Scans
 import MathProofs.Kirkman27.Affine
@@ -65,5 +66,16 @@ theorem witness : Cover starters (selected (code winner)) := by
     have z := hit_and.mpr ⟨hj,h⟩
     rw [(a i hi).2] at z
     exact ne (hit_one.mp z)
+
+/-- The same classification from the actual developed point and pair
+conditions. No list of admissible triangles or starters is assumed. -/
+theorem twoLayer (B : Nat → Prop) (h : First B) :
+    ∃ s t, Names B s ∧ Coordinates s (selected t) ∧ Cover starters (selected t) ∧
+      ∀ r, (Feasible t r ↔ Line t r) ∧
+        (Line t r ↔ t = code winner ∧ Intrinsic r) ∧
+        (Line t r → Affine t ∧ ThreeCliques t r) := by
+  obtain ⟨s,e,c⟩ := encodeFirst h
+  obtain ⟨t,f,g,a⟩ := rotational s c
+  exact ⟨s,t,e,f,g,a⟩
 
 end Kirkman27.Rotational
