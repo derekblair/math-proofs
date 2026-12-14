@@ -80,7 +80,6 @@ theorem edge_count {V : Type*} [Fintype V] (G H : SimpleGraph V)
   have hv := Finset.card_union_le A B
   omega
 
-
 /-- Orient a matched pair towards a secondary with at most one neighbor
 outside the matching support. The only use of maximality is supplied as
 `opposite`; the matching cover (no edge with both endpoints unmatched) is
@@ -121,9 +120,7 @@ theorem edge_count_from_opposite {V : Type*} [Fintype V]
     · have hx' : H.Adj (e i true) x := by simpa [q,h] using hax
       exact (h ⟨x, outside x hx, hx'⟩).elim
 
-
 end C8OrientedCount
-
 
 namespace C8MaxMatching
 open Finset
@@ -222,7 +219,6 @@ theorem one_endpoint_sparse {R : V → V → Prop} {M : Finset (V × V)}
   · right
     intro u v hu _ hy _
     exact (h ⟨u,hu,hy⟩).elim
-
 
 theorem unmatched_independent {R : V → V → Prop} {M : Finset (V × V)}
     (hM : IsMatching R M)
@@ -343,7 +339,6 @@ theorem small_maximum_edge_bound {V : Type} [Fintype V] [DecidableEq V]
     H.edgeFinset.card ≤ 7*Δ - 21 :=
   small_matching_bound_arithmetic hk hd (edge_count_of_maximum G H k Δ e sub cap inj edges maximum)
 
-
 /-- Every finite actual graph has an injectively indexed largest family
 of disjoint edges. The objective counts unordered edges once because
 two orientations of the same edge cannot occur together. -/
@@ -379,20 +374,6 @@ theorem exists_maximum_indexed {V : Type} [Fintype V] [DecidableEq V] (H : Simpl
     exact (hM.1 _ (lab i).property).2
   · intro N hN
     exact hMax N (mem_filter.mpr ⟨mem_univ _,hN⟩)
-
-/-- End-to-end for the finite graph branch in which all matchings have
-at most three edges, using the precise ordered-representative predicate. -/
-theorem small_matching_cap_edge_bound {V : Type} [Fintype V] [DecidableEq V]
-    (G H : SimpleGraph V) [DecidableRel G.Adj] [DecidableRel H.Adj]
-    (Δ : ℕ) (hd : 7 ≤ Δ) (sub : H ≤ G) (cap : ∀ x, G.degree x ≤ Δ)
-    (matchCap : ∀ N : Finset (V × V), IsMatching H.Adj N → N.card ≤ 3) :
-    H.edgeFinset.card ≤ 7*Δ - 21 := by
-  obtain ⟨k,e,hi,he,hm⟩ := exists_maximum_indexed H
-  have hk : k ≤ 3 := by
-    have h := matchCap (reps e) (reps_matching hi he)
-    simpa only [reps_card hi] using h
-  exact small_maximum_edge_bound G H k Δ e sub cap hi he hm hk hd
-
 
 end C8MaxMatching
 
@@ -462,7 +443,6 @@ theorem edge_count_budget {V : Type*} [Fintype V] [DecidableEq V] (G H : SimpleG
   have hu := Finset.card_union_le (A ∪ B) C
   have hv := Finset.card_union_le A B
   omega
-
 
 /-- If every endpoint has at most one neighbor outside the matching support,
 count all support-support edges and all exterior edges. -/
@@ -605,7 +585,6 @@ theorem degree_six_from_opposite {V : Type*} [Fintype V] [DecidableEq V]
 
 end C8OrientedCount
 
-
 namespace C8MaxMatching
 open Finset
 
@@ -632,16 +611,5 @@ theorem degree_six_of_maximum {V : Type} [Fintype V] [DecidableEq V]
     have hi : (e i false,e i true) ∈ reps e := mem_image.mpr ⟨i,mem_univ _,rfl⟩
     exact unmatched_neighbors_eq hm hmax hi
       ((reps_unmatched_iff e x).mpr hx) ((reps_unmatched_iff e y).mpr hy) hix hiy
-
-theorem degree_six_small_matching_bound {V : Type} [Fintype V] [DecidableEq V]
-    (G H : SimpleGraph V) [DecidableRel G.Adj] [DecidableRel H.Adj]
-    (sub : H ≤ G) (cap : ∀ x, G.degree x ≤ 6)
-    (matchCap : ∀ N : Finset (V × V), IsMatching H.Adj N → N.card ≤ 3) :
-    H.edgeFinset.card ≤ 23 := by
-  obtain ⟨k,e,hi,he,hm⟩ := exists_maximum_indexed H
-  have hk : k ≤ 3 := by
-    have h := matchCap (reps e) (reps_matching hi he)
-    simpa only [reps_card hi] using h
-  exact degree_six_of_maximum G H k e sub cap hi he hm hk
 
 end C8MaxMatching

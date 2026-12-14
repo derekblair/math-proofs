@@ -1,4 +1,4 @@
-import MathProofs.C8StrongClique.C8MatchingBound
+import MathProofs.C8StrongClique.C8Completion
 import MathProofs.C8StrongClique.C8ActualWeightedIncidence
 open scoped BigOperators
 namespace C8Skeleton.Ports
@@ -147,7 +147,6 @@ theorem port_must_be_weighted {V : Type*} {G H : SimpleGraph V}
   exact free (obstruction_gives_cycle c x hx len amb zero p.left p.right
     (chosen _ (of_decide_eq_true hp.1.1)) (chosen _ (of_decide_eq_true hp.1.2)) p.cycle hp.2)
 
-
 open Finset
 
 def insideCand (g : Graph) : Finset (Fin (2*k) × Fin (2*k)) :=
@@ -232,6 +231,5 @@ theorem column_of_allowed_ports {V : Type*} {G H : SimpleGraph V}
       intro i _
       by_cases h : G.Adj (c i) x <;> cases hw : w.testBit i.val <;>
         simp [h, hw, weightAt]
-
 
 end C8Skeleton.Ports

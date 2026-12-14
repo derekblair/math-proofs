@@ -125,13 +125,4 @@ theorem c8_free (r : ℕ) :
   simp only [Fintype.card_fin] at h
   omega
 
-theorem attains_lower (Δ : ℕ) (hΔ : 7 ≤ Δ) :
-    (∀ v, (graph (Δ-6)).degree v ≤ Δ) ∧
-    7*Δ-21 ≤ (graph (Δ-6)).edgeFinset.card := by
-  constructor
-  · intro v
-    exact (degree_bound _ v).trans (by omega)
-  · have h := card_lower (Δ-6)
-    omega
-
 end C8HairySevenWitness

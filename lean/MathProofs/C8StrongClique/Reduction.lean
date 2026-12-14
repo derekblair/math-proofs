@@ -1,3 +1,4 @@
+import MathProofs.C8StrongClique.C8MatchingBound
 import MathProofs.C8StrongClique.Counting
 import MathProofs.C8StrongClique.C8MatchingFiveAtlas
 import MathProofs.C8StrongClique.C8MatchingSixCount

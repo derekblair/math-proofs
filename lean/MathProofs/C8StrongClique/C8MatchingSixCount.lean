@@ -1,3 +1,4 @@
+import MathProofs.C8StrongClique.C8SixAtlas
 import MathProofs.C8StrongClique.Counting
 import MathProofs.C8StrongClique.Normalization
 

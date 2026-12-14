@@ -1,4 +1,4 @@
-import MathProofs.C8StrongClique.C8MatchingBound
+import MathProofs.C8StrongClique.Profile
 
 namespace Hairy5Rigid
 open C8Skeleton
@@ -20,7 +20,6 @@ theorem core_perm_at (i j t : Fin 5) (h : i ≠ j) (ht : t ≠ 0) :
   · change a (Equiv.swap t k t) = j
     rw [Equiv.swap_apply_left]
     exact a.apply_symm_apply j
-
 
 theorem ambient_cycle (v : Fin 8 → V)
     (inj : Function.Injective v) (hv : ∀ i : Fin 8, G.Adj (v i) (v (i + 1))) :
@@ -74,7 +73,6 @@ theorem sees_one_leaf (sep : ∀ i j, c i ≠ l j)
   · exact adjP 3 4 (by decide)
   · simpa [v, h4] using spoke j
   · exact hj.symm
-
 
 set_option maxHeartbeats 1200000 in
 theorem exterior_leaf_unique (sub : H ≤ G)
@@ -242,7 +240,6 @@ theorem count_with_exception {V : Type*} [Fintype V] (G H : SimpleGraph V)
   have hv := Finset.card_union_le (EI ∪ EO) X
   omega
 
-
 theorem edge_count (V : Type*) [Fintype V] (G H : SimpleGraph V)
     [DecidableRel G.Adj] [DecidableRel H.Adj] (c l : Fin 5 ↪ V)
     (Δ : ℕ) (sub : H ≤ G) (sep : ∀ i j, c i ≠ l j)
@@ -283,6 +280,5 @@ theorem edge_count (V : Type*) [Fintype V] (G H : SimpleGraph V)
     · by_cases cx : Core c x
       · exact Or.inl cx
       · exact (hn ⟨j,x,cx,h.symm⟩).elim
-
 
 end Hairy5Rigid

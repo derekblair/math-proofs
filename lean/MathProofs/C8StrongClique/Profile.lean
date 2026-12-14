@@ -1,4 +1,12 @@
-import MathProofs.C8StrongClique.C8MatchingBound
+import MathProofs.C8StrongClique.Imports
+
+namespace C8Skeleton
+
+def StrongEdges {V : Type*} (G H : SimpleGraph V) : Prop :=
+  ∀ ⦃x y u v : V⦄, H.Adj x y → H.Adj u v →
+    x = u ∨ x = v ∨ y = u ∨ y = v ∨ G.Adj x u ∨ G.Adj x v ∨ G.Adj y u ∨ G.Adj y v
+
+end C8Skeleton
 
 /-! A strong clique is the edge set of a spanning subgraph H. Only the
 ambient graph G has to supply the connecting edges. -/

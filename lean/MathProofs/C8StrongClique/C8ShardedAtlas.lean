@@ -1,4 +1,4 @@
-import MathProofs.C8StrongClique.C8MatchingBound
+import MathProofs.C8StrongClique.C8Completion
 
 namespace C8Skeleton
 
