@@ -1,0 +1,66 @@
+# Verification of PR #167 · Consecutive powerful numbers
+
+**PARTIAL.** The full directional assertion is equivalent in Lean to `Erdos366.sweep27 = true`. Its kernel evaluation is open. The same method gives an unconditional theorem through $10^{15}$. The [Pell multiplier count](#the-pell-count-correction) needs a correction from 2,322 to **1,875**. This changes no exclusion.
+
+[Paper](preprints/erdos366/paper.pdf) · [TeX](preprints/erdos366/paper.tex) · [Lean](lean/MathProofs/Erdos366/Main.lean) · [Proof map](lean/docs/erdos366.md) · [Independent arithmetic](preprints/erdos366/checks/)
+
+## Direction and endpoints
+
+For each **positive** $n$ up to and including $10^{27}$, the assertion excludes the simultaneous conditions that $p^2$ divides $n$ for every prime divisor $p$ of $n$ and that $q^3$ divides $n+1$ for every prime divisor $q$ of $n+1$. The order matters. The reversed pairs $(8,9)$ and $(12167,12168)$ are controls in Lean and in the independent checks.
+
+The [dossier](research/erdos366-consecutive-three-full/directional-10e27/README.md) sets the main sweep's bound on $m=n+1$. For the last successor $10^{27}+1$, 7 divides it and 343 does not. Lean handles this separately. The analogous last primes at $10^{15}$ and $10^{26}$ are 7 and 101. The directional exclusion implies the two-3-full exclusion, including the stated smaller range where the **larger** member is at most $10^{26}$. The unrestricted [question](https://www.erdosproblems.com/366) is open. [PR #139](https://github.com/derekblair/math-proofs/pull/139) already reports an overlapping band and a higher one.
+
+The canonical count uses $m=a^3 b^4 c^5$ with $a,b,c>0$, squarefree $b,c$ and coprime $b,c$. There is no restriction on common primes between $a$ and $bc$. An independent calculation in [canonical.py](preprints/erdos366/checks/canonical.py) sums exact integer cube roots with both bounding inequalities checked. For each row, removing $m=1$ gives the last column.
+
+| Bound on $m$ | Kernels | All upper members | Positive candidates |
+| --- | ---: | ---: | ---: |
+| $10^7$ | 76 | 713 | 712 |
+| $10^{15}$ | 8,725 | 434,572 | 434,571 |
+| $10^{26}$ | 5,259,863 | 2,144,335,391 | 2,144,335,390 |
+| $10^{27}$ | 9,380,000 | 4,626,664,451 | 4,626,664,450 |
+
+### Exact Lean boundary
+
+The common search specification is `Clear X lo hi`. It covers the cube coordinate in the half-open interval from `lo` to `hi` and the full admissible ranges of both remaining coordinates. Theorem `band_iff` proves that its Boolean evaluation has exactly this meaning. Theorem `sweep27_iff` proves the equivalence to the original assertion. In particular, the outstanding proposition is a **closed Boolean**, with no witness list, imported log, oracle or unverified classifier. Theorem `directional_of_sweep` explicitly requires its evaluation.
+
+For the large run, `sweep27` uses $B=251189$ for the predecessor and primes through 2,500 to test squarefreeness of $b,c$. The table suffices since each is at most $2500^2$. The 44 intervals in `Closed.lean` use $B=1000$ and a table through 1,000. The theorem `exclusion15` requires no hypothesis. A direct large evaluation using the balanced sieve exceeded a 65-second diagnostic run. A separate attempt with recursion depth 20,000 was stopped at a self-imposed 10 GiB resident-memory guard on the shared machine. These are operational observations. They neither disprove the claim nor establish a lower bound for other algorithms.
+
+## Independent external arithmetic
+
+The new [census.cpp](preprints/erdos366/checks/census.cpp) enumerates squarefree $b$ first and splits each $a$ stream into jobs of at most 131,072 consecutive indices. The wheel rejects valuation one at any prime through 97. Surviving leaves go into product trees of size 4,096, with unit padding. The prime product includes the wheel primes, so the same stripping procedure handles every prime at most $B$. A nontrivial gcd must have its square dividing the predecessor. After dividing by this square, repeated gcd divisions remove any further powers. A residual at most $B^5$ with all prime factors larger than $B$ has at most four prime factors with multiplicity. The square-or-cube test is then exact. The height $10^{26}$ is a subtotal with the same safe larger cutoff.
+
+The linear factors generate the separate cubic and quartic searches. Those searches form only quadratic residuals bounded by $10^{28}+10^{14}+1$. The largest one-past product in the main enumeration is at most eight times the height. These bounds fit unsigned 128-bit integers. Products of multiple leaves and the prime tables use GMP. The code does not construct $x^3$ or $x^4$ at $x=10^{14}$.
+
+**Replay status.** The native replay and the fresh scoped build are queued under the shared build lock. The table above is independently counted. The wheel totals and zero-hit claims in the source paper await comparison with the new replay.
+
+### Fixed coefficients
+
+The [local theorem](lean/MathProofs/Erdos366/Local.lean) characterizes solvability of $A v^3=B u^2+1$ modulo every positive integer. The proof at primes away from $6AB$ uses a sum over a finite field. The lifts and Chinese remainder argument are included. For $A=b^4 c^5$, $B=d^3$ with pairwise coprime squarefree $b,c,d$, $A$ at most $10^9$ and $d$ at most 2,000, [coefficients.py](preprints/erdos366/checks/coefficients.py) independently counted 249 choices of $A$, 1,215 choices of $d$, 211,189 coprime pairs, 181,052 obstructions, and 30,137 locally soluble pairs. It tests moduli 8 and 9 directly and enumerates residue images at the remaining coefficient primes. A locally soluble pair need not give a global integer solution.
+
+### The Pell count correction
+
+For $x^3-1=d^3u^2$ the Pell test assumes **also** $x^2+x+1=3z^2$. Write $C_k+W_k\sqrt3=(2+\sqrt3)^k$. For each squarefree $1\le d\le10000$, take the divisors $e>1$ of twice the product of prime factors of $d$ congruent to 1 modulo 3. The union contains **1,875** distinct inputs. The [archived log](research/erdos366-consecutive-three-full/kernel-Pell/pell-replay.log) records a cache size. Before the census the original program called the same function on the 607 squarefree inputs from 2 to 999, of which 447 are outside the union. Hence the cache had $1875+447=2322$ entries.
+
+Lean proves the counts of 6,083 coefficients, 1,875 relevant inputs and 2,322 combined inputs separately. The proof in [PellCount](lean/MathProofs/Erdos366/PellCount.lean) checks period witnesses by binary powering. For each relevant $e>2$ it verifies that $e$ divides $W_m$ but $e^3$ does not divide $8W_m$ for a suitable $m$. The all-height exclusion `PellCheck.no_pell_solution` takes the two exact classical inputs from [Bennett and Walsh, Theorems 1.1 and 1.2](https://personal.math.ubc.ca/~bennett/BW-PAMS.pdf) as explicit hypotheses. A standard axiom list for a conditional theorem leaves its hypotheses in force.
+
+The independent calculation uses 2,334,020 steps of the recurrence modulo $e$, stopping at a zero or return to the initial state. Of 1,875 inputs, 700 have a first zero and the largest first index is 2,493. The only indices with $C_k/e$ square are 1 through 7 for $e=2,7,26,97,362,1351,5042$ in order. Reconstruction gives no solution for $x\ge2$. This calculation uses no prime-rank implementation from the dossier.
+
+### Other scope
+
+The two-kernel continued-fraction check is external. It found 2,692 canonical kernels up to $10^{13}$, 2,122,124 coprime pairs and 527,326 surviving both-sign modular tests. No surviving pair gives consecutive 3-full integers up to $10^{150}$. Section 6 proves the sufficiency of using one rational approximation of denominator $10^{102}$ for Legendre's criterion.
+
+The [residue module](lean/MathProofs/Erdos366/Residues.lean) proves the two ramified congruence exclusions directly from the displayed factorization and coprimality of its exponents. This verification does not formalize the earlier Nagell, Ljunggren or other classical arguments in the separate [sparse](research/erdos366-sparse-split-primes/PROOF.md) and [power](research/erdos366-power-and-residue-obstructions/power/PROOF.md) notes.
+
+## Provenance and reproduction
+
+The starting head was `3e81b66e223fa55160b1aa53d022e37cd00a7ff4`. The first commit on resumption incorporated master `1b5b27b92b65a74729239bc75202a4b1fa0a23c7`. All 72 entries in the eight checksum manifests were checked at the starting head and again on this branch. The only dossier changes are the [Pell count note](research/erdos366-consecutive-three-full/kernel-Pell/README.md) and its matching checksum. Dossier programs were treated exclusively as data. The following commands concern only the newly written verification sources in `preprints/erdos366/checks/`. They require Python 3 with the standard library, a C++20 compiler, OpenMP and the GMP 6 LP64 runtime.
+
+```bash
+python3 -I canonical.py
+python3 -I coefficients.py
+g++ -std=c++20 -Wall -Wextra -Werror -O3 -fopenmp census.cpp -l:libgmp.so.10 -o "$WORK/census"
+export OMP_NUM_THREADS=6 OMP_STACKSIZE=8M
+for mode in small reverse quartics cubes main; do
+  "$WORK/census" "$mode"
+done
+```
