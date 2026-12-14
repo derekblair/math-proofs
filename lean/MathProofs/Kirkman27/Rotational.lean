@@ -1,3 +1,4 @@
+import MathProofs.Kirkman27.Doubled
 import MathProofs.Kirkman27.First
 import MathProofs.Kirkman27.Normalize
 import MathProofs.Kirkman27.Scans
@@ -77,5 +78,18 @@ theorem twoLayer (B : Nat → Prop) (h : First B) :
   obtain ⟨s,e,c⟩ := encodeFirst h
   obtain ⟨t,f,g,a⟩ := rotational s c
   exact ⟨s,t,e,f,g,a⟩
+
+/-- In particular the cyclic double construction cannot even cover the
+retained blocks by a common family of overlapping transversals. -/
+theorem doubled (B : Nat → Prop) (h : First B) (closed : ClosedLayer B) :
+    ∃ s t, Names B s ∧ Coordinates s (selected t) ∧ Cover starters (selected t) ∧
+      ∀ r, ¬ Feasible t r := by
+  obtain ⟨s,t,n,c,hv,p⟩ := twoLayer B h
+  obtain ⟨l,hl⟩ := closed
+  have f : closedIndex s := ⟨l,fun i hi => hl _ ((n _).mpr ⟨i,hi,rfl⟩)⟩
+  refine ⟨s,t,n,c,hv,fun r e => ?_⟩
+  have eq := ((p r).2.1.mp ((p r).1.mp e)).1
+  rw [eq] at c
+  exact winner_open (staysClosed c f)
 
 end Kirkman27.Rotational

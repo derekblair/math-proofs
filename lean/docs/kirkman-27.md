@@ -40,6 +40,8 @@ theorem order13 (D : Design) (A : Action D) :
 3. [Transversal](../MathProofs/Kirkman27/Transversal.lean) represents a transversal by the role of its unique infinity block and the remaining eight blocks translated back by that role. The second coordinate is an exact cover with additional exclusions for role clashes. `absolute` restores the original block indices. [Scans](../MathProofs/Kirkman27/Scans.lean) joins certificates covering all indices from 0 through 820. A leaf must either belong to the affine orbit or miss a fixed eligible block determined by the presentation and role mask. Every possible infinity role is tested.
 4. [Partition](../MathProofs/Kirkman27/Partition.lean) requires pairwise disjoint classes and equivalence between use of a block and retention of its role. [Affine](../MathProofs/Kirkman27/Affine.lean) checks the point bijection, all directions, all projective normals and the actual omitted adjacencies. [Rotational](../MathProofs/Kirkman27/Rotational.lean) combines the obstruction and partition. `positive` additionally checks that the winning starter itself is a cover and the thirteen exhibited masks are distinct.
 
+[Doubled](../MathProofs/Kirkman27/Doubled.lean) checks that having a closed layer is invariant under the coordinate moves. In the winner both layers contain a pair whose third point lies outside that layer. Hence `Rotational.doubled` excludes the cyclic double construction, even for the weaker coverage test.
+
 Role bit 0 is the least significant bit. The positive representative retains mask 1917 and omits roles 1, 7, 11 and 12. A direction or normal is represented by the smaller base-three code of its two nonzero vectors.
 
 ## What the kernel checks
