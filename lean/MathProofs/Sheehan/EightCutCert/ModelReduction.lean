@@ -1,4 +1,4 @@
-import MathProofs.Sheehan.EightCutParity
+import MathProofs.Sheehan.EightCutCert.ExchangeRule
 import MathProofs.Sheehan.FourCutSwitching
 import MathProofs.Sheehan.EightCutCert.Tables
 
@@ -12,8 +12,8 @@ Connects `Sheehan.EightCutParity.EightCutParityModel` to the pure-kernel finite 
    `hConn i j = true ↔ PerfMatch.MatchConnected (match105 i) (match105 j)`.
 2. Extracts the 8-bit GF(2) row-space coordinates `(rx, ry)` of any `(xX, xY)` with
    `x_X^T H x_Y = 1`, proving `pair8 rx ry = true` and `rx ≠ 0`.
-3. Projects any `m : EightCutParityModel` to the `S_8`-equivariant 448-variable semantic
-   predicate `Valid448 (AX AY : PerfMatch 8 → Bool)`.
+3. Projects the parity data to the `S_8`-equivariant 448-variable predicate
+   `Valid448`. The additional criterion can be a matching obstruction or the exchange rule.
 4. Applies the 2-stage `S_8`-orbit collapse (`stage1_ok`, `stage2_ok`) to reduce
    `Nonempty EightCutParityModel` to `∃ o < 13, Valid448Row (orbRep o).1 (orbRep o).2`.
 5. Proves `origClause_sound` and `checkOrigRange_sound`, yielding a one-line refutation
@@ -1164,11 +1164,11 @@ def pair28Sym2 (e : Nat) (he : e < 28) : Sym2 (Fin 8) :=
 /-- `S_8`-equivariant semantic model of the pure-448 constraints for profile functions `AX, AY`.
 Because `u`, `twoCovX`, `twoCovY` are indexed directly by `Sym2 (Fin 8)` and `Fin 4 ↪ Fin 8`,
 transporting along any permutation `σ : Equiv.Perm (Fin 8)` is completely trivial. -/
-structure Valid448 (AX AY : PerfMatch 8 → Bool) where
+structure Valid448 (AX AY : PerfMatch 8 → Bool) (kind : Criterion := .support) where
   u : Sym2 (Fin 8) → Bool
   twoCovX : (Fin 4 ↪ Fin 8) → PerfMatch 4 → Bool
   twoCovY : (Fin 4 ↪ Fin 8) → PerfMatch 4 → Bool
-  hnoPM : ∀ M : PerfMatch 8, ∃ e ∈ M.pairs, u e = true
+  extra : kind.Holds AX AY u twoCovX twoCovY
   htwoCov_excl : ∀ (ι : Fin 4 ↪ Fin 8) (μX μY : PerfMatch 4),
     μX ≠ μY → twoCovX ι μX = true → twoCovY ι μY = false
   -- Split-parity consequences on X: whenever `AX M = true`, for any 4 distinct edges `e0,e1,e2,e3` of `M`,
@@ -1208,18 +1208,13 @@ structure Valid448 (AX AY : PerfMatch 8 → Bool) where
         ∃ μ : PerfMatch 4, μ ≠ M_L ∧ twoCovY ι μ = true)
 
 /-- Transport `Valid448` along any permutation `σ : Equiv.Perm (Fin 8)`. -/
-def Valid448.permute {AX AY : PerfMatch 8 → Bool} (v : Valid448 AX AY) (σ : Equiv.Perm (Fin 8)) :
-    Valid448 (fun M => AX (M.permute σ.symm)) (fun M => AY (M.permute σ.symm)) where
+def Valid448.permute {AX AY : PerfMatch 8 → Bool} {kind : Criterion}
+    (v : Valid448 AX AY kind) (σ : Equiv.Perm (Fin 8)) :
+    Valid448 (fun M => AX (M.permute σ.symm)) (fun M => AY (M.permute σ.symm)) kind where
   u e := v.u (Sym2.map σ.symm e)
   twoCovX ι μ := v.twoCovX (ι.trans σ.symm.toEmbedding) μ
   twoCovY ι μ := v.twoCovY (ι.trans σ.symm.toEmbedding) μ
-  hnoPM M := by
-    obtain ⟨e, he, hu⟩ := v.hnoPM (M.permute σ.symm)
-    refine ⟨Sym2.map σ e, ?_, by simpa [Sym2.map_map] using hu⟩
-    unfold PerfMatch.pairs at he ⊢
-    rcases mem_image.mp he with ⟨x, _, rfl⟩
-    refine mem_image.mpr ⟨σ x, mem_univ _, ?_⟩
-    simp [PerfMatch.permute]
+  extra := v.extra.permute σ
   htwoCov_excl ι μX μY hne hX := v.htwoCov_excl (ι.trans σ.symm.toEmbedding) μX μY hne hX
   hsideX M e0 e1 e2 e3 hAX h0 h1 h2 h3 h01 h02 h03 h12 h13 h23 := by
     have hmem : ∀ {e}, e ∈ M.pairs → Sym2.map σ.symm e ∈ (M.permute σ.symm).pairs := by
@@ -1274,21 +1269,29 @@ def Valid448.permute {AX AY : PerfMatch 8 → Bool} (v : Valid448 AX AY) (σ : E
         ext e; simp [Sym2.map_map]
       rw [this, himg]; simp
 
-/-- Project any `m : EightCutParityModel` to `Valid448` at its row-space coordinates
-`(packCoords m.xX, packCoords m.xY)`. -/
-def ofParityModel (m : EightCutParityModel) :
+/-- The permission bit is false exactly for right-hand singleton support. -/
+def Admissible (m : EightCutParityData) (kind : Criterion) : Prop :=
+  kind.Holds (fun M => rowBit (packCoords m.xX) (equivMatch105.symm M).val)
+    (fun M => rowBit (packCoords m.xY) (equivMatch105.symm M).val)
+    (fun e => !(decide (e ∈ m.supY))) m.twoCovX m.twoCovY
+
+theorem support_admissible (m : EightCutParityModel) : Admissible m.toEightCutParityData .support := by
+  intro M
+  by_contra hall
+  push Not at hall
+  apply m.hY_no_pm
+  refine ⟨M, fun e he => ?_⟩
+  by_contra hnot
+  exact hall e he (by simp [hnot])
+
+/-- Project either version of the parity data to 448 variables. -/
+def ofParityData (m : EightCutParityData) {kind : Criterion} (hk : Admissible m kind) :
     Valid448 (fun M => rowBit (packCoords m.xX) (equivMatch105.symm M).val)
-             (fun M => rowBit (packCoords m.xY) (equivMatch105.symm M).val) where
+             (fun M => rowBit (packCoords m.xY) (equivMatch105.symm M).val) kind where
   u e := !(decide (e ∈ m.supY))
   twoCovX := m.twoCovX
   twoCovY := m.twoCovY
-  hnoPM M := by
-    by_contra hall
-    push Not at hall
-    apply m.hY_no_pm
-    refine ⟨M, fun e he => ?_⟩
-    by_contra hnot
-    exact hall e he (by simp [hnot])
+  extra := hk
   htwoCov_excl := m.htwoCov_excl
   hsideX M e0 e1 e2 e3 hAX h0 h1 h2 h3 h01 h02 h03 h12 h13 h23 := by
     have hA_eq : decide (Odd (univ.filter fun μ : PerfMatch 8 =>
@@ -1346,6 +1349,10 @@ def ofParityModel (m : EightCutParityModel) :
       cases hs1 : sa <;> cases hs2 : sb <;> cases hy' : m.yY M ea eb <;>
         simp [hs1, hs2, hy'] at hsab hpair ⊢
     exact m.hyY_imp M ea eb ι M_L hy hmate himg
+
+/-- The matching obstruction specialization. -/
+def ofParityModel (m : EightCutParityModel) :=
+  ofParityData m.toEightCutParityData (support_admissible m)
 
 /-! ### 4. Two-stage `S_8`-orbit collapse into the 13 canonical orbits -/
 
@@ -1502,13 +1509,13 @@ private lemma rowBit_perm_eq_of_pivs (r r' : Nat) (p q : Oct Nat) (hbij : isBije
 
 /-- Transport a `Valid448` at `(rowBit rx, rowBit ry)` by `(p, q)` to `(rowBit rx', rowBit ry')`
 whenever the permuted profiles agree on the 8 pivot matchings. -/
-private def transportValid448 {rx ry rx' ry' : Nat} (p q : Oct Nat) (hbij : isBijective8Pair p q = true)
+private def transportValid448 {kind : Criterion} {rx ry rx' ry' : Nat} (p q : Oct Nat) (hbij : isBijective8Pair p q = true)
     (hX : ∀ k, k < 8 → rowBit rx (permMatchAux q p (piv8 k)) = rowBit rx' (piv8 k))
     (hY : ∀ k, k < 8 → rowBit ry (permMatchAux q p (piv8 k)) = rowBit ry' (piv8 k))
     (v : Valid448 (fun M => rowBit rx (equivMatch105.symm M).val)
-                  (fun M => rowBit ry (equivMatch105.symm M).val)) :
+                  (fun M => rowBit ry (equivMatch105.symm M).val) kind) :
     Valid448 (fun M => rowBit rx' (equivMatch105.symm M).val)
-             (fun M => rowBit ry' (equivMatch105.symm M).val) := by
+             (fun M => rowBit ry' (equivMatch105.symm M).val) kind := by
   let σ := permOfOctPair p q hbij
   have hAX : (fun M : PerfMatch 8 => rowBit rx (equivMatch105.symm (M.permute σ.symm)).val) =
       (fun M : PerfMatch 8 => rowBit rx' (equivMatch105.symm M).val) := by
@@ -1529,14 +1536,14 @@ private def transportValid448 {rx ry rx' ry' : Nat} (p q : Oct Nat) (hbij : isBi
   exact hv'
 
 /-- Shorthand for a `Valid448` model at row-space indices `(rx, ry)`. -/
-abbrev Valid448Row (rx ry : Nat) :=
+abbrev Valid448Row (rx ry : Nat) (kind : Criterion := .support) :=
   Valid448 (fun M => rowBit rx (equivMatch105.symm M).val)
-           (fun M => rowBit ry (equivMatch105.symm M).val)
+           (fun M => rowBit ry (equivMatch105.symm M).val) kind
 
-/-- **Two-stage `S_8`-orbit reduction**: any `m : EightCutParityModel` yields a `Valid448Row`
-at one of the 13 canonical orbit representatives `orbRep o` (`o < 13`). -/
-theorem parityModel_to_canonical_orbit (m : EightCutParityModel) :
-    ∃ o, o < 13 ∧ Nonempty (Valid448Row (orbRep o).1 (orbRep o).2) := by
+/-- Both criteria admit the same two-stage permutation reduction. -/
+theorem data_to_canonical_orbit (m : EightCutParityData) {kind : Criterion}
+    (hk : Admissible m kind) :
+    ∃ o, o < 13 ∧ Nonempty (Valid448Row (orbRep o).1 (orbRep o).2 kind) := by
   let rx := packCoords m.xX
   let ry := packCoords m.xY
   have hrx_lt : rx < 256 := packCoords_lt m.xX
@@ -1670,9 +1677,9 @@ theorem parityModel_to_canonical_orbit (m : EightCutParityModel) :
       (fun k hk => hprof_perm m.xY ry1 hry1_pivs ⟨piv8 k, hpiv_lt k hk⟩)
   have hpair1 : pair8 (canonX c) ry1 = true := by
     rw [← hxX1_eq, ← hxY1_eq]; exact hpair_x1
-  -- Transport `ofParityModel m` by Stage 1 to `Valid448Row (canonX c) ry1`
-  have hv1 : Valid448Row (canonX c) ry1 :=
-    transportValid448 p1 q1 hbij1 hs1_pivs hry1_pivs (ofParityModel m)
+  -- Carry the additional criterion through the first permutation.
+  have hv1 : Valid448Row (canonX c) ry1 kind :=
+    transportValid448 p1 q1 hbij1 hs1_pivs hry1_pivs (ofParityData m hk)
   -- Stage 2: map `(canonX c, ry1)` to `orbRep o` (`o < 13`) via `(p2, q2) = stage2Perm c ry1`
   have hs2 := stage2_ok c ry1 hc_lt hry1_lt
   unfold checkStage2Entry at hs2
@@ -1692,10 +1699,15 @@ theorem parityModel_to_canonical_orbit (m : EightCutParityModel) :
     intro k hk; rw [horb]; have h := allNat_sound 8 _ hY2 k hk; simpa using h
   exact ⟨o, ho_lt, ⟨transportValid448 p2 q2 hbij2 hs2_pivsX hs2_pivsY hv1⟩⟩
 
+/-- Specialization to the original matching obstruction. -/
+theorem parityModel_to_canonical_orbit (m : EightCutParityModel) :
+    ∃ o, o < 13 ∧ Nonempty (Valid448Row (orbRep o).1 (orbRep o).2) :=
+  data_to_canonical_orbit m.toEightCutParityData (support_admissible m)
+
 /-! ### 5. Semantic valuation and soundness of `origClause` / `checkOrigRange` -/
 
 /-- Boolean valuation `σ : Nat → Bool` on variables `0..447` extracted from `Valid448Row rx ry`. -/
-noncomputable def toValuation {rx ry : Nat} (v : Valid448Row rx ry) (var : Nat) : Bool :=
+noncomputable def toValuation {kind : Criterion} {rx ry : Nat} (v : Valid448Row rx ry kind) (var : Nat) : Bool :=
   if h1 : var < 28 then
     v.u (pair28Sym2 var h1)
   else if h2 : var < 238 then
@@ -1708,21 +1720,21 @@ noncomputable def toValuation {rx ry : Nat} (v : Valid448Row rx ry) (var : Nat) 
     decide (∃ μ : PerfMatch 4, μ ≠ fin4Match t ∧ v.twoCovY (blockEmb b (by omega)) μ = true)
   else false
 
-private lemma evalLit_posU {rx ry : Nat} (v : Valid448Row rx ry) {e : Nat} (he : e < 28) :
+lemma evalLit_posU {kind : Criterion} {rx ry : Nat} (v : Valid448Row rx ry kind) {e : Nat} (he : e < 28) :
     evalLit (toValuation v) (posU e) = v.u (pair28Sym2 e he) := by
   unfold evalLit posU toValuation
   have hm : (2 * e) % 2 = 0 := by omega
   have hd : (2 * e) / 2 = e := by omega
   simp [hm, hd, he]
 
-private lemma evalLit_negU {rx ry : Nat} (v : Valid448Row rx ry) {e : Nat} (he : e < 28) :
+lemma evalLit_negU {kind : Criterion} {rx ry : Nat} (v : Valid448Row rx ry kind) {e : Nat} (he : e < 28) :
     evalLit (toValuation v) (negU e) = !(v.u (pair28Sym2 e he)) := by
   unfold evalLit negU toValuation
   have hm : (2 * e + 1) % 2 = 1 := by omega
   have hd : (2 * e + 1) / 2 = e := by omega
   simp [hm, hd, he]
 
-private lemma evalLit_posPX {rx ry : Nat} (v : Valid448Row rx ry) {b t : Nat} (hb : b < 70) (ht : t < 3) :
+lemma evalLit_posPX {kind : Criterion} {rx ry : Nat} (v : Valid448Row rx ry kind) {b t : Nat} (hb : b < 70) (ht : t < 3) :
     evalLit (toValuation v) (posPX b t) =
       decide (∃ μ : PerfMatch 4, μ ≠ fin4Match t ∧ v.twoCovX (blockEmb b hb) μ = true) := by
   unfold evalLit posPX toValuation
@@ -1734,7 +1746,7 @@ private lemma evalLit_posPX {rx ry : Nat} (v : Valid448Row rx ry) {b t : Nat} (h
   have hd : (2 * (28 + 3 * b + t)) / 2 = 28 + 3 * b + t := by omega
   simp [hm, hd, hlt1, hlt2, hdiv, hmod]
 
-private lemma evalLit_negPX {rx ry : Nat} (v : Valid448Row rx ry) {b t : Nat} (hb : b < 70) (ht : t < 3) :
+private lemma evalLit_negPX {kind : Criterion} {rx ry : Nat} (v : Valid448Row rx ry kind) {b t : Nat} (hb : b < 70) (ht : t < 3) :
     evalLit (toValuation v) (negPX b t) =
       !(decide (∃ μ : PerfMatch 4, μ ≠ fin4Match t ∧ v.twoCovX (blockEmb b hb) μ = true)) := by
   unfold evalLit negPX toValuation
@@ -1746,7 +1758,7 @@ private lemma evalLit_negPX {rx ry : Nat} (v : Valid448Row rx ry) {b t : Nat} (h
   have hd : (2 * (28 + 3 * b + t) + 1) / 2 = 28 + 3 * b + t := by omega
   simp [hm, hd, hlt1, hlt2, hdiv, hmod]
 
-private lemma evalLit_posPY {rx ry : Nat} (v : Valid448Row rx ry) {b t : Nat} (hb : b < 70) (ht : t < 3) :
+lemma evalLit_posPY {kind : Criterion} {rx ry : Nat} (v : Valid448Row rx ry kind) {b t : Nat} (hb : b < 70) (ht : t < 3) :
     evalLit (toValuation v) (posPY b t) =
       decide (∃ μ : PerfMatch 4, μ ≠ fin4Match t ∧ v.twoCovY (blockEmb b hb) μ = true) := by
   unfold evalLit posPY toValuation
@@ -1759,7 +1771,7 @@ private lemma evalLit_posPY {rx ry : Nat} (v : Valid448Row rx ry) {b t : Nat} (h
   have hd : (2 * (238 + 3 * b + t)) / 2 = 238 + 3 * b + t := by omega
   simp [hm, hd, hlt1, hlt2, hlt3, hdiv, hmod]
 
-private lemma evalLit_negPY {rx ry : Nat} (v : Valid448Row rx ry) {b t : Nat} (hb : b < 70) (ht : t < 3) :
+private lemma evalLit_negPY {kind : Criterion} {rx ry : Nat} (v : Valid448Row rx ry kind) {b t : Nat} (hb : b < 70) (ht : t < 3) :
     evalLit (toValuation v) (negPY b t) =
       !(decide (∃ μ : PerfMatch 4, μ ≠ fin4Match t ∧ v.twoCovY (blockEmb b hb) μ = true)) := by
   unfold evalLit negPY toValuation
@@ -1772,7 +1784,7 @@ private lemma evalLit_negPY {rx ry : Nat} (v : Valid448Row rx ry) {b t : Nat} (h
   have hd : (2 * (238 + 3 * b + t) + 1) / 2 = 238 + 3 * b + t := by omega
   simp [hm, hd, hlt1, hlt2, hlt3, hdiv, hmod]
 
-private lemma block_excl_triple {rx ry : Nat} (v : Valid448Row rx ry) {b : Nat} (hb : b < 70)
+private lemma block_excl_triple {kind : Criterion} {rx ry : Nat} (v : Valid448Row rx ry kind) {b : Nat} (hb : b < 70)
     (iX1 iX2 iY : Nat) (h01 : iX1 ≠ iX2) (h02 : iX1 ≠ iY) (h12 : iX2 ≠ iY)
     (hi1 : iX1 < 3) (hi2 : iX2 < 3) (hi3 : iY < 3) :
     ¬ ((∃ μ : PerfMatch 4, μ ≠ fin4Match iX1 ∧ v.twoCovX (blockEmb b hb) μ = true) ∧
@@ -1794,7 +1806,7 @@ private lemma block_excl_triple {rx ry : Nat} (v : Valid448Row rx ry) {b : Nat} 
   · have := v.htwoCov_excl (blockEmb b hb) μ2 (fin4Match iX2) hne2 hX2
     rw [this] at hY; cases hY
 
-private lemma block_excl_triple_symm {rx ry : Nat} (v : Valid448Row rx ry) {b : Nat} (hb : b < 70)
+private lemma block_excl_triple_symm {kind : Criterion} {rx ry : Nat} (v : Valid448Row rx ry kind) {b : Nat} (hb : b < 70)
     (iY1 iY2 iX : Nat) (h01 : iY1 ≠ iY2) (h02 : iY1 ≠ iX) (h12 : iY2 ≠ iX)
     (hi1 : iY1 < 3) (hi2 : iY2 < 3) (hi3 : iX < 3) :
     ¬ ((∃ μ : PerfMatch 4, μ ≠ fin4Match iY1 ∧ v.twoCovY (blockEmb b hb) μ = true) ∧
@@ -2068,7 +2080,7 @@ private lemma split_block_compat (mi sp side : Nat) (hmi : mi < 105) :
       exact ⟨hb1, ht1, hlt.1, hlt.2.1, hmain b1 t1 _ _ a1 c1 d1 f1 hb1 ht1 hlt.1 hlt.2.1 hbk1 hlt.2.2.1 hlt.2.2.2
         (by rw [hep0_eq, hep0]; cases t1 with | zero => exact hp1 | succ t1' => cases t1' with | zero => exact hp1 | succ _ => exact hp1)⟩
 
-private lemma evalLit_splitSideLit_X {rx ry : Nat} (v : Valid448Row rx ry) (mi sp side : Nat) (hmi : mi < 105) :
+private lemma evalLit_splitSideLit_X {kind : Criterion} {rx ry : Nat} (v : Valid448Row rx ry kind) (mi sp side : Nat) (hmi : mi < 105) :
     let (ea, eb) := splitEdgePair mi sp (if side == 0 then 0 else 1)
     ∃ (hea : ea < 28) (heb : eb < 28) (ι : Fin 4 ↪ Fin 8) (M_L : PerfMatch 4),
       (∀ k : Fin 4, (match105 ⟨mi, hmi⟩).mate (ι k) = ι (M_L.mate k)) ∧
@@ -2092,7 +2104,7 @@ private lemma evalLit_splitSideLit_X {rx ry : Nat} (v : Valid448Row rx ry) (mi s
     unfold splitSideLit; rw [hms]
     rcases sp with _ | _ | sp' <;> (simp only [] at htu ⊢; rw [htu]; simp only [hside, ↓reduceIte]; rw [evalLit_posPX v hb ht, decide_eq_true_eq]; exact hex)
 
-private lemma evalLit_splitSideLit_Y {rx ry : Nat} (v : Valid448Row rx ry) (mi sp side : Nat) (hmi : mi < 105) :
+private lemma evalLit_splitSideLit_Y {kind : Criterion} {rx ry : Nat} (v : Valid448Row rx ry kind) (mi sp side : Nat) (hmi : mi < 105) :
     let (ea, eb) := splitEdgePair mi sp (if side == 0 then 0 else 1)
     ∃ (hea : ea < 28) (heb : eb < 28) (ι : Fin 4 ↪ Fin 8) (M_L : PerfMatch 4),
       (∀ k : Fin 4, (match105 ⟨mi, hmi⟩).mate (ι k) = ι (M_L.mate k)) ∧
@@ -2159,11 +2171,14 @@ private lemma pair_elim_bool_other (s0 s1 s2 s3 p u2 u3 : Bool)
 
 /-- **Soundness of `origClause`**: for any `v : Valid448Row rx ry` and any tag producing `some cl`,
 the valuation `toValuation v` satisfies `cl`. -/
-theorem origClause_sound {rx ry : Nat} (v : Valid448Row rx ry) {tag : OrigTag} {cl : List Nat}
+theorem origClause_sound_for {kind : Criterion} {rx ry : Nat} (v : Valid448Row rx ry kind) {tag : OrigTag} {cl : List Nat}
+    (allow : ∀ i, tag = .noPM i → kind = .support)
     (h : origClause rx ry tag = some cl) :
     evalClause (toValuation v) cl = true := by
   cases tag with
   | noPM mi =>
+    have hk := allow mi rfl
+    subst kind
     unfold origClause at h; dsimp only [] at h
     by_cases hmi : mi < 105
     · have hme_props := matchEdges_props mi hmi
@@ -2172,7 +2187,7 @@ theorem origClause_sound {rx ry : Nat} (v : Valid448Row rx ry) {tag : OrigTag} {
       simp only [hmi, ↓reduceIte, Option.some.injEq] at h
       subst h
       obtain ⟨h0, h1, h2, h3, hm0, hm1, hm2, hm3, h01, h02, h03, h12, h13, h23⟩ := hme_props
-      obtain ⟨e, heM, hue⟩ := v.hnoPM (match105 ⟨mi, hmi⟩)
+      obtain ⟨e, heM, hue⟩ := v.extra (match105 ⟨mi, hmi⟩)
       have hcard4 : (match105 ⟨mi, hmi⟩).pairs.card = 4 :=
         PerfMatch.card_pairs (m := 4) (match105 ⟨mi, hmi⟩)
       have hsub : ({pair28Sym2 e0 h0, pair28Sym2 e1 h1,
@@ -2524,6 +2539,11 @@ theorem origClause_sound {rx ry : Nat} (v : Valid448Row rx ry) {tag : OrigTag} {
           · exact absurd ⟨h1, hr⟩ hcond
         · exact Or.inl h1
       rw [hf] at h; cases h
+
+/-- Under the matching obstruction all six original clause families apply. -/
+theorem origClause_sound {rx ry : Nat} (v : Valid448Row rx ry) {tag : OrigTag} {cl : List Nat}
+    (h : origClause rx ry tag = some cl) : evalClause (toValuation v) cl = true :=
+  origClause_sound_for v (fun _ _ => rfl) h
 
 /-- Extending satisfaction of the static clause database `db` across a verified chunk of original tags. -/
 theorem checkOrigRange_sound {rx ry : Nat} (v : Valid448Row rx ry) {db : Oct4 (List Nat)} :
