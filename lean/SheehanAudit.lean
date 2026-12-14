@@ -50,8 +50,11 @@ import Mathproofs.Combinatorics.SheehanFixtureConnectivity
 #print axioms Sheehan.EightCutCensus.Parallel.Aligned.doubled
 #print axioms Sheehan.EightCutCensus.Parallel.Aligned.block
 #print axioms Sheehan.EightCutCensus.Parallel.refuted_sound
+#print axioms Sheehan.EightCutCensus.Parallel.approveParts
+#print axioms Sheehan.EightCutCensus.Parallel.confirmed_of_checks
 #print axioms Sheehan.EightCutCensus.Parallel.checked
 #print axioms Sheehan.EightCutCensus.order11
+#print axioms Sheehan.EightCutCensus.order12
 #print axioms Sheehan.EightCutCensus.no_short_shore
 #print axioms Sheehan.EightCutCensus.short_shore
 #print axioms Sheehan.eightCut_short_shore_headline
@@ -89,5 +92,5 @@ open Lean
             throwError "{n} in {m} relies on {ax}"
         checked := checked + 1
       IO.println s!"{m} {data.constNames.size}"
-  if modules != 122 || checked == 0 then throwError "Unexpected audit scope of {modules} modules"
+  if modules != 250 || checked == 0 then throwError "Unexpected audit scope of {modules} modules"
   IO.println s!"MODULES={modules} DECLARATIONS={checked} NONSTANDARD=0"
