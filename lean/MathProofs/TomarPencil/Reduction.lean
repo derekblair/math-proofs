@@ -1,6 +1,6 @@
 import MathProofs.TomarPencil.Catalog
-import MathProofs.TomarPencil.Normalization
-import MathProofs.TomarPencil.Special
+import MathProofs.TomarPencil.Eight
+import MathProofs.TomarPencil.Unresolved
 
 /-! The exact interface between the finite computation, the incidence proof,
 and Tomar's external theorem. -/
@@ -31,6 +31,9 @@ theorem complete_of_census [DecidableEq L] (h : Census P L Catalog.entries) : Co
 theorem complete_of_grids [DecidableEq L] (h : GridCensus P L Catalog.entries) : Complete A :=
   complete_of_census (census_of_grids h)
 
+theorem complete_of_eight [DecidableEq L] (h : EightCensus P L Catalog.entries) : Complete A :=
+  complete_of_grids (grids_of_eight h)
+
 theorem concentrated_of_complete (cover : Complete A) (D : Pencil A) :
     D.Concentrated := by
   by_contra h
@@ -50,5 +53,11 @@ simultaneous subarrays, a restricted alternative to the general line cap. -/
 theorem exclude_of_triplets [DecidableEq L] (boards : GridCensus P L Catalog.entries)
     (arrays : NoTripletExtension P L) : IsEmpty (Pencil A) :=
   ⟨fun D => D.exclude_concentrated arrays (concentrated_of_complete (complete_of_grids boards) D)⟩
+
+/-- Only eight types need grid coverage. The second input concerns a search
+on the block design before any free spreads have been assigned. -/
+theorem exclude_of_searches [DecidableEq L] (boards : EightCensus P L Catalog.entries)
+    (arrays : TripletsRejected P L) : IsEmpty (Pencil A) :=
+  exclude_of_triplets (grids_of_eight boards) (noTriplet_of_rejected arrays)
 
 end TomarPencil

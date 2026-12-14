@@ -7,26 +7,29 @@ namespace TomarPencil
 open Finset
 variable {P L : Type*} [DecidableEq P] [DecidableEq L]
 
-structure TD.Extension (T : TD P L) where
+/-- Block design before choosing any of the 108 free spreads. -/
+structure TD.Skeleton (T : TD P L) where
   K : Finset P
   lines : Finset L
   block : L → Finset P
   axis : L
   extra : Finset P
-  indices : Finset P
-  spread : P → Finset L
   forty : K.card = 40
   count : lines.card = 130
   four : ∀ l ∈ lines, (block l).card = 4 ∧ block l ⊆ K
   join : ∀ x ∈ K, ∀ y ∈ K, x ≠ y → ∃! l, l ∈ lines ∧ x ∈ block l ∧ y ∈ block l
   axis_in : axis ∈ lines
   column : extra ∈ T.columns
-  external : extra ⊆ indices
-  away : Disjoint K indices
   affine : ∀ U ∈ T.columns, U ≠ extra → U ⊆ K \ block axis ∧
     ∀ l ∈ lines, 2 ≤ (block l ∩ (block axis ∪ U)).card → block l ⊆ block axis ∪ U
   trans : T.rows = lines.filter fun l => Disjoint (block l) (block axis)
   trace : ∀ l ∈ T.rows, block l = T.symbols l ∩ K
+
+structure TD.Extension (T : TD P L) extends TD.Skeleton T where
+  indices : Finset P
+  spread : P → Finset L
+  external : extra ⊆ indices
+  away : Disjoint K indices
   number : indices.card = 117
   size : ∀ x ∈ indices, (spread x).card = 10 ∧ spread x ⊆ lines
   partition : ∀ x ∈ indices, ∀ y ∈ K, ∃! l, l ∈ spread x ∧ y ∈ block l

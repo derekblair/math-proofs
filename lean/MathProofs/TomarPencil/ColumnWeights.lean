@@ -41,7 +41,9 @@ theorem two (ht : T ∈ tests) :
   have s := (F.h.valid.part _ F.u).2
   have t := decode_mem _ (F.label (s ha)) _ (F.label (s hb)) _ (F.label (s hc))
   have eq : T.codes.1 = (F.mark a).2 + (F.mark b).2 + (F.mark c).2 := by
-    rw [F.codes]; exact e ▸ F.signature3 _ _ _ i j k
+    rw [F.codes]
+    change B.signature (F.p,F.q,F.r) F.U = _
+    rw [e,F.signature3 _ _ _ i j k]
   rw [← eq] at t
   have r := double_base _ ht
   have step : ((F.mark a).2 = base.2 ∧ (F.mark b).2 = base.2) ∨
@@ -68,7 +70,7 @@ theorem free (a : x ∈ F.U) (b : y ∈ F.U) (n : x ≠ y)
     apply Prod.ext (F.iu h)
     have t : T.codes.1 = base.2 + base.2 + (F.mark z).2 := by
       rw [F.codes]
-      change B.signature _ _ = _
+      change B.signature (F.p,F.q,F.r) F.U = _
       rw [e,F.signature3 _ _ _ n i j,hx,hy]
     change _ = T.codes.1 - 2 * base.2
     omega

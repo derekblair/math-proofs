@@ -16,11 +16,12 @@ theorem endpoint (hl : l ∈ B.incident x F.p) (hx : x ∈ F.U) :
 
 theorem small (hl : l ∈ B.grid F.p) (e : B.ends l = {x,a})
     (hx : F.mark x = base) (ne : x ≠ a) : T.forced (F.mark a) = false := by
-  by_contra! t
-  have k := F.forced hl (x := a) (y := x) (by simp [e]) (by simp [e]) ne.symm
-    (Bool.eq_true_of_not_eq_false t)
-  rw [hx] at k
-  contradiction
+  cases t : T.forced (F.mark a) with
+  | false => rfl
+  | true =>
+    have k := F.forced hl (x := a) (y := x) (by simp [e]) (by simp [e]) ne.symm t
+    rw [hx] at k
+    exact (show first base ≠ 2 by decide) k |>.elim
 
 theorem aligned_bound (ht : T ∈ tests) (hx : x ∈ F.U) (hy : y ∈ F.U)
     (ne : x ≠ y) (vx : F.mark x = base) (vy : F.mark y = base)
@@ -49,8 +50,7 @@ theorem aligned_bound (ht : T ∈ tests) (hx : x ∈ F.U) (hy : y ∈ F.U)
   suffices adm : T.admits (F.mark a) (F.mark b) (F.mark c) (F.mark d) by
     have limit := le_of_not_gt (fun h => (verified T ht).2.2 _ (F.rest ha ua) _ (F.rest hb ub)
       _ (marks c nc) _ (marks d nd) h adm)
-    simp only [charge,ea,eb,ec,sum_insert,mem_singleton,xa,yb,cd,not_false_eq_true,
-      sum_singleton,vx,vy,Test.limit]
+    simp [charge,ea,eb,ec,xa,yb,cd,vx,vy,Test.limit]
     omega
   refine ⟨idx _ nc _ nd cd,F.small (X.sub hl) ea vx xa,F.small (Y.sub hm) eb vy yb,
     F.forced gn nc nd cd,F.forced gn nd nc cd.symm,?_⟩
@@ -60,20 +60,20 @@ theorem aligned_bound (ht : T ∈ tests) (hx : x ∈ F.U) (hy : y ∈ F.U)
     obtain ⟨z,u,v⟩ := not_disjoint_iff.mp k
     rw [ea,mem_insert,mem_singleton] at u
     rw [eb,mem_insert,mem_singleton] at v
-    rcases u with rfl|rfl <;> rcases v with rfl|rfl <;> first | contradiction | rfl
+    grind
   have ac0 : B.link l n = 0 → a ∈ B.ends n := by
     intro h
     obtain ⟨z,u,v⟩ := not_disjoint_iff.mp ((link_zero ln).mp h)
     rw [ea,mem_insert,mem_singleton] at u
-    rcases u with rfl|rfl <;> first | contradiction | exact v
+    grind
   have bc0 : B.link m n = 0 → b ∈ B.ends n := by
     intro h
     obtain ⟨z,u,v⟩ := not_disjoint_iff.mp ((link_zero mn).mp h)
     rw [eb,mem_insert,mem_singleton] at u
-    rcases u with rfl|rfl <;> first | contradiction | exact v
+    grind
   have inside (z) (k : z ∈ B.ends n) : F.mark z = F.mark c ∨ F.mark z = F.mark d := by
     rw [ec,mem_insert,mem_singleton] at k
-    exact k.imp (congrArg _) (congrArg _)
+    exact k.imp (congrArg F.mark) (congrArg F.mark)
   obtain ⟨C⟩ := F.h.colors F.p
   obtain ⟨pq,pr,qr⟩ := F.diff
   have u := C.tight F.h pq pr qr X Y sep hl hm hn lm ln
