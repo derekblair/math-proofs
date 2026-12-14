@@ -97,4 +97,37 @@ theorem Cases.cycle (c : Cases n hi) [Nonempty V] (hmin : ∀ v, 3 ≤ G.degree 
   obtain ⟨k,H,_,hk,hH⟩ := exists_min_counterexample ⟨‹Nonempty V›,hmin,hno⟩
   exact c.exclude hH (by rw [Fintype.card_fin]; exact hk.trans hle)
 
+/-- A candidate with isolated padding restricts to a genuine graph of
+minimum degree three on its support. A single known edge suffices
+to make that support nonempty. -/
+theorem Cases.incident (c : Cases n hi) {m D : ℕ} (hle : m ≤ n)
+    {H : SimpleGraph (Fin m)} [DecidableRel H.Adj] (hH : Candidate D H)
+    {x y : Fin m} (he : H.Adj x y) : False := by
+  classical
+  let _ : Nonempty H.support := ⟨⟨x, he.mem_support_left⟩⟩
+  have hmin (v : H.support) : 3 ≤ (H.induce H.support).degree v := by
+    rw [degree_induce_support]
+    obtain ⟨w,hw⟩ := (H.mem_support).mp v.property
+    exact hH.lower _ w hw
+  have hcard : Fintype.card H.support ≤ n := by
+    have := Fintype.card_le_of_injective _ (Subtype.val_injective (p := (· ∈ H.support)))
+    simpa using this.trans (show Fintype.card (Fin m) ≤ n by simpa)
+  obtain ⟨k,hk⟩ := c.cycle hmin hcard
+  let e : H.induce H.support ↪g H := SimpleGraph.Embedding.induce H.support
+  exact hH.avoids ⟨k, hk.of_injective e.toHom e.injective⟩
+
+theorem Cases.covered (c : Cases n hi) : Covered n := by
+  intro D t hd ht hb H _ hH hI _
+  have hr : ∀ p ∈ ddEdgesH1 D t, p.1 < n ∧ p.2 < n := by
+    intro p hp
+    simp only [ddEdgesH1, List.mem_append, List.mem_map, List.mem_range, List.mem_flatMap,
+      List.mem_cons, List.not_mem_nil, or_false] at hp
+    rcases hp with (((⟨i, hi, rfl⟩ | ⟨i, hi, rfl⟩) | ⟨i, hi, rfl⟩) | ⟨j, hj, rfl | rfl⟩) <;>
+      dsimp only <;> omega
+  have he : (0,1) ∈ ddEdgesH1 D t := by
+    simp only [ddEdgesH1, List.mem_append, List.mem_map, List.mem_range]
+    exact Or.inl (Or.inl (Or.inl ⟨0,by omega,rfl⟩))
+  exact c.incident le_rfl hH (hI.pos ⟨0,(hr _ he).1⟩ ⟨1,(hr _ he).2⟩
+    ((pb_pairListMask _ hr (hr _ he).1 (hr _ he).2).mpr (Or.inl he)))
+
 end MathProofs.ErdosGyarfas.DiameterFour.DucoffeDumitru.Symmetric.Girth
