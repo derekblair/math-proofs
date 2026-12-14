@@ -1,2 +1,1 @@
-import MathProofs.TomarPencil.Partitions
 import MathProofs.TomarPencil.Reduction
