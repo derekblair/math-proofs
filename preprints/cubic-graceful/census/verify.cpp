@@ -175,13 +175,16 @@ struct Graph {
         require(pick >= 0, "partition");
         for (int v = 0; v < n; ++v) if (color[v] == pick) {
             Colors child = color;
-            child[v] = cells;
+            // Insert the singleton first within its own cell. Descendants
+            // of an earlier cell therefore always precede all later cells.
+            for (int j = 0; j < n; ++j)
+                if (color[j] > pick || (color[j] == pick && j != v)) ++child[j];
             visit(child,cells+1);
         }
     }
 };
 
-int main() {
+int main() try {
     auto expected = connectedCounts();
     std::array<std::set<Code>,21> keys;
     std::array<Wide,21> observed{};
@@ -204,4 +207,7 @@ int main() {
         if (expected[n]) std::cout << n << ' ' << keys[n].size() << ' '
             << decimal(observed[n]) << ' ' << decimal(expected[n]) << '\n';
     }
+} catch (const std::exception& err) {
+    std::cerr << "verify: " << err.what() << '\n';
+    return 1;
 }

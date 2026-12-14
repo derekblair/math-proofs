@@ -174,7 +174,7 @@ struct Search {
     }
 };
 
-int main() {
+int main() try {
     std::string line;
     unsigned long long rows = 0, worst = 0;
     while (std::getline(std::cin, line)) {
@@ -193,4 +193,7 @@ int main() {
     }
     if (!std::cin.eof() || !std::cout.flush() || !rows) return 1;
     std::cerr << "rows " << rows << " max nodes " << worst << '\n';
+} catch (const std::exception& err) {
+    std::cerr << "produce: " << err.what() << '\n';
+    return 1;
 }
