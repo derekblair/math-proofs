@@ -76,6 +76,15 @@ I checked axioms transitively by the module of each declaration, including gener
 
 The fresh kernel replay passed on 2026-12-14 UTC. I first ran a negative control with the nonexistent module `MathProofs.SchreierDipole.Missing`. The checker rejected it for missing oleans. I then ran `taskset -c 0 leanchecker --fresh -v MathProofs.SchreierDipole.Main`. It reported `replaying MathProofs.SchreierDipole.Main with --fresh` and exited successfully. The fresh mode replays the imported declarations and the target into an empty kernel environment. Both runs were pinned to CPU 0. I held the shared build lock through the compilation, axiom audit and replay. The minimum recorded free space on the root filesystem in the 50 samples from that job was 121,927,950,336 bytes.
 
+### Paper receipt
+
+On 2026-12-14 UTC I rendered the [final TeX](preprints/schreier-dipoles/paper.tex) twice with pdfTeX 1.40.28, shell escape disabled, under the shared lock. Both runs produced the same [13-page PDF](preprints/schreier-dipoles/paper.pdf) of 218,691 bytes without warnings or box errors. I checked the page sequence, inspected the layout and matched the 22 word entries in Sections 2 and 9 to the two Lean tables. Appendices A and B present the separate integer computations. Neither the PDF nor these certificates are imported by Lean.
+
+| File | SHA-256 |
+| --- | --- |
+| `paper.tex` | `c9ecdf1ae2bf50330b0acda17a9fefccae60d464b21bf7ba70a5f686c0baa816` |
+| `paper.pdf` | `0cbdb895312a5f378a0a7c9d92a77f42259f3a90b8212ac12b30d8cf005b782b` |
+
 ### Reproduction
 
 Use the pinned compiler and dependency outputs with a fresh output path as above. Starting in the exported `lean/` directory, use the following module order. Here `out` is the absolute path of the empty output directory and `LEAN_PATH` already points to the packages. The single-core replay below uses CPU 0 as in this run.
