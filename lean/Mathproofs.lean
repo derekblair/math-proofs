@@ -109,3 +109,6 @@ import MathProofs.IdealRefresh
 
 -- Orthogonal lines in cyclic and order-thirteen rotational systems (PR #166).
 import MathProofs.Kirkman27
+
+-- Projective cubic maps with at most nine vertices outside triangular faces (PR #169).
+import MathProofs.ProjectiveNine
