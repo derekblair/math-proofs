@@ -1,0 +1,266 @@
+% Build with the command in README.md. This is a standalone plain pdfTeX source.
+\pdfoutput=1
+\input plain
+\pdfpagewidth=8.5in \pdfpageheight=11in
+\pdftrailerid{}
+\pdfinfo{/Title (Four subplanes through a pencil in a Tomar arc)
+ /Subject (Finite geometry)}
+\hoffset=.04in \voffset=0in \hsize=6.42in \vsize=8.95in
+\font\titlefont=cmbx12 at 20pt
+\font\bighead=cmbx12 at 15pt
+\font\smallhead=cmssbx10 at 10pt
+\font\small=cmss10 at 9pt
+\font\foliofont=cmssbx10 at 9pt
+\font\code=cmtt10 at 9pt
+\def\ink{\pdfliteral direct {0.07 0.19 0.29 rg 0.07 0.19 0.29 RG}}
+\def\teal{\pdfliteral direct {0.02 0.37 0.39 rg 0.02 0.37 0.39 RG}}
+\def\black{\pdfliteral direct {0 g 0 G}}
+\headline={\teal\smallhead COMBINATORICS\quad /\quad FINITE GEOMETRY\hfil
+  \small TOMAR ARCS\quad 14 DECEMBER 2026\black}
+\footline={\ink\small Pencils in an order-twelve arc\hfil\foliofont\folio\black}
+\parindent=0pt \parskip=4.5pt \baselineskip=13.5pt
+\abovedisplayskip=6pt plus 1pt minus 2pt
+\belowdisplayskip=6pt plus 1pt minus 2pt
+\abovedisplayshortskip=4pt \belowdisplayshortskip=5pt
+\emergencystretch=2em \tolerance=1800
+\def\section#1#2{\teal\hrule height1.1pt\black\vskip13pt
+  \hbox{\teal\bighead #1\quad\ink #2\black}\vskip6pt}
+\def\sub#1{\par\vskip5pt{\teal\smallhead #1\black}\par\nobreak}
+\def\nextpage{\par\vfill\eject}
+\def\tagline#1{\par\vfill\teal\hrule height.5pt\black
+  \vskip5pt\noindent{\small #1}\par\eject}
+\def\abs#1{\left|#1\right|}
+\teal\hrule height1.1pt\black
+\vskip16pt
+{\ink\titlefont\hbox{Excluding four subplanes in a pencil}
+\vskip4pt\hbox{in a Tomar arc of order twelve}\black}
+\vskip11pt
+{\it Two secants disjoint on the arc have just one meeting point. Keeping
+track of the radial through this point reduces the search to 322 charts.
+Each fails on at most three singleton directions.}
+
+\sub{1\quad Statement}
+Let $K$ be a maximal arc of degree four in a projective plane of order 12.
+It has 40 points and every secant contains four of them. Suppose four
+subplanes $X_0,\ldots,X_3$ of order three lie in $K$ and their six pairwise
+intersections are distinct lines through one point $O$. Call this the
+{\it pencil profile}. Identify a subplane with its point set. Its lines
+contain all four arc points on their ambient extensions.
+
+{\bf Theorem 1 (computer-assisted).} In the pencil profile, at least one of
+the three packets defined on page 2 fills a whole bipartite block of zero
+points. Equivalently, no chart free of such a block extends to the required
+ambient incidence structure.
+
+{\bf Corollary.} For the arc formed by a subplane of order three and its
+free points in an order-twelve plane, the pencil profile is impossible.
+
+The corollary uses Tomar's Theorem A [1]. The proof addresses one
+intersection profile. It leaves open the all-triangle profile, the general
+three-subplane bound and the existence of a plane of order twelve.
+
+\sub{Incidence facts}
+The arc secants on $K$ form a $2$-$(40,4,1)$ design since every two points
+have one join. Through a point of $K$ there are $39/3=13$ secants. Through
+each point outside $K$ there are $40/4=10$, partitioning $K$ into a
+{\it spread}. Two secants disjoint on $K$ occur together in exactly one
+spread, at their ambient intersection.
+
+For any one $X_i$, a secant either contains a block of $X_i$ or meets it
+in just one point. Indeed, through a point of $K$ outside $X_i$ the joins
+to its 13 points are distinct by pair closure and exhaust the pencil.
+A spread therefore has exactly one line of $X_i$, since $13=10+3$.
+Throughout, a line of a subplane means its ambient extension when discussing
+outside points.
+\tagline{The proof uses an independent finite search. Page 5 specifies its interface with Lean.}
+
+\section{2}{The radial groups and the packets}
+The 13 secants through $O$ are the {\it radials}. Each supplies a group of
+three other points of $K$, all with the same set of plane labels. A second
+point of $X_i$ on a radial forces the entire arc block into $X_i$. There
+are six groups labelled by two indices $ij$, one per intersection. No
+third index is possible away from $O$. Each plane uses four radials,
+leaving a single group labelled just $i$ in each plane. The last three
+groups, denoted $A,B,C$, have empty label. Their nine points are the zeros.
+
+\sub{Line types}
+A nonradial meets each group at most once. The nine nonradial lines internal
+to $X_i$ each take one point of its singleton group and one from each of
+its three double groups. They lie in no other selected plane. On an exterior
+nonradial each plane label occurs once, so the four label sizes have sum
+four. The possibilities in increasing order are $0022,0112,1111$.
+
+Each singleton point has nine lines outside its own plane. Its joins with
+the nine zeros must be on these lines, and a line through a singleton
+cannot contain two zeros. Thus all nine lines contain a zero. This removes
+$1111$ and forces a line of type $0112$ to use the two singleton labels
+complementary to its double label.
+
+\sub{The three packets}
+Pair each double group $U$ with its complementary group $V$. The unordered
+pairs are
+$$
+ (01,23),\qquad(02,13),\qquad(03,12).
+$$
+The nine joins between $U$ and $V$ are exterior, and must be of type
+$0022$. Call their nine zero pairs a {\it packet}. Every pair of zeros from
+different groups occurs once and the three packets partition the 27 edges
+of $K_{3,3,3}$. In a packet put each edge in the cell indexed by its points
+of $U$ and $V$. No two edges in a row or column share a zero, by uniqueness
+of joins. We retain both partitions of this grid, since a packet alone loses
+the identities of the double points.
+
+\sub{A full block and the corollary}
+If a packet is all nine pairs between two zero groups, its nine secants use
+just these groups and $U,V$. Together with the four radials they lie on
+13 arc points including $O$. The 13 lines account for $13\cdot4\cdot3$
+distinct ordered pairs, all $13\cdot12$ possible pairs. Thus the set is
+closed. Through each point it has four lines, and a line meets the other
+twelve at its four points. This is a projective plane of order three.
+It contains zeros, so it is new. The radial of $U$ now lies in three
+subplanes, contradicting [1, Theorem A] for a Tomar arc. This proves the
+corollary once Theorem 1 is established.
+\tagline{The rest of the proof assumes that no packet fills a bipartite block.}
+
+\section{3}{Counting along all thirteen directions}
+A spread contains one radial $D$, the unique line in it covering $O$.
+Let $b$ be the size of the label of $D$. The other nine lines include
+$4-b$ internal lines, one for each plane missing $D$. The remaining $5+b$
+lines are exterior. They cover six zeros if $b=0$ and nine otherwise.
+Subtracting one zero for each exterior line gives the last column below.
+$$
+\vcenter{\offinterlineskip\halign{\strut\quad#\hfil\quad&
+\quad\hfil#\quad&\quad\hfil#\quad&\quad\hfil#\quad&\quad\hfil#\quad\cr
+Radial&Internal&Exterior&Zeros&Two-zero lines\cr
+\noalign{\hrule height.45pt\vskip3pt}
+Zero&4&5&6&1\cr
+Singleton&3&6&9&3\cr
+Double&2&7&9&2\cr}}
+$$
+For a packet $p$ write $x_p$ for the number of its two-zero lines in this
+spread. At a double group $U$ of $p$, the internal lines take one point per
+index in $U$ missing from $D$. If $D$ is the radial of $U$ it already takes
+the entire group. Thus the number of exterior lines using $U$ is
+$$
+   1+\abs{U\cap {\rm label}(D)}-3[\,D\hbox{ is the radial of }U\,].
+$$
+In particular on a singleton direction $i$, one side of every packet has
+capacity one. The three two-zero lines must come one per packet. In each
+packet the side containing $i$ also supplies exactly one $0112$ line.
+
+\sub{An endpoint constraint}
+Fix an edge $e=ab$ of packet $p$ and another packet $q$. Put
+$y_q(z)=3-\deg_q(z)$, where degrees count zero edges. Each deficit is
+nonnegative by grid disjointness and their sum is nine. Of the $q$-lines,
+exactly $9-\deg_q(a)-\deg_q(b)=3+y_q(a)+y_q(b)$ are disjoint from $e$ on
+$K$. Indeed their double groups are different and $ab$ is not a $q$-edge.
+
+The line of $e$ meets the nine radials it avoids at nine distinct outside
+points. Four are singleton directions, each contributing one $q$-line.
+The remaining zero direction supplies none. Neither radial of $q$ can
+supply a $q$-line. On the two radials of the third packet $r$ there is
+exactly one further two-zero line, from $p$ or $q$. Hence
+$$
+ 1\le y_q(a)+y_q(b)\le3,\qquad
+ t_r(e)=3-y_q(a)-y_q(b),
+$$
+where $t_r(e)$ counts the directions of $r$ in which the partner
+belongs to $p$. Each such partnership contributes twice to the sum over
+$e$ in $p$. Consequently $\sum_z y_p(z)y_q(z)=27-\sum_z\deg_p(z)y_q(z)$
+is even for each packet pair.
+\tagline{The endpoint and parity tests depend only on the packet partition.}
+
+\section{4}{From grid placements to incompatible rows}
+\sub{Four colors on the disjointness graph}
+In each grid make a graph on the nine cells. Join cells if their edges
+share no zero and they are in different rows and different columns. This
+means precisely that their secants are disjoint on $K$. Their unique
+meeting spread has neither a zero nor a singleton radial by page 3, and
+it cannot have a radial of their own packet. Color this graph edge by
+one of the four radial directions of the other two packets. The coloring
+is proper because a direction gives a unique spread for the cell, with
+just one partner. For each cell the number of colors from a specified
+other packet $r$ is exactly $t_r(e)$. We test this by assigning one edge
+at a time, trying every unused color at both endpoints with remaining
+capacity. A failure in any grid excludes the chart.
+
+\sub{Fifty-four objects on a singleton direction}
+Fix $i$. The nine outside points on its radial give nine rows. Every
+nonradial avoiding this group belongs to just one row, by intersecting that
+radial. All 27 two-zero lines are present. In each packet orient the grid
+so its row group is the side containing $i$. Each point of that side has
+already met six different zeros on its three grid lines. The three
+remaining zeros give three distinct slots for $0112$ lines at this point.
+Such a slot specifies its double point and its zero. The missing singleton
+identities are unnecessary. These $3\cdot3\cdot3=27$ slots describe exactly
+the one-zero lines avoiding the singleton group of $i$.
+
+A projected row takes one grid cell and one slot from each packet.
+The cells must use six different zeros. Assign the three unused zeros
+bijectively to the slots and choose every possible row point for each slot,
+excluding the row of the chosen cell. This generates all necessary rows.
+The nine rows must form an exact cover of the 54 objects. The search chooses
+an uncovered object with fewest available rows and branches on every such
+row, removing all conflicts. Dropping the internal lines and singleton
+identities can only enlarge the set of possibilities.
+
+\sub{A common encoding}
+Record each cover by its 27 co-occurring pairs of grid cells from different
+packets. Use three blocks of 81 bits for packet pairs $(0,1),(0,2),(1,2)$
+and within a block use bit $9a+b$ for row-major cells $a,b$ in the original
+grids. Only the slot lookup changes when a grid is transposed for a direction.
+Masks for distinct singleton directions must have empty intersection.
+Otherwise two distinct lines meet at two outside points, impossible.
+Testing four lists therefore requires choosing one mask per list, each
+disjoint from the union of its predecessors.
+\tagline{An empty candidate list, or incompatibility on just some directions, suffices.}
+
+\section{5}{Exhaustion and verification boundary}
+Number zeros by consecutive triples and edges lexicographically. Enumerate
+all $ {27\choose9}$ masks, marking translates under permutations of triples
+and permutations within each triple (group order $6^4$). Omit the three
+full blocks. Fill each representative grid in row-major order, rejecting
+repeated endpoints in a row or column. Permuting rows and columns puts
+the least edge first and sorts the rest of its row and column uniquely.
+There are 695 feasible packet orbits, with 712,332 labelled masks.
+
+Anchor a partition at the least packet orbit and split the remaining
+18 edges into two feasible nines, requiring the first remaining edge in
+the first mate. Break ties by the smaller mate mask after every transport
+back to the anchor, trying every tied anchor. All such transports are
+obtained from one transport and the anchor stabilizer. Those preserving
+the minimum give the partition stabilizer. On the grid product take the
+least index per orbit. Each packet permutation lifts to four plane
+permutations. In the displayed order on page 2, the sides containing 0
+form a star. Its image is any of four stars, hence the allowed flips are
+exactly the even subsets of the three grids. The permutations fixing 0
+induce all six packet permutations. This proves coverage of the quotient.
+
+$$
+\vcenter{\halign{\strut #\hfil\qquad&\hfil#\qquad&\hfil#\cr
+Test passed&Packet orbits&Chart orbits\cr
+\noalign{\hrule height.45pt\vskip2pt}
+Grid admissibility and no full block&226,694&3,177,800\cr
+Endpoint bounds and parity&4,943&236,444\cr
+Proper coloring with local counts&50&322\cr
+Compatible singleton covers&0&0\cr}}
+$$
+Of the 322 charts, 32 fail on one direction, 285 first fail on two,
+and five first fail on three. The computation in the accompanying
+{\code verification/} directory is independent of the original search
+logs. This completes the computer-assisted proof of Theorem 1.
+
+\sub{What Lean proves}
+The {\code TomarPencil} modules prove arc and subplane counts, singleton
+saturation, the spread table, orthogonality and the full-block implication.
+They also check all 322 supplied tables by kernel reduction and exclude
+every pencil realizing their masks. Generation and completeness of the
+catalog, including the orbit and exact-cover searches, remain external.
+The actual-plane Lean statement explicitly assumes both catalog coverage
+and the line bound of [1]. The headline has no unconditional Lean proof here.
+
+\sub{Reference}
+[1] T.~S.~Tomar, {\it Subplanes of order 3 and maximal arcs in projective
+planes of order 12}, Theorem A and Section 7, Hexagon 2611.00389v1.\par
+{\code https://hexagonmath.org/pdf/2611.00389v1}
+\bye
