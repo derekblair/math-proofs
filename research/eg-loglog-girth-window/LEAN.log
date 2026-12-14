@@ -1,0 +1,4 @@
+'LinearGirthArithmetic.two_return_half' depends on axioms: [propext, Quot.sound]
+'LinearGirthArithmetic.two_return_arcs' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LinearGirthArithmetic.one_matching_return' depends on axioms: [propext, Quot.sound]
+'LinearGirthArithmetic.simultaneous_flip_gain' depends on axioms: [propext, Quot.sound]

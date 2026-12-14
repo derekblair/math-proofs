@@ -1,0 +1,3 @@
+terminal glue offset 0 exact skeleton cycle spectrum [6, 7, 8]
+terminal glue offset 1 exact skeleton cycle spectrum [7, 8, 9]
+terminal glue offset 2 exact skeleton cycle spectrum [7, 8, 9, 10]

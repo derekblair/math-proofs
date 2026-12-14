@@ -1,0 +1,45 @@
+hosen_reverse' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EGRotation.restricted' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EGRotation.taggedChoice' depends on axioms: [propext, Classical.choice, Quot.sound]
+<stdin>:4481:0: warning: automatically included section variable(s) unused in theorem `EGRotation.Labelled.Data.ring_occurrence`:
+  [Fintype V]
+  [DecidableRel G.Adj]
+  [DecidableEq V]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [Fintype V] [DecidableRel G.Adj] [DecidableEq V] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+<stdin>:4505:0: warning: automatically included section variable(s) unused in theorem `EGRotation.Labelled.Data.boundary_nonbacktracking`:
+  [Fintype V]
+  [DecidableRel G.Adj]
+  [DecidableEq V]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [Fintype V] [DecidableRel G.Adj] [DecidableEq V] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+'EGRotation.Labelled.Data.ring_occurrence' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EGRotation.Labelled.Data.boundary_nonbacktracking' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EGRotation.Labelled.Data.two_boundary_occurrences' depends on axioms: [propext, Classical.choice, Quot.sound]
+<stdin>:4556:0: warning: automatically included section variable(s) unused in theorem `EGRotation.signed_next_tail`:
+  [Fintype V]
+  [DecidableRel G.Adj]
+  [DecidableEq V]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [Fintype V] [DecidableRel G.Adj] [DecidableEq V] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+'EGRotation.signed_next_turn' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EGRotation.chosen_edge_double' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EGRotation.signedData' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EGRotation.dyadic_of_signed_cubic_rotation' depends on axioms: [propext,
+ Classical.choice,
+ Lean.ofReduceBool,
+ Lean.trustCompiler,
+ Quot.sound]
+'EGRotation.dyadic_of_labelled_cycles' depends on axioms: [propext,
+ Classical.choice,
+ Lean.ofReduceBool,
+ Lean.trustCompiler,
+ Quot.sound]
+
+producer=0 lean=0
