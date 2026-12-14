@@ -80,8 +80,9 @@ def Concentrated : Prop :=
     (∃ x ∈ D.fan R, x ∈ D.zeros) ∧
     ∃ i j, i ≠ j ∧ ∃ l ∈ R, D.X i ∩ D.X j = A.block l
 
-theorem concentration_forces_third (h : D.Concentrated) : ¬ A.LineCap := by
-  rintro cap
+theorem third_plane (h : D.Concentrated) :
+    ∃ i j, i ≠ j ∧ ∃ l ∈ A.pencil D.o, D.X i ∩ D.X j = A.block l ∧
+      ∃ Z, A.Closed Z ∧ A.block l ⊆ Z ∧ D.X i ≠ Z ∧ D.X j ≠ Z := by
   obtain ⟨R,T,hr,nr,ht,nt,hd,full,⟨x,hx,hz⟩,i,j,ne,l,hl,eq⟩ := h
   have rad (m) (hm : m ∈ R) : A.block m ⊆ D.fan R := by
     intro y hy
@@ -99,14 +100,23 @@ theorem concentration_forces_third (h : D.Concentrated) : ¬ A.LineCap := by
     (by rw [card_union_of_disjoint hd,nr,nt]) (by
       intro m hm
       exact (mem_union.mp hm).elim (rad m) (full m))
-  have hcap := cap l (rs hl) _ _ _ (D.plane i) (D.plane j) cl
-    (by rw [← eq]; exact inter_subset_left) (by rw [← eq]; exact inter_subset_right) (rad l hl)
-  rcases hcap with e | e | e
-  · have k := D.pair_size i j ne
-    rw [e, inter_self, (D.plane j).size] at k
-    contradiction
-  · exact (D.mem_zeros.mp hz).2 i (e.symm ▸ hx)
-  · exact (D.mem_zeros.mp hz).2 j (e.symm ▸ hx)
+  exact ⟨i,j,ne,l,hr hl,eq,D.fan R,cl,rad l hl,
+    fun e => (D.mem_zeros.mp hz).2 i (e.symm ▸ hx),
+    fun e => (D.mem_zeros.mp hz).2 j (e.symm ▸ hx)⟩
+
+omit [DecidableEq L] in
+theorem plane_ne {i j} (ne : i ≠ j) : D.X i ≠ D.X j := by
+  intro e
+  have k := D.pair_size i j ne
+  rw [e,inter_self,(D.plane j).size] at k
+  contradiction
+
+theorem concentration_forces_third (h : D.Concentrated) : ¬ A.LineCap := by
+  intro cap
+  obtain ⟨i,j,ne,l,hl,eq,Z,hZ,r,a,b⟩ := D.third_plane h
+  have k := cap l (A.mem_pencil.mp hl).1 _ _ _ (D.plane i) (D.plane j) hZ
+    (by rw [← eq]; exact inter_subset_left) (by rw [← eq]; exact inter_subset_right) r
+  exact k.elim (D.plane_ne ne) (fun h => h.elim a b)
 
 end Pencil
 end TomarPencil

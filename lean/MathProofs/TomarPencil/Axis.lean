@@ -15,10 +15,10 @@ structure Axis (A : Arc P L) where
   common : ∀ X ∈ planes, A.block line ⊆ X
   cover : ∀ x ∈ A.K, ∃ X ∈ planes, x ∈ X
 
-theorem Arc.axis_of_failure (h : ¬ A.LineCap) : Nonempty (Axis A) := by
-  unfold Arc.LineCap at h
-  push Not at h
-  obtain ⟨l,hl,X,Y,Z,hX,hY,hZ,x,y,z,xy,xz,yz⟩ := h
+theorem Arc.axis_of_three {l : L} {X Y Z : Finset P} (hl : l ∈ A.sec)
+    (hX : A.Closed X) (hY : A.Closed Y) (hZ : A.Closed Z)
+    (x : A.block l ⊆ X) (y : A.block l ⊆ Y) (z : A.block l ⊆ Z)
+    (xy : X ≠ Y) (xz : X ≠ Z) (yz : Y ≠ Z) : ∃ F : Axis A, F.line = l := by
   have n := A.block_card hl
   obtain ⟨W,hW,wx,wy,wz,c⟩ := Arc.fourth hX hY hZ n x
     (Arc.meet_eq hX hY xy n x y) (Arc.meet_eq hX hZ xz n x z) (Arc.meet_eq hY hZ yz n y z)
@@ -28,7 +28,7 @@ theorem Arc.axis_of_failure (h : ¬ A.LineCap) : Nonempty (Axis A) := by
     have k := hW.size
     rw [e,n] at k; contradiction
   have w : A.block l ⊆ W := by rw [← wx]; exact inter_subset_right
-  refine ⟨l,hl,{X,Y,Z,W},by simp [xy,xz,yz,diff _ wx,diff _ wy,diff _ wz],?_,?_,?_⟩
+  refine ⟨⟨l,hl,{X,Y,Z,W},by simp [xy,xz,yz,diff _ wx,diff _ wy,diff _ wz],?_,?_,?_⟩,rfl⟩
   · intro T h
     simp only [mem_insert,mem_singleton] at h
     rcases h with rfl | rfl | rfl | rfl <;> assumption
@@ -42,6 +42,13 @@ theorem Arc.axis_of_failure (h : ¬ A.LineCap) : Nonempty (Axis A) := by
   · exact ⟨Y,by simp,a⟩
   · exact ⟨Z,by simp,a⟩
   · exact ⟨W,by simp,a⟩
+
+theorem Arc.axis_of_failure (h : ¬ A.LineCap) : Nonempty (Axis A) := by
+  unfold Arc.LineCap at h
+  push Not at h
+  obtain ⟨l,hl,X,Y,Z,hX,hY,hZ,x,y,z,xy,xz,yz⟩ := h
+  obtain ⟨F,_⟩ := axis_of_three hl hX hY hZ x y z xy xz yz
+  exact ⟨F⟩
 
 namespace Axis
 variable (F : Axis A) {x y : P} {X Y U V : Finset P} {l : L}

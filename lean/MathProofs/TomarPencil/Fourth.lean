@@ -8,8 +8,8 @@ namespace TomarPencil.Arc
 open Finset
 variable {P L : Type*} [DecidableEq P] {A : Arc P L} {X Y Z R : Finset P}
 
-theorem small_inter (hX : A.Closed X) (hY : A.Closed Y) (ne : X ≠ Y) :
-    (X ∩ Y).card ≤ 4 := by
+theorem inter_size (hX : A.Closed X) (hY : A.Closed Y) (ne : X ≠ Y) :
+    (X ∩ Y).card = 4 := by
   have k : ¬ Y ⊆ X := fun h => ne (eq_of_subset_of_card_le h (by rw [hX.size,hY.size])).symm
   obtain ⟨p,hp,hn⟩ := not_subset.mp k
   let S := (A.pencil p).filter fun l => A.block l ⊆ Y
@@ -22,19 +22,20 @@ theorem small_inter (hX : A.Closed X) (hY : A.Closed Y) (ne : X ≠ Y) :
     have two : 1 < (A.pts l ∩ Y).card := one_lt_card.mpr
       ⟨x,mem_inter.mpr ⟨a,hy⟩,p,mem_inter.mpr ⟨b,hp⟩,n⟩
     exact ⟨l,⟨mem_filter.mpr ⟨hl,hY.close _ hs two⟩,a⟩,fun _ t => v _ ⟨(mem_filter.mp t.1).1,t.2⟩⟩
-  have v (l) (hl : l ∈ S) : (A.pts l ∩ (X ∩ Y)).card ≤ 1 := by
+  have v (l) (hl : l ∈ S) : (A.pts l ∩ (X ∩ Y)).card = 1 := by
     obtain ⟨hs,b⟩ := A.mem_pencil.mp (mem_filter.mp hl).1
-    exact le_trans (card_le_card (inter_subset_inter_left inter_subset_left))
-      (le_of_eq (A.trace_one hX hs (fun t => hn (t (A.mem_block.mpr ⟨b,hY.sub hp⟩)))))
-  have w := sum_le_sum v
-  have t : (∑ l ∈ S, (A.pts l ∩ (X ∩ Y)).card) = (X ∩ Y).card := by
-    rw [← count_reverse]
-    have s (x) (hx : x ∈ X ∩ Y) : degree S A.pts x = 1 := by
-      apply TomarPencil.unique_card
-      simp only [mem_filter]; exact u x hx
-    rw [sum_congr rfl s]; simp
-  rw [t,sum_const,h] at w
-  exact w.trans (by decide)
+    have e : A.pts l ∩ (X ∩ Y) = A.pts l ∩ X := by
+      apply Subset.antisymm (inter_subset_inter_left inter_subset_left)
+      intro x hx
+      obtain ⟨a,c⟩ := mem_inter.mp hx
+      exact mem_inter.mpr ⟨a,mem_inter.mpr ⟨c,(mem_filter.mp hl).2 (A.mem_block.mpr ⟨a,hX.sub c⟩)⟩⟩
+    rw [e,A.trace_one hX hs (fun t => hn (t (A.mem_block.mpr ⟨b,hY.sub hp⟩)))]
+  have w := sum_hits S A.pts (X ∩ Y) 1 u v
+  rw [h,mul_one] at w
+  exact w.symm
+
+theorem small_inter (hX : A.Closed X) (hY : A.Closed Y) (ne : X ≠ Y) :
+    (X ∩ Y).card ≤ 4 := le_of_eq (inter_size hX hY ne)
 
 theorem meet_eq (hX : A.Closed X) (hY : A.Closed Y) (ne : X ≠ Y)
     (n : R.card = 4) (a : R ⊆ X) (b : R ⊆ Y) : X ∩ Y = R :=
