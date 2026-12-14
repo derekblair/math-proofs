@@ -1,0 +1,106 @@
+PASS sample literal binding C3sq-0-10 19 2 18 57
+PASS chart renderer 150 {'nodes': 11579, 'forks': 647, 'keys': 15106}
+Lean (version 4.27.0, x86_64-unknown-linux-gnu, commit db93fe1608548721853390a10cd40580fe7d22ae, Release)
+CHECK Core
+CHECK Sound
+'NineDag.reach_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NineDag.every_collision_key' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NineDag.branchSound' depends on axioms: [propext, Quot.sound]
+'NineDag.every_raw_slot' depends on axioms: [propext, Quot.sound]
+'NineDag.bottomUp' depends on axioms: [propext, Quot.sound]
+'NineDag.computed_key_nonzero' depends on axioms: [propext, Quot.sound]
+CHECK Chart002
+'NineDag.ok002' depends on axioms: [propext]
+CHECK IntegerWitnessChecker
+'IntegerWitnessChecker.exact' depends on axioms: [propext, Quot.sound]
+'IntegerWitnessChecker.eachValid' depends on axioms: [propext, Quot.sound]
+CHECK OddRowArithmetic
+'MetabelianOddRows.two_zero_of_odd' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MetabelianOddRows.check_dyadic_integer_certificate' depends on axioms: [propext, Classical.choice, Quot.sound]
+CHECK IntegerWitnessSound
+'IntegerWitnessChecker.valid_implies_vector_identity' depends on axioms: [propext, Quot.sound]
+'IntegerWitnessChecker.valid_annihilates_target' depends on axioms: [propext, Classical.choice, Quot.sound]
+CHECK AtlasImageChecker
+'AtlasImageChecker.checked_not_all_zero' depends on axioms: [propext, Quot.sound]
+CHECK TapeBranching
+'MetabelianTape.Profile.ofReadout' depends on axioms: [propext, Quot.sound]
+'MetabelianTape.Certificate.sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MetabelianTape.Rule.soundOfRank' depends on axioms: [propext, Classical.choice, Quot.sound]
+CHECK SignedSlitRows
+/tmp/tmp.itObYEJvUG/SignedSlitRows.lean:81:50: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+'SignedSlitRows.Restricted.restricted_tape' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SignedSlitRows.nonzero_image_terminal' depends on axioms: [propext, Quot.sound]
+'SignedSlitRows.nonzero_carry_terminal' depends on axioms: [propext]
+'SignedSlitRows.first_axis_terminal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SignedSlitRows.second_axis_terminal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SignedSlitRows.carry_tape' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SignedSlitRows.eval_fwd' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SignedSlitRows.eval_rev' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SignedSlitRows.tape_realization' depends on axioms: [propext, Classical.choice, Quot.sound]
+CHECK ActualSlitImage
+'ActualSlitImage.actualChart' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ActualSlitImage.initial_onto' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ActualSlitImage.transport' depends on axioms: [propext, Quot.sound]
+CHECK SlitRealizedProfile
+/tmp/tmp.itObYEJvUG/SlitRealizedProfile.lean:40:72: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+'SlitRealizedProfile.difference_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SlitRealizedProfile.realProfile' depends on axioms: [propext, Classical.choice, Quot.sound]
+CHECK SlitDagReadout
+/tmp/tmp.itObYEJvUG/SlitDagReadout.lean:54:4: warning: try 'simp' instead of 'simpa'
+
+Note: This linter can be disabled with `set_option linter.unnecessarySimpa false`
+/tmp/tmp.itObYEJvUG/SlitDagReadout.lean:64:4: warning: try 'simp' instead of 'simpa'
+
+Note: This linter can be disabled with `set_option linter.unnecessarySimpa false`
+/tmp/tmp.itObYEJvUG/SlitDagReadout.lean:124:24: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+/tmp/tmp.itObYEJvUG/SlitDagReadout.lean:129:32: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+'SlitDagReadout.beforeSites_trace' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SlitDagReadout.true_collision_slot' depends on axioms: [propext, Classical.choice, Quot.sound]
+CHECK SlitCodeCoordinates
+/tmp/tmp.itObYEJvUG/SlitCodeCoordinates.lean:12:56: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+/tmp/tmp.itObYEJvUG/SlitCodeCoordinates.lean:17:56: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+'SlitCodeCoordinates.linear3_readout' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SlitCodeCoordinates.linear4_readout' depends on axioms: [propext, Classical.choice, Quot.sound]
+CHECK AlgebraAdapter
+CHECK Payload
+'NineAdapter.transferSound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NineAdapter.leafSound' depends on axioms: [propext, Classical.choice, Quot.sound]
+CHECK Compose
+'NineAdapter.childOfCollision' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NineAdapter.chartSound' depends on axioms: [propext, Classical.choice, Quot.sound]
+CHECK Sample
+'NineAdapter.sampleChecked' depends on axioms: [propext]
+'NineAdapter.sampleChart' depends on axioms: [propext, Classical.choice, Quot.sound]
+CHECK SampleSites
+'NineAdapter.realizeAllSampleForks' depends on axioms: [propext, Quot.sound]
+CHECK SampleImage
+'NineAdapter.sampleImageSound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NineAdapter.sampleLeafModel' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NineAdapter.sampleChartRealImage' depends on axioms: [propext, Classical.choice, Quot.sound]
+CHECK SampleTwoForks
+'NineAdapter.sampleChartTwoForks' depends on axioms: [propext, Classical.choice, Quot.sound]
+CHECK SlitChart002Trace
+'SlitChart002.actual_trace' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SlitChart002.both_model_checks' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SlitChart002.forward_fork' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SlitChart002.reverse_fork' depends on axioms: [propext, Classical.choice, Quot.sound]
+CHECK SampleAssembled
+'NineAdapter.chart002_actual_cycle' depends on axioms: [propext, Classical.choice, Quot.sound]
+CHECK SampleConcrete
+'NineAdapter.concrete_chart002_cycle' depends on axioms: [propext, Classical.choice, Quot.sound]
+CHECK Controls
+'NineAdapter.swappedSlotsRejected' depends on axioms: [propext]
+'NineAdapter.unknownPremiseRejected' depends on axioms: [propext]
+PASS
