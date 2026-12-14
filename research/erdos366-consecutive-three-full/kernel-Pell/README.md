@@ -121,7 +121,11 @@ Replay: `python check.py; python pell.py`. The rank method
 matches direct finite-orbit computation for every squarefree
 e<1000. Conditioning on the square cyclotomic factor, all
 6,083 squarefree d≤10,000 are excluded at all heights by checking
-2,322 distinct relevant e>1.
+1,875 distinct relevant e>1. The archived log reports 2,322 entries
+in the rank cache. The preceding control populated it with the 607
+squarefree inputs from 2 to 999, of which 447 lie outside the search.
+The independent replay counts the two sets separately. See the
+[verification report](../../../VERIFY-167.md).
 
 ## Correctly credited infinite subfamily
 
