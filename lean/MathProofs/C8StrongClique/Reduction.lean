@@ -55,7 +55,7 @@ theorem Family.seven (F : Family G H d k) : k ≤ 7 := by
     (fun i => F.edges (a i))
   intro u v e
   have eq : (a u.1,u.2) = (a v.1,v.2) := F.inj e
-  exact Prod.ext (Fin.ext (congrArg (fun p : Fin k × Bool => p.1.val) eq)) (congrArg Prod.snd eq)
+  exact Prod.ext (Fin.ext (congrArg (fun p : Fin k × Bool => p.1.val) eq)) (Prod.mk.inj eq).2
 
 omit [DecidableEq V] in
 set_option maxHeartbeats 0 in
