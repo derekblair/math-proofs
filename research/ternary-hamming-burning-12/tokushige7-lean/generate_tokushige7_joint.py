@@ -267,7 +267,8 @@ def generate_kernels(root: Path) -> None:
     for r in range(11):
         k = rstar(win_w(r))
         out.append(f"  {'[' if r == 0 else ' '}{k},\n" if r < 10 else f"   {k}]\n")
-    out.append("\n/-- The constants are the packed reversed weights of the eleven windows. -/\n")
+    out.append("\nset_option maxHeartbeats 0 in\n")
+    out.append("/-- The constants are the packed reversed weights of the eleven windows. -/\n")
     out.append("theorem winKernels_eq : ∀ r < 11, winKernels.getD r 0 = RstarOf JB (winW r)\n")
     for r in range(11):
         out.append(f"  | {r}, _ => by decide +kernel\n")
@@ -394,6 +395,15 @@ theorem jointCerts_checked : ∀ c ∈ jointCerts, JointCertChecked jointBankOf 
     for sh in shapes:
         out.append(f"  · exact checked{sh.k}\n")
     out.append("""
+/-- The 32 numerical joint-certificate checks used by the residual reduction. -/
+def JointShapeCertificates7 : Prop :=
+  ∀ c ∈ jointCerts, JointCertChecked jointBankOf winKernels c
+
+/-- All 32 checks are proved by the generated certificate modules. -/
+theorem jointShapeCertificates7 : JointShapeCertificates7 := by
+  intro c hc
+  exact jointCerts_checked c hc
+
 /-- Every block of every certificate has a bank. -/
 theorem jointCert_sizes : ∀ c ∈ jointCerts, ∀ s ∈ c.shape, 1 ≤ s ∧ s ≤ 10 := by decide
 

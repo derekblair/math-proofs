@@ -7,8 +7,8 @@ import Mathproofs.Combinatorics.TernaryTokushige7Residual
 `residualJT` stores `[NP, LB, G, PH, tag, idx]` under each residual profile key. A tag-zero code
 uses an original one-colour certificate; a tag-one code uses a joint-colour certificate. Kernel
 checks cover every residual profile, identify its packed profile `NP`, and validate every code.
-The 32 numerical joint-certificate checks form the explicit remaining hypothesis
-`JointShapeCertificates7`; the reduction of `Statement 7` to that proposition is unconditional.
+The 32 numerical joint-certificate checks form `JointShapeCertificates7`. The generated
+certificate modules prove all 32 checks, making `Statement 7` and `b(H(22,3)) = 16` unconditional.
 -/
 
 namespace Tokushige7
@@ -85,7 +85,8 @@ theorem statement7_of_residualValid (u : Fin 22 → Word) (hu : ∀ j, (u j).len
       have hband := bands_sound hV hB
       rw [hn] at hband
       exact statement7_of_joint_cert (hcerts c hc)
-        (fun s hs => jointBankFacts s (jointCert_sizes c hc s hs).2) jointBank0_eq u hu
+        (fun s hs => jointBankFacts s (jointCert_sizes c hc s hs).2)
+        (fun s hs hsmax => bankFacts_all s hs hsmax) jointBank0_eq u hu
         (βOf (codeLB code)) (φOf (codePH code)) hshape hband
     · simp [codeShapeOK, ht, ht1] at hS
 
@@ -145,12 +146,26 @@ theorem statement7_residual_of_jointCertificates (hcerts : JointShapeCertificate
 theorem statement7_of_jointCertificates : JointShapeCertificates7 → Statement 7 :=
   fun hcerts => statement7_iff_residual.mpr (statement7_residual_of_jointCertificates hcerts)
 
-/-- The burning number of `H(22,3)` follows from the 32 remaining numerical checks. -/
+/-- The burning number of `H(22,3)` follows from the 32 numerical checks. -/
 theorem burningNumber_22_of_jointCertificates : JointShapeCertificates7 → BurningNumberIs 22 16 :=
   fun hcerts => burningNumber_22_of_statement7 (statement7_of_jointCertificates hcerts)
+
+/-- **All 2,444 residual profiles are proved.** -/
+theorem statement7_residual : Residual7 :=
+  statement7_residual_of_jointCertificates jointShapeCertificates7
+
+/-- **Tokushige's Statement 7, unconditionally.** -/
+theorem statement7 : Statement 7 := statement7_iff_residual.mpr statement7_residual
+
+/-- The burning number of `H(22,3)` is `16`, unconditionally. -/
+theorem burningNumber_22 : BurningNumberIs 22 16 :=
+  burningNumber_22_of_statement7 statement7
 
 end Tokushige7
 
 #print axioms Tokushige7.statement7_residual_of_jointCertificates
 #print axioms Tokushige7.statement7_of_jointCertificates
 #print axioms Tokushige7.burningNumber_22_of_jointCertificates
+#print axioms Tokushige7.statement7_residual
+#print axioms Tokushige7.statement7
+#print axioms Tokushige7.burningNumber_22
