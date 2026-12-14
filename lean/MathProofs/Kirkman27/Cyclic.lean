@@ -40,7 +40,7 @@ theorem simple5 : index5.simple = true := by decide +kernel
 theorem simple6 : index6.simple = true := by decide +kernel
 theorem simple7 : index7.simple = true := by decide +kernel
 
-theorem impossible (j s u v order : Nat) (e : Presents s (seeds j) u v order = true)
+theorem impossible (j u v : Nat) (e : Units u v = true)
     (R T : Nat → Prop) : ¬ Orthogonal (develop (seeds j) v) R T := by
   cases j with
   | zero => exact reject complete0 simple0 noLine0 e R T
@@ -72,6 +72,8 @@ theorem cyclic (s : Nat) (hs : Cover families s) :
     ∃ j u v order, Presents s (seeds j) u v order = true ∧
       ∀ R T, ¬ Orthogonal (develop (seeds j) v) R T := by
   obtain ⟨w,hw⟩ := classification s hs
-  exact ⟨w%8,w/8%32,w/256%32,w/8192,hw,impossible _ _ _ _ _ hw⟩
+  refine ⟨w%8,w/8%32,w/256%32,w/8192,hw,impossible _ (w/8%32) _ ?_⟩
+  simp only [recognize,Presents,Bool.and_eq_true] at hw
+  exact hw.1.1.2
 
 end Kirkman27.Cyclic
