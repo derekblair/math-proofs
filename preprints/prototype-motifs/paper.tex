@@ -1,0 +1,317 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=1in,headheight=14pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,array}
+\usepackage[hyphens]{url}
+\IfFileExists{lmodern.sty}{\usepackage[T1]{fontenc}\usepackage{lmodern}}{}
+\IfFileExists{etoolbox.sty}{%
+  \usepackage[hidelinks]{hyperref}%
+  \hypersetup{pdftitle={Exact motif counts near neighborhood prototypes}}%
+}{%
+  \ifdefined\pdfinfo\pdfinfo{/Title (Exact motif counts near neighborhood prototypes)}\fi
+}
+\pagestyle{myheadings}
+\markright{\normalfont\small\textsc{Exact motif counts}\hspace{1em}$\cdot$\hspace{1em}Near neighborhood prototypes}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newcommand{\code}[1]{\textnormal{\texttt{#1}}}
+\newcommand{\head}[1]{\par\medskip\noindent\textbf{#1}\quad\ignorespaces}
+\newcommand{\page}[1]{\clearpage\section{#1}}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\setlength{\emergencystretch}{3em}
+\setlength{\parindent}{1.15em}
+\setlength{\parskip}{3pt}
+\renewcommand{\arraystretch}{1.16}
+\linespread{1.04}
+\raggedbottom
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+{\LARGE\bfseries Exact motif counts near\\[3pt]neighborhood prototypes\par}
+\vspace{7pt}
+{\small Math Proofs project \enspace$\cdot$\enspace 14 December 2026}
+\end{center}
+
+\begin{abstract}
+A dense bipartite graph can have a sparse description when many rows
+nearly agree. We count ordinary and induced copies of a fixed pattern
+from the original adjacency lists. We recover representatives by length
+tests and sorted scans. A treewidth promise on the unknown errors
+then controls a sequence of degree tests. These tests let us eliminate
+one role at a time by grouping signed weights on a single vertex label.
+The algorithm never constructs a tree decomposition.
+\end{abstract}
+
+\section{What the input promises}
+
+Let $G$ be a simple bipartite graph on $N$ vertices with $m$ edges.
+The input gives adjacency lists, vertex labels and the two shores.
+Write $B_x$ for the neighbors of $x$. On a shore $U$, a witness
+assigns each row $x$ a set $C_x$ of opposite vertices. There are
+at most $k$ distinct sets and
+\[
+  T_x=B_x\triangle C_x,\qquad |T_x|\le r.
+\]
+The \emph{true pair graph} joins two distinct opposite vertices if
+some $T_x$ contains both. Put $T_x=\varnothing$ off $U$.
+The formalization keeps the row vertices as isolates in this graph.
+Singleton bags for isolates preserve every nonnegative width bound.
+
+\begin{theorem}
+Fix integers $k\ge1$, $r,w\ge0$ and a finite simple bipartite
+pattern $P$. Suppose either shore has a witness whose true pair graph
+has treewidth at most $w$. The number of ordinary copies of $P$, or
+of induced copies, is computable deterministically in
+\[
+   O_{k,r,w,P}\big((N+2m+1)(3+\lfloor\log_2\max(1,N)\rfloor)^5\big)
+\]
+bit operations in the indexed model of Section 6. The promised
+shore, witness, pair graph and decomposition are all unknown.
+\end{theorem}
+
+For example, let each row meet all core columns except one and have
+one private neighbor. A single all-core prototype suffices with
+$r=2$. Each private column has one edge to the omitted core column
+in the true pair graph. This is a forest, even when the host contains
+arbitrarily large complete bipartite subgraphs.
+
+\page{Recovering rows with a common error allowance}
+
+Try each shore as the rows. Visit its labels in decreasing order.
+Insert a row as a representative if it is farther than $2r$ from
+every representative so far, using symmetric difference distance.
+Stop inserting at $k+1$ and reject if the final set $H$ exceeds $k$.
+Otherwise assign each row $x$ to the least label $a(x)\in H$ within
+$2r$. Such a label exists by the insertion rule. On the promised
+shore two chosen rows cannot share a true center, by the triangle
+inequality. Hence that shore passes this test.
+
+Write $M_x=B_x\triangle B_{a(x)}$ for the recovered errors, empty
+off the row shore. We have $|M_x|\le 2r$ on either successful trial.
+For the promised trial the following stronger assertion is essential.
+
+\begin{lemma}
+There is one set $D$ with $|D|\le 4r(k-1)+kr$ such that
+$M_x\subseteq T_x\cup D$ simultaneously for every row.
+\end{lemma}
+
+\begin{proof}
+Start with $E=\varnothing$. Whenever two true centers within distance
+$4r$ still differ outside $E$, add their whole difference to $E$.
+The number of distinct projections $C\setminus E$ drops strictly.
+The chosen two projections merge, and a previous equality survives
+further deletions. Thus at most $k-1$ steps suffice, including when
+there are no rows. Put $D=E\cup\bigcup_{a\in H} T_a$.
+Since $C_x$ and $C_{a(x)}$ differ in at most $r+2r+r$ positions,
+they agree outside $E$. Outside $D\cup T_x$ their actual rows agree
+as well.
+\end{proof}
+
+\head{Bags for the recovered lists.}
+For a family $A=(A_x)$ on the vertex set, form the graph joining
+any distinct pair appearing together in a list. Take
+$A_x=\{x\}\cup M_x$. This graph has a tree decomposition of bag size at most
+\[
+       b=\max\{w+1+4r(k-1)+kr,\ 2r+1\}.
+\]
+Indeed, add $D$ to every old bag. Every pair in a recovered list
+$M_x$ is now covered. Each such clique lies in one bag. To see this,
+root the tree and choose the deepest of the highest occurrence nodes
+of its vertices. For every other vertex, its highest node and the
+chosen one are ancestors of a common occurrence. Connectedness puts
+that vertex at the chosen node. Remove row labels and attach
+$\{x\}\cup M_x$ there as a leaf, anywhere for empty $M_x$.
+This entire construction is used only to prove acceptance.
+
+\page{Compiling a pattern into signed products}
+
+Number the $p$ roles of $P$ and let each $z_i$ range independently
+over all host vertices. Brackets denote zero-one indicators.
+For a directed row-to-column test write
+\[
+ D(x,y)=
+ \sum_{a\in H}[x\in U,\ a(x)=a]\,[y\in B_a]
+      + \sum_{s=0}^{2r-1}\sigma_s(x)[f_s(x)=y].
+\]
+Here $f_s(x)$ is the entry in position $s$ of the sorted list $M_x$,
+or $x$ on a missing slot. Use sign zero on a missing slot and
+otherwise $+1$ for an actual neighbor and $-1$ for a deletion.
+The first sum reads the representative bit. Exactly one correction
+applies when this bit is wrong. Thus $D(x,y)=[x\in U,\ y\in B_x]$.
+By bipartiteness,
+\[
+              J(x,y)=D(x,y)+D(y,x)=[y\in B_x].
+\]
+
+\head{Tests for one ordered pair.}
+Multiply $1-[z_i=z_j]$ for distinct roles, using $1$ for $i=j$.
+Multiply also by $J(z_i,z_j)$ for an edge of $P$. For a nonedge
+use $1-J(z_i,z_j)$ in induced mode and $1$ otherwise. Take the
+product over all ordered pairs, diagonal included. Repeating a
+Boolean constraint has no effect. This product indicates precisely
+the required injective embeddings. No choice of orientation for a
+component or isolated role is needed.
+
+Distribute into a sum of products. Each factor is a constant, a
+unary integer weight, or an equality
+\[
+                    [f(z_i)=g(z_j)] ,
+\]
+where $f(x),g(x)\in A_x$ at every $x$. This holds initially for
+identity and slot functions. All initial weights have magnitude at
+most one. Both the number of products and their lengths are bounded
+in terms of $k,r,p$ alone. Section 5 sums each product exactly.
+
+\head{Forgetting the role labels.}
+Two embeddings specify the same copy exactly when their maps differ
+by an automorphism of $P$. In the ordinary case the copy remembers
+the chosen edges as well as the vertex set. Precomposition preserves
+the required conditions and injectivity makes the action free.
+Each orbit therefore has $|\operatorname{Aut} P|$ maps. Divide
+the signed total by this positive constant. The empty pattern has
+one embedding, one automorphism and one copy, even on the empty host.
+
+\page{An order and the next family of lists}
+
+At one stage suppose $x\in A_x$, $|A_x|\le d$ and the graph of
+co-occurrence has a decomposition of bag size at most $b$. Initially
+$d=2r+1$ and Section 2 gives $b$ on the promised shore. Include
+loops in the relation $x\sim y$ of co-occurrence. Generate all
+ordered pairs in each $A_x$ and remove duplicates.
+
+\begin{lemma}
+For every live set $S$, the number of ordered pairs $x\sim y$
+in $S^2$ is at most $2b|S|$.
+\end{lemma}
+
+\begin{proof}
+Root a witnessing decomposition. For each pair, one endpoint is in
+the highest bag of the other, by the common occurrence argument in
+Section 2. There are at most $b$ choices there for each fixed vertex.
+Allowing both orientations gives the bound, including loops.
+\end{proof}
+
+Start with all vertices live. In a round remove simultaneously
+every vertex with at most $4b$ live neighbors, counting itself.
+The lemma implies at most half survive. Perform exactly
+$L=1+\lfloor\log_2\max(1,N)\rfloor$ rounds. Under the width
+hypothesis the live set is then empty. Let $\rho(x)$ count the
+rounds survived and form
+\[
+                O_x=\{y:x\sim y,\ \rho(x)\le\rho(y)\}.
+\]
+On a promised trial $O_x$ consists of the neighbors live just
+before $x$ was removed. Reject if any $|O_x|>4b$. All later
+reasoning about the weights requires only this test and $x\in A_x$.
+In particular, simultaneous removals need no ordering inside a round.
+
+\head{Preserving the width guarantee.}
+The next stage uses the updated lists and bounds
+\[
+   A'_x=\bigcup_{y\in A_x} O_y,\qquad d'=4bd,\qquad b'=4b^2.
+\]
+Each $A'_x$ contains $A_x$ and has size at most $d'$. In the
+witnessing decomposition replace each bag $Q$ by
+$\bigcup_{y\in Q}O_y$. This multiplies its size by at most $4b$.
+A bag containing $A_x$ now contains $A'_x$. For vertex $z$,
+the new occurrence set is the union of old occurrence subtrees
+of the $y$ with $z\in O_y$. Each meets the old subtree of $z$,
+which itself occurs in the union. Thus the union is connected.
+Induction gives $p$ successful stages on the promised shore.
+Use the first passing shore in a fixed order.
+
+\page{Elimination by a single vertex key}
+
+Fix a product at this stage. Remove its first variable $x$.
+Combine all unary weights in $x$ and equalities involving only $x$
+into $u(x)$. Let $R(z)$ be the product of factors independent of $x$.
+Orient every remaining equality with $x$ on the left. The new
+expression on the surviving roles is
+\[
+ R(z)\sum_x u(x)\prod_{j=1}^{q}[a_j(x)=t_j(z)],
+ \qquad t_j(z)=g_j(z_{\ell_j}).
+\]
+If $q=0$, simply prepend the scalar $\sum_x u(x)$ to $R$.
+
+\head{Encode each input row once.}
+For $q>0$, choose the first position $i$ of minimum rank among the
+$a_j(x)$ and write $v=a_i(x)$. All these values belong to $A_x$,
+so each belongs to $O_v$. Record their positions $s_j$ in the sorted
+list $O_v$. In particular repeated values cause no ambiguity.
+The code $c=(i,s_1,\ldots,s_q)$ takes at most
+$q(4b+1)^q$ possible values, allowing one spare position.
+Group the $N$ records by $(c,v)$ and sum $u(x)$ within each group
+to obtain $H_c(v)$. A missing key has weight zero.
+
+Let $F_s(y)$ read position $s$ of $O_y$, with default $y$.
+Replace the expression above by
+\[
+    \sum_{c=(i,s_1,\ldots,s_q)}
+        H_c(t_i(z))\, R(z)
+          \prod_{j=1}^{q}[F_{s_j}(t_i(z))=t_j(z)] .
+\]
+Indeed a contributing record has its leader fixed by $t_i(z)$.
+Given that equality, the tests recover every original equality
+by decoding its positions. Conversely every matching row contributes
+its weight once, in its unique group. The default cannot produce
+a spurious match for a stored key.
+
+\head{Closure.}
+The group weight is a unary table on role $\ell_i$.
+Since $g_i(y)\in A_y$, the decoded value belongs to
+$O_{g_i(y)}\subseteq A'_y$. All unchanged fields still belong
+to the new lists. A product of length at most $h$ yields products
+of length at most $h+1$, with at most $(h+1)(4b+1)^h$ branches.
+Repeat on each branch. At zero roles evaluate the constant product.
+Finite distributivity now proves by induction that the result
+equals the sum over every assignment of the original roles.
+
+\page{From raw lists to a bit bound}
+
+Use deterministic indexed records with densely numbered labels.
+Count bit operations on keys, addresses and signed integers, including
+index construction. All constants below can depend on $k,r,w,P$.
+The following accounting also covers the shore that fails.
+
+\head{Row access.}
+Read and sort the $N+2m$ input entries, storing list lengths.
+In a comparison of row $x$ with representative $y$, discard $y$
+immediately if $|B_y|>|B_x|+2r$. Otherwise merge the two sorted
+lists. Reading both plus the length test costs at most
+$2|B_x|+2r+1$ records. The cap limits both passes to $k+1$
+comparisons per row per pass. One more scan extracts the assigned
+difference. Building unary tables for representative bits uses
+indexed membership or a sorted scan per representative.
+
+\head{Stages and products.}
+Let $I=N+2m+1$. Each stage generates $\sum_x |A_x|^2\le Nd^2$
+ordered pairs. Scan the deduplicated stream and live flags once per
+round, then form the forward lists and check their lengths before
+expanding. Both trials together use $O(I(L+2))$ records.
+All query sizes and branch counts depend only on the parameters.
+Store each unary function as a table, composing functions by lookup.
+Each node scans a bounded number of tables and groups one record
+per vertex. In particular the sum defining $H_c(v)$ is computed for
+all keys in one grouping pass.
+
+\head{Magnitude and indexing.}
+If weights have magnitude at most $M\ge1$, partial products at
+length $h$ are bounded by $M^h$. Any partial group sum is bounded
+by $NM^h$. Use $(N+1)M^{h+1}$ at the next stage. Back up the
+bounds for child totals by multiplying by the branch bound, then
+by the number of initial products. This bounds even partial sums
+with arbitrary signs by a polynomial in $N+2$ of fixed degree.
+
+Hence words of $O(L+2)$ bits suffice, including addresses since
+$2m\le N^2$. A binary trie on fixed-length keys takes one pointer
+step per bit and can be traversed in sorted order. Even charging
+linear bit cost per pointer and quadratic cost for integer arithmetic
+and exact division, a fourth power of the word width per record
+suffices. Thus the total is $O(I(L+2)^5)$.
+
+\head{Formal statement.}
+\code{PrototypeMotifs.Host.exact\_count} verifies the answer,
+magnitude bounds and indexed charge in Lean. The implementation
+argument above supplies the bit cost of the record primitives.
+The result concerns fixed patterns and bounded true pair width.
+
+\end{document}
