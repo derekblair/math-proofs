@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>First-exterior ideals and product formulas for linear extensions</title>
+<style>
+@page { size: letter; margin: 0.72in 0.82in; }
+body { font-family: "Liberation Serif", "Noto Serif", serif; font-size: 10.5pt; line-height: 1.2; color: #111; margin: 0; }
+.page { break-after: page; }
+.page:last-child { break-after: auto; }
+h1 { font-size: 22pt; line-height: 1.15; font-weight: normal; text-align: center; margin: 12pt 0 14pt; }
+.byline { text-align: center; font-size: 10.5pt; line-height: 1.45; margin-bottom: 21pt; }
+.abstract { margin: 0 18pt 18pt; font-size: 10.5pt; }
+.abstract strong { display: block; text-align: center; margin-bottom: 4pt; }
+h2 { font-size: 14pt; margin: 17pt 0 8pt; }
+h3 { font-size: 11.5pt; margin: 14pt 0 6pt; }
+p { margin: 6pt 0; text-align: justify; }
+.statement { margin: 12pt 0 8pt; }
+.eq { text-align: center; margin: 8pt 0; font-size: 11.5pt; line-height: 1.35; }
+.math { font-family: "Liberation Serif", "Noto Sans Math", serif; }
+.proof { margin-bottom: 10pt; }
+.qed { float: right; }
+.sum { display: inline-flex; vertical-align: middle; align-items: center; flex-direction: column; line-height: 1; margin: 0 3pt; }
+.sum > span { font-size: 21pt; }
+.sum > small { font-size: 8.5pt; margin-top: 3pt; }
+code { font-family: "Liberation Mono", monospace; font-size: 8.7pt; }
+.hash { font-family: "Liberation Mono", monospace; font-size: 8.7pt; margin: 6pt 0; text-align: center; }
+table { width: 100%; border-collapse: collapse; font-size: 10pt; margin: 12pt 0; }
+th,td { text-align: left; vertical-align: top; padding: 3pt 5pt; }
+th { border-top: 1px solid #333; border-bottom: 1px solid #888; }
+tr:last-child td { border-bottom: 1px solid #333; }
+td:first-child { width: 39%; }
+.folio { text-align: center; color: #444; font-size: 9pt; margin-top: 16pt; }
+.small { font-size: 10pt; }
+.page:last-child table { margin: 8pt 0; }
+.page:last-child th, .page:last-child td { padding: 2pt 5pt; }
+.page:last-child .folio { margin-top: 8pt; }
+</style>
+</head>
+<body>
+<section class="page">
+<h1>First-exterior ideals and product formulas<br>for linear extensions</h1>
+<div class="byline">Math Proofs project<br>Technical note accompanying PR #324<br>December 9, 2026</div>
+<div class="abstract"><strong>Abstract</strong>
+Let <i>A</i> be an ideal of a finite poset <i>P</i>. If every element of <i>A</i> is incomparable with at most <i>h</i> elements outside <i>A</i>, then adjoining the first min(<i>h</i>, |<i>P</i> ∖ <i>A</i>|) exterior elements of any linear extension gives a literal initial segment. For each fixed exterior set, restriction and concatenation identify the corresponding extension fiber with a product of two induced-extension sets. Summing these products gives the total number of linear extensions, and the same tail multiplicities apply to every Boolean statistic of the order on <i>A</i>. We give the argument and identify its Lean formalization. This is a scoped structural result; no novelty or broader balance-conjecture claim is made.
+</div>
+<h2>1. Notation and the prefix property</h2>
+<p>Write &lt; for the strict order of <i>P</i>, and let <i>B</i> = <i>P</i> ∖ <i>A</i>. The ideal condition means that <i>a</i> ∈ <i>A</i> and <i>b</i> &lt; <i>a</i> imply <i>b</i> ∈ <i>A</i>. Write <i>a</i> ∥ <i>b</i> when the two elements are distinct and neither is below the other. Fix an integer <i>h</i> ≥ 0 such that</p>
+<div class="eq math">|{<i>b</i> ∈ <i>B</i> : <i>a</i> ∥ <i>b</i>}| ≤ <i>h</i> &nbsp; (<i>a</i> ∈ <i>A</i>), &emsp; <i>q</i> = min(<i>h</i>, |<i>B</i>|). &emsp; (1)</div>
+<p>For <i>S</i> ⊆ <i>P</i>, let <i>P</i>[<i>S</i>] be the induced poset, LE(<i>P</i>[<i>S</i>]) its set of linear extensions, and <i>E</i>(<i>P</i>[<i>S</i>]) its cardinality. We regard an extension as a word listing each element exactly once. Restriction <i>w</i>|<sub><i>S</i></sub> deletes letters outside <i>S</i>. For <i>w</i> ∈ LE(<i>P</i>), define <i>T</i>(<i>w</i>) as the <em>set</em> of the first <i>q</i> letters of <i>w</i>|<sub><i>B</i></sub>.</p>
+<p class="statement"><strong>Lemma 1.</strong> <em>The set T(w) is an ideal of P[B]. Moreover, S = A ∪ T(w) is an ideal of P, and</em></p>
+<div class="eq math"><i>w</i> = (<i>w</i>|<sub><i>S</i></sub>)(<i>w</i>|<sub><i>P</i> ∖ <i>S</i></sub>).</div>
+<p><em>Thus every letter of S precedes every letter outside S.</em></p>
+<p class="proof"><em>Proof.</em> If <i>t</i> ∈ <i>T</i>(<i>w</i>) and <i>b</i> ∈ <i>B</i> satisfies <i>b</i> &lt; <i>t</i>, then <i>b</i> occurs before <i>t</i> in the exterior restriction, so <i>b</i> ∈ <i>T</i>(<i>w</i>). Downward closure of <i>A</i> and this observation show that <i>A</i> ∪ <i>T</i>(<i>w</i>) is an ideal.</p>
+<p class="proof">Every selected exterior letter precedes every unselected exterior letter. Suppose an unselected exterior letter <i>b</i> occurred before some <i>a</i> ∈ <i>A</i>. There is nothing to prove when <i>q</i> = |<i>B</i>|, so here <i>q</i> = <i>h</i> &lt; |<i>B</i>|. The <i>h</i> selected exterior letters and <i>b</i> would all precede <i>a</i>. Each is incomparable with <i>a</i>: being below <i>a</i> contradicts ideality of <i>A</i>, and being above <i>a</i> contradicts the extension order. These <i>h</i> + 1 distinct letters contradict (1). No unselected exterior letter can precede any letter of <i>A</i>, proving the identity. <span class="qed">□</span></p>
+<div class="folio">1</div>
+</section>
+<section class="page">
+<h2>2. Fiber products and counting</h2>
+<p>Let 𝒯<sub><i>q</i></sub> be the set of ideals of <i>P</i>[<i>B</i>] with cardinality <i>q</i>. For <i>T</i> ∈ 𝒯<sub><i>q</i></sub>, put <i>S</i><sub><i>T</i></sub> = <i>A</i> ∪ <i>T</i> and</p>
+<div class="eq math">LE<sub><i>T</i></sub>(<i>P</i>) = {<i>w</i> ∈ LE(<i>P</i>) : <i>T</i>(<i>w</i>) = <i>T</i>}, &emsp; <i>W</i><sub><i>T</i></sub> = <i>E</i>(<i>P</i>[<i>B</i> ∖ <i>T</i>]).</div>
+<p class="statement"><strong>Theorem 2.</strong> <em>Under (1), restriction gives a bijection</em></p>
+<div class="eq math">LE<sub><i>T</i></sub>(<i>P</i>) ≅ LE(<i>P</i>[<i>S</i><sub><i>T</i></sub>]) × LE(<i>P</i>[<i>B</i> ∖ <i>T</i>]),<br><i>w</i> ↦ (<i>w</i>|<sub><i>S</i><sub><i>T</i></sub></sub>, <i>w</i>|<sub><i>B</i> ∖ <i>T</i></sub>).</div>
+<p><em>Its inverse is concatenation (u, v) ↦ uv.</em></p>
+<p class="proof"><em>Proof.</em> Restriction of a linear extension is an induced linear extension. By Lemma 1, restricting and then concatenating recovers every word in LE<sub><i>T</i></sub>(<i>P</i>).</p>
+<p class="proof">Conversely, <i>S</i><sub><i>T</i></sub> is an ideal: a predecessor of an element of <i>A</i> belongs to <i>A</i>, while a predecessor of an element of <i>T</i> either lies in <i>A</i> or in <i>T</i>. Hence there is no relation requiring a letter of <i>B</i> ∖ <i>T</i> to precede one of <i>S</i><sub><i>T</i></sub>. Concatenating any extensions <i>u</i> and <i>v</i> of these two disjoint sets therefore gives an extension of <i>P</i>. The exterior letters in <i>u</i> are exactly the <i>q</i> elements of <i>T</i>, so <i>T</i>(<i>uv</i>) = <i>T</i>. Restriction recovers <i>u</i> and <i>v</i>, proving the other inverse identity. <span class="qed">□</span></p>
+<p class="statement"><strong>Corollary 3.</strong> <em>For any Boolean statistic f of an extension of P[A], let</em></p>
+<div class="eq math"><i>E</i><sub><i>f</i></sub>(<i>P</i>) = |{<i>w</i> ∈ LE(<i>P</i>) : <i>f</i>(<i>w</i>|<sub><i>A</i></sub>) = 1}|,<br><i>H</i><sub><i>f</i></sub>(<i>T</i>) = |{<i>u</i> ∈ LE(<i>P</i>[<i>S</i><sub><i>T</i></sub>]) : <i>f</i>(<i>u</i>|<sub><i>A</i></sub>) = 1}|.</div>
+<p><em>Then</em></p>
+<div class="eq math"><i>E</i><sub><i>f</i></sub>(<i>P</i>) = <span class="sum"><span>∑</span><small><i>T</i> ∈ 𝒯<sub><i>q</i></sub></small></span> <i>H</i><sub><i>f</i></sub>(<i>T</i>) <i>W</i><sub><i>T</i></sub>. &emsp; (2)</div>
+<p><em>In particular,</em></p>
+<div class="eq math"><i>E</i>(<i>P</i>) = <span class="sum"><span>∑</span><small><i>T</i> ∈ 𝒯<sub><i>q</i></sub></small></span> <i>E</i>(<i>P</i>[<i>A</i> ∪ <i>T</i>]) <i>E</i>(<i>P</i>[<i>B</i> ∖ <i>T</i>]). &emsp; (3)</div>
+<p class="proof"><em>Proof.</em> Each extension determines one set <i>T</i>(<i>w</i>) ∈ 𝒯<sub><i>q</i></sub>, so these fibers partition LE(<i>P</i>) without overlap. Within the product of Theorem 2, the restriction to <i>A</i> is determined entirely by <i>u</i>. Each qualifying head extension has exactly <i>W</i><sub><i>T</i></sub> possible tails. This proves (2); the constant statistic <i>f</i> = 1 gives (3). <span class="qed">□</span></p>
+<p>For example, <i>f</i> may indicate that one specified element of <i>A</i> precedes another. All such statistics use the same <i>W</i><sub><i>T</i></sub>; no independence of different pair events is asserted. Empty induced posets have one extension, the empty word, so the formulas cover <i>A</i> = ∅, <i>B</i> = ∅, <i>h</i> = 0 when its hypothesis holds, and <i>h</i> ≥ |<i>B</i>|.</p>
+<p>The degree hypothesis cannot simply be dropped. In the two-element antichain {<i>a</i>, <i>b</i>}, take <i>A</i> = {<i>a</i>} and <i>h</i> = 0. Then <i>T</i> = ∅, but the extension <i>ba</i> does not have <i>A</i> as a prefix. The product counts one concatenation whereas <i>E</i>(<i>P</i>) = 2; the missing hypothesis is exactly the bound on the one incomparable exterior element at <i>a</i>.</p>
+<div class="folio">2</div>
+</section>
+<section class="page">
+<h2>3. Formalization and reproducibility</h2>
+<p>The proof source is <code>lean/MathProofs/PosetIdealPrefix.lean</code>, importing <code>MathProofs.PosetCoupledSuffix</code>; the latter imports <code>Std</code>. The exact source and toolchain identifiers for this note are:</p>
+<p class="small">PR #324 head: <code>92b77730ff024f414d008aaec005c251de367bad</code><br>
+Lean 4.35.0: <code>eb6cafb7290e8bd5f2937522d8d804f58f02bafc</code><br>
+Mathlib pin: <code>56a005855ea17e0b0958f73ec801ae140b0a1679</code></p>
+<h3>Encoding and theorem map</h3>
+<p><code>Legal lt w</code> says that the word is pairwise distinct and has no backward comparison. <code>Extension lt keep w</code> additionally states exact membership in the selected ground set. For a strict poset order, these conditions describe actual induced linear extensions. <code>DegreeOn</code> expresses (1) by bounding the length of every duplicate-free list of incomparable exterior elements at a vertex of <i>A</i>.</p>
+<table>
+<tr><th>Mathematical component</th><th>Lean declarations in <code>Peter.IdealPrefix</code></th></tr>
+<tr><td>Degree implies exterior budget</td><td><code>budget_on</code></td></tr>
+<tr><td>Literal prefix</td><td><code>selected_prefix</code></td></tr>
+<tr><td>Observed ideal and size</td><td><code>observed_ideal</code>, <code>observed_type_size</code></td></tr>
+<tr><td>Inverse restriction/concatenation</td><td><code>first_roundtrip</code>, <code>product_roundtrip</code></td></tr>
+<tr><td>Fiber product count</td><td><code>roster_factorization</code>, <code>roster_statistic</code></td></tr>
+<tr><td>Disjoint fiber assembly</td><td><code>exterior_unique</code>, <code>partition_count</code></td></tr>
+<tr><td>Full weighted count</td><td><code>full_enumerated_count</code></td></tr>
+</table>
+<p>The final Lean theorem takes exact duplicate-free finite enumerations of the full and induced extension sets, together with a complete finite type cover and its structural conditions. It computes each fiber by filtering the full extension list; callers do not supply a factorization or an assumed bijection. The mathematical notation in (2) denotes these finite sets directly. Constructing a canonical enumeration from a library finite-poset type is not part of this Lean interface.</p>
+<h3>Verification evidence</h3>
+<p>A fresh isolated build on December 9, 2026 compiled both project modules successfully with zero proof warnings. Scans of both sources found zero <code>sorry</code>, <code>admit</code>, <code>native_decide</code>, or custom-axiom declarations. The <code>#print axioms</code> audit of all 41 public theorems (25 in the capstone and 16 in its dependency) reported only subsets of <code>propext</code>, <code>Classical.choice</code>, and <code>Quot.sound</code>. Exact commands, outputs, and the PDF build receipt are recorded in the worktree's <code>VERIFY.md</code> and <code>verify-324-evidence/</code> directory.</p>
+<p>The accompanying <code>replay.py</code> also checks naturally labeled posets through order five: 408 posets, 8,089 cut/height choices, 12,506 fibers and 68,225 statistic comparisons, plus the two-vertex negative control. These are finite regression checks, not a replacement for the general proof.</p>
+<h3>Scope and attribution</h3>
+<p>This note does not establish correctness of an external cone enumerator, the <i>h</i> + <i>D</i> label bound, all omitted-exterior cross rows, a D5/D7 certificate, or the full balance conjecture. The set-indexed weights here are not formally identified with the earlier ordered exterior-bucket coefficients. As recorded in the packet README, Cleveland supplied the joint-ideal product argument, Peter supplied the Lean formalization, and Quagmire checked its mathematical conditions. This note makes no novelty or publication claim.</p>
+<div class="folio">3</div>
+</section>
+</body>
+</html>

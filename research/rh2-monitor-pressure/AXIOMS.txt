@@ -1,0 +1,44 @@
+== Lean v4.35.0, Mathlib 56a00585 (hp_934_pr packages, read-only)
+'RH2.T1_amplify' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RH2.T1_Z_le_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RH2.T1_Z_antitone' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RH2.T1_Z_ge_unflagged' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RH2.T1_Z_lt_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RH2.T1_mass' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RH2.T1_mass_ge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RH2.T1_mass_mono' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RH2.T1_mass_gt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RH2.T3_invariance' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RH2.T3_recall_bracket' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RH2.T3_recall_bracket_label' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RH2.T4_ratio' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RH2.T4_log_odds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RH2.tilt_tilt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RH2.md_closed_form' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RH2.md_pen_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RH2.md_T1_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+LEANW exit=0 elapsed=2s peak_anon_rss=110MiB
+
+== Lean v4.33.1, Mathlib 0df444a360 (formal-conjectures)
+'RH2.T1_amplify' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RH2.T1_Z_le_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RH2.T1_Z_antitone' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RH2.T1_Z_ge_unflagged' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RH2.T1_Z_lt_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RH2.T1_mass' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RH2.T1_mass_ge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RH2.T1_mass_mono' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RH2.T1_mass_gt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RH2.T3_invariance' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RH2.T3_recall_bracket' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RH2.T3_recall_bracket_label' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RH2.T4_ratio' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RH2.T4_log_odds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RH2.tilt_tilt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RH2.md_closed_form' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RH2.md_pen_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RH2.md_T1_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+LEANW exit=0 elapsed=3s peak_anon=90MiB
+
+== hygiene
+no sorry / admit / axiom / native_decide in RH2/*.lean

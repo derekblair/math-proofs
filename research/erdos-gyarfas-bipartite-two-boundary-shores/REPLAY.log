@@ -1,0 +1,2 @@
+fixtures by transformation: {'adjacent': 21, 'none': 1, 'one': 117, 'opposite': 42, 'pruned controls': 60, 'same': 36}
+Petersen: 15 deleted edges; all terminal spectra {4,5,7,8}; internal C8 confirmed

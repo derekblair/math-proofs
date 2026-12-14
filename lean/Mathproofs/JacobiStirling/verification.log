@@ -1,0 +1,156 @@
+JacobiStirling verification — actual command outputs
+UTC: 2026-12-02T19:36:41.932438+00:00
+Working directory: /home/derekblair/projects/math/tasks/mw26a-cor2-packaging-20261202/repo/lean
+Toolchain pin: leanprover/lean4:v4.35.0
+Existing packages: /home/derekblair/lean-cache/mathlib-56a00585/packages
+$ git -C /home/derekblair/lean-cache/mathlib-56a00585/packages/mathlib rev-parse HEAD
+56a005855ea17e0b0958f73ec801ae140b0a1679
+exit_status=0; wall_seconds=0.001325
+PIN MATCH: mathlib 56a005855ea17e0b0958f73ec801ae140b0a1679
+$ git -C /home/derekblair/lean-cache/mathlib-56a00585/packages/plausible rev-parse HEAD
+dfa4f38190d07c37e315953e08b90fe2d95b3c24
+exit_status=0; wall_seconds=0.001020
+PIN MATCH: plausible dfa4f38190d07c37e315953e08b90fe2d95b3c24
+$ git -C /home/derekblair/lean-cache/mathlib-56a00585/packages/LeanSearchClient rev-parse HEAD
+d6b4c7be5be75ec4917c873ac50c756dc1436372
+exit_status=0; wall_seconds=0.000949
+PIN MATCH: LeanSearchClient d6b4c7be5be75ec4917c873ac50c756dc1436372
+$ git -C /home/derekblair/lean-cache/mathlib-56a00585/packages/importGraph rev-parse HEAD
+a41f0e9a4dea23188ea9cc1c41ac9f8bbafe0b93
+exit_status=0; wall_seconds=0.000889
+PIN MATCH: importGraph a41f0e9a4dea23188ea9cc1c41ac9f8bbafe0b93
+$ git -C /home/derekblair/lean-cache/mathlib-56a00585/packages/proofwidgets rev-parse HEAD
+df72b022e558978a1c50264cfc4d7fec86fa8e04
+exit_status=0; wall_seconds=0.000920
+PIN MATCH: proofwidgets df72b022e558978a1c50264cfc4d7fec86fa8e04
+$ git -C /home/derekblair/lean-cache/mathlib-56a00585/packages/aesop rev-parse HEAD
+4a174c490d8707121c4a9290800489f105d85e07
+exit_status=0; wall_seconds=0.000905
+PIN MATCH: aesop 4a174c490d8707121c4a9290800489f105d85e07
+$ git -C /home/derekblair/lean-cache/mathlib-56a00585/packages/Qq rev-parse HEAD
+dce0ad79c486cb1fb504af04f953c3466b0c6db8
+exit_status=0; wall_seconds=0.000954
+PIN MATCH: Qq dce0ad79c486cb1fb504af04f953c3466b0c6db8
+$ git -C /home/derekblair/lean-cache/mathlib-56a00585/packages/batteries rev-parse HEAD
+66e469188fe07963e5cf666c7d4433f45b8131c5
+exit_status=0; wall_seconds=0.000866
+PIN MATCH: batteries 66e469188fe07963e5cf666c7d4433f45b8131c5
+$ git -C /home/derekblair/lean-cache/mathlib-56a00585/packages/Cli rev-parse HEAD
+c24fe6078c630e89b489bffe59b3e20ac30d12c8
+exit_status=0; wall_seconds=0.000888
+PIN MATCH: Cli c24fe6078c630e89b489bffe59b3e20ac30d12c8
+$ git check-ignore .lake/cache-packages.json
+.lake/cache-packages.json
+exit_status=0; wall_seconds=0.001159
+Wrote ignored local path overrides; dependency files unchanged.
+sha256 21edd2acedb7e38a71d57a7d495ed5c1f57c37672fb0881fbd42fcdf45682b3f  Mathproofs/JacobiStirling/Basic.lean
+sha256 7585e60f0bb381c61ad9a8eba8c5b36c88a0f6c82f974513441b313d8de68416  Mathproofs/JacobiStirling/Laguerre.lean
+sha256 e2d094de98d77344f236d4c17dd9fa24fa8fb54f43fc793d898805f9cf6e330f  Mathproofs/JacobiStirling/Evaluation.lean
+sha256 0fab70e1f21c867d647e013b56e71e9483e526fa76f660e16b80edc665c44f3a  Mathproofs/JacobiStirling/Sharpness.lean
+sha256 c2173b91c4ac1af53ecc084a1659e52efbea37467ca72ee549156f37bae38b22  Mathproofs/JacobiStirling.lean
+sha256 848ef17966a7a6278ed41fde75080cea9f8b2cae38afb9a684f9292189560907  Mathproofs.lean
+sha256 ca5f1f601d34c49079e38d7e7041eb0f2a9c227fbc1df0f404820069a052330c  lean-toolchain
+sha256 9957e236de957d7118a8a018622500ae3d787ddf94ef90691c0cb79baa843350  lake-manifest.json
+Integration: Mathproofs.lean imports Mathproofs.JacobiStirling.
+$ lake --packages=.lake/cache-packages.json env lean --version
+Lean (version 4.35.0, x86_64-unknown-linux-gnu, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)
+exit_status=0; wall_seconds=0.283478
+$ lake --packages=.lake/cache-packages.json build Mathproofs.JacobiStirling
+⚠ [1590/1594] Built Mathproofs.JacobiStirling.Basic (1.1s)
+warning: Mathproofs/JacobiStirling/Basic.lean: imports `Mathlib.Algebra.Polynomial.CoeffList` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: Mathproofs/JacobiStirling/Basic.lean: imports `Mathlib.Algebra.Polynomial.Derivative` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: Mathproofs/JacobiStirling/Basic.lean: imports `Mathlib.Data.Finset.Powerset` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: Mathproofs/JacobiStirling/Basic.lean: imports `Mathlib.Data.Finset.Interval` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: Mathproofs/JacobiStirling/Basic.lean: imports `Mathlib.Tactic.Ring` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+info: Mathproofs/JacobiStirling/Basic.lean:101:0: 'JacobiStirling.insertionAux_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Mathproofs/JacobiStirling/Basic.lean:102:0: 'JacobiStirling.insertionCoeffs_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Mathproofs/JacobiStirling/Basic.lean:103:0: 'JacobiStirling.ofCoeffList_descentCoeffs' depends on axioms: [propext, Classical.choice, Quot.sound]
+⚠ [1591/1594] Built Mathproofs.JacobiStirling.Laguerre (1.1s)
+warning: Mathproofs/JacobiStirling/Laguerre.lean: imports `Mathlib.Algebra.Polynomial.Splits` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: Mathproofs/JacobiStirling/Laguerre.lean: imports `Mathlib.Basic.Real.Basic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: Mathproofs/JacobiStirling/Laguerre.lean: imports `Mathlib.Algebra.Algebra.Rat` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: Mathproofs/JacobiStirling/Laguerre.lean: imports `Mathlib.Data.Rat.Cast.Order` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: Mathproofs/JacobiStirling/Laguerre.lean: imports `Mathlib.Data.Rat.Cast.Lemmas` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: Mathproofs/JacobiStirling/Laguerre.lean: imports `Mathlib.Tactic.NormNum` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: Mathproofs/JacobiStirling/Laguerre.lean: imports `Mathlib.Tactic.Ring` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+info: Mathproofs/JacobiStirling/Laguerre.lean:73:0: 'JacobiStirling.laguerre_nonneg_of_splits' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Mathproofs/JacobiStirling/Laguerre.lean:74:0: 'JacobiStirling.not_splits_of_rat_laguerre_neg' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Mathproofs/JacobiStirling/Laguerre.lean:75:0: 'JacobiStirling.not_splits_of_int_laguerre_neg' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Mathproofs/JacobiStirling/Laguerre.lean:76:0: 'JacobiStirling.not_splits_of_rat_laguerre_neg_int' depends on axioms: [propext, Classical.choice, Quot.sound]
+⚠ [1592/1594] Built Mathproofs.JacobiStirling.Evaluation (1.0s)
+warning: Mathproofs/JacobiStirling/Evaluation.lean: imports `Mathlib.Data.List.GetD` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: Mathproofs/JacobiStirling/Evaluation.lean: imports `Mathlib.Algebra.Polynomial.CoeffList` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: Mathproofs/JacobiStirling/Evaluation.lean: imports `Mathlib.Algebra.Polynomial.Derivative` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: Mathproofs/JacobiStirling/Evaluation.lean: imports `Mathlib.Algebra.Polynomial.Degree.Lemmas` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: Mathproofs/JacobiStirling/Evaluation.lean: imports `Mathlib.Algebra.Algebra.Basic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: Mathproofs/JacobiStirling/Evaluation.lean: imports `Mathlib.Algebra.Algebra.Rat` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: Mathproofs/JacobiStirling/Evaluation.lean: imports `Mathlib.Data.Rat.Cast.Order` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: Mathproofs/JacobiStirling/Evaluation.lean: imports `Mathlib.Tactic.Ring` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+info: Mathproofs/JacobiStirling/Evaluation.lean:67:0: 'JacobiStirling.jet_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Mathproofs/JacobiStirling/Evaluation.lean:68:0: 'JacobiStirling.laguerreValue_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Mathproofs/JacobiStirling/Evaluation.lean:69:0: 'JacobiStirling.natDegree_ofCoeffList' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [1593/1594] Built Mathproofs.JacobiStirling.Sharpness (4.9s)
+info: Mathproofs/JacobiStirling/Sharpness.lean:83:0: 'JacobiStirling.coeffs13_correct' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Mathproofs/JacobiStirling/Sharpness.lean:84:0: 'JacobiStirling.polynomial13_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Mathproofs/JacobiStirling/Sharpness.lean:85:0: 'JacobiStirling.witness13_degree' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Mathproofs/JacobiStirling/Sharpness.lean:86:0: 'JacobiStirling.witness13_not_splits' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Mathproofs/JacobiStirling/Sharpness.lean:139:0: 'JacobiStirling.coeffs14_correct' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Mathproofs/JacobiStirling/Sharpness.lean:140:0: 'JacobiStirling.polynomial14_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Mathproofs/JacobiStirling/Sharpness.lean:141:0: 'JacobiStirling.witness14_degree' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Mathproofs/JacobiStirling/Sharpness.lean:142:0: 'JacobiStirling.witness14_not_splits' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Mathproofs/JacobiStirling/Sharpness.lean:200:0: 'JacobiStirling.coeffs16_correct' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Mathproofs/JacobiStirling/Sharpness.lean:201:0: 'JacobiStirling.polynomial16_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Mathproofs/JacobiStirling/Sharpness.lean:202:0: 'JacobiStirling.witness16_degree' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Mathproofs/JacobiStirling/Sharpness.lean:203:0: 'JacobiStirling.witness16_not_splits' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Mathproofs/JacobiStirling/Sharpness.lean:265:0: 'JacobiStirling.coeffs28_correct' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Mathproofs/JacobiStirling/Sharpness.lean:266:0: 'JacobiStirling.polynomial28_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Mathproofs/JacobiStirling/Sharpness.lean:267:0: 'JacobiStirling.witness28_degree' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Mathproofs/JacobiStirling/Sharpness.lean:268:0: 'JacobiStirling.witness28_not_splits' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Mathproofs/JacobiStirling/Sharpness.lean:357:0: 'JacobiStirling.coeffs31_correct' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Mathproofs/JacobiStirling/Sharpness.lean:358:0: 'JacobiStirling.polynomial31_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Mathproofs/JacobiStirling/Sharpness.lean:359:0: 'JacobiStirling.witness31_degree' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Mathproofs/JacobiStirling/Sharpness.lean:360:0: 'JacobiStirling.witness31_not_splits' depends on axioms: [propext, Classical.choice, Quot.sound]
+✔ [1594/1594] Built Mathproofs.JacobiStirling (760ms)
+Build completed successfully (1594 jobs).
+exit_status=0; wall_seconds=7.364323
+$ lake --packages=.lake/cache-packages.json env lean Mathproofs/JacobiStirling/Basic.lean
+'JacobiStirling.insertionAux_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JacobiStirling.insertionCoeffs_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JacobiStirling.ofCoeffList_descentCoeffs' depends on axioms: [propext, Classical.choice, Quot.sound]
+exit_status=0; wall_seconds=1.182531
+$ lake --packages=.lake/cache-packages.json env lean Mathproofs/JacobiStirling/Laguerre.lean
+'JacobiStirling.laguerre_nonneg_of_splits' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JacobiStirling.not_splits_of_rat_laguerre_neg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JacobiStirling.not_splits_of_int_laguerre_neg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JacobiStirling.not_splits_of_rat_laguerre_neg_int' depends on axioms: [propext, Classical.choice, Quot.sound]
+exit_status=0; wall_seconds=1.179252
+$ lake --packages=.lake/cache-packages.json env lean Mathproofs/JacobiStirling/Evaluation.lean
+'JacobiStirling.jet_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JacobiStirling.laguerreValue_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JacobiStirling.natDegree_ofCoeffList' depends on axioms: [propext, Classical.choice, Quot.sound]
+exit_status=0; wall_seconds=1.097536
+$ lake --packages=.lake/cache-packages.json env lean Mathproofs/JacobiStirling/Sharpness.lean
+'JacobiStirling.coeffs13_correct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JacobiStirling.polynomial13_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JacobiStirling.witness13_degree' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JacobiStirling.witness13_not_splits' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JacobiStirling.coeffs14_correct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JacobiStirling.polynomial14_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JacobiStirling.witness14_degree' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JacobiStirling.witness14_not_splits' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JacobiStirling.coeffs16_correct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JacobiStirling.polynomial16_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JacobiStirling.witness16_degree' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JacobiStirling.witness16_not_splits' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JacobiStirling.coeffs28_correct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JacobiStirling.polynomial28_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JacobiStirling.witness28_degree' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JacobiStirling.witness28_not_splits' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JacobiStirling.coeffs31_correct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JacobiStirling.polynomial31_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JacobiStirling.witness31_degree' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JacobiStirling.witness31_not_splits' depends on axioms: [propext, Classical.choice, Quot.sound]
+exit_status=0; wall_seconds=4.973975
+$ lake --packages=.lake/cache-packages.json env lean Mathproofs/JacobiStirling.lean
+exit_status=0; wall_seconds=1.005466
+PASS: all five family files; total_wall_seconds=17.097917

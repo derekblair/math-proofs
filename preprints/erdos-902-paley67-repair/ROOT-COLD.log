@@ -1,0 +1,7 @@
+PROOF.md: OK
+cover_bound_extended.py: OK
+COVER-EXACT.log: OK
+forced_star_exact_fast.cc: OK
+STAR20-FAST.log: OK
+replay.sh: OK
+Exact replay verified: 19 forced repair seeds closed at budget 20.

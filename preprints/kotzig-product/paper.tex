@@ -1,0 +1,228 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=1in,headheight=14pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\IfFileExists{lmodern.sty}{\usepackage[T1]{fontenc}\usepackage{lmodern}}{}
+\usepackage[hyphens]{url}
+\ifdefined\pdfinfoomitdate\pdfinfoomitdate=1\fi
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+\ifdefined\pdfinfo\pdfinfo{/Title (A zero-sum cyclic product for Kotzig's tree decomposition)}\fi
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\zz}[1]{\Z_{#1}}
+\newcommand{\rhoLab}{$\rho$-labeling}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\setlength{\emergencystretch}{2em}
+\setlength{\parskip}{3pt}
+\setlength{\parindent}{1.2em}
+\pagestyle{myheadings}
+\markright{\small\normalfont\textsc{A zero-sum cyclic product}\qquad Kotzig's tree decomposition}
+\raggedbottom
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+{\LARGE\bfseries A zero-sum cyclic product for\\[4pt] Kotzig's tree decomposition\par}
+\vspace{8pt}
+{\small Math Proofs project \enspace$\cdot$\enspace 14 December 2026}
+\end{center}
+\begin{abstract}
+A tree with a \rhoLab{} can serve as the core of a larger labeled tree.
+Attach one copy of a fixed rooted, $\rho$-labeled tree for each residue of
+the core group. The copies may be distributed over the core, provided the
+attachment labels sum to zero. We prove the resulting cyclic decomposition
+by combining Hall's difference theorem with alternating labels on the
+copies. The two group orders may have common factors.
+\end{abstract}
+
+\section{The product and its translates}
+
+Write $\zz{h}=\Z/h\Z$ for a positive integer $h$. For a finite simple graph
+$G$ with $e$ edges, a \rhoLab{} is an injection $F:V(G)\to\zz{2e+1}$
+such that the directed differences
+$F(y)-F(x)$, taken over both orientations $xy$ of every edge, run exactly
+once through the nonzero residues. Equivalently we can specify a positive
+modulus $h$ and require this bijection. Counting orientations forces $h=2e+1$.
+
+\begin{theorem}\label{thm}
+Let $S,T$ be trees with $k,n\geq 1$ edges, respectively, and with
+$\rho$-labelings $g$ in $\zz q$ and $f$ in $\zz m$, where $q=2k+1$ and
+$m=2n+1$. Fix any root $r$ of $T$. Choose vertices $s_i$ of $S$, indexed
+by $i\in\zz q$ with repetitions allowed, such that
+\[
+                         \sum_{i\in\zz q} g(s_i)=0\quad\text{in }\zz q .
+\]
+Form $U$ by identifying the root of copy $i$ of $T$ with $s_i$, making
+no other identifications. Then $U$ is a tree with $k+qn$ edges and has a
+\rhoLab{} in $\zz{mq}$. Its translates decompose $K_{mq}$.
+\end{theorem}
+
+\paragraph{From differences to translates.}
+For any \rhoLab{} $F$ in $\zz h$, embed the graph once for each
+$t\in\zz h$ by $v\mapsto t+F(v)$. Given an unordered pair $\{x,y\}$
+of distinct residues, order it temporarily as $(x,y)$. There is exactly
+one directed edge $uv$ with $F(v)-F(u)=y-x$. The translate
+$t=x-F(u)$ sends its endpoints to $x,y$. Any other representation can
+be oriented to have the same ordered images, so must use this directed
+edge and translate. Reversing the order just reverses the edge.
+Thus each unordered edge has a unique source edge and translate.
+
+\newpage
+\section{Choosing the permutation}
+
+We give the finite displacement argument for the result of Hall~\cite{Hall}
+used below. Keeping two full permutations throughout lets us measure
+progress by a shrinking set of rows.
+
+\begin{lemma}[Hall]\label{hall}
+Let $B$ be a finite abelian group and $b:B\to B$. There are permutations
+$p,w$ of $B$ satisfying $w_i=p_i-b_i$ for all $i$ if and only if
+$\sum_i b_i=0$.
+\end{lemma}
+
+\begin{proof}
+Necessity follows by summing. For sufficiency reserve one row $j$.
+Starting from the identity permutations, impose the equations one row at
+a time on $B\setminus\{j\}$. We describe how to add a new row $t$.
+Write $A$ for the enlarged set of rows, so all rows of $A\setminus\{t\}$
+are correct. Fix
+\[
+             C=p_t-b_t+p_j,\qquad D=A\setminus\{t\}.
+\]
+During the repair, $A,j,C$ stay fixed. The currently active row $t$,
+the permutations and the set $D$ may change. Maintain
+\begin{align*}
+ w_i &= p_i-b_i &&(i\in A\setminus\{t\}),\\
+ p_t-b_t &= C-p_j,\\
+ w_i=C-p_z &\ \Longrightarrow\ i\in D
+       &&(i\in A\setminus\{t\},\ z\in D\cup\{j\}).
+\end{align*}
+These conditions hold initially. The desired value for $w_t$ is
+$x=C-p_j$. If no correct row of $A\setminus\{t\}$ holds $x$, exchange
+$w_t$ with the entry holding $x$, possibly itself. This finishes $A$.
+
+Otherwise let $s\in A\setminus\{t\}$ hold $x$. The last condition
+gives $s\in D$. Exchange $w_t,w_s$ and also $p_j,p_s$. Use primes for
+the new entries. The old active row is now correct. Row $s$ becomes
+active, since $p_s-b_s=C-p_j$ gives
+\[
+                     p'_s-b_s=p_j-b_s=C-p_s=C-p'_j .
+\]
+Set $D'=D\setminus\{s\}$. To check the last condition, observe that
+for $z\in D'\cup\{j\}$ each $p'_z$ is an old $p$-entry indexed by $D$.
+In particular it differs from the old $p_j$. Thus the newly correct row
+$t$, holding $C-p_j$, cannot trigger the implication. For any other
+correct row the old condition puts it in $D$, and it differs from $s$,
+as required.
+
+Each displacement strictly decreases $|D|$, so the repair ends. After
+all rows except $j$ have been imposed, the sum of $p_i-w_i-b_i$ is
+zero by hypothesis. Only row $j$ could contribute, so its equation
+holds as well.
+\end{proof}
+
+\newpage
+\section{Proof of Theorem~\ref{thm}}
+
+The vertices of $U$ consist of the core vertices and pairs $(i,v)$ with
+$v\ne r$. Copy $i$ maps $r$ to $s_i$ and every other $v$ to $(i,v)$.
+The edges are the images of the core and copy edges. The graph is
+connected because every copy meets the connected core. Each copy adds
+$n$ vertices and $n$ edges, since every copy edge has a nonroot endpoint
+private to that copy. Hence $U$ has $k+qn+1$ vertices and $k+qn$
+edges and is a tree. Also $2(k+qn)+1=mq$.
+
+\paragraph{Labels.}
+Put $b_i=g(s_i)$ and take $p,w$ from Lemma~\ref{hall}.
+Use the maps
+\[
+ H:\zz q\longrightarrow\zz{mq},\quad H(x)=m[x]_q,\qquad
+ L:\zz m\longrightarrow\zz{mq},\quad L(y)=[y]_m ,
+\]
+where brackets give least nonnegative representatives. Multiplying by
+$m$ makes $H$ an injective additive map. Reduction modulo $m$ kills
+$H$ and undoes $L$. Put $u(v)=f(v)-f(r)$ and let $d(v)$ denote the
+distance from $r$. Define
+\[
+ c_i(v)=
+ \begin{cases}
+ b_i & v=r,\\
+ p_i & d(v)\text{ odd},\\
+ -p_i & v\ne r,\ d(v)\text{ even}.
+ \end{cases}
+\]
+Give a core vertex $s$ the label $H(g(s))$. The label of $v$ in copy
+$i$ is $L(u(v))+H(c_i(v))$. At $r$ this gives exactly $H(g(s_i))$.
+Reduction modulo $m$ recovers $u(v)$ and hence $v$, viewing the core as
+lying over $r$. Within the core, injectivity follows from $g$ and $H$.
+For fixed $v\ne r$ it follows from $H$ and the permutation $\pm p$.
+
+\paragraph{Differences.}
+Core differences fill the nonzero multiples of $m$ once. Fix a directed
+edge $xy$ of $T$. Its differences over the copies are
+\[
+       L(u(y))-L(u(x)) + H\bigl(c_i(y)-c_i(x)\bigr).
+\]
+The first two terms are fixed, including any carry. The reduction is
+$f(y)-f(x)\ne 0$, and it determines $xy$ uniquely. If $x=r$, the
+argument of $H$ is $p_i-b_i=w_i$. The reverse edge gives $-w_i$.
+Elsewhere the endpoint depths differ by one, so the argument is
+$2p_i$ or $-2p_i$ with fixed sign. Doubling is invertible because $q$
+is odd. Thus each directed edge yields all $q$ lifts of its reduction
+exactly once. Along with the core this exhausts every nonzero residue.
+The translate argument of Section~1 finishes the proof.\hfill$\square$
+
+\newpage
+\section{Repeated slots and a distributed example}
+
+\begin{corollary}
+All $q$ copies may be attached at any one vertex $s$ of $S$.
+\end{corollary}
+\begin{proof}
+The sum of their attachment labels is $qg(s)=0$ in $\zz q$.
+\end{proof}
+
+\paragraph{A product with $m=q=5$.}
+Take both trees to be paths on three vertices, each labeled $(0,2,1)$
+in path order. Root the second at its first vertex. Label the core
+$(0,10,5)$ in $\zz{25}$. The following rows give one choice of
+permutations and the resulting paths, starting with the shared root.
+\[
+\renewcommand{\arraystretch}{1.15}
+\begin{array}{c|ccc|ccc}
+ i& b_i & p_i & w_i &\text{root}&\text{middle}&\text{end}\\ \hline
+ 0&0&0&0& 0& 2& 1\\
+ 1&0&2&2& 0&12&16\\
+ 2&2&1&4&10& 7&21\\
+ 3&2&3&1&10&17&11\\
+ 4&1&4&3& 5&22& 6
+\end{array}
+\]
+For example, the directed first edges give $2,12,22,7,17$ modulo
+$25$, all five lifts of $2$ modulo $5$. There are twelve edges in
+the product, and its twenty-five translates cover all $300$ edges
+of $K_{25}$.
+
+\paragraph{Scope.}
+In this construction a fixed child of the root lies over a single
+nonzero residue modulo $m$. Its high digits across copies must permute
+$\zz q$ for vertex injectivity. Subtracting the attachment digits must
+again give a permutation for edge differences to be distinct. The sum
+condition follows. This necessity concerns the specified form of the
+labels only. When $k,n\geq1$ the host order $mq$ is composite, so this
+closure result leaves the general cyclic tree decomposition conjecture open.
+
+\paragraph{Formal statements.}
+In the Lean namespace \texttt{KotzigProduct},
+\texttt{hall\_iff} proves Lemma~\ref{hall} and
+\texttt{product} proves Theorem~\ref{thm}, including the tree, edge
+count and unique coverage of unordered edges. The corollary is
+\texttt{product\_same}. The formal proof obtains the edge count by
+counting signed differences before applying the connected graph criterion.
+
+\begin{thebibliography}{1}
+\bibitem{Hall}
+Marshall Hall, Jr., A combinatorial problem on abelian groups,
+\emph{Proc. Amer. Math. Soc.} \textbf{3} (1952), 584--587.
+\url{https://doi.org/10.1090/S0002-9939-1952-0050579-7}
+\end{thebibliography}
+\end{document}
