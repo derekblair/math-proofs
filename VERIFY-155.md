@@ -79,6 +79,15 @@ Left translation moves any starting left vertex to the identity. From that root 
 
 The repo pins Lean 4.35.0 and mathlib `56a005855ea17e0b0958f73ec801ae140b0a1679`. All nine package checkout revisions used for the dependency outputs match the manifest. There are 123 scoped modules, all imported by `MathProofs.SchreierDipole.Main` or the entry point itself. The scan of this directory found zero occurrences of `sorry`, `admit`, `native_decide`, explicit axioms or unsafe declarations.
 
+### Paper receipt
+
+I rendered [paper.tex](preprints/schreier-dipoles/paper.tex) twice with pdfTeX 1.40.28 and shell escape disabled. Both runs produced the same 20-page [PDF](preprints/schreier-dipoles/paper.pdf) of 262,445 bytes. There were no box errors, missing characters or warnings. I inspected all 20 pages, checked the table of 31 two-row tests against `SlitRoot` and matched the 24 word entries in Sections 2 and 9 and Appendix C to the Lean tables. The supplementary checks in the preprint directory are separate from the build.
+
+| File | SHA-256 |
+| --- | --- |
+| `paper.tex` | `445106d5b840654f7183a9c9ae6a432cac135f4b8dc3a7ff3c7e09e4b775824a` |
+| `paper.pdf` | `76259a4c82d78899c8065bdea555f3e31fc24e1b044cfcda1c98df2add36e740` |
+
 ### Reproduction
 
 Use the pinned compiler and dependency outputs with a fresh output path as above. Starting in the exported `lean/` directory, use the following module order. Here `out` is the absolute path of the empty output directory and `LEAN_PATH` already points to the packages. The single-core replay below uses CPU 0 as in this run.
