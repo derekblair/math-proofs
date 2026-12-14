@@ -1,6 +1,6 @@
 # PR #155 verification
 
-The Lean proof of `SchreierDipole.headline` discharges the original three strips and seven small markings. The fresh build and replay of the extended proof are pending.
+**PASS.** `SchreierDipole.headline : Headline` is unconditional at the repository pin. All three strips and seven small markings in the original `Residual` are proved in Lean. The fresh warning-as-error build, axiom audit and single-core kernel replay passed. The 20-page PDF matches the TeX.
 
 [Original claim](research/erdos-gyarfas/dipole-linear-c3/metabelian-witness/THEOREM-METABELIAN-SCHREIER.md) · [Paper](preprints/schreier-dipoles/paper.pdf) · [TeX](preprints/schreier-dipoles/paper.tex) · [Lean map](lean/docs/schreier-dipoles.md) · [Main](lean/MathProofs/SchreierDipole/Main.lean) · [One-point supplement](preprints/schreier-dipoles/one-point.md)
 
@@ -79,9 +79,15 @@ Left translation moves any starting left vertex to the identity. From that root 
 
 The repo pins Lean 4.35.0 and mathlib `56a005855ea17e0b0958f73ec801ae140b0a1679`. All nine package checkout revisions used for the dependency outputs match the manifest. There are 123 scoped modules, all imported by `MathProofs.SchreierDipole.Main` or the entry point itself. The scan of this directory found zero occurrences of `sorry`, `admit`, `native_decide`, explicit axioms or unsafe declarations.
 
+I used a clean export from `da31a0e656986a14e296b7b4a9359da707755c99` on 2026-12-14 UTC. Its scoped tree `c192d76dc2ed5114b82bf8ea383118a36dad3684` comprises 47,796 lines in `lean/MathProofs/SchreierDipole/`. The definitions and the proof through `headline_iff` match the incoming version byte for byte. The editor reported zero diagnostics. The command-line check used Lean commit `eb6cafb7290e8bd5f2937522d8d804f58f02bafc`. All 123 modules compiled sequentially with `-DwarningAsError=true`. A fresh output directory was first on `LEAN_PATH`, followed only by prebuilt package dependencies. No previous project oleans were available on that path. This checks the complete import closure of the entry point. The rest of the repository was outside the build.
+
+The transitive audit covered **21,015 declarations**, including **19,240 theorem declarations**. The union of axiom dependencies was exactly `propext`, `Classical.choice` and `Quot.sound`. There were zero disallowed axioms. The 30 individual `#print axioms` checks include the certificate roots, the reduction, `residual`, `headline` and `dyadic_of_metabelian`. The latter three each use exactly those three standard axioms.
+
+For the negative control, the checker rejected `MathProofs.SchreierDipole.Missing` for lack of oleans. Then `taskset -c 0 leanchecker --fresh -v MathProofs.SchreierDipole.Main` reported `replaying MathProofs.SchreierDipole.Main with --fresh` and exited with status 0. Both invocations were pinned to CPU 0. The shared build lock covered compilation, audit, replay and paper rendering from 03:55:32 to 04:09:06 UTC on 2026-12-14. The minimum recorded free space on the root filesystem was 121,556,942,848 bytes across 130 samples. The verified Lean tree and TeX are unchanged in the subsequent PDF and receipt commits.
+
 ### Paper receipt
 
-I rendered [paper.tex](preprints/schreier-dipoles/paper.tex) twice with pdfTeX 1.40.28 and shell escape disabled. Both runs produced the same 20-page [PDF](preprints/schreier-dipoles/paper.pdf) of 262,445 bytes. There were no box errors, missing characters or warnings. I inspected all 20 pages, checked the table of 31 two-row tests against `SlitRoot` and matched the 24 word entries in Sections 2 and 9 and Appendix C to the Lean tables. The supplementary checks in the preprint directory are separate from the build.
+I rendered [paper.tex](preprints/schreier-dipoles/paper.tex) twice at the start and twice at the end with pdfTeX 1.40.28 and shell escape disabled. All four runs produced the same 20-page [PDF](preprints/schreier-dipoles/paper.pdf) of 262,445 bytes. There were no box errors, missing characters or warnings. I inspected all 20 pages, checked the table of 31 two-row tests against `SlitRoot` and matched the 24 word entries in Sections 2 and 9 and Appendix C to the Lean tables. The supplementary checks in the preprint directory are separate from the build.
 
 | File | SHA-256 |
 | --- | --- |
@@ -226,6 +232,11 @@ StripRoots
 Main
 ORDER
 lean -DwarningAsError=true audit.lean
+if taskset -c 0 leanchecker MathProofs.SchreierDipole.Missing
+then
+  echo "Unexpected success for the negative control"
+  exit 1
+fi
 taskset -c 0 leanchecker --fresh -v MathProofs.SchreierDipole.Main
 ```
 
