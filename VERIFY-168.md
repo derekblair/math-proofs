@@ -1,6 +1,6 @@
 # Verification of PR #168
 
-**Verdict pending the isolated build and kernel replay.** The claim under review is the input-access lower bound for randomized four-cycle detection. The [paper](preprints/c4-input/paper.pdf), [Lean map](lean/docs/c4-input.md) and [theorem](lean/MathProofs/C4Input/Main.lean) specify the model.
+**PASS for the input-access theorem.** The explicit and packed lower bounds for randomized four-cycle detection are unconditional in Lean at the repository pin. The [paper](preprints/c4-input/paper.pdf), [Lean map](lean/docs/c4-input.md) and [theorem](lean/MathProofs/C4Input/Main.lean) specify the model.
 
 ## What the proof establishes
 
@@ -37,3 +37,19 @@ The [supplement](research/c4-input-model-threshold/packed-operation-models/PROOF
 ## Build and trust checks
 
 The eight-module family is imported by `lean/Mathproofs.lean`. The isolated check uses the pinned Lean 4.35.0 toolchain and Mathlib `56a005855ea17e0b0958f73ec801ae140b0a1679`. The family has no dependency on other project modules.
+
+On 2026-12-14 I exported commit `e82a95c0e2c3a4b820eb6bdc5becd9e939bf4611` into a fresh directory. The tested `lean/MathProofs/C4Input` Git tree is `dbfff9d3a750753b85531a5db9a2f1c8ef859f9c`. The subsequent manuscript and verification changes leave all Lean files byte-identical.
+
+* All nine package revisions matched `lean/lake-manifest.json`. With only pinned dependency outputs on the initial search path, I compiled each source in dependency order with `lean -DwarningAsError=true` into a new empty output tree. All eight modules passed.
+* The scoped scan found zero occurrences of `sorry`, `admit` or `native_decide`. Transitive `Lean.collectAxioms` checks across 183 declarations, including 106 theorem entries, found only `propext`, `Classical.choice` and `Quot.sound`. The same three occur in `#print axioms C4Input.headline`.
+* A missing-module negative control was rejected. `taskset -c 0 leanchecker --fresh -v MathProofs.C4Input.Main` replayed the full imported environment in a fresh kernel and exited 0. The build held the shared lock. Free root space stayed above 100 GiB at every check.
+* The local build covers the family. Repository-wide [Lean Action CI](https://github.com/derekblair/math-proofs/pull/168/checks) is tracked separately by GitHub.
+
+## Paper
+
+Two consecutive runs of `pdftex -no-shell-escape -interaction=nonstopmode -halt-on-error paper.tex` in an isolated directory containing the paper source produced identical output. I inspected the four rendered pages and verified the checked-in files against those builds.
+
+| File | SHA-256 |
+| --- | --- |
+| [paper.tex](preprints/c4-input/paper.tex) | `f256c8047e59957810757adcb3d9275f3b61cf8f136be15220a0545988bb494f` |
+| [paper.pdf](preprints/c4-input/paper.pdf), 4 pages | `b75c9b6c9859cc23279c99f48e3f9d760f44569e275be0dbcf08df8823808d07` |
