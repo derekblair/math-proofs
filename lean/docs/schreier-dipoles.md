@@ -20,7 +20,7 @@ Neither side of the equivalence has an unconditional proof here.
 
 ## Remaining implications
 
-For a **long model** $(k,d,w)$, the lattice contains $(-k,d)$, contains no $(0,j)$ for $0<j<d$, and contains no $(i,j)$ for $1\le i\le w$ and $0\le j<d$. The three models still required are $(0,1,2)$, $(2,1,7)$ and $(0,2,3)$. These are the cyclic strips of slopes zero and two and the band with two rows. The three-row and slope-three models are proved. A [separate certificate](../../preprints/schreier-dipoles/slope-zero.md) settles slope zero outside Lean.
+For a **long model** $(k,d,w)$, the lattice contains $(-k,d)$, contains no $(0,j)$ for $0<j<d$, and contains no $(i,j)$ for $1\le i\le w$ and $0\le j<d$. The three models still required are $(0,1,2)$, $(2,1,7)$ and $(0,2,3)$. These are the cyclic strips of slopes zero and two and the band with two rows. The three-row and slope-three models are proved. [Separate certificates](../../preprints/schreier-dipoles/strips.md) settle the other three long models outside Lean.
 
 A **small marking** $(a,b,d)$ requires that two sites represent the same point modulo $L$ exactly when their codes agree. The code of $(i,j)$ is $((i-b\lfloor j/d\rfloor)\bmod a,j\bmod d)$. The seven possibilities are $(1,0,1)$, $(1,0,2)$, $(2,0,2)$, $(2,1,2)$, $(5,1,1)$, $(2,0,3)$ and $(7,2,1)$. They have orders 1, 2, 4, 4, 5, 6 and 7.
 

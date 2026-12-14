@@ -85,9 +85,9 @@ markings of Section 8.
 Stabilizers need not be normal.
 
 \head{Supplement}
-Appendix A gives a separate integer certificate for the first long
-model. It gives a bound of $32$ with no finiteness restriction.
-This calculation and the one-point supplement are outside Lean.
+Appendices A and B give separate integer certificates for the three
+remaining long models. They give a bound of $32$ with no finiteness
+restriction. These calculations and the one-point supplement are outside Lean.
 \finish{headline\_iff\enspace (in namespace SchreierDipole)}
 
 \section{01}{Actual cosets and signed flows}
@@ -653,5 +653,52 @@ with respective counts $168,172,423,75$ in increasing order of
 length. Of the 4,930 collision branches, 3,248 give fixed points.
 No division in the fiber is required.
 \par\vfill\noindent\green\label Supplement\quad\black
-\code slope-zero.md\quad slope-zero.json\quad (outside Lean)\eject
+\code strips.md\quad slope-zero.json\quad (outside Lean)\eject
+\section{B}{Slope two and the two-row band}
+\noindent
+The same integer argument settles both other long models with a
+bound of $32$. These results too are separate from the Lean proof.
+Every displayed level has an identity matching and a matching
+increasing the level by one without changing the fiber, where the
+target level exists. Only the third matching remains to be specified.
+
+\head{Slope two}
+In the long model $(2,1,7)$ take levels $0$ through $6$ with
+representatives $H b x^e$. These levels are distinct in the outer
+quotient. Write $y x^{-2}=a h$, $a\in A$, $h\in H$. For $0\le e\le4$
+we have $x^e y x^{-e-2}=c_e a h$ with $c_e\in A$, by abelianization.
+As in Appendix A the third matching sends
+$$
+ (e,t)\longmapsto(e+2,Tt+v_e),\qquad v_e=T([c_e a]).
+$$
+Here $T$ is induced by conjugation by $h^{-1}$. If $v_e$ lies in
+$(T-I)F$, start with a fixed point of $t\mapsto Tt+v_e$.
+The word {\code 2101} gives a simple $4$-cycle. The two left levels
+are $e,e+1$ and the two right levels are $e+2,e+1$.
+
+\head{Two rows}
+In the long model $(0,2,3)$ use the six distinct outer sites
+with representatives $H b y^r x^e$ for $0\le e\le2$, $r=0,1$.
+Write $y^2=a h$. A third-matching move from row zero to row one
+acts by $t\mapsto t+u_e$, since $x^e y x^{-e}y^{-1}\in A$.
+From row one to row zero it acts by $t\mapsto Tt+v_e$, since
+$y x^e y x^{-e}y^{-2}\in A$. Both moves keep $e$ fixed.
+The third matching followed by the reverse identity, twice,
+has return $t\mapsto Tt+T u_e+v_e$. If $u_e+v_e$ vanishes in
+$F/(T-I)F$, this return has a fixed point, giving the simple
+$4$-cycle {\code 2020} on the two rows.
+
+\head{Checking both cases}
+Use one block of eight columns per translation, as in Appendix A.
+Track the level and row before every step. Only wrap moves change
+exponents in the band. Test the unit vector at level $e$ for slope
+two and the sum of the two unit vectors at level $e$ in the band.
+The verifier checks 105 and 347 words respectively. Of the 339 and
+1,239 branches, respectively 229 and 860 use the $4$-cycle test.
+Thus the three remaining strips have separate certificate proofs.
+The band argument also covers the small marking $(2,0,3)$.
+Exchange $x,y$ to obtain three levels and two rows. Their six
+outer sites are distinct by the given residue codes.
+\par\vfill\noindent\green\label Supplement\quad\black
+\code strips.md\quad slope-two.json\quad two-rows.json\quad (outside Lean)\eject
 \bye
