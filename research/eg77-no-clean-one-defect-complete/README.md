@@ -1,0 +1,5 @@
+# All eight remaining one-defect order-77 no-clean signatures excluded
+
+The earlier (35,32,95) one-defect packet reduces the core to eight exact typed signatures. A new incidence constraint for shared zero lines reduces the exceptional configurations to three exact geometric cases. Independent source replay checks 32 configurations in each case (7,832, 1,924 and 5,984 nodes), finds zero realizations, and validates three positive controls with a forbidden C8. All eight residuals are excluded. This closes the last **nonpure no-clean** core only; the pure no-clean case and unfinished no-ear clean checks are separate. No Lean or unrestricted order-77 claim.
+
+Archive SHA-256: `92dd00c40fa409b33d1df357c965b426eb381d03e8bcd3ba25fbf3d52e989366`. Extract, run `sha256sum -c PRIOR-EIGHT.sha256`, enter `eg77-one-d-residual-worker`, and run `sha256sum -c SOURCE.sha256` and `sh replay.sh | cmp - REPLAY.log`. The archive includes the pinned eight rows from the earlier packet. These commands passed after independent extraction and recompilation.

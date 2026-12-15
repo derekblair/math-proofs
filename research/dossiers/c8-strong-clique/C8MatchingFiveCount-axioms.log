@@ -1,0 +1,12 @@
+Lean 4.34.1 (arm64-apple-darwin24.6.0), commit 5045d0056413266e57c625dcd7c365b10e377c52
+Mathlib d13f23b723b8a846827a245b89c10fc7d3f11612
+2026-11-29 UTC; matching-support/replay-matching-five-full-lean.sh exited 0.
+Exact composed stdin SHA-256 7a83f735d136073931bdb175b3e01bcd22dc1cfb64546f00785c71003afe47da (1830304 bytes).
+Conditional composition also exited 0: dd3ad2490519151f01109ce87f44e87746799bae633409ab281c78ded469d078.
+
+'C8Skeleton.normalized_support5' depends on axioms: [propext, Classical.choice, Quot.sound]
+'C8Skeleton.point5_census' depends on axioms: [propext, Classical.choice, Quot.sound]
+'C8Skeleton.matching_five_supported_bounds_of_exceptions' depends on axioms: [propext, Classical.choice, Quot.sound]
+'C8Skeleton.matching_five_bounds_of_exceptions' depends on axioms: [propext, Classical.choice, Quot.sound]
+'C8Skeleton.exception_five_closed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'C8Skeleton.matching_five_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]

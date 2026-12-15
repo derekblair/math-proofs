@@ -1,0 +1,40 @@
+L 5 one-overlap theta OK
+   ('K4', 1, 'near-girth accepted') 4
+   ('K4', 2, 'near-girth accepted') 1
+   ('parallel', 1, 'near-girth accepted') 2
+   ('parallel', 1, 'nonsimple') 2
+   ('parallel', 2, 'nonsimple') 1
+  targetless excluded controls by GIRTH {}
+L 9 one-overlap theta OK
+   ('K4', 1, 'near-girth accepted') 4
+   ('K4', 1, 'rejected by girth') 32
+   ('K4', 2, 'near-girth accepted') 1
+   ('K4', 2, 'rejected by girth') 24
+   ('parallel', 1, 'near-girth accepted') 2
+   ('parallel', 1, 'nonsimple') 2
+   ('parallel', 1, 'rejected by girth') 32
+   ('parallel', 2, 'nonsimple') 2
+   ('parallel', 2, 'rejected by girth') 23
+  targetless excluded controls by GIRTH {4: 22, 5: 22, 6: 15}
+L 17 one-overlap theta OK
+   ('K4', 1, 'near-girth accepted') 4
+   ('K4', 1, 'rejected by girth') 192
+   ('K4', 2, 'near-girth accepted') 1
+   ('K4', 2, 'rejected by girth') 168
+   ('parallel', 1, 'near-girth accepted') 2
+   ('parallel', 1, 'nonsimple') 2
+   ('parallel', 1, 'rejected by girth') 192
+   ('parallel', 2, 'nonsimple') 2
+   ('parallel', 2, 'rejected by girth') 167
+  targetless excluded controls by GIRTH {4: 28, 5: 22, 6: 60, 7: 50, 8: 92, 9: 82, 10: 92, 11: 50, 12: 50, 13: 22, 14: 15}
+L 33 one-overlap theta OK
+   ('K4', 1, 'near-girth accepted') 4
+   ('K4', 1, 'rejected by girth') 896
+   ('K4', 2, 'near-girth accepted') 1
+   ('K4', 2, 'rejected by girth') 840
+   ('parallel', 1, 'near-girth accepted') 2
+   ('parallel', 1, 'nonsimple') 2
+   ('parallel', 1, 'rejected by girth') 896
+   ('parallel', 2, 'nonsimple') 2
+   ('parallel', 2, 'rejected by girth') 839
+  targetless excluded controls by GIRTH {4: 28, 5: 22, 6: 60, 7: 50, 8: 92, 9: 82, 10: 124, 11: 114, 12: 156, 13: 146, 14: 188, 15: 178, 16: 220, 17: 210, 18: 220, 19: 178, 20: 188, 21: 146, 22: 156, 23: 114, 24: 124, 25: 82, 26: 92, 27: 50, 28: 50, 29: 22, 30: 15}

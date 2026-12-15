@@ -1,0 +1,71 @@
+bases.py: OK
+decoder.py: OK
+id4.py: OK
+parity57.py: OK
+pilot.py: OK
+pilot4.py: OK
+rooted.py: OK
+sizing.py: OK
+markers.in: OK
+even16-pair.out: OK
+design.log: OK
+pilot.log: OK
+PROOF.md: OK
+replay.sh: OK
+summary 5 9884 13544
+lifted totals [('coface', 80), ('raw', 13544), ('u1', 24), ('u3', 8)]
+bases.py: OK
+decode4.py: OK
+decoder.py: OK
+markers.in: OK
+crossings.log: OK
+decode.log: OK
+PROOF.md: OK
+replay.sh: OK
+literal triple controls 160 positive 111 cap fixture 9
+independent literal matrix columns 672
+complete? True kernel 0 tested-cap 642 keys None outside hits 0
+disposition 0 0
+complete? True kernel 0 tested-cap 642 keys None outside hits 0
+disposition 0 0
+complete? True kernel 0 tested-cap 208335 keys 646 outside hits 1
+FACET True (8, 16) (15, 11, 9, 11, 9, 9, 9, 9) ((0, 0, 1), (0, 1, 4), (0, 1, 5), (0, 1, 6), (1, 1, 3), (2, 0, 2), (2, 2, 4), (2, 2, 5), (2, 2, 6), (2, 3, 4), (2, 3, 5), (2, 3, 6), (9, 1, 2), (9, 1, 4), (9, 1, 5), (9, 1, 6), (10, 0, 2), (10, 0, 4), (10, 0, 5), (10, 0, 6))
+UPPER ((0, 0, 1), (0, 0, 3), (1, 1, 3), (1, 2, 3), (1, 3, 4), (1, 3, 5), (1, 3, 6), (2, 0, 2), (2, 0, 3), (2, 0, 4), (2, 0, 5), (2, 0, 6)) COMMON ((0, 0, 1), (1, 1, 3), (2, 0, 2))
+disposition 1 1
+bases.py: OK
+decoder.py: OK
+suffix.py: OK
+markers.in: OK
+crossings.log: OK
+decode.log: OK
+PROOF.md: OK
+replay.sh: OK
+literal triple controls 160 positive 111 cap fixture 9
+independent literal matrix columns 672
+complete? True kernel 0 tested-cap 208335 keys 646 outside hits 0
+disposition 0 0
+iso.py: OK
+id4.log: OK
+id58.log: OK
+iso.log: OK
+PROOF.md: OK
+replay.sh: OK
+source and target axes (15, 11, 9, 11, 9, 9, 9, 9) (11, 11, 9, 15, 9, 9, 9, 9) permutations 240 translations each 256 matches 0
+independent invariant: defect-square incidences per vertex maxima 14 15
+vertices at respective maxima [2] [1]
+bases.py: OK
+prefilter.py: OK
+prepare.py: OK
+repair9.py: OK
+decode.log: OK
+prefilter.log: OK
+prepare.log: OK
+repair9.log: OK
+fixed-inputs.json: OK
+remaining-gauges.json: OK
+repairs.json: OK
+PROOF.md: OK
+replay.sh: OK
+exact arbitrary ≤9 repairs 2
+repair 0 touch squares 52 degree-a gauges {5: 504, 6: 336, 7: 144, 8: 36, 9: 4} {'local assignments read': 169984} gauge count kept 1024 degree+gauge upper 5306390216 {5: 25139328, 6: 1022038176, 7: 2415796992, 8: 1531790536, 9: 311625184}
+repair 1 touch squares 52 degree-a gauges {5: 126, 6: 84, 7: 36, 8: 9, 9: 1} {'local assignments read': 46592} gauge count kept 256 degree+gauge upper 205395491 {5: 2791296, 6: 58144000, 7: 93289540, 8: 41155280, 9: 10015375}

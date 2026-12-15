@@ -1,0 +1,2 @@
+compressed double {'shards': 228, 'seeds': 2140, 'nodes': 3170358, 'lookups': 153899913, 'rejects': 542}
+raw MITM control {'shards': 411, 'seeds': 9339, 'nodes': 27927585, 'lookups': 1757328620, 'rejects': 1152}
