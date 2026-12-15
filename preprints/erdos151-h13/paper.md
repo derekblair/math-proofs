@@ -268,7 +268,31 @@ If some degree is below k, choose such a vertex whose neighbors account for at m
 
 Only the second line is needed for bound_of_cases. For each row, deleting a second closed neighborhood in Q leaves fewer than r vertices, where r = 18 in the first row and r = 30 in the second. Thus degrees in Q are at least |Q| − r. The label and degree tests are explicit. The universal exclusions remain unproved.
 
+---
+# Nonextension certificates
+
+## What can be ruled out without a complete census
+
+### 26   Naming the marks
+
+If x and y are nonadjacent in Q with no common neighbor there, maximality forces a mark in both labels. We also allow x = y, which asks only for a nonempty label. Call either request a demand. Two demands conflict if some endpoint of one is adjacent in Q to an endpoint of the other. They must receive different marks. At a vertex of degree eight in Q there is room for just one mark, so demands sharing that vertex must agree.
+
+Start with d pairwise conflicting demands. Their witnesses name the d marks in some order. For each further demand, try each mark and discard the branch if two adjacent vertices would carry that mark. There is also a second kind of step. By page 12, any independent eight vertices see at least d − 1 marks. Given two distinct marks, place one of them on one of those eight vertices, trying all possibilities. If every branch closes, there is no extension. Lean proves this by induction on the list of steps.
+
+### 27   The finite data
+
+The graph lists come from [5]. On 34 vertices take the listed 129-edge graph. With at most 130 edges there is room for at most one more edge. The checker finds 13 possible positions that preserve triangle freedom and rejects the base and every addition. This covers all numberings of every residual containing the base. For 33 and 32 vertices we also reject five inputs with 118 edges and 39 with 104 edges, respectively. These counts refer to inputs before identifying isomorphic graphs.
+
+### 28   A narrower search
+
+Try minimum degree d first. If every such root violates M' ≤ 369 − 18d, each has more than half the total deficit in its neighborhood. Adjacent vertices cannot both do this. Move to a deficient neighbor w of degree b > d. Its neighbor sum is at most 9b + d − 9.
+
+For d = 6 a violation gives M' ≥ 262 and B ≥ 50, so M ≥ 362. Thus w leaves exactly 121 edges if b = 7 and 112 if b = 8. For d = 7 every neighbor has degree at least eight. Then M' ≥ 244 and B ≥ 56 give M ≥ 356. Now b = 8 and w leaves 108 to 112 edges. With minimum degree eight, page 12 already selects a degree-eight root.
+
+On 34 vertices it suffices to prove that every minimal residual contains the base. Each edge of such a graph is the only edge on some nine vertices. Otherwise deleting it preserves the independence bound, and the edge table still gives at least 117 edges. This census and the exclusions for unlisted graphs on 33 and 32 vertices remain open.
+
 [1] V. Angeltveit, R(3,10) ≤ 41, arXiv 2401.00392.
 [2] B. McKay and K. M. Zhang, The value of the Ramsey number r(3,8), 1992.
 [3] Palomar project, Proofs/BikovAndSeymour.lean at 71e8ad9a, and the PR #179 dossier.
 [4] M. Kejriwal, Small Ramsey numbers in Lean, §4, arXiv 2612.04412.
+[5] House of Graphs, Minimal Ramsey graphs, R(3,9) data. File digests appear in VERIFY-179.
