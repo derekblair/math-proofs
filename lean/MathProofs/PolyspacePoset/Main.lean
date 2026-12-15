@@ -23,7 +23,7 @@ theorem row_le (Q A : Finset α) (k : ℕ) :
     (fun S hs => by rw [card_arrangements]; exact Nat.factorial_le (card_le_card (mem_powerset.mp hs)))
   simpa only [card_powerset,nsmul_eq_mul,Nat.cast_id] using le
 
-private theorem count_bits (n : ℕ) :
+theorem count_bits (n : ℕ) :
     2^n * n.factorial < 2^(n+n*n+1) := by
   have le := Nat.factorial_le_pow n
   have aux := le.trans (Nat.pow_le_pow_left Nat.lt_two_pow_self.le n)

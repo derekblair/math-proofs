@@ -137,8 +137,10 @@ import MathProofs.PooledExposure
 -- Local degree spread in a smallest directed-triangle counterexample (PR #175).
 import MathProofs.CHLocal.Main
 
--- Exact base counter and subset visits for labelled posets (PR #176).
+-- Exact counts, jump histograms and resource bounds for labelled posets (PR #176).
 import MathProofs.PolyspacePoset.Main
+import MathProofs.PolyspacePoset.Histogram
+import MathProofs.PolyspacePoset.Expansion
 
 -- Exact four-cycle counts and witnesses from finite-field adjacency rank (PR #178).
 import MathProofs.RankC4

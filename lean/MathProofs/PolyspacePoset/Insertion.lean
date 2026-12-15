@@ -63,7 +63,7 @@ theorem TailRow.fresh (h : TailRow R B r T w) (hf : Free R B (insert x T))
   intro e
   exact (h.row.allowed x e).elim hr fun u => (mem_union.mp u).elim hb hx
 
-private theorem put_tail (h : TailRow R B r T w)
+theorem put_tail (h : TailRow R B r T w)
     (hf : Free R B (insert x T)) (hx : x ∉ T) (i : ℕ) :
     TailRow R B r (insert x T) (put x w i) := by
   let a := w.take (i+1)
@@ -115,7 +115,7 @@ private theorem put_tail (h : TailRow R B r T w)
     · exact List.mem_append.mpr (.inr List.mem_cons_self)
     · exact keep y (h.extras y hy)
 
-private theorem remove_tail (h : TailRow R B r (insert x T) w)
+theorem remove_tail (h : TailRow R B r (insert x T) w)
     (hf : Free R B (insert x T)) (hx : x ∉ T) :
     ∃ u i, TailRow R B r T u ∧ i < R.card+r+T.card ∧ put x u i = w := by
   obtain ⟨z,hz,t,rfl⟩ := h.first
