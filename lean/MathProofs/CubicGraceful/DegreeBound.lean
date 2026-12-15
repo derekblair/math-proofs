@@ -269,4 +269,8 @@ theorem all_bound (n : ℕ) :
 theorem all14 : Nat.card {G : SimpleGraph (Fin 14) // Cubic G} ≤ 19506631814670 :=
   (all_bound 14).trans (by decide +kernel)
 
+set_option maxHeartbeats 2400000 in
+theorem all16 : Nat.card {G : SimpleGraph (Fin 16) // Cubic G} ≤ 50262958713792825 :=
+  (all_bound 16).trans (by decide +kernel)
+
 end CubicGraceful.Peel
