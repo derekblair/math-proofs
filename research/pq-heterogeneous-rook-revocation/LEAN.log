@@ -1,0 +1,4 @@
+'RookRevocation.addUnused' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RookRevocation.rookLineCut' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RookRevocation.soloScalars' depends on axioms: [propext, Quot.sound]
+'RookRevocation.workedExample' does not depend on any axioms
