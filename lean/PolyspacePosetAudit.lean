@@ -1,6 +1,6 @@
 import MathProofs.PolyspacePoset.Headline
 import MathProofs.PolyspacePoset.Alternatives
-import MathProofs.PolyspacePoset.SerialControl
+import MathProofs.PolyspacePoset.PhysicalResult
 
 /-! Trust audit for the count and jump algorithms, including private and generated
 declarations. Run separately against the newly built modules. -/
@@ -31,7 +31,7 @@ open Lean
         used := used.insert a
   IO.println s!"{seen.size} modules, {entries} stored entries, {checked} declarations, {theorems} theorem entries"
   IO.println s!"Axiom union {used.toList.mergeSort (fun a b => a.toString < b.toString)}"
-  unless seen.size == 192 && theorems ≥ 1285 do throwError "incomplete audit"
+  unless seen.size == 222 && theorems ≥ 1451 do throwError "incomplete audit"
 
 #print axioms PolyspacePoset.midpoint_bijection
 #print axioms PolyspacePoset.tails_card
@@ -217,3 +217,26 @@ open Lean
 #print axioms PolyspacePoset.Store.serial_step
 #print axioms PolyspacePoset.Store.journey_limits
 #print axioms PolyspacePoset.Store.serial_control
+#print axioms PolyspacePoset.Store.Physical.symbol_ok
+#print axioms PolyspacePoset.Store.Physical.Path.iterate
+#print axioms PolyspacePoset.Store.Physical.read_head
+#print axioms PolyspacePoset.Store.Physical.nand_head
+#print axioms PolyspacePoset.Store.Physical.write_head
+#print axioms PolyspacePoset.Store.Physical.Balanced.arms
+#print axioms PolyspacePoset.Store.Physical.exec_local
+#print axioms PolyspacePoset.Store.Physical.emitted_size
+#print axioms PolyspacePoset.Store.Physical.receive
+#print axioms PolyspacePoset.Store.Physical.port_sizes
+#print axioms PolyspacePoset.Store.Physical.physical_run
+#print axioms PolyspacePoset.Store.Physical.physical_execution
+#print axioms PolyspacePoset.Store.Physical.write_growth
+#print axioms PolyspacePoset.Store.Physical.write_packet
+#print axioms PolyspacePoset.Store.Physical.source_size
+#print axioms PolyspacePoset.Store.Physical.write_flight
+#print axioms PolyspacePoset.Store.Physical.integrated_run
+#print axioms PolyspacePoset.Store.Physical.bare_run
+#print axioms PolyspacePoset.Store.Physical.engine_space
+#print axioms PolyspacePoset.Store.Physical.link_step
+#print axioms PolyspacePoset.Store.Physical.extract_answers
+#print axioms PolyspacePoset.Store.Physical.interpreter
+#print axioms PolyspacePoset.Store.Physical.uniform_of_generator

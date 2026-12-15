@@ -12,7 +12,9 @@ The faster evaluator has a [discrete volume proof](../../lean/MathProofs/Polyspa
 
 [Store.serial_control](../../lean/MathProofs/PolyspacePoset/SerialControl.lean) avoids expanding the full instruction list. It keeps pending work on a bit string, generates one local block at a time and reads instructions one bit at a time. Lean proves that both stores together occupy polynomially many bits at instruction boundaries. The $O^*(2.4889^n)$ bound covers online transitions, control probes, serializer visits, emitted bits and even a full rewrite of both stores at each step.
 
-**Scope of the resource theorems.** The transfer bound leaves open the internal bit time and scratch space for constructing the initial and local programs and running the cursor and serializer. The faster plain counter also needs its control and arithmetic integrated on one bit store. The [verification report](../../VERIFY-176.md#remaining-obligations) describes both gaps.
+[Physical.interpreter](../../lean/MathProofs/PolyspacePoset/PhysicalResult.lean) starts with just the matrix bits on its data tape. A moving head reads and writes individual bits. A stack of markers tracks nesting while skipping an unchosen branch. A separate writer converts each local syntax tree into the machine’s instructions. Lean bounds the combined interpreter and writer by $O^*(2.4889^n)$ moves and polynomial space, including their temporary stacks at every move.
+
+**Scope of the resource theorems.** Each request for a serialized syntax tree, including the initial one, still counts as one move. [Physical.uniform_of_generator](../../lean/MathProofs/PolyspacePoset/PhysicalResult.lean) would give the full bit bound from a single fixed [generator](../../lean/MathProofs/PolyspacePoset/SourceDevice.lean) with a polynomial time bound on all valid requests. Constructing that generator remains open. The faster plain counter also needs its control and arithmetic integrated on one bit store. The [verification report](../../VERIFY-176.md#remaining-obligations) specifies both gaps.
 
 ## Reproduction
 

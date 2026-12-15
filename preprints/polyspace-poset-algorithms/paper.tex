@@ -364,11 +364,12 @@ logarithmic depth and no exponential table. This completes the proof.
 Lean proves both counts and the attained minimum on numbered orders.
 The volume proof distinguishes residual endpoint occurrences and cancels
 forbidden orders by swapping paired labels. Its signed stream uses
-$D=n!$ and fixed-width residues. For jumps, an online program reads
-the order matrix and returns both answers in $\ostar(2.4889^n)$ steps.
-Between steps the control and data occupy polynomially many bits.
-Lean counts serial probes and writes. Internal bit costs of generation
-and execution and the faster counter's storage proof remain open.
+$D=n!$ and fixed-width residues. For jumps, a stack interpreter starts
+with the order matrix and returns both answers. Lean proves
+$\ostar(2.4889^n)$ moves and polynomial space for the interpreter and
+instruction writer. Each call to generate a local syntax tree counts
+as one move. A polynomial bit cost for that generator and the faster
+counter's full storage proof remain open.
 
 \vfill\noindent{\smallrm [1] R. P. Stanley, {\fontsize{10}{11}\itshape Two poset polytopes},
 Discrete Comput. Geom. 1 (1986), 9--23, Corollary 4.2.}\par
