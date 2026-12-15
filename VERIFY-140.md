@@ -5330,7 +5330,12 @@ The untrusted generator
 [`symmetric.cpp`](research/eg-diameter-four-hubs/lean-certificate/symmetric.cpp)
 has SHA-256 `2dc5e3975fadc63f34e95e17af4c4b5a7119f0474be3c291f8c5760d3782b30f`. The generation commands are in the
 [certificate notes](research/eg-diameter-four-hubs/lean-certificate/README.md#general-graphs-through-38-and-the-maximum-degree-bound-at-39-and-40).
-The independent regeneration comparison is pending.
+After correcting the generator's count of orbit nodes to exclude plain
+`pick` decisions, I compiled it from a scratch copy with GCC in C++17
+mode (`-O3 -Wall -Wextra`). I regenerated the twelve general families
+and both two-hub families in empty directories. All fourteen recursive
+comparisons with the committed files were byte-identical. Lean checks
+the output independently by `decide +kernel`.
 
 ## XIII.3 Fresh strict Lean build
 
@@ -5356,7 +5361,7 @@ sed '/^lean_lib MathProofs where$/a\  moreLeanArgs := #["-DwarningAsError=true"]
 flock /tmp/dominic-lean-build.lock /usr/bin/time -v lake -f lakefile.strict.lean build MathProofs.ErdosGyarfas.DiameterFour
 ```
 
-The first 864 modules passed the strict build. Certificate checks are in progress.
+The base stage and batch 1-0 passed the strict build, a total of 2,278 modules. The latter includes the checker, the coverage proof, the two maximum-degree families and six of the ten new certificate families. The larger batches are in progress.
 
 ## XIII.4 Source and axioms
 
@@ -5392,6 +5397,12 @@ The nonblank catalogue entries and Lean imports were checked against
 the parent unions, with 234 and 68 entries respectively at the first
 integration and 235 and 70 at the second.
 
+The integration `f05cd3b0fd4373459507b2d40f9b4262cba8752f` includes
+#149 (`dca1c414e3e7adb52a3b0f8c01545fb946b3d731`) and #167
+(`324d25f28ac9f7a1459ec0a558a6fd69b65c8106`). The checks gave 242
+nonblank catalogue entries and 75 imports. All scoped Lean files,
+the generator, pin and manifest matched the proof revision. The
+paper matched `905a5c6024514f9c7da7cab808478a53989c7522`.
 
 Git hooks were disabled. The PR remains a draft. The coordinator
 requested local verification and the manuscript PDF as the gate,
