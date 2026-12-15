@@ -1,34 +1,42 @@
-% Build with the command in README.md. This is a standalone plain pdfTeX source.
-\pdfoutput=1
-\input plain
-\pdfpagewidth=8.5in \pdfpageheight=11in
-\pdftrailerid{}
-\pdfinfo{/Title (Excluding four subplanes in a pencil in a Tomar arc of order twelve)
- /Subject (Finite geometry)}
-\hoffset=.04in \voffset=0in \hsize=6.42in \vsize=8.95in
-\font\titlefont=cmbx12 at 20pt
-\font\bighead=cmbx12 at 15pt
-\font\smallhead=cmssbx10 at 10pt
-\font\small=cmss10 at 9pt
-\font\foliofont=cmssbx10 at 9pt
-\font\code=cmtt10 at 9pt
-\def\ink{\pdfliteral direct {0.07 0.19 0.29 rg 0.07 0.19 0.29 RG}}
-\def\teal{\pdfliteral direct {0.02 0.37 0.39 rg 0.02 0.37 0.39 RG}}
-\def\black{\pdfliteral direct {0 g 0 G}}
-\headline={\teal\smallhead COMBINATORICS\quad /\quad FINITE GEOMETRY\hfil
-  \small TOMAR ARCS\quad 15 DECEMBER 2026\black}
-\footline={\ink\small Pencils in an order-twelve arc\hfil\foliofont\folio\black}
+% Build instructions are in README.md.
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\setlength{\textwidth}{6.42in}
+\setlength{\textheight}{8.95in}
+\setlength{\oddsidemargin}{.04in}
+\setlength{\topmargin}{-28pt}
+\setlength{\headheight}{12pt}
+\setlength{\headsep}{16pt}
+\setlength{\footskip}{29pt}
+\def\titlefont{\fontsize{20}{24}\selectfont\bfseries}
+\def\bighead{\fontsize{15}{18}\selectfont\bfseries}
+\def\smallhead{\bfseries}
+\def\noteformat{\fontsize{9}{11}\selectfont\rmfamily}
+\def\foliofont{\fontsize{9}{11}\selectfont\bfseries}
+\def\code{\fontsize{10}{11}\selectfont\ttfamily}
+\def\ink{\special{color push rgb 0.07 0.19 0.29}}
+\def\teal{\special{color push rgb 0.02 0.37 0.39}}
+\def\black{\special{color pop}}
+\makeatletter
+\def\@oddhead{\teal\smallhead COMBINATORICS\quad /\quad FINITE GEOMETRY\hfil
+  \normalfont\noteformat TOMAR ARCS\quad 15 DECEMBER 2026\black}
+\def\@oddfoot{\ink\noteformat Pencils in an order-twelve arc\hfil\normalfont\foliofont\thepage\black}
+\makeatother
+\begin{document}
+\fontsize{10}{13.5}\selectfont
+\special{pdf:docinfo << /Title (Excluding four subplanes in a pencil in a Tomar arc of order twelve) /Subject (Finite geometry) >>}
 \parindent=0pt \parskip=4.5pt \baselineskip=13.5pt
 \abovedisplayskip=6pt plus 1pt minus 2pt
 \belowdisplayskip=6pt plus 1pt minus 2pt
 \abovedisplayshortskip=4pt \belowdisplayshortskip=5pt
 \emergencystretch=2em \tolerance=1800
 \def\section#1#2{\teal\hrule height1.1pt\black\vskip13pt
-  \hbox{\teal\bighead #1\quad\ink #2\black}\vskip6pt}
+  \hbox{\teal\bighead #1\quad\black\ink #2\black}\vskip6pt}
 \def\sub#1{\par\vskip5pt{\teal\smallhead #1\black}\par\nobreak}
-\def\nextpage{\par\vfill\eject}
+\def\nextpage{\par\vfill\newpage}
 \def\tagline#1{\par\vfill\teal\hrule height.5pt\black
-  \vskip5pt\noindent{\small #1}\par\eject}
+  \vskip5pt\noindent{\noteformat #1}\par\newpage}
 \def\abs#1{\left|#1\right|}
 \teal\hrule height1.1pt\black
 \vskip16pt
@@ -72,7 +80,7 @@ to its 13 points are distinct by pair closure and exhaust the pencil.
 A spread therefore has exactly one line of $X_i$, since $13=10+3$.
 Throughout, a line of a subplane means its ambient extension when discussing
 outside points.
-\tagline{The proof uses an independent finite search. Pages 5--16 describe the verification in Lean.}
+\tagline{The proof uses an independent finite search. Pages 5--17 describe the Lean reduction. Pages 18--20 test its scope.}
 
 \section{2}{The radial groups and the packets}
 The 13 secants through $O$ are the {\it radials}. Each supplies a group of
@@ -257,7 +265,7 @@ mask of each actual cover, and the kernel rejects all 322 supplied tables.
 The formal grid census on pages 6, 7, 10--12 and 14--15 connects every
 sieved board to the tables. This proves Theorem 1. The corollary remains
 conditional in Lean. Its remaining spread problem is described on pages
-8, 9, 13 and 16.
+8, 9, 13 and 16--17.
 
 \sub{Reference}
 [1] T.~S.~Tomar, {\it Subplanes of order 3 and maximal arcs in projective
@@ -478,7 +486,7 @@ rejection for all such inputs would give the line bound. For the pencil
 it suffices to check the inputs with the three subarrays on page 8.
 The search is a finite specification. The classification of the inputs
 and their rejection have not been verified in Lean.
-\tagline{The matching rule on page 16 uses pairs of targets that force a shared block.}
+\tagline{Pages 16--17 restrict the search by studying the spreads through a forced block.}
 \baselineskip=13pt \parskip=3.5pt
 \section{10}{Four further exclusions by forced links}
 Fix a packet $p$. Label its cells from 0 to 8 in row order. A zero of
@@ -677,7 +685,7 @@ two or four, again impossible.
 In an actual concentrated pencil all twelve triples of the three
 subarrays are already lines with common direction $O$. Joining $O$ to
 a symbol stays in both corresponding closed planes. Lean proves these
-restrictions. Classifying and rejecting the remaining designs is open.
+restrictions. Pages 16--17 give further tests on the surviving designs.
 \tagline{The common direction also restricts which pairs of rows can occur in a single spread.}
 
 \section{14}{From layouts to labeled packets}
@@ -810,7 +818,223 @@ we have just ruled out.
 
 Thus the target graph within each of the six off-diagonal squares
 must be a matching. Lean proves the rejection when this test fails.
-The outstanding assertion is rejection of the regular parallel designs
-that pass the matching test. The corollary uses [1] at this point.
-\tagline{No exclusion of the remaining parallel designs is claimed in Lean.}
-\bye
+Page 17 couples the matchings in three squares at once.
+\tagline{A pair in any one of the six squares forces the very same block $m$ in its covering spread.}
+
+\section{17}{Nine spreads through the marked block}
+Keep the order of $V,W,X$ fixed. Write $Q=(I,J,H)$ for the square
+on page 16, $Q_1=(J,H,I)$ and $Q_2=(H,I,J)$. For a transversal row
+$l$ let $w_Q(l)$ count the positions at which its side labels agree
+with $Q$. Let $n_Q(R)$ count the rows of $R$ in that square.
+
+\sub{Cyclic balance}
+For any set $R$ of transversal rows,
+$$
+ \sum_{l\in R} w_Q(l) - 3n_Q(R)
+ = \sum_{l\in R} w_{Q_1}(l) - 3n_{Q_1}(R).
+$$
+Indeed, a diagonal row contributes one to either side. A row in
+$Q,Q_1$ or $Q_2$ contributes zero, since it agrees in all three
+positions or in none. Any other permutation of the labels agrees
+in exactly one position with each cyclic order. This exhausts the
+possibilities by page 13.
+
+If a candidate contains two rows in $Q$, its completion contains $m$
+by page 16. Each side block then has direction different from $O$.
+It uses one symbol of each marked triple. Thus the six rows have two
+hits on each chosen side triple, giving six for either sum of weights.
+The identity forces two rows in $Q_1$ and then two in $Q_2$. These
+account for all six rows. In particular, a candidate contributes either
+one unordered internal pair to each of the three squares or none to
+any of them. Summing over a cover proves that the three internal
+target counts agree. The formal search counts both orders of a pair.
+
+\sub{A simultaneous requirement}
+Fix a side column. Its block in a candidate through $m$ has three
+possible directions and three possibilities in each. Reusing such a
+block would repeat its pair with $m$. Hence a cover has at most nine
+candidates through $m$. Conversely, pair each of the six symbols of
+$U$ outside $U_0$ with each of the nine symbols of the distinguished
+column. These 54 pairs determine distinct transversal rows. Each is
+disjoint from $m$ and its pair with $m$ is a target, since the fixed
+spreads omit $m$. At six rows per candidate at least nine are needed.
+
+The same nine candidates must cover every target incident to $m$ and
+every internal target in all six off-diagonal squares. Their completed
+spreads cannot repeat any pair of blocks, even a pair outside these
+requirements. An internal target always occurs in a spread of the
+$2+2+2$ form above.
+
+\sub{Remaining hypothesis}
+Fix any such nine candidates and delete all their ordered pairs from
+the targets. A full cover containing the nine would give a partition
+of what remains by 99 candidates. Hence the search on page 9 with
+budget 99 would succeed for any choice of pivots. In Lean,
+{\code PackingCases} asks for a pivot rule giving an empty search
+for each such choice of nine on every regular parallel input passing
+the matching, equal-count and divisibility tests (page 19). This assertion
+remains open.
+The proof of the corollary still uses Theorem A of [1].
+\tagline{The grid census concerns Theorem 1. The remaining Lean hypothesis concerns only spreads.}
+\section{18}{A design that passes the nine-spread test}
+The matching, equal-count and nine-spread tests allow the following
+example over the field of three elements. It also
+gives a check on the distinction between a local packing and a full
+extension. The example is independent of the Lean proofs.
+
+\sub{The columns and blocks}
+Use four disjoint copies of the affine plane, called $U$ and
+$V_c$ for $c=0,1,-1$. Include a fifth copy $E$ as the distinguished
+column. Index the 81 rows by $(u,a,i,b)$ and give them the symbols
+$$
+ U:(u,a),\qquad V_c:(i+cu,b+ca),\qquad E:(i+a,b-u).
+$$
+Each pair of columns recovers the row. For $E$ and $V_c$ this uses
+$1+c^2\ne0$. The arc points are the 36 symbols of the first four
+columns and four axis points indexed by the common directions. The
+blocks are the axis, each affine line with its direction point and
+each row restricted to the first four columns. Any two points have
+one join by construction.
+
+Use the vertical direction $O$. Mark $u=0$ in $U$ and, for each
+label $j$, mark first coordinate $j$ in all three $V_c$. The rows
+$u=0,i=j$ give the three required subarrays, each using $E$ once.
+The design is regular. Indeed, take any subarray with symbol triples
+$A$ in $U$ and $B$ in $V_0$. The triples in $V_1,V_{-1}$ are $B+A$
+and $B-A$. As $B+A$ has size three, every translate $B+x$ with
+$x\in A$ is the same. A nonzero difference of two such $x$ stabilizes
+$B$. Thus $B$ is a coset of a subgroup of order three, and $A$ and
+both other triples are cosets of the same subgroup.
+
+In an off-diagonal square, $u$ and $i$ are fixed. For two rows with
+different $a$, the values $b+ca$ agree for some $c$ between the rows.
+If $a$ agrees the rows meet in $U$. Hence all six internal target
+graphs are empty.
+
+\sub{Nine simultaneous candidates}
+For each $(s,h)$ take the six rows given by
+$$
+ u\ne0,\qquad a\ \hbox{arbitrary},\qquad i=a+1-su,\qquad b=si+h-u.
+$$
+They use the six unmarked symbols of $U$ once. In $V_c$ write their
+coordinates as $(y,z)$. Then
+$$
+ z-(s+c)y=h-c-(1+c^2)u.
+$$
+For each $u$ the three $y$ are distinct, leaving exactly the line of
+slope $s+c$ and intercept $h-c$. The three slopes and $O$ exhaust
+the directions. The map from $(a,u)$ to $E$ has determinant $2-s^2$,
+so the six rows also use distinct symbols of $E$.
+
+Complete each candidate with these three lines and the marked block
+$m$ in $U$. For fixed $u\ne0,a$, varying $s,h$ gives every $i,b$
+once. In each side column it also gives every nonvertical line once.
+Thus the nine spreads cover all targets at $m$ and share only $m$ in
+pairs. Page 19 rules out a full cover.
+\tagline{The example verifies the local conditions. It makes no assertion of ambient realizability.}
+\section{19}{A divisibility obstruction}
+The nine spreads on page 18 cannot extend. In fact no choice of
+spreads works for that design. We give a short computer-assisted
+exclusion. Lean proves the general test below. The enumeration for
+this particular input is a separate check in {\code verification/packing.py}.
+
+\sub{A necessary condition for an exact cover}
+Take any subset $M$ of ordered pairs. If every available candidate
+covers a multiple of $k$ pairs of $M$, the number of targets in $M$
+must be a multiple of $k$. Indeed, a cover partitions the targets.
+The same argument applies after deleting the pairs already covered
+by any fixed family. In either case use only candidates whose entire
+pair sets are still available.
+
+Suppose nine rows have all their mutual pairs among the targets and
+each candidate contains zero, one or six of the rows. Taking $M$ to
+be the ordered pairs of distinct rows among the nine, every candidate
+contributes either zero or $6\cdot5=30$. But $9\cdot8=72$ is not
+divisible by 30. This is {\code TD.Skeleton.reject\_nine} in Lean.
+
+\sub{The witness for the example}
+In the coordinates of page 18 take the nine rows
+$$
+ i=a,\qquad b=-u.
+$$
+In each side column the map $(u,a)\mapsto(a+cu,-u+ca)$ has
+determinant $1+c^2\ne0$. In $E$ the symbols are $(2a,-2u)$.
+Thus every pair is disjoint on the arc and none occurs in a fixed
+spread.
+
+To enumerate the candidates, choose one of the twelve affine lines
+in $U$. Use new coordinates $(r,t)$ there so the line is $r=0$.
+For a vertical line $u=h$ put $(u,a)=(r+h,t)$. For the line
+$a=du+h$ put $(u,a)=(t,r+dt+h)$. Use the same change with zero
+offset to express $(i,b)$ in coordinates $(j,z)$.
+
+The six rows use all six positions $(r,t)$ with $r\ne0$. For each
+fixed $r$, their $j$ values must form a permutation. Otherwise for
+a pair with equal $j$ and unequal $t$, some $c$ makes $z+ct$ agree
+as well. The pair would meet in $V_c$, since the translation of
+the coordinates there is fixed. Choose the two permutations independently
+and all six $z$ values, giving $12\cdot6^2\cdot3^6=314{,}928$
+choices. Require distinct $E$ symbols and require the unused triples
+on the sides to be lines that together with the chosen line use all
+four directions. These tests are necessary and sufficient by page 9.
+$$
+\vcenter{\halign{#\hfil\quad&\hfil#\quad&\hfil#\quad&\hfil#\cr
+Number of witness rows&0&1&6\cr
+Number of candidates&384&576&12\cr}}
+$$
+This exhausts the 972 candidates and proves the exclusion for this
+input. Next we allow the distinguished column to vary.
+\tagline{The example separates the nine-spread condition from the divisibility test.}
+\section{20}{Varying the distinguished column}
+\sub{Proposition 2 (computer-assisted)}
+Keep the first four columns and the common affine directions of page 18.
+For every choice of the fifth column making a transversal design, the
+spread search fails. The proof uses an independent finite enumeration
+in {\code verification/affine\_family.py}.
+
+\sub{All possible fifth columns}
+For a fixed symbol of the fifth column the nine rows using it take each
+symbol of the first four columns once. Call such a set a transversal.
+Conversely any partition of the 81 rows into nine transversals specifies
+a fifth column up to renaming. This enforces exactly the new pair
+conditions. The argument makes no linearity assumption on this column.
+
+Order the nine symbols of $U$ lexicographically. For each, choose one
+of the nine rows containing it, rejecting repeated symbols in any side
+column. This gives 648 transversals. To list the partitions, take the
+first unused row and try every transversal containing it and consisting
+only of unused rows. Removing that transversal and continuing gives
+each partition exactly once. The count is 63,666.
+
+\sub{Testing the candidates}
+Apply the coordinate enumeration on page 19, deferring the condition
+on $E$. There are 7,776 possible spreads. Index them by bits. For each
+unordered pair of disjoint blocks other than the axis, record the bits
+of the spreads containing that pair. There are 5,184 such pairs.
+
+For a partition, each transversal together with the axis gives one
+fixed spread. Thus $9\cdot36=324$ row pairs have been used. Delete
+the bits of all spreads containing any of these pairs. The surviving
+bits now impose exactly the condition on $E$, since two rows with a
+common fifth symbol occur in the same transversal.
+
+For every remaining target, its bit set must meet the surviving set.
+Test pairs of affine blocks first, followed by affine block and row,
+then two rows. For the remaining inputs try the 648 transversals as
+witnesses on page 19. Require all 36 internal pairs to be targets and
+intersection size zero, one or six with every surviving spread.
+$$
+\vcenter{\halign{#\hfil\qquad&\hfil#\cr
+First reason for rejection&Partitions\cr
+Missing pair of affine blocks&51,840\cr
+Missing affine block and row&11,664\cr
+Missing pair of rows&144\cr
+Divisibility obstruction&18\cr
+Total&63,666\cr}}
+$$
+This proves the proposition. It covers a family of inputs to the
+parallel problem. The argument does not show that the first four
+columns and directions of every surviving design have the form on
+page 18. The finite enumeration here is outside Lean.
+\tagline{The general rejection problem on page 17 remains open in the formal proof.}
+\end{document}

@@ -44,6 +44,13 @@ A board uses finite sets of vertices and cell names. Each of three grids has two
 | Masks, Encoding | `Board.Cover.hit` supplies a search result whose set bits denote pairs in the given cover. `Board.encodes_of_listed` converts inclusion in the lists to a statement about all covers. `Pencil.transport` realizes those bits at actual outside points on distinct radials. |
 | Pick, Tape, TapeSound | `ExactCover.Pick.front` reorders a partition at any pivot without changing its mask. `Tape.branch` requires all live branches. `Tape.Row.conflict` proves that a disjoint part survives a deletion. `Tape.inclusion` proves inclusion for any pivot order given the local row conditions. |
 | Charts, ProjectionData1 through ProjectionData6, Projections | `Projections.verified` checks all four searches for each entry, with the projection of the book onto its entries equal to `Catalog.entries`. `Board.listed_of_fits` proves the four list inclusions for any matching board. |
+| Numbered, PlacementOrder, DiagonalOrder, Assign | `Board.Sieved.numbered` fixes one order of the zeros and packets. Ordering on a diagonal and assigning the remaining zeros gives a labeled panel in each packet. |
+| Ledger, Invoice, Allowances, PanelCover | `Board.Numbered.panel` proves the panel survives the subset-sum test for the link counts. |
+| Outline, Naming, Sight, Motion, Reindex, SplitEdges | The allowed renamings and transpositions transport named cells, posts, slots and all four stars. The edge masks identify triples of compatible panels. |
+| Bands, Cube, CodedRows, Stripes, DigitObjects, PairKey, Simultaneous | `Board.Naming.fitsAll` transfers the single-row and pair-mask checks using the same key in all four directions. `labels_of_named` uses a sound atlas. |
+| AtlasData1 through AtlasData6, Atlas | `Atlas.verified` joins the row checks for 322 charts in the order of `Projections.book`. |
+| Routes, Combine, Family0 through Family3 | `through_bridge` transports whole groups of panels to representative products. `combine` gives each family's `covered` theorem using explicit routes to the atlas. |
+| GridCoverage | `named`, `label_census`, `eight_census` and `complete` close the grid census. `Pencil.concentrated` proves Theorem 1 with no search hypothesis. |
 
 The common key maps bit positions to pairs of line names. The same key is used across all four directions. A bit needs two distinct lines in the same row. The proof only needs this implication, so it allows a mask to omit bits. The packet and ordinal fields identify a table for reproduction.
 
@@ -51,7 +58,7 @@ For a table of width `w`, the row flag for index `j` occupies bit `4*j`. Its six
 
 `Board.Fits` maps the 54 numbers to objects of one direction. For every actual pool row in the object set, one flagged numerical representative must have the same pair mask, object membership and column flags. No assumption on the result of an exact-cover search occurs in this predicate. `FitsAll` orders the directions without repetition and uses a common key. The checker needs inclusion only, so the numerical table may have extra rows.
 
-`eight_of_labels` derives `EightCensus P L Catalog.entries` from `LabelCensus P L Projections.book`. The latter still asks for an assignment of any sieved board of the four types, with the three enumerated layouts, to a catalog chart with the local matches just described. The [independent census from the four types](../../preprints/tomar-pencil/#independent-check-from-the-four-types) checks equivalent concrete enumeration data outside the kernel. No theorem certifies the Python execution.
+`label_census` proves `LabelCensus P L Projections.book`. The assignment uses one chart per board, with the four directions transported together. The numerical projection and compatibility checks therefore apply to every sieved board. The [independent census](../../preprints/tomar-pencil/#independent-check-from-the-four-types) is a cross-check. The Lean results do not rely on running Python.
 
 ## The common line
 
@@ -66,34 +73,29 @@ For a table of width `w`, the row flag for index `j` occupies bit `4*j`. Its six
 | AffineLines, Painted, CandidateBlocks, CompletionRule | `Skeleton.row_mod` counts subarray marks modulo three on every row. `Live.extend_pair` gives the necessary residue condition for a target to be covered by any candidate spread. |
 | Parallel, Alignment, AlignedTriplet | `Skeleton.Live.rigid` forces the four marked triples onto a common direction if two are lines. `reject_misaligned` certifies a missing target. `Pencil.aligned_triplet` obtains a common direction for all three subarrays geometrically. |
 | Subdivision, TripletCases | `TD.Pieces.covers` and `TD.Pieces.squares` give nine Latin squares on the three sides. `triplets_of_squares` derives abstract triplet rejection from `SquareCases`. The pencil application only needs `ParallelCases`, with the common direction. |
+| MarkedSide, MixedSquare, Collision, Matching | `Selection.forced` and `linked` show that two rows in one off-diagonal square force the common marked block. `parallel_of_matching` restricts the search to internal target graphs of maximum degree one. |
+| Rotation, CyclicTargets | `Selection.balance` counts side labels. `double_turn` forces two rows in each cyclic rotation. `balanced_targets` equates the three internal ordered target counts. |
+| PairDivisibility | `ExactCover.divisible` tests divisibility of candidate contributions to a set of objects. `TD.Skeleton.reject_nine` uses 72 ordered targets and contributions of zero or 30. |
+| ResidualCover, CommonBlock | `unpack` extracts a family of spreads with disjoint pair sets. `at_most_nine` and `at_least_nine` count those on the common block. `packing` uses `afterNine_nonempty` to retain a search of depth 99 after fixing those nine. |
 
 `NoExtension P L` says that none of the designs admits this extension. Nonexistence is open here. The actual-plane argument cites [Tomar, Theorem A and Section 7](https://hexagonmath.org/pdf/2611.00389v1). The classification and the SAT exclusions in that paper are external.
 
 ## Logical boundary
 
-The original `exclude_pencil` still assumes `Complete A` and `A.LineCap`. The new `complete_of_grids` and `lineCap_of_noExtension` derive them from the two finite problems. In `Reduction.lean` the resulting corollary is
+The [family audit](../TomarPencilAudit.lean) prints the types and axiom dependencies of the principal results. Theorem 1 is unconditional.
 
 ```lean
-theorem exclude_of_finite [DecidableEq L] (boards : GridCensus P L Catalog.entries)
-    (arrays : NoExtension P L) : IsEmpty (Pencil A)
+theorem label_census : LabelCensus P L Projections.book
+theorem complete : Complete A
+theorem Pencil.concentrated (D : Pencil A) : D.Concentrated
 ```
 
-`exclude_of_triplets` has the same grid premise and substitutes `NoTripletExtension P L` for `NoExtension P L`. Only arrays with the three simultaneous subarrays need be excluded. The original line bound and this more restricted nonextension assertion both remain open in Lean.
-
-The second pass reduced both inputs further.
+The original `exclude_pencil` takes `Complete A` and `A.LineCap`. Applying it to `complete` leaves the line bound in `exclude_of_cap`. Applying `exclude_of_labels` to `label_census` leaves `ParallelCases P L` in `exclude_of_parallel`. Only the latter restriction is needed for the pencil. The most specific corollary is
 
 ```lean
-theorem exclude_of_searches [DecidableEq L] (boards : EightCensus P L Catalog.entries)
-    (arrays : TripletsRejected P L) : IsEmpty (Pencil A)
+theorem exclude_of_packing (h : PackingCases P L) : IsEmpty (Pencil A)
 ```
 
-A `TD.Skeleton` retains the block design and the choice of axis and distinguished column. It has no free spreads. For every six-row subset the search adds all eligible nontransversal blocks, checks size ten, and checks that all pairs belong to the targets. These exclude pairs already used in the nine prescribed spreads. The search operates on both orders of each pair. The proof needs only that an extension gives a successful branch for every legal pivot selection.
+The remaining `PackingCases` statement is in [CommonBlock.lean](../MathProofs/TomarPencil/CommonBlock.lean). It quantifies over regular skeletons with the three subarrays, the nine Latin squares, a common direction for the twelve triples, matching and equal-count tests in all cyclic orders, and divisibility on the full target set. For every admissible family of nine candidates through the marked block, remove **all** their ordered pairs. The required conclusion is that some pivot rule makes the exact-cover search of depth 99 on these remaining targets empty. `parallel_of_packing` proves this suffices. No rejection for all these inputs is known here.
 
-The current pencil application uses
-
-```lean
-theorem exclude_of_labels [DecidableEq L] (boards : LabelCensus P L Projections.book)
-    (arrays : ParallelCases P L) : IsEmpty (Pencil A)
-```
-
-Both arguments are open. The first concerns labeling and matching single rows for all three layouts simultaneously. The second asks for rejection of the remaining regular skeletons with the Latin squares and the common direction. This last restriction follows from the pencil geometry. An abstract triplet need not come with such a direction. The stronger `SquareCases` would give `TripletsRejected`, while the general line bound still has its original scope.
+A skeleton retains the block design, axis and distinguished column. The nine fixed spreads consume their pairs first. For every six-row subset the candidate generator adds the eligible nontransversal blocks, checks size ten and requires that all pairs are targets. Selecting a spread removes both orders of all its pairs, so a later spread cannot repeat a pair. Pages 18–19 illustrate a design satisfying the nine-spread condition that fails the divisibility test. Page 20 excludes all 63,666 choices of the distinguished column for this particular affine family. These enumerations are independent of Lean.

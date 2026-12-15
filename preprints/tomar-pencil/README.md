@@ -2,10 +2,10 @@
 
 [Paper](paper.pdf) · [TeX](paper.tex) · [Lean](../../lean/MathProofs/TomarPencil/) · [Verification report](../../VERIFY-165.md)
 
-The paper gives a computer-assisted exclusion of the zero-block-free case. An independent computation uses disjoint pairs of secants and exact covers on singleton radials. For a full block it uses [Tomar's Theorem A](https://hexagonmath.org/pdf/2611.00389v1) to exclude the resulting third subplane through a line. The overall Lean status is **partial**. Pages 6 through 13 explain the formal reductions. The [Lean map](../../lean/docs/tomar-pencil.md) gives the theorem names and statements.
+The paper gives a computer-assisted exclusion of the zero-block-free case. An independent computation uses disjoint pairs of secants and exact covers on singleton radials. For a full block it uses [Tomar's Theorem A](https://hexagonmath.org/pdf/2611.00389v1) to exclude the resulting third subplane through a line. The overall Lean status is **partial**. Pages 6–17 and 19 explain the Lean reductions. Pages 18–20 treat a concrete design and every choice of its distinguished column. The [Lean map](../../lean/docs/tomar-pencil.md) gives the theorem names and statements.
 
-* The kernel checks that 188 deficit patterns suffice and that reordering the packet columns reduces them to 34 types. Excluding repeated unbalanced labels across distinct triples leaves 19. Charge bounds eliminate eleven types and forced links eliminate four more. For each of the four remaining types Lean covers each packet by lists of 102, 432 or 414 layouts. The projection checker reduces mask inclusion to matching individual rows of the four directions, and the compatibility checker rejects the 322 supplied tables. `LabelCensus` still requires the simultaneous labeling and row matches for every sieved board.
-* Three closed planes on one line force a fourth and a transversal design with 81 rows and five columns. Lean constructs an extension by 117 spreads. For a pencil the array must also have three simultaneous TD(4,3) subarrays sharing a triple in one column and disjoint in the other three affine columns. For each of the 108 spreads off the axis, six transversal rows determine all ten blocks. Lean reduces nonextension to rejection of an exact-cover search on the remaining block pairs. In the three columns away from the shared triple the array splits into nine Latin squares of side three. A residue test rejects misaligned marked triples if two are lines, and the actual pencil forces all twelve triples onto a common direction. The remaining classification and rejection are open in Lean.
+* The kernel checks that 188 deficit patterns suffice and that reordering the packet columns reduces them to 34 types. Excluding repeated unbalanced labels across distinct triples leaves 19. Charge bounds eliminate eleven types and forced links eliminate four more. For each of the four remaining types Lean covers each packet by lists of 102, 432 or 414 layouts. The chart assignment transports all four directions at once. `label_census` supplies the simultaneous labeling and single-row matches for every sieved board. The projection and compatibility proofs then give `Pencil.concentrated`, Theorem 1.
+* Three closed planes on one line force a fourth and a transversal design with 81 rows and five columns. Lean constructs an extension by 117 spreads. For a pencil the array must also have three simultaneous TD(4,3) subarrays sharing a triple in one column and disjoint in the other three affine columns. For each of the 108 spreads off the axis, six transversal rows determine all ten blocks. Lean reduces nonextension to rejection of an exact-cover search on the remaining block pairs. In the three columns away from the shared triple the array splits into nine Latin squares of side three. A residue test rejects misaligned marked triples if two are lines, and the actual pencil forces all twelve triples onto a common direction. The matching and cyclic count tests restrict the candidates. Exactly nine spreads through the common marked block must cover every internal target of the six off-diagonal squares. The remaining hypothesis `PackingCases` requires rejection of the 99-spread search after fixing such a family, on inputs also passing the divisibility test. The corollary is conditional in Lean.
 
 The independent computation below uses the orbit enumeration on page 5. The deficit classification gives a separate way to organize a formal census.
 
@@ -48,13 +48,32 @@ python3 -B preprints/tomar-pencil/verification/numbered.py lean/MathProofs/Tomar
 
 The Python checks supply independent evidence about grid labeling. The Lean proofs only rely on the numerical certificates after checking them by kernel reduction.
 
-## Reproduce the PDF
+## Worked example
 
-In a scratch directory containing only a copy of `paper.tex`, use plain pdfTeX.
+From the repository root, run the [independent check](verification/packing.py) with Python 3.10 or newer.
 
 ```sh
-SOURCE_DATE_EPOCH=1797249600 FORCE_SOURCE_DATE=1 \
-  pdftex -ini -interaction=nonstopmode -halt-on-error -no-shell-escape paper.tex
+python3 -B preprints/tomar-pencil/verification/packing.py
+```
+
+It constructs the five columns on page 18, checks the 40-point design and all 36 subarrays, and verifies the nine spreads. Their 405 distinct unordered pairs include all 81 targets through the common block. It then uses the coordinate enumeration on page 19 to generate the 972 candidates. The witness intersects 384 in zero rows, 576 in one and 12 in six. The general divisibility implication is proved in Lean. The enumeration concerns this particular design.
+
+## All distinguished columns for the affine family
+
+The [family checker](verification/affine_family.py) reuses the row, line and spread formulas from the worked example. It enumerates the 648 transversals and 63,666 partitions of the 81 rows into nine transversals, with each partition represented once. Its 7,776 possible spreads precede the choice of the fifth column. Run it from the repository root with assertions enabled.
+
+```sh
+python3 -B preprints/tomar-pencil/verification/affine_family.py
+```
+
+The first missing pair involves two affine blocks in 51,840 partitions, an affine block and a row in 11,664, and two rows in 144. The remaining 18 partitions each have a nine-row divisibility witness. This proves Proposition 2 by computation for the four fixed columns and directions on page 18. Extending the conclusion to arbitrary parallel inputs remains open here.
+
+## Reproduce the PDF
+
+The source uses LaTeX with Latin Modern. With Tectonic 0.17.0 and its cached bundle, in a scratch directory containing a copy of `paper.tex`, run
+
+```sh
+SOURCE_DATE_EPOCH=1797336000 tectonic --only-cached --untrusted --keep-logs paper.tex
 ```
 
 The Lean project pins its toolchain and dependencies under [lean](../../lean/). The family entry point is [MathProofs.TomarPencil](../../lean/MathProofs/TomarPencil.lean).
