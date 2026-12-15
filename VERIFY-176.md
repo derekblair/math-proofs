@@ -1,6 +1,6 @@
 # Verification of PR #176
 
-**Draft · PARTIAL.** Lean proves exact labelled counting, the tagged histogram, every jump bin and the attained minimum. It bounds subset visits for the full histogram by $5(n+1)^8(2.4889)^n$ and proves bounds on reserved space, table contents and selected operations. The headline bit-time and live-space guarantees and the faster volume algorithm remain open.
+**Draft · PARTIAL.** Lean proves the labelled extension count and an attained minimum jump number. [Machine.headline](lean/MathProofs/PolyspacePoset/Headline.lean) also proves polynomial live space and $O^*(2.4889^n)$ time for the indexed charges on a numbered order matrix. Full bit-level simulation and the faster volume guarantee are open. The [remaining obligations](#remaining-obligations) specify the missing steps.
 
 [Paper](preprints/polyspace-poset-algorithms/paper.pdf) · [Source](preprints/polyspace-poset-algorithms/paper.tex) · [Count and jumps](lean/MathProofs/PolyspacePoset/Histogram.lean) · [Base theorem](lean/MathProofs/PolyspacePoset/Main.lean) · [Audit](lean/PolyspacePosetAudit.lean) · [Reports](research/reports/2026-11-29-polyspace-poset-algorithms/)
 
@@ -28,9 +28,9 @@ All modules below are in [MathProofs/PolyspacePoset](lean/MathProofs/PolyspacePo
 | [Outer](lean/MathProofs/PolyspacePoset/Outer.lean), [Residual](lean/MathProofs/PolyspacePoset/Residual.lean), [Price](lean/MathProofs/PolyspacePoset/Price.lean) | `outer_A` sums weights over maximal antichains. `outer_B` uses an independent unmatched set. The forced and free cases both give factor $4/3$. A lost complete pair is charged to a distinct maximal endpoint. |
 | [Rate](lean/MathProofs/PolyspacePoset/Rate.lean), [Main](lean/MathProofs/PolyspacePoset/Main.lean), [Stack](lean/MathProofs/PolyspacePoset/Stack.lean) | The rational cutoff $7/64$, both outer halves and the outer scan give `totalWork_bound`. A completed row entry on $s=\lvert Q\cup A\rvert$ labels needs at most $s^2+s+1$ bits. Along $h>0$ descents, $2^{h-1}<q$ and the sum of one vector length per active frame is at most $(h+1)(\lvert A\rvert+1)$. |
 
-## Successor verification on 15 December 2026
+## Earlier verification on 15 December 2026
 
-The proof and paper are at `47c6ae135261c09b9e3b44bff09c5919c15093f7`. Work resumed at `6d9ae5bdabf862c189b58b41c87ea66998259ddd`. Merge `64855d90b` incorporated master through #178. Merge `cbd2fd722` incorporated master `4b9a3b5729364d9f8a7c16898f38ac9593d2bb33` through #180. The catalogue and root imports retain both incoming entries.
+The earlier histogram proof and paper were at `47c6ae135261c09b9e3b44bff09c5919c15093f7`. Work resumed at `6d9ae5bdabf862c189b58b41c87ea66998259ddd`. Merge `64855d90b` incorporated master through #178. Merge `cbd2fd722` incorporated master `4b9a3b5729364d9f8a7c16898f38ac9593d2bb33` through #180. The catalogue and root imports retain both incoming entries.
 
 ### Jump histogram and minimum
 
@@ -59,7 +59,30 @@ The separate plain counter has exponent 6 on the polynomial factor. Deleting a t
 
 These are formal bounds on the quantities defined in those modules. A reservation alone does not show that every operation fits its scratch allocation. The extra observable counters serve the analysis. Neither the Lean runtime nor the Python evaluator has a certified machine cost here.
 
-### Faster plain counting
+## Bounded evaluator and indexed costs
+
+The third successor began at `990679bea87c9e3ee89081e302f462a3f7057165`. Merge `37e097f59` incorporated master through #177 at `c5a43f5eb8d5938b1d2893577501b0b5cf8fdb25`. Both catalogue entries and both sets of root imports are present.
+
+[Machine.headline](lean/MathProofs/PolyspacePoset/Headline.lean) quantifies over every dimension $n$ and every $n$ by $n$ strict comparison matrix satisfying irreflexivity and transitivity. The order on the numbered vertices is the supplied order, independent of the order of their indices. No matching, time hypothesis, positivity of a histogram entry or nonempty-input assumption is required. For $E$ the allowed labelled permutations, the result is $|E|$ and a number $j$ attained by an extension, with every extension having at least $j$ jumps. The empty order returns $(1,0)$.
+
+The theorem gives explicit polynomials `Machine.factor` and `Machine.space`. It bounds the two observations of `Machine.evaluate` by
+$$T \le \mathrm{factor}(n)(24889/10000)^n,\qquad S \le \mathrm{space}(n).$$
+The [polynomial certificate](lean/MathProofs/PolyspacePoset/Polynomial.lean) uses constants, the variable, addition, multiplication and fixed natural powers. The bounds refer to the indexed charges defined below. The full refinement to primitive bit operations remains open.
+
+### How the observations are obtained
+
+| Modules | Checked conclusion |
+| --- | --- |
+| [Machine](lean/MathProofs/PolyspacePoset/Machine.lean), [Pascal](lean/MathProofs/PolyspacePoset/Pascal.lean) | Counts are residues modulo $M=2^{n+n^2+1}$. A table search charges every record. Reductions and table writes charge setup, one iteration per key and every body invocation. Pascal rows and descending products compute the coefficients in the ring. There is no recursive binomial oracle or factorial division. |
+| [Circuits](lean/MathProofs/PolyspacePoset/Circuits.lean), [Tiles](lean/MathProofs/PolyspacePoset/Tiles.lean) | The layer pass materializes all cells before descending. Nested degree, endpoint and bump loops include all repeated calls, even on zero entries. The local workspace can retain all these allocations until the end of the update. A table or key domain has at most $(2n+2)^4$ records. |
+| [Execution](lean/MathProofs/PolyspacePoset/Execution.lean) | The same depth-first walk computes residues of the unbounded table. Each core scan prepays $2^q$ candidates including rejections. Sequential workspaces combine by the maximum of their peaks, while retained workspaces add. A suspended fork gets a separate slot for the masks and result buffers. `inner_run` bounds time by `ratePerCall n * work xs Q.card Q A` and live slots by `stack n n`. |
+| [Terminals](lean/MathProofs/PolyspacePoset/Terminals.lean), [Pass](lean/MathProofs/PolyspacePoset/Pass.lean), [Output](lean/MathProofs/PolyspacePoset/Output.lean) | This version may rebuild the right terminal table on each left key. That extra factor is charged at the outer join. The evaluator computes each jump bin and charges two final scans with a search per index. All counts decode exactly since $|E|<M$. The minimum agrees with the attained optimum from `minimum_correct`. `run_limits` bounds the full run by `runRate n * totalWork labels` time slots and `runSpace n` live slots. |
+| [Bits](lean/MathProofs/PolyspacePoset/Bits.lean), [Indexed](lean/MathProofs/PolyspacePoset/Indexed.lean), [Records](lean/MathProofs/PolyspacePoset/Records.lean) | A ripple adder and a shift-and-add multiplier implement the ring operations with explicit column counts. The matrix supplies strict comparisons. The proofs include membership masks, differences, early sets, ideal-filter probes, the round trip for bounded records and representability of completed boards, insertion layers and scalar rows. |
+| [Schedule](lean/MathProofs/PolyspacePoset/Schedule.lean), [Headline](lean/MathProofs/PolyspacePoset/Headline.lean) | A slot reserves buffers and charges record transfers, mask scans, a cursor stack and arithmetic. `scan_fits`, `fork_buffers` and `arithmetic_fits` check the corresponding inequalities. `price` multiplies both slot observations by `slotBits n` and commutes with addition and workspace reuse. `evaluate` adds a separate input and output allowance. |
+
+The numbered matrix is the resource theorem's input. For arbitrary label lists, `Machine.run_correct` still proves the answer. In particular the indexed bound does not promise to read unbounded repetitions in time depending only on the number of distinct labels.
+
+## Faster plain counting
 
 [Gate](lean/MathProofs/PolyspacePoset/Gate.lean) proves the strict comparison at the first successor for arbitrary strictly ordered coordinates, including a shared endpoint witness. The previous prefix must contain every lower witness. A missing upper or lower endpoint makes the strict comparison true for interior coordinates. `signed_transition` substitutes the predicate into the rational area identity.
 
@@ -67,23 +90,33 @@ These are formal bounds on the quantities defined in those modules. A reservatio
 
 [VolumeRate](lean/MathProofs/PolyspacePoset/VolumeRate.lean) proves the five strict rational comparisons, the weighted product factorization, and `least_price` for all natural parameters $n,m,x,y,s$. The least of the four displayed prices is at most $(30893/12500)^n$. This arithmetic lemma does not establish the prices of the evaluators.
 
+### From components to a streamed numerator
+
+* [Paths](lean/MathProofs/PolyspacePoset/Paths.lean) proves the weighted midpoint identity for any natural-valued transition depending on the previous prefix and the added label. The second interval starts with the entire left ideal included. `paths_correct` derives the weighted sum over the core permutations from the depth-first scan.
+* [Factors](lean/MathProofs/PolyspacePoset/Factors.lean) counts each endpoint occurrence separately. An upper set contributes when first met and a lower set when contained. Empty upper sets give one, and a term containing an empty lower set is disabled. `gate_equivalence` checks all requested comparisons against strictly increasing coordinates on the core word, including shared witnesses and default endpoints.
+* [Signed](lean/MathProofs/PolyspacePoset/Signed.lean) constructs the denominators and the signed list for each form. `family_legal` puts every denominator in $[1,n]$ when the number of core labels and factors is at most $n$. The transition charges $n!$ divided by the destination degree and gives zero on rejection. [Components](lean/MathProofs/PolyspacePoset/Components.lean) builds the actual comparisons with the core and branches twice or six times per unit. `generate_value` gives the scaled product of the component polynomials, and `stream_eq` computes the expansion without storing the whole list.
+* [PathCost](lean/MathProofs/PolyspacePoset/PathCost.lean), [StreamCost](lean/MathProofs/PolyspacePoset/StreamCost.lean) and [Magnitudes](lean/MathProofs/PolyspacePoset/Magnitudes.lean) cover weighted intervals and the streamed expansion. With $h$ core labels, $r$ disjoint comparable core pairs and $k=t+p$ residual units, `stream_estimate` bounds charged work by $2^t6^p(2(h+1)^6 4^h(2/3)^r+3)$ and peak frames by $h+2+7k$. `numerator_bits` bounds the magnitude including the final multiplication by $n!$ by $2^{4n+(n+n^2+1)(n+2)+1}$ for $h,k\le n$.
+* [Grouping](lean/MathProofs/PolyspacePoset/Grouping.lean), [Nested](lean/MathProofs/PolyspacePoset/Nested.lean), [Choices](lean/MathProofs/PolyspacePoset/Choices.lean) and [Alternatives](lean/MathProofs/PolyspacePoset/Alternatives.lean) implement greedy maximal matchings on labels, units and groups. `independent_rest` proves the absence of cross comparisons among residual units. `moved` proves the two extra moves per second link. `prices_BC` and `routes` establish B and C for the actual interval and expansion charges up to a polynomial factor. The proof allows the mixed-link upper bound whenever a first link is outside the pair--pair class. `route_recovery` verifies sizes, orientation and exact division conditional on the rational identity below.
+
 ## Remaining obligations
 
-1. **Live storage.** Complete the refinement from the recursive values and peak reservations to an execution with an explicit indexed representation. Account for the transient storage of every primitive, including set operations, table construction and lookup, the current order and subset iterators, arithmetic scratch and output. Show that all temporaries fit the stated limits simultaneously and that the rolling layers and sibling workspaces are released as assumed.
-2. **Bit time for the headline.** Connect the full evaluator on numbered labels and an encoded order to bit operations. Cover preprocessing, all scan and ideal-test overhead, all degrees and endpoint keys, tag passes and both joins, the arithmetic inside each lookup and update, and the final summation and minimum scan. Prove the remaining intermediate width bounds, including binomial and factorial computation, then sum those bit costs against the visit bound. A proof for arbitrary duplicate-heavy input lists must also charge for reading the input.
-3. **Faster volume evaluator.** Construct the path family from each core order and residual decomposition, including assignment of endpoint occurrences, the zero and unit cases, enforcement of all gates and the prefix denominators. Prove the order-volume or equivalent combinatorial identity required by `recover`, and verify the weighted midpoint path recursion. Implement the nested matching choices and prove the four evaluator prices, including the four-label weights and second-link savings. Bound bit time and live space uniformly. The numerical price combination is complete. Ranking, sampling and marked-adjacency variants are separate from the headline.
+1. **Live storage and bit time.** The price of an indexed slot is defined in [Schedule](lean/MathProofs/PolyspacePoset/Schedule.lean). A full bit-machine simulation is still missing. In particular it must implement finite-set and multiset iteration, domain construction, key generation, copying and searching records, all control tests and small-index arithmetic in those buffers. Connect the individual bit routines to the whole evaluator and account for live aliases, stack transitions, suspended results, allocation, release and simultaneous scratch at every step. Prove the actual bit operations and live bits fit the charged schedules, including preprocessing and both final scans. An extension to arbitrary input lists would also need length-dependent input costs.
+2. **Order volume.** For a valid residual decomposition prove
+   $$n!\,\mathrm{pathSum}(\mathrm{families}(H,\mathrm{generate}(H,cs,\mathrm{initial})))=2^{|cs|}e(P).$$
+   This needs a proof that the endpoint factors integrate to the prefix reciprocals and a count interpretation for the component product, or a combinatorial identity yielding the same sum. In particular, `stream_recovery` and `route_recovery` still take this equality as a premise.
+3. **Faster prices and bit costs.** Prove the U block-weight induction over the actual nested matching, connecting the standalone four-label calculation to every restricted split. For A derive the refined antichain mass, including the second-link savings and the exceptional three-label groups. Connect all four prices with common parameters to the least-price selection. Complete bit and live-storage bounds through matching construction, gate evaluation, signed arithmetic, scaling, comparison and exact division. Frame and magnitude bounds alone do not establish these costs. Ranking, sampling and marked-adjacency variants are separate from the headline.
 
 ## Fresh verification
 
-The exclusive lock was `/tmp/math-lean-build.lock`. The checks used more than 440 GiB free against the 100 GB floor, elan Lean 4.35.0 and the repository pin. The nine package heads matched the manifest, including Mathlib `56a005855ea17e0b0958f73ec801ae140b0a1679`. Imports used only the new output directory and the pinned package libraries. The build covered this PR's Lean inputs. The unrelated repository-wide library was outside the check.
+The verified code, audit and paper are at `236fbd30162768c2f93863d08ba0d5b572d77224`. The exclusive lock was `/tmp/math-lean-build.lock`. The checks used 472,699,904,000 bytes free against the 100 GB floor, elan Lean 4.35.0 and the repository pin. The nine package heads matched the manifest, including Mathlib `56a005855ea17e0b0958f73ec801ae140b0a1679`. Imports used only the new output directory and the pinned package libraries. The build covered this PR's Lean inputs. The unrelated repository-wide library was outside the check.
 
 | Inputs | Modules | Unique declarations | Theorem entries | Named theorems |
 | --- | ---: | ---: | ---: | ---: |
-| Main development | 33 | 858 | 578 | 232 |
+| Main development | 58 | 1,917 | 1,203 | 425 |
 | Earlier standalone companions | 6 | 81 | 47 | 22 |
-| Total | 39 | 939 | 625 | 254 |
+| Total | 64 | 1,998 | 1,250 | 447 |
 
-All 39 modules passed fresh compilation with warnings as errors and one-thread kernel replay. Their compiled files matched the separately built development or companion files byte for byte. The [main audit](lean/PolyspacePosetAudit.lean) counts each declaration once by its owning module. There were 862 stored entries in the 33 main modules, including four repeated generated theorem entries. The two audits collected dependencies for all declarations, including generated and private ones. The axiom union is exactly `propext`, `Classical.choice`, `Quot.sound`. There were zero other axioms and zero occurrences of `sorry`, `admit` or `native_decide` in the Lean inputs or audit. Of the 218 public main theorems checked with `#print axioms`, 198 used all three, 14 used only `propext` and `Quot.sound`, three used only `propext` and three had no axioms. The respective numbers for the 22 named companion theorems were 14, four, one and three.
+All 64 modules passed fresh compilation with warnings as errors and one-thread kernel replay. Their compiled files matched the separately built development or companion files byte for byte. The [main audit](lean/PolyspacePosetAudit.lean) counts each declaration once by its owning module. There were 1,924 stored entries in the 58 main modules, including seven repeated generated entries. The two audits collected dependencies for all declarations, including generated and private ones. The axiom union is exactly `propext`, `Classical.choice`, `Quot.sound`. There were zero other axioms and zero occurrences of `sorry`, `admit` or `native_decide` in the Lean inputs or audit. Of the 411 public main theorems checked with `#print axioms`, 332 used all three, 38 used only `propext` and `Quot.sound`, 32 used only `propext` and nine had no axioms. The respective numbers for the 22 named companion theorems were 14, four, one and three.
 
 **Reproduction.** In `lean/`, create an empty output directory with subdirectory `MathProofs/PolyspacePoset/` and put its root first on `LEAN_PATH`, followed only by the pinned package libraries. Compile the following module stems in order using `lean -DwarningAsError=true -o`, preserving the module paths. Run `lean -DwarningAsError=true PolyspacePosetAudit.lean` and `LEAN_NUM_THREADS=1 leanchecker -v MathProofs.PolyspacePoset` in the same environment. Compile the standalone companions separately, then replay their six module names and run the audit below.
 
@@ -92,16 +125,24 @@ Words Insertion Cut Bijection Recurrence Scan Traversal Counter Stack
 Exact Matching Work Outer Residual Price Rate Main
 Bumps Slots Weighted Bins Tag Endpoints Jumps Capacity Profile Banks
 Histogram Resident Traffic VolumeRate Gate Expansion
+Machine Pascal Circuits Tiles Execution Terminals Pass Output
+Bits Indexed Records Schedule Polynomial Headline
+Paths Factors Signed Components PathCost StreamCost Magnitudes
+Grouping Nested Choices Alternatives
 ~~~
 
-**Finite comparisons.** Direct permutation enumeration and the compiled Lean evaluator agreed on all 408 transitively closed orders with labels in topological order through size five, including zero. The comparisons covered all 2,379 histogram entries, all minima and counts, totalling 6,390 extensions. Each vertex was encoded by its principal ideal and the input list was reversed. A separate test used chain cores with optional labels whose predecessor sets were arbitrary chain prefixes. For $(q,|A|)=(0,3),(1,3),(2,2),(3,2)$, all prefix assignments, tags and degrees gave 77 tagged instances and 258 degree rows. For each row the score assigned a distinct radix-$4096$ digit to every combination of selection, terminal tag, first token, last token and bump count. At most $5!$ words contribute to any row, so no carry can hide a discrepancy. All rows matched direct enumeration. The fixtures and drivers were independently written for this check. No fetched scripts or hooks ran.
+**New finite comparisons.** The bounded `Machine.run` matched all 51 transitively closed orders with labels in topological order through four vertices, plus the first 121 five-vertex orders in increasing comparison-mask order. These 172 cases include 3,253 extensions. The timed comparison stopped after 245 seconds. The other 236 five-vertex cases were not checked with this implementation. For the explicit matrix entry point the empty order gave $(1,0)$ and the three-point fork with one minimum gave $(2,1)$.
 
-**Paper.** Two separate untrusted Tectonic builds with the cached bundle and fixed timestamp gave byte-identical six-page PDFs matching the committed file. Pages 2, 3 and 6 now describe the insertion recurrence, tag passes and proof scope. [Build instructions](preprints/polyspace-poset-algorithms/README.md)
+For each of the 408 orders through five labels, enumerate every choice of a core for which each remaining label has at most one remaining comparable neighbor. The Lean `stream` numerator, multiplied by $n!$, equalled the independently enumerated count times $2^{t+p}(n!)^h$ on all 8,959 decompositions. The computed B and C routes also gave the direct count with zero division remainder on every one of the 408 orders. These checks use principal ideals as labels and a separately written permutation oracle. They do not establish the general volume identity.
+
+**Earlier finite comparisons.** Direct permutation enumeration and the earlier bank-based Lean evaluator agreed on all 408 transitively closed orders with labels in topological order through size five, including zero. The comparisons covered all 2,379 histogram entries, all minima and counts, totalling 6,390 extensions. Each vertex was encoded by its principal ideal and the input list was reversed. A separate test used chain cores with optional labels whose predecessor sets were arbitrary chain prefixes. For $(q,|A|)=(0,3),(1,3),(2,2),(3,2)$, all prefix assignments, tags and degrees gave 77 tagged instances and 258 degree rows. For each row the score assigned a distinct radix-$4096$ digit to every combination of selection, terminal tag, first token, last token and bump count. At most $5!$ words contribute to any row, so no carry can hide a discrepancy. All rows matched direct enumeration. The fixtures and drivers were independently written for this check. No fetched scripts or hooks ran.
+
+**Paper.** Two separate untrusted Tectonic builds with the cached bundle and fixed timestamp gave byte-identical six-page PDFs matching the committed file. The updated pages 3 and 6 describe the modular calculation and the boundary of the Lean result. Both were checked after rendering. [Build instructions](preprints/polyspace-poset-algorithms/README.md)
 
 | File | SHA-256 |
 | --- | --- |
-| `paper.tex` | `5eb6b91006b48c987a52698785808990e94b5f381f00d3d69d58f40f1c10a263` |
-| `paper.pdf` | `7ed4ba794e44627d39c5af6c5d89d8b8516ae76141dfa7f535f79b1973d8c8e7` |
+| `paper.tex` | `5787e332bc30fb301d622aaa399231bf6e8fdeb1ceac8a907802df95c1a894c1` |
+| `paper.pdf` | `fcf6060a4dc1359606cb9be19932b7c3509c746e020cdbffea4899c9375b967c` |
 
 ## Earlier standalone certificates
 
