@@ -66,43 +66,51 @@ lemma degree_le (s : J → F) (v : Seed p B F) (j : J) :
     rw [natDegree_X_pow]
     exact d.isLt
 
-lemma identify (s t : J → F) (v w : Seed p B F) (j : J) (U : Finset F)
-    (hu : p.k j < U.card)
-    (he : ∀ z ∈ U, (c.poly s v j).eval z = (c.poly t w j).eval z) :
-    c.poly s v j = c.poly t w j := by
+lemma identify (s : J → F) (v : Seed p B F) (j : J) (q : F[X])
+    (hq : q.natDegree ≤ p.k j) (U : Finset F) (hu : p.k j < U.card)
+    (he : ∀ z ∈ U, (c.poly s v j).eval z = q.eval z) :
+    c.poly s v j = q := by
   apply sub_eq_zero.mp
   refine eq_zero_of_natDegree_lt_card_of_eval_eq_zero _ (f := fun z : U => z.val)
     Subtype.val_injective (fun z => ?_) ?_
   · rw [eval_sub, he z z.property, sub_self]
   · rw [Fintype.card_coe]
-    exact (natDegree_sub_le ..).trans_lt ((max_le (c.degree_le s v j)
-      (c.degree_le t w j)).trans_lt hu)
+    exact (natDegree_sub_le ..).trans_lt ((max_le (c.degree_le s v j) hq).trans_lt hu)
 
 theorem recovers : Recovers p c.deal := by
   intro s t v w j T ht he
-  have hp := c.identify s t v w j (T.image (c.point j))
+  have hp := c.identify s v j (c.poly t w j) (c.degree_le t w j) (T.image (c.point j))
     (by rwa [card_image_of_injective _ (c.point_inj j)]) (by
       intro z hz
       obtain ⟨i,hi,rfl⟩ := mem_image.mp hz
       exact he i hi)
   simpa only [origin] using congrArg (eval (0 : F)) hp
 
+/-- The local polynomial is unique given the constant and k prior values. -/
+theorem interpolate (s : J → F) (v : Seed p B F) (j : J) (T : Finset (Fin (p.n j)))
+    (q : F[X]) (hq : q.natDegree ≤ p.k j) (ho : q.eval 0 = s j) (ht : p.k j ≤ T.card)
+    (he : ∀ i ∈ T, c.deal s v j i = q.eval (c.point j i)) :
+    c.poly s v j = q := by
+  have hn : (0 : F) ∉ T.image (c.point j) := by
+    intro h
+    obtain ⟨i,_,h⟩ := mem_image.mp h
+    exact c.point_ne j i h
+  apply c.identify s v j q hq (insert 0 (T.image (c.point j)))
+  · rw [card_insert_of_notMem hn, card_image_of_injective _ (c.point_inj j)]
+    exact Nat.lt_succ_of_le ht
+  intro z hz
+  rcases mem_insert.mp hz with rfl | hz
+  · rw [ho, c.origin]
+  obtain ⟨i,hi,rfl⟩ := mem_image.mp hz
+  exact he i hi
+
 /-- With the constant fixed, k evaluations already determine all replies. -/
 theorem determined (s t : J → F) (v w : Seed p B F) (j : J) (T : Finset (Fin (p.n j)))
     (hs : s j = t j) (ht : p.k j ≤ T.card)
     (he : ∀ i ∈ T, c.deal s v j i = c.deal t w j i) :
     c.deal s v j = c.deal t w j := by
-  have hn : (0 : F) ∉ T.image (c.point j) := by
-    intro h
-    obtain ⟨i,_,h⟩ := mem_image.mp h
-    exact c.point_ne j i h
-  have hp := c.identify s t v w j (insert 0 (T.image (c.point j)))
-    (by rw [card_insert_of_notMem hn, card_image_of_injective _ (c.point_inj j)]; omega) (by
-      intro z hz
-      rcases mem_insert.mp hz with rfl | hz
-      · simpa
-      · obtain ⟨i,hi,rfl⟩ := mem_image.mp hz
-        exact he i hi)
+  have hp := c.interpolate s v j T (c.poly t w j) (c.degree_le t w j)
+    ((c.origin t w j).trans hs.symm) ht he
   funext i
   simp only [deal, hp]
 

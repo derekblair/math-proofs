@@ -17,12 +17,14 @@ import MathProofs.PooledExposure
 #print axioms PooledExposure.full_rank
 #print axioms PooledExposure.bad_scales
 #print axioms PooledExposure.Parameters.recovers
+#print axioms PooledExposure.Parameters.interpolate
 #print axioms PooledExposure.Parameters.determined
 #print axioms PooledExposure.Parameters.square
 #print axioms PooledExposure.Parameters.mixed
 #print axioms PooledExposure.Parameters.uniform_capped
 #print axioms PooledExposure.Parameters.transcript_mass
 #print axioms PooledExposure.Tree.exact_history
+#print axioms PooledExposure.Tree.simulation
 #print axioms PooledExposure.parameters
 #print axioms PooledExposure.headline
 #print axioms PooledExposure.Example.max_width
@@ -46,5 +48,5 @@ open Lean
             throwError "{n} in {m} relies on {ax}"
         checked := checked + 1
       IO.println s!"{m} {data.constNames.size}"
-  if modules != 16 || checked == 0 then throwError "Unexpected audit scope of {modules} modules"
+  if modules != 17 || checked == 0 then throwError "Unexpected audit scope of {modules} modules"
   IO.println s!"MODULES={modules} DECLARATIONS={checked} NONSTANDARD=0"

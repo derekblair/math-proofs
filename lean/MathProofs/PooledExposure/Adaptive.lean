@@ -33,7 +33,7 @@ def roster (y : Shares p F) : Tree p F → Roster p
     let A := roster y (next (y j i))
     Function.update A j (insert i (A j))
 
-private lemma insert_iff (x y : Shares p F) (A : Roster p) (j : J) (i : Fin (p.n j)) :
+lemma insert_iff (x y : Shares p F) (A : Roster p) (j : J) (i : Fin (p.n j)) :
     Agree p (Function.update A j (insert i (A j))) x y ↔
       x j i = y j i ∧ Agree p A x y := by
   constructor

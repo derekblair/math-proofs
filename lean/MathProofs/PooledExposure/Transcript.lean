@@ -43,27 +43,9 @@ lemma fits_restrict (s : J → F) (A U : Roster p) (hu : Retains A U) (y : Share
   rintro ⟨ht, h⟩ j i hi
   by_cases hj : p.k j < (A j).card
   · obtain ⟨q, hq,ho, he⟩ := ht j hj
-    let T := insert (0 : F) ((U j).image (c.point j))
-    have hn : (0 : F) ∉ (U j).image (c.point j) := by
-      intro hh
-      obtain ⟨a,_,ha⟩ := mem_image.mp hh
-      exact c.point_ne j a ha
-    have hs : T.card = p.k j + 1 := by
-      unfold T
-      rw [card_insert_of_notMem hn, card_image_of_injective _ (c.point_inj j), hu.2,
-        min_eq_right hj.le]
-    have eq : c.poly s v j = q := by
-      apply sub_eq_zero.mp
-      refine eq_zero_of_natDegree_lt_card_of_eval_eq_zero _ (f := fun z : T => z.val)
-        Subtype.val_injective (fun z => ?_) ?_
-      · rw [eval_sub, sub_eq_zero]
-        rcases mem_insert.mp z.property with hz | hz
-        · rw [hz, c.origin, ho]
-        obtain ⟨a,ha,hz⟩ := mem_image.mp hz
-        rw [← hz, he a (hu.1 j ha)]
-        exact h j a ha
-      · rw [Fintype.card_coe, hs]
-        exact Nat.lt_succ_of_le ((natDegree_sub_le ..).trans (max_le (c.degree_le s v j) hq))
+    have hc : p.k j ≤ (U j).card := by rw [hu.2, min_eq_right hj.le]
+    have eq := c.interpolate s v j (U j) q hq ho hc fun l hl =>
+      (h j l hl).trans (he l (hu.1 j hl)).symm
     unfold deal
     rw [eq, he i hi]
   · have he : U j = A j := eq_of_subset_of_card_le (hu.1 j)
