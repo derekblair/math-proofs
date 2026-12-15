@@ -17,11 +17,10 @@ theorem Census34.dense (h : Census34) (k : ℕ) (small : k < 129) :
   intro X r
   have full : ResidualGraph 117 130 X :=
     ⟨r.loopless,r.edge,r.lower,by have := r.upper; omega,r.cap⟩
-  obtain ⟨Y,s,m⟩ := exists_minimal_le_of_wellFoundedLT (ResidualGraph 117 130) X full
-  obtain ⟨p,t⟩ := h Y m
+  obtain ⟨p,t⟩ := h.contains full.floor
   have sub : arcs (bitGraph 34 base34) ⊆ arcs (reindexed X p) := by
     rintro ⟨i,j⟩ e
-    exact mem_arcs.mpr (decide_eq_true (s (p i) (t i j (mem_arcs.mp e))))
+    exact mem_arcs.mpr (decide_eq_true (t i j (mem_arcs.mp e)))
   have c := card_le_card sub
   rw [facts34.1,count_arcs] at c
   have := r.upper
@@ -102,7 +101,7 @@ theorem Thin.mass35 (h : Thin G S 8) (n : S.card = 35)
     (ban : NoSparse 34 117 122) : 262 ≤ mass G S := by
   have lb := (edge_bounds 8 (by decide) h).2
   rw [n] at lb
-  change 256 ≤ mass G S at lb
+  change 258 ≤ mass G S at lb
   apply h.lift_eight (a := 246) (by omega)
   intro T sub t
   have r := h.restrict sub
@@ -110,7 +109,8 @@ theorem Thin.mass35 (h : Thin G S 8) (n : S.card = 35)
   apply ban.bound r e
   have c := (edge_bounds 8 (by decide) r).2
   rw [e] at c
-  exact c
+  change 236 ≤ mass G T at c
+  omega
 
 theorem ramsey_43_sparse (ban : NoSparse 34 117 122) (S : Finset V) :
     RamseyOn S 43 10 := by
@@ -130,7 +130,8 @@ theorem ramsey_43_sparse (ban : NoSparse 34 117 122) (S : Finset V) :
       (dual F U v).card = 36 := by omega
   rcases cases with e|e|e
   · rw [e] at lb
-    have := ban.bound r e lb
+    change 236 ≤ mass F (dual F U v) at lb
+    have := ban.bound r e (by omega)
     omega
   · have := r.mass35 e ban
     omega
@@ -138,27 +139,22 @@ theorem ramsey_43_sparse (ban : NoSparse 34 117 122) (S : Finset V) :
     change 280 ≤ mass F (dual F U v) at lb
     omega
 
-theorem ramsey_44_sparse (ban : NoSparse 34 117 117) (S : Finset V) :
-    RamseyOn S 44 10 := by
-  apply ramsey_of_saturated (k := 9)
-  intro F U n h
-  have lb := (edge_bounds 9 (by decide) h.toThin).2
-  rw [n] at lb
-  change 396 ≤ mass F U at lb
-  have reg : Uniform F U 9 := by
-    intro v m
-    have b := h.toThin.outside (singleton_subset_iff.mpr m)
-    rw [n,card_singleton,sum_singleton] at b
-    have := h.toThin.deg m
-    omega
-  obtain ⟨v,m⟩ := card_pos.mp (show 0 < U.card by omega)
-  have q : (dual F U v).card = 34 := by
-    have := dual_size (G := F) m
-    have := reg v m
-    omega
-  have eq := h.toThin.mass_split m
-  rw [reg.count,n,reg.rows,reg v m] at eq
-  have := ban.bound (h.toThin.away m) q (by omega)
+/-- The improved edge table rules out whole intervals of residual
+graphs before assigning marks. -/
+theorem below_floor (lt : b < edgeFloor 8 q) : NoSparse q a b := by
+  intro X r
+  have := r.upper
+  have := r.floor.lower
   omega
+
+theorem no_96_97 : NoSparse 32 96 97 := below_floor (by decide +kernel)
+
+theorem no_107 : NoSparse 33 107 107 := below_floor (by decide +kernel)
+
+/-- The first sparse target from the earlier reduction. -/
+theorem no_117 : NoSparse 34 117 117 := below_floor (by decide +kernel)
+
+theorem ramsey_44_sparse (_ban : NoSparse 34 117 117) (S : Finset V) :
+    RamseyOn S 44 10 := ramsey_ten44 S
 
 end Erdos151

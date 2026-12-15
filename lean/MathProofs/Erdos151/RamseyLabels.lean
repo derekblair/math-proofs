@@ -12,10 +12,15 @@ one label on that vertex. -/
 def need (E : Fin q → Fin q → Bool) (x y : Fin q) : Bool :=
   decide (x = y ∨ (E x y = false ∧ ∀ z, E x z = false ∨ E y z = false))
 
+/-- With a frozen root, a vertex may have an empty label.
+Distinct endpoints still demand a common mark. -/
+def demandAt (diagonal : Bool) (E : Fin q → Fin q → Bool) (x y : Fin q) : Bool :=
+  if diagonal then need E x y else decide (x ≠ y) && need E x y
+
 /-- An independent eight-set can miss at most one root neighbor. -/
-structure LabelRules (E : Fin q → Fin q → Bool) (L : Fin q → Finset (Fin d)) : Prop where
+structure LabelRules (E : Fin q → Fin q → Bool) (L : Fin q → Finset (Fin d)) (diagonal : Bool) : Prop where
   apart : ∀ x y, E x y = true → Disjoint (L x) (L y)
-  pair : ∀ x y, need E x y = true → ∃ a, a ∈ L x ∧ a ∈ L y
+  pair : ∀ x y, demandAt diagonal E x y = true → ∃ a, a ∈ L x ∧ a ∈ L y
   hit : ∀ I : Finset (Fin q), I.card = 8 → (∀ x ∈ I, ∀ y ∈ I, E x y = false) →
     ∀ a b : Fin d, a ≠ b → ∃ x ∈ I, a ∈ L x ∨ b ∈ L x
 
@@ -23,24 +28,26 @@ def Represents (X : Fin q → Finset (Fin q)) (E : Fin q → Fin q → Bool)
     (p : Fin q ≃ Fin q) : Prop :=
   ∀ x y, E x y = true ↔ p y ∈ X (p x)
 
-set_option synthInstance.maxSize 2048 in
-theorem rules_of_layer {X : Fin q → Finset (Fin q)} {lo r a b : ℕ}
-    (ok : layerTest 9 lo r a b X L = true)
-    {p : Fin q ≃ Fin q} (copy : Represents X E p) : LabelRules E (fun x => L (p x)) := by
-  unfold layerTest at ok
-  rw [decide_eq_true_eq] at ok
-  obtain ⟨degree,edges,cover,_,_,_,_,_,ind⟩ := ok
-  refine ⟨fun x y e => (edges _ _ ((copy x y).mp e)).2.2,?_,?_⟩
+theorem rules_of_rows {X : Fin q → Finset (Fin q)} {diagonal : Bool}
+    (point : diagonal = true → ∀ i, 0 < (L i).card)
+    (edges : ∀ i j, j ∈ X i → Disjoint (L i) (L j))
+    (cover : ∀ i j, i ≠ j → j ∉ X i → ¬Disjoint (X i) (X j) ∨ ¬Disjoint (L i) (L j))
+    (ind : ∀ I : Finset (Fin q), (∀ i ∈ I, Disjoint I (X i)) →
+      I.card + d ≤ 9 + (I.biUnion L).card)
+    {p : Fin q ≃ Fin q} (copy : Represents X E p) : LabelRules E (fun x => L (p x)) diagonal := by
+  refine ⟨fun x y e => edges _ _ ((copy x y).mp e),?_,?_⟩
   · intro x y gap
-    unfold need at gap
-    rw [decide_eq_true_eq] at gap
-    rcases gap with rfl|⟨miss,sep⟩
-    · obtain ⟨i,t⟩ := card_pos.mp (degree (p x)).2.1
-      exact ⟨i,t,t⟩
     by_cases eq : x = y
     · subst y
-      obtain ⟨i,t⟩ := card_pos.mp (degree (p x)).2.1
+      have yes : diagonal = true := by
+        cases diagonal
+        · simp [demandAt] at gap
+        · rfl
+      obtain ⟨i,t⟩ := card_pos.mp (point yes (p x))
       exact ⟨i,t,t⟩
+    have needxy : need E x y = true := by
+      cases diagonal <;> simpa [demandAt,eq] using gap
+    obtain ⟨miss,sep⟩ := (of_decide_eq_true needxy).resolve_left eq
     have dis : Disjoint (X (p x)) (X (p y)) := by
       apply disjoint_left.mpr
       intro z u v
@@ -63,7 +70,7 @@ theorem rules_of_layer {X : Fin q → Finset (Fin q)} {lo r a b : ℕ}
       obtain ⟨v,hv,rfl⟩ := mem_image.mp hy
       have := (copy u v).mpr e
       simp [f u hu v hv] at this
-    have count := (ind _ free).2
+    have count := ind _ free
     rw [card_image_of_injective _ p.injective,n] at count
     let T := (I.image p).biUnion L
     have seen (c : Fin d) (m : c ∈ T) : ∃ x ∈ I, c ∈ L (p x) := by
@@ -85,10 +92,20 @@ theorem rules_of_layer {X : Fin q → Finset (Fin q)} {lo r a b : ℕ}
     unfold T at le
     omega
 
+set_option synthInstance.maxSize 2048 in
+theorem rules_of_layer {full : Bool} {X : Fin q → Finset (Fin q)} {lo r a b : ℕ}
+    (ok : layerTest 9 lo r a b X L full = true)
+    {p : Fin q ≃ Fin q} (copy : Represents X E p) : LabelRules E (fun x => L (p x)) full := by
+  unfold layerTest at ok
+  rw [decide_eq_true_eq] at ok
+  obtain ⟨degree,edges,cover,_,_,_,_,_,ind⟩ := ok
+  exact rules_of_rows (fun t i => (degree i).2.1 t) (fun i j m => (edges i j m).2.2)
+    cover (fun I s => (ind I s).2) copy
+
 def conflicts (E : Fin q → Fin q → Bool) (A B : List (Fin q)) : Bool :=
   decide (∃ x ∈ A, ∃ y ∈ B, E x y = true)
 
-theorem LabelRules.different (r : LabelRules E L) {A B : List (Fin q)}
+theorem LabelRules.different {diagonal : Bool} (r : LabelRules E L diagonal) {A B : List (Fin q)}
     {a b : Fin d} (ha : ∀ x ∈ A, a ∈ L x) (hb : ∀ y ∈ B, b ∈ L y)
     (cross : conflicts E A B = true) : a ≠ b := by
   unfold conflicts at cross
@@ -97,16 +114,16 @@ theorem LabelRules.different (r : LabelRules E L) {A B : List (Fin q)}
   exact disjoint_left.mp (r.apart x y e) (ha x u) (hb y v)
 
 /-- Start by naming all d labels using d mutually conflicting demands. -/
-def basisCheck (E : Fin q → Fin q → Bool) (B : Fin d → Fin q × Fin q) : Bool :=
-  decide ((∀ i, need E (B i).1 (B i).2 = true) ∧
+def basisCheck (E : Fin q → Fin q → Bool) (B : Fin d → Fin q × Fin q) (diagonal : Bool := true) : Bool :=
+  decide ((∀ i, demandAt diagonal E (B i).1 (B i).2 = true) ∧
     ∀ i j, i ≠ j → conflicts E [(B i).1,(B i).2] [(B j).1,(B j).2] = true)
 
 def Carries (L : Fin q → Finset (Fin d)) (p : Fin d ≃ Fin d)
     (A : Fin d → List (Fin q)) : Prop :=
   ∀ i, ∀ x ∈ A i, p i ∈ L x
 
-theorem LabelRules.basis (r : LabelRules E L) {B : Fin d → Fin q × Fin q}
-    (ok : basisCheck E B = true) :
+theorem LabelRules.basis {diagonal : Bool} (r : LabelRules E L diagonal) {B : Fin d → Fin q × Fin q}
+    (ok : basisCheck E B diagonal = true) :
     ∃ p : Fin d ≃ Fin d, Carries L p (fun i => [(B i).1,(B i).2]) := by
   unfold basisCheck at ok
   obtain ⟨a,b⟩ := of_decide_eq_true ok

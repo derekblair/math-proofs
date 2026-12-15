@@ -70,4 +70,10 @@ set_option maxHeartbeats 3000000 in
 theorem check34 : examples34.all (fun e => checkExtension (variant34 e.1) e.2) = true := by
   decide +kernel
 
+set_option maxRecDepth 4096 in
+set_option maxHeartbeats 3000000 in
+theorem check34_frozen :
+    examples34.all (fun e => checkExtension (variant34 e.1) e.2 false) = true := by
+  decide +kernel
+
 end Erdos151

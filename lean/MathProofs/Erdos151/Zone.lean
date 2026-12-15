@@ -51,14 +51,9 @@ theorem Tight.no_three (t : Tight G F) (h : v ∈ marks F b 4)
     {S : Finset V} (sub : S ⊆ zone F b v) (i : Independent G S) : S.card ≤ 2 := by
   by_contra! big
   have e := ((mem_marks F).mp h).1
-  have supp : ∀ ⦃u w⦄, F.Adj u w → u ∈ (univ : Finset V) := fun _ _ _ => mem_univ _
-  obtain ⟨K,k,kn,ik⟩ := pool_pair t.core t.hk supp e.symm
   rw [t.zpool h] at sub
-  obtain ⟨R,_,l,n,z,hz,f⟩ := retain_pairs t.core supp e sub k i ik (by omega)
-  rw [card_univ,← common_count,t.ambient h] at n
-  have := t.bd b
-  have := t.bd v
-  exact t.no (.pair b v z R e l hz f (by omega))
+  exact t.no (cut_pair_of_pool t.core t.hk t.bd e sub i (by omega)
+    (by rw [t.ambient h]; omega))
 
 theorem Tight.zsize (t : Tight G F) (h : v ∈ marks F b 4) :
     3 ≤ (zone F b v).card ∧ (zone F b v).card ≤ 5 := by
@@ -169,7 +164,7 @@ theorem Tight.no_overlap (t : Tight G F) (h : v ∈ marks F b 4)
       ⟨zb,mem_sdiff.mpr ⟨mem_N.mpr (t.core.1 cz),out⟩⟩,nl⟩)⟩
   have pos := card_pos.mpr ⟨_,m⟩
   have q := t.star (show shared F b v ⊆ N F b from inter_subset_left)
-    (t.ind e) ha hc ac k ik kn l il ln
+    (t.ind e) ha hc ac k ik kn l il ln (by rw [shared_size,d]; decide)
   rw [shared_size,d] at q
   omega
 

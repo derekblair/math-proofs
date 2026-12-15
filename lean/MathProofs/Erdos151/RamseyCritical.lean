@@ -12,25 +12,32 @@ def Critical (X : Fin q → Finset (Fin q)) : Prop :=
   ∀ u v, v ∈ X u → ∃ I : Finset (Fin q), I.card = 9 ∧ u ∈ I ∧ v ∈ I ∧
     ∀ x ∈ I, ∀ y ∈ I, y ∈ X x → (x = u ∧ y = v) ∨ (x = v ∧ y = u)
 
+def ResidualGraph.graph {a b : ℕ} {X : Fin q → Finset (Fin q)}
+    (r : ResidualGraph a b X) :
+    SimpleGraph (Fin q) where
+  Adj x y := y ∈ X x
+  symm := ⟨fun x y e => (r.edge x y e).1⟩
+  loopless := ⟨r.loopless⟩
+
+theorem ResidualGraph.mass_eq {a b : ℕ} {X : Fin q → Finset (Fin q)}
+    (r : ResidualGraph a b X) : mass r.graph univ = ∑ i, (X i).card := by
+  have point (x) : neighborsIn r.graph univ x = X x := by
+    ext y
+    rw [mem_neighbors]
+    exact ⟨And.right,fun e => ⟨mem_univ _,e⟩⟩
+  unfold mass
+  simp only [point]
+
 theorem ResidualGraph.floor {a b : ℕ} {X : Fin q → Finset (Fin q)}
     (r : ResidualGraph a b X) : ResidualGraph (edgeFloor 8 q) b X := by
-  let G : SimpleGraph (Fin q) := {
-    Adj x y := y ∈ X x
-    symm := ⟨fun x y e => (r.edge x y e).1⟩
-    loopless := ⟨r.loopless⟩ }
-  have h : Thin G univ 8 := by
+  have h : Thin r.graph univ 8 := by
     constructor
     · intro x y z _ _ _ xy xz yz
       exact disjoint_left.mp (r.edge x y xy).2 xz yz
     · intro I _ ind
       exact r.cap I (fun _ m => disjoint_left.mpr fun _ n e => ind m n e)
   have lb := (edge_bounds 8 (by decide) h).2
-  have point (x) : neighborsIn G univ x = X x := by
-    ext y
-    rw [mem_neighbors]
-    exact ⟨And.right,fun e => ⟨mem_univ _,e⟩⟩
-  unfold mass at lb
-  simp only [point,card_univ,Fintype.card_fin] at lb
+  rw [r.mass_eq,card_univ,Fintype.card_fin] at lb
   exact ⟨r.loopless,r.edge,lb,r.upper,r.cap⟩
 
 theorem minimal_critical {b : ℕ} {X : Fin q → Finset (Fin q)} :

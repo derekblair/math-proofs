@@ -29,25 +29,25 @@ theorem Carries.grow_at {p : Fin d ≃ Fin d} {A : Fin d → List (Fin q)}
 def eightCheck (E : Fin q → Fin q → Bool) (I : List (Fin q)) : Bool :=
   decide (I.toFinset.card = 8 ∧ ∀ x ∈ I, ∀ y ∈ I, E x y = false)
 
-def refute (E : Fin q → Fin q → Bool) :
+def refute (diagonal : Bool) (E : Fin q → Fin q → Bool) :
     List (Demand q d) → (Fin d → List (Fin q)) → Bool
   | [], _ => false
   | .pair x y :: tail, A =>
-    need E x y && decide (∀ i, conflicts E [x,y] (A i) = true ∨
-      refute E tail (grow A i [x,y]) = true)
+    demandAt diagonal E x y && decide (∀ i, conflicts E [x,y] (A i) = true ∨
+      refute diagonal E tail (grow A i [x,y]) = true)
   | .eight a b I :: tail, A =>
     decide (a ≠ b) && eightCheck E I &&
       decide (∀ i ∈ [a,b], ∀ x ∈ I, conflicts E [x] (A i) = true ∨
-        refute E tail (grow A i [x]) = true)
+        refute diagonal E tail (grow A i [x]) = true)
 
-theorem refute_sound (r : LabelRules E L) {p : Fin d ≃ Fin d}
+theorem refute_sound {diagonal : Bool} (r : LabelRules E L diagonal) {p : Fin d ≃ Fin d}
     {A : Fin d → List (Fin q)} {steps : List (Demand q d)}
-    (h : Carries L p A) (ok : refute E steps A = true) : False := by
+    (h : Carries L p A) (ok : refute diagonal E steps A = true) : False := by
   induction steps generalizing A with
   | nil => simp [refute] at ok
   | cons step tail ih =>
     have close (i : Fin d) (s : List (Fin q)) (support : ∀ x ∈ s, p i ∈ L x)
-        (c : conflicts E s (A i) = true ∨ refute E tail (grow A i s) = true) : False :=
+        (c : conflicts E s (A i) = true ∨ refute diagonal E tail (grow A i s) = true) : False :=
       c.elim (fun e => r.different support (h i) e rfl) (ih (h.grow_at i support))
     cases step with
     | pair x y =>
@@ -76,11 +76,11 @@ structure ExtensionCert (q d : ℕ) where
   seed : Fin d → Fin q × Fin q
   steps : List (Demand q d)
 
-def checkExtension (E : Fin q → Fin q → Bool) (C : ExtensionCert q d) : Bool :=
-  basisCheck E C.seed && refute E C.steps (fun i => [(C.seed i).1,(C.seed i).2])
+def checkExtension (E : Fin q → Fin q → Bool) (C : ExtensionCert q d) (diagonal : Bool := true) : Bool :=
+  basisCheck E C.seed diagonal && refute diagonal E C.steps (fun i => [(C.seed i).1,(C.seed i).2])
 
-theorem no_labels {C : ExtensionCert q d} (ok : checkExtension E C = true)
-    (r : LabelRules E L) : False := by
+theorem no_labels {C : ExtensionCert q d} {diagonal : Bool} (ok : checkExtension E C diagonal = true)
+    (r : LabelRules E L diagonal) : False := by
   obtain ⟨basis,done⟩ := Bool.and_eq_true_iff.mp ok
   obtain ⟨p,h⟩ := r.basis basis
   exact refute_sound r h done
@@ -91,7 +91,7 @@ def bitGraph (q : ℕ) (rows : List ℕ) (x y : Fin q) : Bool :=
   (rows.getD x.val 0).testBit y.val
 
 def Unextendible (d : ℕ) (E : Fin q → Fin q → Bool) : Prop :=
-  ∀ L : Fin q → Finset (Fin d), LabelRules E L → False
+  ∀ L : Fin q → Finset (Fin d), LabelRules E L true → False
 
 theorem certifies {C : ExtensionCert q d} (ok : checkExtension E C = true) :
     Unextendible d E := fun _ r => no_labels ok r

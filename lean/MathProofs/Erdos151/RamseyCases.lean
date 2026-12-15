@@ -84,14 +84,17 @@ theorem ramsey_41_of_cases [Fintype V] {r : ℕ}
   by_cases d : (neighborsIn F U v).card = 6
   · have q : (dual F U v).card = 34 := by omega
     rw [q] at lb
-    exact h.extension m q d low ram lb (by omega) tests.six
+    change 236 ≤ mass F (dual F U v) at lb
+    exact h.extension m q d low ram (by omega) (by omega) tests.six
   by_cases d' : (neighborsIn F U v).card = 7
   · have q : (dual F U v).card = 33 := by omega
     rw [q] at lb
-    exact h.extension m q d' low ram lb (by omega) tests.seven
+    change 216 ≤ mass F (dual F U v) at lb
+    exact h.extension m q d' low ram (by omega) (by omega) tests.seven
   have eq : (neighborsIn F U v).card = 8 := by omega
   have q : (dual F U v).card = 32 := by omega
   rw [q] at lb
-  exact h.extension m q eq low ram lb (by omega) tests.eight
+  change 196 ≤ mass F (dual F U v) at lb
+  exact h.extension m q eq low ram (by omega) (by omega) tests.eight
 
 end Erdos151

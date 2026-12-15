@@ -25,11 +25,16 @@ theorem Thin.restrict (h : Thin G S k) (sub : T ⊆ S) : Thin G T k :=
 theorem Thin.deg (h : Thin G S k) (m : v ∈ S) : (neighborsIn G S v).card ≤ k :=
   h.cap _ (filter_subset _ _) (neighbors_independent h.tf m)
 
-theorem Thin.saturate [Fintype V] (h : Thin G S k) : ∃ H, Saturated H S k := by
+/-- Complete a graph while leaving the neighborhoods of Z fixed. -/
+theorem Thin.saturate_away [Fintype V] (h : Thin G S k) (Z : Finset V) :
+    ∃ H, G ≤ H ∧ Thin H S k ∧ (∀ i ∈ Z, neighborsIn H S i = neighborsIn G S i) ∧
+      ∀ ⦃x y⦄, x ∈ S → y ∈ S → x ∉ Z → y ∉ Z → x ≠ y → ¬ H.Adj x y →
+        ∃ z ∈ S, H.Adj x z ∧ H.Adj y z := by
   obtain ⟨H,sub,maxi⟩ := exists_maximal_ge_of_wellFoundedGT
-    (fun H : SimpleGraph V => TriangleFreeOn H S) G h.tf
-  refine ⟨H,⟨⟨maxi.1,fun I i m => h.cap I i (m.subgraph sub)⟩,?_⟩⟩
-  intro a b ha hb ab no
+    (fun H : SimpleGraph V => TriangleFreeOn H S ∧
+      ∀ i ∈ Z, neighborsIn H S i = neighborsIn G S i) G ⟨h.tf,fun _ _ => rfl⟩
+  refine ⟨H,sub,⟨maxi.1.1,fun I i m => h.cap I i (m.subgraph sub)⟩,maxi.1.2,?_⟩
+  intro a b ha hb za zb ab no
   by_contra fail
   let B : SimpleGraph V := {
     Adj i j := H.Adj i j ∨ (i = a ∧ j = b) ∨ (i = b ∧ j = a)
@@ -56,9 +61,26 @@ theorem Thin.saturate [Fintype V] (h : Thin G S k) : ∃ H, Saturated H S k := b
       · exact (fail ⟨_,m,s,r⟩).elim
       all_goals grind
   have ok : TriangleFreeOn B S := fun _ _ _ i j u ij iu ju =>
-    maxi.1 i j u (cut u ij iu ju) (cut j iu ij ju.symm) (cut i ju ij.symm iu.symm)
+    maxi.1.1 i j u (cut u ij iu ju) (cut j iu ij ju.symm) (cut i ju ij.symm iu.symm)
   have le : H ≤ B := fun _ _ e => .inl e
-  exact no (maxi.2 ok le (show B.Adj a b from .inr (.inl ⟨rfl,rfl⟩)))
+  have fixed (i) (t : i ∈ Z) : neighborsIn B S i = neighborsIn G S i := by
+    rw [← maxi.1.2 i t]
+    ext j
+    rw [mem_neighbors,mem_neighbors]
+    refine and_congr_right fun _ => ⟨?_,fun e => le e⟩
+    rintro (e|⟨rfl,_⟩|⟨rfl,_⟩)
+    · exact e
+    · exact (za t).elim
+    · exact (zb t).elim
+  exact no (maxi.2 ⟨ok,fixed⟩ le (show B.Adj a b from .inr (.inl ⟨rfl,rfl⟩)))
+
+theorem Thin.saturate_ext [Fintype V] (h : Thin G S k) : ∃ H, G ≤ H ∧ Saturated H S k := by
+  obtain ⟨H,i,t,_,c⟩ := h.saturate_away ∅
+  exact ⟨H,i,⟨t,fun _ _ a b => c a b (notMem_empty _) (notMem_empty _)⟩⟩
+
+theorem Thin.saturate [Fintype V] (h : Thin G S k) : ∃ H, Saturated H S k := by
+  obtain ⟨H,_,s⟩ := h.saturate_ext
+  exact ⟨H,s⟩
 
 theorem ramsey_of_saturated [Fintype V] {n : ℕ}
     (rule : ∀ (F : SimpleGraph V) (U : Finset V), U.card = n → Saturated F U k → False) :

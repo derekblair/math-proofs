@@ -1,5 +1,4 @@
-import MathProofs.Erdos151.Transfer
-import MathProofs.Erdos151.RamseyDensity
+import MathProofs.Erdos151.RamseyFrozen
 
 /-!
 The H = 13 reduction with the 56- and 57-vertex transfers removed.
@@ -54,10 +53,10 @@ theorem plan_sixtythree (hk : G.CliqueFree 4) (bounded : Bounded G)
     (core : Core G F) (n : Fintype.card V = 63) : ShortPlan G F :=
   by
     cases cut_plan core hk bounded with
-    | pair u v z U e l hz f size =>
+    | pair u v z U e l hz f _ size =>
       obtain ⟨A,R,L,M,r,s⟩ := trim_pair core hk bounded e l (by omega) hz f
       exact ⟨A,R,11,L,M,r,by omega⟩
-    | star A U a l size =>
+    | star A U a l _ size =>
       obtain ⟨S,s,t⟩ := exists_subset_card_eq (show 41 ≤ U.card by omega)
       exact ⟨A,S,10,l.trim s,by omega,Route.star41 t,by omega⟩
 

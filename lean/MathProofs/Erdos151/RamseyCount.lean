@@ -27,6 +27,34 @@ theorem Thin.cross (h : Thin G S k) (m : v ∈ S) :
   have e := sum_congr (s₁ := neighborsIn G S v) rfl (fun _ u => h.row_size m u)
   rwa [sum_add_distrib,sum_const,smul_eq_mul,mul_one] at e
 
+/-- Vertices at distance greater than two from v, including other components. -/
+def distant (G : SimpleGraph V) (S : Finset V) (v : V) :=
+  (dual G S v).filter fun i => (label G S v i).card = 0
+
+theorem Thin.distant_count (h : Thin G S k) (m : v ∈ S) :
+    S.card ≤ rowsum G S v + 1 + (distant G S v).card := by
+  have each (i) (_ : i ∈ dual G S v) : 1 ≤ (label G S v i).card +
+      if (label G S v i).card = 0 then 1 else 0 := by split <;> omega
+  have p := sum_le_sum each
+  rw [sum_const,smul_eq_mul,mul_one,sum_add_distrib,← sum_filter,sum_const,
+    smul_eq_mul,mul_one] at p
+  have := h.cross m
+  have := dual_size (G := G) m
+  unfold distant
+  omega
+
+theorem Thin.distant_cap {d j : ℕ} (h : Thin G S k) (m : v ∈ S)
+    (count : (neighborsIn G S v).card = d) (sum : k = j + d) :
+    Thin G (distant G S v) j := by
+  have sub : distant G S v ⊆ dual G S v := filter_subset _ _
+  refine ⟨(h.restrict (sub.trans sdiff_subset)).tf,?_⟩
+  intro I s ind
+  have t := h.substitute (T := ∅) m (s.trans sub) ind (by
+    intro i t
+    rw [card_eq_zero.mp (mem_filter.mp (s t)).2])
+  rw [card_empty] at t
+  omega
+
 theorem Thin.private_capacity (h : Thin G S k) (m : v ∈ S)
     (u : w ∈ neighborsIn G S v) :
     (neighborsIn G (singles G S v) w).card + (neighborsIn G S v).card ≤ k + 1 := by

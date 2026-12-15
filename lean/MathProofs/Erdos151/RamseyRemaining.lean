@@ -62,23 +62,25 @@ theorem listed_or_remaining {C : List ((Fin q → Fin q → Bool) × ExtensionCe
 
 /-- Inclusion here is pointwise inclusion of rows, on the same vertex set. -/
 def Census34 : Prop :=
-  ∀ X : Fin 34 → Finset (Fin 34), Minimal (ResidualGraph 117 130) X → Contains34 X
+  ∀ X : Fin 34 → Finset (Fin 34), Minimal (ResidualGraph 118 130) X → Contains34 X
 
 theorem census_by_witnesses : Census34 ↔
-    ∀ X : Fin 34 → Finset (Fin 34), ResidualGraph 117 130 X → Critical X → Contains34 X := by
+    ∀ X : Fin 34 → Finset (Fin 34), ResidualGraph 118 130 X → Critical X → Contains34 X := by
   constructor
   · exact fun h X r c => h X (minimal_critical.mpr ⟨r,c⟩)
   · exact fun h X m => h X m.1 (minimal_critical.mp m).2
+
+theorem Census34.contains (h : Census34) {X : Fin 34 → Finset (Fin 34)}
+    (r : ResidualGraph 118 130 X) : Contains34 X := by
+  obtain ⟨Y,s,m⟩ := exists_minimal_le_of_wellFoundedLT (ResidualGraph 118 130) X r
+  obtain ⟨p,sub⟩ := h Y m
+  exact ⟨p,fun i j e => s (p i) (sub i j e)⟩
 
 theorem Census34.six (h : Census34) : NoLayer 9 6 30 34 6 117 130 := by
   intro X L
   cases ok : layerTest 9 6 30 117 130 X L with
   | false => rfl
   | true =>
-    obtain ⟨Y,s,m⟩ := exists_minimal_le_of_wellFoundedLT
-      (ResidualGraph 117 130) X (residual_of_layer ok)
-    obtain ⟨p,sub⟩ := h Y m
-    have inside : Contains34 X := ⟨p,fun i j e => s (p i) (sub i j e)⟩
-    exact ok.symm.trans (reject34 inside _)
+    exact ok.symm.trans (reject34 (h.contains (residual_of_layer ok).floor) _)
 
 end Erdos151

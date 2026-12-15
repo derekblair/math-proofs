@@ -35,11 +35,12 @@ theorem Thin.line_bound (h : Thin G S k) {a b : ℕ}
   unfold mass at *
   omega
 
-def cutoff (k : ℕ) : ℕ := [1,3,6,9,14,18,24,30,37,45].getD k 0
+def cutoff (k : ℕ) : ℕ := [1,3,6,9,14,18,24,30,37,44].getD k 0
 
 /-- Each triple gives a lower bound on edges and a supporting line
 for the sum over vertex deletions. The final entry excludes the
-cutoff size, except at k = 5 where the separate proof applies. -/
+cutoff size, except at k = 5 where the separate proof applies. The 14-vertex entry
+at k = 5 uses the neighborhood argument below. -/
 def coefficients : ℕ → List (ℕ × ℕ × ℕ)
   | 1 => [(0,0,0), (0,0,0), (1,0,2), (2,0,5)]
   | 2 => [(0,0,0), (0,0,0), (0,0,0), (1,0,2), (2,0,4), (5,0,10), (7,0,14)]
@@ -50,29 +51,29 @@ def coefficients : ℕ → List (ℕ × ℕ × ℕ)
       (29,0,58)]
   | 5 => [(0,0,0), (0,0,0), (0,0,0), (0,0,0), (0,0,0), (0,0,0), (1,0,2),
       (2,0,4), (3,0,6), (4,0,8), (5,0,10), (8,0,16), (11,0,22), (15,1,26),
-      (19,0,38), (25,1,45), (31,3,49), (38,6,48)]
+      (20,0,0), (25,1,45), (31,3,49), (38,6,48)]
   | 6 => [(0,0,0), (0,0,0), (0,0,0), (0,0,0), (0,0,0), (0,0,0), (0,0,0),
       (1,0,2), (2,0,4), (3,0,6), (4,0,8), (5,0,10), (6,0,12), (9,0,18),
-      (12,0,24), (15,0,30), (20,1,36), (24,1,44), (29,1,53), (35,1,65), (42,2,74),
+      (12,0,24), (15,0,30), (20,1,36), (24,1,44), (30,1,55), (36,3,59), (42,2,74),
       (49,4,78), (57,4,92), (66,7,91), (120,23,10)]
   | 7 => [(0,0,0), (0,0,0), (0,0,0), (0,0,0), (0,0,0), (0,0,0), (0,0,0),
       (0,0,0), (1,0,2), (2,0,4), (3,0,6), (4,0,8), (5,0,10), (6,0,12),
       (7,0,14), (10,0,20), (13,0,26), (16,0,32), (20,1,36), (24,0,48), (29,1,54),
-      (34,1,63), (40,4,64), (45,1,85), (52,1,98), (60,3,104), (68,4,114), (77,7,113),
+      (34,1,63), (40,4,64), (46,1,87), (54,5,84), (61,6,92), (69,9,89), (77,7,113),
       (86,6,134), (97,10,126), (135,29,9)]
   | 8 => [(0,0,0), (0,0,0), (0,0,0), (0,0,0), (0,0,0), (0,0,0), (0,0,0),
       (0,0,0), (0,0,0), (1,0,2), (2,0,4), (3,0,6), (4,0,8), (5,0,10),
       (6,0,12), (7,0,14), (8,0,16), (11,0,22), (14,0,28), (17,0,34), (20,0,40),
       (25,1,46), (29,1,54), (33,0,66), (39,1,73), (45,4,74), (50,1,95), (57,4,96),
-      (63,5,102), (70,3,124), (78,2,144), (87,4,150), (96,5,161), (107,10,148), (117,8,178),
-      (128,8,196), (140,12,186), (222,36,12)]
+      (64,5,104), (71,1,136), (80,4,138), (89,6,142), (98,6,158), (108,9,156), (118,10,166),
+      (129,13,161), (140,12,186), (222,36,12)]
   | 9 => [(0,0,0), (0,0,0), (0,0,0), (0,0,0), (0,0,0), (0,0,0), (0,0,0),
       (0,0,0), (0,0,0), (0,0,0), (1,0,2), (2,0,4), (3,0,6), (4,0,8),
       (5,0,10), (6,0,12), (7,0,14), (8,0,16), (9,0,18), (12,0,24), (15,0,30),
       (18,0,36), (21,0,42), (25,1,46), (29,0,58), (34,1,64), (38,1,72), (43,1,81),
-      (49,1,93), (55,1,105), (62,4,106), (68,7,104), (75,4,130), (82,5,138), (90,9,131),
-      (98,8,150), (106,5,181), (116,10,168), (126,7,204), (136,7,222), (148,12,206), (160,8,256),
-      (173,11,254), (186,14,250), (198,11,296), (495,44,22)]
+      (49,1,93), (55,1,105), (62,4,106), (68,7,104), (75,4,130), (82,5,138), (91,7,143),
+      (99,7,157), (107,3,195), (118,7,190), (128,6,214), (139,8,220), (150,9,231), (162,10,244),
+      (174,10,264), (187,13,260), (242,43,11)]
   | _ => []
 
 def entry (k n : ℕ) : ℕ × ℕ × ℕ := (coefficients k).getD n (0,0,0)
@@ -90,7 +91,7 @@ def checkLine (k n : ℕ) : Bool :=
         a * d + b ≤ 2 * edgeFloor (k - 1) q + 2 * (d * d)))
 
 def checkRow (k : ℕ) : Bool :=
-  (List.range (cutoff k)).all (checkLine k) &&
+  ((List.range (cutoff k)).all fun n => decide (k = 5 ∧ n = 14) || checkLine k n) &&
   (decide (k = 5) || (checkLine k (cutoff k) &&
     decide (cutoff k * k < 2 * edgeFloor k (cutoff k))))
 
@@ -126,6 +127,39 @@ theorem Thin.certified [Fintype V] (h : Thin G S (k + 1)) (prev : EdgeBounds V k
   have bad : mass G S ≤ 2 * (edgeFloor (k + 1) S.card - 1) := by omega
   exact (not_le.mpr strict) (le.trans (Nat.mul_le_mul_left _ bad))
 
+/-- At 19 edges a vertex has degree at most two. Degree zero or one
+leaves too many edges after deletion. In degree two the two neighbors
+can be taken with four independent vertices outside their neighborhoods. -/
+theorem Thin.fourteen [Fintype V] (h : Thin G S 5) (n : S.card = 14)
+    (prev : EdgeBounds V 4) : 40 ≤ mass G S := by
+  by_contra! small
+  obtain ⟨_,eq⟩ := mass_even G S
+  have near : ∃ v ∈ S, (neighborsIn G S v).card ≤ 2 := by
+    by_contra! none
+    have t := sum_le_sum (fun x u => Nat.succ_le_of_lt (none x u))
+    rw [sum_const,smul_eq_mul,n] at t
+    unfold mass at small
+    omega
+  obtain ⟨v,m,d⟩ := near
+  have sz := dual_size (G := G) m
+  have lb := (prev (h.away m)).2
+  have r := h.mass_split m
+  have cases : (dual G S v).card = 11 ∨ (dual G S v).card = 12 ∨
+      (dual G S v).card = 13 := by omega
+  rcases cases with t|t|t
+  · rw [t] at lb
+    change 30 ≤ mass G (dual G S v) at lb
+    have bound := (h.distant_cap m (by omega : (neighborsIn G S v).card = 2)
+      (by decide : 5 = 3 + 2)).excludes (ramsey_four _)
+    have := h.distant_count m
+    omega
+  · rw [t] at lb
+    change 40 ≤ mass G (dual G S v) at lb
+    omega
+  · rw [t] at lb
+    change 52 ≤ mass G (dual G S v) at lb
+    omega
+
 theorem edge_bounds [Fintype V] (k : ℕ) (hi : k ≤ 9) : EdgeBounds V k := by
   induction k with
   | zero =>
@@ -160,7 +194,14 @@ theorem edge_bounds [Fintype V] (k : ℕ) (hi : k ≤ 9) : EdgeBounds V k := by
       have up := r.outside (empty_subset T)
       simp only [card_empty,zero_mul,add_zero,sum_empty] at up
       omega
-    exact ⟨sz,h.certified prev (row.1 _ sz)⟩
+    refine ⟨sz,?_⟩
+    rcases row.1 _ sz with special|check
+    · have eq : k = 4 := by omega
+      subst k
+      have n : S.card = 14 := special.2
+      rw [n]
+      exact h.fourteen n prev
+    exact h.certified prev check
 
 theorem ramsey_counting [Fintype V] (S : Finset V) (k : ℕ) (hi : k ≤ 9) :
     RamseyOn S (cutoff k) (k + 1) := by
@@ -177,7 +218,13 @@ theorem ramsey_eight_counting [Fintype V] (S : Finset V) : RamseyOn S 30 8 :=
 theorem ramsey_nine [Fintype V] (S : Finset V) : RamseyOn S 37 9 :=
   ramsey_counting S 8 (by decide)
 
-theorem ramsey_ten_counting [Fintype V] (S : Finset V) : RamseyOn S 45 10 :=
+theorem ramsey_ten44 [Fintype V] (S : Finset V) : RamseyOn S 44 10 :=
   ramsey_counting S 9 (by decide)
+
+theorem ramsey_ten_counting [Fintype V] (S : Finset V) : RamseyOn S 45 10 := by
+  apply ramsey_of_saturated (k := 9)
+  intro F U n h
+  have := h.toThin.excludes (ramsey_ten44 U)
+  omega
 
 end Erdos151

@@ -56,7 +56,7 @@ theorem finish_cut {r : ℕ} (hk : G.CliqueFree 4) (bd : Bounded G) (core : Core
     (minR : 41 ≤ r) (n : r + 22 ≤ Fintype.card V)
     (ram : ∀ U : Finset V, RamseyOn U r 10) : HasFree G 13 := by
   cases cut_plan core hk bd with
-  | pair u v z U e l hz f size =>
+  | pair u v z U e l hz f _ size =>
     have eleven : FreeIn G U 11 := by
       by_cases c : ColorableOn G U
       · have deg := protected_degree core bd (mem_insert_self _ _) l hz f
@@ -70,7 +70,7 @@ theorem finish_cut {r : ℕ} (hk : G.CliqueFree 4) (bd : Bounded G) (core : Core
     obtain ⟨ok,sz⟩ := glue G l i j
     rw [card_pair_eq_two_iff.mpr e.ne] at sz
     exact ⟨{u,v} ∪ I,by omega,ok⟩
-  | star A U a l size =>
+  | star A U a l _ size =>
     have ten : FreeIn G U 10 := by
       by_cases c : ColorableOn G U
       · exact colored_free (ram U) (by omega) c

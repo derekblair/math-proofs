@@ -9,12 +9,14 @@ namespace Erdos151
 
 variable {V : Type*} [Fintype V] {G F : SimpleGraph V} {a b c v x y z : V}
 
-/-- A pair costs at most 15 vertices and retains a core neighbor.
-A three-anchor star costs at most 22 vertices. -/
+/-- A pair costs at most 15 vertices and retains two core neighbors of u.
+A three-anchor star costs at most 22 and keeps a core neighbor of its center. -/
 inductive CutPlan (G F : SimpleGraph V) : Prop where
   | pair (u v z : V) (R : Finset V) (e : F.Adj u v) (l : Legal G {u,v} R)
-      (hz : z ∈ R) (f : F.Adj u z) (size : Fintype.card V ≤ R.card + 15) : CutPlan G F
+      (hz : z ∈ R) (f : F.Adj u z) (other : ∃ w ∈ R, F.Adj u w ∧ z ≠ w)
+      (size : Fintype.card V ≤ R.card + 15) : CutPlan G F
   | star (A R : Finset V) (a : A.card = 3) (l : Legal G A R)
+      (keep : ∃ x ∈ A, ∃ z ∈ R, F.Adj x z)
       (size : Fintype.card V ≤ R.card + 22) : CutPlan G F
 
 structure Tight (G F : SimpleGraph V) : Prop where
@@ -38,15 +40,26 @@ theorem codeg_comm (F : SimpleGraph V) (b v : V) :
     codegree F b v = codegree F v b := by
   rw [← shared_size,← shared_size,shared_comm]
 
+theorem cut_pair_of_pool (core : Core G F) (hk : G.CliqueFree 4) (bd : Bounded G)
+    (e : F.Adj b v) {J : Finset V} (j : J ⊆ pool G F univ b v)
+    (ij : Independent G J) (large : 2 ≤ J.card) (cheap : 7 ≤ J.card + codegree G b v) :
+    CutPlan G F := by
+  have supp : ∀ ⦃u w⦄, F.Adj u w → u ∈ (univ : Finset V) := fun _ _ _ => mem_univ _
+  obtain ⟨K,k,kn,ik⟩ := pool_pair core hk supp e.symm
+  obtain ⟨R,_,l,n,js,_⟩ := pair_details core supp e j k ij ik
+  obtain ⟨z,m,w,p,ne⟩ := one_lt_card.mp large
+  have f (x) (t : x ∈ J) := (mem_neighbors.mp (mem_sdiff.mp (mem_erase.mp (j t)).2).1).2
+  rw [card_univ,← common_count] at n
+  have := bd b
+  have := bd v
+  exact .pair b v z R e l (js m) (f z m) ⟨w,js p,f w p,ne⟩ (by omega)
+
 theorem Tight.cap (t : Tight G F) (e : F.Adj b v) : codegree G b v ≤ 4 :=
   by
     by_contra! high
     have supp : ∀ ⦃u w⦄, F.Adj u w → u ∈ (univ : Finset V) := fun _ _ _ => mem_univ _
-    obtain ⟨R,_,l,n,z,hz,f⟩ := two_anchors t.core t.hk supp e
-    rw [card_univ,← common_count] at n
-    have := t.bd b
-    have := t.bd v
-    exact t.no (.pair b v z R e l hz f (by omega))
+    obtain ⟨J,j,n,ij⟩ := pool_pair t.core t.hk supp e
+    exact t.no (cut_pair_of_pool t.core t.hk t.bd e j ij n.ge (by omega))
 
 theorem Tight.range (t : Tight G F) (e : F.Adj b v) :
     2 ≤ codegree F b v ∧ codegree F b v ≤ 4 :=
@@ -109,7 +122,7 @@ theorem Tight.star (t : Tight G F) {J K L : Finset V}
     (j : J ⊆ N F b) (ij : Independent G J) (ja : a ∈ J) (jc : c ∈ J)
     (ac : a ≠ c) (k : K ⊆ pool G F univ a b) (ik : Independent G K)
     (kn : K.card = 2) (l : L ⊆ pool G F univ c b) (il : Independent G L)
-    (ln : L.card = 2) :
+    (ln : L.card = 2) (large : 3 ≤ J.card) :
     J.card + codegree G b a + codegree G b c +
       (wing G b a K ∩ wing G b c L).card ≤ 10 := by
   let B := insert b (N G b \ J)
@@ -160,9 +173,28 @@ theorem Tight.star (t : Tight G F) {J K L : Finset V}
         mem_union.mpr (.inr (mem_union.mpr (.inl q)))))
     · exact wing_legal t bc l il jc ij keep (cut jc (fun _ q =>
         mem_union.mpr (.inr (mem_union.mpr (.inr q)))))
+  have saved : ∃ x ∈ A, ∃ z ∈ R, F.Adj x z := by
+    have rest : ¬ J ⊆ {a,c} := fun s => by
+      have := card_le_card s
+      rw [card_pair_eq_two_iff.mpr ac] at this
+      omega
+    obtain ⟨z,mem,outside⟩ := not_subset.mp rest
+    have bz := mem_N.mp (j mem)
+    have avoid {i : V} {P : Finset V} (u : i ∈ J) (ne : z ≠ i) :
+        z ∉ wing G b i P := by
+      intro h
+      have t := (mem_erase.mp (mem_sdiff.mp ((mem_insert.mp h).resolve_left ne)).1).2
+      exact ij u mem (mem_N.mp (mem_sdiff.mp t).1)
+    refine ⟨b,mem_insert_self _ _,z,mem_sdiff.mpr ⟨mem_univ _,?_⟩,bz⟩
+    simp only [mem_insert,mem_singleton] at outside
+    intro h
+    rcases mem_union.mp h with hb|r
+    · exact (mem_sdiff.mp ((mem_insert.mp hb).resolve_left bz.ne.symm)).2 mem
+    exact (mem_union.mp r).elim (avoid ja (fun e => outside (.inl e)))
+      (avoid jc (fun e => outside (.inr e)))
   have small : 23 ≤ D.card := by
     by_contra! bad
-    apply t.no (.star A R (triple_card ba.ne bc.ne ac) legal ?_)
+    apply t.no (.star A R (triple_card ba.ne bc.ne ac) legal saved ?_)
     unfold R
     rw [card_sdiff_of_subset (subset_univ D),card_univ]
     omega
@@ -185,7 +217,11 @@ theorem Tight.score (t : Tight G F) {J : Finset V}
     J.card + codegree G b a + codegree G b c ≤ 10 := by
   obtain ⟨K,k,kn,ik⟩ := pool_pair t.core t.hk (fun _ _ _ => mem_univ _) (mem_N.mp (j ja)).symm
   obtain ⟨L,l,ln,il⟩ := pool_pair t.core t.hk (fun _ _ _ => mem_univ _) (mem_N.mp (j jc)).symm
-  have := t.star j ij ja jc ac k ik kn l il ln
+  by_cases large : 3 ≤ J.card
+  · have := t.star j ij ja jc ac k ik kn l il ln large
+    omega
+  have := t.cap (mem_N.mp (j ja))
+  have := t.cap (mem_N.mp (j jc))
   omega
 
 end Erdos151

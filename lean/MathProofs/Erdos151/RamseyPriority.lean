@@ -63,13 +63,46 @@ theorem Thin.switch_root (h : Thin G S 9) (n : S.card = 41) (m : v ∈ S)
   obtain ⟨mw,e⟩ := mem_neighbors.mp u
   exact ⟨w,mw,e,lt,h.opposite_bound n m bad mw e⟩
 
+/-- When we change roots, one row has length exactly lo − 1. The
+total degree sum also lies in a short interval, a singleton for lo = 6. -/
+def SwitchedTest {q d : ℕ} (C : List ((Fin q → Fin q → Bool) × ExtensionCert q d))
+    (lo a b lower upper : ℕ) : Prop :=
+  ∀ X, ResidualGraph a b X → ¬ Listed C X → ColorableNeeds d X →
+    ∀ L : Fin q → Finset (Fin d),
+      (∃ j, (univ.filter fun i => j ∈ L i).card + 1 = lo) →
+      (∑ i, (X i).card) + 2 * ((∑ i, (L i).card) + d) ∈ Icc lower upper →
+      layerTest 9 lo 30 a b X L = false
+
+theorem Saturated.changed_root {q d lo a b lower upper : ℕ}
+    {C : List ((Fin q → Fin q → Bool) × ExtensionCert q d)}
+    (h : Saturated G S 9) (m : v ∈ S) (e : G.Adj v w)
+    (small : (neighborsIn G S v).card = lo) (u : w ∈ S)
+    (sz : (dual G S w).card = q) (degree : (neighborsIn G S w).card = d)
+    (low : ∀ x ∈ S, lo ≤ (neighborsIn G S x).card)
+    (ram : ∀ T : Finset V, RamseyOn T 30 8)
+    (bound : mass G S ∈ Icc lower upper)
+    (lb : 2 * a ≤ mass G (dual G S w)) (ub : mass G (dual G S w) ≤ 2 * b)
+    (checked : C.all (fun r => checkExtension r.1 r.2) = true)
+    (t : SwitchedTest C lo a b lower upper) : False := by
+  apply h.extension_count u sz degree low ram lb ub
+  intro X L eq rows
+  obtain ⟨j,s⟩ := rows v (mem_neighbors.mpr ⟨m,e.symm⟩)
+  cases ok : layerTest 9 lo 30 a b X L with
+  | false => rfl
+  | true =>
+    by_cases known : Listed C X
+    · obtain ⟨r,p,f,g⟩ := known
+      exact (no_labels (List.all_eq_true.mp checked r p) (rules_of_layer ok g)).elim
+    · exact ok.symm.trans (t X (residual_of_layer ok) known (needs_of_layer ok) L
+        ⟨j,s.trans small⟩ (eq.symm ▸ bound))
+
 structure Remaining41 : Prop where
   census : Census34
-  seven : UnlistedTest examples33 7 107 121
-  eight : UnlistedTest examples32 8 96 112
-  fromSixToSeven : UnlistedTest examples33 6 121 121
-  fromSixToEight : UnlistedTest examples32 6 112 112
-  fromSevenToEight : UnlistedTest examples32 7 108 112
+  seven : UnlistedTest examples33 7 108 121
+  eight : UnlistedTest examples32 8 98 112
+  fromSixToSeven : SwitchedTest examples33 6 121 121 362 362
+  fromSixToEight : SwitchedTest examples32 6 112 112 362 362
+  fromSevenToEight : SwitchedTest examples32 7 108 112 356 364
 
 variable [Fintype V]
 
@@ -83,7 +116,8 @@ theorem Remaining41.min_seven (t : Remaining41) (h : Saturated G S 9)
     have lb := (edge_bounds 8 (by decide) (h.toThin.away u)).2
     rw [q] at lb
     obtain ⟨_,eq⟩ := mass_even G (dual G S x)
-    exact h.extension u q d low ramsey_eight_counting lb (by omega) t.census.six
+    change 236 ≤ mass G (dual G S x) at lb
+    exact h.extension u q d low ramsey_eight_counting (by omega) (by omega) t.census.six
   by_contra! no
   have d : (neighborsIn G S v).card = 6 := by have := low v m; omega
   have b := bad v m d
@@ -91,7 +125,7 @@ theorem Remaining41.min_seven (t : Remaining41) (h : Saturated G S 9)
   have dw : 7 ≤ (neighborsIn G S w).card := by
     have := low w mw
     exact Nat.lt_of_le_of_ne this (fun eq => (not_lt.mpr good) (bad w mw eq.symm))
-  have lb : 362 ≤ mass G S := by
+  have mass_eq : mass G S = 362 := by
     have c := h.local_count m
     rw [n,d] at c
     have s := h.toThin.mass_split m
@@ -101,12 +135,13 @@ theorem Remaining41.min_seven (t : Remaining41) (h : Saturated G S 9)
   have sp := h.toThin.mass_split mw
   have sz := dual_size (G := G) mw
   obtain ⟨_,eq⟩ := mass_even G (dual G S w)
+  have bound : mass G S ∈ Icc 362 362 := mem_Icc.mpr ⟨mass_eq.ge,mass_eq.le⟩
   by_cases seven : (neighborsIn G S w).card = 7
-  · exact h.extension mw (by omega : (dual G S w).card = 33) seven low ramsey_eight_counting
-      (by omega) (by omega) (listed_or_remaining check33 t.fromSixToSeven)
+  · exact h.changed_root m e d mw (by omega : (dual G S w).card = 33) seven low ramsey_eight_counting
+      bound (by omega) (by omega) check33 t.fromSixToSeven
   have eight : (neighborsIn G S w).card = 8 := by omega
-  exact h.extension mw (by omega : (dual G S w).card = 32) eight low ramsey_eight_counting
-    (by omega) (by omega) (listed_or_remaining check32 t.fromSixToEight)
+  exact h.changed_root m e d mw (by omega : (dual G S w).card = 32) eight low ramsey_eight_counting
+    bound (by omega) (by omega) check32 t.fromSixToEight
 
 theorem Remaining41.min_eight (t : Remaining41) (h : Saturated G S 9)
     (n : S.card = 41) (m : v ∈ S) : 8 ≤ (neighborsIn G S v).card := by
@@ -127,12 +162,15 @@ theorem Remaining41.min_eight (t : Remaining41) (h : Saturated G S 9)
     obtain ⟨mx,e⟩ := mem_neighbors.mp u
     have bound := h.toThin.opposite_bound n m b mx e
     exact Nat.lt_of_le_of_ne (low x mx) (fun eq => (not_lt.mpr bound) (bad x mx eq.symm))
-  have lb : 356 ≤ mass G S := by
+  have bound : mass G S ∈ Icc 356 364 := by
+    have o := h.toThin.outside_root n m
     have r := sum_le_sum near
     rw [sum_const,smul_eq_mul,d] at r
     have s := h.toThin.mass_split m
-    unfold rowsum at s
+    unfold rowsum at s o
+    rw [mem_Icc]
     omega
+  have lb := (mem_Icc.mp bound).1
   obtain ⟨w,mw,e,lt,good⟩ := h.toThin.switch_root n m b
   have eight : (neighborsIn G S w).card = 8 := by
     have := near w (mem_neighbors.mpr ⟨mw,e⟩)
@@ -141,8 +179,8 @@ theorem Remaining41.min_eight (t : Remaining41) (h : Saturated G S 9)
   have sp := h.toThin.mass_split mw
   have sz := dual_size (G := G) mw
   obtain ⟨_,eq⟩ := mass_even G (dual G S w)
-  exact h.extension mw (by omega : (dual G S w).card = 32) eight low ramsey_eight_counting
-    (by omega) (by omega) (listed_or_remaining check32 t.fromSevenToEight)
+  exact h.changed_root m e d mw (by omega : (dual G S w).card = 32) eight low ramsey_eight_counting
+    bound (by omega) (by omega) check32 t.fromSevenToEight
 
 theorem ramsey_41_reduced (t : Remaining41) (S : Finset V) : RamseyOn S 41 10 := by
   apply ramsey_of_saturated (k := 9)

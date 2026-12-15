@@ -17,8 +17,8 @@ structure ResidualGraph (lo hi : ℕ) (X : Fin q → Finset (Fin q)) : Prop wher
   cap : ∀ I : Finset (Fin q), (∀ x ∈ I, Disjoint I (X x)) → I.card ≤ 8
 
 set_option synthInstance.maxSize 2048 in
-theorem residual_of_layer {X : Fin q → Finset (Fin q)} {l r a b : ℕ}
-    (ok : layerTest 9 l r a b X L = true) : ResidualGraph a b X := by
+theorem residual_of_layer {full : Bool} {X : Fin q → Finset (Fin q)} {l r a b : ℕ}
+    (ok : layerTest 9 l r a b X L full = true) : ResidualGraph a b X := by
   unfold layerTest at ok
   rw [decide_eq_true_eq] at ok
   obtain ⟨deg,edge,_,_,_,_,lower,upper,cap⟩ := ok
