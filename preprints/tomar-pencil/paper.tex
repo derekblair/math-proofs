@@ -72,7 +72,7 @@ to its 13 points are distinct by pair closure and exhaust the pencil.
 A spread therefore has exactly one line of $X_i$, since $13=10+3$.
 Throughout, a line of a subplane means its ambient extension when discussing
 outside points.
-\tagline{The proof uses an independent finite search. Pages 5--13 specify its interface with Lean.}
+\tagline{The proof uses an independent finite search. Pages 5--16 describe the verification in Lean.}
 
 \section{2}{The radial groups and the packets}
 The 13 secants through $O$ are the {\it radials}. Each supplies a group of
@@ -254,10 +254,10 @@ logs. This completes the computer-assisted proof of Theorem 1.
 Lean constructs the grids, the required colorings and the four covers
 from the incidence axioms. It proves that exact-cover search retains a
 mask of each actual cover, and the kernel rejects all 322 supplied tables.
-Two computations remain external. One must connect the grids to these
-specific lists. The other must exclude the extensions in the common-line
-case. Pages 6--13 give the formal reductions for these two steps.
-The Lean exclusion is conditional.
+The formal grid census on pages 6, 7, 10--12 and 14--15 connects every
+sieved board to the tables. This proves Theorem 1. The corollary remains
+conditional in Lean. Its remaining spread problem is described on pages
+8, 9, 13 and 16.
 
 \sub{Reference}
 [1] T.~S.~Tomar, {\it Subplanes of order 3 and maximal arcs in projective
@@ -308,8 +308,8 @@ by a sum of zero and the other by a sum of four. Excluding such repeats
 leaves 19 types. Lean checks the lookups and proves coverage by this
 last list. Many grid placements may have the same type.
 
-\sub{The remaining catalog check}
-After pages 7 and 10, each surviving placement still needs a catalog
+\sub{The catalog check}
+After pages 7 and 10, we assign each surviving placement a catalog
 entry, with a common assignment of bit positions and an order of the
 directions. For each direction the entry must contain all masks produced by
 the finite row search. Lean proves that this suffices for geometric
@@ -431,7 +431,7 @@ three on these symbols and meet every fifth-column symbol once. The
 three selections coincide in the column containing $m$ and are disjoint
 in the other three, since pair intersections are exactly the block of $m$.
 Lean proves that excluding extensions of just these arrays suffices.
-\tagline{The grid census and the restricted nonextension assertion remain explicit hypotheses.}
+\tagline{The corollary requires rejection of the restricted spread designs.}
 \section{9}{An exact cover for the common line}
 Fix the five-column design, its distinguished column and the block
 design of 130 secants on $K$. These data specify the nine spreads on the
@@ -478,7 +478,7 @@ rejection for all such inputs would give the line bound. For the pencil
 it suffices to check the inputs with the three subarrays on page 8.
 The search is a finite specification. The classification of the inputs
 and their rejection have not been verified in Lean.
-\tagline{Pages 10--13 narrow the remaining grid and spread searches.}
+\tagline{The matching rule on page 16 uses pairs of targets that force a shared block.}
 \baselineskip=13pt \parskip=3.5pt
 \section{10}{Four further exclusions by forced links}
 Fix a packet $p$. Label its cells from 0 to 8 in row order. A zero of
@@ -570,12 +570,12 @@ Lean checks all three lengths and proves that every sieved packet
 admits this description. The counts include symmetries and layouts
 which may admit no legal labeling.
 
-\sub{What still has to be joined}
+\sub{Joining the three layouts}
 A single labeling of the three layouts must respect the zero groups,
-the partition of the 27 edges and all the coloring conditions. For each
-surviving labeling one must exhibit a common pair key, an order of
-directions and the row correspondences on page 12. The independent
-search on page 5 works in the opposite order, fixing labels first.
+the partition of the 27 edges and the necessary link counts. Pages 14
+and 15 construct the common labeling, with one pair key and the row
+correspondences on page 12. The independent search on page 5 works
+in the opposite order, fixing labels first.
 \tagline{These 948 lists describe single packets. The 322 catalog entries describe triples of labeled grids.}
 
 \section{12}{Checking the projection lists}
@@ -624,9 +624,9 @@ now gives inclusion, independently of the board search's pivot order.
 \sub{Extent of the computation}
 There are 1,288 tables, four for each entry. Together they contain
 189,284 rows. The supplied lists contain 11,018 masks counting each
-list separately. Checking the certificates does not establish that every
-sieved board admits the local correspondence above.
-\tagline{The remaining comparison with geometry concerns one row at a time, before any exact-cover search.}
+list separately. For coverage of the input rows it suffices to check six
+digits at a time. Page 15 gives this last inclusion.
+\tagline{The proof transfers the search result without requiring the geometric and numerical pivots to agree.}
 
 \section{13}{Restrictions on the three subarrays}
 \sub{Nine Latin squares}
@@ -678,5 +678,139 @@ In an actual concentrated pencil all twelve triples of the three
 subarrays are already lines with common direction $O$. Joining $O$ to
 a symbol stays in both corresponding closed planes. Lean proves these
 restrictions. Classifying and rejecting the remaining designs is open.
-\tagline{The Lean exclusion still assumes the grid labeling and the restricted spread rejection.}
+\tagline{The common direction also restricts which pairs of rows can occur in a single spread.}
+
+\section{14}{From layouts to labeled packets}
+Fix one of the four deficit profiles surviving page 10. Read its three
+parts in order and number the nine zeros accordingly. Even when some
+labels coincide, a permutation of the zeros realizes this order. Use
+the same permutation for all three packets.
+
+\sub{An ordered diagonal}
+In packet $p$, choose a specified zero of deficit zero. Its three cells
+meet all three posts on each side. Their other endpoints are distinct by
+uniqueness of joins. Order these cells by the numbers of those endpoints.
+Use this order for both sets of posts. The chosen zero now occupies the
+main diagonal of the square, without any exchange of the two sides.
+
+List the footprints of the repeated zeros in an order from page 11.
+If a cell occurs $s$ times on this list it occurs $2-s$ times among the
+singletons. Appending the missing copies in order of cell number thus
+gives an ordered list of all nine footprints. At each multiplicity we
+retain every possible permutation of the corresponding labels, subject
+to the chosen first zero.
+
+\sub{A test before assigning names}
+For cyclic packet order $p,q,r$, give cell $i$ weight $w_i=8^i$, with
+cell numbers starting at zero. Write $M_z$ for the footprint of zero
+$z$, and set $w(M)=\sum_{i\in M}w_i$. Let $F$ consist of unordered
+cell pairs in different rows and columns that share no zero. The links
+in the family of $r$ give a subset $H$ of $F$. The quota on page 3,
+multiplied by $w_i$ and summed over all nine cells, gives
+$$
+ \sum_z y_q(z) w(M_z)+\sum_{\{i,j\}\in H}(w_i+w_j)=3\sum_i w_i .
+$$
+Each used link is counted once at either endpoint, and each occurrence
+of a zero contributes its deficit in $q$ times the cell weight.
+
+For each list of footprints try the distinct strings of $q$-deficits.
+Test the equality by including or skipping each available link. An
+unattainable total rules out the entire string. We need only necessity
+of the equality. No inference from its base-eight digits is required.
+
+Assign unused zero names with the indicated deficits in $p$ and $q$.
+Reject a shared cell within a group and any reversal of the chosen
+diagonal order. Store the nine footprints in one integer, nine bits per
+zero. The kernel checks that all successful assignments occur in the
+supplied tables of panels.
+\tagline{The subset test uses the exact link counts. It may retain grids that fail the full coloring test.}
+
+\section{15}{A single chart for all four directions}
+\sub{Joining by endpoint pairs}
+A bit for each of the 27 cross-group pairs records whether its two
+footprints intersect. These pairs each have a unique join. The first two
+masks are disjoint, and the complement of their union fixes the third.
+Group the panels by mask before taking any products. The sizes below
+are counts in the certificate data, in the order of the four profile
+codes in {\code Tiles.remaining}.
+$$\vcenter{\halign{\hfil#\hfil\quad&\hfil#\hfil\quad&\hfil#\hfil\quad&\hfil#\hfil\quad&\hfil#\hfil\cr
+Profile&Panels in $p,q,r$&Mask triples&Representatives&Panel triples\cr
+\noalign{\smallskip\hrule\smallskip}
+1&16,\ 16,\ 16&8&1&64\cr
+2&88,\ 8,\ 44&4&1&32\cr
+3&400,\ 24,\ 312&24&6&352\cr
+4&976,\ 976,\ 976&944&42&27,648\cr}}$$
+For each mask triple, give a common renaming of zeros and packets and
+a change of row and column order for each panel. Check that the changed
+panels belong to the indicated representative lists. For each of the
+1,352 panel triples in the 50 representative products, check a second
+change of coordinates to a catalog chart. These witnesses only require
+inclusion. Minimality of the representative lists plays no role.
+
+\sub{Preserving the star directions}
+A packet permutation acts on the three nonzero stars. The permitted
+sets of grid transpositions have indicators $000,011,101,110$.
+Adding any of these strings modulo two permutes the four stars and
+changes exactly the required choices of side. The same numbering
+therefore carries all four sets of incidences, even though the table
+order of the directions can vary between entries.
+
+\sub{Checking every single row}
+Check the slot labels against the zeros absent at each post. In each
+direction index a vector of $9^6$ bits by the six digits on page 12.
+For each zero take the union of the digit conditions that hit it.
+Intersect the nine unions and discard the choices in which a selected
+cell uses the post of its slot. Every actual row survives. All surviving
+bits must occur among the six-digit rows of the corresponding table.
+
+One key records the three packet pairs in successive blocks of 81 bits.
+The four transfers use this same key, so disjointness is preserved.
+The projection certificates and the incompatible mask lists now prove
+Theorem 1 in Lean.
+\tagline{All grid and row inclusions are checked. The corollary still uses the common-line exclusion.}
+
+\section{16}{A forced block in the parallel case}
+Take the common column $U$ and three side columns $V,W,X$ of page 13.
+Fix three different labels $I,J,H$ on the sides, respectively. Write
+$U_0$ for the common marked triple. The three triples $V_I,W_J,X_H$
+specify one off-diagonal square. Count only targets, so pairs already
+in a fixed spread are excluded.
+
+\sub{Counting marks in a candidate}
+Any transversal row containing a symbol of $U_0$ belongs to a diagonal
+square. Indeed, its symbol in $V$ belongs to some part $V_A$, and
+that symbol and the symbol of $U_0$ determine a row of the subarray
+labeled $A$. Thus it hits one of $V_I,W_J,X_H$. A row in the specified
+off-diagonal square has three side hits and avoids $U_0$.
+
+Consider a candidate spread with six transversal rows. Let $n$ be
+the number of these rows in the specified square. In each column
+the unique nontransversal block leaves six symbols for the rows.
+Write $u,v,w,x$ for the intersection sizes of those four blocks with
+$U_0,V_I,W_J,X_H$ in their respective columns. The side hits of the
+six rows satisfy
+$$
+ 3n+(3-u)\ \leq\ 9-v-w-x.
+$$
+In fact the $n$ rows contribute $3n$, and the $3-u$ occurrences of
+$U_0$ require at least as many additional side hits.
+
+At most one of the three side blocks uses direction $O$. By page 13
+the other two have one mark each. Hence $v+w+x\geq2$. If $n\geq2$
+the inequality gives $n=2$ and $u\geq2$. Since $u$ can only be zero,
+one or three, the block in $U$ contains all of $U_0$. It is the
+unique block $m$ on this triple.
+
+\sub{A matching is necessary}
+Suppose one row $l$ in the square has two distinct target partners
+$r,s$ there. Any candidate covering either pair must also cover
+$(l,m)$. An exact cover would have to assign both targets to the same
+candidate. That would place three rows from the square together, which
+we have just ruled out.
+
+Thus the target graph within each of the six off-diagonal squares
+must be a matching. Lean proves the rejection when this test fails.
+The outstanding assertion is rejection of the regular parallel designs
+that pass the matching test. The corollary uses [1] at this point.
+\tagline{No exclusion of the remaining parallel designs is claimed in Lean.}
 \bye
