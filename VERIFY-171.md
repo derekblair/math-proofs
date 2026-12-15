@@ -4,6 +4,12 @@
 
 [Lean theorem](lean/MathProofs/EvenCycleStrongClique/Main.lean) · [Proof map](lean/docs/even-cycle-strong-clique.md) · [Paper](preprints/even-cycle-strong-clique/paper.pdf) · [TeX](preprints/even-cycle-strong-clique/paper.tex)
 
+## Merge verification, 15 December 2026
+
+Merge `e34f21c55a6d5cd6fd34fb9ea835333f1ccb707c` combines the previous verified head `35a33cafe2a08b678c3b55cd22982ad452b9853d` with master `324d25f28ac9f7a1459ec0a558a6fd69b65c8106` after PRs #149 and #167. I checked that [the import list](lean/Mathproofs.lean) and [the catalogue](CONTENTS.md) preserve both parents’ entries in order. Each new import occurs once, and all 24 local links in the combined additions resolve.
+
+The three Lean modules, their local dependency, the toolchain and package pins, the dossier, the TeX source and the PDF are unchanged from the previous verified head.
+
 ## Statement fidelity
 
 I checked the paper's definition and conjecture in Section 1. The statement concerns arbitrary $C_{2k}$-free graphs. The authors discuss sharpness starting at $2k-2$ immediately after the conjecture. This boundary is enough for a refutation even if the bound is read with that lower cutoff.
@@ -31,16 +37,16 @@ I constructed adjacency sets directly, checked maximum degree, tested that every
 
 ## Build and trust checks
 
-I started from the draft's head `d07694461fc06a40e417fdf09cc62a88ad5baa9c` and incorporated master `379cd50b7e949009bb884ae26d104fb4b3dbe52b` in `21dca323cd0fad5c22eafba6e02af62d20c58b4a`. All three original dossier checksums match. The historical standalone source and Lean 4.34.1 log remain unchanged. The fresh verification covers the integrated Lean modules at the repository pin.
+I started from the draft's head `d07694461fc06a40e417fdf09cc62a88ad5baa9c` and incorporated master `379cd50b7e949009bb884ae26d104fb4b3dbe52b` in `21dca323cd0fad5c22eafba6e02af62d20c58b4a`. All three original dossier checksums match. The historical standalone source and Lean 4.34.1 log remain unchanged. I exported the integrated Lean modules and build pins from the merge commit above into a fresh directory.
 
-* Lean 4.35.0 with Mathlib `56a005855ea17e0b0958f73ec801ae140b0a1679`. All nine dependency revisions matched the manifest. The scoped sources came from commit `0c2249118a67e5c96613fd8494499041d7c8780c`, with family tree `a21d7b0e3b1fdfd0dad146e80a4de8fa3d72e447`.
+* Lean 4.35.0 with Mathlib `56a005855ea17e0b0958f73ec801ae140b0a1679`. All nine dependency revisions matched the manifest. The Lean family still has tree ID `a21d7b0e3b1fdfd0dad146e80a4de8fa3d72e447`, identical to the original integration at `0c2249118a67e5c96613fd8494499041d7c8780c`.
 * I built `MathProofs.StrongCliqueMatching.Basic` and the three `MathProofs.EvenCycleStrongClique` modules from source into an empty output directory, with `-DwarningAsError=true` and only pinned package outputs available initially. No occurrences of `sorry`, `admit` or `native_decide` were found in the family, its local dependency or the dossier Lean file.
-* `Lean.collectAxioms` checked 119 family declarations, including 97 theorem entries, plus 92 declarations in the local dependency. The family and `#print axioms OneChordFamily.boundary_counterexample` use only `propext`, `Classical.choice` and `Quot.sound`.
-* A missing-module negative control was rejected. One-core `leanchecker --fresh -v MathProofs.EvenCycleStrongClique.Main` replayed the imported environment successfully. The local checks used the shared build lock and disk guard.
+* `Lean.collectAxioms` checked 119 family declarations, including 97 theorem entries, plus 92 declarations in the local dependency. All 211 declarations passed the allowlist. Each of the 11 `#print axioms` checks, including `OneChordFamily.boundary_counterexample`, reported exactly `propext`, `Classical.choice` and `Quot.sound`.
+* A missing-module negative control was rejected. One-core `leanchecker --fresh -v MathProofs.EvenCycleStrongClique.Main` replayed the imported environment successfully. I held the exclusive lock on `/tmp/dominic-lean-build.lock` throughout the build, audit, kernel replay, PDF runs and seven finite checks.
 
 ## Paper checks
 
-Two isolated runs of `pdftex -no-shell-escape -interaction=nonstopmode -halt-on-error paper.tex` produced byte-identical PDFs. I inspected the rendered pages and checked the committed files against those outputs.
+I ran `pdftex -no-shell-escape -interaction=nonstopmode -halt-on-error paper.tex` twice before and twice after kernel replay in a separate build directory. All four outputs had the same SHA-256. I used `cmp` to confirm that the rebuilt two-page PDF was byte-identical to both the merge copy and the previous verified PDF at `35a33cafe`.
 
 | File | SHA-256 |
 | --- | --- |
