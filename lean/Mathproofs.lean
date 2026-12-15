@@ -155,6 +155,7 @@ import MathProofs.PolyspacePoset.SourceCases
 import MathProofs.PolyspacePoset.DivideRecovery
 import MathProofs.PolyspacePoset.UniformDevice
 import MathProofs.PolyspacePoset.ScaleRecovery
+import MathProofs.PolyspacePoset.SignedBudget
 import MathProofs.PolyspacePoset.LeafDevice
 import MathProofs.PolyspacePoset.BranchBound
 

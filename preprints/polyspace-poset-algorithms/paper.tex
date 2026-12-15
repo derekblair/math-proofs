@@ -357,8 +357,9 @@ $n$. Multiply the final signed sum by $n!$ and divide by
 $2^{t+p}D^h$. The numerators are bounded in magnitude by
 $6^n2^n(n!)^2D^n$ even including the last multiplication. Since $D$
 divides $n!$, the bit length is polynomial. Stream the choices one at a
-time and use a depth-first recursion on midpoint ideals. The stack has
-logarithmic depth and no exponential table. This completes the proof.
+time and use a depth-first recursion on midpoint ideals. The midpoint
+recursion has logarithmic depth. At most $5n+1$ signed requests are
+pending at once, so neither stage needs an exponential table.
 
 \subhead{Scope}
 Lean proves both counts and the attained minimum on numbered orders.
@@ -368,9 +369,10 @@ including instruction generation. A finite controller constructs all
 three matchings, compares the four prices and computes the selected
 split. When A wins, the entire run meets the sharper bound. For the
 other branches, the volume proof uses distinct endpoint occurrences,
-$D=n!$ and fixed-width residues. Lean verifies singleton weights and
-exact recovery from the final word. The physical cost of generating
-the signed stream and traversing its intervals remains open.
+$D=n!$ and fixed-width residues. Lean verifies the signed stack bound
+and finite programs for generating children, evaluating singleton
+weights, combining words and recovering the count. The move bound for
+the interval traversal and its links to these programs remains open.
 
 \vfill\noindent{\smallrm [1] R. P. Stanley, {\fontsize{10}{11}\itshape Two poset polytopes},
 Discrete Comput. Geom. 1 (1986), 9--23, Corollary 4.2.}\par

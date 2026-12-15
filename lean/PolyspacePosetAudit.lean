@@ -1,7 +1,7 @@
 import MathProofs.PolyspacePoset.Headline
 import MathProofs.PolyspacePoset.Alternatives
 import MathProofs.PolyspacePoset.UniformDevice
-import MathProofs.PolyspacePoset.LeafDevice
+import MathProofs.PolyspacePoset.SignedBudget
 
 /-! Trust audit for the count and jump algorithms, including private and generated
 declarations. Run separately against the newly built modules. -/
@@ -32,7 +32,7 @@ open Lean
         used := used.insert a
   IO.println s!"{seen.size} modules, {entries} stored entries, {checked} declarations, {theorems} theorem entries"
   IO.println s!"Axiom union {used.toList.mergeSort (fun a b => a.toString < b.toString)}"
-  unless seen.size == 386 && theorems ≥ 2200 do throwError "incomplete audit"
+  unless seen.size == 406 && theorems ≥ 2269 do throwError "incomplete audit"
 
 #print axioms PolyspacePoset.midpoint_bijection
 #print axioms PolyspacePoset.tails_card
@@ -330,3 +330,26 @@ open Lean
 #print axioms PolyspacePoset.Store.Physical.Builder.Division.divide_printed
 #print axioms PolyspacePoset.Store.Physical.Builder.LeafRows.weight
 #print axioms PolyspacePoset.Store.Physical.Builder.singleton_device
+#print axioms PolyspacePoset.Store.Physical.Builder.Division.shift_left
+#print axioms PolyspacePoset.Store.Physical.Builder.Division.multiply_add
+#print axioms PolyspacePoset.Store.Physical.Builder.Division.join_prog
+#print axioms PolyspacePoset.Store.Physical.Builder.Division.join_bits
+#print axioms PolyspacePoset.Store.Physical.Builder.Division.join_marked
+#print axioms PolyspacePoset.Store.Physical.Builder.Division.word_join_marked
+#print axioms PolyspacePoset.Store.Physical.Builder.Division.product_marked
+#print axioms PolyspacePoset.Store.Physical.Builder.Division.sum_marked
+#print axioms PolyspacePoset.Store.Physical.Builder.Division.delimit_run
+#print axioms PolyspacePoset.Store.Physical.Builder.Division.read_residue
+#print axioms PolyspacePoset.Store.Physical.Builder.Signed.safe_child
+#print axioms PolyspacePoset.Store.Physical.Builder.Signed.calls_eq
+#print axioms PolyspacePoset.Store.Physical.Builder.signed_device
+#print axioms PolyspacePoset.Store.Physical.Builder.opening_device
+#print axioms PolyspacePoset.Store.Physical.Builder.Stacked.step
+#print axioms PolyspacePoset.Store.Physical.Builder.Stacked.space
+#print axioms PolyspacePoset.Store.Physical.Builder.Signed.collect
+#print axioms PolyspacePoset.Store.Physical.Builder.Signed.expand
+#print axioms PolyspacePoset.Store.Physical.Builder.deposit_device
+#print axioms PolyspacePoset.Store.Physical.Builder.visit_charge
+#print axioms PolyspacePoset.Store.Physical.Builder.visit_value
+#print axioms PolyspacePoset.Store.Physical.Builder.visits_complete
+#print axioms PolyspacePoset.Store.Physical.Builder.signed_budget
