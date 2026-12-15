@@ -1,0 +1,24 @@
+Command: ./check_all_k12_ci
+k=7, i=4 (C(k,i)=35, deg=9): ENTIRE family has certified common interlacer? YES
+k=8, i=4 (C(k,i)=70, deg=11): ENTIRE family has certified common interlacer? YES
+k=8, i=5 (C(k,i)=56, deg=10): ENTIRE family has certified common interlacer? YES
+k=9, i=4 (C(k,i)=126, deg=13): ENTIRE family has certified common interlacer? YES
+k=9, i=5 (C(k,i)=126, deg=12): ENTIRE family has certified common interlacer? YES
+k=9, i=6 (C(k,i)=84, deg=11): ENTIRE family has certified common interlacer? YES
+k=10, i=4 (C(k,i)=210, deg=15): ENTIRE family has certified common interlacer? YES
+k=10, i=5 (C(k,i)=252, deg=14): ENTIRE family has certified common interlacer? YES
+k=10, i=6 (C(k,i)=210, deg=13): ENTIRE family has certified common interlacer? YES
+k=10, i=7 (C(k,i)=120, deg=12): ENTIRE family has certified common interlacer? YES
+k=11, i=4 (C(k,i)=330, deg=17): ENTIRE family has certified common interlacer? YES
+k=11, i=5 (C(k,i)=462, deg=16): ENTIRE family has certified common interlacer? YES
+k=11, i=6 (C(k,i)=462, deg=15): ENTIRE family has certified common interlacer? YES
+k=11, i=7 (C(k,i)=330, deg=14): ENTIRE family has certified common interlacer? YES
+k=11, i=8 (C(k,i)=165, deg=13): ENTIRE family has certified common interlacer? YES
+k=12, i=4 (C(k,i)=495, deg=19): ENTIRE family has certified common interlacer? YES
+k=12, i=5 (C(k,i)=792, deg=18): ENTIRE family has certified common interlacer? YES
+k=12, i=6 (C(k,i)=924, deg=17): ENTIRE family has certified common interlacer? YES
+k=12, i=7 (C(k,i)=792, deg=16): ENTIRE family has certified common interlacer? YES
+k=12, i=8 (C(k,i)=495, deg=15): ENTIRE family has certified common interlacer? YES
+k=12, i=9 (C(k,i)=220, deg=14): ENTIRE family has certified common interlacer? YES
+Exit status: 0
+Wall time seconds: 27.880066
