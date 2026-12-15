@@ -1,0 +1,7 @@
+Python stdout:
+Canonical synthetic tuples: 625
+Adaptive fresh-cell check and exact key-domain control passed.
+
+Lean 4.27.0:
+'CrossConfirm.payloadArithmetic' does not depend on any axioms
+'CrossConfirm.idealTwoOfFour' does not depend on any axioms
