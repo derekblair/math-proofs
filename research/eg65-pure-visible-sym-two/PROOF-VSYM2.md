@@ -1,0 +1,3 @@
+# Pure order-65 no-clean residual: two more line profiles excluded
+The full necessary rosters for (4,20,2,0) and (6,17,2,1) each have 25 signatures. Exact typed visible-edge and ordinary completion, including first-use symmetry as explained in PROOF-VISIBLE-SYM.md, excludes each signature. Two variants of the literal forbidden-path rules have identical full deterministic output, except elapsed time. No cap, candidate, or complete ordinary skeleton is reported. Replay with the two Node programs on each index pair in VSYM2.roster and audit-vsym2.py.
+This excludes these two profiles only; fifteen of the eighteen pure residual profiles have now been excluded in total. No Lean claim, no full order-65 exclusion, and no conclusion on the general Erdős–Gyárfás conjecture.

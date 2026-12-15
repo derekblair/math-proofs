@@ -1,0 +1,9 @@
+# Extracting the 13-label initial opposite-hex arrangement
+
+Replay `lean InitialHexLabels.lean` with Lean 4.27.0. This contains the previous ordinary `FacialRules` helper source but not the native atlas.
+
+`ChartGates.initial_hex_labels` assumes three actual six-vertex facial-ring lists, oriented around their shared center vertex: center [o,a,c4,c5,c6,b], first neighbor [o,b,l1,l2,l3,d], second neighbor [o,e,r1,r2,r3,a]. It requires the old actual `FacialRules`, a symmetric adjacency relation, and ambient degree at most three. It does not assume d=e, any 13-label embedding, or other disjointness.
+
+The proof uses the proper common-vertex condition to exclude d=a and e=b, so if d≠e there are four distinct neighbors a,b,d,e of o. This derives d=e. Proper incidence then fixes the three pairwise overlaps to {o,b}, {o,a}, {o,d}; Nodup of the actual rings excludes reuse within a face. A 13-vertex Nodup list gives a turning-index label map injective on all used numeric labels, maps the numeric base to the actual ordered triple exactly and identifies the three flank endpoints. The standard axioms are [propext, Classical.choice, Quot.sound].
+
+Written surface remainder: when the center and its four neighboring hexagonal faces have been identified across the two opposite corners of a cellular embedding, take the five simple facial cycles in their indicated orientations. Distinctness of adjacent faces, proper pairwise incidence, cyclic wedge uniqueness, two uses of each edge, and host cubicity must be established from the surface hypotheses. Then the list presentations have the stated known neighboring endpoints; equality of the two previously unspecified third neighbors and the entire numeric chart are now Lean conclusions. This module does not formalize arbitrary rotation/reversal invariance of the host lists or the geometry of cellular embeddings.

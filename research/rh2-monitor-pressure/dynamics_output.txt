@@ -1,0 +1,15 @@
+A: MD/NPG (unregularized + KL-regularized) closed form and stepwise T1: checked
+B1: first-order formula verified symbolically (exact in lam, no r-dependence)
+B2 one step eta=0.01: pi_u unpenalized in [0.05006078281348789394465967634117343420399090380185349861, 0.05006078281348789394465967634117343420399090380185475147]  penalized in [0.05004289220521229228031756038180548880419172284974891656, 0.05004289220521229228031756038180548880419172284975025294]
+   first-order prediction Delta/eta-step: -0.0017875000000000002
+B3: penalized-minus-unpenalized pi_u negative for steps 1..1234 (count 1234); first positive at step 1235; min diff -9.333e-02; at T: u0=0.4994 u1=0.9989
+   step 1: unpen 0.05006  pen 0.05004
+   step 10: unpen 0.05061  pen 0.05043
+   step 100: unpen 0.05680  pen 0.05466
+   step 1000: unpen 0.30187  pen 0.20957
+   step 3000: unpen 0.48099  pen 0.95344
+   step 10000: unpen 0.49610  pen 0.99199
+   step 30000: unpen 0.49883  pen 0.99765
+   step 60000: unpen 0.49943  pen 0.99886
+B4 KL-reg vanilla PG (beta=0.1): min diff -7.856e-02 at step 1023; final diff 4.9432e-01
+ALL OK
