@@ -15,6 +15,9 @@ open Lean
 #check TomarPencil.exclude_of_classified
 #check TomarPencil.exclude_of_cliques
 #check TomarPencil.exclude_of_branches
+#check TomarPencil.mixedPlacement
+#check TomarPencil.exclude_of_uniform
+#check TomarPencil.exclude_of_seven
 #print axioms TomarPencil.named
 #print axioms TomarPencil.label_census
 #print axioms TomarPencil.eight_census
@@ -96,6 +99,43 @@ open Lean
 #print axioms TomarPencil.TD.Skeleton.Clique.five
 #print axioms TomarPencil.cliques_of_branches
 #print axioms TomarPencil.exclude_of_branches
+
+#print axioms TomarPencil.Mixed.LatinMap.standardize
+#print axioms TomarPencil.Mixed.reordered
+#print axioms TomarPencil.Mixed.diagonal_of
+#print axioms TomarPencil.Mixed.track_ext
+#print axioms TomarPencil.TD.Skeleton.Selection.Corner.same_class
+#print axioms TomarPencil.TD.Skeleton.Selection.Cohort.anywhere
+#print axioms TomarPencil.TD.Skeleton.Selection.opposite_strip
+#print axioms TomarPencil.TD.Skeleton.Selection.pairing
+#print axioms TomarPencil.TD.Skeleton.Selection.Names.route
+#print axioms TomarPencil.TD.Skeleton.Selection.Names.pair_track
+#print axioms TomarPencil.TD.Skeleton.Selection.Pairing.assignment
+#print axioms TomarPencil.TD.Skeleton.Selection.Pairing.unique
+#print axioms TomarPencil.TD.Skeleton.Selection.Pairing.remaining_pair
+#print axioms TomarPencil.TD.Skeleton.Selection.Pairing.tile_exists
+#print axioms TomarPencil.TD.Skeleton.Selection.Pairing.first_tests
+#print axioms TomarPencil.TD.Skeleton.Selection.Pairing.second_tests
+#print axioms TomarPencil.TD.Skeleton.Selection.Band.distinct
+#print axioms TomarPencil.TD.Skeleton.Selection.Pairing.bands
+#print axioms TomarPencil.TD.Skeleton.Selection.Pairing.diagonal
+#print axioms TomarPencil.TD.Skeleton.Selection.Pairing.separate_at
+#print axioms TomarPencil.TD.Skeleton.Selection.Pairing.place_line
+#print axioms TomarPencil.TD.Skeleton.Selection.Pairing.chart
+#print axioms TomarPencil.mixedPlacement
+#print axioms TomarPencil.cliques_of_uniform
+#print axioms TomarPencil.exclude_of_uniform
+#print axioms TomarPencil.TD.Skeleton.Separate.bound_overlap
+#print axioms TomarPencil.TD.Skeleton.Separate.recognize
+#print axioms TomarPencil.TD.Skeleton.Separate.fan_degrees
+#print axioms TomarPencil.TD.Skeleton.two_away
+#print axioms TomarPencil.TD.Skeleton.Separate.forced
+#print axioms TomarPencil.TD.Skeleton.five_split
+#print axioms TomarPencil.TD.Skeleton.Separate.fill_eq
+#print axioms TomarPencil.TD.Skeleton.Clique.seven
+#print axioms TomarPencil.TD.Skeleton.Seven.clique
+#print axioms TomarPencil.uniform_iff_seven
+#print axioms TomarPencil.exclude_of_seven
 
 #eval show CoreM Unit from do
   let env ← getEnv

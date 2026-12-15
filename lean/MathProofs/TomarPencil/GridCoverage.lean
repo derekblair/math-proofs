@@ -1,4 +1,5 @@
-import MathProofs.TomarPencil.SpreadBranches
+import MathProofs.TomarPencil.ChartAssembly
+import MathProofs.TomarPencil.UniformSeven
 import MathProofs.TomarPencil.Family0
 import MathProofs.TomarPencil.Family1
 import MathProofs.TomarPencil.Family2
@@ -53,5 +54,12 @@ theorem exclude_of_cliques (h : CliqueCases P L) : IsEmpty (Pencil A) :=
 
 theorem exclude_of_branches (place : MixedPlacement P L) (uniform : UniformCases P L) :
     IsEmpty (Pencil A) := exclude_of_cliques (cliques_of_branches place uniform)
+
+/-- With the mixed chart constructed, only the uniform rejection remains. -/
+theorem exclude_of_uniform (uniform : UniformCases P L) : IsEmpty (Pencil A) :=
+  exclude_of_cliques (cliques_of_uniform uniform)
+
+theorem exclude_of_seven (h : UniformSeven P L) : IsEmpty (Pencil A) :=
+  exclude_of_uniform (uniform_iff_seven.mpr h)
 
 end TomarPencil
