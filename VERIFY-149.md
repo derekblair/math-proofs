@@ -1,6 +1,6 @@
 # PR #149 verification
 
-**Lean verification passed. Paper update pending.** The unrestricted eight-cut theorem and its corollaries built from source with Lean 4.35.0. The kernel replay checked 269 modules. The audit of 21,291 declarations found only `propext`, `Classical.choice` and `Quot.sound`. The paper and PDF currently on the branch are the earlier order-twelve version. The revised paper is awaiting typesetting.
+**PASS for the unrestricted eight-cut theorem and for all cuts of size at most eight between two complementary cycles.** Lean 4.35.0 built all 269 scoped modules with warnings as errors and replayed them in the kernel on one core. The audit found only `propext`, `Classical.choice` and `Quot.sound` across 21,291 declarations. The 13-page paper was reproduced byte for byte. This verdict uses the local verification and paper checks.
 
 This [draft PR](https://github.com/derekblair/math-proofs/pull/149) proves the eight-cut theorem for **arbitrary shore orders**. [Part V](#part-v--eight-cut-theorem-for-arbitrary-shores) gives the argument and the remaining scope. Parts I–IV record the baseline and independent results for special cases.
 
@@ -66,7 +66,7 @@ The two certificate columns sum to 311,279 and 4,182,205, respectively. Adding t
 
 ## Part V · Eight-cut theorem for arbitrary shores
 
-This stage started from `3f0558d3e3c3c5d3095da8f1cf006fecb221c745`. The branch incorporates master through `0ed875e0c1b436de2e45bfc1cbfd3cdf2660da78` with both sets of catalog entries and imports. The research scripts were treated solely as data. The revised manuscript describes the new argument in Sections 6.4 and 6.5.
+This stage started from `3f0558d3e3c3c5d3095da8f1cf006fecb221c745`. The branch incorporates master through `0ed875e0c1b436de2e45bfc1cbfd3cdf2660da78` with both sets of catalog entries and imports. The research scripts were treated solely as data. The paper describes the new argument in Sections 6.4 and 6.5.
 
 **Exact claim.** In the setting of Part II with exactly eight cut edges, [`Sheehan.eightCut_twoCycle_headline`](lean/MathProofs/Sheehan/Main.lean) gives a Hamilton cycle different from `R` using exactly two, exactly four or all eight of those edges. The endpoints of different cut edges may coincide. There is no restriction on shore size, no matching hypothesis, and no assumption about six-crossing cycles, solver output or certificate validity.
 
@@ -107,7 +107,7 @@ Further claims outside this audit include the lift for arbitrary quartic skeleto
 
 ## Reproduction and observed results
 
-The fresh build began from an archive of `a48072c2a9f99a71fcc408cf0cd25912a43ecd96`. The editor identified two extra argument lists in `Main.lean`. With 24 modules built and before compiling `Main.lean`, I updated that file from a second clean archive at `4a0ce0b903748ec51203c8d2a686032137906b17`. A recursive comparison confirmed identical input trees. The SHA-256 recorded as each module compiled matches the corresponding source in the second archive. Every module was built from source in this run. The commands below reproduce it directly from the corrected commit. All scoped Lean sources, including the audit, are identical on the branch containing this receipt. The nine existing dependency checkouts matched the revisions in `lean/lake-manifest.json` and had no tracked changes. The build reused the pinned toolchain and dependency libraries. Its only project output path started empty.
+The fresh build began from an archive of `a48072c2a9f99a71fcc408cf0cd25912a43ecd96`. The editor identified two extra argument lists in `Main.lean`. With 24 modules built and before compiling `Main.lean`, I updated that file from a second clean archive at `4a0ce0b903748ec51203c8d2a686032137906b17`. A recursive comparison confirmed identical input trees. The SHA-256 recorded as each module compiled matches the corresponding source in the second archive. Every module was built from source in this run. The commands below reproduce it directly from the corrected commit. All scoped Lean sources, including the audit, are identical on the branch containing this receipt. The [paper](preprints/sheehan-hamilton-switching-cuts/paper.pdf) and [source](preprints/sheehan-hamilton-switching-cuts/paper.tex) are from `2218fbb6883abf1f84bf5691240fc23ad8e31bfe`. The nine existing dependency checkouts matched the revisions in `lean/lake-manifest.json` and had no tracked changes. The build reused the pinned toolchain and dependency libraries. Its only project output path started empty.
 
 ```text
 mathlib 56a005855ea17e0b0958f73ec801ae140b0a1679
@@ -182,7 +182,6 @@ guard_disk
 printf '%s\n' "${modules[@]}" | sort > "$S/expected"
 awk '/^replaying / { print $2 }' "$S/replay.log" | sort > "$S/actual"
 diff -u "$S/expected" "$S/actual"
-flock -u 9
 ```
 
 The archive, extraction, dependency and version checks exited 0. All 269 scoped library modules (133,340 source lines) built with warnings as errors. This local run covers the Sheehan family and its three companion modules. The intentionally missing module returned 1 with the expected diagnostic. The full replay exited 0 in 7219.60 seconds. Its verbose module list agreed exactly with the build list.
@@ -815,4 +814,61 @@ Mathproofs.Combinatorics.SheehanOddGuardModule 7
 Mathproofs.Combinatorics.SheehanBothFixedMatchings 25
 Mathproofs.Combinatorics.SheehanFixtureConnectivity 23
 MODULES=269 DECLARATIONS=21291 NONSTANDARD=0
+```
+
+### Scope, integrity and paper checks
+
+```bash
+if rg -nw 'sorry|admit|native_decide' lean/MathProofs/Sheehan \
+  lean/MathProofs/Sheehan.lean lean/Mathproofs/Combinatorics/Sheehan*.lean lean/SheehanAudit.lean; then
+  exit 1
+else
+  test "$?" -eq 1
+fi
+git_no_hooks diff --quiet 7d980fd74 HEAD -- research/reports/2026-11-29-sheehan-three-cut \
+  research/reports/sheehan-bicirc-switch-radius research/reports/sheehan-six-cut \
+  lean/Mathproofs/Combinatorics/{SheehanOddGuardModule,SheehanBothFixedMatchings}.lean
+git_no_hooks diff --quiet 4a0ce0b903748ec51203c8d2a686032137906b17 HEAD -- lean/MathProofs/Sheehan lean/MathProofs/Sheehan.lean lean/SheehanAudit.lean 'lean/Mathproofs/Combinatorics/Sheehan*.lean' lean/lean-toolchain lean/lakefile.lean lean/lake-manifest.json
+git_no_hooks diff --quiet 2218fbb6883abf1f84bf5691240fc23ad8e31bfe HEAD -- preprints/sheehan-hamilton-switching-cuts/paper.{tex,pdf}
+git_no_hooks diff --check 0ed875e0c1b436de2e45bfc1cbfd3cdf2660da78 HEAD -- lean CONTENTS.md preprints/sheehan-hamilton-switching-cuts VERIFY-149.md
+```
+
+The token scan returned 1 (no matches), including comments. The original dossier and two original modules were byte-for-byte unchanged (diff exit 0). Scoped whitespace checks returned 0. The full branch comparison returned 2 from whitespace in 33 inherited research files, all in the unchanged paths above.
+
+I compiled the document in an isolated directory that initially contained only a copy of the source. The locally installed image ID was `sha256:67fe0ccc0ff2305d6fcb3652977d377b901bb7bd96904b6765835935574992e1`.
+
+```bash
+P=preprints/sheehan-hamilton-switching-cuts
+mkdir "$S/tex"
+cp "$P/paper.tex" "$S/tex/"
+guard_disk
+docker run --rm --pull=never --network none --cap-drop ALL --security-opt=no-new-privileges \
+  -e SOURCE_DATE_EPOCH=1797206400 -e FORCE_SOURCE_DATE=1 \
+  -v "$(realpath "$S/tex"):/work" -w /work --entrypoint /bin/sh \
+  alexgshaw/overfull-hbox:20251031 -ec \
+  'for i in 1 2 3; do pdflatex -no-shell-escape -halt-on-error -interaction=nonstopmode paper.tex > "pass$i.log"; done'
+cmp "$S/tex/paper.pdf" "$P/paper.pdf"
+pdfinfo "$P/paper.pdf"
+pdffonts "$P/paper.pdf"
+pdftotext -layout "$P/paper.pdf" "$S/tex/paper.txt"
+pdftoppm -scale-to 700 -png "$P/paper.pdf" "$S/tex/last"
+sha256sum "$P/paper.tex" "$P/paper.pdf"
+python3 - "$P/paper.tex" > "$S/PaperNames.lean" <<'PY'
+import re, sys
+print('import MathProofs.Sheehan')
+for mod in ['SheehanBothFixedMatchings', 'SheehanFixtureConnectivity', 'SheehanOddGuardModule']:
+    print('import Mathproofs.Combinatorics.' + mod)
+for name in sorted(set(x.replace(r'\_', '_') for x in re.findall(r'\\lean\{([^}]+)\}', open(sys.argv[1]).read()))):
+    print('#check ' + name)
+PY
+guard_disk
+"$bin/lean" --trust=0 -DwarningAsError=true "$S/PaperNames.lean"
+flock -u 9
+```
+
+I built the PDF twice in separate directories with three successful passes in each. Comparison, metadata, text extraction, rasterization and hash checks exited 0. Both results matched the checked-in PDF. The 13 pages use 18 embedded Type 1 fonts. The final pass reported 12 underfull boxes, no overfull boxes and no unresolved references. Lean checked all 164 distinct names from 173 references in the paper with exit 0.
+
+```text
+3820ae71232f9e73e6e53ef1c29bd49ae4572c73675087496ae23a88cec7c33e  preprints/sheehan-hamilton-switching-cuts/paper.tex
+3f10d64869eec70fc5bfe9c9896f390c28804e7d40b817dbf8d32b9e12d67010  preprints/sheehan-hamilton-switching-cuts/paper.pdf
 ```
