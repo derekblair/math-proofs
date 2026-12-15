@@ -1,3 +1,4 @@
+import MathProofs.C6Sharp.Charts
 import MathProofs.C6Sharp.Incidence
 
 /-! Exterior contact masks, their possible ports and exclusions from six-cycles. -/
