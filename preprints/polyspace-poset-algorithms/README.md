@@ -1,14 +1,14 @@
 # Counting linear extensions and minimizing jumps
 
-[Paper](paper.pdf) · [LaTeX](paper.tex) · [Lean theorem](../../lean/MathProofs/PolyspacePoset/Headline.lean) · [Verification](../../VERIFY-176.md) · [Research reports](../../research/reports/2026-11-29-polyspace-poset-algorithms/)
+[Paper](paper.pdf) · [LaTeX](paper.tex) · [Lean theorem](../../lean/MathProofs/PolyspacePoset/Chosen.lean) · [Verification](../../VERIFY-176.md) · [Research reports](../../research/reports/2026-11-29-polyspace-poset-algorithms/)
 
 For a finite labelled poset the paper gives deterministic polynomial-space algorithms for the full jump histogram and minimum jump number in $O^*(2.4889^n)$ bit time, and for the number of extensions alone in $O^*(2.47144^n)$ bit time.
 
-For a strict order matrix on numbered vertices, `PolyspacePoset.Machine.headline` proves the count, attainment and optimality of the reported minimum, polynomial live space and the stated time bound under explicit indexed charges. Counts use power-of-two residues. The proof checks Pascal rows, descending products, record encodings, bit-serial addition and multiplication. Relating every charged operation to a bit-level execution remains open.
+For strict comparison matrices, [Volume.numbered_results](../../lean/MathProofs/PolyspacePoset/Chosen.lean) gives the same count from both evaluators. The jump result is attained and optimal. [Serial.serial_count](../../lean/MathProofs/PolyspacePoset/BitBound.lean) verifies a serial traversal on lists and proves that its allocation trace fits an arena of polynomial capacity. For arbitrary lists, `PolyspacePoset.count_and_jumps` verifies every histogram bin.
 
-For arbitrary labelled lists, `PolyspacePoset.count_and_jumps` verifies every histogram bin. Its separate bank-based evaluation uses at most $5(n+1)^8(2.4889)^n$ subset candidates.
+The faster evaluator has a [discrete volume proof](../../lean/MathProofs/PolyspacePoset/VolumeIdentity.lean). The proof counts permutations with a distinct auxiliary label for each endpoint occurrence, then cancels signed terms by exchanging the two labels of each residual pair. Lean proves exact integer scaling, all four prices, their joint selection, and equality with the count. It checks the borrow tests used for price comparisons and the final restoring division, including zero remainder.
 
-For the faster counter Lean verifies the signed choices, strict gates, weighted midpoint recursion, frame and magnitude bounds, and the independence of the two nested residual selections. Recovery still assumes the volume identity. The four prices have a verified numerical combination. Their derivation for the full evaluators remains open.
+**Scope of the resource theorems.** The exponential rates and polynomial space bounds in Lean apply to the specified allocation traces, slots, stream frames and separately charged arithmetic. A full bit-level execution proof for both algorithms remains open. The [verification report](../../VERIFY-176.md#remaining-obligations) identifies the remaining steps.
 
 ## Reproduction
 

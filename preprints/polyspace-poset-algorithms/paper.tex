@@ -361,13 +361,14 @@ time and use a depth-first recursion on midpoint ideals. The stack has
 logarithmic depth and no exponential table. This completes the proof.
 
 \subhead{Scope}
-For numbered orders Lean proves the count, an attained minimum and
-the time and space bounds in an indexed model with fixed charges for
-table, mask and control operations. Bit-serial adders and multipliers
-are checked separately. A complete simulation of all charges by bit
-operations remains open. For plain counting Lean verifies the signed
-midpoint computation. Its recovery theorem assumes the volume identity.
-The four evaluator costs still require a joint proof.
+Lean proves the count and the attained minimum on numbered orders.
+It verifies the serial allocation trace, the four prices and the choice
+of evaluator. A permutation proof gives the volume identity. Assign a
+distinct residual label to each factor occurrence. Each prefix requires
+its new core label to be last among $|S|+c(S)$ labels, giving the stated
+reciprocal. Swapping each residual pair cancels the forbidden orders.
+The time and space proofs use indexed charges and stream frames.
+A full simulation of these charges by bit operations remains open.
 
 \vfill\noindent{\smallrm [1] R. P. Stanley, {\fontsize{10}{11}\itshape Two poset polytopes},
 Discrete Comput. Geom. 1 (1986), 9--23, Corollary 4.2.}\par
