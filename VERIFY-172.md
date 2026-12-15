@@ -1,6 +1,19 @@
 # Verification of PR #172
 
-**PARTIAL pending the fresh kernel build.** The new source supplies candidate proofs of all four `Census` inputs and states `CubicGraceful.through20` without census hypotheses. All four candidate lists reach their target weights. The full build and axiom audit must complete before these can be counted as discharged. The build uses master through `41d9053bd0b1a5dca540707d52b6e35f491cf440`.
+**PARTIAL.** The fresh build and axiom audit have discharged `Census 14 509 19491385914000`. The draft supplies candidates for the other three inputs and states `CubicGraceful.through20` without census hypotheses. The complete checks at orders 16, 18 and 20 and the final import probe are pending. The build uses master through `41d9053bd0b1a5dca540707d52b6e35f491cf440`.
+
+## Current formalization
+
+The Lean sources at `9c6caa7ec885c029be6b4ee3e03db747ac266d08` use Lean 4.35.0 and the pinned dependencies. The fresh build uses `--trust=0 -DwarningAsError=true` and a new output directory. The order-14 check compiled all 509 connected and 31 disconnected entries and established the exact labeled count. The separate probe reported
+
+```text
+CubicGraceful.census14 : CubicGraceful.Census 14 509 19491385914000
+'CubicGraceful.census14' depends on axioms: [propext, Classical.choice, Quot.sound]
+```
+
+I regenerated all 151 certificate files from the compressed code stream. All files matched byte for byte. A case-insensitive scan of the 170 modules in the new family and the nine original dossier files found zero matches for `sorry`, `admit`, `native_decide`, `axiom`, `unsafe` or `opaque`.
+
+The [seven-page paper](preprints/cubic-graceful/paper.pdf) describes the finite proof and the [proof map](lean/docs/cubic-graceful.md) links the modules. I ran three offline passes twice, inspected the rendered pages and confirmed that the independent PDFs were identical. The final passes had no warnings or box issues. The TeX SHA-256 is `d344df5e615e9141faebc1febd0622dbc705e400f46999df490fb5fb0cce742a`. The PDF SHA-256 is `2682e0864a75baad3e50b63e9331bbdc2be2d876ea9a994453f6ee05a85eccb2`.
 
 ## Candidate census checks
 
@@ -15,7 +28,7 @@ The degree bound, individualization argument, decoder isomorphisms and represent
 
 ## Earlier verification at `a88e60d3d`
 
-The following records the earlier verdict and its evidence before the census formalization.
+The following is a historical record from before formalization of the four censuses. Its references to the earlier five-page PDF and earlier source hashes correspond to that revision.
 
 **PARTIAL for end-to-end Lean verification.** The full through-20 claim passed the independent computational check. Lean proves the statement unconditionally through order 12. The four inputs at orders 14, 16, 18 and 20 remain external computations. The [five-page paper](preprints/cubic-graceful/paper.pdf) and [proof map](lean/docs/cubic-graceful.md) make this distinction explicit.
 

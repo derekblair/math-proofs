@@ -21,7 +21,7 @@
 \begin{center}
 {\LARGE\bfseries Graceful labelings of connected cubic graphs\\[4pt] through 20 vertices\par}
 \vspace{8pt}
-{\small Math Proofs project \enspace$\cdot$\enspace 14 December 2026}
+{\small Math Proofs project \enspace$\cdot$\enspace 15 December 2026}
 \end{center}
 \begin{abstract}
 We give a computational verification for all 556,471 isomorphism classes
@@ -29,9 +29,8 @@ of connected simple cubic graphs with at most 20 vertices. A single integer
 per graph records one edge of each required difference. To check
 completeness we count labeled graphs independently by a degree recurrence
 and by summing orbit sizes. The two counts agree at every order.
-A separate Lean proof covers all orders through 12 and establishes the
-general decoding and coverage theorems. The census calculations for the
-four higher even orders are external to Lean.
+We give a second proof in Lean using direct enumeration through order
+twelve and orbit certificates for the four larger even orders.
 \end{abstract}
 
 \section{Statement and counts}
@@ -231,32 +230,126 @@ The predicate \code{Census} requires decoded
 representatives, their graph properties, distinct isomorphism classes,
 the sum of orbit sizes and the independent labeled count.
 
-\paragraph{An unconditional proof through order twelve.}
-We also use a separate generation in Lean. Choose the lexicographically
-greatest adjacency matrix in row order under all vertex permutations.
-Suppose $i<j<k$ and the columns $j,k$ agree in every row before $i$.
-If $i$ is adjacent to $k$ and misses $j$, swapping $j$ and $k$ improves
-the matrix at position $(i,j)$ while preserving all earlier entries.
-This contradicts maximality.
+\paragraph{Direct enumeration through order twelve.}
+Choose the greatest adjacency matrix in lexicographic row order under
+vertex permutations. Suppose $i<j<k$ and columns $j,k$ agree in every row
+before $i$. If $i$ is adjacent to $k$ and misses $j$, swapping $j,k$
+improves entry $(i,j)$ while preserving all earlier entries, a contradiction.
 
-The generator uses earlier rows to fix the part of row $i$ below
-the diagonal. It tries each subset of later vertices needed to bring
-the degree to three and enforces the column rule just proved.
-A proper nonempty prefix with no edge to its complement is discarded
-by connectivity. Induction on the processed rows proves that some
-ordering of every target graph survives. Different orderings of the
-same graph can survive. At orders $4,6,8,10,12$ the numbers of final
-tables are $1,3,24,250,2999$. For each table the kernel checks an
-injective bounded labeling realizing every required difference. The
-degree sum gives exactly $3n/2$ edges, so coverage implies uniqueness.
-At order twelve the kernel also checks that all 102 five-row prefixes
-are included in the partition into 27 batches.
+The generator uses earlier rows to fix the part of row $i$ below the
+diagonal. It tries each subset of later vertices needed for degree three
+and enforces the column rule. Connectivity rules out a proper nonempty
+prefix with no edge to its complement. Induction on the processed rows
+proves that some ordering of every target graph survives. The numbers
+of surviving tables at orders $4,6,8,10,12$ are $1,3,24,250,2999$,
+including repeated classes. At order twelve the kernel checks the
+partition of all 102 five-row prefixes into 27 batches. It checks
+a graceful labeling for each completed table.
 
-\paragraph{Remaining formal inputs.}
-The kernel verifies \code{through12} without any census assumptions.
-For the larger bound, \code{through20\_of\_censuses} takes the
-census results at orders 14, 16, 18 and 20 as hypotheses. The computations
-establishing these four inputs run outside Lean.
+\paragraph{Checking the four larger orders.}
+The kernel checks the three distinct neighbors at each vertex, reciprocity
+and absence of loops. In a connected row each vertex after the first has
+an earlier neighbor. The row assigns an actual edge to each difference
+and the two labels must agree with the decoder. The degree sum makes
+this list exhaustive. In a disconnected row we instead verify a nonempty
+proper initial segment with no edge leaving it.
+
+\newpage
+\section*{An orbit certificate for the kernel}
+
+For adjacency matrix $A$, start each vertex with the corresponding
+diagonal entry of $(2I+A)^d$. We take $d=7,9,10,12$ at orders
+$14,16,18,20$, respectively. To evaluate all columns at once, start vertex $i$
+at $B^i$ with $B=5^d+1$. Each update doubles the vertex value and
+adds the three neighboring values. After $s$ steps the coefficient of
+each power of $B$ is bounded by $5^s$ for $0\le s\le d$. Hence there
+are no carries, and extracting digit $i$ at vertex $i$ returns its
+diagonal entry. This is an isomorphism invariant of the rooted graph.
+
+A refinement round replaces the current color $c(x)$ by
+\[
+ H_c(x)=\left(239c(x)+\sum_{y\sim x}c(y)+3\right)^2
+             \bmod (2^{31}-1).
+\]
+The graph invariant is the sum of cubes of the resulting colors, after
+one round for $n=14,16,18$ and two rounds for $n=20$. There is one
+additional rule for $n=20$. If the diagonal is constant, for each $r$
+start from the indicator of $r$, perform ten rounds and take the value
+at $r$. Use these twenty values in place of the constant diagonal
+before computing the invariant. An isomorphism carries marked vertices
+to marked vertices, so this rule also commutes with relabeling.
+
+The kernel checks that the invariants are strictly increasing within
+each list, including across batch boundaries. This proves pairwise
+nonisomorphism. A collision would prevent acceptance of the list.
+For example, using just one round on the diagonal at order twenty
+left eight colliding pairs. Two rounds separated seven pairs.
+The marked-vertex calculation distinguishes the last pair.
+
+\paragraph{Bounding automorphisms.}
+Follow a sequence of refinement rounds and vertex choices. At a choice
+of $r$, the color-preserving automorphisms send $r$ to at most as many
+vertices as there are in its color class. Those with the same image
+differ by an automorphism fixing $r$. Change only the color of $r$.
+The stabilizer still preserves the coloring. Each refinement preserves
+all automorphisms that preserved the preceding colors.
+
+Once colors are distinct the stabilizer is trivial. Thus the product
+$U$ of the chosen class sizes bounds $|\Aut(G)|$ from above. The
+kernel requires each weight $w$ to satisfy $wU\le n!$, so the orbit
+contains at least $w$ labeled graphs. The choices may be supplied by
+any search procedure. Even an overestimate of a class size can only
+weaken the resulting lower bound.
+
+\newpage
+\section*{Forcing equality}
+
+The kernel bounds all labeled cubic graphs by the degree recurrence of
+Section~3, this time choosing a vertex of \emph{minimum positive} degree.
+If this degree is one, there are three possible degrees for the neighbor.
+If it is two, all other positive degrees are two or three, giving three
+possible pairs. If it is three, there is only one profile. The chosen
+vertex remains in the residual graph as an isolate. Its neighborhood
+and that residual graph determine the original graph, giving the
+injection needed for the upper bound.
+
+Let $L_n$ be the sum of the weights of the connected rows, equal to the
+last column on page~1. Write $D_n$ for the sum of the disconnected
+weights and $U_n$ for the upper bound obtained by the recurrence.
+The table counts representatives separately for the two lists.
+{\small
+\setlength{\arraycolsep}{5pt}
+\[
+\renewcommand{\arraystretch}{1.14}
+\begin{array}{r|rr|r|r}
+ n&\text{Conn.}&\text{Disc.}&D_n&U_n\\ \hline
+ 14 &509&31&15\,245\,900\,670&19\,506\,631\,814\,670\\
+ 16 &4\,060&147&29\,683\,109\,280\,825&50\,262\,958\,713\,792\,825\\
+ 18 &41\,301&809&84\,114\,515\,340\,655\,800&187\,747\,837\,889\,699\,887\,800\\
+ 20 &510\,489&5\,855&335\,974\,271\,076\,054\,435\,825&
+ 976\,273\,961\,160\,363\,172\,131\,825
+\end{array}
+\]
+}
+Write $M_n$ for the actual orbit sum of the connected representatives.
+Their orbits are disjoint, and similarly for the disconnected list.
+Since connectivity is invariant under isomorphism,
+\[
+ L_n\le M_n\le C_n,\qquad D_n\le T_n-C_n,\qquad
+ L_n+D_n\le T_n\le U_n.
+\]
+In each row $L_n+D_n=U_n$. This forces $L_n=M_n=C_n$.
+The kernel can therefore infer coverage without trusting either a
+catalogue or the canonical form computation of Section~3.
+
+\paragraph{The theorem boundary.}
+The four propositions \code{census14}, \code{census16},
+\code{census18} and \code{census20} supply the finite cases above
+order twelve. For the longest list, a Lean term elaborator expands
+compact integers into candidate rows. Each row undergoes the same
+kernel checks. The theorem \code{CubicGraceful.through20} takes
+connectivity, cubicity and the bound on the cardinality of the finite
+vertex type. It makes no claim beyond twenty vertices.
 
 \begin{thebibliography}{3}\small
 \bibitem{BGM} G. Brinkmann, J. Goedgebeur and B. D. McKay,
