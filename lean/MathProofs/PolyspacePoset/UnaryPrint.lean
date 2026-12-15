@@ -45,7 +45,7 @@ theorem Makes.printIf (h : Makes W u) (hf : PrintsAt W f) (hg : PrintsAt W g) :
   refine ⟨_,pt.add ((Poly.const 1).add d),.seq p (.cond (positive b)
     (.seq (erase b) q) (.seq (erase b) r)),?_⟩
   intro x s z h
-  have e := erase_run (write s b (u x)) z b
+  have e := erase_run (W.tape x) (write s b (u x)) z b
   rw [read_now,overwrite,same s b 0 (h.2 b le_rfl)] at e
   have le := la x
   refine Runs.seq (k x s z h) ?_
@@ -62,12 +62,13 @@ abbrev IndexOf {X : Type} (k : X → ℕ) := Σ x, Fin (k x)
 
 def Scope.bind (W : Scope X) (b : ℕ) (k : X → ℕ) : Scope (IndexOf k) where
   size y := W.size y.1
+  tape y := W.tape y.1
   depth := b+1
   value y i := if i = b then some y.2.val else if i < W.depth then W.value y.1 i else none
 
 theorem binding {b : ℕ} (h : W.depth ≤ b) (k : X → ℕ) :
     Extends (W.bind b k) W Sigma.fst := by
-  refine ⟨h.trans (Nat.le_succ _),fun _ => rfl,?_⟩
+  refine ⟨h.trans (Nat.le_succ _),fun _ => rfl,fun _ => rfl,?_⟩
   intro y c s r
   refine ⟨?_,r.2⟩
   intro i hi v hv

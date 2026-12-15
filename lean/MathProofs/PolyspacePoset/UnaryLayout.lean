@@ -1,16 +1,19 @@
 import MathProofs.PolyspacePoset.StackCompiler
 
 /-! Unary arithmetic for constructing instruction addresses.
-Register zero is the dimension stack. The remaining registers
-are work stacks. The representation has no input-dependent
-control or addressable array in the physical device. -/
+Register zero is the dimension stack. Work stack zero holds the
+request, and positive register indices name unary work stacks. The representation
+has no input-dependent control or addressable array in the physical device. -/
 namespace PolyspacePoset.Store.Physical.Builder
 open Machine Serial
 
 abbrev Reg := ℕ → ℕ
 
-def layout (s : Reg) (z : Source) : File :=
-  ⟨dimension (s 0),[],fun i => dimension (s (i+1)),z⟩
+def bankAt (tape : Strip) (s : Reg) (i : ℕ) : Strip :=
+  if i = 0 then tape else dimension (s i)
+
+def layout (tape : Strip) (s : Reg) (z : Source) : File :=
+  ⟨dimension (s 0),[],bankAt tape s,z⟩
 
 def write (s : Reg) (i v : ℕ) : Reg := fun j => if j = i then v else s j
 
@@ -55,29 +58,35 @@ theorem dim_act (v : ℕ) (x : Delta) :
   cases x <;> cases v <;> simp [Delta.change,Delta.act,Edit.apply,dimension,List.replicate_succ]
 
 def step (f : ℕ → Delta) : Prog := .atom ⟨.dim,fun _ =>
-  { dim := (f 0).change, update := fun i => (f (i+1)).change }⟩
+  { dim := (f 0).change, update := fun i => if i = 0 then .keep else (f i).change }⟩
 
-theorem step_run {s t : Reg} {z : Source} {f : ℕ → Delta}
-    (h : ∀ i, (f i).act (s i) = t i) : Runs (step f) (layout s z) (layout t z) 1 := by
+theorem step_run {tape : Strip} {s t : Reg} {z : Source} {f : ℕ → Delta}
+    (h : ∀ i, (f i).act (s i) = t i) : Runs (step f) (layout tape s z) (layout tape t z) 1 := by
   apply Runs.one
-  simp only [Rule.act,Change.act,layout,dim_act,h]
+  have e : (fun i => Edit.apply (bankAt tape s i)
+      (if i = 0 then .keep else (f i).change)) = bankAt tape t := by
+    funext i
+    by_cases a : i = 0
+    · subst i; rfl
+    simp [a,bankAt,dim_act,h]
+  simp only [Rule.act,Change.act,layout,e,dim_act,h]
   rfl
 
 def positive : ℕ → Guard
   | 0 => ⟨.dim,Option.isSome⟩
-  | i+1 => ⟨.cell i,Option.isSome⟩
+  | i+1 => ⟨.cell (i+1),Option.isSome⟩
 
-theorem positive_eval (s : Reg) (z : Source) (i : ℕ) :
-    (positive i).eval (layout s z) = decide (0 < s i) := by
+theorem positive_eval (tape : Strip) (s : Reg) (z : Source) (i : ℕ) :
+    (positive i).eval (layout tape s z) = decide (0 < s i) := by
   have e (v : ℕ) : (dimension v).head?.isSome = decide (0 < v) := by
     cases v <;> simp [dimension,List.replicate_succ]
   cases i <;> exact e _
 
-theorem count_run {p : Prog} {i n k : ℕ} (s : ℕ → Reg) (z : ℕ → Source)
+theorem count_run {tape : Strip} {p : Prog} {i n k : ℕ} (s : ℕ → Reg) (z : ℕ → Source)
     (endAt : s 0 i = 0)
     (body : ∀ j, j < n → 0 < s (j+1) i ∧
-      Runs p (layout (s (j+1)) (z (j+1))) (layout (s j) (z j)) k) :
-    Runs (.loop (positive i) p) (layout (s n) (z n)) (layout (s 0) (z 0)) (n*(1+k)+1) := by
+      Runs p (layout tape (s (j+1)) (z (j+1))) (layout tape (s j) (z j)) k) :
+    Runs (.loop (positive i) p) (layout tape (s n) (z n)) (layout tape (s 0) (z 0)) (n*(1+k)+1) := by
   induction n with
   | zero =>
     rw [Nat.zero_mul]
@@ -88,5 +97,13 @@ theorem count_run {p : Prog} {i n k : ℕ} (s : ℕ → Reg) (z : ℕ → Source
     exact Runs.again (by rw [positive_eval]; exact decide_eq_true a) b (ih fun j h => body j (by omega))
 
 def initialReg (n : ℕ) : Reg := fun i => if i = 0 then n else 0
+
+theorem base_layout (n : ℕ) (z : Source) : layout [] (initialReg n) z = blank n [] z := by
+  have e : bankAt [] (initialReg n) = fun _ => [] := by
+    funext i
+    cases i <;> rfl
+  unfold layout
+  rw [e]
+  rfl
 
 end PolyspacePoset.Store.Physical.Builder

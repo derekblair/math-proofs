@@ -1,7 +1,7 @@
 import MathProofs.PolyspacePoset.Headline
 import MathProofs.PolyspacePoset.Alternatives
-import MathProofs.PolyspacePoset.SourceCases
-import MathProofs.PolyspacePoset.DivideRecovery
+import MathProofs.PolyspacePoset.UniformDevice
+import MathProofs.PolyspacePoset.ScaleRecovery
 
 /-! Trust audit for the count and jump algorithms, including private and generated
 declarations. Run separately against the newly built modules. -/
@@ -32,7 +32,7 @@ open Lean
         used := used.insert a
   IO.println s!"{seen.size} modules, {entries} stored entries, {checked} declarations, {theorems} theorem entries"
   IO.println s!"Axiom union {used.toList.mergeSort (fun a b => a.toString < b.toString)}"
-  unless seen.size == 268 && theorems ≥ 1673 do throwError "incomplete audit"
+  unless seen.size == 319 && theorems ≥ 1938 do throwError "incomplete audit"
 
 #print axioms PolyspacePoset.midpoint_bijection
 #print axioms PolyspacePoset.tails_card
@@ -256,3 +256,36 @@ open Lean
 #print axioms PolyspacePoset.Store.Physical.Builder.Division.recovery_space
 #print axioms PolyspacePoset.Store.Physical.Builder.Division.recover_loaded
 #print axioms PolyspacePoset.Store.Physical.Builder.Division.decomp_division
+#print axioms PolyspacePoset.Store.Physical.Builder.field_run
+#print axioms PolyspacePoset.Store.Physical.Builder.Makes.field
+#print axioms PolyspacePoset.Store.Physical.Builder.Makes.sum
+#print axioms PolyspacePoset.Store.Physical.Builder.Span.filter
+#print axioms PolyspacePoset.Store.Physical.Builder.Span.probe
+#print axioms PolyspacePoset.Store.Physical.Builder.field_program
+#print axioms PolyspacePoset.Store.Physical.Builder.scan_program
+#print axioms PolyspacePoset.Store.Physical.Builder.more_program
+#print axioms PolyspacePoset.Store.Physical.Builder.Span.boardWrite
+#print axioms PolyspacePoset.Store.Physical.Builder.print_core
+#print axioms PolyspacePoset.Store.Physical.Builder.core_program
+#print axioms PolyspacePoset.Store.Physical.Builder.Makes.search
+#print axioms PolyspacePoset.Store.Physical.Builder.HalfAt.finish
+#print axioms PolyspacePoset.Store.Physical.Builder.last_program
+#print axioms PolyspacePoset.Store.Physical.Builder.Makes.binomial
+#print axioms PolyspacePoset.Store.Physical.Builder.AskAt.layers
+#print axioms PolyspacePoset.Store.Physical.Builder.RowsAt.join
+#print axioms PolyspacePoset.Store.Physical.Builder.print_single
+#print axioms PolyspacePoset.Store.Physical.Builder.print_refresh
+#print axioms PolyspacePoset.Store.Physical.Builder.finish_program
+#print axioms PolyspacePoset.Store.Physical.Builder.all_requests
+#print axioms PolyspacePoset.Store.Physical.Builder.generator_exists
+#print axioms PolyspacePoset.Store.Physical.Builder.count_and_minimum
+#print axioms PolyspacePoset.Store.Physical.Builder.Division.add_pass
+#print axioms PolyspacePoset.Store.Physical.Builder.Division.multiply_run
+#print axioms PolyspacePoset.Store.Physical.Builder.Division.factorial_run
+#print axioms PolyspacePoset.Store.Physical.Builder.Division.scale_run
+#print axioms PolyspacePoset.Store.Physical.Builder.Division.prepare_run
+#print axioms PolyspacePoset.Store.Physical.Builder.Division.post_poly
+#print axioms PolyspacePoset.Store.Physical.Builder.Division.post_space
+#print axioms PolyspacePoset.Store.Physical.Builder.Division.post_run
+#print axioms PolyspacePoset.Store.Physical.Builder.Division.recover_stream
+#print axioms PolyspacePoset.Store.Physical.Builder.Division.scaled_decomposition

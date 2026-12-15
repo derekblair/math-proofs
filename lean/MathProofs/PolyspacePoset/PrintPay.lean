@@ -49,25 +49,25 @@ structure Scores where
 
 def registers (n j i a : ℕ) : Reg
   | 0 => n
-  | 2 => j
-  | 3 => i
-  | 4 => a
+  | 1 => j
+  | 2 => i
+  | 3 => a
   | _ => 0
 
 def scoreScope : Scope Scores :=
-  ⟨Scores.n,5,fun x k => some (registers x.n x.j x.i x.a k)⟩
+  ⟨Scores.n,4,(fun x k => some (registers x.n x.j x.i x.a k)),fun _ => []⟩
 
 theorem prints_pay :
     PrintsAt scoreScope (fun x => payTree x.n x.j x.i x.a) := by
   have hn : Makes scoreScope Scores.n :=
     Makes.input (i := 0) (by decide) (fun _ => rfl) ⟨_,Poly.var,fun _ => le_rfl⟩
   have hj : Makes scoreScope Scores.j :=
-    Makes.input (i := 2) (by decide) (fun _ => rfl) ⟨_,Poly.var,Scores.bin⟩
+    Makes.input (i := 1) (by decide) (fun _ => rfl) ⟨_,Poly.var,Scores.bin⟩
   have hi : Makes scoreScope Scores.i :=
-    Makes.input (i := 3) (by decide) (fun _ => rfl)
+    Makes.input (i := 2) (by decide) (fun _ => rfl)
       ⟨_,((Poly.const 2).mul .var).add (.const 1),Scores.score⟩
   have ha : Makes scoreScope Scores.a :=
-    Makes.input (i := 4) (by decide) (fun _ => rfl) ⟨_,limit_poly,Scores.base⟩
+    Makes.input (i := 3) (by decide) (fun _ => rfl) ⟨_,limit_poly,Scores.base⟩
   exact hn.pay ha hj hi
 
 end PolyspacePoset.Store.Physical.Builder

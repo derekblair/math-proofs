@@ -20,9 +20,9 @@ theorem Makes.mul (hf : Makes W f) (hg : Makes W g) : Makes W (fun x => f x*g x)
     .seq (.seq p (productLoop b q)) (moveTo (b+1) b true),?_⟩
   intro x s z r
   have hc := r.2 (b+1) (by omega)
-  have m := product_run (q := q) (g := g x) (t := v (W.size x)) z (f x) hc
+  have m := product_run (W.tape x) (q := q) (g := g x) (t := v (W.size x)) z (f x) hc
     (r.2 (b+2) (by omega)) (fun j k => hq x _ z ((r.next hb j).next (by omega) k))
-  have w := fold_run s z b 0 (f x*g x) hc true
+  have w := fold_run (W.tape x) s z b 0 (f x*g x) hc true
   rw [show alter true 0 (f x*g x) = f x*g x from Nat.zero_add _] at w
   apply (Runs.seq (Runs.seq (hp x s z r) m) w).more
   apply Nat.add_le_add

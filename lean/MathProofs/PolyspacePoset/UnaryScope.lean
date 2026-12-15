@@ -10,6 +10,7 @@ structure Scope (X : Type) where
   size : X → ℕ
   depth : ℕ
   value : X → ℕ → Option ℕ
+  tape : X → Strip
 
 variable {X Y : Type} {W : Scope X} {V : Scope Y} {x : X} {b i : ℕ} {s : Reg}
 
@@ -29,15 +30,16 @@ def Small (W : Scope X) (f : X → ℕ) :=
 
 def Makes (W : Scope X) (f : X → ℕ) :=
   Small W f ∧ ∀ b, W.depth ≤ b → ∃ a, Poly a ∧ ∃ p, ∀ x s z, Fits W x b s →
-    Runs p (layout s z) (layout (write s b (f x)) z) (a (W.size x))
+    Runs p (layout (W.tape x) s z) (layout (W.tape x) (write s b (f x)) z) (a (W.size x))
 
 def PrintsAt (W : Scope X) (f : X → Source) :=
   ∀ b, W.depth ≤ b → ∃ a, Poly a ∧ ∃ p, ∀ x s z, Fits W x b s →
-    Runs p (layout s z) (layout s (f x++z)) (a (W.size x))
+    Runs p (layout (W.tape x) s z) (layout (W.tape x) s (f x++z)) (a (W.size x))
 
 structure Extends (V : Scope Y) (W : Scope X) (e : Y → X) : Prop where
   depth : W.depth ≤ V.depth
   size : ∀ y, W.size (e y) = V.size y
+  tape : ∀ y, W.tape (e y) = V.tape y
   fits : ∀ y b s, Fits V y b s → Fits W (e y) b s
 
 theorem Makes.pull {f : X → ℕ} (h : Makes W f) {e : Y → X} (k : Extends V W e) :
@@ -47,7 +49,7 @@ theorem Makes.pull {f : X → ℕ} (h : Makes W f) {e : Y → X} (k : Extends V 
   intro b hb
   obtain ⟨d,pd,p,u⟩ := c b (k.depth.trans hb)
   refine ⟨d,pd,p,fun y s z r => ?_⟩
-  rw [← k.size y]
+  rw [← k.size y,← k.tape y]
   exact u (e y) s z (k.fits y b s r)
 
 theorem PrintsAt.pull {f : X → Source} (h : PrintsAt W f) {e : Y → X} (k : Extends V W e) :
@@ -55,7 +57,7 @@ theorem PrintsAt.pull {f : X → Source} (h : PrintsAt W f) {e : Y → X} (k : E
   intro b hb
   obtain ⟨d,pd,p,u⟩ := h b (k.depth.trans hb)
   refine ⟨d,pd,p,fun y s z r => ?_⟩
-  rw [← k.size y]
+  rw [← k.size y,← k.tape y]
   exact u (e y) s z (k.fits y b s r)
 
 theorem Makes.input {f : X → ℕ} (hi : i < W.depth)
@@ -65,7 +67,7 @@ theorem Makes.input {f : X → ℕ} (hi : i < W.depth)
   intro b hb
   refine ⟨_,((Poly.const 5).mul pa).add (.const 2),duplicate i b,?_⟩
   intro x s z u
-  have r := duplicate_run s z (hi.trans_le hb) (u.2 b le_rfl) (u.2 (b+1) (by omega))
+  have r := duplicate_run (W.tape x) s z (hi.trans_le hb) (u.2 b le_rfl) (u.2 (b+1) (by omega))
   rw [u.1 i hi _ (h x)] at r
   exact r.more (by have := le x; omega)
 
@@ -84,7 +86,7 @@ theorem Makes.succ {f : X → ℕ} (h : Makes W f) : Makes W (fun x => f x+1) :=
   obtain ⟨d,pd,p,u⟩ := c b hb
   refine ⟨_,pd.add (.const 1),.seq p (actAt b .up),?_⟩
   intro x s z g
-  have r := Runs.seq (u x s z g) (act_run _ _ b .up)
+  have r := Runs.seq (u x s z g) (act_run (W.tape x) _ _ b .up)
   rw [read_now,Delta.act,overwrite] at r
   exact r
 

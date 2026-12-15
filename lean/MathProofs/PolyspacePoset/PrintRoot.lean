@@ -27,7 +27,7 @@ theorem raw_initial (n : ℕ) :
     raw (binPackets (shape n) (List.range (n+1)) (n*n)) = initialBins n := by
   simpa [initialBins] using raw_bins (shape n) (n+1) 0 (n*n)
 
-def initialScope : Scope ℕ := ⟨id,1,fun n _ => some n⟩
+def initialScope : Scope ℕ := ⟨id,1,(fun n _ => some n),fun _ => []⟩
 theorem initial_variable : Makes initialScope (fun n => n) :=
   Makes.input (i := 0) (by decide) (fun _ => rfl) ⟨_,Poly.var,fun _ => le_rfl⟩
 
@@ -61,7 +61,7 @@ theorem initial_program : ∃ t, Poly t ∧ ∃ root, Initializes root t := by
     · intro i hi
       simp [initialReg,show i ≠ 0 by omega]
   have run := r n _ [] g
-  rw [List.append_nil] at run
+  simp only [initialScope,List.append_nil,base_layout] at run
   exact run
 
 theorem initial_device :

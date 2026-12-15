@@ -1,6 +1,6 @@
 # Counting linear extensions and minimizing jumps
 
-[Paper](paper.pdf) · [LaTeX](paper.tex) · [Lean theorem](../../lean/MathProofs/PolyspacePoset/BoundedChoice.lean) · [Verification](../../VERIFY-176.md) · [Research reports](../../research/reports/2026-11-29-polyspace-poset-algorithms/)
+[Paper](paper.pdf) · [LaTeX](paper.tex) · [Fixed device theorem](../../lean/MathProofs/PolyspacePoset/UniformDevice.lean) · [Verification](../../VERIFY-176.md) · [Research reports](../../research/reports/2026-11-29-polyspace-poset-algorithms/)
 
 For a finite labelled poset the paper gives deterministic polynomial-space algorithms for the full jump histogram and minimum jump number in $O^*(2.4889^n)$ bit time, and for the number of extensions alone in $O^*(2.47144^n)$ bit time.
 
@@ -14,9 +14,9 @@ The faster evaluator has a [discrete volume proof](../../lean/MathProofs/Polyspa
 
 [Physical.interpreter](../../lean/MathProofs/PolyspacePoset/PhysicalResult.lean) starts with just the matrix bits on its data tape. A moving head reads and writes individual bits. A stack of markers tracks nesting while skipping an unchosen branch. A separate writer converts each local syntax tree into the machine’s instructions. Lean bounds the combined interpreter and writer by $O^*(2.4889^n)$ moves and polynomial space, including their temporary stacks at every move.
 
-[Builder.handled_device](../../lean/MathProofs/PolyspacePoset/SourceCases.lean) gives a single finite device and a polynomial transition bound for the initial bin and readout tree, every terminal request, scans with work left and positive-depth core calls on singletons. Each run consumes the bits, emits the exact required tree, restores the dimension and clears all work stacks.
+[Builder.count_and_minimum](../../lean/MathProofs/PolyspacePoset/UniformDevice.lean) includes generation in the $O^*(2.4889^n)$ move and polynomial space bounds. One fixed finite device covers initialization, all core calls, both terminal orientations, both scans and all three filters, including every exhausted case. It emits the required tree, restores the dimension and clears its input and work stacks. The linked machine returns the count and attained minimum. Its space bound holds at every move.
 
-**Scope of the resource theorems.** The interpreter charges one move per generator call. [Builder.generates_of_needed](../../lean/MathProofs/PolyspacePoset/SourceCases.lean) reduces [the full generator obligation](../../lean/MathProofs/PolyspacePoset/SourceDevice.lean) to the other core cases, exhausted scans and filters. [Physical.uniform_of_generator](../../lean/MathProofs/PolyspacePoset/PhysicalResult.lean) would then include generation in the bit bound. [Division.recover_loaded](../../lean/MathProofs/PolyspacePoset/DivideRecovery.lean) proves the final division on six stacks from the scaled operands. The faster counter still needs to construct and load them on the same bounded store as its traversal. The [verification report](../../VERIFY-176.md#remaining-obligations) specifies both gaps.
+**Faster count.** [Division.recover_stream](../../lean/MathProofs/PolyspacePoset/ScaleRecovery.lean) starts from the signed stream’s final word and the size parameters. One six-stack program scales the numerator, builds the denominator, transfers the operands and divides exactly. The $2.47144$ bound covers the defined traversal charges. The [remaining proof](../../VERIFY-176.md#remaining-obligations) must implement selection and the chosen traversal on a bounded physical store and connect their outputs to this program.
 
 ## Reproduction
 

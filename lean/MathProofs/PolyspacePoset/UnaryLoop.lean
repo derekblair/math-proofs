@@ -24,17 +24,17 @@ theorem backs_eq (n : ℕ) (f : ℕ → Source) :
   rw [List.range_eq_range',List.reverse_range',Nat.zero_add,List.flatMap_map]
   rfl
 
-theorem piece_run {s : Reg} {b k t : ℕ} {p : Prog} (f : ℕ → Source) (hb : s b = 0)
-    (body : ∀ j, j < k → ∀ z, Runs p (layout (write s b j) z)
-      (layout (write s b j) (f j++z)) t) (z : Source) :
+theorem piece_run (tape : Strip) {s : Reg} {b k t : ℕ} {p : Prog} (f : ℕ → Source) (hb : s b = 0)
+    (body : ∀ j, j < k → ∀ z, Runs p (layout tape (write s b j) z)
+      (layout tape (write s b j) (f j++z)) t) (z : Source) :
     Runs (.loop (positive b) (.seq (actAt b .down) p))
-      (layout (write s b k) z) (layout s (pieces k f++z)) (k*(1+(1+t))+1) := by
+      (layout tape (write s b k) z) (layout tape s (pieces k f++z)) (k*(1+(1+t))+1) := by
   induction k generalizing z with
   | zero =>
     rw [same _ _ _ hb,Nat.zero_mul]
     exact Runs.exitLoop (by rw [positive_eval,hb]; rfl)
   | succ k ih =>
-    have a := act_run (write s b (k+1)) z b .down
+    have a := act_run tape (write s b (k+1)) z b .down
     rw [read_now,Delta.act,Nat.add_sub_cancel,overwrite] at a
     have e : pieces (k+1) f = pieces k f ++ f k := by
       simp [pieces,List.range_succ]
@@ -56,7 +56,7 @@ theorem Makes.loop (h : Makes W k) (f : X → ℕ → Source)
   refine ⟨_,pt.add ((pa.mul ((Poly.const 1).add ((Poly.const 1).add pv))).add (.const 1)),
     .seq p (.loop (positive b) (.seq (actAt b .down) q)),?_⟩
   intro x s z r
-  have run := piece_run (t := v (W.size x)) (k := k x) (p := q) (f x) (r.2 b le_rfl)
+  have run := piece_run (W.tape x) (t := v (W.size x)) (k := k x) (p := q) (f x) (r.2 b le_rfl)
     (fun j hj w => m ⟨x,⟨j,hj⟩⟩ _ w (r.bind (k := k) ⟨j,hj⟩)) z
   exact Runs.seq (u x s z r) (run.more (Nat.add_le_add_right (Nat.mul_le_mul_right _ (la x)) 1))
 

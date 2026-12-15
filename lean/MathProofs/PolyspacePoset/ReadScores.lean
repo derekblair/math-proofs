@@ -39,9 +39,9 @@ theorem read_scores (n j x i a : ℕ) :
   omega
 
 theorem score_layout (n j i a : ℕ) :
-    stage n [] ⟨dimension j,dimension i,dimension a⟩ 0 = layout (registers n j i a) [] := by
+    stage n [] ⟨dimension j,dimension i,dimension a⟩ 0 = layout [] (registers n j i a) [] := by
   have e : six [] (dimension j) (dimension i) (dimension a) [] [] =
-      fun k => dimension (registers n j i a (k+1)) := by
+      bankAt [] (registers n j i a) := by
     funext k
     match k with
     | 0 | 1 | 2 | 3 | 4 | 5 | _+6 => rfl
@@ -51,7 +51,7 @@ theorem score_layout (n j i a : ℕ) :
 
 theorem read_right {n : ℕ} {p : Machine.Matrix n} (j : ℕ) (x : Option (Point p)) (i a : ℕ) :
     let u := putTask (.terminal (.right j x i) [] a)
-    Runs readScores (start n u) (layout (registers n j i a) []) (4*u.length) := by
+    Runs readScores (start n u) (layout [] (registers n j i a) []) (4*u.length) := by
   obtain ⟨v,h⟩ : ∃ v, pointField x = putNat v := by cases x <;> exact ⟨_,rfl⟩
   have r := read_scores n j v i a
   simp only [putTask,putHalf,h,show putDomain ([] : DomainList p) = [false] from rfl,

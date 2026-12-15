@@ -10,15 +10,15 @@ def save (i b : ℕ) := Prog.loop (positive i)
 
 def duplicate (i b : ℕ) := Prog.seq (save i b) (moveTo (b+1) i true)
 
-theorem save_run (s : Reg) (z : Source) {i b : ℕ} (h : i < b)
+theorem save_run (tape : Strip) (s : Reg) (z : Source) {i b : ℕ} (h : i < b)
     (hb : s b = 0) (hc : s (b+1) = 0) :
-    Runs (save i b) (layout s z)
-      (layout (write (write (write s i 0) b (s i)) (b+1) (s i)) z) (s i*(1+1)+1) := by
+    Runs (save i b) (layout tape s z)
+      (layout tape (write (write (write s i 0) b (s i)) (b+1) (s i)) z) (s i*(1+1)+1) := by
   let f := fun k => write (write (write s i k) b (s i-k)) (b+1) (s i-k)
   have a : f (s i) = s := by
     simp only [f,Nat.sub_self,same s i _ rfl,same s b 0 hb,same s (b+1) 0 hc]
   have e : f 0 = write (write (write s i 0) b (s i)) (b+1) (s i) := by simp [f]
-  suffices r : Runs (save i b) (layout (f (s i)) z) (layout (f 0) z)
+  suffices r : Runs (save i b) (layout tape (f (s i)) z) (layout tape (f 0) z)
       (s i*(1+1)+1) by rwa [a,e] at r
   have ib : i ≠ b := by omega
   have ic : i ≠ b+1 := by omega
@@ -36,13 +36,13 @@ theorem save_run (s : Reg) (z : Source) {i b : ℕ} (h : i < b)
   · subst j; simp [f,a,Delta.act]; omega
   simp [f,a,e,g,Delta.act]
 
-theorem duplicate_run (s : Reg) (z : Source) {i b : ℕ} (h : i < b)
+theorem duplicate_run (tape : Strip) (s : Reg) (z : Source) {i b : ℕ} (h : i < b)
     (hb : s b = 0) (hc : s (b+1) = 0) :
-    Runs (duplicate i b) (layout s z) (layout (write s b (s i)) z) (5*s i+2) := by
+    Runs (duplicate i b) (layout tape s z) (layout tape (write s b (s i)) z) (5*s i+2) := by
   have ic : i ≠ b+1 := by omega
   have ib : i ≠ b := by omega
-  have r := Runs.seq (save_run s z h hb hc)
-    (move_to_run _ _ ic.symm true)
+  have r := Runs.seq (save_run tape s z h hb hc)
+    (move_to_run tape _ _ ic.symm true)
   have e : write (write (write (write s i 0) b (s i)) (b+1) 0) i (s i) =
       write s b (s i) := by
     funext j
