@@ -1,0 +1,26 @@
+Lean (version 4.34.1, x86_64-unknown-linux-gnu, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)
+'CirculantFlux.line_extend' depends on axioms: [propext, Quot.sound]
+'CirculantFlux.flux_step' depends on axioms: [propext, Quot.sound]
+'CirculantFlux.flux_one_no_negative' depends on axioms: [propext, Quot.sound]
+'CirculantFlux.flux_three_no_positive_two' depends on axioms: [propext, Quot.sound]
+'CirculantFlux.flux_three_periodic' depends on axioms: [propext, Quot.sound]
+n=5: exactly 8 directed cycles, 25 literal DP states.
+n=6: exactly 4 directed cycles, 41 literal DP states.
+n=7: exactly 10 directed cycles, 75 literal DP states.
+n=8: exactly 1 directed cycles, 122 literal DP states.
+n=9: exactly 15 directed cycles, 199 literal DP states.
+n=10: exactly 1 directed cycles, 329 literal DP states.
+n=11: exactly 14 directed cycles, 532 literal DP states.
+n=12: exactly 4 directed cycles, 857 literal DP states.
+n=13: exactly 16 directed cycles, 1370 literal DP states.
+n=14: exactly 1 directed cycles, 2193 literal DP states.
+n=15: exactly 21 directed cycles, 3496 literal DP states.
+n=16: exactly 1 directed cycles, 5607 literal DP states.
+n=17: exactly 20 directed cycles, 8959 literal DP states.
+n=18: exactly 4 directed cycles, 14370 literal DP states.
+n=19: exactly 22 directed cycles, 23021 literal DP states.
+n=20: exactly 1 directed cycles, 36974 literal DP states.
+n=21: exactly 27 directed cycles, 59389 literal DP states.
+All constructed cycles and their distinctness checked through n=100.
+Eight-vertex square: all 56 triple deletions connected; four neighbors isolate 0.
+Explicit second directed Hamilton cycle in the unique 3+4 complement case on seven vertices.

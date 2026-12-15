@@ -1,0 +1,29 @@
+g++ -std=c++20 -O3 single-pair.cpp -o single-pair
+./single-pair 6
+i 2 max 85549797
+i 3 max 45477153
+i 4 max 18272493
+i 5 max 5463918
+i 6 max 1216668
+i 7 max 230148
+i 8 max 41778
+i 9 max 5949
+i 10 max 657
+i 11 max 45
+i 12 max 3
+all 139675536 negative pair 34587000 at 6 6 7 tail 25231659 difference 9355341
+./single-pair 7
+i 2 max 2149361811
+i 3 max 1246095468
+i 4 max 571012374
+i 5 max 204679995
+i 6 max 56746545
+i 7 max 12766350
+i 8 max 2581308
+i 9 max 487881
+i 10 max 75105
+i 11 max 9102
+i 12 max 870
+i 13 max 51
+i 14 max 3
+all 3292351920 negative pair 672966000 at 7 7 8 tail 848359584 difference -175393584

@@ -1,0 +1,8 @@
+square h 8 total 0 {'groups': 8, 'nonempty': 8, 'positive-stem': 0, 'both shared endpoint example': 8, 'multicomponent cap': 0, 'positive exact query': 8}
+theta h 8 total 0 {'groups': 54, 'nonempty': 42, 'positive-stem': 0, 'both shared endpoint example': 48, 'multicomponent cap': 36, 'positive exact query': 60}
+square-pentagon barbell h 11 total 0 {'groups': 52, 'nonempty': 4, 'positive-stem': 4, 'both shared endpoint example': 0, 'multicomponent cap': 0, 'positive exact query': 8}
+triangle-square figure-eight h 7 total 0 {'groups': 22, 'nonempty': 4, 'positive-stem': 0, 'both shared endpoint example': 0, 'multicomponent cap': 0, 'positive exact query': 4}
+eleven with square chord h 11 total 1 {'groups': 40, 'nonempty': 0, 'positive-stem': 0, 'both shared endpoint example': 0, 'multicomponent cap': 0, 'positive exact query': 0}
+mixed connected h 11 total 1 {'groups': 132, 'nonempty': 4, 'positive-stem': 4, 'both shared endpoint example': 0, 'multicomponent cap': 0, 'positive exact query': 8}
+octagon + linked squares h 10 total 0 {'groups': 144, 'nonempty': 48, 'positive-stem': 8, 'both shared endpoint example': 16, 'multicomponent cap': 48, 'positive exact query': 56}
+all controls {'groups': 452, 'nonempty': 110, 'positive-stem': 16, 'both shared endpoint example': 72, 'multicomponent cap': 84, 'positive exact query': 144}

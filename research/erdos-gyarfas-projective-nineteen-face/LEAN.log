@@ -1,0 +1,4 @@
+'NineteenFaceCapacity.nonnegative_weighted_rows' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NineteenFaceCapacity.triangular_disk' depends on axioms: [propext, Quot.sound]
+'NineteenFaceCapacity.graph_order_bound' depends on axioms: [propext, Quot.sound]
+'NineteenFaceCapacity.exhaustive_split' depends on axioms: [propext, Quot.sound]

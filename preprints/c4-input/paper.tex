@@ -1,0 +1,239 @@
+% Plain pdfTeX. Self-contained, with deterministic metadata.
+\pdfoutput=1
+\pdfinfoomitdate=1
+\pdftrailerid{}
+\pdfsuppressptexinfo=15
+\pdfpagewidth=8.5in \pdfpageheight=11in
+\pdfinfo{/Title (The cost of reading a graph for four-cycle detection)
+ /Subject (Randomized cell probes on explicit and packed adjacency lists)}
+\hsize=6.05in \vsize=8.6in \hoffset=.225in \voffset=.16in
+\font\titlefont=cmbx12 scaled \magstep2
+\font\secfont=cmssbx10 scaled \magstep1
+\font\label=cmssbx10 at 9pt
+\font\meta=cmss10 at 9pt
+\font\code=cmtt9
+\baselineskip=15pt \parindent=14pt \parskip=3pt
+\abovedisplayskip=7pt plus2pt minus2pt
+\belowdisplayskip=7pt plus2pt minus2pt
+\tolerance=1500 \emergencystretch=1em
+\def\navy{\pdfliteral{0.07 0.19 0.30 rg 0.07 0.19 0.30 RG}}
+\def\green{\pdfliteral{0.00 0.38 0.36 rg 0.00 0.38 0.36 RG}}
+\def\black{\pdfliteral{0 g 0 G}}
+\headline={\ifnum\pageno=1\hfil\else
+  \green\label GRAPH ALGORITHMS\hfil\meta Adjacency probes and four-cycles\black\fi}
+\footline={\navy\meta Four-cycle detection\hfil December 2026\qquad
+  \label\folio\black}
+\def\section#1#2{\noindent\green{\label #1}\quad\navy{\secfont #2}\black
+  \par\vskip3pt\hrule height.45pt\vskip9pt}
+\def\head#1{\par\vskip5pt\noindent\navy{\bf #1.}\black\enspace}
+\def\finish#1{\par\vfill\noindent\green\vrule width 2pt\hskip 7pt
+  \vbox{\hsize=5.8in\noindent\meta Lean\quad\black\code #1}\black\eject}
+\def\E{{\bf E}}
+\def\ceil#1{\lceil #1\rceil}
+\def\T{T_{\!*}}
+
+\noindent\green{\label GRAPH ALGORITHMS}\quad\meta Randomized query complexity\black\rm
+\vskip15pt
+\noindent\navy{\titlefont The cost of reading a graph}\par
+\vskip5pt
+\noindent{\titlefont for four-cycle detection}\black
+\vskip12pt\hrule height .6pt\vskip8pt
+
+\noindent
+How far can wide registers speed up a graph algorithm if each input read
+still supplies just one neighbor? We give a family in which changing
+four of the $2m$ adjacency entries creates a four-cycle. Each entry is
+equally likely to change. Even if the detector knows the baseline graph in advance,
+it must read a constant fraction of the explicit list entries in expectation
+to distinguish that baseline from its modifications.
+
+\head{Input}
+A simple bipartite graph is given by reciprocal adjacency lists.
+Every row lists distinct neighbors in an arbitrary order. The vertex
+labels, row offsets and degrees are public. There is no input-dependent
+index. A randomized algorithm can retain all replies, choose each probe
+adaptively and compute freely between probes. It must decide the
+existence of a simple four-cycle with error at most $1/3$ on each input.
+
+\head{Theorem}
+For every prime $q$ there is a graph $X$ with no four-cycle,
+degree $q+1$ on both sides and
+$$v=q^2+q+1,\qquad n=2v,\qquad m=(q+1)v.$$
+Write $T$ for the number of probes on $X$ and $\T=\min(T,m)$.
+For explicit lists with one neighbor per cell, $\E\T\ge m/6$.
+For contiguous $\ell=\ceil{\log_2 n}$ bit IDs, allow a probe of any $w$
+consecutive bits, with $w\ge\ell$. Then
+$$\E\T\ \ge\ {m\over 6(\ceil{w/\ell}+1)}\ \ge\ {m\ell\over 18w}.$$
+The bounds hold even when the only alternatives are specified switches
+of $X$, all with the same degrees and offsets.
+
+\head{Scale}
+The inequalities $n^3\le 8m^2$ and $m^2\le n^3$ follow by substitution.
+Primes are unbounded, giving infinitely many sizes. In particular the
+worst-case expected cost is $\Omega(n^{3/2})$ explicit reads or
+$\Omega(n^{3/2}\log n/w)$ packed reads along this sequence.
+
+\head{An example of the edit}
+Switch edges $PL$ and $QM$ with both crossed edges absent.
+The four slots keep their addresses. Every other entry stays fixed.
+\vskip7pt
+\centerline{\vbox{\halign{#\quad&\hfil#\hfil\quad&\hfil#\hfil\quad&\hfil#\hfil\quad&\hfil#\hfil\cr
+\label Row holding the slot&Point $P$&Point $Q$&Line $L$&Line $M$\cr
+\noalign{\vskip3pt\hrule\vskip3pt}
+\label Before&$L$&$M$&$P$&$Q$\cr
+\label After&$M$&$L$&$Q$&$P$\cr}}}
+\finish{C4Input.headline \quad primeFloor \quad scale}
+
+\section{01}{A regular graph and its four changed cells}
+\noindent
+Use the projective plane over the field of order $q$. The points are
+the one-dimensional subspaces of the three-dimensional vector space.
+Label lines by nonzero linear forms up to scalar, with incidence given
+by vanishing. Each side has $(q^3-1)/(q-1)=v$ vertices. A line has
+$q+1$ points, and dually each point has $q+1$ lines. Two different
+points have a unique joining line. Two different lines meet at a unique
+point. The first uniqueness statement rules out a four-cycle in the
+incidence graph $X$.
+
+\head{Fixed slots}
+Call an incident pair a flag. For each flag $e=(P,L)$ put one slot
+in point row $P$ and one in line row $L$. A bijection of point slots
+to line slots specifies a reciprocal presentation. If the slot at $P$
+is matched to a slot at $M$, the former reads $M$ and the latter reads
+$P$. The identity matching gives $X$.
+
+Choose uniformly among ordered pairs of flags $a=(P,L)$ and $b=(Q,M)$ with
+$Q\notin L$ and $P\notin M$. Transpose their partners. This removes
+$PL,QM$ and inserts $PM,QL$. Neither new edge was present, so the
+matching still defines a simple graph. Precisely the two slots at
+each of $a,b$ change their values.
+
+\head{A surviving path}
+Of the $q+1$ points on $M$, discard $Q$ and $L\cap M$. Choose any
+remaining $R$, which exists even at $q=2$. The line $J$ through $P,R$
+differs from $L$ because $R\notin L$, and from $M$ because $P\notin M$.
+The three old edges of $P,J,R,M$ survive, and the new edge $MP$
+closes a four-cycle.
+
+\head{Uniform marginals}
+Given $a$, there are $v-(q+1)=q^2$ choices for $Q$, and exactly one
+of its $q+1$ lines passes through $P$. This leaves $q^3$ possible
+second flags. Exchanging the two flags preserves legality, and the two
+positions are disjoint for a fixed flag. Thus the probability of
+changing either specified slot of any one flag is $2q^3/(mq^3)=2/m$.
+
+\vskip8pt
+\centerline{\vbox{\halign{\hfil#\quad&\hfil#\quad&\hfil#\quad&\hfil#\quad&\hfil#\cr
+\label Order&\label Vertices&\label Edges&\label Ordered switches&\label Hits per slot\cr
+\noalign{\vskip3pt\hrule\vskip3pt}
+2&14&21&168&16\cr
+3&26&52&1,404&54\cr
+5&62&186&23,250&250\cr
+7&114&456&156,408&686\cr}}}
+
+\head{Small orders}
+An independent enumeration using affine coordinates and the line at
+infinity gives the counts in the table. It checks 181,230 ordered switches.
+For $q=2$ the two discarded points leave exactly one surviving path,
+so even this smallest case needs no exception.
+\finish{C4Input.fourSlots \quad yesCycle \quad partners \quad slotCount}
+
+\section{02}{Coupling an adaptive run}
+\noindent
+Fix a random tape. With the tape fixed, a strategy maps the list of
+past replies to a verdict or a new address. This captures any internal
+state derived from the tape, public data and observations. In particular,
+on the baseline there is just one sequence of queried addresses for that
+tape. Use the same tape on every switched graph.
+
+\head{Switches visible to one probe}
+Let $S$ be the set of ordered switches, so $|S|=mq^3$. For any fixed
+address the number of switches changing its reply is at most
+$$d=2q^3 k,\qquad
+ k=\cases{1&for a cell,\cr
+          \lfloor(w-1)/\ell\rfloor+2&for a bit window.\cr}$$
+Indeed, a window starting at bit $a$ touches fields with indices
+$\lfloor(a+b)/\ell\rfloor$ for $0\le b<w$. Each index belongs to
+the half-open interval
+$$[\lfloor a/\ell\rfloor,\ \lfloor a/\ell\rfloor+k).$$
+Here $a<\ell(\lfloor a/\ell\rfloor+1)$ and
+$b<\ell(\lfloor(w-1)/\ell\rfloor+1)$. Adding gives the strict upper
+endpoint, while $b\ge0$ gives the lower endpoint. An unchanged field has unchanged bits under any fixed
+encoding. A union bound over these $k$ possible fields proves the
+claim, including a window straddling row boundaries.
+
+\head{Following the rejecting path}
+If the baseline rejects after $t$ reads, at most $td$ switches can
+lead to acceptance. For $t=0$ the verdict is fixed. At the first probe,
+discard at most $d$ switches with a different reply. Every remaining
+switch has the same next history as the baseline. Induct on the
+remaining $t-1$ probes. No address on a divergent branch enters this
+argument.
+
+Write $A_0$ and $A_s$ for the zero-one indicators of acceptance on
+$X$ and on switch $s$ for this tape. Pointwise,
+$$\sum_{s\in S} A_s\ \le\ |S| A_0+d\T.$$
+For a rejecting run shorter than $m$, use the path bound. For an
+accepting baseline the first term suffices. Any run of length at least
+$m$ is covered by $dm\ge |S|$, even if it never stops.
+
+\head{Averaging}
+Integrate the inequality over the tape. Two-sided correctness
+gives $\E A_0\le1/3$ and $\E A_s\ge2/3$ for every $s$. Hence
+$$ {|S|\over 3}\le \sum_{s\in S}\E A_s-|S|\E A_0\le d\E\T.$$
+Only the indicators and the capped cost have to be integrated. The
+argument still works if the uncapped time has infinite expectation. Substitution yields
+$m\le6k\E\T$, and $k\ell\le3w$ in the packed case.
+\finish{C4Input.cover \quad mixtureSeparates \quad coupling \quad window\_bound \quad probeBound}
+
+\section{03}{What is sharp, and in which model?}
+\noindent
+The explicit lower bound is sharp in the probe model. Read the $m$
+slots in point rows in a fixed order. Their answers determine the
+entire adjacency relation. Local computation can now test every pair
+of distinct points for two distinct common neighbors. The formal scan
+is a decision tree of depth exactly $m$. It accepts a reply sequence
+if some positive input could have produced it. Equality of scanned
+lists implies equality of adjacency relations, so this decision rule
+has zero error.
+
+\head{Distributional interpretation}
+Give $X$ mass $1/2$ and use a uniform ordered switch for the other
+half. Write $\bar A=|S|^{-1}\sum_{s\in S}\E A_s$. Average error at most
+$1/3$ under this distribution implies
+$$ {1\over2}\E A_0+{1\over2}(1-\bar A)\le {1\over3},\qquad
+  \bar A-\E A_0\ge {1\over3}.$$
+This gives the same gap as before. The expected cost under the
+mixture is at least half the expected cost on $X$,
+hence at least $m/(12k)$.
+
+\head{Comparison with wide-word running time}
+Pant and Williams [1] give a randomized reduction and a packed sorting
+algorithm. Section 6 charges $O(n^{3/2})$ for degree reduction and, in
+the proof of Theorem 6, $O(m+n)$ to form the lists after sparsification.
+Keeping these costs alongside the sorting term in Lemma 29 gives
+$$O\bigl(n^{3/2}+n^2\log^2 n/w\bigr).$$
+In forming concatenated keys, a row missing either neighbor must be
+excluded from duplicate detection. For example, use a separate tag and
+its row index for any such key. This keeps keys at $O(\log n)$ bits
+and prevents false matches between absent entries.
+
+For $w\ge\sqrt n\log^2 n$ the displayed expression is $O(n^{3/2})$.
+One can cap the effective width at the threshold. In a model with
+a constant number of explicit input reads per step, the probe bound
+gives the matching obstruction on our sizes. This comparison uses the
+external algorithm. The Lean upper bound counts only input probes.
+
+\head{Limits}
+Packing the input reduces the proved floor by a factor of order
+$w/\log n$. It leaves open the proposed $O(n^2\log n/w)$ packed
+running time. The switches need arbitrary row order. Sorted rows,
+precomputed membership queries and input-specific side information
+require separate arguments.
+
+\par\vskip9pt\hrule\vskip6pt
+\noindent{\meta [1] Neha Pant and Ryan Williams. Beating Trivial Time for Tricky Triangle Tasks.}\par
+\noindent{\meta arXiv:2606.27727v1 (2026), Sections 6 and 7.}\quad
+{\code https://arxiv.org/abs/2606.27727v1}
+\finish{C4Input.explicitBound \quad packedBound \quad scanUpper}
+\bye
