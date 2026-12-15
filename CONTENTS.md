@@ -549,6 +549,8 @@ Thirteen modules across [`lean/Mathproofs/Topology/`](lean/Mathproofs/Topology/)
 
 - [Local degree spread in a smallest directed-triangle counterexample](preprints/caccetta-haggkvist-local/) ([PDF](preprints/caccetta-haggkvist-local/paper.pdf), [source](preprints/caccetta-haggkvist-local/paper.tex), PR #175). **[PROVED]** In a minimum-order counterexample to the triangle case of Caccetta–Häggkvist, the total excess over local minimum outdegrees satisfies an explicit lower bound. Some outneighborhood has unequal internal outdegrees. For constant outdegree divisible by three, some local range is at least two. [Lean](lean/MathProofs/CHLocal/Main.lean) · [Proof map](lean/docs/caccetta-haggkvist-local.md) · [Verification](VERIFY-175.md) · [Dossier](research/caccetta-haggkvist-local/)
 
+- [Counting and finding four-cycles from finite-field adjacency rank](preprints/low-rank-exact-c4/) ([PDF](preprints/low-rank-exact-c4/paper.pdf), [source](preprints/low-rank-exact-c4/paper.tex), [Lean proof map](lean/docs/low-rank-exact-c4.md), [verification](VERIFY-178.md), PR #178). **[PROVED]** From adjacency lists alone, compute the exact count and return a witness if positive. For a fixed field of order $q$ and adjacency rank $d$, the indexed bit-cost bound is $\widetilde O(n+m+q^d)$. [The statements](lean/MathProofs/RankC4/Main.lean) cover bipartite and simple undirected graphs.
+
 ## Versions and citations
 
 Corrections and revisions are recorded as new versions, with previously released versions remaining accessible in git history — see [`history.md`](history.md). To cite an individual manuscript, use the BibTeX block in its `preprints/<slug>/README.md`.
