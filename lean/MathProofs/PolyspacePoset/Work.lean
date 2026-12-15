@@ -29,7 +29,7 @@ private theorem overhead_step {q : ℕ} (hq : 2 ≤ q) :
   rw [mul_pow,mul_pow] at e
   linarith
 
-private theorem powers {q c : ℕ} (h : 2*c ≤ q+1) :
+theorem balanced_powers {q c : ℕ} (h : 2*c ≤ q+1) :
     (4:ℚ)^c * 2^q ≤ 2 * 4^q := by
   rw [show (4:ℚ) = 2^2 by norm_num, ← pow_mul, ← pow_mul, ← pow_add,
     ← pow_succ']
@@ -66,7 +66,7 @@ theorem Matching.child_sum (h : Matching Q M) (b : Bool) :
       exact mul_le_mul_of_nonneg_left (h.ideal_sum b _) (by positivity)
     _ ≤ _ := by
       rw [← mul_assoc, potential, ← mul_assoc]
-      exact mul_le_mul_of_nonneg_right (powers (by dsimp [c]; omega)) (by unfold discount; positivity)
+      exact mul_le_mul_of_nonneg_right (balanced_powers (by dsimp [c]; omega)) (by unfold discount; positivity)
 
 def charging : Rules α where
   State _ := ℕ
@@ -90,14 +90,22 @@ theorem work_split (hn : xs.Nodup) (hq : Q ⊆ xs.toFinset) (h : 2 ≤ Q.card)
     (fun L => work xs fuel L (early (Q \ L) A) + work xs fuel (Q \ L) (A \ early (Q \ L) A))
     (fun _ _ _ => rfl) ((2^Q.card) : ℕ)
 
-theorem work_bound (hn : xs.Nodup) (hq : Q ⊆ xs.toFinset) (hm : Matching Q M)
+/-- Induction principle for any family of restricted potentials. -/
+theorem work_by {β : Type*} (valid : Finset α → β → Prop) (V : Finset α → β → ℚ)
+    (next : Finset α → β → β)
+    (scan : ∀ {S t}, valid S t → (2:ℚ)^S.card ≤ V S t)
+    (restrict : ∀ {S t}, valid S t → ∀ T ⊆ S, valid T (next T t))
+    (child : ∀ {S t}, valid S t → ∀ b : Bool,
+      (∑ L ∈ ideals S (S.card/2), V (side b S L) (next (side b S L) t)) ≤ 2 * V S t)
+    (hn : xs.Nodup) (hq : Q ⊆ xs.toFinset) {m : β} (hm : valid Q m)
     (fuel : ℕ) (A : Finset α) :
-    (work xs fuel Q A : ℚ) ≤ overhead Q.card * potential Q.card M := by
-  induction fuel generalizing Q M A with
+    (work xs fuel Q A : ℚ) ≤ overhead Q.card * V Q m := by
+  have nn {S t} (h : valid S t) := (show (0:ℚ) ≤ 2^S.card by positivity).trans (scan h)
+  induction fuel generalizing Q m A with
   | zero =>
     change ((2^Q.card : ℕ) : ℚ) ≤ _
     push_cast
-    exact hm.scan_le.trans (le_mul_of_one_le_left (by unfold potential discount; positivity)
+    exact (scan hm).trans (le_mul_of_one_le_left (nn hm)
       (one_le_pow₀ (by simp)))
   | succ fuel ih =>
     by_cases big : 2 ≤ Q.card
@@ -110,17 +118,17 @@ theorem work_bound (hn : xs.Nodup) (hq : Q ⊆ xs.toFinset) (hm : Matching Q M)
           rfl
       rw [leaf]
       push_cast
-      exact hm.scan_le.trans (le_mul_of_one_le_left (by unfold potential discount; positivity)
+      exact (scan hm).trans (le_mul_of_one_le_left (nn hm)
         (one_le_pow₀ (by simp)))
     let c := Q.card - Q.card/2
     have cost (S : Finset α) (sub : S ⊆ Q) (sc : S.card ≤ c) (B : Finset α) :
-        (work xs fuel S B : ℚ) ≤ overhead c * potential S.card (keep S M) :=
-      (ih (sub.trans hq) (hm.restrict S) B).trans
-        (mul_le_mul_of_nonneg_right (overhead_mono sc) (by unfold potential discount; positivity))
+        (work xs fuel S B : ℚ) ≤ overhead c * V S (next S m) :=
+      (ih (sub.trans hq) (restrict hm S sub) B).trans
+        (mul_le_mul_of_nonneg_right (overhead_mono sc) (nn (restrict hm S sub)))
     have bound (b : Bool) (F : Finset α → Finset α) :
         (∑ L ∈ ideals Q (Q.card/2), (work xs fuel (side b Q L) (F L) : ℚ)) ≤
-          overhead c * (2 * potential Q.card M) := by
-      apply le_trans _ (mul_le_mul_of_nonneg_left (hm.child_sum b) (by unfold overhead; positivity))
+          overhead c * (2 * V Q m) := by
+      apply le_trans _ (mul_le_mul_of_nonneg_left (child hm b) (by unfold overhead; positivity))
       rw [mul_sum]
       refine sum_le_sum fun L hl => cost _ ?_ ?_ _
       · cases b
@@ -131,11 +139,18 @@ theorem work_bound (hn : xs.Nodup) (hq : Q ⊆ xs.toFinset) (hm : Matching Q M)
         cases b <;> simp [side,c] <;> omega
     rw [work_split hn hq big, Nat.cast_add,Nat.cast_sum]
     simp only [Nat.cast_add,Nat.cast_pow,Nat.cast_ofNat,sum_add_distrib]
-    apply le_trans (add_le_add hm.scan_le (add_le_add
+    apply le_trans (add_le_add (scan hm) (add_le_add
       (bound false (fun L => early (Q \ L) A)) (bound true (fun L => A \ early (Q \ L) A))))
     apply le_trans _ (mul_le_mul_of_nonneg_right (overhead_step big)
-      (show 0 ≤ potential Q.card M by unfold potential discount; positivity))
+      (nn hm))
     dsimp [c]
     exact le_of_eq (by ring)
+
+theorem work_bound (hn : xs.Nodup) (hq : Q ⊆ xs.toFinset) (hm : Matching Q M)
+    (fuel : ℕ) (A : Finset α) :
+    (work xs fuel Q A : ℚ) ≤ overhead Q.card * potential Q.card M := by
+  exact work_by Matching (fun S t => potential S.card t) keep
+    (fun h => h.scan_le) (fun h T _ => h.restrict T) (fun h => h.child_sum)
+    hn hq hm fuel A
 
 end PolyspacePoset

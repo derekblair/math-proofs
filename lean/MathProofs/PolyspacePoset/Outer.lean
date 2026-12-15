@@ -43,7 +43,7 @@ private theorem ant_insert {x : α} (h : x ∉ I) :
     rw [ite_eq_left a,card_insert_of_notMem h,pow_succ']
   next => exact mul_nonneg (by norm_num) (antWeight_nonneg I)
 
-private theorem ant_total (P : Finset α) :
+theorem unrestricted_ant (P : Finset α) :
     (∑ S ∈ P.powerset, antWeight S) ≤ (5/4 : ℚ)^P.card := by
   induction P using Finset.induction_on with
   | empty => simp [antWeight]
@@ -57,7 +57,7 @@ theorem Matching.ant_total (hm : Matching P M) :
     (∑ S ∈ P.powerset, antWeight S) ≤
       (3/2 : ℚ)^M.length * (5/4 : ℚ)^(P.card - 2*M.length) := by
   induction M generalizing P with
-  | nil => simpa using PolyspacePoset.ant_total P
+  | nil => simpa using unrestricted_ant P
   | cons p m ih =>
     obtain ⟨x,y⟩ := p
     obtain ⟨hx,hy,lt,ht⟩ := hm
@@ -92,10 +92,8 @@ def outerWork (xs : List α) (P : Finset α) (d : ℕ) : ℚ :=
 
 variable {xs : List α}
 
-theorem outer_A (hn : xs.Nodup) (hp : P ⊆ xs.toFinset) (hm : Matching P M) (d : ℕ) :
-    outerWork xs P d ≤ overhead d * 4^d *
-      ((3/2 : ℚ)^M.length * (5/4 : ℚ)^(P.card - 2*M.length)) := by
-  apply le_trans _ (mul_le_mul_of_nonneg_left hm.ant_total (by unfold overhead; positivity))
+theorem outer_by_antichains (hn : xs.Nodup) (hp : P ⊆ xs.toFinset) (d : ℕ) :
+    outerWork xs P d ≤ overhead d * 4^d * ∑ S ∈ P.powerset, antWeight S := by
   rw [mul_sum]
   refine sum_le_sum_of_injOn maxima ?_ ?_ ?_ ?_
   · intro I hi J hj he
@@ -126,5 +124,11 @@ theorem outer_A (hn : xs.Nodup) (hp : P ⊆ xs.toFinset) (hm : Matching P M) (d 
     simp only [potential,discount,List.length_nil,pow_zero,mul_one]
     exact mul_le_mul_of_nonneg_right (overhead_mono (by omega)) (by positivity)
   · exact fun S _ _ => mul_nonneg (by unfold overhead; positivity) (antWeight_nonneg S)
+
+theorem outer_A (hn : xs.Nodup) (hp : P ⊆ xs.toFinset) (hm : Matching P M) (d : ℕ) :
+    outerWork xs P d ≤ overhead d * 4^d *
+      ((3/2 : ℚ)^M.length * (5/4 : ℚ)^(P.card - 2*M.length)) := by
+  exact (outer_by_antichains hn hp d).trans
+    (mul_le_mul_of_nonneg_left hm.ant_total (by unfold overhead; positivity))
 
 end PolyspacePoset
