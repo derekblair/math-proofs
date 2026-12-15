@@ -1,0 +1,31 @@
+import MathProofs.TomarPencil.Family0
+import MathProofs.TomarPencil.Family1
+import MathProofs.TomarPencil.Family2
+import MathProofs.TomarPencil.Family3
+
+/-! The four profile certificates yield the same atlas. Consequently the
+nonconcentrated case needs no census hypothesis. -/
+namespace TomarPencil
+open Tiles
+variable {P L : Type*} [DecidableEq P] [DecidableEq L] {A : Arc P L}
+
+theorem named : Named P L Atlas.charts := by
+  intro t h B v k _
+  have a : t = Family0.code ∨ t = Family1.code ∨ t = Family2.code ∨ t = Family3.code := by
+    simpa only [remaining,List.mem_cons,List.not_mem_nil,or_false] using h
+  rcases a with rfl|rfl|rfl|rfl
+  · exact Family0.covered B v k
+  · exact Family1.covered B v k
+  · exact Family2.covered B v k
+  exact Family3.covered B v k
+
+theorem label_census : LabelCensus P L Projections.book := labels_of_named Atlas.verified named
+
+theorem eight_census : EightCensus P L Catalog.entries := eight_of_labels label_census
+
+theorem complete : Complete A := complete_of_labels label_census
+
+theorem exclude_of_parallel (h : ParallelCases P L) : IsEmpty (Pencil A) :=
+  exclude_of_labels label_census h
+
+end TomarPencil

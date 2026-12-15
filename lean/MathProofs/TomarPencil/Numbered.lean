@@ -39,6 +39,7 @@ structure Numbered (B : Board P L) (u : Tiles.Profile) where
   inj : Function.Injective zero
   range : ∀ z, z ∈ B.Z ↔ ∃ i, zero i = z
   col : ∀ i p, B.deficit (packet p) (zero i) = valAt (u i) p
+  cross : ∀ i j, i.val/3 ≠ j.val/3 → B.Cross (zero i) (zero j)
   sep : ∀ i j, i ≠ j → B.Cross (zero i) (zero j) → i.val/3 ≠ j.val/3
 
 theorem Sieved.in_frame (h : B.Sieved) (k : B.HasType s) :
@@ -84,7 +85,7 @@ theorem Sieved.numbered (h : B.Sieved) (a : s ∈ remaining) (k : B.HasType s) :
     simp only [List.getElem?_map,List.getElem?_eq_getElem (show i.val < v.length by omega),r,
       Option.map_some,Option.some.injEq] at u
     exact u
-  refine ⟨⟨e,f,inj,sur,?_,?_⟩⟩
+  refine ⟨⟨e,f,inj,sur,?_,?_,?_⟩⟩
   · intro i j
     rw [← iden]
     obtain ⟨d,g,y⟩ := F.digits (b i)
@@ -92,6 +93,10 @@ theorem Sieved.numbered (h : B.Sieved) (a : s ∈ remaining) (k : B.HasType s) :
     · exact d.symm
     · exact g.symm
     exact y.symm
+  · intro i j ne D v w z
+    apply ne
+    rw [← (reading _ a).2 i,← (reading _ a).2 j,← iden,← iden]
+    exact F.constant v w z
   intro i j _ c
   rw [← (reading _ a).2 i,← (reading _ a).2 j,← iden,← iden]
   exact F.indices (b _) (b _) c

@@ -1,1 +1,1 @@
-import MathProofs.TomarPencil.Atlas
+import MathProofs.TomarPencil.GridCoverage
