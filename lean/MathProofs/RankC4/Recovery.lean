@@ -96,4 +96,34 @@ theorem dimension (K : Type) [Field K] [Fintype K] (A : Adj X Y) :
   rw [Frame.initial] at h
   exact le_trans (Nat.le_add_right ..) (h.trans (by simp [Frame.empty]))
 
+-- A certified prediction factors through its actual label space.
+omit [LinearOrder X] [LinearOrder Y] [Fintype X] [Fintype K] in
+theorem Frame.rank_lower (b : Frame K X Y) (A : Adj X Y) (h : b.Exact A) :
+    (matrix K A).rank ≤ b.dim := by
+  let U : Matrix X (Fin b.dim) K := Matrix.of b.left
+  let V : Matrix (Fin b.dim) Y K := Matrix.of fun i j => b.right j i
+  have e : matrix K A = U * V := by
+    ext i j
+    rw [Matrix.mul_apply]
+    exact (h i j).symm
+  rw [e]
+  exact (Matrix.rank_mul_le_left U V).trans
+    (U.rank_le_card_width.trans (Fintype.card_fin _).le)
+
+theorem tight (K : Type) [Field K] [Fintype K] (A : Adj X Y)
+    (hs : ¬ large (recover K A).last) :
+    (recover K A).last.dim = (matrix K A).rank :=
+  le_antisymm (dimension K A)
+    (Frame.rank_lower _ A ((recovered K A).complete.resolve_left hs))
+
+theorem fallback_iff (K : Type) [Field K] [Fintype K] (A : Adj X Y) :
+    large (recover K A).last ↔ order X Y ^ 3 < Fintype.card K ^ (matrix K A).rank := by
+  constructor
+  · intro h
+    exact lt_of_lt_of_le h (Nat.pow_le_pow_right Fintype.card_pos (dimension K A))
+  · intro h
+    by_contra hs
+    rw [← tight K A hs] at h
+    exact hs h
+
 end RankC4

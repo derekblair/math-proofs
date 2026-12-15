@@ -133,3 +133,6 @@ import MathProofs.PrototypeMotifs
 
 -- Exact dealer entropy under pooled threshold exposure (PR #174).
 import MathProofs.PooledExposure
+
+-- Exact four-cycle counts and witnesses from finite-field adjacency rank (PR #178).
+import MathProofs.RankC4

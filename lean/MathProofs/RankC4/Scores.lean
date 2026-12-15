@@ -12,6 +12,9 @@ variable {X Y K : Type}
 
 def common (A : Adj X Y) (i k : X) := (A k).filter fun j => j ∈ A i
 
+lemma mem_common {A : Adj X Y} {i k : X} {j : Y} :
+    j ∈ common A i k ↔ j ∈ A k ∧ j ∈ A i := mem_filter
+
 lemma common_comm (A : Adj X Y) (i k : X) : common A i k = common A k i := by
   ext
   simp [common, and_comm]
