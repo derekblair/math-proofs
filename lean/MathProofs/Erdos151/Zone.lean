@@ -47,14 +47,6 @@ theorem Tight.zpool (t : Tight G F) (h : v ∈ marks F b 4) :
     n (mem_shared.mp (eq.symm ▸ (mem_shared.mpr ⟨t.core.1 u,q⟩ : i ∈ shared G b v))).2⟩,
     fun ⟨ne,u,n⟩ => ⟨ne,u,fun q => n (t.core.1 q)⟩⟩
 
-theorem Tight.zsize (t : Tight G F) (h : v ∈ marks F b 4) :
-    3 ≤ (zone F b v).card ∧ (zone F b v).card ≤ 5 := by
-  rw [t.zpool h]
-  have e := ((mem_marks F).mp h).1
-  have d := t.ambient h
-  have a := (pool_count t.core e).resolve_right (not_lt.mpr (t.core.degree_eight t.hk e))
-  exact ⟨by omega,small_pool t.core t.hk t.bd t.no e (by rw [t.n,d])⟩
-
 theorem Tight.no_three (t : Tight G F) (h : v ∈ marks F b 4)
     {S : Finset V} (sub : S ⊆ zone F b v) (i : Independent G S) : S.card ≤ 2 := by
   by_contra! big
@@ -63,11 +55,26 @@ theorem Tight.no_three (t : Tight G F) (h : v ∈ marks F b 4)
   obtain ⟨K,k,kn,ik⟩ := pool_pair t.core t.hk supp e.symm
   rw [t.zpool h] at sub
   obtain ⟨R,_,l,n,z,hz,f⟩ := retain_pairs t.core supp e sub k i ik (by omega)
-  rw [card_univ,t.n,← common_count,t.ambient h] at n
+  rw [card_univ,← common_count,t.ambient h] at n
   have := t.bd b
   have := t.bd v
-  obtain ⟨A,T,L,M,r,s⟩ := trim_pair t.core t.hk t.bd e l (by omega) hz f
-  exact t.no ⟨A,T,11,L,M,r,by omega⟩
+  exact t.no (.pair b v z R e l hz f (by omega))
+
+theorem Tight.zsize (t : Tight G F) (h : v ∈ marks F b 4) :
+    3 ≤ (zone F b v).card ∧ (zone F b v).card ≤ 5 := by
+  rw [t.zpool h]
+  have e := ((mem_marks F).mp h).1
+  have a := (pool_count t.core e).resolve_right (not_lt.mpr (t.core.degree_eight t.hk e))
+  have d := t.ambient h
+  refine ⟨by omega,?_⟩
+  by_contra! large
+  have sub : pool G F univ b v ⊆ neighborsIn G univ b := pool_sub t.core (Subset.refl _)
+  have tf : TriangleFreeOn G (pool G F univ b v) := fun _ _ _ r s u =>
+    (neighborhood_free G t.hk univ b).1 (sub r) (sub s) (sub u)
+  obtain ⟨J,j,n,i⟩ := triple_of_six tf large
+  rw [← t.zpool h] at j
+  have := t.no_three h j i
+  omega
 
 theorem Tight.zuniversal (t : Tight G F) (h : v ∈ marks F b 4)
     (m : x ∈ zone F b v) (d : 4 ≤ codegree G b x) (n : y ∈ zone F b v)

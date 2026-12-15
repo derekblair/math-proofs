@@ -150,8 +150,8 @@ theorem colored_free (ram : RamseyOn R m k) (size : m ≤ R.card)
   obtain ⟨I,s,sz,i⟩ := ram _ (augmented_triangleFree h.red h.redFree) U u n
   exact ⟨I,s.trans u,sz.ge,free_of_independent h (s.trans u) i⟩
 
-theorem free_eight (hk : G.CliqueFree 4) (ram : RamseyOn R 28 8)
-    (size : 28 ≤ R.card) : FreeIn G R 8 := by
+theorem free_eight (hk : G.CliqueFree 4) (ram : RamseyOn R m 8)
+    (size : m ≤ R.card) : FreeIn G R 8 := by
   by_cases c : ColorableOn G R
   · exact colored_free ram size c
   obtain ⟨Q,core,supp⟩ := core_on c
@@ -174,17 +174,22 @@ theorem Core.triple (core : Core G F) (hk : G.CliqueFree 4)
   exact triple_of_six t ((show 6 ≤ 8 by decide).trans
     ((core.degree_eight hk e).trans (card_le_card all)))
 
-theorem uncolored_nine (hk : G.CliqueFree 4)
-    (ram : ∀ U : Finset V, RamseyOn U 28 8)
-    (size : 34 ≤ R.card) (badcolor : ¬ ColorableOn G R) : FreeIn G R 9 := by
+theorem uncolored_nine_from {m : ℕ} (hk : G.CliqueFree 4) (enough : 3 ≤ m)
+    (ram : ∀ U : Finset V, RamseyOn U m 8)
+    (size : m + 6 ≤ R.card) (badcolor : ¬ ColorableOn G R) : FreeIn G R 9 := by
   by_contra bad
   obtain ⟨Q,core,supp⟩ := core_on badcolor
   obtain ⟨u,v,e⟩ := core.edge
   obtain ⟨J,j,n,i⟩ := core.triple hk supp e
   have cap := degree_cap (k := 8) hk bad u
-  obtain ⟨S,s,_,sz,legal⟩ := anchor_residual (m := 28) core (supp e) j i
+  obtain ⟨S,s,_,sz,legal⟩ := anchor_residual (m := m) core (supp e) j i
     (by omega) (by omega)
   exact bad (free_anchor (supp e) s legal (free_eight hk (ram S) sz.ge))
+
+theorem uncolored_nine (hk : G.CliqueFree 4)
+    (ram : ∀ U : Finset V, RamseyOn U 28 8)
+    (size : 34 ≤ R.card) (badcolor : ¬ ColorableOn G R) : FreeIn G R 9 :=
+  uncolored_nine_from hk (by decide : 3 ≤ 28) ram size badcolor
 
 /-- A protected witness on 34, 35 (or more) vertices. The ambient cap is
 taken before adding original lone edges to both colors. -/

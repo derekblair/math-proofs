@@ -1,4 +1,5 @@
-import MathProofs.Erdos151.Balance
+import MathProofs.Erdos151.Transfer
+import MathProofs.Erdos151.RamseyCases
 
 /-!
 The H = 13 reduction with the 56- and 57-vertex transfers removed.
@@ -51,7 +52,14 @@ theorem short_plan_free (hk : G.CliqueFree 4) (bounded : Bounded G)
 /-- No local classification assumptions remain at order 63. -/
 theorem plan_sixtythree (hk : G.CliqueFree 4) (bounded : Bounded G)
     (core : Core G F) (n : Fintype.card V = 63) : ShortPlan G F :=
-  Classical.byContradiction fun no => (Tight.mk hk bounded core n no).impossible
+  by
+    cases cut_plan core hk bounded with
+    | pair u v z U e l hz f size =>
+      obtain ⟨A,R,L,M,r,s⟩ := trim_pair core hk bounded e l (by omega) hz f
+      exact ⟨A,R,11,L,M,r,by omega⟩
+    | star A U a l size =>
+      obtain ⟨S,s,t⟩ := exists_subset_card_eq (show 41 ≤ U.card by omega)
+      exact ⟨A,S,10,l.trim s,by omega,Route.star41 t,by omega⟩
 
 /-- A high core edge gives a protected 48-set even at order 64. -/
 theorem plan_sixtyfour (hk : G.CliqueFree 4) (bounded : Bounded G)
@@ -63,21 +71,30 @@ theorem plan_sixtyfour (hk : G.CliqueFree 4) (bounded : Bounded G)
   obtain ⟨A,R,l,m,r,s⟩ := plan_of_pair core hk bounded e (by unfold Affordable; omega)
   exact ⟨A,R,11,l,m,r,by omega⟩
 
-/-- The only extra input at every order from 63 on is RamseyData. -/
+/-- Of the two original Ramsey hypotheses, the larger one suffices. -/
+theorem bound_from_41 (G : SimpleGraph V) (hk : G.CliqueFree 4) (n : 63 ≤ Fintype.card V)
+    (h : H13 V) (ram : ∀ R : Finset V, R.card = 48 → RamseyOn R 41 10) :
+    ∃ T : Finset V, T.card ≤ Fintype.card V - 13 ∧ Transversal G T := by
+  apply transversal_of_core_case G hk h
+  intro F bd core
+  have r41 : ∀ U : Finset V, RamseyOn U 41 10 :=
+    fun _ => ramsey_restrict (by omega : 48 ≤ Fintype.card V) (by decide) ram
+  exact finish_cut hk bd core (by decide : 41 ≤ 41) n r41
+
+/-- Original two-field interface, retained for comparison. -/
 theorem reduced_bound (G : SimpleGraph V) (hk : G.CliqueFree 4) (n : 63 ≤ Fintype.card V)
     (h : H13 V) (ram : RamseyData V) :
-    ∃ T : Finset V, T.card ≤ Fintype.card V - 13 ∧ Transversal G T := by
-  apply transversal_bound
-  by_cases bounded : Bounded G
-  · by_cases c : ColorableOn G univ
-    · exact colorable_case h.1 c
-    obtain ⟨Q,core⟩ := select_core G c
-    have done := short_plan_free hk bounded core n ram
-    by_cases at63 : Fintype.card V = 63
-    · exact done (plan_sixtythree hk bounded core at63)
-    exact done (plan_sixtyfour hk bounded core (by omega))
-  · unfold Bounded at bounded
-    obtain ⟨b,hb⟩ := not_forall.mp bounded
-    exact ⟨neighborsIn G univ b,by omega,neighborhood_free G hk univ b⟩
+    ∃ T : Finset V, T.card ≤ Fintype.card V - 13 ∧ Transversal G T :=
+  bound_from_41 G hk n h ram.at41
+
+theorem ramsey_data_of_cases (a : Cases28) (b : Cases41 28) : RamseyData V :=
+  ⟨fun _ _ => ramsey_28_of_cases a _,fun _ _ =>
+    ramsey_41_of_cases (ramsey_28_of_cases a) b _⟩
+
+/-- Three finite extension tests with no use of the 28-vertex bound. -/
+theorem bound_of_cases (G : SimpleGraph V) (hk : G.CliqueFree 4) (n : 63 ≤ Fintype.card V)
+    (h : H13 V) (tests : Cases41 30) :
+    ∃ T : Finset V, T.card ≤ Fintype.card V - 13 ∧ Transversal G T :=
+  bound_from_41 G hk n h fun _ _ => ramsey_41_of_cases ramsey_eight_counting tests _
 
 end Erdos151

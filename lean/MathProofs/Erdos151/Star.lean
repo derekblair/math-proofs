@@ -1,6 +1,6 @@
 import MathProofs.Erdos151.WheelPaint
 
-/-! Three anchors at order 63. The center keeps an independent set.
+/-! Order-independent bounds on the cost of two or three anchors. The center keeps an independent set.
 Each leaf keeps its own independent pair outside the center's star. -/
 noncomputable section
 open Finset
@@ -9,12 +9,19 @@ namespace Erdos151
 
 variable {V : Type*} [Fintype V] {G F : SimpleGraph V} {a b c v x y z : V}
 
+/-- A pair costs at most 15 vertices and retains a core neighbor.
+A three-anchor star costs at most 22 vertices. -/
+inductive CutPlan (G F : SimpleGraph V) : Prop where
+  | pair (u v z : V) (R : Finset V) (e : F.Adj u v) (l : Legal G {u,v} R)
+      (hz : z ∈ R) (f : F.Adj u z) (size : Fintype.card V ≤ R.card + 15) : CutPlan G F
+  | star (A R : Finset V) (a : A.card = 3) (l : Legal G A R)
+      (size : Fintype.card V ≤ R.card + 22) : CutPlan G F
+
 structure Tight (G F : SimpleGraph V) : Prop where
   hk : G.CliqueFree 4
   bd : Bounded G
   core : Core G F
-  n : Fintype.card V = 63
-  no : ¬ ShortPlan G F
+  no : ¬ CutPlan G F
 
 def N (G : SimpleGraph V) (b : V) := neighborsIn G univ b
 def shared (F : SimpleGraph V) (b v : V) := N F b ∩ N F v
@@ -32,7 +39,14 @@ theorem codeg_comm (F : SimpleGraph V) (b v : V) :
   rw [← shared_size,← shared_size,shared_comm]
 
 theorem Tight.cap (t : Tight G F) (e : F.Adj b v) : codegree G b v ≤ 4 :=
-  (remaining_codegrees t.core t.hk t.bd t.n.ge t.no e).2.2.1
+  by
+    by_contra! high
+    have supp : ∀ ⦃u w⦄, F.Adj u w → u ∈ (univ : Finset V) := fun _ _ _ => mem_univ _
+    obtain ⟨R,_,l,n,z,hz,f⟩ := two_anchors t.core t.hk supp e
+    rw [card_univ,← common_count] at n
+    have := t.bd b
+    have := t.bd v
+    exact t.no (.pair b v z R e l hz f (by omega))
 
 theorem Tight.range (t : Tight G F) (e : F.Adj b v) :
     2 ≤ codegree F b v ∧ codegree F b v ≤ 4 :=
@@ -148,13 +162,10 @@ theorem Tight.star (t : Tight G F) {J K L : Finset V}
         mem_union.mpr (.inr (mem_union.mpr (.inr q)))))
   have small : 23 ≤ D.card := by
     by_contra! bad
-    have r : 41 ≤ R.card := by
-      unfold R
-      rw [card_sdiff_of_subset (subset_univ D),card_univ,t.n]
-      omega
-    obtain ⟨S,s,n⟩ := exists_subset_card_eq r
-    exact t.no ⟨A,S,10,legal.trim s,by rw [show A.card = 3 from triple_card ba.ne bc.ne ac],
-      Route.star41 n,by omega⟩
+    apply t.no (.star A R (triple_card ba.ne bc.ne ac) legal ?_)
+    unfold R
+    rw [card_sdiff_of_subset (subset_univ D),card_univ]
+    omega
   have ca := wing_cost t ba k kn
   have cc := wing_cost t bc l ln
   have cb : B.card + J.card ≤ 13 := by
