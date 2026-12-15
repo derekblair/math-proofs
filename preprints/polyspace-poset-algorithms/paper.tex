@@ -107,49 +107,49 @@ the jump index is $n-1-b$. To join two words, it matters which labels meet
 at the cut. A single distinguished optional label is enough to recover
 the endpoint information needed at the outer cut.
 
-\subhead{Table}
-Optionally tag a label $z\in A$. Store the selected count, a bit recording
-selection of $z$, the first and last tokens, and the bump count. Record
-core tokens by identity. Use one symbol for an optional first token,
-and distinguish the tag from all other optional tokens at the last
-position. The empty word has empty endpoints. The table has polynomial size.
-
-\subhead{Bases}
-For $q=0,1$ classify untagged optionals as free or dependent on the sole
-core label. Start with the empty word. Track how many of each class have
-appeared, together with the table state and a bit for whether the core
-label has appeared. Emit a legal class with multiplicity equal to its
-unused size, or emit the unused tag or core label with multiplicity one.
-Dependent labels require their predecessor. A bump occurs precisely when
-a dependent label immediately follows the core label. Sum states by
-length, accepting every state that has emitted the whole core. Each
-labelled word has exactly one sequence of choices.
+\subhead{Ordinary table}
+For each degree $k$ keep the first token, the last token and $b$.
+Record core tokens by identity and all optional tokens by one symbol.
+The length $q+k$ distinguishes the empty word. The table has at most
+$(n+1)^4$ cells. For $q=0$ all bumps vanish. For $q=1$ use the split
+at zero from page 1. The stripped suffix starts with the sole core token.
+It has exactly one bump if it contains a dependent label, and zero otherwise.
 
 \subhead{Combining two rows}
-Use the split on page 1. The tag belongs to at most one child. The left
-first token survives. Add one boundary bump precisely when the left
-last token is a core label below the right first token. No extra can
-precede that right token. If $z$ is an unused member of $E$, choose
-whether to include it among the $j$ extras and choose the rest from
-the $|E|-i-1$ other available labels. Otherwise choose all $j$ from
-$|E|-i$ labels.
+Use the split on page 1. The first token of the prefix survives unless
+the prefix is empty. Add one bump precisely when its last token is a core
+label below the first suffix token. Optional labels are maximal and the
+first suffix token is always in the core.
 
-Suppose the stripped suffix has $b_R$ bumps. For $j>0$ choose $d$ bump
-gaps and $e$ other internal gaps to fill. Let $\tau$ indicate use of the
-terminal gap. With $1\le h=d+e+\tau\le j$, the number of insertions of
-this fixed set of extras is
-$$\bin{b_R}{d}\bin{\ell-1-b_R}{e}\bin{j-1}{h-1}j!.$$
-The third factor cuts the ordered extras into positive runs. Exactly $d$
-bumps disappear. Without a terminal run keep the previous last token.
-Otherwise the last token is an extra. If the tag is among the extras,
-$(j-1)!$ permutations end in it and the remaining $j!-(j-1)!$ end in
-another label. For $j=0$ there is one unchanged suffix. The factors depend
-only on the two rows, and the cut and deletion recover all choices.
+Choose the $j$ extras from the $|E|-i$ unused labels. Insert them in a
+fixed order. For a current suffix of length $m$ with $b$ bumps, there are
+$b$ internal positions that destroy one bump, $m-1-b$ internal positions
+that preserve the count, and one terminal position. The last choice keeps
+$b$ and replaces the last token by the optional symbol. No choice changes
+the first suffix token. Each insertion is reversible by deleting its label.
+
+Equivalently, pull a score $G$ on final states back through these steps.
+Suppressing the fixed first token and writing $v$ for the last token and
+$*$ for the optional symbol, one backward step replaces $G(v,b)$ by
+$$bG(v,b-1)+(m-1-b)G(v,b)+G(*,b),$$
+omitting zero terms. Tabulate each layer before the next step. An indicator
+score computes one output bin. A gap that loses a bump on its first
+insertion cannot lose it again when the run grows.
+
+\subhead{Resolving a tag}
+Fix $z\in A$. A second table with $z$ deleted gives all words omitting
+$z$. From its degree $k-1$ append $z$ to get exactly the degree $k$ words
+ending in $z$. This is legal because $z$ is maximal. The old last token
+gives a new bump exactly when it is a core label below $z$. The new last
+token is optional, and the first is unchanged unless the word was empty.
+For $k=0$ the terminal class is empty. Subtract both disjoint classes
+from the ordinary bins to get the words containing $z$ elsewhere. This
+recovers both the selection bit and the terminal bit.
 
 \subhead{Outer cut}
 For each ideal $I$ of size $\half$, take $A=\Max(I)$ and $Q=I\setminus A$.
-Run once per tag in $A$, taking all optionals and keeping only words ending
-in that tag. Every last label is maximal. Apply the same procedure to the
+Use the terminal class of each tag at degree $|A|$. Every last label
+is maximal. An empty half contributes one empty word. Apply the same rule to the
 dual of the complement and reverse the words to recover first labels.
 Multiply the two counts, adding a bump if the two meeting labels are
 comparable. Each extension has a unique outer cut and endpoint pair.
@@ -210,7 +210,9 @@ cost at most $4\Phi$ before the polynomial factor. For $q\ge2$ put
 $c=\lceil q/2\rceil$. Then $4(c+1)\le3(q+1)$, so
 $1+4(c+1)^6\le(q+1)^6$. Each outer half thus costs at most
 $2(n+1)^6 c_0^n$ candidates, allowing for rounding. Including the outer
-scan gives $5(n+1)^6 c_0^n$.
+scan gives $5(n+1)^6 c_0^n$. Deleting a tag leaves the core unchanged.
+Building both banks of terminal tables costs at most $5(n+1)^7 c_0^n$
+candidates per score. One pass per bump index suffices.
 
 \note{A depth-first traversal keeps only polynomially many table rows
 per level. Counts are bounded by $2^n n!$ and each merge uses polynomially
@@ -358,14 +360,13 @@ time and use a depth-first recursion on midpoint ideals. The stack has
 logarithmic depth and no exponential table. This completes the proof.
 
 \subhead{Scope}
-The Lean theorem {\tt base\_counter} proves the value of the untagged
-counter on page 1 and the subset bound on page 3. It compares the result
-directly with the number of permutations having no inverted comparison.
-The formalization also bounds the bits in each completed vector entry
-and the length of a chain of active calls. A count of subset visits leaves
-the cost of each visit and the storage of live data to be justified.
-The bit time and space bounds, tagged histogram and faster volume
-evaluator still rely on written proofs.
+Lean verifies the labelled counter and the histogram against permutations
+with no inverted comparison. It proves that the reported minimum is
+attained and bounds every extension from below. The subset bounds on
+page 3 include rejected candidates. The instrumented traversal bounds
+peak frame reservations in a specified layout. Verifying all primitive
+bit costs and temporary storage, and deriving the faster evaluator from
+the volume expansion, remain separate obligations.
 
 \vfill\noindent{\smallrm [1] R. P. Stanley, {\fontsize{10}{11}\itshape Two poset polytopes},
 Discrete Comput. Geom. 1 (1986), 9--23, Corollary 4.2.}\par
