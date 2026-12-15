@@ -1,4 +1,5 @@
 import MathProofs.PooledExposure.Example
+import MathProofs.PooledExposure.Scales
 
 /-!
 # Exact dealer entropy under pooled exposure

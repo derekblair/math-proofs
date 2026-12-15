@@ -15,6 +15,7 @@ import MathProofs.PooledExposure
 #print axioms PooledExposure.hermite
 #print axioms PooledExposure.truncated_det
 #print axioms PooledExposure.full_rank
+#print axioms PooledExposure.bad_scales
 #print axioms PooledExposure.Parameters.recovers
 #print axioms PooledExposure.Parameters.determined
 #print axioms PooledExposure.Parameters.square
@@ -45,5 +46,5 @@ open Lean
             throwError "{n} in {m} relies on {ax}"
         checked := checked + 1
       IO.println s!"{m} {data.constNames.size}"
-  if modules != 15 || checked == 0 then throwError "Unexpected audit scope of {modules} modules"
+  if modules != 16 || checked == 0 then throwError "Unexpected audit scope of {modules} modules"
   IO.println s!"MODULES={modules} DECLARATIONS={checked} NONSTANDARD=0"
