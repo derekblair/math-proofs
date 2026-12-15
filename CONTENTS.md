@@ -553,6 +553,8 @@ Thirteen modules across [`lean/Mathproofs/Topology/`](lean/Mathproofs/Topology/)
 
 - [Exact min-plus formula complexity of directed TSP](preprints/tropical-tsp-formula/) ([PDF](preprints/tropical-tsp-formula/paper.pdf), [source](preprints/tropical-tsp-formula/paper.tex), [Lean proof map](lean/docs/tropical-tsp-formula.md), [verification](VERIFY-180.md), PR #180). **[PROVED]** Fixed binary trees for directed tours and prescribed-endpoint paths have exact variable count $H(d)=4^d 2^{(\log_2 d)^2/4+O(\log d)}$ for $d$ arcs. [Lean](lean/MathProofs/TropicalTSP.lean) also gives the exact recurrence for nonnegative prices and the same bounds on ternary and three-level directed metric inputs.
 
+- [Counting parallel paths on dyadic cuts](preprints/dyadic-rank/) ([PDF](preprints/dyadic-rank/paper.pdf), [source](preprints/dyadic-rank/paper.tex), [Lean proof map](lean/docs/dyadic-rank.md), [verification](VERIFY-182.md), PR #182). **[PARTIAL]** Exact weighted parallel-path sums, injective bicliques, a simple-cycle reference count and rank bounds on ordered hosts. The proposed fast bit algorithms from raw adjacency lists remain open in Lean.
+
 ## Versions and citations
 
 Corrections and revisions are recorded as new versions, with previously released versions remaining accessible in git history — see [`history.md`](history.md). To cite an individual manuscript, use the BibTeX block in its `preprints/<slug>/README.md`.

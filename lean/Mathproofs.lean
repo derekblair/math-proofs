@@ -145,3 +145,6 @@ import MathProofs.RankC4
 
 -- Exact fixed min-plus formula complexity of directed TSP (PR #180).
 import MathProofs.TropicalTSP
+
+-- Dyadic cut rank and parallel paths, semantic results and schedule bounds (PR #182).
+import MathProofs.DyadicRank

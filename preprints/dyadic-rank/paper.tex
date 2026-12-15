@@ -1,0 +1,333 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=1in,headheight=14pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,array}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\soft}{\widetilde O}
+\newcommand{\head}[1]{\par\medskip\noindent\textbf{#1}\quad\ignorespaces}
+\newcommand{\page}[1]{\clearpage\section{#1}}
+\newcommand{\code}[1]{\textnormal{\texttt{#1}}}
+\newtheorem{theorem}{Theorem}
+\setlength{\emergencystretch}{2em}
+\setlength{\parindent}{1.15em}
+\setlength{\parskip}{3pt}
+\renewcommand{\arraystretch}{1.2}
+\linespread{1.04}
+\raggedbottom
+\begin{document}
+
+\begin{center}
+{\LARGE\bfseries Counting parallel paths on dyadic cuts\par}
+\vspace{6pt}
+{\large Rational rank, signed weights and injective bicliques\par}
+\vspace{7pt}
+{\small Math Proofs Project \quad $\cdot$ \quad Verification note 182 \quad $\cdot$ \quad December 2026}
+\end{center}
+
+\begin{abstract}
+A weighted path sum can have a nonsymmetric matrix even on an undirected
+host. We factor its two directed sibling blocks separately and pair two
+matrices of moments. We prove an exact contraction identity, bound its
+dimensions by the sibling ranks of the original adjacency matrix, and
+remove collisions in $K_{2,p}$ by a signed recurrence. A separate support
+inversion checks simple cycles. We isolate the additional algorithmic
+hypotheses needed to turn these identities into bounds on bit cost.
+\end{abstract}
+
+\section{What is counted}
+Let $G$ be a simple undirected graph with $n$ vertices, $m$ edges, a fixed
+order and adjacency matrix $A$. Bisect each interval of size at least two
+after its first $\lfloor S/2\rfloor$ vertices, where $S$ is its size. Let
+$H=\lceil\log_2 n\rceil$ for $n\ge1$ and $H=0$ otherwise.
+Write $r\ge1$ for an upper bound on the rational ranks of the sibling
+rectangles $A[X,Y]$. There is no search over orders.
+
+Take $p$ labeled paths from role $a$ to role $b$, with pairwise disjoint
+internal roles. Allow at most one single-edge path in a simple pattern.
+Each role has a rational weight function on vertices. The weight of an
+assignment is its product of role weights and edge entries. A zero weight
+can implement a forbidden assignment. The homomorphism sum includes
+collisions, even $a=b$ in the image. For path $j$ with internal weights
+$w_{j,1},\ldots,w_{j,\ell_j-1}$ in order, set
+\[
+ K_j=A\diag(w_{j,1})A\cdots\diag(w_{j,\ell_j-1})A .
+\]
+A single edge has kernel $A$. With endpoint weights $u,v$ the sum is
+\begin{equation}
+ Z=\sum_{x,y}u(x)v(y)\prod_{j=1}^p K_j(x,y). \tag{1}
+\end{equation}
+Indeed, expanding the first step of each path gives a sum over the next
+vertex. Iteration gives the product of all edge and internal weights on
+that path. For fixed endpoints the internal choices are independent, so
+distributing the product in (1) enumerates every assignment once.
+
+\head{Scope.} The Lean theorems below establish identities over finite
+types. Section 6 distinguishes the cost of a proposed schedule from the
+bit complexity of discovering and using the factors on raw input.
+
+\page{Why the cut dimensions stay small}
+
+For a matrix $M$ on the host and a vertex set $X$, put
+$\rho_X(M)=\rk M[X,\overline X]$. Write $P_X$ for the diagonal projector
+onto $X$. The zero extension $P_X M P_Y$ has the same rank as $M[X,Y]$.
+Restriction recovers the rectangular matrix. Conversely, multiplying on
+the left and right by the two coordinate inclusions and projections
+recovers its zero extension. Neither operation increases rank. This works
+also for an empty shore or a zero block.
+
+\begin{theorem}
+At a split with parent depth $d$ (root depth zero), both oriented
+sibling blocks of $K_j$ have rank at most $\ell_j(d+1)r$.
+In particular the common bound $\ell_j H r$ works throughout the tree.
+\end{theorem}
+\begin{proof}
+Let $X,Y$ be the two children of $B$. The outside of $X$ is the disjoint
+union of $Y$ and the outside of $B$. The second block uses only a subset
+of the rows in the outgoing block of $B$, so
+\[
+ \rho_X(A)\le \rk A[X,Y]+\rho_B(A).
+\]
+At the root there are no outside columns. Induction bounds $\rho_X(A)$
+by $(d+1)r$, and the argument for $Y$ uses the reverse block.
+
+To follow paths which can leave and reenter the parent, keep all outside
+columns until the final restriction. Insert $P_X+P_{\overline X}=I$
+between two factors to get
+\begin{align*}
+ P_X MN P_{\overline X}
+ &= (P_X M P_{\overline X})(N P_{\overline X})
+    +(P_X M)(P_X N P_{\overline X}),\\
+ \rho_X(MN)&\le \rho_X(M)+\rho_X(N).
+\end{align*}
+A diagonal factor commutes with the projectors and cannot increase the
+outgoing rank. Repeated application yields
+$\rho_X(K_j)\le\ell_j\rho_X(A)$. Restrict the columns to $Y$.
+\end{proof}
+
+\head{From rank to coordinates.} If $q_j=\rk K_j[X,Y]$, take a basis of
+the column space of the zero extension. Its vectors give the columns of
+$U_j$, and the coordinates of each column of the block give a row of
+$V_j$. Then
+\[
+ K_j(x,y)=\sum_{i=1}^{q_j}U_j(x,i)V_j(y,i)
+ \qquad(x\in X,\ y\in Y).
+\]
+Rank zero gives an empty sum. This construction uses choice. The proof
+does not price the computation of a basis, bound its denominators or
+assume that one was supplied with the graph.
+
+\head{Formal statements.} See \code{rank\_cut}, \code{path\_width} and
+\code{factor\_exists} in the \code{DyadicRank} namespace. The width
+theorem states the uniform bound and applies to arbitrary rational
+matrices with both directed ranks bounded.
+
+\page{Pairing two matrices of moments}
+
+Choose $s=\lfloor p/2\rfloor$ and $t=p-s$. Split the paths into the first
+$s$ and the remaining $t$. Coordinates $I$ and $J$ choose one basis
+index for each path in their respective groups. On an oriented sibling
+rectangle define
+\[
+ F_X(x,I)=\prod_{j\le s}U_j(x,I_j),\qquad
+ B_X(x,J)=\prod_{j>s}U_j(x,J_j).
+\]
+Define $F_Y,B_Y$ using $V_j$. The two arrays to be paired are
+\[
+ T_X=F_X^{\top}\diag(u|_X)B_X,\qquad
+ T_Y=F_Y^{\top}\diag(v|_Y)B_Y .
+\]
+If every $q_j\le R$, each array has at most $R^s$ rows and $R^t$ columns.
+Indeed the exact numbers are the products of the individual ranks in
+the respective groups, with the empty product one.
+
+\begin{theorem}
+The contribution of $X\times Y$ to (1) is exactly
+$\sum_{I,J}T_X(I,J)T_Y(I,J)$. Summing the two orientations at every
+split and adding the diagonal yields $Z$. Omitting the diagonal gives
+the sum subject to $x\ne y$.
+\end{theorem}
+\begin{proof}
+Expand the moments and interchange finite sums. For fixed $x,y$ the
+coefficient of $u(x)v(y)$ becomes
+\[
+ \left(\sum_I F_X(x,I)F_Y(y,I)\right)
+ \left(\sum_J B_X(x,J)B_Y(y,J)\right).
+\]
+Distributing each group gives the product of the corresponding kernel
+entries. An ordered pair of distinct vertices separates at exactly one
+split. Equal endpoints stay together to a leaf. Recursive bisection
+reaches sets of size at most one after $H$ steps.
+\end{proof}
+
+\head{Why orientation matters.} On the chain $1,2,3,4$, take a path of
+length three. Give its first internal role weights $2,3$ on vertices
+$2,3$ and its second weights $5,7$ there. There is only one three-step
+walk from $1$ to $4$. Thus $K(1,4)=14$ and $K(4,1)=15$. Doubling one
+orientation can fail even with unit endpoint weights.
+
+\head{Theta patterns.} For three paths the two groups have sizes one
+and two. Formula (1) includes repeated vertices. Imposing distinct
+endpoints alone still permits two internal roles to coincide. The next
+section removes this obstruction for paths of length two.
+
+\head{Formal statements.} \code{coord\_bound}, \code{balanced\_eq},
+\code{dyadic\_eq} and \code{parallel\_literal} use the actual path
+lengths and ranks, with no common-width or nonvanishing assumption.
+
+\page{Removing collisions in a biclique}
+
+Fix distinct endpoints $x,y$ of a $K_{2,p}$. For a middle role $i$ with
+weight $z_i$, let $b_i(a)=A(x,a)z_i(a)A(a,y)$. For any ordered list of
+such functions define
+\[
+ D(b_1,\ldots,b_p)=\sum_{\substack{f:[p]\to V\\ f\ \mathrm{injective}}}
+                   \prod_i b_i(f(i)),\qquad D()=1.
+\]
+Looplessness forces every nonzero term to avoid both endpoints. Because
+the adjacency entries are binary, $b_0(a)b_i(a)$ is precisely the
+middle function with unary weight $z_0 z_i$. This idempotence matters
+when roles are merged.
+
+\begin{theorem}
+For an added role with function $b_0$ the following recurrence computes
+the signed labeled injection sum after multiplication by $u(x)v(y)$
+and summation over distinct endpoints.
+\begin{align*}
+ D(b_0,b_1,\ldots,b_p)
+ &=\left(\sum_a b_0(a)\right)D(b_1,\ldots,b_p)\\
+ &\quad-\sum_{i=1}^p D(b_1,\ldots,b_{i-1},b_0 b_i,b_{i+1},\ldots,b_p).
+\end{align*}
+\end{theorem}
+\begin{proof}
+For a fixed injective assignment of the tail, the first term permits
+every image for the new role. Its forbidden images are precisely the
+$p$ distinct vertices of that tail. Subtracting the $i$th summand
+removes the choice of the $i$th image exactly once. No sign or
+positivity assumption on any weight enters this calculation.
+\end{proof}
+
+\head{Order of evaluation.} Keep the unrestricted factor in the first
+term as another independent two-edge path. In each subtraction replace
+one unary function by its pointwise product and recurse. At a terminal
+call evaluate all accumulated paths together by Section 3, omitting
+equal endpoints. The number of calls depends only on $p$. For example,
+three middle roles with a common function $b$ give
+\[
+ \left(\sum b\right)^3-3\left(\sum b\right)\left(\sum b^2\right)
+   +2\sum b^3 .
+\]
+On four common neighbors with unit weights this is $64-48+8=24$.
+
+\head{Labels.} With unit weights \code{biclique\_copies} expresses
+the labeled sum as $2p!$ times the number of choices of $x<y$ and a
+$p$-subset of their common neighbors. Each set has $p!$ orders, and
+swapping the endpoints contributes a factor two. For $p\ge3$ the
+degrees distinguish the shores in a non-induced edge copy. For $p=2$
+a four-cycle admits two choices of the distinguished shore. The final
+identification with edge sets and integer output routine are informal.
+
+\page{Two checks for cycles}
+
+\head{A mixed four-cycle term.} For a symmetric adjacency block matrix
+with diagonal blocks $X,Y$ and cross block $B$, squaring gives the
+off-diagonal block $XB+BY$. Squaring again and rotating products inside
+traces gives the identity checked by \code{fourth\_trace},
+\begin{align*}
+ \tr A^4 &=\tr X^4+\tr Y^4+2\tr((BB^{\top})^2)\\
+ &\quad+4\big(\|XB\|_F^2+\|BY\|_F^2+\langle XB,BY\rangle_F\big).
+\end{align*}
+Suppose $B_{ij}=\beta(a_i,b_j)$ for row and column tags. Set
+\[
+ O_i(v)=\sum_k X_{ik}\beta(a_k,v),\qquad
+ I_j(u)=\sum_l\beta(u,b_l)Y_{lj}.
+\]
+Writing $\mathcal A,\mathcal B$ for the images of the two tag maps gives
+\[
+ \sum_{i,j}(XB)_{ij}(BY)_{ij}
+ =\sum_{u\in\mathcal A,\ v\in\mathcal B}
+   \left(\sum_{i:a_i=u}O_i(v)\right)
+   \left(\sum_{j:b_j=v}I_j(u)\right).
+\]
+Partition the index pairs by their tags. On each rectangle the first
+factor depends only on the row and the second only on the column.
+This proves the formula, even over a semiring in the indicated order.
+The original \code{groupMixedTerm} supplied the regrouping step.
+\code{occupiedMixedTrace} supplies the products and the occupied tags.
+Neither identity finds binary tags or implements a Walsh transform.
+
+\head{A reference sum for every cycle length.} Let $k\ge3$. Give the
+start role weight $u$ and the next $k-1$ roles weights $w_1,\ldots,w_{k-1}$.
+For $T\subseteq V$ replace $A$ by $P_T A$ in the length-$k$ path kernel
+and set $F(T)=\sum_x u(x)K_T(x,x)$. Every departure is tested exactly
+once, so $F(T)$ counts all weighted closed walks supported in $T$.
+The labeled simple cycle sum is
+\[
+ \sum_{\substack{S\subseteq V\\|S|=k}}
+    \sum_{D\subseteq S}(-1)^{|D|}F(S\setminus D).
+\]
+A walk with image $B$ contributes only when $B\subseteq S$. In that
+case its coefficient for $S$ is $(1-1)^{|S\setminus B|}$, equal to one
+precisely for $S=B$. An assignment of $k$ positions has image of size
+$k$ exactly when it is injective. This proves the formula checked by
+\code{cycles\_literal}. The support sum has $\binom nk2^k$ terms.
+
+\head{A numerical check.} In $K_8$, the labeled totals for lengths
+$4,6,7,8$ are $1680,20160,40320,40320$, respectively. Each undirected
+edge cycle has $k$ starts and two orientations. Dividing by $2k$
+gives $210,1680,2880,2520$. The orbit conversion is informal.
+The faster methods in the research packets invert on role partitions
+and require further quotient-specific identities.
+
+\page{What the schedule would cost}
+
+Let $2\le w\le3$ be an available uniform square multiplication exponent
+over the chosen fields. For fixed $p\ge2$ write
+\[
+ e=t+s(w-2)=p-\lfloor p/2\rfloor(3-w),\qquad E=\max(w,e).
+\]
+Take $R\ge1$ bounding the feature widths, for instance
+$\max(1,Hr\max_j\ell_j)$. For a split of total size $S$ the proposed
+charges, up to constant factors, are
+\[
+\begin{array}{lll}
+\text{Size} & \text{Operation} & \text{Charge}\\ \hline
+S<R & \text{Reconstruct with tiles of side }S & SR S^{w-2}\\
+R\le S<R^s & \text{Reconstruct with tiles of side }R & S^2 R^{w-2}\\
+R^s\le S & \text{Form moments with tiles of side }R^s
+ & S R^t (R^s)^{w-2}.
+\end{array}
+\]
+In the last case there are at most a constant times
+$(S/R^s)(R^t/R^s)$ square products per moment. Each costs $O(R^{sw})$
+field operations. In the other cases the corresponding tile counts
+are $O(R/S)$ and $O((S/R)^2)$. The ratios being rounded are at least
+one. The field operations for a fixed number of entrywise products,
+or writing the two moments, fit the respective expressions.
+
+Each displayed charge is at most $SR^e$. In the first case use
+$R\le R^t$ and $S\le R^s$. In the second use $S\le R^t$ and $R\le R^s$.
+The node sizes sum to at most $n$ on each level. The resulting bound
+$HnR^e$ on the sum of the displayed charges is \code{treeCharge\_le}.
+For three paths, $e=w$. For a single remaining path a direct contraction
+of the two weighted column sums takes $O(SR)$ operations.
+
+\head{Conditional conclusion.} Suppose the raw ordered lists yield
+certified factors and all required modular path products, including
+diagonals, in $\soft(mr+nr^w)$ bit operations. Suppose also that the
+chosen field routines attain the tile charges up to logarithmic factors,
+and that sufficiently many good primes, signed reconstruction and
+output conversion fit that budget for fixed patterns with integer
+weights of polylogarithmic bit length. Then this accounting gives
+$\soft(mr+nr^E)$, with the same exponent for the biclique recurrence
+since $e$ is nondecreasing in $p$. These hypotheses are open in Lean.
+The rank proof uses a basis over $\Q$ and supplies no modular certificate.
+
+\head{Proof map.} The accompanying \code{lean/docs/dyadic-rank.md} maps
+the identities to Lean. The verification record \code{VERIFY-182.md}
+lists the individual research packets, including separate claims on
+profiles, cycle quotients, fast factor discovery and expected cost.
+\end{document}
