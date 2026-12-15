@@ -1,7 +1,7 @@
 import MathProofs.PolyspacePoset.Headline
 import MathProofs.PolyspacePoset.Alternatives
 import MathProofs.PolyspacePoset.UniformDevice
-import MathProofs.PolyspacePoset.ScaleRecovery
+import MathProofs.PolyspacePoset.LeafDevice
 
 /-! Trust audit for the count and jump algorithms, including private and generated
 declarations. Run separately against the newly built modules. -/
@@ -32,7 +32,7 @@ open Lean
         used := used.insert a
   IO.println s!"{seen.size} modules, {entries} stored entries, {checked} declarations, {theorems} theorem entries"
   IO.println s!"Axiom union {used.toList.mergeSort (fun a b => a.toString < b.toString)}"
-  unless seen.size == 319 && theorems ≥ 1938 do throwError "incomplete audit"
+  unless seen.size == 386 && theorems ≥ 2200 do throwError "incomplete audit"
 
 #print axioms PolyspacePoset.midpoint_bijection
 #print axioms PolyspacePoset.tails_card
@@ -289,3 +289,44 @@ open Lean
 #print axioms PolyspacePoset.Store.Physical.Builder.Division.post_run
 #print axioms PolyspacePoset.Store.Physical.Builder.Division.recover_stream
 #print axioms PolyspacePoset.Store.Physical.Builder.Division.scaled_decomposition
+#print axioms PolyspacePoset.Store.Physical.Builder.measured_device
+#print axioms PolyspacePoset.Store.Physical.Builder.price_A_execution
+#print axioms PolyspacePoset.Store.Physical.Builder.Runs.translate
+#print axioms PolyspacePoset.Store.Physical.Builder.Runs.redirect_bits
+#print axioms PolyspacePoset.Store.Physical.Builder.Runs.isolate_bits
+#print axioms PolyspacePoset.Store.Physical.Builder.Marked.process
+#print axioms PolyspacePoset.Store.Physical.Builder.Division.fold_factors
+#print axioms PolyspacePoset.Store.Physical.Builder.Division.borrow_scan
+#print axioms PolyspacePoset.Store.Physical.Builder.Division.compare_factors
+#print axioms PolyspacePoset.Store.Physical.Builder.Division.cross_price
+#print axioms PolyspacePoset.Store.Physical.Builder.Division.PriceFields.select
+#print axioms PolyspacePoset.Store.Physical.Builder.Division.price_device
+#print axioms PolyspacePoset.Store.Physical.Builder.Division.transfer_program
+#print axioms PolyspacePoset.Store.Physical.Builder.Division.from_bank
+#print axioms PolyspacePoset.Store.Physical.Builder.Division.resident_recovery
+#print axioms PolyspacePoset.Store.Physical.Builder.joint_len
+#print axioms PolyspacePoset.Store.Physical.Builder.history_stage
+#print axioms PolyspacePoset.Store.Physical.Builder.next_partition
+#print axioms PolyspacePoset.Store.Physical.Builder.match_pass
+#print axioms PolyspacePoset.Store.Physical.Builder.three_matchings
+#print axioms PolyspacePoset.Store.Physical.Builder.fields_from_matches
+#print axioms PolyspacePoset.Store.Physical.Builder.matrix_selector
+#print axioms PolyspacePoset.Store.Physical.Builder.selected_split
+#print axioms PolyspacePoset.Store.Physical.Builder.matrix_decomposition
+#print axioms PolyspacePoset.Store.Physical.Builder.dispatch_bits
+#print axioms PolyspacePoset.Store.Physical.Builder.branch_bound
+#print axioms PolyspacePoset.Store.Physical.Builder.terms_for
+#print axioms PolyspacePoset.Store.Physical.Builder.extend_form
+#print axioms PolyspacePoset.Store.Physical.Builder.missing_lower
+#print axioms PolyspacePoset.Store.Physical.Builder.met_upper
+#print axioms PolyspacePoset.Store.Physical.Builder.first_at
+#print axioms PolyspacePoset.Store.Physical.Builder.degree_at
+#print axioms PolyspacePoset.Store.Physical.Builder.Edges.allow
+#print axioms PolyspacePoset.Store.Physical.Builder.Edges.accept
+#print axioms PolyspacePoset.Store.Physical.Builder.Edges.degree
+#print axioms PolyspacePoset.Store.Physical.Builder.LeafRows.degree
+#print axioms PolyspacePoset.Store.Physical.Builder.Marked.pipe
+#print axioms PolyspacePoset.Store.Physical.Builder.Division.divide_factors
+#print axioms PolyspacePoset.Store.Physical.Builder.Division.divide_printed
+#print axioms PolyspacePoset.Store.Physical.Builder.LeafRows.weight
+#print axioms PolyspacePoset.Store.Physical.Builder.singleton_device

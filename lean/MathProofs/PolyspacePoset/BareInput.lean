@@ -71,12 +71,13 @@ theorem Pads.unique {l r : Strip} (h : Pads l r) (e : r.length = n) :
   unfold withZeros
   rw [show n-l.length = i by omega]
 
-theorem bare_run (n : ℕ) [PartialOrder (Point (shape n))] [DecidableLT (Point (shape n))]
-    (x : Fin (n*n) → Bool) (pm : Reads false (inputBits n x) (shape n)) :
-    ∃ (t : ℕ) (r : Strip), outputs n (withZeros (dataLimit n) r) ∧
-      (t : ℚ) ≤ rawRate n*(24889/10000 : ℚ)^n ∧
-      Flight (runtime n) (allBits n) t (bare n x) (.run (ready [] r)) := by
-  obtain ⟨t,r,out,tm,i,hi,e,sz,legal⟩ := integrated_run n x pm
+theorem remove_padding {x : Fin (n*n) → Bool} {t : ℕ} {r : Strip}
+    [PartialOrder (Point (shape n))] [DecidableLT (Point (shape n))]
+    (out : outputs n r) (h : Flight (runtime n) (allBits n) t (.run (initialState n x))
+      (.run (ready [] r))) :
+    ∃ r', outputs n (withZeros (dataLimit n) r') ∧
+      Flight (runtime n) (allBits n) t (bare n x) (.run (ready [] r')) := by
+  obtain ⟨i,hi,e,sz,legal⟩ := h
   have init : MatchesState (bare n x) (.run (initialState n x)) :=
     .run (.same ⟨_,rfl⟩)
   have done := init.iter n i
@@ -88,11 +89,20 @@ theorem bare_run (n : ℕ) [PartialOrder (Point (shape n))] [DecidableLT (Point 
     | run h =>
       cases h with
       | same g => exact ⟨_,rfl,g⟩
-  refine ⟨t,r',?_,tm,i,hi,endEq,?_,?_⟩
+  refine ⟨r',?_,i,hi,endEq,?_,?_⟩
   · rwa [pad.unique out.1]
   · intro j hj
     exact (init.iter n j).size.trans (sz j hj)
   · intro j hj
     exact (init.iter n j).legal (legal j hj)
+
+theorem bare_run (n : ℕ) [PartialOrder (Point (shape n))] [DecidableLT (Point (shape n))]
+    (x : Fin (n*n) → Bool) (pm : Reads false (inputBits n x) (shape n)) :
+    ∃ (t : ℕ) (r : Strip), outputs n (withZeros (dataLimit n) r) ∧
+      (t : ℚ) ≤ rawRate n*(24889/10000 : ℚ)^n ∧
+      Flight (runtime n) (allBits n) t (bare n x) (.run (ready [] r)) := by
+  obtain ⟨t,r,out,tm,h⟩ := integrated_run n x pm
+  obtain ⟨r',a,b⟩ := remove_padding out h
+  exact ⟨t,r',a,tm,b⟩
 
 end PolyspacePoset.Store.Physical

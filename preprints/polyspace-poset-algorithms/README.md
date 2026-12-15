@@ -16,7 +16,9 @@ The faster evaluator has a [discrete volume proof](../../lean/MathProofs/Polyspa
 
 [Builder.count_and_minimum](../../lean/MathProofs/PolyspacePoset/UniformDevice.lean) includes generation in the $O^*(2.4889^n)$ move and polynomial space bounds. One fixed finite device covers initialization, all core calls, both terminal orientations, both scans and all three filters, including every exhausted case. It emits the required tree, restores the dimension and clears its input and work stacks. The linked machine returns the count and attained minimum. Its space bound holds at every move.
 
-**Faster count.** [Division.recover_stream](../../lean/MathProofs/PolyspacePoset/ScaleRecovery.lean) starts from the signed stream’s final word and the size parameters. One six-stack program scales the numerator, builds the denominator, transfers the operands and divides exactly. The $2.47144$ bound covers the defined traversal charges. The [remaining proof](../../VERIFY-176.md#remaining-obligations) must implement selection and the chosen traversal on a bounded physical store and connect their outputs to this program.
+**Faster count.** The [selector](../../lean/MathProofs/PolyspacePoset/SelectorDevice.lean) reads the comparison matrix, constructs three matchings and compares the four prices by integer cross multiplication. The [controller](../../lean/MathProofs/PolyspacePoset/BranchBound.lean) meets the $O^*(2.47144^n)$ move bound through completion of A or entry to the weighted branch. The latter receives the selected decomposition and the comparison flags.
+
+For U, B and C, [singleton evaluation](../../lean/MathProofs/PolyspacePoset/LeafDevice.lean) checks endpoint occurrences and gates, computes the prefix degree and returns the transition word. [Recovery](../../lean/MathProofs/PolyspacePoset/RecoveryEnd.lean) starts with the full residue and separate size registers. It computes the required width, copies the low bits and performs scaling and exact division in the same bank. The [remaining proof](../../VERIFY-176.md#remaining-obligations) must implement and bound the intervening signed traversal on this machine.
 
 ## Reproduction
 

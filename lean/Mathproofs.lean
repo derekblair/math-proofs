@@ -155,6 +155,8 @@ import MathProofs.PolyspacePoset.SourceCases
 import MathProofs.PolyspacePoset.DivideRecovery
 import MathProofs.PolyspacePoset.UniformDevice
 import MathProofs.PolyspacePoset.ScaleRecovery
+import MathProofs.PolyspacePoset.LeafDevice
+import MathProofs.PolyspacePoset.BranchBound
 
 -- Sharp strong-clique size in C₆-free graphs at degree caps at least five (PR #177).
 import MathProofs.C6Sharp
