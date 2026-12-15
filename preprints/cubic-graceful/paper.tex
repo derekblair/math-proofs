@@ -253,11 +253,10 @@ At order twelve the kernel also checks that all 102 five-row prefixes
 are included in the partition into 27 batches.
 
 \paragraph{Remaining formal inputs.}
-Theorem \code{through12} is unconditional. Theorem
-\code{through20\_of\_censuses} takes the four census results for
-$14,16,18,20$ as hypotheses. The computations providing those inputs
-run outside Lean. The general decoding and counting proofs alone
-do not certify the numerical census in the kernel.
+The kernel verifies \code{through12} without any census assumptions.
+For the larger bound, \code{through20\_of\_censuses} takes the
+census results at orders 14, 16, 18 and 20 as hypotheses. The computations
+establishing these four inputs run outside Lean.
 
 \begin{thebibliography}{3}\small
 \bibitem{BGM} G. Brinkmann, J. Goedgebeur and B. D. McKay,
