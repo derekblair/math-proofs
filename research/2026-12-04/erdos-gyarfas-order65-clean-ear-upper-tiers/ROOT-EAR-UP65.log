@@ -1,0 +1,4 @@
+1 {'nodes': 281357, 'lookups': 16788531, 'transfers': 11110, 'seeds': 246}
+2 {'nodes': 144633, 'lookups': 6926611, 'transfers': 7190, 'seeds': 151}
+3 {'nodes': 48279, 'lookups': 2060721, 'transfers': 3208, 'seeds': 31}
+all 428 t>=1 ear representatives absent modulo strict-ear-tier/no-ear transfer

@@ -1,10 +1,15 @@
 #!/usr/bin/env bash
 set -euo pipefail
 src="$(cd "$(dirname "$0")" && pwd)"
-mathlib="$(cd "${1:?pass a Mathlib v4.34.1 checkout}" && pwd)"
+project="$(cd "$src/../../../lean" && pwd)"
+# Share the repository pins with the central verifier.
+ELAN_TOOLCHAIN="$(cat "$project/lean-toolchain")"
+export ELAN_TOOLCHAIN
+expected="$(python3 -c 'import json, sys; print(next(p["rev"] for p in json.load(open(sys.argv[1]))["packages"] if p["name"] == "mathlib"))' "$project/lake-manifest.json")"
+mathlib="$(cd "${1:?pass the Mathlib checkout pinned by lean/lake-manifest.json}" && pwd)"
 result="$(realpath -m "${2:-./verification}")"
 mkdir -p "$result"
-test "$(git -C "$mathlib" rev-parse HEAD)" = d13f23b723b8a846827a245b89c10fc7d3f11612
+test "$(git -C "$mathlib" rev-parse HEAD)" = "$expected"
 build="$(mktemp -d)"
 trap 'rm -rf "$build"' EXIT
 modules=(Packing Permutation Cardinal OrderBounds Limit Clip Rotation PlaneMeasure PolarMembership FiniteIndices CellSets RotateMeasure CellArrangement Interpretation PolarMeasure RadialMeasure DiskMeasure SectorNumeric CapIntegral LocalArea Density Question55 LiteralPaper)

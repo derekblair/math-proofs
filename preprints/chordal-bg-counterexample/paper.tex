@@ -1,0 +1,459 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\setlength{\emergencystretch}{3em}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\gam}{\gamma}
+\newcommand{\thet}{\theta}
+\newcommand{\BG}{B--G}
+\title{A counterexample to the chordal\newline Barcalkin--German problem}
+\author{}
+\date{Draft, 9 December 2026}
+\hypersetup{pdftitle={A counterexample to the chordal Barcalkin--German problem}}
+\begin{document}
+\maketitle
+\begin{abstract}
+We give a split graph on fifteen vertices with domination number three
+such that every spanning supergraph admitting a cover by three cliques
+has domination number at most two. Thus this graph fails the
+Barcalkin--German property asked about for chordal graphs in
+Aharoni and Szab\'o's Problem~1.6. The finite counterexample has an
+end-to-end Lean formalization. We also present the dossier's infinite
+family with exact clique-completion gap one, positive completion
+criteria for split graphs, and the complete pair-center obstruction on
+every even number of leaves at least eight. These extensions have the
+formalization boundaries stated below: their graph-level arguments are
+given in writing, and selected supporting statements are formalized.
+No novelty or global minimum-order claim is made.
+\end{abstract}
+
+\section{Definitions and scope}
+All graphs are finite, simple, and undirected. A set dominates a graph if
+every vertex belongs to the set or is adjacent to a member of it. Write
+$\gam(G)$ for the domination number and $\thet(G)$ for the minimum
+number of cliques covering the vertices. Covering cliques may overlap.
+A graph has the \BG\ property if it has a spanning supergraph $H$ with
+\[
+  \gam(H)=\gam(G)=\thet(H).
+\]
+Aharoni and Szab\'o ask whether every chordal graph has this
+property~\cite{AS}. This is a different question from Vizing's conjecture
+for the domination number of Cartesian products.
+
+Our graphs are split graphs: their vertices are partitioned into an
+independent set $L$ and a clique $C$. We call vertices of $L$ leaves and
+vertices of $C$ centers; ``leaf'' here denotes the independent side,
+not necessarily a vertex of degree one. A vertex covers a leaf if the
+leaf belongs to its closed neighborhood.
+
+The paper packages the mathematical prose in the PR~313 dossier at
+commit
+\begin{center}
+\small\texttt{90e6ad8e2320c888a135b6d4b90a810d890fed75}.
+\end{center}
+The source documents are the dossier README and the companion notes
+on near-maximum packing, six-leaf cyclic completion, predecessor
+budgets, and even-leaf pair centers.
+Reported historical computations and prior-art status are distinguished
+from the written proofs and from kernel-checked statements in
+Section~\ref{sec:verification}.
+
+\section{The fifteen-vertex counterexample}
+Let $L=\{0,1,2,3,4\}$ be independent. For every unordered two-element
+subset $P\subset L$, introduce a center $c_P$. Make the ten centers a
+clique, and join $c_P$ to exactly the two leaves in $P$.
+
+\begin{theorem}\label{thm:finite}
+The resulting fifteen-vertex graph $G$ is chordal, has $\gam(G)=3$,
+and does not have the \BG\ property. More precisely, every spanning
+supergraph of $G$ with a cover by at most three cliques has domination
+number at most two.
+\end{theorem}
+\begin{proof}
+The graph is split and hence chordal. Indeed, every nonempty induced
+subgraph containing a leaf has a simplicial vertex on the independent
+side: all of its neighbors lie in a clique. An induced subgraph
+consisting entirely of centers is complete. An induced cycle of length
+at least four would contradict the existence of a simplicial vertex in
+its vertex set.
+
+Each vertex covers at most two leaves, so two vertices cannot dominate
+all five leaves. The centers $c_{\{0,1\}},c_{\{2,3\}}$ and leaf $4$
+dominate the whole graph. Therefore $\gam(G)=3$.
+
+Suppose a spanning supergraph $H$ has a cover by at most three cliques.
+Assign each vertex one containing clique's label, allowing unused
+labels. Distinct vertices with the same label are adjacent in $H$.
+There are two cases.
+\begin{enumerate}
+\item At most two labels occur on $L$. At least three leaves share a
+label. Choose three such leaves $S$ and a leaf $x\in S$. The center
+$c_{L\setminus S}$ dominates every center and the other two leaves.
+The vertex $x$ covers all of $S$ in $H$, so
+$\{c_{L\setminus S},x\}$ dominates $H$.
+\item All three labels occur on $L$. Choose three leaves $S$ with
+distinct labels. The label of $c_{L\setminus S}$ agrees with that of
+exactly one $x\in S$. The two centers $c_{L\setminus S}$ and
+$c_{S\setminus\{x\}}$ dominate in $G$ every vertex except $x$.
+In $H$, the first center and $x$ have the same label, so these two
+centers dominate all vertices.
+\end{enumerate}
+In either case $\gam(H)\le2$, so no such $H$ preserves $\gam(G)=3$.
+\end{proof}
+
+\section{An infinite family with exact completion gap}
+For integers $k\ge3$ and $r\ge2$, put $n=(k-1)r+1$. Let $L$ be an
+independent $n$-set and let $C$ contain a center $c_P$ for every
+$r$-subset $P\subset L$. Make $C$ a clique and give $c_P$ precisely
+the leaves in $P$ as leaf neighbors. Denote this graph by $S_{k,r}$.
+
+\begin{proposition}\label{prop:family}
+The graph $S_{k,r}$ is connected and chordal, with domination number
+$k$. Among all spanning supergraphs preserving this domination number,
+the minimum possible clique-cover number is exactly $k+1$.
+\end{proposition}
+\begin{proof}
+The graph is connected and split. Each vertex covers at most $r$
+leaves, so at least $k$ vertices are needed to dominate $n=(k-1)r+1$
+leaves. Conversely, $k$ centers can cover all leaves and dominate the
+center clique.
+
+A spanning supergraph $H$ preserves domination number $k$ exactly when
+both of the following conditions hold:
+\begin{itemize}
+\item no new center-to-leaf adjacency is added;
+\item the induced graph $H[L]$ has maximum degree at most $r-1$.
+\end{itemize}
+For the first necessity, a center gaining a new leaf neighbor covers
+$r+1$ leaves. At most $k-2$ further centers cover the remaining
+$(k-2)r$ leaves, giving a dominating set of at most $k-1$ centers.
+For the second, a leaf covering at least $r+1$ leaves can be combined
+with at most $k-2$ centers covering the rest, choosing at least one
+center to dominate $C$. Again there are at most $k-1$ vertices.
+Conversely, under the two conditions every vertex still covers at
+most $r$ leaves, so $k-1$ vertices cannot dominate $L$. The original
+$k$-center witness remains valid.
+
+Suppose a preserving $H$ has a cover by at most $k$ cliques. Assign
+each leaf one containing clique. Every clique has at most $r$ leaves,
+so all $k$ labels must have nonempty leaf parts. Select one leaf
+representative from each part. Since
+\[
+ n-k=(k-1)(r-1)\ge r,
+\]
+there is an $r$-subset $P$ avoiding all representatives. Its center
+$c_P$ cannot belong to any covering clique, because it is not adjacent
+to that clique's selected representative. This is a contradiction.
+
+For the upper bound, partition $L$ into $k$ groups of size at most $r$
+and add only the edges within those groups. The two preserving
+conditions hold. The $k$ leaf cliques and $C$ give a cover by $k+1$
+cliques, proving the stated optimum.
+\end{proof}
+
+The case $(k,r)=(3,2)$ is Theorem~\ref{thm:finite}. The unbounded
+family is a written strengthening and is not claimed to be fully
+formalized in Lean.
+
+\section{A near-maximum packing criterion}
+\begin{proposition}\label{prop:packing}
+Suppose a split graph $G$ has domination number $k+1$, with $k\ge1$,
+and contains $k$ independent-side vertices whose closed neighborhoods
+are pairwise disjoint. Then $G$ has the \BG\ property.
+\end{proposition}
+\begin{proof}
+For each marked independent vertex $a$, make a block consisting of
+$a$ and its clique neighbors. Put all remaining vertices in block
+zero. Block zero is nonempty, since otherwise the $k$ marks dominate
+$G$. Complete each block into a clique.
+
+A dominating set of at most $k$ vertices in the completion must
+contain one vertex from every nonzero block and none from block zero.
+If one selected vertex belongs to the original clique, every center
+was already dominated, and none of the selected vertices acquired a
+new independent-side neighbor. The same set would then dominate $G$,
+a contradiction. Otherwise the set consists of the $k$ marks and
+misses block zero, again a contradiction.
+
+The $k+1$ blocks give a clique cover and hence a dominating set of at
+most $k+1$ vertices. Since domination number is at most clique-cover
+number, both numbers equal $k+1$ in the completion.
+\end{proof}
+
+For domination number three, a pair of independent vertices with no
+common clique neighbor therefore implies the \BG\ property. With at
+most four independent vertices, if all pairs had a common clique
+neighbor then domination would be at most two. Thus every such split
+graph with domination number three is \BG.
+
+With five independent vertices, suppose every pair has a common
+clique neighbor. No center can see three or more independent vertices,
+since then two centers would dominate. Thus all ten pair-neighborhood
+types must occur. The negative proof in Theorem~\ref{thm:finite}
+still applies with duplicate or additional singleton and empty center
+supports. This gives a restricted classification and requires at
+least fifteen vertices in the class with at most five independent
+vertices. It does not establish global minimum order. The general
+criterion and cover are formalized; this short classification argument
+is written, not separately kernel-checked.
+
+\section{Six leaves and cyclic completion}
+\begin{proposition}\label{prop:six}
+Let a split graph have exactly six independent-side vertices, each
+center seeing at most two of them, and domination number three.
+Then it has the \BG\ property.
+\end{proposition}
+\begin{proof}
+Pair the leaves into three blocks $A,B,C$. For a center seeing two
+different blocks, assign it to the predecessor of these two blocks
+in the cycle $A\to B\to C\to A$. Assign a center seeing only one block
+to that block, and an empty center arbitrarily. Each leaf belongs to
+its own block. Complete each owner class to a clique.
+
+Every vertex now covers its pair and at most one leaf in the
+successor pair. Two vertices in different classes miss at least one
+leaf of the omitted pair, because at most one of their classes
+precedes it. Two vertices in the same class also miss a leaf.
+Consequently no pair dominates. The old three-vertex dominating set
+remains dominating, and the owner classes give a three-clique cover.
+Both numbers are therefore exactly three.
+\end{proof}
+
+Arbitrarily many duplicate, singleton, and empty center supports are
+allowed. The formalization proves support assignment and the relevant
+missing-leaf statements; the final graph interpretation uses the
+preceding argument.
+
+\section{The predecessor-budget criterion}
+Let $G$ be a split graph with $kr$ independent leaves grouped into
+$k$ blocks of size $r\ge1$, with centers seeing at most $r$ leaves,
+and suppose $\gam(G)=k$. Give each center an owner block containing
+at least one of its neighbors whenever it has a neighbor. Assume
+that for every block $j$ there is at most one other owner block $i$
+whose centers see any leaf of $j$. Assign leaves to their own blocks,
+and complete the owner classes into cliques.
+
+\begin{proposition}\label{prop:budget}
+This completion preserves domination number $k$ and has clique-cover
+number $k$.
+\end{proposition}
+\begin{proof}
+Every vertex covers its own entire block and at most $r-1$ external
+leaves. Suppose a set $S$ dominates. Let $O$ be its occupied owner
+blocks and $M$ the omitted blocks. For $i\in O$, let $n_i\ge1$ be the
+number of selected vertices owned by $i$, and let $t_i$ count the
+omitted blocks whose unique predecessor is $i$.
+
+Every omitted block must have a predecessor in $O$, since $r\ge1$
+and all its leaves must be covered. Its leaves can only be covered
+from that predecessor. The $rt_i$ distinct leaves therefore require
+\[
+ rt_i\le(r-1)n_i.
+\]
+It follows that $n_i\ge t_i+1$: otherwise
+$rn_i\le rt_i\le(r-1)n_i$, contradicting $n_i\ge1$.
+Summing gives
+\[
+ |S|=\sum_{i\in O}n_i\ge |O|+\sum_{i\in O}t_i
+      =|O|+|M|=k.
+\]
+The old dominating set remains valid and the $k$ completed classes
+cover all vertices. Hence both numbers equal $k$.
+\end{proof}
+
+For $r=2$, any pairing of $2k$ leaves whose simple cross-block support
+graph is a pseudoforest admits such ownership. Orient each tree away
+from its root and each unicyclic component consistently around its
+cycle and away from that cycle. The indegree is at most one. Assign
+each cross-block center to the tail of its edge. The six-leaf result
+is the case $k=3$, since any simple graph on three vertices is a
+pseudoforest. No assertion is made that every split graph satisfies
+the hypothesis. The arbitrary finite covering bound is formalized;
+its split-graph translation is the argument above.
+
+\section{The even-leaf complete pair-center family}
+For $k\ge4$, let $G$ have $2k$ independent leaves and a clique center
+for every unordered pair of leaves, adjacent to exactly that pair
+among the leaves.
+
+\begin{theorem}\label{thm:even}
+The graph $G$ has domination number $k$. The minimum clique-cover
+number among spanning supergraphs preserving $\gam(G)=k$ is exactly
+$k+1$.
+\end{theorem}
+\begin{proof}
+Each original vertex covers at most two leaves, whereas $k$ disjoint
+pair-centers cover all leaves and centers. Thus $\gam(G)=k$.
+Suppose a preserving supergraph has a cover by at most $k$ cliques.
+Choose one clique label per vertex, allowing unused labels, and
+retain only original and same-label edges. The resulting completion
+lies between $G$ and the preserving supergraph, so its domination
+number is still $k$.
+
+Any set containing a center and covering all leaves dominates this
+completion. No vertex can cover four or more leaves: combine such a
+vertex with at most $k-2$ original centers covering the remaining at
+most $2k-4$ leaves. Include a center if needed when no leaves remain.
+The result dominates in at most $k-1$ vertices. Consequently every
+occupied leaf-label block has size at most three.
+
+\paragraph{All labels occur on leaves.}
+Let $t$ be the number of occupied leaf labels. If $t\le k-2$, choose
+one leaf per occupied label and one center. These at most $k-1$
+vertices dominate. If $t=k-1$ and some center has an occupied label,
+choose it and one representative from every other occupied block.
+If all centers have the unused label, some occupied block has size at
+most two because $2k/(k-1)<3$ for $k\ge4$. Choose an original center
+covering that block and leaf representatives for the other blocks.
+Again there are at most $k-1$ vertices. Thus exactly $k$ leaf labels
+are occupied.
+
+\paragraph{The two possible block profiles.}
+There are $2k$ leaves in $k$ blocks of sizes one, two, or three, so
+the numbers of singleton and triple blocks are equal. Two singleton
+blocks are impossible. Their pair-center sees both singleton leaves
+and all leaves in its own label block, thus covering at least two
+entire blocks. At most $k-2$ additional representatives give a
+dominating set of at most $k-1$ vertices. Hence either all blocks are
+pairs, or there is one singleton $S$, one triple $T$, and $k-2$ pairs.
+
+\paragraph{Excluding the singleton/triple profile.}
+Write $s$ for the singleton leaf. Every center incident with $s$ must
+own $S$: otherwise it covers its own block and $S$, giving the same
+$k-1$-vertex contradiction. Choose two pair blocks $U,V$, which exist
+since $k\ge4$. A center joining $u\in U$ to $v\in V$ must own $S,U$,
+or $V$; ownership of another pair or of $T$ would cover at least four
+leaves.
+
+If it owns $U$, it covers all of $U$ and $v$. The center joining $s$
+to the other leaf of $V$ owns $S$ and covers that remaining leaf.
+These two centers cover $S,U,V$. Add one leaf of $T$ and one
+representative from each of the other $k-4$ pair blocks. This is a
+dominating set of $2+1+(k-4)=k-1$ vertices. Ownership of $V$ is
+excluded symmetrically. All four $U$--$V$ cross-centers must therefore
+own $S$. Two disjoint ones cover $S,U,V$, and the same representatives
+again give $k-1$ vertices.
+
+\paragraph{Excluding the all-pair profile.}
+Every cross-center must own one of its two incident blocks, since
+another owner would yield four covered leaves. For two blocks $i,j$,
+at least one direction has source-owned cross-centers reaching each
+leaf of the target. Otherwise choose a leaf untouched in each
+direction; the center joining them could own neither endpoint block.
+
+Choose one such full direction for each pair of blocks. This gives a
+tournament on $k\ge4$ blocks, so some block has indegree at least two.
+Choose two centers owned by distinct in-neighbor blocks, reaching
+different leaves of the target block. These centers cover all leaves
+in the three blocks. Add one representative per remaining $k-3$
+blocks. The resulting $2+(k-3)=k-1$ vertices dominate, a contradiction.
+
+\paragraph{Attaining $k+1$.}
+Complete $k$ disjoint leaf pairs into cliques and keep the original
+center clique separate, adding no center-to-leaf edge. Each vertex
+still covers at most two leaves, so domination remains $k$. The leaf
+pairs and the center clique give $k+1$ covering cliques. Together with
+the preceding exclusion of at most $k$, this proves the optimum.
+\end{proof}
+
+The proof is independent of computation. The complete pair-center
+graph with six leaves is \BG\ by Proposition~\ref{prop:six}; the
+obstruction above begins at eight leaves.
+
+\section{Formalization, computations, and provenance}\label{sec:verification}
+The five Lean files are in
+\texttt{research/reports/chordal-bg-counterexample/}. Their scope is:
+\begin{description}
+\item[\texttt{ChordalBG.lean}]
+Defines the concrete graph on $\mathrm{Fin}\,5+\mathrm{Fin}\,10$,
+its closed neighborhoods, and an overlapping clique-cover predicate.
+The final theorem {\small\texttt{ChordalBG.complete\_counterexample}} proves
+domination number three, the simplicial-vertex formulation of
+chordality, and the two-vertex domination conclusion for every
+three-clique spanning supergraph. This is the end-to-end finite
+formalization.
+\item[\texttt{NearPacking.lean}]
+The closed symmetric reflexive relation formulation proves the
+construction and exclusion of dominating sets of size at most $k$
+in \texttt{splitCriterion}, and the cover bound in
+\texttt{label\_cover}. The five-independent-vertex classification
+argument is not separately formalized.
+\item[\texttt{CyclicCompletion.lean}]
+Proves support assignment over all 64 subsets, missing leaves for
+pairs of nine maximal cover types, and the arbitrary-center
+completion missing-leaf theorem. The independent side is indexed by
+$\mathrm{Fin}\,3\times\mathrm{Fin}\,2$ and the center type is arbitrary.
+\item[\texttt{PredecessorBudget.lean}]
+Proves the arbitrary finite covering bound
+\texttt{cover\_lower\_bound}, using a finite-union cardinal inequality
+and fiber sums. Its graph-completion interpretation is written above.
+\item[\texttt{EvenPairCenters.lean}]
+Proves two abstract lemmas. The lemma
+\texttt{full\_direction} supplies a full ownership direction between
+two pair blocks. The relation lemma \texttt{two\_incoming\_four}
+supplies two distinct incoming sources when four distinct labels
+exist. These lemmas do not themselves define the graph or formalize
+the complete proof of Theorem~\ref{thm:even}.
+\end{description}
+
+The checked-in project pins are authoritative for builds. This
+packaging uses the current project pin, Lean 4.35.0 and Mathlib commit
+\texttt{56a005855ea17e0b0958f73ec801ae140b0a1679}; older dossier notes
+describe historical Lean 4.34.1 checks. Fresh verification compiled all
+five modules and printed the axiom dependencies of all 29 named
+theorems. Only the standard axioms \texttt{propext},
+\texttt{Classical.choice}, and \texttt{Quot.sound} occur; some theorems
+use none. The source scan found no admitted proofs or native decision
+bypass. Commands and verbatim evidence are recorded separately in the
+worktree's \texttt{VERIFY.md}.
+
+\paragraph{Computational evidence reported by the source dossier.}
+The base replay reports 120 unordered possibly equal original vertex
+pairs, 32,192 induced subsets of size at least four, and 2,391,485
+partitions into at most three classes, with 23,323,010 exact pair
+domination checks. Its incidence-subfamily replay reports that every
+proper subfamily with domination three admits a \BG\ completion,
+within the restricted five-leaf census of 22,719 partial-assignment
+nodes. The cyclic replay reports 25 literal support/leaf types and
+325 pairs with repetition, with at most five covered leaves. The
+predecessor-budget notes report 609,495 randomized coverage-search
+states without a small cover. The even-family notes report an exact
+CSP on the 15 sorted eight-leaf block profiles with at most four
+labels; the profiles $(1,2,2,3)$ and $(2,2,2,2)$ required respectively
+11 and 130 nodes and were reported unsatisfiable. These are source
+dossier reports, not new runs performed to produce this PDF and not
+premises of the written proofs.
+
+\paragraph{Prior-art boundary.}
+The dossier identifies the question in Aharoni and Szab\'o~\cite{AS}
+and notes its appearance as unsettled in Harnaker's 2022 thesis,
+page~38~\cite{Harnaker}. It also records that the abstract, but not
+the full text, of Pilipczuk, Pilipczuk, and \v Skrekovski's 2012
+paper~\cite{PPS} had been checked. This PDF adds no literature audit,
+priority determination, or novelty claim. The restricted minimum-order
+statement in Section~4 is not a global minimum-order result.
+
+\begin{thebibliography}{9}
+\raggedright
+\bibitem{AS}
+R.~Aharoni and T.~Szab\'o,
+\emph{Vizing's conjecture for chordal graphs},
+Discrete Mathematics 309 (2009), 1766--1768.
+\href{https://doi.org/10.1016/j.disc.2008.02.025}{doi:10.1016/j.disc.2008.02.025}.
+
+\bibitem{Harnaker}
+Z.~Harnaker, University of Cape Town thesis (2022), p.~38.
+\href{https://open.uct.ac.za/items/5cde3723-1c47-4ba6-a2ae-13a20276c012}{UCT repository record}.
+
+\bibitem{PPS}
+Pilipczuk, Pilipczuk, and \v Skrekovski,
+Discrete Applied Mathematics (2012).
+\href{https://doi.org/10.1016/j.dam.2012.06.011}{doi:10.1016/j.dam.2012.06.011}.
+Full text not audited for this package.
+\end{thebibliography}
+\end{document}

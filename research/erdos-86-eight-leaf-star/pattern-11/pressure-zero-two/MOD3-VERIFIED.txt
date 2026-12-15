@@ -1,0 +1,3 @@
+mod3-only-p0-2-2-2-2-0 verified RUP additions 812472 deletions 1054601
+mod3-only-p0-2-2-2-2-1 verified RUP additions 813548 deletions 1051073
+mod3-only-p0-2-2-2-2-2 verified RUP additions 618649 deletions 550848
