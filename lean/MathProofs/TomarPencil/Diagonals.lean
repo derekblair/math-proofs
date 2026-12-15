@@ -46,6 +46,7 @@ theorem Sieved.diagonal (h : B.Sieved) (hx : x ∈ B.Z) (z : B.deficit p x = 0) 
   obtain ⟨_,r⟩ := h.valid.post_in hl s
   exact disjoint_left.mp (h.valid.matching _ _ _ r _ hl _ hm ne s t) a b
 
+omit [DecidableEq L] in
 theorem Diagonal.post (d : B.Diagonal p D) (h : B.Valid) {b} (hu : u ∈ B.pool p b) :
     ∃! l, l ∈ D ∧ u ∈ B.posts l := by
   have le (v) (_ : v ∈ B.pool p b) : degree D B.posts v ≤ 1 := by
@@ -81,6 +82,7 @@ theorem Diagonal.avoid (d : B.Diagonal p D) (h : B.Valid) (hl : l ∈ B.grid p) 
   rw [← eq] at z
   simpa only [card_eq_one_iff_existsUnique,mem_filter] using z
 
+omit [DecidableEq L] in
 /-- Each post occurs three times, once opposite each post on the other side. -/
 theorem Valid.post_degree (h : B.Valid) {b} (hu : u ∈ B.pool p b) :
     degree (B.grid p) B.posts u = 3 := by

@@ -50,7 +50,9 @@ theorem two (ht : T ∈ tests) :
       ((F.mark a).2 = base.2 ∧ (F.mark c).2 = base.2) ∨
       ((F.mark b).2 = base.2 ∧ (F.mark c).2 = base.2) := by
     simp only [shuffles,List.mem_cons,List.not_mem_nil,or_false] at t r
-    grind
+    clear * - t r
+    rcases t with t|t|t|t|t|t <;> rw [t] at r <;>
+      simp only [Prod.mk.injEq] at r <;> grind
   have same (v) (h : v ∈ F.U) (w : (F.mark v).2 = base.2) : F.mark v = base :=
     Prod.ext (F.iu h) w
   rcases step with ⟨u,v⟩|⟨u,v⟩|⟨u,v⟩

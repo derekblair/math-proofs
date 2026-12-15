@@ -18,7 +18,7 @@ theorem reject (h : B.Sieved) {p : Patterns.Order} (hp : p ∈ orders)
   simp only [shuffles,List.mem_cons,List.not_mem_nil,or_false] at codes
   rcases codes with k|k|k|k|k|k
   all_goals apply make _ _ _ _ k
-  all_goals ext z; rw [parts]; simp only [mem_insert,mem_singleton]; tauto
+  all_goals first | exact parts | (ext z; rw [parts]; simp only [mem_insert,mem_singleton]; tauto)
 
 theorem eight (h : B.Sieved) : ∃ t ∈ survivors, B.HasType t := by
   obtain ⟨t,ht,hm⟩ := h.pattern

@@ -73,10 +73,12 @@ theorem fit_of_counts {a b c d : Mark} {s u v i j k t : ℕ}
     show 2 - second b - u = k by omega,show 1 - third b - v = t by omega]
   exact ⟨ab,ac,bc,both,by omega,by omega,by omega,by omega,e,f,g,h⟩
 
+omit [DecidableEq L] in
 theorem link_zero (far : Disjoint (B.posts l) (B.posts m)) :
     B.link l m = 0 ↔ ¬ Disjoint (B.ends l) (B.ends m) := by
   simp [link,far]
 
+omit [DecidableEq L] in
 theorem link_bound (B : Board P L) (l m) : B.link l m ≤ 1 := by
   unfold link
   split <;> decide

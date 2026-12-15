@@ -30,8 +30,12 @@ theorem TD.Skeleton.no_candidate {S : T.Skeleton} {a : L × L} (ha : a ∈ S.tar
     obtain ⟨R,r,rfl⟩ := mem_image.mp u
     exact none R r k
   refine ⟨pivot,?_⟩
-  rw [TD.Skeleton.search,ExactCover.solve,dif_pos (show S.targets.Nonempty from ⟨a,ha⟩),hit,z]
-  rfl
+  rw [TD.Skeleton.search,ExactCover.solve]
+  split
+  · rw [hit,z]
+    rfl
+  · rename_i neg
+    exact (neg ⟨a,ha⟩).elim
 
 def AllRejected (P L : Type*) [DecidableEq P] [DecidableEq L] : Prop :=
   ∀ T : TD P L, ∀ S : T.Skeleton, S.Rejected
@@ -40,10 +44,10 @@ def TripletsRejected (P L : Type*) [DecidableEq P] [DecidableEq L] : Prop :=
   ∀ T : TD P L, ∀ S : T.Skeleton, T.Triplet S.extra → S.Rejected
 
 theorem noExtension_of_rejected (h : AllRejected P L) : NoExtension P L :=
-  fun T => ⟨fun E => (h T E.toSkeleton).no_extension E rfl⟩
+  fun T => ⟨fun E => TD.Skeleton.no_extension (h T E.toSkeleton) E rfl⟩
 
 theorem noTriplet_of_rejected (h : TripletsRejected P L) : NoTripletExtension P L :=
-  fun T E k => (h T E.toSkeleton k).no_extension E rfl
+  fun T E k => TD.Skeleton.no_extension (h T E.toSkeleton k) E rfl
 
 theorem lineCap_of_rejected {A : Arc P L} (h : AllRejected P L) : A.LineCap :=
   lineCap_of_noExtension (noExtension_of_rejected h)

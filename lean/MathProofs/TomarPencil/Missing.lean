@@ -11,6 +11,7 @@ variable {x y : P} {U : Finset P} {l m : L}
 namespace Skeleton
 variable (S : T.Skeleton)
 
+omit [DecidableEq L] in
 theorem column_of (hy : y ∈ S.K \ S.block S.axis) :
     ∃ U ∈ T.columns, U ≠ S.extra ∧ y ∈ U := by
   let C := T.columns.erase S.extra
@@ -32,6 +33,7 @@ theorem column_of (hy : y ∈ S.K \ S.block S.axis) :
   obtain ⟨V,hv,b⟩ := mem_biUnion.mp (show y ∈ C.biUnion id by rw [eq]; exact hy)
   exact ⟨V,(mem_erase.mp hv).2,(mem_erase.mp hv).1,b⟩
 
+omit [DecidableEq L] in
 theorem unique (hl : l ∈ S.lines) (hm : m ∈ S.lines) (k : 1 < (S.block l ∩ S.block m).card) :
     l = m := by
   obtain ⟨a,ha,b,hb,n⟩ := one_lt_card.mp k
@@ -40,6 +42,7 @@ theorem unique (hl : l ∈ S.lines) (hm : m ∈ S.lines) (k : 1 < (S.block l ∩
   have sub := (S.four _ hl).2
   exact (S.join _ (sub i) _ (sub r) n).unique ⟨hl,i,r⟩ ⟨hm,j,s⟩
 
+omit [DecidableEq L] in
 theorem meets (hl : l ∈ S.lines) (ne : l ≠ S.axis) (h : l ∉ T.rows) :
     (S.block l ∩ S.block S.axis).card = 1 := by
   have t : ¬ Disjoint (S.block l) (S.block S.axis) := fun d =>
@@ -47,6 +50,7 @@ theorem meets (hl : l ∈ S.lines) (ne : l ≠ S.axis) (h : l ∉ T.rows) :
   exact le_antisymm (le_of_not_gt (fun k => ne (S.unique hl S.axis_in k)))
     (card_pos.mpr (not_disjoint_iff_nonempty_inter.mp t))
 
+omit [DecidableEq L] in
 theorem triple (hl : l ∈ S.lines) (ne : l ≠ S.axis) (h : l ∉ T.rows)
     (hu : U ∈ T.columns) (nu : U ≠ S.extra) (b : y ∈ S.block l) (a : y ∈ U) :
     (S.block l ∩ U).card = 3 := by
@@ -65,6 +69,7 @@ theorem triple (hl : l ∈ S.lines) (ne : l ≠ S.axis) (h : l ∉ T.rows)
   rw [(S.four _ hl).1,k] at v
   rw [eq]; omega
 
+omit [DecidableEq L] in
 theorem row_hit (hl : l ∈ T.rows) (hu : U ∈ T.columns) (nu : U ≠ S.extra) :
     (S.block l ∩ U).card = 1 := by
   have sub : U ⊆ S.K := Subset.trans (S.affine _ hu nu).1 sdiff_subset

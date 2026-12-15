@@ -40,8 +40,13 @@ theorem Valid.contact (h : B.Valid) (hl : l ∈ B.grid p) (hm : m ∈ B.grid p) 
   have t (S T : Finset P) : Disjoint S T ↔ (T ∩ S).card = 0 := by
     rw [disjoint_comm,disjoint_iff_inter_eq_empty,card_eq_zero]
   unfold link
-  rw [t,t]
-  split_ifs <;> omega
+  split
+  · rename_i d
+    rw [(t _ _).mp d.1,(t _ _).mp d.2]
+  · rename_i d
+    have k : ¬ ((B.ends m ∩ B.ends l).card = 0 ∧ (B.posts m ∩ B.posts l).card = 0) :=
+      fun h => d ⟨(t _ _).mpr h.1,(t _ _).mpr h.2⟩
+    omega
 
 theorem Sieved.links (h : B.Sieved) (hl : l ∈ B.grid p) :
     ∑ m ∈ B.grid p, B.link l m = ∑ z ∈ B.ends l, B.deficit p z := by
@@ -53,7 +58,7 @@ theorem Sieved.links (h : B.Sieved) (hl : l ∈ B.grid p) :
       have k := (h.valid.edge _ _ hl).1
       have z : B.ends l ≠ ∅ := by intro e; rw [e] at k; contradiction
       simp [link,z,k,(h.valid.coordinates _ _ hl).1]
-    rw [if_neg n,add_zero]
+    simp only [n,↓reduceIte,add_zero]
     exact h.valid.contact hl hm n
   have a := sum_congr rfl g
   have t (x) (hx : x ∈ B.posts l) : degree (B.grid p) B.posts x = 3 := by
@@ -125,7 +130,7 @@ theorem total (h : B.Sieved) (hl : l ∈ B.grid p) (a : p ≠ q) (b : p ≠ r) (
   have u := C.mass hl a b c
   have v := C.mass hl b a c.symm
   have t := sum_congr (s₁ := B.ends l) rfl (fun x hx => h.three ((h.valid.edge _ _ hl).2.1 hx))
-  simp_rw [three_indices a b c,sum_insert (by simp [a,b]),sum_insert (by simp [c]),
+  simp_rw [three_indices a b c,sum_insert (show p ∉ ({q,r} : Finset (Fin 3)) by simp [a,b]),sum_insert (show q ∉ ({r} : Finset (Fin 3)) by simp [c]),
     sum_singleton] at t
   rw [sum_add_distrib,sum_add_distrib,sum_const,(h.valid.edge _ _ hl).1] at t
   simp only [smul_eq_mul] at t

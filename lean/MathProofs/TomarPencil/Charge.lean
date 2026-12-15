@@ -38,7 +38,7 @@ theorem Frame.exclude (F : B.Frame T) (ht : T ∈ tests) : False := by
   have f := complement F.h.valid d e de
   have df : Disjoint (B.incident x F.p) (B.grid F.p \ (B.incident x F.p ∪ B.incident y F.p)) :=
     disjoint_left.mpr fun _ i j => (mem_sdiff.mp j).2 (mem_union_left _ i)
-  letI : Nonempty L := by
+  let _ : Nonempty L := by
     obtain ⟨l,_⟩ := card_pos.mp (show 0 < (B.grid F.p).card by rw [F.h.valid.size]; decide)
     exact ⟨l⟩
   have pick : ∀ l ∈ B.incident x F.p, ∃ m n,

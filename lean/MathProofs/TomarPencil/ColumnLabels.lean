@@ -35,7 +35,7 @@ def idx (x : P) : ℕ := if x ∈ F.U then 0 else if x ∈ F.V then 1 else 2
 
 def mark (x : P) : Mark := (F.idx x,weight (B.deficit F.p x) (B.deficit F.q x) (B.deficit F.r x))
 
-theorem iu (a : x ∈ F.U) : F.idx x = 0 := if_pos a
+theorem iu (a : x ∈ F.U) : F.idx x = 0 := by simp [idx,a]
 theorem iv (a : x ∈ F.V) : F.idx x = 1 := by
   have n := disjoint_left.mp (F.h.valid.disj F.v F.u F.apart.1.symm) a
   simp [idx,n,a]
