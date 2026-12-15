@@ -1,3 +1,4 @@
+import MathProofs.TomarPencil.Matching
 import MathProofs.TomarPencil.Family0
 import MathProofs.TomarPencil.Family1
 import MathProofs.TomarPencil.Family2
@@ -27,5 +28,8 @@ theorem complete : Complete A := complete_of_labels label_census
 
 theorem exclude_of_parallel (h : ParallelCases P L) : IsEmpty (Pencil A) :=
   exclude_of_labels label_census h
+
+theorem exclude_of_matching (h : MatchingCases P L) : IsEmpty (Pencil A) :=
+  exclude_of_parallel (parallel_of_matching h)
 
 end TomarPencil
