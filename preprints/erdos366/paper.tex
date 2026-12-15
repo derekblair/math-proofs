@@ -46,14 +46,17 @@
 \noindent A positive integer is $k$-full if each prime dividing it occurs at least
 $k$ times. Can a 2-full number be followed by a 3-full number? The order
 matters. In reverse, $(8,9)$ and $(12167,12168)$ work. In the stated order,
-a finite search gives the following exclusion.
+we prove the following finite exclusion.
 
-\claim{Computation 1}{The directional search}
-For $1\le n\le10^{27}$ the search finds no 2-full $n$ with $n+1$ 3-full.
-This also excludes two consecutive 3-full numbers in the corresponding range.
-An independent count and an exact integer replay give the following totals.
-The height cutoff refers to the upper member $m=n+1$. We handle
-$m=10^j+1$ separately at each displayed cutoff $10^j$.
+\claim{Theorem 1}{Directional exclusion}
+For every positive $n\le10^{27}$, if $n$ is 2-full then $n+1$ is
+not 3-full. In particular there are no two consecutive 3-full
+integers with smaller member at most $10^{27}$.
+
+\topic{Independent arithmetic}
+The table reports an external count and replay. Its cutoff is on
+the upper member $m=n+1$. To include the last $n=10^j$ we check
+$m=10^j+1$ separately.
 
 \medskip
 \centerline{\vbox{\offinterlineskip
@@ -64,12 +67,11 @@ $m=10^j+1$ separately at each displayed cutoff $10^j$.
  $10^{26}$&5,259,863&2,144,335,390&623,140,593&0\cr
  $10^{27}$&9,380,000&4,626,664,450&1,345,050,485&0\cr}}}
 \medskip
-\topic{Proof status}
-Lean proves the directional exclusion through $10^{23}$ inclusive
-and covers all perfect-power successors through $10^{27}$. Section 2.1
-identifies the remaining cases. Only external arithmetic completes the
-full search. The local theorem and the counts of locally soluble
-coefficients are unconditional in Lean.
+\topic{Proof in Lean}
+Section 2.1 proves the full inclusive bound. The kernel checks a
+partition of the canonical coordinates and a separate argument for
+pure cubes. The result also certifies the original Boolean search
+through its equivalence with the theorem.
 
 \topic{Fixed coefficients}
 For $A=b^4c^5$ and $B=d^3$, consider $Av^3-Bu^2=1$. Section 3 gives
@@ -85,7 +87,7 @@ remain open. Earlier repository work [2] already covers higher bands.
 This computation repeats the entire interval from 1 and checks the
 overlap. The large bounds for special powers in Section 4 apply only to
 those powers. We make no priority or speed claim.
-\proofmap{Erdos366.exclusion23 \quad perfectPowers27 \quad sweep27\_iff}
+\proofmap{Erdos366.exclusion27 \quad directional27 \quad both\_three\_27}
 \next
 \heading{1}{Canonical coordinates}
 Every positive 3-full integer has exactly one expression
@@ -112,8 +114,9 @@ upper member $10^j+1$, a prime dividing it once is 11 for $j=23$,
 \vskip12pt
 \heading{2}{Testing the predecessor}
 Let $0<n\le B^5$, and let $P$ be the product of primes at most $B$.
-The test first rejects $n$ whenever $p\mid n$ but $p^2\nmid n$ for a
-prime $p\le97$. For $X=10^{27}$ use $B=251189$. This wheel only saves work. Put $g=\gcd(n,P)$.
+The external wheel first rejects $n$ when $p\mid n$ but
+$p^2\nmid n$ for some prime $p\le97$. The proof can use a different
+wheel. For $X=10^{27}$ use $B=251189$. Put $g=\gcd(n,P)$.
 Since $P$ is squarefree, $g^2\mid n$ says exactly that every prime factor
 at most $B$ occurs at least twice. Reject on failure. Otherwise strip
 these primes completely, leaving $t$.
@@ -134,50 +137,52 @@ Divide by $g^2$ and then repeatedly divide by the gcd with $g$ until
 it is 1. Integer square and cube tests finish the classification.
 \proofmap{Normal \quad Residual \quad Fast \quad Roots \quad Scan \quad Closed}
 \next
-\heading{2.1}{What the kernel verifies}
-\claim{Theorem}{Directional exclusion}
-There is no positive 2-full $n\le10^{23}$ with $n+1$ 3-full.
-The same holds through $10^{27}$ whenever $n+1$ is a perfect power.
+\heading{2.1}{A kernel proof of the full interval}
+Put $X=10^{27}$. By Section 1 it suffices to exclude a 2-full
+predecessor for each $m=a^3b^4c^5$ with $1<m\le X$ in canonical form.
+The last possible successor, $m=X+1$, is divisible by 7 but not by
+$7^2$, so it cannot be 3-full.
 
-\topic{Covering the box}
-Take $X=10^{23}$. Join half-open intervals in each of the coordinates
-$a,b,c$ from Section 1. Each outermost interval has an open end at
-infinity. For example, a test starting at $(a,b,c)$ and running $r$
-steps in the first coordinate must reach the end of that interval or
-satisfy $(a+r)^3 b^4 c^5>X$. Monotonicity then excludes every omitted
-point in that direction. The tests on the other two faces work in the
-same way. This permits harmless extra evaluations above the cutoff.
-
-Lean checks these inequalities, squarefreeness and coprimality in each
-box. Primes through 2000 detect all repeated factors in $b,c$ since
-both are at most $2000^2$. For the predecessor it uses $B=39811$ and
-Section 2. One division by $\gcd(n,g^{90})$ suffices to strip the
-small primes since $n<2^{90}$. Each table is itself verified in Lean.
-
-\topic{Saving the cube row}
+\topic{The pure cubes}
 When $b=c=1$, write $m=x^3$. By Section 4 the part of $x-1$ prime to
 3 must be 2-full. Absorbing pairs of factors of 3 into a square gives
 $x-1=t v^3 u^2$ with $t=1$ or 3. For $2\le x\le10^9$ this leaves
 126,161 triples, allowing repetitions. The test of
-$(x^2+x+1)/\gcd(x-1,3)$ rejects them all. This covers the entire cube
-row even at the larger height.
+$(x^2+x+1)/\gcd(x-1,3)$ rejects them all.
 
-\topic{Other powers}
-If $m=x^2$ is 3-full, then $x$ is 2-full. Write $x=v^3 u^2$ with
-$v$ squarefree. The odd parts of $x-1$ and $x+1$ must both be 2-full,
-since they have no common odd prime. For $v=1$ use the fourth-power
-factorization in Section 4. For $v>1$ test $4(x-1)$ and $4(x+1)$ with $B=1000$.
-For $m=x^k$, $x\ge2$, $k\ge5$, the height forces $k\le89$ and
-$x\le251188$. A short direct scan uses $B=251189$.
+\topic{The other rows}
+For each of the three coordinates, join adjacent half-open intervals.
+The last interval in each direction extends to infinity. A box
+starting at $(a,b,c)$ can stop after $r$ steps along the first axis
+if it reaches the upper face or if
+$$(a+r)^3 b^4 c^5>X.$$
+Monotonicity makes this test sufficient for the entire face. The tests
+on the other two axes use $a^3(b+s)^4c^5$ and $a^3b^4(c+t)^5$.
+Lean checks all three bounds, as well as squarefreeness and
+coprimality. Primes through 2500 suffice to test repeated factors in
+$b,c$ since both coordinates are at most $2500^2$.
 
-\topic{The remaining computation}
-For $10^{23}<n<10^{27}$ the independent count gives 4,413,635,912
-3-full successors. Removing 953,584,112 cubes, 10,937,283 further
-squares and 216,510 other perfect powers leaves 3,448,898,007 cases.
-Lean proves that the assertion for these remaining successors is
-equivalent to the full Boolean test. The counts and the zero-hit
-result for this last range come from external arithmetic.
-\proofmap{exclusion23 \quad perfectPowers27 \quad sweep27\_iff\_remaining}
+\topic{Arithmetic within a box}
+The first gcd uses the primes through 2000. If its square divides
+$n=m-1$, use the complete prime product through 251189 and the test
+of Section 2. For $g=\gcd(n,P)$ the residual is
+$n/\gcd(n,g^{90})$, since $n<2^{90}$. Residue tests followed by
+integer bisection decide whether it is a square or a cube. Lean
+verifies the tables, including the full prime product in 16 blocks.
+
+\topic{Coverage}
+The 281 regions comprise the cube case and 290,498 box checks.
+An independent count gives 3,626,664,451 noncube candidates and
+3,906,217 extra tests where boxes cross the cutoff. The box proofs
+apply to every admissible triple irrespective of these counts.
+At most 16,384 indices per box reach the predecessor test.
+
+Each cut combines exclusions on the two adjoining intervals. The
+result covers every positive triple, proving the theorem on page 1.
+The equivalence between the original Boolean search and the
+directional assertion then proves the Boolean true. No external
+enumeration result enters the argument.
+\proofmap{Boxes.checked \quad Boxes.cover \quad exclusion27 \quad sweep27\_verified}
 \next
 \heading{3}{Solvability modulo every positive integer}
 Fix $A=b^4c^5$, $B=d^3$ with positive squarefree, pairwise coprime

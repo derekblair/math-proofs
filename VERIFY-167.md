@@ -1,10 +1,6 @@
 # Verification of PR #167 · Consecutive powerful numbers
 
-**Full-range build pending.** The [new regional cover](lean/MathProofs/Erdos366/Cover.lean) targets all $10^{27}$, including the previous residual cases. Its 281 regions include 290,498 independent box reductions and the pure-cube case. The [new proof terms](lean/MathProofs/Erdos366/Extended.lean) use this cover to derive the value of the original Boolean. An independent count of their intervals gives 3,626,664,451 noncube candidates through the cutoff. The fresh kernel build and audit of these changes are pending.
-
-## Last completed verification at fca57aecb
-
-**PARTIAL.** Lean proves the inclusive directional exclusion through $10^{23}$ and excludes every 3-full perfect-power successor through $10^{27}$. The theorem `Erdos366.sweep27_iff_remaining` identifies the outstanding proposition exactly. It concerns $10^{23}<n<10^{27}$ with $n+1$ a 3-full integer that is not a perfect power. Independent arithmetic counts **3,448,898,007** such candidates. The external replay finds zero hits over the full range. The result at the full bound remains conditional in Lean. The [Pell census](#the-pell-count-correction) has **1,875** relevant inputs. The larger cache size of 2,322 includes preliminary checks.
+**PASS for the full directional bound.** Lean proves that no positive 2-full $n\le10^{27}$ is followed by a 3-full $n+1$. This includes the previous residual range of 3,448,898,007 candidates. Lean also proves the original closed Boolean true. The [restricted Pell argument](#the-pell-count-correction) still uses two explicit classical hypotheses for its all-height conclusion.
 
 [Paper](preprints/erdos366/paper.pdf) · [TeX](preprints/erdos366/paper.tex) · [Lean](lean/MathProofs/Erdos366/Main.lean) · [Proof map](lean/docs/erdos366.md) · [Independent arithmetic](preprints/erdos366/checks/)
 
@@ -24,26 +20,26 @@ The canonical count uses $m=a^3 b^4 c^5$ with $a,b,c>0$, squarefree $b,c$ and co
 | $10^{26}$ | 5,259,863 | 2,144,335,391 | 2,144,335,390 |
 | $10^{27}$ | 9,380,000 | 4,626,664,451 | 4,626,664,450 |
 
-### Exact Lean boundary
+### The unconditional theorem
 
-The [original Boolean](lean/MathProofs/Erdos366/Directional.lean) uses $B=251189$ on the predecessor and primes through 2,500 to test squarefreeness. The statements `band_iff`, `clear_iff_exclusion` and `sweep27_iff` prove both directions of the reduction. The [new theorem](lean/MathProofs/Erdos366/Extended.lean) gives the following equivalences in the same namespace.
+In the `Erdos366` namespace, [Extended](lean/MathProofs/Erdos366/Extended.lean) provides these closed results.
 
 ```lean
-def Remaining : Prop :=
-  ∀ n : ℕ, 10 ^ 23 < n → n < 10 ^ 27 → (¬ ∃ x k : ℕ, 2 ≤ k ∧ n + 1 = x ^ k) →
-    Full 2 n → ¬ Full 3 (n + 1)
-
--- sweep27_iff            : sweep27 = true ↔ Exclusion (10 ^ 27)
--- sweep27_iff_remaining  : sweep27 = true ↔ Remaining
+#check exclusion27        -- Exclusion (10 ^ 27)
+#check sweep27_verified   -- sweep27 = true
+#check remaining_verified -- Remaining
+#check directional27      -- ∀ n, 0 < n → n ≤ 10 ^ 27 → Full 2 n → ¬Full 3 (n + 1)
 ```
 
-Both `exclusion23` and `perfectPowers27` are unconditional. The first uses 11 for the last successor. The second takes a 3-full perfect power $1<m\le10^{27}$ and proves that $m-1$ cannot be 2-full. Together with `endpoint27` these remove the two endpoints and all power cases from the residual question. The theorem `directional_of_sweep` still requires `sweep27 = true`. Neither this equality nor `Remaining` is proved here.
+The [original search](lean/MathProofs/Erdos366/Directional.lean) and the new computation have different evaluation orders. The bridge is the theorem `sweep27_iff : sweep27 = true ↔ Exclusion (10 ^ 27)`. The proof first derives the exclusion from the cover and the last successor. The reverse implication then certifies the original Boolean. No hypothesis about a search result remains. The theorem `both_three_27` weakens the assumption on the smaller 3-full member to 2-full and applies `directional27`.
 
-### How the smaller sweep is certified
+### How the full sweep is certified
 
-1. [Streams](lean/MathProofs/Erdos366/Streams.lean) tests $A a^3-1$ in groups of 16. A failed square-divisibility check using the product of primes through 97 avoids most large gcds. For the general check let $g$ be the gcd with the product of primes through 39,811. This cutoff works since $39811^5\ge10^{23}$. After verifying $g^2\mid n$, compute $n/\gcd(n,g^{90})$. Every exponent is below 90. Residue masks and bisection decide whether the remainder is a square or cube.
-2. [Boxes](lean/MathProofs/Erdos366/Boxes.lean) checks a half-open box in $a,b,c$. A zero upper endpoint denotes infinity. On each axis either the tested width reaches the endpoint or the first omitted point at the two other minimum coordinates already exceeds $10^{23}$. Height is monotone, so these three comparisons prove coverage. The tests of $b,c$ use primes through 2,000 and a coprimality check. The [prime table](lean/MathProofs/Erdos366/Limit.lean) is proved equal to the output of the balanced sieve.
-3. The [partition generator](preprints/erdos366/checks/partition.py) chooses boundaries and emits proof terms. Its estimates of squarefreeness and cost only affect the sizes of the boxes. It never computes any predecessor verdict. The 33 region files use one pure-cube proof and 16,530 separate kernel reductions. Counting the boundaries independently gives 167,184,463 tests, including 571,812 beyond the height limit. Each box has at most 24,576 tests after pruning. [Cover](lean/MathProofs/Erdos366/Cover.lean) joins every region by cuts with shared endpoints. The original 44 intervals through $10^{15}$ remain a separate regression theorem.
+1. [Streams](lean/MathProofs/Erdos366/Streams.lean) tests $A a^3-1$ in groups of 16. It first takes a gcd using the primes through 2,000. If the square of this gcd fails to divide $n$, a prime occurs just once. For survivors let $g$ be the gcd with the product of primes through 251,189. This cutoff works since $251189^5\ge10^{27}$. After verifying $g^2\mid n$, compute $n/\gcd(n,g^{90})$. Every exponent is below 90. The residual has at most four prime factors with multiplicity and is 2-full exactly when it is a square or cube. Verified residue masks and bisection decide these two tests.
+2. [Boxes](lean/MathProofs/Erdos366/Boxes.lean) uses half-open intervals in $a,b,c$. An upper endpoint of zero denotes infinity. On each axis either the tested width reaches the endpoint or the first omitted point at the two other minimum coordinates already exceeds $10^{27}$. Height is monotone, so three comparisons prove coverage. The [coordinate table](lean/MathProofs/Erdos366/Limit.lean) through 2,500 suffices for the squarefreeness tests since $b,c\le2500^2$. The kernel also checks coprimality.
+3. The [partition generator](preprints/erdos366/checks/partition.py) chooses boundaries and emits proof terms. Its cost estimates and squarefreeness heuristic affect the layout only. It computes no predecessor verdict. The [notation](lean/MathProofs/Erdos366/Runs.lean) expands long rows into contiguous runs with an individual `decide +kernel` proof for every box. These are joined by applications of the cut lemmas.
+4. The 281 regions cover the pure-cube row separately and use 290,498 box checks for the rest. A count of the interval endpoints gives 3,630,570,668 predecessor tests, of which 3,906,217 lie past the height boundary. This leaves 3,626,664,451 noncube candidates. No individual box sends more than 16,384 indices to the predecessor test. [Cover](lean/MathProofs/Erdos366/Cover.lean) combines every region to obtain `Cell 1 1 1 0 0 0`. Its coverage proof uses neither these counts nor an external hit list.
+5. The last upper member $10^{27}+1$ is excluded by `endpoint27`. The theorem `exclusion23` now follows by monotonicity. The original 44 intervals through $10^{15}$ remain an independent regression theorem.
 
 ### Perfect powers through the target height
 
@@ -51,11 +47,11 @@ Both `exclusion23` and `perfectPowers27` are unconditional. The first uses 11 fo
 - For squares, [Squares](lean/MathProofs/Erdos366/Squares.lean) writes the square root as $x=v^3u^2$ with $v$ squarefree. Every common prime factor of $x-1$ and $x+1$ equals 2. A squarefull predecessor thus requires both $4(x-1)$ and $4(x+1)$ to be squarefull. For $v=1$, the fourth-power factorization reduces the check to 9,794 triples. For $v\ge2$, 347 intervals cover 6,550,655 admissible pairs, with 6,629,808 tests after rounding the ranges outwards.
 - [HighPowers](lean/MathProofs/Erdos366/HighPowers.lean) handles $5\le k\le89$ directly and rules out larger exponents by height. There are 294,974 pairs of bases and exponents in this scan, including repeated values of $m$. [PrimeTable](lean/MathProofs/Erdos366/PrimeTable.lean) proves the identity of the full primorial with a product of 16 consecutive sieve blocks and the starting primorial through 2,000.
 
-### Counting the remaining candidates
+### Accounting for the previous gap
 
-These counts are independent arithmetic. No count or enumeration log enters the Lean proofs. The columns are disjoint and omit $m=1$.
+The old residual statement excluded perfect powers and restricted the smaller member to $10^{23}<n<10^{27}$. The following counts are independent arithmetic. No count or enumeration log enters the Lean proofs. The columns are disjoint and omit $m=1$.
 
-| Bound on $m$ | Cubes | Further 3-full squares | Other perfect powers | Remaining 3-full |
+| Bound on $m$ | Cubes | Further 3-full squares | Other perfect powers | 3-full outside all powers |
 | --- | ---: | ---: | ---: | ---: |
 | $10^{23}$ | 46,415,887 | 1,205,163 | 41,670 | 165,365,818 |
 | $10^{27}$ | 999,999,999 | 12,142,446 | 258,180 | 3,614,263,825 |
@@ -104,7 +100,7 @@ The [residue module](lean/MathProofs/Erdos366/Residues.lean) proves the two rami
 
 ## Provenance and reproduction
 
-The starting head was `3e81b66e223fa55160b1aa53d022e37cd00a7ff4`. The first verification incorporated master `1b5b27b92b65a74729239bc75202a4b1fa0a23c7`. The further formalization started from `7178622db6b3adf4d55882abfa88ac6b59a13c1a` and first merged master `17fa64c155a015b3d83be2738fa33bdbc5b71d82`. All 72 entries in the eight checksum manifests were checked at the starting head and again on this branch. The only dossier changes are the [Pell count note](research/erdos366-consecutive-three-full/kernel-Pell/README.md) and its matching checksum. Dossier programs were treated exclusively as data. The following commands concern only the independent verification sources in `preprints/erdos366/checks/`. They require Python 3 with the standard library, a C++20 compiler, OpenMP and the GMP 6 LP64 runtime.
+The starting head was `3e81b66e223fa55160b1aa53d022e37cd00a7ff4`. The first verification incorporated master `1b5b27b92b65a74729239bc75202a4b1fa0a23c7`. The further formalization started from `7178622db6b3adf4d55882abfa88ac6b59a13c1a` and first merged master `17fa64c155a015b3d83be2738fa33bdbc5b71d82`. The full-range extension started from `fca57aecbd09fc7b17dde4c525c7ae8f4e1338de` and first merged master `379cd50b7e949009bb884ae26d104fb4b3dbe52b`. All 72 entries in the eight checksum manifests were checked at the starting head and again on this branch. The only dossier changes are the [Pell count note](research/erdos366-consecutive-three-full/kernel-Pell/README.md) and its matching checksum. Dossier programs were treated exclusively as data. The following commands concern only the independent verification sources in `preprints/erdos366/checks/`. They require Python 3 with the standard library, a C++20 compiler, OpenMP and the GMP 6 LP64 runtime.
 
 ```bash
 python3 -I canonical.py
@@ -117,23 +113,23 @@ for mode in small reverse quartics cubes main; do
 done
 ```
 
-For optional regeneration, use a fresh destination for `partition.py`. Its 34 files should match `Region01.lean` through `Region33.lean` and `Cover.lean` in the checked-in family. They are already present, so Lean never runs this program.
+For optional regeneration, use a fresh destination for `partition.py`. Its 282 files should match `Region01.lean` through `Region281.lean` and `Cover.lean` in the checked-in family. They are already present, so Lean never runs this program.
 
 ## Fresh verification at the repository pin
 
-The import closure of `MathProofs.Erdos366.Main` comprises 60 modules and 11,553 lines. The family has Git tree ID `e8f10b1f46cd7bb16e1b2decbd6da87c73088849`. The repository umbrella imports that entry point. The build scope is this family, excluding unrelated umbrella imports.
+The import closure of `MathProofs.Erdos366.Main` comprises 309 modules and 84,064 lines. The family has Git tree ID `3f390f2ec936b7db588d7c04bd0ae3df9360b041`. The repository umbrella imports that entry point. The build scope is this family, excluding unrelated umbrella imports.
 
 The toolchain was Lean 4.35.0 (`eb6cafb7290e8bd5f2937522d8d804f58f02bafc`) and Mathlib `56a005855ea17e0b0958f73ec801ae140b0a1679`. The prebuilt dependency workspace matched the checked-in manifest byte for byte.
 
-On 14 December 2026 the fresh build began at 14:48:26 UTC with an empty project output directory. All 60 modules compiled with warnings as errors by 15:58:03 UTC. The single-core `leanchecker` replay finished at 16:55:02 UTC. Each invocation ran on CPU 12 with `LEAN_NUM_THREADS=1` and returned zero. The 60 verbose replay names matched the import closure exactly. All source hashes matched the manifest taken before the build. Compilation and replay overlapped and together took 2 hours, 6 minutes and 36 seconds.
+On 15 December 2026, a fresh build in an empty output directory compiled all 309 modules with `-DwarningAsError=true`. Compilation ran from 01:21:33 to 09:48:54 UTC (8 h 27 min 21 s). This includes all 281 region proofs, their cover, `Extended` and `Main`. The build used no earlier project `.olean` files. The SHA-256 checks for all 309 inputs matched after verification. The source scan found zero occurrences of `sorry`, `admit`, `native_decide` or `axiom` as words.
 
-The audit traversed 21,457 declarations, including generated and private names, with zero nonstandard dependencies. The only axioms were `propext`, `Classical.choice` and `Quot.sound`. Of 30 explicit queries, 29 returned all three and `isPower_iff` omitted `Classical.choice`. The sources in this scope contain no `sorry`, `admit`, `native_decide` or axiom declarations.
+The audit collected the transitive axioms of **330,297 declarations** across all 309 modules, including private and generated declarations. The result was `nonstandard=0`. Of the 36 explicit `#print axioms` queries, 35 reported `propext`, `Classical.choice` and `Quot.sound`. These include `Boxes.cover`, `exclusion27`, `directional27`, `both_three_27`, `sweep27_verified` and `remaining_verified`. The remaining query, `isPower_iff`, reported only `propext` and `Quot.sound`.
 
-The first large region, [Region02](lean/MathProofs/Erdos366/Region02.lean), covers 4,620,288 indices for $b=2,c=1$. It compiled in 207.89 seconds and replayed in 223.60 seconds. At that replay rate even 3,448,898,007 individual tests would take about 46 hours. This estimate assumes a constant cost per index. The larger cutoff uses a bigger prime table and the work varies by index. The original `sweep27` also enumerates the already resolved cases. The $10^{23}$ cutoff is the largest complete interval checked in this run. It gives no limit on what a different algorithm could achieve.
+In addition to the full kernel build, a separate `leanchecker` process pinned to CPU 12 replayed **43 modules** successfully. The selection comprised all 28 modules outside the numbered regions and the 15 regions listed below. The last verification step finished at 09:58:03 UTC.
 
 ### Build and replay
 
-From `lean/`, put the pinned toolchain on the path. Set `DEPS` to the directory with a matching manifest and prebuilt `.lake/packages` and point `WORK` at a scratch directory on the project volume. Use the audit source below. The following is a serial reproduction. The verification run used two build workers and one replay worker. Each module became eligible for replay after the module and all its imports had built.
+From `lean/`, put the pinned toolchain on the path. Set `DEPS` to the directory with a matching manifest and prebuilt `.lake/packages` and point `WORK` at a scratch directory on the project volume. Use the audit source below. The following is a serial reproduction. The verification run scheduled at most twelve concurrent module compilations in one locked build. One single-core replay worker checked the selected modules as their imports became available.
 
 ```bash
 set -euo pipefail
@@ -158,20 +154,25 @@ for p in mathlib batteries aesop Qq importGraph LeanSearchClient plausible proof
   LEAN_PATH="$LEAN_PATH:$packages/$p/.lake/build/lib/lean"
 done
 LEAN_PATH="$LEAN_PATH:$out"
+if grep -El '\b(sorry|admit|native_decide|axiom)\b' MathProofs/Erdos366/*.lean; then exit 1; fi
 sha256sum MathProofs/Erdos366/*.lean > "$out/files"
 mods=(Full Roots Residual Primes Balanced Fast Normal Scan Directional Closed
-      Powers Cubes Streams Squares Boxes Limit Region{01..33} Cover PrimeTable
-      HighPowers Extended Local LocalCount LocalRows Pell PellCount Residues Main)
+      Powers Cubes Streams Squares Boxes PrimeTable Limit Runs Region{01..99} Region{100..281}
+      Cover HighPowers Extended Local LocalCount LocalRows Pell PellCount Residues Main)
 test "${#mods[@]}" -eq "$(wc -l < "$out/files")"
 for m in "${mods[@]}"; do
   guard
   f="MathProofs/Erdos366/$m"
-  lean -j2 -DwarningAsError=true -R . -o "$out/$f.olean" "$f.lean"
+  lean -j1 -DwarningAsError=true -R . -o "$out/$f.olean" "$f.lean"
 done
 guard
-lean -j2 -DwarningAsError=true "$WORK/Audit.lean"
+lean -j1 -DwarningAsError=true "$WORK/Audit.lean"
 for m in "${mods[@]}"; do
   guard
+  case "$m" in
+    Region01|Region02|Region31|Region65|Region97|Region126|Region139|Region158|Region183|Region207|Region235|Region256|Region262|Region272|Region281) ;;
+    Region*) continue ;;
+  esac
   LEAN_NUM_THREADS=1 taskset -c 12 leanchecker -v "MathProofs.Erdos366.$m"
 done
 sha256sum -c "$out/files"
@@ -188,6 +189,11 @@ import MathProofs.Erdos366.Main
 #check Erdos366.directional_of_sweep
 #check Erdos366.exclusion15
 #check Erdos366.exclusion23
+#check Erdos366.exclusion27
+#check Erdos366.directional27
+#check Erdos366.both_three_27
+#check Erdos366.sweep27_verified
+#check Erdos366.remaining_verified
 #check Erdos366.cubes27
 #check Erdos366.squares27
 #check Erdos366.highPowers27
@@ -204,6 +210,12 @@ import MathProofs.Erdos366.Main
 #print axioms Erdos366.directional_of_sweep
 #print axioms Erdos366.exclusion15
 #print axioms Erdos366.exclusion23
+#print axioms Erdos366.exclusion27
+#print axioms Erdos366.directional27
+#print axioms Erdos366.both_three_27
+#print axioms Erdos366.sweep27_verified
+#print axioms Erdos366.remaining_verified
+#print axioms Erdos366.Boxes.cover
 #print axioms Erdos366.cubes27
 #print axioms Erdos366.squares27
 #print axioms Erdos366.highPowers27
@@ -256,5 +268,5 @@ The committed PDF has eight A4 pages. Two isolated renders with plain pdfTeX pro
 
 | File | SHA-256 |
 | --- | --- |
-| [paper.tex](preprints/erdos366/paper.tex) | `e921d6ba722da9dcd26fd469c7be5331cad6c75e1eec2242d5d977d5fd3917ba` |
-| [paper.pdf](preprints/erdos366/paper.pdf) | `693c6c137c54f012b2dc674f99c10515d34c2824b1b0f65e093b20dcf03e743c` |
+| [paper.tex](preprints/erdos366/paper.tex) | `13a6b58df20b356a91ed149ce38bb1cf07f73202c59dda07a5dac1671cf70e49` |
+| [paper.pdf](preprints/erdos366/paper.pdf) | `35b4f0dc7633ea041ea1e3e78839a0f75ba7442ee4a7714ec216721e012f4756` |

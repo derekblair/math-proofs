@@ -13,20 +13,20 @@ Start at [MathProofs.Erdos366.Main](../MathProofs/Erdos366/Main.lean). All names
 | [Primes](../MathProofs/Erdos366/Primes.lean), [Balanced](../MathProofs/Erdos366/Balanced.lean) | `primorial_eq` and `sieve_eq` justify the prime tables. For positive $x\le D^2$, `clean_iff` detects any repeated prime using just the primes up to $D$. |
 | [Fast](../MathProofs/Erdos366/Fast.lean), [Roots](../MathProofs/Erdos366/Roots.lean) | For $n\le10^{27}<2^{90}$ put $g=\gcd(n,P)$. `accepts_iff` uses $n/\gcd(n,g^{90})$ after the square test. `isPower_iff` checks residue masks and exact bisection for both powers. |
 | [Scan](../MathProofs/Erdos366/Scan.lean) | `scan_iff` handles pruning by monotonicity. `band_iff` proves the check for $a\in[\mathrm{lo},\mathrm{hi})$. `clear_iff_exclusion` transfers the exhaustive search to the original predicate. |
-| [Directional](../MathProofs/Erdos366/Directional.lean) | `sweep27_iff` proves `sweep27 = true ↔ Exclusion (10 ^ 27)`. The full evaluation is open. `directional_of_sweep` and `both_three_26_of_sweep` display the required input. |
+| [Directional](../MathProofs/Erdos366/Directional.lean) | `sweep27_iff` proves `sweep27 = true ↔ Exclusion (10 ^ 27)`. The reverse implication transfers the regional proof to the original Boolean. |
 | [Closed](../MathProofs/Erdos366/Closed.lean), [Main](../MathProofs/Erdos366/Main.lean) | The 44 adjoining intervals cover every $1\le a\le100000$. `clear15` joins their proofs. `exclusion15` adds the last successor. |
 | [Streams](../MathProofs/Erdos366/Streams.lean), [Boxes](../MathProofs/Erdos366/Boxes.lean) | `stream_spec` checks a consecutive run in $a$. `Boxes.checked` verifies all three upper faces and each admitted pair $b,c$. The cut lemmas join contiguous intervals. |
-| [Limit](../MathProofs/Erdos366/Limit.lean), [Cover](../MathProofs/Erdos366/Cover.lean) | `Boxes.large_eq` checks the product of primes through 39,811. The 33 region files prove coverage through $10^{23}$ with one cube row and 16,530 independent box checks. |
+| [Limit](../MathProofs/Erdos366/Limit.lean), [Runs](../MathProofs/Erdos366/Runs.lean), [Cover](../MathProofs/Erdos366/Cover.lean) | The coordinate table uses primes through 2,500. The complete height bound uses the certified prime product through 251,189. The 281 regions include one cube row and 290,498 independent box checks. |
 | [Cubes](../MathProofs/Erdos366/Cubes.lean) | `cubes27` handles $m=x^3$ by testing a quadratic on the possible linear factors. |
 | [Squares](../MathProofs/Erdos366/Squares.lean) | `squares27` deduces that the square root of a 3-full square is 2-full. It tests both neighbors of this root. For fourth powers the linear factor gives a shorter list. |
 | [PrimeTable](../MathProofs/Erdos366/PrimeTable.lean), [HighPowers](../MathProofs/Erdos366/HighPowers.lean) | `primeTable_eq` certifies the full prime product in 16 parts. `highPowers27` treats all exponents from 5 to 89 and rules out higher exponents by height. |
-| [Extended](../MathProofs/Erdos366/Extended.lean) | `exclusion23` handles the last successor using 11. `perfectPowers27` combines the power cases. `sweep27_iff_remaining` makes the outstanding range exact. |
+| [Extended](../MathProofs/Erdos366/Extended.lean) | `exclusion27` combines the cover with `endpoint27`. The resulting `directional27`, `both_three_27`, `sweep27_verified` and `remaining_verified` have no computational hypotheses. |
 
-## The remaining range
+## How to follow the proof
 
-The closed Boolean `sweep27` has no input files. Its specification ranges over $m=a^3 b^4 c^5$ through $10^{27}$ with $m>1$. The theorem `endpoint27` handles $m=10^{27}+1$. The full question is now equivalent to `Remaining`, which restricts to $10^{23}<n<10^{27}$ and excludes every representation $n+1=x^k$ with $k\ge2$. The candidate count of 3,448,898,007 in that range is external.
+Theorem `Boxes.cover` establishes `Cell 1 1 1 0 0 0`. Each zero upper bound means that the corresponding coordinate runs to infinity subject to $1<m\le10^{27}$. Theorem `Boxes.global` obtains the unique form $m=a^3b^4c^5$ for $m=n+1$ and uses the cover unless $n=10^{27}$. In that case 7 divides $m$ and $7^3$ does not. The reverse implication of `sweep27_iff` proves the value of the original Boolean. The previous residual question, concerning successors outside the perfect powers above $10^{23}$, follows as `remaining_verified`.
 
-The [partition generator](../../preprints/erdos366/checks/partition.py) writes only Lean declarations. A row can be skipped only when the kernel validates the pruning condition. Every other test reduces in the kernel, including the checks of unbounded faces. Interleaved imports allow two chains of regions to build concurrently. Reproducing the proof from the checked-in sources requires no generator run.
+The [generator](../../preprints/erdos366/checks/partition.py) produces the boundaries. `box%` abbreviates one application of `verify`. `cubeRuns%` combines neighboring intervals of length 16,384. Both expand to proof terms with closed kernel reductions. Twelve chains of imports allow regions to compile concurrently. The checked-in files suffice to build the proof, and the verification report provides the build order and audit.
 
 ## Fixed coefficients and special powers
 

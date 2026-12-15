@@ -2,7 +2,7 @@
 
 [Paper](paper.pdf) · [TeX](paper.tex) · [Lean entry point](../../lean/MathProofs/Erdos366/Main.lean) · [Proof map](../../lean/docs/erdos366.md) · [Verification report](../../VERIFY-167.md)
 
-**Partial formalization.** Lean excludes a positive 2-full $n$ followed by a 3-full $n+1$ through $10^{23}$ inclusive. It also excludes every such pair with $n+1$ a perfect power through $10^{27}$. The full assertion is equivalent in Lean to the remaining range $10^{23}<n<10^{27}$ with $n+1$ outside the perfect powers. The independent external count gives 3,448,898,007 remaining candidates, with zero hits in the replay. Their formal exclusion remains open.
+**Verified directional bound.** Lean proves that no positive 2-full $n\le10^{27}$ has a 3-full successor. This rules out two consecutive 3-full integers with smaller member at most $10^{27}$. The proof checks a partition of the canonical triples, handles $10^{27}+1$ separately, and derives the original Boolean search result. See [the theorem statements](../../lean/MathProofs/Erdos366/Extended.lean) and [the region cover](../../lean/MathProofs/Erdos366/Cover.lean).
 
 Lean also proves the fixed-coefficient local criterion and counts, and checks the numerical part of the restricted Pell argument. The all-height Pell exclusion uses two explicit classical inputs.
 
