@@ -6,7 +6,7 @@ For a finite simple graph G, a clique transversal meets every inclusion-maximal 
 
 > Target    If G is K₄-free, n ≥ 63 and H(n) = 13, then τ(G) ≤ n − 13.
 
-For n ≥ 67 we prove this statement in Lean. For orders 63 through 66 the proof uses R(3,10) ≤ 41, still open in this formalization. We make no claim that H(n) equals 13 at a particular order.
+For n ≥ 65 we prove this statement in Lean. Orders 63 and 64 remain conditional. One route uses R(3,10) ≤ 41. A second needs only the 34-vertex test on page 16. We make no claim that H(n) equals 13 at a particular order.
 
 ### 1   From a free set to a transversal
 
@@ -71,7 +71,7 @@ The linear map of triangle sums is therefore injective. This is Seymour’s sign
 
 Suppose G on R admits a good coloring. Add all edges in R that are lone in G to both colors. An independent set of either augmented color is free in G, as on page 1. For v in R write q for its degree on R and l for the number of incident original lone edges in R. Its two augmented degrees add to q + l.
 
-Suppose every m vertices of either augmented color contain an independent k-set. If no free (k + 1)-set exists, each augmented degree is at least |R| − m. Otherwise a vertex has m other nonneighbors and extends an independent k-set among them. For comparison, the original transfers use R(3,8) ≤ 28 and R(3,10) ≤ 41 [1, 2]. Page 10 removes the first input.
+Suppose every m vertices of either augmented color contain an independent k-set. If no free (k + 1)-set exists, each augmented degree is at least |R| − m. Otherwise a vertex has m other nonneighbors and extends an independent k-set among them. For comparison, the original transfers use R(3,8) ≤ 28 and R(3,10) ≤ 41 [1, 2]. Pages 10–11 remove the first input.
 
 > If q + l < 2(|R| − m) at one vertex, a free (k + 1)-set exists.
 
@@ -144,11 +144,11 @@ By page 3, if every edge had at most three common neighbors the mean would force
 
 ### 13   The cost of a star
 
-Suppose no legal pair with a retained core neighbor costs at most 15 vertices and no legal triple costs at most 22. The budget on page 3 implies that every F-edge has at most four common G-neighbors. A mark v in the link at b has degree equal to the number of common F-neighbors of bv. Call marks of degree 2, 3 and 4 low, middle and high. A high edge has exactly the same four common vertices in G and F.
+Suppose no legal pair retaining two core neighbors at one end costs at most 15 vertices and no legal star retaining a core neighbor at its center costs at most 22. The budget on page 3 implies that every F-edge has at most four common G-neighbors. A mark v in the link at b has degree equal to the number of common F-neighbors of bv. Call marks of degree 2, 3 and 4 low, middle and high. A high edge has exactly the same four common vertices in G and F.
 
 Choose a G-independent subset J of the link at b and take distinct leaves a and c in J. Use b, a and c as anchors. Delete b and all its G-neighbors outside J, at cost at most 13 − |J|. The retained neighbors of b belong to J. For each leaf keep an independent pair of F-neighbors outside the closed G-neighborhood of b, as on page 3. Delete the leaf and its other neighbors outside that closed neighborhood. Its neighbors in the union of anchors and residual lie in its pair together with b. This gives a legal deletion.
 
-Let d(a) be the number of common G-neighbors of ba. The leaf block costs at most 1 + 12 − 1 − d(a) − 2 = 10 − d(a). Write r for the overlap between the two leaf blocks. A total cost of at most 22 would give a legal triple within budget. Thus
+Let d(a) be the number of common G-neighbors of ba. The leaf block costs at most 1 + 12 − 1 − d(a) − 2 = 10 − d(a). Write r for the overlap between the two leaf blocks. For |J| ≥ 3, a third member of J survives. A cost of at most 22 would give the required star. Thus for such J we have
 
 > |J| + d(a) + d(c) + r ≤ 10.
 
@@ -222,9 +222,9 @@ At size 41, if ten free vertices are missing then the degree cap is nine. Apply 
 
 At size at least 48, if eleven free vertices are missing then the degree cap is ten. Apply page 6 to the new core to get at least four common neighbors. This leaves at least 48 + 4 + 4 − 20 = 36 vertices. A retained core neighbor has q ≤ 9 and l ≤ 2. The protected test with m = 30 gives nine in the colorable case. Otherwise one anchor with three retained neighbors leaves at least 30 for eight. Gluing finishes both transfers. Thus bound_from_41 uses only the larger of the two numerical inputs.
 
-### 21   From order 67 on
+### 21   From order 65 on
 
-Use the same deletion budgets without trimming. A pair leaves at least 67 − 15 = 52 vertices and a star leaves at least 67 − 22 = 45. The noncolorable cases follow as above. For a good coloring use R(3,10) ≤ 45 from page 11. This suffices directly for a star. For a pair the protected vertex has q + l ≤ 9 + 4 < 2(52 − 45). Gluing proves bound_from_67 with only the target hypotheses.
+Keep the full residual. For a pair the budget gives at least 50 vertices. Both retained neighbors at the first anchor satisfy the protected bounds on page 3 and they are nonadjacent. For a star we have at least 43 vertices and one protected vertex. Indeed, a third member of J survives and loses the center and all its common core neighbors with the center. Pages 14–15 prove the two colorable transfers without the 41-vertex input. Gluing then proves bound_from_65.
 
 ---
 # Counting certificates
@@ -237,9 +237,11 @@ Let a triangle-free graph on n vertices have independence number at most k. For 
 
 > Sum over v of (M' + 2d²) = nM.
 
-RamseyEdges supplies a table of triples (e,a,b). For every possible degree d ≤ k it checks that the previous row excludes Q or gives M' + 2d² ≥ ad + b. Thus (n − a)M ≥ nb. The test (n − a)·2(e − 1) < nb certifies M ≥ 2e by parity whenever a ≤ n. Zero entries are automatic. The table uses the bound below at k = 5. Lean checks the arithmetic and proves R(3,t) ≤ 24, 30, 37, 45 for t = 7, 8, 9, 10 respectively.
+RamseyEdges supplies a table of triples (e,a,b). For every possible degree d ≤ k it checks that the previous row excludes Q or gives M' + 2d² ≥ ad + b. Thus (n − a)M ≥ nb. The test (n − a)·2(e − 1) < nb certifies M ≥ 2e by parity whenever a ≤ n. Zero entries are automatic. At k = 5 we also use the two arguments below. Lean checks the arithmetic and proves R(3,t) ≤ 24, 30, 37, 44 for t = 7, 8, 9, 10 respectively.
 
-### 23   The step at eighteen vertices
+### 23   Two exceptions at k = 5
+
+At order 14 we need 20 edges. With at most 19 there is a vertex of degree at most two. Degree zero or one leaves 13 or 12 vertices in Q, requiring at least 26 or 20 edges. Degree two leaves 11 vertices requiring at least 15 edges. Hence B ≤ 4. At most B − 2 of the 11 meet either neighbor of v. Among the other nine we can take four independent vertices by R(3,4) ≤ 9. Adding both neighbors gives six.
 
 We follow the disjoint rows argument of [4]. Complete the graph to a maximal triangle-free graph. For n = 18 and k = 5 the local count on page 12 forces degree five everywhere. Two distinct vertices have at most two common neighbors, since deleting their closed neighborhoods leaves at most eight vertices by R(3,4) ≤ 9. The latter bound follows from R(3,3) ≤ 6 and parity at order nine.
 
@@ -264,7 +266,7 @@ If some degree is below k, choose such a vertex whose neighbors account for at m
 
 | Order | Degree | Vertices of Q | Edges in Q |
 | 28 | 5, 6, 7 | 22, 21, 20 | 57–62, 49–56, 49 |
-| 41 | 6, 7, 8 | 34, 33, 32 | 117–130, 107–121, 96–112 |
+| 41 | 6, 7, 8 | 34, 33, 32 | 118–130, 108–121, 98–112 |
 
 Only the second line is needed for bound_of_cases. For each row, deleting a second closed neighborhood in Q leaves fewer than r vertices, where r = 18 in the first row and r = 30 in the second. Thus degrees in Q are at least |Q| − r. The label and degree tests are explicit. The universal exclusions remain unproved.
 
@@ -287,9 +289,78 @@ The graph lists come from [5]. On 34 vertices take the listed 129-edge graph. Wi
 
 Try minimum degree d first. If every such root violates M' ≤ 369 − 18d, each has more than half the total deficit in its neighborhood. Adjacent vertices cannot both do this. Move to a deficient neighbor w of degree b > d. Its neighbor sum is at most 9b + d − 9.
 
-For d = 6 a violation gives M' ≥ 262 and B ≥ 50, so M ≥ 362. Thus w leaves exactly 121 edges if b = 7 and 112 if b = 8. For d = 7 every neighbor has degree at least eight. Then M' ≥ 244 and B ≥ 56 give M ≥ 356. Now b = 8 and w leaves 108 to 112 edges. With minimum degree eight, page 12 already selects a degree-eight root.
+For d = 6 a violation gives M' ≥ 262 and B ≥ 50. Also M ≤ 6 + B + 34·9. Thus B = 50 and M = 362. The new root w leaves exactly 121 edges if b = 7 and 112 if b = 8. For d = 7 every neighbor has degree at least eight. Then M' ≥ 244 and B ≥ 56, while M ≤ 7 + B + 33·9. Hence 356 ≤ M ≤ 364. Now b = 8 and w leaves 108 to 112 edges. In every switch the old root gives a row of size d − 1. With minimum degree eight, page 12 already selects a degree-eight root.
 
-On 34 vertices it suffices to prove that every minimal residual contains the base. Each edge of such a graph is the only edge on some nine vertices. Otherwise deleting it preserves the independence bound, and the edge table still gives at least 117 edges. This census and the exclusions for unlisted graphs on 33 and 32 vertices remain open.
+On 34 vertices it suffices to prove that every minimal residual with at most 130 edges contains the base. Each edge of such a graph is the only edge on some nine vertices. Otherwise deleting it preserves the independence bound, and the edge table still gives at least 118 edges. This census and the exclusions for unlisted graphs on 33 and 32 vertices remain open.
+
+---
+# Counting before saturation
+
+## A degree bound that applies to the augmented colors
+
+### 29   Empty labels
+
+Let A be a triangle-free graph on 43 vertices with no independent ten. By page 11 its degree sum M is at least 374. Every degree is at most nine and at least six, since the nonneighbors other than the vertex itself number at most 36. We prove that degree six is impossible. Completing A to a maximal triangle-free graph could change the degree in question, so we count in A itself.
+
+Take a vertex v of degree six. Its graph Q has 36 vertices and independence number at most eight. Write t for the number of vertices of Q with empty label. Each has degree at most eight even in A, since all its neighbors are in Q. The other vertices of Q have degree at most nine. Adding the six neighbors of v and v itself gives
+
+> M + t ≤ 36·9 + 6 + B = 330 + B.
+
+By page 11, Q has at least 140 edges. Thus M ≥ 280 + 2B. Comparing the two lower bounds on M with the upper bound gives
+
+> 44 + t ≤ B ≤ 50 − t.
+
+In particular t ≤ 3. The private vertex bound on page 12 still holds, since it uses only the independence bound. At most 6·4 = 24 labels are singletons. The total of the label sizes is B − 6. Counting every other nonempty label at least twice gives
+
+> 72 ≤ B − 6 + 24 + 2t,     hence 54 ≤ B + 2t ≤ 50 + t.
+
+This forces t ≥ 4, a contradiction. The minimum degree bound of seven persists on any larger set by restricting to 43 vertices containing the specified vertex.
+
+### 30   A star leaves at least 43 vertices from order 65
+
+In a good coloring of this residual, suppose there is no free ten. Each augmented color then has no independent ten. Both degrees at the protected vertex are at least seven by §29, while their sum is at most 9 + 4 = 13. This proves the star transfer.
+
+---
+# Recoloring a link
+
+## Two protected vertices give eleven free vertices
+
+### 31   Opposite degree bounds
+
+Let v and w be nonadjacent protected vertices in a colorable residual R of size at least 50. Suppose there is no free eleven. In every good coloring each augmented color has independence number at most ten. Every augmented degree is at least six, since otherwise at least 44 other nonneighbors supply an independent ten by page 11.
+
+Choose the names of the colors so v has augmented red degree at most six. This is possible since its two augmented degrees sum to at most 13. At least 43 other vertices miss v in augmented red, including w. On these vertices augmented red has independence number at most nine. By §29, w has augmented red degree at least seven. This holds after any recoloring at w alone, since v misses w in the host.
+
+The augmented blue degree at w is at least six. Equality must hold in the protected sum bound there. Thus w has nine neighbors in R, four joined to it by original lone edges. These four spokes can take either color. The other five neighbors form a triangle-free link L. If L has no red edge, paint all spokes red. The augmented blue degree drops to four, a contradiction.
+
+### 32   Splitting the five neighbors
+
+Fix a red edge xy of L. We seek at most two vertices independent in L whose complement contains no blue edge. Complete L to a maximal triangle-free graph. If a vertex has at least three neighbors, take the complement of its neighborhood. This has at most two vertices including the chosen vertex, so is independent. The neighborhood itself is independent.
+
+Otherwise every degree is two. Indeed, by maximality all other vertices are at distance at most two, so one neighbor would not suffice. Choose z outside the union of the two neighborhoods of x and y. Take the two neighbors of z. The three remaining vertices are x, y and z, with no blue edge among them.
+
+Paint the spokes to the chosen set red and all others blue. The independence conditions prevent new monochromatic triangles. The augmented red degree at w is now at most 2 + 4 = 6, contradicting §31. This proves the pair transfer and completes the proof from order 65 on.
+
+---
+# A single order to check
+
+## An alternative to the Ramsey bound at orders 63 and 64
+
+### 33   Why a degree bound would suffice
+
+Suppose every triangle-free graph on 41 vertices with no independent ten has minimum degree seven or more. This gives the star transfer as on page 14. In the same class on 42 vertices the minimum degree is at least eight, by deleting a neighbor of the vertex in question. At 43 it is at least nine. Regular degree nine is impossible by parity, giving R(3,10) ≤ 43.
+
+For the pair we have at least 48 vertices. Repeat §31 with 41 in place of 43. Each augmented degree is now at least five. If w has blue degree five, its other blue nonneighbors include v and number at least 42. Thus v has blue degree at least eight and red degree at most five. Reversing the argument gives red degree at least eight at w. Hence in every case the two degrees at w sum to 13. The recoloring in §32 still works, since a blue degree of four is impossible.
+
+### 34   Fixing the root
+
+In a counterexample to the proposed degree bound choose v of degree at most six. A maximal triangle-free completion gives v at least six neighbors by §24. Add just enough spokes of that completion to reach six, then complete away from v while preserving those spokes. Every other vertex has at most one empty label in its own count, corresponding to v. By §24 with two units of slack each has degree at least six.
+
+Now Q has 34 vertices. Let D consist of its t vertices with empty label. By adjoining all six marks to an independent subset of D we see that t ≤ 8. As on page 14, B + 2t ≥ 50 and M' + B + t ≤ 312. Hence M' ≤ 270. Equality forces t = 8 and 24 private vertices, four for each mark.
+
+Every vertex of D then meets each private group. Otherwise it joins four private vertices and five unused marks to make ten. Its degree in Q is at most eight, leaving at most two neighbors in D. But eight triangle-free vertices of independence number at most three need ten edges by page 11. This excludes equality.
+
+Thus Q has 118 to 134 edges. Check page 13 with six marks, allowing empty labels and demanding coverage only away from v. The 14 checks on the base and its single additions use only distinct endpoints and remain valid. The test on the remaining graphs, called Frozen34, is open.
 
 [1] V. Angeltveit, R(3,10) ≤ 41, arXiv 2401.00392.
 [2] B. McKay and K. M. Zhang, The value of the Ramsey number r(3,8), 1992.
