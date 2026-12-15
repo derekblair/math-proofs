@@ -1,0 +1,3 @@
+'CaccettaLocal.general_budget' depends on axioms: [propext, Quot.sound]
+'CaccettaLocal.goodman_counts' depends on axioms: [propext, Quot.sound]
+'CaccettaLocal.hard_budget' depends on axioms: [propext, Quot.sound]
