@@ -36,21 +36,50 @@ I wrote separate scratch code for this verification. I enumerated all bipartite 
 
 The two-role check used actual grouping on a leader and positions, with a generous width bound and zero unary vectors pruned. These tests supplement the proof. They do not measure the asymptotic bound. No fetched research program was executed, compiled or imported.
 
-## Provenance
+## Provenance and conflict resolution
 
-The draft started at `e832fc71051e8572e389326bf7b90ffab15af77c`. Commit `9c65a1407711a62fe7df3d11e03d068db965344b` brought in master `0ed875e0c1b436de2e45bfc1cbfd3cdf2660da78` without conflicts. All 159 original research files are preserved. The build used `3160b771713f720eaf43803fc2500e297ed5a1a7` with hooks disabled. The checked Lean family is unchanged by the manuscript and receipt updates.
+The draft started at `e832fc71051e8572e389326bf7b90ffab15af77c`. Commit `9c65a1407711a62fe7df3d11e03d068db965344b` incorporated master `0ed875e0c1b436de2e45bfc1cbfd3cdf2660da78`. The earlier verification yielded PR head `7ff77613ac404af111a7b625666916c099216477`.
+
+After PRs #149 and #167 landed, I merged master `324d25f28ac9f7a1459ec0a558a6fd69b65c8106` into that PR head. On 15 December 2026 the new clean build and replay used merge commit `97202da3bf22642fb95fee669b1a704e5fcfa73b` with hooks disabled. The final verification update changes only this file.
+
+* Only `lean/Mathproofs.lean` and `CONTENTS.md` overlapped. For each file I checked that both parents' lines occur in order and that the multiplicity of every line equals the sum from the two parents minus the common base. The result retains all four Sheehan imports, `MathProofs.Erdos366.Main`, `MathProofs.PrototypeMotifs` and all three catalogue entries.
+* I checked every other path against the contributing parent's Git mode and object ID. Both research diffs are preserved, including all 159 paths added by this PR and the 762 research paths from master.
+* I rechecked the statement against the research theorem. The 25 scoped Lean sources, proof map, TeX and PDF are unchanged from the earlier PR head. The proof uses only an existential witness for one shore and covers both counting modes. The fresh audit below checks the statement and both numerical conclusions again.
 
 ```bash
-src=3160b771713f720eaf43803fc2500e297ed5a1a7
-git -c core.hooksPath=/dev/null diff --exit-code e832fc710 HEAD -- research/prototype-residual-fixed-motifs
-git -c core.hooksPath=/dev/null diff --exit-code 9c65a1407 HEAD -- research
-git -c core.hooksPath=/dev/null diff --exit-code "$src" HEAD -- lean/MathProofs/PrototypeMotifs{,.lean} lean/Mathproofs.lean
-git -c core.hooksPath=/dev/null diff --exit-code 0ed875e0c HEAD -- lean/lean-toolchain lean/lakefile.lean lean/lake-manifest.json
+set -euo pipefail
+export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=core.hooksPath GIT_CONFIG_VALUE_0=/dev/null
+src=97202da3bf22642fb95fee669b1a704e5fcfa73b
+pr=7ff77613ac404af111a7b625666916c099216477
+master=324d25f28ac9f7a1459ec0a558a6fd69b65c8106
+base=$(git merge-base "$pr" "$master")
+test "$(git show -s --format=%P "$src")" = "$pr $master"
+git diff --exit-code "$pr" "$src" -- lean/MathProofs/PrototypeMotifs{,.lean} \
+  lean/docs/prototype-motifs.md preprints/prototype-motifs research/prototype-residual-fixed-motifs
+git diff --exit-code "$src" HEAD -- lean preprints research CONTENTS.md
+git diff --exit-code "$master" "$src" -- lean/lean-toolchain lean/lakefile.lean lean/lake-manifest.json
+cmp <(git diff --no-renames --binary "$base" "$pr" -- research) \
+    <(git diff --no-renames --binary "$master" "$src" -- research)
+cmp <(git diff --no-renames --binary "$base" "$master" -- research) \
+    <(git diff --no-renames --binary "$pr" "$src" -- research)
+python3 - "$base" "$pr" "$master" "$src" <<'PY'
+from collections import Counter
+import subprocess, sys
+for path in ["lean/Mathproofs.lean", "CONTENTS.md"]:
+    base, pr, master, merged = [
+        subprocess.check_output(["git", "show", rev + ":" + path]).splitlines()
+        for rev in sys.argv[1:]
+    ]
+    assert Counter(merged) + Counter(base) == Counter(pr) + Counter(master)
+    for parent in [pr, master]:
+        lines = iter(merged)
+        assert all(line in lines for line in parent)
+PY
 ```
 
 ## Clean build
 
-The build used an archive of the checked commit and an empty output directory. The only warm inputs were the installed toolchain and pinned external dependencies. The existing project outputs were absent from `LEAN_PATH`. The shared lock serialized builds, with free space on the root filesystem checked after acquiring it.
+The build used an archive of the checked commit and an empty output directory. The only warm inputs were the installed toolchain and pinned external dependencies. The existing project outputs were absent from `LEAN_PATH`. The shared lock covered the fresh Lean build, audit, single-core kernel replay and both PDF builds. I checked free space on the root filesystem before building.
 
 ```text
 Lean (version 4.35.0, x86_64-unknown-linux-gnu, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)
@@ -70,7 +99,7 @@ Run in Bash from the repository root with `TC` pointing to the pinned toolchain,
 ```bash
 set -euo pipefail
 export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=core.hooksPath GIT_CONFIG_VALUE_0=/dev/null
-src=3160b771713f720eaf43803fc2500e297ed5a1a7
+src=97202da3bf22642fb95fee669b1a704e5fcfa73b
 export PATH="$TC/bin:$PATH" LEAN_SYSROOT="$TC"
 exec 9>/tmp/dominic-lean-build.lock
 flock 9
@@ -283,7 +312,7 @@ The audit examined 783 declarations by origin module. The only axioms found were
 
 ## Manuscript
 
-The [reproduction instructions](preprints/prototype-motifs/README.md) specify the environment and flags. Two isolated directories containing only the same TeX source, each typeset twice, produced byte-identical 6-page PDFs. The final logs have no warnings or box diagnostics. The committed PDF matches both builds.
+The [reproduction instructions](preprints/prototype-motifs/README.md) specify the environment and flags. Two isolated directories containing only the same TeX source, each typeset twice, produced byte-identical 6-page PDFs. The final logs have no warnings or box diagnostics. Both fresh PDFs matched the committed PDF and the PDF at the previous PR head byte for byte. The source also matched both commits.
 
 | File | SHA-256 |
 | --- | --- |
