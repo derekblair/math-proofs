@@ -16,6 +16,21 @@ import MathProofs.ATSPCore
 #check ATSPCore.branch_tilt
 #check ATSPCore.plain747
 #check ATSPCore.overlay94
+#check ATSPCore.physical_cut
+#check ATSPCore.split_exact
+#check ATSPCore.signal_support
+#check ATSPCore.Packing.solve_iff
+#check ATSPCore.Hungarian.correct
+#print ATSPCore.solve
+#check ATSPCore.solver_correct
+#check ATSPCore.solver_recognized
+#check ATSPCore.candidate_bound
+#check ATSPCore.layer_bound
+#check ATSPCore.Hungarian.build_bound
+#print ATSPCore.Factors
+#print ATSPCore.Minimum
+#check ATSPCore.plain_minimum
+#check ATSPCore.solver_minimum
 
 #print axioms ATSPCore.Stable.sum
 #print axioms ATSPCore.splice_stable
@@ -87,6 +102,134 @@ import MathProofs.ATSPCore
 #print axioms ATSPCore.overlay85
 #print axioms ATSPCore.overlay94
 
+#print axioms ATSPCore.Parts.alphabet_size
+#print axioms ATSPCore.Parts.recover
+#print axioms ATSPCore.Prefix.inside
+#print axioms ATSPCore.suffix_bound
+#print axioms ATSPCore.physical_cut
+
+#print axioms ATSPCore.Route.trans
+#print axioms ATSPCore.Route.change
+#print axioms ATSPCore.Route.compare
+#print axioms ATSPCore.Route.stop
+#print axioms ATSPCore.Route.unique
+#print axioms ATSPCore.Signal.inside
+#print axioms ATSPCore.Signal.mono
+#print axioms ATSPCore.mem_rows
+#print axioms ATSPCore.mem_letters
+#print axioms ATSPCore.Matching.column
+#print axioms ATSPCore.cover_of_tour
+#print axioms ATSPCore.Arrives.along
+#print axioms ATSPCore.forced_link
+
+#print axioms ATSPCore.account
+#print axioms ATSPCore.pin_one
+#print axioms ATSPCore.pin_tree
+#print axioms ATSPCore.signal_support
+
+#print axioms ATSPCore.join_bijections
+#print axioms ATSPCore.Matching.replace
+#print axioms ATSPCore.origin_stable
+#print axioms ATSPCore.matching_covered
+#print axioms ATSPCore.joined_cost
+
+#print axioms ATSPCore.combine_components
+#print axioms ATSPCore.split_exact
+
+#print axioms ATSPCore.Packing.Board.start
+#print axioms ATSPCore.Packing.Board.rest
+#print axioms ATSPCore.Packing.Board.shrink
+#print axioms ATSPCore.Packing.Bij_erase
+#print axioms ATSPCore.Packing.extend
+#print axioms ATSPCore.Packing.drop_route
+#print axioms ATSPCore.Packing.pop_route
+#print axioms ATSPCore.Packing.grow_route
+
+#print axioms ATSPCore.Packing.Paths.congr
+#print axioms ATSPCore.Packing.peel
+#print axioms ATSPCore.Packing.restore
+#print axioms ATSPCore.Packing.finish
+
+#print axioms ATSPCore.Packing.order_cons
+#print axioms ATSPCore.Packing.encode
+#print axioms ATSPCore.Packing.decode
+#print axioms ATSPCore.Packing.initial_board
+#print axioms ATSPCore.Packing.paths_iff
+#print axioms ATSPCore.Packing.packed_iff
+
+#print axioms ATSPCore.Packing.state_bound
+#print axioms ATSPCore.Packing.state_at
+#print axioms ATSPCore.Packing.advance_mem
+#print axioms ATSPCore.Packing.run_iff
+#print axioms ATSPCore.Packing.solve_iff
+
+#print axioms ATSPCore.Signal.copy
+#print axioms ATSPCore.Locks.apply
+#print axioms ATSPCore.lock_exists
+
+#print axioms ATSPCore.edge_iff
+#print axioms ATSPCore.matching_sound
+#print axioms ATSPCore.matching_iff
+#print axioms ATSPCore.hybrid_split
+#print axioms ATSPCore.hybrid_exact
+#print axioms ATSPCore.recognized_hybrid
+
+#print axioms ATSPCore.Hungarian.image_eq
+#print axioms ATSPCore.Hungarian.size_eq
+#print axioms ATSPCore.Hungarian.sum_columns
+#print axioms ATSPCore.Hungarian.exact_cost
+#print axioms ATSPCore.Hungarian.optimum
+#print axioms ATSPCore.Hungarian.seed_inv
+
+#print axioms ATSPCore.Hungarian.on_boundary
+#print axioms ATSPCore.Hungarian.stuck
+#print axioms ATSPCore.Hungarian.pick_spec
+#print axioms ATSPCore.Hungarian.raise_inv
+
+#print axioms ATSPCore.Hungarian.patch_tight
+#print axioms ATSPCore.Hungarian.switch
+#print axioms ATSPCore.Hungarian.grow_inv
+
+#print axioms ATSPCore.Hungarian.augment_spec
+#print axioms ATSPCore.Hungarian.base_spec
+#print axioms ATSPCore.Hungarian.build_spec
+#print axioms ATSPCore.Hungarian.correct
+
+#print axioms ATSPCore.Hungarian.raise_bound
+#print axioms ATSPCore.Hungarian.augment_bound
+#print axioms ATSPCore.Hungarian.build_bound
+
+#print axioms ATSPCore.union_bound
+#print axioms ATSPCore.cuts_count
+#print axioms ATSPCore.cuts_complete
+#print axioms ATSPCore.Parts.square
+#print axioms ATSPCore.sequence_count
+#print axioms ATSPCore.sequence_mono
+#print axioms ATSPCore.small_complete
+#print axioms ATSPCore.settings_complete
+
+#print axioms ATSPCore.guard_iff
+#print axioms ATSPCore.change_locks
+#print axioms ATSPCore.branch_iff
+#print axioms ATSPCore.cut_iff
+#print axioms ATSPCore.solver_split
+#print axioms ATSPCore.solver_correct
+#print axioms ATSPCore.solver_recognized
+
+#print axioms ATSPCore.Factors.represents
+#print axioms ATSPCore.tour_exists
+#print axioms ATSPCore.minimum_of_thresholds
+#print axioms ATSPCore.solver_minimum
+#print axioms ATSPCore.plain_minimum
+
+#print axioms ATSPCore.sum_ceiling
+#print axioms ATSPCore.small_size
+#print axioms ATSPCore.small_count
+#print axioms ATSPCore.candidate_bound
+#print axioms ATSPCore.cut_sizes
+#print axioms ATSPCore.visits_bound
+#print axioms ATSPCore.layer_bound
+
 open Lean
 
 /-- Inspect all imported declarations of the library, including auxiliary names. -/
@@ -107,7 +250,7 @@ def auditATSPCore : CoreM Unit := do
           unless used.contains ax do used := ax :: used
         checked := checked + 1
       IO.println s!"{name} {data.constNames.size}"
-  if modules != 12 || checked == 0 then throwError "Unexpected scope {modules} / {checked}"
+  if modules != 32 || checked == 0 then throwError "Unexpected scope {modules} / {checked}"
   IO.println s!"MODULES={modules} DECLARATIONS={checked} THEOREMS={theorems}"
   IO.println s!"AXIOMS={used.length} {used} NONSTANDARD=0"
 

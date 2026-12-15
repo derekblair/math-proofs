@@ -1,6 +1,4 @@
-import MathProofs.ATSPCore.Certificates
-import MathProofs.ATSPCore.Midpoint
-import MathProofs.ATSPCore.Rates
+import MathProofs.ATSPCore.Work
 
-/-! Exact reductions and component bounds for structured-core ATSP.
-The running-time analysis of the complete solver is in the preprint. -/
+/-! Exact structured-core tour solver and component bounds.
+See the preprint and verification record for resource assumptions. -/
