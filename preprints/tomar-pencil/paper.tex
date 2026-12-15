@@ -72,7 +72,7 @@ to its 13 points are distinct by pair closure and exhaust the pencil.
 A spread therefore has exactly one line of $X_i$, since $13=10+3$.
 Throughout, a line of a subplane means its ambient extension when discussing
 outside points.
-\tagline{The proof uses an independent finite search. Pages 5--7 specify its interface with Lean.}
+\tagline{The proof uses an independent finite search. Pages 5--9 specify its interface with Lean.}
 
 \section{2}{The radial groups and the packets}
 The 13 secants through $O$ are the {\it radials}. Each supplies a group of
@@ -256,7 +256,7 @@ from the incidence axioms. It proves that exact-cover search retains a
 mask of each actual cover, and the kernel rejects all 322 supplied tables.
 Two computations remain external. One must connect the grids to these
 specific lists. The other must exclude the extensions in the common-line
-case. Pages 6 and 7 give the formal reductions for these two steps.
+case. Pages 6--9 give the formal reductions for these two steps.
 The Lean exclusion is conditional.
 
 \sub{Reference}
@@ -309,7 +309,7 @@ leaves 19 types. Lean checks the lookups and proves coverage by this
 last list. Many grid placements may have the same type.
 
 \sub{The remaining catalog check}
-For each type one must cover every surviving placement by some catalog
+After the test on page 7, one must cover every surviving placement by some catalog
 entry, with a common assignment of bit positions and an order of the
 directions. For each direction the entry must contain all masks produced by
 the finite row search. Lean proves that this suffices for geometric
@@ -318,7 +318,64 @@ page 5 remain outside the kernel.
 \tagline{The 19 deficit types and the 322 charts refer to different stages of the search.}
 
 \baselineskip=12.7pt \parskip=3.25pt
-\section{7}{What a failure of the line bound entails}
+\section{7}{Eleven exclusions from one packet}
+\sub{Three aligned triples of cells}
+Write a label in packet order $p,q,r$. Suppose two zeros $x,y$ in the
+same group have label $012$. Each occurs three times in the $p$-grid,
+once in each row and column. The two diagonals so obtained are disjoint
+since $xy$ is forbidden. The three remaining cells form a third diagonal.
+
+Each cell $A$ of the first diagonal avoids the row and column of just one
+cell $B$ of the second. The unused row and column specify a cell $C$
+on the third. Indeed, if this cell lay in the first diagonal, $B$ would
+avoid two cells of that diagonal. The same argument applies to the
+second. Uniqueness in reverse shows that these triples partition the grid.
+
+\sub{Bounding a triple}
+Write the three edges as $xa,yb,cd$. In the graph on page 4 the only
+possible neighbors of $A$ are $B,C$. Likewise for $B$. There are three
+possibilities for $AB$, namely absence or a color from one of the two
+other packets. Subtract its contribution from the two counts at $A$,
+which are $2-y_q(a)$ and $1-y_r(a)$. The two remainders must be
+nonnegative with sum at most one. They specify $AC$. Do the same at
+$B$ for $BC$. The counts used at $C$ cannot exceed its quotas.
+
+An absent link requires a shared endpoint. In particular, if $AB$ is
+present but $AC,BC$ are absent, then $a,b$ are the two ends of $C$ and
+belong to different groups. Also, a zero of $p$-deficit two forced to
+another such zero by page 6 has no other incidence to spend.
+
+\sub{Checkable weights}
+The groups below list their labels in order. Omit $x,y$ at the start of
+the first group when reading the seven weights $w$. Let $M$ be the sum
+of these weights times their respective degrees $3-y_p$. For each row,
+trying the group labels for $a,b,c,d$ and the three states of $AB$
+with the tests above gives $w(a)+w(b)+w(c)+w(d)\le h$.
+\medskip
+{\baselineskip=11.3pt
+\centerline{\vbox{\halign{\strut\code#\hfil\quad&\code#\hfil\quad&\code#\hfil\quad&
+  \code#\hfil\quad&\hfil#\quad&\hfil#\cr
+  Group 1&Group 2&Group 3&Weights&$h$&$M$\cr
+  \noalign{\hrule}
+  012 012 012&111 111 120&201 210 210&2111011&4&14\cr
+  012 012 012&120 120 120&201 201 201&2111000&3&12\cr
+  012 012 021&111 111 120&201 201 210&2111110&4&14\cr
+  012 012 102&111 111 210&120 120 201&3000110&3&10\cr
+  012 012 111&111 111 111&120 201 210&3333200&9&28\cr
+  012 012 111&111 111 201&111 120 210&2110000&2&8\cr
+  012 012 111&111 111 210&111 120 201&2110000&2&8\cr
+  012 012 120&111 111 111&111 201 210&2111110&4&13\cr
+  012 012 120&111 111 201&111 111 210&1000000&0&2\cr
+  012 012 201&111 111 111&111 120 210&0333010&6&20\cr
+  012 012 210&111 111 111&111 120 201&0333010&6&20\cr}}}}
+\smallskip
+Each row has $M>3h$, contradicting the partition. When the third label
+also equals $012$, Lean charges all three equally and cancels the two
+fixed contributions per triple. The kernel checks the inequalities and
+the reduction from 19 types to eight under reordering.
+\tagline{The eight types are a covering list. Some may have no admissible placement.}
+
+\section{8}{What a failure of the line bound entails}
 \sub{Three planes force a fourth}
 Distinct closed planes $X,Y$ in the arc have exactly four points in
 common. Choose $u$ in $Y$ outside $X$. Each of the four lines of $Y$
@@ -375,4 +432,51 @@ three selections coincide in the column containing $m$ and are disjoint
 in the other three, since pair intersections are exactly the block of $m$.
 Lean proves that excluding extensions of just these arrays suffices.
 \tagline{The grid census and the restricted nonextension assertion remain explicit hypotheses.}
+\section{9}{An exact cover for the common line}
+Fix the five-column design, its distinguished column and the block
+design of 130 secants on $K$. These data specify the nine spreads on the
+axis without specifying the other 108. We describe a test with this
+smaller input.
+
+\sub{Six rows determine a spread}
+Let $S$ be a spread away from the axis. Its six transversal blocks use
+six distinct points in each affine group $U$. Write $D_U$ for the three
+points of $U$ left over.
+
+A nontransversal block $b$ other than the axis meets $R$ once.
+If $b$ contains a point of $U$, closure puts it entirely in $R\cup U$.
+Thus it contains three points of $U$. Whenever $b$ avoids all six
+transversal blocks, its triple must be $D_U$. Conversely take one of
+the points in $D_U$ and the unique block of $S$ containing it. This is
+a nontransversal block with the same triple. Two of those points already
+determine the block, so it equals $b$.
+
+It follows that we can recover $S$ by adjoining {\it all} nontransversal
+blocks other than the axis that avoid the six rows. In particular two
+different spreads cannot use the same six rows, since a disjoint pair
+of blocks occurs in just one spread.
+
+\sub{The search}
+Take all ordered pairs of disjoint blocks. Remove the pairs belonging to
+the nine prescribed spreads. Using both orders avoids choosing an order
+on line names. For each six-element subset of the 81 rows, form the
+completion above. Keep it if it has ten blocks and all its ordered pairs
+of distinct blocks are still among the targets. This checks disjointness
+as well, so the ten blocks cover all forty points.
+
+The remaining spreads of any extension give an exact cover of the target
+pairs by 108 of these sets. To search, choose any uncovered pair and
+branch on each candidate containing it whose entire pair set is still
+available. Remove that set and continue for at most 108 steps. If there
+is a genuine extension then at every step one of its remaining spreads
+can be chosen. This proves that an empty search result rules out the
+extension. In particular, a target pair with no candidate suffices.
+
+\sub{Formal scope}
+Lean proves that this construction retains every extension and that
+rejection for all such inputs would give the line bound. For the pencil
+it suffices to check the inputs with the three subarrays on page 8.
+The search is a finite specification. The classification of the inputs
+and their rejection have not been verified in Lean.
+\tagline{The grid placements for eight types and the restricted spread search remain open in Lean.}
 \bye
