@@ -1,6 +1,7 @@
 import MathProofs.PolyspacePoset.Headline
 import MathProofs.PolyspacePoset.Alternatives
-import MathProofs.PolyspacePoset.PhysicalResult
+import MathProofs.PolyspacePoset.SourceCases
+import MathProofs.PolyspacePoset.DivideRecovery
 
 /-! Trust audit for the count and jump algorithms, including private and generated
 declarations. Run separately against the newly built modules. -/
@@ -31,7 +32,7 @@ open Lean
         used := used.insert a
   IO.println s!"{seen.size} modules, {entries} stored entries, {checked} declarations, {theorems} theorem entries"
   IO.println s!"Axiom union {used.toList.mergeSort (fun a b => a.toString < b.toString)}"
-  unless seen.size == 222 && theorems ≥ 1451 do throwError "incomplete audit"
+  unless seen.size == 268 && theorems ≥ 1673 do throwError "incomplete audit"
 
 #print axioms PolyspacePoset.midpoint_bijection
 #print axioms PolyspacePoset.tails_card
@@ -240,3 +241,18 @@ open Lean
 #print axioms PolyspacePoset.Store.Physical.extract_answers
 #print axioms PolyspacePoset.Store.Physical.interpreter
 #print axioms PolyspacePoset.Store.Physical.uniform_of_generator
+#print axioms PolyspacePoset.Store.Physical.Builder.Runs.compile
+#print axioms PolyspacePoset.Store.Physical.Builder.produces
+#print axioms PolyspacePoset.Store.Physical.Builder.covered_device
+#print axioms PolyspacePoset.Store.Physical.Builder.initial_program
+#print axioms PolyspacePoset.Store.Physical.Builder.initial_device
+#print axioms PolyspacePoset.Store.Physical.Builder.right_program
+#print axioms PolyspacePoset.Store.Physical.Builder.handled_device
+#print axioms PolyspacePoset.Store.Physical.Builder.generates_of_needed
+#print axioms PolyspacePoset.Store.Physical.Builder.uniform_of_needed
+#print axioms PolyspacePoset.Store.Physical.Builder.Division.quotient_run
+#print axioms PolyspacePoset.Store.Physical.Builder.Division.device_divides
+#print axioms PolyspacePoset.Store.Physical.Builder.Division.recovery_moves
+#print axioms PolyspacePoset.Store.Physical.Builder.Division.recovery_space
+#print axioms PolyspacePoset.Store.Physical.Builder.Division.recover_loaded
+#print axioms PolyspacePoset.Store.Physical.Builder.Division.decomp_division
