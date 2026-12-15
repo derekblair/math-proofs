@@ -44,7 +44,7 @@ theorem forced (hr : R ∈ S.candidates) (d : 2 ≤ (Q.pickup R).card) :
   refine ⟨by omega,t,it,?_,full⟩
   by_cases z : o = a
   · rwa [z]
-  rw [cost,if_neg z] at first
+  rw [cost,ite_eq_right z] at first
   omega
 
 theorem linked {t : L} (g : t ∈ S.bundle U o) (a : S.weight Q.I t = 3)

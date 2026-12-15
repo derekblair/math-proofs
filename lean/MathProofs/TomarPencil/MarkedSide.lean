@@ -10,10 +10,12 @@ variable {P L : Type*} [DecidableEq P] [DecidableEq L] {T : TD P L}
 def marksIn (S : T.Skeleton) (U Y : Finset P) (l : L) :=
   (S.block l ∩ (U ∩ Y)).card
 
+omit [DecidableEq L] in
 theorem mark_bound (u : U ∈ S.cols) (hl : l ∈ T.rows) : S.marksIn U Y l ≤ 1 :=
-  (card_le_card (inter_subset_inter (Subset.refl _) (inter_subset_left (s := U) (t := Y)))).trans
+  (card_le_card (inter_subset_inter (Subset.refl _) (inter_subset_left (s₁ := U) (s₂ := Y)))).trans
     (S.row_hit hl (mem_erase.mp u).2 (mem_erase.mp u).1).le
 
+omit [DecidableEq L] in
 theorem marks_one (u : U ∈ S.cols) (hl : l ∈ T.rows) (A : T.Subarray S.extra Y)
     (t : l ∈ A.rows) : S.marksIn U Y l = 1 := by
   have e : S.block l ∩ (U ∩ Y) = S.block l ∩ U := by

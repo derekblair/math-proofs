@@ -16,8 +16,9 @@ theorem no_inversion (sorted : N.Sorted x V) (ink : ∀ z, V.Prints (N.zero z) (
     fun b => not_lt.mpr le (sorted i j a y z ny nz ((ink y _).mp b.2) ((ink z _).mp b.1))
   rw [earlier,Bool.not_eq_true']
   apply Bool.eq_false_iff.mpr
-  simp only [Bool.or_eq_true,Bool.and_eq_true]
-  rintro ((k|k)|k)
+  intro b
+  simp only [Bool.or_eq_true,Bool.and_eq_true] at b
+  rcases b with (k|k)|k
   · exact t 0 1 (by decide) k
   · exact t 0 2 (by decide) k
   exact t 1 2 (by decide) k

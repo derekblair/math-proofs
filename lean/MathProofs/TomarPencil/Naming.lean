@@ -28,11 +28,13 @@ variable (N : B.Naming G) {f : Fin 3 → Choice P L} {i : Fin 4} {s : Six}
 
 def extra (i p) (t : Cell) := (N.post i p (row t),N.zero ((G.atPacket p).letter (facing i p) t))
 
+omit [DecidableEq P] [DecidableEq L] in
 theorem extra_inj (g : G.good = true) (i p) : Function.Injective (N.extra i p) := by
   intro t v e
   obtain ⟨a,b⟩ := Prod.mk.inj e
   exact (G.atPacket p).unique (G.ok g p _) t v (N.post_inj i p a) (N.zero_inj b)
 
+omit [DecidableEq L] in
 theorem slots (g : G.good = true) (i p) (w : P × P) :
     w ∈ B.slots (N.star i) (N.packet p) ↔ ∃ t, N.extra i p t = w := by
   rw [B.mem_slots]
@@ -59,6 +61,7 @@ structure Describes (i : Fin 4) (f : Fin 3 → Choice P L) (s : Six) : Prop wher
   first : ∀ p, (f (N.packet p)).1 = N.cell p (s.cell p)
   second : ∀ p, (f (N.packet p)).2 = N.extra i p (s.slot p)
 
+omit [DecidableEq L] in
 theorem describe (g : G.good = true) (a : B.Admissible (N.star i) f) :
     ∃ s, N.Describes i f s := by
   choose x hx using fun p => (N.lines p _).mp (a.line (N.packet p))
@@ -75,6 +78,7 @@ theorem describe (g : G.good = true) (a : B.Admissible (N.star i) f) :
   · exact (hy 1).symm
   exact (hy 2).symm
 
+omit [DecidableEq L] in
 theorem hits (h : B.Valid) (a : B.Admissible (N.star i) f) (d : N.Describes i f s) (z) :
     G.Hits i s z := by
   obtain ⟨p,t⟩ := a.covers h ((N.zeros _).mpr ⟨z,rfl⟩)
@@ -83,6 +87,7 @@ theorem hits (h : B.Valid) (a : B.Admissible (N.star i) f) (d : N.Describes i f 
   rw [d.first,d.second] at t
   exact t.imp ((N.ends q _ z).mp) (fun e => N.zero_inj e)
 
+omit [DecidableEq L] in
 theorem avoids (a : B.Admissible (N.star i) f) (d : N.Describes i f s) :
     Chart.Avoids i s := by
   intro p e

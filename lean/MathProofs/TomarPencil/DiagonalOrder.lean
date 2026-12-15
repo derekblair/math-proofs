@@ -11,6 +11,7 @@ variable {P L : Type*} [DecidableEq P] [DecidableEq L]
 namespace Numbered
 variable (N : B.Numbered u)
 
+omit [DecidableEq L] in
 theorem mem (i : Cell) : N.zero i ∈ B.Z := (N.range _).mpr ⟨i,rfl⟩
 
 def Sorted (x : Cell) (V : B.View p (N.zero x)) : Prop :=
@@ -33,7 +34,7 @@ theorem sorted_view (h : B.Sieved) (hx : N.zero x ∈ B.low p) :
     · obtain ⟨j,rfl⟩ := (N.range _).mp (t (mem_insert_of_mem (mem_singleton_self _)))
       exact ⟨j,fun e => v (congrArg _ e.symm),rfl⟩
     obtain ⟨j,rfl⟩ := (N.range _).mp (t (mem_insert_self _ _))
-    exact ⟨j,fun e => v (congrArg _ e),insert_comm ..⟩
+    exact ⟨j,fun e => v (congrArg _ e),by ext u; simp [or_comm]⟩
   choose f nf ef using other
   have inj : Function.Injective f := by
     intro i j e

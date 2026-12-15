@@ -14,7 +14,7 @@ def charge : List ℕ → List ℕ → ℕ
 
 theorem charge_eq (l : List Cell) (f d : Cell → ℕ) :
     charge (l.map f) (l.map d) = (l.map fun z => scale (f z) * d z).sum := by
-  induction l <;> simp [charge,*]
+  induction l <;> simp [charge, *]
 
 def allowed (t a : List ℕ) :=
   let s := charge t a
@@ -39,7 +39,7 @@ theorem billed (h : B.Sieved) (q : Fin 3) (o : l.Perm nine)
       ∑ z ∈ B.Z, g i z := by
     have t : B.Z.filter (fun z => z ∈ B.ends (V.cell i)) = B.ends (V.cell i) := by
       ext z
-      exact mem_filter.trans (and_iff_right_of_imp (h.valid.edge _ _ (V.mem _)).2.1)
+      exact mem_filter.trans (and_iff_right_of_imp (fun e => (h.valid.edge _ _ (V.mem i)).2.1 e))
     simp only [g,ite_mul,zero_mul,← sum_filter,t,mul_sum]
   simp_rw [eq]
   rw [sum_comm]
@@ -51,7 +51,7 @@ theorem billed (h : B.Sieved) (q : Fin 3) (o : l.Perm nine)
   congr 1
   apply List.map_congr_left
   intro z _
-  simp only [Function.comp_apply,g,scale,← sum_eq,← ink,N.col]
+  simp only [Function.comp_apply,g,scale,← sum_eq,← ink z _,N.col]
   rw [sum_mul]
 
 theorem accepted (h : B.Sieved) (a : p ≠ q) (b : p ≠ r) (d : q ≠ r)

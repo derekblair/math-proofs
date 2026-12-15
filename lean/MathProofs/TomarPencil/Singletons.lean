@@ -10,8 +10,7 @@ def vacancies (t : List ℕ) := nine.flatMap fun i => List.replicate (2 - uses t
 def fill (t : List ℕ) := t ++ (vacancies t).map fun i => 2^i.val
 
 theorem vacancies_count (t) (i : Cell) : (vacancies t).count i = 2 - uses t i := by
-  fin_cases i <;> simp [vacancies,nine,List.count_flatMap,Function.comp_def,
-    List.count_replicate,Fin.ext_iff]
+  fin_cases i <;> simp [vacancies,nine,List.count_replicate]
 
 end Tiles
 
@@ -19,6 +18,7 @@ namespace Board.Numbered
 variable {P L : Type*} [DecidableEq P] [DecidableEq L]
   {B : Board P L} {s : Columns.TypeCode} (N : B.Numbered (profile s)) {p : Fin 3} {x : Cell}
 
+omit [DecidableEq L] in
 theorem nine_perm : (nine.map N.zero).Perm B.Z.toList := by
   apply (List.perm_ext_iff_of_nodup (nine_nd.map N.inj) (nodup_toList _)).mpr
   intro z
@@ -77,13 +77,13 @@ theorem filled (h : B.Sieved) (a : s ∈ remaining) (hx : N.zero x ∈ B.low (N.
       apply List.filter_congr
       intro z k
       apply Bool.eq_iff_iff.mpr
-      exact (paint z k i).trans (decide_eq_true_eq _).symm
+      exact (paint z k i).trans (iff_of_eq decide_eq_true_eq).symm
     simp only [List.filter_map,List.length_map]
     congr 1
     apply List.filter_congr
     intro z k
     apply Bool.eq_iff_iff.mpr
-    exact (beq_iff_eq.trans (one z k i)).trans (decide_eq_true_eq _).symm
+    exact (beq_iff_eq.trans (one z k i)).trans (iff_of_eq decide_eq_true_eq).symm
   have vacancy : (high.map g).Perm (vacancies t) := by
     apply List.perm_iff_count.mpr
     intro i
@@ -93,8 +93,8 @@ theorem filled (h : B.Sieved) (a : s ∈ remaining) (hx : N.zero x ∈ B.low (N.
   obtain ⟨n,k,w⟩ := lift_perm _ vacancy
   let f (z) := if z ∈ high then 2^(g z).val else b (N.zero z)
   have first (z) (hz : z ∈ low) : f z = b (N.zero z) :=
-    if_neg (fun t => (List.nodup_append.mp (per.symm.nodup nine_nd)).2.2 hz t rfl)
-  have last (z) (hz : z ∈ high) : f z = 2^(g z).val := if_pos hz
+    ite_eq_right (fun t => (List.nodup_append.mp (per.symm.nodup nine_nd)).2.2 _ hz _ t rfl)
+  have last (z) (hz : z ∈ high) : f z = 2^(g z).val := ite_eq_left hz
   refine ⟨l,m,n,f,t,r,d,k,v,?_,?_⟩
   · change (low ++ n).map f = _
     rw [List.map_append,fill,← w,List.map_map]

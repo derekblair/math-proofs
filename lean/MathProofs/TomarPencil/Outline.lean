@@ -49,7 +49,8 @@ theorem bit_labels (b : Bool) (t z : Cell) :
     (g.labels b z).testBit t.val = true ↔ g.letter b t = z := by
   unfold labels
   rw [Bands.bit_join (by decide : 0 < 1)]
-  · simp [Nat.mod_eq_of_lt t.isLt,t.isLt]
+  · simp [Nat.mod_eq_of_lt t.isLt,t.isLt,Nat.mod_one]
+    split <;> simp_all
   intro r i hi
   apply Nat.testBit_lt_two_pow
   have e := Nat.one_lt_two_pow (n := i) (by omega)
@@ -74,7 +75,13 @@ theorem ok (h : G.good = true) (p : Fin 3) (b : Bool) :
     (G.atPacket p).ok b = true := by
   simp only [good,Bool.and_eq_true] at h
   obtain ⟨⟨⟨⟨⟨a,b'⟩,c⟩,d⟩,e⟩,f⟩ := h
-  fin_cases p <;> cases b <;> first | exact a | exact b' | exact c | exact d | exact e | exact f
+  fin_cases p <;> cases b
+  · exact a
+  · exact b'
+  · exact c
+  · exact d
+  · exact e
+  exact f
 
 end Chart
 end TomarPencil

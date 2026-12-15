@@ -11,11 +11,11 @@ theorem supported (h : (solve pool mask next n S).Nonempty) (k : a ∈ S) :
     ∃ R ∈ pool, a ∈ R ∧ R ⊆ S := by
   induction n generalizing S with
   | zero =>
-    rw [solve,if_neg (Finset.nonempty_iff_ne_empty.mp ⟨_,k⟩)] at h
+    rw [solve,ite_eq_right (Finset.nonempty_iff_ne_empty.mp ⟨_,k⟩)] at h
     exact (Finset.not_nonempty_empty h).elim
   | succ n ih =>
     obtain ⟨x,hx⟩ := h
-    rw [solve,dif_pos (show S.Nonempty from ⟨a,k⟩)] at hx
+    rw [solve,dite_eq_left (show S.Nonempty from ⟨a,k⟩)] at hx
     obtain ⟨R,w,y⟩ := mem_biUnion.mp hx
     obtain ⟨r,_,s⟩ := mem_filter.mp w
     by_cases i : a ∈ R
@@ -29,11 +29,11 @@ theorem forced_pair (h : (solve pool mask next n S).Nonempty) (i : a ∈ S) (j :
     ∃ R ∈ pool, a ∈ R ∧ b ∈ R := by
   induction n generalizing S with
   | zero =>
-    rw [solve,if_neg (Finset.nonempty_iff_ne_empty.mp ⟨_,i⟩)] at h
+    rw [solve,ite_eq_right (Finset.nonempty_iff_ne_empty.mp ⟨_,i⟩)] at h
     exact (Finset.not_nonempty_empty h).elim
   | succ n ih =>
     obtain ⟨x,hx⟩ := h
-    rw [solve,dif_pos (show S.Nonempty from ⟨a,i⟩)] at hx
+    rw [solve,dite_eq_left (show S.Nonempty from ⟨a,i⟩)] at hx
     obtain ⟨R,w,y⟩ := mem_biUnion.mp hx
     have r := (mem_filter.mp w).1
     obtain ⟨_,z,_⟩ := mem_image.mp y

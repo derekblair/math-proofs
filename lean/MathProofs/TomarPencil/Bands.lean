@@ -48,7 +48,7 @@ theorem bit_stretch {w x : ℕ} (hw : 0 < w) (hx : ∀ i, w ≤ i → x.testBit 
       intro t
       exact (not_lt.mpr hi) ((Nat.div_lt_iff_lt_mul hw).mp ((e i).mp t).1)
     rw [pow_succ,Nat.mul_assoc] at hj
-    rw [stretch,ih (by omega) h hj,e,Nat.mod_mul_right_mod]
+    rw [stretch,ih (by omega) h hj,e,Nat.mod_mul_left_mod]
     exact and_iff_right ((Nat.div_lt_iff_lt_mul hw).mpr (Nat.mod_lt _ (by omega)))
 
 def paint (s m : ℕ) := join s (fun i => if m.testBit i then 2^s-1 else 0) 9
@@ -64,7 +64,7 @@ theorem bit_paint {s : ℕ} (hs : 0 < s) (m j : ℕ) :
   rw [paint,bit_join hs h,Nat.div_lt_iff_lt_mul hs]
   cases e : m.testBit (j/s)
   · simp
-  rw [if_pos rfl,Nat.testBit_two_pow_sub_one,decide_eq_true_eq]
+  rw [ite_eq_left rfl,Nat.testBit_two_pow_sub_one,decide_eq_true_eq]
   exact and_congr_right fun _ => iff_of_true (Nat.mod_lt _ hs) rfl
 
 def band (k m : ℕ) := stretch (5-k) (9 * 9^k) (paint (9^k) m)

@@ -54,13 +54,14 @@ structure Route where
   warp : Warp
   moves : Picture
 
-def matchChart (cs : Atlas) (r : Picture) (w : Route) :=
+noncomputable def matchChart (cs : Atlas) (r : Picture) (w : Route) :=
   match cs[w.index]? with
   | none => false
   | some (G,_) =>
     decide (swaps w.warp.zeros) && every fun p =>
       w.warp.changeGrid p (w.moves p) (r (w.warp.packet p)) == (G.atPacket p).cells
 
+omit [DecidableEq P] [DecidableEq L] in
 theorem from_chart {cs : Atlas} {r : Picture} {w : Route} (N : B.Naming (picture r))
     (t : matchChart cs r w = true) : HasChart B cs := by
   unfold matchChart at t
@@ -71,6 +72,7 @@ theorem from_chart {cs : Atlas} {r : Picture} {w : Route} (N : B.Naming (picture
   exact ⟨G,⟨dirs,List.mem_of_getElem? k⟩,N.reindex _ t.1 w.moves
     (fun p => eq_of_beq (every_eq t.2 p))⟩
 
+omit [DecidableEq P] [DecidableEq L] in
 theorem direct {cs : Atlas} {b : Box} {w : List Route}
     (t : along (matchChart cs) (triples b) w = true) : Reaches cs B b := by
   intro r v N
@@ -82,7 +84,7 @@ structure Bridge where
   warp : Warp
   moves : Fin 3 → List ℕ
 
-def connects (bs : List Box) (b : Box) (w : Bridge) :=
+noncomputable def connects (bs : List Box) (b : Box) (w : Bridge) :=
   match bs[w.index]? with
   | none => false
   | some d =>
@@ -93,6 +95,7 @@ def connects (bs : List Box) (b : Box) (w : Bridge) :=
 def Reached (cs : Atlas) (B : Board P L) (bs : List Box) :=
   ∀ b ∈ bs, Reaches cs B b
 
+omit [DecidableEq P] [DecidableEq L] in
 theorem through_bridge {cs : Atlas} {bs : List Box} {b : Box} {w : Bridge}
     (h : Reached cs B bs) (t : connects bs b w = true) : Reaches cs B b := by
   unfold connects at t
@@ -107,6 +110,7 @@ theorem through_bridge {cs : Atlas} {bs : List Box} {b : Box} {w : Bridge}
   obtain ⟨M⟩ := N.reindex w.warp t.1 f (G := picture s) (fun p => by rw [panel_at]; rfl)
   exact h d (List.mem_of_getElem? k) s v M
 
+omit [DecidableEq P] [DecidableEq L] in
 theorem Reached.append {a b : List Box} {cs : Atlas} (h : Reached cs B a) (k : Reached cs B b) :
     Reached cs B (a ++ b) :=
   fun _ i => (List.mem_append.mp i).elim (h _) (k _)

@@ -87,7 +87,7 @@ theorem cost_sum (t : List ℕ) (c : Cell → Cell → ℕ)
     rintro ⟨i,j⟩ h
     have lt := (show ∀ a ∈ places, a.1 < a.2 by decide) (i,j)
       ((order_mem _).mp (List.mem_filter.mp (List.mem_toFinset.mp h)).1)
-    exact (if_pos lt).symm
+    exact (ite_eq_left lt).symm
   rw [e,eq]
   exact (accepts_sum _ C (fun _ => lim _ _)).2
 

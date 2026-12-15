@@ -2390,6 +2390,7 @@ def routes0 : List Route := [
   ⟨30,⟨2,0,18573436776⟩,three 0 22 2⟩,
   ⟨29,⟨5,0,28039139346⟩,three 7 4 23⟩]
 
+omit [DecidableEq P] [DecidableEq L] in
 theorem reaches0 : Reaches Atlas.charts B box0 :=
   direct (w := routes0) (by decide +kernel)
 
@@ -2429,6 +2430,7 @@ def routes1 : List Route := [
   ⟨40,⟨1,0,4840649541⟩,three 28 4 16⟩,
   ⟨38,⟨1,1,4840649541⟩,three 28 4 26⟩]
 
+omit [DecidableEq P] [DecidableEq L] in
 theorem reaches1 : Reaches Atlas.charts B box1 :=
   direct (w := routes1) (by decide +kernel)
 
@@ -2468,6 +2470,7 @@ def routes2 : List Route := [
   ⟨46,⟨1,1,4840649541⟩,three 28 24 30⟩,
   ⟨48,⟨1,0,4840649541⟩,three 28 24 5⟩]
 
+omit [DecidableEq P] [DecidableEq L] in
 theorem reaches2 : Reaches Atlas.charts B box2 :=
   direct (w := routes2) (by decide +kernel)
 
@@ -2539,6 +2542,7 @@ def routes3 : List Route := [
   ⟨60,⟨1,0,4840649541⟩,three 28 24 22⟩,
   ⟨65,⟨1,1,4840649541⟩,three 28 24 27⟩]
 
+omit [DecidableEq P] [DecidableEq L] in
 theorem reaches3 : Reaches Atlas.charts B box3 :=
   direct (w := routes3) (by decide +kernel)
 
@@ -2578,6 +2582,7 @@ def routes4 : List Route := [
   ⟨96,⟨0,0,4840649541⟩,three 28 9 12⟩,
   ⟨94,⟨0,0,4840649541⟩,three 28 9 2⟩]
 
+omit [DecidableEq P] [DecidableEq L] in
 theorem reaches4 : Reaches Atlas.charts B box4 :=
   direct (w := routes4) (by decide +kernel)
 
@@ -2617,6 +2622,7 @@ def routes5 : List Route := [
   ⟨87,⟨0,0,4840649541⟩,three 28 9 3⟩,
   ⟨86,⟨0,0,4840649541⟩,three 28 9 18⟩]
 
+omit [DecidableEq P] [DecidableEq L] in
 theorem reaches5 : Reaches Atlas.charts B box5 :=
   direct (w := routes5) (by decide +kernel)
 
@@ -2688,6 +2694,7 @@ def routes6 : List Route := [
   ⟨78,⟨0,0,4840649541⟩,three 28 9 18⟩,
   ⟨80,⟨0,0,4840649541⟩,three 28 9 2⟩]
 
+omit [DecidableEq P] [DecidableEq L] in
 theorem reaches6 : Reaches Atlas.charts B box6 :=
   direct (w := routes6) (by decide +kernel)
 
@@ -2703,6 +2710,7 @@ def routes7 : List Route := [
   ⟨303,⟨0,2,8615523156⟩,three 10 19 17⟩,
   ⟨302,⟨0,2,8615523156⟩,three 10 19 32⟩]
 
+omit [DecidableEq P] [DecidableEq L] in
 theorem reaches7 : Reaches Atlas.charts B box7 :=
   direct (w := routes7) (by decide +kernel)
 
@@ -2726,6 +2734,7 @@ def routes8 : List Route := [
   ⟨196,⟨5,0,14302998546⟩,three 35 30 17⟩,
   ⟨194,⟨5,0,14302998546⟩,three 35 30 17⟩]
 
+omit [DecidableEq P] [DecidableEq L] in
 theorem reaches8 : Reaches Atlas.charts B box8 :=
   direct (w := routes8) (by decide +kernel)
 
@@ -2741,6 +2750,7 @@ def routes9 : List Route := [
   ⟨304,⟨0,3,8615523156⟩,three 10 26 33⟩,
   ⟨305,⟨0,3,8615523156⟩,three 10 26 23⟩]
 
+omit [DecidableEq P] [DecidableEq L] in
 theorem reaches9 : Reaches Atlas.charts B box9 :=
   direct (w := routes9) (by decide +kernel)
 
@@ -2764,6 +2774,7 @@ def routes10 : List Route := [
   ⟨308,⟨1,3,8615523156⟩,three 10 2 35⟩,
   ⟨307,⟨1,2,8615523156⟩,three 10 2 35⟩]
 
+omit [DecidableEq P] [DecidableEq L] in
 theorem reaches10 : Reaches Atlas.charts B box10 :=
   direct (w := routes10) (by decide +kernel)
 
@@ -2803,6 +2814,7 @@ def routes11 : List Route := [
   ⟨167,⟨2,0,22600091271⟩,three 33 27 29⟩,
   ⟨166,⟨2,0,22600091271⟩,three 33 27 34⟩]
 
+omit [DecidableEq P] [DecidableEq L] in
 theorem reaches11 : Reaches Atlas.charts B box11 :=
   direct (w := routes11) (by decide +kernel)
 
@@ -2826,6 +2838,7 @@ def routes12 : List Route := [
   ⟨317,⟨0,3,4337333061⟩,three 28 26 4⟩,
   ⟨316,⟨0,3,4337333061⟩,three 28 26 24⟩]
 
+omit [DecidableEq P] [DecidableEq L] in
 theorem reaches12 : Reaches Atlas.charts B box12 :=
   direct (w := routes12) (by decide +kernel)
 
@@ -2849,6 +2862,7 @@ def routes13 : List Route := [
   ⟨299,⟨4,2,14303060226⟩,three 21 17 5⟩,
   ⟨297,⟨4,2,14303060226⟩,three 21 17 5⟩]
 
+omit [DecidableEq P] [DecidableEq L] in
 theorem reaches13 : Reaches Atlas.charts B box13 :=
   direct (w := routes13) (by decide +kernel)
 
@@ -2872,6 +2886,7 @@ def routes14 : List Route := [
   ⟨158,⟨2,0,22601074311⟩,three 25 27 16⟩,
   ⟨159,⟨2,0,22601074311⟩,three 25 27 5⟩]
 
+omit [DecidableEq P] [DecidableEq L] in
 theorem reaches14 : Reaches Atlas.charts B box14 :=
   direct (w := routes14) (by decide +kernel)
 
@@ -2911,6 +2926,7 @@ def routes15 : List Route := [
   ⟨140,⟨2,0,559167336⟩,three 35 9 9⟩,
   ⟨141,⟨2,0,559167336⟩,three 35 9 9⟩]
 
+omit [DecidableEq P] [DecidableEq L] in
 theorem reaches15 : Reaches Atlas.charts B box15 :=
   direct (w := routes15) (by decide +kernel)
 
@@ -2950,6 +2966,7 @@ def routes16 : List Route := [
   ⟨131,⟨2,0,4837357416⟩,three 35 9 16⟩,
   ⟨130,⟨2,0,4837357416⟩,three 35 9 16⟩]
 
+omit [DecidableEq P] [DecidableEq L] in
 theorem reaches16 : Reaches Atlas.charts B box16 :=
   direct (w := routes16) (by decide +kernel)
 
@@ -2973,6 +2990,7 @@ def routes17 : List Route := [
   ⟨312,⟨1,0,4840649541⟩,three 34 4 26⟩,
   ⟨313,⟨1,1,4840649541⟩,three 34 4 16⟩]
 
+omit [DecidableEq P] [DecidableEq L] in
 theorem reaches17 : Reaches Atlas.charts B box17 :=
   direct (w := routes17) (by decide +kernel)
 
@@ -3044,6 +3062,7 @@ def routes18 : List Route := [
   ⟨207,⟨2,0,4837357416⟩,three 35 9 22⟩,
   ⟨208,⟨2,0,4837357416⟩,three 35 9 22⟩]
 
+omit [DecidableEq P] [DecidableEq L] in
 theorem reaches18 : Reaches Atlas.charts B box18 :=
   direct (w := routes18) (by decide +kernel)
 
@@ -3067,6 +3086,7 @@ def routes19 : List Route := [
   ⟨231,⟨2,0,8612231016⟩,three 28 9 30⟩,
   ⟨230,⟨2,0,8612231016⟩,three 28 9 5⟩]
 
+omit [DecidableEq P] [DecidableEq L] in
 theorem reaches19 : Reaches Atlas.charts B box19 :=
   direct (w := routes19) (by decide +kernel)
 
@@ -3106,6 +3126,7 @@ def routes20 : List Route := [
   ⟨223,⟨2,0,8863889256⟩,three 28 9 5⟩,
   ⟨222,⟨2,0,8863889256⟩,three 28 9 5⟩]
 
+omit [DecidableEq P] [DecidableEq L] in
 theorem reaches20 : Reaches Atlas.charts B box20 :=
   direct (w := routes20) (by decide +kernel)
 
@@ -3145,6 +3166,7 @@ def routes21 : List Route := [
   ⟨284,⟨5,2,14303060226⟩,three 21 30 24⟩,
   ⟨280,⟨5,2,14303060226⟩,three 21 30 24⟩]
 
+omit [DecidableEq P] [DecidableEq L] in
 theorem reaches21 : Reaches Atlas.charts B box21 :=
   direct (w := routes21) (by decide +kernel)
 
@@ -3184,6 +3206,7 @@ def routes22 : List Route := [
   ⟨174,⟨3,1,22600091271⟩,three 33 31 31⟩,
   ⟨176,⟨3,0,22600091271⟩,three 33 31 11⟩]
 
+omit [DecidableEq P] [DecidableEq L] in
 theorem reaches22 : Reaches Atlas.charts B box22 :=
   direct (w := routes22) (by decide +kernel)
 
@@ -3223,6 +3246,7 @@ def routes23 : List Route := [
   ⟨186,⟨2,1,22599047046⟩,three 33 31 34⟩,
   ⟨188,⟨2,1,22599047046⟩,three 33 31 29⟩]
 
+omit [DecidableEq P] [DecidableEq L] in
 theorem reaches23 : Reaches Atlas.charts B box23 :=
   direct (w := routes23) (by decide +kernel)
 
@@ -3238,6 +3262,7 @@ def routes24 : List Route := [
   ⟨278,⟨1,3,8867243091⟩,three 12 18 5⟩,
   ⟨279,⟨1,2,8867243091⟩,three 12 18 30⟩]
 
+omit [DecidableEq P] [DecidableEq L] in
 theorem reaches24 : Reaches Atlas.charts B box24 :=
   direct (w := routes24) (by decide +kernel)
 
@@ -3277,6 +3302,7 @@ def routes25 : List Route := [
   ⟨153,⟨0,3,28036891701⟩,three 7 13 21⟩,
   ⟨152,⟨0,3,28036891701⟩,three 7 13 21⟩]
 
+omit [DecidableEq P] [DecidableEq L] in
 theorem reaches25 : Reaches Atlas.charts B box25 :=
   direct (w := routes25) (by decide +kernel)
 
@@ -3348,6 +3374,7 @@ def routes26 : List Route := [
   ⟨113,⟨1,2,28036891701⟩,three 7 24 27⟩,
   ⟨115,⟨1,3,28036891701⟩,three 7 24 22⟩]
 
+omit [DecidableEq P] [DecidableEq L] in
 theorem reaches26 : Reaches Atlas.charts B box26 :=
   direct (w := routes26) (by decide +kernel)
 
@@ -3387,6 +3414,7 @@ def routes27 : List Route := [
   ⟨257,⟨3,3,18573559926⟩,three 17 18 30⟩,
   ⟨255,⟨3,2,18573559926⟩,three 17 18 5⟩]
 
+omit [DecidableEq P] [DecidableEq L] in
 theorem reaches27 : Reaches Atlas.charts B box27 :=
   direct (w := routes27) (by decide +kernel)
 
@@ -3426,6 +3454,7 @@ def routes28 : List Route := [
   ⟨269,⟨4,2,28040184336⟩,three 4 13 2⟩,
   ⟨264,⟨4,0,28040184336⟩,three 4 13 12⟩]
 
+omit [DecidableEq P] [DecidableEq L] in
 theorem reaches28 : Reaches Atlas.charts B box28 :=
   direct (w := routes28) (by decide +kernel)
 
@@ -3449,6 +3478,7 @@ def routes29 : List Route := [
   ⟨234,⟨3,1,4837357176⟩,three 35 16 29⟩,
   ⟨235,⟨3,0,4837357176⟩,three 35 16 34⟩]
 
+omit [DecidableEq P] [DecidableEq L] in
 theorem reaches29 : Reaches Atlas.charts B box29 :=
   direct (w := routes29) (by decide +kernel)
 
@@ -3488,6 +3518,7 @@ def routes30 : List Route := [
   ⟨103,⟨1,0,36089955381⟩,three 0 4 16⟩,
   ⟨102,⟨1,1,36089955381⟩,three 0 4 26⟩]
 
+omit [DecidableEq P] [DecidableEq L] in
 theorem reaches30 : Reaches Atlas.charts B box30 :=
   direct (w := routes30) (by decide +kernel)
 
@@ -3511,6 +3542,7 @@ def routes31 : List Route := [
   ⟨99,⟨1,0,36089955381⟩,three 0 4 5⟩,
   ⟨98,⟨1,1,36089955381⟩,three 0 4 30⟩]
 
+omit [DecidableEq P] [DecidableEq L] in
 theorem reaches31 : Reaches Atlas.charts B box31 :=
   direct (w := routes31) (by decide +kernel)
 
@@ -3582,6 +3614,7 @@ def routes32 : List Route := [
   ⟨142,⟨1,0,36089955381⟩,three 0 24 8⟩,
   ⟨147,⟨1,1,36089955381⟩,three 0 24 13⟩]
 
+omit [DecidableEq P] [DecidableEq L] in
 theorem reaches32 : Reaches Atlas.charts B box32 :=
   direct (w := routes32) (by decide +kernel)
 
@@ -3621,6 +3654,7 @@ def routes33 : List Route := [
   ⟨202,⟨5,0,14302998546⟩,three 35 30 16⟩,
   ⟨198,⟨5,0,14302998546⟩,three 35 30 16⟩]
 
+omit [DecidableEq P] [DecidableEq L] in
 theorem reaches33 : Reaches Atlas.charts B box33 :=
   direct (w := routes33) (by decide +kernel)
 
@@ -3644,6 +3678,7 @@ def routes34 : List Route := [
   ⟨190,⟨5,0,36091281696⟩,three 33 18 7⟩,
   ⟨192,⟨5,0,36091281696⟩,three 33 18 7⟩]
 
+omit [DecidableEq P] [DecidableEq L] in
 theorem reaches34 : Reaches Atlas.charts B box34 :=
   direct (w := routes34) (by decide +kernel)
 
@@ -3683,6 +3718,7 @@ def routes35 : List Route := [
   ⟨293,⟨4,2,14302998786⟩,three 21 4 4⟩,
   ⟨289,⟨4,2,14302998786⟩,three 21 4 4⟩]
 
+omit [DecidableEq P] [DecidableEq L] in
 theorem reaches35 : Reaches Atlas.charts B box35 :=
   direct (w := routes35) (by decide +kernel)
 
@@ -3754,6 +3790,7 @@ def routes36 : List Route := [
   ⟨251,⟨4,1,32316408321⟩,three 17 17 4⟩,
   ⟨244,⟨4,3,32316408321⟩,three 17 17 24⟩]
 
+omit [DecidableEq P] [DecidableEq L] in
 theorem reaches36 : Reaches Atlas.charts B box36 :=
   direct (w := routes36) (by decide +kernel)
 
@@ -3769,6 +3806,7 @@ def routes37 : List Route := [
   ⟨321,⟨1,0,4838683701⟩,three 35 4 27⟩,
   ⟨320,⟨1,1,4838683701⟩,three 35 4 22⟩]
 
+omit [DecidableEq P] [DecidableEq L] in
 theorem reaches37 : Reaches Atlas.charts B box37 :=
   direct (w := routes37) (by decide +kernel)
 
@@ -3784,6 +3822,7 @@ def routes38 : List Route := [
   ⟨318,⟨1,1,4838683701⟩,three 35 24 16⟩,
   ⟨319,⟨1,0,4838683701⟩,three 35 24 26⟩]
 
+omit [DecidableEq P] [DecidableEq L] in
 theorem reaches38 : Reaches Atlas.charts B box38 :=
   direct (w := routes38) (by decide +kernel)
 
@@ -3807,6 +3846,7 @@ def routes39 : List Route := [
   ⟨180,⟨1,0,8613557076⟩,three 10 32 29⟩,
   ⟨181,⟨1,1,8613557076⟩,three 10 32 34⟩]
 
+omit [DecidableEq P] [DecidableEq L] in
 theorem reaches39 : Reaches Atlas.charts B box39 :=
   direct (w := routes39) (by decide +kernel)
 
@@ -3846,6 +3886,7 @@ def routes40 : List Route := [
   ⟨277,⟨1,3,4840650051⟩,three 18 26 5⟩,
   ⟨274,⟨1,2,4840650051⟩,three 18 26 30⟩]
 
+omit [DecidableEq P] [DecidableEq L] in
 theorem reaches40 : Reaches Atlas.charts B box40 :=
   direct (w := routes40) (by decide +kernel)
 
@@ -3861,11 +3902,13 @@ def routes41 : List Route := [
   ⟨301,⟨3,1,8863827576⟩,three 0 16 19⟩,
   ⟨300,⟨3,0,8863827576⟩,three 0 16 9⟩]
 
+omit [DecidableEq P] [DecidableEq L] in
 theorem reaches41 : Reaches Atlas.charts B box41 :=
   direct (w := routes41) (by decide +kernel)
 
 def boxes : List Box := [box0,box1,box2,box3,box4,box5,box6,box7,box8,box9,box10,box11,box12,box13,box14,box15,box16,box17,box18,box19,box20,box21,box22,box23,box24,box25,box26,box27,box28,box29,box30,box31,box32,box33,box34,box35,box36,box37,box38,box39,box40,box41]
 
+omit [DecidableEq P] [DecidableEq L] in
 theorem reached : Reached Atlas.charts B boxes := by
   intro b hb
   simp only [boxes,List.mem_cons,List.not_mem_nil,or_false] at hb

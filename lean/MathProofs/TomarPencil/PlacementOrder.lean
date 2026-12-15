@@ -24,6 +24,7 @@ namespace Board.Numbered
 variable {P L : Type*} [DecidableEq P] [DecidableEq L] {u : Tiles.Profile}
   {B : Board P L} (N : B.Numbered u) {p : Fin 3} {x : Cell}
 
+omit [DecidableEq L] in
 theorem mapped (p d) :
     ((pile u p d).map N.zero).Perm (B.Z.filter fun z => B.deficit (N.packet p) z = d).toList := by
   apply (List.perm_ext_iff_of_nodup ((pile_nd ..).map N.inj) (nodup_toList _)).mpr
@@ -36,9 +37,11 @@ theorem mapped (p d) :
   obtain ⟨i,rfl⟩ := (N.range _).mp h
   exact ⟨i,in_pile.mpr ((N.col _ _).symm.trans k),rfl⟩
 
+omit [DecidableEq L] in
 theorem low_size (p) : (B.low (N.packet p)).card = (pile u p 0).length := by
   simpa only [low,length_toList,List.length_map] using (N.mapped p 0).length_eq.symm
 
+omit [DecidableEq L] in
 theorem blocks {s : Finset P} {r : List Cell} {l : List ℕ} {f : P → ℕ}
     (v : (r.map N.zero).Perm s.toList) (h : Set.InjOn f s)
     (n : l.Nodup) (a : l.toFinset = s.image f) :

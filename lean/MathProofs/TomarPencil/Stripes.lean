@@ -16,19 +16,23 @@ private theorem copies_eq (n : ℕ) : 2^(4*n) = 1 + 15*copies n := by
     omega
 
 private theorem repeated {v n j : ℕ} (h : v < 16) (k : j < n) :
-    (v*copies n >>> (4*j)) % 16 = v := by
+    ((v*copies n) >>> (4*j)) % 16 = v := by
+  have step (n) : v*copies (n+1) = v + 16*(v*copies n) := by
+    rw [copies]
+    exact (Nat.mul_add v 1 (16*copies n)).trans
+      (congrArg₂ Nat.add (Nat.mul_one v) (Nat.mul_left_comm v 16 _))
   induction j generalizing n with
   | zero =>
     cases n with
     | zero => omega
     | succ n =>
-      rw [copies,Nat.mul_add,Nat.mul_one,Nat.mul_left_comm v 16, Nat.mul_zero,
+      rw [step, Nat.mul_zero,
         Nat.shiftRight_zero,Nat.add_mul_mod_self_left,Nat.mod_eq_of_lt h]
   | succ j ih =>
     cases n with
     | zero => omega
     | succ n =>
-      rw [copies,Nat.mul_add,Nat.mul_one,Nat.mul_left_comm v 16,Nat.mul_succ,
+      rw [step,Nat.mul_succ,
         Nat.add_comm (4*j),Nat.shiftRight_add,Nat.shiftRight_eq_div_pow (v+_) 4,
         show 2^4 = 16 by decide,Nat.add_mul_div_left _ _ (by decide : 0 < 16),
         Nat.div_eq_of_lt h,Nat.zero_add]
@@ -58,7 +62,7 @@ private theorem fold_bits (s i : ℕ) :
     (u ||| (u >>> 2)).testBit i = false ↔ (s >>> i) % 16 = 0 := by
   dsimp only
   rw [low_four]
-  simp only [Nat.testBit_or,Nat.testBit_shiftRight,Nat.add_zero,Nat.add_assoc,
+  simp only [Nat.testBit_or,Nat.testBit_shiftRight,Nat.add_zero,
     Nat.add_comm 1 i,Nat.add_comm 2 i,show 1+(i+2) = i+3 by omega]
   cases (s.testBit i) <;> cases (s.testBit (i+1)) <;> cases (s.testBit (i+2)) <;>
     cases (s.testBit (i+3)) <;> decide
@@ -73,7 +77,7 @@ private theorem xor_zero (a b : ℕ) : a ^^^ b = 0 ↔ a = b := by
 
 variable (D : Tape) {j : ℕ}
 theorem digit_flags (h : j < D.width) {v : ℕ} (hv : v < 16) :
-    (v * D.flags >>> (4*j)) % 16 = v := by
+    ((v * D.flags) >>> (4*j)) % 16 = v := by
   have e : D.flags = copies D.width := by rw [flags,copies_eq]; omega
   rw [e]
   exact repeated hv h
@@ -92,7 +96,9 @@ theorem column_iff (h : j < D.width) (p : ℕ) :
     change (D.flags ^^^ ((u ||| (u >>> 2)) &&& D.flags)).testBit (4*j) = true ↔ _
     rw [Nat.testBit_xor,Nat.testBit_and,D.flag h]
     cases (u ||| (u >>> 2)).testBit (4*j) <;> decide
-  rw [k,fold_bits t]
+  have aux := fold_bits t (4*j)
+  dsimp only at aux
+  rw [k,aux]
   unfold t
   rw [Nat.shiftRight_xor_distrib,show 16 = 2^4 by decide,Nat.xor_mod_two_pow,
     xor_zero,show 2^4 = 16 by decide,D.digit_flags h (by omega),← Nat.shiftRight_add,

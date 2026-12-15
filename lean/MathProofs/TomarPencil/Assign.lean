@@ -70,15 +70,17 @@ theorem encoded {f : Cell → ℕ} (small : ∀ z, f z < 512) (r : List Cell) (i
     rw [List.map_cons,encode,Nat.testBit_or,Bool.or_eq_true,ih,Nat.testBit_shiftLeft,
       Bool.and_eq_true,decide_eq_true_eq,List.mem_cons]
     rcases lt_trichotomy z y with e|e|e
-    · have t : ¬ 9*y.val ≤ 9*z.val+i.val := by omega
-      simp [t,e.ne]
+    · change z.val < y.val at e
+      have t : ¬ 9*y.val ≤ 9*z.val+i.val := by omega
+      simp [t,show z ≠ y from fun h => e.ne (congrArg Fin.val h)]
     · subst y
       rw [Nat.add_sub_cancel_left]
       simp
+    change y.val < z.val at e
     have t : (f y).testBit (9*z.val+i.val-9*y.val) = false :=
       Nat.testBit_lt_two_pow ((small _).trans_le (show 512 ≤ 2^(9*z.val+i.val-9*y.val) from
         Nat.pow_le_pow_right (by decide : 0 < 2) (show 9 ≤ 9*z.val+i.val-9*y.val by omega)))
-    simp [t,e.ne.symm]
+    simp [t,show z ≠ y from fun h => e.ne.symm (congrArg Fin.val h)]
 
 def plain (n : ℕ) : Panel := ⟨n,0,0⟩
 

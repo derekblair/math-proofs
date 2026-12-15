@@ -36,7 +36,9 @@ theorem cross_marked (h : B.Valid) (d : N.Describes i f s) {p q} (ne : p ≠ q) 
     intro t
     have a := (N.lines p _).mpr ⟨residue (k/9),rfl⟩
     have b := (N.lines q _).mpr ⟨residue k,rfl⟩
-    exact ne (N.packet.injective (h.index _ _ _ a (t.symm ▸ b)))
+    change N.cell p (residue (k/9)) = N.cell q (residue k) at t
+    rw [← t] at b
+    exact ne (N.packet.injective (h.index _ _ _ a b))
   rw [marked,and_iff_right diff,e,crossKey]
   change _ ↔ (residue (k/9)).val = _ ∧ (residue k).val = _
   rw [Fin.val_inj,Fin.val_inj,← N.recover h d,← N.recover h d]

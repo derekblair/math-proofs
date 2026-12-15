@@ -40,19 +40,22 @@ namespace Admissible
 variable (a : B.Admissible i f)
 
 include a in
+omit [DecidableEq L] in
 theorem line (p) : (f p).1 ∈ B.grid p :=
   (mem_product.mp (a.allowed p)).1
 
 include a in
+omit [DecidableEq L] in
 theorem slot (p) : (f p).2 ∈ B.slots i p :=
   (mem_product.mp (a.allowed p)).2
 
 include a in
+omit [DecidableEq L] in
 theorem covers (h : B.Valid) {u : P} (hu : u ∈ B.Z) :
     ∃ p, u ∈ B.ends (f p).1 ∨ (f p).2.2 = u := by
   let group (p) := insert (f p).2.2 (B.ends (f p).1)
   have sub (p) : group p ⊆ B.Z :=
-    insert_subset (B.mem_slots.mp (a.slot p)).2.1 (h.edge _ _ (a.line p)).2.1
+    insert_subset ((B.mem_slots _).mp (a.slot p)).2.1 (h.edge _ _ (a.line p)).2.1
   have size (p) : (group p).card = 3 := by
     unfold group
     rw [card_insert_of_notMem (a.avoid p p).1,(h.edge _ _ (a.line p)).1]
@@ -64,7 +67,7 @@ theorem covers (h : B.Valid) {u : P} (hu : u ∈ B.Z) :
   have eq : univ.biUnion group = B.Z := by
     apply eq_of_subset_of_card_le (biUnion_subset.mpr fun p _ => sub p)
     rw [card_biUnion (fun p _ q _ => sep p q),sum_congr rfl (fun p _ => size p),sum_const,h.zeros]
-    <;> decide
+    decide
   obtain ⟨p,_,k⟩ := mem_biUnion.mp (eq.symm ▸ hu : u ∈ univ.biUnion group)
   exact ⟨p,(mem_insert.mp k).elim (fun e => Or.inr e.symm) Or.inl⟩
 
@@ -81,6 +84,6 @@ theorem bit_iff (key : ℕ → L × L) (R : Finset (Object P L)) (k n : ℕ) :
       by_cases t : marked key R n <;> simp [t]
     have l : k < n+1 ↔ k < n := by omega
     rw [l]
-    split <;> simp [Nat.testBit_two_pow,e]
+    split <;> simp [e]
 
 end TomarPencil.Board

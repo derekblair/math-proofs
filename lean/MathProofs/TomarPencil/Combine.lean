@@ -43,11 +43,11 @@ def grouped (t : Index) (g : Groups) :=
 theorem group_mem {t : Index} {g : Groups} {m : ℕ} (a : grouped t g = true) (w : m ∈ t.items) :
     m ∈ rowsAt g (edges m) ∧ edges m ∈ g.keys := by
   have k := List.contains_iff_mem.mp (List.all_eq_true.mp a m w)
-  exact ⟨k,Table.key (fun e => List.not_mem_nil (e ▸ k))⟩
+  exact ⟨k,Table.key (a := []) (fun e => (List.ne_nil_of_mem k) e)⟩
 
 def bridgeKey (a b : ℕ) := (a <<< 27) + b
 
-def checkPair (bs : List Box) (w : Table (Option Bridge)) (g : Fin 3 → Groups)
+noncomputable def checkPair (bs : List Box) (w : Table (Option Bridge)) (g : Fin 3 → Groups)
     (a b : ℕ) : Bool :=
   if a &&& b != 0 then true else
   let c := rowsAt (g 2) (rest a b)
@@ -56,12 +56,13 @@ def checkPair (bs : List Box) (w : Table (Option Bridge)) (g : Fin 3 → Groups)
   | none => false
   | some v => connects bs (three (rowsAt (g 0) a) (rowsAt (g 1) b) c) v
 
-def joined (bs : List Box) (w : Table (Option Bridge)) (g : Fin 3 → Groups) :=
+noncomputable def joined (bs : List Box) (w : Table (Option Bridge)) (g : Fin 3 → Groups) :=
   (g 0).keys.all fun a => (g 1).keys.all (checkPair bs w g a)
 
 variable {P L : Type*} [DecidableEq P] [DecidableEq L]
   {B : Board P L} {cs : Atlas} {s : Columns.TypeCode}
 
+omit [DecidableEq P] [DecidableEq L] in
 theorem together {bs : List Box} {w : Table (Option Bridge)} {g : Fin 3 → Groups}
     (h : Reached cs B bs) (k : joined bs w g = true)
     {t : Fin 3 → Index} (d : ∀ i, grouped (t i) (g i) = true)

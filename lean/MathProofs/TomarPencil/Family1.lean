@@ -170,11 +170,13 @@ def routes0 : List Route := [
   ⟨10,⟨5,1,28040245506⟩,three 31 4 4⟩,
   ⟨11,⟨5,3,28040245506⟩,three 31 4 24⟩]
 
+omit [DecidableEq P] [DecidableEq L] in
 theorem reaches0 : Reaches Atlas.charts B box0 :=
   direct (w := routes0) (by decide +kernel)
 
 def boxes : List Box := [box0]
 
+omit [DecidableEq P] [DecidableEq L] in
 theorem reached : Reached Atlas.charts B boxes := by
   intro b hb
   simp only [boxes,List.mem_cons,List.not_mem_nil,or_false] at hb

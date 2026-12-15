@@ -21,23 +21,23 @@ theorem perm_inj (n) : Function.Injective (perm n) := by
   have v : ∀ a : Fin 6, ∀ i j, permAux a.val i = permAux a.val j → i = j := by decide
   exact fun {i j} => v ⟨_,Nat.mod_lt n (by decide)⟩ i j
 
-def permEquiv (n) : Fin 3 ≃ Fin 3 :=
+noncomputable def permEquiv (n : ℕ) : Fin 3 ≃ Fin 3 :=
   Equiv.ofBijective (perm n) (Finite.injective_iff_bijective.mp (perm_inj n))
 
 def toggle (k i : Fin 4) : Fin 4 := ⟨(k.val ^^^ i.val) % 4,Nat.mod_lt _ (by decide)⟩
 
 theorem toggle_inv : ∀ k i, toggle k (toggle k i) = i := by decide +kernel
 
-def byStar (k) : Fin 4 ≃ Fin 4 := ⟨toggle k,toggle k,toggle_inv k,toggle_inv k⟩
+def byStar (k : Fin 4) : Fin 4 ≃ Fin 4 := ⟨toggle k,toggle k,toggle_inv k,toggle_inv k⟩
 
 theorem toggle_side : ∀ k i p, facing (byStar k i) p = (facing i p ^^ facing k p) := by
   decide +kernel
 
 def squareOf (a b : Fin 3) : Cell := ⟨3*a.val + b.val,by omega⟩
 
-def postMap (n : ℕ) (b : Bool) := if b then permEquiv (n/6) else permEquiv n
+noncomputable def postMap (n : ℕ) (b : Bool) := if b then permEquiv (n/6) else permEquiv n
 
-def motion (n : ℕ) (b : Bool) (t : Cell) :=
+noncomputable def motion (n : ℕ) (b : Bool) (t : Cell) :=
   let i := postMap n false (row t)
   let j := postMap n true (col t)
   if b then squareOf j i else squareOf i j
@@ -73,8 +73,8 @@ structure Warp where
 namespace Warp
 variable (w : Warp)
 
-def packet := permEquiv w.packets
-def axis := (byStar w.star).trans (liftStar w.packet)
+noncomputable def packet := permEquiv w.packets
+noncomputable def axis := (byStar w.star).trans (liftStar w.packet)
 
 theorem facing_eq (i p) :
     facing (w.axis i) (w.packet p) = (facing i p ^^ facing w.star p) := by

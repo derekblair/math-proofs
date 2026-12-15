@@ -12,8 +12,7 @@ theorem firsts_bit (k : ℕ) :
   rw [firsts,bit_join (by decide : 0 < 9)]
   · simp [Nat.testBit_one_eq_true_iff_self_eq_zero]
   intro r i h
-  rw [Bool.eq_false_iff,Nat.testBit_one_eq_true_iff_self_eq_zero]
-  omega
+  exact Bool.eq_false_iff.mpr (fun e => (by omega : i ≠ 0) (Nat.testBit_one_eq_true_iff_self_eq_zero.mp e))
 
 def copy (m : ℕ) (f : Cell → Cell) : List Cell → ℕ
   | [] => 0
@@ -32,7 +31,8 @@ theorem copy_bit (m : ℕ) (f : Cell → Cell) (l : List Cell) (i z : Cell) :
     · subst j
       rw [Nat.add_sub_cancel]
       have v : 9*z.val/9 < 9 ∧ 9*z.val%9 = 0 := by omega
-      simp [v.1,v.2,Nat.add_comm]
+      simp [v.2,Nat.add_comm]
+    have ij : i.val ≠ j.val := Fin.val_ne_of_ne e
     have n : ¬ (j.val ≤ 9*z.val+i.val ∧ (9*z.val+i.val-j.val)%9 = 0) := by omega
     grind
 
@@ -58,7 +58,7 @@ theorem move_has (zp : ℕ) (f : Cell → Cell) (m : ℕ) (i z : Cell) :
     (Nat.pow_le_pow_right (by decide : 0 < 2) h)
 
 namespace Warp
-def changeGrid (w : Warp) (p : Fin 3) (n m : ℕ) :=
+noncomputable def changeGrid (w : Warp) (p : Fin 3) (n m : ℕ) :=
   move w.zeros (motion n (facing w.star p)) m
 end Warp
 end TomarPencil.Tiles
@@ -68,6 +68,7 @@ open Tiles
 variable {P L : Type*} [DecidableEq P] [DecidableEq L]
   {B : Board P L} {r : Picture} {G : Chart}
 
+omit [DecidableEq P] [DecidableEq L] in
 theorem reindex (N : B.Naming (picture r)) (w : Warp) (h : swaps w.zeros)
     (m : Fin 3 → ℕ) (k : ∀ p, w.changeGrid p (m p) (r (w.packet p)) = (G.atPacket p).cells) :
     Nonempty (B.Naming G) := by

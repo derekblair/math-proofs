@@ -6,7 +6,8 @@ namespace TomarPencil
 open Finset Tiles ExactCover
 
 def residue (p : ℕ) : Cell := ⟨p%9,Nat.mod_lt _ (by decide)⟩
-def packetOf (p : ℕ) : Fin 3 := ⟨p/9%3,Nat.mod_lt _ (by decide)⟩
+def trit (n : ℕ) : Fin 3 := ⟨n%3,Nat.mod_lt _ (by decide)⟩
+def packetOf (p : ℕ) := trit (p/9)
 
 namespace ExactCover.Tape
 variable {D : Tape} {s : Six} {j : ℕ}
