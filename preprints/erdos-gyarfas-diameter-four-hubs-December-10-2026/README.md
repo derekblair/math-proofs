@@ -1,8 +1,8 @@
 # Erdős–Gyárfás in diameter four with one or two exceptional degrees
 
 The [paper](paper.pdf) and [source](paper.tex) give Lean proofs of all three claims.
-The separate bound for general graphs reaches order 33, with further degree restrictions
-through order 40. [Part XII of the verification receipt](../../VERIFY-140.md) records the
+The separate bound for general graphs reaches order 38. Only maximum degrees at most
+nine remain at orders 39 and 40. [Part XIII of the verification receipt](../../VERIFY-140.md) records the
 checks for [PR #140](https://github.com/derekblair/math-proofs/pull/140).
 
 ## The dossier's claims
@@ -18,19 +18,19 @@ The graphs are finite connected simple graphs of diameter at most four. Triangle
 
 ## The three proofs
 
-| Claim | Lean theorem | Orders covered by diameter searches | A four- or eight-cycle is guaranteed |
+| Claim | Lean theorem | Small orders | A four- or eight-cycle is guaranteed |
 |---|---|---|---|
-| S | `singleHubTheorem` | 34–38 after the general and degree bounds | `n > 38` |
-| T | `twoDegreeFourTheorem` | All orders up to 40 | `n > 40` |
-| M | `mixedHubTheorem` | All orders up to 39 | `n > 39` |
+| S | `singleHubTheorem` | General theorem through 38 | `n > 38` |
+| T | `twoDegreeFourTheorem` | Two-hub search through 40 | `n > 40` |
+| M | `mixedHubTheorem` | Two-hub search through 39 | `n > 39` |
 
 [SingleHub.lean](../../lean/MathProofs/ErdosGyarfas/DiameterFour/SingleHub.lean) uses
-five searches, one per possible remaining hub degree. The degree sum fixes the parity
-of the order. [TwoHubTheorems.lean](../../lean/MathProofs/ErdosGyarfas/DiameterFour/TwoHubTheorems.lean)
+the general minimum-degree bound through order 38 and the four- or eight-cycle
+theorem above it. [TwoHubTheorems.lean](../../lean/MathProofs/ErdosGyarfas/DiameterFour/TwoHubTheorems.lean)
 covers both choices of adjacency and both possible counts of common neighbours in
 the absence of a square. Its theorem `allThreeTheorems` proves the conjunction.
 
-The same checked diameter test works in all seven searches. Each pair of nonisolated
+Both two-hub searches use the same diameter test. Each pair of nonisolated
 vertices must have a common point in its two closed radius-two balls. Adding isolates
 preserves this property, so each search covers several orders.
 
@@ -157,14 +157,19 @@ The scope document is
   unconditionally for every graph of minimum degree `≥ 3` (`hasDyadicCycle_of_le_15`,
   `IsMinCounterexample.sixteen_le_card`, 115 degree-sequence cases across 17 certificate shards,
   720,972 nodes).
-- **General orders through 33.** `DucoffeDumitru.hasDyadicCycle_of_le_33` applies to every
-  nonempty finite simple graph of minimum degree at least three. Its 50 possible rooted cases use
-  checked permutations and paths. Isolates allow padding of smaller orders.
-- **Maximum degree.** Four higher-degree searches give upper bounds of 6 at order 34, 7 at 35–36, 8 at 37–38 and 9 at 39–40 for a minimal counterexample. In S a hub
-  of degree at least nine forces a dyadic cycle at any order (`singleHub_of_degree_ge_nine`).
+- **General orders through 38.** [Orders38.lean](../../lean/MathProofs/ErdosGyarfas/DiameterFour/DucoffeDumitru/Orders38.lean)
+  proves `DucoffeDumitru.hasDyadicCycle_of_le_38` for every nonempty finite simple graph
+  of minimum degree at least three. Take a minimal counterexample. First bound its
+  maximum degree by eight. Then exclude triangles with a high vertex and triangles
+  whose vertices are all cubic. The remaining cases start with a shortest cycle of
+  length five, six or seven, or one edge when there is no cycle shorter than nine.
+  Relabelling and padding by isolates let the same certificates cover smaller orders.
+- **Maximum degree.** The exclusion for maximum degree at least ten holds all the
+  way through order 40. Thus any minimal counterexample of order at most 40 must
+  have order 39 or 40 and maximum degree at most nine.
 - **Ducoffe–Dumitru Section 5.** Lean proves the coverage implications for all three parts
   of Theorem 5.1 and the Table 1 CNF and search equivalences. The graph theorem supplies
-  all required E₀ refutations and both E₁ and E₂ at 31–33. For the remaining rows it suffices
+  all required E₀ refutations and both E₁ and E₂ at 31–38. For the remaining rows it suffices
   to search below the degree cutoffs, by `TableOne.split_e1` and `TableOne.split_e2`.
 - **Certificates.** The [two generators](../../research/eg-diameter-four-hubs/lean-certificate/)
   write Lean declarations. The kernel checks each refutation with `decide +kernel`.
@@ -172,22 +177,22 @@ The scope document is
 
 ## The separate general question
 
-The unconditional general exclusion `ducoffeDumitruMin_15_33` leaves orders 34–38
-for the corresponding assertion through 38, and also 39 and 40 for the full first
-part of Ducoffe–Dumitru Theorem 5.1. The [reductions](../../lean/MathProofs/ErdosGyarfas/DiameterFour/Residual.lean)
-from general minimal counterexamples remain available. In particular,
-`allThreeTheorems_of_boundedTableOne33` takes a closed search for either capped
-E₁ or capped E₂ at each of 34–40. The direct proofs above use the original degree
-profile and diameter, which may be lost when taking a minimal counterexample.
+The unconditional exclusion `ducoffeDumitruMin_15_38` leaves general orders 39
+and 40 for the first part of Ducoffe–Dumitru Theorem 5.1.
+[DucoffeDumitru.lean](../../lean/MathProofs/ErdosGyarfas/DiameterFour/DucoffeDumitru.lean)
+gives `theorem51_part1_of_boundedTableOne38`. It suffices to close either E₁
+or E₂ at each of these orders with maximum degree at most nine. The direct
+two-hub proofs use the original degree profile and diameter, which may be
+lost when passing to a minimal counterexample.
 
 The Lean proofs use only the axioms `propext`, `Classical.choice` and `Quot.sound`. They have
 no `sorry`, no `admit` and no `native_decide`. All certificates are checked by `decide +kernel`,
 which the Lean kernel evaluates. The repository's CI builds them through `lean/Mathproofs.lean`.
 
-The paper makes no claim about the general conjecture and no priority claim.
+The unrestricted conjecture remains open. The paper makes no priority claim.
 
 ## Build
 
 Run pdfLaTeX three times on `paper.tex` with shell escape disabled. The source uses
 Latin Modern and booktabs when available, with Computer Modern and standard table
-rules as fallbacks. [Part XII](../../VERIFY-140.md) records the reproducible build and digests.
+rules as fallbacks. [Part XIII](../../VERIFY-140.md) records the reproducible build and digests.

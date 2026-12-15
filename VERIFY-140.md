@@ -2,7 +2,7 @@
 
 > **[Part XIII](#part-xiii--tranche-12-general-graphs-through-order-38) records the pending verification.**
 > Lean proves all three diameter-four claims at every order.
-> The extension to general order 38 awaits a fresh strict build and full axiom audit.
+> The order-38 certificate build is in progress. The full axiom audit is pending.
 > Earlier verdicts below describe the corresponding historical revisions.
 
 > **Part II** (at the end) records a second formalization tranche, math-formalize-140. It proves the dossier's written gap proofs and narrows the gap below to four restrictions of Theorem 5.1 and three residual propositions. The headline verdict is still PARTIAL.
@@ -5211,7 +5211,9 @@ matched the strict build commit byte for byte.
 
 # Part XIII — Tranche 12, general graphs through order 38
 
-**Verification in progress** The extension covers **all five requested orders 34–38**.
+**Verification in progress**
+
+The extension covers **all five orders 34–38**.
 For every nonempty finite simple graph of minimum degree at least
 three on at most 38 vertices, Lean proves the existence of a cycle
 whose length is a power of two. There is no connectivity, diameter,
@@ -5354,7 +5356,7 @@ sed '/^lean_lib MathProofs where$/a\  moreLeanArgs := #["-DwarningAsError=true"]
 flock /tmp/dominic-lean-build.lock /usr/bin/time -v lake -f lakefile.strict.lean build MathProofs.ErdosGyarfas.DiameterFour
 ```
 
-The fresh strict build is pending. Its logs and module coverage will be recorded on completion.
+The first 864 modules passed the strict build. Certificate checks are in progress.
 
 ## XIII.4 Source and axioms
 
@@ -5362,7 +5364,23 @@ The two source scans in Part XII found zero matches on this revision as well. Th
 
 ## XIII.5 Paper
 
-The revised PDF and reproducibility checks are pending.
+[TeX source](preprints/erdos-gyarfas-diameter-four-hubs-December-10-2026/paper.tex) and [PDF](preprints/erdos-gyarfas-diameter-four-hubs-December-10-2026/paper.pdf).
+The general bound and the certificate table appear in Section 22.
+Sections 24 and 25 handle the three profiles. Section 27 records
+the open general cases.
+
+| File | SHA-256 |
+|---|---|
+| `paper.tex` | `599eba6e8c66d87aaec421939ba2cca95d2392099c4936646a94f3958e7679aa` |
+| `paper.pdf` (36 pages, 462,700 bytes) | `f703896eb243e11d703d33a9cb99aba57a7058c4194f50f58b6834cd806a9b1f` |
+
+I used the same local offline image and the three-pass pdfLaTeX
+command in §XII.8, with `SOURCE_DATE_EPOCH=1797120000`, shell
+escape disabled, and two new directories each containing only
+`paper.tex`. Each last pass gave 23 underfull boxes, zero overfull
+boxes and zero warnings. The two PDFs agree byte for byte with each
+other and with the committed PDF. Both input copies match the
+committed TeX.
 
 ## XIII.6 Integration
 

@@ -28,7 +28,7 @@
 \DeclareMathOperator{\dist}{dist}
 \title{Erd\H{o}s--Gy\'arf\'as in diameter four with one or two exceptional degrees\\[.3em]\large A formal proof in Lean}
 \author{}
-\date{Draft of 10 December 2026, revised 13 December 2026}
+\date{Draft of 10 December 2026, revised 14 December 2026}
 \ifdefined\hypersetup
 \hypersetup{pdftitle={Erdos-Gyarfas in diameter four with one or two exceptional degrees}}
 \else
@@ -48,17 +48,18 @@ exceeds $38$, $40$ or $39$, respectively. We allow triangles and
 adjacent exceptional vertices.
 
 The proof combines a rooted deficit identity with finite case analyses.
-For the smaller orders we bound the possible radius-two balls of pairs
-of vertices. Adding isolates preserves the intersection condition on
-these balls at nonisolated vertices. This allows one checked search to
-cover several orders.
+For two exceptional vertices we use the intersection of closed
+radius-two balls to constrain the possible neighbours of each vertex.
 
-Independently of diameter and degree profile, we prove that every nonempty
-finite simple graph of minimum degree at least three and order at most
-$33$ has a cycle of power-of-two length. We bound the maximum degree of
-a minimal counterexample through order $40$ and formalize the reduction
-to the search predicates of Ducoffe and Dumitru. The three diameter
-results are independent of the unverified search rows above order $33$.
+Without any diameter or degree-profile restriction, we prove that
+every nonempty finite simple graph of minimum degree at least three
+and order at most $38$ contains a dyadic cycle. We first rule out a
+high vertex on a triangle in a minimal counterexample. We then root
+the search at a shortest cycle or, if all cycles have length at least
+nine, at an edge. The single-hub theorem follows from this general
+bound and the large-order argument. Of the general orders up to $40$
+considered by Ducoffe and Dumitru, only $39$ and $40$ remain open in
+this formalization.
 \end{abstract}
 
 \section{Introduction and status of the claims}\label{sec:intro}
@@ -133,14 +134,13 @@ the last possible orders. Thus $n\le40$. \\
 M with no $C_4$ or $C_8$ (Sections~\ref{sec:m45}--\ref{sec:m41}
 and~\ref{sec:s4039}) & Orders $45$, $43$ and $41$ excluded.
 Parity gives $n\le39$. \\
-General minimum degree at least three, $1\le n\le33$
-(Theorems~\ref{thm:royle15} and~\ref{thm:general33}) &
-Proved with no restrictions on diameter or degree profile. \\
-Maximum degree of a minimal counterexample for $34\le n\le40$
-(Table~\ref{tab:rooted}) & Proved by four higher-degree searches.
-S holds for every hub of degree at least nine. \\
+General minimum degree at least three, $1\le n\le38$
+(Theorems~\ref{thm:royle15} and~\ref{thm:general38}) &
+Proved without a diameter or degree-profile assumption. \\
+Maximum degree of a minimal counterexample of order $39$ or $40$
+(Corollary~\ref{cor:cutoff}) & At most nine. \\
 S at all orders (Theorem~\ref{thm:singlehub}) &
-Proved using diameter on the support of a padded graph. \\
+Proved using the general bound through $38$. \\
 M and T at all orders (Theorem~\ref{thm:twohub}) &
 Proved using four initial neighbourhoods per profile. \\
 \bottomrule
@@ -1963,123 +1963,154 @@ exists on \lean{Fin n} for $\text{lo}<n\le\text{hi}$, and let
 \lean{DucoffeDumitru.IsReducedMinCounterexample} bundle a minimal
 counterexample together with all structural bounds of Theorems~\ref{thm:dd24}
 and~\ref{thm:royle15}. The first reduction to minimal counterexamples
-uses Royle's bound. We now raise its lower endpoint from $15$ to $33$.
+uses Royle's bound. We now raise its lower endpoint from $15$ to $38$.
 
-\section{Rooted exclusion through order 33 and beyond}\label{sec:rootsearch}
+\section{The general bound through order 38}\label{sec:rootsearch}
 
-\begin{theorem}[\lean{DucoffeDumitru.hasDyadicCycle\_of\_le\_33}]\label{thm:general33}
-Every nonempty finite simple graph of order at most $33$ and minimum
+\begin{theorem}[\lean{DucoffeDumitru.hasDyadicCycle\_of\_le\_38}]\label{thm:general38}
+Every nonempty finite simple graph of order at most $38$ and minimum
 degree at least three contains a dyadic cycle.
 \end{theorem}
 
 \begin{proof}
-Suppose such a graph were a counterexample and take a minimal one of no
-greater order. Choose a vertex $r$ of maximum degree $D$. When $D=3$
-the graph is cubic. Otherwise the independence of $H$ in
-Theorem~\ref{thm:dd24} implies that every neighbour of $r$ is cubic.
-There is no $C_4$, so the graph induced by these $D$ neighbours has
-maximum degree at most one. Write $t$ for its number of edges.
-The endpoints of a matching edge each have one further neighbour
-outside the closed neighbourhood of~$r$. The other $D-2t$ vertices
-each have two. No outside neighbour occurs twice, again by the
-exclusion of $C_4$. Thus the labelled prefix contains
+Suppose otherwise and choose a counterexample minimizing first its
+order and then its number of edges. Its order is at most $38$.
+Call a vertex \emph{high} if its degree is at least four.
+By Theorem~\ref{thm:dd24}, high vertices are independent. We exploit
+this twice, first to bound the maximum degree and then to choose a
+root on a triangle whenever possible.
+
+\paragraph{The neighbourhood of a high vertex.}
+Let $r$ be high, of degree $D$. Every neighbour of $r$ is cubic.
+Two edges in the neighbourhood cannot share an endpoint, since
+together with $r$ they would give a $C_4$. Thus the neighbourhood
+consists of a matching of size $t$ and $D-2t$ isolated vertices.
+Each matched vertex has one further neighbour outside the closed
+neighbourhood of $r$, and each unmatched vertex has two. Two vertices
+in the neighbourhood cannot have the same outside neighbour, again
+by exclusion of $C_4$. We have accounted for
 \[
   1+D+2t+2(D-2t)=1+3D-2t
 \]
-distinct vertices. Give $r$ label zero and the neighbours labels
-$1,\ldots,D$, putting the matching first. This is the pattern
-\lean{ddEdgesH1 D t} of \lean{DucoffeDumitru.Royle15}.
+distinct vertices. Give $r$ label zero, give its neighbours labels
+$1,\ldots,D$ with the matched pairs first, and label their outside
+neighbours next. This prescribes the edges \lean{ddEdgesH1 D t}.
+The initial pattern need not be induced.
 
-Embed the labelled graph in $N=33$ vertices by adding isolates. Every
-vertex incident with an edge still has degree at least three, the
-degree bound is three on labels $1,\ldots,D$ and $D$ elsewhere,
-and no new cycle uses an isolate. The inequalities
-$3\le D$, $2t\le D$, $1+3D-2t\le N$ give exactly $50$ pairs.
+We may use any larger set of $N$ labels by padding with isolates.
+Every incident vertex still has degree at least three, high vertices
+remain independent and no cycle can use a new vertex. The last two
+rows of Table~\ref{tab:rooted} use a root of \emph{maximum} degree
+$D$. The $N=40$ row excludes $D\ge10$, including every pair $(D,t)$
+with $2t\le D$ and $1+3D-2t\le40$ in that range. The $N=38$ row
+excludes $D=9$. In these two searches, the neighbours of the root
+have degree at most three and all other labels have degree at most
+$D$. Hence the maximum degree in our counterexample is at most eight.
 
-The theorem \lean{covered33} refutes all these prefixes. Twelve have
-$3\le D\le 6$ and use \lean{Symmetric.Orders33.covered}. For the other
-$38$, extend the labelling once more by adding isolates, to the order
-specified for that degree in Table~\ref{tab:rooted}. The same degree
-bounds apply to all existing labels and isolates satisfy the bounds
-at every new label. Thus \lean{Symmetric.CoveredFrom.extend} combines
-the five searches. We describe their rules next.
+\paragraph{Rooting at a triangle.}
+If a triangle contains a high vertex, choose such a vertex as $r$.
+Now $4\le D\le8$ and $1\le t\le\lfloor D/2\rfloor$. This gives
+fourteen patterns in the first five rows of Table~\ref{tab:rooted}.
+We know the full row at $r$. Other vertices may have degree greater
+than $D$, so we impose no uniform upper bound in these searches.
+The refutations exclude all fourteen patterns.
+Consequently, every vertex on every triangle is cubic. If there is a
+triangle, give its vertices labels $0,1,2$ and use the row marked
+$C_3$. In that row alone, whenever three edges of a triangle are
+present, each of its vertices must have degree at most three. A
+triangle containing a vertex with four recorded neighbours closes
+the branch. This excludes the last possibility for a triangle.
 
-A state consists of a mask $P$ of present pairs, a mask $A$ of absent
-pairs and a set of saturated vertices. A completion contains all pairs
-in $P$, avoids all pairs in $A$ and has exactly the recorded neighbours
-at a saturated vertex. Distinct present neighbours reaching the degree
-bound justify saturation. A branch tests an undecided edge $uv$. Its
-positive child adds $uv$ to $P$. Once this child has been refuted, the
-negative child can exclude $uv$ and also $uw$ for each certified
-permutation fixing $u$ and sending $v$ to $w$. The checker verifies
-preservation of the two masks, saturation and degree bounds. For a
-product of transpositions it suffices to check the rows of moved labels
-and all transposition endpoints, since both masks are symmetric.
-Pulling a completion back by this permutation would give a completion
-of the refuted child. Only the partial state must admit this
-permutation as an automorphism.
+\paragraph{The triangle-free cases.}
+With $C_3$ and $C_4$ excluded, consider $g=5,6,7$ in turn.
+If there is a $C_g$, its cyclic order gives distinct labels
+$0,\ldots,g-1$, with consecutive edges and the closing edge. Each of
+the three corresponding searches may exclude all cycles of lengths
+$3$ through $g-1$ because the earlier cases have been settled.
+There is no $C_8$ by hypothesis. It remains to choose any edge,
+which exists by the lower degree bound, give its endpoints labels
+$0,1$ and rule out completions with no cycle of length below nine.
+This is the edge row in the table. The argument also covers graphs
+with more than one component.
 
-To certify a shortage of neighbours of $u$, start with an actual
-incident edge in $P$ and a list of at most two exceptions. For every
-other possible neighbour $v$ the certificate must rule out $uv$.
-A simple path of $k$ edges from $u$ to $x$ in $P$, with
-$k\in\{2,6,14\}$, rules out every neighbour $v$ of $x$ in $P$ outside
-that path. Indeed, $xv$ followed by $vu$ would close a simple cycle
-of length $k+2$. The checker reads path labels in six-bit fields,
-checks each step and computes all such endpoints in a single mask.
-An invalid path contributes no endpoints. The union of these masks
-must cover every possible neighbour outside the list of exceptions. This contradicts the lower bound of three, which applies
-because the row has a present edge.
+\paragraph{Verification of the searches.}
+A state consists of masks $P,A$ of present and absent pairs and a
+set of saturated vertices. A completion contains all pairs of $P$,
+none of $A$, and exactly the recorded neighbours of each saturated
+vertex. Distinct neighbours reaching a degree bound justify
+saturation. In particular a vertex with three recorded neighbours
+is saturated if any one of them already has four recorded neighbours.
+This follows from independence of the high vertices.
 
-A reference to an earlier refutation is valid only when all three state
-components agree. Induction on these rules proves
-\lean{Symmetric.check\_sound}. The kernel checks the data with
-\lean{decide +kernel}. Finally \lean{Symmetric.exclude\_minimal} applies
-the labelled refutations to the minimal graph above, a contradiction.
+A branch tests an undecided pair $uv$. The positive child adds $uv$
+to $P$. After this child is refuted, the negative child may exclude
+both $uv$ and every $uw$ for which a certified permutation fixes $u$
+and sends $v$ to $w$. The checker verifies preservation of both masks,
+saturation and any label-dependent degree bounds. The remaining
+hypotheses are invariant under isomorphism. Pulling back a completion
+containing $uw$ would give a completion of the refuted child.
+
+For a shortage of neighbours, the checker requires a present edge at
+$u$ and allows at most two exceptions among its possible neighbours.
+For each other candidate $v$, a simple path in $P$ from $u$ to $x$ of
+length $k$, with $xv$ present and $v$ outside the path, would make
+$uv$ close a cycle of length $k+2$. This excludes $uv$ when
+$k\in\{2,6,14\}$ or when $3\le k+2<g$ in a case with girth bound $g$.
+One path can exclude several candidates. The checker reads $k$ labels
+in six-bit fields, verifies the edges and distinctness, and returns
+a mask of all such endpoints. An invalid path contributes the empty
+mask. If the masks cover all candidates outside the exceptions, then
+$u$ has degree at most two, a contradiction.
+
+A reference to an earlier proof requires exact agreement of all three
+state components. Induction on the trees proves
+\lean{Symmetric.check\_sound} for the maximum-degree rows and
+\lean{Symmetric.Girth.check\_sound} for the other rows. The kernel
+evaluates the certificates with \lean{decide +kernel}.
+The result \lean{Symmetric.Girth.cases38} combines the cases, leaving
+no possible minimal counterexample. Conversely, deleting isolates in
+any purported completion with a recorded edge leaves a nonempty graph
+of minimum degree at least three. This supplies \lean{general38} and
+recovers the earlier bounded searches without repeating them.
 \end{proof}
 
 \begin{table}[ht]
 \centering
 \small
-\begin{tabular}{@{}rrrrr@{}}
+\begin{tabular}{@{}lrrrr@{}}
 \toprule
-$N$ & New degrees $D$ & Pairs $(D,t)$ & Branches & Shards \\
+Root and condition & $N$ & Patterns & Splits & Shards \\
 \midrule
-33 & 3--6 & 12 & $4{,}346{,}649$ & $3{,}778$ \\
-34 & 7 & 4 & $68{,}988$ & 61 \\
-36 & 8 & 5 & $66{,}604$ & 62 \\
-38 & 9 & 5 & $68{,}815$ & 69 \\
-40 & $\ge10$ & 47 & $119{,}889$ & 121 \\
+Triangle, $\deg r=4$ & 38 & 2 & 5,846,231 & 8,007 \\
+Triangle, $\deg r=5$ & 38 & 2 & 1,833,926 & 2,295 \\
+Triangle, $\deg r=6$ & 38 & 3 & 732,138 & 854 \\
+Triangle, $\deg r=7$ & 38 & 3 & 265,288 & 296 \\
+Triangle, $\deg r=8$ & 38 & 4 & 125,345 & 137 \\
+$C_3$, all triangles cubic & 38 & 1 & 5,572,013 & 7,064 \\
+$C_5$, girth at least 5 & 38 & 1 & 420,217 & 622 \\
+$C_6$, girth at least 6 & 38 & 1 & 97,093 & 144 \\
+$C_7$, girth at least 7 & 38 & 1 & 475 & 4 \\
+Edge, girth at least 9 & 38 & 1 & 36 & 1 \\
+\midrule
+Maximum degree $9$ & 38 & 5 & 68,815 & 69 \\
+Maximum degree $\ge10$ & 40 & 47 & 119,889 & 121 \\
 \bottomrule
 \end{tabular}
-\caption{Rooted searches. A branch counts one positive/negative split
-regardless of the number of symmetric alternatives. The shard count
-excludes each assembly module.}\label{tab:rooted}
+\caption{General searches. Each decision about a pair counts once,
+regardless of the number of interchangeable alternatives. Shards
+exclude assembly modules.}\label{tab:rooted}
 \end{table}
 
 \begin{corollary}\label{cor:cutoff}
-A minimal counterexample of order $n\le40$ has $n\ge34$ and maximum
-degree strictly less than $b(n)$, where
-\[
-\begin{array}{c|cccc}
-n &34&35,36&37,38&39,40\\ \hline
-b(n)&7&8&9&10 .
-\end{array}
-\]
-In profile S, a hub of degree at least nine forces a dyadic cycle at
-every order.
+A minimal counterexample of order at most $40$ has order $39$ or $40$
+and maximum degree at most nine.
 \end{corollary}
 
 \begin{proof}
-For each of the last four rows of Table~\ref{tab:rooted}, pad the graph
-to the indicated order and apply the corresponding root proof. Starting
-at $40$ and going down, the results for higher degrees persist by
-\lean{Symmetric.CoveredFrom.mono}. This yields
-\lean{IsMinCounterexample.maxDegree\_lt\_cutoff}.
-The same labelling works directly at a single hub because all its
-neighbours are cubic. For $n\le38$ the applicable bound is at most nine.
-For $n>38$ use Corollary~\ref{cor:s38m39}. This proves
-\lean{singleHub\_of\_degree\_ge\_nine}.
+Apply Theorem~\ref{thm:general38} and the last row of
+Table~\ref{tab:rooted}. The strict upper bound on maximum degree in
+\lean{IsMinCounterexample.maxDegree\_lt\_cutoff} is $b(n)=3$ for
+$n\le38$ and $b(n)=10$ for $39\le n\le40$.
 \end{proof}
 
 \paragraph{The search obligations in Section 5 of~\cite{DD}.}
@@ -2088,9 +2119,9 @@ lexicographically least labelled representatives and excluding every
 solution among the retained graphs. Relabelling invariance and
 \lean{sms\_complete} transfer this conclusion to all graphs. Here the
 lexicographic order on edge bits selects representatives, independently
-of the minimization of $(|V|,|E|)$ above. For orders through $33$ we
-can retain every graph by Theorem~\ref{thm:general33}. This discharges
-every required $E_0$ row and both $E_1$ and $E_2$ at orders $31$--$33$.
+of the minimization of $(|V|,|E|)$ above. For orders through $38$ we
+can retain every graph by Theorem~\ref{thm:general38}. This discharges
+every required $E_0$ row and both $E_1$ and $E_2$ at orders $31$--$38$.
 
 The modules \lean{Threshold}, \lean{TableOne} and \lean{Search} encode
 the degree and structural predicates by Boolean gates, sequential
@@ -2098,14 +2129,14 @@ counters and clauses in conjunctive normal form. A closed search may
 detect conflicting assignments, reject a clause, exhibit a dyadic cycle,
 produce a smaller labelling or split on a Boolean variable. Completeness follows by splitting on
 the finite support and then closing each total assignment.
-Thus \lean{TableOne.refutation\_e0\_of\_le\_33},
-\lean{TableOne.refutation\_e1\_of\_le\_33} and
-\lean{TableOne.refutation\_e2\_of\_le\_33} prove existence of closed
+Thus \lean{TableOne.refutation\_e0\_of\_le\_38},
+\lean{TableOne.refutation\_e1\_of\_le\_38} and
+\lean{TableOne.refutation\_e2\_of\_le\_38} prove existence of closed
 searches on the stated domains ($n\ge1$ for $E_0,E_1$, $n\ge3$ for
 $E_2$). The independent graph certificates supply these proofs.
 No external solver output is assumed for these rows.
 
-For the remaining orders, let $B$ be the conjunction that every vertex
+For $n=39,40$, let $B$ be the conjunction that every vertex
 has degree strictly less than $b(n)$. The predicates $E_1$ and $E_2$
 both impose minimum degree three and independence of the high vertices.
 Consequently, in any putative solution, the neighbours of a vertex of
@@ -2116,6 +2147,9 @@ exists for $E$ (\lean{TableOne.split\_e1}, \lean{TableOne.split\_e2}).
 This equivalence concerns the search with the cycle and symmetry tests.
 Adding the gate for $B$ preserves the relevant graph projection and may
 change the auxiliary assignment.
+The results \lean{theorem51\_part1\_of\_boundedTableOne38} and
+\lean{theorem51\_part1\_of\_bounded38} give the two remaining
+obligations as search and graph statements, respectively.
 
 \section{The reduction}\label{sec:reduction}
 
@@ -2286,15 +2320,12 @@ alone implies \lean{MixedHubTheorem}
 and therefore all three headline claims simultaneously
 \textup{(\lean{allThreeTheorems\_of\_dd40})}, without
 \lean{DucoffeDumitruCubic48}.
-\item With Theorem~\ref{thm:general33}, sufficient general hypotheses are
-\lean{DucoffeDumitruMin 33 38} for S
-\textup{(\lean{singleHubTheorem\_of\_ddMin33\_38})},
-\lean{DucoffeDumitruMin 33 39} for M
-\textup{(\lean{mixedHubTheorem\_of\_ddMin33\_39})} and
-\lean{DucoffeDumitruMin 33 40} for T
-\textup{(\lean{twoDegreeFourTheorem\_of\_ddMin33\_40})}.
-The last hypothesis implies all three claims
-\textup{(\lean{allThreeTheorems\_of\_ddMin33\_40})}.
+\item Theorem~\ref{thm:general38} supplies
+\lean{DucoffeDumitruMin 15 38}, which suffices for S
+\textup{(\lean{singleHubTheorem\_of\_ddMin38})}.
+The further hypothesis \lean{DucoffeDumitruMin 38 39} suffices for M.
+The hypothesis \lean{DucoffeDumitruMin 38 40} implies
+\lean{DucoffeDumitruOrder40} and hence all three claims.
 \end{enumerate}
 \par}
 \end{theorem}
@@ -2338,10 +2369,11 @@ order~$43$ from \lean{MixedHubResidualGap43}, leaving
 For~(15), Corollary~\ref{cor:tadj} derives \lean{TwoDegreeFourAdjacent} from
 \lean{DucoffeDumitruOrder40} alone, which together with~(10), (11) and~(14)
 proves all three headline claims from \lean{DucoffeDumitruOrder40}. For~(16),
-\lean{ducoffeDumitruMin\_15\_33} eliminates orders $16$--$33$ by
-Theorem~\ref{thm:general33}. Concatenating with the stated interval
-and using \lean{DucoffeDumitru.hasDyadicCycle\_of\_ddMin} gives the
-cycle up to the respective upper endpoint. Corollaries~\ref{cor:s38m39}
+\lean{ducoffeDumitruMin\_15\_38} eliminates orders $16$--$38$ by
+Theorem~\ref{thm:general38}. The result
+\lean{ducoffeDumitruMin\_15\_of\_38} appends either stated interval.
+Now \lean{DucoffeDumitru.hasDyadicCycle\_of\_ddMin} gives a cycle
+through the corresponding endpoint, and Corollaries~\ref{cor:s38m39}
 and~\ref{cor:tadj} supply the larger orders.
 \end{proof}
 
@@ -2355,77 +2387,10 @@ can be taken to have length four or eight.
 \end{theorem}
 
 \begin{proof}
-The second assertion is Corollary~\ref{cor:s38m39}. For the first,
-suppose there is no dyadic cycle. The second assertion and
-Theorem~\ref{thm:general33} give $34\le n\le38$. Write $D=\deg h$. By the direct rooted
-argument of Corollary~\ref{cor:cutoff}, $4\le D<b(n)$. Since
-$3(n-1)+D$ is even, $n$ and $D$ have opposite parity. In increasing
-order of $n$ the possible sets of degrees are therefore
-\[
- \{5\},\quad\{4,6\},\quad
- \{5,7\},\quad\{4,6,8\},\quad\{5,7\}.
-\]
-These ten pairs concern the original graph, whose degree profile
-and diameter need not be preserved by minimization.
-
-Label the root and its first two layers as in Section~\ref{sec:rootsearch},
-with $h$ labelled zero. Set $N=37$ for even $D$ and $N=38$ for odd $D$,
-and pad the graph with $N-n$ isolates. The root already has its $D$
-distinct neighbours, so its row can be marked complete immediately.
-All other labels have degree at most three. The positive lower bound
-of three still applies to each vertex incident with an edge.
-
-Any two nonisolated vertices $u,v$ have
-a common vertex in their closed radius-two balls. Take a midpoint of a
-shortest $u$--$v$ path in the original graph. Adding isolates preserves
-this witness and introduces no new pair requiring a witness. The
-condition is invariant under relabelling. Thus the branch argument of
-Section~\ref{sec:rootsearch} still applies when only completions with
-this condition are considered.
-
-For an additional terminal test let $R(u)$ consist of the recorded
-neighbours of $u$ together with the labels still possible as its
-neighbours. At a saturated vertex only the recorded neighbours are used.
-The checker may further remove labels from individual rows by the simple
-path witnesses of Section~\ref{sec:rootsearch}. These exclusions are used
-only at this leaf. Every true neighbour remains in its row. Consequently
-\[
- B(u)=\{u\}\cup R(u)\cup\bigcup_{w\in R(u)} R(w)
-\]
-contains the closed radius-two ball of $u$. To refute a state the checker
-requires recorded edges incident with each of $u,v$ and verifies
-$B(u)\cap B(v)=\varnothing$. This contradicts the midpoint condition.
-The proof is \lean{Symmetric.Hub.distant\_sound}.
-
-The five searches in Table~\ref{tab:singlehub} cover every
-$0\le t\le \lfloor D/2\rfloor$ in the matching at the root.
-Each tree ends by this distance test, by a shortage of neighbours,
-or by a reference to an earlier checked refutation.
-Theorems \lean{Symmetric.Hub.check\_sound} and
-\lean{Symmetric.Hub.Covered.cycle} give the contradiction for each
-degree. Applying \lean{singleHubTheorem\_of\_bounded33} proves S.
+For $n\le38$ every vertex has degree at least three, so
+Theorem~\ref{thm:general38} applies directly. For $n>38$,
+Corollary~\ref{cor:s38m39} gives a four- or eight-cycle.
 \end{proof}
-
-\begin{table}[ht]
-\centering
-\small
-\begin{tabular}{@{}rrrrrrr@{}}
-\toprule
-$D$ & $N$ & Roots & Splits & Shortages & Distance tests & Shards \\
-\midrule
-4 & 37 & 3 & 123,747 & 72,747 & 51,003 & 123 \\
-5 & 38 & 3 & 370,144 & 256,151 & 113,996 & 366 \\
-6 & 37 & 4 & 267,208 & 234,472 & 32,740 & 224 \\
-7 & 38 & 4 & 60,489 & 45,719 & 14,774 & 63 \\
-8 & 37 & 5 & 16,764 & 13,337 & 3,432 & 24 \\
-\midrule
-Total &  & 19 & 838,352 & 622,426 & 215,945 & 800 \\
-\bottomrule
-\end{tabular}
-\caption{Single-hub searches. The two kinds of terminal tests together
-number one more than the splits in each rooted tree, after substituting
-the separately proved pieces.}\label{tab:singlehub}
-\end{table}
 
 \section{The two-hub theorems}\label{sec:twohub}
 
@@ -2450,16 +2415,38 @@ list the $c$ common neighbours, the $D-a-c$ neighbours private
 to $h$, and the $4-a-c$ neighbours private to $k$, omitting the hubs
 themselves. These lists are disjoint and exhaust the neighbours
 outside the two hubs. Complete the labelling arbitrarily and add
-isolates as in Section~\ref{sec:hub}. The two recorded rows now
+isolates as in Section~\ref{sec:rootsearch}. The two recorded rows now
 contain exactly $D$ and $4$ neighbours, so both can be sealed.
 All intermediate labels have degree at most three. In the notation
 of the checker, the cap parameter $N-2$ gives this bound on labels
 $1,\ldots,N-2$, and the sealed rows prevent any further edge at either
 hub. The parameter need only bound the two exceptional degrees.
 
+Any two nonisolated vertices $u,v$ have
+a common vertex in their closed radius-two balls. Take a midpoint of a
+shortest $u$--$v$ path in the original graph. Adding isolates preserves
+this witness and introduces no new pair requiring a witness. The
+condition is invariant under relabelling. Thus the branch argument of
+Section~\ref{sec:rootsearch} still applies when only completions with
+this condition are considered.
+
+For an additional terminal test let $R(u)$ consist of the recorded
+neighbours of $u$ together with the labels still possible as its
+neighbours. At a saturated vertex only the recorded neighbours are used.
+The checker may further remove labels from individual rows by the simple
+path witnesses of Section~\ref{sec:rootsearch}. These exclusions are used
+only at this leaf. Every true neighbour remains in its row. Consequently
+\[
+ B(u)=\{u\}\cup R(u)\cup\bigcup_{w\in R(u)} R(w)
+\]
+contains the closed radius-two ball of $u$. To refute a state the checker
+requires recorded edges incident with each of $u,v$ and verifies
+$B(u)\cap B(v)=\varnothing$. This contradicts the midpoint condition.
+The proof is \lean{Symmetric.Hub.distant\_sound}.
+
 The proof \lean{Symmetric.Hub.PairCovered.cycle} constructs this
 labelling and transfers the radius-two intersection property.
-The same checker as in Section~\ref{sec:hub} refutes the eight initial
+The checker \lean{Symmetric.Hub.check\_sound} refutes the eight initial
 states. Table~\ref{tab:twohub} gives the split counts by initial state.
 The results \lean{Pair4.covered} and \lean{Pair5.covered} therefore give
 \lean{twoDegreeFourTheorem} and \lean{mixedHubTheorem}, respectively.
@@ -2544,12 +2531,11 @@ Module & Content \\
 \lean{SingleHub40} & Order~$40$ of Theorem~\ref{thm:s4039}: \lean{Defs} and $11$ generated modules (\lean{CertsA2*}, \lean{CertsB3*}, \lean{NormalizeB3}, \lean{CertsTight}, \lean{NormalizeTight}; $155{,}499$ nodes, $37$ \lean{.hole} cut pieces). \\
 \lean{SingleHub39} & Order~$39$ of Theorem~\ref{thm:s4039}: \lean{Defs} and $8$ generated modules (\lean{CertsA2*}, \lean{NormalizeA2}, \lean{CertsB3*}, \lean{NormalizeB3}, \lean{CertsTight}, \lean{NormalizeTight}; $341$ orbits, $32{,}836$ nodes, $1$ \lean{.hole} cut piece). \\
 \lean{DucoffeDumitru} & Structural theory, Sections~\ref{sec:dd}
-and~\ref{sec:rootsearch}, the rooted searches and the Table~1 encodings. \\
+and~\ref{sec:rootsearch}, the searches by maximum degree and cycle type, and the Table~1 encodings. \\
 \lean{Residual} & Theorem~\ref{thm:residual}, all three gap proofs,
 the remaining degree and order ranges, and the single-hub conclusion
 at degree at least nine. \\
-\lean{SingleHub} & Theorem~\ref{thm:singlehub}, using the five
-\lean{Symmetric.Hub} families. \\
+\lean{SingleHub} & Theorem~\ref{thm:singlehub}, using the general result through order $38$. \\
 \lean{TwoHubTheorems} & Theorem~\ref{thm:twohub}, using
 \lean{Symmetric.Hub.Pair} and both families of two-hub certificates. \\
 \end{longtable}
@@ -2562,26 +2548,22 @@ with warnings treated as errors. A sweep of all their constants finds no
 axioms other than \lean{propext}, \lean{Classical.choice} and
 \lean{Quot.sound}. There is no \lean{sorry}, no \lean{admit} and no
 \lean{native\_decide}. The certificate rows of Sections~\ref{sec:t44},
-\ref{sec:s44}--\ref{sec:rootsearch} and~\ref{sec:hub}--\ref{sec:twohub} are checked by \lean{decide +kernel}, which the kernel
+\ref{sec:s44}--\ref{sec:rootsearch} and~\ref{sec:twohub} are checked by \lean{decide +kernel}, which the kernel
 evaluates. Small finite facts about the charts, such as membership of a pair
-in a chart, are checked by plain \lean{decide}. Every module passes the
-kernel replay of \lean{leanchecker}.
+in a chart, are checked by plain \lean{decide}.
 The verification receipt \path{VERIFY-140.md} at the repository root
 records the commands and their outputs.
 
 \section{What is not proved}\label{sec:gap}
 
-The general argument through order $33$ leaves the five orders
-$34$--$38$ unresolved for the exclusion of minimal counterexamples
-through $38$, and also orders $39$ and $40$ for part~(1) of
-Theorem~\ref{thm:dd}. One can impose the structural properties in
-\lean{IsReducedMinCounterexample} and the upper bounds in
-Corollary~\ref{cor:cutoff} simultaneously. At each remaining order
-a closed search for either $E_1\land B$ or $E_2\land B$ suffices.
-The external zero counts reported in~\cite[Section~5]{DD} on these
-orders have not been certified here. The direct searches for S, T and M
-use both diameter and the specified degree profile, so their conclusions
-do not settle these general orders.
+To reach part~(1) of Theorem~\ref{thm:dd}, general orders $39$ and
+$40$ remain. A possible minimal counterexample at either order must
+satisfy the structural properties in \lean{IsReducedMinCounterexample}
+and have maximum degree at most nine. A closed search for either
+$E_1\land B$ or $E_2\land B$ suffices at each order. The external
+zero counts in~\cite[Section~5]{DD} for these orders have not been
+certified here. The two-hub searches apply only to the specified
+profiles of diameter at most four.
 
 The dossier's auxiliary Lean files (\path{single-hub/Deficit.lean},
 \path{two-degree-four/Deficit.lean}, \path{single-hub/RimSaturation.lean})
