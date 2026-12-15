@@ -1,11 +1,56 @@
 # PR #165 verification
 
-**PARTIAL.** The computer-assisted argument excludes the pencil profile. The Lean theorem `TomarPencil.exclude_pencil` still takes two hypotheses. This pass reduces each to an explicit finite problem. Both problems remain open in Lean.
+**PARTIAL.** The paper gives a computer-assisted proof of the pencil exclusion for the Tomar arc. In Lean, `TomarPencil.exclude_pencil` still takes `Complete A` and `A.LineCap`. Neither argument has been proved for arbitrary inputs. The strongest pencil application in this pass is
 
-1. **Coverage.** `complete_of_eight` derives `Complete A` from `EightCensus P L Catalog.entries`. One must still exhaust the assignments of zero pairs and their grid placements for the eight remaining deficit types. Each sieved board needs an entry, direction order, pivots and a common bit key for which all four computed mask sets are included in the entry's lists. Lean reduces the problem to eight types, proves the row search exhaustive and rejects all 322 supplied tables. The grid enumeration and the list inclusions connecting these steps remain open.
-2. **Common line.** `lineCap_of_rejected` derives `A.LineCap` from rejection of all the spread searches defined below. For pencils, `exclude_of_searches` needs only `EightCensus` and `TripletsRejected`. The latter restricts the same search to arrays with three simultaneous subarrays. Lean proves a genuine extension survives the search. Classification and rejection of all relevant inputs remain open. The actual-plane corollary still uses [Tomar, Theorem A and Section 7](https://hexagonmath.org/pdf/2611.00389v1). The 1,855 SAT exclusions in Theorem 7.6 were not replayed.
+```lean
+theorem exclude_of_labels [DecidableEq L] (boards : LabelCensus P L Projections.book)
+    (arrays : ParallelCases P L) : IsEmpty (Pencil A)
+```
 
-The assertion for pencils with no full block needs only the first input. The corollary about the arc from a subplane and its free points uses both. Neither result addresses the other intersection profiles or the existence of an order-twelve plane.
+* **Grid coverage remains open at the simultaneous labeling step.** Lean reduces eight types to four, enumerates layouts for each packet, checks the 1,288 numerical projection tables and rejects the 322 entries. `eight_of_labels` and `complete_of_labels` still require matching each surviving board to the same chart across all directions, including its admissible single rows. No inclusion of whole mask lists is assumed by `LabelCensus`. An independent calculation from the four types matches the expanded catalog exactly, outside Lean.
+* **The remaining spread searches are open.** `triplets_of_squares` gives `TripletsRejected` from `SquareCases`, with nine Latin squares and a rigidity condition. For the pencil, `ParallelCases` only needs the designs with a common direction for twelve marked triples. The geometry proves that restriction. Proving rejection of these designs would suffice for the concentrated pencil case. The general line bound is stronger. The paper still uses [Tomar, Theorem A and Section 7](https://hexagonmath.org/pdf/2611.00389v1). The 1,855 SAT exclusions in Theorem 7.6 have not been replayed here.
+
+The assertion for pencils with no full block needs only grid coverage. The corollary about the arc from a subplane and its free points uses both parts. The proof does not address other intersection profiles or existence of an order-twelve plane.
+
+## Third formalization pass on 15 December 2026
+
+I started from `a4b5f534e0932ae918e4351b7e98acacb2ccfe8a` and first integrated master `324d25f28ac9f7a1459ec0a558a6fd69b65c8106` through #149 and #167 in `03887f57ec77f0c5f5201b4f528a2628263711c0`. The index and family imports retain the master union. The [theorem map](lean/docs/tomar-pencil.md) gives the declarations. Pages 10–13 of the [paper](preprints/tomar-pencil/paper.pdf) explain the new reductions.
+
+### Repeated zeros in a packet
+
+A degree-three zero occupies a diagonal. The 15 possible cell pairs for any degree-two zero avoid that diagonal as a subset. In one family of colors a cell requiring all available neighbors forces each of them to reserve a link. Lean proves the capacity test and checks it on the exceptional zeros. For two types the forced contacts in three packets demand three different special pairs but one is forbidden. In two others the same test on a single grid forces an edge within a zero group. `Board.Sieved.four` accounts for multiplicities and all allowed permutations.
+
+For each packet there are one to three degree-three zeros. Choose one, normalize its diagonal and list the cells of each repeated zero as a bit mask. A pair cannot lie in a chosen diagonal. No cell can occur more than twice. The three lists have lengths 102, 432 and 414. `Board.Sieved.placement` maps all repeated zeros injectively to the selected masks and proves exact cell membership. These are covering lists before labeling. They still include layouts that cannot occur together.
+
+### Exact covers and list inclusion
+
+The [projection data](lean/MathProofs/TomarPencil/Projections.lean) contain four row tables and corresponding pivot tapes per entry. Each row has three cell and three slot digits. `ExactCover.Tape.branch` checks coverage of every live row at the selected object. `ExactCover.Pick.front` reorders any actual partition at that pivot, preserving the pair mask. `Tape.Row.conflict` prevents deletion of a disjoint part. `Tape.inclusion` proves that the resulting mask belongs to the supplied list. The proof is independent of the board search's pivot choices. The traversal is bounded by nine steps.
+
+`Projections.verified` checks the numbered searches and exact equality of the projected entry list with `Catalog.entries`. For a matching board, `Board.listed_of_fits` derives all four list inclusions. The open correspondence `Board.Fits` needs a map from object numbers into board objects and a numerical representative of each admissible single row, with correct object membership, column bits and pair mask. `Board.FitsAll` uses the same pair key in all directions.
+
+I wrote and ran two independent checks in scratch, reading Lean data only. I copied the checked sources to the [verification directory](preprints/tomar-pencil/verification/). No fetched script or Git hook was run. [Reproduction instructions](preprints/tomar-pencil/#independent-check-from-the-four-types) specify the orders, filters and counts by type.
+
+* `labels.py` starts with the four codes in `Tiles.remaining`, assigns the 27 edges by degree capacities and endpoint bounds, and checks colorability of the normalized grids. Of 58,577 edge assignments, 980 admit grids passing the tests. The 28,096 resulting labeled charts agree as a set with the expansion of all 322 catalog entries under the allowed symmetries. Distinct entries have disjoint expansions.
+* `numbered.py` reconstructs the 189,284 candidate rows, the 11,018 masks counted across lists and every packed certificate. Widths, row digits, pivot tapes and mask lists all matched. This is a separate calculation from the earlier unrestricted orbit search.
+
+### Triplets and misaligned triples
+
+In each of the three columns away from the common triple, the three marked triples partition the symbols. A pair from equally labeled triples determines a row internal to that subarray. A mixed pair must use the third label in the remaining column. `TD.Pieces.squares` proves this for every ordered choice of sides. It forces nine Latin squares of order three before one fills the common and distinguished columns.
+
+In any subarray the marked affine symbols meet every transversal row in one or four positions. The other four blocks of a candidate spread must have total mark count divisible by three. If two columns have marked lines, a noncollinear triple in a third gives three residues where only two assignments of directions are possible. If all four are lines with differing directions, taking a pair of marked lines and then exchanging the two directions yields a missing target. `TD.Skeleton.reject_misaligned` proves rejection of such cases. In the actual pencil, `Pencil.aligned_triplet` uses the second axis to supply a single direction for all twelve triples, so excluding only those regular designs suffices.
+
+### Local verification
+
+I built an archive of tree `61d5b5265799d86460ffa2a0e96c6aa574359272`, the tree of [the Lean source commit](https://github.com/derekblair/math-proofs/commit/20b8f1e96813b7f3e663c46e77ad9c0f4bac14b6). All nine cached dependencies matched `lean/lake-manifest.json`, including Mathlib `56a005855ea17e0b0958f73ec801ae140b0a1679`. The compiler was Lean 4.35.0 (`eb6cafb7290e8bd5f2937522d8d804f58f02bafc`).
+
+* The 89 modules and the family entry point compiled into an empty output directory in import order with `lean -s 65536 -DwarningAsError=true -R . -o …`. This fresh build covered the Tomar pencil family. I used the shared dominic build lock and checked disk space before each unit. The root filesystem had 111 GiB available at the start.
+* The scoped source scan found zero occurrences of `sorry`, `admit`, `native_decide`, `axiom` or `unsafe`. I ran `Lean.collectAxioms` on all 1,998 family declarations, including 1,304 theorems. Their exact union was `propext`, `Classical.choice` and `Quot.sound`. The `#print axioms` results for `exclude_pencil`, `exclude_of_labels`, `eight_of_labels` and `triplets_of_squares` each contain only those three. `Projections.verified` and `Catalog.verified` use only `propext` and `Quot.sound`. The three layout counts use only `propext`. I checked the theorem types separately to distinguish explicit premises from axioms.
+* Two separate [plain pdfTeX builds](preprints/tomar-pencil/#reproduce-the-pdf) yielded byte-identical, 220,725-byte PDFs with 13 pages. I checked both TeX inputs against the committed source, compared the PDF files and inspected all 13 rendered pages. There were no overfull boxes or missing characters.
+
+| File | SHA-256 |
+|---|---|
+| [`paper.tex`](preprints/tomar-pencil/paper.tex) | `02518c247b8d4dbd9d497af0450943dc8d6fe3142392e6ea84b55f32ba4ff3e6` |
+| [`paper.pdf`](preprints/tomar-pencil/paper.pdf) | `5f5122f1b6d359f926b7fe0d6eec9e3d1561692201e53c11a25252d6c3e139b6` |
 
 ## Second formalization pass
 
