@@ -1,0 +1,260 @@
+import MathProofs.CubicGraceful.Mass
+
+/-! Reflection for cubic graphs. Refinement is used in one direction only.
+Equal colors can overestimate stabilizers, and equal fingerprints never
+certify isomorphism. No assumption about hash collisions is needed. -/
+namespace CubicGraceful.Refine
+open SimpleGraph Function
+
+variable {n : ℕ} [NeZero n]
+
+def vertex (n i : ℕ) [NeZero n] : Fin n := ⟨i % n,Nat.mod_lt _ (NeZero.pos n)⟩
+
+/-- Three five-bit neighbor indices for each vertex. -/
+def row (t : ℕ) (x : Fin n) : List (Fin n) :=
+  let q := t / 2^(15*x.val)
+  [vertex n (q%32), vertex n (q/32%32), vertex n (q/1024%32)]
+
+def check (n t : ℕ) [NeZero n] : Bool :=
+  (List.finRange n).all fun x =>
+    decide (row t x).Nodup && (row t x).all fun y => decide (x ≠ y ∧ x ∈ row t y)
+
+def graph (n t : ℕ) [NeZero n] : SimpleGraph (Fin n) where
+  Adj x y := x ≠ y ∧ y ∈ row t x ∧ x ∈ row t y
+  symm := ⟨fun _ _ h => ⟨h.1.symm,h.2.2,h.2.1⟩⟩
+  loopless := ⟨fun _ h => h.1 rfl⟩
+
+/-- Store intermediate vectors so that a vertex shared by several walks
+has just one entry at the next round. -/
+def memo (f : Fin n → ℕ) : Fin n → ℕ :=
+  let l := (List.finRange n).map f
+  fun x => l[x.val]?.getD 0
+
+def step (t : ℕ) (c : Fin n → ℕ) : Fin n → ℕ :=
+  memo fun x => ((c x * 239 + ((row t x).map c).sum + 3)^2) % 2147483647
+
+/-- The diagonal of (2I+A)^d provides the initial vertex colors. The
+radix exceeds the row sum, so a single integer holds all source vertices
+without carries. -/
+def walk (t : ℕ) (c : Fin n → ℕ) : ℕ → Fin n → ℕ
+  | 0 => c
+  | d+1 =>
+    let w := walk t c d
+    memo fun x => 2 * w x + ((row t x).map w).sum
+
+def colors (n t d : ℕ) [NeZero n] : Fin n → ℕ :=
+  let B := 5^d+1
+  let w := walk t (fun i : Fin n => B^i.val) d
+  memo fun r => w r / B^r.val % B
+
+def key (n t d : ℕ) [NeZero n] : ℕ :=
+  let c := step t (colors n t d)
+  ((List.finRange n).map fun x => (c x)^3).sum
+
+def cell (c : Fin n → ℕ) (r : Fin n) :=
+  (List.finRange n).filter (fun y => c y == c r)
+
+def pin (c : Fin n → ℕ) (r : Fin n) (x : Fin n) :=
+  if x = r then 2147483647 + r.val else c x
+
+/-- Zero requests a refinement round, a positive instruction pins a
+vertex. Failure to reach discrete colors gives no useful bound. -/
+def estimate (t : ℕ) (c : Fin n → ℕ) : List ℕ → ℕ
+  | [] => if ((List.finRange n).map c).Nodup then 1 else n.factorial
+  | 0::ps => estimate t (step t c) ps
+  | (i+1)::ps =>
+    let r := vertex n i
+    (cell c r).length * estimate t (pin c r) ps
+
+variable {t u : ℕ}
+
+theorem valid (h : check n t) (x : Fin n) :
+    (row t x).Nodup ∧ ∀ y, y ∈ row t x ↔ (graph n t).Adj x y := by
+  have v := List.all_eq_true.mp h x (List.mem_finRange x)
+  simp only [Bool.and_eq_true] at v
+  obtain ⟨hd,ha⟩ := v
+  refine ⟨of_decide_eq_true hd,fun y => ⟨fun hy => ?_,fun hy => hy.2.1⟩⟩
+  have e := of_decide_eq_true (List.all_eq_true.mp ha y hy)
+  exact ⟨e.1,hy,e.2⟩
+
+theorem cubic (h : check n t) : Cubic (graph n t) := by
+  intro x
+  have eq : (graph n t).neighborSet x = ↑(row t x).toFinset := by
+    ext y
+    simp only [Finset.mem_coe,List.mem_toFinset,mem_neighborSet,(valid h x).2]
+  rw [eq]
+  change Nat.card ↥(row t x).toFinset = 3
+  rw [Nat.card_eq_fintype_card,Fintype.card_coe,List.toFinset_card_of_nodup (valid h x).1]
+  rfl
+
+omit [NeZero n] in
+theorem memo_eq (c : Fin n → ℕ) : memo c = c := by
+  funext x
+  simp [memo]
+
+theorem step_iso (ht : check n t) (hu : check n u) (e : graph n t ≃g graph n u)
+    {c f : Fin n → ℕ} (h : ∀ x, c x = f (e x)) (x : Fin n) :
+    step t c x = step u f (e x) := by
+  have sum : ((row t x).map c).sum = ((row u (e x)).map f).sum := by
+    rw [← List.sum_toFinset _ (valid ht x).1,← List.sum_toFinset _ (valid hu (e x)).1]
+    apply Finset.sum_equiv e.toEquiv _ (fun i _ => h i)
+    intro y
+    simp only [List.mem_toFinset,(valid ht x).2,(valid hu (e x)).2]
+    exact e.map_adj_iff.symm
+  simp only [step,memo_eq,h x,sum]
+
+theorem walk_iso (ht : check n t) (hu : check n u) (e : graph n t ≃g graph n u)
+    {c f : Fin n → ℕ} (h : ∀ x, c x = f (e x)) (d : ℕ) (x : Fin n) :
+    walk t c d x = walk u f d (e x) := by
+  induction d generalizing x with
+  | zero => exact h _
+  | succ d ih =>
+    have sum : ((row t x).map (walk t c d)).sum = ((row u (e x)).map (walk u f d)).sum := by
+      rw [← List.sum_toFinset _ (valid ht x).1,← List.sum_toFinset _ (valid hu (e x)).1]
+      apply Finset.sum_equiv e.toEquiv _ (fun i _ => ih i)
+      intro y
+      simp only [List.mem_toFinset,(valid ht x).2,(valid hu (e x)).2]
+      exact e.map_adj_iff.symm
+    simp only [walk,memo_eq,ih x,sum]
+
+omit [NeZero n] in
+theorem unpack (B : ℕ) (f : Fin n → ℕ) (h : ∀ i, f i < B) (r : Fin n) :
+    (∑ i, B^i.val * f i) / B^r.val % B = f r := by
+  induction n with
+  | zero => exact r.elim0
+  | succ n ih =>
+    have pos : 0 < B := Nat.lt_of_le_of_lt (Nat.zero_le _) (h 0)
+    have eq : (∑ i, B^i.val * f i) = f 0 + B * ∑ i : Fin n, B^i.val * f i.succ := by
+      rw [Fin.sum_univ_succ,Finset.mul_sum]
+      simp only [Fin.val_zero,pow_zero,one_mul,Fin.val_succ,pow_succ',mul_assoc]
+    rw [eq]
+    cases r using Fin.cases with
+    | zero => simp [Nat.add_mul_mod_self_left,Nat.mod_eq_of_lt (h 0)]
+    | succ r =>
+      rw [Fin.val_succ,pow_succ',← Nat.div_div_eq_div_mul,Nat.add_mul_div_left _ _ pos,
+        Nat.div_eq_of_lt (h 0),zero_add]
+      exact ih (fun i => f i.succ) (fun i => h i.succ) r
+
+def seed (r x : Fin n) : ℕ := if x = r then 1 else 0
+
+theorem walk_le (r : Fin n) (d : ℕ) (x : Fin n) : walk t (seed r) d x ≤ 5^d := by
+  induction d generalizing x with
+  | zero => simp [walk,seed]; split <;> omega
+  | succ d ih =>
+    have le := List.sum_le_length_nsmul ((row t x).map (walk t (seed r) d)) (5^d) (by
+      intro a ha
+      obtain ⟨v,_,rfl⟩ := List.mem_map.mp ha
+      exact ih v)
+    rw [List.length_map,show (row t x).length = 3 from rfl,smul_eq_mul] at le
+    simp only [walk,memo_eq,pow_succ]
+    have := ih x
+    omega
+
+theorem packed (B : ℕ) (d : ℕ) (x : Fin n) :
+    walk t (fun i : Fin n => B^i.val) d x = ∑ i, B^i.val * walk t (seed i) d x := by
+  induction d generalizing x with
+  | zero => simp [walk,seed]
+  | succ d ih =>
+    simp only [walk,memo_eq,row,List.map_cons,List.map_nil,List.sum_cons,List.sum_nil,add_zero,
+      ih,mul_add,Finset.sum_add_distrib,Finset.mul_sum]
+    simp only [mul_left_comm (2 : ℕ)]
+
+theorem color_eq (d : ℕ) (r : Fin n) : colors n t d r = walk t (seed r) d r := by
+  simp only [colors,memo_eq,packed]
+  exact unpack _ _ (fun i => Nat.lt_succ_of_le (walk_le i d r)) r
+
+theorem colors_iso (ht : check n t) (hu : check n u) (e : graph n t ≃g graph n u)
+    (d : ℕ) (x : Fin n) : colors n t d x = colors n u d (e x) := by
+  rw [color_eq,color_eq]
+  exact walk_iso ht hu e (by simp [seed,e.injective.eq_iff]) _ _
+
+theorem key_iso (ht : check n t) (hu : check n u) (e : graph n t ≃g graph n u)
+    (d : ℕ) : key n t d = key n u d := by
+  simp only [key,← List.sum_toFinset _ (List.nodup_finRange n)]
+  exact Finset.sum_equiv e.toEquiv (by simp) (fun i _ =>
+    congrArg (fun a : ℕ => a^3) (step_iso ht hu e (colors_iso ht hu e d) i))
+
+instance autFinite (t : ℕ) : Finite (graph n t ≃g graph n t) :=
+  Finite.of_injective (fun e => e.toEquiv) (fun _ _ h => RelIso.ext fun x =>
+    congrArg (fun f : Equiv.Perm (Fin n) => f x) h)
+
+abbrev Stabilizer (t : ℕ) (c : Fin n → ℕ) :=
+  {e : graph n t ≃g graph n t // ∀ x, c x = c (e x)}
+
+theorem pin_bound (t : ℕ) (c : Fin n → ℕ) (r : Fin n) :
+    Nat.card (Stabilizer t c) ≤ (cell c r).length * Nat.card (Stabilizer t (pin c r)) := by
+  classical
+  let image (e : Stabilizer t c) := e.val r
+  let I := Set.range image
+  let b (y : I) := Classical.choose y.property
+  have spec (y : I) : (b y).val r = y.val := Classical.choose_spec y.property
+  let g (e : Stabilizer t c) : I := ⟨image e, e, rfl⟩
+  let diff (e : Stabilizer t c) := e.val.trans (b (g e)).val.symm
+  have cancel (e : Stabilizer t c) (x : Fin n) : (b (g e)).val (diff e x) = e.val x :=
+    RelIso.apply_symm_apply _ _
+  have fixed (e : Stabilizer t c) (x : Fin n) : pin c r x = pin c r (diff e x) := by
+    have hr : diff e r = r := (b (g e)).val.injective ((cancel e r).trans (spec (g e)).symm)
+    have hx : diff e x = r ↔ x = r := by
+      conv_lhs => rhs; rw [← hr]
+      exact (diff e).injective.eq_iff
+    have he := (b (g e)).property (diff e x)
+    rw [cancel] at he
+    simp only [pin,hx,he,← e.property]
+  let tag (e : Stabilizer t c) : I × Stabilizer t (pin c r) := (g e,⟨diff e,fixed e⟩)
+  have inj : Injective tag := by
+    intro e f h
+    have h1 : g e = g f := congrArg Prod.fst h
+    have h2 : diff e = diff f := congrArg (fun p => p.2.val) h
+    apply Subtype.ext
+    apply RelIso.ext
+    intro x
+    rw [← cancel e x,← cancel f x,h1,h2]
+  have le : Nat.card I ≤ (cell c r).length := by
+    have mem (y : I) : y.val ∈ cell c r := by
+      have h := (b y).property r
+      rw [spec] at h
+      exact List.mem_filter.mpr ⟨List.mem_finRange _,beq_iff_eq.mpr h.symm⟩
+    have h := Nat.card_le_card_of_injective
+      (fun y : I => (⟨y.val,List.mem_toFinset.mpr (mem y)⟩ : ↥(cell c r).toFinset))
+      (fun _ _ e => Subtype.ext (Subtype.mk.inj e))
+    rw [Nat.card_eq_fintype_card (α := ↥(cell c r).toFinset),Fintype.card_coe] at h
+    exact h.trans (List.toFinset_card_le _)
+  have h := Nat.card_le_card_of_injective tag inj
+  rw [Nat.card_prod] at h
+  exact h.trans (Nat.mul_le_mul_right _ le)
+
+theorem estimate_sound (ht : check n t) (c : Fin n → ℕ) (ps : List ℕ) :
+    Nat.card (Stabilizer t c) ≤ estimate t c ps := by
+  induction ps generalizing c with
+  | nil =>
+    rw [estimate]
+    split
+    next h =>
+      have inj : Injective c := fun x y => (List.nodup_map_iff_inj_on
+        (List.nodup_finRange n)).mp h x (List.mem_finRange x) y (List.mem_finRange y)
+      let := Fintype.ofFinite (Stabilizer t c)
+      rw [Nat.card_eq_fintype_card,Fintype.card_le_one_iff]
+      exact fun a b => Subtype.ext (RelIso.ext fun x =>
+        inj ((a.property x).symm.trans (b.property x)))
+    next =>
+      have h := Nat.card_le_card_of_injective (fun a : Stabilizer t c => a.val.toEquiv)
+        (fun _ _ e => Subtype.ext (RelIso.ext fun x =>
+          congrArg (fun f : Equiv.Perm (Fin n) => f x) e))
+      rwa [Nat.card_eq_fintype_card (α := Equiv.Perm (Fin n)),Fintype.card_perm,
+        Fintype.card_fin] at h
+  | cons i ps ih =>
+    cases i with
+    | zero =>
+      exact (Nat.card_le_card_of_injective
+        (fun a : Stabilizer t c => (⟨a.val,step_iso ht ht a.val a.property⟩ :
+          Stabilizer t (step t c))) (fun _ _ e => Subtype.ext (Subtype.mk.inj e))).trans
+          (ih _)
+    | succ i => exact (pin_bound t c (vertex n i)).trans (Nat.mul_le_mul_left _ (ih _))
+
+theorem aut_bound (ht : check n t) (d : ℕ) (ps : List ℕ) :
+    Nat.card (graph n t ≃g graph n t) ≤ estimate t (colors n t d) ps :=
+  (Nat.card_le_card_of_injective (fun e : graph n t ≃g graph n t =>
+    (⟨e,colors_iso ht ht e d⟩ : Stabilizer t (colors n t d)))
+    (fun _ _ h => congrArg Subtype.val h)).trans (estimate_sound ht _ ps)
+
+end CubicGraceful.Refine

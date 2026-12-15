@@ -1,26 +1,10 @@
-import MathProofs.CubicGraceful.Decode
 import MathProofs.CubicGraceful.Small
 import MathProofs.CubicGraceful.Twelve
+import MathProofs.CubicGraceful.Fourteen
 
-/-! The theorem boundary for the connected cubic census. -/
+/-! Unconditional orders and the remaining boundary of the census. -/
 namespace CubicGraceful
 open SimpleGraph
-
-/-- The external data required for an order. No gracefulness predicate
-occurs in these obligations. The two totals are computed independently. -/
-def Census (n rows total : ℕ) : Prop :=
-  ∃ R : Fin rows → Class n,
-    (∀ i, ∃ code, Nonempty ((R i).val ≃g decode (3*n/2) code)) ∧
-    (∀ i j, Nonempty ((R i).val ≃g (R j).val) → i = j) ∧
-    (∑ i, n.factorial / Nat.card ((R i).val ≃g (R i).val)) = total ∧
-    Nat.card (Class n) = total
-
-theorem Census.atOrder {n rows total : ℕ} (h : Census n rows total) : AtOrder n := by
-  obtain ⟨R,codes,distinct,mass,count⟩ := h
-  intro G conn hc
-  obtain ⟨i,⟨e⟩⟩ := covers_of_mass R distinct (mass.trans count.symm) ⟨G,conn,hc⟩
-  obtain ⟨code,⟨iso⟩⟩ := codes i
-  exact Graceful.of_iso e (Graceful.of_iso iso (decode_graceful _ code))
 
 theorem small (n : ℕ) (bound : n ≤ 10) : AtOrder n := by
   classical
@@ -63,9 +47,20 @@ theorem through12 (conn : G.Connected) (hc : Cubic G) (bound : Nat.card V ≤ 12
   subst n
   exact order12 H con cub
 
-/-- The four inputs here remain external computations. -/
+theorem through14 (conn : G.Connected) (hc : Cubic G) (bound : Nat.card V ≤ 14) :
+    Graceful G := by
+  by_cases h : Nat.card V ≤ 12
+  · exact through12 conn hc h
+  apply of_atOrder conn hc
+  generalize hn : Nat.card V = n at *
+  intro H con cub
+  have := degree_count cub
+  have eq : n = 14 := by omega
+  subst n
+  exact census14.atOrder H con cub
+
+/-- Only the listed higher-order censuses are still hypotheses. -/
 theorem through20_of_censuses
-    (h14 : Census 14 509 19491385914000)
     (h16 : Census 16 4060 50233275604512000)
     (h18 : Census 18 41301 187663723374359232000)
     (h20 : Census 20 510489 975937986889287117696000)
@@ -79,7 +74,7 @@ theorem through20_of_censuses
   have cases : n = 12 ∨ n = 14 ∨ n = 16 ∨ n = 18 ∨ n = 20 := by omega
   rcases cases with rfl | rfl | rfl | rfl | rfl
   · exact order12 H con cub
-  · exact h14.atOrder H con cub
+  · exact census14.atOrder H con cub
   · exact h16.atOrder H con cub
   · exact h18.atOrder H con cub
   · exact h20.atOrder H con cub
