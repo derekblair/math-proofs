@@ -136,3 +136,6 @@ import MathProofs.PooledExposure
 
 -- Local degree spread in a smallest directed-triangle counterexample (PR #175).
 import MathProofs.CHLocal.Main
+
+-- Conditional K₄-free clique-transversal bound at H = 13 (PR #179).
+import MathProofs.Erdos151.Main

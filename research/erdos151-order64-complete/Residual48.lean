@@ -12,7 +12,7 @@ actual graph relation. The published Ramsey result is a named input. -/
 theorem seven_neighbors
     {V : Type*} [Fintype V] [DecidableEq V]
     (A : V → V → Prop) [DecidableRel A]
-    (sym : Symmetric A) (irr : Irreflexive A)
+    (sym : ∀ ⦃u v⦄, A u v → A v u) (irr : ∀ u, ¬ A u u)
     (order48 : Fintype.card V = 48)
     (ramsey41 : ∀ S : Finset V, S.card = 41 →
       ∃ I : Finset V, I ⊆ S ∧ I.card = 10 ∧ Independent A I)
