@@ -1,0 +1,3 @@
+15017 exhaustive paired permutations; 2200 representative splices with gaps; 1710 full rotation obstructions
+'BrickArithmetic.alternating_step' depends on axioms: [Quot.sound]
+'BrickArithmetic.both_move_same_pairing' depends on axioms: [propext, Quot.sound]

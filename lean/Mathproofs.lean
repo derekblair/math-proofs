@@ -101,6 +101,9 @@ import MathProofs.A5Lifts
 -- Weighted hypercube families and prescribed-star maxima (PR #164).
 import MathProofs.CubeParity.Main
 
+-- Directional search, fixed coefficients and Pell reduction (PR #167).
+import MathProofs.Erdos366.Main
+
 -- Exact rooted cyclically nonbacktracking traces after sparse edits (PR #156).
 import MathProofs.SparseEditRootedTraces
 
@@ -118,3 +121,9 @@ import MathProofs.C4Input.Main
 
 -- Projective cubic maps with at most nine vertices outside triangular faces (PR #169).
 import MathProofs.ProjectiveNine
+
+-- Hamilton-cycle switching and Sheehan cut/obstruction modules (PR #149)
+import Mathproofs.Combinatorics.SheehanOddGuardModule
+import Mathproofs.Combinatorics.SheehanBothFixedMatchings
+import Mathproofs.Combinatorics.SheehanFixtureConnectivity
+import MathProofs.Sheehan
