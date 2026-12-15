@@ -1,0 +1,339 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{hyperref}
+\hypersetup{hidelinks,pdftitle={Exact min-plus formula complexity of directed TSP}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\linespread{1.08}
+\newcommand{\Pset}{\mathcal P}
+\newcommand{\Fset}{\mathcal F}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\cost}{\operatorname{cost}}
+\newcommand{\decl}[1]{{\small\ttfamily\detokenize{#1}}}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\title{Exact min-plus formula complexity of directed TSP}
+\author{}
+\date{15 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+How much does it cost to compute a shortest tour if every use of a
+subexpression requires a separate copy? We give an exact recurrence for
+the minimum size of a binary min-plus formula. The same recurrence
+applies to paths with prescribed endpoints. Three possible weights per
+arc suffice for the lower bound, even on directed metrics. We also
+determine the coefficient of the squared logarithm in the exponent
+and the optimum for every nonnegative pricing of variables, additions and minima.
+\end{abstract}
+
+\section{The two optima}
+Fix a finite complete directed graph on labelled vertices, without loops.
+A formula is a fixed binary tree with ordinary addition and minimum at
+its internal nodes. A leaf reads one arc weight or holds a fixed real
+constant. Each occurrence is counted separately. The output must equal
+the minimum total weight of a Hamiltonian route. Use $d$ for its length
+in arcs. A tour has $d\ge2$ vertices. A path has $d+1$ vertices and two
+distinct prescribed endpoints, with $d\ge1$.
+
+For $1\le p<d$ put $J(d,p)=p\binom{d-1}{p}$. All minima below range over
+these integers. Set
+\[
+ H(1)=1,\qquad H(d)=\min_p J(d,p)\bigl(H(p)+H(d-p)\bigr).
+\]
+\begin{theorem}\label{main}
+For either problem the minimum number of variable occurrences is $H(d)$.
+The minimum number of internal gates is $H(d)-1$. A single formula
+without constants attains both minima for all real inputs. Both lower
+bounds already hold on either of the following domains alone.
+\begin{itemize}
+\item Every arc has weight in $\{0,1,2\}$.
+\item The weights form a directed metric with off-diagonal entries in
+$\{2,3,4\}$.
+\end{itemize}
+For $L=\log_2 d$ the size satisfies
+\[
+ H(d)=4^d\cdot 2^{L^2/4+E(d)},\qquad |E(d)|\le 4L+129 .
+\]
+\end{theorem}
+For paths of lengths one through four the first sizes are $1,2,6,21$. At length four the split $1+3$ costs
+$3(1+6)=21$ leaves. The balanced split costs $6(2+2)=24$.
+
+\newpage
+\section{Weighted costs and the construction}
+Charge $a,b,c\ge0$ for a variable occurrence, an addition and a minimum,
+respectively. Constants are free. The price of a tree is the sum over
+its nodes. Define
+\[
+ K(1)=a+c,\qquad
+ K(d)=\min_p J(d,p)\bigl(K(p)+K(d-p)+b-c\bigr).
+\]
+\begin{theorem}\label{weighted}
+For every such price vector the exact minimum cost is $K(d)-c$ on each
+domain of Theorem~\ref{main}, including unrestricted inputs. A tree
+without constants attains this value.
+\end{theorem}
+
+\paragraph{One representation for both problems.}
+Write $\Pset(s,t,S)$ for the family of arc multisets obtained by going
+from $s$ through a permutation of $S$ to $t$. The endpoints lie outside
+$S$. We permit $s=t$ when $S$ is nonempty. In that case $s$ anchors a
+tour and removes rotational ambiguity. Each route has $d=|S|+1$ arcs.
+Following outgoing arcs from $s$ recovers the order, since the departing
+vertices are all distinct. Thus the family has $(d-1)!$ elements.
+The entering vertices are also distinct, and each arc occurs once.
+
+\paragraph{Cut at a prescribed position.}
+For $d=1$ use the leaf $w_{st}$. For $d>1$ choose $p$ and specify the
+$p$th vertex $x$ after $s$ together with the set $A$ of $p-1$ vertices
+visited strictly between $s$ and $x$. The number of choices is
+\[
+ (d-1)\binom{d-2}{p-1}=J(d,p)
+ =\frac{(d-1)!}{(p-1)!(d-p-1)!}.
+\]
+For a given pair $(x,A)$ form the sum of the two optimal values for
+\[
+ \Pset(s,x,A) \quad\text{and}\quad
+ \Pset(x,t,S\setminus(A\cup\{x\})).
+\]
+Any two orders on the indicated sets concatenate to a legal route.
+Conversely every order supplies exactly such a cut. A minimum over the
+choices therefore computes the required value for arbitrary real
+weights. Each summand receives its own two subtrees.
+
+\paragraph{Accounting.}
+Shift the cost of a tree by adding $c$. Combining two trees of shifted
+costs $U,V$ gives $U+V$ at a minimum and $U+V+b-c$ at an addition.
+The $J(d,p)$ summands require $J(d,p)-1$ binary minima. Inductively
+choose a minimizing split at each size. The shifted cost is then
+$K(d)$, proving attainability in Theorem~\ref{weighted}. With
+$(a,b,c)=(1,0,0)$ we have $K=H$. A full binary tree with $m$ leaves has
+$m-1$ internal gates. This gives the simultaneous upper bounds and
+also shows $K(d)\ge c$.
+
+\paragraph{Example with free additions.}
+If $(a,b,c)=(0,0,1)$, then $K(1)=K(2)=1$ and $K(3)=2$.
+At $d=4$ the splits $1+3$ and $2+2$ both give $K(4)=6$. Each costs
+five minimum gates even though the two trees have different numbers
+of leaves. This example uses the negative offset $b-c=-1$.
+
+\newpage
+\section{What three input levels force}
+Let $\Pset$ be a nonempty family of multisets of $d$ distinct arcs.
+Write $\wt_w(m)=\sum_{e\in m}w_e$ with multiplicity. Assume the root
+$f$ computes $\min_{m\in\Pset}\wt_w(m)$ whenever each arc has weight
+in $\{k,k+1,k+2\}$. Put $z=k+1$ and write $g(z)$ for evaluation of a
+subtree $g$ at uniform weight $z$.
+
+For each subtree form a finite nonempty family $\Fset_g$ of live
+multisets. A variable contributes its singleton and a constant the
+empty multiset. At addition take all multiset sums from the two
+children. At a minimum take the family of the cheaper child at $z$,
+or their union at equality. Equal multisets count just once.
+
+\begin{lemma}\label{live}
+The root family is exactly $\Pset$.
+\end{lemma}
+\begin{proof}
+Two observations follow by induction on $g$. First, for each
+$m\in\Fset_g$ and every real weight vector $w$,
+\[
+ g(w)\le g(z)+\wt_w(m)-|m|z .
+\]
+At addition the bounds add. At a minimum the selected child is tied
+with the parent at $z$ and upper bounds it everywhere. Second, if
+$w\ge z$ coordinatewise and $g(w)=g(z)$, some $m\in\Fset_g$ uses only
+arcs unchanged from $z$. Indeed each subtree is monotone, so equality
+at a sum forces equality in both children. A minimizing child at $w$
+must itself be unchanged and minimizing at $z$.
+
+For $m\in\Fset_f$ apply the first observation at the two uniform extremes.
+Since $f(z)=dz$, we get $dz-d\le dz-|m|$ and $dz+d\le dz+|m|$.
+Hence $|m|=d$. Put weight $k$ on its support and $k+1$ elsewhere.
+The same bound gives $f(w)\le dk$. A minimizing member of $\Pset$ must
+therefore use only arcs in $m$. Its $d$ arcs are distinct, so it equals
+$m$, including multiplicities.
+
+Conversely take $n\in\Pset$. Put weight $z$ on its arcs and $z+1$
+elsewhere. The optimum stays $dz$. The second observation yields a
+live member supported on $n$. The first inclusion now identifies it
+with $n$.
+\end{proof}
+
+\paragraph{Why use the middle level?}
+For a single arc of weight $x$ the tree $\min(x,\min(2,x+x))$ agrees
+with $x$ on $\{0,1,2\}$. Its extra branches tie at the extremes.
+At $x=0$ the doubled arc survives, and at $x=2$ the constant survives.
+At $x=1$ only the required arc survives. The proof works for arbitrary
+real constants because the first inequality subtracts the value at
+the middle level before comparing the two extremes.
+
+\paragraph{Metric inputs.}
+Take $k=0$ for the first domain. For $k=2$, setting the diagonal to
+zero makes every assignment a directed metric. A detour through a
+third vertex costs at least four, and each direct arc costs at most
+four. The other triangle inequalities follow from the zero diagonal
+and positivity. Neither variable leaves nor legal routes read a loop.
+Thus all tests in the lemma are available even under the metric promise.
+
+\newpage
+\section{Completion counts and the lower bound}
+Suppose a fixed multiset $C$ completes every $m\in\Fset$ to a member
+$m+C$ of $\Pset(s,t,S)$. All such $m$ have a common size $r$. For $r>0$
+we claim
+\[
+                       |\Fset|\le (r-1)! .
+\]
+For each completed route list the destinations of the $r$ arcs outside
+$C$ in reverse traversal order. These destinations are the elements
+of $S\cup\{t\}$ missing from the destinations in $C$. Each occurs once.
+The first symbol is forced. Starting at $t$, trace incoming arcs of $C$
+backwards until none enters the current vertex. This vertex is the
+destination of the last missing arc. The trace terminates because at
+least one arc is missing from the route. Conversely, start at $s$ and
+follow the unique outgoing arc in $C$ whenever possible. At any other
+step take the next destination from the list read backwards. This
+recovers the route and hence $m$. Only the remaining $r-1$ symbols can
+vary in order, proving the claim.
+
+\paragraph{Example.}
+In the path $s,u,v,x,y,t$, fix the arcs $v\to x$ and $y\to t$.
+The reversed list is $(y,v,u)$. The arc into $t$ forces $y$ to be
+first. Swapping the other two entries gives $(y,u,v)$, which decodes
+to $s,v,x,u,y,t$. These two orders exhaust the $(3-1)!$ possibilities.
+
+\paragraph{Induction with a fixed complement.}
+By Lemma~\ref{live} the root has complement $\varnothing$. At a retained
+minimum child keep the same complement. At a sum fix any one live
+multiset of the sibling and add it to the complement. In particular
+each child has a fixed degree. For a subtree $g$ of positive degree $r$
+write $\rho_g=|\Fset_g|/(r-1)!$. We prove
+\[
+                  \cost(g)+c\ \ge\ K(r)\rho_g .
+\]
+A variable gives equality. A single retained child suffices at a strict
+minimum. At a tie use the union bound and add shifted costs. A degree
+zero family contains only the empty multiset, so at a sum with such a
+child the other child gives the bound by nonnegativity of prices.
+
+Suppose the two degrees are $p,q>0$ with $p+q=r$. Write $x,y$ for
+their densities and $A,B$ for their shifted costs. The size of a
+multiset sum family is at most the product of the sizes, so
+$\rho_g\le xy/J(r,p)$. By induction $A\ge xK(p)$ and $B\ge yK(q)$.
+Using $A,B\ge c$ and $0\le x,y\le1$ gives
+\begin{align*}
+ &A+B+b-c-xy\bigl(K(p)+K(q)+b-c\bigr)\\
+ &\qquad\ge (1-y)A+(1-x)B+(b-c)(1-xy)\\
+ &\qquad\ge c(1-x)(1-y)+b(1-xy)\ge0 .
+\end{align*}
+This proves the step by the recurrence, including $b<c$. The root
+has density one. This proves Theorem~\ref{weighted}. Specializing to
+variable cost gives the leaf lower bound. A tree with at least $H(d)$
+variable leaves has at least $H(d)-1$ gates, even with free constants.
+
+\newpage
+\section{Every split pays a binomial factor}
+To evaluate the recurrence we need a lower bound uniform over splits
+and an upper bound at just one split. Fourth powers will let us work
+with integer exponents throughout.
+
+\begin{lemma}\label{estimates}
+For $1\le p\le d/2$ and $m=\lfloor d/2\rfloor$,
+\[
+              d\,16^p\le64J(d,p)^2,\qquad J(d,m)^2\le d\,4^d.
+\]
+\end{lemma}
+\begin{proof}
+Put $B_p=\binom{2p}{p}$. The identity
+$(p+1)B_{p+1}=2(2p+1)B_p$ gives
+\[
+              (p+1)B_p^2\le16^p\le 4pB_p^2 \quad(p\ge1).
+\]
+Indeed the left inequality starts at $p=0$ and propagates by
+$(2p+1)^2(p+2)\le4(p+1)^3$. The right starts at $p=1$ and propagates
+by $4p(p+1)\le(2p+1)^2$.
+
+At $d=2m$ we have $2J(d,m)=mB_m$, and at $d=2m+1$ we have
+$J(d,m)=mB_m$. Consequently
+\begin{align*}
+ J(d,m)^2 &\le m^2 B_m^2\le m\,16^m\le d\,4^d,\\
+ d\,16^m &\le 4m\cdot4mB_m^2\le 64J(d,m)^2.
+\end{align*}
+At the opposite endpoint $J(d,1)=d-1$ and $16d\le64(d-1)^2$.
+For consecutive positions the ratio of the normalized quantities is
+\[
+ \frac{J(d,p+1)/4^{p+1}}{J(d,p)/4^p}=\frac{d-1-p}{4p}.
+\]
+It decreases with $p$. Thus the normalized sequence is
+nondecreasing up to a maximum and nonincreasing thereafter. Its minimum
+is at an endpoint. This proves the uniform inequality.
+\end{proof}
+
+\paragraph{Two one-step estimates.}
+In a minimizing split let $q$ be the larger size. Symmetry of $J$ and
+positivity give $H(d)\ge J(d,d-q)H(q)$. Lemma~\ref{estimates} gives
+\begin{equation}\label{lowerstep}
+ d^2\cdot 256^{d-q} H(q)^4\le 2^{12}H(d)^4,\qquad d/2\le q<d .
+\end{equation}
+In a balanced split take $q$ to be the size of the child with larger
+$H$ value. Using $H(d)\le 2J(d,m)H(q)$ yields
+\begin{equation}\label{upperstep}
+ H(d)^4\le 16d^2\cdot 16^d H(q)^4,\qquad 1\le q\le (d+1)/2 .
+\end{equation}
+Both statements apply for $d>1$. The second needs no monotonicity
+assumption on $H$.
+
+\newpage
+\section{The squared logarithm}
+For every integer $k\ge0$ we show the two inequalities
+\begin{align}
+ 256^d\cdot 2^{k^2} &\le H(d)^4 2^{12k+512} &&(d\ge 2^k),\label{lower}\\
+ H(d)^4 &\le 256^d\cdot 2^{k^2+12k} &&(1\le d\le 2^k).\label{upper}
+\end{align}
+For~\eqref{lower} at $k=0$, use $H(d)\ge1$ up to $d=64$, since
+$256^{64}=2^{512}$. For larger $d$, apply~\eqref{lowerstep} and induct
+on $d$, using $d^2\ge2^{12}$ to absorb the constant. Now let
+$d\ge2^{k+1}$. In~\eqref{lowerstep} we have $q\ge2^k$ and
+$d^2\ge2^{2k+1}$. The induction hypothesis at $q$ gives
+\[
+ 256^d\cdot 2^{(k+1)^2}
+ \le d^2\cdot 256^{d-q} H(q)^4 2^{12k+512}
+ \le H(d)^4 2^{12(k+1)+512}.
+\]
+The gain $2k+1$ in the exponent explains the square.
+
+For~\eqref{upper}, $d=1$ is immediate. If $1<d\le2^{k+1}$ then the
+child in~\eqref{upperstep} has $q\le2^k$ by integrality. Also
+$16^d\cdot 256^q\le16\cdot256^d$ since $2q\le d+1$. Substitution gives
+\[
+ H(d)^4\le 256^d\cdot 2^{8+2(k+1)+k^2+12k}
+         \le 256^d\cdot 2^{(k+1)^2+12(k+1)}.
+\]
+
+Finally set $k=\lfloor L\rfloor$, where $L=\log_2 d$. Take logarithms
+in~\eqref{lower} at $k$ and in~\eqref{upper} at $k+1$. This gives
+\[
+ k^2-12k-512\le 4\log_2 H(d)-8d\le (k+1)^2+12(k+1).
+\]
+Using $k\le L<k+1$ gives the error bound of Theorem~\ref{main} and
+$E(d)=O(\log d)$. Already~\eqref{lower} at $k=32$ gives $H(d)\ge4^d$
+for $d\ge2^{32}$. For every $0\le u<4$ and fixed $C$ we have
+$C(u/4)^d\to0$, so eventually $C u^d$ leaves cannot suffice.
+
+\paragraph{Scope and credit.}
+The argument concerns fixed directed formula trees. It leaves open
+algorithms with shared intermediate results, weight-dependent branching,
+general space bounds and symmetric TSP. The fixed-complement method
+follows \href{https://snir.cs.illinois.edu/listed/C3.pdf}{Snir
+(ICALP 1980, Sections 2--3)}. The Hamiltonian completion bound appears
+in \href{https://snir.cs.illinois.edu/listed/J7.pdf}{Jerrum and Snir
+(JACM 1982, Section 4.4)}. We make no claim of priority.
+
+\paragraph{Formal statements.}
+In the Lean module \decl{MathProofs.TropicalTSP}, see \decl{TSP.cycle},
+\decl{TSP.path}, \decl{TSP.log_bound}, \decl{TSP.growth} and
+\decl{TSP.no_subfour}. The first two include all nonnegative prices.
+\end{document}
