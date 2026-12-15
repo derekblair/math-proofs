@@ -1,6 +1,6 @@
 # Verification of PR #176
 
-**Draft · PARTIAL.** [Volume.bounded_numbered](lean/MathProofs/PolyspacePoset/BoundedChoice.lean) proves the exact labelled extension count by two algorithms and the attained minimum jump number. The [volume identity](lean/MathProofs/PolyspacePoset/VolumeIdentity.lean), the U and A estimates and the joint choice among all four prices are proved. [Physical.interpreter](lean/MathProofs/PolyspacePoset/PhysicalResult.lean) proves both answers from the matrix in $O^*(2.4889^n)$ moves and polynomial space for a stack interpreter and instruction writer. Generating each local syntax tree counts as one external step. The $O^*(2.47144^n)$ plain-count bound holds for its defined charges. [A fixed generator and the faster evaluator’s storage proof](#remaining-obligations) remain open.
+**Draft · PARTIAL.** [Volume.bounded_numbered](lean/MathProofs/PolyspacePoset/BoundedChoice.lean) proves the exact labelled extension count by two algorithms and the attained minimum jump number. The [volume identity](lean/MathProofs/PolyspacePoset/VolumeIdentity.lean), the U and A estimates and the joint choice among all four prices are proved. [Physical.interpreter](lean/MathProofs/PolyspacePoset/PhysicalResult.lean) proves both answers from the matrix in $O^*(2.4889^n)$ moves and polynomial space for a stack interpreter and instruction writer. The interpreter charges one external step to generate each local tree. [Builder.handled_device](lean/MathProofs/PolyspacePoset/SourceCases.lean) gives a finite device for initialization, all terminals, nonempty scans and singleton splits. The $O^*(2.47144^n)$ plain-count bound holds for its defined charges. [The other request cases and the faster evaluator’s storage proof](#remaining-obligations) remain open.
 
 [Paper](preprints/polyspace-poset-algorithms/paper.pdf) · [Source](preprints/polyspace-poset-algorithms/paper.tex) · [Count and jumps](lean/MathProofs/PolyspacePoset/Histogram.lean) · [Base theorem](lean/MathProofs/PolyspacePoset/Main.lean) · [Audit](lean/PolyspacePosetAudit.lean) · [Reports](research/reports/2026-11-29-polyspace-poset-algorithms/)
 
@@ -210,7 +210,7 @@ t\leq\mathrm{rawRate}(n)(24889/10000)^n,\qquad
 \forall i\leq t,\quad\mathrm{stateBits}(s_i)\leq\mathrm{allBits}(n).
 $$
 
-The rate and space functions have certificates in `Machine.Poly`. The space bound includes both sides of the data head, the control string, unread spool, pending return actions, address counter, prefix tree, output and control phase as applicable to the current state. **The only operation still counted as a single external step is construction of the serialized prefix tree** by `sourceFor n q`. This includes the initial request. Every such argument is legal and has at most `taskBits n (dataLimit n)` bits. Its response has at most `sourceBound n` symbols from an alphabet of size at most 16.
+The rate and space functions have certificates in `Machine.Poly`. The space bound includes both sides of the data head, the control string, unread spool, pending return actions, address counter, prefix tree, output and control phase as applicable to the current state. **In this interpreter theorem the only external step is construction of the serialized prefix tree** by `sourceFor n q`. This includes the initial request. Every such argument is legal and has at most `taskBits n (dataLimit n)` bits. Its response has at most `sourceBound n` symbols from an alphabet of size at most 16.
 
 ### Simulation
 
@@ -233,24 +233,55 @@ For a single device $d$ and polynomial budget $B$, `Generates d B` requires a ru
 * The empty bit list must produce `raw (mainPacket (shape n))`.
 * For a `Request (shape n)` called $r$ with `r.good` and `r.base + stepSize n ≤ dataLimit n`, the bits `(putTask r).reverse` must produce `raw (expand r)`. This characterization follows from `child_packet`. The four tags cover core evaluation, a terminal half, a subset scan and a filter.
 
-On return the dimension must be restored, the input and work stacks empty, and the output equal to the required prefix string. The device never receives the order, data tape or pending program. The linked transition function is independent of $n$. Its bound is $\mathrm{rawRate}(n)(B(n)+2)(24889/10000)^n$ moves and $\mathrm{allBits}(n)+n+d.\mathrm{states}+B(n)(d.\mathrm{width}+5)+1$ bits. The linked theorem is conditional. The finite table and its cost proof are missing.
+On return the dimension must be restored, the input and work stacks empty, and the output equal to the required prefix string. The device never receives the order, data tape or pending program. The linked transition function is independent of $n$. Its bound is $\mathrm{rawRate}(n)(B(n)+2)(24889/10000)^n$ moves and $\mathrm{allBits}(n)+n+d.\mathrm{states}+B(n)(d.\mathrm{width}+5)+1$ bits. The linked theorem remains conditional on a device covering every request.
+
+## Fixed generation and restoring division
+
+The ninth successor starts from `6454b8233239cd3d5b439a409c3f883a46b010d3`, which already included master through `c5a43f5eb8d5938b1d2893577501b0b5cf8fdb25`. The 46 additional modules use `PolyspacePoset.Store.Physical.Builder` and its `Division` namespace.
+
+### Fixed generation for part of the request domain
+
+[Builder.handled_device](lean/MathProofs/PolyspacePoset/SourceCases.lean) gives **one fixed finite device** and one polynomial bound valid simultaneously for the following inputs. Its conclusion is `Produces`, which includes halting, exact output, restored dimension and empty input and work stacks.
+
+| Input | Covered by the device |
+| --- | --- |
+| Empty input | All dimensions, including zero. The entire bin and readout tree is generated. |
+| Core | Positive recursion depth and exactly one point in the first list. |
+| Terminal | Both orientations and every domain, including empty domains. |
+| Scan | Both kinds when at least one point is pending. |
+| Filter | None yet. |
+
+[StackProgram](lean/MathProofs/PolyspacePoset/StackProgram.lean) defines programs of edits, conditionals and loops. Each edit and each test reads at most one named stack top. [StackLink](lean/MathProofs/PolyspacePoset/StackLink.lean) assigns instruction labels and loop continuations. [StackMachine](lean/MathProofs/PolyspacePoset/StackMachine.lean) restricts observation and updates to the fixed width of the program. [Runs.compile](lean/MathProofs/PolyspacePoset/StackCompiler.lean) preserves transition bounds in every installed context. The finite table depends on the program alone.
+
+* [StackFields](lean/MathProofs/PolyspacePoset/StackFields.lean) and [StackTags](lean/MathProofs/PolyspacePoset/StackTags.lean) copy self-delimiting fields without disturbing the unread suffix. [StackInspect](lean/MathProofs/PolyspacePoset/StackInspect.lean) restores that prefix after inspection. [StackScan](lean/MathProofs/PolyspacePoset/StackScan.lean) prints two children, moving a label across the length of the selected list for the second. [StackRepeat](lean/MathProofs/PolyspacePoset/StackRepeat.lean) and [StackTerminal](lean/MathProofs/PolyspacePoset/StackTerminal.lean) handle singletons, nonempty terminal domains and empty left halves. [covered_device](lean/MathProofs/PolyspacePoset/StackGenerator.lean) bounds these rewrites by $58L+75$ transitions on $L$ input bits, including loading, dispatch and cleanup.
+* [UnaryScope](lean/MathProofs/PolyspacePoset/UnaryScope.lean) specifies arithmetic and printing with a fixed set of live registers. [UnaryProduct](lean/MathProofs/PolyspacePoset/UnaryProduct.lean), [UnaryLoop](lean/MathProofs/PolyspacePoset/UnaryLoop.lean) and [UnaryShift](lean/MathProofs/PolyspacePoset/UnaryShift.lean) give closures under multiplication, bounded concatenation and variable shifts. These use unary values bounded by polynomials. [PrintColumns](lean/MathProofs/PolyspacePoset/PrintColumns.lean) derives the carry addresses in the shrinking adder. [PrintAdder](lean/MathProofs/PolyspacePoset/PrintAdder.lean) and [PrintReadout](lean/MathProofs/PolyspacePoset/PrintReadout.lean) emit both the forward computations and the reverse transfers. [PrintRoot](lean/MathProofs/PolyspacePoset/PrintRoot.lean) combines the readout with the initial bins and all numbered labels.
+* [ReadScores](lean/MathProofs/PolyspacePoset/ReadScores.lean) parses the bin, score and base of a right terminal with an empty domain. The endpoint field can be skipped since the other endpoint is absent. [PrintPay](lean/MathProofs/PolyspacePoset/PrintPay.lean) prints both possible indicator words and the branch. [TerminalProgram](lean/MathProofs/PolyspacePoset/TerminalProgram.lean) erases the parsed values on return.
+
+### Exact division on loaded operands
+
+[Division.device_divides](lean/MathProofs/PolyspacePoset/DivideDevice.lean) implements restoring division with one fixed transition table. The $k$-bit dividend starts most significant bit first. The positive divisor fits in $d$ bits and is loaded with a high zero. The other stacks hold the remainder, quotient, saved divisor and trial difference. The dimension stack temporarily holds the old candidate and is restored each column. [DivideBorrow](lean/MathProofs/PolyspacePoset/DivideBorrow.lean) computes each difference bit and borrow, [DivideRestore](lean/MathProofs/PolyspacePoset/DivideRestore.lean) restores the divisor and chosen remainder, and [DivideRun](lean/MathProofs/PolyspacePoset/DivideRun.lean) composes columns from high to low.
+
+The bound is $T=k(10d+16)+1$ transitions and at most $s+6(k+d+1)+11T$ bits at every transition, with $s$ the fixed number of control states. [Division.recover_loaded](lean/MathProofs/PolyspacePoset/DivideRecovery.lean) takes both widths equal to `precision n` and the outputs of `scaleWords` applied to the residue traversal. The final quotient bits decode to the extension count and the remainder is zero. This is a theorem from loaded operands. Construction of the scaled words and their transfer into this configuration still require a joint physical proof.
 
 ## Remaining obligations
 
-1. **Uniform bit complexity for both answers at base 2.4889.** Exhibit a device and budget satisfying [Generates](lean/MathProofs/PolyspacePoset/SourceDevice.lean) or give an equivalent uniform physical implementation. This requires construction of the initial bin and readout tree and the local programs for all four request types, including decoding fields, enumerating keys and lists, calculating offsets and literals, and generating board and arithmetic syntax. Small output size alone cannot prove a polynomial construction time. The interpreter, moving data head, handling of skipped code, temporary stacks, instruction writer and the reduction from generator time to total bit time and space are now covered.
-2. **Faster plain counter at base 2.47144.** Connect matching, residual lists, parameter extraction, price selection and decomposition to the chosen traversal on one store. Implement the endpoint and gate operations, prefix tests and degree calculation. Prove physical bounds on the weighted interval scans, word joins, signed stream stack and scaling through the zero-remainder division. The A route needs the corresponding program tied to the A price. The existing proofs give modular correctness and separate charges. The jump program already counts at the slower base independently of this route.
+1. **Uniform bit complexity for both answers at base 2.4889.** [Builder.uniform_of_needed](lean/MathProofs/PolyspacePoset/SourceCases.lean) reduces the bound to a single `Prog` with a polynomial budget satisfying `Needed`. At entry the request is in forward order on work stack zero, the dimension is intact and the other stacks are empty. It must leave exactly `raw (expand r)` on the output with the original dimension and all other stacks empty. The missing cases in [expand](lean/MathProofs/PolyspacePoset/Resume.lean) are
+   * **Core** at depth zero for any domain, or at positive depth for empty domains or at least two points. This includes the base board, zero initialization and inner scan construction.
+   * **Scan** with an empty pending list, for both kinds of candidate probe.
+   * **Pick** for every filter. A nonempty list requires generating the predicate and both successor requests. Exhaustion requires singleton, fork or terminal reduction code, including key enumeration and board arithmetic.
+2. **Faster plain counter at base 2.47144.** Connect matching, residual lists, parameter extraction, price selection and decomposition to the chosen traversal on one store. Implement the endpoint and gate operations, prefix tests and degree calculation. Prove physical bounds on the weighted interval scans, word joins, signed stream stack, scaling and transfer of both operands to the verified divider. The A route needs the corresponding program tied to the A price. The existing proofs give modular correctness and separate charges. The jump program already counts at the slower base independently of this route.
 
 ## Fresh verification
 
-The verified code, audit and paper are at `40d4bf3151d294417f7e09405aaa2edd42d08a19`. The exclusive lock was `/tmp/math-lean-build.lock`. The checks used 471,835,631,616 bytes free against the 100 GB floor, elan Lean 4.35.0 and the repository pin. The nine package heads matched the manifest, including Mathlib `56a005855ea17e0b0958f73ec801ae140b0a1679`. Imports used only the new output directory and the pinned package libraries. The build covered this PR's Lean inputs. The unrelated repository-wide library was outside the check.
+The verified code, audit and paper are at `fc1b9ba3ad44b895651d7057c53ce2fd2c94f9f6`. The exclusive lock was `/tmp/math-lean-build.lock`. The checks used 471,599,394,816 bytes free against the 100 GB floor, elan Lean 4.35.0 and the repository pin. The nine package heads matched the manifest, including Mathlib `56a005855ea17e0b0958f73ec801ae140b0a1679`. Imports used only the new output directory and the pinned package libraries. The build covered this PR's Lean inputs. The unrelated repository-wide library was outside the check.
 
 | Inputs | Modules | Unique declarations | Theorem entries | Named theorems |
 | --- | ---: | ---: | ---: | ---: |
-| Main development | 222 | 7,657 | 4,715 | 1,451 |
+| Main development | 268 | 8,728 | 5,322 | 1,673 |
 | Earlier standalone companions | 6 | 81 | 47 | 22 |
-| Total | 228 | 7,738 | 4,762 | 1,473 |
+| Total | 274 | 8,809 | 5,369 | 1,695 |
 
-All 228 modules passed fresh compilation with warnings as errors and one-thread kernel replay. Their compiled files matched the separately built development or companion files byte for byte. The [main audit](lean/PolyspacePosetAudit.lean) counts each declaration once by its owning module. There were 7,664 stored entries in the 222 main modules, including seven repeated generated entries. The two audits collected dependencies for all declarations, including generated and private ones. The axiom union is exactly `propext`, `Classical.choice`, `Quot.sound`. There were zero other axioms and zero occurrences of `sorry`, `admit` or `native_decide` in the Lean inputs or audit. Of the 1,438 public main theorems checked with `#print axioms`, 887 used all three, 263 used only `propext` and `Quot.sound`, 236 used only `propext` and 52 had no axioms. The respective numbers for the 22 named companion theorems were 14, four, one and three.
+All 274 modules passed fresh compilation with warnings as errors and one-thread kernel replay. Their compiled files matched the separately built development or companion files byte for byte. The [main audit](lean/PolyspacePosetAudit.lean) counts each declaration once by its owning module. There were 8,747 stored entries in the 268 main modules, including 19 repeated generated entries. The two audits collected dependencies for all declarations, including generated and private ones. The axiom union is exactly `propext`, `Classical.choice`, `Quot.sound`. There were zero other axioms and zero occurrences of `sorry`, `admit` or `native_decide` in the Lean inputs or audit. Of the 1,660 public main theorems checked with `#print axioms`, 994 used all three, 347 used only `propext` and `Quot.sound`, 255 used only `propext`, six used only `Quot.sound` and 58 had no axioms. The respective numbers for the 22 named companion theorems were 14, four, one, zero and three.
 
 **Reproduction.** In `lean/`, create an empty output directory with subdirectory `MathProofs/PolyspacePoset/` and put its root first on `LEAN_PATH`, followed only by the pinned package libraries. Compile the following module stems in order using `lean -DwarningAsError=true -o`, preserving the module paths. Run `lean -DwarningAsError=true PolyspacePosetAudit.lean` and `LEAN_NUM_THREADS=1 leanchecker -v MathProofs.PolyspacePoset` in the same environment. Compile the standalone companions separately, then replay their six module names and run the audit below.
 
@@ -289,7 +320,93 @@ PhysicalBounds PhysicalData PhysicalExecution WriterMachine WriterSteps
 WriteAddress WriteTree WritePacket BoundedRun WriterState WriterFlight
 IntegratedRun ZeroTail BareInput SourceDevice DeviceRun DeviceLink
 AnswerBits PhysicalResult
+StackProgram StackLink StackMachine StackCompiler StackTray StackRoute
+StackFields StackTags StackDelay StackSend StackScan StackRepeat StackTerminal
+StackInspect StackSelect StackDispatch StackGenerator UnaryLayout UnaryMove
+UnaryCopy UnaryScope UnaryArithmetic UnaryProduct UnaryPrint UnaryLoop
+UnaryHalf UnaryShift PrintGates PrintWords PrintNonzero PrintColumns
+PrintAdder PrintReadout PrintPass PrintRoot PrintPay ReadScores
+TerminalProgram SourceCases DivideStacks DivideBorrow DivideRestore
+DivideColumn DivideRun DivideDevice DivideRecovery
 ~~~
+
+**Ninth successor execution checks.** The structural dispatcher with empty fallback programs had 302 control states and six work stacks. Its eight runs halted after 202, 386, 187, 567, 258, 250, 256 and 280 transitions. Every output matched the expansion, the dimension was restored and all input and work stacks were empty. A compiled shift program passed all 33 inputs from 0 to 32. The initial source decompositions matched the reference trees at dimensions 0, 1 and 2. The latter check compares source expressions. The arbitrary-dimension initialization program is proved existentially in Lean.
+
+The divider had 38 states and six work stacks. Its transition table passed every pair of a four-bit dividend and a positive four-bit divisor (240 cases), a zero-width dividend and two unequal-width pairs. Each check compared the entire final work bank with the expected encoding and checked the space bound at every transition.
+
+<details>
+<summary>Run the finite-table checks with <code>lean -s 131072 -DwarningAsError=true</code>.</summary>
+
+~~~lean
+import MathProofs.PolyspacePoset.DivideRecovery
+import MathProofs.PolyspacePoset.SourceCases
+open PolyspacePoset PolyspacePoset.Store PolyspacePoset.Store.Physical
+  PolyspacePoset.Store.Physical.Builder
+
+def checkDevice (d : Device) (n fuel : ℕ) (q : Strip) (out : Source) : Option ℕ :=
+  let rec go (i t : ℕ) (e : Engine d) :=
+    if (command e).isNone then
+      if e.dim == dimension n && e.input.isEmpty && e.out == out &&
+          (List.finRange d.width).all (fun j => (e.work j).isEmpty) then some t else none
+    else match i with
+    | 0 => none
+    | j+1 => go j (t+1) (engineStep e)
+  go fuel 0 (engineStart d (dimension n) q)
+
+def point3 (i : Fin 3) : Machine.Point (shape 3) := ⟨i⟩
+
+def trials : List (Request (shape 3)) :=
+  let x := point3 0
+  let y := point3 2
+  let l := [x,y]
+  [.core true 1 [x] [] 9, .core false 3 [y] l 17,
+   .scan (.outer 0) [x] [] 9, .scan (.inner true 3 l [x]) [x,y] [y] 19,
+   .terminal (.left 2 l) [] 10, .terminal (.left 0 []) l 9,
+   .terminal (.right 2 (some y) 1) [x] 9, .terminal (.right 1 none 0) [x,y] 11]
+
+#eval (partialDevice.states,partialDevice.width)
+#eval trials.map fun r => checkDevice partialDevice 3 (58*(putTask r).length+75)
+  (putTask r).reverse (raw (expand r))
+
+def shiftTest (n : ℕ) : Bool :=
+  let prog := Prog.seq (duplicate 0 1) (.seq (actAt 2 .up)
+    (.seq (shiftLoop 1) (.loop (positive 1) (.seq (actAt 1 .down) (mark .empty)))))
+  (checkDevice (device prog) n (30*n+15) [] (List.replicate (n/2) .empty)).isSome
+
+#eval (List.range 33).all shiftTest
+
+def rootCheck (n : ℕ) :=
+  let a := n*n
+  let b := outBase n
+  let u := initialBins n
+  let sums := List.replicate (n+1) Mark.seq ++ rawCode (putBits b (Serial.binary (Machine.digits n) 0))
+    ++ backs (n+1) (sumItem n a b)
+  let first := pieces (n+1) (firstItem n a (b+Machine.digits n)) ++
+    rawCode (putBits (b+Machine.digits n) (resultBits n 0))
+  sourceFor n [] == pairSource u (pairSource sums first)
+
+#eval (List.range 3).map rootCheck
+
+open PolyspacePoset.Store.Physical.Builder.Division
+
+def divisionCheck (k d x y : ℕ) : Bool :=
+  let rec go (f : ℕ) (z : Engine divider) : Bool :=
+    if engineBits z > Division.space d k then false else
+    if (command z).isNone then
+      let result := endAt d y k (x/y) (x%y)
+      z.dim.isEmpty && z.input.isEmpty && z.out.isEmpty &&
+        (List.finRange divider.width).all (fun j => z.work j == result.work j)
+    else match f with
+    | 0 => false
+    | i+1 => go i (engineStep z)
+  go (Division.time d k) (beginAt d y k x)
+
+#eval (divider.states,divider.width)
+#eval (List.range 16).all fun x => (List.range 15).all fun j => divisionCheck 4 4 x (j+1)
+#eval [divisionCheck 0 1 0 1, divisionCheck 8 3 253 5, divisionCheck 5 8 17 233]
+~~~
+
+</details>
 
 **Eighth successor execution checks.** With only the matrix as the initial data, the empty order halted in 7,104 moves with four prefix-tree requests, a maximum of 8,348 interpreter and writer bits, and eight data bits at halt. The answer was one extension and zero jumps. Nested branches with a shared successor agreed with the reference store on all sixteen four-bit inputs. Placing a request in either unchosen arm caused zero calls and both runs wrote beyond the original data extent correctly. A separate test with three labels built one block of each request type and checked the entire reversed spool, pending suffix, data bits and empty argument stack. All four passed. These tests exercise the interpreter with the specified external producer.
 
@@ -462,12 +579,12 @@ For each of the 408 orders through five labels, enumerate every choice of a core
 
 **Earlier finite comparisons.** Direct permutation enumeration and the earlier bank-based Lean evaluator agreed on all 408 transitively closed orders with labels in topological order through size five, including zero. The comparisons covered all 2,379 histogram entries, all minima and counts, totalling 6,390 extensions. Each vertex was encoded by its principal ideal and the input list was reversed. A separate test used chain cores with optional labels whose predecessor sets were arbitrary chain prefixes. For $(q,|A|)=(0,3),(1,3),(2,2),(3,2)$, all prefix assignments, tags and degrees gave 77 tagged instances and 258 degree rows. For each row the score assigned a distinct radix-$4096$ digit to every combination of selection, terminal tag, first token, last token and bump count. At most $5!$ words contribute to any row, so no carry can hide a discrepancy. All rows matched direct enumeration. The fixtures and drivers were independently written for this check. No fetched scripts or hooks ran.
 
-**Paper.** Two separate untrusted Tectonic builds with the cached bundle and fixed timestamp gave byte-identical six-page PDFs matching the committed file. Page 6 distinguishes the interpreter and writer bounds from the cost of generating local syntax trees. It was checked after rendering. [Build instructions](preprints/polyspace-poset-algorithms/README.md)
+**Paper.** Two separate untrusted Tectonic builds with the cached bundle and fixed timestamp gave byte-identical six-page PDFs matching the committed file. Page 6 states the coverage of the finite generator and the loaded-operand boundary for exact division. It was checked after rendering. [Build instructions](preprints/polyspace-poset-algorithms/README.md)
 
 | File | SHA-256 |
 | --- | --- |
-| `paper.tex` | `db133b6c746dbc3225163f9efb9e3e8dd286e013ff4c1861ddeaeafaef2ac359` |
-| `paper.pdf` | `25e28dc3d21df5a259f3a8ac6b4fec3f48c0f6940ac2f554e0dad1b98ce05e97` |
+| `paper.tex` | `48395e3818cf6b6a7ddb9b22e92cae5af6c68ba3152d59f73451fe4f3f8d3be5` |
+| `paper.pdf` | `e838b39f8c7576dbdd6c428e14f267a6a9029aa78930e18fb18a95a8bad89c04` |
 
 ## Earlier standalone certificates
 
