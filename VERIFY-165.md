@@ -1,16 +1,75 @@
 # PR #165 verification
 
-**PARTIAL.** The paper gives a computer-assisted proof of the pencil exclusion for the Tomar arc. In Lean, `TomarPencil.exclude_pencil` still takes `Complete A` and `A.LineCap`. Neither argument has been proved for arbitrary inputs. The strongest pencil application in this pass is
+**PARTIAL · 15 December 2026.** The simultaneous grid census is proved. The general rejection of parallel spread designs remains open. The [paper](preprints/tomar-pencil/paper.pdf) proves the corollary using [Tomar, Theorem A](https://hexagonmath.org/pdf/2611.00389v1). Lean proves Theorem 1 and gives a conditional corollary. Keep this PR in draft.
+
+## Fourth formalization pass
+
+Resumed from `8f26e8b21b2a8677538f0c545cea9140d0aae9d5`. Integrated master through #174 (`795e6ef3`) in `4ecb0d4fe` and through #175 (`c6deddc7`) in `8b466d346`. Against this master, the shared index and import file contain only additions for #165. No other paper or proof family was changed by the #165 work.
+
+### What closes
+
+The [grid application](lean/MathProofs/TomarPencil/GridCoverage.lean) now supplies
 
 ```lean
-theorem exclude_of_labels [DecidableEq L] (boards : LabelCensus P L Projections.book)
-    (arrays : ParallelCases P L) : IsEmpty (Pencil A)
+theorem label_census : LabelCensus P L Projections.book
+theorem complete : Complete A
+theorem Pencil.concentrated (D : Pencil A) : D.Concentrated
 ```
 
-* **Grid coverage remains open at the simultaneous labeling step.** Lean reduces eight types to four, enumerates layouts for each packet, checks the 1,288 numerical projection tables and rejects the 322 entries. `eight_of_labels` and `complete_of_labels` still require matching each surviving board to the same chart across all directions, including its admissible single rows. No inclusion of whole mask lists is assumed by `LabelCensus`. An independent calculation from the four types matches the expanded catalog exactly, outside Lean.
-* **The remaining spread searches are open.** `triplets_of_squares` gives `TripletsRejected` from `SquareCases`, with nine Latin squares and a rigidity condition. For the pencil, `ParallelCases` only needs the designs with a common direction for twelve marked triples. The geometry proves that restriction. Proving rejection of these designs would suffice for the concentrated pencil case. The general line bound is stronger. The paper still uses [Tomar, Theorem A and Section 7](https://hexagonmath.org/pdf/2611.00389v1). The 1,855 SAT exclusions in Theorem 7.6 have not been replayed here.
+The inherited branch had the four certificate families and an unverified final assembly. The first fresh pass reached all four families and exposed a mismatch between the numerical codes in `Tiles.remaining` and the four names `Family0.code` through `Family3.code` in `named`. Unfolding those names in the membership simplification fixes the proof. No profile, chart or row table was changed.
 
-The assertion for pencils with no full block needs only grid coverage. The corollary about the arc from a subplane and its free points uses both parts. The proof does not address other intersection profiles or existence of an order-twelve plane.
+Each board gets a common numbering and each packet a labeled panel. The endpoint masks join the panels. The bridge and route certificates transport the three grids together to a chart. `Board.Naming.fitsAll` uses a single key for pairs across the four singleton directions. The six atlas batches contain 56, 56, 56, 56, 56 and 42 charts. `Atlas.verified`, the four `covered` theorems, `Projections.verified` and `Catalog.verified` give all the inclusions and the final incompatibility. See the [theorem map](lean/docs/tomar-pencil.md) and pages 14–15.
+
+A separate calculation read the Lean tables as data. It reconstructed the 102, 432 and 414 layouts, the quota test and all twelve local panel sets. It checked the bridge and route changes of coordinates, slot labels and admissible rows. It matched 1,288 tables with 189,284 rows. These checks supply independent evidence. Lean uses the certificates in its own source.
+
+| Profile | Panel counts by packet | Compatible mask triples | Representative products | Routes | Panel triples |
+|---|---|---:|---:|---:|---:|
+| 0 | 16, 16, 16 | 8 | 1 | 8 | 64 |
+| 1 | 88, 8, 44 | 4 | 1 | 8 | 32 |
+| 2 | 400, 24, 312 | 24 | 6 | 88 | 352 |
+| 3 | 976, 976, 976 | 944 | 42 | 1,248 | 27,648 |
+| Total | | 980 | 50 | 1,352 | 28,096 |
+
+### Exact remaining hypothesis
+
+The two original interfaces retain their parameters. `exclude_pencil complete` now needs only `A.LineCap`. `exclude_of_labels label_census` needs only [`ParallelCases P L`](lean/MathProofs/TomarPencil/TripletCases.lean). The latter asks for a pivot making `S.search` empty on **every** regular skeleton with the three subarrays, nine Latin squares and common direction. The unrestricted line bound is stronger. The sharpest application here is
+
+```lean
+theorem exclude_of_packing (h : PackingCases P L) : IsEmpty (Pencil A)
+```
+
+The exact outstanding sufficient condition is [`PackingCases`](lean/MathProofs/TomarPencil/CommonBlock.lean), with all quantifiers shown below.
+
+```lean
+def PackingCases (P L : Type*) [DecidableEq P] [DecidableEq L] : Prop :=
+  ∀ T : TD P L, ∀ S : T.Skeleton, S.Regular → ∀ U D,
+    T.Pieces S.extra U D → T.Squares S.extra U D → ∀ o ∈ S.axisPts,
+      (∀ Y ∈ D, ∀ V ∈ S.cols, S.Straight Y V o) →
+      (∀ Q : S.Selection U D o, Q.Matching ∧ Q.BalancedTargets) →
+      ExactCover.Divisible S.pool S.targets → ∀ F, S.Packing U D o F →
+      ∃ pivot, S.afterNine F pivot = ∅
+```
+
+* Pages 16–17 give the restrictions. Two rows in an off-diagonal square force the common marked block and exactly two rows in each cyclic rotation. The internal target graph must be a matching, and its size agrees across the three rotations. In any successful cover the spreads using this block form one family of exactly nine. The lower bound counts 54 distinct transversal rows. The upper bound uses nine possible blocks in any fixed side column and forbids reuse of a pair.
+* [`afterNine`](lean/MathProofs/TomarPencil/ResidualCover.lean) removes **all** pairs in the nine completed candidates. The 99-step search uses the original pool and requires each selected pair set to lie wholly in the remaining targets. From a hypothetical success of the full search, `unpack` extracts compatible spreads and `afterNine_nonempty` proves success for any residual pivot policy for the extracted nine. The open condition requires an empty search for some pivot for each admissible choice of nine. `parallel_of_packing` proves sufficiency.
+* [`ExactCover.divisible`](lean/MathProofs/TomarPencil/PairDivisibility.lean) proves a general necessary test on intersections with a set of targets. `TD.Skeleton.reject_nine` handles nine rows with 72 mutual ordered targets when each candidate contributes zero or 30. Pages 18–19 give a regular parallel example with a valid nine-spread family that fails this test. The new [independent example checker](preprints/tomar-pencil/verification/packing.py) verifies 36 subarrays, 405 distinct unordered pairs in the nine spreads and all 81 incident targets. Its enumeration of 314,928 choices gives 972 candidates with witness intersection sizes 0, 1 and 6 occurring 384, 576 and 12 times. This numerical example is outside Lean.
+
+The [family checker](preprints/tomar-pencil/verification/affine_family.py) proves Proposition 2 on page 20 by a separate computation. Holding the four affine columns and directions of page 18 fixed, it enumerates 648 transversals and all 63,666 partitions into nine transversals. Of these, 51,840 lack a candidate for a pair of affine blocks, 11,664 for an affine block and a row, and 144 for two rows, in that order of testing. The other 18 have nine-row divisibility witnesses. A second calculation chose one affine line per column and direction first, then covered the remaining 24 points by transversal rows. Its set of 7,776 possible spreads before imposing the fifth column agreed exactly with the coordinate enumeration. It also reproduced the 648 transversals. No symmetry quotient is needed for this check.
+
+There is no proof here that every remaining design fails the residual search. The classification and the 1,855 SAT exclusions used by Tomar in Section 7 have not been formalized. The theorem does not address other intersection profiles or the existence of a plane of order twelve.
+
+### Verification on bakkie
+
+* The checked Lean commit is `35fdb09c73405f866a6485ba961a977ebe9bdb15`. The toolchain is Lean 4.35.0 (`eb6cafb7290e8bd5f2937522d8d804f58f02bafc`) via elan. The nine dependency revisions match the manifest, including Mathlib `56a005855ea17e0b0958f73ec801ae140b0a1679`. The manifest SHA-256 is `9957e236de957d7118a8a018622500ae3d787ddf94ef90691c0cb79baa843350`.
+* The final fresh build used a git archive of the family sources, the audit and the toolchain and Lake files. It started with an empty family output path. `LEAN_PATH` supplied only that path and the pinned dependencies. The build held exclusive locks on `/tmp/math-lean-build.lock` and the shared repository build lock. It started with 1,646,845,272,064 bytes free and checked for at least 100 GiB before every module. No fetched scripts or hooks ran.
+* Compiled each source in import order with `lean --trust=0 -s 65536 -DwarningAsError=true -R . -o <output> <source>`. All 135 proof modules and the family entry point passed with empty logs. This covers the Tomar pencil family. All 136 archived Lean files and the separate audit matched the checked-out sources byte for byte. The scoped source scan found no `sorry`, `admit`, `native_decide`, `axiom` or `unsafe`.
+* [TomarPencilAudit.lean](lean/TomarPencilAudit.lean) checks types, prints 21 dependency lists and calls `Lean.collectAxioms` for every family declaration, including private declarations. The two audits had identical output. The 136 module names matched the complete source list. Of 3,399 declarations, 2,105 are theorems and 1,294 are other constants. The union consists of `propext`, `Classical.choice` and `Quot.sound`. There are zero nonstandard axioms. Each of `label_census`, `complete`, `Pencil.concentrated`, `exclude_pencil`, `exclude_of_labels`, `parallel_of_packing` and `exclude_of_packing` uses exactly these three. The explicit remaining spread premise is visible in the type checks.
+* The paper and example checkers are at `2811e4326ba6aaf37a9c5208561d163e03efeefe`. The PDF has 20 pages and 16 embedded fonts. Two separate builds with Tectonic 0.17.0, the cached LaTeX bundle and `SOURCE_DATE_EPOCH=1797336000` were byte-identical. Neither TeX log reported overfull boxes or missing characters. [Reproduction details](preprints/tomar-pencil/README.md#reproduce-the-pdf).
+  * PDF SHA-256 `d61a806e1ad2ddb665f6f79e95ad1673be747bcb7e1ce087e8303a4882bfeba0`
+  * TeX SHA-256 `9498d1020707905731d5353c43559232abb1451cc55463a4be395b166a7ad3a6`
+* The diff for this pass is whitespace-clean. The full PR comparison with master also includes 196 pre-existing whitespace findings in 55 historical research files. Every affected file is byte-identical to the resumed branch. Those records were left untouched.
+
+The earlier verification records below describe their respective commits.
 
 ## Third formalization pass on 15 December 2026
 
