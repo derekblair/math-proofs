@@ -123,6 +123,6 @@ theorem layouts_mem {d p : Finset ℕ} {h : ℕ}
       List.toFinset_card_of_nodup (nd.filter (fun x => x.testBit i.val)),
       List.toFinset_filter,z] using bound i
   refine ⟨_,List.mem_flatMap.mpr ⟨r,u,List.mem_filterMap.mpr ⟨q,v,?_⟩⟩,z⟩
-  simp only [c,if_true]
+  simp only [c,ite_true]
 
 end TomarPencil.Tiles

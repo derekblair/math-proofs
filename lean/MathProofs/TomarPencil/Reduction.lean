@@ -1,6 +1,8 @@
 import MathProofs.TomarPencil.Catalog
 import MathProofs.TomarPencil.FourTypes
-import MathProofs.TomarPencil.AlignedTriplet
+import MathProofs.TomarPencil.Placement
+import MathProofs.TomarPencil.Projections
+import MathProofs.TomarPencil.TripletCases
 
 /-! The exact interface between the finite computation, the incidence proof,
 and Tomar's external theorem. -/
@@ -66,5 +68,19 @@ theorem exclude_of_searches [DecidableEq L] (boards : EightCensus P L Catalog.en
 theorem exclude_of_alignment [DecidableEq L] (boards : FourCensus P L Catalog.entries)
     (arrays : AlignedRejected P L) : IsEmpty (Pencil A) :=
   ⟨fun D => D.no_concentration arrays (concentrated_of_complete (complete_of_four boards) D)⟩
+
+/-- Reduce grid coverage to the simultaneous labeling and matching
+of single rows. The numerical search certificates are checked in Lean. -/
+theorem eight_of_labels [DecidableEq L] (h : LabelCensus P L Projections.book) :
+    EightCensus P L Catalog.entries :=
+  eight_of_four (four_of_rows Projections.verified (rows_of_labels h))
+
+theorem complete_of_labels [DecidableEq L] (h : LabelCensus P L Projections.book) :
+    Complete A := complete_of_eight (eight_of_labels h)
+
+theorem exclude_of_labels [DecidableEq L] (boards : LabelCensus P L Projections.book)
+    (arrays : ParallelCases P L) : IsEmpty (Pencil A) :=
+  exclude_of_alignment (four_of_rows Projections.verified (rows_of_labels boards))
+    (aligned_of_parallel arrays)
 
 end TomarPencil

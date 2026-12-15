@@ -9,6 +9,7 @@ variable {B : Board P L} {T : Test}
 
 namespace Board.Frame
 variable (F : B.Frame T)
+include F
 
 theorem exclude_cycle (h : T.codes ∈ cycles) : False := by
   obtain ⟨a,_,k⟩ := cycle_read _ h
@@ -39,9 +40,9 @@ theorem exclude_cycle (h : T.codes ∈ cycles) : False := by
   obtain ⟨d,f,g⟩ := F.diff
   have p := F.h.single_contact d f g hx hz nd.1.2 ex.2.1 ez.2.1
     (fun u k => (eq u k).2.1) (fun u k => (eq u k).2.2)
-  have q := F.h.single_contact g d.symm f.symm hy hx nd.1.1.symm ey.2.2.1 ex.2.2.1
+  have q := F.h.single_contact g d.symm f.symm hy hx (Ne.symm nd.1.1) ey.2.2.1 ex.2.2.1
     (fun u k => (eq u k).2.2) (fun u k => (eq u k).1)
-  have r := F.h.single_contact f.symm g.symm d hz hy nd.2.1.symm ez.2.2.2 ey.2.2.2
+  have r := F.h.single_contact f.symm g.symm d hz hy (Ne.symm nd.2.1) ez.2.2.2 ey.2.2.2
     (fun u k => (eq u k).1) (fun u k => (eq u k).2.1)
   have n (i) := F.apart_idx (p := i) nd.2.1 (ey.1.trans ez.1.symm)
   have u := p.resolve_right (n _)

@@ -41,7 +41,7 @@ theorem Axis.straight (F : Axis A) {o : P} (h : o ∈ A.block F.line)
   have xv := A.mem_block.mpr (show x ∈ A.pts l ∧ x ∈ A.K from ⟨j,c.sub w⟩)
   have ov := A.mem_block.mpr (show o ∈ A.pts l ∧ o ∈ A.K from ⟨k,c.sub i⟩)
   have line : l ∈ F.extension.toSkeleton.bundle (F.part Z) o :=
-    mem_filter.mpr ⟨hl,fun e => s (e ▸ xv),ov,x,mem_inter.mpr ⟨xv,v⟩⟩
+    mem_filter.mpr ⟨hl,fun e => s (show x ∈ A.block F.line by rw [← show l = F.line from e]; exact xv),ov,x,mem_inter.mpr ⟨xv,v⟩⟩
   refine ⟨h,l,line,(TD.Skeleton.full_iff (S := F.extension.toSkeleton)
     (F.subarray c n) (mem_erase.mpr ⟨nu,u⟩) h line).mpr ?_⟩
   intro a ha

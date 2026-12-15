@@ -86,7 +86,7 @@ theorem Sieved.view (h : B.Sieved) (hx : x ∈ B.Z) (z : B.deficit p x = 0) :
 def Together (B : Board P L) (p : Fin 3) (x y : P) :=
   ∃ l ∈ B.grid p, x ∈ B.ends l ∧ y ∈ B.ends l
 
-omit [DecidableEq L] in
+omit [DecidableEq P] [DecidableEq L] in
 theorem Together.swap (h : B.Together p x y) : B.Together p y x := by
   obtain ⟨l,t,a,b⟩ := h
   exact ⟨l,t,b,a⟩
@@ -104,6 +104,7 @@ theorem Together.unique (h : B.Valid) (n : x ≠ y) {q} (a : B.Together p x y)
 namespace View
 variable (V : B.View p x) {a b : Edge} {z : P}
 
+omit [DecidableEq P] in
 theorem mem (i) : V.cell i ∈ B.grid p := by rw [V.grid]; exact mem_image_of_mem _ (mem_univ i)
 
 def Shows (V : B.View p x) (y : P) (a : Edge) :=

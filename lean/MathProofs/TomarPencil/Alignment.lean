@@ -9,7 +9,7 @@ variable {P L : Type*} [DecidableEq P] [DecidableEq L] {T : TD P L}
 variable {S : T.Skeleton} {U V W X Y : Finset P} {a b c d : P}
 
 theorem same_remainder {α : Type*} [DecidableEq α] {r s t u : α}
-    (eq : ({r,s} : Finset α) = {t,u}) (n : t ≠ u) :
+    (eq : ({r,s} : Finset α) = {t,u}) (_n : t ≠ u) :
     (r = t ∧ s = u) ∨ (r = u ∧ s = t) := by
   have i : r ∈ ({t,u} : Finset α) := by rw [← eq]; simp
   have j : s ∈ ({t,u} : Finset α) := by rw [← eq]; simp
@@ -71,8 +71,8 @@ theorem Live.common (h : S.Live) (A : T.Subarray S.extra Y) (Q : S.Quad U V W X)
   have z₁ := Straight.mod_three (show S.Straight Y U a from ⟨ha,l,hl,p⟩) A Q.u hb hl'
   have z₂ := Straight.mod_three (show S.Straight Y V b from ⟨hb,m,hm,q⟩) A Q.v ha hm'
   rw [show cost a b = 1 by simp [cost,n]] at z₁
-  rw [show cost b a = 1 by simp [cost,n.symm]] at z₂
-  obtain ⟨i,j,_,e',r',hr',s',hs',g'⟩ := h.extend_pair A Q hb ha n.symm hl' hm'
+  rw [show cost b a = 1 by simp [cost,Ne.symm n]] at z₂
+  obtain ⟨i,j,_,e',r',hr',s',hs',g'⟩ := h.extend_pair A Q hb ha (Ne.symm n) hl' hm'
   rw [show ({b,a} : Finset P) = {a,b} by ext; simp [or_comm]] at e'
   rcases same_remainder (e'.symm.trans e) uv with ⟨i₁,i₂⟩|⟨i₁,i₂⟩
   · subst i; subst j

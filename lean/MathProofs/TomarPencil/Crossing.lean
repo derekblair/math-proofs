@@ -20,6 +20,7 @@ def TD.Triplet (T : TD P L) (E : Finset P) : Prop :=
     ∀ Y ∈ S, ∀ Z ∈ S, Y ≠ Z → U ∩ Y = U ∩ Z ∧
       ∀ V ∈ T.columns, V ≠ E → V ≠ U → Disjoint (V ∩ Y) (V ∩ Z)
 
+omit [DecidableEq L] in
 theorem TD.TripletWith.forget {T : TD P L} {E : Finset P} {test : Finset P → Prop}
     (h : T.TripletWith E test) : T.Triplet E := by
   obtain ⟨U,u,n,D,k,j,m⟩ := h

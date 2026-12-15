@@ -38,13 +38,12 @@ theorem Straight.mod_three (f : S.Straight Y U a) (A : T.Subarray S.extra Y)
   · subst b
     rw [show cost a a = 0 by simp [cost]]
     by_cases t : m = l
-    · rw [t,k]; decide
+    · rw [t,k]
     have d : Disjoint (S.block m) (U ∩ Y) := by
       apply disjoint_left.mpr
       intro x i j
       exact t ((S.through u ha (mem_inter.mp j).1).unique ⟨hm,i⟩ ⟨hl,sub j⟩)
     rw [weight,S.meet_in u ha hm,disjoint_iff_inter_eq_empty.mp d,card_empty]
-    decide
   have bound (s) (hs : s ∈ S.bundle U b) : S.weight Y s ≤ 1 := by
     rw [weight,S.meet_in u hb hs]
     by_contra! h

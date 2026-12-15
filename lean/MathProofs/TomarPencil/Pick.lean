@@ -42,24 +42,24 @@ theorem Pick.front (h : Pick pool mask (n+1) S m) {x : α} (hx : x ∈ S) :
   | zero =>
     cases h with
     | stop => contradiction
-    | @take _ A U v a b c =>
+    | @take _ A _ v a b c =>
       refine ⟨A,a,b,?_,v,c,rfl⟩
       by_contra e
-      have z : (U \ A) = ∅ := by
-        generalize U \ A = R at c ⊢
+      have z : (S \ A) = ∅ := by
+        generalize S \ A = R at c ⊢
         cases c
         rfl
       exact (eq_empty_iff_forall_notMem.mp z) x (mem_sdiff.mpr ⟨hx,e⟩)
   | succ d ih =>
     cases h with
     | stop => contradiction
-    | @take _ A U v a b c =>
+    | @take _ A _ v a b c =>
       by_cases e : x ∈ A
       · exact ⟨A,a,b,e,v,c,rfl⟩
       obtain ⟨B,y,z,i,w,t,rfl⟩ := ih c (mem_sdiff.mpr ⟨hx,e⟩)
-      have r : A ⊆ U \ B := fun u hu => mem_sdiff.mpr
+      have r : A ⊆ S \ B := fun u hu => mem_sdiff.mpr
         ⟨b hu,fun l => (mem_sdiff.mp (z l)).2 hu⟩
-      rw [show U \ A \ B = U \ B \ A by ext; simp only [mem_sdiff]; tauto] at t
+      rw [show (S \ A) \ B = (S \ B) \ A by ext; simp only [mem_sdiff]; tauto] at t
       refine ⟨B,y,fun _ hu => (mem_sdiff.mp (z hu)).1,i,_,.take a r t,?_⟩
       rw [← Nat.or_assoc,Nat.or_comm (mask B),Nat.or_assoc]
 

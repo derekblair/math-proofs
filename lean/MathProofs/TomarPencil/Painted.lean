@@ -86,7 +86,7 @@ theorem partial_row (hl : l ∈ T.rows) (n : l ∉ A.rows) : S.weight Y l ≤ 1 
 include A in
 theorem row_mod (hl : l ∈ T.rows) : S.weight Y l % 3 = 1 := by
   by_cases e : l ∈ A.rows
-  · rw [S.full_row A e]; decide
+  · rw [S.full_row A e]
   have f := count_reverse T.rows S.block (S.painted Y)
   rw [sum_congr rfl (fun _ hx => S.symbol_fiber hx),sum_const,S.paint_size A,smul_eq_mul] at f
   have s := sum_sdiff (f := S.weight Y) A.sub
@@ -99,6 +99,6 @@ theorem row_mod (hl : l ∈ T.rows) : S.weight Y l % 3 = 1 := by
       ⟨l,mem_sdiff.mpr ⟨hl,e⟩,lt_of_le_of_ne (S.partial_row A hl e) n⟩
     rw [sum_const,card_sdiff_of_subset A.sub,T.count,A.nine,smul_eq_mul] at w
     omega
-  rw [t]; decide
+  rw [t]
 
 end TomarPencil.TD.Skeleton

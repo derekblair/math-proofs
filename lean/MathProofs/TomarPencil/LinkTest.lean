@@ -83,14 +83,14 @@ def single (a : Edge) : Request where
 
 def double (a b w : Edge) : Request where
   need i := 1 + (onPair a i).toNat + (onPair b i).toNat - (main i).toNat - (onPair w i).toNat
-  ban i j := both a i j || both b i j || both w i j
+  ban i j := both a i j || both b i j || both w i j || (main i && main j)
 
 /-- The pair has to align with a common cell of the diagonal. -/
 theorem one : ∀ a ∈ places, off a → (single a).feasible →
     ∃ i ∈ ([0,4,8] : List Cell), far i a.1 = true ∧ far i a.2 = true := by
   decide +kernel
 
-/-- The two disjoint pairs cannot avoid an entire diagonal or the
+/- The two disjoint pairs cannot avoid an entire diagonal or the
 additional pair. We only test these two types of avoidance. -/
 set_option maxRecDepth 8192 in
 set_option maxHeartbeats 20000000 in

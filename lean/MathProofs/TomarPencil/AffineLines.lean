@@ -66,7 +66,7 @@ theorem through (u : U ∈ S.cols) (ha : a ∈ S.axisPts) (hx : x ∈ U) :
   obtain ⟨k,n⟩ := mem_sdiff.mp (S.subset u hx)
   obtain ⟨l,⟨hl,i,j⟩,unique⟩ := S.join _ k _ ((S.four _ S.axis_in).2 ha)
     (fun e => n (e.symm ▸ ha))
-  refine ⟨l,⟨mem_filter.mpr ⟨hl,fun e => n (e ▸ i),j,⟨x,mem_inter.mpr ⟨i,hx⟩⟩⟩,i⟩,?_⟩
+  refine ⟨l,⟨mem_filter.mpr ⟨hl,fun e => n (show x ∈ S.block S.axis by rw [← e]; exact i),j,⟨x,mem_inter.mpr ⟨i,hx⟩⟩⟩,i⟩,?_⟩
   rintro m ⟨hm,t⟩
   exact unique _ ⟨(mem_filter.mp hm).1,t,(mem_filter.mp hm).2.2.1⟩
 

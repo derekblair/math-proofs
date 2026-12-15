@@ -24,7 +24,7 @@ theorem double_read : ∀ t ∈ doubles, ∃ a ∈ ([0,2] : List ℕ),
 
 private theorem lift_perm {α β : Type*} [DecidableEq α] (f : α → β)
     {l : List α} {s : List β} (h : (l.map f).Perm s) :
-    ∃ t, t.Perm l ∧ t.map f = s := by
+    ∃ t : List α, t.Perm l ∧ t.map f = s := by
   induction s generalizing l with
   | nil => exact ⟨l,List.Perm.refl _,h.eq_nil⟩
   | cons a s ih =>

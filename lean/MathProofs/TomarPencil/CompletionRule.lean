@@ -29,7 +29,7 @@ theorem quad_of_pair (u : U ∈ S.cols) (v : V ∈ S.cols) (n : U ≠ V) :
   have w : W ∈ S.cols \ {U,V} := by simp [e]
   have x : X ∈ S.cols \ {U,V} := by simp [e]
   simp only [mem_sdiff,mem_insert,mem_singleton,not_or] at w x
-  exact ⟨W,X,u,v,w.1,x.1,n,w.2.1.symm,x.2.1.symm,w.2.2.symm,x.2.2.symm,ne⟩
+  exact ⟨W,X,u,v,w.1,x.1,n,Ne.symm w.2.1,Ne.symm x.2.1,Ne.symm w.2.2,Ne.symm x.2.2,ne⟩
 
 omit [DecidableEq L] in
 theorem Quad.flip (Q : S.Quad U V W X) : S.Quad V U W X :=
@@ -87,7 +87,9 @@ theorem Live.extend_pair (h : S.Live) (A : T.Subarray S.extra Y) (Q : S.Quad U V
   refine ⟨c,d,cd,?_,n,hn,s,hs,?_⟩
   · symm
     apply eq_of_subset_of_card_le
-    · simp [hc,hd,Ne.symm ac,Ne.symm ad,Ne.symm bc,Ne.symm bd]
+    · apply insert_subset <;> try rw [singleton_subset_iff]
+      · exact mem_sdiff.mpr ⟨hc,by simp [Ne.symm ac,Ne.symm bc]⟩
+      exact mem_sdiff.mpr ⟨hd,by simp [Ne.symm ad,Ne.symm bd]⟩
     rw [card_sdiff_of_subset (insert_subset ha (singleton_subset_iff.mpr hb)),S.axis_card]
     simp [ab,cd]
   have it := S.split_blocks Q.u Q.w Q.uw ha hl hn

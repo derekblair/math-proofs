@@ -84,7 +84,9 @@ theorem double_contact (h : B.Sieved) (i₁ : p ≠ q) (i₂ : p ≠ r) (i₃ : 
       rw [f.hit,g.hit,u.hit,V.main_hit]
       omega
     intro i j k
-    simp [double,f.ban k,g.ban k,u.ban k]
+    have sub : ¬ (main i = true ∧ main j = true) := fun e =>
+      disjoint_left.mp k ((V.diag _).mp e.1) ((V.diag _).mp e.2)
+    simp [double,f.ban k,g.ban k,u.ban k,Bool.eq_false_iff.mpr (fun n => sub (Bool.and_eq_true_iff.mp n) : (main i && main j) ≠ true)]
   have bad := Tiles.two _ ha _ hb (f.separate g never) _ hc (u.clear avoid)
     (f.diff u h.valid ha zw) (g.diff u h.valid hb tw)
   constructor

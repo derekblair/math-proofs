@@ -13,7 +13,7 @@ def hits (B : Board P L) (l : L) (x : P) : ℕ := if x ∈ B.ends l then 1 else 
 
 omit [DecidableEq L] in
 theorem sum_tag (B : Board P L) (l : L) (x : P) : ∑ u ∈ B.ends l, tag x u = B.hits l x := by
-  simp [tag,hits,eq_comm]
+  simp [tag,hits]
 
 omit [DecidableEq L] in
 theorem Valid.balance (h : B.Valid) (hl : l ∈ B.grid p)
@@ -44,6 +44,7 @@ theorem Shows.hit {V : B.View p x} (f : V.Shows z a) (i : Cell) :
   rw [hits_zero.mpr (fun t => h ((f i).mpr t))]
   exact Bool.toNat_eq_zero.mpr (Bool.eq_false_iff.mpr h)
 
+omit [DecidableEq P] in
 theorem Shows.clear {V : B.View p x} (f : V.Shows z a) (n : ¬ B.Together p x z) :
     off a = true := by
   have t (i) (hi : onPair a i = true) : main i ≠ true :=
@@ -51,6 +52,7 @@ theorem Shows.clear {V : B.View p x} (f : V.Shows z a) (n : ¬ B.Together p x z)
   simp [off,Bool.eq_false_iff.mpr (t a.1 (by simp [onPair])),
     Bool.eq_false_iff.mpr (t a.2 (by simp [onPair]))]
 
+omit [DecidableEq P] in
 theorem Shows.separate {V : B.View p x} (f : V.Shows z a) (g : V.Shows t b)
     (n : ¬ B.Together p z t) : apart a b = true := by
   have k (i) (hi : onPair b i = true) : onPair a i ≠ true :=
@@ -70,6 +72,7 @@ theorem Shows.diff {V : B.View p x} (f : V.Shows z a) (g : V.Shows w b)
   exact k (V.inj ((h.complete _ (sub s.1) _ (sub s.2) ne (c _ s.1 _ s.2 ne)).unique
     ⟨⟨p,V.mem _⟩,s⟩ ⟨⟨p,V.mem _⟩,t⟩))
 
+omit [DecidableEq P] in
 theorem Shows.ban {V : B.View p x} (f : V.Shows z a) {i j}
     (h : Disjoint (B.ends (V.cell i)) (B.ends (V.cell j))) : both a i j = false := by
   apply Bool.eq_false_iff.mpr

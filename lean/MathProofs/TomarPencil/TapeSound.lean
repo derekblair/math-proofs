@@ -40,6 +40,7 @@ def Ready (D : Tape) (f : ℕ → α) (mask : Finset α → ℕ) (pool : Finset 
     (S : Finset α) (live : ℕ) : Prop :=
   ∀ A ∈ pool, A ⊆ S → ∃ j, D.Row f mask A j ∧ live.testBit (4*j) = true
 
+omit [DecidableEq α] in
 /-- The selected row only removes rows sharing an object with it. -/
 theorem Row.conflict {A B : Finset α} {j i : ℕ} (a : D.Row f mask A j)
     (b : D.Row f mask B i) (t : (D.objects j D.column).testBit (4*i) = true) :
@@ -86,7 +87,7 @@ theorem sound {live left acc pos n v : ℕ} {S : Finset α}
       obtain ⟨x,xa,xb⟩ := l.conflict d u
       exact (mem_sdiff.mp (z xb)).2 xa
     intro x hx
-    rw [removed,s x hx,Bool.eq_false_iff,l.codes,mem_sdiff,and_iff_right hx]
+    rw [removed,s x hx,Bool.eq_false_iff,ne_eq,l.codes,mem_sdiff,and_iff_right hx]
 
 theorem inclusion {S : Finset α} (h : D.check out = true)
     (rows : D.Ready f mask pool S D.flags) (e : ∀ p < 54, f p ∈ S)
@@ -94,7 +95,7 @@ theorem inclusion {S : Finset α} (h : D.check out = true)
   intro v hv
   have eq : ∀ p < 54, (2^54-1 : ℕ).testBit p = true ↔ f p ∈ S := by
     intro p hp
-    simp [hp,e p hp]
+    rw [Nat.testBit_two_pow_sub_one,decide_eq_true_eq]; exact iff_of_true hp (e p hp)
   simpa using sound h rows eq (pick pivot hv)
 
 end TomarPencil.ExactCover.Tape

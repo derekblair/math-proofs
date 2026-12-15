@@ -69,7 +69,8 @@ theorem domino (h : B.Sieved) (hx : x ∈ B.low p) (hy : y ∈ B.middle p) :
   refine ⟨_,List.mem_map.mpr ⟨a,r,rfl⟩,?_⟩
   intro s
   rw [← k s]
-  simp [onPair,Nat.testBit_two_pow,eq_comm]
+  simp only [onPair,Nat.testBit_two_pow,Nat.testBit_or,Bool.or_eq_true,decide_eq_true_eq,
+    beq_iff_eq,Fin.val_inj]
 
 theorem number (h : B.Sieved) (hx : x ∈ B.low p) : ∃ f : P → ℕ, f x = 273 ∧
     (∀ u ∈ B.low p, f u ∈ (273 :: triads)) ∧ (∀ u ∈ B.middle p, f u ∈ dominoes) ∧
