@@ -22,7 +22,7 @@ private theorem regular_identity (h : D.Counterexample) (d : ℤ)
   have he := hx.trans (hd x)
   rw [D.spread_identity h.2.1]
   simp [required, excess, variance, correction, arcs, he, hd, order, nsmul_eq_mul]
-  <;> ring
+  ring
 
 /-- With constant outdegree, the indegree variance is still present. -/
 theorem regular_spread (h : D.Smallest) (d : ℤ) (hd : ∀ x, D.outDegree x = d) :

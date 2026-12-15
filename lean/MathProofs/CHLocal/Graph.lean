@@ -5,7 +5,6 @@ import Mathlib.Data.Fintype.Card
 import Mathlib.Tactic.ByContra
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
-import Mathlib.Tactic.Positivity
 
 /-!
 # Finite oriented graphs and local descent
@@ -86,7 +85,7 @@ theorem delta_le (x : V) : D.delta ≤ D.outDegree x := by
   exact inf'_le _ (mem_univ x)
 
 theorem delta_attained (h : Nonempty V) : ∃ x, D.delta = D.outDegree x := by
-  have hu : (univ : Finset V).Nonempty := univ_nonempty
+  have hu : (univ : Finset V).Nonempty := h.elim fun x => ⟨x, mem_univ x⟩
   rw [delta, minimumOn, dif_pos hu]
   obtain ⟨x, _, hx⟩ := exists_mem_eq_inf' hu D.outDegree
   exact ⟨x, hx⟩

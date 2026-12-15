@@ -1,4 +1,4 @@
-import MathProofs.CHLocal.Graph
+import MathProofs.CHLocal.Triples
 import Mathlib.Tactic.LinearCombination
 
 /-!
