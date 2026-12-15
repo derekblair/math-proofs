@@ -1,4 +1,4 @@
-import MathProofs.Erdos151.Square
+import MathProofs.Erdos151.Balance
 
 /-!
 The H = 13 reduction with the 56- and 57-vertex transfers removed.
@@ -48,40 +48,24 @@ theorem short_plan_free (hk : G.CliqueFree 4) (bounded : Bounded G)
   obtain ⟨ok,sz⟩ := glue G l t f
   exact ⟨A ∪ S,by omega,ok⟩
 
-/-- Three local consequences of the mixed-link classification still to derive. -/
-structure LocalLinks (F : SimpleGraph V) : Prop where
-  single : ∀ b, deficit F b < 0 → (marks F b 4).card = 1
-  capacity : ∀ v, 0 < received F v → received F v < deficit F v
-  coupling : (∀ v, deficit F v = 0) → PairingRule F
-
-/-- Two remaining cases at order 63. -/
-structure Cases63 (G F : SimpleGraph V) : Prop where
-  cubic : (∀ ⦃x y⦄, F.Adj x y → codegree F x y = 3) → ShortPlan G F
-  mixed : ¬ ShortPlan G F →
-    (∃ x y, F.Adj x y ∧ codegree F x y = 4) → LocalLinks F
-
+/-- No local classification assumptions remain at order 63. -/
 theorem plan_sixtythree (hk : G.CliqueFree 4) (bounded : Bounded G)
-    (core : Core G F) (n : Fintype.card V = 63)
-    (data : Cases63 G F) : ShortPlan G F := by
-  by_contra no
-  have cap {x y : V} (e : F.Adj x y) := remaining_codegrees core hk bounded n.ge no e
-  by_cases low : ∀ ⦃x y⦄, F.Adj x y → codegree F x y ≤ 3
-  · exact no (data.cubic fun _ _ e => cubic_of_cap core low e)
-  push Not at low
-  obtain ⟨x,y,e,large⟩ := low
-  obtain ⟨_,le,upper,_⟩ := cap e
-  have four : codegree F x y = 4 := by omega
-  have lc := data.mixed no ⟨x,y,e,four⟩
-  apply mixed_impossible F
-  refine ⟨⟨x,y,(mem_marks F).mpr ⟨e,four⟩⟩,?_,core.mean,lc.single,lc.capacity,lc.coupling⟩
-  intro u v uv
-  obtain ⟨a,b,c,_⟩ := cap uv
-  exact ⟨a,b.trans c⟩
+    (core : Core G F) (n : Fintype.card V = 63) : ShortPlan G F :=
+  Classical.byContradiction fun no => (Tight.mk hk bounded core n no).impossible
 
-/-- The only extra input at every order from 64 on is RamseyData. -/
+/-- A high core edge gives a protected 48-set even at order 64. -/
+theorem plan_sixtyfour (hk : G.CliqueFree 4) (bounded : Bounded G)
+    (core : Core G F) (n : 64 ≤ Fintype.card V) : ShortPlan G F := by
+  obtain ⟨x,y,e,h⟩ := core.high hk bounded
+  have a := bounded x
+  have b := bounded y
+  have d := h.trans (core.host_codegree x y)
+  obtain ⟨A,R,l,m,r,s⟩ := plan_of_pair core hk bounded e (by unfold Affordable; omega)
+  exact ⟨A,R,11,l,m,r,by omega⟩
+
+/-- The only extra input at every order from 63 on is RamseyData. -/
 theorem reduced_bound (G : SimpleGraph V) (hk : G.CliqueFree 4) (n : 63 ≤ Fintype.card V)
-    (h : H13 V) (ram : RamseyData V)
-    (small : Fintype.card V = 63 → Bounded G → ∀ F, Core G F → Cases63 G F) :
+    (h : H13 V) (ram : RamseyData V) :
     ∃ T : Finset V, T.card ≤ Fintype.card V - 13 ∧ Transversal G T := by
   apply transversal_bound
   by_cases bounded : Bounded G
@@ -90,23 +74,10 @@ theorem reduced_bound (G : SimpleGraph V) (hk : G.CliqueFree 4) (n : 63 ≤ Fint
     obtain ⟨Q,core⟩ := select_core G c
     have done := short_plan_free hk bounded core n ram
     by_cases at63 : Fintype.card V = 63
-    · exact done (plan_sixtythree hk bounded core at63 (small at63 bounded Q core))
-    by_cases at64 : Fintype.card V = 64
-    · by_cases plan : ShortPlan G Q
-      · exact done plan
-      exact square_free hk core bounded
-        (fun _ => ramsey_restrict (by omega : 34 ≤ Fintype.card V) (by decide) ram.at28)
-        (fun _ => ramsey_restrict (by omega : 48 ≤ Fintype.card V) (by decide) ram.at41)
-        at64 plan
-    obtain ⟨A,R,l,m,r,s⟩ := pair_later core hk bounded (by omega)
-    exact done ⟨A,R,11,l,m,r,by omega⟩
+    · exact done (plan_sixtythree hk bounded core at63)
+    exact done (plan_sixtyfour hk bounded core (by omega))
   · unfold Bounded at bounded
     obtain ⟨b,hb⟩ := not_forall.mp bounded
     exact ⟨neighborsIn G univ b,by omega,neighborhood_free G hk univ b⟩
-
-theorem from_sixtyfour (G : SimpleGraph V) (hk : G.CliqueFree 4)
-    (n : 64 ≤ Fintype.card V) (h : H13 V) (ram : RamseyData V) :
-    ∃ T : Finset V, T.card ≤ Fintype.card V - 13 ∧ Transversal G T :=
-  reduced_bound G hk (by omega) h ram fun small => False.elim (by omega)
 
 end Erdos151
