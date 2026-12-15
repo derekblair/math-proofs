@@ -34,8 +34,9 @@ host. We factor its two directed sibling blocks separately and pair two
 matrices of moments. We prove an exact contraction identity, bound its
 dimensions by the sibling ranks of the original adjacency matrix, and
 remove collisions in $K_{2,p}$ by a signed recurrence. A separate support
-inversion checks simple cycles. We isolate the additional algorithmic
-hypotheses needed to turn these identities into bounds on bit cost.
+inversion checks simple cycles. We also give an exact signed modular
+reference construction for totals and all role profiles, and separate
+the cost of that construction from the proposed fast bounds.
 \end{abstract}
 
 \section{What is counted}
@@ -109,19 +110,18 @@ $\rho_X(K_j)\le\ell_j\rho_X(A)$. Restrict the columns to $Y$.
 \end{proof}
 
 \head{From rank to coordinates.} If $q_j=\rk K_j[X,Y]$, take a basis of
-the column space of the zero extension. Its vectors give the columns of
-$U_j$, and the coordinates of each column of the block give a row of
-$V_j$. Then
+the column space by the pivot scan in Section 7. Use its columns as
+$U_j$ and the corresponding coefficient rows as $V_j^\top$. Then
 \[
  K_j(x,y)=\sum_{i=1}^{q_j}U_j(x,i)V_j(y,i)
  \qquad(x\in X,\ y\in Y).
 \]
-Rank zero gives an empty sum. This construction uses choice. The proof
-does not price the computation of a basis, bound its denominators or
-assume that one was supplied with the graph.
+Rank zero gives an empty sum. The scan needs no rank as input.
+It can query a zero-extended adjacency block by list membership.
+The proof gives no sparse running time for those queries.
 
 \head{Formal statements.} See \code{rank\_cut}, \code{path\_width} and
-\code{factor\_exists} in the \code{DyadicRank} namespace. The width
+\code{recover\_spec} in the \code{DyadicRank} namespace. The width
 theorem states the uniform bound and applies to arbitrary rational
 matrices with both directed ranks bounded.
 
@@ -227,8 +227,9 @@ the labeled sum as $2p!$ times the number of choices of $x<y$ and a
 $p$-subset of their common neighbors. Each set has $p!$ orders, and
 swapping the endpoints contributes a factor two. For $p\ge3$ the
 degrees distinguish the shores in a non-induced edge copy. For $p=2$
-a four-cycle admits two choices of the distinguished shore. The final
-identification with edge sets and integer output routine are informal.
+a four-cycle admits two choices of the distinguished shore. Theorem
+\code{bicliqueCount\_eq} certifies the integer division for distinguished
+shores. The identification with edge sets is informal.
 
 \page{Two checks for cycles}
 
@@ -257,7 +258,7 @@ factor depends only on the row and the second only on the column.
 This proves the formula, even over a semiring in the indicated order.
 The original \code{groupMixedTerm} supplied the regrouping step.
 \code{occupiedMixedTrace} supplies the products and the occupied tags.
-Neither identity finds binary tags or implements a Walsh transform.
+Section 10 treats binary tags and Walsh transforms separately.
 
 \head{A reference sum for every cycle length.} Let $k\ge3$. Give the
 start role weight $u$ and the next $k-1$ roles weights $w_1,\ldots,w_{k-1}$.
@@ -278,9 +279,9 @@ $k$ exactly when it is injective. This proves the formula checked by
 \head{A numerical check.} In $K_8$, the labeled totals for lengths
 $4,6,7,8$ are $1680,20160,40320,40320$, respectively. Each undirected
 edge cycle has $k$ starts and two orientations. Dividing by $2k$
-gives $210,1680,2880,2520$. The orbit conversion is informal.
-The faster methods in the research packets invert on role partitions
-and require further quotient-specific identities.
+gives $210,1680,2880,2520$. Section 10 proves the orbit division for
+a separate raw-list specification. Fast methods based on role
+partitions still require quotient-specific identities.
 
 \page{What the schedule would cost}
 
@@ -305,15 +306,15 @@ In the last case there are at most a constant times
 $(S/R^s)(R^t/R^s)$ square products per moment. Each costs $O(R^{sw})$
 field operations. In the other cases the corresponding tile counts
 are $O(R/S)$ and $O((S/R)^2)$. The ratios being rounded are at least
-one. The field operations for a fixed number of entrywise products,
-or writing the two moments, fit the respective expressions.
+one. Since $\lceil a\rceil\le2a$ for $a\ge1$, rounding both dimensions
+multiplies the displayed estimates by at most four.
 
 Each displayed charge is at most $SR^e$. In the first case use
 $R\le R^t$ and $S\le R^s$. In the second use $S\le R^t$ and $R\le R^s$.
 The node sizes sum to at most $n$ on each level. The resulting bound
-$HnR^e$ on the sum of the displayed charges is \code{treeCharge\_le}.
-For three paths, $e=w$. For a single remaining path a direct contraction
-of the two weighted column sums takes $O(SR)$ operations.
+$HnR^e$ is \code{treeCharge\_le}. With rounded tile counts and an
+assigned cost $d^w$ per square product of side $d$, \code{treeTiles\_le}
+gives $4HnR^e$ for one schedule per split. For three paths, $e=w$.
 
 \head{Conditional conclusion.} Suppose the raw ordered lists yield
 certified factors and all required modular path products, including
@@ -324,10 +325,176 @@ output conversion fit that budget for fixed patterns with integer
 weights of polylogarithmic bit length. Then this accounting gives
 $\soft(mr+nr^E)$, with the same exponent for the biclique recurrence
 since $e$ is nondecreasing in $p$. These hypotheses are open in Lean.
-The rank proof uses a basis over $\Q$ and supplies no modular certificate.
+The following sections give partial results on these steps.
 
-\head{Proof map.} The accompanying \code{lean/docs/dyadic-rank.md} maps
-the identities to Lean. The verification record \code{VERIFY-182.md}
-lists the individual research packets, including separate claims on
-profiles, cycle quotients, fast factor discovery and expected cost.
+\page{Discovering factors and applying a hierarchy}
+
+\head{Pivot scan.} Start with a rational matrix $M$ and inspect rows
+in the given order. Skip a zero row. In row $i$ take the first column
+$j$ with $M_{ij}\ne0$, emit the indicated outer product, and continue
+on the remaining rows of the residual
+\[
+  M'=M-M_{:,j}(M_{i,:}/M_{ij}).
+\]
+Previously cleared rows remain zero. Each new column is a linear
+combination of old columns and vanishes at $i$. The old pivot column
+does not vanish there. The new column span is therefore strictly
+smaller. Restoring the outer product increases rank by at most one,
+so the drop is exactly one. The final residual is zero and the emitted
+terms sum to the input. Theorems \code{recover\_spec} and
+\code{raw\_rank} cover zero blocks and unsorted neighbor lists,
+including repeated entries.
+
+\head{One matrix application.} At a split store the terms of both
+oriented sibling blocks. For a term $uv^\top$ on $X\times Y$, project
+the input $z$ to $\sum_{y\in Y}v_y z_y$ once and add the result times
+$u_x$ at each $x\in X$. Charge two scalar operations per source and
+per destination. For a singleton store its diagonal as one such term.
+Every ordered pair is accounted for at its first split or at its leaf.
+Thus the output equals $Mz$ and, when all sibling ranks are at most
+$r$, the charge is at most $4n(1+Hr)$ by \code{Patch.apply\_bound}.
+This counts the incidences for a stored hierarchy. It excludes setup,
+storage, access and the representation cost of rational numbers.
+
+\head{A separate Gram certificate.} Let $U$ consist of rows spanning
+the rows of $B$ over $\Q$, and put $G=UU^\top$. The ranks of $G$
+and $U$ agree over $\Q$. Writing $B=CU$ gives
+\[
+  (BU^\top)\operatorname{adj}(G)U
+  = C G\operatorname{adj}(G)U = \det(G) B .
+\]
+Only the proof needs $C$. A row basis makes $G$ nonsingular.
+For $d$ rows of $n$ binary entries, $|G_{ij}|\le n$. Put
+$W=\max(1,n)$. The Leibniz expansion bounds $|\det(G)|$ by $d! W^d$.
+An adjugate entry is a determinant after replacing one row by a
+coordinate row, giving the same bound. Its ceiling base-two logarithm
+is at most $d(\lceil\log_2 d\rceil+\lceil\log_2 W\rceil)$ with the
+zero convention of Section 1. These certificates leave the sparse
+selection of a row basis open.
+
+\page{Signed reconstruction and modular arithmetic}
+
+Suppose an integer $z$ is known to satisfy $|z|\le B$. For a positive
+integer $D$, request $k=\lceil\log_2(2B+1)\rceil$ distinct primes
+coprime to $D$. Their product exceeds $2B$, even for the empty list
+when $B=0$. Reconstruct the least nonnegative solution of the residues
+of $z+B$ and subtract $B$. The integer $z+B$ already lies in the
+required range, proving uniqueness and \code{reconstruct\_exact}.
+
+\head{How far to search.} Put $q=k+\lceil\log_2 D\rceil$,
+$c=\lceil\log_2(q+1)\rceil$, $L=8(q+1)(c+1)$ and $b=2c+4$.
+Enumerate primes through $L$, remove divisors of $D$, sort and keep
+the first $k$. The product of the distinct prime divisors divides
+$D$, so at most $\lceil\log_2 D\rceil$ primes are lost. To see there
+are enough, use the bound formalized as \code{Chebyshev.pi\_ge}
+in Mathlib, with natural logarithms,
+\[
+ \pi(L)\log L\ \ge\ L\log 2-\log(L+1).
+\]
+We have $(q+1)b\le L$ and $L+1\le 2^b$ since $q+1,c+1\le2^c$.
+Hence the right side is at least $qb\log 2\ge q\log L$.
+This proves the search bound without estimating the cost of a sieve.
+
+\head{Gram residues.} Determinants and adjugates are polynomials, so
+reduction commutes with both, even on a singular reduction. Using
+$B=d!W^d$ and $D=1$ recovers the signed values in Section 7 by
+\code{Gram.crt\_exact}. For a nonzero determinant, primes coprime
+to its absolute value also preserve nonsingularity. This does not
+presuppose a fast way to find that determinant.
+
+\head{Full-adder counts.} For $0<p\le2^a$, add two residues in $a+1$
+columns. Add the constant $2^{a+1}-p$ in another $a+1$ columns.
+A carry on the second sum selects its low bits, otherwise keep the
+first sum. This implements addition modulo $p$. Reading the multiplier
+from its high bit down, double the accumulated residue and add the
+multiplicand or zero. Theorems \code{Bits.plus\_spec} and
+\code{Bits.times\_spec} count $2(a+1)$ and $4a(a+1)$ full-adder
+cells. Wires, shifts, selection and memory traffic are outside this
+count. The CRT computation itself has no certified bit cost here.
+
+\page{All role profiles from a single reverse pass}
+
+Fix a pattern with $h$ labeled roles. Let $\mathcal A$ be all maps
+$f$ to the host satisfying the required neighbor-list tests, with
+injectivity imposed if requested. For signed unary weights $x_{iv}$,
+define a total and a profile by
+\[
+ P(x)=\sum_{f\in\mathcal A}\prod_i x_{i,f(i)},\qquad
+ P_{iv}(x)=\sum_{f\in\mathcal A,\ f(i)=v}\prod_j x_{j,f(j)} .
+\]
+The monomials use distinct variables even when two roles have the
+same image. Consequently $P_{iv}=x_{iv}\partial P/\partial x_{iv}$,
+including at a zero weight. In the dual numbers
+$R[\varepsilon]/(\varepsilon^2)$ over any commutative ring $R$, the
+coefficient of $\varepsilon$ after marking just that input by
+$x_{iv}(1+\varepsilon)$ is precisely $P_{iv}$.
+
+\head{Register programs.} Each instruction writes a constant, a sum
+or a product to a register. Seed the adjoint of the output register
+with one and the others with zero. In reverse order, save the adjoint
+of the destination and clear it. For addition, accumulate the saved
+value at both inputs. For multiplication, first multiply each
+contribution by the other input's old value. Constants contribute
+nothing. The dot product of tangents and adjoints is invariant across
+each step, including a repeated input or a destination used as an
+input. This proves \code{Tape.sweep\_correct}. The forward and reverse
+steps together use at most five scalar ring operations per instruction,
+excluding state retention and final profile scaling. The same proof
+applies to any program realizing the displayed sum on dual inputs.
+
+\head{Reference compiler.} Initialize the total to zero. For each
+admissible assignment, reset a temporary to one, multiply by all $h$
+weights and add it to the total. This takes
+$1+(h+2)|\mathcal A|$ instructions. If $|x_{iv}|\le2^a$, all totals
+and profiles have absolute value at most $n^h 2^{ah}$. Section 8
+therefore needs at most $2+h(\lceil\log_2 n\rceil+a)$ moduli for
+the actual bound based on the maximum weight. The theorem
+\code{Raw.output\_exact} gives signed labeled outputs from these
+residues. Enumeration can still take $n^h$ assignments. A fast
+weight-independent program for the dyadic contraction, including
+the dependence of its factors on the weights, remains to be proved.
+\page{Orbits, binary transforms and series-parallel rank}
+
+\head{Unweighted cycle orbits.} On a symmetric host let the roles
+be $\mathbb Z/k\mathbb Z$, $k\ge3$, with required edges $(i,i+1)$.
+An injective map satisfying all tests remains admissible under
+$i\mapsto a+i$ and $i\mapsto a-i$. These $2k$ maps of the roles
+give $2k$ distinct labeled tuples. Evaluation at zero determines $a$
+by injectivity, and evaluation at one distinguishes the two signs
+because $2\ne0$ modulo $k$. Composition stays in the family, so every
+member has the same orbit. Summing the fiber sizes of the map from
+tuples to orbits gives the normalization. Theorem
+\code{Necklace.count\_eq} recovers the number of cyclic orders up to
+rotation and reversal by dividing the unit total of Section 9 by $2k$.
+
+\head{Binary rectangles.} Here $d$ is the rank of $B$ over the
+two-element field. A column-space basis yields tags $a_i,b_j$ of
+length $d$ with $B_{ij}=a_i\cdot b_j$ in that field. Each shore has
+at most $2^d$ distinct neighborhood types. For an integer histogram
+$H$ on the tags set
+\[
+ \widehat H(y)=\sum_t H(t)(-1)^{t\cdot y}.
+\]
+Split $H$ by its first bit and transform both halves. For each tail
+take the sum or difference according to the first bit of $y$. Splitting
+the dot product at this bit proves the recursion. With both subarrays
+shared, $T(0)=0$ and $T(d+1)=2T(d)+2\cdot2^d$, so $T(d)=d2^d$.
+If $H(t)=\sum_{i:a_i=t}w_i$, then $\sum_i w_i-\widehat H(y)$
+is twice the weight on indices with $a_i\cdot y=1$.
+The theorem \code{Binary.eval\_hist} checks this equality. Choosing a
+basis here gives no sparse tag algorithm.
+
+\head{Two-terminal expressions.} A leaf has kernel $A$. A series
+join introducing a role with weights $w$ gives $M\diag(w)N$.
+A parallel join gives the entrywise product $M\circ N$ because the
+interior roles are independent. Theorem \code{Net.scalar\_eq}
+expands this evaluator over all internal assignments with terminal
+weights supplied once. On any outgoing cut the ranks add as an upper
+bound in series. For a parallel join they multiply as an upper bound,
+since each rank-one term of $M$ scales the rows and columns of $N$.
+Thus each sibling rank is bounded by $C(1+Hr)^\kappa$. Start with
+$(C,\kappa)=(1,1)$, taking sum and maximum in series, product and
+sum in parallel. At a parallel root it suffices to request the two
+child kernels for Section 3, taking both maxima by
+\code{Net.requests\_width}. The expected bit cost remains open.
 \end{document}

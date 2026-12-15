@@ -2,7 +2,7 @@
 
 [Paper](paper.pdf) · [LaTeX](paper.tex) · [Lean proof map](../../lean/docs/dyadic-rank.md) · [Verification](../../VERIFY-182.md)
 
-**Partial verification.** The six-page note proves the rational cut-rank bound for weighted path products, the balanced contraction for parallel paths, and a signed recurrence for injective bicliques. It also gives a fourth-trace identity and a reference inversion for simple cycles. The last section states the hypotheses needed for the proposed bit times. Those hypotheses remain open in Lean.
+**Partial verification.** The ten-page note proves the rational cut-rank bound for weighted path products, the balanced contraction for parallel paths, and a signed recurrence for injective bicliques. It also gives a fourth-trace identity and a reference inversion for simple cycles. Sections 7–9 cover pivot discovery, application of a stored hierarchy, Gram certificates, small primes, signed CRT, bit-column arithmetic and reverse accumulation of role profiles. Section 10 proves cycle normalization, binary Walsh evaluation and the series-parallel kernel width recurrence. The proposed bit times in Section 6 remain open in Lean.
 
 The [main research packet](../../research/rational-parallel-path-homs/PROOF.md) concerns fixed patterns on simple graphs presented in a given order. For the three-path case the target is $\widetilde O(mr+nr^w)$, with $r$ bounding the rational sibling ranks and $w$ an available exact square multiplication exponent. The formal development separates the identity from the cost of obtaining and using the factors.
 
@@ -32,8 +32,8 @@ sha256sum paper.tex paper.pdf
 
 | File | SHA-256 |
 |---|---|
-| [paper.tex](paper.tex) | `65fd32cf6811c664a36020dc62fe80feeea81b1a877311c623cdb4a22988e1cb` |
-| [paper.pdf](paper.pdf) | `285f23453940c54dc5471b7af10c7dc174f26ed4409a85f6247c4afa924686e6` |
+| [paper.tex](paper.tex) | `1efea11e7926de76155b0cea4952c6d47f1c88f209e99b7f8d433e8199882c07` |
+| [paper.pdf](paper.pdf) | `ee3ea938409ad8cc6dafdf4f0135e4fab9ec8674017d820ad34dd074c1e54b95` |
 
 ## Citation
 
