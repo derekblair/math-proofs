@@ -1,0 +1,523 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{hyperref}
+\hypersetup{hidelinks,pdftitle={Polynomial-space directed TSP with a structured core}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\cost}{\operatorname{cost}}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\decl}[1]{{\small\ttfamily\detokenize{#1}}}
+\setlength{\emergencystretch}{2em}
+\linespread{1.04}
+\raggedbottom
+\title{Polynomial-space directed TSP\\with a structured core}
+\author{}
+\date{15 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+A large set of vertices with a short min-plus description can coexist
+with arbitrary costs on every arc touching its complement. We separate
+the paths through this complement from a minimum-cost assignment. A
+small connectivity certificate lets the two optimizations choose their
+solutions independently. We obtain explicit exponential bases, a
+singly exponential bound in the size of the complement, and extensions
+to bounded-depth exceptional arcs and to core recognition.
+\end{abstract}
+
+\section{Input and principal bounds}
+Let $V$ consist of $n\ge2$ labels. Each ordered pair of distinct labels
+has a signed binary integer cost $w(u,v)$. We seek the minimum cost of
+one directed Hamiltonian cycle. On a supplied core $U$, of size $p=n-m$,
+suppose we are given $a\ge1$ factor ports and tables such that
+\[
+ w(u,v)=\min_{i=1}^a \bigl(F[u,i]+K[i,v]\bigr)
+ \qquad (u,v\in U,\ u\ne v).
+\]
+A missing entry disables the corresponding option. Every physical cost
+is finite. All arcs touching $X=V\setminus U$ are unrestricted.
+Let $N$ denote input bit length. We suppress polynomial factors in $O^*$.
+
+\begin{theorem}\label{main}
+For $p\ge2m$ a deterministic polynomial-space algorithm computes the
+exact optimum in time
+\[
+ \binom{p}{m}36^m\,2^{O(\log^2(m+1))}(n+a+1)^{O(a)}\poly(N).
+\]
+For fixed $a$, or more generally $a\log(n+1)=o(n)$, the bounds at core
+fractions at least $90\%$, $75\%$ and $74.7\%$ are respectively
+$O^*(1.960^n)$, $O^*(3.951^n)$ and $O^*(3.998^n)$.
+For fixed $a$, a separate polynomial-space algorithm takes
+$2^{O(m)}\poly(N)$ time for every core fraction.
+\end{theorem}
+
+Sections 2--7 give the proof. The same method accommodates exceptional
+arcs of bounded depth. Sections 8--9 discuss recognition and stronger
+bounds under additional restrictions. The stated rates require the
+specified input structure. General directed TSP remains outside their
+scope.
+
+\newpage
+\section{Connected assignments}
+We allow an extra option at price $D[u,v]$ on arcs of a supplied
+directed acyclic graph on $U$ with maximum path length $L$ in edges.
+The new cost on each core arc is the minimum over all available
+options, including this one. A missing base is now possible. Taking
+$L=0$ gives the original model. Row and column potentials may be
+subtracted from all entries, including crossings, before applying
+either model. Every permutation uses each row and each column once,
+so adding their total back restores the optimum.
+
+A permutation $\sigma$ assigns a successor to every label. At $u$ choose
+either a direct arc or a port $i$ for $u\to\sigma u$. Direct arcs are
+outside or crossing arcs at actual prices, or exceptional core arcs at
+their specified prices. Port choices must have both entries available
+and cost $F[u,i]+K[i,\sigma u]$. During assignment we allow a port
+to connect a label back to itself. The final tour will have no loops.
+
+A cut is a set $S$ with $\sigma u\in S$ exactly when $u\in S$.
+An assignment is \emph{connected} if every nonempty proper cut has
+two labels on opposite sides that emit through the same port.
+
+\begin{lemma}\label{splice}
+The minimum charge over connected assignments equals the tour optimum.
+\end{lemma}
+\begin{proof}
+A tour gives a connected assignment by selecting a minimizing option
+on each arc. Conversely, take a connected assignment with more than
+one permutation cycle. Pick a cycle and use its cut to find two emitters
+$u,v$ on different cycles with the same port $i$. Interchange their
+successors. The two cycles merge and all others stay unchanged. Both
+new port connections are legal and the sum of the two $F$ and two $K$
+terms is unchanged. Each cut of the new permutation was a cut before
+the interchange, so connectivity persists. Iterate until one cycle
+remains. Since $n\ge2$, all its arcs have distinct endpoints. Its true
+cost is at most the charge, since a port or direct price need not be
+minimal. This proves both inequalities.
+\end{proof}
+
+\paragraph{A short witness.}
+A token is the physical segment after one marked (port) arc up to and
+including the emitter of the next marked arc. Its link $i\to j$ records
+the two port indices. When every permutation cycle meets a mark, a
+cut respecting equal port marks induces a well-defined membership bit
+at each active port. This bit is constant along every link. Hence it
+suffices to retain links spanning the active ports, ignoring orientation.
+From a tour with a mark one obtains such a witness by starting with
+one port and repeatedly recording a link to a new port along the tour.
+At most $a-1$ concrete links are needed. One active port needs none.
+
+\newpage
+\section{Separating outside paths from internal chains}
+Put $h=(L+1)m$. Suppose $p>h$ and $m>0$. A tour has at most $m$
+maximal core runs. A run with no marked arc uses at most $L+1$
+labels. Thus some run contains a mark. For each of the $d$ marked
+runs put the target of its last marked arc into $E$. Put its suffix
+after that target, and all labels of unmarked runs, into $C$.
+Write $s=|C|$. Let $T$ consist of the outside predecessors of the
+marked runs. We have
+\[
+ |E|=|T|=d,\qquad d+s\le h,\qquad 2d+s\le p,\qquad d\le m.
+\]
+Indeed a marked run contributes its exit and at most $L$ suffix labels
+to $E\cup C$, and leaves at least one earlier label in
+$A=U\setminus(E\cup C)$. Guess the three sets subject to these tests.
+
+\paragraph{The cover.}
+Cover $E\cup X\cup C$ by disjoint paths from $E$ to $T$, each exit
+and sink used once. Price crossing and outside arcs directly. The only
+permitted internal core steps are exceptional arcs from $E\cup C$ to
+$C$. Thus $C$ contains precisely the unmarked labels exposed in this
+part of the decomposition. Section 4 describes the search with selected
+exit--sink pairs pinned.
+
+\paragraph{The assignment.}
+Guess the active ports and the positive number $b_i$ of uses of each.
+Write $B=\sum_i b_i\le n$. Use a square bipartite assignment. Its left
+side consists of $A,T$ and $b_i$ supply copies of each port. Its right
+side consists of $A,E$ and $b_i$ demand copies. Allow exactly the
+following edges, subject to availability.
+\[
+\begin{array}{c|c@{\qquad}c|c}
+ \text{edge}&\text{price}&\text{edge}&\text{price}\\ \hline
+ i\to v,\ v\in A\cup E&K[i,v]&u\to i,\ u\in A&F[u,i]\\
+ y\to v,\ y\in T,\ v\in A&w(y,v)&u\to v,\ u,v\in A&D[u,v]
+\end{array}
+\]
+This is a version of the circulation construction with fixed port
+throughputs. Both sides have size $|A|+d+B$. Pair the emitters and
+recipients of each port arbitrarily. The cover and the matching now
+define a permutation. Cutting at the marks leaves only chains, since
+a chain inside $A$ follows the acyclic overlay, and a chain through
+the cover must enter $A$ via a sink and then end at a port. Every
+cycle therefore meets a mark.
+
+\paragraph{Boundary cases.}
+For $m=0$ use $A=U$ and empty $E,C,T$. A tour cannot use only
+acyclic exceptional arcs. For $p\le h$ the unrestricted midpoint
+recursion of Section 4 is available. The empty-tour convention gives
+cost zero for $n\le1$.
+
+\newpage
+\section{Pins, midpoint recursion and bit costs}
+For each of the at most $a-1$ links in a guessed oriented tree, specify
+the entire chain in $A$ (one to $L+1$ labels) and its endpoint ports.
+A middle token starts with an incoming port at the first chain vertex.
+An outside token starts with an incoming port at an exit $e$, uses
+the cover path from $e$ to a specified sink $y$, and takes $y$ to the
+first chain vertex. Both end by emitting at the last chain vertex.
+Force all indicated assignment edges, using distinct copies of each
+port. For outside tokens also pin the pairs $(e,y)$ in the cover.
+Reject conflicting requirements. Pinning a chain leaves no opportunity
+to reroute its interior.
+
+Every compatible cover and assignment preserves every witnessed link.
+The cut argument of Section 2 makes their combination connected.
+The two minima can therefore be taken independently and added.
+Conversely a tour with minimizing options supplies these guesses,
+the cover and the matching. Lemma~\ref{splice} proves exactness.
+The port counts, active sets, tree and pins take
+$(n+a+1)^{O(a(L+1))}$ possibilities. Guesses are streamed.
+
+\paragraph{Pricing the cover.}
+Order $E$. Concatenate the paths in this order, omitting each source.
+The result is a permutation of $q=m+s$ nonsources ending in a sink.
+Read a letter using the previous label and the number $j$ of sinks
+already read. Initially, or immediately after a sink, use the arc from
+source $j+1$ to the new letter. Otherwise use the previous label's
+arc. Reject unavailable arcs and attempts to use a nonexistent source.
+A sink closes path $j+1$ and checks both directions of the pairing
+requirements. Require all paths closed at the end. Reinserting the
+sources recovers exactly the covers in this branch.
+
+Fix the entry and exit states of a subword. Guess its first
+$\lfloor q/2\rfloor$ letters as a set and the state at their end.
+Minimize the sum of recursive optima on the two parts. A single
+letter is priced by its transition and the empty word preserves the
+state at zero cost. Splitting and concatenation prove correctness by
+induction. With $R$ states and $k$ levels left, the full number of
+calls is at most $4^q(1+4R)^k$, since
+$\binom{q}{\lfloor q/2\rfloor}4^{\lceil q/2\rceil}\le2\cdot4^q$.
+Take $k=\lceil\log_2\max(1,q)\rceil$ and $R=O((q+1)^2)$.
+Stream subsets and keep one current minimum per frame. The same
+recursion can order all labels after a fixed anchor and charge a
+closing arc for unrestricted TSP.
+
+\paragraph{Exact arithmetic.}
+A minimum-cost perfect matching can be found by successive shortest
+augmenting paths, starting empty. At each cardinality minimality
+excludes negative alternating cycles. The difference with any next
+matching decomposes in the residual network into a source--sink path
+and cycles, proving the next augmentation optimal. Bellman--Ford
+suffices with signed prices. There are $O(n)$ augmentations. All sums
+have polynomial bit length. The matching and the depth-first recursion
+use polynomial space.
+
+\newpage
+\section{The exponential bases}
+For each $d,s$ the number of physical guesses for $C,E,T$ times the
+leading midpoint factor is
+\[
+ B_{d,s}=\binom p{d+s}\binom{d+s}d\binom md\,4^{m+s}.
+\]
+Only polynomially many pairs $d,s$ occur. Suppose $2h\le p$ and
+$t>0$. The first two coefficients are bounded by
+$\binom ph$ and $\binom hd$, respectively. Also $s+d\le h$. The
+binomial theorem bounds each term of a nonnegative expansion by the
+whole sum, giving
+\begin{align*}
+ B_{d,s}
+ &\le \binom ph 4^{m+h}
+     \left[\binom hd t^d\right]\left[\binom md(4t)^{-d}\right]\\
+ &\le \binom ph 4^{m+h}(1+t)^h(1+1/(4t))^m .
+\end{align*}
+For $L=0$ take $t=1/2$, yielding $\binom pm36^m$. Here $q\le2m$,
+so the recursion overhead is $2^{O(\log^2(m+1))}$. This proves the
+first bound of Theorem~\ref{main}.
+
+\begin{theorem}\label{dag}
+For a supplied overlay of depth $L$ and $2h\le p$, multiply the last
+displayed bound by
+$2^{O(\log^2(n+1))}(n+a+1)^{O(a(L+1))}\poly(N)$ to obtain an upper
+bound on deterministic time in polynomial space. For $L=1$ and fixed
+$a$ this gives $O^*(3.841^n)$ at $85\%$ core and $O^*(1.968^n)$ at
+$94\%$ core, also for larger fractions.
+\end{theorem}
+For $L=1$, $t=3/10$ gives $\binom p{2m}(14872/75)^m$. The remaining
+calculation is common to both cases. Set $r=L+1$ and take $c=36$ or
+$14872/75$ respectively. For $x>0$,
+\[
+ \binom p{rm}c^m\le (c/x^r)^m(1+x)^p.
+\]
+The table gives exact rational tests $(c/x^r)^M(1+x)^P<b^{M+P}$.
+\[
+\begin{array}{c|r r|r|r|r}
+ L & M & P & x & b & \text{final base}\\ \hline
+ 0 & 1 & 9 & 1/8 & 1.959 & 1.960\\
+ 0 & 1 & 3 & 1/2 & 3.950 & 3.951\\
+ 0 & 253 & 747 & 253/494 & 3.995 & 3.998\\
+ 1 & 3 & 17 & 6/11 & 3.840 & 3.841\\
+ 1 & 3 & 47 & 6/41 & 1.967 & 1.968
+\end{array}
+\]
+In each row $c/x^r>1+x$. If $mP\le Mp$, raising to $M+P$ and
+replacing $Mp-mP$ copies of the smaller factor by the larger proves
+the bound $b^{m+p}$. The slack absorbs $2^{o(n)}$ overhead whenever
+$a(L+1)\log(n+a+1)=o(n)$.
+
+\newpage
+\section{Singly exponential dependence on the outside size}
+Return to $L=0$ and fixed $a$. If $p\le m$, then $n\le2m$ and the
+unrestricted recursion suffices. If $m=0$, Section 3 takes polynomial
+time. Otherwise consider the $k=s+2d\le2m$ core labels adjacent to
+the outside in a tour. We use a family of colorings with $k$ colors
+such that every $k$-set is separated by at least one coloring.
+
+\paragraph{A streamed construction.}
+For $k>1$ encode the $p$ labels in binary and compress to $M=2^b$
+positions, where $k^2\le M<2k^2$. Enumerate all binary Toeplitz
+matrices with $b$ rows and $\lceil\log_2 p\rceil$ columns, over
+$\mathbb F_2$. The number is $O(Mp)$ since the diagonals are free bits.
+For a nonzero difference vector, its first nonzero coordinate gives
+a fresh diagonal bit in each successive output row. Earlier rows and
+the later coordinates within that row involve only earlier diagonals.
+Each pair thus collides in a fraction $1/M$ of the maps. A union bound
+gives an injective map on the target set.
+
+Let $\ell=\lceil\log_2 k\rceil$. Enumerate cuts of the $M$ positions
+into $\lceil k/\ell\rceil$ consecutive intervals. Some choice puts at
+most $\ell$ targets in each. On the $M$ positions build a small list
+of maps to $\ell$ colors separating every $\ell$-set at least once.
+A uniform map succeeds on a given set with probability
+$\ell!/\ell^\ell\ge e^{-\ell}$. In each round choose one map coordinate
+at a time by maximizing the conditional expected number of newly
+separated sets. An unseparated target with $j$ colors already assigned
+distinctly contributes $(\ell-j)!/\ell^{\ell-j}$, and a collision
+contributes zero. Stream all $\ell$-sets and test the previously
+chosen maps. After $O(e^\ell \ell\log(M+1))$ rounds all are covered.
+The list is polynomial in $k$ and construction takes
+$2^{O(\log^2(k+1))}$ time. Smaller sets extend to $\ell$-sets.
+
+Use a disjoint palette per interval and enumerate one local map per
+interval. Including cuts, this gives $k^{O(k/\ell)}=2^{O(k)}$ choices.
+Guess the $k$ used colors among the $O(k)$ available colors, renumber
+them and send unused colors to the first. This preserves the desired
+separation on one branch. For $k=1$ take a constant map.
+
+\paragraph{Why color only the boundary?}
+Each bucket now supplies exactly one special label. Its remaining
+labels can be optimized locally as middle tokens. No joint enumeration
+of the actual $k$ labels is needed. The next section specifies how the
+recursion accounts for those remaining labels and connects the tour.
+
+\newpage
+\section{Charging a bucket once}
+For a fixed coloring guess one of $2a+1$ roles per color. These are
+singleton, exit with incoming port $i$, and entrance with outgoing
+port $j$. Require $s$ singletons and $d$ of each boundary role.
+A middle label $v$ between a preceding port $i$ and following port $j$
+is a token $i\to j$ of price $K[i,v]+F[v,j]$.
+
+Pack the paths in exit-color order, omitting exits and retaining
+entrance colors as sinks. The symbols are all outside labels,
+singletons and entrances. There are $q=m+s+d\le2m$ symbols. Every
+path starts outside after its exit and ends with an outside label
+followed by an entrance. Both neighbors of a singleton are outside.
+The source rank is known from the number of entrances read. In
+particular a reset inserts the next exit, with no arc charged from
+the preceding entrance.
+
+For one color enumerate the special physical label $u$ in its bucket.
+Its charge for the given neighboring outside labels is
+\[
+\begin{array}{c|l}
+ \text{role} & \text{price}\\ \hline
+ \text{exit before }x & K[i,u]+w(u,x)\\
+ \text{entrance after }y & w(y,u)+F[u,j]\\
+ \text{singleton between }x,y & w(x,u)+w(u,y).
+\end{array}
+\]
+Exclude unavailable options. For each possible matrix of counts of
+middle links $i\to j$, match the other labels of this bucket to
+exactly those slots at the middle prices. Keep the minimum over $u$
+for each matrix. The singleton uses the same $u$ on both arcs.
+
+Charge these tables at the exit step, entrance step and completed
+singleton triple respectively. Charge ordinary outside arcs directly.
+At an entrance add one link from the current path's exit port to
+the entrance port. Keep the last two symbols and the path rank in
+the finite state so that a triple crossing a midpoint is charged
+once. Each subproblem returns a table indexed by total link counts.
+Combine by adding counts and minimizing the sum of costs for each
+result. Since there are at most $(n+1)^{a^2}$ count matrices, the
+table operations and storage per frame are polynomial for fixed $a$.
+Compute each child table once per split before combining.
+
+At the root require equal incoming and outgoing totals at every
+port and connected undirected support on the active ports. Match the
+equally numerous port ends arbitrarily. The cut argument now applies
+to the resulting tokens. Distinct buckets give disjoint physical
+choices and the middle slots use every leftover label. Conversely an
+optimal tour supplies one separated coloring, the roles and all local
+count tables. This proves exactness. The family, role guesses and
+$4^q$ recursion each cost $2^{O(m)}$ times polynomial factors. Only
+one branch and polynomially many tables are live, proving the final
+claim of Theorem~\ref{main}.
+
+\newpage
+\section{Recognition before optimization}
+\paragraph{Global factors and a hidden overlay.}
+Suppose the factor tables are supplied on all labels. We are given a
+deletion budget $m$ and depth limit $L$. Compute the base minimum for
+each off-diagonal pair, using $+\infty$ when no factor is available.
+An observed price above the base is impossible on two retained labels.
+An observed price below the base forces a direct exceptional arc at
+that price. These are the only mandatory exceptional arcs. If no high
+pair remains, the graph of low pairs with the observed prices realizes
+the matrix exactly.
+
+The low graph has the required depth precisely when there is no walk
+of $L+1$ edges. A cycle permits arbitrary lengths, and a walk in a DAG
+cannot repeat a label. Thus we may clamp $L$ to $n-1$. Compute the
+possible starting labels for each length, starting with the whole
+retained set at length zero and taking the predecessor set each time.
+Tracing one witness uses polynomial time and space.
+
+Branch on the two endpoints of a high pair if one exists. Otherwise
+branch on the distinct labels of a forbidden walk, at most $L+2$.
+Every feasible retained set omits a branch candidate. A depth-first
+search therefore returns a certificate or proves failure in at most
+$(m+1)(L+2)^m$ nodes. Optimize the full original matrix once, using
+the omitted labels as outside vertices. At depth one, $3^{0.15n}$
+and $3^{0.06n}$ fit within the respective rates of Theorem~\ref{dag}.
+
+\paragraph{One-sided types with no supplied tables.}
+A different recognition problem asks for
+$w(u,v)=f(u)+K[r(u),v]$ off the diagonal with at most $a$ row types.
+When the target size is at most $2a$, enumerate exact-size sets and
+type assignments and propagate row and column potentials on each
+type's bipartite equation graph. Restriction preserves feasibility.
+Otherwise guess one representative per singleton type, two for every
+other type, a protected column $c$ outside them and a second protected
+label $b\ne c$. Protect the representatives too. Such guesses exist in
+any solution. Normalize each row $u\ne c$ by subtracting $w(u,c)$.
+For each nonsingleton type one of its representatives defines each
+normalized column off the diagonal. Disagreement forces deletion of
+that column. A singleton is confined to its sole row. Test the anchor
+row at each nonsingleton type $i$ with shift $w(c,b)-K[i,b]$.
+
+Test every retained row against its allowed prototypes. A row fitting
+none supplies one failed column per allowed type. Delete the row or
+one failed column, skipping protected labels. Any solution respecting
+the outer guesses survives a branch. When every row fits, choose its
+type independently and check the equations. The time is
+$(a+1)^m n^{O(a)}\poly(N)$ in polynomial space. With at most eight
+types and $m\le0.1n$ this recognition cost fits the $1.960$ bound.
+Use one port per type and allow emission only to a row's own type.
+General factor learning is outside this result.
+
+\newpage
+\section{More restrictive additive cores}
+Suppose the normalized internal table is $K[r(u),c(v)]$, with $a$
+row and $b$ column types. For $p>m>0$, guess the $s$ singleton core
+labels and the two sets of $d$ outside endpoints of the remaining
+paths. Overlapping endpoints are isolated paths. Guess the incoming
+column type at each exit and the outgoing row type at each entrance.
+The path recursion now orders $m+s-d$ nonsources. It records the
+counts of links from exit types to entrance types, using the sink
+rank to identify the source. Isolated paths give fixed contributions.
+
+Guess the joint-type counts of the middle labels. Match all nonsingleton
+core labels to the boundary slots at the respective crossing prices
+and to middle slots of the required joint type at zero price. Each
+middle label supplies a link from its column to its row type. Each
+outside path with its assigned ends supplies a link in the same
+direction. Enumerate counts of reverse links at the table prices to
+balance the two layers, requiring connected active support. Pair equal
+port ends and splice as in Section 2. Every scored arc then connects
+successive physical segments. A single segment has distinct first and
+last labels when $n>1$. Conversely every tour supplies the counts.
+For $m=0$ only middle labels and scored arcs remain.
+
+For a one-sided table $K[r(u),v]$ use only row ports. Guess the
+preceding port $i$ at each exit and the own type at each entrance.
+Charge the exit assigned label $u$ both $K[i,u]$ and the crossing
+price. Charge a middle slot $i\to j$ the price $K[i,v]$ for any
+assigned $v$ of type $j$. An entrance pays only the crossing and must
+have the specified type. The same balance and connectivity tests now
+apply to this single layer. If the normalized cost is zero, any cyclic
+order of the paths works with distinct assigned boundaries.
+
+\paragraph{Common estimate.}
+Write $z=\sqrt{ab}$ in the rectangular case, $z=a$ in the one-sided
+case and $z=1$ for the zero table. For fixed type counts all the
+profile tables have polynomial size. For $t\ge1$ the leading sum is
+\[
+ \sum_{d+s\le m}\binom md^2\binom ps z^{2d}4^{m+s-d}
+ \le (2t+z)^{2m}(1+4/t^2)^p.
+\]
+Multiply each summand by $t^{2(m-d-s)}$, extend both sums and bound
+the sum of squares in $d$ by the square of the sum. The binomial
+theorem gives the display. At $90\%$ core take $t=6$ for $z=1$ or $2$,
+and $t=29/4$ for $z=8$. The respective pre-overhead bases are below
+$1.84,1.87,1.992$, giving $1.85,1.875,1.995$ after slack. For $z=1$
+and $t=11/4$ the test
+$(169/4)^{2897}(185/121)^{7103}<4^{10000}$ also gives a strict
+sub-four rate at $71.03\%$ core.
+
+\newpage
+\section{Scope, verification and credit}
+\paragraph{Why an overlay enlarges the model.}
+Consider a constant base of one, with a matching of exceptional arcs
+$u_i\to v_i$ of price zero between disjoint sets. This has depth one.
+Any single additive factor attaining zeros at two matched positions
+must be available on both crossed positions as well. The sum of its
+two crossed prices equals the sum of the matched prices, hence zero.
+Both crossed prices must be at least one, a contradiction. Thus the
+number of factors needed without the overlay is at least the size of
+the matching. The supplied base itself uses one port.
+
+\paragraph{Example of the connectivity test.}
+Two cheap direct cycles can satisfy every degree constraint and still
+fail to visit all vertices in one tour. Even when every cycle uses a
+factor, two cycles using disjoint ports and no link between them give
+a forbidden cut. If instead both use a common port, swapping two
+heads merges them at exactly the same charge. This is the reason for
+preserving concrete links in the assignment step. Fixing only the
+active port counts can lose the optimum comparison.
+
+\paragraph{Formal coverage.}
+The accompanying Lean development distinguishes exact mathematical
+reductions from their resource analysis. It treats tours as successor
+permutations, proves the equivalence with reachability by iteration,
+and proves the two cost inequalities of Lemma~\ref{splice}. It checks
+the cut and link certificates, the finite-state midpoint recurrence
+and its recursive call count, obstruction-based search for globally
+supplied factors, and rational bounds on the physical branch terms.
+The verification record maps these results to the individual
+statements and separates the six original supporting modules.
+
+The polynomial-time implementation of assignment, its coupling to
+physical path covers and pins, and the resource accounting for the
+whole algorithm are written proofs. The colored algorithm and
+reconstruction of unknown one-sided prototypes likewise rely on the
+arguments here. The proofs concern exact optimum cost. They do not
+certify a particular implementation, benchmark or unrestricted
+polynomial-space improvement.
+
+\paragraph{Origins.}
+The original reports credit an interactive Gemini 4 Neon XHigh pass
+for the additive decomposition, the direction of the physical
+boundary witness and the overlay cut. The all-core fixed-width case
+is related by sign reversal to the
+\href{https://sites.lsa.umich.edu/barvinok/wp-content/uploads/sites/1434/2025/05/tsp.pdf}{warehouse and tunnel algorithms of Barvinok, Johnson, Woeginger and Woodroofe}.
+For the splitter framework see
+\href{https://doi.org/10.1109/SFCS.1995.492475}{Naor, Schulman and Srinivasan}.
+The finite-type all-core case is related to
+\href{https://doi.org/10.1137/0213007}{many-visits TSP}.
+The original reports give further references and implementations.
+No priority claim is made.
+\end{document}
