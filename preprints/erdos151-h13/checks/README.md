@@ -1,10 +1,11 @@
 # Independent finite checks
 
-Run the three Python 3 checks with assertions enabled. The first two generate the objects they inspect. The last reads the literal masks and demands from the mirrored Lean sources. None reads the research dossier. Lean checks its proofs independently.
+Run the four Python 3 checks with assertions enabled. The first two generate the objects they inspect. The last two read literal data from the mirrored Lean sources. None reads the research dossier. Lean checks its proofs independently.
 
 * `python3 -IB mixed_links.py`
 * `python3 -IB wagner.py`
 * `python3 -IB frozen_extensions.py`
+* `python3 -IB base_coverage.py`
 
 ## Frozen extensions of the 129-edge base
 
@@ -12,7 +13,11 @@ Run the three Python 3 checks with assertions enabled. The first two generate th
 
 For each of the 23 additional inputs, start with the 34 masks from [Ramsey34](../../../lean/MathProofs/Erdos151/Ramsey34.lean) and add the specified edges. Check triangle freedom and the degree bound at each step. A pair demand requires two distinct nonadjacent vertices with no common neighbor. The initial demands conflict pairwise, so a permutation can name their marks. In the five-mark checks, start the last row empty. For a further pair try all six marks. For an independent eight-set try placing each member into each of the two specified rows, since the set must meet at least one of them. Discard a branch only when a row would contain adjacent vertices. Every final list of possible states is empty.
 
-For a separate coverage calculation, enumerate all choices of two or three additional edges from the 13 positions, retaining triangle freedom and maximum degree eight. Compare each candidate with the corresponding certificates by simultaneous color refinement and branching on tied classes. At a discrete coloring, check the resulting bijection on every neighborhood. The counts are for sets of added edges on this fixed vertex numbering. At 131 edges the eleven certificates match 54 of 66 candidates. At 132 the twelve certificates match 66 of 166. This leaves unmatched candidates at both sizes and says nothing about graphs lacking the base.
+For a separate coverage calculation, enumerate all choices of two or three additional edges from the 13 positions, retaining triangle freedom and maximum degree eight. Compare each candidate with the corresponding certificates by simultaneous color refinement and branching on tied classes. At a discrete coloring, check the resulting bijection on every neighborhood. The counts are for sets of added edges on this fixed vertex numbering. At 131 edges the eleven certificates match 54 of 66 candidates. At 132 the twelve certificates match 66 of 166. These counts refer to the original 23 certificates alone.
+
+[Base coverage](base_coverage.py) replays the 30 further proofs with ordinary sets and the actual degree at each vertex. It reconstructs all 15 initial choices up to permutation for the largest tree. An independent eight-set must meet at least one of each two distinct marks. Every closed neighborhood must meet every mark. A binary split considers both possible answers about one incidence. A pair demand tries all viable names including one fresh name if available. Closed branches are checked against these rules.
+
+The script verifies the six permutations on all neighborhoods of the base and applies them to the 53 representatives. Their images give exactly the 66 and 166 admissible sets of extra edges. The corresponding Lean coverage proofs are independent of both Python programs. This still leaves the graphs without a spanning copy of the base.
 
 ## Mixed links at order 63
 

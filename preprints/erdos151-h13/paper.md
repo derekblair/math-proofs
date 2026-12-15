@@ -6,7 +6,7 @@ For a finite simple graph G, a clique transversal meets every inclusion-maximal 
 
 > Target    If G is K₄-free, n ≥ 63 and H(n) = 13, then τ(G) ≤ n − 13.
 
-For n ≥ 65 we prove this statement in Lean. Orders 63 and 64 remain conditional. One route uses R(3,10) ≤ 41. A second needs only the 34-vertex tests on pages 16–18. We make no claim that H(n) equals 13 at a particular order.
+For n ≥ 65 we prove this statement in Lean. Orders 63 and 64 remain conditional. One route uses R(3,10) ≤ 41. A second needs only the 34-vertex tests on pages 16–19. We make no claim that H(n) equals 13 at a particular order.
 
 ### 1   From a free set to a transversal
 
@@ -406,7 +406,34 @@ Write L for the sum of the six values of s. Each group occurs twice, so the term
 
 > 294 + L ≤ m + 4q + 6x + 6h ≤ 296 − x.
 
-Equality forces h = 6 and every s = 0. Both ends of an edge in D then miss Z. Each other vertex in D already meets all six groups and can send at most two edges to Z, a contradiction. Further checks exclude eleven inputs at 131 edges and twelve at 132. The small cases and the remaining long rows are open.
+Equality forces h = 6 and every s = 0. Both ends of an edge in D then miss Z. Each other vertex in D already meets all six groups and can send at most two edges to Z, a contradiction. The remaining residuals have at most 132 edges, subject to the saturated test of §36.
+
+---
+# Residuals containing the base
+
+## Every addition through 132 edges is excluded
+
+### 39   Accounting for the extra edges
+
+Fix a spanning copy of the 129-edge graph from §27. Any new edge must join nonadjacent vertices with no common neighbor in that copy. In its numbering there are 13 positions. List the new edges in this order. Counting both orientations proves that the degree sum is 258 plus twice the list length.
+
+Lean checks every sublist of length two or three. A collision at an endpoint is rejected only after checking a degree above eight. For every surviving sublist a permutation preserving the base takes the new edges to a certified list. Six explicit permutations suffice. The first two numerical columns count sublists before and after the degree check. The last three count representatives.
+
+| Edges | Subsets | Kept | Old | Added certificates | Total |
+| 131 | 78 | 66 | 11 | 4 | 15 |
+| 132 | 286 | 166 | 12 | 26 | 38 |
+
+### 40   Branching on a single incidence
+
+For each mark keep two sets of vertices, required and forbidden. Placing a mark forbids it at every neighbor. A vertex of degree seven or eight has room for at most two or one marks respectively. Only a new placement consumes a place. A demand tries every possible mark, with one name sufficient for all still unused names by a permutation fixing the other marks.
+
+We may also split on whether a given vertex carries a specified mark, checking both outcomes. A branch fails if an independent eight-set misses two distinct marks, or if a vertex and all its neighbors miss one mark. The second condition uses coverage away from the root. These arguments allow empty labels and do not require long rows.
+
+### 41   What remains
+
+All tests now concern graphs without a spanning copy of the base. In the saturated test of §36, six long rows are already covered by the long-row obligation. Otherwise one row has length five. The total s of all lengths is at least 44 by §24 and at most 45. The other five lengths are seven or eight. With p singleton labels, s + p equals 68 plus the sum of the excesses of label sizes over two. Thus p is 23 or 24, every private group has size three or four, and the total excess is at most one.
+
+The remaining tests are these short saturated cases at 118–130 edges and the long rows at 118–132 edges. It would suffice to prove that every inclusion-minimal residual in the latter edge range contains the base. This classification remains open in Lean, so orders 63 and 64 are still conditional.
 
 [1] V. Angeltveit, R(3,10) ≤ 41, arXiv 2401.00392.
 [2] B. McKay and K. M. Zhang, The value of the Ramsey number r(3,8), 1992.
