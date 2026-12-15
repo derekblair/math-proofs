@@ -1,22 +1,70 @@
 # Verification of PR #176
 
-**PARTIAL** for exact poset counting and minimum jumps. The draft proves supporting identities in Lean. **No Lean theorem connects either algorithm on an arbitrary labelled poset to its exact answer, bit time and polynomial space bound.** This gap applies even to the original $O^*(2.4889^n)$ claim.
+**Draft. The untagged counter is correct for every finite labelled poset.** Lean also bounds its total subset charge by $5(n+1)^6(2.4889)^n$. The deterministic bit-time and live-space bounds are still open in Lean, as are the tagged jump histogram and the faster volume algorithm.
 
-[Paper](preprints/polyspace-poset-algorithms/paper.pdf) · [TeX](preprints/polyspace-poset-algorithms/paper.tex) · [Independent checks](preprints/polyspace-poset-algorithms/checks.py) · [Draft reports](research/reports/2026-11-29-polyspace-poset-algorithms/)
+[Paper](preprints/polyspace-poset-algorithms/paper.pdf) · [Source](preprints/polyspace-poset-algorithms/paper.tex) · [Base theorem](lean/MathProofs/PolyspacePoset/Main.lean) · [Audit](lean/PolyspacePosetAudit.lean) · [Reports](research/reports/2026-11-29-polyspace-poset-algorithms/)
 
-## Statement fidelity
+## What the theorem counts
 
-For a poset on $n$ explicitly given, distinct labels, write $H_j$ for the number of linear extensions with exactly $j$ adjacent incomparable pairs. There is one empty extension with zero jumps. For nonempty inputs the number of jumps equals $n-1$ minus the number of adjacent comparable pairs (bumps). The [reference helper](research/reports/2026-11-29-polyspace-poset-algorithms/jump-hist-polyspace.py) indexes by bumps. Thus for $n>0$ the minimum is $n-1$ minus the **largest** occupied bump index. For example, with only $a<b$ on three labels, the jump histogram is $2z+z^2$.
+`PolyspacePoset.base_counter` takes an arbitrary list of labels in a partial order with decidable equality and strict comparison. The distinct labels form the induced finite poset $P$, with $n=|P|$. Input order is immaterial. Repeated occurrences of one label describe a single vertex. The result is the cardinality of the permutations of $P$ in which no later label is strictly below an earlier label. This gives one extension for the empty input. The universal permutation enumeration appears only in the specification.
 
-| Written claim, in deterministic bit time and polynomial space | What still needs to be proved in Lean |
+For optional maximal labels $A$ disjoint from a core $Q$, `counter_correct` and `row_subsets` identify entry $k$ with $\sum_{S\subseteq A,\ |S|=k}e(Q\cup S)$. A label is early if no member of the right core $R$ precedes it. Fix a left ideal $L$, write $E$ for the early labels and $B=A\setminus E$. A prefix using $i$ early labels, a stripped suffix using $r$ late labels and $j=k-i-r$ extras contribute
+
+$$F(L,E;i)F(R,B;r)\binom{|E|-i}{j}\prod_{t=0}^{j-1}(|R|+r+t).$$
+
+Each extra has one recoverable position after the first suffix token. The first $|L|$ core labels and the first subsequent core token determine the cut even if there are intervening optionals. The proof works for any cut with nonempty right core. In particular the singleton base can cut at zero and count ordered subsets on each side of the sole core token. This polynomial base and a scan of all subsets implement the mathematical recurrence independently of the Python helper's closed formula and pruned enumerator.
+
+## Proof map
+
+All modules below are in [MathProofs/PolyspacePoset](lean/MathProofs/PolyspacePoset/).
+
+| Modules | Checked conclusion |
 | --- | --- |
-| [Base counter](research/reports/2026-11-29-polyspace-poset-algorithms/linear-extensions-polyspace.md) gives $\sum_j H_j$ in $O^*(2.4889^n)$. | Prove that cutting before the first right core label and deleting the optional extras is a bijection. Sum its insertion multiplicities over all midpoint ideals and prove that every extension occurs once. |
-| [Jump histogram](research/reports/2026-11-29-polyspace-poset-algorithms/jump-hist-polyspace.md) gives all $H_j$ and hence $\min\{j:H_j>0\}$ in $O^*(2.4889^n)$. | Prove the tagged table invariant, exact loss of occupied bump gaps, endpoint join with the dual half and conversion to jumps. Derive the minimum from the histogram, including the empty input. |
-| [Nested matching](research/reports/2026-11-29-polyspace-poset-algorithms/linear-extensions-nested-matching.md) improves plain counting to $O^*(2.47144^n)$. | Prove the signed singleton and pair expansion over core orders, the strict gate at a prefix transition, and exact recovery from the scaled path sum. Justify the four evaluators, their prices and the uniform bound. |
+| [Words](lean/MathProofs/PolyspacePoset/Words.lean), [Insertion](lean/MathProofs/PolyspacePoset/Insertion.lean) | Distinct labelled words and the empty-core base. Removing a specified fresh label inverts insertion. `tails_card` gives the rising product. |
+| [Cut](lean/MathProofs/PolyspacePoset/Cut.lean), [Bijection](lean/MathProofs/PolyspacePoset/Bijection.lean), [Recurrence](lean/MathProofs/PolyspacePoset/Recurrence.lean) | `midpoint_bijection` proves unique decoding and coverage. `countRow_split` sums all fibres, `insertion_ratio` gives the factorial quotient and `countRow_one` closes the singleton base. |
+| [Scan](lean/MathProofs/PolyspacePoset/Scan.lean), [Traversal](lean/MathProofs/PolyspacePoset/Traversal.lean), [Counter](lean/MathProofs/PolyspacePoset/Counter.lean) | Depth-first include/exclude scan, exact sum over fixed-size ideals, two child vectors per successful split and zero-padded lookup at every degree. |
+| [Exact](lean/MathProofs/PolyspacePoset/Exact.lean) | At full degree, taking the maximal labels as optional counts the whole ideal. Reversing a word preserves the count in the dual. `exactCount_correct` combines the two halves. |
+| [Matching](lean/MathProofs/PolyspacePoset/Matching.lean), [Work](lean/MathProofs/PolyspacePoset/Work.lean) | On the same `walk`, charge $2^q$ per call, including leaves. For any $r$ disjoint comparable pairs on $q$ core labels, `work_bound` is $(q+1)^6 4^q(2/3)^r$. The proof sums both child discounts and absorbs the ceiling loss at every depth. |
+| [Outer](lean/MathProofs/PolyspacePoset/Outer.lean), [Residual](lean/MathProofs/PolyspacePoset/Residual.lean), [Price](lean/MathProofs/PolyspacePoset/Price.lean) | `outer_A` sums weights over maximal antichains. `outer_B` uses an independent unmatched set. The forced and free cases both give factor $4/3$. A lost complete pair is charged to a distinct maximal endpoint. |
+| [Rate](lean/MathProofs/PolyspacePoset/Rate.lean), [Main](lean/MathProofs/PolyspacePoset/Main.lean), [Stack](lean/MathProofs/PolyspacePoset/Stack.lean) | The rational cutoff $7/64$, both outer halves and the outer scan give `totalWork_bound`. A completed row entry on $s=\lvert Q\cup A\rvert$ labels needs at most $s^2+s+1$ bits. Along $h>0$ descents, $2^{h-1}<q$ and the sum of one vector length per active frame is at most $(h+1)(\lvert A\rvert+1)$. |
 
-All three need a resource argument for the actual recursion. This includes the weighted sums over ideals at each level, computing child tables once per split, polynomial integer sizes and the live storage of a depth-first evaluation. The earlier $2.478$ and $2.4749$ counting bounds lead to the final draft result. None of these faster counting bounds transfers to the jump histogram.
+## Remaining obligations
 
-## What the six certificates establish
+1. **Base counter resources.** Relate `totalWork` to actual bit operations on an explicit encoding of the input order. Bound the work of enumerating and testing each candidate, updating all degrees and computing binomials, products, sums and their intermediate operands. Account for the live iterator state, both child vectors, partial sums, temporaries and the depth-first stack. The active-chain and completed-entry lemmas alone do not bound peak allocation. No claim of verified running time for the Lean runtime or the Python implementation follows.
+2. **Jump histogram and minimum in $O^*(2.4889^n)$.** Prove the tagged table and base invariants, occupied bump gaps, terminal tag counts, boundary comparisons and dual endpoint join. For $n>0$ convert bump index $b$ to jump index $n-1-b$ and recover the minimum from the largest occupied bump index. Handle the empty word at index zero. Prove the time and space bounds with the extra table dimensions and tag passes.
+3. **Faster plain counting in $O^*(2.47144^n)$.** Prove the signed singleton and pair expansion over core orders, the strict gate at each prefix transition and exact integer recovery from the scaled path sum. Verify the four evaluators, their prices, the five product inequalities, and uniform bit-time and live-space bounds. This rate does not apply to the histogram. Ranking, sampling and marked-adjacency variants also lack end-to-end verification.
+
+## Verification on 15 December 2026
+
+The proof and manuscript are at `46a7f463f8547c53bb6bd09fd1b7154dd142feab`. The resume point was `47500ca96814346a7dac0e0a197d544b79ee4f03`. Master advanced during the work. Merge `3747202abc7144b516bc1c3efad5a60b3893b473` incorporates master `c6deddc7dcd84b5b1845a59a65c07b5e27277985` through PR #175. Both the catalogue and the Lean root retain the previous entries and add PR #176.
+
+**Build scope.** The clean builds on nibbles used the exclusive host lock `/tmp/math-lean-build.lock`, checked the 100 GB disk floor and used elan with Lean 4.35.0 and Mathlib `56a005855ea17e0b0958f73ec801ae140b0a1679`. All nine dependency heads matched the manifest. Only pinned package outputs and fresh output directories were on the Lean import path. I compiled this PR's Lean modules individually with warnings treated as errors and replayed them against their imports with `leanchecker -v` on one thread. The figures below cover the PR modules only. The unrelated repository-wide library was outside this check.
+
+| Fresh Lean inputs | Modules | Declarations | Theorem entries | Named theorems |
+| --- | ---: | ---: | ---: | ---: |
+| Base counter | 17 | 429 | 291 | 116 |
+| Earlier standalone companions | 6 | 81 | 47 | 22 |
+| Total | 23 | 510 | 338 | 138 |
+
+The sources and audit contain zero occurrences of `sorry`, `admit` and `native_decide`. The declaration audit uses `Lean.collectAxioms` and includes private and generated declarations. The union is `propext`, `Classical.choice`, `Quot.sound`, with zero other axioms. The [compiled-module audit](lean/PolyspacePosetAudit.lean) also prints the axiom sets for the main results. For all 99 public base-counter theorems, `#print axioms` gave all three for 94, just `propext` and `Quot.sound` for three, and no axioms for two. Of the 22 named companion theorems, 14 use all three, four use only `propext` and `Quot.sound`, one uses only `propext`, and three are axiom-free.
+
+**Reproduction.** In `lean/`, with the pinned package libraries and a new empty output directory on `LEAN_PATH`, create the subdirectory `MathProofs/PolyspacePoset/` under the output directory. Compile the following stems in order, preserving the module paths under that directory, with `lean -DwarningAsError=true -o`. Run `lean -DwarningAsError=true PolyspacePosetAudit.lean` and `LEAN_NUM_THREADS=1 leanchecker -v MathProofs.PolyspacePoset` in the same pinned environment.
+
+~~~text
+Words Insertion Cut Bijection Recurrence Scan Traversal Counter Stack
+Exact Matching Work Outer Residual Price Rate Main
+~~~
+
+**Finite comparison.** I compared the compiled Lean evaluator with direct enumeration of all permutations on all 408 transitively closed orders with labels in topological order through size five, including zero. Each vertex was represented by its principal down-set ordered by inclusion. I passed the labels in reverse order. All counts agreed, totalling 6,390 extensions. The six-label example with comparisons generated by $0<1<2$, $0<4$ and $1<5$ gave 48 and the optional vector $[1,9,33,48]$ on core $\{0,1,2\}$. These tests used independently generated fixtures. No fetched test scripts or hooks were run.
+
+**Paper.** Pages 1, 3 and 6 describe the base cases, the explicit charge bound and the scope of the Lean theorem. The LaTeX source now uses the installed Tectonic 0.17.0 with the cached v33 bundle. [Reproduction instructions](preprints/polyspace-poset-algorithms/README.md) fix the timestamp. Two clean builds in separate directories with untrusted mode enabled gave byte-identical six-page PDFs matching the committed file.
+
+| File | SHA-256 |
+| --- | --- |
+| `paper.tex` | `5d7cdf094f83a90f54c403e48a9285317aacadf245d775b5e904b0d217d6b5a5` |
+| `paper.pdf` | `02666f05e9be5fd2ce5209f4332b9683a505a0f7edfff9d957790b0b63791e20` |
+
+## Earlier standalone certificates
 
 | File | Named theorems | Scope |
 | --- | ---: | --- |
@@ -31,27 +79,11 @@ The statements match their local uses in the reports. For the histogram, the thr
 
 The last file checks that the four weights add to 20,000. It does not prove the five product inequalities for the final rate or bound a computation on $n$ labels. The additional ranking, sampling and marked-adjacency algorithms likewise have no end-to-end certificate here.
 
-## Verification inputs
+## Earlier independent checks
 
-I merged master `41d9053bd0b1a5dca540707d52b6e35f491cf440` into the existing PR branch at `19993e739d928890d8bd1603d136a6f1a82516f1`. The merge `1b0acf07f8eb3c3b10df4e6399a1cc39aba20881` preserves master’s complete Lean import list and catalogue byte for byte. The 28-file research directory has the same Git tree on the draft and the merge. All six Lean sources are standalone companions in that directory.
+The earlier verification used a separate [standard-library checker](preprints/polyspace-poset-algorithms/checks.py) from the mathematical descriptions. It imports no draft code. These tests check the formulas on finite inputs and provide no asymptotic guarantee.
 
-## Local results, 15 December 2026
-
-* **Fresh build passed.** I exported the six sources from the merge into a new directory with empty output, using Lean 4.35.0 and Mathlib `56a005855ea17e0b0958f73ec801ae140b0a1679`. All nine package revisions matched the manifest. Only pinned package outputs and the new output directory were on the import path. Each source compiled separately with `lean -DwarningAsError=true -o`. One-core `leanchecker -v` replayed each new module against its imports.
-* **Trust checks passed.** The six sources contain zero occurrences of `sorry`, `admit` or `native_decide`. The audit below used `Lean.collectAxioms` on all 81 declarations, including 47 theorem entries after elaboration. The only axioms used were `propext`, `Classical.choice` and `Quot.sound`. Of the 22 named theorems, `#print axioms` reported all three for 14, only `propext` and `Quot.sound` for four, only `propext` for one, and no axioms for three.
-* **Paper reproduced.** Two independent plain pdfTeX builds in separate directories with shell escape disabled gave byte-identical six-page PDFs. I compared both outputs with the committed file and inspected all six pages. [Build instructions](preprints/polyspace-poset-algorithms/README.md) use only the TeX source.
-* The build, replay, independent checks and PDF runs used the exclusive Dominic Lean build lock. The lowest recorded free space on the root filesystem was 118,084,255,744 bytes.
-
-| File | SHA-256 |
-| --- | --- |
-| `paper.tex` | `0d1670d981ccaee3e241ad1bda9e4c907b076d2f2499a072556f6966f0b5d549` |
-| `paper.pdf` | `163d7d5243fd3ed98e43dfd2189bb230ff053b02a5f381640068298ea8d950e3` |
-
-## Independent finite checks
-
-I wrote a separate [standard-library checker](preprints/polyspace-poset-algorithms/checks.py) from the mathematical descriptions. It imports no draft code. These tests check the formulas on finite inputs and provide no asymptotic guarantee.
-
-* The slot recurrence and outer join agreed with direct permutation histograms on all 408 transitively closed orders with labels in topological order on zero through five vertices. I also compared 375 full tagged tables on a four-label chain with three optional labels, varying their predecessor prefixes and tag.
+* The slot recurrence and outer join agreed with direct permutation histograms on all 408 transitively closed orders with labels in topological order on zero through five vertices. The earlier checks also compared 375 full tagged tables on a four-label chain with three optional labels, varying their predecessor prefixes and tag.
 * Exact rational integration over individual core words gave the direct extension count for 8,959 choices of an order and a core with residual components of size at most two. This tests the expansion independently of the midpoint implementation.
 * The eight four-label orientations gave maximum weight $124/315$. Exact rational arithmetic confirmed the two histogram threshold inequalities and all five comparisons for the weighted geometric mean on page 6.
 
