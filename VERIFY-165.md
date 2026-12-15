@@ -1,6 +1,50 @@
 # PR #165 verification
 
-**PARTIAL · 15 December 2026.** The simultaneous grid census is proved. The general rejection of parallel spread designs remains open. The [paper](preprints/tomar-pencil/paper.pdf) proves the corollary using [Tomar, Theorem A](https://hexagonmath.org/pdf/2611.00389v1). Lean proves Theorem 1 and gives a conditional corollary. Keep this PR in draft.
+## Fifth formalization pass
+
+**PARTIAL · 15 December 2026.** The grid census and Theorem 1 are unconditional. The parallel spread rejection and the line bound remain open in Lean. Keep the PR in draft. The [paper](preprints/tomar-pencil/paper.pdf) still uses [Tomar, Theorem A](https://hexagonmath.org/pdf/2611.00389v1) for its corollary.
+
+Resumed from `70ddf9da59f4141f109368470ed90644fbdf6cc0`. Merged master through #180 (`4b9a3b5729364d9f8a7c16898f38ac9593d2bb33`) first, in `c6b20c35f69e72552ca9dc44932ab37158fddc72`. When #177 landed on master (`c5a43f5eb8d5938b1d2893577501b0b5cf8fdb25`), merged it in `0579812fb49bfbcf80cfce42d8188669e2dc3f59`. Both shared files retain every master entry. The additions against master belong to #165.
+
+### Rejection tests
+
+* [RowOverlap](lean/MathProofs/TomarPencil/RowOverlap.lean) counts agreement only in the five declared columns. For each row the two symbol frequencies in its square and its internal target degree sum to four. The three cyclic rotations have equal frequencies. For the two orders with the same first label the frequencies sum to three for a common symbol outside the marked triple and two for a fifth symbol.
+* [OrbitBounds](lean/MathProofs/TomarPencil/OrbitBounds.lean) shows that a double fifth symbol meets each of the six available common symbols once in its three rotations. If a common singleton occurs, there are exactly three double fifth symbols. [SlotStructure](lean/MathProofs/TomarPencil/SlotStructure.lean) proves that a regular input satisfying matching has one pattern on all six squares. Uniform squares have no internal targets and themselves form aligned subarrays. Mixed squares have three internal target edges each. `TD.Skeleton.reject_pattern` rejects every other pattern. See Proposition 3.
+* [BundleGraph](lean/MathProofs/TomarPencil/BundleGraph.lean) uses the twelve affine blocks through the common direction point as anchors. A vertex at an anchor is a set of nine candidates through it with no repeated ordered pair, covering all targets incident with the anchor. Adjacency across different anchors requires disjoint sets of covered pairs, including pairs away from both anchors. `TD.Skeleton.reject_anchor` rejects an input if even one anchor has no vertex.
+* [TargetCount](lean/MathProofs/TomarPencil/TargetCount.lean) counts 10,530 ordered disjoint block pairs and removes 810 distinct pairs in the fixed spreads. Each vertex covers 810 targets. [CliqueCover](lean/MathProofs/TomarPencil/CliqueCover.lean) proves `afterNine_iff` for any prescribed vertex and pivot policy. A successful residual search gives one compatible vertex per anchor, including the prescribed one. Conversely twelve such vertices exhaust the 9,720 targets by counting and leave a partition into 99 candidates after removing the first vertex. See Proposition 5.
+
+### Exact remaining hypothesis
+
+```lean
+theorem exclude_of_cliques (h : CliqueCases P L) : IsEmpty (Pencil A)
+theorem cliques_iff_packing : CliqueCases P L ↔ PackingCases P L
+theorem cliques_iff_parallel : CliqueCases P L ↔ ParallelCases P L
+
+def CliqueCases (P L : Type*) [DecidableEq P] [DecidableEq L] : Prop :=
+  ∀ T : TD P L, ∀ S : T.Skeleton, S.Regular → ∀ U D,
+    T.Pieces S.extra U D → T.Squares S.extra U D → ∀ o ∈ S.axisPts,
+      (∀ Y ∈ D, ∀ V ∈ S.cols, S.Straight Y V o) →
+      (∀ Q : S.Selection U D o, Q.Matching ∧ Q.Classified) →
+      ExactCover.Divisible S.pool S.targets → ∀ F, S.Packing U D o F →
+      ExactCover.Divisible S.pool (S.targets \ S.used F) →
+      ∀ t ∈ S.bundle U o, (∀ Y ∈ D, S.weight Y t = 3) → S.Vertex t F → ¬ S.Clique o t F
+```
+
+These equivalences leave precisely the general nonexistence assertion. The original `exclude_pencil complete` requires `A.LineCap`. The original `exclude_of_labels label_census` requires `ParallelCases P L`. The new graph formulation makes the same parallel rejection test without pivot quantification. No external classification or search result has been assumed as an axiom.
+
+In the **mixed case**, pages 22–24 give a computer-assisted proof excluding the required packing. [mixed.py](preprints/tomar-pencil/verification/mixed.py) normalizes the shared side symbols independently in each of nine positions. Eighteen grids pass the first test. Across all slopes and translations, 528 configurations pass the diagonal tests, six admit six distinct lines on each side and zero admit one further spread. An independent check generated the order-three arrays from coordinates, tried permutations as spread choices and tested completion to a Latin square directly. It reproduced the counts by slope. This exclusion is outside Lean. The formal proof would still have to derive the three classes, couple the labels across squares, justify the enumeration and check the final impossibility.
+
+In the **uniform case**, the alignment argument applies to all nine squares. The page 20 computation treats one choice of four columns and directions with every admissible fifth column. There is no proof here that it covers every uniform input. The remaining work is to rule out the specified clique for arbitrary uniform designs, including the possible choices of directions, subarrays and fifth column. The general classification and SAT exclusions used in Tomar's Section 7 have not been formalized.
+
+### Checks
+
+* Checked Lean commit `9e408d562563edda8e0b39a5a5b03b72afb2ac54` in a separate fresh source directory under the exclusive `/tmp/math-lean-build.lock`. The family output path was empty at the start. The dependency path included only that output path and the pinned packages. Used elan's Lean 4.35.0 (`eb6cafb7`), Mathlib `56a005855ea17e0b0958f73ec801ae140b0a1679` and `lean --trust=0 -s 65536 -DwarningAsError=true -R . -o …` in import order. Free space before individual modules was at least 1,644,411,068,416 bytes, checked against a 100 GiB floor. No fetched scripts or hooks ran.
+* All **148 modules** of this family including the umbrella passed. Compared the source, object, build and audit lists and checked source identity against the checkout. This is a family build. The source scan found zero occurrences of `sorry`, `admit`, `native_decide`, `unsafe` or `axiom` in the family, umbrella and audit.
+* [TomarPencilAudit.lean](lean/TomarPencilAudit.lean) ran in the same environment with warnings as errors and zero import trust. Its 38 explicit axiom reports are standard-only. It also checked all **3,588 declarations**, including **2,268 theorems**, for dependencies. The union was exactly `propext`, `Classical.choice` and `Quot.sound`.
+* Paper and checker commit `9c349037c67e0f012587eeaf07d71318c4a0de83`. The two separate cached Tectonic builds used source epoch `1797336000`. Both copies of the 25-page PDF match the committed file byte for byte. All 17 fonts are embedded. The five added pages were rendered and inspected. PDF SHA-256 `6038df1891deb1cb562cf44f20cf2c49f5cec68c1c6dc0f5e32817f322f7fa29`. TeX SHA-256 `60e901daa2b4080da0c4086e54c6184bd2d4c115b3ee5f0f6bb3fe4e2846b74f`.
+* No new whitespace findings since the merged base. The full branch retains 196 findings across 55 historical research files unchanged since `70ddf9da5`.
+
+Earlier passes below record the statements, hashes and module counts at their respective commits.
 
 ## Fourth formalization pass
 
