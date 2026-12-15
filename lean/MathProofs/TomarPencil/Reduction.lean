@@ -1,5 +1,5 @@
 import MathProofs.TomarPencil.Catalog
-import MathProofs.TomarPencil.Eight
+import MathProofs.TomarPencil.FourTypes
 import MathProofs.TomarPencil.Unresolved
 
 /-! The exact interface between the finite computation, the incidence proof,
@@ -33,6 +33,9 @@ theorem complete_of_grids [DecidableEq L] (h : GridCensus P L Catalog.entries) :
 
 theorem complete_of_eight [DecidableEq L] (h : EightCensus P L Catalog.entries) : Complete A :=
   complete_of_grids (grids_of_eight h)
+
+theorem complete_of_four [DecidableEq L] (h : FourCensus P L Catalog.entries) : Complete A :=
+  complete_of_eight (eight_of_four h)
 
 theorem concentrated_of_complete (cover : Complete A) (D : Pencil A) :
     D.Concentrated := by
