@@ -106,7 +106,7 @@ private theorem mask_comm (s : Finset V) (w : V → ℚ) :
   simp [mul_comm]
 
 omit [DecidableEq V] in
-private theorem subadd (A B : Mat V) : (A + B).rank ≤ A.rank + B.rank := by
+theorem rank_subadd (A B : Mat V) : (A + B).rank ≤ A.rank + B.rank := by
   rw [Matrix.rank, Matrix.rank, Matrix.rank, Matrix.mulVecLin_add]
   exact (Submodule.finrank_mono (LinearMap.range_add_le _ _)).trans
     (Submodule.finrank_add_le_finrank_add_finrank _ _)
@@ -130,7 +130,7 @@ theorem outgoing_child (A : Mat V) {s t : Finset V} (hd : Disjoint s t) :
     simp only [← mul_assoc, hi]
   unfold outgoing
   rw [hsplit]
-  exact (subadd _ _).trans (Nat.add_le_add_left (rank_mul_le_right _ _) _)
+  exact (rank_subadd _ _).trans (Nat.add_le_add_left (rank_mul_le_right _ _) _)
 
 /-- A product crosses a cut on the first or the second factor. -/
 theorem outgoing_product (A B : Mat V) (s : Finset V) :
@@ -142,21 +142,23 @@ theorem outgoing_product (A B : Mat V) (s : Finset V) :
     rw [add_comm, ← mul_add, ← mul_add, ← add_mul, mask_split, one_mul]
   unfold outgoing
   rw [he]
-  exact (subadd _ _).trans (Nat.add_le_add (rank_mul_le_left _ _) (rank_mul_le_right _ _))
+  exact (rank_subadd _ _).trans (Nat.add_le_add (rank_mul_le_left _ _) (rank_mul_le_right _ _))
+
+theorem outgoing_scale (A : Mat V) (w : V → ℚ) (s : Finset V) :
+    outgoing (A * diagonal w) s ≤ outgoing A s := by
+  have h : cut (A * diagonal w) s sᶜ = cut A s sᶜ * diagonal w := by
+    simp only [cut, mul_assoc, mask_comm]
+  unfold outgoing
+  rw [h]
+  exact rank_mul_le_left _ _
 
 theorem outgoing_path (A : Mat V) (ws : List (V → ℚ)) (s : Finset V) :
     outgoing (path A ws) s ≤ (ws.length + 1) * outgoing A s := by
   induction ws with
   | nil => simp [path]
   | cons w ws ih =>
-    have hd : outgoing (A * diagonal w) s ≤ outgoing A s := by
-      have h : cut (A * diagonal w) s sᶜ = cut A s sᶜ * diagonal w := by
-        simp only [cut, mul_assoc, mask_comm]
-      unfold outgoing
-      rw [h]
-      exact rank_mul_le_left _ _
     rw [path, List.length_cons, Nat.succ_mul, add_comm _ (outgoing A s)]
-    exact (outgoing_product _ _ _).trans (Nat.add_le_add hd ih)
+    exact (outgoing_product _ _ _).trans (Nat.add_le_add (outgoing_scale A w s) ih)
 
 theorem rank_sibling (A : Mat V) {s t : Finset V} (hd : Disjoint s t) :
     (cut A s t).rank ≤ outgoing A s := by

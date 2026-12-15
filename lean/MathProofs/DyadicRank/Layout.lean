@@ -61,11 +61,6 @@ theorem fold_eq (F : V → V → ℚ) (C : Finset V → Finset V → ℚ)
 
 variable [Fintype V]
 
-structure Order (V : Type) [Fintype V] [DecidableEq V] where
-  vertices : List V
-  nodup : vertices.Nodup
-  covers : vertices.toFinset = univ
-
 def depth (o : Order V) := Nat.clog 2 o.vertices.length
 
 /-- Bound every directed sibling block of this matrix, at every split. -/
@@ -85,9 +80,10 @@ theorem bounded_mono {A : Mat V} {r q d : ℕ} {vs : List V}
     obtain ⟨ha, hb, hl, hr⟩ := h hs
     exact ⟨ha.trans hle, hb.trans hle, ih hl, ih hr⟩
 
-private theorem path_subtree (A : Mat V) (ws : List (V → ℚ)) (r d : ℕ)
+private theorem lift_subtree (A B : Mat V) (f : ℕ → ℕ) (hf : Monotone f)
+    (ho : ∀ s, outgoing B s ≤ f (outgoing A s)) (r d : ℕ)
     (vs : List V) (hn : vs.Nodup) (h : bounded A r d vs) :
-    bounded (path A ws) ((ws.length + 1) * (d * r + outgoing A vs.toFinset)) d vs := by
+    bounded B (f (d * r + outgoing A vs.toFinset)) d vs := by
   induction d generalizing vs with
   | zero => trivial
   | succ d ih =>
@@ -101,31 +97,39 @@ private theorem path_subtree (A : Mat V) (ws : List (V → ℚ)) (r d : ℕ)
     rw [hu] at e
     rw [union_comm, hu] at f
     rw [Nat.succ_mul d r]
-    refine ⟨(rank_sibling (path A ws) hj).trans ((outgoing_path A ws _).trans
-              (Nat.mul_le_mul_left _ (by omega))),
-            (rank_sibling (path A ws) hj.symm).trans ((outgoing_path A ws _).trans
-              (Nat.mul_le_mul_left _ (by omega))),
-            bounded_mono (ih _ hL hl) (Nat.mul_le_mul_left _ (by omega)),
-            bounded_mono (ih _ hR hr) (Nat.mul_le_mul_left _ (by omega))⟩
+    refine ⟨(rank_sibling B hj).trans ((ho _).trans
+              (hf (by omega))),
+            (rank_sibling B hj.symm).trans ((ho _).trans
+              (hf (by omega))),
+            bounded_mono (ih _ hL hl) (hf (by omega)),
+            bounded_mono (ih _ hR hr) (hf (by omega))⟩
+
+/-- Lift any monotone bound on outgoing ranks to all sibling cuts. -/
+theorem lift_width (A B : Mat V) (f : ℕ → ℕ) (hf : Monotone f)
+    (ho : ∀ s, outgoing B s ≤ f (outgoing A s)) (o : Order V) (r : ℕ)
+    (h : bounded A r (depth o) o.vertices) :
+    bounded B (f (depth o * r)) (depth o) o.vertices := by
+  have he : outgoing A o.vertices.toFinset = 0 := by
+    rw [o.covers]
+    simp [outgoing, cut, mask]
+  simpa only [he, add_zero] using lift_subtree A B f hf ho r (depth o) o.vertices o.nodup h
 
 theorem path_width (A : Mat V) (ws : List (V → ℚ)) (o : Order V) (r : ℕ)
     (h : bounded A r (depth o) o.vertices) :
-    bounded (path A ws) ((ws.length + 1) * (depth o * r)) (depth o) o.vertices := by
-  have e : outgoing A o.vertices.toFinset = 0 := by
-    rw [o.covers]
-    simp [outgoing, cut, mask]
-  simpa only [e, add_zero] using path_subtree A ws r (depth o) o.vertices o.nodup h
+    bounded (path A ws) ((ws.length + 1) * (depth o * r)) (depth o) o.vertices :=
+  lift_width A _ (fun t => (ws.length + 1) * t)
+    (fun _ _ => Nat.mul_le_mul_left _) (outgoing_path A ws) o r h
 
 /-- Include or exclude equal endpoints at the leaves. -/
 def dyadic (o : Order V) (diag : Bool) (ms : List (Mat V)) (u v : V → ℚ) : ℚ :=
   fold (fun x => if diag then u x * v x * entries ms x x else 0)
-    (fun s t => balanced ms s t u v) (depth o) o.vertices
+    (fun s t => balanced o ms s t u v) (depth o) o.vertices
 
 theorem dyadic_eq (o : Order V) (diag : Bool) (ms : List (Mat V)) (u v : V → ℚ) :
     dyadic o diag ms u v =
     ∑ x, ∑ y, if diag = true ∨ x ≠ y then u x * v y * entries ms x y else 0 := by
   let F := fun x y => if diag = true ∨ x ≠ y then u x * v y * entries ms x y else 0
-  have hc : ∀ s t, Disjoint s t → balanced ms s t u v = rect F s t := by
+  have hc : ∀ s t, Disjoint s t → balanced o ms s t u v = rect F s t := by
     intro s t hj
     rw [balanced_eq]
     apply sum_congr rfl
