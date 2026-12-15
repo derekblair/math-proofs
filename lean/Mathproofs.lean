@@ -140,5 +140,8 @@ import MathProofs.CHLocal.Main
 -- Exact four-cycle counts and witnesses from finite-field adjacency rank (PR #178).
 import MathProofs.RankC4
 
+-- Exact fixed min-plus formula complexity of directed TSP (PR #180).
+import MathProofs.TropicalTSP
+
 -- Conditional K₄-free clique-transversal bound at H = 13 (PR #179).
 import MathProofs.Erdos151.Main
