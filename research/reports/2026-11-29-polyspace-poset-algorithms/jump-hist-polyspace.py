@@ -145,7 +145,7 @@ def main():
             assert got==want,(n,P,Q,A,z,set(got.items())^set(want.items()))
             checks+=1
     print(checks,'exact whole histogram satellite calls')
-    
+
     tests=0
     from itertools import combinations
     for n in range(6):

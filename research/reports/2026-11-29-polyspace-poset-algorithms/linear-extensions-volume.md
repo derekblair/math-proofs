@@ -30,7 +30,7 @@ For a chosen child, a whole pair in that child contributes factor 2/3 and the ot
 ```
 The condition on each midpoint can only reduce this sum. Enumeration work at a node is also bounded by its potential times polynomial input work. Adding both children costs only a fixed factor per recursion level, and there are O(log n) levels, hence the whole recursion uses O*(Φ(q,M)) time. No subset memo is retained. The reference code streams the matched states before checking ideals; merely enumerating every unconstrained midpoint is not needed.
 
-All partial integer values are bounded in magnitude by 2^n n! D^n, since there are at most n! partial extension orderings, weights at most D, and at most 2^n expansion terms. Thus bit sizes and space are polynomial. 
+All partial integer values are bounded in magnitude by 2^n n! D^n, since there are at most n! partial extension orderings, weights at most D, and at most 2^n expansion terms. Thus bit sizes and space are polynomial.
 
 ## 3. Combine two deterministic branches
 

@@ -82,7 +82,7 @@ function replay() {
    let exact=0n;
    for(let S=0;S<(1<<n);S++){
      const independent=V.every(u=>!(S&(1<<u)) || !(P[u]&S));
-     if(independent)exact+=4n**BigInt(n-bits(S)); 
+     if(independent)exact+=4n**BigInt(n-bits(S));
    }
    const A=[[5,4,n],[24,25,m],[35,36,x],[29,30,y],[825,841,y],[49,48,y],[48,49,s]];
    if(compare(
