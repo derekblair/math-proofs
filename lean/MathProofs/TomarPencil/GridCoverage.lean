@@ -1,4 +1,4 @@
-import MathProofs.TomarPencil.Matching
+import MathProofs.TomarPencil.CommonBlock
 import MathProofs.TomarPencil.Family0
 import MathProofs.TomarPencil.Family1
 import MathProofs.TomarPencil.Family2
@@ -13,7 +13,8 @@ variable {P L : Type*} [DecidableEq P] [DecidableEq L] {A : Arc P L}
 theorem named : Named P L Atlas.charts := by
   intro t h B v k _
   have a : t = Family0.code ∨ t = Family1.code ∨ t = Family2.code ∨ t = Family3.code := by
-    simpa only [remaining,List.mem_cons,List.not_mem_nil,or_false] using h
+    simpa only [remaining,List.mem_cons,List.not_mem_nil,or_false,
+      Family0.code,Family1.code,Family2.code,Family3.code] using h
   rcases a with rfl|rfl|rfl|rfl
   · exact Family0.covered B v k
   · exact Family1.covered B v k
@@ -38,5 +39,10 @@ theorem exclude_of_parallel (h : ParallelCases P L) : IsEmpty (Pencil A) :=
 
 theorem exclude_of_matching (h : MatchingCases P L) : IsEmpty (Pencil A) :=
   exclude_of_parallel (parallel_of_matching h)
+
+/-- The remaining rejection problem only needs designs with the
+nine simultaneous candidates through the common marked block. -/
+theorem exclude_of_packing (h : PackingCases P L) : IsEmpty (Pencil A) :=
+  exclude_of_parallel (parallel_of_packing h)
 
 end TomarPencil
