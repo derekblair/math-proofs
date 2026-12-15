@@ -90,12 +90,13 @@ theorem ordered_subset {s : Finset ℕ} {l : List ℕ} {n : ℕ} (nd : l.Nodup)
   refine ⟨r,List.mem_sublistsLen.mpr ⟨List.filter_sublist,?_⟩,nr,eq⟩
   rw [← List.toFinset_card_of_nodup nr,eq,size]
 
-theorem layouts_mem {d p : Finset ℕ} {h : ℕ}
+theorem ordered_layout {d p : Finset ℕ} {h : ℕ}
     (main_in : 273 ∈ d) (ds : d.card = h) (ps : p.card = 9-2*h)
     (dt : ∀ x ∈ d, x ∈ (273 :: triads)) (pt : ∀ x ∈ p, x ∈ dominoes)
     (free : ∀ x ∈ p, ∀ y ∈ d, x &&& y ≠ x)
     (bound : ∀ i : Cell, ((d ∪ p).filter (fun x => x.testBit i.val)).card ≤ 2) :
-    ∃ t ∈ layouts h, t.toFinset = d ∪ p := by
+    ∃ r q, (273 :: r) ++ q ∈ layouts h ∧ (273 :: r).Nodup ∧ q.Nodup ∧
+      (273 :: r).toFinset = d ∧ q.toFinset = p := by
   obtain ⟨r,u,n,e⟩ := ordered_subset (s := d.erase 273) (n := h-1)
     (show triads.Nodup by decide) (fun x a =>
       (List.mem_cons.mp (dt x (mem_of_mem_erase a))).resolve_left (mem_erase.mp a).1)
@@ -122,7 +123,17 @@ theorem layouts_mem {d p : Finset ℕ} {h : ℕ}
     simpa only [uses,Nat.zero_testBit,Bool.toNat_false,Nat.add_zero,←
       List.toFinset_card_of_nodup (nd.filter (fun x => x.testBit i.val)),
       List.toFinset_filter,z] using bound i
-  refine ⟨_,List.mem_flatMap.mpr ⟨r,u,List.mem_filterMap.mpr ⟨q,v,?_⟩⟩,z⟩
+  refine ⟨r,q,List.mem_flatMap.mpr ⟨r,u,List.mem_filterMap.mpr ⟨q,v,?_⟩⟩,
+    (List.nodup_append.mp nd).1,m,f,g⟩
   simp only [c,ite_true]
+
+theorem layouts_mem {d p : Finset ℕ} {h : ℕ}
+    (main_in : 273 ∈ d) (ds : d.card = h) (ps : p.card = 9-2*h)
+    (dt : ∀ x ∈ d, x ∈ (273 :: triads)) (pt : ∀ x ∈ p, x ∈ dominoes)
+    (free : ∀ x ∈ p, ∀ y ∈ d, x &&& y ≠ x)
+    (bound : ∀ i : Cell, ((d ∪ p).filter (fun x => x.testBit i.val)).card ≤ 2) :
+    ∃ t ∈ layouts h, t.toFinset = d ∪ p := by
+  obtain ⟨r,q,k,_,_,a,b⟩ := ordered_layout main_in ds ps dt pt free bound
+  exact ⟨_,k,by rw [List.toFinset_append,a,b]⟩
 
 end TomarPencil.Tiles

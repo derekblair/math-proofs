@@ -24,10 +24,18 @@ theorem Valid.post_disjoint (h : B.Valid) (hl : l ∈ B.grid p) (hm : m ∈ B.gr
   obtain ⟨_,r⟩ := h.post_in hl s
   exact disjoint_left.mp (h.matching _ _ _ r _ hl _ hm ne s t) a b
 
-theorem Sieved.view (h : B.Sieved) (hx : x ∈ B.Z) (z : B.deficit p x = 0) :
-    Nonempty (B.View p x) := by
+/-- The two post orders inducing this view. -/
+def View.Axes (V : B.View p x) : Prop :=
+  ∃ u v : Fin 3 → P, Function.Injective u ∧ Function.Injective v ∧
+    (∀ i, u i ∈ B.pool p false) ∧ (∀ i, v i ∈ B.pool p true) ∧
+    ∀ i, B.posts (V.cell i) = {u (row i),v (col i)}
+
+def atDiagonal (i : Fin 3) : Cell := ⟨4*i.val,by omega⟩
+
+theorem Sieved.arranged (h : B.Sieved) (hx : x ∈ B.Z) (z : B.deficit p x = 0)
+    (e : Fin 3 ≃ ↥(B.incident x p)) :
+    ∃ V : B.View p x, V.Axes ∧ ∀ i, V.cell (atDiagonal i) = (e i).val := by
   have d := h.diagonal hx z
-  let e := (Finset.equivFinOfCardEq d.size).symm
   have inc (k : Fin 3) := (e k).property
   choose u hu v hv eq using fun k => h.valid.coords (d.sub (inc k))
   have uv (i j) : u i ≠ v j :=
@@ -58,8 +66,8 @@ theorem Sieved.view (h : B.Sieved) (hx : x ∈ B.Z) (z : B.deficit p x = 0) :
     rw [t,posts,mem_insert,mem_singleton] at a b
     exact (show ∀ i j : Cell, row i = row j → col i = col j → i = j by decide) i j
       (ui (a.resolve_right (uv _ _))) (vi (b.resolve_left (uv _ _).symm))
-  refine ⟨f,inj,(eq_of_subset_of_card_le (image_subset_iff.mpr (fun i _ => (hf i).1))
-    (by rw [card_image_of_injective _ inj,h.valid.size]; decide)).symm,?_,?_⟩
+  refine ⟨⟨f,inj,(eq_of_subset_of_card_le (image_subset_iff.mpr (fun i _ => (hf i).1))
+    (by rw [card_image_of_injective _ inj,h.valid.size]; decide)).symm,?_,?_⟩,⟨u,v,ui,vi,hu,hv,posts⟩,?_⟩
   · intro i
     rw [main,beq_iff_eq]
     constructor
@@ -76,12 +84,23 @@ theorem Sieved.view (h : B.Sieved) (hx : x ∈ B.Z) (z : B.deficit p x = 0) :
     have b := (hf i).2.2
     rw [← r,eq,mem_insert,mem_singleton] at a b
     exact (ui (a.resolve_right (uv _ _))).trans (vi (b.resolve_left (uv _ _).symm)).symm
-  intro i j
-  simp only [far,Bool.and_eq_true,bne_iff_ne,posts,disjoint_insert_left,
+  · intro i j
+    simp only [far,Bool.and_eq_true,bne_iff_ne,posts,disjoint_insert_left,
     disjoint_singleton_left,mem_insert,mem_singleton,ui.eq_iff,vi.eq_iff]
-  have a := uv (row i) (col j)
-  have b := uv (row j) (col i)
-  grind
+    have a := uv (row i) (col j)
+    have b := uv (row j) (col i)
+    grind
+  intro i
+  have a := (show ∀ k, row (atDiagonal k) = k ∧ col (atDiagonal k) = k by decide) i
+  exact (h.valid.square p _ (hu (row (atDiagonal i))) _ (hv (col (atDiagonal i)))).unique
+    (hf _) ⟨d.sub (inc _),by rw [eq,a.1]; simp,by rw [eq,a.2]; simp⟩
+
+theorem Sieved.view (h : B.Sieved) (hx : x ∈ B.Z) (z : B.deficit p x = 0) :
+    Nonempty (B.View p x) := by
+  have d := h.diagonal hx z
+  let e := (Finset.equivFinOfCardEq d.size).symm
+  obtain ⟨V,_⟩ := h.arranged hx z e
+  exact ⟨V⟩
 
 def Together (B : Board P L) (p : Fin 3) (x y : P) :=
   ∃ l ∈ B.grid p, x ∈ B.ends l ∧ y ∈ B.ends l

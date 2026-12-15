@@ -22,7 +22,7 @@ theorem double_read : ∀ t ∈ doubles, ∃ a ∈ ([0,2] : List ℕ),
     (inspect t).Perm [(a,0,1,2),(0,1,2,0),(0,1,2,0),(2-a,1,0,2),(1,2,0,1)] := by
   decide +kernel
 
-private theorem lift_perm {α β : Type*} [DecidableEq α] (f : α → β)
+theorem lift_perm {α β : Type*} [DecidableEq α] (f : α → β)
     {l : List α} {s : List β} (h : (l.map f).Perm s) :
     ∃ t : List α, t.Perm l ∧ t.map f = s := by
   induction s generalizing l with
