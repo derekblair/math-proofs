@@ -549,6 +549,10 @@ Thirteen modules across [`lean/Mathproofs/Topology/`](lean/Mathproofs/Topology/)
 
 - [Sharp strong cliques in $C_6$-free graphs](preprints/c6-sharp/) ([PDF](preprints/c6-sharp/paper.pdf), [source](preprints/c6-sharp/paper.tex), [Lean proof map](lean/docs/c6-sharp.md), [verification](VERIFY-177.md), PR #177). **[PROVED]** For every $\Delta\ge5$, the maximum size of a strong clique in a finite simple graph of maximum degree at most $\Delta$ with no six-cycle is $5\Delta-10$. A $K_5$ with $\Delta-4$ private leaves at each vertex attains the bound. See [`C6Sharp.sharp`](lean/MathProofs/C6Sharp/Main.lean).
 
+- [Counting and finding four-cycles from finite-field adjacency rank](preprints/low-rank-exact-c4/) ([PDF](preprints/low-rank-exact-c4/paper.pdf), [source](preprints/low-rank-exact-c4/paper.tex), [Lean proof map](lean/docs/low-rank-exact-c4.md), [verification](VERIFY-178.md), PR #178). **[PROVED]** From adjacency lists alone, compute the exact count and return a witness if positive. For a fixed field of order $q$ and adjacency rank $d$, the indexed bit-cost bound is $\widetilde O(n+m+q^d)$. [The statements](lean/MathProofs/RankC4/Main.lean) cover bipartite and simple undirected graphs.
+
+- [Exact min-plus formula complexity of directed TSP](preprints/tropical-tsp-formula/) ([PDF](preprints/tropical-tsp-formula/paper.pdf), [source](preprints/tropical-tsp-formula/paper.tex), [Lean proof map](lean/docs/tropical-tsp-formula.md), [verification](VERIFY-180.md), PR #180). **[PROVED]** Fixed binary trees for directed tours and prescribed-endpoint paths have exact variable count $H(d)=4^d 2^{(\log_2 d)^2/4+O(\log d)}$ for $d$ arcs. [Lean](lean/MathProofs/TropicalTSP.lean) also gives the exact recurrence for nonnegative prices and the same bounds on ternary and three-level directed metric inputs.
+
 ## Versions and citations
 
 Corrections and revisions are recorded as new versions, with previously released versions remaining accessible in git history — see [`history.md`](history.md). To cite an individual manuscript, use the BibTeX block in its `preprints/<slug>/README.md`.
