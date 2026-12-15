@@ -115,3 +115,9 @@ import MathProofs.C4Input.Main
 
 -- Projective cubic maps with at most nine vertices outside triangular faces (PR #169).
 import MathProofs.ProjectiveNine
+
+-- Hamilton-cycle switching and Sheehan cut/obstruction modules (PR #149)
+import Mathproofs.Combinatorics.SheehanOddGuardModule
+import Mathproofs.Combinatorics.SheehanBothFixedMatchings
+import Mathproofs.Combinatorics.SheehanFixtureConnectivity
+import MathProofs.Sheehan
