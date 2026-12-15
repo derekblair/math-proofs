@@ -265,7 +265,7 @@ mask of each actual cover, and the kernel rejects all 322 supplied tables.
 The formal grid census on pages 6, 7, 10--12 and 14--15 connects every
 sieved board to the tables. This proves Theorem 1. The corollary remains
 conditional in Lean. Its remaining spread problem is described on pages
-8, 9, 13, 16--17 and 21--27.
+8, 9, 13, 16--17 and 21--28.
 
 \sub{Reference}
 [1] T.~S.~Tomar, {\it Subplanes of order 3 and maximal arcs in projective
@@ -1239,11 +1239,10 @@ residual targets. At every pivot one can choose the member of this
 partition containing the requested pair and continue.
 
 \sub{Scope}
-The graph test is proved in Lean. It leaves the nonexistence of the
-specified clique to prove. In Lean both patterns on page 21 remain
-in that test. Page 26 separates the formal part of Proposition 4 from
-the remaining step. Proposition 2 handles a special uniform family.
-Page 27 gives additional necessary conditions for every uniform input.
+Lean proves the graph test and excludes the mixed pattern by
+Proposition 4. The remaining problem is to rule out the clique on
+arbitrary uniform inputs. Proposition 2 handles one family. Pages
+27--28 give two necessary conditions and a shorter exact test.
 \tagline{A proof of the corollary without the cited line bound still needs the general exclusion.}
 
 \section{26}{Coupling before choosing coordinates}
@@ -1287,10 +1286,11 @@ The checker tests all pairs of the six triples at each side, then
 all offsets for one more spread. It needs no completion to a Latin
 square for this line test.
 
-The remaining formal step is to assemble the local incidences into
-one numbered chart, including the diagonal tests, six tracks and a
-common choice of the last spread. The kernel calculation takes such
-a chart as input. The geometric construction of that input is open.
+Lean now constructs the chart as well. One alphabet names the
+singletons in both orders. Each side triple gets one numbering,
+used also on its diagonal. The first arm pair determines each track.
+One further spread supplies both hub tracks. This proves Proposition 4
+for the packings of page 17.
 \tagline{The two calculations use different line tests. Both exclude every normalized diagram.}
 
 \section{27}{Two matching tests for aligned subarrays}
@@ -1339,4 +1339,45 @@ Both tests are proved in Lean. They apply to all nine arrays in the
 uniform case. The nonexistence of a clique passing the tests for
 arbitrary uniform designs remains open here.
 \tagline{The corollary still uses the cited theorem. The unconditional Lean result is Theorem 1.}
+
+\section{28}{Seven anchors determine the other five}
+\sub{Proposition 7}
+Let $m$ be the prescribed anchor in $U$. Choose a second column $V$.
+Keep $m$ and the six anchors outside $U,V$. A choice of vertices
+there, including the prescribed one, extends to a clique on all twelve
+anchors if and only if the following test succeeds.
+
+Take the union of the seven families. Add {\it every} candidate all
+of whose ordered pairs are still unused. Require the resulting family
+to have size 108 with no repeated pair. When the test succeeds, the
+completion is unique.
+
+\sub{Recognizing a spread from its pairs}
+Suppose a completion exists. Let $G$ be its family of 45 spreads
+at the other five anchors. Each row lies in at most four members
+of $G$. In each of $U,V$ it meets one anchor, so at most two in
+each column remain available. If it misses $m$, at most three
+remain available in total.
+
+Take any candidate $C$ added by the test. Each of its pairs is covered
+by $G$, by Proposition 5. Suppose $C$ is absent from $G$. Each
+$B\in G$ misses some row $z$ of $C$, since its six rows determine a
+candidate. For each block in $C\cap B$, its pair with $z$ must be
+covered by a member of $G$. These members are distinct, since two
+blocks of $B$ cannot occur together again. Thus $\abs{C\cap B}\le4$.
+
+At most three rows of $C$ meet $m$, since they are disjoint and $m$
+has just three points in $U$. Choose distinct rows $x,y$ of $C$
+missing $m$. At most three members of $G$ contain $x$. At most one
+of these also contains $y$, and it can pair $x$ with at most three
+other blocks of $C$. For each of the others take $z=y$ in the
+preceding argument. Then $\abs{C\cap B}\le3$, giving at most two
+partners of $x$. This accounts for at most $3+2+2=7$ of the nine
+required partners, a contradiction.
+
+Thus the test adds exactly $G$. Conversely, the 108 spreads passing
+the test exhaust all targets by the count on page 25. Restriction to
+the anchors gives the required clique. Each specified vertex already
+has nine spreads, so it is unchanged.
+\tagline{Lean proves the test. Ruling out every seven-vertex choice for all uniform designs remains open.}
 \end{document}
