@@ -1,5 +1,6 @@
 import MathProofs.PolyspacePoset.Headline
 import MathProofs.PolyspacePoset.Alternatives
+import MathProofs.PolyspacePoset.Chosen
 
 /-! Trust audit for the count and jump algorithms, including private and generated
 declarations. Run separately against the newly built modules. -/
@@ -30,7 +31,7 @@ open Lean
         used := used.insert a
   IO.println s!"{seen.size} modules, {entries} stored entries, {checked} declarations, {theorems} theorem entries"
   IO.println s!"Axiom union {used.toList.mergeSort (fun a b => a.toString < b.toString)}"
-  unless seen.size == 58 && theorems ≥ 425 do throwError "incomplete audit"
+  unless seen.size == 103 && theorems ≥ 684 do throwError "incomplete audit"
 
 #print axioms PolyspacePoset.midpoint_bijection
 #print axioms PolyspacePoset.tails_card
@@ -102,3 +103,33 @@ open Lean
 #print axioms PolyspacePoset.Volume.prices_BC
 #print axioms PolyspacePoset.Volume.routes
 #print axioms PolyspacePoset.Volume.route_recovery
+#print axioms PolyspacePoset.Serial.placed
+#print axioms PolyspacePoset.Serial.search_sim
+#print axioms PolyspacePoset.Serial.descend_sim
+#print axioms PolyspacePoset.Serial.solve_sim
+#print axioms PolyspacePoset.Serial.serial_count
+#print axioms PolyspacePoset.Serial.returned
+#print axioms PolyspacePoset.Serial.simultaneous
+#print axioms PolyspacePoset.Serial.lookup_bits
+#print axioms PolyspacePoset.Serial.inspect_resources
+#print axioms PolyspacePoset.Volume.ant_price
+#print axioms PolyspacePoset.Volume.route_A
+#print axioms PolyspacePoset.Volume.four_bound
+#print axioms PolyspacePoset.Volume.all_blocks
+#print axioms PolyspacePoset.Volume.route_U
+#print axioms PolyspacePoset.Volume.common_bound
+#print axioms PolyspacePoset.Volume.chosen_time
+#print axioms PolyspacePoset.Volume.prefix_average
+#print axioms PolyspacePoset.Volume.deadlines_average
+#print axioms PolyspacePoset.Volume.volume_expansion
+#print axioms PolyspacePoset.Volume.sym_score
+#print axioms PolyspacePoset.Volume.volume_identity
+#print axioms PolyspacePoset.Volume.scaled_exact
+#print axioms PolyspacePoset.Volume.exact_quotient
+#print axioms PolyspacePoset.Volume.chosen_correct
+#print axioms PolyspacePoset.Serial.divide_spec
+#print axioms PolyspacePoset.Volume.recovery_bits
+#print axioms PolyspacePoset.Volume.comparison
+#print axioms PolyspacePoset.Volume.selection_spec
+#print axioms PolyspacePoset.Volume.selected_run
+#print axioms PolyspacePoset.Volume.numbered_results
