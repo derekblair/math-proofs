@@ -111,110 +111,104 @@ one port and repeatedly recording a link to a new port along the tour.
 At most $a-1$ concrete links are needed. One active port needs none.
 
 \newpage
-\section{Separating outside paths from internal chains}
-Put $h=(L+1)m$. Suppose $p>h$ and $m>0$. A tour has at most $m$
-maximal core runs. A run with no marked arc uses at most $L+1$
-labels. Thus some run contains a mark. For each of the $d$ marked
-runs put the target of its last marked arc into $E$. Put its suffix
-after that target, and all labels of unmarked runs, into $C$.
-Write $s=|C|$. Let $T$ consist of the outside predecessors of the
-marked runs. We have
+\section{Cutting a tour into two assignments}
+Let $h=(L+1)m$ and suppose $p>h$. Write $S$ for the core. Mark a row
+if its outgoing option is a factor. For a tour with minimizing options
+there must be a mark. With $m>0$ there are at most $m$ maximal core
+runs. An unmarked run contains at most $L+1$ labels. With $m=0$ the
+overlay alone is acyclic.
+
+For each marked run put the target of its last marked arc into $E$.
+Put the outside label immediately preceding the run into $T$.
+Put the suffix after each exit, and every unmarked run, into $C$.
+The other core labels form $A$. For $m=0$ take $A=S$ and empty
+$E,C,T$. With $d=|E|=|T|$ and $s=|C|$ we have
 \[
- |E|=|T|=d,\qquad d+s\le h,\qquad 2d+s\le p,\qquad d\le m.
+ d+s\le h,\qquad 2d+s\le p,\qquad d\le m.
 \]
-Indeed a marked run contributes its exit and at most $L$ suffix labels
-to $E\cup C$, and leaves at least one earlier label in
-$A=U\setminus(E\cup C)$. Guess the three sets subject to these tests.
+Indeed the exit and its suffix have at most $L+1$ labels and the
+same run has at least one earlier label in $A$. Guess the three sets.
+Write $R=A\cup T$ and $U=A\cup E$ for the matching rows and columns.
+Equivalently, an original row is in $R$ if it emits at a port or
+its successor starts a core prefix reaching a marked emitter before
+leaving the core. Its image set is $U$.
 
 \paragraph{The cover.}
-Cover $E\cup X\cup C$ by disjoint paths from $E$ to $T$, each exit
-and sink used once. Price crossing and outside arcs directly. The only
-permitted internal core steps are exceptional arcs from $E\cup C$ to
-$C$. Thus $C$ contains precisely the unmarked labels exposed in this
-part of the decomposition. Section 4 describes the search with selected
-exit--sink pairs pinned.
+Use the rows outside $R$ and columns outside $U$. Form disjoint paths
+from $E$ to $T$ covering exactly $E\cup X\cup C$. A crossing or outside
+arc has its actual cost. An internal core step must be exceptional
+and must enter $C$. Require each exit and sink exactly once.
 
-\paragraph{The assignment.}
-Guess the active ports and the positive number $b_i$ of uses of each.
-Write $B=\sum_i b_i\le n$. Use a square bipartite assignment. Its left
-side consists of $A,T$ and $b_i$ supply copies of each port. Its right
-side consists of $A,E$ and $b_i$ demand copies. Allow exactly the
-following edges, subject to availability.
-\[
-\begin{array}{c|c@{\qquad}c|c}
- \text{edge}&\text{price}&\text{edge}&\text{price}\\ \hline
- i\to v,\ v\in A\cup E&K[i,v]&u\to i,\ u\in A&F[u,i]\\
- y\to v,\ y\in T,\ v\in A&w(y,v)&u\to v,\ u,v\in A&D[u,v]
-\end{array}
-\]
-This is a version of the circulation construction with fixed port
-throughputs. Both sides have size $|A|+d+B$. Pair the emitters and
-recipients of each port arbitrarily. The cover and the matching now
-define a permutation. Cutting at the marks leaves only chains, since
-a chain inside $A$ follows the acyclic overlay, and a chain through
-the cover must enter $A$ via a sink and then end at a port. Every
-cycle therefore meets a mark.
+\paragraph{The matching.}
+Assign the rows $R$ bijectively to $U$. A direct option is permitted
+only into $A$. From $T$ this is a crossing and from $A$ it must be
+an exceptional arc. A port option requires both endpoints in the
+core and both table entries available. The option may have equal
+endpoints. Guess the set of used ports and require an emitting row
+for each. Forbid all other ports.
 
-\paragraph{Boundary cases.}
-For $m=0$ use $A=U$ and empty $E,C,T$. A tour cannot use only
-acyclic exceptional arcs. For $p\le h$ the unrestricted midpoint
-recursion of Section 4 is available. The empty-tour convention gives
-cost zero for $n\le1$.
+Any two such assignments combine to a permutation with matching and
+cover costs added. No cycle can be all direct. Indeed, a direct step
+from a matching row enters $A$ and cannot leave $A$ without a mark.
+A cycle entirely in the cover would violate path coverage. Conversely
+the cut of the original tour has exactly these properties. Once it
+leaves $R$, the tour follows a path from an exit to the next sink.
+For $p\le h$ fix an anchor and guess its predecessor. Use the cover
+recursion for one path from the anchor to that predecessor with all
+steps allowed, then charge the closing arc. At $n\le1$ use cost zero.
 
 \newpage
 \section{Pins, midpoint recursion and bit costs}
-For each of the at most $a-1$ links in a guessed oriented tree, specify
-the entire chain in $A$ (one to $L+1$ labels) and its endpoint ports.
-A middle token starts with an incoming port at the first chain vertex.
-An outside token starts with an incoming port at an exit $e$, uses
-the cover path from $e$ to a specified sink $y$, and takes $y$ to the
-first chain vertex. Both end by emitting at the last chain vertex.
-Force all indicated assignment edges, using distinct copies of each
-port. For outside tokens also pin the pairs $(e,y)$ in the cover.
-Reject conflicting requirements. Pinning a chain leaves no opportunity
-to reroute its interior.
+Guess a spanning set of at most $a-1$ directed port links, ignoring
+orientation for the connectivity test. From the emitter of port $i$
+a link to $j$ either enters $A$ directly or goes to an exit $e$,
+follows its path to a sink $y$, and enters $A$ from $y$. It follows
+at most $L$ direct exceptional steps in $A$ before emitting at $j$.
+Prescribe the target and option of each matching row involved,
+including both emitters and any sink. Pin the pair $(e,y)$ when
+needed. This uses at most $L+3$ rows per link plus one row for each
+used port. Check the links on the prescribed rows alone. Overlap
+is allowed when the prescriptions agree.
 
-Every compatible cover and assignment preserves every witnessed link.
-The cut argument of Section 2 makes their combination connected.
-The two minima can therefore be taken independently and added.
-Conversely a tour with minimizing options supplies these guesses,
-the cover and the matching. Lemma~\ref{splice} proves exactness.
-The port counts, active sets, tree and pins take
-$(n+a+1)^{O(a(L+1))}$ possibilities. Guesses are streamed.
+Every compatible pair of outputs now preserves the links. Section 2
+gives connectivity and permits the two minima to be added. Conversely
+the marked tour supplies these guesses with its exact cost.
+Lemma~\ref{splice} proves optimality. There are
+$(n+a+1)^{O(a(L+1))}$ choices of ports, links, pins and prescribed rows.
 
-\paragraph{Pricing the cover.}
-Order $E$. Concatenate the paths in this order, omitting each source.
-The result is a permutation of $q=m+s$ nonsources ending in a sink.
-Read a letter using the previous label and the number $j$ of sinks
-already read. Initially, or immediately after a sink, use the arc from
-source $j+1$ to the new letter. Otherwise use the previous label's
-arc. Reject unavailable arcs and attempts to use a nonexistent source.
-A sink closes path $j+1$ and checks both directions of the pairing
-requirements. Require all paths closed at the end. Reinserting the
-sources recovers exactly the covers in this branch.
+\paragraph{Cover cost.}
+Order the exits. Concatenate their paths in order, omitting each exit.
+The word permutes the $q=m+s$ nonsources. Initially and after a sink,
+charge from the next exit. Otherwise charge from the previous letter.
+Reject unavailable steps and a sink disagreeing with a pin for
+its current source. Accept exactly when all paths have closed.
+Deleting the current row and the next column either advances the
+current path or exhausts it. Reversing these deletions reconstructs
+the paths, preserving cost. The exit rank and previous letter or reset
+give at most $R_0=(d+1)(q+1)$ states.
 
-Fix the entry and exit states of a subword. Guess its first
-$\lfloor q/2\rfloor$ letters as a set and the state at their end.
-Minimize the sum of recursive optima on the two parts. A single
-letter is priced by its transition and the empty word preserves the
-state at zero cost. Splitting and concatenation prove correctness by
-induction. With $R$ states and $k$ levels left, the full number of
-calls is at most $4^q(1+4R)^k$, since
-$\binom{q}{\lfloor q/2\rfloor}4^{\lceil q/2\rceil}\le2\cdot4^q$.
-Take $k=\lceil\log_2\max(1,q)\rceil$ and $R=O((q+1)^2)$.
-Stream subsets and keep one current minimum per frame. The same
-recursion can order all labels after a fixed anchor and charge a
-closing arc for unrestricted TSP.
+For fixed endpoint states, guess the first $\lfloor q/2\rfloor$
+letters as a set and the intermediate state. Minimize the sum of the
+two recursive optima. A singleton uses one transition and the empty
+word preserves the state for free. Splitting and concatenation prove
+correctness. At depth $k$ there are at most $4^q(1+4R_0)^k$ calls,
+using $\binom q{\lfloor q/2\rfloor}4^{\lceil q/2\rceil}\le2\cdot4^q$.
+Take $k=\lceil\log_2\max(1,(L+2)m)\rceil$ after clamping $L$ to
+$n-1$. Stream guesses and keep one minimum per frame.
 
-\paragraph{Exact arithmetic.}
-A minimum-cost perfect matching can be found by successive shortest
-augmenting paths, starting empty. At each cardinality minimality
-excludes negative alternating cycles. The difference with any next
-matching decomposes in the residual network into a source--sink path
-and cycles, proving the next augmentation optimal. Bellman--Ford
-suffices with signed prices. There are $O(n)$ augmentations. All sums
-have polynomial bit length. The matching and the depth-first recursion
-use polynomial space.
+\paragraph{Matching cost.}
+For each allowed pair take the cheapest eligible option. Maintain
+a tight matching with row and column potentials summing to at most
+each available price. Start with row potentials minus the sum of
+absolute row prices and zero column potentials. Insert one row at a
+time. Grow an alternating tree, increasing its row potentials and
+decreasing its column potentials by the minimum outgoing slack.
+A missing boundary violates Hall's condition. A newly tight edge adds
+an occupied column and its owner, or augments into a free column.
+At most $n$ steps per row suffice. Tightness proves final optimality
+by summation. Prices have polynomial bit length, since one step at
+most quadruples a bound on price and potential magnitudes. Storing
+a partial matching per possible tree root takes polynomial space.
 
 \newpage
 \section{The exponential bases}
@@ -490,23 +484,23 @@ preserving concrete links in the assignment step. Fixing only the
 active port counts can lose the optimum comparison.
 
 \paragraph{Formal coverage.}
-The accompanying Lean development distinguishes exact mathematical
-reductions from their resource analysis. It treats tours as successor
-permutations, proves the equivalence with reachability by iteration,
-and proves the two cost inequalities of Lemma~\ref{splice}. It checks
-the cut and link certificates, the finite-state midpoint recurrence
-and its recursive call count, obstruction-based search for globally
-supplied factors, and rational bounds on the physical branch terms.
-The verification record maps these results to the individual
-statements and separates the six original supporting modules.
+The Lean development treats tours as successor permutations and
+proves their characterization by reachability. It checks the physical
+cut, the pin and coverage arguments, the signed perfect-matching
+solver, and the encoding of covers into the midpoint recursion.
+The streamed minima agree with the finite-set formulation. The
+large-core solver and the one-path fallback together give an attained
+minimum for every core size. For globally supplied factors Lean
+also checks the depth cap, recognition and optimization on the
+original labels.
 
-The polynomial-time implementation of assignment, its coupling to
-physical path covers and pins, and the resource accounting for the
-whole algorithm are written proofs. The colored algorithm and
-reconstruction of unknown one-sided prototypes likewise rely on the
-arguments here. The proofs concern exact optimum cost. They do not
-certify a particular implementation, benchmark or unrestricted
-polynomial-space improvement.
+The five bases in Section 5 hold for counts of matching attempts
+and recursive word calls, including the enumeration overhead.
+Further proofs bound the recursion depth, the number of matching
+scans and the bit lengths of potentials and slacks. A complete
+bit-operation and live-storage analysis remains a written argument.
+The colored and specialized typed algorithms also require further
+formalization. The verification record gives the precise scope.
 
 \paragraph{Origins.}
 The original reports credit an interactive Gemini 4 Neon XHigh pass

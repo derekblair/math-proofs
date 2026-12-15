@@ -4,7 +4,7 @@
 
 The input has signed binary weights, arbitrary outside and crossing arcs, and a supplied min-plus factorization on the core. The paper presents an exact optimization argument using port links, assignments and a path-cover recursion. It also describes the bounded-depth overlay variant and when a hidden core can be recovered.
 
-**Formal status is partial.** Lean covers the reductions and component estimates listed in the proof map. The complete algorithm and its polynomial-space and bit-time bounds remain written results. These claims concern the indicated structured inputs.
+**Formal status is partial.** Lean proves exact optimum costs for every core size, including a fallback for small cores. It also checks recognition with global factors, the five bounds on call counts, and bit bounds during signed matching. The full bit-time and polynomial-space analysis, the separate coloring algorithm and the specialized typed variants remain open in Lean.
 
 ## Reproduction
 
