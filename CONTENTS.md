@@ -528,6 +528,8 @@ Thirteen modules across [`lean/Mathproofs/Topology/`](lean/Mathproofs/Topology/)
 
 - [The cost of reading a graph for four-cycle detection](preprints/c4-input/) ([PDF](preprints/c4-input/paper.pdf), [source](preprints/c4-input/paper.tex), [Lean map](lean/docs/c4-input.md), [verification](VERIFY-168.md), PR #168). **[PROVED]** On an unbounded family of regular bipartite graphs, two-sided randomized detection with error at most $1/3$ requires at least $m/6$ expected explicit neighbor reads on the negative input. A scan uses $m$ reads. For contiguous $\ell=\lceil\log_2 n\rceil$ bit IDs, the lower bound is $m\ell/(18w)$ expected $w$-bit probes when $w\ge\ell$. Here $m=\Theta(n^{3/2})$. See `C4Input.headline`.
 
+- [Exact motif counts near neighborhood prototypes](preprints/prototype-motifs/) ([PDF](preprints/prototype-motifs/paper.pdf), [source](preprints/prototype-motifs/paper.tex), PR #173). **[PROVED]** Count ordinary or induced unlabeled copies of any fixed simple bipartite pattern from adjacency lists in deterministic soft-linear bit time. Either shore may have the promised bounded number of prototypes, bounded error radius and bounded true residual pair width. The algorithm recovers representatives and eliminates roles without a supplied decomposition. [Lean](lean/MathProofs/PrototypeMotifs/Headline.lean) · [Proof map](lean/docs/prototype-motifs.md) · [Verification](VERIFY-173.md) · [Research statement](research/prototype-residual-fixed-motifs/PROOF.md)
+
 ## Versions and citations
 
 Corrections and revisions are recorded as new versions, with previously released versions remaining accessible in git history — see [`history.md`](history.md). To cite an individual manuscript, use the BibTeX block in its `preprints/<slug>/README.md`.
