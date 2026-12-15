@@ -1,1 +1,1 @@
-import MathProofs.TomarPencil.Reduction
+import MathProofs.TomarPencil.Atlas
