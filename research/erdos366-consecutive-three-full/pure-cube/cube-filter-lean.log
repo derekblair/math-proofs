@@ -1,0 +1,4 @@
+'Erdos366Cube.shared_divisor_dvd_three' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos366Cube.adjacent_cube_factors' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos366Cube.cyclotomic_at_one_mod_three' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos366Cube.cyclotomic_div_three_not_nine' depends on axioms: [propext, Classical.choice, Quot.sound]

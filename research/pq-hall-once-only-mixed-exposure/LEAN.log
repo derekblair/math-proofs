@@ -1,0 +1,5 @@
+'three_cover_precludes_witnesses' does not depend on any axioms
+'row_partition' depends on axioms: [propext, Classical.choice, Quot.sound]
+'threshold_intersection' depends on axioms: [propext, Quot.sound]
+'solo_threshold_lower' depends on axioms: [propext, Quot.sound]
+'witness_fixture' depends on axioms: [propext, Classical.choice, Quot.sound]

@@ -1,0 +1,5 @@
+$ python3 -B triangular.py
+exact exhaustive physical-state/request comparisons b=1..9: 288612
+wide controls, all possible last phase-0 identities: 176398
+two width-32 layers: 40 protected bits, one change per admission
+exit 0

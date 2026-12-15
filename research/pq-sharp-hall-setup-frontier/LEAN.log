@@ -1,0 +1,4 @@
+'HallSetup.q8ParallelDual' does not depend on any axioms
+'HallSetup.q8MixedDual' does not depend on any axioms
+'HallSetup.residualContextBudget' depends on axioms: [propext, Quot.sound]
+'HallSetup.q8Counts' does not depend on any axioms

@@ -1,0 +1,154 @@
+{
+  "dependencyCommit": "8f9fe7729ae28583340ae9a4f7211f64bd7d55a0",
+  "proofs": {
+    "research/2026-12-04/erdos-gyarfas-arm63-pure-3-20-2-0/PROOF.md": "57a1907777736185d5a3de4af8700670e34313b6",
+    "research/erdos-gyarfas-conditional-order63-pure-profile3/PROOF.md": "b5c965834aa57e83409608cda959b8fe24e1cc64",
+    "research/2026-12-04/erdos-gyarfas-arm63-pure-4-18-3-0/PROOF.md": "7f77aa19bc05c1f57f1e4ede88f50e5873456247",
+    "research/erdos-gyarfas-conditional-order63-pure-profile1/PROOF.md": "eb2a1192e7b41c9ba3e269feba88caa66bcb45bf",
+    "research/2026-12-04/erdos-gyarfas-arm63-pure-profile2/eg-arm63-pure-profile2-exact-proof.md": "6fc0ce994473447b47903a08e2c9eb71984f16ac",
+    "research/2026-12-04/erdos-gyarfas-arm63-pure-6-14-5-0/PROOF.md": "bec6ab4df08d84e7de462e141312f9bd3923f776",
+    "research/2026-12-04/erdos-gyarfas-arm63-pure-profile5/eg-arm63-pure-profile5-c3-exact-proof.md": "ab8fc2faa0f414721972eed18b8b97b8acd2ed79",
+    "research/2026-12-04/erdos-gyarfas-arm63-pure-profile4/eg-arm63-pure-profile4-c3-exact-proof.md": "eb09f20b0857fa239bd96ea5a227685988f03977",
+    "research/2026-12-04/erdos-gyarfas-arm63-pure-5-16-4-0/PROOF.md": "1855d4be987e11056341ce6f55a43f3ddfcbae8b",
+    "research/2026-12-04/erdos-gyarfas-arm63-pure-6-15-3-1/PROOF.md": "771f581e904242317d6944fca0ccf85a7c64bbab",
+    "research/erdos-gyarfas-conditional-order63-pure-visible/PROOF.md": "eb90be6a070cbffcfbca79dd3cb062c408203fa0",
+    "research/2026-12-04/erdos-gyarfas-arm63-pure-7-12-6-0/PROOF.md": "bb00bc1e9efef8c8df180756e9c20e32e6d6a9bb",
+    "research/erdos-gyarfas-conditional-order63/PROOF.md": "a22e8fbe7b16e8c343a7637e58831167e16ea517",
+    "research/erdos-gyarfas-conditional-order63-two-D/PROOF.md": "e1e5617ce3830b4216981df7a24205b476b20e6d",
+    "research/erdos-gyarfas-order63-clean-hex/PROOF.md": "b5cb6e5d94530a019cb6ec1a5d6ed8f338f4e680",
+    "research/erdos-gyarfas-order61-three-port-complete/PROOF.md": "38d460bbe41566737a79eeeb7a70ccabbdab010f",
+    "research/2026-12-04/erdos-gyarfas-arm63-one-defect-completion/PROOF-INVISIBLE-C1.md": "5eb818c6368420b3c00a0b74354587865eaf4929"
+  },
+  "lineProfiles": [
+    {
+      "profile": [
+        1,
+        24,
+        0,
+        0
+      ],
+      "signatures": 1,
+      "path": "research/erdos-gyarfas-conditional-order63-pure-profile1/PROOF.md"
+    },
+    {
+      "profile": [
+        2,
+        22,
+        1,
+        0
+      ],
+      "signatures": 3,
+      "path": "research/2026-12-04/erdos-gyarfas-arm63-pure-profile2/eg-arm63-pure-profile2-exact-proof.md"
+    },
+    {
+      "profile": [
+        3,
+        20,
+        2,
+        0
+      ],
+      "signatures": 10,
+      "path": "research/2026-12-04/erdos-gyarfas-arm63-pure-3-20-2-0/PROOF.md"
+    },
+    {
+      "profile": [
+        3,
+        21,
+        0,
+        1
+      ],
+      "signatures": 1,
+      "path": "research/erdos-gyarfas-conditional-order63-pure-profile3/PROOF.md"
+    },
+    {
+      "profile": [
+        4,
+        18,
+        3,
+        0
+      ],
+      "signatures": 23,
+      "path": "research/2026-12-04/erdos-gyarfas-arm63-pure-4-18-3-0/PROOF.md"
+    },
+    {
+      "profile": [
+        4,
+        19,
+        1,
+        1
+      ],
+      "signatures": 3,
+      "path": "research/2026-12-04/erdos-gyarfas-arm63-pure-profile4/eg-arm63-pure-profile4-c3-exact-proof.md"
+    },
+    {
+      "profile": [
+        5,
+        16,
+        4,
+        0
+      ],
+      "signatures": 35,
+      "path": "research/2026-12-04/erdos-gyarfas-arm63-pure-5-16-4-0/PROOF.md"
+    },
+    {
+      "profile": [
+        5,
+        17,
+        2,
+        1
+      ],
+      "signatures": 5,
+      "path": "research/2026-12-04/erdos-gyarfas-arm63-pure-profile5/eg-arm63-pure-profile5-c3-exact-proof.md"
+    },
+    {
+      "profile": [
+        6,
+        14,
+        5,
+        0
+      ],
+      "signatures": 38,
+      "path": "research/2026-12-04/erdos-gyarfas-arm63-pure-6-14-5-0/PROOF.md"
+    },
+    {
+      "profile": [
+        6,
+        15,
+        3,
+        1
+      ],
+      "signatures": 5,
+      "path": "research/2026-12-04/erdos-gyarfas-arm63-pure-6-15-3-1/PROOF.md"
+    },
+    {
+      "profile": [
+        7,
+        12,
+        6,
+        0
+      ],
+      "signatures": 12,
+      "path": "research/2026-12-04/erdos-gyarfas-arm63-pure-7-12-6-0/PROOF.md"
+    },
+    {
+      "profile": [
+        7,
+        13,
+        4,
+        1
+      ],
+      "signatures": 1,
+      "path": "research/erdos-gyarfas-conditional-order63-pure-visible/PROOF.md"
+    },
+    {
+      "profile": [
+        8,
+        10,
+        7,
+        0
+      ],
+      "signatures": 1,
+      "path": "research/erdos-gyarfas-conditional-order63-pure-visible/PROOF.md"
+    }
+  ]
+}
