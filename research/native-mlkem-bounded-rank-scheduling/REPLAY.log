@@ -1,0 +1,22 @@
+OpenSSL OpenSSL 3.5.9 29 Sep 2026; trials=13 ops/trial=8192 fixture_keys=64; median [2nd,12th] ns/op
+ML-KEM-512 correctness=256 exact deterministic output pairs + 512 decap matches
+  cold import+enc 43886.5 [42554.2, 48123.7]
+  warm enc        30080.7 [28664.0, 33787.1]
+  import only     13567.5 [12859.5, 15221.8]
+  50% hits        37488.1 [35991.1, 42841.0]
+  90% hits        32689.5 [29579.7, 36407.4]
+  batch 1 handle  29367.9 [28163.7, 32366.1]
+ML-KEM-768 correctness=256 exact deterministic output pairs + 512 decap matches
+  cold import+enc 64998.5 [62883.7, 67658.3]
+  warm enc        40237.2 [39362.8, 44373.0]
+  import only     23626.4 [22843.2, 25000.9]
+  50% hits        52563.3 [51392.0, 56580.9]
+  90% hits        42777.1 [42001.9, 47724.6]
+  batch 1 handle  40352.6 [39194.8, 45248.5]
+ML-KEM-1024 correctness=256 exact deterministic output pairs + 512 decap matches
+  cold import+enc 93928.7 [90409.3, 100612.4]
+  warm enc        54985.3 [52165.2, 60846.0]
+  import only     37698.7 [36466.2, 40604.8]
+  50% hits        73658.1 [71096.1, 82596.8]
+  90% hits        57687.6 [56300.4, 63678.0]
+  batch 1 handle  55805.1 [53657.1, 58613.9]
