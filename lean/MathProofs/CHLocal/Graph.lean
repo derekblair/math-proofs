@@ -81,27 +81,28 @@ def Smallest : Prop :=
     H.Counterexample → Fintype.card V ≤ Fintype.card W
 
 theorem delta_le (x : V) : D.delta ≤ D.outDegree x := by
-  rw [delta, minimumOn, dif_pos (show (univ : Finset V).Nonempty from ⟨x, mem_univ _⟩)]
+  rw [delta, minimumOn, dite_eq_left (show (univ : Finset V).Nonempty from ⟨x, mem_univ _⟩)]
   exact inf'_le _ (mem_univ x)
 
 theorem delta_attained (h : Nonempty V) : ∃ x, D.delta = D.outDegree x := by
   have hu : (univ : Finset V).Nonempty := h.elim fun x => ⟨x, mem_univ x⟩
-  rw [delta, minimumOn, dif_pos hu]
+  rw [delta, minimumOn, dite_eq_left hu]
   obtain ⟨x, _, hx⟩ := exists_mem_eq_inf' hu D.outDegree
   exact ⟨x, hx⟩
 
 theorem localMin_le {x y : V} (h : y ∈ D.out x) : D.localMin x ≤ D.common x y := by
-  rw [localMin, minimumOn, dif_pos (show (D.out x).Nonempty from ⟨y, h⟩)]
+  rw [localMin, minimumOn, dite_eq_left (show (D.out x).Nonempty from ⟨y, h⟩)]
   exact inf'_le _ h
 
 theorem localMin_attained {x : V} (h : (D.out x).Nonempty) :
     ∃ y ∈ D.out x, D.localMin x = D.common x y := by
-  rw [localMin, minimumOn, dif_pos h]
+  rw [localMin, minimumOn, dite_eq_left h]
   exact exists_mem_eq_inf' h _
 
 theorem order_pos (h : D.Counterexample) : 0 < D.order := by
-  letI := h.1
-  exact Int.ofNat_pos.mpr Fintype.card_pos
+  have hn : 0 < Fintype.card V := Fintype.card_pos_iff.mpr h.1
+  unfold order
+  omega
 
 theorem threshold (h : D.Counterexample) : D.order ≤ 3 * D.delta := by
   obtain ⟨x, hx⟩ := D.delta_attained h.1

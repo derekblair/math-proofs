@@ -21,7 +21,7 @@ private theorem regular_identity (h : D.Counterexample) (d : ℤ)
   obtain ⟨x, hx⟩ := D.delta_attained h.1
   have he := hx.trans (hd x)
   rw [D.spread_identity h.2.1]
-  simp [required, excess, variance, correction, arcs, he, hd, order, nsmul_eq_mul]
+  simp [required, excess, variance, correction, arcs, he, hd, order]
   ring
 
 /-- With constant outdegree, the indegree variance is still present. -/
@@ -53,8 +53,8 @@ If the range is at most one, the local contribution is strictly below its size. 
 theorem narrow_spread (h : D.Counterexample)
     (hn : ∀ x, ∀ y ∈ D.out x, ∀ z ∈ D.out x, D.common x z ≤ D.common x y + 1) :
     D.spread < D.arcs := by
-  letI := h.1
-  refine sum_lt_sum_of_nonempty univ_nonempty fun x _ => ?_
+  have hu : (univ : Finset V).Nonempty := h.1.elim fun x => ⟨x, mem_univ x⟩
+  refine sum_lt_sum_of_nonempty hu fun x _ => ?_
   obtain ⟨y, hy, he⟩ := D.localMin_attained (D.out_nonempty h x)
   have hd : D.outDegree x = ∑ _z ∈ D.out x, (1 : ℤ) := by simp [outDegree]
   rw [hd]
@@ -73,7 +73,7 @@ theorem regular_gap_two (h : D.Smallest) (d : ℤ) (hd : ∀ x, D.outDegree x = 
     intro x y hy z hz
     have hlt : ¬ D.common x y + 2 ≤ D.common x z := fun hg => hn ⟨x, y, hy, z, hz, hg⟩
     omega
-  have ha : D.arcs = D.order * d := by simp [arcs, hd, order, nsmul_eq_mul]
+  have ha : D.arcs = D.order * d := by simp [arcs, hd, order]
   obtain ⟨x⟩ := h.1.1
   have ht := h.1.2.2 x
   rw [hd x] at ht
