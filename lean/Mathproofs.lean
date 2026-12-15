@@ -133,3 +133,6 @@ import MathProofs.Sheehan
 
 -- Exact ordinary and induced copies near unknown neighborhood prototypes (PR #173).
 import MathProofs.PrototypeMotifs
+
+-- Exact dealer entropy under pooled threshold exposure (PR #174).
+import MathProofs.PooledExposure
