@@ -1,0 +1,340 @@
+% Plain pdfTeX. No external files or shell commands.
+\pdfoutput=1 \pdfinfoomitdate=1 \pdftrailerid{} \pdfsuppressptexinfo=15
+\pdfpagewidth=8.5in \pdfpageheight=11in
+\pdfinfo{/Title (Counting linear extensions and minimizing jumps)
+ /Subject (Exact algorithms for labelled posets in polynomial space)}
+\hsize=6.15in \vsize=8.7in \hoffset=.175in \voffset=.12in
+\font\bigtitle=cmbx12 scaled \magstep2
+\font\sectionfont=cmbx12 scaled \magstep1
+\font\badge=cmssbx10 at 9pt
+\font\smalltext=cmss10 at 9pt
+\font\fixed=cmtt9
+\font\smallrm=cmr9
+\baselineskip=13.6pt \parindent=13pt \parskip=3pt
+\abovedisplayskip=6pt plus2pt minus1pt
+\belowdisplayskip=6pt plus2pt minus1pt
+\abovedisplayshortskip=4pt \belowdisplayshortskip=4pt
+\tolerance=1400 \emergencystretch=1.5em
+\def\navy{\pdfliteral{0.10 0.18 0.32 rg 0.10 0.18 0.32 RG}}
+\def\teal{\pdfliteral{0.02 0.36 0.34 rg 0.02 0.36 0.34 RG}}
+\def\black{\pdfliteral{0 g 0 G}}
+\headline={\ifnum\pageno=1\hfil\else
+ \teal\badge EXACT ALGORITHMS\hfil\smalltext Linear extensions and minimum jumps\black\fi}
+\footline={\navy\smalltext Polynomial space\hfil December 2026\quad
+ \teal\badge\folio\black}
+\def\head#1#2{\noindent\navy{\sectionfont #1\quad #2}\par
+ \vskip4pt\hrule height .5pt\black\vskip7pt}
+\def\sub#1{\par\vskip4pt\noindent\teal{\bf #1.}\black\enspace}
+\def\note#1{\par\vfill\noindent\teal\vrule width 2pt\hskip9pt
+ \vbox{\hsize=5.93in\parindent=0pt\baselineskip=12pt\smalltext\black #1\par}\black\eject}
+\def\ostar{O^{*}}
+\def\Max{\mathop{\rm Max}}
+\def\bin#1#2{{#1\choose #2}}
+\def\ind#1{[\,#1\,]}
+\def\half{\lfloor n/2\rfloor}
+
+\noindent\teal{\badge COMBINATORICS}\quad{\smalltext Exact algorithms for finite orders}\black
+\vskip13pt
+\noindent\navy{\bigtitle Counting linear extensions}\par
+\vskip3pt\noindent{\bigtitle and minimizing jumps}\black\par
+\vskip9pt\hrule height .6pt\vskip7pt
+
+A linear extension of a labelled poset $P$ is a permutation respecting every
+strict comparison. Consecutive incomparable labels make a {\it jump\/} and
+consecutive comparable labels a {\it bump}. Write $H_j$ for the number of
+extensions with $j$ jumps. For example, if $a<b$ is the only comparison
+on three labels, $abc$ and $cab$ have one jump each, while $acb$ has two.
+Thus $\sum H_j z^j=2z+z^2$, the count is three and the minimum is one.
+
+\sub{Theorem}
+For an explicitly given $n$-element poset the following deterministic
+algorithms use polynomial space. The time bounds count bit operations,
+with $\ostar$ suppressing factors polynomial in $n$.
+$$\vbox{\halign{\strut#\hfil\qquad&\hfil#\cr
+\noalign{\hrule\vskip3pt}
+{\bf Output}&{\bf Time}\cr
+All $H_j$ and the least $j$ with $H_j>0$&$\ostar(2.4889^n)$\cr
+The count $e(P)=\sum_jH_j$ alone&$\ostar(2.47144^n)$\cr
+\noalign{\vskip3pt\hrule}}}$$
+Take the transitive closure first. For zero or one label there is just
+one extension with zero jumps. Larger instances use a cut at an ideal,
+a set containing every predecessor of every member.
+
+\sub{A count with optional labels}
+Take a core $Q$ and an antichain $A$ of optional maximal labels with
+predecessors only in $Q$. Let $F(Q,A;k)$ sum the extension counts on
+$Q\cup S$ over all $k$-subsets $S$ of $A$. Compute all entries together.
+For $q=|Q|\ge2$, the first $\lfloor q/2\rfloor$ core labels form an
+ideal $L$ of $Q$. Write $R=Q\setminus L$, let $E$ be the labels of $A$
+with no predecessor in $R$, and set $B=A\setminus E$.
+
+Cut just before the first label of $R$. The prefix uses $i$ labels of
+$E$. Delete the $j$ other selected $E$ labels from the suffix. What
+remains is an extension on $R$ with $r$ labels of $B$, starting in $R$
+because each member of $B$ has a predecessor there. With $\ell=|R|+r$,
+the contribution to entry $i+r+j$ is
+$$F(L,E;i)\, F(R,B;r)\,
+  \bin{|E|-i}{j}\,{(\ell+j-1)!\over(\ell-1)!}.$$
+Choose the extra labels, select their positions after the first suffix
+token and permute them. They are incomparable with the stripped suffix.
+Deletion recovers the cut, both words and the insertion data uniquely.
+Sum over all such ideals and indices, computing each child vector once
+per ideal. The next page gives bases and the refinement by jumps.
+\note{The proof counts labelled words throughout. A change in the order of two
+incomparable labels gives a different word, even when their predecessor sets agree.}
+
+\head{1}{Keeping the jump histogram}
+Count bumps during the recursion. On a full nonempty word with $b$ bumps
+the jump index is $n-1-b$. To join two words, it matters which labels meet
+at the cut. A single distinguished optional label is enough to recover
+the endpoint information needed at the outer cut.
+
+\sub{Table}
+Optionally tag a label $z\in A$. Store the selected count, a bit recording
+selection of $z$, the first and last tokens, and the bump count. Record
+core tokens by identity. Use one symbol for an optional first token,
+and distinguish the tag from all other optional tokens at the last
+position. The empty word has empty endpoints. The table has polynomial size.
+
+\sub{Bases}
+For $q=0,1$ classify untagged optionals as free or dependent on the sole
+core label. Start with the empty word. Track how many of each class have
+appeared, together with the table state and a bit for whether the core
+label has appeared. Emit a legal class with multiplicity equal to its
+unused size, or emit the unused tag or core label with multiplicity one.
+Dependent labels require their predecessor. A bump occurs precisely when
+a dependent label immediately follows the core label. Sum states by
+length, accepting every state that has emitted the whole core. Each
+labelled word has exactly one sequence of choices.
+
+\sub{Combining two rows}
+Use the split on page 1. The tag belongs to at most one child. The left
+first token survives. Add one boundary bump precisely when the left
+last token is a core label below the right first token. No extra can
+precede that right token. If $z$ is an unused member of $E$, choose
+whether to include it among the $j$ extras and choose the rest from
+the $|E|-i-1$ other available labels. Otherwise choose all $j$ from
+$|E|-i$ labels.
+
+Suppose the stripped suffix has $b_R$ bumps. For $j>0$ choose $d$ bump
+gaps and $e$ other internal gaps to fill. Let $\tau$ indicate use of the
+terminal gap. With $1\le h=d+e+\tau\le j$, the number of insertions of
+this fixed set of extras is
+$$\bin{b_R}{d}\bin{\ell-1-b_R}{e}\bin{j-1}{h-1}j!.$$
+The third factor cuts the ordered extras into positive runs. Exactly $d$
+bumps disappear. Without a terminal run keep the previous last token.
+Otherwise the last token is an extra. If the tag is among the extras,
+$(j-1)!$ permutations end in it and the remaining $j!-(j-1)!$ end in
+another label. For $j=0$ there is one unchanged suffix. The factors depend
+only on the two rows, and the cut and deletion recover all choices.
+
+\sub{Outer cut}
+For each ideal $I$ of size $\half$, take $A=\Max(I)$ and $Q=I\setminus A$.
+Run once per tag in $A$, taking all optionals and keeping only words ending
+in that tag. Every last label is maximal. Apply the same procedure to the
+dual of the complement and reverse the words to recover first labels.
+Multiply the two counts, adding a bump if the two meeting labels are
+comparable. Each extension has a unique outer cut and endpoint pair.
+\note{Summing the resulting histogram gives the plain count as well. The
+faster method on pages 4--6 uses a different decomposition that discards the
+adjacency information.}
+
+\head{2}{Why the histogram takes $\ostar(2.4889^n)$ time}
+\sub{Inner recursion}
+Track $r$ disjoint comparable pairs in the current $q$ core labels.
+Give the call potential $\Phi=4^q g^r$ with $g=2/3$. Pass intact pairs to
+each child. For a fixed child there are three legal statuses of a pair
+relative to the split ideal. The lower element alone can enter the ideal,
+both can enter, or neither can enter. Only one choice keeps the pair in
+this child. Dropping cardinality and other constraints, the sum of child
+weights is at most
+$$2^{q-2r}(2+g)^r=2^qg^r.$$
+Restore the size factor $4^{\lfloor q/2\rfloor}$ or $4^{\lceil q/2\rceil}$
+for each child. The sum of both child potentials is at most $2\Phi$ for
+even $q$ and $5\Phi/2$ for odd $q$. The depth is logarithmic, so the
+accumulated loss is polynomial. Scanning all $2^q$ subsets costs at most
+the potential up to polynomial work per subset. In particular computing
+the tables once per split avoids paying a polynomial multiplier at each
+recursive descent.
+
+\sub{Outer prices}
+Take a maximal matching of $m$ edges in the undirected comparability
+graph. Unmatched labels form an antichain. Put $\mu=m/n$. We bound the
+sum over size-$\half$ ideals $I$ of the inner cost on $I\setminus\Max(I)$.
+For the other half, dualize and allow the ceiling instead of the floor,
+which changes only a constant. Tags cost a polynomial factor.
+
+First, an ideal is determined by its maximal antichain. Drop all matching
+savings in the core. Each maximal label saves a factor $1/4$ against
+$4^{|I|}$. At most one label per matching edge is maximal, giving price
+$$2^n(3/2)^m(5/4)^{n-2m}=(5/2)^n(24/25)^m. \eqno{\rm(A)}$$
+
+Second, fix the selected matched labels $T$, with $t=|T|$ and $c$ complete
+pairs. Let $a$ unmatched labels be forced by successors in $T$. Any further
+selected unmatched label is maximal. We need $K=\half-t-a$ such choices
+from at most $f=n-2m-a$ labels. A complete pair either stays in the core
+or has a maximal upper label. Either case saves at least the factor $g$.
+For feasible $K$ the price is bounded by
+$$4^{t+a}g^c\bin fK \le 4^{t+a}g^c(1+z)^f z^{-K},\qquad z=1/3.$$
+The dependence on $a$ cancels since $4z/(1+z)=1$. Sum over the three
+statuses per pair, with factor $1+4/3+g(4/3)^2=95/27$. This gives
+$(4/\sqrt3)^n(95/48)^m$. The outer $2^n$ subset scan fits either price.
+
+The second estimate increases with $\mu$, while (A) decreases. Use
+the second for $\mu\le7/64$ and (A) otherwise.
+At the common endpoint the required rational comparisons for $c_0=2.4889$ are
+$$(16/3)^{64}(95/48)^{14}<c_0^{128},\qquad
+  (5/2)^{64}(24/25)^7<c_0^{64}.$$
+\note{A depth-first traversal keeps only polynomially many table rows
+per level. Counts are bounded by $2^n n!$ and each merge uses polynomially
+many operations on integers with polynomial bit length.}
+
+\head{3}{Eliminating singletons and pairs}
+For plain counts we can remove some labels before recursing. Retain a
+core $H$ of size $h$. Suppose the other labels form $t$ singletons and
+$p$ comparable pairs, with no comparisons between different components.
+A residual component can have arbitrary comparisons with $H$.
+
+\sub{Order volume}
+The region $0\le t_v\le1$, $t_u\le t_v$ whenever $u<v$, has volume
+$e(P)/n!$ by the order-polytope formula of Stanley [1]. Indeed, outside
+ties, sorting the coordinates partitions the cube into $n!$ congruent
+simplices, and exactly the extensions are allowed. Fix the core
+coordinates in their own order region. Each remaining label $v$ has
+bounds $L_v,U_v$ given by the largest core predecessor coordinate and
+smallest core successor coordinate, defaulting to 0 and 1. Residual
+components now contribute independent factors.
+
+A singleton contributes $U_v-L_v$. For $a<b$, write $A=L_a$, $B=U_a$,
+$C=L_b$ and $D=U_b$. Transitivity gives $A\le C$ and $B\le D$. The
+part of the rectangle violating the comparison is a triangle when $B>C$.
+With $g=\ind{B>C}$ the allowable area is
+$$\eqalign{(B-A)(D-C)-g(B-C)^2/2
+ &=BD-AD+AC\cr
+ &\quad -(1-g)BC-gB^2/2-gC^2/2.\cr}$$
+Expand one term per component, streaming at most $2^t6^p$ choices.
+
+\sub{Prefix weights}
+Fix the expansion choices and a linear extension of $H$. Each nonconstant
+upper factor occurs at its first core successor and each nonzero lower
+factor at its last core predecessor. Drop terms containing a constant
+zero and ignore factors equal to one. For a core prefix ideal $S$,
+let $c(S)$ count the assigned occurrences in $S$, counting a square
+twice. For an upper factor test intersection with the successor set.
+For a lower factor test inclusion of the predecessor set.
+
+At the step reaching the first successor defining $B$, test whether all
+predecessors defining $C$ were in the {\it previous\/} prefix. This is
+exactly the strict test $B>C$ away from coordinate ties. If a single
+core label realizes both bounds, the test fails as required. With $B=1$
+or $C=0$ the strict test holds almost everywhere. Reject a transition
+if any required test fails.
+
+Integrating the monomial in increasing coordinate order gives a factor
+$1/(|S|+c(S))$ at each nonempty prefix. In fact each integration adds
+one to the cumulative exponent and passes that power to the next
+variable. To sum all core orders on an interval of ideals, split at
+each possible midpoint ideal and multiply its two interval sums. The
+empty interval has value one. A single step contributes the weight of
+its destination, subject to the tests. Each path splits uniquely and
+no weight is counted twice.
+\note{For example, if $a<v<b$ with only $v$ in the core, then
+$B=C=t_v$. The old prefix is empty when $v$ enters. The surviving area is
+$t_v(1-t_v)$, with integral $1/6$ and exactly one extension.}
+
+\head{4}{Four prices from nested matchings}
+Call the $m$ original matched pairs and the remaining singletons
+{\it units}. Link units when their labels have any cross comparison.
+Take a maximal matching of these links, including $x$ pair--pair and
+$y$ pair--singleton links. Two unmatched original labels cannot be linked.
+Each matched pair of units forms a group and each remaining unit is a
+group by itself. Link groups by cross comparisons and take another maximal
+matching of size $s$. All choices can be made greedily with fixed tie rules.
+
+\sub{Price $U$}
+Keep the $2m$ originally matched labels as core. Each of the $x$ links
+gives a block of four labels with the two pair comparisons and one
+witnessed cross comparison. Keep each other pair as a two-label block.
+For a free subset $S$ in one block take $w(\emptyset)=1$ and set
+$$w(S)={1\over 2^{|S|}-1}\max\left\{
+  \sum_{I\ne S}w(I),\ \sum_{I\ne\emptyset}w(S\setminus I)\right\}.$$
+Both sums run over ideals for the retained arcs restricted to $S$.
+Adding the missing term bounds either full sum by $2^{|S|}w(S)$.
+Thus $4^k\prod w(S)$ for $k$ free labels obeys the same child estimate
+as on page 3, by relaxing splits independently in each block. The
+empty term gives $w(S)\ge2^{-|S|}$, so scanning all subsets fits.
+A pair weighs $2/3$. For four labels take arcs $1\to2$, $3\to4$ and
+either direction between one label of each pair. Evaluating the recurrence
+on the 16 subsets in increasing size for the eight choices gives maximum
+$124/315$, a factor $31/35$ relative to two pairs. Including the singleton
+expansions gives
+$$U=2^n(8/3)^m(31/35)^x.$$
+
+\sub{Prices $B$ and $C$}
+With unconstrained midpoint work $4^h$, page 4 costs
+$\ostar(2^t6^p4^h)$. Starting from the formal price $2^n(3/2)^m$ for
+all units outside the core, moving a singleton or a pair into the core
+costs a factor 2 or $8/3$, respectively. For $B$, move all units hit by
+the first matching. Maximality leaves no cross links. For $C$, move
+all units of groups hit by the second matching and one unit from each
+remaining two-unit group. The surviving groups have no cross link and
+each retains just one unit. Each second link hits at least one two-unit
+group, since unpaired units of the first matching have no mutual link.
+It adds two moves above the baseline $x+y$, whether it joins groups of
+sizes two and two or two and one. Hence
+$$\eqalign{B&=2^n(3/2)^m(64/9)^x(16/3)^y,\cr
+ C&=2^n(3/2)^m(8/3)^{x+y+2s}.\cr}$$
+\note{Moving a unit into the core keeps all its labels in the calculation.
+Only the choice of which coordinates to integrate first has changed.}
+
+\head{5}{Combining the prices}
+\sub{Price $A$}
+Refine (A) on page 3 by keeping the group links. Give each independent
+set of the retained undirected graph weight $(1/4)^{|S|}$. Every
+antichain is such a set. The total weights for a singleton, an edge,
+a three-vertex path and a four-vertex path are respectively $5/4$,
+$3/2$, $29/16$ and $35/16$. Keeping one first link per paired group
+therefore saves factors $35/36$ and $29/30$ for the two types.
+
+For a second link subtract the sets containing both incident labels.
+The weight fraction containing a specified label is at least $1/5$ on
+a singleton, $1/6$ on an edge, $4/29$ on a three-vertex path and $5/35$
+on a four-vertex path. In the last case the label has a nonneighbor.
+Thus a link saves a factor at most $48/49$ when neither group has
+three labels and at most $825/841$ otherwise. At most $y$ links can
+involve a three-label group. Since the links are disjoint we get
+$$A=(5/2)^n(24/25)^m(35/36)^x
+ \bigl((29/30)(825/841)(49/48)\bigr)^y(48/49)^s.$$
+
+\sub{Choosing the evaluator}
+Compare the four rational prices and use the least. It is at most the
+geometric mean with weights $(620,18970,211,199)/20000$ in the order
+$U,A,B,C$. Write $a=18970$ and $r=(29/30)(825/841)(49/48)$.
+In the product before taking the root the five comparisons, verified
+by integer cross multiplication, are
+$$\eqalign{
+ n:\quad 2^{1030}(5/2)^a &< (30893/12500)^{20000},\cr
+ m:\quad (8/3)^{620}(24/25)^a(3/2)^{410}&<1,\cr
+ x:\quad (31/35)^{620}(35/36)^a(64/9)^{211}(8/3)^{199}&<1,\cr
+ y:\quad r^a(16/3)^{211}(8/3)^{199}&<1,\cr
+ s:\quad (48/49)^a(8/3)^{398}&<1.\cr}$$
+This proves the plain-count base $30893/12500=2.47144$.
+
+\sub{Exact arithmetic}
+Scale each transition by $D=\mathop{\rm lcm}(1,\ldots,n)$ and each
+residual factor by two. The denominators $|S|+c(S)$ lie between 1 and
+$n$. Multiply the final signed sum by $n!$ and divide by
+$2^{t+p}D^h$. The numerators are bounded in magnitude by
+$6^n2^n(n!)^2D^n$ even including the last multiplication. Since $D$
+divides $n!$, the bit length is polynomial. Stream the choices one at a
+time and use a depth-first recursion on midpoint ideals. The stack has
+logarithmic depth and no exponential table. This completes the proof.
+
+\sub{Scope}
+The six Lean files check local identities and numerical certificates.
+The word bijections, volume evaluator and resource bounds above are
+written proofs. Only the histogram algorithm supplies a minimum jump score.
+
+\vfill\noindent{\smallrm [1] R. P. Stanley, {\it Two poset polytopes},
+Discrete Comput. Geom. 1 (1986), 9--23, Corollary 4.2.}\par
+\bye
