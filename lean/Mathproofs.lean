@@ -52,6 +52,9 @@ import MathProofs.ErdosGyarfas.TorusHNF
 import MathProofs.ErdosGyarfas.TorusPatch
 import MathProofs.ErdosGyarfas.TorusWrap
 import MathProofs.ErdosGyarfas.Doubling
+-- Erdős–Gyárfás (PR #140). All three diameter-four hub theorems and the general
+-- minimum-degree-three result through order 38.
+import MathProofs.ErdosGyarfas.DiameterFour
 -- Nested threshold site frontier of PR #137: exact capsule/site optimum for four domains
 import MathProofs.NestedThreshold
 -- Height-six Frankl counterexamples of PR #138: Tian's floor |F| ≥ 4n - 2 and, assuming the
