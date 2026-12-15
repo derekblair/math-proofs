@@ -79,7 +79,7 @@ theorem Frozen.Profile.three (h : Profile A L) (ne : a ≠ b) :
   unfold T at t
   omega
 
-theorem Frozen.Profile.lower (h : Profile A L) (ne : a ≠ b) (ez : L z = {a,b})
+theorem Frozen.Rows.lower (h : Rows A L) (ne : a ≠ b) (ez : L z = {a,b})
     {D : Finset (Fin 34)} (s : D ⊆ blank L) (no : ∀ x ∈ D, ¬ A.Adj z x) :
     Thin A (D ∪ (group L a ∪ group L b)) 4 := by
   refine ⟨(h.thin.restrict (subset_univ _)).tf,?_⟩
@@ -113,7 +113,7 @@ def Frozen.extra (A : SimpleGraph (Fin 34)) (L : Fin 34 → Finset (Fin 6)) (a b
   links A (group L a) (group L b) - 3
 
 theorem Frozen.Profile.charge (h : Profile A L) (m : z ∈ twice L) :
-    34 + loss A L z ≤
+    34 + 2 * loss A L z ≤
       (∑ a ∈ L z, ((∑ b ∈ L z, extra A L a b) + 2 * links A (group L a) (blank L))) +
       mass A (blank L) + 6 * (neighborsIn A (blank L) z).card := by
   obtain ⟨a,b,ne,ez⟩ := card_eq_two.mp (mem_filter.mp m).2
@@ -123,11 +123,16 @@ theorem Frozen.Profile.charge (h : Profile A L) (m : z ∈ twice L) :
   have s : D ⊆ blank L := sdiff_subset
   have eq : D ∪ H = blank L := sdiff_union_of_subset sub
   have dis : Disjoint D H := sdiff_disjoint
-  have bd := links_add (G := A) (U := blank L) dis
-  rw [eq,links_self] at bd
-  have md : mass A D ≤ links A D (blank L) := by
-    rw [links_flip]
-    exact links_mono s
+  have free : Independent A H :=
+    (neighbors_independent h.thin.tf (mem_univ z)).subset
+      (filter_subset_filter _ (subset_univ _))
+  have bd : mass A D + 2 * links A H (blank L) = mass A (blank L) := by
+    have zero := links_independent free
+    have t := links_join (G := A) dis
+    rw [eq,← links_self A H,zero] at t
+    have u := links_split (G := A) (U := H) dis
+    rw [eq,zero,links_flip A H D] at u
+    omega
   have cap := h.lower ne ez s (fun x u e => (mem_sdiff.mp u).2 (mem_neighbors.mpr ⟨s u,e⟩))
   have ab := groups_disjoint (L := L) ne
   have d : Disjoint D (group L a ∪ group L b) :=
@@ -157,7 +162,7 @@ theorem Frozen.Profile.charge (h : Profile A L) (m : z ∈ twice L) :
   have v := saved b
   rw [ez]
   simp only [sum_pair ne,extra,aa,bb,links_flip A (group L b) (group L a)]
-  change 34 + links A H (blank L) ≤ _ + _ + 6 * H.card
+  change 34 + 2 * links A H (blank L) ≤ _ + _ + 6 * H.card
   omega
 
 end Erdos151

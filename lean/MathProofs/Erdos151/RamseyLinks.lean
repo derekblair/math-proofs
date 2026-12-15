@@ -76,11 +76,23 @@ theorem Frozen.group_partition (L : Fin 34 → Finset (Fin 6)) :
     ((univ : Finset (Fin 6)) : Set (Fin 6)).PairwiseDisjoint (group L) :=
   fun _ _ _ _ e => groups_disjoint e
 
+theorem Frozen.private_total (L : Fin 34 → Finset (Fin 6)) :
+    (once L).card = ∑ i, (group L i).card := card_biUnion (group_partition L)
+
+theorem Frozen.Rows.private_full (r : Rows A L) (n : (once L).card = 24) (i) :
+    (group L i).card = 4 := by
+  by_contra ne
+  have t := sum_lt_sum (s := univ) (fun b _ => r.private_cap b)
+    ⟨i,mem_univ _,lt_of_le_of_ne (r.private_cap i) ne⟩
+  rw [sum_const,smul_eq_mul,card_univ,Fintype.card_fin,← Frozen.private_total] at t
+  omega
+
 theorem Frozen.Profile.private_mass (h : Profile A L) :
-    mass A (once L) ≤ 118 + mass A (blank L) + mass A (twice L) +
+    mass A (once L) ≤ 120 + mass A (blank L) + mass A (twice L) +
       2 * links A (blank L) (twice L) := by
   have t := links_add (G := A) (U := univ) (Frozen.parts L).2
-  rw [← h.partition,links_self,h.total] at t
+  rw [← h.partition,links_self] at t
+  have high := h.high
   have u := links_split (G := A) (U := blank L ∪ twice L) (Frozen.parts L).2
   have v := links_split (G := A) (U := once L) (Frozen.parts L).2
   rw [← h.partition,links_self,links_join (Frozen.parts L).1,links_flip A _ (once L)] at u

@@ -59,7 +59,7 @@ theorem Frozen.Profile.extras (h : Profile A L) :
   exact r
 
 theorem Frozen.Profile.incidence (h : Profile A L) :
-    294 + (∑ z ∈ twice L, loss A L z) ≤ mass A (once L) + 4 * links A (once L) (blank L)
+    294 + 2 * (∑ z ∈ twice L, loss A L z) ≤ mass A (once L) + 4 * links A (once L) (blank L)
       + 6 * mass A (blank L) + 6 * links A (blank L) (twice L) := by
   have q : (∑ z ∈ twice L, ∑ a ∈ L z, 2 * links A (group L a) (blank L)) =
       4 * links A (once L) (blank L) := by
@@ -71,12 +71,54 @@ theorem Frozen.Profile.incidence (h : Profile A L) :
     omega
   have t := sum_le_sum (s := twice L) (fun _ u => h.charge u)
   simp only [sum_add_distrib] at t
-  rw [sum_const,smul_eq_mul,h.six_twice,q,sum_const,smul_eq_mul,h.six_twice,← mul_sum] at t
+  rw [sum_const,smul_eq_mul,h.six_twice,q,sum_const,smul_eq_mul,h.six_twice,← mul_sum,← mul_sum] at t
   have eq : (∑ z ∈ twice L, (neighborsIn A (blank L) z).card) = links A (blank L) (twice L) :=
     links_flip _ _ _
   rw [eq] at t
   have := h.extras
   omega
+
+/-- Every incidence from a nonisolated blank to a double contributes
+at least one unit to the loss. The other blanks each have two slots. -/
+theorem Frozen.Profile.loss_bound (h : Profile A L) :
+    ∃ u ≤ 4, mass A (blank L) ≤ u * (u - 1) ∧
+      links A (blank L) (twice L) ≤ (4 - u) * 2 + ∑ z ∈ twice L, loss A L z := by
+  let D := blank L
+  let U := D.filter fun x => 0 < (neighborsIn A D x).card
+  have sub : U ⊆ D := filter_subset _ _
+  have size : D.card = 4 := h.four
+  have part : D \ U ∪ U = D := sdiff_union_of_subset sub
+  have dis : Disjoint (D \ U) U := sdiff_disjoint
+  refine ⟨U.card,(card_le_card sub).trans size.le,?_,?_⟩
+  · have b := links_add (G := A) (U := D) dis
+    rw [part,links_self] at b
+    have zero : links A (D \ U) D = 0 := by
+      apply sum_eq_zero
+      intro x m
+      obtain ⟨i,j⟩ := mem_sdiff.mp m
+      exact Nat.eq_zero_of_not_pos fun p => j (mem_filter.mpr ⟨i,p⟩)
+    have each (x) (m : x ∈ U) : (neighborsIn A D x).card ≤ U.card - 1 := by
+      have s : neighborsIn A D x ⊆ U.erase x := by
+        intro y v
+        obtain ⟨dy,e⟩ := mem_neighbors.mp v
+        exact mem_erase.mpr ⟨e.ne.symm,mem_filter.mpr ⟨dy,card_pos.mpr
+          ⟨x,mem_neighbors.mpr ⟨sub m,e.symm⟩⟩⟩⟩
+      simpa only [card_erase_of_mem m] using card_le_card s
+    have t := sum_le_sum each
+    rw [sum_const,smul_eq_mul] at t
+    rw [zero,zero_add] at b
+    exact b.trans_le t
+  · have b := links_add (G := A) (U := twice L) dis
+    rw [part,links_flip A U] at b
+    have cap := sum_le_sum (s := D \ U) (fun x m => h.spare (mem_sdiff.mp m).1)
+    rw [sum_const,smul_eq_mul,card_sdiff_of_subset sub,size] at cap
+    have each (z) (_ : z ∈ twice L) : (neighborsIn A U z).card ≤ loss A L z := by
+      have t := sum_le_sum (s := neighborsIn A U z) (fun x m =>
+        (show 1 ≤ (neighborsIn A D x).card from (mem_filter.mp (mem_neighbors.mp m).1).2))
+      rw [sum_const,smul_eq_mul,mul_one] at t
+      exact t.trans (links_mono (filter_subset_filter _ sub))
+    rw [show blank L = D from rfl,b]
+    exact Nat.add_le_add cap (sum_le_sum each)
 
 theorem Frozen.Profile.impossible (h : Profile A L) : False := by
   have b := h.blank_mass
@@ -91,35 +133,8 @@ theorem Frozen.Profile.impossible (h : Profile A L) : False := by
     rw [links_flip]
     exact t
   have charge := h.incidence
-  have six : links A (blank L) (twice L) = 6 := by omega
-  have none : ∑ z ∈ twice L, loss A L z = 0 := by omega
-  have edge : ∃ x ∈ blank L, ∃ y ∈ blank L, A.Adj x y := by
-    by_contra! no
-    have i : Independent A (blank L) := fun _ _ u v => no _ u _ v
-    have t := links_independent i
-    rw [links_self] at t
-    omega
-  obtain ⟨x,m,y,u,e⟩ := edge
-  have empty {i j} (a : i ∈ blank L) (b : j ∈ blank L) (ij : A.Adj i j) :
-      (neighborsIn A (twice L) i).card = 0 := by
-    apply card_eq_zero.mpr
-    apply eq_empty_iff_forall_notMem.mpr
-    intro w r
-    obtain ⟨v,iw⟩ := mem_neighbors.mp r
-    have le := single_le_sum (f := loss A L) (fun _ _ => Nat.zero_le _) v
-    rw [none,loss,links] at le
-    have t := single_le_sum (f := fun t => (neighborsIn A (blank L) t).card)
-      (fun _ _ => Nat.zero_le _) (mem_neighbors.mpr ⟨a,iw.symm⟩ : i ∈ neighborsIn A (blank L) w)
-    have := card_pos.mpr (show (neighborsIn A (blank L) i).Nonempty from
-      ⟨j,mem_neighbors.mpr ⟨b,ij⟩⟩)
-    omega
-  have my := mem_erase.mpr ⟨e.ne.symm,u⟩
-  have t := sum_le_sum (s := ((blank L).erase x).erase y)
-    (fun _ m => h.spare (mem_erase.mp (mem_erase.mp m).2).2)
-  rw [sum_const,smul_eq_mul,card_erase_of_mem my,card_erase_of_mem m,h.four] at t
-  unfold links at six
-  rw [← add_sum_erase _ _ m,← add_sum_erase _ _ my,empty m u e,empty u m e.symm] at six
-  omega
+  obtain ⟨u,small,bound,chargeable⟩ := h.loss_bound
+  interval_cases u <;> omega
 
 theorem SmallSaturated34.reject_133 (t : SmallSaturated34)
     {X : Fin 34 → Finset (Fin 34)} {L : Fin 34 → Finset (Fin 6)}

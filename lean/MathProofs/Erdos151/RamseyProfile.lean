@@ -41,19 +41,12 @@ structure Frozen.Profile (A : SimpleGraph (Fin 34)) (L : Fin 34 → Finset (Fin 
   size : ∀ a, (group L a).card = 4
   six : ∀ a, (row L a).card = 6
   two : ∀ i, (L i).card ≤ 2
-  total : mass A univ = 266
+  high : 264 ≤ mass A univ
 
-theorem Frozen.Rows.profile (h : Rows A L) (long : ∀ a, 6 ≤ (row L a).card)
-    (high : 266 ≤ mass A univ) : Profile A L := by
-  have lo := sum_le_sum (s := univ) (fun a _ => long a)
-  rw [sum_const,smul_eq_mul,card_univ,Fintype.card_fin,sum_rows] at lo
-  have up := sum_le_sum (s := univ) (fun a _ => h.private_cap a)
-  rw [sum_const,smul_eq_mul,card_univ,Fintype.card_fin] at up
-  have b := h.budget
-  have p := h.mass_private
-  have four : (blank L).card = 4 := by omega
-  have count : ∑ a, (group L a).card = 24 := by omega
-  refine ⟨h,four,?_,?_,?_,by omega⟩
+theorem Frozen.Rows.profile_of_counts (h : Rows A L) (long : ∀ a, 6 ≤ (row L a).card)
+    (high : 264 ≤ mass A univ) (four : (blank L).card = 4)
+    (count : ∑ a, (group L a).card = 24) (total : ∑ i, (L i).card = 36) : Profile A L := by
+  refine ⟨h,four,?_,?_,?_,high⟩
   · intro a
     by_contra ne
     have t := sum_lt_sum (s := univ) (fun x _ => h.private_cap x)
@@ -81,6 +74,18 @@ theorem Frozen.Rows.profile (h : Rows A L) (long : ∀ a, 6 ≤ (row L a).card)
       ← sum_filter,sum_const,smul_eq_mul,← card_filter,filter_mem_eq_inter,univ_inter] at t
     unfold blank at four
     omega
+
+theorem Frozen.Rows.profile (h : Rows A L) (long : ∀ a, 6 ≤ (row L a).card)
+    (high : 266 ≤ mass A univ) : Profile A L := by
+  have lo := sum_le_sum (s := univ) (fun a _ => long a)
+  rw [sum_const,smul_eq_mul,card_univ,Fintype.card_fin,sum_rows] at lo
+  have up := sum_le_sum (s := univ) (fun a _ => h.private_cap a)
+  rw [sum_const,smul_eq_mul,card_univ,Fintype.card_fin] at up
+  have b := h.budget
+  have p := h.mass_private
+  have four : (blank L).card = 4 := by omega
+  have count : ∑ a, (group L a).card = 24 := by omega
+  exact h.profile_of_counts long (by omega) four count (by omega)
 
 theorem Frozen.Profile.partition (h : Profile A L) :
     univ = blank L ∪ twice L ∪ once L := by
