@@ -12,6 +12,16 @@ The original [Local.lean](research/caccetta-haggkvist-local/Local.lean) took the
 
 During verification, master advanced through PRs #171 and #173 to `41d9053bd0b1a5dca540707d52b6e35f491cf440`. Merge `a42aa64b3331f79c24fcd74408e6be6d68030a08` retained the union of the umbrella imports. The five verified sources, dependency manifest, toolchain and TeX source were unchanged. All five source hashes were checked again after the merge.
 
+## Recheck after PR #174
+
+**PASS at merged head `9b6b19013da3d367cbbbd19c46dd7592b2361caa`.** This merge combines PR #175 at `adcef6a8c2f02f511dcfd6954f354efe3d109cfb` with master at `795e6ef3f1c3a2d6c3ae54bd4f6842a7d787f6c1`. The [manuscript list](CONTENTS.md) and [umbrella module](lean/Mathproofs.lean) preserve both parents’ entries in order. Each of `MathProofs.PooledExposure` and `MathProofs.CHLocal.Main` appears once.
+
+On 15 December 2026 from 13:56:01 to 13:56:13 UTC, I rebuilt all five [CHLocal modules](lean/MathProofs/CHLocal/) on nibbles under an exclusive `flock` on `/tmp/math-lean-build.lock`. Every space check showed at least 474 GB free. The build used Lean 4.35.0, an empty output directory and pinned dependencies. All nine dependency revisions matched the manifest. All five compilations passed with warnings treated as errors, and `leanchecker` replayed each module successfully. The source hashes matched before and after the build. The CHLocal tree remains `2fe4ddd64e4ac3fee0843c8e989eda2163ff8c6f`.
+
+The source scan found zero occurrences of `sorry`, `admit`, `native_decide` or custom axiom declarations. All 21 `#print axioms` queries returned exactly `propext`, `Classical.choice` and `Quot.sound`. The transitive audit found **zero nonstandard axioms across 151 declarations** (Graph 62, Triples 14, Count 34, Spread 27, Main 14).
+
+The TeX and four-page A4 PDF match the pre-merge files byte for byte and have the SHA-256 values listed [below](#paper). All four pages rendered correctly. An independent enumeration reproduced the worked example and all five rows of the finite checks. All 94 entries in the eight dossier checksum lists matched.
+
 ## Statement comparison
 
 All names below are in `CHLocal.Digraph`. The graph has an asymmetric arc relation. `counterexample_iff` identifies the hypotheses as a nonempty vertex set, no cyclic triangle and $n\le3\delta$. `Smallest` quantifies over all finite oriented counterexamples. It does not assume that the graph is regular, saturated, weighted or connected.
@@ -50,7 +60,7 @@ The [new control](preprints/caccetta-haggkvist-local/checks/small_graphs.py) ass
 
 The triangle-free and outregular columns match the [archived totals](research/caccetta-haggkvist-local/controls.log). To reproduce this check run `python3 -I -B preprints/caccetta-haggkvist-local/checks/small_graphs.py` from the repository root. No external result enters the Lean proof.
 
-## Fresh verification
+## Original verification on dominic
 
 The checked sources are at `0ff4d342c71f4228ecf023dcab6cc331e32d58b5` with Lean subtree `2fe4ddd64e4ac3fee0843c8e989eda2163ff8c6f`. The toolchain was Lean 4.35.0 (`eb6cafb7290e8bd5f2937522d8d804f58f02bafc`). All nine dependency revisions matched the repository manifest, including Mathlib `56a005855ea17e0b0958f73ec801ae140b0a1679`.
 
@@ -58,15 +68,17 @@ On 15 December 2026, from 12:33:08 to 12:33:32 UTC, I verified the family. I bui
 
 The five source files contain zero occurrences of `sorry`, `admit`, `native_decide` or custom axiom declarations. All 21 `#print axioms` queries returned exactly `propext`, `Classical.choice` and `Quot.sound`. A separate `Lean.collectAxioms` pass checked the transitive dependencies of all 151 declarations in the family, including private and generated ones. Its result was `modules=5 declarations=151 nonstandard=0`.
 
-### Reproduction
+## Reproduction
 
 Use the pinned toolchain and start in `lean/`. Point `DEPS` at a directory with the matching manifest and prebuilt dependency packages. Point `WORK` at a scratch directory and save the Lean audit below as `$WORK/Audit.lean`. The scope is the complete `CHLocal` family, excluding unrelated imports of the repository umbrella.
 
 ```bash
 set -euo pipefail
+export PATH="$HOME/.elan/bin:$PATH"
 export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=core.hooksPath GIT_CONFIG_VALUE_0=/dev/null
-exec 9>/tmp/dominic-lean-build.lock
-flock 9
+# Use the existing shared lock on nibbles. On dominic use /tmp/dominic-lean-build.lock.
+exec 9</tmp/math-lean-build.lock
+flock -x 9
 guard() {
   df -h / "$WORK"
   for vol in / "$WORK"; do
@@ -183,7 +195,7 @@ open Lean in
             bad := bad + 1
             IO.println s!"NONSTANDARD {nm}: {a}"
   IO.println s!"modules={modules} declarations={count} nonstandard={bad}"
-  unless modules == 5 && count > 0 && bad == 0 do
+  unless modules == 5 && count == 151 && bad == 0 do
     throwError "unexpected audit result"
 ```
 
