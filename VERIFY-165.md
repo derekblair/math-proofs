@@ -1,5 +1,48 @@
 # PR #165 verification
 
+## Seventh formalization pass
+
+**PARTIAL · 15 December 2026.** Lean proves Theorem 1 (`Pencil.concentrated`) and now excludes the mixed case. The uniform case is open. The [paper](preprints/tomar-pencil/paper.pdf) still uses [Tomar, Theorem A](https://hexagonmath.org/pdf/2611.00389v1) for the pencil exclusion. Keep PR #165 in draft.
+
+Resumed at `9ac300befaf4a77678ea90865bcc9e7bc226d086`. Merged master through #172 (`066c1491d3c659b209224eda7c928ea11a091087`) in `c44681ae1f0cb17e77be8f5dff07db4a3cff2474`. Both the index and the umbrella import file retain all master entries.
+
+### Construction of the mixed chart
+
+[ChartAssembly](lean/MathProofs/TomarPencil/ChartAssembly.lean) proves the original `MixedPlacement` statement of [SpreadBranches](lean/MathProofs/TomarPencil/SpreadBranches.lean) without additional hypotheses. It uses the packing, layouts, mixed cycles and vertex. The local coupling, incidence and track data are derived inside the construction.
+
+* [ChartCorners](lean/MathProofs/TomarPencil/ChartCorners.lean) and [ChartStrip](lean/MathProofs/TomarPencil/ChartStrip.lean) identify the same class across independently chosen layouts. [ChartNames](lean/MathProofs/TomarPencil/ChartNames.lean) coordinates opposite orders and uses one alphabet of fifth singletons. [ChartLatin](lean/MathProofs/TomarPencil/ChartLatin.lean) normalizes the first label to `x+k` without moving the square indices. The other label array remains Latin.
+* [ChartOrders](lean/MathProofs/TomarPencil/ChartOrders.lean) identifies the shared side and mark at each pair of indices. [ChartCodes](lean/MathProofs/TomarPencil/ChartCodes.lean) chooses **one** numbering for both orientations at that triple. [ChartPanels](lean/MathProofs/TomarPencil/ChartPanels.lean) derives both side tests. In [ChartFibers](lean/MathProofs/TomarPencil/ChartFibers.lean) the three diagonal rows with fifth frequencies two, zero and one in the first square exhaust a common-symbol fiber. [ChartDiagonals](lean/MathProofs/TomarPencil/ChartDiagonals.lean) transfers the numbered entries to these rows and verifies the reordered diagonal test.
+* [ChartRoutes](lean/MathProofs/TomarPencil/ChartRoutes.lean) and [ChartSpreads](lean/MathProofs/TomarPencil/ChartSpreads.lean) locate each track by the covered pair of arms at its first class. They prove the six spreads are distinct and use a single remaining spread for both final tracks. [ChartPoints](lean/MathProofs/TomarPencil/ChartPoints.lean) decodes the omitted entries as hub symbols. The line and last-pair conditions hold for the actual blocks. Together with `Mixed.Chart.impossible`, this closes the mixed branch on pages 22–26.
+
+### A shorter exact test in the uniform case
+
+Proposition 7 on page 28 applies to any skeleton with a prescribed vertex at an anchor. Keep that anchor and all six anchors outside its column and a chosen second column. The other two anchors of the first column and the three of the second are left for completion.
+
+* [ResidualFans](lean/MathProofs/TomarPencil/ResidualFans.lean) proves a recognition lemma for a candidate whose pairs are covered by a family with no repeated pair. An absent candidate shares at most four blocks with any member if each of its rows occurs at most four times. When two rows occur at most three times each, at most seven of the nine partners of the first can be accounted for. [FiveAnchors](lean/MathProofs/TomarPencil/FiveAnchors.lean) proves these bounds for the remaining five anchors.
+* [SevenAnchors](lean/MathProofs/TomarPencil/SevenAnchors.lean) proves both implications. Form the union of the seven vertices and **add every candidate** whose pairs are unused by this union. Any completion must be exactly this family. Conversely, 108 candidates with no repeated ordered pair exhaust the 9,720 targets, giving a clique. This removes the choices at five anchors.
+* [UniformSeven](lean/MathProofs/TomarPencil/UniformSeven.lean) proves the equivalence with `UniformCases`. [GridCoverage](lean/MathProofs/TomarPencil/GridCoverage.lean) gives the application. The audit checks the following signatures with the usual implicit types and decidable equalities.
+
+```lean
+theorem mixedPlacement : MixedPlacement P L
+theorem uniform_iff_seven : UniformCases P L ↔ UniformSeven P L
+theorem exclude_of_uniform (uniform : UniformCases P L) : IsEmpty (Pencil A)
+theorem exclude_of_seven (h : UniformSeven P L) : IsEmpty (Pencil A)
+```
+
+### Exact remaining obligation
+
+For every regular skeleton with the pieces, squares, common direction, matching and alignment in every selection, both divisibility tests, prescribed packing and marked vertex, and the Hall and five-partner tests, **exclude a twelve-anchor clique through that vertex**. Equivalently, for each such input find a second column for which every choice of the other six vertices fails the deterministic test. No general exclusion of these choices is proved. The page 20 computation treats fixed first four columns and directions. The general classification and SAT exclusions remain external. The older routes still require `A.LineCap` in `exclude_pencil complete` or `ParallelCases P L` in `exclude_of_labels label_census`.
+
+### Reproduction
+
+* Lean source commit `8d9d39002c0010b5a67100713837a1f065d34cd6`. Built the whole Tomar family including its umbrella with empty family output and only pinned dependencies on the Lean path, under exclusive `/tmp/math-lean-build.lock`. Used elan with Lean 4.35.0 (`eb6cafb7`) and Mathlib `56a005855ea17e0b0958f73ec801ae140b0a1679`. Each module used `lean -s 65536 --trust=0 -DwarningAsError=true -R . -o …` in import order. The minimum free space before a module was 1,637,885,157,376 bytes with a 100 GiB floor.
+* All **193 modules** passed. Checked matching module sets in source, build, object output and audit. Checked the copied files against the worktree byte for byte. Ran `leanchecker --fresh -v MathProofs.TomarPencil` on the clean output with the pinned toolchain. The kernel replay passed.
+* [TomarPencilAudit.lean](lean/TomarPencilAudit.lean) issued **116** explicit axiom queries. The full dependency audit covered **4,543 declarations**, including **2,879 theorems**. It found exactly **three** axioms, `propext`, `Classical.choice` and `Quot.sound`. Whole-word scans of the family, umbrella, audit and added Lean lines found zero `sorry`, `admit`, `native_decide`, `unsafe` or `axiom` tokens.
+* Paper commit `c036a0f8c0753145ff69440740e5816b417cec33`. Two independent cached, untrusted Tectonic builds with `SOURCE_DATE_EPOCH=1797336000` reproduced the committed **28-page** PDF byte for byte. All 17 fonts are embedded. Rendered and inspected pages 5, 25, 26 and 28. Extracted text of the other pages is unchanged. PDF SHA-256 `ae7854f904ff5be561eeb89d34fae52871d814f4e62ec753d28635c6ba17d0ea`. TeX SHA-256 `9689a370691aef113e2edee1bb727595281e70c17496dc14c9235a2cf5d5f5ab`.
+* No new whitespace findings in this pass. No fetched scripts or hooks ran. Verification was local. GitHub Actions was outside this pass.
+
+Earlier reports below describe the proof boundaries at their respective commits.
+
 ## Sixth formalization pass
 
 **PARTIAL · 15 December 2026.** Theorem 1, `Pencil.concentrated`, is unconditional. The corollary excluding the pencil is still conditional in Lean. The [paper](preprints/tomar-pencil/paper.pdf) uses [Tomar, Theorem A](https://hexagonmath.org/pdf/2611.00389v1) for the corollary. Keep PR #165 in draft.
