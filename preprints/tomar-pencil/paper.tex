@@ -265,7 +265,7 @@ mask of each actual cover, and the kernel rejects all 322 supplied tables.
 The formal grid census on pages 6, 7, 10--12 and 14--15 connects every
 sieved board to the tables. This proves Theorem 1. The corollary remains
 conditional in Lean. Its remaining spread problem is described on pages
-8, 9, 13, 16--17 and 21--25.
+8, 9, 13, 16--17 and 21--27.
 
 \sub{Reference}
 [1] T.~S.~Tomar, {\it Subplanes of order 3 and maximal arcs in projective
@@ -1241,8 +1241,102 @@ partition containing the requested pair and continue.
 \sub{Scope}
 The graph test is proved in Lean. It leaves the nonexistence of the
 specified clique to prove. In Lean both patterns on page 21 remain
-in that test. Proposition 4 removes the mixed pattern by a computation
-outside Lean. Proposition 2 handles a special uniform family, with
-no reduction of the general uniform case to that family.
+in that test. Page 26 separates the formal part of Proposition 4 from
+the remaining step. Proposition 2 handles a special uniform family.
+Page 27 gives additional necessary conditions for every uniform input.
 \tagline{A proof of the corollary without the cited line bound still needs the general exclusion.}
+
+\section{26}{Coupling before choosing coordinates}
+Here is an alternative proof of the coupling on page 23. It works
+directly with the symbols of the design and the nine spreads.
+
+\sub{Three families}
+A spread through $m$ uses exactly two symbols in $V_I$. None of its
+rows uses $U_0$. Hence those two rows come from $Q$ and its reverse,
+with respective counts $(2,0)$, $(0,2)$ or $(1,1)$. The counts
+are unchanged by rotation, by the balance on page 17. Each of the six
+ordered targets of $Q$ must be covered, and each spread of type
+$(2,0)$ covers two of them. There are three such spreads. Reversing
+the order gives three of type $(0,2)$, leaving three of type $(1,1)$.
+The two arms $L,R$ of a class travel together, since their target
+must be covered and neither can occur twice through $m$. A hub $H$
+has no partner in its own square. Thus the three families have exactly
+the prescribed forms.
+
+\sub{Three choices in the next square}
+Fix a class with symbols $(x,y,e,c)$ in $Q$. In the next square of
+its cycle, mark the class with the same $x$, the class with the same
+$e$, and the class whose arms travel with the original arms. The
+first two are different by uniqueness of the pair $(x,e)$ at a hub.
+The third differs from both, since a spread cannot repeat $x$ or
+$e$. This accounts for all three classes.
+
+The singleton $c$ occurs again. It cannot occur with $x$ by uniqueness
+of $(x,c)$, or in the same spread, so it occurs with $e$. Likewise
+$y$ occurs with $x$. This proves both couplings. For the two opposite
+orders, the missing value argument of page 23 identifies the right
+arm on a shared side. Two such agreements already identify a row
+by orthogonality. Thus the two class permutations are inverse.
+
+\sub{What the finite proof checks}
+Lean proves these incidence facts. It also proves that the normalized
+diagrams on page 24 are impossible. A weaker line test suffices.
+If two omitted triples agree twice, their affine blocks share two
+points and hence coincide. This would repeat a pair with $m$.
+The checker tests all pairs of the six triples at each side, then
+all offsets for one more spread. It needs no completion to a Latin
+square for this line test.
+
+The remaining formal step is to assemble the local incidences into
+one numbered chart, including the diagonal tests, six tracks and a
+common choice of the last spread. The kernel calculation takes such
+a chart as input. The geometric construction of that input is open.
+\tagline{The two calculations use different line tests. Both exclude every normalized diagram.}
+
+\section{27}{Two matching tests for aligned subarrays}
+Fix an affine block $t$ in direction $O$ and a candidate through it.
+Let $A$ be any aligned subarray. Write $w$ for the number of marks of
+$A$ on $t$ and $n$ for the number of rows of the candidate in $A$.
+
+\sub{Proposition 6}
+We have $w+3n=3$. In particular the candidate uses exactly one row
+of $A$ if $t$ misses the marks of $A$, and none otherwise.
+
+{\it Proof.} A row in $A$ hits four marks, and any other row hits
+one by page 13. The six rows therefore hit $6+3n$ marks. The three
+other affine blocks have directions different from $O$. Each of
+them hits one mark, leaving $12-3-w$ marks to the six rows. Equating
+the two counts proves the assertion.
+
+\sub{One anchor and two arrays}
+Suppose $t$ misses the marks of both $A$ and $B$. In a vertex at
+$t$ each row of either array occurs once, since its pair with $t$
+is a target and cannot be covered twice. Proposition 6 now pairs
+the rows of $A$ bijectively with those of $B$.
+
+This gives a test on the candidate pool. Join two rows across the
+arrays when some candidate through $t$ contains both. Each subset
+of rows of $A$ must have at least as many neighbors in $B$.
+A violation of this Hall condition rules out the vertex and
+therefore the whole clique.
+
+\sub{One row and five anchors}
+Fix a row $l$ outside $A$. It hits one marked symbol. Exactly three
+rows of $A$ use this symbol and one uses the fifth symbol of $l$.
+The latter differs from the first three by orthogonality. The five
+other rows of $A$ are precisely the target partners of $l$.
+
+Consider every anchor $t$ that misses the marks of $A$ and forms a
+target with $l$. In a clique, the vertex at $t$ uses $l$ once.
+By Proposition 6 this assigns $t$ a partner of $l$ in $A$. Two
+anchors cannot assign the same partner, since the pair would be
+repeated. Every partner must occur by page 25, and its covering
+spread must have such an anchor. This gives a bijection of the
+eligible anchors with the five partners. Each assignment must be
+realized by a candidate through that anchor.
+
+Both tests are proved in Lean. They apply to all nine arrays in the
+uniform case. The nonexistence of a clique passing the tests for
+arbitrary uniform designs remains open here.
+\tagline{The corollary still uses the cited theorem. The unconditional Lean result is Theorem 1.}
 \end{document}

@@ -81,6 +81,14 @@ For a table of width `w`, the row flag for index `j` occupies bit `4*j`. Its six
 | RowOverlap, OrbitBounds | `target_iff` characterizes targets on transversal rows by zero column agreements. `overlap` computes the internal degree. `double_hits` and `doubles_card` constrain the fifth column across rotations. |
 | SymbolPattern, CommonTriples, SplitTypes, SlotStructure | `patterns` separates the two branches. `uniformArray` constructs the extra subarray and `uniform_lines` applies regularity. `uniform_empty` and `mixed_six` count the ordered targets. `classify` applies the same alternative in all six squares. |
 | BundleGraph, TargetCount, CliqueCover | `twelve` counts anchors. `clique_of_success` extends the fixed vertex from any residual success. `targets_card` gives 9,720. `Clique.covers` and `afterNine_iff` prove the converse for any pivot policy. |
+| SideClasses, Corners, SquareLayout, ClassAgreements | Three corners partition a mixed square. Each has a hub and two arms. Rows in different classes agree on exactly one side. |
+| MixedFamilies, MixedHubs | `families` splits the nine spreads into three groups of three. The two arms always travel together. The remaining spreads select a hub in each square. |
+| MixedTransfer, MixedCoupling, SharedSides, MixedInverse | `coupled_next` fixes the pairings of common and fifth symbols as the squares turn. `shared_classes` identifies the inverse pairing and all three shared entries with the opposite order. |
+| MixedLines, MixedDiagonal, DiagonalClasses | `omitted_line` places all the hub entries of a spread of pairs on its affine block. `diagonal_entries` identifies two entries of the diagonal from the arms and excludes them at the row of the singleton. `diagonal_class` forces the common symbol in those three rows. |
+| MixedModel, MixedOptions, MixedSearch, MixedTables | `Mixed.Diagram` gives the finite conditions. `Diagram.obstruction` proves that the search includes each allowed diagram. The kernel checks 18 slices and the end of the list. `Mixed.no_diagram` has no geometric premise. |
+| MixedLatin, MixedPatterns, MixedTracks, MixedIncidence | `normalize` numbers a triple in one of five patterns. `affine` and `trajectory` give the Latin and track formulas. `Chart.diagram` derives the numerical conditions from one coordinated chart and its vertex. |
+| AlignedHits, AlignedMatching, FivePartners, AnchorPartners | `aligned_count` computes the number of hits. `Clique.hall` and `Clique.five` give necessary conditions on candidates for every aligned subarray. |
+| SpreadBranches, GridCoverage | `reject_of_hall` and `reject_of_five` reject an entire input on a failed matching test. `cliques_of_branches` and `exclude_of_branches` expose the two remaining proofs separately. |
 
 `NoExtension P L` says that none of the designs admits this extension. Nonexistence is open here. The actual-plane argument cites [Tomar, Theorem A and Section 7](https://hexagonmath.org/pdf/2611.00389v1). The classification and the SAT exclusions in that paper are external.
 
@@ -100,6 +108,8 @@ The original `exclude_pencil` takes `Complete A` and `A.LineCap`. Applying it to
 theorem exclude_of_packing (h : PackingCases P L) : IsEmpty (Pencil A)
 theorem exclude_of_classified (h : ClassifiedCases P L) : IsEmpty (Pencil A)
 theorem exclude_of_cliques (h : CliqueCases P L) : IsEmpty (Pencil A)
+theorem exclude_of_branches (place : MixedPlacement P L) (uniform : UniformCases P L) :
+    IsEmpty (Pencil A)
 ```
 
 The `PackingCases` statement is in [CommonBlock.lean](../MathProofs/TomarPencil/CommonBlock.lean). It quantifies over regular skeletons with the three subarrays, the nine Latin squares, a common direction for the twelve triples, matching and equal-count tests in all cyclic orders, and divisibility on the full target set. For every admissible family of nine candidates through the marked block, remove **all** their ordered pairs. The required conclusion is that some pivot rule makes the exact-cover search of depth 99 on these remaining targets empty. `parallel_of_packing` proves this suffices. No rejection for all these inputs is known here.
@@ -110,4 +120,9 @@ A skeleton retains the block design, axis and distinguished column. The nine fix
 
 [CliqueCases](../MathProofs/TomarPencil/BundleGraph.lean) further restricts to families passing the divisibility test on the residual targets. Choose the twelve affine blocks through the given direction point, three per affine column. A vertex at one of them consists of nine compatible candidates through that block covering every target incident with it. Two vertices at distinct blocks are compatible when they have no ordered pairs in common anywhere. The condition forbids a clique containing the prescribed vertex and one vertex at each other block. [afterNine_iff](../MathProofs/TomarPencil/CliqueCover.lean) proves this criterion exact for each fixed vertex. Page 25 gives both directions. The theorems `cliques_iff_parallel` and `cliques_iff_packing` identify this global test with the two original spread hypotheses.
 
-The exclusion of a mixed packing on pages 22–24 uses [mixed.py](../../preprints/tomar-pencil/verification/mixed.py) outside Lean. The uniform case includes choices of the first four columns and directions beyond those handled on page 20. Both cases remain in the Lean hypothesis. No line bound or unconditional pencil exclusion has been derived.
+[SpreadBranches](../MathProofs/TomarPencil/SpreadBranches.lean) separates the following obligations.
+
+* **MixedPlacement.** Construct a single [Mixed.Chart](../MathProofs/TomarPencil/MixedIncidence.lean) from the packing, all six class partitions, the couplings and the shared side entries. The construction must simultaneously label the rotations, the common and fifth symbols and the nine shared triples, verify the three panel agreement conditions including the diagonals, and realize the six distinct tracks and one remaining pair of tracks in the same packing. The separate incidence and numbering lemmas supply local facts. The assembly is open. Once a chart is given, `Chart.impossible` uses the vertex to derive a contradiction in Lean. The [Python computation](../../preprints/tomar-pencil/verification/mixed.py) on pages 22–24 is independent. Page 26 explains the weaker line test used by the kernel.
+* **UniformCases.** Exclude a clique through the prescribed vertex for every uniform design passing the earlier restrictions and the two tests on page 27. One test matches the rows of two aligned subarrays at a fixed anchor. The other matches eligible anchors to the five target partners of an external row. The general exclusion still ranges over arbitrary first four columns, directions and distinguished column. The page 20 enumeration covers one affine family.
+
+Neither obligation has been proved. The original line bound and the unconditional pencil exclusion remain open in Lean.
