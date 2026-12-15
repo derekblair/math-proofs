@@ -142,6 +142,9 @@ import MathProofs.PolyspacePoset.Main
 import MathProofs.PolyspacePoset.Traffic
 import MathProofs.PolyspacePoset.Expansion
 
+-- Sharp strong-clique size in C₆-free graphs at degree caps at least five (PR #177).
+import MathProofs.C6Sharp
+
 -- Exact four-cycle counts and witnesses from finite-field adjacency rank (PR #178).
 import MathProofs.RankC4
 
