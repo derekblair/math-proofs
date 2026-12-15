@@ -1,0 +1,17 @@
+Lean (version 4.34.1, x86_64-unknown-linux-gnu, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)
+'SwitchRadius.two_factor_lower' depends on axioms: [propext, Quot.sound]
+'SwitchRadius.hamilton_lower' depends on axioms: [propext, Quot.sound]
+'SwitchRadius.two_factor_composition' depends on axioms: [propext, Quot.sound]
+'SwitchRadius.hamilton_composition' depends on axioms: [propext, Quot.sound]
+'SwitchRadius.parity_block' depends on axioms: [propext, Quot.sound]
+'SwitchRadius.reach_stays_in_block' does not depend on any axioms
+4 90 72 2 2 {1: 21, 2: 46, 3: 21, 4: 1}
+5 216 156 2 2 {1: 46, 2: 122, 3: 46, 4: 1}
+6 522 335 2 3 {1: 98, 2: 324, 3: 98, 4: 1}
+7 1266 769 3 3 {1: 211, 2: 842, 3: 211, 4: 1}
+8 3114 1752 3 4 {1: 453, 2: 2206, 3: 453, 4: 1}
+9 7728 4049 3 4 {1: 973, 2: 5780, 3: 973, 4: 1}
+10 19308 9522 4 5 {1: 2090, 2: 15126, 3: 2090, 4: 1}
+11 48582 22611 4 5 {1: 4489, 2: 39602, 3: 4489, 4: 1}
+12 122970 54191 4 6 {1: 9642, 2: 103684, 3: 9642, 4: 1}
+13 312864 130877 5 6 {1: 20710, 2: 271442, 3: 20710, 4: 1}
