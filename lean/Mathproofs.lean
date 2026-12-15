@@ -127,3 +127,6 @@ import Mathproofs.Combinatorics.SheehanOddGuardModule
 import Mathproofs.Combinatorics.SheehanBothFixedMatchings
 import Mathproofs.Combinatorics.SheehanFixtureConnectivity
 import MathProofs.Sheehan
+
+-- Exact ordinary and induced copies near unknown neighborhood prototypes (PR #173).
+import MathProofs.PrototypeMotifs

@@ -1,0 +1,43 @@
+# Sparse weighted masked products with a separator certificate
+
+**Result.** Let A and B be sparse matrices over a fixed characteristic-zero field and Q the set of requested entries of AB. Form a tripartite support graph on the disjoint outer and inner indices, with edges for the supplied nonzeros of A and B and for Q, of total size M. We count field operations and deterministic indexed access, not bit complexity.
+
+Given the certified separator hierarchy below, with q active vertices and width k, all requested entries can be extracted in soft O(M+q k^(5/4+ε)) work, regardless of numeric weights and mask density. If only the induced graph after removing vertices of full support degree at most D is certified, total work is soft O(M(1+D)+q k^(5/4+ε)), where q is now the number of remaining vertices. No separator discovery cost is included.
+
+## Separator certificate and complexity
+
+A rooted bounded-arity tree has pairwise disjoint owned groups G_g whose union is all active vertices. For every input or mask edge, its two owners must be comparable by ancestry. Each subtree has an active vertex count; children contain at most 2/3 of their parent's active count. Each group has at most k owned vertices. Subproblems stop once their remaining active vertex count is at most k; they then consist of a single group. Internal subproblems have more than k vertices. Empty groups may occur internally, but empty child subproblems are not stored. The model also permits q≤k via a one-group certificate.
+
+Let H_g be the union of groups on the root-to-g path and P_g=H_g minus G_g. At each depth internal subproblems are disjoint, so at most q/k exist per depth. Thus there are O(1+(q/k) log(q+2)) groups including leaves by bounded arity, and every H_g has O(k log(q+2)) vertices. Check ownership and sizes, subtree balance, and every edge's comparability with a tree DFS interval in soft-linear time; invalid certificates are rejected or the generic fallback may be used. A graph of treewidth <k admits such a hierarchy: choose a weighted centroid of a decomposition tree with each active vertex assigned to one bag containing it, and take its bag as a separator. Outside it, every vertex's bags lie in one tree component and every edge outside the bag stays in its component, which has at most half the representative weight. Pack these graph-side parts greedily by next-fit into bins of load at most 2/3 of the active size. Two consecutive bins have combined load >2/3 of that size, so there are at most three bins. Recurse and regroup; this establishes certificate existence, not a fast decomposition search or construction from arbitrary graphs. In the theorem the hierarchy itself is provided.
+
+## Exact ownership and rectangular products
+
+Every required monomial is a triple (u,w,v) with A[u,w] and B[w,v] nonzero and (u,v) marked. Its three owners are pairwise comparable by the three support edges, and hence lie on one ancestor chain. Assign the triple to its unique deepest group g (several vertices may have that owner). Exactly the following disjoint cases are assigned to g, applied only to masked results after products are computed:
+
+1. The row endpoint is in G_g: multiply on row set G_g∩U, witness set H_g∩W, and column set H_g∩V.
+2. The row endpoint is in P_g and the column endpoint is in G_g: multiply on P_g∩U, H_g∩W and G_g∩V.
+3. Both row and column endpoints are in P_g: multiply on P_g∩U, G_g∩W and P_g∩V.
+
+Use all indicated witnesses (no numerical promise or guessing) and retain the queried entries from each product, summing at the corresponding output keys. This counts every triple exactly once, including a single ancestor mask edge with witnesses in multiple different descendant subtrees. The products are deliberately allowed to produce mostly unmarked entries. Materializing the dense submatrices and scanning candidate outputs can be done by deterministic dictionary lookup on global original keys and costs at most a soft O(|H_g|²), with no scan of all Q per group. Multiplying at most three padded squares costs O(|H_g|^(9/4+ε)). Summing with the group and bag bounds proves the claimed q k^(5/4+ε) term (the q≤k case follows by using size q rather than k).
+
+For skewed certificates the stronger estimate sums each actual triple of shore dimensions using rectangular matrix multiplication, plus the appropriate input and output sizes. In particular if two of the dimensions are at most L and the third is at most L^a, one can use exponent 2 for a≤1/2 and at most 1+a+1/(4a) for 1/2≤a≤1; the roles can be permuted. See [Amanov–van den Berg–Zuiddam, §4.4 and §4.6](https://arxiv.org/html/2610.30054v1), who prove these bounds over fixed fields and give the square 9/4. All quoted exponent bounds carry an arbitrary positive ε.
+
+## Removing low-degree vertices and example improvement region
+
+Compute support degrees once, including mask edges. For each vertex of degree at most D enumerate its wedges and test for the missing edge; emit its weighted triple only if that vertex is the least-ID low-degree vertex of the triangle. Work is soft O(M(1+D)) and there is no double allocation. High-only contributions use the hierarchy for the high vertices. Since Σ degree=2M, q≤2M/D for D≥1.
+
+For example D=M^(7/20) and certified k=O(M^(11/20)) on the remaining q≤2M^(13/20) vertices yield exponent at most
+max(27/20, 13/20+55/80)=27/20=1.35,
+strictly below 18/13. This describes an open parameter region, not just a single block template, and includes q with exponent >8/13 where the single square padded bound is no better. More generally with q=M^γ and k=M^κ, any γ+5κ/4<18/13 and peeling threshold below M^(5/13) gives an improvement in this comparison. One may take the minimum against the generic sparse routine. The generic weighted masked split achieves 2ω/(ω+1) and hence 18/13 here; [Duraj–Kleiner–Polak–Vassilevska Williams](https://people.csail.mit.edu/virgi/RangeQueriesAndTriangles.pdf) gives its unweighted all-edge analogue. The faster output-sensitive [Abboud–Bringmann–Fischer–Künnemann](https://arxiv.org/html/2309.06317v1) addresses a different guarantee tied to the full product's nonzero output count, which the prescribed mask size does not bound. No claim about winning against any other algorithm in every structured instance.
+
+## Optional transfer to arbitrary signed chronological prefixes
+
+For a balanced certificate on the entire union support of an arbitrary initial graph and chronological edit stream, assign every unordered triangle to its deepest group by the same pairwise comparability argument. For each group, run the same signed chronological prefix problem on the induced bag H_g and on its ancestor-only subset P_g; subtract the second result from the first and aggregate by global event index. This gives the exact change for each edit, since each triangle function is in exactly one bag difference for every current state. For an edge let g(e) be the deeper owner of its endpoints, and f(e) the number of times the edge occurs as an edit. Its endpoints lie together in precisely the bags whose groups descend (including equality) from g(e). Thus
+R = Σ_e f(e) × number of groups in the subtree of g(e)
+is the exact number of full-bag event copies; ancestor-only copies are bounded by R. After DFS each such subtree is a contiguous range of groups, and walking it for each chronological event constructs per-group streams in O(t+R) index operations. No assumption on ordering or signed repetitions is necessary.
+
+Using the existing exact arbitrary-order dense-prefix bound O(n^(9/4+ε)+t n^(5/8+ε)) in each bag gives soft O(M+q k^(5/4+ε)+R k^(5/8+ε)). We do not assert that R is always near-linear; repeated ancestor events may be replicated widely. For q as large as M^0.65, k=O(M^0.55), and R=O(M), it gives exponent at most 1.34375+ε, below 18/13; this transfer does not include the low-degree peel from the static theorem. This is a conditional structural speedup, not a generic improvement or new matrix multiplication exponent.
+
+## Verification scope
+
+Run `python3 verify.py`. The exact rational replay compares 900 weighted masked computations to literal summation across six peel thresholds, and independently checks per-event equality against literal triangle recomputation on 148 signed sequences. It forces an ancestor-only edge receiving contributions from two incomparable child groups (with signed cancellation), unmarked output spill, and rejection of an incomparable support edge. Reference computation uses elementary arithmetic, not a performance claim or fast-backend microbenchmark. No proof priority, Lean or remote publication claimed.
