@@ -549,6 +549,8 @@ Thirteen modules across [`lean/Mathproofs/Topology/`](lean/Mathproofs/Topology/)
 
 - [Counting linear extensions and minimizing jumps](preprints/polyspace-poset-algorithms/) ([PDF](preprints/polyspace-poset-algorithms/paper.pdf), [source](preprints/polyspace-poset-algorithms/paper.tex), PR #176). **[PARTIAL]** [The base counter](lean/MathProofs/PolyspacePoset/Main.lean) returns the number of labelled linear extensions, including the empty extension, and charges at most $5(n+1)^6(2.4889)^n$ subset candidates. The bit-time and live-space bounds, tagged jump histogram and faster volume evaluator remain open in Lean. [Verification and proof map](VERIFY-176.md)
 
+- [Counting and finding four-cycles from finite-field adjacency rank](preprints/low-rank-exact-c4/) ([PDF](preprints/low-rank-exact-c4/paper.pdf), [source](preprints/low-rank-exact-c4/paper.tex), [Lean proof map](lean/docs/low-rank-exact-c4.md), [verification](VERIFY-178.md), PR #178). **[PROVED]** From adjacency lists alone, compute the exact count and return a witness if positive. For a fixed field of order $q$ and adjacency rank $d$, the indexed bit-cost bound is $\widetilde O(n+m+q^d)$. [The statements](lean/MathProofs/RankC4/Main.lean) cover bipartite and simple undirected graphs.
+
 ## Versions and citations
 
 Corrections and revisions are recorded as new versions, with previously released versions remaining accessible in git history — see [`history.md`](history.md). To cite an individual manuscript, use the BibTeX block in its `preprints/<slug>/README.md`.

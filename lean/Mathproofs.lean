@@ -139,3 +139,6 @@ import MathProofs.CHLocal.Main
 
 -- Exact base counter and subset visits for labelled posets (PR #176).
 import MathProofs.PolyspacePoset.Main
+
+-- Exact four-cycle counts and witnesses from finite-field adjacency rank (PR #178).
+import MathProofs.RankC4
