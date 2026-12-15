@@ -1,6 +1,6 @@
 # PR #179 · Erdős #151 at H = 13
 
-**PARTIAL.** For every order n ≥ 63 the [Lean theorem](lean/MathProofs/Erdos151/Main.lean) reduces the K₄-free clique-transversal bound to **two local Ramsey bounds**. Both are explicit hypotheses. The graph constructions, cubic exclusion and mixed-link argument are now proved. The requested headline with just the order, clique and H hypotheses remains open in Lean.
+**PARTIAL.** The [Lean development](lean/MathProofs/Erdos151/Main.lean) now proves the requested K₄-free transversal bound from the stated hypotheses for every n ≥ 67. For orders 63–66 the only extra Ramsey input needed is R(3,10) ≤ 41. In particular, three finite nonextension results would suffice. Neither of the two requested Ramsey bounds is proved here.
 
 [Paper](preprints/erdos151-h13/paper.pdf) · [Manuscript](preprints/erdos151-h13/paper.md) · [Proof map](lean/docs/erdos151-h13.md) · [Independent finite checks](preprints/erdos151-h13/checks/README.md)
 
@@ -14,6 +14,8 @@ The formalization starts from `2f2181fcf7681ba8bb579b9e64e1940a43e26857`. Proof 
 
 The [order-63 overview](research/erdos151-order63-complete/README.md), [order-64 proof](research/erdos151-order64-complete/ORDER64.md) and [argument for n ≥ 65](research/erdos151-corrected-finite-band/through65/PROOF.md) distinguish written proofs from their Lean components. The original [charge lemma](research/erdos151-order63-complete/Charge.lean) assumes conservation, net deficit and local bounds. The [48-vertex file](research/erdos151-order64-complete/Residual48.lean) assumes the Ramsey property and proves separate consequences. Neither proves the headline. The [corrected band](research/erdos151-corrected-finite-band/README.md) supersedes the order-53 single-cone argument. The later order-61 and order-62 investigations and the unrestricted conjecture lie outside this verdict.
 
+The next proof starts at `2389602ade8944771a87406f7a3f7cb3f01ea08e`. Commit `b2313a6a3d46a383c4a12db680330df6047f5686` contains the audited Lean family tree `b86bddfa8e22c0199d425ee05bed742bf43638df`. The new library code is confined to the existing family. The research dossier, umbrella import and dependency pins are unchanged.
+
 ## Comparing statements
 
 Use the [pinned definitions](https://github.com/SanskarX10/palomar-erdos151/blob/71e8ad9a24d8239e4a28acc28155cf387be6a9dd/README.md). H(n) is the largest size of an independent set guaranteed in every triangle-free graph on n vertices. A transversal meets every inclusion-maximal clique of size at least two. The target for a K₄-free host G is
@@ -26,27 +28,52 @@ The [graph definitions](lean/MathProofs/Erdos151/Graph.lean) use finite sets of 
 
 ## Remaining hypotheses
 
-Lean reports the following type for the new theorem. The vertex type and its finite instance are implicit.
+[Transfer](lean/MathProofs/Erdos151/Transfer.lean) proves the following theorem without a Ramsey parameter.
 
 ```lean
-Erdos151.reduced_bound {V : Type u} [Fintype V] (G : SimpleGraph V)
-    (hk : G.CliqueFree 4) (n : 63 ≤ Fintype.card V)
-    (h : Erdos151.H13 V) (ram : Erdos151.RamseyData V) :
+Erdos151.bound_from_67 {V : Type u} [Fintype V] (G : SimpleGraph V)
+    (hk : G.CliqueFree 4) (n : 67 ≤ Fintype.card V) (h : Erdos151.H13 V) :
     ∃ T : Finset V, T.card ≤ Fintype.card V - 13 ∧ Erdos151.Transversal G T
 ```
 
-The only argument beyond the target is `ram`. Its two fields are stated using [RamseyOn](lean/MathProofs/Erdos151/Colors.lean). The graph C ranges over **all** simple graphs on V, independently of G.
+For n ≥ 63, [Main](lean/MathProofs/Erdos151/Main.lean) proves the same conclusion in `bound_from_41` assuming
 
-| Field | Exact obligation | Published sufficient bound |
-| --- | --- | --- |
-| `at28` | For every 34-set R and C triangle-free on R, each 28-subset U of R contains an independent 8-subset in C. | [McKay and Zhang, R(3,8) = 28](https://users.cecs.anu.edu.au/~bdm/papers/McKayRamsey_R38.pdf) |
-| `at41` | For every 48-set R and C triangle-free on R, each 41-subset U of R contains an independent 10-subset in C. | [Angeltveit, R(3,10) ≤ 41](https://arxiv.org/abs/2401.00392) |
+```lean
+∀ R : Finset V, R.card = 48 → Erdos151.RamseyOn R 41 10
+```
 
-Neither field has a Lean proof here. The [SAT and computer algebra certificate work](https://www.ijcai.org/proceedings/2025/0292.pdf#page=7) identifies the remaining encoding and clause-validation steps in its R(3,8) verification. The [pinned Palomar project](https://github.com/SanskarX10/palomar-erdos151/blob/71e8ad9a24d8239e4a28acc28155cf387be6a9dd/README.md) takes the 28-vertex bound as an input. I found no proof of either field that could be replayed with the repository pin and the permitted axioms.
+This is the original `RamseyData.at41` field. The older `reduced_bound` still accepts both fields for compatibility. The proof no longer uses `at28`. [RamseyOn](lean/MathProofs/Erdos151/Colors.lean) quantifies over all simple graphs on V and all subsets of the specified size. An axiom audit does not discharge explicit theorem parameters.
 
-## What changed since verify-179
+### What is proved about the Ramsey numbers
 
-The [previous theorem](lean/MathProofs/Erdos151/Reduction.lean) `conditional_bound` is preserved for comparison. Its `supply` returned `Inputs`, including nine transfer fields and three construction fields. The new proof takes a shorter route. No proof of the full original `Inputs` structure is claimed.
+[RamseySix](lean/MathProofs/Erdos151/RamseySix.lean) proves R(3,6) ≤ 18 by the disjoint rows argument in [Kejriwal, §4](https://arxiv.org/pdf/2612.04412#page=6), after Cariolaro. [RamseyEdges](lean/MathProofs/Erdos151/RamseyEdges.lean) proves R(3,t) ≤ 24, 30, 37, 45 for t = 7, 8, 9, 10. It checks supporting lines for lower bounds on edge counts by kernel reduction. Each line uses only the preceding bounds and the identity obtained by summing the closed-neighborhood deletions. The special exclusion at size 18 is proved separately. An independent arithmetic pass also checked 951 applicable degree inequalities.
+
+[RamseyRoot](lean/MathProofs/Erdos151/RamseyRoot.lean), [RamseyCount](lean/MathProofs/Erdos151/RamseyCount.lean) and [RamseyLayers](lean/MathProofs/Erdos151/RamseyLayers.lean) reduce the sharper targets to maximal triangle-free graphs with degree constraints. [RamseySearch](lean/MathProofs/Erdos151/RamseySearch.lean) reindexes the nonneighbors Q of a chosen root on `Fin q` and its d neighbors on `Fin d`. The input X specifies the neighborhoods in Q. Each label L is the set of neighbors shared with the root. The Boolean test requires a simple triangle-free graph, disjoint labels across edges, common neighbors for missing edges, bounds on degrees, edge counts and label incidences, and the independent-set inequalities for every subset of Q. The parameter r bounds the order needed to find an independent set of size k − 1, forcing degree in Q at least q − r.
+
+### Precise open cases
+
+For every row below the missing theorem is that `layerTest k lo r eMin eMax X L = false` for **all** X and L of the indicated finite sizes. The numbers of edges refer to Q only. [RamseyCases](lean/MathProofs/Erdos151/RamseyCases.lean) proves sufficiency of these exclusions. It does not establish the exclusions.
+
+| Requested bound | k | lo | r | q | d | eMin | eMax |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| R(3,8) ≤ 28 | 7 | 5 | 18 | 22 | 5 | 57 | 62 |
+| R(3,8) ≤ 28 | 7 | 6 | 18 | 21 | 6 | 49 | 56 |
+| R(3,8) ≤ 28 | 7 | 7 | 18 | 20 | 7 | 49 | 49 |
+| R(3,10) ≤ 41 | 9 | 6 | 30 | 34 | 6 | 117 | 130 |
+| R(3,10) ≤ 41 | 9 | 6 | 30 | 33 | 7 | 107 | 121 |
+| R(3,10) ≤ 41 | 9 | 6 | 30 | 32 | 8 | 96 | 112 |
+
+The last three rows form `Cases41 30` and suffice by themselves for `bound_of_cases`. Alternatively, proving the first three (`Cases28`) would allow r = 28 in the last three. The theorem `ramsey_data_of_cases` takes exactly that combination. The published bounds [McKay and Zhang](https://users.cecs.anu.edu.au/~bdm/papers/McKayRamsey_R38.pdf) and [Angeltveit](https://arxiv.org/abs/2401.00392) suffice mathematically. The [SAT and computer algebra work](https://www.ijcai.org/proceedings/2025/0292.pdf#page=7) discusses steps remaining in certification. None of those computations has been imported as a proof.
+
+### Why one input suffices
+
+[Star](lean/MathProofs/Erdos151/Star.lean) now states the obstruction in terms of the number of deleted vertices. The mixed-link contradiction forces a legal pair costing at most 15 with a retained core neighbor, or a legal triple costing at most 22. The argument applies at every order. For any r ≥ 41 with R(3,10) ≤ r, an order of at least r + 22 leaves at least r + 7 for the pair and r for the triple. For a colorable residual these are enough by the protected-vertex test and the direct Ramsey bound respectively.
+
+For a noncolorable residual of size at least 41, missing a free ten would cap degrees at nine. Two anchors and three common neighbors leave at least 30 for eight. At size at least 48, missing a free eleven caps degrees at ten. Apply `Core.high` inside the residual. Four common neighbors leave at least 36 for nine, with a retained vertex of degree at most nine and lone degree at most two. Both cases close using R(3,8) ≤ 30. Substituting r = 45 proves the unconditional range from 67, and r = 41 gives the conditional range from 63.
+
+## Previous reduction at 2389602ad
+
+The [previous theorem](lean/MathProofs/Erdos151/Reduction.lean) `conditional_bound` is preserved for comparison. Its `supply` returned `Inputs`, including nine transfer fields and three construction fields. The first formalization took a shorter route. No proof of the full original `Inputs` structure is claimed.
 
 * [Core](lean/MathProofs/Erdos151/Core.lean) proves minimum active degree eight and minimum core codegree two by coloring an omitted star or edge. [Mean](lean/MathProofs/Erdos151/Mean.lean) proves the triangle count by a rational linear map and the [sign argument used in Palomar](https://github.com/SanskarX10/palomar-erdos151/blob/71e8ad9a24d8239e4a28acc28155cf387be6a9dd/Proofs/BikovAndSeymour.lean). Independent pairs outside the opposite neighborhood give [two legal anchors](lean/MathProofs/Erdos151/Anchors.lean).
 * [Residual](lean/MathProofs/Erdos151/Residual.lean) and [Uncolored](lean/MathProofs/Erdos151/Uncolored.lean) discharge the graph transfers at 34, 35, 41, 48 and 49 with the two Ramsey inputs. `short_route_free` needs no transfers at 56 or 57. The uncolorable branch at those sizes is proved separately. The old interface’s general `cut56` and `active57` claims remain unproved and are unnecessary for `reduced_bound`.
@@ -56,6 +83,21 @@ The [previous theorem](lean/MathProofs/Erdos151/Reduction.lean) `conditional_bou
 The detailed [proof map](lean/docs/erdos151-h13.md) gives the module dependencies. The [paper](preprints/erdos151-h13/paper.pdf) gives the counting argument and the exact short routes. All the formal results above are about actual graphs, including the construction of the transversal as a finite set.
 
 ## Independent checks
+
+I tested the Boolean extension predicate separately in Lean. The rooted five-cycle passed. Merging its two distinct marks, deleting the edge in Q or demanding two edges each made the test fail as expected. These small examples check the implementation only. To repeat them, use the same Lean path as the audit below.
+
+```lean
+import MathProofs.Erdos151.Main
+open Erdos151
+def cycleEdges (i : Fin 2) : Finset (Fin 2) := {1 - i}
+def cycleMarks (i : Fin 2) : Finset (Fin 2) := {i}
+example : layerTest 2 2 1 1 1 cycleEdges cycleMarks = true := by decide +kernel
+example : layerTest 2 2 1 1 1 cycleEdges (fun _ => ({0} : Finset (Fin 2))) = false := by decide +kernel
+example : layerTest 2 2 1 1 1 (fun _ : Fin 2 => ∅) cycleMarks = false := by decide +kernel
+example : layerTest 2 2 1 2 2 cycleEdges cycleMarks = false := by decide +kernel
+```
+
+### Earlier dossier checks
 
 The [two independent checkers and coverage arguments](preprints/erdos151-h13/checks/README.md) use only the Python standard library. No incoming checker, fetched script or hook was run. Lean does not import these outputs.
 
@@ -72,13 +114,13 @@ These results belong to the independent verification of the research dossier at 
 
 The toolchain on nibbles was the repository pin Lean 4.35.0 (`eb6cafb7290e8bd5f2937522d8d804f58f02bafc`). All nine dependency revisions matched the manifest, including Mathlib `56a005855ea17e0b0958f73ec801ae140b0a1679`. The runs used an exclusive lock on `/tmp/math-lean-build.lock`, checked free space before compilation and used fresh output directories with no prebuilt project modules.
 
-The incoming `Residual48.lean` used the deprecated `Symmetric` name and an unavailable `Irreflexive` name. The only source change in the dossier spells out the same predicates under binders and updates the corresponding checksum. All 49 checksum entries across the seven manifests of the corrected band, H13 remaining, order-63 complete and order-64 complete directories matched after that change.
+The incoming `Residual48.lean` used the deprecated `Symmetric` name and an unavailable `Irreflexive` name. The only change to a Lean file in the dossier spells out the same predicates under binders and updates the corresponding checksum. All 49 checksum entries across the seven manifests of the corrected band, H13 remaining, order-63 complete and order-64 complete directories matched after that change.
 
 From 14:06:16 to 14:06:47 UTC on 15 December 2026, all 30 dossier files compiled with warnings treated as errors. The 202 named queries cover 134 theorems and 68 definitions. The transitive audit counted 482 declaration occurrences, including generated names, with zero nonstandard axioms. These are per-file totals across separate builds. Duplicate copies of Boundary and Amortization are included. There are 28 distinct file contents. The supporting files for smaller orders are included in this build audit only.
 
-Of the 202 named dossier declarations, 39 use no axioms, nine use only `propext`, 72 use `propext` and `Quot.sound`, and 82 use those two plus `Classical.choice`. Across the 482 occurrences, the corresponding counts are 176, 20, 154 and 132. A new scan of all 30 dossier files and 22 library files found no occurrences of `sorry`, `admit`, `native_decide` or an `axiom` declaration.
+Of the 202 named dossier declarations, 39 use no axioms, nine use only `propext`, 72 use `propext` and `Quot.sound`, and 82 use those two plus `Classical.choice`. Across the 482 occurrences, the corresponding counts are 176, 20, 154 and 132. A new scan of all 30 dossier files and 30 library files found no occurrences of `sorry`, `admit`, `native_decide` or an `axiom` declaration.
 
-The fresh library build and kernel replay ran from 18:13:31 to 18:14:32 UTC on 2026-12-15. Free space stayed above 472 GB. Lean compiled all 22 family modules with warnings treated as errors. I inspected the theorem parameters, printed axiom dependencies for every named declaration, ran `Lean.collectAxioms` over the complete module tables and replayed each module separately with `leanchecker`. The input checksums before compilation and after replay matched. This covers the PR family and its dependencies. Unrelated modules in the umbrella are outside the audit.
+The fresh library build and kernel replay ran from 19:03:29 to 19:04:55 UTC on 2026-12-15. Free space stayed above 472 GB. Lean compiled all 30 family modules with warnings treated as errors. I inspected the theorem parameters, printed axiom dependencies for every named declaration, ran `Lean.collectAxioms` over the complete module tables and replayed each module separately with `leanchecker`. The input checksums before compilation and after replay matched. This covers the PR family and its dependencies. Unrelated modules in the umbrella are outside the audit.
 
 | Module | Named declarations | Including generated entries |
 | --- | ---: | ---: |
@@ -88,7 +130,7 @@ The fresh library build and kernel replay ran from 18:13:31 to 18:14:32 UTC on 2
 | Reduction | 17 | 64 |
 | Links | 10 | 24 |
 | Core | 18 | 25 |
-| Residual | 15 | 33 |
+| Residual | 16 | 34 |
 | Mean | 16 | 36 |
 | Anchors | 8 | 20 |
 | Uncolored | 5 | 13 |
@@ -98,32 +140,40 @@ The fresh library build and kernel replay ran from 18:13:31 to 18:14:32 UTC on 2
 | WheelCut | 16 | 35 |
 | WheelMatch | 6 | 14 |
 | WheelPaint | 9 | 19 |
-| Star | 16 | 43 |
+| Star | 17 | 48 |
 | Zone | 13 | 35 |
 | Incidence | 9 | 31 |
 | HighMarks | 5 | 14 |
 | Balance | 7 | 30 |
-| Main | 6 | 24 |
-| **Total** | **241** | **609** |
+| RamseyRoot | 18 | 52 |
+| RamseyCount | 15 | 49 |
+| RamseyLayers | 10 | 22 |
+| RamseySix | 7 | 24 |
+| RamseyEdges | 17 | 43 |
+| RamseySearch | 5 | 10 |
+| RamseyCases | 5 | 39 |
+| Transfer | 6 | 18 |
+| Main | 9 | 31 |
+| **Total** | **329** | **879** |
 
-The named declarations comprise 183 theorems, 50 definitions, 7 structures and 1 inductive type. The 609 module entries represent 608 distinct names. Colors and Mixed both emit `Erdos151.neighborsIn.eq_1`, which accounts for the single repeated occurrence. The audit found **zero nonstandard axioms**. The new `reduced_bound` depends on exactly `propext`, `Classical.choice` and `Quot.sound`. The explicit parameter `ram` remains part of its type.
+The named declarations comprise 251 theorems, 65 definitions, 11 structures and 2 inductive types. The 879 module entries represent 878 distinct names. Colors and Mixed both emit `Erdos151.neighborsIn.eq_1`, the only repeated name. The audit found **zero nonstandard axioms**. Each of `bound_from_67`, `bound_from_41`, `bound_of_cases` and `reduced_bound` depends on exactly `propext`, `Classical.choice` and `Quot.sound`. Only the first of these four has no extra Ramsey or extension hypothesis.
 
 | Transitive axiom set | Named | Module entries | Distinct names |
 | --- | ---: | ---: | ---: |
-| None | 6 | 13 | 13 |
-| `propext` | 0 | 3 | 3 |
-| `Quot.sound`, `propext` | 1 | 16 | 16 |
-| `Classical.choice`, `Quot.sound`, `propext` | 234 | 577 | 576 |
+| None | 7 | 15 | 15 |
+| `propext` | 6 | 27 | 27 |
+| `Quot.sound`, `propext` | 1 | 59 | 59 |
+| `Classical.choice`, `Quot.sound`, `propext` | 315 | 778 | 777 |
 
 ## Paper
 
-The [paper](preprints/erdos151-h13/paper.pdf) presents the conditional reduction. Its [source and reproduction instructions](preprints/erdos151-h13/README.md) are in the same directory. Two empty build directories received only the manuscript and renderer. Both PDFs matched each other and the mirrored file byte for byte. I checked all ten A4 pages, including the eight-vertex diagram and both residual tables. All fonts are embedded.
+The [paper](preprints/erdos151-h13/paper.pdf) presents the conditional reduction. Its [source and reproduction instructions](preprints/erdos151-h13/README.md) are in the same directory. Two empty build directories received only the manuscript and renderer. Both PDFs matched each other and the mirrored file byte for byte. I checked all twelve A4 pages, including the eight-vertex diagram and both residual tables. All fonts are embedded.
 
 | File | SHA-256 |
 | --- | --- |
-| `paper.pdf` (10 pages, 126,197 bytes) | `25ad1e3c354ecc33099019f0ec4313075d4e3784e365070881b2dc21421a68e2` |
-| `paper.md` | `bf25b41668b42d0953d6d1b4f57a5a55c5b366c95d77ee099c4df79aeb084f35` |
-| `render.py` | `20babb06495848d380c8a0ffda64b52f6939bd9d9fc232c0dbe0801f30ff7ed3` |
+| `paper.pdf` (12 pages, 135,985 bytes) | `caaa68faee1c2f1d190f7bb34ea4aa04990afdb0a8e59df826d86a6973a6c7c5` |
+| `paper.md` | `70ccbc16dc579460c9463f0a21a08c4232cd87139a903cb5c107ce1c94e431c8` |
+| `render.py` | `10161309983d76057d26245eed5a832d05534d30a46d7d6034a0774918168d03` |
 
 ## Reproducing the Lean audit
 
@@ -161,7 +211,7 @@ done
 LEAN_PATH="$LEAN_PATH:$out"
 sha256sum "$family"/*.lean > "$out/sources"
 if grep -Enw 'sorry|admit|native_decide|axiom|unsafe|implemented_by|extern' "$family"/*.lean; then exit 1; fi
-for module in Graph Colors Mixed Reduction Links Core Residual Mean Anchors Uncolored Later Small Wheel WheelCut WheelMatch WheelPaint Star Zone Incidence HighMarks Balance Main; do
+for module in Graph Colors Mixed Reduction Links Core Residual Mean Anchors Uncolored Later Small Wheel WheelCut WheelMatch WheelPaint Star Zone Incidence HighMarks Balance RamseyRoot RamseyCount RamseyLayers RamseySix RamseyEdges RamseySearch RamseyCases Transfer Main; do
   guard_space
   lean -j2 -DwarningAsError=true -R . -o "$out/$family/$module.olean" "$family/$module.lean"
 done
@@ -186,13 +236,13 @@ open Lean in
         for ax in (← collectAxioms n) do
           unless std.contains ax do
             throwError "unexpected axiom {ax} in {n}"
-  unless modules == 22 && count == 609 do
+  unless modules == 30 && count == 879 do
     throwError "unexpected module or declaration count"
 LEAN
 } > "$out/Audit.lean"
 guard_space
 lean -j2 -DwarningAsError=true "$out/Audit.lean"
-for module in Graph Colors Mixed Reduction Links Core Residual Mean Anchors Uncolored Later Small Wheel WheelCut WheelMatch WheelPaint Star Zone Incidence HighMarks Balance Main; do
+for module in Graph Colors Mixed Reduction Links Core Residual Mean Anchors Uncolored Later Small Wheel WheelCut WheelMatch WheelPaint Star Zone Incidence HighMarks Balance RamseyRoot RamseyCount RamseyLayers RamseySix RamseyEdges RamseySearch RamseyCases Transfer Main; do
   guard_space
   LEAN_NUM_THREADS=1 taskset -c 12 leanchecker -v "MathProofs.Erdos151.$module"
 done

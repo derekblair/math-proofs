@@ -6,7 +6,7 @@ For a finite simple graph G, a clique transversal meets every inclusion-maximal 
 
 > Target    If G is K₄-free, n ≥ 63 and H(n) = 13, then τ(G) ≤ n − 13.
 
-The Lean result uses two additional Ramsey bounds throughout the range, stated on page 4. These inputs remain open in this formalization. We make no assertion that H(63) or H(64) equals 13.
+For n ≥ 67 we prove this statement in Lean. For orders 63 through 66 the proof uses R(3,10) ≤ 41, still open in this formalization. We make no claim that H(n) equals 13 at a particular order.
 
 ### 1   From a free set to a transversal
 
@@ -65,13 +65,13 @@ The linear map of triangle sums is therefore injective. This is Seymour’s sign
 ---
 # Residual transfers
 
-## Two Ramsey bounds suffice for the reduced list of sizes
+## The earlier two-bound argument and the protected-vertex test
 
 ### 7   The protected-vertex test
 
 Suppose G on R admits a good coloring. Add all edges in R that are lone in G to both colors. An independent set of either augmented color is free in G, as on page 1. For v in R write q for its degree on R and l for the number of incident original lone edges in R. Its two augmented degrees add to q + l.
 
-Suppose every m vertices of either augmented color contain an independent k-set. If no free (k + 1)-set exists, each augmented degree is at least |R| − m. Otherwise a vertex has m other nonneighbors and extends an independent k-set among them. The two numerical inputs in Lean are R(3,8) ≤ 28 and R(3,10) ≤ 41 [1, 2].
+Suppose every m vertices of either augmented color contain an independent k-set. If no free (k + 1)-set exists, each augmented degree is at least |R| − m. Otherwise a vertex has m other nonneighbors and extends an independent k-set among them. For comparison, the original transfers use R(3,8) ≤ 28 and R(3,10) ≤ 41 [1, 2]. Page 10 removes the first input.
 
 > If q + l < 2(|R| − m) at one vertex, a free (k + 1)-set exists.
 
@@ -138,17 +138,17 @@ Match each open triangle to its own edge as above. Whenever a triangle has a col
 By page 3, if every edge had at most three common neighbors the mean would force equality throughout. We just excluded equality. Thus some edge has at least four, and the two anchors leave at least 48 vertices for every n ≥ 64.
 
 ---
-# Order 63 and the star deletion
+# The cost of a star deletion
 
-## Three anchors and a residual of size 41
+## A budget of 22 leaves at least 41 vertices from order 63 on
 
 ### 13   The cost of a star
 
-Call a plan short if it uses one of the routes on page 10. Suppose there is no such plan. At n = 63 the budget on page 3 implies that every F-edge has at most four common G-neighbors. A mark v in the link at b has degree equal to the number of common F-neighbors of bv. Call marks of degree 2, 3 and 4 low, middle and high. A high edge has exactly the same four common vertices in G and F.
+Suppose no legal pair with a retained core neighbor costs at most 15 vertices and no legal triple costs at most 22. The budget on page 3 implies that every F-edge has at most four common G-neighbors. A mark v in the link at b has degree equal to the number of common F-neighbors of bv. Call marks of degree 2, 3 and 4 low, middle and high. A high edge has exactly the same four common vertices in G and F.
 
 Choose a G-independent subset J of the link at b and take distinct leaves a and c in J. Use b, a and c as anchors. Delete b and all its G-neighbors outside J, at cost at most 13 − |J|. The retained neighbors of b belong to J. For each leaf keep an independent pair of F-neighbors outside the closed G-neighborhood of b, as on page 3. Delete the leaf and its other neighbors outside that closed neighborhood. Its neighbors in the union of anchors and residual lie in its pair together with b. This gives a legal deletion.
 
-Let d(a) be the number of common G-neighbors of ba. The leaf block costs at most 1 + 12 − 1 − d(a) − 2 = 10 − d(a). Write r for the overlap between the two leaf blocks. A total cost of at most 22 would leave 41, giving a short plan. Thus
+Let d(a) be the number of common G-neighbors of ba. The leaf block costs at most 1 + 12 − 1 − d(a) − 2 = 10 − d(a). Write r for the overlap between the two leaf blocks. A total cost of at most 22 would give a legal triple within budget. Thus
 
 > |J| + d(a) + d(c) + r ≤ 10.
 
@@ -165,7 +165,7 @@ If a and c are middle at b, then both ambient counts are exactly three. In the l
 
 ### 15   The vertices outside the common set
 
-At b fix a high mark v. Besides v and the four vertices X, the link has a set Z of marks missing v, called the zone. Since the ambient count at bv is already full, Z is exactly the pool on page 3. It has at least three vertices. A G-independent triple in Z would save one deletion at b, leaving 48. Thus the zone has size at most five.
+At b fix a high mark v. Besides v and the four vertices X, the link has a set Z of marks missing v, called the zone. Since the ambient count at bv is already full, Z is exactly the pool on page 3. It has at least three vertices. A G-independent triple in Z would save one deletion at b, bringing the pair cost down to 15. Thus the zone has size at most five.
 
 Any z in Z with d(z) = 4 sees all other vertices of Z in G. Otherwise v, z and a common nonneighbor in Z give an independent triple with two leaves of score four, contrary to page 7. The others are then G-independent, so |Z| = 3.
 
@@ -196,36 +196,79 @@ Add the sent units to D and subtract the received units. The new values are nonn
 
 ### 19   Coupling across a high edge
 
-Page 6 supplies a high edge bv. Each endpoint must have two nonadjacent high marks and exactly two low marks. Its lows lie in X and both see the second high. If the two low pairs were disjoint, the two lows at v would be middle at b and share a zone neighbor at v, violating page 7. At a shared low x, the adjacent marks b and v are low. Balance forces a high mark at x, but the two lows there must lie in its independent common set. This contradiction proves existence of a short plan.
+Page 6 supplies a high edge bv. Each endpoint must have two nonadjacent high marks and exactly two low marks. Its lows lie in X and both see the second high. If the two low pairs were disjoint, the two lows at v would be middle at b and share a zone neighbor at v, violating page 7. At a shared low x, the adjacent marks b and v are low. Balance forces a high mark at x, but the two lows there must lie in its independent common set. This proves that one of the two deletion budgets on page 7 is attainable.
 
 <!-- paired-link -->
 
 An independent finite check also finds this eight-vertex link after the matching tests. The formal argument above needs no enumeration.
 
 ---
-# What remains conditional
+# A single remaining input
 
-## Two numerical inputs for the entire range
+## The short plans need only ten or eleven residual vertices
 
-The theorem Erdos151.reduced_bound has the target conclusion on page 1. In addition to the order, H and clique hypotheses, it requests RamseyData. This has two fields. In every 34-set, any graph triangle-free there has an independent eight in each 28-subset. In every 48-set the analogous statement asks for an independent ten in each 41-subset. The published bounds [1, 2] suffice for both. Proofs of these numerical results remain outside the Lean development.
+### 20   Narrowing the list of transfers
 
-### 20   Assembling the proof
-
-A short plan is a legal choice of anchors and a residual together with one of these routes. An active vertex is incident to an F-edge in the original core. The variables q and l are measured on the residual, as on page 4.
+A short plan consists of legal anchors and a residual R satisfying one of the following conditions. An active vertex is incident to an edge of the original core F. The degrees q and l are measured as on page 4.
 
 | Anchors | Size of R | Required information | Free size |
 | 2 | 49 | R contains an active vertex | 11 |
 | 2 | 48 | Retained vertex with q ≤ 9 and l ≤ 4 | 11 |
 | 3 | 41 | No further restriction | 10 |
-| 4 | 35 | R contains an active vertex | 9 |
-| 4 | 34 | Retained vertex with q + l ≤ 11 | 9 |
 
-The high-degree and good-coloring cases on page 1 are unconditional under the target hypotheses. In the remaining case, pages 3 and 6 give a protected 48-set from order 64 on. Pages 7–9 force a short plan at order 63. The transfers on page 4 and the gluing rule on page 2 now give thirteen free vertices. Taking their complement proves the conditional bound.
+Pages 7–9 give either the second or third row at every order from 63 on, after trimming. The first row is also sufficient. For a good coloring on R the three rows follow from R(3,10) ≤ 41 [1], by the protected-vertex test or directly at size 41. For the other cases use R(3,8) ≤ 30, proved on page 11.
 
-The accompanying proof map lists the modules and the definitions used in Lean. The two numerical hypotheses are explicit theorem parameters. The finite checks and the reference computations do not supply additional declarations.
+At size 41, if ten free vertices are missing then the degree cap is nine. Apply the two-anchor construction inside R at an edge of its core with at least three common neighbors. At least 41 + 4 + 3 − 18 = 30 vertices remain. They contain eight free vertices by the argument on page 4.
 
-### Sources
+At size at least 48, if eleven free vertices are missing then the degree cap is ten. Apply page 6 to the new core to get at least four common neighbors. This leaves at least 48 + 4 + 4 − 20 = 36 vertices. A retained core neighbor has q ≤ 9 and l ≤ 2. The protected test with m = 30 gives nine in the colorable case. Otherwise one anchor with three retained neighbors leaves at least 30 for eight. Gluing finishes both transfers. Thus bound_from_41 uses only the larger of the two numerical inputs.
+
+### 21   From order 67 on
+
+Use the same deletion budgets without trimming. A pair leaves at least 67 − 15 = 52 vertices and a star leaves at least 67 − 22 = 45. The noncolorable cases follow as above. For a good coloring use R(3,10) ≤ 45 from page 11. This suffices directly for a star. For a pair the protected vertex has q + l ≤ 9 + 4 < 2(52 − 45). Gluing proves bound_from_67 with only the target hypotheses.
+
+---
+# Counting certificates
+
+## Lower bounds on edges give upper bounds on Ramsey numbers
+
+### 22   The recurrence
+
+Let a triangle-free graph on n vertices have independence number at most k. For a vertex v of degree d delete v and its neighbors. The remaining graph Q has n − d − 1 vertices and independence number at most k − 1. Write M for the sum of the degrees, M' for its counterpart in Q and B for the sum of the degrees of the neighbors of v. Since these neighbors form an independent set, M' + 2B = M. Summing B over v gives the sum of squared degrees. Hence
+
+> Sum over v of (M' + 2d²) = nM.
+
+RamseyEdges supplies a table of triples (e,a,b). For every possible degree d ≤ k it checks that the previous row excludes Q or gives M' + 2d² ≥ ad + b. Thus (n − a)M ≥ nb. The test (n − a)·2(e − 1) < nb certifies M ≥ 2e by parity whenever a ≤ n. Zero entries are automatic. The table uses the bound below at k = 5. Lean checks the arithmetic and proves R(3,t) ≤ 24, 30, 37, 45 for t = 7, 8, 9, 10 respectively.
+
+### 23   The step at eighteen vertices
+
+We follow the disjoint rows argument of [4]. Complete the graph to a maximal triangle-free graph. For n = 18 and k = 5 the local count on page 12 forces degree five everywhere. Two distinct vertices have at most two common neighbors, since deleting their closed neighborhoods leaves at most eight vertices by R(3,4) ≤ 9. The latter bound follows from R(3,3) ≤ 6 and parity at order nine.
+
+Each vertex of Q has a label consisting of its neighbors in N(v). Each of the five rows of vertices carrying a particular mark has size four. The twelve nonempty labels have total size twenty. Some label is a singleton. Its row meets at most three other rows, so there are two disjoint rows. Page 12 gives the contradiction.
+
+---
+# Root neighborhoods
+
+## The extension tests left open by the counting argument
+
+### 24   Private vertices
+
+Call a singleton label private. If an independent set I in Q uses only marks from T, then |I| + d ≤ k + |T| by adding the unused neighbors of v. Each row therefore has at most k + 1 − d private vertices. All labels are nonempty by maximality. Counting them once for a private vertex and at least twice otherwise gives
+
+> 2n + d² ≤ B + d(k + 2) + 2,     with B ≤ dk.
+
+To finish page 11, take a vertex z outside both disjoint rows. In the first row keep vertices whose marks other than its own belong to the label of z. At most 3 − |L(z)| are discarded, since any two rows meet at most once. By the inequality for I, z must see a kept vertex. Its label must be private by triangle freedom. The row has at most one such vertex. Thus all four vertices outside the two rows see the same private vertex in each. This contradicts the bound of two common neighbors.
+
+### 25   Selecting a root
+
+If some degree is below k, choose such a vertex whose neighbors account for at most half of the total deficit from k. An edge between deficient vertices has disjoint endpoint neighborhoods, and if no such edge exists each deficient vertex works. Then M' ≤ nk − 2dk. Otherwise the graph is regular. At order 28 a degree-five root gives B ≥ 34. The vertices of Q have total original degree at most 22·7, so M' ≤ 22·7 − 34 + 5 = 125. Parity lowers this to 124. At order 41 regular degree nine is impossible by parity. The table lists the cases after applying the lower bounds from page 11.
+
+| Order | Degree | Vertices of Q | Edges in Q |
+| 28 | 5, 6, 7 | 22, 21, 20 | 57–62, 49–56, 49 |
+| 41 | 6, 7, 8 | 34, 33, 32 | 117–130, 107–121, 96–112 |
+
+Only the second line is needed for bound_of_cases. For each row, deleting a second closed neighborhood in Q leaves fewer than r vertices, where r = 18 in the first row and r = 30 in the second. Thus degrees in Q are at least |Q| − r. The label and degree tests are explicit. The universal exclusions remain unproved.
 
 [1] V. Angeltveit, R(3,10) ≤ 41, arXiv 2401.00392.
 [2] B. McKay and K. M. Zhang, The value of the Ramsey number r(3,8), 1992.
-[3] Palomar project, Proofs/BikovAndSeymour.lean at 71e8ad9a. The verification record links the pinned source and the original PR #179 arguments, including the order-63 star deletion, overlap tests and charge method used here.
+[3] Palomar project, Proofs/BikovAndSeymour.lean at 71e8ad9a, and the PR #179 dossier.
+[4] M. Kejriwal, Small Ramsey numbers in Lean, §4, arXiv 2612.04412.
