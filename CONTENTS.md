@@ -547,6 +547,8 @@ Thirteen modules across [`lean/Mathproofs/Topology/`](lean/Mathproofs/Topology/)
 
 - [Local degree spread in a smallest directed-triangle counterexample](preprints/caccetta-haggkvist-local/) ([PDF](preprints/caccetta-haggkvist-local/paper.pdf), [source](preprints/caccetta-haggkvist-local/paper.tex), PR #175). **[PROVED]** In a minimum-order counterexample to the triangle case of Caccetta–Häggkvist, the total excess over local minimum outdegrees satisfies an explicit lower bound. Some outneighborhood has unequal internal outdegrees. For constant outdegree divisible by three, some local range is at least two. [Lean](lean/MathProofs/CHLocal/Main.lean) · [Proof map](lean/docs/caccetta-haggkvist-local.md) · [Verification](VERIFY-175.md) · [Dossier](research/caccetta-haggkvist-local/)
 
+- [Sharp strong cliques in $C_6$-free graphs](preprints/c6-sharp/) ([PDF](preprints/c6-sharp/paper.pdf), [source](preprints/c6-sharp/paper.tex), [Lean proof map](lean/docs/c6-sharp.md), [verification](VERIFY-177.md), PR #177). **[PROVED]** For every $\Delta\ge5$, the maximum size of a strong clique in a finite simple graph of maximum degree at most $\Delta$ with no six-cycle is $5\Delta-10$. A $K_5$ with $\Delta-4$ private leaves at each vertex attains the bound. See [`C6Sharp.sharp`](lean/MathProofs/C6Sharp/Main.lean).
+
 ## Versions and citations
 
 Corrections and revisions are recorded as new versions, with previously released versions remaining accessible in git history — see [`history.md`](history.md). To cite an individual manuscript, use the BibTeX block in its `preprints/<slug>/README.md`.
