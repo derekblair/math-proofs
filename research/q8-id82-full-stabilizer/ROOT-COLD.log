@@ -1,0 +1,14 @@
+bases.py: OK
+decoder.py: OK
+group.py: OK
+parity57.py: OK
+pilot.py: OK
+rooted.py: OK
+sizing.py: OK
+markers.in: OK
+even16-pair.out: OK
+group.log: OK
+PROOF.md: OK
+replay.sh: OK
+group 144 boundary profiles 19 literal geometries 120 totals [('axis count', 72), ('coface', 24), ('raw', 1116), ('stems', 732), ('u4', 24)]
+orbit totals [('axis count', 3), ('coface', 1), ('u4', 1)] literal independent square checks 80640

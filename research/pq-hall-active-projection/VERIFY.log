@@ -1,0 +1,2 @@
+PROJECTION-CONTROLS-PASS cases=2048 actual-scope-P4-middle-pairs=1568
+RAMP-CONTROLS-PASS cases=64

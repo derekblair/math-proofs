@@ -1,0 +1,8 @@
+adjacent_two_pole_peels 2
+four_shore_independent_ports 1
+four_shore_matched_pair_peels 1
+negative_cut_rejections 6
+nonadjacent_two_pole_exits 3
+repeated_deficit_leaf_peels 1
+all deterministic extraction controls passed
+honeycomb shared edges 4, boundary cycle 16, radius-three ball 19

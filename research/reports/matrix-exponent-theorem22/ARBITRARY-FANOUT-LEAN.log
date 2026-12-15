@@ -1,0 +1,21 @@
+Lean 4.35.0; Mathlib 56a005855ea17e0b0958f73ec801ae140b0a1679
+lake env lean --trust=0 -DwarningAsError=true NetworkChainFinal.lean
+exit 0; no warnings. Exact source SHA-256: 43217deadb56677eea3d4ec9d18783ddfca39eb622c03b2f949415a069025138
+'Mathproofs.MatrixExponent.Network.eval_binaryGate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mathproofs.MatrixExponent.Network.eval_notGate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mathproofs.MatrixExponent.Network.eval_singleGate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mathproofs.MatrixExponent.Network.eval_splitter' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mathproofs.MatrixExponent.Network.splitter_pin_contract' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mathproofs.MatrixExponent.Network.fork3_full_assignment' depends on axioms: [propext]
+'Mathproofs.MatrixExponent.Network.eval_fork3' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mathproofs.MatrixExponent.Network.volume_fork3' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mathproofs.MatrixExponent.Network.chainLayout' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mathproofs.MatrixExponent.Network.volume_chain' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mathproofs.MatrixExponent.Network.chain_assignment' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mathproofs.MatrixExponent.Network.eval_chain' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mathproofs.MatrixExponent.Network.twice_volume_le_five_size' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mathproofs.MatrixExponent.Network.eval_glue' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mathproofs.MatrixExponent.Network.eval_relabel' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mathproofs.MatrixExponent.Network.eval_parallel' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mathproofs.MatrixExponent.Network.volume_glue' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mathproofs.MatrixExponent.Network.eval_substitute' depends on axioms: [propext, Classical.choice, Quot.sound]

@@ -1,0 +1,13 @@
+Pinned local Lean check for the sorting-layer network. Exit code: 0.
+Compiler flags: --trust=0 -DwarningAsError=true
+
+Lean (version 4.35.0, arm64-apple-darwin24.6.0, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)
+56a005855ea17e0b0958f73ec801ae140b0a1679
+f110dbaa1a923e6be76c72102af14f4d0250ea1eb2799e24349e666405e64f9a  LayerNetworkR3.lean
+a026d2bc93b1612d0c02c989453307d80ea0119dcf813f49570c12472e4ea30b  ../exchange1806/CompareExchangeR3.lean
+'Mathproofs.MatrixExponent.Network.eval_layerNetwork' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mathproofs.MatrixExponent.Network.volume_layerNetwork' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mathproofs.MatrixExponent.Network.volume_layer_width_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Exact independent finite replay: 197650 input/output combinations across ten small layouts, one accepting output for each of 838 inputs.
+Open: label each disjoint Batcher layer, prove interlayer composition, distinctness and final bound.
