@@ -119,6 +119,9 @@ import MathProofs.C4Input.Main
 -- Projective cubic maps with at most nine vertices outside triangular faces (PR #169).
 import MathProofs.ProjectiveNine
 
+-- Local degree spread in a smallest directed-triangle counterexample (PR #175).
+import MathProofs.CHLocal.Main
+
 -- Hamilton-cycle switching and Sheehan cut/obstruction modules (PR #149)
 import Mathproofs.Combinatorics.SheehanOddGuardModule
 import Mathproofs.Combinatorics.SheehanBothFixedMatchings
