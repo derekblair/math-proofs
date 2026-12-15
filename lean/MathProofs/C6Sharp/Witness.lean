@@ -73,9 +73,9 @@ theorem label_injective {r : ℕ} : Function.Injective (label (r := r)) := by
     rcases h with ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩
     · rfl
     · exact (lt_asymm ij pq).elim
-  · simp [label,core,leaf,Sym2.eq_iff] at h
-  · simp [label,core,leaf,Sym2.eq_iff] at h
-  · simp [label,core,leaf,Sym2.eq_iff] at h ⊢
+  · simp [label,core,leaf] at h
+  · simp [label,core,leaf] at h
+  · simp [label,core,leaf] at h ⊢
     tauto
 
 theorem label_mem {r : ℕ} (a : Labels r) : label a ∈ (graph r).edgeFinset := by

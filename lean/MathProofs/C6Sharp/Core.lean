@@ -7,15 +7,14 @@ open Finset
 
 namespace C6HairyFiveCover
 
-variable {V : Type} [Fintype V] [DecidableEq V]
-variable (G H : SimpleGraph V) [DecidableRel G.Adj]
+variable {V : Type}
+variable (G H : SimpleGraph V)
 variable (c l : Fin 5 ↪ V)
 
 def Core (v : V) : Prop := ∃ i, v = c i
 def Strong (R : V → V → Prop) (x y u v : V) : Prop :=
   x = u ∨ x = v ∨ y = u ∨ y = v ∨ R x u ∨ R x v ∨ R y u ∨ R y v
 
-omit [Fintype V] [DecidableEq V] [DecidableRel G.Adj] in
 theorem ambient_cycle (v : Fin 6 → V)
     (inj : Function.Injective v) (hv : ∀ i : Fin 6, G.Adj (v i) (v (i + 1))) :
     ∃ x : V, ∃ p : G.Walk x x, p.IsCycle ∧ p.length = 6 := by
@@ -81,9 +80,8 @@ theorem sees_one_leaf (sep : ∀ i j, c i ≠ l j)
   · simpa [v, h2] using spoke j
   · exact hj.symm
 
-theorem two_cores (sep : ∀ i j, c i ≠ l j)
+theorem two_cores
     (clique : ∀ i j, i ≠ j → G.Adj (c i) (c j))
-    (spoke : ∀ i, G.Adj (c i) (l i))
     (free : ¬ ∃ x : V, ∃ p : G.Walk x x, p.IsCycle ∧ p.length = 6)
     {x : V} (hx : ¬ Core c x) (i j : Fin 5)
     (hi : G.Adj x (c i)) (hj : G.Adj x (c j)) : i = j := by
@@ -148,7 +146,7 @@ theorem at_most_one_pair (sep : ∀ i j, c i ≠ l j)
     {x : V} (hx : ¬ Core c x) (i j : Fin 5)
     (hi : Meets G c l x i) (hj : Meets G c l x j) : i = j := by
   rcases hi with hi | hi <;> rcases hj with hj | hj
-  · exact two_cores G c l sep clique spoke free hx i j hi hj
+  · exact two_cores G c clique free hx i j hi hj
   · exact core_leaf G c l sep clique spoke free hx i j hi hj
   · exact (core_leaf G c l sep clique spoke free hx j i hj hi).symm
   · exact sees_one_leaf G c l sep clique spoke free hx i j hi hj

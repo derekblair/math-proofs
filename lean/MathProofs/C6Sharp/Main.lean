@@ -17,10 +17,13 @@ theorem upper {Δ : ℕ} (lo : 5 ≤ Δ) (cap : ∀ v, G.degree v ≤ Δ)
     {F : Finset (Sym2 V)} (sub : F ⊆ G.edgeFinset) (strong : Strong G F) :
     F.card ≤ 5*Δ - 10 := by
   classical
-  let H := fromEdgeSet (F : Set (Sym2 V))
   have edge {a b : V} (h : s(a,b) ∈ F) : G.Adj a b := mem_edgeFinset.mp (sub h)
-  have chosen (a b : V) : H.Adj a b ↔ s(a,b) ∈ F :=
-    ⟨fun h => (fromEdgeSet_adj.mp h).1,fun h => fromEdgeSet_adj.mpr ⟨h,(edge h).ne⟩⟩
+  suffices ∀ (H : SimpleGraph V) [DecidableRel H.Adj],
+      (∀ a b, H.Adj a b ↔ s(a,b) ∈ F) → F.card ≤ 5*Δ - 10 by
+    apply this (fromEdgeSet (F : Set (Sym2 V)))
+    intro a b
+    exact ⟨fun h => h.1,fun h => ⟨h,(edge h).ne⟩⟩
+  intro H _ chosen
   have le : H ≤ G := fun _ _ h => edge ((chosen _ _).mp h)
   have pair : C6Skeleton.StrongEdges G H :=
     fun _ _ _ _ h k => strong ((chosen _ _).mp h) ((chosen _ _).mp k)

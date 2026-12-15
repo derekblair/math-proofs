@@ -19,17 +19,16 @@ def domain0 : List M := [{1}, {0,1}, {1,2}, {3}, {0,3}, {1,3}, {0,1,3}, {2,3}, {
 def price0 (i : Fin 6) : ℕ := (if i ∈ ({1,3,5} : M) then 1 else 0) + (if i ∈ ({1} : M) then 1 else 0)
 
 section
-variable {V : Type} [Fintype V] [DecidableEq V] (G H : SimpleGraph V)
+variable {V : Type} [Fintype V] (G H : SimpleGraph V)
   [DecidableRel G.Adj] [DecidableRel H.Adj] (c : Fin 6 ↪ V)
   (amb : ∀ i j : Fin 6, adj chart i.val j.val = true ↔ G.Adj (c i) (c j))
   (hpair : ∀ i : Fin 3, H.Adj (c (pairEnd i false)) (c (pairEnd i true)))
   (sub : H ≤ G) (strong : StrongEdges G H)
-  (maximum : ∀ N : Finset (V × V), C6MaxMatching.IsMatching H.Adj N → N.card ≤ 3)
   (cover : ∀ ⦃x y : V⦄, H.Adj x y → x ∈ Set.range c ∨ y ∈ Set.range c)
   (free : ¬ ∃ z : V, ∃ p : G.Walk z z, p.IsCycle ∧ p.length = 6)
   (cap : ∀ v, G.degree v ≤ 5)
 
-include amb hpair sub strong maximum cover free cap
+include amb hpair sub strong cover free cap
 theorem visit0 (covered : ∀ s : M, ActiveType (k := 3) G H c s → s ∈ domain0) :
     H.edgeFinset.card ≤ 15 := by
   let flag : M := {0,3,5}
@@ -48,7 +47,7 @@ theorem upper : H.edgeFinset.card ≤ 15 := by
   have zero : OutsideZero (k := 3) chart := by decide +kernel
   have covered := bank_of_paths (k := 3) chart c len amb zero hpair sub strong free 5 cap
     paths domain0 (by decide +kernel) (by decide +kernel)
-  exact visit0 G H c amb hpair sub strong maximum cover free cap covered
+  exact visit0 G H c amb hpair sub strong cover free cap covered
 
 end
 end C6Skeleton.ContactMask.C6K3R29Cap5
@@ -67,17 +66,16 @@ def domain0 : List M := [{1}, {0,1}, {1,2}, {3}, {0,3}, {1,3}, {0,1,3}, {2,3}, {
 def price0 (i : Fin 6) : ℕ := (if i ∈ ({1,3,5} : M) then 1 else 0) + (if i ∈ ({1} : M) then 1 else 0)
 
 section
-variable {V : Type} [Fintype V] [DecidableEq V] (G H : SimpleGraph V)
+variable {V : Type} [Fintype V] (G H : SimpleGraph V)
   [DecidableRel G.Adj] [DecidableRel H.Adj] (c : Fin 6 ↪ V)
   (amb : ∀ i j : Fin 6, adj chart i.val j.val = true ↔ G.Adj (c i) (c j))
   (hpair : ∀ i : Fin 3, H.Adj (c (pairEnd i false)) (c (pairEnd i true)))
   (sub : H ≤ G) (strong : StrongEdges G H)
-  (maximum : ∀ N : Finset (V × V), C6MaxMatching.IsMatching H.Adj N → N.card ≤ 3)
   (cover : ∀ ⦃x y : V⦄, H.Adj x y → x ∈ Set.range c ∨ y ∈ Set.range c)
   (free : ¬ ∃ z : V, ∃ p : G.Walk z z, p.IsCycle ∧ p.length = 6)
   (cap : ∀ v, G.degree v ≤ 6)
 
-include amb hpair sub strong maximum cover free cap
+include amb hpair sub strong cover free cap
 theorem visit0 (covered : ∀ s : M, ActiveType (k := 3) G H c s → s ∈ domain0) :
     H.edgeFinset.card ≤ 20 := by
   let flag : M := {0,3,5}
@@ -96,7 +94,7 @@ theorem upper : H.edgeFinset.card ≤ 20 := by
   have zero : OutsideZero (k := 3) chart := by decide +kernel
   have covered := bank_of_paths (k := 3) chart c len amb zero hpair sub strong free 6 cap
     paths domain0 (by decide +kernel) (by decide +kernel)
-  exact visit0 G H c amb hpair sub strong maximum cover free cap covered
+  exact visit0 G H c amb hpair sub strong cover free cap covered
 
 end
 end C6Skeleton.ContactMask.C6K3R29Cap6
@@ -138,6 +136,7 @@ variable {V : Type} [Fintype V] [DecidableEq V] (G H : SimpleGraph V)
   (cap : ∀ v, G.degree v ≤ 5)
 
 include amb hpair sub strong maximum cover free cap
+omit [DecidableEq V] maximum free in
 theorem visit0 (covered : ∀ s : M, ActiveType (k := 4) G H c s → s ∈ domain0) :
     H.edgeFinset.card ≤ 15 := by
   refine bound_from_contact_dual (k := 4) chart c amb hpair sub strong cover 5 15 cap
@@ -145,32 +144,35 @@ theorem visit0 (covered : ∀ s : M, ActiveType (k := 4) G H c s → s ∈ domai
   have chk : domain0.all (fun s => decide ((potential (k := 4) chart s).card ≤
     ∑ i, if i ∈ s then price0 i else 0)) = true := by decide +kernel
   exact fun s hs => of_decide_eq_true (List.all_eq_true.mp chk s hs)
+omit cover free in
 theorem visit1 (covered : ∀ s : M, ActiveType (k := 4) G H c s → s ∈ domain1) :
     H.edgeFinset.card ≤ 15 := by
   exact graph_pair_stock_of_maximum (k := 4) chart c amb hpair sub strong maximum 5 15
     cap domain1 (fun x off used => covered _ ⟨x,off,used,rfl⟩) (by decide +kernel)
+omit cover free in
 theorem visit2 (covered : ∀ s : M, ActiveType (k := 4) G H c s → s ∈ domain2) :
     H.edgeFinset.card ≤ 15 := by
   exact graph_pair_stock_of_maximum (k := 4) chart c amb hpair sub strong maximum 5 15
     cap domain2 (fun x off used => covered _ ⟨x,off,used,rfl⟩) (by decide +kernel)
+omit cover in
 theorem visit3 (covered : ∀ s : M, ActiveType (k := 4) G H c s → s ∈ domain3) :
     H.edgeFinset.card ≤ 15 := by
   have cut := split_active_from_codes (k := 4) (H := H) len high amb free domain3 pivot3 bans3
     covered (by decide +kernel)
   rcases cut with cut | cut
   · rw [absent3] at cut
-    exact visit1 G H c amb hpair sub strong maximum cover free cap cut
+    exact visit1 G H c amb hpair sub strong maximum cap cut
   · rw [present3] at cut
-    exact visit2 G H c amb hpair sub strong maximum cover free cap cut
+    exact visit2 G H c amb hpair sub strong maximum cap cut
 theorem visit4 (covered : ∀ s : M, ActiveType (k := 4) G H c s → s ∈ domain4) :
     H.edgeFinset.card ≤ 15 := by
   have cut := split_active_from_codes (k := 4) (H := H) len high amb free domain4 pivot4 bans4
     covered (by decide +kernel)
   rcases cut with cut | cut
   · rw [absent4] at cut
-    exact visit0 G H c amb hpair sub strong maximum cover free cap cut
+    exact visit0 G H c amb hpair sub strong cover cap cut
   · rw [present4] at cut
-    exact visit3 G H c amb hpair sub strong maximum cover free cap cut
+    exact visit3 G H c amb hpair sub strong maximum free cap cut
 
 theorem upper : H.edgeFinset.card ≤ 15 := by
   have zero : OutsideZero (k := 4) chart := by decide +kernel
@@ -266,15 +268,16 @@ variable {V : Type} [Fintype V] [DecidableEq V] (G H : SimpleGraph V)
   (hpair : ∀ i : Fin 4, H.Adj (c (pairEnd i false)) (c (pairEnd i true)))
   (sub : H ≤ G) (strong : StrongEdges G H)
   (maximum : ∀ N : Finset (V × V), C6MaxMatching.IsMatching H.Adj N → N.card ≤ 4)
-  (cover : ∀ ⦃x y : V⦄, H.Adj x y → x ∈ Set.range c ∨ y ∈ Set.range c)
   (free : ¬ ∃ z : V, ∃ p : G.Walk z z, p.IsCycle ∧ p.length = 6)
   (cap : ∀ v, G.degree v ≤ 5)
 
-include amb hpair sub strong maximum cover free cap
+include amb hpair sub strong maximum free cap
+omit free in
 theorem visit0 (covered : ∀ s : M, ActiveType (k := 4) G H c s → s ∈ domain0) :
     H.edgeFinset.card ≤ 15 := by
   exact graph_pair_stock_of_maximum (k := 4) chart c amb hpair sub strong maximum 5 15
     cap domain0 (fun x off used => covered _ ⟨x,off,used,rfl⟩) (by decide +kernel)
+omit free in
 theorem visit1 (covered : ∀ s : M, ActiveType (k := 4) G H c s → s ∈ domain1) :
     H.edgeFinset.card ≤ 15 := by
   exact graph_pair_stock_of_maximum (k := 4) chart c amb hpair sub strong maximum 5 15
@@ -285,13 +288,15 @@ theorem visit2 (covered : ∀ s : M, ActiveType (k := 4) G H c s → s ∈ domai
     covered (by decide +kernel)
   rcases cut with cut | cut
   · rw [absent2] at cut
-    exact visit0 G H c amb hpair sub strong maximum cover free cap cut
+    exact visit0 G H c amb hpair sub strong maximum cap cut
   · rw [present2] at cut
-    exact visit1 G H c amb hpair sub strong maximum cover free cap cut
+    exact visit1 G H c amb hpair sub strong maximum cap cut
+omit free in
 theorem visit3 (covered : ∀ s : M, ActiveType (k := 4) G H c s → s ∈ domain3) :
     H.edgeFinset.card ≤ 15 := by
   exact graph_pair_stock_of_maximum (k := 4) chart c amb hpair sub strong maximum 5 15
     cap domain3 (fun x off used => covered _ ⟨x,off,used,rfl⟩) (by decide +kernel)
+omit free in
 theorem visit4 (covered : ∀ s : M, ActiveType (k := 4) G H c s → s ∈ domain4) :
     H.edgeFinset.card ≤ 15 := by
   exact graph_pair_stock_of_maximum (k := 4) chart c amb hpair sub strong maximum 5 15
@@ -302,22 +307,24 @@ theorem visit5 (covered : ∀ s : M, ActiveType (k := 4) G H c s → s ∈ domai
     covered (by decide +kernel)
   rcases cut with cut | cut
   · rw [absent5] at cut
-    exact visit3 G H c amb hpair sub strong maximum cover free cap cut
+    exact visit3 G H c amb hpair sub strong maximum cap cut
   · rw [present5] at cut
-    exact visit4 G H c amb hpair sub strong maximum cover free cap cut
+    exact visit4 G H c amb hpair sub strong maximum cap cut
 theorem visit6 (covered : ∀ s : M, ActiveType (k := 4) G H c s → s ∈ domain6) :
     H.edgeFinset.card ≤ 15 := by
   have cut := split_active_from_codes (k := 4) (H := H) len high amb free domain6 pivot6 bans6
     covered (by decide +kernel)
   rcases cut with cut | cut
   · rw [absent6] at cut
-    exact visit2 G H c amb hpair sub strong maximum cover free cap cut
+    exact visit2 G H c amb hpair sub strong maximum free cap cut
   · rw [present6] at cut
-    exact visit5 G H c amb hpair sub strong maximum cover free cap cut
+    exact visit5 G H c amb hpair sub strong maximum free cap cut
+omit free in
 theorem visit7 (covered : ∀ s : M, ActiveType (k := 4) G H c s → s ∈ domain7) :
     H.edgeFinset.card ≤ 15 := by
   exact graph_pair_stock_of_maximum (k := 4) chart c amb hpair sub strong maximum 5 15
     cap domain7 (fun x off used => covered _ ⟨x,off,used,rfl⟩) (by decide +kernel)
+omit free in
 theorem visit8 (covered : ∀ s : M, ActiveType (k := 4) G H c s → s ∈ domain8) :
     H.edgeFinset.card ≤ 15 := by
   exact graph_pair_stock_of_maximum (k := 4) chart c amb hpair sub strong maximum 5 15
@@ -328,22 +335,24 @@ theorem visit9 (covered : ∀ s : M, ActiveType (k := 4) G H c s → s ∈ domai
     covered (by decide +kernel)
   rcases cut with cut | cut
   · rw [absent9] at cut
-    exact visit7 G H c amb hpair sub strong maximum cover free cap cut
+    exact visit7 G H c amb hpair sub strong maximum cap cut
   · rw [present9] at cut
-    exact visit8 G H c amb hpair sub strong maximum cover free cap cut
+    exact visit8 G H c amb hpair sub strong maximum cap cut
 theorem visit10 (covered : ∀ s : M, ActiveType (k := 4) G H c s → s ∈ domain10) :
     H.edgeFinset.card ≤ 15 := by
   have cut := split_active_from_codes (k := 4) (H := H) len high amb free domain10 pivot10 bans10
     covered (by decide +kernel)
   rcases cut with cut | cut
   · rw [absent10] at cut
-    exact visit6 G H c amb hpair sub strong maximum cover free cap cut
+    exact visit6 G H c amb hpair sub strong maximum free cap cut
   · rw [present10] at cut
-    exact visit9 G H c amb hpair sub strong maximum cover free cap cut
+    exact visit9 G H c amb hpair sub strong maximum free cap cut
+omit free in
 theorem visit11 (covered : ∀ s : M, ActiveType (k := 4) G H c s → s ∈ domain11) :
     H.edgeFinset.card ≤ 15 := by
   exact graph_pair_stock_of_maximum (k := 4) chart c amb hpair sub strong maximum 5 15
     cap domain11 (fun x off used => covered _ ⟨x,off,used,rfl⟩) (by decide +kernel)
+omit free in
 theorem visit12 (covered : ∀ s : M, ActiveType (k := 4) G H c s → s ∈ domain12) :
     H.edgeFinset.card ≤ 15 := by
   exact graph_pair_stock_of_maximum (k := 4) chart c amb hpair sub strong maximum 5 15
@@ -354,22 +363,24 @@ theorem visit13 (covered : ∀ s : M, ActiveType (k := 4) G H c s → s ∈ doma
     covered (by decide +kernel)
   rcases cut with cut | cut
   · rw [absent13] at cut
-    exact visit11 G H c amb hpair sub strong maximum cover free cap cut
+    exact visit11 G H c amb hpair sub strong maximum cap cut
   · rw [present13] at cut
-    exact visit12 G H c amb hpair sub strong maximum cover free cap cut
+    exact visit12 G H c amb hpair sub strong maximum cap cut
 theorem visit14 (covered : ∀ s : M, ActiveType (k := 4) G H c s → s ∈ domain14) :
     H.edgeFinset.card ≤ 15 := by
   have cut := split_active_from_codes (k := 4) (H := H) len high amb free domain14 pivot14 bans14
     covered (by decide +kernel)
   rcases cut with cut | cut
   · rw [absent14] at cut
-    exact visit10 G H c amb hpair sub strong maximum cover free cap cut
+    exact visit10 G H c amb hpair sub strong maximum free cap cut
   · rw [present14] at cut
-    exact visit13 G H c amb hpair sub strong maximum cover free cap cut
+    exact visit13 G H c amb hpair sub strong maximum free cap cut
+omit free in
 theorem visit15 (covered : ∀ s : M, ActiveType (k := 4) G H c s → s ∈ domain15) :
     H.edgeFinset.card ≤ 15 := by
   exact graph_pair_stock_of_maximum (k := 4) chart c amb hpair sub strong maximum 5 15
     cap domain15 (fun x off used => covered _ ⟨x,off,used,rfl⟩) (by decide +kernel)
+omit free in
 theorem visit16 (covered : ∀ s : M, ActiveType (k := 4) G H c s → s ∈ domain16) :
     H.edgeFinset.card ≤ 15 := by
   exact graph_pair_stock_of_maximum (k := 4) chart c amb hpair sub strong maximum 5 15
@@ -380,22 +391,24 @@ theorem visit17 (covered : ∀ s : M, ActiveType (k := 4) G H c s → s ∈ doma
     covered (by decide +kernel)
   rcases cut with cut | cut
   · rw [absent17] at cut
-    exact visit15 G H c amb hpair sub strong maximum cover free cap cut
+    exact visit15 G H c amb hpair sub strong maximum cap cut
   · rw [present17] at cut
-    exact visit16 G H c amb hpair sub strong maximum cover free cap cut
+    exact visit16 G H c amb hpair sub strong maximum cap cut
 theorem visit18 (covered : ∀ s : M, ActiveType (k := 4) G H c s → s ∈ domain18) :
     H.edgeFinset.card ≤ 15 := by
   have cut := split_active_from_codes (k := 4) (H := H) len high amb free domain18 pivot18 bans18
     covered (by decide +kernel)
   rcases cut with cut | cut
   · rw [absent18] at cut
-    exact visit14 G H c amb hpair sub strong maximum cover free cap cut
+    exact visit14 G H c amb hpair sub strong maximum free cap cut
   · rw [present18] at cut
-    exact visit17 G H c amb hpair sub strong maximum cover free cap cut
+    exact visit17 G H c amb hpair sub strong maximum free cap cut
+omit free in
 theorem visit19 (covered : ∀ s : M, ActiveType (k := 4) G H c s → s ∈ domain19) :
     H.edgeFinset.card ≤ 15 := by
   exact graph_pair_stock_of_maximum (k := 4) chart c amb hpair sub strong maximum 5 15
     cap domain19 (fun x off used => covered _ ⟨x,off,used,rfl⟩) (by decide +kernel)
+omit free in
 theorem visit20 (covered : ∀ s : M, ActiveType (k := 4) G H c s → s ∈ domain20) :
     H.edgeFinset.card ≤ 15 := by
   exact graph_pair_stock_of_maximum (k := 4) chart c amb hpair sub strong maximum 5 15
@@ -406,24 +419,24 @@ theorem visit21 (covered : ∀ s : M, ActiveType (k := 4) G H c s → s ∈ doma
     covered (by decide +kernel)
   rcases cut with cut | cut
   · rw [absent21] at cut
-    exact visit19 G H c amb hpair sub strong maximum cover free cap cut
+    exact visit19 G H c amb hpair sub strong maximum cap cut
   · rw [present21] at cut
-    exact visit20 G H c amb hpair sub strong maximum cover free cap cut
+    exact visit20 G H c amb hpair sub strong maximum cap cut
 theorem visit22 (covered : ∀ s : M, ActiveType (k := 4) G H c s → s ∈ domain22) :
     H.edgeFinset.card ≤ 15 := by
   have cut := split_active_from_codes (k := 4) (H := H) len high amb free domain22 pivot22 bans22
     covered (by decide +kernel)
   rcases cut with cut | cut
   · rw [absent22] at cut
-    exact visit18 G H c amb hpair sub strong maximum cover free cap cut
+    exact visit18 G H c amb hpair sub strong maximum free cap cut
   · rw [present22] at cut
-    exact visit21 G H c amb hpair sub strong maximum cover free cap cut
+    exact visit21 G H c amb hpair sub strong maximum free cap cut
 
 theorem upper : H.edgeFinset.card ≤ 15 := by
   have zero : OutsideZero (k := 4) chart := by decide +kernel
   have covered := bank_of_paths (k := 4) chart c len amb zero hpair sub strong free 5 cap
     paths domain22 (by decide +kernel) (by decide +kernel)
-  exact visit22 G H c amb hpair sub strong maximum cover free cap covered
+  exact visit22 G H c amb hpair sub strong maximum free cap covered
 
 end
 end C6Skeleton.ContactMask.C6K4R1Cap5
@@ -453,15 +466,16 @@ variable {V : Type} [Fintype V] [DecidableEq V] (G H : SimpleGraph V)
   (hpair : ∀ i : Fin 4, H.Adj (c (pairEnd i false)) (c (pairEnd i true)))
   (sub : H ≤ G) (strong : StrongEdges G H)
   (maximum : ∀ N : Finset (V × V), C6MaxMatching.IsMatching H.Adj N → N.card ≤ 4)
-  (cover : ∀ ⦃x y : V⦄, H.Adj x y → x ∈ Set.range c ∨ y ∈ Set.range c)
   (free : ¬ ∃ z : V, ∃ p : G.Walk z z, p.IsCycle ∧ p.length = 6)
   (cap : ∀ v, G.degree v ≤ 5)
 
-include amb hpair sub strong maximum cover free cap
+include amb hpair sub strong maximum free cap
+omit free in
 theorem visit0 (covered : ∀ s : M, ActiveType (k := 4) G H c s → s ∈ domain0) :
     H.edgeFinset.card ≤ 15 := by
   exact graph_pair_stock_of_maximum (k := 4) chart c amb hpair sub strong maximum 5 15
     cap domain0 (fun x off used => covered _ ⟨x,off,used,rfl⟩) (by decide +kernel)
+omit free in
 theorem visit1 (covered : ∀ s : M, ActiveType (k := 4) G H c s → s ∈ domain1) :
     H.edgeFinset.card ≤ 15 := by
   exact graph_pair_stock_of_maximum (k := 4) chart c amb hpair sub strong maximum 5 15
@@ -472,15 +486,15 @@ theorem visit2 (covered : ∀ s : M, ActiveType (k := 4) G H c s → s ∈ domai
     covered (by decide +kernel)
   rcases cut with cut | cut
   · rw [absent2] at cut
-    exact visit0 G H c amb hpair sub strong maximum cover free cap cut
+    exact visit0 G H c amb hpair sub strong maximum cap cut
   · rw [present2] at cut
-    exact visit1 G H c amb hpair sub strong maximum cover free cap cut
+    exact visit1 G H c amb hpair sub strong maximum cap cut
 
 theorem upper : H.edgeFinset.card ≤ 15 := by
   have zero : OutsideZero (k := 4) chart := by decide +kernel
   have covered := bank_of_paths (k := 4) chart c len amb zero hpair sub strong free 5 cap
     paths domain2 (by decide +kernel) (by decide +kernel)
-  exact visit2 G H c amb hpair sub strong maximum cover free cap covered
+  exact visit2 G H c amb hpair sub strong maximum free cap covered
 
 end
 end C6Skeleton.ContactMask.C6K4R2Cap5
@@ -499,17 +513,17 @@ def domain0 : List M := [{3}, {3,4}, {3,5}, {0,6}, {1,7}]
 def price0 (i : Fin 8) : ℕ := (if i ∈ ({1,3,6} : M) then 1 else 0) + (if i ∈ ({3} : M) then 1 else 0)
 
 section
-variable {V : Type} [Fintype V] [DecidableEq V] (G H : SimpleGraph V)
+variable {V : Type} [Fintype V] (G H : SimpleGraph V)
   [DecidableRel G.Adj] [DecidableRel H.Adj] (c : Fin 8 ↪ V)
   (amb : ∀ i j : Fin 8, adj chart i.val j.val = true ↔ G.Adj (c i) (c j))
   (hpair : ∀ i : Fin 4, H.Adj (c (pairEnd i false)) (c (pairEnd i true)))
   (sub : H ≤ G) (strong : StrongEdges G H)
-  (maximum : ∀ N : Finset (V × V), C6MaxMatching.IsMatching H.Adj N → N.card ≤ 4)
   (cover : ∀ ⦃x y : V⦄, H.Adj x y → x ∈ Set.range c ∨ y ∈ Set.range c)
   (free : ¬ ∃ z : V, ∃ p : G.Walk z z, p.IsCycle ∧ p.length = 6)
   (cap : ∀ v, G.degree v ≤ 5)
 
-include amb hpair sub strong maximum cover free cap
+include amb hpair sub strong cover free cap
+omit free in
 theorem visit0 (covered : ∀ s : M, ActiveType (k := 4) G H c s → s ∈ domain0) :
     H.edgeFinset.card ≤ 15 := by
   refine bound_from_contact_dual (k := 4) chart c amb hpair sub strong cover 5 15 cap
@@ -522,7 +536,7 @@ theorem upper : H.edgeFinset.card ≤ 15 := by
   have zero : OutsideZero (k := 4) chart := by decide +kernel
   have covered := bank_of_paths (k := 4) chart c len amb zero hpair sub strong free 5 cap
     paths domain0 (by decide +kernel) (by decide +kernel)
-  exact visit0 G H c amb hpair sub strong maximum cover free cap covered
+  exact visit0 G H c amb hpair sub strong cover cap covered
 
 end
 end C6Skeleton.ContactMask.C6K4R4Cap5
@@ -576,19 +590,21 @@ variable {V : Type} [Fintype V] [DecidableEq V] (G H : SimpleGraph V)
   (hpair : ∀ i : Fin 4, H.Adj (c (pairEnd i false)) (c (pairEnd i true)))
   (sub : H ≤ G) (strong : StrongEdges G H)
   (maximum : ∀ N : Finset (V × V), C6MaxMatching.IsMatching H.Adj N → N.card ≤ 4)
-  (cover : ∀ ⦃x y : V⦄, H.Adj x y → x ∈ Set.range c ∨ y ∈ Set.range c)
   (free : ¬ ∃ z : V, ∃ p : G.Walk z z, p.IsCycle ∧ p.length = 6)
   (cap : ∀ v, G.degree v ≤ 5)
 
-include amb hpair sub strong maximum cover free cap
+include amb hpair sub strong maximum free cap
+omit free in
 theorem visit0 (covered : ∀ s : M, ActiveType (k := 4) G H c s → s ∈ domain0) :
     H.edgeFinset.card ≤ 15 := by
   exact graph_pair_stock_of_maximum (k := 4) chart c amb hpair sub strong maximum 5 15
     cap domain0 (fun x off used => covered _ ⟨x,off,used,rfl⟩) (by decide +kernel)
+omit free in
 theorem visit1 (covered : ∀ s : M, ActiveType (k := 4) G H c s → s ∈ domain1) :
     H.edgeFinset.card ≤ 15 := by
   exact graph_pair_stock_of_maximum (k := 4) chart c amb hpair sub strong maximum 5 15
     cap domain1 (fun x off used => covered _ ⟨x,off,used,rfl⟩) (by decide +kernel)
+omit free in
 theorem visit2 (covered : ∀ s : M, ActiveType (k := 4) G H c s → s ∈ domain2) :
     H.edgeFinset.card ≤ 15 := by
   exact graph_pair_stock_of_maximum (k := 4) chart c amb hpair sub strong maximum 5 15
@@ -599,26 +615,29 @@ theorem visit3 (covered : ∀ s : M, ActiveType (k := 4) G H c s → s ∈ domai
     covered (by decide +kernel)
   rcases cut with cut | cut
   · rw [absent3] at cut
-    exact visit1 G H c amb hpair sub strong maximum cover free cap cut
+    exact visit1 G H c amb hpair sub strong maximum cap cut
   · rw [present3] at cut
-    exact visit2 G H c amb hpair sub strong maximum cover free cap cut
+    exact visit2 G H c amb hpair sub strong maximum cap cut
 theorem visit4 (covered : ∀ s : M, ActiveType (k := 4) G H c s → s ∈ domain4) :
     H.edgeFinset.card ≤ 15 := by
   have cut := split_active_from_codes (k := 4) (H := H) len high amb free domain4 pivot4 bans4
     covered (by decide +kernel)
   rcases cut with cut | cut
   · rw [absent4] at cut
-    exact visit0 G H c amb hpair sub strong maximum cover free cap cut
+    exact visit0 G H c amb hpair sub strong maximum cap cut
   · rw [present4] at cut
-    exact visit3 G H c amb hpair sub strong maximum cover free cap cut
+    exact visit3 G H c amb hpair sub strong maximum free cap cut
+omit free in
 theorem visit5 (covered : ∀ s : M, ActiveType (k := 4) G H c s → s ∈ domain5) :
     H.edgeFinset.card ≤ 15 := by
   exact graph_pair_stock_of_maximum (k := 4) chart c amb hpair sub strong maximum 5 15
     cap domain5 (fun x off used => covered _ ⟨x,off,used,rfl⟩) (by decide +kernel)
+omit free in
 theorem visit6 (covered : ∀ s : M, ActiveType (k := 4) G H c s → s ∈ domain6) :
     H.edgeFinset.card ≤ 15 := by
   exact graph_pair_stock_of_maximum (k := 4) chart c amb hpair sub strong maximum 5 15
     cap domain6 (fun x off used => covered _ ⟨x,off,used,rfl⟩) (by decide +kernel)
+omit free in
 theorem visit7 (covered : ∀ s : M, ActiveType (k := 4) G H c s → s ∈ domain7) :
     H.edgeFinset.card ≤ 15 := by
   exact graph_pair_stock_of_maximum (k := 4) chart c amb hpair sub strong maximum 5 15
@@ -629,33 +648,33 @@ theorem visit8 (covered : ∀ s : M, ActiveType (k := 4) G H c s → s ∈ domai
     covered (by decide +kernel)
   rcases cut with cut | cut
   · rw [absent8] at cut
-    exact visit6 G H c amb hpair sub strong maximum cover free cap cut
+    exact visit6 G H c amb hpair sub strong maximum cap cut
   · rw [present8] at cut
-    exact visit7 G H c amb hpair sub strong maximum cover free cap cut
+    exact visit7 G H c amb hpair sub strong maximum cap cut
 theorem visit9 (covered : ∀ s : M, ActiveType (k := 4) G H c s → s ∈ domain9) :
     H.edgeFinset.card ≤ 15 := by
   have cut := split_active_from_codes (k := 4) (H := H) len high amb free domain9 pivot9 bans9
     covered (by decide +kernel)
   rcases cut with cut | cut
   · rw [absent9] at cut
-    exact visit5 G H c amb hpair sub strong maximum cover free cap cut
+    exact visit5 G H c amb hpair sub strong maximum cap cut
   · rw [present9] at cut
-    exact visit8 G H c amb hpair sub strong maximum cover free cap cut
+    exact visit8 G H c amb hpair sub strong maximum free cap cut
 theorem visit10 (covered : ∀ s : M, ActiveType (k := 4) G H c s → s ∈ domain10) :
     H.edgeFinset.card ≤ 15 := by
   have cut := split_active_from_codes (k := 4) (H := H) len high amb free domain10 pivot10 bans10
     covered (by decide +kernel)
   rcases cut with cut | cut
   · rw [absent10] at cut
-    exact visit4 G H c amb hpair sub strong maximum cover free cap cut
+    exact visit4 G H c amb hpair sub strong maximum free cap cut
   · rw [present10] at cut
-    exact visit9 G H c amb hpair sub strong maximum cover free cap cut
+    exact visit9 G H c amb hpair sub strong maximum free cap cut
 
 theorem upper : H.edgeFinset.card ≤ 15 := by
   have zero : OutsideZero (k := 4) chart := by decide +kernel
   have covered := bank_of_paths (k := 4) chart c len amb zero hpair sub strong free 5 cap
     paths domain10 (by decide +kernel) (by decide +kernel)
-  exact visit10 G H c amb hpair sub strong maximum cover free cap covered
+  exact visit10 G H c amb hpair sub strong maximum free cap covered
 
 end
 end C6Skeleton.ContactMask.C6K4R6Cap5

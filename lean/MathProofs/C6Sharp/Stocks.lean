@@ -420,7 +420,7 @@ theorem pairedMaskBank_complete {k : ℕ} (g : Graph) (Δ : Nat)
   · ext i
     exact List.mem_toFinset.trans (mem_maskList s i)
 
-theorem graph_admitted_pair_stocks {k : ℕ} {V : Type} {G H : SimpleGraph V}
+theorem graph_pair_bound {k : ℕ} {V : Type} {G H : SimpleGraph V}
     [Fintype V] [DecidableEq V] [DecidableRel G.Adj] [DecidableRel H.Adj]
     (g : Graph) (c : Fin (2*k) ↪ V)
     (amb : ∀ i j : Fin (2*k), adj g i.val j.val = true ↔ G.Adj (c i) (c j))

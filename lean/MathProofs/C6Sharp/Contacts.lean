@@ -10,7 +10,7 @@ namespace C6Skeleton.Ports
 variable {k : ℕ}
 
 def pairEnd (q : Fin k) (side : Bool) : Fin (2*k) :=
-  ⟨2*q.val+side.toNat, by have := q.isLt; cases side <;> simp [Bool.toNat] <;> omega⟩
+  ⟨2*q.val+side.toNat, by have := q.isLt; cases side <;> simp [Bool.toNat]; omega⟩
 
 def rootHits (g : Graph) (a : Fin (2*k)) (q : Fin k) : Bool :=
   a == pairEnd q false || a == pairEnd q true ||
