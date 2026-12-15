@@ -10,7 +10,9 @@ The faster evaluator has a [discrete volume proof](../../lean/MathProofs/Polyspa
 
 [Store.bit_execution](../../lean/MathProofs/PolyspacePoset/BitExecution.lean) gives one program per dimension for the jump evaluator. It reads the strict comparison bits, builds the recursive tables, evaluates the two terminal passes and writes both answers. [Store.tape_execution](../../lean/MathProofs/PolyspacePoset/FlatExecution.lean) proves that a flat instruction list reaches its halt address in at most $\mathrm{bitFactor}(n)\,2.4889^n$ transitions with $\mathrm{dataSpace}(n)$ bits of data memory. Both functions are polynomial.
 
-**Scope of the resource theorems.** The transition bound counts one instruction fetch per step. The expanded instruction list encodes the subset cursors and possible continuations. Its generation, storage and lookup costs are still outside the bound. The faster plain counter also needs its control and arithmetic integrated on one bit store. The [verification report](../../VERIFY-176.md#remaining-obligations) describes both gaps.
+[Store.serial_control](../../lean/MathProofs/PolyspacePoset/SerialControl.lean) avoids expanding the full instruction list. It keeps pending work on a bit string, generates one local block at a time and reads instructions one bit at a time. Lean proves that both stores together occupy polynomially many bits at instruction boundaries. The $O^*(2.4889^n)$ bound covers online transitions, control probes, serializer visits, emitted bits and even a full rewrite of both stores at each step.
+
+**Scope of the resource theorems.** The transfer bound leaves open the internal bit time and scratch space for constructing the initial and local programs and running the cursor and serializer. The faster plain counter also needs its control and arithmetic integrated on one bit store. The [verification report](../../VERIFY-176.md#remaining-obligations) describes both gaps.
 
 ## Reproduction
 

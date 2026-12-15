@@ -1,6 +1,6 @@
 import MathProofs.PolyspacePoset.Headline
 import MathProofs.PolyspacePoset.Alternatives
-import MathProofs.PolyspacePoset.FlatExecution
+import MathProofs.PolyspacePoset.SerialControl
 
 /-! Trust audit for the count and jump algorithms, including private and generated
 declarations. Run separately against the newly built modules. -/
@@ -31,7 +31,7 @@ open Lean
         used := used.insert a
   IO.println s!"{seen.size} modules, {entries} stored entries, {checked} declarations, {theorems} theorem entries"
   IO.println s!"Axiom union {used.toList.mergeSort (fun a b => a.toString < b.toString)}"
-  unless seen.size == 159 && theorems ≥ 1038 do throwError "incomplete audit"
+  unless seen.size == 192 && theorems ≥ 1285 do throwError "incomplete audit"
 
 #print axioms PolyspacePoset.midpoint_bijection
 #print axioms PolyspacePoset.tails_card
@@ -196,3 +196,24 @@ open Lean
 #print axioms PolyspacePoset.Store.assembled_run
 #print axioms PolyspacePoset.Store.finite_steps
 #print axioms PolyspacePoset.Store.tape_execution
+#print axioms PolyspacePoset.Store.stream_agrees
+#print axioms PolyspacePoset.Store.stream_execution
+#print axioms PolyspacePoset.Store.small_step
+#print axioms PolyspacePoset.Store.small_root
+#print axioms PolyspacePoset.Store.poly_stepSize
+#print axioms PolyspacePoset.Store.poly_rootSize
+#print axioms PolyspacePoset.Store.putTask_tail
+#print axioms PolyspacePoset.Store.putTask_len
+#print axioms PolyspacePoset.Store.fetch_emit
+#print axioms PolyspacePoset.Store.select_aligned
+#print axioms PolyspacePoset.Store.flatten_room
+#print axioms PolyspacePoset.Store.realizes
+#print axioms PolyspacePoset.Store.online_run
+#print axioms PolyspacePoset.Store.online_execution
+#print axioms PolyspacePoset.Store.BitCursor.probes
+#print axioms PolyspacePoset.Store.cursor_word
+#print axioms PolyspacePoset.Store.renders
+#print axioms PolyspacePoset.Store.render_bits
+#print axioms PolyspacePoset.Store.serial_step
+#print axioms PolyspacePoset.Store.journey_limits
+#print axioms PolyspacePoset.Store.serial_control
