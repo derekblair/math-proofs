@@ -6,11 +6,17 @@ Suppose the edges left after removing a Hamilton cycle from a finite simple 4-re
 
 | Number of crossing edges | Result |
 |---|---|
+| Two or four | Another Hamilton cycle keeps every crossing edge and all edges outside one shore fixed. |
 | Six | Another Hamilton cycle uses all six, or at least nine distinct pairs are realized as exact crossing sets. |
-| Eight | Another Hamilton cycle uses two, four or eight if either singleton support graph or either of their complements has no perfect matching. |
-| Eight, with a shore of order at most twelve | The same conclusion holds without any support hypothesis. The other shore can have any size. |
+| Eight | Another Hamilton cycle uses exactly two, four or eight crossing edges, for shores of any size. |
 
-A singleton support edge requires a spanning path on the shore **and** a complementary three-path cover on the other six labels. The support theorem includes a kernel proof that the parity model is empty. Its 13 cases use reverse unit propagation with initial clauses derived from the graph constraints. Neither a solver result nor a certificate-validity assumption appears in the graph theorem.
+Thus a uniquely Hamiltonian graph in this setting would need **at least ten** edges between its two complementary cycles. For the local rerouting with two or four crossings it suffices to have a single cycle edge-disjoint from the Hamilton cycle on a proper vertex set, even in a graph without a regularity hypothesis.
+
+The [eight-cut proof](../../lean/MathProofs/Sheehan/EightCutCert/Lines/Result.lean) compares two ways to close paths on a shore. Changing two artificial edges preserves a particular split count whenever only the third pairing is available. Section 6.4 derives a constraint from this [exchange](../../lean/MathProofs/Sheehan/EightCutCert/Exchange.lean) and uses it in 13 kernel-checked refutations. The argument allows all singleton support graphs, including those for which both the graph and its complement have perfect matchings.
+
+## Independent proofs for special cases
+
+A singleton support edge requires a spanning path on the shore **and** a complementary three-path cover on the other six labels. If a support graph or its complement lacks a perfect matching, a separate kernel proof rules out the resulting parity model. Its 13 cases use reverse unit propagation with initial clauses derived from the graph constraints. Neither a solver result nor a certificate-validity assumption appears in the graph theorem.
 
 For the short-shore theorem the square and pentagon have a direct proof. For sizes six through ten, Lean checks [branching proofs over the possible red diagonals](../../lean/MathProofs/Sheehan/EightCutCensus/Search.lean) with 27,875 local path certificates. For [eleven](../../lean/MathProofs/Sheehan/EightCutCensus/Order11.lean) and [twelve](../../lean/MathProofs/Sheehan/EightCutCensus/Order12.lean), Lean checks adjacent intervals covering all possible diagonal sets. Bitwise operations verify the path covers in batches. Section 6.3 gives a ten-vertex example and explains both checks. Each certificate forces a contradiction on the other shore using parity and actual path covers.
 
@@ -24,7 +30,11 @@ Use Lean 4.35.0 with the [pinned dependencies](../../lean/lake-manifest.json). T
 import MathProofs.Sheehan
 import Mathproofs.Combinatorics.SheehanFixtureConnectivity
 
+#check Sheehan.twoCycle_small_cut_headline
+#check Sheehan.twoCycle_cut_at_least_ten
+#check Sheehan.hamilton_reroute_small_boundary
 #check Sheehan.sixCut_twoCycle_headline
+#check Sheehan.eightCut_twoCycle_headline
 #check Sheehan.eightCut_support_headline
 #check Sheehan.eightCut_short_shore_headline
 #check Sheehan.EightCutParity.eightCutParityModel_isEmpty
@@ -32,16 +42,16 @@ import Mathproofs.Combinatorics.SheehanFixtureConnectivity
 #check SheehanBothFixedMatchings.fixture_fourVertexConnected
 ```
 
-The [dossier](../../research/reports/2026-11-29-sheehan-three-cut/) reports a support-free census through order twelve. Lean now covers this full range without assuming any orbit count. A lift for arbitrary quartic skeletons, and the full graph interpretation of the fixed-matching enumeration are outside the formalization. The unrestricted eight-cut case and Sheehan's conjecture remain open.
+The [dossier](../../research/reports/2026-11-29-sheehan-three-cut/) reports a support-free census through order twelve. Lean now covers this full range without assuming any orbit count. A lift for arbitrary quartic skeletons and the full graph interpretation of the fixed-matching enumeration are outside the formalization. The general case of larger cuts and Sheehan's conjecture remain open.
 
 ## Reproducing the paper
 
-In this directory, run `pdflatex -no-shell-escape -halt-on-error -interaction=nonstopmode paper.tex` three times. The [receipt](../../VERIFY-149.md) records the image, timestamp settings, and Lean commands. The PDF has twelve pages.
+In this directory, run `pdflatex -no-shell-escape -halt-on-error -interaction=nonstopmode paper.tex` three times. The [receipt](../../VERIFY-149.md) records the image, timestamp settings, and Lean commands. The PDF has 13 pages.
 
 | Artifact | SHA-256 |
 |---|---|
-| `paper.tex` | `fd5431f3189c41a4d7eaf9fc1873ad9a1bd169703bc41e18f72660faca2bd2fd` |
-| `paper.pdf` | `7786ace4c213e644203e169208af47f9f2a130bfc651cd4473891569f6937bc4` |
+| `paper.tex` | `3820ae71232f9e73e6e53ef1c29bd49ae4572c73675087496ae23a88cec7c33e` |
+| `paper.pdf` | `3f10d64869eec70fc5bfe9c9896f390c28804e7d40b817dbf8d32b9e12d67010` |
 
 ## Citation
 
