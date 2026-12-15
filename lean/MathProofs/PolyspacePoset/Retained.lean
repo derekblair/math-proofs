@@ -14,7 +14,7 @@ theorem Fits.bits {t : MatrixFile n (Point p)} (h : Fits t) : fileBits t ≤ boa
   rw [storage _ h.2]
   exact Nat.mul_le_mul_right _ (h.1.trans (Nat.le_succ _))
 
-theorem returned {xs q a : List (Point p)} {Q A : Finset (Point p)}
+theorem returned [PartialOrder (Point p)] [DecidableLT (Point p)] {xs q a : List (Point p)} {Q A : Finset (Point p)}
     (hn : xs.Nodup) (k : ℕ) (hq : Enumerates q Q) (ha : Enumerates a A)
     (size : Q.card + A.card ≤ n) :
     Fits (descend n (labels p) xs k q a).out := by

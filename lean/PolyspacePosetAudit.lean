@@ -1,6 +1,6 @@
 import MathProofs.PolyspacePoset.Headline
 import MathProofs.PolyspacePoset.Alternatives
-import MathProofs.PolyspacePoset.BitResults
+import MathProofs.PolyspacePoset.FlatExecution
 
 /-! Trust audit for the count and jump algorithms, including private and generated
 declarations. Run separately against the newly built modules. -/
@@ -31,7 +31,7 @@ open Lean
         used := used.insert a
   IO.println s!"{seen.size} modules, {entries} stored entries, {checked} declarations, {theorems} theorem entries"
   IO.println s!"Axiom union {used.toList.mergeSort (fun a b => a.toString < b.toString)}"
-  unless seen.size == 130 && theorems ≥ 860 do throwError "incomplete audit"
+  unless seen.size == 159 && theorems ≥ 1038 do throwError "incomplete audit"
 
 #print axioms PolyspacePoset.midpoint_bijection
 #print axioms PolyspacePoset.tails_card
@@ -166,3 +166,33 @@ open Lean
 #print axioms PolyspacePoset.Volume.word_route_value
 #print axioms PolyspacePoset.Volume.bounded_count
 #print axioms PolyspacePoset.Volume.bounded_numbered
+#print axioms PolyspacePoset.Store.board_slots
+#print axioms PolyspacePoset.Store.update_slots
+#print axioms PolyspacePoset.Store.search_rows
+#print axioms PolyspacePoset.Store.file_written
+#print axioms PolyspacePoset.Store.board_lookup
+#print axioms PolyspacePoset.Store.packed_answer
+#print axioms PolyspacePoset.Store.choose_ok
+#print axioms PolyspacePoset.Store.layers_ok
+#print axioms PolyspacePoset.Store.join_code
+#print axioms PolyspacePoset.Store.refresh_ok
+#print axioms PolyspacePoset.Store.merge_slots
+#print axioms PolyspacePoset.Store.singleton_code
+#print axioms PolyspacePoset.Store.before_code
+#print axioms PolyspacePoset.Store.fork_ok
+#print axioms PolyspacePoset.Store.enumerate_ok
+#print axioms PolyspacePoset.Store.try_ok
+#print axioms PolyspacePoset.Store.descent_code
+#print axioms PolyspacePoset.Store.descent_poly
+#print axioms PolyspacePoset.Store.scratch_poly
+#print axioms PolyspacePoset.Store.end_ok
+#print axioms PolyspacePoset.Store.meet_ok
+#print axioms PolyspacePoset.Store.pass_ok
+#print axioms PolyspacePoset.Store.histogram_ok
+#print axioms PolyspacePoset.Store.program_ok
+#print axioms PolyspacePoset.Store.bit_execution
+#print axioms PolyspacePoset.Store.matrix_execution
+#print axioms PolyspacePoset.Store.loaded_execution
+#print axioms PolyspacePoset.Store.assembled_run
+#print axioms PolyspacePoset.Store.finite_steps
+#print axioms PolyspacePoset.Store.tape_execution

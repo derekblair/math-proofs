@@ -55,24 +55,24 @@ def updateFee (n t u v : ℕ) :=
 
 def updateSpace (n s : ℕ) := boardBits n+(boardBits n+boardBits n+s)
 
-theorem update_code {x y z : Code} {left right acc out : Table p} {s t u v : ℕ}
+theorem update_slots {x y z : Code} {left right acc out : Table p} {s t u v : ℕ}
     (g : Layout n q l a cap) (sel : Active m l L) (ha : Saved Q q a acc m)
     (hl : Serial.Fits left) (hr : Serial.Fits right) (ho : Serial.Fits out)
     (room : a+updateSpace n s ≤ cap)
     (first : Returns m (a+boardBits n+(boardBits n+boardBits n)) (image left) t s (run x m))
     (second : ∀ r, Agree (a+boardBits n) m r →
       Returns r (a+boardBits n+(boardBits n+boardBits n)) (image right) u s (run y r))
-    (merge : ∀ r, Agree (a+boardBits n) m r → readBoard p r a = acc →
-      readBoard p r (a+boardBits n) = left → readBoard p r (a+boardBits n+boardBits n) = right →
+    (merge : ∀ r, Agree (a+boardBits n) m r → Holds r a (image acc) →
+      Holds r (a+boardBits n) (image left) → Holds r (a+boardBits n+boardBits n) (image right) →
       Returns r (a+boardBits n+(boardBits n+boardBits n)) (image out) v s (run z r)) :
     let r := run (updateCode n a x y z) m
     Active r.mem l L ∧ Saved Q q a out r.mem ∧ r.ticks ≤ updateFee n t u v ∧ r.top ≤ cap := by
   let w := boardBits n
   let b := a+w
   let r := run (siblings x y b w w) m
-  obtain ⟨e,hx,hy,ticks,top⟩ := board_children hl hr first second
+  obtain ⟨e,hx,hy,ticks,top⟩ := board_slots hl hr first second
   obtain ⟨mat,core,fit,h⟩ := ha
-  have old := read_image fit (h.agree e (by rw [image_size fit]))
+  have old := h.agree e (by rw [image_size fit])
   have k := merge r.mem e old hx hy
   obtain ⟨o,keep,f,d⟩ := k.call_spec (slot := a) (by rw [image_size ho]; omega)
   rw [image_size ho] at o keep f d
@@ -92,6 +92,22 @@ theorem update_code {x y z : Code} {left right acc out : Table p} {s t u v : ℕ
     exact sel y
   unfold updateSpace at room
   exact ⟨mask,saved,Nat.add_le_add ticks f,max_le (top.trans (by omega)) (d.trans (by omega))⟩
+
+theorem update_code {x y z : Code} {left right acc out : Table p} {s t u v : ℕ}
+    (g : Layout n q l a cap) (sel : Active m l L) (ha : Saved Q q a acc m)
+    (hl : Serial.Fits left) (hr : Serial.Fits right) (ho : Serial.Fits out)
+    (room : a+updateSpace n s ≤ cap)
+    (first : Returns m (a+boardBits n+(boardBits n+boardBits n)) (image left) t s (run x m))
+    (second : ∀ r, Agree (a+boardBits n) m r →
+      Returns r (a+boardBits n+(boardBits n+boardBits n)) (image right) u s (run y r))
+    (merge : ∀ r, Agree (a+boardBits n) m r → readBoard p r a = acc →
+      readBoard p r (a+boardBits n) = left → readBoard p r (a+boardBits n+boardBits n) = right →
+      Returns r (a+boardBits n+(boardBits n+boardBits n)) (image out) v s (run z r)) :
+    let r := run (updateCode n a x y z) m
+    Active r.mem l L ∧ Saved Q q a out r.mem ∧ r.ticks ≤ updateFee n t u v ∧ r.top ≤ cap := by
+  apply update_slots g sel ha hl hr ho room first second
+  intro r h i j k
+  exact merge r h (read_image ha.2.2.1 i) (read_image hl j) (read_image hr k)
 
 /-- Only successful candidates need an update implementation. The
 frame, candidate test and loop, including all rejections, are fixed. -/

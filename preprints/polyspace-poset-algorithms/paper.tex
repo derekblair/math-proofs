@@ -362,13 +362,13 @@ logarithmic depth and no exponential table. This completes the proof.
 
 \subhead{Scope}
 Lean proves both counts and the attained minimum on numbered orders.
-The volume proof assigns a distinct residual label to each endpoint
-occurrence. Each new core label must be last among $|S|+c(S)$ labels.
-Swapping the two residual labels cancels the forbidden orders.
-Lean uses $D=n!$ and fixed-width residues for the signed stream.
-It verifies bit programs for subset scans, transfers and readout.
-The full resource bounds use indexed charges and stream frames.
-A complete simulation by bit operations remains open.
+The volume proof distinguishes residual endpoint occurrences and cancels
+forbidden orders by swapping paired labels. Its signed stream uses
+$D=n!$ and fixed-width residues. For jumps, one program per size reads
+the order matrix and returns both answers in $\ostar(2.4889^n)$
+instructions on polynomially many data bits. This excludes generation,
+storage and lookup of the expanded instruction list. Uniform bit costs
+and the faster counting program's full storage simulation remain open.
 
 \vfill\noindent{\smallrm [1] R. P. Stanley, {\fontsize{10}{11}\itshape Two poset polytopes},
 Discrete Comput. Geom. 1 (1986), 9--23, Corollary 4.2.}\par

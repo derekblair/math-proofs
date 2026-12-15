@@ -107,13 +107,13 @@ theorem split_holds {xs ys : List Bool} (h : Holds m b (xs++ys)) :
 
 /-- After two computations at the same scratch base, every address
 below b retains its value. Each saved board can be decoded separately. -/
-theorem board_children {x y : Code} (hl : Serial.Fits l) (hr : Serial.Fits r)
+theorem board_slots {x y : Code} (hl : Serial.Fits l) (hr : Serial.Fits r)
     (a : Returns m (b+(boardBits n+boardBits n)) (image l) t s (run x m))
     (c : ∀ z, Agree b m z →
       Returns z (b+(boardBits n+boardBits n)) (image r) u v (run y z)) :
     let w := boardBits n
     let z := run (siblings x y b w w) m
-    Agree b m z.mem ∧ readBoard p z.mem b = l ∧ readBoard p z.mem (b+w) = r ∧
+    Agree b m z.mem ∧ Holds z.mem b (image l) ∧ Holds z.mem (b+w) (image r) ∧
     z.ticks ≤ t+w+(u+w) ∧ z.top ≤ b+(w+w+max s v) := by
   have g := sibling_returns (xs := image l) (ys := image r) (p := x) (q := y)
     (m := m) (b := b) (t := t) (s := s) (u := u) (v := v)
@@ -122,6 +122,17 @@ theorem board_children {x y : Code} (hl : Serial.Fits l) (hr : Serial.Fits r)
   rw [image_size hl,image_size hr] at g
   obtain ⟨i,j⟩ := split_holds g.out
   rw [image_size hl] at j
-  exact ⟨g.pre,read_image hl i,read_image hr j,g.steps,g.extent⟩
+  exact ⟨g.pre,i,j,g.steps,g.extent⟩
+
+theorem board_children {x y : Code} (hl : Serial.Fits l) (hr : Serial.Fits r)
+    (a : Returns m (b+(boardBits n+boardBits n)) (image l) t s (run x m))
+    (c : ∀ z, Agree b m z →
+      Returns z (b+(boardBits n+boardBits n)) (image r) u v (run y z)) :
+    let w := boardBits n
+    let z := run (siblings x y b w w) m
+    Agree b m z.mem ∧ readBoard p z.mem b = l ∧ readBoard p z.mem (b+w) = r ∧
+    z.ticks ≤ t+w+(u+w) ∧ z.top ≤ b+(w+w+max s v) := by
+  obtain ⟨u,v,w,t,s⟩ := board_slots hl hr a c
+  exact ⟨u,read_image hl v,read_image hr w,t,s⟩
 
 end PolyspacePoset.Store
