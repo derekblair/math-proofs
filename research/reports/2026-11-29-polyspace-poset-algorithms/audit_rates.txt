@@ -1,0 +1,8 @@
+directed witnesses 64/315 64/315 16/45 16/45 16/45 16/45 124/315 124/315
+minimum inclusion probabilities 1/5 1/6 4/29 1/7
+M PASS   cross-product bits 89487 89487 floor(10^9 * slack/RHS) 37676741
+x PASS   cross-product bits 102238 102238 floor(10^9 * slack/RHS) 423223987
+y PASS   cross-product bits 217625 217723 floor(10^9 * slack/RHS) 999999999
+s PASS   cross-product bits 107141 107142 floor(10^9 * slack/RHS) 540600711
+n PASS   cross-product bits 317270 317270 floor(10^9 * slack/RHS) 41853580
+earlier rates and comparison brackets PASS
