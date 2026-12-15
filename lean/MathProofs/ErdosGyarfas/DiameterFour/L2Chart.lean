@@ -1656,4 +1656,3 @@ theorem l2_dist_three_rim {V : Type u} [Fintype V] {G : SimpleGraph V} [Decidabl
     lq (mem_l2parents_iff.mpr ⟨hlq1, hlq2⟩) hm1 hm2, hqw⟩
 
 end MathProofs.ErdosGyarfas.DiameterFour.L2Chart
-
