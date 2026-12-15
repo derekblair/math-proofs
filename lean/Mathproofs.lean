@@ -119,11 +119,17 @@ import MathProofs.C4Input.Main
 -- Projective cubic maps with at most nine vertices outside triangular faces (PR #169).
 import MathProofs.ProjectiveNine
 
--- Local degree spread in a smallest directed-triangle counterexample (PR #175).
-import MathProofs.CHLocal.Main
+-- One-chord counterexamples to the even-cycle strong-clique bound (PR #171).
+import MathProofs.EvenCycleStrongClique.Main
 
 -- Hamilton-cycle switching and Sheehan cut/obstruction modules (PR #149)
 import Mathproofs.Combinatorics.SheehanOddGuardModule
 import Mathproofs.Combinatorics.SheehanBothFixedMatchings
 import Mathproofs.Combinatorics.SheehanFixtureConnectivity
 import MathProofs.Sheehan
+
+-- Exact ordinary and induced copies near unknown neighborhood prototypes (PR #173).
+import MathProofs.PrototypeMotifs
+
+-- Local degree spread in a smallest directed-triangle counterexample (PR #175).
+import MathProofs.CHLocal.Main
