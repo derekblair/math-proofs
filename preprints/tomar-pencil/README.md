@@ -2,10 +2,10 @@
 
 [Paper](paper.pdf) · [TeX](paper.tex) · [Lean](../../lean/MathProofs/TomarPencil/) · [Verification report](../../VERIFY-165.md)
 
-The paper gives a computer-assisted exclusion of the zero-block-free case. An independent computation uses disjoint pairs of secants and exact covers on singleton radials. For a full block it uses [Tomar's Theorem A](https://hexagonmath.org/pdf/2611.00389v1) to exclude the resulting third subplane through a line. The overall Lean status is **partial**. Pages 6–17 and 19 explain the Lean reductions. Pages 18–20 treat a concrete design and every choice of its distinguished column. The [Lean map](../../lean/docs/tomar-pencil.md) gives the theorem names and statements.
+The paper gives a computer-assisted exclusion of the zero-block-free case. An independent computation uses disjoint pairs of secants and exact covers on singleton radials. For a full block it uses [Tomar's Theorem A](https://hexagonmath.org/pdf/2611.00389v1) to exclude the resulting third subplane through a line. The overall Lean status is **partial**. Pages 6–17, 19, 21–22 and 25 explain the Lean reductions. Pages 18–20 treat a concrete design and every choice of its distinguished column. The [Lean map](../../lean/docs/tomar-pencil.md) gives the theorem names and statements.
 
 * The kernel checks that 188 deficit patterns suffice and that reordering the packet columns reduces them to 34 types. Excluding repeated unbalanced labels across distinct triples leaves 19. Charge bounds eliminate eleven types and forced links eliminate four more. For each of the four remaining types Lean covers each packet by lists of 102, 432 or 414 layouts. The chart assignment transports all four directions at once. `label_census` supplies the simultaneous labeling and single-row matches for every sieved board. The projection and compatibility proofs then give `Pencil.concentrated`, Theorem 1.
-* Three closed planes on one line force a fourth and a transversal design with 81 rows and five columns. Lean constructs an extension by 117 spreads. For a pencil the array must also have three simultaneous TD(4,3) subarrays sharing a triple in one column and disjoint in the other three affine columns. For each of the 108 spreads off the axis, six transversal rows determine all ten blocks. Lean reduces nonextension to rejection of an exact-cover search on the remaining block pairs. In the three columns away from the shared triple the array splits into nine Latin squares of side three. A residue test rejects misaligned marked triples if two are lines, and the actual pencil forces all twelve triples onto a common direction. The matching and cyclic count tests restrict the candidates. Exactly nine spreads through the common marked block must cover every internal target of the six off-diagonal squares. The remaining hypothesis `PackingCases` requires rejection of the 99-spread search after fixing such a family, on inputs also passing the divisibility test. The corollary is conditional in Lean.
+* Three closed planes on one line force a fourth and a transversal design with 81 rows and five columns. Lean constructs an extension by 117 spreads. For a pencil the array must also have three simultaneous TD(4,3) subarrays sharing a triple in one column and disjoint in the other three affine columns. For each of the 108 spreads off the axis, six transversal rows determine all ten blocks. Lean reduces nonextension to rejection of an exact-cover search on the remaining block pairs. In the three columns away from the shared triple the array splits into nine Latin squares of side three. A residue test rejects misaligned marked triples if two are lines, and the actual pencil forces all twelve triples onto a common direction. The matching and cyclic count tests restrict the candidates. Exactly nine spreads through the common marked block must cover every internal target of the six off-diagonal squares. The hypothesis `PackingCases` asks for rejection of the remaining 99-spread search. Lean reduces this to `CliqueCases` on two possible frequency patterns, with divisibility tests on both the full and residual target sets. A clique here chooses compatible nine-spread families at all twelve blocks of a given direction. The corollary is conditional in Lean.
 
 The independent computation below uses the orbit enumeration on page 5. The deficit classification gives a separate way to organize a formal census.
 
@@ -67,6 +67,25 @@ python3 -B preprints/tomar-pencil/verification/affine_family.py
 ```
 
 The first missing pair involves two affine blocks in 51,840 partitions, an affine block and a row in 11,664, and two rows in 144. The remaining 18 partitions each have a nine-row divisibility witness. This proves Proposition 2 by computation for the four fixed columns and directions on page 18. Extending the conclusion to arbitrary parallel inputs remains open here.
+
+## Mixed frequency pattern
+
+[Proposition 4](paper.pdf#page=22) uses a standard-library enumeration that is independent of the formal reduction. Run the checker from the repository root with Python 3.10 or newer.
+
+```sh
+python3 -B preprints/tomar-pencil/verification/mixed.py
+```
+
+The program normalizes each of the nine shared triples by equality pattern. Eighteen grids pass the agreement rules on representatives. It generates their companions, applies the diagonal conditions, tests the six lines on each side against the twelve Latin functions and tries the remaining nine pairs of offsets. The counts across all offsets of the fifth-symbol labels are
+
+| Coefficients in the reverse order | Diagonal tests | Line tests | One more spread |
+|---|---:|---:|---:|
+| 1, 1 | 360 | 0 | 0 |
+| 1, −1 | 144 | 0 | 0 |
+| −1, 1 | 0 | 0 | 0 |
+| −1, −1 | 24 | 6 | 0 |
+
+Lean proves the frequency dichotomy and the exact graph criterion. The mixed enumeration remains outside Lean. The general uniform case is still open here.
 
 ## Reproduce the PDF
 

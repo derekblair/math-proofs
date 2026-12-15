@@ -77,6 +77,10 @@ For a table of width `w`, the row flag for index `j` occupies bit `4*j`. Its six
 | Rotation, CyclicTargets | `Selection.balance` counts side labels. `double_turn` forces two rows in each cyclic rotation. `balanced_targets` equates the three internal ordered target counts. |
 | PairDivisibility | `ExactCover.divisible` tests divisibility of candidate contributions to a set of objects. `TD.Skeleton.reject_nine` uses 72 ordered targets and contributions of zero or 30. |
 | ResidualCover, CommonBlock | `unpack` extracts a family of spreads with disjoint pair sets. `at_most_nine` and `at_least_nine` count those on the common block. `packing` uses `afterNine_nonempty` to retain a search of depth 99 after fixing those nine. |
+| SymbolRows, SquareFibers, SlotDegrees | `turn_freq` fixes symbol frequencies on a cyclic orbit. `common_freq` and `extra_freq` sum the two orders. `nine` and the side frequency lemmas count an off-diagonal square. |
+| RowOverlap, OrbitBounds | `target_iff` characterizes targets on transversal rows by zero column agreements. `overlap` computes the internal degree. `double_hits` and `doubles_card` constrain the fifth column across rotations. |
+| SymbolPattern, CommonTriples, SplitTypes, SlotStructure | `patterns` separates the two branches. `uniformArray` constructs the extra subarray and `uniform_lines` applies regularity. `uniform_empty` and `mixed_six` count the ordered targets. `classify` applies the same alternative in all six squares. |
+| BundleGraph, TargetCount, CliqueCover | `twelve` counts anchors. `clique_of_success` extends the fixed vertex from any residual success. `targets_card` gives 9,720. `Clique.covers` and `afterNine_iff` prove the converse for any pivot policy. |
 
 `NoExtension P L` says that none of the designs admits this extension. Nonexistence is open here. The actual-plane argument cites [Tomar, Theorem A and Section 7](https://hexagonmath.org/pdf/2611.00389v1). The classification and the SAT exclusions in that paper are external.
 
@@ -90,12 +94,20 @@ theorem complete : Complete A
 theorem Pencil.concentrated (D : Pencil A) : D.Concentrated
 ```
 
-The original `exclude_pencil` takes `Complete A` and `A.LineCap`. Applying it to `complete` leaves the line bound in `exclude_of_cap`. Applying `exclude_of_labels` to `label_census` leaves `ParallelCases P L` in `exclude_of_parallel`. Only the latter restriction is needed for the pencil. The most specific corollary is
+The original `exclude_pencil` takes `Complete A` and `A.LineCap`. Applying it to `complete` leaves the line bound in `exclude_of_cap`. Applying `exclude_of_labels` to `label_census` leaves `ParallelCases P L` in `exclude_of_parallel`. Only the latter restriction is needed for the pencil. The following corollaries give successively more restricted tests.
 
 ```lean
 theorem exclude_of_packing (h : PackingCases P L) : IsEmpty (Pencil A)
+theorem exclude_of_classified (h : ClassifiedCases P L) : IsEmpty (Pencil A)
+theorem exclude_of_cliques (h : CliqueCases P L) : IsEmpty (Pencil A)
 ```
 
-The remaining `PackingCases` statement is in [CommonBlock.lean](../MathProofs/TomarPencil/CommonBlock.lean). It quantifies over regular skeletons with the three subarrays, the nine Latin squares, a common direction for the twelve triples, matching and equal-count tests in all cyclic orders, and divisibility on the full target set. For every admissible family of nine candidates through the marked block, remove **all** their ordered pairs. The required conclusion is that some pivot rule makes the exact-cover search of depth 99 on these remaining targets empty. `parallel_of_packing` proves this suffices. No rejection for all these inputs is known here.
+The `PackingCases` statement is in [CommonBlock.lean](../MathProofs/TomarPencil/CommonBlock.lean). It quantifies over regular skeletons with the three subarrays, the nine Latin squares, a common direction for the twelve triples, matching and equal-count tests in all cyclic orders, and divisibility on the full target set. For every admissible family of nine candidates through the marked block, remove **all** their ordered pairs. The required conclusion is that some pivot rule makes the exact-cover search of depth 99 on these remaining targets empty. `parallel_of_packing` proves this suffices. No rejection for all these inputs is known here.
 
 A skeleton retains the block design, axis and distinguished column. The nine fixed spreads consume their pairs first. For every six-row subset the candidate generator adds the eligible nontransversal blocks, checks size ten and requires that all pairs are targets. Selecting a spread removes both orders of all its pairs, so a later spread cannot repeat a pair. Pages 18–19 illustrate a design satisfying the nine-spread condition that fails the divisibility test. Page 20 excludes all 63,666 choices of the distinguished column for this particular affine family. These enumerations are independent of Lean.
+
+[ClassifiedCases](../MathProofs/TomarPencil/SlotStructure.lean) requires this rejection only on inputs with a proved classification. Every selection has one of two patterns throughout both orders and all cyclic rotations. In the uniform case each square is a further subarray aligned with the same direction. In the mixed case each square has exactly three internal target pairs, counted in both orders. Page 21 and the beginning of page 22 give the counting proof.
+
+[CliqueCases](../MathProofs/TomarPencil/BundleGraph.lean) further restricts to families passing the divisibility test on the residual targets. Choose the twelve affine blocks through the given direction point, three per affine column. A vertex at one of them consists of nine compatible candidates through that block covering every target incident with it. Two vertices at distinct blocks are compatible when they have no ordered pairs in common anywhere. The condition forbids a clique containing the prescribed vertex and one vertex at each other block. [afterNine_iff](../MathProofs/TomarPencil/CliqueCover.lean) proves this criterion exact for each fixed vertex. Page 25 gives both directions. The theorems `cliques_iff_parallel` and `cliques_iff_packing` identify this global test with the two original spread hypotheses.
+
+The exclusion of a mixed packing on pages 22–24 uses [mixed.py](../../preprints/tomar-pencil/verification/mixed.py) outside Lean. The uniform case includes choices of the first four columns and directions beyond those handled on page 20. Both cases remain in the Lean hypothesis. No line bound or unconditional pencil exclusion has been derived.

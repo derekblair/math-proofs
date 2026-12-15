@@ -265,7 +265,7 @@ mask of each actual cover, and the kernel rejects all 322 supplied tables.
 The formal grid census on pages 6, 7, 10--12 and 14--15 connects every
 sieved board to the tables. This proves Theorem 1. The corollary remains
 conditional in Lean. Its remaining spread problem is described on pages
-8, 9, 13 and 16--17.
+8, 9, 13, 16--17 and 21--25.
 
 \sub{Reference}
 [1] T.~S.~Tomar, {\it Subplanes of order 3 and maximal arcs in projective
@@ -1037,4 +1037,212 @@ parallel problem. The argument does not show that the first four
 columns and directions of every surviving design have the form on
 page 18. The finite enumeration here is outside Lean.
 \tagline{The general rejection problem on page 17 remains open in the formal proof.}
+\section{21}{Two possible frequency patterns}
+In one off-diagonal square $Q$ let $u(x)$ count occurrences of $x$ in
+the common column and $e(y)$ those of $y$ in the fifth column $E$.
+We use the six $x$ outside $U_0$ and all nine $y$. Each frequency
+is unchanged on cyclic rotation. Indeed, apply the identity on page 17
+to all rows containing the given symbol. Each side triple contributes
+three hits by orthogonality. For the reverse order $Q'=(I,H,J)$
+write $u',e'$. Counting the rows with first side label $I$ gives
+$$u(x)+u'(x)=3,\qquad e(y)+e'(y)=2.$$
+In the second count one of the three rows lies on the diagonal.
+
+\sub{Proposition 3}
+If every internal target graph is a matching, the six squares are all
+of one of the following two types.
+\begin{itemize}
+\item Uniform. Three common symbols occur three times each. All fifth
+symbols occur once. The graph is empty.
+\item Mixed. Three common symbols occur twice and three occur once.
+Three fifth symbols occur twice, three once and three never. The
+graph has three edges.
+\end{itemize}
+To prove this, take a row with symbols $x,y$ and internal target
+degree $d$. Its five entries have $u(x)+e(y)+9$ occurrences in the
+square, including five in the row itself. Every other row contributes
+once unless the pair is a target, when it contributes zero. Thus
+$$u(x)+e(y)+d=4,\qquad 0\leq d\leq1.$$
+If $e(y)=2$, the three rotations give six occurrences and these
+meet the six available common symbols once each. Hence if some
+$u(x)=0$, all $e$ are one by their sum, and so are all $e'$.
+No frequency $u$ or $u'$ can then be one by the degree formula.
+This proves the uniform alternative, also if a zero occurs in $u'$.
+
+Otherwise the six $u$ are ones and twos summing to nine. Fix a
+singleton $x$. Its three occurrences across the rotations use three
+different double fifth symbols by the formula. Every double must
+meet $x$, so these are exactly the doubles. Apply this to the reverse
+order to count the zeros. Finally the sum of degrees is
+$36-\sum u^2-\sum e^2$, giving zero or six as claimed.
+\tagline{The proof uses only orthogonality, the three given subarrays and the matching condition.}
+
+\section{22}{The three classes of a mixed square}
+\sub{The uniform branch}
+In a uniform square each of the first four columns uses three symbols
+three times each. Each pair of columns therefore exhibits all nine
+symbol pairs once. Along with the fifth column this is a subarray of
+the kind on page 13. Two of its side triples are already lines in
+direction $O$. Regularity forces the common triple to be a line in
+that direction too. The reverse order uses the complementary triple
+outside $U_0$. Thus the original three diagonal squares extend to
+nine subarrays, all with the same direction. This argument and
+Proposition 3 are formalized in Lean.
+
+\sub{Proposition 4 (computer-assisted)}
+A mixed design cannot have the nine spreads required on page 17.
+The rest of the paper proves this by a separate finite calculation.
+
+Number the three side positions and the labels over the field of
+three elements. Write $A_k$ for the square with label $k+j$ at
+position $j$, and $B_l$ for the square with label $l-j$ there.
+The three side entries within any square form a Latin square of order
+three. They split the rows into three classes of three, with no side
+agreement inside a class and one agreement between any two rows from
+different classes. Indeed, after renaming symbols the entries are
+$(a,b,a+b)$, and the classes have constant $a-b$. The same description
+applies on the diagonal, where the classes are the common symbols.
+
+In an $A$ square call the common doubles $x$ and the singletons $y$.
+Write $e$ for double fifth symbols, $c$ for singletons and $f$ for
+absent symbols. In $B$ the roles of $x,y$ and of $e,f$ interchange.
+Within a class of three at most one pair is a target. The other pairs
+must share a common or fifth symbol. A repeated symbol cannot occur
+in different classes, since this would give two agreements. With
+multiplicities at most two there is just one possible arrangement
+up to order,
+$$ H=(x,e),\qquad L=(x,c),\qquad R=(y,e). $$
+Indeed two repeated pairs sharing a row must repeat different columns.
+A third repetition is impossible. The remaining entries of $L,R$
+are singletons. In each square each kind of symbol indexes the three
+classes bijectively. The targets are exactly the pairs $L,R$.
+\tagline{We use $H,L,R$ as row names from here on. Each class has one of each.}
+
+\section{23}{Coupling the six squares}
+The nine spreads partition the 54 rows outside the diagonal by page 17.
+Three spreads pair $L,R$ in every $A_k$, one class per square, and
+three do the same in every $B_l$. These are disjoint families by the
+six-row limit. The last three spreads use one $H$ per square, since
+two in a square would form an internal target.
+
+\sub{Labeling the classes}
+In $A_k$ the symbols $e,c$ are functions of $x,k$ and $y$ is a
+function of $e,k$. Each function is Latin by the class bijections
+and pair uniqueness across squares. Every Latin function of order
+three is affine with two nonzero coefficients. This follows by
+permuting the inputs and output to reduce its first row and column
+to $0,1,2$, which forces the remaining entries. Every permutation
+of three elements is affine.
+
+Name the $x,e$ so that $e=x+k$. In a spread of pairs the $x$ are
+distinct across $k$ and so are the $e$. Thus $x=k+i$ for some $i$,
+since slope $-1$ would repeat $e$. The $c$ must also be distinct,
+so the coefficients of $x,k$ in $c$ are equal. The coefficients of
+$e,k$ in $y$ must be opposite since $e=-k+i$. Hence $c$ depends
+only on $e$ and $y$ only on $x$, both by permutations. Name $c$
+by $e$ and $y$ by $x$. The same argument in $B$ makes its paired
+$x$ a fixed permutation of its $y$, and $c$ a permutation of $f$.
+
+\sub{One coordinate shared by each pair of squares}
+The squares $A_k,B_l$ share the side triple at $j=k-l$, with label
+$-k-l$. For a given $x$, its two occurrences in $A_k$ and one
+in $B_l$ exhaust this triple by orthogonality. The missing value
+after $H,L$ is the value of $R$ in the same class. Thus the $R$ in
+the class of $x$ in $A_k$ agrees there with the $R$ carrying $x$
+in $B_l$. Applying this also to $y$ shows that the class permutations
+are inverse. Indeed composing them preserves the $R$ value in $A_k$
+at each position as $l$ varies. The three $R$ vectors are distinct.
+So use the same index $x$ in both squares. Name $f$ by its paired
+$c$. In $B_l$ we have $c=sx+t(l+z)$ with $s,t$ nonzero.
+\tagline{The subscripts $k,l$ now specify one side and one of its three marked triples.}
+
+\section{24}{Finite check of the mixed case}
+At $(k,l)$ record the three shared $R$ values in class order. Rename
+the symbols of this triple independently. The five equality patterns
+are represented by $000,012,011,101,110$. For fixed $k$ each pair
+of classes must agree in one position as $l$ varies, and likewise for
+fixed $l$. Trying these patterns gives 18 grids.
+
+\sub{Recovering the other entries}
+In each square choose the $L$ values independently from the two
+alternatives to $R$ in their class. For $L,L$ and $L,R$ require one
+agreement across different classes and none between $L,R$ in the same
+class. Index the $L$ values by $c$ using page 23. At $(k,l)$ write
+$a_c,b_c$ for these entries from $A_k,B_l$ respectively.
+
+In the diagonal square of label $-k-l$, the row of fifth symbol $e$
+indexed by $c$ has value $a_c$ here. Indeed its other two occurrences
+on this triple are $H,R$ in $A_k$. Likewise the row of fifth symbol
+$f$ indexed by $c$ has value $b_c$. The diagonal row with fifth
+symbol $c$ itself avoids both values since they occur with $c$ in
+the two off-diagonal squares. They are distinct for the same reason.
+Thus these three diagonal rows share no side in pairs and form a
+class. Check the same agreement rules for $a,b$ along each diagonal.
+
+\sub{Testing the nine spreads}
+The $H$ value is the third symbol after $L,R$. For an $A$ spread of
+pairs, the three $H$ values at a fixed side, one from each $k$ with
+$x=k+i$, are exactly the omitted triple. For $B$ take $x=stl+i$
+by distinctness of $x,c$. Use all three $i$ in each order. These
+six lines must be distinct to avoid repeating a pair with $m$.
+The nine lines transverse to the marked triples form a Latin square,
+since any two points from different triples have a unique join.
+Test the six lines against all twelve affine Latin functions.
+Finally try all nine pairs of offsets for one spread of $H$ rows.
+Distinct $x,e$ in $A$ and $y,f$ in $B$ force the same slope choices
+as above. The two selected $H$ values must differ at every $(k,l)$.
+$$
+\vcenter{\halign{#\hfil\qquad&\hfil#\qquad&\hfil#\qquad&\hfil#\cr
+$(s,t)$&Diagonal tests&Line tests&One more spread\cr
+$(1,1)$&360&0&0\cr
+$(1,-1)$&144&0&0\cr
+$(-1,1)$&0&0&0\cr
+$(-1,-1)$&24&6&0\cr}}
+$$
+The counts include all three $z$. This proves Proposition 4.
+\tagline{See {\code verification/mixed.py}. The general uniform case is still open here.}
+
+\section{25}{An exact graph test for the remaining search}
+Fix direction $O$. Its four columns contribute three blocks each in
+that direction. Call these twelve blocks anchors. A vertex at anchor
+$t$ is a family of nine candidates containing $t$ whose ordered pair
+sets are mutually disjoint and which together cover all targets
+$(l,t)$. Join vertices at different anchors when their sets of covered
+pairs are disjoint. In particular this tests pairs away from the anchors.
+
+\sub{Proposition 5}
+Prescribe a vertex at the marked block $m$. The search on page 17
+after fixing these nine candidates succeeds for any specified pivot
+rule if and only if this vertex belongs to a clique of size twelve.
+
+Indeed a success extends the prescribed family to a cover without
+reusing any pair. The count on page 17 applies to every anchor,
+using its own column in place of $U$. Restriction to each anchor
+therefore gives a vertex. At $m$ this is exactly the prescribed family,
+already of size nine. Distinct anchors share $O$, so no candidate can
+contain both. The twelve vertices are adjacent in pairs.
+
+\sub{Counting the targets}
+For the converse, each point of the design is on thirteen blocks,
+since they partition the other 39 points into triples. A block meets
+48 others, twelve at each of its four points. Thus the 130 blocks
+have $130\cdot81$ ordered disjoint pairs. Each fixed spread consists
+of the axis and nine rows of one fifth symbol. These rows are disjoint
+on the first four columns by orthogonality. Two fixed spreads have
+only the axis in common, so they remove $9\cdot90$ different pairs.
+There remain exactly 9,720 ordered targets.
+
+Every candidate covers 90 targets. The twelve vertices of a clique
+use $12\cdot9\cdot90=9,720$ different targets, hence all of them.
+After removing the prescribed vertex, 99 candidates partition the
+residual targets. At every pivot one can choose the member of this
+partition containing the requested pair and continue.
+
+\sub{Scope}
+The graph test is proved in Lean. It leaves the nonexistence of the
+specified clique to prove. In Lean both patterns on page 21 remain
+in that test. Proposition 4 removes the mixed pattern by a computation
+outside Lean. Proposition 2 handles a special uniform family, with
+no reduction of the general uniform case to that family.
+\tagline{A proof of the corollary without the cited line bound still needs the general exclusion.}
 \end{document}
