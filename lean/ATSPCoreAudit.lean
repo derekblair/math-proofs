@@ -43,6 +43,22 @@ import MathProofs.ATSPCore
 #check ATSPCore.Stream.eventual_room
 #check ATSPCore.Stream.fixed_room
 #check ATSPCore.Stream.reported_calls
+#check ATSPCore.clamp_walks
+#check ATSPCore.clamped_failure
+#check ATSPCore.clamped_nodes
+#check ATSPCore.Fallback.optimum
+#check ATSPCore.Fallback.calls
+#print ATSPCore.Answer
+#print ATSPCore.dispatch
+#check ATSPCore.dispatch_correct
+#check ATSPCore.factor_dispatch
+#print ATSPCore.recover
+#check ATSPCore.recover_spec
+#check ATSPCore.Hungarian.history_length
+#check ATSPCore.Hungarian.history_bound
+#print ATSPCore.Hungarian.scanBits
+#check ATSPCore.Hungarian.scan_bounds
+#check ATSPCore.Hungarian.edge_scans
 
 #print axioms ATSPCore.Stable.sum
 #print axioms ATSPCore.splice_stable
@@ -309,6 +325,36 @@ import MathProofs.ATSPCore
 #print axioms ATSPCore.Stream.call_rate
 #print axioms ATSPCore.Stream.reported_calls
 
+#print axioms ATSPCore.starts_sub
+#print axioms ATSPCore.starts_drop
+#print axioms ATSPCore.clamp_walks
+#print axioms ATSPCore.clamp_admits
+#print axioms ATSPCore.clamped_failure
+#print axioms ATSPCore.clamped_nodes
+
+#print axioms ATSPCore.Fallback.exits
+#print axioms ATSPCore.Fallback.from_tour
+#print axioms ATSPCore.Fallback.close
+#print axioms ATSPCore.Fallback.cost
+#print axioms ATSPCore.Fallback.path_iff
+#print axioms ATSPCore.Fallback.optimum
+
+#print axioms ATSPCore.Fallback.calls
+#print axioms ATSPCore.Answer.attained
+#print axioms ATSPCore.dispatch_correct
+#print axioms ATSPCore.factor_dispatch
+#print axioms ATSPCore.recover_spec
+
+#print axioms ATSPCore.Hungarian.scans_length
+#print axioms ATSPCore.Hungarian.history_length
+#print axioms ATSPCore.Hungarian.Within.mono
+#print axioms ATSPCore.Hungarian.scans_bound
+#print axioms ATSPCore.Hungarian.history_bound
+
+#print axioms ATSPCore.Hungarian.exp_bound
+#print axioms ATSPCore.Hungarian.scan_bounds
+#print axioms ATSPCore.Hungarian.edge_scans
+
 open Lean
 
 /-- Inspect all imported declarations of the library, including auxiliary names. -/
@@ -329,7 +375,7 @@ def auditATSPCore : CoreM Unit := do
           unless used.contains ax do used := ax :: used
         checked := checked + 1
       IO.println s!"{name} {data.constNames.size}"
-  if modules != 40 || checked == 0 then throwError "Unexpected scope {modules} / {checked}"
+  if modules != 45 || checked == 0 then throwError "Unexpected scope {modules} / {checked}"
   IO.println s!"MODULES={modules} DECLARATIONS={checked} THEOREMS={theorems}"
   IO.println s!"AXIOMS={used.length} {used} NONSTANDARD=0"
 
