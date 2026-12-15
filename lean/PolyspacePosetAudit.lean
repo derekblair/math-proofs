@@ -1,6 +1,6 @@
 import MathProofs.PolyspacePoset.Headline
 import MathProofs.PolyspacePoset.Alternatives
-import MathProofs.PolyspacePoset.Chosen
+import MathProofs.PolyspacePoset.BitResults
 
 /-! Trust audit for the count and jump algorithms, including private and generated
 declarations. Run separately against the newly built modules. -/
@@ -31,7 +31,7 @@ open Lean
         used := used.insert a
   IO.println s!"{seen.size} modules, {entries} stored entries, {checked} declarations, {theorems} theorem entries"
   IO.println s!"Axiom union {used.toList.mergeSort (fun a b => a.toString < b.toString)}"
-  unless seen.size == 103 && theorems ≥ 684 do throwError "incomplete audit"
+  unless seen.size == 130 && theorems ≥ 860 do throwError "incomplete audit"
 
 #print axioms PolyspacePoset.midpoint_bijection
 #print axioms PolyspacePoset.tails_card
@@ -133,3 +133,36 @@ open Lean
 #print axioms PolyspacePoset.Volume.selection_spec
 #print axioms PolyspacePoset.Volume.selected_run
 #print axioms PolyspacePoset.Volume.numbered_results
+#print axioms PolyspacePoset.Store.restrict_run
+#print axioms PolyspacePoset.Store.bounded_ok
+#print axioms PolyspacePoset.Store.transfer_spec
+#print axioms PolyspacePoset.Store.sibling_returns
+#print axioms PolyspacePoset.Store.board_children
+#print axioms PolyspacePoset.Store.Formula.emitted
+#print axioms PolyspacePoset.Store.early_ok
+#print axioms PolyspacePoset.Store.maxima_ok
+#print axioms PolyspacePoset.Store.cardinality
+#print axioms PolyspacePoset.Store.ideal_ok
+#print axioms PolyspacePoset.Store.cursor_ok
+#print axioms PolyspacePoset.Store.cursor_cost
+#print axioms PolyspacePoset.Store.word_add
+#print axioms PolyspacePoset.Store.load_input
+#print axioms PolyspacePoset.Store.read_numbered
+#print axioms PolyspacePoset.Volume.tape_ok
+#print axioms PolyspacePoset.Volume.generation
+#print axioms PolyspacePoset.Volume.finish_ok
+#print axioms PolyspacePoset.Volume.matching
+#print axioms PolyspacePoset.Volume.generated_run
+#print axioms PolyspacePoset.Store.sweep_code
+#print axioms PolyspacePoset.Store.update_code
+#print axioms PolyspacePoset.Store.board_sweep
+#print axioms PolyspacePoset.Store.word_mul
+#print axioms PolyspacePoset.Store.factorial_code
+#print axioms PolyspacePoset.Store.price_code
+#print axioms PolyspacePoset.Volume.weight_eval
+#print axioms PolyspacePoset.Volume.generated_weight
+#print axioms PolyspacePoset.Volume.word_paths
+#print axioms PolyspacePoset.Volume.word_stream
+#print axioms PolyspacePoset.Volume.word_route_value
+#print axioms PolyspacePoset.Volume.bounded_count
+#print axioms PolyspacePoset.Volume.bounded_numbered
