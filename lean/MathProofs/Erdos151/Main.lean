@@ -1,5 +1,5 @@
 import MathProofs.Erdos151.Transfer
-import MathProofs.Erdos151.RamseyCases
+import MathProofs.Erdos151.RamseyDensity
 
 /-!
 The H = 13 reduction with the 56- and 57-vertex transfers removed.
@@ -96,5 +96,25 @@ theorem bound_of_cases (G : SimpleGraph V) (hk : G.CliqueFree 4) (n : 63 ≤ Fin
     (h : H13 V) (tests : Cases41 30) :
     ∃ T : Finset V, T.card ≤ Fintype.card V - 13 ∧ Transversal G T :=
   bound_from_41 G hk n h fun _ _ => ramsey_41_of_cases ramsey_eight_counting tests _
+
+/-- Reduced tests with the certified residuals removed. -/
+theorem bound_from_remaining (G : SimpleGraph V) (hk : G.CliqueFree 4)
+    (n : 63 ≤ Fintype.card V) (h : H13 V) (t : Remaining41) :
+    ∃ T : Finset V, T.card ≤ Fintype.card V - 13 ∧ Transversal G T :=
+  bound_from_41 G hk n h fun _ _ => ramsey_41_reduced t _
+
+/-- A single edge count at 34 vertices suffices for order 66. -/
+theorem bound_66_sparse (G : SimpleGraph V) (hk : G.CliqueFree 4) (n : 66 ≤ Fintype.card V)
+    (h : H13 V) (ban : NoSparse 34 117 117) :
+    ∃ T : Finset V, T.card ≤ Fintype.card V - 13 ∧ Transversal G T :=
+  transversal_of_core_case G hk h fun _ bd core =>
+    finish_cut hk bd core (by decide : 41 ≤ 44) n (ramsey_44_sparse ban)
+
+/-- For order 65 only the low end of the 34-vertex census is needed. -/
+theorem bound_65_sparse (G : SimpleGraph V) (hk : G.CliqueFree 4) (n : 65 ≤ Fintype.card V)
+    (h : H13 V) (ban : NoSparse 34 117 122) :
+    ∃ T : Finset V, T.card ≤ Fintype.card V - 13 ∧ Transversal G T :=
+  transversal_of_core_case G hk h fun _ bd core =>
+    finish_cut hk bd core (by decide : 41 ≤ 43) n (ramsey_43_sparse ban)
 
 end Erdos151
