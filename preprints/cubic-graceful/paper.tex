@@ -1,0 +1,364 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=1in,headheight=14pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\IfFileExists{lmodern.sty}{\usepackage[T1]{fontenc}\usepackage{lmodern}}{}
+\usepackage[hyphens]{url}
+\ifdefined\pdfinfoomitdate\pdfinfoomitdate=1\fi
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+\ifdefined\pdfinfo\pdfinfo{/Title (Graceful labelings of connected cubic graphs through 20 vertices)}\fi
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\Aut}{\operatorname{Aut}}
+\newcommand{\code}[1]{\texttt{#1}}
+\setlength{\emergencystretch}{2em}
+\setlength{\parskip}{3pt}
+\setlength{\parindent}{1.2em}
+\pagestyle{myheadings}
+\markright{\small\normalfont\textsc{Graceful labelings}\qquad Connected cubic graphs through order 20}
+\raggedbottom
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+{\LARGE\bfseries Graceful labelings of connected cubic graphs\\[4pt] through 20 vertices\par}
+\vspace{8pt}
+{\small Math Proofs project \enspace$\cdot$\enspace 15 December 2026}
+\end{center}
+\begin{abstract}
+We give a computational verification for all 556,471 isomorphism classes
+of connected simple cubic graphs with at most 20 vertices. A single integer
+per graph records one edge of each required difference. To check
+completeness we count labeled graphs independently by a degree recurrence
+and by summing orbit sizes. The two counts agree at every order.
+We give a second proof in Lean using direct enumeration through order
+twelve and orbit certificates for the four larger even orders.
+\end{abstract}
+
+\section{Statement and counts}
+
+Let $G$ be a finite simple undirected graph with $m$ edges. A
+\emph{graceful labeling} is an injection $f:V(G)\to\{0,\ldots,m\}$ for
+which $|f(u)-f(v)|$, over all unordered edges $uv$, takes each value
+$1,\ldots,m$ exactly once. A cubic graph has degree three at every vertex.
+
+\begin{theorem}[Computer-assisted]
+Every connected simple cubic graph on at most 20 vertices has a graceful labeling.
+\end{theorem}
+
+The degree sum gives $2m=3n$ on $n$ vertices, so $n$ is even. Simplicity
+and nonemptiness give $n\geq4$. Here are the results of the independent
+verification. The last column counts graphs on a fixed set of $n$ named
+vertices. Section~3 computes this integer in two ways.
+\[
+\renewcommand{\arraystretch}{1.13}
+\begin{array}{r|r|r|r}
+ n&m&\text{Distinct classes}&\text{Connected labeled graphs}\\ \hline
+ 4&6&1&1\\
+ 6&9&2&70\\
+ 8&12&5&19\,320\\
+ 10&15&19&11\,166\,120\\
+ 12&18&85&11\,543\,439\,600\\
+ 14&21&509&19\,491\,385\,914\,000\\
+ 16&24&4\,060&50\,233\,275\,604\,512\,000\\
+ 18&27&41\,301&187\,663\,723\,374\,359\,232\,000\\
+ 20&30&510\,489&975\,937\,986\,889\,287\,117\,696\,000
+\end{array}
+\]
+Kennedy~\cite{Kennedy} reports the result through order 16. We check
+those orders again with the same procedure used at 18 and 20.
+The class counts agree with Brinkmann, Goedgebeur and McKay~\cite{BGM}.
+Our coverage check uses no published count. The computation makes no
+priority claim and gives no bound beyond order 20.
+
+\newpage
+\section{A graph encoded by its differences}
+
+For a given $m$ we can specify the edge of difference $d$ simply by
+its smaller endpoint label $a_d$. There are precisely $m-d+1$ choices.
+Use those numbers as radices to combine the choices into one integer
+\[
+                 c=\sum_{d=1}^m a_d\,(m-d)!,
+                 \qquad 0\leq a_d\leq m-d.
+\]
+For $d=m,m-1,\ldots,1$ take the remainder of the current integer
+modulo $m-d+1$ as $a_d$, then replace the integer by the quotient.
+The first radix is 1, which forces $a_m=0$. The product of the radices
+is $m!$. The verifier requires the final quotient to vanish.
+
+\begin{lemma}\label{decoder}
+For every nonnegative integer input, the graph with edges
+$\{a_d,a_d+d\}$ for $1\leq d\leq m$ and vertex set the union of their
+endpoints is simple, has $m$ edges and is graceful.
+\end{lemma}
+\begin{proof}
+The digit bound keeps both endpoints between 0 and $m$. Each pair
+has positive difference $d$, which excludes loops and recovers the
+edge index from the pair. Hence no pair occurs twice. Label each vertex
+by its own value. This is injective and the differences are exactly
+$1,\ldots,m$.
+\end{proof}
+
+\paragraph{Example.}
+The first line of the supplied file is \code{4 67}. The first number
+is $n$, and the second is hexadecimal, so $m=6$ and $c=103$.
+Decoding gives
+\[
+\begin{array}{r|rrrrrr}
+d&6&5&4&3&2&1\\ \hline
+a_d&0&1&0&1&4&0\\
+a_d+d&6&6&4&4&6&1
+\end{array}
+\]
+These are all six edges of the complete graph on $\{0,1,4,6\}$.
+
+\paragraph{Finding witnesses.}
+We used the connected cubic files from the House of Graphs~\cite{HoG}.
+For each input we tried placing 0 and $m$ on an edge. Complementing all
+labels by $x\mapsto m-x$ allows either orientation. During backtracking
+we excluded occupied labels, reused differences and assignments that
+give the same difference to two labeled neighbors. A branch fixes a
+vertex label or realizes a required difference on an oriented edge.
+After checking the full assignment we stored only $n$ and $c$.
+A search failure would leave the verification incomplete. All rows
+produced witnesses. The verifier reads only the resulting integers,
+so its correctness is independent of the search strategy and input order.
+
+\newpage
+\section{Verifying coverage by counting labeled graphs}
+
+We first decode each row by Lemma~\ref{decoder}, check that there are
+$n$ vertices, check degree three at each one and traverse the graph
+to check connectivity. We now need to exclude repeated classes and
+account for every possible graph.
+
+\paragraph{Canonical form and symmetries.}
+Start with one color. Replace each color by the ordered rank of the key
+consisting of the old color and the sorted triple of neighbor colors.
+Stop refining when the number of colors stabilizes. Since the old color
+is part of the key, distinct classes never merge. If a nonsingleton
+cell remains, choose one of smallest size, breaking ties by color, and
+branch over its vertices. Split that cell into the selected singleton followed by the rest,
+keeping all other cells in order, and refine again. Each branch increases the number of colors.
+
+At a discrete leaf, the colors number the vertices. Encode the full
+upper triangle of the adjacency matrix and take the minimum over leaves
+in a fixed order. Isomorphisms transport keys, cells and branch choices
+and thus preserve this minimum. Conversely equal leaf codes give an
+explicit isomorphism by matching colors. We reject repeated minima.
+
+The number of leaves attaining the minimum is $|\Aut(G)|$.
+To see this, note that refinement sorts first by old color and each
+individualization splits a cell in place. Descendants of a cell stay
+together. Two paths first differing at a chosen vertex therefore have
+different final colorings, since different vertices come first within
+that cell. Matching colors between two minimum leaves gives an
+automorphism. By equivariance it sends the first path to a path with
+the second coloring, hence to the second path. An automorphism fixing
+a leaf fixes every vertex. The action on minimum leaves is thus free
+and transitive.
+
+\paragraph{Orbit sizes.}
+For a representative $G$ on $n$ vertices, every labeled copy on
+$\{1,\ldots,n\}$ is realized by precisely $|\Aut(G)|$ relabelings.
+Choose one isomorphism from each copy to $G$ and compose with all
+automorphisms of $G$. This gives every permutation once. Thus the
+number of labeled graphs covered by the distinct rows of order $n$ is
+\[
+                      B_n=\sum_{G}\frac{n!}{|\Aut(G)|}.
+\]
+For instance, at order six the two automorphism orders are 12 and 72,
+giving $60+10=70$. Once $B_n$ equals the total number of connected
+labeled cubic graphs, the disjoint union of the orbits fills that set.
+Gracefulness transports along each isomorphism.
+
+\newpage
+\section*{An independent count from degrees}
+
+Let $F(a,b,c)$ count simple graphs on a specified labeled vertex set
+with prescribed degrees. There are $a$ vertices requiring degree one,
+$b$ requiring two and $c$ requiring three. Vertices requiring zero
+may be dropped. Permuting names proves that only these counts matter.
+Set $F(0,0,0)=1$.
+
+Otherwise choose one fixed vertex of maximum remaining degree $d$ and
+remove it from the counts to get $(A,B,C)$. Its neighbors comprise
+$i,j,k$ vertices from the three remaining classes, respectively.
+Choosing the neighbors and deleting the chosen vertex and its incident
+edges gives the recurrence
+\[
+ F(a,b,c)=
+ \sum_{i+j+k=d}
+ \binom Ai\binom Bj\binom Ck
+ F(A-i+j,\ B-j+k,\ C-k),
+\]
+where $0\leq i\leq A$, $0\leq j\leq B$ and $0\leq k\leq C$.
+The chosen vertex is fixed, so no factor for selecting it occurs.
+The inverse operation adds that vertex back with exactly the chosen
+neighbors. This proves the recurrence without assuming connectivity.
+
+Put $T_n=F(0,0,n)$ and let $C_n$ be the connected labeled count.
+For $n\geq1$ distinguish the component of one specified vertex. If
+its size is $k<n$, choose its other $k-1$ vertices and a connected
+graph on the component. The remaining vertices carry any cubic graph.
+Each disconnected graph is counted once. Therefore
+\[
+ C_n=T_n-\sum_{k=1}^{n-1}\binom{n-1}{k-1} C_k T_{n-k}.
+\]
+The verifier computes these counts by memoization, checks products
+and sums for overflow, and rejects invalid subtractions. It checks
+$B_n=C_n$ at every order from 1 to 20, including the orders for which
+both sides vanish. These equalities, the class checks in Section~3
+and Lemma~\ref{decoder} establish Theorem~1 by finite computation.
+
+\paragraph{Reproduction.}
+The directory \code{census/} contains the compressed rows, the
+standalone verifier, a separate producer and replay instructions.
+The verification path requires only the row data and the verifier.
+The SHA-256 digest of the uncompressed text is
+\begin{center}
+\small\code{36c95e0d2c09e52fc58b9227104d1714ad4bc08ee592345ec4477dbd2672352a}.
+\end{center}
+
+\newpage
+\section{What the Lean kernel checks}
+
+\paragraph{All codes and the counting argument.}
+In \code{CubicGraceful}, \code{decode\_labeling} proves
+Lemma~\ref{decoder} for arbitrary $m,c$, using unordered edges in
+Mathlib's simple graphs. Theorems \code{copies\_mul\_aut} and
+\code{covers\_of\_mass} prove the orbit formula and coverage criterion.
+The predicate \code{Census} requires decoded
+representatives, their graph properties, distinct isomorphism classes,
+the sum of orbit sizes and the independent labeled count.
+
+\paragraph{Direct enumeration through order twelve.}
+Choose the greatest adjacency matrix in lexicographic row order under
+vertex permutations. Suppose $i<j<k$ and columns $j,k$ agree in every row
+before $i$. If $i$ is adjacent to $k$ and misses $j$, swapping $j,k$
+improves entry $(i,j)$ while preserving all earlier entries, a contradiction.
+
+The generator uses earlier rows to fix the part of row $i$ below the
+diagonal. It tries each subset of later vertices needed for degree three
+and enforces the column rule. Connectivity rules out a proper nonempty
+prefix with no edge to its complement. Induction on the processed rows
+proves that some ordering of every target graph survives. The numbers
+of surviving tables at orders $4,6,8,10,12$ are $1,3,24,250,2999$,
+including repeated classes. At order twelve the kernel checks the
+partition of all 102 five-row prefixes into 27 batches. It checks
+a graceful labeling for each completed table.
+
+\paragraph{Checking the four larger orders.}
+The kernel checks the three distinct neighbors at each vertex, reciprocity
+and absence of loops. In a connected row each vertex after the first has
+an earlier neighbor. The row assigns an actual edge to each difference
+and the two labels must agree with the decoder. The degree sum makes
+this list exhaustive. In a disconnected row we instead verify a nonempty
+proper initial segment with no edge leaving it.
+
+\newpage
+\section*{An orbit certificate for the kernel}
+
+For adjacency matrix $A$, start each vertex with the corresponding
+diagonal entry of $(2I+A)^d$. We take $d=7,9,10,12$ at orders
+$14,16,18,20$, respectively. To evaluate all columns at once, start vertex $i$
+at $B^i$ with $B=5^d+1$. Each update doubles the vertex value and
+adds the three neighboring values. After $s$ steps the coefficient of
+each power of $B$ is bounded by $5^s$ for $0\le s\le d$. Hence there
+are no carries, and extracting digit $i$ at vertex $i$ returns its
+diagonal entry. This is an isomorphism invariant of the rooted graph.
+
+A refinement round replaces the current color $c(x)$ by
+\[
+ H_c(x)=\left(239c(x)+\sum_{y\sim x}c(y)+3\right)^2
+             \bmod (2^{31}-1).
+\]
+The graph invariant is the sum of cubes of the resulting colors, after
+one round for $n=14,16,18$ and two rounds for $n=20$. There is one
+additional rule for $n=20$. If the diagonal is constant, for each $r$
+start from the indicator of $r$, perform ten rounds and take the value
+at $r$. Use these twenty values in place of the constant diagonal
+before computing the invariant. An isomorphism carries marked vertices
+to marked vertices, so this rule also commutes with relabeling.
+
+The kernel checks that the invariants are strictly increasing within
+each list, including across batch boundaries. This proves pairwise
+nonisomorphism. A collision would prevent acceptance of the list.
+For example, using just one round on the diagonal at order twenty
+left eight colliding pairs. Two rounds separated seven pairs.
+The marked-vertex calculation distinguishes the last pair.
+
+\paragraph{Bounding automorphisms.}
+Follow a sequence of refinement rounds and vertex choices. At a choice
+of $r$, the color-preserving automorphisms send $r$ to at most as many
+vertices as there are in its color class. Those with the same image
+differ by an automorphism fixing $r$. Change only the color of $r$.
+The stabilizer still preserves the coloring. Each refinement preserves
+all automorphisms that preserved the preceding colors.
+
+Once colors are distinct the stabilizer is trivial. Thus the product
+$U$ of the chosen class sizes bounds $|\Aut(G)|$ from above. The
+kernel requires each weight $w$ to satisfy $wU\le n!$, so the orbit
+contains at least $w$ labeled graphs. The choices may be supplied by
+any search procedure. Even an overestimate of a class size can only
+weaken the resulting lower bound.
+
+\newpage
+\section*{Forcing equality}
+
+The kernel bounds all labeled cubic graphs by the degree recurrence of
+Section~3, this time choosing a vertex of \emph{minimum positive} degree.
+If this degree is one, there are three possible degrees for the neighbor.
+If it is two, all other positive degrees are two or three, giving three
+possible pairs. If it is three, there is only one profile. The chosen
+vertex remains in the residual graph as an isolate. Its neighborhood
+and that residual graph determine the original graph, giving the
+injection needed for the upper bound.
+
+Let $L_n$ be the sum of the weights of the connected rows, equal to the
+last column on page~1. Write $D_n$ for the sum of the disconnected
+weights and $U_n$ for the upper bound obtained by the recurrence.
+The table counts representatives separately for the two lists.
+{\small
+\setlength{\arraycolsep}{5pt}
+\[
+\renewcommand{\arraystretch}{1.14}
+\begin{array}{r|rr|r|r}
+ n&\text{Conn.}&\text{Disc.}&D_n&U_n\\ \hline
+ 14 &509&31&15\,245\,900\,670&19\,506\,631\,814\,670\\
+ 16 &4\,060&147&29\,683\,109\,280\,825&50\,262\,958\,713\,792\,825\\
+ 18 &41\,301&809&84\,114\,515\,340\,655\,800&187\,747\,837\,889\,699\,887\,800\\
+ 20 &510\,489&5\,855&335\,974\,271\,076\,054\,435\,825&
+ 976\,273\,961\,160\,363\,172\,131\,825
+\end{array}
+\]
+}
+Write $M_n$ for the actual orbit sum of the connected representatives.
+Their orbits are disjoint, and similarly for the disconnected list.
+Since connectivity is invariant under isomorphism,
+\[
+ L_n\le M_n\le C_n,\qquad D_n\le T_n-C_n,\qquad
+ L_n+D_n\le T_n\le U_n.
+\]
+In each row $L_n+D_n=U_n$. This forces $L_n=M_n=C_n$.
+The kernel can therefore infer coverage without trusting either a
+catalogue or the canonical form computation of Section~3.
+
+\paragraph{The theorem boundary.}
+The four propositions \code{census14}, \code{census16},
+\code{census18} and \code{census20} supply the finite cases above
+order twelve. For the longest list, a Lean term elaborator expands
+compact integers into candidate rows. Each row undergoes the same
+kernel checks. The theorem \code{CubicGraceful.through20} takes
+connectivity, cubicity and the bound on the cardinality of the finite
+vertex type. It makes no claim beyond twenty vertices.
+
+\begin{thebibliography}{3}\small
+\bibitem{BGM} G. Brinkmann, J. Goedgebeur and B. D. McKay,
+Generation of cubic graphs, \emph{Discrete Math. Theor. Comput. Sci.}
+\textbf{13}(2) (2011), 69--80, Table 1. \url{https://doi.org/10.46298/dmtcs.551}
+\bibitem{HoG} House of Graphs, Connected cubic graphs, girth at least three.
+\url{https://houseofgraphs.org/Cubic}
+\bibitem{Kennedy} G. C. Kennedy, An Algorithmic Exploration of Gracefully
+Labeling Cubic Graphs, Macalester College, Honors Project 54 (2021).
+\url{https://digitalcommons.macalester.edu/mathcs_honors/54/}
+\end{thebibliography}
+\end{document}
