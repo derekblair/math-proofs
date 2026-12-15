@@ -1,7 +1,8 @@
-import MathProofs.CubicGraceful.Fourteen
-import MathProofs.CubicGraceful.Sixteen
 import MathProofs.CubicGraceful.Small
 import MathProofs.CubicGraceful.Twelve
+import MathProofs.CubicGraceful.Fourteen
+import MathProofs.CubicGraceful.Sixteen
+import MathProofs.CubicGraceful.Eighteen
 
 /-! Unconditional orders and the remaining boundary of the census. -/
 namespace CubicGraceful
@@ -72,9 +73,20 @@ theorem through16 (conn : G.Connected) (hc : Cubic G) (bound : Nat.card V ≤ 16
   subst n
   exact census16.atOrder H con cub
 
+theorem through18 (conn : G.Connected) (hc : Cubic G) (bound : Nat.card V ≤ 18) :
+    Graceful G := by
+  by_cases h : Nat.card V ≤ 16
+  · exact through16 conn hc h
+  apply of_atOrder conn hc
+  generalize hn : Nat.card V = n at *
+  intro H con cub
+  have := degree_count cub
+  have eq : n = 18 := by omega
+  subst n
+  exact census18.atOrder H con cub
+
 /-- Only the listed higher-order censuses are still hypotheses. -/
 theorem through20_of_censuses
-    (h18 : Census 18 41301 187663723374359232000)
     (h20 : Census 20 510489 975937986889287117696000)
     (conn : G.Connected) (hc : Cubic G) (bound : Nat.card V ≤ 20) : Graceful G := by
   apply of_atOrder conn hc
@@ -88,7 +100,7 @@ theorem through20_of_censuses
   · exact order12 H con cub
   · exact census14.atOrder H con cub
   · exact census16.atOrder H con cub
-  · exact h18.atOrder H con cub
+  · exact census18.atOrder H con cub
   · exact h20.atOrder H con cub
 
 end CubicGraceful

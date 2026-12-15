@@ -65,7 +65,6 @@ abbrev Fits (A B C : Finset (Fin n)) :=
 
 abbrev Sizes := ℕ × ℕ × ℕ
 
-
 abbrev Selection (A B C : Finset (Fin n)) (p : Sizes) :=
   ↥(powersetCard p.1 A) × ↥(powersetCard p.2.1 B) × ↥(powersetCard p.2.2 C)
 
@@ -146,6 +145,21 @@ theorem split_bound {U T W : Finset (Fin n)} {d : ℕ} {P : Finset Sizes}
 
 abbrev Cost := ℕ → ℕ → ℕ → ℕ
 
+/-- Evaluate each count before the recursive call. The kernel can then
+share reductions for states reached by different deletion orders. -/
+def forceNat (f : ℕ → ℕ) : ℕ → ℕ
+  | 0 => f 0
+  | a+1 => f (a+1)
+
+theorem forceNat_eq (f : ℕ → ℕ) (x : ℕ) : forceNat f x = f x := by cases x <;> rfl
+
+def cached (f : Cost) (a b c : ℕ) :=
+  forceNat (fun x => forceNat (fun y => forceNat (f x y) c) b) a
+
+theorem cached_eq (f : Cost) : cached f = f := by
+  funext a b c
+  simp only [cached,forceNat_eq]
+
 def term (f : Cost) (a b c : ℕ) (p : Sizes) :=
   if p.1 ≤ a ∧ p.2.1 ≤ b ∧ p.2.2 ≤ c then
     (a.choose p.1 * (b.choose p.2.1 * c.choose p.2.2)) *
@@ -190,12 +204,12 @@ def budget : ℕ → Cost
   | 0 => fun _ _ _ => 1
   | t+1 => fun a b c =>
     if a ≠ 0 then
-      term (budget t) (a-1) b c (1,0,0) + term (budget t) (a-1) b c (0,1,0) +
-      term (budget t) (a-1) b c (0,0,1)
+      term (cached (budget t)) (a-1) b c (1,0,0) + term (cached (budget t)) (a-1) b c (0,1,0) +
+      term (cached (budget t)) (a-1) b c (0,0,1)
     else if b ≠ 0 then
-      term (budget t) 0 (b-1) c (0,2,0) + term (budget t) 0 (b-1) c (0,1,1) +
-      term (budget t) 0 (b-1) c (0,0,2)
-    else if c ≠ 0 then term (budget t) 0 0 (c-1) (0,0,3)
+      term (cached (budget t)) 0 (b-1) c (0,2,0) + term (cached (budget t)) 0 (b-1) c (0,1,1) +
+      term (cached (budget t)) 0 (b-1) c (0,0,2)
+    else if c ≠ 0 then term (cached (budget t)) 0 0 (c-1) (0,0,3)
     else 1
 
 theorem empty_bound : Nat.card (Fits (∅ : Finset (Fin n)) ∅ ∅) ≤ 1 := by
@@ -214,7 +228,7 @@ theorem bound (t : ℕ) (sep : Sep A B C) (size : A.card + B.card + C.card ≤ t
       show C = ∅ from card_eq_zero.mp (by omega)]
     exact empty_bound
   | succ t ih =>
-    rw [budget]
+    rw [budget,cached_eq]
     by_cases ha : A.card ≠ 0
     · obtain ⟨v,hv⟩ := card_pos.mp (Nat.pos_of_ne_zero ha)
       have s : Sep (A.erase v) B C :=
@@ -269,8 +283,13 @@ theorem all_bound (n : ℕ) :
 theorem all14 : Nat.card {G : SimpleGraph (Fin 14) // Cubic G} ≤ 19506631814670 :=
   (all_bound 14).trans (by decide +kernel)
 
-set_option maxHeartbeats 2400000 in
 theorem all16 : Nat.card {G : SimpleGraph (Fin 16) // Cubic G} ≤ 50262958713792825 :=
   (all_bound 16).trans (by decide +kernel)
+
+theorem all18 : Nat.card {G : SimpleGraph (Fin 18) // Cubic G} ≤ 187747837889699887800 :=
+  (all_bound 18).trans (by decide +kernel)
+
+theorem all20 : Nat.card {G : SimpleGraph (Fin 20) // Cubic G} ≤ 976273961160363172131825 :=
+  (all_bound 20).trans (by decide +kernel)
 
 end CubicGraceful.Peel

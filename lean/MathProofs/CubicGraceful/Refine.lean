@@ -1,4 +1,5 @@
 import MathProofs.CubicGraceful.Mass
+import Mathlib.Algebra.BigOperators.Fin
 
 /-! Reflection for cubic graphs. Refinement is used in one direction only.
 Equal colors can overestimate stabilizers, and equal fingerprints never
