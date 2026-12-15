@@ -1,9 +1,17 @@
 # PR #140: verification receipt
 
-> **[Part XIII](#part-xiii--tranche-12-general-graphs-through-order-38) records the pending verification.**
-> Lean proves all three diameter-four claims at every order.
-> The order-38 certificate build is in progress. The full axiom audit is pending.
-> Earlier verdicts below describe the corresponding historical revisions.
+> **PASS — [Tranche 12 verification](#xiii7-completion-on-bakkie-15-december-2026).**
+> Lean proves all three diameter-four claims at every order, with no remaining
+> external hypothesis. It also proves the general minimum-degree-three result
+> through order 38. General orders 39 and 40 remain separate.
+>
+> The fresh strict build and axiom sweep cover 23,340 modules and 1,047,069
+> declarations. The only axioms are `propext`, `Classical.choice` and `Quot.sound`.
+> The [36-page preprint](preprints/erdos-gyarfas-diameter-four-hubs-December-10-2026/paper.pdf)
+> is unchanged. [Part XIII](#part-xiii--tranche-12-general-graphs-through-order-38)
+> gives the mathematical scope and certificate counts.
+
+**Historical receipts follow.** Earlier verdicts apply to the revisions named there.
 
 > **Part II** (at the end) records a second formalization tranche, math-formalize-140. It proves the dossier's written gap proofs and narrows the gap below to four restrictions of Theorem 5.1 and three residual propositions. The headline verdict is still PARTIAL.
 
@@ -5211,7 +5219,8 @@ matched the strict build commit byte for byte.
 
 # Part XIII — Tranche 12, general graphs through order 38
 
-**Verification in progress**
+**PASS for all three headlines and the general bound through 38.**
+The [final build and axiom audit](#xiii7-completion-on-bakkie-15-december-2026) cover the full umbrella.
 
 The extension covers **all five orders 34–38**.
 For every nonempty finite simple graph of minimum degree at least
@@ -5220,11 +5229,11 @@ whose length is a power of two. There is no connectivity, diameter,
 parity or degree-profile assumption. The three diameter-four results
 continue to hold at every order.
 
-The proof revision is `3d7a042994939d8bbf6ba016d4800ffb076dfe76`.
+The initial tranche 12 proof revision was `3d7a042994939d8bbf6ba016d4800ffb076dfe76`.
 The scoped directory is Git tree `3163b11f368ada30a4085d54e5233fd43bd17922`.
 The previous draft head was `4f262d171077784a9e3c2c6a802c25b61c683a0e`.
 `Statements.lean`, `lean-toolchain`, `lakefile.lean` and the manifest
-are unchanged. The dossier is unchanged outside the certificate directory.
+were unchanged at that revision. The dossier is unchanged outside the certificate directory.
 
 ## XIII.1 Result and remaining general cases
 
@@ -5337,7 +5346,7 @@ and both two-hub families in empty directories. All fourteen recursive
 comparisons with the committed files were byte-identical. Lean checks
 the output independently by `decide +kernel`.
 
-## XIII.3 Fresh strict Lean build
+## XIII.3 Initial strict Lean build on dominic
 
 The build used Lean 4.35.0 (`eb6cafb7290e8bd5f2937522d8d804f58f02bafc`)
 and Mathlib `56a005855ea17e0b0958f73ec801ae140b0a1679`. Only the
@@ -5361,11 +5370,11 @@ sed '/^lean_lib MathProofs where$/a\  moreLeanArgs := #["-DwarningAsError=true"]
 flock /tmp/dominic-lean-build.lock /usr/bin/time -v lake -f lakefile.strict.lean build MathProofs.ErdosGyarfas.DiameterFour
 ```
 
-The base stage and batch 1-0 passed the strict build, a total of 2,278 modules. The latter includes the checker, the coverage proof, the two maximum-degree families and six of the ten new certificate families. The larger batches are in progress.
+The base stage and batch 1-0 passed the strict build, a total of 2,278 modules. The latter includes the checker, the coverage proof, the two maximum-degree families and six of the ten new certificate families. The continuation on bakkie rebuilt these from source along with every larger batch (§XIII.7).
 
 ## XIII.4 Source and axioms
 
-The two source scans in Part XII found zero matches on this revision as well. The final umbrella axiom check is pending.
+The two source scans in Part XII found zero matches on this revision as well. The final umbrella axiom check passed (§XIII.7).
 
 ## XIII.5 Paper
 
@@ -5407,3 +5416,376 @@ paper matched `905a5c6024514f9c7da7cab808478a53989c7522`.
 Git hooks were disabled. The PR remains a draft. The coordinator
 requested local verification and the manuscript PDF as the gate,
 so this receipt makes no claim about the GitHub Actions queue.
+
+## XIII.7 Completion on bakkie, 15 December 2026
+
+The resumed branch was `ef6d2369f31f9f559b5c305e778868db81c4e988`.
+The proof additions are at `a58d7fd2251be3ab365111f403056ac70e937bc7`,
+with directory tree `32c9e4f51a37641fd64dd448f3aa70d130ad28ab` and umbrella
+blob `c23c80373b4ea54f0ecb6d35605f347027cc41a3`.
+
+### Headline and statement check
+
+[SingleHub.lean](lean/MathProofs/ErdosGyarfas/DiameterFour/SingleHub.lean)
+uses the general exclusion through 38 and the four- or eight-cycle result above 38.
+[TwoHubTheorems.lean](lean/MathProofs/ErdosGyarfas/DiameterFour/TwoHubTheorems.lean)
+uses `Pair5.covered.cycle` through 39 and `Pair4.covered.cycle` through 40,
+then the corresponding four- or eight-cycle results. The joint conclusion is
+
+```lean
+theorem allThreeTheorems :
+    SingleHubTheorem.{u} ∧ TwoDegreeFourTheorem.{u} ∧ MixedHubTheorem.{u}
+```
+
+It takes no external hypothesis. All three propositions and the definitions of
+`DiamLE`, `HasDyadicCycle` and `HasCycleOfLength` agree verbatim with
+`648fe57a5`. The graphs are finite, simple, connected and of diameter at most
+four. A dyadic cycle is a Mathlib `Walk.IsCycle` of length `2 ^ k`. S and M
+retain their four- or eight-cycle conclusions above order 40. Triangles and adjacent hubs are allowed.
+The changes to [Statements.lean](lean/MathProofs/ErdosGyarfas/DiameterFour/Statements.lean)
+relative to the resumed branch are confined to comments.
+
+The direct proofs now also supply each of the original restricted inputs by name.
+The following are corollaries, so the direct proofs depend on none of them.
+
+| Proposition | Unconditional proof | Domain of the restriction |
+|---|---|---|
+| `SingleHubSmall` | `singleHubSmall` | S, a vertex at distance four from the hub, order at most 40 |
+| `MixedHubSmall` | `mixedHubSmall` | M, order at most 40 |
+| `TwoDegreeFourSmall` | `twoDegreeFourSmall` | T, nonadjacent hubs, order at most 40 |
+| `TwoDegreeFourAdjacent` | `twoDegreeFourAdjacent` | T, adjacent hubs at every order |
+
+The finite gap inputs `singleHubGap`, `twoDegreeFourGap` and `mixedHubGap`
+are already unconditional. The general results `DucoffeDumitruOrder40`
+and `DucoffeDumitruCubic48` are absent from the headline's hypotheses.
+For the **separate** general Theorem 5.1(1), the remaining input can be stated
+as `DucoffeDumitruMin 38 40`. In the structurally reduced version, for **each**
+`n ∈ {39, 40}` and every simple graph `G` on `Fin n` with decidable adjacency and
+`G.maxDegree ≤ 9`, it suffices to prove `¬DucoffeDumitru.IsReducedMinCounterexample G`.
+The formal reduction is `DucoffeDumitru.theorem51_part1_of_bounded38`.
+The alternative bounded search in §XIII.1 permits a different choice of E₁
+or E₂ at the two orders. No proof of the full cubic bound through 48 or the
+bipartite bound through 66 is claimed.
+
+### Fresh strict build
+
+The build used the pin in §XIII.3 via `~/.elan/bin`, with an empty project
+build directory. All nine cached dependency revisions matched the manifest.
+Lake initially tried to change a Git URL in the read-only package cache
+and stopped before compiling any project module. The successful invocation
+used `--packages` to point Lake at the same pinned directories. The cache,
+repository configuration and manifest were unchanged. The scratch Lake
+configuration had SHA-256
+`38e22c7031a4cf368d6b4a8d0be35f4fde61b5126549a4e69878acd2c8262631`.
+Each stage held `flock /tmp/math-lean-build.lock` and checked for more
+than 100 GiB free on the build volume. The six stages took 7 h 25 min
+51.762 s of wall time in total, excluding waits for the lock.
+
+| Stage | Lake jobs | Newly built scoped modules | Elapsed | Exit |
+|---|---:|---:|---:|---:|
+| Orders38, Orders40, Case9, Case7, High8, Case6, High7, Case5 and coverage | 2,623 | 1,421 | 0:24:57.505 | 0 |
+| High6 and High5 | 4,371 | 3,151 | 0:54:59.299 | 0 |
+| Case3 | 8,285 | 7,065 | 2:05:48.207 | 0 |
+| High4 | 9,228 | 8,008 | 2:15:27.881 | 0 |
+| DucoffeDumitru | 20,975 | 126 | 0:07:00.329 | 0 |
+| DiameterFour umbrella, including Pair4 and Pair5 | 24,618 | 3,569 | 1:37:38.541 | 0 |
+
+The scoped build included all 19,614 general certificate shards in §XIII.2,
+plus 1,471 Pair4 and 1,343 Pair5 shards. Counts from the Lean terms give
+289,005 general proofs and 43,035 pair proofs including roots. All 14
+families satisfy both checks that terminal leaves equal splits plus roots
+and proofs equal cut references plus roots. Lake reported 32 distinct
+advisories about Mathlib modules using the module system. No other warnings
+occurred. Lean project modules used `-DwarningAsError=true`.
+
+The only subsequent scoped change was removal of a trailing blank line
+in `L2Chart.lean` at `6b7e1e115091ea0d3870bc70758b9927159292b4`.
+The final directory tree is `194727520d0654cb426272b6757dcad9b8f34e1b`.
+Lake rebuilt that module on rerunning the strict umbrella target, which
+passed again in 26.373 seconds (24,618 jobs). The full PR diff passed
+`git diff --no-renames --check`.
+
+For a single-pass reproduction, use the checkout of `6b7e1e115` and a fresh
+`T` on the build volume. Set `PACKAGES` to the absolute path of the pinned
+package cache. The following uses only the scoped sources and the three
+project configuration files.
+
+```sh
+set -eu
+export PATH="$HOME/.elan/bin:$PATH" TMPDIR="$T/tmp" LEAN_NUM_THREADS=16
+mkdir -p "$TMPDIR"
+d=lean/MathProofs/ErdosGyarfas/DiameterFour
+cp -a --parents "$d" "$d.lean" lean/lean-toolchain lean/lakefile.lean lean/lake-manifest.json "$T/"
+cd "$T/lean"
+mkdir -p .lake
+ln -s "$PACKAGES" .lake/packages
+sed '/^lean_lib MathProofs where$/a\  moreLeanArgs := #["-DwarningAsError=true"]' lakefile.lean > lakefile.strict.lean
+python3 - <<'PY'
+import json, pathlib, subprocess
+m = json.loads(pathlib.Path('lake-manifest.json').read_text())
+entries = []
+for p in m['packages']:
+    src = (pathlib.Path('.lake/packages') / p['name']).resolve()
+    rev = subprocess.check_output(['git', '-c', 'core.hooksPath=/dev/null', '-C', str(src), 'rev-parse', 'HEAD'], text=True)
+    assert rev.strip() == p['rev']
+    entries.append(dict(type='path', dir=str(src), **{k: p[k] for k in ('name', 'scope', 'configFile', 'manifestFile', 'inherited')}))
+pathlib.Path('../deps.json').write_text(json.dumps(dict(version=m['version'], packages=entries)))
+PY
+exec 9</tmp/math-lean-build.lock
+flock 9
+test "$(df --output=avail -B1 . | tail -1)" -gt 107374182400
+lake --packages="$T/deps.json" -f lakefile.strict.lean build MathProofs.ErdosGyarfas.DiameterFour
+flock -u 9
+```
+
+### Final source and axiom audit
+
+The final export matched all 23,343 Git blobs, including the toolchain,
+Lake configuration and manifest. Both scans from §XI.4 returned no
+matches across the scoped sources and umbrella. In particular the counts
+of `sorry`, `admit` and `native_decide` are all zero.
+
+The source tree, transitive imports, fresh compilation logs, final
+`.olean` files and audited modules agree on the same 23,340 names.
+The sorted list of dotted module names, one per line with a final LF,
+has SHA-256 `09931c41eaed4ac911409afb756e5bbe4de141ec007f2fe48a3e5e89ebe2fc6d`.
+
+| Check | Result |
+|---|---:|
+| Scoped declarations | 1,047,069 |
+| Theorems | 702,467 |
+| Declarations without axiom dependencies | 347,475 |
+| Direct axioms, opaque declarations, unsafe definitions | 0 |
+| Compiler-generated partial helpers ending in `._unsafe_rec` | 11 |
+| Nonstandard axiom dependencies | 0 |
+| Named `#print axioms` checks | 132 of 132 |
+
+Every named check returned exactly `[propext, Classical.choice, Quot.sound]`.
+These include `allThreeTheorems`, its three components, the four restrictions,
+all ten new families, the order-38 theorem and the remaining general reductions.
+`Lean.collectAxioms` checked the dependencies of every scoped declaration.
+The union was the same three axioms.
+
+The first scratch audit printed the named checks but failed to elaborate
+its untyped counters. Explicit `Nat` annotations fixed the driver. The full
+rerun on the final umbrella exited 0 in 7.659 seconds. The driver has SHA-256
+`c3fe0fa04dd9547f9686dc6700f6c1f8a1cb1d55f4d3e1d71b47b1125603862c`.
+The output has SHA-256
+`35b62fcc73f4fdfe0ed41623884de1a0bec22b08f5adccc54a69558bab0f7d54`.
+
+<details>
+<summary>Reproduce the final audit in the same scratch build</summary>
+
+Save the Lean block as `$T/Audit.lean`. Run from `$T/lean` with the same environment.
+
+```sh
+exec 9</tmp/math-lean-build.lock
+flock 9
+test "$(df --output=avail -B1 . | tail -1)" -gt 107374182400
+LC_ALL=C lake --packages="$T/deps.json" -f lakefile.strict.lean env lean -j1 -DwarningAsError=true "$T/Audit.lean" > "$T/audit.log" 2>&1
+flock -u 9
+awk '/^Checked /{print $2}' "$T/audit.log" | LC_ALL=C sort | sha256sum
+```
+
+```lean
+import MathProofs.ErdosGyarfas.DiameterFour
+import Lean
+
+open Lean Elab Command
+open MathProofs.ErdosGyarfas.DiameterFour
+open MathProofs.ErdosGyarfas.DiameterFour.DucoffeDumitru
+
+#check allThreeTheorems
+#check hasDyadicCycle_of_le_38
+#check theorem51_part1_of_boundedTableOne38
+#print SingleHubTheorem
+#print TwoDegreeFourTheorem
+#print MixedHubTheorem
+#print axioms radius_three
+#print axioms singleHub_four_or_eight_of_gt_38
+#print axioms mixedHub_four_or_eight_of_gt_39
+#print axioms twoDegreeFour_four_or_eight_of_gt_40_all
+#print axioms checkDD_sound
+#print axioms hasDyadicCycle_of_le_17
+#print axioms Symmetric.check_sound
+#print axioms Symmetric.Orders26.covered
+#print axioms Symmetric.exclude_minimal
+#print axioms hasDyadicCycle_of_le_26
+#print axioms IsMinCounterexample.twentyseven_le_card
+#print axioms ducoffeDumitruMin_15_26
+#print axioms sms_complete
+#print axioms Gate.equisat
+#print axioms TableOne.e0_equisat
+#print axioms TableOne.e1_equisat
+#print axioms TableOne.e2_equisat
+#print axioms TableOne.closed_iff_noModel
+#print axioms TableOne.refutation_e0_of_le_26
+#print axioms theorem51_part1_of_sms26
+#print axioms theorem51_part2_of_sms
+#print axioms theorem51_part3_of_sms
+#print axioms singleHubTheorem_of_ddMin26_38
+#print axioms mixedHubTheorem_of_ddMin26_39
+#print axioms twoDegreeFourTheorem_of_ddMin26_40
+#print axioms allThreeTheorems_of_ddMin26_40
+#print axioms allThreeTheorems_of_reduced26
+#print axioms allThreeTheorems_of_sms26
+#print axioms allThreeTheorems_of_tableOne
+#print axioms Symmetric.packed_excludes
+#print axioms Symmetric.finish_sound
+#print axioms Symmetric.exclude_permutation
+#print axioms Symmetric.CoveredFrom.mono
+#print axioms Symmetric.CoveredFrom.extend
+#print axioms Symmetric.CoveredFrom.cycle
+#print axioms Symmetric.CoveredFrom.maxDegree_lt
+#print axioms Symmetric.Orders33.covered
+#print axioms Symmetric.Orders34.covered
+#print axioms Symmetric.Orders36.covered
+#print axioms Symmetric.Orders38.covered
+#print axioms Symmetric.Orders40.covered
+#print axioms hasDyadicCycle_of_le_33
+#print axioms IsMinCounterexample.thirtyfour_le_card
+#print axioms ducoffeDumitruMin_15_33
+#print axioms smsRefuted_E0_of_le_33
+#print axioms smsRefuted_E1_of_le_33
+#print axioms smsRefuted_E2_of_le_33
+#print axioms TableOne.refutation_e0_of_le_33
+#print axioms TableOne.refutation_e1_of_le_33
+#print axioms TableOne.refutation_e2_of_le_33
+#print axioms covered_of_le_40
+#print axioms IsMinCounterexample.maxDegree_lt_cutoff
+#print axioms hasDyadicCycle_of_large_hub
+#print axioms TableOne.below_of_avoids
+#print axioms TableOne.split_e1
+#print axioms TableOne.split_e2
+#print axioms theorem51_part1_of_sms33
+#print axioms ducoffeDumitruMin_33_of_sms
+#print axioms ducoffeDumitruMin_33_of_bounded
+#print axioms ducoffeDumitruMin_33_of_tableOne
+#print axioms singleHubTheorem_of_ddMin33_38
+#print axioms mixedHubTheorem_of_ddMin33_39
+#print axioms twoDegreeFourTheorem_of_ddMin33_40
+#print axioms allThreeTheorems_of_ddMin33_40
+#print axioms allThreeTheorems_of_bounded33
+#print axioms allThreeTheorems_of_sms33
+#print axioms allThreeTheorems_of_tableOne33
+#print axioms allThreeTheorems_of_boundedTableOne33
+#print axioms singleHub_of_degree_ge_nine
+#print axioms singleHubTheorem_of_bounded33
+#print axioms Symmetric.exclude_permutation_of_iso
+#print axioms Symmetric.orbit_spec_of_iso
+#print axioms Symmetric.Hub.restrict_inv
+#print axioms Symmetric.Hub.distant_sound
+#print axioms Symmetric.Hub.check_sound
+#print axioms Symmetric.Hub.Covered.cycle
+#print axioms Symmetric.Hub.Degree4.covered
+#print axioms Symmetric.Hub.Degree5.covered
+#print axioms Symmetric.Hub.Degree6.covered
+#print axioms Symmetric.Hub.Degree7.covered
+#print axioms Symmetric.Hub.Degree8.covered
+#print axioms singleHubTheorem
+#print axioms covered33
+#print axioms Symmetric.Hub.PairCovered.cycle
+#print axioms Symmetric.Hub.Pair4.covered
+#print axioms Symmetric.Hub.Pair5.covered
+#print axioms twoDegreeFourTheorem
+#print axioms mixedHubTheorem
+#print axioms allThreeTheorems
+#print axioms singleHubGap
+#print axioms twoDegreeFourGap
+#print axioms mixedHubGap
+#print axioms mixedHubResidualGap41
+#print axioms singleHubSmall
+#print axioms mixedHubSmall
+#print axioms twoDegreeFourSmall
+#print axioms twoDegreeFourAdjacent
+#print axioms Symmetric.Girth.check_sound
+#print axioms Symmetric.Girth.finish_sound
+#print axioms Symmetric.Girth.Cases.cycle
+#print axioms Symmetric.Girth.Cases.exclude
+#print axioms Symmetric.Girth.Cases.incident
+#print axioms Symmetric.Girth.cases38
+#print axioms Symmetric.Girth.withoutTriangles38
+#print axioms covered38
+#print axioms covered40
+#print axioms general38
+#print axioms IsMinCounterexample.thirtynine_le_card
+#print axioms hasDyadicCycle_of_le_38
+#print axioms ducoffeDumitruMin_15_38
+#print axioms ducoffeDumitruMin_33_38
+#print axioms smsRefuted_E0_of_le_38
+#print axioms smsRefuted_E1_of_le_38
+#print axioms smsRefuted_E2_of_le_38
+#print axioms TableOne.refutation_e0_of_le_38
+#print axioms TableOne.refutation_e1_of_le_38
+#print axioms TableOne.refutation_e2_of_le_38
+#print axioms ducoffeDumitruOrder40_of_min38
+#print axioms theorem51_part1_of_bounded38
+#print axioms theorem51_part1_of_sms38
+#print axioms theorem51_part1_of_tableOne38
+#print axioms theorem51_part1_of_boundedTableOne38
+#print axioms Symmetric.Girth.High4.covered
+#print axioms Symmetric.Girth.High5.covered
+#print axioms Symmetric.Girth.High6.covered
+#print axioms Symmetric.Girth.High7.covered
+#print axioms Symmetric.Girth.High8.covered
+#print axioms Symmetric.Girth.Case3.covered
+#print axioms Symmetric.Girth.Case5.covered
+#print axioms Symmetric.Girth.Case6.covered
+#print axioms Symmetric.Girth.Case7.covered
+#print axioms Symmetric.Girth.Case9.covered
+
+run_cmd do
+  let env ← getEnv
+  let root := `MathProofs.ErdosGyarfas.DiameterFour
+  let ms := env.header.moduleNames.filter (root.isPrefixOf ·)
+  let mut counts : Nat := 0
+  let mut thms : Nat := 0
+  let mut helpers : Nat := 0
+  let mut free : Nat := 0
+  let mut used : NameSet := {}
+  for m in ms do
+    let some index := env.getModuleIdx? m | throwError "Missing module {m}"
+    let names := env.header.moduleData[index.toNat]!.constNames
+    counts := counts + names.size
+    for n in names do
+      let some decl := env.find? n | throwError "Missing declaration {n}"
+      match decl with
+      | .axiomInfo _ | .opaqueInfo _ => throwError "Direct axiom or opaque declaration {n}"
+      | .thmInfo _ => thms := thms + 1
+      | .defnInfo d =>
+        if d.safety == .unsafe then throwError "Unsafe declaration {n}"
+        if d.safety == .partial then
+          unless n.toString.endsWith "._unsafe_rec" do throwError "Unexpected partial definition {n}"
+          helpers := helpers + 1
+      | _ => pure ()
+      let ax ← Lean.collectAxioms n
+      if ax.isEmpty then free := free + 1
+      for a in ax do
+        unless [`propext, `Classical.choice, `Quot.sound].contains a do
+          throwError "{n} uses {a}"
+        used := used.insert a
+    logInfo m!"Checked {m} {names.size}"
+  logInfo m!"Modules {ms.size}, declarations {counts}, theorems {thms}, axiom-free {free}, compiler helpers {helpers}, axiom union {used.toList}"
+```
+
+</details>
+
+### Integration and preprint
+
+| Merge | Master | Distinct nonblank catalogue lines | Distinct catalogue link destinations | Lean imports |
+|---|---|---:|---:|---:|
+| `6d7cbc037` | `4b9a3b572` | 250 | 350 | 81 |
+| `528ebef81` | `c5a43f5eb` | 251 | 356 | 82 |
+| `918dbac81` | `066c1491d` | 252 | 364 | 82 |
+
+The import and link sets are exact parent unions at each merge. The
+introductory catalogue line includes the hub preprint alongside the
+other manuscripts. No other nonblank catalogue line was lost.
+Git hooks were disabled. The dossier and generators are unchanged
+from the resumed branch. No fetched scripts were run on bakkie.
+
+Both files in §XIII.5 are byte-identical to the twice-reproduced
+`905a5c602` version. The PDF still has 36 pages and 462,700 bytes.
+No manuscript change or regeneration was needed. This receipt covers the
+local strict target and axiom audit. It makes no claim of a new independent
+LeanChecker replay or GitHub Actions run for tranche 12.
