@@ -44,11 +44,11 @@ def digit (a i : ℕ) := a / 2^(5*i) % 32
 list and compare their labels with the corresponding decoder digits. -/
 def readback (n t c L pairs : ℕ) [NeZero n] : Bool :=
   let f := fun x : Fin n => digit L x.val
-  decide ((List.finRange n).map f).Nodup &&
+  unique ((List.finRange n).map f) &&
     (List.finRange (3*n/2)).all fun i =>
       let x := vertex n (digit pairs (2*i.val))
       let y := vertex n (digit pairs (2*i.val+1))
-      decide (y ∈ row t x ∧ f x = lower c i ∧ f y = upper c i)
+      containsAt n t x.val y.val && (f x == lower c i && f y == upper c i)
 
 theorem iso_of_readback {c L pairs : ℕ} (ht : check n t) (h : readback n t c L pairs) :
     Nonempty (graph n t ≃g decode (3*n/2) c) := by
@@ -57,7 +57,7 @@ theorem iso_of_readback {c L pairs : ℕ} (ht : check n t) (h : readback n t c L
   let f := fun x : Fin n => digit L x.val
   let a := fun i : Fin m => vertex n (digit pairs (2*i.val))
   let b := fun i : Fin m => vertex n (digit pairs (2*i.val+1))
-  simp only [readback,Bool.and_eq_true,decide_eq_true_eq,List.all_eq_true,List.mem_finRange,
+  simp only [readback,Bool.and_eq_true,unique_iff,containsAt_iff,beq_iff_eq,List.all_eq_true,List.mem_finRange,
     true_implies] at h
   have inj : Injective f := fun x y =>
     (List.nodup_map_iff_inj_on (List.nodup_finRange n)).mp h.1 x (List.mem_finRange x)

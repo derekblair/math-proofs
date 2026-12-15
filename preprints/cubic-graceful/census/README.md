@@ -48,3 +48,24 @@ cmp "$work/new.txt" "$work/codes.txt"
 ```
 
 Each input row is solved independently, so contiguous pieces can be processed separately and concatenated in order. The producer places 0 and the largest label on an edge, then alternates between constrained vertices and required differences. It checks the completed labels before encoding them. A different input order or choice of labelings can change the checksum. The standalone verifier establishes coverage directly from the resulting codes.
+
+## Reproduce the Lean certificate inputs
+
+The certificate generator uses the Python standard library. From this directory, run it into a new temporary directory and compare the results with the checked-in modules.
+
+```sh
+set -eu
+out=$(mktemp -d)
+python3 certificates.py "$out"
+family=../../../lean/MathProofs/CubicGraceful
+for order in Fourteen Sixteen Eighteen Twenty; do
+  cmp "$out/$order.lean" "$family/$order.lean"
+done
+for order in Eighteen Twenty; do
+  diff -qr "$out/$order" "$family/$order"
+done
+```
+
+Use `--order 14`, `--order 16`, `--order 18` or `--order 20` to generate just one order. The generator orders the vertices by discovery from the vertex labeled zero. It combines smaller connected representatives into disconnected graphs by enumerating multisets of components. It proposes a sequence of refinements and fixed vertices for each row. Zero requests a refinement, and a positive instruction fixes the vertex one less than that instruction.
+
+The longest list stores one integer per connected row. Its residue modulo 30 factorial gives the original graph code. Successive five-bit fields of the quotient contain the instructions offset by one, starting with the least significant field. The Lean elaborator expands these integers into candidate data. Acceptance requires kernel proofs of all row checks, the ordering of fingerprints, the weight sums and the two population bounds. The generator is optional for a Lean build.

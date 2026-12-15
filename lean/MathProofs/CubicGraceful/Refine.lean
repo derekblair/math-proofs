@@ -16,20 +16,75 @@ def row (t : ℕ) (x : Fin n) : List (Fin n) :=
   let q := t / 2^(15*x.val)
   [vertex n (q%32), vertex n (q/32%32), vertex n (q/1024%32)]
 
-def check (n t : ℕ) [NeZero n] : Bool :=
-  (List.finRange n).all fun x =>
-    decide (row t x).Nodup && (row t x).all fun y => decide (x ≠ y ∧ x ∈ row t y)
+def containsAt (n t x y : ℕ) : Bool :=
+  let q := t / 2^(15*x)
+  y == q%32%n || y == q/32%32%n || y == q/1024%32%n
+
+theorem containsAt_iff (t : ℕ) (x y : Fin n) :
+    containsAt n t x.val y.val ↔ y ∈ row t x := by
+  simp [containsAt,row,vertex,Fin.ext_iff,or_assoc]
+
+def proper (n t x : ℕ) : Bool :=
+  let q := t / 2^(15*x)
+  let a := q%32%n
+  let b := q/32%32%n
+  let c := q/1024%32%n
+  a != b && a != c && b != c && x != a && x != b && x != c &&
+    containsAt n t a x && containsAt n t b x && containsAt n t c x
+
+theorem proper_valid (t : ℕ) (x : Fin n) (h : proper n t x.val) :
+    (row t x).Nodup ∧ ∀ y ∈ row t x, x ≠ y ∧ x ∈ row t y := by
+  let q := t / 2^(15*x.val)
+  let a := vertex n (q%32)
+  let b := vertex n (q/32%32)
+  let c := vertex n (q/1024%32)
+  change (a.val != b.val && a.val != c.val && b.val != c.val &&
+    x.val != a.val && x.val != b.val && x.val != c.val &&
+    containsAt n t a.val x.val && containsAt n t b.val x.val &&
+    containsAt n t c.val x.val) = true at h
+  simp only [Bool.and_eq_true,bne_iff_ne,containsAt_iff] at h
+  change [a,b,c].Nodup ∧ ∀ y ∈ [a,b,c], x ≠ y ∧ x ∈ row t y
+  simp only [List.nodup_cons,List.mem_cons,List.not_mem_nil,List.nodup_nil]
+  grind
+
+def every (f : ℕ → Bool) : ℕ → Bool
+  | 0 => true
+  | k+1 => every f k && f k
+
+theorem every_iff (f : ℕ → Bool) (k : ℕ) :
+    every f k ↔ ∀ i : Fin k, f i.val = true := by
+  induction k with
+  | zero => simp [every]
+  | succ k ih =>
+    rw [every]
+    simp only [Bool.and_eq_true,ih]
+    constructor
+    · intro h i
+      by_cases e : i.val = k
+      · rw [e]; exact h.2
+      exact h.1 ⟨i.val,by omega⟩
+    · intro h
+      exact ⟨fun i => h i.castSucc,h (Fin.last _)⟩
+
+def check (n t : ℕ) : Bool := every (proper n t) n
+
+def unique : List ℕ → Bool
+  | [] => true
+  | x::xs => !xs.contains x && unique xs
+
+theorem unique_iff (l : List ℕ) : unique l ↔ l.Nodup := by
+  induction l with
+  | nil => simp [unique]
+  | cons x xs ih => simp [unique,ih]
 
 def graph (n t : ℕ) [NeZero n] : SimpleGraph (Fin n) where
   Adj x y := x ≠ y ∧ y ∈ row t x ∧ x ∈ row t y
   symm := ⟨fun _ _ h => ⟨h.1.symm,h.2.2,h.2.1⟩⟩
   loopless := ⟨fun _ h => h.1 rfl⟩
 
-/-- Store intermediate vectors so that a vertex shared by several walks
-has just one entry at the next round. -/
+/-- Normalize the index before evaluating the vertex function. -/
 def memo (f : Fin n → ℕ) : Fin n → ℕ :=
-  let l := (List.finRange n).map f
-  fun x => l[x.val]?.getD 0
+  fun x => forceNat (fun i => f (vertex n i)) x.val
 
 def step (t : ℕ) (c : Fin n → ℕ) : Fin n → ℕ :=
   memo fun x => ((c x * 239 + ((row t x).map c).sum + 3)^2) % 2147483647
@@ -85,7 +140,7 @@ def pin (c : Fin n → ℕ) (r : Fin n) (x : Fin n) :=
 /-- Zero requests a refinement round, a positive instruction pins a
 vertex. Failure to reach discrete colors gives no useful bound. -/
 def estimate (t : ℕ) (c : Fin n → ℕ) : List ℕ → ℕ
-  | [] => if ((List.finRange n).map c).Nodup then 1 else n.factorial
+  | [] => if unique ((List.finRange n).map c) then 1 else n.factorial
   | 0::ps => estimate t (step t c) ps
   | (i+1)::ps =>
     let r := vertex n i
@@ -95,12 +150,9 @@ variable {t u : ℕ}
 
 theorem valid (h : check n t) (x : Fin n) :
     (row t x).Nodup ∧ ∀ y, y ∈ row t x ↔ (graph n t).Adj x y := by
-  have v := List.all_eq_true.mp h x (List.mem_finRange x)
-  simp only [Bool.and_eq_true] at v
-  obtain ⟨hd,ha⟩ := v
-  refine ⟨of_decide_eq_true hd,fun y => ⟨fun hy => ?_,fun hy => hy.2.1⟩⟩
-  have e := of_decide_eq_true (List.all_eq_true.mp ha y hy)
-  exact ⟨e.1,hy,e.2⟩
+  obtain ⟨hd,ha⟩ := proper_valid t x ((every_iff _ n).mp h x)
+  refine ⟨hd,fun y => ⟨fun hy => ?_,fun hy => hy.2.1⟩⟩
+  exact ⟨(ha y hy).1,hy,(ha y hy).2⟩
 
 theorem cubic (h : check n t) : Cubic (graph n t) := by
   intro x
@@ -112,10 +164,9 @@ theorem cubic (h : check n t) : Cubic (graph n t) := by
   rw [Nat.card_eq_fintype_card,Fintype.card_coe,List.toFinset_card_of_nodup (valid h x).1]
   rfl
 
-omit [NeZero n] in
 theorem memo_eq (c : Fin n → ℕ) : memo c = c := by
   funext x
-  simp [memo]
+  simp [memo,forceNat_eq,vertex,Nat.mod_eq_of_lt x.isLt]
 
 theorem step_iso (ht : check n t) (hu : check n u) (e : graph n t ≃g graph n u)
     {c f : Fin n → ℕ} (h : ∀ x, c x = f (e x)) (x : Fin n) :
@@ -292,6 +343,7 @@ theorem estimate_sound (ht : check n t) (c : Fin n → ℕ) (ps : List ℕ) :
     rw [estimate]
     split
     next h =>
+      have h := (unique_iff _).mp h
       have inj : Injective c := fun x y => (List.nodup_map_iff_inj_on
         (List.nodup_finRange n)).mp h x (List.mem_finRange x) y (List.mem_finRange y)
       let := Fintype.ofFinite (Stabilizer t c)
