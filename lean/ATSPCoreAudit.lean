@@ -31,6 +31,18 @@ import MathProofs.ATSPCore
 #print ATSPCore.Minimum
 #check ATSPCore.plain_minimum
 #check ATSPCore.solver_minimum
+#check ATSPCore.Stream.plain_optimum
+#check ATSPCore.Stream.overlay_optimum
+#check ATSPCore.Stream.optimize_eq
+#check ATSPCore.Stream.plain_calls
+#check ATSPCore.Stream.overlay_calls
+#check ATSPCore.Stream.traversal_bound
+#check ATSPCore.Stream.word_depth
+#check ATSPCore.tilt
+#print ATSPCore.Stream.Room
+#check ATSPCore.Stream.eventual_room
+#check ATSPCore.Stream.fixed_room
+#check ATSPCore.Stream.reported_calls
 
 #print axioms ATSPCore.Stable.sum
 #print axioms ATSPCore.splice_stable
@@ -90,6 +102,7 @@ import MathProofs.ATSPCore
 
 #print axioms ATSPCore.choose_mono_left
 #print axioms ATSPCore.binom_term
+#print axioms ATSPCore.tilt
 #print axioms ATSPCore.branch_tilt
 #print axioms ATSPCore.plain
 #print axioms ATSPCore.depth_one
@@ -230,6 +243,72 @@ import MathProofs.ATSPCore
 #print axioms ATSPCore.visits_bound
 #print axioms ATSPCore.layer_bound
 
+#print axioms ATSPCore.Stream.ext_cost
+#print axioms ATSPCore.Stream.choose_spec
+#print axioms ATSPCore.Stream.choose_eq
+#print axioms ATSPCore.Stream.nodes_bound
+#print axioms ATSPCore.Stream.subset_spec
+#print axioms ATSPCore.Stream.subsets_eq
+#print axioms ATSPCore.Stream.choices_eq
+
+#print axioms ATSPCore.flood_sub
+#print axioms ATSPCore.flood_fixed
+#print axioms ATSPCore.reach_start
+#print axioms ATSPCore.reach_step
+#print axioms ATSPCore.reach_induction
+#print axioms ATSPCore.visible_iff
+#print axioms ATSPCore.joins_iff
+
+#print axioms ATSPCore.Stream.best_image
+#print axioms ATSPCore.Stream.best_union
+#print axioms ATSPCore.Stream.word_eq
+#print axioms ATSPCore.Stream.visit_eq
+#print axioms ATSPCore.Stream.link_test
+#print axioms ATSPCore.Stream.tree_test
+#print axioms ATSPCore.Stream.assign_eq
+#print axioms ATSPCore.Stream.small_eq
+#print axioms ATSPCore.Stream.price_eq
+#print axioms ATSPCore.Stream.optimize_eq
+#print axioms ATSPCore.Stream.overlay_optimum
+#print axioms ATSPCore.Stream.plain_optimum
+
+#print axioms ATSPCore.Stream.tally_bound
+#print axioms ATSPCore.Stream.repeat_bound
+#print axioms ATSPCore.Stream.batch_bound
+#print axioms ATSPCore.Stream.layer_limit
+
+#print axioms ATSPCore.Stream.extras_bound
+#print axioms ATSPCore.Stream.log_factor
+#print axioms ATSPCore.Stream.total_bound
+#print axioms ATSPCore.Stream.plain_calls
+#print axioms ATSPCore.Stream.overlay_calls
+
+#print axioms ATSPCore.best_attains
+#print axioms ATSPCore.charge_bound
+#print axioms ATSPCore.edge_bound
+#print axioms ATSPCore.run_bound
+#print axioms ATSPCore.word_bound
+#print axioms ATSPCore.packing_bound
+#print axioms ATSPCore.assignment_bound
+#print axioms ATSPCore.tour_bound
+
+#print axioms ATSPCore.Stream.choose_depth
+#print axioms ATSPCore.Stream.word_depth
+#print axioms ATSPCore.Stream.events_bound
+#print axioms ATSPCore.Stream.traversal_bound
+
+#print axioms ATSPCore.Stream.overhead_exp
+#print axioms ATSPCore.Stream.cube
+#print axioms ATSPCore.Stream.cube_log
+#print axioms ATSPCore.Stream.eventual_room
+#print axioms ATSPCore.Stream.fixed_room
+#print axioms ATSPCore.Stream.slack
+#print axioms ATSPCore.Stream.inflate
+#print axioms ATSPCore.Stream.power_slack
+#print axioms ATSPCore.Stream.absorb
+#print axioms ATSPCore.Stream.call_rate
+#print axioms ATSPCore.Stream.reported_calls
+
 open Lean
 
 /-- Inspect all imported declarations of the library, including auxiliary names. -/
@@ -250,7 +329,7 @@ def auditATSPCore : CoreM Unit := do
           unless used.contains ax do used := ax :: used
         checked := checked + 1
       IO.println s!"{name} {data.constNames.size}"
-  if modules != 32 || checked == 0 then throwError "Unexpected scope {modules} / {checked}"
+  if modules != 40 || checked == 0 then throwError "Unexpected scope {modules} / {checked}"
   IO.println s!"MODULES={modules} DECLARATIONS={checked} THEOREMS={theorems}"
   IO.println s!"AXIOMS={used.length} {used} NONSTANDARD=0"
 

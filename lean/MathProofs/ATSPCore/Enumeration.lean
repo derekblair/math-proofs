@@ -1,5 +1,6 @@
 import Mathlib.Data.Nat.Choose.Sum
 import Mathlib.Data.Rat.Cast.Order
+import Mathlib.Data.Rat.Cast.Lemmas
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.NormNum
@@ -22,34 +23,46 @@ lemma choose_mono_left {j : ℕ} (hj : j ≤ h) (hp : 2*h ≤ p) :
   | succ h _ ih =>
     exact (ih (by omega)).trans (Nat.choose_le_succ_of_lt_half_left (by omega))
 
-lemma binom_term {j n : ℕ} (hj : j ≤ n) {t : ℚ} (ht : 0 < t) :
-    (n.choose j : ℚ) * t^j ≤ (1+t)^n := by
+section
+variable {K : Type} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
+
+lemma binom_term {j n : ℕ} (hj : j ≤ n) {t : K} (ht : 0 < t) :
+    (n.choose j : K) * t^j ≤ (1+t)^n := by
   rw [add_comm,add_pow,mul_comm]
   simp only [one_pow,mul_one]
-  exact single_le_sum (f := fun i => t^i * (n.choose i : ℚ)) (fun i _ => by positivity)
+  exact single_le_sum (f := fun i => t^i * (n.choose i : K)) (fun i _ => by positivity)
     (mem_range.mpr (by omega))
 
-lemma branch_tilt (hp : 2*h ≤ p) (hh : d+s ≤ h) (hm : d ≤ m)
-    {t : ℚ} (ht : 0 < t) :
-    branch p m d s ≤ (p.choose h : ℚ) * 4^(m+h) * (1+t)^h * (1+1/(4*t))^m := by
-  have a : (p.choose (d+s) : ℚ) ≤ p.choose h := by exact_mod_cast choose_mono_left hh hp
-  have b : ((d+s).choose d : ℚ) ≤ h.choose d := by exact_mod_cast Nat.choose_le_choose d hh
-  have c : (4:ℚ)^(m+s+d) ≤ 4^(m+h) := pow_le_pow_right₀ (by norm_num) (by omega)
-  have e : (4:ℚ)^d * t^d * (1/(4*t))^d = 1 := by
+lemma tilt (hp : 2*h ≤ p) (hh : d+s ≤ h) (hm : d ≤ m)
+    {t : K} (ht : 0 < t) :
+    (branch p m d s : K) ≤ (p.choose h : K) * 4^(m+h) * (1+t)^h * (1+1/(4*t))^m := by
+  unfold branch
+  simp only [Rat.cast_mul,Rat.cast_natCast,Rat.cast_pow,Rat.cast_ofNat]
+  have a : (p.choose (d+s) : K) ≤ p.choose h := by exact_mod_cast choose_mono_left hh hp
+  have b : ((d+s).choose d : K) ≤ h.choose d := by exact_mod_cast Nat.choose_le_choose d hh
+  have c : (4:K)^(m+s+d) ≤ 4^(m+h) := pow_le_pow_right₀ (by norm_num) (by omega)
+  have e : (4:K)^d * t^d * (1/(4*t))^d = 1 := by
     rw [← mul_pow,← mul_pow,mul_one_div_cancel (by positivity),one_pow]
   calc
-    _ ≤ (p.choose h : ℚ) * h.choose d * m.choose d * 4^(m+s) :=
+    _ ≤ (p.choose h : K) * h.choose d * m.choose d * 4^(m+s) :=
       mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right
         (mul_le_mul a b (by positivity) (by positivity)) (by positivity)) (by positivity)
-    _ = (p.choose h : ℚ) * 4^(m+s+d) * (h.choose d * t^d) *
+    _ = (p.choose h : K) * 4^(m+s+d) * (h.choose d * t^d) *
         (m.choose d * (1/(4*t))^d) := by
       rw [pow_add _ (m+s)]
       calc
-        _ = ((p.choose h : ℚ) * h.choose d * m.choose d * 4^(m+s)) * ((4:ℚ)^d * t^d * (1/(4*t))^d) := (mul_one _).symm.trans (by rw [e])
+        _ = ((p.choose h : K) * h.choose d * m.choose d * 4^(m+s)) * ((4:K)^d * t^d * (1/(4*t))^d) := (mul_one _).symm.trans (by rw [e])
         _ = _ := by ring
     _ ≤ _ := mul_le_mul (mul_le_mul (mul_le_mul_of_nonneg_left c (by positivity))
       (binom_term (by omega) ht) (by positivity) (by positivity))
       (binom_term hm (by positivity)) (by positivity) (by positivity)
+
+end
+
+lemma branch_tilt (hp : 2*h ≤ p) (hh : d+s ≤ h) (hm : d ≤ m)
+    {t : ℚ} (ht : 0 < t) :
+    branch p m d s ≤ (p.choose h : ℚ) * 4^(m+h) * (1+t)^h * (1+1/(4*t))^m := by
+  simpa only [Rat.cast_id] using tilt hp hh hm ht
 
 lemma plain (hp : 2*m ≤ p) (hh : d+s ≤ m) :
     branch p m d s ≤ (p.choose m : ℚ) * 36^m := by
