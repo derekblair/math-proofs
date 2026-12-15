@@ -14,6 +14,7 @@ open Lean
 #check TomarPencil.exclude_of_packing
 #check TomarPencil.exclude_of_classified
 #check TomarPencil.exclude_of_cliques
+#check TomarPencil.exclude_of_branches
 #print axioms TomarPencil.named
 #print axioms TomarPencil.label_census
 #print axioms TomarPencil.eight_census
@@ -52,6 +53,49 @@ open Lean
 #print axioms TomarPencil.cliques_iff_packing
 #print axioms TomarPencil.packing_of_cliques
 #print axioms TomarPencil.exclude_of_cliques
+
+#print axioms TomarPencil.TD.Skeleton.Selection.far_trans
+#print axioms TomarPencil.TD.Skeleton.Selection.corner_at
+#print axioms TomarPencil.TD.Skeleton.Selection.has_layout
+#print axioms TomarPencil.TD.Skeleton.Selection.Layout.covers
+#print axioms TomarPencil.TD.Skeleton.Selection.Layout.names
+#print axioms TomarPencil.TD.Skeleton.Selection.Corner.turn_ne
+#print axioms TomarPencil.TD.Skeleton.Selection.both_orders
+#print axioms TomarPencil.TD.Skeleton.Selection.paired_count
+#print axioms TomarPencil.TD.Skeleton.Selection.remaining_count
+#print axioms TomarPencil.TD.Skeleton.Selection.Corner.arms
+#print axioms TomarPencil.TD.Skeleton.Selection.Layout.take_rows
+#print axioms TomarPencil.TD.Skeleton.Selection.families
+#print axioms TomarPencil.TD.Skeleton.Selection.Corner.coupled_next
+#print axioms TomarPencil.TD.Skeleton.Selection.couple_cycle
+#print axioms TomarPencil.TD.Skeleton.Selection.Corner.shared_right
+#print axioms TomarPencil.TD.Skeleton.Selection.Corner.inverse
+#print axioms TomarPencil.TD.Skeleton.Selection.shared_classes
+#print axioms TomarPencil.TD.Skeleton.Selection.omitted_line
+#print axioms TomarPencil.TD.Skeleton.Selection.Corner.diagonal_entries
+#print axioms TomarPencil.TD.Skeleton.Selection.Corner.different_classes
+#print axioms TomarPencil.Mixed.normalize
+#print axioms TomarPencil.Mixed.Numbering.hub
+#print axioms TomarPencil.Mixed.affine
+#print axioms TomarPencil.Mixed.trajectory
+#print axioms TomarPencil.Mixed.coupled
+#print axioms TomarPencil.Mixed.checked
+#print axioms TomarPencil.Mixed.no_diagram
+#print axioms TomarPencil.Mixed.Chart.bound
+#print axioms TomarPencil.Mixed.Chart.six_lines
+#print axioms TomarPencil.Mixed.Chart.diagram
+#print axioms TomarPencil.Mixed.Chart.impossible
+#print axioms TomarPencil.TD.Skeleton.aligned_count
+#print axioms TomarPencil.TD.Skeleton.Vertex.transport
+#print axioms TomarPencil.TD.Skeleton.Clique.hall
+#print axioms TomarPencil.TD.Skeleton.reject_of_hall
+#print axioms TomarPencil.TD.Skeleton.reject_of_five
+#print axioms TomarPencil.TD.Skeleton.internal_agreement
+#print axioms TomarPencil.TD.Skeleton.Selection.diagonal_class
+#print axioms TomarPencil.TD.Skeleton.five_partners
+#print axioms TomarPencil.TD.Skeleton.Clique.five
+#print axioms TomarPencil.cliques_of_branches
+#print axioms TomarPencil.exclude_of_branches
 
 #eval show CoreM Unit from do
   let env ← getEnv

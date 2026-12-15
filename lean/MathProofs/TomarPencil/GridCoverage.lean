@@ -1,4 +1,4 @@
-import MathProofs.TomarPencil.CliqueCover
+import MathProofs.TomarPencil.SpreadBranches
 import MathProofs.TomarPencil.Family0
 import MathProofs.TomarPencil.Family1
 import MathProofs.TomarPencil.Family2
@@ -50,5 +50,8 @@ theorem exclude_of_classified (h : ClassifiedCases P L) : IsEmpty (Pencil A) :=
 
 theorem exclude_of_cliques (h : CliqueCases P L) : IsEmpty (Pencil A) :=
   exclude_of_packing (packing_of_cliques h)
+
+theorem exclude_of_branches (place : MixedPlacement P L) (uniform : UniformCases P L) :
+    IsEmpty (Pencil A) := exclude_of_cliques (cliques_of_branches place uniform)
 
 end TomarPencil

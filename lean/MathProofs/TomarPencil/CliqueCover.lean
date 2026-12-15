@@ -17,22 +17,27 @@ theorem Vertex.size (v : S.Vertex t F) : (S.used F).card = 810 := by
   rw [used,card_biUnion sep,sum_congr rfl size,sum_const,v.2.1]
   decide
 
+theorem Clique.covers_at (a : o ∈ S.axisPts) {G : L → Finset (Finset L)}
+    (v : ∀ s ∈ S.anchors o, S.Vertex s (G s))
+    (d : ∀ s ∈ S.anchors o, ∀ t ∈ S.anchors o, s ≠ t → Disjoint (S.used (G s)) (S.used (G t))) :
+    (S.anchors o).biUnion (fun s => S.used (G s)) = S.targets := by
+  have sep : (↑(S.anchors o) : Set L).PairwiseDisjoint (fun s => S.used (G s)) :=
+    fun _ j _ k n => d _ j _ k n
+  refine eq_of_subset_of_card_le ?_ ?_
+  · intro p j
+    obtain ⟨s,k,u⟩ := mem_biUnion.mp j
+    obtain ⟨R,r,b⟩ := mem_biUnion.mp u
+    exact (mem_filter.mp ((v s k).1 r)).2.2 b
+  rw [S.targets_card,card_biUnion sep,sum_congr rfl (fun m k => (v m k).size),
+    sum_const,S.twelve a]
+  decide
+
 theorem Clique.covers (h : S.Clique o t F) (a : o ∈ S.axisPts) (i : t ∈ S.anchors o) :
     ∃ G ⊆ S.candidates, G.card ≤ 108 ∧ S.Separate G ∧ F ⊆ G ∧
       ∀ p ∈ S.targets, ∃ R ∈ G, p ∈ pairsOf (S.complete R) := by
   obtain ⟨f,e,v,d⟩ := h
   let G := (S.anchors o).biUnion f
-  let B := fun m => S.used (f m)
-  have sep : (↑(S.anchors o) : Set L).PairwiseDisjoint B := fun _ j _ k n => d _ j _ k n
-  have sub : (S.anchors o).biUnion B ⊆ S.targets := by
-    intro p j
-    obtain ⟨m,k,u⟩ := mem_biUnion.mp j
-    obtain ⟨R,r,b⟩ := mem_biUnion.mp u
-    exact (mem_filter.mp ((v m k).1 r)).2.2 b
-  have all := eq_of_subset_of_card_le sub (by
-    rw [S.targets_card,card_biUnion sep,sum_congr rfl (fun m k => (v m k).size),
-      sum_const,S.twelve a]
-    decide)
+  have all := Clique.covers_at a v d
   have bound : G.card ≤ 108 := by
     apply card_biUnion_le.trans
     rw [sum_congr rfl (fun m k => (v m k).2.1),sum_const,S.twelve a]
