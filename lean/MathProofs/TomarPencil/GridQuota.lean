@@ -74,7 +74,7 @@ theorem Shows.ban {V : B.View p x} (f : V.Shows z a) {i j}
     (h : Disjoint (B.ends (V.cell i)) (B.ends (V.cell j))) : both a i j = false := by
   apply Bool.eq_false_iff.mpr
   intro k
-  exact disjoint_left.mp h ((f _).mp (Bool.and_eq_true.mp k).1) ((f _).mp (Bool.and_eq_true.mp k).2)
+  exact disjoint_left.mp h ((f _).mp (Bool.and_eq_true_iff.mp k).1) ((f _).mp (Bool.and_eq_true_iff.mp k).2)
 
 theorem feasible (h : B.Sieved) (C : B.Coloring p) (i₁ : p ≠ q) (i₂ : p ≠ r) (i₃ : q ≠ r)
     (R : Request)

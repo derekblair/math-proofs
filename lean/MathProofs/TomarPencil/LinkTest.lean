@@ -61,7 +61,7 @@ theorem sound (c : Cell → Cell → ℕ) (sym : ∀ i j, c i j = c j i)
   have t (j : Cell) : R.need j ≤ R.room j := by
     rw [← mass,room,← sum_eq]
     exact sum_le_sum fun k _ => bound j k
-  refine Bool.and_eq_true.mpr ⟨decide_eq_true (t i),decide_eq_true ?_⟩
+  refine Bool.and_eq_true_iff.mpr ⟨decide_eq_true (t i),decide_eq_true ?_⟩
   rw [← mass,← sum_eq]
   apply sum_le_sum
   intro j _
@@ -71,7 +71,7 @@ theorem sound (c : Cell → Cell → ℕ) (sym : ∀ i j, c i j = c j i)
   · rename_i e
     by_contra! n
     have lt := sum_lt_sum (s := univ) (fun k _ => bound j k) ⟨i,mem_univ _,n⟩
-    rw [mass,sum_eq,beq_iff_eq.mp e] at lt
+    rw [mass,sum_eq,eq_of_beq e] at lt
     exact lt_irrefl _ lt
   exact Nat.zero_le _
 

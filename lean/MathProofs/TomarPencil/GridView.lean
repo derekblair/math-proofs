@@ -16,6 +16,7 @@ structure View (B : Board P L) (p : Fin 3) (x : P) where
   diag : ∀ i, main i = true ↔ x ∈ B.ends (cell i)
   post : ∀ i j, far i j = true ↔ Disjoint (B.posts (cell i)) (B.posts (cell j))
 
+omit [DecidableEq L] in
 theorem Valid.post_disjoint (h : B.Valid) (hl : l ∈ B.grid p) (hm : m ∈ B.grid p)
     (ne : l ≠ m) (a : x ∈ B.ends l) (b : x ∈ B.ends m) : Disjoint (B.posts l) (B.posts m) := by
   apply disjoint_left.mpr
@@ -85,10 +86,12 @@ theorem Sieved.view (h : B.Sieved) (hx : x ∈ B.Z) (z : B.deficit p x = 0) :
 def Together (B : Board P L) (p : Fin 3) (x y : P) :=
   ∃ l ∈ B.grid p, x ∈ B.ends l ∧ y ∈ B.ends l
 
+omit [DecidableEq L] in
 theorem Together.swap (h : B.Together p x y) : B.Together p y x := by
   obtain ⟨l,t,a,b⟩ := h
   exact ⟨l,t,b,a⟩
 
+omit [DecidableEq L] in
 theorem Together.unique (h : B.Valid) (n : x ≠ y) {q} (a : B.Together p x y)
     (b : B.Together q x y) : p = q := by
   obtain ⟨l,hl,u,v⟩ := a

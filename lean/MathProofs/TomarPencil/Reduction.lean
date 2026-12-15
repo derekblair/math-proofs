@@ -1,6 +1,6 @@
 import MathProofs.TomarPencil.Catalog
 import MathProofs.TomarPencil.FourTypes
-import MathProofs.TomarPencil.Unresolved
+import MathProofs.TomarPencil.AlignedTriplet
 
 /-! The exact interface between the finite computation, the incidence proof,
 and Tomar's external theorem. -/
@@ -62,5 +62,9 @@ on the block design before any free spreads have been assigned. -/
 theorem exclude_of_searches [DecidableEq L] (boards : EightCensus P L Catalog.entries)
     (arrays : TripletsRejected P L) : IsEmpty (Pencil A) :=
   exclude_of_triplets (grids_of_eight boards) (noTriplet_of_rejected arrays)
+
+theorem exclude_of_alignment [DecidableEq L] (boards : FourCensus P L Catalog.entries)
+    (arrays : AlignedRejected P L) : IsEmpty (Pencil A) :=
+  ⟨fun D => D.no_concentration arrays (concentrated_of_complete (complete_of_four boards) D)⟩
 
 end TomarPencil

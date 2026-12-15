@@ -8,11 +8,22 @@ open Finset
 variable {P L : Type*} [DecidableEq P] [DecidableEq L] {A : Arc P L}
 
 /-- A restriction on the array itself, before trying spread completions. -/
+def TD.TripletWith (T : TD P L) (E : Finset P) (test : Finset P → Prop) : Prop :=
+  ∃ U ∈ T.columns, U ≠ E ∧ ∃ S : Finset (Finset P), S.card = 3 ∧
+    (∀ Y ∈ S, Nonempty (T.Subarray E Y) ∧ test Y) ∧
+    ∀ Y ∈ S, ∀ Z ∈ S, Y ≠ Z → U ∩ Y = U ∩ Z ∧
+      ∀ V ∈ T.columns, V ≠ E → V ≠ U → Disjoint (V ∩ Y) (V ∩ Z)
+
 def TD.Triplet (T : TD P L) (E : Finset P) : Prop :=
   ∃ U ∈ T.columns, U ≠ E ∧ ∃ S : Finset (Finset P), S.card = 3 ∧
     (∀ Y ∈ S, Nonempty (T.Subarray E Y)) ∧
     ∀ Y ∈ S, ∀ Z ∈ S, Y ≠ Z → U ∩ Y = U ∩ Z ∧
       ∀ V ∈ T.columns, V ≠ E → V ≠ U → Disjoint (V ∩ Y) (V ∩ Z)
+
+theorem TD.TripletWith.forget {T : TD P L} {E : Finset P} {test : Finset P → Prop}
+    (h : T.TripletWith E test) : T.Triplet E := by
+  obtain ⟨U,u,n,D,k,j,m⟩ := h
+  exact ⟨U,u,n,D,k,fun Y y => (j Y y).1,m⟩
 
 namespace Axis
 variable (F : Axis A) {o : P} {m : L}
@@ -26,9 +37,11 @@ theorem contains_line (h : o ∈ A.block F.line) (k : o ∈ A.block m)
   exact one_lt_card.mpr ⟨x,mem_inter.mpr ⟨(A.mem_block.mp hx).1,a⟩,
     o,mem_inter.mpr ⟨(A.mem_block.mp k).1,F.common _ hX h⟩,n⟩
 
-theorem crossing (G : Axis A) (h : o ∈ A.block F.line) (k : o ∈ A.block G.line)
-    (diff : F.line ≠ G.line) {X : Finset P} (hx : X ∈ F.planes) (gx : X ∈ G.planes) :
-    F.design.Triplet F.extra := by
+theorem crossing_with (G : Axis A) (h : o ∈ A.block F.line) (k : o ∈ A.block G.line)
+    (diff : F.line ≠ G.line) {X : Finset P} (hx : X ∈ F.planes) (gx : X ∈ G.planes)
+    {test : Finset P → Prop}
+    (ok : ∀ Y, A.Closed Y → o ∈ Y → ¬ A.block F.line ⊆ Y → test Y) :
+    F.design.TripletWith F.extra test := by
   have hu : F.part X ∈ F.groups := mem_image_of_mem _ hx
   let S := G.planes.erase X
   have sub (Y) (hy : Y ∈ S) : Y ∈ G.planes := (mem_erase.mp hy).2
@@ -45,7 +58,8 @@ theorem crossing (G : Axis A) (h : o ∈ A.block F.line) (k : o ∈ A.block G.li
       ⟨(A.mem_block.mp hz).1,(A.mem_block.mp a).1⟩ ⟨(A.mem_block.mp h).1,(A.mem_block.mp k).1⟩)
   refine ⟨F.part X,mem_insert_of_mem hu,fun e => F.extra_new (e ▸ hu),S,
     by rw [show S = G.planes.erase X from rfl,card_erase_of_mem gx,G.four],
-    fun Y hy => ⟨F.subarray (G.closed _ (sub _ hy)) (n Y hy)⟩,?_⟩
+    fun Y hy => ⟨⟨F.subarray (G.closed _ (sub _ hy)) (n Y hy)⟩,
+      ok Y (G.closed _ (sub _ hy)) (G.common _ (sub _ hy) k) (n Y hy)⟩,?_⟩
   intro Y hy Z hz ne
   have e (U) (u : U ∈ S) : F.part X ∩ U = A.block G.line \ A.block F.line := by
     rw [← meet U u]; ext x; simp only [part,mem_sdiff,mem_inter]; tauto
@@ -61,6 +75,11 @@ theorem crossing (G : Axis A) (h : o ∈ A.block F.line) (k : o ∈ A.block G.li
   have xp : x ∈ F.part X := mem_sdiff.mpr ⟨G.common _ gx xm,
     fun xh => (F.group_in v xv).2 (A.mem_block.mp xh).1⟩
   exact vn (F.col_unique hv (mem_insert_of_mem hu) xv xp)
+
+theorem crossing (G : Axis A) (h : o ∈ A.block F.line) (k : o ∈ A.block G.line)
+    (diff : F.line ≠ G.line) {X : Finset P} (hx : X ∈ F.planes) (gx : X ∈ G.planes) :
+    F.design.Triplet F.extra :=
+  (F.crossing_with G h k diff hx gx (test := fun _ => True) (fun _ _ _ _ => trivial)).forget
 
 end Axis
 end TomarPencil
