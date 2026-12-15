@@ -1,0 +1,376 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Simultaneous Sharp Coordinate Loads at Degree Sixteen},
+  pdfauthor={Derek Blair}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newcommand{\cD}{\mathcal D}
+\newcommand{\cF}{\mathcal F}
+\newcommand{\cR}{\mathcal R}
+\newcommand{\cB}{\mathcal B}
+\newcommand{\N}{N_H}
+\setlength{\parskip}{3pt}
+\setlength{\parindent}{1.2em}
+\title{Simultaneous Sharp Coordinate Loads\\at Degree Sixteen}
+\author{Derek Blair}
+\date{December 9, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We construct a simple 16-regular graph with a specified Hamilton cycle on
+384 vertices. For every choice of the deleted root in the atomic-event
+construction of Liu, Liu, and Ning, one Bernoulli coordinate simultaneously
+has zero load $15\alpha^{15}$ and one load $30\beta\alpha^{14}$, using the
+original weights $\alpha^{|Z|}\beta^{|R|}$. The counts concern distinct
+atomic specifications. Thus the two coordinate-load estimates can both
+be attained at the same coordinate when the closed-neighborhood size is
+15. The graph also has an explicit second Hamilton cycle.
+The global construction and its interpretation as weighted atoms are
+proved in prose. A companion Lean file proves six finite certificates:
+the two local graph checks, the two closure-count checks, routing for
+all 384 roots, and two green edges used by the second cycle. These
+certificates were freshly checked with Lean 4.35.0 and use no axioms.
+The weighted-load theorem is not end-to-end formalized. No failure of
+Harris's full event-product criterion, or counterexample to Sheehan's
+conjecture, is asserted.
+\end{abstract}
+
+\section{Statement and atomic-event conventions}
+
+Fix a Hamilton cycle $C$ in a simple graph $G$, and put $H=G-E(C)$.
+We call the edges of $C$ red and the edges of $H$ green. For a vertex
+$v$, its closed green neighborhood is $D_v=N_H[v]$. Let $\cD$ be the
+family of distinct sets among these neighborhoods. For a deleted root
+$\rho$, write $P=C-\rho$, and choose the bipartition
+$V(P)=A\mathbin{\dot\cup}B$ with at most one endpoint in $A$.
+
+We use the definitions of \cite[\S\S2--3]{LLN}. For $D\in\cD$, put
+\[
+ Z_D=D\cap B,\qquad
+ \cF_D=\{N_P(a):a\in D\cap A\}.
+\]
+Let $\cR_D$ be the inclusion-minimal transversals of $\cF_D$ that are
+disjoint from $Z_D$. An atomic specification $E(D,R)$ requires value
+zero on $Z_D$ and value one on $R$. The bad-event family $\cB$ consists
+of distinct such specifications with $\rho\notin D$ and $R\in\cR_D$.
+Set
+\[
+ \alpha=\frac{29}{40},\qquad \beta=\frac{14}{40},\qquad
+ \mu(E)=\alpha^{|Z_E|}\beta^{|R_E|}.
+\]
+The coordinate loads are
+\[
+ \Lambda_0(b)=\sum_{\substack{E\in\cB\\b\in Z_E}}\mu(E),
+ \qquad
+ \Lambda_1(b)=\sum_{\substack{E\in\cB\\b\in R_E}}\mu(E).
+\]
+These definitions count specifications, not their potentially repeated
+representations by pairs $(D,R)$.
+
+\begin{theorem}[Global construction; prose-supported result]\label{thm:main}
+There is a simple 16-regular graph $G$ on 384 vertices with a specified
+Hamilton cycle $C$ such that, for every root $\rho\in V(C)$, some
+coordinate $b\in B$ satisfies
+\[
+ \Lambda_0(b)=15\alpha^{15},\qquad
+ \Lambda_1(b)=30\beta\alpha^{14}.
+\]
+The graph $G$ has a Hamilton cycle distinct from $C$.
+\end{theorem}
+
+For an $r$-regular graph, the closed green neighborhoods have size
+$k=r-1$. The expressions in the theorem are the two load bounds
+$k\alpha^k$ and $2k\beta\alpha^{k-1}$ at $k=15$. The numerical
+inequalities and conclusion established in \cite{LLN} for $k\geq17$
+are not extended to $k=15$ here. Our assertion is an exact count in a
+particular graph. In fact, once the atoms have been counted, the two
+equalities hold for any positive choices of $\alpha$ and $\beta$ with
+the same monomial weighting.
+
+\section{Four local graph gadgets}
+
+Label the vertices of $C=C_{384}$ by $0,1,\ldots,383$ in cyclic order.
+For $j\in\{0,1,2,3\}$, block $j$ consists of the vertices
+$96j+t$, where $0\leq t<96$. Its target parity is $p_j=j\bmod2$.
+Within the block, let $B_j$ consist of the 48 local labels of parity
+$p_j$, and let $A_j$ consist of the other 48 local labels. These names
+describe the gadget; a selected block will later have $B_j\subseteq B$.
+
+In block $j$ choose the target local label
+\[
+ b_j=\begin{cases}2,&p_j=0,\\1,&p_j=1.\end{cases}
+\]
+Its two red neighbors within the block are denoted $x_0<x_1$.
+They are precisely the first two vertices of $A_j$ in increasing
+local-label order. Divide the increasing list $B_j$ into three
+successive sets $U_0,U_1,U_2$, each of size 16. In particular, $b_j$
+belongs to $U_0$. Define all green edges as follows.
+
+\begin{enumerate}
+\item On $U_0$, take $K_{16}$ with the perfect matching removed that
+pairs its local indices $i$ and $i+8$ for $0\leq i<8$.
+\item For $s\in\{0,1\}$, let $X_s$ be the first 14 vertices of
+$U_{s+1}$, and let $Y_s=U_{s+1}\setminus X_s$ be the remaining pair.
+On $U_{s+1}$ take $K_{16}$, remove the 14-cycle on $X_s$ in its
+increasing cyclic order, and remove the edge joining the two vertices
+of $Y_s$. Join $x_s$ to every vertex of $X_s$.
+\item On the remaining 46 vertices of $A_j$, take the seventh power
+of the cycle in increasing local-label order: two vertices are joined
+when their cyclic distance is at most seven.
+\end{enumerate}
+There are no further green edges, and no green edges between blocks.
+Let $G$ be the union of this green graph $H$ and the red cycle $C$.
+
+\begin{lemma}\label{lem:degree}
+The graph $H$ is simple, undirected, and 14-regular. Its edges are
+disjoint from the edges of $C$, so $G$ is 16-regular.
+\end{lemma}
+
+\begin{proof}
+Each vertex of $U_0$ loses one of its 15 clique neighbors. A vertex of
+$X_s$ loses its two cycle neighbors within $U_{s+1}$ and gains $x_s$,
+so its green degree is $15-2+1=14$. Each vertex of $Y_s$ loses just
+the edge to the other vertex of $Y_s$, and hence has degree 14.
+Each $x_s$ has precisely the 14 green neighbors in $X_s$. Finally,
+each vertex in the 46-vertex filler cycle has seven green neighbors
+in either direction; these 14 vertices are distinct.
+
+All these edges are undirected and join distinct vertices. Except
+for the two stars from $x_s$ to $X_s$, green edges join vertices of
+the same parity, whereas red edges join opposite parities. The star
+centers have local labels at most three, while their endpoints have
+local labels at least 32. Thus star edges are not red edges either.
+Red edges between blocks cannot be green, since every green edge
+stays within a block. Adding the two red edges incident with each
+vertex gives degree 16.
+\end{proof}
+
+The construction already exhibits a second Hamilton cycle. In block
+zero, $4$ and $6$ are adjacent in the first B component, and $5$ and
+$7$ are adjacent in the A filler. Replacing the red segment
+\[
+ 4,5,6,7\quad\hbox{by}\quad4,6,5,7
+\]
+therefore uses the green edges $\{4,6\}$ and $\{5,7\}$ and the red
+edge $\{5,6\}$. Keeping the rest of $C$ unchanged visits every vertex
+exactly once and gives a distinct Hamilton cycle.
+
+\section{Routing an arbitrary root}
+
+Fix any $\rho\in\{0,\ldots,383\}$. Both endpoints of $C-\rho$ have
+parity opposite to $\rho$. As the path has 383 vertices, its endpoints
+lie in the same bipartition class. The convention that at most one
+endpoint lies in $A$ therefore puts both endpoints in $B$, and $B$
+is exactly the parity class opposite to $\rho$.
+
+There are two block indices $j$ whose target parity is opposite to
+$\rho$. At most one of them is the block containing $\rho$. Choose
+one of the others, so
+\[
+ j\bmod2\ne\rho\bmod2,
+ \qquad j\ne\left\lfloor\rho/96\right\rfloor.
+\]
+In this block $B_j\subseteq B$ and $A_j\subseteq A$, and every green
+closure in the block avoids $\rho$. Let $b=96j+b_j$ and interpret
+$x_0,x_1,U_s,X_s,Y_s$ as global vertices and sets in this block.
+
+Both red neighbors $x_0,x_1$ of $b$ remain in $P$. Each also retains
+both of its red neighbors: it belongs to $A$, while the root belongs
+to the global parity class of $A$, so no red neighbor of $x_s$ can
+be the root. Consequently $N_P(x_s)$ is a pair containing $b$.
+There is a boundary detail when $b_j=1$: the other red neighbor of
+$x_0$, whose local label is zero, lies in the preceding block (with
+indices interpreted cyclically). That vertex has B parity and hence
+cannot equal $\rho$. Thus the same two-element constraint applies
+in this case, even when it crosses a block boundary.
+
+\section{Exact enumeration of the loads}
+
+\subsection{The zero load}
+
+An atom requiring zero at $b$ must arise from a closure $D$ containing
+$b$. By symmetry of the green graph, the possible centers are exactly
+the vertices of $N_H[b]$. They are 15 vertices of $U_0$: all vertices
+of $U_0$ except the matching partner of $b$.
+
+For a center $v\in U_0$, the closed neighborhood is
+\[
+ N_H[v]=U_0\setminus\{m(v)\},
+\]
+where $m(v)$ denotes its matching partner. The 15 relevant closures
+are distinct because $m$ is injective. Each lies entirely in $B$ and
+has size 15. For every such closure $D$, the constraint family
+$\cF_D$ is empty, and its unique inclusion-minimal transversal is
+the empty set. Hence this closure contributes exactly the atom
+$(Z_D,R)=(D,\varnothing)$ of weight $\alpha^{15}$.
+
+Every such closure is root-free by the choice of block, and its zero
+specification distinguishes it from the others. No other closure can
+give an atom requiring zero at $b$. Therefore
+\[
+ \Lambda_0(b)=15\alpha^{15}.
+\]
+
+\subsection{The one load}
+
+If a minimal transversal $R$ contains $b$, some constraint must
+contain $b$; otherwise $R\setminus\{b\}$ remains a transversal.
+Every constraint has the form $N_P(a)$ with $a\in D\cap A$.
+Therefore such an $a$ must be one of $x_0,x_1$. It follows that every
+atom requiring one at $b$ arises from a closure containing at least
+one of those two vertices.
+
+For fixed $s\in\{0,1\}$, the centers whose closures contain $x_s$
+are exactly $x_s$ and the 14 vertices of $X_s$. All these closures
+have A-part $\{x_s\}$. Their B-parts can be described explicitly:
+\[
+ \begin{aligned}
+ Z_{N_H[x_s]}&=X_s,\\
+ Z_{N_H[u]}&=U_{s+1}\setminus\{u^-,u^+\}
+       &&(u\in X_s),
+ \end{aligned}
+\]
+where $u^-,u^+$ are the two cycle neighbors of $u$ in the deleted
+14-cycle on $X_s$. In the second expression $u$ itself is present
+because the neighborhood is closed. Each of these B-parts has size
+14 and excludes $b\in U_0$.
+
+For each closure the constraint family is the single pair
+$\cF_D=\{N_P(x_s)\}$. The set $\{b\}$ is an allowed minimal
+transversal, and it is the only minimal transversal containing $b$.
+Thus the closure yields exactly one one-at-$b$ specification of
+weight $\beta\alpha^{14}$.
+
+It remains to check distinctness, rather than merely counting
+centers. The set $X_s$ contains neither vertex of $Y_s$, whereas
+every other displayed B-part contains both of them. Among the 14
+other B-parts, equality would mean equality of the omitted neighbor
+pairs $\{u^-,u^+\}$. On a cycle of length 14, different vertices
+have different neighbor pairs. For example, in indices modulo 14,
+equality of $\{i-1,i+1\}$ and $\{j-1,j+1\}$ either gives $i=j$
+directly or would force $4=0$ modulo 14. Thus all 15 sets for fixed
+$s$ are distinct. The two collections belong to the disjoint sets
+$U_1$ and $U_2$, and their nonempty B-parts cannot coincide.
+
+We have therefore obtained 30 distinct specifications, all with
+positive set $\{b\}$. The minimality argument above rules out any
+additional one-at-$b$ atom. Hence
+\[
+ \Lambda_1(b)=30\beta\alpha^{14}.
+\]
+Together with the zero count, Lemma~\ref{lem:degree}, and the explicit
+second cycle, this proves Theorem~\ref{thm:main}.
+
+\section{Lean certificates and verification boundary}
+
+The companion file \texttt{SharpLoadsFixture.lean} works with ordered
+lists of the 96 local labels and Boolean adjacency predicates. Its
+only import is \texttt{Lean.Elab.Tactic.Omega}; no Mathlib dependency
+is needed for this fixture. All six exported theorem declarations
+are closed statements, with no theorem hypotheses.
+
+The predicate \texttt{graphOK p} checks, for all local vertices, green
+degree 14, absence of loops, symmetry, and disjointness from local
+red edges. The predicate \texttt{zeroOK p} checks that the exhaustive
+list of closures containing the target has length 15, has no repeated
+rows, and consists of 15-element sets of target parity.
+The predicate \texttt{oneOK p} checks that the exhaustive list of
+closures containing a red neighbor of the target has length 30;
+its B-parts are distinct, each of size 14 and excluding the target,
+and each A-part is exactly one of those red neighbors.
+
+The exact exported conclusions, all in namespace
+\texttt{SheehanLoadFixture}, are:
+\begin{quote}\small
+\begin{verbatim}
+even_graph : graphOK 0 = true
+odd_graph : graphOK 1 = true
+even_atoms : zeroOK 0 = true /\ oneOK 0 = true
+odd_atoms : zeroOK 1 = true /\ oneOK 1 = true
+all_roots_route : routeOK = true
+second_cycle_green_edges :
+  green 0 4 6 = true /\ green 0 5 7 = true
+\end{verbatim}
+\end{quote}
+Here the ASCII symbol \texttt{/\textbackslash} displays Lean's
+conjunction symbol. The Boolean \texttt{routeOK} exhaustively checks
+that each root in $\{0,\ldots,383\}$ has a block index with opposite
+parity and different from its containing block. The final declaration
+checks the two green edges used in the explicit cycle interchange.
+
+\paragraph{Fresh verification.}
+On December 9, 2026, the fixture was rebuilt from clean module state
+with the repository-pinned Lean 4.35.0, commit
+\texttt{eb6cafb7290e8bd5f2937522d8d804f58f02bafc}.
+The strict replay command, omitting only the output-file argument, was
+\begin{quote}\small
+\begin{verbatim}
+lean +leanprover/lean4:v4.35.0 -j1 --trust=0 \
+  -DwarningAsError=true SharpLoadsFixture.lean
+\end{verbatim}
+\end{quote}
+The fresh build additionally wrote its module output with
+\texttt{-o} \path{/tmp/math-verify-342.W9mJom/SharpLoadsFixture.olean}.
+It exited with code 0 and emitted no warnings. Source inspection
+found zero occurrences of the tokens \texttt{sorry}, \texttt{admit},
+\texttt{native\_decide}, or \texttt{axiom}. The proof terms use
+\texttt{decide}, and \texttt{\#print axioms} reported that every one
+of the six declarations depends on no axioms. In particular, none
+requires even the permitted standard axioms \texttt{propext},
+\texttt{Classical.choice}, and \texttt{Quot.sound}.
+The dossier README's earlier replay describes Lean 4.34.1; it is
+historical evidence, separate from this fresh pinned verification.
+The accompanying \texttt{VERIFY-342.md} records the exact commands,
+exit codes, and full axiom output.
+
+\paragraph{What is and is not formalized.}
+These finite certificates agree with the local construction and its
+enumeration. They do not define the assembled 384-vertex graph,
+Hamilton cycles, minimal transversals, atomic-event families, or
+weighted loads. The passage from local rows to global closures and
+distinct weighted atoms is the written argument in this paper.
+In particular, the declarations named \texttt{even\_atoms} and
+\texttt{odd\_atoms} certify closure data; their names do not make the
+probabilistic interpretation a formal theorem. Similarly, the two
+checked green edges support the written second-cycle construction;
+they are not themselves a Lean Hamiltonicity theorem.
+
+\section{Scope of the obstruction}
+
+The construction shows simultaneous attainment of two separate
+coordinate-load expressions at one coordinate. It therefore prevents
+a universal strict improvement of either expression at closed-neighborhood
+size 15, while keeping the same family of atomic specifications and
+the same monomial weights. It also rules out an argument that assumes
+the two respective worst cases can never occur at a common coordinate.
+
+The full event condition involves a product
+\[
+ \Phi(E)=\prod_{i\in Z_E}(1+\Lambda_1(i))
+          \prod_{i\in R_E}(1+\Lambda_0(i)),
+\]
+together with the event probability and its own weight. Attainment at
+one coordinate does not determine this product for every atom. We
+therefore make no assertion that Harris's criterion fails for this
+graph, nor that alternative weights, event-level estimates, or other
+algorithms cannot succeed. The explicit second Hamilton cycle also
+emphasizes that the construction is a proof-method obstruction of
+the stated kind, not a counterexample to a Hamiltonicity conjecture.
+No priority claim is made.
+
+\begin{thebibliography}{1}
+\bibitem{LLN}
+Haiyang Liu, Xu Liu, and Bo Ning.
+\emph{Every $r$-regular Hamiltonian graph with $r\geq17$ contains a
+second Hamilton cycle}.
+arXiv:2611.06985v1 [math.CO], November 4, 2026.
+\url{https://arxiv.org/abs/2611.06985v1}.
+\end{thebibliography}
+
+\end{document}

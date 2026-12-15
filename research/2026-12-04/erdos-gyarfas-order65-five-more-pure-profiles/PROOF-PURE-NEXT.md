@@ -1,0 +1,7 @@
+# Five more pure order-65 line profiles excluded
+
+This packet concerns only the no-clean conditional pure (30,26,78) residual, specifically ordinary line profiles (6,18,0,2), (7,16,1,2), (8,13,4,1), (8,14,2,2), and (4,21,0,1). The earlier necessary roster provides respectively 2, 3, 12, 1, and 3 signatures (including any rows separately rejected by the bag prefilter). The complete split-path and literal-path checks match on all 21; no cap or actual ordinary graph occurs.
+
+The tests are the checked exact positive-only radius and zero-overlap geometry used in the earlier order-65 packet, plus the typed local coverage envelope and exact high-overlap canonicalization from the ten-zero-line profile. No endpoint weight assumption is needed on a zero-free cubic point. The pair set is a BigInt mask; both programs check exact C16 paths as well as short cycles on each new ordinary path. Every case either closes in typed overlap/visible routing or before pairing the ordinary slot vertices.
+
+Replay with node pure65-alt.js and its cold variant at profile indices 0,2,3,4 for all listed rows (the input also includes profile 1, not certified here). Use pure65-small-tight.js and its cold variant at profile index 3 for the three (4,21,0,1) rows. Values giving a cap or an ordinary skeleton are not an exclusion. audit-65-next.py links each exact log and verifies full coverage of only the five named profiles. This does not close the pure residual, no-clean-hex order 65, or the conjecture, and is not an end-to-end Lean claim.

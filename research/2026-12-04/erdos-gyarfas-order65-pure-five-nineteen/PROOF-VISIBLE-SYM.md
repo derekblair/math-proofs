@@ -1,0 +1,9 @@
+# Pure order-65 profile (5,19,1,1) excluded
+
+This is only the specified line profile of the pure (30,26,78) no-clean residual. The necessary roster has nine signatures, all tested cap-free in exact split and literal path variants. Both variants result in identical deterministic counters with no complete ordinary graph.
+
+The typed visible-edge search now collapses symmetric labels before their first use. Two still-unused cubic points with the same type and exact zero-membership set have the same entire current adjacency (just their zero lines), identical required ordinary degree, and the same remaining constraints. A permutation swapping such points fixes the partial graph and all already-used labels. Considering only the least untouched label of each such class as a new endpoint is exact, because an ordinary positive-to-positive edge uses disjoint zero memberships and therefore endpoints belong to distinct classes. The swaps may be made simultaneously. Candidate deficiency and all forbidden paths are still checked literally, and symmetry is never applied between a used and an unused label.
+
+In the ordinary completion phase the plus radius-four envelope also applies to a zero-free point, but allowed remaining neighbors at that point are bounded by all currently available eligible labels, not just zero-free ones. For a positive point the usual zero-free bound is valid after complete visible routing. Degree-two partner counts are bounded by sorted remaining line-type extrema as before. The earlier capped results are superseded, not counted.
+
+Replay with node pure65-visible-sym.js 2 row and the cold counterpart for each row 0 through 8; compare using audit-visible-sym.py. The input roster contains other line profiles, deliberately not certified by this packet. No full residual, order-65, general conjecture, or Lean closure is claimed.

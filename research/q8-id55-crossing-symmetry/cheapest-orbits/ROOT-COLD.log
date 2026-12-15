@@ -1,0 +1,23 @@
+bases.py: OK
+decoder.py: OK
+id55.py: OK
+literal55.py: OK
+parity57.py: OK
+pilot.py: OK
+pilot55.py: OK
+rooted.py: OK
+sizing.py: OK
+markers.in: OK
+even16-pair.out: OK
+design.log: OK
+literal.log: OK
+pilot.log: OK
+replay.sh: OK
+PROOF.md: OK
+summary 9 10012 78456
+lifted totals [('raw', 11592)]
+independent two-center literal 2 leaf choices 252 actual 0
+independent two-center literal 13 leaf choices 252 actual 0
+independent two-center literal 44 leaf choices 252 actual 0
+independent two-center literal 52 leaf choices 252 actual 0
+independent two-center literal 59 leaf choices 252 actual 0
