@@ -1,6 +1,6 @@
 # Verification of PR #176
 
-**Draft · PARTIAL.** [Volume.bounded_numbered](lean/MathProofs/PolyspacePoset/BoundedChoice.lean) proves the exact labelled extension count by two algorithms and the attained minimum jump number. The [volume identity](lean/MathProofs/PolyspacePoset/VolumeIdentity.lean), the U and A estimates and the joint choice among all four prices are proved. The exponential rates $O^*(2.4889^n)$ and $O^*(2.47144^n)$ with polynomial space hold for the defined resource charges. The remaining [bit-level simulation obligations](#remaining-obligations) prevent an unconditional bit-complexity verdict.
+**Draft · PARTIAL.** [Volume.bounded_numbered](lean/MathProofs/PolyspacePoset/BoundedChoice.lean) proves the exact labelled extension count by two algorithms and the attained minimum jump number. The [volume identity](lean/MathProofs/PolyspacePoset/VolumeIdentity.lean), the U and A estimates and the joint choice among all four prices are proved. [Store.tape_execution](lean/MathProofs/PolyspacePoset/FlatExecution.lean) proves both outputs from the comparison matrix in $O^*(2.4889^n)$ single-instruction transitions on polynomial data space. The $O^*(2.47144^n)$ plain-count bound holds for the defined charges. [Uniform instruction costs and the faster evaluator’s storage proof](#remaining-obligations) are still open.
 
 [Paper](preprints/polyspace-poset-algorithms/paper.pdf) · [Source](preprints/polyspace-poset-algorithms/paper.tex) · [Count and jumps](lean/MathProofs/PolyspacePoset/Histogram.lean) · [Base theorem](lean/MathProofs/PolyspacePoset/Main.lean) · [Audit](lean/PolyspacePosetAudit.lean) · [Reports](research/reports/2026-11-29-polyspace-poset-algorithms/)
 
@@ -134,7 +134,7 @@ The proof counts labelled permutations, including the empty permutation. It uses
 
 ## Bit programs and bounded signed evaluation
 
-The fifth successor began at `f14374d1a2f833cdd8cae081e6dc29593196fa5e`. Master through `c5a43f5eb8d5938b1d2893577501b0b5cf8fdb25` was already included. [BitResults](lean/MathProofs/PolyspacePoset/BitResults.lean) imports all 130 modules. [Volume.bounded_numbered](lean/MathProofs/PolyspacePoset/BoundedChoice.lean) gives the exact pair of answers on every strict matrix, including dimension zero. Its jump evaluator is `Serial.execute` above. The plain evaluator is `Volume.boundedCount`, with time charge at most $\mathrm{wordRate}(n)(30893/12500)^n$ and live charge at most $\mathrm{wordSpace}(n)$. Both prefactors are certified by `word_polys`. These two bounds and the earlier jump bounds still use the observations of their respective evaluators.
+The fifth successor began at `f14374d1a2f833cdd8cae081e6dc29593196fa5e`. Master through `c5a43f5eb8d5938b1d2893577501b0b5cf8fdb25` was already included. [BitResults](lean/MathProofs/PolyspacePoset/BitResults.lean) imports the 130 modules of that stage. [Volume.bounded_numbered](lean/MathProofs/PolyspacePoset/BoundedChoice.lean) gives the exact pair of answers on every strict matrix, including dimension zero. Its jump evaluator is `Serial.execute` above. The plain evaluator is `Volume.boundedCount`, with time charge at most $\mathrm{wordRate}(n)(30893/12500)^n$ and live charge at most $\mathrm{wordSpace}(n)$. Both prefactors are certified by `word_polys`. These two bounds and the earlier jump bounds still use the observations of their respective evaluators.
 
 ### Addressed bits
 
@@ -153,23 +153,39 @@ The fifth successor began at `f14374d1a2f833cdd8cae081e6dc29593196fa5e`. Master 
 * [TransitionBits](lean/MathProofs/PolyspacePoset/TransitionBits.lean) uses serial factorial construction and restoring division at a singleton. `generated_weight` bounds this arithmetic for each generated form when the enlarged prefix lies in the core. The degree is positive. The bound allows one divisor bit per unit of degree. The degree and gate predicates themselves still come from the mathematical form.
 * [ResiduePaths](lean/MathProofs/PolyspacePoset/ResiduePaths.lean) and [ResidueStream](lean/MathProofs/PolyspacePoset/ResidueStream.lean) perform interval joins, coefficient products and signed sums modulo $2^{\mathrm{digits}(\mathrm{precision}(n))}$. The induction transports addition and multiplication through the ring map. A partial sum may wrap. The signed coefficient accumulator is a word and each alternative contributes a small signed constant. The final stream is nonnegative by `scaled_exact` and strictly below the modulus by `stream_width`. Thus `word_route_value` recovers its exact magnitude. [BoundedChoice](lean/MathProofs/PolyspacePoset/BoundedChoice.lean) composes this result with the price tournament and exact scaling. `Paid` bounds the arithmetic plan by a polynomial times the original frame charges. The A branch retains its original slot accounting.
 
+## Matrix to answers on a finite bit store
+
+The sixth successor began at `81335256e5b403dafb5a6a70fa304e29506c63c1` with master through `c5a43f5eb8d5938b1d2893577501b0b5cf8fdb25` already included. [Store.bit_execution](lean/MathProofs/PolyspacePoset/BitExecution.lean) fixes a program `jumpProgram n` **before** quantifying over the order on the $n$ labels. The type `Point (shape n)` uses a dummy matrix to name the labels. The theorem accepts any partial order with decidable strict comparisons on that type. Its only data hypothesis states that bit $in+j$ records $i<_{P}j$. No initial values are required for scratch, bins or answer registers. `matrix_execution` specializes the general proof to the original indexed matrix type. `loaded_execution` also handles a copy from the next $n^2$ addresses at an extra $n^2$ ticks.
+
+[Store.tape_execution](lean/MathProofs/PolyspacePoset/FlatExecution.lean) proves that the machine reaches the halt address after at most $\mathrm{bitFactor}(n)(24889/10000)^n$ transitions on a data store of $\mathrm{dataSpace}(n)$ bits. Both prefactors have polynomial certificates. At $b=n^2+(n+1)\mathrm{digits}(n)$ the low-bit-first count occupies $\mathrm{digits}(n)=n^2+n+1$ bits. The next $n+1$ bits give a jump number attained by some extension and no greater than that of any extension. The address bound includes both registers. **The read-only instructions and program counter are separate from the data store.**
+
+| Modules | What runs on the store |
+| --- | --- |
+| [Segments](lean/MathProofs/PolyspacePoset/Segments.lean), [WordPrograms](lean/MathProofs/PolyspacePoset/WordPrograms.lean) | A program may start anywhere after its live inputs. Its correctness holds under arbitrary changes to higher scratch cells. Scope saves temporary results, passes their addresses to a continuation and copies down the answer. |
+| [KeyBits](lean/MathProofs/PolyspacePoset/KeyBits.lean), [FileSearch](lean/MathProofs/PolyspacePoset/FileSearch.lean), [FileWrite](lean/MathProofs/PolyspacePoset/FileWrite.lean), [BoardIO](lean/MathProofs/PolyspacePoset/BoardIO.lean) | Bit comparisons identify the four unary fields. The reader sums matching word values up to the first invalid record. The writer evaluates every Cartesian key, stores the validity and key bits and pads the file with zeros. `board_lookup` accepts a query key already in memory. |
+| [ScalarFile](lean/MathProofs/PolyspacePoset/ScalarFile.lean), [PackedReadout](lean/MathProofs/PolyspacePoset/PackedReadout.lean), [PascalCode](lean/MathProofs/PolyspacePoset/PascalCode.lean) | Scalar files use one unary index. Pascal rows are built and queried on the store. A packed output file can also be converted to the dense histogram expected by `read_numbered`. The full program writes dense bins directly. |
+| [LayersCode](lean/MathProofs/PolyspacePoset/LayersCode.lean), [RowPrograms](lean/MathProofs/PolyspacePoset/RowPrograms.lean), [JoinCode](lean/MathProofs/PolyspacePoset/JoinCode.lean), [RefreshCode](lean/MathProofs/PolyspacePoset/RefreshCode.lean), [BaseCode](lean/MathProofs/PolyspacePoset/BaseCode.lean) | A materialized insertion layer supplies all three lookups for each new entry. The join multiplies by the computed coefficient and reads comparisons at the boundary. `merge_slots` instantiates the merge in the masked board layout. The two base cases have independent programs. |
+| [Decisions](lean/MathProofs/PolyspacePoset/Decisions.lean), [ForkCode](lean/MathProofs/PolyspacePoset/ForkCode.lean), [ScanCode](lean/MathProofs/PolyspacePoset/ScanCode.lean), [RecursiveCode](lean/MathProofs/PolyspacePoset/RecursiveCode.lean), [DescentBound](lean/MathProofs/PolyspacePoset/DescentBound.lean) | The full evaluator expands the serial subset cursor in the instruction tree. Candidate membership is fixed on each path. Closure and early labels are decided from matrix bits. Each accepted fork evaluates both children at the same scratch base, retains them above the accumulator and runs the merge. `descent_code` has no child or merge hypotheses. With fuel $k$ it charges at most `descentFee n * work (numbered p) k Q A` ticks and `frameSize n + k * (3 * boardBits n)` scratch addresses, including failed probes. |
+| [ScaledCode](lean/MathProofs/PolyspacePoset/ScaledCode.lean), [TerminalRow](lean/MathProofs/PolyspacePoset/TerminalRow.lean), [TerminalCode](lean/MathProofs/PolyspacePoset/TerminalCode.lean), [MeetCode](lean/MathProofs/PolyspacePoset/MeetCode.lean) | Terminal maxima are selected by matrix tests. The dual pass swaps the two indices on every order probe. The join uses the original direction. Recomputing the right terminal for each left key multiplies time while the same scratch cells can be reused. |
+| [PassCode](lean/MathProofs/PolyspacePoset/PassCode.lean), [HistogramCode](lean/MathProofs/PolyspacePoset/HistogramCode.lean), [JumpProgram](lean/MathProofs/PolyspacePoset/JumpProgram.lean) | Each cut adds into one word. `pass_charge` accounts for all subsets and both recursive charges on every accepted cut. The $n+1$ passes produce `BinsAt` in consecutive slots, so the readout proof applies without an assumed histogram. `clock_bound` uses the existing rational bound on `totalWork`. |
+| [InstructionTape](lean/MathProofs/PolyspacePoset/InstructionTape.lean), [FlatExecution](lean/MathProofs/PolyspacePoset/FlatExecution.lean) | The assembler links each block to its successor. A step reads one instruction, then either writes a bit or branches. The finite memory interface checks addresses. `assembled_run` proves the exact number of successful steps for any embedded block and successor. `finite_steps` reaches the end of the tape with the final memory restricted to the finite data region. |
+
 ## Remaining obligations
 
-1. **Jump evaluator.** Instantiate the child and merge premises of `update_code` and `board_sweep` throughout the recursion. This needs store programs for the table domains and Cartesian cursors, unary keys, endpoint and score updates, the record searches and writes, Pascal and insertion layers, the base tables and the outer terminal and dual passes. Connect the packed outputs to `BinsAt`. Establish the combined bounds on the evolving store from matrix loading to readout, including live masks, accumulators and scratch at every depth. The local copy, restoration and simultaneous-board proofs alone do not supply those programs.
-2. **Plain evaluator.** Connect the separate matching, parameter extraction, price and decomposition routines to the chosen traversal on the same store. Implement and charge the residual list operations, endpoint and gate creation, prefix tests and degree computation. Instantiate the weighted interval scans, word joins, stream stack and final scaling with concrete memory layouts, including the A branch above. The serial arithmetic costs and modular correctness leave control, addressing and simultaneous storage to prove.
-3. **Uniform execution.** Bound the space and work for generating or iterating the size-dependent programs and dispatching shared continuations. The bit-store semantics counts accesses and executed instructions. A proof of polynomial program storage or a uniform interpreter is still required before claiming end-to-end bit complexity.
+1. **Uniform execution for count and minimum at base 2.4889.** The executed instruction count and finite data memory are proved from matrix input through readout. The expanded tree and instruction list are too large to treat as polynomial workspace. In particular, `enumerateCode` expands every candidate, `chooseList` contains both possible continuations and `assemble` includes untaken branches. `tick` charges one transition for an instruction lookup. No bound on generating or physically looking up that instruction, storing its location or maintaining a compact cursor follows from the transition count. A uniform interpreter or equivalent generator needs a polynomial bound on its simultaneous control, address and data bits, and at most polynomial overhead per charged transition including initialization. The older mask-based `board_sweep` remains a separate component for that purpose.
+2. **Faster plain counter at base 2.47144.** Connect matching, residual lists, parameter extraction, price selection and decomposition to the chosen traversal on one store. Implement the endpoint and gate operations, prefix tests and degree calculation. Prove physical bounds on the weighted interval scans, word joins, signed stream stack and scaling through the zero-remainder division. The A route needs the corresponding program tied to the A price. The existing proofs give modular correctness and separate charges. The jump program already counts at the slower base independently of this route.
 
 ## Fresh verification
 
-The verified code, audit and paper are at `de9e7c98b53a7bfd90dc2a3b8bc8bd86d3521b03`. The exclusive lock was `/tmp/math-lean-build.lock`. The checks used 472,459,419,648 bytes free against the 100 GB floor, elan Lean 4.35.0 and the repository pin. The nine package heads matched the manifest, including Mathlib `56a005855ea17e0b0958f73ec801ae140b0a1679`. Imports used only the new output directory and the pinned package libraries. The build covered this PR's Lean inputs. The unrelated repository-wide library was outside the check.
+The verified code, audit and paper are at `1c8c0fdbfb67d3ef2636e90dbe040c95f08e28d4`. The exclusive lock was `/tmp/math-lean-build.lock`. The checks used 472,301,522,944 bytes free against the 100 GB floor, elan Lean 4.35.0 and the repository pin. The nine package heads matched the manifest, including Mathlib `56a005855ea17e0b0958f73ec801ae140b0a1679`. Imports used only the new output directory and the pinned package libraries. The build covered this PR's Lean inputs. The unrelated repository-wide library was outside the check.
 
 | Inputs | Modules | Unique declarations | Theorem entries | Named theorems |
 | --- | ---: | ---: | ---: | ---: |
-| Main development | 130 | 4,226 | 2,655 | 860 |
+| Main development | 159 | 5,002 | 3,173 | 1,038 |
 | Earlier standalone companions | 6 | 81 | 47 | 22 |
-| Total | 136 | 4,307 | 2,702 | 882 |
+| Total | 165 | 5,083 | 3,220 | 1,060 |
 
-All 136 modules passed fresh compilation with warnings as errors and one-thread kernel replay. Their compiled files matched the separately built development or companion files byte for byte. The [main audit](lean/PolyspacePosetAudit.lean) counts each declaration once by its owning module. There were 4,233 stored entries in the 130 main modules, including seven repeated generated entries. The two audits collected dependencies for all declarations, including generated and private ones. The axiom union is exactly `propext`, `Classical.choice`, `Quot.sound`. There were zero other axioms and zero occurrences of `sorry`, `admit` or `native_decide` in the Lean inputs or audit. Of the 847 public main theorems checked with `#print axioms`, 625 used all three, 118 used only `propext` and `Quot.sound`, 84 used only `propext` and 20 had no axioms. The respective numbers for the 22 named companion theorems were 14, four, one and three.
+All 165 modules passed fresh compilation with warnings as errors and one-thread kernel replay. Their compiled files matched the separately built development or companion files byte for byte. The [main audit](lean/PolyspacePosetAudit.lean) counts each declaration once by its owning module. There were 5,009 stored entries in the 159 main modules, including seven repeated generated entries. The two audits collected dependencies for all declarations, including generated and private ones. The axiom union is exactly `propext`, `Classical.choice`, `Quot.sound`. There were zero other axioms and zero occurrences of `sorry`, `admit` or `native_decide` in the Lean inputs or audit. Of the 1,025 public main theorems checked with `#print axioms`, 723 used all three, 149 used only `propext` and `Quot.sound`, 123 used only `propext` and 30 had no axioms. The respective numbers for the 22 named companion theorems were 14, four, one and three.
 
 **Reproduction.** In `lean/`, create an empty output directory with subdirectory `MathProofs/PolyspacePoset/` and put its root first on `LEAN_PATH`, followed only by the pinned package libraries. Compile the following module stems in order using `lean -DwarningAsError=true -o`, preserving the module paths. Run `lean -DwarningAsError=true PolyspacePosetAudit.lean` and `LEAN_NUM_THREADS=1 leanchecker -v MathProofs.PolyspacePoset` in the same environment. Compile the standalone companions separately, then replay their six module names and run the audit below.
 
@@ -192,7 +208,44 @@ Memory Transfer Returns BoardImage Gates Bus MaskCode Tally IdealCode
 Subsets BitAdder BinCode Products PriceTape Scaling Generated Greedy MatchCost
 FilterScan BoardScan BitProduct PriceCode TransitionBits ResiduePaths
 ResidueStream BoundedChoice BitResults
+Segments WordPrograms KeyBits FileSearch FileWrite BoardIO ScalarFile
+PackedReadout PascalCode LayersCode RowPrograms JoinCode RefreshCode BaseCode
+Decisions ForkCode ScanCode RecursiveCode DescentBound ScaledCode TerminalRow
+TerminalCode MeetCode PassCode HistogramCode JumpProgram BitExecution
+InstructionTape FlatExecution
 ~~~
+
+**Sixth successor execution checks.** With the fresh modules the empty order returned one extension and zero jumps in 109 transitions with address extent 8. The singleton gave the same pair in 25,204 transitions with extent 10,370. The flat machine agreed on the entire finite data region at halt for the empty order and both paths of a conditional with a shared successor. The Pascal program gave [1, 2, 1]. Starting with all bits set, the empty-core board decoded to the single word 1 in 467 ticks with extent 374. The three-bit arithmetic, readout and 2,702 ideal tests described below also passed again.
+
+<details>
+<summary>Run the new examples with <code>lean -s 131072 -DwarningAsError=true</code> in the same environment.</summary>
+
+~~~lean
+import MathProofs.PolyspacePoset.FlatExecution
+open PolyspacePoset PolyspacePoset.Store
+
+def flatTest (c : Code) (m : Memory) (k : Nat) : Bool :=
+  let r := run c m
+  match (pulse (tape c))^[r.ticks] (some (initial c k m)) with
+  | none => false
+  | some s => s.1 == (tape c).length && (tick (tape c) s).isNone &&
+    (List.finRange k).all (fun i => s.2 i == r.mem i.val)
+#eval [false,true].map fun b => flatTest (Code.seq (Code.branch 0 (.set 1 (.lit true)) .done)
+  (.set 2 (.nand 1 0))) (fun i => i == 0 && b) 3
+#eval flatTest (jumpProgram 0) (fun _ => false) 8
+#eval let r := run (jumpProgram 0) (fun _ => false)
+      (Serial.readBinary (sample r.mem 1 1),Serial.readBinary (sample r.mem 2 1),r.ticks,r.top)
+#eval let r := run (jumpProgram 1) (fun _ => false)
+      (Serial.readBinary (sample r.mem (outBase 1) 3), Serial.readBinary (sample r.mem (outBase 1+3) 2), r.ticks,r.top)
+#eval (List.range 3).map fun j =>
+    let r := run (chooseCode 2 2 j 0) (fun _ => true)
+    Serial.readBinary (sample r.mem 0 (Machine.digits 2))
+#eval let c := descendCode false (shape 0) 0 [] [] 0
+      let r := run c (fun _ => true)
+      ((readBoard (shape 0) r.mem 0).map (fun row => row.2.val),r.ticks,r.top)
+~~~
+
+</details>
 
 **Fifth successor execution checks.** In Lean, all 64 pairs of three-bit words passed addition and multiplication modulo 8. Using the same pair as a two-bin histogram, the addressed readout returned the correct sum modulo 8 and first positive index, including the all-zero default. The ideal program also agreed with a direct containment, cardinality and predecessor test in all 2,702 cases. For $0\le n\le 3$ these cases use every strictly upper-triangular Boolean matrix, including those without transitive closure, every core and candidate mask and every size from zero through $n+1$. On a three-label order with one minimum and two incomparable maxima, the complete guarded cursor also passed all 40 combinations of the eight core masks and sizes zero through four. It recorded the expected set of accepted masks and restored the 15 input and cursor bits on every run. These tests exercise the component programs independently of the asymptotic statements.
 
@@ -204,12 +257,12 @@ For each of the 408 orders through five labels, enumerate every choice of a core
 
 **Earlier finite comparisons.** Direct permutation enumeration and the earlier bank-based Lean evaluator agreed on all 408 transitively closed orders with labels in topological order through size five, including zero. The comparisons covered all 2,379 histogram entries, all minima and counts, totalling 6,390 extensions. Each vertex was encoded by its principal ideal and the input list was reversed. A separate test used chain cores with optional labels whose predecessor sets were arbitrary chain prefixes. For $(q,|A|)=(0,3),(1,3),(2,2),(3,2)$, all prefix assignments, tags and degrees gave 77 tagged instances and 258 degree rows. For each row the score assigned a distinct radix-$4096$ digit to every combination of selection, terminal tag, first token, last token and bump count. At most $5!$ words contribute to any row, so no carry can hide a discrepancy. All rows matched direct enumeration. The fixtures and drivers were independently written for this check. No fetched scripts or hooks ran.
 
-**Paper.** Two separate untrusted Tectonic builds with the cached bundle and fixed timestamp gave byte-identical six-page PDFs matching the committed file. Page 6 summarizes the discrete proof and identifies the boundary of the Lean result. It was checked after rendering. [Build instructions](preprints/polyspace-poset-algorithms/README.md)
+**Paper.** Two separate untrusted Tectonic builds with the cached bundle and fixed timestamp gave byte-identical six-page PDFs matching the committed file. Page 6 distinguishes the verified instruction and data bounds from the costs of uniform execution. It was checked after rendering. [Build instructions](preprints/polyspace-poset-algorithms/README.md)
 
 | File | SHA-256 |
 | --- | --- |
-| `paper.tex` | `ade5f6d03cf9f908ac739c6f9ec5dfbdd080889cb7b7d4f67ad8376b16642337` |
-| `paper.pdf` | `ee92ae4615ad72d65325d82369f2f48428c5db01eaee395ac9afc70af700fd4c` |
+| `paper.tex` | `dd364469e0dcd7f5dfaac3e41b583fbbd9da4b0d64309e38c731d15ea8fbf7d6` |
+| `paper.pdf` | `8a4eb5df1607feedca257c29d3d869dbc4db07c38d3e311d28f2c2161128b715` |
 
 ## Earlier standalone certificates
 
