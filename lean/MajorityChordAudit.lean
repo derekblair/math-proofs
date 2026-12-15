@@ -98,6 +98,9 @@ import Lean
 #print axioms MajorityChord.Ten.failure
 
 #print axioms MajorityChord.headline
+#print axioms MajorityChord.Obstruction.exact_maxima
+#print axioms MajorityChord.Nine.maxima
+#print axioms MajorityChord.Ten.maxima
 
 open Lean
 

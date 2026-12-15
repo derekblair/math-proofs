@@ -13,11 +13,12 @@ open Finset
 variable {α : Type*} [DecidableEq α] [Fintype α] {r : α → α → Prop}
 variable {M L : List α} {a b c z : α}
 
-/-- At the two ends of the chain, one of the adjacent pairs must qualify. -/
+/-- At the two ends of the chain, one of the adjacent pairs must qualify.
+The extra unit in the gap bound allows rounding a real target up to whole votes. -/
 theorem adjacent_transfer (h : Majority r M) (hab : M.idxOf a < M.idxOf b)
     {t : ℕ} (ht : t ≤ votes r b a)
     (chain : ∀ x y, Between M a x b → Between M a y b → M.idxOf x < M.idxOf y → r x y)
-    (gap : ∀ z, Between M a z b → votes r z b + 2*t ≤ votes r z a + (extensions r).card) :
+    (gap : ∀ z, Between M a z b → votes r z b + 2 * t ≤ votes r z a + (extensions r).card + 1) :
     ∃ x y, Adjacent M x y ∧ t ≤ minority r x y := by
   by_cases e : Adjacent M a b
   · exact ⟨a,b,e,by rwa [h.minority_eq hab]⟩
@@ -215,7 +216,7 @@ theorem adjacent_third (d : AutonomousThree r a b c) (h : Majority r M) (hw : Wi
     exact hw a b x y d.ab (inc x hx).1 (inc y hy).1 (inc x hx).2 (inc y hy).2
       ⟨fun e => hxy.ne (congrArg M.idxOf e),hne,h.no_reverse hxy⟩
   have cap : ∀ w, Between M a w b →
-      votes r w b + 2 * votes r b a ≤ votes r w a + (extensions r).card := by
+      votes r w b + 2 * votes r b a ≤ votes r w a + (extensions r).card + 1 := by
     intro w hw'
     have := d.gap (inc w hw').1.1.symm (inc w hw').2.1.symm
     omega
