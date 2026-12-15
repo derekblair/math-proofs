@@ -1,5 +1,5 @@
-import MathProofs.PolyspacePoset.Traffic
-import MathProofs.PolyspacePoset.Expansion
+import MathProofs.PolyspacePoset.Headline
+import MathProofs.PolyspacePoset.Alternatives
 
 /-! Trust audit for the count and jump algorithms, including private and generated
 declarations. Run separately against the newly built modules. -/
@@ -30,7 +30,7 @@ open Lean
         used := used.insert a
   IO.println s!"{seen.size} modules, {entries} stored entries, {checked} declarations, {theorems} theorem entries"
   IO.println s!"Axiom union {used.toList.mergeSort (fun a b => a.toString < b.toString)}"
-  unless seen.size == 33 && theorems ≥ 232 do throwError "incomplete audit"
+  unless seen.size == 58 && theorems ≥ 425 do throwError "incomplete audit"
 
 #print axioms PolyspacePoset.midpoint_bijection
 #print axioms PolyspacePoset.tails_card
@@ -74,3 +74,31 @@ open Lean
 #print axioms PolyspacePoset.Volume.expansion_count
 #print axioms PolyspacePoset.Volume.numerator_value
 #print axioms PolyspacePoset.Volume.recover
+#print axioms PolyspacePoset.Machine.coeff_out
+#print axioms PolyspacePoset.Machine.descending_out
+#print axioms PolyspacePoset.Machine.inner_run
+#print axioms PolyspacePoset.Machine.pass_spec
+#print axioms PolyspacePoset.Machine.run_correct
+#print axioms PolyspacePoset.Machine.run_limits
+#print axioms PolyspacePoset.Machine.ripple_spec
+#print axioms PolyspacePoset.Machine.mulBits_spec
+#print axioms PolyspacePoset.Machine.numbered_scan
+#print axioms PolyspacePoset.Machine.store_walk
+#print axioms PolyspacePoset.Machine.scan_fits
+#print axioms PolyspacePoset.Machine.fork_buffers
+#print axioms PolyspacePoset.Machine.headline
+#print axioms PolyspacePoset.Volume.midpoint
+#print axioms PolyspacePoset.Volume.paths_correct
+#print axioms PolyspacePoset.Volume.gate_equivalence
+#print axioms PolyspacePoset.Volume.family_legal
+#print axioms PolyspacePoset.Volume.generate_value
+#print axioms PolyspacePoset.Volume.stream_recovery
+#print axioms PolyspacePoset.Volume.stream_estimate
+#print axioms PolyspacePoset.Volume.numerator_bits
+#print axioms PolyspacePoset.Volume.partition_spec
+#print axioms PolyspacePoset.Volume.moved
+#print axioms PolyspacePoset.Volume.units_cover
+#print axioms PolyspacePoset.Volume.independent_rest
+#print axioms PolyspacePoset.Volume.prices_BC
+#print axioms PolyspacePoset.Volume.routes
+#print axioms PolyspacePoset.Volume.route_recovery

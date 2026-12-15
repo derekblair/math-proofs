@@ -214,9 +214,10 @@ scan gives $5(n+1)^6 c_0^n$. Deleting a tag leaves the core unchanged.
 Building both banks of terminal tables costs at most $5(n+1)^7 c_0^n$
 candidates per score. One pass per bump index suffices.
 
-\note{A depth-first traversal keeps only polynomially many table rows
-per level. Counts are bounded by $2^n n!$ and each merge uses polynomially
-many operations on integers with polynomial bit length.}
+\note{A second implementation recomputes right tables for each left key.
+This adds a polynomial factor only at the outer cut. It uses Pascal rows
+and descending products modulo $2^{n^2+n+1}>2^n n!$, so computed bins
+and their sum decode exactly.}
 
 \head{3}{Eliminating singletons and pairs}
 For plain counts we can remove some labels before recursing. Retain a
@@ -360,13 +361,13 @@ time and use a depth-first recursion on midpoint ideals. The stack has
 logarithmic depth and no exponential table. This completes the proof.
 
 \subhead{Scope}
-Lean verifies the labelled counter and the histogram against permutations
-with no inverted comparison. It proves that the reported minimum is
-attained and bounds every extension from below. The subset bounds on
-page 3 include rejected candidates. The instrumented traversal bounds
-peak frame reservations in a specified layout. Verifying all primitive
-bit costs and temporary storage, and deriving the faster evaluator from
-the volume expansion, remain separate obligations.
+For numbered orders Lean proves the count, an attained minimum and
+the time and space bounds in an indexed model with fixed charges for
+table, mask and control operations. Bit-serial adders and multipliers
+are checked separately. A complete simulation of all charges by bit
+operations remains open. For plain counting Lean verifies the signed
+midpoint computation. Its recovery theorem assumes the volume identity.
+The four evaluator costs still require a joint proof.
 
 \vfill\noindent{\smallrm [1] R. P. Stanley, {\fontsize{10}{11}\itshape Two poset polytopes},
 Discrete Comput. Geom. 1 (1986), 9--23, Corollary 4.2.}\par

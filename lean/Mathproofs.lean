@@ -141,6 +141,8 @@ import MathProofs.CHLocal.Main
 import MathProofs.PolyspacePoset.Main
 import MathProofs.PolyspacePoset.Traffic
 import MathProofs.PolyspacePoset.Expansion
+import MathProofs.PolyspacePoset.Headline
+import MathProofs.PolyspacePoset.Alternatives
 
 -- Sharp strong-clique size in C₆-free graphs at degree caps at least five (PR #177).
 import MathProofs.C6Sharp

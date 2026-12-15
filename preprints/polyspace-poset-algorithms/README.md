@@ -1,12 +1,14 @@
 # Counting linear extensions and minimizing jumps
 
-[Paper](paper.pdf) · [LaTeX](paper.tex) · [Lean theorem](../../lean/MathProofs/PolyspacePoset/Histogram.lean) · [Verification](../../VERIFY-176.md) · [Research reports](../../research/reports/2026-11-29-polyspace-poset-algorithms/)
+[Paper](paper.pdf) · [LaTeX](paper.tex) · [Lean theorem](../../lean/MathProofs/PolyspacePoset/Headline.lean) · [Verification](../../VERIFY-176.md) · [Research reports](../../research/reports/2026-11-29-polyspace-poset-algorithms/)
 
 For a finite labelled poset the paper gives deterministic polynomial-space algorithms for the full jump histogram and minimum jump number in $O^*(2.4889^n)$ bit time, and for the number of extensions alone in $O^*(2.47144^n)$ bit time.
 
-The Lean theorem `PolyspacePoset.count_and_jumps` compares the histogram to direct permutation counts and proves that its first occupied bin is the minimum. The bound of $5(n+1)^8(2.4889)^n$ counts subset candidates for the full histogram. The corresponding bound for the separate plain counter is $5(n+1)^6(2.4889)^n$. Lean bounds peak reservations in a depth-first layout and proves that stored tables and partial accumulators fit. Relating all primitive operations and temporary allocations to machine costs remains open.
+For a strict order matrix on numbered vertices, `PolyspacePoset.Machine.headline` proves the count, attainment and optimality of the reported minimum, polynomial live space and the stated time bound under explicit indexed charges. Counts use power-of-two residues. The proof checks Pascal rows, descending products, record encodings, bit-serial addition and multiplication. Relating every charged operation to a bit-level execution remains open.
 
-For the volume method Lean verifies the strict prefix comparison, signed polynomial expansion, exact division given the path identity, and the weighted price bound. Connecting the path family to the extension count and proving the evaluator prices for all input orders remain open.
+For arbitrary labelled lists, `PolyspacePoset.count_and_jumps` verifies every histogram bin. Its separate bank-based evaluation uses at most $5(n+1)^8(2.4889)^n$ subset candidates.
+
+For the faster counter Lean verifies the signed choices, strict gates, weighted midpoint recursion, frame and magnitude bounds, and the independence of the two nested residual selections. Recovery still assumes the volume identity. The four prices have a verified numerical combination. Their derivation for the full evaluators remains open.
 
 ## Reproduction
 
