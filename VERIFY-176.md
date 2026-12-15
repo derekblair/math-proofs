@@ -46,6 +46,8 @@ The proof and manuscript are at `46a7f463f8547c53bb6bd09fd1b7154dd142feab`. The 
 | Earlier standalone companions | 6 | 81 | 47 | 22 |
 | Total | 23 | 510 | 338 | 138 |
 
+The table counts distinct declarations in the imported environment. The 17 counter files store 433 entries. Both `Counter` and `Work` serialize the same four generated theorems, `sweep.congr_simp`, `walk.eq_1`, `walk.eq_2` and `walk.eq_def`. The audit counts each once using its owning module. All 23 compiled module files were byte-identical before and after the master merge.
+
 The sources and audit contain zero occurrences of `sorry`, `admit` and `native_decide`. The declaration audit uses `Lean.collectAxioms` and includes private and generated declarations. The union is `propext`, `Classical.choice`, `Quot.sound`, with zero other axioms. The [compiled-module audit](lean/PolyspacePosetAudit.lean) also prints the axiom sets for the main results. For all 99 public base-counter theorems, `#print axioms` gave all three for 94, just `propext` and `Quot.sound` for three, and no axioms for two. Of the 22 named companion theorems, 14 use all three, four use only `propext` and `Quot.sound`, one uses only `propext`, and three are axiom-free.
 
 **Reproduction.** In `lean/`, with the pinned package libraries and a new empty output directory on `LEAN_PATH`, create the subdirectory `MathProofs/PolyspacePoset/` under the output directory. Compile the following stems in order, preserving the module paths under that directory, with `lean -DwarningAsError=true -o`. Run `lean -DwarningAsError=true PolyspacePosetAudit.lean` and `LEAN_NUM_THREADS=1 leanchecker -v MathProofs.PolyspacePoset` in the same pinned environment.
