@@ -1,3 +1,7 @@
+import Mathlib.Algebra.Order.BigOperators.Group.Finset
+import Mathlib.Data.Fintype.BigOperators
+import Mathlib.Data.Fintype.Sigma
+import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Data.Finset.Sort
 import Mathlib.Algebra.BigOperators.Intervals
 import Mathlib.Algebra.BigOperators.Group.Finset.Sigma

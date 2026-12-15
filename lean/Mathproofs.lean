@@ -124,3 +124,6 @@ import Mathproofs.Combinatorics.SheehanOddGuardModule
 import Mathproofs.Combinatorics.SheehanBothFixedMatchings
 import Mathproofs.Combinatorics.SheehanFixtureConnectivity
 import MathProofs.Sheehan
+
+-- Exact dealer entropy under pooled threshold exposure (PR #174).
+import MathProofs.PooledExposure
