@@ -1,0 +1,39 @@
+verified Paley67; remove vertex66, undominated 330
+triple 1,6,27 additionalLB 4
+inside 0 center 1 omit -1 fixed 17 holes 4780 nodes 0 complete scans 0 capped 0 witness 0
+triple 1,6,27 additionalLB 4
+inside 0 center 1 omit 0 fixed 16 holes 4094 nodes 25808 complete scans 1 capped 0 witness 0
+triple 1,6,27 additionalLB 4
+inside 0 center 1 omit 1 fixed 16 holes 4081 nodes 33614 complete scans 0 capped 0 witness 0
+triple 1,6,51 additionalLB 4
+inside 0 center 1 omit 2 fixed 16 holes 4125 nodes 34397 complete scans 0 capped 0 witness 0
+triple 1,6,27 additionalLB 4
+inside 0 center 1 omit 3 fixed 16 holes 4109 nodes 42615 complete scans 0 capped 0 witness 0
+triple 1,6,51 additionalLB 4
+inside 0 center 1 omit 4 fixed 16 holes 4133 nodes 34823 complete scans 0 capped 0 witness 0
+triple 1,6,27 additionalLB 4
+inside 0 center 1 omit 5 fixed 16 holes 4098 nodes 42075 complete scans 0 capped 0 witness 0
+triple 1,6,27 additionalLB 4
+inside 0 center 1 omit 6 fixed 16 holes 4107 nodes 31796 complete scans 0 capped 0 witness 0
+triple 1,6,27 additionalLB 4
+inside 0 center 1 omit 7 fixed 16 holes 4116 nodes 33855 complete scans 0 capped 0 witness 0
+triple 1,6,27 additionalLB 4
+inside 0 center 1 omit 8 fixed 16 holes 4094 nodes 44213 complete scans 0 capped 0 witness 0
+triple 1,6,27 additionalLB 4
+inside 0 center 1 omit 9 fixed 16 holes 4111 nodes 35696 complete scans 0 capped 0 witness 0
+triple 1,6,27 additionalLB 4
+inside 0 center 1 omit 10 fixed 16 holes 4088 nodes 37748 complete scans 0 capped 0 witness 0
+triple 1,6,27 additionalLB 4
+inside 0 center 1 omit 11 fixed 16 holes 4104 nodes 32251 complete scans 0 capped 0 witness 0
+triple 1,6,27 additionalLB 4
+inside 0 center 1 omit 12 fixed 16 holes 4106 nodes 42864 complete scans 0 capped 0 witness 0
+triple 1,6,30 additionalLB 4
+inside 0 center 1 omit 13 fixed 16 holes 4082 nodes 42761 complete scans 0 capped 0 witness 0
+triple 1,7,57 additionalLB 4
+inside 0 center 1 omit 14 fixed 16 holes 4091 nodes 36887 complete scans 0 capped 0 witness 0
+triple 1,6,30 additionalLB 4
+inside 0 center 1 omit 15 fixed 16 holes 4119 nodes 36780 complete scans 0 capped 0 witness 0
+triple 1,6,27 additionalLB 4
+inside 0 center 1 omit 16 fixed 16 holes 4085 nodes 37022 complete scans 0 capped 0 witness 0
+triple 0,2,29 additionalLB 4
+inside 1 center 0 omit -1 fixed 16 holes 4780 nodes 28982 complete scans 0 capped 0 witness 0

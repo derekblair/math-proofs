@@ -1,0 +1,7 @@
+# Pattern 11 tail replay: recovery after workspace reset
+
+The restored historical, checksum-verified eleven-of-thirteen source bundle is separate. This directory reconstructs from recorded invocations the original generator logic for the subsequent pressure-eight, pressure-six, and contact-71/77 sectors. It uses a dedicated monotone CNF variable allocator and validates the literal range. These sectors are strictly partial exclusions of the necessary 1,371 normal form. The endpoint remains 1,370–1,371. Original tail LRAT artifacts and their per-file hash manifests were lost in the workspace reset; newly generated hashes must not be represented as retained historical hashes. Prior accepted verifier receipts covered 28 pressure-eight, 26 pressure-six and 2 case-1 contact traces.
+
+Run python3 enumerate_cases.py to regenerate the case files. For CaDiCaL 2.1.2, use CADICAL=/path/to/cadical and run xargs -a cases-p8.txt -L1 bash replay-case.sh p8; xargs -a cases-p6.txt -L1 bash replay-case.sh p6; bash replay-case.sh contact 71; bash replay-case.sh contact 77. Proofs are compressed textual LRAT; verification accepts only positive-hint RUP. Set GENERATE_ONLY=1 for a CNF-only run, or KEEP_GENERATED=1 to retain the materials. Default cleanup removes temporary CNFs and proofs after verification; receipt digests remain.
+
+The earlier pressure-four bug assigned a support count to the global variable allocator in an optional pressure-four path. It did not affect the completed packets. That optional path is not included here.

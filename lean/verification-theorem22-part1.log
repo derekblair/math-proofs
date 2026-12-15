@@ -1,0 +1,25 @@
+Pinned Lean 4.35.0, --trust=0, -DwarningAsError=true
+Lean (version 4.35.0, arm64-apple-darwin24.6.0, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)
+56a005855ea17e0b0958f73ec801ae140b0a1679
+Checking Mathproofs.MatrixExponent.Acceptance
+'Mathproofs.MatrixExponent.Network.checker' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mathproofs.MatrixExponent.Network.eval_checker' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mathproofs.MatrixExponent.Network.volume_checker' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Mathproofs.MatrixExponent.UpperBound
+'Mathproofs.MatrixExponent.Network.eval_checkerAt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mathproofs.MatrixExponent.Network.volume_checkerAt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mathproofs.MatrixExponent.Network.eval_distinctNetwork' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mathproofs.MatrixExponent.Network.volume_distinctNetwork' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mathproofs.MatrixExponent.Network.distinctNetwork_upperBound' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+Checking Mathproofs.MatrixExponent.Regression
+'Mathproofs.MatrixExponent.Network.distinctPair_characteristicTwo' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Mathproofs.MatrixExponent.Network.repeatedPair_characteristicTwo' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Mathproofs.MatrixExponent.Network.distinctPair_reindexed' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Mathproofs.MatrixExponent
+Lean compiler exit: 0
