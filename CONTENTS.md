@@ -545,6 +545,8 @@ Thirteen modules across [`lean/Mathproofs/Topology/`](lean/Mathproofs/Topology/)
   - **[PROVED]** For disjoint thresholds `kⱼ + 1` with local caps `kⱼ` and pooled budget `B`, [`PooledExposure.headline`](lean/MathProofs/PooledExposure/Main.lean) gives the exact minimum dealer entropy of `min(∑ kⱼ, max(B, max kⱼ))` field words. The converse allows nonlinear dealers and nonuniform seeds. Scaled Hasse derivatives attain it under the explicit subfield and extension-degree conditions, also for charged mixed openings.
   - **[PROVED]** [Classical adaptive history probabilities](lean/MathProofs/PooledExposure/Adaptive.lean), [online simulation](lean/MathProofs/PooledExposure/Online.lean) and the [1,024-bit optimum](lean/MathProofs/PooledExposure/Example.lean) for eight threshold-five contexts of fifteen cells each over a 128-bit field at budget eight. The theorem concerns the share layer.
 
+- [Counting and finding four-cycles from finite-field adjacency rank](preprints/low-rank-exact-c4/) ([PDF](preprints/low-rank-exact-c4/paper.pdf), [source](preprints/low-rank-exact-c4/paper.tex), [Lean proof map](lean/docs/low-rank-exact-c4.md), [verification](VERIFY-178.md), PR #178). **[DRAFT]** From adjacency lists alone, compute the exact count and return a witness if positive. For a fixed field of order $q$ and adjacency rank $d$, the indexed bit-cost bound is $\widetilde O(n+m+q^d)$. [The statements](lean/MathProofs/RankC4/Main.lean) cover bipartite and simple undirected graphs.
+
 ## Versions and citations
 
 Corrections and revisions are recorded as new versions, with previously released versions remaining accessible in git history — see [`history.md`](history.md). To cite an individual manuscript, use the BibTeX block in its `preprints/<slug>/README.md`.
