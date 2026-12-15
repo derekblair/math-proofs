@@ -43,4 +43,19 @@ theorem allThreeTheorems :
     SingleHubTheorem.{u} ∧ TwoDegreeFourTheorem.{u} ∧ MixedHubTheorem.{u} :=
   ⟨singleHubTheorem, twoDegreeFourTheorem, mixedHubTheorem⟩
 
+/-! The remaining profile restrictions in `Reduction` follow from the direct proofs. -/
+
+theorem mixedHubSmall : MixedHubSmall.{u} := by
+  intro V _ G _ h k hdiam dh dk hcub _
+  exact (mixedHubTheorem V G h k hdiam dh dk hcub).1
+
+theorem twoDegreeFourSmall : TwoDegreeFourSmall.{u} := by
+  intro V _ G _ h k hdiam hk dh dk hcub _ _
+  exact twoDegreeFourTheorem V G h k hdiam hk dh dk hcub
+
+/-- Adjacent hubs at every order, without a cubic-graph hypothesis. -/
+theorem twoDegreeFourAdjacent : TwoDegreeFourAdjacent.{u} := by
+  intro V _ G _ h k hdiam hk dh dk hcub _
+  exact twoDegreeFourTheorem V G h k hdiam hk dh dk hcub
+
 end MathProofs.ErdosGyarfas.DiameterFour

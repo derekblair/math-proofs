@@ -23,4 +23,9 @@ can require a cycle of length four or eight. -/
 theorem singleHubTheorem : SingleHubTheorem.{u} :=
   singleHubTheorem_of_ddMin38 DucoffeDumitru.ducoffeDumitruMin_15_38
 
+/-- The small-order input of the original reduction, including the far-vertex case. -/
+theorem singleHubSmall : SingleHubSmall.{u} := by
+  intro V _ G _ h hdiam dh hcub _ _
+  exact (singleHubTheorem V G h hdiam dh hcub).1
+
 end MathProofs.ErdosGyarfas.DiameterFour

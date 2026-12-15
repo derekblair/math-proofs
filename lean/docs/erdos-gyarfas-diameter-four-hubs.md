@@ -117,6 +117,13 @@ exclusions. A `far` leaf proves disjointness and witnesses that each centre is i
 with a recorded edge. [Checker.lean](../MathProofs/ErdosGyarfas/DiameterFour/DucoffeDumitru/Symmetric/Hub/Checker.lean)
 implements this test alongside the symmetry, degree and path tests.
 
+The four hypotheses used in the original profile reductions are now available as
+corollaries. `singleHubSmall`, `mixedHubSmall` and `twoDegreeFourSmall` cover the
+orders through 40 specified in [Statements.lean](../MathProofs/ErdosGyarfas/DiameterFour/Statements.lean).
+`twoDegreeFourAdjacent` covers adjacent degree-four hubs at every order. The direct
+proofs above establish these four statements without assuming either general result
+of Ducoffe and Dumitru.
+
 ### Section 5 and the separate general bounds
 
 **[PROVED]** [Section5.lean](../MathProofs/ErdosGyarfas/DiameterFour/DucoffeDumitru/Section5.lean)

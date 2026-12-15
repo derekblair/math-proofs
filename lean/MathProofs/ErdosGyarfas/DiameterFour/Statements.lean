@@ -8,30 +8,24 @@ Exact Lean statements, as propositions, of
 
 * the three degree profiles of `research/eg-diameter-four-hubs/README.md`
   (`SingleHubTheorem`, `TwoDegreeFourTheorem`, `MixedHubTheorem`);
-* the external input the dossier invokes: Ducoffe–Dumitru, *Towards a more structured search for
+* the external results invoked by the dossier: Ducoffe–Dumitru, *Towards a more structured search for
   Erdős–Gyárfás counter-examples*, arXiv:2609.28594v1, Theorem 5.1 parts (1) and (3)
-  (`DucoffeDumitruOrder40`, `DucoffeDumitruCubic48`), a SAT-modulo-symmetries computation that
-  is used here only as a hypothesis;
+  (`DucoffeDumitruOrder40`, `DucoffeDumitruCubic48`), used as hypotheses in the alternative reductions;
 * the same computation restricted to the graphs the reduction applies it to (`SingleHubSmall`,
   `TwoDegreeFourSmall`, `TwoDegreeFourAdjacent`, `MixedHubSmall`), each a special case of
   Theorem 5.1 (`Reduction`);
 * the finite-order cases that the dossier settles by written proofs and exact C++17
   enumeration (`SingleHubGap`, `TwoDegreeFourGap`, `MixedHubGap`), and their parts settled in
   the dossier only by enumeration (`SingleHubResidualGap`, `TwoDegreeFourResidualGap`,
-  `MixedHubResidualGap`); all single-hub gap orders 41–44 (`SingleHub41`–`SingleHub44`), all
-  two-degree-four gap orders 42 and 44 (`TwoDegreeFour42`, `TwoDegreeFour44`), and mixed-hub
-  orders 45 and 43 (`MixedHub45`, `MixedHub43`) are proved, leaving only `MixedHubResidualGap41`.
+  `MixedHubResidualGap`).
 
 Graphs are finite simple graphs (`SimpleGraph V` with `Fintype V`); triangles are allowed.
 "Diameter at most four" is `DiamLE G 4` (connected, all distances at most four), which for a
 nonempty vertex type is Mathlib's `G.ediam ≤ 4` (`diamLE_iff_ediam_le`).
 
-`Reduction` proves each headline theorem from Theorem 5.1 (through its restrictions) and the
-corresponding gap proposition; the radius-three theorem, the order bounds, the parity constraints
-and the adjacent-hub reduction are proved there and in `RadiusThree` and `Layers`. `Residual`
-discharges `SingleHubGap` and `TwoDegreeFourGap` unconditionally and reduces `MixedHubGap` and
-`MixedHubResidualGap` to `MixedHubResidualGap41` (order 41), retaining all earlier bridge theorems
-unchanged.
+`Reduction` gives the original conditional proofs. `Residual` proves all three gap propositions,
+including the mixed case at order 41. `SingleHub` and `TwoHubTheorems` prove the three headline
+theorems and all four restrictions directly. Neither general external result is required.
 -/
 
 namespace MathProofs.ErdosGyarfas.DiameterFour
@@ -82,10 +76,9 @@ def DucoffeDumitruCubic48 : Prop :=
 
 /-! ### Theorem 5.1 on the three profiles
 
-The reduction applies Theorem 5.1 only to the graphs below. Each proposition is a special case of
-`DucoffeDumitruOrder40` or `DucoffeDumitruCubic48` (`singleHubSmall_of`, `twoDegreeFourSmall_of`,
-`twoDegreeFourAdjacent_of`, `mixedHubSmall_of` in `Reduction`), so it is a strictly smaller
-hypothesis; none is proved here. -/
+The original reduction needs only these four consequences of `DucoffeDumitruOrder40` and
+`DucoffeDumitruCubic48`. The unconditional proofs are `singleHubSmall`, `twoDegreeFourSmall`,
+`twoDegreeFourAdjacent` and `mixedHubSmall`. -/
 
 /-- Theorem 5.1(1) on single-hub graphs whose hub has eccentricity four: such a graph of order at
 most `40` contains a dyadic cycle. -/
@@ -118,9 +111,8 @@ def MixedHubSmall : Prop :=
 
 /-! ### The finite-order gap cases
 
-Each proposition below is exactly what the reduction needs after the proved steps: the dossier
-settles these cases by written proofs and by exact C++17 enumeration (replayed, not
-formalized). `Residual` proves each from its residual part below. -/
+The dossier uses written proofs and exact C++17 enumeration for these cases.
+`Residual` combines the structural arguments and kernel-checked certificates. -/
 
 /-- **Single hub, eccentricity four, orders 41–46** (`single-hub/PROOF.md`): written proofs at
 orders 45 and 46, and an exact C++ enumeration of 4,904 rooted chart cases at orders 41–44. -/
@@ -155,8 +147,8 @@ The dossier's written proofs are formalized: single hub at orders 45 and 46 (`Si
 degree-four hubs at orders 46 and 48 (`TwoDegreeFour46`, `TwoHubs`), mixed hubs at orders 47 and
 49 (`TwoHubs`). All single-hub residual orders 41–44 (`SingleHub41`–`SingleHub44`), all
 two-degree-four residual orders 42 and 44 (`TwoDegreeFour42`, `TwoDegreeFour44`), and mixed-hub
-orders 45 and 43 (`MixedHub45`, `MixedHub43`) are also proved with kernel-checked certificates.
-The sole remaining residual proposition is `MixedHubResidualGap41`. -/
+orders 41, 43 and 45 (`MixedHub41`, `MixedHub43`, `MixedHub45`) are also proved with
+kernel-checked certificates. -/
 
 /-- **Single hub, eccentricity four, orders 41–44** (`single-hub/PROOF.md`): the exact C++
 enumeration of 4,904 rooted chart cases. -/
