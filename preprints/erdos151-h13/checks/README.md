@@ -1,6 +1,18 @@
 # Independent finite checks
 
-These are two standalone Python 3 checks. Use `python3 -IB mixed_links.py` and `python3 -IB wagner.py` with assertions enabled. Both generate the objects they inspect. Neither imports code or data from the research dossier. Their conclusions depend on the graph reductions described below. Neither program supplies a Lean axiom.
+Run the three Python 3 checks with assertions enabled. The first two generate the objects they inspect. The last reads the literal masks and demands from the mirrored Lean sources. None reads the research dossier. Lean checks its proofs independently.
+
+* `python3 -IB mixed_links.py`
+* `python3 -IB wagner.py`
+* `python3 -IB frozen_extensions.py`
+
+## Frozen extensions of the 129-edge base
+
+[Coverage table](../../../VERIFY-179.md#additional-frozen-certificates) · [Independent replay](frozen_extensions.py)
+
+For each of the 23 additional inputs, start with the 34 masks from [Ramsey34](../../../lean/MathProofs/Erdos151/Ramsey34.lean) and add the specified edges. Check triangle freedom and the degree bound at each step. A pair demand requires two distinct nonadjacent vertices with no common neighbor. The initial demands conflict pairwise, so a permutation can name their marks. In the five-mark checks, start the last row empty. For a further pair try all six marks. For an independent eight-set try placing each member into each of the two specified rows, since the set must meet at least one of them. Discard a branch only when a row would contain adjacent vertices. Every final list of possible states is empty.
+
+For a separate coverage calculation, enumerate all choices of two or three additional edges from the 13 positions, retaining triangle freedom and maximum degree eight. Compare each candidate with the corresponding certificates by simultaneous color refinement and branching on tied classes. At a discrete coloring, check the resulting bijection on every neighborhood. The counts are for sets of added edges on this fixed vertex numbering. At 131 edges the eleven certificates match 54 of 66 candidates. At 132 the twelve certificates match 66 of 166. This leaves unmatched candidates at both sizes and says nothing about graphs lacking the base.
 
 ## Mixed links at order 63
 

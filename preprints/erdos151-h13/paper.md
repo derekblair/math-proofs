@@ -6,7 +6,7 @@ For a finite simple graph G, a clique transversal meets every inclusion-maximal 
 
 > Target    If G is K₄-free, n ≥ 63 and H(n) = 13, then τ(G) ≤ n − 13.
 
-For n ≥ 65 we prove this statement in Lean. Orders 63 and 64 remain conditional. One route uses R(3,10) ≤ 41. A second needs only the 34-vertex test on page 16. We make no claim that H(n) equals 13 at a particular order.
+For n ≥ 65 we prove this statement in Lean. Orders 63 and 64 remain conditional. One route uses R(3,10) ≤ 41. A second needs only the 34-vertex tests on pages 16–18. We make no claim that H(n) equals 13 at a particular order.
 
 ### 1   From a free set to a transversal
 
@@ -361,6 +361,52 @@ Now Q has 34 vertices. Let D consist of its t vertices with empty label. By adjo
 Every vertex of D then meets each private group. Otherwise it joins four private vertices and five unused marks to make ten. Its degree in Q is at most eight, leaving at most two neighbors in D. But eight triangle-free vertices of independence number at most three need ten edges by page 11. This excludes equality.
 
 Thus Q has 118 to 134 edges. Check page 13 with six marks, allowing empty labels and demanding coverage only away from v. The 14 checks on the base and its single additions use only distinct endpoints and remain valid. The test on the remaining graphs, called Frozen34, is open.
+
+---
+# Private vertices and a new root
+
+## Eliminating 134 edges and rows of length five
+
+### 35   The empty group has a degree budget
+
+Write Pₐ for the vertices with singleton label {a}, and p for the sum of their sizes. Any independent set in Q has size at most three plus the number of marks in its labels, by adjoining all unused marks. Thus D together with Pₐ has independence number at most four. The group Pₐ itself is independent.
+
+If Pₐ has size four, every member of D meets it. Moreover, no two members of D have the same unique neighbor there. They would be nonadjacent by triangle freedom and could replace that neighbor to make five independent vertices. Hence at least 2t − 4 edges join D to each such group.
+
+Let f count groups of size four. Degrees in Q are at most eight and at most nine minus the label size. Therefore
+
+> M' ≤ 238 + t + p ≤ 256 + t + f.
+
+At 134 edges we have t + f ≥ 12. Since t ≤ 8 and f ≤ 6, only t = 6, 7, 8 remain. The degree sum inside D is at least 6, 12, 20 respectively by page 11. Adding f(2t − 4) gives at least 54, 62, 68, each greater than 8t. This excludes 134 edges without a census.
+
+### 36   A mark of degree six
+
+A row of length five gives a neighbor w of v of degree six. Every nonedge at w is covered, so its neighbor degree sum is at least 50 by §24. Complete the graph to a maximal triangle-free graph. The degree at w stays six.
+
+If v gains an edge, the sum at w rises to at least 51. The residual at w then has twice its edge count at most 312 − 51, hence at most 130 edges. If v stays at degree six, one of the two residuals has at most 130 edges by the opposite-root inequality on page 13. Thus a row of length five reduces to a saturated test at 118–130 edges. This test is still open outside the certified base family.
+
+---
+# Pairs of marks
+
+## The 133-edge case reduces to the small saturated test
+
+### 37   Forced sizes
+
+Assume all rows have length at least six. The degree bounds give M' + t plus the sum of row lengths at most 306. At 133 edges this forces t ≤ 4. By §35, t = 4 and all six groups have size four. Each row has length six. The remaining six vertices form a set Z of double labels since exactly twelve mark incidences remain. Each mark occurs twice in Z.
+
+Let x, y and m be the internal degree sums of D, Z and the union P of the private groups. Write q for the number of edges from D to P and h for those from D to Z. Then x ≥ 2, y ≤ 18 by the triangle-free bound on six vertices, q ≥ 24 and x + q + h ≤ 32. The sum of degrees in Q at the 24 vertices of P is at most 192. Twice that sum minus 266 equals m − x − y − 2h. Hence m ≤ 118 + x + y + 2h.
+
+### 38   A charge for each double label
+
+Any two groups have at least three edges between them, since otherwise six vertices could be kept independent. For z in Z with label {a,b}, remove its r neighbors in D. The two groups together with the rest of D have independence number at most four, since z could be added. No pair occurs twice in Z, since two copies and one whole group would be independent.
+
+On 12 − r vertices the degree sum is at least 40 − 10r by page 11. Each removed vertex also meets both groups, restoring at least 4r units in the original degree sum. Let e count edges between these groups, u and v their edges to D, and s the sum of degrees within D at the r removed vertices. Thus 40 + s ≤ 2e + 2u + 2v + x + 6r.
+
+Write L for the sum of the six values of s. Each group occurs twice, so the terms 2u + 2v sum to 4q. Reserving six units for each of the other nine pairs and using h ≤ 8 − x gives
+
+> 294 + L ≤ m + 4q + 6x + 6h ≤ 296 − x.
+
+Equality forces h = 6 and every s = 0. Both ends of an edge in D then miss Z. Each other vertex in D already meets all six groups and can send at most two edges to Z, a contradiction. Further checks exclude eleven inputs at 131 edges and twelve at 132. The small cases and the remaining long rows are open.
 
 [1] V. Angeltveit, R(3,10) ≤ 41, arXiv 2401.00392.
 [2] B. McKay and K. M. Zhang, The value of the Ramsey number r(3,8), 1992.
