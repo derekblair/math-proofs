@@ -3,8 +3,9 @@ import MathProofs.CubicGraceful.Twelve
 import MathProofs.CubicGraceful.Fourteen
 import MathProofs.CubicGraceful.Sixteen
 import MathProofs.CubicGraceful.Eighteen
+import MathProofs.CubicGraceful.Twenty
 
-/-! Unconditional orders and the remaining boundary of the census. -/
+/-! Graceful labelings on arbitrary finite vertex types through order twenty. -/
 namespace CubicGraceful
 open SimpleGraph
 
@@ -85,8 +86,11 @@ theorem through18 (conn : G.Connected) (hc : Cubic G) (bound : Nat.card V ≤ 18
   subst n
   exact census18.atOrder H con cub
 
-/-- Only the listed higher-order censuses are still hypotheses. -/
+/-- Separate the general reduction from the finite census proofs. -/
 theorem through20_of_censuses
+    (h14 : Census 14 509 19491385914000)
+    (h16 : Census 16 4060 50233275604512000)
+    (h18 : Census 18 41301 187663723374359232000)
     (h20 : Census 20 510489 975937986889287117696000)
     (conn : G.Connected) (hc : Cubic G) (bound : Nat.card V ≤ 20) : Graceful G := by
   apply of_atOrder conn hc
@@ -98,9 +102,15 @@ theorem through20_of_censuses
   have cases : n = 12 ∨ n = 14 ∨ n = 16 ∨ n = 18 ∨ n = 20 := by omega
   rcases cases with rfl | rfl | rfl | rfl | rfl
   · exact order12 H con cub
-  · exact census14.atOrder H con cub
-  · exact census16.atOrder H con cub
-  · exact census18.atOrder H con cub
+  · exact h14.atOrder H con cub
+  · exact h16.atOrder H con cub
+  · exact h18.atOrder H con cub
   · exact h20.atOrder H con cub
+
+/-- Every finite connected simple cubic graph on at most twenty vertices
+has a graceful labeling. -/
+theorem through20 (conn : G.Connected) (hc : Cubic G) (bound : Nat.card V ≤ 20) :
+    Graceful G :=
+  through20_of_censuses census14 census16 census18 census20 conn hc bound
 
 end CubicGraceful

@@ -1,5 +1,22 @@
 # Verification of PR #172
 
+**PARTIAL pending the fresh kernel build.** The new source supplies candidate proofs of all four `Census` inputs and states `CubicGraceful.through20` without census hypotheses. All four candidate lists reach their target weights. The full build and axiom audit must complete before these can be counted as discharged. The build uses master through `41d9053bd0b1a5dca540707d52b6e35f491cf440`.
+
+## Candidate census checks
+
+The degree bound, individualization argument, decoder isomorphisms and representative sample batches have passed editor checks, including the exceptional pair at order 20. The table reports the proposed certificate data.
+
+| Order | Connected rows | Disconnected rows | Connected weight | Disconnected weight |
+| ---: | ---: | ---: | ---: | ---: |
+| 14 | 509 | 31 | 19,491,385,914,000 | 15,245,900,670 |
+| 16 | 4,060 | 147 | 50,233,275,604,512,000 | 29,683,109,280,825 |
+| 18 | 41,301 | 809 | 187,663,723,374,359,232,000 | 84,114,515,340,655,800 |
+| 20 | 510,489 | 5,855 | 975,937,986,889,287,117,696,000 | 335,974,271,076,054,435,825 |
+
+## Earlier verification at `a88e60d3d`
+
+The following records the earlier verdict and its evidence before the census formalization.
+
 **PARTIAL for end-to-end Lean verification.** The full through-20 claim passed the independent computational check. Lean proves the statement unconditionally through order 12. The four inputs at orders 14, 16, 18 and 20 remain external computations. The [five-page paper](preprints/cubic-graceful/paper.pdf) and [proof map](lean/docs/cubic-graceful.md) make this distinction explicit.
 
 ## What was checked

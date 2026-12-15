@@ -1,4 +1,4 @@
-import MathProofs.CubicGraceful.Mass
+import MathProofs.CubicGraceful.Evaluate
 import Mathlib.Algebra.BigOperators.Fin
 
 /-! Reflection for cubic graphs. Refinement is used in one direction only.
@@ -43,14 +43,38 @@ def walk (t : ℕ) (c : Fin n → ℕ) : ℕ → Fin n → ℕ
     let w := walk t c d
     memo fun x => 2 * w x + ((row t x).map w).sum
 
-def colors (n t d : ℕ) [NeZero n] : Fin n → ℕ :=
+/-- The recursion uses natural indices so that all paths reaching the
+same vertex at the same depth can share a single kernel reduction. -/
+def walkAt (n t B : ℕ) : ℕ → ℕ → ℕ
+  | 0 => fun v => B^v
+  | d+1 => fun v =>
+    let q := t / 2^(15*v)
+    let w := forceNat (walkAt n t B d)
+    2 * w v + (w (q%32%n) + (w (q/32%32%n) + w (q/1024%32%n)))
+
+def diagonal (n t d : ℕ) [NeZero n] : Fin n → ℕ :=
   let B := 5^d+1
-  let w := walk t (fun i : Fin n => B^i.val) d
-  memo fun r => w r / B^r.val % B
+  memo fun r => forceNat (walkAt n t B d) r.val / B^r.val % B
+
+def seed (r x : Fin n) : ℕ := if x = r then 1 else 0
+
+def rooted (t : ℕ) (r : Fin n) : ℕ → Fin n → ℕ
+  | 0 => seed r
+  | k+1 => step t (rooted t r k)
+
+def uniform (c : Fin n → ℕ) : Bool :=
+  (List.finRange n).all (fun x => c x == c 0)
+
+/-- At order twenty a constant diagonal can hide different vertex
+orbits. In that case, refine separately from every marked vertex. -/
+def colors (n t d : ℕ) [NeZero n] : Fin n → ℕ :=
+  let c := diagonal n t d
+  if n == 20 && uniform c then memo fun r => rooted t r 10 r else c
 
 def key (n t d : ℕ) [NeZero n] : ℕ :=
   let c := step t (colors n t d)
-  ((List.finRange n).map fun x => (c x)^3).sum
+  let f := if n = 20 then step t c else c
+  ((List.finRange n).map fun x => (f x)^3).sum
 
 def cell (c : Fin n → ℕ) (r : Fin n) :=
   (List.finRange n).filter (fun y => c y == c r)
@@ -136,8 +160,6 @@ theorem unpack (B : ℕ) (f : Fin n → ℕ) (h : ∀ i, f i < B) (r : Fin n) :
         Nat.div_eq_of_lt (h 0),zero_add]
       exact ih (fun i => f i.succ) (fun i => h i.succ) r
 
-def seed (r x : Fin n) : ℕ := if x = r then 1 else 0
-
 theorem walk_le (r : Fin n) (d : ℕ) (x : Fin n) : walk t (seed r) d x ≤ 5^d := by
   induction d generalizing x with
   | zero => simp [walk,seed]; split <;> omega
@@ -160,20 +182,59 @@ theorem packed (B : ℕ) (d : ℕ) (x : Fin n) :
       ih,mul_add,Finset.sum_add_distrib,Finset.mul_sum]
     simp only [mul_left_comm (2 : ℕ)]
 
-theorem color_eq (d : ℕ) (r : Fin n) : colors n t d r = walk t (seed r) d r := by
-  simp only [colors,memo_eq,packed]
+theorem walkAt_eq (B d : ℕ) (x : Fin n) :
+    walkAt n t B d x.val = walk t (fun i => B^i.val) d x := by
+  induction d generalizing x with
+  | zero => rfl
+  | succ d ih =>
+    simp only [walkAt,forceNat_eq,walk,memo_eq,row,List.map_cons,List.map_nil,
+      List.sum_cons,List.sum_nil,add_zero,← ih,vertex]
+
+theorem color_eq (d : ℕ) (r : Fin n) : diagonal n t d r = walk t (seed r) d r := by
+  simp only [diagonal,memo_eq,forceNat_eq,walkAt_eq,packed]
   exact unpack _ _ (fun i => Nat.lt_succ_of_le (walk_le i d r)) r
 
-theorem colors_iso (ht : check n t) (hu : check n u) (e : graph n t ≃g graph n u)
-    (d : ℕ) (x : Fin n) : colors n t d x = colors n u d (e x) := by
+theorem diagonal_iso (ht : check n t) (hu : check n u) (e : graph n t ≃g graph n u)
+    (d : ℕ) (x : Fin n) : diagonal n t d x = diagonal n u d (e x) := by
   rw [color_eq,color_eq]
   exact walk_iso ht hu e (by simp [seed,e.injective.eq_iff]) _ _
 
+theorem rooted_iso (ht : check n t) (hu : check n u) (e : graph n t ≃g graph n u)
+    (r : Fin n) (k : ℕ) (x : Fin n) : rooted t r k x = rooted u (e r) k (e x) := by
+  induction k generalizing x with
+  | zero => simp [rooted,seed,e.injective.eq_iff]
+  | succ _ ih => exact step_iso ht hu e ih x
+
+theorem uniform_iff (c : Fin n → ℕ) : uniform c ↔ ∀ x y, c x = c y := by
+  simp only [uniform,List.all_eq_true,List.mem_finRange,true_implies,beq_iff_eq]
+  exact ⟨fun h x y => (h x).trans (h y).symm,fun h x => h x 0⟩
+
+theorem colors_iso (ht : check n t) (hu : check n u) (e : graph n t ≃g graph n u)
+    (d : ℕ) (x : Fin n) : colors n t d x = colors n u d (e x) := by
+  have he : uniform (diagonal n t d) = uniform (diagonal n u d) := by
+    rw [Bool.eq_iff_iff,uniform_iff,uniform_iff]
+    constructor
+    · intro h y z
+      obtain ⟨i,rfl⟩ := e.surjective y
+      obtain ⟨j,rfl⟩ := e.surjective z
+      rw [← diagonal_iso ht hu e,← diagonal_iso ht hu e,h i j]
+    · intro h i j
+      rw [diagonal_iso ht hu e,diagonal_iso ht hu e,h (e i) (e j)]
+  simp only [colors,he,memo_eq]
+  split
+  · exact rooted_iso ht hu e _ _ _
+  · exact diagonal_iso ht hu e _ _
+
 theorem key_iso (ht : check n t) (hu : check n u) (e : graph n t ≃g graph n u)
     (d : ℕ) : key n t d = key n u d := by
+  have a := step_iso ht hu e (colors_iso ht hu e d)
   simp only [key,← List.sum_toFinset _ (List.nodup_finRange n)]
-  exact Finset.sum_equiv e.toEquiv (by simp) (fun i _ =>
-    congrArg (fun a : ℕ => a^3) (step_iso ht hu e (colors_iso ht hu e d) i))
+  apply Finset.sum_equiv e.toEquiv (by simp)
+  intro i _
+  apply congrArg (fun z : ℕ => z^3)
+  split
+  · exact step_iso ht hu e a i
+  · exact a i
 
 instance autFinite (t : ℕ) : Finite (graph n t ≃g graph n t) :=
   Finite.of_injective (fun e => e.toEquiv) (fun _ _ h => RelIso.ext fun x =>

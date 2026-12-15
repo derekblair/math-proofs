@@ -1,4 +1,4 @@
-import MathProofs.CubicGraceful.Mass
+import MathProofs.CubicGraceful.Evaluate
 
 /-! A labeled upper bound independent of the representatives. Peel one
 positive-degree vertex, keeping it as an isolate on the same vertex set.
@@ -144,14 +144,6 @@ theorem split_bound {U T W : Finset (Fin n)} {d : ℕ} {P : Finset Sizes}
   exact Subtype.ext (cut_inj (congrArg Prod.fst eq) (congrArg Prod.snd eq))
 
 abbrev Cost := ℕ → ℕ → ℕ → ℕ
-
-/-- Evaluate each count before the recursive call. The kernel can then
-share reductions for states reached by different deletion orders. -/
-def forceNat (f : ℕ → ℕ) : ℕ → ℕ
-  | 0 => f 0
-  | a+1 => f (a+1)
-
-theorem forceNat_eq (f : ℕ → ℕ) (x : ℕ) : forceNat f x = f x := by cases x <;> rfl
 
 def cached (f : Cost) (a b c : ℕ) :=
   forceNat (fun x => forceNat (fun y => forceNat (f x y) c) b) a
