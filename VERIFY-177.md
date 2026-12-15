@@ -44,7 +44,11 @@ The only deficient contact set for chart 29 is $\{0,3,5\}$ with deficit one. Two
 
 ## Inputs and integrity
 
-The verified source is merge `2c43a88d588bc83266e772b8ef331d578ede7654`. At preflight, master was `795e6ef3f1c3a2d6c3ae54bd4f6842a7d787f6c1` through #174. Master advanced during verification. Merge `bbc249b8c850171f2efecf3d3f008b043e0104e6` incorporates #175 at `c6deddc7dcd84b5b1845a59a65c07b5e27277985`. The [umbrella import](lean/Mathproofs.lean) retains `MathProofs.PooledExposure`, `MathProofs.CHLocal.Main` and `MathProofs.C6Sharp`. The 14 C6Sharp modules, manuscript source and three pin files compare byte for byte with `bf25c3ff2d67d34f24abfebc13f0d2d08fd61d80`. The merged sources were also compared directly to the build directory. The only additional Lean file is the standalone audit.
+The current verification covers merge `3eed6c1eafa074e2867727260d9f93ca007d9ada` of master `4b9a3b5729364d9f8a7c16898f38ac9593d2bb33` through #180 into the previous PASS head `4d809fd6f3c223246c9c2c5b06bc7b8be5717182`. The two conflicts were in [CONTENTS.md](CONTENTS.md) and [lean/Mathproofs.lean](lean/Mathproofs.lean). Both files retain the original entries for #177, #178 and #180 exactly once, in that order. Removing the #177 insertion reproduces master byte for byte. Removing the #178 and #180 insertions reproduces the previous PR head.
+
+The merge left the C6Sharp modules, audit, proof map, pins, dossier and preprint directory byte-identical to the previous PASS head. The six-page PDF was retained after a new `qpdf --check` and byte comparisons against both original builds.
+
+The first verification used merge `2c43a88d588bc83266e772b8ef331d578ede7654`. At preflight, master was `795e6ef3f1c3a2d6c3ae54bd4f6842a7d787f6c1` through #174. Master advanced during verification. Merge `bbc249b8c850171f2efecf3d3f008b043e0104e6` incorporates #175 at `c6deddc7dcd84b5b1845a59a65c07b5e27277985`. The [umbrella import](lean/Mathproofs.lean) retains `MathProofs.PooledExposure`, `MathProofs.CHLocal.Main` and `MathProofs.C6Sharp`. The 14 C6Sharp modules, manuscript source and three pin files compare byte for byte with `bf25c3ff2d67d34f24abfebc13f0d2d08fd61d80`. The merged sources were also compared directly to the build directory. The only additional Lean file is the standalone audit.
 
 | Input | Identifier |
 |---|---|
@@ -60,28 +64,28 @@ The [research dossier](research/dossiers/c6-strong-clique/) is unchanged since `
 
 ## Fresh build and kernel replay
 
-The run used an empty output tree on bakkie and only prebuilt external dependencies. The source archive was compiled in import order with `--trust=0` and warnings as errors. The first module started at 14:02:20 UTC on 15 December 2026. Each step held the shared `/tmp/math-lean-build.lock` and the worktree group's `lean-build.lock` after a space check. All recorded free-space checks exceeded 1.6 TB against the 100 GiB floor.
+Each run started with an empty output tree on bakkie. Only external dependencies were prebuilt. The source archive was compiled in import order with `--trust=0` and warnings as errors. The builds began at 14:02:20 UTC and 14:59:16 UTC on 15 December 2026. The second build used a fresh Git archive of the merge through #180. Each step held the shared `/tmp/math-lean-build.lock` and the worktree group's `lean-build.lock` after a space check. All recorded free-space checks exceeded 1.6 TB against the 100 GiB floor.
 
-| Module | Declarations | Build time (s) |
-|---|---:|---:|
-| `MathProofs.C6Sharp.Scaffolds` | 318 | 3.37 |
-| `MathProofs.C6Sharp.Core` | 26 | 1.74 |
-| `MathProofs.C6Sharp.Matching` | 32 | 0.94 |
-| `MathProofs.C6Sharp.Incidence` | 18 | 0.84 |
-| `MathProofs.C6Sharp.Charts` | 165 | 4.43 |
-| `MathProofs.C6Sharp.Contacts` | 87 | 1.15 |
-| `MathProofs.C6Sharp.Stocks` | 30 | 0.97 |
-| `MathProofs.C6Sharp.Charging` | 13 | 0.91 |
-| `MathProofs.C6Sharp.Regular` | 756 | 181.19 |
-| `MathProofs.C6Sharp.Exceptions` | 340 | 9.48 |
-| `MathProofs.C6Sharp.Upper` | 166 | 204.71 |
-| `MathProofs.C6Sharp.Witness` | 51 | 0.93 |
-| `MathProofs.C6Sharp.Main` | 4 | 0.76 |
-| `MathProofs.C6Sharp` | 0 | 0.63 |
+| Module | Declarations | First build (s) | After #180 (s) |
+|---|---:|---:|---:|
+| `MathProofs.C6Sharp.Scaffolds` | 318 | 3.37 | 3.28 |
+| `MathProofs.C6Sharp.Core` | 26 | 1.74 | 1.70 |
+| `MathProofs.C6Sharp.Matching` | 32 | 0.94 | 0.92 |
+| `MathProofs.C6Sharp.Incidence` | 18 | 0.84 | 0.82 |
+| `MathProofs.C6Sharp.Charts` | 165 | 4.43 | 4.32 |
+| `MathProofs.C6Sharp.Contacts` | 87 | 1.15 | 1.12 |
+| `MathProofs.C6Sharp.Stocks` | 30 | 0.97 | 0.98 |
+| `MathProofs.C6Sharp.Charging` | 13 | 0.91 | 0.89 |
+| `MathProofs.C6Sharp.Regular` | 756 | 181.19 | 178.32 |
+| `MathProofs.C6Sharp.Exceptions` | 340 | 9.48 | 9.45 |
+| `MathProofs.C6Sharp.Upper` | 166 | 204.71 | 206.34 |
+| `MathProofs.C6Sharp.Witness` | 51 | 0.93 | 0.94 |
+| `MathProofs.C6Sharp.Main` | 4 | 0.76 | 0.75 |
+| `MathProofs.C6Sharp` | 0 | 0.63 | 0.62 |
 
-Every compilation exited 0. The final audit took 0.77 s. The negative control `MathProofs.C6Sharp.DoesNotExist` exited 1 with the expected missing-module diagnostic.
+All 14 compilations exited 0 in each run. After #180, the audit exited 0 in 0.78 s with byte-identical output, including the 14 named axiom checks below. The full kernel replay with one Lean thread on CPU 15 exited 0 in 447.67 s. Its 14 module names matched the build list exactly. The negative control `MathProofs.C6Sharp.DoesNotExist` exited 1 with the expected missing-module diagnostic.
 
-An initial replay process ended with exit 143 before it returned a verdict. A complete rerun of `leanchecker -v MathProofs.C6Sharp` with one Lean thread on CPU 15 exited 0 in 447.94 s. Its sorted module list exactly matched the 14 sources and build targets. The replay covers the project family against its pinned imports.
+In the first verification, an initial replay process ended with exit 143 before it returned a verdict. A complete rerun of `leanchecker -v MathProofs.C6Sharp` with one Lean thread on CPU 15 exited 0 in 447.94 s. Its sorted module list exactly matched the 14 sources and build targets. The replay covers the project family against its pinned imports.
 
 ## Axiom audit
 
@@ -154,12 +158,18 @@ guard_disk() {
   test "$(df -B1 --output=avail "$S" | tail -1)" -ge 107374182400
 }
 guard_disk
-base=c6deddc7dcd84b5b1845a59a65c07b5e27277985
+base=4b9a3b5729364d9f8a7c16898f38ac9593d2bb33
+prior=4d809fd6f3c223246c9c2c5b06bc7b8be5717182
+git_no_hooks merge-base --is-ancestor "$prior" HEAD
+git_no_hooks diff --quiet "$prior" HEAD -- lean/MathProofs/C6Sharp{,.lean} \
+  lean/{lean-toolchain,lakefile.lean,lake-manifest.json,C6SharpAudit.lean} \
+  lean/docs/c6-sharp.md research/dossiers/c6-strong-clique preprints/c6-sharp
 git_no_hooks merge-base --is-ancestor "$base" HEAD
 git_no_hooks diff --quiet bf25c3ff2 HEAD -- lean/MathProofs/C6Sharp{,.lean} \
   lean/{lean-toolchain,lakefile.lean,lake-manifest.json} \
   research/dossiers/c6-strong-clique preprints/c6-sharp/paper.tex
 mapfile -t files < <(git_no_hooks diff --name-only "$base" HEAD -- '*.lean')
+test "${#files[@]}" -eq 19
 if git_no_hooks grep -nEw 'sorry|admit|native_decide' HEAD -- "${files[@]}"; then
   exit 1
 else
@@ -205,6 +215,7 @@ for m in "${modules[@]}"; do
 done
 guard_disk
 "${compile[@]}" C6SharpAudit.lean | tee "$S/audit.log"
+grep -Fx 'MODULES=14 DECLARATIONS=2006 THEOREMS=1608' "$S/audit.log"
 grep -Fx 'AXIOMS=3 NONSTANDARD=0' "$S/audit.log"
 export LEAN_NUM_THREADS=1
 guard_disk
