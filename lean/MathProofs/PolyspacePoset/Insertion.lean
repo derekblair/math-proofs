@@ -139,7 +139,7 @@ private theorem remove_tail (h : TailRow R B r (insert x T) w)
     grind
   have len := h.row.size
   change (p ++ x :: b).length = _ at len
-  rw [List.length_append, List.length_cons, card_insert_of_notMem hx] at len
+  simp only [List.length_append, List.length_cons, card_insert_of_notMem hx] at len
   refine ⟨p ++ b, a.length, ⟨⟨g,?_,?_,?_⟩,⟨z,hz,_,rfl⟩,?_⟩,?_,?_⟩
   · intro y hy
     exact ((iffmem y).mp (h.row.core y hy)).resolve_left (fun e => nx (e ▸ hy))
@@ -177,6 +177,7 @@ theorem tails_step (hf : Free R B (insert x T)) (hx : x ∉ T) (r : ℕ) :
     obtain ⟨u,i,h,hi,e⟩ := remove_tail (mem_tails.mp hw) hf hx
     exact ⟨(u,i),mem_product.mpr ⟨mem_tails.mpr h,mem_range.mpr hi⟩,e⟩
 
+omit [DecidableEq α] in
 theorem first_core (hr : R.Nonempty) (hb : ∀ b ∈ B, ∃ y ∈ R, y < b)
     (h : Row R B r w) : Starts R w := by
   obtain ⟨v,hv⟩ := hr

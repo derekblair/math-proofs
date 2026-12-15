@@ -78,6 +78,7 @@ theorem Row.card_unused (h : Row Q A k w) (ha : Family Q A) :
 noncomputable def arrangements (S : Finset α) : Finset (List α) :=
   S.toList.permutations.toFinset
 
+omit [PartialOrder α] in
 theorem mem_arrangements {S : Finset α} :
     w ∈ arrangements S ↔ w.Nodup ∧ w.toFinset = S := by
   simp only [arrangements, List.mem_toFinset, List.mem_permutations]
@@ -89,6 +90,7 @@ theorem mem_arrangements {S : Finset α} :
     exact List.perm_of_nodup_nodup_toFinset_eq hn S.nodup_toList
       (he.trans S.toList_toFinset.symm)
 
+omit [PartialOrder α] in
 theorem card_arrangements (S : Finset α) :
     (arrangements S).card = S.card.factorial := by
   unfold arrangements

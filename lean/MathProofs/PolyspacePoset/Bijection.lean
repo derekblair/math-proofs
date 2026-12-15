@@ -70,15 +70,15 @@ theorem Packet.unique (f : Family Q A) {L' T' : Finset α} {i' r' : ℕ} {p' s' 
   obtain ⟨rfl,rfl⟩ := cut_unique (h.join f).good.nodup
     (first h.right.first) (first h'.right.first) (by rw [a,b,h.ideal.size,h'.ideal.size]) eq
   have ll : L = L' := a.symm.trans b
-  subst L'
+  cases ll
   have c := seen_extra f sdiff_subset (early_sub _ _)
     (fun _ u => (mem_sdiff.mp (h.unused u)).1) h.right
   have e := seen_extra f sdiff_subset (early_sub _ _)
     (fun _ u => (mem_sdiff.mp (h'.unused u)).1) h'.right
   have tt := c.symm.trans e
-  subst T'
+  cases tt
   have ii := Nat.add_left_cancel (h.left.size.symm.trans h'.left.size)
-  subst i'
+  cases ii
   exact ⟨rfl,rfl,Nat.add_left_cancel (Nat.add_right_cancel (h.total.trans h'.total.symm)),
     rfl,rfl,rfl⟩
 
@@ -182,13 +182,15 @@ theorem decode_surj (f : Family Q A) (hd : d < Q.card) {w : List α}
   exact ⟨⟨L,i,r,p,T,s⟩,mem_packets.mpr ht,rfl⟩
 
 theorem midpoint_bijection (f : Family Q A) (hd : d < Q.card) (k : ℕ) :
-    Set.BijOn decode ↑(packets Q A d k) ↑(words Q A k) :=
+    Set.BijOn (decode (α := α)) (packets Q A d k : Set (Encoding α)) (words Q A k : Set (List α)) :=
   ⟨fun _ hc => decode_mem f hc, fun _ hc _ hc' he => decode_inj f hc hc' he,
     fun _ hw => decode_surj f hd hw⟩
 
 theorem packets_card (f : Family Q A) (hd : d < Q.card) (k : ℕ) :
     (packets Q A d k).card = countRow Q A k :=
   card_bij (fun c _ => decode c) (fun _ h => decode_mem f h)
-    (fun _ h _ h' e => decode_inj f h h' e) (fun _ hw => decode_surj f hd hw)
+    (fun _ h _ h' e => decode_inj f h h' e) (fun _ hw => by
+      obtain ⟨c,h,e⟩ := decode_surj f hd hw
+      exact ⟨c,h,e⟩)
 
 end PolyspacePoset

@@ -547,6 +547,8 @@ Thirteen modules across [`lean/Mathproofs/Topology/`](lean/Mathproofs/Topology/)
 
 - [Local degree spread in a smallest directed-triangle counterexample](preprints/caccetta-haggkvist-local/) ([PDF](preprints/caccetta-haggkvist-local/paper.pdf), [source](preprints/caccetta-haggkvist-local/paper.tex), PR #175). **[PROVED]** In a minimum-order counterexample to the triangle case of Caccetta–Häggkvist, the total excess over local minimum outdegrees satisfies an explicit lower bound. Some outneighborhood has unequal internal outdegrees. For constant outdegree divisible by three, some local range is at least two. [Lean](lean/MathProofs/CHLocal/Main.lean) · [Proof map](lean/docs/caccetta-haggkvist-local.md) · [Verification](VERIFY-175.md) · [Dossier](research/caccetta-haggkvist-local/)
 
+- [Counting linear extensions and minimizing jumps](preprints/polyspace-poset-algorithms/) ([PDF](preprints/polyspace-poset-algorithms/paper.pdf), [source](preprints/polyspace-poset-algorithms/paper.tex), PR #176). **[PARTIAL]** [The base counter](lean/MathProofs/PolyspacePoset/Main.lean) returns the number of labelled linear extensions, including the empty extension, and charges at most $5(n+1)^6(2.4889)^n$ subset candidates. The bit-time and live-space bounds, tagged jump histogram and faster volume evaluator remain open in Lean. [Verification and proof map](VERIFY-176.md)
+
 ## Versions and citations
 
 Corrections and revisions are recorded as new versions, with previously released versions remaining accessible in git history — see [`history.md`](history.md). To cite an individual manuscript, use the BibTeX block in its `preprints/<slug>/README.md`.

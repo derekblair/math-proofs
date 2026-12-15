@@ -21,12 +21,12 @@ private theorem seen_cons {x : α} (hx : x ∉ w) :
       ext y
       simp only [mem_seen, List.mem_cons, mem_insert]
       grind
-    rw [e, card_insert_of_notMem (by simp [hx]), if_pos h]
+    rw [e, card_insert_of_notMem (by simp [hx]), ite_eq_left h]
   · have e : seen Q (x :: w) = seen Q w := by
       ext y
       simp only [mem_seen, List.mem_cons]
       grind
-    rw [e, if_neg h, Nat.add_zero]
+    rw [e, ite_eq_right h, Nat.add_zero]
 
 theorem cut_exists (hn : w.Nodup) (hd : d < (seen Q w).card) :
     ∃ p s, w = p ++ s ∧ (seen Q p).card = d ∧ Starts Q s := by
@@ -36,17 +36,17 @@ theorem cut_exists (hn : w.Nodup) (hd : d < (seen Q w).card) :
     obtain ⟨hx,hw⟩ := List.nodup_cons.mp hn
     rw [seen_cons hx] at hd
     by_cases h : x ∈ Q
-    · rw [if_pos h] at hd
+    · rw [ite_eq_left h] at hd
       cases d with
       | zero => exact ⟨[],x::w,rfl,by simp [seen],x,h,w,rfl⟩
       | succ d =>
         obtain ⟨a,b,rfl,ha,hb⟩ := ih hw (d := d) (by omega)
         have na : x ∉ a := fun e => hx (List.mem_append.mpr (.inl e))
-        exact ⟨x::a,b,rfl,by rw [seen_cons na,ha,if_pos h],hb⟩
-    · rw [if_neg h, Nat.add_zero] at hd
+        exact ⟨x::a,b,rfl,by rw [seen_cons na,ha,ite_eq_left h],hb⟩
+    · rw [ite_eq_right h, Nat.add_zero] at hd
       obtain ⟨a,b,rfl,ha,hb⟩ := ih hw hd
       have na : x ∉ a := fun e => hx (List.mem_append.mpr (.inl e))
-      exact ⟨x::a,b,rfl,by rw [seen_cons na,ha,if_neg h,Nat.add_zero],hb⟩
+      exact ⟨x::a,b,rfl,by rw [seen_cons na,ha,ite_eq_right h,Nat.add_zero],hb⟩
 
 private theorem cut_short (hn : (p ++ s).Nodup) (hs : Starts Q s)
     {u : List α} (e : s = u ++ s') (hc : (seen Q p).card = (seen Q (p ++ u)).card) :
@@ -74,10 +74,10 @@ theorem cut_unique (hn : (p ++ s).Nodup) (hs : Starts Q s) (hs' : Starts Q s')
   rcases List.append_eq_append_iff.mp eq with ⟨u,rfl,e⟩ | ⟨u,rfl,e⟩
   · have h := cut_short hn hs e hc
     subst u
-    simp_all only [List.append_nil, List.nil_append, and_self, true_and]
+    simp_all only [List.append_nil, List.nil_append, and_self]
   · have h := cut_short hn' hs' e hc.symm
     subst u
-    simp_all only [List.append_nil, List.nil_append, and_self, true_and]
+    simp_all only [List.append_nil, List.nil_append, and_self]
 
 variable [PartialOrder α] {A L R B E T : Finset α} {k i r : ℕ}
 
@@ -106,9 +106,11 @@ def ideals (Q : Finset α) (d : ℕ) : Finset (Finset α) :=
 def early (R A : Finset α) : Finset α :=
   A.filter fun x => ∀ y ∈ R, ¬ y < x
 
+omit [DecidableEq α] in
 @[simp] theorem mem_early {x : α} : x ∈ early R A ↔ x ∈ A ∧ ∀ y ∈ R, ¬ y < x :=
   mem_filter
 
+omit [DecidableEq α] in
 theorem early_sub (R A : Finset α) : early R A ⊆ A := filter_subset _ _
 
 theorem late_pred (R A : Finset α) :
@@ -131,7 +133,7 @@ theorem extras_free (f : Family Q A) (hr : R ⊆ Q) (ht : T ⊆ early R A) :
   · exact aux (mem_sdiff.mp u).1
   · exact aux (early_sub R A (ht u))
 
-/-- A prefix determines its core ideal, and a suffix its set of extra labels. -/
+/- A prefix determines its core ideal, and a suffix its set of extra labels. -/
 omit [DecidableLT α] in
 theorem seen_left (f : Family Q A) (hl : L ⊆ Q) (he : E ⊆ A)
     (hp : Row L E i p) : seen Q p = L := by

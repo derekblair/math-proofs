@@ -1,18 +1,17 @@
 # Counting linear extensions and minimizing jumps
 
-[Paper](paper.pdf) · [Plain TeX](paper.tex) · [Verification](../../VERIFY-176.md) · [Research reports](../../research/reports/2026-11-29-polyspace-poset-algorithms/)
+[Paper](paper.pdf) · [LaTeX](paper.tex) · [Lean theorem](../../lean/MathProofs/PolyspacePoset/Main.lean) · [Verification](../../VERIFY-176.md) · [Research reports](../../research/reports/2026-11-29-polyspace-poset-algorithms/)
 
-For a finite labelled poset, the paper gives two deterministic algorithms using polynomial space. The first computes the entire jump histogram and the minimum jump number in $O^*(2.4889^n)$ bit time. The second computes the total number of linear extensions in $O^*(2.47144^n)$ bit time. The faster bound applies only to the total.
+For a finite labelled poset the paper gives deterministic polynomial-space algorithms for the full jump histogram and minimum jump number in $O^*(2.4889^n)$ bit time, and for the number of extensions alone in $O^*(2.47144^n)$ bit time.
 
-The six Lean certificates cover local identities and estimates. The general algorithms, their correctness and their cost analyses remain written mathematics. The verification record maps the certificates to the claims.
+The Lean theorem `PolyspacePoset.base_counter` proves the exact result of the untagged midpoint counter on page 1. Its traversal charges at most $5(n+1)^6(2.4889)^n$ subset candidates, including rejections. The machine-level cost bounds, tagged histogram and faster volume method remain written proofs. Six earlier Lean companions check individual identities and estimates.
 
 ## Reproduction
 
-Run these commands in this directory. The paper uses plain pdfTeX and no external figures. The independent finite checks require only Python 3 and its standard library.
+The source uses LaTeX with Latin Modern. The PDF was typeset with Tectonic 0.17.0 and the cached default v33 bundle. From this directory, with the same bundle available locally, use
 
 ~~~sh
-pdftex -no-shell-escape -interaction=nonstopmode -halt-on-error paper.tex
-python3 -I checks.py
+SOURCE_DATE_EPOCH=1797292800 tectonic --only-cached --untrusted paper.tex
 ~~~
 
-The checks use exact fractions, direct permutations and small core decompositions. The exhaustive routines provide test oracles only. They do not implement the claimed complexity bounds.
+[Independent checks](checks.py) use Python 3 and the standard library. They compare finite examples using exact fractions, direct permutations and small core decompositions. The exhaustive routines are test oracles. They give no asymptotic guarantee.
