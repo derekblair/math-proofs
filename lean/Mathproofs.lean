@@ -145,3 +145,6 @@ import MathProofs.RankC4
 
 -- Exact fixed min-plus formula complexity of directed TSP (PR #180).
 import MathProofs.TropicalTSP
+
+-- Structured-core ATSP reductions and component bounds (PR #181).
+import MathProofs.ATSPCore
