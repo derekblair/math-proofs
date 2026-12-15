@@ -26,6 +26,13 @@ theorem eight_census : EightCensus P L Catalog.entries := eight_of_labels label_
 
 theorem complete : Complete A := complete_of_labels label_census
 
+/-- The first theorem of the paper. No grid or spread input is required. -/
+theorem Pencil.concentrated (D : Pencil A) : D.Concentrated :=
+  concentrated_of_complete complete D
+
+theorem exclude_of_cap (cap : A.LineCap) : IsEmpty (Pencil A) :=
+  exclude_pencil complete cap
+
 theorem exclude_of_parallel (h : ParallelCases P L) : IsEmpty (Pencil A) :=
   exclude_of_labels label_census h
 

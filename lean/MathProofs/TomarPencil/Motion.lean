@@ -63,7 +63,7 @@ instance (n) : Decidable (swaps n) := by unfold swaps; infer_instance
 
 theorem goodZero {n : ℕ} (h : swaps n) : Function.Bijective (readZero n) := by
   apply Finite.injective_iff_bijective.mp
-  exact fun i j e => List.inj_on_of_nodup_map h _ (nine_mem i) _ (nine_mem j) e
+  exact fun i j e => List.inj_on_of_nodup_map h (nine_mem i) (nine_mem j) e
 
 structure Warp where
   packets : ℕ

@@ -70,10 +70,10 @@ theorem Sieved.numbered (h : B.Sieved) (a : s ∈ remaining) (k : B.HasType s) :
     simpa only [l,List.map_append] using F.readAll.symm
   obtain ⟨v,sub,m⟩ := lift_perm _ t
   have size : v.length = 9 := by simpa [nine] using congrArg List.length m
-  let f (i : Cell) := v[i.val]'(size.symm ▸ i.isLt)
+  let f (i : Cell) := v[i.val]'(by omega)
   have sur (x) : x ∈ B.Z ↔ ∃ i, f i = x := by
     rw [← mem,← sub.mem_iff,List.mem_iff_getElem]
-    exact ⟨fun ⟨i,b,u⟩ => ⟨⟨i,by omega⟩,u⟩,fun ⟨i,u⟩ => ⟨_,_,u⟩⟩
+    exact ⟨fun ⟨i,b,u⟩ => ⟨⟨i,by omega⟩,u⟩,fun ⟨i,u⟩ => ⟨i.val,by omega,u⟩⟩
   have b (i) := (sur _).mpr ⟨i,rfl⟩
   have inj : Function.Injective f := by
     have eq : univ.image f = B.Z := by ext x; simp [sur]

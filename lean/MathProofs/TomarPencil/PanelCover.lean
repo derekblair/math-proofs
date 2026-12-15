@@ -69,8 +69,7 @@ theorem panel (h : B.Sieved) (hs : s ∈ remaining)
   have hit := N.accepted V h a b c o (fun z => (ink z).1)
   have test := List.all_eq_true.mp (List.all_eq_true.mp k t i) _ (sequence_mem q d e w)
   simp only [← rfl',List.map_map,Function.comp_def,digitsAt,hit,ite_true] at test
-  obtain ⟨r,y,u⟩ := assigned (N.agrees V h j ink) o ((List.nil_append _).symm ▸ o :
-    ([] ++ ((x :: l) ++ m ++ n)).Perm nine) test
+  obtain ⟨r,y,u⟩ := assigned (N.agrees V h j ink) o (done := []) o test
   refine ⟨_,u,V,v,?_⟩
   intro i z
   rw [plain_bit,encoded (fun t => (ink t).2),and_iff_right (y.mem_iff.mpr (nine_mem z))]
