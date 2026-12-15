@@ -1,4 +1,4 @@
-import MathProofs.TomarPencil.CommonBlock
+import MathProofs.TomarPencil.CliqueCover
 import MathProofs.TomarPencil.Family0
 import MathProofs.TomarPencil.Family1
 import MathProofs.TomarPencil.Family2
@@ -44,5 +44,11 @@ theorem exclude_of_matching (h : MatchingCases P L) : IsEmpty (Pencil A) :=
 nine simultaneous candidates through the common marked block. -/
 theorem exclude_of_packing (h : PackingCases P L) : IsEmpty (Pencil A) :=
   exclude_of_parallel (parallel_of_packing h)
+
+theorem exclude_of_classified (h : ClassifiedCases P L) : IsEmpty (Pencil A) :=
+  exclude_of_packing (packing_of_classified h)
+
+theorem exclude_of_cliques (h : CliqueCases P L) : IsEmpty (Pencil A) :=
+  exclude_of_packing (packing_of_cliques h)
 
 end TomarPencil

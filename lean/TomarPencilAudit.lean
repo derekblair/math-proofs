@@ -12,6 +12,8 @@ open Lean
 #check TomarPencil.exclude_of_parallel
 #check TomarPencil.exclude_of_matching
 #check TomarPencil.exclude_of_packing
+#check TomarPencil.exclude_of_classified
+#check TomarPencil.exclude_of_cliques
 #print axioms TomarPencil.named
 #print axioms TomarPencil.label_census
 #print axioms TomarPencil.eight_census
@@ -33,6 +35,23 @@ open Lean
 #print axioms TomarPencil.TD.Skeleton.packing
 #print axioms TomarPencil.parallel_of_packing
 #print axioms TomarPencil.exclude_of_packing
+#print axioms TomarPencil.TD.Skeleton.Selection.overlap
+#print axioms TomarPencil.TD.Skeleton.Selection.patterns
+#print axioms TomarPencil.TD.Skeleton.Selection.uniform_lines
+#print axioms TomarPencil.TD.Skeleton.Selection.mixed_six
+#print axioms TomarPencil.TD.Skeleton.Selection.classify
+#print axioms TomarPencil.packing_of_classified
+#print axioms TomarPencil.exclude_of_classified
+#print axioms TomarPencil.TD.Skeleton.twelve
+#print axioms TomarPencil.TD.Skeleton.clique_of_success
+#print axioms TomarPencil.TD.Skeleton.targets_card
+#print axioms TomarPencil.TD.Skeleton.afterNine_iff
+#print axioms TomarPencil.TD.Skeleton.reject_pattern
+#print axioms TomarPencil.TD.Skeleton.reject_anchor
+#print axioms TomarPencil.cliques_iff_parallel
+#print axioms TomarPencil.cliques_iff_packing
+#print axioms TomarPencil.packing_of_cliques
+#print axioms TomarPencil.exclude_of_cliques
 
 #eval show CoreM Unit from do
   let env ← getEnv

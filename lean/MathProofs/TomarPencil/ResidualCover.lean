@@ -10,35 +10,36 @@ variable {P L : Type*} [DecidableEq P] [DecidableEq L] {T : TD P L}
 def Separate (S : T.Skeleton) (F : Finset (Finset L)) : Prop :=
   ∀ R ∈ F, ∀ R' ∈ F, ∀ p ∈ pairsOf (S.complete R), p ∈ pairsOf (S.complete R') → R = R'
 
+theorem extract_candidates {a b : ℕ} {B} (w : ExactCover.Pick S.pool (fun _ => 0) a B b) :
+    ∃ F ⊆ S.candidates, F.card ≤ a ∧ S.Separate F ∧ F.biUnion (fun R => pairsOf (S.complete R)) = B := by
+  induction w with
+  | stop => exact ⟨∅,empty_subset _,by simp,by simp [Separate],by simp⟩
+  | @take d M C v h sub _ ih =>
+    obtain ⟨R,r,rfl⟩ := mem_image.mp h
+    obtain ⟨G,g,size,z,e⟩ := ih
+    have away {A p} (i : A ∈ G) (k : p ∈ pairsOf (S.complete A)) :
+        p ∉ pairsOf (S.complete R) := by
+      have m : p ∈ G.biUnion (fun B => pairsOf (S.complete B)) :=
+        mem_biUnion.mpr ⟨A,i,k⟩
+      rw [e] at m
+      exact (mem_sdiff.mp m).2
+    refine ⟨insert R G,insert_subset r g,
+      (card_insert_le _ _).trans (Nat.succ_le_succ size),?_,?_⟩
+    · intro A i B j p s t
+      rcases mem_insert.mp i with rfl|ia <;> rcases mem_insert.mp j with rfl|jb
+      · rfl
+      · exact (away jb t s).elim
+      · exact (away ia s t).elim
+      exact z _ ia _ jb _ s t
+    rw [biUnion_insert,e,union_sdiff_of_subset sub]
+
 theorem unpack (n : ¬ S.Rejected) :
     ∃ F ⊆ S.candidates, F.card ≤ 108 ∧ S.Separate F ∧
       ∀ p ∈ S.targets, ∃ R ∈ F, p ∈ pairsOf (S.complete R) := by
   classical
   let pivot : ExactCover.Pivot (L × L) := fun _ v => ⟨v.choose,v.choose_spec⟩
   obtain ⟨v,k⟩ := nonempty_iff_ne_empty.mpr (show S.search pivot ≠ ∅ from fun e => n ⟨pivot,e⟩)
-  have extract {a b : ℕ} {B} (w : ExactCover.Pick S.pool (fun _ => 0) a B b) :
-      ∃ F ⊆ S.candidates, F.card ≤ a ∧ S.Separate F ∧ F.biUnion (fun R => pairsOf (S.complete R)) = B := by
-    induction w with
-    | stop => exact ⟨∅,empty_subset _,by simp,by simp [Separate],by simp⟩
-    | @take d M C v h sub _ ih =>
-      obtain ⟨R,r,rfl⟩ := mem_image.mp h
-      obtain ⟨G,g,size,z,e⟩ := ih
-      have away {A p} (i : A ∈ G) (k : p ∈ pairsOf (S.complete A)) :
-          p ∉ pairsOf (S.complete R) := by
-        have m : p ∈ G.biUnion (fun B => pairsOf (S.complete B)) :=
-          mem_biUnion.mpr ⟨A,i,k⟩
-        rw [e] at m
-        exact (mem_sdiff.mp m).2
-      refine ⟨insert R G,insert_subset r g,
-        (card_insert_le _ _).trans (Nat.succ_le_succ size),?_,?_⟩
-      · intro A i B j p s t
-        rcases mem_insert.mp i with rfl|ia <;> rcases mem_insert.mp j with rfl|jb
-        · rfl
-        · exact (away jb t s).elim
-        · exact (away ia s t).elim
-        exact z _ ia _ jb _ s t
-      rw [biUnion_insert,e,union_sdiff_of_subset sub]
-  obtain ⟨F,sub,size,h,e⟩ := extract (ExactCover.pick pivot k)
+  obtain ⟨F,sub,size,h,e⟩ := extract_candidates (ExactCover.pick pivot k)
   refine ⟨F,sub,size,h,?_⟩
   intro p i
   rw [← e] at i
