@@ -1,4 +1,4 @@
-"""Render the four pages in paper.md using Pycairo and local fonts."""
+"""Render the pages in paper.md using Pycairo and local fonts."""
 from pathlib import Path
 import math
 import cairo
@@ -102,7 +102,7 @@ def table(c, y, block):
     return y + 6
 
 
-def page(c, i, text, size):
+def page(c, i, text, size, count):
     font(c, SANS, 9, True)
     line(c, LEFT, 39, "MATH PROOFS     /     EXTREMAL GRAPH THEORY", TEAL)
     font(c, MONO, 8.5)
@@ -144,13 +144,12 @@ def page(c, i, text, size):
     font(c, SANS, 9, True)
     line(c, LEFT, 805, "ERDŐS #151     /     CONDITIONAL REDUCTION", GRAY)
     font(c, MONO, 9)
-    line(c, RIGHT, 805, f"{i:02}   /   04", TEAL, 1)
+    line(c, RIGHT, 805, f"{i:02}   /   {count:02}", TEAL, 1)
     return y - 8
 
 
 def render():
     pages = Path("paper.md").read_text(encoding="utf-8").split("\n---\n")
-    assert len(pages) == 4
     pdf = cairo.PDFSurface("paper.pdf", WIDTH, HEIGHT)
     pdf.set_metadata(cairo.PDF_METADATA_TITLE, "Erdős #151 at H = 13 — a conditional reduction for K₄-free graphs")
     pdf.set_metadata(cairo.PDF_METADATA_AUTHOR, "Math Proofs project")
@@ -160,7 +159,7 @@ def render():
         for tenth in range(114, 89, -1):
             size = tenth / 10
             scratch = cairo.RecordingSurface(cairo.CONTENT_COLOR_ALPHA, (0, 0, WIDTH, HEIGHT))
-            bottom = page(cairo.Context(scratch), i, text, size)
+            bottom = page(cairo.Context(scratch), i, text, size, len(pages))
             if bottom < 775:
                 break
         else:

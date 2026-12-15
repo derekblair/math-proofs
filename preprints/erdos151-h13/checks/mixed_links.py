@@ -154,7 +154,7 @@ def check_pairs(choices):
                 low = [v for v, row in enumerate(link) if row.bit_count() == 2]
                 assert len(link) == 8 and len(low) == 2
                 assert not (link[low[0]] & (1 << low[1]))
-    # The labeled diagram on page 3 has exactly this canonical form.
+    # The labeled diagram on page 9 has exactly this canonical form.
     assert links == {canonical((112, 112, 192, 192, 131, 131, 15, 60))}
     print('marked, tested, surviving, ordered pairs, link types')
     print(len(choices), tested, survivors, len(pairs), len(links))

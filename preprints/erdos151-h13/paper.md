@@ -6,7 +6,7 @@ For a finite simple graph G, a clique transversal meets every inclusion-maximal 
 
 > Target    If G is K₄-free, n ≥ 63 and H(n) = 13, then τ(G) ≤ n − 13.
 
-The result proved here is conditional. We reduce the target to the anchor constructions and residual bounds on page 4. The high-degree and good-coloring cases are complete. For the remaining cores, we prove two residual transfers and the final charge argument under explicit hypotheses. We make no assertion that H(63) or H(64) equals 13.
+The Lean result uses two additional Ramsey bounds throughout the range, stated on page 4. These inputs remain open in this formalization. We make no assertion that H(63) or H(64) equals 13.
 
 ### 1   From a free set to a transversal
 
@@ -21,9 +21,9 @@ A good coloring partitions the edges into red and blue with no triangle of eithe
 It remains to treat maximum degree at most 12 and no good coloring. By finiteness, select a subgraph F minimal under edge deletion among those with no good coloring. Keep the same vertex set. A vertex incident to an edge of F is called active.
 
 ---
-# Anchors and residual colors
+# Anchors and minimal cores
 
-## Keeping the original notion of a lone edge
+## Every active vertex has at least eight neighbors in the core
 
 ### 3   The gluing rule
 
@@ -31,70 +31,201 @@ Let A be a set of anchors and R a disjoint residual set. Require that no lone ed
 
 If S ⊆ R is free, then A ∪ S is free and has size |A| + |S|. A forbidden edge or triangle cannot lie entirely inside S. A lone edge touching an anchor violates the first rule. A triangle touching one joins two of its retained neighbors, violating the second.
 
-### 4   A protected vertex
+### 4   Extending a coloring across one vertex
 
-Suppose G on R has a good coloring. Add the edges in R that are lone in the original G to both colors. The same triangle argument as on page 1 applies to each color. An independent set of either augmented color is free in G. For a vertex v in R, write q for its degree in G on R and l for its number of incident original lone edges in R. The sum of its two augmented degrees is q + l, since precisely the lone edges are counted twice.
+Deleting all edges at an active vertex b gives a good coloring by minimality. The link L at b is F on the neighbors of b. Assign red to the spokes from b to a set I and blue to the others. This works if I contains no red edge and its complement in L contains no blue edge. In particular a partition with at most one internal edge always works. Give the part containing that edge the opposite color.
 
-Assume |R| = m + d and every m vertices in each augmented color contain an independent k-set. If there is no free set of size k + 1, each color must have minimum degree at least d. Otherwise a vertex of degree at most d − 1 has at least m other nonneighbors. An independent k-set among them extends by that vertex.
+Suppose L has at most seven vertices. Choose v of maximum link degree. Enlarge its independent neighborhood to a maximal independent set I avoiding v. Let T consist of the other vertices besides v and I. Each vertex of T sees I. If T had at least four vertices then |I| ≤ 2 and the maximum degree is at most two. No vertex of I can have two neighbors in T. Such a vertex would have degree two, forcing I to equal the neighborhood of v and giving it v as a third neighbor. Hence |T| ≤ 3.
 
-> Protected-vertex test    If q + l < 2d at any vertex, a free (k + 1)-set exists.
+If T spans at most one edge, use I and its complement. Otherwise its edges form a path of length two by triangle freedom. Move the middle vertex to I. It has at most one neighbor in I since the maximum degree is at most |I| ≤ 3. Now the other part is independent. This proves the extension in all cases, a contradiction.
 
-| Residual | m | k | d | Sufficient cap | Free size |
-| 48 | 41 | 10 | 7 | q ≤ 9 and l ≤ 4 | 11 |
-| 34 | 28 | 8 | 6 | q + l ≤ 11 | 9 |
-
-The two Ramsey inputs are R(3,10) ≤ 41 and R(3,8) ≤ 28 [1, 2]. They are parameters of the Lean theorems. In the 48-vertex case, the intended witness starts with degree at most 12, loses three neighbors and has at least eight incident nonlone core edges in G. Constructing the witness and treating residuals without good colorings are separate obligations.
+Thus the minimum active degree is eight. Deleting a single core edge and trying each color also shows that it has two distinct common neighbors, one closing a triangle of each color. In particular, if the host has maximum degree D, each active vertex has at most D − 8 incident lone edges.
 
 ---
-# The mixed case at order 63
+# Choosing two anchors
 
-## What the local link calculation must supply
+## A pair outside the opposite neighborhood
 
-At b, the link is F induced on its neighbors. A mark v has link degree equal to the number of common F-neighbors of b and v. Assume all marks have degree 2, 3 or 4, called low, middle and high. Set D(b) equal to the low count minus the high count. An assumed mean codegree of at least three gives ∑ D(b) ≤ 0, since each incident degree k contributes 3 − k.
+### 5   Why two retained neighbors always exist
 
-### 5   Charge conservation and balance
+Choose an edge xy of F. At x consider the F-neighbors other than y that are not G-neighbors of y. Call this set P. We claim P contains a G-independent pair. Otherwise P is a clique in a triangle-free neighborhood and has size at most two. In the link at x, P together with y then spans at most one edge. All other link vertices are common G-neighbors of x and y, an independent set since G is K₄-free. The extension argument on page 2 gives a contradiction.
 
-Suppose each b with D(b) < 0 has exactly one high mark. It then has D(b) = −1. Send one unit from b to this mark. Write c(v) for the incoming total. Summing the incidence matrix by rows and by columns proves that total inflow equals the number of sources. Assume each receiver has D(v) > c(v). The adjusted quantity
+Keep such a pair at each end. Delete the G-neighbors of each endpoint except for its pair. This deletes both anchors. Both pairs survive because each misses the opposite neighborhood. All d common G-neighbors of x and y are deleted twice in this count. With degrees measured in the host, the residual size is at least
 
-> D(v) + indicator(v is a source) − c(v)
+> n − deg(x) − deg(y) + 4 + d.
 
-is nonnegative everywhere and strictly positive at each receiver. Its sum is at most zero. Hence there are no receivers, no sources and every link is balanced.
+The neighbors of each anchor in the union of anchors and residual are its retained pair and the other anchor. They are independent, and all retained anchor edges belong to F. Thus the gluing rule applies. At any retained vertex z of the pair at x, the deletion removes x and at least two common F-neighbors of x and z. With maximum degree 12, z has residual degree at most nine and at most four incident original lone edges.
 
-### 6   Coupling across a high edge
+### 6   Finding the edge by the triangle count
 
-For a high edge bv, the two links identify the same four common neighbors. The pairing rule requires a common vertex x low in both links, and forbids adjacent lows in any link containing a high mark. Then b and v are adjacent lows at x. Balance forces a high mark there too, contradicting the rule.
+Assign a rational variable to each core edge and impose a zero sum on each triangle. If a nonzero solution existed, the zero edges would form a proper subgraph admitting a good coloring. Color the positive edges red and the negative edges blue. A monochromatic triangle must have three zero variables by the equations, contradicting the coloring of the zero edges.
+
+The linear map of triangle sums is therefore injective. This is Seymour’s sign argument [3]. There are at least as many triangles as edges. Summing the number of common core neighbors over edges counts each triangle three times, so some edge has at least three common neighbors. Its ambient count d is at least three too. At n ≥ 65 this leaves at least 48 vertices. Retain exactly 48 including z.
+
+---
+# Residual transfers
+
+## Two Ramsey bounds suffice for the reduced list of sizes
+
+### 7   The protected-vertex test
+
+Suppose G on R admits a good coloring. Add all edges in R that are lone in G to both colors. An independent set of either augmented color is free in G, as on page 1. For v in R write q for its degree on R and l for the number of incident original lone edges in R. Its two augmented degrees add to q + l.
+
+Suppose every m vertices of either augmented color contain an independent k-set. If no free (k + 1)-set exists, each augmented degree is at least |R| − m. Otherwise a vertex has m other nonneighbors and extends an independent k-set among them. The two numerical inputs in Lean are R(3,8) ≤ 28 and R(3,10) ≤ 41 [1, 2].
+
+> If q + l < 2(|R| − m) at one vertex, a free (k + 1)-set exists.
+
+| Residual | m | k | Cutoff | Cap on q + l | Free size |
+| 34 | 28 | 8 | 12 | 11 | 9 |
+| 35 | 28 | 8 | 14 | 8 + 4 | 9 |
+| 48 | 41 | 10 | 14 | 9 + 4 | 11 |
+| 49 | 41 | 10 | 16 | 10 + 4 | 11 |
+
+At 35 and 49 an active vertex suffices. Its lone degree is at most four. A larger q than indicated already gives the desired free set by taking a neighborhood.
+
+### 8   Residuals without a good coloring
+
+When working inside R choose its own minimal core. If a free h-set is missing, every degree in R is at most h − 1. At size 28 a good coloring gives eight directly. Without one, the core has a vertex of degree at least eight. At 34 or more, to get nine in the uncolorable case, keep three independent core neighbors of one anchor. Such a triple exists in any triangle-free set of six vertices. This costs at most 1 + 8 − 3 = 6, leaving 28 for eight more.
+
+At 41, a good coloring gives ten directly. Otherwise the same deletion costs at most seven. A retained neighbor in the remaining 34 has q + l ≤ 9 + 1. At 47 or more, to get eleven, use page 3 at degree cap ten. This leaves at least 34 including a retained vertex with q ≤ 9 because it loses an anchor, and l ≤ 2 by the core degree bound. The nine-set argument and gluing finish the transfer.
+
+---
+# Ruling out cubic cores
+
+## A wheel with four or six spokes
+
+### 9   A cycle in the link
+
+Suppose every edge of F has exactly three common F-neighbors. Each active vertex then has a cubic, triangle-free link of size at most twelve. Fix such a vertex p. We will find a wheel with center p and alternate two colors on its spokes. All edges and triangles on this page and the next are in F.
+
+If the link has a square, its diagonals are absent by triangle freedom. Otherwise fix a vertex a of the link and follow all nonreturning paths of length three starting at a. There are 3 × 2 × 2 = 12 paths. Each ends outside a and its three neighbors. Two paths through the same first neighbor cannot meet again, since this would give a square.
+
+The twelve endpoints occupy at most eight places. A repeated endpoint therefore gives two paths through different first neighbors. The intermediate vertices at distance two differ, since a repetition there would also give a square. The paths form a hexagon. Every chord would give a triangle or a square. This produces the desired induced even cycle in either case.
+
+### 10   Crossing the link of a rim vertex
+
+Fix a rim vertex a. In its own link L, the center p has three neighbors. We claim that no partition of L minus p with neighbors of p on both sides can separate the sides without a crossing edge.
+
+Suppose such a partition exists. On either side take z adjacent to p. It has a neighbor x other than p on that side, and x misses p by triangle freedom. All three neighbors of x lie on this side. At most two can see p, since the other side contains a neighbor of p. Hence x has a neighbor y missing p. All three neighbors of y are on the same side too. The neighborhoods of x and y are disjoint since x and y are adjacent.
+
+> Each side has at least six vertices. With p this would require at least thirteen.
+
+This cut argument will supply a different unused incidence for every spoke that needs one. The order bound used here is the maximum host degree twelve. The argument does not depend on a classification of cubic graphs.
+
+---
+# Matching triangles to edges
+
+## Extending the alternating spoke colors
+
+### 11   The count for Hall’s theorem
+
+Call a triangle open if it uses at most one spoke. Every other triangle already has opposite spoke colors since the rim is induced. Each spoke occurs in at most one open triangle. Its other two triangles use the preceding and following rim edges.
+
+Take any family U of open triangles. Let E be their nonspoke edges and k the number of spokes used. There are 3|U| − k incidences of U with E. Each edge of E belongs to three triangles in all. We claim that at least k of the available incidences lie outside U.
+
+Orient the rim cyclically. For each used spoke pa, let b be the successor of a. If ab belongs to E, charge the incidence of ab with the triangle pab. This triangle is outside U.
+
+Otherwise the open triangle paz using pa has az in E. Split the link at a, after removing p, according to whether ax belongs to E. The vertices z and b are neighbors of p on opposite sides. By page 5 some link edge xy crosses, with ax in E and ay outside E. Charge ax with triangle axy. It lies outside U and avoids p.
+
+The two kinds of charges cannot coincide because only the first triangle contains p. First charges have different oriented rim edges. A collision of two second charges would use an edge between two rim vertices. This must be the forward edge of one of them, who would have used the first rule.
+
+> Hence 3|U| − k + k ≤ 3|E|. Hall’s theorem gives distinct nonspoke edges.
+
+### 12   Propagating the colors
+
+Match each open triangle to its own edge as above. Whenever a triangle has a colored edge but its matched edge is uncolored, give the latter the opposite color. Only that triangle can initiate the coloring of its matched edge. Thus at termination every triangle touching a colored edge contains both colors. The remaining uncolored graph is a proper subgraph, so minimality supplies a good coloring there. This contradicts the choice of F.
+
+By page 3, if every edge had at most three common neighbors the mean would force equality throughout. We just excluded equality. Thus some edge has at least four, and the two anchors leave at least 48 vertices for every n ≥ 64.
+
+---
+# Order 63 and the star deletion
+
+## Three anchors and a residual of size 41
+
+### 13   The cost of a star
+
+Call a plan short if it uses one of the routes on page 10. Suppose there is no such plan. At n = 63 the budget on page 3 implies that every F-edge has at most four common G-neighbors. A mark v in the link at b has degree equal to the number of common F-neighbors of bv. Call marks of degree 2, 3 and 4 low, middle and high. A high edge has exactly the same four common vertices in G and F.
+
+Choose a G-independent subset J of the link at b and take distinct leaves a and c in J. Use b, a and c as anchors. Delete b and all its G-neighbors outside J, at cost at most 13 − |J|. The retained neighbors of b belong to J. For each leaf keep an independent pair of F-neighbors outside the closed G-neighborhood of b, as on page 3. Delete the leaf and its other neighbors outside that closed neighborhood. Its neighbors in the union of anchors and residual lie in its pair together with b. This gives a legal deletion.
+
+Let d(a) be the number of common G-neighbors of ba. The leaf block costs at most 1 + 12 − 1 − d(a) − 2 = 10 − d(a). Write r for the overlap between the two leaf blocks. A total cost of at most 22 would leave 41, giving a short plan. Thus
+
+> |J| + d(a) + d(c) + r ≤ 10.
+
+### 14   The overlap test
+
+For a high mark v at b take J to be the four common vertices X of bv. This is G-independent. Thus d(a) + d(c) ≤ 6. If one mark in X is high, the other three must be low.
+
+If a and c are middle at b, then both ambient counts are exactly three. In the link at v they cannot have a common neighbor z other than b. Indeed, z misses b in G, since otherwise it adds a fourth common neighbor of ba. It cannot be one of the three in F because X is independent. Each leaf has at least 8 − 1 − 3 = 4 candidates for its pair. Avoid z and choose a pair among at least three others. Both blocks then delete z, contradicting the displayed inequality.
+
+---
+# Counting high and low marks
+
+## A direct argument in each link
+
+### 15   The vertices outside the common set
+
+At b fix a high mark v. Besides v and the four vertices X, the link has a set Z of marks missing v, called the zone. Since the ambient count at bv is already full, Z is exactly the pool on page 3. It has at least three vertices. A G-independent triple in Z would save one deletion at b, leaving 48. Thus the zone has size at most five.
+
+Any z in Z with d(z) = 4 sees all other vertices of Z in G. Otherwise v, z and a common nonneighbor in Z give an independent triple with two leaves of score four, contrary to page 7. The others are then G-independent, so |Z| = 3.
+
+### 16   If there are two high marks
+
+If a high x lies in X, the other three in X are low. Interchange x and v. The other three common neighbors of bx are also low and lie in Z by triangle freedom. No further high can occur in Z, since that would give |Z| = 3 with all three low. Thus there are exactly two highs and at least six lows.
+
+Suppose instead that a high z lies in Z. It sees both other members of Z in F because bz too has full ambient count. As above no third high can occur, since among any three highs two would be adjacent. At least two of the four link neighbors of z belong to X. Each of these sees only v and z in the link. It cannot see a further member of X by independence, or either other member of Z by triangle freedom. These are two low marks.
+
+### 17   A unique high with at most one low
+
+There must be at least seven F-edges from X to Z. Each element of X sees v and has all its other link neighbors in Z. With |Z| = 3, at most five such edges fit. In fact Z has at least two internal F-edges. Otherwise the partition into X and Z together with v extends the omitted star coloring by page 2. Hence at most 3 × 3 − 4 incidences remain.
+
+With |Z| = 5, each zone vertex sees at least two others there in G. Otherwise it misses at least three, including an independent pair. Its ambient count at b is at most three, leaving room for at most one neighbor in X. Thus |Z| = 4. The link has order nine and cannot be balanced, since its degree sum would be 27.
+
+---
+# Charge conservation
+
+## Excluding the mixed case
+
+### 18   Why every receiver has spare capacity
+
+Let D(b) be the number of low marks minus the number of high marks. By page 3 the sum of D is at most zero. By page 8 every negative site has one high mark v and no lows. Send one unit from b to v. The four common vertices X are all middle at b. By page 7 their neighbor sets in the zone at v opposite b are disjoint. Each is nonempty, so the zone has size at least four. It has at most five places. Thus at least three of the four sets are singletons, giving at least three low marks at v.
+
+With only one high, D(v) is at least two. With two highs they must be adjacent since the zone has size at least four. Then D(v) is at least four. Each receiver therefore has D(v) strictly greater than its inflow, since every unit arrives along a distinct high edge.
+
+Add the sent units to D and subtract the received units. The new values are nonnegative, strictly positive at receivers, and their sum is unchanged. Thus there are no receivers or senders, and D is identically zero.
+
+### 19   Coupling across a high edge
+
+Page 6 supplies a high edge bv. Each endpoint must have two nonadjacent high marks and exactly two low marks. Its lows lie in X and both see the second high. If the two low pairs were disjoint, the two lows at v would be middle at b and share a zone neighbor at v, violating page 7. At a shared low x, the adjacent marks b and v are low. Balance forces a high mark at x, but the two lows there must lie in its independent common set. This contradiction proves existence of a short plan.
 
 <!-- paired-link -->
 
-An independent generation by vertex addition gave 71, 305 and 1,853 triangle-free links of orders 8, 9 and 10 with degrees 2–4. The safe deletion tests left 44, 122 and 392. Ten balanced high-marked objects gave 2,400 ordered matchings. Exactly 64 survived the middle-mark overlap test. This computation checks the finite rules outside Lean. Applying the tests to every possible core still needs the graph reductions.
+An independent finite check also finds this eight-vertex link after the matching tests. The formal argument above needs no enumeration.
 
 ---
-# The remaining proof obligations
+# What remains conditional
 
-## Reading the conditional theorem
+## Two numerical inputs for the entire range
 
-The Lean theorem Erdos151.conditional_bound requires one extra premise. For each minimal core F in a host of maximum degree at most 12, supply the transfers below and the construction appropriate to n. Each plan must give a legal pair (A, R). The final column plus the number of anchors must equal 13.
+The theorem Erdos151.reduced_bound has the target conclusion on page 1. In addition to the order, H and clique hypotheses, it requests RamseyData. This has two fields. In every 34-set, any graph triangle-free there has an independent eight in each 28-subset. In every 48-set the analogous statement asks for an independent ten in each 41-subset. The published bounds [1, 2] suffice for both. Proofs of these numerical results remain outside the Lean development.
+
+### 20   Assembling the proof
+
+A short plan is a legal choice of anchors and a residual together with one of these routes. An active vertex is incident to an F-edge in the original core. The variables q and l are measured on the residual, as on page 4.
 
 | Anchors | Size of R | Required information | Free size |
-| 1 | 57 | R contains an active vertex | 12 |
-| 1 | 56 | n ≤ 64, deleted set has a universal vertex | 12 |
 | 2 | 49 | R contains an active vertex | 11 |
 | 2 | 48 | Retained vertex with q ≤ 9 and l ≤ 4 | 11 |
-| 3 | 41 | General free-set bound on R | 10 |
+| 3 | 41 | No further restriction | 10 |
 | 4 | 35 | R contains an active vertex | 9 |
 | 4 | 34 | Retained vertex with q + l ≤ 11 | 9 |
 
-At 48 and 34 the good-coloring transfers follow from page 2 with their Ramsey inputs. The other five transfers and the two uncolorable residual cases need proofs. These include the cut count at 56 and the active-vertex density arguments using Ramsey edge minima [3]. The support bound of 21 [4] is one input to locating active vertices.
+The high-degree and good-coloring cases on page 1 are unconditional under the target hypotheses. In the remaining case, pages 3 and 6 give a protected 48-set from order 64 on. Pages 7–9 force a short plan at order 63. The transfers on page 4 and the gluing rule on page 2 now give thirteen free vertices. Taking their complement proves the conditional bound.
 
-### 7   Constructing a plan
-
-At 63, we still need to reduce any core admitting no plan to the mixed case. This requires the large-codegree exclusions, the cubic-link argument, a high edge, the codegree range and mean, and the source, capacity and pairing properties on page 3. At 64, construct a plan using the one- and two-anchor reductions or the cubic and locally Wagner cases. At 65 and above, the written argument uses cheap deletions or four anchors on a square, allowing two common cones. These constructions remain outside the formal proof.
-
-A separate computation covers the locally Wagner branch. The checker enumerates 4,510 rooted configurations. Three yield complete neighborhoods throughout their components, each with a checked good edge coloring. The others violate necessary conditions. This finite check and its coverage argument are documented in the companion to this paper.
+The accompanying proof map lists the modules and the definitions used in Lean. The two numerical hypotheses are explicit theorem parameters. The finite checks and the reference computations do not supply additional declarations.
 
 ### Sources
 
 [1] V. Angeltveit, R(3,10) ≤ 41, arXiv 2401.00392.
 [2] B. McKay and K. M. Zhang, The value of the Ramsey number r(3,8), 1992.
-[3] J. Goedgebeur and S. Radziszowski, New computational upper bounds for Ramsey numbers R(3,k), arXiv 1210.5826, Tables 7, 8 and 14.
-[4] A. Bikov and N. Nenov, Australasian Journal of Combinatorics 77 (2020), 35–50, Theorem 1.2.
+[3] Palomar project, Proofs/BikovAndSeymour.lean at 71e8ad9a. The verification record links the pinned source and the original PR #179 arguments, including the order-63 star deletion, overlap tests and charge method used here.
