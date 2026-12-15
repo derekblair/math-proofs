@@ -137,6 +137,9 @@ import MathProofs.PooledExposure
 -- Local degree spread in a smallest directed-triangle counterexample (PR #175).
 import MathProofs.CHLocal.Main
 
+-- Sharp strong-clique size in C₆-free graphs at degree caps at least five (PR #177).
+import MathProofs.C6Sharp
+
 -- Exact four-cycle counts and witnesses from finite-field adjacency rank (PR #178).
 import MathProofs.RankC4
 
