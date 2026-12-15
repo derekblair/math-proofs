@@ -37,54 +37,31 @@ theorem of_atOrder (conn : G.Connected) (hc : Cubic G) (h : AtOrder (Nat.card V)
 theorem through10 (conn : G.Connected) (hc : Cubic G) (bound : Nat.card V ≤ 10) :
     Graceful G := of_atOrder conn hc (small _ bound)
 
-theorem through12 (conn : G.Connected) (hc : Cubic G) (bound : Nat.card V ≤ 12) :
-    Graceful G := by
-  by_cases h : Nat.card V ≤ 10
-  · exact through10 conn hc h
+/-- Between successive even bounds, the degree sum leaves only the larger order. -/
+private theorem through_next (k : ℕ) (conn : G.Connected) (hc : Cubic G)
+    (prev : Nat.card V ≤ 2*k → Graceful G) (next : AtOrder (2*k+2))
+    (bound : Nat.card V ≤ 2*k+2) : Graceful G := by
+  by_cases h : Nat.card V ≤ 2*k
+  · exact prev h
   apply of_atOrder conn hc
-  generalize hn : Nat.card V = n at *
+  generalize Nat.card V = n at h bound ⊢
   intro H con cub
   have := degree_count cub
-  have eq : n = 12 := by omega
-  clear hn
+  have eq : n = 2*k+2 := by omega
   subst n
-  exact order12 H con cub
+  exact next H con cub
+
+theorem through12 (conn : G.Connected) (hc : Cubic G) (bound : Nat.card V ≤ 12) :
+    Graceful G := through_next 5 conn hc (through10 conn hc) order12 bound
 
 theorem through14 (conn : G.Connected) (hc : Cubic G) (bound : Nat.card V ≤ 14) :
-    Graceful G := by
-  by_cases h : Nat.card V ≤ 12
-  · exact through12 conn hc h
-  apply of_atOrder conn hc
-  generalize hn : Nat.card V = n at *
-  intro H con cub
-  have := degree_count cub
-  have eq : n = 14 := by omega
-  subst n
-  exact census14.atOrder H con cub
+    Graceful G := through_next 6 conn hc (through12 conn hc) census14.atOrder bound
 
 theorem through16 (conn : G.Connected) (hc : Cubic G) (bound : Nat.card V ≤ 16) :
-    Graceful G := by
-  by_cases h : Nat.card V ≤ 14
-  · exact through14 conn hc h
-  apply of_atOrder conn hc
-  generalize hn : Nat.card V = n at *
-  intro H con cub
-  have := degree_count cub
-  have eq : n = 16 := by omega
-  subst n
-  exact census16.atOrder H con cub
+    Graceful G := through_next 7 conn hc (through14 conn hc) census16.atOrder bound
 
 theorem through18 (conn : G.Connected) (hc : Cubic G) (bound : Nat.card V ≤ 18) :
-    Graceful G := by
-  by_cases h : Nat.card V ≤ 16
-  · exact through16 conn hc h
-  apply of_atOrder conn hc
-  generalize hn : Nat.card V = n at *
-  intro H con cub
-  have := degree_count cub
-  have eq : n = 18 := by omega
-  subst n
-  exact census18.atOrder H con cub
+    Graceful G := through_next 8 conn hc (through16 conn hc) census18.atOrder bound
 
 /-- Separate the general reduction from the finite census proofs. -/
 theorem through20_of_censuses
