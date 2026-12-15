@@ -18,6 +18,12 @@ open Lean
 #check TomarPencil.mixedPlacement
 #check TomarPencil.exclude_of_uniform
 #check TomarPencil.exclude_of_seven
+#check TomarPencil.Uniform.Exclusion
+#check TomarPencil.Uniform.Signs
+#check TomarPencil.Uniform.Endings
+#check TomarPencil.uniform_of_tables
+#check TomarPencil.exclude_of_tables
+#check TomarPencil.exclude_of_checks
 #print axioms TomarPencil.named
 #print axioms TomarPencil.label_census
 #print axioms TomarPencil.eight_census
@@ -136,6 +142,27 @@ open Lean
 #print axioms TomarPencil.TD.Skeleton.Seven.clique
 #print axioms TomarPencil.uniform_iff_seven
 #print axioms TomarPencil.exclude_of_seven
+#print axioms TomarPencil.Uniform.law
+#print axioms TomarPencil.Uniform.Net.read
+#print axioms TomarPencil.Uniform.plane
+#print axioms TomarPencil.Uniform.grid
+#print axioms TomarPencil.Uniform.frame
+#print axioms TomarPencil.Uniform.model
+#print axioms TomarPencil.Uniform.Model.covers
+#print axioms TomarPencil.Uniform.Model.target_rows
+#print axioms TomarPencil.Uniform.Model.target_mixed
+#print axioms TomarPencil.Uniform.Model.target_lines
+#print axioms TomarPencil.Uniform.Model.spread
+#print axioms TomarPencil.Uniform.Model.nine
+#print axioms TomarPencil.Uniform.Model.passes
+#print axioms TomarPencil.Uniform.Fits.cells
+#print axioms TomarPencil.Uniform.Positive.third
+#print axioms TomarPencil.Uniform.Positive.normal_form
+#print axioms TomarPencil.Uniform.Passes.normalize
+#print axioms TomarPencil.Uniform.exclusion_of_checks
+#print axioms TomarPencil.uniform_of_tables
+#print axioms TomarPencil.exclude_of_tables
+#print axioms TomarPencil.exclude_of_checks
 
 #eval show CoreM Unit from do
   let env ← getEnv

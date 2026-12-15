@@ -1,4 +1,6 @@
 import MathProofs.TomarPencil.ChartAssembly
+import MathProofs.TomarPencil.UniformReduction
+import MathProofs.TomarPencil.UniformNormal
 import MathProofs.TomarPencil.UniformSeven
 import MathProofs.TomarPencil.Family0
 import MathProofs.TomarPencil.Family1
@@ -61,5 +63,12 @@ theorem exclude_of_uniform (uniform : UniformCases P L) : IsEmpty (Pencil A) :=
 
 theorem exclude_of_seven (h : UniformSeven P L) : IsEmpty (Pencil A) :=
   exclude_of_uniform (uniform_iff_seven.mpr h)
+
+/-- A fixed finite test on ternary tables suffices at all universes. -/
+theorem exclude_of_tables (h : Uniform.Exclusion) : IsEmpty (Pencil A) :=
+  exclude_of_uniform (uniform_of_tables h)
+
+theorem exclude_of_checks (signs : Uniform.Signs) (last : Uniform.Endings) : IsEmpty (Pencil A) :=
+  exclude_of_tables (Uniform.exclusion_of_checks signs last)
 
 end TomarPencil
