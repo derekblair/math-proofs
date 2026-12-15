@@ -101,6 +101,9 @@ import MathProofs.A5Lifts
 -- Weighted hypercube families and prescribed-star maxima (PR #164).
 import MathProofs.CubeParity.Main
 
+-- Directional search, fixed coefficients and Pell reduction (PR #167).
+import MathProofs.Erdos366.Main
+
 -- Exact rooted cyclically nonbacktracking traces after sparse edits (PR #156).
 import MathProofs.SparseEditRootedTraces
 
