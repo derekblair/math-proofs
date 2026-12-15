@@ -22,11 +22,11 @@ import MathProofs.CubicGraceful
 | Scope | Evidence |
 | --- | --- |
 | **[PROVED]** All connected simple cubic graphs through order 12 | `through12` includes graph generation and evaluation of every surviving table. It works for finite vertex types in any universe. |
-| **[IN VERIFICATION]** All connected simple cubic graphs through order 20 | `census14` has passed the fresh build and axiom audit. The complete checks of `census16`, `census18`, `census20` and the final `through20` are pending. |
+| **[PROVED]** All connected simple cubic graphs through order 20 | `through20` uses the kernel-checked `census14`, `census16`, `census18` and `census20`. It requires only a finite vertex type, connectivity, cubicity and the order bound. |
 | **[PROVED]** Every integer code at every edge count | `decode_labeling` proves the decoded graph has exactly the stated number of edges and that the vertex values give a graceful labeling. |
 | **[PROVED]** The coverage test | `covers_of_mass` proves that pairwise nonisomorphic representatives exhaust the labeled class when the sum of their orbit sizes equals the cardinality of that class. |
 | **[COMPUTED]** The census through order 20 | The standalone verifier counts 556,471 classes. It checks graph properties, distinctness, automorphism orders and labeled totals independently of the solver. |
-| **[PROVED]** The general reduction | `through20_of_censuses` takes four census hypotheses. The draft applies the reduction to the four certificate lists. |
+| **[PROVED]** The general reduction | `through20_of_censuses` separates the general argument from the four finite cases. `through20` discharges all four hypotheses. |
 
 In [Graph](../MathProofs/CubicGraceful/Graph.lean), `Graceful G` means that some vertex function to the natural numbers is injective, takes values at most `Nat.card G.edgeSet`, and realizes every positive difference up to that bound on exactly one unordered edge. `gap` is the absolute difference on `Sym2`. `Cubic G` means every neighbor set has cardinality three. The input is a Mathlib `SimpleGraph`, with a separate `Connected` hypothesis.
 
@@ -36,7 +36,7 @@ In [Graph](../MathProofs/CubicGraceful/Graph.lean), `Graceful G` means that some
 2. [Enumerate](../MathProofs/CubicGraceful/Enumerate.lean) computes the lower half of each row from earlier rows and enumerates the upper entries needed to reach degree three. `enumerate_complete` proves that any ordered target graph occurs. Several orderings of a single graph may occur.
 3. [Check](../MathProofs/CubicGraceful/Check.lean) turns the Boolean label test on an actual graph table into `Graceful`. The degree sum fixes the edge count. One witness for each difference accounts for every edge.
 4. [Small](../MathProofs/CubicGraceful/Small.lean) checks the 1, 3, 24 and 250 tables at orders 4, 6, 8 and 10. [Partition](../MathProofs/CubicGraceful/Partition.lean) proves that extending concatenated lists preserves the partition. [Twelve](../MathProofs/CubicGraceful/Twelve.lean) checks equality with all 102 five-row prefixes and checks 2,999 completed tables in 27 batches. These evaluations use `decide +kernel`.
-5. [Main](../MathProofs/CubicGraceful/Main.lean) excludes smaller and odd orders, transports the result off `Fin n`, and isolates the larger cases.
+5. [Main](../MathProofs/CubicGraceful/Main.lean) excludes smaller and odd orders and transports the result off `Fin n`. The degree sum lets `through_next` extend an even bound by two using the result at the next even order.
 
 ## Counting labeled copies in Lean
 

@@ -1,115 +1,144 @@
 # Verification of PR #172
 
-**PARTIAL.** The fresh build and axiom audit have discharged `Census 14 509 19491385914000`. The draft supplies candidates for the other three inputs and states `CubicGraceful.through20` without census hypotheses. The complete checks at orders 16, 18 and 20 and the final import probe are pending. The build uses master through `41d9053bd0b1a5dca540707d52b6e35f491cf440`.
+**PASS.** Lean proves that every finite connected simple cubic graph on at most twenty vertices has a graceful labeling. [`CubicGraceful.through20`](lean/MathProofs/CubicGraceful/Main.lean) uses all four verified censuses and has no census hypotheses. Its only axioms are `propext`, `Classical.choice` and `Quot.sound`.
 
-## Current formalization
+## Statement
 
-The Lean sources at `9c6caa7ec885c029be6b4ee3e03db747ac266d08` use Lean 4.35.0 and the pinned dependencies. The fresh build uses `--trust=0 -DwarningAsError=true` and a new output directory. The order-14 check compiled all 509 connected and 31 disconnected entries and established the exact labeled count. The separate probe reported
+[Main.lean](lean/MathProofs/CubicGraceful/Main.lean) applies `through20_of_censuses` to the four closed census theorems. As in the [paper](preprints/cubic-graceful/paper.pdf), the graph may have any finite vertex type. The theorem requires connectivity, degree three at each vertex and the order bound. It requires no chosen ordering or labeling. The [proof map](lean/docs/cubic-graceful.md) describes the reduction.
 
-```text
-CubicGraceful.census14 : CubicGraceful.Census 14 509 19491385914000
-'CubicGraceful.census14' depends on axioms: [propext, Classical.choice, Quot.sound]
-```
-
-I regenerated all 151 certificate files from the compressed code stream. All files matched byte for byte. A case-insensitive scan of the 170 modules in the new family and the nine original dossier files found zero matches for `sorry`, `admit`, `native_decide`, `axiom`, `unsafe` or `opaque`.
-
-The [seven-page paper](preprints/cubic-graceful/paper.pdf) describes the finite proof and the [proof map](lean/docs/cubic-graceful.md) links the modules. I ran three offline passes twice, inspected the rendered pages and confirmed that the independent PDFs were identical. The final passes had no warnings or box issues. The TeX SHA-256 is `d344df5e615e9141faebc1febd0622dbc705e400f46999df490fb5fb0cce742a`. The PDF SHA-256 is `2682e0864a75baad3e50b63e9331bbdc2be2d876ea9a994453f6ee05a85eccb2`.
-
-## Candidate census checks
-
-The degree bound, individualization argument, decoder isomorphisms and representative sample batches have passed editor checks, including the exceptional pair at order 20. The table reports the proposed certificate data.
-
-| Order | Connected rows | Disconnected rows | Connected weight | Disconnected weight |
-| ---: | ---: | ---: | ---: | ---: |
-| 14 | 509 | 31 | 19,491,385,914,000 | 15,245,900,670 |
-| 16 | 4,060 | 147 | 50,233,275,604,512,000 | 29,683,109,280,825 |
-| 18 | 41,301 | 809 | 187,663,723,374,359,232,000 | 84,114,515,340,655,800 |
-| 20 | 510,489 | 5,855 | 975,937,986,889,287,117,696,000 | 335,974,271,076,054,435,825 |
-
-## Earlier verification at `a88e60d3d`
-
-The following is a historical record from before formalization of the four censuses. Its references to the earlier five-page PDF and earlier source hashes correspond to that revision.
-
-**PARTIAL for end-to-end Lean verification.** The full through-20 claim passed the independent computational check. Lean proves the statement unconditionally through order 12. The four inputs at orders 14, 16, 18 and 20 remain external computations. The [five-page paper](preprints/cubic-graceful/paper.pdf) and [proof map](lean/docs/cubic-graceful.md) make this distinction explicit.
-
-## What was checked
-
-The headline at `f4e48a43da31a04a3b73cdcf28fb8bc0c8cf05e7` concerns finite connected simple cubic graphs with at most 20 vertices. I incorporated master through `379cd50b7e949009bb884ae26d104fb4b3dbe52b` before verifying the draft, then included `0ed875e0c1b436de2e45bfc1cbfd3cdf2660da78` after PR #169 landed. The final union includes master through `324d25f28ac9f7a1459ec0a558a6fd69b65c8106`. The intervening changes left the Lean pins, both sets of scoped modules and the census files unchanged.
-
-A graceful labeling is an injection into the integers from 0 through the number of edges, realizing every positive difference up to that number exactly once on the unordered edges. The [formal definitions](lean/MathProofs/CubicGraceful/Graph.lean) use the actual Mathlib edge set, including its cardinality and unordered pairs. Cubicity means three neighbors per vertex. Connectivity is explicit. The degree sum and nonemptiness exclude odd orders and orders below four.
-
-The [order-18](research/cubic-graceful-census/order18/README.md) and [order-20](research/cubic-graceful-census/order20/ORDER20.md) source dossiers supply 64 Lean rows each and external replay claims for the full catalogues. They do not supply a kernel proof of complete coverage. The additional prescribed-bridge, diamond and minimal-defect investigations are separate from the headline. I compiled their Lean modules, without relying on their auxiliary search counts or claiming a proof of those stronger graph statements.
-
-## Original controls
-
-All four source manifests passed `sha256sum -c SHA256SUMS`. I treated the dossier scripts as data. I independently parsed the packed order-18 rows and direct order-20 rows from the Lean source and checked endpoint bounds, distinct simple edges, connectivity, degree three, vertex injection, label bounds and the full difference multisets. All 128 passed. Each order had 64 distinct graph6 encodings. All 26 entries of `remaining20.g6` occurred among the order-20 controls.
-
-The nine submitted Lean files compiled from scratch, each with `lean -j3 --trust=0 -DwarningAsError=true -R <source-directory> -o <fresh-object> <source>`. Every exit code was 0. A separate `LEAN_NUM_THREADS=1 taskset -c 15 leanchecker --verbose` replay of GracefulCheck, Rows0000, GracefulDirect, GracefulMask, GracefulRawSound, Rows20Control, Diamond, DiamondExterior and Tail exited 0. All their axiom reports were subsets of the three standard axioms.
-
-## Independent census
-
-I downloaded the [House of Graphs connected cubic lists](https://houseofgraphs.org/Cubic) at the nine even orders 4 through 20. I wrote a new producer and a standalone verifier. The latter reads only the supplied [integer codes](preprints/cubic-graceful/census/codes.txt.xz). It reconstructs the graph from one bounded endpoint per positive difference. It checks order, cubic degree, connectivity, canonical forms and automorphism multiplicities. It compares the sum of orbit sizes with an independent recurrence for connected labeled graphs at every order 1 through 20. No external numerical count is required. The results also agree with [Brinkmann, Goedgebeur and McKay, Table 1](https://dmtcs.episciences.org/articles/551/download#page=4).
-
-Both C++20 builds used `g++ -std=c++20 -O3 -Wall -Wextra -Werror` and exited 0. The [verification instructions and per-order totals](preprints/cubic-graceful/census/README.md) include the complete data hashes. The verifier accepted all 556,471 classes with exact totals at every order (exit 0). Negative controls for an incomplete stream, a duplicate class, invalid endpoint count, unused digits and a malformed hexadecimal digit were all rejected (exit 1 each). A fresh producer run on six consecutive chunks reproduced the uncompressed stream exactly (cmp exit 0).
-
-The SHA-256 of that stream is `36c95e0d2c09e52fc58b9227104d1714ad4bc08ee592345ec4477dbd2672352a`. These witnesses use a new encoding and a different input ordering. This independent confirmation does not attest the original source-only replay's uncommitted file hashes.
-
-## Formal result and exact gap
-
-The [new family](lean/MathProofs/CubicGraceful.lean) proves completeness of the small-order generator. The proof chooses a lexicographically maximal adjacency matrix, derives restrictions on the next row by exchanging vertices, and uses connectivity to rule out closed proper prefixes. It checks 1, 3, 24, 250 and 2,999 completed adjacency tables for orders 4, 6, 8, 10 and 12, respectively. These are surviving orderings, possibly repeated up to isomorphism. At order 12 the batch partition is itself checked against all 102 generated five-row prefixes. The Lean theorem `CubicGraceful.through12` quantifies over arbitrary finite vertex types.
-
-The separate decoder proof covers all integer codes. The counting proof derives the orbit size by a bijection between permutations and pairs of a labeled copy and an automorphism. Theorem `covers_of_mass` turns pairwise nonisomorphism and equality with the labeled total into coverage. All of these results are unconditional.
-
-The [through-20 theorem](lean/MathProofs/CubicGraceful/Main.lean) still needs precisely these four propositions.
+An independent import of [the umbrella](lean/MathProofs/CubicGraceful.lean) checked the following expanded statement. It uses the actual neighbor sets, the cardinality of the unordered edge set and the absolute difference on each edge.
 
 ```lean
-CubicGraceful.Census 14 509    19491385914000
-CubicGraceful.Census 16 4060   50233275604512000
-CubicGraceful.Census 18 41301  187663723374359232000
-CubicGraceful.Census 20 510489 975937986889287117696000
+import MathProofs.CubicGraceful
+
+example {V : Type*} [Finite V] (G : SimpleGraph V)
+    (conn : G.Connected) (hc : ∀ v, Nat.card (G.neighborSet v) = 3)
+    (hn : Nat.card V ≤ 20) :
+    ∃ f : V → ℕ, Function.Injective f ∧ (∀ x, f x ≤ Nat.card G.edgeSet) ∧
+      ∀ d : ℕ, 1 ≤ d → d ≤ Nat.card G.edgeSet →
+        ∃! e : G.edgeSet, Sym2.lift
+          ⟨fun x y => max (f x) (f y) - min (f x) (f y),
+            fun x y => by dsimp only; rw [max_comm, min_comm]⟩ e.val = d :=
+  CubicGraceful.through20 conn hc hn
 ```
 
-For each order the outstanding formal obligation is to supply the indicated number of pairwise nonisomorphic connected cubic representatives on the fixed vertex set, prove they are isomorphic to decoded graphs, prove their orbit sum, and prove the total cardinality of the labeled class equals that same integer. The standalone verifier checks these facts outside Lean. Neither the original 128 examples nor the generic Lean theorems alone discharge those propositions.
+## Census proofs
+
+[Direct enumeration](lean/MathProofs/CubicGraceful/Twelve.lean) handles orders through twelve. For each larger even order, each connected representative has a checked isomorphism to a decoded graph. The kernel also checks disconnected representatives. Within each list it checks strictly increasing graph invariants across all batch boundaries. Each row weight bounds its orbit size from below. The two weight sums reach the [upper bound on all labeled graphs](lean/MathProofs/CubicGraceful/DegreeBound.lean), forcing equality and completeness by [`Refine.close`](lean/MathProofs/CubicGraceful/Certificate.lean).
+
+| Order | Connected rows | Disconnected rows | Leaf checks | Connected weight | Disconnected weight |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 14 | 509 | 31 | 34 | 19,491,385,914,000 | 15,245,900,670 |
+| 16 | 4,060 | 147 | 272 | 50,233,275,604,512,000 | 29,683,109,280,825 |
+| 18 | 41,301 | 809 | 4,160 | 187,663,723,374,359,232,000 | 84,114,515,340,655,800 |
+| 20 | 510,489 | 5,855 | 33,280 | 975,937,986,889,287,117,696,000 | 335,974,271,076,054,435,825 |
+
+Each leaf checks a list of up to 16 entries by `decide +kernel`. At order 20 [the term elaborator](lean/MathProofs/CubicGraceful/Input.lean) expands the compact connected rows before these checks. The proof imports no external graph catalogue.
 
 ## Fresh build and audit
 
-The new Lean sources checked at `888053771f9629e8ccdf2583da2499d93ce75692` are byte-identical at completion. I used Lean 4.35.0 (`eb6cafb7290e8bd5f2937522d8d804f58f02bafc`) and checked all nine dependency revisions against the manifest, including Mathlib `56a005855ea17e0b0958f73ec801ae140b0a1679`. Both sets of Lean builds used the shared lock, disk checks and empty output directories on the workshop volume. The new build's search path contained only its own fresh output and the pinned dependencies in addition to the toolchain.
+The verified Lean sources are at `57683f7143b99de16e701636cb1a0f0798ddbe12`, including master through `c5a43f5eb8d5938b1d2893577501b0b5cf8fdb25`. The master merges left the scoped modules, pins and paper unchanged.
 
-| Check | Outcome |
-| --- | --- |
-| `lean -j1 --trust=0 -DwarningAsError=true -R lean -o "$object" "$file"` for each module in dependency order | All 12 exited 0 with empty diagnostics, including the order-12 batches |
-| Import probe with `--trust=0 -DwarningAsError=true`, printing the key predicates, the signatures of `through10` and `through20_of_censuses`, and 17 axiom lists including `through12` | Exit 0 |
-| `LEAN_NUM_THREADS=1 taskset -c 15 leanchecker --verbose MathProofs.CubicGraceful` | Exit 0, replayed precisely the 12 modules reachable from the umbrella |
-| Case-insensitive sweep of all 21 scoped Lean files for `sorry`, `admit`, `native_decide`, or declarations marked `axiom`, `unsafe`, `opaque` | No matches, grep exit 1 |
-| Recheck of the new family's per-file hashes after replay and after the master union | All 12 matched |
+The first build of `Main.lean` exposed a substitution error in `through14`, `through16` and `through18`. The new `through_next` lemma uses the degree sum to pass from an even bound to the next one. It generalizes the vertex count without retaining a competing substitution. I built the corrected `Main` and its only dependent in this family, the umbrella, against the 168 fresh, unchanged prerequisites. The public theorem statements are unchanged.
 
-The SHA-256 of the checksum list produced by `sha256sum lean/MathProofs/CubicGraceful/*.lean lean/MathProofs/CubicGraceful.lean` in C locale is `614545eeba6506667cf15de4dc4fb7d50d4baf7409985912a56f04e38b92daec`. The import probe reported
+The toolchain was Lean 4.35.0 (`eb6cafb7290e8bd5f2937522d8d804f58f02bafc`). All nine package revisions matched [the manifest](lean/lake-manifest.json), including Mathlib `56a005855ea17e0b0958f73ec801ae140b0a1679`. The family and the nine original dossier modules used separate empty output directories. Each search path contained only the corresponding fresh output and the pinned dependency objects in addition to the toolchain. Builds held `/tmp/math-lean-build.lock` and checked for at least 100 GiB free before compilation. Independent batches within a build used at most 16 workers.
 
-```text
-'CubicGraceful.decode_labeling' depends on axioms: [propext, Classical.choice, Quot.sound]
-'CubicGraceful.decode_graceful' depends on axioms: [propext, Classical.choice, Quot.sound]
-'CubicGraceful.copies_mul_aut' depends on axioms: [propext, Classical.choice, Quot.sound]
-'CubicGraceful.covers_of_mass' depends on axioms: [propext, Classical.choice, Quot.sound]
-'CubicGraceful.normalize' depends on axioms: [propext, Classical.choice, Quot.sound]
-'CubicGraceful.enumerate_complete' depends on axioms: [propext, Classical.choice, Quot.sound]
-'CubicGraceful.accepts_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
-'CubicGraceful.of_batch' depends on axioms: [propext, Classical.choice, Quot.sound]
-'CubicGraceful.order4' depends on axioms: [propext, Classical.choice, Quot.sound]
-'CubicGraceful.order6' depends on axioms: [propext, Classical.choice, Quot.sound]
-'CubicGraceful.order8' depends on axioms: [propext, Classical.choice, Quot.sound]
-'CubicGraceful.order10' depends on axioms: [propext, Classical.choice, Quot.sound]
-'CubicGraceful.order12' depends on axioms: [propext, Classical.choice, Quot.sound]
-'CubicGraceful.through12' depends on axioms: [propext, Classical.choice, Quot.sound]
-'CubicGraceful.through10' depends on axioms: [propext, Classical.choice, Quot.sound]
-'CubicGraceful.Census.atOrder' depends on axioms: [propext, Classical.choice, Quot.sound]
-'CubicGraceful.through20_of_censuses' depends on axioms: [propext, Classical.choice, Quot.sound]
+From `lean/` the independent batches used
+
+```sh
+lean -j1 -DElab.async=false --trust=0 -DwarningAsError=true -R . -o "$out/${src%.lean}.olean" "$src"
 ```
 
-## Paper
+The other family modules used the same command or `-j10` with default elaborator scheduling. The dossier modules used `-j3` and their respective source directories as roots. All final builds and probes exited 0. The set of tracked family sources matched both the fresh objects and the modules reached by the umbrella import. I checked the dossiers separately against their nine source paths.
 
-I ran three offline passes of `pdflatex -interaction=nonstopmode -halt-on-error -no-shell-escape paper.tex` in each of two separate directories with the existing `alexgshaw/overfull-hbox:20251031` image and `SOURCE_DATE_EPOCH=1797206400`. Each build exited 0. The final passes reported no warnings or box issues. The PDFs compared byte for byte with each other and with the committed file. I inspected all five rendered pages.
+I also replayed 16 modules with `LEAN_NUM_THREADS=1 leanchecker --verbose`, including `Main`, `Input` and the general proof infrastructure. This supplemental replay checked those modules against their imports. The large finite checks ran in the fresh kernel build above.
+
+```sh
+LEAN_NUM_THREADS=1 leanchecker --verbose MathProofs.CubicGraceful.{Imports,Graph,Mass,Evaluate,DegreeBound,Refine,Decode,Normalize,Enumerate,Check,Readback,Census,Certificate,Partition,Input,Main}
+```
+
+The family probe printed 20 named axiom lists with `#print axioms`. Both probes ran `Lean.collectAxioms` on every declaration by module of origin, including private and generated names. The headline probe selected the module prefix `MathProofs.CubicGraceful`. The dossier probe selected the nine source modules individually. The two scopes are disjoint.
+
+| Scope | Modules | Declarations | Theorems | Local axioms | Nonstandard dependencies |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Headline family | 170 | 113,809 | 113,596 | 0 | 0 |
+| Research dossiers | 9 | 135 | 91 | 0 | 0 |
+| **Total** | **179** | **113,944** | **113,687** | **0** | **0** |
+
+```text
+'CubicGraceful.through20' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CubicGraceful.census14' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CubicGraceful.census16' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CubicGraceful.census18' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CubicGraceful.census20' depends on axioms: [propext, Classical.choice, Quot.sound]
+```
+
+The case-insensitive source scan found zero occurrences of the tokens `sorry`, `admit`, `native_decide`, `axiom`, `unsafe`, `opaque`, `implemented_by`, `ofReduceBool` or `ofReduceNat`, and no `decide +native`. I checked every file against its Git blob. From the repository root the following command gives SHA-256 `436234d7807a93770589b83fd629551e6cb5466cd83c089c80e7d2202bd6848d` for the 179-file checksum list.
+
+```sh
+git ls-files -z 'lean/MathProofs/CubicGraceful*.lean' 'research/cubic-graceful-census/*.lean' |
+  xargs -0 sha256sum | sha256sum
+```
+
+<details>
+<summary>Reproduce the declaration audit after building the family</summary>
+
+Run this probe with `lean -j1 --trust=0 -DwarningAsError=true` using the same search path as the build. The module filter includes the umbrella and all descendants.
+
+```lean
+import MathProofs.CubicGraceful
+import Lean.Util.CollectAxioms
+
+#print axioms CubicGraceful.through20
+
+def chosen (mod : Lean.Name) : Bool := (`MathProofs.CubicGraceful).isPrefixOf mod
+def expected := 170
+
+open Lean in
+#eval show CoreM Unit from do
+  let env ← getEnv
+  let mut modules := 0
+  let mut decls := 0
+  let mut theorems := 0
+  let mut extra := 0
+  let mut localAxioms := 0
+  let mut allAxioms : NameSet := {}
+  let approved := [``propext, ``Classical.choice, ``Quot.sound]
+  for mod in env.header.moduleNames, data in env.header.moduleData do
+    if chosen mod then
+      modules := modules + 1
+      IO.println s!"MODULE {mod} {data.constNames.size}"
+      for name in data.constNames do
+        decls := decls + 1
+        match env.find? name with
+        | some (.thmInfo _) => theorems := theorems + 1
+        | some (.axiomInfo _) => localAxioms := localAxioms + 1
+        | some _ => pure ()
+        | none => throwError "missing declaration {name}"
+        let axioms ← collectAxioms name
+        for ax in axioms do
+          allAxioms := allAxioms.insert ax
+          unless approved.contains ax do
+            extra := extra + 1
+            IO.println s!"NONSTANDARD {name} {ax}"
+  IO.println s!"modules={modules} declarations={decls} theorems={theorems} local_axioms={localAxioms} nonstandard={extra} axioms={allAxioms.toList}"
+  unless modules == expected && decls > 0 && localAxioms == 0 && extra == 0 do
+    throwError "module or axiom audit failed"
+```
+
+</details>
+
+## Data and paper
+
+I independently extracted each connected code from the Lean source, taking the residue modulo 30 factorial for the packed order-20 entries. At each of the four orders the sorted codes agreed exactly with [the supplied stream](preprints/cubic-graceful/census/codes.txt.xz), with no duplicates. The full decompressed stream contains 556,471 rows and has SHA-256 `36c95e0d2c09e52fc58b9227104d1714ad4bc08ee592345ec4477dbd2672352a`. All four dossier manifests passed `sha256sum -c`.
+
+The [seven-page PDF](preprints/cubic-graceful/paper.pdf) and its [source](preprints/cubic-graceful/paper.tex) are unchanged from the two byte-identical offline builds recorded at [`9b1d3e722`](https://github.com/derekblair/math-proofs/blob/9b1d3e7220b0b87279008e11b16b52684b02f397/VERIFY-172.md). I checked the page count, theorem text and both hashes again.
 
 | Artifact | SHA-256 |
 | --- | --- |
-| [paper.tex](preprints/cubic-graceful/paper.tex) | `d3fbce27088257479f6c3c81e8725228d502ad93766326b8eedceca7a614fbfa` |
-| [paper.pdf](preprints/cubic-graceful/paper.pdf) | `fdb9faa72d989c3398f6ae957dee1ad79a22fa6cbe427a5283d1da6595bcb66d` |
+| `paper.tex` | `d344df5e615e9141faebc1febd0622dbc705e400f46999df490fb5fb0cce742a` |
+| `paper.pdf` | `2682e0864a75baad3e50b63e9331bbdc2be2d876ea9a994453f6ee05a85eccb2` |
+
+## Earlier independent computation
+
+The [original verification record](https://github.com/derekblair/math-proofs/blob/a88e60d3da01e8b658b8f6e0706d4526e2366a8a/VERIFY-172.md) documents the earlier independent computational check, the 128 dossier controls and negative tests. The [replay instructions](preprints/cubic-graceful/census/README.md) give per-order totals and checksums. These checks are separate from the Lean proof. The additional prescribed-bridge, diamond and minimal-defect investigations are outside the headline.
