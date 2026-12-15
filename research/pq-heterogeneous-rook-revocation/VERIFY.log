@@ -1,0 +1,7 @@
+2 states 16 matching histogram [(0, 1), (1, 8), (2, 7)] silent cuts 6 literal line augmentation 48 exact CNF minima 5
+3 states 512 matching histogram [(0, 1), (1, 33), (2, 231), (3, 247)] silent cuts 30 literal line augmentation 2048 exact CNF minima 22
+4 states 65536 matching histogram [(0, 1), (1, 104), (2, 2912), (3, 24696), (4, 37823)] silent cuts 140 literal line augmentation 0 exact CNF minima 0
+toy ramp-free perfect secrecy for every 2x2 subset PASS
+8x8 exact grant, ACK, uniform grant at same ACK 7 32 42
+active DNF mask-records 7 DNF terms 322560 CNF clauses 8008 CNF records per trustee 3003
+PASS
