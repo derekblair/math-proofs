@@ -1,0 +1,36 @@
+verified RUP additions 2851 deletions 450
+c023-p6.cnf verified RUP additions 2851 deletions 450
+verified RUP additions 1868 deletions 473
+c027-p6.cnf verified RUP additions 1868 deletions 473
+verified RUP additions 2330 deletions 468
+c087-p6.cnf verified RUP additions 2330 deletions 468
+verified RUP additions 2612 deletions 483
+c089-p6.cnf verified RUP additions 2612 deletions 483
+verified RUP additions 4063 deletions 473
+c092-p6.cnf verified RUP additions 4063 deletions 473
+verified RUP additions 2301 deletions 466
+c136-p6.cnf verified RUP additions 2301 deletions 466
+verified RUP additions 1358 deletions 477
+c138-p6.cnf verified RUP additions 1358 deletions 477
+verified RUP additions 378 deletions 453
+c163-p6.cnf verified RUP additions 378 deletions 453
+verified RUP additions 1355 deletions 477
+c188-p6.cnf verified RUP additions 1355 deletions 477
+c023-p6.cnf: OK
+c023-p6.lrat: OK
+c027-p6.cnf: OK
+c027-p6.lrat: OK
+c087-p6.cnf: OK
+c087-p6.lrat: OK
+c089-p6.cnf: OK
+c089-p6.lrat: OK
+c092-p6.cnf: OK
+c092-p6.lrat: OK
+c136-p6.cnf: OK
+c136-p6.lrat: OK
+c138-p6.cnf: OK
+c138-p6.lrat: OK
+c163-p6.cnf: OK
+c163-p6.lrat: OK
+c188-p6.cnf: OK
+c188-p6.lrat: OK

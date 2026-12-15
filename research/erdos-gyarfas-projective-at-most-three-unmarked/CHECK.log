@@ -1,0 +1,36 @@
+{
+  "local": [
+    [
+      1,
+      3
+    ],
+    [
+      3
+    ],
+    [
+      0,
+      1
+    ],
+    [
+      2,
+      3
+    ],
+    [
+      3
+    ],
+    [],
+    [
+      0,
+      1
+    ]
+  ],
+  "count": {
+    "failed": {
+      "negativePentagons": 1,
+      "tooFewVertices": 1,
+      "notEnoughFaces": 6
+    },
+    "checkRows": 8,
+    "survivors": []
+  }
+}

@@ -1,0 +1,555 @@
+% paper.tex -- preprint for research/reports/2026-12-08-exponential-hereditary-misses
+% (math-proofs PR #340, head 0d2d5779b22254d688feb4a31768298adb354135).
+% Build: tectonic --only-cached paper.tex   (XeTeX; article 11pt, AMS, geometry, array,
+% booktabs, url, hyperref, Latin Modern T1 fonts).  ASCII-only source.
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\usepackage{array,booktabs}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\cA}{\mathcal{A}}
+\newcommand{\lo}{\lambda}
+\newcommand{\up}{\upsilon}
+\newcommand{\inc}{\parallel}
+\newcommand{\lean}[1]{\texttt{#1}}
+\newcommand{\Mz}{M_A(z)}
+\newenvironment{leancode}{\par\smallskip\begin{flushleft}\small\ttfamily}{\end{flushleft}\smallskip}
+\setlength{\emergencystretch}{3em}
+
+\hypersetup{pdftitle={An exponential hereditary miss bound for unbalanced marked antichains},
+  pdfauthor={Derek Blair}}
+
+\title{An exponential hereditary miss bound\\ for unbalanced marked antichains\\[6pt]
+\large A conditional structural recurrence with a Lean-checked arithmetic layer}
+\author{Derek Blair}
+\date{Draft preprint, 9 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Let $P$ be a finite poset and $A$ an antichain of $P$ whose elements we call marks.
+A pair of marks is \emph{balanced} if each of its two relative orders occurs with
+probability at least $1/3$ in a uniformly random linear extension of $P$. A
+\emph{varying miss} of a mark $x$ is an element outside $A$ that is incomparable to $x$
+but comparable to some mark; it is lower or upper according to the direction of that
+comparability. Assuming a balance criterion from an earlier project draft (see Scope
+below), we show that explicit caps $F(a,b)$, given by $F(a,0)=3F(a-1,0)-1$ and
+$F(a,b)=3[F(a-1,b)+F(a,b-1)]-2$ from six small initial values, bound the size of every
+antichain with no balanced pair in which each mark has at most $a$ lower and $b$ upper
+varying misses. The proof restricts to the set of marks missed by a single outside
+element. It is hereditary: no element of $P$ is ever deleted. Summing over sign patterns
+gives the cap $S_t=(168\cdot 6^{t-2}+10t+12)/25$ ($t\ge 2$) when each mark has at most
+$t$ varying misses in total. Consequently a poset of width $w$ and maximum incomparability
+degree $D$ has a balanced pair whenever $w\ge D-t+1$ and $D\ge S_t+t$ for some $t\ge 1$; for $t=3$ this needs
+$D\ge 45$.
+
+\smallskip\noindent\textbf{Scope.} The structural theorem has a written proof only, and it
+is \emph{conditional} on a bounded-outside-miss balance criterion taken from an earlier,
+unpublished project draft (an open pull request) whose poset-level argument is not
+formally verified. The small initial caps are cited from two further open drafts, but we
+observe that they also follow from that criterion together with a directional sorting
+bound that is formally verified in the same repository. The Lean~4 formalization of this
+note covers only the arithmetic layer: six declarations that take the recurrences as
+hypotheses. No poset, linear extension or probability is formalized. We
+claim neither novelty nor priority, and we do not resolve the $1/3$--$2/3$ conjecture.
+\end{abstract}
+
+\section{Introduction}
+
+Let $P$ be a finite poset and let $L$ be a linear extension of $P$ chosen uniformly at
+random. The $1/3$--$2/3$ conjecture of Kislitsyn~\cite{Kislitsyn}, Fredman~\cite{Fredman}
+and Linial~\cite{Linial} asserts that every finite poset that is not a chain contains
+incomparable elements $x,y$ with $1/3\le\Pr[x<_L y]\le 2/3$. The best general constant
+known is $(5-\sqrt5)/10$, due to Brightwell, Felsner and Trotter~\cite{BFT}; see the
+surveys of Olson and Sagan~\cite{OlsonSagan} and of Chan and Pak~\cite{ChanPak} for
+background.
+
+This note works inside a fixed antichain $A$ and asks how large $A$ can be if
+\emph{no} pair of its elements is balanced. The answer is controlled by how the elements
+outside $A$ distinguish the marks. An outside element comparable to every mark, or to no
+mark, treats all marks alike. The relevant elements are those comparable to some marks
+but not to others. We call them varying misses and count them separately below and
+above. Section~\ref{sec:recurrence} proves a recursive cap $F(a,b)$ on $|A|$ in terms of
+these counts. Section~\ref{sec:consequences} derives an $O(6^t)$ cap for $t$ misses per
+mark and a balanced-pair criterion for posets whose width is close to their maximum
+incomparability degree.
+
+The argument has one structural idea. Restrict attention to the marks missed by a single
+outside element $z$. Relative to this smaller antichain, $z$ is neutral, so each
+remaining mark has lost a varying miss. Induction then bounds how many marks any outside
+element can miss. A previously proved criterion converts that bound into a bound on $|A|$
+(Theorem~\ref{thm:input}). The probability space is always that of the \emph{original}
+poset $P$; nothing is deleted.
+
+\paragraph{Status.} Theorem~\ref{thm:main} and its corollaries are proved here
+\emph{assuming} Theorems~\ref{thm:input} and~\ref{thm:base}. Those inputs come from
+earlier drafts of the same project~\cite{PR331,PR334,PR338}. Each is an open, unmerged
+pull request whose poset-level argument is written; only supporting finite certificates,
+combinatorial lemmas and arithmetic are checked in Lean there. By Remarks~\ref{rem:shuffle} and~\ref{rem:base},
+Theorem~\ref{thm:base} can be replaced by a short written argument from a merged, formally
+verified directional bound, together with the recurrence itself, so the essential external input is Theorem~\ref{thm:input}.
+Section~\ref{sec:lean}
+states exactly what the Lean development checks. It contains only the arithmetic steps,
+each conditional on hypotheses that encode the poset-level statements.
+
+\section{Definitions}
+
+Throughout, $P$ is a finite poset, $x\inc y$ means that $x$ and $y$ are incomparable, and
+$A\subseteq P$ is an antichain. Elements of $A$ are \emph{marks}; elements of $P\setminus
+A$ are \emph{outside vertices}.
+
+\begin{definition}
+An outside vertex $z$ is \emph{lower} if $z<x$ for some mark $x$, \emph{upper} if $x<z$ for
+some mark $x$, and \emph{neutral} if it is incomparable to every mark. Its \emph{miss set}
+is $\Mz=\{x\in A: z\inc x\}$.
+\end{definition}
+
+\begin{lemma}\label{lem:direction}
+No outside vertex is both lower and upper.
+\end{lemma}
+
+\begin{proof}
+If $z<x$ and $y<z$ for marks $x,y$, then $y<x$. This contradicts the antichain property
+when $x\ne y$, and is impossible when $x=y$.
+\end{proof}
+
+\begin{definition}
+A \emph{varying miss} of a mark $x$ (relative to $A$) is a non-neutral outside vertex $z$
+with $z\inc x$. It is a lower or upper varying miss according to the type of $z$. Write
+$\lo_A(x)$ and $\up_A(x)$ for the numbers of lower and upper varying misses of $x$.
+\end{definition}
+
+\begin{definition}
+Distinct marks $x,y$ form a \emph{balanced pair} if $1/3\le \Pr[x<_L y]\le 2/3$, where $L$
+is a uniformly random linear extension of $P$. This depends only on $P$ and the pair, not
+on $A$.
+\end{definition}
+
+\begin{definition}
+For $a,b\in\N$ let $\cA(a,b)$ be the class of pairs $(P,A)$ in which $P$ is a finite poset
+and $A$ is an antichain of $P$ such that $A$ contains no balanced pair, and $\lo_A(x)\le a$
+and $\up_A(x)\le b$ for every $x\in A$. A function $F:\N^2\to\N$ is an \emph{admissible
+cap} if $|A|\le F(a,b)$ for all $a,b$ and all $(P,A)\in\cA(a,b)$.
+\end{definition}
+
+The empty antichain and every one-element antichain lie in every class, so an
+admissible cap satisfies $F\ge 1$.
+
+\section{Inputs from earlier drafts}\label{sec:inputs}
+
+The following two statements are used as hypotheses. Neither is proved in this note.
+
+\begin{theorem}[Bounded outside misses; project draft~\cite{PR338}]\label{thm:input}
+Let $A$ be an antichain of $k$ marks in a finite poset $P$. Suppose $|\Mz|\le r$ for every
+lower outside vertex $z$ and $|\Mz|\le s$ for every upper outside vertex $z$. Then $A$
+contains a balanced pair if
+\begin{enumerate}
+\item[\textup{(i)}] $r,s\ge 1$ and $k\ge 3(r+s)-1$; or
+\item[\textup{(ii)}] $s=0$, $r\ge 1$ and $k\ge 3r$, or dually $r=0$, $s\ge 1$ and $k\ge 3s$.
+\end{enumerate}
+\end{theorem}
+
+The written proof in~\cite{PR338} conditions on the order induced on the outside
+vertices. It represents each mark by a release slot and a deadline slot, and shows that
+the marks sharing the common central interval are exchangeable. It then bounds a weighted
+ternary-word score against the majority order. That draft kernel-checks the word-score
+bound and the mixture arithmetic. The poset conditioning is written mathematics only.
+
+\begin{lemma}[Exchangeability]\label{lem:exch}
+If every non-neutral outside vertex is comparable to every mark, then any two marks form a
+balanced pair. In particular $F(0,0)=1$ is admissible on $\cA(0,0)$.
+\end{lemma}
+
+\begin{proof}
+Let $x\ne y$ be marks. Every other mark is incomparable to both. A lower vertex is below
+some mark, hence comparable to all marks, and by Lemma~\ref{lem:direction} it lies below
+all of them; dually an upper vertex lies above all marks. A neutral vertex is
+incomparable to both. Hence the transposition of $x$ and $y$ is an automorphism of $P$.
+It maps the linear extensions with $x$ before $y$ bijectively onto those with $y$ before
+$x$, so $\Pr[x<_L y]=1/2$. If $(P,A)\in\cA(0,0)$, no mark has a varying miss, so the
+hypothesis holds and $|A|\le 1$.
+\end{proof}
+
+\begin{theorem}[Base caps; project drafts~\cite{PR331,PR334}]\label{thm:base}
+The values $F(1,0)=F(0,1)=1$, $F(2,0)=F(0,2)=2$ and $F(1,1)=4$ are admissible caps on the
+corresponding classes.
+\end{theorem}
+
+These caps are derived in~\cite{PR331,PR334} from a directional shuffle bound and from
+one-sided three-mark and five-mark sunflower criteria. Remark~\ref{rem:base} shows that,
+once $F(1,0)=F(0,1)=1$ is available, the other two also follow from the argument of
+Section~\ref{sec:recurrence}. The first two follow from a result already merged into the
+host repository, as we now observe.
+
+\begin{remark}[$F(1,0)=F(0,1)=1$ from a verified bound]\label{rem:shuffle}
+Let $D$ and $U$ denote strict down-sets and up-sets. For $u,v\in P$ with $u\not\le v$, the
+Lean theorem
+\begin{center}\lean{PosetFiber.choose\_bound\_for\_rank\_extensions}\end{center}
+of~\cite{Shuffle}, proved for arbitrary finite partial orders, states in counting form
+that the number of linear extensions is at most the number with $v$ before $u$ times
+$\binom{|X\cup Y|}{|Y|}$. Here $X=\{u\}\cup(U(u)\setminus U(v))$ and
+$Y=\{v\}\cup(D(v)\setminus D(u))$ are disjoint. Thus $\Pr[v<_L u]\ge
+\binom{\alpha+\beta+2}{\alpha+1}^{-1}$ with $\alpha=|D(v)\setminus D(u)|$ and
+$\beta=|U(u)\setminus U(v)|$. Now let $u\ne v$ be marks. If $z\in D(v)\setminus D(u)$, then
+$z\notin A$ and $z\ne u$, since $A$ is an antichain; $z\not<u$; and $u<z$ would give $u<v$.
+So $z\inc u$, and $z$ is a lower varying miss of $u$. Dually every element of
+$U(u)\setminus U(v)$ is an upper varying miss of $v$. In $\cA(1,0)$ this gives $\alpha\le
+1$ and $\beta=0$, so $\Pr[v<_L u]\ge 1/(\alpha+2)\ge 1/3$. The same holds with $u,v$
+exchanged, so every pair of marks is balanced and $|A|\le 1$. The class $\cA(0,1)$ is
+dual. This translation is written, not formalized.
+\end{remark}
+
+\section{The hereditary recurrence}\label{sec:recurrence}
+
+\begin{definition}\label{def:F}
+Define $F:\N^2\to\N$ by $F(0,0)=F(1,0)=F(0,1)=1$, $F(2,0)=F(0,2)=2$, $F(1,1)=4$, and
+\begin{align*}
+F(a,0)&=3F(a-1,0)-1,\quad F(0,a)=3F(0,a-1)-1 &&(a\ge 3),\\
+F(a,b)&=3\bigl[F(a-1,b)+F(a,b-1)\bigr]-2 &&(a,b\ge 1,\ a+b\ge 3).
+\end{align*}
+\end{definition}
+
+By induction $F$ is symmetric and $F\ge 1$. Table~\ref{tab:F} lists small values.
+
+\begin{table}[b]
+\centering
+\begin{tabular}{c|rrrrr}
+\toprule
+$a\backslash b$ & 0 & 1 & 2 & 3 & 4\\
+\midrule
+0 & 1 & 1 & 2 & 5 & 14\\
+1 & 1 & 4 & 16 & 61 & 223\\
+2 & 2 & 16 & 94 & 463 & 2056\\
+3 & 5 & 61 & 463 & 2776 & 14494\\
+4 & 14 & 223 & 2056 & 14494 & 86962\\
+\bottomrule
+\end{tabular}
+\caption{Values of $F(a,b)$ for $0\le a,b\le 4$.}\label{tab:F}
+\end{table}
+
+\begin{lemma}[Restriction]\label{lem:restrict}
+Let $A$ be an antichain of $P$ and $\emptyset\ne B\subseteq A$.
+\begin{enumerate}
+\item[\textup{(a)}] If $A$ contains no balanced pair, neither does $B$.
+\item[\textup{(b)}] For $x\in B$, every lower (respectively upper) varying miss of $x$
+relative to $B$ is a lower (respectively upper) varying miss of $x$ relative to $A$. In
+particular $\lo_B(x)\le\lo_A(x)$ and $\up_B(x)\le\up_A(x)$.
+\item[\textup{(c)}] If $z$ is a lower outside vertex relative to $A$ and $B=\Mz$, then
+$\lo_B(x)\le\lo_A(x)-1$ for every $x\in B$. Dually, if $z$ is upper and $B=\Mz$, then
+$\up_B(x)\le\up_A(x)-1$ for every $x\in B$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a) Balance of a pair is defined through the fixed poset $P$ and is unchanged.
+
+(b) Let $y$ be a varying miss of $x$ relative to $B$. If $y\in A\setminus B$, then $y$ is
+incomparable to every element of $B$, because $A$ is an antichain, so $y$ is neutral
+relative to $B$, which is impossible. Hence $y\notin A$. Moreover $y\inc x$ and $y$ is
+comparable to some $x'\in B\subseteq A$. So $y$ is a varying miss of $x$ relative to $A$.
+If $y$ is lower relative to $B$, then $y<x'$ for some $x'\in A$, so $y$ is lower relative
+to $A$ and, by Lemma~\ref{lem:direction}, not upper. The upper case is symmetric.
+
+(c) By the definition of $\Mz$, the vertex $z$ is incomparable to every element of $B$,
+so it is neutral relative to $B$ and is not a varying miss of any $x\in B$ relative to
+$B$. Relative to $A$, however, $z$ is non-neutral and $z\inc x$, so it is a lower varying
+miss of every $x\in B$. The injection of~(b) therefore misses $z$.
+\end{proof}
+
+\begin{theorem}[Hereditary miss bound; conditional on Theorems~\ref{thm:input}
+and~\ref{thm:base}]\label{thm:main}
+The function $F$ of Definition~\ref{def:F} is an admissible cap. That is, if $P$ is a
+finite poset and $A$ is an antichain of $P$ with no balanced pair whose marks each have at
+most $a$ lower and at most $b$ upper varying misses, then $|A|\le F(a,b)$.
+\end{theorem}
+
+\begin{proof}
+Induction on $a+b$. For $(a,b)=(0,0)$ use Lemma~\ref{lem:exch}. When $(a,b)$ is one of
+$(1,0)$, $(0,1)$, $(2,0)$, $(0,2)$ or $(1,1)$, use Theorem~\ref{thm:base}. Otherwise let
+$(P,A)\in\cA(a,b)$ and $k=|A|$.
+
+\emph{Pure case $b=0$, $a\ge 3$.} An upper outside vertex is above some mark. If it
+missed a mark $x$, it would be an upper varying miss of $x$, contrary to $\up_A(x)\le 0$.
+So $|\Mz|=0$ for every upper $z$. For a lower $z$ with $\Mz\ne\emptyset$,
+Lemma~\ref{lem:restrict} gives $(P,\Mz)\in\cA(a-1,0)$, so $|\Mz|\le F(a-1,0)$ by
+induction. Apply Theorem~\ref{thm:input}(ii) with $r=F(a-1,0)\ge 1$ and $s=0$. Since $A$
+has no balanced pair, $k<3F(a-1,0)$, that is $k\le 3F(a-1,0)-1=F(a,0)$. The case $a=0$,
+$b\ge 3$ is dual.
+
+\emph{Mixed case $a,b\ge 1$, $a+b\ge 3$.} For a lower $z$ with $\Mz\ne\emptyset$,
+Lemma~\ref{lem:restrict} gives $(P,\Mz)\in\cA(a-1,b)$, hence $|\Mz|\le F(a-1,b)$. Dually
+$|\Mz|\le F(a,b-1)$ for every upper $z$. Apply Theorem~\ref{thm:input}(i) with
+$r=F(a-1,b)\ge 1$ and $s=F(a,b-1)\ge 1$. Then $k<3(r+s)-1$, that is
+$k\le 3[F(a-1,b)+F(a,b-1)]-2=F(a,b)$.
+\end{proof}
+
+The final inequality of each case is the Lean lemma \lean{pure\_step} or
+\lean{mixed\_step}, respectively (Section~\ref{sec:lean}). The induction never deletes a
+vertex of $P$, and it uses no sunflower packing or graph colouring.
+
+\begin{remark}[Initial values]\label{rem:base}
+The argument of Theorem~\ref{thm:main} applies verbatim at $(a,b)=(2,0)$ and $(1,1)$ once
+$F(1,0)=F(0,1)=1$ is known. It returns exactly $F(2,0)\le 3\cdot1-1=2$ and
+$F(1,1)\le 3(1+1)-2=4$. So, beyond Theorem~\ref{thm:input} and Lemma~\ref{lem:exch}, the
+only initial input actually needed is $F(1,0)=F(0,1)=1$, which~\cite{PR331} provides and
+Remark~\ref{rem:shuffle} derives from a merged, Lean-verified bound. Starting from
+$F(0,0)=1$ alone, the same recurrence would give the weaker $F(1,0)\le 2$.
+\end{remark}
+
+\section{Consequences}\label{sec:consequences}
+
+\begin{corollary}[Signed sum]\label{cor:signed}
+For $t\in\N$ put $S_t=\sum_{a=0}^{t}F(a,t-a)$. If $A$ has no balanced pair and every mark
+has at most $t$ varying misses in total, then $|A|\le S_t$.
+\end{corollary}
+
+\begin{proof}
+Partition $A$ into classes $A_a=\{x\in A:\lo_A(x)=a\}$, $0\le a\le t$. Each $x\in A_a$ has
+$\up_A(x)\le t-a$. By Lemma~\ref{lem:restrict}(a),(b), each nonempty
+$(P,A_a)$ lies in $\cA(a,t-a)$, so $|A_a|\le F(a,t-a)$ by Theorem~\ref{thm:main}.
+\end{proof}
+
+\begin{proposition}\label{prop:closed}
+$S_2=8$, $S_t=6S_{t-1}-2t$ for $t\ge 3$, and hence
+\[
+S_t=\frac{168\cdot 6^{t-2}+10t+12}{25}\qquad(t\ge 2).
+\]
+\end{proposition}
+
+\begin{proof}
+$S_2=F(2,0)+F(1,1)+F(0,2)=8$. For $t\ge 3$ every term of $S_t$ is given by a recurrence of
+Definition~\ref{def:F}. Each $F(a',t-1-a')$ occurs in exactly two of them, with
+coefficient~$3$ each time. The two end terms subtract $1$ each, and the $t-1$ interior
+terms subtract $2$ each. Hence $S_t=6S_{t-1}-2-2(t-1)=6S_{t-1}-2t$. The displayed
+expression equals $8$ at $t=2$ and satisfies the same recurrence, since
+$168\cdot6^{t-2}+10t+12-6(168\cdot 6^{t-3}+10(t-1)+12)=-50t$.
+\end{proof}
+
+\begin{corollary}[Unsigned variant]\label{cor:unsigned}
+Let $G(0)=1$ and $G(t)=6G(t-1)-2$, so that $G(t)=(3\cdot 6^t+2)/5$. If $A$ has no balanced
+pair and every mark has at most $t$ varying misses in total, then $|A|\le G(t)$.
+\end{corollary}
+
+\begin{proof}
+For $t=0$ use Lemma~\ref{lem:exch}. For $t\ge1$ and a lower or upper outside vertex $z$ with
+$\Mz\ne\emptyset$, Lemma~\ref{lem:restrict} shows that every mark of $\Mz$ has at most
+$t-1$ varying misses relative to $\Mz$, so $|\Mz|\le G(t-1)$ by induction. Apply
+Theorem~\ref{thm:input} with $r=s=G(t-1)\ge 1$ to get $|A|\le 6G(t-1)-2$.
+\end{proof}
+
+Since $S_t<G(t)$ for $t\ge 1$ (for instance $S_3=42<130=G(3)$), Corollary~\ref{cor:signed}
+is the stronger bound. Corollary~\ref{cor:unsigned} is recorded because its closed form is
+one of the Lean statements.
+
+\begin{corollary}[Near-maximum width]\label{cor:width}
+Let $P$ have width $w$, and let $D$ be the largest number of elements of $P$ incomparable
+to a single element. If $t\ge 1$, $w\ge D-t+1$ and $D\ge S_t+t$, then $P$ has a balanced
+pair.
+\end{corollary}
+
+\begin{proof}
+Let $A$ be an antichain with $|A|=w$. Each mark is incomparable to the other $w-1$ marks,
+hence to at most $D-w+1\le t$ outside vertices. In particular it has at most $t$ varying
+misses. If $A$ had no balanced pair, then $w\le S_t$ by Corollary~\ref{cor:signed}. But
+$S_t+t\le D\le w+t-1$ gives $S_t<w$.
+\end{proof}
+
+The last implication is the Lean lemma \lean{near\_width\_general}. Table~\ref{tab:width}
+lists the first cases.
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{rrrcc}
+\toprule
+$t$ & $S_t$ & marks forcing balance & width condition & degree condition\\
+\midrule
+2 & 8 & 9 & $w\ge D-1$ & $D\ge 10$\\
+3 & 42 & 43 & $w\ge D-2$ & $D\ge 45$\\
+4 & 244 & 245 & $w\ge D-3$ & $D\ge 248$\\
+5 & 1454 & 1455 & $w\ge D-4$ & $D\ge 1459$\\
+\bottomrule
+\end{tabular}
+\caption{The signed cap $S_t$ and the resulting near-width criteria.}\label{tab:width}
+\end{table}
+
+\begin{remark}
+For $t=3$ and $t=4$, the draft~\cite{PR334} obtained caps $72$ and $1264$ by signed
+sunflower packing, and~\cite{PR339}, since merged, improved them to $70$ and $1208$ by a
+rainbow-matching exchange. The recurrence gives $42$ and $244$, independently of those
+refinements, and replaces the
+factorial-type sunflower bound of~\cite{PR331} by an explicit $O(6^t)$ bound. Since
+$S_t=\Theta(6^t)$, Corollary~\ref{cor:width} allows a width deficit $t$ of order
+$\log_6 D$ as $D\to\infty$. It says nothing about posets of arbitrary width or degree.
+\end{remark}
+
+\section{Formal verification}\label{sec:lean}
+
+The Lean file \lean{ExponentialMissBound.lean} in the dossier contains six theorems. In
+mathematical notation, with all variables ranging over $\N$:
+
+\begin{center}
+\begin{tabular}{>{\ttfamily}l p{0.62\textwidth}}
+\toprule
+\textrm{Declaration} & Statement\\
+\midrule
+pure\_step & $k<3r$ and $r\le p$ imply $k+1\le 3p$.\\
+mixed\_step & $k+1<3(r+s)$, $r\le p$ and $s\le q$ imply $k+2\le 3(p+q)$.\\
+unsigned\_closed & For $G:\N\to\N$: if $G(0)\le 1$ and $G(t+1)+2\le 6G(t)$ for all $t$, then
+$5G(t)\le 3\cdot 6^t+2$ for all $t$.\\
+signed\_sum\_closed & For $S:\N\to\N$: if $S(2)\le 8$ and $S(t+1)+2(t+1)\le 6S(t)$ for all
+$t\ge 2$, then $25S(n+2)\le 168\cdot 6^n+10(n+2)+12$ for all $n$.\\
+cap\_arithmetic & $3\cdot2-1=5$, $3(4+2)-2=16$, $2\cdot5+2\cdot16=42$, $3\cdot5-1=14$,
+$3(16+5)-2=61$, $3(16+16)-2=94$, $2\cdot14+2\cdot61+94=244$, $6\cdot244-10=1454$.\\
+near\_width\_general & $1\le t$, $c+t\le D$ and $D\le w+t-1$ imply $c<w$.\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{What this does and does not establish.} The statements avoid truncated natural
+subtraction where it could matter: inequalities are written additively, every subtraction
+in \lean{cap\_arithmetic} has minuend at least its subtrahend, and $w+t-1$ is evaluated
+with $t\ge1$. So each statement means exactly what its integer reading says. They are,
+however, \emph{conditional arithmetic}. \lean{pure\_step} and \lean{mixed\_step} are the
+last lines of the two cases of Theorem~\ref{thm:main}; their hypotheses $k<3r$ and
+$k+1<3(r+s)$ are the conclusions of Theorem~\ref{thm:input}. The two closed forms assume
+the recurrences of Proposition~\ref{prop:closed} and Corollary~\ref{cor:unsigned}.
+\lean{cap\_arithmetic} checks, up to symmetry, the entries $F(a,b)$ of Table~\ref{tab:F}
+with $a+b\in\{3,4\}$ and the values $S_3,S_4,S_5$ of Table~\ref{tab:width}; its last entry
+is the recurrence value $S_5=6S_4-10$, and $S_2=8$ enters only as the hypothesis of
+\lean{signed\_sum\_closed}. Nothing about posets,
+linear extensions, probabilities, varying misses, Lemma~\ref{lem:restrict},
+Theorems~\ref{thm:input}--\ref{thm:main}, or the summation identity of
+Proposition~\ref{prop:closed} is formalized. In the terminology of the host repository,
+the six Lean statements are proved exactly as stated. Theorem~\ref{thm:main} itself is a
+written, conditional result.
+
+\paragraph{Build and audit (9 December 2026).} The checked source has SHA-256
+\begin{leancode}
+77cbb77ecb16e4e514b56d4b41651163c19fcecc36893638856545a1e0c444cb
+\end{leancode}
+It was compiled from a clean state with Lean~4~\cite{Lean4} and Mathlib~\cite{Mathlib}
+twice: with the repository's pinned toolchain, Lean~4.35.0 with Mathlib \lean{56a00585},
+and with the versions named in the dossier, Lean~4.34.1 with Mathlib \lean{d13f23b7}.
+Both used existing Mathlib build products and the command
+\begin{leancode}
+lean -j1 -{}-trust=0 -DwarningAsError=true -o OUT/ExponentialMissBound.olean ExponentialMissBound.lean
+\end{leancode}
+Both builds exited with status~0 and no warnings. The source contains no \lean{sorry},
+\lean{admit}, \lean{native\_decide} or \lean{axiom} declaration. Importing the freshly
+built module and printing the axioms of all six theorems gives
+\begin{leancode}
+\textquotesingle ExponentialMissBound.pure\_step\textquotesingle{} depends on axioms: [propext, Quot.sound]\\
+\textquotesingle ExponentialMissBound.mixed\_step\textquotesingle{} depends on axioms: [propext, Quot.sound]\\
+\textquotesingle ExponentialMissBound.unsigned\_closed\textquotesingle{} depends on axioms: [propext, Classical.choice, Quot.sound]\\
+\textquotesingle ExponentialMissBound.signed\_sum\_closed\textquotesingle{} depends on axioms: [propext, Quot.sound]\\
+\textquotesingle ExponentialMissBound.cap\_arithmetic\textquotesingle{} does not depend on any axioms\\
+\textquotesingle ExponentialMissBound.near\_width\_general\textquotesingle{} depends on axioms: [propext, Quot.sound]
+\end{leancode}
+These are subsets of the standard axioms \lean{propext}, \lean{Classical.choice} and
+\lean{Quot.sound}. The module's 14 constants, comprising the six theorems and eight
+auxiliary proof terms, are all theorems, with no axiom declaration. An independent kernel
+replay with \lean{leanchecker} exited with status~0. Its negative controls, an unknown
+module and a load path without the fresh build, both failed as expected. Full commands,
+paths and logs are recorded in \lean{VERIFY-340.md} beside this paper.
+
+As a supplementary sanity check that is not part of any proof, an exact randomized search
+over small posets found no counterexample to Theorem~\ref{thm:main},
+Corollary~\ref{cor:signed} or Theorem~\ref{thm:input}; details are in
+\lean{VERIFY-340.md}. It probes only antichains of at most six marks.
+
+\section{Status, limitations and related work}
+
+The written proof of Theorem~\ref{thm:main} received two independent written reviews in
+the project's research discussion, according to the dossier. These are project-internal
+checks, not peer review. Theorem~\ref{thm:input} and the initial caps of
+Theorem~\ref{thm:base} are taken from the open drafts~\cite{PR331,PR334,PR338}, whose own
+poset-level arguments are written and not formalized. Remarks~\ref{rem:shuffle}
+and~\ref{rem:base} remove the dependence on~\cite{PR331,PR334}, but not on
+Theorem~\ref{thm:input}. A gap in its proof would propagate to every result here except
+the arithmetic of Section~\ref{sec:lean}.
+
+A preliminary literature search, recorded in the dossier, found Aires and Kahn's work on
+balancing extensions in posets of large width~\cite{AiresKahn}, the surveys
+\cite{ChanPak,OlsonSagan}, and a distinct marked-minima mixture setting~\cite{GoldCert}.
+Results on large width, asymptotics or degree may overlap with or supersede
+Corollary~\ref{cor:width}. The exact marked-antichain recurrence has not been checked for
+priority, and nothing here should be counted as the resolution of a published conjecture.
+
+\paragraph{Preparation.} This manuscript was assembled from the project dossier by an AI
+assistant (Claude Opus~5.5), which also performed the Lean replay and audit described in
+Section~\ref{sec:lean}.
+
+\begin{thebibliography}{99}
+
+\bibitem{AiresKahn} M.~Aires and J.~Kahn, \emph{Balancing extensions in posets of large
+width}, arXiv:2509.11549, 2025.
+
+\bibitem{BFT} G.~Brightwell, S.~Felsner and W.~T.~Trotter, \emph{Balancing pairs and the
+cross product conjecture}, Order \textbf{12} (1995), 327--349.
+
+\bibitem{ChanPak} S.~H.~Chan and I.~Pak, \emph{Linear extensions of finite posets}, survey,
+arXiv:2311.02743, 2023; \url{https://www.math.ucla.edu/~pak/papers/LEsurvey11.pdf}.
+
+\bibitem{Fredman} M.~L.~Fredman, \emph{How good is the information theory bound in
+sorting?}, Theoret.\ Comput.\ Sci.\ \textbf{1} (1976), 355--361.
+
+\bibitem{GoldCert} \emph{Gold certificates and balanced pairs: selection, conditional
+inequalities, and the one-third--two-thirds conjecture}, aiXiv:2611.00391, 2026,
+\url{https://aixiv.online/abs/2611.00391}.
+
+\bibitem{Kislitsyn} S.~S.~Kislitsyn, \emph{Finite partially ordered sets and their
+associated sets of permutations}, Mat.\ Zametki \textbf{4} (1968), 511--518.
+
+\bibitem{Linial} N.~Linial, \emph{The information-theoretic bound is good for merging},
+SIAM J.\ Comput.\ \textbf{13} (1984), 795--801.
+
+\bibitem{OlsonSagan} E.~J.~Olson and B.~E.~Sagan, \emph{On the $1/3$--$2/3$ conjecture},
+arXiv:1706.04985, 2017.
+
+\bibitem{PR331} \emph{Sunflower balanced-pair criterion and sharp
+marked-antichain order floor}, math-proofs project draft, pull request~\#331 (open),
+\url{https://github.com/derekblair/math-proofs/pull/331}.
+
+\bibitem{PR334} \emph{Signed sunflower packing: near-width balance for
+$t=3$ and $t=4$}, math-proofs project draft, pull request~\#334 (open),
+\url{https://github.com/derekblair/math-proofs/pull/334}.
+
+\bibitem{PR338} \emph{Bounded outside-miss criterion for balanced
+antichain pairs}, math-proofs project draft, pull request~\#338 (open), head
+\lean{fb6325487cfcad103445436074fad4ba53a91c9d},
+\url{https://github.com/derekblair/math-proofs/pull/338}.
+
+\bibitem{Shuffle} \emph{A sharp directional bound for sorting probabilities in finite
+posets}, math-proofs repository, \url{research/dossiers/poset-pair-shuffle} (merged in
+commit \lean{c7e7d49ef}), Lean theorem \lean{PosetFiber.choose\_bound\_for\_rank\_extensions}.
+
+\bibitem{PR339} \emph{Sharpen near-width poset bounds via a
+rainbow-matching exchange}, math-proofs repository, pull request~\#339 (merged
+9 December 2026),
+\url{https://github.com/derekblair/math-proofs/pull/339}.
+
+\bibitem{Lean4} L.~de~Moura and S.~Ullrich, \emph{The Lean~4 theorem prover and programming
+language}, in: Automated Deduction -- CADE~28, Lecture Notes in Comput.\ Sci.\
+\textbf{12699}, Springer, 2021, 625--635.
+
+\bibitem{Mathlib} The mathlib Community, \emph{The Lean mathematical library}, in: Proc.\
+9th ACM SIGPLAN Int.\ Conf.\ on Certified Programs and Proofs (CPP 2020), ACM, 2020,
+367--381.
+
+\end{thebibliography}
+
+\end{document}

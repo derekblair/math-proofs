@@ -1,0 +1,8 @@
+exhaustive normalized 6 blue 3 mark-gap representatives 1 checked 3 states 15
+exhaustive normalized 7 blue 23 mark-gap representatives 1 checked 23 states 156
+exhaustive normalized 8 blue 177 mark-gap representatives 2 checked 354 states 3235
+exhaustive normalized 9 blue 1553 mark-gap representatives 3 checked 4659 states 53140
+exhaustive normalized 10 blue 14963 mark-gap representatives 4 checked 59852 states 850136
+exhaustive normalized 11 blue 157931 mark-gap representatives 5 checked 789655 states 13638512
+exhaustive normalized 12 blue 1814453 mark-gap representatives 7 checked 12701171 states 263079456
+exhaustive normalized 13 blue 22566237 mark-gap representatives 8 checked 180529896 states 4480971706
