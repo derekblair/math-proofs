@@ -1,5 +1,53 @@
 # PR #165 verification
 
+## Sixth formalization pass
+
+**PARTIAL · 15 December 2026.** Theorem 1, `Pencil.concentrated`, is unconditional. The corollary excluding the pencil is still conditional in Lean. The [paper](preprints/tomar-pencil/paper.pdf) uses [Tomar, Theorem A](https://hexagonmath.org/pdf/2611.00389v1) for the corollary. Keep PR #165 in draft.
+
+Resumed from `21b8f1af6ceb9994ccb3475e3ad57c4d08b35617`. This head already contained master `c5a43f5eb8d5938b1d2893577501b0b5cf8fdb25`. The shared index and import file retain every master entry.
+
+### Mixed squares
+
+* [Corners](lean/MathProofs/TomarPencil/Corners.lean) and [SquareLayout](lean/MathProofs/TomarPencil/SquareLayout.lean) partition each mixed square into three classes. Each has a hub carrying two repeated symbols and two arms forming a target. [ClassAgreements](lean/MathProofs/TomarPencil/ClassAgreements.lean) proves the exact side agreements between classes.
+* [MixedFamilies](lean/MathProofs/TomarPencil/MixedFamilies.lean) and [MixedHubs](lean/MathProofs/TomarPencil/MixedHubs.lean) prove the split of the nine spreads. Each cyclic order has three spreads that pair arms throughout its three squares. The other three spreads select one hub in each of the six squares.
+* [MixedCoupling](lean/MathProofs/TomarPencil/MixedCoupling.lean) proves that the common singleton stays with its common double and the fifth singleton stays with its fifth double in the next rotation. It uses the three choices on page 26. [MixedInverse](lean/MathProofs/TomarPencil/MixedInverse.lean) proves the opposite pairings are inverse and identifies the right-arm entries on all three shared sides. [MixedLines](lean/MathProofs/TomarPencil/MixedLines.lean) places the omitted symbols on a common affine block for each side. [MixedDiagonal](lean/MathProofs/TomarPencil/MixedDiagonal.lean) and [DiagonalClasses](lean/MathProofs/TomarPencil/DiagonalClasses.lean) identify the diagonal entries and the common symbol of the three corresponding diagonal rows.
+* [MixedPatterns](lean/MathProofs/TomarPencil/MixedPatterns.lean) proves that a triple can be numbered to realize one of the five equality patterns. [MixedLatin](lean/MathProofs/TomarPencil/MixedLatin.lean) and [MixedTracks](lean/MathProofs/TomarPencil/MixedTracks.lean) establish the ternary Latin and transversal formulas.
+* [Mixed.no_diagram](lean/MathProofs/TomarPencil/MixedTables.lean) proves the normalized finite impossibility unconditionally. [MixedOptions](lean/MathProofs/TomarPencil/MixedOptions.lean) and [MixedSearch](lean/MathProofs/TomarPencil/MixedSearch.lean) show that every [Diagram](lean/MathProofs/TomarPencil/MixedModel.lean) survives the enumeration and its pruning. Kernel reductions check all 18 shared grids, one at a time, and the empty tail. The line test bounds pairwise agreement by one. The [independent Python program](preprints/tomar-pencil/verification/mixed.py) on page 24 tests completion to a Latin square. Its intermediate counts are external to the Lean proof.
+* [Mixed.Chart.diagram](lean/MathProofs/TomarPencil/MixedIncidence.lean) derives the numerical conditions from the chart incidences at a vertex. Agreement of two omitted triples at two positions forces equality of their blocks, repeating the pair with the anchor. Disjointness in a further spread implies the last inequalities. Thus a vertex and a chart are incompatible.
+
+### Aligned subarrays
+
+[AlignedHits](lean/MathProofs/TomarPencil/AlignedHits.lean) proves Proposition 6 on page 27. Each candidate at an anchor missing an aligned subarray uses exactly one of its rows. This yields two rejection tests for all aligned subarrays.
+
+* [Clique.hall](lean/MathProofs/TomarPencil/AlignedMatching.lean) pairs the rows of any two arrays missed by an anchor. Every subset of rows of the first must have at least as many neighbors in the second via candidates through that anchor.
+* [FivePartners](lean/MathProofs/TomarPencil/FivePartners.lean) counts exactly five target partners in a subarray for every external row. [Clique.five](lean/MathProofs/TomarPencil/AnchorPartners.lean) constructs a bijection assigning those partners to eligible anchors via candidates. An eligible anchor misses the marks and forms a target with the external row.
+
+### Exact outstanding obligations
+
+The [application](lean/MathProofs/TomarPencil/GridCoverage.lean) now includes
+
+```lean
+theorem exclude_of_branches (place : MixedPlacement P L) (uniform : UniformCases P L) :
+    IsEmpty (Pencil A)
+```
+
+[SpreadBranches](lean/MathProofs/TomarPencil/SpreadBranches.lean) spells out both inputs. They remain hypotheses.
+
+1. **MixedPlacement.** For a regular skeleton with the pieces, squares, common direction, matching and classification, a prescribed packing at the marked block and a mixed cycle in both orders, construct one `Mixed.Chart S t F`. The input supplies layouts, the three spread families, the cyclic couplings and shared entries. The open proof must choose simultaneous indices and symbol names so the left labels are `x+k` and the right labels are Latin, normalize each shared triple, verify the panel and diagonal tests in these same coordinates, and realize all six distinct tracks plus the two hub tracks in one further candidate of that packing. The individual incidence statements and the finite check do not alone establish that construction.
+2. **UniformCases.** On every regular uniform input with the earlier pieces, squares, direction, matching, alignment, both divisibility tests and the prescribed vertex, exclude a twelve-anchor clique after the Hall and five-partner tests pass. The page 20 enumeration covers fixed first four columns and directions. A reduction to that family, or an exclusion for all remaining choices of columns, directions, subarrays and fifth symbols, is missing. Tomar's classification and SAT exclusions have not been formalized here.
+
+The older routes still require `A.LineCap` for `exclude_pencil complete`, or `ParallelCases P L` for `exclude_of_labels label_census`. The latter is equivalent to `PackingCases P L` and `CliqueCases P L` by the preceding pass. No unconditional proof of these statements is claimed.
+
+### Reproduction
+
+* Lean source commit `657a94d44f711edd602aff08a0444be33624c19f`. Built the Tomar pencil family in a separate copy with empty family output under the exclusive `/tmp/math-lean-build.lock`. Used the pinned Lean 4.35.0 (`eb6cafb7`) through elan, Mathlib `56a005855ea17e0b0958f73ec801ae140b0a1679` and only the new output and pinned dependencies on the Lean path. Used `lean --trust=0 -s 65536 -DwarningAsError=true -R . -o …` in import order. Minimum free space before a module was 1,639,135,866,880 bytes with a 100 GiB floor. No fetched scripts or hooks ran. GitHub Actions was outside this pass.
+* All **174 modules** passed including the umbrella. Checked the source, object, build and audit lists for equality and compared the copied source and pin files with the checkout. A whole-word scan of the family, umbrella and audit found zero occurrences of `sorry`, `admit`, `native_decide`, `unsafe` or `axiom`.
+* [TomarPencilAudit.lean](lean/TomarPencilAudit.lean) ran with the same trust and warning settings. All **80** explicit axiom reports used only standard axioms. The full dependency scan covered **4,173 declarations** including **2,641 theorems**, and found exactly **three** axioms across the family, `propext`, `Classical.choice` and `Quot.sound`.
+* Paper commit `0a535f1ee127d7d96821d8e9f210c0745b3ad46f`. Two separate cached Tectonic builds with `SOURCE_DATE_EPOCH=1797336000` gave the same **27-page** PDF as the committed copy. All 17 fonts are embedded. Rendered and inspected pages 5 and 25–27. The text of the other pages is unchanged. PDF SHA-256 `5985f86fa3ff8172ed0152de75ec3cd8ac163d895be6fcf5ff72b8176f84fba6`. TeX SHA-256 `23a4390fc8664390d8f15547ea44f7d1e8dcc82fecdba1e83cac0c241df9e490`.
+* No new whitespace findings from this pass. The full branch retains the previous 196 findings in 55 historical research files.
+
+The reports below record earlier proof boundaries and build results at their respective commits.
+
 ## Fifth formalization pass
 
 **PARTIAL · 15 December 2026.** The grid census and Theorem 1 are unconditional. The parallel spread rejection and the line bound remain open in Lean. Keep the PR in draft. The [paper](preprints/tomar-pencil/paper.pdf) still uses [Tomar, Theorem A](https://hexagonmath.org/pdf/2611.00389v1) for its corollary.
