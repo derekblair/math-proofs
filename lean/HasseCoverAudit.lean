@@ -37,6 +37,7 @@ import HasseRecords
 import HasseLoops
 import HasseCensusFlow
 import HasseOrderSetup
+import HasseOrderLoop
 
 /-! Run against fresh copies of the two standalone report trees.
 Only declarations owned by the listed modules enter the totals. -/
@@ -91,7 +92,7 @@ open Lean
     `HasseUnaryFlow, `HasseOdometer, `HasseOffsetSweep,
     `HasseOrderFilter, `HasseCoreOrders, `HasseCoreOracle,
     `HasseTypeNumbers, `HasseCensusFlow, `HasseCoverFlow,
-    `HasseOrderSetup]
+    `HasseOrderSetup, `HasseOrderLoop]
   let mut seen : Std.HashSet Name := {}
   let mut used : Std.HashSet Name := {}
   let mut entries := 0
@@ -571,3 +572,13 @@ open Lean
 #print axioms HasseCounting.Stack.Odometer.start_tuple
 #print axioms HasseCounting.Stack.Odometer.setupFlow_runs
 #print axioms HasseCounting.Stack.Odometer.coverSetup_runs
+#print axioms HasseCounting.Stack.Loop.acc_eq
+#print axioms HasseCounting.Stack.Loop.acc_sum
+#print axioms HasseCounting.Stack.Loop.total_eq
+#print axioms HasseCounting.Stack.Loop.acc_total
+#print axioms HasseCounting.Stack.Loop.body_runs
+#print axioms HasseCounting.Stack.Loop.loop_runs
+#print axioms HasseCounting.Stack.Loop.Encoded.ready
+#print axioms HasseCounting.Stack.Loop.front_runs
+#print axioms HasseCounting.Stack.Loop.orders_runs
+#print axioms HasseCounting.Stack.Loop.orders_total

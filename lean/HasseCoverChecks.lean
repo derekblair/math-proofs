@@ -6,6 +6,7 @@ import HasseRecords
 import HasseLoops
 import HasseCensusFlow
 import HasseOrderSetup
+import HasseOrderLoop
 
 /-! Executable regression checks for the two standalone report trees.
 Run after building the modules listed in VERIFY-187.md. -/
@@ -147,6 +148,24 @@ def runFlow {K : Type} [DecidableEq K] (F : Flow K) (ticks : ℕ) (s : Store K) 
   | (none,t) => some t
   | _ => none
 
+/-- `simulate` in bursts of `c` labels on the stacks `0, …, m-1`, which are copied
+into an array between bursts. A store built by `execute` reads a stack through
+every update since the last copy, so the copies keep long runs fast. -/
+def simulateA {L : Type} (m c : ℕ) (p : Program ℕ L) :
+    ℕ → Option L × Array (List Bool) → Option L × Array (List Bool)
+  | 0, t => t
+  | n+1, (l,a) =>
+    match simulate p c (l,fun k => a.getD k []) with
+    | (none,s) => (none,(Array.range m).map s)
+    | (some l',s) => simulateA m c p n (some l',(Array.range m).map s)
+
+/-- Run a flow on the stacks below `m` to its exit within `bursts` bursts of 32
+labels. Use it only for flows that touch no stack from `m` on. -/
+def runFlowA (F : Flow ℕ) (m bursts : ℕ) (s : Store ℕ) : Option (Store ℕ) :=
+  match simulateA m 32 (flowProg F) bursts (some (F.entry some none),(Array.range m).map s) with
+  | (none,a) => some fun k => a.getD k []
+  | _ => none
+
 /-- Stores on numbered stacks with the given contents and every other stack empty. -/
 def storeOf (l : List (ℕ × List Bool)) : Store ℕ := fun k => ((l.find? (·.1 == k)).map (·.2)).getD []
 
@@ -210,6 +229,28 @@ def testCover (I : Input) : Bool :=
       (List.range 23).all (fun k => k == r .core || k == 19 || k == 20 || k == 21 || t k == s k)
   | none => false
 
+/-- Stack numbers for the order stage: its own stacks below 30, the private stacks
+of the greedy cover from 30, and those of the census flow from 60. -/
+def loopIdx : Loop.Reg → ℕ
+  | .cover x => 30 + x.ctorIdx
+  | .cen x => 60 + x.ctorIdx
+  | x => x.ctorIdx
+
+/-- Run the order stage on `I` with a consumer that counts the core orders on
+stack 90 and copies each census onto stack 91. The count must be the number of
+the evaluator's core orders, stack 91 the fold of the censuses over the rounds,
+and every other stack must be restored. -/
+def testOrderStage (I : Input) : Bool :=
+  let r := loopIdx
+  let s := storeOf [(r .width,unary I.n),(r .table,comparisonBits I)]
+  let k := Flow.seq (put 90 true) (copyAll (r .census) 91 92)
+  let cen := Loop.acc I (fun j b => (ulist (Loop.roundCensus I j)).reverse ++ b) []
+    (Loop.rounds I)
+  match runFlowA (Loop.ordersFlow r k) 93 1000000 s with
+  | some t => t 90 == unary (Exec.candidates I).card && t 91 == cen &&
+      (List.range 93).all (fun k => k == 90 || k == 91 || t k == s k)
+  | none => false
+
 /-- Order words on `m` core positions: increasing, decreasing, rotated, and odd
 positions before even ones. On two chains the words give different censuses. -/
 def censusWords (m : ℕ) : List (List ℕ) :=
@@ -251,10 +292,13 @@ def censusWords (m : ℕ) : List (List ℕ) :=
     throw <| IO.userError "census flow"
   unless [chain 0,chain 3,chain 5,twoChains 2 3,divisors 6].all testCover do
     throw <| IO.userError "cover flow"
+  unless [chain 0,chain 3,twoChains 1 2,twoChains 2 2,divisors 4].all testOrderStage do
+    throw <| IO.userError "order stage"
   IO.println "Passed counting, interpolation, cover, arithmetic and matrix access checks."
   IO.println "Passed signed word, exact division and record table controller checks."
   IO.println "Passed offset sweep, order sweep and core table oracle flow checks."
   IO.println "Passed census flow checks."
   IO.println "Passed greedy cover and order setup flow checks."
+  IO.println "Passed order stage checks with the census as the loop body."
 
 end HasseCoverChecks
