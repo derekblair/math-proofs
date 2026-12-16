@@ -1,14 +1,16 @@
 import MathProofs.Erdos151.RamseyPackets
 
 /-! Postfix certificate data. The theorem suffixes record the chosen
-mark at each successive demand in the initial part of the tree. -/
+mark at each successive demand in the initial part of the tree. A subtree
+is a contiguous slice of its packet's code. Each packet is checked in
+slices of at most 1000 codes and assembled with `split34`. The codes
+are only read by the kernel, so they are not compiled. -/
 namespace Erdos151
 
 set_option maxRecDepth 65536
 set_option maxHeartbeats 80000000
 
-theorem packet0000 : Closed34 lastGraph34 (lastPick34 (lastPick34 (lastPick34 (lastPick34 lastStart34 0 1 7) 0 13 19) 0 5 21) 0 15 25) := by
-  refine ⟨unpack34 [
+noncomputable def code0000 : List ℕ := [
     4807492473189914,4807492473189915,4807492473189908,98,132,4809966374352410,4809966374352411,4809966374352404,98,132,
     261,58,57,4807493096044058,4807493096044059,4807493096044052,98,132,4809966997206554,4809966997206555,
     4809966997206548,98,132,261,58,57,247,46,43,245,
@@ -1228,11 +1230,66 @@ theorem packet0000 : Closed34 lastGraph34 (lastPick34 (lastPick34 (lastPick34 (l
     42,240,49,47,36,4983575097669218,4983575097669219,4983575097669212,74,108,
     4983575097685484,244,40,240,47,36,269,65,252,62,
     48,41,263,59,257,61,60,53,267,63,
-    239,64,57,56,52,46,45,35,34],?_⟩
-  decide +kernel
+    239,64,57,56,52,46,45,35,34]
 
-theorem packet0001 : Closed34 lastGraph34 (lastPick34 (lastPick34 (lastPick34 (lastPick34 lastStart34 0 1 7) 0 13 19) 0 5 21) 1 15 25) := by
-  refine ⟨unpack34 [
+theorem packet0000_0 : Closed34 lastGraph34 (Slots.take (Slots.take (lastPick34 (lastPick34 (lastPick34 (lastPick34 lastStart34 0 1 7) 0 13 19) 0 5 21) 0 15 25) lastGraph34 1 0) lastGraph34 1 18) :=
+  ⟨unpack34 ((code0000.drop 0).take 577),by decide +kernel⟩
+
+theorem packet0000_1 : Closed34 lastGraph34 (Slots.take (Slots.take (Slots.skip (Slots.take (lastPick34 (lastPick34 (lastPick34 (lastPick34 lastStart34 0 1 7) 0 13 19) 0 5 21) 0 15 25) lastGraph34 1 0) 1 18) lastGraph34 1 19) lastGraph34 1 2) :=
+  ⟨unpack34 ((code0000.drop 577).take 345),by decide +kernel⟩
+
+theorem packet0000_2 : Closed34 lastGraph34 (Slots.skip (Slots.take (Slots.skip (Slots.take (lastPick34 (lastPick34 (lastPick34 (lastPick34 lastStart34 0 1 7) 0 13 19) 0 5 21) 0 15 25) lastGraph34 1 0) 1 18) lastGraph34 1 19) 1 2) :=
+  ⟨unpack34 ((code0000.drop 922).take 743),by decide +kernel⟩
+
+theorem packet0000_3 : Closed34 lastGraph34 (Slots.take (Slots.skip (Slots.skip (Slots.take (lastPick34 (lastPick34 (lastPick34 (lastPick34 lastStart34 0 1 7) 0 13 19) 0 5 21) 0 15 25) lastGraph34 1 0) 1 18) 1 19) lastGraph34 1 22) :=
+  ⟨unpack34 ((code0000.drop 1666).take 607),by decide +kernel⟩
+
+theorem packet0000_4 : Closed34 lastGraph34 (Slots.skip (Slots.skip (Slots.skip (Slots.take (lastPick34 (lastPick34 (lastPick34 (lastPick34 lastStart34 0 1 7) 0 13 19) 0 5 21) 0 15 25) lastGraph34 1 0) 1 18) 1 19) 1 22) :=
+  ⟨unpack34 ((code0000.drop 2273).take 515),by decide +kernel⟩
+
+theorem packet0000_5 : Closed34 lastGraph34 (Slots.take (Slots.take (Slots.take (Slots.skip (lastPick34 (lastPick34 (lastPick34 (lastPick34 lastStart34 0 1 7) 0 13 19) 0 5 21) 0 15 25) 1 0) lastGraph34 1 1) lastGraph34 1 3) lastGraph34 1 2) :=
+  ⟨unpack34 ((code0000.drop 2791).take 365),by decide +kernel⟩
+
+theorem packet0000_6 : Closed34 lastGraph34 (Slots.skip (Slots.take (Slots.take (Slots.skip (lastPick34 (lastPick34 (lastPick34 (lastPick34 lastStart34 0 1 7) 0 13 19) 0 5 21) 0 15 25) 1 0) lastGraph34 1 1) lastGraph34 1 3) 1 2) :=
+  ⟨unpack34 ((code0000.drop 3156).take 717),by decide +kernel⟩
+
+theorem packet0000_7 : Closed34 lastGraph34 (Slots.take (Slots.skip (Slots.take (Slots.skip (lastPick34 (lastPick34 (lastPick34 (lastPick34 lastStart34 0 1 7) 0 13 19) 0 5 21) 0 15 25) 1 0) lastGraph34 1 1) 1 3) lastGraph34 1 13) :=
+  ⟨unpack34 ((code0000.drop 3874).take 787),by decide +kernel⟩
+
+theorem packet0000_8 : Closed34 lastGraph34 (Slots.take (Slots.skip (Slots.skip (Slots.take (Slots.skip (lastPick34 (lastPick34 (lastPick34 (lastPick34 lastStart34 0 1 7) 0 13 19) 0 5 21) 0 15 25) 1 0) lastGraph34 1 1) 1 3) 1 13) lastGraph34 1 14) :=
+  ⟨unpack34 ((code0000.drop 4661).take 627),by decide +kernel⟩
+
+theorem packet0000_9 : Closed34 lastGraph34 (Slots.skip (Slots.skip (Slots.skip (Slots.take (Slots.skip (lastPick34 (lastPick34 (lastPick34 (lastPick34 lastStart34 0 1 7) 0 13 19) 0 5 21) 0 15 25) 1 0) lastGraph34 1 1) 1 3) 1 13) 1 14) :=
+  ⟨unpack34 ((code0000.drop 5288).take 703),by decide +kernel⟩
+
+theorem packet0000_10 : Closed34 lastGraph34 (Slots.take (Slots.take (Slots.skip (Slots.skip (lastPick34 (lastPick34 (lastPick34 (lastPick34 lastStart34 0 1 7) 0 13 19) 0 5 21) 0 15 25) 1 0) 1 1) lastGraph34 1 11) lastGraph34 1 3) :=
+  ⟨unpack34 ((code0000.drop 5994).take 921),by decide +kernel⟩
+
+theorem packet0000_11 : Closed34 lastGraph34 (Slots.skip (Slots.take (Slots.skip (Slots.skip (lastPick34 (lastPick34 (lastPick34 (lastPick34 lastStart34 0 1 7) 0 13 19) 0 5 21) 0 15 25) 1 0) 1 1) lastGraph34 1 11) 1 3) :=
+  ⟨unpack34 ((code0000.drop 6915).take 875),by decide +kernel⟩
+
+theorem packet0000_12 : Closed34 lastGraph34 (Slots.take (Slots.take (Slots.skip (Slots.skip (Slots.skip (lastPick34 (lastPick34 (lastPick34 (lastPick34 lastStart34 0 1 7) 0 13 19) 0 5 21) 0 15 25) 1 0) 1 1) 1 11) lastGraph34 1 12) lastGraph34 1 3) :=
+  ⟨unpack34 ((code0000.drop 7791).take 495),by decide +kernel⟩
+
+theorem packet0000_13 : Closed34 lastGraph34 (Slots.skip (Slots.take (Slots.skip (Slots.skip (Slots.skip (lastPick34 (lastPick34 (lastPick34 (lastPick34 lastStart34 0 1 7) 0 13 19) 0 5 21) 0 15 25) 1 0) 1 1) 1 11) lastGraph34 1 12) 1 3) :=
+  ⟨unpack34 ((code0000.drop 8286).take 747),by decide +kernel⟩
+
+theorem packet0000_14 : Closed34 lastGraph34 (Slots.take (Slots.take (Slots.skip (Slots.skip (Slots.skip (Slots.skip (lastPick34 (lastPick34 (lastPick34 (lastPick34 lastStart34 0 1 7) 0 13 19) 0 5 21) 0 15 25) 1 0) 1 1) 1 11) 1 12) lastGraph34 1 18) lastGraph34 1 4) :=
+  ⟨unpack34 ((code0000.drop 9034).take 707),by decide +kernel⟩
+
+theorem packet0000_15 : Closed34 lastGraph34 (Slots.skip (Slots.take (Slots.skip (Slots.skip (Slots.skip (Slots.skip (lastPick34 (lastPick34 (lastPick34 (lastPick34 lastStart34 0 1 7) 0 13 19) 0 5 21) 0 15 25) 1 0) 1 1) 1 11) 1 12) lastGraph34 1 18) 1 4) :=
+  ⟨unpack34 ((code0000.drop 9741).take 785),by decide +kernel⟩
+
+theorem packet0000_16 : Closed34 lastGraph34 (Slots.take (Slots.skip (Slots.skip (Slots.skip (Slots.skip (Slots.skip (lastPick34 (lastPick34 (lastPick34 (lastPick34 lastStart34 0 1 7) 0 13 19) 0 5 21) 0 15 25) 1 0) 1 1) 1 11) 1 12) 1 18) lastGraph34 1 22) :=
+  ⟨unpack34 ((code0000.drop 10527).take 733),by decide +kernel⟩
+
+theorem packet0000_17 : Closed34 lastGraph34 (Slots.skip (Slots.skip (Slots.skip (Slots.skip (Slots.skip (Slots.skip (lastPick34 (lastPick34 (lastPick34 (lastPick34 lastStart34 0 1 7) 0 13 19) 0 5 21) 0 15 25) 1 0) 1 1) 1 11) 1 12) 1 18) 1 22) :=
+  ⟨unpack34 ((code0000.drop 11260).take 933),by decide +kernel⟩
+
+theorem packet0000 : Closed34 lastGraph34 (lastPick34 (lastPick34 (lastPick34 (lastPick34 lastStart34 0 1 7) 0 13 19) 0 5 21) 0 15 25) :=
+  split34 1 0 (split34 1 18 packet0000_0 (split34 1 19 (split34 1 2 packet0000_1 packet0000_2) (split34 1 22 packet0000_3 packet0000_4))) (split34 1 1 (split34 1 3 (split34 1 2 packet0000_5 packet0000_6) (split34 1 13 packet0000_7 (split34 1 14 packet0000_8 packet0000_9))) (split34 1 11 (split34 1 3 packet0000_10 packet0000_11) (split34 1 12 (split34 1 3 packet0000_12 packet0000_13) (split34 1 18 (split34 1 4 packet0000_14 packet0000_15) (split34 1 22 packet0000_16 packet0000_17)))))
+
+noncomputable def code0001 : List ℕ := [
     4008463458888986,4008463458888987,4008463458888980,88,122,4010937407237402,4010937407237403,4010937407237396,89,123,
     4010978496736532,251,54,246,55,47,42,4970890803375386,4970890803375387,4970890803375380,
     89,123,5144219749575962,5144219749575963,5144219749575956,89,123,251,66,47,
@@ -1613,11 +1670,42 @@ theorem packet0001 : Closed34 lastGraph34 (lastPick34 (lastPick34 (lastPick34 (l
     70,104,5144417931935330,5144417931935331,5144417931935324,70,104,257,61,53,
     5144417941695896,252,60,243,61,48,39,251,66,246,
     65,47,42,267,63,239,64,56,35,34,
-    229,25,219,28,15],?_⟩
-  decide +kernel
+    229,25,219,28,15]
 
-theorem packet0010 : Closed34 lastGraph34 (lastPick34 (lastPick34 (lastPick34 (lastPick34 lastStart34 0 1 7) 0 13 19) 1 5 21) 0 15 25) := by
-  refine ⟨unpack34 [
+theorem packet0001_0 : Closed34 lastGraph34 (Slots.take (Slots.take (lastPick34 (lastPick34 (lastPick34 (lastPick34 lastStart34 0 1 7) 0 13 19) 0 5 21) 1 15 25) lastGraph34 0 15) lastGraph34 0 25) :=
+  ⟨unpack34 ((code0001.drop 0).take 789),by decide +kernel⟩
+
+theorem packet0001_1 : Closed34 lastGraph34 (Slots.take (Slots.take (Slots.skip (Slots.take (lastPick34 (lastPick34 (lastPick34 (lastPick34 lastStart34 0 1 7) 0 13 19) 0 5 21) 1 15 25) lastGraph34 0 15) 0 25) lastGraph34 0 33) lastGraph34 1 0) :=
+  ⟨unpack34 ((code0001.drop 789).take 345),by decide +kernel⟩
+
+theorem packet0001_2 : Closed34 lastGraph34 (Slots.take (Slots.skip (Slots.take (Slots.skip (Slots.take (lastPick34 (lastPick34 (lastPick34 (lastPick34 lastStart34 0 1 7) 0 13 19) 0 5 21) 1 15 25) lastGraph34 0 15) 0 25) lastGraph34 0 33) 1 0) lastGraph34 1 1) :=
+  ⟨unpack34 ((code0001.drop 1134).take 497),by decide +kernel⟩
+
+theorem packet0001_3 : Closed34 lastGraph34 (Slots.skip (Slots.skip (Slots.take (Slots.skip (Slots.take (lastPick34 (lastPick34 (lastPick34 (lastPick34 lastStart34 0 1 7) 0 13 19) 0 5 21) 1 15 25) lastGraph34 0 15) 0 25) lastGraph34 0 33) 1 0) 1 1) :=
+  ⟨unpack34 ((code0001.drop 1631).take 635),by decide +kernel⟩
+
+theorem packet0001_4 : Closed34 lastGraph34 (Slots.skip (Slots.skip (Slots.take (lastPick34 (lastPick34 (lastPick34 (lastPick34 lastStart34 0 1 7) 0 13 19) 0 5 21) 1 15 25) lastGraph34 0 15) 0 25) 0 33) :=
+  ⟨unpack34 ((code0001.drop 2268).take 1),by decide +kernel⟩
+
+theorem packet0001_5 : Closed34 lastGraph34 (Slots.take (Slots.take (Slots.take (Slots.skip (lastPick34 (lastPick34 (lastPick34 (lastPick34 lastStart34 0 1 7) 0 13 19) 0 5 21) 1 15 25) 0 15) lastGraph34 0 28) lastGraph34 0 25) lastGraph34 1 0) :=
+  ⟨unpack34 ((code0001.drop 2271).take 497),by decide +kernel⟩
+
+theorem packet0001_6 : Closed34 lastGraph34 (Slots.take (Slots.skip (Slots.take (Slots.take (Slots.skip (lastPick34 (lastPick34 (lastPick34 (lastPick34 lastStart34 0 1 7) 0 13 19) 0 5 21) 1 15 25) 0 15) lastGraph34 0 28) lastGraph34 0 25) 1 0) lastGraph34 1 1) :=
+  ⟨unpack34 ((code0001.drop 2768).take 485),by decide +kernel⟩
+
+theorem packet0001_7 : Closed34 lastGraph34 (Slots.skip (Slots.skip (Slots.take (Slots.take (Slots.skip (lastPick34 (lastPick34 (lastPick34 (lastPick34 lastStart34 0 1 7) 0 13 19) 0 5 21) 1 15 25) 0 15) lastGraph34 0 28) lastGraph34 0 25) 1 0) 1 1) :=
+  ⟨unpack34 ((code0001.drop 3253).take 545),by decide +kernel⟩
+
+theorem packet0001_8 : Closed34 lastGraph34 (Slots.skip (Slots.take (Slots.skip (lastPick34 (lastPick34 (lastPick34 (lastPick34 lastStart34 0 1 7) 0 13 19) 0 5 21) 1 15 25) 0 15) lastGraph34 0 28) 0 25) :=
+  ⟨unpack34 ((code0001.drop 3800).take 1),by decide +kernel⟩
+
+theorem packet0001_9 : Closed34 lastGraph34 (Slots.skip (Slots.skip (lastPick34 (lastPick34 (lastPick34 (lastPick34 lastStart34 0 1 7) 0 13 19) 0 5 21) 1 15 25) 0 15) 0 28) :=
+  ⟨unpack34 ((code0001.drop 3802).take 1),by decide +kernel⟩
+
+theorem packet0001 : Closed34 lastGraph34 (lastPick34 (lastPick34 (lastPick34 (lastPick34 lastStart34 0 1 7) 0 13 19) 0 5 21) 1 15 25) :=
+  split34 0 15 (split34 0 25 packet0001_0 (split34 0 33 (split34 1 0 packet0001_1 (split34 1 1 packet0001_2 packet0001_3)) packet0001_4)) (split34 0 28 (split34 0 25 (split34 1 0 packet0001_5 (split34 1 1 packet0001_6 packet0001_7)) packet0001_8) packet0001_9)
+
+noncomputable def code0010 : List ℕ := [
     4169306887379774,4169306887379775,4169306887379768,94,128,4010978420939582,4010978420939583,4010978420939576,93,127,
     4179242958674744,257,60,255,59,53,51,4498374396697400,264,60,
     4495901703494462,4495901703494463,4495901703494456,87,121,263,59,51,258,62,
@@ -2392,7 +2480,57 @@ theorem packet0010 : Closed34 lastGraph34 (lastPick34 (lastPick34 (lastPick34 (l
     92,4807492473189901,86,5136878414057592,84,5136837927197304,78,5136839135145351,4500928108272468,89,
     5136831188001912,5136831178564728,78,73,72,257,60,53,239,46,
     35,241,37,258,62,54,245,66,65,248,
-    59,44,41,225,29,21,209,9,5],?_⟩
-  decide +kernel
+    59,44,41,225,29,21,209,9,5]
+
+theorem packet0010_0 : Closed34 lastGraph34 (Slots.take (Slots.take (lastPick34 (lastPick34 (lastPick34 (lastPick34 lastStart34 0 1 7) 0 13 19) 1 5 21) 0 15 25) lastGraph34 0 5) lastGraph34 0 21) :=
+  ⟨unpack34 ((code0010.drop 0).take 701),by decide +kernel⟩
+
+theorem packet0010_1 : Closed34 lastGraph34 (Slots.take (Slots.take (Slots.skip (Slots.take (lastPick34 (lastPick34 (lastPick34 (lastPick34 lastStart34 0 1 7) 0 13 19) 1 5 21) 0 15 25) lastGraph34 0 5) 0 21) lastGraph34 0 29) lastGraph34 1 7) :=
+  ⟨unpack34 ((code0010.drop 701).take 441),by decide +kernel⟩
+
+theorem packet0010_2 : Closed34 lastGraph34 (Slots.skip (Slots.take (Slots.skip (Slots.take (lastPick34 (lastPick34 (lastPick34 (lastPick34 lastStart34 0 1 7) 0 13 19) 1 5 21) 0 15 25) lastGraph34 0 5) 0 21) lastGraph34 0 29) 1 7) :=
+  ⟨unpack34 ((code0010.drop 1142).take 953),by decide +kernel⟩
+
+theorem packet0010_3 : Closed34 lastGraph34 (Slots.skip (Slots.skip (Slots.take (lastPick34 (lastPick34 (lastPick34 (lastPick34 lastStart34 0 1 7) 0 13 19) 1 5 21) 0 15 25) lastGraph34 0 5) 0 21) 0 29) :=
+  ⟨unpack34 ((code0010.drop 2096).take 1),by decide +kernel⟩
+
+theorem packet0010_4 : Closed34 lastGraph34 (Slots.take (Slots.take (Slots.take (Slots.skip (lastPick34 (lastPick34 (lastPick34 (lastPick34 lastStart34 0 1 7) 0 13 19) 1 5 21) 0 15 25) 0 5) lastGraph34 0 9) lastGraph34 0 21) lastGraph34 1 7) :=
+  ⟨unpack34 ((code0010.drop 2099).take 389),by decide +kernel⟩
+
+theorem packet0010_5 : Closed34 lastGraph34 (Slots.take (Slots.skip (Slots.take (Slots.take (Slots.skip (lastPick34 (lastPick34 (lastPick34 (lastPick34 lastStart34 0 1 7) 0 13 19) 1 5 21) 0 15 25) 0 5) lastGraph34 0 9) lastGraph34 0 21) 1 7) lastGraph34 1 10) :=
+  ⟨unpack34 ((code0010.drop 2488).take 723),by decide +kernel⟩
+
+theorem packet0010_6 : Closed34 lastGraph34 (Slots.skip (Slots.skip (Slots.take (Slots.take (Slots.skip (lastPick34 (lastPick34 (lastPick34 (lastPick34 lastStart34 0 1 7) 0 13 19) 1 5 21) 0 15 25) 0 5) lastGraph34 0 9) lastGraph34 0 21) 1 7) 1 10) :=
+  ⟨unpack34 ((code0010.drop 3211).take 321),by decide +kernel⟩
+
+theorem packet0010_7 : Closed34 lastGraph34 (Slots.take (Slots.take (Slots.take (Slots.skip (Slots.take (Slots.skip (lastPick34 (lastPick34 (lastPick34 (lastPick34 lastStart34 0 1 7) 0 13 19) 1 5 21) 0 15 25) 0 5) lastGraph34 0 9) 0 21) lastGraph34 0 29) lastGraph34 1 7) lastGraph34 1 1) :=
+  ⟨unpack34 ((code0010.drop 3534).take 209),by decide +kernel⟩
+
+theorem packet0010_8 : Closed34 lastGraph34 (Slots.take (Slots.skip (Slots.take (Slots.take (Slots.skip (Slots.take (Slots.skip (lastPick34 (lastPick34 (lastPick34 (lastPick34 lastStart34 0 1 7) 0 13 19) 1 5 21) 0 15 25) 0 5) lastGraph34 0 9) 0 21) lastGraph34 0 29) lastGraph34 1 7) 1 1) lastGraph34 1 12) :=
+  ⟨unpack34 ((code0010.drop 3743).take 871),by decide +kernel⟩
+
+theorem packet0010_9 : Closed34 lastGraph34 (Slots.skip (Slots.skip (Slots.take (Slots.take (Slots.skip (Slots.take (Slots.skip (lastPick34 (lastPick34 (lastPick34 (lastPick34 lastStart34 0 1 7) 0 13 19) 1 5 21) 0 15 25) 0 5) lastGraph34 0 9) 0 21) lastGraph34 0 29) lastGraph34 1 7) 1 1) 1 12) :=
+  ⟨unpack34 ((code0010.drop 4614).take 165),by decide +kernel⟩
+
+theorem packet0010_10 : Closed34 lastGraph34 (Slots.take (Slots.take (Slots.skip (Slots.take (Slots.skip (Slots.take (Slots.skip (lastPick34 (lastPick34 (lastPick34 (lastPick34 lastStart34 0 1 7) 0 13 19) 1 5 21) 0 15 25) 0 5) lastGraph34 0 9) 0 21) lastGraph34 0 29) 1 7) lastGraph34 1 10) lastGraph34 1 1) :=
+  ⟨unpack34 ((code0010.drop 4781).take 809),by decide +kernel⟩
+
+theorem packet0010_11 : Closed34 lastGraph34 (Slots.take (Slots.skip (Slots.take (Slots.skip (Slots.take (Slots.skip (Slots.take (Slots.skip (lastPick34 (lastPick34 (lastPick34 (lastPick34 lastStart34 0 1 7) 0 13 19) 1 5 21) 0 15 25) 0 5) lastGraph34 0 9) 0 21) lastGraph34 0 29) 1 7) lastGraph34 1 10) 1 1) lastGraph34 1 12) :=
+  ⟨unpack34 ((code0010.drop 5590).take 563),by decide +kernel⟩
+
+theorem packet0010_12 : Closed34 lastGraph34 (Slots.skip (Slots.skip (Slots.take (Slots.skip (Slots.take (Slots.skip (Slots.take (Slots.skip (lastPick34 (lastPick34 (lastPick34 (lastPick34 lastStart34 0 1 7) 0 13 19) 1 5 21) 0 15 25) 0 5) lastGraph34 0 9) 0 21) lastGraph34 0 29) 1 7) lastGraph34 1 10) 1 1) 1 12) :=
+  ⟨unpack34 ((code0010.drop 6153).take 619),by decide +kernel⟩
+
+theorem packet0010_13 : Closed34 lastGraph34 (Slots.skip (Slots.skip (Slots.take (Slots.skip (Slots.take (Slots.skip (lastPick34 (lastPick34 (lastPick34 (lastPick34 lastStart34 0 1 7) 0 13 19) 1 5 21) 0 15 25) 0 5) lastGraph34 0 9) 0 21) lastGraph34 0 29) 1 7) 1 10) :=
+  ⟨unpack34 ((code0010.drop 6774).take 967),by decide +kernel⟩
+
+theorem packet0010_14 : Closed34 lastGraph34 (Slots.skip (Slots.skip (Slots.take (Slots.skip (lastPick34 (lastPick34 (lastPick34 (lastPick34 lastStart34 0 1 7) 0 13 19) 1 5 21) 0 15 25) 0 5) lastGraph34 0 9) 0 21) 0 29) :=
+  ⟨unpack34 ((code0010.drop 7743).take 1),by decide +kernel⟩
+
+theorem packet0010_15 : Closed34 lastGraph34 (Slots.skip (Slots.skip (lastPick34 (lastPick34 (lastPick34 (lastPick34 lastStart34 0 1 7) 0 13 19) 1 5 21) 0 15 25) 0 5) 0 9) :=
+  ⟨unpack34 ((code0010.drop 7746).take 1),by decide +kernel⟩
+
+theorem packet0010 : Closed34 lastGraph34 (lastPick34 (lastPick34 (lastPick34 (lastPick34 lastStart34 0 1 7) 0 13 19) 1 5 21) 0 15 25) :=
+  split34 0 5 (split34 0 21 packet0010_0 (split34 0 29 (split34 1 7 packet0010_1 packet0010_2) packet0010_3)) (split34 0 9 (split34 0 21 (split34 1 7 packet0010_4 (split34 1 10 packet0010_5 packet0010_6)) (split34 0 29 (split34 1 7 (split34 1 1 packet0010_7 (split34 1 12 packet0010_8 packet0010_9)) (split34 1 10 (split34 1 1 packet0010_10 (split34 1 12 packet0010_11 packet0010_12)) packet0010_13)) packet0010_14)) packet0010_15)
 
 end Erdos151

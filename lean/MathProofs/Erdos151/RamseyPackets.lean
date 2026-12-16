@@ -2,7 +2,9 @@ import MathProofs.Erdos151.RamseyBranch
 
 /-! The largest tree is divided at its initial common-mark demands.
 An individual packet proves that the indicated state has a refutation.
-It does not assert anything about states with other initial choices. -/
+It does not assert anything about states with other initial choices.
+A packet may itself be checked in pieces: refuting both outcomes of a
+split refutes the state. -/
 namespace Erdos151
 
 def Closed34 (M : Fin 34 → ℕ) (S : Slots) : Prop :=
@@ -20,6 +22,14 @@ theorem demand34 {M : Fin 34 → ℕ} {S : Slots} (x y : Fin 34) (k : Fin 6)
   refine ⟨.demand x y k child,?_⟩
   rw [Branch34.check,Bool.and_eq_true]
   exact ⟨ok,decide_eq_true fun i h => .inr (.inr (rule i h))⟩
+
+theorem split34 {M : Fin 34 → ℕ} {S : Slots} (a : Fin 6) (x : Fin 34)
+    (yes : Closed34 M (S.take M a x)) (no : Closed34 M (S.skip a x)) : Closed34 M S := by
+  obtain ⟨t,ht⟩ := yes
+  obtain ⟨u,hu⟩ := no
+  refine ⟨.split a x t u,?_⟩
+  rw [Branch34.check,Bool.and_eq_true]
+  exact ⟨ht,hu⟩
 
 /-- Postfix encoding. For a split or cross, the residue modulo 204 records 34a+x.
 An eight-set uses eight six-bit fields above the two mark indices.

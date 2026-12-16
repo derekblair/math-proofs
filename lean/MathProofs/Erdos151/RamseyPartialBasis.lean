@@ -175,10 +175,46 @@ def fiveRows34 : List (List (Fin 34 × Fin 34) × ExtensionCert 34 6) :=
 def five34 : List ((Fin 34 → Fin 34 → Bool) × ExtensionCert 34 6) :=
   fiveRows34.map fun c => (moreEdges34 c.1,c.2)
 
+/-- A Boolean check of a list follows from checks of a prefix and the rest. -/
+theorem all_of_take_drop {α : Type*} {f : α → Bool} {l : List α} (n : ℕ)
+    (first : (l.take n).all f = true) (rest : (l.drop n).all f = true) : l.all f = true := by
+  rw [← List.take_append_drop n l,List.all_append,first,rest,Bool.and_self]
+
 set_option maxRecDepth 8192 in
 set_option maxHeartbeats 12000000 in
-theorem check_five34 : five34.all (fun c => subsetCheck c.1 (univ.erase 5) c.2) = true := by
+theorem check_five34_first :
+    (five34.take 1).all (fun c => subsetCheck c.1 (univ.erase 5) c.2) = true := by
   decide +kernel
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 12000000 in
+theorem check_five34_second :
+    ((five34.drop 1).take 1).all (fun c => subsetCheck c.1 (univ.erase 5) c.2) = true := by
+  decide +kernel
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 12000000 in
+theorem check_five34_third :
+    (((five34.drop 1).drop 1).take 5).all (fun c => subsetCheck c.1 (univ.erase 5) c.2) = true := by
+  decide +kernel
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 12000000 in
+theorem check_five34_fourth :
+    ((((five34.drop 1).drop 1).drop 5).take 2).all (fun c => subsetCheck c.1 (univ.erase 5) c.2) = true := by
+  decide +kernel
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 12000000 in
+theorem check_five34_fifth :
+    ((((five34.drop 1).drop 1).drop 5).drop 2).all (fun c => subsetCheck c.1 (univ.erase 5) c.2) = true := by
+  decide +kernel
+
+theorem check_five34 : five34.all (fun c => subsetCheck c.1 (univ.erase 5) c.2) = true :=
+  all_of_take_drop 1 check_five34_first
+    (all_of_take_drop 1 check_five34_second
+    (all_of_take_drop 5 check_five34_third
+    (all_of_take_drop 2 check_five34_fourth check_five34_fifth)))
 
 theorem reject_five34 {X : Fin 34 → Finset (Fin 34)} {L : Fin 34 → Finset (Fin 6)}
     (inside : Listed five34 X) : layerTest 9 6 30 118 134 X L false = false := by

@@ -93,10 +93,10 @@ def large_tree():
     """Generate all canonical choices independently of the assembly proof."""
     parts = {}
     for suffix in ("First", "Next", "Final"):
-        for case in read("Packet" + suffix).split("theorem packet")[1:]:
+        for case in read("Packet" + suffix).split("\nnoncomputable def code")[1:]:
             key = case.split()[0]
             assert key not in parts
-            parts[key] = packet(literal(case, "unpack34 ", ",?_⟩"))
+            parts[key] = packet(literal(case, ":= ", "\n\n"))
     assert len(parts) == 15
     pairs = [(1, 7), (13, 19), (5, 21), (15, 25)]
 
