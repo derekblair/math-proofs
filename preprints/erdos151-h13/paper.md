@@ -6,7 +6,7 @@ For a finite simple graph G, a clique transversal meets every inclusion-maximal 
 
 > Target    If G is K₄-free, n ≥ 63 and H(n) = 13, then τ(G) ≤ n − 13.
 
-For n ≥ 65 we prove this statement in Lean. Orders 63 and 64 remain conditional. One route uses R(3,10) ≤ 41. A second needs only the 34-vertex tests on pages 16–19. We make no claim that H(n) equals 13 at a particular order.
+For n ≥ 65 we prove this statement in Lean. Orders 63 and 64 remain conditional. One route uses R(3,10) ≤ 41. A second needs only the 34-vertex tests on pages 16–21. We make no claim that H(n) equals 13 at a particular order.
 
 ### 1   From a free set to a transversal
 
@@ -394,19 +394,19 @@ If v gains an edge, the sum at w rises to at least 51. The residual at w then ha
 
 Assume all rows have length at least six. The degree bounds give M' + t plus the sum of row lengths at most 306. At 133 edges this forces t ≤ 4. By §35, t = 4 and all six groups have size four. Each row has length six. The remaining six vertices form a set Z of double labels since exactly twelve mark incidences remain. Each mark occurs twice in Z.
 
-Let x, y and m be the internal degree sums of D, Z and the union P of the private groups. Write q for the number of edges from D to P and h for those from D to Z. Then x ≥ 2, y ≤ 18 by the triangle-free bound on six vertices, q ≥ 24 and x + q + h ≤ 32. The sum of degrees in Q at the 24 vertices of P is at most 192. Twice that sum minus 266 equals m − x − y − 2h. Hence m ≤ 118 + x + y + 2h.
+At 132 edges we can also exclude these same sizes. Assume M' ≥ 264. Let x, y and m be the internal degree sums of D, Z and the union P of the private groups. Write q and h for the numbers of edges from D to P and Z respectively. Then x ≥ 2, y ≤ 18 by the triangle-free bound, q ≥ 24 and x + q + h ≤ 32. Twice the degree sum in Q at P minus M' equals m − x − y − 2h. This gives m ≤ 120 + x + y + 2h.
 
 ### 38   A charge for each double label
 
-Any two groups have at least three edges between them, since otherwise six vertices could be kept independent. For z in Z with label {a,b}, remove its r neighbors in D. The two groups together with the rest of D have independence number at most four, since z could be added. No pair occurs twice in Z, since two copies and one whole group would be independent.
+Any two groups have at least three edges between them, or six vertices could be kept independent. For z in Z with label {a,b}, remove its r neighbors in D. The two groups together with the rest of D have independence number at most four, since z could be added. No pair occurs twice in Z, since two copies and one whole group would be independent.
 
-On 12 − r vertices the degree sum is at least 40 − 10r by page 11. Each removed vertex also meets both groups, restoring at least 4r units in the original degree sum. Let e count edges between these groups, u and v their edges to D, and s the sum of degrees within D at the r removed vertices. Thus 40 + s ≤ 2e + 2u + 2v + x + 6r.
+On 12 − r vertices the degree sum is at least 40 − 10r by page 11. Each removed vertex meets both groups. The removed vertices are independent, so if their degrees inside D sum to s, restoring them adds at least 4r + 2s. Let e count edges between these groups, u and v their edges to D. Thus 40 + 2s ≤ 2e + 2u + 2v + x + 6r.
 
-Write L for the sum of the six values of s. Each group occurs twice, so the terms 2u + 2v sum to 4q. Reserving six units for each of the other nine pairs and using h ≤ 8 − x gives
+Write L for the sum of the six values of s. Each group occurs twice, so the terms 2u + 2v sum to 4q. Reserve six units for each of the nine unused pairs. We obtain
 
-> 294 + L ≤ m + 4q + 6x + 6h ≤ 296 − x.
+> 294 + 2L ≤ m + 4q + 6x + 6h ≤ 266 + 3x + 4h.
 
-Equality forces h = 6 and every s = 0. Both ends of an edge in D then miss Z. Each other vertex in D already meets all six groups and can send at most two edges to Z, a contradiction. The remaining residuals have at most 132 edges, subject to the saturated test of §36.
+Since h ≤ 8 − x, we have x + 2L ≤ 4. Every edge from a nonisolated vertex of D to Z counts at least once in L. Each isolate in D sends at most two edges to Z. If x = 2 we need h ≥ 6 but h ≤ 4 + L ≤ 5. If x = 4, at most one isolate remains and L = 0, giving h ≤ 2 instead of h ≥ 4.
 
 ---
 # Residuals containing the base
@@ -429,11 +429,65 @@ For each mark keep two sets of vertices, required and forbidden. Placing a mark 
 
 We may also split on whether a given vertex carries a specified mark, checking both outcomes. A branch fails if an independent eight-set misses two distinct marks, or if a vertex and all its neighbors miss one mark. The second condition uses coverage away from the root. These arguments allow empty labels and do not require long rows.
 
-### 41   What remains
+### 41   The short saturated rows
 
 All tests now concern graphs without a spanning copy of the base. In the saturated test of §36, six long rows are already covered by the long-row obligation. Otherwise one row has length five. The total s of all lengths is at least 44 by §24 and at most 45. The other five lengths are seven or eight. With p singleton labels, s + p equals 68 plus the sum of the excesses of label sizes over two. Thus p is 23 or 24, every private group has size three or four, and the total excess is at most one.
 
-The remaining tests are these short saturated cases at 118–130 edges and the long rows at 118–132 edges. It would suffice to prove that every inclusion-minimal residual in the latter edge range contains the base. This classification remains open in Lean, so orders 63 and 64 are still conditional.
+Every label is nonempty. A pair {a,b} cannot occur twice. Those two vertices together with all of Pₐ form an independent set seeing just two marks, so Pₐ has size at most three. The same applies to b, contradicting p ≥ 23. Thus all nonsingleton labels are distinct.
+
+---
+# Four short-row patterns
+
+## Counting from the other end of a degree-six edge
+
+### 42   No triple on the short row
+
+Write w for the short mark and B for its row. Every vertex outside B has a neighbor in B by saturation. For each z in B let U(z) consist of those with z as their only neighbor there. Replacing z by U(z) keeps B independent, since all members of U(z) share a neighbor. Hence |U(z)| ≤ 4.
+
+Let d be the sum of the five degrees in Q at B and c the sum of their label sizes. Counting the 29 outside vertices twice gives
+
+> 58 ≤ d + Σ |U(z)| ≤ d + 20,     d + c ≤ 45.
+
+Thus d ≥ 38 and c ≤ 7. If z carried three marks, all other labels on B would be {w} and |U(z)| would be four. Replacing z would give eight independent vertices seeing at most four marks, since the labels on U(z) avoid all three marks of z. This contradicts §35.
+
+### 43   Which pairs can be absent?
+
+Start with all ten pairs of the other five marks. In the table, letters a and b denote distinct marks different from w. Each private group has four members except the group in the last column, which has three. A juxtaposition such as wa denotes a pair. In the last line T is a triple of long marks containing a.
+
+| At w | Triple | Pairs removed from the ten | Small |
+| wa | none | ab | none |
+| wa, wb | none | ab | w |
+| wa | none | none | a |
+| wa | T | both pairs in T containing a | none |
+
+Indeed the pairs at w number five minus its private count. Subtract their number, p and the number of triples from 34 to count retained pairs. Without a triple, a mark on a pair at w must lose a pair or a private vertex to stay within eight. This gives the first three lines.
+
+With a triple all groups are full and two pairs are missing. Each mark in T must lose an internal pair. Otherwise its four private vertices, both pairs through it in T and the triple would form an independent seven seeing just three marks. One pair cannot cover three marks, so both missing pairs lie in T. The mark a must lose a pair, so belongs to T. It must now lose two, as claimed.
+
+---
+# Constraints on long rows
+
+## More exclusions without a census
+
+### 44   Five empty labels
+
+Suppose t = 5 and p = 24. Each full group needs at least six edges to D by §35, while D has internal degree sum at least four. This spends all 40 available incidences. In particular every group meets D in exactly six edges and no double label has a neighbor in D.
+
+If a double {a,b} existed, D together with its two groups would have independence number at most four by §38. On these thirteen vertices the minimum degree must be four, since nine nonneighbors would contain an independent four. The sum of the five degrees at D would be at least 20 but is only 4 + 6 + 6. Thus all five nonsingletons carry at least three marks. This gives s ≥ 39 and M' ≤ 262.
+
+### 45   Six or more empty labels
+
+We claim p + t ≤ 28. If not, p ≤ 18 + f gives f + t ≥ 11, and §35 excludes 12 or more. Therefore every group outside the f full ones has size three. Each such group together with D has independence number at most four. For t = 6, 7, 8 the edge bounds on page 11 require 7, 10, 15 edges respectively in this union.
+
+Write k for the applicable bound and x for the degree sum inside D. Group vertices are independent. Counting edges to each group therefore gives
+
+> 8t ≥ x + f(2t − 4) + (6 − f) max(0, k − x/2).
+
+Substituting f = 11 − t and the lower bounds on x in §35 gives minima 50, 60 and 66 respectively, each too large.
+
+### 46   The open tests
+
+Without a spanning copy of the base we still need to reject the four patterns of §43 at 118–130 edges and the long rows at 118–132 edges. Long rows must obey §§35–38 and 44–45. Also M' + 2s ≥ 312 by restoring the 41 vertices and applying the 162-edge bound. A sufficient alternative would show that every inclusion-minimal residual in this range contains the base. These tests remain open in Lean, so orders 63 and 64 are conditional.
 
 [1] V. Angeltveit, R(3,10) ≤ 41, arXiv 2401.00392.
 [2] B. McKay and K. M. Zhang, The value of the Ramsey number r(3,8), 1992.

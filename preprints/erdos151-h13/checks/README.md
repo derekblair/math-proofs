@@ -1,11 +1,27 @@
 # Independent finite checks
 
-Run the four Python 3 checks with assertions enabled. The first two generate the objects they inspect. The last two read literal data from the mirrored Lean sources. None reads the research dossier. Lean checks its proofs independently.
+Run the five Python 3 checks with assertions enabled. The first three generate the objects they inspect. The last two read literal data from the mirrored Lean sources. None reads the research dossier. Lean checks its proofs independently.
 
 * `python3 -IB mixed_links.py`
 * `python3 -IB wagner.py`
+* `python3 -IB short_rows.py`
 * `python3 -IB frozen_extensions.py`
 * `python3 -IB base_coverage.py`
+
+## Short rows
+
+[Independent enumeration](short_rows.py) · [Lean classification](../../../lean/MathProofs/Erdos151/RamseyFour.lean) · [Paper, §43](../paper.pdf)
+
+For each choice of the short mark w, enumerate every choice of the possible deficient private group, every triple away from w or none, and every set of distinct pairs of the required size. Check the incidence total and the six row lengths. For each mark on a triple, at most six vertices with that mark can have their labels contained in the triple. Compare the resulting set with the four constructions in §43, including the names of the marks.
+
+| Pattern | Inventories for fixed w |
+| --- | ---: |
+| One pair omitted | 20 |
+| Two pairs at w | 10 |
+| All ten long pairs | 5 |
+| One triple | 30 |
+
+Both constructions give the same 65 inventories for each w. The check counts multiplicities of labels before assigning them to vertices. It tests neither the edges of Q nor existence of a valid graph. Lean proves the necessary classification independently.
 
 ## Frozen extensions of the 129-edge base
 
