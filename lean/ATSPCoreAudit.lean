@@ -222,6 +222,16 @@ import MathProofs.ATSPCore
 #check ATSPCore.Typed.recoverCore_spec
 #check ATSPCore.Typed.core_composition
 #check ATSPCore.Typed.eight_type_rates
+#print ATSPCore.special
+#print ATSPCore.specialSum
+#check ATSPCore.special_bound
+#check ATSPCore.special_zero90
+#check ATSPCore.special_two90
+#check ATSPCore.special_eight90
+#check ATSPCore.special_rectangular
+#check ATSPCore.special_rectangular_half
+#print ATSPCore.Profiles
+#check ATSPCore.profiles_card
 
 #print axioms ATSPCore.Stable.sum
 #print axioms ATSPCore.splice_stable
@@ -1371,6 +1381,14 @@ import MathProofs.ATSPCore
 #print axioms ATSPCore.Typed.recoverCore_spec
 #print axioms ATSPCore.Typed.core_composition
 #print axioms ATSPCore.Typed.eight_type_rates
+#print axioms ATSPCore.specialSum_mono
+#print axioms ATSPCore.special_bound
+#print axioms ATSPCore.special_zero90
+#print axioms ATSPCore.special_two90
+#print axioms ATSPCore.special_eight90
+#print axioms ATSPCore.special_rectangular
+#print axioms ATSPCore.special_rectangular_half
+#print axioms ATSPCore.profiles_card
 
 open Lean
 
@@ -1400,7 +1418,7 @@ def auditATSPCore : CoreM Unit := do
           unless used.contains ax do used := ax :: used
         checked := checked + 1
       IO.println s!"{name} {data.constNames.size}"
-  if modules != 160 || checked == 0 then throwError "Unexpected scope {modules} / {checked}"
+  if modules != 161 || checked == 0 then throwError "Unexpected scope {modules} / {checked}"
   for n in generatedPrograms do
     if isNoncomputable env n || (IR.findEnvDecl env n).isNone then
       throwError "{n} has no compiled code"
