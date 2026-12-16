@@ -1,8 +1,8 @@
 # PR #183 verification — strong cliques in C₁₀-free graphs
 
-**PARTIAL.** The all-degree maximum is still missing upper bounds at caps 5 through 10. The current [Lean entry point](lean/MathProofs/C10StrongClique.lean) proves every lower bound, the exact profile for d ≤ 4 and d ≥ 11, and a finite obstruction equivalence at every cap.
+**PARTIAL.** The upper bounds at caps 6 through 9 remain open in Lean. The current [Lean entry point](lean/MathProofs/C10StrongClique.lean) proves every lower bound, the exact profile for d ≤ 5 and d ≥ 10, and a finite obstruction equivalence at every cap.
 
-The Lean sources and manuscript are at `81308aebfda8a79fe1b3b797946dca3ab001f400`. The starting revision was `8cfc0bcc5ea8529897e077429f709fe88ff1f307` on `brian/c10-strong-clique-sharp-large-degree`. The worktree incorporates master through `b587f10d13a2a6b209d7b8a7d5fab533466c6459`, including PR #172. The master catalogue entries and library imports are retained.
+The Lean sources and manuscript are at `15b012408a4c3b3e8258bab0011efdf59d4eaf07`. The starting revision was `2e62dbc92e65cff518683fd452ba04fdc352b215` on `brian/c10-strong-clique-sharp-large-degree`. The worktree incorporates master through `8f73672eb43ffd53f57d53417920a7250333fcf0`, including PRs #172 and #176. The master catalogue entries and library imports are retained.
 
 ## Statement and scope
 
@@ -14,12 +14,19 @@ open C10Profile
 
 example (d : ℕ) : target d ∈ sizes d := attained d
 
-example (d : ℕ) (r : d ≤ 4 ∨ 11 ≤ d) :
+example (d : ℕ) (r : d ≤ 5 ∨ 10 ≤ d) :
     IsGreatest (sizes d) (target d) := exact_verified d r
 
 example : (∀ d, IsGreatest (sizes d) (target d)) ↔
     ∀ d k, remaining d k → ¬ Obstruction d k := profile_iff
 ```
+
+### Newly verified cases
+
+* `exact_five` gives 22. The [five-pair proof](lean/MathProofs/C10StrongClique/Contacts/Five/Main.lean) covers all 238 representatives. The 947 transfers use explicit pair-preserving permutations. The 373 terminal counts include checks for forced contacts and incompatible rows.
+* `Contacts.seven` proves the target bound when the matching number is seven at caps 8, 9 and 10. All three proofs use the same 41 representatives. They check 45, 48 and 46 terminal counts respectively.
+* `Middle.eight` proves the bound of 39 for matching number at most five at cap 8. `Middle.via_cover` and `Middle.cover_ten` rule out 55 edges with matching number at most six at cap 10. The proof uses a degree-sum bound in maximal extensions and a pentagon argument on the cover.
+* `exact_ten` gives 54 and `exact_linear` proves 9d − 36 for all d ≥ 10.
 
 ### Exact remaining obligations
 
@@ -27,14 +34,14 @@ Each entry requires a proof of `¬ C10Profile.Obstruction d k` for every listed 
 
 | Cap d | Proposed maximum | Selected edges to exclude | Matching sizes k | Order bounds |
 | ---: | ---: | ---: | --- | --- |
-| 5 | 22 | 23 | 5 | 28 |
 | 6 | 28 | 29 | 5 | 34 |
 | 7 | 34 | 35 | 5, 6 | 40, 41 |
-| 8 | 39 | 40 | 5, 6, 7 | 45, 46, 47 |
-| 9 | 45 | 46 | 6, 7 | 52, 53 |
-| 10 | 54 | 55 | 6, 7 | 61, 62 |
+| 8 | 39 | 40 | 6 | 46 |
+| 9 | 45 | 46 | 6 | 52 |
 
-These are eleven pairs of parameters, each representing a family of graphs. [Compression](lean/MathProofs/C10StrongClique/Compression.lean) and `cases_left` show that a failure at any cap yields one of these obstructions. The reverse implication follows by using the obstruction itself. In particular the proposed linear formula still needs caps 9 and 10. No bound on host order or extra hypothesis has been inserted into the maximum problem.
+These are five pairs of parameters, each representing a family of graphs. [Compression](lean/MathProofs/C10StrongClique/Compression.lean) and `cases_left` show that a failure at any cap yields one of these obstructions. The reverse implication follows by using the obstruction itself. In particular the proposed linear formula still needs cap 9. No bound on host order or extra hypothesis has been inserted into the maximum problem.
+
+A [paper argument for (6,5)](research/dossiers/c10-strong-clique/LOW-DEGREES.md#an-alternative-proof-for-five-matched-pairs-at-cap-six) avoids the large support enumeration. It remains outside the Lean proof.
 
 The [proof map](lean/docs/c10-strong-clique.md) gives the module breakdown. The [dossier](research/dossiers/c10-strong-clique/) contains additional paper arguments, search code and historical output. Its external replays were not executed or used as proof premises. The Lean certificates prove their own coverage and bounds. All 36 files listed in the dossier’s SHA256SUMS passed checksum verification.
 
@@ -49,7 +56,7 @@ lean -j4 --trust=0 -DwarningAsError=true -R . -o "$out/$module.olean" "$module.l
 for family in MathProofs.C10StrongClique MathProofs.C8StrongClique \
     C10CapFourWitness C10CapFiveWitness C10HairyNineWitness
 do
-    LEAN_NUM_THREADS=1 leanchecker --verbose "$family"
+    LEAN_NUM_THREADS=3 leanchecker --verbose "$family"
 done
 ```
 
@@ -57,18 +64,18 @@ The replay uses Lean’s kernel against the imports of each individual fresh obj
 
 ### Fresh build and replay results
 
-The clean run on 15 December 2026 held the build lock from 16:21:38 to 16:42:22 PST. All five replay commands exited 0. The sets of source modules, successfully built modules, fresh project and dossier objects, audited modules and replayed modules matched exactly, with 142 entries apiece after excluding the three audit probes. Source checksums remained unchanged through replay. The lowest recorded free space before a compilation was 453,088,600,064 bytes.
+The fresh build started at 17:44:41 PST on 15 December 2026. The first batch could not write three cap-eight objects because an output directory was missing. I created the directory and resumed the build under the exclusive lock at 18:06:58 after rechecking the source checksums. The three modules compiled successfully and replay finished at 18:18:44 PST. All five replay commands exited 0. The sets of source modules, successfully built modules, fresh project and dossier objects, audited modules and replayed modules matched exactly, with 218 entries apiece after excluding the three audit probes. Source checksums remained unchanged through replay. The lowest recorded free space before a compilation was 446,187,094,016 bytes.
 
-Lean 4.35.0, commit `eb6cafb7290e8bd5f2937522d8d804f58f02bafc`, accepted the 142 source modules and all three probes with warnings treated as errors. Across these sources the counts of `sorry`, `admit` and `native_decide` were all zero. The two standalone witnesses that needed linter fixes retain their mathematical statements. The only edits to the five JavaScript files remove whitespace from blank lines.
+Lean 4.35.0, commit `eb6cafb7290e8bd5f2937522d8d804f58f02bafc`, accepted the 218 source modules and all three probes with warnings treated as errors. Across these sources the counts of `sorry`, `admit` and `native_decide` were all zero. The standalone witnesses are unchanged from the preceding verification.
 
 | Scope | Modules | Declarations | Theorems | Local axioms | Nonstandard dependencies |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| C10 family, including umbrella | 131 | 4,491 | 2,772 | 0 | 0 |
+| C10 family, including umbrella | 207 | 6,773 | 3,960 | 0 | 0 |
 | Imported C8 project modules | 8 | 643 | 419 | 0 | 0 |
 | Standalone dossier witnesses | 3 | 122 | 87 | 0 | 0 |
-| Sum of module counts | 142 | 5,256 | 3,278 | 0 | 0 |
+| Sum of module counts | 218 | 7,538 | 4,466 | 0 | 0 |
 
-The union of dependencies in each scope is exactly `propext`, `Classical.choice` and `Quot.sound`. Each of the 18 named C10 results below printed exactly those three axioms. The 13 standalone print commands gave subsets of the same three. The totals count module declarations across separate environments, so a witness adapted into the library and its standalone original each contribute to their respective rows.
+The union of dependencies in each scope is exactly `propext`, `Classical.choice` and `Quot.sound`. Each of the 32 named C10 results below printed exactly those three axioms. The 13 standalone print commands gave subsets of the same three. The totals count module declarations across separate environments, so a witness adapted into the library and its standalone original each contribute to their respective rows.
 
 ### Axiom audit
 
@@ -78,7 +85,7 @@ The probe below counts emitted constants of all kinds, including private declara
 import MathProofs.C10StrongClique
 import Lean.Util.CollectAxioms
 def chosen (mod : Lean.Name) : Bool := (`MathProofs.C10StrongClique).isPrefixOf mod
-def expected := 131
+def expected := 207
 open Lean in
 #eval show CoreM Unit from do
   let env ← getEnv
@@ -121,7 +128,21 @@ open Lean in
 #print axioms C10Profile.Ports.cap_five
 #print axioms C10Profile.Ports.cap_six
 #print axioms C10Profile.Ports.cap_seven
+#print axioms C10Profile.Contacts.reach_bound
+#print axioms C10Profile.Contacts.excludes
+#print axioms C10Profile.Contacts.Five.upper
+#print axioms C10Profile.Contacts.seven
+#print axioms C10Profile.Density.closure
+#print axioms C10Profile.Common.five_cover
+#print axioms C10Profile.Middle.eleven
+#print axioms C10Profile.Middle.eight
+#print axioms C10Profile.Middle.fifty_three
+#print axioms C10Profile.Middle.cover_ten
+#print axioms C10Profile.exact_ten
+#print axioms C10Profile.exact_linear
 #print axioms C10Profile.exact_four
+#print axioms C10Profile.exact_five
+#print axioms C10Profile.cases_left
 #print axioms C10Profile.Common.six_cover
 #print axioms C10Profile.exact_tail
 #print axioms C10Profile.exact_verified
@@ -134,4 +155,4 @@ For the shared dependencies, use the same imports, the prefix `MathProofs.C8Stro
 
 ## Paper
 
-The [eight-page PDF](preprints/c10-strong-clique/paper.pdf) is generated from [Markdown](preprints/c10-strong-clique/paper.md). Python 3, pycairo 1.25.1, Cairo 1.18.0 and DejaVu fonts were used. Two separate outputs of [the renderer](preprints/c10-strong-clique/render.py) compared byte-for-byte equal. The checked-in PDF has SHA-256 `699d2fb89bc63deea65236fc83845426ebe25a4598f244feab91a1180f5dc3be`. Page 8 separates the outstanding cases from the proved results.
+The [eleven-page PDF](preprints/c10-strong-clique/paper.pdf) is generated from [Markdown](preprints/c10-strong-clique/paper.md). Python 3, pycairo 1.25.1, Cairo 1.18.0 and DejaVu fonts were used. Two separate outputs of [the renderer](preprints/c10-strong-clique/render.py) compared byte-for-byte equal. The checked-in PDF has SHA-256 `135b7223d701dc40400d632f74ace66aef275860741e83beea8adb7e88a08a0a`. Page 11 separates the outstanding cases from the proved results.
