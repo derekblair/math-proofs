@@ -143,6 +143,26 @@ import MathProofs.PooledExposure
 -- Local degree spread in a smallest directed-triangle counterexample (PR #175).
 import MathProofs.CHLocal.Main
 
+-- Exact counts, jump histograms and resource bounds for labelled posets (PR #176).
+import MathProofs.PolyspacePoset.Main
+import MathProofs.PolyspacePoset.Traffic
+import MathProofs.PolyspacePoset.Expansion
+import MathProofs.PolyspacePoset.Headline
+import MathProofs.PolyspacePoset.Alternatives
+import MathProofs.PolyspacePoset.Chosen
+import MathProofs.PolyspacePoset.BitResults
+import MathProofs.PolyspacePoset.FlatExecution
+import MathProofs.PolyspacePoset.SerialControl
+import MathProofs.PolyspacePoset.PhysicalResult
+import MathProofs.PolyspacePoset.SourceCases
+import MathProofs.PolyspacePoset.DivideRecovery
+import MathProofs.PolyspacePoset.UniformDevice
+import MathProofs.PolyspacePoset.ScaleRecovery
+import MathProofs.PolyspacePoset.SignedBudget
+import MathProofs.PolyspacePoset.FastCounter
+import MathProofs.PolyspacePoset.LeafDevice
+import MathProofs.PolyspacePoset.BranchBound
+
 -- Sharp strong-clique size in C₆-free graphs at degree caps at least five (PR #177).
 import MathProofs.C6Sharp
 
