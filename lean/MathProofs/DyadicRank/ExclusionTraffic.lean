@@ -72,6 +72,15 @@ def exclusionLaid (μ : ℕ → ℕ) (A : ℕ) (d : ℕ) (vs : List (Fin n)) (f 
   exclusionCost μ d vs f + ((exclusionLog d vs f).sum + A * (exclusionLog d vs f).length) +
     (2 * 2^d - 1)
 
+/-- An implemented multiplication stays within the layout charge. -/
+theorem exclusionRun_laid {μ : ℕ → ℕ} (m : Multiplier μ) (A d : ℕ) (vs : List (Fin n))
+    (f : Forest d vs) :
+    (exclusionRun m d vs f).2 + ((exclusionLog d vs f).sum + A * (exclusionLog d vs f).length) +
+      (2 * 2^d - 1) ≤ exclusionLaid μ A d vs f := by
+  have := (exclusionRun_spec m d vs f).2
+  unfold exclusionLaid
+  omega
+
 theorem exclusionLaid_le {μ : ℕ → ℕ} (hμ : Rate μ) (A d : ℕ) (vs : List (Fin n))
     (f : Forest d vs) :
     exclusionLaid μ A d vs f ≤ 3 * d * μ (exclusionWeight d vs f) +

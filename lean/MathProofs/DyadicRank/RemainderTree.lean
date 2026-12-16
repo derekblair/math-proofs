@@ -49,6 +49,20 @@ theorem quasi : Rate (fun N => N * (Nat.clog 2 N + 1)) where
     rw [add_mul]
     exact Nat.add_le_add (Nat.mul_le_mul_left _ (by omega)) (Nat.mul_le_mul_left _ (by omega))
 
+/-- A multiplication routine attaining the charge `M`: on operands below
+`2^N` it returns their product and at most `M N` cells. -/
+structure Multiplier (M : ℕ → ℕ) where
+  run : ℕ → ℕ → ℕ → ℕ × ℕ
+  spec : ∀ N x y, x < 2^N → y < 2^N → (run N x y).1 = x * y ∧ (run N x y).2 ≤ M N
+
+/-- Multiply at the sum of the two bit lengths, the width that `Rate` charges. -/
+def Multiplier.mul {M : ℕ → ℕ} (m : Multiplier M) (a b : ℕ) := m.run (bits a + bits b) a b
+
+theorem Multiplier.mul_spec {M : ℕ → ℕ} (m : Multiplier M) (a b : ℕ) :
+    (m.mul a b).1 = a * b ∧ (m.mul a b).2 ≤ M (bits a + bits b) :=
+  m.spec _ a b ((lt_two_pow a).trans_le (Nat.pow_le_pow_right (by decide) (Nat.le_add_right _ _)))
+    ((lt_two_pow b).trans_le (Nat.pow_le_pow_right (by decide) (Nat.le_add_left _ _)))
+
 inductive ModTree
   | none
   | leaf (q : ℕ)
@@ -187,6 +201,33 @@ theorem cost_le (hM : Rate M) (t : ModTree) (h : ∀ q ∈ t.toList, 0 < q) (y :
   unfold cost
   nlinarith
 
+theorem prod_eq (t : ModTree) : t.prod = t.toList.prod := by
+  induction t with
+  | none => rfl
+  | leaf q => exact (List.prod_singleton).symm
+  | node l r hl hr => rw [prod, toList, List.prod_append, hl, hr]
+
+/-- The node products formed by an implemented multiplication, with its cells. -/
+def prodRun (m : Multiplier M) : ModTree → ℕ × ℕ
+  | none => (1, 0)
+  | leaf q => (q, 0)
+  | node l r =>
+    let a := l.prodRun m
+    let b := r.prodRun m
+    let p := m.mul a.1 b.1
+    (p.1, a.2 + b.2 + p.2)
+
+theorem prodRun_spec (m : Multiplier M) (t : ModTree) :
+    (t.prodRun m).1 = t.prod ∧ (t.prodRun m).2 ≤ t.mulCost M := by
+  induction t with
+  | none => exact ⟨rfl, Nat.zero_le _⟩
+  | leaf q => exact ⟨rfl, Nat.zero_le _⟩
+  | node l r hl hr =>
+    obtain ⟨h₁, h₂⟩ := m.mul_spec l.prod r.prod
+    simp only [prodRun, mulCost, prod]
+    rw [hl.1, hr.1]
+    exact ⟨h₁, by have := hl.2; have := hr.2; omega⟩
+
 end ModTree
 
 /-- Split a list at half its length. -/
@@ -262,5 +303,15 @@ theorem remainders_spec {M : ℕ → ℕ} (hM : Rate M) (l : List ℕ) (h : ∀ 
   have hh := balanced_height l
   refine hc.trans (Nat.add_le_add (hM.mono (by omega)) ?_)
   exact Nat.mul_le_mul (Nat.mul_le_mul_left _ hh) (hM.mono (by omega))
+
+/-- The product tree of `remainders`, formed by an implemented multiplication
+within the charge of `ModTree.mulCost_le`. -/
+theorem products_run {M : ℕ → ℕ} (hM : Rate M) (m : Multiplier M) (l : List ℕ) :
+    ((balanced l).prodRun m).1 = l.prod ∧
+    ((balanced l).prodRun m).2 ≤ Nat.clog 2 l.length * M ((l.map bits).sum + 1) := by
+  obtain ⟨h₁, h₂⟩ := ModTree.prodRun_spec m (balanced l)
+  refine ⟨by rw [h₁, ModTree.prod_eq, balanced_toList], h₂.trans ?_⟩
+  exact (ModTree.mulCost_le hM _).trans
+    (Nat.mul_le_mul (balanced_height l) (hM.mono (balanced_weight_le l)))
 
 end DyadicRank.Batch

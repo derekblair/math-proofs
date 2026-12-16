@@ -65,6 +65,34 @@ theorem exclusionCost_le {μ : ℕ → ℕ} (hμ : Rate μ) (d : ℕ) (vs : List
     exact step hμ d _ _ _ _ _ _ _ _ (bits_product d _ _) (bits_product d _ _)
       (ih (left vs) f.1) (ih (right vs) f.2.1)
 
+/-- The exclusion product formed by an implemented multiplication, with the
+cells of the three products at each split. -/
+def exclusionRun {μ : ℕ → ℕ} (m : Multiplier μ) : (d : ℕ) → (vs : List (Fin n)) → Forest d vs → ℕ × ℕ
+  | 0, _, _ => (1, 0)
+  | d+1, vs, f =>
+    let A := exclusionRun m d (left vs) f.1
+    let B := exclusionRun m d (right vs) f.2.1
+    let P := m.mul A.1 B.1
+    let Q := m.mul (readInt f.2.2.1.divisor).natAbs (readInt f.2.2.2.divisor).natAbs
+    let R := m.mul P.1 Q.1
+    (R.1, A.2 + B.2 + (P.2 + Q.2 + R.2))
+
+theorem exclusionRun_spec {μ : ℕ → ℕ} (m : Multiplier μ) (d : ℕ) (vs : List (Fin n))
+    (f : Forest d vs) :
+    (exclusionRun m d vs f).1 = product d vs f ∧ (exclusionRun m d vs f).2 ≤ exclusionCost μ d vs f := by
+  induction d generalizing vs with
+  | zero => exact ⟨rfl, Nat.zero_le _⟩
+  | succ d ih =>
+    obtain ⟨a₁, a₂⟩ := ih (left vs) f.1
+    obtain ⟨b₁, b₂⟩ := ih (right vs) f.2.1
+    obtain ⟨p₁, p₂⟩ := m.mul_spec (product d (left vs) f.1) (product d (right vs) f.2.1)
+    obtain ⟨q₁, q₂⟩ := m.mul_spec (readInt f.2.2.1.divisor).natAbs (readInt f.2.2.2.divisor).natAbs
+    simp only [exclusionRun, exclusionCost, product]
+    rw [a₁, b₁, p₁, q₁]
+    obtain ⟨r₁, r₂⟩ := m.mul_spec (product d (left vs) f.1 * product d (right vs) f.2.1)
+      ((readInt f.2.2.1.divisor).natAbs * (readInt f.2.2.2.divisor).natAbs)
+    exact ⟨r₁, by omega⟩
+
 theorem divisor_bits {I : Type} [DecidableEq I] (b : Board n I) :
     Batch.bits (readInt b.divisor).natAbs ≤ boardBits b := by
   have hv : (b.divisor : ℕ) < 2^(spanBits n (keys b.ids).card) * 2 := by

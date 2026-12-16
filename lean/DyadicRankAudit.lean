@@ -693,6 +693,81 @@ example : Cache.readInt (Cache.bias 4 15) = 15 := by decide
 #print axioms DyadicRank.Cache.exclusionLaid_le
 #print axioms DyadicRank.Cache.exclusion_laid
 
+/- Modulo `2^16+1` the word `2^16` is `-1`, so its products are negations
+at 36 adder cells. Integers below `2^3` are multiplied by the schoolbook
+routine at level three. -/
+example : Fermat.mulMod 4 (2^16) 12345 = (53192, 36) := by decide
+example : Fermat.mulMod 4 777 (2^16) = (64760, 36) := by decide
+example : Fermat.natMul 3 5 7 = (35, 360) := by decide +kernel
+
+#check DyadicRank.Transform.fft_spec
+#check DyadicRank.Transform.nconv_eq
+#check DyadicRank.Fermat.step_value
+#check DyadicRank.Fermat.mulMod_spec
+#check DyadicRank.Fermat.natMul_spec
+#check DyadicRank.Batch.products_run
+#check DyadicRank.Cache.exclusion_fermat
+#print axioms DyadicRank.Transform.dft_split
+#print axioms DyadicRank.Transform.fft_spec
+#print axioms DyadicRank.Transform.fft_cost
+#print axioms DyadicRank.Transform.sum_pow_eq_zero
+#print axioms DyadicRank.Transform.dft_mul
+#print axioms DyadicRank.Transform.cconv_twist
+#print axioms DyadicRank.Transform.nconv_eq
+#print axioms DyadicRank.Transform.dft_congr
+#print axioms DyadicRank.Transform.nconv_mul
+#print axioms DyadicRank.Transform.nconv_cast
+#print axioms DyadicRank.Transform.lowSum_add_highSum
+#print axioms DyadicRank.Fermat.minus_spec
+#print axioms DyadicRank.Fermat.fermat_le
+#print axioms DyadicRank.Fermat.two_pow_eq
+#print axioms DyadicRank.Fermat.two_pow_mod
+#print axioms DyadicRank.Fermat.fold_spec
+#print axioms DyadicRank.Fermat.shiftLow_spec
+#print axioms DyadicRank.Fermat.shift_spec
+#print axioms DyadicRank.Fermat.butterfly_spec
+#print axioms DyadicRank.Fermat.half_add_inner
+#print axioms DyadicRank.Fermat.pieces_len
+#print axioms DyadicRank.Fermat.wid_eq
+#print axioms DyadicRank.Fermat.tw_pieces
+#print axioms DyadicRank.Fermat.pieces_wid
+#print axioms DyadicRank.Fermat.entry_room
+#print axioms DyadicRank.Fermat.wid_le
+#print axioms DyadicRank.Fermat.place_lt
+#print axioms DyadicRank.Fermat.digits_sum
+#print axioms DyadicRank.Fermat.gather_spec
+#print axioms DyadicRank.Fermat.decode
+#print axioms DyadicRank.Fermat.fermat_fft
+#print axioms DyadicRank.Fermat.root_neg
+#print axioms DyadicRank.Fermat.fwd_spec
+#print axioms DyadicRank.Fermat.pointwise_spec
+#print axioms DyadicRank.Fermat.bwd_spec
+#print axioms DyadicRank.Fermat.split_spec
+#print axioms DyadicRank.Fermat.combine_spec
+#print axioms DyadicRank.Fermat.step_cost
+#print axioms DyadicRank.Fermat.recombine
+#print axioms DyadicRank.Fermat.conv_value
+#print axioms DyadicRank.Fermat.step_value
+#print axioms DyadicRank.Fermat.base_spec
+#print axioms DyadicRank.Fermat.neg_one_of_val
+#print axioms DyadicRank.Fermat.mulAt_spec
+#print axioms DyadicRank.Fermat.over_le
+#print axioms DyadicRank.Fermat.cellsAt_four
+#print axioms DyadicRank.Fermat.cellsAt_le
+#print axioms DyadicRank.Fermat.mulMod_spec
+#print axioms DyadicRank.Fermat.rate_spec
+#print axioms DyadicRank.Fermat.two_pow_clog_lt
+#print axioms DyadicRank.Fermat.natMul_spec
+#print axioms DyadicRank.Fermat.multiplier
+#print axioms DyadicRank.Batch.Multiplier.mul_spec
+#print axioms DyadicRank.Batch.ModTree.prod_eq
+#print axioms DyadicRank.Batch.ModTree.prodRun_spec
+#print axioms DyadicRank.Batch.products_run
+#print axioms DyadicRank.Batch.products_fermat
+#print axioms DyadicRank.Cache.exclusionRun_spec
+#print axioms DyadicRank.Cache.exclusionRun_laid
+#print axioms DyadicRank.Cache.exclusion_fermat
+
 #check DyadicRank.Radix.generate_eq
 #print axioms DyadicRank.Radix.consume_eq
 #print axioms DyadicRank.Radix.certified
@@ -782,7 +857,7 @@ open Lean
           used := used.insert ax
         checked := checked + 1
       IO.println s!"{m} {data.constNames.size}"
-  unless modules == 124 && checked > 0 do
+  unless modules == 129 && checked > 0 do
     throwError "Unexpected scope: {modules} modules with {checked} declarations"
   IO.println s!"MODULES={modules} DECLARATIONS={checked} THEOREMS={theorems}"
   IO.println s!"AXIOMS={used.size} NONSTANDARD=0"

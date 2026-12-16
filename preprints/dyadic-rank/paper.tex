@@ -37,7 +37,9 @@ remove collisions in $K_{2,p}$ by a signed recurrence. A separate support
 inversion checks simple cycles, and corrected sixth, seventh and eighth
 traces count six-, seven- and eight-cycles exactly. We also give an exact signed modular
 reference construction for totals and all role profiles, and separate
-the cost of that construction from the proposed fast bounds.
+the cost of that construction from the proposed fast bounds. A recursive
+transform modulo Fermat numbers multiplies integers with an explicit
+count of adders.
 \end{abstract}
 
 \section{What is counted}
@@ -944,9 +946,9 @@ for the bit length of $x\ge0$, so that $\beta(xy)\le\beta(x)+\beta(y)$.
 A product or remainder whose operands have total length $N$ is charged
 $\mu(N)$. We assume only that $\mu$ is monotone and superadditive,
 $\mu(a)+\mu(b)\le\mu(a+b)$. By \code{Batch.quasi} the charge
-$\mu(N)=N(\lceil\log_2N\rceil+1)$ qualifies. No multiplication or
-division routine with such a charge is formalized here, so $\mu$ is a
-hypothesis on the arithmetic.
+$\mu(N)=N(\lceil\log_2N\rceil+1)$ qualifies. Section 25 implements
+multiplication at a charge of this kind. No division routine is
+formalized, so for remainders $\mu$ is a hypothesis on the arithmetic.
 
 \head{Two trees.} Split a list of $\ell\ge2$ positive moduli after
 $\lfloor\ell/2\rfloor$ entries and recurse. The height is at most
@@ -1003,7 +1005,7 @@ Here $P$ bounds the packed array of Section 16 and the payload of
 Section 19. The determinant lengths are covered by the payload, and
 each leaf of the order tree adds one bit for its empty product.
 
-\head{What remains.} The charge $\mu$ is assumed, not implemented.
+\head{What remains.} For remainders the charge $\mu$ is assumed.
 Section 24 charges the tree layout, the transfer of the table into the
 tree, the memory traffic and the loop control. The thresholds $s$ and
 $L$ and the elimination producing the determinants keep the status of
@@ -1251,7 +1253,76 @@ address bits per access and one control step per node,
 \code{Cache.exclusion\_laid} bounds the product, traffic and control by
 $3H\mu(W)+(4H+1)W+10A\,2^H+2^{H+1}$, where $W=P+2^H$ for $P$ of Section 20.
 
-\head{What remains.} The charge $\mu$ is still assumed. Addresses and
+\head{What remains.} Section 25 forms the products at an implemented
+rate, and the remainders keep the assumed charge $\mu$. Addresses and
 control steps are charges on the schedule, not steps of a machine. The
 thresholds $s,L$ and the elimination of Sections 18 and 19 are unchanged.
+
+\page{Multiplying in Fermat rings}
+
+\head{A transform over any ring.} Let $\zeta$ lie in a commutative ring
+with $\zeta^{2^{m-1}}=-1$. Butterflies $(u,v)\mapsto(u+\zeta^kv,\,
+u-\zeta^kv)$ on the transforms of the even and odd entries give
+$\hat x_k=\sum_{j<2^m}x_j\zeta^{jk}$ for every $k<2^m$
+(\code{Transform.fft\_spec}). At most $c$ per butterfly gives at most
+$m2^{m-1}c$ in all (\code{Transform.fft\_cost}). Let $n=2^m$ and
+$\theta^n=-1$. Weight $a_i$ and $b_i$ by $\theta^i$, transform both at
+$\theta^2$, multiply entrywise and transform back at $\theta^{2(n-1)}$.
+Theorem \code{Transform.nconv\_eq} shows that entry $j$, scaled by an
+inverse of $n\theta^j$, is the negacyclic convolution
+\[
+ c_j=\sum_{i+i'=j}a_ib_{i'}-\sum_{i+i'=j+n}a_ib_{i'} .
+\]
+By \code{Transform.nconv\_mul},
+$(\sum_ia_iT^i)(\sum_ib_iT^i)=\sum_jc_jT^j$ whenever $T^n=-1$.
+
+\head{Words modulo $2^K+1$.} A residue has $K+1$ bits and $2^K=-1$.
+Subtraction uses two adders, $2(K+2)$ full-adder cells. A shift by $2^e$ splits
+the shifted word at bit $K$ and subtracts the high part, in at most
+\mbox{$4(K+2)$} cells (\code{Fermat.shift\_spec}). A butterfly at a power of
+two costs at most $8(K+2)$ cells (\code{Fermat.butterfly\_spec}). As in
+Section 8, wires, shifts and selection are outside the count.
+
+\head{One level.} Let $k\ge4$, $h=\lfloor k/2\rfloor+1$, $L=2^{k-h}$ and
+$K=4L=2^{k-h+2}$. Cut two words below $2^{2^k}$ into $n=2^h$ pieces of
+$L$ bits. Modulo $2^K+1$, $\theta=2^{K/n}$ has $\theta^n=-1$. Shifts
+weight the pieces, and two forward transforms, $n$ products by any
+routine at level $k-h+2$, one inverse transform and one shift per entry
+give the $c_j$. A sum of at most $n$ products below $2^{2L}$ is below
+$2^{K-1}$, so the sign of $c_j$ is read from its top bits. Entries $j$
+with equal residues modulo four occupy disjoint bits at offsets $jL$.
+For the positive and the negative parts, three adders join four words
+and $2^{2^k}=-1$ reduces the sum. One subtraction combines the two
+parts. Theorem \code{Fermat.step\_value}
+gives the product modulo $2^{2^k}+1$. Besides the $n$ inner products a
+level costs at most $(30k+149)2^k$ cells (\code{Fermat.over\_le}).
+
+\head{The recursion.} Below level four, or when the budget of levels is
+spent, the routine of Section 8 uses $4(2^k+2)(2^k+1)$ cells. The word
+$2^{2^k}$ is $-1$, and its products are negations in $2(2^k+2)$ cells.
+Theorem \code{Fermat.mulAt\_spec} proves every residue product. The
+inner level $i=k-h+2$ has $2(i-3)\le k-3$ and $2^h2^i=4\cdot2^k$, so a
+quadratic bound survives each level. For \mbox{$v=k-3\ge1$} and a
+budget of at least $k$ levels, \code{Fermat.cellsAt\_le} bounds the
+cells plus $2^k(30v+100)$ by $600v^22^k$. With $k$ levels, \code{Fermat.mulMod\_spec} gives at most
+$600(k+1)^22^k$ cells for every $k$.
+
+\head{Integers and the rate.} For operands below $2^N$ take
+$k=\lceil\log_2N\rceil+1$. Their product is below $2^{2N}\le2^{2^k}$,
+so the residue is the product. As $2^{\lceil\log_2N\rceil}<2N$, theorem
+\code{Fermat.natMul\_spec} bounds the cells by
+$\mu_F(N)=2400N(\lceil\log_2N\rceil+2)^2$, which is monotone and
+superadditive (\code{Fermat.rate\_spec}). A
+routine with a bound $\mu(N)$ for operands below $2^N$ forms the product
+tree of Section 20 within $\lceil\log_2\ell\rceil\mu(w)$
+(\code{Batch.products\_run}) and the exclusion product within its
+charge (\code{Cache.exclusionRun\_spec}). With the recursion,
+\code{Cache.exclusion\_fermat} bounds the exclusion product with its
+traffic and control by $3H\mu_F(W)+(4H+1)W+10A\,2^H+2^{H+1}$, with $W$
+as in Section 24.
+
+\head{What remains.} No division routine is formalized, so remainders
+keep the assumed charge. The rate $\mu_F$ has one logarithm more than
+\code{Batch.quasi}, and the memory and control of the recursion are not
+charged.
 \end{document}
