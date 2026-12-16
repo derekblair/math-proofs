@@ -1,0 +1,6 @@
+lower 4-support stencils 201
+DONE 51 60 group 4 left 236199 right 40401 raw 9542675799 singleton 3748777640 disjoint 109 coarse 109 actual 643872 rawdis 1178 full 0
+DONE 53 58 group 2 left 459513 right 40401 raw 18564784713 singleton 7818030249 disjoint 528 coarse 528 actual 952990 rawdis 13866 full 0
+DONE 39 58 group 2 left 459513 right 40401 raw 18564784713 singleton 6858413357 disjoint 4593 coarse 4593 actual 9813930 rawdis 496910 full 0
+DONE 39 57 group 2 left 459513 right 40401 raw 18564784713 singleton 10019948771 disjoint 7137 coarse 7137 actual 12125722 rawdis 609611 full 0
+DONE 15 51 group 8 left 118761 right 40401 raw 4798063161 singleton 1751261841 disjoint 4416 coarse 4416 actual 21001868 rawdis 498598 full 0

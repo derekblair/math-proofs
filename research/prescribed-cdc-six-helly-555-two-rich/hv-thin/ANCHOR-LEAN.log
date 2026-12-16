@@ -1,0 +1,4 @@
+'FixedAnchor555.xor_h_v_flags' does not depend on any axioms
+'FixedAnchor555.tau_constant_second' does not depend on any axioms
+'FixedAnchor555.absent_preserves_cut' does not depend on any axioms
+'FixedAnchor555.quartet_anchor_exits' depends on axioms: [propext]

@@ -1,0 +1,16 @@
+active relaxed anchor cases 77
+i 0 coarse 0 literal 0 cut 0 axes 0 relative 0 roots 0
+i 1000 coarse 4578 literal 18092 cut 16326 axes 16326 relative 178 roots 80
+i 2000 coarse 60762 literal 239809 cut 229915 axes 229915 relative 1427 roots 348
+i 3000 coarse 95322 literal 698931 cut 578253 axes 578253 relative 1581 roots 369
+i 4000 coarse 108303 literal 726579 cut 604475 axes 604475 relative 2031 roots 534
+i 5000 coarse 141733 literal 832389 cut 698535 axes 698535 relative 4958 roots 1190
+i 6000 coarse 187223 literal 1176160 cut 999138 axes 999138 relative 5511 roots 1201
+i 7000 coarse 187401 literal 1177287 cut 1000080 axes 1000080 relative 5521 roots 1204
+i 8000 coarse 220708 literal 2109000 cut 1804277 axes 1804277 relative 5916 roots 1215
+i 9000 coarse 220708 literal 2109000 cut 1804277 axes 1804277 relative 5916 roots 1215
+i 10000 coarse 220728 literal 2109034 cut 1804303 axes 1804303 relative 5942 roots 1218
+i 11000 coarse 220728 literal 2109034 cut 1804303 axes 1804303 relative 5942 roots 1218
+i 12000 coarse 220728 literal 2109034 cut 1804303 axes 1804303 relative 5942 roots 1218
+i 13000 coarse 220728 literal 2109034 cut 1804303 axes 1804303 relative 5942 roots 1218
+DONE coarse 220728 literal 2109034 cut 1804303 axes 1804303 relative 5942 roots 1218

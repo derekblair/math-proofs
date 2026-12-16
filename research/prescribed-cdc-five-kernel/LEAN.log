@@ -1,0 +1,2 @@
+'FiveMarkKernel.opposite_ends_become_equal' depends on axioms: [propext]
+'FiveMarkKernel.two_toggles_span' depends on axioms: [propext]

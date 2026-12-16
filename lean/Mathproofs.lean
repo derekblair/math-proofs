@@ -186,3 +186,6 @@ import MathProofs.C14Sharp
 
 -- Conditional K₄-free clique-transversal bound at H = 13 (PR #179).
 import MathProofs.Erdos151.Main
+
+-- Five prescribed circuits with spanning-tree complement (PR #186).
+import MathProofs.PrescribedCDC

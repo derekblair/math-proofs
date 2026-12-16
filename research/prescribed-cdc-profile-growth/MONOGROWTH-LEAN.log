@@ -1,0 +1,5 @@
+'MonoGrowth.unchanged_graft' depends on axioms: [propext, Quot.sound]
+'MonoGrowth.forces_translations' depends on axioms: [propext, Quot.sound]
+'MonoGrowth.cut_run_saturates' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MonoGrowth.graft_conjugation' depends on axioms: [propext, Quot.sound]
+'MonoGrowth.all_pair_translations' depends on axioms: [propext, Quot.sound]

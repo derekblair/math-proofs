@@ -1,0 +1,2 @@
+'FiveCorridor.all_except_consecutive' depends on axioms: [propext]
+'FiveCorridor.numeric_kernel' does not depend on any axioms

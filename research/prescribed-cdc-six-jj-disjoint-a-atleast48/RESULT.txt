@@ -1,0 +1,1 @@
+cardinality >= 48, reps 4203, empty 183, exact ACD 144226841, full 144162111, >240 51178, strict 13552, unresolved 0
