@@ -1,0 +1,247 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage{hyperref}
+\hypersetup{hidelinks,pdftitle={Five prescribed circuits with a spanning-tree complement}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newcommand{\F}{\mathbf F_2}
+\newcommand{\K}{\F^2}
+\newcommand{\code}[1]{{\small\ttfamily\detokenize{#1}}}
+\setlength{\emergencystretch}{2em}
+\setlength{\parindent}{1.1em}
+\linespread{1.04}
+\raggedbottom
+\begin{document}
+\begin{center}
+{\LARGE\bfseries Five prescribed circuits with a\\[3pt] spanning-tree complement\par}
+\medskip
+{\small Computational proof and Lean reduction \quad 15 December 2026}
+\end{center}
+
+\begin{abstract}
+An edge of a trivalent tree exposes two sets of attainable boundary values.
+For five marks each set lies in a grid of 256 points. We give a finite
+criterion for these sets to intersect under a cut hypothesis, and use
+it to construct a prescribed double cover. A separate program checks
+53,305 representatives. The Lean proof covers arbitrary tree depths and
+is conditional on the remaining finite pair checks.
+\end{abstract}
+
+\section{The prescribed layer}
+A layer is an even subgraph. A five-cycle double cover is a list of five
+layers in which every edge occurs exactly twice. The prescribed layer can
+have several connected components. We consider the five-circuit case of
+the question in \cite[Problem 5.1]{hoz}.
+
+\begin{theorem}[Computational claim]\label{main}
+Let $G$ be a finite cyclically four-edge-connected cubic simple graph.
+Let $S$ be the union of five vertex-disjoint circuits, and suppose
+$T=G-E(S)$ is a spanning tree. Then $G/E(S)$ admits a nowhere-zero
+$\K$-flow. Furthermore $G$ has a five-cycle double cover with $S$ as
+one layer.
+\end{theorem}
+
+Contraction identifies vertices of each circuit and retains the identity
+of every tree edge. A flow assigns a nonzero value to each surviving
+edge, with zero sum at each vertex of the contraction. Orientation is
+immaterial in characteristic two. The leaves of $T$ are precisely the
+vertices of $S$, since their two circuit edges were removed. Every
+other vertex has degree three in $T$. Mark the leaves by their circuit
+indices $0,\ldots,4$. The flow equations at contracted vertices require
+the sum of leaf values at each mark to vanish.
+
+\paragraph{From a flow to the five layers.}
+Extend the tree values over each circuit by successive partial sums
+of its incident tree values. The zero sum at its mark closes the
+recursion. The two bit coordinates $a,b$ of the extension are even,
+and their common zeros occur only on $S$. Write $c$ for the indicator
+of $S$. For each common zero take its fundamental circuit with respect
+to $T$. Let $s$ be the sum of those circuits modulo two and put $j=c+s$.
+The five even indicators are
+\[
+                 a+j,\quad b+j,\quad a+b+j,\quad s,\quad c .
+\]
+Off $S$, the first three give weight two if $s=0$ and one if $s=1$.
+On $S$, $s$ indicates exactly the common zeros. There the first three
+give weight zero on those zeros and one elsewhere. The weight is always
+two, proving the lifting step of \cite[Theorem 3.1]{hoz} directly.
+
+\newpage
+\section{Two computations on the same tree}
+Split a tree edge by a virtual vertex. Each half has a stem incident to
+that vertex and is either a leaf or a fork of two such halves. We keep
+two pieces of information about a half. The first gives the possible
+fluxes. The second bounds the cut costs that constrain its partner.
+
+\subsection*{The grid of fluxes}
+Write $A=(0,1)$, $B=(1,0)$ and $C=(1,1)$. Normalize the stem to $A$.
+An invertible linear change of palette can send any nonzero value to
+$A$. At an internal vertex the three incident values must be $A,B,C$
+in some order. Thus every half has a coloring. The five mark sums of
+leaf values add to $A$, by cancellation of all internal incidences.
+The first four sums determine the last one. Write their two coordinates
+as $u,v\in\F^4$ and put
+\[
+          P=\F^4\times\F^4,\qquad |P|=256 .
+\]
+The profile $X\subseteq P$ is the set of all attainable pairs.
+A leaf contributes $A$ at its own mark and zero at the others.
+The two profiles at a split intersect exactly when a normalized flow
+exists. Indeed equality of the four free sums forces equality of the
+fifth, and equal values cancel across the split.
+
+For child points $(u,v),(p,q)$ define
+\[
+    z=(v+p+q,u+q),\qquad \tau(r,t)=(r,t+r).
+\]
+The fork $X*Y$ consists of $z$ and $\tau z$ for all pairs of child
+points. To see this, send the first stem to $B$ by swapping coordinates
+and the second to $C$ by sending $(p,q)$ to $(p+q,q)$. Add at each
+mark. Applying $\tau$ exchanges $B,C$ and fixes $A$, giving the other
+orientation. Inverting these maps recovers all colorings. In particular,
+\[
+            |X*Y|\le 2|X||Y|.
+\]
+Each summand map in $z$ is bijective. When $|X|+|Y|>256$, the images
+meet after any translation of one of them, so $X*Y=P$. In this case
+$X$ and $Y$ also meet directly.
+
+\subsection*{Cuts forced by the five marks}
+For a subset $m$ of marks force the corresponding leaves to side one
+and the rest to side zero. Let $d(m)$ be the minimum number of crossing
+edges of a half, stem included, with virtual vertex on side zero, clipped
+at four. Side one costs $d(\bar m)$ by complementation. A leaf with
+mark $i$ costs $[i\in m]$. Choosing the side of a fork gives
+\[
+   (d\star e)(m)=\min\{4,\ d(m)+e(m),\
+                           1+d(\bar m)+e(\bar m)\}.
+\]
+This increasing recurrence allows upper bounds in place of exact costs.
+Call a split robust when $d(m)+e(m)\ge4$ for every nonempty proper $m$.
+Both choices of virtual side occur among complementary masks. Subdividing
+the split edge preserves minimum cut size. In $G$ no circuit edge crosses
+these cuts, and each shore contains a circuit. Cyclic connectivity
+therefore gives robustness at every split.
+
+\newpage
+\section{What the register must establish}
+Call a profile \emph{rich} if it contains a full row or column of the
+grid. Call all other profiles \emph{thin}. A rich fork with two thin
+children is a \emph{birth}. A register entry is a pair $(X,d)$ consisting
+of a profile and 32 cut bounds. Include all simultaneous permutations
+of the five marks, restoring the fifth flux before permuting and then
+forgetting it again. A bound transforms by pulling back the mask.
+The action respects forks and preserves richness, since the two bit
+coordinates transform separately by bijections.
+
+Say that $(X,d)$ is represented if an entry has the same $X$ and
+bounds at least $d$ at all masks. Require the following conditions.
+\begin{enumerate}
+\item Each marked leaf is represented.
+\item For entries $(X,d),(Y,e)$ with both profiles thin, either
+$X*Y=P$ or $(X*Y,d\star e)$ is represented.
+\item If $X\cap Y=\varnothing$ and $d(m)+e(m)\ge4$ at every nontrivial
+mask, one profile is thin of size at most eight and the other is
+rich of size at least 248.
+\end{enumerate}
+
+The numerical gap in condition 3 can be recognized before testing a
+pair. A rich profile contains at least 16 points. A thin one misses a
+point in each column and has at most $256-16=240$ points. Thus sizes
+at most 8 and at least 248 already force the two required types. Such
+a pair also has a rich operand, making condition 2 automatic.
+
+\begin{lemma}\label{reduction}
+These conditions imply Theorem~\ref{main} for trees of any size.
+\end{lemma}
+\begin{proof}
+Suppose a robust tree has no flow. Changing the split preserves this
+obstruction. No directed half is full, since its partner is nonempty.
+Richness passes to a fork with either child rich. Indeed a whole row
+or column, paired with a fixed opposite point, gives a whole column
+or row when that child is placed first. Two rich children give all
+of $P$. For two rows or two columns this follows by varying the two
+free coordinates in $z$. With one row and one column, place the row
+first and vary $u,q$ independently. The fork is symmetric because
+the two children can exchange places in a coloring.
+
+Every thin half has only thin descendants. Induction using the first
+two conditions and monotonicity of the cut recurrence represents all
+thin halves and all births. If both sides were thin, the third condition
+would fail. Descend from a rich half through rich children to a birth.
+Its opposite cannot have a rich child, since rotating the split at that
+child's parent would combine two rich halves into a full profile.
+The opposite is therefore thin or a birth. Two births would violate
+the third condition, leaving three thin arms $X,Y,Z$ at one vertex.
+
+Each pair of arms forms a thin half or a birth. Apply the third
+condition at each of the three incident edges. Each single arm has
+size at most eight and each fork has size at least 248. But
+$|X*Y|\le 2\cdot8^2=128$. This contradiction supplies the flow,
+and the construction in Section~1 gives the cover.
+\end{proof}
+
+\newpage
+\section{The finite calculation and its status}
+Only the left entry needs a fixed labelling. Apply the inverse of its
+permutation to both entries, test the relative order on the right,
+and transport the result back. Permutations preserving a profile also
+preserve its recorded bounds, as checked in the replay. Duplicate
+images can therefore be counted once. The calculation retains all
+profiles encountered in thin joins, except the full grid. In particular
+it needs no separate result for four marks.
+
+\paragraph{Construction.}
+Start with the leaf marked 4. Process thin operands in increasing order
+of the larger cardinality. Each nonempty factor embeds in the product
+by fixing a point of the other. A new product thus has at least the
+current cardinality. Store one entry per orbit, transporting its cut vector to
+the stored labelling, and take coordinatewise maxima over contributions
+and stabilizers. Repeat dependencies within one cardinality until no
+bound increases. Rich products need no further expansion. This search
+provides candidate data. The verification below uses only those data.
+
+\paragraph{Replay.}
+A separate C++20 reader expands all label orders and checks the seed,
+the transported bounds and all three conditions. It uses the size
+shortcut of Section~2, and tests both operand orders. For a non-full
+thin join it looks up the exact set and compares every cut bound.
+For disjoint profiles it inspects the 30 nontrivial masks. The counts
+refer to a representative on the left and a distinct labelled image
+on the right.
+\begin{center}
+\begin{tabular}{@{}lr@{}}
+\toprule
+Stored representatives (thin among them) & 53,305 (4,039)\\
+Distinct labelled images & 5,391,401\\
+Ordered pairs before the size shortcut & 287,388,630,305\\
+Ordered pairs inspected & 24,277,470,756\\
+Thin pairs inspected & 1,349,502,915\\
+Non-full joins requiring a bound comparison & 166,016,410\\
+Disjoint pairs & 996,120,245\\
+Disjoint pairs passing the cut filter & 27\\
+Failures of the size gap among those 27 & 0\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{Formal boundary.}
+Lean proves Lemma~\ref{reduction}, the symmetry and size reductions,
+and all relative orders of a pair of leaves using the first two entries.
+The file \code{rows.txt} supplies numeric data. The remaining proposition,
+\code{Register.accepted = true} in \code{MarkedTreeCut.FivePalette},
+checks the other pairs outside the two size shortcuts. The external replay
+supports this proposition. Its result is not a Lean proof.
+The theorem \code{PrescribedCDC.of_register} takes that equality as an
+explicit hypothesis. No claim is made here for six prescribed circuits.
+
+\begin{thebibliography}{1}
+\bibitem{hoz} A. Hoffmann-Ostenhof, C.-Q. Zhang and Z. Zhang.
+\emph{Cycle double covers and non-separating cycles}.
+European Journal of Combinatorics (2019).
+\href{https://doi.org/10.1016/j.ejc.2019.06.006}{doi:10.1016/j.ejc.2019.06.006}.
+\end{thebibliography}
+\end{document}

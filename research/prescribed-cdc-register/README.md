@@ -1,0 +1,41 @@
+# A five-mark register with all pair periods retained
+
+[Paper](../../preprints/prescribed-cdc/paper.pdf) · [Lean reduction](../../lean/MathProofs/PrescribedCDC/Register.lean) · [Data](../../lean/MathProofs/PrescribedCDC/rows.txt) · [Receipt](../../VERIFY-186.md)
+
+**[COMPUTED]** The programs here are separate C++20 implementations of discovery and verification. They share no source files or in-memory state. A successful replay is evidence for the remaining finite proposition. No program result enters Lean as a proof.
+
+## Format
+
+The first line represents the singleton leaf marked 4. Each subsequent line represents one orbit of a profile under the permutations of the five marks. Each line has four unsigned decimal words and one string of 32 digits, separated by single spaces.
+
+* Point `(u,v)` occupies bit `16*u+v`, starting at the low bit of the first word. Nibble bit `i` is mark `i` for `0 ≤ i < 4`. The hidden mark completes the two parities to 0 and 1. Recover it before moving any mark.
+* Mask bit `i` assigns mark `i` to side one. Digit `m` in left-to-right, zero-based order is the clipped upper bound for that mask with a side-zero virtual parent.
+* With child points `(u,v)` and `(p,q)`, use XOR for all additions. Include `(r,t)=(v+p+q,u+q)` and `(r,t+r)`. Bound `m` by the minimum of 4, the sum of the input bounds at `m`, and one plus the corresponding sum at `31-m`.
+
+## Reproduction
+
+Run from the repository root with an existing C++20 compiler. The example writes new outputs to a temporary directory and compares against the committed register. The last command also works independently of the generator.
+
+```sh
+work=$(mktemp -d)
+src=research/prescribed-cdc-register
+rows=lean/MathProofs/PrescribedCDC/rows.txt
+g++ -std=c++20 -O3 -march=native "$src/enumerate.cpp" -o "$work/enumerate"
+g++ -std=c++20 -O3 -march=native "$src/replay.cpp" -o "$work/replay"
+"$work/enumerate" > "$work/rows.txt"
+cmp "$work/rows.txt" "$rows"
+"$work/replay" < "$rows"
+```
+
+`enumerate.cpp` takes one relative orientation at a time, fixing a representative on the left. It limits the search to unordered pairs of thin orbits, retains the exact profile on each non-full join and propagates cap increases to a fixed point at each mass. It also closes the bounds under every permutation fixing a profile. No four-mark solver or period exclusion is used.
+
+`replay.cpp` starts from the final bytes. It checks the seed, expands the 120 permutations of each representative, checks that richness and duplicate-image bounds agree, and verifies all five leaves. It then visits every representative against all distinct right images with total size at most 256, including both operand orders. For a non-full thin join, the corresponding image must exist and dominate all 32 bounds. A disjoint pair must fail a cut test or have the exceptional types and sizes. Duplicate images are identified by equality of all four words. Hashes only locate candidate matches.
+
+The expected final counts are
+
+```text
+representatives 53305 images 5391401 leaves 5
+thin 4039 pairs 287388630305 inspected 24277470756 steps 1349502915 covered 166016410 disjoint 996120245 gaps 27
+```
+
+`steps` counts thin pairs after the total-size shortcut. `covered` counts those whose join is non-full. The 27 exceptional pairs are ordered, with duplicate right images removed. The [original argument](../prescribed-cdc-robust-five/PROOF.md) uses a different pruning rule and a different register.
