@@ -1,0 +1,4 @@
+fixture 5 2 (1, 2) 43 n 1075 g 4 ball radius 1 irregular roots 12
+fixture 5 3 (1, -1, 2) 43 n 5375 g 4 ball radius 1 irregular roots 20
+fixture 5 0 (0, 1) 31 n 3875 g 5 ball radius 1 irregular roots 10
+PASS three exact connected degree-preserving switches, no new short cycles, full girth profiles and uniform rooted balls

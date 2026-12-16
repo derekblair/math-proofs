@@ -1,0 +1,229 @@
+% Plain pdfTeX. Run pdftex -no-shell-escape -halt-on-error paper.tex
+\input glyphtounicode
+\pdfgentounicode=1
+\pdfinfoomitdate=1
+\pdftrailerid{}
+\pdfsuppressptexinfo=15
+\pdfinfo{/Title (Local degree spread in a smallest directed-triangle counterexample)
+ /Author (Math Proofs project) /Subject (Extremal graph theory)}
+\pdfpagewidth=210mm \pdfpageheight=297mm
+\hsize=430pt \vsize=680pt \hoffset=11.5pt \voffset=4pt
+\parindent=14pt \parskip=2pt \baselineskip=13.6pt
+\abovedisplayskip=7pt plus2pt minus2pt \belowdisplayskip=\abovedisplayskip
+\abovedisplayshortskip=4pt \belowdisplayshortskip=5pt
+\tolerance=1450 \emergencystretch=12pt
+\widowpenalty=10000 \clubpenalty=10000
+\font\titlefont=cmbx12 at 19pt
+\font\headfont=cmbx12 at 14pt
+\font\labelfont=cmssbx10 at 9pt
+\font\smallfont=cmss10 at 9pt
+\font\mono=cmtt10 at 9pt
+\def\accenton{\pdfcolorstack 0 push {0.02 0.31 0.36 rg 0.02 0.31 0.36 RG}}
+\def\accentoff{\pdfcolorstack 0 pop}
+\def\label#1{{\accenton\labelfont #1\accentoff}}
+\def\heading#1#2{\par\noindent{\accenton\headfont #1\quad #2\accentoff}\par
+  \nobreak\vskip7pt\noindent\ignorespaces}
+\def\topic#1{\par\vskip7pt\noindent{\bf #1.}\enspace\ignorespaces}
+\def\claim#1#2{\par\vskip8pt\noindent{\accenton\bf #1\accentoff}\enspace
+  {\it #2.}\enspace\ignorespaces}
+\def\barline{\accenton\hrule height.55pt\accentoff}
+\def\next{\par\vfill\eject}
+\def\proofmap#1{\par\vfill\barline\vskip6pt
+  \noindent\label{LEAN}\quad{\mono #1}\par}
+\def\out#1{N^+(#1)}
+\def\ar{\rightarrow}
+\headline={\ifnum\pageno>1 \label{GRAPH THEORY}\hfil
+  {\smallfont Directed triangles \quad Local degree spread}\else\hfil\fi}
+\footline={\smallfont Math Proofs project\hfil\label{\folio}}
+\noindent\label{GRAPH THEORY}\hfill{\smallfont Math Proofs project \quad 15 December 2026}
+\par\vskip8pt\barline\vskip16pt
+\noindent{\titlefont Local degree spread in a smallest}\par
+\vskip5pt\noindent{\titlefont directed-triangle counterexample}\par
+\vskip11pt
+\noindent The triangle case of the Caccetta--H\"aggkvist conjecture asks whether
+every nonempty finite oriented graph of minimum outdegree at least one third
+of its order contains a directed triangle. Suppose there is a counterexample
+of smallest order. We show that some outneighborhood must have unequal
+internal outdegrees, and bound their total excess over the local minima.
+
+\topic{The statistic}
+Let $D$ be a loopless orientation with $n$ vertices and $M$ arcs.
+Pairs of vertices may be nonadjacent. Write $a_v,b_v$ for outdegree and
+indegree, $\delta=\min_v a_v$, and $P$ for the number of unordered
+three-vertex sets inducing exactly one arc. On an arc $v\ar u$, put
+$$c_{vu}=|\out v\cap\out u|,\qquad
+  m_v=\min_{u\in\out v}c_{vu},\qquad
+  R=\sum_v\sum_{u\in\out v}(c_{vu}-m_v).$$
+Thus $c_{vu}$ is the outdegree of $u$ inside the graph induced by $\out v$.
+Set $m_v=0$ for an empty neighborhood. In a counterexample every
+outneighborhood is nonempty.
+
+\claim{Theorem 1}{Local spread}
+In any counterexample of minimum order among all oriented graphs,
+$$\eqalign{
+3R\ \ge\ B:={}&(3\delta-n+1)M+P+2\sum_v(a_v-\delta)b_v\cr
+              &+\sum_v(b_v-\delta)^2+\delta(M-n\delta).\cr}\eqno(1)$$
+Every term on the right is nonnegative and the first is at least $M>0$.
+In particular, $R>0$. Some $v$ has two outneighbors of different
+outdegrees in the induced graph on $\out v$.
+
+\topic{Where minimality enters}
+The counting identity on page 2 applies to every directed-triangle-free
+orientation. If such a graph satisfies $3\delta\ge n>0$ and violates
+(1), a single induced outneighborhood gives a smaller counterexample.
+Page 3 proves this descent and the sharper floor bound for constant
+outdegree. The existence of any counterexample remains undecided by
+this argument.
+
+\proofmap{CHLocal.Digraph\quad minimum\_spread\quad nonuniform\_internal}
+\next
+\heading{1}{An exact count before descent}
+Assume that $D$ contains no directed triangle. Let $T$ count its
+transitive triples. Each has a unique source, middle vertex and sink.
+For the arc from source to middle, the sink is a common successor.
+Conversely every common successor of the endpoints of an arc yields
+one such triple. It follows that
+$$ T=\sum_{v\ar u} c_{vu}=R+\sum_v a_v m_v. \eqno(2)$$
+
+\topic{Counting from a marked arc}
+Let $A(v,z)$ equal one if $v$ and $z$ are adjacent in either direction,
+and zero otherwise. In particular $A(v,v)=0$. Fix $v\ar u$ and allow
+$z$ to run through all vertices, including the two endpoints. The identity
+$$ A(v,z)+A(u,z)-1+(1-A(v,z))(1-A(u,z))=A(v,z)A(u,z) $$
+accounts for all cases. A vertex adjacent to just one endpoint contributes
+zero on both sides. A vertex adjacent to neither endpoint supplies the
+correction term on the left. The marked arc and this isolated vertex
+determine a single-arc triple uniquely.
+
+For a common neighbor on the right there are three possible orders.
+The fourth orientation $u\ar z\ar v$ would close a directed triangle.
+\medskip
+\centerline{\vbox{\offinterlineskip
+\halign{\strut\quad#\hfil\quad&\quad\hfil#\hfil\quad&\quad\hfil#\hfil\quad\cr
+\label{ROLE OF $z$}&\label{OTHER ARCS}&\label{SOURCE TO SINK}\cr
+\noalign{\vskip3pt\barline\vskip3pt}
+Sink&$v\ar z,\ u\ar z$&$v,u,z$\cr
+Middle&$v\ar z,\ z\ar u$&$v,z,u$\cr
+Source&$z\ar v,\ z\ar u$&$z,v,u$\cr
+\noalign{\vskip3pt\hrule height.3pt}}}}
+\medskip
+\noindent Summing over marked arcs counts each transitive triple three
+times. The first two terms on the left give
+$\sum_v a_v(a_v+b_v)+\sum_v b_v(a_v+b_v)$, since each vertex occurs
+once for each incident arc. This gives the three-vertex identity
+$$3T=\sum_v(a_v+b_v)^2-nM+P. \eqno(3)$$
+
+\topic{Exact remainder}
+Subtract $3\sum_v a_v m_v$ using (2). For a vertex write
+$a=a_v$, $b=b_v$, $m=m_v$ and expand
+$$\eqalign{(a+b)^2-3am={}&a(a-1-3m)+a+2(a-\delta)b\cr
+                            &+(b-\delta)^2+4\delta b-\delta^2.\cr}$$
+Since $\sum_v a_v=\sum_v b_v=M$, the result is
+$$3R=B+\sum_v a_v(a_v-1-3m_v). \eqno(4)$$
+This equality places the entire dependence on the local minima in one
+sum. In particular the sign of each summand can be tested separately.
+
+\proofmap{goodman\quad spread\_eq\quad spread\_identity}
+\next
+\heading{2}{Descent and the outregular refinements}
+Suppose $D$ is a counterexample. Every $\out v$ has at least one
+vertex and omits $v$. Its induced graph is directed-triangle-free, has
+order $a_v<n$ and has minimum outdegree $m_v$. Consequently
+$$3m_v\ge a_v\quad\Longrightarrow\quad
+   D[\out v]\hbox{ is a smaller counterexample}.$$
+If $3R<B$, (4) forces a negative summand. Integrality gives
+$3m_v\ge a_v$ at that vertex, proving the descent test.
+
+\topic{Proof of Theorem 1}
+Minimality rules out every such descent. Thus $3m_v\le a_v-1$
+for all $v$, so (4) gives (1). The degree lower bound gives
+$3\delta-n+1\ge1$ and $M\ge n\delta>0$. The remaining terms are
+nonnegative by $a_v\ge\delta$, $b_v\ge0$ and the square. A positive
+summand of $R$ and a minimizer in the same neighborhood give the two
+different internal degrees.
+
+\claim{Theorem 2}{Constant outdegree}
+Suppose the minimum-order counterexample has $a_v=d$ for every $v$.
+Write $Q=\sum_v(b_v-d)^2$. Then
+$$\eqalign{
+3R&\ge nd(3d-n+1)+P+Q,\cr
+3R&\ge nd\bigl(4d-n-3\lfloor(d-1)/3\rfloor\bigr)+P+Q.\cr}\eqno(5)$$
+If $3$ divides $d$, some outneighborhood contains vertices whose
+internal outdegrees differ by at least two.
+
+\topic{Proof}
+Here $M=nd$ and $\delta=d$. Substitution in (1) gives the first
+bound. With $k=\lfloor(d-1)/3\rfloor$, each $m_v\le k$. Thus the last
+sum in (4) is at least $nd(d-1-3k)$, giving the second bound.
+The gain in the coefficient of $nd$ is precisely the remainder of
+$d-1$ on division by three.
+
+If $3$ divides $d$, then $k=d/3-1$. Since $3d\ge n$, the second
+coefficient is $3d-n+3\ge3$, so $R\ge nd$. If every local range
+were at most one, each neighborhood would contribute at most $d-1$
+to $R$. Indeed, one minimizer contributes zero and each other vertex
+contributes at most one. This would give $R\le n(d-1)<nd$.
+
+\topic{The quantifier on order}
+Both theorems minimize over all counterexamples. Minimizing only
+over those with a regularity property would require that property
+to survive passage to the induced outneighborhood. No such inheritance
+is used here.
+
+\proofmap{descent\_test\quad regular\_spread\quad regular\_floor\quad regular\_gap\_two}
+\next
+\heading{3}{A worked count and independent checks}
+Take the directed five-cycle $0\ar1\ar2\ar3\ar4\ar0$ and add
+$0\ar2$. The only transitive triple is $\{0,1,2\}$. In the
+outneighborhood of $0$ the arc $1\ar2$ gives internal outdegrees
+one and zero. Every other outneighborhood is a singleton.
+\medskip
+\centerline{\vbox{\offinterlineskip
+\halign{\strut\quad#\hfil\quad&\quad\hfil#\hfil\quad&\quad\hfil#\hfil\quad&
+ \quad\hfil#\hfil\quad&\quad\hfil#\hfil\quad&\quad\hfil#\hfil\quad\cr
+Vertex $v$&0&1&2&3&4\cr
+\noalign{\vskip3pt\barline\vskip3pt}
+Outdegree $a_v$&2&1&1&1&1\cr
+Indegree $b_v$&1&1&2&1&1\cr
+Local minimum $m_v$&0&0&0&0&0\cr
+Contribution to $R$&1&0&0&0&0\cr
+\noalign{\vskip3pt\hrule height.3pt}}}}
+\medskip
+\noindent The three single-arc sets are $\{0,1,3\}$, $\{1,2,4\}$
+and $\{1,3,4\}$. With $M=6$, $\delta=1$, the five terms of (1) give
+$$ B=-6+3+2+1+1=1,\qquad 3R=B+2=3.$$
+The extra two come from $v=0$ in (4). The graph has $3\delta<n$.
+It illustrates the equality before the degree threshold is imposed.
+
+\topic{Small orders}
+An independent enumeration assigns each unordered pair one of three
+states, absent or directed in either direction. It discards directed
+triangles and counts $P$ and $T$ by inspecting unordered triples. The
+resulting counts satisfy (2), (3) and (4) in every retained graph.
+The entries below count labeled graphs, including the empty arc set.
+\medskip
+\centerline{\vbox{\offinterlineskip
+\halign{\strut\quad\hfil#\quad&\quad\hfil#\quad&\quad\hfil#\quad&\quad\hfil#\quad\cr
+$n$&Triangle-free&Outregular&$\delta>0$\cr
+\noalign{\vskip3pt\barline\vskip3pt}
+1&1&1&0\cr
+2&3&1&0\cr
+3&25&1&0\cr
+4&549&7&6\cr
+5&30,535&145&774\cr
+\noalign{\vskip3pt\hrule height.3pt\vskip2pt}
+Total&31,113&155&780\cr}}}
+\medskip
+\noindent The finite checks serve as controls. The proof in Lean works
+for arbitrary finite vertex sets and uses no enumeration data.
+
+\topic{Provenance and scope}
+This note develops the local descent argument in Math Proofs,
+PR 175, {\it Local common-successor spread in a minimum counterexample}.
+The three-vertex identity is a form of classical Goodman counting.
+The separate weighted and separator studies in that dossier are
+outside the scope of these theorems. No new unrestricted degree
+threshold or priority claim is made.
+
+\proofmap{MathProofs.CHLocal.Main\quad Graph\quad Count\quad Spread}
+\bye

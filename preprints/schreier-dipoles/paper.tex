@@ -1,0 +1,1038 @@
+% Plain pdfTeX. No external class, figures or bibliography files.
+\pdfoutput=1
+\pdfinfoomitdate=1
+\pdftrailerid{}
+\pdfsuppressptexinfo=15
+\pdfpagewidth=8.5in \pdfpageheight=11in
+\pdfinfo{/Title (Dyadic cycles in Schreier dipoles)
+ /Subject (A finite-index theorem for metabelian group actions)}
+\hsize=6.05in \vsize=8.6in \hoffset=.225in \voffset=.16in
+\font\titlefont=cmbx12 scaled \magstep2
+\font\secfont=cmssbx10 scaled \magstep1
+\font\label=cmssbx10 at 9pt
+\font\meta=cmss10 at 9pt
+\font\code=cmtt9
+\font\small=cmr9
+\baselineskip=13.7pt \parindent=14pt \parskip=3pt
+\abovedisplayskip=7pt plus2pt minus2pt
+\belowdisplayskip=7pt plus2pt minus2pt
+\tolerance=1500 \emergencystretch=1em
+\def\navy{\pdfliteral{0.07 0.19 0.30 rg 0.07 0.19 0.30 RG}}
+\def\green{\pdfliteral{0.00 0.38 0.36 rg 0.00 0.38 0.36 RG}}
+\def\black{\pdfliteral{0 g 0 G}}
+\headline={\ifnum\pageno=1\hfil\else
+  \green\label DISCRETE MATHEMATICS\hfil\meta Schreier dipoles\black\fi}
+\footline={\navy\meta Dyadic cycles\hfil December 2026\qquad
+  \label\folio\black}
+\def\section#1#2{\noindent\green{\label #1}\quad\navy{\secfont #2}\black
+  \par\vskip3pt\hrule height.45pt\vskip9pt}
+\def\head#1{\par\vskip5pt\noindent\navy{\bf #1.}\black\enspace}
+\def\finish#1{\par\vfill\noindent\green\vrule width 2pt\hskip 7pt
+  \vbox{\hsize=5.8in\noindent\meta Formalization\quad\black\code #1}\black\eject}
+\def\Z{{\bf Z}}
+\def\Hq{H\backslash G}
+\def\ker{\mathop{\rm ker}}
+\def\im{\mathop{\rm im}}
+\def\ep{\epsilon}
+\def\row#1#2{\noindent\hbox to 88pt{\small #1\hfil}{\code #2}\par}
+\noindent\green{\label GRAPH THEORY}\quad\meta Group actions and cycle lengths\black\rm
+\vskip15pt
+\noindent\navy{\titlefont Dyadic cycles in Schreier dipoles}\par
+\vskip4pt
+\noindent{\secfont The finite-index theorem for metabelian actions}\black
+\vskip12pt\hrule height .6pt\vskip8pt
+
+\noindent
+Consider a subgroup $H$ of a group $G$ and two marks $x,y\in G$.
+Take two copies of $\Hq$ as the shores of a bipartite graph. Join
+$Hg$ on the left to $Hg$, $Hgx$ and $Hgy$ on the right. Call the graph
+{\it proper} if these three neighbors are distinct at every left vertex.
+Right multiplication is a permutation on the cosets, so a proper graph
+is simple and cubic. A {\it dyadic cycle} is a simple cycle of length
+$2^k$ for some $k\ge 2$.
+
+\head{Main theorem}
+Let $G=\langle x,y\rangle$ have abelian derived subgroup $A=G'$.
+If $[G:H]$ is finite and the graph is proper, it contains a dyadic
+cycle. The group may be infinite and $H$ need not be normal.
+
+The two bounds below are local ingredients. Contractions and lifting
+can increase the length, so the main theorem asserts existence without
+a uniform bound. It concerns the indicated metabelian actions.
+
+\head{Theorem 1}
+Write $\bar x,\bar y$ for the images of the marks in $G/(HA)$. Put
+$$
+ r(i,j)=\max\{|i|,|j|,|i+j|\},\qquad
+ D=\{d\in\Z^2:0<r(d)\le3\}\cup\{\pm(3,1),\pm(2,2)\}.
+$$
+If $A$ is abelian and $\bar x^i\bar y^j\ne1$ on $D$, the graph has
+a $16$- or $32$-cycle. This works for arbitrary $H$ and arbitrary
+index. It suffices to exclude nonzero relations with $|i|+|j|\le6$.
+The proof in Sections 1--3 uses twenty differences up to sign.
+Section 9 sharpens this to fourteen, namely $0<r(i,j)\le3$ with
+$|j|\le2$.
+
+\head{Theorem 2}
+For a proper graph, $A\le H$ implies the existence of a $4$-, $8$- or
+$16$-cycle. More generally, at finite index there is a dyadic cycle if
+$A\le HN$ for a normal $2$-subgroup $N$ of $G$. In particular this
+holds when $A$ itself is a $2$-group.
+
+\head{Proof plan}
+Sections 4--10 reduce the theorem to five families of strips and
+seven finite markings. The fiber over a marked site can be arbitrarily
+large. Appendices A--E use affine coordinates to settle the cases left
+by the local bounds. Appendix F gives a short list of two-row walks
+which avoids a classification by the size of a displacement group.
+The proof, including the finite computations, is formalized in Lean.
+\finish{Main.lean\quad headline\quad dyadic\_of\_metabelian}
+
+\section{01}{Actual cosets and signed flows}
+\noindent
+We prove Theorem 1. Write $p=(i,j)$, $e=(1,0)$ and $f=(0,1)$.
+Choose representatives $q_p=y^jx^i$ in the group, indexed by the
+integer grid. Different sites may represent the same outer coset.
+The fiber used at every site is the abelian group
+$F=A/(H\cap A)$, written additively. For $a\in A$ put
+$$
+ P(p,[a])=Ha q_p,\qquad
+ L_p=[q_p y q_{p+f}^{-1}].
+$$
+The element in brackets lies in $A$ by abelianization. Changing $a$
+by an element of $H\cap A$ does not change $P$. At a fixed $p$ this
+parametrization is injective, since $Ha q_p=Hb q_p$ implies
+$b a^{-1}\in H\cap A$. At different sites $p,q$ a coincidence requires
+$p-q$ to be a marked relation in $G/(HA)$. In particular it is
+impossible when $p-q\in D$.
+
+\head{Transport}
+From a left state $(p,t)$ the three right states, in label order,
+are
+$$
+ (p,t),\qquad(p+e,t),\qquad(p+f,t+L_p).
+$$
+Indeed $q_p x=q_{p+e}$, and the correction on a $y$ move occurs to the
+left of $q_{p+f}$. Reversing a vertical step subtracts the increment
+at its lower site. We use no action of $G$ by conjugation on $F$.
+In particular a vanishing relation among increments need not vanish
+after translating their indices.
+
+\head{Faces}
+Set $C_p=L_{p+e}-L_p$. Start a word $w$ on the left at $(0,0)$
+with fiber value zero. The letters $0,1,2$ designate $1,x,y$.
+Read forward and backward alternately. Record the shore, the site
+and the signed list of vertical increments {\it before} each step.
+Keep the endpoint separately. A row in face variables is checked
+by replacing each $C_p$ with $L_{p+e}-L_p$ and comparing the
+positive and negative lists after moving all terms to one side.
+Equality up to permutation suffices over any abelian group.
+
+\head{Simplicity test}
+If the endpoint is the starting state, inspect every same-shore pair
+among the recorded positions. A nonzero difference of sites in $D$
+is safe. At equal sites we need the difference of the two flows
+to be nonzero. The tests on the next page account for every such
+pair. Thus the emitted vertices are distinct and the last edge
+returns to the first vertex.
+\finish{grid\quad State.walk\quad State.nodup\quad Tape.sound}
+
+\section{02}{Thirteen words}
+\noindent
+A word may be run with a specified initial site $p$ by using
+$L'_s=L_{p+s}$. In the table the indicated shift is applied to the
+actual walk. All thirteen words return to their starting shore and
+integral site. For each pair on the same shore the site difference
+is either zero or in $D$.
+
+\head{Pairs}
+For each direction $u=e,f,f-e$, put $a=C_0$, $b=C_{2u}$.
+The three words in its block have, respectively, the following
+return and possible same-site collision rows, up to signs.
+$$
+\matrix{
+ {\rm return}&{\rm collision\ rows}\cr
+ 0 & a,\ b,\ a-b,\ a+b\cr
+ a-b & a\cr
+ a+b & a\cr}
+$$
+\par\smallskip\begingroup\parskip=0pt\baselineskip=12.4pt
+\row{$e,\ (0,1)$}{10101201210102102012102101020120}
+\row{$e,\ (2,0)$}{0101201210102102}
+\row{$e,\ (3,0)$}{0101012012102012}
+\smallskip
+\row{$f,\ (1,0)$}{20202102120201201021201202010210}
+\row{$f,\ (0,2)$}{0202102120201201}
+\row{$f,\ (0,3)$}{0202021021201021}
+\smallskip
+\row{$f-e,\ (0,0)$}{21212012021210210120210212101201}
+\row{$f-e,\ (-1,2)$}{1212012021210210}
+\row{$f-e,\ (-2,3)$}{1212120120210120}
+\endgroup
+
+\noindent
+If $a,b$ are both nonzero, equality or opposition gives a simple
+$16$-cycle, and all other cases give a simple $32$-cycle. Translating
+this whole argument shows that under the absence of both lengths,
+$$
+ C_p=0\quad\hbox{or}\quad C_{p+2u}=0 \qquad (p\in\Z^2).
+ \eqno(1)
+$$
+
+\head{The remaining words}
+The first three have no same-site collisions. The fourth will be used
+at the origin. We give the return expressions on the next page.
+\par\smallskip\begingroup\parskip=0pt\baselineskip=12.4pt
+\row{A}{1020202102010212}
+\row{B}{2102021010102101}
+\row{C}{2021010102121010}
+\row{D}{10101201010210102021020201012020}
+\endgroup
+
+\noindent
+Every entry can be verified by the step rule in Section 1.
+The formal proof uses exact list permutations and kernel reduction
+of the thirteen tests.
+\finish{Catalogue.lean\quad Short.east\quad Short.north\quad Short.slant}
+
+\section{03}{Forcing a cycle from the support}
+\noindent
+Assume neither length occurs. If every face value is zero,
+word A already gives a simple $16$-cycle. We may therefore shift
+the origin so that $C_{0,0}\ne0$. Write $ij$ for $C_{i,j}$ in
+the next display, with a bar denoting a negative index. The two
+runs of A, starting at $(-1,-1)$ and $(2,-2)$, and the two runs
+of B, starting at $(1,-1)$ and $(0,2)$, have respective returns
+$$
+\eqalign{
+ &\bar2 0 + \bar1\bar1 + \bar1 0 + \bar1 1,\cr
+ &1\bar1 + 2\bar2 + 2\bar1 + 20,\cr
+ &0\bar2 + 0\bar1 + 1\bar2 + 2\bar2,\cr
+ &\bar1 1 + \bar1 2 + 01 + 11.\cr}
+$$
+Each of these four sums is nonzero. By (1) the entries at
+$(-2,0),(2,0),(0,-2),(2,-2)$ vanish.
+
+\head{A forced zero}
+Suppose $C_{1,-1}\ne0$. By (1) the entries at $(-1,1),(1,1)$
+and $(-1,-1)$ vanish. The first sum forces $C_{-1,0}\ne0$,
+so the entries at $(-1,2)$ and $(1,-2)$ vanish. The fourth
+sum now forces $C_{0,1}\ne0$, whence $C_{0,-1}=0$. This
+makes the third sum zero, a contradiction.
+
+\head{Two surviving values}
+We have proved $C_{1,-1}=0$. The second sum gives $b=C_{2,-1}\ne0$,
+so $C_{0,-1}=0$. The third sum gives $a=C_{1,-2}\ne0$.
+Run C from $(3,-2)$. Its return is
+$$
+ C_{0,-1}+C_{1,-2}+C_{1,-1}+C_{2,-2}+C_{2,-1}=a+b,
+$$
+and therefore $a+b\ne0$.
+
+\head{Last step}
+D at the origin has return
+$C_{2,-2}-C_{0,-2}-C_{0,-1}-C_{1,-1}=0$.
+Its possible collision rows, up to sign, are
+$$
+ a+C_{2,-2},\qquad a+C_{2,-2}+b,\qquad C_{2,-2}+b .
+$$
+They are $a,a+b,b$, all nonzero. The resulting simple $32$-cycle
+is the required contradiction. This proof uses neither division by
+two nor any cardinality estimate on the fiber.
+\finish{Short.impossible\quad Grid.short\quad clear\_short\quad unwrapped}
+
+\section{04}{When the action factors through the abelianization}
+\noindent
+Suppose $A\le H$. In this case the outer sites describe the
+actual cosets, with no additional fiber. The kernel of
+$(i,j)\mapsto \bar x^i\bar y^j$ is a lattice of relations $R$
+(possibly of rank less than two). Properness excludes the six
+nonzero vectors of radius one, namely $\pm e,\pm f,\pm(e-f)$.
+
+\head{Shell test}
+Take a nonzero $z\in R$ of smallest radius $r$, where $r=2$ or $3$.
+Up to negating $z$, the following table gives one word for each
+possibility. Each word has endpoint $z$ on the left. For every
+same-shore difference $d$ of its recorded sites, at least one of
+$d,d+z,d-z$ has radius between $1$ and $r-1$. This can be checked
+by starting at zero and alternately adding and subtracting the
+indicated unit vectors, using zero for label $0$. A collision would
+put all three differences in $R$, contradicting minimality.
+$$
+\vcenter{\offinterlineskip\halign{\strut$#$\hfil&\quad\code#\hfil\cr
+ (0,2)&2020\cr (1,-2)&1202\cr (1,1)&2010\cr
+ (2,-2)&1212\cr (2,-1)&1210\cr (2,0)&1010\cr}}
+\qquad\qquad
+\vcenter{\offinterlineskip\halign{\strut$#$\hfil&\quad\code#\hfil\cr
+ (0,3)&21202010\cr (1,-3)&12120102\cr (1,2)&21201010\cr
+ (2,-3)&12020210\cr (2,1)&20201210\cr (3,-3)&12120210\cr
+ (3,-2)&12021010\cr (3,-1)&20121210\cr (3,0)&20121010\cr}}
+$$
+
+\head{No relation of radius at most three}
+Use the word {\code 0101012010201212}. It returns to site zero.
+All distinct same-shore positions have nonzero difference of radius
+at most three. Thus it gives a simple $16$-cycle. The three
+possibilities prove the abelian assertion of Theorem 2, even for
+infinite groups.
+
+\head{What is checked}
+The shell enumeration takes place inside $[-3,3]^2$.
+The cycle proof uses the same vertex and walk definitions as
+Theorem 1. It checks the last edge, where a nonzero relation allows
+the final integral site to differ from the initial one.
+\finish{Flat.simple\quad Flat.shells\quad Flat.bound\quad abelian\_case}
+
+\section{05}{Lifting through a normal 2-subgroup}
+\noindent
+Let $N$ be a normal $2$-subgroup and let $[G:H]$ be finite.
+Project $Hg$ to $HNg$. The fibers are transitive $N$-sets. Indeed
+two representatives over the same coset differ by left multiplication
+by $hn$ with $h\in H,n\in N$, and $ng=g(g^{-1}ng)$.
+Project both shores in this way. Each matching acts bijectively
+between the corresponding fibers.
+
+\head{Period lemma}
+A permutation $T$ normalizing a transitive finite $2$-group $P$ of
+permutations has a point of power-of-two period. Use induction on
+$|P|$. A trivial group acts transitively only on a singleton. Otherwise
+the center $Z$ is nontrivial. Its orbits are permuted by $T$.
+The induced transitive group on those orbits has order at most
+$|P/Z|$. Hence some orbit returns to itself under $T^{2^s}$.
+It is an abelian torsor for $Z$, since a central element fixing one
+point fixes every point by transitivity. In its coordinates the
+return is affine, $U(t)=Lt+a$.
+
+Write the order of $U$ as $2^b m$ with $m$ odd. Multiplication by
+$m$ is invertible on a finite abelian $2$-group. The average of the
+$m$ points $U^{j2^b}(t)$, $0\le j<m$, is fixed by $U^{2^b}$,
+because affine maps preserve this average. Its least positive period
+under $T$ divides $2^{s+b}$, as required.
+
+\head{Laps}
+Read a simple dyadic cycle downstairs with its matching labels. If
+two labels agree at a projected left vertex, use those two distinct
+labels as a closed walk of length two there instead. On the starting
+fiber the word gives a permutation normalizing the image of $N$, by
+normality. That image is a finite transitive $2$-group even if $N$
+is infinite. Choose the point in the lemma and run the word for
+its least return period. Different projected positions are distinct.
+At equal positions on two laps, the prefix bijection would force
+the two starting points of those laps to agree. Thus the lift is
+simple. A projected digon cannot close in one lap since the original
+graph is proper. All resulting lengths are dyadic and at least four.
+
+If $A\le HN$, Section 4 supplies the required projected cycle whenever
+the projected graph is proper. This proves Theorem 2.
+\finish{Transfer.Readout.lean\quad lift\_normal\_two\quad two\_by\_abelian}
+
+\section{06}{Three paths between fibers}
+\noindent
+Call the graph {\it contractible} here if for some subgroup
+$K=\langle a,b\rangle\le G$ we have
+$$
+ R=(H\cap K)\backslash K,\qquad |R|<[G:H],
+$$
+and the following paths exist. Embed two copies of $R$ injectively
+into the vertex set. For each $r$ in the first copy give three
+simple paths to $r,ra,rb$ in the second copy, all of one length
+$2^k$ with $k>0$. All interiors must be disjoint from the embedded
+vertices and from one another, including across distinct starts.
+The two copies need not lie on opposite shores.
+
+\head{Descent}
+If two targets coincide at any start, the corresponding paths give
+a simple cycle of length $2^{k+1}$. Otherwise the graph on the
+copies of $R$ with the three indicated matchings is proper. A simple
+dyadic cycle in it gives one in the original graph by expanding each
+edge, reversing its path when necessary. No edge occurs twice on
+a simple cycle of length at least four. The disjointness assumptions
+ensure simplicity, and the length is multiplied by $2^k$.
+
+\head{Obtaining the paths}
+Suppose $H\le B\le G$ and the shore size is finite. In the graph
+on $B\backslash G$ take three internally disjoint simple paths
+from the left vertex $B$ to a distinct left vertex $Bg$, each of
+length $2^k$, $k>0$. Lift them from the identity by reading matching
+labels, choosing one wherever labels coincide. Let their respective
+group endpoints be $g_0,g_1,g_2$. Put
+$$
+ a=g_1 g_0^{-1},\qquad b=g_2 g_0^{-1},\qquad K=\langle a,b\rangle\le B .
+$$
+Use $Ht$ and $Ht g_0$ for the two images of $(H\cap K)t$.
+They lie over different vertices, so the first image misses $Hg_0$
+on the original left shore and the size decreases strictly. Reading
+the lifted words from $Ht$ gives exactly the required targets.
+A repeated interior vertex would project to the same path and position.
+Canceling the common prefix gives equal starting cosets and hence the
+same element of $R$. Projection also separates interiors from endpoints.
+
+\head{A finite test}
+When $G'\le B$, compare sites by
+$((i-b\lfloor j/d\rfloor)\bmod a,\ j\bmod d)$ for integers
+$a,d>0$ and $0\le b<a$. Whenever equal codes are equivalent to
+equal cosets $By^jx^i$, one can check the three words just by
+recording codes and shores. For each of the 27 triples in the
+formal list this gives a contraction. This is a sufficient test.
+We use no claim that the list exhausts small quotients.
+\finish{compress\quad Projected.paths\_contract\quad Projected.roster\_contracts}
+
+\section{07}{Eliminating the two longer differences}
+\noindent
+Assume $[G:H]$ finite and $G'$ abelian. We first prove that if there is
+no nonzero marked relation of radius at most three, the graph has a
+dyadic cycle or admits a contraction. Write $L$ for the lattice
+of relations in $G/(HG')$.
+
+\head{Two choices of identity}
+Assume there is no dyadic cycle. By Theorem 1 we have
+$(3,1)\in L$ or $(2,2)\in L$. Now use $x^{-1}, yx^{-1}$ as marks.
+Multiplying the right shore of this new graph by $x$ and leaving the
+left shore alone carries edges to the original graph. In the old
+coordinates the new displacement $(i,j)$ is $(-i-j,j)$. This change
+preserves the radius, interchanging $|i|$ and $|i+j|$. Applying
+Theorem 1 again, $(-4,1)\in L$ or $(-4,2)\in L$.
+
+Add one of the first two possibilities to one of the second two.
+The four sums are
+$$
+ (-1,2),\quad(-1,3),\quad(-2,3),\quad(-2,4).
+$$
+Only the last has radius greater than three. Therefore $L$ contains
+both $(2,2)$ and $(-4,2)$, hence also $(6,0)$.
+
+\head{Exact lattice}
+For any $(i,j)$ set
+$$
+ b=\lfloor j/2\rfloor,\qquad
+ a=\lfloor(i-2b+3)/6\rfloor .
+$$
+Subtract $a(6,0)+b(2,2)$. The remainder lies in
+$[-3,2]\times[0,1]$, so its radius is at most three. If the original
+vector belongs to $L$, this remainder must vanish. Conversely, a
+zero remainder suffices. Thus the lattice is exactly the span over
+the integers of $(6,0),(2,2)$.
+
+\head{Three short paths}
+Take $B=HG'$. The test of Section 6 now applies with triple
+$(6,2,2)$. For clarity, the words are
+$$
+ {\code 0101}\qquad{\code 1212}\qquad{\code 2020}.
+$$
+Their left endpoints after four steps have common code $(4,0)$.
+The three interior left codes are $(5,0),(3,1),(0,1)$ respectively.
+The six interior right codes are $(0,0),(5,0)$, then $(1,0),(4,1)$,
+then $(0,1),(4,0)$. This proves the required contraction directly.
+
+\head{Five forms}
+Exchanging $x,y$ and changing the identity as above generate all
+six label permutations. They preserve properness and generation.
+On relations they act by swapping the two coordinates or by
+$(i,j)\mapsto(-i-j,j)$. Thus they permute the three numbers
+$i,j,-i-j$. Up to sign, a nonzero triple of sum zero and radius
+at most three is a permutation of $(0,d,-d)$ for $1\le d\le3$,
+$(-2,1,1)$ or $(-3,1,2)$. These give the five models of
+Section 8.
+\finish{Radius.classify\quad Radius.dichotomy\quad Palette.reduce}
+
+\section{08}{A direct census of the short relations}
+\noindent
+Keep the notation $L$ for the kernel on the integer grid. The last
+paragraph of Section 7 gives one of the following models. Use a
+model $(k,d,w)$ if $(-k,d)\in L$ and $(0,j)\notin L$ for $0<j<d$.
+For $\bar y^2=1$ or $\bar y^3=1$, first use the first row if $\bar y=1$.
+Call the model {\it long} if no $(i,j)\in L$ has
+$1\le i\le w$ and $0\le j<d$.
+$$
+\vcenter{\halign{\hfil$#$&\qquad\hfil$#$&\qquad\hfil$#$&
+  \qquad\hfil#&\qquad\hfil#&\qquad\hfil#\cr
+ k&d&w&\meta Contractions&\meta Long after relabelling&\meta Small\cr
+ \noalign{\smallskip\hrule\smallskip}
+ 0&1&2&0&0&2\cr
+ 2&1&7&3&0&4\cr
+ 3&1&9&2&1&6\cr
+ 0&2&3&0&0&6\cr
+ 0&3&4&8&2&2\cr}}
+$$
+The three counts on each row classify the models with a short return,
+counted with their parameters. In particular the table needs
+only $36$ tests, with possible duplication among models.
+
+\head{First return}
+If the model is not long, choose the smallest such $i=q$ and let
+$t$ be the corresponding $j$. Then $1\le q\le w$, $0\le t<d$.
+For a vector $(i,j)$ put $x=i+kj$. The vector is in $L$ exactly if
+$$
+ f(i,j)=\bigl(x\bmod q,\ (j-t\lfloor x/q\rfloor)\bmod d\bigr)=(0,0).
+$$
+Indeed subtract $\lfloor x/q\rfloor(q,t)$ and reduce the second
+coordinate using $(-k,d)$. For $k\ne0$ we have $d=1$ and $t=0$.
+In either case the displayed remainder belongs to $L$ only at zero
+by the two minimality conditions.
+
+\head{Checking the table}
+Try the six permutations of $(i,j,-i-j)$ in the argument of $f$.
+If $(0,1)$ vanishes and $(1,0),(2,0)$ survive, we are in the long
+first row. Otherwise test a triple $(a,b,d')$ by checking that
+$(a,0),(b,d')$ vanish and no nonzero $(i,j)$ with $|i|<a$, $|j|<d'$
+does. This gives exactly the coset comparison of Section 6 by
+subtracting the representatives of two codes. Use the eight
+contractions
+$$
+ (3,1,1),(3,2,2),(7,1,1),(4,1,2),(3,0,3),(3,1,3),(3,0,4),(3,1,4).
+$$
+The remaining {\it small} triples, including the one-point case, are
+$$
+ (1,0,1),(1,0,2),(2,0,2),(2,1,2),(5,1,1),(2,0,3),(7,2,1).
+$$
+\finish{Strip.split\quad Strip.exact\_of\_check\quad Strip.table\quad Strip.classify}
+
+\section{09}{A sharper bound and two strip cases}
+\noindent
+For these words it suffices to exclude the fourteen differences
+of Theorem 1. All same-shore differences have radius at most three
+and second component of absolute value at most two. Thus Section 1
+still applies. This argument also bypasses the radius-four test.
+Assume neither length occurs. Use the following seven face values,
+starting at the origin along the bottom row.
+$$
+\matrix{e&f&g&\cr a&b&c&d\cr}
+$$
+The three horizontal words of Section 2 still apply, giving at
+least one zero in each of $(a,c),(b,d),(e,g)$. Here are nine more
+words. A star means also run the word one column to the right.
+\par\smallskip\begingroup\parskip=0pt\baselineskip=12.4pt
+\row{A$^*$, $(0,0)$}{1010102101210202}
+\row{B, $(0,1)$}{2010101201020121}
+\row{C, $(0,1)$}{1012102021010102}
+\row{D$^*$, $(0,0)$}{2010201212010101}
+\row{E$^*$, $(0,0)$}{20101021020210102101201212010101}
+\row{F, $(0,0)$}{20101012012021010212101021020101}
+\row{G$^*$, $(0,0)$}{20201012021021012102101012010101}
+\row{H, $(0,0)$}{20101021010202101021012012120101}
+\row{I$^*$, $(0,0)$}{20101021010202102120101212010101}
+\endgroup
+
+\noindent
+Write juxtaposition for addition here. Up to signs, A through D
+give the nonzero sums $abce,befg,cefg,abcf$. For E through I the
+first column must be nonzero if every entry in the second is nonzero.
+These are the return and collision rows computed as in Section 1.
+$$
+\matrix{
+ a&bcf,\ bc,\ f\cr
+ ef-a&bef,\ bcef,\ ef-c,\ c\cr
+ abf&e,\ ce,\ f-c,\ c\cr
+ f&abef,\ ab,\ abf,\ e,\ ef\cr
+ bc&a,\ aef,\ bcef,\ ef\cr}
+$$
+For a direct check, take each of the $3^3\cdot2=54$ choices of
+support. Erase its zero letters in all fourteen tests and identify
+forms up to sign. Initially mark the surviving single letters.
+In each simultaneous round mark each return whose collision rows
+were all marked, including returns with no collision rows. The empty
+sum gets marked in round one for 21 choices and in round two for the
+remaining 33. This is impossible. The formal proof checks the same
+contradiction by reasoning directly with the sums.
+
+\head{Two consequences}
+In the long model $(0,3,4)$, reduce $j$ modulo three after choosing
+the sign to make $i\ge0$. If $i>0$ the width condition excludes the
+relation. If $i=0$ use the order of the second mark. In the long
+model $(3,1,9)$ exchange the marks. A tested vector then gives the
+power $3i+j$ of the original first mark. Its absolute value is at
+most $2|i|+|i+j|\le9$ and it is nonzero since $|j|\le2$.
+Both models therefore have a simple $16$- or $32$-cycle.
+\finish{Ribbon.impossible\quad Strip.fourteen\quad Strip.three\_rows\quad Strip.slope\_three}
+
+\section{10}{Reduction and scope}
+\noindent
+We prove the main theorem. The right action on
+$\Hq$ gives a homomorphism to a finite permutation group by sending
+$g$ to the permutation induced by $g^{-1}$. Its kernel $K$ lies in
+$H$, as one sees at the coset $H$. For a surjection $\pi$ with
+$\ker\pi\le H$, the map
+$$
+ Hg\longmapsto \pi(H)\pi(g)
+$$
+is bijective and intertwines both right moves. It preserves properness
+and transports simple cycles in either direction. Derived groups
+map onto derived groups under a surjection, and the generating
+condition also passes to the image. Thus it suffices to work with
+finite $G$.
+
+\head{One quotient}
+In the finite metabelian group put
+$$
+ N=\{a\in A : a^{2^k}=1\hbox{ for some }k\ge 0\}.
+$$
+This is a subgroup by commutativity of $A$, and normal since the
+condition is invariant under conjugation. The derived subgroup
+of $G/N$ has odd order. Otherwise an element of order two in that
+derived subgroup lifts to $a\in A$ with $a^2\in N$, forcing
+$a\in N$.
+
+\head{Conclusion}
+Project from $H$ to $HN$. Parallel projected labels are handled
+by Section 5. In the proper case we can divide out $N$ without
+changing the projected graph. In the resulting group the derived
+subgroup has odd order. If it lies in the new stabilizer, Section 4
+applies.
+For the odd case argue by strong induction on the shore size. A
+contraction reduces the problem by Section 6, since $K'\le G'$ is
+abelian of odd order. Without a contraction, Section 9 gives a
+cycle unless there is a nonzero relation of radius at most three.
+In that case permute the labels and apply Section 8. Each change
+of identity gives an isomorphic graph with the same group and
+stabilizer. Use descent if a contraction is available in the new
+marking. Section 9 settles the long three-row and slope-three
+cases. Appendices A and B handle the other three long models
+and the markings of orders five and six. Appendix C covers order
+one, D both markings of order four, E order seven and F order two.
+Lift the resulting cycle using Section 5.
+
+The induction hypothesis is used only for strictly smaller shores.
+Thus the argument applies to all finite shore sizes. The proof uses
+no assumption about a particular root of the cycle. The initial
+permutation image and the final lifting step return a simple cycle
+in the original right-coset graph.
+\finish{Projection.lean\quad derived\_odd\quad finite\_image\quad headline}
+
+\section{11}{Affine charts and finite proofs}
+\noindent
+For Appendices C--F let $G$ be finite and $A$ abelian of odd order
+with $A\not\le H$. The fiber $F=A/(A\cap H)$ has odd order. Write
+$P_g([a])=Hag$ for the coordinates of Section 1 with any base $g$.
+If $r d t^{-1}=h z$ with $h\in H$, $z\in A$, then
+$$
+ P_r([a])\,d=P_t([h^{-1}ah]+[z]).
+$$
+The linear part preserves the fiber since $h$ normalizes $A\cap H$.
+Two such parts commute, since the commutator of their representatives
+lies in $A$ and centralizes $A$. This formula applies whenever the two
+outer sites for $rd$ and $t$ agree.
+
+\head{Faces}
+Put $f=x^{-1}yxy^{-1}$ and $z(g)=[gfg^{-1}]$. The word
+{\code 012012} on the left gives translation by $z(g)$ at $P_g$.
+The conjugates of $f$ generate $A$, since killing them makes the
+generators commute. Therefore the $z(g)$ generate $F$ and at least
+one is nonzero. If $g,g'$ agree in the abelianization, their
+conjugations of $f$ agree. Multiplying $g$ on the left by $h\in H$
+carries $z(g)$ by an automorphism. Its vanishing thus depends only
+on the outer site. This uses no action of arbitrary elements of $G$
+by conjugation on $F$.
+
+\head{What the computations prove}
+A row denotes an integer linear combination of translates of the
+offsets in a chart. At a node we assume certain rows vanish.
+A word which then closes either gives the required cycle or forces
+one of a list of further rows to vanish. The check includes the edge
+at each intermediate vertex and every possible pair of equal vertices
+before the final return. Implications between rows come with explicit
+integer combinations. In odd groups we can cancel powers of two.
+
+The Lean proofs compare coefficients by moving negative terms across
+the equality and encoding each resulting list of indices as a sum
+of powers of $2^{20}$. A proved bound on the total multiplicity
+prevents carries. Equality gives equality of multiplicities and
+therefore of sums in every abelian group. The proof files are under
+{\code MathProofs/SchreierDipole}. All leaf tests are internal to Lean.
+
+The calculations use natural-number exponents after a common shift
+to remove negative powers. Such a shift is injective. Each reuse
+of a previous result has a proof of its premises. No decision about
+rank, solvability or a search stopping condition is assumed.
+\finish{Digits.lean\quad Polynomials.lean\quad Double.wind\quad Rail.face\_span}
+\section{A}{The slope-zero strip}
+\noindent
+In the long model $(0,1,2)$ there is a simple cycle of length
+$4,8,16$ or $32$, even with infinite index. Assume properness and
+$G'$ abelian. Here $y\in HA$ and $1,\bar x,\bar x^2$ are distinct.
+Use three levels of vertices $H b x^e$, with $0\le e\le 2$ and
+fiber coordinate $[b]\in F=A/(H\cap A)$ as in Section 1.
+Write $y=a h$ for $a\in A,h\in H$ and put $c_e=x^e y x^{-e}y^{-1}$.
+Then
+$$
+ H b x^e y=H (h^{-1}b c_e a h)x^e.
+$$
+Conjugation by $h^{-1}$ induces an automorphism $T$ of $F$.
+The matchings, in order, preserve the state, increase the level by
+one, or apply $t\mapsto Tt+v_e$ at the current level, where
+$v_e=T([c_e a])$. Omit upward moves from level two and their
+reverses. None of the three affine maps has a fixed point.
+
+\head{A finite proof for arbitrary abelian fibers}
+Start a word at its given level with coordinate zero. A letter 2
+applies the indicated map or its inverse according to the shore.
+The coordinate at each step is an integer linear combination of
+$T^j v_e$. Normalize a claimed equality to zero by shifting all
+exponents so that the minimum is zero and choosing a sign. The shift
+is reversible since $T$ is invertible. The certificate uses only
+$0\le j<8$. These exponents are never reduced modulo eight.
+
+At a node, verify that the word returns to the starting shore and
+level, and that the endpoint row belongs to the integer span of
+the known vanishing rows. Compare each pair of pre-step positions
+on the same shore and level. A coincidence gives another vanishing
+row and all its shifts within the indicated columns. If all pairs
+are distinct we have a simple cycle. Otherwise the new relations
+either imply the premises of an earlier node or force a fixed point.
+
+\head{Fixed points}
+Sum coefficients by level to obtain three columns.
+The projected relations hold in $F/(T-I)F$. If their integer span
+contains the unit vector of level $e$, then $v_e=(T-I)u$ for some $u$.
+Thus $-u$ is fixed at that level, contradicting properness.
+
+\head{Replay}
+The root has no premises. Child indices strictly decrease.
+The certificate checks every relation, including the premises
+of any node reused by a different branch. There are 838 word nodes,
+with respective counts $168,172,423,75$ in increasing order of
+length. Of the 4,930 collision branches, 3,248 give fixed points.
+No division in the fiber is required.
+\finish{Window.lean\quad Collision.lean\quad Branches.lean\quad LineRoot.lean}
+\section{B}{Slope two and the two-row band}
+\noindent
+The same integer argument gives a bound of $32$ in both other
+long models and two small markings. The first two matchings preserve all coordinates or increase
+the level by one, using only edges inside the indicated ranges.
+
+\head{Slope two}
+Use levels $0$ through $4$ on the left and $1$ through $5$ on the
+right, with representatives $H b x^e$. Suppose $\bar y=\bar x^2$
+and the order of $\bar x$ is at least five. Thus levels on the same
+shore are distinct in the outer quotient. Write $y x^{-2}=a h$
+with $a\in A,h\in H$. For $0\le e\le3$ write
+$x^e y x^{-e-2}=c_e a h$ with $c_e\in A$, by abelianization.
+As in Appendix A the third matching sends
+$$
+ (e,t)\longmapsto(e+2,Tt+v_e),\qquad v_e=T([c_e a]).
+$$
+Work modulo $(T-I)F$. If $v_e$ vanishes, the word {\code 2101}
+has a fixed point and gives a simple $4$-cycle. If
+$v_e-v_{e+1}+v_{e+2}$ vanishes for $e=0,1$, start at level
+$e+3$ and use {\code 12021020}. Its left levels relative to $e$
+are $3,2,0,1$ and its right levels are $4,2,1,3$. Its linear
+return is $T^{-1}$ and its offset is zero modulo $(T-I)F$.
+Since $\im(T^{-1}-I)=\im(T-I)$ there is a fixed point, giving
+a simple $8$-cycle. This treats $(2,1,7)$ and the small marking
+$(5,1,1)$, using $x^{-1},yx^{-1}$ as marks in the latter.
+
+\head{Two rows}
+In the long model $(0,2,3)$ take six distinct outer sites with
+representatives $H b y^r x^e$ for $0\le e\le2$, $r=0,1$.
+Write $y^2=a h$. A third-matching move from row zero to one acts
+by $t\mapsto t+u_e$, since $x^e y x^{-e}y^{-1}\in A$.
+From row one to zero it acts by $t\mapsto Tt+v_e$, since
+$y x^e y x^{-e}y^{-2}\in A$. Both moves keep $e$ fixed.
+The word {\code 2020} from row zero has return
+$t\mapsto Tt+T u_e+v_e$. If $u_e+v_e$ vanishes in $F/(T-I)F$,
+this return has a fixed point, giving a simple $4$-cycle.
+This also treats $(2,0,3)$ after exchanging the marks.
+
+\head{Verification}
+Use ten exponent slots per offset for slope two and eight for
+the band. Only wrap moves change exponents in the band.
+In the projected relations test for the combinations just given.
+The verifier checks 171 and 347 words respectively. Of the 881 and
+1,239 branches, respectively 676 and 860 use a fixed-point test.
+\finish{Fixed.lean\quad Embedding.lean\quad Widths.lean\quad Strip.roots}
+
+\section{C}{One outer site}
+\noindent
+The two nonidentity moves on $F$ have the form $Xt+a$ and $Yt+b$.
+Put $D=X-I$, $E=Y-I$ and $R=X-Y$. Then $DF+EF=F$. Indeed modulo
+this sum the generators act by translations. Hence the derived group
+acts trivially on the quotient, whereas it acts transitively on $F$.
+Properness gives $a\notin DF$, $b\notin EF$ and $a-b\notin RF$ by
+solving the respective affine coincidence equations.
+
+\head{Three simultaneous coordinates}
+Use the quotients by $DF,EF,RF$ in that order. Denote by $U$ the
+automorphism induced by $Y,X,Y$ respectively. In each quotient $U-I$
+is onto by the sum just proved, hence bijective. The joint projection
+is onto as well. For example $RE$ maps to zero in the last two
+coordinates and induces $-(U-I)^2$ on the first. Similarly $RD$ and
+$DE$ give independent control of the second and third coordinates.
+Translate each origin to obtain the following actions, with $v$ the
+nonzero image of $a,b,a-b$ respectively.
+$$
+\vcenter{\halign{\hfil$#$&\qquad\hfil$#$&\qquad\hfil$#$\cr
+ {\rm quotient}&x&y\cr
+ \noalign{\smallskip\hrule\smallskip}
+ F/DF&t+v&Ut\cr
+ F/EF&Ut&t+v\cr
+ F/RF&Ut+v&Ut\cr}}
+$$
+\head{Two words}
+Expansion using $XY=YX$ gives identity return on the full fiber
+for both words. The starts below are multiples of the three $v$'s,
+with a minus sign denoting coefficient $-1$.
+\smallskip
+\row{First}{20101201021021210210102102120121}
+\row{Second}{10101201210102102012102101020120}
+$$
+\matrix{
+ {\rm First}&000&00+&0{-}+&+0{-}&+{-}+&{-}{-}0&&\cr
+ {\rm Second}&0+0&0+{-}&0{-}0&0{-}+&+++&+{-}{-}&{-}00&{-}0+\cr}
+$$
+At each start compare the $240$ same-shore pairs. A repeated vertex
+would give three equations $p(U)v=0$, one per coordinate. Cancel
+signs and powers of $2,U,U-I$. Two equations in one coordinate are
+incompatible if an integer polynomial combination gives
+$2^k U^j(U-I)^d$. This would annihilate a nonzero element by an
+injective map. The $1,025$ checked exclusions and $376$ branching
+steps rule out choosing a collision at every start. The proof uses
+the quotient groups themselves, with no field-size restrictions.
+\finish{One.Plane.joint\quad One.coordinates\quad One.Data.solved\quad One.one\_site}
+
+\section{D}{Two markings of order four}
+\noindent
+Here $x^2$ returns to the same outer site. On $P_g$ it acts by
+$t\mapsto Tt+u(g)$ with $T$ independent of $g$. Indeed choose the
+same $h\in H$ representing $x^2$ in the abelianization at each $g$.
+Number the four sites $0,1,2,3$ using $g,gx^{-1},gy,gx^{-1}y$.
+The identity matching stays at each site, and $y$ joins $0$ to $2$
+and $1$ to $3$ without changing the coordinate. The $x$-edges are
+$$
+\matrix{
+ 0\to1&Tt+u(g)&\qquad 1\to0&t\cr
+ 2\to3&Tt+u(g)+z(gx^{-1})&\qquad 3\to2&t+z(g).\cr}
+$$
+These formulas follow by inserting $f$ from Section 11. In particular
+$u(gx)=u(g)$ and $u(gy)=u(g)+z(gx^{-1})+z(g)$.
+
+\head{Opposite faces}
+Assume there is no dyadic cycle. Keeping only the two displayed
+$y$-edges, the $95$ word nodes in {\code RailRoot} give
+$z(gx^{-1})=z(g)$. For the fixed-point leaves, the two forbidden
+rows in the coinvariants are $u(g)$ and
+$u(g)+z(gx^{-1})+z(g)$. Either would give a fixed point of a
+two-step local permutation and hence a square in the graph.
+Now $Tz(g)=z(gx^{-2})=z(g)$, so $T=I$ by generation.
+One more $16$-edge path ({\code Rail.belt}) then forces
+$$
+ u(g)\ne0,\qquad z(g)\in\{0,-u(g)\},\qquad u(gy)=u(g)+2z(g).
+$$
+Choose $g$ with $z(g)\ne0$ and put $u=u(g)$. Thus $u(gy)=-u$.
+
+\head{Klein quotient}
+Exchange $x,y$ and apply the same argument. The exchanged face at
+$gx^{-1}y$ is $-z(g)$. Its invariance under a shift by $y$ gives
+$z(gy)=z(g)$, using invariance under changes in $A$. This would
+give $u=-u$ with $u\ne0$.
+
+\head{Cyclic quotient}
+Choose $c$ so that $P_{gy^2}(0)=P_{gx^{-1}}(c)$. For $c=0,u$
+there is a square. If $z(gy)=u$, the $y$-edge from site $3$ at
+zero ends at site $0$ at $c-u$. Use {\code 0101012101201202}
+from site $0$ at zero. If $z(gy)=0$, that same target is reached
+from site $3$ at $u$, and site $2$ at $-u$ goes to site $1$ at
+$c+u$. This gives a square if $c=-u$ and otherwise the simple word
+{\code 0101021012012021} from site $0$ at $c$.
+\finish{Rail.rigid\quad Rail.klein\quad Rail.cube\quad Rail.cyclic}
+
+\section{E}{Seven sites}
+\noindent
+In the marking $(7,2,1)$ take $P_{gx^i}$ for $0\le i<7$.
+The $x$-move increases the site by one, preserving coordinates
+except at $6$, where it returns to $0$ by $t\mapsto Ut+c$.
+The $y$-move takes $i$ to $i-2$ modulo seven. It acts by
+$Vt+b_i$ for $i\ge2$ and $U^{-1}Vt+b_i$ otherwise. Indeed $U,V$
+are induced by elements of $H$ representing $x^7,yx^2$ in the
+abelianization. They commute. Thus each closed test at coordinate
+zero has a return row in the eight offsets, with coefficients in
+the ring $\Z[U^{\pm1},V^{\pm1}]$.
+
+\head{Seven faces}
+Write $z_i=z(gx^i)$. Here is a direct test for $z_i=0$. Compare
+$y$ from site $i$ at zero with $yx$ from its $x$-predecessor,
+taking the inverse wrap into account at zero. This gives respectively
+$$
+\eqalign{
+ i=0&\quad Ub_0+Vc=Ub_6,\cr
+ i=2&\quad Ub_1+c=b_2,\cr
+ i=1,3,4,5,6&\quad b_{i-1}=b_i.\cr}
+$$
+For example the predecessor at $i=0$ is at $-U^{-1}c$.
+The difference of the two sides of each test, up to a sign and
+a common invertible translate, is the corresponding face row.
+
+\head{Local implications}
+Each of the fourteen outer vertices lies on three hexagons of the
+form {\code 012012}, allowing cyclic shifts of the letters.
+Transport the three face increments to that vertex, preserving the
+orientation of the words. In the absence of a dyadic cycle, either
+two of the three increments vanish or the sum of all three vanishes.
+The fourteen proofs in {\code Star0} through {\code Star6} use the
+word and collision rule of Section 11. For example at left site
+zero the indices are $0,1,3$, and the sum test is
+$Ub_1+Vb_3+Vc=Vb_2+Ub_6$.
+
+\head{The support check}
+The support of $(z_0,\ldots,z_6)$ is nonempty by Section 11.
+Shifting the base by $x$ rotates the support, including across the
+wrap. There are nineteen nonempty possibilities up to rotation.
+The zero faces and local sums give an immediate contradiction in
+eleven cases. The other supports, in index notation, are
+$$
+ 0,\quad01,\quad012,\quad0123456,\quad014,\quad02,\quad024,\quad03.
+$$
+The two {\code Heawood} files finish these by forcing at least one
+indicated nonzero row to vanish. Including the local implications,
+there are $241$ word checks and $404$ applications at proof nodes.
+\finish{Double.build\quad Double.Table.support\quad Double.seven}
+
+\section{F}{The order-two marking}
+\noindent
+The first and second labels agree on the outer quotient.
+At the two sites $P_g,P_{gy}$ the $x$-edges act respectively by
+$$
+ A_0(t)=Tt+a,\qquad A_1(t)=Tt+b.
+$$
+Here $a=u(g)$ and $b=u(gy)$ depend on the chosen base, but $T$ is
+common since $x$ is represented in the abelianization by an element
+of $H$. Keep just the $y$-edges from left site zero to right site
+one. They preserve $t$. The walk {\code 012012} shows $b-a=z(g)$.
+
+\head{Four forbidden classes}
+Assume no dyadic cycle. In $F/(T-I)F$ neither $a$ nor $b$
+vanishes, by properness. Also neither $2a-b$ nor $2b-a$ vanishes.
+For example if $2a-b$ vanished, there would be a $t$ with
+$A_0^2(t)=A_1(t)$, since the equation is
+$$
+ (T-I)Tt+Ta+a-b=0.
+$$
+Travel twice around the first row, from left $t$ through $A_0(t)$
+to left $A_1(t)$, using four edges. Cross to right site one, go
+back one local step using two edges and cross back. This is an
+octagon. Its three first-row left coordinates are distinct by
+fixed-point freeness of both $A_i$. The same check with the
+two-step run on the other row proves the other exclusion.
+
+\head{The key calculation}
+The identity forced by these four tests and the retained edges is
+$$
+ (T-I)(b-a)=0.
+$$
+We give the complete list of walks on the next page. Each local
+run is a signed power of the permutation in that row. Each unit
+of absolute exponent uses two edges, including the intermediate
+vertex. Consecutive runs alternate rows, with a single retained
+bridge between them, including after the last run. The start is
+on the left at site zero. At every node the hypotheses are rows
+in $T^j a,T^j b$ which are known to vanish. Test a closing walk
+under these hypotheses. A collision forces a new row, also valid
+after any common translate. At a leaf the rows either imply the
+displayed identity, or imply a forbidden class by setting $T=I$
+in the coinvariants. We can cancel powers of two in either group.
+
+Applying the identity at every $g$ fixes every $z(g)$ under $T$,
+so $T=I$. This argument is independent of the order of $(T-I)F$.
+\finish{Slit.double\quad Slit.avoid\quad Slit.effect\quad Slit.Rows.trivial}
+
+\section{F.1}{The 31 two-row tests}
+\noindent
+Here is the full list, grouping equal runs. A run $k$ uses
+$A_i^k$ in row $i$. At an intermediate vertex, use the actual
+edge order. For example one positive local step in row zero uses
+{\code 10}, and in row one it uses {\code 01}, since that row is
+entered on the right. A negative unit reverses the two letters.
+The column at right gives $2\sum |k|$ plus the number of bridges.
+$$
+\vcenter{\baselineskip=12pt\halign{$#$\hfil&\quad$#$\hfil&\qquad\hfil$#$\cr
+ {\rm Runs}&{\rm Initial\ coordinates}&{\rm Length}\cr
+ \noalign{\smallskip\hrule\smallskip}
+ (1,2,-1,-1,-1,2,1,-3)&0,-a,a,-b,b&32\cr
+ (3,-1,-2,1,1,1,-2,-1)&0,-a,a&32\cr
+ (2,2,-1,-1)&0&16\cr
+ (2,-1,-2,1)&0&16\cr
+ (-1,6)&0&16\cr
+ (2,-1,-1,2)&0&16\cr
+ (1,-2,-1,2)&0&16\cr
+ (2,1,-2,-1)&0&16\cr
+ (1,2)&0&8\cr
+ (1,-1,1,3)&0&16\cr
+ (-1,-1,2,2)&0&16\cr
+ (1,1,-3,1)&0&16\cr
+ (2,1,1,2)&0&16\cr
+ (1,3,1,-1)&0,-b&16\cr
+ (3,1,-1,1)&0&16\cr
+ (2,1,2,1)&0&16\cr
+ (1,1,2,2)&0&16\cr
+ (1,1,1,3)&0&16\cr
+ (-2,5)&0&16\cr
+ (2,2,1,1)&0&16\cr
+ (1,2,1,2)&0&16\cr
+ (-6,1)&0&16\cr
+ (6,1)&0&16\cr
+ (-2,1,-1,1,1,1,1,-1,1,1)&0&32\cr
+ \noalign{\smallskip\hrule}}}
+$$
+\head{How to read the proof}
+The first line at zero is the root. It returns identically. For
+an example of a conditional return, node zero of {\code SlitRoot}
+has the two vanishing rows
+$$
+ r=(1+T+T^2)a-(1+T)b,\qquad s=(1+T)a-(1+T+T^2)b.
+$$
+The run $(2,2,-1,-1)$ has normalized endpoint
+$(1-T^2-T^3)a-b=s-Tr$. Thus it closes. A collision implying $a=b$
+would give the desired identity at once. A collision implying $a=0$
+would contradict properness. The certificate supplies analogous
+integer witnesses at every branch. In total there are 106 word
+nodes, 2,160 forbidden-class leaves, 308 direct derivations of the
+identity and 34 reuses of previous results.
+\finish{SlitCheck.lean\quad Rail.Deduction.branch\quad Slit.solved}
+
+\section{F.2}{Closing the translation case}
+\noindent
+We have $T=I$, so the retained two-row edges give translations
+by $a=u(g)$ and $b=u(gy)$ with $a,b\ne0$. The following argument
+applies at every base $g$.
+
+\head{A rectangle}
+If $b=2a$ or $-2a$ the words {\code 10102102} and {\code 10102012},
+respectively, give octagons. Otherwise suppose $b\ne\pm a$. Use
+{\code 1010201201012102} from zero. Its row-zero left coordinates
+are the two triples
+$$
+ 0,a,2a\qquad\hbox{and}\qquad 2a+b,a+b,b.
+$$
+For row one on the right the coordinates are $2a,2a+b,b,0$.
+The two other lists are sublists of these. The differences to
+exclude are, up to sign, $a,2a,b,a\pm b,2a\pm b$. They are all
+nonzero. This forces $u(gy)=\pm u(g)$ under our assumption.
+
+\head{Generation}
+We also have $u(gx)=u(g)$ by applying $x$ twice. Right
+multiplication by either generator or its inverse therefore
+preserves the pair $\{u(g),-u(g)\}$. Fix $g$ with $z(g)\ne0$.
+Then $u(gy)=-a$ and every $u(r)$ is $a$ or $-a$. All the
+$z(r)=u(ry)-u(r)$ lie in the subgroup generated by $a$. By
+Section 11 this subgroup is $F$.
+
+\head{The other bridge}
+At $P_g$ the action of $y^2$ has the form $Vt+c$. Comparing
+the $x$-move at $P_{gy^2}$ and $P_g$ gives $V u(gy^2)=a$.
+Thus $V$ is $I$ or $-I$ on the generating element and hence on
+the whole group. For $V=-I$, choose $2t=c$. The return fixes
+$t$, so {\code 2020} gives a square. For $V=I$ the cases
+$c=0,a,-a$ give squares by {\code 2020}, {\code 2021}, {\code 2120}
+respectively. This covers $3a=0$ since $a$ generates $F$.
+
+In the remaining cases the following two words return identically
+from zero.
+\smallskip
+\row{Left}{0101012101201202}
+\row{Right}{0101012120120102}
+\smallskip
+\noindent
+Their common differences to exclude, up to sign, are
+$a,2a,3a,c,a-c,a+c$. The first word also requires $2a+c\ne0$,
+the second $2a-c\ne0$. These two requirements cannot both fail
+since $4a\ne0$. This contradiction completes the proof.
+\finish{Slit.signs\quad Slit.Rows.span\quad Slit.finish\quad Slit.order\_two}
+\bye

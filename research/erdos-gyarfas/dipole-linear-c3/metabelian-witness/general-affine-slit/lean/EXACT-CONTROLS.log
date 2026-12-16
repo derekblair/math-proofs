@@ -1,0 +1,4 @@
+Exact Laurent replay: 28 pure pairs, {1: 15, 2: 5} monochrome gap counts, {3: 4, 2: 7, 1: 13}
+Mixed augmentation multiplicities: {3: [((-2, -1), 1), ((-1, -2), 2), ((0, -3), 1)], 2: [((-2, 0), 1), ((-1, -1), 3), ((0, -2), 2), ((1, -3), 1)], 1: [((-2, 1), 1), ((-1, 0), 4), ((0, -1), 3), ((1, -2), 4), ((2, -3), 1)]}
+Actual independent finite controls: [(('unipotent J=5', 32), 100), (('unipotent J=5', 8), 200), ((11, 32), 84), ((11, 8), 36), ((25, 32), 84), ((25, 8), 36), ((5, 32), 84), ((5, 8), 36), ((7, 32), 84), ((7, 8), 36)]
+Small-third-image and infinite-action controls: [(('Jordan4 equal projected, J3=3', 32), 1296), (('Jordan4 times C5, J3=3', 8), 26), (('Jordan4 times C5, J3=3', 32), 170), (('infinite integer shear', 8), 8), (('infinite integer shear', 32), 82)]

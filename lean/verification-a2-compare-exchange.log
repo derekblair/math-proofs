@@ -1,0 +1,13 @@
+Lean 4.35.0; Mathlib commit 56a005855ea17e0b0958f73ec801ae140b0a1679
+Kernel check: lean --trust=0 -DwarningAsError=true CompareExchange.lean; exit status 0
+Source SHA256 a026d2bc93b1612d0c02c989453307d80ea0119dcf813f49570c12472e4ea30b
+WordSwap SHA256 cdf184d1129438f95f5ba67395e783487bda18bdfb08bcbdaa230a1e5deec7b8
+ComparatorBridge SHA256 781a98d88f07376bd265dbe9334fdf18bbbd48e842039a68783061091e3541e7
+Network SHA256 c957eeade8fbb52e49ef5f30ca95b1345bf8393a4b70f9b7d1db718826051b45
+Independent exact control enumerated 4,369 external assignments at widths 0–3, with the copy/selector constraints on the connecting bits. The unique accepted output was numerically ascending.
+
+'Mathproofs.MatrixExponent.Network.exchangeAccept_min_max' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mathproofs.MatrixExponent.Network.exchangeWires_unique' depends on axioms: [propext, Quot.sound]
+'Mathproofs.MatrixExponent.Network.eval_exchangeWord' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mathproofs.MatrixExponent.Network.volume_exchangeWord' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mathproofs.MatrixExponent.Network.exchangeSelector_eq_lt' depends on axioms: [propext, Classical.choice, Quot.sound]

@@ -1,0 +1,7 @@
+5 decompositions: 6:1  D4 3-con 0 <3-con 0
+6 decompositions: 6:3  D4 3-con 0 <3-con 0
+7 decompositions: 8:16 12:7  D4 3-con 0 <3-con 0
+8 decompositions: 8:16 12:160 36:1  D4 3-con 0 <3-con 0
+9 decompositions: 10:20 12:180 14:504 16:396 18:360 24:93  D4 3-con 0 <3-con 0
+10 decompositions: 10:60 12:90 14:140 16:1600 18:2700 20:2200 22:4400 24:2590 26:520 28:350 32:100 40:205 48:8  D4 3-con 0 <3-con 0
+11 decompositions: 12:24 16:3740 20:5720 24:39490 28:56672 32:29876 36:15444 40:4400 44:484 48:1551 56:420 64:88 72:22  D4 3-con 0 <3-con 0
