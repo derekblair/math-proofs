@@ -4,7 +4,7 @@ import HasseReadoutTime
 import HasseSignedDivide
 import HasseRecords
 import HasseLoops
-import HasseCoreOracle
+import HasseCensusFlow
 
 /-! Executable regression checks for the two standalone report trees.
 Run after building the modules listed in VERIFY-187.md. -/
@@ -169,6 +169,25 @@ def testCoreSweep (I : Input) (answer : ℕ) : Bool :=
       (List.range 22).all (fun k => t k == s k)
   | none => false
 
+/-- Run the census flow on the core of `I` with the order word `w`, and compare
+the census stack with the census of the order that the word names. -/
+def testCensus (I : Input) (w : List ℕ) : Bool :=
+  let cs := Exec.core I
+  let r := Census.Reg.ctorIdx
+  let s := storeOf [(r .core,ulist (Odometer.ids cs)),(r .width,unary I.n),
+    (r .table,comparisonBits I),(r .word,ulist w),(r .size,unary cs.length)]
+  match runFlow (Census.censusFlow r) 100000000 s with
+  | some t => t (r .census) ==
+        ulist (Census.census (Odometer.pick cs w) (types cs.length) (Census.vertices I)) &&
+      (List.range 29).all (fun k => k == r .census || t k == s k)
+  | none => false
+
+/-- Order words on `m` core positions: increasing, decreasing, rotated, and odd
+positions before even ones. On two chains the words give different censuses. -/
+def censusWords (m : ℕ) : List (List ℕ) :=
+  [List.range m,(List.range m).reverse,(List.range m).rotate 1,
+    (List.range m).filter (· % 2 == 1) ++ (List.range m).filter (· % 2 == 0)]
+
 #eval show IO Unit from do
   unless (List.range 10).all (fun n => countBits (antichain n) == encodeCount n.factorial) do
     throw <| IO.userError "antichain count"
@@ -199,8 +218,12 @@ def testCoreSweep (I : Input) (answer : ℕ) : Bool :=
   unless testCoreSweep (chain 0) 1 && testCoreSweep (chain 3) 1 && testCoreSweep (chain 4) 1 &&
       testCoreSweep (twoChains 2 2) 6 do
     throw <| IO.userError "core sweep"
+  unless [chain 0,chain 3,chain 5,twoChains 2 3,twoChains 3 3].all (fun I =>
+      (censusWords (Exec.core I).length).all (testCensus I)) do
+    throw <| IO.userError "census flow"
   IO.println "Passed counting, interpolation, cover, arithmetic and matrix access checks."
   IO.println "Passed signed word, exact division and record table controller checks."
   IO.println "Passed offset sweep, order sweep and core table oracle flow checks."
+  IO.println "Passed census flow checks."
 
 end HasseCoverChecks

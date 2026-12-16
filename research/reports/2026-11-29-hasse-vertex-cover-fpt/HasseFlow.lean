@@ -36,6 +36,21 @@ macro "nodup_intro" : tactic =>
   `(tactic| ((simp only [List.nodup_cons,List.mem_cons,List.not_mem_nil,List.nodup_nil,not_or,
       or_false,and_true,not_false_eq_true]; repeat' constructor) <;> assumption))
 
+/-- Prove that two update chains agree at the stack `k`, by cases on whether `k`
+is one of the listed stacks. Each case is one call of the simplifier, so the
+cost grows linearly with the number of stacks in the context. -/
+syntax "chain_at " ident " [" term,* "]" : tactic
+macro_rules
+  | `(tactic| chain_at $_k []) => `(tactic| simp [Function.update_apply, *])
+  | `(tactic| chain_at $k [$x:term]) =>
+    `(tactic| (by_cases hk : $k = $x
+               · simp [Function.update_apply, hk, *]
+               · simp [Function.update_apply, hk, *]))
+  | `(tactic| chain_at $k [$x:term, $xs:term,*]) =>
+    `(tactic| (by_cases hk : $k = $x
+               · simp [Function.update_apply, hk, *]
+               · chain_at $k [$xs,*]))
+
 /-- Structured programs on the Boolean stacks `K`. A test or a loop test is
 one transition ending in a Boolean jump. A call runs a routine from a fixed
 entry and continues with the flow chosen by its exit. -/

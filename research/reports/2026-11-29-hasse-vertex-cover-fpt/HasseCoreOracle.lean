@@ -6,7 +6,9 @@ comparison table. Two indexed reads copy the label numbers of the core
 entries named by `x` and `y` from a unary list. The comparison query of
 `HasseMatrixAccess` runs as a routine on five stacks of the caller,
 consumes the two numbers and exits with the table entry, which the flow
-pushes. With the core of the input, the order sweep runs on this oracle. -/
+pushes. With the core of the input, the order sweep runs on this oracle.
+The table query of two label numbers and the equality of two unary
+numbers are also stated as oracles for other passes. -/
 namespace HasseCounting.Stack.Odometer
 open HasseVertexCoverFPT
 
@@ -75,11 +77,30 @@ theorem embed_query_done {Rf Wd Ra Rs Tb : K} (h : [Rf,Wd,Ra,Rs,Tb].Nodup) (S : 
   simp only [Rename.embed,wireRename,Function.update_apply]
   split_ifs <;> simp_all [Row.store,Mul.mem,Row.unary,unary]
 
+/-- Compare in the table the labels whose numbers are on the row stack `Rf` and
+the column stack `Ra`, clear both and push the answer on `R`. -/
+def askTable (Rf Wd Ra Rs Tb R : K) : Flow K :=
+  .call (queryRoutine.onto (wireAt Rf Wd Ra Rs Tb)) .row fun d => put R d
+
+theorem askTable_runs {Rf Wd Ra Rs Tb R : K} (h : [Rf,Wd,Ra,Rs,Tb,R].Nodup) {I : Input}
+    (i j : Fin I.n) {s : Store K} (hf : s Rf = unary i.val) (hw : s Wd = unary I.n)
+    (ha : s Ra = unary j.val) (hs : s Rs = []) (ht : s Tb = comparisonBits I) :
+    RunsLE (askTable Rf Wd Ra Rs Tb R) s (s[Rf ↦ []][Ra ↦ []][R ↦ I.ltTable i j :: s R])
+      (5*I.n*I.n+3*I.n+5) := by
+  have h' := h
+  nodup_ne h'
+  have hn : [Rf,Wd,Ra,Rs,Tb].Nodup := by nodup_intro
+  obtain ⟨c,hc,tr⟩ := queryRoutine_trace (fun k => k.elim) I i j
+  have tr' := Routine.onto_trace (wireRename hn) queryRoutine s tr
+  rw [embed_query hn s _ _ _ I.n _ hf hw ha hs ht,embed_query_done hn s _ _ I.n hw hs ht] at tr'
+  refine (RunsLE.call (k := fun d => put R d) tr' ((put_runs R _ _).le le_rfl)).congr rfl ?_
+    (by omega)
+  simp [*]
+
 /-- Read the label numbers of the core entries named on `X` and `Y`, compare
 them in the table and push the answer on `R`. -/
 def coreOracle (C X Y C' I' T Rf Wd Ra Rs Tb R : K) : Flow K :=
-  .seq (nth C X Rf C' I' T) (.seq (nth C Y Ra C' I' T)
-    (.call (queryRoutine.onto (wireAt Rf Wd Ra Rs Tb)) .row fun d => put R d))
+  .seq (nth C X Rf C' I' T) (.seq (nth C Y Ra C' I' T) (askTable Rf Wd Ra Rs Tb R))
 
 /-- The oracle's own stacks hold the label numbers `l`, the width and the
 table, and its scratch stacks are empty. -/
@@ -131,14 +152,9 @@ theorem coreOracle_spec {C X Y C' I' T Rf Wd Ra Rs Tb R : K}
   rw [show s1 Ra = [] by simp [s1, *],List.append_nil] at r2
   let s2 := s1[Ra ↦ unary (ids cs)[y]]
   -- the table entry
-  have hn : [Rf,Wd,Ra,Rs,Tb].Nodup := by nodup_intro
-  obtain ⟨c,hc,tr⟩ := queryRoutine_trace (fun k => k.elim) I cs[x].id cs[y].id
-  have tr' := Routine.onto_trace (wireRename hn) queryRoutine s2 tr
-  rw [embed_query hn s2 _ _ _ I.n _ (by simp [s2,s1,ids, *]) (by simp [s2,s1, *])
-      (by simp [s2,s1,ids, *]) (by simp [s2,s1, *]) (by simp [s2,s1, *]),
-    embed_query_done hn s2 _ _ I.n (by simp [s2,s1, *]) (by simp [s2,s1, *])
-      (by simp [s2,s1, *])] at tr'
-  have r3 := RunsLE.call (k := fun d => put R d) tr' ((put_runs R _ _).le le_rfl)
+  have hn : [Rf,Wd,Ra,Rs,Tb,R].Nodup := by nodup_intro
+  have r3 := askTable_runs hn cs[x].id cs[y].id (s := s2) (by simp [s2,s1,ids, *])
+    (by simp [s2,s1, *]) (by simp [s2,s1,ids, *]) (by simp [s2,s1, *]) (by simp [s2,s1, *])
   rw [← lessAt_vertex cs hx hy] at r3
   refine (r1.seq (r2.seq r3)).congr rfl ?_ ?_
   · funext k
@@ -196,5 +212,85 @@ theorem coreSweep_runs {D E B T F P P' X Y X' Y' R Bad C C' I' T' Rf Wd Ra Rs Tb
     · exact pow_pos e _
   exact orderSweep_runs hs hb (coreOracle_spec hq (Exec.core I)) (oracleOk_steady hd) G
     hD hDN hE hB hT hF hP hP' hX hY hX' hY' hBad hOk body skip
+
+/-! ### Oracles on label numbers
+
+Two oracles in the form of `Oracle`: equality of unary numbers by
+comparison, and the table entry of two label numbers by the query. -/
+
+/-- The listed stacks hold the listed contents. -/
+def Holds (l : List (K × List Bool)) (s : Store K) : Prop := ∀ e ∈ l, s e.1 = e.2
+
+theorem steady_holds {regs : List K} {l : List (K × List Bool)} (h : ∀ e ∈ l, e.1 ∉ regs) :
+    Steady regs (Holds l) := by
+  intro s A v hA hOk e he
+  have : e.1 ≠ A := fun x => h e he (x ▸ hA)
+  rw [Function.update_of_ne this]
+  exact hOk e he
+
+/-- Equality of two unary numbers, by comparison. -/
+theorem eqOracle {X Y X' Y' R : K} (h : [X,Y,X',Y',R].Nodup) (dm : ℕ) :
+    Oracle (cmpFlow X Y X' Y' R (· == .eq)) X Y R (fun a b => decide (a = b))
+      (Holds [(X',[]),(Y',[])]) dm (3*dm+3) := by
+  intro s x y hx _ hOk hX hY
+  have h' := h
+  nodup_ne h'
+  have g : CmpRegs X Y X' Y' R := by constructor <;> assumption
+  refine ((cmpFlow_runs g _ hX hY (hOk (X',[]) (by simp)) (hOk (Y',[]) (by simp))).le le_rfl).congr rfl
+    (by simp only [compare_eq_eq]) ?_
+  have := min_le_left x y
+  omega
+
+/-- The table entry of two label numbers, false out of range. -/
+def tableAt (I : Input) (a b : ℕ) : Bool :=
+  if h : a < I.n ∧ b < I.n then I.ltTable ⟨a,h.1⟩ ⟨b,h.2⟩ else false
+
+/-- Copy the label numbers on `X` and `Y` to the row and column stacks and ask the table. -/
+def ask (X Y Rf Wd Ra Rs Tb T R : K) : Flow K :=
+  .seq (copyAll X Rf T) (.seq (copyAll Y Ra T) (askTable Rf Wd Ra Rs Tb R))
+
+/-- The stacks of the table query hold the width and the table, the others are empty. -/
+def tableReady (Rf Wd Ra Rs Tb T : K) (I : Input) : List (K × List Bool) :=
+  [(Rf,[]),(Wd,unary I.n),(Ra,[]),(Rs,[]),(Tb,comparisonBits I),(T,[])]
+
+theorem askOracle {X Y Rf Wd Ra Rs Tb T R : K} (h : [X,Y,Rf,Wd,Ra,Rs,Tb,T,R].Nodup) (I : Input) :
+    Oracle (ask X Y Rf Wd Ra Rs Tb T R) X Y R (tableAt I) (Holds (tableReady Rf Wd Ra Rs Tb T I))
+      I.n (5*I.n*I.n+7*I.n+9) := by
+  intro s x y hx hy hOk hX hY
+  have hf : s Rf = [] := hOk (Rf,[]) (by simp [tableReady])
+  have hw : s Wd = unary I.n := hOk (Wd,unary I.n) (by simp [tableReady])
+  have ha : s Ra = [] := hOk (Ra,[]) (by simp [tableReady])
+  have hs : s Rs = [] := hOk (Rs,[]) (by simp [tableReady])
+  have hb : s Tb = comparisonBits I := hOk (Tb,comparisonBits I) (by simp [tableReady])
+  have ht : s T = [] := hOk (T,[]) (by simp [tableReady])
+  clear hOk
+  have h' := h
+  nodup_ne h'
+  have r1 := copyAll_runs (X := X) (Y := Rf) (T := T) ‹_› ‹_› ‹_› (s := s) ht
+  rw [hX,hf,reverse_unary,List.append_nil] at r1
+  have r2 := copyAll_runs (X := Y) (Y := Ra) (T := T) ‹_› ‹_› ‹_› (s := s[Rf ↦ unary x])
+    (by simp [*])
+  rw [Function.update_of_ne ‹Y ≠ Rf›,Function.update_of_ne ‹Ra ≠ Rf›,hY,ha,reverse_unary,
+    List.append_nil] at r2
+  have r3 := askTable_runs (Rf := Rf) (Wd := Wd) (Ra := Ra) (Rs := Rs) (Tb := Tb) (R := R)
+    (by nodup_intro) ⟨x,hx⟩ ⟨y,hy⟩ (s := s[Rf ↦ unary x][Ra ↦ unary y]) (by simp [*])
+    (by simp [*]) (by simp [*]) (by simp [*]) (by simp [*])
+  refine ((r1.le le_rfl).seq ((r2.le le_rfl).seq r3)).congr rfl ?_ ?_
+  · have e : tableAt I x y = I.ltTable ⟨x,hx⟩ ⟨y,hy⟩ := by simp [tableAt,hx,hy]
+    rw [e]
+    funext k
+    chain_at k [R,Ra,Rf]
+  · simp only [length_unary]
+    omega
+
+omit [DecidableEq K] in
+/-- Stack contents that hold in one store hold in any store that agrees on the listed stacks. -/
+theorem Holds.of_agree {l : List (K × List Bool)} {s t : Store K} (hs : Holds l s)
+    (h : ∀ e ∈ l, t e.1 = s e.1) : Holds l t := fun e he => (h e he).trans (hs e he)
+
+/-- An oracle answers the converse relation when its two operand stacks trade places. -/
+theorem Oracle.swap {Q : Flow K} {X Y R : K} {rel : ℕ → ℕ → Bool} {Ok : Store K → Prop}
+    {dm cq : ℕ} (h : Oracle Q X Y R rel Ok dm cq) : Oracle Q Y X R (fun a b => rel b a) Ok dm cq :=
+  fun s x y hx hy hOk hY hX => h s y x hy hx hOk hX hY
 
 end HasseCounting.Stack.Odometer

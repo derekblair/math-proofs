@@ -36,6 +36,11 @@ theorem length_ulist (l : List ℕ) : (ulist l).length = l.sum + l.length := by
   | nil => rfl
   | cons a l ih => simp [ih]; omega
 
+theorem ulist_replicate_zero (T : ℕ) : ulist (List.replicate T 0) = List.replicate T false := by
+  induction T with
+  | zero => rfl
+  | succ T ih => simp [List.replicate_succ,ih]
+
 theorem ulist_ne_nil {l : List ℕ} (h : l ≠ []) : ulist l ≠ [] := by
   cases l with
   | nil => exact absurd rfl h
@@ -442,6 +447,41 @@ theorem ulist_drop (l : List ℕ) (j : ℕ) (hj : j < l.length) :
 theorem le_sum_of_mem {l : List ℕ} {a : ℕ} (h : a ∈ l) : a ≤ l.sum :=
   List.le_sum_of_mem h
 
+/-- Move the first `i` entries of the unary list on `C` onto `C'`, reversed, by
+one transfer per cell of the unary counter on `I`. -/
+theorem seek_runs {C C' I I' T : K} (h : [C,C',I,I',T].Nodup) (l : List ℕ) (i : ℕ)
+    (hi : i ≤ l.length) (rest x : List Bool) {s : Store K} (hC : s C = ulist l ++ rest)
+    (hC' : s C' = x) (hT : s T = []) :
+    RunsLE (times I I' (transferRun C C' T)) (s[I ↦ unary i][I' ↦ []])
+      (s[C ↦ ulist (l.drop i) ++ rest][C' ↦ ulist (l.take i).reverse ++ x][I ↦ unary i][I' ↦ []])
+      (i*(2*l.sum+3+1)+i+2) := by
+  have h' := h
+  nodup_ne h'
+  let S : ℕ → Store K := fun j =>
+    s[C ↦ ulist (l.drop j) ++ rest][C' ↦ ulist (l.take j).reverse ++ x]
+  have go : ∀ j < i, RunsLE (transferRun C C' T) (S j) (S (j+1)) (2*l.sum+3) := by
+    intro j hj
+    have hj' : j < l.length := by omega
+    have hc : (S j) C = unary l[j] ++ false :: (ulist (l.drop (j+1)) ++ rest) := by
+      simp only [S,Function.update_of_ne ‹C ≠ C'›,Function.update_self]
+      rw [ulist_drop l j hj',List.append_assoc,List.cons_append]
+    have ht : (S j) T = [] := by simp [S, *]
+    refine ((transferRun_runs ‹C ≠ C'› ‹C ≠ T› ‹C' ≠ T› (s := S j) (a := l[j])
+      (r := ulist (l.drop (j+1)) ++ rest) hc ht).congr ?_ rfl).le
+      (by have := le_sum_of_mem (List.getElem_mem hj'); omega)
+    clear hc ht
+    simp only [S]
+    rw [ulist_take_succ l j hj']
+    funext k
+    chain_at k [C',C]
+  have r := times_runsLE ‹I ≠ I'› (transferRun_avoids (Z := I) ‹_› ‹_› ‹_›)
+    (transferRun_avoids (Z := I') ‹_› ‹_› ‹_›) i S _ go
+  refine r.congr ?_ rfl le_rfl
+  clear r go
+  simp only [S,List.drop_zero,List.take_zero,List.reverse_nil,ulist_nil,List.nil_append]
+  funext k
+  chain_at k [I',I,C',C]
+
 theorem nth_runs {C I X C' I' T : K} (h : NthRegs C I X C' I' T) (l : List ℕ) (i : ℕ)
     (hi : i < l.length) {s : Store K} (hC : s C = ulist l) (hI : s I = unary i)
     (hC' : s C' = []) (hI' : s I' = []) (hT : s T = []) :
@@ -449,88 +489,114 @@ theorem nth_runs {C I X C' I' T : K} (h : NthRegs C I X C' I' T) (l : List ℕ) 
       (2*(i*(2*l.sum+3+1)+i+2) + (2*l.sum+3)) := by
   obtain ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,_⟩ := h
   add_symm_ne
-  let S : ℕ → Store K := fun j => s[C ↦ ulist (l.drop j)][C' ↦ ulist (l.take j).reverse]
-  have go : ∀ j < i, RunsLE (transferRun C C' T) (S j) (S (j+1)) (2*l.sum+3) := by
-    intro j hj
-    have hj' : j < l.length := by omega
-    have e : l.drop j = l[j] :: l.drop (j+1) := List.drop_eq_getElem_cons hj'
-    have hc : (S j) C = unary l[j] ++ false :: ulist (l.drop (j+1)) := by
-      show (s[C ↦ ulist (l.drop j)][C' ↦ ulist (l.take j).reverse]) C = _
-      rw [Function.update_of_ne ‹C ≠ C'›,Function.update_self,e,ulist_cons]
-    have ht : (S j) T = [] := by simp [S,‹T ≠ C›,‹T ≠ C'›,hT]
-    refine ((transferRun_runs (by assumption) (by assumption) (by assumption) (s := S j)
-      (a := l[j]) (r := ulist (l.drop (j+1))) hc ht).congr ?_ rfl).le
-      (by have := le_sum_of_mem (List.getElem_mem hj'); omega)
-    clear hc ht e
-    simp only [S]
-    rw [ulist_take_succ l j hj']
+  -- move the entries before `i` aside
+  have r1 := seek_runs (C := C) (C' := C') (I := I) (I' := I') (T := T) (by nodup_intro) l i
+    hi.le (rest := []) (x := []) (s := s) (by simp [hC]) hC' hT
+  have s0 : s[I ↦ unary i][I' ↦ []] = s := by
     funext k
-    simp only [Function.update_apply]
-    split_ifs <;> simp_all
-  have av1 := transferRun_avoids (Z := I) (A := C) (B := C') (T := T) (by assumption)
-    (by assumption) (by assumption)
-  have av2 := transferRun_avoids (Z := I') (A := C) (B := C') (T := T) (by assumption)
-    (by assumption) (by assumption)
-  have r1 := times_runsLE (by assumption) av1 av2 i S _ go
-  have s0 : (S 0)[I ↦ unary i][I' ↦ []] = s := by
+    chain_at k [I',I]
+  rw [s0,List.append_nil,List.append_nil] at r1
+  -- read the entry now on top
+  let s1 := s[C ↦ ulist (l.drop i)][C' ↦ ulist (l.take i).reverse][I ↦ unary i][I' ↦ []]
+  have hc : s1 C = unary l[i] ++ false :: ulist (l.drop (i+1)) := by
+    simp only [s1,Function.update_apply,‹C ≠ I'›,‹C ≠ I›,‹C ≠ C'›,ite_false,ite_true]
+    rw [ulist_drop l i hi]
+  have r2 := peekRun_runs (C := C) (X := X) (T := T) ‹_› ‹_› ‹_› (s := s1) hc
+    (by simp [s1, *])
+  -- move them back
+  have hn : [C',C,I,I',T].Nodup := by nodup_intro
+  have r3 := seek_runs hn (l.take i).reverse i (by simp; omega) (rest := [])
+    (x := ulist (l.drop i)) (s := s1[X ↦ unary l[i] ++ s1 X]) (by simp [s1, *]) (by simp [s1, *]) (by simp [s1, *])
+  have e1 : ((l.take i).reverse.take i).reverse = l.take i := by
+    rw [List.take_of_length_le (by simp),List.reverse_reverse]
+  have e2 : (l.take i).reverse.drop i = [] := List.drop_of_length_le (by simp)
+  have s2 : (s1[X ↦ unary l[i] ++ s1 X])[I ↦ unary i][I' ↦ []] = s1[X ↦ unary l[i] ++ s1 X] := by
+    simp only [s1]
     funext k
-    simp only [S,Function.update_apply]
-    split_ifs <;> simp_all
-  -- read the element now on top
-  have hd : l.drop i = l[i] :: l.drop (i+1) := List.drop_eq_getElem_cons hi
-  have hc : ((S i)[I ↦ unary i][I' ↦ []]) C = unary l[i] ++ false :: ulist (l.drop (i+1)) := by
-    simp only [S,Function.update_apply,‹C ≠ I'›,‹C ≠ I›,‹C ≠ C'›,ite_false,ite_true]
-    rw [hd,ulist_cons]
-  have ht : ((S i)[I ↦ unary i][I' ↦ []]) T = [] := by
-    simp [S,‹T ≠ C›,‹T ≠ C'›,‹T ≠ I›,‹T ≠ I'›,hT]
-  have r2 := peekRun_runs (C := C) (X := X) (T := T) (by assumption) (by assumption)
-    (by assumption) (s := (S i)[I ↦ unary i][I' ↦ []]) (a := l[i]) (r := ulist (l.drop (i+1)))
-    hc ht
-  clear hc ht hd
-  -- move the skipped elements back
-  let v := unary l[i] ++ s X
-  let S' : ℕ → Store K := fun j =>
-    s[X ↦ v][C ↦ ulist (l.drop (i-j))][C' ↦ ulist (l.take (i-j)).reverse]
-  have back : ∀ j < i, RunsLE (transferRun C' C T) (S' j) (S' (j+1)) (2*l.sum+3) := by
-    intro j hj
-    obtain ⟨m,hm⟩ : ∃ m, i - j = m + 1 := ⟨i-j-1,by omega⟩
-    have hm' : i - (j+1) = m := by omega
-    have hj' : m < l.length := by omega
-    have e : (l.take (m+1)).reverse = l[m] :: (l.take m).reverse := by
-      rw [List.take_add_one,List.getElem?_eq_getElem hj']
-      simp
-    have hc' : (S' j) C' = unary l[m] ++ false :: ulist (l.take m).reverse := by
-      simp only [S',hm,Function.update_self]
-      rw [e,ulist_cons]
-    have ht : (S' j) T = [] := by
-      simp [S',‹T ≠ C›,‹T ≠ C'›,‹T ≠ X›,hT]
-    refine ((transferRun_runs (by assumption) (by assumption) (by assumption) (s := S' j)
-      (a := l[m]) (r := ulist (l.take m).reverse) hc' ht).congr ?_
-      rfl).le (by have := le_sum_of_mem (List.getElem_mem hj'); omega)
-    clear hc' ht e
-    simp only [S',hm,hm']
-    rw [ulist_drop l m hj']
+    chain_at k [I',I,X]
+  rw [e1,e2,← ulist_append,List.take_append_drop,ulist_nil,List.nil_append,s2] at r3
+  have hs : ((l.take i).reverse).sum ≤ l.sum := by
+    rw [List.sum_reverse]
+    exact (List.take_sublist i l).sum_le_sum (fun _ _ => Nat.zero_le _)
+  have hm : i*(2*((l.take i).reverse).sum+3+1) ≤ i*(2*l.sum+3+1) :=
+    Nat.mul_le_mul_left _ (by omega)
+  refine (r1.seq (r2.le le_rfl |>.seq r3)).congr rfl ?_ ?_
+  · clear r1 r2 r3
+    simp only [s1]
     funext k
-    simp only [Function.update_apply]
-    split_ifs <;> simp_all
-  have av3 := transferRun_avoids (Z := I) (A := C') (B := C) (T := T) (by assumption)
-    (by assumption) (by assumption)
-  have av4 := transferRun_avoids (Z := I') (A := C') (B := C) (T := T) (by assumption)
-    (by assumption) (by assumption)
-  have r3 := times_runsLE (by assumption) av3 av4 i S' _ back
-  have m1 : (S i)[I ↦ unary i][I' ↦ []][X ↦ unary l[i] ++ ((S i)[I ↦ unary i][I' ↦ []]) X] =
-      (S' 0)[I ↦ unary i][I' ↦ []] := by
-    funext k
-    simp only [S,S',v,Function.update_apply]
-    split_ifs <;> simp_all
-  have m2 : (S' i)[I ↦ unary i][I' ↦ []] = s[X ↦ unary l[i] ++ s X] := by
-    funext k
-    simp only [S',v,Function.update_apply]
-    split_ifs <;> simp_all
-  obtain ⟨a1,b1,c1⟩ := r1.congr s0 rfl le_rfl
-  obtain ⟨a3,b3,c3⟩ := r3.congr m1.symm m2 le_rfl
-  refine ⟨a1+((2*l[i]+3)+a3),?_,.seq c1 (.seq r2 c3)⟩
-  have := le_sum_of_mem (List.getElem_mem hi)
+    chain_at k [I',I,C',C,X]
+  · have := le_sum_of_mem (List.getElem_mem hi)
+    omega
+
+/-! ### Incrementing one entry -/
+
+/-- Add one to entry `r`. -/
+def bump (L : List ℕ) (r : ℕ) : List ℕ := L.modify r (· + 1)
+
+theorem length_bump (L : List ℕ) (r : ℕ) : (bump L r).length = L.length := List.length_modify ..
+
+theorem getElem_bump (L : List ℕ) (r j : ℕ) (hj : j < (bump L r).length) :
+    (bump L r)[j] = L[j]'(by rwa [length_bump] at hj) + if r = j then 1 else 0 :=
+  (List.getElem_modify (· + 1) r L j hj).trans (by split <;> rfl)
+
+theorem sum_bump {L : List ℕ} {t : ℕ} (ht : t < L.length) : (bump L t).sum = L.sum + 1 := by
+  have e : L = L.take t ++ L[t] :: L.drop (t+1) := by
+    rw [← List.drop_eq_getElem_cons ht,List.take_append_drop]
+  rw [bump,List.modify_eq_take_cons_drop ht]
+  conv_rhs => rw [e]
+  simp only [List.sum_append,List.sum_cons]
   omega
+
+/-- Add one to the entry of the unary list on `Cn` whose position is on `N`, and clear `N`. -/
+def bumpFlow (Cn Cn' N N' T : K) : Flow K :=
+  .seq (times N N' (transferRun Cn Cn' T)) (.seq (put Cn true)
+    (.seq (times N N' (transferRun Cn' Cn T)) (dropAll N)))
+
+theorem bumpFlow_runs {Cn Cn' N N' T : K} (h : [Cn,Cn',N,N',T].Nodup) (L : List ℕ) (t : ℕ)
+    (ht : t < L.length) {s : Store K} (hC : s Cn = ulist L) (hC' : s Cn' = [])
+    (hN : s N = unary t) (hN' : s N' = []) (hT : s T = []) :
+    RunsLE (bumpFlow Cn Cn' N N' T) s (s[Cn ↦ ulist (bump L t)][N ↦ []])
+      (2*(t*(2*L.sum+3+1)+t+2) + t + 2) := by
+  have h' := h
+  nodup_ne h'
+  have r1 := seek_runs (C := Cn) (C' := Cn') (I := N) (I' := N') (T := T) (by nodup_intro) L t
+    ht.le (rest := []) (x := []) (s := s) (by simp [hC]) hC' hT
+  have s0 : s[N ↦ unary t][N' ↦ []] = s := by
+    funext k
+    chain_at k [N',N]
+  rw [s0,List.append_nil,List.append_nil] at r1
+  let s1 := s[Cn ↦ ulist (L.drop t)][Cn' ↦ ulist (L.take t).reverse][N ↦ unary t][N' ↦ []]
+  have r2 := (put_runs Cn true s1).le le_rfl
+  have e : true :: s1 Cn = ulist ((L[t]+1) :: L.drop (t+1)) := by
+    simp [s1,ulist_drop L t ht,unary_succ, *]
+  rw [e] at r2
+  have r3 := seek_runs (C := Cn') (C' := Cn) (I := N) (I' := N') (T := T) (by nodup_intro)
+    (L.take t).reverse t (by simp [ht.le]) (rest := []) (x := ulist ((L[t]+1) :: L.drop (t+1)))
+    (s := s1[Cn ↦ ulist ((L[t]+1) :: L.drop (t+1))]) (by simp [s1, *]) (by simp) (by simp [s1, *])
+  have e1 : ((L.take t).reverse.take t).reverse = L.take t := by
+    rw [List.take_of_length_le (by simp),List.reverse_reverse]
+  have e2 : (L.take t).reverse.drop t = [] := List.drop_of_length_le (by simp)
+  have s2 : (s1[Cn ↦ ulist ((L[t]+1) :: L.drop (t+1))])[N ↦ unary t][N' ↦ []] =
+      s1[Cn ↦ ulist ((L[t]+1) :: L.drop (t+1))] := by
+    simp only [s1]
+    funext k
+    chain_at k [N',N,Cn]
+  have em : L.take t ++ (L[t]+1) :: L.drop (t+1) = bump L t :=
+    (List.modify_eq_take_cons_drop ht).symm
+  rw [e1,e2,← ulist_append,em,ulist_nil,List.nil_append,s2] at r3
+  have r4 := dropAll_eq (A := N) (unary t) (s := (s1[Cn ↦ ulist ((L[t]+1) :: L.drop (t+1))])
+    [Cn' ↦ []][Cn ↦ ulist (bump L t)][N ↦ unary t][N' ↦ []]) (by simp [s1, *])
+  have hs : ((L.take t).reverse).sum ≤ L.sum := by
+    rw [List.sum_reverse]
+    exact (List.take_sublist t L).sum_le_sum (fun _ _ => Nat.zero_le _)
+  have hm : t*(2*((L.take t).reverse).sum+3+1) ≤ t*(2*L.sum+3+1) :=
+    Nat.mul_le_mul_left _ (by omega)
+  refine (r1.seq (r2.seq (r3.seq (r4.le le_rfl)))).congr rfl ?_ ?_
+  · clear r1 r2 r3 r4
+    simp only [s1]
+    funext k
+    chain_at k [N,N',Cn,Cn']
+  · simp only [length_unary]
+    omega
 
 end HasseCounting.Stack

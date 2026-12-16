@@ -35,7 +35,7 @@ import WilsonLift
 import HasseSignedDivide
 import HasseRecords
 import HasseLoops
-import HasseCoreOracle
+import HasseCensusFlow
 
 /-! Run against fresh copies of the two standalone report trees.
 Only declarations owned by the listed modules enter the totals. -/
@@ -88,7 +88,8 @@ open Lean
     `HasseTwos, `HasseALU, `HasseSignedDivide,
     `HasseRecords, `HasseLoops, `HasseFlow,
     `HasseUnaryFlow, `HasseOdometer, `HasseOffsetSweep,
-    `HasseOrderFilter, `HasseCoreOrders, `HasseCoreOracle]
+    `HasseOrderFilter, `HasseCoreOrders, `HasseCoreOracle,
+    `HasseTypeNumbers, `HasseCensusFlow]
   let mut seen : Std.HashSet Name := {}
   let mut used : Std.HashSet Name := {}
   let mut entries := 0
@@ -109,7 +110,7 @@ open Lean
         used := used.insert a
   IO.println s!"{seen.size} modules, {entries} stored entries, {checked} declarations, {theorems} theorem entries"
   IO.println s!"Axiom union {used.toList.mergeSort (fun a b => a.toString < b.toString)}"
-  unless seen.size == names.length && theorems ≥ 876 do throwError "incomplete audit"
+  unless seen.size == names.length && theorems ≥ 929 do throwError "incomplete audit"
 
 #print axioms HasseVertexCoverFPT.count_at_most_factorial
 #print axioms HasseVertexCoverFPT.hasseCover_at_most_n
@@ -529,3 +530,24 @@ open Lean
 #print axioms HasseCounting.Stack.Odometer.lessAt_vertex
 #print axioms HasseCounting.Stack.Odometer.coreOracle_spec
 #print axioms HasseCounting.Stack.Odometer.coreSweep_runs
+#print axioms HasseCounting.Stack.seek_runs
+#print axioms HasseCounting.Stack.bumpFlow_runs
+#print axioms HasseCounting.Stack.Odometer.askTable_runs
+#print axioms HasseCounting.Stack.Odometer.eqOracle
+#print axioms HasseCounting.Stack.Odometer.askOracle
+#print axioms HasseCounting.Stack.Census.lowScan_idxOf
+#print axioms HasseCounting.Stack.Census.lowScan_reverse
+#print axioms HasseCounting.Stack.Census.lower_eq_scan
+#print axioms HasseCounting.Stack.Census.back_eq_scan
+#print axioms HasseCounting.Stack.Census.typeNum_kind
+#print axioms HasseCounting.Stack.Census.typeNum_lt
+#print axioms HasseCounting.Stack.Census.typeNum_scans
+#print axioms HasseCounting.Stack.Census.getElem_census
+#print axioms HasseCounting.Stack.Census.census_tally
+#print axioms HasseCounting.Stack.Census.pass_runs
+#print axioms HasseCounting.Stack.Census.typeFlow_runs
+#print axioms HasseCounting.Stack.Census.labelStep_runs
+#print axioms HasseCounting.Stack.Census.digitType_eq
+#print axioms HasseCounting.Stack.Census.sum_partialCensus
+#print axioms HasseCounting.Stack.Census.initCensus_runs
+#print axioms HasseCounting.Stack.Census.censusFlow_runs
