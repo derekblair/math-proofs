@@ -27,17 +27,11 @@ theorem Frozen.Rows.full_contacts (h : Rows A L) (four : (group L a).card = 4) :
     2 * (blank L).card ≤ links A (blank L) (group L a) + 4 :=
   (h.private_part a).1.into_maximum four (h.private_part a).2 (blank_disjoint _ _)
 
-theorem Frozen.Rows.three_contacts (h : Rows A L) (three : (group L a).card = 3) :
-    (blank L).card ≤ links A (blank L) (group L a) ∨
-    ∃ x ∈ blank L, 2 * (blank L).card ≤ links A (blank L) (group L a) +
+theorem Frozen.Rows.missing_degree (h : Rows A L) (three : (group L a).card = 3)
+    {x} (m : x ∈ blank L) (u : (neighborsIn A (group L a) x).card < 1) :
+    2 * (blank L).card ≤ links A (blank L) (group L a) +
       (neighborsIn A (blank L) x).card + 6 := by
   obtain ⟨small,i⟩ := h.private_part a
-  by_cases all : ∀ x ∈ blank L, 1 ≤ (neighborsIn A (group L a) x).card
-  · left
-    simpa only [links,sum_const,smul_eq_mul,mul_one] using sum_le_sum all
-  push Not at all
-  obtain ⟨x,m,u⟩ := all
-  refine .inr ⟨x,m,?_⟩
   have b := blank_disjoint L a
   have out := disjoint_left.mp b m
   have ind : Independent A (insert x (group L a)) := i.insert_with (by
@@ -62,6 +56,17 @@ theorem Frozen.Rows.three_contacts (h : Rows A L) (three : (group L a).card = 3)
   rw [card_erase_of_mem m] at t
   unfold links at *
   omega
+
+theorem Frozen.Rows.three_contacts (h : Rows A L) (three : (group L a).card = 3) :
+    (blank L).card ≤ links A (blank L) (group L a) ∨
+    ∃ x ∈ blank L, 2 * (blank L).card ≤ links A (blank L) (group L a) +
+      (neighborsIn A (blank L) x).card + 6 := by
+  by_cases all : ∀ x ∈ blank L, 1 ≤ (neighborsIn A (group L a) x).card
+  · left
+    simpa only [links,sum_const,smul_eq_mul,mul_one] using sum_le_sum all
+  push Not at all
+  obtain ⟨x,m,u⟩ := all
+  exact .inr ⟨x,m,h.missing_degree three m u⟩
 
 def Frozen.offRow (L : Fin 34 → Finset (Fin 6)) (a : Fin 6) :=
   (twice L).filter fun x => a ∉ L x

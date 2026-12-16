@@ -47,8 +47,8 @@ theorem Frozen.Profile.pair_unique (h : Profile A L) {w : Fin 34}
   rw [card_insert_of_notMem out,card_insert_of_notMem (avoid ew),h.size] at t
   omega
 
-theorem Frozen.Profile.three (h : Profile A L) (ne : a ≠ b) :
-    3 ≤ links A (group L a) (group L b) := by
+theorem Frozen.Rows.pair_edges (h : Rows A L) (ne : a ≠ b) :
+    (group L a).card + (group L b).card ≤ 5 + links A (group L a) (group L b) := by
   let T := (group L a).filter fun x => (neighborsIn A (group L b) x).card = 0
   have sub : T ⊆ group L a := filter_subset _ _
   have dis := (groups_disjoint (L := L) ne).mono_left sub
@@ -69,14 +69,20 @@ theorem Frozen.Profile.three (h : Profile A L) (ne : a ≠ b) :
       simp
     · rw [(mem_filter.mp i).2]
       simp)
-  rw [card_union_of_disjoint dis,h.size] at t
+  rw [card_union_of_disjoint dis] at t
   have each (x) (_ : x ∈ group L a) :
       1 ≤ (neighborsIn A (group L b) x).card +
         if (neighborsIn A (group L b) x).card = 0 then 1 else 0 := by split <;> omega
   have c := sum_le_sum each
-  rw [sum_const,smul_eq_mul,h.size,sum_add_distrib,← card_filter] at c
+  rw [sum_const,smul_eq_mul,sum_add_distrib,← card_filter] at c
   unfold links
   unfold T at t
+  omega
+
+theorem Frozen.Profile.three (h : Profile A L) (ne : a ≠ b) :
+    3 ≤ links A (group L a) (group L b) := by
+  have t := h.toRows.pair_edges ne
+  rw [h.size,h.size] at t
   omega
 
 theorem Frozen.Rows.lower (h : Rows A L) (ne : a ≠ b) (ez : L z = {a,b})

@@ -123,21 +123,23 @@ theorem Frozen.Rows.six_reserve (h : Rows A L) (c : CoversBlanks A L)
     have := h.affine_budget c a 4 8 line
     omega
 
+theorem Frozen.Rows.seven_line (h : Rows A L) (seven : (blank L).card = 7) (i) :
+    5 * (group L i).card ≤ links A (blank L) (group L i) + 10 := by
+  have u := h.private_cap i
+  by_cases f : (group L i).card = 4
+  · have := h.full_contacts f
+    omega
+  by_cases g : (group L i).card = 3
+  · have := h.miss_three g
+    omega
+  omega
+
 theorem Frozen.Rows.seven_reserve (h : Rows A L) (c : CoversBlanks A L)
     (seven : (blank L).card = 7) (a : Fin 6) : (once L).card ≤ 17 + (group L a).card := by
   have low := (edge_bounds 3 (by decide) h.blanks).2
   rw [seven] at low
   change 12 ≤ mass A (blank L) at low
-  have line (i) (_ : i ≠ a) :
-      5 * (group L i).card ≤ links A (blank L) (group L i) + 10 := by
-    have u := h.private_cap i
-    by_cases f : (group L i).card = 4
-    · have := h.full_contacts f
-      omega
-    by_cases g : (group L i).card = 3
-    · have := h.miss_three g
-      omega
-    omega
+  have line (i) (_ : i ≠ a) := h.seven_line seven i
   have := h.affine_budget c a 5 10 line
   omega
 
