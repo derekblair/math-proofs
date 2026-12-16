@@ -151,3 +151,6 @@ import MathProofs.TropicalTSP
 
 -- Dyadic cut rank and parallel paths, semantic results and schedule bounds (PR #182).
 import MathProofs.DyadicRank
+
+-- Majority-order balance, exchange bounds and nonadjacent maximizers (PR #184).
+import MathProofs.MajorityChord
