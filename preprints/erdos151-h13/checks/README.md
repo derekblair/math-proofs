@@ -1,6 +1,6 @@
 # Independent finite checks
 
-Run the eight Python 3 checks with assertions enabled. The first five generate the objects they inspect. The last three read literal data from the mirrored Lean sources. None reads the research dossier. Lean checks its proofs independently.
+Run the nine Python 3 checks with assertions enabled. The first five generate the objects they inspect. The next three read literal data from the mirrored Lean sources. The last reads integer witnesses from `label_classes.json` and the edge floors from the Lean sources. None reads the research dossier. Lean checks its proofs independently.
 
 * `python3 -IB mixed_links.py`
 * `python3 -IB wagner.py`
@@ -10,6 +10,7 @@ Run the eight Python 3 checks with assertions enabled. The first five generate t
 * `python3 -IB frozen_extensions.py`
 * `python3 -IB base_coverage.py`
 * `python3 -IB floor_cascade.py`
+* `python3 -IB label_classes.py`
 
 ## Edge minima and contact counts
 
@@ -107,3 +108,15 @@ Run `python3 -IB partners.py` to check the additional exclusion in [§§68–71]
 Lean proves at least 119 edges on 34 vertices, which excludes 118. This check reads the floor tables, cutoffs and separately proved floors from the Lean sources. It repeats the neighborhood-deletion averaging that `checkLine` certifies. The tables alone give 118, and the proved floors of 70 edges at 26 vertices and 78 at 27 give 119, as in `Thin.no118`.
 
 Two additional floors would raise the bound to 121 and remove 119 and 120 edges from both remaining long-row tests. Either pair suffices: e(3,7,19) ≥ 37 with e(3,7,20) ≥ 44, or e(3,7,20) ≥ 44 with e(3,7,21) ≥ 51. Lean currently proves 36, 43 and 49 at these orders. None of these improvements alone is enough. Raising e(3,6,16) to 32 and e(3,6,17) to 40 does not help, and neither does lowering the cutoffs to 23, 28 and 36. [RamseyFloorLift](../../../lean/MathProofs/Erdos151/RamseyFloorLift.lean) proves the conditional bound in Lean with explicit lines and does not use this computation.
+
+## Limits of label-class counts
+
+[Exact check](label_classes.py) · [Witnesses](label_classes.json) · [Lean inventory](../../../lean/MathProofs/Erdos151/RamseyPartnerTests.lean) · [Paper, §§60–72](../paper.pdf)
+
+Count the residual vertices carrying each set of marks, and treat the numbers of edges between two such classes and inside the blanks as unknowns. The check states necessary conditions on these numbers: the edge total, the degree caps, disjoint labels at adjacent vertices, and Lean's cutoffs and edge floors for the vertices with labels inside each of the 64 sets of marks, together with those marks. It adds the blank contacts at private groups, the edges between two private groups, a blank neighbor for each double with fourteen vertices in its graph, and a neighbor in every other row at each vertex. For short rows it adds the degree sum of at least 38 and the orientation bound. Each witness is a list of nonnegative integers satisfying every condition exactly.
+
+* At 132 edges each of the twelve remaining triples has a label configuration satisfying `PartnerInventory`, conjunct by conjunct, with a witness.
+* Each of the four short patterns of §43 has a witness at every order from 120 to 130 edges.
+* Witnesses also exist for (5,23,36), (5,23,37) and (5,22,36) at 132 edges and for (4,24,36) at 133. Lean excludes these four by the five-blank and four-blank arguments, which follow single blanks and doubles. Each configuration satisfies every other conjunct.
+
+These counts alone therefore cannot close any open field, and they do not recover all the exclusions already proved. A witness is not a graph and says nothing about realizability. A further exclusion needs structure at single vertices, as in §§60–71, or a search over graphs.
