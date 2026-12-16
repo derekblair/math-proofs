@@ -309,10 +309,31 @@ identifies each update with the quotient of two size-bounded determinants.
 bounds unreduced fractions through interpolation, labeling and summation.
 [HasseRecovery](HasseRecovery.lean) proves exact integer division and
 the output length bound in addition to the count and stage bound.
-These results do not supply a finite machine or a time bound for implementing
-each algebraic stage. [HasseFiniteTarget](HasseFiniteTarget.lean) makes
-the work alphabet condition explicit and proves the original target
-follows from this strengthened target.
+
+## Executable evaluation and transition counts
+
+[HasseDecode](HasseDecode.lean) proves `Exec.countBits_exact` on every
+valid encoded input. [HasseEnumeration](HasseEnumeration.lean) filters
+core permutations and degree-bounded offsets. [HasseNumbering](HasseNumbering.lean)
+indexes the type alphabet. [HasseExecutableLoop](HasseExecutableLoop.lean)
+materializes tables and computes the next array by Cramer's rule.
+[HasseExecutableGrid](HasseExecutableGrid.lean) tests minors on the grid
+and interpolates at zero. [HasseExecutableCount](HasseExecutableCount.lean)
+computes the census and factorials and sums over core orders.
+
+[HasseStackCode](HasseStackCode.lean) compiles finite Boolean stack
+programs to TM2. There are timed routines for [addition](HasseAddTrace.lean),
+[multiplication](HasseTimesTrace.lean), [division](HasseDivideTrace.lean)
+and [matrix access](HasseMatrixAccess.lean). [HasseReadoutTrace](HasseReadoutTrace.lean)
+divides the magnitudes of a prepared integral fraction with a
+[uniform bound](HasseReadoutTime.lean) for this phase.
+[HasseUniform](HasseUniform.lean)
+supplies input and output handling. [HasseBitAddress](HasseBitAddress.lean)
+states the remaining obligation `Stack.Computes` and proves it suffices
+for the original machine theorem with a primitive-recursive multiplier.
+The executable definition still needs a single stack implementation
+and a bound on all of its transitions. See [verification](../../../VERIFY-187.md)
+for scope and reproduction.
 
 ## Near-optimal jump score histograms
 

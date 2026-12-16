@@ -8,7 +8,8 @@ import CoMoMExactLoop
 import ExactBumpScore
 import ExtensionFibre
 import FacetDeficit
-import HasseRecovery
+import HasseMatrixAccess
+import HasseReadoutTime
 import HasseSuffixCover
 import IntervalDifference
 import JumpMoments
@@ -52,23 +53,34 @@ open Lean
     `CoMoMRecursiveGeneric, `AuxiliaryLift, `BinaryTreeProductionSize,
     `BoundedFibreDegree, `CartierDigitArithmetic, `CayleyCarry,
     `ClockBinomial, `CoMoMExactLoop, `ExactBumpScore,
-    `ExtensionFibre, `FacetDeficit, `HasseRows,
-    `HassePositions, `HasseLabelCount, `HasseGapBoard,
-    `HasseInterpolation, `HasseIntervals, `HasseOrders,
-    `HasseFiniteTarget, `HasseInput, `HasseGreedy,
+    `ExtensionFibre, `FacetDeficit, `HasseFiniteTarget,
+    `HasseStackCode, `HasseWords, `HasseAddTrace,
+    `HasseRows, `HassePositions, `HasseLabelCount,
+    `HasseGapBoard, `HasseInterpolation, `HasseIntervals,
+    `HasseOrders, `HasseInput, `HasseGreedy,
     `HasseCount, `HasseBatch, `HasseMagnitude,
     `HasseStages, `HasseSampling, `HasseCost,
     `HasseSamples, `HasseStored, `HasseBitBudget,
     `HasseFractions, `HasseDeterminants, `HasseSystemSize,
-    `HasseCramer, `HasseInterpolationSize, `HasseReconstructionSize,
-    `HasseSolveBudget, `HasseRecovery, `HasseSuffixCover,
-    `IntervalDifference, `JumpMoments, `LastEventWindows,
-    `MixedRadixLift, `ModularJumpExchange, `ModularMarkerOrder,
-    `ModularPrefix, `ModularRankPolynomial, `NormalCapacity,
-    `OnePointFibre, `PrimeFibreUnits, `PrimePowerWindow,
-    `RadialBranchArithmetic, `RankWindowArithmetic, `RowForcing,
-    `SmallBoxFrobenius, `StablePrecision, `TwinWidthCounting,
-    `UnimodularVertex, `VertexCoverGap, `WilsonLift]
+    `HasseCramer, `HasseSolveBudget, `HasseInterpolationSize,
+    `HasseReconstructionSize, `HasseRecovery, `HasseEnumeration,
+    `HasseMinorOrder, `HasseMinorChecks, `HasseTable,
+    `HasseQuotient, `HasseExecutableRows, `HasseExecutableLoop,
+    `HasseExecutablePoint, `HasseExecutableGrid, `HasseNumbering,
+    `HasseExecutableCount, `HasseDecode, `HasseSeek,
+    `HassePorts, `HasseOutputTrace, `HasseUniform,
+    `HasseBitAddress, `HasseProduct, `HasseDivideDigit,
+    `HasseMultiplier, `HasseTimesTrace, `HasseDivision,
+    `HasseDivider, `HasseDivideTrace, `HasseRowAddress,
+    `HasseMatrixAccess, `HasseReadoutTrace, `HasseReadoutTime,
+    `HasseSuffixCover, `IntervalDifference, `JumpMoments,
+    `LastEventWindows, `MixedRadixLift, `ModularJumpExchange,
+    `ModularMarkerOrder, `ModularPrefix, `ModularRankPolynomial,
+    `NormalCapacity, `OnePointFibre, `PrimeFibreUnits,
+    `PrimePowerWindow, `RadialBranchArithmetic, `RankWindowArithmetic,
+    `RowForcing, `SmallBoxFrobenius, `StablePrecision,
+    `TwinWidthCounting, `UnimodularVertex, `VertexCoverGap,
+    `WilsonLift]
   let mut seen : Std.HashSet Name := {}
   let mut used : Std.HashSet Name := {}
   let mut entries := 0
@@ -89,7 +101,7 @@ open Lean
         used := used.insert a
   IO.println s!"{seen.size} modules, {entries} stored entries, {checked} declarations, {theorems} theorem entries"
   IO.println s!"Axiom union {used.toList.mergeSort (fun a b => a.toString < b.toString)}"
-  unless seen.size == names.length && theorems ≥ 500 do throwError "incomplete audit"
+  unless seen.size == names.length && theorems ≥ 612 do throwError "incomplete audit"
 
 #print axioms HasseVertexCoverFPT.count_at_most_factorial
 #print axioms HasseVertexCoverFPT.hasseCover_at_most_n
@@ -112,6 +124,18 @@ open Lean
 #print axioms CoMoMRecursiveGeneric.signedCoefficientPolynomial
 #print axioms CoMoMRecursiveGeneric.interpolateRecursiveEvaluator
 #print axioms CoMoMRecursiveGeneric.interpolateIntegerPerturbedEvaluator
+#print axioms HasseVertexCoverFPT.FiniteAlphabetFPT.original
+#print axioms HasseVertexCoverFPT.input_length
+#print axioms HasseCounting.Stack.compile_exact
+#print axioms HasseCounting.Stack.Trace.append
+#print axioms HasseCounting.Stack.Trace.steps
+#print axioms HasseCounting.Stack.pad_word
+#print axioms HasseCounting.Stack.full_adder
+#print axioms HasseCounting.Stack.addWord_spec
+#print axioms HasseCounting.Stack.bank_x
+#print axioms HasseCounting.Stack.bank_y
+#print axioms HasseCounting.Stack.bank_z
+#print axioms HasseCounting.Stack.add_trace
 #print axioms HasseCounting.pack_eq
 #print axioms HasseCounting.pack_surj
 #print axioms HasseCounting.pack_permitted
@@ -146,8 +170,6 @@ open Lean
 #print axioms HasseCounting.orders_le
 #print axioms HasseCounting.core_mem
 #print axioms HasseCounting.ordered_solve
-#print axioms HasseVertexCoverFPT.FiniteAlphabetFPT.original
-#print axioms HasseVertexCoverFPT.input_length
 #print axioms HasseCounting.vertex_card
 #print axioms HasseCounting.asymm_table
 #print axioms HasseCounting.edge_iff
@@ -221,6 +243,9 @@ open Lean
 #print axioms HasseCounting.system_size
 #print axioms HasseCounting.cell_parts
 #print axioms HasseCounting.Ready.cramer
+#print axioms HasseCounting.row_scale
+#print axioms HasseCounting.solve_bound
+#print axioms HasseCounting.solve_factor_primitive
 #print axioms HasseCounting.weight_size
 #print axioms HasseCounting.interp_partial
 #print axioms HasseCounting.sampled_size
@@ -230,11 +255,110 @@ open Lean
 #print axioms HasseCounting.partial_size
 #print axioms HasseCounting.reconstruction_primitive
 #print axioms HasseCounting.reconstruction_size
-#print axioms HasseCounting.row_scale
-#print axioms HasseCounting.solve_bound
-#print axioms HasseCounting.solve_factor_primitive
 #print axioms HasseCounting.restore
 #print axioms HasseCounting.readout
 #print axioms HasseCounting.Ready.division
 #print axioms HasseCounting.output_length
 #print axioms HasseCounting.algebraic_output
+#print axioms HasseCounting.Exec.core_perm
+#print axioms HasseCounting.Exec.candidates_eq
+#print axioms HasseCounting.Exec.permutations_bound
+#print axioms HasseCounting.Exec.box_bound
+#print axioms HasseCounting.Exec.measured_same
+#print axioms HasseCounting.Exec.absolute_eq
+#print axioms HasseCounting.Exec.sameSize
+#print axioms HasseCounting.Exec.checkRaw_iff
+#print axioms HasseCounting.Exec.checkAug_iff
+#print axioms HasseCounting.Exec.test_iff
+#print axioms HasseCounting.Exec.freeze_card
+#print axioms HasseCounting.Exec.read_freeze
+#print axioms HasseCounting.Exec.quotient_same
+#print axioms HasseCounting.Exec.reorder_eq
+#print axioms HasseCounting.Exec.reorder_any
+#print axioms HasseCounting.Exec.lhs_eq
+#print axioms HasseCounting.Exec.column_eq
+#print axioms HasseCounting.Exec.stepSolve_eq
+#print axioms HasseCounting.Exec.rhs_eq
+#print axioms HasseCounting.Exec.run_card
+#print axioms HasseCounting.Exec.run_eq
+#print axioms HasseCounting.Exec.point_eq
+#print axioms HasseCounting.Exec.pass_iff
+#print axioms HasseCounting.Exec.grid_eq
+#print axioms HasseCounting.Exec.recover_eq
+#print axioms HasseCounting.Exec.recover_exact
+#print axioms HasseCounting.Exec.code_rank
+#print axioms HasseCounting.Exec.accepts_kind
+#print axioms HasseCounting.Exec.fixed_eq
+#print axioms HasseCounting.Exec.total_eq
+#print axioms HasseCounting.Exec.output_eq
+#print axioms HasseCounting.Exec.header_eq
+#print axioms HasseCounting.Exec.matrix_flat
+#print axioms HasseCounting.Exec.entry_eq
+#print axioms HasseCounting.Exec.decode_eq
+#print axioms HasseCounting.Exec.countBits_exact
+#print axioms HasseCounting.Stack.source_bank
+#print axioms HasseCounting.Stack.index_bank
+#print axioms HasseCounting.Stack.scratch_bank
+#print axioms HasseCounting.Stack.seek_forward
+#print axioms HasseCounting.Stack.seek_return
+#print axioms HasseCounting.Stack.seek_trace
+#print axioms HasseCounting.Stack.set_source
+#print axioms HasseCounting.Stack.set_size
+#print axioms HasseCounting.Stack.set_value
+#print axioms HasseCounting.Stack.set_output
+#print axioms HasseCounting.Stack.split_header
+#print axioms HasseCounting.Stack.copy_bits
+#print axioms HasseCounting.Stack.leading
+#print axioms HasseCounting.Stack.trim_bits
+#print axioms HasseCounting.Stack.emit
+#print axioms HasseCounting.Stack.wrap
+#print axioms HasseCounting.Stack.init_eq
+#print axioms HasseCounting.Stack.halt_eq
+#print axioms HasseCounting.Stack.protocol_time
+#print axioms HasseCounting.Stack.machine_of_body
+#print axioms HasseCounting.Stack.indexed_read
+#print axioms HasseCounting.Stack.read_comparison
+#print axioms HasseCounting.Stack.computes_realizes
+#print axioms HasseCounting.Stack.headline_of_computes
+#print axioms HasseCounting.Stack.bit_and
+#print axioms HasseCounting.Stack.digit_spec
+#print axioms HasseCounting.Stack.digit_step
+#print axioms HasseCounting.Stack.value_append
+#print axioms HasseCounting.Stack.product_spec
+#print axioms HasseCounting.Stack.zero_word
+#print axioms HasseCounting.Stack.product_exact
+#print axioms HasseCounting.Stack.Div.cmp_eq
+#print axioms HasseCounting.Stack.Div.complement
+#print axioms HasseCounting.Stack.Div.word_lt
+#print axioms HasseCounting.Stack.Div.subtract_spec
+#print axioms HasseCounting.Stack.Mul.write_factor
+#print axioms HasseCounting.Stack.Mul.write_operand
+#print axioms HasseCounting.Stack.Mul.write_acc
+#print axioms HasseCounting.Stack.Mul.write_saved
+#print axioms HasseCounting.Stack.Mul.write_result
+#print axioms HasseCounting.Stack.Mul.columns
+#print axioms HasseCounting.Stack.Mul.backwards
+#print axioms HasseCounting.Stack.Mul.times_trace
+#print axioms HasseCounting.Stack.Mul.times_exact
+#print axioms HasseCounting.Stack.Div.divide_spec
+#print axioms HasseCounting.Stack.Div.divide_exact
+#print axioms HasseCounting.Stack.Div.save_quotient
+#print axioms HasseCounting.Stack.Div.compare_trace
+#print axioms HasseCounting.Stack.Div.subtract_trace
+#print axioms HasseCounting.Stack.Div.divide_trace
+#print axioms HasseCounting.Stack.Div.divide_result
+#print axioms HasseCounting.Stack.Row.succ
+#print axioms HasseCounting.Stack.Row.advance_trace
+#print axioms HasseCounting.Stack.Row.reset_trace
+#print axioms HasseCounting.Stack.Row.address_trace
+#print axioms HasseCounting.Stack.Row.clear_trace
+#print axioms HasseCounting.Stack.Row.query_trace
+#print axioms HasseCounting.Stack.Div.linked
+#print axioms HasseCounting.Stack.Div.bits_length
+#print axioms HasseCounting.Stack.Div.bits_value
+#print axioms HasseCounting.Stack.Div.magnitude_spec
+#print axioms HasseCounting.Stack.Div.normalize
+#print axioms HasseCounting.Stack.Div.final_division
+#print axioms HasseCounting.Stack.Div.division_primitive
+#print axioms HasseCounting.Stack.Div.ticks_bound
+#print axioms HasseCounting.Stack.Div.final_time
