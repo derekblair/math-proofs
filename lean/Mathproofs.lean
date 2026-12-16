@@ -151,3 +151,6 @@ import MathProofs.TropicalTSP
 
 -- Majority-order balance, exchange bounds and nonadjacent maximizers (PR #184).
 import MathProofs.MajorityChord
+
+-- Five prescribed circuits with spanning-tree complement (PR #186).
+import MathProofs.PrescribedCDC

@@ -1,0 +1,63 @@
+import MathProofs.PrescribedCDC.Prescription
+import MathProofs.PrescribedCDC.Register
+
+/-! # Five prescribed circuits with spanning-tree complement -/
+
+namespace PrescribedCDC
+
+open SimpleGraph MarkedTreeCut MarkedTreeCut.TreeOrientation MarkedTreeCut.FivePalette
+open PrescribedCoverAlgebra
+
+universe u
+
+/-- From a single finite table check, obtain both a Klein-four flow on the
+contraction and a five-layer double cover with the prescribed layer.
+There is no graph-size bound or supplied rooting, chart or flow. -/
+theorem of_checked_table {D : List Row} (checked : check D = true)
+    {V : Type u} [Fintype V] [DecidableEq V] {G T Q : SimpleGraph V}
+    [Fintype G.edgeSet] [Fintype T.edgeSet]
+    [∀ v, Fintype (G.neighborSet v)] [∀ v, Fintype (T.neighborSet v)]
+    [∀ v, Fintype (Q.neighborSet v)]
+    (c : Circuits G Q) (tree : T.IsTree) (cubic : ∀ v, G.degree v = 3)
+    (cover : ∀ a b, G.Adj a b ↔ T.Adj a b ∨ Q.Adj a b)
+    (disjoint : ∀ a b, T.Adj a b → ¬Q.Adj a b)
+    (cyclicFour : ∀ s : V → Bool, HasCycleOn G s false → HasCycleOn G s true →
+      4 ≤ ∑ e ∈ G.edgeFinset, edgeCutWeight s e) :
+    ContractedFlow T c ∧
+    ∃ a b d e : Edge G → PrescribedCoverAlgebra.Bit,
+      FiveCover (incidentEdges G) a b d e (cycleBit Q) :=
+  solve_circuits c tree cubic cover disjoint cyclicFour (check_sound checked)
+
+/-- The representative form of the same finite test. -/
+theorem of_relative_check {D : List Row} (checked : relativeCheck D = true)
+    {V : Type u} [Fintype V] [DecidableEq V] {G T Q : SimpleGraph V}
+    [Fintype G.edgeSet] [Fintype T.edgeSet]
+    [∀ v, Fintype (G.neighborSet v)] [∀ v, Fintype (T.neighborSet v)]
+    [∀ v, Fintype (Q.neighborSet v)]
+    (c : Circuits G Q) (tree : T.IsTree) (cubic : ∀ v, G.degree v = 3)
+    (cover : ∀ a b, G.Adj a b ↔ T.Adj a b ∨ Q.Adj a b)
+    (disjoint : ∀ a b, T.Adj a b → ¬Q.Adj a b)
+    (cyclicFour : ∀ s : V → Bool, HasCycleOn G s false → HasCycleOn G s true →
+      4 ≤ ∑ e ∈ G.edgeFinset, edgeCutWeight s e) :
+    ContractedFlow T c ∧
+    ∃ a b d e : Edge G → PrescribedCoverAlgebra.Bit,
+      FiveCover (incidentEdges G) a b d e (cycleBit Q) :=
+  solve_circuits c tree cubic cover disjoint cyclicFour (relative_sound checked)
+
+/-- The graph claim conditional only on one fixed, finite Boolean equality. -/
+theorem of_register (checked : Register.accepted = true)
+    {V : Type u} [Fintype V] [DecidableEq V] {G T Q : SimpleGraph V}
+    [Fintype G.edgeSet] [Fintype T.edgeSet]
+    [∀ v, Fintype (G.neighborSet v)] [∀ v, Fintype (T.neighborSet v)]
+    [∀ v, Fintype (Q.neighborSet v)]
+    (c : Circuits G Q) (tree : T.IsTree) (cubic : ∀ v, G.degree v = 3)
+    (cover : ∀ a b, G.Adj a b ↔ T.Adj a b ∨ Q.Adj a b)
+    (disjoint : ∀ a b, T.Adj a b → ¬Q.Adj a b)
+    (cyclicFour : ∀ s : V → Bool, HasCycleOn G s false → HasCycleOn G s true →
+      4 ≤ ∑ e ∈ G.edgeFinset, edgeCutWeight s e) :
+    ContractedFlow T c ∧
+    ∃ a b d e : Edge G → PrescribedCoverAlgebra.Bit,
+      FiveCover (incidentEdges G) a b d e (cycleBit Q) :=
+  solve_circuits c tree cubic cover disjoint cyclicFour (Register.solver checked)
+
+end PrescribedCDC

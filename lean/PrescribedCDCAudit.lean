@@ -1,0 +1,51 @@
+import MathProofs.PrescribedCDC
+import Lean
+
+/-! Named milestones and a dependency audit of every compiled declaration. -/
+
+#print axioms MarkedTreeCut.sparse_ghosts_rule_out_all_obstructions
+#print axioms MarkedTreeCut.robust_has_flow_of_ambient_catalogue
+#print axioms MarkedTreeCut.FivePalette.has_flow_of_five_terminal
+#print axioms MarkedTreeCut.FivePalette.Valid.solver
+#print axioms MarkedTreeCut.FivePalette.Relative.valid
+#print axioms MarkedTreeCut.FivePalette.SparseTests.sufficient
+#print axioms MarkedTreeCut.FivePalette.Register.first_pair
+#print axioms MarkedTreeCut.FivePalette.Register.accepted
+#print axioms MarkedTreeCut.FivePalette.Register.solver
+#print axioms MarkedTreeCut.TreeOrientation.cubic_inputs_lift_abstract_solver
+#print axioms PrescribedCoverAlgebra.prescribed_five_algebra
+#print axioms PrescribedCoverAlgebra.unindexed_cubic_to_prescribed_five
+#print axioms PrescribedCoverAlgebra.Circuits.labels
+#print axioms PrescribedCoverAlgebra.solve_circuits
+#print axioms PrescribedCDC.of_checked_table
+#print axioms PrescribedCDC.of_relative_check
+#print axioms PrescribedCDC.of_register
+
+open Lean
+
+run_cmd do
+  let env ← getEnv
+  let allowed := [`propext, `Classical.choice, `Quot.sound]
+  let mut modules : Nat := 0
+  let mut total : Nat := 0
+  let mut thms : Nat := 0
+  let mut used : List Name := []
+  for name in env.header.moduleNames, data in env.header.moduleData do
+    if (`MathProofs.PrescribedCDC).isPrefixOf name then
+      modules := modules + 1
+      let mut count : Nat := 0
+      for n in data.constNames do
+        match env.find? n with
+        | none => throwError "Missing declaration {n}"
+        | some (.thmInfo _) => count := count + 1
+        | some (.axiomInfo _) => throwError "Local axiom {n}"
+        | _ => pure ()
+        for ax in ← collectAxioms n do
+          unless allowed.contains ax do throwError "{name} / {n} uses {ax}"
+          unless used.contains ax do used := ax :: used
+      IO.println s!"{name} declarations={data.constNames.size} theorems={count}"
+      total := total + data.constNames.size
+      thms := thms + count
+  unless modules == 41 && thms > 0 do throwError "Wrong module scope"
+  IO.println s!"MODULES={modules} DECLARATIONS={total} THEOREMS={thms}"
+  IO.println s!"AXIOMS={used.length} {used} NONSTANDARD=0"
