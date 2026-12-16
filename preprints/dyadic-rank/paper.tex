@@ -34,8 +34,8 @@ host. We factor its two directed sibling blocks separately and pair two
 matrices of moments. We prove an exact contraction identity, bound its
 dimensions by the sibling ranks of the original adjacency matrix, and
 remove collisions in $K_{2,p}$ by a signed recurrence. A separate support
-inversion checks simple cycles, and a corrected sixth trace counts
-six-cycles exactly. We also give an exact signed modular
+inversion checks simple cycles, and corrected sixth and seventh traces
+count six- and seven-cycles exactly. We also give an exact signed modular
 reference construction for totals and all role profiles, and separate
 the cost of that construction from the proposed fast bounds.
 \end{abstract}
@@ -282,8 +282,8 @@ $4,6,7,8$ are $1680,20160,40320,40320$, respectively. Each undirected
 edge cycle has $k$ starts and two orientations. Dividing by $2k$
 gives $210,1680,2880,2520$. Section 10 proves the orbit division for
 a separate raw-list specification. Fast methods based on role
-partitions require quotient-specific identities. Section 21 proves
-them for six-cycles.
+partitions require quotient-specific identities. Sections 21 and 22
+prove them for six- and seven-cycles.
 
 \page{What the schedule would cost}
 
@@ -1030,22 +1030,24 @@ of six positions have this property, and rotations and reflections
 group them into 12 orbits. For a representative $\sigma$ of an orbit
 $O$ put $\kappa_O=|O|\prod_B(-1)^{|B|-1}(|B|-1)!$, the M\"obius weight
 of $\sigma$ times the orbit size. Write $\sigma\le\ker y$ when $y$ is
-constant on every block of $\sigma$. Theorem \code{Six.pattern\_eq}
+constant on every block of $\sigma$. Theorem \code{CycleKernel.pattern\_eq}
 proves that every walk without equal neighbors satisfies
 \[
  \sum_g\sum_O\kappa_O\,[\sigma_O\le\ker(x\circ g)]
    =12\,[x\text{ is injective}],
 \]
-with $g$ running over the 12 rotations and reflections. Replacing each
-value by the first position carrying it changes no test and leaves a
-value at most $i$ at position $i$. A kernel computation checks all 720
-such labelings.
+with $g$ running over the 12 rotations and reflections. The module
+\code{CycleKernel} states this for every length $k$, with $2k$ in place
+of 12. Replacing each value by the least position carrying it changes no
+test, and every position then holds the least position of its block. A
+kernel computation (\code{Six.table}) checks all 203 such labelings, one
+for each partition.
 
 \head{Restricted walk sums.} Give a walk the weight
 $\prod_iA_{x_ix_{i+1}}$, which a symmetric matrix keeps under every $g$.
 Summing the identity over all walks gives twelve times the labeled
 six-cycle count on one side and twelve times $\sum_O\kappa_Oh_O$ on the
-other (\code{Six.labeled\_eq}). Here $h_O$ is the total weight of the
+other (\code{CycleKernel.labeled\_eq}). Here $h_O$ is the total weight of the
 walks constant on the blocks of $\sigma_O$. Eliminating the repeated
 positions and using $A_{vu}=A_{uv}$ and $A_{uv}^2=A_{uv}$ closes each
 $h_O$. The shape merges the equal positions.
@@ -1073,7 +1075,62 @@ $-4$. Each row is a theorem named by its equations, such as
 \code{Six.hom\_0214} for the first diamond row. Dividing the labeled
 count by $2\cdot6$ as in Section 10 gives the formula.
 
+\page{Correcting the seventh trace}
+
+\head{The formula.} For the same hosts, Theorem \code{Seven.corrected}
+proves that the number of seven-cycles is one fourteenth of
+\begin{align*}
+ &\tr A^7-7\sum_v d_v(A^5)_{vv}-7\sum_v(A^3)_{vv}(A^4)_{vv}+7\tr A^5
+   +21\sum_{u,v}A_{uv}(A^2)_{uv}(A^3)_{uv}\\
+ &\quad+14\sum_v d_v^2(A^3)_{vv}+7\sum_{u,v}d_uA_{uv}d_v(A^2)_{uv}
+   +7\sum_{u,v}d_uA_{uv}(A^3)_{vv}+7\sum_{u,v}A_{uv}(A^2)_{uv}^3\\
+ &\quad-77\sum_v d_v(A^3)_{vv}-28\sum_{u,v}A_{uv}(A^2)_{uv}^2+56\tr A^3 .
+\end{align*}
+
+\head{Kernels.} Exactly 162 of the 877 partitions of seven positions keep
+neighboring positions apart. The 14 rotations and reflections group them
+into 20 orbits. A kernel computation (\code{Seven.table}) checks the
+identity of Section 21, with 14 in place of 12, on the 877 labelings by
+least positions. \code{CycleKernel.labeled\_eq} then expresses the labeled
+seven-cycle count as $\sum_O\kappa_Oh_O$. Each representative below lists
+its surviving positions in the summation order of its closed form.
+
+\head{Restricted walk sums.} The rows use the conventions of
+Section 21. Closing $h_O$ uses $A_{vu}=A_{uv}$ and $A_{uv}^2=A_{uv}$ as
+before, and $(A^3)_{vu}=(A^3)_{uv}$ for one triangle-and-square row.
+\begin{center}
+\small\renewcommand{\arraystretch}{1}
+\begin{tabular}{llrl}
+Shape & Equal positions & $\kappa_O$ & $h_O$\\
+\hline
+heptagon & none & $1$ & $\tr A^7$\\
+pentagon with a leaf & $0{=}2$ & $-7$ & $\sum_v d_v(A^5)_{vv}$\\
+triangle and square at a vertex & $0{=}3$ & $-7$ & $\sum_v(A^3)_{vv}(A^4)_{vv}$\\
+pentagon & $0{=}2$, $1{=}3$ & $7$ & $\tr A^5$\\
+triangle and square on an edge & $0{=}3$, $1{=}6$ & $14$ & $\sum_{u,v}A_{uv}(A^2)_{uv}(A^3)_{uv}$\\
+triangle and square on an edge & $0{=}3$, $1{=}4$ & $7$ & $\sum_{u,v}A_{uv}(A^2)_{uv}(A^3)_{uv}$\\
+triangle, two leaves at a vertex & $0{=}2{=}4$ & $14$ & $\sum_v d_v^2(A^3)_{vv}$\\
+triangle, leaves at two vertices & $0{=}5$, $1{=}3$ & $7$ & $\sum_{u,v}d_uA_{uv}d_v(A^2)_{uv}$\\
+triangle with a two-edge tail & $0{=}5$, $1{=}4$ & $7$ & $\sum_{u,v}d_uA_{uv}(A^3)_{vv}$\\
+three triangles on an edge & $0{=}3$, $1{=}5$ & $7$ & $\sum_{u,v}A_{uv}(A^2)_{uv}^3$\\
+triangle with a leaf & $0{=}2$, $3{=}5$, $4{=}6$ & $-7$ & $\sum_v d_v(A^3)_{vv}$\\
+triangle with a leaf & $0{=}2{=}4$, $1{=}3$ & $-14$ & $\sum_v d_v(A^3)_{vv}$\\
+triangle with a leaf & $0{=}2{=}4$, $3{=}5$ & $-28$ & $\sum_v d_v(A^3)_{vv}$\\
+triangle with a leaf & $0{=}2{=}4$, $3{=}6$ & $-28$ & $\sum_v d_v(A^3)_{vv}$\\
+diamond & $0{=}5$, $1{=}3$, $2{=}6$ & $-7$ & $\sum_{u,v}A_{uv}(A^2)_{uv}^2$\\
+diamond & $0{=}3$, $1{=}5$, $2{=}4$ & $-14$ & $\sum_{u,v}A_{uv}(A^2)_{uv}^2$\\
+diamond & $0{=}3$, $1{=}5$, $2{=}6$ & $-7$ & $\sum_{u,v}A_{uv}(A^2)_{uv}^2$\\
+triangle & $0{=}2{=}4$, $1{=}3{=}5$ & $28$ & $\tr A^3$\\
+triangle & $0{=}2{=}5$, $1{=}3$, $4{=}6$ & $14$ & $\tr A^3$\\
+triangle & $0{=}2{=}5$, $1{=}4$, $3{=}6$ & $14$ & $\tr A^3$
+\end{tabular}
+\end{center}
+Twelve shapes occur. The shared shapes collect $21$, $-77$, $-28$ and
+$56$. Theorems such as \code{Seven.hom\_0316} prove the rows. Dividing by
+$2\cdot7$ gives the formula.
+
 \head{What remains.} Evaluating these terms in the stored hierarchy,
 including the scaled products and the edge overlaps $(A^2)_{uv}$, and
-their bit costs remain open, as do seven- and eight-cycles.
+their bit costs remain open. So do eight-cycles, whose 715 loopless
+kernels form 81 orbits and 35 shapes.
 \end{document}

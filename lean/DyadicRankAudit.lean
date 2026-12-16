@@ -309,19 +309,25 @@ example : Route.hits (Route.mask ([3,1,3] : List (Fin 4))) [2,1,0,3] = (2,12) :=
 #print axioms DyadicRank.Four.both_eq
 #print axioms DyadicRank.Four.corrected
 
-/- The identity labeling of the hexagon is injective, an alternating one is not. -/
-example : Six.pattern (fun i : ZMod 6 => i) = 12 := by decide
-example : Six.pattern ![(0 : Fin 2), 1, 0, 1, 0, 1] = 0 := by decide
+/- Identity labelings are injective; alternating ones are not. -/
+example : CycleKernel.pattern Six.shapes (fun i : ZMod 6 => i) = 12 := by decide +kernel
+example : CycleKernel.pattern Six.shapes ![(0 : Fin 2), 1, 0, 1, 0, 1] = 0 := by decide +kernel
+example : CycleKernel.pattern Seven.shapes (fun i : ZMod 7 => i) = 14 := by decide +kernel
+example : CycleKernel.pattern Seven.shapes ![(0 : Fin 3), 1, 0, 1, 0, 1, 2] = 0 := by
+  decide +kernel
 
 #check DyadicRank.Six.corrected
+#check DyadicRank.Seven.corrected
+#print axioms DyadicRank.CycleKernel.mem_canon
+#print axioms DyadicRank.CycleKernel.canon_mem
+#print axioms DyadicRank.CycleKernel.pattern_eq
+#print axioms DyadicRank.CycleKernel.walk_turn
+#print axioms DyadicRank.CycleKernel.motion_sum
+#print axioms DyadicRank.CycleKernel.pattern_sum
+#print axioms DyadicRank.CycleKernel.labeled_sum
+#print axioms DyadicRank.CycleKernel.scaled
+#print axioms DyadicRank.CycleKernel.labeled_eq
 #print axioms DyadicRank.Six.table
-#print axioms DyadicRank.Six.pattern_eq
-#print axioms DyadicRank.Six.walk_turn
-#print axioms DyadicRank.Six.motion_sum
-#print axioms DyadicRank.Six.pattern_sum
-#print axioms DyadicRank.Six.labeled_sum
-#print axioms DyadicRank.Six.twelve
-#print axioms DyadicRank.Six.labeled_eq
 #print axioms DyadicRank.Six.hom_eq
 #print axioms DyadicRank.Six.hom_nil
 #print axioms DyadicRank.Six.hom_02
@@ -336,6 +342,30 @@ example : Six.pattern ![(0 : Fin 2), 1, 0, 1, 0, 1] = 0 := by decide
 #print axioms DyadicRank.Six.hom_022413
 #print axioms DyadicRank.Six.hom_02241335
 #print axioms DyadicRank.Six.corrected
+#print axioms DyadicRank.Seven.table
+#print axioms DyadicRank.Seven.hom_eq
+#print axioms DyadicRank.Seven.pow_three_comm
+#print axioms DyadicRank.Seven.hom_nil
+#print axioms DyadicRank.Seven.hom_02
+#print axioms DyadicRank.Seven.hom_03
+#print axioms DyadicRank.Seven.hom_0213
+#print axioms DyadicRank.Seven.hom_0316
+#print axioms DyadicRank.Seven.hom_0224
+#print axioms DyadicRank.Seven.hom_0513
+#print axioms DyadicRank.Seven.hom_0514
+#print axioms DyadicRank.Seven.hom_0314
+#print axioms DyadicRank.Seven.hom_0315
+#print axioms DyadicRank.Seven.hom_023546
+#print axioms DyadicRank.Seven.hom_051326
+#print axioms DyadicRank.Seven.hom_031524
+#print axioms DyadicRank.Seven.hom_022413
+#print axioms DyadicRank.Seven.hom_022435
+#print axioms DyadicRank.Seven.hom_022436
+#print axioms DyadicRank.Seven.hom_031526
+#print axioms DyadicRank.Seven.hom_02241335
+#print axioms DyadicRank.Seven.hom_02251346
+#print axioms DyadicRank.Seven.hom_02251436
+#print axioms DyadicRank.Seven.corrected
 
 #check DyadicRank.Binary.capped_spec
 #check DyadicRank.Binary.prune_le
@@ -613,7 +643,7 @@ open Lean
           used := used.insert ax
         checked := checked + 1
       IO.println s!"{m} {data.constNames.size}"
-  unless modules == 119 && checked > 0 do
+  unless modules == 120 && checked > 0 do
     throwError "Unexpected scope: {modules} modules with {checked} declarations"
   IO.println s!"MODULES={modules} DECLARATIONS={checked} THEOREMS={theorems}"
   IO.println s!"AXIOMS={used.size} NONSTANDARD=0"

@@ -2,7 +2,7 @@
 
 [Paper](paper.pdf) · [LaTeX](paper.tex) · [Lean proof map](../../lean/docs/dyadic-rank.md) · [Verification](../../VERIFY-182.md)
 
-**Partial verification.** The twenty-one-page note proves the rational cut-rank bound for weighted path products, the balanced contraction for parallel paths, and a signed recurrence for injective bicliques. It also gives a fourth-trace identity and a reference inversion for simple cycles. Sections 7–9 cover pivot discovery, application of a stored hierarchy, Gram certificates, small primes, signed CRT, bit-column arithmetic and reverse accumulation of role profiles. Section 10 proves cycle normalization, binary Walsh evaluation and the series-parallel kernel width recurrence. Sections 11–13 derive the sparse basis and projection, multiply stored hierarchies, and recover signed parallel-path totals over a common set of primes. Sections 14–15 cover trie construction, modular word operations and the signed integer sieve with exact normalization. Sections 16–17 give an addressable array for the input, a signed field sieve and a mixed-radix reconstruction with explicit arithmetic charges. Sections 18–19 cover deterministic prime generation, screening, cached Gram matrices and reuse of packed integer projections. Section 20 screens all candidates with one product tree and one remainder tree and charges the exclusion product, given an assumed multiplication charge. Section 21 proves the corrected sixth trace for six-cycles, with ten quotient shapes and their coefficients. The proposed bit times in Section 6 remain open in Lean.
+**Partial verification.** The twenty-two-page note proves the rational cut-rank bound for weighted path products, the balanced contraction for parallel paths, and a signed recurrence for injective bicliques. It also gives a fourth-trace identity and a reference inversion for simple cycles. Sections 7–9 cover pivot discovery, application of a stored hierarchy, Gram certificates, small primes, signed CRT, bit-column arithmetic and reverse accumulation of role profiles. Section 10 proves cycle normalization, binary Walsh evaluation and the series-parallel kernel width recurrence. Sections 11–13 derive the sparse basis and projection, multiply stored hierarchies, and recover signed parallel-path totals over a common set of primes. Sections 14–15 cover trie construction, modular word operations and the signed integer sieve with exact normalization. Sections 16–17 give an addressable array for the input, a signed field sieve and a mixed-radix reconstruction with explicit arithmetic charges. Sections 18–19 cover deterministic prime generation, screening, cached Gram matrices and reuse of packed integer projections. Section 20 screens all candidates with one product tree and one remainder tree and charges the exclusion product, given an assumed multiplication charge. Sections 21 and 22 prove the corrected sixth and seventh traces for six- and seven-cycles, with ten and twelve quotient shapes and their coefficients. The proposed bit times in Section 6 remain open in Lean.
 
 The [main research packet](../../research/rational-parallel-path-homs/PROOF.md) concerns fixed patterns on simple graphs presented in a given order. For the three-path case the target is $\widetilde O(mr+nr^w)$, with $r$ bounding the rational sibling ranks and $w$ an available exact square multiplication exponent. The formal development separates the identity from the cost of obtaining and using the factors.
 
@@ -32,8 +32,8 @@ sha256sum paper.tex paper.pdf
 
 | File | SHA-256 |
 |---|---|
-| [paper.tex](paper.tex) | `0afdccc2c3712f0eae184815046dd57ddb11629000960460aca5b96918b0340f` |
-| [paper.pdf](paper.pdf) | `0050a138b18f7f8a6b46ad3acc7e655f3ba772729d32baff0c642ade15726353` |
+| [paper.tex](paper.tex) | `1a9cf84e9ef89564d791d8ee42954a72ce9856abe7ba0f03c4e00074c03aee25` |
+| [paper.pdf](paper.pdf) | `5153aacc328604c183fff0c4758ff82ccb664aea32ac4f8872448a1c74db6099` |
 
 ## Citation
 
