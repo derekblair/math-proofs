@@ -47,17 +47,17 @@ theorem oracle_eq (e : Ready o N v) (R M : ℕ) (u z : Weight (Fin n)) {p : ℕ}
   simp only [oracle,fieldStore_eq e,WordSieve.trial,dite_eq_left hp,
     WordSieve.evaluate,WordSieve.leaf]
 
-def solve (a : Archive o) (R M : ℕ) (u z : Weight (Fin n)) {p : ℕ}
+def solve (σ : PrimeTable.Screening) (a : Archive o) (R M : ℕ) (u z : Weight (Fin n)) {p : ℕ}
     (w : Fin p → Weight (Fin n)) :=
-  Radix.generate _ (positive a) (WordSieve.bits n M p) (WordSieve.wide n M p)
+  Radix.generate σ _ (positive a) (WordSieve.bits n M p) (WordSieve.wide n M p)
     (WordSieve.bound n M p) (oracle a R M u z w)
 
-theorem solve_eq (e : Ready o N v) (R M : ℕ) (u z : Weight (Fin n)) {p : ℕ}
-    (w : Fin p → Weight (Fin n)) :
+theorem solve_eq (σ : PrimeTable.Screening) (e : Ready o N v) (R M : ℕ) (u z : Weight (Fin n))
+    {p : ℕ} (w : Fin p → Weight (Fin n)) :
     let t := WordSieve.solve v o R M u z w
-    solve (freeze o v) R M u z w = (t.1,t.2+
-      (PrimeTable.find (Arena.avoid v o) (Radix.requests (WordSieve.bound n M p))).2) := by
-  rw [solve,Radix.generate_eq _ _ _ _ _ _ _ (oracle_eq e R M u z w),divisor_spec e]
+    solve σ (freeze o v) R M u z w = (t.1,t.2+
+      (σ.run (Arena.avoid v o) (Radix.requests (WordSieve.bound n M p))).2) := by
+  rw [solve,Radix.generate_eq σ _ _ _ _ _ _ _ (oracle_eq e R M u z w),divisor_spec e]
   rfl
 
 end DyadicRank.Cache

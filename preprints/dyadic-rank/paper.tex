@@ -885,7 +885,7 @@ $L=F(s+\lceil\log_2 D\rceil)$. Screen by binary division and take
 the first $s$ survivors. Each candidate costs
 $\lceil\log_2(D+1)\rceil(1+\lceil\log_2 L\rceil)$ columns. This
 direct screening can be quadratic up to logarithms in the bit length
-of $D$. Faster batch screening remains an open step.
+of $D$. Section 20 replaces it by product and remainder trees.
 
 \page{Sharing overlaps and integer projections}
 
@@ -929,8 +929,81 @@ external. The right factor uses the identified rows in the host.
 gives the same hierarchy as Section 13. The stored determinants also
 give the common exclusion product. Theorems \code{Cache.parallel}
 and \code{Cache.from\_lists} connect this construction to signed path
-and injection sums. Remaining costs include index enumeration,
-physical memory access, integer projection and determinant arithmetic,
+and injection sums for every screening procedure of Section 20.
+Remaining costs include index enumeration, physical memory access,
+integer projection, the elimination that yields the determinants,
 field kernels and compilation of efficient role profiles. The time
 claim of Section 6 remains conditional.
+
+\page{Screening by remainder trees}
+
+\head{A multiplication charge.} Write $\beta(x)=\lceil\log_2(x+1)\rceil$
+for the bit length of $x\ge0$, so that $\beta(xy)\le\beta(x)+\beta(y)$.
+A product or remainder whose operands have total length $N$ is charged
+$\mu(N)$. We assume only that $\mu$ is monotone and superadditive,
+$\mu(a)+\mu(b)\le\mu(a+b)$. By \code{Batch.quasi} the charge
+$\mu(N)=N(\lceil\log_2N\rceil+1)$ qualifies. No multiplication or
+division routine with such a charge is formalized here, so $\mu$ is a
+hypothesis on the arithmetic.
+
+\head{Two trees.} Split a list of $\ell\ge2$ positive moduli after
+$\lfloor\ell/2\rfloor$ entries and recurse. The height is at most
+$\lceil\log_2\ell\rceil$. Each node stores the product of its leaves.
+Reduce $y$ modulo the root and pass each residue to both children,
+reducing it modulo each child product. Theorem
+\code{Batch.remainders\_spec} shows that the leaves receive $y\bmod q$
+in list order, at a charge of at most
+\[
+ \mu(\beta(y)+w)+3\lceil\log_2\ell\rceil\,\mu(2w),\qquad
+ w=1+\textstyle\sum_q\beta(q).
+\]
+On each level the node products have total length at most $w$, and a
+residue is smaller than the product it came from. Superadditivity
+bounds the charges of a level by a single charge.
+
+\head{The screen.} For $s$ requested primes and a positive exclusion
+product $D$, list the primes up to $L=F(s+\lceil\log_2D\rceil)$ as in
+Section 18. Reduce $D$ modulo all of them with the two trees and keep
+those with a nonzero residue. Theorem \code{PrimeTable.batch\_spec}
+proves that the first $s$ survivors are the requested primes. Besides
+the marking allowance the charge is at most
+\[
+ \mu(\beta(D)+T)+3\lceil\log_2(L+1)\rceil\,\mu(2T)+T,\qquad
+ T=(L+1)\beta(L)+1.
+\]
+The last $T$ pays one column per residue bit for the zero tests. With
+the charge of \code{Batch.quasi}, theorem \code{PrimeTable.batch\_quasi}
+bounds this by $(3\lceil\log_2(L+1)\rceil+2)X(\lceil\log_2X\rceil+1)$,
+where $X=\beta(D)+2T$. Direct division costs
+$(L+1)\beta(D)(1+\lceil\log_2L\rceil)$ columns, and $L$ grows with
+$\log_2D$.
+
+\head{A screening parameter.} A screening procedure returns a list and
+a charge, with a bound and a proof that the list is the sorted
+specification and the charge is at most the marking allowance plus the
+bound at $L$. \code{PrimeTable.direct} divides and \code{PrimeTable.tree}
+uses the two trees. The CRT generator and \code{Cache.solve},
+\code{Cache.paths}, \code{Cache.parallel}, \code{Cache.from\_lists}
+and \code{Cache.divideCopies} take the procedure as an argument.
+Theorem \code{Radix.generate\_fst} shows that the value does not
+depend on it.
+
+\head{The exclusion product.} The stored determinants give $D$ along
+the order tree. Each split multiplies the two child products, the two
+determinants and the two results. Theorem \code{Cache.exclusion\_le}
+identifies the outcome with the exclusion product at a charge of at
+most
+\[
+ 3H\mu\big(P+2^H\big),\qquad
+ P=(2S+3)a+Hn\big[H+(r+1)b_r\big]+2(2^H-1)b_r .
+\]
+Here $P$ bounds the packed array of Section 16 and the payload of
+Section 19. The determinant lengths are covered by the payload, and
+each leaf of the order tree adds one bit for its empty product.
+
+\head{What remains.} The charge $\mu$ is assumed, not implemented. The
+tree layout, its memory traffic and the loop control are not charged.
+The thresholds $s$ and $L$, the transfer of the table into the tree and
+the elimination producing the determinants keep the status of
+Sections 18 and 19.
 \end{document}

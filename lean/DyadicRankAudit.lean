@@ -418,6 +418,11 @@ example : (PrimeTable.layers 8 8).writes = 5 := by decide
 example : PrimeTable.enumerate 0 = ([],0) := by decide
 example : PrimeTable.enumerate 1 = ([],6) := by decide
 example : PrimeTable.screen 3 4 10 [2,3,5,7] = ([3,7],64) := by decide
+/- The remainder tree on the same table gives the residues of 10, and the
+survivors agree with the direct screen. -/
+example : (Batch.ModTree.node (.node (.leaf 2) (.leaf 3)) (.node (.leaf 5) (.leaf 7))).residues 10 =
+    [0,1,0,3] := by decide
+example : PrimeTable.survivors [2,3,5,7] [0,1,0,3] = [3,7] := by decide
 example : Cache.readInt (Cache.bias 4 (-15)) = -15 := by decide
 example : Cache.readInt (Cache.bias 4 15) = 15 := by decide
 
@@ -455,10 +460,47 @@ example : Cache.readInt (Cache.bias 4 15) = 15 := by decide
 #print axioms DyadicRank.PrimeTable.screen_eq
 #print axioms DyadicRank.PrimeTable.find_spec
 
+#check DyadicRank.Batch.remainders_spec
+#check DyadicRank.PrimeTable.batch_spec
+#check DyadicRank.PrimeTable.batch_quasi
+#check DyadicRank.Cache.exclusion_le
+#print axioms DyadicRank.Batch.lt_two_pow
+#print axioms DyadicRank.Batch.bits_mono
+#print axioms DyadicRank.Batch.bits_le
+#print axioms DyadicRank.Batch.bits_mul
+#print axioms DyadicRank.Batch.quasi
+#print axioms DyadicRank.Batch.ModTree.bits_prod
+#print axioms DyadicRank.Batch.ModTree.prod_pos
+#print axioms DyadicRank.Batch.ModTree.down_mod
+#print axioms DyadicRank.Batch.ModTree.residues_eq
+#print axioms DyadicRank.Batch.ModTree.mulCost_le
+#print axioms DyadicRank.Batch.ModTree.modCost_le
+#print axioms DyadicRank.Batch.ModTree.cost_le
+#print axioms DyadicRank.Batch.balanced_toList
+#print axioms DyadicRank.Batch.balanced_height
+#print axioms DyadicRank.Batch.balanced_weight
+#print axioms DyadicRank.Batch.balanced_weight_le
+#print axioms DyadicRank.Batch.remainders_spec
+#print axioms DyadicRank.PrimeTable.survivors_eq
+#print axioms DyadicRank.PrimeTable.scan_pos
+#print axioms DyadicRank.PrimeTable.scan_length
+#print axioms DyadicRank.PrimeTable.scan_bits
+#print axioms DyadicRank.PrimeTable.batch_spec
+#print axioms DyadicRank.PrimeTable.batch_eq_find
+#print axioms DyadicRank.PrimeTable.batch_quasi
+#print axioms DyadicRank.PrimeTable.direct
+#print axioms DyadicRank.PrimeTable.tree
+#print axioms DyadicRank.Cache.bits_product
+#print axioms DyadicRank.Cache.exclusionCost_le
+#print axioms DyadicRank.Cache.divisor_bits
+#print axioms DyadicRank.Cache.exclusionWeight_le
+#print axioms DyadicRank.Cache.exclusion_le
+
 #check DyadicRank.Radix.generate_eq
 #print axioms DyadicRank.Radix.consume_eq
 #print axioms DyadicRank.Radix.certified
 #print axioms DyadicRank.Radix.generate_eq
+#print axioms DyadicRank.Radix.generate_fst
 
 #check DyadicRank.Cache.matrix_eq
 #check DyadicRank.Cache.vote_eq
@@ -543,7 +585,7 @@ open Lean
           used := used.insert ax
         checked := checked + 1
       IO.println s!"{m} {data.constNames.size}"
-  unless modules == 114 && checked > 0 do
+  unless modules == 117 && checked > 0 do
     throwError "Unexpected scope: {modules} modules with {checked} declarations"
   IO.println s!"MODULES={modules} DECLARATIONS={checked} THEOREMS={theorems}"
   IO.println s!"AXIOMS={used.size} NONSTANDARD=0"

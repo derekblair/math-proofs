@@ -28,20 +28,20 @@ theorem pathOracle_eq (e : Ready o N v) (diag : Bool) (R : ℕ)
   let : Fact q.Prime := ⟨hp⟩
   simp only [pathOracle,fieldStore_eq e,values,dite_eq_left hp,residue]
 
-def paths (a : Archive o) (diag : Bool) (R M : ℕ)
+def paths (σ : PrimeTable.Screening) (a : Archive o) (diag : Bool) (R M : ℕ)
     (ks : List (Weights (Fin n))) (u z : Fin n → ℤ) :=
   let p := (ks.map List.length).sum
-  Radix.generate _ (positive a) (WordSieve.bits n M p) (wide n M p)
+  Radix.generate σ _ (positive a) (WordSieve.bits n M p) (wide n M p)
     (bound n M p) (pathOracle a diag R ks u z)
 
-def setupColumns (n D M p : ℕ) :=
+def setupColumns (σ : PrimeTable.Screening) (n D M p : ℕ) :=
   Radix.requests (bound n M p) * Radix.fee (WordSieve.bits n M p) (wide n M p) +
-    wide n M p + (PrimeTable.find D (Radix.requests (bound n M p))).2
+    wide n M p + (σ.run D (Radix.requests (bound n M p))).2
 
-theorem paths_eq (e : Ready o N v) (diag : Bool) (R M : ℕ)
+theorem paths_eq (σ : PrimeTable.Screening) (e : Ready o N v) (diag : Bool) (R M : ℕ)
     (ks : List (Weights (Fin n))) (u z : Fin n → ℤ) :
-    paths (freeze o v) diag R M ks u z =
-      (Arena.evaluate v o diag R M ks u z,setupColumns n (Arena.avoid v o) M
+    paths σ (freeze o v) diag R M ks u z =
+      (Arena.evaluate v o diag R M ks u z,setupColumns σ n (Arena.avoid v o) M
         (ks.map List.length).sum) := by
   let p := (ks.map List.length).sum
   let ps := primesFor v o M p
@@ -52,7 +52,7 @@ theorem paths_eq (e : Ready o N v) (diag : Bool) (R M : ℕ)
       (Nat.pow_le_pow_right (by decide) (bits_le e M p q hq)),rfl⟩
   have hr := Radix.recover_spec (WordSieve.bits n M p) (wide n M p) (bound n M p) y
     (fun q => (y q).val) ps hh.2.1 he hh.2.2.2 (fits e M p)
-  rw [paths,Radix.generate_eq _ _ _ _ _ _ (fun q => ((y q).val,0))
+  rw [paths,Radix.generate_eq σ _ _ _ _ _ _ (fun q => ((y q).val,0))
     (pathOracle_eq e diag R ks u z),divisor_spec e,Radix.output_eq]
   have hl : ps.length = Radix.requests (bound n M p) := hh.1
   simp only [Arena.evaluate,Fintype.card_fin]
@@ -62,12 +62,12 @@ theorem paths_eq (e : Ready o N v) (diag : Bool) (R M : ℕ)
   simp only [List.map_const',List.sum_replicate,smul_zero,zero_add]
   rfl
 
-theorem parallel (o : Order (Fin n)) (N : Input n) (R M : ℕ)
+theorem parallel (σ : PrimeTable.Screening) (o : Order (Fin n)) (N : Input n) (R M : ℕ)
     (ks : List (Weights (Fin n))) (u z : Fin n → ℤ)
     (hu : ∀ i, |u i| ≤ (M:ℤ)) (hz : ∀ i, |z i| ≤ (M:ℤ))
     (hk : ∀ ws ∈ ks, ∀ f ∈ ws, ∀ i, |f i| ≤ (M:ℤ)) :
-    (paths (Cache.build o N) true R M ks u z).1 = Hier.total N ks u z := by
-  rw [Cache.build,paths_eq (compiled o N).1,Arena.evaluate_eq (compiled o N).1,
+    (paths σ (Cache.build o N) true R M ks u z).1 = Hier.total N ks u z := by
+  rw [Cache.build,paths_eq σ (compiled o N).1,Arena.evaluate_eq (compiled o N).1,
       exactOn_eq _ _ _ _ _ _ _ _ hu hz hk,masked_true]
 
 end DyadicRank.Cache

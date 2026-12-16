@@ -61,4 +61,15 @@ theorem find_spec (D k : ℕ) :
   exact ⟨congrArg (List.take k) (filtered D k),
     Nat.add_le_add (enumerate_eq N).2 (Nat.mul_le_mul_right _ hh)⟩
 
+/-- A screening procedure returns the first `k` primes that avoid `D`.
+Its charge is the table search plus `bound D N` at the search limit `N`. -/
+structure Screening where
+  run : ℕ → ℕ → List ℕ × ℕ
+  bound : ℕ → ℕ → ℕ
+  spec : ∀ D k, (run D k).1 = primes D k ∧
+    (run D k).2 ≤ searchColumns (limitFor D k) + bound D (limitFor D k)
+
+/-- Restoring division of the full product for every candidate. -/
+def direct : Screening := ⟨find, screeningColumns, find_spec⟩
+
 end DyadicRank.PrimeTable
