@@ -1,6 +1,6 @@
 # Independent finite checks
 
-Run the nine Python 3 checks with assertions enabled. The first five generate the objects they inspect. The next three read literal data from the mirrored Lean sources. The last reads integer witnesses from `label_classes.json` and the edge floors from the Lean sources. None reads the research dossier. Lean checks its proofs independently.
+Run the ten Python 3 checks with assertions enabled. The first five generate the objects they inspect. The next three read literal data from the mirrored Lean sources. The last two read integer witnesses and exact certificates from `label_classes.json` and `silent_classes.json`, and the edge floors from the Lean sources. None reads the research dossier. Lean checks its proofs independently.
 
 * `python3 -IB mixed_links.py`
 * `python3 -IB wagner.py`
@@ -11,6 +11,7 @@ Run the nine Python 3 checks with assertions enabled. The first five generate th
 * `python3 -IB base_coverage.py`
 * `python3 -IB floor_cascade.py`
 * `python3 -IB label_classes.py`
+* `python3 -IB silent_classes.py`
 
 ## Edge minima and contact counts
 
@@ -119,4 +120,15 @@ Count the residual vertices carrying each set of marks, and treat the numbers of
 * Each of the four short patterns of §43 has a witness at every order from 120 to 130 edges.
 * Witnesses also exist for (5,23,36), (5,23,37) and (5,22,36) at 132 edges and for (4,24,36) at 133. Lean excludes these four by the five-blank and four-blank arguments, which follow single blanks and doubles. Each configuration satisfies every other conjunct.
 
-These counts alone therefore cannot close any open field, and they do not recover all the exclusions already proved. A witness is not a graph and says nothing about realizability. A further exclusion needs structure at single vertices, as in §§60–71, or a search over graphs.
+These counts alone therefore cannot close any open field, and they do not recover all the exclusions already proved. A witness is not a graph and says nothing about realizability. A further exclusion needs structure at single vertices, as in §§60–71, or a search over graphs. The next section adds one such condition.
+
+## One alternative at each class
+
+[Exact check](silent_classes.py) · [Certificates and witnesses](silent_classes.json) · [Lean group sizes](../../../lean/MathProofs/Erdos151/RamseyTwinRows.lean) · [Paper, §§60–72](../paper.pdf)
+
+Take a class of residual vertices with the same nonempty label. Either every member has a blank neighbor, or some member z has none. In the second case z has no neighbor among the vertices whose labels lie inside its own, since each of those labels meets the label of z. Every independent set of the other vertices extends by z, so the others have independence number at most two more than the size of the label. The check adds this alternative to every condition of the previous section. Either at least one edge per member joins the class to the blanks, or the vertices other than z with labels inside the label meet Lean's cutoff and edge floor for independence number two more than the label size. Since z is isolated among them, the floor also counts the edges with z included. The edge counts are integers, so a split into x ≤ k and x ≥ k + 1 is also exhaustive.
+
+* For (t,p,s) = (6,20,36) at 132 edges, Lean proves that the private groups have sizes 4, 4, 3, 3, 3 and 3. The eight remaining labels are doubles, and all six rows have length six. Their pairs form one of 352 multigraphs with degrees 2, 2, 3, 3, 3, 3 on the marks, or 21 up to renaming within the groups of equal size. For each of the 21 the file gives a tree of cases. The trees have 127 leaves in all. Each leaf is a Farkas certificate, a list of rational multipliers that combine the conditions into a contradiction for nonnegative unknowns. The trees use 104 alternatives at double classes and two integer splits. The check verifies every certificate in exact arithmetic and confirms that the representatives cover all 21 classes.
+* Each of the other eleven triples has a configuration satisfying `PartnerInventory` and integer counts meeting every condition, with one case of the alternative at every nonblank class.
+
+These conditions therefore exclude (6,20,36) and no other remaining triple. Lean does not prove this exclusion. A formal version would need the class counts, the 21 configurations of doubles and the edge floors on the vertices with labels inside each set of marks together with those marks.
