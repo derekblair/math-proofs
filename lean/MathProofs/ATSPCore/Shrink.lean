@@ -23,6 +23,8 @@ lemma Clean.sub {H E : V → V → Prop} {L : ℕ} {S U : Finset V}
   rw [h.2] at sub
   exact ⟨fun u hu v hv => h.1 _ (s hu) _ (s hv),Subset.antisymm sub (empty_subset _)⟩
 
+variable [DecidableEq V]
+
 def prune (P : Finset V → Prop) (v : V) (S : Finset V) :=
   if P (S.erase v) then S else S.erase v
 

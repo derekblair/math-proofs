@@ -1,7 +1,6 @@
 import MathProofs.ATSPCore.BranchInput
 
 /-! Tests on one candidate physical edge, including the locked option and target. -/
-noncomputable section
 namespace ATSPCore.Chip
 open Finset Circuit
 open scoped Classical
@@ -13,7 +12,7 @@ variable {I : Type}
 def ok (j : Branch V I b) (u v : V) (o : Option I) :=
   Eligible j.N j.P j.A j.locked j.opt j.tgt u v o
 
-lemma enabled (u v : V) (o : Option I) :
+def enabled (u v : V) (o : Option I) :
     Has (wires V I b) 8 (fun j => ok j u v o) := by
   have a : Has (wires V I b) 0 (fun j => u ∈ j.locked) :=
     Has.input ⟨.inr (.inr (.inr (.inr (.inr (.inl u))))),by ext; simp [pins,broadcast]⟩
@@ -38,7 +37,7 @@ lemma enabled (u v : V) (o : Option I) :
 
 def offerFee (b : ℕ) := addCost (b+4) 0 0
 
-lemma priceBits (u v : V) (o : Option I) : WordBits (wires V I b) (offerFee b) (b+4)
+def priceBits (u v : V) (o : Option I) : WordBits (wires V I b) (offerFee b) (b+4)
     (fun j => j.N.charge u v o) := by
   have e := rates (V := V) (I := I) (b := b)
   cases o with
@@ -52,7 +51,7 @@ lemma priceBits (u v : V) (o : Option I) : WordBits (wires V I b) (offerFee b) (
 
 def lowerFee (b : ℕ) := subCost (b+4) (offerFee b) (offerFee b)
 
-lemma cheaper (u v : V) (o p : Option I) :
+def cheaper (u v : V) (o p : Option I) :
     Has (wires V I b) (lowerFee b) (fun j => j.N.charge u v o < j.N.charge u v p) := by
   have a := priceBits (b := b) u v o
   have h := (subtract a (priceBits u v p)).negative (w := b+3) (by

@@ -1,9 +1,11 @@
-import MathProofs.ATSPCore.Assembler
+import MathProofs.ATSPCore.Relocation
 
-/-! Serial composition of instruction lists. The second list reads the
-first list's outputs as ports. Its instructions are placed above the
-first list and its addresses are relocated, so nothing is recomputed.
-Ports may also be renamed. All constructions are explicit. -/
+/-! Composition of instruction lists. In serial composition the second
+list reads the first list's outputs as ports. Its instructions are
+placed above the first list and its addresses are relocated, so nothing
+is recomputed. Lists can also run side by side, gain one gate, and have
+their ports renamed or their outputs selected. All constructions are
+explicit. -/
 namespace ATSPCore.Circuit
 open Emit
 variable {I J O P Q : Type}
@@ -95,34 +97,6 @@ theorem Net.chain_length (c : Net I O) (d : Net (I ⊕ O) P) :
     (c.chain d).ops.length = d.ops.length + c.ops.length := by
   simp [Net.chain,relocate_length]
 
-/-- Pass the outputs of the first list through unchanged. -/
-def Net.keep (d : Net (I ⊕ O) P) : Net (I ⊕ O) (O ⊕ P) where
-  ops := d.ops
-  read := Sum.elim (fun o => .input (.inr o)) d.read
-  ok := d.ok
-  valid := by
-    rintro (o|p)
-    · trivial
-    exact d.valid p
-
-theorem Net.keep_run (d : Net (I ⊕ O) P) (x : I ⊕ O → Bool) :
-    d.keep.run x = Sum.elim (fun o => x (.inr o)) (d.run x) := by
-  funext q
-  rcases q with o|p <;> rfl
-
-/-- Run `c` then `d`, keeping the outputs of both. -/
-def Net.carry (c : Net I O) (d : Net (I ⊕ O) P) : Net I (O ⊕ P) := c.chain d.keep
-
-theorem Net.carry_run (c : Net I O) (d : Net (I ⊕ O) P) (x : I → Bool) :
-    (c.carry d).run x = Sum.elim (c.run x) (d.run (Sum.elim x (c.run x))) := by
-  funext q
-  rw [Net.carry,Net.chain_run,Net.keep_run]
-  rcases q with o|p <;> rfl
-
-theorem Net.carry_length (c : Net I O) (d : Net (I ⊕ O) P) :
-    (c.carry d).ops.length = d.ops.length + c.ops.length :=
-  Net.chain_length c d.keep
-
 def renamePin (f : I → J) : Pin I → Pin J
   | .low => .low
   | .input i => .input (f i)
@@ -188,56 +162,70 @@ def Net.pick (g : P → O) (c : Net I O) : Net I P :=
 theorem Net.pick_run (g : P → O) (c : Net I O) (x : I → Bool) :
     (c.pick g).run x = c.run x ∘ g := rfl
 
-/-- Iterate a stage that reads the original ports and the previous outputs. -/
-def Net.rounds (start : Net I O) (step : Net (I ⊕ O) O) : ℕ → Net I O
-  | 0 => start
-  | k+1 => (Net.rounds start step k).chain step
-
-theorem Net.rounds_run (start : Net I O) (step : Net (I ⊕ O) O) (x : I → Bool) (k : ℕ) :
-    (Net.rounds start step (k+1)).run x = step.run (Sum.elim x ((Net.rounds start step k).run x)) :=
-  funext fun _ => Net.chain_run ..
-
-theorem Net.rounds_length (start : Net I O) (step : Net (I ⊕ O) O) (k : ℕ) :
-    (Net.rounds start step k).ops.length = start.ops.length + k*step.ops.length := by
-  induction k with
-  | zero => simp [Net.rounds]
-  | succ k ih =>
-    rw [Net.rounds,Net.chain_length,ih,Nat.succ_mul]
-    omega
-
 /-- The net without instructions. Every output reads the constant pin. -/
 def Net.blank : Net I O := ⟨[],fun _ => .low,trivial,fun _ => trivial⟩
 
 @[simp] theorem Net.blank_length : (Net.blank : Net I O).ops.length = 0 := rfl
 
-/-- Fold a list of stages, each reading the original ports and the previous outputs. -/
-def Net.fold {α : Type} (step : α → Net (I ⊕ O) O) (start : Net I O) (l : List α) : Net I O :=
-  l.foldl (fun c v => c.chain (step v)) start
+/-- Every output reads an input port. There are no instructions. -/
+def Net.pass (r : O → I) : Net I O := ⟨[],fun o => .input (r o),trivial,fun _ => trivial⟩
 
-theorem Net.fold_run {α : Type} (step : α → Net (I ⊕ O) O) (start : Net I O) (l : List α)
-    (x : I → Bool) :
-    (Net.fold step start l).run x =
-      l.foldl (fun y v => (step v).run (Sum.elim x y)) (start.run x) := by
-  induction l generalizing start with
-  | nil => rfl
-  | cons v l ih =>
-    change (Net.fold step (start.chain (step v)) l).run x = _
-    rw [ih]
-    simp only [List.foldl_cons]
-    congr 1
-    exact funext fun _ => Net.chain_run ..
+theorem Net.pass_run (r : O → I) (x : I → Bool) : (Net.pass r).run x = x ∘ r := rfl
 
-theorem Net.fold_length {α : Type} {k : ℕ} (step : α → Net (I ⊕ O) O) (start : Net I O)
-    (l : List α) (h : ∀ v, (step v).ops.length ≤ k) :
-    (Net.fold step start l).ops.length ≤ start.ops.length + l.length*k := by
-  induction l generalizing start with
-  | nil => simp [Net.fold]
-  | cons v l ih =>
-    change (Net.fold step (start.chain (step v)) l).ops.length ≤ _
-    have e := ih (start.chain (step v))
-    rw [Net.chain_length] at e
-    have := h v
-    simp only [List.length_cons,Nat.succ_mul]
-    omega
+/-- Run `c` and then `d` on the same ports. Neither reads the other. -/
+def Net.pair (c : Net I O) (d : Net I P) : Net I (O ⊕ P) where
+  ops := d.ops ++ c.ops
+  read := Sum.elim (fun o => shiftPin d.ops.length (c.read o)) d.read
+  ok := ordered_append d.ok c.ok
+  valid := by
+    rintro (o|p)
+    · rw [List.length_append]
+      exact relocated (c.valid o)
+    rw [List.length_append]
+    exact Pin.widen (d.valid p) (Nat.le_add_right ..)
+
+theorem Net.pair_run (c : Net I O) (d : Net I P) (x : I → Bool) :
+    (c.pair d).run x = Sum.elim (c.run x) (d.run x) := by
+  funext q
+  rcases q with o|p
+  · exact Emit.keep (c.read o) x d.ops c.ops
+  change (d.read p).get x (execute x (d.ops ++ c.ops)) = (d.read p).get x (execute x d.ops)
+  rw [execute_append x d.ok]
+  exact Pin.front x _ ((registers x d.ops).symm ▸ d.valid p)
+
+theorem Net.pair_length (c : Net I O) (d : Net I P) :
+    (c.pair d).ops.length = d.ops.length + c.ops.length := List.length_append ..
+
+/-- Add one instruction reading two outputs of `c`. -/
+def Net.gate (f : Bool → Bool → Bool) (c : Net I O) (a b : O) : Net I Unit where
+  ops := ⟨c.read a,c.read b,f⟩ :: c.ops
+  read _ := .localBit 0
+  ok := ⟨c.ok,c.valid a,c.valid b⟩
+  valid _ := Nat.zero_lt_succ _
+
+theorem Net.gate_run (f : Bool → Bool → Bool) (c : Net I O) (a b : O) (x : I → Bool) (u : Unit) :
+    (c.gate f a b).run x u = f (c.run x a) (c.run x b) := rfl
+
+theorem Net.gate_length (f : Bool → Bool → Bool) (c : Net I O) (a b : O) :
+    (c.gate f a b).ops.length = c.ops.length+1 := rfl
+
+/-- One instruction holding a constant. -/
+def Net.const (t : Bool) : Net I Unit := (Net.blank : Net I Unit).gate (fun _ _ => t) () ()
+
+theorem Net.const_run (t : Bool) (x : I → Bool) (u : Unit) : (Net.const t).run x u = t := rfl
+
+theorem Net.const_length (t : Bool) : (Net.const t : Net I Unit).ops.length = 1 := rfl
+
+/-- Place a single-output list on top and route the output `o` to it. -/
+def Net.extend [DecidableEq O] (c : Net I O) (o : O) (d : Net I Unit) : Net I O :=
+  (c.pair d).pick fun j => if j = o then .inr () else .inl j
+
+theorem Net.extend_run [DecidableEq O] (c : Net I O) (o : O) (d : Net I Unit) (x : I → Bool)
+    (j : O) : (c.extend o d).run x j = if j = o then d.run x () else c.run x j := by
+  rw [Net.extend,Net.pick_run,Net.pair_run]
+  by_cases h : j = o <;> simp [h]
+
+theorem Net.extend_length [DecidableEq O] (c : Net I O) (o : O) (d : Net I Unit) :
+    (c.extend o d).ops.length = d.ops.length + c.ops.length := Net.pair_length ..
 
 end ATSPCore.Circuit

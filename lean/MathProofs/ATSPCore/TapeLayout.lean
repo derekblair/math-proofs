@@ -33,6 +33,10 @@ local notation "A₀" => Fintype.card I
 def keys (v : Emit.Order V) (a : Emit.Order I) : Emit.Order (Key V I) :=
   v.sum ((v.pairs v).sum (((v.pairs a).sum (a.pairs v)).sum (v.pairs v)))
 
+def addressOrder (v : Emit.Order V) (a : Emit.Order I) (b : ℕ) : Emit.Order (Address V I b) :=
+  (v.pairs (v.pairs (.indices (b+1)))).sum
+    (((v.pairs a).sum (a.pairs v)).pairs (Emit.Order.indices (b+1)).option)
+
 def inlets (v : Emit.Order V) (a : Emit.Order I) (b : ℕ) : Emit.Order (Inlet V I b) :=
   (addressOrder v a b).sum (v.sum ((v.pairs v).sum (v.pairs (v.pairs (.indices (b+1))))))
 

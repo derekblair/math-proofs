@@ -1,10 +1,11 @@
 import MathProofs.ATSPCore.Boolean
 
-/-! Emit ordered two-input instructions without searching a bank of
-truth functions. Older registers are addressed relative to the new block. -/
+/-! Relocate instruction lists. Older registers are addressed relative
+to the newest one, so a list placed on top of another keeps its own
+addresses and reads the lower list by a shifted offset. -/
 namespace ATSPCore.Emit
 open Circuit
-variable {I O : Type} {b k n m : ℕ}
+variable {I : Type} {k n : ℕ}
 
 def shiftPin (k : ℕ) : Pin I → Pin I
   | .localBit i => .localBit (k+i)
@@ -39,56 +40,37 @@ lemma keep (p : Pin I) (x : I → Bool) (u v : List (Instruction I)) :
   obtain ⟨r,e,t⟩ := suffix x u v
   rw [t,← e,older]
 
-inductive Form (I : Type)
-  | low
-  | port (x : I)
-  | gate (f : Bool → Bool → Bool) (a b : Form I)
+lemma Pin.widen {p : Pin I} (h : p.valid n) (e : n ≤ k) : p.valid k := by
+  cases p with
+  | localBit i => exact Nat.lt_of_lt_of_le h e
+  | _ => trivial
 
-namespace Form
+lemma Pin.front {p : Pin I} (x : I → Bool) {r : List Bool} (s : List Bool)
+    (h : p.valid r.length) : p.get x (r++s) = p.get x r := by
+  cases p with
+  | localBit i => simp [Pin.get,List.getElem?_append_left (show i < r.length from h)]
+  | _ => rfl
 
-def val (x : I → Bool) : Form I → Bool
-  | low => false
-  | port i => x i
-  | gate f a b => f (a.val x) (b.val x)
+lemma ordered_append {u v : List (Instruction I)} (hu : ordered u) (hv : ordered v) :
+    ordered (u++v) := by
+  induction u with
+  | nil => exact hv
+  | cons i u ih =>
+    obtain ⟨h,a,b⟩ := hu
+    exact ⟨ih h,Pin.widen a (List.sublist_append_left u v).length_le,
+      Pin.widen b (List.sublist_append_left u v).length_le⟩
 
-def size : Form I → ℕ
-  | low | port _ => 0
-  | gate _ a b => a.size + b.size + 1
-
-structure Block (I : Type) where
-  ops : List (Instruction I)
-  out : Pin I
-
-def fuse (f : Bool → Bool → Bool) (a b : Block I) : Block I :=
-  ⟨⟨shiftPin b.ops.length a.out,b.out,f⟩ :: (b.ops++a.ops), .localBit 0⟩
-
-def emit : Form I → Block I
-  | low => ⟨[],.low⟩
-  | port i => ⟨[],.input i⟩
-  | gate f a b => fuse f a.emit b.emit
-
-lemma length (a : Form I) : a.emit.ops.length = a.size := by
-  induction a <;> simp_all [emit,size,fuse,Nat.add_comm]
-
-theorem compiled (a : Form I) (l : List (Instruction I)) (h : ordered l) :
-    let r := a.emit
-    ordered (r.ops++l) ∧ r.out.valid (r.ops++l).length ∧
-      ∀ x, r.out.get x (execute x (r.ops++l)) = a.val x := by
-  induction a generalizing l with
-  | low | port => exact ⟨h,trivial,fun _ => rfl⟩
-  | gate f a b ia ib =>
-    obtain ⟨oa,pa,ea⟩ := ia l h
-    obtain ⟨ob,pb,eb⟩ := ib _ oa
-    simp only [emit,fuse,List.cons_append,List.append_assoc]
-    refine ⟨⟨ob,?_,pb⟩,Nat.zero_lt_succ _,fun x => ?_⟩
-    · rw [List.length_append]
-      exact relocated pa
-    change f ((shiftPin b.emit.ops.length a.emit.out).get x
-      (execute x (b.emit.ops ++ (a.emit.ops ++ l))))
-      (b.emit.out.get x (execute x (b.emit.ops ++ (a.emit.ops ++ l)))) = _
-    rw [keep,ea,eb]
-    rfl
-
-end Form
+/-- A list that reads only its own registers runs the same on top of another list. -/
+lemma execute_append (x : I → Bool) {u : List (Instruction I)} (hu : ordered u)
+    (v : List (Instruction I)) : execute x (u++v) = execute x u ++ execute x v := by
+  induction u with
+  | nil => rfl
+  | cons i u ih =>
+    obtain ⟨h,a,b⟩ := hu
+    change Instruction.run i x (execute x (u++v)) = Instruction.run i x (execute x u) ++ _
+    rw [ih h]
+    have t := registers x u
+    simp only [Instruction.run,List.cons_append]
+    rw [Pin.front x _ (t ▸ a),Pin.front x _ (t ▸ b)]
 
 end ATSPCore.Emit

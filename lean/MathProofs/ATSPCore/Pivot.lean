@@ -1,15 +1,15 @@
 import MathProofs.ATSPCore.Scalar
 import MathProofs.ATSPCore.History
 
-/-! Break ties by a fixed enumeration of the index type. The order
+/-! Break ties by the enumeration `Enum` of the index type. The order
 is independent of the costs and later of the circuit inputs. -/
-noncomputable section
 namespace ATSPCore.Circuit
-open Finset
+open Finset Emit
 open scoped Classical
-variable {J X : Type} [Fintype J]
+variable {J X : Type} [Fintype J] [Enum J] [DecidableEq J]
 
-def rank (i : J) := (Fintype.equivFin J i).val
+/-- Position in the enumeration. -/
+def rank (i : J) := (Enum.items J).idxOf i
 
 def Wins (P : J → Prop) (f : J → ℤ) (i : J) :=
   P i ∧ ∀ j, P j → f i ≤ f j ∧ (f j ≤ f i → rank i ≤ rank j)
@@ -30,9 +30,9 @@ lemma Wins.unique {P : J → Prop} {f : J → ℤ} {i j : J}
     (a : Wins P f i) (b : Wins P f j) : i = j := by
   have p := a.2 j b.1
   have q := b.2 i a.1
-  exact (Fintype.equivFin J).injective (Fin.ext (le_antisymm (p.2 q.1) (q.2 p.1)))
+  exact (List.idxOf_inj (Enum.full i)).mp (le_antisymm (p.2 q.1) (q.2 p.1))
 
-def elect (P : J → Prop) (f : J → ℤ) :=
+noncomputable def elect (P : J → Prop) (f : J → ℤ) :=
   if h : ∃ i, P i then some (winner h f).choose else none
 
 lemma elected (P : J → Prop) (f : J → ℤ) (i : J) :
@@ -50,14 +50,14 @@ lemma vacant (P : J → Prop) (f : J → ℤ) : elect P f = none ↔ ¬∃ i, P 
 
 variable {G : Bank X} {k t : ℕ}
 
-lemma dispatch_bit (p : X → J) (f : J → X → Prop)
+@[macro_inline] def dispatch_bit (p : X → J) (f : J → X → Prop)
     (test : ∀ i, Has G k (fun x => p x = i)) (data : ∀ i, Has G t (f i)) :
     Has G (Fintype.card J*(k+t+2)+1) (fun x => f (p x) x) :=
   (any _ (fun i => (test i).bin (data i) And)).convert (by simp)
 
 def electionCost (n k t : ℕ) := k + (n*(k+2*t+8)+2) + 1
 
-theorem election (P : X → J → Prop) (f : X → J → ℤ)
+@[macro_inline] def election (P : X → J → Prop) (f : X → J → ℤ)
     (enabled : ∀ i, Has G k (fun x => P x i))
     (lt : ∀ i j, Has G t (fun x => f x i < f x j)) (a : Option J) :
     Has G (electionCost (Fintype.card J) k t) (fun x => elect (P x) (f x) = a) := by

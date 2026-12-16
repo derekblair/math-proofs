@@ -82,10 +82,12 @@ theorem all_code : EncodableIn (Shelf V I b × Adapter V I b) (resident N₀ A�
 def kitFor (s : Shelf V I b) (L : ℕ) : Kit V I b (cap V L) :=
   (s.2 ⟨cap V L,Nat.lt_succ_of_le (by unfold cap; omega)⟩).2
 
-/-- The detector, every search engine and every guard come from the two
-orders. With `Kit.generated` only the matchers remain unconstrained. -/
+/-- The detector, every search engine, every guard and every matcher are generated
+from the gate constructions for the two orders. -/
 def Shelf.Generated (s : Shelf V I b) (ov : Order V) (oi : Order I) : Prop :=
-  s.1.val = lowNet ov oi b ∧ ∀ i, (s.2 i).1.val = searchNet ov oi b i.val ∧
-    (s.2 i).2.test = guardNet ov oi
+  let _ : Enum V := ⟨ov⟩
+  let _ : Enum I := ⟨oi⟩
+  s.1.val = detectNet V I b ∧ ∀ i, (s.2 i).1.val = oracleNet V I b i.val ∧
+    (s.2 i).2.test = Guard.guardNet V I i.val ∧ (s.2 i).2.matchNet = Chip.matchNet V I b
 
 end ATSPCore.Meter

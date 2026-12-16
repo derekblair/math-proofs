@@ -1,16 +1,15 @@
 import MathProofs.ATSPCore.Switch
 
 /-! A complete dual update plus closure or re-rooting at fixed indices. -/
-noncomputable section
 namespace ATSPCore.Chip
 open Finset Circuit
 open scoped Classical
-variable {X V : Type} {G H : Bank X} {b B k : ℕ} {s : X → State V}
+variable {X V : Type} [DecidableEq V] {G H : Bank X} {b B k : ℕ} {s : X → State V}
   {w : X → Hungarian.Table V} {R U : X → Finset V}
 
 def updateCost (B : ℕ) := addCost (B+1) 0 (slackCost B) + subCost (B+1) 0 (slackCost B) + 4
 
-lemma dualP (d : Data G b w R U) (r : Ready G B s) (e : V × V) (v : V) :
+@[macro_inline] def dualP (d : Data G b w R U) (r : Ready G B s) (e : V × V) (v : V) :
     WordBits G (updateCost B) (B+1) (fun x =>
       (Hungarian.raiseDual (s x).t (Hungarian.slack (w x) (s x).t e)).d.p v) := by
   intro i hi
@@ -19,7 +18,7 @@ lemma dualP (d : Data G b w R U) (r : Ready G B s) (e : V × V) (v : V) :
   intro x
   by_cases h : v ∈ (s x).t.X <;> simp [Hungarian.raiseDual,h]
 
-lemma dualQ (d : Data G b w R U) (r : Ready G B s) (e : V × V) (v : V) :
+@[macro_inline] def dualQ (d : Data G b w R U) (r : Ready G B s) (e : V × V) (v : V) :
     WordBits G (updateCost B) (B+1) (fun x =>
       (Hungarian.raiseDual (s x).t (Hungarian.slack (w x) (s x).t e)).d.q v) := by
   intro i hi
@@ -28,14 +27,13 @@ lemma dualQ (d : Data G b w R U) (r : Ready G B s) (e : V × V) (v : V) :
   intro x
   by_cases h : v ∈ (s x).t.Y <;> simp [Hungarian.raiseDual,h]
 
-lemma patched (r : Ready G B s) (u y v j : V) :
-    Has G (updateCost B) (fun x => Hungarian.patch ((s x).t.alt u) u y v = j) := by
-  by_cases h : v = u
-  · exact ((Has.lit G (y=j)).convert (by simp [Hungarian.patch,h])).mono
-      (by unfold updateCost; omega)
-  exact ((r.alt u v j).convert (by simp [Hungarian.patch,h])).mono (by unfold updateCost; omega)
+@[macro_inline] def patched (r : Ready G B s) (u y v j : V) :
+    Has G (updateCost B) (fun x => Hungarian.patch ((s x).t.alt u) u y v = j) :=
+  if h : v = u then
+    ((Has.lit G (y=j)).convert (by simp [Hungarian.patch,h])).mono (by unfold updateCost; omega)
+  else ((r.alt u v j).convert (by simp [Hungarian.patch,h])).mono (by unfold updateCost; omega)
 
-lemma changeState (d : Data G b w R U) (r : Ready G B s) (u y : V) (o : Option V) :
+@[macro_inline] def changeState (d : Data G b w R U) (r : Ready G B s) (u y : V) (o : Option V) :
     Writes G (updateCost B) B (fun x => update (w x) (s x) u y o) := by
   have z : 0 ≤ updateCost B := Nat.zero_le _
   have a : 1 ≤ updateCost B := by unfold updateCost; omega
@@ -58,8 +56,10 @@ lemma changeState (d : Data G b w R U) (r : Ready G B s) (u y : V) (o : Option V
     · exact (Has.lit G True).mono a
     · exact (r.row v).mono z
     · exact (r.col v).mono z
-    · exact (inserted v l (r.left v)).mono c
-    · exact (inserted v y (r.right v)).mono c
+    · exact ((inserted v l (r.left v)).mono c).convert fun _ => by
+        simp [observe,update,Hungarian.grow,Hungarian.raiseDual]
+    · exact ((inserted v y (r.right v)).mono c).convert fun _ => by
+        simp [observe,update,Hungarian.grow,Hungarian.raiseDual]
     · exact (r.result v j).mono z
     · simp only [observe,update,Hungarian.grow,Hungarian.raiseDual]
       by_cases h : v = l

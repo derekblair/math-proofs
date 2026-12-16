@@ -1,15 +1,11 @@
-import MathProofs.ATSPCore.OrderPorts
-import MathProofs.ATSPCore.Ripple
+import MathProofs.ATSPCore.Ports
 import MathProofs.ATSPCore.FallbackBill
 
 /-! Prepare the direct and factor tables from the original signed fields.
 Keep every crossing price unchanged and retain the original matrix separately. -/
 namespace ATSPCore.Emit
-open Circuit
-variable {I O : Type} {b k n m : ℕ}
-
-open Form Meter
-variable {V : Type}
+open Circuit Meter
+variable {V I : Type} {b : ℕ}
 
 abbrev Price (V : Type) (b : ℕ) := V × V × Fin (b+1)
 abbrev Inlet (V I : Type) (b : ℕ) := Address V I b ⊕ V ⊕ (V × V) ⊕ Price V b
@@ -17,28 +13,6 @@ abbrev Outlet (V I : Type) (b : ℕ) := Address V I (b+1) ⊕ (V × V) ⊕ Price
 
 def extendIndex (i : Fin (b+2)) : Fin (b+1) :=
   ⟨min i.val b,Nat.lt_succ_of_le (min_le_right ..)⟩
-
-def inside (u v : V) : Form (Inlet V I b) :=
-  both (port (.inr (.inl u))) (port (.inr (.inl v)))
-
-def original (u v : V) (i : Fin (b+2)) : Form (Inlet V I b) :=
-  port (.inl (.inl (u,v,extendIndex i)))
-
-def entry : Address V I (b+1) → Form (Inlet V I b)
-  | .inl (u,v,i) =>
-    let core := inside u v
-    either (both core (port (.inr (.inr (.inr (u,v,extendIndex i))))))
-      (both (neg core) (original u v i))
-  | .inr (.inl (u,j),none) =>
-    both (port (.inr (.inl u))) (port (.inl (.inr (.inl (u,j),none))))
-  | .inr (.inr (j,v),none) =>
-    both (port (.inr (.inl v))) (port (.inl (.inr (.inr (j,v),none))))
-  | .inr (ij,some i) => port (.inl (.inr (ij,some (extendIndex i))))
-
-def connect : Outlet V I b → Form (Inlet V I b)
-  | .inl a => entry a
-  | .inr (.inl (u,v)) => either (neg (inside u v)) (port (.inr (.inr (.inl (u,v)))))
-  | .inr (.inr (u,v,i)) => original u v i
 
 def feed (x : Address V I b → Bool) (s : Mask V) (e : V × V → Bool) (d : Price V b → Bool) :
     Inlet V I b → Bool := Sum.elim x (Sum.elim s (Sum.elim e d))
@@ -49,51 +23,89 @@ def unpackData (x : Outlet V I b → Bool) : Packet V I b :=
 def unpackPrices (x : Outlet V I b → Bool) : MatrixBits V b :=
   fun u v i => x (.inr (.inr (u,v,i)))
 
-theorem entry_size (i : Address V I (b+1)) : (entry (b := b) i).size ≤ 6 := by
-  rcases i with (⟨u,v,i⟩|⟨(p|p),(_|_)⟩) <;>
-    simp [entry,inside,original,both,either,neg,size]
+/-- Both labels are retained. -/
+def Inside (x : Inlet V I b → Bool) (u v : V) :=
+  x (.inr (.inl u)) = true ∧ x (.inr (.inl v)) = true
 
-theorem connect_size (o : Outlet V I b) : (connect o).size ≤ 6 := by
-  rcases o with i|⟨u,v⟩|⟨u,v,j⟩
-  · exact entry_size i
-  · simp [connect,inside,both,either,neg,size]
-  exact Nat.zero_le _
+/-- The original price bit, with the sign bit repeated. -/
+def Original (x : Inlet V I b → Bool) (u v : V) (i : Fin (b+2)) :=
+  x (.inl (.inl (u,v,extendIndex i))) = true
 
-variable [Fintype V] [Fintype I]
-def addressOrder (a : Order V) (d : Order I) (b : ℕ) : Order (Address V I b) :=
-  (a.pairs (a.pairs (.indices (b+1)))).sum
-    (((a.pairs d).sum (d.pairs a)).pairs (Order.indices (b+1)).option)
+/-- The value of every outlet. Inside the retained mask the replacement table is used. -/
+def Rewired (x : Inlet V I b → Bool) : Outlet V I b → Prop
+  | .inl (.inl (u,v,i)) =>
+    (Inside x u v ∧ x (.inr (.inr (.inr (u,v,extendIndex i)))) = true) ∨
+      (¬ Inside x u v ∧ Original x u v i)
+  | .inl (.inr (.inl (u,j),none)) =>
+    x (.inr (.inl u)) = true ∧ x (.inl (.inr (.inl (u,j),none))) = true
+  | .inl (.inr (.inr (j,v),none)) =>
+    x (.inr (.inl v)) = true ∧ x (.inl (.inr (.inr (j,v),none))) = true
+  | .inl (.inr (ij,some i)) => x (.inl (.inr (ij,some (extendIndex i)))) = true
+  | .inr (.inl (u,v)) => ¬ Inside x u v ∨ x (.inr (.inr (.inl (u,v)))) = true
+  | .inr (.inr (u,v,i)) => Original x u v i
 
-def outputOrder (a : Order V) (d : Order I) (b : ℕ) : Order (Outlet V I b) :=
-  (addressOrder a d (b+1)).sum ((a.pairs a).sum (a.pairs (a.pairs (.indices (b+2)))))
+/-- The inlet ports. -/
+abbrev inletBank (V I : Type) (b : ℕ) : Bank (Inlet V I b → Bool) := given fun x => x
+
+def pin (p : Inlet V I b) : Has (inletBank V I b) 0 (fun x => x p = true) := Has.input ⟨p,rfl⟩
+
+def inside (u v : V) : Has (inletBank V I b) 1 (fun x => Inside x u v) :=
+  (pin (.inr (.inl u))).bin (pin (.inr (.inl v))) And
+
+/-- At most six gates for each outlet. -/
+def outlet : (o : Outlet V I b) → Has (inletBank V I b) 6 (fun x => Rewired x o)
+  | .inl (.inl (u,v,i)) =>
+    ((inside u v).bin (pin (.inr (.inr (.inr (u,v,extendIndex i))))) And).bin
+      ((inside u v).neg.bin (pin (.inl (.inl (u,v,extendIndex i)))) And) Or
+  | .inl (.inr (.inl (u,j),none)) =>
+    ((pin (.inr (.inl u))).bin (pin (.inl (.inr (.inl (u,j),none)))) And).mono (by omega)
+  | .inl (.inr (.inr (j,v),none)) =>
+    ((pin (.inr (.inl v))).bin (pin (.inl (.inr (.inr (j,v),none)))) And).mono (by omega)
+  | .inl (.inr (.inl p,some i)) => (pin (.inl (.inr (.inl p,some (extendIndex i))))).mono (by omega)
+  | .inl (.inr (.inr p,some i)) => (pin (.inl (.inr (.inr p,some (extendIndex i))))).mono (by omega)
+  | .inr (.inl (u,v)) => ((inside u v).neg.bin (pin (.inr (.inr (.inl (u,v))))) Or).mono (by omega)
+  | .inr (.inr (u,v,i)) => (pin (.inl (.inl (u,v,extendIndex i)))).mono (by omega)
 
 def outletCount (n a b : ℕ) := inputBits n a (b+1)+(n*n+n*(n*(b+2)))
 def inletCount (n a b : ℕ) := inputBits n a b+(n+(n*n+n*(n*(b+1))))
 def prep (n a b : ℕ) := 7*outletCount n a b
 
+variable [Fintype V] [Fintype I]
 local notation "N₀" => Fintype.card V
 local notation "A₀" => Fintype.card I
 
 theorem out_count : Fintype.card (Outlet V I b) = outletCount N₀ A₀ b := by
-  simp only [Outlet,Price,outletCount,Fintype.card_sum,inputBits,Fintype.card_option,Fintype.card_prod,Fintype.card_fin]
+  simp only [Outlet,Price,outletCount,Fintype.card_sum,inputBits,Fintype.card_option,
+    Fintype.card_prod,Fintype.card_fin]
 
 theorem in_count : Fintype.card (Inlet V I b) = inletCount N₀ A₀ b := by
-  simp only [Inlet,Price,inletCount,Fintype.card_sum,inputBits,Fintype.card_option,Fintype.card_prod,Fintype.card_fin]
+  simp only [Inlet,Price,inletCount,Fintype.card_sum,inputBits,Fintype.card_option,
+    Fintype.card_prod,Fintype.card_fin]
 
 set_option synthInstance.maxSize 256
-variable [DecidableEq V] [DecidableEq I]
-def wiring (a : Order V) (d : Order I) (b : ℕ) : Net (Inlet V I b) (Outlet V I b) :=
-  assemble connect (outputOrder a d b).items
+variable [Enum V] [Enum I] [DecidableEq V] [DecidableEq I]
 
-theorem wired (a : Order V) (d : Order I) (x : Inlet V I b → Bool) :
-    (wiring a d b).run x = fun i => (connect i).val x :=
-  funext fun i => run connect _ (outputOrder a d b).full x i
+/-- The rewiring for the label and port orders of `Enum`. -/
+def wiringProgram (V I : Type) [Fintype V] [Fintype I] [Enum V] [Enum I] [DecidableEq V]
+    [DecidableEq I] (b : ℕ) :
+    Makes (inletBank V I b) (Fintype.card (Outlet V I b)*6) (Bank.of fun o x => Rewired x o) :=
+  make _ outlet
 
-theorem wiring_length (a : Order V) (d : Order I) (b : ℕ) :
-    (wiring a d b).ops.length + Fintype.card (Outlet V I b) ≤ prep N₀ A₀ b := by
-  have h := count (outputOrder a d b).items connect_size
-  rw [Order.count,out_count] at h
-  rw [out_count,prep,wiring]
+def wiring (V I : Type) [Fintype V] [Fintype I] [Enum V] [Enum I] [DecidableEq V]
+    [DecidableEq I] (b : ℕ) : Net (Inlet V I b) (Outlet V I b) :=
+  (wiringProgram V I b).net
+
+theorem wired (x : Inlet V I b → Bool) (o : Outlet V I b) :
+    (wiring V I b).run x o = true ↔ Rewired x o :=
+  (wiringProgram V I b).compiled x o
+
+theorem wiring_length (V I : Type) [Fintype V] [Fintype I] [Enum V] [Enum I] [DecidableEq V]
+    [DecidableEq I] (b : ℕ) :
+    (wiring V I b).ops.length + Fintype.card (Outlet V I b) ≤
+      prep (Fintype.card V) (Fintype.card I) b := by
+  have h : (wiring V I b).ops.length ≤ Fintype.card (Outlet V I b)*6 := (wiringProgram V I b).size
+  rw [out_count] at h ⊢
+  unfold prep
   omega
 
 end ATSPCore.Emit

@@ -6,7 +6,7 @@ noncomputable section
 namespace ATSPCore.Chip
 open Finset Hungarian Circuit
 open scoped Classical
-variable {V : Type}
+variable {V : Type} [DecidableEq V]
 
 structure State (V : Type) where
   active : Prop
@@ -29,7 +29,7 @@ def update (w : Table V) (s : State V) (x y : V) (o : Option V) : State V :=
   | none => ⟨False,s.D,insert y s.L,z,patch (s.t.alt x) x y⟩
   | some r => ⟨True,s.D,s.L,grow z x y r,s.f⟩
 
-variable [Fintype V]
+variable [Fintype V] [Emit.Enum V]
 
 def pivot (w : Table V) (U : Finset V) (s : State V) :=
   elect (fun e => e ∈ boundary w U s.t) (slack w s.t)
@@ -54,8 +54,9 @@ def block (w : Table V) (R U : Finset V) (u : V) (s : State V) :=
 def process (w : Table V) (R U : Finset V) (b : ℕ) (l : List V) :=
   l.foldr (block w R U) (boot V b)
 
+/-- Rows are processed in the order of `Enum`. -/
 def finalState (w : Table V) (R U : Finset V) (b : ℕ) :=
-  process w R U b univ.toList
+  process w R U b (Emit.Enum.items V)
 
 def Completed (w : Table V) (R U D : Finset V) (s : State V) :=
   (s.active ∧ ¬ Hungarian.Has w R U) ∨ (¬s.active ∧ s.D = D ∧ Good w R U D (plan s))
@@ -96,19 +97,25 @@ theorem finish (inv : Inv w R U D s.L s.t) (sub : D ⊆ R) (cols : s.L ⊆ U)
         have free : y ∉ s.L := by
           intro m
           obtain ⟨r,hr,g⟩ := (step.tight x hx).bij.onto _ m
-          exact (vacant ..).mp a ⟨r,eq.symm ▸ hr,g⟩
+          exact (vacant ..).mp a ⟨r,by rw [eq]; simpa using hr,g⟩
         change Completed _ _ _ _ (rolls w U k z)
         rw [frozen (show advance w U z = z by rw [advance,ite_eq_right inactive])]
-        exact .inr ⟨inactive,eq,insert_subset hy cols,step.dual,
-          patch_tight (step.rows hx) free (step.tight x hx) he tight⟩
+        refine .inr ⟨inactive,eq,insert_subset hy cols,step.dual,?_⟩
+        convert patch_tight (step.rows hx) free (step.tight x hx) he tight using 1
+        · ext v
+          simp [z,plan,update]
+        · rfl
+        · rfl
       | some r =>
         obtain ⟨hr,g⟩ := ((elected ..).mp a).1
         rw [eq] at hr
-        have more := grow_inv step hx hn he tight hr g
+        have more := grow_inv step hx hn he tight (by simpa using hr) g
         change Completed _ _ _ _ (rolls w U k (update w s x y (some r)))
         apply ih (s := update w s x y (some r)) more cols trivial eq
-        change s.L.card < (insert y s.t.Y).card + k
-        rw [card_insert_of_notMem (show y ∉ s.t.Y from hn)]
+        have c : (update w s x y (some r)).t.Y.card = s.t.Y.card + 1 := by
+          let _ : DecidableEq V := fun a b => Classical.propDecidable (a = b)
+          exact card_insert_of_notMem hn
+        change s.L.card < (update w s x y (some r)).t.Y.card + k
         omega
 
 end ATSPCore.Chip

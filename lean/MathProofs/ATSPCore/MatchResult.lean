@@ -6,7 +6,7 @@ noncomputable section
 namespace ATSPCore.Chip
 open Finset Hungarian Circuit
 open scoped Classical
-variable {V : Type} [Fintype V] {w : Table V} {R U : Finset V} {b : ℕ}
+variable {V : Type} [Fintype V] [DecidableEq V] [Emit.Enum V] {w : Table V} {R U : Finset V} {b : ℕ}
 
 theorem process_spec (price : Priced R U w (2^b)) (l : List V) (nd : l.Nodup) :
     Completed w R U (l.toFinset ∩ R) (process w R U b l) := by
@@ -34,7 +34,8 @@ theorem process_spec (price : Priced R U w (2^b)) (l : List V) (nd : l.Nodup) :
         by_cases he : x = v <;> simp [he,mem]
       have ne : v ∉ l.toFinset ∩ R := fun q => hv (List.mem_toFinset.mp (mem_inter.mp q).1)
       rw [e,block,ite_eq_left ⟨mem,no⟩]
-      apply finish (s := beginRow v s) (D := insert v (l.toFinset ∩ R)) (seed_inv h ne) (insert_subset mem inter_subset_right) h.sub trivial
+      apply finish (s := beginRow v s) (D := insert v (l.toFinset ∩ R)) (by convert seed_inv h ne using 2 <;> first | rfl | exact congrArg _ (Subsingleton.elim _ _))
+        (insert_subset mem inter_subset_right) h.sub trivial
         (congrArg (insert v) eq)
       exact (Nat.lt_succ_of_le (card_le_univ _)).trans_le (Nat.le_add_left ..)
     have e : insert v l.toFinset ∩ R = l.toFinset ∩ R := by
@@ -48,8 +49,9 @@ def reduce (w : Table V) (R : Finset V) (s : State V) :=
 
 theorem reduce_correct (price : Priced R U w (2^b)) (sq : R.card = U.card) :
     reduce w R (finalState w R U b) = Hungarian.solve R U w := by
-  have g := process_spec price univ.toList (nodup_toList _)
-  rw [toList_toFinset,univ_inter] at g
+  have g := process_spec price (Emit.Enum.items V) Emit.Enum.nodup
+  rw [show (Emit.Enum.items V).toFinset = univ from
+    eq_univ_of_forall fun v => List.mem_toFinset.mpr (Emit.Enum.full v),univ_inter] at g
   apply Stream.ext_cost
   intro z
   rw [Hungarian.correct sq,finalState,reduce]

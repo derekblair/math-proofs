@@ -1,4 +1,4 @@
-import MathProofs.ATSPCore.SearchCode
+import MathProofs.ATSPCore.Controller
 import MathProofs.ATSPCore.Dispatch
 
 /-! Correctness and cost of the depth-first mask search. The generated
@@ -103,21 +103,26 @@ theorem search_answer (h : Implements c a (cap V L)) (m : ℕ) :
 
 variable [Fintype I]
 
-/-- The engine generated from any two port orders. -/
-theorem generated_recognition (ov : Emit.Order V) (oi : Emit.Order I) (b L : ℕ) :
+/-- The generated engine returns the greedy witness for the deletion order of `Enum`. -/
+theorem oracle_implements [Emit.Enum V] [Emit.Enum I] [DecidableEq V] (a : Instance V I b)
+    (L : ℕ) : Implements (oracleNet V I b L) a L :=
+  ⟨Emit.Enum.items V,Emit.Enum.full,oracle_run a L⟩
+
+/-- The engine generated from the gate constructions for the orders of `Enum`. -/
+theorem generated_recognition [Emit.Enum V] [Emit.Enum I] [DecidableEq V] (b L : ℕ) :
     let n := Fintype.card V
     let t := cap V L
     let g := obstructionGates n (Fintype.card I) b t
-    let c := Emit.searchNet ov oi b t
+    let c := oracleNet V I b t
     c.ops.length ≤ g ∧ ∀ (a : Instance V I b) (m : ℕ),
       let r := searchBits c (fields a) m
       SearchAnswer a L m r.value ∧
         r.ticks ≤ time n g t (min m n) ∧ r.peak ≤ live n g (min m n) := by
-  have le := Emit.search_count ov oi b (cap V L)
-  refine ⟨le,fun a m => ⟨search_answer (Emit.search_implements a) m,?_⟩⟩
+  have le := oracle_size (V := V) (I := I) b (cap V L)
+  refine ⟨le,fun a m => ⟨search_answer (oracle_implements a _) m,?_⟩⟩
   unfold searchBits
   rw [← start_mask]
-  exact traversal_bill (Emit.search_implements a) le _ _
+  exact traversal_bill (oracle_implements a _) le _ _
 
 theorem recognition_resources (V I : Type) [Fintype V] [Fintype I] (b L : ℕ) :
     let n := Fintype.card V
@@ -127,7 +132,9 @@ theorem recognition_resources (V I : Type) [Fintype V] [Fintype I] (b L : ℕ) :
       let r := searchBits c (fields a) m
       SearchAnswer a L m r.value ∧
         r.ticks ≤ time n g t (min m n) ∧ r.peak ≤ live n g (min m n) :=
-  ⟨_,generated_recognition (Emit.Order.all V) (Emit.Order.all I) b L⟩
+  let _ : Emit.Enum V := ⟨Emit.Order.all V⟩
+  let _ : Emit.Enum I := ⟨Emit.Order.all I⟩
+  ⟨_,generated_recognition b L⟩
 
 def subsetOf (s : Mask V) : Finset V := univ.filter fun v => s v
 

@@ -3,7 +3,6 @@ import MathProofs.ATSPCore.Tests
 
 /-! Signed optional costs. An extra wire distinguishes an unavailable
 entry from a zero price. Absent entries have a canonical zero payload. -/
-noncomputable section
 namespace ATSPCore.Circuit
 open scoped Classical
 
@@ -63,21 +62,20 @@ lemma packed_inj {x y : Option ℤ} (a : Safe b x) (d : Safe b y)
 
 variable {X : Type} {G : Bank X} {a d : X → Option ℤ}
 
-structure Encoded (G : Bank X) (b : ℕ) (a : X → Option ℤ) : Prop where
+structure Encoded (G : Bank X) (b : ℕ) (a : X → Option ℤ) where
   safe : ∀ x, Safe b (a x)
-  port : ∀ i, (fun x => packed b (a x) i = true) ∈ G
+  port : ∀ i, G.At (fun x => packed b (a x) i = true)
 
-lemma Encoded.bits (h : Encoded G b a) : TableBits G b (fun x => (a x).getD 0) := by
-  refine ⟨h.safe,fun i hi => ?_⟩
-  simpa [packed] using h.port (some ⟨i,Nat.lt_succ_of_le hi⟩)
+@[macro_inline] def Encoded.bits (h : Encoded G b a) : TableBits G b (fun x => (a x).getD 0) :=
+  ⟨h.safe,fun i hi => (h.port (some ⟨i,Nat.lt_succ_of_le hi⟩)).congr fun _ => by simp [packed]⟩
 
 def lessCost (b : ℕ) := addCost (b+2) (addCost (b+2) 0 1) 1
 
-lemma less (ha : Encoded G b a) (hd : Encoded G b d) :
+@[macro_inline] def less (ha : Encoded G b a) (hd : Encoded G b d) :
     Has G (lessCost b) (fun x => (a x).getD 0 < (d x).getD 0) := by
   have p := read_signed (n := b+2) ha.bits.bound ha.bits.read
   have q := read_signed (n := b+2) hd.bits.bound hd.bits.read
-  have one : WordBits G 1 (b+2) (fun _ => 1) := fun i _ => Has.lit _ _
+  have one : WordBits G 1 (b+2) (fun _ => 1) := fun i _ => Has.lit _ (digit 1 i)
   have t := ((p.add q.inv).add one).negative (w := b+1) (by
     intro x
     have h := ha.bits.bound x
@@ -99,12 +97,12 @@ lemma prefer_spec (a d : Option ℤ) :
 
 def minCost (b : ℕ) := 2*(lessCost b+2)+4
 
-theorem min_bit (ha : Encoded G b a) (hd : Encoded G b d) (i : Lane b) :
+@[macro_inline] def min_bit (ha : Encoded G b a) (hd : Encoded G b d) (i : Lane b) :
     Has G (minCost b) (fun x => packed b (Word.better (a x) (d x)) i = true) := by
   have p : Has G (lessCost b+2) (fun x => prefer (a x) (d x)) := by
     have t := (Has.input (ha.port none)).bin
       ((Has.input (hd.port none)).bin (less ha hd) (fun u v => u → v)) And
-    simpa only [zero_add,packed,prefer] using t
+    exact (t.convert fun _ => by simp only [packed,prefer]).mono (by omega)
   have m := (p.bin (Has.input (ha.port i)) And).bin (p.neg.bin (Has.input (hd.port i)) And) Or
   refine (m.convert (q := fun x => packed b (Word.better (a x) (d x)) i = true) ?_).mono (by
     unfold minCost; omega)
@@ -114,7 +112,7 @@ theorem min_bit (ha : Encoded G b a) (hd : Encoded G b d) (i : Lane b) :
 
 def sumCost (b : ℕ) := addCost (b+1) 0 0 + 2
 
-theorem sum_output (ha : Encoded G b a) (hd : Encoded G b d) (i : Lane b) :
+@[macro_inline] def sum_output (ha : Encoded G b a) (hd : Encoded G b d) (i : Lane b) :
     Has G (sumCost b) (fun x => packed b (Word.combine (a x) (d x)) i = true) := by
   have t := (Has.input (ha.port none)).bin (Has.input (hd.port none)) And
   cases i with

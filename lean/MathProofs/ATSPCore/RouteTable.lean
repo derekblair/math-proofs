@@ -23,7 +23,7 @@ def roadInput (d : Roads V I b) : RoadPort V b → Bool
 
 abbrev roadBank (V I : Type) (b : ℕ) := given (roadInput (V := V) (I := I) (b := b))
 
-lemma roadValue (x y : V) : WordBits (roadBank V I b) 0 (B+1) (fun d => d.N.price x y) := by
+def roadValue (x y : V) : WordBits (roadBank V I b) 0 (B+1) (fun d => d.N.price x y) := by
   apply read_signed (w := b+1) (fun d => Chip.fit_of_bound (d.rate.2 x y).1)
   intro i hi
   exact ⟨(x,y,.inr ⟨i,Nat.lt_succ_of_le hi⟩),by ext; simp [roadInput]⟩
@@ -31,10 +31,10 @@ lemma roadValue (x y : V) : WordBits (roadBank V I b) 0 (B+1) (fun d => d.N.pric
 def testStep (n : ℕ) := 0+(1+(n*(2+2)+2)+1+1+1)+1
 def writeStep (n : ℕ) := 2*testStep n+6
 
-variable [Fintype V] {es : List V} {Q : Finset V}
+variable [Fintype V] [Emit.Enum V] {es : List V} {Q : Finset V}
 local notation "n" => Fintype.card V
 
-lemma roadCheck (x y s : V) (l : List (V × V)) (T : Finset V) (z : State es Q) :
+def roadCheck (x y s : V) (l : List (V × V)) (T : Finset V) (z : State es Q) :
     Has (roadBank V I b) (testStep n) (fun d =>
       d.N.direct x y ∧ (y ∈ T → Pair d.pins s y) ∧ z.val = advance T s y l) := by
   have dir : Has (roadBank V I b) 0 (fun d => d.N.direct x y) :=
@@ -45,7 +45,7 @@ lemma roadCheck (x y s : V) (l : List (V × V)) (T : Finset V) (z : State es Q) 
   exact dir.bin (((Has.lit _ (y ∈ T)).bin g (fun p q => p → q)).bin
     (Has.lit _ (z.val = advance T s y l)) And) And
 
-lemma transitionBit (T : Finset V) (q : State es Q) (y : V) (z : State es Q) (i : Lane B) :
+def transitionBit (T : Finset V) (q : State es Q) (y : V) (z : State es Q) (i : Lane B) :
     Has (roadBank V I b) (writeStep n) (fun d =>
       encodeStep B (step d.N T d.pins) q y z i = true) := by
   simp only [encodeStep,step]

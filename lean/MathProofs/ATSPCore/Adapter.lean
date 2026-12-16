@@ -14,20 +14,22 @@ variable [Fintype V] [Fintype I]
 local notation "N₀" => Fintype.card V
 local notation "A₀" => Fintype.card I
 
+/-- The rewiring for the canonical orders. -/
 def prepare (x : Inlet V I b → Bool) :=
-  fire (wiring (Order.all V) (Order.all I) b) x
+  let _ : Enum V := ⟨Order.all V⟩
+  let _ : Enum I := ⟨Order.all I⟩
+  fire (wiring V I b) x
 
 theorem prepare_ok (a : Instance V I b) (S : Finset V) (E : V → V → Prop)
     (D : V → V → ℤ) (ok : ∀ x y, fits (D x y) b) :
     let r := prepare (source a S E D)
     unpackData r.value = (fitted a S E D ok).packet ∧ unpackPrices r.value = prices b a.w ∧
       r.ticks ≤ prep N₀ A₀ b ∧ r.peak ≤ prep N₀ A₀ b := by
-  have v : (wiring (Order.all V) (Order.all I) b).run (source a S E D) =
-      fun i => (connect i).val (source a S E D) :=
-    wired _ _ _
-  have le := wiring_length (Order.all V) (Order.all I) b
-  simp only [prepare,fire_exact,v]
-  exact ⟨prepared_data a S E D ok,prepared_prices a S E D,le,le⟩
+  let _ : Enum V := ⟨Order.all V⟩
+  let _ : Enum I := ⟨Order.all I⟩
+  have le := wiring_length V I b
+  simp only [prepare,fire_exact]
+  exact ⟨prepared_data a S E D (wired _) ok,prepared_prices a S E D (wired _),le,le⟩
 
 def dispatchBits (c : Kit V I b L) (S : Finset V) (x : Inlet V I b → Bool) :=
   (prepare x).seq (prep N₀ A₀ b) fun y => chooseRun c S (unpackPrices y) (unpackData y)

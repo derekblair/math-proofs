@@ -1,7 +1,6 @@
 import MathProofs.ATSPCore.Register
 
 /-! Every padded round loses at most two bits of headroom. Comparisons use four more bits. -/
-noncomputable section
 namespace ATSPCore.Chip
 open Finset Circuit
 open scoped Classical
@@ -19,7 +18,7 @@ lemma Small.mono (a : Small w s k) (e : k ≤ B) : Small w s B := by
   exact fun x => ⟨fun i hi j hj => ((a x).1 i hi j hj).trans h,
     fun i hi => ((a x).2.1 i hi).trans h, fun j hj => ((a x).2.2 j hj).trans h⟩
 
-lemma Small.next (a : Small w s k) (U : X → Finset V) :
+lemma Small.next [DecidableEq V] [Emit.Enum V] (a : Small w s k) (U : X → Finset V) :
     Small w (fun x => advance (w x) (U x) (s x)) (k+2) := by
   intro x
   have h := a.mono (Nat.le_add_right k 2) x

@@ -1,4 +1,3 @@
-import MathProofs.ATSPCore.LowCode
 import MathProofs.ATSPCore.Adapter
 import MathProofs.ATSPCore.EncodedSearch
 
@@ -25,18 +24,34 @@ def Detects (c : Detector V I b) :=
     (∀ u v, r.value (u,v) = true ↔ a.N.low a.w u v) ∧
       r.ticks ≤ lowFee N₀ A₀ b ∧ r.peak ≤ lowFee N₀ A₀ b
 
-/-- The detector generated from any two port orders. -/
-theorem generated_detector (v : Emit.Order V) (p : Emit.Order I) (b : ℕ) :
-    (Emit.lowNet v p b).ops.length ≤ lowFee N₀ A₀ b ∧ Detects (Emit.lowNet v p b) := by
-  have le := Nat.add_le_add_right (Emit.low_length v p b) (Fintype.card V*Fintype.card V)
+/-- One low test for each ordered pair, in the orders of `Enum`. -/
+def detectProgram (V I : Type) [Fintype V] [Fintype I] [Emit.Enum V] [Emit.Enum I]
+    [DecidableEq V] (b : ℕ) :
+    Makes (given (load (V := V) (I := I) (b := b)))
+      (Fintype.card (V × V)*testCost (Fintype.card I) b)
+      (Bank.of fun p : V × V => fun z => z.1.N.low z.1.w p.1 p.2) :=
+  make _ fun p => loaded.low p.1 p.2
+
+def detectNet (V I : Type) [Fintype V] [Fintype I] [Emit.Enum V] [Emit.Enum I]
+    [DecidableEq V] (b : ℕ) : Detector V I b :=
+  (detectProgram V I b).net
+
+theorem generated_detector [Emit.Enum V] [Emit.Enum I] [DecidableEq V] :
+    (detectNet V I b).ops.length ≤ lowFee N₀ A₀ b ∧ Detects (detectNet V I b) := by
+  have h : (detectNet V I b).ops.length ≤ Fintype.card (V × V)*testCost A₀ b :=
+    (detectProgram V I b).size
+  rw [Fintype.card_prod] at h
+  have le := Nat.add_le_add_right h (N₀*N₀)
   refine ⟨(Nat.le_add_right ..).trans le,fun a S => ?_⟩
   dsimp only
   rw [fire_exact,Fintype.card_prod]
-  exact ⟨Emit.low_correct v p a S,le,le⟩
+  exact ⟨fun u v => (detectProgram V I b).compiled (a,S) (u,v),le,le⟩
 
 theorem detector (V I : Type) [Fintype V] [Fintype I] (b : ℕ) :
     ∃ c : Detector V I b, c.ops.length ≤ lowFee (Fintype.card V) (Fintype.card I) b ∧ Detects c :=
-  ⟨_,generated_detector (Emit.Order.all V) (Emit.Order.all I) b⟩
+  let _ : Emit.Enum V := ⟨Emit.Order.all V⟩
+  let _ : Emit.Enum I := ⟨Emit.Order.all I⟩
+  ⟨_,generated_detector⟩
 
 open Emit
 

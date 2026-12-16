@@ -3,16 +3,15 @@ import MathProofs.ATSPCore.Collect
 import MathProofs.ATSPCore.PathBill
 
 /-! Extract the cost on the active rows or return a canonical missing word on failure. -/
-noncomputable section
 namespace ATSPCore.Chip
 open Finset Circuit
 open scoped Classical
-variable {X V : Type} {G H : Bank X} {b B k : ℕ} {s : X → State V}
+variable {X V : Type} [DecidableEq V] {G H : Bank X} {b B k : ℕ} {s : X → State V}
   {w : X → Hungarian.Table V} {R U : X → Finset V}
 
 def fees (n B : ℕ) := stateCost n B + (sumFee n B (gatherFee n) + (B+2)*5)
 
-lemma readout (r : Ready G B s) (h : bundle B (fun x => totalPrice (w x) (R x) (s x)) ⊆ G)
+@[macro_inline] def readout (r : Ready G B s) (h : Into (bundle B (fun x => totalPrice (w x) (R x) (s x))) G)
     (i : Lane B) : Has G 5 (fun x => packed B (reduce (w x) (R x) (s x)) i = true) := by
   cases i with
   | none =>
@@ -23,29 +22,28 @@ lemma readout (r : Ready G B s) (h : bundle B (fun x => totalPrice (w x) (R x) (
     exact g.convert fun x => by
       by_cases e : (s x).active <;> simp [packed,reduce,e,totalPrice]
 
-variable [Fintype V]
+variable [Fintype V] [Emit.Enum V]
 local notation "n" => Fintype.card V
 
-lemma tableSolve (d : Data G b w R U)
+@[macro_inline] def tableSolve (d : Data G b w R U)
     (price : ∀ x, Hungarian.Priced univ univ (w x) (2^b))
     (sq : ∀ x, (R x).card = (U x).card) :
-    Makes G (fees n (width n b)) (Set.range fun i : Lane (width n b) => fun x =>
-      packed _ (Hungarian.solve (R x) (U x) (w x)) i = true) := by
-  let z := fun x => finalState (w x) (R x) (U x) b
-  let L := G ∪ regs (width n b) z
-  let out := bundle (width n b) (fun x => totalPrice (w x) (R x) (z x))
-  have load : Ready L (width n b) z := Set.subset_union_right
-  have tot := gatherAll (d.keep Set.subset_union_left) load
-  have last (i : Lane (width n b)) : Has (L ∪ out) 5 (fun x =>
-      packed _ (Hungarian.solve (R x) (U x) (w x)) i = true) := by
-    apply (readout (w := w) (R := R) (s := z)
-      (Set.Subset.trans load Set.subset_union_left) Set.subset_union_right i).convert
-    intro x
-    have e : Hungarian.Priced (R x) (U x) (w x) (2^b) :=
-      fun u _ v _ => price x u (mem_univ _) v (mem_univ _)
-    simp only [z,reduce_correct e (sq x)]
-  have a := (finalNet d price).both.trans (tot.both.trans (make _ last))
-  simpa only [fees,Lane,Fintype.card_option,Fintype.card_fin] using a
+    Makes G (fees n (width n b)) (Bank.of fun i : Lane (width n b) => fun x =>
+      packed _ (Hungarian.solve (R x) (U x) (w x)) i = true) :=
+  let load : Ready (G ∪ regs (width n b) fun x => finalState (w x) (R x) (U x) b) (width n b)
+    (fun x => finalState (w x) (R x) (U x) b) := Into.right
+  let tot := gatherAll (d.keep Into.left) load
+  let last (i : Lane (width n b)) : Has ((G ∪ regs (width n b)
+      fun x => finalState (w x) (R x) (U x) b) ∪ bundle (width n b)
+      fun x => totalPrice (w x) (R x) (finalState (w x) (R x) (U x) b)) 5 (fun x =>
+      packed _ (Hungarian.solve (R x) (U x) (w x)) i = true) :=
+    (readout (w := w) (R := R) (s := fun x => finalState (w x) (R x) (U x) b)
+      (load.trans Into.left) Into.right i).convert fun x => by
+      have e : Hungarian.Priced (R x) (U x) (w x) (2^b) :=
+        fun u _ v _ => price x u (mem_univ _) v (mem_univ _)
+      simp only [reduce_correct e (sq x)]
+  ((finalNet d price).both.trans (tot.both.trans (make _ last))).mono
+    (by simp [fees,Lane,Fintype.card_option])
 
 theorem output_safe {a : Hungarian.Table V} {D L : Finset V}
     (price : Hungarian.Priced univ univ a (2^b)) (sq : D.card = L.card) :

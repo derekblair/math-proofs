@@ -39,11 +39,13 @@ theorem price_pair (I : Type) [Fintype I] (P : Parts V) (b : ℕ) :
         (Word.combine (Hungarian.solve P.R P.U (edgeCost N P A H r t)) (Stream.pathCost N P D k))
         (pairTime n (Fintype.card I) b (visits P k))
         (pairSpace n (Fintype.card I) b k) := by
-  obtain ⟨m,_,hm⟩ := Chip.matching_resources V I b
+  let _ : Emit.Enum V := ⟨Emit.Order.all V⟩
+  let _ : Emit.Enum I := ⟨Emit.Order.all I⟩
+  let _ : DecidableEq V := Classical.decEq V
+  let _ : DecidableEq I := Classical.decEq I
   obtain ⟨g,hg⟩ := build_table I P b (pathWidth n b)
-  obtain ⟨u⟩ := build_arithmetic (pathWidth n b)
-  obtain ⟨v⟩ := build_arithmetic (combinedWidth n b)
-  refine ⟨⟨m,g,u,v⟩,fun k size N h sq A H r t D => ?_⟩
-  exact combined v (hm ⟨N,P,A,H,r,t,sq,h⟩) (path_resources I hg u ⟨N,D,h⟩ size)
+  refine ⟨⟨Chip.matchNet V I b,g,arithmetic _,arithmetic _⟩,fun k size N h sq A H r t D => ?_⟩
+  exact combined (arithmetic _) (Chip.match_program ⟨N,P,A,H,r,t,sq,h⟩)
+    (path_resources I hg (arithmetic _) ⟨N,D,h⟩ size)
 
 end ATSPCore.Circuit

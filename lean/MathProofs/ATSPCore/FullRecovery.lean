@@ -34,14 +34,13 @@ theorem full_recovery :
   obtain ⟨e,poly⟩ := peak_poly
   refine ⟨e,?_⟩
   intro V I fv fi b
-  let ov := Emit.Order.all V
-  let oi := Emit.Order.all I
-  obtain ⟨ld,hd⟩ := generated_detector ov oi b
-  obtain ⟨hc,ok⟩ := encoded_generated ov oi b
-  obtain ⟨net,h,e⟩ := Chip.matching_resources V I b
-  let c := generatedBank ov oi b
-  let s : Shelf V I b := (⟨Emit.lowNet ov oi b,ld⟩,fun i => (⟨c i,hc i⟩,withMatcher ov oi i.val net e h))
-  refine ⟨s,⟨rfl,fun i => ⟨rfl,rfl⟩⟩,fun a depth budget => ?_⟩
+  let _ : Emit.Enum V := ⟨Emit.Order.all V⟩
+  let _ : Emit.Enum I := ⟨Emit.Order.all I⟩
+  obtain ⟨ld,hd⟩ := generated_detector (V := V) (I := I) (b := b)
+  obtain ⟨hc,ok⟩ := encoded_generated (V := V) (I := I) b
+  let c := generatedBank V I b
+  let s : Shelf V I b := (⟨detectNet V I b,ld⟩,fun i => (⟨c i,hc i⟩,kit V I b i.val))
+  refine ⟨s,⟨rfl,fun i => ⟨rfl,rfl,rfl⟩⟩,fun a depth budget => ?_⟩
   obtain ⟨ans,t,p⟩ := ok a depth budget
   obtain ⟨valid,cost⟩ := recover_ok (kitFor s (number depth)) hd a ans t p
   obtain ⟨v,cnt,u⟩ := continuation s (fields a) depth budget

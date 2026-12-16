@@ -29,17 +29,22 @@ def Builds (I : Type) {P : Parts V} (c : Builder P b B) :=
     let r := fire c (roadInput d)
     r.value = fill P B d ∧ r.ticks ≤ setupTicks n B ∧ r.peak ≤ setupTicks n B
 
+/-- The table for one cut, listing the cells in any order. -/
+def tableProgram (I : Type) (P : Parts V) (b B : ℕ) [Emit.Enum V] [Emit.Enum (Cell P B)] :
+    Makes (roadBank V I b) (Fintype.card (Cell P B)*writeStep n)
+      (Bank.of fun i : Cell P B => fun d => fill P B d i = true) :=
+  make _ fun i => transitionBit P.sinks i.1 i.2.1 i.2.2.1 i.2.2.2
+
 theorem build_table (I : Type) (P : Parts V) (b B : ℕ) :
     ∃ c : Builder P b B, Builds I c := by
-  let out := fun d : Roads V I b => fun i => fill P B d i = true
-  have h (i : Cell P B) : Has (roadBank V I b) (writeStep n) (fun d => out d i) :=
-    transitionBit P.sinks i.1 i.2.1 i.2.2.1 i.2.2.2
-  obtain ⟨c,e,g⟩ := compile roadInput out (make _ h)
+  let _ : Emit.Enum V := ⟨Emit.Order.all _⟩
+  let _ : Emit.Enum (Cell P B) := ⟨Emit.Order.all _⟩
+  let p := tableProgram I P b B
   have t := table_size P B
-  have le := Nat.add_le_add (e.trans (Nat.mul_le_mul_right _ t)) t
-  refine ⟨c,fun d => ?_⟩
+  have le := Nat.add_le_add (p.size.trans (Nat.mul_le_mul_right _ t)) t
+  refine ⟨p.net,fun d => ?_⟩
   dsimp only
   rw [fire_exact]
-  exact ⟨funext fun i => Bool.eq_iff_iff.mpr (g d i),le,le⟩
+  exact ⟨funext fun i => Bool.eq_iff_iff.mpr (p.compiled d i),le,le⟩
 
 end ATSPCore.Circuit
