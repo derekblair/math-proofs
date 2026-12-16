@@ -145,3 +145,51 @@ cmp "$family/leaf.txt" "$work/leaf.txt"
 
 The search uses point sets only. The kernel checks point equality, position
 validity, the 32 bound inequalities and coverage independently of the search.
+
+## A certificate for the thin products
+
+[tail.txt](../../lean/MathProofs/PrescribedCDC/tail.txt) supplies hints for
+`Register.tailClosed`, the closure of all thin products between non-seed rows.
+The kernel recomputes every product, so a wrong hint can only make a check fail.
+
+* `thin q_0 … q_{N-1}` lists the column positions of the 4,038 thin non-seed
+  rows, sorted by size and then by position. Position 0 is the second line of
+  `rows.txt`, a two-point row. The seed has no position.
+* For each left operand `t = 0, …, N-1` in order, `left hi` ends its window of
+  right operands `t ≤ u < hi`. Either `hi = N` or the sizes of `t` and `hi`
+  sum to more than 256. The chunks of `t` follow.
+* `chunk b0 nb lo hi exact pm` tests the right operands `lo ≤ u < hi` in all
+  120 relative orders, inside the blocks of 64 rows `b0 ≤ B < b0+nb`. The
+  hexadecimal mask `pm` selects the left points used as translations. A cheap
+  chunk (`exact = 0`) proves every product full from these translations alone.
+  An exact chunk uses all 256 bits.
+* Each run `run f w_1 … w_n` after an exact chunk moves the witnesses at the
+  listed positions by relabelling `f < 120`. Its base-five code has digits
+  `f mod 5`, `⌊f/5⌋ mod 4 + 1`, `⌊f/20⌋ mod 3 + 2` and `⌊f/60⌋ + 3`, least
+  significant first, read as for the leaf witnesses. Every product of the
+  chunk that is not full must equal one moved witness, with its joined bounds
+  at most the moved bounds on all 32 masks.
+
+The file has 5,230 chunks, of which 1,637 are exact, with 62,072 runs
+naming 621,626 witnesses. `tailcert.cpp` searches for them and sizes each
+chunk by a model of the memory that the kernel needs to check it.
+`tailmods.py` groups consecutive chunks into 1,931 declarations
+`batch a n = true`, each proved by `decide +kernel`, and spreads them over
+43 modules in `TailChecks/`. Regenerate both from the root with an
+existing C++20 compiler and Python 3.10 or later.
+
+```sh
+work=$(mktemp -d)
+src=research/prescribed-cdc-register
+family=lean/MathProofs/PrescribedCDC
+g++ -std=c++20 -O3 -march=native -pthread "$src/tailcert.cpp" -o "$work/tailcert"
+"$work/tailcert" "$family/rows.txt" 8 > "$work/tail.txt"
+cmp "$family/tail.txt" "$work/tail.txt"
+python3 "$src/tailmods.py" "$family/rows.txt" "$family/tail.txt" "$work"
+diff -r "$family/TailChecks" "$work/TailChecks"
+```
+
+The thread count changes only the running time. The program stops with an
+error if some product has no witness or a witness bound is too small. In
+[TailSound](../../lean/MathProofs/PrescribedCDC/TailSound.lean) Lean derives
+`tailClosed` from the passing chunks, the windows and the checked data.

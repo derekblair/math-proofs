@@ -4,7 +4,7 @@
 
 Suppose deleting the edges of five vertex-disjoint circuits from a cyclically four-edge-connected cubic graph leaves a spanning tree. Can those circuits form one layer of a five-cycle double cover? The paper reduces the question to a finite calculation on a 16 by 16 grid, then constructs the five layers from a flow on the contraction.
 
-**[CONDITIONAL]** Lean proves the reduction for arbitrary finite simple graphs, with the precise hypotheses of Theorem 1. **[COMPUTED]** An independent C++ replay verifies the candidate register. Appendices A–C describe the reduction and the kernel proofs of terminal contact and all leaf products. The remaining sufficient equality `MarkedTreeCut.FivePalette.Register.tailClosed = true` concerns thin products between non-seed entries.
+**[PROVED]** Lean proves Theorem 1 for arbitrary finite simple graphs with its precise hypotheses, as `PrescribedCDC.main`. Appendices A–D describe the reduction and the kernel proofs of terminal contact, all leaf products and the closure of all other thin products. **[COMPUTED]** An independent C++ replay also verifies the register.
 
 ## Reproduction
 

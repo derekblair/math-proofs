@@ -18,7 +18,7 @@
 \begin{center}
 {\LARGE\bfseries Five prescribed circuits with a\\[3pt] spanning-tree complement\par}
 \medskip
-{\small Computational proof and Lean reduction \quad 15 December 2026}
+{\small Computational proof checked in Lean \quad 16 December 2026}
 \end{center}
 
 \begin{abstract}
@@ -26,9 +26,10 @@ An edge of a trivalent tree exposes two sets of attainable boundary values.
 For five marks each set lies in a grid of 256 points. We give a finite
 criterion for these sets to intersect under a cut hypothesis, and use
 it to construct a prescribed double cover. A separate program checks
-53,305 representatives. The Lean proof covers arbitrary tree depths and
-proves terminal contact and all leaf products. Closure for the other
-thin products remains a hypothesis.
+53,305 representatives. The Lean proof covers arbitrary tree depths.
+Its kernel checks terminal contact, all leaf products and, from a
+certificate of 5,230 chunks, closure of all other thin products.
+The theorem therefore holds in Lean with no further hypothesis.
 \end{abstract}
 
 \section{The prescribed layer}
@@ -37,7 +38,7 @@ layers in which every edge occurs exactly twice. The prescribed layer can
 have several connected components. We consider the five-circuit case of
 the question in \cite[Problem 5.1]{hoz}.
 
-\begin{theorem}[Computational claim]\label{main}
+\begin{theorem}\label{main}
 Let $G$ be a finite cyclically four-edge-connected cubic simple graph.
 Let $S$ be the union of five vertex-disjoint circuits, and suppose
 $T=G-E(S)$ is a spanning tree. Then $G/E(S)$ admits a nowhere-zero
@@ -234,10 +235,11 @@ Lean proves Lemma~\ref{reduction}, the symmetry and size reductions,
 and all relative orders of a pair of leaves using the first two entries.
 The file \code{rows.txt} supplies numeric data. Appendix~A reduces the
 pair checks. Appendix~B proves terminal contact for the entire register.
-Appendix~C proves closure of all leaf products. The remaining check,
-\code{Register.tailClosed = true} in \code{MarkedTreeCut.FivePalette},
-concerns only thin non-seed products. The external replay supports
-this equality but does not supply its Lean proof.
+Appendix~C proves closure of all leaf products. Appendix~D proves the
+remaining check, \code{Register.tailClosed = true} in
+\code{MarkedTreeCut.FivePalette}, for all thin non-seed products. The
+theorem \code{PrescribedCDC.main} states Theorem~\ref{main} in Lean.
+The external replay is independent evidence and is not used.
 
 \begin{thebibliography}{1}
 \bibitem{hoz} A. Hoffmann-Ostenhof, C.-Q. Zhang and Z. Zhang.
@@ -408,13 +410,68 @@ corresponding assertion \code{Register.Packed.leaf_joins}. Together
 with the original leaf pair this settles every product involving a leaf.
 
 \paragraph{What remains.}
-Theorem~1 still requires closure for products of two thin non-seed
-entries. The external count after the size, symmetry and line-width
-reductions gives 715,692,000 relative orders. A full product suffices.
-Otherwise one must find a relabelled entry with exactly the product's
-points and bounds at least as large on all 32 masks.
-The theorem \code{PrescribedCDC.of_tail} takes the single equality
-\code{Register.tailClosed = true} as a hypothesis.
-This equality remains open in Lean.
+Closure is still needed for products of two thin non-seed entries.
+The external count after the size, symmetry and line-width reductions
+gives 715,692,000 relative orders. A full product suffices. Otherwise
+a relabelled entry must have exactly the product's points and bounds
+at least as large on all 32 masks. Appendix~D checks all of them.
+
+\newpage
+\section{Checking the thin products}
+
+Sort the $N=4{,}038$ thin non-seed entries by size, breaking ties by
+position, and number them from zero. By the exchange of operands in
+Appendix~A it suffices to take $t\le u$. Condition~2 is needed only
+when $|X_t|+|X_u|\le256$. As sizes increase, the partners of $t$ form
+an interval $t\le u<h_t$. The kernel checks the order of the sizes,
+that $h_t=N$ or $|X_t|+|X_{h_t}|>256$, and that the chunks named for
+$t$ cover the interval.
+
+\paragraph{Products by translation.}
+In the index of Appendix~A the fork is linear. A pair of child points
+with indices $i,j$ gives the index $K(i)\oplus R(j)$, where
+\[
+  K(16a+b)=16b+a,\qquad R(16a+b)=16(a\oplus b)+b ,
+\]
+and $\tau$ acts as $\mu(i)=i\oplus\lfloor i/16\rfloor$. Both $R$ and $\mu$
+are involutions. So $z\in X*Y$ exactly when some $i\in X$ has
+$R(z\oplus K(i))\in Y$ or $R(\mu(z)\oplus K(i))\in Y$.
+
+The right entries come in blocks of 64. For each index $y$ the kernel
+keeps one number of $64\cdot120=7{,}680$ bits, recording whether $R(y)$
+lies in each entry of the block under each of the 120 relabellings.
+Taking the union of these numbers at $z\oplus K(i)$ over $i\in X$ gives
+the first orientation of 7,680 products at once. A union with the
+entry at $\mu(z)$ adds the second. The bounds are joined by the same
+bitwise method, with three bit planes for each mask.
+
+\paragraph{Cheap and exact chunks.}
+A chunk names one left entry and a range of right entries. A cheap
+chunk uses only some translations $i\in X$. A part of the product is
+contained in the product, so if the part is already full the product
+is full. An exact chunk uses all of $X$ and so computes every product
+exactly. Each product that is not full must then be matched by a run,
+which names a relabelling and a list of register positions. The fields
+of those positions are moved together by the relabelling. For each
+matched product the points must agree bit for bit, and the joined
+bound must be at most the moved bound on all 32 masks.
+
+\paragraph{Data and soundness.}
+The grids come from 352 transposed columns, with one bit for each
+thin entry, packed as in Appendix~B. The kernel checks every column
+against the register and every grid entry against the moved columns. A table gives the
+action of each relabelling on the two nibbles and on the masks. Lean
+proves that its 120 entries are distinct permutations of the marks,
+so all relabellings occur. Lean then derives condition~2 for every
+pair of thin non-seed entries from the passing chunks.
+
+\paragraph{The certificate.}
+The file \code{tail.txt} lists the order of the thin entries and the
+chunks of each left entry. There are 5,230 chunks, of which
+1,637 are exact, with 62,072 runs naming 621,626 witnesses.
+A separate C++20 program found them and sized each chunk for the
+memory of one kernel check. The kernel decides them in 1,931
+declarations, spread over 43 modules. This proves
+\code{Register.tailClosed = true}, and with it Theorem~\ref{main}.
 
 \end{document}
