@@ -9,6 +9,7 @@ import HasseOrderSetup
 import HasseOrderLoop
 import HasseOrderTerm
 import HasseTableFlow
+import HasseGridFilter
 
 /-! Executable regression checks for the two standalone report trees.
 Run after building the modules listed in VERIFY-187.md. -/
@@ -316,6 +317,71 @@ def testTableFlow (i j : ℕ) : Bool :=
       (List.range 13).all (fun k => k == 7 || k == 9 || t k == [])
   | none => false
 
+/-- The determinant by expansion along the first row. -/
+def laplace : ℕ → List (List ℤ) → ℤ
+  | 0, _ => 1
+  | n+1, rows => match rows with
+    | [] => 1
+    | row :: rest => ((List.range (n+1)).map fun j =>
+        (-1 : ℤ) ^ j * row.getD j 0 * laplace n (rest.map fun r => r.eraseIdx j)).sum
+
+/-- The determinant flow on the square matrix `A` at width `W+1`, with its stacks
+numbered by constructor. The word must be that of the expansion along the first row,
+and every other stack must be restored. -/
+def testDetFlow (W : ℕ) (A : List (List ℤ)) : Bool :=
+  let m := A.length
+  let r : Det.Reg → ℕ := Det.Reg.ctorIdx
+  let e : ℕ → ℕ → ℤ := fun i j => (A.getD i []).getD j 0
+  let s := storeOf [(r .size,unary m),(r .wid,unary (W+1)),(r .tab,(Det.records m W e).flatten)]
+  match runFlowA (Det.detFlow r) 34 100000 s with
+  | some t => t (r .acc) == enc (W+1) (laplace m A) &&
+      (List.range 34).all (fun k => k == r .acc || t k == s k)
+  | none => false
+
+def minorIdx : Minor.Reg → ℕ
+  | .det x => 40 + x.ctorIdx
+  | x => x.ctorIdx
+
+def gridIdx : Grid.Reg → ℕ
+  | .minor x => minorIdx x
+  | x => 80 + x.ctorIdx
+
+/-- The rational matrix of integer rows, with the columns numbered as in the alphabet. -/
+def ratOf (rows : List (List ℤ)) (r : ℕ) : Fin rows.length → Alphabet r → ℚ :=
+  fun k a => ((rows.getD k []).getD (number r a) 0 : ℚ)
+
+def tableOf (rows : List (List ℤ)) : ℕ → ℕ → ℤ := fun q p => (rows.getD q []).getD p 0
+
+/-- The minor sweep on integer rows with `c` columns at width `W+1`. It must count
+no failure exactly when the executable test accepts the matrix, and restore every
+stack but the failure count. -/
+def testMinors (W c : ℕ) (rows : List (List ℤ)) : Bool :=
+  let M := rows.length
+  let r := minorIdx
+  let s := storeOf [(r .Mz,unary M),(r .Cn,unary c),(r (.det .wid),unary (W+1)),
+    (r .Ptab,(Minor.pTable M c W (tableOf rows)).flatten)]
+  match runFlowA (Minor.minors r) 80 1000000 s with
+  | some t => (t (r .Bad) == []) == Exec.test (ratOf rows c) &&
+      (List.range 80).all (fun k => k == r .Bad || t k == s k)
+  | none => false
+
+/-- The grid filter on integer rows `D` and `B` with `c` inactive columns and `G`
+grid points. Its bits must be those of the executable filter test at the points
+`1` to `G`, the last on top, and every other stack must be restored. -/
+def testGrid (W c G : ℕ) (Drows Brows : List (List ℤ)) (h : Brows.length = Drows.length) :
+    Bool :=
+  let M := Drows.length
+  let g := gridIdx
+  let s := storeOf [(g (.minor .Mz),unary M),(g (.minor .Cn),unary c),
+    (g (.minor (.det .wid)),unary (W+1)),(g .Dt,(Minor.pTable M c W (tableOf Drows)).flatten),
+    (g .Bt,(Minor.pTable M c W (tableOf Brows)).flatten),(g .G,unary G)]
+  let D := ratOf Drows (c+1)
+  let B : Fin M → Alphabet (c+1) → ℚ := fun k a => ratOf Brows (c+1) (Fin.cast h.symm k) a
+  let want := ((List.range G).map fun j : ℕ => Exec.pass (c+1) (perturb D B ((j:ℚ)+1))).reverse
+  match runFlowA (Grid.filter g) 91 1000000 s with
+  | some t => t (g .Mask) == want && (List.range 91).all (fun k => k == g .Mask || t k == s k)
+  | none => false
+
 /-- Order words on `m` core positions: increasing, decreasing, rotated, and odd
 positions before even ones. On two chains the words give different censuses. -/
 def censusWords (m : ℕ) : List (List ℕ) :=
@@ -370,6 +436,16 @@ def censusWords (m : ℕ) : List (List ℕ) :=
     throw <| IO.userError "division flow"
   unless (List.range 4).all (fun i => (List.range 4).all (testTableFlow i)) do
     throw <| IO.userError "record flows"
+  unless testDetFlow 7 [[3]] && testDetFlow 7 [[1,2],[3,4]] &&
+      testDetFlow 7 [[2,0,1],[1,3,2],[1,1,1]] && testDetFlow 3 [[2,0,1],[1,3,2],[1,1,5]] &&
+      testDetFlow 9 [[0,1,2],[3,-1,4],[2,2,-3]] &&
+      testDetFlow 9 [[1,2,0,1],[0,1,3,-1],[2,0,1,1],[1,1,1,2]] do
+    throw <| IO.userError "determinant flow"
+  unless testMinors 6 1 [[1],[2]] && testMinors 6 1 [[1],[1]] && testMinors 6 1 [[0],[2]] &&
+      testMinors 6 2 [[1,1],[2,4],[3,9]] && testMinors 6 2 [[1,1],[2,4],[3,6]] do
+    throw <| IO.userError "minor sweep"
+  unless testGrid 6 1 4 [[1],[-2]] [[1],[1]] rfl && testGrid 6 1 3 [[0],[0]] [[1],[2]] rfl do
+    throw <| IO.userError "grid filter"
   IO.println "Passed counting, interpolation, cover, arithmetic and matrix access checks."
   IO.println "Passed signed word, exact division and record table controller checks."
   IO.println "Passed offset sweep, order sweep and core table oracle flow checks."
@@ -378,5 +454,6 @@ def censusWords (m : ℕ) : List (List ℕ) :=
   IO.println "Passed order stage checks with the census as the loop body."
   IO.println "Passed word arithmetic and factorial product flow checks."
   IO.println "Passed exact division and record table flow checks."
+  IO.println "Passed determinant, minor sweep and grid filter flow checks."
 
 end HasseCoverChecks
