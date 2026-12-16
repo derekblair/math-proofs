@@ -2,7 +2,7 @@
 
 [Paper](../../preprints/dyadic-rank/paper.pdf) · [Lean entry point](../MathProofs/DyadicRank.lean) · [Audit](../DyadicRankAudit.lean) · [Verification and open claims](../../VERIFY-182.md)
 
-**Partial verification of PR #182.** The formalization constructs bases from sparse supports, multiplies stored hierarchies, and recovers signed parallel-path totals by modular evaluation and CRT. It also proves a separate enumerative profile algorithm and bit-column identities. The fast bit times from raw lists remain open. In particular the reference compiler enumerates assignments and the rational pivot scan has no sparse time guarantee.
+**Partial verification of PR #182.** Lean routes unsorted lists into tries, selects original basis rows using word arithmetic, multiplies stored hierarchies and reconstructs signed parallel-path and biclique counts. It also proves a separate enumerative profile algorithm and bit-column identities. The fast bit times from raw lists remain open. In particular the reference compiler enumerates assignments and the rational pivot scan has no sparse time guarantee.
 
 ## Reading the statements
 
@@ -61,8 +61,43 @@ Import `MathProofs.DyadicRank`. All results except the four-cycle block lemmas a
 | [Traversal](../MathProofs/DyadicRank/Traversal.lean) | Hier.traversal_le, Hier.work_le | Add both orientations and the dense leaves to the prices of sparse preprocessing and weighted paths over a field. |
 | [Denominators](../MathProofs/DyadicRank/Denominators.lean) | Sparse.common_bits, Sparse.build_mod | The product D of all final absolute Gram determinants is positive with ceiling logarithm bounded by 2nH². Every prime avoiding D works throughout the hierarchy. |
 | [IntegerCount](../MathProofs/DyadicRank/IntegerCount.lean) | Hier.total_parallel, Hier.total_bound, Hier.fieldRun_eq, Hier.exactRun_eq | If h roles have integer weights bounded by M, reconstruct the signed parallel-path sum from prime-field traversals at radius (nM)ʰ. |
-| [Budget](../MathProofs/DyadicRank/Budget.lean) | Hier.chosen_le, Hier.signed_schedule | Joint exactness and total price for p≥2 over the selected moduli. The price uses a square-product and modular rank charge of dʷ at dimension d. See the verification record for the omissions in this model. |
+| [Budget](../MathProofs/DyadicRank/Budget.lean) | Hier.chosen_le, Hier.signed_schedule | Joint exactness and total price for every path count over the selected moduli. The price uses a square-product and modular rank charge of dʷ at dimension d. See the verification record for the omissions in this model. |
 
-The audit instantiates the three-path and unweighted labeled biclique statements on neighbor sets. It checks a pivot example, the negative signed CRT endpoint and modular gates. It also traverses every declaration in each family module and rejects any axiom outside the three standard dependencies.
+## From lists to dictionaries and word arithmetic
+
+| File | Checked result | Interpretation |
+|---|---|---|
+| [KeyTrie](../MathProofs/DyadicRank/KeyTrie.lean) | Route.Trie.read_put, Route.Trie.put_size | Fixed-depth binary trie reads and writes distinguish all Fin n keys. A write copies at most H+1 positions. |
+| [Bucket](../MathProofs/DyadicRank/Bucket.lean) | Route.pack_spec, Route.pack_space, Route.hits_spec | Scan the input, suppress duplicate keys and count intersections with H+1 adder columns per key. |
+| [RouteBlock](../MathProofs/DyadicRank/RouteBlock.lean) | Route.panel_spec, Route.query_eq | A mask selects the destination shore. Row and key fetches give the exact integer Gram entries. |
+| [RouteTree](../MathProofs/DyadicRank/RouteTree.lean) | Route.order_cost, Route.materialize_eq | Routed panels recover the stored field hierarchy. The scan bound counts every list entry at every level. |
+| [Access](../MathProofs/DyadicRank/Access.lean) | Route.queries_le | Sum row fetches and dictionary steps over the selected Gram batches and final projection of one rectangle. |
+| [RouteBudget](../MathProofs/DyadicRank/RouteBudget.lean) | Route.trace_le, Route.routed_total | Bound the logical record budget across the tree. The modular run with routed field factors recovers the signed total. |
+| [WordField](../MathProofs/DyadicRank/WordField.lean) | Bits.reciprocal_spec, Bits.reduce_spec, Bits.cell_spec | Repeated squaring implements inversion of a nonzero prime-field word. Signed reduction and an elimination cell have explicit adder costs. |
+| [WordRank](../MathProofs/DyadicRank/WordRank.lean) | Bits.pivot_spec, Bits.select_spec | Scan rows and update the full residual with one shared inverse per successful pivot. The result matches the original IDs and rank even for singular inputs. |
+| [WordBasis](../MathProofs/DyadicRank/WordBasis.lean) | Bits.cubic, Bits.gramTrials_spec | Every prime trial is bounded at exponent three including reduction from integers. The selected Gram IDs match Sparse.keep. |
+| [WordPlan](../MathProofs/DyadicRank/WordPlan.lean) | Bits.tree_price, Bits.word_basis | The word scan, iterated bottom up on its own pivot IDs, gives a basis with an arithmetic charge controlled by the merge plan. |
+| [WordRoute](../MathProofs/DyadicRank/WordRoute.lean) | Route.selectPanel_spec, Route.order_selection | Use trie dot products as inputs to word elimination. Bound reduction, zero-test and elimination charges across the order at w=3. |
+| [WordProduct](../MathProofs/DyadicRank/WordProduct.lean) | Bits.multiplyAdd_spec, Bits.tile_cubic | Accumulate a product into a residue matrix, allowing empty and partial tiles. This covers the classical cubic arithmetic kernel. |
+| [Division](../MathProofs/DyadicRank/Division.lean) | Bits.divide_spec | High bits first, compute quotient and remainder with one trial subtraction per input bit. |
+| [SieveTree](../MathProofs/DyadicRank/SieveTree.lean) | Sieve.visit_eq, Sieve.visit_const | The signed recurrence agrees with the rational sieve. Counting before cancellation gives p! leaves. |
+| [SieveExact](../MathProofs/DyadicRank/SieveExact.lean) | Sieve.literal, Sieve.normalized_eq | At each leaf use off-diagonal modular traversal and reconstruct over the integers. The result is the literal signed injection sum. |
+| [SieveBudget](../MathProofs/DyadicRank/SieveBudget.lean) | Sieve.terminal_le, Sieve.all_calls | Sum assigned prices and merge and combination operations across all branches, including singleton path calls. |
+| [EdgeCopies](../MathProofs/DyadicRank/EdgeCopies.lean) | Sieve.edges_inj, Sieve.normalized_edges | On a symmetric loopless host, recover the two hubs from the symmetric edge relation for p≥3. |
+| [Normalize](../MathProofs/DyadicRank/Normalize.lean) | Sieve.numerator_le, Sieve.finish_spec | Bound the bit length of the unit numerator and divide it by 2·p! with zero remainder. The quotient counts distinct edge sets. |
+| [Accumulator](../MathProofs/DyadicRank/Accumulator.lean) | Sieve.subtotals, Sieve.accumulator | A common magnitude bound covers every recursive subtotal and every partial sum of merged branches. |
+
+## Reverse storage and the fourth trace
+
+| File | Checked result | Interpretation |
+|---|---|---|
+| [ReverseStack](../MathProofs/DyadicRank/ReverseStack.lean) | Tape.storage, Tape.stacked_conditioned | A forward scan saves one frame with at most two old operands per instruction. Replaying the frames computes all conditioned entries given a correct circuit over dual numbers. |
+| [StoredDual](../MathProofs/DyadicRank/StoredDual.lean) | Hier.dual_fits, Hier.dual_count | Lift the fixed host factors at a good prime. All dual-number inputs give the literal kernel sum with the same width and no division in the dual ring. |
+| [FourWalks](../MathProofs/DyadicRank/FourWalks.lean) | Four.trace_eq, Four.injective_sum | The fourth trace expands into four-step walks. On a loopless host, excluding equal opposite vertices leaves the labeled four-cycles. |
+| [Correction](../MathProofs/DyadicRank/Correction.lean) | Four.corrected | On symmetric loopless lists, subtract twice the squared-degree sum and add back the degree sum. Dividing by eight gives the normalized orbit count. |
+| [Cutoff](../MathProofs/DyadicRank/Cutoff.lean) | Binary.capped_spec, Binary.retained | Stop when the next binary pivot would exceed the threshold for the Walsh table. On success the selected rows have the full cut rank. |
+| [Pruning](../MathProofs/DyadicRank/Pruning.lean) | Binary.prune_step, Binary.prune_le | Below the cutoff charge the cheaper Walsh or occupied-type price. Above it use the cubic price and stop descending. |
+
+The audit instantiates the three-path and unweighted labeled biclique statements on neighbor sets. It checks a pivot example, the negative signed CRT endpoint, modular gates, inverses in two characteristics, division and repeated list entries. It also traverses every declaration in each family module and rejects any axiom outside the three standard dependencies.
 
 The finite-set compiler uses noncomputable enumeration. These are Lean specifications and cost identities. Extracting executable code, implementing shared storage and converting the separate charges to a total bit-time theorem would require additional proofs.

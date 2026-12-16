@@ -636,4 +636,108 @@ Theorem \code{Hier.signed\_schedule} also charges the plan of Section 11
 per residue. The assigned algebra prices, sharing, data movement,
 bit operations and profile compilation still require implementation
 and analysis before the bit time in Section 6 follows.
+\page{Routing and modular word operations}
+
+\head{Input.} Number the vertices from zero to $n-1$ and let $m'$ be
+the number of list entries, counting repetitions. A trie consumes the
+$H=\lceil\log_2 n\rceil$ low bits of a vertex number, least significant
+first. Every path has $H+1$ positions including the terminal.
+Reading an absent child returns an empty trie. A write replaces the
+terminal value and copies the path. Induction on the height proves
+that a read after a write changes exactly the specified key.
+
+\head{Sibling rectangles.} For each direction build a mask on the
+target vertices. Scan each source list against this mask. On a hit,
+check a second trie to suppress duplicate entries and save a list of
+the distinct keys. Keep the resulting rows in a trie on the sources.
+Each input key costs at most $3(H+1)+1$ logical steps including the
+list operation. Across both directions at a level, a vertex serves
+once as a source and once as a target. Hence the total allowance is
+\[
+ L=H\big[(n+m')(3(H+1)+1)+n(H+2)+3n\big].
+\]
+Theorem \code{Route.materialize\_eq} recovers the field hierarchy of
+Section 13. For candidate sets $U,T$, fetch two rows for each pair
+and test the keys of the first row against the second. Write $d_i$ for
+the filtered row length. The exact number of positions charged is
+\[
+ (H+1)|T|\big(2|U|+\textstyle\sum_{i\in U}d_i\big).
+\]
+Each membership test also reserves $H+1$ adder columns for the
+intersection count. Theorem \code{Route.trace\_le} sums the charges over all batches
+and final projections, allowing two tag bits, one key and three
+$\lceil\log_2(L+1)\rceil$-bit addresses per event.
+
+\head{Elimination.} For a prime $q\le 2^b$, multiplication uses
+$P=4(b+1)b$ adder columns. Compute the inverse of a nonzero pivot
+by raising it to $q-2$ using two products per bit. Share the negated
+inverse across the matrix. Each residual entry then needs two products
+and one modular addition. For $d$ candidates and input magnitudes
+below $2^k$, a full prime trial uses at most
+\[
+ d^3\big[4(b+1)k+b+(2b+1)P+2P+2(b+1)\big]
+\]
+columns including the bit allowance for zero tests. Singular trials
+retain the original pivot identifiers. Theorem
+\code{Route.order\_selection} sums this bound over the merge trees
+at exponent three. It excludes prime generation, control and memory
+realization. A separate product with accumulation on dimensions at
+most $d$ uses at most $d^3(P+2(b+1))$ arithmetic columns.
+
+\page{Integer sieve and edge copies}
+
+\head{Avoiding divisions at small primes.} For $p$ middle roles
+use the recurrence of Section 4 over the integers. Carry the free
+weights down one branch. In each of the other branches merge a pair
+of roles by pointwise multiplication. At a leaf compute the parallel
+sum of the surviving paths with equal endpoints disabled, using
+Section 13. Reconstruct the signed leaf before subtraction. This
+permits primes dividing the eventual normalization factor.
+
+\head{Leaf counts and magnitudes.} With $j+1$ roles left there
+are $j+1$ branches, each leaving $j$ roles to process. The recursion
+therefore has $p!$ leaves counted with multiplicity. If $M\ge1$
+bounds the original magnitudes, after one step $M^2$ suffices also
+for the unchanged weights. Set $W=M^{2^p}$. A leaf with $a\le p$
+paths needs only the reconstruction radius $(nW)^{2+a}$. This
+conservative estimate is useful for fixed $p$. The identity
+\code{Sieve.literal} equates the resulting integer to the sum over
+injective labeled assignments on the original loopless list input.
+
+\head{Operation prices.} For one path, sum the endpoint-weighted
+columns on the two shores and dot the two results. With no paths
+take the product of the endpoint sums. These cases allow $10SR^a$
+scalar operations for $a=0,1$. For $w\ge2$ the exponent in Section 6
+is nondecreasing in $a$, since a step adds either $1$ or $w-2$.
+Use $R=r+pHr$ throughout. Write $B$ for the full per-prime bound
+of Section 13 with $p$ paths and $p$ internal roles. Theorem
+\code{Sieve.all\_calls} bounds the sum of the assigned prices, including
+the role multiplications and integer combinations, by
+\[
+ p!\big[2+(2+p)(\lceil\log_2 n\rceil+\lceil\log_2 W\rceil)\big]B
+   +p!\,p(p^2n+p+1).
+\]
+The second term bounds a recurrence with initial value zero and
+step $C_{j+1}=(j+1)C_j+j^2n+j+1$. During combination every
+subtotal has magnitude at most $p!(nW+1)^{2+p}$. Indeed, even
+a partial sum in any order uses at most $p!$ signed leaf values.
+The bit costs of integer operations and the full field evaluation
+remain to be composed.
+
+\head{Forgetting labels.} For a symmetric loopless host and unit
+weights, divide by $2p!$ after all subtractions. Each ordered choice
+$x<y$ and $p$-subset $S$ of common neighbours determines the symmetric
+edge relation between $\{x,y\}$ and $S$. For $p\ge3$, its vertices
+of degree at least three are exactly $x,y$. Either one's neighbourhood
+recovers $S$. Thus distinct choices give different edge sets even
+when the host has extra edges. Theorem \code{Sieve.normalized\_edges}
+identifies the quotient with the number of these edge sets.
+
+\head{Exact division.} At most $n^{2+p}$ labeled assignments contribute
+one each. Read $1+H(2+p)$ bits of the numerator, high bit first.
+Append each bit to the remainder and try subtracting $2p!$ using
+$1+\lceil\log_2(2p!)\rceil$ adder columns. The high carry selects
+the reduced remainder and emits one quotient bit. Theorem
+\code{Sieve.finish\_spec} proves the column count, the edge-set
+quotient and a final remainder of zero.
 \end{document}
