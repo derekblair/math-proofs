@@ -39,7 +39,8 @@ traces count six-, seven- and eight-cycles exactly. We also give an exact signed
 reference construction for totals and all role profiles, and separate
 the cost of that construction from the proposed fast bounds. A recursive
 transform modulo Fermat numbers multiplies integers with an explicit
-count of adders.
+count of adders, and Newton iteration on it divides, so the remainder
+trees that screen primes run at an implemented rate.
 \end{abstract}
 
 \section{What is counted}
@@ -946,9 +947,8 @@ for the bit length of $x\ge0$, so that $\beta(xy)\le\beta(x)+\beta(y)$.
 A product or remainder whose operands have total length $N$ is charged
 $\mu(N)$. We assume only that $\mu$ is monotone and superadditive,
 $\mu(a)+\mu(b)\le\mu(a+b)$. By \code{Batch.quasi} the charge
-$\mu(N)=N(\lceil\log_2N\rceil+1)$ qualifies. Section 25 implements
-multiplication at a charge of this kind. No division routine is
-formalized, so for remainders $\mu$ is a hypothesis on the arithmetic.
+$\mu(N)=N(\lceil\log_2N\rceil+1)$ qualifies. Sections 25 and 26
+implement multiplication and division at charges of this kind.
 
 \head{Two trees.} Split a list of $\ell\ge2$ positive moduli after
 $\lfloor\ell/2\rfloor$ entries and recurse. The height is at most
@@ -1005,8 +1005,8 @@ Here $P$ bounds the packed array of Section 16 and the payload of
 Section 19. The determinant lengths are covered by the payload, and
 each leaf of the order tree adds one bit for its empty product.
 
-\head{What remains.} For remainders the charge $\mu$ is assumed.
-Section 24 charges the tree layout, the transfer of the table into the
+\head{What remains.} Section 26 runs the two trees with implemented
+products and remainders. Section 24 charges the tree layout, the transfer of the table into the
 tree, the memory traffic and the loop control. The thresholds $s$ and
 $L$ and the elimination producing the determinants keep the status of
 Sections 18 and 19.
@@ -1253,8 +1253,8 @@ address bits per access and one control step per node,
 \code{Cache.exclusion\_laid} bounds the product, traffic and control by
 $3H\mu(W)+(4H+1)W+10A\,2^H+2^{H+1}$, where $W=P+2^H$ for $P$ of Section 20.
 
-\head{What remains.} Section 25 forms the products at an implemented
-rate, and the remainders keep the assumed charge $\mu$. Addresses and
+\head{What remains.} Sections 25 and 26 form the products and the
+remainders at implemented rates. Addresses and
 control steps are charges on the schedule, not steps of a machine. The
 thresholds $s,L$ and the elimination of Sections 18 and 19 are unchanged.
 
@@ -1321,8 +1321,76 @@ charge (\code{Cache.exclusionRun\_spec}). With the recursion,
 traffic and control by $3H\mu_F(W)+(4H+1)W+10A\,2^H+2^{H+1}$, with $W$
 as in Section 24.
 
-\head{What remains.} No division routine is formalized, so remainders
-keep the assumed charge. The rate $\mu_F$ has one logarithm more than
+\head{What remains.} Section 26 divides at a rate built on this one.
+The rate $\mu_F$ has one logarithm more than
 \code{Batch.quasi}, and the memory and control of the recursion are not
 charged.
+\page{Dividing by Newton iteration}
+
+\head{One Newton step.} Let $n=h+k$ with $h\le k$ and $k\ge1$, and let
+$2^{n-1}\le a<2^n$. The top part $b=\lfloor a/2^h\rfloor$ has
+$2^{k-1}\le b<2^k$ (\code{Newton.top}). Given $r=\lfloor4^k/b\rfloor$,
+put $c=\lfloor ar^2/4^k\rfloor$ and $R=2^{h+1}r-c-1$. With $P=2^h$ and
+$Q=4^k$,
+\[
+ Q\,(4^n-aR)=(PQ-ar)^2+a\big((c+1)Q-ar^2\big).
+\]
+The last term lies in $(0,aQ]$. Writing $a=Pb+t$ with $t<P$ gives
+$PQ-ar=P(Q-br)-tr$, and both parts are below $2^{n+1}$ as $r\le2^{k+1}$.
+So $Q(4^n-aR)<4P^2Q+aQ$, and $P^2\le2^n\le2a$ gives
+$aR<4^n<a(R+9)$ (\code{Newton.step}). At most eight trial subtractions
+of $a$ add the missing units (\code{Newton.fix\_spec}).
+
+\head{The reciprocal.} For $n\le1$ the reciprocal $4^n$ is a constant.
+Otherwise take $k=\lceil n/2\rceil$ and $h=\lfloor n/2\rfloor$, compute
+the reciprocal of $b$ at $k$ bits by recursion and apply one step. Let
+$M$ be the charge of an implemented multiplication, monotone and
+superadditive as in Section 20. The products $r^2$, $ar^2$ and $aR$,
+two subtractions and the corrections cost at most
+$M(4k+3n+10)+20n+72$ cells (\code{Newton.newton\_spec}). As
+$k\le(n+1)/2$, superadditivity sums the levels, and theorem
+\code{Newton.recip\_spec} gives exactly $\lfloor4^n/a\rfloor$ within
+$M(32n)+136n$ cells.
+
+\head{Division.} Let $q>0$ have $N=\beta(q)$ bits and $x$ have
+$K=\beta(x)$ bits. The shifted divisor $2^Kq$ has $N+K$ bits and the
+reciprocal $\rho=\lfloor2^{2N+K}/q\rfloor$. As $x<2^{2N+K}$, the
+shifted product $y=\lfloor x\rho/2^{2N+K}\rfloor$ satisfies
+$yq\le x<(y+2)q$ (\code{Newton.approx}). The product $yq$, one
+subtraction and one comparison with $q$ give the quotient and the
+remainder. Theorem \code{Newton.divmod\_spec} bounds the cells by
+$\delta(S)=M(36S)+144S$ for $S=\beta(x)+\beta(q)$. This charge is again
+monotone and superadditive (\code{Newton.rate\_spec}) and at least $M$
+(\code{Newton.le\_rate}).
+
+\head{Remainder trees.} Form the product tree of Section 20 at the
+charge $M$, then reduce at the root and descend with divisions at the
+charge $\delta$. Theorem \code{ModTree.run\_spec} returns the residues of
+Section 20 within the charge of that section at $\delta$. Screening
+this way, \code{PrimeTable.batchRun} and \code{PrimeTable.laidRun}
+return the lists of \code{PrimeTable.batch} and \code{PrimeTable.laid}
+within their charges at $\delta$ (\code{PrimeTable.laidRun\_le}), and
+\code{PrimeTable.laidTreeRun} is a screening procedure. For any monotone
+superadditive $\mu$ with $x(\lceil\log_2x\rceil+1)\le\mu(x)$ for all $x$, theorem
+\code{PrimeTable.laid\_rate} bounds the charge of Section 24 beyond the
+marking by $(8C+43)\mu(X)$.
+
+\head{With Fermat multiplication.} Take $M=\mu_F$ from Section 25. Then
+\[
+ \delta_F(S)=86400\,S(\lceil\log_2 36S\rceil+2)^2+144S\ \ge\
+ S(\lceil\log_2S\rceil+1)
+\]
+by \code{Fermat.quasi\_le}. Theorem \code{Batch.remainders\_fermat} reduces $y$ modulo every listed
+positive modulus within $\delta_F(\beta(y)+w)+3\lceil\log_2\ell\rceil
+\,\delta_F(2w)$ cells. Theorem \code{PrimeTable.fermat\_spec} shows that
+the screen \code{PrimeTable.fermatTree} returns the requested primes.
+Beyond the marking allowance its products, remainders, traffic,
+addresses and control cost at most $(8C+43)\,\delta_F(X)$, with $C$ and
+$X$ as in Section 24.
+
+\head{What remains.} Every product and remainder of the screen is
+implemented, and like $\mu_F$ the rate $\delta_F$ is $O(S\log^2S)$.
+Shifts, constants, complements, bit lengths, word selection and the
+memory and control of both recursions are not charged. The thresholds
+$s,L$ and the elimination of Sections 18 and 19 are unchanged.
 \end{document}

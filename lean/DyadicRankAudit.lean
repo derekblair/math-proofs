@@ -768,6 +768,59 @@ example : Fermat.natMul 3 5 7 = (35, 360) := by decide +kernel
 #print axioms DyadicRank.Cache.exclusionRun_laid
 #print axioms DyadicRank.Cache.exclusion_fermat
 
+/- Newton division with an exact multiplication charged one cell per
+operand bit. The reciprocal of 200 at eight bits is `⌊4^8/200⌋ = 327`.
+The quotient of 1000 by 7 is exact after the shift, and the quotient of
+1002 by 3 needs the final correction. The remainder tree on the table
+2, 3, 5, 7 gives the residues of 10 by these divisions. -/
+example : (Newton.recip (M := id) ⟨fun N x y => (x * y, N), fun _ _ _ _ _ => ⟨rfl, le_rfl⟩⟩
+    8 200).1 = 327 := by decide
+example : Newton.divmod (M := id) ⟨fun N x y => (x * y, N), fun _ _ _ _ _ => ⟨rfl, le_rfl⟩⟩
+    1000 7 = (142, 6, 363) := by decide
+example : Newton.divmod (M := id) ⟨fun N x y => (x * y, N), fun _ _ _ _ _ => ⟨rfl, le_rfl⟩⟩
+    1002 3 = (334, 0, 363) := by decide
+example : ((Batch.ModTree.node (.node (.leaf 2) (.leaf 3)) (.node (.leaf 5) (.leaf 7))).run
+    (M := id) ⟨fun N x y => (x * y, N), fun _ _ _ _ _ => ⟨rfl, le_rfl⟩⟩
+    (Newton.divider ⟨fun N x y => (x * y, N), fun _ _ _ _ _ => ⟨rfl, le_rfl⟩⟩
+      ⟨fun _ _ h => h, fun _ _ => le_rfl⟩) 10).1 = [0,1,0,3] := by decide
+
+#check DyadicRank.Newton.recip_spec
+#check DyadicRank.Newton.divmod_spec
+#check DyadicRank.Newton.rate_spec
+#check DyadicRank.Batch.ModTree.run_spec
+#check DyadicRank.Batch.remainders_fermat
+#check DyadicRank.PrimeTable.laidRun_le
+#check DyadicRank.PrimeTable.laid_rate
+#check DyadicRank.PrimeTable.fermat_spec
+#print axioms DyadicRank.Newton.core
+#print axioms DyadicRank.Newton.top
+#print axioms DyadicRank.Newton.step
+#print axioms DyadicRank.Newton.fix_spec
+#print axioms DyadicRank.Newton.newton_spec
+#print axioms DyadicRank.Newton.recipAt_spec
+#print axioms DyadicRank.Newton.recip_spec
+#print axioms DyadicRank.Newton.bits_lo
+#print axioms DyadicRank.Newton.approx
+#print axioms DyadicRank.Newton.divmod_spec
+#print axioms DyadicRank.Newton.rate_spec
+#print axioms DyadicRank.Newton.le_rate
+#print axioms DyadicRank.Newton.divider
+#print axioms DyadicRank.Batch.ModTree.modRun_spec
+#print axioms DyadicRank.Batch.ModTree.mulCost_mono
+#print axioms DyadicRank.Batch.ModTree.run_spec
+#print axioms DyadicRank.Batch.remaindersRun_spec
+#print axioms DyadicRank.PrimeTable.table_pos
+#print axioms DyadicRank.PrimeTable.batchRun_le
+#print axioms DyadicRank.PrimeTable.laidRun_le
+#print axioms DyadicRank.PrimeTable.batchTree
+#print axioms DyadicRank.PrimeTable.laidTreeRun
+#print axioms DyadicRank.PrimeTable.laid_rate
+#print axioms DyadicRank.Fermat.divider
+#print axioms DyadicRank.Fermat.quasi_le
+#print axioms DyadicRank.Batch.remainders_fermat
+#print axioms DyadicRank.PrimeTable.fermatTree
+#print axioms DyadicRank.PrimeTable.fermat_spec
+
 #check DyadicRank.Radix.generate_eq
 #print axioms DyadicRank.Radix.consume_eq
 #print axioms DyadicRank.Radix.certified
@@ -857,7 +910,7 @@ open Lean
           used := used.insert ax
         checked := checked + 1
       IO.println s!"{m} {data.constNames.size}"
-  unless modules == 129 && checked > 0 do
+  unless modules == 131 && checked > 0 do
     throwError "Unexpected scope: {modules} modules with {checked} declarations"
   IO.println s!"MODULES={modules} DECLARATIONS={checked} THEOREMS={theorems}"
   IO.println s!"AXIOMS={used.size} NONSTANDARD=0"

@@ -4,8 +4,8 @@ import MathProofs.DyadicRank.ExclusionTraffic
 /-! The products of Sections 20 and 24 formed by the recursion of `FermatRec`.
 The product tree of a remainder tree and the exclusion product, with its
 traffic, addresses and control, stay within the earlier bounds at the rate
-`Fermat.rate`. The remainders of the screen are still charged through an
-assumed rate. -/
+`Fermat.rate`. The remainders of the screen are formed in
+`FermatRemainders`. -/
 noncomputable section
 namespace DyadicRank
 
