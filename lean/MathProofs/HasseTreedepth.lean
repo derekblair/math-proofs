@@ -1,3 +1,4 @@
 import MathProofs.HasseTreedepth.Main
 import MathProofs.HasseTreedepth.FellowsReduction
 import MathProofs.HasseTreedepth.Hardness
+import MathProofs.HasseTreedepth.WeftOne
