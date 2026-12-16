@@ -236,7 +236,7 @@ The file \code{rows.txt} supplies numeric data. The remaining proposition,
 checks the other pairs outside the two size shortcuts. The external replay
 supports this proposition. Its result is not a Lean proof.
 The theorem \code{PrescribedCDC.of_register} takes that equality as an
-explicit hypothesis. No claim is made here for six prescribed circuits.
+explicit hypothesis. Appendix~A reduces this obligation further.
 
 \begin{thebibliography}{1}
 \bibitem{hoz} A. Hoffmann-Ostenhof, C.-Q. Zhang and Z. Zhang.
@@ -244,4 +244,61 @@ explicit hypothesis. No claim is made here for six prescribed circuits.
 European Journal of Combinatorics (2019).
 \href{https://doi.org/10.1016/j.ejc.2019.06.006}{doi:10.1016/j.ejc.2019.06.006}.
 \end{thebibliography}
+\newpage
+\appendix
+\section{Reducing the remaining Lean checks}
+There are $120$ relative orders for each pair of representatives.
+We can rule out many pairs at once before considering a single order.
+The new implication in Lean has the original finite equality as its
+conclusion. The data, and the definition of that equality, stay fixed.
+
+\paragraph{Symmetry and leaf tests.}
+A natural number holds up to 256 entries, each 352 bits wide. For each
+point the corresponding bit of all entries can be extracted together
+by shifting and masking. The kernel checks that every point column
+agrees with its $\tau$-partner in every block. This permits the two
+operands to be exchanged, by applying $\tau$ to both inputs and
+reversing the fork orientation.
+
+A leaf of mark $i$ contributes $[i\in m]$ to mask $m$. Number masks by
+$\sum_{j\in m}2^j$. For each mark we check the columns for masks
+$1,2,3,4,7,8$. If all six cut inequalities hold and the leaf point is
+missing, every point outside the six positions $0,1,3,8,32,34$ is
+present. Here the index of $(u,v)$ is $16u+v$, reading the free bits
+in increasing order from the low bit. This suffices for the size gap.
+The kernel checks these implications on the actual register. A leaf
+join only needs the five possible positions of the leaf mark.
+
+\paragraph{Contact.}
+Partition the grid according to the multiplicities of the four colours
+on all five marks. A permutation preserves each class. If the two
+profiles occupy more positions in a class, in sum, than it contains,
+every labelling gives contact. Similarly, among masks of a fixed size
+$d$ with $1\le d\le4$, count those costing at most $k$ on the left and
+at most $3-k$ on the right. If the two counts total more than
+$\binom5d$, a common mask violates the cut threshold in every order.
+Finally a horizontal row meets every rich partner, using its
+$\tau$-diagonal when the partner supplies a second horizontal row.
+
+\paragraph{Fullness.}
+For $f$ equal to either the first or second coordinate, let
+$H_f(X,k)$ count the coordinate values with more than $k$ preimages in
+$X$. These counts are invariant under relabelling. If
+\[
+      H_f(X,k)+H_g(Y,15-k)>16,\qquad 0\le k\le15,
+\]
+for coordinate choices $(1,2),(2,1)$ or $(2,2)$, the fork is full.
+In the first case, to prescribe the second output coordinate, pair
+input lines whose indices add to it. The inequality gives two lines of
+combined size at least 17. Their remaining coordinates can realize
+any required sum by a second application of pigeonhole. Exchange the
+inputs for the second case. For the last case, apply $\tau$ to the
+second input so that the first output coordinate becomes $v+q$.
+
+\paragraph{Outstanding calculation.}
+An external count gives 838,927,590 remaining relative orders, including
+20,190 leaf joins. Proving \code{Register.residual = true} would discharge
+the remaining closure and contact tests. This smaller equality remains
+open in Lean.
+
 \end{document}

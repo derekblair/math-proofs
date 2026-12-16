@@ -39,3 +39,31 @@ thin 4039 pairs 287388630305 inspected 24277470756 steps 1349502915 covered 1660
 ```
 
 `steps` counts thin pairs after the total-size shortcut. `covered` counts those whose join is non-full. The 27 exceptional pairs are ordered, with duplicate right images removed. The [original argument](../prescribed-cdc-robust-five/PROOF.md) uses a different pruning rule and a different register.
+
+## Counting the remaining tests
+
+Run `python3 research/prescribed-cdc-register/census.py < lean/MathProofs/PrescribedCDC/rows.txt`
+from the repository root with Python 3.10 or later. This script counts how often the
+hypotheses of the tests in [Screening](../../lean/MathProofs/PrescribedCDC/Screening.lean)
+hold. It neither computes the surviving products nor proves a Lean equality.
+
+Each line gives a number of pairs and the corresponding number of relative
+orders before deduplicating images. The triangle includes the diagonal and
+excludes the seed paired with itself. The leaf line uses five positions per
+thin partner. All subsequent pair counts exclude the seed and use 120 orders.
+For the line-width test, sort each list of sixteen widths in descending
+order and match rank `j` with rank `15-j` on the other side (zero based).
+A sum greater than sixteen gives more than sixteen heavy lines across the
+two lists for complementary thresholds. Conversely, if the counts of heavy
+lines sum to more than sixteen, some such matched pair is heavy on both sides.
+
+```text
+triangle 125354322 15042518640
+leaf joins 4038 20190
+terminal 1088753 130650360
+thin 7677675 921321000
+closure 5964100 715692000
+both 61958 7434960
+union 6990895 838907400
+remaining orders 838927590
+```
