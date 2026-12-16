@@ -31,11 +31,13 @@ variable {n : ℕ} {a : Arena.Image n} {N : Route.Input n} {o : Order (Fin n)}
 
 def unpack (q : ℕ) (x : Row V) (i : V) := (x i : ZMod q)
 
-def leaf (a : Arena.Image n) (o : Order (Fin n)) (q : ℕ) [Fact q.Prime] (R : ℕ)
+def onStore (o : Order (Fin n)) (q R : ℕ) (t : Hier.Store (Fin n) (ZMod q) (depth o))
     (u v : Row (Fin n)) (zs : List (Row (Fin n))) : ℕ :=
-  let t := Arena.assemble (ZMod q) a (depth o) o.vertices a.root
   (Hier.count R false (zs.map fun z => [unpack q z]) (unpack q u) (unpack q v)
     (depth o) o.vertices (Hier.stored o t)).val
+
+def leaf (a : Arena.Image n) (o : Order (Fin n)) (q : ℕ) [Fact q.Prime] (R : ℕ) :=
+  onStore o q R (Arena.assemble (ZMod q) a (depth o) o.vertices a.root)
 
 theorem leaf_spec (e : Arena.Ready o N a) (hg : q.Coprime (Arena.avoid a o)) (R : ℕ)
     (u v : Weight (Fin n)) (zs : List (Weight (Fin n))) :
@@ -47,17 +49,22 @@ theorem leaf_spec (e : Arena.Ready o N a) (hg : q.Coprime (Arena.avoid a o)) (R 
     funext i
     simp [unpack,reprRow]
   rw [← he]
-  simp only [leaf, Arena.assemble_eq _ e _ _ _ e.tree, Hier.fieldOn, List.map_map,
+  simp only [leaf,onStore,Arena.assemble_eq _ e _ _ _ e.tree, Hier.fieldOn, List.map_map,
     Function.comp_def, paths, Hier.liftPath, List.map_cons, List.map_nil, ht]
 
-def evaluate (a : Arena.Image n) (o : Order (Fin n)) (b q : ℕ) [Fact q.Prime] (R M : ℕ)
+def onLeaf (b q M : ℕ)
+    (f : Row (Fin n) → Row (Fin n) → List (Row (Fin n)) → ℕ)
     (u v : Weight (Fin n)) {p : ℕ} (w : Fin p → Weight (Fin n)) : ℕ × ℕ :=
   let k := Nat.clog 2 (M+1)
   let x := input b q k u
   let y := input b q k v
   let z := fun i => input b q k (w i)
-  let r := run b q p (fun i => (z i).1) (leaf a o q R x.1 y.1)
+  let r := run b q p (fun i => (z i).1) (f x.1 y.1)
   (r.1,x.2+y.2+(∑ i, (z i).2)+r.2)
+
+def evaluate (a : Arena.Image n) (o : Order (Fin n)) (b q : ℕ) [Fact q.Prime] (R M : ℕ)
+    (u v : Weight (Fin n)) {p : ℕ} (w : Fin p → Weight (Fin n)) : ℕ × ℕ :=
+  onLeaf b q M (leaf a o q R) u v w
 
 def columns (b n M p : ℕ) :=
   (2+p)*inputPrice b (Nat.clog 2 (M+1)) n + price b n p
@@ -69,7 +76,7 @@ theorem evaluate_spec (e : Arena.Ready o N a) (b : ℕ) (hq : q ≤ 2^b)
     evaluate a o b q R M u v w = ((target N u v w : ZMod q).val,columns b n M p) := by
   have hr := run_spec b hq p w (fun zs => Hier.masked false N (paths zs) u v)
     (leaf a o q R (reprRow q u) (reprRow q v)) (leaf_spec e hg R u v)
-  simp only [evaluate,input_spec b hq M _ hu,input_spec b hq M _ hv,
+  simp only [evaluate,onLeaf,input_spec b hq M _ hu,input_spec b hq M _ hv,
     fun i => input_spec b hq M _ (hw i),hr,sum_const,card_univ,Fintype.card_fin,
     smul_eq_mul,columns,target]
   congr 1

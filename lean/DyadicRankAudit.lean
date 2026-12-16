@@ -410,6 +410,118 @@ example : (Radix.recover 2 4 2 (fun q => if q = 2 then 0 else 2) [3,2]).1 = 2 :=
 #print axioms DyadicRank.WordSieve.divideCopies_spec
 #print axioms DyadicRank.WordSieve.leaves_le
 
+/- Mark six twice. At N = 8 there are five writes, eight initial
+doubles, five increments and thirteen comparisons of five bits each. -/
+set_option maxRecDepth 4096 in
+example : PrimeTable.enumerate 8 = ([2,3,5,7],130) := by decide
+example : (PrimeTable.layers 8 8).writes = 5 := by decide
+example : PrimeTable.enumerate 0 = ([],0) := by decide
+example : PrimeTable.enumerate 1 = ([],6) := by decide
+example : PrimeTable.screen 3 4 10 [2,3,5,7] = ([3,7],64) := by decide
+example : Cache.readInt (Cache.bias 4 (-15)) = -15 := by decide
+example : Cache.readInt (Cache.bias 4 15) = 15 := by decide
+
+#check DyadicRank.PrimeTable.scan_sorted
+#check DyadicRank.PrimeTable.writes_le
+#check DyadicRank.PrimeTable.enumerate_eq
+#check DyadicRank.PrimeTable.bank_eq
+#check DyadicRank.PrimeTable.find_spec
+#print axioms DyadicRank.PrimeTable.strike_size
+#print axioms DyadicRank.PrimeTable.strike_mem
+#print axioms DyadicRank.PrimeTable.strike_cost
+#print axioms DyadicRank.PrimeTable.cross_mem
+#print axioms DyadicRank.PrimeTable.layers_size
+#print axioms DyadicRank.PrimeTable.layers_mem
+#print axioms DyadicRank.PrimeTable.accept_iff
+#print axioms DyadicRank.PrimeTable.scan_eq
+#print axioms DyadicRank.PrimeTable.scan_sorted
+#print axioms DyadicRank.PrimeTable.block
+#print axioms DyadicRank.PrimeTable.dyadic
+#print axioms DyadicRank.PrimeTable.layers_cost
+#print axioms DyadicRank.PrimeTable.writes_le
+#print axioms DyadicRank.PrimeTable.transfers_le
+#print axioms DyadicRank.PrimeTable.scan_prefix
+#print axioms DyadicRank.PrimeTable.filtered
+#print axioms DyadicRank.PrimeTable.first
+#print axioms DyadicRank.PrimeTable.take_eq
+#print axioms DyadicRank.PrimeTable.request_le
+#print axioms DyadicRank.PrimeTable.supply_eq
+#print axioms DyadicRank.PrimeTable.advance_spec
+#print axioms DyadicRank.PrimeTable.runRow_spec
+#print axioms DyadicRank.PrimeTable.runTable_spec
+#print axioms DyadicRank.PrimeTable.columns_le
+#print axioms DyadicRank.PrimeTable.enumerate_eq
+#print axioms DyadicRank.PrimeTable.bank_eq
+#print axioms DyadicRank.PrimeTable.screen_eq
+#print axioms DyadicRank.PrimeTable.find_spec
+
+#check DyadicRank.Radix.generate_eq
+#print axioms DyadicRank.Radix.consume_eq
+#print axioms DyadicRank.Radix.certified
+#print axioms DyadicRank.Radix.generate_eq
+
+#check DyadicRank.Cache.matrix_eq
+#check DyadicRank.Cache.vote_eq
+#check DyadicRank.Cache.choose_eq
+#check DyadicRank.Cache.run_slots
+#check DyadicRank.Cache.grab_ids
+#check DyadicRank.Cache.project_eq
+#check DyadicRank.Cache.load_eq
+#check DyadicRank.Cache.prepare_bill
+#check DyadicRank.Cache.openTree_eq
+#check DyadicRank.Cache.retained
+#check DyadicRank.Cache.charge_le
+#check DyadicRank.Cache.parallel
+#check DyadicRank.Cache.from_lists
+#check DyadicRank.Cache.divideCopies_spec
+#print axioms DyadicRank.Cache.fetch_size
+#print axioms DyadicRank.Cache.matrix_eq
+#print axioms DyadicRank.Cache.total_eq
+#print axioms DyadicRank.Cache.vote_eq
+#print axioms DyadicRank.Cache.vote_size
+#print axioms DyadicRank.Cache.box_ge
+#print axioms DyadicRank.Cache.process_eq
+#print axioms DyadicRank.Cache.slots_le
+#print axioms DyadicRank.Cache.choose_eq
+#print axioms DyadicRank.Cache.choose_slots
+#print axioms DyadicRank.Cache.run_eq
+#print axioms DyadicRank.Cache.run_slots
+#print axioms DyadicRank.Cache.payload
+#print axioms DyadicRank.Cache.field_valid
+#print axioms DyadicRank.Cache.grab_eq
+#print axioms DyadicRank.Cache.grab_ids
+#print axioms DyadicRank.Cache.grab_matrix
+#print axioms DyadicRank.Cache.bias_ok
+#print axioms DyadicRank.Cache.save_size
+#print axioms DyadicRank.Cache.read_save
+#print axioms DyadicRank.Cache.span_mono
+#print axioms DyadicRank.Cache.det_lt
+#print axioms DyadicRank.Cache.num_lt
+#print axioms DyadicRank.Cache.project_eq
+#print axioms DyadicRank.Cache.indicator_eq
+#print axioms DyadicRank.Cache.board_eq
+#print axioms DyadicRank.Cache.divisor_eq
+#print axioms DyadicRank.Cache.load_eq
+#print axioms DyadicRank.Cache.prepare_bill
+#print axioms DyadicRank.Cache.prepare_slots
+#print axioms DyadicRank.Cache.product_eq
+#print axioms DyadicRank.Cache.openTree_eq
+#print axioms DyadicRank.Cache.dimension
+#print axioms DyadicRank.Cache.boardBits_le
+#print axioms DyadicRank.Cache.storage_le
+#print axioms DyadicRank.Cache.retained
+#print axioms DyadicRank.Cache.bank_le
+#print axioms DyadicRank.Cache.charge_le
+#print axioms DyadicRank.Cache.divisor_spec
+#print axioms DyadicRank.Cache.fieldStore_eq
+#print axioms DyadicRank.Cache.oracle_eq
+#print axioms DyadicRank.Cache.solve_eq
+#print axioms DyadicRank.Cache.pathOracle_eq
+#print axioms DyadicRank.Cache.paths_eq
+#print axioms DyadicRank.Cache.parallel
+#print axioms DyadicRank.Cache.from_lists
+#print axioms DyadicRank.Cache.divideCopies_spec
+
 open Lean
 
 #eval show CoreM Unit from do
@@ -431,7 +543,7 @@ open Lean
           used := used.insert ax
         checked := checked + 1
       IO.println s!"{m} {data.constNames.size}"
-  unless modules == 91 && checked > 0 do
+  unless modules == 114 && checked > 0 do
     throwError "Unexpected scope: {modules} modules with {checked} declarations"
   IO.println s!"MODULES={modules} DECLARATIONS={checked} THEOREMS={theorems}"
   IO.println s!"AXIOMS={used.size} NONSTANDARD=0"
