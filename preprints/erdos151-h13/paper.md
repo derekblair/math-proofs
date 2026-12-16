@@ -6,7 +6,7 @@ For a finite simple graph G, a clique transversal meets every inclusion-maximal 
 
 > Target    If G is K₄-free, n ≥ 63 and H(n) = 13, then τ(G) ≤ n − 13.
 
-For n ≥ 65 we prove this statement in Lean. Orders 63 and 64 remain conditional. One route uses R(3,10) ≤ 41. A second needs only the 34-vertex tests on pages 16–26. We make no claim that H(n) equals 13 at a particular order.
+For n ≥ 65 we prove this statement in Lean. Orders 63 and 64 remain conditional. One route uses R(3,10) ≤ 41. A second needs only the 34-vertex tests on pages 16–30. We make no claim that H(n) equals 13 at a particular order.
 
 ### 1   From a free set to a transversal
 
@@ -583,7 +583,7 @@ A full group costs at least 2t − 4. A group of size three misses at most two m
 For t = 7 we have x ≥ 12 and C(i) ≥ 5g(i) − 10. Thus p ≤ 17 + g(a). For t = 8 we have x ≥ 20 and C(i) ≥ 4g(i) − 5 since internal degrees in D are at most three. Thus p ≤ 15 + g(a). Some group has size at most three by §45, giving p ≤ 20 and p ≤ 18 respectively.
 
 ---
-# The remaining tests
+# Reserving the cost of a row
 
 ## Contact counts at the upper endpoint
 
@@ -595,12 +595,118 @@ For t = 6 we claim p ≤ 18 + g(a). Otherwise the other five groups have at leas
 
 For t = 5 and p = 23 reserve the unique group of size three with its entire row. Each other group costs six or more and x ≥ 4. At most one incidence remains outside those sets. A double avoiding the reserved mark must meet D, by the thirteen-vertex argument of §44. Indeed x plus the costs of the two relevant groups is at most 40 − 5 − 18 = 17, below the required 20. If s = 36, all rows have size six, so at most three doubles contain the reserved mark. Yet at least five of the six nonsingletons must be doubles. Thus s ≥ 37.
 
-### 57   Conditional conclusion
+### 57   The next refinements
 
-Outside the certified base family the four short patterns remain open at 120–130 edges and the long rows at 119–130, 131 and 132. At 132 the last two restrictions above reduce the seventeen triples of counts (t,p,s) to fifteen. An alternative would prove that every inclusion-minimal residual through 132 edges contains the base. Orders 63 and 64 remain conditional.
+At 132 edges these restrictions reduce the seventeen triples of counts (t,p,s) to fifteen. The next pages refine both endpoints. We count second deletions at 119 edges, choose between two roots of a short layer and charge a double that avoids D to the edges between its two private groups.
+
+---
+# Two deletions and two orientations
+
+## Refinements at the lower endpoints
+
+### 58   A second exact deletion
+
+Let Q have 119 edges. Remove any vertex v and its neighbors. By §54 this deletes 49 edges and leaves a graph U of order 26, with 70 edges and independence cap seven. We show that at least fourteen vertices of U give one of two exact outcomes on deleting their closed neighborhoods.
+
+For a vertex of degree d in U write e for the number of surviving edges. The surviving order is 25 − d with independence cap six. In particular d ≥ 2. Use §47 and the improvement in §53 to bound the slack e + d² − 4d − 48.
+
+| d | Order | Lower bound on e | Slack ≥ |
+| 2 | 23 | 66 | 14 |
+| 3 | 22 | 57 | 6 |
+| 4 | 21 | 49 | 1 |
+| 5 | 20 | 43 | 0 |
+| 6 | 19 | 36 | 0 |
+| 7 | 18 | 30 | 3 |
+
+By the deletion identity the sum of the slacks is 26 · 70 − 4 · 140 − 26 · 48 = 12. No degree can be two. At most twelve summands can be positive. Each zero gives either 20 vertices with 43 edges or 19 vertices with 36 edges. This holds for every v. Table 3 of [6] reports minima of 44 and 37, respectively. Proving both bounds in Lean would exclude 119 edges. The reduction uses neither increase.
+
+### 59   A choice of short endpoint
+
+For a saturated short row restore the graph on 41 vertices. The original root v and the short mark w are adjacent and both have degree six. Every missing edge at v has a common neighbor because no label is empty. All other missing edges retain the coverage required in §34.
+
+The neighbor degree sum at v is 6 + s. At w it is 6 + b, where b sums the residual degrees plus label sizes on its five entries. Each entry contributes at most nine. At both endpoints §24 gives a neighbor degree sum of at least 50, so s and b are each 44 or 45.
+
+If b > s, deleting at w instead of v leaves one fewer edge, with the old root now a short mark. The new incidence total is 45. The new residual still has at least 120 edges by §54. Hence we need only test b ≤ s. In particular at 120 edges this inequality is necessary in the original orientation.
+
+---
+# Doubles that miss every blank
+
+## The two private groups of a double label
+
+### 60   Two ways of charging a pair
+
+Use the notation of §55. Write P(i) for the private group at i. A double is a vertex with exactly two marks. Call it silent if it has no neighbor in D, the set of blank vertices. Let H count all edges between doubles and D. Then
+
+> x + H + sum of C(i) ≤ 8t.
+
+For a silent double with marks i and j the graph on D, P(i) and P(j) has independence cap four by §38. Its order m = t + g(i) + g(j) is at most thirteen. Each blank has degree at least m − 9 in that graph, since deleting its closed neighborhood leaves independence cap three. Thus
+
+> t(m − 9) ≤ x + C(i) + C(j).
+
+When m = 12 the graph also needs twenty edges. Its only edges apart from those touching D go between the two private groups. Even without a double, at least g(i) + g(j) − 5 such edges are necessary. Otherwise removing one endpoint of each would leave six independent vertices seeing only two marks.
+
+### 61   Five blanks and 23 private vertices
+
+Let w have three private vertices. The five other groups have four each and cost at least six contacts apiece. Reserving row w gives x ≤ 5, so x = 4 by parity and the edge bound. Also C(w) ≥ 3. Thus H ≤ 3. Every silent double uses w by §56. No two such doubles have the same partner i. Together with P(i) they would give six independent vertices seeing just two marks.
+
+For each such partner the second inequality gives C(w) + C(i) ≥ 11. The other four groups cost at least 24, giving C(w) + C(i) ≤ 12 − H and H ≤ 1. The twenty-edge bound now requires at least 6 + H edges between P(w) and P(i). Each other group needs at least two. With k silent partners we get
+
+> 3 + 10 + k(4 + H) ≤ 24
+
+by counting degrees in P(w). Hence k ≤ 2 if any silent double occurs. There are at most three doubles in all. At least three of the six nonsingletons have size at least three, giving s ≥ 38. The degree budget and parity give at most 131 edges.
+
+---
+# Six blank vertices
+
+## Full groups and the cost of a third row
+
+### 62   A double must miss the blanks
+
+Suppose t = 6 and p = 21. By §56 every private group has at least three vertices. Thus three have size four and three have size three. Each group satisfies C(i) ≥ 4g(i) − 8. The three full groups cost at least 24 in all.
+
+Here x ≥ 6. If x = 6, every internal degree in D is at most one by the lower bound of two edges on five vertices. A group of three then costs at least five by §55, leaving H ≤ 3. If x ≥ 7 the three smaller groups cost at least twelve in total, leaving H ≤ 5.
+
+Assume s = 36. The seven nonsingletons carry 15 marks, so six are doubles and one is a triple. At least one double is silent.
+
+### 63   Reserve the third smaller group
+
+Take any silent double with marks i and j, and write u = g(i) + g(j). Choose a smaller group w distinct from i and j. Its whole row costs at least six. The three groups left after setting aside i, j and w have total size 18 − u. Thus their cost is at least 4(18 − u) − 24. Using §60 gives
+
+> 6(u − 3) + 6 + 4(18 − u) − 24 ≤ 48.
+
+As u ≥ 6 this forces equality and u = 6. Both marks are small. Equality also means that every double touching D must carry w, since otherwise that edge was uncounted. Using only private groups instead of the whole row leaves at most two edges for doubles, so H ≤ 2.
+
+The same reasoning shows that every silent double avoids all three full marks. The other doubles each carry at most one full mark, since they carry w. In all, the doubles contribute at most two incidences to full rows, and the triple contributes at most three. But each full row needs two incidences beyond its four private vertices. Five cannot supply six. Thus s ≥ 37, again giving at most 131 edges.
+
+---
+# Seven blanks and the open cases
+
+## What the counts still permit
+
+### 64   Two missed vertices
+
+Let t = 7 and p = 20. By §55 there are four groups of three and two of four. A silent double would have to use two small marks, since its graph in §60 has at most thirteen vertices. At order thirteen the blanks require degree sum at least 28 there. The other groups cost at least 30, exceeding the total budget of 56. Every double therefore meets D.
+
+We have x ≥ 12. If x ≥ 14 the private groups cost at least 40, leaving H ≤ 2. Otherwise x = 12. A group of three costing at most five misses at least two blanks. By §55 each missed blank has internal degree at least three. Removing both deletes at least five edges, even if they are adjacent. At least two more edges are needed on the five remaining blanks, contradicting x = 12. Thus each smaller group costs at least six, leaving no edges for doubles.
+
+There are at most two doubles among seven nonsingletons. Thus s ≥ 39 and the residual has at most 130 edges.
+
+### 65   Conditional conclusion
+
+At 132 edges §§61–63 remove (5,23,37) and (6,21,36) from the fifteen triples of §57. Here are the thirteen remaining possibilities, before testing the graph.
+
+| Blanks t | Range of p | Possible (p,s) | Count |
+| 2 | 24 | (24,40) | 1 |
+| 3 | 23–24 | (23,39), (24,38), (24,39) | 3 |
+| 4 | 22–24 | (22,38), (23,37), (23,38), (24,37), (24,38) | 5 |
+| 5 | 21–22 | (21,37), (22,36), (22,37) | 3 |
+| 6 | 20 | (20,36) | 1 |
+
+Outside the certified base family we still need to reject the oriented short patterns at 120–130 edges and long rows at 119–132 edges. The alternative covering all inclusion-minimal residuals through 132 edges also remains open. The theorem is proved from order 65 and conditional at 63 and 64.
 
 [1] V. Angeltveit, R(3,10) ≤ 41, arXiv 2401.00392.
 [2] B. McKay and K. M. Zhang, The value of the Ramsey number r(3,8), 1992.
 [3] Palomar project, Proofs/BikovAndSeymour.lean at 71e8ad9a, and the PR #179 dossier.
 [4] M. Kejriwal, Small Ramsey numbers in Lean, §4, arXiv 2612.04412.
 [5] House of Graphs, Minimal Ramsey graphs, R(3,9) data. File digests appear in VERIFY-179.
+[6] J. Goedgebeur and S. P. Radziszowski, New Computational Upper Bounds for Ramsey Numbers R(3,k), arXiv 1210.5826.

@@ -1,11 +1,12 @@
 # Independent finite checks
 
-Run the six Python 3 checks with assertions enabled. The first four generate the objects they inspect. The last two read literal data from the mirrored Lean sources. None reads the research dossier. Lean checks its proofs independently.
+Run the seven Python 3 checks with assertions enabled. The first five generate the objects they inspect. The last two read literal data from the mirrored Lean sources. None reads the research dossier. Lean checks its proofs independently.
 
 * `python3 -IB mixed_links.py`
 * `python3 -IB wagner.py`
 * `python3 -IB short_rows.py`
 * `python3 -IB edge_floors.py`
+* `python3 -IB boundary.py`
 * `python3 -IB frozen_extensions.py`
 * `python3 -IB base_coverage.py`
 
@@ -85,3 +86,11 @@ Keep forced edges and forced nonedges separately. At a vertex with s known neigh
 * **Three** covers are saturated throughout, giving two labeled graphs on 17 vertices and one on 21. No other vertex can lie in the root component. The supplied binary color strings index edges in lexicographic order. The checker verifies every link, the string length and both colors on every triangle. Each component therefore admits a good coloring. This excludes the locally Wagner alternative for a minimal noncolorable core.
 
 For the order-64 square calculation, a rotation puts the chosen square at positions 0, 1, 4, 5. An additional cone must have mask 51, since no larger admissible mask contains it. There are **1,361** such covers. The deleted core vertices are the square, p and every masked vertex touching the square. A witness outside this set must lose at least five neighbors into it. At each anchor the witness is either a retained neighbor or a forced nonneighbor joined by a known two-edge path. In the second case an ambient edge would violate the assumed equality of ambient and core codegrees on the path. There are 1,342 direct witnesses. Propagation using only saturated links rejects 18 further covers and produces a witness in the last one. The ambient justification of the deletion and the residual transfer are distinct from this finite calculation.
+
+## Endpoint counts
+
+[Arithmetic check](boundary.py) · [Lean reduction](../../../lean/MathProofs/Erdos151/RamseyBoundary.lean) · [Paper, §§58–65](../paper.pdf)
+
+The new check enumerates histograms for the 26-vertex graph at 70 edges. It subtracts the least possible costs of all second deletions from the available sum. Spending each remaining unit on one of the two tight degrees leaves at least 14 tight cuts across each of the 43 histograms. The orientation check independently compares the two residual edge counts. There are 33 ordered choices of the smaller edge count and the two incidence totals after requiring 120–130 edges at the chosen end.
+
+The five-blank check distributes at most 36 incidences among the six private groups and doubles, then tries every subset of silent partners. The six-blank check reserves one whole smaller row. A silent pair can survive the numerical budget in 99 combinations of costs and indices, all of which fail the final full-row inequality at 36 incidences. The seven-blank check varies the internal degree sum and private costs. It finds no silent double and leaves at most two incidences to doubles. The last check independently lists the 13 remaining triples at 132 edges. These are tests of the inequalities alone. Graph existence and nonexistence outside the proved cases remain open.
