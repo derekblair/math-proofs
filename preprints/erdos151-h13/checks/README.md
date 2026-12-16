@@ -1,12 +1,24 @@
 # Independent finite checks
 
-Run the five Python 3 checks with assertions enabled. The first three generate the objects they inspect. The last two read literal data from the mirrored Lean sources. None reads the research dossier. Lean checks its proofs independently.
+Run the six Python 3 checks with assertions enabled. The first four generate the objects they inspect. The last two read literal data from the mirrored Lean sources. None reads the research dossier. Lean checks its proofs independently.
 
 * `python3 -IB mixed_links.py`
 * `python3 -IB wagner.py`
 * `python3 -IB short_rows.py`
+* `python3 -IB edge_floors.py`
 * `python3 -IB frozen_extensions.py`
 * `python3 -IB base_coverage.py`
+
+## Edge minima and contact counts
+
+[Finite cross-check](edge_floors.py) · [Lean proof](../../../lean/MathProofs/Erdos151/RamseyFortyThreeEdges.lean) · [Paper, §§47–57](../paper.pdf)
+
+The program checks all five lines of the exact-deletion table and the five slack values in the 119-edge argument. It also reproduces the counts of 22, 17 and 15 scalar triples at 132 edges. These counts impose successive necessary inequalities. They do not certify that any of the triples can occur.
+
+Two enumerations test the combinatorial steps at order twenty.
+
+* With three independent groups of four, renumber along two perfect matchings. The third matching is a permutation on four letters. Exactly nine choices avoid triangles, and all nine give an independent six.
+* With the two squares of §53 fixed, label each side's three matching edges by the opposite middle pair they meet, or by the absence of a middle contact. Each of the four pair-to-edge assignments has two orientations. On each side the six cluster vertices still need degrees 1, 1, 2, 1, 1, 2 across to the other side. Generate every simple bipartite graph with these two degree lists, including possibilities that violate additional restrictions of the proof. Of the 34,752 labeled completions, 8,704 avoid triangles. A direct search for seven independent vertices succeeds for each of these. These counts precede any isomorphism reduction beyond the fixed numbering.
 
 ## Short rows
 

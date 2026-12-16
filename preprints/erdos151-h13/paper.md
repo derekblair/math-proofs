@@ -6,7 +6,7 @@ For a finite simple graph G, a clique transversal meets every inclusion-maximal 
 
 > Target    If G is K₄-free, n ≥ 63 and H(n) = 13, then τ(G) ≤ n − 13.
 
-For n ≥ 65 we prove this statement in Lean. Orders 63 and 64 remain conditional. One route uses R(3,10) ≤ 41. A second needs only the 34-vertex tests on pages 16–21. We make no claim that H(n) equals 13 at a particular order.
+For n ≥ 65 we prove this statement in Lean. Orders 63 and 64 remain conditional. One route uses R(3,10) ≤ 41. A second needs only the 34-vertex tests on pages 16–26. We make no claim that H(n) equals 13 at a particular order.
 
 ### 1   From a free set to a transversal
 
@@ -360,7 +360,7 @@ Now Q has 34 vertices. Let D consist of its t vertices with empty label. By adjo
 
 Every vertex of D then meets each private group. Otherwise it joins four private vertices and five unused marks to make ten. Its degree in Q is at most eight, leaving at most two neighbors in D. But eight triangle-free vertices of independence number at most three need ten edges by page 11. This excludes equality.
 
-Thus Q has 118 to 134 edges. Check page 13 with six marks, allowing empty labels and demanding coverage only away from v. The 14 checks on the base and its single additions use only distinct endpoints and remain valid. The test on the remaining graphs, called Frozen34, is open.
+Thus far Q has 118 to 134 edges. Check page 13 with six marks, allowing empty labels and demanding coverage only away from v. The 14 checks on the base and its single additions use only distinct endpoints and remain valid. The test on the remaining graphs, called Frozen34, is open.
 
 ---
 # Private vertices and a new root
@@ -383,7 +383,7 @@ At 134 edges we have t + f ≥ 12. Since t ≤ 8 and f ≤ 6, only t = 6, 7, 8 r
 
 A row of length five gives a neighbor w of v of degree six. Every nonedge at w is covered, so its neighbor degree sum is at least 50 by §24. Complete the graph to a maximal triangle-free graph. The degree at w stays six.
 
-If v gains an edge, the sum at w rises to at least 51. The residual at w then has twice its edge count at most 312 − 51, hence at most 130 edges. If v stays at degree six, one of the two residuals has at most 130 edges by the opposite-root inequality on page 13. Thus a row of length five reduces to a saturated test at 118–130 edges. This test is still open outside the certified base family.
+If v gains an edge, the sum at w rises to at least 51. The residual at w then has twice its edge count at most 312 − 51, hence at most 130 edges. If v stays at degree six, one of the two residuals has at most 130 edges by the opposite-root inequality on page 13. Thus a row of length five reduces to a saturated test at 118–130 edges. Section 54 improves the lower endpoint to 120.
 
 ---
 # Pairs of marks
@@ -485,9 +485,119 @@ Write k for the applicable bound and x for the degree sum inside D. Group vertic
 
 Substituting f = 11 − t and the lower bounds on x in §35 gives minima 50, 60 and 66 respectively, each too large.
 
-### 46   The open tests
+### 46   Which tests can still occur?
 
-Without a spanning copy of the base we still need to reject the four patterns of §43 at 118–130 edges and the long rows at 118–132 edges. Long rows must obey §§35–38 and 44–45. Also M' + 2s ≥ 312 by restoring the 41 vertices and applying the 162-edge bound. A sufficient alternative would show that every inclusion-minimal residual in this range contains the base. These tests remain open in Lean, so orders 63 and 64 are conditional.
+For long rows we also have M' + 2s ≥ 312 by restoring the root and marks and applying the 162-edge bound. Up to this point the lower endpoint for both tests is 118 edges. We next sharpen it by proving an edge bound at order twenty. The argument uses only triangle freedom and independence numbers. It applies even when the residual has no labeling.
+
+---
+# Counting exact deletions
+
+## Why 118 edges would force 42 edges on twenty vertices
+
+### 47   A refinement of the degree sum
+
+Use the notation of §22. We count vertices whose deletion together with their neighbors leaves exactly q vertices and e edges. Put c = 1 for such a vertex and c = 0 otherwise. For each line below the edge table gives
+
+> M' + 2d² + 2c ≥ ad + b.
+
+At order q, if equality with the tabulated minimum e fails, parity supplies the two units. Sum over all vertices. With E edges there are at least (nb − 2E(n − a))/2 choices. The column on the right gives this count.
+
+| n | k | E | a, b | q vertices, e edges | Choices |
+| 34 | 8 | 118 | 12, 154 | 26, 69 | 22 |
+| 26 | 7 | 69 | 8, 96 | 20, 42 | 6 |
+| 27 | 7 | 77 | 10, 98 | 20, 42 | 14 |
+| 20 | 6 | 42 | 6, 60 | 15, 25 | 12 |
+| 15 | 5 | 25 | 2, 44 | 11, 15 | 5 |
+
+The independence cap decreases by one at each step. The first two lines reduce the 118-edge exclusion to ruling out the graph on twenty vertices. The third line will give another useful bound.
+
+### 48   Degrees at order fifteen
+
+On fifteen vertices with 25 edges and independence number at most five, every degree is three or four. Indeed degree zero leaves a forbidden fourteen vertices and degree one would leave at least 26 edges. A vertex x of degree two has neighbor degree sum at most five, since its deletion leaves twelve vertices needing twenty edges. Thus x has a neighbor y of degree two. The other neighbor z of y has degree at most three. Deleting x and its neighbors leaves z with degree at most two, impossible on twelve vertices with independence cap four by R(3,4) ≤ 9.
+
+A vertex of degree three has neighbor degree sum at most ten by the bound of fifteen edges at order eleven. Hence it cannot meet a vertex of degree five. But a vertex of degree five has neighbor degree sum at most eighteen and would need at least twenty.
+
+---
+# The four high vertices
+
+## A triangle-free graph on twenty vertices with independence cap six
+
+### 49   What 42 edges would require
+
+Suppose there are 42 edges. Degrees d lie between two and six by deletion. For those five degrees, §22 gives lower bounds 84, 80, 82, 90, 102 on M' + 2d². The sum of M' + 2d² − 8d − 50 is eight by §22. Each term is nonnegative, and a degree of at most three costs at least six. There is at most one such vertex. Its neighbors would have degree at least four, contradicting the bounds of four and eleven on the neighbor degree sum at degrees two and three respectively.
+
+A degree-four vertex has neighbor degree sum at most seventeen. It cannot meet a degree-six vertex, which would itself need neighbor degree sum at least thirty against a bound of 27. Thus four vertices have degree five and the other sixteen degree four. Call them high and low. A high vertex has at most two high neighbors since its neighbor degree sum is at most 22.
+
+### 50   The clusters
+
+The low neighbors of each high vertex form its cluster. The four clusters are independent and disjoint by the bound of seventeen. At a cluster vertex x the bound is attained. Deleting x and its neighbors leaves the graph of §48. Consequently any other low vertex has at most one common neighbor with x, and each high nonneighbor has at least one.
+
+In particular, two vertices of one cluster cannot share another neighbor. Between clusters of nonadjacent high vertices there is a perfect matching. Indeed each cluster vertex must share a neighbor with the opposite high vertex, and that neighbor must be low. Thus nonadjacent high vertices have equal degrees within the high set. These degrees are one or two. A zero would force four clusters of five. If these degrees differed, a vertex with two high neighbors would have to meet all three other high vertices.
+
+### 51   Excluding two disjoint edges
+
+If the high vertices form two disjoint edges, the clusters cover all low vertices, with a perfect matching between any two clusters. Pick three clusters A, B, C. For fixed x in A, at most two other members are reached by a path through B then C or C then B. Choose another member avoiding both. Take this pair, the two vertices of B avoiding it and the two vertices in C matched to the excluded vertices of B. Triangle freedom and the choice of pair make these six independent. The remaining high vertex gives seven.
+
+---
+# Two squares and a contradiction
+
+## Completing the 43-edge bound
+
+### 52   The four remaining vertices
+
+The high vertices form a square. Each cluster has three vertices. Call the four low vertices in no cluster the middle. Take two opposite high vertices. Their clusters form a side with three matching edges. Together with the middle they have independence cap four, since we may add both high vertices of the other side.
+
+For nonadjacent middle vertices x,y, at least one matching edge on each side has both ends meeting the pair. Otherwise choose an endpoint avoiding x,y from each edge and add x,y. Triangle freedom makes one end see x and the other y. No cluster vertex sees two middle vertices. Such vertices would be nonadjacent and the matching edge just found would have to use their shared neighbor, by uniqueness of each contact with its cluster. Its other end would then make a triangle.
+
+Thus each nonneighbor of x in the middle requires a distinct edge from x to each side. For middle degree d this gives 2(3 − d) ≤ 4 − d. So the middle also forms a square. Each opposite pair meets exactly one vertex per cluster, in matched pairs on each side.
+
+### 53   The last two slots
+
+Call the eight cluster vertices meeting the middle marked. Each marked vertex i sees its high vertex, its partner, a middle vertex x and one more vertex. The last must be in another cluster, by §§50 and 52. It is unmarked. Indeed, if it saw a middle vertex y, then y differs from x and cannot meet x. Otherwise i and y would share two neighbors, contrary to §50. Thus y is opposite x and already sees the partner of i, giving the same contradiction.
+
+The eight edges just counted end at four unmarked vertices. Some unmarked vertex u therefore sees two marked vertices. Its other two neighbors are its high vertex and its unmarked partner. Choose a marked vertex j in its cluster. Take the opposite middle pair avoiding j and the high vertex opposite the one for this cluster. Together with u,j these give five independent vertices.
+
+On the other side two matching edges remain after avoiding the middle pair. To prevent an independent seven, one of those edges must have both ends meeting u,j. They must meet different vertices by triangle freedom. But u can only meet a marked endpoint there and j only an unmarked one. Partners have the same status, a contradiction.
+
+---
+# The next edge count
+
+## Equality at 119 edges and a budget for long rows
+
+### 54   A regular residual
+
+By §47 we now need at least 70 edges on 26 vertices and 78 on 27 for independence cap seven. At order 34 with cap eight at least 119 edges are necessary. For degrees four through eight, the lower bounds on M' + 2d² are respectively 226, 222, 228, 238 and 250. Each is at least 11d + 161 with equality possible only at seven. At 119 edges, summing gives equality since
+
+> (34 − 11) · 238 = 34 · 161.
+
+Thus every degree is seven. A short row would have degree sum 35, below the required 38. With long rows every label has size at most two by the degree bound after restoring the marks.
+
+### 55   Reserve an entire row
+
+Return to the notation of §35. Write x for the degree sum in D, g(i) for the private count at i and C(i) for the number of edges between D and that group. Every vertex in D sees each row. Reserve one row a, disjoint from D and all other private groups. Then
+
+> x + t + sum of C(i) over i different from a ≤ 8t.
+
+A full group costs at least 2t − 4. A group of size three misses at most two members of D, since any three contain an independent pair. A group of size two similarly misses at most five. If a group of three misses z in D, add z to that group and apply the bound of §35 on the rest of D. If z has degree d in D, this gives C(i) ≥ 2t − 6 − d.
+
+For t = 7 we have x ≥ 12 and C(i) ≥ 5g(i) − 10. Thus p ≤ 17 + g(a). For t = 8 we have x ≥ 20 and C(i) ≥ 4g(i) − 5 since internal degrees in D are at most three. Thus p ≤ 15 + g(a). Some group has size at most three by §45, giving p ≤ 20 and p ≤ 18 respectively.
+
+---
+# The remaining tests
+
+## Contact counts at the upper endpoint
+
+### 56   Three further restrictions
+
+For t = 8 and p = 18 every group has size at least three. Each double must meet D. Otherwise its two groups with D would give at least fourteen vertices of independence cap four. The private groups already cost at least 42 by §55, leaving at most two incidences for doubles. Thus at most two of the eight nonsingletons are doubles. This gives s ≥ 40 and M' ≤ 258.
+
+For t = 6 we claim p ≤ 18 + g(a). Otherwise the other five groups have at least nineteen members, so each has at least three. If x = 6 then D has maximum degree one by deleting a vertex and using the two-edge bound at order five. Thus C(i) ≥ 3g(i) − 4. If x ≥ 7 use C(i) ≥ 4g(i) − 8. Each contradicts §55. Hence p ≤ 21.
+
+For t = 5 and p = 23 reserve the unique group of size three with its entire row. Each other group costs six or more and x ≥ 4. At most one incidence remains outside those sets. A double avoiding the reserved mark must meet D, by the thirteen-vertex argument of §44. Indeed x plus the costs of the two relevant groups is at most 40 − 5 − 18 = 17, below the required 20. If s = 36, all rows have size six, so at most three doubles contain the reserved mark. Yet at least five of the six nonsingletons must be doubles. Thus s ≥ 37.
+
+### 57   Conditional conclusion
+
+Outside the certified base family the four short patterns remain open at 120–130 edges and the long rows at 119–130, 131 and 132. At 132 the last two restrictions above reduce the seventeen triples of counts (t,p,s) to fifteen. An alternative would prove that every inclusion-minimal residual through 132 edges contains the base. Orders 63 and 64 remain conditional.
 
 [1] V. Angeltveit, R(3,10) ≤ 41, arXiv 2401.00392.
 [2] B. McKay and K. M. Zhang, The value of the Ramsey number r(3,8), 1992.
