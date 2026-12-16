@@ -1,0 +1,8 @@
+starting 76 jobs, 713 canonical values, threads=4
+HIT(reversed) 8 9
+HIT(reversed) 12167 12168
+ceiling_on_3full=10000000 B=26 kernels=76 tested=713 wheel=167 hits=2
+starting 41 jobs, 307 canonical values, threads=1
+ceiling_on_3full=1000000 B=16 kernels=41 tested=306 wheel=73 hits=0
+starting 41 jobs, 307 canonical values, threads=4
+ceiling_on_3full=1000000 B=16 kernels=41 tested=306 wheel=73 hits=0

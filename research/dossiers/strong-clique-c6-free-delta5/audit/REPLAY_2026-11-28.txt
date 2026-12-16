@@ -1,0 +1,13 @@
+# Re-run 2026-11-28 ~20:12-20:18 PST from this dossier (Lean v4.33.1 via a memory-gated wrapper; CaDiCaL 2.1.3; cake_lpr_safe wrapper around cake_lpr.bin 688e465d...)
+## lean/replay.sh (tail)
+EMIT_DONE group=all count=180
+180/180 Lean-emitted CNFs match manifests/lean_cnf_sha256.txt
+'Erdos149.c6free_strong_clique_bound_deg5_mathlib' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos149.c6free_strong_clique_bound_deg5_conditional' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos149.hairyK5_sharpness' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos149.cnfD5List_valid' depends on axioms: [propext, Classical.choice, Quot.sound]
+rc=0
+## scripts/recertify.sh /tmp/pr_d5_cnf (fresh CaDiCaL proofs)
+ALL 180/180 s VERIFIED UNSAT
+## LRAT_XZ_DIR=<archived originals> scripts/recertify.sh (archived proofs; hashes match manifests/lean_lrat_xz_sha256.txt)
+ALL 180/180 s VERIFIED UNSAT

@@ -1,0 +1,10 @@
+3 2-power 128
+3 eligible 113
+3 residual 8
+3 unit 1926
+5 eligible 33
+5 unit 1793
+7 eligible 32
+7 unit 256
+ternary branch repairs [('compensated', 4), ('ordinary', 8)] at nodes [1, 225]
+complete 1199 span 9 word counts [(16, 959), (32, 240)]

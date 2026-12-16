@@ -1,0 +1,13 @@
+(1, 2, 3, 1, 1) thin-pq 32 [14, 18]
+(1, 2, 3, 1, 1) dual-track 32 [14, 18]
+(1, 3, 4, 2, 3) thin-pq 256 [116, 140]
+(1, 3, 4, 2, 3) dual-track 256 [116, 140]
+(2, 3, 4, 2, 3) thin-pq 256 [148, 108]
+(2, 3, 4, 2, 3) dual-track 256 [148, 108]
+(2, 5, 6, 3, 4) thin-pq 2048 [1401, 647]
+(2, 5, 6, 3, 4) dual-track 2048 [1401, 647]
+(3, 5, 6, 1, 3) thin-pq 1024 [429, 595]
+(3, 5, 6, 1, 3) dual-track 1024 [429, 595]
+All exact coalition tests, both access endpoints: 7232
+'StaticFallback.equalCapFloor' depends on axioms: [propext]
+'StaticFallback.exampleFixture' does not depend on any axioms

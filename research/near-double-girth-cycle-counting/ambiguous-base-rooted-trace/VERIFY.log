@@ -1,0 +1,1 @@
+PASS exact adjacency-only candidate/disagreement controls: {'ambiguous inputs': 45, 'candidates': 240, 'delete': 40, 'direct queries': 34, 'insert': 40, 'wrong non-VT candidates': 44}
