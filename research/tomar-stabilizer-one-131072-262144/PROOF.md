@@ -1,0 +1,7 @@
+# Original exact size-one census, ranks 131072–262143
+
+The next 131,072 stable chart ranks form four disjoint consecutive blocks of 32,768, with 128 immutable 1,024-chart receipts. All receipt digests were checked against complete regenerated subblock manifests. The combined old-protocol prefix is [0,262144). The seven computational source files are byte-identical to the preceding block, with the same master digest. Neither a new affine backend nor a geometry shortcut was enabled.
+
+Among the new ranks, 6,210 fail projection, 124,206 have no affine assignment, and 656 emit 1,860 concrete exteriors. All exteriors were excluded: 1,816 by support, 42 by inside, and two by the exact pair-cover test. The original literal cross-checks, graph controls and cover algorithms are unchanged. The exact census only applies to this finite rank interval within the nonconcentrated four-plane pencil model. The rest of the size-one stratum and general projective-plane question remain open.
+
+`AGGREGATE.json` records the frozen scope and manifest digest for each block. Each block also includes its separate proof note, range table, verified results, stats and complete start/done receipt records. To regenerate the full exact evidence for one block, run `bash replay.sh 131072 163840` (or the endpoints of one of the three other archived blocks). Use Node.js, Python and Bash; `TOMAR_WORKERS=1` or `2` controls parallelism.

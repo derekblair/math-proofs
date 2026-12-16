@@ -1,0 +1,7 @@
+cs 6760
+0 520 (0, 1, 2, 12, 13, 14, 24, 25, 26)
+1 6240 (0, 1, 2, 12, 13, 14, 49, 52, 54)
+PASS ordered subset of generated full CNF: 273000
+PASS RUP refutation of 245440 variables / 273000 clauses, empty at step 159744 (ID 432744)
+PASS ordered subset of generated full CNF: 179973
+PASS RUP refutation of 245440 variables / 179973 clauses, empty at step 71988 (ID 251961)
