@@ -1,0 +1,33 @@
+# Polynomial-space exact jump histogram via one-sided satellites
+
+This extends the [satellite procedure for exact counting](linear-extensions-polyspace.md). It uses deterministic **O*(2.4889^n)** time and polynomial space for the entire exact jump histogram of an arbitrary expanded n-element poset. Its smallest nonzero index gives the jump number. Contrast [Kozma–Tan v1, §6](https://arxiv.org/html/2611.23653v1), which leaves improvement below its worked (2√2)^n polynomial-space minimum jump bound open; 2.7693^n there is a separate #LE result with omitted details. Exponential-space minimum jump papers are not a same-model comparison. A primary-source comparison is not a priority claim.
+
+## Original satellite split
+
+For a core Q and labelled maximal antichain A (vertices of A have no successors, and predecessors may be in Q), count orders of Q∪S for each k=|S| with S⊆A. Given an order with q=|Q|≥2, let L be its first floor(q/2) core labels, an ideal of Q, and R=Q−L. Cut the order immediately before its first R label. Put E={a∈A: no predecessor in R}, B=A−E. The prefix is a valid order of L plus some i E labels. Remove all E labels from the suffix; the result is an order of R plus some r B labels, necessarily beginning in R because each B label has a predecessor in R. The remaining chosen E labels (j of them) are incomparable with R, B, and each other. They appear in slots after the first R label, including the terminal slot. This decomposition and reconstruction are inverse. The simple counting split factor for fixed i,r,j is binom(|E|−i,j)(|R|+r+j−1)!/(|R|+r−1)!; use full k vectors, recomputing neither child per merge entry. Base q=0,1 is polynomial by class symmetry.
+
+## Refined histogram state, tags and transitions
+
+For a single optionally distinguished satellite z∈A, keep a polynomial-coefficient table indexed by:
+- number k of chosen satellites and whether z is among them;
+- first actual token: exact core identity or generic satellite marker (or empty);
+- last actual token: exact core identity, generic unmarked satellite, z marker (or empty);
+- number b of adjacent comparable pairs (bumps).
+
+No need for the actual identity of any other satellite. For q≤1 use polynomial DP with counts of emitted free and sole-core-dependent unmarked satellites, tag-included bit, core-emitted bit, endpoints and bump count. A legal unmarked emission has multiplicity class size minus emitted count, a tag/core emission weight 1. A sole-core-dependent satellite requires the core emitted; bump iff it immediately follows the core. Accept every state with all core emitted, indexing its total satellite count k. This counts actual labelled subsets, not just class patterns.
+
+For each split ideal L compute the left and stripped-right tables exactly once by recursion; the marked label occurs in at most one of E or B. The first token of merged order is the left's first, since L nonempty. Boundary bump is 1 precisely when left last is an actual core label below the right first (an actual R label). A left-ending satellite is in E and incomparable to R. This boundary cannot be affected by inserted extras, since they go after the first token of the suffix.
+
+After choosing two child rows, choose set of j extra E labels from those not already used on left. If tag z is in E but not left-selected, an explicit bit chooses whether it is included in the extra set; choose remaining extra count from the |E|−i−1 available unmarked labels. Otherwise choose all extras from |E|−i unmarked labels. Subset cardinalities alone suffice because all remaining E extras are mutually incomparable and incomparable to suffix. A stripped suffix length ℓ and b_R bumps has b_R internal bump slots, ℓ−1−b_R internal nonbump slots, and one terminal slot. For j>0 choose d internal bump slots, e internal nonbump slots and terminal-use bit τ, with 1≤h=d+e+τ≤j. There are binom(b_R,d) binom(ℓ−1−b_R,e) choices and binom(j−1,h−1) positive allocations of labelled extra serial positions to these slots. Multiply by j! unrestricted linear orders of extra labels. Exactly d prior bumps are destroyed; no new comparable pair is formed. If τ=0 the final endpoint is right's last; if τ=1 it is an extra. When tag chosen as an extra and τ=1, precisely (j−1)! permutations put tag last, and the other j!−(j−1)! give generic unmarked satellite last. If τ=1 and no tag extra, all j! give generic unmarked satellite last. If j=0 no slot chosen and no destroyed bump.
+
+Counting is unaffected by not recording precise internal bump positions: for each stripped labelled suffix their number and terminal distinction completely determine insertion multiplicities. Conversely deleting extra E labels and re-cutting before first R recovers unique split and two source orders. This proves exact polynomial-table recurrence.
+
+## Outer half-ideal cut and bounds
+
+For each ideal I of cardinality floor(n/2), count full histogram of P[I] by actual last label: it must be maximal z, so let A=Max(P[I]), Q=I−A, and run the marked helper once per z taking state k=|A| and last=z. Count suffix P[X−I] by actual first label v via its dual. Multiply entries and add one bump exactly when z<v in the original order. Unique half-ideal and endpoints give exact histogram. Jump count equals n−1−b for n≥1; empty order has zero jumps.
+
+Recursion depth logarithmic and each node's tables, closures, and merging are polynomial in n; counts ≤2^n n! (even products have polynomial bit lengths). Process ideal branches sequentially, storing constant many endpoint tables per stack frame; therefore polynomial space. Every split adds only polynomially many table combinations per node, and the two recursive tables can be retained in polynomial space while streaming ideal splits. Thus exactly the same recursive matching potential and outer weighted midpoint analysis as in the [counting report](linear-extensions-polyspace.md) give O*(2.4889^n) bit time. Targeting a particular maximal satellite for each boundary adds only polynomial work. In fact summing all histogram entries also gives the unweighted count, and the first nonzero jump coefficient gives the exact minimum jump number.
+
+## Exact replay and scope
+
+Run `python3 jump-hist-polyspace.py`. The independent replay checks 1,205 complete jump histograms (all 1,100 forward DAG edge sets through order five and 105 seeded samples through order eight) and 788 complete tagged satellite-profile tables, against labeled permutation counting. Separately, the shared Lean companion verifies the exact threshold, matching fixed point, terminal slot split, and tag factorial algebra; it does not kernel-check the full labeled recurrence. No priority claim.
