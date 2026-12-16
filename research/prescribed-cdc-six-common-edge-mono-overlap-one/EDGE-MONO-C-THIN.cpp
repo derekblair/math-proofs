@@ -1,0 +1,57 @@
+#define EDGE_OVERLAP_LIBRARY
+#include "EDGE-OVERLAP-ONE.cpp"
+
+End compileMono(F f,C c){
+ End e;int mo0=idC(pt(0,1)),mo1=idC(pt(1,0));
+ for(int m=1;m<32;m++)e.c[m]=product[(m&1)?mo1:mo0][get(c,m>>1)];
+ static int pal[]{0,3,1,2};
+ each(f,[&](int q){
+  int p=q>>4,v=q&15,z=2;
+  for(int j=0;j<4;j++)z|=pal[2*(p>>j&1)+(v>>j&1)]<<(2*(j+1));
+  int w=flip6(z);e.f[z>>6]|=1ull<<(z&63);e.f[w>>6]|=1ull<<(w&63);
+ });
+ return e;
+}
+int main(int argc,char**argv){
+ if(argc!=4)return 2;init();initC();ifstream in(argv[1]);int k;U f;
+ while(in>>dec>>k>>hex>>f){
+  Part p{f,{}};
+  for(int j=0;j<(1<<k);j++){int d;in>>dec>>d;p.c[j]=d;}
+  P[k].push_back(p);
+ }
+ if(P[3].size()!=58||P[4].size()!=9011)return 3;
+ int mid=idC(pt(1,1));ofstream out(argv[3]);
+ for(auto [u,v]:{pair{7,57},pair{7,58},pair{14,51}}){
+  auto R=overlapEnds(u,v);auto old=R.size();
+  erase_if(R,[&](auto const&e){return !ok[mid][e.c[1]];});auto RG=groups(R);
+  ifstream f(argv[2]);F g;C c;vector<int>S;
+  for(int p=0;p<120;p++)if(pm[p][u>>1]==(u>>1)&&pm[p][v>>1]==(v>>1))S.push_back(p);
+  vector<End>L;
+  while(f>>hex>>g.b[0]>>g.b[1]>>g.b[2]>>g.b[3]){
+   for(int j=0;j<16;j++){int r;f>>r;c.a[j]=r;}
+   if(support(g)!=31||rich(g))continue;
+   unordered_set<F,Hash> seen;
+   for(int p=0;p<120;p++){
+    auto h=tr(g,pl[p]);if(!seen.insert(h).second)continue;
+    for(int q:S)seen.insert(tr(h,pl[q]));
+    auto e=compileMono(h,cp(c,p));
+    e.u=h.b[0];e.v=h.b[1];
+    L.push_back(e);
+   }
+  }
+  auto LG=groups(L);
+  size_t eligible=0,col=0,full=0;
+  for(auto const&[a,A]:LG)for(auto const&[b,B]:RG){
+   bool cut=true;for(int i=0;i<6;i++)if(!ok[a[i]][b[i]]){cut=false;break;}
+   if(!cut)continue;eligible+=uint64_t(A.size())*B.size();
+   for(int i:A)for(int j:B){
+    auto const&x=L[i];auto const&y=R[j];
+    if(match(x,y))continue;++col;
+    for(int m=1;m<32;m++)if(!ok[x.c[m]][y.c[m]]){cut=false;break;}
+    if(!cut)continue;
+    if(++full<=1000)out<<u<<" "<<v<<" "<<i<<" "<<j<<" "<<hex<<x.u<<" "<<x.v<<" "<<y.u<<" "<<y.v<<dec<<endl;
+   }
+  }
+  cerr<<"DONE "<<u<<" "<<v<<" group "<<S.size()<<" left "<<L.size()<<" right "<<old<<" private "<<R.size()<<" raw "<<uint64_t(L.size())*R.size()<<" singleton "<<eligible<<" disjoint "<<col<<" full "<<full<<endl;
+ }
+}

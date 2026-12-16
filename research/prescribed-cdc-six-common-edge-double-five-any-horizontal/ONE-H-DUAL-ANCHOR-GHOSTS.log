@@ -1,0 +1,12 @@
+DONE 0 1 raw 146466 cut 107961 missing some 0 missing all 0 least attainable 16 unique missing masks 0
+EXACT 0 1 combinations 0 cut 0 exact missed 0 total missing anchors 0 unique 0 full C gate 0
+DONE 0 2 raw 169218 cut 124593 missing some 0 missing all 0 least attainable 16 unique missing masks 0
+EXACT 0 2 combinations 0 cut 0 exact missed 0 total missing anchors 0 unique 0 full C gate 0
+DONE 1 2 raw 3380094 cut 3380094 missing some 27 missing all 0 least attainable 14 unique missing masks 3
+EXACT 1 2 combinations 2573720 cut 2573720 exact missed 216 total missing anchors 432 unique 3 full C gate 216
+EXACT_MASK 1 2 1010 2
+EXACT_MASK 1 2 100010 2
+EXACT_MASK 1 2 10000010 2
+DONE 2 3 raw 3380094 cut 3380094 missing some 9 missing all 0 least attainable 14 unique missing masks 1
+EXACT 2 3 combinations 884736 cut 884736 exact missed 72 total missing anchors 144 unique 1 full C gate 72
+EXACT_MASK 2 3 40004000 2

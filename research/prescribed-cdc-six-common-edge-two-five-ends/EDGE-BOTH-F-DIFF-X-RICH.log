@@ -1,0 +1,9 @@
+SHAPE 0 unknown 0 opponent 173298 eligible 444054 H 24284 V 24524 cuts 24524 scalar 24518
+SHAPE 0 unknown 1 opponent 173298 eligible 444054 H 24284 V 24524 cuts 24524 scalar 24518
+SHAPE 1 unknown 0 opponent 658608 eligible 667032 H 10383 V 12690 cuts 12724 scalar 12554
+SHAPE 1 unknown 1 opponent 658608 eligible 1687936 H 22495 V 78110 cuts 78376 scalar 75148
+SHAPE 2 unknown 0 opponent 658608 eligible 667032 H 10383 V 31124 cuts 31158 scalar 30967
+SHAPE 2 unknown 1 opponent 658608 eligible 667032 H 10383 V 31124 cuts 31158 scalar 30967
+SHAPE 3 unknown 0 opponent 1912377 eligible 1925151 H 12506 V 72801 cuts 72840 scalar 65672
+SHAPE 3 unknown 1 opponent 1912377 eligible 1925151 H 12506 V 72801 cuts 72840 scalar 65672
+DONE rich 18398 literal targets

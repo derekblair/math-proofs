@@ -1,0 +1,4 @@
+'PairedCaps.incomparable_are_adjacent' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PairedCaps.no_three_incomparable' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PairedCaps.clipping_adjacent' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PairedCaps.unneeded_demand_witness' does not depend on any axioms

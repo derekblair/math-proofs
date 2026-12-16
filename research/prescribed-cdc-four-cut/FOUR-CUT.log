@@ -1,0 +1,4 @@
+ports (0, 1, 2, 3) left profile [(((0, 1), (2, 3)), [((((0, 2), (1, 3)), False), 1), ((((0, 3), (1, 2)), True), 1)]), (((0, 2), (1, 3)), [((((0, 2), (1, 3)), False), 1), ((((0, 3), (1, 2)), True), 1)]), (((0, 3), (1, 2)), [((((0, 3), (1, 2)), True), 1)])]
+glue exact: [('grouped match', 2), ('left retry', 3), ('right retry', 1)]
+ports (0, 1, 3, 2) left profile [(((0, 1), (2, 3)), [((((0, 2), (1, 3)), False), 1), ((((0, 3), (1, 2)), True), 1)]), (((0, 2), (1, 3)), [((((0, 2), (1, 3)), False), 1), ((((0, 3), (1, 2)), True), 1)]), (((0, 3), (1, 2)), [((((0, 3), (1, 2)), True), 1)])]
+glue exact: [('disjoint fallback differing', 1), ('grouped match', 2), ('left retry', 3), ('right retry', 1)]

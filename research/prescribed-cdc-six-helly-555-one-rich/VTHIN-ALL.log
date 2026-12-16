@@ -1,0 +1,9 @@
+literal thin scalar signatures 15839 orientation reps 3453 V anchored profiles 2753
+i 0 pairs 1 eligible 0 relative 0 nonfull 0 anchor fits 0 possible 0
+i 500 pairs 125751 eligible 55653 relative 281743 nonfull 2376 anchor fits 6116 possible 5840
+i 1000 pairs 501501 eligible 233788 relative 1167412 nonfull 6180 anchor fits 14590 possible 13644
+i 1500 pairs 1127251 eligible 574732 relative 2758410 nonfull 14302 anchor fits 32465 possible 30617
+i 2000 pairs 2003001 eligible 1118313 relative 5295061 nonfull 37878 anchor fits 87168 possible 83978
+i 2500 pairs 3128751 eligible 1828083 relative 8617334 nonfull 42745 anchor fits 97676 possible 93974
+i 3000 pairs 4504501 eligible 2825312 relative 13298036 nonfull 51764 anchor fits 116893 possible 112961
+DONE pairs 5963331 eligible 3796926 relative 17819612 nonfull 52036 anchor fits 117302 possible 113366
