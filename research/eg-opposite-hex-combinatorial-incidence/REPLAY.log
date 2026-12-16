@@ -1,0 +1,5 @@
+Lean 4.27 Init full replay exit 0.
+chosen_neighbors_distinct: [propext].
+hex_codes_coverage: axiom-free.
+orient_six_edge/select_oriented_hex_rings/incidence_extracts_host_rings: [propext, Classical.choice, Quot.sound].
+OrientedList.rules: [propext, Quot.sound].

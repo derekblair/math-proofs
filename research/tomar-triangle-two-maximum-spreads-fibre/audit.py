@@ -1,0 +1,110 @@
+#!/usr/bin/env python3
+"""Independent point-first third spread and pair-column completion checker."""
+import json,sys,itertools
+from pathlib import Path
+from collections import Counter
+from itertools import combinations,permutations,product
+s=json.loads(Path(sys.argv[1]).read_text());saved=json.loads(Path(sys.argv[2]).read_text())
+E=tuple(combinations(range(8),2))
+S=[3,5,6,9,10,12]; C=[3,5,9]
+def depth(t,i):return 24+2*S.index(t)+i
+def singleton(c,i):return 8+4*c+i
+F=[]
+for k,l in enumerate(C):
+    for i in range(4):
+        a,b=E[s['rectangleCodes'][k]>>(5*i)&31]
+        F.append(frozenset((a,b,depth(l,i//2),depth(15^l,i%2))))
+allowed=[]
+for axis in (3,5):
+    t=set(range(8))|{x for l in S if l not in (axis,15^axis) for x in [depth(l,0),depth(l,1)]}
+    allowed.append([set(q) for q in combinations(range(12),4) if set.union(*(set(F[j]) for j in q))==t])
+pairs=[(a,b) for a,b in product(*allowed) if not a&b]
+options=[[f for f in range(8) if any(f not in p[i] for p in pairs)] for i in range(2)]
+assert options==saved['hard']
+absent={}
+for c in range(4):
+    e=[x for i,x in enumerate(E) if s['complementMatchingMasks'][c]>>i&1]
+    assert len(e)==4
+    absent[c]={p:i for i,g in enumerate(e) for p in g}
+Q=[]; U=set()
+for l in S:
+    co=[c for c in range(4) if not l>>c&1]
+    for b in range(2):
+        q=depth(l,b)
+        for z in range(8):
+            if any(q in Fk and z in Fk for Fk in F):continue
+            u=((q,z),)
+            for c in co:
+                U|={(q,p) for p in range(8+4*c,12+4*c)}
+                U|={(z,p) for p in range(8+4*c,12+4*c) if p%4!=absent[c][z]}
+            U.add((q,z))
+            for a,b0 in product(range(4),repeat=2):
+                if a==absent[co[0]][z] or b0==absent[co[1]][z]:continue
+                p,r=singleton(co[0],a),singleton(co[1],b0)
+                Q.append((frozenset((z,q,p,r)),frozenset(((q,z),(q,p),(q,r),(z,p),(z,r),(p,r)))))
+for a,b in combinations(range(4),2):
+    U|={(singleton(a,x),singleton(b,y)) for x,y in product(range(4),repeat=2)}
+assert len(U)==336 and len(Q)==432
+diag=[tuple(singleton(c,i) for c in range(4)) for i in range(4)]
+parts=[]
+P=list(permutations(range(4)))
+for a,b,c in product(P,repeat=3):
+    M=[(singleton(0,i),singleton(1,a[i]),singleton(2,b[i]),singleton(3,c[i])) for i in range(4)]
+    if all(len({p%4 for p in L})==4 for L in M):parts.append(M)
+assert len(parts)==24
+domain={*range(36)}-{depth(l,i) for l in (9,6) for i in range(2)}
+levels=[]
+steps=0
+column={p:k for k,p in enumerate(sorted(U))}
+rowMasks=[sum(1<<column[p] for p in R) for L,R in Q]
+N=len(U); EVERYTHING=(1<<N)-1
+inc=[0]*N
+for i,rm in enumerate(rowMasks):
+    r=rm
+    while r:
+        bit=r&-r;r^=bit;inc[bit.bit_length()-1]|=1<<i
+def blocked(by):
+    b=0
+    while by:
+        x=by&-by;by^=x;b|=inc[x.bit_length()-1]
+    return b
+BB=[blocked(r) for r in rowMasks]
+def exhaust(cols,avail):
+    global steps
+    steps+=1
+    if not cols:return True
+    n,Nbest=cols,433
+    while n:
+        b=n&-n;n^=b
+        cur=inc[b.bit_length()-1]&avail
+        if not cur:return False
+        qty=cur.bit_count()
+        if qty<Nbest:q,Nbest=cur,qty
+    while q:
+        t=q&-q;q^=t;r=t.bit_length()-1
+        if exhaust(cols^rowMasks[r],avail&~BB[r]):return True
+    return False
+for k,B in enumerate(parts):
+    fixed={p for L in diag+B for p in combinations(L,2)}
+    assert len(fixed)==48
+    used=sum(1<<column[p] for p in fixed)
+    ready=((1<<len(Q))-1)&~blocked(used)
+    C=[(L,r,1<<i) for i,((L,_),r) in enumerate(zip(Q,rowMasks)) if not r&used]
+    generated=0
+    for f,g in [(None,None)]+[(f,L) for i,V in enumerate([diag,B]) for L in V for f in options[i]]:
+        target=domain if f is None else domain-F[f]-set(g)
+        by={i:[(L,r,idx) for L,r,idx in C if i in L and L<=target] for i in target}
+        def covers(R, M, B):
+            if not R:yield M,B;return
+            q=min(R,key=lambda a:sum(L<=R for L,r,idx in by[a]))
+            for L,r,idx in by[q]:
+                if L<=R:
+                    assert not M&r
+                    yield from covers(R-L,M|r,B|BB[idx.bit_length()-1])
+        for mask,cancel in covers(target,0,0):
+            generated+=1
+            assert mask.bit_count()==(48 if f is None else 36)
+            assert not exhaust(EVERYTHING^used^mask,ready&~cancel),(k,f,g)
+    levels.append(generated)
+assert levels==saved['perPartition'] and sum(levels)==134624 and saved['status']=='excluded'
+print(json.dumps(dict(scope='rank572 double maximum first diagonal, third any',states=sum(levels),exactBranchChecks=steps,partitions=len(parts),perPartition=levels),separators=(',',':')))

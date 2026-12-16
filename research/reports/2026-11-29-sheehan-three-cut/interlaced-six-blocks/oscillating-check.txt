@@ -1,0 +1,22 @@
+2 [((1, 0, 1), 1), ((1, 1, 0), 1)]
+odd examples {}
+3 [((1, 0, 0), 2), ((1, 0, 1), 2), ((1, 1, 0), 2)]
+odd examples {(1, 0, 0): ((0, 1, 2), (1, 2, 0))}
+4 [((0, 0, 0), 4), ((1, 0, 0), 8), ((1, 0, 1), 6), ((1, 1, 0), 6)]
+odd examples {(1, 0, 0): ((0, 2, 3, 1), (1, 2, 0))}
+5 [((0, 0, 0), 20), ((0, 1, 1), 8), ((1, 0, 0), 32), ((1, 0, 1), 30), ((1, 1, 0), 30)]
+odd examples {(1, 0, 0): ((0, 1, 2, 3, 4), (1, 4, 0))}
+6 [((0, 0, 0), 124), ((0, 0, 1), 36), ((0, 1, 0), 36), ((0, 1, 1), 28), ((1, 0, 0), 128), ((1, 0, 1), 184), ((1, 1, 0), 184)]
+odd examples {(1, 0, 0): ((0, 1, 2, 4, 5, 3), (1, 4, 0)), (0, 0, 1): ((0, 2, 4, 5, 1, 3), (2, 2, 1)), (0, 1, 0): ((1, 2, 4, 5, 0, 3), (2, 3, 0))}
+7 [((0, 0, 0), 928), ((0, 0, 1), 262), ((0, 1, 0), 262), ((0, 1, 1), 368), ((1, 0, 0), 1048), ((1, 0, 1), 1034), ((1, 1, 0), 1034), ((1, 1, 1), 104)]
+odd examples {(1, 0, 0): ((0, 1, 2, 3, 4, 5, 6), (1, 6, 0)), (0, 1, 0): ((0, 2, 3, 5, 6, 1, 4), (2, 5, 0)), (0, 0, 1): ((0, 2, 4, 1, 6, 5, 3), (2, 2, 1)), (1, 1, 1): ((1, 2, 6, 3, 4, 0, 5), (1, 3, 1))}
+oscillating m 2 only empty and full switch, by direct complement perfect matchings
+oscillating m 4 only empty and full switch, by direct complement perfect matchings
+oscillating m 6 only empty and full switch, by direct complement perfect matchings
+oscillating m 8 only empty and full switch, by direct complement perfect matchings
+oscillating m 10 only empty and full switch, by direct complement perfect matchings
+oscillating m 12 only empty and full switch, by direct complement perfect matchings
+oscillating m 14 only empty and full switch, by direct complement perfect matchings
+oscillating m 16 only empty and full switch, by direct complement perfect matchings
+oscillating m 18 only empty and full switch, by direct complement perfect matchings
+oscillating m 20 only empty and full switch, by direct complement perfect matchings

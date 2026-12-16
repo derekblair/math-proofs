@@ -1,0 +1,5 @@
+Lean 4.27.0 exit status 0.
+mem_appendCases and witness_reflect: [propext, Quot.sound].
+closes_reflect: axiom-free.
+census and checkedAtlas: [propext, Lean.ofReduceBool, Lean.trustCompiler].
+all_old_fresh_choices and accepted_cycles: [propext, Lean.ofReduceBool, Lean.trustCompiler, Quot.sound].

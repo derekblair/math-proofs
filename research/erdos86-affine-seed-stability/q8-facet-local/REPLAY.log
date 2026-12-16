@@ -1,0 +1,10 @@
+46 re-embedded hits, 4 deterministic candidates, 27 axis/facet pairs, 4 total optimal candidates, 2 new
+92 re-embedded hits, 6 deterministic candidates, 36 axis/facet pairs, 6 total optimal candidates, 0 new
+connector-only across 52 states: 420 choices, 0 new
+new degree histogram {4: 1, 5: 170, 6: 85} square histogram {1: 295, 2: 12, 3: 1485}
+new degree histogram {4: 1, 5: 170, 6: 85} square histogram {1: 295, 2: 12, 3: 1485}
+no cube automorphism maps the two new states
+refined degree signature (5, (5, 5, 5, 5, 6)) counts 3 4
+refined degree signature (5, (5, 5, 5, 6, 6)) counts 98 96
+refined degree signature (5, (5, 5, 6, 6, 6)) counts 63 64
+PASS: exact original and fresh facet searches and independent literal checks

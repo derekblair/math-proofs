@@ -1,0 +1,12 @@
+exact oldest-policy omission fixtures: 4834
+finite-horizon all-feedback minimax controls: 1284
+64-receiver phased histories across all feasible peaks: 696
+PASS receipt-feedback exact frontier and matched accounting
+'fail_closed_at_peak_eight' depends on axioms: [propext, Quot.sound]
+'fail_closed_peak_seven_impossible' depends on axioms: [propext, Quot.sound]
+'fail_closed_batches' does not depend on any axioms
+'rolling_step' depends on axioms: [propext, Quot.sound]
+'peak_eight_only_nine' depends on axioms: [propext, Quot.sound]
+'peak_seven_impossible' depends on axioms: [propext, Quot.sound]
+'fixture' does not depend on any axioms
+COMPLETE

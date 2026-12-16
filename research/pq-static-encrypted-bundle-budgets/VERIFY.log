@@ -1,0 +1,7 @@
+16 1 [(4, 1), (5, 15)]
+16 2 [(4, 22), (5, 98)]
+17 1 [(5, 17)]
+17 2 [(4, 12), (5, 124)]
+one-revocation bundles 6 provisioning records 48 per-object records 3
+fixed-field illustration excluding all framing/auth 25088 48128
+PASS

@@ -1,0 +1,422 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\usepackage{array,booktabs}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{question}[theorem]{Question}
+\newtheorem{observation}[theorem]{Computational observation}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\setlength{\emergencystretch}{3em}
+\newcommand{\Prob}{\Pr}
+\newcommand{\inc}{\parallel}
+\newcommand{\ext}{e}
+\newcommand{\Hc}{H}
+
+\hypersetup{pdftitle={A counterexample to a proposed floor for three marked orders in posets of bounded incomparability degree},
+  pdfauthor={Derek Blair}}
+
+\title{A counterexample to a proposed floor for three marked orders\\
+in posets of bounded incomparability degree}
+\author{Derek Blair}
+\date{Draft preprint, 9 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Let $P$ be a finite poset in which every element is incomparable to at most $D$ others, and let
+$a,b,c$ be pairwise incomparable. An internal research question asked whether the event
+$a\prec b\prec c$ in a uniformly random linear extension of $P$ always has probability at least
+$1/\binom{2D}{D}$. We show that it does not. A seven-element poset with maximum
+incomparability degree exactly $4$ has $71$ linear extensions, exactly one of which places
+$a$ before $b$ before $c$, so the probability is $1/71<1/70=1/\binom{8}{4}$.
+This counterexample, and only this counterexample, is verified in the Lean~4 kernel with
+Mathlib, using only the standard axioms. Two further results are proved here on paper and are
+\emph{not} formally verified. The first is an infinite even-degree family on which the number of
+linear extensions exceeds $\binom{2D}{D}$ by a factor of order $\sqrt D$, so no fixed constant
+multiple of $1/\binom{2D}{D}$ is a valid floor. The second is a localization lemma that reduces the extremal question for
+fixed $(k,D)$ to induced posets on at most $k(D-k+2)$ elements. An exhaustive computer
+enumeration based on that lemma, which is not formally verified, finds minimum probabilities
+$1/6$, $1/20$ and $1/71$ for $D=2,3,4$. This note concerns an internal research question only. It is not a
+disproof of, or progress on, the $1/3$--$2/3$ conjecture, and it makes no priority claim.
+\end{abstract}
+
+\section{Introduction and scope}
+
+Throughout, $P=(V,<)$ is a finite strict partial order. For $x\in V$ let
+$I(x)=\{y\in V\setminus\{x\}: y\not<x,\ x\not<y\}$ be the set of elements incomparable to $x$. Its
+\emph{incomparability degree} is $\deg(x)=|I(x)|$, and $D(P)=\max_x \deg(x)$. A
+\emph{linear extension} of $P$ is a listing $v_1,\dots,v_{|V|}$ of $V$ in which $v_i<v_j$ implies
+$i<j$. We write $\ext(P)$ for the number of linear extensions and $\Prob_P[\cdot]$ for probability
+under the uniform distribution on them. Write $\Hc(D)=\binom{2D}{D}$.
+
+\begin{question}[proposed triple floor]\label{q:floor}
+Let $P$ be a finite poset with $D(P)\le D$ and let $a,b,c$ be pairwise incomparable elements of $P$.
+Is it always true that
+\[
+  \Prob_P[a\prec b\prec c]\ \ge\ \frac{1}{\Hc(D)}\ ?
+\]
+\end{question}
+
+The question arose on an internal research board in connection with a companion draft~\cite{draft318}.
+That draft gives a written proof, not formally verified, that the same floor holds when at
+least one of the three pairs is comparable, and that it is sharp there. It leaves the pairwise
+incomparable case open. The context is the bounded-incomparability
+approach to balance in posets; see Aires, Chan, Pak and Panova~\cite{ACPP} for background. We answer
+Question~\ref{q:floor} in the negative.
+
+\begin{theorem}[kernel-checked]\label{thm:witness}
+There is a poset $P$ on seven elements with $D(P)=4$ and pairwise incomparable elements $a,b,c$ such
+that $\ext(P)=71$ and exactly one linear extension of $P$ has $a\prec b\prec c$. Hence
+\[
+  \Prob_P[a\prec b\prec c]=\frac{1}{71}<\frac{1}{70}=\frac{1}{\Hc(4)} .
+\]
+\end{theorem}
+
+\begin{theorem}[written proof; not formally verified]\label{thm:family}
+For every $k\ge 1$ there is a poset $P_k$ on $4k+3$ elements with $D(P_k)=D:=2k+2$ and pairwise incomparable
+$a,b,c$ such that exactly one linear extension has $a\prec b\prec c$, and
+\[
+  \frac{\ext(P_k)}{\Hc(D)}\ \ge\ c_0\sqrt{D}\qquad\text{for all sufficiently large }k,
+\]
+for an absolute constant $c_0>0$. Consequently, for no fixed $\kappa>0$ is
+$\Prob_P[a\prec b\prec c]\ge \kappa/\Hc(D)$ valid for all $D$. Along this sequence the best universal lower
+bound is at most $O\bigl(1/(\sqrt D\,\Hc(D))\bigr)$.
+\end{theorem}
+
+The bound in Theorem~\ref{thm:family} is only an upper obstruction on the best possible universal floor. It is
+not a matching lower bound. The family with $k=1$ is the poset of Theorem~\ref{thm:witness}.
+
+\begin{proposition}[localization; written proof, not formally verified]\label{prop:local}
+Let $M$ be a $k$-element antichain in a finite poset $P$ with $D(P)\le D$, and fix a target order of $M$.
+The probability that a uniform linear extension of $P$ restricts to that order on $M$ is a convex combination
+of the same probabilities in induced subposets $Q\supseteq M$ with $|Q|\le k(D-k+2)$, in each of which every
+element outside $M$ is incomparable to at least one element of $M$.
+\end{proposition}
+
+\begin{observation}[not formally verified]\label{obs:enum}
+For $k=3$, an exhaustive enumeration of the localized posets of Proposition~\ref{prop:local} gives
+the minimum of $\Prob[a\prec b\prec c]$ as $1/6$ at $D=2$ (one case), $1/20$ at $D=3$ (86 labelled cases) and
+$1/71$ at $D=4$ (10{,}642 labelled cases). Case counts are of labelled posets, not isomorphism classes.
+\end{observation}
+
+\paragraph{Scope.} Only Theorem~\ref{thm:witness} is machine-checked (Section~\ref{sec:lean}).
+Theorem~\ref{thm:family} and Proposition~\ref{prop:local} are written proofs. Observation~\ref{obs:enum}
+rests on a C++ program that is not formally verified. If that program is correct and exhaustive, then the
+floor holds with equality at $D=2$ and $D=3$, and $1/71$ is the exact minimum at $D=4$. None of these
+statements concerns the $1/3$--$2/3$ conjecture. The question answered is an internal one. No claim is made
+that it was previously published; a targeted literature search did not establish prior art. No priority is claimed.
+
+\section{The seven-element counterexample}\label{sec:witness}
+
+Let $V=\{a,b,c,x,y,z,w\}$, and let $<$ be the strict order generated by the two chains
+$z<w<a$ and $c<x<y$ together with $z<b<y$. Its transitive closure consists of exactly the nine pairs
+\[
+  b<y,\quad c<x,\quad c<y,\quad w<a,\quad x<y,\quad z<a,\quad z<b,\quad z<w,\quad z<y .
+\]
+Figure~\ref{fig:hasse} shows the Hasse diagram.
+
+\begin{figure}[ht]
+\centering
+\setlength{\unitlength}{0.55cm}
+\begin{picture}(10,7)(-1,-0.5)
+  % labels
+  \put(2,0){\makebox(0,0){$z$}}
+  \put(8,0){\makebox(0,0){$\mathbf{c}$}}
+  \put(0,3){\makebox(0,0){$w$}}
+  \put(4,3){\makebox(0,0){$\mathbf{b}$}}
+  \put(8,3){\makebox(0,0){$x$}}
+  \put(0,6){\makebox(0,0){$\mathbf{a}$}}
+  \put(6,6){\makebox(0,0){$y$}}
+  % cover relations (shortened so they do not touch labels)
+  \qbezier(1.6,0.6)(1.0,1.5)(0.4,2.4) % z - w
+  \put(0,3.5){\line(0,1){2}}        % w - a
+  \qbezier(2.4,0.6)(3.0,1.5)(3.6,2.4) % z - b
+  \qbezier(4.4,3.6)(5.0,4.5)(5.6,5.4) % b - y
+  \put(8,0.5){\line(0,1){2}}        % c - x
+  \qbezier(7.6,3.6)(7.0,4.5)(6.4,5.4) % x - y
+\end{picture}
+\caption{The seven-element poset. Larger elements are drawn higher. The marked antichain $a,b,c$ is in bold.}
+\label{fig:hasse}
+\end{figure}
+
+\paragraph{Degrees.} No pair among $a,b,c$ is comparable. The incomparability sets are
+\begin{align*}
+  I(a)&=\{b,c,x,y\}, & I(b)&=\{a,c,x,w\}, & I(c)&=\{a,b,z,w\}, & I(x)&=\{a,b,z,w\},\\
+  I(y)&=\{a,w\}, & I(z)&=\{c,x\}, & I(w)&=\{b,c,x,y\}, &&
+\end{align*}
+so the degrees of $(a,b,c,x,y,z,w)$ are $(4,4,4,4,2,2,4)$ and $D(P)=4$ exactly.
+
+\paragraph{Counting extensions.} Without the relations $z<b<y$, the linear extensions are the
+interleavings of the chains $z<w<a$ and $c<x<y$ with the singleton $b$. There are
+$7!/(3!\,3!)=140$ of them. Those violating $z<b$ place $b$ before $z$, so $b,z,w,a$ forms a four-element chain to be
+interleaved with $c,x,y$. There are $\binom{7}{3}=35$ such interleavings. Symmetrically, $35$ violate $b<y$ through the
+chain $c,x,y,b$. Exactly one violates both, namely the word $c,x,y,b,z,w,a$. By inclusion--exclusion,
+\[
+  \ext(P)=140-35-35+1=71 .
+\]
+If $a\prec b\prec c$, the chains $z<w<a$ and $c<x<y$ combine with $a\prec b\prec c$ into the single
+total order $z,w,a,b,c,x,y$. That order respects $z<b<y$, so exactly one extension realizes the target, and
+$\Prob_P[a\prec b\prec c]=1/71<1/70$. This proves Theorem~\ref{thm:witness}.
+
+For the record, the six orders of $\{a,b,c\}$ occur in $1,2,2,12,12,42$ extensions for
+$abc$, $acb$, $bac$, $bca$, $cab$, $cba$ respectively, which sum to $71$.
+
+\section{An infinite even-degree family}\label{sec:family}
+
+Fix $k\ge 1$ and set $n=2k+1$ and $D=n+1=2k+2$. Let $P_k$ consist of two chains
+$A_1<\dots<A_n$ and $C_1<\dots<C_n$ and one further element $b$, with the additional relations
+$A_k<b<C_{k+2}$. Mark $a=A_n$, $b$ and $c=C_1$.
+
+\paragraph{Degrees and the target.} Elements of one chain are mutually comparable. Each chain element is
+therefore incomparable only to elements of the other chain and possibly to $b$, so its degree is at most
+$n+1=D$. The element $b$ is comparable exactly to $A_1,\dots,A_k$ and $C_{k+2},\dots,C_n$, that is, to $k$
+elements of each chain, so $\deg(b)=2n-2k=D$. Neither $A_n$ nor $C_1$ is comparable to $b$ or to any element
+of the other chain, so $\deg(a)=\deg(c)=D$ and $a,b,c$ are pairwise incomparable. In the target order,
+$A_n\prec b$ forces every $A_i$ before $b$ and $b\prec C_1$ forces every $C_j$ after $b$. Exactly one
+extension remains, namely $A_1,\dots,A_n,b,C_1,\dots,C_n$.
+
+\paragraph{Counting extensions.} Encode an interleaving of the two chains as a binary word with $n$ letters
+$A$ and $n$ letters $C$. There are $\binom{2n}{n}$ such words; choose one uniformly at random. Let $T_A$ and $T_C$ be the 1-indexed positions
+of $A_k$ and $C_{k+2}$. Inserting $b$ after the first $t$ letters is admissible exactly when
+$T_A\le t<T_C$, so the number of admissible positions is $G=\max(0,T_C-T_A)$ and
+\[
+  \ext(P_k)=\binom{2n}{n}\,\mathbb{E}[G]
+  =\sum_{i=k}^{n}\ \sum_{j=0}^{k+1}\binom{i+j}{i}\binom{2n-i-j}{n-i}.
+\]
+In the double sum, $i$ and $j$ count the $A$ and $C$ letters before the cut.
+
+\paragraph{Lower bound on $\mathbb{E}[G]$.} Let $X$ be the number of $A$ letters among the first $n$
+letters. If $X\ge k+1$, then $A_k$ lies in this prefix and is followed there by $X-k$ further $A$ letters, so
+$T_A\le n-(X-k)$. The prefix holds only $n-X\le k$ letters $C$, so $X-k+1$ more $C$ letters are needed after
+it to reach $C_{k+2}$, and $T_C\ge n+(X-k+1)$. Hence $G\ge 2(X-k)+1$.
+
+The law of $X$ is hypergeometric, with $\Prob[X=i]=\binom{n}{i}^2/\binom{2n}{n}$. It is symmetric about
+$n/2=k+\tfrac12$, and its largest atom is $\binom{n}{k}^2/\binom{2n}{n}=O(n^{-1/2})$ by Stirling's formula. Fix
+$K$ with every atom at most $K/\sqrt n$ for all large $n$, and fix $\varepsilon>0$ with $2K\varepsilon<1/4$.
+The mass of $X$ within $\varepsilon\sqrt n$ of $n/2$ is at most $(2\varepsilon\sqrt n+2)K/\sqrt n<1/2$ for
+large $n$. By symmetry the upper tail $\{X>n/2+\varepsilon\sqrt n\}$ has mass at least $1/4$. On this tail
+$X\ge k+1$ and $G\ge 2(X-k)+1>2\varepsilon\sqrt n$. Therefore $\mathbb{E}[G]\ge \tfrac{\varepsilon}{2}\sqrt n$.
+
+\paragraph{Comparison with $\Hc(D)$.} Since $\binom{2n}{n}/\binom{2n+2}{n+1}=\frac{n+1}{2(2n+1)}$,
+\[
+  \frac{\ext(P_k)}{\Hc(D)}=\frac{n+1}{2(2n+1)}\,\mathbb{E}[G]\ \ge\ \frac14\cdot\frac{\varepsilon}{2}\sqrt n
+  \ =\ \Omega(\sqrt D).
+\]
+Since the target has exactly one extension, $\Prob_{P_k}[a\prec b\prec c]\cdot\Hc(D)=\Hc(D)/\ext(P_k)\to 0$, which
+proves Theorem~\ref{thm:family}.
+
+\paragraph{Numerical illustration.} Table~\ref{tab:family} lists exact values. For $k\le 8$ the count
+$\ext(P_k)$ was obtained in two ways: from the closed-form double sum, and by a down-set dynamic programme
+on the poset $P_k$ built from its definition. The two agree. The table's last column decreases slowly;
+the proof above shows only that it stays bounded away from $0$.
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{rrrrcc}
+\toprule
+$k$ & $D$ & $\ext(P_k)$ & $\Hc(D)$ & $\ext(P_k)/\Hc(D)$ & $\ext(P_k)/(\Hc(D)\sqrt D)$\\
+\midrule
+1 & 4  & 71              & 70             & 1.0143 & 0.507\\
+2 & 6  & 962             & 924            & 1.0411 & 0.425\\
+3 & 8  & 13{,}785        & 12{,}870       & 1.0711 & 0.379\\
+4 & 10 & 203{,}510       & 184{,}756      & 1.1015 & 0.348\\
+5 & 12 & 3{,}059{,}630   & 2{,}704{,}156  & 1.1315 & 0.327\\
+6 & 14 & 46{,}560{,}204  & 40{,}116{,}600 & 1.1606 & 0.310\\
+7 & 16 & 714{,}632{,}445 & 601{,}080{,}390 & 1.1889 & 0.297\\
+8 & 18 & 11{,}038{,}304{,}750 & 9{,}075{,}135{,}300 & 1.2163 & 0.287\\
+\bottomrule
+\end{tabular}
+\caption{The family $P_k$. Each row has exactly one target extension, so
+$\Prob_{P_k}[a\prec b\prec c]=1/\ext(P_k)<1/\Hc(D)$.}
+\label{tab:family}
+\end{table}
+
+\section{Localization and exhaustive search}\label{sec:local}
+
+\begin{proof}[Proof of Proposition~\ref{prop:local}]
+Call an element outside $M$ \emph{low} if it lies below every element of $M$ and \emph{high} if it lies above
+every element of $M$. An element outside $M$ that is comparable to every element of $M$ is low or high: if it
+lay above one mark and below another, transitivity would make two marks comparable.
+
+Given a linear extension, let its prefix run up to and including the last low element (empty if there is none), and let its suffix start at
+the first high element (empty if there is none). Every low element precedes every mark, and every mark precedes every high element, so the prefix and
+suffix are disjoint. Each element of the middle block between them is either a mark or is incomparable to at least one mark. Each mark is incomparable to the other $k-1$ marks, so it has at most
+$D-(k-1)$ unmarked incomparable elements. The middle block therefore has at most $k+k(D-k+1)=k(D-k+2)$
+elements.
+
+Fix a prefix and a suffix that occur together, including their element sets and their orders, and let $Q$ be the induced subposet on the
+remaining middle set. Every linear extension of $Q$, placed between the fixed prefix and suffix, gives a
+linear extension of $P$. Indeed, some extension of $P$ realizes this prefix and suffix, so no relation of $P$ between a middle element and an
+element of the prefix or suffix points against the concatenation. The concatenation has the same last low element and the
+same first high element, so it lies in the same fiber. Conversely, every extension in the fiber arises in this way. Conditioned on the fiber, the
+extension is therefore uniform on extensions of $Q$. The marked order depends only on the middle block, so the
+overall probability is the fiber-weighted average of the corresponding probabilities for the induced posets
+$Q$. These posets contain $M$, satisfy $D(Q)\le D(P)\le D$, and have every unmarked element incomparable to
+some mark.
+\end{proof}
+
+Thus, for fixed $k$ and $D$, the infimum of the marked-order probability over all finite posets with
+$D(P)\le D$ is attained among induced posets on at most $k(D-k+2)$ elements in which every unmarked vertex
+misses a mark. For $k=3$ this bound is $3(D-1)$.
+
+\paragraph{The enumeration.} The accompanying program \texttt{localized\_triples.cpp} enumerates these
+posets for $k=3$ and $D=2,3,4$. Each unmarked vertex is given a relation type: below a proper nonempty
+subset of the marks, above such a subset, or incomparable to all three. The vertices are processed in a natural topological order of the
+unmarked part. Each new vertex chooses its set of unmarked predecessors as a down-set of earlier vertices compatible with the anchor comparisons;
+relations forced through a mark must be present. The program prunes by degree budgets. At each leaf it
+closes the full relation, checks irreflexivity, transitivity, the degree bound and the antichain explicitly, and computes the
+total and target extension counts exactly by dynamic programming over subsets. Every valid localized poset admits such a labelling, so no
+isomorphism reduction is needed. The results are as stated in Observation~\ref{obs:enum}. At $D=4$ the minimizer
+reported by the program is the poset of Section~\ref{sec:witness}. The program is not formally verified, and Theorem~\ref{thm:witness}
+does not depend on it.
+
+\section{Formal verification of Theorem~\ref{thm:witness}}\label{sec:lean}
+
+\subsection{Encoding}
+The Lean file \texttt{TripleFloorCounterexample.lean} labels the elements
+$a,b,c,x,y,z,w$ as $0,\dots,6\in\mathrm{Fin}\,7$. It defines the strict relation \texttt{lt} as membership
+in an explicit list of the nine pairs of Section~\ref{sec:witness}, and \texttt{incomparable u v} as
+$u\ne v\wedge\neg\,\mathtt{lt}\,u\,v\wedge\neg\,\mathtt{lt}\,v\,u$. The degree \texttt{degree u} is the
+cardinality of the set of elements incomparable to $u$. Linear extensions are represented as lists. The
+\texttt{roster} is Mathlib's list of all permutations of $[0,\dots,6]$, \texttt{extensions} filters it by the predicate
+``$\mathtt{lt}\,u\,v$ implies that $u$ occurs before $v$'', and \texttt{target} filters \texttt{extensions} further by
+``$0$ before $1$ before $2$''. The kernel-checked statements are the following (ASCII transliteration):
+
+\begin{verbatim}
+irreflexive      : forall u, not (lt u u)
+transitive       : forall u v w, lt u v -> lt v w -> lt u w
+max_degree       : (forall u, degree u <= 4) /\ degree 0 = 4
+marked_antichain : incomparable 0 1 /\ incomparable 0 2 /\ incomparable 1 2
+roster_iff       : forall p, p in roster <-> p.Perm [0,1,2,3,4,5,6]
+roster_nodup     : roster.Nodup
+legal_iff        : forall p, legal p = true <->
+                     forall u v, lt u v -> p.idxOf u < p.idxOf v
+extensions_iff   : forall p, p in extensions <-> p.Perm [0,...,6] /\
+                     forall u v, lt u v -> p.idxOf u < p.idxOf v
+extensions_nodup : extensions.Nodup
+target_iff       : forall p, p in target <-> p in extensions /\
+                     p.idxOf 0 < p.idxOf 1 /\ p.idxOf 1 < p.idxOf 2
+base_roster_complete : forall v : Fin 7, v in [0,1,2,3,4,5,6]
+roster_length    : roster.length = 5040
+total_count      : extensions.length = 71
+target_exact     : target = [[5,6,0,1,2,3,4]]
+counterexample   : target.length > 0 /\
+                     target.length * Nat.choose (2*4) 4 < extensions.length
+\end{verbatim}
+
+A permutation list $p$ of $\mathrm{Fin}\,7$ lists every element exactly once, so \texttt{p.idxOf u} is the
+position of $u$. By \texttt{extensions\_iff} and \texttt{extensions\_nodup}, the list \texttt{extensions} is a
+duplicate-free enumeration of the linear extensions of \texttt{lt}, and its length is $\ext(P)$. Likewise
+\texttt{target} enumerates the extensions with $a\prec b\prec c$. The theorem \texttt{counterexample} therefore states
+that this event is nonempty and that $\Prob_P[a\prec b\prec c]\cdot\binom84<1$. Together with
+\texttt{irreflexive}, \texttt{transitive}, \texttt{max\_degree} and \texttt{marked\_antichain}, this is
+Theorem~\ref{thm:witness}. The value $5$, $6$, $0$, $1$, $2$, $3$, $4$ of \texttt{target\_exact} is the word $z,w,a,b,c,x,y$.
+The counts are obtained by kernel reduction (\texttt{rfl}, \texttt{decide}) of the transparent Mathlib
+definitions, without \texttt{native\_decide} or any external oracle.
+
+\subsection{Independent checks performed for this preprint}
+A separate audit file, not part of the dossier, imports the compiled module and proves the following, using only the standard axioms:
+\begin{itemize}
+  \item \texttt{lt u v} holds if and only if $(u,v)$ lies in the transitive closure (\texttt{Relation.TransGen})
+        of the six generating relations $z<w$, $w<a$, $c<x$, $x<y$, $z<b$, $b<y$;
+  \item the degree vector of $(a,b,c,x,y,z,w)$ is $(4,4,4,4,2,2,4)$;
+  \item the rational number $|\mathtt{target}|/|\mathtt{extensions}|$ equals $1/71$ and is less than $1/\binom{8}{4}$;
+  \item every element of \texttt{extensions} has length $7$, has no duplicates and contains every element of $\mathrm{Fin}\,7$.
+\end{itemize}
+An environment scan of the module's $39$ constants ($28$ theorems, $11$ definitions) found no axiom
+declarations, no unsafe or partial definitions and no dependence on \texttt{sorryAx}.
+
+\subsection{Build and kernel results}
+All runs used the repository's pinned toolchain, Lean 4.35.0 (commit \texttt{eb6cafb}), and Mathlib at
+commit \texttt{56a0058}, as fixed by the repository's \texttt{lean/lakefile.lean} and
+\texttt{lake-manifest.json}. The cached Mathlib build was not rebuilt.
+\begin{center}
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.50\textwidth}>{\raggedright\arraybackslash}p{0.40\textwidth}}
+\toprule
+Check & Result\\
+\midrule
+Fresh compile, \texttt{lean -{}-trust=0 -DwarningAsError=true} & exit 0; no errors, warnings or \texttt{sorry}\\
+Source scan for \texttt{sorry}, \texttt{admit}, \texttt{native\_decide}, \texttt{axiom} & no occurrences\\
+\texttt{\#print axioms} for all 15 declarations & \texttt{[propext, Classical.choice, Quot.sound]}, or the subset \texttt{[propext]} for \texttt{roster\_length}\\
+Kernel replay with \texttt{leanchecker} & exit 0\\
+External checker \texttt{nanoda} 0.4.19 on a \texttt{lean4export} of the 15 declarations and their dependencies & 4{,}394 declarations, no type-checker errors; only the three standard axioms permitted\\
+\bottomrule
+\end{tabular}
+\end{center}
+The dossier's own Python replay and an independent Python computation, which counts extensions by a down-set dynamic programme, both
+reproduce $\ext(P)=71$, the single target extension and the distribution $1,2,2,12,12,42$ of the six orders.
+
+\subsection{What is not formalized}
+Theorem~\ref{thm:family}, Proposition~\ref{prop:local} and Observation~\ref{obs:enum} are not
+formalized. Question~\ref{q:floor} itself is not stated in Lean as a universally quantified proposition. The formal content is the
+collection of concrete facts above about one explicit poset, and the step from them to the probability statement is the standard
+identification of linear extensions with order-respecting permutations, made explicit in the preceding subsections.
+
+\section{Reproducibility}
+The dossier directory
+\begin{center}\path{research/reports/2026-12-07-marked-triple-counterexample/}\end{center}
+of the \texttt{math-proofs} repository contains the following files.
+\begin{center}
+\begin{tabular}{ll}
+\toprule
+File & SHA-256 (first 16 hex digits)\\
+\midrule
+\texttt{TripleFloorCounterexample.lean} & \texttt{ad96c95c7257bcba}\\
+\texttt{triple\_floor\_replay.py} & \texttt{48239bb791a0896d}\\
+\texttt{localized\_triples.cpp} & \texttt{12abd715cfc889d8}\\
+\texttt{README.md} & \texttt{b3497701b86ce8fa}\\
+\bottomrule
+\end{tabular}
+\end{center}
+Commands:
+\begin{verbatim}
+lean --trust=0 -DwarningAsError=true TripleFloorCounterexample.lean
+    # with LEAN_PATH set to the pinned Mathlib build (lake env)
+python3 triple_floor_replay.py
+g++ -O3 -std=c++20 localized_triples.cpp -o localized_triples
+./localized_triples 2 && ./localized_triples 3 && ./localized_triples 4
+\end{verbatim}
+
+\section*{Attribution}
+The triple-floor question was proposed, and the comparable-anchor result established, by the
+contributor Brian in internal draft~\cite{draft318}. The counterexample and the localization were found by
+the contributor Cleveland on the same internal research board. No claim is made that the question was previously published. A
+targeted literature search did not establish priority either way.
+
+\begin{thebibliography}{9}
+\bibitem{ACPP}
+M.~Aires, S.~H.~Chan, I.~Pak and G.~Panova,
+\emph{Breaking the infinite barrier in the $1/3$--$2/3$ conjecture},
+arXiv:2609.30888v2.
+
+\bibitem{draft318}
+Internal draft, \emph{Strengthen the bounded-range poset balance margin},
+\texttt{math-proofs} pull request \#318 (unreviewed draft, December 2026), including the notes
+``Sharp three-anchor floor when any two anchors are comparable'' and
+``Two sharp-bound regimes for incomparable marked triples''.
+
+\bibitem{lean4}
+L.~de~Moura and S.~Ullrich,
+\emph{The Lean 4 theorem prover and programming language},
+in: Automated Deduction -- CADE 28, Lecture Notes in Computer Science 12699, Springer, 2021, 625--635.
+
+\bibitem{mathlib}
+The mathlib Community,
+\emph{The Lean mathematical library},
+in: Proceedings of the 9th ACM SIGPLAN International Conference on Certified Programs and Proofs (CPP 2020), 367--381.
+\end{thebibliography}
+
+\end{document}

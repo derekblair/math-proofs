@@ -1,0 +1,4 @@
+840 exact labelled STS(9), 3360 distinct 9-triple complements, 35865 independent packets, 8 cross base KTS covers
+independent totals {'covers': 476, 'structural': 260, 'aligned': 176} live STS 14 pre-alignment STS choices 115
+by number of changed fibres [(0, {'systems': 1, 'bases': 10, 'lines': 56}), (1, {'systems': 1, 'bases': 12, 'lines': 12}), (2, {'systems': 1, 'bases': 18, 'lines': 24}), (3, {'systems': 11, 'bases': 65, 'lines': 84})]
+true triple projective shapes {}

@@ -1,0 +1,878 @@
+\documentclass[11pt]{article}
+\IfFileExists{lmodern.sty}{\usepackage[T1]{fontenc}\usepackage{lmodern}}{\renewcommand{\labelitemi}{\ensuremath{\bullet}}}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\IfFileExists{booktabs.sty}{\usepackage{booktabs}}{%
+  \newcommand{\toprule}{\noalign{\vskip 2pt\hrule height 0.8pt\vskip 3pt}}%
+  \newcommand{\midrule}{\noalign{\vskip 2pt\hrule height 0.45pt\vskip 3pt}}%
+  \newcommand{\bottomrule}{\noalign{\vskip 2pt\hrule height 0.8pt\vskip 2pt}}%
+}
+\usepackage{array}
+\usepackage[hyphens]{url}
+\urlstyle{tt}
+\IfFileExists{etoolbox.sty}{%
+  \usepackage[hidelinks]{hyperref}%
+  \hypersetup{pdftitle={Strict Balance Inside Designated Antichains}}%
+}{%
+  \ifdefined\pdfinfo
+    \pdfinfo{/Title (Strict Balance Inside Designated Antichains)}%
+  \fi
+}
+\setlength{\emergencystretch}{5em}
+\tolerance=1000
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\makeatletter
+\def\lean@dots#1.#2\lean@end{%
+  #1%
+  \ifx\relax#2\relax\else.\allowbreak\lean@dots#2\lean@end\fi
+}
+\DeclareRobustCommand{\lean}[1]{%
+  \ifmmode\text{\normalfont\ttfamily\def\_{\textunderscore\allowbreak}\lean@dots#1.\lean@end}%
+  \else\begingroup\normalfont\ttfamily\def\_{\textunderscore\allowbreak}\lean@dots#1.\lean@end\endgroup\fi
+}
+\makeatother
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prob}{\mathbb{P}}
+
+\title{Strict Balance Inside Designated Antichains}
+\author{}
+\date{Draft, 13 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Choose a linear extension uniformly from a finite poset and fix an antichain
+$T$. We seek two labels in $T$ whose two possible orders both have probability
+strictly greater than $1/3$. Suppose every outsider comparable with some label
+is incomparable with at most one. We prove that four labels suffice and give
+a sharp three-label obstruction. In a poset of size $n$, both probabilities
+are at least $1/3+10/(3(n+4)^2)$. Neutral outsiders may have arbitrary
+relations. Four labels also suffice when distinct nonempty omission sets are
+disjoint on each side, without a size cap on the sets.
+
+For two omissions on each side, ten labels suffice in general and six suffice
+when there are at most four nonempty omission types. The proofs combine
+weighted comparisons with inequalities for gaps in order polytopes. A
+one-sided three-label analysis gives a sharp limiting pin probability of
+$1/9$ and several sufficient conditions for six labels. We give Lean proofs
+of these results and distinguish actual posets from abstract mixtures of
+perimeter orders. The unrestricted $1/3$--$2/3$ conjecture remains open here.
+\end{abstract}
+
+\section{Introduction, definitions, and verification scope}\label{sec:intro}
+
+The $1/3$--$2/3$ conjecture of Kislitsyn, Fredman, and Linial asks whether every
+finite poset $P$ that is not a chain contains a pair of elements $x,y \in P$
+satisfying $1/3 \le \Prob[x \prec y] \le 2/3$ under a uniformly random linear
+extension of $P$ (see~\cite{KS84,BFT95,ACPP26}). We study a local question. Given a prescribed antichain
+$T \subseteq P$ whose distinguishing outsiders omit only a bounded or
+structured set of labels in $T$, when must $T$ itself contain a \emph{strictly balanced} pair $x \neq y \in T$,
+meaning $\Prob[x \prec y] > 1/3$ and $\Prob[y \prec x] > 1/3$?
+
+Let $(\alpha, \le)$ be a finite partial order (\texttt{[PartialOrder }\(\alpha\)\texttt{] [Fintype }\(\alpha\)\texttt{]})
+and write $\mathrm{LinExt}(\alpha)$ for the finite nonempty set of its linear
+extensions, equipped with the uniform probability measure $\Prob$
+(\lean{PosetSharedMiddle.prob}). We use the following notation for
+$T\subseteq\alpha$. Lean names without a prefix belong to the namespace
+\texttt{DesignatedAntichainBalance}.
+\begin{itemize}
+\item $T$ is a \emph{designated antichain}
+  (\lean{IsDesignatedAntichain}) if every distinct
+  pair $x \neq y \in T$ is incomparable.
+\item For an antichain $T$, the outsiders split into
+  \emph{lower distinguishers}
+  $D(T) = \{x \notin T : \exists t \in T,\, x < t\}$
+  (\lean{lowerDist}),
+  the \emph{upper distinguishers}
+  $U(T) = \{x \notin T : \exists t \in T,\, t < x\}$
+  (\lean{upperDist}), and
+  the \emph{neutral outsiders}
+  $N(T) = \{x \notin T : \forall t \in T,\, x \parallel t\}$
+  (\lean{neutral}).
+\item The \emph{omission set} of $x \in \alpha$ in $T$ is
+  $S_T(x) = \{t \in T : x \parallel t\}$
+  (\lean{omissionSet}).
+\item $T$ has \emph{side caps} $(\ell, r)$
+  (\lean{HasSideCaps}) if
+  $|S_T(d)| \le \ell$ for all $d \in D(T)$ and $|S_T(u)| \le r$ for all
+  $u \in U(T)$.
+\item $T$ has \emph{disjoint omissions}
+  (\lean{HasDisjointOmissions}) if distinct
+  omission sets on $D(T)$ are pairwise disjoint, and distinct omission sets
+  on $U(T)$ are pairwise disjoint (with no size cap and arbitrary $N(T)$).
+\item For $x, y \in \alpha$, the \emph{signed bias} is
+  $\Delta(x,y) = \Prob[x \prec y] - \Prob[y \prec x]$
+  (\lean{signedBias}).
+  The antichain $T$ satisfies \emph{balance margin} $m \in \R$
+  (\lean{HasBalanceMargin}) if there exist distinct
+  $x, y \in T$ with $\Prob[x \prec y] \ge m$ and $\Prob[y \prec x] \ge m$,
+  and \emph{strict balance}
+  (\lean{HasStrictBalance}) if there exist distinct
+  $x, y \in T$ with $\Prob[x \prec y] > 1/3$ and $\Prob[y \prec x] > 1/3$.
+\end{itemize}
+
+The 72 files of the original research dossier include 21 standalone Lean
+files checking finite certificates and algebra. The proofs below use the
+repository's finite-poset definitions throughout, including the transfer
+from uniform linear extensions to marked gaps. The general cap-$(2,2)$
+threshold is bounded here between six and ten. We do not settle the
+unrestricted cases with six through nine labels or the general split into
+two triples. None of our conclusions uses an external enumeration.
+
+\section{Majority-tournament reduction, perimeter bounds, and endpoint tilts}\label{sec:perimeter}
+
+\subsection{Twin fairness, baseline event, and majority-tournament reduction}
+
+If two distinct elements $a, b \in T$ have identical comparabilities with all
+outsiders $x \notin T$, swapping $a$ and $b$ is an order automorphism of $P$,
+giving $\Prob[a \prec b] = 1/2$
+(\lean{twin\_prob\_before\_eq\_half}).
+More generally, call an event $E \subseteq \mathrm{LinExt}(\alpha)$
+\emph{unbiased on $T$} (\lean{UnbiasedOn}) if
+$|\{L : E(L) \wedge L.\mathrm{Before}(x,y)\}| = |\{L : E(L) \wedge L.\mathrm{Before}(y,x)\}|$
+for all $x \neq y \in T$.
+
+\begin{theorem}[Majority-tournament reduction]
+\label{thm:maj}
+Let $T \subseteq \alpha$ be a finite set and $E$ an event unbiased on $T$.
+If $\theta \in \R$ satisfies $1 - \Prob(E) \le 3\theta$, then either
+\lean{HasBalanceMargin}\ $T\ ((1-\theta)/2)$ holds,
+or there exists a bijection $\sigma : \mathrm{Fin}(|T|) \simeq T$ such that
+$\Delta(\sigma(i), \sigma(j)) > \theta$ for all $i < j$.
+\end{theorem}
+
+The canonical unbiased event for a designated antichain $T$ is the
+\emph{baseline event} (\lean{IsBaseline}) defined by
+\[
+\mathrm{IsBaseline}(T, L) \iff
+  (\forall d \in D(T),\, \forall t \in T,\, d \prec_L t) \;\wedge\;
+  (\forall u \in U(T),\, \forall t \in T,\, t \prec_L u).
+\]
+On $\mathrm{IsBaseline}(T)$, swapping two labels gives an involution
+between their two possible orientations (\lean{unbiasedOn\_baseline}). The baseline
+probability $\beta(T) = \Prob(\mathrm{IsBaseline}(T))$ is strictly positive with
+the unconditional binomial lower bound
+$\beta(T) \ge \bigl(\binom{|P|}{|T|}\binom{|P|-|T|}{\lfloor(|P|-|T|)/2\rfloor}\bigr)^{-1}$
+(\lean{baseline\_prob\_ge\_choose}), and under side
+caps $(\ell, r)$ with $\ell + r < |T|$ satisfies the polynomial lower bound
+$\beta(T) \ge |P|^{-(\ell+r)}$
+(\lean{baseline\_prob\_ge\_pow}).
+
+\subsection{Weighted perimeter, sparse perimeter, and explicit cap thresholds}
+
+With side caps $(\ell,r)$ and $\ell+r<|T|$, in each extension $L$ at most $\ell$ labels of $T$ can precede some
+lower distinguisher and at most $r$ labels of $T$ can follow some upper
+distinguisher. The interior labels between them remain exchangeable. Averaging
+nonnegative weights $w_{ij}$ over pairs $i < j$ in the canonical majority order
+reduces strict balance to a finite worst-case perimeter sign check
+using \lean{sortedPerimSign}. To compute this sign, place the front set
+$F$ first and the rear set $R$ last, both in increasing order. For $i<j$
+use $+1$ if $i$ precedes $j$, $-1$ for the reverse, and zero whenever
+both labels are in the middle.
+
+\begin{theorem}[Perimeter and cap thresholds]
+\label{thm:perimeter}
+Let $T \subseteq \alpha$ be a designated antichain in a finite poset $\alpha$
+with $n = |\alpha|$ and side caps $(\ell, r)$.
+\begin{enumerate}
+\item \emph{Weighted perimeter}\quad If $\ell + r < |T|$ and nonnegative pair weights
+  $w_{ij}$ with $\sum_{i<j} w_{ij} > 0$ satisfy
+  $\sum_{i<j} w_{ij}\,\mathrm{sortedPerimSign}(F,R,i,j) \le \frac{1}{3}\sum_{i<j} w_{ij}$
+  for all disjoint $F, R \subseteq \mathrm{Fin}(|T|)$ with $|F|=\ell$, $|R|=r$,
+  then $T$ satisfies \lean{HasBalanceMargin}\ $T\ (1/3 + \beta(T)/6)$.
+\item \emph{Sparse perimeter}\quad If $|T| \ge \max(2, 3(\ell+r)+1)$, then
+  \lean{HasBalanceMargin}\ $T\ (1/3 + 1/(6 n^{\ell+r}))$.
+\item \emph{One-sided caps}\quad If $k \ge 1$, $|T| \ge 2k+1$, and $T$ has side caps
+  $(k, 0)$ or $(0, k)$, then
+  \lean{HasBalanceMargin}\ $T\ (1/3 + 1/(6 n^k))$. In particular, for cap $(1,0)$
+  and $|T| \ge 3$, \lean{HasBalanceMargin}\ $T\ (1/3 + 1/(6 n))$.
+\item \emph{Asymmetric cap $(2,1)$ and $(1,2)$}\quad If $|T| \ge 7$ and $T$ has side
+  caps $(2,1)$ or $(1,2)$, then
+  \lean{HasBalanceMargin}\ $T\ (1/3 + 1/(6 n^3))$.
+\item \emph{Symmetric cap $(2,2)$}\quad If $|T| \ge 10$ and $T$ has side caps $(2,2)$,
+  then \lean{HasBalanceMargin}\ $T\ (1/3 + 1/(6 n^4))$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}[Proof outline]
+For a directed triangle, the sum of the three signed comparisons is at most
+one in any word and averages to zero on the baseline. Theorem~\ref{thm:maj}
+therefore lets us work in canonical order with threshold $(1-\beta(T))/3$.
+Retain the first $\ell$ and last $r$ labels, padding the actual excursions if
+necessary. Swapping two interior labels preserves the extension and the
+nonbaseline condition. The interior comparisons cancel. Sorting each
+perimeter block can only increase the weighted sum. Its upper bound on the
+nonbaseline part and zero expectation on the baseline contradict strict
+excess over the threshold on every pair of positive weight.
+
+Adjacent pairs with unit weights give the sparse bound. In the one-sided
+case restrict to $2k+1$ labels. Give one unit to each comparison from the
+first $2k-2$ indices to the antepenultimate index and weights $k,2$ to the
+last two consecutive comparisons. The score is at most $k$ out of $3k$.
+For seven and ten labels the finite certificates bound the score by $7$
+out of $21$ and $10$ out of $31$, respectively. Restricting the designated
+set leaves the ambient extension law unchanged.
+\end{proof}
+
+\subsection{Sharpness for the abstract perimeter law}
+In this relaxation one prescribes ordered endpoints and takes the remaining
+labels in uniformly random order. For $i<j$ and a sorted front $F$ with no
+rear block, the signed comparison is $1$ if $i\in F$, $-1$ if $i\notin F$
+and $j\in F$, and zero otherwise.
+
+\begin{proposition}[One-sided extremum]
+For $k\ge1$ and $2k$ labels, among finite mixtures of sorted fronts of size
+$k$ the largest possible minimum forward bias equals $k/(3k-2)$.
+The extremizing mixture still has every forward bias above $1/3$ after
+adding a positive uniform component.
+\end{proposition}
+\begin{proof}
+Split the labels in order into two blocks of size $k$. Give the first block
+weight $2k-2$ as a front. For each low label give weight one to the front
+consisting of that label and all high labels except the last. The total is
+$3k-2$. Low pairs have signed sum $2k-2$ and high pairs have sum $k$.
+A low--high pair has sum at least $(2k-2)+(2-k)=k$. For $k=1$ only a
+low--high pair occurs. Adding one unit of uniform mass thus leaves all
+biases at least $k/(3k-1)>1/3$
+(\lean{relaxed\_front\_witness}).
+
+For the reverse inequality let $b,c$ be the final two labels. Score every
+comparison $i<b$ against $b$ with weight one and the comparison $b<c$
+with weight $k$. If $b$ lies in the front, at most $k-1$ of its $2k-2$
+predecessors do, so the incoming sum is nonpositive. Otherwise the incoming
+sum is at most $k$ and the last comparison contributes at most zero. The
+score is at most $k$ in every case. Summing over the mixture proves the
+upper bound (\lean{relaxed\_front\_upper}).
+\end{proof}
+
+For cap $(2,2)$ the nine-label integer mixture
+\lean{relaxedNineMixture} has weight $116$ and
+minimum forward signed sum $42$. After mixing with $5\%$ uniform
+mass, $(19/20)(42/116)>1/3$
+(\lean{relaxed\_nine\_obstruction}).
+These obstructions concern the relaxation. Section~\ref{sec:ninehammock}
+explains the additional constraints on genuine endpoint laws.
+
+\subsection{Two-block twin endpoint tilts}
+
+In \texttt{EndpointTilt.lean}, an internal-twin antichain $A \subseteq \alpha$
+(\lean{IsInternalTwins}) is equipped with a strictly
+positive weight function $w : \mathrm{LinExt}(\alpha) \to \R_{>0}$ depending only
+on the first $p$ and last $q$ positions of the linear extension. The same two strict inequalities, now for the weighted law, hold in
+each of the following cases (\lean{HasWeightedStrictBalance}).
+\begin{itemize}
+\item $p + q \ge 1$ and $|A| \ge 3(p+q)+1$ (\lean{endpoint\_tilt\_pq\_twins}).
+\item $(p,q) = (1,0)$ and $|A| \ge 3$ (\lean{endpoint\_tilt\_three\_one\_sided}).
+\item $(p,q) = (1,1)$ and $|A| \ge 5$ (\lean{endpoint\_tilt\_five\_twins}).
+\end{itemize}
+The five-label threshold for a two-endpoint tilt is sharp. On four
+incomparable labels numbered $0$ through $3$, give every word weight one.
+Add $48$ for endpoints $(0,3)$ and $24$ for $(0,2)$ or $(1,3)$. The
+total weight is $216$. In lexicographic order of forward pairs the
+weighted counts are $156,180,204,156,180,156$. Every one exceeds $144$,
+so no pair is strictly balanced.
+The proof of \lean{abstract\_four\_twin\_tilt\_obstruction} checks that
+all $24$ permutations occur exactly once and evaluates the weights on them.
+This example concerns an abstract tilt.
+
+\section{General lower construction and kernel-checked small witnesses}\label{sec:witnesses}
+
+On the lower-bound side, \texttt{Witnesses.lean} establishes both a general
+asymptotic construction for arbitrary side caps $(p,r)$ and seven concrete
+finite posets verified inside the Lean kernel via an exact bitmask dynamic
+program over binary tries (\lean{BitTrie},
+\lean{checkDPMap\_sound},
+\lean{checkAllPairsImbalanced\_sound},
+\lean{checkAntiAndCaps\_sound},
+\lean{checkDisjointOmissions\_sound}).
+
+\begin{theorem}[General actual cap-$(p,r)$ lower construction]
+\label{thm:lower_pr}
+For all $p, r \in \N$ with $p + r \ge 1$, there exists a finite poset $\alpha$
+and a designated antichain $T \subseteq \alpha$ of size $|T| = p + r + 1$
+satisfying \lean{HasSideCaps}\ $T\ p\ r$ and $\neg \lean{HasStrictBalance}\ T$.
+\end{theorem}
+
+The construction builds nested geometric-tail chains of lengths determined by
+\lean{geomTail} on the lower and upper sides, forcing
+the unique target ordering of $T$ to carry probability strictly above $2/3$.
+For concrete small posets, Table~\ref{tab:witnesses} summarizes all seven
+kernel-checked witnesses proved in \texttt{Witnesses.lean}.
+
+\begin{table}[t]
+\centering
+\footnotesize
+\caption{Finite posets with no strictly balanced pair in $T$. The first
+witness also has disjoint omissions. The caps are upper bounds.}
+\label{tab:witnesses}
+\smallskip
+\begin{tabular}{@{}lrrcr@{}}
+\toprule
+Lean theorem & $|\alpha|$ & $|T|$ & Caps & $|\mathrm{LinExt}(\alpha)|$ \\
+\midrule
+\lean{witness\_n7\_k0} & 7 & 3 & $(1,1)$ & 18 \\
+\lean{witness\_n11\_k1} & 11 & 4 & $(2,1)$ & 154 \\
+\lean{witness\_n14\_pairOnly} & 14 & 4 & $(2,1)$ & 6{,}192 \\
+\lean{witness\_n15\_k2} & 15 & 5 & $(2,2)$ & 1{,}374 \\
+\lean{witness\_n16\_five} & 16 & 5 & $(2,2)$ & 1{,}605{,}888 \\
+\lean{witness\_n17\_uniform} & 17 & 4 & $(2,2)$ & 54{,}230 \\
+\lean{witness\_n21\_uniform} & 21 & 5 & $(2,2)$ & 2{,}159{,}808 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Marked gaps in order polytopes}\label{sec:markedgap}
+
+To move beyond exchangeable-perimeter relaxations to actual finite posets,
+\texttt{MarkedGapPolytope.lean} and \texttt{MarkedGap.lean} formalize the
+continuous order-polytope marked-gap framework. Given a finite poset $Q$, its
+order polytope $\mathcal{O}(Q) \subseteq [0,1]^Q$ has Lebesgue volume
+$|\mathrm{LinExt}(Q)| / |Q|!$
+(\lean{volume\_orderPolytope}, cf.~\cite{Sta86}).
+For a distinguished element $m_0 \in Q$ and a lower constraint subset
+$E \subseteq \{d \in Q : d < m_0\}$, define the \emph{marked gap}
+$G_E(x) = x(m_0) - \max_{d \in E} x(d)$
+(with the empty maximum taken as $0$, so larger $E$ yields a smaller gap and
+$G_{E_1 \cup E_2} = \min(G_{E_1}, G_{E_2})$), its survival function
+$S_E(t) = \Prob_{\mathcal{O}(Q)}[G_E \ge t]$, and its uniform order-polytope
+expectation $\E[f] = \lean{polyExpect}(f)$.
+
+\begin{theorem}[Marked-gap polytope identities, log-concavity, and FKG]
+\label{thm:polytope}
+Let $Q$ be a finite poset and $m_0 \in Q$.
+\begin{enumerate}
+\item \emph{One-slot insertion}\quad For $E \subseteq \{d < m_0\}$, adjoining a new
+  element below $m_0$ and above all $d \in E$
+  (\lean{AddSlot1}) multiplies $|\mathrm{LinExt}(Q)|$
+  by $(|Q|+1)\,\E[G_E]$.
+\item \emph{Two-slot ordered insertion}\quad For $E_1 \subseteq E_2 \subseteq \{d < m_0\}$,
+  adjoining two ordered slots $s_1 < s_2 < m_0$ enforcing $E_1 < s_1$ and
+  $E_2 < s_2$ respectively (\lean{AddSlot2})
+  multiplies $|\mathrm{LinExt}(Q)|$ by
+  $(|Q|+2)(|Q|+1)\,\E[G_{E_1} G_{E_2} - G_{E_2}^2/2]$.
+\item \emph{Pr\'ekopa log-concavity}\quad For every $E \subseteq Q$, the survival
+  function $t \mapsto S_E(t)$ is log-concave on $\R$, with
+  $S_E(t_1)^{1-\theta} S_E(t_2)^{\theta} \le S_E((1-\theta)t_1 + \theta t_2)$
+  for all $\theta \in (0,1)$ (proved via the Brunn--Minkowski / Pr\'ekopa--Leindler
+  infrastructure of \textup{\texttt{PosetSharedMiddle.ACPP}}~\cite{Pre73}).
+\item \emph{FKG / Holley positive association}\quad For any family
+  $E_1, \dots, E_k \subseteq \{d < m_0\}$ and thresholds $t_1, \dots, t_k \in \R$,
+  $\prod_{i=1}^k S_{E_i}(t_i) \le \Prob_{\mathcal{O}(Q)}[\forall i,\, G_{E_i} \ge t_i]$,
+  and consequently $\E[G_{E_1}]\,\E[G_{E_2}] \le \E[G_{E_1} G_{E_2}]$~\cite{FKG71,Hol74}.
+\end{enumerate}
+\end{theorem}
+
+Combining Theorem~\ref{thm:polytope}(3)--(4) with exponential-matching integration
+gives the following moment inequalities.
+
+\begin{theorem}[Marked-gap moment inequalities]
+\label{thm:moments}
+Let $Q$ be a finite poset, $m_0 \in Q$, and $E, E_1, \dots, E_k, B_E \subseteq \{d \in Q : d < m_0\}$
+with $k \ge 1$. Write $G_U = G_U(x)$ and $U^* = \bigcup_{i=1}^k E_i$. We have the following bounds.
+\begin{enumerate}
+\item \emph{All-moment harmonic bound}\quad For every real $r > 0$,
+  \[
+  \left(\sum_{i=1}^k \E[G_{E_i}^r]^{-1/r}\right)^{-1}
+    \le \E[G_{U^*}^r]^{1/r}.
+  \]
+  In particular, $r = 1$ gives the rank-$1$ product competition
+  $(\E[G_{E_1}] - \E[G_{E_1 \cup E_2}])(\E[G_{E_2}] - \E[G_{E_1 \cup E_2}]) \le \E[G_{E_1 \cup E_2}]^2$,
+  and $r = 2$ gives the rank-$2$ harmonic inequality
+  $(\sum_{i=1}^k \E[G_{E_i}^2]^{-1/2})^{-1} \le \E[G_{U^*}^2]^{1/2}$
+  and its two-set product form
+  $(\sqrt{Q_1}-\sqrt{Q_{12}})(\sqrt{Q_2}-\sqrt{Q_{12}}) \le Q_{12}$
+  with $Q_U = \E[G_U^2]/2$.
+\item \emph{IFR second-moment and quadratic envelope}\quad
+  $\E[G_E^2] \le 2\,\E[G_E]^2$, and for any $E_1, E_2$,
+  $(\E[G_{E_1}^2]/2)(\E[G_{E_2}^2]/2) \le \E[G_{E_1} G_{E_2}]^2$.
+\item \emph{Reverse-moment inequality}\quad With $H_{12} = G_{E_1 \cup E_2}$,
+  $W_{ij} = \E[G_{E_i} H_{12} - H_{12}^2/2]$, and $C = \E[G_{B_E}^2]/2$,
+  \[
+  W_{12}^2 \cdot C \le 4\,\E[G_{E_1} G_{B_E}]^2 \cdot W_{21}.
+  \]
+\end{enumerate}
+\end{theorem}
+
+\section{Four labels and omission graphs}\label{sec:four}
+
+\subsection{Single omissions and independent sets}
+
+Applying \lean{card\_linExt\_addSlot1} rotation and
+\lean{marked\_gap\_rank1\_product} to a four-element designated antichain with
+cap $(1,1)$ and arbitrary neutral outsiders eliminates every canonical majority
+profile exceeding the bias threshold in \texttt{FourCapOne.lean}.
+
+\begin{theorem}[Four-label cap-$(1,1)$ balance]
+\label{thm:fourcapone}
+Every designated antichain $T$ with $|T| \ge 4$ and \lean{HasSideCaps}\ $T\ 1\ 1$
+in an arbitrary finite poset $\alpha$ satisfies
+\[
+\lean{HasBalanceMargin}\ T\
+  \left(\frac{1}{3} + \frac{10}{3(|\alpha| + 4)^2}\right),
+\]
+and in particular \lean{HasStrictBalance}\ $T$.
+\end{theorem}
+
+\begin{proof}[Proof outline]
+Restrict to four labels and replace their positions by ordered slots. Only
+the first and last slots can cross distinguishing outsiders. With first label
+$i$ and last label $j$, each of the two interior orders therefore has weight
+\[
+ W_{ij}=C+L_i+R_j+K_{ij}.
+\]
+Here $C>0$ counts extensions of the template without crossings, $L_i$ and
+$R_j$ count one-sided excursions, and $K_{ij}$ counts simultaneous excursions.
+One can impose the same slot constraints even for $i=j$. These auxiliary
+diagonal cells enter the inequalities but never the actual pair counts.
+
+Fix a right treatment $j$. For disjoint groups $I,J$ of first labels, the
+rank-one inequality of Theorem~\ref{thm:moments} gives
+\[
+ \left(\sum_{i\in I}(L_i+K_{ij})\right)
+ \left(\sum_{i\in J}(L_i+K_{ij})\right)\le (C+R_j)^2.
+\]
+Indeed, relaxing all exemptions in a group admits the disjoint union of its
+individual excursions. Reversing the order gives the analogous row bounds.
+Each inequality $AB\le D^2$ implies $qA\le pD$ or $pB\le qD$ for positive
+$p,q$. The twelve leaves of the resulting certificate
+(\lean{noFourNearCanonicalMajorities}) exclude
+all six canonical biases being greater than
+$\theta=1/3-10C/(3Z)$, where $Z$ counts all extensions of the ambient poset.
+
+The baseline probability is $24C/Z$, so Theorem~\ref{thm:maj} gives margin
+$(1-\theta)/2=1/3+5C/(3Z)$. Rotating the two excursions back to the baseline
+and recording their lengths gives $Z\le (n+4)^2 C/2$, proving the claim.
+The seven-element example of Table~\ref{tab:witnesses} shows why three
+labels cannot suffice.
+\end{proof}
+
+Defining the \emph{omission graph} $G_{\mathrm{om}}(T)$ on $T$
+(\lean{omissionGraph}) by joining distinct $x,y \in T$
+whenever some lower or upper distinguisher omits both $x$ and $y$, any
+$4$-element independent set $S \subseteq T$ induces cap $(1,1)$ on $S$ (with
+$T \setminus S$ absorbed into neutral outsiders). \texttt{OmissionRamsey.lean}
+formalizes the Ramsey numbers $R(3,3) \le 6$
+(\lean{ramsey\_R33\_six}) and $R(3,4) \le 9$
+(\lean{ramsey\_R34\_nine}) together with bipartite
+coloring of the union of two matchings. These yield the following corollary.
+
+\begin{corollary}[Omission-graph transfer]
+\label{cor:ramsey}
+Let $T$ be a designated antichain in $\alpha$. The margin
+$1/3 + 10/(3(|\alpha|+4)^2)$ holds if $G_{\mathrm{om}}(T)$ has an independent
+set of size four. In particular, this follows when the graph is triangle-free
+on at least nine labels, or bipartite on at least seven. The latter condition
+includes the case of seven or more labels in which the pairs jointly omitted
+by lower distinguishers form a matching and the same holds on the upper side.
+\end{corollary}
+
+\subsection{Disjoint omissions and overlaps}
+
+When distinct omission sets on each side are pairwise disjoint
+(\lean{HasDisjointOmissions}), \texttt{FourDisjointCert.lean} and
+\texttt{FourDisjoint.lean} prove that four labels already suffice with no size
+cap and arbitrary neutral outsiders. The proof reduces to $10 \times 10$
+side-matching profiles, connects actual linear-extension cell masses to the
+marked-gap cuts, and discharges every profile via a kernel-checked
+branch-and-bound Farkas certificate
+(\lean{FourDisjointCert.dualList\_ok},
+\lean{FourDisjointCert.branchList\_ok},
+\lean{FourDisjointCert.fourDisjoint\_profile\_sound}).
+
+\begin{theorem}[Sharp four-disjoint-omissions and overlap-budget balance]
+\label{thm:fourdisjoint}
+Let $T$ be a designated antichain in a finite poset $\alpha$ with $n = |\alpha|$,
+and set $m_{\mathrm{disj}}(n) = \frac{1}{3} + \bigl(18 \binom{n}{4}\binom{n-4}{\lfloor (n-4)/2 \rfloor}\bigr)^{-1}$.
+\begin{enumerate}
+\item If $|T| \ge 4$ and \lean{HasDisjointOmissions}\ $T$, then
+  \lean{HasBalanceMargin}\ $T\ m_{\mathrm{disj}}(n)$ (hence \lean{HasStrictBalance}\ $T$).
+  This threshold is sharp by \lean{witness\_n7\_k0} ($|T|=3$).
+\item Under \lean{HasSideCaps}\ $T\ 2\ 2$, let
+  $G_{\mathrm{flag}}(T) = \lean{flaggedGraph}\ T$
+  be the graph on $T$ whose edges are size-$2$ omission types intersecting
+  another distinct nonempty omission type on the same side. Then
+  \lean{HasBalanceMargin}\ $T\ m_{\mathrm{disj}}(n)$ holds if
+  $G_{\mathrm{flag}}(T)$ contains an independent set of size four. It
+  suffices to have a vertex cover $K\subseteq T$ with $|K|+4\le |T|$.
+  This includes $|E(G_{\mathrm{flag}}(T))|+4\le |T|$.
+\end{enumerate}
+\end{theorem}
+
+The number of flagged edges can differ from the number of conflicts.
+Count an unordered pair of distinct intersecting omission types once on
+each side where it occurs. Write $q$ for the sum of the two counts
+(\lean{typeConflictCount}).
+
+\begin{corollary}[Conflict budgets and four types]
+Under cap $(2,2)$ the margin $m_{\mathrm{disj}}(n)$ holds if $|T|\ge q+4$.
+The thresholds for $q\le 0,1,2$ are respectively $4,5,6$, all sharp.
+The same margin holds if $|T|\ge6$ and there are at most four distinct
+nonempty omission types across both sides combined.
+\end{corollary}
+\begin{proof}
+Select a common label from each conflict. This covers all flags, so the
+preceding theorem applies (\lean{type\_conflict\_balance}).
+For $q=0,1,2$ the respective examples of sizes $7,11,15$ have $q+3$
+designated labels and fail strict balance. Lean verifies the conflict counts
+on those same orders in \lean{type\_conflict\_sharp}.
+
+For the four-type assertion call a type active if it meets another type.
+It suffices to hit all active types with two labels. If any are active,
+choose two intersecting types $A,B$ and a common label. One more label
+suffices unless there are two remaining active types $C,D$ that are disjoint.
+Each then has a neighbour in $\{A,B\}$. For distinct chosen neighbours, take
+one label from each corresponding intersection. For the same neighbour,
+take all its labels. It has size at most two and meets each of the four
+types. This proves \lean{six\_four\_types\_balance}
+without a bound on the ambient order.
+\end{proof}
+
+\section{Marked-nine non-realizability and regular hammocks}\label{sec:ninehammock}
+
+\subsection{Second-slot competition and non-realizability of $M_9$ and $S_9$}
+
+For cap-$(2,2)$ antichains with $|T| \ge 5$, write
+$\mathrm{endProb}(T,i,j,k,l)$ for the probability that a random linear extension
+opens on $T$ with $(i,j)$ and closes with $(k,l)$ ($k$ penultimate, $l$ last). Using
+\lean{card\_linExt\_addSlot2} and the two-slot competition inequality
+\lean{marked\_gap\_addSlot2\_competition},
+\texttt{MarkedNine.lean} establishes the following necessary conditions.
+Here $C$ and $B_i$ are the baseline and first-slot weights for the fixed
+closing pair, in the normalization of \lean{synthC}
+and \lean{synthB}.
+\begin{itemize}
+\item \emph{Second-slot competition} (\lean{second\_slot\_competition}) holds
+  for distinct $i,j,h,k,l \in T$ and $r\in T\setminus\{i,k,l\}$,
+  and gives $\mathrm{endProb}(i,j,k,l)\,\mathrm{endProb}(i,h,k,l) \le
+   \mathrm{endProb}(i,r,k,l)\,(\mathrm{endProb}(i,j,k,l) + \mathrm{endProb}(i,h,k,l))$.
+\item \emph{Reverse-moment bound} (\lean{reverse\_moment\_bound}) gives
+  $\mathrm{endProb}(i,j,k,l)^2 \cdot C \le 4(C + B_i)^2 \cdot \mathrm{endProb}(j,i,k,l)$.
+\item \emph{Heavy-first budget} (\lean{heavy\_first\_budget\_le\_two}).
+  For a fixed closing pair $(k,l)$, at most two distinct opening labels
+  $i_1, i_2 \in T \setminus \{k,l\}$ can admit respective second choices
+  $j_1, j_2 \in T \setminus \{k,l\}$ ($j_r \neq i_r$) satisfying
+  $\mathrm{endProb}(i_r,j_r,k,l) > 18 C$.
+\end{itemize}
+
+\begin{theorem}[Non-realizability of $M_9$ and $S_9$]
+\label{thm:markednine}
+Although both \lean{relaxedNineMixture} ($M_9$, weight sum $116$) and the
+continuation-sparse profile $S_9$
+(\lean{S9\_obstruction}, weight sum $92$, minimum forward signed sum $33$,
+$(19/20)(33/92) > 1/3$) violate strict balance on $9$ labels, neither endpoint
+law is realizable by any actual finite poset with a $9$-element cap-$(2,2)$
+designated antichain (for $M_9$ at every uniform mixing fraction $\beta \le 995/1000$, and for
+$S_9$ at $\beta = 1/20$).
+\end{theorem}
+
+\subsection{Exact hammock combinatorics and regular hammock balance}
+
+In \texttt{RegularHammock.lean}, a $(p,r)$-\emph{hammock}
+(\lean{IsHammock}) has side caps $(p,r)$ with
+$p+r < |T|$, strict block separation $D(T) < N(T) < U(T)$ and $D(T) < U(T)$,
+and constant omission sets along comparable pairs inside $D(T)$ and inside $U(T)$.
+Given a finite poset $D$ with a set of colours $c(d)\subseteq\N$ constant
+along comparable pairs, put $m(r)=|\{d:\{0,\dots,r-1\}\subseteq c(d)\}|$.
+The exact opening factor for $k$ prefix slots is
+given by \lean{card\_linExt\_prefixPoset\_exact},
+\[
+\frac{|\mathrm{LinExt}(\mathrm{PrefixPoset}(D,c,k))|}{|\mathrm{LinExt}(D)|}
+  = \prod_{j=0}^{k-1} \frac{|D| + j + 1}{|D| + j + 1 - m(j+1)},
+\]
+leading to the exact central binomial hammock convolution
+\lean{hammock\_word\_count\_eq} and Abel
+summation-by-parts swap-ratio monotonicity
+\lean{hammock\_swap\_ratio\_le}.
+A hammock is regular if every label has the same omission count on the lower
+side, and likewise on the upper side (\lean{IsRegularHammock}).
+
+\begin{theorem}[Regular hammock balance and product-weight non-realizability]
+\label{thm:hammock}
+\begin{enumerate}
+\item Every regular cap-$(2,2)$ hammock $T$ with $|T| \ge 5$ satisfies
+  \lean{HasBalanceMargin}\ $T\ (51/151)$. If $|T| \ge 6$, it satisfies
+  \lean{HasBalanceMargin}\ $T\ (9/25)$.
+\item The abstract $6$-label product-weight law $(A,B)$ of total weight
+  $19{,}738$ has minimum absolute signed pair numerator $6{,}762$
+  ($6762/19738 > 1/3$), yet is not realizable as the endpoint distribution
+  $\mathrm{endProb}$ of any actual finite poset with a $6$-element cap-$(2,2)$
+  designated antichain.
+\end{enumerate}
+\end{theorem}
+
+\section{Unilateral pins and split triples}\label{sec:unilateral}
+
+\subsection{Unilateral triples and the 31-variable marked-gap moment cone}
+
+A \emph{unilateral cap-two triple}
+(\lean{IsUnilateralTriple}) is a designated
+antichain $T$ with $|T| = 3$ and \lean{HasSideCaps}\ $T\ 2\ 0$ (arbitrary
+neutral outsiders allowed). A label $t \in T$ is \emph{pinned} in $L$
+(\lean{IsPinned}) if $t \prec_L d$ for some
+$d \in D(T)$, with probability $p_T(t) = \lean{pinProb}\ T\ t$
+(dually \lean{IsUpperPinned} and
+\lean{upperPinProb}).
+If $\neg\lean{HasStrictBalance}\ T$, the $\ge 2/3$ majority relation on $T$ is
+transitive, giving a canonical ordering $\sigma : \mathrm{Fin}\,3 \simeq T$
+with $\Prob[\sigma(i) \prec \sigma(j)] \ge 2/3$ for all $i < j$
+(\lean{exists\_unilateral\_canonical\_order}).
+
+Using first-slot competition on \lean{AddSlot2}
+(\lean{marked\_gap\_addSlot2\_first\_competition})
+together with Theorem~\ref{thm:moments}, \texttt{UnilateralPin.lean} constructs
+the full 31-variable marked-gap moment vector of a finite unilateral
+triple. For the medium-baseline certificate the proof checks 15 linear
+inequalities and the cutoff $M\le21$, 24 second-order cone cuts,
+the $7 \times 7$ Gram positive-semidefinite form, and 21 harmonic cuts. The following bounds use the
+indicated hypotheses (the last five are bundled in \lean{headline\_unilateral\_pin\_bounds}).
+
+\begin{theorem}[Unilateral cap-two triple canonical-last pin bounds]
+\label{thm:pin}
+Let $T$ be a unilateral cap-two triple in a finite poset $\alpha$, let
+$\sigma : \mathrm{Fin}\,3 \simeq T$ satisfy
+$\Prob[\sigma(i) \prec \sigma(j)] \ge 2/3$ for all $i < j$, and write
+$\beta = \Prob(\mathrm{IsBaseline}(T))$ and $p_2 = \mathrm{pinProb}(T, \sigma(2))$.
+\begin{enumerate}
+\item \emph{Sole-pair rigidity and pair-free bound}\quad If at most one size-$2$
+  omission set occurs in $D(T)$, then no $d \in D(T)$ omits both $\sigma(2)$
+  and either $\sigma(0)$ or $\sigma(1)$. Whenever $\sigma(2)$ lies in no
+  size-$2$ omission set, $p_2 < 1/8$.
+\item \emph{Deficit}\quad $p_2 < 1/3 - 29\beta/120$.
+\item \emph{Medium baseline ($\beta \ge 2/7$, i.e.\ $M = 6/\beta \le 21$)}\quad
+  $p_2 \le 9/44$ (certified by the kernel-checked 79-leaf SDP/SOC/harmonic
+  branch-and-bound tree \lean{UnilateralPinCert.certTree\_ok} and
+  \lean{UnilateralPinCert.unilateralPinM21\_cert\_sound}).
+\item \emph{High $M$ ($\beta \le 3/1250$, i.e.\ $M \ge 2500$)}\quad $p_2 < 5/24$.
+\item \emph{Asymptotic cutoff ($\beta \le 6/2^{24}$, i.e.\ $M \ge 2^{24}$)}\quad
+  $p_2 < 1/6$.
+\item \emph{Private cohorts with common gate}\quad Under
+  \lean{HasPrivateCohortsCommonGate}\ $T$,
+  $p_2 \le 8/45$ at every baseline $\beta$. Here every nonempty lower
+  omission has size two. The corresponding distinguishers form the private
+  cohorts. Each remaining outsider has constant comparisons with the three
+  labels and, separately, constant comparisons with all private elements.
+  The proof uses conditioning and polynomial inequalities in \textup{\texttt{SplitSix.lean}}.
+\end{enumerate}
+\end{theorem}
+
+The limiting constant $1/9$ as $\beta \to 0$ is attained by the explicit two-star
+family \lean{TwoStar}\ $b$ (an isolated label $0$, a
+star of $b$ lower leaves below $1$, and a star of $2b+2$ lower leaves below $2$).
+
+\begin{theorem}[Sharp $1/9$ two-star family]
+\label{thm:twostar}
+For every $b \in \N$, \lean{twoStarT}\ $b$ is a unilateral cap-two triple with
+exact canonical comparison probabilities
+$\Prob[0 \prec 1] = \frac{b+1}{b+2}$,
+$\Prob[0 \prec 2] = \frac{2b+3}{2b+4}$, and
+$\Prob[1 \prec 2] = \frac{2b+3}{3b+4}$.
+For every $b \ge 1$, $\neg\lean{HasStrictBalance}(\lean{twoStarT}\ b)$, while
+\[
+\mathrm{pinProb}(\lean{twoStarT}\ b, \lean{twoStar2}\ b)
+  = \frac{b}{3(3b+4)} \longrightarrow \frac{1}{9}
+  \qquad (b \to \infty).
+\]
+\end{theorem}
+
+Combining the moment cone with a fixed cutoff for the pair moments
+yields the matching upper half of the limiting statement, uniformly over all
+finite posets, together with an explicit rate.
+
+\begin{theorem}[Sharp limiting pin value $1/9$ as $\beta \to 0$]
+\label{thm:limit}
+Use the hypotheses and notation of Theorem~\ref{thm:pin}.
+\begin{enumerate}
+\item For every baseline, $p_2\le 1/9 + 13{,}447{,}298\,\beta$.
+  In particular, if $M=6/\beta\ge2^{64}$ and $\eta=(\beta/6)^{1/8}$, then
+  \[
+    p_2 \le \max\{2/M + 24\eta,\ 1/9 + 32\eta^2\}<1/6.
+  \]
+\item \emph{Uniform limit}\quad For every $\varepsilon > 0$ there is
+  $\beta_0 > 0$, independent of the ambient finite poset, such that
+  $\beta \le \beta_0$ implies $p_2 \le 1/9 + \varepsilon$.
+\item \emph{Sharpness}\quad For every $b \ge 1$ the two-star triple
+  \lean{twoStarT}\ $b$ has the canonical ordering
+  $\Prob[0 \prec 1], \Prob[0 \prec 2], \Prob[1 \prec 2] \ge 2/3$, no strictly
+  balanced pair, and baseline probability
+  $\Prob(\mathrm{IsBaseline}(\lean{twoStarT}\ b)) \le 2/(b+2) \to 0$, while its
+  canonical-last pin tends to $1/9$ (Theorem~\ref{thm:twostar}).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}[Proof outline]
+Normalize the baseline moment to $C = 1$, so $M = 6/\beta$. Let $L_i$
+be the first-only excess and $D_{ij}$ the double-excursion excess for the
+word starting $ij$. Write $F_i=\sum_{j\ne i}(1+L_i+D_{ij})$ and
+$\mathrm{PIN}=Mp_2$. Use $t=36$ and $B=(2+4t^2)^2=5186^2$.
+When $M\le3B$, the trivial bound $\mathrm{PIN}\le M$ suffices.
+Suppose $M>3B$. If some pure-pair
+moment satisfies $Q_{ij} \ge t^4$, the rank-two harmonic cuts give
+$Q_k - 1, K_{ik}, K_{jk} \le (t^2/(t^2-1))^2 - 1 \le 8/t^2$, hence every
+off-pair double excursion is at most $(6/t)(2 + L_i)$. The pair $\{0,2\}$ then
+contradicts the majority $1 \prec 2$, the pair $\{1,2\}$ contradicts
+$M \le 3F_0$ (once $M > 100$), and the pair $\{0,1\}$ gives
+$\mathrm{PIN} \le 3M/t + 4 = M/12+4$. Otherwise all $Q_{ij} < t^4$. Then a label with
+$L_i \le 4t^2$ has first-slot mass at most $(2+4t^2)^2$, and two labels with
+$L_i, L_j > 4t^2$ contradict the harmonic star cut, so label $0$ is the unique
+heavy label once $M > 3(2+4t^2)^2$. With $S = 1 + L_0$, $X = D_{01}$,
+$Y = D_{02}$ and $\Delta = F_1 + F_2$, the majority $1 \prec 2$ gives
+$X \ge S + 2Y - \Delta$ and the row competition gives $XY \le S^2$, whence
+$2Y \le S + \Delta$, $S + Y \le M/3$, and $\mathrm{PIN} \le Y + \Delta \le
+M/9 + \tfrac{4}{3}\Delta$. Here $\Delta\le2B$. Keeping the branches
+separate gives $\mathrm{PIN}\le M/9+3B$ throughout. Dividing by $M$ yields
+the stated linear error $B\beta/2$. If $\eta\le1/256$, then
+$3B\eta^8\le32\eta^2$ and both displayed terms are below $1/6$.
+For the two-star family, the baseline event is
+unbiased on $T$ (\lean{unbiasedOn\_baseline}), so
+$\beta \le 2\,\Prob[1 \prec 0] = 2/(b+2)$
+(\lean{prob\_le\_two\_mul\_prob\_before\_of\_unbiased}).
+\end{proof}
+
+\subsection{Cross comparisons between the triples}
+
+A \emph{split-six} antichain (\lean{IsSplitSix}\ $A\ B$)
+partitions a 6-element cap-$(2,2)$ designated antichain as $T = A \sqcup B$ with
+$|A| = |B| = 3$, every lower omission set contained in $A$, and every upper
+omission set contained in $B$ (arbitrary neutral outsiders allowed).
+\texttt{SplitSix.lean} proves the exact cross-bias identity
+(\lean{split\_six\_cross\_bias\_eq})
+\[
+\Delta(a,b) = \Prob\bigl[\mathrm{IsPinned}(A,a) \vee \mathrm{IsUpperPinned}(B,b)\bigr]
+  \qquad (a \in A,\, b \in B),
+\]
+whence $|\Delta(a,b)| \le \mathrm{pinProb}(A,a) + \mathrm{upperPinProb}(B,b)$
+(\lean{split\_six\_cross\_bias\_le}).
+Combining this union bound with Theorem~\ref{thm:pin} and its order dual
+gives the following six sufficient conditions.
+
+\begin{theorem}[Six sufficient conditions for split triples]
+\label{thm:splitsix}
+Let $(A, B)$ satisfy \lean{IsSplitSix}\ $A\ B$ in an arbitrary finite poset
+$\alpha$. Then \lean{HasStrictBalance}\ $(A \cup B)$ holds in each of the
+following cases and their order duals.
+\begin{enumerate}
+\item \emph{Both sides sole-pair}\quad Each of $D(A)$ and $U(B)$ has at most one
+  size-$2$ omission set ($1/8 + 1/8 < 1/3$).
+\item \emph{Unomitted label on one side}\quad Some $a \in A$ belongs to no lower
+  omission set (or dually some $b \in B$ to no upper omission set), with no
+  restriction on the opposite side ($0 + (1/3 - 29\beta/120) < 1/3$).
+\item \emph{Mixed medium baseline}\quad $D(A)$ has at most one size-$2$ omission set
+  and $\Prob(\mathrm{IsBaseline}(B)) \ge 2/7$ ($1/8 + 9/44 = 29/88 < 1/3$).
+\item \emph{Mixed high $M$}\quad $D(A)$ has at most one size-$2$ omission set and
+  $\Prob(\mathrm{IsBaseline}(B)) \le 3/1250$ ($1/8 + 5/24 = 1/3$, both strict).
+\item \emph{Both sides high $M$}\quad $\Prob(\mathrm{IsBaseline}(A)) \le 6/2^{24}$
+  and $\Prob(\mathrm{IsBaseline}(B)) \le 6/2^{24}$ ($1/6 + 1/6 = 1/3$, both strict).
+\item \emph{Mixed private cohorts with common gate}\quad $D(A)$ has at most one
+  size-$2$ omission set and $B^{\mathrm{op}}$ satisfies
+  \lean{HasPrivateCohortsCommonGate} ($1/8 + 8/45 = 109/360 < 1/3$).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+An internal strict pair already suffices. Otherwise order both triples by
+their majorities, reversing the ambient order on the upper side. When both
+sides have at most one pair type, the two canonical last labels each have
+pin probability below $1/8$. Their absolute cross bias is below $1/4$,
+so both orientations have probability above $3/8$
+(\lean{split\_six\_pair\_free\_cross}). This stronger conclusion requires the
+absence of an internal strict pair. In the other cases the indicated sums
+are below $1/3$, giving the required strict balance.
+\end{proof}
+
+The second condition admits a useful strengthening. It suffices that
+\[
+  p_A(a)\le 29\,\Prob(\mathrm{IsBaseline}(B))/120
+  \qquad\text{for some }a\in A.
+\]
+Indeed, unless $B$ already contains a strict pair, its dual canonical last
+label has upper pin strictly below $1/3$ minus this quantity by
+Theorem~\ref{thm:pin}. The cross comparison is then strict. This argument
+does not require a bound on the number of pair types on either side
+(\lean{split\_six\_small\_pin\_balance\_left} and
+\lean{split\_six\_small\_pin\_balance\_right}).
+
+\section{Verification and scope}\label{sec:verify}
+
+The module \texttt{MathProofs.DesignatedAntichainBalance} imports the
+proofs above. Two entry points, \lean{headline\_balance\_thresholds} and
+\lean{headline\_unilateral\_pin\_bounds}, collect the principal finite-poset
+bounds. The general four-label statement is \lean{four\_cap\_one\_balance}.
+The large-cap statements are \lean{cap\_one\_sided\_lower\_balance},
+\lean{cap\_two\_one\_seven\_balance} and \lean{cap\_two\_two\_ten\_balance}
+together with their dual forms. The limit theorem is
+\lean{unilateral\_pin\_sharp\_limit\_one\_ninth}, with finite rates in
+\lean{unilateral\_pin\_le\_ninth\_add\_rate} and
+\lean{unilateral\_pin\_dossier\_rate}.
+
+The file \texttt{VERIFY-146.md} gives the commands for a fresh
+warning-as-error build, kernel replay and axiom audit at Lean~4.35.0
+with Mathlib~\texttt{56a005855}. The only axioms used are \lean{propext},
+\lean{Classical.choice} and \lean{Quot.sound}.
+
+The computational census through ambient size 13, the alternative
+19-element example, the 67-element negative-correlation example and the
+1,646-extension fixture are outside our claims. We did not execute the
+dossier's replay programs. The original dossier also discusses a special
+no-neutral rank inequality and a separate problem on chains. Neither is
+needed here. In the mixed split-six setting with one sole-pair side, our
+general estimates leave the other side's intermediate range $21<M<2500$
+unresolved without additional hypotheses.
+
+\begin{thebibliography}{9}
+
+\bibitem{ACPP26}
+M.~Aires, S.~H.~Chan, I.~Pak, and G.~Panova.
+\newblock Breaking the infinite barrier in the $1/3$--$2/3$ conjecture.
+\newblock Preprint, 2026.
+\newblock \url{https://arxiv.org/abs/2609.30888v2}.
+
+\bibitem{BFT95}
+G.~R.~Brightwell, S.~Felsner, and W.~T.~Trotter.
+\newblock Balancing pairs and the cross product conjecture.
+\newblock \emph{Order}, 12(4):327--349, 1995.
+
+\bibitem{FKG71}
+C.~M.~Fortuin, P.~W.~Kasteleyn, and J.~Ginibre.
+\newblock Correlation inequalities on some partially ordered sets.
+\newblock \emph{Communications in Mathematical Physics}, 22(2):89--103, 1971.
+
+\bibitem{Hol74}
+R.~Holley.
+\newblock Remarks on the FKG inequalities.
+\newblock \emph{Communications in Mathematical Physics}, 36(3):227--231, 1974.
+
+\bibitem{KS84}
+J.~Kahn and M.~Saks.
+\newblock Balancing poset extensions.
+\newblock \emph{Order}, 1(2):113--126, 1984.
+
+\bibitem{Pre73}
+A.~Pr\'ekopa.
+\newblock On logarithmic concave measures and functions.
+\newblock \emph{Acta Scientiarum Mathematicarum (Szeged)}, 34:335--343, 1973.
+
+\bibitem{Sta86}
+R.~P.~Stanley.
+\newblock Two poset polytopes.
+\newblock \emph{Discrete \& Computational Geometry}, 1(1):9--23, 1986.
+
+\end{thebibliography}
+
+\end{document}

@@ -1,0 +1,1773 @@
+% Build instructions are in README.md.
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\setlength{\textwidth}{6.42in}
+\setlength{\textheight}{8.95in}
+\setlength{\oddsidemargin}{.04in}
+\setlength{\topmargin}{-28pt}
+\setlength{\headheight}{12pt}
+\setlength{\headsep}{16pt}
+\setlength{\footskip}{29pt}
+\def\titlefont{\fontsize{20}{24}\selectfont\bfseries}
+\def\bighead{\fontsize{15}{18}\selectfont\bfseries}
+\def\smallhead{\bfseries}
+\def\noteformat{\fontsize{9}{11}\selectfont\rmfamily}
+\def\foliofont{\fontsize{9}{11}\selectfont\bfseries}
+\def\code{\fontsize{10}{11}\selectfont\ttfamily}
+\def\ink{\special{color push rgb 0.07 0.19 0.29}}
+\def\teal{\special{color push rgb 0.02 0.37 0.39}}
+\def\black{\special{color pop}}
+\makeatletter
+\def\@oddhead{\teal\smallhead COMBINATORICS\quad /\quad FINITE GEOMETRY\hfil
+  \normalfont\noteformat TOMAR ARCS\quad 15 DECEMBER 2026\black}
+\def\@oddfoot{\ink\noteformat Pencils in an order-twelve arc\hfil\normalfont\foliofont\thepage\black}
+\makeatother
+\begin{document}
+\fontsize{10}{13.5}\selectfont
+\special{pdf:docinfo << /Title (Excluding four subplanes in a pencil in a Tomar arc of order twelve) /Subject (Finite geometry) >>}
+\parindent=0pt \parskip=4.5pt \baselineskip=13.5pt
+\abovedisplayskip=6pt plus 1pt minus 2pt
+\belowdisplayskip=6pt plus 1pt minus 2pt
+\abovedisplayshortskip=4pt \belowdisplayshortskip=5pt
+\emergencystretch=2em \tolerance=1800
+\def\section#1#2{\teal\hrule height1.1pt\black\vskip13pt
+  \hbox{\teal\bighead #1\quad\black\ink #2\black}\vskip6pt}
+\def\sub#1{\par\vskip5pt{\teal\smallhead #1\black}\par\nobreak}
+\def\nextpage{\par\vfill\newpage}
+\def\tagline#1{\par\vfill\teal\hrule height.5pt\black
+  \vskip5pt\noindent{\noteformat #1}\par\newpage}
+\def\abs#1{\left|#1\right|}
+\teal\hrule height1.1pt\black
+\vskip16pt
+{\ink\titlefont\hbox{Excluding four subplanes in a pencil}
+\vskip4pt\hbox{in a Tomar arc of order twelve}\black}
+\vskip11pt
+{\it Two secants disjoint on the arc have just one meeting point. Keeping
+track of the radial through this point reduces the search to 322 charts.
+Each fails on at most three singleton directions.}
+
+\sub{1\quad Statement}
+Let $K$ be a maximal arc of degree four in a projective plane of order 12.
+It has 40 points and every secant contains four of them. Suppose four
+subplanes $X_0,\ldots,X_3$ of order three lie in $K$ and their six pairwise
+intersections are distinct lines through one point $O$. Call this the
+{\it pencil profile}. Identify a subplane with its point set. Its lines
+contain all four arc points on their ambient extensions.
+
+{\bf Theorem 1 (computer-assisted).} In the pencil profile, at least one of
+the three packets defined on page 2 fills a whole bipartite block of zero
+points. Equivalently, no chart free of such a block extends to the required
+ambient incidence structure.
+
+{\bf Corollary.} For the arc formed by a subplane of order three and its
+free points in an order-twelve plane, the pencil profile is impossible.
+
+Tomar's Theorem A [1] gives the corollary. Pages 8--33 give an
+independent computer-assisted proof for this profile. The all-triangle
+profile and the existence of a plane of order twelve remain open here.
+
+\sub{Incidence facts}
+The arc secants on $K$ form a $2$-$(40,4,1)$ design since every two points
+have one join. Through a point of $K$ there are $39/3=13$ secants. Through
+each point outside $K$ there are $40/4=10$, partitioning $K$ into a
+{\it spread}. Two secants disjoint on $K$ occur together in exactly one
+spread, at their ambient intersection.
+
+For any one $X_i$, a secant either contains a block of $X_i$ or meets it
+in just one point. Indeed, through a point of $K$ outside $X_i$ the joins
+to its 13 points are distinct by pair closure and exhaust the pencil.
+A spread therefore has exactly one line of $X_i$, since $13=10+3$.
+Throughout, a line of a subplane means its ambient extension when discussing
+outside points.
+\tagline{Lean proves Theorem 1 and the corollary. Page 36 bounds the number of closed planes by eight.}
+
+\section{2}{The radial groups and the packets}
+The 13 secants through $O$ are the {\it radials}. Each supplies a group of
+three other points of $K$, all with the same set of plane labels. A second
+point of $X_i$ on a radial forces the entire arc block into $X_i$. There
+are six groups labelled by two indices $ij$, one per intersection. No
+third index is possible away from $O$. Each plane uses four radials,
+leaving a single group labelled just $i$ in each plane. The last three
+groups, denoted $A,B,C$, have empty label. Their nine points are the zeros.
+
+\sub{Line types}
+A nonradial meets each group at most once. The nine nonradial lines internal
+to $X_i$ each take one point of its singleton group and one from each of
+its three double groups. They lie in no other selected plane. On an exterior
+nonradial each plane label occurs once, so the four label sizes have sum
+four. The possibilities in increasing order are $0022,0112,1111$.
+
+Each singleton point has nine lines outside its own plane. Its joins with
+the nine zeros must be on these lines, and a line through a singleton
+cannot contain two zeros. Thus all nine lines contain a zero. This removes
+$1111$ and forces a line of type $0112$ to use the two singleton labels
+complementary to its double label.
+
+\sub{The three packets}
+Pair each double group $U$ with its complementary group $V$. The unordered
+pairs are
+$$
+ (01,23),\qquad(02,13),\qquad(03,12).
+$$
+The nine joins between $U$ and $V$ are exterior, and must be of type
+$0022$. Call their nine zero pairs a {\it packet}. Every pair of zeros from
+different groups occurs once and the three packets partition the 27 edges
+of $K_{3,3,3}$. In a packet put each edge in the cell indexed by its points
+of $U$ and $V$. No two edges in a row or column share a zero, by uniqueness
+of joins. We retain both partitions of this grid, since a packet alone loses
+the identities of the double points.
+
+\sub{A full block and the corollary}
+If a packet is all nine pairs between two zero groups, its nine secants use
+just these groups and $U,V$. Together with the four radials they lie on
+13 arc points including $O$. The 13 lines account for $13\cdot4\cdot3$
+distinct ordered pairs, all $13\cdot12$ possible pairs. Thus the set is
+closed. Through each point it has four lines, and a line meets the other
+twelve at its four points. This is a projective plane of order three.
+It contains zeros, so it is new. The radial of $U$ now lies in three
+subplanes, contradicting [1, Theorem A] for a Tomar arc. Alternatively,
+this configuration leads to the spread problem on page 8.
+\tagline{The rest of the proof assumes that no packet fills a bipartite block.}
+
+\section{3}{Counting along all thirteen directions}
+A spread contains one radial $D$, the unique line in it covering $O$.
+Let $b$ be the size of the label of $D$. The other nine lines include
+$4-b$ internal lines, one for each plane missing $D$. The remaining $5+b$
+lines are exterior. They cover six zeros if $b=0$ and nine otherwise.
+Subtracting one zero for each exterior line gives the last column below.
+$$
+\vcenter{\offinterlineskip\halign{\strut\quad#\hfil\quad&
+\quad\hfil#\quad&\quad\hfil#\quad&\quad\hfil#\quad&\quad\hfil#\quad\cr
+Radial&Internal&Exterior&Zeros&Two-zero lines\cr
+\noalign{\hrule height.45pt\vskip3pt}
+Zero&4&5&6&1\cr
+Singleton&3&6&9&3\cr
+Double&2&7&9&2\cr}}
+$$
+For a packet $p$ write $x_p$ for the number of its two-zero lines in this
+spread. At a double group $U$ of $p$, the internal lines take one point per
+index in $U$ missing from $D$. If $D$ is the radial of $U$ it already takes
+the entire group. Thus the number of exterior lines using $U$ is
+$$
+   1+\abs{U\cap {\rm label}(D)}-3[\,D\hbox{ is the radial of }U\,].
+$$
+In particular on a singleton direction $i$, one side of every packet has
+capacity one. The three two-zero lines must come one per packet. In each
+packet the side containing $i$ also supplies exactly one $0112$ line.
+
+\sub{An endpoint constraint}
+Fix an edge $e=ab$ of packet $p$ and another packet $q$. Put
+$y_q(z)=3-\deg_q(z)$, where degrees count zero edges. Each deficit is
+nonnegative by grid disjointness and their sum is nine. Of the $q$-lines,
+exactly $9-\deg_q(a)-\deg_q(b)=3+y_q(a)+y_q(b)$ are disjoint from $e$ on
+$K$. Indeed their double groups are different and $ab$ is not a $q$-edge.
+
+The line of $e$ meets the nine radials it avoids at nine distinct outside
+points. Four are singleton directions, each contributing one $q$-line.
+The remaining zero direction supplies none. Neither radial of $q$ can
+supply a $q$-line. On the two radials of the third packet $r$ there is
+exactly one further two-zero line, from $p$ or $q$. Hence
+$$
+ 1\le y_q(a)+y_q(b)\le3,\qquad
+ t_r(e)=3-y_q(a)-y_q(b),
+$$
+where $t_r(e)$ counts the directions of $r$ in which the partner
+belongs to $p$. Each such partnership contributes twice to the sum over
+$e$ in $p$. Consequently $\sum_z y_p(z)y_q(z)=27-\sum_z\deg_p(z)y_q(z)$
+is even for each packet pair.
+\tagline{The endpoint and parity tests depend only on the packet partition.}
+
+\section{4}{From grid placements to incompatible rows}
+\sub{Four colors on the disjointness graph}
+In each grid make a graph on the nine cells. Join cells if their edges
+share no zero and they are in different rows and different columns. This
+means precisely that their secants are disjoint on $K$. Their unique
+meeting spread has neither a zero nor a singleton radial by page 3, and
+it cannot have a radial of their own packet. Color this graph edge by
+one of the four radial directions of the other two packets. The coloring
+is proper because a direction gives a unique spread for the cell, with
+just one partner. For each cell the number of colors from a specified
+other packet $r$ is exactly $t_r(e)$. We test this by assigning one edge
+at a time, trying every unused color at both endpoints with remaining
+capacity. A failure in any grid excludes the chart.
+
+\sub{Fifty-four objects on a singleton direction}
+Fix $i$. The nine outside points on its radial give nine rows. Every
+nonradial avoiding this group belongs to just one row, by intersecting that
+radial. All 27 two-zero lines are present. In each packet orient the grid
+so its row group is the side containing $i$. Each point of that side has
+already met six different zeros on its three grid lines. The three
+remaining zeros give three distinct slots for $0112$ lines at this point.
+Such a slot specifies its double point and its zero. The missing singleton
+identities are unnecessary. These $3\cdot3\cdot3=27$ slots describe exactly
+the one-zero lines avoiding the singleton group of $i$.
+
+A projected row takes one grid cell and one slot from each packet.
+The cells must use six different zeros. Assign the three unused zeros
+bijectively to the slots and choose every possible row point for each slot,
+excluding the row of the chosen cell. This generates all necessary rows.
+The nine rows must form an exact cover of the 54 objects. The search chooses
+an uncovered object with fewest available rows and branches on every such
+row, removing all conflicts. Dropping the internal lines and singleton
+identities can only enlarge the set of possibilities.
+
+\sub{A common encoding}
+Record each cover by its 27 co-occurring pairs of grid cells from different
+packets. Use three blocks of 81 bits for packet pairs $(0,1),(0,2),(1,2)$
+and within a block use bit $9a+b$ for row-major cells $a,b$ in the original
+grids. Only the slot lookup changes when a grid is transposed for a direction.
+Masks for distinct singleton directions must have empty intersection.
+Otherwise two distinct lines meet at two outside points, impossible.
+Testing four lists therefore requires choosing one mask per list, each
+disjoint from the union of its predecessors.
+\tagline{An empty candidate list, or incompatibility on just some directions, suffices.}
+
+\section{5}{Exhaustion and verification boundary}
+Number zeros by consecutive triples and edges lexicographically. Enumerate
+all $ {27\choose9}$ masks, marking translates under permutations of triples
+and permutations within each triple (group order $6^4$). Omit the three
+full blocks. Fill each representative grid in row-major order, rejecting
+repeated endpoints in a row or column. Permuting rows and columns puts
+the least edge first and sorts the rest of its row and column uniquely.
+There are 695 feasible packet orbits, with 712,332 labelled masks.
+
+Anchor a partition at the least packet orbit and split the remaining
+18 edges into two feasible nines, requiring the first remaining edge in
+the first mate. Break ties by the smaller mate mask after every transport
+back to the anchor, trying every tied anchor. All such transports are
+obtained from one transport and the anchor stabilizer. Those preserving
+the minimum give the partition stabilizer. On the grid product take the
+least index per orbit. Each packet permutation lifts to four plane
+permutations. In the displayed order on page 2, the sides containing 0
+form a star. Its image is any of four stars, hence the allowed flips are
+exactly the even subsets of the three grids. The permutations fixing 0
+induce all six packet permutations. This proves coverage of the quotient.
+
+$$
+\vcenter{\halign{\strut #\hfil\qquad&\hfil#\qquad&\hfil#\cr
+Test passed&Packet orbits&Chart orbits\cr
+\noalign{\hrule height.45pt\vskip2pt}
+Grid admissibility and no full block&226,694&3,177,800\cr
+Endpoint bounds and parity&4,943&236,444\cr
+Proper coloring with local counts&50&322\cr
+Compatible singleton covers&0&0\cr}}
+$$
+Of the 322 charts, 32 fail on one direction, 285 first fail on two,
+and five first fail on three. The computation in the accompanying
+{\code verification/} directory is independent of the original search
+logs. This completes the computer-assisted proof of Theorem 1.
+
+\sub{What Lean proves}
+Lean constructs the grids, the required colorings and the four covers
+from the incidence axioms. It proves that exact-cover search retains a
+mask of each actual cover, and the kernel rejects all 322 supplied tables.
+The formal grid census on pages 6, 7, 10--12 and 14--15 connects every
+sieved board to the tables. This proves Theorem 1. The spread argument
+on pages 8--9, 13, 16--17 and 21--33 then gives the corollary. The kernel
+checks both frequency patterns. Pages 34--35 describe the certificates
+for the uniform case.
+
+\sub{Reference}
+[1] T.~S.~Tomar, {\it Subplanes of order 3 and maximal arcs in projective
+planes of order 12}, Theorem A and Section 7, Hexagon 2611.00389v1.\par
+{\code https://hexagonmath.org/pdf/2611.00389v1}
+\nextpage
+
+\section{6}{A smaller census of deficit patterns}
+The formal reduction also gives an alternative starting point for an
+exhaustion. It works before any placement of edges in the three grids.
+
+\sub{Seven labels for a zero}
+Write $y(z)=(y_0(z),y_1(z),y_2(z))$. The six cross-group pairs incident
+with $z$ belong to the three packets, so the sum of its deficits is three.
+If the sum of the $p$-deficits at the ends of a cross-group pair is zero
+or greater than three, that pair must belong to $p$. Any other assignment
+would violate the endpoint bound on page 3.
+
+Suppose $y_p(z)=3$. There is no $p$-edge at $z$, so every zero outside
+its triple must have $p$-deficit zero. The entire deficit sum of nine
+then lies in that one triple. Its three vertices are unused by $p$, forcing
+a full block on the other two triples. Thus in the free case every label is
+$$
+ (1,1,1)\quad\hbox{or a permutation of}\quad(0,1,2).
+$$
+Call the first label balanced. Modulo two the product of any two distinct
+coordinates is one exactly at a balanced vertex. The parity result of
+page 3 therefore forces an even number of balanced vertices.
+
+\sub{An exhaustive list of types}
+Each column has equally many twos and zeros since its sum is nine. A
+column of ones would have odd dot product with another column. Moreover
+each vertex with a two has degree one in that packet and must join every
+two outside its triple. Thus if twos occur in two different triples,
+each of those triples has just one and the third has none. In particular
+each column has between one and three twos.
+
+There are $ {9\choose3}=84$ multisets of three labels. Give each triple
+an additive code recording the three column sums, the balanced count,
+the three counts of twos and the number of labels $(0,1,2)$. Sort the
+three codes. Retain triples of codes with column sums nine, even balanced
+count and at most one other two outside each triple containing a two in
+the same column. Indexing the last code by the missing sums and parity
+gives 188 entries. Trying the six column orders reduces this list to
+34 representatives. If two vertices in different triples had the same
+unbalanced label, their edge would be forced into two packets, one
+by a sum of zero and the other by a sum of four. Excluding such repeats
+leaves 19 types. Lean checks the lookups and proves coverage by this
+last list. Many grid placements may have the same type.
+
+\sub{The catalog check}
+After pages 7 and 10, we assign each surviving placement a catalog
+entry, with a common assignment of bit positions and an order of the
+directions. For each direction the entry must contain all masks produced by
+the finite row search. Lean proves that this suffices for geometric
+coverage. Pages 11 and 12 separate the placement and labeling steps
+from the verification of the numerical row tables.
+\tagline{The 19 deficit types and the 322 charts refer to different stages of the search.}
+
+\baselineskip=12.7pt \parskip=3.25pt
+\section{7}{Eleven exclusions from one packet}
+\sub{Three aligned triples of cells}
+Write a label in packet order $p,q,r$. Suppose two zeros $x,y$ in the
+same group have label $012$. Each occurs three times in the $p$-grid,
+once in each row and column. The two diagonals so obtained are disjoint
+since $xy$ is forbidden. The three remaining cells form a third diagonal.
+
+Each cell $A$ of the first diagonal avoids the row and column of just one
+cell $B$ of the second. The unused row and column specify a cell $C$
+on the third. Indeed, if this cell lay in the first diagonal, $B$ would
+avoid two cells of that diagonal. The same argument applies to the
+second. Uniqueness in reverse shows that these triples partition the grid.
+
+\sub{Bounding a triple}
+Write the three edges as $xa,yb,cd$. In the graph on page 4 the only
+possible neighbors of $A$ are $B,C$. Likewise for $B$. There are three
+possibilities for $AB$, namely absence or a color from one of the two
+other packets. Subtract its contribution from the two counts at $A$,
+which are $2-y_q(a)$ and $1-y_r(a)$. The two remainders must be
+nonnegative with sum at most one. They specify $AC$. Do the same at
+$B$ for $BC$. The counts used at $C$ cannot exceed its quotas.
+
+An absent link requires a shared endpoint. In particular, if $AB$ is
+present but $AC,BC$ are absent, then $a,b$ are the two ends of $C$ and
+belong to different groups. Also, a zero of $p$-deficit two forced to
+another such zero by page 6 has no other incidence to spend.
+
+\sub{Checkable weights}
+The groups below list their labels in order. Omit $x,y$ at the start of
+the first group when reading the seven weights $w$. Let $M$ be the sum
+of these weights times their respective degrees $3-y_p$. For each row,
+trying the group labels for $a,b,c,d$ and the three states of $AB$
+with the tests above gives $w(a)+w(b)+w(c)+w(d)\le h$.
+\medskip
+{\baselineskip=11.3pt
+\centerline{\vbox{\halign{\strut\code#\hfil\quad&\code#\hfil\quad&\code#\hfil\quad&
+  \code#\hfil\quad&\hfil#\quad&\hfil#\cr
+  Group 1&Group 2&Group 3&Weights&$h$&$M$\cr
+  \noalign{\hrule}
+  012 012 012&111 111 120&201 210 210&2111011&4&14\cr
+  012 012 012&120 120 120&201 201 201&2111000&3&12\cr
+  012 012 021&111 111 120&201 201 210&2111110&4&14\cr
+  012 012 102&111 111 210&120 120 201&3000110&3&10\cr
+  012 012 111&111 111 111&120 201 210&3333200&9&28\cr
+  012 012 111&111 111 201&111 120 210&2110000&2&8\cr
+  012 012 111&111 111 210&111 120 201&2110000&2&8\cr
+  012 012 120&111 111 111&111 201 210&2111110&4&13\cr
+  012 012 120&111 111 201&111 111 210&1000000&0&2\cr
+  012 012 201&111 111 111&111 120 210&0333010&6&20\cr
+  012 012 210&111 111 111&111 120 201&0333010&6&20\cr}}}}
+\smallskip
+Each row has $M>3h$, contradicting the partition. When the third label
+also equals $012$, Lean charges all three equally and cancels the two
+fixed contributions per triple. The kernel checks the inequalities and
+the reduction from 19 types to eight under reordering.
+\tagline{The eight types are a covering list. Some may have no admissible placement.}
+
+\section{8}{What a failure of the line bound entails}
+\sub{Three planes force a fourth}
+Distinct closed planes $X,Y$ in the arc have exactly four points in
+common. Choose $u$ in $Y$ outside $X$. Each of the four lines of $Y$
+through $u$ meets $X$ once. These four points are distinct and exhaust
+the intersection by uniqueness of joins.
+
+Suppose $X,Y,Z$ are three distinct closed planes containing the arc
+block $R$ of a secant $d$. The pair intersections are all $R$. Define
+$$
+ W=R\cup\bigl(K\setminus(X\cup Y\cup Z)\bigr).
+$$
+Then $W$ has 13 points and meets each plane in precisely $R$. Write
+$n_T$ for the number of points of $T$ on a given secant. Counting with
+multiplicity gives
+$$
+ n_X+n_Y+n_Z+n_W=4+3n_R.
+$$
+Each of the first three terms is one or four, so $n_W$ is congruent to
+one modulo three. It too is one or four, proving closure. The four
+affine parts obtained by deleting $R$ now partition $K\setminus R$.
+
+\sub{Five columns and 81 rows}
+Take the four affine parts as groups of nine and add the nine points of
+$d$ outside $K$ as a fifth group. A secant disjoint from $R$ meets $d$ in
+the fifth group and contains one point of each affine part. Indeed each
+closed plane supplies at least one point and the secant has just four arc
+points. Two symbols in different groups determine one such secant.
+For two affine groups a join meeting $R$ would be internal to the first
+plane, a contradiction. With one symbol on $d$ the conclusion follows
+from uniqueness of intersection. There are $9\cdot9=81$ rows, giving
+a transversal design $ {\rm TD}(5,9)$.
+
+\sub{What remains to exclude}
+The design fixes the spreads at the nine outside points of $d$. There are
+117 outside points altogether, by counting incidences on the 130 secants.
+Each remaining spread includes four lines through the four points of
+$R$ and six transversal lines. The ten blocks must partition $K$. Every
+pair of disjoint blocks must occur together exactly once across all 117
+spreads.
+
+For the general line bound [1, Theorem 7.6] uses 371 classified arrays
+and five choices of distinguished column per array. The pencil argument
+below needs neither that classification nor those SAT exclusions.
+
+\sub{A restriction specific to the pencil}
+Let $d$ be the shared line of two original planes in the concentrated
+case. The other two share a second line $m$ through $O$. Exactly one of
+the four planes on $d$ contains $m$, by joining $O$ to any other arc
+point of $m$. This gives a third plane on $m$, hence a fourth. Each of
+the three planes on $m$ not containing $d$ selects three symbols per affine
+column. Its nine lines avoiding $O$ form a transversal design of order
+three on these symbols and meet every fifth-column symbol once. The
+three selections coincide in the column containing $m$ and are disjoint
+in the other three, since pair intersections are exactly the block of $m$.
+Lean proves that excluding extensions of just these arrays suffices.
+\tagline{The corollary requires rejection of the restricted spread designs.}
+\section{9}{An exact cover for the common line}
+Fix the five-column design, its distinguished column and the block
+design of 130 secants on $K$. These data specify the nine spreads on the
+axis without specifying the other 108. We describe a test with this
+smaller input.
+
+\sub{Six rows determine a spread}
+Let $S$ be a spread away from the axis. Its six transversal blocks use
+six distinct points in each affine group $U$. Write $D_U$ for the three
+points of $U$ left over.
+
+A nontransversal block $b$ other than the axis meets $R$ once.
+If $b$ contains a point of $U$, closure puts it entirely in $R\cup U$.
+Thus it contains three points of $U$. Whenever $b$ avoids all six
+transversal blocks, its triple must be $D_U$. Conversely take one of
+the points in $D_U$ and the unique block of $S$ containing it. This is
+a nontransversal block with the same triple. Two of those points already
+determine the block, so it equals $b$.
+
+It follows that we can recover $S$ by adjoining {\it all} nontransversal
+blocks other than the axis that avoid the six rows. In particular two
+different spreads cannot use the same six rows, since a disjoint pair
+of blocks occurs in just one spread.
+
+\sub{The search}
+Take all ordered pairs of disjoint blocks. Remove the pairs belonging to
+the nine prescribed spreads. Using both orders avoids choosing an order
+on line names. For each six-element subset of the 81 rows, form the
+completion above. Keep it if it has ten blocks and all its ordered pairs
+of distinct blocks are still among the targets. This checks disjointness
+as well, so the ten blocks cover all forty points.
+
+The remaining spreads of any extension give an exact cover of the target
+pairs by 108 of these sets. To search, choose any uncovered pair and
+branch on each candidate containing it whose entire pair set is still
+available. Remove that set and continue for at most 108 steps. If there
+is a genuine extension then at every step one of its remaining spreads
+can be chosen. This proves that an empty search result rules out the
+extension. In particular, a target pair with no candidate suffices.
+
+\sub{Formal scope}
+Lean proves that this construction retains every extension and that
+rejection for all such inputs would give the line bound. For the pencil
+it suffices to check the inputs with the three subarrays on page 8.
+The general line bound is beyond the scope of this proof.
+Lean verifies rejection under the additional pencil restrictions.
+\tagline{Pages 16--17 restrict the search by studying the spreads through a forced block.}
+\baselineskip=13pt \parskip=3.5pt
+\section{10}{Four further exclusions by forced links}
+Fix a packet $p$. Label its cells from 0 to 8 in row order. A zero of
+degree three occupies one cell in each row and each column. We can put
+one such zero $x$ on the main diagonal. A zero of degree two occupies
+one of 15 pairs. Indeed, 18 pairs avoid a common row or column and the
+three pairs inside the diagonal are forbidden by uniqueness of joins.
+
+\sub{A local capacity test}
+Use just the colors of one other packet. Write $d(i)$ for the required
+number of these links at cell $i$. Allow a neighbor $j$ if its row and
+column differ from those of $i$, if $d(j)>0$, and if the two cells share
+none of the zeros under consideration. Let $r(i)$ count these neighbors.
+Necessarily $d(i)\le r(i)$. Moreover each $j$ with $d(j)=r(j)$ must use
+all its allowed neighbors. The number of such demands on $i$ cannot
+exceed $d(i)$. These tests remain necessary when some zeros are ignored.
+
+\sub{Three exceptional zeros}
+Read deficits in packet order $p,q,r$. Suppose $x,y,z$ have labels
+$012,201,120$, respectively, and all other zeros are balanced. Write
+$[u]$ for the indicator of cells containing $u$. The quota on $p$ from
+the deficits of $r$ is $1+[z]-[x]$.
+
+If $xz$ is absent from $p$, try the pairs for $z$ off the diagonal.
+Apply the capacity test, forbidding a link within that pair. For every
+pair passing the test there is a diagonal cell $i$ avoiding the rows and
+columns of both its cells. This is the finite check {\code Tiles.one}.
+Only two off-diagonal cells avoid the row and column of $i$, so they
+are exactly the cells of $z$. The other color family has quota
+$1+[y]-[z]$, positive at $i$. If $yz$ were absent too, both possible
+neighbors would have quota zero. Thus $p$ uses $xz$ or $yz$.
+Rotating packets gives $xy$ or $xz$ for $q$ and $yz$ or $xy$ for $r$.
+Three distinct pairs are required. This excludes both types in which
+two of the three exceptional zeros lie in one group.
+
+\sub{Five exceptional zeros}
+Now take $x,z,t,w,y$ with labels $012,120,120,102,201$. The other
+zeros are balanced. The two zeros $z,t$ share a group, so their cell
+pairs are disjoint. The edge $xw$ would have $r$-deficit sum four and
+is forbidden in $p$. Try three pairs for $z,t,w$ from the list of 15,
+with $w$ off the diagonal and the pairs distinct. Use the quota
+$$1+[z]+[t]-[x]-[w]$$
+and forbid links within each pair or within the diagonal. The check {\code Tiles.two} shows
+that $z,t$ together must meet both the diagonal and the pair of $w$.
+This excludes the two types in which their group also contains $x$ or
+$w$. Lean verifies the reduction under all allowed reorderings.
+\tagline{The eight types on page 7 thus reduce to four. No grid classification is assumed in this step.}
+
+\section{11}{An enumeration for one packet}
+The shapes below separate the placement of repeated zeros within a packet
+from the labels identifying zeros across packets. Each shape uses a
+distinguished diagonal. The enumeration can therefore be applied to
+the three packets independently, including when the degrees differ.
+
+\sub{Which positions can coincide?}
+In a fixed packet let $h$ be the number of zeros of degree three.
+Page 6 shows that $1\le h\le3$. The number of zeros occurring once is
+also $h$. The other $9-2h$ occur twice. For each zero occurring more than
+once record its set of cells as a nine-bit integer, with bit $i$ set for
+cell $i$.
+
+After fixing the main diagonal, whose integer is $273=1+16+256$,
+the other possible diagonals have integers
+$$98,\quad 140,\quad 161,\quad 266,\quad 84.$$
+Choose $h-1$ of them. Start with the 15 pairs on page 10, deleting
+those contained in any of the chosen diagonals. Take a subset of
+$9-2h$ of the remaining pairs. Distinct zeros cannot have two common
+cells, since the two cells would give two lines through the same pair
+of zeros. This accounts for the deletion rule and the absence of
+repetitions in both choices.
+
+\sub{Capacity of a cell}
+Read the chosen masks, including the main diagonal, in order.
+Maintain sets $A,B$ of positions already visited at least once and
+twice, respectively. Initially both are empty. Reject a mask $C$
+meeting $B$. Otherwise update simultaneously by
+$$A'=A\cup C,\qquad B'=B\cup(A\cap C).$$
+Each actual cell has two endpoints, so its masks pass. There are
+$3h+2(9-2h)=18-h$ recorded occurrences. Filling each cell to capacity
+two leaves exactly $h$ places for the singletons, with multiplicities.
+
+$$\vcenter{\halign{\strut\hfil#\quad&\hfil#\quad&\hfil#\quad&\hfil#\cr
+Diagonals&Pairs&Singletons&Lists passing capacity\cr
+\noalign{\hrule height.45pt\vskip2pt}
+1&7&1&102\cr
+2&5&2&432\cr
+3&3&3&414\cr}}$$
+Lean checks all three lengths and proves that every sieved packet
+admits this description. The counts include symmetries and layouts
+which may admit no legal labeling.
+
+\sub{Joining the three layouts}
+A single labeling of the three layouts must respect the zero groups,
+the partition of the 27 edges and the necessary link counts. Pages 14
+and 15 construct the common labeling, with one pair key and the row
+correspondences on page 12. The independent search on page 5 works
+in the opposite order, fixing labels first.
+\tagline{These 948 lists describe single packets. The 322 catalog entries describe triples of labeled grids.}
+
+\section{12}{Checking the projection lists}
+The two finite checks on a chart have different purposes. The
+compatibility check on page 4 rejects every disjoint choice of four
+masks. The following check proves inclusion in a supplied list for each
+numbered row table, and transfers the inclusion to any board matching
+that table.
+
+\sub{A local correspondence}
+Fix one direction. Give the cells numbers 0 through 26, and the slots
+numbers 27 through 53, in groups of nine by packet. A numerical row
+stores six digits in order, each an index within its group. Its first
+three digits $x,y,z$ give the bit positions
+$$9x+y,\qquad 81+9x+z,\qquad 162+9y+z.$$
+In a table of $w$ rows, digit $k$ of row $j$ occupies the four bits
+starting at $4(kw+j)$. Comparing a stripe of digits with a repeated
+index gives the flags of the rows that use an object.
+
+Map each object number to an actual cell or slot of the board. For
+every admissible row on the board there must be a flagged numerical
+row with the same pair mask. Its six object numbers must describe
+membership in the actual row, and the column flags at this row must
+agree with that membership. The key for line pairs must be the same
+in all four directions. This local condition only compares individual
+rows. Numerical tables can contain extra rows.
+
+\sub{Why a search certificate suffices}
+The checker starts with every row live and every object uncovered.
+A certificate supplies an uncovered pivot and a list of branches.
+A branch specifies a row and the address of a child. The checker
+computes the set of live rows containing the pivot, crosses off the
+branches as it checks them and requires no outstanding row at the end.
+For a child, it deletes the selected objects and deactivates every row
+meeting them. It carries the union of selected pair bits down the tree.
+After nine selections the resulting integer must belong to the supplied
+list. Depth decreases on every recursive call, even at repeated addresses.
+
+To prove inclusion take any partition returned by the board search.
+At a checked pivot, move the part containing its object to the front.
+Exchanging disjoint parts preserves both the residual object set and
+the union of pair bits. The matching numerical row is live, and every
+remaining part still has a live representative after the move. Induction
+now gives inclusion, independently of the board search's pivot order.
+
+\sub{Extent of the computation}
+There are 1,288 tables, four for each entry. Together they contain
+189,284 rows. The supplied lists contain 11,018 masks counting each
+list separately. For coverage of the input rows it suffices to check six
+digits at a time. Page 15 gives this last inclusion.
+\tagline{The proof transfers the search result without requiring the geometric and numerical pivots to agree.}
+
+\section{13}{Restrictions on the three subarrays}
+\sub{Nine Latin squares}
+Call the common column on page 8 $U$ and the other affine columns
+$V,W,X$. Index the subarrays by $I,J,H$. In each of $V,W,X$ their
+three triples partition the symbols. Consider symbols from $V,W$
+and the unique row containing the pair. If their labels agree, the
+row belongs to that subarray and its symbol in $X$ has the same
+label. If the labels differ, the third symbol must take the remaining
+label. Indeed, equality with either would put the row in that subarray
+by the argument for equal labels on the corresponding two columns.
+
+Thus $V$ and $W$ split the 81 rows into nine squares of side three.
+Each is Latin since the same rule holds for every choice of two of
+these columns and a pair of symbols determines a unique row.
+Completing the design still requires the symbols in $U$ and the
+distinguished column, with all the orthogonality conditions.
+
+\sub{A test for rejection before exact cover}
+Mark the twelve affine symbols of any subarray of order three. Its
+nine rows have four marks each. Every other row has at most one mark,
+since a pair determines an internal row. The marks occur $12\cdot9$
+times, so all 72 other rows have exactly one. Each candidate spread
+on page 9 partitions the arc, with one nontransversal block per affine
+column and one per direction on the axis. Its six rows contribute one
+mark each modulo three. Thus the sum of the four other counts must
+vanish modulo three.
+
+In one column the three blocks of a fixed direction partition the nine
+symbols. If the marked triple is a line of direction $a$, their counts
+are $3,0,0$ at $a$ and $1,1,1$ elsewhere. If the triple is not a line,
+the direction joining two of its points gives counts $2,1,0$.
+
+Suppose two marked triples are lines. If a third is not, take its
+varying direction and any fixed block of a different direction in
+the fourth column. Every such pair is a target. The two line columns
+can complete it in only two direction orders, each fixing a residue.
+They cannot accommodate all three residues. A missing target rejects
+the search. Thus all four triples must be lines in any surviving case.
+
+If two of their directions differ, take those two marked lines as a
+target. Both remaining blocks must contribute zero modulo three, so
+all four marked directions are distinct. Now exchange the first two
+directions. Using residues $0,1$, the four contributions then sum to
+two or four, again impossible.
+
+\sub{The pencil restriction}
+In an actual concentrated pencil all twelve triples of the three
+subarrays are already lines with common direction $O$. Joining $O$ to
+a symbol stays in both corresponding closed planes. Lean proves these
+restrictions. Pages 16--17 give further tests on the surviving designs.
+\tagline{The common direction also restricts which pairs of rows can occur in a single spread.}
+
+\section{14}{From layouts to labeled packets}
+Fix one of the four deficit profiles surviving page 10. Read its three
+parts in order and number the nine zeros accordingly. Even when some
+labels coincide, a permutation of the zeros realizes this order. Use
+the same permutation for all three packets.
+
+\sub{An ordered diagonal}
+In packet $p$, choose a specified zero of deficit zero. Its three cells
+meet all three posts on each side. Their other endpoints are distinct by
+uniqueness of joins. Order these cells by the numbers of those endpoints.
+Use this order for both sets of posts. The chosen zero now occupies the
+main diagonal of the square, without any exchange of the two sides.
+
+List the footprints of the repeated zeros in an order from page 11.
+If a cell occurs $s$ times on this list it occurs $2-s$ times among the
+singletons. Appending the missing copies in order of cell number thus
+gives an ordered list of all nine footprints. At each multiplicity we
+retain every possible permutation of the corresponding labels, subject
+to the chosen first zero.
+
+\sub{A test before assigning names}
+For cyclic packet order $p,q,r$, give cell $i$ weight $w_i=8^i$, with
+cell numbers starting at zero. Write $M_z$ for the footprint of zero
+$z$, and set $w(M)=\sum_{i\in M}w_i$. Let $F$ consist of unordered
+cell pairs in different rows and columns that share no zero. The links
+in the family of $r$ give a subset $H$ of $F$. The quota on page 3,
+multiplied by $w_i$ and summed over all nine cells, gives
+$$
+ \sum_z y_q(z) w(M_z)+\sum_{\{i,j\}\in H}(w_i+w_j)=3\sum_i w_i .
+$$
+Each used link is counted once at either endpoint, and each occurrence
+of a zero contributes its deficit in $q$ times the cell weight.
+
+For each list of footprints try the distinct strings of $q$-deficits.
+Test the equality by including or skipping each available link. An
+unattainable total rules out the entire string. We need only necessity
+of the equality. No inference from its base-eight digits is required.
+
+Assign unused zero names with the indicated deficits in $p$ and $q$.
+Reject a shared cell within a group and any reversal of the chosen
+diagonal order. Store the nine footprints in one integer, nine bits per
+zero. The kernel checks that all successful assignments occur in the
+supplied tables of panels.
+\tagline{The subset test uses the exact link counts. It may retain grids that fail the full coloring test.}
+
+\section{15}{A single chart for all four directions}
+\sub{Joining by endpoint pairs}
+A bit for each of the 27 cross-group pairs records whether its two
+footprints intersect. These pairs each have a unique join. The first two
+masks are disjoint, and the complement of their union fixes the third.
+Group the panels by mask before taking any products. The sizes below
+are counts in the certificate data, in the order of the four profile
+codes in {\code Tiles.remaining}.
+$$\vcenter{\halign{\hfil#\hfil\quad&\hfil#\hfil\quad&\hfil#\hfil\quad&\hfil#\hfil\quad&\hfil#\hfil\cr
+Profile&Panels in $p,q,r$&Mask triples&Representatives&Panel triples\cr
+\noalign{\smallskip\hrule\smallskip}
+1&16,\ 16,\ 16&8&1&64\cr
+2&88,\ 8,\ 44&4&1&32\cr
+3&400,\ 24,\ 312&24&6&352\cr
+4&976,\ 976,\ 976&944&42&27,648\cr}}$$
+For each mask triple, give a common renaming of zeros and packets and
+a change of row and column order for each panel. Check that the changed
+panels belong to the indicated representative lists. For each of the
+1,352 panel triples in the 50 representative products, check a second
+change of coordinates to a catalog chart. These witnesses only require
+inclusion. Minimality of the representative lists plays no role.
+
+\sub{Preserving the star directions}
+A packet permutation acts on the three nonzero stars. The permitted
+sets of grid transpositions have indicators $000,011,101,110$.
+Adding any of these strings modulo two permutes the four stars and
+changes exactly the required choices of side. The same numbering
+therefore carries all four sets of incidences, even though the table
+order of the directions can vary between entries.
+
+\sub{Checking every single row}
+Check the slot labels against the zeros absent at each post. In each
+direction index a vector of $9^6$ bits by the six digits on page 12.
+For each zero take the union of the digit conditions that hit it.
+Intersect the nine unions and discard the choices in which a selected
+cell uses the post of its slot. Every actual row survives. All surviving
+bits must occur among the six-digit rows of the corresponding table.
+
+One key records the three packet pairs in successive blocks of 81 bits.
+The four transfers use this same key, so disjointness is preserved.
+The projection certificates and the incompatible mask lists now prove
+Theorem 1 in Lean.
+\tagline{This completes the grid argument. The spread restrictions give the corollary without the general line bound.}
+
+\section{16}{A forced block in the parallel case}
+Take the common column $U$ and three side columns $V,W,X$ of page 13.
+Fix three different labels $I,J,H$ on the sides, respectively. Write
+$U_0$ for the common marked triple. The three triples $V_I,W_J,X_H$
+specify one off-diagonal square. Count only targets, so pairs already
+in a fixed spread are excluded.
+
+\sub{Counting marks in a candidate}
+Any transversal row containing a symbol of $U_0$ belongs to a diagonal
+square. Indeed, its symbol in $V$ belongs to some part $V_A$, and
+that symbol and the symbol of $U_0$ determine a row of the subarray
+labeled $A$. Thus it hits one of $V_I,W_J,X_H$. A row in the specified
+off-diagonal square has three side hits and avoids $U_0$.
+
+Consider a candidate spread with six transversal rows. Let $n$ be
+the number of these rows in the specified square. In each column
+the unique nontransversal block leaves six symbols for the rows.
+Write $u,v,w,x$ for the intersection sizes of those four blocks with
+$U_0,V_I,W_J,X_H$ in their respective columns. The side hits of the
+six rows satisfy
+$$
+ 3n+(3-u)\ \leq\ 9-v-w-x.
+$$
+In fact the $n$ rows contribute $3n$, and the $3-u$ occurrences of
+$U_0$ require at least as many additional side hits.
+
+At most one of the three side blocks uses direction $O$. By page 13
+the other two have one mark each. Hence $v+w+x\geq2$. If $n\geq2$
+the inequality gives $n=2$ and $u\geq2$. Since $u$ can only be zero,
+one or three, the block in $U$ contains all of $U_0$. It is the
+unique block $m$ on this triple.
+
+\sub{A matching is necessary}
+Suppose one row $l$ in the square has two distinct target partners
+$r,s$ there. Any candidate covering either pair must also cover
+$(l,m)$. An exact cover would have to assign both targets to the same
+candidate. That would place three rows from the square together, which
+we have just ruled out.
+
+Thus the target graph within each of the six off-diagonal squares
+must be a matching. Lean proves the rejection when this test fails.
+Page 17 couples the matchings in three squares at once.
+\tagline{A pair in any one of the six squares forces the very same block $m$ in its covering spread.}
+
+\section{17}{Nine spreads through the marked block}
+Keep the order of $V,W,X$ fixed. Write $Q=(I,J,H)$ for the square
+on page 16, $Q_1=(J,H,I)$ and $Q_2=(H,I,J)$. For a transversal row
+$l$ let $w_Q(l)$ count the positions at which its side labels agree
+with $Q$. Let $n_Q(R)$ count the rows of $R$ in that square.
+
+\sub{Cyclic balance}
+For any set $R$ of transversal rows,
+$$
+ \sum_{l\in R} w_Q(l) - 3n_Q(R)
+ = \sum_{l\in R} w_{Q_1}(l) - 3n_{Q_1}(R).
+$$
+Indeed, a diagonal row contributes one to either side. A row in
+$Q,Q_1$ or $Q_2$ contributes zero, since it agrees in all three
+positions or in none. Any other permutation of the labels agrees
+in exactly one position with each cyclic order. This exhausts the
+possibilities by page 13.
+
+If a candidate contains two rows in $Q$, its completion contains $m$
+by page 16. Each side block then has direction different from $O$.
+It uses one symbol of each marked triple. Thus the six rows have two
+hits on each chosen side triple, giving six for either sum of weights.
+The identity forces two rows in $Q_1$ and then two in $Q_2$. These
+account for all six rows. In particular, a candidate contributes either
+one unordered internal pair to each of the three squares or none to
+any of them. Summing over a cover proves that the three internal
+target counts agree. The formal search counts both orders of a pair.
+
+\sub{A simultaneous requirement}
+Fix a side column. Its block in a candidate through $m$ has three
+possible directions and three possibilities in each. Reusing such a
+block would repeat its pair with $m$. Hence a cover has at most nine
+candidates through $m$. Conversely, pair each of the six symbols of
+$U$ outside $U_0$ with each of the nine symbols of the distinguished
+column. These 54 pairs determine distinct transversal rows. Each is
+disjoint from $m$ and its pair with $m$ is a target, since the fixed
+spreads omit $m$. At six rows per candidate at least nine are needed.
+
+The same nine candidates must cover every target incident to $m$ and
+every internal target in all six off-diagonal squares. Their completed
+spreads cannot repeat any pair of blocks, even a pair outside these
+requirements. An internal target always occurs in a spread of the
+$2+2+2$ form above.
+
+\sub{The residual cover}
+Fix any such nine candidates and delete all their ordered pairs from
+the targets. A full cover containing the nine would give a partition
+of what remains by 99 candidates. Hence the search on page 9 with
+budget 99 would succeed for any choice of pivots. In Lean,
+{\code PackingCases} asks for a pivot rule giving an empty search
+for each such choice of nine on every regular parallel input passing
+the matching, equal-count and divisibility tests (page 19). Pages
+21--33 handle the two possible frequency patterns separately.
+\tagline{The formal proof splits the residual cover into the mixed and uniform patterns.}
+\section{18}{A design that passes the nine-spread test}
+The matching, equal-count and nine-spread tests allow the following
+example over the field of three elements. It also
+gives a check on the distinction between a local packing and a full
+extension. The example is independent of the Lean proofs.
+
+\sub{The columns and blocks}
+Use four disjoint copies of the affine plane, called $U$ and
+$V_c$ for $c=0,1,-1$. Include a fifth copy $E$ as the distinguished
+column. Index the 81 rows by $(u,a,i,b)$ and give them the symbols
+$$
+ U:(u,a),\qquad V_c:(i+cu,b+ca),\qquad E:(i+a,b-u).
+$$
+Each pair of columns recovers the row. For $E$ and $V_c$ this uses
+$1+c^2\ne0$. The arc points are the 36 symbols of the first four
+columns and four axis points indexed by the common directions. The
+blocks are the axis, each affine line with its direction point and
+each row restricted to the first four columns. Any two points have
+one join by construction.
+
+Use the vertical direction $O$. Mark $u=0$ in $U$ and, for each
+label $j$, mark first coordinate $j$ in all three $V_c$. The rows
+$u=0,i=j$ give the three required subarrays, each using $E$ once.
+The design is regular. Indeed, take any subarray with symbol triples
+$A$ in $U$ and $B$ in $V_0$. The triples in $V_1,V_{-1}$ are $B+A$
+and $B-A$. As $B+A$ has size three, every translate $B+x$ with
+$x\in A$ is the same. A nonzero difference of two such $x$ stabilizes
+$B$. Thus $B$ is a coset of a subgroup of order three, and $A$ and
+both other triples are cosets of the same subgroup.
+
+In an off-diagonal square, $u$ and $i$ are fixed. For two rows with
+different $a$, the values $b+ca$ agree for some $c$ between the rows.
+If $a$ agrees the rows meet in $U$. Hence all six internal target
+graphs are empty.
+
+\sub{Nine simultaneous candidates}
+For each $(s,h)$ take the six rows given by
+$$
+ u\ne0,\qquad a\ \hbox{arbitrary},\qquad i=a+1-su,\qquad b=si+h-u.
+$$
+They use the six unmarked symbols of $U$ once. In $V_c$ write their
+coordinates as $(y,z)$. Then
+$$
+ z-(s+c)y=h-c-(1+c^2)u.
+$$
+For each $u$ the three $y$ are distinct, leaving exactly the line of
+slope $s+c$ and intercept $h-c$. The three slopes and $O$ exhaust
+the directions. The map from $(a,u)$ to $E$ has determinant $2-s^2$,
+so the six rows also use distinct symbols of $E$.
+
+Complete each candidate with these three lines and the marked block
+$m$ in $U$. For fixed $u\ne0,a$, varying $s,h$ gives every $i,b$
+once. In each side column it also gives every nonvertical line once.
+Thus the nine spreads cover all targets at $m$ and share only $m$ in
+pairs. Page 19 rules out a full cover.
+\tagline{The example verifies the local conditions. It makes no assertion of ambient realizability.}
+\section{19}{A divisibility obstruction}
+The nine spreads on page 18 cannot extend. In fact no choice of
+spreads works for that design. We give a short computer-assisted
+exclusion. Lean proves the general test below. The enumeration for
+this particular input is a separate check in {\code verification/packing.py}.
+
+\sub{A necessary condition for an exact cover}
+Take any subset $M$ of ordered pairs. If every available candidate
+covers a multiple of $k$ pairs of $M$, the number of targets in $M$
+must be a multiple of $k$. Indeed, a cover partitions the targets.
+The same argument applies after deleting the pairs already covered
+by any fixed family. In either case use only candidates whose entire
+pair sets are still available.
+
+Suppose nine rows have all their mutual pairs among the targets and
+each candidate contains zero, one or six of the rows. Taking $M$ to
+be the ordered pairs of distinct rows among the nine, every candidate
+contributes either zero or $6\cdot5=30$. But $9\cdot8=72$ is not
+divisible by 30. This is {\code TD.Skeleton.reject\_nine} in Lean.
+
+\sub{The witness for the example}
+In the coordinates of page 18 take the nine rows
+$$
+ i=a,\qquad b=-u.
+$$
+In each side column the map $(u,a)\mapsto(a+cu,-u+ca)$ has
+determinant $1+c^2\ne0$. In $E$ the symbols are $(2a,-2u)$.
+Thus every pair is disjoint on the arc and none occurs in a fixed
+spread.
+
+To enumerate the candidates, choose one of the twelve affine lines
+in $U$. Use new coordinates $(r,t)$ there so the line is $r=0$.
+For a vertical line $u=h$ put $(u,a)=(r+h,t)$. For the line
+$a=du+h$ put $(u,a)=(t,r+dt+h)$. Use the same change with zero
+offset to express $(i,b)$ in coordinates $(j,z)$.
+
+The six rows use all six positions $(r,t)$ with $r\ne0$. For each
+fixed $r$, their $j$ values must form a permutation. Otherwise for
+a pair with equal $j$ and unequal $t$, some $c$ makes $z+ct$ agree
+as well. The pair would meet in $V_c$, since the translation of
+the coordinates there is fixed. Choose the two permutations independently
+and all six $z$ values, giving $12\cdot6^2\cdot3^6=314{,}928$
+choices. Require distinct $E$ symbols and require the unused triples
+on the sides to be lines that together with the chosen line use all
+four directions. These tests are necessary and sufficient by page 9.
+$$
+\vcenter{\halign{#\hfil\quad&\hfil#\quad&\hfil#\quad&\hfil#\cr
+Number of witness rows&0&1&6\cr
+Number of candidates&384&576&12\cr}}
+$$
+This exhausts the 972 candidates and proves the exclusion for this
+input. Next we allow the distinguished column to vary.
+\tagline{The example separates the nine-spread condition from the divisibility test.}
+\section{20}{Varying the distinguished column}
+\sub{Proposition 2 (computer-assisted)}
+Keep the first four columns and the common affine directions of page 18.
+For every choice of the fifth column making a transversal design, the
+spread search fails. The proof uses an independent finite enumeration
+in {\code verification/affine\_family.py}.
+
+\sub{All possible fifth columns}
+For a fixed symbol of the fifth column the nine rows using it take each
+symbol of the first four columns once. Call such a set a transversal.
+Conversely any partition of the 81 rows into nine transversals specifies
+a fifth column up to renaming. This enforces exactly the new pair
+conditions. The argument makes no linearity assumption on this column.
+
+Order the nine symbols of $U$ lexicographically. For each, choose one
+of the nine rows containing it, rejecting repeated symbols in any side
+column. This gives 648 transversals. To list the partitions, take the
+first unused row and try every transversal containing it and consisting
+only of unused rows. Removing that transversal and continuing gives
+each partition exactly once. The count is 63,666.
+
+\sub{Testing the candidates}
+Apply the coordinate enumeration on page 19, deferring the condition
+on $E$. There are 7,776 possible spreads. Index them by bits. For each
+unordered pair of disjoint blocks other than the axis, record the bits
+of the spreads containing that pair. There are 5,184 such pairs.
+
+For a partition, each transversal together with the axis gives one
+fixed spread. Thus $9\cdot36=324$ row pairs have been used. Delete
+the bits of all spreads containing any of these pairs. The surviving
+bits now impose exactly the condition on $E$, since two rows with a
+common fifth symbol occur in the same transversal.
+
+For every remaining target, its bit set must meet the surviving set.
+Test pairs of affine blocks first, followed by affine block and row,
+then two rows. For the remaining inputs try the 648 transversals as
+witnesses on page 19. Require all 36 internal pairs to be targets and
+intersection size zero, one or six with every surviving spread.
+$$
+\vcenter{\halign{#\hfil\qquad&\hfil#\cr
+First reason for rejection&Partitions\cr
+Missing pair of affine blocks&51,840\cr
+Missing affine block and row&11,664\cr
+Missing pair of rows&144\cr
+Divisibility obstruction&18\cr
+Total&63,666\cr}}
+$$
+This proves the proposition. It covers a family of inputs to the
+parallel problem. The argument does not show that the first four
+columns and directions of every surviving design have the form on
+page 18. Lean checks exclusion for this family on page 35.
+\tagline{Page 33 repeats this enumeration and treats two further arrays with the same method.}
+\section{21}{Two possible frequency patterns}
+In one off-diagonal square $Q$ let $u(x)$ count occurrences of $x$ in
+the common column and $e(y)$ those of $y$ in the fifth column $E$.
+We use the six $x$ outside $U_0$ and all nine $y$. Each frequency
+is unchanged on cyclic rotation. Indeed, apply the identity on page 17
+to all rows containing the given symbol. Each side triple contributes
+three hits by orthogonality. For the reverse order $Q'=(I,H,J)$
+write $u',e'$. Counting the rows with first side label $I$ gives
+$$u(x)+u'(x)=3,\qquad e(y)+e'(y)=2.$$
+In the second count one of the three rows lies on the diagonal.
+
+\sub{Proposition 3}
+If every internal target graph is a matching, the six squares are all
+of one of the following two types.
+\begin{itemize}
+\item Uniform. Three common symbols occur three times each. All fifth
+symbols occur once. The graph is empty.
+\item Mixed. Three common symbols occur twice and three occur once.
+Three fifth symbols occur twice, three once and three never. The
+graph has three edges.
+\end{itemize}
+To prove this, take a row with symbols $x,y$ and internal target
+degree $d$. Its five entries have $u(x)+e(y)+9$ occurrences in the
+square, including five in the row itself. Every other row contributes
+once unless the pair is a target, when it contributes zero. Thus
+$$u(x)+e(y)+d=4,\qquad 0\leq d\leq1.$$
+If $e(y)=2$, the three rotations give six occurrences and these
+meet the six available common symbols once each. Hence if some
+$u(x)=0$, all $e$ are one by their sum, and so are all $e'$.
+No frequency $u$ or $u'$ can then be one by the degree formula.
+This proves the uniform alternative, also if a zero occurs in $u'$.
+
+Otherwise the six $u$ are ones and twos summing to nine. Fix a
+singleton $x$. Its three occurrences across the rotations use three
+different double fifth symbols by the formula. Every double must
+meet $x$, so these are exactly the doubles. Apply this to the reverse
+order to count the zeros. Finally the sum of degrees is
+$36-\sum u^2-\sum e^2$, giving zero or six as claimed.
+\tagline{The proof uses only orthogonality, the three given subarrays and the matching condition.}
+
+\section{22}{The three classes of a mixed square}
+\sub{The uniform branch}
+In a uniform square each of the first four columns uses three symbols
+three times each. Each pair of columns therefore exhibits all nine
+symbol pairs once. Along with the fifth column this is a subarray of
+the kind on page 13. Two of its side triples are already lines in
+direction $O$. Regularity forces the common triple to be a line in
+that direction too. The reverse order uses the complementary triple
+outside $U_0$. Thus the original three diagonal squares extend to
+nine subarrays, all with the same direction. This argument and
+Proposition 3 are formalized in Lean.
+
+\sub{Proposition 4 (computer-assisted)}
+A mixed design cannot have the nine spreads required on page 17.
+The rest of the paper proves this by a separate finite calculation.
+
+Number the three side positions and the labels over the field of
+three elements. Write $A_k$ for the square with label $k+j$ at
+position $j$, and $B_l$ for the square with label $l-j$ there.
+The three side entries within any square form a Latin square of order
+three. They split the rows into three classes of three, with no side
+agreement inside a class and one agreement between any two rows from
+different classes. Indeed, after renaming symbols the entries are
+$(a,b,a+b)$, and the classes have constant $a-b$. The same description
+applies on the diagonal, where the classes are the common symbols.
+
+In an $A$ square call the common doubles $x$ and the singletons $y$.
+Write $e$ for double fifth symbols, $c$ for singletons and $f$ for
+absent symbols. In $B$ the roles of $x,y$ and of $e,f$ interchange.
+Within a class of three at most one pair is a target. The other pairs
+must share a common or fifth symbol. A repeated symbol cannot occur
+in different classes, since this would give two agreements. With
+multiplicities at most two there is just one possible arrangement
+up to order,
+$$ H=(x,e),\qquad L=(x,c),\qquad R=(y,e). $$
+Indeed two repeated pairs sharing a row must repeat different columns.
+A third repetition is impossible. The remaining entries of $L,R$
+are singletons. In each square each kind of symbol indexes the three
+classes bijectively. The targets are exactly the pairs $L,R$.
+\tagline{We use $H,L,R$ as row names from here on. Each class has one of each.}
+
+\section{23}{Coupling the six squares}
+The nine spreads partition the 54 rows outside the diagonal by page 17.
+Three spreads pair $L,R$ in every $A_k$, one class per square, and
+three do the same in every $B_l$. These are disjoint families by the
+six-row limit. The last three spreads use one $H$ per square, since
+two in a square would form an internal target.
+
+\sub{Labeling the classes}
+In $A_k$ the symbols $e,c$ are functions of $x,k$ and $y$ is a
+function of $e,k$. Each function is Latin by the class bijections
+and pair uniqueness across squares. Every Latin function of order
+three is affine with two nonzero coefficients. This follows by
+permuting the inputs and output to reduce its first row and column
+to $0,1,2$, which forces the remaining entries. Every permutation
+of three elements is affine.
+
+Name the $x,e$ so that $e=x+k$. In a spread of pairs the $x$ are
+distinct across $k$ and so are the $e$. Thus $x=k+i$ for some $i$,
+since slope $-1$ would repeat $e$. The $c$ must also be distinct,
+so the coefficients of $x,k$ in $c$ are equal. The coefficients of
+$e,k$ in $y$ must be opposite since $e=-k+i$. Hence $c$ depends
+only on $e$ and $y$ only on $x$, both by permutations. Name $c$
+by $e$ and $y$ by $x$. The same argument in $B$ makes its paired
+$x$ a fixed permutation of its $y$, and $c$ a permutation of $f$.
+
+\sub{One coordinate shared by each pair of squares}
+The squares $A_k,B_l$ share the side triple at $j=k-l$, with label
+$-k-l$. For a given $x$, its two occurrences in $A_k$ and one
+in $B_l$ exhaust this triple by orthogonality. The missing value
+after $H,L$ is the value of $R$ in the same class. Thus the $R$ in
+the class of $x$ in $A_k$ agrees there with the $R$ carrying $x$
+in $B_l$. Applying this also to $y$ shows that the class permutations
+are inverse. Indeed composing them preserves the $R$ value in $A_k$
+at each position as $l$ varies. The three $R$ vectors are distinct.
+So use the same index $x$ in both squares. Name $f$ by its paired
+$c$. In $B_l$ we have $c=sx+t(l+z)$ with $s,t$ nonzero.
+\tagline{The subscripts $k,l$ now specify one side and one of its three marked triples.}
+
+\section{24}{Finite check of the mixed case}
+At $(k,l)$ record the three shared $R$ values in class order. Rename
+the symbols of this triple independently. The five equality patterns
+are represented by $000,012,011,101,110$. For fixed $k$ each pair
+of classes must agree in one position as $l$ varies, and likewise for
+fixed $l$. Trying these patterns gives 18 grids.
+
+\sub{Recovering the other entries}
+In each square choose the $L$ values independently from the two
+alternatives to $R$ in their class. For $L,L$ and $L,R$ require one
+agreement across different classes and none between $L,R$ in the same
+class. Index the $L$ values by $c$ using page 23. At $(k,l)$ write
+$a_c,b_c$ for these entries from $A_k,B_l$ respectively.
+
+In the diagonal square of label $-k-l$, the row of fifth symbol $e$
+indexed by $c$ has value $a_c$ here. Indeed its other two occurrences
+on this triple are $H,R$ in $A_k$. Likewise the row of fifth symbol
+$f$ indexed by $c$ has value $b_c$. The diagonal row with fifth
+symbol $c$ itself avoids both values since they occur with $c$ in
+the two off-diagonal squares. They are distinct for the same reason.
+Thus these three diagonal rows share no side in pairs and form a
+class. Check the same agreement rules for $a,b$ along each diagonal.
+
+\sub{Testing the nine spreads}
+The $H$ value is the third symbol after $L,R$. For an $A$ spread of
+pairs, the three $H$ values at a fixed side, one from each $k$ with
+$x=k+i$, are exactly the omitted triple. For $B$ take $x=stl+i$
+by distinctness of $x,c$. Use all three $i$ in each order. These
+six lines must be distinct to avoid repeating a pair with $m$.
+The nine lines transverse to the marked triples form a Latin square,
+since any two points from different triples have a unique join.
+Test the six lines against all twelve affine Latin functions.
+Finally try all nine pairs of offsets for one spread of $H$ rows.
+Distinct $x,e$ in $A$ and $y,f$ in $B$ force the same slope choices
+as above. The two selected $H$ values must differ at every $(k,l)$.
+$$
+\vcenter{\halign{#\hfil\qquad&\hfil#\qquad&\hfil#\qquad&\hfil#\cr
+$(s,t)$&Diagonal tests&Line tests&One more spread\cr
+$(1,1)$&360&0&0\cr
+$(1,-1)$&144&0&0\cr
+$(-1,1)$&0&0&0\cr
+$(-1,-1)$&24&6&0\cr}}
+$$
+The counts include all three $z$. This proves Proposition 4.
+\tagline{See {\code verification/mixed.py}. The uniform computation starts on page 29.}
+
+\section{25}{An exact graph test for the remaining search}
+Fix direction $O$. Its four columns contribute three blocks each in
+that direction. Call these twelve blocks anchors. A vertex at anchor
+$t$ is a family of nine candidates containing $t$ whose ordered pair
+sets are mutually disjoint and which together cover all targets
+$(l,t)$. Join vertices at different anchors when their sets of covered
+pairs are disjoint. In particular this tests pairs away from the anchors.
+
+\sub{Proposition 5}
+Prescribe a vertex at the marked block $m$. The search on page 17
+after fixing these nine candidates succeeds for any specified pivot
+rule if and only if this vertex belongs to a clique of size twelve.
+
+Indeed a success extends the prescribed family to a cover without
+reusing any pair. The count on page 17 applies to every anchor,
+using its own column in place of $U$. Restriction to each anchor
+therefore gives a vertex. At $m$ this is exactly the prescribed family,
+already of size nine. Distinct anchors share $O$, so no candidate can
+contain both. The twelve vertices are adjacent in pairs.
+
+\sub{Counting the targets}
+For the converse, each point of the design is on thirteen blocks,
+since they partition the other 39 points into triples. A block meets
+48 others, twelve at each of its four points. Thus the 130 blocks
+have $130\cdot81$ ordered disjoint pairs. Each fixed spread consists
+of the axis and nine rows of one fifth symbol. These rows are disjoint
+on the first four columns by orthogonality. Two fixed spreads have
+only the axis in common, so they remove $9\cdot90$ different pairs.
+There remain exactly 9,720 ordered targets.
+
+Every candidate covers 90 targets. The twelve vertices of a clique
+use $12\cdot9\cdot90=9,720$ different targets, hence all of them.
+After removing the prescribed vertex, 99 candidates partition the
+residual targets. At every pivot one can choose the member of this
+partition containing the requested pair and continue.
+
+\sub{Scope}
+Lean proves the graph test and excludes the mixed pattern by
+Proposition 4. For uniform inputs, pages 27--28 give two necessary
+conditions and a shorter exact test. Pages 29--33 instead use
+individual pairs and the divisibility test of page 19.
+\tagline{For the independent proof, it suffices to rule out a clique on every uniform input.}
+
+\section{26}{Coupling before choosing coordinates}
+Here is an alternative proof of the coupling on page 23. It works
+directly with the symbols of the design and the nine spreads.
+
+\sub{Three families}
+A spread through $m$ uses exactly two symbols in $V_I$. None of its
+rows uses $U_0$. Hence those two rows come from $Q$ and its reverse,
+with respective counts $(2,0)$, $(0,2)$ or $(1,1)$. The counts
+are unchanged by rotation, by the balance on page 17. Each of the six
+ordered targets of $Q$ must be covered, and each spread of type
+$(2,0)$ covers two of them. There are three such spreads. Reversing
+the order gives three of type $(0,2)$, leaving three of type $(1,1)$.
+The two arms $L,R$ of a class travel together, since their target
+must be covered and neither can occur twice through $m$. A hub $H$
+has no partner in its own square. Thus the three families have exactly
+the prescribed forms.
+
+\sub{Three choices in the next square}
+Fix a class with symbols $(x,y,e,c)$ in $Q$. In the next square of
+its cycle, mark the class with the same $x$, the class with the same
+$e$, and the class whose arms travel with the original arms. The
+first two are different by uniqueness of the pair $(x,e)$ at a hub.
+The third differs from both, since a spread cannot repeat $x$ or
+$e$. This accounts for all three classes.
+
+The singleton $c$ occurs again. It cannot occur with $x$ by uniqueness
+of $(x,c)$, or in the same spread, so it occurs with $e$. Likewise
+$y$ occurs with $x$. This proves both couplings. For the two opposite
+orders, the missing value argument of page 23 identifies the right
+arm on a shared side. Two such agreements already identify a row
+by orthogonality. Thus the two class permutations are inverse.
+
+\sub{What the finite proof checks}
+Lean proves these incidence facts. It also proves that the normalized
+diagrams on page 24 are impossible. A weaker line test suffices.
+If two omitted triples agree twice, their affine blocks share two
+points and hence coincide. This would repeat a pair with $m$.
+The checker tests all pairs of the six triples at each side, then
+all offsets for one more spread. It needs no completion to a Latin
+square for this line test.
+
+Lean now constructs the chart as well. One alphabet names the
+singletons in both orders. Each side triple gets one numbering,
+used also on its diagonal. The first arm pair determines each track.
+One further spread supplies both hub tracks. This proves Proposition 4
+for the packings of page 17.
+\tagline{The two calculations use different line tests. Both exclude every normalized diagram.}
+
+\section{27}{Two matching tests for aligned subarrays}
+Fix an affine block $t$ in direction $O$ and a candidate through it.
+Let $A$ be any aligned subarray. Write $w$ for the number of marks of
+$A$ on $t$ and $n$ for the number of rows of the candidate in $A$.
+
+\sub{Proposition 6}
+We have $w+3n=3$. In particular the candidate uses exactly one row
+of $A$ if $t$ misses the marks of $A$, and none otherwise.
+
+{\it Proof.} A row in $A$ hits four marks, and any other row hits
+one by page 13. The six rows therefore hit $6+3n$ marks. The three
+other affine blocks have directions different from $O$. Each of
+them hits one mark, leaving $12-3-w$ marks to the six rows. Equating
+the two counts proves the assertion.
+
+\sub{One anchor and two arrays}
+Suppose $t$ misses the marks of both $A$ and $B$. In a vertex at
+$t$ each row of either array occurs once, since its pair with $t$
+is a target and cannot be covered twice. Proposition 6 now pairs
+the rows of $A$ bijectively with those of $B$.
+
+This gives a test on the candidate pool. Join two rows across the
+arrays when some candidate through $t$ contains both. Each subset
+of rows of $A$ must have at least as many neighbors in $B$.
+A violation of this Hall condition rules out the vertex and
+therefore the whole clique.
+
+\sub{One row and five anchors}
+Fix a row $l$ outside $A$. It hits one marked symbol. Exactly three
+rows of $A$ use this symbol and one uses the fifth symbol of $l$.
+The latter differs from the first three by orthogonality. The five
+other rows of $A$ are precisely the target partners of $l$.
+
+Consider every anchor $t$ that misses the marks of $A$ and forms a
+target with $l$. In a clique, the vertex at $t$ uses $l$ once.
+By Proposition 6 this assigns $t$ a partner of $l$ in $A$. Two
+anchors cannot assign the same partner, since the pair would be
+repeated. Every partner must occur by page 25, and its covering
+spread must have such an anchor. This gives a bijection of the
+eligible anchors with the five partners. Each assignment must be
+realized by a candidate through that anchor.
+
+Both tests are proved in Lean. They apply to all nine arrays in the
+uniform case. Page 29 drops the bijection requirements and asks
+only that each individual target have a candidate.
+\tagline{The general line bound in [1] concerns a larger class of designs than the pencil requires.}
+
+\section{28}{Seven anchors determine the other five}
+\sub{Proposition 7}
+Let $m$ be the prescribed anchor in $U$. Choose a second column $V$.
+Keep $m$ and the six anchors outside $U,V$. A choice of vertices
+there, including the prescribed one, extends to a clique on all twelve
+anchors if and only if the following test succeeds.
+
+Take the union of the seven families. Add {\it every} candidate all
+of whose ordered pairs are still unused. Require the resulting family
+to have size 108 with no repeated pair. When the test succeeds, the
+completion is unique.
+
+\sub{Recognizing a spread from its pairs}
+Suppose a completion exists. Let $G$ be its family of 45 spreads
+at the other five anchors. Each row lies in at most four members
+of $G$. In each of $U,V$ it meets one anchor, so at most two in
+each column remain available. If it misses $m$, at most three
+remain available in total.
+
+Take any candidate $C$ added by the test. Each of its pairs is covered
+by $G$, by Proposition 5. Suppose $C$ is absent from $G$. Each
+$B\in G$ misses some row $z$ of $C$, since its six rows determine a
+candidate. For each block in $C\cap B$, its pair with $z$ must be
+covered by a member of $G$. These members are distinct, since two
+blocks of $B$ cannot occur together again. Thus $\abs{C\cap B}\le4$.
+
+At most three rows of $C$ meet $m$, since they are disjoint and $m$
+has just three points in $U$. Choose distinct rows $x,y$ of $C$
+missing $m$. At most three members of $G$ contain $x$. At most one
+of these also contains $y$, and it can pair $x$ with at most three
+other blocks of $C$. For each of the others take $z=y$ in the
+preceding argument. Then $\abs{C\cap B}\le3$, giving at most two
+partners of $x$. This accounts for at most $3+2+2=7$ of the nine
+required partners, a contradiction.
+
+Thus the test adds exactly $G$. Conversely, the 108 spreads passing
+the test exhaust all targets by the count on page 25. Restriction to
+the anchors gives the required clique. Each specified vertex already
+has nine spreads, so it is unchanged.
+\tagline{Lean proves the seven-anchor criterion. The following argument avoids enumerating the seven vertices.}
+
+\section{29}{The nine ternary laws}
+\sub{Proposition 8 (computer-assisted)}
+No uniform input admits the clique on page 25. We prove this on
+pages 29--33. First discard the distinguished column $E$. Of the
+resulting four-column arrays, only three need to be tested with $E$
+restored. The reduction uses individual pairs, so the chosen candidates
+need not fit together at this stage.
+
+\sub{The outer labels}
+Work over the field of three elements, with $2=-1$. Call the affine
+columns $U,V_0,V_1,V_{-1}$ as on page 18. The nine subarrays on
+page 22 are cells $z=(u,i)$. The four labels of their vertical triples
+are the entries of
+$$
+ p(u,i)=(u,i,i+u,i-u).
+$$
+Indeed, give the three original marks labels $0,1,2$ in each side
+column and label the common triple 0. Use $u=1$ for one cyclic
+order and $u=-1$ for the reverse. Rotation preserves the common
+frequencies. The two orders use disjoint common triples, both outside
+the original one. This numbers all vertical triples consistently.
+
+\sub{The inner digits}
+In each column write a point as $(j,h)$ with $j$ the vertical label.
+Order the other three directions once for all four columns. Choose
+$h$ so their lines are $h=mj+d$ in the prescribed slope order
+$m=0,1,-1$. To see this, number the lines of slope zero by $h$.
+The next bundle gives three disjoint permutations of $j$. All ternary
+permutations are affine and disjoint ones have the same slope.
+Reverse $h$ if necessary to give these slope one. The last bundle
+uses the other three permutations.
+
+In a cell take the first two inner digits $a,b$ as row coordinates.
+Each of the other digits is Latin in $a,b$. Every ternary Latin function
+is affine, by applying the same permutation argument to its rows.
+Orthogonality forces opposite ratios of the two coefficients. Hence
+the four inner digits have the form
+$$
+ a,\quad b,\quad w(b+sa)+q,\quad x(b-sa)+r,
+$$
+where $s,w,x$ are signs and $q,r$ are arbitrary field elements. The
+72 possibilities may initially be chosen independently in each cell.
+\tagline{The same order-three calculation gives both coordinate systems. See {\code UniformLaw} and {\code UniformPlane}.}
+
+\section{30}{Support at one anchor}
+\sub{Which pairs are needed?}
+Fix the vertical line $u=0$ in $U$. It has 54 target rows in the six
+cells $u\ne0$, and 27 target lines, the nine nonvertical lines in each
+side column. Call the anchor supported if each of these 81 pairs belongs
+to some candidate, without imposing $E$. A candidate consists of six
+rows using distinct symbols in each column and four lines in distinct
+directions avoiding those symbols, one per column. It contains one
+row of each of the six cells. Indeed, two rows in one cell share a
+symbol since the four inner coordinates realize all four directions.
+
+\sub{Generate candidates before choosing offsets}
+Write $h_U,h_c$ for the inner digits on the chosen row in cell $(u,i)$,
+where $c=0,1,-1$ names a side column. On each of the two occupied
+triples of $U$ the digits form a permutation of $i$. The three omitted
+side lines use all three slopes. In a side triple $j=i+cu$, the rows
+for $u=1,-1$ must use the two digits outside that line. Thus
+$$
+ h_U=A_u+e_u i,\qquad
+ h_c=d_c+(m+ec)j+u\,\delta_{c,j}.
+$$
+There are twelve independent signs $e_1,e_{-1},e,\delta_{c,j}$ and
+six shifts $D=(A_1,A_{-1},d_0,d_1,d_{-1},m)$. Given the cell signs
+of page 29, these digits specify all twelve offsets by subtraction,
+for instance $q=h_1-w(h_0+sh_U)$.
+
+\sub{One representative per translation class}
+Reverse $h_U$ separately in either occupied triple to make $s=1$
+at $i=0$. This preserves the test, which never uses a nonvertical
+line in $U$. There are now 16 free cell signs. For each sign word
+and each of the $2^{12}$ candidate words, the offset vector has form
+$v+MD$. The matrix depends only on the cell signs. Each shift adds
+a constant on each occupied $U$ triple and a linear function of
+common slope in the side columns. It permutes the targets, so support
+is constant on each coset of the image of $M$.
+\tagline{The signs in the four-column array and the signs specifying one candidate play different roles.}
+
+\section{31}{Joining the twelve lists}
+Reduce $v$ by the six columns of $M$, recording a shift that realizes
+the representative. Add every kernel shift to this solution. For each
+resulting candidate mark its six rows and three side lines in an
+81-bit set for the representative. Keep exactly the full sets.
+The counts from {\code verification/uniform\_local.cpp} are
+$$
+\vcenter{\halign{\strut #\hfil\qquad&\hfil#\qquad&\hfil#\cr
+Rank of $M$&Sign words&Supported word--offset pairs\cr
+\noalign{\hrule height.45pt\vskip2pt}
+3&1&729\cr 4&36&0\cr 5&1,251&21,852\cr 6&64,248&396\cr}}
+$$
+There are 793 different sign words with at least one representative.
+
+\sub{Change of anchor}
+For a vertical line $p_D=h$ take $u'=p_D-h$ and $i'=p_F$ for another
+column $F$. Put the last columns in the order for which $p_F+p_D$
+and $p_F-p_D$ are signed copies of their forms. Indeed the four
+forms represent all projective directions. Use the same multipliers
+on the inner digits, so the slope labels are unchanged. The translations
+of vertical labels just change intercepts.
+
+To see the action within a cell, write its digit vector as
+$\sigma p(A,B)+v$ with componentwise signs
+$\sigma=(s,1,w,x)$, $(A,B)=(sa,b)$ and $v=(0,0,q,r)$.
+The same linear change of variables applies to $p(A,B)$.
+Thus the signs are permuted. Divide by the new second sign by
+absorbing it in both variables. If the permuted signs before division
+are $S_U,S_0,S_1,S_{-1}$ and the signed, permuted offsets are $v'$,
+the new offsets for $c=1,-1$ are
+$$
+ v'_c-S_c(S_0v'_0+cS_Uv'_U).
+$$
+This subtracts the contributions of the first two digits. Reversing
+an occupied $U$ triple changes both $S_U$ and $v'_U$ and leaves
+the result fixed. Reduce it modulo the local shifts on page 30.
+
+\sub{Joining the signs}
+Undo the two independent reversals in each word. Regard the two
+rows of three cells as a directed edge. The three ordered rows of the
+full array make a closed walk of length three, since the three anchors
+in $U$ see rows $(1,2),(2,0),(0,1)$.
+\tagline{Keep the starting row of the walk. All three vertical labels have prescribed names.}
+
+\section{32}{The three remaining arrays}
+The walks give 6,272 arrays. Testing the other nine sign words in
+column order and then label order leaves successively
+$$
+ 1093,\ 721,\ 655,\ 496,\ 433,\ 370,\ 307,\ 244,\ 181.
+$$
+For each array the twelve projections of the 18 offsets on page 31
+are linear. First impose membership in the affine span of each
+supported list by row reduction. Then test actual membership.
+Adding $D_C+m p_C$ to each digit in column $C$ relabels its points
+and lines, permuting slopes in common. The corresponding changes
+of offsets vanish under all twelve projections. Factor out their span
+by reducing a basis of the homogeneous solutions modulo these changes.
+Enumerate all linear combinations of the reduced basis about one
+particular solution. These are the counts in {\code verification/uniform.py}.
+$$
+\vcenter{\halign{\strut\hfil#\qquad&\hfil#\qquad&\hfil#\qquad&\hfil#\qquad&\hfil#\cr
+Arrays&Equation rank&Shift rank&Free digits&Survivors\cr
+\noalign{\hrule height.45pt\vskip2pt}
+108&12&4&2&0\cr 72&10&4&4&0\cr 1&15&2&1&3\cr}}
+$$
+In the last row every sign is positive.
+
+\sub{A direct proof of the offsets for positive signs}
+Write $X=i+u,\ Y=i-u$. Each of the three functions $q,r,Xq+Yr$
+sums to zero on the six cells off any vertical anchor. Indeed, choose
+one candidate there. In each column the six occupied digits sum to
+zero, by taking the complement of the omitted line. This proves the
+claim for $q,r$ by subtraction. In a column the sum of label times
+digit over the six points is the omitted slope, counting vertical as
+zero. This follows from $\sum j^2=-1$. The four slopes sum to zero.
+On a row the four products sum to $Xq+Yr$ by page 29.
+
+For any parallel class the three six-cell sums count each cell twice.
+Thus the total and then each three-cell line sum vanish. At fixed $Y$
+this gives $\sum_X Xq=0$ and $\sum_X q=0$, so $q$ is constant there.
+Likewise $r$ depends only on $X$. Each is affine in its argument by
+its three-term sum. The moment on $X=Y$ forces opposite slopes.
+Constant terms merely translate the last two columns. This leaves
+$$ q=tY,\qquad r=-tX,\qquad t=0,1,-1. $$
+\tagline{Lean proves the positive-sign argument and invariance under the two translations.}
+
+\section{33}{Restoring the distinguished column}
+\sub{The last test}
+For each of the three arrays on page 32, form the 81 rows and 48
+affine lines, each with its direction point. To generate the possible
+spreads before imposing $E$, choose an anchor and one row in each of
+its six cells. Discard any repeated symbol. The three unused points
+in each column must form a line, and the four directions must differ.
+This checks exactly the possibilities of page 30.
+
+An $E$-symbol occurs on a transversal of the four columns and hence
+once in each of the nine cells. List transversals in cell order and
+partition the rows by branching at the first unused row, as on
+page 20. For each partition discard spreads containing two members
+of any one part. For disjoint blocks outside the axis, test coverage
+of each pair except two rows in one part. For any surviving partition
+try all transversals as nine-row witnesses on page 19. This step
+requires every internal pair to be a target and every surviving
+candidate to meet the witness in zero, one or six rows.
+$$
+\vcenter{\halign{\strut #\hfil\qquad&\hfil#\qquad&\hfil#\cr
+&$t=0$&Each of $t=1,-1$\cr
+\noalign{\hrule height.45pt\vskip2pt}
+Candidates before $E$&7,776&1,620\cr
+Transversals&648&135\cr
+Partitions&63,666&375\cr
+\noalign{\hrule height.45pt\vskip2pt}
+First failure on two lines&51,840&375\cr
+First failure on a line and a row&11,664&0\cr
+First failure on two rows&144&0\cr
+Nine-row obstruction&18&0\cr}}
+$$
+The middle column reproduces Proposition 2. No partition survives.
+This proves Proposition 8. By pages 17 and 21--25, an extension would
+have to be mixed or uniform. Propositions 4 and 8 rule out both.
+Together with Theorem 1 and the full block argument on pages 2 and
+8, this proves the corollary independently of the line bound in [1].
+
+\sub{Formal scope}
+Lean proves {\code Uniform.Signs} and {\code Uniform.Endings}.
+The first forces positive signs under support at all twelve anchors.
+The second excludes every fifth column on the three resulting arrays.
+The kernel uses the same geometric tests with different finite
+certificates. The counts above describe the independent enumeration.
+\tagline{The independent check is in {\code verification/uniform\_finish.py}. Run it through {\code verification/uniform.py}.}
+
+\section{34}{Checking the sign argument in Lean}
+\sub{Nine sites and twelve permutations}
+Move the anchor to $u=0$ and use sites $(u,y)$ in the ternary plane.
+At $(0,y)$ record the omitted line on side $y$ by its slope and
+intercept. At $(u,y)$ with $u\ne0$ record the chosen row in the cell
+$(u,-uy)$. Each site has two ternary coordinates. Support requires
+every pair of values at every site, possibly from different spreads.
+
+There are four readings at a site, indexed by the four forms on
+page 29. On $u$ constant read the common digit, or the slope if
+$u=0$. On $y+uj=c$ read the digit on side $c$ at label $j$, or the
+value of the omitted line there if $u=0$. Indeed $-uy+cu=j$ when
+$u\ne0$. Each triple of readings on one line is a permutation. On
+the first three lines this follows from distinct symbols and directions.
+On each other line, the two rows have different digits and both
+avoid the omitted line.
+
+After an invertible change of the two coordinates at each site, the
+four readings are signed copies of the four forms plus offsets. For
+example replacing $(a,b)$ by $(ua,b+ya)$ turns the form $b+ca$
+into the reading indexed by $j$ when $c=y+uj$. The common digit
+acquires the corresponding sign. The files {\code SignCoordinates}
+and {\code SignState} prove the identities in every anchor frame.
+
+\sub{Eliminating unknown offsets}
+Each of the twelve permutations has form $A+et$, $e=\pm1$, in a
+line parameter $t$. Subtract the reading at $t=0$ from the other two.
+The resulting 24 equations are linear in the site coordinates, the
+offsets and the twelve slopes. A combination eliminating the site
+coordinates has a fixed value on all witnesses for one table. Split
+the $2^{12}$ slope choices by these values. A combination reading one
+form at one site must attain all three values in the group containing
+the witnesses. Two independent readings there must attain all nine
+pairs. A missing value or pair therefore excludes the group. Lean
+checks the combinations and the missing values using two bit planes
+for arithmetic modulo three.
+
+\sub{Changing signs and joining anchors}
+Reversing one site or one line preserves support. Fix signs on a
+spanning tree of the incidence graph, leaving $36-(9+12-1)=16$
+bits. For each discarded word Lean checks a descending path of
+affine changes to one of 182 rejected words. The 793 remaining
+words give 6,272 closed walks as on page 31. Other anchors reduce
+these to 181 arrays. The 180 arrays with a negative sign map to five
+representatives. For each, one anchor forces an offset form to be
+nonzero, but one or two others force it to be zero by the same
+projection test. This proves {\code Uniform.signs}.
+\sub{An example of incompatible equations}
+Number the cells $0,\ldots,8$ in lexicographic order, make the first
+sign positive at each cell and encode negative signs at the other
+three entries by weights $1,2,4$. For the representative
+$(2,4,1,7,7,3,4,2,1)$ let $v_{ij}$ be the offset in cell $i$ at
+entry $j$, numbering entries from zero. The relevant form is
+$$
+ v_{31}+v_{32}+v_{33}-v_{60}-v_{61}+v_{62}+v_{80}+v_{82}-v_{83}.
+$$
+The anchor $u=0$ forces zero. Interchanging the two outer coordinates
+and using the anchor at outer label $i=1$ forces a nonzero value. Both tests
+allow arbitrary offsets at all four entries of every cell.
+\tagline{The two tests use the same offsets. See {\code SignReject22150754} for the two certificates.}
+
+\section{35}{Checking the last column in Lean}
+\sub{Three exact covers}
+For a fixed array on page 32, number its column symbols from 0 to
+35 and its four directions from 36 to 39. An array row covers its four
+symbols. An affine line covers its three symbols and its direction.
+Lean checks these incidences directly against the ternary formulas.
+
+The three searches use the following objects and choices.
+$$
+\vcenter{\halign{\strut #\hfil\qquad&\hfil#\hfil\qquad&#\hfil\cr
+Search&Objects&Choices\cr
+\noalign{\hrule height.45pt\vskip2pt}
+Transversal&36 symbols&9 rows\cr
+Spread before $E$&40 points&6 rows and 4 lines\cr
+Partition&81 rows&9 transversals\cr}}
+$$
+A compatible fifth column gives the last cover. In fact, pairing its
+digit with any one column gives an injection between two sets of
+size 81, hence a bijection. Each fibre of $E$ therefore covers every
+symbol in every column once.
+
+At a search node the certificate specifies an uncovered object.
+Lean checks that the children include every choice through it still
+disjoint from the partial cover. Thus every actual cover has a path.
+In the first two searches each full path ends with a common index for
+the selected choices. A further check forbids any two choices at
+that index from sharing an object. Since a cover uses all objects,
+no extra choice can have the same index. This certifies the lists
+used in the partition search.
+
+\sub{What a terminal witness proves}
+Track the chosen transversals and discard each spread meeting a
+chosen transversal twice. At a leaf give two disjoint blocks with
+no surviving spread through both. If both are rows they must also
+belong to different parts. This contradicts pair coverage. A second
+kind of witness gives nine pairwise disjoint rows from distinct
+parts. A surviving spread containing two of the nine must then
+contain no row outside them. Its six rows all belong to the nine,
+giving the divisibility obstruction of page 19.
+
+\sub{Reducing the largest search}
+For $t=0$, start with the transversal containing row zero. Write a row
+as a pair of vectors $z=(u,i)$ and $v=(a,b)$. To find relabelings,
+choose a row $(z_0,v_0)$ on that transversal and use the maps
+$$
+ (z,v)\longmapsto
+ \bigl(G(z-z_0),\,G(k(v-v_0)+m(z-z_0))\bigr),
+$$
+where $G$ is an invertible ternary matrix of size two, $k=\pm1$ and
+$m$ is arbitrary. The same $G$ permutes the four forms up to signs
+on both coordinates. The common change of slope preserves the direction
+classes. Invert a relabeling when needed to reach the representative.
+
+Lean checks a permutation of the 40 points and 129 blocks for each start.
+These permutations preserve incidence, rows, symbols and both kinds
+of witness. They reduce 72 starts to two. The two searches have
+957 and 860 leaves, respectively. One leaf needs the nine-row test.
+For each nonzero parameter Lean checks all 375 partitions directly.
+
+This proves {\code Uniform.endings}. The theorem {\code no\_pencil}
+in {\code TomarPencil} now excludes the pencil from the secant
+incidences on page 1 alone. It does not require the line bound in [1].
+\tagline{The kernel checks the certificates from their definitions. The programs generating them supply no hypotheses.}
+
+\section{36}{How many closed planes can the arc contain?}
+Call a secant an {\it axis} if its block lies in at least three closed
+planes. Any two distinct closed planes intersect in a block. They have
+four points in common by page 8, and the join of any two of these
+points accounts for all four.
+
+{\bf Theorem 2.} There are at most eight closed planes in the arc.
+If there is no axis, there are at most six.
+
+\sub{Distinct axes are disjoint on the arc}
+Let $d$ be an axis. The four planes on $d$ constructed on page 8
+cover $K$. They are the only ones on $d$, since a fifth would have
+a point off $d$ in one of the four, giving five common points.
+
+Suppose another axis $m$ meets $d$ in an arc point $O$. Choose a
+second arc point of $m$. One of the planes on $d$ contains that
+point and hence all of the block of $m$. Thus the two families
+share a plane. The other three planes on $m$ give exactly the
+three subarrays of page 8. In each affine column, joining $O$ to
+any selected symbol gives the selected triple with direction $O$,
+as on page 13. This argument uses only the two axes.
+
+Such an aligned triplet cannot extend to the required spreads.
+Pages 21--26 exclude the mixed case and pages 27--35 exclude the
+uniform case. Yet the outside points supply those very spreads.
+Thus two distinct axes cannot meet on the arc.
+
+\sub{Counting at four points}
+If $d$ is an axis, each plane outside its family of four meets $d$
+in just one point. If two such planes meet $d$ at the same point $O$,
+their common line $m$ passes through $O$. One of the four planes on
+$d$ contains $m$ by the same join argument. This would make $m$ a
+second axis through $O$. So there are at most four additional planes,
+one per point of the block of $d$.
+
+Now suppose there is no axis. At most three planes pass through any
+arc point. Indeed, four such planes would have six distinct common
+lines through that point, since a repeated line belongs to at least
+three planes. This is the excluded pencil. Fix any two planes, if
+available. Each further plane meets their common line, and each of
+its four points can accommodate at most one further plane. This gives
+the bound $2+4=6$.
+
+\sub{The ambient formulation in Lean}
+The theorem {\code no\_projective\_pencil} starts with a finite
+projective plane of order 12 and the zero-or-four line condition on
+$K$. The lines through an arc point give $1+13\cdot3=40$ points.
+An embedded plane of order three has 13 points and contributes four
+on each join. Even if concurrence refers to the ambient extensions,
+$O$ lies in $K$, since an outside point lies on only one extended
+line of each subplane. This recovers the hypotheses on page 1.
+\tagline{Lean proves the two bounds in {\code Arc.eight\_planes} and {\code Arc.six\_of\_cap}. The first requires no line bound.}
+\end{document}

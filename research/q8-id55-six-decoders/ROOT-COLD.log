@@ -1,0 +1,22 @@
+bases.py: OK
+decode55.py: OK
+decoder.py: OK
+mitm.py: OK
+markers.in: OK
+crossings.log: OK
+decode.log: OK
+PROOF.md: OK
+replay.sh: OK
+independent literal matrix columns 672
+complete? True kernel 0 tested-cap 642 keys None outside hits 0
+disposition 0 0
+complete? True kernel 0 tested-cap 642 keys None outside hits 0
+disposition 0 0
+complete? True kernel 0 tested-cap 207046 keys None outside hits 0
+disposition 0 0
+complete? True kernel 0 tested-cap 207046 keys None outside hits 0
+disposition 0 0
+complete? True kernel 0 tested-cap 207046 keys None outside hits 0
+disposition 0 0
+complete? True kernel 0 tested-cap 209628 keys 209628 outside hits 0
+disposition 0 0

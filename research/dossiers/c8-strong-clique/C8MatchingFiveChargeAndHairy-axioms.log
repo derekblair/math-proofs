@@ -1,0 +1,14 @@
+Lean 4.34.1 (arm64-apple-darwin24.6.0), commit 5045d0056413266e57c625dcd7c365b10e377c52
+Mathlib d13f23b723b8a846827a245b89c10fc7d3f11612
+2026-11-29 UTC; matching-support/replay-five-atlas-parts-lean.sh MODE.
+
+charge-295: exit 0, exact composed stdin SHA-256 9af0515285de1c7d4bcb47807e821172d178b49025ac1e0cbdbb2a547d05cbd0
+'C8Skeleton.ContactMask.pair_bank_cut' depends on axioms: [propext, Classical.choice, Quot.sound]
+'C8Skeleton.ContactMask.bound_from_one_exception' depends on axioms: [propext, Classical.choice, Quot.sound]
+'C8Skeleton.ContactMask.types_295_7_sound' depends on axioms: [propext, Quot.sound]
+'C8Skeleton.ContactMask.types_295_7_complete' depends on axioms: [propext, Classical.choice, Quot.sound]
+'C8Skeleton.ContactMask.row295_cap7_upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+hairy-five: exit 0, exact composed stdin SHA-256 a0f938c9bb84120a757a4109dc739396e59fb11d5537eff543bd32869110b6b5
+'Hairy5Rigid.edge_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'C8Skeleton.ContactMask.row0_hairy_upper' depends on axioms: [propext, Classical.choice, Quot.sound]
