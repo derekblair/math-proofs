@@ -565,6 +565,8 @@ Thirteen modules across [`lean/Mathproofs/Topology/`](lean/Mathproofs/Topology/)
 
 - [Balance and adjacent pairs in a strict majority order](preprints/majority-chord/) ([PDF](preprints/majority-chord/paper.pdf), [source](preprints/majority-chord/paper.tex), [Lean proof map](lean/docs/majority-chord.md), [verification](VERIFY-184.md), PR #184). **[PROVED]** A swap inequality localizes balance in uniform linear extensions. With a strict total majority order and at least two labels, width at most two guarantees an adjacent maximizer. [Lean](lean/MathProofs/MajorityChord.lean) certifies a nine-label example with global maximum $282/566$ and adjacent maximum $280/566$, and a width-three example with maxima $172/347$ and $171/347$.
 
+- [Counting linear extensions by Hasse vertex cover](preprints/hasse-vertex-cover-fpt/) ([PDF](preprints/hasse-vertex-cover-fpt/paper.pdf), [source](preprints/hasse-vertex-cover-fpt/paper.tex), PR #187). **[PARTIAL]** From the strict comparison matrix, [Lean](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseCost.lean) proves the exact count and bounds the number of algebraic stages by a primitive-recursive function of the Hasse vertex-cover number times a quadratic in the input length. The uniform bit-time theorem remains open in Lean. [Verification](VERIFY-187.md) · [Research report](research/reports/2026-11-29-hasse-vertex-cover-fpt/)
+
 ## Versions and citations
 
 Corrections and revisions are recorded as new versions, with previously released versions remaining accessible in git history — see [`history.md`](history.md). To cite an individual manuscript, use the BibTeX block in its `preprints/<slug>/README.md`.

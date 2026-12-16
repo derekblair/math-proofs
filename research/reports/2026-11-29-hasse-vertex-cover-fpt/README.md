@@ -1,6 +1,8 @@
 # Exact linear-extension counting is FPT by Hasse vertex-cover number
 
-**Theorem.** There is a deterministic exact algorithm for counting the
+[Paper](../../../preprints/hasse-vertex-cover-fpt/paper.pdf) · [Verification and remaining obligations](../../../VERIFY-187.md)
+
+**Written theorem.** There is a deterministic exact algorithm for counting the
 linear extensions of an explicit n-element finite poset in time
 f(k) n^O(1), for k the vertex-cover number of its undirected Hasse graph.
 The parameter is the number of vertices covering all **cover relations**,
@@ -190,15 +192,14 @@ via direct truncated formal multiplication and independently
 computed linear-extension counts via subset DP. It tests genuinely
 degenerate matrices, multiplicities, zero and negative population
 offsets, and Hasse-only covers with comparable outside vertices.
-Lean checks the graph separation that makes gap assignments work,
-and the diagonal evaluation identities used in the generic proof.
+Lean connects the original comparison matrix to the full interpolated count.
+The stage and integer bounds below describe its algebraic evaluation.
 The independent analytic proof/replay is included as a cross-check,
 not a dependency of this elementary recurrence proof.
 
 The result answers the stated parameterized algorithm question at
-the level of a written theorem. The full asymptotic algorithm,
-multivariate duality, and bit bounds are not yet wholly formalized
-in Lean. No new theorem is asserted for bounded Hasse treewidth
+the level of a written theorem. The uniform machine implementation
+and its running time remain open in Lean. No new theorem is asserted for bounded Hasse treewidth
 alone. Live Google was not accessible; the primary paper and
 indexed related work were examined, so no literature priority is
 claimed.
@@ -228,11 +229,11 @@ polynomial dimension and the star evaluation points constructed from the
 generic minors, positive generalized Vandermonde nonvanishing, factorial
 dual matrix identities, conditional support descent, the exact rational
 adjugate iteration, and the deterministic interpolation/sample count.
-The support-layer link to the actual coefficient system and the full
-machine-level target are not yet proved. Run the complete exact checks as
+The later bundles below establish the support-layer link. Run the historical report checks as
 `bash research/reports/2026-11-29-hasse-vertex-cover-fpt/check.sh`
 from the repository root. The report checks are separate from the default
-Lean package CI.
+Lean package CI. For the additional modules and the combined axiom audit
+see the [standalone verification instructions](../../../VERIFY-187.md).
 
 The latest verification bundle checks the actual polynomial restriction
 coefficients and concrete station dual kernel, multinomial CE contraction,
@@ -287,6 +288,31 @@ interpolation of the **actual recursive evaluator** on certified positive
 integer points returns the unperturbed coefficient, without assuming
 the input matrix has generic minors. This is correctness of the algebraic
 evaluator, not its executable time complexity or the entire poset algorithm.
+
+## From the input to the count
+
+[HasseCount](HasseCount.lean) proves `answer_exact` for the original
+`Input`. [HasseGreedy](HasseGreedy.lean) computes a Hasse cover from
+the matrix and bounds its size by twice that of any witness.
+[HasseOrders](HasseOrders.lean) partitions the extensions by their
+core order. The implementation of the coefficient formula uses
+`2h+2` slots, including an empty slot and fixed core labels. It uses
+`h+(h+1)^2` types including unused endpoint pairs. This padded version
+of §1 gives each label a unique slot in the reconstructed lists and
+keeps both dimensions bounded in terms of the parameter.
+
+[HasseCost](HasseCost.lean) proves `counting_stages` for the same
+count. [HasseStored](HasseStored.lean) bounds normalized coefficients
+through recursive calls and array updates. [HasseCramer](HasseCramer.lean)
+identifies each update with the quotient of two size-bounded determinants.
+[HasseReconstructionSize](HasseReconstructionSize.lean)
+bounds unreduced fractions through interpolation, labeling and summation.
+[HasseRecovery](HasseRecovery.lean) proves exact integer division and
+the output length bound in addition to the count and stage bound.
+These results do not supply a finite machine or a time bound for implementing
+each algebraic stage. [HasseFiniteTarget](HasseFiniteTarget.lean) makes
+the work alphabet condition explicit and proves the original target
+follows from this strengthened target.
 
 ## Near-optimal jump score histograms
 
