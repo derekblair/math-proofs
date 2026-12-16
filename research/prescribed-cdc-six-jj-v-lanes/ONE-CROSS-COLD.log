@@ -1,0 +1,19 @@
+helpers.cpp: OK
+packed.cpp: OK
+phase2-direct.cpp: OK
+phase2.cpp: OK
+strict.cpp: OK
+ReciprocalBits.lean: OK
+VLineProjection.lean: OK
+verify_one_cross_strict.py: OK
+verify_v_line_projection.py: OK
+README.md: OK
+replay.sh: OK
+/tmp/peter-five-closure/profiles.txt: OK
+cohort pairs 277351315456 strict-line miss 136911 3-cut relaxed misses 69354 projected groups 8361
+pairs 1450064511 projected hits 1450064511 full upper-cut fails 0 residual 0
+pairs 1450064511 projected hits 1450064511 full upper-cut fails 0 residual 0
+cap-free code-pairs 558495 hits 558495 missed 0
+cap-free code-pairs 558495 hits 558495 missed 0
+one cross strict exact iff 831 169
+literal iff: 1476 hits 124 misses

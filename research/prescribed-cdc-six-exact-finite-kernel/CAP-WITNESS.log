@@ -1,0 +1,5 @@
+three-mark exact first-cap-change search processed / discovered 73 83
+K-free cap-change witness (((((2, 0), 1), ((1, 0), 2)), (2, 1)), 0, (2, 3), (3, 3), 15)
+literal counts 8 9
+three-mark matching K-free arms; glued cuts (3, 4, 4) (4, 4, 4)
+six-mark matching, changed branch K-free 120 loads; sole bad old cut 1

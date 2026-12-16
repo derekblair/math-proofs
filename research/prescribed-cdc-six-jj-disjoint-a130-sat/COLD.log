@@ -1,0 +1,35 @@
+caps.cpp: OK
+coverage.cpp: OK
+domain.cpp: OK
+encode.cpp: OK
+helpers.cpp: OK
+owners.cpp: OK
+packed.cpp: OK
+trim_jj_rup.cpp: OK
+AffineMatching.lean: OK
+AffineSupport.lean: OK
+CheckShardLRAT.lean: OK
+replay.sh: OK
+README.md: OK
+INPUT.sha256: OK
+CNF.sha256: OK
+PROOF.sha256: OK
+/tmp/peter-five-closure/profiles.txt: OK
+literal bad edges 14364072 bad+affine-isolation 5025612
+isolated A=130 old size=16; roles 14063 13727 13727
+residual.txt: OK
+profiles.txt: OK
+owners.txt: OK
+caps.txt: OK
+domain.txt: OK
+safe affine rank propagation clauses 75642
+temporary exact finite CNF vars 86312 clauses 4440770 cut masks 0
+shard.cnf: OK
+/workspace/scratch/ccefe578284a/conjecture-research/JJ-Disjoint-A130-Cap-Free-proof.lrat.gz: OK
+pure-RUP checked full anchor 86312 4440770 2926023 22838912 120251; trimmed 571147 input clauses 127963 learnt 11338210 units and empty
+proof.bin: OK
+trim.cnf: OK
+trim.lrat: OK
+'Std.Tactic.BVDecide.LRAT.check_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+Lean library check: 571147 clauses, 127963 actions
+Std.Tactic.BVDecide.LRAT.check accepted; soundness theorem Std.Tactic.BVDecide.LRAT.check_sound applies.

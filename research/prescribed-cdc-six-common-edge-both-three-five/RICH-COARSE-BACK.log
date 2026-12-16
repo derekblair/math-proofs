@@ -1,0 +1,7 @@
+cut-capped minimal stencils 18675
+start 6757 literal 5283 canonical targets
+reverse color closure 6583 probes 14771925
+literal births 4973981
+live ancestor closure 0 of which roots 0
+literal terminal bitmap direct-control blocks 2631
+DONE states 6583 checks 2879769732 color 1142 cut root 0 adv 0 states 0
