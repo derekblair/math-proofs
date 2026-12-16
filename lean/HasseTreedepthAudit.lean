@@ -3,8 +3,9 @@ import MathProofs.HasseTreedepth
 
 /-! Check the headline with equitable coloring and the prime window written out, check the
 definitions of linear extensions, treedepth, Hasse diagrams and height, check the reduction of
-Fellows et al. and the corollary with their definitions written out, then inspect every
-declaration of every imported project module, including private ones. -/
+Fellows et al. and the corollary with their definitions written out, check the tree machine,
+run the explicit construction on small inputs, then inspect every declaration of every imported
+project module, including private ones. -/
 
 open HasseTreedepth Finset
 
@@ -100,38 +101,128 @@ example (P : Param.PosetCode) (i j : Fin P.N) :
       P.height = sInf {h | HeightLE P.rel h} :=
   ⟨Iff.rfl, Iff.rfl, rfl, rfl, rfl⟩
 
+/-- The two assumptions on building the queries: polynomial time in the size of the code. -/
+example (M : Param.CostModel) :
+    (Param.BuildsFellows M ↔ ∃ t, M.Runs Param.fellowsCode t ∧
+      ∃ C e, ∀ x, t x ≤ C * (Param.csize x + 1) ^ e) ∧
+    (Param.BuildsGadget M ↔ ∃ t,
+      M.Runs (fun q : Param.GraphCode × ℕ × ℕ => Param.gadgetCode q.1 q.2.1 q.2.2) t ∧
+      ∃ C e, ∀ q, t q ≤ C * (Param.csize q + 1) ^ e) :=
+  ⟨Iff.rfl, Iff.rfl⟩
+
+/-- The two matrices, written out: the instance of Fellows et al. and the gadget poset, their
+elements numbered by an explicit enumeration. -/
+example (x : Param.MCCCode) (g : Param.GraphCode) (r p : ℕ) :
+    Param.fellowsCode x = ⟨FinEnum.card (Fellows.EVert x.graph x.col), fun i j =>
+      decide ((Fellows.eqGraph x.graph x.col).Adj (FinEnum.equiv.symm i) (FinEnum.equiv.symm j))⟩ ∧
+    Param.gadgetCode g r p = ⟨FinEnum.card (RedPoset g.graph r p), fun i j =>
+      decide (redLt g.graph r p (FinEnum.equiv.symm i) (FinEnum.equiv.symm j))⟩ :=
+  ⟨rfl, rfl⟩
+
+/-! ### W[1] -/
+
+/-- W[1] and W[1]-hardness, written out: FPT reductions to weighted satisfiability of the
+well-formed circuits of weft at most one and depth at most `d`. -/
+example (M : Param.CostModel) (P Q : Param.ParamProblem) :
+    (Param.W1 M P ↔ ∃ d, Nonempty (Param.FPTReduction M P (Param.wcs d))) ∧
+    (Param.W1Hard M Q ↔ ∀ P, Param.W1 M P → Nonempty (Param.FPTReduction M P Q)) :=
+  ⟨Iff.rfl, Iff.rfl⟩
+
+example (d k : ℕ) (C : Param.Circuit) :
+    ((Param.wcs d).Yes (C, k) ↔ C.WellFormed ∧ C.weft ≤ 1 ∧ C.depth ≤ d ∧
+      ∃ x : Fin C.n → Bool, (univ.filter fun i => x i = true).card = k ∧ C.output x = true) ∧
+    (Param.wcs d).param (C, k) = k :=
+  ⟨Iff.rfl, rfl⟩
+
+/-- The circuit definitions on small circuits: one input read by an and gate is satisfied with
+weight one and not with weight zero; a circuit without gates is rejected; two large or gates under
+a large and gate have weft two and depth two, so they are rejected for weft one. -/
+example :
+    let c1 : Param.Circuit := ⟨1, [⟨.and, [0]⟩]⟩
+    let c2 : Param.Circuit := ⟨3, [⟨.or, [0, 1, 2]⟩, ⟨.or, [0, 1, 2]⟩, ⟨.and, [3, 4, 0]⟩]⟩
+    (Param.wcs 1).Yes (c1, 1) ∧ ¬ (Param.wcs 1).Yes (c1, 0) ∧
+      ¬ (Param.wcs 1).Yes ((⟨1, []⟩ : Param.Circuit), 0) ∧
+      c2.WellFormed ∧ c2.weft = 2 ∧ c2.depth = 2 ∧ ∀ k, ¬ (Param.wcs 2).Yes (c2, k) := by
+  intro c1 c2
+  refine ⟨?_, ?_, ?_, by decide, by decide, by decide,
+    fun k h => absurd h.2.1 (by show ¬ c2.weft ≤ 1; decide)⟩ <;>
+  simp only [Param.wcs] <;> decide
+
 /-- **Corollary 1.2** with the hypothesis on counting written out. -/
-example (M : Param.CostModel) (W1 : Param.ParamProblem → Prop)
-    (hW1 : ∀ P, W1 P → Nonempty (Param.FPTReduction M P Param.mcc))
-    (hbuild : Param.BuildsQueries M)
+example (M : Param.CostModel) (hW1 : Param.W1Hard M Param.mcc)
+    (hF : Param.BuildsFellows M) (hG : Param.BuildsGadget M)
     (hcount : ∃ t : Param.Poset → ℕ, M.Runs (fun P : Param.Poset => P.code.count) t ∧
       ∃ (f : ℕ → ℕ) (e : ℕ), ∀ P : Param.Poset,
         t P ≤ f (P.code.td + P.code.height) * (P.code.N + 1) ^ e) :
-    ∀ P, W1 P → Param.FPT M P :=
-  Param.fpt_of_w1 M W1 hW1 hbuild hcount
+    ∀ P, Param.W1 M P → Param.FPT M P :=
+  Param.fpt_of_w1 M hW1 hF hG hcount
 
 /-- The laws of a cost model are consistent: the model in which every function runs in any time
-satisfies them. That model makes every problem FPT; the corollary is meant for machine models. -/
+satisfies them. That model makes every problem FPT; the corollary is meant for machine models
+such as the tree machine. -/
 example : Param.CostModel where
   Runs _ _ := True
   mono _ _ := trivial
+  recode _ _ := trivial
+  ident := ⟨0, trivial⟩
+  const _ := ⟨0, trivial⟩
   comp _ _ := trivial
   pair _ _ := trivial
   fst := ⟨0, trivial⟩
   snd := ⟨0, trivial⟩
+  branch _ _ _ := trivial
   map _ := trivial
-  not := ⟨0, trivial⟩
+  filter _ := trivial
   any := ⟨0, trivial⟩
-  dvd := ⟨0, trivial⟩
+  range := ⟨0, 0, trivial⟩
+  arith _ := trivial
+
+/-! ### The tree machine -/
+
+/-- In the tree machine, `Runs f t` means: one program maps the code of every `a` to the code of
+`f a` within `c * (t a + 1)` steps. -/
+example {α β : Type} [Param.Code α] [Param.Code β] (f : α → β) (t : α → ℕ) :
+    Param.treeModel.Runs f t ↔ ∃ (P : Param.Prog) (c : ℕ), ∀ a,
+      ∃ n, Param.Eval P (Param.enc a) (Param.enc (f a)) n ∧ n ≤ c * (t a + 1) :=
+  Iff.rfl
+
+/-- Unit costs, and arithmetic charged by bit length. -/
+example (o : Param.Op) (a b : ℕ) :
+    Param.Eval (.op o) (.node (.leaf a) (.leaf b)) (.leaf (o.eval a b)) ((a.size + b.size + 1) ^ 2) ∧
+    Param.Eval .hd (.node (.leaf a) (.leaf b)) (.leaf a) 1 :=
+  ⟨.op o _, .hd _⟩
+
+/-- Corollary 1.2 on the tree machine. -/
+example (hW1 : Param.W1Hard Param.treeModel Param.mcc)
+    (hF : Param.BuildsFellows Param.treeModel) (hG : Param.BuildsGadget Param.treeModel)
+    (hcount : Param.FPTComputable Param.treeModel Param.posetsTd
+      fun P : Param.Poset => P.code.count) :
+    ∀ P, Param.W1 Param.treeModel P → Param.FPT Param.treeModel P :=
+  Param.fpt_of_w1_tree hW1 hF hG hcount
 
 #print Param.CostModel
 #print Param.FPTReduction
 #print Param.TTReduction
-#print Param.BuildsQueries
-#print Param.QueryEquiv
-#print Param.PosetCode.Iso
+#print Param.Circuit
+#print Param.Gate
+#print Param.Gate.eval
+#print Param.Circuit.levels
+#print Param.Circuit.WellFormed
+#print Param.wcs
+#print Param.W1
+#print Param.W1Hard
+#print Param.BuildsFellows
+#print Param.BuildsGadget
+#print Param.mccQueries
+#print Param.queriesOf
+#print Param.window
+#print Param.isPrimeB
+#print Param.Prog
+#print Param.Eval
+#print Param.TRuns
 #check Param.fpt_of_w1
 #check Param.fpt_of_w1_td
+#check Param.fpt_of_w1_tree
 #check Fellows.multiClique_iff_numberList
 #check numberList_iff_listEquitable
 #check listEquitable_iff_equitable
@@ -145,10 +236,22 @@ example : Param.CostModel where
 #print axioms Param.TTReduction.fpt
 #print axioms Param.FPTReduction.fpt
 #print axioms Param.divExt_fpt
+#print axioms Param.isPrimeB_iff
+#print axioms Param.queriesOf_correct
+#print axioms Param.multiClique_iff
 #print axioms Param.mccQueries_correct
+#print axioms Param.sizePoly_fellowsCode
+#print axioms Param.sizePoly_gadgetCode
+#print axioms Param.pts_mccQueries
+#print axioms Param.fptComputable_mccQueries
 #print axioms Param.mccReduction
 #print axioms Param.fpt_of_w1
 #print axioms Param.fpt_of_w1_td
+#print axioms Param.Eval.det
+#print axioms Param.foldProg_eval
+#print axioms Param.treeModel
+#print axioms Param.fpt_of_w1_tree
+#print axioms Param.w1_wcs
 
 #print HasseTreedepth.ElimForest
 #check HasseTreedepth.hasseTreedepth_reduction
@@ -165,16 +268,33 @@ example : Param.CostModel where
 #print axioms HasseTreedepth.extCount_residue
 #print axioms HasseTreedepth.exists_prime_not_dvd
 #print axioms HasseTreedepth.exists_coloring_iff_exists_prime
+#print axioms HasseTreedepth.exists_coloring_iff_exists_prime_of_le
 #print axioms HasseTreedepth.gen_of_covers
 #print axioms HasseTreedepth.treedepthLE_hasse
 #print axioms HasseTreedepth.heightLE_gadget
 #print axioms HasseTreedepth.exists_equitable_iff
 #print axioms HasseTreedepth.treedepthLE_pad
 #print axioms HasseTreedepth.exists_equitable_iff_exists_prime
+#print axioms HasseTreedepth.exists_equitable_iff_exists_prime_of_le
 #print axioms HasseTreedepth.treedepthLE_redLt
 #print axioms HasseTreedepth.redBase_le
 #print axioms HasseTreedepth.card_redPoset_le
 #print axioms HasseTreedepth.hasseTreedepth_reduction
+
+/-! The construction is computable: the gadget poset of one edge for `r = 1` and `p = 5` has as
+many elements as its type, trial division agrees with `Nat.Prime` below 200, and a Multicolored
+Clique instance with `k = 1` and one vertex gives one query. -/
+#eval show IO Unit from do
+  let g : Param.GraphCode := ⟨2, fun i j => decide (i ≠ j)⟩
+  let N := (Param.gadgetCode g 1 5).N
+  let card := Fintype.card (RedPoset g.graph 1 5)
+  let pairs := ((Param.rowsOf (Param.gadgetCode g 1 5).lt).map fun l => (l.filter id).length).sum
+  unless N == 42 && card == 42 do throw (IO.userError s!"gadget size {N} {card}")
+  unless (List.range 200).all (fun p => Param.isPrimeB p == decide p.Prime) do
+    throw (IO.userError "trial division")
+  let x : Param.MCCCode := ⟨1, 1, fun _ _ => false, fun _ => 0⟩
+  unless (Param.mccQueries x).length == 1 do throw (IO.userError "k = 1 queries")
+  IO.println s!"gadget poset of one edge, r = 1, p = 5: {N} elements, {pairs} order relations"
 
 open Lean
 #eval show CoreM Unit from do
@@ -197,5 +317,5 @@ open Lean
             throwError "Nonstandard dependency {a} from {n}"
           unless seen.contains a do seen := seen.push a
       IO.println s!"checked {name} {data.constNames.size} {thms - before}"
-  if mods != 25 || decls == 0 then throwError "Expected 25 project modules, found {mods}"
+  if mods != 31 || decls == 0 then throwError "Expected 31 project modules, found {mods}"
   IO.println s!"modules={mods} declarations={decls} theorems={thms} axioms={seen}"

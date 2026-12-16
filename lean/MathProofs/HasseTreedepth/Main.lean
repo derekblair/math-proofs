@@ -48,14 +48,22 @@ def redBase [DecidableRel G.Adj] : ℕ :=
   windowBase (V ⊕ Fin (padCount (Fintype.card V) r)) (PadEdge G (padCount (Fintype.card V) r)) r
     (padClass (Fintype.card V) r)
 
+/-- **Correctness**, for any base `D ≥ redBase G r` of the window. -/
+theorem exists_equitable_iff_exists_prime_of_le [DecidableEq V] [DecidableRel G.Adj] (hr : 0 < r)
+    {D : ℕ} (hD : redBase G r ≤ D) :
+    (∃ c : V → Fin r, Equitable G c) ↔
+      ∃ p : ℕ, p.Prime ∧ D < p ∧ p ≤ cutoff D ∧
+        ¬ p ∣ extCount (redLt G r p) (univ : Finset (RedPoset G r p)) := by
+  rw [exists_equitable_iff G hr]
+  exact exists_coloring_iff_exists_prime_of_le _ _ r _ (card_padVertices hr) hD
+
 /-- **Correctness.** `G` has an equitable `r`-coloring iff some prime of the window does not
 divide the number of linear extensions of its poset. -/
 theorem exists_equitable_iff_exists_prime [DecidableEq V] [DecidableRel G.Adj] (hr : 0 < r) :
     (∃ c : V → Fin r, Equitable G c) ↔
       ∃ p : ℕ, p.Prime ∧ redBase G r < p ∧ p ≤ cutoff (redBase G r) ∧
-        ¬ p ∣ extCount (redLt G r p) (univ : Finset (RedPoset G r p)) := by
-  rw [exists_equitable_iff G hr]
-  exact exists_coloring_iff_exists_prime _ _ r _ (card_padVertices hr)
+        ¬ p ∣ extCount (redLt G r p) (univ : Finset (RedPoset G r p)) :=
+  exists_equitable_iff_exists_prime_of_le G r hr le_rfl
 
 /-- **Parameter.** Hasse treedepth is bounded by the treedepth of `G` and `r`. -/
 theorem treedepthLE_redLt (hr : 0 < r) {d : ℕ} (hd : TreedepthLE G.Adj d) (p : ℕ) :
@@ -70,11 +78,11 @@ theorem treedepthLE_redLt (hr : 0 < r) {d : ℕ} (hd : TreedepthLE G.Adj d) (p :
 theorem heightLE_redLt (p : ℕ) : HeightLE (redLt G r p) (3 * r + 9) := heightLE_gadget
 
 /-- **Window size.** -/
-theorem redBase_le [DecidableRel G.Adj] (hr : 0 < r) :
+theorem redBase_le [DecidableRel G.Adj] :
     redBase G r ≤ (Fintype.card V + r + 1) ^ 4 := by
-  have h1 := card_padVertices_le (V := V) hr
-  have h2 := card_padEdge_le_sq G hr
-  have h3 := padClass_le_card_add (V := V) hr
+  have h1 := card_padVertices_le (V := V) (r := r)
+  have h2 := card_padEdge_le_sq (r := r) G
+  have h3 := padClass_le_card_add (V := V) (r := r)
   have h4 : r ≤ Fintype.card V + r := Nat.le_add_left _ _
   unfold redBase windowBase
   rw [Petal.card_eq]
@@ -87,10 +95,10 @@ theorem redBase_le [DecidableRel G.Adj] (hr : 0 < r) :
     _ ≤ (Fintype.card V + r + 1) ^ 4 := by ring_nf; omega
 
 /-- **Instance size.** -/
-theorem card_redPoset_le [DecidableRel G.Adj] (hr : 0 < r) (p : ℕ) :
+theorem card_redPoset_le [DecidableRel G.Adj] (p : ℕ) :
     Fintype.card (RedPoset G r p) ≤ (Fintype.card V + r + 2) ^ 4 * (p + 1) := by
-  have h1 := card_padVertices_le (V := V) hr
-  have h2 := card_padEdge_le_sq G hr
+  have h1 := card_padVertices_le (V := V) (r := r)
+  have h2 := card_padEdge_le_sq (r := r) G
   have h4 : r ≤ Fintype.card V + r := Nat.le_add_left _ _
   rw [Elem.card_eq]
   calc _ ≤ (Fintype.card V + r + 4) + (Fintype.card V + r + 2) * p +
@@ -118,8 +126,8 @@ theorem hasseTreedepth_reduction [DecidableEq V] [DecidableRel G.Adj] (hr : 0 < 
         TreedepthLE (HasseAdj (redLt G r p)) (r * max d (r - 1) + 2 * r + 6) ∧
         HeightLE (redLt G r p) (3 * r + 9) ∧
         Fintype.card (RedPoset G r p) ≤ (Fintype.card V + r + 2) ^ 4 * (p + 1) :=
-  ⟨exists_equitable_iff_exists_prime G r hr, redBase_le G r hr, fun p =>
+  ⟨exists_equitable_iff_exists_prime G r hr, redBase_le G r, fun p =>
     ⟨inferInstance, treedepthLE_redLt G r hr hd p, heightLE_redLt G r p,
-      card_redPoset_le G r hr p⟩⟩
+      card_redPoset_le G r p⟩⟩
 
 end HasseTreedepth

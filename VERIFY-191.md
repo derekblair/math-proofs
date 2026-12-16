@@ -2,9 +2,9 @@
 
 **PARTIAL.** Lean proves the whole counting reduction behind the headline, for every finite graph and every number of colors $r\ge1$. A graph $G$ has an equitable $r$-coloring if and only if some prime $p$ in a polynomial window does not divide the number of linear extensions of an explicit poset $P_p$. Every $P_p$ has polynomial size and height at most $3r+9$. Its cover graph has treedepth at most $r\max(d,r-1)+2r+6$ when $G$ has treedepth at most $d$.
 
-Lean now also proves two more parts. The first is the reduction of Fellows et al. from Multicolored Clique to Equitable Coloring, with treedepth at most $r+3$ and agreement with their version that allows at most $r$ colors. The second is the headline corollary relative to an abstract cost model, with FPT, FPT many-one reductions and FPT truth-table reductions defined there. The corollary takes two explicit hypotheses that Lean does not prove: the cited W[1]-hardness of Multicolored Clique, and the FPT running time of building the queries. No concrete machine model is shown to satisfy the cost-model laws. See [Remaining gaps](#remaining-gaps).
+Lean also proves the reduction of Fellows et al. from Multicolored Clique to Equitable Coloring, with treedepth at most $r+3$, and that it agrees with their version that allows at most $r$ colors. It derives the headline corollary relative to a cost model, a structure whose fields are the laws of running time. W[1] is defined through weighted satisfiability of circuits of weft one. The tree machine, a concrete machine model, satisfies every law. The queries of the reduction are built by explicit functions. Their polynomial running time is proved from the laws, except for two matrices. Three named hypotheses remain. The first is the cited W[1]-hardness of Multicolored Clique. The other two say that two matrices are built in polynomial time: the instance of Fellows et al. and the gadget poset. Their sizes are proved polynomial. See [Remaining gaps](#remaining-gaps).
 
-[Paper](preprints/hasse-treedepth-hardness/paper.pdf) · [TeX](preprints/hasse-treedepth-hardness/paper.tex) · [Lean proof map](lean/docs/hasse-treedepth.md) · [Theorem](lean/MathProofs/HasseTreedepth/Main.lean) · [Fellows et al.](lean/MathProofs/HasseTreedepth/FellowsReduction.lean) · [Corollary](lean/MathProofs/HasseTreedepth/Hardness.lean) · [Audit](lean/HasseTreedepthAudit.lean) · [Research note](research/reports/2026-11-29-hasse-treedepth-hardness/README.md)
+[Paper](preprints/hasse-treedepth-hardness/paper.pdf) · [TeX](preprints/hasse-treedepth-hardness/paper.tex) · [Lean proof map](lean/docs/hasse-treedepth.md) · [Theorem](lean/MathProofs/HasseTreedepth/Main.lean) · [Fellows et al.](lean/MathProofs/HasseTreedepth/FellowsReduction.lean) · [Queries](lean/MathProofs/HasseTreedepth/Queries.lean) · [Corollary](lean/MathProofs/HasseTreedepth/Hardness.lean) · [W[1]](lean/MathProofs/HasseTreedepth/Circuits.lean) · [Tree machine](lean/MathProofs/HasseTreedepth/TreeMachine.lean) · [Audit](lean/HasseTreedepthAudit.lean) · [Research note](research/reports/2026-11-29-hasse-treedepth-hardness/README.md)
 
 ## What the kernel checked
 
@@ -62,33 +62,63 @@ Here `numColors k = 2k^3 + 4k^2` is the number of index combinations of the colo
 
 ### The corollary
 
-[Parameterized.lean](lean/MathProofs/HasseTreedepth/Parameterized.lean) and [Hardness.lean](lean/MathProofs/HasseTreedepth/Hardness.lean) prove:
+[Parameterized.lean](lean/MathProofs/HasseTreedepth/Parameterized.lean), [Circuits.lean](lean/MathProofs/HasseTreedepth/Circuits.lean) and [Hardness.lean](lean/MathProofs/HasseTreedepth/Hardness.lean) prove:
 
 ```lean
-HasseTreedepth.Param.fpt_of_w1 (M : CostModel) (W1 : ParamProblem → Prop)
-    (hW1 : ∀ P, W1 P → Nonempty (FPTReduction M P mcc)) (hbuild : BuildsQueries M)
-    (hcount : FPTComputable M posets fun P : Poset => P.code.count) :
-    ∀ P, W1 P → FPT M P
+HasseTreedepth.Param.fpt_of_w1 (M : CostModel) (hW1 : W1Hard M mcc) (hF : BuildsFellows M)
+    (hG : BuildsGadget M) (hcount : FPTComputable M posets fun P : Poset => P.code.count) :
+    ∀ P, W1 M P → FPT M P
 ```
 
-`fpt_of_w1_td` is the same with `posetsTd`, whose parameter is the treedepth alone.
+`fpt_of_w1_td` is the same with `posetsTd`, whose parameter is the treedepth alone. `fpt_of_w1_tree` states it for the tree machine `treeModel`.
 
-* **Cost models.** A `CostModel` has a predicate `Runs f t`, read as "`f` is computable within `t a` steps on input `a`". Its laws are fields of the structure, not axioms: larger time bounds, sequential composition with added times, pairing, constant-time projections and Boolean negation, mapping over a list in the sum of the times plus the length, disjunction of a list in linear time, and divisibility in time polynomial in the bit lengths. The audit builds the model with `Runs` always true to show that the laws are consistent; that model makes every problem FPT and is only a consistency check.
-* **FPT.** `FPTBound P t` says `t x ≤ f (param x) * (size x + 1)^e` for some function `f` and exponent `e`. `FPT M P` asks for a Boolean decision procedure whose `Runs` time has an FPT bound; the audit checks this by `Iff.rfl`. An `FPTReduction` is a map computable in FPT time that preserves answers, with the parameter of the image bounded by a function of the parameter and its size FPT-bounded. A `TTReduction` asks FPT-many queries, computed in FPT time with bounded parameters and FPT-bounded sizes, and combines their answers by a function that runs in polynomial time. `FPTReduction.fpt` and `TTReduction.fpt` prove that FPT is closed under both.
-* **The problems.** A `PosetCode` is a Boolean matrix on `Fin N`; `count`, `td` and `height` are its number of linear extensions, the least treedepth of its Hasse diagram and its height. A `Poset` is a code whose relation is a strict order. `posets` has size `N` and parameter `td + height`. `mcc` is Multicolored Clique on a Boolean adjacency matrix with `n` vertices and a class map to `Fin k`, with size `n + k` and parameter `k`. `divExt` asks whether `p` divides `count` for a pair `(P, p)`, with size `N + p` and parameter `td + height`.
-* **The reduction.** For `k ≥ 2`, `mccQueries x` lists, for every prime `p` of the window of Theorem 1.1, the poset `P_p` built from the output graph of Fellows et al. with `r = 2k^3 + 4k^2` colors. For `k ≤ 1` it lists one trivial query or none. `mccQueries_correct` proves that `x` is a yes-instance if and only if some query has answer no. The parameters are at most `r·max(r+3, r−1) + 2r + 6 + 3r + 9`, the sizes at most `sizeQ (n + k)` and the number of queries at most `sizeP (n + k) + 1`, both polynomials. `divExt_fpt` turns the counting algorithm into an FPT algorithm for `divExt`. Here `mccReduction` is a `TTReduction M mcc divExt`.
-* **The hypothesis on building.** `BuildsQueries M` says that some function `F`, computable in FPT time in `M`, returns for every instance a list of queries that matches `mccQueries x` entry by entry up to relabeling the elements of each poset (`QueryEquiv`). The relabeling is needed because `mccQueries` numbers the poset elements by a choice of equivalence with `Fin N`; the rest of the construction is choice-free.
+* **Codes** ([Codes.lean](lean/MathProofs/HasseTreedepth/Codes.lean)). Running times are measured on binary trees with natural numbers at the leaves. `Code α` fixes an injective encoding: a number is a leaf, a pair a node, and a list a chain of nodes ending in the leaf `0`. Posets, graphs, circuits and Multicolored Clique instances are coded through injective maps to tuples of numbers and Boolean matrices. `csize a` counts every node and leaf of the code of `a`, a leaf `n` as `n + 1`.
+* **Cost models.** A `CostModel` has a predicate `Runs f t`, read as "`f` is computable within `t a` steps on input `a`", for functions between types with codes. Its laws are fields of the structure, not axioms:
+  * larger time bounds, and dependence on the output code only;
+  * identity, constants, composition with added times, pairing and projections;
+  * branching on a Boolean;
+  * mapping and filtering a list with an environment, in the sum of the times plus the length;
+  * disjunction of a list in linear time, and the list `[0, …, n − 1]` in polynomial time;
+  * the operations `+`, truncated `−`, `·`, `/`, `mod`, `<`, `≤` and `=` in time `(size a + size b + 1)^2`, where `size` is the bit length.
+
+  Negation, conjunction, comparisons and divisibility are derived. `PT M f` says that `f` runs in time polynomial in `csize`. `SizePoly f` says that its results have code size polynomial in that of its arguments, and `PTS` is both. The closure lemmas of `PT`, `SizePoly` and `PTS` compose such functions. The audit builds the model with `Runs` always true to show that the laws are consistent. That model makes every problem FPT and is only a consistency check.
+* **The tree machine** ([TreeMachine.lean](lean/MathProofs/HasseTreedepth/TreeMachine.lean)). A program is built from these pieces: the identity, constants, the two halves of a node, pairing, composition, branching on whether a tree is the leaf `0`, a while loop, and an arithmetic operation on a node of two leaves. `Eval P x y n` says that `P` maps `x` to `y` in exactly `n` steps; by `Eval.det`, `y` and `n` are unique. Every combinator costs one step, and an arithmetic operation costs `(size a + size b + 1)^2`. `treeModel` sets `Runs f t` when one program maps the code of every `a` to the code of `f a` within `c * (t a + 1)` steps, and it proves every law. The audit checks this reading of `Runs` by `Iff.rfl`. Pairing shares data, so a program can build a tree with a large code in few steps. That is why `PT.comp` asks for results of polynomial size, and why reductions bound the size of their images.
+* **FPT.** `FPTBound P t` says `t x ≤ f (param x) * (size x + 1)^e` for some function `f` and exponent `e`. `FPT M P` asks for a Boolean decision procedure whose `Runs` time has an FPT bound; the audit checks this by `Iff.rfl`. An `FPTReduction` is a map computable in FPT time that preserves answers. The parameter of the image is bounded by a function of the parameter, and its size is FPT-bounded. A `TTReduction` asks FPT-many queries, computed in FPT time with bounded parameters and FPT-bounded sizes. It combines their answers by a function that runs in polynomial time. `FPTReduction.fpt` and `TTReduction.fpt` prove that FPT is closed under both.
+* **W[1]** ([Circuits.lean](lean/MathProofs/HasseTreedepth/Circuits.lean)). A `Circuit` has `n` inputs, the nodes `0, …, n − 1`, and a list of and, or and not gates. Gate `i` is node `n + i` and reads a list of nodes, and the last node is the output. A circuit is well formed when all of these hold:
+  * it has a gate;
+  * every gate reads only earlier nodes;
+  * a not gate reads exactly one node;
+  * an and gate or an or gate reads at least one node.
+
+  A gate is large when it reads more than two nodes. `depth` and `weft` are the largest numbers of gates and of large gates on a path from an input to the output, computed node by node. `wcs d` asks three things about a circuit and a number `k`: the circuit is well formed, it has weft at most one and depth at most `d`, and it is satisfied by an assignment with exactly `k` true inputs. The parameter is `k`. `W1 M P` holds when `P` has an FPT reduction to `wcs d` for some `d`. This is the definition of Downey and Fellows, *Fundamentals of Parameterized Complexity* (Springer, 2013), also used by Cygan et al., *Parameterized Algorithms* (Springer, 2015), Chapter 13. `W1Hard M Q` holds when every problem of `W1 M` has an FPT reduction to `Q`. The audit checks these definitions by `Iff.rfl`. It also decides `wcs` on small circuits, among them one of weft two that is rejected. `w1_wcs` shows that every `wcs d` is in W[1].
+* **The problems** ([Problems.lean](lean/MathProofs/HasseTreedepth/Problems.lean)). A `PosetCode` is a Boolean matrix on `Fin N`. Its `count`, `td` and `height` are its number of linear extensions, the least treedepth of its Hasse diagram and its height. A `Poset` is a code whose relation is a strict order. `posets` has size `N` and parameter `td + height`. `mcc` is Multicolored Clique on a Boolean adjacency matrix with `n` vertices and a class map to `Fin k`, with size `n + k` and parameter `k`. `divExt` asks whether `p` divides `count` for a pair `(P, p)`, with size `N + p` and parameter `td + height`.
+* **The queries** ([Enumerate.lean](lean/MathProofs/HasseTreedepth/Enumerate.lean), [Queries.lean](lean/MathProofs/HasseTreedepth/Queries.lean)). Every step is an explicit function, and none uses choice. `FinEnum` enumerations number the vertices of the instance of Fellows et al. and the elements of the gadget poset. Decision procedures decide adjacency and order. `fellowsCode x` and `gadgetCode g r p` are the resulting matrices. `window D` lists the primes of `(D, cutoff D]` by trial division (`isPrimeB_iff`).
+  * For `k ≥ 2`, let `m` be the number of vertices of `fellowsCode x` and `r = 2k^3 + 4k^2`. `mccQueries x` asks, for every prime `p` of the window of base `(m + r + 1)^4`, whether `p` divides the extension count of `gadgetCode (fellowsCode x) r p`.
+  * For `k ≤ 1` it asks one trivial query or none.
+
+  `mccQueries_correct` proves that `x` is a yes-instance if and only if some query has answer no. The parameters are at most `r·max(r+3, r−1) + 2r + 6 + 3r + 9`. The sizes are at most `sizeQ (n + k)`, and the number of queries is at most `sizeP (n + k) + 1`, where `sizeQ` and `sizeP` are polynomials. The audit evaluates the construction: the gadget poset of one edge for `r = 1` and `p = 5` has 42 elements, and trial division agrees with `Nat.Prime` below 200.
+* **Running time of the queries** ([Hardness.lean](lean/MathProofs/HasseTreedepth/Hardness.lean)). `BuildsFellows M` says that `fellowsCode` runs in time polynomial in `csize x`. `BuildsGadget M` says the same for `gadgetCode` on `(g, r, p)`. The sizes of both matrices are proved polynomial (`sizePoly_fellowsCode`, `sizePoly_gadgetCode`). From the two hypotheses and the laws, `pts_mccQueries` proves that `mccQueries` runs in polynomial time with results of polynomial size. Each step comes from the laws:
+  * the projections of the codes, and `r` and the window base by arithmetic;
+  * trial division and the window by `range`, `map`, `filter` and `any`;
+  * one query per prime by `map` with an environment;
+  * the case split on `k` by branching.
+
+  `divExt_fpt` turns the counting algorithm into an FPT algorithm for `divExt`, and `mccReduction` is a `TTReduction M mcc divExt`.
 
 ## Remaining gaps
 
 The headline of the note is: if counting linear extensions were fixed-parameter tractable in the treedepth of the cover graph, even together with the height, then FPT = W[1]. Given the theorems above, these inputs remain.
 
-**G1. Hardness of Multicolored Clique (cited, explicit hypothesis `hW1`).** The source-problem gap of the previous record is now formalized except for this input. Fellows et al., [On the complexity of some colorful problems parameterized by treewidth](https://doi.org/10.1016/j.ic.2010.11.026), *Inform. Comput.* 209 (2011), §2.2, cite the W[1]-completeness of Multicolored Clique from Fellows, Hermelin, Rosamond and Vialette, [On the parameterized complexity of multiple-interval graph problems](https://doi.org/10.1016/j.tcs.2008.09.065), *Theoret. Comput. Sci.* 410 (2009), 53–61. The [author copy](https://sites.cs.ucsb.edu/~daniello/papers/EqColoring.pdf) of Fellows et al. lists that reference under the title "On the fixed-parameter intractability and tractability of multiple-interval graph properties", with the same journal, volume and pages. Lean has no definition of W[1]. In `fpt_of_w1` the class is the parameter `W1`, and `hW1` says that each of its problems has an FPT reduction to `mcc`. For `W1 = W[1]` this hypothesis is the cited theorem. Belmonte, Kim, Lampis, Mitsou and Otachi, [Grundy distinguishes treewidth from pathwidth](https://arxiv.org/abs/2008.07425), §1.1, remark that this reduction gives W[1]-hardness for tree-depth, "though the result is claimed only for treewidth". The treedepth bound `r + 3` is now proved in Lean.
+**G1. Hardness of Multicolored Clique (cited, named hypothesis `W1Hard M mcc`).** W[1] is now defined in Lean, and the class is no longer a parameter of the corollary. The W[1]-hardness of Multicolored Clique is not proved. Fellows et al., [On the complexity of some colorful problems parameterized by treewidth](https://doi.org/10.1016/j.ic.2010.11.026), *Inform. Comput.* 209 (2011), §2.2, cite its W[1]-completeness from Fellows, Hermelin, Rosamond and Vialette, [On the parameterized complexity of multiple-interval graph problems](https://doi.org/10.1016/j.tcs.2008.09.065), *Theoret. Comput. Sci.* 410 (2009), 53–61. The [author copy](https://sites.cs.ucsb.edu/~daniello/papers/EqColoring.pdf) of Fellows et al. lists that reference under the title "On the fixed-parameter intractability and tractability of multiple-interval graph properties", with the same journal, volume and pages. In `fpt_of_w1` it is the hypothesis `hW1 : W1Hard M mcc`: every problem with an FPT reduction to some `wcs d` has one to `mcc`. The proof in the literature goes through the W[1]-completeness of Clique and a reduction from Clique to Multicolored Clique; neither is formalized. Belmonte, Kim, Lampis, Mitsou and Otachi, [Grundy distinguishes treewidth from pathwidth](https://arxiv.org/abs/2008.07425), §1.1, remark that the reduction of Fellows et al. gives W[1]-hardness for tree-depth, "though the result is claimed only for treewidth". The treedepth bound `r + 3` is proved in Lean.
 
-**G2. Running time and machine model (explicit hypothesis `BuildsQueries`).** The complexity-class steps are now formalized relative to an abstract cost model, with two parts not proved:
+**G2. Running time of two matrices (named hypotheses `BuildsFellows`, `BuildsGadget`).** The previous record's hypothesis `BuildsQueries M` said that some FPT-time function writes down all the queries, up to relabeling the elements of each poset. Two hypotheses about explicit, computable functions replace it:
 
-* `BuildsQueries M`: the queries, that is the window of primes and each poset `P_p` on the output of Fellows et al., can be written down in FPT time. The construction is explicit, and its size, parameter and count bounds are proved, but no program for it is written or timed.
-* The cost model: no concrete machine model (Turing or RAM) is shown to satisfy the laws of `CostModel`. The theorems hold in every model that does.
+* `BuildsFellows M`: the adjacency matrix `fellowsCode x` of the instance of Fellows et al. is built in time polynomial in `csize x`. Its code size is proved to be at most `5221 (csize x + 1)^22`.
+* `BuildsGadget M`: the order matrix `gadgetCode g r p` of the gadget poset is built in time polynomial in `csize (g, r, p)`. Its code size is proved to be at most `19 (csize (g, r, p) + 1)^10`.
+
+Both matrices are defined through `FinEnum` enumerations of the vertices or elements and decision procedures for adjacency or order. A proof from the laws would have to express these enumerations as arithmetic on codes. They are built from sums, products, sigma types and subtypes, and this is not done. Every other step of building the queries is proved polynomial from the laws.
+
+**G3 (closed). A concrete machine model.** The tree machine satisfies every law of `CostModel` (`treeModel`), and `fpt_of_w1_tree` states the corollary for it. It is a pointer machine on binary trees with numbers at the leaves. Arithmetic is charged quadratically in the bit lengths, as on a logarithmic-cost RAM. Its polynomial equivalence with Turing machines is the standard simulation and is not formalized.
 
 Outside the headline and not checked: the order-dimension corollary of the note through Joret et al., and the note's structural and residue replays, which were not run because they are fetched scripts.
 
@@ -96,7 +126,16 @@ Outside the headline and not checked: the order-dimension corollary of the note 
 
 Incoming draft [#191](https://github.com/derekblair/math-proofs/pull/191) at `485de82d747b3485aa4777e4d701fa2de5404df8` adds one directory, [research/reports/2026-11-29-hasse-treedepth-hardness](research/reports/2026-11-29-hasse-treedepth-hardness/), with the note, 11 Lean files, `check.sh` and two Python replays. Merge `0599d5d5e911f7366550cd4fb8c2889a0c0f6922` first brought in master `b7622164213055638ac43ca57889c26d41ce7f3c` without conflicts. Master had not moved when this tranche was committed. That directory is unchanged, with tree `d20e748dd76bd7301377befc8ac4cd4d81b2d409` at the draft head and after this verification. The note records no checksums. Its Lean files are outside the Lake build and take Claims 14–15 of Eiben et al. as given. By the note's own account they are "supporting theorems, not a formal proof of the original band decomposition for every linear extension, its configuration residues, the query-prime existence or the W[1] class reduction".
 
-The first verification tranche (`6906def0559f433c74765724caf017bac9b5a9b1`) added 17 modules for the counting reduction, the umbrella, one import in `lean/Mathproofs.lean`, the audit, the proof map, the paper and one entry in `CONTENTS.md`. This tranche adds seven modules under [lean/MathProofs/HasseTreedepth/](lean/MathProofs/HasseTreedepth/), imports `FellowsReduction` and `Hardness` in the umbrella, and extends the audit, the proof map, the paper and the `CONTENTS.md` entry.
+The first verification tranche (`6906def0559f433c74765724caf017bac9b5a9b1`) added 17 modules for the counting reduction, the umbrella, one import in `lean/Mathproofs.lean`, the audit, the proof map, the paper and one entry in `CONTENTS.md`. The second (`30ef774dc67f35a0e312180b9be5ea726884e403`) added seven modules for the reduction of Fellows et al. and the corollary, imported `FellowsReduction` and `Hardness` in the umbrella, and extended the audit, the proof map, the paper and the `CONTENTS.md` entry.
+
+This tranche makes these changes under [lean/MathProofs/HasseTreedepth/](lean/MathProofs/HasseTreedepth/):
+
+* It adds six modules: `Codes`, `Circuits`, `TreeMachine`, `Problems`, `Enumerate` and `Queries`.
+* It rewrites `Parameterized` and `Hardness`. The problems and the queries of the old `Hardness` moved to `Problems` and `Queries`. `BuildsQueries`, `QueryEquiv` and `PosetCode.Iso` are removed.
+* It adds window versions with any larger base, `exists_coloring_iff_exists_prime_of_le` in `Reduction` and `exists_equitable_iff_exists_prime_of_le` in `Main`. The queries use them with the base `(m + r + 1)^4`.
+* It adds `padCount_le` to `Padding`, and drops the hypothesis `0 < r` from the size bounds `redBase_le`, `card_redPoset_le` and the padding bounds behind them.
+
+The headline statement is unchanged. The audit, the proof map, the paper and the `CONTENTS.md` entry are updated.
 
 | Module | Lines | Declarations | Theorems | Content |
 |---|---:|---:|---:|---|
@@ -105,45 +144,55 @@ The first verification tranche (`6906def0559f433c74765724caf017bac9b5a9b1`) adde
 | `CliqueGadget` | 675 | 174 | 117 | Theorem 3 of Fellows et al.: channels, numbers, targets |
 | `ListEquitable` | 493 | 108 | 78 | padding, the clique on the colors, treedepth (Theorem 4) |
 | `FellowsReduction` | 157 | 29 | 23 | the composed reduction, at-most-`r` agreement, `r + 3`, size |
-| `Parameterized` | 323 | 142 | 59 | cost models, FPT, many-one and truth-table reductions |
-| `Hardness` | 663 | 178 | 103 | poset codes, the queries, `fpt_of_w1`, `fpt_of_w1_td` |
+| `Codes` | 193 | 181 | 92 | codes as trees, code sizes, arithmetic operations and their costs |
+| `Parameterized` | 855 | 270 | 170 | cost models, polynomial time, FPT, many-one and truth-table reductions |
+| `TreeMachine` | 543 | 196 | 90 | the tree machine, its semantics and the laws (`treeModel`) |
+| `Circuits` | 158 | 84 | 18 | circuits, weft and depth, weighted satisfiability, W[1] |
+| `Problems` | 523 | 169 | 85 | codes of posets, graphs and Multicolored Clique, `divExt_fpt` |
+| `Enumerate` | 135 | 94 | 60 | explicit enumerations and decision procedures |
+| `Queries` | 336 | 81 | 64 | the two matrices, the window of primes, the queries and their bounds |
+| `Hardness` | 229 | 29 | 25 | the two assumptions, polynomial time of the queries, the corollary |
 
-The construction of Fellows et al. was read from the author copy linked above, as a downloaded PDF converted to text locally. The prime-window lemmas are ported from the note's `TreedepthPrimeExistence.lean`, and the generators follow its `Arc` list. Everything else was written for this verification. Master entries and imports are unchanged.
+The construction of Fellows et al. was read from the author copy linked above, as a downloaded PDF converted to text locally. The prime-window lemmas are ported from the note's `TreedepthPrimeExistence.lean`, and the generators follow its `Arc` list. The definitions of weft, depth and W[1] follow the standard definition, checked against the Wikipedia article [Parameterized complexity](https://en.wikipedia.org/wiki/Parameterized_complexity). The book of Cygan et al. was not reachable from this machine. Everything else was written for this verification. Master entries and imports are unchanged.
 
 ## Fresh build, audit and replay
 
-Verified on nibbles, 16 December 2026 UTC. The recorded run held an exclusive `flock` on `/tmp/math-lean-build.lock` from start to finish. Before each step it also waited for at least 8 GiB of available memory and 4 GiB of free swap. At 8 of the 27 checks one other Lean or Tectonic process was running; this session's documentation checks and paper builds ran alongside. At least 23.1 GB of memory was available at every check. The smallest free-space sample on the root filesystem was 324,847,386,624 bytes, above the 100 GiB floor. Build outputs went to session scratch. No fetched scripts or hooks ran; the note's `check.sh` and Python replays were not executed. Local verification was independent of GitHub Actions.
+Verified on nibbles, 16 December 2026 UTC. The recorded run waited nine minutes for another lane to release `/tmp/math-lean-build.lock`. It then held an exclusive `flock` on it from 17:05:04 to 17:12:10 UTC. Before each step it also waited for at least 8 GiB of available memory and 4 GiB of free swap. At 9 of the 35 checks one other Lean or Tectonic process was running. At least 22.0 GB of memory was available at every check. The smallest free-space sample on the root filesystem was 303,450,779,648 bytes, above the 100 GiB floor. Build outputs went to session scratch. No fetched scripts or hooks ran; the note's `check.sh` and Python replays were not executed. Local verification was independent of GitHub Actions.
 
-1. Used elan Lean 4.35.0 (`eb6cafb7290e8bd5f2937522d8d804f58f02bafc`) and Mathlib `56a005855ea17e0b0958f73ec801ae140b0a1679`. The dependency libraries came read-only from an existing project checkout on nibbles. All nine of its dependency checkouts matched `lean/lake-manifest.json`. The SHA-256 list of all 9,049 dependency `.olean` files was identical before and after the run, with digest `4aa497c04cadf6856c122e8cff3fabe03946cadbb71108cacef609cdd77ae11d`, the same as in the first tranche.
-2. Copied the 24 modules, the umbrella, the audit and the pin files into a fresh directory. Compiled from an empty output tree in import order, with only that tree added to `LEAN_PATH`. Each invocation used `lean -j2 --trust=0 -s 65536 -DwarningAsError=true -R . -o OUT/MODULE.olean -i OUT/MODULE.ilean MODULE.lean`. All 25 module logs were empty. The slowest module, `Gadget`, took 2.95 s. The largest peak memory was 3,292,804 KB, for `Hardness`. Every copied input was compared byte for byte with the worktree after the run.
-3. Ran `lean --trust=0 -s 65536 -DwarningAsError=true HasseTreedepthAudit.lean`. Build and audit passed from 14:38:39 to 14:40:00 UTC. Of the 32 explicit `#print axioms` queries, 31 returned exactly `[propext, Classical.choice, Quot.sound]` and `gen_of_covers` uses no axioms. The audit also runs `collectAxioms` on every declaration of the 25 modules, private ones included, and rejects any axiom outside this list.
-4. Ran `leanchecker --fresh -v MathProofs.HasseTreedepth`. It imports the umbrella and replays every constant of its import closure, Mathlib included, into an empty kernel environment. The replay passed at 14:44:03 UTC with exit 0, after 4 minutes 3 seconds, with peak resident memory 3,302,560 KB. A replay of the nonexistent module `MathProofs.HasseTreedepth.Missing` was refused with exit 1. The first tranche's replay took 18 minutes 41 seconds while another lane compiled continuously; during this one no other Lean process was running.
+1. Used elan Lean 4.35.0 (`eb6cafb7290e8bd5f2937522d8d804f58f02bafc`) and Mathlib `56a005855ea17e0b0958f73ec801ae140b0a1679`. The dependency libraries came read-only from an existing project checkout on nibbles. All nine of its dependency checkouts matched `lean/lake-manifest.json`. The SHA-256 list of all 9,049 dependency `.olean` files was identical before and after the run. Its digest was `4aa497c04cadf6856c122e8cff3fabe03946cadbb71108cacef609cdd77ae11d`, the same as in the earlier tranches.
+2. Copied the 30 modules, the umbrella, the audit and the pin files into a fresh directory. Compiled from an empty output tree in import order, with only that tree added to `LEAN_PATH`. Each invocation used `lean -j2 --trust=0 -s 65536 -DwarningAsError=true -R . -o OUT/MODULE.olean -i OUT/MODULE.ilean MODULE.lean`. All 31 module logs were empty. The slowest module, `Hardness`, took 10.84 s. The largest peak memory was 3,320,556 KB, for `Queries`. Every copied input was compared byte for byte with the worktree after the run.
+3. Ran `lean --trust=0 -s 65536 -DwarningAsError=true HasseTreedepthAudit.lean`. Build and audit passed from 17:05:06 to 17:07:17 UTC. The audit makes 46 explicit `#print axioms` queries:
+   * 42 returned exactly `[propext, Classical.choice, Quot.sound]`;
+   * `isPrimeB_iff`, `Eval.det` and `foldProg_eval` use only `propext` and `Quot.sound`;
+   * `gen_of_covers` uses no axioms.
+
+   The audit also runs `collectAxioms` on every declaration of the 31 modules, private ones included, and rejects any axiom outside this list. Its computability check printed `gadget poset of one edge, r = 1, p = 5: 42 elements, 611 order relations`.
+4. Ran `leanchecker --fresh -v MathProofs.HasseTreedepth` inside the lane's memory scope. It imports the umbrella and replays every constant of its import closure, Mathlib included, into an empty kernel environment. The replay passed at 17:12:05 UTC with exit 0, after 4 minutes 45 seconds, with peak resident memory 3,308,264 KB. A replay of the nonexistent module `MathProofs.HasseTreedepth.Missing` was refused with exit 1.
 
 | Project modules in the import graph | Modules | Declarations | Theorems |
 |---|---:|---:|---:|
-| Counting reduction, with the umbrella | 18 | 1,366 | 1,088 |
-| Fellows et al. and the corollary | 7 | 737 | 463 |
-| `HasseTreedepth` in all | 25 | 2,103 | 1,551 |
+| Counting reduction, with the umbrella | 18 | 1,370 | 1,092 |
+| Fellows et al. | 5 | 417 | 301 |
+| The corollary | 8 | 1,104 | 604 |
+| `HasseTreedepth` in all | 31 | 2,891 | 1,997 |
 
 ```text
-modules=25 declarations=2103 theorems=1551 axioms=#[propext, Classical.choice, Quot.sound]
+modules=31 declarations=2891 theorems=1997 axioms=#[propext, Classical.choice, Quot.sound]
 ```
 
-The 24 modules, the umbrella and the audit (8,091 lines) contain no `sorry`, `admit`, `native_decide`, `unsafe` or custom `axiom`. No new declaration name in the `HasseTreedepth`, `Fellows`, `Selection` or `Param` namespaces repeats a root-level name. The verification changes pass `git diff --check`.
-
-A first run of the same script was stopped during its replay because three module docs were corrected afterwards; its build and audit had passed. Only the recorded run's results are reported above.
+The 30 modules, the umbrella and the audit (10,223 lines) contain no `sorry`, `admit`, `native_decide` or `unsafe`, and no `axiom` declaration. The word `axiom` occurs only in an error message of the audit. A check of the import closure covered all 2,759 names in the `HasseTreedepth`, `Fellows`, `Selection` and `Param` namespaces. It found that no name added in this tranche repeats a root-level name. The check led to one rename: the new type `Tree` became `BTree`, because Mathlib's `Tree` is in the import closure. Three names from the first tranche repeat root-level Mathlib names: `HasseTreedepth.Rel`, `HasseTreedepth.Balanced` and `HasseTreedepth.rank_le`. The verification changes pass `git diff --check`, with the new files staged.
 
 ## Paper
 
-[Reproduction instructions](preprints/hasse-treedepth-hardness/README.md) give the Tectonic build. The source is LaTeX and uses only packages in Tectonic's cached bundle, so the build needs no network. Two fresh builds with Tectonic 0.17.0, `--only-cached --untrusted`, `SOURCE_DATE_EPOCH=1797379200` and an empty fontconfig file produced identical eight-page PDFs, also identical to the committed file. As in the first tranche, these light builds used the recipe's `LOCK` parameter with a private lock file. Poppler parsed the PDF 1.5 file and rendered all eight pages without errors. All 20 fonts are embedded Type 1C subsets. Tectonic reported no warnings, and no overfull or underfull boxes. All eight rendered pages were inspected.
+[Reproduction instructions](preprints/hasse-treedepth-hardness/README.md) give the Tectonic build. The source is LaTeX and uses only packages in Tectonic's cached bundle, so the build needs no network. Two fresh builds with Tectonic 0.17.0, `--only-cached --untrusted`, `SOURCE_DATE_EPOCH=1797379200` and an empty fontconfig file produced identical eight-page PDFs, also identical to the committed file. As in the earlier tranches, these light builds used the recipe's `LOCK` parameter with a private lock file. A first attempt did not export that parameter, so it waited for the shared lock held by the Lean run above; it was stopped before it built anything. Poppler parsed the PDF 1.5 file and rendered all eight pages without errors. All 20 fonts are embedded Type 1C subsets. Tectonic reported no warnings, and no overfull or underfull boxes. All eight rendered pages were inspected.
 
 | Artifact | SHA-256 |
 |---|---|
-| [paper.tex](preprints/hasse-treedepth-hardness/paper.tex) | `1077c86db515a4fdc23afb1b364e57d42204e3f7ee5e953568b2abc3a0ddd4cc` |
-| [paper.pdf](preprints/hasse-treedepth-hardness/paper.pdf) | `58d55f64a836352d859d3f8d8dfcd0dc370ddd73396a7203bfbf2e09dd8ae3d9` |
+| [paper.tex](preprints/hasse-treedepth-hardness/paper.tex) | `039180a5b00450d58e330cae4940422bc40e19ffdad31bd50b87d794ad739f1e` |
+| [paper.pdf](preprints/hasse-treedepth-hardness/paper.pdf) | `024fdc1be0bf1f348f26197085e5cb2d9d887f8a539586337a232e1bcde86ad5` |
 
 ## Scope
 
 The theorem is the full counting reduction for every finite simple graph and every `r ≥ 1`; it does not assume that `r` divides the number of vertices. Its height bound `3r + 9` improves the note's `3r + 11`. The treedepth bound equals the note's `2r + 6 + r·d'` with `d' = max(d, r − 1)`, the treedepth after padding. The reduction is a Turing reduction with polynomially many queries and is not parsimonious.
 
-The corollary is stated for the uniform notion of fixed-parameter tractability: the functions `f` in the time bounds and the parameter bounds of reductions are arbitrary, and Lean does not track whether they are computable. Its conclusion for `W1 = W[1]` is the inclusion of W[1] in FPT, the nontrivial half of FPT = W[1]. No claim is made about #W[1]-hardness, feedback vertex set, or treedepth of the comparability graph.
+The corollary is stated for the uniform notion of fixed-parameter tractability: the functions `f` in the time bounds and the parameter bounds of reductions are arbitrary, and Lean does not track whether they are computable. Its conclusion is the inclusion of W[1] in FPT within the cost model, the nontrivial half of FPT = W[1]. No claim is made about #W[1]-hardness, feedback vertex set, or treedepth of the comparability graph.

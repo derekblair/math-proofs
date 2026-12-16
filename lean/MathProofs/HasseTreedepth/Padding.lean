@@ -43,6 +43,12 @@ def padClass (n r : ℕ) : ℕ := (n + padCount n r) / r
 
 theorem padCount_lt (n : ℕ) {r : ℕ} (hr : 0 < r) : padCount n r < r := Nat.mod_lt _ hr
 
+/-- At most `r` padding vertices, also for `r = 0`. -/
+theorem padCount_le (n r : ℕ) : padCount n r ≤ r := by
+  rcases Nat.eq_zero_or_pos r with rfl | hr
+  · simp [padCount]
+  · exact (padCount_lt n hr).le
+
 theorem mul_padClass (n : ℕ) {r : ℕ} (hr : 0 < r) : r * padClass n r = n + padCount n r := by
   have h1 := Nat.div_add_mod n r
   have h2 := Nat.mod_lt n hr
@@ -128,23 +134,23 @@ theorem card_padVertices (hr : 0 < r) :
     Fintype.card (V ⊕ Fin (padCount (Fintype.card V) r)) = r * padClass (Fintype.card V) r := by
   rw [Fintype.card_sum, Fintype.card_fin, mul_padClass _ hr]
 
-theorem card_padVertices_le (hr : 0 < r) :
+theorem card_padVertices_le :
     Fintype.card (V ⊕ Fin (padCount (Fintype.card V) r)) ≤ Fintype.card V + r := by
-  have := padCount_lt (Fintype.card V) hr
+  have := padCount_le (Fintype.card V) r
   rw [Fintype.card_sum, Fintype.card_fin]
   omega
 
-theorem card_padEdge_le_sq (G : SimpleGraph V) [DecidableRel G.Adj] (hr : 0 < r) :
+theorem card_padEdge_le_sq (G : SimpleGraph V) [DecidableRel G.Adj] :
     Fintype.card (PadEdge G (padCount (Fintype.card V) r)) ≤
       (Fintype.card V + r) * (Fintype.card V + r) := by
-  have := padCount_lt (Fintype.card V) hr
+  have := padCount_le (Fintype.card V) r
   refine card_padEdge_le.trans ?_
   rw [Nat.pow_two]
   exact Nat.mul_le_mul (by omega) (by omega)
 
-theorem padClass_le_card_add (hr : 0 < r) :
+theorem padClass_le_card_add :
     padClass (Fintype.card V) r ≤ Fintype.card V + r := by
-  have := padCount_lt (Fintype.card V) hr
+  have := padCount_le (Fintype.card V) r
   have := padClass_le (Fintype.card V) r
   omega
 

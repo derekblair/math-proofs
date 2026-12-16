@@ -59,20 +59,23 @@ theorem petalSum_le_window {r : ℕ} (s : ℕ) (left right : E → V) :
   ((petalSum_le s left right).trans (colorings_mul_factorial_le r s)).trans
     (Nat.le_mul_of_pos_right _ (Nat.two_pow_pos _))
 
-/-- **The counting reduction.** With `|V| = r s`, a balanced proper `r`-coloring exists iff
-some prime `p` in the window `(D, cutoff D]` does not divide `e(P'(p))`. -/
-theorem exists_coloring_iff_exists_prime (left right : E → V) (r s : ℕ)
-    (hn : Fintype.card V = r * s) :
+/-- **The counting reduction**, for any base `D ≥ windowBase V E r s` of the window. With
+`|V| = r s`, a balanced proper `r`-coloring exists iff some prime `p` in the window
+`(D, cutoff D]` does not divide `e(P'(p))`. -/
+theorem exists_coloring_iff_exists_prime_of_le (left right : E → V) (r s : ℕ)
+    (hn : Fintype.card V = r * s) {D : ℕ} (hWD : windowBase V E r s ≤ D) :
     (∃ k : V → Fin r, Balanced s k ∧ Proper left right k) ↔
-      ∃ p : ℕ, p.Prime ∧ windowBase V E r s < p ∧ p ≤ cutoff (windowBase V E r s) ∧
+      ∃ p : ℕ, p.Prime ∧ D < p ∧ p ≤ cutoff D ∧
         ¬ p ∣ extCount (prec left right) (univ : Finset (Elem V E r p s)) := by
   have hD : windowBase V E r s =
       Fintype.card (Petal V E r) + Fintype.card V + Fintype.card E + s := rfl
   constructor
   · intro h
-    obtain ⟨p, hp, hDp, hpc, hpM⟩ := exists_prime_not_dvd (windowBase V E r s)
-      (petalSum (V := V) (E := E) (r := r) s left right) (petalSum_pos h)
-      (petalSum_le_window s left right)
+    have hle : petalSum (V := V) (E := E) (r := r) s left right ≤ D.factorial * 2 ^ D :=
+      (petalSum_le_window s left right).trans
+        (Nat.mul_le_mul (Nat.factorial_le hWD) (Nat.pow_le_pow_right (by norm_num) hWD))
+    obtain ⟨p, hp, hDp, hpc, hpM⟩ := exists_prime_not_dvd D
+      (petalSum (V := V) (E := E) (r := r) s left right) (petalSum_pos h) hle
     refine ⟨p, hp, hDp, hpc, fun hdvd => ?_⟩
     have : Fact p.Prime := ⟨hp⟩
     have hres := extCount_residue (left := left) (right := right) hp (by omega) (by omega) hn
@@ -86,6 +89,15 @@ theorem exists_coloring_iff_exists_prime (left right : E → V) (r s : ℕ)
     have hres := extCount_residue (left := left) (right := right) hp (by omega) (by omega) hn
     rw [petalSum_eq_zero h, Nat.cast_zero, mul_zero] at hres
     exact hndvd ((ZMod.natCast_eq_zero_iff _ _).1 hres)
+
+/-- **The counting reduction.** With `|V| = r s`, a balanced proper `r`-coloring exists iff
+some prime `p` in the window `(D, cutoff D]` does not divide `e(P'(p))`. -/
+theorem exists_coloring_iff_exists_prime (left right : E → V) (r s : ℕ)
+    (hn : Fintype.card V = r * s) :
+    (∃ k : V → Fin r, Balanced s k ∧ Proper left right k) ↔
+      ∃ p : ℕ, p.Prime ∧ windowBase V E r s < p ∧ p ≤ cutoff (windowBase V E r s) ∧
+        ¬ p ∣ extCount (prec left right) (univ : Finset (Elem V E r p s)) :=
+  exists_coloring_iff_exists_prime_of_le left right r s hn le_rfl
 
 end Reduction
 
