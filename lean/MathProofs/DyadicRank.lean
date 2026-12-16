@@ -17,6 +17,7 @@ import MathProofs.DyadicRank.StoredDual
 import MathProofs.DyadicRank.Correction
 import MathProofs.DyadicRank.SixCorrection
 import MathProofs.DyadicRank.SevenCorrection
+import MathProofs.DyadicRank.EightCorrection
 import MathProofs.DyadicRank.Pruning
 import MathProofs.DyadicRank.ImageSolve
 import MathProofs.DyadicRank.WordLeaves

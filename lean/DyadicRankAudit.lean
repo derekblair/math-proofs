@@ -315,9 +315,13 @@ example : CycleKernel.pattern Six.shapes ![(0 : Fin 2), 1, 0, 1, 0, 1] = 0 := by
 example : CycleKernel.pattern Seven.shapes (fun i : ZMod 7 => i) = 14 := by decide +kernel
 example : CycleKernel.pattern Seven.shapes ![(0 : Fin 3), 1, 0, 1, 0, 1, 2] = 0 := by
   decide +kernel
+example : CycleKernel.pattern Eight.shapes (fun i : ZMod 8 => i) = 16 := by decide +kernel
+example : CycleKernel.pattern Eight.shapes ![(0 : Fin 3), 1, 2, 0, 1, 2, 0, 1] = 0 := by
+  decide +kernel
 
 #check DyadicRank.Six.corrected
 #check DyadicRank.Seven.corrected
+#check DyadicRank.Eight.corrected
 #print axioms DyadicRank.CycleKernel.mem_canon
 #print axioms DyadicRank.CycleKernel.canon_mem
 #print axioms DyadicRank.CycleKernel.pattern_eq
@@ -327,6 +331,16 @@ example : CycleKernel.pattern Seven.shapes ![(0 : Fin 3), 1, 0, 1, 0, 1, 2] = 0 
 #print axioms DyadicRank.CycleKernel.labeled_sum
 #print axioms DyadicRank.CycleKernel.scaled
 #print axioms DyadicRank.CycleKernel.labeled_eq
+#print axioms DyadicRank.CycleKernel.sum_motions
+#print axioms DyadicRank.CycleKernel.turn_mul
+#print axioms DyadicRank.CycleKernel.pattern_turn
+#print axioms DyadicRank.CycleKernel.loopless_turn
+#print axioms DyadicRank.CycleKernel.distinct_turn
+#print axioms DyadicRank.CycleKernel.ofList_act
+#print axioms DyadicRank.CycleKernel.least_eq
+#print axioms DyadicRank.CycleKernel.covers_spec
+#print axioms DyadicRank.CycleKernel.walk_folds
+#print axioms DyadicRank.CycleKernel.hom_folds
 #print axioms DyadicRank.Six.table
 #print axioms DyadicRank.Six.hom_eq
 #print axioms DyadicRank.Six.hom_nil
@@ -366,6 +380,92 @@ example : CycleKernel.pattern Seven.shapes ![(0 : Fin 3), 1, 0, 1, 0, 1, 2] = 0 
 #print axioms DyadicRank.Seven.hom_02251346
 #print axioms DyadicRank.Seven.hom_02251436
 #print axioms DyadicRank.Seven.corrected
+#print axioms DyadicRank.Eight.checked1
+#print axioms DyadicRank.Eight.checked2
+#print axioms DyadicRank.Eight.checked3
+#print axioms DyadicRank.Eight.table
+#print axioms DyadicRank.Eight.fold_nil
+#print axioms DyadicRank.Eight.fold_02
+#print axioms DyadicRank.Eight.fold_03
+#print axioms DyadicRank.Eight.fold_04
+#print axioms DyadicRank.Eight.fold_0204
+#print axioms DyadicRank.Eight.fold_0205
+#print axioms DyadicRank.Eight.fold_0213
+#print axioms DyadicRank.Eight.fold_0214
+#print axioms DyadicRank.Eight.fold_0215
+#print axioms DyadicRank.Eight.fold_0235
+#print axioms DyadicRank.Eight.fold_0236
+#print axioms DyadicRank.Eight.fold_0237
+#print axioms DyadicRank.Eight.fold_0246
+#print axioms DyadicRank.Eight.fold_0314
+#print axioms DyadicRank.Eight.fold_0315
+#print axioms DyadicRank.Eight.fold_0316
+#print axioms DyadicRank.Eight.fold_0347
+#print axioms DyadicRank.Eight.fold_0415
+#print axioms DyadicRank.Eight.fold_0426
+#print axioms DyadicRank.Eight.fold_020406
+#print axioms DyadicRank.Eight.fold_020413
+#print axioms DyadicRank.Eight.fold_020415
+#print axioms DyadicRank.Eight.fold_020416
+#print axioms DyadicRank.Eight.fold_020417
+#print axioms DyadicRank.Eight.fold_020457
+#print axioms DyadicRank.Eight.fold_020513
+#print axioms DyadicRank.Eight.fold_020514
+#print axioms DyadicRank.Eight.fold_020536
+#print axioms DyadicRank.Eight.fold_020537
+#print axioms DyadicRank.Eight.fold_020546
+#print axioms DyadicRank.Eight.fold_021346
+#print axioms DyadicRank.Eight.fold_021347
+#print axioms DyadicRank.Eight.fold_021435
+#print axioms DyadicRank.Eight.fold_021436
+#print axioms DyadicRank.Eight.fold_021437
+#print axioms DyadicRank.Eight.fold_021457
+#print axioms DyadicRank.Eight.fold_021536
+#print axioms DyadicRank.Eight.fold_021537
+#print axioms DyadicRank.Eight.fold_021546
+#print axioms DyadicRank.Eight.fold_023647
+#print axioms DyadicRank.Eight.fold_023746
+#print axioms DyadicRank.Eight.fold_031425
+#print axioms DyadicRank.Eight.fold_031426
+#print axioms DyadicRank.Eight.fold_031526
+#print axioms DyadicRank.Eight.fold_031547
+#print axioms DyadicRank.Eight.fold_031625
+#print axioms DyadicRank.Eight.fold_041526
+#print axioms DyadicRank.Eight.fold_02040613
+#print axioms DyadicRank.Eight.fold_02040615
+#print axioms DyadicRank.Eight.fold_02041315
+#print axioms DyadicRank.Eight.fold_02041316
+#print axioms DyadicRank.Eight.fold_02041357
+#print axioms DyadicRank.Eight.fold_02041517
+#print axioms DyadicRank.Eight.fold_02041536
+#print axioms DyadicRank.Eight.fold_02041537
+#print axioms DyadicRank.Eight.fold_02041635
+#print axioms DyadicRank.Eight.fold_02041657
+#print axioms DyadicRank.Eight.fold_02041735
+#print axioms DyadicRank.Eight.fold_02051316
+#print axioms DyadicRank.Eight.fold_02051346
+#print axioms DyadicRank.Eight.fold_02051347
+#print axioms DyadicRank.Eight.fold_02051416
+#print axioms DyadicRank.Eight.fold_02051436
+#print axioms DyadicRank.Eight.fold_02051437
+#print axioms DyadicRank.Eight.fold_02053647
+#print axioms DyadicRank.Eight.fold_02053746
+#print axioms DyadicRank.Eight.fold_02134657
+#print axioms DyadicRank.Eight.fold_02143657
+#print axioms DyadicRank.Eight.fold_02153647
+#print axioms DyadicRank.Eight.fold_02153746
+#print axioms DyadicRank.Eight.fold_03152647
+#print axioms DyadicRank.Eight.fold_03162547
+#print axioms DyadicRank.Eight.fold_04152637
+#print axioms DyadicRank.Eight.fold_0204061315
+#print axioms DyadicRank.Eight.fold_0204061357
+#print axioms DyadicRank.Eight.fold_0204061537
+#print axioms DyadicRank.Eight.fold_0204131657
+#print axioms DyadicRank.Eight.fold_0204151736
+#print axioms DyadicRank.Eight.fold_0205131647
+#print axioms DyadicRank.Eight.fold_0205141637
+#print axioms DyadicRank.Eight.fold_020406131517
+#print axioms DyadicRank.Eight.corrected
 
 #check DyadicRank.Binary.capped_spec
 #check DyadicRank.Binary.prune_le
@@ -643,7 +743,7 @@ open Lean
           used := used.insert ax
         checked := checked + 1
       IO.println s!"{m} {data.constNames.size}"
-  unless modules == 120 && checked > 0 do
+  unless modules == 122 && checked > 0 do
     throwError "Unexpected scope: {modules} modules with {checked} declarations"
   IO.println s!"MODULES={modules} DECLARATIONS={checked} THEOREMS={theorems}"
   IO.println s!"AXIOMS={used.size} NONSTANDARD=0"

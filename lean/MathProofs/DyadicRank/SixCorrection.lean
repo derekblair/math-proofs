@@ -2,8 +2,9 @@ import MathProofs.DyadicRank.CycleKernel
 
 /-! The six-cycle instance of the kernel method. A closed six-walk on a
 loopless host has one of 41 loopless kernels, in 12 orbits under rotation and
-reflection. A kernel decision checks the orbit identity on the 203 canonical
-labelings. Closed forms for the twelve kernel-restricted six-walk sums then
+reflection. A kernel decision checks the orbit identity on 12 canonical
+labelings, one per orbit, and a certificate moves each loopless canonical labeling
+onto one of them. Closed forms for the twelve kernel-restricted six-walk sums then
 give the corrected six-cycle count of a simple host. -/
 noncomputable section
 namespace DyadicRank.Six
@@ -19,8 +20,23 @@ def shapes : CycleKernel.Shapes 6 :=
    (-3, [(0,2),(1,4),(3,5)]), (4, [(0,2),(2,4)]), (-12, [(0,2),(2,4),(1,3)]),
    (4, [(0,2),(2,4),(1,3),(3,5)])]
 
-/-- The orbit identity on every canonical labeling of six positions. -/
-theorem table : CycleKernel.table shapes = true := by decide +kernel
+/-- One canonical labeling in each orbit of the loopless labelings. -/
+def reps : List (List ℕ) :=
+  [[0,1,0,1,0,1], [0,1,0,1,0,5], [0,1,0,1,4,5], [0,1,0,3,0,5], [0,1,0,3,1,3], [0,1,0,3,1,5],
+   [0,1,0,3,4,3], [0,1,0,3,4,5], [0,1,2,0,1,2], [0,1,2,0,1,5], [0,1,2,0,4,5], [0,1,2,3,4,5]]
+
+/-- For each loopless canonical labeling, a motion onto an entry of `reps` and its index. -/
+def certs : List ((ZMod 6 × Bool) × ℕ) :=
+  [((0,false),0), ((0,false),1), ((5,false),1), ((0,false),2), ((4,false),1), ((2,false),1),
+   ((0,false),3), ((0,false),4), ((0,false),5), ((5,false),2), ((0,false),6), ((0,false),7),
+   ((0,false),8), ((0,false),9), ((2,false),4), ((2,false),5), ((5,false),5), ((2,false),9),
+   ((0,false),10), ((3,false),1), ((1,false),4), ((1,false),6), ((1,false),1), ((1,false),2),
+   ((1,false),3), ((1,false),5), ((1,false),7), ((4,false),2), ((4,false),5), ((3,false),2),
+   ((4,false),7), ((1,false),9), ((3,false),5), ((1,false),10), ((2,false),6), ((2,false),2),
+   ((2,false),7), ((5,false),7), ((2,false),10), ((3,false),7), ((0,false),11)]
+
+/-- The orbit identity on `reps`, and the certificate for the 41 loopless canonical labelings. -/
+theorem table : CycleKernel.Table shapes reps certs := ⟨by decide +kernel, by decide +kernel⟩
 
 theorem cases_six : ∀ i : ZMod 6, i = 0 ∨ i = 1 ∨ i = 2 ∨ i = 3 ∨ i = 4 ∨ i = 5 := by decide
 

@@ -4,11 +4,13 @@ import MathProofs.DyadicRank.Correction
 host a closed walk has no equal neighbors, so its kernel is a loopless
 partition of the `k` positions. A list of shapes gives one equation list per
 orbit of these partitions under rotation and reflection, with an integer
-weight. `table` compares the signed orbit sum of the kernel tests with `2k`
-times injectivity on the canonical labelings, whose entries are the least
-positions of their blocks. `pattern_eq` extends a decided table to every
-labeling, and `labeled_eq` turns it into an exact count of labeled `k`-cycles
-by restricted walk sums. -/
+weight. The signed sum of the kernel tests over all motions does not change
+when the walk itself is rotated or reflected (`pattern_turn`). A `Table`
+therefore compares it with `2k` times injectivity on one canonical labeling
+per orbit, whose entries are the least positions of their blocks, and a
+certificate moves every loopless canonical labeling onto a checked one.
+`pattern_eq` extends a table to every labeling, and `labeled_eq` turns it into
+an exact count of labeled `k`-cycles by restricted walk sums. -/
 noncomputable section
 namespace DyadicRank.CycleKernel
 open Finset Matrix
@@ -38,6 +40,79 @@ theorem motions_length : (motions k).length = 2 * k := by
   simp only [motions, idx, List.length_append, List.length_map, List.length_range]
   ring
 
+omit [NeZero k] in
+theorem idx_nodup : (idx k).Nodup := by
+  refine List.Nodup.map_on (fun a ha b hb e => ?_) List.nodup_range
+  rw [List.mem_range] at ha hb
+  have h := congrArg ZMod.val e
+  rwa [ZMod.val_natCast, ZMod.val_natCast, Nat.mod_eq_of_lt ha, Nat.mod_eq_of_lt hb] at h
+
+theorem mem_motions (g : ZMod k × Bool) : g ∈ motions k := by
+  obtain ⟨j, s⟩ := g
+  cases s <;> simp [motions, mem_idx]
+
+omit [NeZero k] in
+theorem motions_nodup : (motions k).Nodup := by
+  simp only [motions, List.nodup_append]
+  refine ⟨idx_nodup.map fun a b h => by simpa using h, idx_nodup.map fun a b h => by simpa using h,
+    ?_⟩
+  simp
+
+/-- A sum over the list of motions is the sum over all motions. -/
+theorem sum_motions {M : Type} [AddCommMonoid M] (F : ZMod k × Bool → M) :
+    ((motions k).map F).sum = ∑ g, F g := by
+  rw [← List.sum_toFinset F motions_nodup]
+  apply sum_congr _ fun _ _ => rfl
+  ext g
+  simp [mem_motions]
+
+/-! Rotations and reflections invert and compose. -/
+
+/-- The inverse of a rotation or reflection. -/
+def back (g : ZMod k × Bool) : ZMod k × Bool := if g.2 then g else (-g.1, false)
+
+omit [NeZero k] in
+theorem back_turn (g : ZMod k × Bool) (i : ZMod k) :
+    Necklace.turn (back g) (Necklace.turn g i) = i := by
+  obtain ⟨j, s⟩ := g
+  cases s <;> simp [back, Necklace.turn]
+
+omit [NeZero k] in
+theorem turn_back (g : ZMod k × Bool) (i : ZMod k) :
+    Necklace.turn g (Necklace.turn (back g) i) = i := by
+  obtain ⟨j, s⟩ := g
+  cases s <;> simp [back, Necklace.turn]
+
+/-- The composite of two motions. -/
+def mul (h g : ZMod k × Bool) : ZMod k × Bool :=
+  (if h.2 then h.1 - g.1 else h.1 + g.1, xor h.2 g.2)
+
+omit [NeZero k] in
+theorem turn_mul (h g : ZMod k × Bool) (i : ZMod k) :
+    Necklace.turn (mul h g) i = Necklace.turn h (Necklace.turn g i) := by
+  obtain ⟨a, s⟩ := h
+  obtain ⟨b, t⟩ := g
+  cases s <;> cases t <;> simp [mul, Necklace.turn] <;> ring
+
+omit [NeZero k] in
+theorem mul_back (h g : ZMod k × Bool) : mul (back h) (mul h g) = g := by
+  obtain ⟨a, s⟩ := h
+  obtain ⟨b, t⟩ := g
+  cases s <;> cases t <;> simp [mul, back]
+
+omit [NeZero k] in
+theorem back_mul (h g : ZMod k × Bool) : mul h (mul (back h) g) = g := by
+  obtain ⟨a, s⟩ := h
+  obtain ⟨b, t⟩ := g
+  cases s <;> cases t <;> simp [mul, back]
+
+/-- Composing with a fixed motion permutes the motions. -/
+def left (h : ZMod k × Bool) : (ZMod k × Bool) ≃ (ZMod k × Bool) where
+  toFun := mul h
+  invFun := mul (back h)
+  left_inv := mul_back h
+  right_inv := back_mul h
+
 section
 variable {α : Type} [DecidableEq α]
 
@@ -63,6 +138,36 @@ theorem loopless_iff (x : ZMod k → α) : loopless x = true ↔ ∀ i, x i ≠ 
 theorem distinct_iff (x : ZMod k → α) : distinct x = true ↔ Function.Injective x := by
   simp only [distinct, List.all_eq_true, decide_eq_true_eq]
   exact ⟨fun h a b => h a (mem_idx a) b (mem_idx b), fun h a _ b _ => @h a b⟩
+
+/-- The kernel tests summed over all motions do not change under a motion of the walk. -/
+theorem pattern_turn (S : Shapes k) (x : ZMod k → α) (h : ZMod k × Bool) :
+    pattern S (x ∘ Necklace.turn h) = pattern S x := by
+  unfold pattern
+  rw [sum_motions, sum_motions]
+  refine Fintype.sum_equiv (left h) _ _ fun g => ?_
+  have e : (x ∘ Necklace.turn h) ∘ Necklace.turn g = x ∘ Necklace.turn (mul h g) := by
+    funext i
+    simp [turn_mul]
+  rw [e]
+  rfl
+
+omit [NeZero k] [DecidableEq α] in
+theorem loopless_turn (x : ZMod k → α) (hx : ∀ i, x i ≠ x (i+1)) (h : ZMod k × Bool)
+    (i : ZMod k) : (x ∘ Necklace.turn h) i ≠ (x ∘ Necklace.turn h) (i+1) := by
+  obtain ⟨j, s⟩ := h
+  cases s
+  · simpa [Necklace.turn, add_assoc] using hx (j + i)
+  · have e := hx (j - i - 1)
+    rw [show j - i - 1 + 1 = j - i by ring] at e
+    simp only [Function.comp_apply, Necklace.turn, ↓reduceIte]
+    rw [show j - (i+1) = j - i - 1 by ring]
+    exact fun f => e f.symm
+
+theorem distinct_turn (x : ZMod k → α) (h : ZMod k × Bool) :
+    distinct (x ∘ Necklace.turn h) = distinct x := by
+  rw [Bool.eq_iff_iff, distinct_iff, distinct_iff]
+  exact Function.Injective.of_comp_iff' x
+    ⟨Function.LeftInverse.injective (back_turn h), Function.RightInverse.surjective (turn_back h)⟩
 
 end
 
@@ -136,12 +241,96 @@ theorem canon_mem (y : ZMod k → Fin k) (hy : ∀ i : ZMod k, (y i : ℕ) ≤ i
     rw [ZMod.val_natCast, Nat.mod_eq_of_lt (y _).isLt]
   rw [← hw, firsts_getD, hf, hw]
 
+/-- A list read after a motion of the positions. -/
+def act (h : ZMod k × Bool) (l : List ℕ) : List ℕ :=
+  (List.range k).map fun i : ℕ => l.getD (Necklace.turn h (i : ZMod k)).val 0
+
+theorem ofList_act (h : ZMod k × Bool) (l : List ℕ) :
+    ofList (act h l) = ofList l ∘ Necklace.turn h := by
+  funext i
+  apply Fin.ext
+  have hi : i.val < (List.range k).length := by simpa using ZMod.val_lt i
+  simp only [ofList, act, Function.comp_apply]
+  rw [List.getD_eq_getElem _ _ (by simpa using hi), List.getElem_map, List.getElem_range,
+    ZMod.natCast_zmod_val]
+
+variable (k) in
+/-- The least position whose entry agrees with that at `i`. -/
+def first (l : List ℕ) (i : ℕ) : ℕ :=
+  ((List.range k).find? fun j => l.getD j 0 % k == l.getD i 0 % k).getD 0
+
+omit [NeZero k] in
+theorem first_spec (l : List ℕ) {i : ℕ} (hi : i < k) :
+    first k l i < k ∧ l.getD (first k l i) 0 % k = l.getD i 0 % k := by
+  unfold first
+  cases hf : (List.range k).find? fun j => l.getD j 0 % k == l.getD i 0 % k with
+  | none =>
+    rw [List.find?_eq_none] at hf
+    exact absurd (by simp) (hf i (List.mem_range.mpr hi))
+  | some m =>
+    have hm := List.find?_some hf
+    simp only [beq_iff_eq] at hm
+    exact ⟨List.mem_range.mp (List.mem_of_find?_eq_some hf), hm⟩
+
+variable (k) in
+/-- Each entry replaced by the least position with an agreeing entry. -/
+def least (l : List ℕ) : List ℕ := (List.range k).map (first k l)
+
+theorem least_eq (l : List ℕ) (a b : ZMod k) :
+    ofList (least k l) a = ofList (least k l) b ↔ ofList l a = ofList l b := by
+  have hg : ∀ c : ZMod k, (least k l).getD c.val 0 = first k l c.val := fun c => by
+    simp [least, ZMod.val_lt c]
+  simp only [ofList, Fin.mk.injEq, hg]
+  obtain ⟨ha, ha'⟩ := first_spec l (ZMod.val_lt a)
+  obtain ⟨hb, hb'⟩ := first_spec l (ZMod.val_lt b)
+  rw [Nat.mod_eq_of_lt ha, Nat.mod_eq_of_lt hb]
+  constructor
+  · intro e
+    rw [← ha', ← hb', e]
+  · intro e
+    unfold first
+    rw [e]
+
 /-- The kernel identity for one labeling. -/
 def check (S : Shapes k) (y : ZMod k → Fin k) : Bool :=
   !loopless y || pattern S y == if distinct y then 2 * (k : ℤ) else 0
 
-/-- The kernel identity on every canonical labeling, decided per list of shapes. -/
-def table (S : Shapes k) : Bool := (canon k).all fun l => check S (ofList l)
+/-- Each loopless list in the second argument, read after the motion of its certificate and
+relabeled by least positions, is the indexed entry of `R`. -/
+def covers (R : List (List ℕ)) : List (List ℕ) → List ((ZMod k × Bool) × ℕ) → Bool
+  | [], _ => true
+  | l :: L, C =>
+    if loopless (ofList (k := k) l) then
+      match C with
+      | [] => false
+      | c :: C => (decide (c.2 < R.length) && least k (act c.1 l) == R.getD c.2 []) &&
+          covers R L C
+    else covers R L C
+
+theorem covers_spec (R : List (List ℕ)) :
+    ∀ (L : List (List ℕ)) (C : List ((ZMod k × Bool) × ℕ)), covers R L C = true →
+      ∀ l ∈ L, loopless (ofList (k := k) l) = true → ∃ h : ZMod k × Bool, least k (act h l) ∈ R
+  | [], _, _, l, hl, _ => absurd hl List.not_mem_nil
+  | l' :: L, C, hc, l, hl, hp => by
+    unfold covers at hc
+    split at hc
+    · match C, hc with
+      | c :: C, hc =>
+        simp only [Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq] at hc
+        rcases List.mem_cons.mp hl with rfl | hl
+        · refine ⟨c.1, ?_⟩
+          rw [hc.1.2, List.getD_eq_getElem _ _ hc.1.1]
+          exact List.getElem_mem hc.1.1
+        · exact covers_spec R L C hc.2 l hl hp
+    · rcases List.mem_cons.mp hl with rfl | hl
+      · contradiction
+      · exact covers_spec R L C hc l hl hp
+
+/-- The kernel identity checked on the labelings `R`, and a certificate moving every loopless
+canonical labeling onto one of them. -/
+structure Table (S : Shapes k) (R : List (List ℕ)) (C : List ((ZMod k × Bool) × ℕ)) : Prop where
+  checked : R.all (fun r => check S (ofList r)) = true
+  covered : covers R (canon k) C = true
 
 section
 variable {α β : Type} [DecidableEq α] [DecidableEq β]
@@ -194,33 +383,32 @@ theorem label_fix (x : ZMod k → α) (i : ZMod k) :
     label x ((label x i : ℕ) : ZMod k) = label x i :=
   (label_eq x _ _).mp (label_spec x i)
 
-/-- A decided table gives the kernel identity for every walk without equal neighbors. -/
-theorem pattern_eq (S : Shapes k) (hS : table S = true) (x : ZMod k → α)
-    (hx : ∀ i, x i ≠ x (i+1)) :
+/-- A table gives the kernel identity for every walk without equal neighbors. -/
+theorem pattern_eq (S : Shapes k) {R : List (List ℕ)} {C : List ((ZMod k × Bool) × ℕ)}
+    (hT : Table S R C) (x : ZMod k → α) (hx : ∀ i, x i ≠ x (i+1)) :
     pattern S x = if Function.Injective x then 2 * (k : ℤ) else 0 := by
-  obtain ⟨hp, hl, hd⟩ := congr_eq S (label_eq x)
-  have ht := List.all_eq_true.mp hS _ (canon_mem (label x) (label_le x) (label_fix x))
-  rw [ofList_firsts, check, ← hl, (loopless_iff x).mpr hx, ← hp, ← hd] at ht
+  obtain ⟨-, hl, -⟩ := congr_eq S (label_eq x)
+  have hm := canon_mem (label x) (label_le x) (label_fix x)
+  have hll : loopless (ofList (k := k) (firsts (label x))) = true := by
+    rw [ofList_firsts, ← hl]
+    exact (loopless_iff x).mpr hx
+  obtain ⟨h, hr⟩ := covers_spec R _ C hT.covered _ hm hll
+  have ht := List.all_eq_true.mp hT.checked _ hr
+  have hq : ∀ i j, ofList (least k (act h (firsts (label x)))) i =
+      ofList (least k (act h (firsts (label x)))) j ↔
+        (x ∘ Necklace.turn h) i = (x ∘ Necklace.turn h) j := by
+    intro i j
+    rw [least_eq, ofList_act, ofList_firsts]
+    simp only [Function.comp_apply]
+    exact (label_eq x _ _).symm
+  obtain ⟨hp', hl', hd'⟩ := congr_eq S hq
+  have hlx : loopless (x ∘ Necklace.turn h) = true := (loopless_iff _).mpr (loopless_turn x hx h)
+  rw [check, hl', hlx, hp', hd', pattern_turn, distinct_turn] at ht
   simp only [Bool.not_true, Bool.false_or, beq_iff_eq] at ht
   rw [ht]
   exact if_congr (distinct_iff x) rfl rfl
 
 end
-
-/-- The inverse of a rotation or reflection. -/
-def back (g : ZMod k × Bool) : ZMod k × Bool := if g.2 then g else (-g.1, false)
-
-omit [NeZero k] in
-theorem back_turn (g : ZMod k × Bool) (i : ZMod k) :
-    Necklace.turn (back g) (Necklace.turn g i) = i := by
-  obtain ⟨j, s⟩ := g
-  cases s <;> simp [back, Necklace.turn]
-
-omit [NeZero k] in
-theorem turn_back (g : ZMod k × Bool) (i : ZMod k) :
-    Necklace.turn g (Necklace.turn (back g) i) = i := by
-  obtain ⟨j, s⟩ := g
-  cases s <;> simp [back, Necklace.turn]
 
 section
 variable {V : Type}
@@ -304,7 +492,8 @@ theorem labeled_sum (N : V → List V) :
   by_cases hi : Function.Injective x <;> simp [hi]
 
 omit [Fintype V] in
-theorem scaled (S : Shapes k) (hS : table S = true) (N : V → List V) (hn : ∀ a, a ∉ N a)
+theorem scaled (S : Shapes k) {R : List (List ℕ)} {C : List ((ZMod k × Bool) × ℕ)}
+    (hT : Table S R C) (N : V → List V) (hn : ∀ a, a ∉ N a)
     (x : ZMod k → V) :
     2 * k * (if Function.Injective x then walk (Four.adjacency N) x else 0) =
       walk (Four.adjacency N) x * pattern S x := by
@@ -315,12 +504,13 @@ theorem scaled (S : Shapes k) (hS : table S = true) (N : V → List V) (hn : ∀
     have h := (prod_ne_zero_iff.mp hw) i (mem_univ _)
     simp only [Four.adjacency, adj, of_apply, List.mem_toFinset, e] at h
     exact h (ite_eq_right (hn _))
-  rw [pattern_eq S hS x hx]
+  rw [pattern_eq S hT x hx]
   split_ifs <;> push_cast <;> ring
 
-/-- With a decided table, the labeled cycle count is the signed sum of the restricted
-walk sums over the shapes. -/
-theorem labeled_eq (S : Shapes k) (hS : table S = true) (N : V → List V) (hn : ∀ a, a ∉ N a)
+/-- With a table, the labeled cycle count is the signed sum of the restricted walk sums over
+the shapes. -/
+theorem labeled_eq (S : Shapes k) {R : List (List ℕ)} {C : List ((ZMod k × Bool) × ℕ)}
+    (hT : Table S R C) (N : V → List V) (hn : ∀ a, a ∉ N a)
     (hs : ∀ x y, x ∈ N y ↔ y ∈ N x) :
     ((Necklace.labeled k N).card : ℚ) =
       (S.map fun s => (s.1 : ℚ) * hom (Four.adjacency N) s.2).sum := by
@@ -328,7 +518,7 @@ theorem labeled_eq (S : Shapes k) (hS : table S = true) (N : V → List V) (hn :
     intro a b
     simp only [Four.adjacency, adj, of_apply, List.mem_toFinset, hs a b]
   have h := pattern_sum S (Four.adjacency N) hA
-  simp only [← scaled S hS N hn, ← mul_sum, ← labeled_sum] at h
+  simp only [← scaled S hT N hn, ← mul_sum, ← labeled_sum] at h
   have hk : (2 * k : ℚ) ≠ 0 := by
     have := NeZero.pos k
     positivity

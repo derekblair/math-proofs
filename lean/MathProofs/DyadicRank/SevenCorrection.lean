@@ -2,8 +2,9 @@ import MathProofs.DyadicRank.CycleKernel
 
 /-! The seven-cycle instance of the kernel method. A closed seven-walk on a
 loopless host has one of 162 loopless kernels, in 20 orbits under rotation and
-reflection. A kernel decision checks the orbit identity on the 877 canonical
-labelings. Each representative lists its surviving positions in the order of
+reflection. A kernel decision checks the orbit identity on 20 canonical
+labelings, one per orbit, and a certificate moves each loopless canonical labeling
+onto one of them. Each representative lists its surviving positions in the order of
 its closed form. Closed forms for the twenty kernel-restricted seven-walk sums
 then give the corrected seven-cycle count of a simple host. -/
 noncomputable section
@@ -22,8 +23,47 @@ def shapes : CycleKernel.Shapes 7 :=
    (-28, [(0,2),(2,4),(3,6)]), (-7, [(0,3),(1,5),(2,6)]), (28, [(0,2),(2,4),(1,3),(3,5)]),
    (14, [(0,2),(2,5),(1,3),(4,6)]), (14, [(0,2),(2,5),(1,4),(3,6)])]
 
-/-- The orbit identity on every canonical labeling of seven positions. -/
-theorem table : CycleKernel.table shapes = true := by decide +kernel
+/-- One canonical labeling in each orbit of the loopless labelings. -/
+def reps : List (List ℕ) :=
+  [[0,1,0,1,0,1,6], [0,1,0,1,0,5,6], [0,1,0,1,4,0,4], [0,1,0,1,4,0,6], [0,1,0,1,4,5,4],
+   [0,1,0,1,4,5,6], [0,1,0,3,0,1,3], [0,1,0,3,0,1,6], [0,1,0,3,0,5,6], [0,1,0,3,1,3,6],
+   [0,1,0,3,1,5,3], [0,1,0,3,1,5,6], [0,1,0,3,4,3,6], [0,1,0,3,4,5,3], [0,1,0,3,4,5,6],
+   [0,1,2,0,1,2,6], [0,1,2,0,1,5,6], [0,1,2,0,4,1,6], [0,1,2,0,4,5,6], [0,1,2,3,4,5,6]]
+
+/-- For each loopless canonical labeling, a motion onto an entry of `reps` and its index. -/
+def certs : List ((ZMod 7 × Bool) × ℕ) :=
+  [((0,false),0), ((6,false),0), ((0,false),1), ((5,false),0), ((0,false),2), ((0,false),3),
+   ((3,false),2), ((3,true),3), ((6,false),1), ((0,false),4), ((0,false),5), ((0,false),6),
+   ((0,false),7), ((2,false),2), ((2,false),3), ((2,true),3), ((4,true),7), ((0,false),8),
+   ((4,false),0), ((5,false),6), ((2,true),7), ((6,false),2), ((0,false),9), ((6,false),3),
+   ((0,false),10), ((0,false),11), ((5,false),1), ((5,false),7), ((0,true),3), ((5,false),8),
+   ((2,true),10), ((4,false),9), ((2,true),11), ((6,false),4), ((3,false),4), ((0,false),12),
+   ((6,false),5), ((0,false),13), ((4,false),12), ((0,false),14), ((3,false),0), ((3,false),6),
+   ((3,false),7), ((4,false),6), ((0,false),15), ((1,true),7), ((6,false),15), ((0,false),16),
+   ((5,false),2), ((2,false),0), ((5,true),3), ((2,false),6), ((4,true),10), ((6,false),9),
+   ((2,false),7), ((4,true),11), ((5,false),3), ((0,true),7), ((3,false),1), ((3,false),8),
+   ((5,false),15), ((4,false),10), ((0,false),17), ((6,false),10), ((6,true),10),
+   ((2,false),17), ((6,false),11), ((6,false),16), ((4,false),13), ((0,false),18),
+   ((1,false),6), ((5,true),7), ((6,false),6), ((1,false),10), ((6,false),7), ((3,true),10),
+   ((1,false),13), ((1,false),2), ((4,false),2), ((1,false),4), ((1,false),0), ((1,false),1),
+   ((1,false),3), ((4,true),3), ((1,false),5), ((1,true),3), ((5,false),9), ((4,false),4),
+   ((5,false),12), ((1,false),7), ((3,false),3), ((1,false),8), ((3,true),7), ((1,false),9),
+   ((1,false),11), ((6,false),8), ((3,true),11), ((1,false),12), ((1,false),14),
+   ((4,false),15), ((3,false),15), ((4,false),16), ((1,true),10), ((2,false),15),
+   ((4,false),17), ((3,false),9), ((3,false),10), ((3,false),11), ((1,true),11),
+   ((6,false),17), ((3,false),16), ((4,false),18), ((4,false),1), ((5,false),10),
+   ((0,true),10), ((5,false),13), ((4,false),7), ((1,false),15), ((1,false),16), ((6,true),3),
+   ((5,true),10), ((5,true),11), ((4,false),8), ((1,false),17), ((3,false),17), ((1,false),18),
+   ((5,false),4), ((4,false),3), ((2,false),9), ((2,false),12), ((6,true),7), ((2,false),10),
+   ((2,false),13), ((2,false),4), ((2,false),1), ((2,false),5), ((6,false),12), ((2,false),8),
+   ((2,false),11), ((2,false),14), ((5,false),5), ((5,false),11), ((0,true),11), ((4,false),5),
+   ((5,false),14), ((5,false),16), ((5,false),17), ((4,false),11), ((5,false),18),
+   ((6,false),13), ((2,false),16), ((6,true),11), ((2,false),18), ((3,false),12),
+   ((3,false),13), ((3,false),5), ((3,false),14), ((6,false),14), ((6,false),18),
+   ((3,false),18), ((4,false),14), ((0,false),19)]
+
+/-- The orbit identity on `reps`, and the certificate for the 162 loopless canonical labelings. -/
+theorem table : CycleKernel.Table shapes reps certs := ⟨by decide +kernel, by decide +kernel⟩
 
 theorem cases_seven :
     ∀ i : ZMod 7, i = 0 ∨ i = 1 ∨ i = 2 ∨ i = 3 ∨ i = 4 ∨ i = 5 ∨ i = 6 := by decide

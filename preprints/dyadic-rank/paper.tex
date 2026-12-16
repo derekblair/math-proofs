@@ -34,8 +34,8 @@ host. We factor its two directed sibling blocks separately and pair two
 matrices of moments. We prove an exact contraction identity, bound its
 dimensions by the sibling ranks of the original adjacency matrix, and
 remove collisions in $K_{2,p}$ by a signed recurrence. A separate support
-inversion checks simple cycles, and corrected sixth and seventh traces
-count six- and seven-cycles exactly. We also give an exact signed modular
+inversion checks simple cycles, and corrected sixth, seventh and eighth
+traces count six-, seven- and eight-cycles exactly. We also give an exact signed modular
 reference construction for totals and all role profiles, and separate
 the cost of that construction from the proposed fast bounds.
 \end{abstract}
@@ -282,8 +282,8 @@ $4,6,7,8$ are $1680,20160,40320,40320$, respectively. Each undirected
 edge cycle has $k$ starts and two orientations. Dividing by $2k$
 gives $210,1680,2880,2520$. Section 10 proves the orbit division for
 a separate raw-list specification. Fast methods based on role
-partitions require quotient-specific identities. Sections 21 and 22
-prove them for six- and seven-cycles.
+partitions require quotient-specific identities. Sections 21--23
+prove them for six-, seven- and eight-cycles.
 
 \page{What the schedule would cost}
 
@@ -1038,10 +1038,13 @@ proves that every walk without equal neighbors satisfies
 \]
 with $g$ running over the 12 rotations and reflections. The module
 \code{CycleKernel} states this for every length $k$, with $2k$ in place
-of 12. Replacing each value by the least position carrying it changes no
-test, and every position then holds the least position of its block. A
-kernel computation (\code{Six.table}) checks all 203 such labelings, one
-for each partition.
+of 12. A motion only permutes the tests, so $x$ and $x\circ h$ give the
+same left side (\code{CycleKernel.pattern\_turn}). Replacing each value by
+the least position carrying it changes no test either, and every position
+then holds the least position of its block. A kernel computation
+(\code{Six.table}) checks the identity on 12 such labelings, one for each
+orbit. A certificate moves each of the 41 loopless labelings by least
+positions onto one of them.
 
 \head{Restricted walk sums.} Give a walk the weight
 $\prod_iA_{x_ix_{i+1}}$, which a symmetric matrix keeps under every $g$.
@@ -1090,8 +1093,9 @@ proves that the number of seven-cycles is one fourteenth of
 \head{Kernels.} Exactly 162 of the 877 partitions of seven positions keep
 neighboring positions apart. The 14 rotations and reflections group them
 into 20 orbits. A kernel computation (\code{Seven.table}) checks the
-identity of Section 21, with 14 in place of 12, on the 877 labelings by
-least positions. \code{CycleKernel.labeled\_eq} then expresses the labeled
+identity of Section 21, with 14 in place of 12, on one labeling for each
+orbit, with a certificate for the 162 loopless labelings by least
+positions. \code{CycleKernel.labeled\_eq} then expresses the labeled
 seven-cycle count as $\sum_O\kappa_Oh_O$. Each representative below lists
 its surviving positions in the summation order of its closed form.
 
@@ -1129,8 +1133,65 @@ Twelve shapes occur. The shared shapes collect $21$, $-77$, $-28$ and
 $56$. Theorems such as \code{Seven.hom\_0316} prove the rows. Dividing by
 $2\cdot7$ gives the formula.
 
-\head{What remains.} Evaluating these terms in the stored hierarchy,
-including the scaled products and the edge overlaps $(A^2)_{uv}$, and
-their bit costs remain open. So do eight-cycles, whose 715 loopless
-kernels form 81 orbits and 35 shapes.
+\page{Correcting the eighth trace}
+
+\head{Quotient graphs.} For a graph $F$ on the vertices $0,\dots,m-1$ let
+$\hom(F,A)$ be the sum of $\prod_{ab\in E(F)}A_{z_az_b}$ over all maps $z$
+from the vertices of $F$ to $V$ (\code{CycleKernel.ghom}). Merging the blocks of a representative $\sigma$
+gives a graph $F_\sigma$ on the blocks, with an edge between two blocks
+that hold consecutive positions. Theorem \code{CycleKernel.hom\_folds}
+proves $h_O=\hom(F_{\sigma_O},A)$ for every symmetric matrix with
+idempotent entries. Its hypotheses are finite: a map from positions to
+blocks, a chosen position in each block, equations that stay inside the
+blocks and join each position to the chosen one, and an edge list that
+names each pair of consecutive blocks exactly once. A kernel decision
+checks them for each representative.
+
+\head{The formula.} For the hosts of Section 21, Theorem
+\code{Eight.corrected} proves that the number of eight-cycles is one
+sixteenth of $\sum_Fc_F\hom(F,A)$ over the 35 graphs below.
+
+\head{Kernels.} Exactly 715 of the 4140 partitions of eight positions keep
+neighboring positions apart. The 16 rotations and reflections group them
+into 81 orbits. \code{Eight.table} checks the identity of Section 21, with
+16 in place of 12, on one labeling for each orbit in three kernel
+computations of 27 labelings. Its certificate covers the 715 loopless
+labelings by least positions. The 81 representatives fold onto the 35
+graphs, each by a theorem named by its equations, such as
+\code{Eight.fold\_0204} for a square with two leaves at a vertex.
+\begin{center}
+\small\renewcommand{\arraystretch}{1}
+\begin{tabular}{lcr@{\qquad}lcr}
+Graph $F$ & $m,|E|$ & $c_F$ & Graph $F$ & $m,|E|$ & $c_F$\\
+\hline
+octagon & $8,8$ & $1$ & five-vertex path & $5,4$ & $-4$\\
+hexagon with a leaf & $7,7$ & $-8$ & square with a leaf & $5,5$ & $-96$\\
+triangle and pentagon at a vertex & $7,8$ & $-8$ & diamond, leaf on the shared edge & $5,6$ & $-96$\\
+two squares at a vertex & $7,8$ & $-4$ & bowtie & $5,6$ & $-72$\\
+square, two leaves at a vertex & $6,6$ & $16$ & diamond, leaf off the shared edge & $5,6$ & $-24$\\
+square, leaves at adjacent vertices & $6,6$ & $8$ & theta, paths $1,2,3$ & $5,6$ & $-32$\\
+square with a two-edge tail & $6,6$ & $8$ & $K_{2,3}$ & $5,6$ & $-16$\\
+square, leaves at opposite vertices & $6,6$ & $4$ & two diamonds on a triangle & $5,7$ & $-64$\\
+hexagon & $6,6$ & $8$ & three-leaf star & $4,3$ & $72$\\
+bowtie, leaf at the center & $6,7$ & $16$ & four-vertex path & $4,3$ & $48$\\
+bowtie, leaf elsewhere & $6,7$ & $16$ & triangle with a leaf & $4,4$ & $64$\\
+theta, paths $1,2,4$ & $6,7$ & $24$ & square & $4,4$ & $73$\\
+two triangles joined by an edge & $6,7$ & $4$ & diamond & $4,5$ & $272$\\
+theta, paths $1,3,3$ & $6,7$ & $12$ & $K_4$ & $4,6$ & $22$\\
+theta, paths $1,2,2,3$ & $6,8$ & $24$ & three-vertex path & $3,2$ & $-132$\\
+$K_{2,4}$ & $6,8$ & $2$ & triangle & $3,3$ & $-112$\\
+four-leaf star & $5,4$ & $-12$ & edge & $2,1$ & $36$\\
+vertex with two leaves and a tail & $5,4$ & $-16$ & & &
+\end{tabular}
+\end{center}
+The columns $m,|E|$ count vertices and edges. A theta graph joins two
+vertices by paths of the listed lengths, a bowtie is two triangles at a
+vertex and a diamond is two triangles on an edge. In $K_8$ the formula
+gives the $2520$ eight-cycles of Section 5.
+
+\head{What remains.} Evaluating these terms in the stored hierarchy
+remains open. This includes the scaled products and edge overlaps
+$(A^2)_{uv}$ of Sections 21 and 22, the homomorphism sums of the denser
+quotient graphs, such as $K_4$, $K_{2,4}$ and the theta graphs, and their
+bit costs.
 \end{document}
