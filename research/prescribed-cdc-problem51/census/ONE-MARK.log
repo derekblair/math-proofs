@@ -1,0 +1,7 @@
+robust modes with a C4 in their relation: 2044
+cut=0 all=1 C5-contained=0 bowtie-contained=0 both=0 profile= 4:1
+cut=1 all=7 C5-contained=7 bowtie-contained=7 both=7 profile= 0:7
+cut=2 all=28 C5-contained=4 bowtie-contained=0 both=0 profile= 4:16 5:12
+cut=3 all=107 C5-contained=8 bowtie-contained=4 both=0 profile= 4:51 5:32 6:24
+cut=4 all=461 C5-contained=0 bowtie-contained=0 both=0 profile= 5:2 6:10 7:336 8:89 9:20 10:4
+cut=5 all=1583 C5-contained=0 bowtie-contained=0 both=0 profile= 9:66 10:1517

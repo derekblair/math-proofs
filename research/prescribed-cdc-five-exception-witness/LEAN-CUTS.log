@@ -1,0 +1,3 @@
+'LiteralFive.exact_graph_cut_for_mask' depends on axioms: [propext, Quot.sound]
+'LiteralFive.incident_correct' depends on axioms: [propext]
+'LiteralFive.graph_cut_lower' depends on axioms: [propext, Quot.sound]

@@ -1,0 +1,12 @@
+convolution exact table 15516 x 15516
+setup 298615 53654 nodes 31225
+outer shard 50000 53654
+i 50000 size 140 raw 278420 gate 37247 allowed 0 pass 0 nodes 0 items 0 hit 0
+i 50500 size 142 raw 140198790 gate 67737469 allowed 0 pass 0 nodes 0 items 0 hit 0
+i 51000 size 143 raw 281586397 gate 136872292 allowed 0 pass 0 nodes 0 items 0 hit 0
+i 51500 size 152 raw 424409054 gate 210697725 allowed 0 pass 0 nodes 0 items 0 hit 0
+i 52000 size 162 raw 568595547 gate 291086383 allowed 0 pass 0 nodes 0 items 0 hit 0
+i 52500 size 168 raw 714120974 gate 373953975 allowed 0 pass 0 nodes 0 items 0 hit 0
+i 53000 size 173 raw 861011216 gate 457675344 allowed 0 pass 0 nodes 0 items 0 hit 0
+i 53500 size 205 raw 1009198493 gate 542251486 allowed 0 pass 0 nodes 0 items 0 hit 0
+DONE raw 1054817249 gate 568467853 allowed 0 pass 0 nodes 0 items 0 hit 0
