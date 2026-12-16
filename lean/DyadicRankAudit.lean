@@ -43,7 +43,7 @@ example : (Pivot.scan [false, true] [false, true] (Matrix.of fun i j =>
 
 example : (Pivot.scan [false, true] [false, true] (Matrix.of fun i j =>
     if i = j then (if i then 1 else 2 : ZMod 3) else 0)).card = 2 := by
-  simp [Pivot.scan, residual, show (2 : ZMod 3) ≠ 0 by decide]
+  simp [Pivot.scan, DyadicRank.residual, show (2 : ZMod 3) ≠ 0 by decide]
 
 /- An edge listed twice in each direction, two parallel copies of that
 edge and signed endpoint weights. There are two ordered contributions. -/
