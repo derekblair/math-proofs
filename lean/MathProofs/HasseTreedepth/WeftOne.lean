@@ -2118,6 +2118,60 @@ theorem prof_total : ∀ (d : ℕ) (C : Circuit) (v : ℕ),
         exact ⟨hflags, hgate⟩
       · next hbad => exact absurd hok hbad
 
+/-! ### The profile of the output -/
+
+/-- The value of the last node, as an entry of the value list. -/
+theorem Circuit.values_last (C : Circuit) (xs : List Bool) (h : 0 < C.gates.length) :
+    (C.values xs).getLastD false = (C.values xs).getD (xs.length + C.gates.length - 1) false := by
+  obtain ⟨gs, g, e⟩ := (List.eq_nil_or_concat C.gates).resolve_left (by
+    intro e
+    rw [e] at h
+    exact absurd h (by simp))
+  unfold Circuit.values
+  rw [e, List.concat_eq_append, foldl_snoc_last]
+  have e1 : xs.length + (gs ++ [g]).length - 1 = xs.length + gs.length := by
+    rw [List.length_append, List.length_singleton]
+    omega
+  rw [e1, foldl_snoc_get (fun v g => g.eval v) xs (gs ++ [g]) false Gate.dflt (by simp)]
+  have e2 : (List.take gs.length (gs ++ [g])).foldl (fun v g => v ++ [g.eval v]) xs =
+      gs.foldl (fun v g => v ++ [g.eval v]) xs := by
+    rw [show List.take gs.length (gs ++ [g]) = gs from by simp]
+  rw [e2, List.getD_append_self]
+
+/-- The output is the value of the last node. -/
+theorem Circuit.output_eq_getD (C : Circuit) (x : Fin C.n → Bool) (h : 0 < C.gates.length) :
+    C.output x = (C.values (List.ofFn x)).getD (C.n + C.gates.length - 1) false := by
+  unfold Circuit.output
+  rw [Circuit.values_last C (List.ofFn x) h, List.length_ofFn]
+
+/-- **The profile of the output.** If the circuit is well formed, of weft at most one and depth at
+most `d`, the output node has a profile with flag true; it has the value of the output under every
+assignment, and its sizes are bounded by `2 ^ d`. -/
+theorem prof_output (d : ℕ) (C : Circuit) (hne : 0 < C.gates.length)
+    (hall : ∀ i (_hi : i < C.gates.length), gateOK C.n i (C.gates.getD i Gate.dflt) = true)
+    (hw : C.weft ≤ 1) (hd : C.depth ≤ d) :
+    ∃ p, prof d C (C.n + C.gates.length - 1) = (p, true) ∧ p.NodeOK d C.n ∧
+      ∀ x : Fin C.n → Bool,
+        p.eval (fun j => (C.values (List.ofFn x)).getD j false) = C.output x := by
+  have hlt : C.n + C.gates.length - 1 < C.n + C.gates.length := by omega
+  have hlev1 : (C.levels (fun _ => 1)).getD (C.n + C.gates.length - 1) 0 ≤ d := by
+    have := Circuit.levels_last C (fun _ => 1) hne
+    unfold Circuit.depth at hd
+    omega
+  have hlevw : (C.levels (fun g => if g.large then 1 else 0)).getD (C.n + C.gates.length - 1) 0 ≤ 1 := by
+    have := Circuit.levels_last C (fun g => if g.large then 1 else 0) hne
+    unfold Circuit.weft at hw
+    omega
+  obtain ⟨p, hp⟩ := prof_total d C (C.n + C.gates.length - 1) hlt hlev1 hlevw hall
+  refine ⟨p, hp, ?_, ?_⟩
+  · obtain ⟨_, _, _, _, _, _, hok⟩ := prof_ok d C _ p (List.replicate C.n false)
+      (List.length_replicate) hp
+    exact hok
+  · intro x
+    obtain ⟨_, _, _, _, _, hval, _⟩ := prof_ok d C _ p (List.ofFn x) (List.length_ofFn) hp
+    rw [Circuit.output_eq_getD C x hne]
+    exact hval.symm
+
 end Param
 
 end HasseTreedepth
