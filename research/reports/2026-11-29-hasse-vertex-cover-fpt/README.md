@@ -336,6 +336,20 @@ sign tests and multiplication, [exact signed division](HasseSignedDivide.lean),
 a [table of fixed-width records](HasseRecords.lean) read and overwritten
 by unary index and [counted loops](HasseLoops.lean) that charge index
 generation. Every trace is exact and leaves its scratch stacks empty.
+[HasseFlow](HasseFlow.lean) composes such code into structured flows
+with a frame rule. Flows enumerate the core orders and offset vectors,
+take the [census of types](HasseCensusFlow.lean), run the
+[greedy cover](HasseCoverFlow.lean) and the [order stage](HasseOrderLoop.lean),
+and call the arithmetic unit and the record table
+([HasseWordFlow](HasseWordFlow.lean), [HasseTableFlow](HasseTableFlow.lean)).
+They evaluate [determinants](HasseDeterminant.lean), run every
+[minor test](HasseMinorSweep.lean) of an integer table and the
+[grid filter](HasseGridFilter.lean). [HasseMinorRounds](HasseMinorRounds.lean)
+proves that, under a named width bound, the sweep decides the executable
+minor test on every restricted alphabet. [HasseGridTables](HasseGridTables.lean)
+gives the zero-one and power tables of a core order explicitly and proves that,
+at a sufficient word width, the filter's bits on them are the grid of that
+order's term.
 [HasseUniform](HasseUniform.lean)
 supplies input and output handling. [HasseBitAddress](HasseBitAddress.lean)
 states the remaining obligation `Stack.Computes` and proves it suffices
