@@ -38,6 +38,8 @@ import HasseLoops
 import HasseCensusFlow
 import HasseOrderSetup
 import HasseOrderLoop
+import HasseWordFlow
+import HasseOrderTerm
 
 /-! Run against fresh copies of the two standalone report trees.
 Only declarations owned by the listed modules enter the totals. -/
@@ -92,7 +94,7 @@ open Lean
     `HasseUnaryFlow, `HasseOdometer, `HasseOffsetSweep,
     `HasseOrderFilter, `HasseCoreOrders, `HasseCoreOracle,
     `HasseTypeNumbers, `HasseCensusFlow, `HasseCoverFlow,
-    `HasseOrderSetup, `HasseOrderLoop]
+    `HasseOrderSetup, `HasseOrderLoop, `HasseWordFlow, `HasseOrderTerm]
   let mut seen : Std.HashSet Name := {}
   let mut used : Std.HashSet Name := {}
   let mut entries := 0
@@ -582,3 +584,25 @@ open Lean
 #print axioms HasseCounting.Stack.Loop.front_runs
 #print axioms HasseCounting.Stack.Loop.orders_runs
 #print axioms HasseCounting.Stack.Loop.orders_total
+#print axioms HasseCounting.Stack.Code.avoids_mount
+#print axioms HasseCounting.Stack.Flow.avoids_call
+#print axioms HasseCounting.Stack.Arith.Wiring.embed_alu
+#print axioms HasseCounting.Stack.Arith.Wiring.embed_of
+#print axioms HasseCounting.Stack.Arith.addFlow_runs
+#print axioms HasseCounting.Stack.Arith.subFlow_runs
+#print axioms HasseCounting.Stack.Arith.negFlow_runs
+#print axioms HasseCounting.Stack.Arith.mulFlow_runs
+#print axioms HasseCounting.Stack.Arith.signFlow_runs
+#print axioms HasseCounting.Stack.Arith.moveWord_runs
+#print axioms HasseCounting.Stack.Arith.copyWord_runs
+#print axioms HasseCounting.Stack.Arith.zeroWord_runs
+#print axioms HasseCounting.Stack.Arith.oneWord_runs
+#print axioms HasseCounting.Stack.Arith.incrFlow_runs
+#print axioms HasseCounting.Stack.Arith.mulByFlow_runs
+#print axioms HasseCounting.Stack.Arith.factFlow_runs
+#print axioms HasseCounting.Stack.Arith.runFact_loop
+#print axioms HasseCounting.Stack.Arith.factorialsFlow_runs
+#print axioms HasseCounting.Stack.Arith.factorialsCost_le
+#print axioms HasseCounting.Stack.Term.factProd_census
+#print axioms HasseCounting.Stack.Term.factProd_round
+#print axioms HasseCounting.Stack.Term.factorials_round

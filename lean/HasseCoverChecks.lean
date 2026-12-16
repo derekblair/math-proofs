@@ -7,6 +7,7 @@ import HasseLoops
 import HasseCensusFlow
 import HasseOrderSetup
 import HasseOrderLoop
+import HasseOrderTerm
 
 /-! Executable regression checks for the two standalone report trees.
 Run after building the modules listed in VERIFY-187.md. -/
@@ -251,6 +252,33 @@ def testOrderStage (I : Input) : Bool :=
       (List.range 93).all (fun k => k == 90 || k == 91 || t k == s k)
   | none => false
 
+/-- The signed word flows at width `w` on `a` and `b`. The arithmetic unit lies on
+stacks 0 to 6: left and right operand, output, factor, saved, result and quotient.
+The sign test writes its branch on stack 7. -/
+def testWordFlows (w : ℕ) (a b : ℤ) : Bool :=
+  let u : Arith.Wiring ℕ := ⟨0,1,2,3,4,5,6⟩
+  let s := storeOf [(0,enc w a),(1,enc w b)]
+  let out (F : Flow ℕ) (r v : List Bool) : Bool := match runFlowA F 8 1000 s with
+    | some t => t 0 == [] && t 1 == r && t 2 == v &&
+        (List.range 8).all (fun k => k ≤ 2 || t k == [])
+    | none => false
+  let sign := match runFlowA (Arith.signFlow u (put 7 true) (put 7 false)) 8 1000 s with
+    | some t => t 7 == [decide (a < 0)] && (List.range 7).all (fun k => t k == s k)
+    | none => false
+  out (Arith.addFlow u) [] (enc w (a+b)) && out (Arith.subFlow u) [] (enc w (a-b)) &&
+    out (Arith.negFlow u) (enc w b) (enc w (-a)) && out (Arith.mulFlow u) [] (enc w (a*b)) && sign
+
+/-- Multiply `p` by the product of the factorials of `l` at width 24. The
+arithmetic unit lies on stacks 0 to 6, the list on stack 7, the width on stack 9
+and the product on stack 15. -/
+def testFactorials (l : List ℕ) (p : ℤ) : Bool :=
+  let u : Arith.Wiring ℕ := ⟨0,1,2,3,4,5,6⟩
+  let s := storeOf [(7,ulist l),(9,unary 24),(15,enc 24 p)]
+  match runFlowA (Arith.factorialsFlow u 7 8 9 10 11 12 13 14 15 16 17) 18 100000 s with
+  | some t => t 15 == enc 24 (p * Arith.factProd l) &&
+      (List.range 18).all (fun k => k == 15 || t k == s k)
+  | none => false
+
 /-- Order words on `m` core positions: increasing, decreasing, rotated, and odd
 positions before even ones. On two chains the words give different censuses. -/
 def censusWords (m : ℕ) : List (List ℕ) :=
@@ -294,11 +322,17 @@ def censusWords (m : ℕ) : List (List ℕ) :=
     throw <| IO.userError "cover flow"
   unless [chain 0,chain 3,twoChains 1 2,twoChains 2 2,divisors 4].all testOrderStage do
     throw <| IO.userError "order stage"
+  unless small.all (fun x => [-16,-5,0,7,15].all (testWordFlows 8 x)) do
+    throw <| IO.userError "word flows"
+  unless [[],[0],[1,0],[3,2,0,1],[5],[4,4]].all (fun l =>
+      testFactorials l 1 && testFactorials l (-3)) do
+    throw <| IO.userError "factorial flows"
   IO.println "Passed counting, interpolation, cover, arithmetic and matrix access checks."
   IO.println "Passed signed word, exact division and record table controller checks."
   IO.println "Passed offset sweep, order sweep and core table oracle flow checks."
   IO.println "Passed census flow checks."
   IO.println "Passed greedy cover and order setup flow checks."
   IO.println "Passed order stage checks with the census as the loop body."
+  IO.println "Passed word arithmetic and factorial product flow checks."
 
 end HasseCoverChecks
