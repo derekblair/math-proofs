@@ -392,26 +392,28 @@ and $3^{0.06n}$ fit within the respective rates of Theorem~\ref{dag}.
 A different recognition problem asks for
 $w(u,v)=f(u)+K[r(u),v]$ off the diagonal with at most $a$ row types.
 When the target size is at most $2a$, enumerate exact-size sets and
-type assignments and propagate row and column potentials on each
-type's bipartite equation graph. Restriction preserves feasibility.
-Otherwise guess one representative per singleton type, two for every
-other type, a protected column $c$ outside them and a second protected
-label $b\ne c$. Protect the representatives too. Such guesses exist in
-any solution. Normalize each row $u\ne c$ by subtracting $w(u,c)$.
-For each nonsingleton type one of its representatives defines each
-normalized column off the diagonal. Disagreement forces deletion of
-that column. A singleton is confined to its sole row. Test the anchor
-row at each nonsingleton type $i$ with shift $w(c,b)-K[i,b]$.
+type assignments and test each one; restriction preserves feasibility.
+For a fixed assignment the equation holds exactly when no rectangle of
+two rows of one type and no directed triangle of one type is violated,
+so no potentials need to be propagated. Otherwise guess two
+representatives for every type, equal for a singleton type, an anchor
+column $c$ outside them and a second label $b\ne c$. Such guesses exist
+in any solution, which has at most $2a$ representatives. Normalize each
+row $u\ne c$ by subtracting $w(u,c)$. The prototype of a type is read
+from its representatives off the diagonal, and the anchor row is tested
+with shift $w(c,b)-K[i,b]$.
 
-Test every retained row against its allowed prototypes. A row fitting
-none supplies one failed column per allowed type. Delete the row or
-one failed column, skipping protected labels. Any solution respecting
-the outer guesses survives a branch. When every row fits, choose its
-type independently and check the equations. The time is
-$(a+1)^m n^{O(a)}\poly(N)$ in polynomial space. With at most eight
-types and $m\le0.1n$ this recognition cost fits the $1.960$ bound.
-Use one port per type and allow emission only to a row's own type.
-General factor learning is outside this result.
+Test every retained row against the prototypes. A row fitting none
+supplies one failed column per represented type. Delete the row or one
+of these columns: a consistent set keeps the row with one type and so
+avoids that type's column. No label needs protection. When every row
+fits, choose its type independently. There are at most $(n+1)^{2a+2}$
+guesses, at most $a+1$ branches per level and at most $(m+1)(a+1)^m$
+search nodes per guess, so the time is $(a+1)^m n^{O(a)}\poly(N)$ in
+polynomial space. With at most eight types and $m\le0.1n$ this
+recognition cost fits the $1.960$ bound. Use one port per type and
+allow emission only to a row's own type. General factor learning is
+outside this result.
 
 \newpage
 \section{More restrictive additive cores}
@@ -457,7 +459,10 @@ Multiply each summand by $t^{2(m-d-s)}$, extend both sums and bound
 the sum of squares in $d$ by the square of the sum. The binomial
 theorem gives the display. At $90\%$ core take $t=6$ for $z=1$ or $2$,
 and $t=29/4$ for $z=8$. The respective pre-overhead bases are below
-$1.84,1.87,1.992$, giving $1.85,1.875,1.995$ after slack. For $z=1$
+$1.84,1.87,1.992$, giving $1.85,1.875,1.995$ after slack. Lean proves
+the display, these three bases and the bound $(n+1)^{ab}$ on the number
+of profile tables with $ab$ entries and total at most $n$; the profile
+costs and the slack are not formalized. For $z=1$
 and $t=11/4$ the test
 $(169/4)^{2897}(185/121)^{7103}<4^{10000}$ also gives a strict
 sub-four rate at $71.03\%$ core.
@@ -492,7 +497,17 @@ The streamed minima agree with the finite-set formulation. The
 large-core solver and the one-path fallback together give an attained
 minimum for every core size. For globally supplied factors Lean
 also checks the depth cap, recognition and optimization on the
-original labels.
+original labels. Without a supplied core, types or tables, Lean proves
+the one-sided recognizer with at most $a$ row types: a fixed type map
+is characterized by the rectangle and triangle identities, the search
+over representative guesses returns a core or proves that none lies
+within the budget, with at most $(n+1)^{2a+2}(m+1)(a+1)^m$ search calls
+beyond $2a$ target labels and $\binom nk a^k$ candidates with $k\le2a$
+otherwise, and one optimization on the original prices then gives the
+optimum. These recognition results count calls and do not charge the
+bit cost of a call. For the three restrictive tables of Section 8 Lean proves the
+common estimate and the three pre-overhead bases at $90\%$ core; the
+specialized algorithms themselves are not formalized.
 
 Lean measures the streamed schedule from a bit string with
 variable-length signed entries. Every stored program, the signed
@@ -516,8 +531,9 @@ rest of that schedule does not yet run on cells.
 The five bases in Section 5 apply to operation counts up to
 polynomial factors. Other mask and control operations have assigned
 charges, and the cost of constructing the programs is not measured.
-Uniform bit complexity, coloring and the typed algorithms remain
-open in Lean. The verification record details these limits.
+Uniform bit complexity, coloring and the remaining restricted
+algorithms remain open in Lean. The verification record details these
+limits.
 
 \paragraph{Origins.}
 The original reports credit an interactive Gemini 4 Neon XHigh pass

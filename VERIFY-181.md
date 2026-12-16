@@ -1,6 +1,6 @@
 # PR #181 · Exact polynomial-space directed TSP with a structured core
 
-**PARTIAL.** Lean proves an attained optimum for every supplied core size. The main and overlay schedules now start from variable-length bit strings. Lean checks their time estimates and polynomial storage with Boolean programs and assigned control costs. Every stored program, the signed matcher included, is now generated from one set of gate constructions, from widths or from label and port orders, and has compiled code. One command on Boolean cells decodes the binary depth and budget, runs the recognition search and, on success, passes the found mask through the detector and the interface circuit to the ports of the optimization schedule. Another cell command runs the midpoint evaluator of that schedule at every depth, from a packed price table, a letter mask and two endpoints, within a polynomial multiple of the number of calls of its recursion. A third continues after the search. It counts the found core, chooses between the optimization schedule and the one-path fallback by chains of tests, and runs the fallback on cells. The optimization schedule enters it as an explicit hypothesis. The five rates apply to schedule ticks up to polynomial factors. Uniform bit complexity, the outside-parameter method and the specialized typed algorithms remain open. Keep the draft open.
+**PARTIAL.** Lean proves an attained optimum for every supplied core size. The main and overlay schedules now start from variable-length bit strings. Lean checks their time estimates and polynomial storage with Boolean programs and assigned control costs. Every stored program, the signed matcher included, is now generated from one set of gate constructions, from widths or from label and port orders, and has compiled code. One command on Boolean cells decodes the binary depth and budget, runs the recognition search and, on success, passes the found mask through the detector and the interface circuit to the ports of the optimization schedule. Another cell command runs the midpoint evaluator of that schedule at every depth, from a packed price table, a letter mask and two endpoints, within a polynomial multiple of the number of calls of its recursion. A third continues after the search. It counts the found core, chooses between the optimization schedule and the one-path fallback by chains of tests, and runs the fallback on cells. The optimization schedule enters it as an explicit hypothesis. The five rates apply to schedule ticks up to polynomial factors. Without a supplied core, types or tables, Lean now recognizes a one-sided typed core with at most a row types from the prices alone, proves its failure case and its call bounds, and composes it with one optimization on the original prices. It also proves the common estimate of the three more restrictive tables, their pre-overhead bases at 90% core and the count of profile tables. Uniform bit complexity, the outside-parameter method and the remaining restricted algorithms remain open; the typed recognition counts calls without charging their bit cost. Keep the draft open.
 
 [Paper](preprints/atsp-additive-core/paper.pdf) · [Source](preprints/atsp-additive-core/paper.tex) · [Proof map](lean/docs/atsp-additive-core.md) · [Library](lean/MathProofs/ATSPCore.lean) · [Audit](lean/ATSPCoreAudit.lean) · [Dossier](research/reports/2026-11-29-additive-core-tsp/README.md)
 
@@ -23,6 +23,7 @@ The new entry point is [Dispatch](lean/MathProofs/ATSPCore/Dispatch.lean). For f
 - `factor_dispatch` assumes just the off-diagonal `Factors` promise on the supplied core. `dispatch_correct` instead assumes the supplied overlay represents the prices and has no internal walk of $L+1$ steps. Neither theorem needs an optimization oracle or an additional promise of feasible guesses.
 - For $p>(L+1)m$ the streamed solver uses physical covers and signed assignment. `Stream.overlay_optimum` proves the result in this regime. `Stream.plain_optimum` directly covers $p\ge2m$, including $m=0$. `Fallback.optimum` handles arbitrary signed prices for $n>1$ using the same path recursion with one anchor and one guessed predecessor. `Fallback.calls` bounds the word calls by $(n-1)4^{n-1}(1+8n)^{\lceil\log_2 n\rceil}$. This fallback alone gives no fixed-width single-exponential bound in $m$ for large cores.
 - `clamp_walks` proves that capping a binary depth at $n-1$ preserves the walk test on every subset. `clamped_failure` and `clamped_nodes` transfer the decision and search bound. `recover_spec` first tests for a core obtainable within the deletion budget when factors are supplied globally. Failure returns `none`. Success invokes one optimization on **all** labels and gives `Answer`.
+- `Typed.recoverCore` needs no supplied core, type map or tables. It recognizes a one-sided typed core with at most $a$ row types from the prices alone within the deletion budget and runs one optimization on all labels. `Typed.recoverCore_spec` proves the optimum when such a core fits and `none` otherwise. The recognition results count calls of an abstract search; no bit cost is charged for one call.
 
 ### Proof of exact costs
 
@@ -143,13 +144,28 @@ $$
 
 `Tape.recovery` for $n>0$ adds at most $C$ ticks and $C$ live bits to that schedule. Its runtime inputs after the orders and programs are the table bit list and two arbitrary binary lists for depth and budget. The search uses only the matrix and global factor fields. It ignores the supplied core and exceptional entries. The combined peak and resident code are polynomial in the serialized table length. All three input lists are read-only. Its family is again generated, matchers included.
 
+### Typed recognition without supplied tables
+
+**Fixed type map.** `Typed.OneSided r w U` says that on `U`, off the diagonal, every price is a row potential plus a column table chosen by the type of its row. `Rect` is a violated rectangle: two rows of one type, two further columns, four distinct labels and unequal crossed sums. `Tri` is a violated triangle: three distinct labels of one type whose two directed triangles have different prices. `Clear r w U` excludes both inside `U`. `oneSided_iff` proves that the retained prices have the required form exactly when `Clear` holds. `single` builds the potential and the table for the rows of one type from the rectangle and triangle identities. A violated rectangle or triangle has at most four labels by `witness_card`. `violation r w S` picks one inside `S`, and `violation_spec` proves the three obstruction laws of `Search`. `recognize r w m` is the deletion search, `failure` and `success` prove its two outcomes, and `fixed_nodes` bounds its calls by $(m+1)4^m$.
+
+**Unknown types.** `Typed.Core a U` asks for a type map into at most `a` types with `OneSided` on `U`. A guess in `Guess V a` names an anchor column $c$, a second label $d$ and, for each type, an optional pair of representatives. The prototype of type $i$ at column $v$ is $w(p_2,v)-w(p_2,c)$ when $v$ is the first representative and $w(p_1,v)-w(p_1,c)$ otherwise. The shift of a row $u\ne c$ is $w(u,c)$; the anchor row has the shift $w(c,d)-\mathrm{proto}(i,d)$. `Agrees` compares a row with a prototype, `Consistent` requires each row of `U` to agree with some represented type at every other column, and `Stuck` is its negation on a set $S$. `conflict w g S` is a stuck row of $S$ together with one disagreeing column per represented type, so at most $a+1$ labels by `conflict_card`, and `conflict_spec` proves the obstruction laws: a consistent subset keeps the stuck row with some type and so avoids that type's column. `core_of_consistent` turns agreement on `U` into a typed core. `consistent_of_core` reads a guess off any typed core with more than $2a$ labels: its representatives occupy at most $2a$ labels, so the anchor lies outside them. No label needs protection. `guessSearch` tries every guess with the conflict search; `guess_found` and `guess_rejected` prove the outcomes. When the target size is at most $2a$, `smallSearch` enumerates exact-size sets and type maps and tests `Clear` for each, which `small_iff` equates with a typed core. `recognizeCore` uses the enumeration when $n\le 2a+m$ and the guesses otherwise. `core_success` and `core_failure` prove that it returns a typed core within the budget exactly when one exists.
+
+`recognitionCalls` counts the conflict-search calls of all guesses, or the candidate maps of the enumeration. `recognition_calls` bounds it by $(n+1)^{2a+2}(m+1)(a+1)^m+(n+1)^{2a}(a+1)^{2a}$: there are at most $(n+1)^{2a+2}$ guesses by `guess_count`, each search makes at most $(m+1)(a+1)^m$ calls, and $\binom nk a^k\le(n+1)^{2a}(a+1)^{2a}$ for $k\le2a$. For $a\le8$ and $10m\le n$, `eight_types` gives $(a+1)^m\le(5/4)^n$.
+
+**Composition.** `portNet` gives one port per type: a row emits only to its own type and every column accepts. `portNet_factors`, `fixedNet_factors` and `coreNet_factors` prove the factor promise of [Optimum](lean/MathProofs/ATSPCore/Optimum.lean) from a decomposition. `recoverFixed` and `recoverCore` follow one recognition by `dispatch` on all labels. `recoverFixed_spec` and `recoverCore_spec` prove `Answer` when a core fits and `none` otherwise. `core_composition` proves the factor promise, the budget and the sum of the recognition calls and the optimization calls `Stream.total (Fin a) U 0`. `eight_type_rates` bounds the recognition factor by $(5/4)^n$ and the optimization by $1.96^n$ once `Room` holds and at most a tenth of the labels lie outside. These are call counts. No program is charged for one recognition call, and no bit cost is proved for the enumeration of small targets.
+
+**Leading estimate of the restrictive tables.** `special z p m d s` is one layer of Section 8 of the paper: $d$ exits and $d$ suffix labels chosen among $m$ outside labels, $s$ singleton core labels among $p$ core labels and $z^2$ per exit. `specialSum` adds the layers with $d+s\le m$. `special_bound` proves
+$$
+\sum_{d+s\le m}\binom md^2\binom ps z^{2d}4^{m+s-d}\le(2t+z)^{2m}(1+4/t^2)^p
+$$
+over any linearly ordered field for $z\ge0$ and $t\ge1$. Each layer grows by the factor $t^{2(m-d-s)}$, both sums then run free, the outside labels give the binomial theorem in $4/t^2$ and the exits the square of the binomial theorem in $z/(2t)$. `special_zero90`, `special_two90` and `special_eight90` are the pre-overhead bases $1.84$, $1.87$ and $1.992$ at 90% core for $z=1,2,8$ with $t=6,6,29/4$, as exact rational comparisons through `proportion`. `special_rectangular` and `special_rectangular_half` bound the rectangular table $z=\sqrt{ab}$ by any nonnegative rational $z'$ with $ab\le z'^2$, the half sum in particular. `Profiles` is the type of nonnegative tables with $ab$ entries and total at most $n$, and `profiles_card` proves that there are at most $(n+1)^{ab}$. These are bounds in isolation: the cover, matching, transport and color specializations are not formalized.
+
 ### Remaining proof obligations
 
 - **Uniform main and overlay resources.** Bound bit time and temporary storage for all program constructors, including the gate constructions, relocation, port enumeration, layout and code emission from encoded dimensions. The midpoint evaluator runs on cells by `eval_sim`, with its mask counters, table reads, levels and frames. Implement the rest of the controller of the optimization schedule on cells as kits that satisfy `Optimizes`, from the ports that `cell_front` prepares: the tape operations, the transition table of each physical cut, the enumeration of cuts, active ports, links, pins and sparse row prescriptions, state addresses, the matchings and the overlay levels. Prove a simulation with polynomial overhead in the input length and simultaneous storage of code, data and live frames. The gate counts, assigned charges and injective storage bounds alone do not prove this.
-- **Uniform recognition and composition.** Bound the construction of the generated bank, detector and continuation. `cell_recover` runs on one store of cells the decoding of both binary parameters, the bounded selection of depth and budget, the recognition search, the detector and the interface circuit, then the count of the found core, the choice of the continuation by the depth row and the count row, and the fallback. Its code and cells are polynomial apart from the kits. It assumes the optimization kits through `Optimizes`, so the combined simulation with polynomial storage still needs kits built by the controller above. Serialized port preparation and the single continuation are checked in the schedule model.
+- **Uniform recognition and composition.** `Typed` recognizes a one-sided typed core from the prices alone, but counts the calls of an abstract search: no program is charged for its rectangle, triangle and agreement tests or for the enumeration of small targets. Bound the construction of the generated bank, detector and continuation. `cell_recover` runs on one store of cells the decoding of both binary parameters, the bounded selection of depth and budget, the recognition search, the detector and the interface circuit, then the count of the found core, the choice of the continuation by the depth row and the count row, and the fallback. Its code and cells are polynomial apart from the kits. It assumes the optimization kits through `Optimizes`, so the combined simulation with polynomial storage still needs kits built by the controller above. Serialized port preparation and the single continuation are checked in the schedule model.
 - **Outside parameter.** Prove the streamed perfect-color construction and cost, simultaneous selection of one boundary label per bucket, the middle assignments, profile convolutions, colored-word charges and connected stitching with the claimed fixed-width $2^{O(m)}\operatorname{poly}(N)$ time and polynomial space. The sharper splitter constants in the reports require a family with $e^{k+o(k)}\operatorname{poly}(N)$ members, polynomial delay and polynomial space. The targets before the $2^{o(m)}\operatorname{poly}(N)$ factor are $(16 e^2(2a+1)^2)^m$ for factors or one-sided types and $(16(3eab)^2)^m$ for rectangular types.
-- **Typed recognition.** Prove the missing-core one-sided recognizer, including the small-size potential fit, protected representative guesses, normalization at the two anchors, type-specific conflict branches, and the fixed-map triangle and rectangle sufficiency. Prove the $(a+1)^m n^{O(a)}\operatorname{poly}(N)$ search cost, the fixed-map $O^*(4^m)$ alternative and the corresponding composition bounds.
-- **Restricted optimization.** The additive, rectangular and one-sided cover, matching, transport and color specializations remain written proofs. For $t\ge1$ the leading estimate to connect to those algorithms is $(2t+z)^{2m}(1+4/t^2)^p$ with $z=1,\sqrt{ab},a$ respectively, where $b$ is the column type count. Prove the profile cost $(n+1)^{O(ab)}$ or $(n+1)^{O(a^2)}$ in addition to the recursion overhead, and the rectangular streamed alternative with $2^{O(ab\log^2(n+1))}$ overhead and uniform polynomial space. At 90% core this includes the $1.85$ additive and $1.995$ eight-type time bases.
+- **Restricted optimization.** `Restricted` proves the leading estimate $(2t+z)^{2m}(1+4/t^2)^p$ with $z=1,\sqrt{ab},a$, where $b$ is the column type count, the bound $(n+1)^{ab}$ on the number of profile tables, and the pre-overhead bases $1.84,1.87,1.992$ at 90% core. The additive, rectangular and one-sided cover, matching, transport and color specializations remain written proofs. Prove the profile cost $(n+1)^{O(ab)}$ or $(n+1)^{O(a^2)}$ in addition to the recursion overhead, and the rectangular streamed alternative with $2^{O(ab\log^2(n+1))}$ overhead and uniform polynomial space. At 90% core this includes the $1.85$ additive and $1.995$ eight-type time bases.
 
 ## Verification method
 
@@ -169,7 +185,9 @@ The generation and cell-search pass started at `1b993aeebf7d27a594c919232bdefb30
 
 The cell front-end pass started at `176ab1b9f9b086f91811a8efb43f3d4d7f4730af`. Master was still `b7622164213055638ac43ca57889c26d41ce7f3c` through #190, already integrated, so no merge was needed. Commit `13b4541a1d9c8376f512dbeab9d31c4eed65211d` adds `CellRename`, `CellDecode` and `CellFront`, which run the parameter decoding, the search and the hand-off of the found mask on one store of cells, and lists `frontCmd` among the compiled programs. Commit `c2a26da6a5cd5e86ed817c37ec88fe3b2d1c9442` adds `CellScalar`, `CellCounter`, `CellWord`, `CellWordSim` and `CellWordEval`, which run the midpoint evaluator on cells, and lists `evalCmd`. The audit then expected 155 modules. After each commit the paper's formal coverage paragraph, its README, the contents entry and the proof map were brought into line with it.
 
-The present pass started at `b25197b908495b3e95cce35d499faf7c4faf59fa`. Master was still `b7622164213055638ac43ca57889c26d41ce7f3c` through #190, already integrated, so no merge was needed. Commit `a37d281d9f612a282e2a6e133531d2262a44c23f` adds `CellFallback` and `CellDispatch`, which run the fallback and the choice of the continuation on cells and assume the optimization kits through `Optimizes`. It lists `fallCmd` and `recoverCmd` among the compiled programs, adds `uses_cells` to `CellMachine` and `cells_rename` to `CellRename`, and the audit now expects 157 modules. The paper's formal coverage paragraph, its README, the contents entry and the proof map were brought into line with it.
+The fallback and dispatch pass started at `b25197b908495b3e95cce35d499faf7c4faf59fa`. Master was still `b7622164213055638ac43ca57889c26d41ce7f3c` through #190, already integrated, so no merge was needed. Commit `a37d281d9f612a282e2a6e133531d2262a44c23f` adds `CellFallback` and `CellDispatch`, which run the fallback and the choice of the continuation on cells and assume the optimization kits through `Optimizes`. It lists `fallCmd` and `recoverCmd` among the compiled programs, adds `uses_cells` to `CellMachine` and `cells_rename` to `CellRename`, and the audit now expects 157 modules. The paper's formal coverage paragraph, its README, the contents entry and the proof map were brought into line with it.
+
+The present pass started at `a7aac84e1d87ee0409d47b5fd43f1243053a7e6e`. Master was still `f981c9505d270ebe0f08ed74f3a2032320ecf2c6` through #186, already integrated, so no merge was needed. Commit `73fe9ae5d65bcc9ec4374d949bb6fe9634f0f29c` adds `Typed`, `TypedGuess` and `TypedDispatch`, which were left uncommitted by the capped predecessor lane and are committed unchanged after review, and lists their theorems in the audit. Commit `03a15862b487a85135d9990ffe512f4316d810d7` adds `Restricted`, the common estimate of the three restrictive tables, their pre-overhead bases at 90% core and the count of profile tables. The audit now expects 161 modules. The paper's recognition paragraph now describes the recognizer without protected labels, its common-estimate paragraph and its formal coverage paragraph state the new results, and the contents entry, the README and the proof map say so.
 
 ### Independent finite controls
 
@@ -193,30 +211,30 @@ A separate check compared the global-factor deletion search with exhaustive subs
 
 ### Fresh Lean verification on nibbles
 
-Fresh archive builds on 16 December 2026 UTC used commit `a37d281d9f612a282e2a6e133531d2262a44c23f`. The subsequent commit changes only the manuscript, its README, the contents entry, the proof map and this record.
+Fresh archive builds on 16 December 2026 UTC used commit `03a15862b487a85135d9990ffe512f4316d810d7`, run by the predecessor stage of this tranche. The successor re-checked the dependency digests against the manifest, the forbidden-tactic scan over every changed Lean file, the audit counts and axiom union, and the replay lists against the saved outputs, and confirmed that the archived Lean tree is byte-identical to the worktree's. The subsequent commit changes only the manuscript, its README, the contents entry, the proof map and this record.
 
 - The builds used the toolchain of the repository pin `leanprover/lean4:v4.35.0`, compiler `eb6cafb7290e8bd5f2937522d8d804f58f02bafc` and Mathlib `56a005855ea17e0b0958f73ec801ae140b0a1679`. All nine dependency checkouts matched their manifest revisions with clean tracked files.
-- `git archive` extracted the commit into a scratch tree. The library and the six original modules were built in separate empty output trees, using only the pinned dependency libraries and each build's own output. Each module was compiled in dependency order with `lean -R . --trust=0 -DwarningAsError=true`. All builds, audits and replays ran while this lane held `flock` on `/tmp/math-lean-build.lock`, with a 100 GiB floor. Each step started once at least 8 GiB of memory and 4 GiB of swap were available. Lean jobs of other sessions, which did not take the lock, were running when the archive extraction and original replay steps started. No other Lean process was running when the other steps started. Minimum available bytes were 290,889,764,864 for the Lean steps.
-- All 165 changed Lean files have zero whole-word matches for `sorry`, `admit` and `native_decide`. The umbrella and contents retain all prior lines, adding three and two lines respectively. Compilation covered the PR family. The unrelated umbrella imports were checked by diff.
+- `git archive` extracted the commit into a scratch tree. The library and the six original modules were built in separate empty output trees, using only the pinned dependency libraries and each build's own output. Each module was compiled in dependency order with `lean -R . --trust=0 -DwarningAsError=true`, one process at a time. The 161 library modules took 182.9 s in total. All builds, audits and replays ran while that lane held `flock` on `/tmp/math-lean-build.lock`, with 263 GiB free at the start and 258 GiB at the end. The builds ran in the lane's 4 GiB systemd scope. Memory available was 12.7142 GiB when the steps began, and the 16 GiB compressed swap device was full, so the earlier condition of 4 GiB of free swap could not be met. Lean jobs of other lanes, which did not take the lock, were running throughout. Minimum available bytes were 276,216,827,904 and minimum available memory 10.2 GiB during the steps.
+- All 169 changed Lean files have zero whole-word matches for `sorry`, `admit` and `native_decide`. The umbrella and contents retain all prior lines, adding two lines to the umbrella and revising the contents entry in place. Compilation covered the PR family. The unrelated umbrella imports were checked by diff.
 - The audit requires each of the 14 programs in `generatedPrograms` to have compiled code and not to be marked noncomputable. All 14 pass.
-- The negative control `leanchecker -v MathProofs.ATSPCore.Missing` failed as expected. A driver called `replayFromImports` on each of the 157 library modules in turn inside the lane's 4 GiB memory scope. The replayed list matched both the source and build lists. The six original modules replayed the same way. Named axiom prints cover every explicit theorem and lemma. The audits check transitive axiom dependencies of every declaration in scope, including generated names. Imported dependencies and audit drivers are excluded from the declaration counts.
+- The negative control `leanchecker -v MathProofs.ATSPCore.Missing` failed as expected. The replay used `replayFromImports`, the procedure of `leanchecker`, in a driver run on one module per process: one `leanchecker` call on all modules starts one task per module and exceeds the lane's 4 GiB scope, and one process replaying all modules in turn thrashed. The replayed list matched both the source and build lists. The six original modules replayed the same way. Named axiom prints cover every explicit theorem and lemma. The audits check transitive axiom dependencies of every declaration in scope, including generated names. Imported dependencies and audit drivers are excluded from the declaration counts.
 
 | Scope | Modules | Named axiom prints | Declarations | Theorem declarations | Nonstandard axioms |
 |---|---:|---:|---:|---:|---:|
-| Library with aggregate | 157 | 963 | 6,197 | 3,610 | 0 |
+| Library with aggregate | 161 | 989 | 6,338 | 3,714 | 0 |
 | Original modules | 6 | 26 | 85 | 63 | 0 |
-| Combined | 163 | 989 | 6,282 | 3,673 | 0 |
+| Combined | 167 | 1015 | 6,423 | 3,777 | 0 |
 
 The axiom union is exactly `propext`, `Classical.choice` and `Quot.sound`.
 
 ### Manuscript
 
-Two independent directories used Tectonic 0.17.0 in untrusted, cached-only mode with `SOURCE_DATE_EPOCH=1797379200`. The two renders matched each other byte for byte, and the committed PDF is that render. The renders ran while this lane held the build lock. Lean jobs of other sessions, which did not take the lock, were running at the time. `qpdf` is not installed on nibbles, so `pdfinfo` and a separate script checked the structure instead. The script found all 33 direct cross-reference offsets in the compressed cross-reference stream at their object headers, and all 33 directly sized streams ending at their stated lengths. The other 161 objects sit in object streams. All 15 fonts are embedded. The kept TeX log has no missing characters, overfull boxes or unresolved references, and both renders printed only progress notes. At 60 dpi pages 1 through 9 render pixel for pixel as in the previous PDF. The formal coverage paragraph changed, and page 10 was inspected visually. Minimum available bytes during the renders were 290,820,194,304.
+Two independent directories used Tectonic 0.17.0 in untrusted, cached-only mode with `SOURCE_DATE_EPOCH=1797379200`. The two renders matched each other byte for byte, and the committed PDF is that render. The renders did not take the build lock: another lane held it for a long dossier build, and a Tectonic render is not a Lean build. Lean jobs of other lanes were running at the time. `qpdf` is not installed on nibbles, so `pdfinfo` and a separate script checked the structure instead. The script found all 34 direct cross-reference offsets among the 199 entries of the cross-reference stream at their object headers, and all 34 directly sized streams ending at their stated lengths. The other 164 objects sit in object streams. All 15 fonts are embedded. The kept TeX log has no missing characters, overfull boxes or unresolved references, and both renders printed only progress notes. The paper grows from 10 to 11 pages: the formal coverage paragraph lengthened and the origins paragraph moved to the new page 11. At 60 dpi pages 1, 2, 3, 4, 5, 6, 7 render pixel for pixel as in the previous PDF. Pages 8, 9, 10 changed: they carry the recognition paragraph, the common estimate and the formal coverage paragraph, and were checked by text extraction and pixel comparison.
 
 | File | SHA-256 |
 |---|---|
-| [paper.pdf](preprints/atsp-additive-core/paper.pdf), 10 pages, 86,665 bytes | `99b6f82f356ded04d0f26a610bc7ff5717060a2d18d88b2006d0e8fc58403af2` |
-| [paper.tex](preprints/atsp-additive-core/paper.tex) | `fd3a8e1d5a1baf5c55a29218293ffe6b54e86461a2ce931bd1a53be8177b1322` |
+| [paper.pdf](preprints/atsp-additive-core/paper.pdf), 11 pages, 88,365 bytes | `7c60973bc649dc6b2707a14e68c1911748abb7fa610a3ef75e8288c66be310ec` |
+| [paper.tex](preprints/atsp-additive-core/paper.tex) | `1d01322418d7890eb0ac6dfe833eaccaa525ea5fc57b56e72503828455529dad` |
 
 ## Library statements and axiom output
 
@@ -1523,6 +1541,115 @@ ATSPCore.Tape.recovery :
                         (1 + u.1)))
                     (c + ATSPCore.Meter.recoveryPeak j L m x) ∧
                   r.peak + ATSPCore.Meter.resident n w b ≤ ((ATSPCore.Tape.writeTable v a d).length + 2) ^ e
+def ATSPCore.Typed.OneSided : {V T : Type} → (V → T) → (V → V → ℤ) → Finset V → Prop :=
+fun {V T} r w U => ∃ f K, ∀ u ∈ U, ∀ v ∈ U, u ≠ v → w u v = f u + K (r u) v
+def ATSPCore.Typed.Rect : {V T : Type} → (V → T) → (V → V → ℤ) → V → V → V → V → Prop :=
+fun {V T} r w u u' v v' =>
+  r u = r u' ∧ u ≠ u' ∧ u ≠ v ∧ u ≠ v' ∧ u' ≠ v ∧ u' ≠ v' ∧ v ≠ v' ∧ w u v + w u' v' ≠ w u v' + w u' v
+def ATSPCore.Typed.Tri : {V T : Type} → (V → T) → (V → V → ℤ) → V → V → V → Prop :=
+fun {V T} r w x y z => r x = r y ∧ r x = r z ∧ x ≠ y ∧ x ≠ z ∧ y ≠ z ∧ w x y + w y z + w z x ≠ w x z + w z y + w y x
+ATSPCore.Typed.oneSided_iff {V T : Type} {r : V → T} {w : V → V → ℤ} {U : Finset V} :
+  ATSPCore.Typed.OneSided r w U ↔ ATSPCore.Typed.Clear r w U
+ATSPCore.Typed.violation_spec {V T : Type} {r : V → T} {w : V → V → ℤ} :
+  ATSPCore.Obstructions (ATSPCore.Typed.OneSided r w) (ATSPCore.Typed.violation r w)
+ATSPCore.Typed.failure {V T : Type} (r : V → T) (w : V → V → ℤ) [Fintype V] {m : ℕ} :
+  ATSPCore.Typed.recognize r w m = none ↔ ¬∃ U, ATSPCore.Fits (ATSPCore.Typed.OneSided r w) Finset.univ m U
+ATSPCore.Typed.success {V T : Type} (r : V → T) (w : V → V → ℤ) [Fintype V] {m : ℕ} {U : Finset V}
+  (he : ATSPCore.Typed.recognize r w m = some U) : Fintype.card V ≤ U.card + m ∧ ATSPCore.Typed.OneSided r w U
+ATSPCore.Typed.fixed_nodes {V T : Type} (r : V → T) (w : V → V → ℤ) [Fintype V] (m : ℕ) :
+  ATSPCore.nodes (ATSPCore.Typed.violation r w) m Finset.univ ≤ (m + 1) * 4 ^ m
+def ATSPCore.Typed.Core : {V : Type} → (V → V → ℤ) → ℕ → Finset V → Prop :=
+fun {V} w a U => ∃ r, (∀ u ∈ U, r u < a) ∧ ATSPCore.Typed.OneSided r w U
+def ATSPCore.Typed.proto : {V : Type} → (V → V → ℤ) → {a : ℕ} → ATSPCore.Typed.Guess V a → Fin a → V → ℤ :=
+fun {V} w {a} g i v => ATSPCore.Typed.protoOf w g.1 (g.2.2 i) v
+def ATSPCore.Typed.shift : {V : Type} → (V → V → ℤ) → {a : ℕ} → ATSPCore.Typed.Guess V a → V → Fin a → ℤ :=
+fun {V} w {a} g u i => if u = g.1 then w u g.2.1 - ATSPCore.Typed.proto w g i g.2.1 else w u g.1
+def ATSPCore.Typed.Consistent : {V : Type} → (V → V → ℤ) → {a : ℕ} → ATSPCore.Typed.Guess V a → Finset V → Prop :=
+fun {V} w {a} g U => ∀ u ∈ U, ∃ i, g.2.2 i ≠ none ∧ ∀ v ∈ U, v ≠ u → ATSPCore.Typed.Agrees w g u i v
+def ATSPCore.Typed.conflict : {V : Type} → (V → V → ℤ) → {a : ℕ} → ATSPCore.Typed.Guess V a → Finset V → Finset V :=
+fun {V} w {a} g S =>
+  if h : ∃ u ∈ S, ATSPCore.Typed.Stuck w g S u then
+    insert h.choose (Finset.image (ATSPCore.Typed.miss w g S h.choose) {i | g.2.2 i ≠ none})
+  else ∅
+ATSPCore.Typed.conflict_spec {V : Type} {w : V → V → ℤ} {a : ℕ} (g : ATSPCore.Typed.Guess V a) :
+  ATSPCore.Obstructions (ATSPCore.Typed.Consistent w g) (ATSPCore.Typed.conflict w g)
+ATSPCore.Typed.core_of_consistent {V : Type} {w : V → V → ℤ} {a : ℕ} {g : ATSPCore.Typed.Guess V a} {U : Finset V}
+  (h : ATSPCore.Typed.Consistent w g U) : ATSPCore.Typed.Core w a U
+ATSPCore.Typed.consistent_of_core {V : Type} {w : V → V → ℤ} {a : ℕ} {U : Finset V} (h : ATSPCore.Typed.Core w a U)
+  (big : 2 * a < U.card) : ∃ g, ATSPCore.Typed.Consistent w g U
+def ATSPCore.Typed.smallSearch : {V : Type} → (V → V → ℤ) → [Fintype V] → ℕ → ℕ → Option (Finset V) :=
+fun {V} w [Fintype V] a k =>
+  List.findSome? (fun U => if ∃ ρ, ATSPCore.Typed.Clear (ATSPCore.Typed.extend a U ρ) w U then some U else none)
+    (Finset.powersetCard k Finset.univ).toList
+def ATSPCore.Typed.recognizeCore : {V : Type} → (V → V → ℤ) → [Fintype V] → ℕ → ℕ → Option (Finset V) :=
+fun {V} w [Fintype V] a m =>
+  if Fintype.card V ≤ 2 * a + m then ATSPCore.Typed.smallSearch w a (Fintype.card V - m)
+  else ATSPCore.Typed.guessSearch w a m
+ATSPCore.Typed.core_success {V : Type} {w : V → V → ℤ} {a : ℕ} [Fintype V] {m : ℕ} {U : Finset V}
+  (he : ATSPCore.Typed.recognizeCore w a m = some U) : Fintype.card V ≤ U.card + m ∧ ATSPCore.Typed.Core w a U
+ATSPCore.Typed.core_failure {V : Type} {w : V → V → ℤ} {a : ℕ} [Fintype V] {m : ℕ} :
+  ATSPCore.Typed.recognizeCore w a m = none ↔ ¬∃ U, Fintype.card V ≤ U.card + m ∧ ATSPCore.Typed.Core w a U
+def ATSPCore.Typed.recognitionCalls : {V : Type} → (V → V → ℤ) → [Fintype V] → ℕ → ℕ → ℕ :=
+fun {V} w [Fintype V] a m =>
+  if Fintype.card V ≤ 2 * a + m then (Fintype.card V).choose (Fintype.card V - m) * a ^ (Fintype.card V - m)
+  else ∑ g, ATSPCore.nodes (ATSPCore.Typed.conflict w g) m Finset.univ
+ATSPCore.Typed.recognition_calls {V : Type} (w : V → V → ℤ) [Fintype V] (a m : ℕ) :
+  have n := Fintype.card V;
+  ATSPCore.Typed.recognitionCalls w a m ≤
+    (n + 1) ^ (2 * a + 2) * ((m + 1) * (a + 1) ^ m) + (n + 1) ^ (2 * a) * (a + 1) ^ (2 * a)
+ATSPCore.Typed.eight_types {a m n : ℕ} (ha : a ≤ 8) (hm : 10 * m ≤ n) : ↑(a + 1) ^ m ≤ (5 / 4) ^ n
+def ATSPCore.Typed.portNet : {V I : Type} → (V → I → Prop) → (V → ℤ) → (I → V → ℤ) → ATSPCore.Network V I :=
+fun {V I} t f K =>
+  { direct := fun x x_1 => False, price := fun x x_1 => 0, emit := t, accept := fun x x_1 => True, F := fun u x => f u,
+    K := K }
+ATSPCore.Typed.coreNet_factors {V : Type} {w : V → V → ℤ} {a : ℕ} {U : Finset V} (h : ATSPCore.Typed.Core w a U) :
+  ATSPCore.Factors (ATSPCore.Typed.coreNet w a U) U w
+def ATSPCore.Typed.recoverFixed : {V I : Type} → (V → V → ℤ) → [Fintype V] → [Fintype I] → (V → I) → ℕ → Option ℤ :=
+fun {V I} w [Fintype V] [Fintype I] r m =>
+  (ATSPCore.Typed.recognize r w m).bind fun U =>
+    ATSPCore.dispatch (ATSPCore.Typed.fixedNet w r U) w U 0 (fun x x_1 => False) w
+ATSPCore.Typed.recoverFixed_spec {V I : Type} (w : V → V → ℤ) [Fintype V] [Fintype I] (r : V → I) (m : ℕ) :
+  if ∃ U, Fintype.card V ≤ U.card + m ∧ ATSPCore.Typed.OneSided r w U then
+    ATSPCore.Answer w (ATSPCore.Typed.recoverFixed w r m)
+  else ATSPCore.Typed.recoverFixed w r m = none
+def ATSPCore.Typed.recoverCore : {V : Type} → (V → V → ℤ) → [Fintype V] → ℕ → ℕ → Option ℤ :=
+fun {V} w [Fintype V] a m =>
+  (ATSPCore.Typed.recognizeCore w a m).bind fun U =>
+    ATSPCore.dispatch (ATSPCore.Typed.coreNet w a U) w U 0 (fun x x_1 => False) w
+ATSPCore.Typed.recoverCore_spec {V : Type} (w : V → V → ℤ) [Fintype V] (a m : ℕ) :
+  if ∃ U, Fintype.card V ≤ U.card + m ∧ ATSPCore.Typed.Core w a U then
+    ATSPCore.Answer w (ATSPCore.Typed.recoverCore w a m)
+  else ATSPCore.Typed.recoverCore w a m = none
+ATSPCore.Typed.core_composition {V : Type} (w : V → V → ℤ) [Fintype V] [Nonempty V] {a m : ℕ} {U : Finset V}
+  (he : ATSPCore.Typed.recognizeCore w a m = some U) (hp : 2 * (Finset.univ \ U).card ≤ U.card) :
+  have n := Fintype.card V;
+  have q := (Finset.univ \ U).card;
+  ATSPCore.Factors (ATSPCore.Typed.coreNet w a U) U w ∧
+    q ≤ m ∧
+      ↑(ATSPCore.Typed.recognitionCalls w a m) + ↑(ATSPCore.Stream.total (Fin a) U 0) ≤
+        ↑((n + 1) ^ (2 * a + 2) * ((m + 1) * (a + 1) ^ m) + (n + 1) ^ (2 * a) * (a + 1) ^ (2 * a)) +
+          ↑(U.card.choose q) * 36 ^ q * ↑(ATSPCore.Stream.overhead n q a 0)
+ATSPCore.Typed.eight_type_rates {V : Type} (w : V → V → ℤ) [Fintype V] [Nonempty V] {a m : ℕ} {U : Finset V}
+  (ha : a ≤ 8) (hm : 10 * m ≤ Fintype.card V) (room : ATSPCore.Stream.Room (Fintype.card V) a)
+  (he : ATSPCore.Typed.recognizeCore w a m = some U) :
+  have n := Fintype.card V;
+  ↑(a + 1) ^ m ≤ (5 / 4) ^ n ∧ ↑(ATSPCore.Stream.total (Fin a) U 0) ≤ (1960 / 1000) ^ n
+def ATSPCore.special : {K : Type} → [Field K] → K → ℕ → ℕ → ℕ → ℕ → K :=
+fun {K} [Field K] z p m d s => ↑(m.choose d) ^ 2 * ↑(p.choose s) * z ^ (2 * d) * 4 ^ (m + s - d)
+def ATSPCore.specialSum : {K : Type} → [Field K] → K → ℕ → ℕ → K :=
+fun {K} [Field K] z p m => ∑ d ∈ Finset.range (m + 1), ∑ s ∈ Finset.range (m + 1 - d), ATSPCore.special z p m d s
+ATSPCore.special_bound {K : Type} [Field K] [LinearOrder K] [IsStrictOrderedRing K] (p m : ℕ) {z t : K} (hz : 0 ≤ z)
+  (ht : 1 ≤ t) : ATSPCore.specialSum z p m ≤ (2 * t + z) ^ (2 * m) * (1 + 4 / t ^ 2) ^ p
+ATSPCore.special_zero90 {p m : ℕ} (hp : 9 * m ≤ p) : ATSPCore.specialSum 1 p m ≤ (46 / 25) ^ (m + p)
+ATSPCore.special_two90 {p m : ℕ} (hp : 9 * m ≤ p) : ATSPCore.specialSum 2 p m ≤ (187 / 100) ^ (m + p)
+ATSPCore.special_eight90 {p m : ℕ} (hp : 9 * m ≤ p) : ATSPCore.specialSum 8 p m ≤ (249 / 125) ^ (m + p)
+ATSPCore.special_rectangular (a b p m : ℕ) {z' : ℚ} (hz' : 0 ≤ z') (hz : ↑a * ↑b ≤ z' ^ 2) {t : ℚ} (ht : 1 ≤ t) :
+  ATSPCore.specialSum (√(↑a * ↑b)) p m ≤ ↑((2 * t + z') ^ (2 * m) * (1 + 4 / t ^ 2) ^ p)
+ATSPCore.special_rectangular_half (a b p m : ℕ) {t : ℚ} (ht : 1 ≤ t) :
+  ATSPCore.specialSum (√(↑a * ↑b)) p m ≤ ↑((2 * t + (↑a + ↑b) / 2) ^ (2 * m) * (1 + 4 / t ^ 2) ^ p)
+def ATSPCore.Profiles : ℕ → ℕ → ℕ → Type :=
+fun a b n => { M // ∑ i, ∑ j, M i j ≤ n }
+ATSPCore.profiles_card (a b n : ℕ) : Fintype.card (ATSPCore.Profiles a b n) ≤ (n + 1) ^ (a * b)
 'ATSPCore.Stable.sum' depends on axioms: [propext, Classical.choice, Quot.sound]
 'ATSPCore.splice_stable' depends on axioms: [propext, Classical.choice, Quot.sound]
 'ATSPCore.splice_decreases' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -2486,6 +2613,55 @@ ATSPCore.Tape.recovery :
 'ATSPCore.Cells.continue_uses' depends on axioms: [propext, Classical.choice, Quot.sound]
 'ATSPCore.Cells.recover_room' depends on axioms: [propext, Classical.choice, Quot.sound]
 'ATSPCore.Cells.cell_recover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Typed.clear_of_oneSided' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Typed.single' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Typed.oneSided_of_clear' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Typed.oneSided_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Typed.oneSided_congr' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Typed.oneSided_mono' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Typed.witness_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Typed.witness_nonempty' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Typed.clear_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Typed.violation_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Typed.violation_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Typed.failure' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Typed.success' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Typed.fixed_nodes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Typed.Core.mono' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Typed.protoOf_some' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Typed.conflict_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Typed.miss_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Typed.conflict_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Typed.core_of_consistent' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Typed.reps_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Typed.pairSet_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Typed.consistent_of_core' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Typed.guess_found' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Typed.guess_rejected' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Typed.small_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Typed.small_found' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Typed.small_rejected' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Typed.core_success' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Typed.core_failure' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Typed.card_guess' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Typed.guess_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Typed.recognition_calls' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Typed.eight_types' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Typed.portNet_factors' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Typed.fixedNet_factors' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Typed.coreNet_factors' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Typed.recoverFixed_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Typed.recoverCore_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Typed.core_composition' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Typed.eight_type_rates' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.specialSum_mono' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.special_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.special_zero90' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.special_two90' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.special_eight90' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.special_rectangular' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.special_rectangular_half' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.profiles_card' depends on axioms: [propext, Classical.choice, Quot.sound]
 MathProofs.ATSPCore.Splice 16
 MathProofs.ATSPCore.Pins 24
 MathProofs.ATSPCore.Search 34
@@ -2642,8 +2818,12 @@ MathProofs.ATSPCore.CellWordSim 147
 MathProofs.ATSPCore.CellWordEval 122
 MathProofs.ATSPCore.CellFallback 216
 MathProofs.ATSPCore.CellDispatch 141
+MathProofs.ATSPCore.Typed 23
+MathProofs.ATSPCore.TypedGuess 52
+MathProofs.ATSPCore.TypedDispatch 17
+MathProofs.ATSPCore.Restricted 49
 MathProofs.ATSPCore 0
-MODULES=157 DECLARATIONS=6197 THEOREMS=3610
+MODULES=161 DECLARATIONS=6338 THEOREMS=3714
 COMPILED=14 [ATSPCore.Circuit.arithmetic, ATSPCore.Guard.guardNet, ATSPCore.Chip.matchNet, ATSPCore.Circuit.oracleNet, ATSPCore.Meter.generatedBank, ATSPCore.Meter.detectNet, ATSPCore.Emit.wiring, ATSPCore.Meter.Pick.stepProgram, ATSPCore.Meter.kit, ATSPCore.Cells.searchCmd, ATSPCore.Cells.frontCmd, ATSPCore.Cells.evalCmd, ATSPCore.Cells.fallCmd, ATSPCore.Cells.recoverCmd]
 AXIOMS=3 [Quot.sound, Classical.choice, propext] NONSTANDARD=0
 ```
@@ -2690,164 +2870,168 @@ AXIOMS=3 [Quot.sound, Classical.choice, propext] NONSTANDARD=0
 ## Library kernel replay
 
 ```text
-replaying MathProofs.ATSPCore
-replaying MathProofs.ATSPCore.Accounting
-replaying MathProofs.ATSPCore.Adapter
-replaying MathProofs.ATSPCore.Adjustment
-replaying MathProofs.ATSPCore.Alternating
-replaying MathProofs.ATSPCore.Arithmetic
-replaying MathProofs.ATSPCore.Assignment
-replaying MathProofs.ATSPCore.Augment
-replaying MathProofs.ATSPCore.Binary
-replaying MathProofs.ATSPCore.Bits
-replaying MathProofs.ATSPCore.Board
-replaying MathProofs.ATSPCore.Boolean
-replaying MathProofs.ATSPCore.Branches
-replaying MathProofs.ATSPCore.BranchInput
-replaying MathProofs.ATSPCore.Budget
-replaying MathProofs.ATSPCore.CallRates
-replaying MathProofs.ATSPCore.CellCounter
-replaying MathProofs.ATSPCore.CellDecode
-replaying MathProofs.ATSPCore.CellDispatch
-replaying MathProofs.ATSPCore.CellFallback
-replaying MathProofs.ATSPCore.CellFront
-replaying MathProofs.ATSPCore.CellMachine
-replaying MathProofs.ATSPCore.CellNet
-replaying MathProofs.ATSPCore.CellRename
-replaying MathProofs.ATSPCore.CellScalar
-replaying MathProofs.ATSPCore.CellSearch
-replaying MathProofs.ATSPCore.CellWord
-replaying MathProofs.ATSPCore.CellWordEval
-replaying MathProofs.ATSPCore.CellWordSim
+replaying MathProofs.ATSPCore.Splice
+replaying MathProofs.ATSPCore.Pins
+replaying MathProofs.ATSPCore.Search
+replaying MathProofs.ATSPCore.Walks
+replaying MathProofs.ATSPCore.Relaxation
+replaying MathProofs.ATSPCore.Recognition
 replaying MathProofs.ATSPCore.Certificates
-replaying MathProofs.ATSPCore.CertifiedRun
-replaying MathProofs.ATSPCore.Chain
-replaying MathProofs.ATSPCore.Clamp
-replaying MathProofs.ATSPCore.CodeBits
-replaying MathProofs.ATSPCore.Collect
-replaying MathProofs.ATSPCore.Combine
-replaying MathProofs.ATSPCore.Continuation
-replaying MathProofs.ATSPCore.Controller
-replaying MathProofs.ATSPCore.CutShape
-replaying MathProofs.ATSPCore.Decision
-replaying MathProofs.ATSPCore.Dispatch
-replaying MathProofs.ATSPCore.DispatchBill
+replaying MathProofs.ATSPCore.Physical
+replaying MathProofs.ATSPCore.Routing
+replaying MathProofs.ATSPCore.Witness
+replaying MathProofs.ATSPCore.Join
+replaying MathProofs.ATSPCore.Branches
+replaying MathProofs.ATSPCore.Locks
+replaying MathProofs.ATSPCore.Word
+replaying MathProofs.ATSPCore.Board
+replaying MathProofs.ATSPCore.Peel
+replaying MathProofs.ATSPCore.Packing
+replaying MathProofs.ATSPCore.Midpoint
+replaying MathProofs.ATSPCore.Machine
+replaying MathProofs.ATSPCore.Assignment
 replaying MathProofs.ATSPCore.Dual
-replaying MathProofs.ATSPCore.EdgeNet
-replaying MathProofs.ATSPCore.EdgeTests
-replaying MathProofs.ATSPCore.EncodedSearch
-replaying MathProofs.ATSPCore.Enumerate
-replaying MathProofs.ATSPCore.Enumeration
-replaying MathProofs.ATSPCore.Envelope
-replaying MathProofs.ATSPCore.Evaluation
-replaying MathProofs.ATSPCore.Fallback
-replaying MathProofs.ATSPCore.FallbackBill
-replaying MathProofs.ATSPCore.Family
-replaying MathProofs.ATSPCore.FieldReader
+replaying MathProofs.ATSPCore.Slack
+replaying MathProofs.ATSPCore.Alternating
+replaying MathProofs.ATSPCore.Augment
+replaying MathProofs.ATSPCore.Guesses
+replaying MathProofs.ATSPCore.Streaming
 replaying MathProofs.ATSPCore.Flood
-replaying MathProofs.ATSPCore.Frames
-replaying MathProofs.ATSPCore.FullRecovery
+replaying MathProofs.ATSPCore.Solver
+replaying MathProofs.ATSPCore.Optimum
+replaying MathProofs.ATSPCore.Evaluation
+replaying MathProofs.ATSPCore.Magnitude
+replaying MathProofs.ATSPCore.Enumeration
+replaying MathProofs.ATSPCore.Rates
+replaying MathProofs.ATSPCore.Work
+replaying MathProofs.ATSPCore.Accounting
+replaying MathProofs.ATSPCore.Totals
+replaying MathProofs.ATSPCore.Prices
+replaying MathProofs.ATSPCore.History
+replaying MathProofs.ATSPCore.Bits
+replaying MathProofs.ATSPCore.Boolean
+replaying MathProofs.ATSPCore.Schedule
+replaying MathProofs.ATSPCore.Relocation
+replaying MathProofs.ATSPCore.Chain
+replaying MathProofs.ATSPCore.OrderPorts
 replaying MathProofs.ATSPCore.Gates
-replaying MathProofs.ATSPCore.Gather
+replaying MathProofs.ATSPCore.Clamp
+replaying MathProofs.ATSPCore.Shrink
+replaying MathProofs.ATSPCore.Decision
 replaying MathProofs.ATSPCore.Greedy
+replaying MathProofs.ATSPCore.Arithmetic
+replaying MathProofs.ATSPCore.Tests
+replaying MathProofs.ATSPCore.Ports
+replaying MathProofs.ATSPCore.Controller
+replaying MathProofs.ATSPCore.Fallback
+replaying MathProofs.ATSPCore.Frames
+replaying MathProofs.ATSPCore.CallRates
+replaying MathProofs.ATSPCore.Dispatch
+replaying MathProofs.ATSPCore.RecognizeBits
+replaying MathProofs.ATSPCore.RecoveryCost
+replaying MathProofs.ATSPCore.Scalar
+replaying MathProofs.ATSPCore.Pivot
+replaying MathProofs.ATSPCore.MatchState
+replaying MathProofs.ATSPCore.MatchResult
+replaying MathProofs.ATSPCore.Register
+replaying MathProofs.ATSPCore.MatchWidth
+replaying MathProofs.ATSPCore.MatchCompare
+replaying MathProofs.ATSPCore.Switch
+replaying MathProofs.ATSPCore.Adjustment
+replaying MathProofs.ATSPCore.Rounds
+replaying MathProofs.ATSPCore.Rows
+replaying MathProofs.ATSPCore.Collect
+replaying MathProofs.ATSPCore.Unit
+replaying MathProofs.ATSPCore.Combine
+replaying MathProofs.ATSPCore.Selection
+replaying MathProofs.ATSPCore.WordFees
+replaying MathProofs.ATSPCore.MeteredWord
+replaying MathProofs.ATSPCore.PathBill
+replaying MathProofs.ATSPCore.MatchOutput
+replaying MathProofs.ATSPCore.BranchInput
+replaying MathProofs.ATSPCore.EdgeTests
+replaying MathProofs.ATSPCore.EdgeNet
+replaying MathProofs.ATSPCore.MatchBill
+replaying MathProofs.ATSPCore.RouteTable
+replaying MathProofs.ATSPCore.Transitions
+replaying MathProofs.ATSPCore.PathSetup
+replaying MathProofs.ATSPCore.Widen
+replaying MathProofs.ATSPCore.PricePair
+replaying MathProofs.ATSPCore.ReachBits
 replaying MathProofs.ATSPCore.GuardInput
 replaying MathProofs.ATSPCore.GuardReach
 replaying MathProofs.ATSPCore.GuardTests
-replaying MathProofs.ATSPCore.Guesses
-replaying MathProofs.ATSPCore.History
-replaying MathProofs.ATSPCore.Join
-replaying MathProofs.ATSPCore.LayerRun
-replaying MathProofs.ATSPCore.Locks
-replaying MathProofs.ATSPCore.Machine
-replaying MathProofs.ATSPCore.Magnitude
-replaying MathProofs.ATSPCore.Masks
-replaying MathProofs.ATSPCore.MatchBill
-replaying MathProofs.ATSPCore.MatchCompare
-replaying MathProofs.ATSPCore.MatchOutput
-replaying MathProofs.ATSPCore.MatchResult
-replaying MathProofs.ATSPCore.MatchState
-replaying MathProofs.ATSPCore.MatchWidth
-replaying MathProofs.ATSPCore.MeteredWord
-replaying MathProofs.ATSPCore.Midpoint
-replaying MathProofs.ATSPCore.Optimization
-replaying MathProofs.ATSPCore.Optimum
-replaying MathProofs.ATSPCore.OrderPorts
-replaying MathProofs.ATSPCore.OverlayBits
-replaying MathProofs.ATSPCore.Packing
-replaying MathProofs.ATSPCore.PathBill
-replaying MathProofs.ATSPCore.PathSetup
-replaying MathProofs.ATSPCore.Peel
-replaying MathProofs.ATSPCore.Physical
-replaying MathProofs.ATSPCore.Pins
-replaying MathProofs.ATSPCore.Pivot
-replaying MathProofs.ATSPCore.PolyArithmetic
-replaying MathProofs.ATSPCore.PolyMatching
+replaying MathProofs.ATSPCore.Envelope
 replaying MathProofs.ATSPCore.Polynomial
-replaying MathProofs.ATSPCore.PolyOptimization
-replaying MathProofs.ATSPCore.PolyPrograms
-replaying MathProofs.ATSPCore.Ports
-replaying MathProofs.ATSPCore.Prepared
-replaying MathProofs.ATSPCore.Prescribe
-replaying MathProofs.ATSPCore.PriceLinks
-replaying MathProofs.ATSPCore.PricePair
-replaying MathProofs.ATSPCore.PricePins
-replaying MathProofs.ATSPCore.Prices
-replaying MathProofs.ATSPCore.Programs
-replaying MathProofs.ATSPCore.Rates
-replaying MathProofs.ATSPCore.RawPorts
-replaying MathProofs.ATSPCore.ReachBits
-replaying MathProofs.ATSPCore.ReadSlot
-replaying MathProofs.ATSPCore.Recognition
-replaying MathProofs.ATSPCore.RecognizeBits
-replaying MathProofs.ATSPCore.RecoveryCost
-replaying MathProofs.ATSPCore.RecoveryRun
-replaying MathProofs.ATSPCore.RecoverySpace
-replaying MathProofs.ATSPCore.Register
-replaying MathProofs.ATSPCore.Relaxation
-replaying MathProofs.ATSPCore.Relocation
-replaying MathProofs.ATSPCore.Rewire
-replaying MathProofs.ATSPCore.Rounds
-replaying MathProofs.ATSPCore.Routes
-replaying MathProofs.ATSPCore.RouteTable
-replaying MathProofs.ATSPCore.Routing
-replaying MathProofs.ATSPCore.Rows
-replaying MathProofs.ATSPCore.RowsOfBits
-replaying MathProofs.ATSPCore.Scalar
-replaying MathProofs.ATSPCore.Schedule
-replaying MathProofs.ATSPCore.Search
-replaying MathProofs.ATSPCore.SelectBits
-replaying MathProofs.ATSPCore.Selection
-replaying MathProofs.ATSPCore.Shrink
-replaying MathProofs.ATSPCore.SignedField
-replaying MathProofs.ATSPCore.Slack
-replaying MathProofs.ATSPCore.Solver
-replaying MathProofs.ATSPCore.Splice
-replaying MathProofs.ATSPCore.StateSlots
-replaying MathProofs.ATSPCore.StepReader
-replaying MathProofs.ATSPCore.Streaming
-replaying MathProofs.ATSPCore.StructuredTime
-replaying MathProofs.ATSPCore.Switch
-replaying MathProofs.ATSPCore.Tabulate
-replaying MathProofs.ATSPCore.TapeBounds
-replaying MathProofs.ATSPCore.TapeBudget
-replaying MathProofs.ATSPCore.TapeLayout
-replaying MathProofs.ATSPCore.TapeLength
-replaying MathProofs.ATSPCore.TapeRecovery
-replaying MathProofs.ATSPCore.TapeRun
-replaying MathProofs.ATSPCore.Tests
-replaying MathProofs.ATSPCore.TickRates
+replaying MathProofs.ATSPCore.PolyArithmetic
+replaying MathProofs.ATSPCore.Enumerate
+replaying MathProofs.ATSPCore.Masks
 replaying MathProofs.ATSPCore.Tools
-replaying MathProofs.ATSPCore.Totals
-replaying MathProofs.ATSPCore.Transitions
-replaying MathProofs.ATSPCore.Unit
+replaying MathProofs.ATSPCore.RawPorts
+replaying MathProofs.ATSPCore.Prescribe
+replaying MathProofs.ATSPCore.PolyMatching
+replaying MathProofs.ATSPCore.RowsOfBits
+replaying MathProofs.ATSPCore.StepReader
+replaying MathProofs.ATSPCore.Tabulate
+replaying MathProofs.ATSPCore.StateSlots
+replaying MathProofs.ATSPCore.Routes
+replaying MathProofs.ATSPCore.PricePins
+replaying MathProofs.ATSPCore.PriceLinks
+replaying MathProofs.ATSPCore.CutShape
 replaying MathProofs.ATSPCore.VisitCuts
-replaying MathProofs.ATSPCore.Walks
-replaying MathProofs.ATSPCore.Widen
-replaying MathProofs.ATSPCore.Witness
-replaying MathProofs.ATSPCore.Word
-replaying MathProofs.ATSPCore.WordFees
-replaying MathProofs.ATSPCore.Work
-REPLAYED=157
+replaying MathProofs.ATSPCore.LayerRun
+replaying MathProofs.ATSPCore.Optimization
+replaying MathProofs.ATSPCore.PolyOptimization
+replaying MathProofs.ATSPCore.CodeBits
+replaying MathProofs.ATSPCore.Programs
+replaying MathProofs.ATSPCore.FallbackBill
+replaying MathProofs.ATSPCore.PolyPrograms
+replaying MathProofs.ATSPCore.Budget
+replaying MathProofs.ATSPCore.CertifiedRun
+replaying MathProofs.ATSPCore.StructuredTime
+replaying MathProofs.ATSPCore.TickRates
+replaying MathProofs.ATSPCore.Binary
+replaying MathProofs.ATSPCore.SelectBits
+replaying MathProofs.ATSPCore.Rewire
+replaying MathProofs.ATSPCore.Prepared
+replaying MathProofs.ATSPCore.DispatchBill
+replaying MathProofs.ATSPCore.Adapter
+replaying MathProofs.ATSPCore.EncodedSearch
+replaying MathProofs.ATSPCore.OverlayBits
+replaying MathProofs.ATSPCore.RecoveryRun
+replaying MathProofs.ATSPCore.Family
+replaying MathProofs.ATSPCore.RecoverySpace
+replaying MathProofs.ATSPCore.Continuation
+replaying MathProofs.ATSPCore.FullRecovery
+replaying MathProofs.ATSPCore.SignedField
+replaying MathProofs.ATSPCore.FieldReader
+replaying MathProofs.ATSPCore.ReadSlot
+replaying MathProofs.ATSPCore.TapeLayout
+replaying MathProofs.ATSPCore.Gather
+replaying MathProofs.ATSPCore.TapeBudget
+replaying MathProofs.ATSPCore.TapeRun
+replaying MathProofs.ATSPCore.TapeBounds
+replaying MathProofs.ATSPCore.TapeRecovery
+replaying MathProofs.ATSPCore.TapeLength
+replaying MathProofs.ATSPCore.CellMachine
+replaying MathProofs.ATSPCore.CellNet
+replaying MathProofs.ATSPCore.CellSearch
+replaying MathProofs.ATSPCore.CellRename
+replaying MathProofs.ATSPCore.CellDecode
+replaying MathProofs.ATSPCore.CellFront
+replaying MathProofs.ATSPCore.CellScalar
+replaying MathProofs.ATSPCore.CellCounter
+replaying MathProofs.ATSPCore.CellWord
+replaying MathProofs.ATSPCore.CellWordSim
+replaying MathProofs.ATSPCore.CellWordEval
+replaying MathProofs.ATSPCore.CellFallback
+replaying MathProofs.ATSPCore.CellDispatch
+replaying MathProofs.ATSPCore.Typed
+replaying MathProofs.ATSPCore.TypedGuess
+replaying MathProofs.ATSPCore.TypedDispatch
+replaying MathProofs.ATSPCore.Restricted
+replaying MathProofs.ATSPCore
+REPLAYED=161
 ```
 
 ## Original kernel replay
