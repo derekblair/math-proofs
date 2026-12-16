@@ -256,6 +256,19 @@ theorem Cmd.Uses.cells {Q : A → Prop} {p : Cmd A} (h : p.Uses Q) : ∀ z ∈ p
     · exact h.1
     exact ih h.2 z hz
 
+/-- A command mentions only its own cells. -/
+lemma uses_cells (p : Cmd A) : p.Uses (· ∈ p.cells) := by
+  induction p with
+  | nop => trivial
+  | gate f a b c => simp [Cmd.Uses,Cmd.cells]
+  | seq p q ihp ihq =>
+    exact ⟨ihp.mono fun _ h => Finset.mem_union_left _ h,ihq.mono fun _ h => Finset.mem_union_right _ h⟩
+  | test a p q ihp ihq =>
+    exact ⟨Finset.mem_insert_self _ _,
+      ihp.mono fun _ h => Finset.mem_insert_of_mem (Finset.mem_union_left _ h),
+      ihq.mono fun _ h => Finset.mem_insert_of_mem (Finset.mem_union_right _ h)⟩
+  | loop k a p ih => exact ⟨Finset.mem_insert_self _ _,ih.mono fun _ h => Finset.mem_insert_of_mem h⟩
+
 lemma mem_writes_each {l : List α} {f : α → Cmd A} {z : A} :
     z ∈ (each l f).writes ↔ ∃ x ∈ l, z ∈ (f x).writes := by
   induction l with

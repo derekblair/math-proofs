@@ -44,6 +44,15 @@ lemma into_rename {f : A → B} {Q : B → Prop} {p : Cmd A} (h : p.Into fun a =
 
 variable [DecidableEq A] [DecidableEq B]
 
+/-- The renamed command mentions the renamed cells. -/
+lemma cells_rename (f : A → B) (p : Cmd A) : (p.rename f).cells = p.cells.image f := by
+  induction p with
+  | nop => rfl
+  | gate g a b c => simp [Cmd.rename,Cmd.cells,Finset.image_insert]
+  | seq p q ihp ihq => simp [Cmd.rename,Cmd.cells,ihp,ihq,Finset.image_union]
+  | test a p q ihp ihq => simp [Cmd.rename,Cmd.cells,ihp,ihq,Finset.image_union,Finset.image_insert]
+  | loop k a p ih => simp [Cmd.rename,Cmd.cells,ih,Finset.image_insert]
+
 /-- The renamed command runs on any store whose renamed cells hold the original store. -/
 theorem Runs.rename {f : A → B} (hf : Function.Injective f) {p : Cmd A} {s s' : Store A}
     {t : ℕ} (h : Runs p s s' t) :

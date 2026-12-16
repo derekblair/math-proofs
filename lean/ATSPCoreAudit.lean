@@ -92,6 +92,15 @@ import MathProofs.ATSPCore
 #check ATSPCore.Cells.cell_time_pow
 #check ATSPCore.Cells.size_eval
 #check ATSPCore.Cells.eval_room
+#print ATSPCore.Cells.fallCmd
+#check ATSPCore.Cells.fall_run
+#check ATSPCore.Cells.fall_optimum
+#check ATSPCore.Cells.fall_code
+#check ATSPCore.Cells.fall_room
+#print ATSPCore.Cells.Optimizes
+#print ATSPCore.Cells.recoverCmd
+#check ATSPCore.Cells.recover_run
+#check ATSPCore.Cells.cell_recover
 #print ATSPCore.Circuit.arithmetic
 #check ATSPCore.Circuit.packed_inj
 #check ATSPCore.Circuit.select_bound
@@ -1053,6 +1062,7 @@ import MathProofs.ATSPCore
 #print axioms ATSPCore.Cells.Cmd.Uses.mono
 #print axioms ATSPCore.Cells.uses_each
 #print axioms ATSPCore.Cells.Cmd.Uses.cells
+#print axioms ATSPCore.Cells.uses_cells
 #print axioms ATSPCore.Cells.mem_writes_each
 #print axioms ATSPCore.Cells.mem_cells_each
 #print axioms ATSPCore.Cells.each_gates
@@ -1102,6 +1112,7 @@ import MathProofs.ATSPCore
 #print axioms ATSPCore.Cells.size_rename
 #print axioms ATSPCore.Cells.uses_rename
 #print axioms ATSPCore.Cells.into_rename
+#print axioms ATSPCore.Cells.cells_rename
 #print axioms ATSPCore.Cells.Runs.rename
 #print axioms ATSPCore.Cells.size_shiftAt
 #print axioms ATSPCore.Cells.size_shiftDown
@@ -1242,6 +1253,51 @@ import MathProofs.ATSPCore
 #print axioms ATSPCore.Cells.length_wordList
 #print axioms ATSPCore.Cells.mem_wordList
 #print axioms ATSPCore.Cells.eval_room
+#print axioms ATSPCore.Fallback.hop_some
+#print axioms ATSPCore.Fallback.hop_last
+#print axioms ATSPCore.Fallback.end_run
+#print axioms ATSPCore.Fallback.run_hop
+#print axioms ATSPCore.Fallback.cut_sinks
+#print axioms ATSPCore.Fallback.cut_letters
+#print axioms ATSPCore.Fallback.hop_feasible
+#print axioms ATSPCore.Fallback.erase_card_le
+#print axioms ATSPCore.Fallback.path_hop
+#print axioms ATSPCore.Fallback.hopSolve_eq
+#print axioms ATSPCore.Fallback.hop_minimum
+#print axioms ATSPCore.Fallback.minimum_unique
+#print axioms ATSPCore.Cells.length_tableItems
+#print axioms ATSPCore.Cells.Priced.keep
+#print axioms ATSPCore.Cells.Primed.keep
+#print axioms ATSPCore.Cells.lane_value
+#print axioms ATSPCore.Cells.table_run
+#print axioms ATSPCore.Cells.close_run
+#print axioms ATSPCore.Cells.args_run
+#print axioms ATSPCore.Cells.erase_le
+#print axioms ATSPCore.Cells.hop_bound
+#print axioms ATSPCore.Cells.closed_safe
+#print axioms ATSPCore.Cells.guess_run
+#print axioms ATSPCore.Cells.guesses_run
+#print axioms ATSPCore.Cells.fall_run
+#print axioms ATSPCore.Cells.fall_optimum
+#print axioms ATSPCore.Cells.fall_time_pow
+#print axioms ATSPCore.Cells.fall_width
+#print axioms ATSPCore.Cells.size_close
+#print axioms ATSPCore.Cells.size_guess
+#print axioms ATSPCore.Cells.fall_code
+#print axioms ATSPCore.Cells.uses_fall
+#print axioms ATSPCore.Cells.mem_fallList
+#print axioms ATSPCore.Cells.length_fallList
+#print axioms ATSPCore.Cells.fall_room
+#print axioms ATSPCore.Cells.fallAt_injective
+#print axioms ATSPCore.Cells.packed_zero
+#print axioms ATSPCore.Cells.continue_run
+#print axioms ATSPCore.Cells.recover_run
+#print axioms ATSPCore.Cells.continue_code
+#print axioms ATSPCore.Cells.recover_code
+#print axioms ATSPCore.Cells.card_selection
+#print axioms ATSPCore.Cells.continue_uses
+#print axioms ATSPCore.Cells.recover_room
+#print axioms ATSPCore.Cells.cell_recover
 
 open Lean
 
@@ -1251,7 +1307,7 @@ def generatedPrograms : List Name :=
     ``ATSPCore.Circuit.oracleNet, ``ATSPCore.Meter.generatedBank, ``ATSPCore.Meter.detectNet,
     ``ATSPCore.Emit.wiring, ``ATSPCore.Meter.Pick.stepProgram, ``ATSPCore.Meter.kit,
     ``ATSPCore.Cells.searchCmd, ``ATSPCore.Cells.frontCmd,
-    ``ATSPCore.Cells.evalCmd]
+    ``ATSPCore.Cells.evalCmd, ``ATSPCore.Cells.fallCmd, ``ATSPCore.Cells.recoverCmd]
 
 /-- Inspect all imported declarations of the library, including auxiliary names. -/
 def auditATSPCore : CoreM Unit := do
@@ -1271,7 +1327,7 @@ def auditATSPCore : CoreM Unit := do
           unless used.contains ax do used := ax :: used
         checked := checked + 1
       IO.println s!"{name} {data.constNames.size}"
-  if modules != 155 || checked == 0 then throwError "Unexpected scope {modules} / {checked}"
+  if modules != 157 || checked == 0 then throwError "Unexpected scope {modules} / {checked}"
   for n in generatedPrograms do
     if isNoncomputable env n || (IR.findEnvDecl env n).isNone then
       throwError "{n} has no compiled code"
