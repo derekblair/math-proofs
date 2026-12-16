@@ -59,6 +59,22 @@ import MathProofs.ATSPCore
 #print ATSPCore.Hungarian.scanBits
 #check ATSPCore.Hungarian.scan_bounds
 #check ATSPCore.Hungarian.edge_scans
+#print ATSPCore.Circuit.Net
+#check ATSPCore.Circuit.compile
+#print ATSPCore.Circuit.Instance
+#check ATSPCore.Circuit.compile_oracle
+#print ATSPCore.Circuit.searchBits
+#print ATSPCore.Circuit.SearchAnswer
+#print ATSPCore.Circuit.time
+#print ATSPCore.Circuit.live
+#check ATSPCore.Circuit.recognition_resources
+#check ATSPCore.Circuit.after_search
+#check ATSPCore.Circuit.build_arithmetic
+#check ATSPCore.Circuit.packed_inj
+#check ATSPCore.Circuit.select_bound
+#check ATSPCore.Circuit.evaluation
+#check ATSPCore.Circuit.path_bill
+#check ATSPCore.Circuit.path_decision
 
 #print axioms ATSPCore.Stable.sum
 #print axioms ATSPCore.splice_stable
@@ -355,6 +371,136 @@ import MathProofs.ATSPCore
 #print axioms ATSPCore.Hungarian.scan_bounds
 #print axioms ATSPCore.Hungarian.edge_scans
 
+#print axioms ATSPCore.Circuit.Gates.keeps
+#print axioms ATSPCore.Circuit.Gates.append
+#print axioms ATSPCore.Circuit.Makes.trans
+#print axioms ATSPCore.Circuit.Makes.both
+#print axioms ATSPCore.Circuit.Makes.weaken
+#print axioms ATSPCore.Circuit.Makes.pair
+#print axioms ATSPCore.Circuit.Makes.mono
+#print axioms ATSPCore.Circuit.Makes.out
+#print axioms ATSPCore.Circuit.Has.input
+#print axioms ATSPCore.Circuit.Has.lit
+#print axioms ATSPCore.Circuit.Has.mono
+#print axioms ATSPCore.Circuit.Has.convert
+#print axioms ATSPCore.Circuit.Has.weaken
+#print axioms ATSPCore.Circuit.Has.bin
+#print axioms ATSPCore.Circuit.Has.neg
+#print axioms ATSPCore.Circuit.Makes.thenBit
+#print axioms ATSPCore.Circuit.batch
+#print axioms ATSPCore.Circuit.make
+#print axioms ATSPCore.Circuit.anyOf
+#print axioms ATSPCore.Circuit.any
+#print axioms ATSPCore.Circuit.every
+
+#print axioms ATSPCore.starts_subdomain
+#print axioms ATSPCore.Clean.sub
+#print axioms ATSPCore.shrinking
+#print axioms ATSPCore.shrink_spec
+#print axioms ATSPCore.witness_spec
+
+#print axioms ATSPCore.Circuit.tail_succ
+#print axioms ATSPCore.Circuit.sign
+#print axioms ATSPCore.Circuit.complement
+#print axioms ATSPCore.Circuit.carry_range
+#print axioms ATSPCore.Circuit.carry_step
+#print axioms ATSPCore.Circuit.sum_bit
+#print axioms ATSPCore.Circuit.read_signed
+#print axioms ATSPCore.Circuit.WordBits.inv
+#print axioms ATSPCore.Circuit.carry_gates
+#print axioms ATSPCore.Circuit.WordBits.add
+#print axioms ATSPCore.Circuit.WordBits.negative
+
+#print axioms ATSPCore.Circuit.TableBits.compare
+#print axioms ATSPCore.Circuit.Inputs.high
+#print axioms ATSPCore.Circuit.Inputs.low
+
+#print axioms ATSPCore.Circuit.member
+#print axioms ATSPCore.Circuit.selfMask
+#print axioms ATSPCore.Circuit.Makes.keep
+#print axioms ATSPCore.Circuit.mask_free
+#print axioms ATSPCore.Circuit.erase_mask
+#print axioms ATSPCore.Circuit.Edges.weaken
+#print axioms ATSPCore.Circuit.walk_gates
+#print axioms ATSPCore.Circuit.clean_gates
+
+#print axioms ATSPCore.Circuit.prune_gates
+#print axioms ATSPCore.Circuit.shrink_gates
+#print axioms ATSPCore.Circuit.oracle_gates
+
+#print axioms ATSPCore.Circuit.Pin.move
+#print axioms ATSPCore.Circuit.registers
+#print axioms ATSPCore.Circuit.present.push
+#print axioms ATSPCore.Circuit.compile_gates
+#print axioms ATSPCore.Circuit.compile
+
+#print axioms ATSPCore.Circuit.loaded
+#print axioms ATSPCore.Circuit.mask_loaded
+#print axioms ATSPCore.Circuit.fields_count
+#print axioms ATSPCore.Circuit.compile_oracle
+
+#print axioms ATSPCore.Circuit.issue_exact
+#print axioms ATSPCore.Circuit.fire_exact
+#print axioms ATSPCore.Circuit.marked_exact
+#print axioms ATSPCore.Circuit.scan_some
+#print axioms ATSPCore.Circuit.scan_none
+#print axioms ATSPCore.Circuit.scan_bill
+
+#print axioms ATSPCore.Circuit.drop_vector
+#print axioms ATSPCore.Circuit.population_vector
+#print axioms ATSPCore.Circuit.check_vector
+#print axioms ATSPCore.Circuit.node_value
+#print axioms ATSPCore.Circuit.node_bill
+#print axioms ATSPCore.Circuit.traversal_bill
+
+#print axioms ATSPCore.Circuit.emitted_spec
+#print axioms ATSPCore.Circuit.traverse_found
+#print axioms ATSPCore.Circuit.traverse_rejected
+#print axioms ATSPCore.Circuit.capped_fit
+#print axioms ATSPCore.Circuit.start_mask
+#print axioms ATSPCore.Circuit.search_answer
+#print axioms ATSPCore.Circuit.recognition_resources
+#print axioms ATSPCore.Circuit.unpack
+#print axioms ATSPCore.Circuit.after_search
+
+#print axioms ATSPCore.Circuit.safe_zero
+#print axioms ATSPCore.Circuit.digit_zero
+#print axioms ATSPCore.Circuit.signed_unique
+#print axioms ATSPCore.Circuit.packed_inj
+#print axioms ATSPCore.Circuit.Encoded.bits
+#print axioms ATSPCore.Circuit.less
+#print axioms ATSPCore.Circuit.prefer_spec
+#print axioms ATSPCore.Circuit.min_bit
+#print axioms ATSPCore.Circuit.sum_output
+
+#print axioms ATSPCore.Circuit.operand_bits
+#print axioms ATSPCore.Circuit.build_arithmetic
+#print axioms ATSPCore.Circuit.scalar_bill
+
+#print axioms ATSPCore.Circuit.Models.mono
+#print axioms ATSPCore.Circuit.Models.pre
+#print axioms ATSPCore.Circuit.literal_ok
+#print axioms ATSPCore.Circuit.missing_ok
+#print axioms ATSPCore.Circuit.Models.join
+#print axioms ATSPCore.Circuit.Models.best
+#print axioms ATSPCore.Circuit.fold_bound
+
+#print axioms ATSPCore.Circuit.select_bill
+#print axioms ATSPCore.Circuit.select_bound
+
+#print axioms ATSPCore.Circuit.event_pos
+#print axioms ATSPCore.Circuit.frame_time
+#print axioms ATSPCore.Circuit.frame_space
+
+#print axioms ATSPCore.Circuit.safe_of_abs
+#print axioms ATSPCore.Circuit.child_sum_safe
+#print axioms ATSPCore.Circuit.evaluation
+
+#print axioms ATSPCore.Circuit.headroom
+#print axioms ATSPCore.Circuit.state_limit
+#print axioms ATSPCore.Circuit.path_bill
+#print axioms ATSPCore.Circuit.path_decision
+
 open Lean
 
 /-- Inspect all imported declarations of the library, including auxiliary names. -/
@@ -375,7 +521,7 @@ def auditATSPCore : CoreM Unit := do
           unless used.contains ax do used := ax :: used
         checked := checked + 1
       IO.println s!"{name} {data.constNames.size}"
-  if modules != 45 || checked == 0 then throwError "Unexpected scope {modules} / {checked}"
+  if modules != 63 || checked == 0 then throwError "Unexpected scope {modules} / {checked}"
   IO.println s!"MODULES={modules} DECLARATIONS={checked} THEOREMS={theorems}"
   IO.println s!"AXIOMS={used.length} {used} NONSTANDARD=0"
 

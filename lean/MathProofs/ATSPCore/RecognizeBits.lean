@@ -1,0 +1,138 @@
+import MathProofs.ATSPCore.Controller
+import MathProofs.ATSPCore.Dispatch
+
+/-! Correctness and cost of the depth-first mask search. A uniform
+choice of the instruction list works for every table of given sizes.
+Depth and deletion budgets are parameters of the controller. -/
+noncomputable section
+namespace ATSPCore.Circuit
+open Finset
+open scoped Classical
+
+variable {V I : Type} [Fintype V] {b L m : ℕ} {c : Engine V I b} {a : Instance V I b}
+
+lemma emitted_spec (a : Instance V I b) (L : ℕ) :
+    Obstructions (a.N.Admits a.w L) (emitted a L) := by
+  rw [show a.N.Admits a.w L = Clean (a.N.high a.w) (a.N.low a.w) L from
+    funext fun S => propext (a.N.admits_iff a.w)]
+  exact (witness_spec ..).1
+
+theorem traverse_found (h : Implements c a L) {S : Finset V} {u : Mask V}
+    (e : (traverse c (fields a) m (vector S)).value = some u) :
+    ∃ U, u = vector U ∧ Fits (a.N.Admits a.w L) S m U := by
+  have spec := emitted_spec a L
+  induction m generalizing S with
+  | zero =>
+    rw [traverse,node_value h] at e
+    split at e
+    next ok => exact ⟨S,(Option.some.inj e).symm,Subset.rfl,le_rfl,(spec.detect _).mp ok⟩
+    contradiction
+  | succ m ih =>
+    rw [traverse,node_value h] at e
+    split at e
+    next ok => exact ⟨S,(Option.some.inj e).symm,Subset.rfl,by omega,(spec.detect _).mp ok⟩
+    obtain ⟨v,_,hv,eq⟩ := scan_some e
+    rw [drop_vector] at eq
+    obtain ⟨U,r,sub,size,good⟩ := ih eq
+    have mem : v ∈ emitted a L S := by simpa [vector] using hv
+    have := card_erase_add_one (spec.inside S mem)
+    exact ⟨U,r,sub.trans (erase_subset ..),by omega,good⟩
+
+theorem traverse_rejected (h : Implements c a L) {S : Finset V} :
+    (traverse c (fields a) m (vector S)).value = none ↔
+      ¬ ∃ U, Fits (a.N.Admits a.w L) S m U := by
+  have spec := emitted_spec a L
+  constructor
+  · rintro e ⟨U,sub,size,good⟩
+    induction m generalizing S with
+    | zero =>
+      have eq := eq_of_subset_of_card_le sub (by omega)
+      subst S
+      rw [traverse,node_value h,ite_eq_left ((spec.detect _).mpr good)] at e
+      contradiction
+    | succ m ih =>
+      rw [traverse,node_value h] at e
+      split at e
+      · contradiction
+      next bad =>
+        obtain ⟨v,hv,hout⟩ := spec.hit S bad U sub good
+        have eq := scan_none e v (by simp) (by simpa [vector] using hv)
+        rw [drop_vector] at eq
+        have ss : U ⊆ S.erase v := fun x hx =>
+          mem_erase.mpr ⟨ne_of_mem_of_not_mem hx hout,sub hx⟩
+        have := card_erase_add_one (spec.inside S hv)
+        exact ih eq ss (by omega)
+  intro no
+  cases e : (traverse c (fields a) m (vector S)).value with
+  | none => rfl
+  | some u =>
+    obtain ⟨U,_,g⟩ := traverse_found h e
+    exact (no ⟨U,g⟩).elim
+
+lemma capped_fit (a : Instance V I b) (L m : ℕ) (S U : Finset V) :
+    Fits (a.N.Admits a.w (cap V L)) S (min m (Fintype.card V)) U ↔
+      Fits (a.N.Admits a.w L) S m U := by
+  rw [Fits,Fits,clamp_admits]
+  have := card_le_univ S
+  exact and_congr_right fun _ => and_congr_left fun _ => by omega
+
+def searchBits (c : Engine V I b) (x : Address V I b → Bool) (m : ℕ) :=
+  traverse c x (min m (Fintype.card V)) (fun _ => true)
+
+lemma start_mask : vector (univ : Finset V) = (fun _ => true) := by ext; simp [vector]
+
+def SearchAnswer (a : Instance V I b) (L m : ℕ) : Option (Mask V) → Prop
+  | none => ¬ ∃ S, Fits (a.N.Admits a.w L) univ m S
+  | some u => ∃ S, u = vector S ∧ Fits (a.N.Admits a.w L) univ m S
+
+theorem search_answer (h : Implements c a (cap V L)) (m : ℕ) :
+    SearchAnswer a L m (searchBits c (fields a) m).value := by
+  unfold searchBits
+  rw [← start_mask]
+  cases e : (traverse c (fields a) (min m (Fintype.card V)) (vector univ)).value with
+  | none =>
+    rintro ⟨S,good⟩
+    exact (traverse_rejected h).mp e ⟨S,(capped_fit ..).mpr good⟩
+  | some u =>
+    obtain ⟨S,r,good⟩ := traverse_found h e
+    exact ⟨S,r,(capped_fit ..).mp good⟩
+
+variable [Fintype I]
+
+theorem recognition_resources (V I : Type) [Fintype V] [Fintype I] (b L : ℕ) :
+    let n := Fintype.card V
+    let t := cap V L
+    let g := obstructionGates n (Fintype.card I) b t
+    ∃ c : Engine V I b, c.ops.length ≤ g ∧ ∀ (a : Instance V I b) (m : ℕ),
+      let r := searchBits c (fields a) m
+      SearchAnswer a L m r.value ∧
+        r.ticks ≤ time n g t (min m n) ∧ r.peak ≤ live n g (min m n) := by
+  obtain ⟨c,le,h⟩ := compile_oracle V I b (cap V L)
+  refine ⟨c,le,fun a m => ⟨search_answer (h a) m,?_⟩⟩
+  unfold searchBits
+  rw [← start_mask]
+  exact traversal_bill (h a) le _ _
+
+def subsetOf (s : Mask V) : Finset V := univ.filter fun v => s v
+
+lemma unpack (S : Finset V) : subsetOf (vector S) = S := by ext; simp [subsetOf,vector]
+
+def optimizeAfter (a : Instance V I b) (L : ℕ) (r : Option (Mask V)) :=
+  r.bind fun s => dispatch a.N a.w (subsetOf s) L (a.N.low a.w) a.w
+
+theorem after_search {r : Option (Mask V)} (h : SearchAnswer a L m r) :
+    if ∃ S, Fits (a.N.Admits a.w L) univ m S then Answer a.w (optimizeAfter a L r)
+    else optimizeAfter a L r = none := by
+  cases r with
+  | none =>
+    split
+    · exact (h (by assumption)).elim
+    rfl
+  | some s =>
+    obtain ⟨S,rfl,fit⟩ := h
+    rw [ite_eq_left (show ∃ S, Fits (a.N.Admits a.w L) univ m S from ⟨S,fit⟩)]
+    have clean := (a.N.admits_iff a.w).mp fit.2.2
+    simp only [optimizeAfter,Option.bind_some,unpack]
+    exact dispatch_correct a.N a.w clean.2 (a.N.canonical_valid a.w clean)
+
+end ATSPCore.Circuit
