@@ -1,6 +1,6 @@
 # PR #181 · Exact polynomial-space directed TSP with a structured core
 
-**PARTIAL.** Lean proves an attained optimum for every supplied core size. The main and overlay schedules now start from variable-length bit strings. Lean checks their time estimates and polynomial storage with Boolean programs and assigned control costs. Every stored program, the signed matcher included, is now generated from one set of gate constructions, from widths or from label and port orders, and has compiled code. One command on Boolean cells decodes the binary depth and budget, runs the recognition search and, on success, passes the found mask through the detector and the interface circuit to the ports of the optimization schedule. Another cell command runs the midpoint evaluator of that schedule at every depth, from a packed price table, a letter mask and two endpoints, within a polynomial multiple of the number of calls of its recursion. The five rates apply to schedule ticks up to polynomial factors. Uniform bit complexity, the outside-parameter method and the specialized typed algorithms remain open. Keep the draft open.
+**PARTIAL.** Lean proves an attained optimum for every supplied core size. The main and overlay schedules now start from variable-length bit strings. Lean checks their time estimates and polynomial storage with Boolean programs and assigned control costs. Every stored program, the signed matcher included, is now generated from one set of gate constructions, from widths or from label and port orders, and has compiled code. One command on Boolean cells decodes the binary depth and budget, runs the recognition search and, on success, passes the found mask through the detector and the interface circuit to the ports of the optimization schedule. Another cell command runs the midpoint evaluator of that schedule at every depth, from a packed price table, a letter mask and two endpoints, within a polynomial multiple of the number of calls of its recursion. A third continues after the search. It counts the found core, chooses between the optimization schedule and the one-path fallback by chains of tests, and runs the fallback on cells. The optimization schedule enters it as an explicit hypothesis. The five rates apply to schedule ticks up to polynomial factors. Uniform bit complexity, the outside-parameter method and the specialized typed algorithms remain open. Keep the draft open.
 
 [Paper](preprints/atsp-additive-core/paper.pdf) · [Source](preprints/atsp-additive-core/paper.tex) · [Proof map](lean/docs/atsp-additive-core.md) · [Library](lean/MathProofs/ATSPCore.lean) · [Audit](lean/ATSPCoreAudit.lean) · [Dossier](research/reports/2026-11-29-additive-core-tsp/README.md)
 
@@ -76,7 +76,11 @@ The bound includes the unsuccessful branches. `after_search` proves correctness 
 
 **Front end on cells.** `Cmd.rename` moves a command to a larger store along an injective map of cells. `Runs.rename` gives the same run in the same number of steps on the renamed cells and leaves every other cell unchanged. `binaryCmd` decodes a little-endian word held in $j$ cells into a row of $k$ cells holding the saturated prefix $i<v$ of its value $v$. It clears the row, then for each bit from the most significant rewrites the row in place from the top position down, so each gate reads only positions that still hold the old prefix. `binary_run` gives the row after at most $k+2kj$ steps, and no register holds the number itself. `pickCmd` tests the first $k$ positions of such a row and runs the command for the first unset position, or for position $k$ when all are set. By `pick_run` this runs the command for $\min(v,k)$ after at most $k+1$ further steps. For word lengths $J$ and $K$, `Cells.frontCmd` decodes the depth into $n-1$ cells and the budget into $n$ cells and runs `searchCmd` with the generated engine for $t=\min(L,n-1)$ and $d=\min(m,n)$ through two chains of tests. If the success flag is set, it then runs `detectNet` and `Emit.wiring` on cells, reading the data and the found mask where the search left them. `front_run` starts from any store with a clear zero cell and the data on the input cells. The final store gives the value of `searchBits` for the decoded parameters, hence a feasible retained mask exactly when one exists. On success its ports decode to the packet and prices that `dispatchBits` passes to the optimization schedule for that mask. The zero cell, the data and the decoded depth row are unchanged at the end, so a continuation on cells can select its kit by the same chain of tests. The run takes at most $(7n+7)(d+1)(t+2)^d(g+8n+12)$ steps plus `frontFee`, which adds $n+2nJ$ and $n+2nK$ for the decodings, $2n+2$ for the tests, $n+2$ for the search outside its ticks and the success test, and `lowFee` $+\,n^2+$ `Emit.prep` for the detector, its output copies and the interface circuit. `front_code` bounds the code by `frontCode`: the two decoders, at most $(n+1)^2$ search commands in the two chains, each within the bound for depth $n$, and the two circuits. `front_room` bounds the cells besides the data and the two words by `frontCells`: shared registers within the sum of the three gate bounds, the shared cells and frames of the search, the two rows, a carry, $n^2$ arc cells and one cell per port. Both bounds are polynomial in the dimensions, and the code is linear in $J$ and $K$. `cell_front` combines the three. The command is fixed by the dimensions and the word lengths, and its construction is not charged.
 
-**Midpoint evaluator on cells.** `CellScalar` holds a packed signed scalar of $b+2$ lanes in fixed cells. `unit_run` runs the generated sum and minimum programs of `Arithmetic b` on two such blocks with one gate per instruction and per output copy. `CellCounter` proves invariants for the counted loop and builds a binary counter on the letters of a mask. By `tick_run`, `visit_inj` and `visit_cover`, its passes visit distinct subsets of the mask and every subset. `count_run` writes the size of a subset in unary and `half_run` compares two such rows, which tests $|A|=\lfloor|S|/2\rfloor$. `pow_le_central` gives $2^q\le(q+1)\binom{q}{\lfloor q/2\rfloor}$, so the counter makes at most $q+1$ times as many passes as there are balanced subsets. `CellWord` lays out `WordCell`: the packed price table, shared registers and work cells, and for each depth a letter mask, one-hot endpoints, a packed result, a subset row, a row of pending midpoint states, a one-hot cursor, two unary rows and two flags. `evalCmd` at depth $0$ writes $0$ for the empty mask when the endpoints agree and the absent value otherwise. For a nonempty mask it reads the packed price of each single step from the table through the one-hot endpoints and keeps the minimum with the minimum program. At depth $j+1$ it runs the counter over the subsets of the mask and keeps the balanced ones. For each midpoint state, in the order of the states, it copies the arguments of both halves into depth $j$, runs depth $j$ on each, adds the two answers and folds the sum into the result. `eval_sim` starts from any store with a clear zero cell, the table holding `encodeStep b w` and the arguments of depth $j$. For $|S|\le n$, $|S|\le 2^j$ and a step bound $M\ge 0$ with $nM<2^b$, the command writes the packed value of `Word.solve w j S x y`. It changes only the shared work cells and the cells of depths up to $j$, never the zero cell, the table or its own arguments, and takes at most `cellTime` steps. By `cell_time` and `cell_time_pow` this is at most `callFee` times `Word.calls`, hence, for $|Q|\ge 1$, at most `callFee` $\cdot\,4^q(1+4|Q|)^j$ steps for $q=|S|$, where `callFee` is a polynomial in $|V|$, $|Q|$, $b$ and $n$. Each depth contains two copies of the depth below. `size_eval` bounds the code of depth $j$ by $2^j$ times a polynomial, which is polynomial at the least depth with $n\le 2^j$. `eval_room` bounds the cells besides the table by `wordCells`, linear in the depth. The command is fixed by the orders of letters and states, the arithmetic programs, $n$ and $j$, and its construction is not charged. Loading the table, the mask and the endpoints from the ports that `cell_front` prepares, and the rest of the optimization schedule, do not yet run on cells.
+**Midpoint evaluator on cells.** `CellScalar` holds a packed signed scalar of $b+2$ lanes in fixed cells. `unit_run` runs the generated sum and minimum programs of `Arithmetic b` on two such blocks with one gate per instruction and per output copy. `CellCounter` proves invariants for the counted loop and builds a binary counter on the letters of a mask. By `tick_run`, `visit_inj` and `visit_cover`, its passes visit distinct subsets of the mask and every subset. `count_run` writes the size of a subset in unary and `half_run` compares two such rows, which tests $|A|=\lfloor|S|/2\rfloor$. `pow_le_central` gives $2^q\le(q+1)\binom{q}{\lfloor q/2\rfloor}$, so the counter makes at most $q+1$ times as many passes as there are balanced subsets. `CellWord` lays out `WordCell`: the packed price table, shared registers and work cells, and for each depth a letter mask, one-hot endpoints, a packed result, a subset row, a row of pending midpoint states, a one-hot cursor, two unary rows and two flags. `evalCmd` at depth $0$ writes $0$ for the empty mask when the endpoints agree and the absent value otherwise. For a nonempty mask it reads the packed price of each single step from the table through the one-hot endpoints and keeps the minimum with the minimum program. At depth $j+1$ it runs the counter over the subsets of the mask and keeps the balanced ones. For each midpoint state, in the order of the states, it copies the arguments of both halves into depth $j$, runs depth $j$ on each, adds the two answers and folds the sum into the result. `eval_sim` starts from any store with a clear zero cell, the table holding `encodeStep b w` and the arguments of depth $j$. For $|S|\le n$, $|S|\le 2^j$ and a step bound $M\ge 0$ with $nM<2^b$, the command writes the packed value of `Word.solve w j S x y`. It changes only the shared work cells and the cells of depths up to $j$, never the zero cell, the table or its own arguments, and takes at most `cellTime` steps. By `cell_time` and `cell_time_pow` this is at most `callFee` times `Word.calls`, hence, for $|Q|\ge 1$, at most `callFee` $\cdot\,4^q(1+4|Q|)^j$ steps for $q=|S|$, where `callFee` is a polynomial in $|V|$, $|Q|$, $b$ and $n$. Each depth contains two copies of the depth below. `size_eval` bounds the code of depth $j$ by $2^j$ times a polynomial, which is polynomial at the least depth with $n\le 2^j$. `eval_room` bounds the cells besides the table by `wordCells`, linear in the depth. The command is fixed by the orders of letters and states, the arithmetic programs, $n$ and $j$, and its construction is not charged. The fallback below loads a table and the arguments of the evaluator on cells. Loading them for the optimization schedule from the ports that `cell_front` prepares, and the rest of that schedule, do not yet run on cells.
+
+**Fallback and dispatch on cells.** `Fallback.hop` is the word of the fallback with the current label as the state: reading a label moves to it at the price of the arc. Unlike the packed word of `Fallback`, its transition table does not depend on the guessed predecessor. For each predecessor $v$ of the anchor $a$, `hop_feasible` shows that the hop word from $a$ to $v$ over the other labels admits exactly the costs that the packed word admits for the cut at $v$. Hence `path_hop` gives the same value `path w a v` at every depth $j$ with $n-1\le 2^j$, and `hopSolve_eq` and `hop_minimum` give the fallback optimum for every anchor. `minimum_unique` shows that the optimum value does not depend on the anchor. `Cells.fallCmd` loads the table of `encodeStep` for the hop word once, with one gate per lane of each entry. Lanes of an entry that moves to the label read copy the price digits and repeat the sign digit in the wider lanes. All other entries are cleared to the absent value. For each label $v\ne a$ it sets the arguments, runs `evalCmd` on the renamed word cells, adds the closing price $w(v,a)$ and keeps the minimum. `fall_run` starts from any store with a clear zero cell and the price digits on the price cells. For prices in $[-2^b,2^b)$, $n2^b<2^e$ and $n-1\le 2^j$ it writes the packed value of the hop fallback, which `hopSolve_eq` identifies with `Fallback.solve`. It takes at most `fallTime` steps: $n^3(e+2)$ for the table, $e+2$ to clear the kept value, and $n$ times the charge of one predecessor. That charge is $3n$ for the arguments, the evaluator's `cellTime`, and $2\,$`scalarGates`$\,+4(e+2)$ for the closing price, the two scalar programs with their output copies and the copy of the minimum. `fall_optimum` gives an attained minimum for $n\ge 2$. `fall_time_pow` bounds `fallTime` by a polynomial plus $n$ times `callFee`$\,\cdot\,4^{n-1}(1+4n)^j$. `fall_code` bounds the code by the table and one copy of the evaluator per label, and `fall_room` bounds the cells besides the prices by `fallCells`: those of the evaluator, the table and four scalar blocks.
+
+`CellDispatch` places the front end, the fallback and a few selection cells in one store. `recoverCmd` runs `frontCmd`, then the continuation if a core was found. Otherwise it clears the answer block, which is the packed absent value. With at least two labels the continuation counts the found mask into a unary row with `countCmd`. Two chains of tests on the decoded depth row and that row write into a flag whether $(t+1)(n-|S|)<|S|$ for $t=\min(L,n-1)$, the test of `dispatch`. On the flag a chain of tests on the depth row runs the optimization kit for $t$. Otherwise the fallback runs with the first label of the order as anchor and reads the price digits from the data cells of the front end. With at most one label the continuation writes the literal zero. The kits are not built: `Optimizes` states what is assumed of them. Take an instance with $n\ge 2$ on the input cells and a mask $S$ that fits at depth $L$ with $(t+1)|V\setminus S|<|S|$, whose packet and prices are on the ports. From any such store the kit for $t$ must write the packed value of `Stream.optimize` for $S$ and $t$ into the answer block within $T(t)$ steps. Under this hypothesis `recover_run` starts from any store with a clear zero cell and the data on the input cells. The answer block then holds the packed value of `optimizeAfter` for the search answer of the decoded depth and budget. That value is optimal if a core fits and absent otherwise. The run takes the steps of `front_run` plus `contFee` and $T(t)$, where `contFee` adds $2n^2+4n+e+8$ for the count, the tests and the literal or absent value, and the fallback's `fallTime`. `recover_code` bounds the code by `frontCode`, the counter, the tests, $n$ kits of at most $C$ instructions and `fallCode`. `recover_room` bounds the cells besides the inputs by `frontCells`, `fallCells`, $3n+e+6$ selection cells and the cells of the kits. `cell_recover` combines the three for $e=b+\lceil\log_2 n\rceil+1$, $j=\lceil\log_2(n-1)\rceil$ and the generated arithmetic programs. The commands are fixed by the dimensions, the word lengths and the kits, and their construction is not charged.
 
 **Guards.** `Guard.guardNet` computes the two predicates `Stream.treeTest` and `Stream.linkTest` on the domain of bounded-sequence guesses, for the label and port orders of `Enum`. By `guard_program` it charges at most `guardFee n a` ticks and peak bits on every such input, including rejection. The ports carry the physical masks, links, pins and row prescriptions. Three cardinality tests are redundant on this domain by `small_size` and `setting_size`. The remaining tests include row visibility, jumps through a pin, active-port connectivity, emitter checks and pin endpoints. `reachBits` proves that unrolling to the ambient vertex count suffices even when the allowed mask changes. The guard theorem does not charge constructing or enumerating its inputs.
 
@@ -141,8 +145,8 @@ $$
 
 ### Remaining proof obligations
 
-- **Uniform main and overlay resources.** Bound bit time and temporary storage for all program constructors, including the gate constructions, relocation, port enumeration, layout and code emission from encoded dimensions. The midpoint evaluator runs on cells by `eval_sim`, with its mask counters, table reads, levels and frames. Implement the rest of the controller of the optimization schedule on cells, from the ports that `cell_front` prepares: the tape operations, the transition table of each physical cut, the enumeration of cuts, active ports, links, pins and sparse row prescriptions, state addresses, the matchings and the overlay levels. Prove a simulation with polynomial overhead in the input length and simultaneous storage of code, data and live frames. The gate counts, assigned charges and injective storage bounds alone do not prove this.
-- **Uniform recognition and composition.** Bound the construction of the generated bank, detector and continuation. `cell_front` runs the decoding of both binary parameters, the bounded selection of depth and budget, the recognition search and, on success, the detector and the interface circuit on the found mask, on one store of cells with polynomial code and cells, and keeps the decoded depth row. Select the continuation kit by that row, run the selected optimization or fallback schedule from the prepared ports on cells, as part of the controller above, and prove the combined simulation with polynomial storage. Serialized port preparation and the single continuation are checked in the schedule model.
+- **Uniform main and overlay resources.** Bound bit time and temporary storage for all program constructors, including the gate constructions, relocation, port enumeration, layout and code emission from encoded dimensions. The midpoint evaluator runs on cells by `eval_sim`, with its mask counters, table reads, levels and frames. Implement the rest of the controller of the optimization schedule on cells as kits that satisfy `Optimizes`, from the ports that `cell_front` prepares: the tape operations, the transition table of each physical cut, the enumeration of cuts, active ports, links, pins and sparse row prescriptions, state addresses, the matchings and the overlay levels. Prove a simulation with polynomial overhead in the input length and simultaneous storage of code, data and live frames. The gate counts, assigned charges and injective storage bounds alone do not prove this.
+- **Uniform recognition and composition.** Bound the construction of the generated bank, detector and continuation. `cell_recover` runs on one store of cells the decoding of both binary parameters, the bounded selection of depth and budget, the recognition search, the detector and the interface circuit, then the count of the found core, the choice of the continuation by the depth row and the count row, and the fallback. Its code and cells are polynomial apart from the kits. It assumes the optimization kits through `Optimizes`, so the combined simulation with polynomial storage still needs kits built by the controller above. Serialized port preparation and the single continuation are checked in the schedule model.
 - **Outside parameter.** Prove the streamed perfect-color construction and cost, simultaneous selection of one boundary label per bucket, the middle assignments, profile convolutions, colored-word charges and connected stitching with the claimed fixed-width $2^{O(m)}\operatorname{poly}(N)$ time and polynomial space. The sharper splitter constants in the reports require a family with $e^{k+o(k)}\operatorname{poly}(N)$ members, polynomial delay and polynomial space. The targets before the $2^{o(m)}\operatorname{poly}(N)$ factor are $(16 e^2(2a+1)^2)^m$ for factors or one-sided types and $(16(3eab)^2)^m$ for rectangular types.
 - **Typed recognition.** Prove the missing-core one-sided recognizer, including the small-size potential fit, protected representative guesses, normalization at the two anchors, type-specific conflict branches, and the fixed-map triangle and rectangle sufficiency. Prove the $(a+1)^m n^{O(a)}\operatorname{poly}(N)$ search cost, the fixed-map $O^*(4^m)$ alternative and the corresponding composition bounds.
 - **Restricted optimization.** The additive, rectangular and one-sided cover, matching, transport and color specializations remain written proofs. For $t\ge1$ the leading estimate to connect to those algorithms is $(2t+z)^{2m}(1+4/t^2)^p$ with $z=1,\sqrt{ab},a$ respectively, where $b$ is the column type count. Prove the profile cost $(n+1)^{O(ab)}$ or $(n+1)^{O(a^2)}$ in addition to the recursion overhead, and the rectangular streamed alternative with $2^{O(ab\log^2(n+1))}$ overhead and uniform polynomial space. At 90% core this includes the $1.85$ additive and $1.995$ eight-type time bases.
@@ -163,7 +167,9 @@ The previous pass started at `759f2b3dcc2a9c7a338b0940095aa765e791f729`. Merge `
 
 The generation and cell-search pass started at `1b993aeebf7d27a594c919232bdefb30b5871405`. Merge `71b1e74ba0bc93dc7b59ba7ba2b4ab03dd7373b8` retained master `b7622164213055638ac43ca57889c26d41ce7f3c` through #190, keeping both contents entries and both Lean imports. Commit `ebe7a01965928b4e314ab8ce03520f16104d7e81` builds every stored program, the matcher included, from the gate constructions in `Gates`. It removes the nine generator modules and the stage combinators of `Chain` that only they used. The paper's formal coverage paragraph, its README and the contents entry now count the matcher among the generated programs. The paper adds that the cost of constructing the programs is not measured. Commit `de7f420f7288546e11f270ac1a00b9c7c47dbd86` passes the scan order to `traverse` explicitly and adds `CellMachine`, `CellNet` and `CellSearch`, which run the recognition search on Boolean cells. The paper's formal coverage paragraph, its README, the contents entry and the proof map now say so.
 
-The present pass started at `176ab1b9f9b086f91811a8efb43f3d4d7f4730af`. Master was still `b7622164213055638ac43ca57889c26d41ce7f3c` through #190, already integrated, so no merge was needed. Commit `13b4541a1d9c8376f512dbeab9d31c4eed65211d` adds `CellRename`, `CellDecode` and `CellFront`, which run the parameter decoding, the search and the hand-off of the found mask on one store of cells, and lists `frontCmd` among the compiled programs. Commit `c2a26da6a5cd5e86ed817c37ec88fe3b2d1c9442` adds `CellScalar`, `CellCounter`, `CellWord`, `CellWordSim` and `CellWordEval`, which run the midpoint evaluator on cells, and lists `evalCmd`. The audit now expects 155 modules. After each commit the paper's formal coverage paragraph, its README, the contents entry and the proof map were brought into line with it.
+The cell front-end pass started at `176ab1b9f9b086f91811a8efb43f3d4d7f4730af`. Master was still `b7622164213055638ac43ca57889c26d41ce7f3c` through #190, already integrated, so no merge was needed. Commit `13b4541a1d9c8376f512dbeab9d31c4eed65211d` adds `CellRename`, `CellDecode` and `CellFront`, which run the parameter decoding, the search and the hand-off of the found mask on one store of cells, and lists `frontCmd` among the compiled programs. Commit `c2a26da6a5cd5e86ed817c37ec88fe3b2d1c9442` adds `CellScalar`, `CellCounter`, `CellWord`, `CellWordSim` and `CellWordEval`, which run the midpoint evaluator on cells, and lists `evalCmd`. The audit then expected 155 modules. After each commit the paper's formal coverage paragraph, its README, the contents entry and the proof map were brought into line with it.
+
+The present pass started at `b25197b908495b3e95cce35d499faf7c4faf59fa`. Master was still `b7622164213055638ac43ca57889c26d41ce7f3c` through #190, already integrated, so no merge was needed. Commit `a37d281d9f612a282e2a6e133531d2262a44c23f` adds `CellFallback` and `CellDispatch`, which run the fallback and the choice of the continuation on cells and assume the optimization kits through `Optimizes`. It lists `fallCmd` and `recoverCmd` among the compiled programs, adds `uses_cells` to `CellMachine` and `cells_rename` to `CellRename`, and the audit now expects 157 modules. The paper's formal coverage paragraph, its README, the contents entry and the proof map were brought into line with it.
 
 ### Independent finite controls
 
@@ -187,30 +193,30 @@ A separate check compared the global-factor deletion search with exhaustive subs
 
 ### Fresh Lean verification on nibbles
 
-Fresh archive builds on 16 December 2026 UTC used commit `c2a26da6a5cd5e86ed817c37ec88fe3b2d1c9442`. The subsequent commit changes only the manuscript, its README, the contents entry, the proof map and this record.
+Fresh archive builds on 16 December 2026 UTC used commit `a37d281d9f612a282e2a6e133531d2262a44c23f`. The subsequent commit changes only the manuscript, its README, the contents entry, the proof map and this record.
 
 - The builds used the toolchain of the repository pin `leanprover/lean4:v4.35.0`, compiler `eb6cafb7290e8bd5f2937522d8d804f58f02bafc` and Mathlib `56a005855ea17e0b0958f73ec801ae140b0a1679`. All nine dependency checkouts matched their manifest revisions with clean tracked files.
-- `git archive` extracted the commit into a scratch tree. The library and the six original modules were built in separate empty output trees, using only the pinned dependency libraries and each build's own output. Each module was compiled in dependency order with `lean -R . --trust=0 -DwarningAsError=true`. All builds, audits and replays ran while this lane held `flock` on `/tmp/math-lean-build.lock`, with a 100 GiB floor. Each step started once at least 8 GiB of memory and 4 GiB of swap were available. No other Lean process was running when any step started. Minimum available bytes were 297,378,406,400 for the Lean steps.
-- All 163 changed Lean files have zero whole-word matches for `sorry`, `admit` and `native_decide`. The umbrella and contents retain all prior lines, adding three and two lines respectively. Compilation covered the PR family. The unrelated umbrella imports were checked by diff.
-- The audit requires each of the 12 programs in `generatedPrograms` to have compiled code and not to be marked noncomputable. All 12 pass.
-- The negative control `leanchecker -v MathProofs.ATSPCore.Missing` failed as expected. A driver called `replayFromImports` on each of the 155 library modules in turn inside the lane's 4 GiB memory scope. The replayed list matched both the source and build lists. The six original modules replayed the same way. Named axiom prints cover every explicit theorem and lemma. The audits check transitive axiom dependencies of every declaration in scope, including generated names. Imported dependencies and audit drivers are excluded from the declaration counts.
+- `git archive` extracted the commit into a scratch tree. The library and the six original modules were built in separate empty output trees, using only the pinned dependency libraries and each build's own output. Each module was compiled in dependency order with `lean -R . --trust=0 -DwarningAsError=true`. All builds, audits and replays ran while this lane held `flock` on `/tmp/math-lean-build.lock`, with a 100 GiB floor. Each step started once at least 8 GiB of memory and 4 GiB of swap were available. Lean jobs of other sessions, which did not take the lock, were running when the archive extraction and original replay steps started. No other Lean process was running when the other steps started. Minimum available bytes were 290,889,764,864 for the Lean steps.
+- All 165 changed Lean files have zero whole-word matches for `sorry`, `admit` and `native_decide`. The umbrella and contents retain all prior lines, adding three and two lines respectively. Compilation covered the PR family. The unrelated umbrella imports were checked by diff.
+- The audit requires each of the 14 programs in `generatedPrograms` to have compiled code and not to be marked noncomputable. All 14 pass.
+- The negative control `leanchecker -v MathProofs.ATSPCore.Missing` failed as expected. A driver called `replayFromImports` on each of the 157 library modules in turn inside the lane's 4 GiB memory scope. The replayed list matched both the source and build lists. The six original modules replayed the same way. Named axiom prints cover every explicit theorem and lemma. The audits check transitive axiom dependencies of every declaration in scope, including generated names. Imported dependencies and audit drivers are excluded from the declaration counts.
 
 | Scope | Modules | Named axiom prints | Declarations | Theorem declarations | Nonstandard axioms |
 |---|---:|---:|---:|---:|---:|
-| Library with aggregate | 155 | 916 | 5,838 | 3,385 | 0 |
+| Library with aggregate | 157 | 963 | 6,197 | 3,610 | 0 |
 | Original modules | 6 | 26 | 85 | 63 | 0 |
-| Combined | 161 | 942 | 5,923 | 3,448 | 0 |
+| Combined | 163 | 989 | 6,282 | 3,673 | 0 |
 
 The axiom union is exactly `propext`, `Classical.choice` and `Quot.sound`.
 
 ### Manuscript
 
-Two independent directories used Tectonic 0.17.0 in untrusted, cached-only mode with `SOURCE_DATE_EPOCH=1797379200`. The two renders matched each other byte for byte, and the committed PDF is that render. The renders ran while this lane held the build lock. `qpdf` is not installed on nibbles, so `pdfinfo` and a separate script checked the structure instead. The script found all 33 direct cross-reference offsets in the compressed cross-reference stream at their object headers, and all 33 directly sized streams ending at their stated lengths. The other 161 objects sit in object streams. All 15 fonts are embedded. The kept TeX log has no missing characters, overfull boxes or unresolved references, and both renders printed only progress notes. At 60 dpi pages 1 through 9 render pixel for pixel as in the previous PDF. The formal coverage paragraph changed, and page 10 was inspected visually. Minimum available bytes during the renders were 297,379,155,968.
+Two independent directories used Tectonic 0.17.0 in untrusted, cached-only mode with `SOURCE_DATE_EPOCH=1797379200`. The two renders matched each other byte for byte, and the committed PDF is that render. The renders ran while this lane held the build lock. Lean jobs of other sessions, which did not take the lock, were running at the time. `qpdf` is not installed on nibbles, so `pdfinfo` and a separate script checked the structure instead. The script found all 33 direct cross-reference offsets in the compressed cross-reference stream at their object headers, and all 33 directly sized streams ending at their stated lengths. The other 161 objects sit in object streams. All 15 fonts are embedded. The kept TeX log has no missing characters, overfull boxes or unresolved references, and both renders printed only progress notes. At 60 dpi pages 1 through 9 render pixel for pixel as in the previous PDF. The formal coverage paragraph changed, and page 10 was inspected visually. Minimum available bytes during the renders were 290,820,194,304.
 
 | File | SHA-256 |
 |---|---|
-| [paper.pdf](preprints/atsp-additive-core/paper.pdf), 10 pages, 86,503 bytes | `a817cab7c99108f06d09105f70dea9b53546c2443df696690576dde9a12111bc` |
-| [paper.tex](preprints/atsp-additive-core/paper.tex) | `947db5846757fda734b4a99c3b3605b712b619e07bfa8decdcadab4c3787a4b4` |
+| [paper.pdf](preprints/atsp-additive-core/paper.pdf), 10 pages, 86,665 bytes | `99b6f82f356ded04d0f26a610bc7ff5717060a2d18d88b2006d0e8fc58403af2` |
+| [paper.tex](preprints/atsp-additive-core/paper.tex) | `fd3a8e1d5a1baf5c55a29218293ffe6b54e86461a2ce931bd1a53be8177b1322` |
 
 ## Library statements and axiom output
 
@@ -703,6 +709,157 @@ ATSPCore.Cells.eval_room {V Q : Type} {b : ℕ} [Fintype V] [Fintype Q] (ov : AT
   {z ∈ (ATSPCore.Cells.evalCmd ov oq c n j).cells |
         ∀ (x : Q) (v : V) (y : Q) (l : ATSPCore.Circuit.Lane b), z ≠ ATSPCore.Cells.WordCell.table x v y l}.card ≤
     ATSPCore.Cells.wordCells ov.items.length oq.items.length b n j
+def ATSPCore.Cells.fallCmd : {V : Type} →
+  {b e : ℕ} →
+    [DecidableEq V] →
+      [inst : Fintype V] →
+        ATSPCore.Emit.Order V →
+          ATSPCore.Circuit.Arithmetic e → ℕ → ℕ → V → ATSPCore.Cells.Cmd (ATSPCore.Cells.FallCell V b e) :=
+fun {V} {b e} [DecidableEq V] [Fintype V] ov c n j a =>
+  (ATSPCore.Cells.tableCmd ov).seq
+    ((ATSPCore.Cells.clearScalar ATSPCore.Cells.FallCell.best).seq
+      (ATSPCore.Cells.each ov.items fun v =>
+        if v = a then ATSPCore.Cells.Cmd.nop else ATSPCore.Cells.guessCmd ov c n j a v))
+ATSPCore.Cells.fall_run {V : Type} {b e : ℕ} [DecidableEq V] [Fintype V] (ov : ATSPCore.Emit.Order V)
+  (c : ATSPCore.Circuit.Arithmetic e) {w : V → V → ℤ} (hw : ∀ (u v : V), ATSPCore.Circuit.fits (w u v) b)
+  (width : ↑(Fintype.card V) * 2 ^ b < 2 ^ e) {j : ℕ} (hj : Fintype.card V - 1 ≤ 2 ^ j) (a : V)
+  (s : ATSPCore.Cells.Store (ATSPCore.Cells.FallCell V b e)) (hs : ATSPCore.Cells.Priced w s) :
+  ∃ s' u,
+    ATSPCore.Cells.Runs (ATSPCore.Cells.fallCmd ov c (Fintype.card V) j a) s s' u ∧
+      u ≤ ATSPCore.Cells.fallTime (Fintype.card V) e j ∧
+        ATSPCore.Cells.Priced w s' ∧
+          ∀ (l : ATSPCore.Circuit.Lane e),
+            s' (ATSPCore.Cells.FallCell.best l) = ATSPCore.Circuit.packed e (ATSPCore.Fallback.hopSolve w a j) l
+ATSPCore.Cells.fall_optimum {V : Type} {b e : ℕ} [DecidableEq V] [Fintype V] (ov : ATSPCore.Emit.Order V)
+  (c : ATSPCore.Circuit.Arithmetic e) [Nontrivial V] {w : V → V → ℤ} (hw : ∀ (u v : V), ATSPCore.Circuit.fits (w u v) b)
+  (width : ↑(Fintype.card V) * 2 ^ b < 2 ^ e) {j : ℕ} (hj : Fintype.card V - 1 ≤ 2 ^ j) (a : V)
+  (s : ATSPCore.Cells.Store (ATSPCore.Cells.FallCell V b e)) (hs : ATSPCore.Cells.Priced w s) :
+  ∃ s' u,
+    ATSPCore.Cells.Runs (ATSPCore.Cells.fallCmd ov c (Fintype.card V) j a) s s' u ∧
+      u ≤ ATSPCore.Cells.fallTime (Fintype.card V) e j ∧
+        ATSPCore.Cells.Priced w s' ∧
+          ∃ z,
+            (∀ (l : ATSPCore.Circuit.Lane e),
+                s' (ATSPCore.Cells.FallCell.best l) = ATSPCore.Circuit.packed e (some z) l) ∧
+              ATSPCore.Minimum w (some z)
+ATSPCore.Cells.fall_code {V : Type} {b e : ℕ} [DecidableEq V] [Fintype V] (ov : ATSPCore.Emit.Order V)
+  (c : ATSPCore.Circuit.Arithmetic e) (n j : ℕ) (a : V) :
+  (ATSPCore.Cells.fallCmd ov c n j a).size ≤ ATSPCore.Cells.fallCode (Fintype.card V) e n j
+ATSPCore.Cells.fall_room {V : Type} {b e : ℕ} [DecidableEq V] [Fintype V] (ov : ATSPCore.Emit.Order V)
+  (c : ATSPCore.Circuit.Arithmetic e) (n j : ℕ) (a : V) :
+  {z ∈ (ATSPCore.Cells.fallCmd ov c n j a).cells |
+        ∀ (u v : V) (i : Fin (b + 1)), z ≠ ATSPCore.Cells.FallCell.price u v i}.card ≤
+    ATSPCore.Cells.fallCells (Fintype.card V) e n j
+def ATSPCore.Cells.Optimizes : {V I : Type} →
+  [Fintype V] →
+    [Fintype I] →
+      {b e : ℕ} → [DecidableEq V] → (ℕ → ATSPCore.Cells.Cmd (ATSPCore.Cells.RunCell V I b e)) → (ℕ → ℕ) → Prop :=
+fun {V I} [Fintype V] [Fintype I] {b e} [DecidableEq V] opt T =>
+  ∀ (a : ATSPCore.Circuit.Instance V I b) (L m : ℕ) (S : Finset V)
+    (s : ATSPCore.Cells.Store (ATSPCore.Cells.RunCell V I b e)),
+    1 < Fintype.card V →
+      (ATSPCore.Cells.Loaded V I b a fun z => s (Sum.inl z)) →
+        ATSPCore.Fits (a.N.Admits a.w L) Finset.univ m S →
+          (ATSPCore.cap V L + 1) * (Finset.univ \ S).card < S.card →
+            (ATSPCore.Emit.unpackData fun o => s (ATSPCore.Cells.portAt o)) =
+                (ATSPCore.Meter.fitted a S (a.N.low a.w) a.w ⋯).packet →
+              (ATSPCore.Emit.unpackPrices fun o => s (ATSPCore.Cells.portAt o)) = ATSPCore.Meter.prices b a.w →
+                ∃ s' u,
+                  ATSPCore.Cells.Runs (opt (ATSPCore.cap V L)) s s' u ∧
+                    u ≤ T (ATSPCore.cap V L) ∧
+                      ∀ (l : ATSPCore.Circuit.Lane e),
+                        s' (ATSPCore.Cells.answerAt l) =
+                          ATSPCore.Circuit.packed e
+                            (ATSPCore.Stream.optimize (a.N.overlay a.w S (a.N.low a.w) a.w) S (ATSPCore.cap V L)) l
+def ATSPCore.Cells.recoverCmd : {V I : Type} →
+  [inst : Fintype V] →
+    [inst_1 : Fintype I] →
+      {b e : ℕ} →
+        [DecidableEq V] →
+          [ATSPCore.Emit.Enum V] →
+            [ATSPCore.Emit.Enum I] →
+              [DecidableEq I] →
+                ATSPCore.Emit.Order V →
+                  ℕ →
+                    ℕ →
+                      ATSPCore.Circuit.Arithmetic e →
+                        ℕ →
+                          (ℕ → ATSPCore.Cells.Cmd (ATSPCore.Cells.RunCell V I b e)) →
+                            ATSPCore.Cells.Cmd (ATSPCore.Cells.RunCell V I b e) :=
+fun {V I} [Fintype V] [Fintype I] {b e} [DecidableEq V] [ATSPCore.Emit.Enum V] [ATSPCore.Emit.Enum I] [DecidableEq I] o
+    J K c j opt =>
+  (ATSPCore.Cells.Cmd.rename Sum.inl (ATSPCore.Cells.frontCmd V I b o J K)).seq
+    (ATSPCore.Cells.Cmd.test ATSPCore.Cells.foundAt (ATSPCore.Cells.continueCmd o c j opt)
+      (ATSPCore.Cells.clearScalar ATSPCore.Cells.answerAt))
+ATSPCore.Cells.recover_run {V I : Type} [Fintype V] [Fintype I] {b e : ℕ} [ATSPCore.Emit.Enum V] [ATSPCore.Emit.Enum I]
+  [DecidableEq V] [DecidableEq I] (o : ATSPCore.Emit.Order V) (J K : ℕ) (c : ATSPCore.Circuit.Arithmetic e) {j : ℕ}
+  (hj : Fintype.card V - 1 ≤ 2 ^ j) (width : ↑(Fintype.card V) * 2 ^ b < 2 ^ e)
+  {opt : ℕ → ATSPCore.Cells.Cmd (ATSPCore.Cells.RunCell V I b e)} {T : ℕ → ℕ} (hopt : ATSPCore.Cells.Optimizes opt T)
+  (a : ATSPCore.Circuit.Instance V I b) (s : ATSPCore.Cells.Store (ATSPCore.Cells.RunCell V I b e))
+  (h : ATSPCore.Cells.Loaded V I b a fun z => s (Sum.inl z)) :
+  have depth := List.map (fun z => s (Sum.inl z)) (ATSPCore.Cells.depthWord V I b J);
+  have budget := List.map (fun z => s (Sum.inl z)) (ATSPCore.Cells.budgetWord V I b K);
+  have t := ATSPCore.cap V (ATSPCore.Meter.number depth);
+  have d := min (ATSPCore.Meter.number budget) (Fintype.card V);
+  have g := ATSPCore.Circuit.obstructionGates (Fintype.card V) (Fintype.card I) b t;
+  have r :=
+    (ATSPCore.Circuit.searchBits o (ATSPCore.Circuit.oracleNet V I b t) (ATSPCore.Circuit.fields a)
+        (ATSPCore.Meter.number budget)).value;
+  ∃ s' u,
+    ATSPCore.Cells.Runs (ATSPCore.Cells.recoverCmd o J K c j opt) s s' u ∧
+      (∀ (l : ATSPCore.Circuit.Lane e),
+          s' (ATSPCore.Cells.answerAt l) =
+            ATSPCore.Circuit.packed e (ATSPCore.Circuit.optimizeAfter a (ATSPCore.Meter.number depth) r) l) ∧
+        (if
+              ∃ S,
+                ATSPCore.Fits (a.N.Admits a.w (ATSPCore.Meter.number depth)) Finset.univ (ATSPCore.Meter.number budget)
+                  S then
+            ATSPCore.Answer a.w (ATSPCore.Circuit.optimizeAfter a (ATSPCore.Meter.number depth) r)
+          else ATSPCore.Circuit.optimizeAfter a (ATSPCore.Meter.number depth) r = none) ∧
+          u ≤
+            ATSPCore.Cells.frontFee (Fintype.card V) (Fintype.card I) b J K +
+                  (7 * Fintype.card V + 7) * ATSPCore.Circuit.time (Fintype.card V) g t d +
+                ATSPCore.Cells.contFee (Fintype.card V) e j +
+              T t
+ATSPCore.Cells.cell_recover {V I : Type} [Fintype V] [Fintype I] {b : ℕ} [ATSPCore.Emit.Enum V] [ATSPCore.Emit.Enum I]
+  [DecidableEq V] [DecidableEq I] (o : ATSPCore.Emit.Order V) (J K : ℕ)
+  (opt : ℕ → ATSPCore.Cells.Cmd (ATSPCore.Cells.RunCell V I b (ATSPCore.Cells.recoverWidth (Fintype.card V) b)))
+  (T : ℕ → ℕ) {C : ℕ} (hC : ∀ (t : ℕ), (opt t).size ≤ C) (hopt : ATSPCore.Cells.Optimizes opt T) :
+  let e := ATSPCore.Cells.recoverWidth (Fintype.card V) b;
+  have j := ATSPCore.Cells.recoverDepth (Fintype.card V);
+  (ATSPCore.Cells.recoverCmd o J K (ATSPCore.Circuit.arithmetic e) j opt).size ≤
+      ATSPCore.Cells.recoverCode (Fintype.card V) (Fintype.card I) b J K e j C ∧
+    (ATSPCore.Cells.recoverWork (ATSPCore.Cells.recoverCmd o J K (ATSPCore.Circuit.arithmetic e) j opt)).card ≤
+        ATSPCore.Cells.frontCells (Fintype.card V) (Fintype.card I) b +
+              ATSPCore.Cells.fallCells (Fintype.card V) e (Fintype.card V) j +
+            ATSPCore.Cells.selCells (Fintype.card V) e +
+          ∑ t ∈ Finset.range (Fintype.card V), (opt t).cells.card ∧
+      ∀ (a : ATSPCore.Circuit.Instance V I b) (s : ATSPCore.Cells.Store (ATSPCore.Cells.RunCell V I b e)),
+        (ATSPCore.Cells.Loaded V I b a fun z => s (Sum.inl z)) →
+          have depth := List.map (fun z => s (Sum.inl z)) (ATSPCore.Cells.depthWord V I b J);
+          have budget := List.map (fun z => s (Sum.inl z)) (ATSPCore.Cells.budgetWord V I b K);
+          have t := ATSPCore.cap V (ATSPCore.Meter.number depth);
+          have d := min (ATSPCore.Meter.number budget) (Fintype.card V);
+          have g := ATSPCore.Circuit.obstructionGates (Fintype.card V) (Fintype.card I) b t;
+          have r :=
+            (ATSPCore.Circuit.searchBits o (ATSPCore.Circuit.oracleNet V I b t) (ATSPCore.Circuit.fields a)
+                (ATSPCore.Meter.number budget)).value;
+          ∃ s' u,
+            ATSPCore.Cells.Runs (ATSPCore.Cells.recoverCmd o J K (ATSPCore.Circuit.arithmetic e) j opt) s s' u ∧
+              (∀ (l : ATSPCore.Circuit.Lane e),
+                  s' (ATSPCore.Cells.answerAt l) =
+                    ATSPCore.Circuit.packed e (ATSPCore.Circuit.optimizeAfter a (ATSPCore.Meter.number depth) r) l) ∧
+                (if
+                      ∃ S,
+                        ATSPCore.Fits (a.N.Admits a.w (ATSPCore.Meter.number depth)) Finset.univ
+                          (ATSPCore.Meter.number budget) S then
+                    ATSPCore.Answer a.w (ATSPCore.Circuit.optimizeAfter a (ATSPCore.Meter.number depth) r)
+                  else ATSPCore.Circuit.optimizeAfter a (ATSPCore.Meter.number depth) r = none) ∧
+                  u ≤
+                    ATSPCore.Cells.frontFee (Fintype.card V) (Fintype.card I) b J K +
+                          (7 * Fintype.card V + 7) * ATSPCore.Circuit.time (Fintype.card V) g t d +
+                        ATSPCore.Cells.contFee (Fintype.card V) e j +
+                      T t
 def ATSPCore.Circuit.arithmetic : (b : ℕ) → ATSPCore.Circuit.Arithmetic b :=
 fun b =>
   { plus := ATSPCore.Circuit.plusNet b, least := ATSPCore.Circuit.leastNet b, addSize := ⋯, minSize := ⋯, sums := ⋯,
@@ -2093,6 +2250,7 @@ ATSPCore.Tape.recovery :
 'ATSPCore.Cells.Cmd.Uses.mono' does not depend on any axioms
 'ATSPCore.Cells.uses_each' depends on axioms: [propext, Quot.sound]
 'ATSPCore.Cells.Cmd.Uses.cells' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Cells.uses_cells' depends on axioms: [propext, Classical.choice, Quot.sound]
 'ATSPCore.Cells.mem_writes_each' depends on axioms: [propext, Classical.choice, Quot.sound]
 'ATSPCore.Cells.mem_cells_each' depends on axioms: [propext, Classical.choice, Quot.sound]
 'ATSPCore.Cells.each_gates' depends on axioms: [propext, Quot.sound]
@@ -2142,6 +2300,7 @@ ATSPCore.Tape.recovery :
 'ATSPCore.Cells.size_rename' depends on axioms: [propext]
 'ATSPCore.Cells.uses_rename' does not depend on any axioms
 'ATSPCore.Cells.into_rename' does not depend on any axioms
+'ATSPCore.Cells.cells_rename' depends on axioms: [propext, Classical.choice, Quot.sound]
 'ATSPCore.Cells.Runs.rename' does not depend on any axioms
 'ATSPCore.Cells.size_shiftAt' depends on axioms: [propext, Classical.choice, Quot.sound]
 'ATSPCore.Cells.size_shiftDown' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -2282,6 +2441,51 @@ ATSPCore.Tape.recovery :
 'ATSPCore.Cells.length_wordList' depends on axioms: [propext, Classical.choice, Quot.sound]
 'ATSPCore.Cells.mem_wordList' depends on axioms: [propext, Classical.choice, Quot.sound]
 'ATSPCore.Cells.eval_room' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Fallback.hop_some' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Fallback.hop_last' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Fallback.end_run' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Fallback.run_hop' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Fallback.cut_sinks' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Fallback.cut_letters' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Fallback.hop_feasible' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Fallback.erase_card_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Fallback.path_hop' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Fallback.hopSolve_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Fallback.hop_minimum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Fallback.minimum_unique' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Cells.length_tableItems' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Cells.Priced.keep' depends on axioms: [propext]
+'ATSPCore.Cells.Primed.keep' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Cells.lane_value' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Cells.table_run' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Cells.close_run' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Cells.args_run' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Cells.erase_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Cells.hop_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Cells.closed_safe' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Cells.guess_run' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Cells.guesses_run' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Cells.fall_run' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Cells.fall_optimum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Cells.fall_time_pow' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Cells.fall_width' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Cells.size_close' depends on axioms: [propext, Quot.sound]
+'ATSPCore.Cells.size_guess' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Cells.fall_code' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Cells.uses_fall' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Cells.mem_fallList' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Cells.length_fallList' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Cells.fall_room' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Cells.fallAt_injective' depends on axioms: [propext]
+'ATSPCore.Cells.packed_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Cells.continue_run' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Cells.recover_run' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Cells.continue_code' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Cells.recover_code' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Cells.card_selection' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Cells.continue_uses' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Cells.recover_room' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Cells.cell_recover' depends on axioms: [propext, Classical.choice, Quot.sound]
 MathProofs.ATSPCore.Splice 16
 MathProofs.ATSPCore.Pins 24
 MathProofs.ATSPCore.Search 34
@@ -2425,10 +2629,10 @@ MathProofs.ATSPCore.TapeRun 20
 MathProofs.ATSPCore.TapeBounds 16
 MathProofs.ATSPCore.TapeRecovery 5
 MathProofs.ATSPCore.TapeLength 17
-MathProofs.ATSPCore.CellMachine 189
+MathProofs.ATSPCore.CellMachine 190
 MathProofs.ATSPCore.CellNet 66
 MathProofs.ATSPCore.CellSearch 250
-MathProofs.ATSPCore.CellRename 21
+MathProofs.ATSPCore.CellRename 22
 MathProofs.ATSPCore.CellDecode 119
 MathProofs.ATSPCore.CellFront 143
 MathProofs.ATSPCore.CellScalar 24
@@ -2436,9 +2640,11 @@ MathProofs.ATSPCore.CellCounter 176
 MathProofs.ATSPCore.CellWord 385
 MathProofs.ATSPCore.CellWordSim 147
 MathProofs.ATSPCore.CellWordEval 122
+MathProofs.ATSPCore.CellFallback 216
+MathProofs.ATSPCore.CellDispatch 141
 MathProofs.ATSPCore 0
-MODULES=155 DECLARATIONS=5838 THEOREMS=3385
-COMPILED=12 [ATSPCore.Circuit.arithmetic, ATSPCore.Guard.guardNet, ATSPCore.Chip.matchNet, ATSPCore.Circuit.oracleNet, ATSPCore.Meter.generatedBank, ATSPCore.Meter.detectNet, ATSPCore.Emit.wiring, ATSPCore.Meter.Pick.stepProgram, ATSPCore.Meter.kit, ATSPCore.Cells.searchCmd, ATSPCore.Cells.frontCmd, ATSPCore.Cells.evalCmd]
+MODULES=157 DECLARATIONS=6197 THEOREMS=3610
+COMPILED=14 [ATSPCore.Circuit.arithmetic, ATSPCore.Guard.guardNet, ATSPCore.Chip.matchNet, ATSPCore.Circuit.oracleNet, ATSPCore.Meter.generatedBank, ATSPCore.Meter.detectNet, ATSPCore.Emit.wiring, ATSPCore.Meter.Pick.stepProgram, ATSPCore.Meter.kit, ATSPCore.Cells.searchCmd, ATSPCore.Cells.frontCmd, ATSPCore.Cells.evalCmd, ATSPCore.Cells.fallCmd, ATSPCore.Cells.recoverCmd]
 AXIOMS=3 [Quot.sound, Classical.choice, propext] NONSTANDARD=0
 ```
 
@@ -2502,6 +2708,8 @@ replaying MathProofs.ATSPCore.Budget
 replaying MathProofs.ATSPCore.CallRates
 replaying MathProofs.ATSPCore.CellCounter
 replaying MathProofs.ATSPCore.CellDecode
+replaying MathProofs.ATSPCore.CellDispatch
+replaying MathProofs.ATSPCore.CellFallback
 replaying MathProofs.ATSPCore.CellFront
 replaying MathProofs.ATSPCore.CellMachine
 replaying MathProofs.ATSPCore.CellNet
@@ -2639,7 +2847,7 @@ replaying MathProofs.ATSPCore.Witness
 replaying MathProofs.ATSPCore.Word
 replaying MathProofs.ATSPCore.WordFees
 replaying MathProofs.ATSPCore.Work
-REPLAYED=155
+REPLAYED=157
 ```
 
 ## Original kernel replay
