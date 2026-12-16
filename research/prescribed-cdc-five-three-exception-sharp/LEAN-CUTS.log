@@ -1,0 +1,3 @@
+'LiteralThree.exact_graph_cut_for_mask' depends on axioms: [propext, Quot.sound]
+'LiteralThree.incident_correct' depends on axioms: [propext]
+'LiteralThree.graph_cut_lower' depends on axioms: [propext, Quot.sound]

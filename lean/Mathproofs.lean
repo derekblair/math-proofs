@@ -184,5 +184,8 @@ import MathProofs.C12Sharp
 -- Sharp strong-clique size in C₁₄-free graphs at degree caps at least 26 (PR #190).
 import MathProofs.C14Sharp
 
+-- Five prescribed circuits with spanning-tree complement (PR #186).
+import MathProofs.PrescribedCDC
+
 -- Hasse-treedepth reduction for counting linear extensions (PR #191).
 import MathProofs.HasseTreedepth

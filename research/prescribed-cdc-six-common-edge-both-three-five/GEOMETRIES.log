@@ -1,0 +1,3 @@
+'GGGeometry.swap_map_witness' depends on axioms: [propext]
+'GGGeometry.ten_unoriented' depends on axioms: [propext]
+'GGGeometry.exhaustive' depends on axioms: [propext]
