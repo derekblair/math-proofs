@@ -821,6 +821,73 @@ example : ((Batch.ModTree.node (.node (.leaf 2) (.leaf 3)) (.node (.leaf 5) (.le
 #print axioms DyadicRank.PrimeTable.fermatTree
 #print axioms DyadicRank.PrimeTable.fermat_spec
 
+/- The frames of the two recursions. The layout of the schoolbook routine at
+level three is 63, that of level four is 7746 for any budget, and its frame
+at level two is 18 bits. The framed product of 5 and 7 at three bits adds the
+63 of its base frame to the 360 cells. The frames of a division of total
+length thirteen add 11160 to its 363 cells, and those of length ten come to
+9768. -/
+example : Fermat.layoutAt 5 3 = 63 := by decide
+example : Fermat.spaceAt 2 2 = 18 := by decide
+example : Newton.divLayout 10 = 9768 := by decide
+set_option maxRecDepth 8000 in
+example : Fermat.layoutAt 5 4 = 7746 := by decide
+set_option maxRecDepth 8000 in
+example : Fermat.framedMul 3 5 7 = (35, 423) := by decide +kernel
+set_option maxRecDepth 8000 in
+example : (Newton.framed (M := id) ⟨fun N x y => (x * y, N), fun _ _ _ _ _ => ⟨rfl, le_rfl⟩⟩
+    ⟨fun _ _ h => h, fun _ _ => le_rfl⟩).run 1000 7 = (6, 11523) := by decide
+
+#check DyadicRank.Fermat.level_le
+#check DyadicRank.Fermat.layoutMod_le
+#check DyadicRank.Fermat.framedMul_spec
+#check DyadicRank.Fermat.framedRate_spec
+#check DyadicRank.Fermat.natMul_space
+#check DyadicRank.Newton.layoutAt_le
+#check DyadicRank.Newton.divLayout_le
+#check DyadicRank.Newton.framedRate_spec
+#check DyadicRank.Newton.framed
+#check DyadicRank.Fermat.framed_quasi_le
+#check DyadicRank.Batch.remainders_framed
+#check DyadicRank.PrimeTable.framed_spec
+#check DyadicRank.Batch.products_framed
+#check DyadicRank.Cache.exclusion_framed
+#print axioms DyadicRank.Fermat.cellsMod_le
+#print axioms DyadicRank.Fermat.levelSpace_le
+#print axioms DyadicRank.Fermat.spaceAt_lt
+#print axioms DyadicRank.Fermat.levelLog_sum
+#print axioms DyadicRank.Fermat.levelLog_length
+#print axioms DyadicRank.Fermat.poly_le
+#print axioms DyadicRank.Fermat.addr_le
+#print axioms DyadicRank.Fermat.level_le
+#print axioms DyadicRank.Fermat.layoutAt_three
+#print axioms DyadicRank.Fermat.layoutAt_four
+#print axioms DyadicRank.Fermat.layoutAt_le
+#print axioms DyadicRank.Fermat.layoutMod_le
+#print axioms DyadicRank.Fermat.framedMul_spec
+#print axioms DyadicRank.Fermat.framedRate_spec
+#print axioms DyadicRank.Fermat.rate_le_framed
+#print axioms DyadicRank.Fermat.framed
+#print axioms DyadicRank.Fermat.natMul_space
+#print axioms DyadicRank.Newton.bits_le_self
+#print axioms DyadicRank.Newton.frameAt_le
+#print axioms DyadicRank.Newton.frameAt_lt
+#print axioms DyadicRank.Newton.charge_level
+#print axioms DyadicRank.Newton.layoutAt_le
+#print axioms DyadicRank.Newton.divSpace_lt
+#print axioms DyadicRank.Newton.divLayout_le
+#print axioms DyadicRank.Newton.framedRate_spec
+#print axioms DyadicRank.Newton.le_framedRate
+#print axioms DyadicRank.Newton.framed
+#print axioms DyadicRank.Fermat.framedDivider
+#print axioms DyadicRank.Fermat.framed_rate_eq
+#print axioms DyadicRank.Fermat.framed_quasi_le
+#print axioms DyadicRank.Batch.remainders_framed
+#print axioms DyadicRank.PrimeTable.framedTree
+#print axioms DyadicRank.PrimeTable.framed_spec
+#print axioms DyadicRank.Batch.products_framed
+#print axioms DyadicRank.Cache.exclusion_framed
+
 #check DyadicRank.Radix.generate_eq
 #print axioms DyadicRank.Radix.consume_eq
 #print axioms DyadicRank.Radix.certified
@@ -910,7 +977,7 @@ open Lean
           used := used.insert ax
         checked := checked + 1
       IO.println s!"{m} {data.constNames.size}"
-  unless modules == 131 && checked > 0 do
+  unless modules == 134 && checked > 0 do
     throwError "Unexpected scope: {modules} modules with {checked} declarations"
   IO.println s!"MODULES={modules} DECLARATIONS={checked} THEOREMS={theorems}"
   IO.println s!"AXIOMS={used.size} NONSTANDARD=0"

@@ -153,10 +153,8 @@ theorem cellsAt_le : ∀ (n v : ℕ), 1 ≤ v → v + 3 ≤ n →
 /-- Products modulo `2^(2^k)+1` with a budget of `k` levels. -/
 def mulMod (k x y : ℕ) := mulAt k k x y
 
-theorem mulMod_spec (k : ℕ) (x y : ZMod (2^(2^k)+1)) :
-    (mulMod k x.val y.val).1 = (x*y).val ∧ (mulMod k x.val y.val).2 ≤ 600 * (k+1)^2 * 2^k := by
-  obtain ⟨h₁, h₂⟩ := mulAt_spec k k x y
-  refine ⟨h₁, h₂.trans ?_⟩
+/-- With a budget of `k` levels the cells stay below `600 (k+1)^2 2^k`. -/
+theorem cellsMod_le (k : ℕ) : cellsAt k k ≤ 600 * (k+1)^2 * 2^k := by
   rcases Nat.lt_or_ge k 4 with hk | hk
   · interval_cases k <;> decide
   · obtain ⟨v, rfl⟩ : ∃ v, k = v + 3 := ⟨k - 3, by omega⟩
@@ -164,6 +162,11 @@ theorem mulMod_spec (k : ℕ) (x y : ZMod (2^(2^k)+1)) :
     have hv : v^2 ≤ (v+3+1)^2 := Nat.pow_le_pow_left (by omega) 2
     have := Nat.mul_le_mul_right (2^(v+3)) hv
     nlinarith
+
+theorem mulMod_spec (k : ℕ) (x y : ZMod (2^(2^k)+1)) :
+    (mulMod k x.val y.val).1 = (x*y).val ∧ (mulMod k x.val y.val).2 ≤ 600 * (k+1)^2 * 2^k := by
+  obtain ⟨h₁, h₂⟩ := mulAt_spec k k x y
+  exact ⟨h₁, h₂.trans (cellsMod_le k)⟩
 
 /-- The charge of `natMul` on `N`-bit operands. -/
 def rate (N : ℕ) := 2400 * N * (Nat.clog 2 N + 2)^2

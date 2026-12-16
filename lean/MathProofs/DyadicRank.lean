@@ -26,6 +26,7 @@ import MathProofs.DyadicRank.ArchivedSieve
 import MathProofs.DyadicRank.TreeLayout
 import MathProofs.DyadicRank.ExclusionTraffic
 import MathProofs.DyadicRank.FermatRemainders
+import MathProofs.DyadicRank.FermatFramed
 
 /-! Dyadic cut identities, stored counts and partial bit costs for PR #182.
 See docs/dyadic-rank.md for the remaining implementation obligations. -/
