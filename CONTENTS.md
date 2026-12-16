@@ -571,6 +571,8 @@ Thirteen modules across [`lean/Mathproofs/Topology/`](lean/Mathproofs/Topology/)
 
 - [Strong cliques in graphs without twelve-cycles](preprints/c12-sharp/) ([PDF](preprints/c12-sharp/paper.pdf), [source](preprints/c12-sharp/paper.tex), [Lean proof map](lean/docs/c12-sharp.md), [verification](VERIFY-189.md), PR #189). **[PROVED]** For every $\Delta\ge22$, a largest strong clique in a finite $C_{12}$-free simple graph of maximum degree at most $\Delta$ has $11\Delta-55$ edges. A $K_{11}$ with $\Delta-10$ private leaves at each vertex attains equality. [Lean](lean/MathProofs/C12Sharp/Main.lean) includes the [original degree-27 statement](research/dossiers/c12-strong-clique/DEGREE27.md).
 
+- [Strong cliques in graphs without fourteen-cycles](preprints/c14-sharp/) ([PDF](preprints/c14-sharp/paper.pdf), [source](preprints/c14-sharp/paper.tex), [Lean proof map](lean/docs/c14-sharp.md), [verification](VERIFY-190.md), PR #190). **[PROVED]** For every $\Delta\ge26$, a largest strong clique in a finite $C_{14}$-free simple graph of maximum degree at most $\Delta$ has $13\Delta-78$ edges. A $K_{13}$ with $\Delta-12$ private leaves at each vertex attains equality. [Lean](lean/MathProofs/C14Sharp/Main.lean) includes the [original degree-34 statement](research/dossiers/c14-strong-clique/README.md).
+
 ## Versions and citations
 
 Corrections and revisions are recorded as new versions, with previously released versions remaining accessible in git history — see [`history.md`](history.md). To cite an individual manuscript, use the BibTeX block in its `preprints/<slug>/README.md`.

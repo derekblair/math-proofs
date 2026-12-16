@@ -180,3 +180,6 @@ import MathProofs.C10StrongClique
 
 -- Sharp strong-clique size in C₁₂-free graphs at degree caps at least 22 (PR #189).
 import MathProofs.C12Sharp
+
+-- Sharp strong-clique size in C₁₄-free graphs at degree caps at least 26 (PR #190).
+import MathProofs.C14Sharp
