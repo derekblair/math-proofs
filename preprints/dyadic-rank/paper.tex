@@ -1003,10 +1003,10 @@ Here $P$ bounds the packed array of Section 16 and the payload of
 Section 19. The determinant lengths are covered by the payload, and
 each leaf of the order tree adds one bit for its empty product.
 
-\head{What remains.} The charge $\mu$ is assumed, not implemented. The
-tree layout, its memory traffic and the loop control are not charged.
-The thresholds $s$ and $L$, the transfer of the table into the tree and
-the elimination producing the determinants keep the status of
+\head{What remains.} The charge $\mu$ is assumed, not implemented.
+Section 24 charges the tree layout, the transfer of the table into the
+tree, the memory traffic and the loop control. The thresholds $s$ and
+$L$ and the elimination producing the determinants keep the status of
 Sections 18 and 19.
 
 \page{Correcting the sixth trace}
@@ -1194,4 +1194,64 @@ remains open. This includes the scaled products and edge overlaps
 $(A^2)_{uv}$ of Sections 21 and 22, the homomorphism sums of the denser
 quotient graphs, such as $K_4$, $K_{2,4}$ and the theta graphs, and their
 bit costs.
+
+\page{Laying out the trees}
+
+\head{Two arrays.} Store the node products in preorder, one entry per
+node, and the residues of a reduction in a second array in the same
+order. A balanced tree on $\ell$ moduli has $2\max(\ell,1)-1$ nodes
+(\code{Batch.balanced\_nodes}). Each level splits the leaves, a product
+is no longer than its leaves together and a residue is smaller than its
+product. So \code{ModTree.prods\_bits} and \code{ModTree.resids\_bits}
+bound each array by $(h+1)w$ bits, for the height $h$ and the leaf
+weight $w$ of Section 20.
+
+\head{Access logs.} The build copies each modulus into its slot and
+writes the empty product $1$. Each node reads both child products and
+writes its own. The descent reads the residue of a node and both child
+products and writes the two child residues, and it reads each leaf
+residue once. The root reads $y$ and its product and writes its residue.
+The log of all bit lengths accessed sums to the traffic, and its length
+counts the accesses. The two phases take at most $(2h+1)w$ and
+$(3h+1)w$ bits in at most three and five accesses per node. With the
+root, \code{ModTree.accessLog\_sum} gives at most $\beta(y)+(5h+4)w$
+bits in at most $8(2\max(\ell,1)-1)+3$ accesses.
+
+\head{Words.} An entry of $B$ bits fills $\lceil B/b\rceil$ words of $b$
+bits. As $\lfloor x/b\rfloor+\lfloor x'/b\rfloor\le\lfloor(x+x')/b
+\rfloor$, rounding up adds at most one word per entry. With
+$c=\lceil\log_2\ell\rceil$, \code{Batch.laid\_words} bounds each array by
+$\lfloor(c+1)w/b\rfloor+2\max(\ell,1)$ words and the traffic by
+$\lfloor(\beta(y)+(5c+4)w)/b\rfloor+16\max(\ell,1)$ words.
+
+\head{The charge.} Charge each access its bits and an address of
+$a=\beta((c+1)w)$ bits, which holds any offset into an array, and one
+control step per entry in each phase and for the root. Theorem
+\code{Batch.laidCost\_le} bounds the arithmetic of Section 20 with this
+traffic and control by
+\[
+ \mu(\beta(y)+w)+3c\,\mu(2w)+\beta(y)+(5c+4)w+16a\max(\ell,1)
+ +4\max(\ell,1).
+\]
+The screen \code{PrimeTable.laid} carries this charge. With $T$ as in
+Section 20 and $C=\lceil\log_2(L+1)\rceil$, its bound beyond the
+marking is that of Section 20 plus
+$\beta(D)+(5C+4)T+16(L+1)\beta((C+1)T)$ ${}+4(L+1)$. Theorem
+\code{PrimeTable.laid\_quasi} bounds the whole by
+$(8C+43)X(\lceil\log_2X\rceil+1)$, $X=\beta(D)+2T$, under the charge of
+\code{Batch.quasi}. \code{PrimeTable.laidTree} is the screening
+procedure.
+
+\head{The exclusion product.} Each split reads the two child products
+and the two stored determinants, writes their two products, reads both
+and writes the product of the split. Each leaf writes the empty
+product. \code{Cache.exclusionLog\_sum} bounds this traffic by $4H+1$
+times the exclusion weight, in exactly $10\cdot2^H-9$ accesses. With $A$
+address bits per access and one control step per node,
+\code{Cache.exclusion\_laid} bounds the product, traffic and control by
+$3H\mu(W)+(4H+1)W+10A\,2^H+2^{H+1}$, where $W=P+2^H$ for $P$ of Section 20.
+
+\head{What remains.} The charge $\mu$ is still assumed. Addresses and
+control steps are charges on the schedule, not steps of a machine. The
+thresholds $s,L$ and the elimination of Sections 18 and 19 are unchanged.
 \end{document}

@@ -23,8 +23,8 @@ import MathProofs.DyadicRank.ImageSolve
 import MathProofs.DyadicRank.WordLeaves
 import MathProofs.DyadicRank.ArchivedPaths
 import MathProofs.DyadicRank.ArchivedSieve
-import MathProofs.DyadicRank.BatchScreen
-import MathProofs.DyadicRank.ExclusionTree
+import MathProofs.DyadicRank.TreeLayout
+import MathProofs.DyadicRank.ExclusionTraffic
 
 /-! Dyadic cut identities, stored counts and partial bit costs for PR #182.
 See docs/dyadic-rank.md for the remaining implementation obligations. -/

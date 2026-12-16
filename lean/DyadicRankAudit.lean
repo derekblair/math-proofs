@@ -581,6 +581,16 @@ survivors agree with the direct screen. -/
 example : (Batch.ModTree.node (.node (.leaf 2) (.leaf 3)) (.node (.leaf 5) (.leaf 7))).residues 10 =
     [0,1,0,3] := by decide
 example : PrimeTable.survivors [2,3,5,7] [0,1,0,3] = [3,7] := by decide
+/- Its preorder arrays of products and residues, and the 35 logged
+accesses of the build, the root reduction and the descent. -/
+example : (Batch.ModTree.node (.node (.leaf 2) (.leaf 3)) (.node (.leaf 5) (.leaf 7))).prods =
+    [210,6,2,3,35,5,7] := by decide
+example : (Batch.ModTree.node (.node (.leaf 2) (.leaf 3)) (.node (.leaf 5) (.leaf 7))).resids 10 =
+    [10,4,0,1,10,0,3] := by decide
+example : ((Batch.ModTree.node (.node (.leaf 2) (.leaf 3)) (.node (.leaf 5) (.leaf 7))).accessLog
+    10).length = 35 ∧
+    ((Batch.ModTree.node (.node (.leaf 2) (.leaf 3)) (.node (.leaf 5) (.leaf 7))).accessLog
+      10).sum = 105 := by decide
 example : Cache.readInt (Cache.bias 4 (-15)) = -15 := by decide
 example : Cache.readInt (Cache.bias 4 15) = 15 := by decide
 
@@ -653,6 +663,35 @@ example : Cache.readInt (Cache.bias 4 15) = 15 := by decide
 #print axioms DyadicRank.Cache.divisor_bits
 #print axioms DyadicRank.Cache.exclusionWeight_le
 #print axioms DyadicRank.Cache.exclusion_le
+
+#check DyadicRank.Batch.laidCost_le
+#check DyadicRank.Batch.laid_words
+#check DyadicRank.PrimeTable.laid_spec
+#check DyadicRank.PrimeTable.laid_quasi
+#check DyadicRank.Cache.exclusion_laid
+#print axioms DyadicRank.Batch.wordsFor_le
+#print axioms DyadicRank.Batch.wordsFor_sum
+#print axioms DyadicRank.Batch.bits_mod
+#print axioms DyadicRank.Batch.ModTree.length_prods
+#print axioms DyadicRank.Batch.ModTree.length_resids
+#print axioms DyadicRank.Batch.ModTree.prods_bits
+#print axioms DyadicRank.Batch.ModTree.resids_bits
+#print axioms DyadicRank.Batch.ModTree.buildLog_sum
+#print axioms DyadicRank.Batch.ModTree.buildLog_length
+#print axioms DyadicRank.Batch.ModTree.descentLog_sum
+#print axioms DyadicRank.Batch.ModTree.descentLog_length
+#print axioms DyadicRank.Batch.ModTree.accessLog_sum
+#print axioms DyadicRank.Batch.ModTree.accessLog_length
+#print axioms DyadicRank.Batch.balanced_nodes
+#print axioms DyadicRank.Batch.laidCost_le
+#print axioms DyadicRank.Batch.laid_words
+#print axioms DyadicRank.PrimeTable.laid_spec
+#print axioms DyadicRank.PrimeTable.laid_quasi
+#print axioms DyadicRank.PrimeTable.laidTree
+#print axioms DyadicRank.Cache.exclusionLog_sum
+#print axioms DyadicRank.Cache.exclusionLog_length
+#print axioms DyadicRank.Cache.exclusionLaid_le
+#print axioms DyadicRank.Cache.exclusion_laid
 
 #check DyadicRank.Radix.generate_eq
 #print axioms DyadicRank.Radix.consume_eq
@@ -743,7 +782,7 @@ open Lean
           used := used.insert ax
         checked := checked + 1
       IO.println s!"{m} {data.constNames.size}"
-  unless modules == 122 && checked > 0 do
+  unless modules == 124 && checked > 0 do
     throwError "Unexpected scope: {modules} modules with {checked} declarations"
   IO.println s!"MODULES={modules} DECLARATIONS={checked} THEOREMS={theorems}"
   IO.println s!"AXIOMS={used.size} NONSTANDARD=0"
