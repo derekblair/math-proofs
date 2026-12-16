@@ -34,7 +34,8 @@ host. We factor its two directed sibling blocks separately and pair two
 matrices of moments. We prove an exact contraction identity, bound its
 dimensions by the sibling ranks of the original adjacency matrix, and
 remove collisions in $K_{2,p}$ by a signed recurrence. A separate support
-inversion checks simple cycles. We also give an exact signed modular
+inversion checks simple cycles, and a corrected sixth trace counts
+six-cycles exactly. We also give an exact signed modular
 reference construction for totals and all role profiles, and separate
 the cost of that construction from the proposed fast bounds.
 \end{abstract}
@@ -281,7 +282,8 @@ $4,6,7,8$ are $1680,20160,40320,40320$, respectively. Each undirected
 edge cycle has $k$ starts and two orientations. Dividing by $2k$
 gives $210,1680,2880,2520$. Section 10 proves the orbit division for
 a separate raw-list specification. Fast methods based on role
-partitions still require quotient-specific identities.
+partitions require quotient-specific identities. Section 21 proves
+them for six-cycles.
 
 \page{What the schedule would cost}
 
@@ -1006,4 +1008,72 @@ tree layout, its memory traffic and the loop control are not charged.
 The thresholds $s$ and $L$, the transfer of the table into the tree and
 the elimination producing the determinants keep the status of
 Sections 18 and 19.
+
+\page{Correcting the sixth trace}
+
+\head{The formula.} Let $A$ be the adjacency matrix of a simple graph,
+given by symmetric neighbor lists without loops, and let $d_v$ count
+the distinct neighbors of $v$. Theorem \code{Six.corrected} proves
+that the number of six-cycles, counted as the orbits of Section 10, is
+one twelfth of
+\begin{align*}
+ &\tr A^6-6\sum_v d_v(A^4)_{vv}-3\sum_v(A^3)_{vv}^2
+   +9\sum_{u,v}A_{uv}(A^2)_{uv}^2+6\tr A^4\\
+ &\quad-4\tr A^3+4\sum_v d_v^3+3\sum_{u,v}d_uA_{uv}d_v
+   -12\sum_v d_v^2+4\sum_v d_v .
+\end{align*}
+
+\head{Kernels.} The kernel of a closed walk $x\colon\mathbb Z/6\to V$
+partitions the positions by equal values. Without loops, neighboring
+positions lie in different blocks. Exactly 41 of the 203 partitions
+of six positions have this property, and rotations and reflections
+group them into 12 orbits. For a representative $\sigma$ of an orbit
+$O$ put $\kappa_O=|O|\prod_B(-1)^{|B|-1}(|B|-1)!$, the M\"obius weight
+of $\sigma$ times the orbit size. Write $\sigma\le\ker y$ when $y$ is
+constant on every block of $\sigma$. Theorem \code{Six.pattern\_eq}
+proves that every walk without equal neighbors satisfies
+\[
+ \sum_g\sum_O\kappa_O\,[\sigma_O\le\ker(x\circ g)]
+   =12\,[x\text{ is injective}],
+\]
+with $g$ running over the 12 rotations and reflections. Replacing each
+value by the first position carrying it changes no test and leaves a
+value at most $i$ at position $i$. A kernel computation checks all 720
+such labelings.
+
+\head{Restricted walk sums.} Give a walk the weight
+$\prod_iA_{x_ix_{i+1}}$, which a symmetric matrix keeps under every $g$.
+Summing the identity over all walks gives twelve times the labeled
+six-cycle count on one side and twelve times $\sum_O\kappa_Oh_O$ on the
+other (\code{Six.labeled\_eq}). Here $h_O$ is the total weight of the
+walks constant on the blocks of $\sigma_O$. Eliminating the repeated
+positions and using $A_{vu}=A_{uv}$ and $A_{uv}^2=A_{uv}$ closes each
+$h_O$. The shape merges the equal positions.
+\begin{center}
+\small\renewcommand{\arraystretch}{1}
+\begin{tabular}{llrl}
+Shape & Equal positions & $\kappa_O$ & $h_O$\\
+\hline
+hexagon & none & $1$ & $\tr A^6$\\
+square with a leaf & $0{=}2$ & $-6$ & $\sum_v d_v(A^4)_{vv}$\\
+two triangles at a vertex & $0{=}3$ & $-3$ & $\sum_v(A^3)_{vv}^2$\\
+square & $0{=}2$, $1{=}3$ & $6$ & $\tr A^4$\\
+four-vertex path & $0{=}2$, $3{=}5$ & $3$ & $\sum_{u,v}d_uA_{uv}d_v$\\
+diamond & $0{=}2$, $1{=}4$ & $6$ & $\sum_{u,v}A_{uv}(A^2)_{uv}^2$\\
+diamond & $0{=}3$, $1{=}4$ & $3$ & $\sum_{u,v}A_{uv}(A^2)_{uv}^2$\\
+triangle & $0{=}3$, $1{=}4$, $2{=}5$ & $-1$ & $\tr A^3$\\
+triangle & $0{=}2$, $1{=}4$, $3{=}5$ & $-3$ & $\tr A^3$\\
+three-leaf star & $0{=}2{=}4$ & $4$ & $\sum_v d_v^3$\\
+three-vertex path & $0{=}2{=}4$, $1{=}3$ & $-12$ & $\sum_v d_v^2$\\
+edge & $0{=}2{=}4$, $1{=}3{=}5$ & $4$ & $\sum_v d_v$
+\end{tabular}
+\end{center}
+Ten shapes occur, and the diamond and the triangle collect $9$ and
+$-4$. Each row is a theorem named by its equations, such as
+\code{Six.hom\_0214} for the first diamond row. Dividing the labeled
+count by $2\cdot6$ as in Section 10 gives the formula.
+
+\head{What remains.} Evaluating these terms in the stored hierarchy,
+including the scaled products and the edge overlaps $(A^2)_{uv}$, and
+their bit costs remain open, as do seven- and eight-cycles.
 \end{document}
