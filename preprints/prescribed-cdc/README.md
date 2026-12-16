@@ -11,5 +11,5 @@ Suppose deleting the edges of five vertex-disjoint circuits from a cyclically fo
 The source uses Latin Modern. For this edition the two builds used Tectonic 0.17.0 with cached resources, from separate empty output directories containing only the source.
 
 ```sh
-SOURCE_DATE_EPOCH=1797292800 tectonic --only-cached --untrusted paper.tex
+SOURCE_DATE_EPOCH=1797379200 tectonic --only-cached --untrusted paper.tex
 ```
