@@ -36,7 +36,7 @@ The latest revision starts from `7106df5fa387529847e9fc08f41cb52f65e4bd2f`. Merg
 
 Commit `461aa3e3ae9236ceb91ad0e6dc9c343ecba54be6` added the exact check `label_classes.py`, its witness file and their documentation. It changed neither the Lean family nor the paper.
 
-The present revision starts at `461aa3e3ae9236ceb91ad0e6dc9c343ecba54be6`. Master `b7622164213055638ac43ca57889c26d41ce7f3c` is still the merge base, so no merge was needed. It adds the exact check `silent_classes.py`, its certificate file and their documentation. The Lean family tree `ae544422cc0211d8431f8e95bbbed1af1defc748`, the paper, the renderer and the proof map are unchanged, so the complete run below still applies. No open proposition changed.
+The present revision starts at `461aa3e3ae9236ceb91ad0e6dc9c343ecba54be6`, whose merge base with master was still `b7622164213055638ac43ca57889c26d41ce7f3c`. Commit `de4dff6aef1cd3ea74bdbc17843aa7c633b8615c` adds the exact check `silent_classes.py`, its certificate file and their documentation. Master then stood at `f981c9505d270ebe0f08ed74f3a2032320ecf2c6` through PR #186. Merge `08cf7d28b876dda7c5a1dc5dad5b271b0cd66fef` included it. Only `CONTENTS.md` and the umbrella `lean/Mathproofs.lean` had changed on both sides, and the merge keeps both manuscript entries and both imports. The Lean family tree `ae544422cc0211d8431f8e95bbbed1af1defc748`, the dependency pins, the paper, the renderer and the proof map are unchanged, so the complete run below still applies. No open proposition changed.
 
 ## Comparing statements
 
