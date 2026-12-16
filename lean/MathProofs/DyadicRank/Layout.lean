@@ -27,7 +27,7 @@ def fold (D : V → ℚ) (C : Finset V → Finset V → ℚ) : ℕ → List V �
     let r := right vs
     fold D C d l + fold D C d r + C l.toFinset r.toFinset + C r.toFinset l.toFinset
 
-def rect (F : V → V → ℚ) (s t : Finset V) := ∑ x ∈ s, ∑ y ∈ t, F x y
+def rect {K : Type} [AddCommMonoid K] (F : V → V → K) (s t : Finset V) := ∑ x ∈ s, ∑ y ∈ t, F x y
 
 private theorem leaf (F : V → V → ℚ) (vs : List V) (h : vs.length ≤ 1) :
     (∑ x ∈ vs.toFinset, F x x) = rect F vs.toFinset vs.toFinset := by

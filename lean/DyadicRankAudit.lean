@@ -37,6 +37,24 @@ example : signedCRT [3,5] (by decide) 7 (fun p => ((-7 : ℤ) : ZMod p)) = -7 :=
   · decide
   · decide
 
+/- The same integer diagonal loses one pivot modulo 2, and none modulo 3. -/
+example : (Pivot.scan [false, true] [false, true] (Matrix.of fun i j =>
+    if i = j then (if i then 1 else 2 : ZMod 2) else 0)).card = 1 := by decide
+
+example : (Pivot.scan [false, true] [false, true] (Matrix.of fun i j =>
+    if i = j then (if i then 1 else 2 : ZMod 3) else 0)).card = 2 := by
+  simp [Pivot.scan, residual, show (2 : ZMod 3) ≠ 0 by decide]
+
+/- An edge listed twice in each direction, two parallel copies of that
+edge and signed endpoint weights. There are two ordered contributions. -/
+example (o : Order Bool) (R : ℕ) :
+    Hier.exactRun o (fun i => [!i,!i]) R 3 [[],[]] (fun _ => -3) (fun _ => 2) = -12 := by
+  rw [Hier.exactRun_eq]
+  · norm_num [Hier.total, Hier.kernel, Sparse.edge, Fintype.sum_bool]
+  · intro i; norm_num
+  · intro i; norm_num
+  · simp
+
 #check DyadicRank.Net.scalar_eq
 #check DyadicRank.Net.requests_width
 #check DyadicRank.Binary.eval_hist
@@ -113,6 +131,82 @@ example : signedCRT [3,5] (by decide) 7 (fun p => ((-7 : ℤ) : ZMod p)) = -7 :=
 #print axioms DyadicRank.Binary.work_eq
 #print axioms DyadicRank.Binary.eval_hist
 
+#check DyadicRank.Pivot.modularRows_spec
+#check DyadicRank.Sparse.factor
+#check DyadicRank.Sparse.totalPrice
+#check DyadicRank.Hier.build_product
+#check DyadicRank.Sparse.raw_product
+#print axioms DyadicRank.Pivot.selected
+#print axioms DyadicRank.Pivot.witness
+#print axioms DyadicRank.Pivot.reduction_le
+#print axioms DyadicRank.Pivot.detects
+#print axioms DyadicRank.Pivot.modularRows_spec
+#print axioms DyadicRank.Sparse.gram_eq
+#print axioms DyadicRank.Sparse.keep_spec
+#print axioms DyadicRank.Sparse.merge
+#print axioms DyadicRank.Sparse.tree_basis
+#print axioms DyadicRank.Sparse.rounds_le
+#print axioms DyadicRank.Sparse.plan_bound
+#print axioms DyadicRank.Sparse.numerator_bound
+#print axioms DyadicRank.Sparse.table_eq
+#print axioms DyadicRank.Sparse.plan_det
+#print axioms DyadicRank.Sparse.factor
+#print axioms DyadicRank.Sparse.projection_le
+#print axioms DyadicRank.Sparse.factorPrice_le
+#print axioms DyadicRank.Hier.mv_ok
+#print axioms DyadicRank.Hier.update_ok
+#print axioms DyadicRank.Hier.product_ok
+#print axioms DyadicRank.Hier.product_width
+#print axioms DyadicRank.Hier.mulCost_le
+#print axioms DyadicRank.Hier.build_product
+#print axioms DyadicRank.Sparse.strip_ok
+#print axioms DyadicRank.Sparse.build_ok
+#print axioms DyadicRank.Sparse.build_fits
+#print axioms DyadicRank.Sparse.raw_product
+#print axioms DyadicRank.Sparse.arcs_split
+#print axioms DyadicRank.Sparse.cutPrice_le
+#print axioms DyadicRank.Sparse.totalPrice
+
+#check DyadicRank.Hier.raw_path
+#check DyadicRank.Hier.raw_parallel
+#check DyadicRank.Hier.raw_biclique
+#check DyadicRank.Sparse.common_bits
+#check DyadicRank.Hier.signed_schedule
+#print axioms DyadicRank.Hier.accumulate_eq
+#print axioms DyadicRank.Hier.flip_cost
+#print axioms DyadicRank.Hier.product_mixed
+#print axioms DyadicRank.Hier.scale_ok
+#print axioms DyadicRank.Hier.scaleCost_le
+#print axioms DyadicRank.Hier.chain_fits
+#print axioms DyadicRank.Hier.stored_kernel
+#print axioms DyadicRank.Hier.stored_ok
+#print axioms DyadicRank.Hier.chainCost_le
+#print axioms DyadicRank.Hier.raw_path
+#print axioms DyadicRank.Hier.point_eq
+#print axioms DyadicRank.Hier.dimensions
+#print axioms DyadicRank.Hier.pair_eq
+#print axioms DyadicRank.Hier.rectangle_eq
+#print axioms DyadicRank.Hier.count_eq
+#print axioms DyadicRank.Hier.run_eq
+#print axioms DyadicRank.Hier.raw_parallel
+#print axioms DyadicRank.Hier.inject_eq
+#print axioms DyadicRank.Hier.raw_biclique
+#print axioms DyadicRank.Hier.rectCost_le
+#print axioms DyadicRank.Hier.traversal_le
+#print axioms DyadicRank.Hier.work_le
+#print axioms DyadicRank.Sparse.asStrip_ok
+#print axioms DyadicRank.Sparse.over_fits
+#print axioms DyadicRank.Sparse.common_pos
+#print axioms DyadicRank.Sparse.common_bits
+#print axioms DyadicRank.Sparse.build_mod
+#print axioms DyadicRank.Hier.total_parallel
+#print axioms DyadicRank.Hier.total_bound
+#print axioms DyadicRank.Hier.fieldRun_eq
+#print axioms DyadicRank.Hier.exactRun_eq
+#print axioms DyadicRank.Hier.chosen_le
+#print axioms DyadicRank.Hier.price_le
+#print axioms DyadicRank.Hier.signed_schedule
+
 open Lean
 
 #eval show CoreM Unit from do
@@ -134,7 +228,7 @@ open Lean
           used := used.insert ax
         checked := checked + 1
       IO.println s!"{m} {data.constNames.size}"
-  unless modules == 24 && checked > 0 do
+  unless modules == 43 && checked > 0 do
     throwError "Unexpected scope: {modules} modules with {checked} declarations"
   IO.println s!"MODULES={modules} DECLARATIONS={checked} THEOREMS={theorems}"
   IO.println s!"AXIOMS={used.size} NONSTANDARD=0"

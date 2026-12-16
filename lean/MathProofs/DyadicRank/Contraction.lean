@@ -82,15 +82,15 @@ theorem expand (o : Order V) (ms : List (Mat V)) {s t : Finset V} {x y : V}
       simp only [rows, cols, prod_mul_distrib]
 
 section
-variable {I J : Type} [Fintype I] [Fintype J]
+variable {I J R : Type} [CommRing R] [Fintype I] [Fintype J]
 
-def moment (s : Finset V) (z : V → ℚ) (F : V → I → ℚ) (H : V → J → ℚ)
-    (i : I) (j : J) : ℚ := ∑ x ∈ s, z x * F x i * H x j
+def moment (s : Finset V) (z : V → R) (F : V → I → R) (H : V → J → R)
+    (i : I) (j : J) : R := ∑ x ∈ s, z x * F x i * H x j
 
 omit [Fintype V] [DecidableEq V] in
 /-- Two weighted moments, paired entry for entry. -/
-theorem contract (s t : Finset V) (u v : V → ℚ)
-    (F G : V → I → ℚ) (H K : V → J → ℚ) :
+theorem contract (s t : Finset V) (u v : V → R)
+    (F G : V → I → R) (H K : V → J → R) :
     (∑ i, ∑ j, moment s u F H i j * moment t v G K i j) =
     ∑ x ∈ s, ∑ y ∈ t, u x * v y * ((∑ i, F x i * G y i) * ∑ j, H x j * K y j) := by
   unfold moment

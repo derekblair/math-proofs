@@ -369,8 +369,8 @@ $W=\max(1,n)$. The Leibniz expansion bounds $|\det(G)|$ by $d! W^d$.
 An adjugate entry is a determinant after replacing one row by a
 coordinate row, giving the same bound. Its ceiling base-two logarithm
 is at most $d(\lceil\log_2 d\rceil+\lceil\log_2 W\rceil)$ with the
-zero convention of Section 1. These certificates leave the sparse
-selection of a row basis open.
+zero convention of Section 1. Section 11 constructs a row basis
+using support intersections and modular elimination.
 
 \page{Signed reconstruction and modular arithmetic}
 
@@ -497,4 +497,143 @@ $(C,\kappa)=(1,1)$, taking sum and maximum in series, product and
 sum in parallel. At a parallel root it suffices to request the two
 child kernels for Section 3, taking both maxima by
 \code{Net.requests\_width}. The expected bit cost remains open.
+\page{A sparse row plan and its modular certificate}
+
+For a directed sibling rectangle, keep its rows as sets of neighbor
+identifiers restricted to the opposite shore. Columns outside that
+shore are zero. Write $a$ for the row count, $W=\max(1,n)$,
+$B_d=d!\,W^d$ and $L(u)=\lceil\log_2 u\rceil+\lceil\log_2 W\rceil+2$.
+
+\head{Modular maximum.} The pivot operation of Section 7 works over
+every field. Keep the original IDs of the pivot rows. The retained rows
+span, since each residual row differs from its original by a multiple
+of the pivot row. The rank drop bounds their number by the input rank,
+so they are independent. Selecting rows and then columns gives a
+nonsingular square minor of order the rank. Hence reduction of an
+integer matrix modulo a prime cannot increase its rational rank.
+For a $d$-row matrix with entries bounded by $W$, every minor has
+magnitude at most $B_d$. Test the primes of Section 8 with $D=1$ and
+$B=B_d$. A nonzero maximal minor cannot vanish on all of them, by
+signed reconstruction. Keeping the largest set of independent
+modular rows therefore returns a rational row basis, even at rank zero.
+
+\head{Merges and projection.} Bisect the row IDs to depth
+$\lceil\log_2 a\rceil$. At each merge take the union of the retained
+child IDs. At a leaf take its original IDs. For these $d$ candidates
+$U$ form $G=UU^\top$ by support intersections and apply the modular
+maximum to $G$. The selected rows of $U$ have rank at least the rank
+of their Gram rows, which equals $\rk U$ by Section 7. Thus the
+original IDs remain sufficient at every level. With final basis $U$
+of size $b$, the table $T=(BU^\top)\operatorname{adj}(UU^\top)$
+has entries bounded by $bWB_b\le B_{b+1}$. Signed reconstruction and
+\code{Sparse.factor} give $TU=\det(UU^\top)B$ with nonzero determinant.
+
+\head{What is charged.} A merge probes each candidate support $d$
+times and assigns $d^w$ per tested prime. For $d>0$ there are at
+most $dL(a)$ tests, and $d\le2r$. At each row depth the original row
+blocks are disjoint. Projection adds $b$ probes per support element
+and a padded $a$ by $b$ times $b$ by $b$ product per prime, priced as
+in Section 6. Across host cuts each distinct directed incidence is
+consumed at most once. For $m'$ list entries, \code{Sparse.totalPrice}
+bounds this sum by order $m'r(H+1)+n(2r)^w(H+1)^2 L(n+1)$.
+The assigned prices exclude building the supports and the cost of
+prime generation, adjugates, CRT and implementing the field routines.
+
+\page{Multiplying the stored hierarchies}
+
+Represent a square matrix by the two diagonal children and two lists
+of outer products on the sibling rectangles. At depth zero store the
+dense kernel on the remaining interval. Use depth $H$ so that leaves
+contain at most one vertex. Sections 7 and 11 supply the required
+sibling lists by dividing the reconstructed numerator by its common
+denominator and pairing its columns with the original basis rows.
+This construction accepts unsorted lists with repetitions.
+
+\head{Cross blocks.} For a split $L,R$, the product $C=AB$ satisfies
+\[
+  C_{LR}= A_{LL} B_{LR}+A_{LR} B_{RR}.
+\]
+For each term $uv^\top$ of $B_{LR}$ output $(A_{LL}u)v^\top$.
+For each term $xy^\top$ of $A_{LR}$ output $x(B_{RR}^\top y)^\top$.
+Concatenate the lists. The opposite direction exchanges $L$ and $R$.
+Transposing a hierarchy recursively transposes the children, exchanges
+the two lists and swaps the two vectors of each term.
+
+\head{Diagonal blocks.} Recursively form $A_{LL}B_{LL}$ and add the
+correction $A_{LR}B_{RL}$. Apply $A_{LR}$ to each left vector of
+$B_{RL}$ and keep its right vector. Append the resulting terms at
+both orientations of each descendant split, restricting their domains
+to the respective shores. At a leaf add their evaluated entries.
+The other child is symmetric. Induction over splits proves equality
+with the literal product, including the diagonal and all ancestor
+corrections. If both inputs have width at most $r$, a cross block
+starts with at most $2r$ terms. Each higher split adds at most $r$,
+giving the bound $(H+1)r$.
+
+\head{Scalar accounting.} Let $V(d,r)=2+d(4r+1)$. Applying a
+depth-$d$ hierarchy on $s$ vertices costs at most $sV(d,r)$
+additions and multiplications, sharing each projection across its
+destination. In the product the four child applications per pair of
+orientations cost at most $2rsV(d,r)$ in total over their columns.
+The two corrections cost at most $4sr^2+2sr$, including leaf additions.
+Theorem \code{Hier.build\_product} bounds the full charge by
+\[
+ n\bigl[2+H\{2rV(H,r)+4r^2+2r\}\bigr].
+\]
+The ring proof includes prime fields. The theorem
+\code{Sparse.raw\_product} builds both inputs from lists over $\Q$.
+
+\head{Weighted paths.} More generally, left and right widths $a,b$
+give output width at most $a+Hb$. To extend a path, multiply its
+transpose on the right by $\diag(z) A^\top$ and transpose the final
+result back. Scaling the rows takes at most $n(1+Hr)$ products.
+Thus $k$ internal roles give width at most $r+kHr$. No pivot decision
+uses a weight.
+\page{Signed totals from the stored factors}
+
+\head{One exclusion product.} Let $D$ be the product of the absolute
+Gram determinants of the final bases on both directions of all
+sibling cuts. Every factor is positive. A basis of size $b$ contributes
+at most $b(\lceil\log_2 n\rceil+\lceil\log_2\max(1,n)\rceil)$ to
+the ceiling logarithm by Section 7. At a split, each direction
+uses at most its own source count. Over all levels
+\[
+  \lceil\log_2 D\rceil
+  \le Hn(\lceil\log_2 n\rceil+\lceil\log_2\max(1,n)\rceil).
+\]
+For any prime avoiding $D$, reduce the integer table and basis rows
+of Section 11 and divide by their reduced determinant. The integer
+factor identity survives reduction. Therefore the same arrays of
+indices work for the whole graph. Products and weighted paths need
+only addition and multiplication after this step.
+
+\head{Computing the total.} Let $k$ be the total number of internal
+roles and $h=k+2$. Fix $R=r+kHr$. For each directed cut, use the actual
+stored widths in both groups of Section 3. No term need be independent.
+A group of $j$ kernels gives at most $R^j$ coordinates. Use Section 6
+to choose between reconstructing each cross block and forming two
+weighted moments. Count a diagonal entry once at a leaf. For signed
+integer inputs of magnitude at most $M$, extending a path multiplies
+its magnitude bound by $nM$. Including both endpoint sums gives
+$(nM)^h$. By Section 8, at most
+$2+h(\lceil\log_2 n\rceil+\lceil\log_2 M\rceil)$ primes suffice.
+Theorem \code{Hier.exactRun\_eq} recovers the signed total. Over
+$\Q$, \code{Hier.raw\_biclique} uses the same stored traversal
+without equal endpoints in the recurrence of Section 4.
+
+\head{Price per residue for $p\ge2$.} Write $P(H,R)$ for the bracket
+in the product bound of Section 12 at width $R$. Path construction
+adds at most $kn(1+Hr+P(H,R))$. In the moment case, for coordinate counts
+$x,y$, include $(p+1)S(x+y)+2xy$ for features, weighting and pairing.
+This is covered since $x\le R^s\le S$ and $x,y\le R^t$. For reconstruction
+include $(p+3)S^2$ for combining entries. Allow $d^w$ for a tile product
+and another $d^w$ for accumulation. Both orientations and leaves
+together cost at most
+\[
+ n\big[p+3+H\{2(10p+20)R^e+3\}\big].
+\]
+Theorem \code{Hier.signed\_schedule} also charges the plan of Section 11
+per residue. The assigned algebra prices, sharing, data movement,
+bit operations and profile compilation still require implementation
+and analysis before the bit time in Section 6 follows.
 \end{document}

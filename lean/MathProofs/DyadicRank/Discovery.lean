@@ -17,35 +17,28 @@ variable {V : Type}
 def pivotTerm (A : Mat V) (i j : V) : Term V :=
   (fun x => A x j, fun y => A i y / A i j)
 
-def residual (A : Mat V) (i j : V) : Mat V :=
+section
+variable {I J K : Type} [Field K]
+
+def residual (A : Matrix I J K) (i : I) (j : J) : Matrix I J K :=
   Matrix.of fun x y => A x y - A x j * (A i y / A i j)
 
-def discover (cols : List V) : List V → Mat V → List (Term V)
-  | [], _ => []
-  | i :: is, A =>
-    match cols.find? (fun j => decide (A i j ≠ 0)) with
-    | none => discover cols is A
-    | some j => pivotTerm A i j :: discover cols is (residual A i j)
-
-def decode (ts : List (Term V)) (x y : V) : ℚ :=
-  (ts.map fun t => t.1 x * t.2 y).sum
-
-private theorem pivot_zero {A : Mat V} {i j : V} (h : A i j ≠ 0) (y : V) :
+theorem pivot_zero {A : Matrix I J K} {i : I} {j : J} (h : A i j ≠ 0) (y : J) :
     residual A i j i y = 0 := by
   simp [residual, mul_div_cancel₀ _ h]
 
-variable [Fintype V]
+variable [Fintype I] [Fintype J]
 
 /-- The new columns are combinations of the old columns. They all vanish
 at the pivot row, whereas the old pivot column does not. -/
-theorem residual_rank_lt (A : Mat V) {i j : V} (h : A i j ≠ 0) :
+theorem residual_rank_lt (A : Matrix I J K) {i : I} {j : J} (h : A i j ≠ 0) :
     (residual A i j).rank < A.rank := by
   rw [rank_eq_finrank_span_cols, rank_eq_finrank_span_cols]
   apply Submodule.finrank_lt_finrank_of_lt
-  let S := Submodule.span ℚ (Set.range A.col)
+  let S := Submodule.span K (Set.range A.col)
   have hm : ∀ k, A.col k ∈ S := fun k => Submodule.subset_span ⟨k, rfl⟩
-  have hv : Submodule.span ℚ (Set.range (residual A i j).col) ≤
-      LinearMap.ker (LinearMap.proj i : (V → ℚ) →ₗ[ℚ] ℚ) := by
+  have hv : Submodule.span K (Set.range (residual A i j).col) ≤
+      LinearMap.ker (LinearMap.proj i : (I → K) →ₗ[K] K) := by
     apply Submodule.span_le.mpr
     rintro _ ⟨k, rfl⟩
     exact LinearMap.mem_ker.mpr (pivot_zero h k)
@@ -58,6 +51,20 @@ theorem residual_rank_lt (A : Mat V) {i j : V} (h : A i j ≠ 0) :
     rw [mul_comm]
   rw [he]
   exact S.sub_mem (hm k) (S.smul_mem _ (hm j))
+
+end
+
+def discover (cols : List V) : List V → Mat V → List (Term V)
+  | [], _ => []
+  | i :: is, A =>
+    match cols.find? (fun j => decide (A i j ≠ 0)) with
+    | none => discover cols is A
+    | some j => pivotTerm A i j :: discover cols is (residual A i j)
+
+def decode (ts : List (Term V)) (x y : V) : ℚ :=
+  (ts.map fun t => t.1 x * t.2 y).sum
+
+variable [Fintype V]
 
 private theorem residual_rank (A : Mat V) {i j : V} (h : A i j ≠ 0) :
     (residual A i j).rank + 1 = A.rank := by
