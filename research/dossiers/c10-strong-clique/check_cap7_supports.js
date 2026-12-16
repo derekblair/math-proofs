@@ -215,7 +215,7 @@ function upper(a,threshold){
   }
  }
  masks(open,0);
- 
+
  const packedMasks=new Map();
  for(const p of types)packedMasks.set(p.s,Math.max(p.w,packedMasks.get(p.s)??0));
  let capMasks=[...packedMasks.entries()];

@@ -43,7 +43,7 @@ used only to prune. This excludes 19 selected edges in every
 charted support. It proves an upper bound, not uniqueness.
 
 Run `bash replay-low.sh` for the exact replay; see `exact-low-replay.log`.
-The degree-four upper proof is not yet in Lean. No priority claim.
+The [Lean proof](../../../lean/MathProofs/C10StrongClique.lean) now proves the degree-four upper bound by a different counting argument. No priority claim.
 
 ## Degree-five optimum: 22
 

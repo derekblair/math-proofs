@@ -1,22 +1,26 @@
-# C10-free strong cliques: exact profile at every degree cap
+# C10-free strong cliques and the proposed exact profile
 
-For degree cap Δ ≥ 9, the largest strong clique in a finite simple
-graph with no ordinary 10-cycle has size 9Δ − 36. This draft supplies a
-paper reduction and an exact replay, **not an end-to-end Lean proof**.
-It concerns the large-degree range of the C10 case of
+**Formal verification is partial.** The [paper](../../../preprints/c10-strong-clique/paper.pdf)
+and [Lean proof map](../../../lean/docs/c10-strong-clique.md) give unconditional
+exact values for caps 0 through 4 and every cap at least 11. All lower bounds
+are proved in Lean. For caps 5 through 10 the upper bounds in this dossier
+still rely on paper arguments and external computations. See
+[VERIFY-183](../../../VERIFY-183.md) for the remaining obligations.
+
+The dossier concerns the C10 case of
 [Cames van Batenburg–Kang–Pirot Conjecture 7](https://arxiv.org/html/1903.06087#S1).
-It resolves the full range Δ≥9 here, and does not address the corresponding cases for longer cycles. At cap 8 the original formula is false, by the separate
-[Lean-verified one-chord family](https://github.com/derekblair/math-proofs/blob/d07694461fc06a40e417fdf09cc62a88ad5baa9c/research/dossiers/even-cycle-strong-clique/OneChordCounterexample.lean).
-The exact profile is:
+It proposes the value 9Δ − 36 for Δ ≥ 9. At cap 8 the original formula
+is false by the [one-chord family](../even-cycle-strong-clique/OneChordCounterexample.lean).
+The proposed maxima in finite simple graphs with no ordinary ten-cycle are
 
 | Maximum degree at most Δ | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | Δ≥9 |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | Maximum strong-clique size | 0 | 1 | 5 | 10 | 18 | 22 | 28 | 34 | 39 | 9Δ−36 |
 
 See [caps zero through six](LOW-DEGREES.md), [cap seven](DEGREE7.md),
-and [cap eight](DEGREE8.md). The cap-eight construction and the
-general Δ≥9 construction are verified in Lean; the profile's upper
-proofs are not yet verified end to end in Lean. No priority claim.
+and [cap eight](DEGREE8.md). The computations and replay instructions
+below describe the original research checks. The formal proof uses
+separate certificates checked by the Lean kernel. No priority claim.
 
 Let G be the ambient graph and H the subgraph of selected edges. Every
 pair of edges in H shares a vertex or has an ambient edge joining their
@@ -54,8 +58,8 @@ endpoints. Take a maximum matching of k edges in H.
    probability 10/78, by symmetry. The probability of using any
    missing edge is at most 50/78<1, so the component would contain
    a 10-cycle. This is impossible since H is a subgraph of G. Thus
-   |H| ≤ 6Δ ≤ 9Δ−36 for all Δ≥12. This step uses the classical
-   Tutte–Berge formula; it is not checked in Lean here. An additional
+   |H| ≤ 6Δ ≤ 9Δ−36 for all Δ≥12. The Lean proof obtains a sufficient
+   decomposition directly from Tutte’s theorem. An additional
    [degree-eleven paper argument](DEGREE11-SMALL-MATCHING.md) gives
    63 edges at Δ=11 using the same formula and the strong-adjacency
    condition on a six-vertex cover. At Δ=10 the

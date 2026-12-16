@@ -151,3 +151,6 @@ import MathProofs.TropicalTSP
 
 -- Majority-order balance, exchange bounds and nonadjacent maximizers (PR #184).
 import MathProofs.MajorityChord
+
+-- Strong cliques in C₁₀-free graphs and the remaining finite cases (PR #183).
+import MathProofs.C10StrongClique

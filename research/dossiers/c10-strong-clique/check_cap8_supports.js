@@ -225,7 +225,7 @@ function upperReplay(a,threshold){
   }
  }
  masks(open,0);
- 
+
  const packedMasks=new Map();
  for(const p of types)packedMasks.set(p.s,Math.max(p.w,packedMasks.get(p.s)??0));
  let capMasks=[...packedMasks.entries()];
@@ -375,7 +375,7 @@ function quickUpper(a,threshold){
   }
  }
  masks(open,0);
- 
+
  const lanes=matched.reduce((x,[i,j])=>x+Math.max(usable[i]?room[i]:0,
    usable[j]?room[j]:0,usable[i]&(1<<j)?2:0),0);
  if(oldBest+lanes<=threshold)return false;

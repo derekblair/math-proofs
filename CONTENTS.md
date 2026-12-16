@@ -563,6 +563,8 @@ Thirteen modules across [`lean/Mathproofs/Topology/`](lean/Mathproofs/Topology/)
 
 - [Balance and adjacent pairs in a strict majority order](preprints/majority-chord/) ([PDF](preprints/majority-chord/paper.pdf), [source](preprints/majority-chord/paper.tex), [Lean proof map](lean/docs/majority-chord.md), [verification](VERIFY-184.md), PR #184). **[PROVED]** A swap inequality localizes balance in uniform linear extensions. With a strict total majority order and at least two labels, width at most two guarantees an adjacent maximizer. [Lean](lean/MathProofs/MajorityChord.lean) certifies a nine-label example with global maximum $282/566$ and adjacent maximum $280/566$, and a width-three example with maxima $172/347$ and $171/347$.
 
+- [Strong cliques in $C_{10}$-free graphs](preprints/c10-strong-clique/) ([PDF](preprints/c10-strong-clique/paper.pdf), [source](preprints/c10-strong-clique/paper.md), [Lean proof map](lean/docs/c10-strong-clique.md), [verification](VERIFY-183.md), PR #183). **[PARTIAL]** For maximum degree at most $d$, the exact values through $d=4$ are $0,1,5,10,18$ and the maximum is $9d-36$ for every $d\ge 11$. Lean proves attainment at every cap and reduces the upper bounds at caps 5 through 10 to [bounded obstructions](lean/MathProofs/C10StrongClique.lean).
+
 ## Versions and citations
 
 Corrections and revisions are recorded as new versions, with previously released versions remaining accessible in git history — see [`history.md`](history.md). To cite an individual manuscript, use the BibTeX block in its `preprints/<slug>/README.md`.

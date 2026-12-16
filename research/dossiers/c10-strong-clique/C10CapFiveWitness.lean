@@ -76,10 +76,10 @@ theorem c10_free : ¬ ∃ x : Fin 11, ∃ p : G.Walk x x, p.IsCycle ∧ p.length
     have ap : i-1+1 = i := by abel
     have pn : f (i+1) ≠ 1 := by
       intro h
-      exact alt i (by change col (f i) = col (f (i+1)); simpa only [hi,h] using ten_one_col)
+      exact alt i (by simpa only [hi,h] using ten_one_col)
     have pp : f (i-1) ≠ 1 := by
       intro h
-      exact alt (i-1) (by change col (f (i-1)) = col (f (i-1+1)); simpa only [ap,hi,h] using ten_one_col.symm)
+      exact alt (i-1) (by simpa only [ap,hi,h] using ten_one_col.symm)
     have n9 := (ten_neighbors _ hn).resolve_left pn
     have p9 := (ten_neighbors _ hp).resolve_left pp
     exact diff i (inj (n9.trans p9.symm))
