@@ -1,6 +1,6 @@
 # PR #179 · Erdős #151 at H = 13
 
-**PARTIAL.** Lean proves the K₄-free transversal bound for n ≥ 65 under the target hypotheses. Orders 63 and 64 remain open. The remaining frozen tests concern 34 vertices and 118–132 edges **without a spanning copy of the 129-edge base**. Lean excludes the entire base family in that range. The 134-edge test is closed, and 133 edges reduce to a small saturated test. The independent route via R(3,10) ≤ 41 still has gaps.
+**PARTIAL.** Lean proves the K₄-free transversal bound for n ≥ 65 under the target hypotheses. Orders 63 and 64 remain open. The remaining frozen tests concern 34 vertices and 118–132 edges **without a spanning copy of the 129-edge base**. Lean excludes the entire base family in that range. The short saturated case has four possible patterns of labels. New bounds remove further cases at 132 edges. The 134-edge test is closed, and 133 edges reduce to a small saturated test. The independent route via R(3,10) ≤ 41 still has gaps.
 
 [Paper](preprints/erdos151-h13/paper.pdf) · [Manuscript](preprints/erdos151-h13/paper.md) · [Proof map](lean/docs/erdos151-h13.md) · [Independent finite checks](preprints/erdos151-h13/checks/README.md)
 
@@ -23,6 +23,8 @@ The degree and recoloring proofs start at `dfb5886a143d01dcee6715de6956860ca826b
 The frozen-layer counts start at `df955b4b3a78af504e75773fde0aecfd4240ea23`. Commit `34738636d4822f911185847e2f30d51d1a9b81d7` contains the audited Lean family tree `0665e614d29616cc503d8add383307f7ccaa5f51`. Master `c5a43f5eb8d5938b1d2893577501b0b5cf8fdb25` was already an ancestor.
 
 The complete fixed-base coverage starts at `94da681580f9b38a649eea9bf08ac0e7d3dccf8c`. Merge `6616418c1e125e3da16b572e3b3d50e37cfcbc27` incorporated master `066c1491d3c659b209224eda7c928ea11a091087` through PR #172, preserving both manuscript entries and the import union. Commit `e3cefdfaaf2e99f48e8b6f22cf8d332fead09e1b` contains the audited Lean tree `c782623764e3424d5e5f126edebd4e1cc1b46c6d`. All changes after that merge are in the mirrored family, documentation, verification report and preprint.
+
+The label classification starts at `3a922a64dabb820d1f1b1a5d4b8331993ab0734d`. Merge `ef7930468460146bae500860808d62401abab393` incorporated master `d6621b1b7d4b7cec9604f5d27c483cf2ab87bdef` through PR #140, retaining the import and manuscript unions. Commit `6e53e51731e9f6e210546eb7256fe0c997da70fb` contains the audited Lean tree `6eff6e5585ea2497988116a53398cb0d60a92411`. During replay master advanced to `b587f10d13a2a6b209d7b8a7d5fab533466c6459` through PR #184. Merge `737d72ad91202f08f2281f9c69cbbae4f120a464` retained both manuscript entries and both imports. The family tree after this merge matches the one replayed. The research dossier, dependency pins and completed base checks are unchanged.
 
 ## Comparing statements
 
@@ -62,18 +64,61 @@ Start from a degree of at most six. Take enough spokes from a maximal triangle-f
 
 The 14 original certificates on 34 vertices still apply with repeated-vertex demands disabled. They exclude graphs with a spanning copy of the 129-edge base through 130 edges. The coverage proof below extends this through 132. [RamseyOutside](lean/MathProofs/Erdos151/RamseyOutside.lean) proves `reject_base132` without any row-length or census hypothesis. The edge bound is on the degree sum, so 264 here means 132 edges.
 
-The sufficient input to `bound_from_outside` is `OutsideTests34`. These are its **four open fields**. For each row take a simple triangle-free graph Q on 34 vertices with independence number at most eight and **no spanning copy of the base in any numbering**. Reject every eligible labeling by subsets of six marks.
+[RamseyInventory](lean/MathProofs/Erdos151/RamseyInventory.lean) proves the following refinement.
 
-| Field | Edges of Q | Remaining tests |
+```lean
+Erdos151.bound_from_inventory {V : Type u} [Fintype V] (G : SimpleGraph V)
+    (hk : G.CliqueFree 4) (n : 63 ≤ Fintype.card V) (h : Erdos151.H13 V)
+    (t : Erdos151.InventoryTests34) :
+    ∃ T : Finset V, T.card ≤ Fintype.card V - 13 ∧ Erdos151.Transversal G T
+```
+
+**Four inputs remain open.** In each case Q is a simple triangle-free graph on 34 vertices with independence number at most eight and **no spanning copy of the base in any numbering**. The goal is to reject every assignment of subsets of six marks passing the indicated filters.
+
+| Field | Edges of Q | Input still needed |
 | --- | ---: | --- |
-| `short` | 118–130 | `ShortTest34` on residuals satisfying `ColorableNeeds 6`, with `ShortRows` and full saturation. Its lower parameter 117 is superseded by the explicit 118-edge floor. |
-| `sparse` | 118–130 | `Outside34 118 130` with `LongRows` and the root frozen. |
-| `first` | 131 | `Outside34 131 131` with the same label conditions. |
-| `second` | 132 | `Outside34 132 132` with the same label conditions. |
+| `short` | 118–130 | `FourTest34` on residuals satisfying `ColorableNeeds 6`. Use the four patterns below, full saturation and degree sum at least 38 on the short row. The explicit lower bound of 118 supersedes 117 in the Boolean test. |
+| `sparse` | 118–130 | `InventoryTest34 118 130` with long rows and the root frozen. |
+| `first` | 131 | `InventoryTest34 131 131` with the same conditions. |
+| `second` | 132 | `InventoryTest34 132 132` with the same conditions. |
 
-[RamseyShort](lean/MathProofs/Erdos151/RamseyShort.lean) proves that a saturated assignment with a short row has one row of length five. The other five have length seven or eight. There are 44 or 45 mark incidences, 23 or 24 singletons and three or four private vertices per mark. The sum of excesses of label sizes above two equals the number of incidences plus the singleton count minus 68, at most one. The saturated assignments with all rows long pass to the sparse frozen test. Thus the first two fields together supply `SmallSaturated34`. The last three supply the three `LongTest` obligations of [RamseyLong](lean/MathProofs/Erdos151/RamseyLong.lean).
+The implications `FourTest34.short` and `InventoryTest34.outside` recover the earlier `ShortTest34` and three `Outside34` obligations. The two small fields then give `SmallSaturated34`. The last three supply the three `LongTest` obligations of [RamseyLong](lean/MathProofs/Erdos151/RamseyLong.lean). This route uses no 32- or 33-vertex tests.
 
-A long row means that its mark occurs at least six times. `LongRows` allows empty labels and imposes the private-group, empty-label and degree-sum bounds of pages 16–17. At 132 edges there must be two to six empty labels and at least twenty singletons. These tests require no 32- or 33-vertex cases.
+#### Short rows
+
+[RamseyShort](lean/MathProofs/Erdos151/RamseyShort.lean) gives one row of length five and five others of length seven or eight. With s incidences and p singletons, s is 44 or 45, p is 23 or 24 and the excess over two marks per nonsingleton sums to s + p − 68. Every label is nonempty.
+
+[RamseyShortDual](lean/MathProofs/Erdos151/RamseyShortDual.lean) counts the 29 vertices outside the short row. At most four can have the same sole neighbor there. Thus its five vertices have degree sum at least 38 in Q and carry at most seven marks in total. A triple would force equality and produce an independent eight seeing at most four marks. [RamseyNames](lean/MathProofs/Erdos151/RamseyNames.lean) rules out repeated nonsingletons. A repeated pair would force both corresponding singleton groups to have size at most three.
+
+[RamseyOmissions](lean/MathProofs/Erdos151/RamseyOmissions.lean) and [RamseyFour](lean/MathProofs/Erdos151/RamseyFour.lean) give the following **necessary inventories**, up to renaming. Fix the short mark w and start with every pair on the five other marks. Use four singletons for each mark except the indicated mark with three. The letters a and b are distinct long marks. T is a three-element set of long marks containing a.
+
+| Constructor | Pairs containing w | Omitted long pairs | Triple | Three singletons |
+| --- | --- | --- | --- | --- |
+| `missing` | wa | ab | none | none |
+| `fork` | wa, wb | ab | none | w |
+| `complete` | wa | none | none | a |
+| `triple` | wa | both pairs through a in T | T | none |
+
+The [independent check](preprints/erdos151-h13/checks/short_rows.py) compared the labeled table with a direct enumeration of possible private counts, triples and pair sets. For each w it found exactly 20, 10, 5 and 30 inventories respectively. These counts precede the assignment to vertices and the test on Q. Lean proves the classification without using the script. Neither calculation proves that any inventory can be realized.
+
+#### Long rows
+
+Use `LongInventory L m`, where m is twice the number of edges of Q and t counts empty labels. All six row lengths are at least six. In addition to `LongRows`, the new conditions are as follows.
+
+* Restoring the root and marks gives m + 2s ≥ 312 from the 162-edge bound on 41 vertices. The label counts give s + 2t + p ≥ 68 and p ≤ 24.
+* For t ≥ 6, [RamseyBlanks](lean/MathProofs/Erdos151/RamseyBlanks.lean) gives p + t ≤ 28. It combines the incidence bound at each group of four with the edge bound on a group of three together with the empty vertices.
+* For t = 5 and p = 24, every degree available at the empty vertices is spent on internal edges or edges to private groups. A double would force a triangle-free graph on 13 vertices with independence number at most four. The five empty vertices there would have degree sum 16 instead of at least 20. Thus no double occurs and m ≤ 262.
+* For m ≥ 264 and t = 4, at least 37 incidences are necessary. Otherwise all six rows have length six and every group has size four. The strengthened argument on page 18 excludes this case even at 132 edges. The neighbors of each double inside the empty set are independent, so removing them subtracts twice their degree sum from the internal degree sum. `Frozen.Profile.loss_bound` counts separately the edges at nonisolated empty vertices.
+
+At 132 edges, 2 ≤ t ≤ 6, p ≥ 26 − t and s ≤ 42 − t still hold. Together with s ≥ 36, p ≤ 24 and s + 2t + p ≥ 68, these give 22 triples of counts before the three new exclusions. Exactly 17 remain after applying them. These are scalar bounds only. No graph realization is asserted.
+
+| t | Remaining (p, s) |
+| ---: | --- |
+| 2 | (24, 40) |
+| 3 | (23, 39), (24, 38), (24, 39) |
+| 4 | (22, 38), (23, 37), (23, 38), (24, 37), (24, 38) |
+| 5 | (21, 37), (22, 36), (22, 37), (23, 36), (23, 37) |
+| 6 | (20, 36), (21, 36), (22, 36) |
 
 There is a single sufficient alternative, also **open**. The theorem `bound_from_critical` takes `CriticalCover132`.
 
@@ -93,7 +138,7 @@ The other reductions are as follows.
 
 [RamseyAdditions](lean/MathProofs/Erdos151/RamseyAdditions.lean) supplies seven representatives at 131 edges and four at 132. [RamseyPartialBasis](lean/MathProofs/Erdos151/RamseyPartialBasis.lean) supplies four at 131 and eight at 132. These 23 proofs name six or five mutually conflicting pairs before searching. The [earlier replay](preprints/erdos151-h13/checks/frozen_extensions.py) covers only those 23.
 
-The 30 new proofs use [RamseyCapacity](lean/MathProofs/Erdos151/RamseyCapacity.lean) and [RamseyBranch](lean/MathProofs/Erdos151/RamseyBranch.lean). A row stores required and excluded vertices. The two shared masks bound how many additional marks a vertex can still receive. Placing an already required mark never consumes capacity a second time. Each demand tries every viable name. One unused name suffices by a swap fixing the others, provided all the unused rows have empty positive and negative masks. A split checks both outcomes of one incidence. A terminal contradiction comes from either an independent eight-set missing two marks or a closed neighborhood missing one mark. Both are forbidden even at a frozen root.
+The 30 further proofs use [RamseyCapacity](lean/MathProofs/Erdos151/RamseyCapacity.lean) and [RamseyBranch](lean/MathProofs/Erdos151/RamseyBranch.lean). A row stores required and excluded vertices. The two shared masks bound how many additional marks a vertex can still receive. Placing an already required mark never consumes capacity a second time. Each demand tries every viable name. One unused name suffices by a swap fixing the others, provided all the unused rows have empty positive and negative masks. A split checks both outcomes of one incidence. A terminal contradiction comes from either an independent eight-set missing two marks or a closed neighborhood missing one mark. Both are forbidden even at a frozen root.
 
 [RamseyTwoExtra](lean/MathProofs/Erdos151/RamseyTwoExtra.lean) handles four more representatives at 131 edges. At 132 edges, [RamseyThreeExtra](lean/MathProofs/Erdos151/RamseyThreeExtra.lean), [RamseyHeavy](lean/MathProofs/Erdos151/RamseyHeavy.lean) and [RamseyDeep](lean/MathProofs/Erdos151/RamseyDeep.lean) handle 22, two and one. For the last representative add (11,16), (2,18) and (4,23), numbered from zero. [RamseyLast](lean/MathProofs/Erdos151/RamseyLast.lean) combines the 15 partitions of its four initial demands into unnamed classes. The [decoder](lean/MathProofs/Erdos151/RamseyPackets.lean) reads the [first](lean/MathProofs/Erdos151/RamseyPacketFirst.lean), [second](lean/MathProofs/Erdos151/RamseyPacketNext.lean) and [final](lean/MathProofs/Erdos151/RamseyPacketFinal.lean) sets of postfix data. The decoded trees all pass the same kernel-checked predicate.
 
@@ -104,7 +149,7 @@ The 30 new proofs use [RamseyCapacity](lean/MathProofs/Erdos151/RamseyCapacity.l
 | 131 | 78 | 12 | 66 | 11 | 4 | 0 |
 | 132 | 286 | 120 | 166 | 12 | 26 | 0 |
 
-The [new independent replay](preprints/erdos151-h13/checks/base_coverage.py) uses ordinary sets. It checked 175 common-mark demands, 52,400 binary splits, 42,370 eight-set leaves and 10,127 closed-neighborhood leaves. It verified all six permutations and compared the images of all 53 lists with a fresh enumeration of eligible additions. I also replayed the original 23 proofs and checked all 53 representatives by a separate isomorphism search. Refining by neighbor colors, branching on tied vertices and checking every adjacency gave exactly one match per eligible sublist. The 30 further representatives account for 12 sublists at 131 edges and 100 at 132. These counts refer to the fixed numbering of the base. The formal coverage result holds in every numbering. Neither computation classifies graphs without the base.
+The [independent base replay](preprints/erdos151-h13/checks/base_coverage.py) uses ordinary sets. It checked 175 common-mark demands, 52,400 binary splits, 42,370 eight-set leaves and 10,127 closed-neighborhood leaves. It verified all six permutations and compared the images of all 53 lists with a fresh enumeration of eligible additions. I also replayed the original 23 proofs and checked all 53 representatives by a separate isomorphism search. Refining by neighbor colors, branching on tied vertices and checking every adjacency gave exactly one match per eligible sublist. The 30 further representatives account for 12 sublists at 131 edges and 100 at 132. These counts refer to the fixed numbering of the base. The formal coverage result holds in every numbering. Neither computation classifies graphs without the base.
 
 ### Alternative via the Ramsey number
 
@@ -231,11 +276,11 @@ The toolchain on nibbles was the repository pin Lean 4.35.0 (`eb6cafb7290e8bd5f2
 
 The incoming `Residual48.lean` used the deprecated `Symmetric` name and an unavailable `Irreflexive` name. The only change to a Lean file in the dossier spells out the same predicates under binders and updates the corresponding checksum. All 53 checksum entries (41 distinct paths) across the seven manifests of the corrected band, H13 remaining, order-63 complete and order-64 complete directories matched after that change.
 
-From 23:11:16 to 23:12:30 UTC on 15 December 2026, all 30 dossier files compiled in fresh output directories with warnings treated as errors. Each passed a separate kernel replay with `leanchecker` and a transitive axiom audit. The 30 input checksums matched before and after replay. The 202 named queries cover 134 theorems and 68 definitions. The transitive audit counted 482 declaration occurrences, including generated names, with zero nonstandard axioms. These are per-file totals across separate builds. Duplicate copies of Boundary and Amortization are included. There are 28 distinct file contents. The supporting files for smaller orders are included in this build audit only.
+From 00:10:49 to 00:12:04 UTC on 2026-12-16, all 30 dossier files compiled in fresh output directories with warnings treated as errors. Each passed a separate kernel replay with `leanchecker` and a transitive axiom audit. The 30 input checksums matched before and after replay. The 202 named queries cover 134 theorems and 68 definitions. The transitive audit counted 482 declaration occurrences, including generated names, with zero nonstandard axioms. These are per-file totals across separate builds. Duplicate copies of Boundary and Amortization are included. There are 28 distinct file contents. The supporting files for smaller orders are included in this build audit only.
 
-Of the 202 named dossier declarations, 39 use no axioms, nine use only `propext`, 72 use `propext` and `Quot.sound`, and 82 use those two plus `Classical.choice`. Across the 482 occurrences, the corresponding counts are 176, 20, 154 and 132. A new scan of all 30 dossier files and 54 library files found no occurrences of `sorry`, `admit`, `native_decide` or an `axiom` declaration.
+Of the 202 named dossier declarations, 39 use no axioms, nine use only `propext`, 72 use `propext` and `Quot.sound`, and 82 use those two plus `Classical.choice`. Across the 482 occurrences, the corresponding counts are 176, 20, 154 and 132. A new scan of all 30 dossier files and 76 library files found no occurrences of `sorry`, `admit`, `native_decide` or an `axiom` declaration.
 
-The fresh library build and kernel replay ran from 22:54:46 to 23:11:00 UTC on 2026-12-15. Free space stayed above 470 GB. Lean compiled all 70 family modules with warnings treated as errors. I inspected the theorem parameters, printed axiom dependencies for every named declaration, ran `Lean.collectAxioms` over the complete module tables and replayed each module separately with `leanchecker`. The input checksums before compilation and after replay matched. This covers the PR family and its dependencies. Unrelated modules in the umbrella are outside the audit.
+The fresh library build and kernel replay ran from 2026-12-15 23:54:14 to 2026-12-16 00:10:33 UTC. Free space stayed above 453 GB. Lean compiled all 76 family modules with warnings treated as errors. I inspected the theorem parameters, printed axiom dependencies for every named declaration, ran `Lean.collectAxioms` over the complete module tables and replayed each module separately with `leanchecker`. The input checksums before compilation and after replay matched. This covers the PR family and its dependencies. Unrelated modules in the umbrella are outside the audit.
 
 | Module | Named declarations | Including generated entries |
 | --- | ---: | ---: |
@@ -285,10 +330,10 @@ The fresh library build and kernel replay ran from 22:54:46 to 23:11:00 UTC on 2
 | RamseyPrivate | 19 | 48 |
 | RamseyRebuild | 7 | 46 |
 | RamseyShift | 6 | 16 |
-| RamseyProfile | 11 | 55 |
-| RamseyLinks | 15 | 27 |
-| RamseyPairs | 7 | 47 |
-| RamseyDouble | 5 | 15 |
+| RamseyProfile | 12 | 57 |
+| RamseyLinks | 17 | 30 |
+| RamseyPairs | 7 | 48 |
+| RamseyDouble | 6 | 15 |
 | RamseyAdditions | 5 | 8 |
 | RamseyPartialBasis | 8 | 13 |
 | RamseyLong | 7 | 22 |
@@ -308,29 +353,36 @@ The fresh library build and kernel replay ran from 22:54:46 to 23:11:00 UTC on 2
 | RamseyLast | 10 | 51 |
 | RamseyShort | 5 | 17 |
 | RamseyOutside | 11 | 24 |
+| RamseyShortDual | 10 | 18 |
+| RamseyNames | 19 | 63 |
+| RamseyOmissions | 10 | 22 |
+| RamseyFour | 4 | 23 |
+| RamseyBlanks | 6 | 54 |
+| RamseyInventory | 11 | 31 |
 | Main | 12 | 34 |
-| **Total** | **685** | **1970** |
+| **Total** | **749** | **2187** |
 
-The named declarations comprise 500 theorems, 159 definitions, 22 structures and 4 inductive types. The 1970 module entries represent 1969 distinct names. Independent modules can emit the same equation lemma, so the table counts repeated occurrences separately. The audit found **zero nonstandard axioms**. The family scan found no `sorry`, `admit`, `native_decide`, new axiom declarations or unsafe implementations. Each of `bound_from_65`, `bound_from_degree`, `bound_from_frozen`, `bound_from_long_rows`, `bound_from_outside`, `bound_from_critical`, `bound_from_41`, `bound_of_cases`, `bound_from_remaining` and `reduced_bound` depends on exactly `propext`, `Classical.choice` and `Quot.sound`. Only the first of these ten has no extra Ramsey or extension hypothesis.
+The named declarations comprise 549 theorems, 171 definitions, 24 structures and 5 inductive types. The 2187 module entries represent 2186 distinct names. Independent modules can emit the same equation lemma, so the table counts repeated occurrences separately. The audit found **zero nonstandard axioms**. The family scan found no `sorry`, `admit`, `native_decide`, new axiom declarations or unsafe implementations. Each of `bound_from_65`, `bound_from_degree`, `bound_from_frozen`, `bound_from_long_rows`, `bound_from_inventory`, `bound_from_outside`, `bound_from_critical`, `bound_from_41`, `bound_of_cases`, `bound_from_remaining` and `reduced_bound` depends on exactly `propext`, `Classical.choice` and `Quot.sound`. Only the first of these eleven has no extra Ramsey or extension hypothesis.
 
 | Transitive axiom set | Named | Module entries | Distinct names |
 | --- | ---: | ---: | ---: |
-| None | 19 | 185 | 185 |
+| None | 19 | 196 | 196 |
 | `propext` | 36 | 184 | 184 |
-| `Quot.sound`, `propext` | 7 | 99 | 99 |
-| `Classical.choice`, `Quot.sound`, `propext` | 623 | 1502 | 1501 |
+| `Quot.sound`, `propext` | 7 | 109 | 109 |
+| `Classical.choice`, `Quot.sound`, `propext` | 687 | 1698 | 1697 |
 
 ## Paper
 
-The [paper](preprints/erdos151-h13/paper.pdf) presents the proof for n ≥ 65 and the conditional arguments at 63 and 64. Its [source and reproduction instructions](preprints/erdos151-h13/README.md) are in the same directory. Two empty build directories received only the manuscript and renderer. Both PDFs matched each other and the mirrored file byte for byte. I checked the 19-page A4 layout, including the eight-vertex diagram, residual tables and new proof pages. All fonts are embedded.
+The [paper](preprints/erdos151-h13/paper.pdf) presents the proof for n ≥ 65 and the conditional arguments at 63 and 64. Its [source and reproduction instructions](preprints/erdos151-h13/README.md) are in the same directory. Two empty build directories received only the manuscript and renderer. Both PDFs matched each other and the mirrored file byte for byte. I checked the 21-page A4 layout, including the eight-vertex diagram, residual tables and new proof pages. All fonts are embedded.
 
 | File | SHA-256 |
 | --- | --- |
-| `paper.pdf` (19 pages, 168,375 bytes) | `21a7b2b0baf23c1ae7948427c74ef3fa9d8d15291872b72a98bfb89422bd6257` |
-| `paper.md` | `2ee45972a3c38155448ae9ade1ddccaabd837766e49eaf5ff006995508ad8bb3` |
+| `paper.pdf` (21 pages, 177,386 bytes) | `fef23493fbca55490fc4dd55693a37a412127c1d4554007d7112ad77b5daab7a` |
+| `paper.md` | `0b7a2c5fff035609d6b389713dd49fcbebbb869bbeb4c81d71cf65563da2bc83` |
 | `render.py` | `10161309983d76057d26245eed5a832d05534d30a46d7d6034a0774918168d03` |
 | `checks/frozen_extensions.py` | `e4537c7834b0a29b98813ec461b8352b38527126738ecfe59285044a677c658b` |
 | `checks/base_coverage.py` | `b36cac66c7887d4303d7154316af4102129998a8b0b5fec88c33e98ec3f3d158` |
+| `checks/short_rows.py` | `cf5b876aa835af869aca2868bf220611b1a75e619a5dcb6dbc0b0549b229026d` |
 
 ## Reproducing the Lean audit
 
@@ -368,7 +420,7 @@ done
 LEAN_PATH="$LEAN_PATH:$out"
 sha256sum "$family"/*.lean > "$out/sources"
 if grep -Enw 'sorry|admit|native_decide|axiom|unsafe|implemented_by|extern' "$family"/*.lean; then exit 1; fi
-for module in Graph Colors Mixed Reduction Links Core Residual Mean Anchors Uncolored Later Small Wheel WheelCut WheelMatch WheelPaint Star Zone Incidence HighMarks Balance RamseyRoot RamseyCount RamseyLayers RamseySix RamseyEdges RamseySearch RamseyCases Transfer Ramsey43 ColorSwitch ProtectedCut RamseyLabels RamseyCertificate Ramsey34 Ramsey33 Ramsey32 RamseyCover RamseyCritical RamseyRemaining RamseyPriority RamseyDensity RamseyFrozen RamseyPrivate RamseyRebuild RamseyShift RamseyProfile RamseyLinks RamseyPairs RamseyDouble RamseyAdditions RamseyPartialBasis RamseyLong RamseyCapacity RamseyBranch RamseyOpenings RamseyOrbit RamseyTwoExtra RamseyThreeExtra RamseyHeavy RamseyDeep RamseyCatalog RamseyPackets RamseyPacketFirst RamseyPacketNext RamseyPacketFinal RamseyLast RamseyShort RamseyOutside Main; do
+for module in Graph Colors Mixed Reduction Links Core Residual Mean Anchors Uncolored Later Small Wheel WheelCut WheelMatch WheelPaint Star Zone Incidence HighMarks Balance RamseyRoot RamseyCount RamseyLayers RamseySix RamseyEdges RamseySearch RamseyCases Transfer Ramsey43 ColorSwitch ProtectedCut RamseyLabels RamseyCertificate Ramsey34 Ramsey33 Ramsey32 RamseyCover RamseyCritical RamseyRemaining RamseyPriority RamseyDensity RamseyFrozen RamseyPrivate RamseyRebuild RamseyShift RamseyProfile RamseyLinks RamseyPairs RamseyDouble RamseyAdditions RamseyPartialBasis RamseyLong RamseyCapacity RamseyBranch RamseyOpenings RamseyOrbit RamseyTwoExtra RamseyThreeExtra RamseyHeavy RamseyDeep RamseyCatalog RamseyPackets RamseyPacketFirst RamseyPacketNext RamseyPacketFinal RamseyLast RamseyShort RamseyOutside RamseyShortDual RamseyNames RamseyOmissions RamseyFour RamseyBlanks RamseyInventory Main; do
   guard_space
   lean -j2 -DwarningAsError=true -R . -o "$out/$family/$module.olean" "$family/$module.lean"
 done
@@ -393,13 +445,13 @@ open Lean in
         for ax in (← collectAxioms n) do
           unless std.contains ax do
             throwError "unexpected axiom {ax} in {n}"
-  unless modules == 70 && count == 1970 do
+  unless modules == 76 && count == 2187 do
     throwError "unexpected module or declaration count"
 LEAN
 } > "$out/Audit.lean"
 guard_space
 lean -j2 -DwarningAsError=true "$out/Audit.lean"
-for module in Graph Colors Mixed Reduction Links Core Residual Mean Anchors Uncolored Later Small Wheel WheelCut WheelMatch WheelPaint Star Zone Incidence HighMarks Balance RamseyRoot RamseyCount RamseyLayers RamseySix RamseyEdges RamseySearch RamseyCases Transfer Ramsey43 ColorSwitch ProtectedCut RamseyLabels RamseyCertificate Ramsey34 Ramsey33 Ramsey32 RamseyCover RamseyCritical RamseyRemaining RamseyPriority RamseyDensity RamseyFrozen RamseyPrivate RamseyRebuild RamseyShift RamseyProfile RamseyLinks RamseyPairs RamseyDouble RamseyAdditions RamseyPartialBasis RamseyLong RamseyCapacity RamseyBranch RamseyOpenings RamseyOrbit RamseyTwoExtra RamseyThreeExtra RamseyHeavy RamseyDeep RamseyCatalog RamseyPackets RamseyPacketFirst RamseyPacketNext RamseyPacketFinal RamseyLast RamseyShort RamseyOutside Main; do
+for module in Graph Colors Mixed Reduction Links Core Residual Mean Anchors Uncolored Later Small Wheel WheelCut WheelMatch WheelPaint Star Zone Incidence HighMarks Balance RamseyRoot RamseyCount RamseyLayers RamseySix RamseyEdges RamseySearch RamseyCases Transfer Ramsey43 ColorSwitch ProtectedCut RamseyLabels RamseyCertificate Ramsey34 Ramsey33 Ramsey32 RamseyCover RamseyCritical RamseyRemaining RamseyPriority RamseyDensity RamseyFrozen RamseyPrivate RamseyRebuild RamseyShift RamseyProfile RamseyLinks RamseyPairs RamseyDouble RamseyAdditions RamseyPartialBasis RamseyLong RamseyCapacity RamseyBranch RamseyOpenings RamseyOrbit RamseyTwoExtra RamseyThreeExtra RamseyHeavy RamseyDeep RamseyCatalog RamseyPackets RamseyPacketFirst RamseyPacketNext RamseyPacketFinal RamseyLast RamseyShort RamseyOutside RamseyShortDual RamseyNames RamseyOmissions RamseyFour RamseyBlanks RamseyInventory Main; do
   guard_space
   LEAN_NUM_THREADS=1 taskset -c 12 leanchecker -v "MathProofs.Erdos151.$module"
 done
