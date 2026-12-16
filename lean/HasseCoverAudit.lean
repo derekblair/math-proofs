@@ -35,6 +35,7 @@ import WilsonLift
 import HasseSignedDivide
 import HasseRecords
 import HasseLoops
+import HasseCoreOrders
 
 /-! Run against fresh copies of the two standalone report trees.
 Only declarations owned by the listed modules enter the totals. -/
@@ -85,7 +86,9 @@ open Lean
     `TwinWidthCounting, `UnimodularVertex, `VertexCoverGap,
     `WilsonLift, `HasseMount, `HasseWordRoutines,
     `HasseTwos, `HasseALU, `HasseSignedDivide,
-    `HasseRecords, `HasseLoops]
+    `HasseRecords, `HasseLoops, `HasseFlow,
+    `HasseUnaryFlow, `HasseOdometer, `HasseOffsetSweep,
+    `HasseOrderFilter, `HasseCoreOrders]
   let mut seen : Std.HashSet Name := {}
   let mut used : Std.HashSet Name := {}
   let mut entries := 0
@@ -106,7 +109,7 @@ open Lean
         used := used.insert a
   IO.println s!"{seen.size} modules, {entries} stored entries, {checked} declarations, {theorems} theorem entries"
   IO.println s!"Axiom union {used.toList.mergeSort (fun a b => a.toString < b.toString)}"
-  unless seen.size == names.length && theorems ≥ 742 do throwError "incomplete audit"
+  unless seen.size == names.length && theorems ≥ 866 do throwError "incomplete audit"
 
 #print axioms HasseVertexCoverFPT.count_at_most_factorial
 #print axioms HasseVertexCoverFPT.hasseCover_at_most_n
@@ -497,3 +500,24 @@ open Lean
 #print axioms HasseCounting.Stack.Loops.mounted
 #print axioms HasseCounting.Stack.Loops.loop_trace
 #print axioms HasseCounting.Stack.Loops.loop_trace_const
+#print axioms HasseCounting.Stack.Runs.trace
+#print axioms HasseCounting.Stack.Runs.frame
+#print axioms HasseCounting.Stack.Flow.framed_trace
+#print axioms HasseCounting.Stack.RunsLE.loop_of
+#print axioms HasseCounting.Stack.cmpFlow_runs
+#print axioms HasseCounting.Stack.times_runs
+#print axioms HasseCounting.Stack.transferAll_runs
+#print axioms HasseCounting.Stack.nth_runs
+#print axioms HasseCounting.Stack.Odometer.dec_unrank
+#print axioms HasseCounting.Stack.Odometer.visits
+#print axioms HasseCounting.Stack.Odometer.decrement_runs
+#print axioms HasseCounting.Stack.Odometer.sweep_runs
+#print axioms HasseCounting.Stack.Odometer.start_runs
+#print axioms HasseCounting.Stack.Odometer.sum_rounds
+#print axioms HasseCounting.Stack.Odometer.offsetSweep_runs
+#print axioms HasseCounting.Stack.Odometer.violations_nil
+#print axioms HasseCounting.Stack.Odometer.pairs_runs
+#print axioms HasseCounting.Stack.Odometer.ordered_runs
+#print axioms HasseCounting.Stack.Odometer.sum_orders
+#print axioms HasseCounting.Stack.Odometer.total_rounds
+#print axioms HasseCounting.Stack.Odometer.orderSweep_runs

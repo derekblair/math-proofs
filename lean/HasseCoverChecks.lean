@@ -4,6 +4,7 @@ import HasseReadoutTime
 import HasseSignedDivide
 import HasseRecords
 import HasseLoops
+import HasseCoreOrders
 
 /-! Executable regression checks for the two standalone report trees.
 Run after building the modules listed in VERIFY-187.md. -/
@@ -111,6 +112,39 @@ def testRecords : Bool :=
       | (some (.inr ()),u) => same u (Records.recs (rs.set i new).flatten [] (unary 3) [] [] [] [false])
       | _ => false)
 
+/-- The program of a flow; the exit label is `none`. -/
+def flowProg {K : Type} (F : Flow K) : Program K (Option F.Lbl)
+  | some x => F.code some none x
+  | none => .halt
+
+/-- Run a flow to its exit within `ticks` labels. -/
+def runFlow {K : Type} [DecidableEq K] (F : Flow K) (ticks : ℕ) (s : Store K) :
+    Option (Store K) :=
+  match simulate (flowProg F) ticks (some (F.entry some none),s) with
+  | (none,t) => some t
+  | _ => none
+
+/-- Stores on numbered stacks with the given contents and every other stack empty. -/
+def storeOf (l : List (ℕ × List Bool)) : Store ℕ := fun k => ((l.find? (·.1 == k)).map (·.2)).getD []
+
+/-- Count the offset vectors of degree at most `M` in `r` coordinates by an offset sweep. -/
+def testOffsets (r M : ℕ) : Bool :=
+  let F := Odometer.offsetSweep 0 1 2 3 4 5 6 7 8 (put 9 true)
+  let s := storeOf [(0,ulist (List.replicate r M)),(2,unary M)]
+  match runFlow F 1000000 s with
+  | some t => t 9 == unary ((M+r).choose r) && t 0 == s 0 && t 2 == s 2 &&
+      (List.range 9).all (fun k => k == 0 || k == 2 || t k == [])
+  | none => false
+
+/-- Count the index tuples of `h` entries below `h` without violations by an order sweep. -/
+def testOrders (h : ℕ) (Q : Flow ℕ) (answer : ℕ) : Bool :=
+  let F := Odometer.orderSweep 0 1 2 3 4 5 6 7 8 9 10 11 12 Q (put 13 true)
+  let s := storeOf [(0,ulist (List.replicate h (h-1))),(2,unary (h-1))]
+  match runFlow F 10000000 s with
+  | some t => t 13 == unary answer && t 0 == s 0 && t 2 == s 2 &&
+      (List.range 13).all (fun k => k == 0 || k == 2 || t k == [])
+  | none => false
+
 #eval show IO Unit from do
   unless (List.range 10).all (fun n => countBits (antichain n) == encodeCount n.factorial) do
     throw <| IO.userError "antichain count"
@@ -133,7 +167,13 @@ def testRecords : Bool :=
     throw <| IO.userError "exact signed division"
   unless testRecords do
     throw <| IO.userError "record table"
+  unless (List.range 4).all (fun r => (List.range 4).all (testOffsets r)) do
+    throw <| IO.userError "offset sweep"
+  unless (List.range 5).all (fun h => testOrders h (put 11 false) h.factorial &&
+      testOrders h (cmpFlow 7 8 14 15 11 (· == .lt)) 1) do
+    throw <| IO.userError "order sweep"
   IO.println "Passed counting, interpolation, cover, arithmetic and matrix access checks."
   IO.println "Passed signed word, exact division and record table controller checks."
+  IO.println "Passed offset sweep and order sweep flow checks."
 
 end HasseCoverChecks
