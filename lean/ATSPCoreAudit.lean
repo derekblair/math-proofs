@@ -87,6 +87,11 @@ import MathProofs.ATSPCore
 #print ATSPCore.Cells.frontCmd
 #check ATSPCore.Cells.front_run
 #check ATSPCore.Cells.cell_front
+#print ATSPCore.Cells.evalCmd
+#check ATSPCore.Cells.eval_sim
+#check ATSPCore.Cells.cell_time_pow
+#check ATSPCore.Cells.size_eval
+#check ATSPCore.Cells.eval_room
 #print ATSPCore.Circuit.arithmetic
 #check ATSPCore.Circuit.packed_inj
 #check ATSPCore.Circuit.select_bound
@@ -1129,6 +1134,114 @@ import MathProofs.ATSPCore
 #print axioms ATSPCore.Cells.front_code
 #print axioms ATSPCore.Cells.front_room
 #print axioms ATSPCore.Cells.cell_front
+#print axioms ATSPCore.Cells.mem_lanes
+#print axioms ATSPCore.Cells.lanes_nodup
+#print axioms ATSPCore.Cells.lanes_length
+#print axioms ATSPCore.Cells.packed_none
+#print axioms ATSPCore.Cells.size_unit
+#print axioms ATSPCore.Cells.size_copyScalar
+#print axioms ATSPCore.Cells.size_clearScalar
+#print axioms ATSPCore.Cells.uses_unit
+#print axioms ATSPCore.Cells.uses_copyScalar
+#print axioms ATSPCore.Cells.uses_clearScalar
+#print axioms ATSPCore.Cells.mem_writes_unit
+#print axioms ATSPCore.Cells.unit_run
+#print axioms ATSPCore.Cells.copyScalar_run
+#print axioms ATSPCore.Cells.clearScalar_run
+#print axioms ATSPCore.Cells.loop_passes
+#print axioms ATSPCore.Cells.digits_congr
+#print axioms ATSPCore.Cells.places_congr
+#print axioms ATSPCore.Cells.digits_none
+#print axioms ATSPCore.Cells.digits_lt
+#print axioms ATSPCore.Cells.digits_inj
+#print axioms ATSPCore.Cells.places_eq_card
+#print axioms ATSPCore.Cells.tick_out
+#print axioms ATSPCore.Cells.tick_off
+#print axioms ATSPCore.Cells.tick_spec
+#print axioms ATSPCore.Cells.visit_sub
+#print axioms ATSPCore.Cells.visit_digits
+#print axioms ATSPCore.Cells.visit_carry
+#print axioms ATSPCore.Cells.visit_cover
+#print axioms ATSPCore.Cells.visit_inj
+#print axioms ATSPCore.Cells.pow_le_central
+#print axioms ATSPCore.Cells.size_tick
+#print axioms ATSPCore.Cells.size_bumpDown
+#print axioms ATSPCore.Cells.size_count
+#print axioms ATSPCore.Cells.size_half
+#print axioms ATSPCore.Cells.uses_tick
+#print axioms ATSPCore.Cells.uses_bumpDown
+#print axioms ATSPCore.Cells.uses_count
+#print axioms ATSPCore.Cells.uses_half
+#print axioms ATSPCore.Cells.tickStep_run
+#print axioms ATSPCore.Cells.ticks_run
+#print axioms ATSPCore.Cells.tick_run
+#print axioms ATSPCore.Cells.bump_value
+#print axioms ATSPCore.Cells.bumpAt_run
+#print axioms ATSPCore.Cells.bumpDown_run
+#print axioms ATSPCore.Cells.bumps_run
+#print axioms ATSPCore.Cells.count_run
+#print axioms ATSPCore.Cells.all_eq_of
+#print axioms ATSPCore.Cells.each_all
+#print axioms ATSPCore.Cells.half_iff
+#print axioms ATSPCore.Cells.half_run
+#print axioms ATSPCore.Cells.size_orPairs
+#print axioms ATSPCore.Cells.uses_orPairs
+#print axioms ATSPCore.Cells.any_pick
+#print axioms ATSPCore.Cells.orPairs_run
+#print axioms ATSPCore.Cells.each_set
+#print axioms ATSPCore.Cells.copy_row
+#print axioms ATSPCore.Cells.gate_row
+#print axioms ATSPCore.Cells.put_row
+#print axioms ATSPCore.Cells.low_succ
+#print axioms ATSPCore.Cells.Tabled.keep
+#print axioms ATSPCore.Cells.Tabled.keep'
+#print axioms ATSPCore.Cells.Args.keep
+#print axioms ATSPCore.Cells.fetch_run
+#print axioms ATSPCore.Cells.better_safe
+#print axioms ATSPCore.Cells.price_safe
+#print axioms ATSPCore.Cells.solve_safe
+#print axioms ATSPCore.Cells.le_scan
+#print axioms ATSPCore.Cells.packed_lit
+#print axioms ATSPCore.Cells.unit_wiring
+#print axioms ATSPCore.Cells.min_run
+#print axioms ATSPCore.Cells.leaf_fold
+#print axioms ATSPCore.Cells.leaf_run
+#print axioms ATSPCore.Cells.midW_of_low
+#print axioms ATSPCore.Cells.midW_of_arg
+#print axioms ATSPCore.Cells.first_run
+#print axioms ATSPCore.Cells.left_run
+#print axioms ATSPCore.Cells.right_run
+#print axioms ATSPCore.Cells.mid_step
+#print axioms ATSPCore.Cells.le_fold
+#print axioms ATSPCore.Cells.fold_safe
+#print axioms ATSPCore.Cells.mid_loop
+#print axioms ATSPCore.Cells.passW_of_mid
+#print axioms ATSPCore.Cells.low_of_pass
+#print axioms ATSPCore.Cells.mem_pick
+#print axioms ATSPCore.Cells.pick_sub
+#print axioms ATSPCore.Cells.toFinset_items
+#print axioms ATSPCore.Cells.places_mask
+#print axioms ATSPCore.Cells.acc_safe
+#print axioms ATSPCore.Cells.le_acc
+#print axioms ATSPCore.Cells.acc_solve
+#print axioms ATSPCore.Cells.subset_pass
+#print axioms ATSPCore.Cells.node_word
+#print axioms ATSPCore.Cells.eval_sim
+#print axioms ATSPCore.Cells.size_fetch
+#print axioms ATSPCore.Cells.size_leaf
+#print axioms ATSPCore.Cells.size_midStep
+#print axioms ATSPCore.Cells.size_node
+#print axioms ATSPCore.Cells.size_eval
+#print axioms ATSPCore.Cells.cell_time
+#print axioms ATSPCore.Cells.cell_time_pow
+#print axioms ATSPCore.Cells.uses_fetch
+#print axioms ATSPCore.Cells.uses_min
+#print axioms ATSPCore.Cells.uses_leaf
+#print axioms ATSPCore.Cells.uses_node
+#print axioms ATSPCore.Cells.uses_eval
+#print axioms ATSPCore.Cells.length_wordList
+#print axioms ATSPCore.Cells.mem_wordList
+#print axioms ATSPCore.Cells.eval_room
 
 open Lean
 
@@ -1137,7 +1250,8 @@ def generatedPrograms : List Name :=
   [``ATSPCore.Circuit.arithmetic, ``ATSPCore.Guard.guardNet, ``ATSPCore.Chip.matchNet,
     ``ATSPCore.Circuit.oracleNet, ``ATSPCore.Meter.generatedBank, ``ATSPCore.Meter.detectNet,
     ``ATSPCore.Emit.wiring, ``ATSPCore.Meter.Pick.stepProgram, ``ATSPCore.Meter.kit,
-    ``ATSPCore.Cells.searchCmd, ``ATSPCore.Cells.frontCmd]
+    ``ATSPCore.Cells.searchCmd, ``ATSPCore.Cells.frontCmd,
+    ``ATSPCore.Cells.evalCmd]
 
 /-- Inspect all imported declarations of the library, including auxiliary names. -/
 def auditATSPCore : CoreM Unit := do
@@ -1157,7 +1271,7 @@ def auditATSPCore : CoreM Unit := do
           unless used.contains ax do used := ax :: used
         checked := checked + 1
       IO.println s!"{name} {data.constNames.size}"
-  if modules != 150 || checked == 0 then throwError "Unexpected scope {modules} / {checked}"
+  if modules != 155 || checked == 0 then throwError "Unexpected scope {modules} / {checked}"
   for n in generatedPrograms do
     if isNoncomputable env n || (IR.findEnvDecl env n).isNone then
       throwError "{n} has no compiled code"
