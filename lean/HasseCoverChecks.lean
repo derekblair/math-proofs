@@ -8,6 +8,7 @@ import HasseCensusFlow
 import HasseOrderSetup
 import HasseOrderLoop
 import HasseOrderTerm
+import HasseTableFlow
 
 /-! Executable regression checks for the two standalone report trees.
 Run after building the modules listed in VERIFY-187.md. -/
@@ -268,6 +269,15 @@ def testWordFlows (w : ℕ) (a b : ℤ) : Bool :=
   out (Arith.addFlow u) [] (enc w (a+b)) && out (Arith.subFlow u) [] (enc w (a-b)) &&
     out (Arith.negFlow u) (enc w b) (enc w (-a)) && out (Arith.mulFlow u) [] (enc w (a*b)) && sign
 
+/-- Lay down the word of the unary `n` at width 8. The arithmetic unit lies on
+stacks 0 to 6, the width on stack 7, `n` on stack 9 and the word on stack 12. -/
+def testNatWord (n : ℕ) : Bool :=
+  let u : Arith.Wiring ℕ := ⟨0,1,2,3,4,5,6⟩
+  let s := storeOf [(7,unary 8),(9,unary n)]
+  match runFlowA (Arith.natWordFlow u 7 8 9 10 11 12 13 14) 15 1000 s with
+  | some t => t 12 == enc 8 n && (List.range 15).all (fun k => k == 12 || t k == s k)
+  | none => false
+
 /-- Multiply `p` by the product of the factorials of `l` at width 24. The
 arithmetic unit lies on stacks 0 to 6, the list on stack 7, the width on stack 9
 and the product on stack 15. -/
@@ -277,6 +287,33 @@ def testFactorials (l : List ℕ) (p : ℤ) : Bool :=
   match runFlowA (Arith.factorialsFlow u 7 8 9 10 11 12 13 14 15 16 17) 18 100000 s with
   | some t => t 15 == enc 24 (p * Arith.factProd l) &&
       (List.range 18).all (fun k => k == 15 || t k == s k)
+  | none => false
+
+/-- Exact division of `q*y` by `y` at width 10, with the arithmetic unit on
+stacks 0 to 6. -/
+def testDivFlow (q y : ℤ) : Bool :=
+  let u : Arith.Wiring ℕ := ⟨0,1,2,3,4,5,6⟩
+  let s := storeOf [(0,enc 10 (q*y)),(1,enc 10 y)]
+  match runFlowA (Arith.divFlow u) 7 1000 s with
+  | some t => t 2 == enc 10 q && (List.range 7).all (fun k => k == 2 || t k == [])
+  | none => false
+
+/-- Read record `i` of a table of four records of width three onto the left
+operand of the arithmetic unit, negate it, and write the result as record `j`.
+The table lies on stack 7, with its index, width and scratch stacks on 8 to 12. -/
+def testTableFlow (i j : ℕ) : Bool :=
+  let u : Arith.Wiring ℕ := ⟨0,1,2,3,4,5,6⟩
+  let vs : List ℤ := [1,-2,3,0]
+  let rs := vs.map (enc 3)
+  let rd : Arith.Table ℕ := ⟨7,8,9,10,11,12,0⟩
+  let wr : Arith.Table ℕ := ⟨7,8,9,10,11,12,2⟩
+  let idx := (List.replicate j (put 8 true)).foldr Flow.seq .nop
+  let F := Flow.seq (Arith.readFlow rd) (Flow.seq (Arith.negFlow u)
+    (Flow.seq idx (Arith.writeFlow wr)))
+  let s := storeOf [(7,rs.flatten),(8,unary i),(9,unary 3)]
+  match runFlowA F 13 1000 s with
+  | some t => t 7 == (rs.set j (enc 3 (-vs.getD i 0))).flatten && t 9 == unary 3 &&
+      (List.range 13).all (fun k => k == 7 || k == 9 || t k == [])
   | none => false
 
 /-- Order words on `m` core positions: increasing, decreasing, rotated, and odd
@@ -324,9 +361,15 @@ def censusWords (m : ℕ) : List (List ℕ) :=
     throw <| IO.userError "order stage"
   unless small.all (fun x => [-16,-5,0,7,15].all (testWordFlows 8 x)) do
     throw <| IO.userError "word flows"
+  unless (List.range 20).all testNatWord do
+    throw <| IO.userError "unary to word"
   unless [[],[0],[1,0],[3,2,0,1],[5],[4,4]].all (fun l =>
       testFactorials l 1 && testFactorials l (-3)) do
     throw <| IO.userError "factorial flows"
+  unless small.all (fun q => (small.filter (· ≠ 0)).all (testDivFlow q)) do
+    throw <| IO.userError "division flow"
+  unless (List.range 4).all (fun i => (List.range 4).all (testTableFlow i)) do
+    throw <| IO.userError "record flows"
   IO.println "Passed counting, interpolation, cover, arithmetic and matrix access checks."
   IO.println "Passed signed word, exact division and record table controller checks."
   IO.println "Passed offset sweep, order sweep and core table oracle flow checks."
@@ -334,5 +377,6 @@ def censusWords (m : ℕ) : List (List ℕ) :=
   IO.println "Passed greedy cover and order setup flow checks."
   IO.println "Passed order stage checks with the census as the loop body."
   IO.println "Passed word arithmetic and factorial product flow checks."
+  IO.println "Passed exact division and record table flow checks."
 
 end HasseCoverChecks

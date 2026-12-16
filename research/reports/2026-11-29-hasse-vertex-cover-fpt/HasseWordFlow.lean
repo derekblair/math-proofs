@@ -5,72 +5,18 @@ import HasseUnaryFlow
 call on seven stacks of the caller. Addition, subtraction, negation and
 multiplication consume their operand words and leave the encoded exact
 result. Further flows move and copy words, lay down constant words of a
-width given in unary, and turn a unary number into a word. -/
+width given in unary, count and multiply in words, and multiply a word by the
+product of the factorials of a unary list. -/
 namespace HasseCounting.Stack
 
 /-! ### Finite routine states -/
 
 namespace Routines
 
-/-- The states of the ripple passes as an option of the carry. -/
-def rippleEquiv : RippleState ≃ Option Bool where
-  toFun
-    | .run c => some c
-    | .back => none
-  invFun
-    | some c => .run c
-    | none => .back
-  left_inv x := by cases x <;> rfl
-  right_inv x := by cases x <;> rfl
-
-instance : Fintype RippleState := Fintype.ofEquiv _ rippleEquiv.symm
-
-/-- The states of the multiplication pass. -/
-def mulStateEquiv : MulState ≃ Option (Option (Bool × Bool × Bool)) where
-  toFun
-    | .start => none
-    | .rewind => some none
-    | .feed e a c => some (some (e,a,c))
-  invFun
-    | none => .start
-    | some none => .rewind
-    | some (some (e,a,c)) => .feed e a c
-  left_inv x := by cases x <;> rfl
-  right_inv x := by rcases x with _ | _ | ⟨e,a,c⟩ <;> rfl
-
-instance : Fintype MulState := Fintype.ofEquiv _ mulStateEquiv.symm
-
-/-- The phases of the multiplication routine. -/
-def mulPhaseEquiv : MulPhase ≃ Option (Option (Option (Option MulState))) where
-  toFun
-    | .load => none
-    | .zero => some none
-    | .back => some (some none)
-    | .clean => some (some (some none))
-    | .run m => some (some (some (some m)))
-  invFun
-    | none => .load
-    | some none => .zero
-    | some (some none) => .back
-    | some (some (some none)) => .clean
-    | some (some (some (some m))) => .run m
-  left_inv x := by cases x <;> rfl
-  right_inv x := by rcases x with _ | _ | _ | _ | m <;> rfl
-
-instance : Fintype MulPhase := Fintype.ofEquiv _ mulPhaseEquiv.symm
-
-/-- The states of the sign test. -/
-def signEquiv : SignState ≃ Bool ⊕ Bool where
-  toFun
-    | .look q => .inl q
-    | .back s => .inr s
-  invFun
-    | .inl q => .look q
-    | .inr s => .back s
-  left_inv x := by cases x <;> rfl
-  right_inv x := by cases x <;> rfl
-
-instance : Fintype SignState := Fintype.ofEquiv _ signEquiv.symm
+deriving instance Fintype for RippleState
+deriving instance Fintype for MulState
+deriving instance Fintype for MulPhase
+deriving instance Fintype for SignState
 
 end Routines
 
@@ -474,6 +420,61 @@ theorem mulByFlow_avoids (u : Wiring K) {X Acc T T' Z : K} (hZ : Z ∉ X :: Acc 
     copyWord_avoids (Ne.symm h1) (u.map_ne hu .operand) (Ne.symm h3) (Ne.symm h4),
     mulFlow_avoids u hu,moveWord_avoids (u.map_ne hu .acc) (Ne.symm h2) (Ne.symm h3)⟩
 
+/-! ### Unary numbers as words -/
+
+/-- Lay down on the empty `C` the word of the unary `n` on `N`, at the width
+`w+1` given in unary on `W`. The unary `n` is restored. -/
+def natWordFlow (u : Wiring K) (W W' N N' One C T T' : K) : Flow K :=
+  .seq (zeroWord W W' C) (.seq (oneWord W W' One)
+    (.seq (times N N' (incrFlow u One C T T')) (dropAll One)))
+
+theorem natWordFlow_runs (u : Wiring K) {W W' N N' One C T T' : K}
+    (h : (W :: W' :: N :: N' :: One :: C :: T :: T' :: u.list).Nodup) (w n : ℕ) {s : Store K}
+    (hW : s W = unary (w+1)) (hW' : s W' = []) (hN : s N = unary n) (hN' : s N' = [])
+    (hOne : s One = []) (hC : s C = []) (hu : u.Clear s) (hT : s T = []) (hT' : s T' = []) :
+    Runs (natWordFlow u W W' N N' One C T T') s (s[C ↦ enc (w+1) n])
+      (n*(9*(w+1)+10) + n + 7*w + 16) := by
+  have h' := h
+  simp only [Wiring.list] at h'
+  nodup_ne h'
+  have ha : (One :: C :: T :: T' :: u.list).Nodup := by simp only [Wiring.list]; nodup_intro
+  have hz : enc (w+1) 0 = List.replicate (w+1) false := enc_zero (w+1)
+  have c1 := zeroWord_runs (W := W) (W' := W') (A := C) (by nodup_intro) (w+1) (s := s) hW hW'
+  have c2 := oneWord_runs (W := W) (W' := W') (A := One) (by nodup_intro) w
+    (s := s[C ↦ List.replicate (w+1) false ++ s C]) (by simp [*]) (by simp [*]) (by simp [*])
+  let S : ℕ → Store K := fun j => s[C ↦ enc (w+1) j][One ↦ enc (w+1) 1]
+  have body : ∀ j < n, Runs (incrFlow u One C T T') (S j) (S (j+1)) (9*(w+1)+9) := by
+    intro j _
+    have hS : u.Clear (S j) := fun A hA => by
+      have : A ≠ C ∧ A ≠ One := by
+        constructor <;> rintro rfl <;> simp_all [Wiring.list]
+      simp [S,this.1,this.2,hu A hA]
+    refine (incrFlow_runs u ha (w+1) j (s := S j) (by simp [*, S]) (by simp [*, S]) hS
+      (by simp [*, S]) (by simp [*, S])).congr ?_ rfl
+    have e : (j : ℤ) + 1 = ((j+1 : ℕ) : ℤ) := by push_cast; rfl
+    rw [e]
+    clear e
+    funext k
+    simp only [S]
+    chain_at k [C,One]
+  have hZ : ∀ Z, Z = N ∨ Z = N' → Z ∉ One :: C :: T :: T' :: u.list := by
+    rintro Z (rfl|rfl) <;> simp [*, Wiring.list]
+  have r := times_runs (I := N) (I' := N') (by assumption) (incrFlow_avoids u (hZ N (.inl rfl)))
+    (incrFlow_avoids u (hZ N' (.inr rfl))) n S (fun _ => 9*(w+1)+9) body
+  have e0 : (S 0)[N ↦ unary n][N' ↦ []] =
+      (s[C ↦ List.replicate (w+1) false ++ s C])[One ↦ enc (w+1) 1] := by
+    funext k
+    simp only [S,Nat.cast_zero]
+    chain_at k [C,One,N,N']
+  rw [e0] at r
+  have c4 := dropAll_eq (A := One) (enc (w+1) 1) (s := (S n)[N ↦ unary n][N' ↦ []]) (by simp [*, S])
+  refine (c1.seq (c2.seq (r.seq c4))).congr ?_ ?_
+  · funext k
+    simp only [S]
+    chain_at k [C,One,N,N']
+  · simp only [Finset.sum_const,Finset.card_range,smul_eq_mul,enc_length]
+    ring
+
 /-! ### Factorials -/
 
 /-- Multiply the word on `P` by `n!` for the unary `n` on `N`, counting up on the
@@ -547,7 +548,7 @@ def runFactFlow (u : Wiring K) (W W' X N N' One C P T T' : K) : Flow K :=
 /-- The transitions of one pass of `runFactFlow` on the run `a`, at width `w`. -/
 def runFactCost (w a : ℕ) : ℕ := a*(16*w+17+mulCost w) + 3*a + 4*w + 7
 
-/-- The distinct stacks of the factorial flows. -/
+/-- The stacks of the factorial flows, which must be distinct. -/
 def factStacks (u : Wiring K) (A X W W' N N' One C P T T' : K) : List K :=
   A :: X :: W :: W' :: N :: N' :: One :: C :: P :: T :: T' :: u.list
 

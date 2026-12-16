@@ -40,6 +40,7 @@ import HasseOrderSetup
 import HasseOrderLoop
 import HasseWordFlow
 import HasseOrderTerm
+import HasseTableFlow
 
 /-! Run against fresh copies of the two standalone report trees.
 Only declarations owned by the listed modules enter the totals. -/
@@ -94,7 +95,8 @@ open Lean
     `HasseUnaryFlow, `HasseOdometer, `HasseOffsetSweep,
     `HasseOrderFilter, `HasseCoreOrders, `HasseCoreOracle,
     `HasseTypeNumbers, `HasseCensusFlow, `HasseCoverFlow,
-    `HasseOrderSetup, `HasseOrderLoop, `HasseWordFlow, `HasseOrderTerm]
+    `HasseOrderSetup, `HasseOrderLoop, `HasseWordFlow, `HasseOrderTerm,
+    `HasseTableFlow]
   let mut seen : Std.HashSet Name := {}
   let mut used : Std.HashSet Name := {}
   let mut entries := 0
@@ -599,6 +601,7 @@ open Lean
 #print axioms HasseCounting.Stack.Arith.oneWord_runs
 #print axioms HasseCounting.Stack.Arith.incrFlow_runs
 #print axioms HasseCounting.Stack.Arith.mulByFlow_runs
+#print axioms HasseCounting.Stack.Arith.natWordFlow_runs
 #print axioms HasseCounting.Stack.Arith.factFlow_runs
 #print axioms HasseCounting.Stack.Arith.runFact_loop
 #print axioms HasseCounting.Stack.Arith.factorialsFlow_runs
@@ -606,3 +609,8 @@ open Lean
 #print axioms HasseCounting.Stack.Term.factProd_census
 #print axioms HasseCounting.Stack.Term.factProd_round
 #print axioms HasseCounting.Stack.Term.factorials_round
+#print axioms HasseCounting.Stack.Arith.divFlow_runs
+#print axioms HasseCounting.Stack.Arith.Table.embed_recs
+#print axioms HasseCounting.Stack.Arith.Table.embed_of
+#print axioms HasseCounting.Stack.Arith.readFlow_runs
+#print axioms HasseCounting.Stack.Arith.writeFlow_runs
