@@ -1,0 +1,32 @@
+{"concretePG":[648,648,648,648,648,648,648,648,648,648,648,648]}
+{
+  mask: [ 29131, 117178372, 17010224 ],
+  n: 8,
+  excluded: 8,
+  minMissing: 2,
+  maxMissing: 2,
+  affine: 131072
+}
+{
+  mask: [ 29131, 691764, 133496832 ],
+  n: 8,
+  excluded: 8,
+  minMissing: 3,
+  maxMissing: 3,
+  affine: 131072
+}
+{
+  mask: [ 276122, 16976229, 116965376 ],
+  n: 8,
+  excluded: 8,
+  minMissing: 1,
+  maxMissing: 1
+}
+{
+  mask: [ 287635, 3343468, 130586624 ],
+  n: 16,
+  excluded: 0,
+  minMissing: 0,
+  maxMissing: 0
+}
+{ chartCount: 40, unsupported: 24 }

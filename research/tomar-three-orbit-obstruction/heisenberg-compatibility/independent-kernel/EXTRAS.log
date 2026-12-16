@@ -1,0 +1,8 @@
+pair types, sizes (0, 1, 2, 3) (0, 4, 5, 6) 6 54
+pair types, sizes (0, 1, 2, 3) (1, 4, 7, 10) 36 0
+pair types, sizes (1, 4, 7, 10) (1, 5, 8, 11) 36 0
+split triple (0, 1, 2, 3) (0, 4, 5, 6) (0, 7, 8, 9) 0
+AB [(3, 18)] [(3, 18)]
+AC [(3, 18)] [(3, 18)]
+BC [(3, 18)] [(3, 18)]
+anchor intersections 18 18 18

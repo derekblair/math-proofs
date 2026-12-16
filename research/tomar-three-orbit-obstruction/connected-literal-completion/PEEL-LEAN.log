@@ -1,0 +1,4 @@
+'ConnectedPeel.literal_support0' does not depend on any axioms
+'ConnectedPeel.literal_support1' does not depend on any axioms
+'ConnectedPeel.connected0_forced_peel' depends on axioms: [propext]
+'ConnectedPeel.connected1_forced_peel' depends on axioms: [propext]

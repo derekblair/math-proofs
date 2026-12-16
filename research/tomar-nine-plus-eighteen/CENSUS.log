@@ -1,0 +1,23 @@
+held-components= [9, 18] retained-graph triangle= (9, 10, 22)
+two K8 pair traces [(0, 9, 9), (1, 9, 9), (2, 9, 18), (3, 9, 18), (0, 18, 18), (1, 18, 18), (2, 18, 9), (3, 18, 9)]
+cross DFS nodes 19848
+histogram missing even with freely mixing all triangle factors Counter({10: 16, 9: 16, 24: 16, 8: 12, 2: 8, 4: 8, 14: 8})
+PASS: no compatible second line in any internal completion of this crossing chart.
+held-components= [9, 18] retained-graph triangle= (9, 10, 22)
+two K8 pair traces [(0, 9, 9), (1, 9, 9), (2, 9, 18), (3, 9, 18), (0, 18, 18), (1, 18, 18), (2, 18, 9), (3, 18, 9)]
+cross DFS nodes 19848
+histogram missing even with freely mixing all triangle factors Counter({10: 16, 9: 16, 24: 16, 8: 12, 2: 8, 4: 8, 14: 8})
+PASS: no compatible second line in any internal completion of this crossing chart.
+held-components= [9, 18] retained-graph triangle= (9, 10, 22)
+two K8 pair traces [(0, 9, 9), (1, 9, 9), (2, 9, 18), (3, 9, 18), (0, 18, 18), (1, 18, 18), (2, 18, 9), (3, 18, 9)]
+cross DFS nodes 19790
+full union 238
+full union 350
+full union 438
+full union 504
+histogram missing even with freely mixing all triangle factors Counter({8: 24, 12: 16, 14: 16, 15: 16, 6: 8, 0: 4})
+Cross+big-edge-linear covers 438 0 small multisets 0
+Cross+big-edge-linear covers 350 0 small multisets 0
+Cross+big-edge-linear covers 238 0 small multisets 0
+Cross+big-edge-linear covers 504 0 small multisets 0
+PASS: no compatible second line in any internal completion of this crossing chart.
