@@ -504,8 +504,12 @@ operation and one frame of cells per search depth. A single command
 on the same machine decodes the binary depth and budget, runs the
 capped search and passes the found mask through the detector and the
 interface circuit, with polynomial storage and code linear in the
-lengths of the two words. The optimization schedule itself does not
-yet run on cells.
+lengths of the two words. Another command evaluates the midpoint
+recursion of Section 4 at every depth from a packed table of
+transition prices, within a polynomial multiple of the
+$4^q(1+4R_0)^k$ calls and with storage linear in the depth beside
+the table. The rest of the optimization schedule does not yet run
+on cells.
 The five bases in Section 5 apply to operation counts up to
 polynomial factors. Other mask and control operations have assigned
 charges, and the cost of constructing the programs is not measured.
