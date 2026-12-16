@@ -115,3 +115,33 @@ recursive branches cover the pairs missed by the chosen atom. Its sampled
 score affects the shape of the formula only. Lean evaluates the result
 against the entire register, with no sampling or assumption about how
 duplicates were handled by the generator.
+
+## Product witnesses for the five leaf positions
+
+For every mark and every thin non-seed partner, [leaf.txt](../../lean/MathProofs/PrescribedCDC/leaf.txt)
+names an entry that represents the product. Each line starts with a mark and a
+permutation code. The remaining numbers on that line have the form
+`65536 * partner + witness`, using the column positions defined above.
+There are 20,190 comparisons on 644 lines.
+
+Starting from the identity permutation written as a list, read four base-five
+digits of the code, least significant first. At digit number `i` from zero,
+exchange positions `i` and `digit` in the list. The resulting permutation
+acts on the witness. For every output point the checker compares the labelled
+witness with the disjunction of two input probes, one per orientation. It
+checks the bound at thresholds one through four on every mask. For each mark,
+[LeafCoverage](../../lean/MathProofs/PrescribedCDC/LeafCoverage.lean) proves
+that every live row missing from the partner list has a complete line.
+
+Regenerate with Python 3.10 or later from the root.
+
+```sh
+work=$(mktemp -d)
+src=research/prescribed-cdc-register
+family=lean/MathProofs/PrescribedCDC
+python3 "$src/witness.py" < "$family/rows.txt" > "$work/leaf.txt"
+cmp "$family/leaf.txt" "$work/leaf.txt"
+```
+
+The search uses point sets only. The kernel checks point equality, position
+validity, the 32 bound inequalities and coverage independently of the search.

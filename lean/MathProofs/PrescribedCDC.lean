@@ -1,5 +1,5 @@
 import MathProofs.PrescribedCDC.Prescription
-import MathProofs.PrescribedCDC.Closure
+import MathProofs.PrescribedCDC.Tail
 
 /-! # Five prescribed circuits with spanning-tree complement -/
 
@@ -93,5 +93,22 @@ theorem of_closure (checked : Register.closure = true)
     ∃ a b d e : Edge G → PrescribedCoverAlgebra.Bit,
       FiveCover (incidentEdges G) a b d e (cycleBit Q) :=
   of_register (Register.accepted_of_closure checked) c tree cubic cover disjoint cyclicFour
+
+/-- All terminal and leaf comparisons have certificates. Closure
+of thin products between non-seed entries remains sufficient. -/
+theorem of_tail (checked : Register.tailClosed = true)
+    {V : Type u} [Fintype V] [DecidableEq V] {G T Q : SimpleGraph V}
+    [Fintype G.edgeSet] [Fintype T.edgeSet]
+    [∀ v, Fintype (G.neighborSet v)] [∀ v, Fintype (T.neighborSet v)]
+    [∀ v, Fintype (Q.neighborSet v)]
+    (c : Circuits G Q) (tree : T.IsTree) (cubic : ∀ v, G.degree v = 3)
+    (cover : ∀ a b, G.Adj a b ↔ T.Adj a b ∨ Q.Adj a b)
+    (disjoint : ∀ a b, T.Adj a b → ¬Q.Adj a b)
+    (cyclicFour : ∀ s : V → Bool, HasCycleOn G s false → HasCycleOn G s true →
+      4 ≤ ∑ e ∈ G.edgeFinset, edgeCutWeight s e) :
+    ContractedFlow T c ∧
+    ∃ a b d e : Edge G → PrescribedCoverAlgebra.Bit,
+      FiveCover (incidentEdges G) a b d e (cycleBit Q) :=
+  of_register (Register.accepted_of_tail checked) c tree cubic cover disjoint cyclicFour
 
 end PrescribedCDC
