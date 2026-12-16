@@ -209,6 +209,37 @@ theorem List.foldr_max_ge {α : Type} {f : α → ℕ} {l : List α} {a : α} (h
     · exact Nat.le_max_left _ _
     · exact Nat.le_trans (ih h) (Nat.le_max_right _ _)
 
+theorem List.mem_of_getD {α : Type} : ∀ (l : List α) (d : α) {k : ℕ}, k < l.length → l.getD k d ∈ l := by
+  intro l
+  induction l with
+  | nil => intro d k hk; exact absurd hk (by simp)
+  | cons a l ih =>
+    intro d k hk
+    cases k with
+    | zero => show (a :: l).getD 0 d ∈ a :: l; simp
+    | succ k => rw [List.getD_cons_succ]; exact List.mem_cons_of_mem _ (ih d (by simpa using hk))
+
+theorem List.exists_getD_of_mem {α : Type} {l : List α} {a : α} (d : α) (h : a ∈ l) :
+    ∃ k, k < l.length ∧ l.getD k d = a := by
+  induction l with
+  | nil => exact absurd h (by simp)
+  | cons b l ih =>
+    rcases List.mem_cons.1 h with rfl | h
+    · exact ⟨0, by simp, rfl⟩
+    · obtain ⟨k, hk, hd⟩ := ih h
+      exact ⟨k + 1, by simp; omega, by rw [List.getD_cons_succ]; exact hd⟩
+
+theorem List.length_eq_two_iff {α : Type} {l : List α} : l.length = 2 ↔ ∃ a b, l = [a, b] := by
+  cases l with
+  | nil => simp
+  | cons a l =>
+    cases l with
+    | nil => simp
+    | cons b l =>
+      cases l with
+      | nil => simp
+      | cons c l => simp [List.length_cons] at *
+
 theorem foldl_snoc_length {α γ : Type} (f : List α → γ → α) (l₀ : List α) (gs : List γ) :
     (gs.foldl (fun l g => l ++ [f l g]) l₀).length = l₀.length + gs.length := by
   induction gs generalizing l₀ with
@@ -1073,30 +1104,6 @@ theorem gateOK_iff (n i : ℕ) (g : Gate) :
   cases k <;> simp [gateOK, GateKind.toNat_and, GateKind.toNat_or, GateKind.toNat_not]
   tauto
 
-/-- The profiles of a list, if all the flags are true. -/
-def allOK (os : List (Prof × Bool)) : List Prof × Bool :=
-  if os.all (·.2) then (os.map Prod.fst, true) else ([], false)
-
-theorem allOK_true {os : List (Prof × Bool)} (h : os.all (·.2) = true) :
-    allOK os = (os.map Prod.fst, true) := by
-  simp [allOK, h]
-
-theorem allOK_false {os : List (Prof × Bool)} (h : os.all (·.2) = false) :
-    allOK os = ([], false) := by
-  simp [allOK, h]
-
-/-- Sequential composition of flagged results. -/
-def andThen (o : List Prof × Bool) (f : List Prof → Prof × Bool) : Prof × Bool :=
-  if o.2 then f o.1 else (Prof.dflt, false)
-
-theorem andThen_true {o : List Prof × Bool} (h : o.2 = true) (f : List Prof → Prof × Bool) :
-    andThen o f = f o.1 := by
-  simp [andThen, h]
-
-theorem andThen_false {o : List Prof × Bool} (h : o.2 = false) (f : List Prof → Prof × Bool) :
-    andThen o f = (Prof.dflt, false) := by
-  simp [andThen, h]
-
 /-- The profile of the gate `g` reading nodes with the profiles `ps`, and a flag. A `not` gate
 negates. An `and` or `or` gate with one input is the identity, with two inputs it combines the two
 profiles by distribution, and with three or more inputs it is a large gate: the product of the
@@ -1243,6 +1250,15 @@ theorem Gate.evalWith_eq (g : Gate) (v : List Bool) :
     g.evalWith (fun j => v.getD j false) = g.eval v := by
   cases g.kind <;> rfl
 
+theorem Gate.evalWith_and (ins : List ℕ) (val : ℕ → Bool) :
+    (⟨.and, ins⟩ : Gate).evalWith val = ins.all val := rfl
+
+theorem Gate.evalWith_or (ins : List ℕ) (val : ℕ → Bool) :
+    (⟨.or, ins⟩ : Gate).evalWith val = ins.any val := rfl
+
+theorem Gate.evalWith_not (ins : List ℕ) (val : ℕ → Bool) :
+    (⟨.not, ins⟩ : Gate).evalWith val = !val (ins.headD 0) := rfl
+
 theorem Gate.evalWith_congr {g : Gate} (hne : g.ins ≠ []) {val val' : ℕ → Bool}
     (h : ∀ j ∈ g.ins, val j = val' j) : g.evalWith val = g.evalWith val' := by
   rcases g with ⟨k, ins⟩
@@ -1254,8 +1270,8 @@ theorem Gate.evalWith_congr {g : Gate} (hne : g.ins ≠ []) {val val' : ℕ → 
     | cons j js => exact congrArg _ (h j (List.mem_cons_self ..))
 
 /-- A gate that is read at index `i` beyond the list is the default gate. -/
-theorem List.getD_eq_default {α : Type} [Inhabited α] {l : List α} {i : ℕ} (h : l.length ≤ i) :
-    l.getD i default = default := by
+theorem List.getD_eq_default {α : Type} (d : α) {l : List α} {i : ℕ} (h : l.length ≤ i) :
+    l.getD i d = d := by
   rw [List.getD_eq_getElem?_getD, List.getElem?_eq_none_iff.2 h]
   rfl
 
@@ -1367,15 +1383,18 @@ theorem Circuit.wellFormed_iff (C : Circuit) :
 
 /-! ### The profile of a node -/
 
-/-- The profile of the node `v` of `C` with the depth budget `d`, and a flag. -/
+/-- The profile of the node `v` of `C` with the depth budget `d`, and a flag. The flag is true
+for an input. For a gate it is true if the gate is well formed, if all its inputs have flag true
+with the smaller budget, and if the profile of the gate has flag true. -/
 def prof : ℕ → Circuit → ℕ → Prof × Bool
   | 0, C, v => if v < C.n then (Prof.litP ⟨v, true⟩, true) else (Prof.dflt, false)
   | d + 1, C, v =>
     if v < C.n then (Prof.litP ⟨v, true⟩, true)
     else
-      if gateOK C.n (v - C.n) (C.gates.getD (v - C.n) Gate.dflt) then
-        andThen (allOK ((C.gates.getD (v - C.n) Gate.dflt).ins.map fun j => prof d C j))
-          (profGate (C.gates.getD (v - C.n) Gate.dflt))
+      let g := C.gates.getD (v - C.n) Gate.dflt
+      let r := profGate g (g.ins.map fun j => (prof d C j).1)
+      if gateOK C.n (v - C.n) g then
+        (r.1, (g.ins.map fun j => (prof d C j).2).all id && r.2)
       else (Prof.dflt, false)
 
 theorem prof_zero_input (C : Circuit) {v : ℕ} (h : v < C.n) :
@@ -1389,8 +1408,11 @@ theorem prof_succ_input (d : ℕ) (C : Circuit) {v : ℕ} (h : v < C.n) :
 theorem prof_succ_gate (d : ℕ) (C : Circuit) {v : ℕ} (h : ¬ v < C.n) :
     prof (d + 1) C v =
       (if gateOK C.n (v - C.n) (C.gates.getD (v - C.n) Gate.dflt) then
-        andThen (allOK ((C.gates.getD (v - C.n) Gate.dflt).ins.map fun j => prof d C j))
-          (profGate (C.gates.getD (v - C.n) Gate.dflt))
+        ((profGate (C.gates.getD (v - C.n) Gate.dflt)
+            ((C.gates.getD (v - C.n) Gate.dflt).ins.map fun j => (prof d C j).1)).1,
+          ((C.gates.getD (v - C.n) Gate.dflt).ins.map fun j => (prof d C j).2).all id &&
+            (profGate (C.gates.getD (v - C.n) Gate.dflt)
+              ((C.gates.getD (v - C.n) Gate.dflt).ins.map fun j => (prof d C j).1)).2)
       else (Prof.dflt, false)) := by
   simp [prof, h]
 
@@ -1506,19 +1528,445 @@ theorem profGate_nodeOK {d n : ℕ} {k : GateKind} {ps : List Prof} (h : (profGa
     rw [hp]
     exact Prof.nodeOK_mono (Prof.nodeOK_negP (hps p (List.mem_singleton.2 rfl))) (Nat.le_succ d)
 
-theorem andThen_inv {o : List Prof × Bool} {f : List Prof → Prof × Bool} {p : Prof}
-    (h : andThen o f = (p, true)) : o.2 = true ∧ f o.1 = (p, true) := by
-  unfold andThen at h
-  split at h
-  · next heq => exact ⟨heq, h⟩
-  · exact absurd h (by simp)
+/-! ### The profile of a node is correct -/
 
-theorem allOK_inv {os : List (Prof × Bool)} {ps : List Prof} (h : allOK os = (ps, true)) :
-    os.all (·.2) = true ∧ ps = os.map Prod.fst := by
-  unfold allOK at h
-  split at h
-  · next heq => exact ⟨heq, (congrArg Prod.fst h).symm⟩
-  · exact absurd h (by simp)
+/-- The facts about an input. -/
+theorem prof_input_facts {d : ℕ} {C : Circuit} {v : ℕ} {xs : List Bool} (hxs : xs.length = C.n)
+    (hv : v < C.n) :
+    v < C.n + C.gates.length ∧
+    (C.levels (fun _ => 1)).getD v 0 ≤ d ∧
+    (C.levels (fun g => if g.large then 1 else 0)).getD v 0 ≤ 1 ∧
+    ((Prof.litP ⟨v, true⟩).pure = true →
+      (C.levels (fun g => if g.large then 1 else 0)).getD v 0 = 0) ∧
+    ((Prof.litP ⟨v, true⟩).pure = false →
+      1 ≤ (C.levels (fun g => if g.large then 1 else 0)).getD v 0) ∧
+    (C.values xs).getD v false =
+      (Prof.litP ⟨v, true⟩).eval (fun j => (C.values xs).getD j false) ∧
+    (Prof.litP ⟨v, true⟩).NodeOK d C.n := by
+  have hl1 : (C.levels (fun _ => 1)).getD v 0 = 0 := Circuit.levels_prefix C _ hv
+  have hlw : (C.levels (fun g => if g.large then 1 else 0)).getD v 0 = 0 := Circuit.levels_prefix C _ hv
+  refine ⟨by omega, by rw [hl1]; omega, by rw [hlw]; omega, fun _ => hlw,
+    fun hp => absurd hp (by simp [Prof.litP]), ?_, ?_⟩
+  · rw [Prof.eval_litP, Lit.eval]
+    have hval : (C.values xs).getD v false = xs.getD v false :=
+      Circuit.values_prefix C xs (by rw [hxs]; exact hv)
+    show (C.values xs).getD v false = ((C.values xs).getD v false == true)
+    rw [hval]
+    by_cases hb : xs.getD v false = true
+    · rw [hb]
+      rfl
+    · have hb' : xs.getD v false = false := by
+        cases hx : xs.getD v false with
+        | true => exact absurd hx hb
+        | false => rfl
+      rw [hb']
+      rfl
+  · exact ⟨Prof.balanced_litP _, Prof.good_litP (Nat.one_le_pow _ _ (by omega)) _, fun _ => Prof.lits_litP _,
+      Prof.below_litP hv⟩
+
+/-- **The profile of a node with flag true is correct.** The node exists, its depth is at most the
+budget, its weft at most one, the profile has the value of the node, and it has the invariants
+`Prof.NodeOK`. The profile is pure exactly when the weft below the node is zero. -/
+theorem prof_ok : ∀ (d : ℕ) (C : Circuit) (v : ℕ) (p : Prof) (xs : List Bool) (_hxs : xs.length = C.n),
+    prof d C v = (p, true) →
+    v < C.n + C.gates.length ∧
+    (C.levels (fun _ => 1)).getD v 0 ≤ d ∧
+    (C.levels (fun g => if g.large then 1 else 0)).getD v 0 ≤ 1 ∧
+    (p.pure = true → (C.levels (fun g => if g.large then 1 else 0)).getD v 0 = 0) ∧
+    (p.pure = false → 1 ≤ (C.levels (fun g => if g.large then 1 else 0)).getD v 0) ∧
+    (C.values xs).getD v false = p.eval (fun j => (C.values xs).getD j false) ∧
+    p.NodeOK d C.n := by
+  intro d
+  induction d with
+  | zero =>
+    intro C v p xs hxs h
+    rw [prof] at h
+    split at h
+    · next hv =>
+      cases congrArg Prod.fst h
+      exact prof_input_facts hxs hv
+    · exact absurd h (by simp)
+  | succ d ih =>
+    intro C v p xs hxs h
+    by_cases hv : v < C.n
+    · rw [prof_succ_input d C hv] at h
+      cases congrArg Prod.fst h
+      exact prof_input_facts hxs hv
+    · rw [prof_succ_gate d C hv] at h
+      split at h
+      · next hok =>
+        have hvN : C.n ≤ v := le_of_not_gt hv
+        obtain ⟨i, rfl⟩ : ∃ i, v = C.n + i := ⟨v - C.n, by omega⟩
+        rw [Nat.add_sub_cancel_left] at h hok
+        obtain ⟨g, hg⟩ : ∃ g, C.gates.getD i Gate.dflt = g := ⟨_, rfl⟩
+        rw [hg] at h hok
+        have hgok := (gateOK_iff C.n i g).1 hok
+        have hilen : i < C.gates.length := by
+          by_contra hc
+          have : g = Gate.dflt := by rw [← hg]; exact List.getD_eq_default Gate.dflt (by omega)
+          rw [this] at hgok
+          exact absurd hgok.2.1 (by simp [Gate.dflt])
+        -- the two flags
+        have hf := congrArg Prod.snd h
+        simp only [Bool.and_eq_true] at hf
+        have hflag : (profGate g (g.ins.map fun j => (prof d C j).1)).2 = true := hf.2
+        have hall : (g.ins.map fun j => (prof d C j).2).all id = true := hf.1
+        have hprof : p = (profGate g (g.ins.map fun j => (prof d C j).1)).1 := (congrArg Prod.fst h).symm
+        -- the facts about the inputs
+        have hIn : ∀ k, k < g.ins.length →
+            (C.levels (fun _ => 1)).getD (g.ins.getD k 0) 0 ≤ d ∧
+            (C.levels (fun g => if g.large then 1 else 0)).getD (g.ins.getD k 0) 0 ≤ 1 ∧
+            g.ins.getD k 0 < C.n + i ∧
+            (((prof d C (g.ins.getD k 0)).1).pure = true →
+              (C.levels (fun g => if g.large then 1 else 0)).getD (g.ins.getD k 0) 0 = 0) ∧
+            (((prof d C (g.ins.getD k 0)).1).pure = false →
+              1 ≤ (C.levels (fun g => if g.large then 1 else 0)).getD (g.ins.getD k 0) 0) ∧
+            (C.values xs).getD (g.ins.getD k 0) false =
+              (prof d C (g.ins.getD k 0)).1.eval (fun j => (C.values xs).getD j false) ∧
+            ((prof d C (g.ins.getD k 0)).1).NodeOK d C.n := by
+          intro k hk
+          have hflagk := (List.all_iff_getD id _ false |>.1 hall) k (by rw [List.length_map]; exact hk)
+          rw [List.getD_map_of_lt _ _ 0 false hk] at hflagk
+          have hp : prof d C (g.ins.getD k 0) = ((prof d C (g.ins.getD k 0)).1, true) := by
+            rw [Prod.mk.injEq]
+            exact ⟨rfl, hflagk⟩
+          obtain ⟨h1, h2, h3, h4, h5, h6, h7⟩ := ih C _ _ xs hxs hp
+          exact ⟨h2, h3, hgok.1 _ (List.mem_of_getD g.ins 0 hk), h4, h5, h6, h7⟩
+        -- the profile of the k-th input
+        have hnode : ∀ k, k < g.ins.length →
+            ((g.ins.map fun j => (prof d C j).1).getD k Prof.dflt) = (prof d C (g.ins.getD k 0)).1 := by
+          intro k hk
+          exact List.getD_map_of_lt _ _ 0 Prof.dflt hk
+        have hnodeOK : ∀ q ∈ g.ins.map fun j => (prof d C j).1, q.NodeOK d C.n := by
+          intro q hq
+          obtain ⟨k, hk, hd⟩ := List.exists_getD_of_mem Prof.dflt hq
+          rw [← hd, hnode k (by rw [List.length_map] at hk; exact hk)]
+          exact (hIn k (by rw [List.length_map] at hk; exact hk)).2.2.2.2.2.2
+        -- the levels at the gate
+        have hok' : gateOK C.n i (C.gates.getD i Gate.dflt) = true := by rw [hg]; exact hok
+        have hlev1 := Circuit.levels_gate C (fun _ => 1) hilen hok'
+        have hlevw := Circuit.levels_gate C (fun g => if g.large then 1 else 0) hilen hok'
+        rw [hg] at hlev1 hlevw
+        have hmax1 : ((g.ins.map fun j => (C.levels (fun _ => 1)).getD j 0)).foldr max 0 ≤ d := by
+          refine List.le_foldr_max fun a ha => ?_
+          obtain ⟨k, hk, hd⟩ := List.exists_getD_of_mem 0 ha
+          rw [← hd]
+          exact (hIn k hk).1
+        have hmaxw : ((g.ins.map fun j => (C.levels (fun g => if g.large then 1 else 0)).getD j 0)).foldr max 0 ≤ 1 := by
+          refine List.le_foldr_max fun a ha => ?_
+          obtain ⟨k, hk, hd⟩ := List.exists_getD_of_mem 0 ha
+          rw [← hd]
+          exact (hIn k hk).2.1
+        have hmaxw0 : (g.ins.map fun j => (prof d C j).1).all Prof.pure = true →
+            ((g.ins.map fun j => (C.levels (fun g => if g.large then 1 else 0)).getD j 0)).foldr max 0 = 0 := by
+          intro hpure
+          have hle : ((g.ins.map fun j => (C.levels (fun g => if g.large then 1 else 0)).getD j 0)).foldr max 0 ≤ 0 := by
+            refine List.le_foldr_max fun a ha => ?_
+            obtain ⟨k, hk, hd⟩ := List.exists_getD_of_mem 0 ha
+            rw [← hd]
+            have hpk := (List.all_iff_getD Prof.pure _ Prof.dflt |>.1 hpure) k (by rw [List.length_map]; exact hk)
+            rw [hnode k hk] at hpk
+            rw [(hIn k hk).2.2.2.1 hpk]
+          exact Nat.eq_zero_of_le_zero hle
+        have hmaxw1 : (g.ins.map fun j => (prof d C j).1).all Prof.pure = false →
+            1 ≤ ((g.ins.map fun j => (C.levels (fun g => if g.large then 1 else 0)).getD j 0)).foldr max 0 := by
+          intro himp
+          by_contra hcon
+          have hall' : (g.ins.map fun j => (prof d C j).1).all Prof.pure = true := by
+            rw [List.all_iff_getD]
+            intro k hk
+            have hk' : k < g.ins.length := by rw [List.length_map] at hk; exact hk
+            cases hfk : ((g.ins.map fun j => (prof d C j).1).getD k Prof.dflt).pure with
+            | true => rfl
+            | false =>
+              exfalso
+              apply hcon
+              have hmem : g.ins.getD k 0 ∈ g.ins := List.mem_of_getD g.ins 0 hk'
+              have hge := List.foldr_max_ge
+                (f := fun j => (C.levels (fun g => if g.large then 1 else 0)).getD j 0) hmem
+              rw [hnode k hk'] at hfk
+              exact Nat.le_trans ((hIn k hk').2.2.2.2.1 hfk) hge
+          rw [hall'] at himp
+          exact absurd himp (by simp)
+        -- the gate is large iff it reads at least three nodes
+        have hlarge : 2 < g.ins.length → g.kind ≠ .not → g.large = true := by
+          intro hl hk
+          simp only [Gate.large, Bool.and_eq_true, decide_eq_true_eq, bne_iff_ne]
+          exact ⟨hk, hl⟩
+        have hsmall : g.ins.length = 1 ∨ g.ins.length = 2 → g.large = false := by
+          intro hl
+          simp only [Gate.large]
+          rcases hl with hl | hl
+          · obtain ⟨a, ha⟩ := List.length_eq_one_iff.1 hl
+            rw [ha]; simp
+          · obtain ⟨a, b, hab⟩ := List.length_eq_two_iff.1 hl
+            rw [hab]; simp
+        -- the shape of the gate and its profile
+        have hlen : ∀ l : List Prof, (g.ins.map fun j => (prof d C j).1) = l → g.ins.length = l.length := by
+          intro l hl
+          rw [← hl, List.length_map]
+        have hget : ∀ (p₀ : Prof), (g.ins.map fun j => (prof d C j).1) = [p₀] →
+            (prof d C (g.ins.getD 0 0)).1 = p₀ := by
+          intro p₀ hl
+          have := hnode 0 (by rw [hlen [p₀] hl]; simp)
+          rw [hl] at this
+          exact this.symm
+        have hget2 : ∀ (p₀ q₀ : Prof), (g.ins.map fun j => (prof d C j).1) = [p₀, q₀] →
+            (prof d C (g.ins.getD 0 0)).1 = p₀ ∧ (prof d C (g.ins.getD 1 0)).1 = q₀ := by
+          intro p₀ q₀ hl
+          have h0 := hnode 0 (by rw [hlen [p₀, q₀] hl]; simp)
+          have h1 := hnode 1 (by rw [hlen [p₀, q₀] hl]; simp)
+          rw [hl] at h0 h1
+          exact ⟨h0.symm, h1.symm⟩
+        have hshape : (∃ p₀, (g.ins.map fun j => (prof d C j).1) = [p₀] ∧ g.ins.length = 1 ∧
+              p.pure = p₀.pure ∧ (prof d C (g.ins.getD 0 0)).1 = p₀ ∧ g.large = false ∧
+              ((g.kind = .not ∧ (profGate g (g.ins.map fun j => (prof d C j).1)).1 = Prof.negP p₀) ∨ (g.kind ≠ .not ∧ (profGate g (g.ins.map fun j => (prof d C j).1)).1 = p₀))) ∨
+            (∃ p₀ q₀, (g.ins.map fun j => (prof d C j).1) = [p₀, q₀] ∧ g.ins.length = 2 ∧
+              p.pure = (p₀.pure && q₀.pure) ∧ (prof d C (g.ins.getD 0 0)).1 = p₀ ∧
+              (prof d C (g.ins.getD 1 0)).1 = q₀ ∧ g.large = false ∧
+              ((g.kind = .and ∧ (profGate g (g.ins.map fun j => (prof d C j).1)).1 = Prof.andP p₀ q₀) ∨ (g.kind = .or ∧ (profGate g (g.ins.map fun j => (prof d C j).1)).1 = Prof.orP p₀ q₀))) ∨
+            (2 < g.ins.length ∧ g.kind ≠ .not ∧ p.pure = false ∧ g.large = true ∧
+              (g.ins.map fun j => (prof d C j).1).all Prof.pure = true ∧
+              ((g.kind = .and ∧ (profGate g (g.ins.map fun j => (prof d C j).1)).1 = Prof.bigP (Prof.bigAnd (g.ins.map fun j => (prof d C j).1))) ∨
+                (g.kind = .or ∧ (profGate g (g.ins.map fun j => (prof d C j).1)).1 = Prof.bigP (Prof.bigOr (g.ins.map fun j => (prof d C j).1))))) := by
+          rcases g with ⟨k, ins⟩
+          cases k with
+          | not =>
+            obtain ⟨p₀, hl, hp₀⟩ := profGate_inv_not _ hflag
+            have hp₀' : (profGate ⟨.not, ins⟩ (ins.map fun j => (prof d C j).1)).1 = Prof.negP p₀ := hp₀
+            have hpp : p = Prof.negP p₀ := by rw [hprof]; exact hp₀'
+            exact Or.inl ⟨p₀, hl, by rw [hlen [p₀] hl]; simp, by rw [hpp]; rfl, hget p₀ hl,
+              hsmall (Or.inl (by rw [hlen [p₀] hl]; simp)), Or.inl ⟨rfl, hp₀'⟩⟩
+          | and =>
+            rcases profGate_inv_and _ hflag with ⟨p₀, hl, hp₀⟩ | ⟨p₀, q₀, hl, hp₀⟩ |
+              ⟨p₀, q₀, r₀, rest, hl, hpure, hp₀⟩
+            · have hp₀' : (profGate ⟨.and, ins⟩ (ins.map fun j => (prof d C j).1)).1 = p₀ := hp₀
+              have hpp : p = p₀ := by rw [hprof]; exact hp₀'
+              exact Or.inl ⟨p₀, hl, by rw [hlen [p₀] hl]; simp, by rw [hpp], hget p₀ hl,
+                hsmall (Or.inl (by rw [hlen [p₀] hl]; simp)), Or.inr ⟨by simp, hp₀'⟩⟩
+            · have hp₀' : (profGate ⟨.and, ins⟩ (ins.map fun j => (prof d C j).1)).1 =
+                  Prof.andP p₀ q₀ := hp₀
+              have hpp : p = Prof.andP p₀ q₀ := by rw [hprof]; exact hp₀'
+              obtain ⟨e0, e1⟩ := hget2 p₀ q₀ hl
+              exact Or.inr (Or.inl ⟨p₀, q₀, hl, by rw [hlen [p₀, q₀] hl]; simp, by rw [hpp]; rfl,
+                e0, e1, hsmall (Or.inr (by rw [hlen [p₀, q₀] hl]; simp)), Or.inl ⟨rfl, hp₀'⟩⟩)
+            · have hp₀' : (profGate ⟨.and, ins⟩ (ins.map fun j => (prof d C j).1)).1 =
+                  Prof.bigP (Prof.bigAnd (ins.map fun j => (prof d C j).1)) := hp₀
+              have hpp : p = Prof.bigP (Prof.bigAnd (ins.map fun j => (prof d C j).1)) := by
+                rw [hprof]; exact hp₀'
+              right
+              right
+              exact ⟨by rw [hlen _ hl]; simp, by simp, by rw [hpp]; simp [Prof.bigP],
+                hlarge (by rw [hlen _ hl]; simp) (by simp), hpure, Or.inl ⟨rfl, hp₀'⟩⟩
+          | or =>
+            rcases profGate_inv_or _ hflag with ⟨p₀, hl, hp₀⟩ | ⟨p₀, q₀, hl, hp₀⟩ |
+              ⟨p₀, q₀, r₀, rest, hl, hpure, hp₀⟩
+            · have hp₀' : (profGate ⟨.or, ins⟩ (ins.map fun j => (prof d C j).1)).1 = p₀ := hp₀
+              have hpp : p = p₀ := by rw [hprof]; exact hp₀'
+              exact Or.inl ⟨p₀, hl, by rw [hlen [p₀] hl]; simp, by rw [hpp], hget p₀ hl,
+                hsmall (Or.inl (by rw [hlen [p₀] hl]; simp)), Or.inr ⟨by simp, hp₀'⟩⟩
+            · have hp₀' : (profGate ⟨.or, ins⟩ (ins.map fun j => (prof d C j).1)).1 =
+                  Prof.orP p₀ q₀ := hp₀
+              have hpp : p = Prof.orP p₀ q₀ := by rw [hprof]; exact hp₀'
+              obtain ⟨e0, e1⟩ := hget2 p₀ q₀ hl
+              exact Or.inr (Or.inl ⟨p₀, q₀, hl, by rw [hlen [p₀, q₀] hl]; simp, by rw [hpp]; rfl,
+                e0, e1, hsmall (Or.inr (by rw [hlen [p₀, q₀] hl]; simp)), Or.inr ⟨rfl, hp₀'⟩⟩)
+            · have hp₀' : (profGate ⟨.or, ins⟩ (ins.map fun j => (prof d C j).1)).1 =
+                  Prof.bigP (Prof.bigOr (ins.map fun j => (prof d C j).1)) := hp₀
+              have hpp : p = Prof.bigP (Prof.bigOr (ins.map fun j => (prof d C j).1)) := by
+                rw [hprof]; exact hp₀'
+              right
+              right
+              exact ⟨by rw [hlen _ hl]; simp, by simp, by rw [hpp]; simp [Prof.bigP],
+                hlarge (by rw [hlen _ hl]; simp) (by simp), hpure, Or.inr ⟨rfl, hp₀'⟩⟩
+        -- the weft at the gate in the three shapes
+        have hweft1 : ∀ a, g.ins = [a] →
+            ((g.ins.map fun j => (C.levels (fun g => if g.large then 1 else 0)).getD j 0)).foldr max 0 =
+              (C.levels (fun g => if g.large then 1 else 0)).getD a 0 := by
+          intro a ha
+          rw [ha]
+          simp
+        have hweft2 : ∀ a b, g.ins = [a, b] →
+            ((g.ins.map fun j => (C.levels (fun g => if g.large then 1 else 0)).getD j 0)).foldr max 0 =
+              max ((C.levels (fun g => if g.large then 1 else 0)).getD a 0)
+                ((C.levels (fun g => if g.large then 1 else 0)).getD b 0) := by
+          intro a b hab
+          rw [hab]
+          simp
+        have hins1 : g.ins.length = 1 → g.ins = [g.ins.getD 0 0] := by
+          intro hl
+          obtain ⟨a, ha⟩ := List.length_eq_one_iff.1 hl
+          rw [ha]
+          simp
+        have hins2' : g.ins.length = 2 → g.ins = [g.ins.getD 0 0, g.ins.getD 1 0] := by
+          intro hl
+          obtain ⟨a, b, hab⟩ := List.length_eq_two_iff.1 hl
+          rw [hab]
+          simp
+        -- the value of an input
+        have hval : ∀ k, k < g.ins.length →
+            (C.values xs).getD (g.ins.getD k 0) false =
+              (prof d C (g.ins.getD k 0)).1.eval (fun j => (C.values xs).getD j false) :=
+          fun k hk => (hIn k hk).2.2.2.2.2.1
+        have hval' : ∀ k, k < g.ins.length →
+            ((g.ins.map fun j => (prof d C j).1).getD k Prof.dflt).eval (fun j => (C.values xs).getD j false) =
+              (C.values xs).getD (g.ins.getD k 0) false := by
+          intro k hk
+          rw [hnode k hk]
+          exact (hval k hk).symm
+        refine ⟨by omega, ?_, ?_, ?_, ?_, ?_, ?_⟩
+        · rw [hlev1]
+          show (1 : ℕ) + _ ≤ d + 1
+          omega
+        · rw [hlevw]
+          rcases hshape with ⟨p₀, hl, hlen1, _, _, hlg, _⟩ | ⟨p₀, q₀, hl, hlen2, _, _, _, hlg, _⟩ |
+            ⟨_, _, _, hlg, hpure, _⟩
+          · have hif : (if g.large = true then 1 else 0) = 0 := by simp [hlg]
+            rw [hif, Nat.zero_add, hweft1 _ (hins1 hlen1)]
+            exact (hIn 0 (by rw [hlen1]; simp)).2.1
+          · have hif : (if g.large = true then 1 else 0) = 0 := by simp [hlg]
+            rw [hif, Nat.zero_add, hweft2 _ _ (hins2' hlen2)]
+            exact Nat.max_le.2 ⟨(hIn 0 (by rw [hlen2]; simp)).2.1, (hIn 1 (by rw [hlen2]; simp)).2.1⟩
+          · have hif : (if g.large = true then 1 else 0) = 1 := by simp [hlg]
+            rw [hif, hmaxw0 hpure]
+        · intro hpure
+          rw [hlevw]
+          rcases hshape with ⟨p₀, hl, hlen1, hpp, hp₀, hlg, hkind⟩ | ⟨p₀, q₀, hl, hlen2, hpp, hp₀, hq₀, hlg, hkind⟩ |
+            ⟨_, _, hpfalse, _, _, _⟩
+          · have hp1 : (prof d C (g.ins.getD 0 0)).1.pure = true := by rw [hp₀, ← hpp]; exact hpure
+            have hif : (if g.large = true then 1 else 0) = 0 := by simp [hlg]
+            rw [hif, Nat.zero_add, hweft1 _ (hins1 hlen1)]
+            exact (hIn 0 (by rw [hlen1]; simp)).2.2.2.1 hp1
+          · have hp : (prof d C (g.ins.getD 0 0)).1.pure = true ∧ (prof d C (g.ins.getD 1 0)).1.pure = true := by
+              have hp' : (p₀.pure && q₀.pure) = true := by rw [← hpp]; exact hpure
+              rw [hp₀, hq₀]
+              simpa only [Bool.and_eq_true] using hp'
+            have hif : (if g.large = true then 1 else 0) = 0 := by simp [hlg]
+            rw [hif, Nat.zero_add, hweft2 _ _ (hins2' hlen2),
+              (hIn 0 (by rw [hlen2]; simp)).2.2.2.1 hp.1, (hIn 1 (by rw [hlen2]; simp)).2.2.2.1 hp.2]
+            rfl
+          · exact absurd hpure (by rw [hpfalse]; simp)
+        · intro hp
+          rw [hlevw]
+          rcases hshape with ⟨p₀, hl, hlen1, hpp, hp₀, hlg, hkind⟩ | ⟨p₀, q₀, hl, hlen2, hpp, hp₀, hq₀, hlg, hkind⟩ |
+            ⟨_, _, _, hlg, _, _⟩
+          · have hp1 : (prof d C (g.ins.getD 0 0)).1.pure = false := by rw [hp₀, ← hpp]; exact hp
+            have hif : (if g.large = true then 1 else 0) = 0 := by simp [hlg]
+            rw [hif, Nat.zero_add, hweft1 _ (hins1 hlen1)]
+            exact (hIn 0 (by rw [hlen1]; simp)).2.2.2.2.1 hp1
+          · have hp1 : (prof d C (g.ins.getD 0 0)).1.pure = false ∨
+                (prof d C (g.ins.getD 1 0)).1.pure = false := by
+              have hpf : (p₀.pure && q₀.pure) = false := by rw [← hpp]; exact hp
+              rw [hp₀, hq₀]
+              cases ha : p₀.pure with
+              | true =>
+                rw [ha] at hpf
+                simp at hpf
+                exact Or.inr hpf
+              | false => exact Or.inl rfl
+            have hif : (if g.large = true then 1 else 0) = 0 := by simp [hlg]
+            rw [hif, Nat.zero_add, hweft2 _ _ (hins2' hlen2)]
+            rcases hp1 with hp1 | hp1
+            · exact Nat.le_trans ((hIn 0 (by rw [hlen2]; simp)).2.2.2.2.1 hp1) (Nat.le_max_left _ _)
+            · exact Nat.le_trans ((hIn 1 (by rw [hlen2]; simp)).2.2.2.2.1 hp1) (Nat.le_max_right _ _)
+          · have hif : (if g.large = true then 1 else 0) = 1 := by simp [hlg]
+            rw [hif]
+            omega
+        · rcases g with ⟨k, ins⟩
+          rw [← hxs, Circuit.values_getGate C xs hilen (by rw [hxs]; exact hok'), hg, hprof]
+          -- the value of the k-th input and the balance of its profile
+          have hE : ∀ k, k < ins.length →
+              (C.values xs).getD (ins.getD k 0) false =
+                (prof d C (ins.getD k 0)).1.eval (fun j => (C.values xs).getD j false) :=
+            fun k hk => (hIn k hk).2.2.2.2.2.1
+          have hB : ∀ k, k < ins.length → ((prof d C (ins.getD k 0)).1).Balanced :=
+            fun k hk => (hIn k hk).2.2.2.2.2.2.1
+          have hval2 : ∀ j ∈ ins,
+              (C.values xs).getD j false = (prof d C j).1.eval (fun j => (C.values xs).getD j false) := by
+            intro j hj
+            obtain ⟨k, hk, hd⟩ := List.exists_getD_of_mem 0 hj
+            rw [← hd]
+            exact hE k hk
+          cases k with
+          | not =>
+            rcases hshape with ⟨p₀, hl, hlen1, hpp, hp₀, hlg, hK⟩ |
+              ⟨_, _, _, _, _, _, _, _, hK⟩ | ⟨_, hkn, _, _, _, _⟩
+            · rcases hK with ⟨_, hpk⟩ | ⟨hk, _⟩
+              · have hl1 : ins.length = 1 := hlen1
+                have hk0 : (0 : ℕ) < ins.length := by rw [hl1]; simp
+                have hE0 := hE 0 hk0
+                rw [Gate.evalWith_not, hpk, Prof.eval_negP, ← hp₀, hB 0 hk0 _, ← hE0,
+                  List.headD_eq_getD]
+              · exact absurd rfl hk
+            · rcases hK with ⟨hk, _⟩ | ⟨hk, _⟩ <;> exact absurd hk (by simp)
+            · exact absurd rfl hkn
+          | and =>
+            rcases hshape with ⟨p₀, hl, hlen1, hpp, hp₀, hlg, hK⟩ |
+              ⟨p₀, q₀, hl, hlen2, hpp, hp₀, hq₀, hlg, hK⟩ | ⟨hl, hk, _, hlg, hpure, hK⟩
+            · rcases hK with ⟨hk, _⟩ | ⟨_, hpk⟩
+              · exact absurd hk (by simp)
+              · have hl1 : ins.length = 1 := hlen1
+                have hk0 : (0 : ℕ) < ins.length := by rw [hl1]; simp
+                have hE0 := hE 0 hk0
+                have hi : ins = [ins.getD 0 0] := hins1 hlen1
+                rw [Gate.evalWith_and, hpk, ← hp₀, ← hE0, hi]
+                simp
+            · rcases hK with ⟨_, hpk⟩ | ⟨hk, _⟩
+              · have hl2 : ins.length = 2 := hlen2
+                have hk0 : (0 : ℕ) < ins.length := by rw [hl2]; simp
+                have hk1 : (1 : ℕ) < ins.length := by rw [hl2]; simp
+                have hE0 := hE 0 hk0
+                have hE1 := hE 1 hk1
+                have hi : ins = [ins.getD 0 0, ins.getD 1 0] := hins2' hlen2
+                rw [Gate.evalWith_and, hpk, ← hp₀, ← hq₀, Prof.eval_andP, ← hE0, ← hE1, hi]
+                simp
+              · exact absurd hk (by simp)
+            · rcases hK with ⟨_, hpk⟩ | ⟨hk, _⟩
+              · have hL : ∀ q ∈ ins.map fun j => (prof d C j).1, q.Lits := by
+                  intro q hq
+                  exact (hnodeOK q hq).2.2.1 ((List.all_eq_true.1 hpure) q hq)
+                rw [Gate.evalWith_and, hpk, Prof.eval_bigP, Prof.eval_bigAnd _ hL, List.all_map]
+                exact List.all_congr_mem fun j hj => hval2 j hj
+              · exact absurd hk (by simp)
+          | or =>
+            rcases hshape with ⟨p₀, hl, hlen1, hpp, hp₀, hlg, hK⟩ |
+              ⟨p₀, q₀, hl, hlen2, hpp, hp₀, hq₀, hlg, hK⟩ | ⟨hl, hk, _, hlg, hpure, hK⟩
+            · rcases hK with ⟨hk, _⟩ | ⟨_, hpk⟩
+              · exact absurd hk (by simp)
+              · have hl1 : ins.length = 1 := hlen1
+                have hk0 : (0 : ℕ) < ins.length := by rw [hl1]; simp
+                have hE0 := hE 0 hk0
+                have hi : ins = [ins.getD 0 0] := hins1 hlen1
+                rw [Gate.evalWith_or, hpk, ← hp₀, ← hE0, hi]
+                simp
+            · rcases hK with ⟨hk, _⟩ | ⟨_, hpk⟩
+              · exact absurd hk (by simp)
+              · have hl2 : ins.length = 2 := hlen2
+                have hk0 : (0 : ℕ) < ins.length := by rw [hl2]; simp
+                have hk1 : (1 : ℕ) < ins.length := by rw [hl2]; simp
+                have hE0 := hE 0 hk0
+                have hE1 := hE 1 hk1
+                have hi : ins = [ins.getD 0 0, ins.getD 1 0] := hins2' hlen2
+                rw [Gate.evalWith_or, hpk, ← hp₀, ← hq₀, Prof.eval_orP, ← hE0, ← hE1, hi]
+                simp
+            · rcases hK with ⟨hk, _⟩ | ⟨_, hpk⟩
+              · exact absurd hk (by simp)
+              · have hL : ∀ q ∈ ins.map fun j => (prof d C j).1, q.Lits := by
+                  intro q hq
+                  exact (hnodeOK q hq).2.2.1 ((List.all_eq_true.1 hpure) q hq)
+                rw [Gate.evalWith_or, hpk, Prof.eval_bigP, Prof.dnfEval_bigOr _ hL, List.any_map]
+                have hd : ∀ j ∈ ins,
+                    (C.values xs).getD j false =
+                      (prof d C j).1.dnfEval (fun j => (C.values xs).getD j false) := by
+                  intro j hj
+                  have hmem : (prof d C j).1 ∈ ins.map fun j => (prof d C j).1 :=
+                    List.mem_map.2 ⟨j, hj, rfl⟩
+                  rw [(hnodeOK _ hmem).1 _]
+                  exact hval2 j hj
+                exact List.any_congr_mem hd
+        · rw [hprof]
+          exact profGate_nodeOK hflag hnodeOK
+      · exact absurd h (by simp)
 
 end Param
 
