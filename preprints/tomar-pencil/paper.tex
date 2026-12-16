@@ -63,9 +63,9 @@ ambient incidence structure.
 {\bf Corollary.} For the arc formed by a subplane of order three and its
 free points in an order-twelve plane, the pencil profile is impossible.
 
-The corollary uses Tomar's Theorem A [1]. The proof addresses one
-intersection profile. It leaves open the all-triangle profile, the general
-three-subplane bound and the existence of a plane of order twelve.
+Tomar's Theorem A [1] gives the corollary. Pages 8--33 give an
+independent computer-assisted proof for this profile. The all-triangle
+profile and the existence of a plane of order twelve remain open here.
 
 \sub{Incidence facts}
 The arc secants on $K$ form a $2$-$(40,4,1)$ design since every two points
@@ -80,7 +80,7 @@ to its 13 points are distinct by pair closure and exhaust the pencil.
 A spread therefore has exactly one line of $X_i$, since $13=10+3$.
 Throughout, a line of a subplane means its ambient extension when discussing
 outside points.
-\tagline{The proof uses an independent finite search. Pages 5--17 describe the Lean reduction. Pages 18--20 test its scope.}
+\tagline{Theorem 1 is proved in Lean. Page 33 identifies the two finite checks outside Lean in the independent proof.}
 
 \section{2}{The radial groups and the packets}
 The 13 secants through $O$ are the {\it radials}. Each supplies a group of
@@ -126,8 +126,8 @@ distinct ordered pairs, all $13\cdot12$ possible pairs. Thus the set is
 closed. Through each point it has four lines, and a line meets the other
 twelve at its four points. This is a projective plane of order three.
 It contains zeros, so it is new. The radial of $U$ now lies in three
-subplanes, contradicting [1, Theorem A] for a Tomar arc. This proves the
-corollary once Theorem 1 is established.
+subplanes, contradicting [1, Theorem A] for a Tomar arc. Alternatively,
+this configuration leads to the spread problem on page 8.
 \tagline{The rest of the proof assumes that no packet fills a bipartite block.}
 
 \section{3}{Counting along all thirteen directions}
@@ -264,8 +264,8 @@ from the incidence axioms. It proves that exact-cover search retains a
 mask of each actual cover, and the kernel rejects all 322 supplied tables.
 The formal grid census on pages 6, 7, 10--12 and 14--15 connects every
 sieved board to the tables. This proves Theorem 1. The corollary remains
-conditional in Lean. Its remaining spread problem is described on pages
-8, 9, 13, 16--17 and 21--28.
+conditional in Lean. The spread argument on pages 8--9, 13, 16--17 and
+21--33 reduces it to two finite checks on ternary arrays.
 
 \sub{Reference}
 [1] T.~S.~Tomar, {\it Subplanes of order 3 and maximal arcs in projective
@@ -425,8 +425,8 @@ pair of disjoint blocks must occur together exactly once across all 117
 spreads.
 
 For the general line bound [1, Theorem 7.6] uses 371 classified arrays
-and five choices of distinguished column per array. These SAT exclusions
-remain external.
+and five choices of distinguished column per array. The pencil argument
+below needs neither that classification nor those SAT exclusions.
 
 \sub{A restriction specific to the pencil}
 Let $d$ be the shared line of two original planes in the concentrated
@@ -872,10 +872,9 @@ of what remains by 99 candidates. Hence the search on page 9 with
 budget 99 would succeed for any choice of pivots. In Lean,
 {\code PackingCases} asks for a pivot rule giving an empty search
 for each such choice of nine on every regular parallel input passing
-the matching, equal-count and divisibility tests (page 19). This assertion
-remains open.
-The proof of the corollary still uses Theorem A of [1].
-\tagline{The grid census concerns Theorem 1. The remaining Lean hypothesis concerns only spreads.}
+the matching, equal-count and divisibility tests (page 19). Pages
+21--33 handle the two possible frequency patterns separately.
+\tagline{The grid census proves Theorem 1. The two outstanding formal checks concern the uniform pattern.}
 \section{18}{A design that passes the nine-spread test}
 The matching, equal-count and nine-spread tests allow the following
 example over the field of three elements. It also
@@ -1036,7 +1035,7 @@ This proves the proposition. It covers a family of inputs to the
 parallel problem. The argument does not show that the first four
 columns and directions of every surviving design have the form on
 page 18. The finite enumeration here is outside Lean.
-\tagline{The general rejection problem on page 17 remains open in the formal proof.}
+\tagline{Page 33 repeats this enumeration and treats two further arrays with the same method.}
 \section{21}{Two possible frequency patterns}
 In one off-diagonal square $Q$ let $u(x)$ count occurrences of $x$ in
 the common column and $e(y)$ those of $y$ in the fifth column $E$.
@@ -1200,7 +1199,7 @@ $(-1,1)$&0&0&0\cr
 $(-1,-1)$&24&6&0\cr}}
 $$
 The counts include all three $z$. This proves Proposition 4.
-\tagline{See {\code verification/mixed.py}. The general uniform case is still open here.}
+\tagline{See {\code verification/mixed.py}. The uniform computation starts on page 29.}
 
 \section{25}{An exact graph test for the remaining search}
 Fix direction $O$. Its four columns contribute three blocks each in
@@ -1240,10 +1239,10 @@ partition containing the requested pair and continue.
 
 \sub{Scope}
 Lean proves the graph test and excludes the mixed pattern by
-Proposition 4. The remaining problem is to rule out the clique on
-arbitrary uniform inputs. Proposition 2 handles one family. Pages
-27--28 give two necessary conditions and a shorter exact test.
-\tagline{A proof of the corollary without the cited line bound still needs the general exclusion.}
+Proposition 4. For uniform inputs, pages 27--28 give two necessary
+conditions and a shorter exact test. Pages 29--33 instead use
+individual pairs and the divisibility test of page 19.
+\tagline{For the independent proof, it suffices to rule out a clique on every uniform input.}
 
 \section{26}{Coupling before choosing coordinates}
 Here is an alternative proof of the coupling on page 23. It works
@@ -1336,9 +1335,9 @@ eligible anchors with the five partners. Each assignment must be
 realized by a candidate through that anchor.
 
 Both tests are proved in Lean. They apply to all nine arrays in the
-uniform case. The nonexistence of a clique passing the tests for
-arbitrary uniform designs remains open here.
-\tagline{The corollary still uses the cited theorem. The unconditional Lean result is Theorem 1.}
+uniform case. Page 29 drops the bijection requirements and asks
+only that each individual target have a candidate.
+\tagline{The general line bound in [1] concerns a larger class of designs than the pencil requires.}
 
 \section{28}{Seven anchors determine the other five}
 \sub{Proposition 7}
@@ -1379,5 +1378,218 @@ Thus the test adds exactly $G$. Conversely, the 108 spreads passing
 the test exhaust all targets by the count on page 25. Restriction to
 the anchors gives the required clique. Each specified vertex already
 has nine spreads, so it is unchanged.
-\tagline{Lean proves the test. Ruling out every seven-vertex choice for all uniform designs remains open.}
+\tagline{Lean proves the seven-anchor criterion. The following argument avoids enumerating the seven vertices.}
+
+\section{29}{The nine ternary laws}
+\sub{Proposition 8 (computer-assisted)}
+No uniform input admits the clique on page 25. We prove this on
+pages 29--33. First discard the distinguished column $E$. Of the
+resulting four-column arrays, only three need to be tested with $E$
+restored. The reduction uses individual pairs, so the chosen candidates
+need not fit together at this stage.
+
+\sub{The outer labels}
+Work over the field of three elements, with $2=-1$. Call the affine
+columns $U,V_0,V_1,V_{-1}$ as on page 18. The nine subarrays on
+page 22 are cells $z=(u,i)$. The four labels of their vertical triples
+are the entries of
+$$
+ p(u,i)=(u,i,i+u,i-u).
+$$
+Indeed, give the three original marks labels $0,1,2$ in each side
+column and label the common triple 0. Use $u=1$ for one cyclic
+order and $u=-1$ for the reverse. Rotation preserves the common
+frequencies. The two orders use disjoint common triples, both outside
+the original one. This numbers all vertical triples consistently.
+
+\sub{The inner digits}
+In each column write a point as $(j,h)$ with $j$ the vertical label.
+Order the other three directions once for all four columns. Choose
+$h$ so their lines are $h=mj+d$ in the prescribed slope order
+$m=0,1,-1$. To see this, number the lines of slope zero by $h$.
+The next bundle gives three disjoint permutations of $j$. All ternary
+permutations are affine and disjoint ones have the same slope.
+Reverse $h$ if necessary to give these slope one. The last bundle
+uses the other three permutations.
+
+In a cell take the first two inner digits $a,b$ as row coordinates.
+Each of the other digits is Latin in $a,b$. Every ternary Latin function
+is affine, by applying the same permutation argument to its rows.
+Orthogonality forces opposite ratios of the two coefficients. Hence
+the four inner digits have the form
+$$
+ a,\quad b,\quad w(b+sa)+q,\quad x(b-sa)+r,
+$$
+where $s,w,x$ are signs and $q,r$ are arbitrary field elements. The
+72 possibilities may initially be chosen independently in each cell.
+\tagline{The same order-three calculation gives both coordinate systems. See {\code UniformLaw} and {\code UniformPlane}.}
+
+\section{30}{Support at one anchor}
+\sub{Which pairs are needed?}
+Fix the vertical line $u=0$ in $U$. It has 54 target rows in the six
+cells $u\ne0$, and 27 target lines, the nine nonvertical lines in each
+side column. Call the anchor supported if each of these 81 pairs belongs
+to some candidate, without imposing $E$. A candidate consists of six
+rows using distinct symbols in each column and four lines in distinct
+directions avoiding those symbols, one per column. It contains one
+row of each of the six cells. Indeed, two rows in one cell share a
+symbol since the four inner coordinates realize all four directions.
+
+\sub{Generate candidates before choosing offsets}
+Write $h_U,h_c$ for the inner digits on the chosen row in cell $(u,i)$,
+where $c=0,1,-1$ names a side column. On each of the two occupied
+triples of $U$ the digits form a permutation of $i$. The three omitted
+side lines use all three slopes. In a side triple $j=i+cu$, the rows
+for $u=1,-1$ must use the two digits outside that line. Thus
+$$
+ h_U=A_u+e_u i,\qquad
+ h_c=d_c+(m+ec)j+u\,\delta_{c,j}.
+$$
+There are twelve independent signs $e_1,e_{-1},e,\delta_{c,j}$ and
+six shifts $D=(A_1,A_{-1},d_0,d_1,d_{-1},m)$. Given the cell signs
+of page 29, these digits specify all twelve offsets by subtraction,
+for instance $q=h_1-w(h_0+sh_U)$.
+
+\sub{One representative per translation class}
+Reverse $h_U$ separately in either occupied triple to make $s=1$
+at $i=0$. This preserves the test, which never uses a nonvertical
+line in $U$. There are now 16 free cell signs. For each sign word
+and each of the $2^{12}$ candidate words, the offset vector has form
+$v+MD$. The matrix depends only on the cell signs. Each shift adds
+a constant on each occupied $U$ triple and a linear function of
+common slope in the side columns. It permutes the targets, so support
+is constant on each coset of the image of $M$.
+\tagline{The signs in the four-column array and the signs specifying one candidate play different roles.}
+
+\section{31}{Joining the twelve lists}
+Reduce $v$ by the six columns of $M$, recording a shift that realizes
+the representative. Add every kernel shift to this solution. For each
+resulting candidate mark its six rows and three side lines in an
+81-bit set for the representative. Keep exactly the full sets.
+The counts from {\code verification/uniform\_local.cpp} are
+$$
+\vcenter{\halign{\strut #\hfil\qquad&\hfil#\qquad&\hfil#\cr
+Rank of $M$&Sign words&Supported word--offset pairs\cr
+\noalign{\hrule height.45pt\vskip2pt}
+3&1&729\cr 4&36&0\cr 5&1,251&21,852\cr 6&64,248&396\cr}}
+$$
+There are 793 different sign words with at least one representative.
+
+\sub{Change of anchor}
+For a vertical line $p_D=h$ take $u'=p_D-h$ and $i'=p_F$ for another
+column $F$. Put the last columns in the order for which $p_F+p_D$
+and $p_F-p_D$ are signed copies of their forms. Indeed the four
+forms represent all projective directions. Use the same multipliers
+on the inner digits, so the slope labels are unchanged. The translations
+of vertical labels just change intercepts.
+
+To see the action within a cell, write its digit vector as
+$\sigma p(A,B)+v$ with componentwise signs
+$\sigma=(s,1,w,x)$, $(A,B)=(sa,b)$ and $v=(0,0,q,r)$.
+The same linear change of variables applies to $p(A,B)$.
+Thus the signs are permuted. Divide by the new second sign by
+absorbing it in both variables. If the permuted signs before division
+are $S_U,S_0,S_1,S_{-1}$ and the signed, permuted offsets are $v'$,
+the new offsets for $c=1,-1$ are
+$$
+ v'_c-S_c(S_0v'_0+cS_Uv'_U).
+$$
+This subtracts the contributions of the first two digits. Reversing
+an occupied $U$ triple changes both $S_U$ and $v'_U$ and leaves
+the result fixed. Reduce it modulo the local shifts on page 30.
+
+\sub{Joining the signs}
+Undo the two independent reversals in each word. Regard the two
+rows of three cells as a directed edge. The three ordered rows of the
+full array make a closed walk of length three, since the three anchors
+in $U$ see rows $(1,2),(2,0),(0,1)$.
+\tagline{Keep the starting row of the walk. All three vertical labels have prescribed names.}
+
+\section{32}{The three remaining arrays}
+The walks give 6,272 arrays. Testing the other nine sign words in
+column order and then label order leaves successively
+$$
+ 1093,\ 721,\ 655,\ 496,\ 433,\ 370,\ 307,\ 244,\ 181.
+$$
+For each array the twelve projections of the 18 offsets on page 31
+are linear. First impose membership in the affine span of each
+supported list by row reduction. Then test actual membership.
+Adding $D_C+m p_C$ to each digit in column $C$ relabels its points
+and lines, permuting slopes in common. The corresponding changes
+of offsets vanish under all twelve projections. Factor out their span
+by reducing a basis of the homogeneous solutions modulo these changes.
+Enumerate all linear combinations of the reduced basis about one
+particular solution. These are the counts in {\code verification/uniform.py}.
+$$
+\vcenter{\halign{\strut\hfil#\qquad&\hfil#\qquad&\hfil#\qquad&\hfil#\qquad&\hfil#\cr
+Arrays&Equation rank&Shift rank&Free digits&Survivors\cr
+\noalign{\hrule height.45pt\vskip2pt}
+108&12&4&2&0\cr 72&10&4&4&0\cr 1&15&2&1&3\cr}}
+$$
+In the last row every sign is positive.
+
+\sub{A direct proof of the offsets for positive signs}
+Write $X=i+u,\ Y=i-u$. Each of the three functions $q,r,Xq+Yr$
+sums to zero on the six cells off any vertical anchor. Indeed, choose
+one candidate there. In each column the six occupied digits sum to
+zero, by taking the complement of the omitted line. This proves the
+claim for $q,r$ by subtraction. In a column the sum of label times
+digit over the six points is the omitted slope, counting vertical as
+zero. This follows from $\sum j^2=-1$. The four slopes sum to zero.
+On a row the four products sum to $Xq+Yr$ by page 29.
+
+For any parallel class the three six-cell sums count each cell twice.
+Thus the total and then each three-cell line sum vanish. At fixed $Y$
+this gives $\sum_X Xq=0$ and $\sum_X q=0$, so $q$ is constant there.
+Likewise $r$ depends only on $X$. Each is affine in its argument by
+its three-term sum. The moment on $X=Y$ forces opposite slopes.
+Constant terms merely translate the last two columns. This leaves
+$$ q=tY,\qquad r=-tX,\qquad t=0,1,-1. $$
+\tagline{Lean proves the positive-sign argument and invariance under the two translations.}
+
+\section{33}{Restoring the distinguished column}
+\sub{The last test}
+For each of the three arrays on page 32, form the 81 rows and 48
+affine lines, each with its direction point. To generate the possible
+spreads before imposing $E$, choose an anchor and one row in each of
+its six cells. Discard any repeated symbol. The three unused points
+in each column must form a line, and the four directions must differ.
+This checks exactly the possibilities of page 30.
+
+An $E$-symbol occurs on a transversal of the four columns and hence
+once in each of the nine cells. List transversals in cell order and
+partition the rows by branching at the first unused row, as on
+page 20. For each partition discard spreads containing two members
+of any one part. For disjoint blocks outside the axis, test coverage
+of each pair except two rows in one part. For any surviving partition
+try all transversals as nine-row witnesses on page 19. This step
+requires every internal pair to be a target and every surviving
+candidate to meet the witness in zero, one or six rows.
+$$
+\vcenter{\halign{\strut #\hfil\qquad&\hfil#\qquad&\hfil#\cr
+&$t=0$&Each of $t=1,-1$\cr
+\noalign{\hrule height.45pt\vskip2pt}
+Candidates before $E$&7,776&1,620\cr
+Transversals&648&135\cr
+Partitions&63,666&375\cr
+\noalign{\hrule height.45pt\vskip2pt}
+First failure on two lines&51,840&375\cr
+First failure on a line and a row&11,664&0\cr
+First failure on two rows&144&0\cr
+Nine-row obstruction&18&0\cr}}
+$$
+The middle column reproduces Proposition 2. No partition survives.
+This proves Proposition 8. By pages 17 and 21--25, an extension would
+have to be mixed or uniform. Propositions 4 and 8 rule out both.
+Together with Theorem 1 and the full block argument on pages 2 and
+8, this proves the corollary independently of the line bound in [1].
+
+\sub{Formal scope}
+Lean proves the reduction to two finite assertions. The first,
+{\code Uniform.Signs}, says that support at every anchor forces
+positive signs. The second, {\code Uniform.Endings}, excludes each
+fifth column in the three arrays of page 32. Both enumerations remain
+outside Lean. The formal corollary {\code exclude\_of\_checks}
+requires both as hypotheses.
+\tagline{The last enumeration is in {\code verification/uniform\_finish.py}. Run it through {\code verification/uniform.py}.}
 \end{document}
