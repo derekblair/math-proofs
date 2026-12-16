@@ -1,7 +1,7 @@
 import MathProofs.C10StrongClique.Pentagon
 import MathProofs.C10StrongClique.Small.Budget
 
-/-! A six-vertex cover with very small total slack forces a ten-cycle. -/
+/-! A cover with at least five vertices and sufficiently small total slack forces a ten-cycle. -/
 
 namespace C10Profile.Common
 open Finset SimpleGraph
@@ -9,10 +9,12 @@ open Finset SimpleGraph
 variable {V : Type} [Fintype V] [DecidableEq V] {G H : SimpleGraph V}
 variable [DecidableRel G.Adj] [DecidableRel H.Adj]
 
-theorem slack (R : Finset V) (size : R.card = 6)
+theorem allocation {d a : ℕ} (R : Finset V)
     (cover : ∀ ⦃x y⦄, H.Adj x y → x ∈ R ∨ y ∈ R) (sub : H ≤ G)
-    (cap : ∀ x, G.degree x ≤ 11) (large : 64 ≤ H.edgeFinset.card) :
-    (G.induce (R : Set V)).edgeFinset.card ≤ 2 ∧ ∀ x ∈ R, 9 ≤ (ext H R x).card := by
+    (cap : ∀ x, G.degree x ≤ d) (large : R.card * d ≤ H.edgeFinset.card + a) :
+    let K := G.induce (R : Set V)
+    ∃ D : R → ℕ, K.edgeFinset.card + ∑ v, D v ≤ a ∧
+      ∀ v : R, (ext H R v).card + K.degree v + D v = d := by
   let K := G.induce (R : Set V)
   let N (x : R) := ext H R x
   let A := K.edgeFinset.image (Sym2.map Subtype.val)
@@ -33,9 +35,9 @@ theorem slack (R : Finset V) (size : R.card = 6)
       · exact hit _ _ h a
       · rw [Sym2.eq_swap]; exact hit _ _ h.symm a
   have bc : B.card ≤ ∑ x, (N x).card := card_image_le.trans (by rw [card_sigma])
-  have high := large.trans ((card_le_card incl).trans ((card_union_le _ _).trans
-    (Nat.add_le_add (show A.card ≤ K.edgeFinset.card from card_image_le) bc)))
-  have budget (x : R) : (N x).card + K.degree x ≤ 11 := by
+  have high := (card_le_card incl).trans ((card_union_le _ _).trans
+    (Nat.add_le_add (show A.card ≤ K.edgeFinset.card from card_image_le) bc))
+  have budget (x : R) : (N x).card + K.degree x ≤ d := by
     have m : (K.neighborFinset x).image Subtype.val ⊆ G.neighborFinset x ∩ R := by
       intro v hv
       obtain ⟨w,hw,rfl⟩ := mem_image.mp hv
@@ -49,37 +51,43 @@ theorem slack (R : Finset V) (size : R.card = 6)
     apply (Nat.add_le_add (card_le_card l) u).trans
     rw [card_sdiff_add_card_inter,card_neighborFinset_eq_degree]
     exact cap _
-  let D (x : R) := 11 - ((N x).card + K.degree x)
-  have eq : ∑ x, ((N x).card + K.degree x + D x) = 66 := by
-    have h (x : R) : (N x).card + K.degree x + D x = 11 :=
+  let D (x : R) := d - ((N x).card + K.degree x)
+  have eq : ∑ x, ((N x).card + K.degree x + D x) = R.card * d := by
+    have h (x : R) : (N x).card + K.degree x + D x = d :=
       Nat.add_sub_of_le (budget x)
-    simp [h,size]
+    simp [h]
   rw [sum_add_distrib,sum_add_distrib,sum_degrees_eq_twice_card_edges] at eq
-  refine ⟨show K.edgeFinset.card ≤ 2 by omega,?_⟩
+  exact ⟨D,show K.edgeFinset.card + ∑ v, D v ≤ a by omega,fun v => Nat.add_sub_of_le (budget v)⟩
+
+theorem slack {d a : ℕ} (R : Finset V)
+    (cover : ∀ ⦃x y⦄, H.Adj x y → x ∈ R ∨ y ∈ R) (sub : H ≤ G)
+    (cap : ∀ x, G.degree x ≤ d) (large : R.card * d ≤ H.edgeFinset.card + a) :
+    (G.induce (R : Set V)).edgeFinset.card ≤ a ∧ ∀ x ∈ R, d - a ≤ (ext H R x).card := by
+  let K := G.induce (R : Set V)
+  obtain ⟨D,b,h⟩ := allocation R cover sub cap large
+  change K.edgeFinset.card + ∑ v, D v ≤ a at b
+  refine ⟨show K.edgeFinset.card ≤ a by omega,?_⟩
   intro x hx
   let v : R := ⟨x,hx⟩
   have small : D v ≤ ∑ w, D w := single_le_sum (f := D) (fun _ _ => Nat.zero_le _) (mem_univ v)
   have few : K.degree v ≤ K.edgeFinset.card := by
     rw [← card_incidenceFinset_eq_degree]; exact card_le_card (K.incidenceFinset_subset _)
-  change 9 ≤ (N v).card
-  unfold D at *
+  have eq : (ext H R x).card + K.degree v + D v = d := h v
   omega
 
-omit [DecidableEq V] in
-theorem six_cover (sub : H ≤ G) (strong : StrongEdges G H) (free : Free G)
-    (cap : ∀ x, G.degree x ≤ 11) (cover : Cover H 6) : H.edgeFinset.card ≤ 63 := by
-  classical
-  by_contra! large
-  obtain ⟨R,size,c⟩ := cover
-  obtain ⟨inside,spokes⟩ := slack R size c sub cap large
-  obtain ⟨v,gap⟩ := pentagon (G.induce (R : Set V)) inside (by simp [size])
+theorem tight {d a : ℕ} (sub : H ≤ G) (strong : StrongEdges G H) (free : Free G)
+    (cap : ∀ x, G.degree x ≤ d) (R : Finset V) (size : 5 ≤ R.card)
+    (c : ∀ ⦃x y⦄, H.Adj x y → x ∈ R ∨ y ∈ R) (large : R.card * d ≤ H.edgeFinset.card + a)
+    (few : a ≤ 2) (enough : 8 ≤ d - a) : False := by
+  obtain ⟨inside,spokes⟩ := slack R c sub cap large
+  obtain ⟨v,gap⟩ := pentagon (G.induce (R : Set V)) (inside.trans few) (by simpa using size)
   let p : Fin 5 ↪ V := v.trans (Function.Embedding.subtype _)
   have mem (i) : p i ∈ R := (v i).property
   let S (i : Fin 5) := ext G R (p i) ∩ ext G R (p (i+1))
   have big (i) : 5 ≤ (S i).card :=
-    (show 5 ≤ 6 by decide).trans (many sub strong free
+    many (r := 5) sub strong free
       (fun e => (show ∀ i : Fin 5, i ≠ i+1 by decide) i (p.injective e)) (gap i)
-      (spokes _ (mem i)) (spokes _ (mem (i+1))))
+      (enough.trans (spokes _ (mem i))) (enough.trans (spokes _ (mem (i+1))))
   obtain ⟨q,hq⟩ := transversal S big
   apply alternating free p q
   · exact fun i j e => (mem_sdiff.mp (mem_inter.mp (hq j)).1).2 (e ▸ mem i)
@@ -87,5 +95,21 @@ theorem six_cover (sub : H ≤ G) (strong : StrongEdges G H) (free : Free G)
   obtain ⟨a,b⟩ := mem_inter.mp (hq i)
   exact ⟨(G.mem_neighborFinset _ _).mp (mem_sdiff.mp a).1,
     (G.mem_neighborFinset _ _).mp (mem_sdiff.mp b).1⟩
+
+omit [DecidableEq V] in
+theorem six_cover (sub : H ≤ G) (strong : StrongEdges G H) (free : Free G)
+    (cap : ∀ x, G.degree x ≤ 11) (cover : Cover H 6) : H.edgeFinset.card ≤ 63 := by
+  classical
+  by_contra! large
+  obtain ⟨R,size,c⟩ := cover
+  exact tight (a := 2) sub strong free cap R (by omega) c (by omega) le_rfl (by decide)
+
+omit [DecidableEq V] in
+theorem five_cover (sub : H ≤ G) (strong : StrongEdges G H) (free : Free G)
+    (cap : ∀ x, G.degree x ≤ 8) (cover : Cover H 5) : H.edgeFinset.card ≤ 39 := by
+  classical
+  by_contra! large
+  obtain ⟨R,size,c⟩ := cover
+  exact tight (a := 0) sub strong free cap R (by omega) c (by omega) (by decide) le_rfl
 
 end C10Profile.Common

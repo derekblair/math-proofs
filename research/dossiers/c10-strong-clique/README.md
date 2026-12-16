@@ -2,8 +2,8 @@
 
 **Formal verification is partial.** The [paper](../../../preprints/c10-strong-clique/paper.pdf)
 and [Lean proof map](../../../lean/docs/c10-strong-clique.md) give unconditional
-exact values for caps 0 through 4 and every cap at least 11. All lower bounds
-are proved in Lean. For caps 5 through 10 the upper bounds in this dossier
+exact values for caps 0 through 5 and every cap at least 10. All lower bounds
+are proved in Lean. For caps 6 through 9 some upper bounds in this dossier
 still rely on paper arguments and external computations. See
 [VERIFY-183](../../../VERIFY-183.md) for the remaining obligations.
 
@@ -18,7 +18,9 @@ The proposed maxima in finite simple graphs with no ordinary ten-cycle are
 | Maximum strong-clique size | 0 | 1 | 5 | 10 | 18 | 22 | 28 | 34 | 39 | 9Δ−36 |
 
 See [caps zero through six](LOW-DEGREES.md), [cap seven](DEGREE7.md),
-and [cap eight](DEGREE8.md). The computations and replay instructions
+and [cap eight](DEGREE8.md). An [alternative cap-six argument](LOW-DEGREES.md#an-alternative-proof-for-five-matched-pairs-at-cap-six)
+uses only the matching decomposition, degree sums and short paths for
+the remaining five-pair case. It has not been formalized. The computations and replay instructions
 below describe the original research checks. The formal proof uses
 separate certificates checked by the Lean kernel. No priority claim.
 
@@ -64,7 +66,7 @@ endpoints. Take a maximum matching of k edges in H.
    63 edges at Δ=11 using the same formula and the strong-adjacency
    condition on a six-vertex cover. At Δ=10 the
    [degree-ten reduction and exact check](DEGREE10-SMALL-MATCHING.md)
-   prove the target of 54 for k≤6. At Δ=9 the [degree-nine proof](DEGREE9.md) closes all k≤6 cases.
+   prove the target of 54 for k≤6. The [Lean proof](../../../lean/MathProofs/C10StrongClique/Middle/TenCover.lean) handles the cover directly. At Δ=9 the [degree-nine proof](DEGREE9.md) closes all k≤6 cases.
 4. For k=7 or 8, add optional edges on the support in sorted order,
    pruning presence if the edge closes a nine-edge path. This gives
    2,793 and 22 ambient charts, respectively. An exterior vertex's

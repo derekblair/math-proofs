@@ -63,10 +63,10 @@ variable [Fintype V] [DecidableEq V] [DecidableRel G.Adj] [DecidableRel H.Adj]
 def ext (G : SimpleGraph V) [DecidableRel G.Adj] (R : Finset V) (x : V) :=
   G.neighborFinset x \ R
 
-theorem many (sub : H ≤ G) (strong : StrongEdges G H) (free : Free G)
+theorem many {r : ℕ} (sub : H ≤ G) (strong : StrongEdges G H) (free : Free G)
     {R : Finset V} {x y : V} (ne : x ≠ y) (miss : ¬ G.Adj x y)
-    (hx : 9 ≤ (ext H R x).card) (hy : 9 ≤ (ext H R y).card) :
-    6 ≤ (ext G R x ∩ ext G R y).card := by
+    (hx : r + 3 ≤ (ext H R x).card) (hy : r + 3 ≤ (ext H R y).card) :
+    r ≤ (ext G R x ∩ ext G R y).card := by
   have incl (u : V) : ext H R u ⊆ ext G R u :=
     sdiff_subset_sdiff (fun _ h => (G.mem_neighborFinset _ _).mpr (sub ((H.mem_neighborFinset _ _).mp h))) Subset.rfl
   have block (u v : V) (z) (hz : z ∈ ext H R u \ ext G R v) :
@@ -75,8 +75,8 @@ theorem many (sub : H ≤ G) (strong : StrongEdges G H) (free : Free G)
     obtain ⟨a,b⟩ := mem_sdiff.mp m
     exact ⟨(H.mem_neighborFinset _ _).mp a,
       fun e => n (mem_sdiff.mpr ⟨(G.mem_neighborFinset _ _).mpr e,b⟩)⟩
-  have go (u v : V) (hu : 9 ≤ (ext H R u).card)
-      (z : (ext H R u \ ext G R v).card ≤ 3) : 6 ≤ (ext G R u ∩ ext G R v).card := by
+  have go (u v : V) (hu : r + 3 ≤ (ext H R u).card)
+      (z : (ext H R u \ ext G R v).card ≤ 3) : r ≤ (ext G R u ∩ ext G R v).card := by
     have eq := card_sdiff_add_card_inter (ext H R u) (ext G R v)
     exact le_trans (by omega) (card_le_card (inter_subset_inter (incl u) Subset.rfl))
   rcases exclusive sub strong free ne miss _ _ (block x y) (block y x) with z|z

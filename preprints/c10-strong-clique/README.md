@@ -4,12 +4,12 @@
 
 For a finite simple graph with no ordinary cycle of length ten, take a set of edges in which each two disjoint edges have endpoints joined by an ambient edge. How large can this set be if every vertex has degree at most d?
 
-The **proved maximum** is 0, 1, 5, 10 and 18 at caps 0, 1, 2, 3 and 4 respectively. For every d ≥ 11 it is 9d − 36. At each cap from 5 through 10 Lean proves attainment of the proposed maximum and reduces the upper bound to a finite list of cases. The [last page](paper.pdf#page=8) specifies the outstanding matching sizes and orders. The proposed value 39 at cap eight already exceeds 9d − 36 there.
+The **proved maximum** is 0, 1, 5, 10, 18 and 22 at caps 0, 1, 2, 3, 4 and 5 respectively. For every d ≥ 10 it is 9d − 36. At each cap from 6 through 9 Lean proves attainment of the proposed maximum and reduces the upper bound to a finite list of cases. The [last page](paper.pdf#page=11) specifies the outstanding matching sizes and orders. The proposed value 39 at cap eight already exceeds 9d − 36 there.
 
 ```lean
 import MathProofs.C10StrongClique
 
-example (d : ℕ) (h : d ≤ 4 ∨ 11 ≤ d) :
+example (d : ℕ) (h : d ≤ 5 ∨ 10 ≤ d) :
     IsGreatest (C10Profile.sizes d) (C10Profile.target d) :=
   C10Profile.exact_verified d h
 ```

@@ -39,24 +39,13 @@ private theorem rotate : ∀ (j : Fin 10) (i : Fin 9),
 
 variable [Fintype V]
 
-theorem path (h : Free G) (n : 10 ≤ Fintype.card V) :
-    ∃ (K : SimpleGraph V) (v : Fin 10 ↪ V), G ≤ K ∧ Free K ∧
+omit [Fintype V] in
+private theorem added {K : SimpleGraph V} (safe : Free K) {x y : V}
+    (cyc : ¬ Free (K ⊔ edge x y)) :
+    ∃ v : Fin 10 ↪ V, ((v 9 = x ∧ v 0 = y) ∨ (v 9 = y ∧ v 0 = x)) ∧
       ∀ i : Fin 9, K.Adj (v i.castSucc) (v i.succ) := by
   classical
-  let S := {K | G ≤ K ∧ Free K}
-  obtain ⟨K,⟨sub,safe⟩,maximal⟩ := (Set.toFinite S).exists_maximal ⟨G,le_rfl,h⟩
-  obtain ⟨z⟩ : Nonempty (Fin 10 ↪ V) :=
-    Function.Embedding.nonempty_of_card_le (by simpa using n)
-  obtain ⟨t,gap⟩ : ∃ t, ¬ K.Adj (z t) (z (t+1)) := by
-    by_contra! all; exact Fan.ring safe _ z.injective all
-  let J := K ⊔ edge (z t) (z (t+1))
-  have more : K ≤ J := le_sup_left
-  have cyc : ¬ Free J := by
-    intro bad
-    apply gap
-    apply maximal (show J ∈ S from ⟨sub.trans more,bad⟩) more
-    exact Or.inr ((edge_adj _ _ _ _).mpr ⟨.inl ⟨rfl,rfl⟩,fun e =>
-      (show ∀ i : Fin 10, i ≠ i+1 by decide) t (z.injective e)⟩)
+  let J := K ⊔ edge x y
   unfold Free at cyc
   obtain ⟨⟨f,hf⟩,inj⟩ := (cycleGraph_isContained_iff (by decide : 2 < 10)).mpr
     (not_not.mp cyc)
@@ -65,7 +54,12 @@ theorem path (h : Free G) (n : 10 ≤ Fintype.card V) :
   obtain ⟨j,miss⟩ : ∃ i, ¬ K.Adj (f i) (f (i+1)) := by
     by_contra! all; exact Fan.ring safe f inj all
   let v : Fin 10 ↪ V := ⟨fun i => f (i+(j+1)),fun _ _ e => add_right_cancel (inj e)⟩
-  refine ⟨K,v,sub,safe,?_⟩
+  refine ⟨v,?_,?_⟩
+  · have eu := (show K.Adj (f j) (f (j+1)) ∨ _ from steps j).resolve_left miss
+    have eq : v 9 = f j := congrArg f ((show ∀ t : Fin 10, 9+(t+1) = t by decide) j)
+    have eq' : v 0 = f (j+1) := congrArg f (zero_add _)
+    rw [eq,eq']
+    exact ((edge_adj _ _ _ _).mp eu).1
   intro i
   obtain ⟨a,b,d⟩ := rotate j i
   change K.Adj (f _) (f (i.succ + (j+1)))
@@ -77,25 +71,25 @@ theorem path (h : Free G) (n : 10 ≤ Fintype.card V) :
   have neq : r ≠ j := a
   have rev : ¬ (r = j+1 ∧ r+1 = j) :=
     (show ∀ r j : Fin 10, ¬ (r = j+1 ∧ r+1 = j) by decide) _ _
-  have x := (edge_adj _ _ _ _).mp e
-  have y := (edge_adj _ _ _ _).mp e'
+  have ex := (edge_adj _ _ _ _).mp e
+  have ey := (edge_adj _ _ _ _).mp e'
   have inj' (u w) (eq : f u = f w) : u = w := inj eq
   grind
 
 variable [DecidableRel G.Adj]
 
-theorem low_pair (h : Free G) (n : 10 ≤ Fintype.card V) :
-    ∃ x y : V, x ≠ y ∧ G.degree x + G.degree y ≤ 9 + 2*(Fintype.card V-10) := by
+private theorem ends (h : Free G) (v : Fin 10 ↪ V)
+    (step : ∀ i : Fin 9, G.Adj (v i.castSucc) (v i.succ)) :
+    G.degree (v 9) + G.degree (v 0) ≤ 9 + 2*(Fintype.card V-10) := by
   classical
-  obtain ⟨K,v,sub,safe,step⟩ := path h n
   let A := univ.filter fun i : Fin 9 => G.Adj (v 9) (v i.castSucc)
   let B := univ.filter fun i : Fin 9 => G.Adj (v 0) (v i.succ)
   have disj : Disjoint A B := by
     apply Finset.disjoint_left.mpr
     intro i hi hj
-    have s := sub (mem_filter.mp hi).2
-    have t := sub (mem_filter.mp hj).2
-    apply Fan.ring safe (v ∘ flip i) (v.injective.comp (fun a b => flip_inj i a b))
+    have s := (mem_filter.mp hi).2
+    have t := (mem_filter.mp hj).2
+    apply Fan.ring h (v ∘ flip i) (v.injective.comp (fun a b => flip_inj i a b))
     intro j
     simp only [Function.comp_apply]
     rcases flip_adj i j with ⟨a,l,r⟩|⟨a,l,r⟩|⟨l,r⟩|⟨l,r⟩ <;> rw [l,r]
@@ -125,14 +119,44 @@ theorem low_pair (h : Free G) (n : 10 ≤ Fintype.card V) :
     exact (card_le_card incl).trans ((card_union_le _ _).trans (Nat.add_le_add_right card_image_le _))
   have l := bound 9 Fin.castSucc A (by decide) (fun j e => mem_filter.mpr ⟨mem_univ _,e⟩)
   have r := bound 0 Fin.succ B (by decide) (fun j e => mem_filter.mpr ⟨mem_univ _,e⟩)
-  exact ⟨v 9,v 0,fun e => (by decide : (9 : Fin 10) ≠ 0) (v.injective e),by omega⟩
+  omega
 
-theorem remove_two (h : Free G) (n : 10 ≤ Fintype.card V) :
+omit [DecidableRel G.Adj] in
+theorem closure (h : Free G) :
+    ∃ (K : SimpleGraph V) (_ : DecidableRel K.Adj), G ≤ K ∧ Free K ∧
+      ∀ x y : V, x ≠ y → ¬ K.Adj x y → K.degree x + K.degree y ≤ 9 + 2*(Fintype.card V-10) := by
+  classical
+  let S := {K | G ≤ K ∧ Free K}
+  obtain ⟨K,⟨sub,safe⟩,maximal⟩ := (Set.toFinite S).exists_maximal ⟨G,le_rfl,h⟩
+  refine ⟨K,inferInstance,sub,safe,?_⟩
+  intro x y ne gap
+  have more : K ≤ K ⊔ edge x y := le_sup_left
+  have cyc : ¬ Free (K ⊔ edge x y) := by
+    intro bad
+    apply gap
+    apply maximal (show K ⊔ edge x y ∈ S from ⟨sub.trans more,bad⟩) more
+    exact Or.inr ((edge_adj _ _ _ _).mpr ⟨.inl ⟨rfl,rfl⟩,ne⟩)
+  obtain ⟨v,hv,step⟩ := added safe cyc
+  have b := ends safe v step
+  rcases hv with ⟨rfl,rfl⟩|⟨rfl,rfl⟩ <;> omega
+
+theorem low_pair (h : Free G) (n : 10 ≤ Fintype.card V) :
+    ∃ x y : V, x ≠ y ∧ G.degree x + G.degree y ≤ 9 + 2*(Fintype.card V-10) := by
+  obtain ⟨K,_,sub,safe,b⟩ := closure h
+  obtain ⟨z⟩ : Nonempty (Fin 10 ↪ V) :=
+    Function.Embedding.nonempty_of_card_le (by simpa using n)
+  obtain ⟨t,gap⟩ : ∃ t, ¬ K.Adj (z t) (z (t+1)) := by
+    by_contra! all; exact Fan.ring safe _ z.injective all
+  have ne : z t ≠ z (t+1) := fun e =>
+    (show ∀ i : Fin 10, i ≠ i+1 by decide) t (z.injective e)
+  exact ⟨_,_,ne,(Nat.add_le_add (G.degree_le_of_le sub)
+    (G.degree_le_of_le sub)).trans (b _ _ ne gap)⟩
+
+theorem delete_pair (h : Free G) {x y : V} (ne : x ≠ y) (n : 2 ≤ Fintype.card V) :
     ∃ (W : Type) (_ : Fintype W) (J : SimpleGraph W) (_ : DecidableRel J.Adj),
       Free J ∧ Fintype.card W + 2 = Fintype.card V ∧
-        G.edgeFinset.card ≤ J.edgeFinset.card + (9 + 2*(Fintype.card V-10)) := by
+        G.edgeFinset.card ≤ J.edgeFinset.card + (G.degree x + G.degree y) := by
   classical
-  obtain ⟨x,y,ne,b⟩ := low_pair h n
   let U := ({x}ᶜ : Set V)
   let K := G.induce U
   let a : U := ⟨y,ne.symm⟩
@@ -158,6 +182,14 @@ theorem remove_two (h : Free G) (n : 10 ≤ Fintype.card V) :
   change Fintype.card (↥({x}ᶜ : Set V)) - 1 + 2 = _
   rw [Fintype.card_compl_set,@Fintype.card_unique (↥({x} : Set V))]
   omega
+
+theorem remove_two (h : Free G) (n : 10 ≤ Fintype.card V) :
+    ∃ (W : Type) (_ : Fintype W) (J : SimpleGraph W) (_ : DecidableRel J.Adj),
+      Free J ∧ Fintype.card W + 2 = Fintype.card V ∧
+        G.edgeFinset.card ≤ J.edgeFinset.card + (9 + 2*(Fintype.card V-10)) := by
+  obtain ⟨x,y,ne,b⟩ := low_pair h n
+  obtain ⟨W,_,J,_,f,c,e⟩ := delete_pair h ne (by omega)
+  exact ⟨W,inferInstance,J,inferInstance,f,c,by omega⟩
 
 theorem ten (h : Free G) (n : Fintype.card V = 10) : G.edgeFinset.card ≤ 37 := by
   obtain ⟨W,_,J,_,_,m,e⟩ := remove_two h (by omega)

@@ -78,7 +78,7 @@ theorem bound (sub : H ≤ G) (strong : StrongEdges G H)
     (big : 10 < H.edgeFinset.card) (m : SmallMatching H k) (sm : k ≤ limit d) :
     ∃ r j, r+j ≤ k ∧ H.edgeFinset.card ≤ r*d + budget d j ∧ (j = 0 → Cover H r) := by
   classical
-  obtain ⟨R,I,_,F,total,pieces⟩ := decomposition H m
+  obtain ⟨R,I,_,F,total,_,pieces⟩ := decomposition H m
   let f (i : I) := (F i).card / 2
   have l : ∑ i, f i ≤ limit d := by unfold f; omega
   have single (i : I) : f i ≤ ∑ j, f j := single_le_sum (f := f) (fun _ _ => Nat.zero_le _) (mem_univ i)

@@ -3,7 +3,9 @@
 The selected subgraph H is a strong clique in a finite simple ambient
 graph G. The maximum ambient degree is at most 10, and G has no
 ordinary 10-cycle. The matching number k of H is at most six.
-This is a paper reduction and exact finite check, not a Lean proof.
+The historical calculation below uses an exact finite check. The
+[Lean proof](../../../lean/MathProofs/C10StrongClique.lean) now derives the
+upper bound independently, including a direct proof for the six-vertex cover.
 
 Use the notation of [the cap-11 argument](DEGREE11-SMALL-MATCHING.md).
 The Tutte–Berge set U has u vertices, and d = k−u is the sum of the

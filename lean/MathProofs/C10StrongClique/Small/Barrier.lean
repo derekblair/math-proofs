@@ -110,10 +110,11 @@ theorem component_sum (G : SimpleGraph V) [Fintype G.ConnectedComponent] :
 theorem decomposition (H : SimpleGraph V) (small : SmallMatching H k) :
     ∃ (R : Finset V) (I : Type) (_ : Fintype I) (F : I → Finset V),
       R.card + (∑ i, (F i).card / 2) ≤ k ∧
+      (∀ i, Disjoint R (F i)) ∧
       ∀ ⦃x y⦄, H.Adj x y → x ∈ R ∨ y ∈ R ∨ ∃ i, x ∈ F i ∧ y ∈ F i := by
   classical
   by_cases few : Fintype.card V ≤ 2*k+1
-  · refine ⟨∅,Unit,inferInstance,fun _ => univ,?_,fun x y _ => .inr (.inr
+  · refine ⟨∅,Unit,inferInstance,fun _ => univ,?_,by simp,fun x y _ => .inr (.inr
       ⟨(),mem_univ x,mem_univ y⟩)⟩
     simp; omega
   let b := Fintype.card V - (2*k+2)
@@ -175,9 +176,14 @@ theorem decomposition (H : SimpleGraph V) (small : SmallMatching H k) :
     have inj : Function.Injective f := fun x y h => Subtype.ext
       (Sum.inl.inj ((hf x).symm.trans ((congrArg (fun z : c.supp => z.val.val) h).trans (hf y))))
     simpa only [Fintype.card_coe,← Nat.card_coe_set_eq,Nat.card_eq_fintype_card] using Fintype.card_le_of_injective f inj
-  refine ⟨R,K.ConnectedComponent,inferInstance,F,?_,?_⟩
+  refine ⟨R,K.ConnectedComponent,inferInstance,F,?_,?_,?_⟩
   · have l := sum_le_sum (s := univ) (fun i _ => Nat.div_le_div_right (c := 2) (bound i))
     omega
+  · intro i
+    apply Finset.disjoint_left.mpr
+    intro x hx hi
+    obtain ⟨v,_,e⟩ := (mem_filter.mp hi).2
+    exact v.property.2 (e.symm ▸ (mem_filter.mp hx).2)
   intro x y xy
   by_cases a : Sum.inl x ∈ u
   · exact .inl (mem_filter.mpr ⟨mem_univ _,a⟩)

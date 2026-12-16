@@ -1,6 +1,6 @@
 # Strong cliques in C₁₀-free graphs
 
-Let F(d) be the largest size of a strong clique of edges in a finite simple graph of maximum degree at most d containing no ordinary cycle of length ten. We prove the sharp formula F(d) = 9d − 36 for d ≥ 11 and the exact values through d = 4. We construct examples at every cap and give a matching reduction for the remaining upper bounds.
+Let F(d) be the largest size of a strong clique of edges in a finite simple graph of maximum degree at most d containing no ordinary cycle of length ten. We prove the sharp formula F(d) = 9d − 36 for d ≥ 10 and the exact values through d = 5. We construct examples at every cap and give a matching reduction for the remaining upper bounds.
 
 ### The proposed exact profile
 
@@ -8,7 +8,7 @@ Let F(d) be the largest size of a strong clique of edges in a finite simple grap
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | Target T(d) | 0 | 1 | 5 | 10 | 18 | 22 | 28 | 34 | 39 | 9d − 36 |
 
-Every entry is attained. The upper bounds at d = 5 through 10 are claims of the accompanying research dossier, with their status discussed in §8. In particular, extending the formula down to d = 8 would give 36, three short of an explicit example.
+Every entry is attained. The upper bounds at d = 6 through 9 are claims of the accompanying research dossier, with their status discussed in §8. In particular, extending the formula down to d = 8 would give 36, three short of an explicit example.
 
 Write G for the host and H for the spanning graph of selected edges. We require H ⊆ G. Two edges of H must share a vertex or have an edge of G joining their endpoints. We allow chords in the forbidden cycle. Both the degree restriction and the cycle restriction apply to G.
 
@@ -137,6 +137,85 @@ At d = k = 6 the test handles 235 representatives and the last one whenever two 
 
 ---
 
+## 5.1. Contacts of exterior vertices
+
+The preceding count loses information when a root has many free slots but its exterior neighbors must also use slots at other support vertices. We retain the lower and upper graphs L and U. For each support vertex x write X(x) for its selected exterior neighbors.
+
+Take z in X(x). If x misses a pair in U, then z must meet one of its ends. If saturation or an eight-edge path from x rules out one end, the other is forced. Also x itself is always a forced contact of z. This gives three further tests.
+
+### Bounding a row
+
+A contact y forced for every member of X(x) gives |X(x)| ≤ d − deg in L at y. Two forced contacts joined by an eight-edge path in L make X(x) empty. If instead two distinct members of X(x), with their forced contacts, complete a ten-cycle, then |X(x)| ≤ 1.
+
+There is also a way to charge a pair before knowing which end is used. Suppose that for each pair either x has a neighbor in it in L, or both ends have eight-edge paths from x. In the latter case z cannot meet either end, so x itself must meet the pair in G. If X(x) is nonempty, this uses at least k distinct support neighbors of x. Hence
+
+> |X(x)| ≤ max(0, d − k).
+
+### Incompatibilities between rows
+
+For two roots x and y, a common exterior neighbor is impossible if the forced contacts together contain the ends of an eight-edge path. Distinct exterior neighbors are impossible if their forced contacts complete a ten-cycle, or if x and y are mates. When both tests succeed, branch on which of the two rows is empty. The ten-cycle test checks all ten labels for distinctness, including the exterior vertices.
+
+Reserve degree slots at a subset A of support vertices as on the preceding page. Count eligible edges in L, eligible edges in U outside L avoiding A, the slots at A and the row bounds outside A. This pays for all selected edges. On an optional ambient edge we may also stop if its presence realizes an earlier excluded representative by a permutation preserving the selected pairs.
+
+| Cap | Pairs | Representatives | Transfers | Terminal counts | Bound |
+|---|---|---|---|---|---|
+| 5 | 5 | 238 | 947 | 373 | 22 |
+| 8 | 7 | 41 | 106 | 45 | 39 |
+| 9 | 7 | 41 | 134 | 48 | 45 |
+| 10 | 7 | 41 | 101 | 46 | 54 |
+
+Each terminal count may include row incompatibilities. The first line completes the upper bound at cap five. The other three remove seven pairs from the middle range.
+
+---
+
+## 5.2. Five pairs at cap eight
+
+Suppose that d = 8, k ≤ 5 and H has at least forty edges. We first sharpen the density bounds of §3. For a graph of order n we may extend it to an edge-maximal ten-cycle-free graph K. The path argument there applies to any missing edge xy of K and gives
+
+> degree of x in K + degree of y in K ≤ 9 + 2(n − 10).
+
+### Eleven vertices
+
+On ten vertices there is a pair with degree sum at most nine. With the cap, all degrees sum to at most 9 + 8 · 8 = 73, giving at most 36 edges. On eleven vertices choose an endpoint x of a missing edge in K of degree r ≤ 5. If r ≤ 3, deleting x leaves at most 36 edges of the original graph, so its total is at most 39.
+
+If r is four or five, each of the 10 − r vertices other than x missing x has degree at most 11 − r in K. The sum of degrees in the original graph is then at most
+
+> r + 8r + (10 − r)(11 − r) ≤ 78.
+
+### The only possible large piece
+
+Use the deletion set R and pieces from §3. If all pieces are singletons or empty, a cover of five vertices is necessary. All five must have eight selected neighbors outside the cover, with no ambient edges inside. The exclusive-neighbor argument of §4 gives at least five common neighbors for each consecutive pair in any cyclic order. Five distinct choices close a ten-cycle.
+
+Otherwise some piece of order m with h = ⌊m / 2⌋ positive contributes at least 8h selected edges. For m ≤ 8 the complete graph bound falls short, and orders ten and eleven have just been ruled out. Thus there is a nine-vertex set S with at least 32 selected edges.
+
+An exterior vertex x has at most one neighbor in S. Indeed, extend the graph on S and x to a maximal K as above. Any two vertices of S have degree sum at least 32 − 21 = 11 since removing them leaves at most 21 edges in S. Thus S is a clique in K. Two contacts at x would leave no pair with degree sum at most nine.
+
+No selected edge can avoid S, since at most two contacts could cover at most sixteen of its selected edges. If R is empty, the remaining pieces contribute at most three edges and the total is at most 36 + 3. Otherwise R is a singleton and the other pieces have order at most one. Every selected edge then lies on S together with R, again impossible on ten vertices.
+
+---
+
+## 5.3. Six pairs at cap ten
+
+Suppose k ≤ 6, d = 10 and at least 55 edges are selected. On ten vertices with minimum degree at least three, take a maximal extension K as in §5.2 and choose an endpoint of a missing edge of degree r ≤ 4. The sum of degrees in K is at most
+
+> r + 9r + (9 − r)² ≤ 66,      since r is three or four.
+
+On eleven vertices, delete a vertex of degree at most three if there is one. This gives at most 37 + 3 edges. Otherwise delete a vertex of degree at most five, leaving minimum degree at least three, for at most 33 + 5 edges. At orders twelve and thirteen successive deletions of vertices of degree at most six and seven respectively give bounds of 46 and 53.
+
+If any piece has positive index h, one must have at least 10h − 5 selected edges. Otherwise summing the strict inequalities gives at most 54. The only possible order is nine, with at least 35 selected edges. If r = |R| ≤ 1, the remaining pieces contribute at most 5(2 − r) edges, giving at most 36 + 10r + 5(2 − r). If r = 2, every other piece is trivial. The contact argument of §5.2 again puts every selected edge on at most eleven vertices. Both bounds fall short.
+
+### A six-vertex cover
+
+Thus R covers the edges and has six vertices. Define m, b and u as in §4 using cap ten. Put t(x) = b(x) + u(x). Then m + ∑ u(x) ≤ 5 and ∑ t(x) ≤ 10.
+
+If some t(x) ≥ 3, removing x leaves at most two ambient edges within R. Choose a pentagon of nonedges there as in §4. Each remaining t(y) is at most three since t(x) + t(y) ≤ 6, counting xy at most twice. Some consecutive pair has both deficits at most two. Otherwise the five consecutive sums are at least three each, contradicting a remaining total of at most seven.
+
+If all deficits are at most two, the graph on R has maximum degree at most two. A deletion leaving at most two edges suffices. Otherwise some x has two neighbors y,z. Write A for the other three vertices. If y meets a vertex a of A, choose b in A missing a, and let c be the third. Then x,a,b,y,c is a pentagon of nonedges. The same order works if y misses A and ab is any nonedge there. If A is a triangle, its vertices miss y,z and yz is absent since m ≤ 5. Use x,a,y,z,b instead.
+
+In both cases each consecutive pair has at least four common exterior neighbors by §4, and one pair has at least five. Choose distinct neighbors for the other four first and then for this pair. The resulting ten-cycle excludes 55 edges.
+
+---
+
 ## 6. The seven-pair case
 
 For each two matched edges choose one ambient bridge. Grow this graph by adjoining one matched pair at a time and choosing one of four bridges to each earlier pair. Discard a branch only on exhibiting a ten-cycle. A permutation preserving pairs identifies each surviving extension with a listed representative. This preserves every realized configuration, even when the host has additional edges.
@@ -191,22 +270,20 @@ Thus each wide end of xy meets every selected outside edge. If both are wide thi
 
 ## 8. What the verification establishes
 
-The formal statements use a set of attainable sizes and its greatest element. The construction proves membership at every cap. Sections 2–7 give the upper bound for d ≤ 4 and d ≥ 11. The eight-pair proof applies at every degree. In particular, the latter rules out any obstruction with a matching of size eight, even in the middle range.
+The formal statements use a set of attainable sizes and its greatest element. The construction proves membership at every cap. Sections 2–7 give the upper bound for d ≤ 5 and d ≥ 10. The eight-pair proof applies at every degree. In particular, the latter rules out any obstruction with a matching of size eight, even in the middle range.
 
 ### A finite obstruction problem
 
 If an upper bound fails, keep exactly T(d) + 1 selected edges. Delete all vertices unused by those edges, retaining the induced ambient graph on the remainder. This preserves every bridge that could be needed and cannot create a cycle. For a maximum matching of the remaining selected edges, each of the k pairs uses two vertices and every other edge adds at most one. Thus at most T(d) + 1 + k vertices remain.
 
-The table gives necessary ranges for k, without asserting that any obstruction exists. The lower ends follow from the inequalities of §§3 and 5. Every seven-pair representative requires degree at least seven. Section 5 excludes six pairs at caps five and six, and seven pairs at cap seven.
+The table gives necessary ranges for k, without asserting that any obstruction exists. The lower ends follow from the inequalities of §§3 and 5. Every seven-pair representative requires degree at least seven. Section 5 excludes six pairs at cap six, seven pairs throughout the middle range and five pairs at cap eight.
 
 | Cap | Target | Edges to exclude | Matching size | Vertex limit |
 |---|---|---|---|---|
-| 5 | 22 | 23 | 5 | 28 |
 | 6 | 28 | 29 | 5 | 34 |
 | 7 | 34 | 35 | 5–6 | 41 |
-| 8 | 39 | 40 | 5–7 | 47 |
-| 9 | 45 | 46 | 6–7 | 53 |
-| 10 | 54 | 55 | 6–7 | 62 |
+| 8 | 39 | 40 | 6 | 46 |
+| 9 | 45 | 46 | 6 | 52 |
 
 ### Relation to the research dossier
 

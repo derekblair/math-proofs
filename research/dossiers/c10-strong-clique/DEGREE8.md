@@ -1,7 +1,8 @@
 # Degree cap eight: exact C10-free strong-clique maximum 39
 
-The upper proof is a paper reduction with exact finite replay, not a
-Lean proof. The exact 39-edge attainment
+The [Lean proof](../../../lean/MathProofs/C10StrongClique.lean) now covers
+matching numbers at most five and at least seven. The case of six
+matched pairs still relies on the external replay below. The exact 39-edge attainment
 [is verified in Lean](https://github.com/derekblair/math-proofs/blob/d07694461fc06a40e417fdf09cc62a88ad5baa9c/research/dossiers/even-cycle-strong-clique/OneChordCounterexample.lean#L396).
 The optional `python3 witness8.py` independently checks a different
 19-vertex attainment with 51 ambient edges: all of K8,4 and four/three
@@ -59,9 +60,9 @@ The complete exact output is in `exact-cap8-support.log`.
 
 Use Tutte–Berge in H. Let (U) be a witnessing vertex set, (k) the
 matching number, (d=k-|U|), and for each component (C) of (H-U)
-put (j_C=lfloor |C|/2floor). Then (sum_C j_C=d). Bound edges
+put j_C = ⌊|C|/2⌋. Then ∑ j_C = d. Bound edges
 meeting the set by (8|U|) and those in each component by
-(inom{2j_C+1}{2}). For (kle4), the totals are bounded by
+j_C(2j_C + 1). For k ≤ 4, the totals are bounded by
 32, 27, 26, 29 and 36 for (d=0,1,2,3,4) respectively. For (k=5)
 the cases (d=1,2,3) give at most 35, 34 and 37. The other cases follow.
 
