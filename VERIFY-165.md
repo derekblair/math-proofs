@@ -1,5 +1,51 @@
 # PR #165 verification
 
+## Eighth formalization pass
+
+**PARTIAL · 15 December 2026.** The [paper](preprints/tomar-pencil/paper.pdf#page=29) now gives a computer-assisted exclusion of the uniform case independent of the general classification and SAT exclusions in Tomar. Lean proves the reduction from arbitrary uniform inputs to two fixed finite checks. Both enumerations are still outside the kernel. Theorem 1 and the mixed exclusion remain unconditional. The headline pencil exclusion is conditional in Lean. Keep PR #165 in draft.
+
+Resumed at `75e4886eb4fdc7a0da3c299cc4dfecbea257528a`. Merged master through #140 (`d6621b1b7d4b7cec9604f5d27c483cf2ab87bdef`) in `ccd29089dc587619655ce6c09651e5eb6464863c` before editing. After #184 advanced master, merged `b587f10d13a2a6b209d7b8a7d5fab533466c6459` in `0c86a24c621e1e41986af4bba7ba02c9ad90adf0`. The Tomar sources and pins did not change in this merge. The shared index and import file retain both sides.
+
+### What changed in Lean
+
+The statements of `UniformCases`, `UniformSeven`, their equivalence, and `Pencil` are unchanged. The [theorem map](lean/docs/tomar-pencil.md#fixed-ternary-tests-on-pages-2933) traces the new reduction. In the following signatures the types, decidable equalities and arc are implicit.
+
+```lean
+theorem uniform_of_tables (h : Uniform.Exclusion) : UniformCases P L
+theorem exclude_of_tables (h : Uniform.Exclusion) : IsEmpty (Pencil A)
+theorem exclude_of_checks (signs : Uniform.Signs) (last : Uniform.Endings) : IsEmpty (Pencil A)
+```
+
+1. [UniformLaw](lean/MathProofs/TomarPencil/UniformLaw.lean) proves a normal form for a nine-element set with four ternary coordinates, any two determining the element. [UniformPlane](lean/MathProofs/TomarPencil/UniformPlane.lean) applies it to each affine column, preserving the vertical labels and the common order of the other directions. [UniformGrid](lean/MathProofs/TomarPencil/UniformGrid.lean) and [UniformFrame](lean/MathProofs/TomarPencil/UniformFrame.lean) prove the cell labels are simultaneously `(u,i,i+u,i-u)`. [UniformRows](lean/MathProofs/TomarPencil/UniformRows.lean) applies the normal form again inside each of the nine cells. This gives a ternary table, 81 numbered rows and a fifth column.
+2. [UniformPairs](lean/MathProofs/TomarPencil/UniformPairs.lean) proves the row bijection and transports targets. [UniformSpreads](lean/MathProofs/TomarPencil/UniformSpreads.lean) identifies every row and affine line of a completed candidate in the numbered array. [UniformReduction](lean/MathProofs/TomarPencil/UniformReduction.lean) transfers the nine-row obstruction with exact intersection sizes. Nonrejection implies all the conditions of [UniformTest](lean/MathProofs/TomarPencil/UniformTest.lean), including individual coverage at each of the twelve marked anchors.
+3. [UniformSlices](lean/MathProofs/TomarPencil/UniformSlices.lean) identifies the six cells used by a candidate and the three missing symbols per column. [UniformMoments](lean/MathProofs/TomarPencil/UniformMoments.lean) derives zero sums of the two offsets and the mixed moment when the signs are positive. [UniformOffsets](lean/MathProofs/TomarPencil/UniformOffsets.lean) proves the two offsets are `a+t*(i-u)` and `b-t*(i+u)`. [UniformNormal](lean/MathProofs/TomarPencil/UniformNormal.lean) removes the constants without losing any test. [GridCoverage](lean/MathProofs/TomarPencil/GridCoverage.lean) applies the resulting implication.
+
+### Exact remaining obligations
+
+* **`Uniform.Signs`**. For every assignment of three signs and two ternary offsets per cell, prove that support at all twelve vertical anchors forces every sign to be positive. For each anchor the 54 eligible rows and the 27 eligible affine lines must individually occur with the anchor in a six-row, four-line candidate. The distinguished column is ignored. The complete local enumeration and joining of the lists, including the changes of anchor, need a kernel proof or a replacement argument.
+* **`Uniform.Endings`**. For each `t : Fin 3` and each map from the 81 rows to nine fifth symbols, prove `¬ Uniform.Passes (Uniform.normal t 0 0) E`. A compatible fifth column must fail coverage of a line pair, a row and line, or a row pair with distinct fifth symbols, or admit the nine-row obstruction. The traversal of the partitions and the verification of failure for each one are external.
+
+These two statements together imply the original rejection of twelve-vertex cliques through the prescribed vertex on all regular uniform inputs passing the specified restrictions. Equivalently one must exclude successful seven-vertex choices as in the seventh pass. The general line bound `A.LineCap` and the older route via `ParallelCases` have no new unconditional proofs.
+
+### Independent computation
+
+See [reproduction commands and conventions](preprints/tomar-pencil/README.md#uniform-frequency-pattern). Built the local checker with C++17 at `-O3` and all listed warnings fatal, then ran the two Python stages with assertions enabled. Repeated runs reproduced the local file and the summary. The LF-delimited list has SHA-256 `ec0c44676febce11eb589ddebdb5a6479b7a2e3cfe7fb70473156fbc9b407d2f`.
+
+* The local checker tests 65,536 normalized sign words and 4,096 candidate sign patterns per word. It retains 22,977 pairs on 793 words. The three parallel lists allow 6,272 sign arrays. All twelve lists leave 181. Solving the necessary linear equations and then testing exact membership leaves three arrays, all signs positive.
+* For each nonzero parameter there are 1,620 preliminary candidates and 135 transversals. All 375 partitions miss a line pair. For zero the 7,776 candidates and 648 transversals give 63,666 partitions. The first failures are 51,840 on two lines, 11,664 on a row and a line, 144 on two rows, and 18 on divisibility. These last counts recover page 20 independently.
+
+As additional local cross-checks, a second coordinate system using the six chosen rows and three omitted lines as nine positions reproduced all 65,536 support lists. Changing the auxiliary side in three ways left the same single positive sign assignment. Generating spreads by starting with the four omitted lines reproduced the partition counts and found nine witnesses in each of the last 18 cases. The proof above uses the standalone checkers in the repository.
+
+### Local verification
+
+* Lean source commit `a6d9d269a359c288fc0b61c768e1cfab07eba389`. Used elan with Lean 4.35.0 (`eb6cafb7`) and Mathlib `56a005855ea17e0b0958f73ec801ae140b0a1679`. Fresh family output with only pinned dependencies, `lean --trust=0 -s 65536 -DwarningAsError=true -R . -o …` in import order. Exclusive `/tmp/math-lean-build.lock`. Minimum free space at module start 1,635,175,698,432 bytes with a 100 GiB floor.
+* All **206 modules** including the umbrella passed. Compared source bytes and the source, object, build and audit module sets. Ran `leanchecker --fresh -v MathProofs.TomarPencil` on the fresh output. Kernel replay passed.
+* [TomarPencilAudit.lean](lean/TomarPencilAudit.lean) issued 137 explicit axiom queries. Its dependency scan covered **4,918 declarations**, including **3,067 theorems**. The only three axioms were `propext`, `Classical.choice` and `Quot.sound`. The development and fresh transcripts matched byte for byte. No whole-word `sorry`, `admit`, `native_decide`, `unsafe` or `axiom` in family sources, umbrella, audit or added Lean lines.
+* Paper commit `cd4f70a6e18f0a7c694a91901bcfa5e09a3abd9f`. Two independent cached Tectonic builds with `--untrusted` and `SOURCE_DATE_EPOCH=1797336000` yielded the identical **33-page** PDF. All 17 fonts are embedded. Rendered and inspected changed pages 1, 2, 5, 8, 17, 20, 24, 25, 27–33. The other extracted pages are unchanged. PDF SHA-256 `1d2dcc80a2ff4f70c6b8ab72bc971f5c61b8b8a5c711f21dd1c809a45ec45269`. TeX SHA-256 `98083ea953985942404977f2f82486f0b4e95c82870d7b891811e4f279b054d3`.
+* No new whitespace findings. No fetched scripts or hooks ran. Verification was local. No GitHub Actions monitoring.
+
+Earlier reports below describe the proof boundaries at their respective commits.
+
 ## Seventh formalization pass
 
 **PARTIAL · 15 December 2026.** Lean proves Theorem 1 (`Pencil.concentrated`) and now excludes the mixed case. The uniform case is open. The [paper](preprints/tomar-pencil/paper.pdf) still uses [Tomar, Theorem A](https://hexagonmath.org/pdf/2611.00389v1) for the pencil exclusion. Keep PR #165 in draft.
