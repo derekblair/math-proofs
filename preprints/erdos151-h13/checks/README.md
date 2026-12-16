@@ -1,6 +1,6 @@
 # Independent finite checks
 
-Run the seven Python 3 checks with assertions enabled. The first five generate the objects they inspect. The last two read literal data from the mirrored Lean sources. None reads the research dossier. Lean checks its proofs independently.
+Run the eight Python 3 checks with assertions enabled. The first five generate the objects they inspect. The last three read literal data from the mirrored Lean sources. None reads the research dossier. Lean checks its proofs independently.
 
 * `python3 -IB mixed_links.py`
 * `python3 -IB wagner.py`
@@ -9,6 +9,7 @@ Run the seven Python 3 checks with assertions enabled. The first five generate t
 * `python3 -IB boundary.py`
 * `python3 -IB frozen_extensions.py`
 * `python3 -IB base_coverage.py`
+* `python3 -IB floor_cascade.py`
 
 ## Edge minima and contact counts
 
@@ -98,3 +99,11 @@ The five-blank check distributes at most 36 incidences among the six private gro
 ### Two smaller groups
 
 Run `python3 -IB partners.py` to check the additional exclusion in [§§68–71](../paper.pdf). At (t,p,s) = (5,22,36) the smaller groups are named 0 and 1. There are 82 possible multisets of pairs with the required row lengths and multiplicity limits. Distributing the blank contacts leaves 285,064 budgets before pricing the edges between private groups. None passes the degree inequalities. The last step lists the twelve remaining triples at 132 edges. The earlier `boundary.py` check stops one exclusion earlier. Lean proves the exclusion separately in [RamseyPartnerTests](../../../lean/MathProofs/Erdos151/RamseyPartnerTests.lean).
+
+## Floor cascade
+
+[Arithmetic check](floor_cascade.py) · [Lean floors](../../../lean/MathProofs/Erdos151/RamseyEdges.lean) · [Lean improvements](../../../lean/MathProofs/Erdos151/RamseyFortyThreeEdges.lean)
+
+Lean proves at least 119 edges on 34 vertices, which excludes 118. This check reads the floor tables, cutoffs and separately proved floors from the Lean sources. It repeats the neighborhood-deletion averaging that `checkLine` certifies. The tables alone give 118, and the proved floors of 70 edges at 26 vertices and 78 at 27 give 119, as in `Thin.no118`.
+
+Two additional floors would raise the bound to 121 and remove 119 and 120 edges from both remaining long-row tests. Either pair suffices: e(3,7,19) ≥ 37 with e(3,7,20) ≥ 44, or e(3,7,20) ≥ 44 with e(3,7,21) ≥ 51. Lean currently proves 36, 43 and 49 at these orders. None of these improvements alone is enough. Raising e(3,6,16) to 32 and e(3,6,17) to 40 does not help, and neither does lowering the cutoffs to 23, 28 and 36. Lean does not use this computation.
