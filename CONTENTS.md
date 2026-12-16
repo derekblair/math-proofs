@@ -569,6 +569,8 @@ Thirteen modules across [`lean/Mathproofs/Topology/`](lean/Mathproofs/Topology/)
 
 - [Strong cliques in $C_{10}$-free graphs](preprints/c10-strong-clique/) ([PDF](preprints/c10-strong-clique/paper.pdf), [source](preprints/c10-strong-clique/paper.md), [Lean proof map](lean/docs/c10-strong-clique.md), [verification](VERIFY-183.md), PR #183). **[PARTIAL]** For maximum degree at most $d$, the exact values through $d=5$ are $0,1,5,10,18,22$ and the maximum is $9d-36$ for every $d\ge 10$. Lean proves attainment at every cap and reduces the upper bounds at caps 6 through 9 to [bounded obstructions](lean/MathProofs/C10StrongClique.lean).
 
+- [Strong cliques in graphs without twelve-cycles](preprints/c12-sharp/) ([PDF](preprints/c12-sharp/paper.pdf), [source](preprints/c12-sharp/paper.tex), [Lean proof map](lean/docs/c12-sharp.md), [verification](VERIFY-189.md), PR #189). **[PROVED]** For every $\Delta\ge22$, a largest strong clique in a finite $C_{12}$-free simple graph of maximum degree at most $\Delta$ has $11\Delta-55$ edges. A $K_{11}$ with $\Delta-10$ private leaves at each vertex attains equality. [Lean](lean/MathProofs/C12Sharp/Main.lean) includes the [original degree-27 statement](research/dossiers/c12-strong-clique/DEGREE27.md).
+
 ## Versions and citations
 
 Corrections and revisions are recorded as new versions, with previously released versions remaining accessible in git history — see [`history.md`](history.md). To cite an individual manuscript, use the BibTeX block in its `preprints/<slug>/README.md`.

@@ -177,3 +177,6 @@ import MathProofs.MajorityChord
 
 -- Strong cliques in C₁₀-free graphs and the remaining finite cases (PR #183).
 import MathProofs.C10StrongClique
+
+-- Sharp strong-clique size in C₁₂-free graphs at degree caps at least 22 (PR #189).
+import MathProofs.C12Sharp
