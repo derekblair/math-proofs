@@ -494,13 +494,13 @@ minimum for every core size. For globally supplied factors Lean
 also checks the depth cap, recognition and optimization on the
 original labels.
 
-The five bases in Section 5 hold for counts of matching attempts
-and recursive word calls, including the enumeration overhead.
-Further proofs bound the recursion depth, the number of matching
-scans and the bit lengths of potentials and slacks. A complete
-bit-operation and live-storage analysis remains a written argument.
-The colored and specialized typed algorithms also require further
-formalization. The verification record gives the precise scope.
+The five bases in Section 5 bound counts of matching attempts and
+word calls. For fixed layouts, Lean also bounds Boolean operations
+and live bits for recognition and signed assignment. The midpoint
+analysis charges arithmetic and uses a budget for mask operations.
+Uniform generation, the full time and space bounds, coloring and
+the typed algorithms remain open in Lean. See the verification
+record for the precise scope.
 
 \paragraph{Origins.}
 The original reports credit an interactive Gemini 4 Neon XHigh pass

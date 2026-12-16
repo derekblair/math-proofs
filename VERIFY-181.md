@@ -1,6 +1,6 @@
 # PR #181 · Exact polynomial-space directed TSP with a structured core
 
-**PARTIAL.** Lean proves that the structured solver returns an attained optimum on the original directed tour problem. A one-path fallback covers small cores. Recognition with global factors, streaming of the main guesses, five rates for call counts and bit bounds during signed assignment are also proved. The advertised end-to-end bit-time and polynomial-space guarantees remain open in Lean, as do the separate coloring and typed algorithms. Keep the draft open.
+**PARTIAL.** Lean proves an attained optimum for the original directed tour problem for every supplied core size. It bounds the global-factor mask search and signed assignment in a fixed-layout Boolean model. A fixed-cut path and assignment calculation has a resource bound with an abstract mask budget. The five exponential estimates are still theorems about call counts. Uniform end-to-end bit-time and polynomial space, the outside-parameter algorithm and the specialized typed claims remain open in Lean. Keep the draft open.
 
 [Paper](preprints/atsp-additive-core/paper.pdf) · [Source](preprints/atsp-additive-core/paper.tex) · [Proof map](lean/docs/atsp-additive-core.md) · [Library](lean/MathProofs/ATSPCore.lean) · [Audit](lean/ATSPCoreAudit.lean) · [Dossier](research/reports/2026-11-29-additive-core-tsp/README.md)
 
@@ -59,41 +59,69 @@ For each $(d,s)$, `branch` is $\binom p{d+s}\binom{d+s}d\binom md4^{m+s}$. For $
 - If every input price and factor entry has magnitude at most $B$, `edge_bound` allows $2B$ for the matching table. `packing_bound` and `word_bound` bound a successful word result by $qB$. `tour_bound` bounds the optimum by $nB$ when the original off-diagonal prices are bounded by $B$. Missing entries use separate availability flags.
 - For $r$ rows and $u$ columns, `Hungarian.history_length` bounds the number of boundary scans by $r(u+1)$, also on failure. `Hungarian.scan_bounds` bounds the absolute value of each scanned dual label, pair sum and candidate slack by strictly less than $2^{2r(u+1)+u+b+3}$ for a table bounded by $2^b$. `Hungarian.edge_scans` applies this with one extra magnitude bit for the actual matching instance. The history is a mathematical trace for the proof.
 
+### Boolean and storage refinements
+
+**Model.** `Circuit.compile` converts a proof of gate availability into a finite ordered instruction list with a Boolean truth table and two sources per instruction (input, prior register or constant). Truth functions of the whole instance are wire specifications. Each gate's operation and addresses are independent of that instance. `issue_exact` and `fire_exact` charge one tick and one retained register for each gate, then one tick and one register per output copy. The depth-first controller also charges bit tests and copies. `Run.seq` adds times and takes the maximum of the first peak and the second peak plus the retained bits. These are fixed-layout bounds with read-only inputs and code separate. They do not measure compilation, address arithmetic in a uniform simulator, or the work of Lean's evaluator.
+
+**Global recognition.** Each class of input integers has $b+1$ bits, representing $[-2^b,2^b)$. `inputBits` counts the immutable input, including payloads at unavailable ports. `witness_spec` removes labels one at a time while failure persists. The final support is inclusion-minimal. The existing small-obstruction lemma therefore bounds its size by $L+2$ even on a repeated walk. `compile_oracle` implements all comparisons, walk layers and deletions on bits. Put $t=\min(L,n-1)$ with truncated subtraction, $d=\min(m,n)$ and let $g$ denote `obstructionGates n a b t`. `recognition_resources` proves that one fixed controller for these types, signed width and depth works for all input values and budgets, returning a feasible retained mask exactly when one exists. It gives
+
+$$
+\text{ticks}\le (d+1)(t+2)^d(g+8n+12),\qquad
+\text{peak bits}\le g+(d+1)(4n+10).
+$$
+
+The bound includes the unsuccessful branches. `after_search` proves correctness on the full matrix. `compose_search` charges one test and, only on success, a single optimization. Given time and peak bounds $u,q$ for that continuation on feasible masks, the composite time is at most the search bound plus $1+u$ and the peak is at most the maximum of the search bound for space and $n+1+\max(1,q)$. The optimization resource premise is open.
+
+**Guards.** `Guard.guard_resources` compiles the two predicates `Stream.treeTest` and `Stream.linkTest` on the domain of bounded-sequence guesses. It charges at most `guardFee n a` ticks and peak bits on every such input, including rejection. The ports carry the physical masks, links, pins and row prescriptions. Three cardinality tests are redundant on this domain by `small_size` and `setting_size`. The remaining tests include row visibility, jumps through a pin, active-port connectivity, emitter checks and pin endpoints. `reachBits` proves that unrolling to the ambient vertex count suffices even when the allowed mask changes. The guard theorem does not charge constructing or enumerating its inputs.
+
+**Assignment.** `Chip.matching_resources` takes the original network data and a square row/column guess, the active-port mask and locked-row prescription. The bound `Bounded N (2^b)` includes all stored entries, even padding. `port_count` counts the input bits. The circuit computes eligibility and each cheapest available charge, then chooses the least boundary slack with deterministic ties. `reduce_correct` justifies the padded $n(n+1)$ rounds, including frozen rounds on failure. The circuit stores equality tables for the matching and every re-rooted alternative. A factor sum costs at most $2^{b+1}$ in magnitude. From a $2^k$ bound a round preserves a $2^{k+2}$ bound on all dual labels. Differences of candidate slacks have magnitude at most $6\cdot 2^k$. The signed width parameter is $B=b+1+2n(n+1)+4$. The result has $B+1$ payload bits and a separate availability bit. The upper bound `matchFee n a b` on both ticks and peak bits includes edge-table construction, all pivot and owner selections, updates, final signed accumulation and result copies. Its definition is an explicit polynomial obtained by charging all the Boolean instructions. No assignment oracle is assumed.
+
+**Path price and combination.** `evaluation` uses a bit-valued transition table and compiled signed addition and minimum. `packed_inj` gives unique decoding on the safe range. `path_resources` constructs the entire tagged table from direct prices, flags and pins for a fixed physical cut $P$. With $q$ letters, $R$ states and $q\le 2^k$, the table occupies $nR^2(n+b+2)$ bits. Setup and retention are included. In addition to setup, `path_bill` charges at most `visits P k * pathFactor n b` ticks and `(k+1)*pathFrame n b` live bits. `path_decision` connects the result to physical routing for proper pins. `price_pair` constructs a common program for a fixed cut, with the path and matching data supplied on Boolean ports. It bounds the time and storage for summing the two prices by `pairTime` and `pairSpace`, including sign extension, addition and simultaneous storage. This prices one prescription. The midpoint control uses abstract masks with a declared `maskFee n = 6*n+6` for each local control step. There is no gate-level proof of that fee here.
+
 ### Remaining proof obligations
 
-- **Main solver resources.** Prove a bit-level refinement of the finite-type, noncomputable Lean definitions. In particular, implement the comparisons, witness and minimum choices, bounded reachability and all finite-set operations on encoded data. Charge rejected guards, table scans, every generator and arithmetic operation, including all intermediate lengths and reconstruction of the data needed by the solver. Show that the sequential schedules, functions representing partial assignments, alternative matchings, continuations, indices and stacks together need only polynomially many live bits. Relate the separate counts to that implementation to prove the main and overlay time and space bounds in $N$. Neither a count of matching attempts and word calls nor an upper bound on the size of a slack accounts for those operations.
+- **Main solver resources.** Give a uniform encoded implementation with bounded generation of the finite layouts and code, mask operations and state indices, including the cut-dependent path layout. Implement and charge the outer subset and sequence generators, construction of sparse prescriptions, shape tests, minima and fallback. Integrate the two compiled guards at the actual call sites and count every invocation, including rejected guesses. Relate their work and that of the shared path and assignment computations to the full call bounds. Bound simultaneous storage of code or generated instructions, tables, masks, indices, continuations, paths, partial assignments and all stacks. Derive the advertised main and overlay bounds in input bit length $N$.
+- **Recognition composition.** Implement binary parameter decoding and clamping and uniform generation of the controller. Supply the full optimizer bound needed by `compose_search` and account for preparing its input on the original labels. The capped mask search, witness extraction and conditional composition costs above are proved.
 - **Outside parameter.** Prove the streamed perfect-color construction and cost, simultaneous selection of one boundary label per bucket, the middle assignments, profile convolutions, colored-word charges and connected stitching with the claimed fixed-width $2^{O(m)}\operatorname{poly}(N)$ time and polynomial space. The sharper splitter constants in the reports require a family with $e^{k+o(k)}\operatorname{poly}(N)$ members, polynomial delay and polynomial space. The targets before the $2^{o(m)}\operatorname{poly}(N)$ factor are $(16 e^2(2a+1)^2)^m$ for factors or one-sided types and $(16(3eab)^2)^m$ for rectangular types.
-- **Recognition and typed variants.** Prove the bit and storage costs of the capped obstruction search, including witness recovery and depth-first evaluation, and the additive cost of composing it with one full optimization. Clamping, the node bound and the correctness of this composition are proved. Separately, prove the missing-core one-sided recognizer, including the small-size potential fit, protected representative guesses, normalization at the two anchors, type-specific conflict branches, and the fixed-map triangle and rectangle sufficiency. Prove the $(a+1)^m n^{O(a)}\operatorname{poly}(N)$ search cost, the fixed-map $O^*(4^m)$ alternative and the corresponding composition bounds.
+- **Typed recognition.** Prove the missing-core one-sided recognizer, including the small-size potential fit, protected representative guesses, normalization at the two anchors, type-specific conflict branches, and the fixed-map triangle and rectangle sufficiency. Prove the $(a+1)^m n^{O(a)}\operatorname{poly}(N)$ search cost, the fixed-map $O^*(4^m)$ alternative and the corresponding composition bounds.
 - **Restricted optimization.** The additive, rectangular and one-sided cover, matching, transport and color specializations remain written proofs. For $t\ge1$ the leading estimate to connect to those algorithms is $(2t+z)^{2m}(1+4/t^2)^p$ with $z=1,\sqrt{ab},a$ respectively, where $b$ is the column type count. Prove the profile cost $(n+1)^{O(ab)}$ or $(n+1)^{O(a^2)}$ in addition to the recursion overhead, and the rectangular streamed alternative with $2^{O(ab\log^2(n+1))}$ overhead and uniform polynomial space. At 90% core this includes the $1.85$ additive and $1.995$ eight-type time bases.
 
 ## Verification method
 
 The submitted PR was `579e82f37d6b2d20c5caf16556eb92e91300eee9`. Merge `3fb701eceb5b788d47c797a884945b9e98ee49dc` first brought in master `4b9a3b5729364d9f8a7c16898f38ac9593d2bb33` through #180. During the shared build queue master advanced through #177 to `c5a43f5eb8d5938b1d2893577501b0b5cf8fdb25`, integrated in `fbf9364f43d059064661d0d8e465fc6721832788`. All 31 research files were retained unchanged. No fetched scripts or Git hooks ran.
 
-The previous verification head was `31f914ba29fb993e4e8896ead25507088fba4dc3`. This tranche retained master through #172 (`066c1491d3c659b209224eda7c928ea11a091087`) and #140 (`d6621b1b7d4b7cec9604f5d27c483cf2ab87bdef`) in merges `703972926fa38d3f5e89202ff63b944f0b1af80b` and `aae66e36600f28cc4ea55479f23a22f3229f954f`. The revised manuscript uses the sparse row prescriptions and signed square assignment above. Literature performance claims, priority and the separate prototype programs are outside this audit.
+An earlier verification head was `31f914ba29fb993e4e8896ead25507088fba4dc3`. That tranche retained master through #172 (`066c1491d3c659b209224eda7c928ea11a091087`) and #140 (`d6621b1b7d4b7cec9604f5d27c483cf2ab87bdef`) in merges `703972926fa38d3f5e89202ff63b944f0b1af80b` and `aae66e36600f28cc4ea55479f23a22f3229f954f`. The revised manuscript uses the sparse row prescriptions and signed square assignment above. Literature performance claims, priority and the separate prototype programs are outside this audit.
+
+This pass began at `e1d2c17f2d092095a271ca204b1e26ae6a6e7c16`. Merge `c8f4603215c2fecaa796e1219e82f027079348c1` retained master `b587f10d13a2a6b209d7b8a7d5fab533466c6459` through #184. The contents and Lean umbrella keep both sets of entries. The original research tree is unchanged.
 
 ### Independent finite controls
 
+A separate signed bit simulation checked 37,448 triples at widths $b=0$ through $4$. The greedy mask search agreed with exhaustive subset and walk tests on 15,996 decisions, including all ternary arc classifications through three labels and 50 seeded graphs at each size from four through seven. It visited 38,242 nodes and made 143,337 cleanliness tests.
+
+A separate implementation of the padded matching schedule agreed with exhaustive permutation pricing on 21,568 instances, of which 17,310 had a perfect assignment. It covered every full square matrix of dimensions zero through three with missing entries or prices $-1,+1$, and 1,800 seeded masked examples on up to nine labels with magnitudes up to $2^{128}$. It made 98,447 scans and 27,759 extensions. Repeated frozen empty boundaries count in the 14,146 empty scans. These tests check mathematical behavior independently of the compiler.
+
+Earlier controls are retained below.
+
 A separate implementation of the alternating-tree updates agreed with exhaustive permutation pricing on 19,893 square matrices. The test covered every matrix of dimensions zero through three with entries missing, $-1$ or $+1$, plus 25 seeded signed examples per dimension from four through eight with magnitudes up to $2^{95}$ and missing edges. It checked dual feasibility and tight alternative assignments at 83,499 steps, including 26,031 tree extensions and 4,081 empty cuts. These tests exercise a separate implementation.
 
-In the previous tranche a small-instance implementation enumerated ordered cover words, port assignments and admissible subsets of pinned pairs. It retained only pin sets that certified connectivity for every compatible cover. Minimum costs matched full Hamiltonian permutation enumeration on 107 problems with two through seven vertices, two ports, forbidden entries, signed costs and large magnitudes. The sample had 61 plain, 34 depth-one and 12 depth-two cases. It examined 3,920 cover words and 116,511 assignment choices. The cut test rejected 23,828 disconnected combinations. These literal enumerations do not implement the claimed fast matching solver.
+In an earlier tranche a small-instance implementation enumerated ordered cover words, port assignments and admissible subsets of pinned pairs. It retained only pin sets that certified connectivity for every compatible cover. Minimum costs matched full Hamiltonian permutation enumeration on 107 problems with two through seven vertices, two ports, forbidden entries, signed costs and large magnitudes. The sample had 61 plain, 34 depth-one and 12 depth-two cases. It examined 3,920 cover words and 116,511 assignment choices. The cut test rejected 23,828 disconnected combinations. These literal enumerations do not implement the claimed fast matching solver.
 
 A separate check compared the global-factor deletion search with exhaustive subset enumeration and iterative source removal. All 2,376 decisions agreed, with 1,529 acceptances, 847 rejections and 9,337 search nodes. Exact rational comparisons passed for all five factor and overlay thresholds and 12 typed thresholds. These are finite controls only.
 
 ### Fresh Lean verification on bakkie
 
-On 15 December 2026 both fresh runs used source commit `12b9ea1b4e3827ec5352b9262955c1365ae8ff48`. The library ran from 23:42:11 to 23:43:09 UTC and the originals from 23:43:09 to 23:43:41 UTC. The subsequent changes are the manuscript, documentation, contents listing and this record.
+Fresh archive builds on 16 December 2026 UTC used commit `3f59d4e13f3c37711f5f6228fa5b428ef9065f2f`. The subsequent changes cover only the manuscript, documentation, contents and verification record.
 
 - Elan used the repository pin `leanprover/lean4:v4.35.0`, compiler `eb6cafb7290e8bd5f2937522d8d804f58f02bafc` and Mathlib `56a005855ea17e0b0958f73ec801ae140b0a1679`. All nine dependency checkouts matched their manifest revisions with clean tracked files.
-- Each fresh run used a Git archive and an initially empty output tree. The search path included that output tree and only the pinned dependency libraries. Each module built in dependency order using `lean -R . --trust=0 -DwarningAsError=true` and a new output path. All builds used `flock` on `/tmp/math-lean-build.lock` with a 100 GiB free-space check. Minimum available bytes were 1,634,047,664,128 for the originals, 1,634,052,050,944 for the new library and 1,634,047,664,128 for the PDF.
-- All 53 changed Lean files, including the audit and umbrella, have zero whole-word matches for `sorry`, `admit` and `native_decide`. The umbrella and contents retain all prior lines, adding three and two lines respectively. Compilation covered the PR family. The unrelated umbrella imports were checked by diff.
-- The negative control `leanchecker -v MathProofs.ATSPCore.Missing` failed as expected. Replay of `MathProofs.ATSPCore` matched both the source and build lists. The six original modules replayed separately. Named axiom prints cover every explicit theorem and lemma, including two extra prints in the original audit. Each audit checked the transitive axiom dependencies of every declaration in its modules, including generated names. Imported dependencies and audit drivers are excluded from the declaration counts.
+- The two fresh builds started in separate empty output trees and used only the pinned dependency libraries and each build's own output. Each module was compiled in dependency order with `lean -R . --trust=0 -DwarningAsError=true`. All builds were serialized with `flock` on `/tmp/math-lean-build.lock` and a 100 GiB floor. Minimum available bytes were 1,632,769,200,128 for the library, 1,632,771,485,696 for the originals and 1,633,007,304,704 for the paper.
+- All 97 changed Lean files have zero whole-word matches for `sorry`, `admit` and `native_decide`. The umbrella and contents retain all prior lines, adding three and two lines respectively. Compilation covered the PR family. The unrelated umbrella imports were checked by diff.
+- The negative control `leanchecker -v MathProofs.ATSPCore.Missing` failed as expected. Replay of `MathProofs.ATSPCore` matched both the source and build lists. The six original modules replayed separately. Named axiom prints cover every explicit theorem and lemma. The audits check transitive axiom dependencies of every declaration in scope, including generated names. Imported dependencies and audit drivers are excluded from the declaration counts.
 
 | Scope | Modules | Named axiom prints | Declarations | Theorem declarations | Nonstandard axioms |
 |---|---:|---:|---:|---:|---:|
-| Library with aggregate | 45 | 251 | 1,229 | 728 | 0 |
+| Library with aggregate | 89 | 466 | 2,372 | 1,345 | 0 |
 | Original modules | 6 | 26 | 85 | 63 | 0 |
-| Combined | 51 | 277 | 1,314 | 791 | 0 |
+| Combined | 95 | 492 | 2,457 | 1,408 | 0 |
 
 The axiom union is exactly `propext`, `Classical.choice` and `Quot.sound`.
 
@@ -103,8 +131,8 @@ Two independent directories used Tectonic 0.17.0 in untrusted, cached-only mode 
 
 | File | SHA-256 |
 |---|---|
-| [paper.pdf](preprints/atsp-additive-core/paper.pdf), 10 pages, 85,918 bytes | `da985d45f2393fb1994a0cf2fa015c0c00a1f827fb4cf81848b6b469cca74f05` |
-| [paper.tex](preprints/atsp-additive-core/paper.tex) | `a3807338c6b3d71e1e33e02fb506c39e0c41a4fe05f30d3bdeea6db40c3d00ff` |
+| [paper.pdf](preprints/atsp-additive-core/paper.pdf), 10 pages, 85,888 bytes | `f4909100ca90650d7e89f3f9296fcb2bdfb366898884a706fbd68d47e7fb6f83` |
+| [paper.tex](preprints/atsp-additive-core/paper.tex) | `cfa6382306d4d9458b110759ad3b5d949daab6532707845a41ba56a2257e60b0` |
 
 ## Library statements and axiom output
 
@@ -314,6 +342,216 @@ ATSPCore.Hungarian.edge_scans {V I : Type} [Fintype I] {N : ATSPCore.Network V I
     ∀ z ∈ log,
       ∀ x ∈ P.R,
         ∀ y ∈ P.U, |ATSPCore.Hungarian.slack w z (x, y)| < 2 ^ ATSPCore.Hungarian.scanBits P.R.card P.U.card (b + 1)
+structure ATSPCore.Circuit.Net (I O : Type) : Type
+number of parameters: 2
+fields:
+  ATSPCore.Circuit.Net.ops : List (ATSPCore.Circuit.Instruction I)
+  ATSPCore.Circuit.Net.read : O → ATSPCore.Circuit.Pin I
+  ATSPCore.Circuit.Net.ok : ATSPCore.Circuit.ordered self.ops
+  ATSPCore.Circuit.Net.valid : ∀ (o : O), ATSPCore.Circuit.Pin.valid self.ops.length (self.read o)
+constructor:
+  ATSPCore.Circuit.Net.mk {I O : Type} (ops : List (ATSPCore.Circuit.Instruction I)) (read : O → ATSPCore.Circuit.Pin I)
+    (ok : ATSPCore.Circuit.ordered ops) (valid : ∀ (o : O), ATSPCore.Circuit.Pin.valid ops.length (read o)) :
+    ATSPCore.Circuit.Net I O
+ATSPCore.Circuit.compile {I O X : Type} (x : X → I → Bool) (y : X → O → Prop) {k : ℕ}
+  (h : ATSPCore.Circuit.Makes (ATSPCore.Circuit.given x) k (Set.range fun o z => y z o)) :
+  ∃ c, c.ops.length ≤ k ∧ ∀ (z : X) (o : O), c.run (x z) o = true ↔ y z o
+structure ATSPCore.Circuit.Instance (V I : Type) (b : ℕ) : Type
+number of parameters: 3
+fields:
+  ATSPCore.Circuit.Instance.N : ATSPCore.Network V I
+  ATSPCore.Circuit.Instance.w : V → V → ℤ
+  ATSPCore.Circuit.Instance.price : ∀ (u v : V), ATSPCore.Circuit.fits (self.w u v) b
+  ATSPCore.Circuit.Instance.row : ∀ (u : V) (i : I), ATSPCore.Circuit.fits (self.N.F u i) b
+  ATSPCore.Circuit.Instance.col : ∀ (i : I) (v : V), ATSPCore.Circuit.fits (self.N.K i v) b
+constructor:
+  ATSPCore.Circuit.Instance.mk {V I : Type} {b : ℕ} (N : ATSPCore.Network V I) (w : V → V → ℤ)
+    (price : ∀ (u v : V), ATSPCore.Circuit.fits (w u v) b) (row : ∀ (u : V) (i : I), ATSPCore.Circuit.fits (N.F u i) b)
+    (col : ∀ (i : I) (v : V), ATSPCore.Circuit.fits (N.K i v) b) : ATSPCore.Circuit.Instance V I b
+ATSPCore.Circuit.compile_oracle (V I : Type) [Fintype V] [Fintype I] (b L : ℕ) :
+  ∃ c,
+    c.ops.length ≤ ATSPCore.Circuit.obstructionGates (Fintype.card V) (Fintype.card I) b L ∧
+      ∀ (a : ATSPCore.Circuit.Instance V I b) (S : Finset V),
+        ATSPCore.Circuit.Net.run c (ATSPCore.Circuit.load (a, S)) =
+          ATSPCore.Circuit.vector (ATSPCore.Circuit.emitted a L S)
+def ATSPCore.Circuit.searchBits : {V I : Type} →
+  [Fintype V] →
+    {b : ℕ} →
+      ATSPCore.Circuit.Engine V I b →
+        (ATSPCore.Circuit.Address V I b → Bool) → ℕ → ATSPCore.Circuit.Run (Option (ATSPCore.Circuit.Mask V)) :=
+fun {V I} [Fintype V] {b} c x m => ATSPCore.Circuit.traverse c x (min m (Fintype.card V)) fun x => true
+def ATSPCore.Circuit.SearchAnswer : {V I : Type} →
+  [Fintype V] → {b : ℕ} → ATSPCore.Circuit.Instance V I b → ℕ → ℕ → Option (ATSPCore.Circuit.Mask V) → Prop :=
+fun {V I} [Fintype V] {b} a L m x =>
+  match x with
+  | none => ¬∃ S, ATSPCore.Fits (a.N.Admits a.w L) Finset.univ m S
+  | some u => ∃ S, u = ATSPCore.Circuit.vector S ∧ ATSPCore.Fits (a.N.Admits a.w L) Finset.univ m S
+def ATSPCore.Circuit.time : ℕ → ℕ → ℕ → ℕ → ℕ :=
+fun n g L m => (m + 1) * (L + 2) ^ m * ATSPCore.Circuit.localTicks n g
+def ATSPCore.Circuit.live : ℕ → ℕ → ℕ → ℕ :=
+fun n g m => g + (m + 1) * (4 * n + 10)
+ATSPCore.Circuit.recognition_resources (V I : Type) [Fintype V] [Fintype I] (b L : ℕ) :
+  have n := Fintype.card V;
+  have t := ATSPCore.cap V L;
+  have g := ATSPCore.Circuit.obstructionGates n (Fintype.card I) b t;
+  ∃ c,
+    c.ops.length ≤ g ∧
+      ∀ (a : ATSPCore.Circuit.Instance V I b) (m : ℕ),
+        have r := ATSPCore.Circuit.searchBits c (ATSPCore.Circuit.fields a) m;
+        ATSPCore.Circuit.SearchAnswer a L m r.value ∧
+          r.ticks ≤ ATSPCore.Circuit.time n g t (min m n) ∧ r.peak ≤ ATSPCore.Circuit.live n g (min m n)
+ATSPCore.Circuit.after_search {V I : Type} [Fintype V] {b L m : ℕ} {a : ATSPCore.Circuit.Instance V I b} [Fintype I]
+  {r : Option (ATSPCore.Circuit.Mask V)} (h : ATSPCore.Circuit.SearchAnswer a L m r) :
+  if ∃ S, ATSPCore.Fits (a.N.Admits a.w L) Finset.univ m S then
+    ATSPCore.Answer a.w (ATSPCore.Circuit.optimizeAfter a L r)
+  else ATSPCore.Circuit.optimizeAfter a L r = none
+ATSPCore.Circuit.build_arithmetic (b : ℕ) : Nonempty (ATSPCore.Circuit.Arithmetic b)
+ATSPCore.Circuit.packed_inj {b : ℕ} {x y : Option ℤ} (a : ATSPCore.Circuit.Safe b x) (d : ATSPCore.Circuit.Safe b y)
+  (h : ATSPCore.Circuit.packed b x = ATSPCore.Circuit.packed b y) : x = y
+ATSPCore.Circuit.select_bound {V : Type} {b t s : ℕ} (c : ATSPCore.Circuit.Arithmetic b) (n : ℕ) (S : Finset V) (k : ℕ)
+  (f : Finset V → ATSPCore.Circuit.Run (ATSPCore.Circuit.Scalar b)) (g : Finset V → Option ℤ)
+  (h : ∀ A ⊆ S, A.card = k → ATSPCore.Circuit.Models (f A) (g A) t s) :
+  ATSPCore.Circuit.Models (ATSPCore.Circuit.select c n S.toList k f) (ATSPCore.Word.best (Finset.powersetCard k S) g)
+    (ATSPCore.Stream.nodes S.card k * ATSPCore.Circuit.splitFee n b + S.card.choose k * t)
+    ((S.card + 1) * ATSPCore.Circuit.splitFee n b + s)
+ATSPCore.Circuit.evaluation {V Q : Type} {b n : ℕ} {w : ATSPCore.Word.Step V Q} {M : ℤ} [Fintype Q] [Nonempty Q]
+  (c : ATSPCore.Circuit.Arithmetic b) (h : ATSPCore.StepBound w M) (pos : 0 ≤ M) (width : ↑n * M < 2 ^ b) (S : Finset V)
+  (size : S.card ≤ n) (k : ℕ) (levels : S.card ≤ 2 ^ k) (x y : Q) :
+  have R := Fintype.card Q;
+  ATSPCore.Circuit.Models (ATSPCore.Circuit.evaluate c n (ATSPCore.Circuit.encodeStep b w) k S x y)
+    (ATSPCore.Word.solve w k S x y) (ATSPCore.Circuit.wordTime n R b k S.card) (ATSPCore.Circuit.wordSpace n R b k)
+ATSPCore.Circuit.path_bill {V I : Type} [Fintype V] {b k : ℕ} {N : ATSPCore.Network V I}
+  (h : ATSPCore.Bounded N (2 ^ b)) (P : ATSPCore.Parts V) (B : Finset (V × V))
+  (c : ATSPCore.Circuit.Arithmetic (ATSPCore.Circuit.pathWidth (Fintype.card V) b)) (size : P.letters.card ≤ 2 ^ k) :
+  have n := Fintype.card V;
+  ATSPCore.Circuit.Models (ATSPCore.Circuit.pricePaths P B N c k) (ATSPCore.Stream.pathCost N P B k)
+    (ATSPCore.visits P k * ATSPCore.Circuit.pathFactor n b) ((k + 1) * ATSPCore.Circuit.pathFrame n b)
+ATSPCore.Circuit.path_decision {V I : Type} [Fintype V] {b k : ℕ} {N : ATSPCore.Network V I}
+  (h : ATSPCore.Bounded N (2 ^ b)) (P : ATSPCore.Parts V) {B : Finset (V × V)} (proper : ATSPCore.Proper P B)
+  (c : ATSPCore.Circuit.Arithmetic (ATSPCore.Circuit.pathWidth (Fintype.card V) b)) (size : P.letters.card ≤ 2 ^ k)
+  (d : ℤ) :
+  (∃ z,
+      ATSPCore.Circuit.Safe (ATSPCore.Circuit.pathWidth (Fintype.card V) b) z ∧
+        (ATSPCore.Circuit.pricePaths P B N c k).value =
+            ATSPCore.Circuit.packed (ATSPCore.Circuit.pathWidth (Fintype.card V) b) z ∧
+          ATSPCore.Word.Le z d) ↔
+    ATSPCore.Routed N P B d
+ATSPCore.Circuit.compose_search {V I : Type} [Fintype V] {b L m : ℕ} [Fintype I] {a : ATSPCore.Circuit.Instance V I b}
+  {r : ATSPCore.Circuit.Run (Option (ATSPCore.Circuit.Mask V))} {t p u q : ℕ}
+  (h : ATSPCore.Circuit.SearchAnswer a L m r.value) (rt : r.ticks ≤ t) (rp : r.peak ≤ p)
+  (f : ATSPCore.Circuit.Mask V → ATSPCore.Circuit.Run (Option ℤ))
+  (ok :
+    ∀ (S : Finset V),
+      ATSPCore.Fits (a.N.Admits a.w L) Finset.univ m S →
+        (f (ATSPCore.Circuit.vector S)).value = ATSPCore.dispatch a.N a.w S L (a.N.low a.w) a.w ∧
+          (f (ATSPCore.Circuit.vector S)).ticks ≤ u ∧ (f (ATSPCore.Circuit.vector S)).peak ≤ q) :
+  have z := ATSPCore.Circuit.resume r f;
+  (if ∃ S, ATSPCore.Fits (a.N.Admits a.w L) Finset.univ m S then ATSPCore.Answer a.w z.value else z.value = none) ∧
+    z.ticks ≤ t + 1 + u ∧ z.peak ≤ max p (Fintype.card V + 1 + max 1 q) ∧ (r.value = none → z.ticks = r.ticks + 1)
+ATSPCore.Circuit.build_table {V : Type} [Fintype V] (I : Type) (P : ATSPCore.Parts V) (b B : ℕ) :
+  ∃ c, ATSPCore.Circuit.Builds I c
+ATSPCore.Circuit.path_resources {V : Type} [Fintype V] {b k : ℕ} (I : Type) {P : ATSPCore.Parts V}
+  {c : ATSPCore.Circuit.Builder P b (ATSPCore.Circuit.pathWidth (Fintype.card V) b)} (h : ATSPCore.Circuit.Builds I c)
+  (u : ATSPCore.Circuit.Arithmetic (ATSPCore.Circuit.pathWidth (Fintype.card V) b)) (d : ATSPCore.Circuit.Roads V I b)
+  (size : P.letters.card ≤ 2 ^ k) :
+  ATSPCore.Circuit.Models (ATSPCore.Circuit.pathRun P c u k (ATSPCore.Circuit.roadInput d))
+    (ATSPCore.Stream.pathCost d.N P d.pins k)
+    (ATSPCore.Circuit.setupTicks (Fintype.card V) (ATSPCore.Circuit.pathWidth (Fintype.card V) b) +
+      ATSPCore.visits P k * ATSPCore.Circuit.pathFactor (Fintype.card V) b)
+    (ATSPCore.Circuit.setupTicks (Fintype.card V) (ATSPCore.Circuit.pathWidth (Fintype.card V) b) +
+      (k + 1) * ATSPCore.Circuit.pathFrame (Fintype.card V) b)
+ATSPCore.Circuit.combined {b B t p u q : ℕ} {r : ATSPCore.Circuit.Run (ATSPCore.Circuit.Scalar b)}
+  {s : ATSPCore.Circuit.Run (ATSPCore.Circuit.Scalar B)} {x y : Option ℤ}
+  (c : ATSPCore.Circuit.Arithmetic (ATSPCore.Circuit.joinedWidth b B)) (a : ATSPCore.Circuit.Models r x t p)
+  (d : ATSPCore.Circuit.Models s y u q) :
+  have w := ATSPCore.Circuit.joinedWidth b B;
+  ATSPCore.Circuit.Models (ATSPCore.Circuit.together c r s) (ATSPCore.Word.combine x y)
+    (t + u + ATSPCore.Circuit.unitCost w) (max p q + 2 * (w + 2) + ATSPCore.Circuit.unitCost w)
+def ATSPCore.Circuit.pairTime : ℕ → ℕ → ℕ → ℕ → ℕ :=
+fun n a b calls =>
+  ATSPCore.Chip.matchFee n a b +
+      (ATSPCore.Circuit.setupTicks n (ATSPCore.Circuit.pathWidth n b) + calls * ATSPCore.Circuit.pathFactor n b) +
+    ATSPCore.Circuit.unitCost (ATSPCore.Circuit.combinedWidth n b)
+def ATSPCore.Circuit.pairSpace : ℕ → ℕ → ℕ → ℕ → ℕ :=
+fun n a b k =>
+  max (ATSPCore.Chip.matchFee n a b)
+        (ATSPCore.Circuit.setupTicks n (ATSPCore.Circuit.pathWidth n b) + (k + 1) * ATSPCore.Circuit.pathFrame n b) +
+      2 * (ATSPCore.Circuit.combinedWidth n b + 2) +
+    ATSPCore.Circuit.unitCost (ATSPCore.Circuit.combinedWidth n b)
+ATSPCore.Circuit.price_pair {V : Type} [Fintype V] (I : Type) [Fintype I] (P : ATSPCore.Parts V) (b : ℕ) :
+  ∃ c,
+    ∀ (k : ℕ),
+      P.letters.card ≤ 2 ^ k →
+        ∀ (N : ATSPCore.Network V I) (h : ATSPCore.Bounded N (2 ^ b)) (sq : P.R.card = P.U.card) (A : Finset I)
+          (H : Finset V) (r : V → Option I) (t : V → V) (D : Finset (V × V)),
+          ATSPCore.Circuit.Models
+            (ATSPCore.Circuit.pairRun c k
+              (ATSPCore.Chip.pins { N := N, P := P, A := A, locked := H, opt := r, tgt := t, square := sq, rate := h })
+              (ATSPCore.Circuit.roadInput { N := N, pins := D, rate := h }))
+            (ATSPCore.Word.combine (ATSPCore.Hungarian.solve P.R P.U (ATSPCore.edgeCost N P A H r t))
+              (ATSPCore.Stream.pathCost N P D k))
+            (ATSPCore.Circuit.pairTime (Fintype.card V) (Fintype.card I) b (ATSPCore.visits P k))
+            (ATSPCore.Circuit.pairSpace (Fintype.card V) (Fintype.card I) b k)
+structure ATSPCore.Chip.Branch (V I : Type) (b : ℕ) : Type
+number of parameters: 3
+fields:
+  ATSPCore.Chip.Branch.N : ATSPCore.Network V I
+  ATSPCore.Chip.Branch.P : ATSPCore.Parts V
+  ATSPCore.Chip.Branch.A : Finset I
+  ATSPCore.Chip.Branch.locked : Finset V
+  ATSPCore.Chip.Branch.opt : V → Option I
+  ATSPCore.Chip.Branch.tgt : V → V
+  ATSPCore.Chip.Branch.square : self.P.R.card = self.P.U.card
+  ATSPCore.Chip.Branch.rate : ATSPCore.Bounded self.N (2 ^ b)
+constructor:
+  ATSPCore.Chip.Branch.mk {V I : Type} {b : ℕ} (N : ATSPCore.Network V I) (P : ATSPCore.Parts V) (A : Finset I)
+    (locked : Finset V) (opt : V → Option I) (tgt : V → V) (square : P.R.card = P.U.card)
+    (rate : ATSPCore.Bounded N (2 ^ b)) : ATSPCore.Chip.Branch V I b
+ATSPCore.Chip.reduce_correct {V : Type} [Fintype V] {w : ATSPCore.Hungarian.Table V} {R U : Finset V} {b : ℕ}
+  (price : ATSPCore.Hungarian.Priced R U w (2 ^ b)) (sq : R.card = U.card) :
+  ATSPCore.Chip.reduce w R (ATSPCore.Chip.finalState w R U b) = ATSPCore.Hungarian.solve R U w
+ATSPCore.Chip.port_count {V : Type} {b : ℕ} {I : Type} [Fintype V] [Fintype I] :
+  Fintype.card (ATSPCore.Chip.Port V I b) = ATSPCore.Chip.portCount (Fintype.card V) (Fintype.card I) b
+def ATSPCore.Chip.width : ℕ → ℕ → ℕ :=
+fun n b => b + n * (2 * (n + 1)) + 4
+def ATSPCore.Chip.matchFee : ℕ → ℕ → ℕ → ℕ :=
+fun n a b => ATSPCore.Chip.matchGates n a b + (ATSPCore.Chip.width n (b + 1) + 2)
+ATSPCore.Chip.matching_resources (V I : Type) [Fintype V] [Fintype I] (b : ℕ) :
+  ∃ c,
+    c.ops.length ≤ ATSPCore.Chip.matchGates (Fintype.card V) (Fintype.card I) b ∧
+      ∀ (j : ATSPCore.Chip.Branch V I b),
+        have t := ATSPCore.Chip.matchFee (Fintype.card V) (Fintype.card I) b;
+        ATSPCore.Circuit.Models (ATSPCore.Circuit.fire c (ATSPCore.Chip.pins j)) (ATSPCore.Chip.optimum j) t t
+ATSPCore.Circuit.reachBits {X V : Type} {G : ATSPCore.Circuit.Bank X} {t : ℕ} {U : X → Finset V} {p : X → V → Prop}
+  {e : X → V → V → Prop} [Fintype V] (u : ∀ (i : V), ATSPCore.Circuit.Has G 1 fun x => i ∈ U x)
+  (s : ∀ (i : V), ATSPCore.Circuit.Has G t fun x => p x i)
+  (a : ∀ (i j : V), ATSPCore.Circuit.Has G 1 fun x => e x i j) :
+  ATSPCore.Circuit.Makes G (ATSPCore.Circuit.floodFee (Fintype.card V) t)
+    (ATSPCore.Circuit.mask fun x => ATSPCore.reach (U x) (p x) (e x))
+structure ATSPCore.Guard.Guess (V I : Type) [Fintype V] [Fintype I] (L : ℕ) : Type
+number of parameters: 5
+fields:
+  ATSPCore.Guard.Guess.P : ATSPCore.Parts V
+  ATSPCore.Guard.Guess.A : Finset I
+  ATSPCore.Guard.Guess.W : Finset (I × I)
+  ATSPCore.Guard.Guess.B : Finset (V × V)
+  ATSPCore.Guard.Guess.f : ATSPCore.Fixed V I
+  ATSPCore.Guard.Guess.links : self.W ∈ ATSPCore.smallSets (I × I) (self.A.card - 1)
+  ATSPCore.Guard.Guess.pins : self.B ∈ ATSPCore.smallSets (V × V) self.W.card
+  ATSPCore.Guard.Guess.rows : self.f ∈ ATSPCore.settings V I (ATSPCore.fixBudget self.A self.W L)
+constructor:
+  ATSPCore.Guard.Guess.mk {V I : Type} [Fintype V] [Fintype I] {L : ℕ} (P : ATSPCore.Parts V) (A : Finset I)
+    (W : Finset (I × I)) (B : Finset (V × V)) (f : ATSPCore.Fixed V I)
+    (links : W ∈ ATSPCore.smallSets (I × I) (A.card - 1)) (pins : B ∈ ATSPCore.smallSets (V × V) W.card)
+    (rows : f ∈ ATSPCore.settings V I (ATSPCore.fixBudget A W L)) : ATSPCore.Guard.Guess V I L
+ATSPCore.Guard.guard_resources (V I : Type) [Fintype V] [Fintype I] (L : ℕ) :
+  ∃ c,
+    ∀ (d : ATSPCore.Guard.Guess V I L),
+      have r := ATSPCore.Circuit.fire c (ATSPCore.Guard.input d);
+      (r.value false = true ↔ ATSPCore.Stream.treeTest d.P d.A d.W d.B) ∧
+        (r.value true = true ↔ ATSPCore.Stream.linkTest d.P d.A d.W d.B L d.f) ∧
+          r.ticks ≤ ATSPCore.Guard.guardFee (Fintype.card V) (Fintype.card I) ∧
+            r.peak ≤ ATSPCore.Guard.guardFee (Fintype.card V) (Fintype.card I)
 'ATSPCore.Stable.sum' depends on axioms: [propext, Classical.choice, Quot.sound]
 'ATSPCore.splice_stable' depends on axioms: [propext, Classical.choice, Quot.sound]
 'ATSPCore.splice_decreases' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -444,6 +682,7 @@ ATSPCore.Hungarian.edge_scans {V I : Type} [Fintype I] {N : ATSPCore.Network V I
 'ATSPCore.Hungarian.on_boundary' depends on axioms: [propext, Classical.choice, Quot.sound]
 'ATSPCore.Hungarian.stuck' depends on axioms: [propext, Classical.choice, Quot.sound]
 'ATSPCore.Hungarian.pick_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Hungarian.raise_min' depends on axioms: [propext, Classical.choice, Quot.sound]
 'ATSPCore.Hungarian.raise_inv' depends on axioms: [propext, Classical.choice, Quot.sound]
 'ATSPCore.Hungarian.patch_tight' depends on axioms: [propext, Classical.choice, Quot.sound]
 'ATSPCore.Hungarian.switch' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -565,6 +804,220 @@ ATSPCore.Hungarian.edge_scans {V I : Type} [Fintype I] {N : ATSPCore.Network V I
 'ATSPCore.Hungarian.exp_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
 'ATSPCore.Hungarian.scan_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
 'ATSPCore.Hungarian.edge_scans' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Circuit.Gates.keeps' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Circuit.Gates.append' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Circuit.Makes.trans' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Circuit.Makes.both' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Circuit.Makes.weaken' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Circuit.Makes.pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Circuit.Makes.mono' does not depend on any axioms
+'ATSPCore.Circuit.Makes.out' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Circuit.Has.input' does not depend on any axioms
+'ATSPCore.Circuit.Has.lit' does not depend on any axioms
+'ATSPCore.Circuit.Has.mono' does not depend on any axioms
+'ATSPCore.Circuit.Has.convert' depends on axioms: [propext, Quot.sound]
+'ATSPCore.Circuit.Has.weaken' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Circuit.Has.bin' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Circuit.Has.neg' does not depend on any axioms
+'ATSPCore.Circuit.Makes.thenBit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Circuit.batch' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Circuit.make' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Circuit.anyOf' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Circuit.any' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Circuit.every' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.starts_subdomain' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Clean.sub' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.shrinking' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.shrink_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.witness_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Circuit.tail_succ' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Circuit.sign' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Circuit.complement' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Circuit.carry_range' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Circuit.carry_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Circuit.sum_bit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Circuit.read_signed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Circuit.WordBits.inv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Circuit.carry_gates' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Circuit.WordBits.add' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Circuit.WordBits.negative' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Circuit.TableBits.compare' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Circuit.Inputs.high' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Circuit.Inputs.low' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Circuit.member' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Circuit.selfMask' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Circuit.Makes.keep' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Circuit.mask_free' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Circuit.erase_mask' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Circuit.Edges.weaken' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Circuit.walk_gates' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Circuit.clean_gates' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Circuit.prune_gates' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Circuit.shrink_gates' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Circuit.oracle_gates' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Circuit.Pin.move' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Circuit.registers' depends on axioms: [propext]
+'ATSPCore.Circuit.present.push' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Circuit.compile_gates' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Circuit.compile' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Circuit.loaded' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Circuit.mask_loaded' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Circuit.fields_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Circuit.compile_oracle' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Circuit.issue_exact' depends on axioms: [propext]
+'ATSPCore.Circuit.fire_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Circuit.marked_exact' depends on axioms: [propext, Quot.sound]
+'ATSPCore.Circuit.scan_some' does not depend on any axioms
+'ATSPCore.Circuit.scan_none' depends on axioms: [propext, Quot.sound]
+'ATSPCore.Circuit.scan_bill' depends on axioms: [propext, Quot.sound]
+'ATSPCore.Circuit.drop_vector' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Circuit.population_vector' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Circuit.check_vector' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Circuit.node_value' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Circuit.node_bill' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Circuit.traversal_bill' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Circuit.emitted_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Circuit.traverse_found' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Circuit.traverse_rejected' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Circuit.capped_fit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Circuit.start_mask' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Circuit.search_answer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Circuit.recognition_resources' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Circuit.unpack' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Circuit.after_search' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Circuit.safe_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Circuit.digit_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Circuit.signed_unique' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Circuit.packed_inj' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Circuit.Encoded.bits' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Circuit.less' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Circuit.prefer_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Circuit.min_bit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Circuit.sum_output' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Circuit.operand_bits' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Circuit.build_arithmetic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Circuit.scalar_bill' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Circuit.Models.mono' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Circuit.Models.pre' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Circuit.literal_ok' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Circuit.missing_ok' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Circuit.Models.join' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Circuit.Models.best' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Circuit.fold_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Circuit.select_bill' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Circuit.select_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Circuit.event_pos' depends on axioms: [propext, Quot.sound]
+'ATSPCore.Circuit.frame_time' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Circuit.frame_space' depends on axioms: [propext, Quot.sound]
+'ATSPCore.Circuit.safe_of_abs' depends on axioms: [propext]
+'ATSPCore.Circuit.child_sum_safe' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Circuit.evaluation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Circuit.headroom' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Circuit.state_limit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Circuit.path_bill' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Circuit.path_decision' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Circuit.winner' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Circuit.Wins.unique' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Circuit.elected' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Circuit.vacant' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Circuit.dispatch_bit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Circuit.election' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Chip.frozen' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Chip.finish' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Chip.process_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Chip.reduce_correct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Chip.layout' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Chip.Ready.get' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Chip.Ready.active' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Chip.Ready.row' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Chip.Ready.col' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Chip.Ready.left' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Chip.Ready.right' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Chip.Ready.result' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Chip.Ready.alt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Chip.Ready.p' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Chip.Ready.q' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Chip.Data.keep' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Chip.Data.read' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Chip.Small.mono' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Chip.Small.next' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Chip.Small.slack' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Chip.Small.diff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Chip.subtract' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Chip.slackBits' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Chip.compareBits' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Chip.pivotBits' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Chip.holderBits' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Chip.mux' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Chip.inserted' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Chip.Writes.save' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Chip.Writes.select' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Chip.reset' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Chip.dualP' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Chip.dualQ' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Chip.patched' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Chip.changeState' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Chip.ownerNet' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Chip.stepNet' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Chip.layers' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Chip.rowNet' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Chip.processNet' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Chip.finalNet' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Chip.digits' depends on axioms: [propext]
+'ATSPCore.Chip.recordBits' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Chip.collect' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Chip.gather' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Chip.gatherAll' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Chip.readout' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Chip.tableSolve' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Chip.output_safe' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Chip.fit_of_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Chip.rates' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Chip.rowPort' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Chip.colPort' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Chip.port_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Chip.enabled' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Chip.priceBits' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Chip.cheaper' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Chip.oneEntry' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Chip.quoteBit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Chip.entry' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Chip.pricedAll' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Chip.valueGates' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Chip.matching_resources' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Circuit.compose_search' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Circuit.roadValue' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Circuit.roadCheck' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Circuit.transitionBit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Circuit.table_size' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Circuit.build_table' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Circuit.path_resources' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Circuit.extended' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Circuit.safe_larger' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Circuit.Models.widened' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Circuit.total_safe' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Circuit.combined' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Circuit.price_pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Circuit.saturated' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Circuit.reachBits' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Guard.setting_size' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Guard.row' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Guard.col' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Guard.active' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Guard.link' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Guard.pin' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Guard.fixed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Guard.opt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Guard.target' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Guard.seedBit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Guard.sight' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Guard.port' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Guard.connected' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Guard.tree' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Guard.paid' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Guard.forced' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Guard.links' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Guard.guard_resources' depends on axioms: [propext, Classical.choice, Quot.sound]
 MathProofs.ATSPCore.Splice 16
 MathProofs.ATSPCore.Pins 24
 MathProofs.ATSPCore.Search 34
@@ -586,7 +1039,7 @@ MathProofs.ATSPCore.Midpoint 37
 MathProofs.ATSPCore.Machine 24
 MathProofs.ATSPCore.Assignment 13
 MathProofs.ATSPCore.Dual 98
-MathProofs.ATSPCore.Slack 21
+MathProofs.ATSPCore.Slack 22
 MathProofs.ATSPCore.Alternating 8
 MathProofs.ATSPCore.Augment 38
 MathProofs.ATSPCore.Guesses 47
@@ -595,8 +1048,6 @@ MathProofs.ATSPCore.Flood 17
 MathProofs.ATSPCore.Solver 23
 MathProofs.ATSPCore.Optimum 9
 MathProofs.ATSPCore.Evaluation 53
-MathProofs.ATSPCore.Fallback 18
-MathProofs.ATSPCore.Clamp 12
 MathProofs.ATSPCore.Magnitude 13
 MathProofs.ATSPCore.Enumeration 18
 MathProofs.ATSPCore.Rates 20
@@ -604,13 +1055,59 @@ MathProofs.ATSPCore.Work 18
 MathProofs.ATSPCore.Accounting 30
 MathProofs.ATSPCore.Totals 17
 MathProofs.ATSPCore.Prices 16
+MathProofs.ATSPCore.History 37
+MathProofs.ATSPCore.Bits 9
+MathProofs.ATSPCore.Gates 40
+MathProofs.ATSPCore.Boolean 101
+MathProofs.ATSPCore.Schedule 69
+MathProofs.ATSPCore.Clamp 12
+MathProofs.ATSPCore.Shrink 18
+MathProofs.ATSPCore.Decision 21
+MathProofs.ATSPCore.Greedy 7
+MathProofs.ATSPCore.Arithmetic 33
+MathProofs.ATSPCore.Tests 29
+MathProofs.ATSPCore.Ports 47
+MathProofs.ATSPCore.Controller 42
+MathProofs.ATSPCore.Fallback 18
 MathProofs.ATSPCore.Frames 43
 MathProofs.ATSPCore.CallRates 26
 MathProofs.ATSPCore.Dispatch 10
-MathProofs.ATSPCore.History 37
-MathProofs.ATSPCore.Bits 9
+MathProofs.ATSPCore.RecognizeBits 21
+MathProofs.ATSPCore.RecoveryCost 7
+MathProofs.ATSPCore.Scalar 44
+MathProofs.ATSPCore.Pivot 14
+MathProofs.ATSPCore.MatchState 49
+MathProofs.ATSPCore.MatchResult 9
+MathProofs.ATSPCore.Register 29
+MathProofs.ATSPCore.MatchWidth 7
+MathProofs.ATSPCore.MatchCompare 11
+MathProofs.ATSPCore.Switch 6
+MathProofs.ATSPCore.Adjustment 35
+MathProofs.ATSPCore.Rounds 17
+MathProofs.ATSPCore.Rows 12
+MathProofs.ATSPCore.Collect 16
+MathProofs.ATSPCore.Unit 32
+MathProofs.ATSPCore.Combine 30
+MathProofs.ATSPCore.Selection 27
+MathProofs.ATSPCore.WordFees 16
+MathProofs.ATSPCore.MeteredWord 27
+MathProofs.ATSPCore.PathBill 10
+MathProofs.ATSPCore.MatchOutput 8
+MathProofs.ATSPCore.BranchInput 59
+MathProofs.ATSPCore.EdgeTests 8
+MathProofs.ATSPCore.EdgeNet 15
+MathProofs.ATSPCore.MatchBill 14
+MathProofs.ATSPCore.RouteTable 43
+MathProofs.ATSPCore.Transitions 12
+MathProofs.ATSPCore.PathSetup 5
+MathProofs.ATSPCore.Widen 22
+MathProofs.ATSPCore.PricePair 27
+MathProofs.ATSPCore.ReachBits 16
+MathProofs.ATSPCore.GuardInput 53
+MathProofs.ATSPCore.GuardReach 15
+MathProofs.ATSPCore.GuardTests 19
 MathProofs.ATSPCore 0
-MODULES=45 DECLARATIONS=1229 THEOREMS=728
+MODULES=89 DECLARATIONS=2372 THEOREMS=1345
 AXIOMS=3 [Quot.sound, Classical.choice, propext] NONSTANDARD=0
 ```
 
@@ -657,6 +1154,50 @@ AXIOMS=3 [Quot.sound, Classical.choice, propext] NONSTANDARD=0
 
 ```text
 replaying MathProofs.ATSPCore
+replaying MathProofs.ATSPCore.GuardTests
+replaying MathProofs.ATSPCore.GuardReach
+replaying MathProofs.ATSPCore.GuardInput
+replaying MathProofs.ATSPCore.ReachBits
+replaying MathProofs.ATSPCore.PricePair
+replaying MathProofs.ATSPCore.Widen
+replaying MathProofs.ATSPCore.PathSetup
+replaying MathProofs.ATSPCore.Transitions
+replaying MathProofs.ATSPCore.RouteTable
+replaying MathProofs.ATSPCore.RecoveryCost
+replaying MathProofs.ATSPCore.MatchBill
+replaying MathProofs.ATSPCore.EdgeNet
+replaying MathProofs.ATSPCore.EdgeTests
+replaying MathProofs.ATSPCore.BranchInput
+replaying MathProofs.ATSPCore.MatchOutput
+replaying MathProofs.ATSPCore.Collect
+replaying MathProofs.ATSPCore.Rows
+replaying MathProofs.ATSPCore.Rounds
+replaying MathProofs.ATSPCore.Adjustment
+replaying MathProofs.ATSPCore.Switch
+replaying MathProofs.ATSPCore.MatchCompare
+replaying MathProofs.ATSPCore.MatchWidth
+replaying MathProofs.ATSPCore.Register
+replaying MathProofs.ATSPCore.MatchResult
+replaying MathProofs.ATSPCore.MatchState
+replaying MathProofs.ATSPCore.Pivot
+replaying MathProofs.ATSPCore.PathBill
+replaying MathProofs.ATSPCore.MeteredWord
+replaying MathProofs.ATSPCore.WordFees
+replaying MathProofs.ATSPCore.Selection
+replaying MathProofs.ATSPCore.Combine
+replaying MathProofs.ATSPCore.Unit
+replaying MathProofs.ATSPCore.Scalar
+replaying MathProofs.ATSPCore.RecognizeBits
+replaying MathProofs.ATSPCore.Controller
+replaying MathProofs.ATSPCore.Schedule
+replaying MathProofs.ATSPCore.Ports
+replaying MathProofs.ATSPCore.Boolean
+replaying MathProofs.ATSPCore.Greedy
+replaying MathProofs.ATSPCore.Decision
+replaying MathProofs.ATSPCore.Tests
+replaying MathProofs.ATSPCore.Arithmetic
+replaying MathProofs.ATSPCore.Shrink
+replaying MathProofs.ATSPCore.Gates
 replaying MathProofs.ATSPCore.Bits
 replaying MathProofs.ATSPCore.History
 replaying MathProofs.ATSPCore.Dispatch
