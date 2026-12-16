@@ -2,7 +2,7 @@
 
 [Paper](../../preprints/prescribed-cdc/paper.pdf) · [Main results](../MathProofs/PrescribedCDC.lean) · [Declaration audit](../PrescribedCDCAudit.lean) · [Verification](../../VERIFY-186.md)
 
-**[CONDITIONAL]** Import `MathProofs.PrescribedCDC`. The theorem `PrescribedCDC.of_register` proves both conclusions of Theorem 1 given the single equality `MarkedTreeCut.FivePalette.Register.accepted = true`. The equality concerns fixed data, independent of the graph. The theorem `PrescribedCDC.of_residual` gives the same conclusions under a smaller sufficient test, `MarkedTreeCut.FivePalette.Register.residual = true`. Both equalities remain open. The [external check](../../research/prescribed-cdc-register/) supplies computational evidence.
+**[CONDITIONAL]** Import `MathProofs.PrescribedCDC`. The theorem `PrescribedCDC.of_tail` proves both conclusions of Theorem 1 given `MarkedTreeCut.FivePalette.Register.tailClosed = true`. This single equality concerns closure of thin products between non-seed entries. Terminal contact and all leaf comparisons are now theorems. The [external replay](../../research/prescribed-cdc-register/) supplies evidence for the outstanding equality.
 
 ## Graph interface
 
@@ -27,13 +27,17 @@
 | Handle leaves | [Seed](../MathProofs/PrescribedCDC/Seed.lean) proves `Register.leaf_pass` for every mark and every row in the tail. It checks six cuts in parallel across each block and applies the size gap to the possible exceptions. |
 | Discharge entire permutation classes | [Contact](../MathProofs/PrescribedCDC/Contact.lean) proves the contact tests using colour multiplicities, cut counts and complete lines. [Fullness](../MathProofs/PrescribedCDC/Fullness.lean) uses two pigeonhole arguments on line widths to prove the product full. |
 | Combine the reductions | [Screening](../MathProofs/PrescribedCDC/Screening.lean) proves `Register.accepted_of_residual`. The original equality and the encoded data are unchanged. |
+| Verify the bit columns | [Packing](../MathProofs/PrescribedCDC/Packing.lean) and [ContactFields](../MathProofs/PrescribedCDC/ContactFields.lean) relate each live column bit to a point or cut bound in the original register. |
+| Prove terminal contact | [ContactCheck](../MathProofs/PrescribedCDC/ContactCheck.lean) checks a monotone formula on every entry and its dual under all 120 permutations. [ContactProof](../MathProofs/PrescribedCDC/ContactProof.lean) proves the tail implication by induction. [Closure](../MathProofs/PrescribedCDC/Closure.lean) proves `Register.terminal` for arbitrary labelled pairs, including leaves. |
+| Prove leaf closure | [LeafSlots](../MathProofs/PrescribedCDC/LeafSlots.lean) validates witness positions. [LeafProduct](../MathProofs/PrescribedCDC/LeafProduct.lean) checks both orientations and four thresholds on every mask. [LeafCoverage](../MathProofs/PrescribedCDC/LeafCoverage.lean) and [LeafCheck](../MathProofs/PrescribedCDC/LeafCheck.lean) prove `Register.Packed.leaf_joins` for every mark and every thin tail row. |
+| Combine | [Tail](../MathProofs/PrescribedCDC/Tail.lean) proves `Register.accepted_of_tail`. It connects the last sufficient test to the original register equality without changing the graph statement. |
 
 ## Remaining equality
 
-The first row is the mathematical leaf with mark 4. The tail is decoded in blocks of up to 256 entries. In each entry the first 256 low bits give the point set, followed by 32 three-bit cut bounds. A leading one marks the end of a block. The elaborator supplies data only.
+The first row is the mathematical leaf with mark 4. The tail is decoded in blocks of up to 256 entries. The 256 low bits of each field give the points, followed by 32 three-bit cut bounds. The elaborators supply data only.
 
-`Pending` covers the seed against the tail and every tail row against the whole register. `Orders` restricts to cardinalities summing to at most 256 outside the range where one size is at most 8 and the other at least 248. For every remaining relative permutation, `PairTest` demands closure of thin joins and the terminal implication. The original equality tests 30,083,865,240 relative orders.
+The original `Pending` test in `Register.accepted` covers 30,083,865,240 orders after the size and seed shortcuts. The intermediate `Register.residual` test covers 838,927,590 orders across the terminal and closure clauses. The new `Register.tailClosed` test is the diagonal and strict upper triangle of `JoinTest` on the non-seed entries. It suffices to consider two thin inputs of combined size at most 256 when the width test does not imply fullness.
 
-The smaller test `screened rest` uses five choices for the leaf mark against each thin tail entry. For other pairs it suffices to check the upper triangle, including its diagonal. `Remaining` drops the terminal clause when `Contact` holds and drops the thin-closure clause when `Full` holds. The [external count](../../research/prescribed-cdc-register/README.md#counting-the-remaining-tests) leaves 838,927,590 relative orders across both clauses. The kernel proves that the tests suffice. It has yet to verify the surviving cases. See the [receipt](../../VERIFY-186.md) for the breakdown.
+The [external count](../../research/prescribed-cdc-register/README.md#counting-the-remaining-tests) gives 715,692,000 orders for this final test. For each product, prove fullness or exact membership up to permutation with all 32 cut bounds dominated. See the [verification report](../../VERIFY-186.md) for details.
 
 A different certificate can instead use `PrescribedCDC.of_checked_table` for an expanded list or `PrescribedCDC.of_relative_check` for representatives. Neither theorem assumes a solver for fewer marks.

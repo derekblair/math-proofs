@@ -27,7 +27,8 @@ For five marks each set lies in a grid of 256 points. We give a finite
 criterion for these sets to intersect under a cut hypothesis, and use
 it to construct a prescribed double cover. A separate program checks
 53,305 representatives. The Lean proof covers arbitrary tree depths and
-is conditional on the remaining finite pair checks.
+proves terminal contact and all leaf products. Closure for the other
+thin products remains a hypothesis.
 \end{abstract}
 
 \section{The prescribed layer}
@@ -231,12 +232,12 @@ Failures of the size gap among those 27 & 0\\
 \paragraph{Formal boundary.}
 Lean proves Lemma~\ref{reduction}, the symmetry and size reductions,
 and all relative orders of a pair of leaves using the first two entries.
-The file \code{rows.txt} supplies numeric data. The remaining proposition,
-\code{Register.accepted = true} in \code{MarkedTreeCut.FivePalette},
-checks the other pairs outside the two size shortcuts. The external replay
-supports this proposition. Its result is not a Lean proof.
-The theorem \code{PrescribedCDC.of_register} takes that equality as an
-explicit hypothesis. Appendix~A reduces this obligation further.
+The file \code{rows.txt} supplies numeric data. Appendix~A reduces the
+pair checks. Appendix~B proves terminal contact for the entire register.
+Appendix~C proves closure of all leaf products. The remaining check,
+\code{Register.tailClosed = true} in \code{MarkedTreeCut.FivePalette},
+concerns only thin non-seed products. The external replay supports
+this equality but does not supply its Lean proof.
 
 \begin{thebibliography}{1}
 \bibitem{hoz} A. Hoffmann-Ostenhof, C.-Q. Zhang and Z. Zhang.
@@ -295,10 +296,125 @@ any required sum by a second application of pigeonhole. Exchange the
 inputs for the second case. For the last case, apply $\tau$ to the
 second input so that the first output coordinate becomes $v+q$.
 
-\paragraph{Outstanding calculation.}
-An external count gives 838,927,590 remaining relative orders, including
-20,190 leaf joins. Proving \code{Register.residual = true} would discharge
-the remaining closure and contact tests. This smaller equality remains
-open in Lean.
+\paragraph{Intermediate count.}
+After these reductions an external count gives 838,927,590 relative
+orders, including 20,190 leaf joins. Appendix~B settles all the contact
+tests, including those that still occur in this count.
+
+\newpage
+\section{A certificate for every terminal comparison}
+
+We prove condition~3 of Section~3 for all pairs of labelled entries.
+The leaf cases were proved separately. For the other cases, fix the
+labelling on the left by simultaneous transport. Write $X,Y$ for the
+two point sets and $d,e$ for their cost bounds.
+
+\paragraph{The separation principle.}
+Consider a formula made of conjunctions and disjunctions with the
+following possible leaves. Interpret each leaf in two ways.
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+Leaf & Left assertion & Right assertion\\
+\midrule
+Point $p$ & $p\in X$ & $p\in Y$\\
+Proper nonempty $m$, $0\le k\le3$ & $d(m)\le k$ & $e(m)\le 3-k$\\
+Small & $|X|\le8$ & $|Y|\ge248$\\
+Large & $|X|\ge248$ & $|Y|\le8$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Use the displayed connectives on the left, but exchange conjunction
+and disjunction on the right. If both interpretations hold, some leaf
+holds on both sides. Indeed, at a conjunction both children hold on
+the left, so descend to a child true on the right. At a disjunction
+choose a child true on the left. This proves the claim by induction.
+The common leaf gives an intersection, a violated cut inequality or the
+size gap. Each outcome suffices.
+
+\paragraph{The finite certificate.}
+The expression in \code{contact.txt} has 24,410 leaf occurrences and
+24,409 binary operations. Its construction can be heuristic. To verify
+it, evaluate the left interpretation on all 53,304 non-seed entries
+and the right interpretation on those entries in each of the 120
+relative orders. For the two size assertions it suffices to turn on
+a subset of the true bits, since every connective is monotone. We use
+three small and five large entries. Their sizes are checked in Lean.
+
+\paragraph{Packing and verification.}
+Use one bit position for each field of the 209 blocks from Appendix~A.
+There are 53,504 positions, of which 200 are padding in the initial
+block. To read a column, shift to the chosen bit and gather bits at
+positions $352j$ into positions $j$. Eight stages combine neighbouring
+groups of sizes $1,2,\ldots,128$ by doubling. Lean checks the source
+position for each output bit, checks all 352 columns against the
+register, and verifies that every non-seed entry has a live position.
+Bitwise intersection and union now evaluate both interpretations.
+The kernel checks that each result contains every live position.
+This proves \code{Register.terminal} without a closure hypothesis.
+
+\paragraph{How the expression was found.}
+For left and right lists $L,R$, sample the lists to choose an atom $x$
+with many simultaneous hits. Split each entire list by the respective
+truth value of $x$. The subproblem $L_1,R_1$ is already solved. For
+instance, if $F$ separates $L_1,R_0$ and $G$ separates $L_0,R$, then
+$(x\land F)\lor G$ separates $L,R$. The construction also uses the
+dual recursion with the two roles exchanged. Only the resulting
+expression is needed in the proof.
+
+\newpage
+\section{Checking the products with a leaf}
+
+Fix the mark $i$ of the leaf. Let $a$ be the vector of its four free
+bits, so its grid point is $(0,a)$. The first fork orientation sends
+a point $(p,q)$ of the partner to
+\[
+       T_i(p,q)=(a+p+q,q),\qquad
+       T_i^{-1}(r,t)=(a+r+t,t).
+\]
+The second orientation is $\tau T_i$. Since $\tau$ is an involution,
+the product contains a point $z$ exactly when the partner contains
+$T_i^{-1}(z)$ or $T_i^{-1}(\tau z)$. Thus an equality test on two point
+sets needs just two probes per output point, even for a large partner.
+
+\paragraph{Witnesses.}
+The file \code{leaf.txt} groups comparisons by mark $i$ and permutation
+$\pi$. A comparison names a partner and a proposed representative,
+both by position in the register. A separate check of the high marker
+of each block ensures that every live position denotes an actual entry.
+To check equality with the relabelled representative, compare the two
+input probes at $z$ with the proposed entry at $\pi^{-1}z$, for every
+point $z$. The checker packs several comparisons into one number and
+checks the equality bit by bit across all positions simultaneously.
+
+\paragraph{Bounds.}
+Let $b$ be the partner's bound and let $c$ denote the proposed bound
+after relabelling. Fix a mask $m$ and put $\delta=[i\in m]$. For each
+$h=1,2,3,4$, the checker verifies
+\[
+  \delta+b(m)\ge h\quad\hbox{and}\quad
+  2-\delta+b(\bar m)\ge h
+  \quad\Longrightarrow\quad c(m)\ge h .
+\]
+These four implications give precisely the required domination, since
+the product cost is clipped at four. The checker uses all 32 masks.
+
+\paragraph{Coverage.}
+For each of the five marks, form the union of the positions named as
+partners. Every live position outside this union must contain a complete
+row or column, which makes it rich. Thus every thin partner is checked.
+There are 20,190 comparisons in 644 batches. The kernel proves the
+corresponding assertion \code{Register.Packed.leaf_joins}. Together
+with the original leaf pair this settles every product involving a leaf.
+
+\paragraph{What remains.}
+Theorem~1 still requires closure for products of two thin non-seed
+entries. The external count after the size, symmetry and line-width
+reductions gives 715,692,000 relative orders. A full product suffices.
+Otherwise one must find a relabelled entry with exactly the product's
+points and bounds at least as large on all 32 masks.
+The theorem \code{PrescribedCDC.of_tail} takes the single equality
+\code{Register.tailClosed = true} as a hypothesis.
+This equality remains open in Lean.
 
 \end{document}
