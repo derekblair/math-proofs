@@ -1,6 +1,6 @@
 # Hasse-treedepth hardness for counting linear extensions
 
-[Paper (7 pages)](paper.pdf) · [TeX](paper.tex) · [Lean](../../lean/MathProofs/HasseTreedepth/Main.lean) · [Proof map](../../lean/docs/hasse-treedepth.md) · [Verification](../../VERIFY-191.md) · [Research note](../../research/reports/2026-11-29-hasse-treedepth-hardness/README.md)
+[Paper (8 pages)](paper.pdf) · [TeX](paper.tex) · [Lean](../../lean/MathProofs/HasseTreedepth/Main.lean) · [Proof map](../../lean/docs/hasse-treedepth.md) · [Verification](../../VERIFY-191.md) · [Research note](../../research/reports/2026-11-29-hasse-treedepth-hardness/README.md)
 
 Let $G$ be a finite simple graph on $n$ vertices and let $r\ge1$. For every prime $p$ there is a poset $P_p$ with the following properties.
 
@@ -8,7 +8,7 @@ Let $G$ be a finite simple graph on $n$ vertices and let $r\ge1$. For every prim
 * $P_p$ has at most $(n+r+2)^4(p+1)$ elements and height at most $3r+9$.
 * If $G$ has treedepth at most $d$, the cover graph of $P_p$ has treedepth at most $r\max(d,r-1)+2r+6$.
 
-Lean proves all three. So deciding whether $G$ has an equitable $r$-coloring takes polynomially many counting queries, each with cover-graph treedepth and height bounded by a function of $d+r$. Fellows et al. reduce Multicolored Clique to Equitable Coloring instances whose treedepth is at most the number of colors plus three. Together, exact linear-extension counting is not fixed-parameter tractable in the treedepth of the cover graph plus the height unless FPT = W[1]. That hardness result and the complexity-class steps are cited, not proved in Lean; see the [remaining gaps](../../VERIFY-191.md#remaining-gaps).
+Lean proves all three. So deciding whether $G$ has an equitable $r$-coloring takes polynomially many counting queries, each with cover-graph treedepth and height bounded by a function of $d+r$. Fellows et al. reduce Multicolored Clique to Equitable Coloring instances whose treedepth is at most the number of colors plus three; Lean proves this reduction too, with five repairs listed in §6 of the paper. Together, exact linear-extension counting is not fixed-parameter tractable in the treedepth of the cover graph plus the height unless FPT = W[1]. Lean derives this relative to an abstract cost model (`HasseTreedepth.Param.fpt_of_w1`), with two explicit hypotheses that are not proved: the W[1]-hardness of Multicolored Clique, which is cited, and the FPT running time of building the queries; see the [remaining gaps](../../VERIFY-191.md#remaining-gaps).
 
 The note's poset first used Claims 14–15 of Eiben, Ganian, Kangas and Ordyniak as a black box for a larger construction. Here the residue of the extension count modulo $p$ is proved directly for the compressed poset. The height bound $3r+9$ improves the note's $3r+11$.
 
@@ -58,8 +58,8 @@ exec 9<&-
 
 | File | SHA-256 |
 |---|---|
-| [paper.tex](paper.tex) | `5d8bb9091c61aadb17bee4129e543c0a37ee3dd9b60383e268774b36b631cab0` |
-| [paper.pdf](paper.pdf) | `939cf28c1c8d96f8c3b58930d0cf0d4cd488448d493ffd109d29a7a1ca2d5fe7` |
+| [paper.tex](paper.tex) | `1077c86db515a4fdc23afb1b364e57d42204e3f7ee5e953568b2abc3a0ddd4cc` |
+| [paper.pdf](paper.pdf) | `58d55f64a836352d859d3f8d8dfcd0dc370ddd73396a7203bfbf2e09dd8ae3d9` |
 
 ## Citation
 

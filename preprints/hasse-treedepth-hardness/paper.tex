@@ -43,9 +43,11 @@ that $G$ has an equitable $r$-coloring exactly when the number of linear extensi
 is prime to $p$. Every $P_p$ has polynomial size and height at most $3r+9$. If $G$ has treedepth
 $d$, the cover graph of $P_p$ has treedepth at most $r\max(d,r-1)+2r+6$. The reduction, including
 the residue of the extension count modulo $p$, the prime window and all structural bounds, is
-proved in Lean~4 with Mathlib. The hardness of the source problem, Equitable Coloring
-parameterized by treedepth plus the number of colors, comes from the reduction of Fellows et al.\
-and is cited, as are the definitions of the complexity classes.
+proved in Lean~4 with Mathlib. So is the reduction of Fellows et al.\ from Multicolored Clique to
+Equitable Coloring on graphs whose treedepth is at most the number of colors plus three. Relative
+to an abstract cost model, Lean also derives the hardness corollary. Its two unproved inputs are
+explicit hypotheses: the cited W[1]-hardness of Multicolored Clique and the polynomial running time
+of the construction.
 \end{abstract}
 
 \section{Introduction}
@@ -89,7 +91,8 @@ treedepth alone.
 \end{corollary}
 
 \begin{proof}
-Fellows et al.\ reduce Multicolored Clique with parameter $k$ to instances of Equitable Coloring
+Fellows et al.\ reduce Multicolored Clique with parameter $k$, which is
+W[1]-hard~\cite{FHRV}, to instances of Equitable Coloring
 made of a forest of rooted trees of height at most two and a clique on the $r$ colors joined to
 that forest, where $r$ is bounded by a function of $k$~\cite[Section~2.2, Theorems~3 and~4]{FFLRSST}.
 Deleting the clique leaves the forest, so these instances have treedepth at most $r+3$. Their
@@ -108,9 +111,10 @@ $d+r$. So Equitable Coloring would be solved in time $g(d+r)\,n^{O(1)}$, and FPT
 \end{proof}
 
 The reduction is a Turing reduction with polynomially many queries; it is not parsimonious. Lean
-checks Theorem~\ref{thm:main} as stated. The first paragraph of the proof of
-Corollary~\ref{cor:main}, the running times in its second paragraph and the definitions of the
-complexity classes are not formalized.
+checks Theorem~\ref{thm:main} as stated, the reduction of Fellows et al.\ in the first paragraph of
+the proof of Corollary~\ref{cor:main} with the bound $r+3$, and the derivation of the corollary
+relative to an abstract cost model (Section~\ref{sec:lean}). The W[1]-hardness of Multicolored
+Clique and the running times are hypotheses there.
 
 \paragraph{Origin.} The construction is the \emph{compressed} poset of the research note of PR~\#191
 in the math-proofs repository. The note applies the construction of~\cite[Section~3]{EGKO} and
@@ -330,7 +334,7 @@ follows from the exact count of Section~\ref{sec:construction} with $n'\le n+r$ 
 
 \section{Formal verification}\label{sec:lean}
 
-The Lean development is \lean{lean/MathProofs/HasseTreedepth/} in the math-proofs repository: 17
+The Lean development is \lean{lean/MathProofs/HasseTreedepth/} in the math-proofs repository: 24
 modules and an umbrella. It uses Lean~4.35.0 and Mathlib \lean{56a005855ea1}. The headline
 \lean{hasseTreedepth\_reduction} states Theorem~\ref{thm:main} for every finite type of vertices
 with a Mathlib simple graph $G$ and every $r>0$. The parts of the statement are these.
@@ -345,18 +349,69 @@ with a Mathlib simple graph $G$ and every $r>0$. The parts of the statement are 
 \item \lean{HasseAdj}: one element covers the other. \lean{HeightLE lt h}: every set of pairwise
   comparable elements has at most $h$ elements.
 \end{itemize}
-The audit file \lean{HasseTreedepthAudit.lean} restates the theorem with these definitions written
-out. It checks every declaration of the 18 modules, 1{,}366 in all, and finds only the axioms
-\lean{propext}, \lean{Classical.choice} and \lean{Quot.sound}. There is no \lean{sorry} and no
+\paragraph{The source problem.} Five modules formalize the reduction of Fellows et al.\ from
+Multicolored Clique through Number List Coloring and List Equitable Coloring to Equitable
+Coloring. Let $G$ be a graph on a finite linearly ordered set of $n$ vertices with a coloring by
+$k\ne1$ classes, and let $r=2k^3+4k^2$, the number of index combinations of the colors.
+\lean{Fellows.multiClique\_iff\_equitable} states that $G$ has a multicolored clique if and only if
+the output graph has an equitable $r$-coloring. The output has treedepth at most $r+3$
+(\lean{Fellows.treedepthLE\_eqGraph}) and at most $35(n+k+1)^{11}$ vertices, and the question of
+Fellows et al., with at most $r$ colors, has the same answer on it
+(\lean{Fellows.equitable\_iff\_equitableAtMost}). The formal construction departs
+from~\cite[Section~2.2]{FFLRSST} in five places.
+\begin{itemize}
+\item The grandchildren of a gadget of group $(a,b)$ have lists with the channel colors
+  $\tau_a[b,c]$ or $\tau_a[c,b]$ for every class $c\ne b$, including $c=a$, for which these are
+  not colors, and the paper counts $kZ_0$ grandchildren. Without $c=a$ there are $(k-1)Z_0$, and
+  the target of $\sigma'[a,b]$ becomes $(M-1)+(Z_1+1)+(k-1)(M-1)Z_0$.
+\item The paper takes $v[\mathrm{up}]\in[n^2+1,n^2+n]$, $e[\mathrm{up}]\in[2n^2+1,2n^2+m]$ and,
+  for example, $Z_0=n^3$; for $n=2$ an edge number exceeds $Z_0$. Here vertices are numbered by
+  rank below $n$, edges below $n^2$, and $Z_0=n^2$.
+\item The paper makes all classes, and all edge sets between two classes, equal in size, using
+  $k!$ copies of $G$. Here the targets of each group use its own number $M$ of edges.
+\item For $k=1$ the output is empty while a clique needs a vertex, so the equivalence assumes
+  $k\ne1$. The corollary treats $k\le1$ directly.
+\item The paper pads with isolated vertices that have one-color lists without fixing the class
+  size. Here every class is padded to $|V|$, with one more vertex with an empty list when the
+  targets do not sum to $|V|$; the step is then correct for every instance of Number List
+  Coloring.
+\end{itemize}
+
+\paragraph{The corollary.} Mathlib has neither parameterized complexity nor a machine model.
+The module \lean{Parameterized.lean} therefore works relative to a cost model: a predicate
+\lean{Runs f t}, read as
+``$f$ is computable within $t(a)$ steps on input $a$''. Its closure laws are fields of the
+structure, not axioms: larger time bounds, composition, pairing, projections and Boolean
+negation in constant time,
+mapping over a list, disjunction of a list in linear time, and divisibility in time polynomial in
+the bit lengths. On this basis the module defines FPT time bounds and FPT many-one and
+truth-table reductions, and proves that FPT is closed under both. The functions $f$ in these
+time bounds are arbitrary; Lean does not track whether they are computable. \lean{Hardness.lean} encodes
+posets as Boolean matrices. For an instance of Multicolored Clique it forms the queries ``does $p$
+divide $e(P_p)$'' for the output of Fellows et al.\ and every prime $p$ of the window, proves that
+the answers decide the instance, and bounds the parameters, the sizes and the number of the
+queries. Its theorem \lean{fpt\_of\_w1} states Corollary~\ref{cor:main} relative to an arbitrary
+cost model and an arbitrary class $\mathcal C$ of parameterized problems, under two hypotheses:
+every problem of
+$\mathcal C$ has an FPT reduction to Multicolored Clique, which for $\mathcal C={}$W[1] is the
+cited hardness~\cite{FHRV}, and some function computable in FPT time writes down the queries, up
+to relabeling the elements of each poset. An algorithm that counts the linear extensions of a
+poset with $N$ elements in time $f(t)(N+1)^c$, where $t$ is the treedepth of the cover graph plus
+the height, then makes every problem of $\mathcal C$ fixed-parameter tractable. For $\mathcal
+C={}$W[1] this is the inclusion of W[1] in FPT, the nontrivial half of FPT${}={}$W[1].
+\lean{fpt\_of\_w1\_td} uses the treedepth alone.
+
+The audit file \lean{HasseTreedepthAudit.lean} restates Theorem~\ref{thm:main}, the reduction of
+Fellows et al.\ and the corollary with their definitions written out. It checks every declaration
+of the 25 modules, 2{,}103 in all, and finds only the axioms \lean{propext},
+\lean{Classical.choice} and \lean{Quot.sound}. There is no \lean{sorry} and no
 \lean{native\_decide}. The verification record \lean{VERIFY-191.md} reports a fresh build and a
 kernel replay of the whole import closure.
 
-Lean does not check the hardness of Equitable Coloring for treedepth plus the number of
-colors~\cite{FFLRSST,BKLMO}: neither the hardness of Multicolored Clique, nor the reduction of
-Fellows et al., nor the treedepth bound $r+3$ for its output. It does not check the definitions of
-FPT, W[1] and FPT Turing reductions, or the polynomial running time of building $P_p$ and listing
-the primes. The note
-also derives a corollary for order dimension through~\cite{JMMTWW}; it is not part of the theorem.
+Lean does not check the W[1]-hardness of Multicolored Clique~\cite{FHRV}, the running time of
+building the queries, or that a concrete machine model satisfies the laws of a cost model; W[1]
+itself is a parameter of the statement. The note also derives a corollary for order dimension
+through~\cite{JMMTWW}; it is not part of the theorem.
 
 \begin{thebibliography}{9}
 \bibitem{BKLMO} R.~Belmonte, E.~J.~Kim, M.~Lampis, V.~Mitsou and Y.~Otachi, Grundy distinguishes
@@ -371,6 +426,9 @@ also derives a corollary for order dimension through~\cite{JMMTWW}; it is not pa
   and C.~Thomassen, On the complexity of some colorful problems parameterized by treewidth,
   \emph{Inform.\ and Comput.} 209 (2011), 143--153,
   \url{https://doi.org/10.1016/j.ic.2010.11.026}.
+\bibitem{FHRV} M.~R.~Fellows, D.~Hermelin, F.~Rosamond and S.~Vialette, On the parameterized
+  complexity of multiple-interval graph problems, \emph{Theoret.\ Comput.\ Sci.} 410 (2009),
+  53--61, \url{https://doi.org/10.1016/j.tcs.2008.09.065}.
 \bibitem{JMMTWW} G.~Joret, P.~Micek, K.~G.~Milans, W.~T.~Trotter, B.~Walczak and R.~Wang,
   Tree-width and dimension, \url{https://arxiv.org/abs/1301.5271}.
 \bibitem{Mey73} W.~Meyer, Equitable coloring, \emph{Amer.\ Math.\ Monthly} 80 (1973), 920--922.

@@ -2,7 +2,8 @@ import Lean.Util.CollectAxioms
 import MathProofs.HasseTreedepth
 
 /-! Check the headline with equitable coloring and the prime window written out, check the
-definitions of linear extensions, treedepth, Hasse diagrams and height, then inspect every
+definitions of linear extensions, treedepth, Hasse diagrams and height, check the reduction of
+Fellows et al. and the corollary with their definitions written out, then inspect every
 declaration of every imported project module, including private ones. -/
 
 open HasseTreedepth Finset
@@ -54,6 +55,101 @@ example (n : ℕ) : TreedepthLE (⊥ : SimpleGraph (Fin n)).Adj 1 :=
      depth_le := fun _ => le_rfl
      comparable := fun _ _ h => h.elim }⟩
 
+/-! ### The reduction of Fellows et al. -/
+
+/-- Multicolored Clique to Equitable Coloring, with `r = 2 k^3 + 4 k^2` colors written out:
+correctness for `k ≠ 1`, agreement with the at-most-`r` question, treedepth at most `r + 3`, and
+the size bound. -/
+example {W : Type u} [Fintype W] [LinearOrder W] (G : SimpleGraph W) [DecidableRel G.Adj]
+    {k : ℕ} (col : W → Fin k) (hk : k ≠ 1) :
+    (MultiClique G col ↔ ∃ c : Fellows.EVert G col → Fin (2 * k ^ 3 + 4 * k ^ 2),
+        Equitable (Fellows.eqGraph G col) c) ∧
+      ((∃ c : Fellows.EVert G col → Fin (2 * k ^ 3 + 4 * k ^ 2),
+          Equitable (Fellows.eqGraph G col) c) ↔
+        EquitableAtMost (Fellows.eqGraph G col) (2 * k ^ 3 + 4 * k ^ 2)) ∧
+      TreedepthLE (Fellows.eqGraph G col).Adj (2 * k ^ 3 + 4 * k ^ 2 + 3) ∧
+      Fintype.card (Fellows.EVert G col) ≤ 35 * (Fintype.card W + k + 1) ^ 11 :=
+  ⟨Fellows.multiClique_iff_equitable G col hk, Fellows.equitable_iff_equitableAtMost G col,
+    Fellows.treedepthLE_eqGraph G col, Fellows.card_eVert_le G col⟩
+
+example {V : Type u} {k : ℕ} (G : SimpleGraph V) (col : V → Fin k) :
+    MultiClique G col ↔ ∃ x : Fin k → V, (∀ i, col (x i) = i) ∧ ∀ i j, i ≠ j → G.Adj (x i) (x j) :=
+  Iff.rfl
+
+example {V : Type u} [Fintype V] (H : SimpleGraph V) (r : ℕ) :
+    EquitableAtMost H r ↔ ∃ c : V → Fin r, (∀ v w, H.Adj v w → c v ≠ c w) ∧
+      ∀ i j, (∃ v, c v = i) → (∃ v, c v = j) →
+        (univ.filter fun v => c v = i).card ≤ (univ.filter fun v => c v = j).card + 1 :=
+  Iff.rfl
+
+/-! ### The corollary relative to a cost model -/
+
+example (M : Param.CostModel) (P : Param.ParamProblem) :
+    Param.FPT M P ↔ ∃ A : P.I → Bool, (∀ x, A x = true ↔ P.Yes x) ∧
+      ∃ t, M.Runs A t ∧ ∃ (f : ℕ → ℕ) (e : ℕ), ∀ x, t x ≤ f (P.param x) * (P.size x + 1) ^ e :=
+  Iff.rfl
+
+example (x : Param.MCCCode) :
+    (Param.mcc.Yes x ↔ MultiClique x.graph x.col) ∧ Param.mcc.param x = x.k ∧
+      Param.mcc.size x = x.n + x.k :=
+  ⟨Iff.rfl, rfl, rfl⟩
+
+example (P : Param.PosetCode) (i j : Fin P.N) :
+    (P.rel i j ↔ P.lt i j = true) ∧ (P.IsPoset ↔ IsStrictOrder (Fin P.N) P.rel) ∧
+      P.count = extCount P.rel univ ∧ P.td = sInf {d | TreedepthLE (HasseAdj P.rel) d} ∧
+      P.height = sInf {h | HeightLE P.rel h} :=
+  ⟨Iff.rfl, Iff.rfl, rfl, rfl, rfl⟩
+
+/-- **Corollary 1.2** with the hypothesis on counting written out. -/
+example (M : Param.CostModel) (W1 : Param.ParamProblem → Prop)
+    (hW1 : ∀ P, W1 P → Nonempty (Param.FPTReduction M P Param.mcc))
+    (hbuild : Param.BuildsQueries M)
+    (hcount : ∃ t : Param.Poset → ℕ, M.Runs (fun P : Param.Poset => P.code.count) t ∧
+      ∃ (f : ℕ → ℕ) (e : ℕ), ∀ P : Param.Poset,
+        t P ≤ f (P.code.td + P.code.height) * (P.code.N + 1) ^ e) :
+    ∀ P, W1 P → Param.FPT M P :=
+  Param.fpt_of_w1 M W1 hW1 hbuild hcount
+
+/-- The laws of a cost model are consistent: the model in which every function runs in any time
+satisfies them. That model makes every problem FPT; the corollary is meant for machine models. -/
+example : Param.CostModel where
+  Runs _ _ := True
+  mono _ _ := trivial
+  comp _ _ := trivial
+  pair _ _ := trivial
+  fst := ⟨0, trivial⟩
+  snd := ⟨0, trivial⟩
+  map _ := trivial
+  not := ⟨0, trivial⟩
+  any := ⟨0, trivial⟩
+  dvd := ⟨0, trivial⟩
+
+#print Param.CostModel
+#print Param.FPTReduction
+#print Param.TTReduction
+#print Param.BuildsQueries
+#print Param.QueryEquiv
+#print Param.PosetCode.Iso
+#check Param.fpt_of_w1
+#check Param.fpt_of_w1_td
+#check Fellows.multiClique_iff_numberList
+#check numberList_iff_listEquitable
+#check listEquitable_iff_equitable
+#print axioms Fellows.multiClique_iff_numberList
+#print axioms numberList_iff_listEquitable
+#print axioms listEquitable_iff_equitable
+#print axioms Fellows.multiClique_iff_equitable
+#print axioms Fellows.equitable_iff_equitableAtMost
+#print axioms Fellows.treedepthLE_eqGraph
+#print axioms Fellows.card_eVert_le
+#print axioms Param.TTReduction.fpt
+#print axioms Param.FPTReduction.fpt
+#print axioms Param.divExt_fpt
+#print axioms Param.mccQueries_correct
+#print axioms Param.mccReduction
+#print axioms Param.fpt_of_w1
+#print axioms Param.fpt_of_w1_td
+
 #print HasseTreedepth.ElimForest
 #check HasseTreedepth.hasseTreedepth_reduction
 #check HasseTreedepth.exists_equitable_iff_exists_prime
@@ -101,5 +197,5 @@ open Lean
             throwError "Nonstandard dependency {a} from {n}"
           unless seen.contains a do seen := seen.push a
       IO.println s!"checked {name} {data.constNames.size} {thms - before}"
-  if mods != 18 || decls == 0 then throwError "Expected 18 project modules, found {mods}"
+  if mods != 25 || decls == 0 then throwError "Expected 25 project modules, found {mods}"
   IO.println s!"modules={mods} declarations={decls} theorems={thms} axioms={seen}"

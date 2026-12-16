@@ -1,1 +1,3 @@
 import MathProofs.HasseTreedepth.Main
+import MathProofs.HasseTreedepth.FellowsReduction
+import MathProofs.HasseTreedepth.Hardness
