@@ -151,3 +151,6 @@ import MathProofs.TropicalTSP
 
 -- Structured-core ATSP reductions and component bounds (PR #181).
 import MathProofs.ATSPCore
+
+-- Majority-order balance, exchange bounds and nonadjacent maximizers (PR #184).
+import MathProofs.MajorityChord

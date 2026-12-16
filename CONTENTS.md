@@ -563,6 +563,8 @@ Thirteen modules across [`lean/Mathproofs/Topology/`](lean/Mathproofs/Topology/)
 
 - [Polynomial-space directed TSP with a structured core](preprints/atsp-additive-core/) ([PDF](preprints/atsp-additive-core/paper.pdf), [source](preprints/atsp-additive-core/paper.tex), [Lean proof map](lean/docs/atsp-additive-core.md), [verification](VERIFY-181.md), PR #181). **[PARTIAL]** The paper gives exact algorithms with arbitrary crossing arcs and a supplied min-plus core. [Lean](lean/MathProofs/ATSPCore.lean) proves attained optimal costs, global-factor recognition and five bounds on call counts. The full bit-time and polynomial-space bounds remain open in Lean.
 
+- [Balance and adjacent pairs in a strict majority order](preprints/majority-chord/) ([PDF](preprints/majority-chord/paper.pdf), [source](preprints/majority-chord/paper.tex), [Lean proof map](lean/docs/majority-chord.md), [verification](VERIFY-184.md), PR #184). **[PROVED]** A swap inequality localizes balance in uniform linear extensions. With a strict total majority order and at least two labels, width at most two guarantees an adjacent maximizer. [Lean](lean/MathProofs/MajorityChord.lean) certifies a nine-label example with global maximum $282/566$ and adjacent maximum $280/566$, and a width-three example with maxima $172/347$ and $171/347$.
+
 ## Versions and citations
 
 Corrections and revisions are recorded as new versions, with previously released versions remaining accessible in git history — see [`history.md`](history.md). To cite an individual manuscript, use the BibTeX block in its `preprints/<slug>/README.md`.
