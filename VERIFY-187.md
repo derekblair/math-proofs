@@ -1,10 +1,10 @@
 # Verification of PR #187
 
-**PARTIAL.** Lean proves the exact number of linear extensions on the PR's original input type, with no cover, core order or genericity witness supplied. It proves a fixed-parameter bound on the number of algebraic stages. The [paper](preprints/hasse-vertex-cover-fpt/paper.pdf) gives a bit-time argument. **Lean still needs a proof that a single deterministic machine returns the count within that bit-time bound.**
+**PARTIAL.** Lean proves that an executable evaluator returns the exact binary number of linear extensions from the original encoded input, with no cover, core order or genericity witness supplied. It proves a fixed-parameter bound on the number of algebraic stages. The [paper](preprints/hasse-vertex-cover-fpt/paper.pdf) gives a bit-time argument. **Lean still needs a proof that a single deterministic machine returns the count within that bit-time bound.**
 
 ## Statement checked
 
-The starting head was `294dd8653d2158f303042e759c5ec46dcddaf641`. Merge `ed8b4128bdf2154f1f74192367547533df2f2c98` first incorporated master `8f73672eb43ffd53f57d53417920a7250333fcf0`. The incoming PR used two independent report directories. It had no entries of its own in the package root or manuscript map. All master imports and catalogue entries are preserved. The new proofs continue the report's standalone Lean module layout.
+This pass started at `decc3ea2be6eee87b91c5a1e04c7bd9fe6db944d`, which contained master at the start of the pass. The original PR head before verification was `294dd8653d2158f303042e759c5ec46dcddaf641`. Merge `ed8b4128bdf2154f1f74192367547533df2f2c98` first incorporated master `8f73672eb43ffd53f57d53417920a7250333fcf0`. Master advanced during verification. Merge `707357b78f01ae21a357bc0a66fccc506a38f2c4` incorporated `a2c2aa55891db534cfbf7047acb494dabe74bf93` (PR #165). The report sources, audit and pins were compared after the merge and were unchanged. The incoming PR used two independent report directories. It had no entries of its own in the package root or manuscript map. All master imports and catalogue entries are preserved. The new proofs continue the report's standalone Lean module layout.
 
 [VertexCoverFPTTarget](research/reports/2026-11-29-hasse-vertex-cover-fpt/VertexCoverFPTTarget.lean) specifies a finite strict partial order by an irreflexive transitive Boolean table. A permutation maps each label to its rank. The count is the cardinality of the permutations respecting every true comparison. A Hasse edge is a true comparison with no strictly intermediate label. The cover predicate asks for either endpoint of each such edge. The bound applies to **every** upper bound `k` on the minimum cover size, including the minimum itself. Neither `k` nor a witness is part of the input.
 
@@ -22,43 +22,81 @@ The main declarations below are in `HasseCounting`.
 4. [HasseRows](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseRows.lean), [HassePositions](research/reports/2026-11-29-hasse-vertex-cover-fpt/HassePositions.lean) and [HasseLabelCount](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseLabelCount.lean) identify tuple positions with the actual occurrences of each type. Each row family has precisely the product of the type factorials in independent labelings. [HasseInterpolation](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseInterpolation.lean) identifies the generating series with the moment product and applies [integer perturbation](research/reports/2026-11-29-hasse-vertex-cover-fpt/CoMoMRecursiveGeneric.lean) on all restricted alphabets. This includes singular input matrices.
 5. `answer_exact` in [HasseCount](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseCount.lean) states `answer I = (count I : ℚ)` for every input. [HasseBatch](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseBatch.lean) computes the same coefficient by initializing each array entry on the smaller alphabet and advancing an entire array per level. [HasseSampling](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseSampling.lean) evaluates the Lagrange sum directly at zero. [HasseCost](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseCost.lean) identifies the resulting `algorithm I` value with the same count. No nonempty-input assumption is required.
 
+## Executable evaluator
+
+[HasseDecode](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseDecode.lean) proves the following identity in `HasseCounting.Exec` with no hypotheses on the core, samples or matrix ranks.
+
+```lean
+theorem countBits_exact (I : Input) :
+    countBits (encodeInput I) = encodeCount (count I)
+```
+
+`countBits : List Bool → List Bool` runs in Lean. The decoder reads the unary header, indexes the flattened table by `finProdFinEquiv` and checks irreflexivity and transitivity. The theorem covers every valid encoding, including the empty poset. The specification says nothing about malformed words.
+
+* [HasseEnumeration](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseEnumeration.lean) filters the input label list by the computed greedy selection, enumerates at most $(2k)!$ permutations and proves equality with the mathematical set of core orders. It enumerates offsets by a degree test on a box of at most $(M+1)^R$ vectors. [HasseNumbering](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseNumbering.lean) indexes the core and endpoint types by consecutive ranges and numbers each recursively restricted alphabet.
+* [HasseTable](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseTable.lean) materializes a finite graph of key-value pairs and reads it by a scan. [HasseQuotient](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseQuotient.lean) proves that permuting equations changes both determinant signs together. Hence the quotient can use the computable truncated equivalence of two finite enumerations. [HasseExecutableRows](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseExecutableRows.lean) computes the CE and PC columns and proves `stepSolve_eq` by Cramer's rule.
+* [HasseExecutableLoop](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseExecutableLoop.lean) computes the right sides from the preceding table. It materializes them before the solve, then materializes the new table. `run_card` gives the exact cell count and `run_eq` identifies the array at every level. [HasseExecutablePoint](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseExecutablePoint.lean) recurses on the alphabet size using ordinary signed target functions. Its `point_eq` uses the required minor hypotheses.
+* [HasseMinorOrder](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseMinorOrder.lean) proves the absolute determinant independent of the row and column enumerations. [HasseMinorChecks](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseMinorChecks.lean) tests raw and augmented determinants on subsets. [HasseExecutableGrid](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseExecutableGrid.lean) certifies the grid filter on every restricted alphabet and evaluates the Lagrange sum at zero. [HasseExecutableCount](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseExecutableCount.lean) computes type multiplicities, multiplies by the factorials and sums over compatible orders. The proof of `total_eq` identifies the resulting rational with the natural count, justifying extraction of its numerator.
+
+The abstract equivalences and noncomputable linear solves appear in correctness proofs. Execution uses Lean's finite collections, rational arithmetic and determinant evaluation. The algebraic stage bound below does not measure the run time of these library operations.
+
 ## What the bounds measure
 
 * [HasseStages](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseStages.lean) proves that one point requires at most $(M2^{R+M}+2)^R(n+1)$ charged stages. The count includes the scalar and all child cells at initialization, with even unused cells charged. A negative active target or empty alphabet costs one stage. Subsequent active levels reuse the preceding array. [HasseSampling](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseSampling.lean) charges the full grid for tests and allows one grid traversal per retained interpolation term. [HasseCost](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseCost.lean) proves `counting_stages`, including `Nat.Primrec rate` and at most `rate k * (L+1)^2` stages summed over core orders. An array solve or a test of the entire minor product is one algebraic stage. The stage counter excludes bit arithmetic, input preparation, enumeration overhead and the final factorial computations.
 * [HasseMagnitude](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseMagnitude.lean) proves natural integrality and a size bound by convolution induction on the sum of replication and degree. [HasseSamples](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseSamples.lean) bounds the sampled integer matrices. [HasseStored](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseStored.lean) establishes the invariant initially, in the scalar and cell calls and at every stored level up to $n$. It includes overshooting offsets. [HasseBitBudget](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseBitBudget.lean) separates the parameter multiplier from the quadratic bit bound for normalized values.
 * [HasseFractions](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseFractions.lean) bounds a representation by two integers of absolute value at most $2^b$, with nonzero denominator. The bounds include unreduced products and cross-multiplied sums. [HasseInterpolationSize](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseInterpolationSize.lean) covers the Lagrange sum and arbitrary subsums. [HasseReconstructionSize](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseReconstructionSize.lean) covers multiplication by the factorials and every partial sum over core orders, with a primitive-recursive factor times $(n+1)^3$ in the exponent. These are bit lengths up to sign and an additive constant.
 * [HasseDeterminants](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseDeterminants.lean) and [HasseSystemSize](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseSystemSize.lean) bound determinant expansion and CE/PC row evaluations. [HasseCramer](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseCramer.lean) proves `Ready.cramer` for an actual successor cell. Its input to Cramer's rule is the right side from the preceding array. The denominator is nonzero and the quotient equals the new cell. The right-side **value** is bounded by applying the system operator to the normalized solution. An implementation must still compute that right side from the preceding array. [HasseSolveBudget](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseSolveBudget.lean) bounds both determinant representations by a primitive-recursive parameter factor times $(n+1)^2$ bits up to sign and an additive constant.
-* [HasseRecovery](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseRecovery.lean) proves `restore` for any integer pair representing a natural number. It proves exact divisibility at the Cramer step, including for unreduced cross-products. The combined theorem `algebraic_output` gives the count, the stage bound, a bounded fraction whose exact integer division recovers the count, and at most $n^2+1$ output bits. This is a mathematical readout property. It leaves the physical division and output trace open.
+* [HasseRecovery](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseRecovery.lean) proves `restore` for any integer pair representing a natural number. It proves exact divisibility at the Cramer step, including for unreduced cross-products. The combined theorem `algebraic_output` gives the count, the stage bound, a bounded fraction whose exact integer division recovers the count, and at most $n^2+1$ output bits. This is a mathematical readout property. Using the unsigned division trace below still requires a proof that the correct operands, widths and signs are supplied.
+
+## Machine transitions
+
+[HasseStackCode](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseStackCode.lean) defines a finite tree of Boolean stack instructions for each control label. `compile_exact` and `Trace.steps` translate a trace of $t$ labels into exactly $t$ TM2 transitions, including any transition to halt. [HassePorts](research/reports/2026-11-29-hasse-vertex-cover-fpt/HassePorts.lean) splits the header in $n+1$ transitions. [HasseWords](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseWords.lean) relates the numerical value of a word to canonical digits with zero padding. [HasseOutputTrace](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseOutputTrace.lean) removes the padding, copies the digits and halts in the specified state.
+
+| Operation | Transitions | Scope |
+| --- | ---: | --- |
+| [Addition](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseAddTrace.lean) | $w+1$ | Consume two $w$-bit words, write the reversed sum with carry. |
+| [Multiplication](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseTimesTrace.lean) | $m(2w+3)+1$ | Consume $m$ bits most significant first, preserve the $w$-bit operand, start with a zero accumulator. The product must fit in $w$ bits. |
+| [Division](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseDivideTrace.lean) | $m(4w+5)+1$ | Consume an $m$-bit dividend. Preserve the divisor $D$ with $0 < 2D \le 2^w$. Return the quotient and remainder from zero initial remainder. |
+| [Bit access](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseSeek.lean) | $2a+2$ | Use and restore a unary address $a$ in range. Return the old bit, optionally overwrite it and clear scratch. |
+| [Comparison query](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseMatrixAccess.lean) | $\le 5n^2+3n+4$ | Consume unary $i,j<n$, [form](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseRowAddress.lean) $a=j+ni$, read, clear the address and branch on the result. Preserve the table, width and unrelated stacks. |
+
+The arithmetic and bit access lemmas apply to code satisfying their local label equations. The comparison query and division instantiate finite controllers. These costs start with prepared operands and scratch.
+
+[HasseReadoutTrace](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseReadoutTrace.lean) proves that for **any** signed numerator and nonzero denominator of absolute value at most $2^b$ representing a natural number, division of their magnitudes in width $b+2$ yields that number and zero remainder. `final_division` applies this to the representation from `algebraic_output`. [HasseReadoutTime](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseReadoutTime.lean) proves that this phase takes at most $\mathrm{divisionFactor}(k)(L+1)^6$ transitions with primitive-recursive multiplier. This starts with the two magnitudes already on the stacks. The fraction bound supplies an existential representation. Constructing those operands from the input is separate.
+
+[HasseUniform](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseUniform.lean) supplies the finite Boolean TM2 wrapper. Its time proof increases a body multiplier $f$ to $k\mapsto f(k)+2$ and its exponent $d$ to $d+1$.
 
 ## Remaining obligations
 
-1. Implement the input scan, core permutation filtering, census, finite type numbering and offset/row enumeration on explicit finite records. Prove the correspondence with the mathematical reindexings, including `Fintype.equivOfCardEq`, and charge their generation uniformly. The current algebraic definitions freely use finite sets, chosen equivalences and noncomputable operations.
-2. Implement grid selection by actual minor tests, sharing of materialized arrays, generation of row coefficients and right sides, and exact signed arithmetic. Prove that the individual operations, intermediate representations, normalization after division, and memory access together meet a primitive-recursive parameter factor times a polynomial of fixed degree. Include interpolation, labeling and accumulation. Bounds on values and stage counts alone give no such machine trace.
-3. Compose those procedures on one finite-control machine. Prove a run from the specified input to the exact binary output with all other stacks cleared and the prescribed final state. Exhibit the primitive-recursive multiplier and absolute exponent for the **total** transition count. This is the missing witness for the original headline.
+[HasseBitAddress](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseBitAddress.lean) proves `headline_of_computes`. A sufficient remaining witness is a **single** choice of finite stack and label types, entry label and program body, together with `Nat.Primrec f` and `Stack.Computes entry p f d` for one absolute $d$. For every valid input and every cover bound $k$, the body must run from the separated unary size and comparison table to the trim label with only a big-endian word left. Its value must be the count. The body transitions plus that word's length must be at most $f(k)(L+1)^d$.
+
+1. Implement the enumeration, census, finite records, recursion and shared tables on stacks. Charge generating the indices, reading and writing entire records and preserving live data. The single-bit and comparison traces do not yet implement those traversals.
+2. Supply the actual widths, signs, operands and scratch for each arithmetic call. Connect the size bounds to the computation of right sides, minors and determinants, signed fraction operations and exact division or normalization, including every intermediate value.
+3. Link the greedy cover, order loop, grid filter, array solves, interpolation, factorials and sum into one controller. Prove its trace including cleanup and its total uniform bound. The executable equality and the separate traces alone give no witness for `Stack.Computes`.
 
 The [research report](research/reports/2026-11-29-hasse-vertex-cover-fpt/) also discusses jump profiles, modular width and other applications. The audit includes the Lean lemmas in both report trees. This receipt concerns the Hasse vertex-cover counting headline only.
 
 ## Local verification
 
-The proof sources at commit `fd8362fa024f1112afd356ec9b602376398e6cb0` were checked with the repository pin, Lean 4.35.0 (`eb6cafb7290e8bd5f2937522d8d804f58f02bafc`) via elan and Mathlib `56a005855ea17e0b0958f73ec801ae140b0a1679`. All nine package revisions matched the lockfile. The fresh proof build used a new empty output directory and only the pinned package libraries. No fetched scripts or hooks were run.
+The proof sources at commit `9883ab8afffc832cb50047d1ce8a570a1042dba7` were checked with the repository pin, Lean 4.35.0 (`eb6cafb7290e8bd5f2937522d8d804f58f02bafc`) via elan and Mathlib `56a005855ea17e0b0958f73ec801ae140b0a1679`. All nine package revisions matched the lockfile. The fresh proof build used a new empty output directory and only the pinned package libraries. All Lean builds and replays ran under `flock /tmp/math-lean-build.lock` with over 400 GiB free. No fetched scripts or hooks were run.
 
-All **90 modules** passed fresh compilation with warnings as errors and single-threaded kernel replay. There were 67 counting-report modules and 23 companion modules. Every compiled object matched the corresponding independent development build byte for byte. The build directory contained the 85 initial modules before the five final modules were added. Both groups were replayed against their imports. The final audit ran against the complete set.
+All **121 modules** passed fresh compilation with warnings as errors and single-threaded kernel replay. There were 98 counting-report modules and 23 companion modules. Every compiled object matched the corresponding independent development build byte for byte. The build directory contained the 110 initial modules before the 11 final modules were added. Both groups were replayed against their imports. The final audit ran against the complete set. The module counts exclude the two verification drivers.
 
 | Audit | Count |
 | --- | ---: |
-| Module constant entries | 1,702 |
-| Declarations attributed to the owning module | 1,701 |
-| Theorem entries including generated theorems | 1,192 |
-| Named source theorems and lemmas | 500 |
-| Public names individually checked with `#print axioms` | 479 |
+| Module constant entries | 2,742 |
+| Declarations attributed to the owning module | 2,738 |
+| Theorem entries including generated theorems | 1,808 |
+| Named source theorems and lemmas | 612 |
+| Public names individually checked with `#print axioms` | 591 |
 | Private named proofs | 21 |
 | Distinct axioms used | 3 |
 | Additional axioms | 0 |
 | Placeholders or native decision calls | 0 |
 
-The [combined audit](lean/HasseCoverAudit.lean) checks the axiom dependencies of all owned declarations including private and generated ones. It prints the principal results individually. An additional pass printed every public theorem and lemma. Seven used no axioms, 12 used only `propext`, 43 used `propext` and `Quot.sound`, two used `Classical.choice` and `Quot.sound`, and 415 used all three. The last group includes `HasseCounting.algebraic_output`. A source scan checked both standalone trees and the audit for proof placeholders, native decision calls and new axiom declarations.
+The [combined audit](lean/HasseCoverAudit.lean) checks the axiom dependencies of all owned declarations including private and generated ones. It prints the principal results individually. An additional pass printed every public theorem and lemma. Fourteen used no axioms, 19 used only `propext`, 72 used `propext` and `Quot.sound`, two used `Classical.choice` and `Quot.sound`, and 484 used all three. The last group includes `HasseCounting.Exec.countBits_exact`. A source scan checked both standalone trees, the audit and the executable checks for proof placeholders, native decision calls and new axiom declarations.
 
-**Reproduction.** Copy the Lean sources from [the counting report](research/reports/2026-11-29-hasse-vertex-cover-fpt/) and [the companion report](research/reports/hasse-vertex-integrity-gkz/) into a single empty directory, keeping the bare module names. Copy [HasseCoverAudit.lean](lean/HasseCoverAudit.lean) beside them. Set `ELAN_TOOLCHAIN` from `lean/lean-toolchain` and put this directory first on `LEAN_PATH`, followed by the dependencies' pinned library directories. Use `LEAN_NUM_THREADS=2` for compilation. In that directory compile each stem below with `lean -DwarningAsError=true -o NAME.olean NAME.lean`. Check the audit with `lean -DwarningAsError=true HasseCoverAudit.lean`. Replay the named modules with `LEAN_NUM_THREADS=1 leanchecker -v` followed by their names. The two groups were built and replayed in order in the same fresh directory.
+**Reproduction.** Copy the Lean sources from [the counting report](research/reports/2026-11-29-hasse-vertex-cover-fpt/) and [the companion report](research/reports/hasse-vertex-integrity-gkz/) into a single empty directory, keeping the bare module names. Copy [HasseCoverAudit.lean](lean/HasseCoverAudit.lean) and [HasseCoverChecks.lean](lean/HasseCoverChecks.lean) beside them. Set `ELAN_TOOLCHAIN` from `lean/lean-toolchain` and put this directory first on `LEAN_PATH`, followed by the dependencies' pinned library directories. Use `LEAN_NUM_THREADS=2` for compilation. In that directory compile each stem below with `lean -DwarningAsError=true -o NAME.olean NAME.lean`. After compiling both groups, run `lean -DwarningAsError=true HasseCoverAudit.lean` and `lean -DwarningAsError=true HasseCoverChecks.lean`. Replay the named modules with `LEAN_NUM_THREADS=1 leanchecker -v` followed by their names. The two groups were built and replayed in order in the same fresh directory.
 
 ```text
 HasseGapReconstruction HasseFixedCoreCount VertexCoverFPTTarget VertexCoverMoments
@@ -70,24 +108,32 @@ CoMoMSquareSystem CoMoMActualStep CoMoMActualLoop CoMoMRecursiveEvaluator
 GeneralizedVandermonde CoMoMGenericMinors ExactPerturbation CoMoMParameterDegree
 CoMoMCoefficientGrowth CoMoMRecursiveGeneric AuxiliaryLift BinaryTreeProductionSize
 BoundedFibreDegree CartierDigitArithmetic CayleyCarry ClockBinomial CoMoMExactLoop
-ExactBumpScore ExtensionFibre FacetDeficit HasseRows HassePositions HasseLabelCount
-HasseGapBoard HasseInterpolation HasseIntervals HasseOrders HasseFiniteTarget HasseInput
-HasseGreedy HasseCount HasseBatch HasseMagnitude HasseStages HasseSampling HasseCost
-HasseSamples HasseStored HasseBitBudget HasseFractions HasseInterpolationSize
-HasseReconstructionSize HasseSuffixCover IntervalDifference JumpMoments LastEventWindows
+ExactBumpScore ExtensionFibre FacetDeficit HasseFiniteTarget HasseStackCode HasseWords
+HasseAddTrace HasseRows HassePositions HasseLabelCount HasseGapBoard HasseInterpolation
+HasseIntervals HasseOrders HasseInput HasseGreedy HasseCount HasseBatch HasseMagnitude
+HasseStages HasseSampling HasseCost HasseSamples HasseStored HasseBitBudget
+HasseFractions HasseDeterminants HasseSystemSize HasseCramer HasseSolveBudget
+HasseInterpolationSize HasseReconstructionSize HasseRecovery HasseEnumeration
+HasseMinorOrder HasseMinorChecks HasseTable HasseQuotient HasseExecutableRows
+HasseExecutableLoop HasseExecutablePoint HasseExecutableGrid HasseNumbering
+HasseExecutableCount HasseDecode HasseSeek HassePorts HasseOutputTrace HasseUniform
+HasseBitAddress HasseSuffixCover IntervalDifference JumpMoments LastEventWindows
 MixedRadixLift ModularJumpExchange ModularMarkerOrder ModularPrefix ModularRankPolynomial
 NormalCapacity OnePointFibre PrimeFibreUnits PrimePowerWindow RadialBranchArithmetic
 RankWindowArithmetic RowForcing SmallBoxFrobenius StablePrecision TwinWidthCounting
 UnimodularVertex VertexCoverGap WilsonLift
 
-HasseDeterminants HasseSystemSize HasseCramer HasseSolveBudget HasseRecovery
+HasseProduct HasseDivideDigit HasseMultiplier HasseTimesTrace HasseDivision HasseDivider
+HasseDivideTrace HasseRowAddress HasseMatrixAccess HasseReadoutTrace HasseReadoutTime
 ```
 
-**Independent finite check.** For each label set of size zero through four, an independent Python enumeration looped over all subsets of the off-diagonal comparison pairs and retained the transitive ones. It found 1, 1, 3, 19 and 219 posets respectively. It checked the greedy cover against all vertex subsets and counted words by a direct recurrence that either ends a slot or removes one occurrence of an allowed type. After multiplying by the type factorials and summing over core orders, every answer agreed with direct permutation enumeration. In 22 cases the greedy cover left comparable outsiders. This tests the combinatorial reduction only.
+**Executable checks.** [HasseCoverChecks](lean/HasseCoverChecks.lean) checks the full evaluator on antichains of sizes 0 through 9 against the encoding of $n!$. It checks recovery on singular all-one and all-zero two-by-two matrices with populations $(1,1)$ against 6 and 0. For chains through size 7 it tests cover size and order count, then runs the comparison controller for its exact transition count on every pair and checks the entire resulting store. It checks both input carries for every pair of six-bit summands, all 4,096 products, 4,032 nonzero-divisor quotient and remainder pairs, and three signed division controller examples. The full evaluator can be expensive even for a small nonempty core. The chain tests exercise the cover, ordering and access routines separately.
+
+**Independent finite check.** In the preceding verification, for each label set of size zero through four, an independent Python enumeration looped over all subsets of the off-diagonal comparison pairs and retained the transitive ones. It found 1, 1, 3, 19 and 219 posets respectively. It checked the greedy cover against all vertex subsets and counted words by a direct recurrence that either ends a slot or removes one occurrence of an allowed type. After multiplying by the type factorials and summing over core orders, every answer agreed with direct permutation enumeration. In 22 cases the greedy cover left comparable outsiders. This tests the combinatorial reduction only.
 
 ## Manuscript
 
-[LaTeX](preprints/hasse-vertex-cover-fpt/paper.tex) and [PDF](preprints/hasse-vertex-cover-fpt/paper.pdf), four pages. Two independent Tectonic 0.17.0 builds with the cached bundle, `--only-cached --untrusted` and `SOURCE_DATE_EPOCH=1797292800` gave byte-identical PDFs. All four pages were rendered and inspected.
+[LaTeX](preprints/hasse-vertex-cover-fpt/paper.tex) and [PDF](preprints/hasse-vertex-cover-fpt/paper.pdf), four pages. The manuscript is unchanged in this pass. Its page count and hashes were rechecked. Two independent Tectonic 0.17.0 builds in the preceding verification with the cached bundle, `--only-cached --untrusted` and `SOURCE_DATE_EPOCH=1797292800` gave byte-identical PDFs. All four pages were rendered and inspected.
 
 | File | SHA-256 |
 | --- | --- |
