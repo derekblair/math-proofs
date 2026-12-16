@@ -1,6 +1,9 @@
 import HasseDecode
 import HasseMatrixAccess
 import HasseReadoutTime
+import HasseSignedDivide
+import HasseRecords
+import HasseLoops
 
 /-! Executable regression checks for the two standalone report trees.
 Run after building the modules listed in VERIFY-187.md. -/
@@ -56,6 +59,58 @@ def testDivision (x y : ℤ) (answer : ℕ) : Bool :=
     r.2 .factor == [] && r.2 .saved == [] && r.2 .result == [] &&
     r.2 (.other (some ())) == [false,true]
 
+def aluRegs : List Routines.Alu :=
+  [.acc,.operand,.factor,.saved,.result,.other none,.other (some ())]
+
+def sameAlu (s t : Store Routines.Alu) : Bool := aluRegs.all fun k => s k == t k
+
+def runsTo {S E : Type} [DecidableEq E] (r : Routine Routines.Alu S E) (a : S) (e : E)
+    (n : ℕ) (s t : Store Routines.Alu) : Bool :=
+  match simulate r.prog n (some (.inl a),s) with
+  | (some (.inr x),u) => x == e && sameAlu u t
+  | _ => false
+
+/-- Every signed operation on five-bit words, run for its exact proved cost. -/
+def testSigned (x y : ℤ) : Bool :=
+  let w := 5
+  let ex := enc w x
+  let ey := enc w y
+  let alu := Routines.alu
+  runsTo (Routines.ripplePass id) (.run false) () (2*w+2) (alu ex ey [] [] [] [] [])
+      (alu [] [] (enc w (x+y)) [] [] [] []) &&
+    runsTo (Routines.ripplePass (!·)) (.run true) () (2*w+2) (alu ex ey [] [] [] [] [])
+      (alu [] [] (enc w (x-y)) [] [] [] []) &&
+    runsTo Routines.negPass (.run true) () (2*w+2) (alu ex ey [] [] [] [] [])
+      (alu [] ey (enc w (-x)) [] [] [] []) &&
+    runsTo Routines.signPass (.look false) (decide (x < 0)) (2*w+2) (alu ex ey [] [] [] [] [])
+      (alu ex ey [] [] [] [] []) &&
+    runsTo Routines.mulPass .load () (Routines.mulCost w) (alu ex ey [] [] [] [] [])
+      (alu [] [] (enc w (x*y)) [] [] [] [])
+
+/-- Exact signed division of `q*y` by `y` on five-bit words. -/
+def testExact (q y : ℤ) : Bool :=
+  let x := q*y
+  !decide (-16 ≤ x ∧ x < 16) || runsTo Routines.divPass (.signA false) ()
+    (Routines.divCost 4 (decide (x < 0)) (decide (y < 0)))
+    (Routines.alu (enc 5 x) (enc 5 y) [] [] [] [] []) (Routines.alu [] [] (enc 5 q) [] [] [] [])
+
+def recRegs : List Records.Rec := [.tab,.idx,.wid,.cnt,.buf,.tmp,.io]
+
+/-- Read and overwrite every record of a four-record table of width three. -/
+def testRecords : Bool :=
+  let rs := [[true,false,false],[false,true,true],[true,true,false],[false,false,true]]
+  let new := [true,false,true]
+  let same (s t : Store Records.Rec) := recRegs.all fun k => s k == t k
+  (List.range 4).all fun i =>
+    (match simulate (Records.recordOp false).prog (Records.readCost i 3)
+        (some (.inl .next),Records.recs rs.flatten (unary i) (unary 3) [] [] [] [false]) with
+      | (some (.inr ()),u) => same u (Records.recs rs.flatten [] (unary 3) [] [] [] (rs[i]! ++ [false]))
+      | _ => false) &&
+    (match simulate (Records.recordOp true).prog (Records.writeCost i 3)
+        (some (.inl .next),Records.recs rs.flatten (unary i) (unary 3) [] [] [] (new ++ [false])) with
+      | (some (.inr ()),u) => same u (Records.recs (rs.set i new).flatten [] (unary 3) [] [] [] [false])
+      | _ => false)
+
 #eval show IO Unit from do
   unless (List.range 10).all (fun n => countBits (antichain n) == encodeCount n.factorial) do
     throw <| IO.userError "antichain count"
@@ -71,6 +126,14 @@ def testDivision (x y : ℤ) (answer : ℕ) : Bool :=
     throw <| IO.userError "matrix access"
   unless testDivision (-63) (-7) 9 && testDivision 64 1 64 && testDivision 0 (-64) 0 do
     throw <| IO.userError "signed normalization"
+  let small := (List.range 32).map fun i => (i : ℤ) - 16
+  unless small.all (fun x => small.all (testSigned x)) do
+    throw <| IO.userError "two's complement routines"
+  unless small.all (fun q => (small.filter (· ≠ 0)).all (testExact q)) do
+    throw <| IO.userError "exact signed division"
+  unless testRecords do
+    throw <| IO.userError "record table"
   IO.println "Passed counting, interpolation, cover, arithmetic and matrix access checks."
+  IO.println "Passed signed word, exact division and record table controller checks."
 
 end HasseCoverChecks

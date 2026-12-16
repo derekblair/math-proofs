@@ -327,6 +327,15 @@ programs to TM2. There are timed routines for [addition](HasseAddTrace.lean),
 and [matrix access](HasseMatrixAccess.lean). [HasseReadoutTrace](HasseReadoutTrace.lean)
 divides the magnitudes of a prepared integral fraction with a
 [uniform bound](HasseReadoutTime.lean) for this phase.
+[HasseMount](HasseMount.lean) lets one controller run routines with
+their own labels, exits and stacks under injective renaming, with the
+same transition counts. On top of [word routines](HasseWordRoutines.lean)
+it provides [two's complement words](HasseTwos.lean), a
+[register file](HasseALU.lean) for addition, subtraction, negation,
+sign tests and multiplication, [exact signed division](HasseSignedDivide.lean),
+a [table of fixed-width records](HasseRecords.lean) read and overwritten
+by unary index and [counted loops](HasseLoops.lean) that charge index
+generation. Every trace is exact and leaves its scratch stacks empty.
 [HasseUniform](HasseUniform.lean)
 supplies input and output handling. [HasseBitAddress](HasseBitAddress.lean)
 states the remaining obligation `Stack.Computes` and proves it suffices

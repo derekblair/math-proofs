@@ -32,6 +32,9 @@ import TwinWidthCounting
 import UnimodularVertex
 import VertexCoverGap
 import WilsonLift
+import HasseSignedDivide
+import HasseRecords
+import HasseLoops
 
 /-! Run against fresh copies of the two standalone report trees.
 Only declarations owned by the listed modules enter the totals. -/
@@ -80,7 +83,9 @@ open Lean
     `PrimePowerWindow, `RadialBranchArithmetic, `RankWindowArithmetic,
     `RowForcing, `SmallBoxFrobenius, `StablePrecision,
     `TwinWidthCounting, `UnimodularVertex, `VertexCoverGap,
-    `WilsonLift]
+    `WilsonLift, `HasseMount, `HasseWordRoutines,
+    `HasseTwos, `HasseALU, `HasseSignedDivide,
+    `HasseRecords, `HasseLoops]
   let mut seen : Std.HashSet Name := {}
   let mut used : Std.HashSet Name := {}
   let mut entries := 0
@@ -101,7 +106,7 @@ open Lean
         used := used.insert a
   IO.println s!"{seen.size} modules, {entries} stored entries, {checked} declarations, {theorems} theorem entries"
   IO.println s!"Axiom union {used.toList.mergeSort (fun a b => a.toString < b.toString)}"
-  unless seen.size == names.length && theorems ≥ 612 do throwError "incomplete audit"
+  unless seen.size == names.length && theorems ≥ 742 do throwError "incomplete audit"
 
 #print axioms HasseVertexCoverFPT.count_at_most_factorial
 #print axioms HasseVertexCoverFPT.hasseCover_at_most_n
@@ -362,3 +367,133 @@ open Lean
 #print axioms HasseCounting.Stack.Div.division_primitive
 #print axioms HasseCounting.Stack.Div.ticks_bound
 #print axioms HasseCounting.Stack.Div.final_time
+#print axioms HasseCounting.Stack.Rename.embed_map
+#print axioms HasseCounting.Stack.Rename.embed_out
+#print axioms HasseCounting.Stack.Rename.embed_update
+#print axioms HasseCounting.Stack.Rename.embed_self
+#print axioms HasseCounting.Stack.execute_mount
+#print axioms HasseCounting.Stack.unary_succ
+#print axioms HasseCounting.Stack.trace_none
+#print axioms HasseCounting.Stack.Rename.id_embed
+#print axioms HasseCounting.Stack.trace_mount_aux
+#print axioms HasseCounting.Stack.Trace.mount
+#print axioms HasseCounting.Stack.Routines.two_src
+#print axioms HasseCounting.Stack.Routines.two_dst
+#print axioms HasseCounting.Stack.Routines.update_two_src
+#print axioms HasseCounting.Stack.Routines.update_two_dst
+#print axioms HasseCounting.Stack.Routines.three_x
+#print axioms HasseCounting.Stack.Routines.three_y
+#print axioms HasseCounting.Stack.Routines.three_z
+#print axioms HasseCounting.Stack.Routines.update_three_x
+#print axioms HasseCounting.Stack.Routines.update_three_y
+#print axioms HasseCounting.Stack.Routines.update_three_z
+#print axioms HasseCounting.Stack.Routines.execute_emit_two
+#print axioms HasseCounting.Stack.Routines.transduce_trace
+#print axioms HasseCounting.Stack.Routines.execute_emit_three
+#print axioms HasseCounting.Stack.Routines.zip_trace
+#print axioms HasseCounting.Stack.Routines.runMap_pass
+#print axioms HasseCounting.Stack.Routines.move_trace
+#print axioms HasseCounting.Stack.Routines.runMap_watch
+#print axioms HasseCounting.Stack.Routines.watch_trace
+#print axioms HasseCounting.Stack.Routines.runMap_discard
+#print axioms HasseCounting.Stack.Routines.drain_trace
+#print axioms HasseCounting.Stack.Routines.fork_trace
+#print axioms HasseCounting.Stack.bits_length
+#print axioms HasseCounting.Stack.bit_mod_two
+#print axioms HasseCounting.Stack.value_bits
+#print axioms HasseCounting.Stack.bits_value
+#print axioms HasseCounting.Stack.word_ext
+#print axioms HasseCounting.Stack.word_lt'
+#print axioms HasseCounting.Stack.enc_length
+#print axioms HasseCounting.Stack.value_enc
+#print axioms HasseCounting.Stack.enc_of_mod
+#print axioms HasseCounting.Stack.enc_value
+#print axioms HasseCounting.Stack.value_snoc
+#print axioms HasseCounting.Stack.top_bits
+#print axioms HasseCounting.Stack.sval_enc
+#print axioms HasseCounting.Stack.sign_enc
+#print axioms HasseCounting.Stack.Routines.runZip_ripple
+#print axioms HasseCounting.Stack.Routines.runMap_neg
+#print axioms HasseCounting.Stack.Routines.complement_int
+#print axioms HasseCounting.Stack.Routines.emod_shift
+#print axioms HasseCounting.Stack.Routines.add_enc
+#print axioms HasseCounting.Stack.Routines.sub_enc
+#print axioms HasseCounting.Stack.Routines.neg_enc
+#print axioms HasseCounting.Stack.product_enc
+#print axioms HasseCounting.Stack.Routines.embed_onTwo
+#print axioms HasseCounting.Stack.Routines.embed_onThree
+#print axioms HasseCounting.Stack.Routines.alu_lhs
+#print axioms HasseCounting.Stack.Routines.alu_rhs
+#print axioms HasseCounting.Stack.Routines.alu_out
+#print axioms HasseCounting.Stack.Routines.alu_factor
+#print axioms HasseCounting.Stack.Routines.alu_saved
+#print axioms HasseCounting.Stack.Routines.alu_result
+#print axioms HasseCounting.Stack.Routines.alu_quo
+#print axioms HasseCounting.Stack.Routines.set_lhs
+#print axioms HasseCounting.Stack.Routines.set_rhs
+#print axioms HasseCounting.Stack.Routines.set_out
+#print axioms HasseCounting.Stack.Routines.set_factor
+#print axioms HasseCounting.Stack.Routines.set_saved
+#print axioms HasseCounting.Stack.Routines.set_result
+#print axioms HasseCounting.Stack.Routines.set_quo
+#print axioms HasseCounting.Stack.Routines.alu_mem
+#print axioms HasseCounting.Stack.Routines.at_zipIn
+#print axioms HasseCounting.Stack.Routines.at_savedOut
+#print axioms HasseCounting.Stack.Routines.at_lhsSaved
+#print axioms HasseCounting.Stack.Routines.at_savedLhs
+#print axioms HasseCounting.Stack.Routines.at_lhsFactor
+#print axioms HasseCounting.Stack.Routines.at_rhsZero
+#print axioms HasseCounting.Stack.Routines.at_savedRhs
+#print axioms HasseCounting.Stack.Routines.at_rhsSaved
+#print axioms HasseCounting.Stack.Routines.at_drainRhs
+#print axioms HasseCounting.Stack.Routines.at_drainOut
+#print axioms HasseCounting.Stack.Routines.at_quoSaved
+#print axioms HasseCounting.Stack.Routines.at_factorAt
+#print axioms HasseCounting.Stack.Routines.mount_at
+#print axioms HasseCounting.Stack.Routines.ripple_trace
+#print axioms HasseCounting.Stack.Routines.add_trace
+#print axioms HasseCounting.Stack.Routines.sub_trace
+#print axioms HasseCounting.Stack.Routines.neg_trace
+#print axioms HasseCounting.Stack.Routines.sign_trace
+#print axioms HasseCounting.Stack.Routines.sign_enc_trace
+#print axioms HasseCounting.Stack.Routines.mul_trace
+#print axioms HasseCounting.Stack.Routines.value_enc_nat
+#print axioms HasseCounting.Stack.Routines.natAbs_lt
+#print axioms HasseCounting.Stack.Routines.enc_natAbs
+#print axioms HasseCounting.Stack.Routines.quotient_sign
+#print axioms HasseCounting.Stack.Routines.stage_lhs
+#print axioms HasseCounting.Stack.Routines.stage_rhs
+#print axioms HasseCounting.Stack.Routines.linked
+#print axioms HasseCounting.Stack.Routines.stage_divide
+#print axioms HasseCounting.Stack.Routines.stage_sign
+#print axioms HasseCounting.Stack.Routines.divCost_le
+#print axioms HasseCounting.Stack.Routines.div_trace
+#print axioms HasseCounting.Stack.Records.at_tab
+#print axioms HasseCounting.Stack.Records.at_idx
+#print axioms HasseCounting.Stack.Records.at_wid
+#print axioms HasseCounting.Stack.Records.at_cnt
+#print axioms HasseCounting.Stack.Records.at_buf
+#print axioms HasseCounting.Stack.Records.at_tmp
+#print axioms HasseCounting.Stack.Records.at_io
+#print axioms HasseCounting.Stack.Records.set_tab
+#print axioms HasseCounting.Stack.Records.set_idx
+#print axioms HasseCounting.Stack.Records.set_wid
+#print axioms HasseCounting.Stack.Records.set_cnt
+#print axioms HasseCounting.Stack.Records.set_buf
+#print axioms HasseCounting.Stack.Records.set_tmp
+#print axioms HasseCounting.Stack.Records.set_io
+#print axioms HasseCounting.Stack.Records.skip_trace
+#print axioms HasseCounting.Stack.Records.reset_trace
+#print axioms HasseCounting.Stack.Records.reset2_trace
+#print axioms HasseCounting.Stack.Records.skips_trace
+#print axioms HasseCounting.Stack.Records.copy_trace
+#print axioms HasseCounting.Stack.Records.swap_trace
+#print axioms HasseCounting.Stack.Records.rewind_trace
+#print axioms HasseCounting.Stack.Records.emit_trace
+#print axioms HasseCounting.Stack.Records.flat_split
+#print axioms HasseCounting.Stack.Records.prefix_length
+#print axioms HasseCounting.Stack.Records.read_trace
+#print axioms HasseCounting.Stack.Records.write_trace
+#print axioms HasseCounting.Stack.Loops.mounted
+#print axioms HasseCounting.Stack.Loops.loop_trace
+#print axioms HasseCounting.Stack.Loops.loop_trace_const
