@@ -18,8 +18,8 @@ lemma emitted_spec (a : Instance V I b) (L : ℕ) {l : List V} (full : ∀ v, v 
     funext fun S => propext (a.N.admits_iff a.w)]
   exact (witnessIn_spec _ _ _ full).1
 
-theorem traverse_found (h : Implements c a L) {S : Finset V} {u : Mask V}
-    (e : (traverse c (fields a) m (vector S)).value = some u) :
+theorem traverse_found (o : Emit.Order V) (h : Implements c a L) {S : Finset V} {u : Mask V}
+    (e : (traverse o c (fields a) m (vector S)).value = some u) :
     ∃ U, u = vector U ∧ Fits (a.N.Admits a.w L) S m U := by
   obtain ⟨l,full,h⟩ := h
   have spec := emitted_spec a L full
@@ -40,8 +40,8 @@ theorem traverse_found (h : Implements c a L) {S : Finset V} {u : Mask V}
     have := card_erase_add_one (spec.inside S mem)
     exact ⟨U,r,sub.trans (erase_subset ..),by omega,good⟩
 
-theorem traverse_rejected (h : Implements c a L) {S : Finset V} :
-    (traverse c (fields a) m (vector S)).value = none ↔
+theorem traverse_rejected (o : Emit.Order V) (h : Implements c a L) {S : Finset V} :
+    (traverse o c (fields a) m (vector S)).value = none ↔
       ¬ ∃ U, Fits (a.N.Admits a.w L) S m U := by
   have whole := h
   obtain ⟨l,full,h⟩ := h
@@ -60,17 +60,17 @@ theorem traverse_rejected (h : Implements c a L) {S : Finset V} :
       · contradiction
       next bad =>
         obtain ⟨v,hv,hout⟩ := spec.hit S bad U sub good
-        have eq := scan_none e v (by simp) (by simpa [vector] using hv)
+        have eq := scan_none e v (o.full v) (by simpa [vector] using hv)
         rw [drop_vector] at eq
         have ss : U ⊆ S.erase v := fun x hx =>
           mem_erase.mpr ⟨ne_of_mem_of_not_mem hx hout,sub hx⟩
         have := card_erase_add_one (spec.inside S hv)
         exact ih eq ss (by omega)
   intro no
-  cases e : (traverse c (fields a) m (vector S)).value with
+  cases e : (traverse o c (fields a) m (vector S)).value with
   | none => rfl
   | some u =>
-    obtain ⟨U,_,g⟩ := traverse_found whole e
+    obtain ⟨U,_,g⟩ := traverse_found o whole e
     exact (no ⟨U,g⟩).elim
 
 lemma capped_fit (a : Instance V I b) (L m : ℕ) (S U : Finset V) :
@@ -80,8 +80,8 @@ lemma capped_fit (a : Instance V I b) (L m : ℕ) (S U : Finset V) :
   have := card_le_univ S
   exact and_congr_right fun _ => and_congr_left fun _ => by omega
 
-def searchBits (c : Engine V I b) (x : Address V I b → Bool) (m : ℕ) :=
-  traverse c x (min m (Fintype.card V)) (fun _ => true)
+def searchBits (o : Emit.Order V) (c : Engine V I b) (x : Address V I b → Bool) (m : ℕ) :=
+  traverse o c x (min m (Fintype.card V)) (fun _ => true)
 
 lemma start_mask : vector (univ : Finset V) = (fun _ => true) := by ext; simp [vector]
 
@@ -89,16 +89,16 @@ def SearchAnswer (a : Instance V I b) (L m : ℕ) : Option (Mask V) → Prop
   | none => ¬ ∃ S, Fits (a.N.Admits a.w L) univ m S
   | some u => ∃ S, u = vector S ∧ Fits (a.N.Admits a.w L) univ m S
 
-theorem search_answer (h : Implements c a (cap V L)) (m : ℕ) :
-    SearchAnswer a L m (searchBits c (fields a) m).value := by
+theorem search_answer (o : Emit.Order V) (h : Implements c a (cap V L)) (m : ℕ) :
+    SearchAnswer a L m (searchBits o c (fields a) m).value := by
   unfold searchBits
   rw [← start_mask]
-  cases e : (traverse c (fields a) (min m (Fintype.card V)) (vector univ)).value with
+  cases e : (traverse o c (fields a) (min m (Fintype.card V)) (vector univ)).value with
   | none =>
     rintro ⟨S,good⟩
-    exact (traverse_rejected h).mp e ⟨S,(capped_fit ..).mpr good⟩
+    exact (traverse_rejected o h).mp e ⟨S,(capped_fit ..).mpr good⟩
   | some u =>
-    obtain ⟨S,r,good⟩ := traverse_found h e
+    obtain ⟨S,r,good⟩ := traverse_found o h e
     exact ⟨S,r,(capped_fit ..).mp good⟩
 
 variable [Fintype I]
@@ -114,22 +114,22 @@ theorem generated_recognition [Emit.Enum V] [Emit.Enum I] [DecidableEq V] (b L :
     let t := cap V L
     let g := obstructionGates n (Fintype.card I) b t
     let c := oracleNet V I b t
-    c.ops.length ≤ g ∧ ∀ (a : Instance V I b) (m : ℕ),
-      let r := searchBits c (fields a) m
+    c.ops.length ≤ g ∧ ∀ (o : Emit.Order V) (a : Instance V I b) (m : ℕ),
+      let r := searchBits o c (fields a) m
       SearchAnswer a L m r.value ∧
         r.ticks ≤ time n g t (min m n) ∧ r.peak ≤ live n g (min m n) := by
   have le := oracle_size (V := V) (I := I) b (cap V L)
-  refine ⟨le,fun a m => ⟨search_answer (oracle_implements a _) m,?_⟩⟩
+  refine ⟨le,fun o a m => ⟨search_answer o (oracle_implements a _) m,?_⟩⟩
   unfold searchBits
   rw [← start_mask]
-  exact traversal_bill (oracle_implements a _) le _ _
+  exact traversal_bill o (oracle_implements a _) le _ _
 
 theorem recognition_resources (V I : Type) [Fintype V] [Fintype I] (b L : ℕ) :
     let n := Fintype.card V
     let t := cap V L
     let g := obstructionGates n (Fintype.card I) b t
-    ∃ c : Engine V I b, c.ops.length ≤ g ∧ ∀ (a : Instance V I b) (m : ℕ),
-      let r := searchBits c (fields a) m
+    ∃ c : Engine V I b, c.ops.length ≤ g ∧ ∀ (o : Emit.Order V) (a : Instance V I b) (m : ℕ),
+      let r := searchBits o c (fields a) m
       SearchAnswer a L m r.value ∧
         r.ticks ≤ time n g t (min m n) ∧ r.peak ≤ live n g (min m n) :=
   let _ : Emit.Enum V := ⟨Emit.Order.all V⟩

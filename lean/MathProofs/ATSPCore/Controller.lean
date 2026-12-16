@@ -2,7 +2,7 @@ import MathProofs.ATSPCore.Schedule
 import MathProofs.ATSPCore.Ports
 
 /-! Use the same circuit at every node. The vertices are visited
-in a fixed order, independent of the prices. No list of subproblems
+in a fixed order `o`, independent of the prices. No list of subproblems
 is constructed. -/
 noncomputable section
 namespace ATSPCore.Circuit
@@ -17,13 +17,15 @@ lemma drop_vector (S : Finset V) (v : V) : drop (vector S) v = vector (S.erase v
   funext u
   by_cases h : u = v <;> simp [drop,vector,h]
 
-def population (B : Mask V) := ((univ : Finset V).toList.filter B).length
+/-- The labels of a mask in the scan order `o`. -/
+def population (o : Emit.Order V) (B : Mask V) := (o.items.filter B).length
 
-lemma population_vector (B : Finset V) : population (vector B) = B.card := by
-  let l := (univ : Finset V).toList
-  have eq : (l.filter (vector B)).toFinset = B := by ext; simp [l,vector]
-  have nd : l.Nodup := nodup_toList _
-  exact (List.toFinset_card_of_nodup (nd.filter (vector B))).symm.trans
+lemma population_vector (o : Emit.Order V) (B : Finset V) :
+    population o (vector B) = B.card := by
+  have eq : (o.items.filter (vector B)).toFinset = B := by
+    ext v
+    simp [vector,o.full v]
+  exact (List.toFinset_card_of_nodup (o.nodup.filter (vector B))).symm.trans
     (congrArg Finset.card eq)
 
 def checkMask (s : Mask V) := marked s univ.toList
@@ -47,11 +49,12 @@ def node (c : Engine V I b) (x : Address V I b → Bool) (s : Mask V)
       if bad then Run.pre 1 (n+1) (next B)
       else ⟨some s,n+2,n+1⟩)
 
-def traverse (c : Engine V I b) (x : Address V I b → Bool) :
+/-- Depth-first search below the retained set `s`, scanning the labels in the order `o`. -/
+def traverse (o : Emit.Order V) (c : Engine V I b) (x : Address V I b → Bool) :
     ℕ → Mask V → Run (Option (Mask V))
   | 0, s => node c x s (fun _ => failure V)
   | m+1, s => node c x s (fun B =>
-      scan B (fun v => traverse c x m (drop s v)) univ.toList)
+      scan B (fun v => traverse o c x m (drop s v)) o.items)
 
 variable {c : Engine V I b} {a : Instance V I b} {L : ℕ} {l : List V}
 
@@ -94,10 +97,10 @@ lemma node_bill (x : Address V I b → Bool) (s : Mask V)
   simp only [node,fire_exact,Run.seq,Run.pre,checkMask,localTicks]
   split <;> simp only <;> constructor <;> omega
 
-theorem traversal_bill (h : Implements c a L) {g : ℕ} (hg : c.ops.length ≤ g)
-    (m : ℕ) (S : Finset V) :
+theorem traversal_bill (o : Emit.Order V) (h : Implements c a L) {g : ℕ}
+    (hg : c.ops.length ≤ g) (m : ℕ) (S : Finset V) :
     let n := Fintype.card V
-    let z := traverse c (fields a) m (vector S)
+    let z := traverse o c (fields a) m (vector S)
     z.ticks ≤ time n g L m ∧ z.peak ≤ live n g m := by
   let n := Fintype.card V
   obtain ⟨l,full,h⟩ := h
@@ -113,19 +116,19 @@ theorem traversal_bill (h : Implements c a L) {g : ℕ} (hg : c.ops.length ≤ g
     have := z.2
     omega
   | succ m ih =>
-    let f := fun v => traverse c (fields a) m (drop (vector S) v)
-    let next := fun B => scan B f univ.toList
+    let f := fun v => traverse o c (fields a) m (drop (vector S) v)
+    let next := fun B => scan B f o.items
     let B := emittedIn l a L S
     have all (v : V) : (f v).ticks ≤ time n g L m ∧ (f v).peak ≤ live n g m := by
       unfold f
       rw [drop_vector]
       exact ih _
-    have count : population (vector B) ≤ L+2 := by
+    have count : population o (vector B) ≤ L+2 := by
       rw [population_vector]
       exact (witnessIn_spec _ _ _ full).2 _
-    have bill := scan_bill (vector B) f univ.toList
+    have bill := scan_bill (vector B) f o.items
       (show 1 ≤ live n g m by unfold live; nlinarith) (fun v _ => all v)
-    rw [length_toList,card_univ] at bill
+    rw [o.count] at bill
     have aux := node_bill (fields a) (vector S) next (t := (L+2)*time n g L m)
       (u := live n g m) hg (by
         change (next (c.run (load (a,S)))).ticks ≤ _ ∧ (next (c.run (load (a,S)))).peak ≤ _

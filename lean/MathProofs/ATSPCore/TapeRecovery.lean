@@ -14,7 +14,7 @@ open scoped Classical
 def recoverInput [Fintype V] [Fintype I] (v : Emit.Order V) (a : Emit.Order I) (s : Shelf V I b)
     (l depth budget : List Bool) :=
   (collect v a b l).seq (readCap (Fintype.card V) (Fintype.card I) b) fun x =>
-    compute s (fun i => x (.inl i)) depth budget
+    compute v s (fun i => x (.inl i)) depth budget
 
 theorem recovery :
     ∃ e : ℕ, ∀ (V I : Type) [Fintype V] [Fintype I] [Nonempty V] (b : ℕ),
@@ -28,7 +28,7 @@ theorem recovery :
       let m := number budget
       let t := cap V L
       let g := obstructionGates n w b t
-      let x := (findCore s (fields j) depth budget).value
+      let x := (findCore v s (fields j) depth budget).value
       let z := optimizeAfter j L x
       let u := resumeBill j L x
       let r := recoverInput v a s (writeTable v a d) depth budget
@@ -47,7 +47,7 @@ theorem recovery :
   obtain ⟨s,gen,h⟩ := full V I b
   refine ⟨s,gen,fun v a d depth budget sz => ?_⟩
   obtain ⟨hn,ha,small⟩ := input_size v a d sz.le
-  obtain ⟨ans,ok,cost,space⟩ := h (Table.job d small) depth budget
+  obtain ⟨ans,ok,cost,space⟩ := h v (Table.job d small) depth budget
   obtain ⟨val,t,p⟩ := collect_ok v a d small sz.le
   have cap : readCap (Fintype.card V) (Fintype.card I) b ≤ (b+2)^q := by
     have := poly _ _ _ 0 0 _ hn ha le_rfl (Nat.zero_le _) (Nat.zero_le _)

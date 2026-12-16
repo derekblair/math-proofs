@@ -76,6 +76,11 @@ import MathProofs.ATSPCore
 #check ATSPCore.Circuit.oracle_size
 #check ATSPCore.Circuit.generated_recognition
 #check ATSPCore.Circuit.after_search
+#print ATSPCore.Cells.Cmd
+#print ATSPCore.Cells.Runs
+#print ATSPCore.Cells.searchCmd
+#check ATSPCore.Cells.search_sim
+#check ATSPCore.Cells.cell_recognition
 #print ATSPCore.Circuit.arithmetic
 #check ATSPCore.Circuit.packed_inj
 #check ATSPCore.Circuit.select_bound
@@ -1020,13 +1025,78 @@ import MathProofs.ATSPCore
 #print axioms ATSPCore.Chip.match_program
 #print axioms ATSPCore.Guard.guard_program
 
+#print axioms ATSPCore.Cells.Runs.det
+#print axioms ATSPCore.Cells.Cmd.Into.writes
+#print axioms ATSPCore.Cells.Cmd.Into.mono
+#print axioms ATSPCore.Cells.not_mem_of_into
+#print axioms ATSPCore.Cells.Runs.frame
+#print axioms ATSPCore.Cells.Runs.exit_of
+#print axioms ATSPCore.Cells.each_nil
+#print axioms ATSPCore.Cells.each_cons
+#print axioms ATSPCore.Cells.into_each
+#print axioms ATSPCore.Cells.into_put
+#print axioms ATSPCore.Cells.into_copy
+#print axioms ATSPCore.Cells.size_each
+#print axioms ATSPCore.Cells.size_each_gate
+#print axioms ATSPCore.Cells.size_each_pair
+#print axioms ATSPCore.Cells.Cmd.Uses.mono
+#print axioms ATSPCore.Cells.uses_each
+#print axioms ATSPCore.Cells.Cmd.Uses.cells
+#print axioms ATSPCore.Cells.mem_writes_each
+#print axioms ATSPCore.Cells.mem_cells_each
+#print axioms ATSPCore.Cells.each_gates
+#print axioms ATSPCore.Cells.any_eq_of
+#print axioms ATSPCore.Cells.each_or
+#print axioms ATSPCore.Cells.Runs.cast
+#print axioms ATSPCore.Cells.run_put
+#print axioms ATSPCore.Cells.run_copy
+#print axioms ATSPCore.Cells.run_orInto
+#print axioms ATSPCore.Cells.into_orInto
+#print axioms ATSPCore.Cells.mem_writes_orInto
+#print axioms ATSPCore.Cells.firstMark_seen
+#print axioms ATSPCore.Cells.firstMark_head
+#print axioms ATSPCore.Cells.each_first
+#print axioms ATSPCore.Cells.size_tape
+#print axioms ATSPCore.Cells.into_tape
+#print axioms ATSPCore.Cells.into_net
+#print axioms ATSPCore.Cells.uses_pin
+#print axioms ATSPCore.Cells.uses_tape
+#print axioms ATSPCore.Cells.uses_net
+#print axioms ATSPCore.Cells.pin_cases
+#print axioms ATSPCore.Cells.mem_writes_tape
+#print axioms ATSPCore.Cells.mem_writes_net
+#print axioms ATSPCore.Cells.tape_run
+#print axioms ATSPCore.Cells.net_run
+#print axioms ATSPCore.Cells.scratch_succ
+#print axioms ATSPCore.Cells.level_into
+#print axioms ATSPCore.Cells.Reports.of_eq
+#print axioms ATSPCore.Cells.answer_of
+#print axioms ATSPCore.Cells.any_mem
+#print axioms ATSPCore.Cells.any_onehot
+#print axioms ATSPCore.Cells.run_go
+#print axioms ATSPCore.Cells.node_eval
+#print axioms ATSPCore.Cells.step_sim
+#print axioms ATSPCore.Cells.scan_sim
+#print axioms ATSPCore.Cells.node_sim
+#print axioms ATSPCore.Cells.level_sim
+#print axioms ATSPCore.Cells.search_sim
+#print axioms ATSPCore.Cells.level_code
+#print axioms ATSPCore.Cells.search_code
+#print axioms ATSPCore.Cells.allowed_succ
+#print axioms ATSPCore.Cells.level_uses
+#print axioms ATSPCore.Cells.mem_room
+#print axioms ATSPCore.Cells.card_room
+#print axioms ATSPCore.Cells.search_room
+#print axioms ATSPCore.Cells.cell_recognition
+
 open Lean
 
 /-- The generated programs. Each must have compiled code. -/
 def generatedPrograms : List Name :=
   [``ATSPCore.Circuit.arithmetic, ``ATSPCore.Guard.guardNet, ``ATSPCore.Chip.matchNet,
     ``ATSPCore.Circuit.oracleNet, ``ATSPCore.Meter.generatedBank, ``ATSPCore.Meter.detectNet,
-    ``ATSPCore.Emit.wiring, ``ATSPCore.Meter.Pick.stepProgram, ``ATSPCore.Meter.kit]
+    ``ATSPCore.Emit.wiring, ``ATSPCore.Meter.Pick.stepProgram, ``ATSPCore.Meter.kit,
+    ``ATSPCore.Cells.searchCmd]
 
 /-- Inspect all imported declarations of the library, including auxiliary names. -/
 def auditATSPCore : CoreM Unit := do
@@ -1046,7 +1116,7 @@ def auditATSPCore : CoreM Unit := do
           unless used.contains ax do used := ax :: used
         checked := checked + 1
       IO.println s!"{name} {data.constNames.size}"
-  if modules != 144 || checked == 0 then throwError "Unexpected scope {modules} / {checked}"
+  if modules != 147 || checked == 0 then throwError "Unexpected scope {modules} / {checked}"
   for n in generatedPrograms do
     if isNoncomputable env n || (IR.findEnvDecl env n).isNone then
       throwError "{n} has no compiled code"

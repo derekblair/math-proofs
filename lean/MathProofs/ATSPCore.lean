@@ -9,6 +9,7 @@ import MathProofs.ATSPCore.FullRecovery
 import MathProofs.ATSPCore.TapeBounds
 import MathProofs.ATSPCore.TapeRecovery
 import MathProofs.ATSPCore.TapeLength
+import MathProofs.ATSPCore.CellSearch
 
 /-! Exact structured-core tour solver and component bounds.
 See the preprint and verification record for resource assumptions. -/

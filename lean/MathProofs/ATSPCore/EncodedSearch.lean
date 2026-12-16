@@ -18,10 +18,11 @@ abbrev BankOf (V I : Type) [Fintype V] (b : ℕ) :=
 
 def addressOf (n x : ℕ) : Fin (n+1) := ⟨min x n,Nat.lt_succ_of_le (min_le_right ..)⟩
 
-def encoded (c : BankOf V I b) (data : Address V I b → Bool) (depth budget : List Bool) :=
+def encoded (o : Emit.Order V) (c : BankOf V I b) (data : Address V I b → Bool)
+    (depth budget : List Bool) :=
   (decode (n₀-1) depth).seq (n₀+1) fun t =>
     (decode n₀ budget).seq (n₀+1) fun m =>
-      Run.pre 1 1 (traverse (c (addressOf n₀ t)) data m (fun _ => true))
+      Run.pre 1 1 (traverse o (c (addressOf n₀ t)) data m (fun _ => true))
 
 def decodeTime (n i j : ℕ) := decodeFee (n-1) i + decodeFee n j + 1
 
@@ -35,8 +36,8 @@ theorem encoded_generated [Fintype I] [Emit.Enum V] [Emit.Enum I] [DecidableEq V
     let a := Fintype.card I
     let c := generatedBank V I b
     (∀ i, (c i).ops.length ≤ obstructionGates n a b i.val) ∧
-      ∀ (d : Instance V I b) (depth budget : List Bool),
-        let z := encoded c (fields d) depth budget
+      ∀ (o : Emit.Order V) (d : Instance V I b) (depth budget : List Bool),
+        let z := encoded o c (fields d) depth budget
         let t := cap V (number depth)
         let m := min (number budget) n
         let g := obstructionGates n a b t
@@ -47,7 +48,7 @@ theorem encoded_generated [Fintype I] [Emit.Enum V] [Emit.Enum I] [DecidableEq V
   set c := generatedBank V I b
   have le (i : Fin (n+1)) : (c i).ops.length ≤ obstructionGates n (Fintype.card I) b i.val :=
     oracle_size ..
-  refine ⟨le,fun d depth budget => ?_⟩
+  refine ⟨le,fun o d depth budget => ?_⟩
   let t := cap V (number depth)
   let i := addressOf n t
   have ix : i.val = t := min_eq_left (by unfold t cap n; omega)
@@ -57,15 +58,15 @@ theorem encoded_generated [Fintype I] [Emit.Enum V] [Emit.Enum I] [DecidableEq V
     exact h
   have hl := le i
   rw [ix] at hl
-  have answer := search_answer (L := number depth) he (number budget)
-  have charge := traversal_bill he hl (min (number budget) n) univ
+  have answer := search_answer (L := number depth) o he (number budget)
+  have charge := traversal_bill o he hl (min (number budget) n) univ
   rw [start_mask] at charge
   obtain ⟨e,u,p⟩ := decode_ok (n-1) depth
   obtain ⟨f,v,q⟩ := decode_ok n budget
   dsimp only [encoded,Run.seq,Run.pre]
   rw [e,f]
   refine ⟨answer,?_,?_⟩
-  · change _ + (_ + (1+(traverse (c i) (fields d) _ _).ticks)) ≤ _
+  · change _ + (_ + (1+(traverse o (c i) (fields d) _ _).ticks)) ≤ _
     unfold decodeTime
     have := charge.1
     unfold i t n cap at *
@@ -79,8 +80,8 @@ theorem encoded_search (V I : Type) [Fintype V] [Fintype I] (b : ℕ) :
     let a := Fintype.card I
     ∃ c : BankOf V I b,
       (∀ i, (c i).ops.length ≤ obstructionGates n a b i.val) ∧
-      ∀ (d : Instance V I b) (depth budget : List Bool),
-        let z := encoded c (fields d) depth budget
+      ∀ (o : Emit.Order V) (d : Instance V I b) (depth budget : List Bool),
+        let z := encoded o c (fields d) depth budget
         let t := cap V (number depth)
         let m := min (number budget) n
         let g := obstructionGates n a b t

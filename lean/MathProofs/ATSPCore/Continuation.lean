@@ -12,19 +12,22 @@ variable {V I X Y : Type} {b L k m n a t u p q w : ℕ}
 variable [Fintype V] [Fintype I]
 local notation "N₀" => Fintype.card V
 
-def findCore (s : Shelf V I b) (x : Address V I b → Bool) (depth budget : List Bool) :=
-  encoded (fun i => (s.2 i).1.val) x depth budget
+def findCore (o : Emit.Order V) (s : Shelf V I b) (x : Address V I b → Bool)
+    (depth budget : List Bool) :=
+  encoded o (fun i => (s.2 i).1.val) x depth budget
 
-def compute (s : Shelf V I b) (x : Address V I b → Bool) (depth budget : List Bool) :=
+def compute (o : Emit.Order V) (s : Shelf V I b) (x : Address V I b → Bool)
+    (depth budget : List Bool) :=
   (decode (N₀-1) depth).seq (N₀+1) fun t =>
     let row := s.2 (addressOf N₀ t)
     let search := (decode N₀ budget).seq (N₀+1) fun d =>
-      Run.pre 1 1 (traverse row.1.val x d (fun _ => true))
+      Run.pre 1 1 (traverse o row.1.val x d (fun _ => true))
     recoverRun row.2 s.1.val x search
 
-theorem continuation (s : Shelf V I b) (x : Address V I b → Bool) (depth budget : List Bool) :
-    let r := recoverRun (kitFor s (number depth)) s.1.val x (findCore s x depth budget)
-    let p := compute s x depth budget
+theorem continuation (o : Emit.Order V) (s : Shelf V I b) (x : Address V I b → Bool)
+    (depth budget : List Bool) :
+    let r := recoverRun (kitFor s (number depth)) s.1.val x (findCore o s x depth budget)
+    let p := compute o s x depth budget
     p.value = r.value ∧ p.ticks = r.ticks ∧ p.peak ≤ N₀+1+r.peak := by
   have e : addressOf N₀ (decode (N₀-1) depth).value =
       (⟨cap V (number depth),Nat.lt_succ_of_le (by unfold cap; omega)⟩ : Fin (N₀+1)) := by
