@@ -1123,6 +1123,10 @@ def profGate (g : Gate) (ps : List Prof) : Prof × Bool :=
     else (Prof.dflt, false)
   else (Prof.dflt, false)
 
+/-- Only the kind of the gate matters. -/
+theorem profGate_kind (k : GateKind) (ins : List ℕ) (ps : List Prof) :
+    profGate ⟨k, ins⟩ ps = profGate ⟨k, []⟩ ps := rfl
+
 theorem profGate_nil (k : GateKind) : profGate ⟨k, []⟩ [] = (Prof.dflt, false) := by
   cases k <;> simp [profGate, GateKind.toNat_and, GateKind.toNat_or, GateKind.toNat_not]
 
@@ -1967,6 +1971,152 @@ theorem prof_ok : ∀ (d : ℕ) (C : Circuit) (v : ℕ) (p : Prof) (xs : List Bo
         · rw [hprof]
           exact profGate_nodeOK hflag hnodeOK
       · exact absurd h (by simp)
+
+/-- **Every node of a well-formed circuit has a profile with flag true** if its depth is at most
+the budget and its weft at most one. -/
+theorem prof_total : ∀ (d : ℕ) (C : Circuit) (v : ℕ),
+    v < C.n + C.gates.length → (C.levels (fun _ => 1)).getD v 0 ≤ d →
+    (C.levels (fun g => if g.large then 1 else 0)).getD v 0 ≤ 1 →
+    (∀ i (_hi : i < C.gates.length), gateOK C.n i (C.gates.getD i Gate.dflt) = true) →
+    ∃ p, prof d C v = (p, true) := by
+  intro d
+  induction d with
+  | zero =>
+    intro C v vlt h1 _ hall
+    by_cases hv : v < C.n
+    · exact ⟨_, prof_zero_input C hv⟩
+    · exfalso
+      obtain ⟨i, rfl⟩ : ∃ i, v = C.n + i := ⟨v - C.n, by omega⟩
+      have hilen : i < C.gates.length := by omega
+      have hlev := Circuit.levels_gate C (fun _ => 1) hilen (hall i hilen)
+      have hpos : (0 : ℕ) < (C.levels (fun _ => 1)).getD (C.n + i) 0 := by
+        rw [hlev]
+        show 0 < 1 + _
+        omega
+      omega
+  | succ d ih =>
+    intro C v vlt h1 hw hall
+    by_cases hv : v < C.n
+    · exact ⟨_, prof_succ_input d C hv⟩
+    · obtain ⟨i, rfl⟩ : ∃ i, v = C.n + i := ⟨v - C.n, by omega⟩
+      have hilen : i < C.gates.length := by omega
+      obtain ⟨g, hg⟩ : ∃ g, C.gates.getD i Gate.dflt = g := ⟨_, rfl⟩
+      have hok : gateOK C.n i g = true := by rw [← hg]; exact hall i hilen
+      have hgok := (gateOK_iff C.n i g).1 hok
+      have hlev := Circuit.levels_gate C (fun _ => 1) hilen (by rw [hg]; exact hok)
+      have hlevw := Circuit.levels_gate C (fun g => if g.large then 1 else 0) hilen (by rw [hg]; exact hok)
+      rw [hg] at hlev hlevw
+      -- the largest depth below the gate
+      have hmax1 : ((g.ins.map fun j => (C.levels (fun _ => 1)).getD j 0)).foldr max 0 ≤ d := by
+        rw [hlev] at h1
+        omega
+      -- every input is a node of depth at most `d` and weft at most one; if the gate is large,
+      -- the weft below every input is zero
+      have hwl : g.large = true →
+          ((g.ins.map fun j => (C.levels (fun g => if g.large then 1 else 0)).getD j 0)).foldr max 0 = 0 := by
+        intro hlg
+        rw [hlevw, hlg] at hw
+        simp only [ite_true] at hw
+        omega
+      have hin : ∀ k, k < g.ins.length →
+          g.ins.getD k 0 < C.n + C.gates.length ∧
+          (C.levels (fun _ => 1)).getD (g.ins.getD k 0) 0 ≤ d ∧
+          (C.levels (fun g => if g.large then 1 else 0)).getD (g.ins.getD k 0) 0 ≤ 1 ∧
+          (g.large = true → (C.levels (fun g => if g.large then 1 else 0)).getD (g.ins.getD k 0) 0 = 0) := by
+        intro k hk
+        have hmem : g.ins.getD k 0 ∈ g.ins := List.mem_of_getD g.ins 0 hk
+        have hwk := List.foldr_max_ge
+          (f := fun j => (C.levels (fun g => if g.large then 1 else 0)).getD j 0) hmem
+        have hdk := List.foldr_max_ge (f := fun j => (C.levels (fun _ => 1)).getD j 0) hmem
+        refine ⟨Nat.lt_trans (hgok.1 _ hmem) (Nat.add_lt_add_left hilen C.n),
+          Nat.le_trans hdk hmax1, ?_, fun hlg => ?_⟩
+        · rw [hlevw] at hw
+          have hle : (if g.large = true then 1 else 0) ≤ 1 := by cases g.large <;> simp
+          omega
+        · have := hwl hlg
+          omega
+      -- the inputs have profiles with flag true; they are pure if the weft below them is zero
+      have hxs : (List.replicate C.n false).length = C.n := List.length_replicate
+      have hin' : ∀ k, k < g.ins.length → ∃ p, prof d C (g.ins.getD k 0) = (p, true) ∧
+          ((C.levels (fun g => if g.large then 1 else 0)).getD (g.ins.getD k 0) 0 = 0 → p.pure = true) := by
+        intro k hk
+        obtain ⟨h0, h1', h2', h3'⟩ := hin k hk
+        obtain ⟨p₀, hp₀⟩ := ih C (g.ins.getD k 0) h0 h1' h2' hall
+        refine ⟨p₀, hp₀, fun hzero => ?_⟩
+        obtain ⟨_, _, _, _, h4, _, _⟩ := prof_ok d C (g.ins.getD k 0) p₀ (List.replicate C.n false) hxs hp₀
+        cases hp : p₀.pure with
+        | true => rfl
+        | false =>
+          have := h4 hp
+          rw [hzero] at this
+          simp at this
+      have hflags : (g.ins.map fun j => (prof d C j).2).all id = true := by
+        rw [List.all_iff_getD]
+        intro k hk
+        have hk' : k < g.ins.length := by rw [List.length_map] at hk; exact hk
+        obtain ⟨p₀, hp₀, _⟩ := hin' k hk'
+        rw [List.getD_map_of_lt _ _ 0 false hk', hp₀]
+        rfl
+      -- the flag of the gate
+      have hgate : (profGate g (g.ins.map fun j => (prof d C j).1)).2 = true := by
+        rcases g with ⟨k, ins⟩
+        rw [profGate_kind]
+        -- if the gate is large, the weft below every input is zero, so every input profile is pure
+        have hpure : 2 < ins.length → k ≠ GateKind.not →
+            (ins.map fun j => (prof d C j).1).all Prof.pure = true := by
+          intro hl hkn
+          rw [List.all_iff_getD]
+          intro j hj
+          have hj' : j < ins.length := by rw [List.length_map] at hj; exact hj
+          obtain ⟨p₀, hp₀, hpp⟩ := hin' j hj'
+          have hz : (C.levels (fun g => if g.large then 1 else 0)).getD (ins.getD j 0) 0 = 0 :=
+            (hin j hj').2.2.2 (by
+              simp only [Gate.large, Bool.and_eq_true, bne_iff_ne, decide_eq_true_eq]
+              exact ⟨hkn, hl⟩)
+          rw [List.getD_map_of_lt _ _ 0 Prof.dflt hj', hp₀]
+          exact hpp hz
+        cases k with
+        | not =>
+          cases ins with
+          | nil => exact absurd (hgok.2.2 rfl) (by simp)
+          | cons a rest =>
+            cases rest with
+            | nil => simp only [List.map_cons, List.map_nil, profGate_not_eq]
+            | cons b rest2 => exact absurd (hgok.2.2 rfl) (by simp)
+        | and =>
+          cases ins with
+          | nil => exact absurd hgok.2.1 (by simp)
+          | cons a rest =>
+            cases rest with
+            | nil => simp only [List.map_cons, List.map_nil, profGate_and1_eq]
+            | cons b rest2 =>
+              cases rest2 with
+              | nil => simp only [List.map_cons, List.map_nil, profGate_two_and]
+              | cons c rest3 =>
+                have hl3 : 2 < (a :: b :: c :: rest3).length := by simp
+                rw [profGate_big_and_pure _ (by rw [List.length_map]; exact hl3)
+                  (hpure hl3 (by simp))]
+        | or =>
+          cases ins with
+          | nil => exact absurd hgok.2.1 (by simp)
+          | cons a rest =>
+            cases rest with
+            | nil => simp only [List.map_cons, List.map_nil, profGate_or1_eq]
+            | cons b rest2 =>
+              cases rest2 with
+              | nil => simp only [List.map_cons, List.map_nil, profGate_two_or]
+              | cons c rest3 =>
+                have hl3 : 2 < (a :: b :: c :: rest3).length := by simp
+                rw [profGate_big_or_pure _ (by rw [List.length_map]; exact hl3)
+                  (hpure hl3 (by simp))]
+      refine ⟨(profGate g (g.ins.map fun j => (prof d C j).1)).1, ?_⟩
+      rw [prof_succ_gate d C hv, Nat.add_sub_cancel_left, hg]
+      split
+      · rw [Prod.mk.injEq]
+        refine ⟨rfl, ?_⟩
+        rw [Bool.and_eq_true]
+        exact ⟨hflags, hgate⟩
+      · next hbad => exact absurd hok hbad
 
 end Param
 
