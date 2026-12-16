@@ -2,7 +2,7 @@
 
 [Paper](../../preprints/dyadic-rank/paper.pdf) · [Lean entry point](../MathProofs/DyadicRank.lean) · [Audit](../DyadicRankAudit.lean) · [Verification and open claims](../../VERIFY-182.md)
 
-**Partial verification of PR #182.** The formalization includes rank discovery by pivoting, a hierarchical matrix application, a division-free profile algorithm, signed modular reconstruction and bit-column arithmetic. The fast bit times from raw lists remain open. In particular the reference compiler enumerates assignments and the rational pivot scan has no sparse time guarantee.
+**Partial verification of PR #182.** The formalization constructs bases from sparse supports, multiplies stored hierarchies, and recovers signed parallel-path totals by modular evaluation and CRT. It also proves a separate enumerative profile algorithm and bit-column identities. The fast bit times from raw lists remain open. In particular the reference compiler enumerates assignments and the rational pivot scan has no sparse time guarantee.
 
 ## Reading the statements
 
@@ -38,6 +38,30 @@ Import `MathProofs.DyadicRank`. All results except the four-cycle block lemmas a
 | [Orbits](../MathProofs/DyadicRank/Orbits.lean) | bicliqueCount_eq, Necklace.normalization, Necklace.count_eq | Divide the unit biclique numerator by 2·p! for copies with a distinguished two-vertex shore. Each valid injective cyclic ordering of k≥3 roles on a symmetric host has 2k distinct presentations. The raw unit total divided by 2k counts rotation and reversal orbits. |
 | [Networks](../MathProofs/DyadicRank/Networks.lean) | Net.kernel_eq, Net.scalar_eq, Net.requests_width | Evaluate any two-terminal series-parallel expression by weighted series multiplication and pointwise products. For each requested kernel, sibling rank is bounded by C(1+Hr)ᵏ, with C fixed by the expression. The exponent starts at one, takes the maximum in series and adds in parallel. At a parallel root the scalar contraction needs only the larger child exponent. |
 | [Binary](../MathProofs/DyadicRank/Binary.lean) | Binary.tags, Binary.occupied, Binary.walsh_eq, Binary.work_eq, Binary.eval_hist | Binary rank d gives at most 2ᵈ distinct rows and at most 2ᵈ distinct columns and dot-product tags by a basis. The Walsh recursion gives the integer histogram identity with d·2ᵈ additions and subtractions for shared subarrays. |
+
+## From repeated neighbor entries to signed totals
+
+| File | Checked result | Interpretation |
+|---|---|---|
+| [RowScan](../MathProofs/DyadicRank/RowScan.lean) | Pivot.selected, Pivot.witness | Scan a rectangular matrix over a field. Retain original row identifiers spanning the rows with cardinality equal to rank. A second scan supplies a nonsingular minor of that size. |
+| [ModularRank](../MathProofs/DyadicRank/ModularRank.lean) | Pivot.reduction_le, Pivot.detects, Pivot.modularRows_spec | Reduction of integer entries cannot raise rank. Some tested prime preserves a maximal minor. A largest selection over the tested primes is a rational row basis. |
+| [Sparse](../MathProofs/DyadicRank/Sparse.lean) | Sparse.gram_eq, Sparse.keep_spec, Sparse.merge | Compute Gram entries by support overlap. Selecting Gram rows preserves the span of the original binary rows, including at a merge. |
+| [MergeTree](../MathProofs/DyadicRank/MergeTree.lean) | Sparse.tree_basis, Sparse.plan_bound | A balanced plan records the candidate IDs of every merge. Bound the total support probes and assigned modular elimination prices for this plan. |
+| [Projection](../MathProofs/DyadicRank/Projection.lean) | Sparse.numerator_bound, Sparse.table_eq, Sparse.factor | Reconstruct a cross Gram times an adjugate by signed CRT. Its product with the original basis rows is the entire input matrix scaled by the nonzero Gram determinant. |
+| [ProjectionCost](../MathProofs/DyadicRank/ProjectionCost.lean) | Sparse.factorPrice_le | Combine the row plan with overlap probes and padded products for projection. The adjugate itself has no assigned price here. |
+| [Hierarchy](../MathProofs/DyadicRank/Hierarchy.lean) | Hier.mv_ok, Hier.flip_ok, Hier.update_ok | Apply, transpose and update two directed lists of factors per split over a commutative ring. Propagate additions through descendants and add into the leaf accumulator. |
+| [Product](../MathProofs/DyadicRank/Product.lean) | Hier.product_ok | Use child applications for the two cross products and low-rank corrections for both diagonal blocks. |
+| [ProductCost](../MathProofs/DyadicRank/ProductCost.lean) | Hier.product_mixed, Hier.build_product | Widths a and b at depth H yield width at most a+Hb. For a,b≤r the scalar operation estimate is n times 2+H(2r(2+H(4r+1))+4r²+2r), sharing projections. |
+| [FromLists](../MathProofs/DyadicRank/FromLists.lean) | Sparse.asStrip_ok, Sparse.over_fits, Sparse.raw_product | Construct the two directions directly from neighbor lists. The same numerators and basis rows work in fields in which the denominator survives. |
+| [Routing](../MathProofs/DyadicRank/Routing.lean) | Sparse.arcs_split, Sparse.totalPrice | Charge the actual restricted supports over the entire tree. Their total size is bounded by raw list length even with duplicates. Forming the supports has a separate cost. |
+| [Weighted](../MathProofs/DyadicRank/Weighted.lean) | Hier.stored_kernel, Hier.raw_path | Transpose the path and multiply on the right by a row-scaled transposed adjacency. Width is at most r+kHr after k internal roles. |
+| [Moments](../MathProofs/DyadicRank/Moments.lean) | Hier.dimensions, Hier.rectangle_eq | Use the stored columns directly, allowing linear dependence. A j-path group has at most Rʲ coordinates at width R. Small rectangles use direct reconstruction. |
+| [StoredCount](../MathProofs/DyadicRank/StoredCount.lean) | Hier.raw_parallel, Hier.raw_biclique | Starting with raw lists, get the literal signed parallel-path and injective biclique sums over the rationals by traversing stored factors. |
+| [MomentCost](../MathProofs/DyadicRank/MomentCost.lean) | Hier.rectCost_le | Bound feature and dot operations, combining entries, and the padded square charges for all three size cases. |
+| [Traversal](../MathProofs/DyadicRank/Traversal.lean) | Hier.traversal_le, Hier.work_le | Add both orientations and the dense leaves to the prices of sparse preprocessing and weighted paths over a field. |
+| [Denominators](../MathProofs/DyadicRank/Denominators.lean) | Sparse.common_bits, Sparse.build_mod | The product D of all final absolute Gram determinants is positive with ceiling logarithm bounded by 2nH². Every prime avoiding D works throughout the hierarchy. |
+| [IntegerCount](../MathProofs/DyadicRank/IntegerCount.lean) | Hier.total_parallel, Hier.total_bound, Hier.fieldRun_eq, Hier.exactRun_eq | If h roles have integer weights bounded by M, reconstruct the signed parallel-path sum from prime-field traversals at radius (nM)ʰ. |
+| [Budget](../MathProofs/DyadicRank/Budget.lean) | Hier.chosen_le, Hier.signed_schedule | Joint exactness and total price for p≥2 over the selected moduli. The price uses a square-product and modular rank charge of dʷ at dimension d. See the verification record for the omissions in this model. |
 
 The audit instantiates the three-path and unweighted labeled biclique statements on neighbor sets. It checks a pivot example, the negative signed CRT endpoint and modular gates. It also traverses every declaration in each family module and rejects any axiom outside the three standard dependencies.
 
