@@ -1,0 +1,2 @@
+[731, 734, 737, 740, 744] | order 7370 | girth 4→8 | switches {4: 270, 5: 298, 6: 465, 7: 73} | 3686 singleton splits
+[1103, 1107, 1108, 1111, 1115] | order 11086 | girth 4→9 | switches {4: 330, 5: 467, 6: 624, 7: 248, 8: 265} | 5544 singleton splits

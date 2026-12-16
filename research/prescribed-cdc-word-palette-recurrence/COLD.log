@@ -1,0 +1,14 @@
+ClearLowest.lean: OK
+WordMoveRead.lean: OK
+WordTableByteLoop.lean: OK
+WordTableLoop.lean: OK
+WordTableSpec.lean: OK
+README.md: OK
+replay.sh: OK
+'TripodTerminal.clearLowest_actual' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TripodTerminal.clearLowest_bit_split' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TripodTerminal.clearLowest_word_index' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TripodTerminal.imageOf_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TripodTerminal.width_range_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TripodTerminal.triple_range_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TripodTerminal.combine_byte_halves' depends on axioms: [propext, Quot.sound]

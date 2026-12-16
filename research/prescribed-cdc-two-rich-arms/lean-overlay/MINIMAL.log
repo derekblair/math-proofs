@@ -1,0 +1,7 @@
+'TwoHeavy.minimalLeaves' does not depend on any axioms
+'TwoHeavy.minimalClosure' depends on axioms: [propext]
+'TwoHeavy.minimalTerminal' depends on axioms: [propext]
+'TwoHeavy.exceptional' depends on axioms: [propext]
+'TwoHeavy.deficientTwo' depends on axioms: [propext]
+'TwoHeavy.deficientOne' depends on axioms: [propext]
+'TwoHeavy.known_counts' depends on axioms: [propext]

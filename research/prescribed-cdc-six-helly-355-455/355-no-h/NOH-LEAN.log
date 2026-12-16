@@ -1,0 +1,4 @@
+'ThreeLabelVV.exceptions_exact' depends on axioms: [propext]
+'ThreeLabelVV.row_pivot_at_least_seven' depends on axioms: [propext]
+'ThreeTerminalSkeleton.two_to_three_sizes' depends on axioms: [propext]
+'ThreeTerminalSkeleton.fixed_bit_exceptions' depends on axioms: [propext]

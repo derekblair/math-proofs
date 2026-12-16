@@ -1,0 +1,477 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage{hyperref}
+\hypersetup{hidelinks,pdftitle={Five prescribed circuits with a spanning-tree complement}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newcommand{\F}{\mathbf F_2}
+\newcommand{\K}{\F^2}
+\newcommand{\code}[1]{{\small\ttfamily\detokenize{#1}}}
+\setlength{\emergencystretch}{2em}
+\setlength{\parindent}{1.1em}
+\linespread{1.04}
+\raggedbottom
+\begin{document}
+\begin{center}
+{\LARGE\bfseries Five prescribed circuits with a\\[3pt] spanning-tree complement\par}
+\medskip
+{\small Computational proof checked in Lean \quad 16 December 2026}
+\end{center}
+
+\begin{abstract}
+An edge of a trivalent tree exposes two sets of attainable boundary values.
+For five marks each set lies in a grid of 256 points. We give a finite
+criterion for these sets to intersect under a cut hypothesis, and use
+it to construct a prescribed double cover. A separate program checks
+53,305 representatives. The Lean proof covers arbitrary tree depths.
+Its kernel checks terminal contact, all leaf products and, from a
+certificate of 5,230 chunks, closure of all other thin products.
+The theorem therefore holds in Lean with no further hypothesis.
+\end{abstract}
+
+\section{The prescribed layer}
+A layer is an even subgraph. A five-cycle double cover is a list of five
+layers in which every edge occurs exactly twice. The prescribed layer can
+have several connected components. We consider the five-circuit case of
+the question in \cite[Problem 5.1]{hoz}.
+
+\begin{theorem}\label{main}
+Let $G$ be a finite cyclically four-edge-connected cubic simple graph.
+Let $S$ be the union of five vertex-disjoint circuits, and suppose
+$T=G-E(S)$ is a spanning tree. Then $G/E(S)$ admits a nowhere-zero
+$\K$-flow. Furthermore $G$ has a five-cycle double cover with $S$ as
+one layer.
+\end{theorem}
+
+Contraction identifies vertices of each circuit and retains the identity
+of every tree edge. A flow assigns a nonzero value to each surviving
+edge, with zero sum at each vertex of the contraction. Orientation is
+immaterial in characteristic two. The leaves of $T$ are precisely the
+vertices of $S$, since their two circuit edges were removed. Every
+other vertex has degree three in $T$. Mark the leaves by their circuit
+indices $0,\ldots,4$. The flow equations at contracted vertices require
+the sum of leaf values at each mark to vanish.
+
+\paragraph{From a flow to the five layers.}
+Extend the tree values over each circuit by successive partial sums
+of its incident tree values. The zero sum at its mark closes the
+recursion. The two bit coordinates $a,b$ of the extension are even,
+and their common zeros occur only on $S$. Write $c$ for the indicator
+of $S$. For each common zero take its fundamental circuit with respect
+to $T$. Let $s$ be the sum of those circuits modulo two and put $j=c+s$.
+The five even indicators are
+\[
+                 a+j,\quad b+j,\quad a+b+j,\quad s,\quad c .
+\]
+Off $S$, the first three give weight two if $s=0$ and one if $s=1$.
+On $S$, $s$ indicates exactly the common zeros. There the first three
+give weight zero on those zeros and one elsewhere. The weight is always
+two, proving the lifting step of \cite[Theorem 3.1]{hoz} directly.
+
+\newpage
+\section{Two computations on the same tree}
+Split a tree edge by a virtual vertex. Each half has a stem incident to
+that vertex and is either a leaf or a fork of two such halves. We keep
+two pieces of information about a half. The first gives the possible
+fluxes. The second bounds the cut costs that constrain its partner.
+
+\subsection*{The grid of fluxes}
+Write $A=(0,1)$, $B=(1,0)$ and $C=(1,1)$. Normalize the stem to $A$.
+An invertible linear change of palette can send any nonzero value to
+$A$. At an internal vertex the three incident values must be $A,B,C$
+in some order. Thus every half has a coloring. The five mark sums of
+leaf values add to $A$, by cancellation of all internal incidences.
+The first four sums determine the last one. Write their two coordinates
+as $u,v\in\F^4$ and put
+\[
+          P=\F^4\times\F^4,\qquad |P|=256 .
+\]
+The profile $X\subseteq P$ is the set of all attainable pairs.
+A leaf contributes $A$ at its own mark and zero at the others.
+The two profiles at a split intersect exactly when a normalized flow
+exists. Indeed equality of the four free sums forces equality of the
+fifth, and equal values cancel across the split.
+
+For child points $(u,v),(p,q)$ define
+\[
+    z=(v+p+q,u+q),\qquad \tau(r,t)=(r,t+r).
+\]
+The fork $X*Y$ consists of $z$ and $\tau z$ for all pairs of child
+points. To see this, send the first stem to $B$ by swapping coordinates
+and the second to $C$ by sending $(p,q)$ to $(p+q,q)$. Add at each
+mark. Applying $\tau$ exchanges $B,C$ and fixes $A$, giving the other
+orientation. Inverting these maps recovers all colorings. In particular,
+\[
+            |X*Y|\le 2|X||Y|.
+\]
+Each summand map in $z$ is bijective. When $|X|+|Y|>256$, the images
+meet after any translation of one of them, so $X*Y=P$. In this case
+$X$ and $Y$ also meet directly.
+
+\subsection*{Cuts forced by the five marks}
+For a subset $m$ of marks force the corresponding leaves to side one
+and the rest to side zero. Let $d(m)$ be the minimum number of crossing
+edges of a half, stem included, with virtual vertex on side zero, clipped
+at four. Side one costs $d(\bar m)$ by complementation. A leaf with
+mark $i$ costs $[i\in m]$. Choosing the side of a fork gives
+\[
+   (d\star e)(m)=\min\{4,\ d(m)+e(m),\
+                           1+d(\bar m)+e(\bar m)\}.
+\]
+This increasing recurrence allows upper bounds in place of exact costs.
+Call a split robust when $d(m)+e(m)\ge4$ for every nonempty proper $m$.
+Both choices of virtual side occur among complementary masks. Subdividing
+the split edge preserves minimum cut size. In $G$ no circuit edge crosses
+these cuts, and each shore contains a circuit. Cyclic connectivity
+therefore gives robustness at every split.
+
+\newpage
+\section{What the register must establish}
+Call a profile \emph{rich} if it contains a full row or column of the
+grid. Call all other profiles \emph{thin}. A rich fork with two thin
+children is a \emph{birth}. A register entry is a pair $(X,d)$ consisting
+of a profile and 32 cut bounds. Include all simultaneous permutations
+of the five marks, restoring the fifth flux before permuting and then
+forgetting it again. A bound transforms by pulling back the mask.
+The action respects forks and preserves richness, since the two bit
+coordinates transform separately by bijections.
+
+Say that $(X,d)$ is represented if an entry has the same $X$ and
+bounds at least $d$ at all masks. Require the following conditions.
+\begin{enumerate}
+\item Each marked leaf is represented.
+\item For entries $(X,d),(Y,e)$ with both profiles thin, either
+$X*Y=P$ or $(X*Y,d\star e)$ is represented.
+\item If $X\cap Y=\varnothing$ and $d(m)+e(m)\ge4$ at every nontrivial
+mask, one profile is thin of size at most eight and the other is
+rich of size at least 248.
+\end{enumerate}
+
+The numerical gap in condition 3 can be recognized before testing a
+pair. A rich profile contains at least 16 points. A thin one misses a
+point in each column and has at most $256-16=240$ points. Thus sizes
+at most 8 and at least 248 already force the two required types. Such
+a pair also has a rich operand, making condition 2 automatic.
+
+\begin{lemma}\label{reduction}
+These conditions imply Theorem~\ref{main} for trees of any size.
+\end{lemma}
+\begin{proof}
+Suppose a robust tree has no flow. Changing the split preserves this
+obstruction. No directed half is full, since its partner is nonempty.
+Richness passes to a fork with either child rich. Indeed a whole row
+or column, paired with a fixed opposite point, gives a whole column
+or row when that child is placed first. Two rich children give all
+of $P$. For two rows or two columns this follows by varying the two
+free coordinates in $z$. With one row and one column, place the row
+first and vary $u,q$ independently. The fork is symmetric because
+the two children can exchange places in a coloring.
+
+Every thin half has only thin descendants. Induction using the first
+two conditions and monotonicity of the cut recurrence represents all
+thin halves and all births. If both sides were thin, the third condition
+would fail. Descend from a rich half through rich children to a birth.
+Its opposite cannot have a rich child, since rotating the split at that
+child's parent would combine two rich halves into a full profile.
+The opposite is therefore thin or a birth. Two births would violate
+the third condition, leaving three thin arms $X,Y,Z$ at one vertex.
+
+Each pair of arms forms a thin half or a birth. Apply the third
+condition at each of the three incident edges. Each single arm has
+size at most eight and each fork has size at least 248. But
+$|X*Y|\le 2\cdot8^2=128$. This contradiction supplies the flow,
+and the construction in Section~1 gives the cover.
+\end{proof}
+
+\newpage
+\section{The finite calculation and its status}
+Only the left entry needs a fixed labelling. Apply the inverse of its
+permutation to both entries, test the relative order on the right,
+and transport the result back. Permutations preserving a profile also
+preserve its recorded bounds, as checked in the replay. Duplicate
+images can therefore be counted once. The calculation retains all
+profiles encountered in thin joins, except the full grid. In particular
+it needs no separate result for four marks.
+
+\paragraph{Construction.}
+Start with the leaf marked 4. Process thin operands in increasing order
+of the larger cardinality. Each nonempty factor embeds in the product
+by fixing a point of the other. A new product thus has at least the
+current cardinality. Store one entry per orbit, transporting its cut vector to
+the stored labelling, and take coordinatewise maxima over contributions
+and stabilizers. Repeat dependencies within one cardinality until no
+bound increases. Rich products need no further expansion. This search
+provides candidate data. The verification below uses only those data.
+
+\paragraph{Replay.}
+A separate C++20 reader expands all label orders and checks the seed,
+the transported bounds and all three conditions. It uses the size
+shortcut of Section~2, and tests both operand orders. For a non-full
+thin join it looks up the exact set and compares every cut bound.
+For disjoint profiles it inspects the 30 nontrivial masks. The counts
+refer to a representative on the left and a distinct labelled image
+on the right.
+\begin{center}
+\begin{tabular}{@{}lr@{}}
+\toprule
+Stored representatives (thin among them) & 53,305 (4,039)\\
+Distinct labelled images & 5,391,401\\
+Ordered pairs before the size shortcut & 287,388,630,305\\
+Ordered pairs inspected & 24,277,470,756\\
+Thin pairs inspected & 1,349,502,915\\
+Non-full joins requiring a bound comparison & 166,016,410\\
+Disjoint pairs & 996,120,245\\
+Disjoint pairs passing the cut filter & 27\\
+Failures of the size gap among those 27 & 0\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{Formal boundary.}
+Lean proves Lemma~\ref{reduction}, the symmetry and size reductions,
+and all relative orders of a pair of leaves using the first two entries.
+The file \code{rows.txt} supplies numeric data. Appendix~A reduces the
+pair checks. Appendix~B proves terminal contact for the entire register.
+Appendix~C proves closure of all leaf products. Appendix~D proves the
+remaining check, \code{Register.tailClosed = true} in
+\code{MarkedTreeCut.FivePalette}, for all thin non-seed products. The
+theorem \code{PrescribedCDC.main} states Theorem~\ref{main} in Lean.
+The external replay is independent evidence and is not used.
+
+\begin{thebibliography}{1}
+\bibitem{hoz} A. Hoffmann-Ostenhof, C.-Q. Zhang and Z. Zhang.
+\emph{Cycle double covers and non-separating cycles}.
+European Journal of Combinatorics (2019).
+\href{https://doi.org/10.1016/j.ejc.2019.06.006}{doi:10.1016/j.ejc.2019.06.006}.
+\end{thebibliography}
+\newpage
+\appendix
+\section{Reducing the remaining Lean checks}
+There are $120$ relative orders for each pair of representatives.
+We can rule out many pairs at once before considering a single order.
+The new implication in Lean has the original finite equality as its
+conclusion. The data, and the definition of that equality, stay fixed.
+
+\paragraph{Symmetry and leaf tests.}
+A natural number holds up to 256 entries, each 352 bits wide. For each
+point the corresponding bit of all entries can be extracted together
+by shifting and masking. The kernel checks that every point column
+agrees with its $\tau$-partner in every block. This permits the two
+operands to be exchanged, by applying $\tau$ to both inputs and
+reversing the fork orientation.
+
+A leaf of mark $i$ contributes $[i\in m]$ to mask $m$. Number masks by
+$\sum_{j\in m}2^j$. For each mark we check the columns for masks
+$1,2,3,4,7,8$. If all six cut inequalities hold and the leaf point is
+missing, every point outside the six positions $0,1,3,8,32,34$ is
+present. Here the index of $(u,v)$ is $16u+v$, reading the free bits
+in increasing order from the low bit. This suffices for the size gap.
+The kernel checks these implications on the actual register. A leaf
+join only needs the five possible positions of the leaf mark.
+
+\paragraph{Contact.}
+Partition the grid according to the multiplicities of the four colours
+on all five marks. A permutation preserves each class. If the two
+profiles occupy more positions in a class, in sum, than it contains,
+every labelling gives contact. Similarly, among masks of a fixed size
+$d$ with $1\le d\le4$, count those costing at most $k$ on the left and
+at most $3-k$ on the right. If the two counts total more than
+$\binom5d$, a common mask violates the cut threshold in every order.
+Finally a horizontal row meets every rich partner, using its
+$\tau$-diagonal when the partner supplies a second horizontal row.
+
+\paragraph{Fullness.}
+For $f$ equal to either the first or second coordinate, let
+$H_f(X,k)$ count the coordinate values with more than $k$ preimages in
+$X$. These counts are invariant under relabelling. If
+\[
+      H_f(X,k)+H_g(Y,15-k)>16,\qquad 0\le k\le15,
+\]
+for coordinate choices $(1,2),(2,1)$ or $(2,2)$, the fork is full.
+In the first case, to prescribe the second output coordinate, pair
+input lines whose indices add to it. The inequality gives two lines of
+combined size at least 17. Their remaining coordinates can realize
+any required sum by a second application of pigeonhole. Exchange the
+inputs for the second case. For the last case, apply $\tau$ to the
+second input so that the first output coordinate becomes $v+q$.
+
+\paragraph{Intermediate count.}
+After these reductions an external count gives 838,927,590 relative
+orders, including 20,190 leaf joins. Appendix~B settles all the contact
+tests, including those that still occur in this count.
+
+\newpage
+\section{A certificate for every terminal comparison}
+
+We prove condition~3 of Section~3 for all pairs of labelled entries.
+The leaf cases were proved separately. For the other cases, fix the
+labelling on the left by simultaneous transport. Write $X,Y$ for the
+two point sets and $d,e$ for their cost bounds.
+
+\paragraph{The separation principle.}
+Consider a formula made of conjunctions and disjunctions with the
+following possible leaves. Interpret each leaf in two ways.
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+Leaf & Left assertion & Right assertion\\
+\midrule
+Point $p$ & $p\in X$ & $p\in Y$\\
+Proper nonempty $m$, $0\le k\le3$ & $d(m)\le k$ & $e(m)\le 3-k$\\
+Small & $|X|\le8$ & $|Y|\ge248$\\
+Large & $|X|\ge248$ & $|Y|\le8$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Use the displayed connectives on the left, but exchange conjunction
+and disjunction on the right. If both interpretations hold, some leaf
+holds on both sides. Indeed, at a conjunction both children hold on
+the left, so descend to a child true on the right. At a disjunction
+choose a child true on the left. This proves the claim by induction.
+The common leaf gives an intersection, a violated cut inequality or the
+size gap. Each outcome suffices.
+
+\paragraph{The finite certificate.}
+The expression in \code{contact.txt} has 24,410 leaf occurrences and
+24,409 binary operations. Its construction can be heuristic. To verify
+it, evaluate the left interpretation on all 53,304 non-seed entries
+and the right interpretation on those entries in each of the 120
+relative orders. For the two size assertions it suffices to turn on
+a subset of the true bits, since every connective is monotone. We use
+three small and five large entries. Their sizes are checked in Lean.
+
+\paragraph{Packing and verification.}
+Use one bit position for each field of the 209 blocks from Appendix~A.
+There are 53,504 positions, of which 200 are padding in the initial
+block. To read a column, shift to the chosen bit and gather bits at
+positions $352j$ into positions $j$. Eight stages combine neighbouring
+groups of sizes $1,2,\ldots,128$ by doubling. Lean checks the source
+position for each output bit, checks all 352 columns against the
+register, and verifies that every non-seed entry has a live position.
+Bitwise intersection and union now evaluate both interpretations.
+The kernel checks that each result contains every live position.
+This proves \code{Register.terminal} without a closure hypothesis.
+
+\paragraph{How the expression was found.}
+For left and right lists $L,R$, sample the lists to choose an atom $x$
+with many simultaneous hits. Split each entire list by the respective
+truth value of $x$. The subproblem $L_1,R_1$ is already solved. For
+instance, if $F$ separates $L_1,R_0$ and $G$ separates $L_0,R$, then
+$(x\land F)\lor G$ separates $L,R$. The construction also uses the
+dual recursion with the two roles exchanged. Only the resulting
+expression is needed in the proof.
+
+\newpage
+\section{Checking the products with a leaf}
+
+Fix the mark $i$ of the leaf. Let $a$ be the vector of its four free
+bits, so its grid point is $(0,a)$. The first fork orientation sends
+a point $(p,q)$ of the partner to
+\[
+       T_i(p,q)=(a+p+q,q),\qquad
+       T_i^{-1}(r,t)=(a+r+t,t).
+\]
+The second orientation is $\tau T_i$. Since $\tau$ is an involution,
+the product contains a point $z$ exactly when the partner contains
+$T_i^{-1}(z)$ or $T_i^{-1}(\tau z)$. Thus an equality test on two point
+sets needs just two probes per output point, even for a large partner.
+
+\paragraph{Witnesses.}
+The file \code{leaf.txt} groups comparisons by mark $i$ and permutation
+$\pi$. A comparison names a partner and a proposed representative,
+both by position in the register. A separate check of the high marker
+of each block ensures that every live position denotes an actual entry.
+To check equality with the relabelled representative, compare the two
+input probes at $z$ with the proposed entry at $\pi^{-1}z$, for every
+point $z$. The checker packs several comparisons into one number and
+checks the equality bit by bit across all positions simultaneously.
+
+\paragraph{Bounds.}
+Let $b$ be the partner's bound and let $c$ denote the proposed bound
+after relabelling. Fix a mask $m$ and put $\delta=[i\in m]$. For each
+$h=1,2,3,4$, the checker verifies
+\[
+  \delta+b(m)\ge h\quad\hbox{and}\quad
+  2-\delta+b(\bar m)\ge h
+  \quad\Longrightarrow\quad c(m)\ge h .
+\]
+These four implications give precisely the required domination, since
+the product cost is clipped at four. The checker uses all 32 masks.
+
+\paragraph{Coverage.}
+For each of the five marks, form the union of the positions named as
+partners. Every live position outside this union must contain a complete
+row or column, which makes it rich. Thus every thin partner is checked.
+There are 20,190 comparisons in 644 batches. The kernel proves the
+corresponding assertion \code{Register.Packed.leaf_joins}. Together
+with the original leaf pair this settles every product involving a leaf.
+
+\paragraph{The other thin products.}
+Closure is also needed for products of two thin non-seed entries.
+The external count after the size, symmetry and line-width reductions
+gives 715,692,000 relative orders. A full product suffices. Otherwise
+a relabelled entry must have exactly the product's points and bounds
+at least as large on all 32 masks. Appendix~D checks all of them.
+
+\newpage
+\section{Checking the thin products}
+
+Sort the $N=4{,}038$ thin non-seed entries by size, breaking ties by
+position, and number them from zero. By the exchange of operands in
+Appendix~A it suffices to take $t\le u$. Condition~2 is needed only
+when $|X_t|+|X_u|\le256$. As sizes increase, the partners of $t$ form
+an interval $t\le u<h_t$. The kernel checks the order of the sizes,
+that $h_t=N$ or $|X_t|+|X_{h_t}|>256$, and that the chunks named for
+$t$ cover the interval.
+
+\paragraph{Products by translation.}
+In the index of Appendix~A the fork is linear. A pair of child points
+with indices $i,j$ gives the index $K(i)\oplus R(j)$, where
+\[
+  K(16a+b)=16b+a,\qquad R(16a+b)=16(a\oplus b)+b ,
+\]
+and $\tau$ acts as $\mu(i)=i\oplus\lfloor i/16\rfloor$. Both $R$ and $\mu$
+are involutions. So $z\in X*Y$ exactly when some $i\in X$ has
+$R(z\oplus K(i))\in Y$ or $R(\mu(z)\oplus K(i))\in Y$.
+
+The right entries come in blocks of 64. For each index $y$ the kernel
+keeps one number of $64\cdot120=7{,}680$ bits, recording whether $R(y)$
+lies in each entry of the block under each of the 120 relabellings.
+Taking the union of these numbers at $z\oplus K(i)$ over $i\in X$ gives
+the first orientation of 7,680 products at once. A union with the
+entry at $\mu(z)$ adds the second. The bounds are joined by the same
+bitwise method, with three bit planes for each mask.
+
+\paragraph{Cheap and exact chunks.}
+A chunk names one left entry and a range of right entries. A cheap
+chunk uses only some translations $i\in X$. A part of the product is
+contained in the product, so if the part is already full the product
+is full. An exact chunk uses all of $X$ and so computes every product
+exactly. Each product that is not full must then be matched by a run,
+which names a relabelling and a list of register positions. The fields
+of those positions are moved together by the relabelling. For each
+matched product the points must agree bit for bit, and the joined
+bound must be at most the moved bound on all 32 masks.
+
+\paragraph{Data and soundness.}
+The grids come from 352 transposed columns, with one bit for each
+thin entry, packed as in Appendix~B. The kernel checks every column
+against the register and every grid entry against the moved columns. A table gives the
+action of each relabelling on the two nibbles and on the masks. Lean
+proves that its 120 entries are distinct permutations of the marks,
+so all relabellings occur. Lean then derives condition~2 for every
+pair of thin non-seed entries from the passing chunks.
+
+\paragraph{The certificate.}
+The file \code{tail.txt} lists the order of the thin entries and the
+chunks of each left entry. There are 5,230 chunks, of which
+1,637 are exact, with 62,072 runs naming 621,626 witnesses.
+A separate C++20 program found them and sized each chunk for the
+memory of one kernel check. The kernel decides them in 1,931
+declarations, spread over 43 modules. This proves
+\code{Register.tailClosed = true}, and with it Theorem~\ref{main}.
+
+\end{document}

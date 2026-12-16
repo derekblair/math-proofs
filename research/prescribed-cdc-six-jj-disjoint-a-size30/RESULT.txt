@@ -1,0 +1,1 @@
+cardinality 30, reps 168, empty 0, exact ACD 652432727, full 652168069, >240 261645, tau/card 2329, support 684, physical controls 814336
