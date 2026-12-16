@@ -36,6 +36,22 @@ import Lean
 #print axioms MarkedTreeCut.FivePalette.Register.accepted_of_residual
 #print axioms PrescribedCDC.of_residual
 
+#print axioms MarkedTreeCut.FivePalette.Register.Packed.placement
+#print axioms MarkedTreeCut.FivePalette.Register.Packed.cols_valid
+#print axioms MarkedTreeCut.FivePalette.Register.Packed.check_left
+#print axioms MarkedTreeCut.FivePalette.Register.Packed.check_right
+#print axioms MarkedTreeCut.FivePalette.Register.Packed.field_of_mem
+#print axioms MarkedTreeCut.FivePalette.Register.Packed.tiny_profiles
+#print axioms MarkedTreeCut.FivePalette.Register.Packed.huge_profiles
+#print axioms MarkedTreeCut.FivePalette.Register.Packed.atom_pass
+#print axioms MarkedTreeCut.FivePalette.Register.Packed.interp_pass
+#print axioms MarkedTreeCut.FivePalette.Register.Packed.tail_contact
+#print axioms MarkedTreeCut.FivePalette.Register.contact_relative
+#print axioms MarkedTreeCut.FivePalette.Register.terminal
+#print axioms MarkedTreeCut.FivePalette.Register.residual_of_closure
+#print axioms MarkedTreeCut.FivePalette.Register.accepted_of_closure
+#print axioms PrescribedCDC.of_closure
+
 open Lean
 
 run_cmd do
@@ -61,6 +77,6 @@ run_cmd do
       IO.println s!"{name} declarations={data.constNames.size} theorems={count}"
       total := total + data.constNames.size
       thms := thms + count
-  unless modules == 46 && thms > 0 do throwError "Wrong module scope"
+  unless modules == 54 && thms > 0 do throwError "Wrong module scope"
   IO.println s!"MODULES={modules} DECLARATIONS={total} THEOREMS={thms}"
   IO.println s!"AXIOMS={used.length} {used} NONSTANDARD=0"

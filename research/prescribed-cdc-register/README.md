@@ -67,3 +67,51 @@ both 61958 7434960
 union 6990895 838907400
 remaining orders 838927590
 ```
+
+## A certificate for terminal contact
+
+[contact.txt](../../lean/MathProofs/PrescribedCDC/contact.txt) is a postfix
+Boolean formula. It contains 24,410 atom occurrences and 24,409 binary
+connectives. It is sufficient for terminal contact between all non-seed
+rows. [Seed](../../lean/MathProofs/PrescribedCDC/Seed.lean) treats the leaf.
+The kernel checks the formula separately from the search that found it.
+
+| Token | Left interpretation | Right interpretation |
+|---|---|---|
+| `0` through `255` | The point with this index is present | The same point is present after relabelling |
+| `256 + 4*(m-1) + k` for masks 1 through 30 and `0 ≤ k ≤ 3` | The mask costs at most `k` | The mask costs at most `3-k` |
+| `384` | Flagged small entry | Flagged large entry |
+| `385` | Flagged large entry | Flagged small entry |
+| `&` | Conjunction | Disjunction |
+| `\|` | Disjunction | Conjunction |
+
+The small and large flags apply to three and five specific entries respectively.
+The checker verifies the cardinality of each flagged entry. Positions in a
+column use blocks of 256. For a non-seed row of zero-based file index `r`,
+the bit number is `r-1` through row 56 and `r-1+200` thereafter. This accounts
+for the 200 padding positions in the first block.
+
+For simultaneous truth on the two sides, descend to a child where both
+interpretations hold. At a leaf we have a common point, an incompatible
+cut, or the numerical size gap. The left formula checks all representatives
+at once. Its dual checks all representatives under each of the 120
+permutations. The [formal proof](../../lean/MathProofs/PrescribedCDC/ContactProof.lean)
+derives the terminal implication from those checks.
+
+To reproduce the search with an existing C++20 compiler, run from the root.
+
+```sh
+work=$(mktemp -d)
+src=research/prescribed-cdc-register
+family=lean/MathProofs/PrescribedCDC
+g++ -std=c++20 -O3 -march=native "$src/separate.cpp" -o "$work/separate"
+"$work/separate" < "$family/rows.txt" > "$work/contact.txt"
+cmp "$family/contact.txt" "$work/contact.txt"
+```
+
+The search splits lists of candidate left and right entries. It chooses an
+atom by sampling both lists, favouring many simultaneous hits. The two
+recursive branches cover the pairs missed by the chosen atom. Its sampled
+score affects the shape of the formula only. Lean evaluates the result
+against the entire register, with no sampling or assumption about how
+duplicates were handled by the generator.
