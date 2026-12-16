@@ -1,4 +1,4 @@
-import MathProofs.Erdos151.RamseyInventory
+import MathProofs.Erdos151.RamseyContactTests
 
 /-!
 The H = 13 reduction with the 56- and 57-vertex transfers removed.
