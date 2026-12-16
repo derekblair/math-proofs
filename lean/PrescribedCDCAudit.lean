@@ -22,6 +22,20 @@ import Lean
 #print axioms PrescribedCDC.of_relative_check
 #print axioms PrescribedCDC.of_register
 
+#print axioms MarkedTreeCut.FivePalette.Register.checkIndex
+#print axioms MarkedTreeCut.FivePalette.Register.all_blocks
+#print axioms MarkedTreeCut.FivePalette.Register.rows_stable
+#print axioms MarkedTreeCut.FivePalette.join_comm_stable
+#print axioms MarkedTreeCut.FivePalette.Register.all_safe
+#print axioms MarkedTreeCut.FivePalette.Register.many_points
+#print axioms MarkedTreeCut.FivePalette.Register.leaf_pass
+#print axioms MarkedTreeCut.FivePalette.Contact.pass
+#print axioms MarkedTreeCut.FivePalette.Full.join
+#print axioms MarkedTreeCut.FivePalette.Register.Orders.flip
+#print axioms MarkedTreeCut.FivePalette.Register.screened_sound
+#print axioms MarkedTreeCut.FivePalette.Register.accepted_of_residual
+#print axioms PrescribedCDC.of_residual
+
 open Lean
 
 run_cmd do
@@ -47,6 +61,6 @@ run_cmd do
       IO.println s!"{name} declarations={data.constNames.size} theorems={count}"
       total := total + data.constNames.size
       thms := thms + count
-  unless modules == 41 && thms > 0 do throwError "Wrong module scope"
+  unless modules == 46 && thms > 0 do throwError "Wrong module scope"
   IO.println s!"MODULES={modules} DECLARATIONS={total} THEOREMS={thms}"
   IO.println s!"AXIOMS={used.length} {used} NONSTANDARD=0"
