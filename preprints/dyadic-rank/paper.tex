@@ -740,4 +740,102 @@ $1+\lceil\log_2(2p!)\rceil$ adder columns. The high carry selects
 the reduced remainder and emits one quotient bit. Theorem
 \code{Sieve.finish\_spec} proves the column count, the edge-set
 quotient and a final remainder of zero.
+
+\page{A shared array for the ordered input}
+
+\head{Addresses.} Use an append-only array of pairs. Index $i$ from
+zero and give it address $n+1+i$. Null reads return two zeros. To
+change a trie, descend $H$ links, append one terminal and copy the
+$H$ ancestors back up the path. A copied node points to the new
+child on the changed side and the old child on the other. The lemma
+\code{Heap.seek\_put} in the arena namespace proves that the new
+root answers correctly at every key. Reads through old roots still
+give the same results after extension.
+
+\head{Layout.} Each row terminal holds a list head and a membership
+root. A list cell contains the key and the next address. For every
+internal split, two consecutive cells store the child addresses and
+the roots of the two directed panels. A further panel on the entire
+order supplies singleton data, including possible loops. Two roots
+now suffice to read every panel given the order. Theorem
+\code{Arena.assemble\_eq} identifies the resulting field hierarchy
+with the one built from the original lists. The same representation
+recovers the product of determinant exclusions.
+
+\head{Construction and storage.} Reserve $2H$ reads for the mask and
+duplicate tests, $2H+1$ transfers for a persistent insertion and one
+write for the key list. Indexing the rows costs another $2H+1$
+per source. The full tree has $D=2(2^H-1)$ directory cells. Counting
+the extra panel as one more level gives a transfer allowance
+\[
+ S=(H+1)\big[(n+m')(4H+2)+n(2H+1)\big]+D.
+\]
+Each allocation uses a write. Hence $a=\lceil\log_2(n+S+1)\rceil$
+bits cover all addresses, keys and the construction counter. Pack a
+pair $(x,y)$ as $x+2^a y$. Theorem \code{Arena.compiled} gives a
+decodable image of at most $(2S+3)a$ bits, including both roots and
+the counter. The size parameters and order are external.
+
+\head{Using the array.} In a batch, charge one overlap per ordered
+pair and give its integer value to all prime trials. The two row
+searches and the first row's linked list give exactly the position
+count of Section 14. The selected identifiers agree at every merge,
+so we can use the same bound $U$ on all overlap reads, including the
+final row-to-basis queries. Write $E$ for the selection column bound
+in that section. Theorem \code{Arena.measured\_le} gives
+\[
+ (S+D+U)(1+3a)+U+E
+\]
+for construction and selection, allowing a direction bit, address and
+pair per transfer. This leaves the physical reuse of overlaps, candidate
+and factor storage, controller and subsequent traversals uncharged.
+
+\page{One signed reconstruction for the whole sieve}
+
+\head{A common radius.} At each prime avoiding the host exclusions,
+run the full recurrence in the field. Both the pointwise products
+and the alternating sums commute with reduction. At the leaves,
+Section 13 applies with the equal-endpoint mask. The integer answer
+on a loopless host has magnitude at most $B=(nM)^{2+p}$ by the
+injective sum, even if the intermediate integer subtotals are larger.
+Use the same primes at all leaves. Their number is at most
+$T=2+(2+p)(H+\lceil\log_2 M\rceil)$. Theorem
+\code{WordSieve.leaves\_le} bounds the sum of assigned leaf prices
+by $p!T$ times the per-residue bound of Section 15.
+
+\head{Word arithmetic.} Let $b$ cover all selected primes $q\le 2^b$,
+$k=\lceil\log_2(M+1)\rceil$, $A=2(b+1)$ and $P=4(b+1)b$.
+Reduce the $2+p$ input rows once per prime at $4(b+1)k$ columns
+per entry. For each of $j$ merged branches multiply $j$ rows by
+the leading row or by one. Sum the branches and subtract using a
+product by $q-1$ and an addition. The columns outside the leaves
+and input reductions satisfy $C_0=0$ and
+\[
+ C_{j+1}=C_j+j(jnP+C_j+A)+P+A.
+\]
+In particular $C_p\le p!\,p(p^2n+p+1)(P+A)$.
+
+\head{Mixed radix.} Keep the product $m$ and shifted representative
+$0\le x<m$, initially $1,0$. For the next field answer $y$ compute
+\[
+ t=(y+B-x)m^{-1}\pmod q,\qquad x'=x+mt,\qquad m'=mq.
+\]
+Coprimality gives the inverse. The new value preserves every old
+congruence, represents $y+B$ modulo $q$, and is less than $m'$.
+Use $K=1+bT$ bits for the product and representative. Reduce $B,m,x$
+modulo $q$, compute the digit, then use two wide additions per
+multiplier bit for each unreduced product. The step costs
+\[
+ F=12(b+1)K+2A+(2b+2)P+2Kb+K+2K(b+1).
+\]
+Once $m>2B$, adding the complement of $B$ with carry one decodes
+the signed value in $K$ columns. For $s$ primes the exact charge in
+\code{WordSieve.solve\_eq} is
+\[
+ s\big[(2+p)n\,4(b+1)k+C_p+F\big]+K .
+\]
+Theorem \code{WordSieve.from\_lists} identifies the result with the
+literal injective sum. Unit weights admit the division of Section 15.
+Prime selection, leaf arithmetic, wiring and control still need bit
+bounds for the time claim of Section 6.
 \end{document}

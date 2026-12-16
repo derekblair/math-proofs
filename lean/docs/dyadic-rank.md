@@ -98,6 +98,39 @@ Import `MathProofs.DyadicRank`. All results except the four-cycle block lemmas a
 | [Cutoff](../MathProofs/DyadicRank/Cutoff.lean) | Binary.capped_spec, Binary.retained | Stop when the next binary pivot would exceed the threshold for the Walsh table. On success the selected rows have the full cut rank. |
 | [Pruning](../MathProofs/DyadicRank/Pruning.lean) | Binary.prune_step, Binary.prune_le | Below the cutoff charge the cheaper Walsh or occupied-type price. Above it use the cubic price and stop descending. |
 
+## Shared input array
+
+| File | Checked result | Interpretation |
+|---|---|---|
+| [Arena](../MathProofs/DyadicRank/Arena.lean) | Arena.Heap.push_ext, Arena.Heap.Extends.seek | Appending two-word cells preserves existing reads and searches. |
+| [PathCopy](../MathProofs/DyadicRank/PathCopy.lean) | Arena.Heap.put_effect, Arena.Heap.seek_put | Charge the descent and new path. A search through the new root changes only at the updated key. |
+| [Resident](../MathProofs/DyadicRank/Resident.lean) | Arena.get_set, Arena.Resident.persist | A row consists of a linked key list and a membership dictionary that survive further allocation. |
+| [RowWriter](../MathProofs/DyadicRank/RowWriter.lean) | Arena.row_spec | Build the filtered, deduplicated row from the original list in at most 4H+2 transfers per input key. |
+| [PanelWriter](../MathProofs/DyadicRank/PanelWriter.lean) | Arena.panel_written | Build the target mask, linked rows and source lookup in one array. |
+| [Directory](../MathProofs/DyadicRank/Directory.lean) | Arena.tree_written, Arena.directory_fee | Store both orientations and child roots at each split. |
+| [Readers](../MathProofs/DyadicRank/Readers.lean) | Arena.extract_eq, Arena.query_eq | Recover a key list or count intersections by following links. Match the overlap value and read count of the trie specification. |
+| [Assembly](../MathProofs/DyadicRank/Assembly.lean) | Arena.ready, Arena.assemble_eq | A whole-host index covers singleton loops. Reading the array gives the same field hierarchy as the raw lists. |
+| [ImageCount](../MathProofs/DyadicRank/ImageCount.lean) | Arena.exclusions_eq, Arena.signed, Arena.copies_spec | Obtain the exclusion product, signed parallel-path totals and integer sieve counts from two roots and the order. |
+| [Packing](../MathProofs/DyadicRank/Packing.lean) | Arena.roundtrip, Arena.compiled | Pack each cell in two fixed-width words and the header in three. Prove the array round trip and payload bound. |
+| [Batches](../MathProofs/DyadicRank/Batches.lean) | Arena.directed_spec | The array queries drive word elimination on the same identifiers and give the predicted read total. |
+| [ArenaCost](../MathProofs/DyadicRank/ArenaCost.lean) | Arena.visit_spec, Arena.from_lists | Combine the packed count identity with storage, construction and selection charges, including directory reads. |
+
+## Field sieve and mixed-radix reconstruction
+
+| File | Checked result | Interpretation |
+|---|---|---|
+| [WordSum](../MathProofs/DyadicRank/WordSum.lean) | WordSieve.collect_spec, WordSieve.combine_spec | Sum branches and merge rows by modular word operations. |
+| [WordVisit](../MathProofs/DyadicRank/WordVisit.lean) | WordSieve.run_spec, WordSieve.price_bound | Count the arithmetic columns in the signed recurrence outside its leaf calls. |
+| [SieveRadius](../MathProofs/DyadicRank/SieveRadius.lean) | WordSieve.target_eq, WordSieve.radius | The injective sum gives a final radius using only the original input magnitudes. |
+| [SieveField](../MathProofs/DyadicRank/SieveField.lean) | WordSieve.leaf_spec, WordSieve.evaluate_spec | Reduce every input role, then run all branches at the same good prime on the shared host. |
+| [LateCRT](../MathProofs/DyadicRank/LateCRT.lean) | WordSieve.bits_le, WordSieve.answer_eq, WordSieve.charged_eq | Bound the common prime width and number of trials. One reconstruction suffices for the entire sieve. |
+| [Wide](../MathProofs/DyadicRank/Wide.lean) | Wide.multiply_spec, Wide.finish_spec | Double and add without modular reduction. Decode an offset with one final carry-in. |
+| [RadixStep](../MathProofs/DyadicRank/RadixStep.lean) | Radix.digit_spec, Radix.step_spec | Compute one digit and update the accumulated residue and modulus with an exact column count. |
+| [Radix](../MathProofs/DyadicRank/Radix.lean) | Radix.accumulate_spec, Radix.recover_spec | Preserve all congruences and agree with the signed CRT specification. |
+| [StreamCRT](../MathProofs/DyadicRank/StreamCRT.lean) | Radix.output_eq, WordSieve.solve_eq | Feed one field result per prime to the mixed-radix update and sum both column counters. |
+| [ImageSolve](../MathProofs/DyadicRank/ImageSolve.lean) | WordSieve.from_lists, WordSieve.divideCopies_spec | On the packed host get the literal signed injective count. Symmetric unit inputs give the exact number of distinct edge sets for p≥3. |
+| [WordLeaves](../MathProofs/DyadicRank/WordLeaves.lean) | WordSieve.leaves_le | Bound the assigned contraction prices over the actual common prime list, separately from the word counters. |
+
 The audit instantiates the three-path and unweighted labeled biclique statements on neighbor sets. It checks a pivot example, the negative signed CRT endpoint, modular gates, inverses in two characteristics, division and repeated list entries. It also traverses every declaration in each family module and rejects any axiom outside the three standard dependencies.
 
-The finite-set compiler uses noncomputable enumeration. These are Lean specifications and cost identities. Extracting executable code, implementing shared storage and converting the separate charges to a total bit-time theorem would require additional proofs.
+The finite-set compiler uses noncomputable enumeration. These are Lean specifications and cost identities. Extracting executable code, implementing candidate and factor storage and converting the separate charges to a total bit-time theorem would require additional proofs.

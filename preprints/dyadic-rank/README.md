@@ -2,7 +2,7 @@
 
 [Paper](paper.pdf) · [LaTeX](paper.tex) · [Lean proof map](../../lean/docs/dyadic-rank.md) · [Verification](../../VERIFY-182.md)
 
-**Partial verification.** The fifteen-page note proves the rational cut-rank bound for weighted path products, the balanced contraction for parallel paths, and a signed recurrence for injective bicliques. It also gives a fourth-trace identity and a reference inversion for simple cycles. Sections 7–9 cover pivot discovery, application of a stored hierarchy, Gram certificates, small primes, signed CRT, bit-column arithmetic and reverse accumulation of role profiles. Section 10 proves cycle normalization, binary Walsh evaluation and the series-parallel kernel width recurrence. Sections 11–13 derive the sparse basis and projection, multiply stored hierarchies, and recover signed parallel-path totals over a common set of primes. Sections 14–15 cover trie construction, modular word operations and the signed integer sieve with exact normalization. The proposed bit times in Section 6 remain open in Lean.
+**Partial verification.** The seventeen-page note proves the rational cut-rank bound for weighted path products, the balanced contraction for parallel paths, and a signed recurrence for injective bicliques. It also gives a fourth-trace identity and a reference inversion for simple cycles. Sections 7–9 cover pivot discovery, application of a stored hierarchy, Gram certificates, small primes, signed CRT, bit-column arithmetic and reverse accumulation of role profiles. Section 10 proves cycle normalization, binary Walsh evaluation and the series-parallel kernel width recurrence. Sections 11–13 derive the sparse basis and projection, multiply stored hierarchies, and recover signed parallel-path totals over a common set of primes. Sections 14–15 cover trie construction, modular word operations and the signed integer sieve with exact normalization. Sections 16–17 give an addressable array for the input, a signed field sieve and a mixed-radix reconstruction with explicit arithmetic charges. The proposed bit times in Section 6 remain open in Lean.
 
 The [main research packet](../../research/rational-parallel-path-homs/PROOF.md) concerns fixed patterns on simple graphs presented in a given order. For the three-path case the target is $\widetilde O(mr+nr^w)$, with $r$ bounding the rational sibling ranks and $w$ an available exact square multiplication exponent. The formal development separates the identity from the cost of obtaining and using the factors.
 
@@ -32,8 +32,8 @@ sha256sum paper.tex paper.pdf
 
 | File | SHA-256 |
 |---|---|
-| [paper.tex](paper.tex) | `1389cfa8eab8fb6ce16797f2d90998551d231751324808e463f591c2d1e7930b` |
-| [paper.pdf](paper.pdf) | `4543aa15dbf82e26b4eb9d814b6ccdbe57fee7d1b166d60aa2300b6ac20ab518` |
+| [paper.tex](paper.tex) | `7d8309f740b107c483f6c80218355782051149e5f7032f404aae5830010b3423` |
+| [paper.pdf](paper.pdf) | `b80a3898cea3b82e397a0a33d30e6589a24cb56c0e7a5b4749807d2bea033a0a` |
 
 ## Citation
 
