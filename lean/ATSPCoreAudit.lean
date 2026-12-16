@@ -81,6 +81,12 @@ import MathProofs.ATSPCore
 #print ATSPCore.Cells.searchCmd
 #check ATSPCore.Cells.search_sim
 #check ATSPCore.Cells.cell_recognition
+#check ATSPCore.Cells.Runs.rename
+#check ATSPCore.Cells.binary_run
+#check ATSPCore.Cells.pick_run
+#print ATSPCore.Cells.frontCmd
+#check ATSPCore.Cells.front_run
+#check ATSPCore.Cells.cell_front
 #print ATSPCore.Circuit.arithmetic
 #check ATSPCore.Circuit.packed_inj
 #check ATSPCore.Circuit.select_bound
@@ -1088,6 +1094,41 @@ import MathProofs.ATSPCore
 #print axioms ATSPCore.Cells.card_room
 #print axioms ATSPCore.Cells.search_room
 #print axioms ATSPCore.Cells.cell_recognition
+#print axioms ATSPCore.Cells.size_rename
+#print axioms ATSPCore.Cells.uses_rename
+#print axioms ATSPCore.Cells.into_rename
+#print axioms ATSPCore.Cells.Runs.rename
+#print axioms ATSPCore.Cells.size_shiftAt
+#print axioms ATSPCore.Cells.size_shiftDown
+#print axioms ATSPCore.Cells.size_binary
+#print axioms ATSPCore.Cells.size_pick
+#print axioms ATSPCore.Cells.uses_shiftAt
+#print axioms ATSPCore.Cells.uses_shiftDown
+#print axioms ATSPCore.Cells.uses_binary
+#print axioms ATSPCore.Cells.uses_pick
+#print axioms ATSPCore.Cells.shift_value
+#print axioms ATSPCore.Cells.shiftAt_run
+#print axioms ATSPCore.Cells.shiftDown_run
+#print axioms ATSPCore.Cells.clear_run
+#print axioms ATSPCore.Cells.binary_run
+#print axioms ATSPCore.Cells.pick_run
+#print axioms ATSPCore.Cells.inl_injective
+#print axioms ATSPCore.Cells.depth_lane
+#print axioms ATSPCore.Cells.budget_lane
+#print axioms ATSPCore.Cells.search_into
+#print axioms ATSPCore.Cells.select_run
+#print axioms ATSPCore.Cells.handoff_run
+#print axioms ATSPCore.Cells.front_run
+#print axioms ATSPCore.Cells.size_net
+#print axioms ATSPCore.Cells.allowed_mono
+#print axioms ATSPCore.Cells.card_aux
+#print axioms ATSPCore.Cells.mem_frontRoom
+#print axioms ATSPCore.Cells.card_frontRoom
+#print axioms ATSPCore.Cells.searchAt_size
+#print axioms ATSPCore.Cells.searchAt_uses
+#print axioms ATSPCore.Cells.front_code
+#print axioms ATSPCore.Cells.front_room
+#print axioms ATSPCore.Cells.cell_front
 
 open Lean
 
@@ -1096,7 +1137,7 @@ def generatedPrograms : List Name :=
   [``ATSPCore.Circuit.arithmetic, ``ATSPCore.Guard.guardNet, ``ATSPCore.Chip.matchNet,
     ``ATSPCore.Circuit.oracleNet, ``ATSPCore.Meter.generatedBank, ``ATSPCore.Meter.detectNet,
     ``ATSPCore.Emit.wiring, ``ATSPCore.Meter.Pick.stepProgram, ``ATSPCore.Meter.kit,
-    ``ATSPCore.Cells.searchCmd]
+    ``ATSPCore.Cells.searchCmd, ``ATSPCore.Cells.frontCmd]
 
 /-- Inspect all imported declarations of the library, including auxiliary names. -/
 def auditATSPCore : CoreM Unit := do
@@ -1116,7 +1157,7 @@ def auditATSPCore : CoreM Unit := do
           unless used.contains ax do used := ax :: used
         checked := checked + 1
       IO.println s!"{name} {data.constNames.size}"
-  if modules != 147 || checked == 0 then throwError "Unexpected scope {modules} / {checked}"
+  if modules != 150 || checked == 0 then throwError "Unexpected scope {modules} / {checked}"
   for n in generatedPrograms do
     if isNoncomputable env n || (IR.findEnvDecl env n).isNone then
       throwError "{n} has no compiled code"
