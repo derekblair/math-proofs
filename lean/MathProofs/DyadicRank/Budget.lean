@@ -39,13 +39,13 @@ def budget (o : Order V) (N : V → List V) (ks : List (Weights V)) (r R : ℕ) 
   ((internal ks * o.vertices.length * pathRate (depth o) r R : ℕ) : ℝ) +
   o.vertices.length * traversalRate (depth o) ks.length R w
 
-private theorem budget_nonneg (o : Order V) (N : V → List V) (ks : List (Weights V))
+theorem budget_nonneg (o : Order V) (N : V → List V) (ks : List (Weights V))
     (r R : ℕ) (w : ℝ) : 0 ≤ budget o N ks r R w := by
   unfold budget probeRate rowRate traversalRate overhead
   positivity
 
 omit [Fintype V] [DecidableEq V] in
-private theorem len_le (ks : List (Weights V)) (ws : Weights V) (h : ws ∈ ks) :
+theorem len_le (ks : List (Weights V)) (ws : Weights V) (h : ws ∈ ks) :
     ws.length ≤ internal ks := by
   induction ks with
   | nil => simp at h
@@ -55,32 +55,39 @@ private theorem len_le (ks : List (Weights V)) (ws : Weights V) (h : ws ∈ ks) 
     · exact Nat.le_add_right _ _
     · exact (ih h).trans (Nat.le_add_left _ _)
 
-theorem price_le (o : Order V) (N : V → List V) (ks : List (Weights V)) (r : ℕ) (w : ℝ)
-    (hp : 2 ≤ ks.length) (hr : 1 ≤ r) (hw : 2 ≤ w)
-    (h : bounded (host N) r (depth o) o.vertices) (p : ℕ) :
-    let R := width (depth o) r (internal ks)
+theorem price_at (o : Order V) (N : V → List V) (ks : List (Weights V)) (r : ℕ) (w : ℝ)
+    (hr : 1 ≤ r) (hw : 2 ≤ w)
+    (h : bounded (host N) r (depth o) o.vertices) (p k : ℕ) (hk : internal ks ≤ k) :
+    let R := width (depth o) r k
     price o N ks R w p ≤ budget o N ks r R w := by
   unfold price
   dsimp only
   split
   next hq =>
     let inst : Fact p.Prime := ⟨hq⟩
-    let R := width (depth o) r (internal ks)
+    let R := width (depth o) r k
     have hR : 1 ≤ R := hr.trans (Nat.le_add_right _ _)
     have hf : ∀ ws ∈ ks.map (liftPath (ZMod p)), width (depth o) r ws.length ≤ R := by
       intro ws hm
       obtain ⟨z,hz,rfl⟩ := List.mem_map.mp hm
       simp only [liftPath, List.length_map]
-      exact Nat.add_le_add_left (Nat.mul_le_mul_right _ (len_le _ _ hz)) _
-    have he := work_le o N _ r R w (by simpa) hr hR hw h hf
+      exact Nat.add_le_add_left (Nat.mul_le_mul_right _ ((len_le _ _ hz).trans hk)) _
+    have he := work_le o N _ r R w hr hR hw h hf
     refine he.trans_eq ?_
     simp [budget, R, internal, liftPath, Function.comp_def]
   next => exact budget_nonneg _ _ _ _ _ _
 
+theorem price_le (o : Order V) (N : V → List V) (ks : List (Weights V)) (r : ℕ) (w : ℝ)
+    (hr : 1 ≤ r) (hw : 2 ≤ w)
+    (h : bounded (host N) r (depth o) o.vertices) (p : ℕ) :
+    let R := width (depth o) r (internal ks)
+    price o N ks R w p ≤ budget o N ks r R w := by
+  exact price_at o N ks r w hr hw h p _ le_rfl
+
 /-- The same width and list of primes govern the exact output and price.
 The Boolean branch for primality is true on every selected modulus. -/
 theorem signed_schedule (o : Order V) (N : V → List V) (ks : List (Weights V)) (u v : V → ℤ)
-    (W r : ℕ) (w : ℝ) (hp : 2 ≤ ks.length) (hr : 1 ≤ r) (hw : 2 ≤ w)
+    (W r : ℕ) (w : ℝ) (hr : 1 ≤ r) (hw : 2 ≤ w)
     (h : bounded (host N) r (depth o) o.vertices)
     (hu : ∀ i, |u i| ≤ (W:ℤ)) (hv : ∀ i, |v i| ≤ (W:ℤ))
     (hz : ∀ ws ∈ ks, ∀ z ∈ ws, ∀ i, |z i| ≤ (W:ℤ)) :
@@ -96,7 +103,7 @@ theorem signed_schedule (o : Order V) (N : V → List V) (ks : List (Weights V))
     | nil => simp
     | cons p ps ih =>
       rw [List.length_cons, Nat.cast_succ, add_mul, one_mul, add_comm, List.map_cons, List.sum_cons]
-      exact add_le_add (price_le o N ks r w hp hr hw h p) ih
+      exact add_le_add (price_le o N ks r w hr hw h p) ih
   exact (he _).trans (mul_le_mul_of_nonneg_right (Nat.cast_le.mpr (chosen_le _ _ _ _))
     (budget_nonneg _ _ _ _ _ _))
 

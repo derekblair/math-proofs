@@ -207,6 +207,116 @@ example (o : Order Bool) (R : ℕ) :
 #print axioms DyadicRank.Hier.price_le
 #print axioms DyadicRank.Hier.signed_schedule
 
+
+set_option maxRecDepth 4096 in
+example : Bits.reciprocal 3 7 3 = (5,288) := by decide
+example : Bits.reciprocal 1 2 1 = (1,16) := by decide
+example : Bits.divide 4 12 6 60 = (5,0,30) := by decide
+example : Bits.divide 4 12 6 59 = (4,11,30) := by decide
+example : (Route.mask ([3,1,3,1,3] : List (Fin 4))).keys = [1,3] := by decide
+example : Route.hits (Route.mask ([3,1,3] : List (Fin 4))) [2,1,0,3] = (2,12) := by decide
+
+#check DyadicRank.Route.routed_total
+#check DyadicRank.Route.trace_le
+#check DyadicRank.Route.order_selection
+#check DyadicRank.Bits.word_basis
+#check DyadicRank.Bits.multiplyAdd_spec
+#check DyadicRank.Sieve.literal
+#check DyadicRank.Sieve.finish_spec
+#check DyadicRank.Sieve.all_calls
+#print axioms DyadicRank.Route.Trie.read_put
+#print axioms DyadicRank.Route.Trie.put_size
+#print axioms DyadicRank.Route.pack_spec
+#print axioms DyadicRank.Route.pack_cost
+#print axioms DyadicRank.Route.pack_space
+#print axioms DyadicRank.Route.hits_spec
+#print axioms DyadicRank.Route.panel_spec
+#print axioms DyadicRank.Route.panel_cost
+#print axioms DyadicRank.Route.dot_spec
+#print axioms DyadicRank.Route.query_eq
+#print axioms DyadicRank.Route.route_cost
+#print axioms DyadicRank.Route.order_cost
+#print axioms DyadicRank.Route.support_eq
+#print axioms DyadicRank.Route.materialize_eq
+#print axioms DyadicRank.Route.batch_le
+#print axioms DyadicRank.Route.queries_le
+#print axioms DyadicRank.Route.order_access
+#print axioms DyadicRank.Route.addresses
+#print axioms DyadicRank.Route.trace_le
+#print axioms DyadicRank.Route.routed_total
+#print axioms DyadicRank.Route.selectPanel_spec
+#print axioms DyadicRank.Route.selection_le
+#print axioms DyadicRank.Route.order_selection
+#print axioms DyadicRank.Hier.masked_bound
+#print axioms DyadicRank.Hier.count_cast
+#print axioms DyadicRank.Hier.fieldOn_eq
+#print axioms DyadicRank.Hier.exactOn_eq
+#print axioms DyadicRank.Hier.price_at
+#print axioms DyadicRank.Bits.divide_spec
+#print axioms DyadicRank.Bits.times_aux
+#print axioms DyadicRank.Bits.power_spec
+#print axioms DyadicRank.Bits.reciprocal_spec
+#print axioms DyadicRank.Bits.reduce_spec
+#print axioms DyadicRank.Bits.cell_spec
+#print axioms DyadicRank.Bits.pivot_spec
+#print axioms DyadicRank.Bits.eliminate_spec
+#print axioms DyadicRank.Bits.select_spec
+#print axioms DyadicRank.Bits.trial_spec
+#print axioms DyadicRank.Bits.trials_spec
+#print axioms DyadicRank.Bits.cubic
+#print axioms DyadicRank.Bits.prime_fits
+#print axioms DyadicRank.Bits.gramTrials_spec
+#print axioms DyadicRank.Bits.tree_price
+#print axioms DyadicRank.Bits.word_basis
+#print axioms DyadicRank.Bits.dotAdd_spec
+#print axioms DyadicRank.Bits.multiplyAdd_spec
+#print axioms DyadicRank.Bits.tile_cubic
+#print axioms DyadicRank.Sieve.initial
+#print axioms DyadicRank.Sieve.merge_small
+#print axioms DyadicRank.Sieve.visit_eq
+#print axioms DyadicRank.Sieve.visit_const
+#print axioms DyadicRank.Sieve.visit_le
+#print axioms DyadicRank.Sieve.leaf_eq
+#print axioms DyadicRank.Sieve.labeled_eq
+#print axioms DyadicRank.Sieve.literal
+#print axioms DyadicRank.Sieve.normalized_eq
+#print axioms DyadicRank.Sieve.exponent_mono
+#print axioms DyadicRank.Sieve.overhead_le
+#print axioms DyadicRank.Sieve.terminal_le
+#print axioms DyadicRank.Sieve.all_calls
+#print axioms DyadicRank.Sieve.choices_card
+#print axioms DyadicRank.Sieve.edges_inj
+#print axioms DyadicRank.Sieve.normalized_edges
+#print axioms DyadicRank.Sieve.numerator_le
+#print axioms DyadicRank.Sieve.numerator_eq
+#print axioms DyadicRank.Sieve.finish_spec
+#print axioms DyadicRank.Sieve.subtotals
+#print axioms DyadicRank.Sieve.accumulator
+
+#check DyadicRank.Four.corrected
+#check DyadicRank.Tape.stacked_conditioned
+#check DyadicRank.Hier.dual_count
+#print axioms DyadicRank.Tape.replay
+#print axioms DyadicRank.Tape.storage
+#print axioms DyadicRank.Tape.stacked_spec
+#print axioms DyadicRank.Tape.stacked_conditioned
+#print axioms DyadicRank.Hier.map_holds
+#print axioms DyadicRank.Hier.dual_fits
+#print axioms DyadicRank.Hier.dual_count
+#print axioms DyadicRank.Four.trace_eq
+#print axioms DyadicRank.Four.injective_sum
+#print axioms DyadicRank.Four.first_eq
+#print axioms DyadicRank.Four.both_eq
+#print axioms DyadicRank.Four.corrected
+
+#check DyadicRank.Binary.capped_spec
+#check DyadicRank.Binary.prune_le
+#print axioms DyadicRank.Binary.early_spec
+#print axioms DyadicRank.Binary.capped_spec
+#print axioms DyadicRank.Binary.retained
+#print axioms DyadicRank.Binary.prune_step
+#print axioms DyadicRank.Binary.prune_le
+
 open Lean
 
 #eval show CoreM Unit from do
@@ -228,7 +338,7 @@ open Lean
           used := used.insert ax
         checked := checked + 1
       IO.println s!"{m} {data.constNames.size}"
-  unless modules == 43 && checked > 0 do
+  unless modules == 68 && checked > 0 do
     throwError "Unexpected scope: {modules} modules with {checked} declarations"
   IO.println s!"MODULES={modules} DECLARATIONS={checked} THEOREMS={theorems}"
   IO.println s!"AXIOMS={used.size} NONSTANDARD=0"

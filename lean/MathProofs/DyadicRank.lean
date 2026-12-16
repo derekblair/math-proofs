@@ -8,7 +8,14 @@ import MathProofs.DyadicRank.Bits
 import MathProofs.DyadicRank.Orbits
 import MathProofs.DyadicRank.Networks
 import MathProofs.DyadicRank.Binary
-import MathProofs.DyadicRank.Budget
+import MathProofs.DyadicRank.WordRoute
+import MathProofs.DyadicRank.WordProduct
+import MathProofs.DyadicRank.Accumulator
+import MathProofs.DyadicRank.Normalize
+import MathProofs.DyadicRank.ReverseStack
+import MathProofs.DyadicRank.StoredDual
+import MathProofs.DyadicRank.Correction
+import MathProofs.DyadicRank.Pruning
 
-/-! Semantic identities and rank bounds for PR #182. See docs/dyadic-rank.md
-for the distinction between these proofs and the proposed bit algorithms. -/
+/-! Dyadic cut identities, stored counts and partial bit costs for PR #182.
+See docs/dyadic-rank.md for the remaining implementation obligations. -/

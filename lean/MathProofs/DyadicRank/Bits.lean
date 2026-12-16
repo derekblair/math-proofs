@@ -61,7 +61,7 @@ def times (b p x : ℕ) : ℕ → ℕ → ℕ × ℕ
     let z := plus b p d.1 (if y % 2 = 0 then 0 else x)
     (z.1, a.2 + d.2 + z.2)
 
-private theorem times_aux (b : ℕ) (hp : p ≤ 2^b) (x : ZMod p) (k y : ℕ) (hy : y < 2^k) :
+theorem times_aux (b : ℕ) (hp : p ≤ 2^b) (x : ZMod p) (k y : ℕ) (hy : y < 2^k) :
     times b p x.val k y = ((x * y).val, 4 * (b+1) * k) := by
   induction k generalizing y with
   | zero =>

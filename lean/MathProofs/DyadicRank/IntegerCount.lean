@@ -69,10 +69,16 @@ private theorem path_bound (N : V → List V) (W : ℕ) (ws : Weights V)
 
 def roles (ks : List (Weights V)) := 2 + (ks.map List.length).sum
 
-theorem total_bound (N : V → List V) (ks : List (Weights V)) (u v : V → ℤ) (W : ℕ)
+def masked (diag : Bool) (N : V → List V) (ks : List (Weights V)) (u v : V → ℤ) :=
+  ∑ x, ∑ y, summand diag ks u v (fun ws => kernel (edge ℤ N) ws) x y
+
+theorem masked_true (N : V → List V) (ks : List (Weights V)) (u v : V → ℤ) :
+    masked true N ks u v = total N ks u v := by simp [masked, summand, total]
+
+theorem masked_bound (diag : Bool) (N : V → List V) (ks : List (Weights V)) (u v : V → ℤ) (W : ℕ)
     (hu : ∀ i, |u i| ≤ (W:ℤ)) (hv : ∀ i, |v i| ≤ (W:ℤ))
     (hw : ∀ ws ∈ ks, ∀ w ∈ ws, ∀ i, |w i| ≤ (W:ℤ)) :
-    |total N ks u v| ≤ ((Fintype.card V * W)^roles ks : ℕ) := by
+    |masked diag N ks u v| ≤ ((Fintype.card V * W)^roles ks : ℕ) := by
   have h (x y : V) : |(ks.map fun ws => kernel (edge ℤ N) ws x y).prod| ≤
       ((Fintype.card V : ℤ)*W)^(ks.map List.length).sum := by
     induction ks with
@@ -81,13 +87,15 @@ theorem total_bound (N : V → List V) (ks : List (Weights V)) (u v : V → ℤ)
       rw [List.map_cons, List.prod_cons, abs_mul, List.map_cons, List.sum_cons, pow_add]
       exact mul_le_mul (path_bound N W ws (hw ws (by simp)) x y)
         (ih (fun z hz => hw z (List.mem_cons_of_mem _ hz))) (abs_nonneg _) (by positivity)
-  unfold total
+  unfold masked summand
   refine (abs_sum_le_sum_abs _ _).trans ?_
   calc
     _ ≤ ∑ _x : V, ∑ _y : V, (W:ℤ)*W*((Fintype.card V : ℤ)*W)^(ks.map List.length).sum := by
       refine sum_le_sum fun x _ => (abs_sum_le_sum_abs _ _).trans ?_
       apply sum_le_sum
       intro y _
+      split
+      case isFalse => rw [abs_zero]; positivity
       rw [abs_mul, abs_mul]
       exact mul_le_mul (mul_le_mul (hu _) (hv _) (abs_nonneg _) (by positivity))
         (h x y) (abs_nonneg _) (by positivity)
@@ -95,39 +103,72 @@ theorem total_bound (N : V → List V) (ks : List (Weights V)) (u v : V → ℤ)
       simp only [sum_const, card_univ, nsmul_eq_mul, roles, Nat.cast_pow, Nat.cast_mul, pow_add]
       ring
 
-def fieldRun (p : ℕ) [Fact p.Prime] (o : Order V) (N : V → List V) (R : ℕ)
+theorem total_bound (N : V → List V) (ks : List (Weights V)) (u v : V → ℤ) (W : ℕ)
+    (hu : ∀ i, |u i| ≤ (W:ℤ)) (hv : ∀ i, |v i| ≤ (W:ℤ))
+    (hw : ∀ ws ∈ ks, ∀ w ∈ ws, ∀ i, |w i| ≤ (W:ℤ)) :
+    |total N ks u v| ≤ ((Fintype.card V * W)^roles ks : ℕ) := by
+  rw [← masked_true]
+  exact masked_bound _ _ _ _ _ _ hu hv hw
+
+/-- The host evaluation accepts either endpoint convention. The same
+code works with coefficients lifted to an arbitrary commutative ring. -/
+theorem count_cast (K : Type) [CommRing K] (diag : Bool) (o : Order V) (N : V → List V)
+    (a : Store V K (depth o)) (ha : Holds (edge K N) (depth o) o.vertices a)
+    (R : ℕ) (ks : List (Weights V)) (u v : V → ℤ) :
+    count R diag (ks.map (liftPath K)) (fun i => (u i : K)) (fun i => (v i : K))
+      (depth o) o.vertices (stored o a) = (masked diag N ks u v : K) := by
+  rw [count_eq _ _ _ _ _ (kernel (edge K N)) _ _ _ o.nodup (fun _ => stored_kernel _ _ _ _ ha),
+    o.covers, rect]
+  simp [masked, summand, lift_kernel, Function.comp_def]
+
+def fieldOn (diag : Bool) (p : ℕ) [Fact p.Prime] (o : Order V) (N : V → List V) (R : ℕ)
     (ks : List (Weights V)) (u v : V → ℤ) :=
   let a := buildOver (ZMod p) N (depth o) o.vertices
-  count R true (ks.map (liftPath (ZMod p))) (fun i => (u i : ZMod p)) (fun i => (v i : ZMod p))
+  count R diag (ks.map (liftPath (ZMod p))) (fun i => (u i : ZMod p)) (fun i => (v i : ZMod p))
     (depth o) o.vertices (stored o a)
 
-theorem fieldRun_eq (p : ℕ) [Fact p.Prime] (o : Order V) (N : V → List V) (R : ℕ)
+theorem fieldOn_eq (diag : Bool) (p : ℕ) [Fact p.Prime] (o : Order V) (N : V → List V) (R : ℕ)
     (ks : List (Weights V)) (u v : V → ℤ) (hg : p.Coprime (common N (depth o) o.vertices)) :
-    fieldRun p o N R ks u v = (total N ks u v : ZMod p) := by
-  have he := count_eq R true (ks.map (liftPath (ZMod p))) (fun i => (u i : ZMod p)) (fun i => (v i : ZMod p))
-    (kernel (edge (ZMod p) N)) _ _ _ o.nodup
-    (fun _ => stored_kernel _ _ _ _ (build_mod _ _ _ _ hg))
-  rw [o.covers] at he
-  rw [cast_total]
-  simpa only [rect, summand, true_or, ite_true, fieldRun, List.map_map, Function.comp_def] using he
+    fieldOn diag p o N R ks u v = (masked diag N ks u v : ZMod p) := by
+  exact count_cast _ _ _ _ _ (build_mod _ _ _ _ hg) _ _ _ _
 
-def exactRun (o : Order V) (N : V → List V) (R W : ℕ)
+def exactOn (diag : Bool) (o : Order V) (N : V → List V) (R W : ℕ)
     (ks : List (Weights V)) (u v : V → ℤ) : ℤ :=
   reconstruct _ (common_pos N (depth o) o.vertices) ((Fintype.card V * W)^roles ks) fun p =>
     if h : p.Prime then
       letI : Fact p.Prime := ⟨h⟩
-      fieldRun p o N R ks u v
+      fieldOn diag p o N R ks u v
     else 0
+
+theorem exactOn_eq (diag : Bool) (o : Order V) (N : V → List V) (R W : ℕ)
+    (ks : List (Weights V)) (u v : V → ℤ)
+    (hu : ∀ i, |u i| ≤ (W:ℤ)) (hv : ∀ i, |v i| ≤ (W:ℤ))
+    (hw : ∀ ws ∈ ks, ∀ w ∈ ws, ∀ i, |w i| ≤ (W:ℤ)) :
+    exactOn diag o N R W ks u v = masked diag N ks u v := by
+  apply reconstruct_exact _ _ _ _ _ (masked_bound diag N ks u v W hu hv hw)
+  intro p hp hg
+  let inst : Fact p.Prime := ⟨hp⟩
+  rw [dite_eq_left hp]
+  exact fieldOn_eq diag _ _ _ _ _ _ _ hg
+
+def fieldRun (p : ℕ) [Fact p.Prime] (o : Order V) (N : V → List V) (R : ℕ)
+    (ks : List (Weights V)) (u v : V → ℤ) :=
+  fieldOn true p o N R ks u v
+
+theorem fieldRun_eq (p : ℕ) [Fact p.Prime] (o : Order V) (N : V → List V) (R : ℕ)
+    (ks : List (Weights V)) (u v : V → ℤ) (hg : p.Coprime (common N (depth o) o.vertices)) :
+    fieldRun p o N R ks u v = (total N ks u v : ZMod p) := by
+  rw [fieldRun, fieldOn_eq _ _ _ _ _ _ _ _ hg, masked_true]
+
+def exactRun (o : Order V) (N : V → List V) (R W : ℕ)
+    (ks : List (Weights V)) (u v : V → ℤ) : ℤ :=
+  exactOn true o N R W ks u v
 
 theorem exactRun_eq (o : Order V) (N : V → List V) (R W : ℕ)
     (ks : List (Weights V)) (u v : V → ℤ)
     (hu : ∀ i, |u i| ≤ (W:ℤ)) (hv : ∀ i, |v i| ≤ (W:ℤ))
     (hw : ∀ ws ∈ ks, ∀ w ∈ ws, ∀ i, |w i| ≤ (W:ℤ)) :
     exactRun o N R W ks u v = total N ks u v := by
-  apply reconstruct_exact _ _ _ _ _ (total_bound N ks u v W hu hv hw)
-  intro p hp hg
-  let inst : Fact p.Prime := ⟨hp⟩
-  rw [dite_eq_left hp]
-  exact fieldRun_eq _ _ _ _ _ _ _ hg
+  rw [exactRun, exactOn_eq _ _ _ _ _ _ _ _ hu hv hw, masked_true]
 
 end DyadicRank.Hier
