@@ -46,9 +46,9 @@ the residue of the extension count modulo $p$, the prime window and all structur
 proved in Lean~4 with Mathlib. So is the reduction of Fellows et al.\ from Multicolored Clique to
 Equitable Coloring on graphs whose treedepth is at most the number of colors plus three. Lean also
 derives the hardness corollary relative to a cost model, which a concrete machine model satisfies,
-with W[1] defined through weighted circuit satisfiability. Its unproved inputs are explicit
-hypotheses: the cited W[1]-hardness of Multicolored Clique, and the polynomial running time of
-building two explicit matrices. The rest of the construction is proved to run in polynomial time.
+with W[1] defined through weighted circuit satisfiability. Building the queries is proved to take
+polynomial time, and the reduction from Clique to Multicolored Clique is proved as well. The only
+unproved input is the cited W[1]-hardness of Clique.
 \end{abstract}
 
 \section{Introduction}
@@ -114,8 +114,8 @@ $d+r$. So Equitable Coloring would be solved in time $g(d+r)\,n^{O(1)}$, and FPT
 The reduction is a Turing reduction with polynomially many queries; it is not parsimonious. Lean
 checks Theorem~\ref{thm:main} as stated, the reduction of Fellows et al.\ in the first paragraph of
 the proof of Corollary~\ref{cor:main} with the bound $r+3$, and the derivation of the corollary
-relative to a cost model (Section~\ref{sec:lean}). The W[1]-hardness of Multicolored Clique and the
-running time of building two matrices are hypotheses there.
+relative to a cost model (Section~\ref{sec:lean}). There Multicolored Clique is reached from Clique,
+and the W[1]-hardness of Clique~\cite{DF13} is the one hypothesis.
 
 \paragraph{Origin.} The construction is the \emph{compressed} poset of the research note of PR~\#191
 in the math-proofs repository. The note applies the construction of~\cite[Section~3]{EGKO} and
@@ -335,7 +335,7 @@ follows from the exact count of Section~\ref{sec:construction} with $n'\le n+r$ 
 
 \section{Formal verification}\label{sec:lean}
 
-The Lean development is \lean{lean/MathProofs/HasseTreedepth/} in the math-proofs repository: 30
+The Lean development is \lean{lean/MathProofs/HasseTreedepth/} in the math-proofs repository: 35
 modules and an umbrella. It uses Lean~4.35.0 and Mathlib \lean{56a005855ea1}. The headline
 \lean{hasseTreedepth\_reduction} states Theorem~\ref{thm:main} for every finite type of vertices
 with a Mathlib simple graph $G$ and every $r>0$. The parts of the statement are these.
@@ -383,8 +383,9 @@ The module \lean{Parameterized.lean} therefore works relative to a cost model: a
 \lean{Runs f t}, read as ``$f$ is computable within $t(a)$ steps on input $a$'', for functions
 between types whose values are coded as binary trees with natural numbers at the leaves. Its laws
 are fields of the structure, not axioms: larger time bounds, constants, composition, pairing,
-projections, branching, mapping and filtering a list, disjunction of a list, the list
-$0,\dots,n-1$, and arithmetic in time quadratic in the bit lengths. On this basis the module
+projections, branching, mapping and filtering a list, the disjunction, length and concatenation of
+lists, the entry of a list at an index, the list $0,\dots,n-1$, and arithmetic in time quadratic in
+the bit lengths. On this basis the module
 defines polynomial time, FPT time bounds, and FPT many-one and truth-table reductions, and proves
 that FPT is closed under both. The functions $f$ in these time bounds are arbitrary; Lean does not
 track whether they are computable. The module \lean{TreeMachine.lean} defines a concrete machine
@@ -398,12 +399,16 @@ For an instance of Multicolored Clique, \lean{Queries.lean} forms the queries ``
 $e(P_p)$'' for the output of Fellows et al.\ and every prime $p$ of the window. It uses explicit
 functions: the vertices and elements are numbered by explicit enumerations, and the primes are
 found by trial division. It proves that the answers decide the instance, and bounds the
-parameters, the sizes and the number of the queries. From the laws, \lean{Hardness.lean} proves
-that the queries are built in polynomial time, assuming only that two matrices are: the adjacency
-matrix of the graph of Fellows et al.\ and the order matrix of $P_p$. The sizes of both are
-proved polynomial. Its theorem \lean{fpt\_of\_w1} states Corollary~\ref{cor:main} relative to an
-arbitrary cost model under three hypotheses: Multicolored Clique is W[1]-hard~\cite{FHRV}, and the
-two matrices are built in polynomial time. Suppose an algorithm counts the linear extensions of a
+parameters, the sizes and the number of the queries. The modules \lean{BuildFellows.lean} and
+\lean{BuildGadget.lean} prove from the laws that the adjacency matrix of the graph of Fellows et
+al.\ and the order matrix of $P_p$ are built in polynomial time. Every vertex or element is
+described by a short tuple of numbers, the descriptors are listed in the order of the enumeration,
+and adjacency or order is decided from two descriptors (\lean{Matrices.lean}). From these,
+\lean{Hardness.lean} proves that all the queries are built in polynomial time. The module
+\lean{CliqueReduction.lean} proves the FPT reduction from Clique to Multicolored Clique that puts a
+copy of every vertex in every class. The theorem \lean{fpt\_of\_w1} states
+Corollary~\ref{cor:main} relative to an arbitrary cost model under one hypothesis: Clique is
+W[1]-hard~\cite{DF13}. Suppose an algorithm counts the linear extensions of a
 poset with $N$ elements in time $f(t)(N+1)^c$, where $t$ is the treedepth of the cover graph plus
 the height. Then every problem of W[1] is fixed-parameter tractable, which is the nontrivial half
 of FPT${}={}$W[1]. \lean{fpt\_of\_w1\_td} uses the treedepth alone, and \lean{fpt\_of\_w1\_tree}
@@ -411,13 +416,13 @@ states the corollary for the tree machine.
 
 The audit file \lean{HasseTreedepthAudit.lean} restates Theorem~\ref{thm:main}, the reduction of
 Fellows et al.\ and the corollary with their definitions written out. It checks every declaration
-of the 31 modules, 2{,}891 in all, and finds only the axioms \lean{propext},
+of the 36 modules, 3{,}294 in all, and finds only the axioms \lean{propext},
 \lean{Classical.choice} and \lean{Quot.sound}. There is no \lean{sorry} and no
 \lean{native\_decide}. The verification record \lean{VERIFY-191.md} reports a fresh build and a
 kernel replay of the whole import closure.
 
-Lean does not check the W[1]-hardness of Multicolored Clique~\cite{FHRV}, the running time of
-building the two matrices, or the polynomial equivalence of the tree machine with Turing machines.
+Lean does not check the W[1]-hardness of Clique~\cite{DF13} or the polynomial equivalence of the
+tree machine with Turing machines.
 The note also derives a corollary for order dimension through~\cite{JMMTWW}; it is not part of the
 theorem.
 

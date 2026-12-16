@@ -146,6 +146,38 @@ theorem csize_le_of_mem {l : List α} {a : α} (h : a ∈ l) : csize a ≤ csize
     · have := ih h
       omega
 
+theorem csize_append (l l' : List α) : csize (l ++ l') + 1 = csize l + csize l' := by
+  induction l with
+  | nil => rw [List.nil_append, csize_nil]; omega
+  | cons a l ih => rw [List.cons_append, csize_cons, csize_cons]; omega
+
+theorem csize_flatten_le (l : List (List α)) : csize l.flatten ≤ csize l := by
+  induction l with
+  | nil => simp
+  | cons a l ih =>
+    have h := csize_append a l.flatten
+    rw [List.flatten_cons, csize_cons]
+    omega
+
+/-- The total length of the lists of `l`, plus the length of `l`, is below the size of `l`. -/
+theorem sum_length_add_length_lt_csize (l : List (List α)) :
+    (l.map List.length).sum + l.length < csize l := by
+  induction l with
+  | nil => simp
+  | cons a l ih =>
+    have := length_le_csize a
+    rw [List.map_cons, List.sum_cons, List.length_cons, csize_cons]
+    omega
+
+theorem csize_getD_le (l : List α) (i : ℕ) (d : α) : csize (l.getD i d) ≤ csize l + csize d := by
+  rw [List.getD_eq_getElem?_getD]
+  cases h : l[i]? with
+  | none => simp
+  | some a =>
+    have := csize_le_of_mem (List.mem_of_getElem? h)
+    simp only [Option.getD_some]
+    omega
+
 omit [Code α] in
 theorem csize_via {f : α → β} (hf : Function.Injective f) (a : α) :
     @csize α (Code.via f hf) a = csize (f a) := rfl

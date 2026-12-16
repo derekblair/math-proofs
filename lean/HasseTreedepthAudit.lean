@@ -3,9 +3,9 @@ import MathProofs.HasseTreedepth
 
 /-! Check the headline with equitable coloring and the prime window written out, check the
 definitions of linear extensions, treedepth, Hasse diagrams and height, check the reduction of
-Fellows et al. and the corollary with their definitions written out, check the tree machine,
-run the explicit construction on small inputs, then inspect every declaration of every imported
-project module, including private ones. -/
+Fellows et al., the reduction from Clique and the corollary with their definitions written out,
+check the tree machine, run the explicit construction on small inputs, then inspect every
+declaration of every imported project module, including private ones. -/
 
 open HasseTreedepth Finset
 
@@ -101,14 +101,13 @@ example (P : Param.PosetCode) (i j : Fin P.N) :
       P.height = sInf {h | HeightLE P.rel h} :=
   ⟨Iff.rfl, Iff.rfl, rfl, rfl, rfl⟩
 
-/-- The two assumptions on building the queries: polynomial time in the size of the code. -/
+/-- The two matrices are built in time polynomial in the size of the code, in every cost
+model. -/
 example (M : Param.CostModel) :
-    (Param.BuildsFellows M ↔ ∃ t, M.Runs Param.fellowsCode t ∧
-      ∃ C e, ∀ x, t x ≤ C * (Param.csize x + 1) ^ e) ∧
-    (Param.BuildsGadget M ↔ ∃ t,
-      M.Runs (fun q : Param.GraphCode × ℕ × ℕ => Param.gadgetCode q.1 q.2.1 q.2.2) t ∧
+    (∃ t, M.Runs Param.fellowsCode t ∧ ∃ C e, ∀ x, t x ≤ C * (Param.csize x + 1) ^ e) ∧
+    (∃ t, M.Runs (fun q : Param.GraphCode × ℕ × ℕ => Param.gadgetCode q.1 q.2.1 q.2.2) t ∧
       ∃ C e, ∀ q, t q ≤ C * (Param.csize q + 1) ^ e) :=
-  ⟨Iff.rfl, Iff.rfl⟩
+  ⟨Param.pt_fellowsCode, Param.pt_gadgetCode⟩
 
 /-- The two matrices, written out: the instance of Fellows et al. and the gadget poset, their
 elements numbered by an explicit enumeration. -/
@@ -148,14 +147,30 @@ example :
     fun k h => absurd h.2.1 (by show ¬ c2.weft ≤ 1; decide)⟩ <;>
   simp only [Param.wcs] <;> decide
 
-/-- **Corollary 1.2** with the hypothesis on counting written out. -/
-example (M : Param.CostModel) (hW1 : Param.W1Hard M Param.mcc)
-    (hF : Param.BuildsFellows M) (hG : Param.BuildsGadget M)
+/-- Clique, written out, and the instance of Multicolored Clique built from it: the copy of `v` in
+class `i` is vertex `k v + i`. -/
+example (g : Param.GraphCode) (k : ℕ) :
+    (Param.clique.Yes (g, k) ↔ ∃ s : Finset (Fin g.m), g.graph.IsNClique k s) ∧
+      Param.clique.param (g, k) = k ∧ Param.clique.size (g, k) = g.m + k ∧
+      Param.cliqueMCC (g, k) = ⟨g.m * k, k,
+        fun a b => decide (a.modNat ≠ b.modNat ∧ g.graph.Adj a.divNat b.divNat),
+        fun a => a.modNat⟩ :=
+  ⟨Iff.rfl, rfl, rfl, rfl⟩
+
+/-- Clique reduces to Multicolored Clique in every cost model, so the W[1]-hardness of Clique
+gives that of Multicolored Clique. -/
+example (M : Param.CostModel) (h : Param.W1Hard M Param.clique) :
+    Nonempty (Param.FPTReduction M Param.clique Param.mcc) ∧ Param.W1Hard M Param.mcc :=
+  ⟨⟨Param.cliqueReduction M⟩, Param.w1Hard_mcc h⟩
+
+/-- **Corollary 1.2** with the hypothesis on counting written out. The only other input is the
+W[1]-hardness of Clique. -/
+example (M : Param.CostModel) (hW1 : Param.W1Hard M Param.clique)
     (hcount : ∃ t : Param.Poset → ℕ, M.Runs (fun P : Param.Poset => P.code.count) t ∧
       ∃ (f : ℕ → ℕ) (e : ℕ), ∀ P : Param.Poset,
         t P ≤ f (P.code.td + P.code.height) * (P.code.N + 1) ^ e) :
     ∀ P, Param.W1 M P → Param.FPT M P :=
-  Param.fpt_of_w1 M hW1 hF hG hcount
+  Param.fpt_of_w1 M hW1 hcount
 
 /-- The laws of a cost model are consistent: the model in which every function runs in any time
 satisfies them. That model makes every problem FPT; the corollary is meant for machine models
@@ -175,6 +190,9 @@ example : Param.CostModel where
   filter _ := trivial
   any := ⟨0, trivial⟩
   range := ⟨0, 0, trivial⟩
+  length := ⟨0, 0, trivial⟩
+  flatten := ⟨0, trivial⟩
+  getD _ := ⟨0, 0, trivial⟩
   arith _ := trivial
 
 /-! ### The tree machine -/
@@ -193,12 +211,11 @@ example (o : Param.Op) (a b : ℕ) :
   ⟨.op o _, .hd _⟩
 
 /-- Corollary 1.2 on the tree machine. -/
-example (hW1 : Param.W1Hard Param.treeModel Param.mcc)
-    (hF : Param.BuildsFellows Param.treeModel) (hG : Param.BuildsGadget Param.treeModel)
+example (hW1 : Param.W1Hard Param.treeModel Param.clique)
     (hcount : Param.FPTComputable Param.treeModel Param.posetsTd
       fun P : Param.Poset => P.code.count) :
     ∀ P, Param.W1 Param.treeModel P → Param.FPT Param.treeModel P :=
-  Param.fpt_of_w1_tree hW1 hF hG hcount
+  Param.fpt_of_w1_tree hW1 hcount
 
 #print Param.CostModel
 #print Param.FPTReduction
@@ -211,8 +228,8 @@ example (hW1 : Param.W1Hard Param.treeModel Param.mcc)
 #print Param.wcs
 #print Param.W1
 #print Param.W1Hard
-#print Param.BuildsFellows
-#print Param.BuildsGadget
+#print Param.clique
+#print Param.cliqueMCC
 #print Param.mccQueries
 #print Param.queriesOf
 #print Param.window
@@ -220,6 +237,10 @@ example (hW1 : Param.W1Hard Param.treeModel Param.mcc)
 #print Param.Prog
 #print Param.Eval
 #print Param.TRuns
+#check Param.pt_fellowsCode
+#check Param.pt_gadgetCode
+#check Param.cliqueReduction
+#check Param.w1Hard_iff
 #check Param.fpt_of_w1
 #check Param.fpt_of_w1_td
 #check Param.fpt_of_w1_tree
@@ -242,9 +263,19 @@ example (hW1 : Param.W1Hard Param.treeModel Param.mcc)
 #print axioms Param.mccQueries_correct
 #print axioms Param.sizePoly_fellowsCode
 #print axioms Param.sizePoly_gadgetCode
+#print axioms Param.pt_fellowsCode
+#print axioms Param.pt_gadgetCode
+#print axioms Param.clique_iff_mcc
+#print axioms Param.pt_cliqueMCC
+#print axioms Param.cliqueReduction
+#print axioms Param.FPTReduction.trans
+#print axioms Param.W1Hard.trans
+#print axioms Param.w1Hard_iff
+#print axioms Param.w1Hard_mcc
 #print axioms Param.pts_mccQueries
 #print axioms Param.fptComputable_mccQueries
 #print axioms Param.mccReduction
+#print axioms Param.fpt_of_w1_mcc
 #print axioms Param.fpt_of_w1
 #print axioms Param.fpt_of_w1_td
 #print axioms Param.Eval.det
@@ -282,8 +313,9 @@ example (hW1 : Param.W1Hard Param.treeModel Param.mcc)
 #print axioms HasseTreedepth.hasseTreedepth_reduction
 
 /-! The construction is computable: the gadget poset of one edge for `r = 1` and `p = 5` has as
-many elements as its type, trial division agrees with `Nat.Prime` below 200, and a Multicolored
-Clique instance with `k = 1` and one vertex gives one query. -/
+many elements as its type, trial division agrees with `Nat.Prime` below 200, a Multicolored
+Clique instance with `k = 1` and one vertex gives one query, and the Multicolored Clique instance
+of one edge with `k = 2` has four vertices and four true entries. -/
 #eval show IO Unit from do
   let g : Param.GraphCode := ⟨2, fun i j => decide (i ≠ j)⟩
   let N := (Param.gadgetCode g 1 5).N
@@ -294,6 +326,9 @@ Clique instance with `k = 1` and one vertex gives one query. -/
     throw (IO.userError "trial division")
   let x : Param.MCCCode := ⟨1, 1, fun _ _ => false, fun _ => 0⟩
   unless (Param.mccQueries x).length == 1 do throw (IO.userError "k = 1 queries")
+  let y := Param.cliqueMCC (g, 2)
+  let yEdges := ((Param.rowsOf y.adj).map fun l => (l.filter id).length).sum
+  unless y.n == 4 && yEdges == 4 do throw (IO.userError s!"clique instance {y.n} {yEdges}")
   IO.println s!"gadget poset of one edge, r = 1, p = 5: {N} elements, {pairs} order relations"
 
 open Lean
@@ -317,5 +352,5 @@ open Lean
             throwError "Nonstandard dependency {a} from {n}"
           unless seen.contains a do seen := seen.push a
       IO.println s!"checked {name} {data.constNames.size} {thms - before}"
-  if mods != 31 || decls == 0 then throwError "Expected 31 project modules, found {mods}"
+  if mods != 36 || decls == 0 then throwError "Expected 36 project modules, found {mods}"
   IO.println s!"modules={mods} declarations={decls} theorems={thms} axioms={seen}"

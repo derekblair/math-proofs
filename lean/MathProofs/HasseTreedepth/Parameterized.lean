@@ -16,9 +16,10 @@ of the paper and to prove its complexity-theoretic steps.
   functions between types with codes (`Codes.lean`). The closure laws of a model are fields of
   the structure, not axioms: larger time bounds; only output codes matter (`recode`); identity and
   constants; composition, pairing and projections; branching on a Boolean; mapping and filtering a
-  list with an environment; disjunction of a list; the list `[0, …, n - 1]`; and arithmetic in
-  time quadratic in the bit lengths. `TreeMachine.lean` defines a machine model and proves all
-  of them for it.
+  list with an environment; disjunction of a list; the list `[0, …, n - 1]`; the length of a list,
+  concatenation of the lists of a list, and the entry at an index; and arithmetic in time
+  quadratic in the bit lengths. `TreeMachine.lean` defines a machine model and proves all of them
+  for it.
 * Derived laws: negation, conjunction, comparisons, divisibility (`CostModel.dvd`), plain `map`.
 * `PolyIn`, `PT`, `SizePoly`: time polynomial in a size function, polynomial time, and results of
   polynomial size. `PTS` bundles the last two: functions of this kind compose without side
@@ -27,9 +28,9 @@ of the paper and to prove its complexity-theoretic steps.
 * `FPTBound`, `FPTComputable`, `FPT`: time `f (param x) * (size x + 1)^e`.
 * `FPTReduction` (many-one) and `TTReduction` (truth-table, with polynomially many queries of
   bounded parameter and size, and a combining function of polynomial time), with the identity
-  reduction `FPTReduction.refl`. FPT is closed under both (`FPTReduction.fpt`, `TTReduction.fpt`),
-  and under a change of parameter that bounds the old parameter by a function of the new one
-  (`FPT.withParam`).
+  reduction `FPTReduction.refl` and composition `FPTReduction.trans`. FPT is closed under both
+  (`FPTReduction.fpt`, `TTReduction.fpt`), and under a change of parameter that bounds the old
+  parameter by a function of the new one (`FPT.withParam`).
 * `PolyBounded`: bounded by a polynomial, with the closure lemmas used for size bounds.
 -/
 
@@ -80,6 +81,16 @@ structure CostModel where
   any : ∃ c, Runs (fun l : List Bool => l.any id) fun l => c * (l.length + 1)
   /-- The list `[0, 1, …, n - 1]` in time polynomial in `n`. -/
   range : ∃ c e, Runs List.range fun n => c * (n + 1) ^ e
+  /-- The length of a list in time polynomial in it. -/
+  length {α : Type} [Code α] :
+    ∃ c e, Runs (fun l : List α => l.length) fun l => c * (l.length + 1) ^ e
+  /-- Concatenating the lists of a list in linear time. -/
+  flatten {α : Type} [Code α] :
+    ∃ c, Runs (fun l : List (List α) => l.flatten)
+      fun l => c * ((l.map List.length).sum + l.length + 1)
+  /-- The entry of a list at an index, or a default, in time polynomial in the index. -/
+  getD {α : Type} [Code α] (d : α) :
+    ∃ c e, Runs (fun q : List α × ℕ => q.1.getD q.2 d) fun q => c * (q.2 + 1) ^ e
   /-- Arithmetic in time quadratic in the bit lengths. -/
   arith (o : Op) : Runs (fun q : ℕ × ℕ => o.eval q.1 q.2) fun q => Op.cost q.1 q.2
 
@@ -415,6 +426,18 @@ theorem range : SizePoly List.range :=
     have : n * n ≤ (n + 1 + 1) ^ 2 := by nlinarith
     nlinarith⟩
 
+theorem length : SizePoly fun l : List α => l.length :=
+  PolyIn.self.mono fun l => by
+    show csize l.length ≤ csize l
+    rw [csize_nat, csize_list]
+    omega
+
+theorem flatten : SizePoly fun l : List (List α) => l.flatten := PolyIn.self.mono csize_flatten_le
+
+theorem getD (d : α) : SizePoly fun q : List α × ℕ => q.1.getD q.2 d :=
+  (PolyIn.self.add (PolyIn.const (csize d))).mono fun q =>
+    (csize_getD_le q.1 q.2 d).trans (Nat.add_le_add_right (csize_fst_le q) _)
+
 end SizePoly
 
 namespace PT
@@ -535,6 +558,23 @@ theorem any : PT M fun l : List Bool => l.any id :=
   ⟨_, h, ((PolyIn.const c).mul (PolyIn.self.add (PolyIn.const 1))).mono fun l =>
     Nat.mul_le_mul_left _ (by have := length_le_csize l; omega)⟩
 
+theorem length : PT M fun l : List α => l.length := by
+  obtain ⟨c, e, h⟩ := M.length (α := α)
+  exact ⟨_, h, c, e, fun l => Nat.mul_le_mul_left _
+    (Nat.pow_le_pow_left (by have := length_le_csize l; omega) e)⟩
+
+theorem flatten : PT M fun l : List (List α) => l.flatten := by
+  obtain ⟨c, h⟩ := M.flatten (α := α)
+  exact ⟨_, h, c, 1, fun l => by
+    have := sum_length_add_length_lt_csize l
+    rw [pow_one]
+    exact Nat.mul_le_mul_left _ (by omega)⟩
+
+theorem getD (d : α) : PT M fun q : List α × ℕ => q.1.getD q.2 d := by
+  obtain ⟨c, e, h⟩ := M.getD d
+  exact ⟨_, h, c, e, fun q => Nat.mul_le_mul_left _
+    (Nat.pow_le_pow_left (by have := csize_snd_le q; rw [csize_nat] at this; omega) e)⟩
+
 end PT
 
 /-! ### Polynomial time with results of polynomial size -/
@@ -619,6 +659,42 @@ theorem filter {p : γ × α → Bool} (hp : PT M p) :
 theorem range : PTS M List.range := ⟨PT.range, SizePoly.range⟩
 
 theorem any : PTS M fun l : List Bool => l.any id := of_bool PT.any
+
+theorem length : PTS M fun l : List α => l.length := ⟨PT.length, SizePoly.length⟩
+
+theorem flatten : PTS M fun l : List (List α) => l.flatten := ⟨PT.flatten, SizePoly.flatten⟩
+
+theorem getD (d : α) : PTS M fun q : List α × ℕ => q.1.getD q.2 d := ⟨PT.getD d, SizePoly.getD d⟩
+
+/-! #### Derived list operations -/
+
+/-- Mapping without an environment. -/
+theorem map' {f : α → β} (hf : PTS M f) : PTS M (List.map f) :=
+  (((const ()).pair ident).comp (map (snd.comp hf))).of_eq fun _ => rfl
+
+/-- Concatenation of two lists: the pair `(l, l')` has the code of the list `[l, l']`. -/
+theorem append : PTS M fun q : List α × List α => q.1 ++ q.2 := by
+  have h : PTS M fun q : List α × List α => [q.1, q.2] :=
+    (fst.pair (snd.pair (const ()))).recode fun _ => rfl
+  exact (h.comp flatten).of_eq fun q => by simp
+
+/-- Mapping a function with list values and concatenating, with an environment. -/
+theorem flatMap {f : γ × α → List β} (hf : PTS M f) :
+    PTS M fun q : γ × List α => q.2.flatMap fun a => f (q.1, a) :=
+  ((map hf).comp flatten).of_eq fun _ => List.flatMap_def
+
+/-- The sum of a list of numbers: the length of the concatenated ranges. -/
+theorem sum : PTS M fun l : List ℕ => l.sum :=
+  (((map' range).comp flatten).comp length).of_eq fun l => by
+    rw [List.length_flatten, List.map_map]
+    induction l with
+    | nil => rfl
+    | cons a l ih => simp [ih]
+
+/-- The entry of a computed list at a computed index. -/
+theorem getD₂ {L : α → List β} {I : α → ℕ} (hL : PTS M L) (hI : PTS M I) (d : β) :
+    PTS M fun a => (L a).getD (I a) d :=
+  (hL.pair hI).comp (getD d)
 
 end PTS
 
@@ -793,6 +869,38 @@ theorem FPTReduction.fpt (R : FPTReduction M P Q) (hQ : FPT M Q) : FPT M P := by
             (P.size x + 1) ^ (em + es * e) :=
         Nat.add_le_add (h1.trans (Nat.mul_le_mul_left _ h3)) (h2.trans (Nat.mul_le_mul_left _ h4))
     _ = _ := by ring
+
+/-- **FPT many-one reductions compose.** The parameter bound of the composite is a monotone
+majorant, since the parameter bound of the second reduction is applied to a bound, not to the
+parameter itself. -/
+def FPTReduction.trans {R : ParamProblem} (F : FPTReduction M P Q) (G : FPTReduction M Q R) :
+    FPTReduction M P R where
+  map x := G.map (F.map x)
+  correct x := (F.correct x).trans (G.correct (F.map x))
+  computable := by
+    obtain ⟨tF, hF, fF, eF, hfF⟩ := F.computable
+    obtain ⟨tG, hG, fG, eG, hfG⟩ := G.computable
+    obtain ⟨fs, es, hfs⟩ := F.size_le
+    refine ⟨_, M.comp hF hG,
+      fun k => fF k + sup fG (F.paramBound k) * (fs k + 1) ^ eG, eF + es * eG, fun x => ?_⟩
+    have h1 := hfF x
+    have h2 := (hfG (F.map x)).trans (query_bound fG eG (F.param_le x) (hfs x))
+    have h3 := succ_pow_le (s := P.size x) (Nat.le_add_right eF (es * eG))
+    have h4 := succ_pow_le (s := P.size x) (Nat.le_add_left (es * eG) eF)
+    calc tF x + tG (F.map x)
+        ≤ fF (P.param x) * (P.size x + 1) ^ (eF + es * eG) +
+            sup fG (F.paramBound (P.param x)) * (fs (P.param x) + 1) ^ eG *
+              (P.size x + 1) ^ (eF + es * eG) :=
+          Nat.add_le_add (h1.trans (Nat.mul_le_mul_left _ h3))
+            (h2.trans (Nat.mul_le_mul_left _ h4))
+      _ = _ := by ring
+  paramBound k := sup G.paramBound (F.paramBound k)
+  param_le x := (G.param_le (F.map x)).trans (le_sup G.paramBound (F.param_le x))
+  size_le := by
+    obtain ⟨fs, es, hfs⟩ := F.size_le
+    obtain ⟨gs, eg, hgs⟩ := G.size_le
+    exact ⟨fun k => sup gs (F.paramBound k) * (fs k + 1) ^ eg, es * eg, fun x =>
+      (hgs (F.map x)).trans (query_bound gs eg (F.param_le x) (hfs x))⟩
 
 /-- **FPT is closed under FPT truth-table reductions.** -/
 theorem TTReduction.fpt (R : TTReduction M P Q) (hQ : FPT M Q) : FPT M P := by

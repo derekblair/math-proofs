@@ -489,6 +489,178 @@ theorem tRuns_range : TRuns List.range fun n => (n + 1) ^ 3 := by
   show 1 + 1 + 1 + (n * (2 * Op.cost n 1 + 20) + 2 + 1 + 1) + 1 ≤ 60 * ((n + 1) ^ 3 + 1)
   omega
 
+/-! ### Length, concatenation and indexing -/
+
+/-- The step of the length: `node e (node x (leaf n)) ↦ leaf (n + 1)`. -/
+def lenStep : Prog := .comp (.node (.comp .tl .tl) (.lit (.leaf 1))) (.op .add)
+
+/-- The length of a list, by a loop that counts its nodes. -/
+def lengthProg : Prog :=
+  .comp (.node (.lit (.leaf 0)) (.node .id (.lit (.leaf 0))))
+    (.comp (foldProg lenStep) (.comp .tl .tl))
+
+theorem lenLoop_eval {α : Type} (φ : α → BTree) (e : BTree) (N : ℕ) :
+    ∀ (l : List α) (n : ℕ), n + l.length ≤ N →
+    EvalLE (foldProg lenStep) (.node e (.node (listCode (l.map φ)) (.leaf n)))
+      (.node e (.node (.leaf 0) (.leaf (n + l.length)))) (l.length * (Op.cost N 1 + 30) + 30)
+  | [], n, _ => (EvalLE.loopStop ((EvalLE.tl _).comp (EvalLE.hd _)) rfl).mono (by simp)
+  | a :: l, n, hn => by
+    have hstep :
+        EvalLE lenStep (.node e (.node (φ a) (.leaf n))) (.leaf (n + 1)) (Op.cost N 1 + 6) :=
+      ((((EvalLE.tl _).comp (EvalLE.tl _)).node (EvalLE.lit _ _)).comp (EvalLE.op Op.add _)).mono
+        (by
+          show 1 + 1 + 1 + 1 + 1 + Op.cost n 1 + 1 ≤ Op.cost N 1 + 6
+          have := size_mono (show n ≤ N by simp only [List.length_cons] at hn; omega)
+          omega)
+    have h1 := foldBody_eval (rest := listCode (l.map φ)) hstep
+    have h2 := lenLoop_eval φ e N l (n + 1) (by simp only [List.length_cons] at hn; omega)
+    rw [show n + 1 + l.length = n + (a :: l).length by simp only [List.length_cons]; omega] at h2
+    refine (EvalLE.loopStep ((EvalLE.tl _).comp (EvalLE.hd _)) rfl h1 h2).mono ?_
+    simp only [List.length_cons]
+    rw [Nat.add_mul, one_mul]
+    omega
+
+theorem tRuns_length {α : Type} [Code α] :
+    TRuns (fun l : List α => l.length) fun l => (l.length + 1) ^ 3 := by
+  refine ⟨lengthProg, 60, fun l => ?_⟩
+  have h := lenLoop_eval enc (.leaf 0) l.length l 0 (by omega)
+  rw [Nat.zero_add] at h
+  have hall := ((EvalLE.lit (.leaf 0) (enc l)).node ((EvalLE.id _).node (EvalLE.lit _ _))).comp
+    (h.comp ((EvalLE.tl _).comp (EvalLE.tl _)))
+  refine hall.mono ?_
+  beta_reduce
+  have hc : Op.cost l.length 1 ≤ (l.length + 2) ^ 2 :=
+    (Op.cost_le l.length 1).trans (le_of_eq (by ring_nf))
+  set n := l.length
+  have h1 : n * (Op.cost n 1 + 30) ≤ n * ((n + 2) ^ 2 + 30) := Nat.mul_le_mul_left _ (by omega)
+  have h2 : n * ((n + 2) ^ 2 + 30) + 40 ≤ 60 * ((n + 1) ^ 3 + 1) := by
+    have e1 : n * ((n + 2) ^ 2 + 30) + 40 = n ^ 3 + 4 * n ^ 2 + 34 * n + 40 := by ring
+    have e2 : 60 * ((n + 1) ^ 3 + 1) = 60 * n ^ 3 + 180 * n ^ 2 + 180 * n + 120 := by ring
+    rw [e1, e2]
+    linarith [Nat.zero_le (n ^ 3), Nat.zero_le (n ^ 2)]
+  omega
+
+/-- The step of the concatenation: push the entries of the next list onto the accumulator. -/
+def flatStep : Prog :=
+  .comp (.node (.lit (.leaf 0)) .tl) (.comp (foldProg consStep) (.comp .tl .tl))
+
+/-- Concatenating the lists of a list, by pushing all entries onto an accumulator and reversing
+it. -/
+def flattenProg : Prog :=
+  .comp (.node (.lit (.leaf 0)) (.node .id (.lit (.leaf 0))))
+    (.comp (foldProg flatStep) (.comp (.comp .tl .tl) revProg))
+
+theorem foldl_flatten_listCode {α : Type} (g : α → BTree) (l : List (List α)) (zs : List BTree) :
+    l.foldl (fun t xs => xs.foldl (fun t' a => BTree.node (g a) t') t) (listCode zs) =
+      listCode ((l.flatten.map g).reverse ++ zs) := by
+  induction l generalizing zs with
+  | nil => rfl
+  | cons xs l ih =>
+    rw [List.foldl_cons, foldl_map_listCode, ih, List.flatten_cons, List.map_append,
+      List.reverse_append, List.append_assoc]
+
+theorem flatStep_eval {α : Type} [Code α] (e : BTree) (xs : List α) (acc : BTree) :
+    EvalLE flatStep (.node e (.node (enc xs) acc))
+      (xs.foldl (fun t a => BTree.node (enc a) t) acc) (37 * xs.length + 40) := by
+  have hf := foldProg_eval enc consStep (.leaf 0) (fun a acc => .node (enc a) acc) (fun _ => 7)
+    xs acc fun a _ acc => ((EvalLE.tl _).comp (EvalLE.hd _)).node ((EvalLE.tl _).comp (EvalLE.tl _))
+  have hall := ((EvalLE.lit (.leaf 0) (.node e (.node (enc xs) acc))).node (EvalLE.tl _)).comp
+    (hf.comp ((EvalLE.tl _).comp (EvalLE.tl _)))
+  refine hall.mono ?_
+  simp only [List.map_const', List.sum_replicate, smul_eq_mul]
+  omega
+
+theorem tRuns_flatten {α : Type} [Code α] :
+    TRuns (fun l : List (List α) => l.flatten) fun l => (l.map List.length).sum + l.length := by
+  refine ⟨flattenProg, 120, fun l => ?_⟩
+  have hf := foldProg_eval enc flatStep (.leaf 0)
+    (fun xs acc => xs.foldl (fun t a => BTree.node (enc a) t) acc)
+    (fun xs => 37 * xs.length + 40) l (.leaf 0) fun xs _ acc => flatStep_eval _ xs acc
+  rw [show (BTree.leaf 0) = listCode [] from rfl, foldl_flatten_listCode, List.append_nil] at hf
+  have hr := revProg_eval (l.flatten.map enc).reverse
+  rw [List.reverse_reverse, List.length_reverse, List.length_map] at hr
+  have hall := ((EvalLE.lit (listCode []) (enc l)).node ((EvalLE.id _).node (EvalLE.lit _ _))).comp
+    (hf.comp (((EvalLE.tl _).comp (EvalLE.tl _)).comp hr))
+  have hout : enc l.flatten = listCode (l.flatten.map enc) := rfl
+  rw [hout]
+  refine hall.mono ?_
+  have hs : (l.map fun xs => 37 * xs.length + 40).sum =
+      37 * (l.map List.length).sum + 40 * l.length := by
+    rw [show (fun xs : List α => 37 * xs.length + 40) = fun xs => 37 * List.length xs + 40 from rfl,
+      sum_map_affine]
+  rw [hs, List.length_flatten]
+  beta_reduce
+  omega
+
+/-- One round of the index loop: `node l (leaf i) ↦ node (tl l) (leaf (i - 1))`. -/
+def dropStep : Prog := .node (.comp .hd .tl) (.comp (.node .tl (.lit (.leaf 1))) (.op .sub))
+
+/-- The entry at an index, or the default `d`: drop as many entries, then take the head. -/
+def getDProg (d : BTree) : Prog := .comp (.loop .tl dropStep) (.cond .hd (.comp .hd .hd) (.lit d))
+
+theorem tl_listCode (zs : List BTree) : (listCode zs).tl = listCode zs.tail := by
+  cases zs <;> rfl
+
+theorem dropLoop_eval (N : ℕ) : ∀ i, i ≤ N → ∀ zs : List BTree,
+    EvalLE (.loop .tl dropStep) (.node (listCode zs) (.leaf i))
+      (.node (listCode (zs.drop i)) (.leaf 0)) (i * (Op.cost N 1 + 10) + 2)
+  | 0, _, zs => (EvalLE.loopStop (EvalLE.tl _) rfl).mono (by simp)
+  | i + 1, hi, zs => by
+    have hb : EvalLE dropStep (.node (listCode zs) (.leaf (i + 1)))
+        (.node (listCode zs.tail) (.leaf i)) (Op.cost N 1 + 8) := by
+      have h := ((EvalLE.hd (.node (listCode zs) (.leaf (i + 1)))).comp (EvalLE.tl _)).node
+        (((EvalLE.tl _).node (EvalLE.lit (.leaf 1) _)).comp (EvalLE.op Op.sub _))
+      rw [show (BTree.node (listCode zs) (.leaf (i + 1))).hd.tl = listCode zs.tail from
+        tl_listCode zs] at h
+      refine h.mono ?_
+      show 1 + 1 + 1 + (1 + 1 + 1 + Op.cost (i + 1) 1 + 1) + 1 ≤ Op.cost N 1 + 8
+      have := size_mono hi
+      omega
+    have ih := dropLoop_eval N i (by omega) zs.tail
+    rw [List.drop_tail] at ih
+    refine (EvalLE.loopStep (EvalLE.tl _) rfl hb ih).mono ?_
+    rw [Nat.add_mul, one_mul]
+    omega
+
+theorem getD_eq_drop {α : Type} (l : List α) (i : ℕ) (d : α) :
+    l.getD i d = match l.drop i with
+      | [] => d
+      | a :: _ => a := by
+  rw [List.getD_eq_getElem?_getD, ← List.head?_drop]
+  cases l.drop i <;> rfl
+
+theorem tRuns_getD {α : Type} [Code α] (d : α) :
+    TRuns (fun q : List α × ℕ => q.1.getD q.2 d) fun q => (q.2 + 1) ^ 3 := by
+  refine ⟨getDProg (enc d), 60, fun ⟨l, i⟩ => ?_⟩
+  have h := dropLoop_eval i i le_rfl (l.map enc)
+  rw [← List.map_drop] at h
+  have hout : enc ((l, i).1.getD (l, i).2 d) =
+      (match l.drop i with
+        | [] => enc d
+        | a :: _ => enc a) := by
+    show enc (l.getD i d) = _
+    rw [getD_eq_drop]
+    cases l.drop i <;> rfl
+  rw [hout]
+  have hc : Op.cost i 1 ≤ (i + 2) ^ 2 := (Op.cost_le i 1).trans (le_of_eq (by ring_nf))
+  have h1 : i * (Op.cost i 1 + 10) ≤ i * ((i + 2) ^ 2 + 10) := Nat.mul_le_mul_left _ (by omega)
+  have h2 : i * ((i + 2) ^ 2 + 10) + 10 ≤ 60 * ((i + 1) ^ 3 + 1) := by
+    have e1 : i * ((i + 2) ^ 2 + 10) + 10 = i ^ 3 + 4 * i ^ 2 + 14 * i + 10 := by ring
+    have e2 : 60 * ((i + 1) ^ 3 + 1) = 60 * i ^ 3 + 180 * i ^ 2 + 180 * i + 120 := by ring
+    rw [e1, e2]
+    linarith [Nat.zero_le (i ^ 3), Nat.zero_le (i ^ 2)]
+  cases hd : l.drop i with
+  | nil =>
+    rw [hd] at h
+    refine (h.comp (EvalLE.condFalse (EvalLE.hd _) rfl (EvalLE.lit _ _))).mono ?_
+    show i * (Op.cost i 1 + 10) + 2 + (1 + 1 + 1) + 1 ≤ 60 * ((i + 1) ^ 3 + 1)
+    omega
+  | cons a rest =>
+    rw [hd] at h
+    refine (h.comp (EvalLE.condTrue (EvalLE.hd _) rfl ((EvalLE.hd _).comp (EvalLE.hd _)))).mono ?_
+    show i * (Op.cost i 1 + 10) + 2 + (1 + (1 + 1 + 1) + 1) + 1 ≤ 60 * ((i + 1) ^ 3 + 1)
+    omega
+
 /-- **The tree machine as a cost model**: every law of `CostModel` holds. -/
 def treeModel : CostModel where
   Runs f t := TRuns f t
@@ -534,6 +706,15 @@ def treeModel : CostModel where
   range := ⟨1, 3, by
     obtain ⟨P, c, hP⟩ := tRuns_range
     exact ⟨P, c, fun n => (hP n).mono (by simp)⟩⟩
+  length {α} _ := ⟨1, 3, by
+    obtain ⟨P, c, hP⟩ := tRuns_length (α := α)
+    exact ⟨P, c, fun l => (hP l).mono (by simp)⟩⟩
+  flatten {α} _ := ⟨1, by
+    obtain ⟨P, c, hP⟩ := tRuns_flatten (α := α)
+    exact ⟨P, c, fun l => (hP l).mono (Nat.mul_le_mul_left _ (by beta_reduce; omega))⟩⟩
+  getD d := ⟨1, 3, by
+    obtain ⟨P, c, hP⟩ := tRuns_getD d
+    exact ⟨P, c, fun q => (hP q).mono (by simp)⟩⟩
   arith o := ⟨.op o, 1, fun q => (EvalLE.op o _).mono (by
     show Op.cost q.1 q.2 ≤ 1 * (Op.cost q.1 q.2 + 1)
     omega)⟩

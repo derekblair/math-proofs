@@ -8,7 +8,7 @@ Let $G$ be a finite simple graph on $n$ vertices and let $r\ge1$. For every prim
 * $P_p$ has at most $(n+r+2)^4(p+1)$ elements and height at most $3r+9$.
 * If $G$ has treedepth at most $d$, the cover graph of $P_p$ has treedepth at most $r\max(d,r-1)+2r+6$.
 
-Lean proves all three. So deciding whether $G$ has an equitable $r$-coloring takes polynomially many counting queries, each with cover-graph treedepth and height bounded by a function of $d+r$. Fellows et al. reduce Multicolored Clique to Equitable Coloring instances whose treedepth is at most the number of colors plus three; Lean proves this reduction too, with five repairs listed in §6 of the paper. Together, exact linear-extension counting is not fixed-parameter tractable in the treedepth of the cover graph plus the height unless FPT = W[1]. Lean derives this relative to a cost model (`HasseTreedepth.Param.fpt_of_w1`), with W[1] defined through weighted circuit satisfiability. A concrete machine model, the tree machine, satisfies the laws of the cost model. The queries are built by explicit functions, and their polynomial running time is proved from the laws, except for two matrices. Three explicit hypotheses are not proved: the W[1]-hardness of Multicolored Clique, which is cited, and the polynomial running time of building the two matrices, whose sizes are proved polynomial. See the [remaining gaps](../../VERIFY-191.md#remaining-gaps).
+Lean proves all three. So deciding whether $G$ has an equitable $r$-coloring takes polynomially many counting queries, each with cover-graph treedepth and height bounded by a function of $d+r$. Fellows et al. reduce Multicolored Clique to Equitable Coloring instances whose treedepth is at most the number of colors plus three; Lean proves this reduction too, with five repairs listed in §6 of the paper. Together, exact linear-extension counting is not fixed-parameter tractable in the treedepth of the cover graph plus the height unless FPT = W[1]. Lean derives this relative to a cost model (`HasseTreedepth.Param.fpt_of_w1`), with W[1] defined through weighted circuit satisfiability. A concrete machine model, the tree machine, satisfies the laws of the cost model. The queries are built by explicit functions, and their polynomial running time is proved from the laws. Lean also proves the reduction from Clique to Multicolored Clique. One explicit hypothesis is not proved: the W[1]-hardness of Clique, which is cited. See the [remaining gaps](../../VERIFY-191.md#remaining-gaps).
 
 The note's poset first used Claims 14–15 of Eiben, Ganian, Kangas and Ordyniak as a black box for a larger construction. Here the residue of the extension count modulo $p$ is proved directly for the compressed poset. The height bound $3r+9$ improves the note's $3r+11$.
 
@@ -58,8 +58,8 @@ exec 9<&-
 
 | File | SHA-256 |
 |---|---|
-| [paper.tex](paper.tex) | `039180a5b00450d58e330cae4940422bc40e19ffdad31bd50b87d794ad739f1e` |
-| [paper.pdf](paper.pdf) | `024fdc1be0bf1f348f26197085e5cb2d9d887f8a539586337a232e1bcde86ad5` |
+| [paper.tex](paper.tex) | `5aefbc177f053fb5e11663e2710116ed326c0ff8ae85d0a421dc1be1246ea63d` |
+| [paper.pdf](paper.pdf) | `47b434a2e022f9484d79fb1df4a4d7cba5dea14aa1341e9008c1dd39afa65fd5` |
 
 ## Citation
 

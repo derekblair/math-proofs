@@ -22,7 +22,8 @@ nodes and large otherwise.
   most `d`, and satisfied by an assignment with exactly `k` true inputs? The parameter is `k`.
   Codes that are not such circuits are no-instances.
 * `W1 M P`: `P` has an FPT reduction in the cost model `M` to `wcs d` for some `d`.
-* `W1Hard M Q`: every problem of `W1 M` has an FPT reduction in `M` to `Q`.
+* `W1Hard M Q`: every problem of `W1 M` has an FPT reduction in `M` to `Q`. It passes along FPT
+  reductions (`W1Hard.trans`), and holds iff every `wcs d` reduces to `Q` (`w1Hard_iff`).
 
 The FPT reductions of `Parameterized.lean` also bound the size of the image, which in a machine
 model follows from the running time.
@@ -152,6 +153,21 @@ def W1Hard (M : CostModel) (Q : ParamProblem) : Prop :=
 
 /-- The circuit problems are in W[1]. -/
 theorem w1_wcs (M : CostModel) (d : ℕ) : W1 M (wcs d) := ⟨d, ⟨FPTReduction.refl M (wcs d)⟩⟩
+
+variable {M : CostModel}
+
+/-- W[1]-hardness passes along FPT reductions. -/
+theorem W1Hard.trans {Q R : ParamProblem} (h : W1Hard M Q) (G : FPTReduction M Q R) :
+    W1Hard M R := fun P hP =>
+  let ⟨F⟩ := h P hP
+  ⟨F.trans G⟩
+
+/-- A problem is W[1]-hard iff every circuit problem `wcs d` has an FPT reduction to it. -/
+theorem w1Hard_iff {Q : ParamProblem} :
+    W1Hard M Q ↔ ∀ d, Nonempty (FPTReduction M (wcs d) Q) :=
+  ⟨fun h d => h _ (w1_wcs M d), fun h _ ⟨d, ⟨F⟩⟩ =>
+    let ⟨G⟩ := h d
+    ⟨F.trans G⟩⟩
 
 end Param
 
