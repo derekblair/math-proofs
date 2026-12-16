@@ -361,18 +361,18 @@ time and use a depth-first recursion on midpoint ideals. The midpoint
 recursion has logarithmic depth. At most $5n+1$ signed requests are
 pending at once, so neither stage needs an exponential table.
 
-\subhead{Scope}
-Lean proves both counts and the attained minimum on numbered orders.
-Starting with the strict comparison matrix, one fixed machine returns
-the count and minimum in $\ostar(2.4889^n)$ moves and polynomial space,
-including instruction generation. A finite controller constructs all
-three matchings, compares the four prices and computes the selected
-split. When A wins, the entire run meets the sharper bound. For the
-other branches, the volume proof uses distinct endpoint occurrences,
-$D=n!$ and fixed-width residues. Lean verifies the signed stack bound
-and finite programs for generating children, evaluating singleton
-weights, combining words and recovering the count. The move bound for
-the interval traversal and its links to these programs remains open.
+\subhead{Verified bit bounds}
+Lean proves the two bounds on numbered orders. One fixed machine
+returns the count and attained minimum in $\ostar(2.4889^n)$ moves.
+For the count alone, a fixed controller reads the unary dimension and
+the strict comparison matrix, constructs three matchings and compares
+all four prices. It runs A directly if selected. Otherwise it uses
+$D=n!$ and a stack of signed requests, midpoint scans and saved
+residues. A finite program rewrites the top instruction and copies the
+suffix in polynomial time. Each scan on $q$ labels pays for $2^{q+1}-1$
+nodes plus the work at accepted cuts. Including all transfers and
+exact division, the count takes $\ostar(2.47144^n)$ moves.
+Both storage bounds hold at every move.
 
 \vfill\noindent{\smallrm [1] R. P. Stanley, {\fontsize{10}{11}\itshape Two poset polytopes},
 Discrete Comput. Geom. 1 (1986), 9--23, Corollary 4.2.}\par

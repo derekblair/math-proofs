@@ -1,7 +1,7 @@
 import MathProofs.PolyspacePoset.Headline
 import MathProofs.PolyspacePoset.Alternatives
 import MathProofs.PolyspacePoset.UniformDevice
-import MathProofs.PolyspacePoset.SignedBudget
+import MathProofs.PolyspacePoset.FastCounter
 
 /-! Trust audit for the count and jump algorithms, including private and generated
 declarations. Run separately against the newly built modules. -/
@@ -32,7 +32,7 @@ open Lean
         used := used.insert a
   IO.println s!"{seen.size} modules, {entries} stored entries, {checked} declarations, {theorems} theorem entries"
   IO.println s!"Axiom union {used.toList.mergeSort (fun a b => a.toString < b.toString)}"
-  unless seen.size == 406 && theorems ≥ 2269 do throwError "incomplete audit"
+  unless seen.size == 441 && theorems ≥ 2379 do throwError "incomplete audit"
 
 #print axioms PolyspacePoset.midpoint_bijection
 #print axioms PolyspacePoset.tails_card
@@ -353,3 +353,36 @@ open Lean
 #print axioms PolyspacePoset.Store.Physical.Builder.visit_value
 #print axioms PolyspacePoset.Store.Physical.Builder.visits_complete
 #print axioms PolyspacePoset.Store.Physical.Builder.signed_budget
+#print axioms PolyspacePoset.Store.Physical.Builder.Weighted.compile_single
+#print axioms PolyspacePoset.Store.Physical.Builder.Weighted.compile_split
+#print axioms PolyspacePoset.Store.Physical.Builder.Weighted.compile_check
+#print axioms PolyspacePoset.Store.Physical.Builder.Weighted.compile_pick
+#print axioms PolyspacePoset.Store.Physical.Builder.Weighted.compile_right
+#print axioms PolyspacePoset.Store.Physical.Builder.Weighted.compile_join
+#print axioms PolyspacePoset.Store.Physical.Builder.Weighted.compile_visit
+#print axioms PolyspacePoset.Store.Physical.Builder.Weighted.compile_deposit
+#print axioms PolyspacePoset.Store.Physical.Builder.Weighted.compile_completion
+#print axioms PolyspacePoset.Store.Physical.Builder.Weighted.print_root
+#print axioms PolyspacePoset.Store.Physical.Builder.Weighted.table_handles
+#print axioms PolyspacePoset.Store.Physical.Builder.Weighted.print_step
+#print axioms PolyspacePoset.Store.Physical.Builder.Weighted.capacity_poly
+#print axioms PolyspacePoset.Store.Physical.Builder.Weighted.midpoint_pair
+#print axioms PolyspacePoset.Store.Physical.Builder.Weighted.midpoint_scan
+#print axioms PolyspacePoset.Store.Physical.Builder.Weighted.midpoint_run
+#print axioms PolyspacePoset.Store.Physical.Builder.Weighted.interval_visit
+#print axioms PolyspacePoset.Store.Physical.Builder.Weighted.visit_trace
+#print axioms PolyspacePoset.Store.Physical.Builder.Weighted.signed_trace
+#print axioms PolyspacePoset.Store.Physical.Builder.Weighted.rewrite_device
+#print axioms PolyspacePoset.Store.Physical.Builder.Weighted.output_fixed
+#print axioms PolyspacePoset.Store.Physical.Builder.Weighted.dispatch_entry
+#print axioms PolyspacePoset.Store.Physical.Builder.Weighted.print_flight
+#print axioms PolyspacePoset.Store.Physical.Builder.Weighted.supports
+#print axioms PolyspacePoset.Store.Physical.Builder.Weighted.trace_flight
+#print axioms PolyspacePoset.Store.Physical.Builder.Weighted.opening_flight
+#print axioms PolyspacePoset.Store.Physical.Builder.Weighted.packet_flight
+#print axioms PolyspacePoset.Store.Physical.Builder.Weighted.recovers
+#print axioms PolyspacePoset.Store.Physical.Builder.Weighted.post_flight
+#print axioms PolyspacePoset.Store.Physical.Builder.Weighted.rate_poly
+#print axioms PolyspacePoset.Store.Physical.Builder.Weighted.weighted_execution
+#print axioms PolyspacePoset.Store.Physical.Builder.Weighted.selected_execution
+#print axioms PolyspacePoset.Store.Physical.Builder.Weighted.fast_counter
