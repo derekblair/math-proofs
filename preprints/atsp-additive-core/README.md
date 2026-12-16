@@ -4,7 +4,7 @@
 
 The input has signed binary weights, arbitrary outside and crossing arcs, and a supplied min-plus factorization on the core. The paper presents an exact optimization argument using port links, assignments and a path-cover recursion. It also describes the bounded-depth overlay variant and when a hidden core can be recovered.
 
-**Formal status is partial.** Lean proves exact optimum costs for every core size, including a fallback for small cores. It also checks the five bounds on call counts. For fixed layouts it bounds Boolean operations and live bits for global-factor recognition and signed matching. The path recursion has a separate resource proof that assumes a budget for mask operations. The full bit-time and polynomial-space analysis, the separate coloring algorithm and the specialized typed variants remain open in Lean.
+**Formal status is partial.** Lean proves exact optimum costs for every core size. For the main solver it bounds time and peak storage with dimension-specific Boolean programs and assigned costs for mask and control operations. The five exponential estimates apply to that schedule up to polynomial factors. Uniform program construction and control, the full bit-time and polynomial-space bounds, the separate coloring algorithm and specialized typed variants remain open in Lean.
 
 ## Reproduction
 

@@ -1,6 +1,6 @@
 # PR #181 · Exact polynomial-space directed TSP with a structured core
 
-**PARTIAL.** Lean proves an attained optimum for the original directed tour problem for every supplied core size. It bounds the global-factor mask search and signed assignment in a fixed-layout Boolean model. A fixed-cut path and assignment calculation has a resource bound with an abstract mask budget. The five exponential estimates are still theorems about call counts. Uniform end-to-end bit-time and polynomial space, the outside-parameter algorithm and the specialized typed claims remain open in Lean. Keep the draft open.
+**PARTIAL.** Lean proves an attained optimum for every supplied core size. It now proves the main and overlay time estimates and polynomial storage for a streamed schedule with dimension-specific Boolean programs and explicit local charges. The five rates bound ticks of that schedule up to polynomial factors. The proof does not yet give uniform bit-time and polynomial space starting from the original binary input. The outside-parameter method and specialized typed algorithms also remain open. Keep the draft open.
 
 [Paper](preprints/atsp-additive-core/paper.pdf) · [Source](preprints/atsp-additive-core/paper.tex) · [Proof map](lean/docs/atsp-additive-core.md) · [Library](lean/MathProofs/ATSPCore.lean) · [Audit](lean/ATSPCoreAudit.lean) · [Dossier](research/reports/2026-11-29-additive-core-tsp/README.md)
 
@@ -70,18 +70,47 @@ $$
 \text{peak bits}\le g+(d+1)(4n+10).
 $$
 
-The bound includes the unsuccessful branches. `after_search` proves correctness on the full matrix. `compose_search` charges one test and, only on success, a single optimization. Given time and peak bounds $u,q$ for that continuation on feasible masks, the composite time is at most the search bound plus $1+u$ and the peak is at most the maximum of the search bound for space and $n+1+\max(1,q)$. The optimization resource premise is open.
+The bound includes the unsuccessful branches. `after_search` proves correctness on the full matrix. `compose_search` charges one test and, only on success, a single optimization. Given time and peak bounds $u,q$ for that continuation on feasible masks, the composite time is at most the search bound plus $1+u$ and the peak is at most the maximum of the search bound for space and $n+1+\max(1,q)$. The recovery schedule below supplies concrete continuation charges for the actual mask, including the cost of producing a tagged result on failure.
 
 **Guards.** `Guard.guard_resources` compiles the two predicates `Stream.treeTest` and `Stream.linkTest` on the domain of bounded-sequence guesses. It charges at most `guardFee n a` ticks and peak bits on every such input, including rejection. The ports carry the physical masks, links, pins and row prescriptions. Three cardinality tests are redundant on this domain by `small_size` and `setting_size`. The remaining tests include row visibility, jumps through a pin, active-port connectivity, emitter checks and pin endpoints. `reachBits` proves that unrolling to the ambient vertex count suffices even when the allowed mask changes. The guard theorem does not charge constructing or enumerating its inputs.
 
 **Assignment.** `Chip.matching_resources` takes the original network data and a square row/column guess, the active-port mask and locked-row prescription. The bound `Bounded N (2^b)` includes all stored entries, even padding. `port_count` counts the input bits. The circuit computes eligibility and each cheapest available charge, then chooses the least boundary slack with deterministic ties. `reduce_correct` justifies the padded $n(n+1)$ rounds, including frozen rounds on failure. The circuit stores equality tables for the matching and every re-rooted alternative. A factor sum costs at most $2^{b+1}$ in magnitude. From a $2^k$ bound a round preserves a $2^{k+2}$ bound on all dual labels. Differences of candidate slacks have magnitude at most $6\cdot 2^k$. The signed width parameter is $B=b+1+2n(n+1)+4$. The result has $B+1$ payload bits and a separate availability bit. The upper bound `matchFee n a b` on both ticks and peak bits includes edge-table construction, all pivot and owner selections, updates, final signed accumulation and result copies. Its definition is an explicit polynomial obtained by charging all the Boolean instructions. No assignment oracle is assumed.
 
-**Path price and combination.** `evaluation` uses a bit-valued transition table and compiled signed addition and minimum. `packed_inj` gives unique decoding on the safe range. `path_resources` constructs the entire tagged table from direct prices, flags and pins for a fixed physical cut $P$. With $q$ letters, $R$ states and $q\le 2^k$, the table occupies $nR^2(n+b+2)$ bits. Setup and retention are included. In addition to setup, `path_bill` charges at most `visits P k * pathFactor n b` ticks and `(k+1)*pathFrame n b` live bits. `path_decision` connects the result to physical routing for proper pins. `price_pair` constructs a common program for a fixed cut, with the path and matching data supplied on Boolean ports. It bounds the time and storage for summing the two prices by `pairTime` and `pairSpace`, including sign extension, addition and simultaneous storage. This prices one prescription. The midpoint control uses abstract masks with a declared `maskFee n = 6*n+6` for each local control step. There is no gate-level proof of that fee here.
+**Path price and combination.** `evaluation` uses a bit-valued transition table and compiled signed addition and minimum. `packed_inj` gives unique decoding on the safe range. `path_resources` constructs the entire tagged table from direct prices, flags and pins for a fixed physical cut $P$. With $q$ letters, $R$ states and $q\le 2^k$, the table occupies $nR^2(n+b+2)$ bits. Setup and retention are included. In addition to setup, `path_bill` charges at most `visits P k * pathFactor n b` ticks and `(k+1)*pathFrame n b` live bits. `path_decision` connects the result to physical routing for proper pins. `price_pair` constructs a common program for a fixed cut, with the path and matching data supplied on Boolean ports. It bounds the time and storage for summing the two prices by `pairTime` and `pairSpace`, including sign extension, addition and simultaneous storage. This prices one prescription. The midpoint control uses abstract masks with a declared `maskFee n = 6*n+6` for each local control step. The single-step result below covers the selection predicates and updates on prepared ports. The rest of the controller still needs a bit implementation.
+
+### From a prescribed cut to the whole schedule
+
+The next results are in `ATSPCore.Meter`. For a run $r$ with a tagged signed output, `FitsRun r z w p` asserts correct packing of $z$, safety of its width, at most $wp$ ticks and at most $p$ working bits. Thus an exponential weight need never appear in a register. All sizes in the following estimates are bounds on mathematical observations of the run.
+
+1. **Enumeration.** `sequence_bound` pays for all skips and updates on an alphabet of size $u$ to depth $j$, with weight $(u+1)^j$ even when multiple sequences produce the same object. `all_bound` uses $2^a$ for the active sets. `pick_bound` uses the binomial weight and includes the pruned nodes. `shape_iff` reduces validity on every generated cut to $2d+s\le p$ inside the numeric ranges. `skipped` proves the value of an entire failed layer is missing. `Pick.one_step` compiles the zero and supply checks, the union with the pivot mask and the decremented unary demand within `maskFee`, given the masks and unary counters. It assumes prepared inputs, including the pivot.
+2. **Actual guard sites.** `Kit` contains eight programs shared across all cuts. The first guard bit controls the row minimum and a single path calculation. The second gates the signed matcher at each prescription. `assign_ok`, `pricePins_ok` and `price_ok` include the failed guards, scalar minima, repeated settings, sign extension, summation and output storage. `ledger n a L` is the assigned charge for local control and storing a frame of masks and settings. It is $8((n+a+1)^2+n(a+1)n+a+a(L+3)+1)$.
+3. **Transition layout.** Every exit is a column and every letter lies outside the columns. Thus the previous label at the head of a nonempty pending list distinguishes the unused exit from a previous letter. The length identifies the cursor. `slots` proves a bijection, with a single empty slot. `state_count` gives exactly $1+d(q+1)$ states. `layout_ok` tabulates by these positions. `read_ok` checks the two state keys, direct availability and pin condition, including the empty state. `route_ok` retains the current table while pricing its paths. There is no per-cut instruction list in `Kit`.
+4. **Summation.** `visit_ok` handles the three physical selections and the word bound. `optimize_ok` covers the numeric loops, even when $m=0$. Put $G=$ `workCap n a b L k`, with $k$ as above. For any $B$ bounding `branch` for all $d\le m$, $d+s\le (L+1)m$, `resources` gives the packed value of `Stream.optimize` with
+$$
+ \mathrm{ticks}\ \le B\cdot\mathrm{extras}(n,a,L)\,2^{(2k+5)k}G,\qquad
+ \mathrm{peak}\ \le G.
+$$
+The common maximum in `max_leading` is only used in the proof. `five_rates` bounds these ticks in each of the five rows by the final base to the power $n$ times $G$ under `Room`.
+5. **Program storage.** `image_unique` encodes an ordered net with $i$ inputs, $o$ outputs and at most $g$ instructions in $g(5+2(i+g))+o(i+g)$ bits. The false pin uses the zero address, inputs and registers use one-hot addresses, and each occupied slot has a presence bit and a four-bit truth table. `program_size` gives an injective encoding of the whole kit in `programSize n a b` bits. The proof counts the eight programs separately from the working peak. Encoding capacity alone does not construct the programs.
+6. **Quantifiers and input size.** `polynomial` bounds `budget` by $(N+2)^e$ with one exponent for all $n,a,b\le N$ and $m,L\le n$. This covers $G$ plus program storage and the fallback polynomial. For $n\ge2$ the padded size $N_0=n^2(b+1)+2na(b+2)$ majorizes $n,a,b$. Here $b$ is a magnitude parameter with absolute values at most $2^b$ for every stored charge, including padding. Internal signed inputs can use an extra sign-extension bit. `structured_time` chooses $e$ before the types and a kit before the core, factors and prices. For nontrivial labels, the plain promise and $2m\le p$, `PricedRun` certifies an attained minimum, safe packed output and
+$$
+ \mathrm{ticks}\le \binom pm36^m(n+a+1)^{17a}2^{(2k+5)k}(N_0+2)^e,\qquad
+ \mathrm{peak}+\mathrm{programSize}\le (N_0+2)^e .
+$$
+For $2h\le p$, $L\le n$ and a representing overlay of depth at most $L$, `overlay_run` uses the same polynomial, replaces the leading factor by $\binom ph4^{m+h}(1+t)^h(1+1/(4t))^m$ for rational $t>0$, and uses exponent $17a(L+1)$ on $n+a+1$.
+
+### Recovery and dispatch
+
+`decode_ok` scans little-endian bits from the most significant end, doubling a saturated prefix mask and adding the next bit. For cap $u$ and length $j$ its charge is at most $4u+2+j(3u+1)$ ticks and $4u+2$ peak bits, independent of the decoded integer. `encoded_search` uses a family indexed by capped depth. Its time adds both decoding bounds and one step to the search estimate. The peak adds at most $6n+6$ bits. Search still answers the original, unclamped question.
+
+`dispatch_ok` prices the exact full-label size split, including the zero and singleton conventions and `fallback_ok` for small cores. Its time is `scale` times `dispatchCap`, with peak at most `dispatchCap`. The fallback weight is $4^{n-1}(1+8n)^{\lceil\log_2 n\rceil}$, with the predecessor loop in the polynomial. `detector` and `overlay_ok` include the comparison of original prices with global factors to recover the mandatory exceptions. For search time and peak bounds $t,p$ and the actual result mask, let $(u,q)$ be `resumeBill`. Failure only copies a missing scalar. Success pays `lowFee` plus one dispatch in both measures. `recover_ok` gives the correct tagged answer with time at most $t+1+u$ and peak at most $\max(p,n+2+q)$. These are working charges.
+
+`family_size` bounds the storage of the exception detector and $n+1$ pairs of search program and optimization kit, including unused depths. The encoding pads the nets to their capacity. `peak_poly` bounds this entire code capacity plus peak working memory by $(N+2)^e$ for any $N$ majorizing $n,a,b$. `full_recovery` chooses the exponent and then, for each dimension, the family before the input valuation or either binary parameter. It combines the search answer, tagged optimum or failure, additive time bound and polynomial storage. The model treats inputs as read-only. Selection by capped depth, including the use of the cap to index the continuation kit, still uses abstract control.
 
 ### Remaining proof obligations
 
-- **Main solver resources.** Give a uniform encoded implementation with bounded generation of the finite layouts and code, mask operations and state indices, including the cut-dependent path layout. Implement and charge the outer subset and sequence generators, construction of sparse prescriptions, shape tests, minima and fallback. Integrate the two compiled guards at the actual call sites and count every invocation, including rejected guesses. Relate their work and that of the shared path and assignment computations to the full call bounds. Bound simultaneous storage of code or generated instructions, tables, masks, indices, continuations, paths, partial assignments and all stacks. Derive the advertised main and overlay bounds in input bit length $N$.
-- **Recognition composition.** Implement binary parameter decoding and clamping and uniform generation of the controller. Supply the full optimizer bound needed by `compose_search` and account for preparing its input on the original labels. The capped mask search, witness extraction and conditional composition costs above are proved.
+- **Uniform main and overlay resources.** Construct the eight programs and their wiring deterministically within polynomial resources from encoded dimensions. The existential gate compiler and injectivity of code storage do not establish this. Implement the charged controller on bits, including finite iteration order, counters, mask scans and updates, sparse row insertion, state addresses, table reads, variable layouts, level computation and stack management. Prove a simulation respecting the assigned charges or a uniform polynomial overhead, including simultaneous storage of code, data and live frames. Relate signed padding, unavailable entries, crossings, core masks and the overlay inputs to the original binary length $N$. The bounds above concern the specified schedule.
+- **Uniform recognition and composition.** Generate or stream the depth-indexed search programs and the low-price circuit uniformly. Charge the uniform construction work and temporary storage, depth selection, port preparation and conversion of the recovered mask, original prices and eligibility flags into the optimizer input. Link the bit implementation to the proved search and single-continuation schedules with polynomial simultaneous space. Binary decoding, correctness, composition and storage of the fixed program family are proved.
 - **Outside parameter.** Prove the streamed perfect-color construction and cost, simultaneous selection of one boundary label per bucket, the middle assignments, profile convolutions, colored-word charges and connected stitching with the claimed fixed-width $2^{O(m)}\operatorname{poly}(N)$ time and polynomial space. The sharper splitter constants in the reports require a family with $e^{k+o(k)}\operatorname{poly}(N)$ members, polynomial delay and polynomial space. The targets before the $2^{o(m)}\operatorname{poly}(N)$ factor are $(16 e^2(2a+1)^2)^m$ for factors or one-sided types and $(16(3eab)^2)^m$ for rectangular types.
 - **Typed recognition.** Prove the missing-core one-sided recognizer, including the small-size potential fit, protected representative guesses, normalization at the two anchors, type-specific conflict branches, and the fixed-map triangle and rectangle sufficiency. Prove the $(a+1)^m n^{O(a)}\operatorname{poly}(N)$ search cost, the fixed-map $O^*(4^m)$ alternative and the corresponding composition bounds.
 - **Restricted optimization.** The additive, rectangular and one-sided cover, matching, transport and color specializations remain written proofs. For $t\ge1$ the leading estimate to connect to those algorithms is $(2t+z)^{2m}(1+4/t^2)^p$ with $z=1,\sqrt{ab},a$ respectively, where $b$ is the column type count. Prove the profile cost $(n+1)^{O(ab)}$ or $(n+1)^{O(a^2)}$ in addition to the recursion overhead, and the rectangular streamed alternative with $2^{O(ab\log^2(n+1))}$ overhead and uniform polynomial space. At 90% core this includes the $1.85$ additive and $1.995$ eight-type time bases.
@@ -92,9 +121,15 @@ The submitted PR was `579e82f37d6b2d20c5caf16556eb92e91300eee9`. Merge `3fb701ec
 
 An earlier verification head was `31f914ba29fb993e4e8896ead25507088fba4dc3`. That tranche retained master through #172 (`066c1491d3c659b209224eda7c928ea11a091087`) and #140 (`d6621b1b7d4b7cec9604f5d27c483cf2ab87bdef`) in merges `703972926fa38d3f5e89202ff63b944f0b1af80b` and `aae66e36600f28cc4ea55479f23a22f3229f954f`. The revised manuscript uses the sparse row prescriptions and signed square assignment above. Literature performance claims, priority and the separate prototype programs are outside this audit.
 
-This pass began at `e1d2c17f2d092095a271ca204b1e26ae6a6e7c16`. Merge `c8f4603215c2fecaa796e1219e82f027079348c1` retained master `b587f10d13a2a6b209d7b8a7d5fab533466c6459` through #184. The contents and Lean umbrella keep both sets of entries. The original research tree is unchanged.
+The preceding pass began at `e1d2c17f2d092095a271ca204b1e26ae6a6e7c16`. Merge `c8f4603215c2fecaa796e1219e82f027079348c1` retained master `b587f10d13a2a6b209d7b8a7d5fab533466c6459` through #184. The contents and Lean umbrella keep both sets of entries. The original research tree is unchanged.
+
+The present work began at `166a7eab8977ea9c97fe87f7d423975c5b7db7e4` with master through #184 already integrated. Master advanced to `8f73672eb43ffd53f57d53417920a7250333fcf0` through #176 during the build queue. Merge `3a7c212d4c0b3025b499717a9cf77fcc9e5d13a4` preserved both developments. This pass adds the complete charged optimization schedule and recovery bounds described above.
 
 ### Independent finite controls
+
+An independent implementation checked 24,612 binary decodes at caps 0 through 11, including the integers adjacent to $2^{4096}$. It enumerated every core through eight labels for $L=0,1,2$. Across 48,384 size layers, the three physical choices produced 271,803 cuts, exactly the binomial products. The cardinality test accepted 180,461 and rejected 91,342, agreeing with the full shape predicate in each case.
+
+The path cursor enumeration reproduced the original set of states without duplication on 33,302 ordered layouts with 281,148 states. The check covered all row and column masks up to seven labels in increasing and decreasing exit order. A separate bit calculation checked the zero and feasibility tests, decremented demand and inclusion mask at 710,672 selection nodes through nine labels. These finite controls exercise the formulas independently of Lean.
 
 A separate signed bit simulation checked 37,448 triples at widths $b=0$ through $4$. The greedy mask search agreed with exhaustive subset and walk tests on 15,996 decisions, including all ternary arc classifications through three labels and 50 seeded graphs at each size from four through seven. It visited 38,242 nodes and made 143,337 cleanliness tests.
 
@@ -110,18 +145,18 @@ A separate check compared the global-factor deletion search with exhaustive subs
 
 ### Fresh Lean verification on bakkie
 
-Fresh archive builds on 16 December 2026 UTC used commit `3f59d4e13f3c37711f5f6228fa5b428ef9065f2f`. The subsequent changes cover only the manuscript, documentation, contents and verification record.
+Fresh archive builds on 16 December 2026 UTC used commit `251c3e47bca4169ad02bc0ba82c390f582ab236f`. The subsequent changes cover only the manuscript, documentation, contents and verification record.
 
 - Elan used the repository pin `leanprover/lean4:v4.35.0`, compiler `eb6cafb7290e8bd5f2937522d8d804f58f02bafc` and Mathlib `56a005855ea17e0b0958f73ec801ae140b0a1679`. All nine dependency checkouts matched their manifest revisions with clean tracked files.
-- The two fresh builds started in separate empty output trees and used only the pinned dependency libraries and each build's own output. Each module was compiled in dependency order with `lean -R . --trust=0 -DwarningAsError=true`. All builds were serialized with `flock` on `/tmp/math-lean-build.lock` and a 100 GiB floor. Minimum available bytes were 1,632,769,200,128 for the library, 1,632,771,485,696 for the originals and 1,633,007,304,704 for the paper.
-- All 97 changed Lean files have zero whole-word matches for `sorry`, `admit` and `native_decide`. The umbrella and contents retain all prior lines, adding three and two lines respectively. Compilation covered the PR family. The unrelated umbrella imports were checked by diff.
+- The two fresh builds started in separate empty output trees and used only the pinned dependency libraries and each build's own output. Each module was compiled in dependency order with `lean -R . --trust=0 -DwarningAsError=true`. All builds were serialized with `flock` on `/tmp/math-lean-build.lock` and a 100 GiB floor. Minimum available bytes were 1,632,264,638,464 for the library, 1,632,260,767,744 for the originals and 1,632,299,249,664 for the paper.
+- All 134 changed Lean files have zero whole-word matches for `sorry`, `admit` and `native_decide`. The umbrella and contents retain all prior lines, adding three and two lines respectively. Compilation covered the PR family. The unrelated umbrella imports were checked by diff.
 - The negative control `leanchecker -v MathProofs.ATSPCore.Missing` failed as expected. Replay of `MathProofs.ATSPCore` matched both the source and build lists. The six original modules replayed separately. Named axiom prints cover every explicit theorem and lemma. The audits check transitive axiom dependencies of every declaration in scope, including generated names. Imported dependencies and audit drivers are excluded from the declaration counts.
 
 | Scope | Modules | Named axiom prints | Declarations | Theorem declarations | Nonstandard axioms |
 |---|---:|---:|---:|---:|---:|
-| Library with aggregate | 89 | 466 | 2,372 | 1,345 | 0 |
+| Library with aggregate | 126 | 609 | 3,133 | 1,734 | 0 |
 | Original modules | 6 | 26 | 85 | 63 | 0 |
-| Combined | 95 | 492 | 2,457 | 1,408 | 0 |
+| Combined | 132 | 635 | 3,218 | 1,797 | 0 |
 
 The axiom union is exactly `propext`, `Classical.choice` and `Quot.sound`.
 
@@ -131,8 +166,8 @@ Two independent directories used Tectonic 0.17.0 in untrusted, cached-only mode 
 
 | File | SHA-256 |
 |---|---|
-| [paper.pdf](preprints/atsp-additive-core/paper.pdf), 10 pages, 85,888 bytes | `f4909100ca90650d7e89f3f9296fcb2bdfb366898884a706fbd68d47e7fb6f83` |
-| [paper.tex](preprints/atsp-additive-core/paper.tex) | `cfa6382306d4d9458b110759ad3b5d949daab6532707845a41ba56a2257e60b0` |
+| [paper.pdf](preprints/atsp-additive-core/paper.pdf), 10 pages, 85,916 bytes | `46254761166e0c4fc47528bd22c32be6ad385a939ed1cab45c3f7c1be8087d77` |
+| [paper.tex](preprints/atsp-additive-core/paper.tex) | `b24f29719fcbc094bf005b43d80730426eebb48b9216cb5c34ad3941387749fe` |
 
 ## Library statements and axiom output
 
@@ -552,6 +587,249 @@ ATSPCore.Guard.guard_resources (V I : Type) [Fintype V] [Fintype I] (L : ℕ) :
         (r.value true = true ↔ ATSPCore.Stream.linkTest d.P d.A d.W d.B L d.f) ∧
           r.ticks ≤ ATSPCore.Guard.guardFee (Fintype.card V) (Fintype.card I) ∧
             r.peak ≤ ATSPCore.Guard.guardFee (Fintype.card V) (Fintype.card I)
+def ATSPCore.Meter.FitsRun : {b : ℕ} → ATSPCore.Circuit.Run (ATSPCore.Circuit.Scalar b) → Option ℤ → ℕ → ℕ → Prop :=
+fun {b} r z w p => ATSPCore.Circuit.Models r z (w * p) p
+structure ATSPCore.Meter.Kit (V I : Type) [Fintype V] [Fintype I] (b L : ℕ) : Type
+number of parameters: 6
+fields:
+  ATSPCore.Meter.Kit.test : ATSPCore.Circuit.Net (ATSPCore.Guard.Port V I) Bool
+  ATSPCore.Meter.Kit.matchNet : ATSPCore.Chip.Matcher V I b
+  ATSPCore.Meter.Kit.small : ATSPCore.Circuit.Arithmetic (ATSPCore.Meter.money (Fintype.card V) b)
+  ATSPCore.Meter.Kit.path : ATSPCore.Circuit.Arithmetic (ATSPCore.Circuit.pathWidth (Fintype.card V) b)
+  ATSPCore.Meter.Kit.big : ATSPCore.Circuit.Arithmetic (ATSPCore.Meter.outWidth (Fintype.card V) b)
+  ATSPCore.Meter.Kit.guards : ∀ (d : ATSPCore.Guard.Guess V I L),
+      let r := ATSPCore.Circuit.fire self.test (ATSPCore.Guard.input d);
+      (r.value false = true ↔ ATSPCore.Stream.treeTest d.P d.A d.W d.B) ∧
+        (r.value true = true ↔ ATSPCore.Stream.linkTest d.P d.A d.W d.B L d.f) ∧
+          r.ticks ≤ ATSPCore.Guard.guardFee (Fintype.card V) (Fintype.card I) ∧
+            r.peak ≤ ATSPCore.Guard.guardFee (Fintype.card V) (Fintype.card I)
+  ATSPCore.Meter.Kit.matching : ∀ (d : ATSPCore.Chip.Branch V I b),
+      let t := ATSPCore.Chip.matchFee (Fintype.card V) (Fintype.card I) b;
+      ATSPCore.Circuit.Models (ATSPCore.Circuit.fire self.matchNet (ATSPCore.Chip.pins d)) (ATSPCore.Chip.optimum d) t t
+  ATSPCore.Meter.Kit.bounded : self.matchNet.ops.length ≤ ATSPCore.Chip.matchGates (Fintype.card V) (Fintype.card I) b
+constructor:
+  ATSPCore.Meter.Kit.mk {V I : Type} [Fintype V] [Fintype I] {b L : ℕ}
+    (test : ATSPCore.Circuit.Net (ATSPCore.Guard.Port V I) Bool) (matchNet : ATSPCore.Chip.Matcher V I b)
+    (small : ATSPCore.Circuit.Arithmetic (ATSPCore.Meter.money (Fintype.card V) b))
+    (path : ATSPCore.Circuit.Arithmetic (ATSPCore.Circuit.pathWidth (Fintype.card V) b))
+    (big : ATSPCore.Circuit.Arithmetic (ATSPCore.Meter.outWidth (Fintype.card V) b))
+    (guards :
+      ∀ (d : ATSPCore.Guard.Guess V I L),
+        let r := ATSPCore.Circuit.fire test (ATSPCore.Guard.input d);
+        (r.value false = true ↔ ATSPCore.Stream.treeTest d.P d.A d.W d.B) ∧
+          (r.value true = true ↔ ATSPCore.Stream.linkTest d.P d.A d.W d.B L d.f) ∧
+            r.ticks ≤ ATSPCore.Guard.guardFee (Fintype.card V) (Fintype.card I) ∧
+              r.peak ≤ ATSPCore.Guard.guardFee (Fintype.card V) (Fintype.card I))
+    (matching :
+      ∀ (d : ATSPCore.Chip.Branch V I b),
+        let t := ATSPCore.Chip.matchFee (Fintype.card V) (Fintype.card I) b;
+        ATSPCore.Circuit.Models (ATSPCore.Circuit.fire matchNet (ATSPCore.Chip.pins d)) (ATSPCore.Chip.optimum d) t t)
+    (bounded : matchNet.ops.length ≤ ATSPCore.Chip.matchGates (Fintype.card V) (Fintype.card I) b) :
+    ATSPCore.Meter.Kit V I b L
+ATSPCore.Meter.toolkit (V I : Type) [Fintype V] [Fintype I] (b L : ℕ) : Nonempty (ATSPCore.Meter.Kit V I b L)
+ATSPCore.Meter.sequence_bound {X Y : Type} {b p w : ℕ} [DecidableEq Y] (c : ATSPCore.Circuit.Arithmetic b) (d : ℕ)
+  (S : Finset X) (z : Y) (put : X → Y → Y) (k : ℕ) (f : Y → ATSPCore.Circuit.Run (ATSPCore.Circuit.Scalar b))
+  (g : Y → Option ℤ) (pos : 1 ≤ w) (h : ∀ y ∈ ATSPCore.sequenceSet S z put k, ATSPCore.Meter.FitsRun (f y) (g y) w p) :
+  ATSPCore.Meter.FitsRun (ATSPCore.Meter.sequence c d S z put k f) (ATSPCore.Stream.choices S z put k g)
+    ((S.card + 1) ^ k * w) (ATSPCore.Meter.seqCap S.card b d k p)
+ATSPCore.Meter.shape_iff {V : Type} {L : ℕ} [Fintype V] {S : Finset V} {P : ATSPCore.Parts V} {d s : ℕ}
+  (mem : P ∈ ATSPCore.cutsOf S d s) (hd : d ≤ (Finset.univ \ S).card) (hs : d + s ≤ (L + 1) * (Finset.univ \ S).card) :
+  P.Shape S L ↔ 2 * d + s ≤ S.card
+ATSPCore.Meter.assign_ok {V I : Type} {b L : ℕ} [Fintype V] [Fintype I] (c : ATSPCore.Meter.Kit V I b L)
+  (j : ATSPCore.Meter.Job V I b) {P : ATSPCore.Parts V} {A : Finset I} {W : Finset (I × I)} {B : Finset (V × V)}
+  (sq : P.R.card = P.U.card) (hw : W ∈ ATSPCore.smallSets (I × I) (A.card - 1))
+  (hb : B ∈ ATSPCore.smallSets (V × V) W.card) :
+  ATSPCore.Meter.FitsRun (ATSPCore.Meter.assign c j P A W B) (ATSPCore.Stream.assign j.N P A W B L)
+    (ATSPCore.Meter.rowsWeight (Fintype.card V) (Fintype.card I) L)
+    (ATSPCore.Meter.assignCap (Fintype.card V) (Fintype.card I) b L)
+ATSPCore.Meter.slots {V : Type} {es : List V} {Q : Finset V} (h : ∀ x ∈ es, x ∉ Q) :
+  Function.Bijective (ATSPCore.Meter.stateOf es Q)
+ATSPCore.Meter.state_count {V : Type} [Fintype V] (P : ATSPCore.Parts V) :
+  Fintype.card (ATSPCore.Circuit.Place P) = P.exits.card * (P.letters.card + 1) + 1
+ATSPCore.Meter.route_ok {V I : Type} {b k w : ℕ} [Fintype V] (P : ATSPCore.Parts V)
+  (u : ATSPCore.Circuit.Arithmetic (ATSPCore.Circuit.pathWidth (Fintype.card V) b)) (d : ATSPCore.Circuit.Roads V I b)
+  (size : P.letters.card ≤ 2 ^ k) (pos : 1 ≤ w) (count : ATSPCore.visits P k ≤ w) :
+  ATSPCore.Meter.FitsRun (ATSPCore.Meter.route P u k (ATSPCore.Circuit.roadInput d))
+    (ATSPCore.Stream.pathCost d.N P d.pins k) w (ATSPCore.Meter.routeCap (Fintype.card V) b k)
+ATSPCore.Meter.price_ok {V I : Type} {b L k w : ℕ} [Fintype V] [Fintype I] (c : ATSPCore.Meter.Kit V I b L)
+  (j : ATSPCore.Meter.Job V I b) {P : ATSPCore.Parts V} {S : Finset V} (sh : P.Shape S L)
+  (size : P.letters.card ≤ 2 ^ k) (pos : 1 ≤ w) (count : ATSPCore.visits P k ≤ w) :
+  ATSPCore.Meter.FitsRun (ATSPCore.Meter.price c j P k) (ATSPCore.Stream.price j.N S P L k)
+    (ATSPCore.extras (Fintype.card V) (Fintype.card I) L * w)
+    (ATSPCore.Meter.priceCap (Fintype.card V) (Fintype.card I) b L k)
+ATSPCore.Meter.optimize_ok {V I : Type} {b L w : ℕ} [Fintype V] [Fintype I] (c : ATSPCore.Meter.Kit V I b L)
+  (j : ATSPCore.Meter.Job V I b) (S : Finset V) (h : ATSPCore.Meter.Leads S.card (Finset.univ \ S).card L w) :
+  have k := ATSPCore.levels S L;
+  ATSPCore.Meter.FitsRun (ATSPCore.Meter.optimize c j S) (ATSPCore.Stream.optimize j.N S L)
+    (w * ATSPCore.Meter.loadFactor (Fintype.card V) (Fintype.card I) L k)
+    (ATSPCore.Meter.workCap (Fintype.card V) (Fintype.card I) b L k)
+def ATSPCore.Meter.workCap : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ :=
+fun n a b L k =>
+  ATSPCore.Meter.ledger n a L +
+    ATSPCore.Meter.rangeCap (n + 1) (ATSPCore.Meter.outWidth n b)
+      (ATSPCore.Meter.rangeCap ((L + 1) * n + 1) (ATSPCore.Meter.outWidth n b) (ATSPCore.Meter.layerCap n a b L k))
+ATSPCore.Meter.resources {V I : Type} {b L : ℕ} [Fintype V] [Fintype I] (c : ATSPCore.Meter.Kit V I b L)
+  (j : ATSPCore.Meter.Job V I b) (S : Finset V) (B : ℚ)
+  (bound :
+    ∀ (d s : ℕ),
+      d ≤ (Finset.univ \ S).card →
+        d + s ≤ (L + 1) * (Finset.univ \ S).card → ATSPCore.branch S.card (Finset.univ \ S).card d s ≤ B) :
+  have r := ATSPCore.Meter.optimize c j S;
+  have z := ATSPCore.Stream.optimize j.N S L;
+  have g := ATSPCore.Meter.limit V I S b L;
+  r.value = ATSPCore.Circuit.packed (ATSPCore.Meter.outWidth (Fintype.card V) b) z ∧
+    ATSPCore.Circuit.Safe (ATSPCore.Meter.outWidth (Fintype.card V) b) z ∧
+      ↑r.ticks ≤ B * ↑(ATSPCore.Meter.loadFactor (Fintype.card V) (Fintype.card I) L (ATSPCore.levels S L)) * ↑g ∧
+        r.peak ≤ g
+ATSPCore.Meter.image_unique {I X : Type} {k : ℕ} {c d : ATSPCore.Circuit.Net I X} (h : c.ops.length ≤ k)
+  (g : d.ops.length ≤ k) (e : ATSPCore.Meter.image k c = ATSPCore.Meter.image k d) : c = d
+ATSPCore.Meter.program_size {V I : Type} {b L : ℕ} [Fintype V] [Fintype I] :
+  ATSPCore.Meter.EncodableIn (ATSPCore.Meter.Kit V I b L)
+    (ATSPCore.Meter.programSize (Fintype.card V) (Fintype.card I) b)
+ATSPCore.Meter.polynomial :
+  ∃ e, ∀ (n a b L m N : ℕ), n ≤ N → a ≤ N → b ≤ N → L ≤ n → m ≤ n → ATSPCore.Meter.budget n a b L m ≤ (N + 2) ^ e
+def ATSPCore.Meter.PricedRun : {V I : Type} →
+  {b L : ℕ} →
+    [inst : Fintype V] →
+      [inst_1 : Fintype I] →
+        ATSPCore.Meter.Job V I b → Finset V → ATSPCore.Meter.Kit V I b L → (V → V → ℤ) → ℚ → ℕ → Prop :=
+fun {V I} {b L} [Fintype V] [Fintype I] j S c wgt rate p =>
+  have r := ATSPCore.Meter.optimize c j S;
+  (∃ z,
+      ATSPCore.Minimum wgt z ∧
+        ATSPCore.Circuit.Safe (ATSPCore.Meter.outWidth (Fintype.card V) b) z ∧
+          r.value = ATSPCore.Circuit.packed (ATSPCore.Meter.outWidth (Fintype.card V) b) z) ∧
+    ↑r.ticks ≤ rate * ↑p ∧ r.peak + ATSPCore.Meter.programSize (Fintype.card V) (Fintype.card I) b ≤ p
+def ATSPCore.Meter.allowance : ℕ → ℕ → ℕ → ℕ → ℕ :=
+fun n a L k => (n + a + 1) ^ (17 * a * (L + 1)) * ATSPCore.Meter.logTerm k
+ATSPCore.Meter.structured_time :
+  ∃ e,
+    ∀ (V I : Type) [inst : Fintype V] [inst_1 : Fintype I] [Nontrivial V] (b : ℕ),
+      ∃ c,
+        ∀ (N : ATSPCore.Network V I) (wgt : V → V → ℤ) (S : Finset V),
+          ATSPCore.Factors N S wgt →
+            2 * (Finset.univ \ S).card ≤ S.card →
+              ∀ (rate : ATSPCore.Bounded (N.overlay wgt S (fun x x_1 => False) wgt) (2 ^ b)),
+                have n := Fintype.card V;
+                have a := Fintype.card I;
+                have m := (Finset.univ \ S).card;
+                ATSPCore.Meter.PricedRun { N := N.overlay wgt S (fun x x_1 => False) wgt, bound := rate } S c wgt
+                  (↑(S.card.choose m) * 36 ^ m * ↑(ATSPCore.Meter.allowance n a 0 (Nat.clog 2 (2 * m))))
+                  ((ATSPCore.Circuit.inputBits n a b + 2) ^ e)
+ATSPCore.Meter.overlay_run {V I : Type} {b L : ℕ} [Fintype V] [Fintype I] [Nontrivial V] {S : Finset V}
+  {N : ATSPCore.Network V I} {wgt D : V → V → ℤ} {E : V → V → Prop} {e : ℕ} (poly : ATSPCore.Meter.FitsBudget e)
+  (c : ATSPCore.Meter.Kit V I b L) (rep : (N.overlay wgt S E D).represents wgt) (hd : ATSPCore.starts E S (L + 1) = ∅)
+  (hp : 2 * ((L + 1) * (Finset.univ \ S).card) ≤ S.card) (hL : L ≤ Fintype.card V)
+  (rate : ATSPCore.Bounded (N.overlay wgt S E D) (2 ^ b)) {t : ℚ} (ht : 0 < t) :
+  have m := (Finset.univ \ S).card;
+  have h := (L + 1) * m;
+  have j := { N := N.overlay wgt S E D, bound := rate };
+  ATSPCore.Meter.PricedRun j S c wgt
+    (↑(S.card.choose h) * 4 ^ (m + h) * (1 + t) ^ h * (1 + 1 / (4 * t)) ^ m *
+      ↑(ATSPCore.Meter.allowance (Fintype.card V) (Fintype.card I) L (ATSPCore.levels S L)))
+    ((ATSPCore.Circuit.inputBits (Fintype.card V) (Fintype.card I) b + 2) ^ e)
+ATSPCore.Meter.five_rates {V I : Type} {b : ℕ} [Fintype V] [Fintype I] [Nonempty V] (j : ATSPCore.Meter.Job V I b)
+  (S : Finset V) (plainKit : ATSPCore.Meter.Kit V I b 0) (dagKit : ATSPCore.Meter.Kit V I b 1)
+  (h : ATSPCore.Stream.Room (Fintype.card V) (Fintype.card I)) :
+  have p := S.card;
+  have m := (Finset.univ \ S).card;
+  have f := ATSPCore.Meter.limit V I S b 0;
+  have g := ATSPCore.Meter.limit V I S b 1;
+  have x := (ATSPCore.Meter.optimize plainKit j S).ticks;
+  have y := (ATSPCore.Meter.optimize dagKit j S).ticks;
+  (9 * m ≤ p → ↑x ≤ (1960 / 1000) ^ Fintype.card V * ↑f) ∧
+    (3 * m ≤ p → ↑x ≤ (3951 / 1000) ^ Fintype.card V * ↑f) ∧
+      (747 * m ≤ 253 * p → ↑x ≤ (3998 / 1000) ^ Fintype.card V * ↑f) ∧
+        (17 * m ≤ 3 * p → ↑y ≤ (3841 / 1000) ^ Fintype.card V * ↑g) ∧
+          (47 * m ≤ 3 * p → ↑y ≤ (1968 / 1000) ^ Fintype.card V * ↑g)
+ATSPCore.Meter.fallback_ok {V I : Type} {b L : ℕ} {wgt : V → V → ℤ} [Fintype V] [Fintype I]
+  (c : ATSPCore.Meter.Kit V I b L) (h : ∀ (u v : V), |wgt u v| ≤ 2 ^ b) (x : V) :
+  ATSPCore.Meter.FitsRun (ATSPCore.Meter.fallback c h x) (ATSPCore.Fallback.solve wgt x)
+    (ATSPCore.Meter.fallWeight (Fintype.card V)) (ATSPCore.Meter.fallCap (Fintype.card V) b)
+ATSPCore.Meter.Pick.one_step (V : Type) [Fintype V] :
+  ∃ c,
+    ∀ (x : ATSPCore.Meter.Pick.Node V),
+      have r := ATSPCore.Circuit.fire c (ATSPCore.Meter.Pick.send x);
+      (∀ (o : ATSPCore.Meter.Pick.Out V), r.value o = true ↔ ATSPCore.Meter.Pick.result x o) ∧
+        r.ticks ≤ ATSPCore.Circuit.maskFee (Fintype.card V) ∧ r.peak ≤ ATSPCore.Circuit.maskFee (Fintype.card V)
+ATSPCore.Meter.decode_ok (n : ℕ) (l : List Bool) :
+  (ATSPCore.Meter.decode n l).value = min (ATSPCore.Meter.number l) n ∧
+    (ATSPCore.Meter.decode n l).ticks ≤ ATSPCore.Meter.decodeFee n l.length ∧
+      (ATSPCore.Meter.decode n l).peak ≤ 4 * n + 2
+ATSPCore.Meter.encoded_search (V I : Type) [Fintype V] [Fintype I] (b : ℕ) :
+  have n := Fintype.card V;
+  have a := Fintype.card I;
+  ∃ c,
+    (∀ (i : Fin (Fintype.card V + 1)), (c i).ops.length ≤ ATSPCore.Circuit.obstructionGates n a b ↑i) ∧
+      ∀ (d : ATSPCore.Circuit.Instance V I b) (depth budget : List Bool),
+        have z := ATSPCore.Meter.encoded c (ATSPCore.Circuit.fields d) depth budget;
+        have t := ATSPCore.cap V (ATSPCore.Meter.number depth);
+        have m := min (ATSPCore.Meter.number budget) n;
+        have g := ATSPCore.Circuit.obstructionGates n a b t;
+        ATSPCore.Circuit.SearchAnswer d (ATSPCore.Meter.number depth) (ATSPCore.Meter.number budget) z.value ∧
+          z.ticks ≤ ATSPCore.Meter.decodeTime n depth.length budget.length + ATSPCore.Circuit.time n g t m ∧
+            z.peak ≤ 6 * n + 6 + ATSPCore.Circuit.live n g m
+ATSPCore.Meter.dispatch_ok {V I : Type} {b L : ℕ} [Fintype V] [Fintype I]
+  (c : ATSPCore.Meter.Kit V I b (ATSPCore.cap V L)) (S : Finset V) (wgt : V → V → ℤ)
+  (h : ∀ (x y : V), |wgt x y| ≤ 2 ^ b) (N : ATSPCore.Network V I) (E : V → V → Prop) (D : V → V → ℤ)
+  (rate : ATSPCore.Bounded (N.overlay wgt S E D) (2 ^ b)) :
+  have m := (Finset.univ \ S).card;
+  ATSPCore.Meter.FitsRun (ATSPCore.Meter.chooseRun c S wgt h { N := N.overlay wgt S E D, bound := rate })
+    (ATSPCore.dispatch N wgt S L E D)
+    (ATSPCore.Meter.scale (Fintype.card V) S.card m (Fintype.card I) (ATSPCore.cap V L))
+    (ATSPCore.Meter.dispatchCap (Fintype.card V) (Fintype.card I) b (ATSPCore.cap V L) m)
+ATSPCore.Meter.overlay_ok {V I : Type} {b L : ℕ} [Fintype V] [Fintype I]
+  (c : ATSPCore.Meter.Kit V I b (ATSPCore.cap V L)) {d : ATSPCore.Meter.Detector V I b} (hd : ATSPCore.Meter.Detects d)
+  (a : ATSPCore.Circuit.Instance V I b) (S : Finset V) :
+  have m := (Finset.univ \ S).card;
+  have g := ATSPCore.Meter.dispatchCap (Fintype.card V) (Fintype.card I) b (ATSPCore.cap V L) m;
+  have p := ATSPCore.Meter.lowFee (Fintype.card V) (Fintype.card I) b;
+  ATSPCore.Circuit.Models (ATSPCore.Meter.withOverlay c d a S) (ATSPCore.dispatch a.N a.w S L (a.N.low a.w) a.w)
+    (p + ATSPCore.Meter.scale (Fintype.card V) S.card m (Fintype.card I) (ATSPCore.cap V L) * g) (p + g)
+ATSPCore.Meter.recover_ok {V I : Type} {b L m t p : ℕ} [Fintype V] [Fintype I]
+  (c : ATSPCore.Meter.Kit V I b (ATSPCore.cap V L)) {d : ATSPCore.Meter.Detector V I b} (hd : ATSPCore.Meter.Detects d)
+  (a : ATSPCore.Circuit.Instance V I b) {r : ATSPCore.Circuit.Run (Option (ATSPCore.Circuit.Mask V))}
+  (h : ATSPCore.Circuit.SearchAnswer a L m r.value) (ht : r.ticks ≤ t) (hp : r.peak ≤ p) :
+  have z := ATSPCore.Circuit.optimizeAfter a L r.value;
+  have u := ATSPCore.Meter.resumeBill a L r.value;
+  (if ∃ S, ATSPCore.Fits (a.N.Admits a.w L) Finset.univ m S then ATSPCore.Answer a.w z else z = none) ∧
+    ATSPCore.Circuit.Models (ATSPCore.Meter.recoverRun c d a r) z (t + (1 + u.1))
+      (max p (Fintype.card V + 1 + (1 + u.2)))
+ATSPCore.Meter.family_size {V I : Type} {b : ℕ} [Fintype V] [Fintype I] :
+  ATSPCore.Meter.EncodableIn (ATSPCore.Meter.Shelf V I b)
+    (ATSPCore.Meter.familySize (Fintype.card V) (Fintype.card I) b)
+ATSPCore.Meter.peak_poly :
+  ∃ e,
+    ∀ (V I : Type) [inst : Fintype V] [inst_1 : Fintype I] (b : ℕ) (a : ATSPCore.Circuit.Instance V I b) (L m : ℕ)
+      (x : Option (ATSPCore.Circuit.Mask V)) (N : ℕ),
+      Fintype.card V ≤ N →
+        Fintype.card I ≤ N →
+          b ≤ N →
+            ATSPCore.Meter.recoveryPeak a L m x + ATSPCore.Meter.familySize (Fintype.card V) (Fintype.card I) b ≤
+              (N + 2) ^ e
+ATSPCore.Meter.full_recovery :
+  ∃ e,
+    ∀ (V I : Type) [inst : Fintype V] [inst_1 : Fintype I] (b : ℕ),
+      have n := Fintype.card V;
+      have w := Fintype.card I;
+      ∃ s,
+        ∀ (a : ATSPCore.Circuit.Instance V I b) (depth budget : List Bool),
+          have L := ATSPCore.Meter.number depth;
+          have m := ATSPCore.Meter.number budget;
+          have t := ATSPCore.cap V L;
+          have d := min m n;
+          have g := ATSPCore.Circuit.obstructionGates n w b t;
+          have x := (ATSPCore.Meter.findCore s a depth budget).value;
+          have z := ATSPCore.Circuit.optimizeAfter a L x;
+          have u := ATSPCore.Meter.resumeBill a L x;
+          have r := ATSPCore.Meter.compute s a depth budget;
+          have p := max (6 * n + 6 + ATSPCore.Circuit.live n g d) (n + 1 + (1 + u.2));
+          ATSPCore.Circuit.SearchAnswer a L m x ∧
+            (if ∃ S, ATSPCore.Fits (a.N.Admits a.w L) Finset.univ m S then ATSPCore.Answer a.w z else z = none) ∧
+              ATSPCore.Circuit.Models r z
+                  (ATSPCore.Meter.decodeTime n depth.length budget.length + ATSPCore.Circuit.time n g t d + (1 + u.1))
+                  p ∧
+                ∀ (N : ℕ), n ≤ N → w ≤ N → b ≤ N → r.peak + ATSPCore.Meter.familySize n w b ≤ (N + 2) ^ e
 'ATSPCore.Stable.sum' depends on axioms: [propext, Classical.choice, Quot.sound]
 'ATSPCore.splice_stable' depends on axioms: [propext, Classical.choice, Quot.sound]
 'ATSPCore.splice_decreases' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -791,6 +1069,7 @@ ATSPCore.Guard.guard_resources (V I : Type) [Fintype V] [Fintype I] (L : ℕ) :
 'ATSPCore.Fallback.cost' depends on axioms: [propext, Classical.choice, Quot.sound]
 'ATSPCore.Fallback.path_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
 'ATSPCore.Fallback.optimum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Fallback.visit_one' depends on axioms: [propext, Classical.choice, Quot.sound]
 'ATSPCore.Fallback.calls' depends on axioms: [propext, Classical.choice, Quot.sound]
 'ATSPCore.Answer.attained' depends on axioms: [propext, Classical.choice, Quot.sound]
 'ATSPCore.dispatch_correct' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -1018,6 +1297,148 @@ ATSPCore.Guard.guard_resources (V I : Type) [Fintype V] [Fintype I] (L : ℕ) :
 'ATSPCore.Guard.forced' depends on axioms: [propext, Classical.choice, Quot.sound]
 'ATSPCore.Guard.links' depends on axioms: [propext, Classical.choice, Quot.sound]
 'ATSPCore.Guard.guard_resources' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Meter.factor' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Meter.FitsRun.lift' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Meter.FitsRun.pay' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Meter.miss' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Meter.unit_le' depends on axioms: [propext, Quot.sound]
+'ATSPCore.Meter.scanFloor' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Meter.scan_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Meter.positive_mul' does not depend on any axioms
+'ATSPCore.Meter.next_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Meter.sequence_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Meter.seqCap.mono' does not depend on any axioms
+'ATSPCore.Meter.all_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Meter.pick_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Meter.toolkit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Meter.filtered_ok' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Meter.shape_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Meter.skipped' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Meter.trial_ok' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Meter.assign_ok' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Meter.Checks.more' does not depend on any axioms
+'ATSPCore.Meter.Checks.congr' does not depend on any axioms
+'ATSPCore.Meter.Checks.both' depends on axioms: [propext, Quot.sound]
+'ATSPCore.Meter.allBits_ok' depends on axioms: [propext, Quot.sound]
+'ATSPCore.Meter.same_ok' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Meter.key_ok' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Meter.fetch_value' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Meter.keyLength' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Meter.permit_ok' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Meter.permit_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Meter.table_cost' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Meter.read_ok' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Meter.slot_length' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Meter.slot_ne' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Meter.last_unique' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Meter.slots' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Meter.state_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Meter.indexCount' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Meter.indices_length' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Meter.indices_full' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Meter.layout_ok' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Meter.route_ok' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Meter.plus_ok' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Meter.rows_pos' depends on axioms: [propext, Quot.sound]
+'ATSPCore.Meter.start_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Meter.pricePins_ok' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Meter.small_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Meter.price_ok' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Meter.leading_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Meter.extra_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Meter.load_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Meter.enough' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Meter.visit_ok' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Meter.Leads.pos' depends on axioms: [propext, Quot.sound]
+'ATSPCore.Meter.max_leading' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Meter.layer_ok' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Meter.optimize_ok' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Meter.resources' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Meter.Poly.mono' depends on axioms: [propext]
+'ATSPCore.Meter.Poly.input' depends on axioms: [propext]
+'ATSPCore.Meter.Poly.c' depends on axioms: [propext]
+'ATSPCore.Meter.Poly.mul' depends on axioms: [propext]
+'ATSPCore.Meter.Poly.power' depends on axioms: [propext]
+'ATSPCore.Meter.Poly.join' depends on axioms: [propext, Quot.sound]
+'ATSPCore.Meter.Poly.add' depends on axioms: [propext, Quot.sound]
+'ATSPCore.Meter.Poly.adder' depends on axioms: [propext, Quot.sound]
+'ATSPCore.Meter.Poly.minus' depends on axioms: [propext, Quot.sound]
+'ATSPCore.Meter.Poly.scalar' depends on axioms: [propext, Quot.sound]
+'ATSPCore.Meter.Poly.choose' depends on axioms: [propext, Quot.sound]
+'ATSPCore.Meter.Poly.width' depends on axioms: [propext, Quot.sound]
+'ATSPCore.Meter.Poly.edge' depends on axioms: [propext, Quot.sound]
+'ATSPCore.Meter.Poly.adjust' depends on axioms: [propext, Quot.sound]
+'ATSPCore.Meter.Poly.table' depends on axioms: [propext, Quot.sound]
+'ATSPCore.Meter.Poly.matching' depends on axioms: [propext, Quot.sound]
+'ATSPCore.Meter.Poly.guards' depends on axioms: [propext, Quot.sound]
+'ATSPCore.Meter.Poly.memory' depends on axioms: [propext, Quot.sound]
+'ATSPCore.Meter.Poly.sequence' depends on axioms: [propext, Quot.sound]
+'ATSPCore.Meter.Poly.assignment' depends on axioms: [propext, Quot.sound]
+'ATSPCore.Meter.Poly.roads' depends on axioms: [propext, Quot.sound]
+'ATSPCore.Meter.Poly.output' depends on axioms: [propext, Quot.sound]
+'ATSPCore.Meter.Poly.pins' depends on axioms: [propext, Quot.sound]
+'ATSPCore.Meter.Poly.prices' depends on axioms: [propext, Quot.sound]
+'ATSPCore.Meter.Poly.layers' depends on axioms: [propext, Quot.sound]
+'ATSPCore.Meter.Poly.optimum' depends on axioms: [propext, Quot.sound]
+'ATSPCore.Meter.address_unique' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Meter.line_unique' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Meter.longer' depends on axioms: [propext]
+'ATSPCore.Meter.lookup' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Meter.image_unique' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Meter.image_size' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Meter.nets' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Meter.EncodableIn.pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Meter.EncodableIn.via' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Meter.arithmetic_size' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Meter.test_size' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Meter.program_size' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Meter.fall_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Meter.direct_rate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Meter.fallback_ok' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Meter.Poly.net' depends on axioms: [propext, Quot.sound]
+'ATSPCore.Meter.Poly.arithmetic' depends on axioms: [propext, Quot.sound]
+'ATSPCore.Meter.Poly.program' depends on axioms: [propext, Quot.sound]
+'ATSPCore.Meter.Poly.log' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Meter.Poly.backup' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Meter.polynomial' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Meter.input_majorizes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Meter.budget_large' depends on axioms: [propext, Quot.sound]
+'ATSPCore.Meter.allowance_ok' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Meter.priced' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Meter.large_run' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Meter.plain_run' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Meter.overlay_run' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Meter.structured_time' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Meter.load_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Meter.ticks_rate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Meter.five_rates' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Meter.shift_ok' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Meter.binary_ok' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Meter.scan_ok' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Meter.decode_ok' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Meter.Pick.want' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Meter.Pick.possible' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Meter.Pick.grow' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Meter.Pick.decrease' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Meter.Pick.one_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Meter.encoded_search' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Meter.scale_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Meter.dispatch_ok' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Meter.detector' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Meter.magnitude' depends on axioms: [propext, Quot.sound]
+'ATSPCore.Meter.overlay_rate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Meter.overlay_ok' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Meter.recover_ok' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Meter.EncodableIn.pad' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Meter.EncodableIn.array' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Meter.monotone_gates' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Meter.family_size' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Meter.Poly.checks' depends on axioms: [propext, Quot.sound]
+'ATSPCore.Meter.Poly.engine' depends on axioms: [propext, Quot.sound]
+'ATSPCore.Meter.Poly.spare' depends on axioms: [propext, Quot.sound]
+'ATSPCore.Meter.recovery_poly' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Meter.peak_poly' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Meter.full_recovery' depends on axioms: [propext, Classical.choice, Quot.sound]
 MathProofs.ATSPCore.Splice 16
 MathProofs.ATSPCore.Pins 24
 MathProofs.ATSPCore.Search 34
@@ -1071,7 +1492,7 @@ MathProofs.ATSPCore.Controller 42
 MathProofs.ATSPCore.Fallback 18
 MathProofs.ATSPCore.Frames 43
 MathProofs.ATSPCore.CallRates 26
-MathProofs.ATSPCore.Dispatch 10
+MathProofs.ATSPCore.Dispatch 11
 MathProofs.ATSPCore.RecognizeBits 21
 MathProofs.ATSPCore.RecoveryCost 7
 MathProofs.ATSPCore.Scalar 44
@@ -1093,7 +1514,7 @@ MathProofs.ATSPCore.WordFees 16
 MathProofs.ATSPCore.MeteredWord 27
 MathProofs.ATSPCore.PathBill 10
 MathProofs.ATSPCore.MatchOutput 8
-MathProofs.ATSPCore.BranchInput 59
+MathProofs.ATSPCore.BranchInput 61
 MathProofs.ATSPCore.EdgeTests 8
 MathProofs.ATSPCore.EdgeNet 15
 MathProofs.ATSPCore.MatchBill 14
@@ -1103,11 +1524,48 @@ MathProofs.ATSPCore.PathSetup 5
 MathProofs.ATSPCore.Widen 22
 MathProofs.ATSPCore.PricePair 27
 MathProofs.ATSPCore.ReachBits 16
-MathProofs.ATSPCore.GuardInput 53
+MathProofs.ATSPCore.GuardInput 55
 MathProofs.ATSPCore.GuardReach 15
 MathProofs.ATSPCore.GuardTests 19
+MathProofs.ATSPCore.Envelope 11
+MathProofs.ATSPCore.Polynomial 10
+MathProofs.ATSPCore.PolyArithmetic 4
+MathProofs.ATSPCore.Enumerate 24
+MathProofs.ATSPCore.Masks 19
+MathProofs.ATSPCore.Tools 54
+MathProofs.ATSPCore.Prescribe 21
+MathProofs.ATSPCore.PolyMatching 9
+MathProofs.ATSPCore.RowsOfBits 55
+MathProofs.ATSPCore.StepReader 24
+MathProofs.ATSPCore.Tabulate 33
+MathProofs.ATSPCore.StateSlots 15
+MathProofs.ATSPCore.Routes 19
+MathProofs.ATSPCore.PricePins 18
+MathProofs.ATSPCore.PriceLinks 23
+MathProofs.ATSPCore.CutShape 4
+MathProofs.ATSPCore.VisitCuts 20
+MathProofs.ATSPCore.LayerRun 18
+MathProofs.ATSPCore.Optimization 14
+MathProofs.ATSPCore.PolyOptimization 10
+MathProofs.ATSPCore.CodeBits 27
+MathProofs.ATSPCore.Programs 17
+MathProofs.ATSPCore.FallbackBill 13
+MathProofs.ATSPCore.PolyPrograms 5
+MathProofs.ATSPCore.Budget 34
+MathProofs.ATSPCore.CertifiedRun 14
+MathProofs.ATSPCore.StructuredTime 12
+MathProofs.ATSPCore.TickRates 11
+MathProofs.ATSPCore.Binary 60
+MathProofs.ATSPCore.SelectBits 51
+MathProofs.ATSPCore.DispatchBill 15
+MathProofs.ATSPCore.EncodedSearch 12
+MathProofs.ATSPCore.OverlayBits 18
+MathProofs.ATSPCore.RecoveryRun 11
+MathProofs.ATSPCore.Family 15
+MathProofs.ATSPCore.RecoverySpace 27
+MathProofs.ATSPCore.FullRecovery 9
 MathProofs.ATSPCore 0
-MODULES=89 DECLARATIONS=2372 THEOREMS=1345
+MODULES=126 DECLARATIONS=3133 THEOREMS=1734
 AXIOMS=3 [Quot.sound, Classical.choice, propext] NONSTANDARD=0
 ```
 
@@ -1154,6 +1612,43 @@ AXIOMS=3 [Quot.sound, Classical.choice, propext] NONSTANDARD=0
 
 ```text
 replaying MathProofs.ATSPCore
+replaying MathProofs.ATSPCore.FullRecovery
+replaying MathProofs.ATSPCore.RecoverySpace
+replaying MathProofs.ATSPCore.Family
+replaying MathProofs.ATSPCore.RecoveryRun
+replaying MathProofs.ATSPCore.OverlayBits
+replaying MathProofs.ATSPCore.DispatchBill
+replaying MathProofs.ATSPCore.EncodedSearch
+replaying MathProofs.ATSPCore.SelectBits
+replaying MathProofs.ATSPCore.Binary
+replaying MathProofs.ATSPCore.TickRates
+replaying MathProofs.ATSPCore.StructuredTime
+replaying MathProofs.ATSPCore.CertifiedRun
+replaying MathProofs.ATSPCore.Budget
+replaying MathProofs.ATSPCore.PolyPrograms
+replaying MathProofs.ATSPCore.FallbackBill
+replaying MathProofs.ATSPCore.Programs
+replaying MathProofs.ATSPCore.CodeBits
+replaying MathProofs.ATSPCore.PolyOptimization
+replaying MathProofs.ATSPCore.PolyMatching
+replaying MathProofs.ATSPCore.PolyArithmetic
+replaying MathProofs.ATSPCore.Polynomial
+replaying MathProofs.ATSPCore.Optimization
+replaying MathProofs.ATSPCore.LayerRun
+replaying MathProofs.ATSPCore.VisitCuts
+replaying MathProofs.ATSPCore.PriceLinks
+replaying MathProofs.ATSPCore.PricePins
+replaying MathProofs.ATSPCore.Routes
+replaying MathProofs.ATSPCore.StateSlots
+replaying MathProofs.ATSPCore.Tabulate
+replaying MathProofs.ATSPCore.StepReader
+replaying MathProofs.ATSPCore.RowsOfBits
+replaying MathProofs.ATSPCore.Prescribe
+replaying MathProofs.ATSPCore.CutShape
+replaying MathProofs.ATSPCore.Tools
+replaying MathProofs.ATSPCore.Masks
+replaying MathProofs.ATSPCore.Enumerate
+replaying MathProofs.ATSPCore.Envelope
 replaying MathProofs.ATSPCore.GuardTests
 replaying MathProofs.ATSPCore.GuardReach
 replaying MathProofs.ATSPCore.GuardInput
