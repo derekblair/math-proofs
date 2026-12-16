@@ -1,5 +1,50 @@
 # PR #165 verification
 
+## Ninth formalization pass
+
+**PASS · 15 December 2026.** [`TomarPencil.no_pencil`](lean/MathProofs/TomarPencil/GridCoverage.lean) proves the headline exclusion without a line bound, a classification input or a residual finite check. The kernel proves both obligations from the eighth pass. **No mathematical or formal gap remains for the pencil theorem.**
+
+The branch resumed at `3401c1101763f7b0227cc32bf72436c50d297781` with master `b587f10d13a2a6b209d7b8a7d5fab533466c6459` already included. Master then advanced through #176 to `8f73672eb43ffd53f57d53417920a7250333fcf0`. Merged it in `0625ba4c8ca4238fd94871f9a984d47d1737280e`. The proof files, audit, dependency pins and paper are identical across this merge. The two shared files retain all master entries. The Lean source commit is `5c7a1fccb58a30dd4ce556b655c4584c1e9e4011`, the generator commit is `b19f26832435a734d381a7698b2b03b5c29217df`, and the paper and theorem map are at `4f619c3947783011c6140f3401eb24e97bc6cdaa`.
+
+### Statement and dependency chain
+
+The [family audit](lean/TomarPencilAudit.lean) checks these types in the original namespace, with the type parameters, instances and arc implicit.
+
+```lean
+theorem Uniform.signs : Uniform.Signs
+theorem Uniform.endings : Uniform.Endings
+theorem Uniform.exclusion : Uniform.Exclusion
+theorem uniformCases : UniformCases P L
+theorem no_pencil : IsEmpty (Pencil A)
+```
+
+The [secant data](lean/MathProofs/TomarPencil/Incidence.lean), [pencil](lean/MathProofs/TomarPencil/Profile.lean), `UniformCases`, `UniformSeven`, the two finite propositions and the definitions they test are unchanged. The full printed type is
+
+```lean
+TomarPencil.no_pencil.{u_1, u_2} {P : Type u_1} {L : Type u_2}
+  [DecidableEq P] [DecidableEq L]
+  {A : TomarPencil.Arc P L} : IsEmpty (TomarPencil.Pencil A)
+```
+
+The result uses the incidence assumptions stated on [page 1](preprints/tomar-pencil/paper.pdf#page=1). It applies to the four closed subplanes with six distinct shared lines through the centre. The general common-line bound, the all-triangle profile and existence of a plane of order twelve are outside this claim.
+
+### The two kernel proofs
+
+1. **Signs.** [UniformSigns](lean/MathProofs/TomarPencil/UniformSigns.lean) transports support at every anchor to all nine site projections in a ternary plane. The six off-anchor sites come from rows and the other three from omitted lines. On each of twelve lines the readings form a permutation. [SignRelation](lean/MathProofs/TomarPencil/SignRelation.lean) proves the resulting 24 linear equations. [SignCheck](lean/MathProofs/TomarPencil/SignCheck.lean) checks combinations and failed site projections across 4,096 simultaneous slope choices. [SignAllowed](lean/MathProofs/TomarPencil/SignAllowed.lean) verifies the descent of discarded words to 182 rejected representatives. Of 65,536 normalized words, 793 remain available for the join. Checked adjacency gives 6,272 closed walks and the other anchors leave a list of 181 arrays. [SignPool](lean/MathProofs/TomarPencil/SignPool.lean) takes the 180 arrays with a negative sign to five representatives. For each, incompatible equations in the same global offsets follow from two or three anchors. [SignWhite](lean/MathProofs/TomarPencil/SignWhite.lean) concludes positivity.
+2. **Endings.** After `Positive.normal_form` and `Passes.normalize`, [CoverEndings](lean/MathProofs/TomarPencil/CoverEndings.lean) rejects every fifth column for each of the three ternary parameters. [CoverForce](lean/MathProofs/TomarPencil/CoverForce.lean) turns the original pair and nine-row conditions into exact-cover requests. [CoverTree](lean/MathProofs/TomarPencil/CoverTree.lean) checks exhaustive branching and [CoverIndex](lean/MathProofs/TomarPencil/CoverIndex.lean) certifies the transversals and eligible spreads. [CoverReject](lean/MathProofs/TomarPencil/CoverReject.lean) verifies the terminal witnesses. Each nonzero parameter uses 375 leaves. At zero, [CoverRoot](lean/MathProofs/TomarPencil/CoverRoot.lean) checks the permutations reducing 72 possible first parts to two. Their 957 and 860 leaves include one that requires the nine-row obstruction.
+
+The [theorem map](lean/docs/tomar-pencil.md) follows the proof back through `uniform_of_tables`, `cliques_of_uniform`, `packing_of_cliques` and the grid census. The equivalent seven-anchor exclusion follows from `uniform_iff_seven.mp uniformCases`. The enumerations on pages 29–33 remain independent checks of the counts. The [kernel proofs on pages 34–35](preprints/tomar-pencil/paper.pdf#page=34) need only exhaustive coverage and rejection. The [optional generators](preprints/tomar-pencil/verification/certificates/) regenerated all 79 numerical modules byte for byte from scratch. Lean trusts none of their output without checking it.
+
+### Local verification
+
+* Used elan with Lean 4.35.0 (`eb6cafb7290e8bd5f2937522d8d804f58f02bafc`) and Mathlib `56a005855ea17e0b0958f73ec801ae140b0a1679`. Built a separate copy from empty family output with only pinned dependencies, in import order using `lean --trust=0 -s 65536 -DwarningAsError=true -R . -o …`. Held the exclusive `/tmp/math-lean-build.lock` throughout the build, audit and replay. Minimum available space at module start was 1,632,695,517,184 bytes with a 100 GiB floor.
+* **315 of 315 modules passed**, including the umbrella. Compared source bytes and the source, build, object and audit module sets. `leanchecker --fresh -v MathProofs.TomarPencil` succeeded on the fresh output. Build and audit ran from 17:07:17 to 17:16:17 PST, then kernel replay completed at 17:35:29 PST.
+* **8,224 declarations, 5,610 theorems and 153 explicit axiom queries.** The dependency scan covers private declarations too. Exactly three axioms occur across the family, `propext`, `Classical.choice` and `Quot.sound`. The headline theorem uses those three. The development and fresh audit transcripts match byte for byte. No whole-word `sorry`, `admit`, `native_decide`, `unsafe` or `axiom` occurs in the family, umbrella, audit or added Lean lines.
+* Two separate cached, untrusted Tectonic builds with `SOURCE_DATE_EPOCH=1797336000` produced the same **35-page PDF**. All 17 fonts are embedded. Inspected pages 1, 5, 9, 15, 17, 20, 33, 34 and 35. The other pages have unchanged extracted text. PDF SHA-256 `067d7186fbf7a10665ae882f3dc0e2727f07deb23048087182dcfff5755ceae9`. TeX SHA-256 `f412d41fe123456a3ee1d5e6d375a536375fd694867277555cba506cd89c7985`.
+* The change from the incoming head passes `git diff --check`. Full-branch whitespace diagnostics are byte-identical to the incoming diagnostics in the historical research files. No fetched scripts or hooks ran. The verification bar is the fresh local build and replay. No GitHub Actions monitoring.
+
+The reports below record the status at earlier heads.
+
 ## Eighth formalization pass
 
 **PARTIAL · 15 December 2026.** The [paper](preprints/tomar-pencil/paper.pdf#page=29) now gives a computer-assisted exclusion of the uniform case independent of the general classification and SAT exclusions in Tomar. Lean proves the reduction from arbitrary uniform inputs to two fixed finite checks. Both enumerations are still outside the kernel. Theorem 1 and the mixed exclusion remain unconditional. The headline pencil exclusion is conditional in Lean. Keep PR #165 in draft.
