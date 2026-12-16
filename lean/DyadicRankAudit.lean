@@ -317,6 +317,99 @@ example : Route.hits (Route.mask ([3,1,3] : List (Fin 4))) [2,1,0,3] = (2,12) :=
 #print axioms DyadicRank.Binary.prune_step
 #print axioms DyadicRank.Binary.prune_le
 
+/- Two repeated hits and an excluded key. Both rows share the same array. -/
+set_option maxRecDepth 4096 in
+example :
+    let u := Arena.writePanel (fun _ => [2,2,0]) [0,1] [2] (Arena.Heap.start 3)
+    let t := Arena.query u.1 u.2 0 1
+    (t.value,t.reads,t.columns) = (1,9,3) := by decide
+
+example : Wide.multiply 6 7 3 5 = (35,36) := by decide
+
+/- Both ends of the signed interval, in opposite prime orders. -/
+set_option maxRecDepth 4096 in
+example : (Radix.recover 2 4 2 (fun q => if q = 2 then 0 else 1) [2,3]).1 = -2 := by decide
+set_option maxRecDepth 4096 in
+example : (Radix.recover 2 4 2 (fun q => if q = 2 then 0 else 2) [3,2]).1 = 2 := by decide
+
+#check DyadicRank.Arena.query_eq
+#check DyadicRank.Arena.assemble_eq
+#check DyadicRank.Arena.compiled
+#check DyadicRank.Arena.directed_spec
+#check DyadicRank.Arena.from_lists
+#print axioms DyadicRank.Arena.Heap.push_ext
+#print axioms DyadicRank.Arena.Heap.put_effect
+#print axioms DyadicRank.Arena.Heap.seek_put
+#print axioms DyadicRank.Arena.addr_set
+#print axioms DyadicRank.Arena.get_set
+#print axioms DyadicRank.Arena.row_spec
+#print axioms DyadicRank.Arena.panel_written
+#print axioms DyadicRank.Arena.directory_fee
+#print axioms DyadicRank.Arena.tree_written
+#print axioms DyadicRank.Arena.unpack_eq
+#print axioms DyadicRank.Arena.query_eq
+#print axioms DyadicRank.Arena.ready
+#print axioms DyadicRank.Arena.assemble_eq
+#print axioms DyadicRank.Arena.exclusions_eq
+#print axioms DyadicRank.Arena.evaluate_eq
+#print axioms DyadicRank.Arena.signed
+#print axioms DyadicRank.Arena.copies_spec
+#print axioms DyadicRank.Arena.decode_encode
+#print axioms DyadicRank.Arena.array_restore
+#print axioms DyadicRank.Arena.roundtrip
+#print axioms DyadicRank.Arena.compiled
+#print axioms DyadicRank.Arena.execute_word
+#print axioms DyadicRank.Arena.execute_reads
+#print axioms DyadicRank.Arena.directed_spec
+#print axioms DyadicRank.Arena.visit_spec
+#print axioms DyadicRank.Arena.measured_le
+#print axioms DyadicRank.Arena.from_lists
+
+#print axioms DyadicRank.Wide.multiply_spec
+#print axioms DyadicRank.Wide.finish_spec
+
+#check DyadicRank.Radix.recover_spec
+#print axioms DyadicRank.Radix.reduceNat_spec
+#print axioms DyadicRank.Radix.digit_spec
+#print axioms DyadicRank.Radix.corrected
+#print axioms DyadicRank.Radix.step_spec
+#print axioms DyadicRank.Radix.accumulate_spec
+#print axioms DyadicRank.Radix.recover_spec
+#print axioms DyadicRank.Radix.product_fits
+#print axioms DyadicRank.Radix.stream_eq
+#print axioms DyadicRank.Radix.output_eq
+
+#print axioms DyadicRank.Sieve.price_list_le
+
+#check DyadicRank.WordSieve.run_spec
+#check DyadicRank.WordSieve.radius
+#check DyadicRank.WordSieve.solve_eq
+#check DyadicRank.WordSieve.from_lists
+#check DyadicRank.WordSieve.divideCopies_spec
+#check DyadicRank.WordSieve.leaves_le
+#print axioms DyadicRank.WordSieve.subtract_spec
+#print axioms DyadicRank.WordSieve.collect_spec
+#print axioms DyadicRank.WordSieve.combine_spec
+#print axioms DyadicRank.WordSieve.run_spec
+#print axioms DyadicRank.WordSieve.price_bound
+#print axioms DyadicRank.WordSieve.target_eq
+#print axioms DyadicRank.WordSieve.radius
+#print axioms DyadicRank.WordSieve.input_spec
+#print axioms DyadicRank.WordSieve.leaf_spec
+#print axioms DyadicRank.WordSieve.evaluate_spec
+#print axioms DyadicRank.WordSieve.rounds_le
+#print axioms DyadicRank.WordSieve.length_le
+#print axioms DyadicRank.WordSieve.bits_le
+#print axioms DyadicRank.WordSieve.trial_spec
+#print axioms DyadicRank.WordSieve.answer_eq
+#print axioms DyadicRank.WordSieve.charged_eq
+#print axioms DyadicRank.WordSieve.fits
+#print axioms DyadicRank.WordSieve.solve_eq
+#print axioms DyadicRank.WordSieve.solve_spec
+#print axioms DyadicRank.WordSieve.from_lists
+#print axioms DyadicRank.WordSieve.divideCopies_spec
+#print axioms DyadicRank.WordSieve.leaves_le
+
 open Lean
 
 #eval show CoreM Unit from do
@@ -338,7 +431,7 @@ open Lean
           used := used.insert ax
         checked := checked + 1
       IO.println s!"{m} {data.constNames.size}"
-  unless modules == 68 && checked > 0 do
+  unless modules == 91 && checked > 0 do
     throwError "Unexpected scope: {modules} modules with {checked} declarations"
   IO.println s!"MODULES={modules} DECLARATIONS={checked} THEOREMS={theorems}"
   IO.println s!"AXIOMS={used.size} NONSTANDARD=0"

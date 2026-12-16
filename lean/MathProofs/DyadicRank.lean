@@ -16,6 +16,8 @@ import MathProofs.DyadicRank.ReverseStack
 import MathProofs.DyadicRank.StoredDual
 import MathProofs.DyadicRank.Correction
 import MathProofs.DyadicRank.Pruning
+import MathProofs.DyadicRank.ImageSolve
+import MathProofs.DyadicRank.WordLeaves
 
 /-! Dyadic cut identities, stored counts and partial bit costs for PR #182.
 See docs/dyadic-rank.md for the remaining implementation obligations. -/

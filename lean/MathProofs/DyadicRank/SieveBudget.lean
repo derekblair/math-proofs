@@ -73,11 +73,12 @@ private theorem leaf_mono (o : Order V) (N : V → List V) (zs : List (Weight V)
     (Nat.mul_le_mul_right _ (Nat.mul_le_mul_right _ hz))))
     (mul_le_mul_of_nonneg_left (rate_mono _ _ w hw hr hz) (by positivity))
 
-theorem terminal_le (o : Order V) (N : V → List V) (p r W : ℕ) (w : ℝ)
+theorem price_list_le (o : Order V) (N : V → List V) (p r W : ℕ) (w : ℝ)
     (hr : 1 ≤ r) (hw : 2 ≤ w) (h : bounded (host N) r (depth o) o.vertices)
-    (zs : List (Weight V)) (hz : zs.length ≤ p) :
+    (zs : List (Weight V)) (hz : zs.length ≤ p)
+    (ps : List ℕ) (hk : ps.length ≤ primeCountBound (Fintype.card V) W (2+p)) :
     let R := width (depth o) r p
-    terminal o N R W w zs ≤ limitCost o N p r R W w := by
+    (ps.map (price o N (paths zs) R w)).sum ≤ limitCost o N p r R W w := by
   let R := width (depth o) r p
   have hR : 1 ≤ R := hr.trans (Nat.le_add_right _ _)
   have ht := leaf_mono o N zs p r R w hz hw hR
@@ -88,13 +89,20 @@ theorem terminal_le (o : Order V) (N : V → List V) (p r W : ℕ) (w : ℝ)
     | cons a ps ih =>
       rw [List.length_cons, Nat.cast_succ, add_mul, one_mul, add_comm, List.map_cons, List.sum_cons]
       exact add_le_add (price_at _ _ _ _ _ hr hw h a p (by rw [path_count]; exact hz)) ih
+  exact (he _).trans (mul_le_mul (Nat.cast_le.mpr hk) ht (budget_nonneg _ _ _ _ _ _) (by positivity))
+
+theorem terminal_le (o : Order V) (N : V → List V) (p r W : ℕ) (w : ℝ)
+    (hr : 1 ≤ r) (hw : 2 ≤ w) (h : bounded (host N) r (depth o) o.vertices)
+    (zs : List (Weight V)) (hz : zs.length ≤ p) :
+    let R := width (depth o) r p
+    terminal o N R W w zs ≤ limitCost o N p r R W w := by
   have hk : (chosen o N (paths zs) W).length ≤ primeCountBound (Fintype.card V) W (2+p) := by
     refine (chosen_le _ _ _ _).trans ?_
     change primeCountBound _ _ (2+internal (paths zs)) ≤ _
     rw [path_count]
     unfold primeCountBound
     gcongr
-  exact (he _).trans (mul_le_mul (Nat.cast_le.mpr hk) ht (budget_nonneg _ _ _ _ _ _) (by positivity))
+  exact price_list_le _ _ _ _ _ _ hr hw h zs hz _ hk
 
 theorem all_calls (o : Order V) (N : V → List V) (r M : ℕ) (w : ℝ) {p : ℕ}
     (z : Fin p → Weight V) (hr : 1 ≤ r) (hw : 2 ≤ w)
