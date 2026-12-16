@@ -4,6 +4,13 @@
 
 Import `MathProofs.TomarPencil`. All names below are relative to `TomarPencil`. The project uses ordinary Lean proofs, including reduction of the finite compatibility tests in the kernel.
 
+**Main theorem.** [GridCoverage](../MathProofs/TomarPencil/GridCoverage.lean) proves the following with no additional hypotheses on the arc.
+
+```lean
+theorem no_pencil {P L : Type*} [DecidableEq P] [DecidableEq L]
+    {A : Arc P L} : IsEmpty (Pencil A)
+```
+
 ## Geometric inputs
 
 `Arc P L` keeps only an arc's secants with their full ambient point sets. Its fields say that there are 40 arc points, each secant has 13 points with four in the arc, the join of an arc point with any other point exists uniquely, and distinct secants have a unique intersection. Ambient lines avoiding the arc are unnecessary. `Arc.Closed` asks for 13 arc points closed under taking blocks through pairs. In a four-point design this recovers a plane of order three by counting incident lines.
@@ -97,17 +104,22 @@ For a table of width `w`, the row flag for index `j` occupies bit `4*j`. Its six
 
 `NoExtension P L` says that none of the designs admits this extension. This general line bound is open in Lean. The short proof of the corollary cites [Tomar, Theorem A and Section 7](https://hexagonmath.org/pdf/2611.00389v1). The independent proof on pages 29–33 uses the pencil restrictions and avoids the general classification and SAT exclusions.
 
-## Logical boundary
+## Proof of the exclusion
 
-The [family audit](../TomarPencilAudit.lean) prints the types and axiom dependencies of the principal results. Theorem 1 is unconditional.
+The [family audit](../TomarPencilAudit.lean) prints the types and axiom dependencies of the principal results. Theorem 1 and the pencil exclusion are unconditional.
 
 ```lean
 theorem label_census : LabelCensus P L Projections.book
 theorem complete : Complete A
 theorem Pencil.concentrated (D : Pencil A) : D.Concentrated
+theorem Uniform.signs : Uniform.Signs
+theorem Uniform.endings : Uniform.Endings
+theorem Uniform.exclusion : Uniform.Exclusion
+theorem uniformCases : UniformCases P L
+theorem no_pencil : IsEmpty (Pencil A)
 ```
 
-The original `exclude_pencil` takes `Complete A` and `A.LineCap`. Applying it to `complete` leaves the line bound in `exclude_of_cap`. Applying `exclude_of_labels` to `label_census` leaves `ParallelCases P L` in `exclude_of_parallel`. Only the latter restriction is needed for the pencil. The following corollaries give successively more restricted tests.
+The original `exclude_pencil` takes `Complete A` and `A.LineCap`. Applying it to `complete` leaves the line bound in `exclude_of_cap`. Applying `exclude_of_labels` to `label_census` leaves `ParallelCases P L` in `exclude_of_parallel`. The independent proof obtains the latter restriction from `uniformCases` via `cliques_of_uniform` and `cliques_iff_parallel`. The following implications describe the intervening tests.
 
 ```lean
 theorem exclude_of_packing (h : PackingCases P L) : IsEmpty (Pencil A)
@@ -122,9 +134,9 @@ theorem exclude_of_tables (h : Uniform.Exclusion) : IsEmpty (Pencil A)
 theorem exclude_of_checks (signs : Uniform.Signs) (last : Uniform.Endings) : IsEmpty (Pencil A)
 ```
 
-The `PackingCases` statement is in [CommonBlock.lean](../MathProofs/TomarPencil/CommonBlock.lean). It quantifies over regular skeletons with the three subarrays, the nine Latin squares, a common direction for the twelve triples, matching and equal-count tests in all cyclic orders, and divisibility on the full target set. For every admissible family of nine candidates through the marked block, remove **all** their ordered pairs. The required conclusion is that some pivot rule makes the exact-cover search of depth 99 on these remaining targets empty. `parallel_of_packing` proves this suffices. The rejection for all these inputs remains conditional in Lean.
+The `PackingCases` statement is in [CommonBlock.lean](../MathProofs/TomarPencil/CommonBlock.lean). It quantifies over regular skeletons with the three subarrays, the nine Latin squares, a common direction for the twelve triples, matching and equal-count tests in all cyclic orders, and divisibility on the full target set. For every admissible family of nine candidates through the marked block, remove **all** their ordered pairs. The required conclusion is that some pivot rule makes the exact-cover search of depth 99 on these remaining targets empty. `parallel_of_packing` proves this suffices. `packing_of_cliques (cliques_of_uniform uniformCases)` supplies this rejection.
 
-A skeleton retains the block design, axis and distinguished column. The nine fixed spreads consume their pairs first. For every six-row subset the candidate generator adds the eligible nontransversal blocks, checks size ten and requires that all pairs are targets. Selecting a spread removes both orders of all its pairs, so a later spread cannot repeat a pair. Pages 18–19 illustrate a design satisfying the nine-spread condition that fails the divisibility test. Page 20 excludes all 63,666 choices of the distinguished column for this particular affine family. These enumerations are independent of Lean.
+A skeleton retains the block design, axis and distinguished column. The nine fixed spreads consume their pairs first. For every six-row subset the candidate generator adds the eligible nontransversal blocks, checks size ten and requires that all pairs are targets. Selecting a spread removes both orders of all its pairs, so a later spread cannot repeat a pair. Pages 18–19 illustrate a design satisfying the nine-spread condition that fails the divisibility test. Page 20 excludes all 63,666 choices of the distinguished column for this particular affine family. The independent programs give the full counts. The kernel proof reaches the same exclusion for this affine family as its zero-parameter case.
 
 [ClassifiedCases](../MathProofs/TomarPencil/SlotStructure.lean) requires this rejection only on inputs with a proved classification. Every selection has one of two patterns throughout both orders and all cyclic rotations. In the uniform case each square is a further subarray aligned with the same direction. In the mixed case each square has exactly three internal target pairs, counted in both orders. Page 21 and the beginning of page 22 give the counting proof.
 
@@ -132,13 +144,13 @@ A skeleton retains the block design, axis and distinguished column. The nine fix
 
 [ChartAssembly](../MathProofs/TomarPencil/ChartAssembly.lean) proves the `MixedPlacement` statement in [SpreadBranches](../MathProofs/TomarPencil/SpreadBranches.lean). The construction uses the original blocks and candidates. With the prescribed vertex, `Chart.impossible` gives a contradiction. The [Python computation](../../preprints/tomar-pencil/verification/mixed.py) on pages 22–24 is independent. Page 26 explains the weaker line test used by the kernel.
 
-**UniformCases remains open in Lean.** Exclude a clique through the prescribed vertex on every regular uniform design passing the earlier restrictions and both tests on page 27. One test matches the rows of two aligned subarrays at a fixed anchor. The other matches eligible anchors to the five target partners of an external row. The general exclusion ranges over arbitrary first four columns, directions and distinguished column. The page 20 enumeration covers one affine family. The reduction below handles arbitrary inputs.
+**Uniform case.** `uniformCases` excludes a clique through the prescribed vertex on every regular uniform design passing the earlier restrictions and both tests on page 27. One test matches the rows of two aligned subarrays at a fixed anchor. The other matches eligible anchors to the five target partners of an external row. The general exclusion ranges over arbitrary first four columns, directions and distinguished column. The page 20 enumeration covers one affine family. The reduction below handles arbitrary inputs.
 
-[UniformSeven](../MathProofs/TomarPencil/UniformSeven.lean) is equivalent. Choose another column besides the column of the prescribed anchor. Keep the prescribed vertex and choose vertices at the six anchors outside these two columns. Add every candidate having all its pairs unused. [SevenAnchors](../MathProofs/TomarPencil/SevenAnchors.lean) proves that these choices extend exactly when the resulting family has 108 candidates with no repeated pair. To prove the exclusion one must show, for each input, that some choice of the other column admits no successful selection of the six vertices. Page 28 proves the test.
+[UniformSeven](../MathProofs/TomarPencil/UniformSeven.lean) is equivalent. Choose another column besides the column of the prescribed anchor. Keep the prescribed vertex and choose vertices at the six anchors outside these two columns. Add every candidate having all its pairs unused. [SevenAnchors](../MathProofs/TomarPencil/SevenAnchors.lean) proves that these choices extend exactly when the resulting family has 108 candidates with no repeated pair. `uniform_iff_seven.mp uniformCases` gives the seven-anchor exclusion on page 28.
 
 ## Fixed ternary tests on pages 29–33
 
-The two remaining statements of the new proof have no universe parameters. [UniformTest](../MathProofs/TomarPencil/UniformTest.lean) defines the coordinate model. A table assigns three signs and two ternary offsets to each of nine cells. A fifth column assigns a pair of ternary digits to each of 81 rows. `Fits` tests a choice of six rows and four lines without using the fifth column. `Valid` also requires distinct fifth symbols. `Passes` requires fifth-column compatibility, support of all eligible pairs by valid candidates and the absence of a nine-row divisibility obstruction.
+Both finite assertions are now theorems without universe parameters. [UniformTest](../MathProofs/TomarPencil/UniformTest.lean) defines the coordinate model. A table assigns three signs and two ternary offsets to each of nine cells. A fifth column assigns a pair of ternary digits to each of 81 rows. `Fits` tests a choice of six rows and four lines without using the fifth column. `Valid` also requires distinct fifth symbols. `Passes` requires fifth-column compatibility, support of all eligible pairs by valid candidates and the absence of a nine-row divisibility obstruction.
 
 | Files | Proved reduction |
 |---|---|
@@ -148,9 +160,27 @@ The two remaining statements of the new proof have no universe parameters. [Unif
 | [UniformSlices](../MathProofs/TomarPencil/UniformSlices.lean), [UniformMoments](../MathProofs/TomarPencil/UniformMoments.lean), [UniformOffsets](../MathProofs/TomarPencil/UniformOffsets.lean) | A candidate takes exactly one row of each cell off its anchor. If every sign is positive, support forces the sums of both offsets and the mixed moment to vanish off every anchor. `Positive.normal_form` proves the offsets are `a + t*(i-u)` and `b - t*(i+u)`. |
 | [UniformNormal](../MathProofs/TomarPencil/UniformNormal.lean), [GridCoverage](../MathProofs/TomarPencil/GridCoverage.lean) | `Passes.normalize` removes both constants. `exclusion_of_checks` and `exclude_of_checks` give the final implications. |
 
-The remaining hypotheses of `exclude_of_checks` are as follows.
+### Positive signs at the twelve anchors
 
-* **`Uniform.Signs`** requires that every table supported at all twelve vertical anchors has positive signs in every cell. Each anchor has 54 eligible rows and 27 eligible lines. Each may use a different candidate without any constraint from the fifth column.
-* **`Uniform.Endings`** requires that for each ternary parameter `t`, no fifth column passes all the tests on `normal t 0 0`. The three tables have the positive signs and the two offsets above with both constants zero.
+[UniformSigns](../MathProofs/TomarPencil/UniformSigns.lean) proves `Uniform.Signs`. At each anchor every one of 54 eligible rows and 27 eligible lines has an individual six-row, four-line witness. Different requests may use different witnesses. The proof ignores the fifth symbol at this stage.
 
-The [reproduction instructions](../../preprints/tomar-pencil/README.md#uniform-frequency-pattern) cover both enumerations. They are external to the kernel. In particular, the standard axiom audit of the conditional theorems does not discharge either premise.
+| Files | Verified step |
+|---|---|
+| [SignCoordinates](../MathProofs/TomarPencil/SignCoordinates.lean), [SignState](../MathProofs/TomarPencil/SignState.lean), [SignWide](../MathProofs/TomarPencil/SignWide.lean) | In each affine frame, a position with first coordinate zero records a missing side line. Each of the other six positions records a chosen row. A spread through the anchor has distinct readings on each of the twelve triples. The two support clauses give every pair of site coordinates at each position. |
+| [SignRelation](../MathProofs/TomarPencil/SignRelation.lean), [SignProbe](../MathProofs/TomarPencil/SignProbe.lean), [SignCheck](../MathProofs/TomarPencil/SignCheck.lean) | Each ternary permutation has a slope and an intercept. Subtracting the first reading on each triple gives 24 linear equations. A combination eliminating the site coordinates is constant on witnesses for a fixed table. With all 4,096 slope assignments in two bit planes, split by these constant values. A missing required reading or pair of readings eliminates a group. |
+| [SignCode](../MathProofs/TomarPencil/SignCode.lean), [SignFrame](../MathProofs/TomarPencil/SignFrame.lean), [SignAllowed](../MathProofs/TomarPencil/SignAllowed.lean) | Site and line reversals leave 16 independent sign bits. For each of the 65,536 normalized words, the kernel checks inclusion among 793 possibilities or descent by a certified change of frame to one of 182 rejected representatives. The kernel only needs inclusion. |
+| [SignJoin](../MathProofs/TomarPencil/SignJoin.lean), [SignWalk](../MathProofs/TomarPencil/SignWalk.lean), [SignWhite](../MathProofs/TomarPencil/SignWhite.lean) | The three vertical anchors form a closed walk on nine-bit rows. Check both adjacency indices, then 6,272 closed walks. Each walk either fails another anchor or belongs to the list of 181 arrays. |
+| [SignPool](../MathProofs/TomarPencil/SignPool.lean), [SignConstraint](../MathProofs/TomarPencil/SignConstraint.lean) | The 180 arrays with a negative sign reduce to five representatives. The slope test at one anchor forces an offset form to be nonzero. One or two other anchors force its summands to vanish. The forms refer to the same original offsets. [SignReject22150754](../MathProofs/TomarPencil/SignReject22150754.lean) gives the two-anchor example on page 34. |
+
+### The fifth column
+
+[CoverEndings](../MathProofs/TomarPencil/CoverEndings.lean) proves `Uniform.Endings`. For each of the three values of `t` no function from rows to fifth symbols passes the original tests on `normal t 0 0`.
+
+| Files | Verified step |
+|---|---|
+| [CoverView](../MathProofs/TomarPencil/CoverView.lean), [CoverSpread](../MathProofs/TomarPencil/CoverSpread.lean), [CoverForce](../MathProofs/TomarPencil/CoverForce.lean) | The 36 column symbols and four direction points give the exact incidences of 81 rows and 48 affine lines. Compatibility partitions the rows into nine transversals. Each valid spread covers the 40 points once. The nine-row test requires two rows of the target and at least one outside. |
+| [CoverTree](../MathProofs/TomarPencil/CoverTree.lean), [CoverIndex](../MathProofs/TomarPencil/CoverIndex.lean) | `Matrix.walk` preserves every solution through the checked branches at an uncovered object. For transversals and spreads, a common list index represents the entire cover. No extra block can share this index because every point is used. |
+| [CoverFinish](../MathProofs/TomarPencil/CoverFinish.lean), [CoverReject](../MathProofs/TomarPencil/CoverReject.lean) | A third search covers the 81 rows by transversals. Every valid spread retains its bit along the path. Each terminal witness contradicts either pair coverage or the required nine-row response. |
+| [CoverPerm](../MathProofs/TomarPencil/CoverPerm.lean), [CoverAction](../MathProofs/TomarPencil/CoverAction.lean), [CoverRoot](../MathProofs/TomarPencil/CoverRoot.lean) | At zero the verified permutations preserve incidence, point and block types, and requests in both directions. They take every transversal through row zero to index 0 or 1. These two branches have 957 and 860 terminal witnesses. At each nonzero parameter, 375 leaves are checked directly. |
+
+The [paper and reproduction instructions](../../preprints/tomar-pencil/README.md#uniform-frequency-pattern) distinguish the independent enumeration counts from the kernel certificates. The latter prove the implications required by `Uniform.exclusion` without trusting the generation programs.

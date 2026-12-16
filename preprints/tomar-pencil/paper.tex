@@ -80,7 +80,7 @@ to its 13 points are distinct by pair closure and exhaust the pencil.
 A spread therefore has exactly one line of $X_i$, since $13=10+3$.
 Throughout, a line of a subplane means its ambient extension when discussing
 outside points.
-\tagline{Theorem 1 is proved in Lean. Page 33 identifies the two finite checks outside Lean in the independent proof.}
+\tagline{Lean proves Theorem 1 and the corollary from the secant incidences. Pages 34--35 explain the final checks.}
 
 \section{2}{The radial groups and the packets}
 The 13 secants through $O$ are the {\it radials}. Each supplies a group of
@@ -263,9 +263,10 @@ Lean constructs the grids, the required colorings and the four covers
 from the incidence axioms. It proves that exact-cover search retains a
 mask of each actual cover, and the kernel rejects all 322 supplied tables.
 The formal grid census on pages 6, 7, 10--12 and 14--15 connects every
-sieved board to the tables. This proves Theorem 1. The corollary remains
-conditional in Lean. The spread argument on pages 8--9, 13, 16--17 and
-21--33 reduces it to two finite checks on ternary arrays.
+sieved board to the tables. This proves Theorem 1. The spread argument
+on pages 8--9, 13, 16--17 and 21--33 then gives the corollary. The kernel
+checks both frequency patterns. Pages 34--35 describe the certificates
+for the uniform case.
 
 \sub{Reference}
 [1] T.~S.~Tomar, {\it Subplanes of order 3 and maximal arcs in projective
@@ -484,8 +485,8 @@ extension. In particular, a target pair with no candidate suffices.
 Lean proves that this construction retains every extension and that
 rejection for all such inputs would give the line bound. For the pencil
 it suffices to check the inputs with the three subarrays on page 8.
-The search is a finite specification. The classification of the inputs
-and their rejection have not been verified in Lean.
+The general line bound is beyond the scope of this proof.
+Lean verifies rejection under the additional pencil restrictions.
 \tagline{Pages 16--17 restrict the search by studying the spreads through a forced block.}
 \baselineskip=13pt \parskip=3.5pt
 \section{10}{Four further exclusions by forced links}
@@ -775,7 +776,7 @@ One key records the three packet pairs in successive blocks of 81 bits.
 The four transfers use this same key, so disjointness is preserved.
 The projection certificates and the incompatible mask lists now prove
 Theorem 1 in Lean.
-\tagline{All grid and row inclusions are checked. The corollary still uses the common-line exclusion.}
+\tagline{This completes the grid argument. The spread restrictions give the corollary without the general line bound.}
 
 \section{16}{A forced block in the parallel case}
 Take the common column $U$ and three side columns $V,W,X$ of page 13.
@@ -865,7 +866,7 @@ spreads cannot repeat any pair of blocks, even a pair outside these
 requirements. An internal target always occurs in a spread of the
 $2+2+2$ form above.
 
-\sub{Remaining hypothesis}
+\sub{The residual cover}
 Fix any such nine candidates and delete all their ordered pairs from
 the targets. A full cover containing the nine would give a partition
 of what remains by 99 candidates. Hence the search on page 9 with
@@ -874,7 +875,7 @@ budget 99 would succeed for any choice of pivots. In Lean,
 for each such choice of nine on every regular parallel input passing
 the matching, equal-count and divisibility tests (page 19). Pages
 21--33 handle the two possible frequency patterns separately.
-\tagline{The grid census proves Theorem 1. The two outstanding formal checks concern the uniform pattern.}
+\tagline{The formal proof splits the residual cover into the mixed and uniform patterns.}
 \section{18}{A design that passes the nine-spread test}
 The matching, equal-count and nine-spread tests allow the following
 example over the field of three elements. It also
@@ -1034,7 +1035,7 @@ $$
 This proves the proposition. It covers a family of inputs to the
 parallel problem. The argument does not show that the first four
 columns and directions of every surviving design have the form on
-page 18. The finite enumeration here is outside Lean.
+page 18. Lean checks exclusion for this family on page 35.
 \tagline{Page 33 repeats this enumeration and treats two further arrays with the same method.}
 \section{21}{Two possible frequency patterns}
 In one off-diagonal square $Q$ let $u(x)$ count occurrences of $x$ in
@@ -1585,11 +1586,135 @@ Together with Theorem 1 and the full block argument on pages 2 and
 8, this proves the corollary independently of the line bound in [1].
 
 \sub{Formal scope}
-Lean proves the reduction to two finite assertions. The first,
-{\code Uniform.Signs}, says that support at every anchor forces
-positive signs. The second, {\code Uniform.Endings}, excludes each
-fifth column in the three arrays of page 32. Both enumerations remain
-outside Lean. The formal corollary {\code exclude\_of\_checks}
-requires both as hypotheses.
-\tagline{The last enumeration is in {\code verification/uniform\_finish.py}. Run it through {\code verification/uniform.py}.}
+Lean proves {\code Uniform.Signs} and {\code Uniform.Endings}.
+The first forces positive signs under support at all twelve anchors.
+The second excludes every fifth column on the three resulting arrays.
+The kernel uses the same geometric tests with different finite
+certificates. The counts above describe the independent enumeration.
+\tagline{The independent check is in {\code verification/uniform\_finish.py}. Run it through {\code verification/uniform.py}.}
+
+\section{34}{Checking the sign argument in Lean}
+\sub{Nine sites and twelve permutations}
+Move the anchor to $u=0$ and use sites $(u,y)$ in the ternary plane.
+At $(0,y)$ record the omitted line on side $y$ by its slope and
+intercept. At $(u,y)$ with $u\ne0$ record the chosen row in the cell
+$(u,-uy)$. Each site has two ternary coordinates. Support requires
+every pair of values at every site, possibly from different spreads.
+
+There are four readings at a site, indexed by the four forms on
+page 29. On $u$ constant read the common digit, or the slope if
+$u=0$. On $y+uj=c$ read the digit on side $c$ at label $j$, or the
+value of the omitted line there if $u=0$. Indeed $-uy+cu=j$ when
+$u\ne0$. Each triple of readings on one line is a permutation. On
+the first three lines this follows from distinct symbols and directions.
+On each other line, the two rows have different digits and both
+avoid the omitted line.
+
+After an invertible change of the two coordinates at each site, the
+four readings are signed copies of the four forms plus offsets. For
+example replacing $(a,b)$ by $(ua,b+ya)$ turns the form $b+ca$
+into the reading indexed by $j$ when $c=y+uj$. The common digit
+acquires the corresponding sign. The files {\code SignCoordinates}
+and {\code SignState} prove the identities in every anchor frame.
+
+\sub{Eliminating unknown offsets}
+Each of the twelve permutations has form $A+et$, $e=\pm1$, in a
+line parameter $t$. Subtract the reading at $t=0$ from the other two.
+The resulting 24 equations are linear in the site coordinates, the
+offsets and the twelve slopes. A combination eliminating the site
+coordinates has a fixed value on all witnesses for one table. Split
+the $2^{12}$ slope choices by these values. A combination reading one
+form at one site must attain all three values in the group containing
+the witnesses. Two independent readings there must attain all nine
+pairs. A missing value or pair therefore excludes the group. Lean
+checks the combinations and the missing values using two bit planes
+for arithmetic modulo three.
+
+\sub{Changing signs and joining anchors}
+Reversing one site or one line preserves support. Fix signs on a
+spanning tree of the incidence graph, leaving $36-(9+12-1)=16$
+bits. For each discarded word Lean checks a descending path of
+affine changes to one of 182 rejected words. The 793 remaining
+words give 6,272 closed walks as on page 31. Other anchors reduce
+these to 181 arrays. The 180 arrays with a negative sign map to five
+representatives. For each, one anchor forces an offset form to be
+nonzero, but one or two others force it to be zero by the same
+projection test. This proves {\code Uniform.signs}.
+\sub{An example of incompatible equations}
+Number the cells $0,\ldots,8$ in lexicographic order, make the first
+sign positive at each cell and encode negative signs at the other
+three entries by weights $1,2,4$. For the representative
+$(2,4,1,7,7,3,4,2,1)$ let $v_{ij}$ be the offset in cell $i$ at
+entry $j$, numbering entries from zero. The relevant form is
+$$
+ v_{31}+v_{32}+v_{33}-v_{60}-v_{61}+v_{62}+v_{80}+v_{82}-v_{83}.
+$$
+The anchor $u=0$ forces zero. Interchanging the two outer coordinates
+and using the anchor at outer label $i=1$ forces a nonzero value. Both tests
+allow arbitrary offsets at all four entries of every cell.
+\tagline{The two tests use the same offsets. See {\code SignReject22150754} for the two certificates.}
+
+\section{35}{Checking the last column in Lean}
+\sub{Three exact covers}
+For a fixed array on page 32, number its column symbols from 0 to
+35 and its four directions from 36 to 39. An array row covers its four
+symbols. An affine line covers its three symbols and its direction.
+Lean checks these incidences directly against the ternary formulas.
+
+The three searches use the following objects and choices.
+$$
+\vcenter{\halign{\strut #\hfil\qquad&\hfil#\hfil\qquad&#\hfil\cr
+Search&Objects&Choices\cr
+\noalign{\hrule height.45pt\vskip2pt}
+Transversal&36 symbols&9 rows\cr
+Spread before $E$&40 points&6 rows and 4 lines\cr
+Partition&81 rows&9 transversals\cr}}
+$$
+A compatible fifth column gives the last cover. In fact, pairing its
+digit with any one column gives an injection between two sets of
+size 81, hence a bijection. Each fibre of $E$ therefore covers every
+symbol in every column once.
+
+At a search node the certificate specifies an uncovered object.
+Lean checks that the children include every choice through it still
+disjoint from the partial cover. Thus every actual cover has a path.
+In the first two searches each full path ends with a common index for
+the selected choices. A further check forbids any two choices at
+that index from sharing an object. Since a cover uses all objects,
+no extra choice can have the same index. This certifies the lists
+used in the partition search.
+
+\sub{What a terminal witness proves}
+Track the chosen transversals and discard each spread meeting a
+chosen transversal twice. At a leaf give two disjoint blocks with
+no surviving spread through both. If both are rows they must also
+belong to different parts. This contradicts pair coverage. A second
+kind of witness gives nine pairwise disjoint rows from distinct
+parts. A surviving spread containing two of the nine must then
+contain no row outside them. Its six rows all belong to the nine,
+giving the divisibility obstruction of page 19.
+
+\sub{Reducing the largest search}
+For $t=0$, start with the transversal containing row zero. Write a row
+as a pair of vectors $z=(u,i)$ and $v=(a,b)$. To find relabelings,
+choose a row $(z_0,v_0)$ on that transversal and use the maps
+$$
+ (z,v)\longmapsto
+ \bigl(G(z-z_0),\,G(k(v-v_0)+m(z-z_0))\bigr),
+$$
+where $G$ is an invertible ternary matrix of size two, $k=\pm1$ and
+$m$ is arbitrary. The same $G$ permutes the four forms up to signs
+on both coordinates. The common change of slope preserves the direction
+classes. Invert a relabeling when needed to reach the representative.
+
+Lean checks a permutation of the 40 points and 129 blocks for each start.
+These permutations preserve incidence, rows, symbols and both kinds
+of witness. They reduce 72 starts to two. The two searches have
+957 and 860 leaves, respectively. One leaf needs the nine-row test.
+For each nonzero parameter Lean checks all 375 partitions directly.
+
+This proves {\code Uniform.endings}. The theorem {\code no\_pencil}
+in {\code TomarPencil} now excludes the pencil from the secant
+incidences on page 1 alone. It does not require the line bound in [1].
+\tagline{The kernel checks the certificates from their definitions. The programs generating them supply no hypotheses.}
 \end{document}

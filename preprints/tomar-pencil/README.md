@@ -2,10 +2,10 @@
 
 [Paper](paper.pdf) · [TeX](paper.tex) · [Lean](../../lean/MathProofs/TomarPencil/) · [Verification report](../../VERIFY-165.md)
 
-The paper excludes the pencil profile by a computer-assisted proof. Theorem 1 forces a full block. The corollary then follows from [Tomar's Theorem A](https://hexagonmath.org/pdf/2611.00389v1) or by the independent spread argument completed on pages 29–33. The Lean status is **partial**. Theorem 1 and the mixed exclusion are unconditional. The two uniform enumerations remain outside the kernel. See the [Lean map](../../lean/docs/tomar-pencil.md) for the precise statements.
+**Proved in Lean.** [`TomarPencil.no_pencil`](../../lean/MathProofs/TomarPencil/GridCoverage.lean) gives `IsEmpty (Pencil A)` for every arc satisfying the secant incidences on page 1. Theorem 1 forces a full block. The spread argument then excludes both possible frequency patterns. This proves the corollary independently of [Tomar’s Theorem A](https://hexagonmath.org/pdf/2611.00389v1). The [theorem map](../../lean/docs/tomar-pencil.md) and [pages 34–35](paper.pdf#page=34) explain the formal proof.
 
 * The kernel checks that 188 deficit patterns suffice and that reordering the packet columns reduces them to 34 types. Excluding repeated unbalanced labels across distinct triples leaves 19. Charge bounds eliminate eleven types and forced links eliminate four more. For each of the four remaining types Lean covers each packet by lists of 102, 432 or 414 layouts. The chart assignment transports all four directions at once. `label_census` supplies the simultaneous labeling and single-row matches for every sieved board. The projection and compatibility proofs then give `Pencil.concentrated`, Theorem 1.
-* Three closed planes on one line force a fourth and a transversal design with 81 rows and five columns. Lean constructs an extension by 117 spreads. For a pencil the array must also have three simultaneous TD(4,3) subarrays sharing a triple in one column and disjoint in the other three affine columns. For each of the 108 spreads off the axis, six transversal rows determine all ten blocks. Lean reduces nonextension to rejection of an exact-cover search on the remaining block pairs. In the three columns away from the shared triple the array splits into nine Latin squares of side three. A residue test rejects misaligned marked triples if two are lines, and the actual pencil forces all twelve triples onto a common direction. The matching and cyclic count tests restrict the candidates. Exactly nine spreads through the common marked block must cover every internal target of the six off-diagonal squares. The hypothesis `PackingCases` asks for rejection of the remaining 99-spread search. Lean reduces this to `CliqueCases` on two possible frequency patterns, with divisibility tests on both the full and residual target sets. A clique here chooses compatible nine-spread families at all twelve blocks of a given direction. Lean rules out the mixed pattern and proves the seven-anchor test on page 28. The uniform exclusion and the corollary are conditional in Lean.
+* Three closed planes on one line force a fourth and a transversal design with 81 rows and five columns. Lean constructs an extension by 117 spreads. For a pencil the array must also have three simultaneous TD(4,3) subarrays sharing a triple in one column and disjoint in the other three affine columns. For each of the 108 spreads off the axis, six transversal rows determine all ten blocks. Lean reduces nonextension to rejection of an exact-cover search on the remaining block pairs. In the three columns away from the shared triple the array splits into nine Latin squares of side three. A residue test rejects misaligned marked triples if two are lines, and the actual pencil forces all twelve triples onto a common direction. The matching and cyclic count tests restrict the candidates. Exactly nine spreads through the common marked block must cover every internal target of the six off-diagonal squares. The hypothesis `PackingCases` asks for rejection of the remaining 99-spread search. Lean reduces this to `CliqueCases` on two possible frequency patterns, with divisibility tests on both the full and residual target sets. A clique here chooses compatible nine-spread families at all twelve blocks of a given direction. Lean rules out the mixed pattern and proves the seven-anchor test on page 28. In the uniform pattern, support at the twelve vertical anchors forces all signs positive. A moment calculation gives three normal forms. Exact covers exclude every compatible distinguished column for each one.
 
 The independent computation below uses the orbit enumeration on page 5. The deficit classification gives a separate way to organize a formal census.
 
@@ -87,11 +87,11 @@ The program normalizes each of the nine shared triples by equality pattern. Eigh
 
 The [Lean enumeration](../../lean/MathProofs/TomarPencil/MixedTables.lean) also excludes all normalized diagrams. For the line test it uses only pairwise agreement in at most one coordinate. The separate geometric lemmas prove the class partitions, the three types of spreads, the coupling and the local incidences on pages 23–24. [ChartAssembly](../../lean/MathProofs/TomarPencil/ChartAssembly.lean) proves `mixedPlacement`. It constructs a single consistently numbered chart, completing the Lean proof of Proposition 4. Page 26 describes the construction.
 
-Page 27 gives two matching tests for arbitrary aligned subarrays, proved in Lean. The remaining hypothesis `UniformCases` requires exclusion of the clique on every uniform design passing these tests and the previous restrictions. Page 28 proves an equivalent test. Keep the prescribed vertex and six others. Add every candidate using only residual pairs. Exactly 108 candidates without a repeated pair are necessary and sufficient. This determines the last five vertices. The [verification report](../../VERIFY-165.md) records the exact outstanding claims.
+Page 27 gives two matching tests for arbitrary aligned subarrays, proved in Lean. The proved statement `UniformCases` excludes the clique on every uniform design passing these tests and the previous restrictions. Page 28 proves an equivalent test. Keep the prescribed vertex and six others. Add every candidate using only residual pairs. Exactly 108 candidates without a repeated pair are necessary and sufficient. This determines the last five vertices. The [verification report](../../VERIFY-165.md) records the build, axiom audit and replay.
 
 ## Uniform frequency pattern
 
-[Proposition 8](paper.pdf#page=29) gives an independent computer-assisted exclusion for **all** uniform inputs in the pencil reduction. The two numerical checks remain outside Lean. From the repository root, use a C++17 compiler and Python 3.10 or newer with assertions enabled. No input tables or solver are needed.
+[Proposition 8](paper.pdf#page=29) gives an independent computer-assisted exclusion for **all** uniform inputs in the pencil reduction. The following checkers reproduce the counts on pages 30–33 independently of the Lean certificates. From the repository root, use a C++17 compiler and Python 3.10 or newer with assertions enabled. No input tables or solver are needed.
 
 ```sh
 work=$(mktemp -d)
@@ -107,7 +107,25 @@ python3 -B uniform.py "$work/support.txt"
 
 [uniform_finish.py](verification/uniform_finish.py) takes each of the three arrays, generates all transversals and partitions, and checks the three kinds of pair and the divisibility obstruction. Each of the two nonzero arrays has 1,620 preliminary candidates, 135 transversals and 375 partitions. Every such partition misses an affine pair. The zero array independently reproduces the counts on page 20, including the 18 partitions that need divisibility. The source uses line slopes directly. In the Lean coordinates, direction indices 0, 1, 2, 3 mean vertical, zero, minus one, plus one respectively.
 
-The [theorem map](../../lean/docs/tomar-pencil.md#fixed-ternary-tests-on-pages-2933) identifies the remaining formal hypotheses `Uniform.Signs` and `Uniform.Endings`. The original `UniformCases` and the seven-vertex criterion retain their statements.
+## Kernel certificates
+
+[`Uniform.signs`](../../lean/MathProofs/TomarPencil/UniformSigns.lean) uses a second coordinate system in which six chosen rows and three omitted lines are the nine sites of a ternary plane. [`Uniform.endings`](../../lean/MathProofs/TomarPencil/CoverEndings.lean) checks the partitions using verified lists of exact covers and two representative starts at parameter zero. Both statements retain their original definitions in [UniformNormal](../../lean/MathProofs/TomarPencil/UniformNormal.lean).
+
+The generated Lean data are checked in. The [certificate generators](verification/certificates/) are optional and use Python and NumPy. From the repository root, regenerate in a temporary directory and compare to the tracked files with
+
+```sh
+python3 -B preprints/tomar-pencil/verification/certificates/generate.py --check
+```
+
+To check the proof with dependencies available at the repository pins, start in [lean](../../lean/) and run
+
+```sh
+lake build MathProofs.TomarPencil
+lake env lean --trust=0 -DwarningAsError=true TomarPencilAudit.lean
+lake env leanchecker --fresh -v MathProofs.TomarPencil
+```
+
+The [audit](../../lean/TomarPencilAudit.lean) checks the axiom dependencies of every declaration, including private ones. See [VERIFY-165.md](../../VERIFY-165.md) for the isolated trust-zero build and replay.
 
 ## Reproduce the PDF
 
