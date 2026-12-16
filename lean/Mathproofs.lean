@@ -175,5 +175,14 @@ import MathProofs.TropicalTSP
 -- Majority-order balance, exchange bounds and nonadjacent maximizers (PR #184).
 import MathProofs.MajorityChord
 
+-- Exact strong-clique profile for C₁₀-free graphs (PR #183).
+import MathProofs.C10StrongClique
+
+-- Sharp strong-clique size in C₁₂-free graphs at degree caps at least 22 (PR #189).
+import MathProofs.C12Sharp
+
+-- Sharp strong-clique size in C₁₄-free graphs at degree caps at least 26 (PR #190).
+import MathProofs.C14Sharp
+
 -- Five prescribed circuits with spanning-tree complement (PR #186).
 import MathProofs.PrescribedCDC
