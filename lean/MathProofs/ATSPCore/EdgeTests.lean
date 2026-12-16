@@ -16,22 +16,22 @@ def ok (j : Branch V I b) (u v : V) (o : Option I) :=
 lemma enabled (u v : V) (o : Option I) :
     Has (wires V I b) 8 (fun j => ok j u v o) := by
   have a : Has (wires V I b) 0 (fun j => u ∈ j.locked) :=
-    Has.input ⟨.inr (.inr (.inr (.inr (.inr (.inl u))))),by ext; simp [pins]⟩
+    Has.input ⟨.inr (.inr (.inr (.inr (.inr (.inl u))))),by ext; simp [pins,broadcast]⟩
   have c : Has (wires V I b) 0 (fun j => o = j.opt u) :=
-    Has.input ⟨.inr (.inr (.inr (.inr (.inr (.inr (.inl (u,o))))))),by ext; simp [pins]⟩
+    Has.input ⟨.inr (.inr (.inr (.inr (.inr (.inr (.inl (u,o))))))),by ext; simp [pins,broadcast]⟩
   have t : Has (wires V I b) 0 (fun j => v = j.tgt u) :=
-    Has.input ⟨.inr (.inr (.inr (.inr (.inr (.inr (.inr (u,v))))))),by ext; simp [pins]⟩
+    Has.input ⟨.inr (.inr (.inr (.inr (.inr (.inr (.inr (u,v))))))),by ext; simp [pins,broadcast]⟩
   have lock := a.bin (c.bin t And) (fun p q => p → q)
   have e := rates (V := V) (I := I) (b := b)
   cases o with
   | none =>
     have direct : Has (wires V I b) 0 (fun j => j.N.direct u v) :=
-      Has.input ⟨.inr (.inl (u,v)),by ext; simp [pins]⟩
+      Has.input ⟨.inr (.inl (u,v)),by ext; simp only [pins,broadcast,Branch.instanceOf]; exact decide_eq_true_iff⟩
     have g := direct.bin ((Has.input (rowPort v)).bin lock And) And
     exact (g.mono (by decide : _ ≤ 8)).convert (by simp [ok,Eligible,Network.allowed])
   | some i =>
     have act : Has (wires V I b) 0 (fun j => i ∈ j.A) :=
-      Has.input ⟨.inr (.inr (.inr (.inr (.inl i)))),by ext; simp [pins]⟩
+      Has.input ⟨.inr (.inr (.inr (.inr (.inl i)))),by ext; simp [pins,broadcast]⟩
     have g := (Has.input (e.emit u i)).bin (Has.input (e.accept i v)) And
     exact ((g.bin (act.bin lock And) And).mono (by decide : _ ≤ 8)).convert
       (by simp [ok,Eligible,Network.allowed])

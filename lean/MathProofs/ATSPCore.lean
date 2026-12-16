@@ -2,6 +2,10 @@ import MathProofs.ATSPCore.Bits
 import MathProofs.ATSPCore.RecoveryCost
 import MathProofs.ATSPCore.PricePair
 import MathProofs.ATSPCore.GuardTests
+import MathProofs.ATSPCore.StructuredTime
+import MathProofs.ATSPCore.TickRates
+import MathProofs.ATSPCore.SelectBits
+import MathProofs.ATSPCore.FullRecovery
 
 /-! Exact structured-core tour solver and component bounds.
 See the preprint and verification record for resource assumptions. -/

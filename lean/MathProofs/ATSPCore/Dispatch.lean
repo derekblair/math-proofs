@@ -12,18 +12,15 @@ open scoped Classical
 
 variable {V I : Type} [Fintype V]
 
-theorem Fallback.calls (a : V) :
+lemma Fallback.visit_one (a b : V) (ne : b ≠ a) :
     let n := Fintype.card V
-    let k := Nat.clog 2 n
-    (∑ b ∈ univ.erase a, visits (Fallback.cut a b) k) ≤
-      (n-1) * (4^(n-1) * (1+4*(2*n))^k) := by
+    visits (Fallback.cut a b) (Nat.clog 2 n) ≤
+      4^(n-1) * (1+4*(2*n))^(Nat.clog 2 n) := by
   have pos : 0 < Fintype.card V := Fintype.card_pos_iff.mpr ⟨a⟩
-  apply sum_ceiling (by simp)
-  intro b hb
   let P := Fallback.cut a b
   have q : P.letters.card = Fintype.card V - 1 := by
     simp [P,Parts.letters,Fallback.cut,card_sdiff_of_subset (subset_univ _)]
-  have p : P.exits.card = 1 := by rw [Fallback.exits a b (mem_erase.mp hb).1,card_singleton]
+  have p : P.exits.card = 1 := by rw [Fallback.exits a b ne,card_singleton]
   apply (Word.calls_bound ..).trans
   rw [q]
   apply Nat.mul_le_mul_left
@@ -32,6 +29,15 @@ theorem Fallback.calls (a : V) :
   apply Nat.mul_le_mul_left
   apply (Packing.state_bound ..).trans
   rw [length_toList,q,p,Nat.sub_add_cancel pos]
+
+theorem Fallback.calls (a : V) :
+    let n := Fintype.card V
+    let k := Nat.clog 2 n
+    (∑ b ∈ univ.erase a, visits (Fallback.cut a b) k) ≤
+      (n-1) * (4^(n-1) * (1+4*(2*n))^k) := by
+  apply sum_ceiling (by simp)
+  intro b hb
+  exact Fallback.visit_one a b (mem_erase.mp hb).1
 
 variable [Fintype I] (N : Network V I) (w : V → V → ℤ)
 

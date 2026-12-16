@@ -91,6 +91,37 @@ import MathProofs.ATSPCore
 #check ATSPCore.Circuit.reachBits
 #print ATSPCore.Guard.Guess
 #check ATSPCore.Guard.guard_resources
+#print ATSPCore.Meter.FitsRun
+#print ATSPCore.Meter.Kit
+#check ATSPCore.Meter.toolkit
+#check ATSPCore.Meter.sequence_bound
+#check ATSPCore.Meter.shape_iff
+#check ATSPCore.Meter.assign_ok
+#check ATSPCore.Meter.slots
+#check ATSPCore.Meter.state_count
+#check ATSPCore.Meter.route_ok
+#check ATSPCore.Meter.price_ok
+#check ATSPCore.Meter.optimize_ok
+#print ATSPCore.Meter.workCap
+#check ATSPCore.Meter.resources
+#check ATSPCore.Meter.image_unique
+#check ATSPCore.Meter.program_size
+#check ATSPCore.Meter.polynomial
+#print ATSPCore.Meter.PricedRun
+#print ATSPCore.Meter.allowance
+#check ATSPCore.Meter.structured_time
+#check ATSPCore.Meter.overlay_run
+#check ATSPCore.Meter.five_rates
+#check ATSPCore.Meter.fallback_ok
+#check ATSPCore.Meter.Pick.one_step
+#check ATSPCore.Meter.decode_ok
+#check ATSPCore.Meter.encoded_search
+#check ATSPCore.Meter.dispatch_ok
+#check ATSPCore.Meter.overlay_ok
+#check ATSPCore.Meter.recover_ok
+#check ATSPCore.Meter.family_size
+#check ATSPCore.Meter.peak_poly
+#check ATSPCore.Meter.full_recovery
 
 #print axioms ATSPCore.Stable.sum
 #print axioms ATSPCore.splice_stable
@@ -372,6 +403,7 @@ import MathProofs.ATSPCore
 #print axioms ATSPCore.Fallback.path_iff
 #print axioms ATSPCore.Fallback.optimum
 
+#print axioms ATSPCore.Fallback.visit_one
 #print axioms ATSPCore.Fallback.calls
 #print axioms ATSPCore.Answer.attained
 #print axioms ATSPCore.dispatch_correct
@@ -646,6 +678,185 @@ import MathProofs.ATSPCore
 #print axioms ATSPCore.Guard.links
 #print axioms ATSPCore.Guard.guard_resources
 
+#print axioms ATSPCore.Meter.factor
+#print axioms ATSPCore.Meter.FitsRun.lift
+#print axioms ATSPCore.Meter.FitsRun.pay
+#print axioms ATSPCore.Meter.miss
+#print axioms ATSPCore.Meter.unit_le
+#print axioms ATSPCore.Meter.scanFloor
+#print axioms ATSPCore.Meter.scan_bound
+
+#print axioms ATSPCore.Meter.positive_mul
+#print axioms ATSPCore.Meter.next_bound
+#print axioms ATSPCore.Meter.sequence_bound
+#print axioms ATSPCore.Meter.seqCap.mono
+
+#print axioms ATSPCore.Meter.all_bound
+#print axioms ATSPCore.Meter.pick_bound
+
+#print axioms ATSPCore.Meter.toolkit
+#print axioms ATSPCore.Meter.filtered_ok
+
+#print axioms ATSPCore.Meter.shape_iff
+#print axioms ATSPCore.Meter.skipped
+
+#print axioms ATSPCore.Meter.trial_ok
+#print axioms ATSPCore.Meter.assign_ok
+
+#print axioms ATSPCore.Meter.Checks.more
+#print axioms ATSPCore.Meter.Checks.congr
+#print axioms ATSPCore.Meter.Checks.both
+#print axioms ATSPCore.Meter.allBits_ok
+#print axioms ATSPCore.Meter.same_ok
+#print axioms ATSPCore.Meter.key_ok
+
+#print axioms ATSPCore.Meter.fetch_value
+#print axioms ATSPCore.Meter.keyLength
+#print axioms ATSPCore.Meter.permit_ok
+#print axioms ATSPCore.Meter.permit_step
+
+#print axioms ATSPCore.Meter.table_cost
+#print axioms ATSPCore.Meter.read_ok
+
+#print axioms ATSPCore.Meter.slot_length
+#print axioms ATSPCore.Meter.slot_ne
+#print axioms ATSPCore.Meter.last_unique
+#print axioms ATSPCore.Meter.slots
+#print axioms ATSPCore.Meter.state_count
+
+#print axioms ATSPCore.Meter.indexCount
+#print axioms ATSPCore.Meter.indices_length
+#print axioms ATSPCore.Meter.indices_full
+#print axioms ATSPCore.Meter.layout_ok
+#print axioms ATSPCore.Meter.route_ok
+
+#print axioms ATSPCore.Meter.plus_ok
+#print axioms ATSPCore.Meter.rows_pos
+#print axioms ATSPCore.Meter.start_mem
+#print axioms ATSPCore.Meter.pricePins_ok
+
+#print axioms ATSPCore.Meter.small_bound
+#print axioms ATSPCore.Meter.price_ok
+
+#print axioms ATSPCore.Meter.leading_eq
+#print axioms ATSPCore.Meter.extra_pos
+#print axioms ATSPCore.Meter.load_pos
+#print axioms ATSPCore.Meter.enough
+#print axioms ATSPCore.Meter.visit_ok
+
+#print axioms ATSPCore.Meter.Leads.pos
+#print axioms ATSPCore.Meter.max_leading
+#print axioms ATSPCore.Meter.layer_ok
+
+#print axioms ATSPCore.Meter.optimize_ok
+#print axioms ATSPCore.Meter.resources
+
+#print axioms ATSPCore.Meter.Poly.mono
+#print axioms ATSPCore.Meter.Poly.input
+#print axioms ATSPCore.Meter.Poly.c
+#print axioms ATSPCore.Meter.Poly.mul
+#print axioms ATSPCore.Meter.Poly.power
+#print axioms ATSPCore.Meter.Poly.join
+#print axioms ATSPCore.Meter.Poly.add
+
+#print axioms ATSPCore.Meter.Poly.adder
+#print axioms ATSPCore.Meter.Poly.minus
+#print axioms ATSPCore.Meter.Poly.scalar
+#print axioms ATSPCore.Meter.Poly.choose
+
+#print axioms ATSPCore.Meter.Poly.width
+#print axioms ATSPCore.Meter.Poly.edge
+#print axioms ATSPCore.Meter.Poly.adjust
+#print axioms ATSPCore.Meter.Poly.table
+#print axioms ATSPCore.Meter.Poly.matching
+#print axioms ATSPCore.Meter.Poly.guards
+#print axioms ATSPCore.Meter.Poly.memory
+#print axioms ATSPCore.Meter.Poly.sequence
+#print axioms ATSPCore.Meter.Poly.assignment
+
+#print axioms ATSPCore.Meter.Poly.roads
+#print axioms ATSPCore.Meter.Poly.output
+#print axioms ATSPCore.Meter.Poly.pins
+#print axioms ATSPCore.Meter.Poly.prices
+#print axioms ATSPCore.Meter.Poly.layers
+#print axioms ATSPCore.Meter.Poly.optimum
+
+#print axioms ATSPCore.Meter.address_unique
+#print axioms ATSPCore.Meter.line_unique
+#print axioms ATSPCore.Meter.longer
+#print axioms ATSPCore.Meter.lookup
+#print axioms ATSPCore.Meter.image_unique
+#print axioms ATSPCore.Meter.image_size
+
+#print axioms ATSPCore.Meter.nets
+#print axioms ATSPCore.Meter.EncodableIn.pair
+#print axioms ATSPCore.Meter.EncodableIn.via
+#print axioms ATSPCore.Meter.arithmetic_size
+#print axioms ATSPCore.Meter.test_size
+#print axioms ATSPCore.Meter.program_size
+
+#print axioms ATSPCore.Meter.fall_pos
+#print axioms ATSPCore.Meter.direct_rate
+#print axioms ATSPCore.Meter.fallback_ok
+
+#print axioms ATSPCore.Meter.Poly.net
+#print axioms ATSPCore.Meter.Poly.arithmetic
+#print axioms ATSPCore.Meter.Poly.program
+#print axioms ATSPCore.Meter.Poly.log
+#print axioms ATSPCore.Meter.Poly.backup
+
+#print axioms ATSPCore.Meter.polynomial
+#print axioms ATSPCore.Meter.input_majorizes
+#print axioms ATSPCore.Meter.budget_large
+
+#print axioms ATSPCore.Meter.allowance_ok
+#print axioms ATSPCore.Meter.priced
+#print axioms ATSPCore.Meter.large_run
+
+#print axioms ATSPCore.Meter.plain_run
+#print axioms ATSPCore.Meter.overlay_run
+#print axioms ATSPCore.Meter.structured_time
+
+#print axioms ATSPCore.Meter.load_le
+#print axioms ATSPCore.Meter.ticks_rate
+#print axioms ATSPCore.Meter.five_rates
+
+#print axioms ATSPCore.Meter.shift_ok
+#print axioms ATSPCore.Meter.binary_ok
+#print axioms ATSPCore.Meter.scan_ok
+#print axioms ATSPCore.Meter.decode_ok
+
+#print axioms ATSPCore.Meter.Pick.want
+#print axioms ATSPCore.Meter.Pick.possible
+#print axioms ATSPCore.Meter.Pick.grow
+#print axioms ATSPCore.Meter.Pick.decrease
+#print axioms ATSPCore.Meter.Pick.one_step
+
+#print axioms ATSPCore.Meter.encoded_search
+
+#print axioms ATSPCore.Meter.scale_pos
+#print axioms ATSPCore.Meter.dispatch_ok
+
+#print axioms ATSPCore.Meter.detector
+#print axioms ATSPCore.Meter.magnitude
+#print axioms ATSPCore.Meter.overlay_rate
+#print axioms ATSPCore.Meter.overlay_ok
+
+#print axioms ATSPCore.Meter.recover_ok
+
+#print axioms ATSPCore.Meter.EncodableIn.pad
+#print axioms ATSPCore.Meter.EncodableIn.array
+#print axioms ATSPCore.Meter.monotone_gates
+#print axioms ATSPCore.Meter.family_size
+
+#print axioms ATSPCore.Meter.Poly.checks
+#print axioms ATSPCore.Meter.Poly.engine
+#print axioms ATSPCore.Meter.Poly.spare
+#print axioms ATSPCore.Meter.recovery_poly
+#print axioms ATSPCore.Meter.peak_poly
+
+#print axioms ATSPCore.Meter.full_recovery
+
 open Lean
 
 /-- Inspect all imported declarations of the library, including auxiliary names. -/
@@ -666,7 +877,7 @@ def auditATSPCore : CoreM Unit := do
           unless used.contains ax do used := ax :: used
         checked := checked + 1
       IO.println s!"{name} {data.constNames.size}"
-  if modules != 89 || checked == 0 then throwError "Unexpected scope {modules} / {checked}"
+  if modules != 126 || checked == 0 then throwError "Unexpected scope {modules} / {checked}"
   IO.println s!"MODULES={modules} DECLARATIONS={checked} THEOREMS={theorems}"
   IO.println s!"AXIOMS={used.length} {used} NONSTANDARD=0"
 
