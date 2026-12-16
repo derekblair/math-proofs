@@ -1,0 +1,4 @@
+Lean 4.27.0 full true Mathlib/native source replay exit status 0.
+full_gate_reflect, mapped_edges_preserved, literalCycle_to_walk, canonical_two_extensions: only standard axioms.
+no_interior_from_proper, four_inj_of_ring_nodup: [propext, Quot.sound].
+five_facial_rings_to_cycle: [propext, Classical.choice, Lean.ofReduceBool, Lean.trustCompiler, Quot.sound].

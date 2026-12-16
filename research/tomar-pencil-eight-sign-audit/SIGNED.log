@@ -1,0 +1,23 @@
+{
+  symmetric: 8,
+  signPatterns: 8,
+  normalPerSymmetricChart: 16384,
+  samples: 28,
+  samplePositive: [
+    [
+      2048, 2048, 2048,
+      2048, 2048, 2048,
+      2048, 2048
+    ],
+    [
+      64,  0, 64,  0,
+       0, 64,  0, 64
+    ],
+    [
+      1, 0, 0, 1,
+      0, 0, 0, 0
+    ]
+  ],
+  quotientFactor: 1296,
+  rawPerSymmetricChart: 21233664
+}

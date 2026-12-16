@@ -1,0 +1,6 @@
+'TomarEightSign.affine_perm' depends on axioms: [propext, Quot.sound]
+'TomarEightSign.affine_unique' depends on axioms: [propext]
+'TomarEightSign.distinct_slopes_collide' depends on axioms: [propext, Quot.sound]
+'TomarEightSign.sum_distinct' does not depend on any axioms
+'TomarEightSign.gauge_unique' depends on axioms: [propext, Quot.sound]
+'TomarEightSign.constants' does not depend on any axioms

@@ -1,0 +1,6 @@
+canonical flags (0, 1) (0, 4) (1, 0) cliques 27 covered edges 2106 of 2106
+one-sign flags (0, 1) (0, 4) (1, 0) cliques 9 covered edges 702 of 2106
+two-sign flags (0, 1) (0, 4) (1, 0) cliques 3 covered edges 234 of 2106
+three-sign flags (0, 1) (0, 4) (1, 0) cliques 1 covered edges 78 of 2106
+one-offset flags (0, 1) (0, 4) (1, 0) cliques 0 covered edges 0 of 2106
+144 seeded exact-vs-Gaussian audits passed

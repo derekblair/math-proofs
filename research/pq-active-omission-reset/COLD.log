@@ -1,0 +1,13 @@
+all public fixed-plan/parameter fixtures: 41472
+explicit admissible success histories in cross-check: 2696129
+explicit simultaneous 8-/9-window witness controls: 5012
+PASS active omission peak/rate tradeoff, 43 exact large-peak cases
+'rare_nonprivate_case' depends on axioms: [propext, Quot.sound]
+'enough_external_private' depends on axioms: [propext, Quot.sound]
+'joint_window_arithmetic' does not depend on any axioms
+'lower_necessary_width' depends on axioms: [propext, Quot.sound]
+'pair_cover_count' does not depend on any axioms
+'winning_batch_sizes' does not depend on any axioms
+'high_peak_rate_counts' does not depend on any axioms
+'wire_accounting' does not depend on any axioms
+COMPLETE
