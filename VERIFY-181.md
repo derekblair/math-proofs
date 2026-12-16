@@ -1,6 +1,6 @@
 # PR #181 · Exact polynomial-space directed TSP with a structured core
 
-**PARTIAL.** Lean proves an attained optimum for every supplied core size. The main and overlay schedules now start from variable-length bit strings. Lean checks their time estimates and polynomial storage with Boolean programs and assigned control costs. Every stored program, the signed matcher included, is now generated from one set of gate constructions, from widths or from label and port orders, and has compiled code. One command on Boolean cells decodes the binary depth and budget, runs the recognition search and, on success, passes the found mask through the detector and the interface circuit to the ports of the optimization schedule. Another cell command runs the midpoint evaluator of that schedule at every depth, from a packed price table, a letter mask and two endpoints, within a polynomial multiple of the number of calls of its recursion. A third continues after the search. It counts the found core, chooses between the optimization schedule and the one-path fallback by chains of tests, and runs the fallback on cells. The optimization schedule enters it as an explicit hypothesis. The five rates apply to schedule ticks up to polynomial factors. Without a supplied core, types or tables, Lean now recognizes a one-sided typed core with at most a row types from the prices alone, proves its failure case and its call bounds, and composes it with one optimization on the original prices. It also proves the common estimate of the three more restrictive tables, their pre-overhead bases at 90% core and the count of profile tables. Uniform bit complexity, the outside-parameter method and the remaining restricted algorithms remain open; the typed recognition counts calls without charging their bit cost. Keep the draft open.
+**PARTIAL.** Lean proves an attained optimum for every supplied core size. The main and overlay schedules now start from variable-length bit strings. Lean checks their time estimates and polynomial storage with Boolean programs and assigned control costs. Every stored program, the signed matcher included, is now generated from one set of gate constructions, from widths or from label and port orders, and has compiled code. One command on Boolean cells decodes the binary depth and budget, runs the recognition search and, on success, passes the found mask through the detector and the interface circuit to the ports of the optimization schedule. Another cell command runs the midpoint evaluator of that schedule at every depth, from a packed price table, a letter mask and two endpoints, within a polynomial multiple of the number of calls of its recursion. A third continues after the search. It counts the found core, chooses between the optimization schedule and the one-path fallback by chains of tests, and runs the fallback on cells. The optimization schedule enters it as an explicit hypothesis. The five rates apply to schedule ticks up to polynomial factors. Without a supplied core, types or tables, Lean now recognizes a one-sided typed core with at most a row types from the prices alone, proves its failure case and its call bounds, and composes it with one optimization on the original prices. It also proves the common estimate of the three more restrictive tables, their pre-overhead bases at 90% core, the count of profile tables, and the after-slack bases $1.85/1.875/1.995$ for the leading sum times the profile count and the recursion overhead. Uniform bit complexity, the outside-parameter method and the restricted cover/matching/transport/color specializations remain open; the typed recognition counts calls without charging their bit cost. Keep the draft open.
 
 [Paper](preprints/atsp-additive-core/paper.pdf) · [Source](preprints/atsp-additive-core/paper.tex) · [Proof map](lean/docs/atsp-additive-core.md) · [Library](lean/MathProofs/ATSPCore.lean) · [Audit](lean/ATSPCoreAudit.lean) · [Dossier](research/reports/2026-11-29-additive-core-tsp/README.md)
 
@@ -160,12 +160,14 @@ $$
 $$
 over any linearly ordered field for $z\ge0$ and $t\ge1$. Each layer grows by the factor $t^{2(m-d-s)}$, both sums then run free, the outside labels give the binomial theorem in $4/t^2$ and the exits the square of the binomial theorem in $z/(2t)$. `special_zero90`, `special_two90` and `special_eight90` are the pre-overhead bases $1.84$, $1.87$ and $1.992$ at 90% core for $z=1,2,8$ with $t=6,6,29/4$, as exact rational comparisons through `proportion`. `special_rectangular` and `special_rectangular_half` bound the rectangular table $z=\sqrt{ab}$ by any nonnegative rational $z'$ with $ab\le z'^2$, the half sum in particular. `Profiles` is the type of nonnegative tables with $ab$ entries and total at most $n$, and `profiles_card` proves that there are at most $(n+1)^{ab}$. These are bounds in isolation: the cover, matching, transport and color specializations are not formalized.
 
+**After-slack bases of the restrictive tables.** `RestrictedRates` charges the profile enumeration on top of the recursion overhead. `restrictedOverhead n m a b L` is `Fintype.card (Profiles a b n) * Stream.overhead n m a L`, and `restrictedOverhead_le` bounds it by $(n+1)^{ab}$ times the overhead. `restricted_absorb` proves that under `Stream.Room n (a*(b+1))`, with $m\le n$ and $L\le1$, the restricted overhead is at most $(1+1/4096)^n$: the profiles contribute $2^{x\,ab}$ and the overhead $2^{40x^2+68ax}$ for $x=\lceil\log_2(n+1)\rceil$, and $ab+68a\le68a(b+1)$ puts the combined exponent under the `slack` bound. `restricted_rate` composes a pre-overhead bound `specialSum z p m ≤ b0^(m+p)` with that slack: if $b0(1+1/4096)\le r$ and $n=m+p$, the leading sum times the restricted overhead is at most $r^n$. `restricted_zero90_slack`, `restricted_two90_slack` and `restricted_eight90_slack` give the after-slack bases $1.85$, $1.875$ and $1.995$ at 90% core for $z=1,2,8$, multiplying the pre-overhead bases $46/25$, $187/100$, $249/125$ by the slack. These bound the cost expression (leading sum times profile count times recursion overhead), not a built program; the specializations themselves remain written proofs.
+
 ### Remaining proof obligations
 
 - **Uniform main and overlay resources.** Bound bit time and temporary storage for all program constructors, including the gate constructions, relocation, port enumeration, layout and code emission from encoded dimensions. The midpoint evaluator runs on cells by `eval_sim`, with its mask counters, table reads, levels and frames. Implement the rest of the controller of the optimization schedule on cells as kits that satisfy `Optimizes`, from the ports that `cell_front` prepares: the tape operations, the transition table of each physical cut, the enumeration of cuts, active ports, links, pins and sparse row prescriptions, state addresses, the matchings and the overlay levels. Prove a simulation with polynomial overhead in the input length and simultaneous storage of code, data and live frames. The gate counts, assigned charges and injective storage bounds alone do not prove this.
 - **Uniform recognition and composition.** `Typed` recognizes a one-sided typed core from the prices alone, but counts the calls of an abstract search: no program is charged for its rectangle, triangle and agreement tests or for the enumeration of small targets. Bound the construction of the generated bank, detector and continuation. `cell_recover` runs on one store of cells the decoding of both binary parameters, the bounded selection of depth and budget, the recognition search, the detector and the interface circuit, then the count of the found core, the choice of the continuation by the depth row and the count row, and the fallback. Its code and cells are polynomial apart from the kits. It assumes the optimization kits through `Optimizes`, so the combined simulation with polynomial storage still needs kits built by the controller above. Serialized port preparation and the single continuation are checked in the schedule model.
 - **Outside parameter.** Prove the streamed perfect-color construction and cost, simultaneous selection of one boundary label per bucket, the middle assignments, profile convolutions, colored-word charges and connected stitching with the claimed fixed-width $2^{O(m)}\operatorname{poly}(N)$ time and polynomial space. The sharper splitter constants in the reports require a family with $e^{k+o(k)}\operatorname{poly}(N)$ members, polynomial delay and polynomial space. The targets before the $2^{o(m)}\operatorname{poly}(N)$ factor are $(16 e^2(2a+1)^2)^m$ for factors or one-sided types and $(16(3eab)^2)^m$ for rectangular types.
-- **Restricted optimization.** `Restricted` proves the leading estimate $(2t+z)^{2m}(1+4/t^2)^p$ with $z=1,\sqrt{ab},a$, where $b$ is the column type count, the bound $(n+1)^{ab}$ on the number of profile tables, and the pre-overhead bases $1.84,1.87,1.992$ at 90% core. The additive, rectangular and one-sided cover, matching, transport and color specializations remain written proofs. Prove the profile cost $(n+1)^{O(ab)}$ or $(n+1)^{O(a^2)}$ in addition to the recursion overhead, and the rectangular streamed alternative with $2^{O(ab\log^2(n+1))}$ overhead and uniform polynomial space. At 90% core this includes the $1.85$ additive and $1.995$ eight-type time bases.
+- **Restricted optimization.** `Restricted` proves the leading estimate $(2t+z)^{2m}(1+4/t^2)^p$ with $z=1,\sqrt{ab},a$, where $b$ is the column type count, the bound $(n+1)^{ab}$ on the number of profile tables, and the pre-overhead bases $1.84,1.87,1.992$ at 90% core. `RestrictedRates` now proves the after-slack bases $1.85,1.875,1.995$ at 90% core for the leading sum times the profile count and the recursion overhead, under `Room n (a*(b+1))`. The additive, rectangular and one-sided cover, matching, transport and color specializations remain written proofs. Prove the rectangular streamed alternative with $2^{O(ab\log^2(n+1))}$ overhead and uniform polynomial space, and charge the profile enumeration and the specializations as actual programs rather than as a cost expression.
 
 ## Verification method
 
@@ -189,6 +191,8 @@ The fallback and dispatch pass started at `b25197b908495b3e95cce35d499faf7c4faf5
 
 The present pass started at `a7aac84e1d87ee0409d47b5fd43f1243053a7e6e`. Master was still `f981c9505d270ebe0f08ed74f3a2032320ecf2c6` through #186, already integrated, so no merge was needed. Commit `73fe9ae5d65bcc9ec4374d949bb6fe9634f0f29c` adds `Typed`, `TypedGuess` and `TypedDispatch`, which were left uncommitted by the capped predecessor lane and are committed unchanged after review, and lists their theorems in the audit. Commit `03a15862b487a85135d9990ffe512f4316d810d7` adds `Restricted`, the common estimate of the three restrictive tables, their pre-overhead bases at 90% core and the count of profile tables. The audit now expects 161 modules. The paper's recognition paragraph now describes the recognizer without protected labels, its common-estimate paragraph and its formal coverage paragraph state the new results, and the contents entry, the README and the proof map say so.
 
+The after-slack pass started at `523292a2a3c21d55641c65d3c606075d66f7e2e9` with master `f981c9505d270ebe0f08ed74f3a2032320ecf2c6` through #186 already integrated, so no merge was needed. Commit `fa9dbb3029c0cece44a5469f3aad28f24d8403a4` adds `RestrictedRates`, the after-slack bases of the three restrictive tables for the leading sum times the profile count and the recursion overhead, and lists its theorems in the audit. The audit now expects 162 modules. The paper's common-estimate paragraph and its formal coverage paragraph state the after-slack bases, and the contents entry, the README and the proof map say so.
+
 ### Independent finite controls
 
 A separate implementation serialized the absent field and every signed payload with zero through nine low bits into 38,915 bits. It recovered all 2,047 fields in sequence and checked 40,920 individual signed bit reads. For widths $b=0$ through $4$, the widened ripple comparison agreed with the integer mandatory-arc predicate on 299,584 combinations of three signed values, the two availability flags and diagonal status. These controls supplement the kernel checks.
@@ -211,30 +215,31 @@ A separate check compared the global-factor deletion search with exhaustive subs
 
 ### Fresh Lean verification on nibbles
 
-Fresh archive builds on 16 December 2026 UTC used commit `03a15862b487a85135d9990ffe512f4316d810d7`, run by the predecessor stage of this tranche. The successor re-checked the dependency digests against the manifest, the forbidden-tactic scan over every changed Lean file, the audit counts and axiom union, and the replay lists against the saved outputs, and confirmed that the archived Lean tree is byte-identical to the worktree's. The subsequent commit changes only the manuscript, its README, the contents entry, the proof map and this record.
+A fresh archive build on 16 December 2026 UTC used commit `fa9dbb3029c0cece44a5469f3aad28f24d8403a4`, run by this tranche (the successor of `DONE-math-formalize9-181`). The archived Lean tree is byte-identical to the worktree's. The subsequent record commit changes only the manuscript PDF and this record.
 
 - The builds used the toolchain of the repository pin `leanprover/lean4:v4.35.0`, compiler `eb6cafb7290e8bd5f2937522d8d804f58f02bafc` and Mathlib `56a005855ea17e0b0958f73ec801ae140b0a1679`. All nine dependency checkouts matched their manifest revisions with clean tracked files.
-- `git archive` extracted the commit into a scratch tree. The library and the six original modules were built in separate empty output trees, using only the pinned dependency libraries and each build's own output. Each module was compiled in dependency order with `lean -R . --trust=0 -DwarningAsError=true`, one process at a time. The 161 library modules took 182.9 s in total. All builds, audits and replays ran while that lane held `flock` on `/tmp/math-lean-build.lock`, with 263 GiB free at the start and 258 GiB at the end. The builds ran in the lane's 4 GiB systemd scope. Memory available was 12.7142 GiB when the steps began, and the 16 GiB compressed swap device was full, so the earlier condition of 4 GiB of free swap could not be met. Lean jobs of other lanes, which did not take the lock, were running throughout. Minimum available bytes were 276,216,827,904 and minimum available memory 10.2 GiB during the steps.
-- All 169 changed Lean files have zero whole-word matches for `sorry`, `admit` and `native_decide`. The umbrella and contents retain all prior lines, adding two lines to the umbrella and revising the contents entry in place. Compilation covered the PR family. The unrelated umbrella imports were checked by diff.
-- The audit requires each of the 14 programs in `generatedPrograms` to have compiled code and not to be marked noncomputable. All 14 pass.
-- The negative control `leanchecker -v MathProofs.ATSPCore.Missing` failed as expected. The replay used `replayFromImports`, the procedure of `leanchecker`, in a driver run on one module per process: one `leanchecker` call on all modules starts one task per module and exceeds the lane's 4 GiB scope, and one process replaying all modules in turn thrashed. The replayed list matched both the source and build lists. The six original modules replayed the same way. Named axiom prints cover every explicit theorem and lemma. The audits check transitive axiom dependencies of every declaration in scope, including generated names. Imported dependencies and audit drivers are excluded from the declaration counts.
+- `git archive` extracted the commit into a scratch tree. The library and the six original modules were built in separate empty output trees, using only the pinned dependency libraries and each build's own output. Each module was compiled in dependency order with `lean -R . --trust=0 -DwarningAsError=true`, one process at a time. The 162 library modules took 326.8 s in total. The build list matched the source list.
+- **Build lock.** `/tmp/math-lean-build.lock` was orphaned: `/proc/locks` granted it to PID `1975502`, which is dead, and a scan of every `/proc/[0-9]*/fd/*` found zero fd holders fleet-wide; all math lanes (m182, freshbuild, verify192) were blocked on it. The build waited 120 s for the lock, then proceeded without the global lock after confirming no concurrent math build was active (the only other Lean jobs were an unrelated canadian-law lane running small `decide` experiments). It ran one lean process at a time with two threads. This is reported as a finding; the lock file was not deleted or recreated. Disk was 252 GiB free at the start and 247 GiB at the end. Memory available was 11.5522 GiB when the steps began and the 16 GiB compressed swap device was full. Minimum available bytes were 264,298,455,040 and minimum available memory 11,960,074,240 bytes (~11.14 GiB) during the steps. The steps ran 22:50:31–23:09:47 UTC.
+- All 163 library Lean files and the six original files have zero whole-word matches for `sorry`, `admit` and `native_decide`. The umbrella retains all prior lines, adding one import (`RestrictedRates`); the contents entry is revised in place. Compilation covered the PR family.
+- The audit requires each of the 14 programs in `generatedPrograms` to have compiled code and not to be marked noncomputable. All 14 pass. The audit reports 162 modules, 6,349 declarations, 3,724 theorem declarations and 995 named axiom prints, with zero errors or warnings.
+- The negative control `leanchecker -v MathProofs.ATSPCore.Missing` failed as expected. The replay used `replayFromImports`, the procedure of `leanchecker`, in a driver run on one module per process. The replayed list matched both the source and build lists (162 library modules). The six original modules replayed the same way. Named axiom prints cover every explicit theorem and lemma. The audits check transitive axiom dependencies of every declaration in scope, including generated names. Imported dependencies and audit drivers are excluded from the declaration counts.
 
 | Scope | Modules | Named axiom prints | Declarations | Theorem declarations | Nonstandard axioms |
 |---|---:|---:|---:|---:|---:|
-| Library with aggregate | 161 | 989 | 6,338 | 3,714 | 0 |
+| Library with aggregate | 162 | 995 | 6,349 | 3,724 | 0 |
 | Original modules | 6 | 26 | 85 | 63 | 0 |
-| Combined | 167 | 1015 | 6,423 | 3,777 | 0 |
+| Combined | 168 | 1021 | 6,434 | 3,787 | 0 |
 
 The axiom union is exactly `propext`, `Classical.choice` and `Quot.sound`.
 
 ### Manuscript
 
-Two independent directories used Tectonic 0.17.0 in untrusted, cached-only mode with `SOURCE_DATE_EPOCH=1797379200`. The two renders matched each other byte for byte, and the committed PDF is that render. The renders did not take the build lock: another lane held it for a long dossier build, and a Tectonic render is not a Lean build. Lean jobs of other lanes were running at the time. `qpdf` is not installed on nibbles, so `pdfinfo` and a separate script checked the structure instead. The script found all 34 direct cross-reference offsets among the 199 entries of the cross-reference stream at their object headers, and all 34 directly sized streams ending at their stated lengths. The other 164 objects sit in object streams. All 15 fonts are embedded. The kept TeX log has no missing characters, overfull boxes or unresolved references, and both renders printed only progress notes. The paper grows from 10 to 11 pages: the formal coverage paragraph lengthened and the origins paragraph moved to the new page 11. At 60 dpi pages 1, 2, 3, 4, 5, 6, 7 render pixel for pixel as in the previous PDF. Pages 8, 9, 10 changed: they carry the recognition paragraph, the common estimate and the formal coverage paragraph, and were checked by text extraction and pixel comparison.
+Two independent directories used Tectonic 0.17.0 in untrusted, cached-only mode with `SOURCE_DATE_EPOCH=1797379200`. The two renders matched each other byte for byte, and the committed PDF is that render. The renders did not take the build lock: it was orphaned (see above), and a Tectonic render is not a Lean build. `qpdf` is not installed on nibbles, so `pdfinfo` and a separate script checked the structure instead. The script found all 34 direct cross-reference offsets among the 199 entries of the cross-reference stream at their object headers, and all 34 directly sized streams ending at their stated lengths. The other 164 objects sit in object streams. All 15 fonts are embedded. The kept TeX log has no missing characters, overfull boxes or unresolved references, and both renders printed only progress notes. The paper stays at 11 pages. At 60 dpi pages 1 through 8 render pixel for pixel as in the previous PDF. Pages 9, 10 and 11 changed: page 9 carries the common-estimate paragraph with the after-slack bases, and pages 10–11 carry the formal coverage paragraph; they were checked by text extraction and pixel comparison.
 
 | File | SHA-256 |
 |---|---|
-| [paper.pdf](preprints/atsp-additive-core/paper.pdf), 11 pages, 88,365 bytes | `7c60973bc649dc6b2707a14e68c1911748abb7fa610a3ef75e8288c66be310ec` |
-| [paper.tex](preprints/atsp-additive-core/paper.tex) | `1d01322418d7890eb0ac6dfe833eaccaa525ea5fc57b56e72503828455529dad` |
+| [paper.pdf](preprints/atsp-additive-core/paper.pdf), 11 pages, 88,959 bytes | `466c966fd9323b8dca125cba701320853da430e721e0f873ba4ae8cfde9d9000` |
+| [paper.tex](preprints/atsp-additive-core/paper.tex) | `0ff357ab1fc2f600fdcfac7f426b34e8bee24f0a5f0d1644adb7d288bcca6026` |
 
 ## Library statements and axiom output
 
@@ -1650,6 +1655,25 @@ ATSPCore.special_rectangular_half (a b p m : ℕ) {t : ℚ} (ht : 1 ≤ t) :
 def ATSPCore.Profiles : ℕ → ℕ → ℕ → Type :=
 fun a b n => { M // ∑ i, ∑ j, M i j ≤ n }
 ATSPCore.profiles_card (a b n : ℕ) : Fintype.card (ATSPCore.Profiles a b n) ≤ (n + 1) ^ (a * b)
+def ATSPCore.restrictedOverhead : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ :=
+fun n m a b L => Fintype.card (ATSPCore.Profiles a b n) * ATSPCore.Stream.overhead n m a L
+ATSPCore.restrictedOverhead_le (n m a b L : ℕ) :
+  ATSPCore.restrictedOverhead n m a b L ≤ (n + 1) ^ (a * b) * ATSPCore.Stream.overhead n m a L
+ATSPCore.restricted_absorb {n m a b L : ℕ} (hm : m ≤ n) (hl : L ≤ 1) (h : ATSPCore.Stream.Room n (a * (b + 1))) :
+  ↑(ATSPCore.restrictedOverhead n m a b L) ≤ (1 + 1 / 4096) ^ n
+ATSPCore.restricted_rate {n m a b p L : ℕ} (h : ATSPCore.Stream.Room n (a * (b + 1))) (hl : L ≤ 1) (hm : m ≤ n)
+  (hn : n = m + p) {z b0 r : ℚ} (hb0 : 0 ≤ b0) (hr : b0 * (1 + 1 / 4096) ≤ r)
+  (hsum : ATSPCore.specialSum z p m ≤ b0 ^ (m + p)) :
+  ATSPCore.specialSum z p m * ↑(ATSPCore.restrictedOverhead n m a b L) ≤ r ^ n
+ATSPCore.restricted_zero90_slack {n m a b p L : ℕ} (h : ATSPCore.Stream.Room n (a * (b + 1))) (hl : L ≤ 1) (hm : m ≤ n)
+  (hn : n = m + p) (hp : 9 * m ≤ p) :
+  ATSPCore.specialSum 1 p m * ↑(ATSPCore.restrictedOverhead n m a b L) ≤ (185 / 100) ^ n
+ATSPCore.restricted_two90_slack {n m a b p L : ℕ} (h : ATSPCore.Stream.Room n (a * (b + 1))) (hl : L ≤ 1) (hm : m ≤ n)
+  (hn : n = m + p) (hp : 9 * m ≤ p) :
+  ATSPCore.specialSum 2 p m * ↑(ATSPCore.restrictedOverhead n m a b L) ≤ (1875 / 1000) ^ n
+ATSPCore.restricted_eight90_slack {n m a b p L : ℕ} (h : ATSPCore.Stream.Room n (a * (b + 1))) (hl : L ≤ 1) (hm : m ≤ n)
+  (hn : n = m + p) (hp : 9 * m ≤ p) :
+  ATSPCore.specialSum 8 p m * ↑(ATSPCore.restrictedOverhead n m a b L) ≤ (1995 / 1000) ^ n
 'ATSPCore.Stable.sum' depends on axioms: [propext, Classical.choice, Quot.sound]
 'ATSPCore.splice_stable' depends on axioms: [propext, Classical.choice, Quot.sound]
 'ATSPCore.splice_decreases' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -2662,6 +2686,12 @@ ATSPCore.profiles_card (a b n : ℕ) : Fintype.card (ATSPCore.Profiles a b n) �
 'ATSPCore.special_rectangular' depends on axioms: [propext, Classical.choice, Quot.sound]
 'ATSPCore.special_rectangular_half' depends on axioms: [propext, Classical.choice, Quot.sound]
 'ATSPCore.profiles_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.restrictedOverhead_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.restricted_absorb' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.restricted_rate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.restricted_zero90_slack' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.restricted_two90_slack' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.restricted_eight90_slack' depends on axioms: [propext, Classical.choice, Quot.sound]
 MathProofs.ATSPCore.Splice 16
 MathProofs.ATSPCore.Pins 24
 MathProofs.ATSPCore.Search 34
@@ -2822,8 +2852,9 @@ MathProofs.ATSPCore.Typed 23
 MathProofs.ATSPCore.TypedGuess 52
 MathProofs.ATSPCore.TypedDispatch 17
 MathProofs.ATSPCore.Restricted 49
+MathProofs.ATSPCore.RestrictedRates 11
 MathProofs.ATSPCore 0
-MODULES=161 DECLARATIONS=6338 THEOREMS=3714
+MODULES=162 DECLARATIONS=6349 THEOREMS=3724
 COMPILED=14 [ATSPCore.Circuit.arithmetic, ATSPCore.Guard.guardNet, ATSPCore.Chip.matchNet, ATSPCore.Circuit.oracleNet, ATSPCore.Meter.generatedBank, ATSPCore.Meter.detectNet, ATSPCore.Emit.wiring, ATSPCore.Meter.Pick.stepProgram, ATSPCore.Meter.kit, ATSPCore.Cells.searchCmd, ATSPCore.Cells.frontCmd, ATSPCore.Cells.evalCmd, ATSPCore.Cells.fallCmd, ATSPCore.Cells.recoverCmd]
 AXIOMS=3 [Quot.sound, Classical.choice, propext] NONSTANDARD=0
 ```
@@ -3030,8 +3061,9 @@ replaying MathProofs.ATSPCore.Typed
 replaying MathProofs.ATSPCore.TypedGuess
 replaying MathProofs.ATSPCore.TypedDispatch
 replaying MathProofs.ATSPCore.Restricted
+replaying MathProofs.ATSPCore.RestrictedRates
 replaying MathProofs.ATSPCore
-REPLAYED=161
+REPLAYED=162
 ```
 
 ## Original kernel replay
