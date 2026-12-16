@@ -2,7 +2,7 @@
 
 [Preprint](../../preprints/atsp-additive-core/paper.pdf) · [Verification](../../VERIFY-181.md) · [Library](../MathProofs/ATSPCore.lean) · [Audit](../ATSPCoreAudit.lean) · [Original reports](../../research/reports/2026-11-29-additive-core-tsp/README.md)
 
-Import `MathProofs.ATSPCore` and use the namespace `ATSPCore`. The formal results establish exact optimal costs for every supplied core size and for cores recovered from global factors. The resource theorems use fixed Boolean programs and a schedule that charges for mask and control operations. Every program except the signed matcher is generated from label and port orders. **Uniform bit-time and polynomial space are still open in Lean.**
+Import `MathProofs.ATSPCore` and use the namespace `ATSPCore`. The formal results establish exact optimal costs for every supplied core size and for cores recovered from global factors. The resource theorems use fixed Boolean programs and a schedule that charges for mask and control operations. Every stored program except the signed matcher is generated explicitly, from widths or from label and port orders. **Uniform bit-time and polynomial space are still open in Lean.**
 
 ## Main theorems
 
@@ -59,7 +59,7 @@ The following results use fixed layouts. The proof parameters fix finite index t
 - [SignedField](../MathProofs/ATSPCore/SignedField.lean) proves signed representation and sign extension. [FieldReader](../MathProofs/ATSPCore/FieldReader.lean) checks self-delimiting records and parsing with an arbitrary suffix. [ReadSlot](../MathProofs/ATSPCore/ReadSlot.lean) reads one bit by a sequential scan. [TapeLayout](../MathProofs/ATSPCore/TapeLayout.lean) gives the order of fields and [TapeLength](../MathProofs/ATSPCore/TapeLength.lean) compares the encoded length with ordinary signed fields and presence flags.
 - [Gather](../MathProofs/ATSPCore/Gather.lean) bounds the cost of filling every input bit. [TapeBudget](../MathProofs/ATSPCore/TapeBudget.lean) gives a uniform polynomial for reading, preparation and program storage. [TapeRun](../MathProofs/ATSPCore/TapeRun.lean) supplies the charged optimizer on bit lists. [TapeBounds](../MathProofs/ATSPCore/TapeBounds.lean) proves `Tape.plain_time` and `Tape.overlay_time` with the polynomial measured in the length of the serialized input. [TapeRecovery](../MathProofs/ATSPCore/TapeRecovery.lean) proves `Tape.recovery` for the original labels and binary depth and budget lists.
 
-The statements use valid encodings at fixed dimensions. They include the costs of executing the generated circuits. Uniform construction costs for those circuits, generation of the guard, matcher and search programs, and a bit implementation of the controller remain open.
+The statements use valid encodings at fixed dimensions. They include the costs of executing the generated circuits. Uniform construction costs for those circuits, generation of the signed matcher, and a bit implementation of the controller remain open.
 
 ## Full streamed schedule
 
