@@ -1,0 +1,5 @@
+Pinned Lean 4.34.1: arm64-apple-darwin24.6.0, commit 5045d0056413266e57c625dcd7c365b10e377c52.
+Mathlib d13f23b723b8a846827a245b89c10fc7d3f11612.
+Both exact composed read-only stdin replays exited 0.
+Geometry composed SHA256 ed5135f5ae0296258c9a79b5b0e7bc11a5ded852071334ab1e786dcb4322d227; forced_bridge uses no axioms; path_forbids_two_spokes, path_one_row_empty, separated_classes_no_two_each use only propext, Classical.choice, Quot.sound.
+Contacts composed SHA256 3c6f0391d0cf9bb47b3bf9b757967af021f69e8ea443c0694151115c167e19a7; true_subset, contact_cap, internal_strict_cap, missing_requires_contact, no_obstructing_pair use only propext, Classical.choice, Quot.sound.

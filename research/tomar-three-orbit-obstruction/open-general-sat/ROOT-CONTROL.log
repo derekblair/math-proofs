@@ -1,0 +1,4 @@
+vars 184647 clauses 543276
+vars 194088 clauses 604035
+verified STS and three compatible resolutions; connectivity [[9, 9, 9], [9, 9, 9], [9, 9, 9]] internal block profile [7, 3, 3, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+s UNSATISFIABLE

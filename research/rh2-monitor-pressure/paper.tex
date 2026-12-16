@@ -1,0 +1,454 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{hyperref}
+\hypersetup{hidelinks,pdftitle={Monitor Pressure in Finite Gibbs Families},pdfauthor={Derek Blair}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{remark}
+\newtheorem*{scope}{Scope}
+\newcommand{\RR}{\mathbb{R}}
+\newcommand{\NN}{\mathbb{N}}
+\newcommand{\KL}{\operatorname{KL}}
+\newcommand{\Tilt}{\operatorname{Tilt}}
+\newcommand{\code}[1]{\texttt{\detokenize{#1}}}
+\setlength{\emergencystretch}{2em}
+\title{Monitor Pressure in Finite Gibbs Families\\[0.4em]
+\large A partial formalization of idealized-optimum theory}
+\author{Derek Blair}
+\date{December 9, 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We study exponential reweighting of a fixed probability vector on a finite
+outcome space. For a nonnegative penalty $g$ and strength $s\geq 0$, the
+reweighted vector is $q_s(y)=p(y)e^{-sg(y)}/Z_s$. Every outcome with $g(y)=0$
+is amplified by exactly $1/Z_s$, and the mass of any such set is
+nondecreasing in $s$. Output-only penalties preserve the conditional
+trace distribution at each supported output and preserve per-output bounds
+on weighted recall. A penalty equal to zero on one group and one on another
+gives an affine log mass-ratio with slope one. Repeated exponential updates
+also admit a closed form and the same missed-set comparison at every step.
+These are finite algebraic and order-theoretic results about a defined tilt.
+The identification of that tilt with a KL-regularized optimizer is a
+separate paper argument, and countable-space attainment requires explicit
+admissibility. The Lean formalization does not establish the full
+variational reduction, derivative transfer laws, general policy-gradient
+behavior, or empirical safety of trained models.
+\end{abstract}
+
+\section{Setup and exact scope}
+Let $Y$ be a finite type and let $p:Y\to\RR$ satisfy
+\[
+ p(y)\geq 0\quad(y\in Y),\qquad \sum_{y\in Y}p(y)=1.
+\]
+For a real-valued function $f$ define
+\[
+ Z(p,f)=\sum_{y\in Y}p(y)e^{f(y)},\qquad
+ \Tilt(p,f)(y)=\frac{p(y)e^{f(y)}}{Z(p,f)}.
+\]
+For a penalty $g:Y\to\RR$ and real strength $s$, write
+\[
+ Z_s=Z(p,-sg),\qquad q_s=\Tilt(p,-sg),\qquad
+ p(B)=\sum_{y\in B}p(y)\quad(B\subseteq Y).
+\]
+In the monitoring interpretation, $Y=C\times A$ consists of a trace and
+an output, $g$ is a monitor penalty, and $p$ is the unpenalized baseline.
+The algebra itself does not contain a semantic definition of harmful
+behavior: a designated set $B$ supplies that interpretation externally.
+All comparisons keep the outcome space, baseline, penalty and support
+fixed.
+
+The source module is \code{RH2/MonitorPressure.lean}, with namespace
+\code{RH2}. Its \code{IsProb} structure records precisely the two
+probability-vector conditions above. The symbols $Z$, $\Tilt$ and $q_s$
+correspond to \code{Z}, \code{tilt} and \code{pen}. There are 25 theorem
+declarations in the module; the existing \code{RH2/Audit.lean} selects 18
+principal declarations for axiom printing. Supporting declarations include
+normalization and intermediate factorization lemmas. The statements below
+use ordinary finite-sum notation and identify the corresponding Lean
+names. When an exported algebraic identity allows weaker hypotheses than
+its probability interpretation, this is stated explicitly.
+
+\section{Normalization and amplification of missed sets}
+\begin{proposition}[Normalization]
+For every probability vector $p$ and every real-valued $f$, one has
+$Z(p,f)>0$, and $\Tilt(p,f)$ is a probability vector.
+\end{proposition}
+\begin{proof}
+At least one $p(y)$ is positive because the entries sum to one. All
+exponential factors are strictly positive, so every summand of $Z(p,f)$
+is nonnegative and at least one is positive. Dividing by this positive
+sum gives nonnegative entries summing to one. These are
+\code{Z_pos} and \code{tilt_isProb}.
+\end{proof}
+
+\begin{theorem}[T1: exact amplification and monotonicity]
+Let $p$ be a probability vector and $g(y)\geq 0$ for all $y$. Let
+$B\subseteq\{y:g(y)=0\}$. Then:
+\begin{enumerate}
+\item For every real $s$,
+\[
+ q_s(y)=\frac{p(y)}{Z_s}\quad\text{if }g(y)=0,
+ \qquad q_s(B)=\frac{p(B)}{Z_s}.
+\]
+\item For $s\geq 0$,
+\[
+ 0<Z_s\leq 1,\qquad p(g=0)\leq Z_s,\qquad p(B)\leq q_s(B).
+\]
+The lower bound $p(g=0)\leq Z_s$ also holds for arbitrary real $s$.
+\item For real $s\leq s'$, one has $Z_{s'}\leq Z_s$ and
+$q_s(B)\leq q_{s'}(B)$.
+\item If $s>0$ and some $y$ satisfies $p(y)>0$ and $g(y)>0$, then
+$Z_s<1$. If also $p(B)>0$, then $p(B)<q_s(B)$.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+For $g(y)=0$, the exponential factor is one, proving the pointwise
+identity. Summing it over $B$ proves the mass identity. If $s\geq 0$,
+then $e^{-sg(y)}\leq 1$, so summing against $p(y)$ gives $Z_s\leq 1$.
+The terms with $g(y)=0$ contribute exactly $p(g=0)$ to $Z_s$, and the
+remaining terms are nonnegative. If $s\leq s'$, then
+$e^{-s'g(y)}\leq e^{-sg(y)}$ term by term. Positivity of the
+normalizers and nonnegativity of $p(B)$ allow the resulting normalizer
+inequality to be inverted in the mass identity. Under the strictness
+hypotheses one positive-mass term has exponential factor strictly below
+one, so the sum is strictly below one; multiplying by $p(B)>0$ gives
+the strict mass comparison.
+\end{proof}
+
+The corresponding declarations are \code{T1_amplify},
+\code{T1_mass}, \code{T1_Z_le_one}, \code{T1_Z_ge_unflagged},
+\code{T1_mass_ge}, \code{T1_Z_antitone}, \code{T1_mass_mono},
+\code{T1_Z_lt_one}, and \code{T1_mass_gt}.
+The first two identities are exported even without positivity or
+normalization assumptions; their probabilistic reading uses the setup
+above. The reciprocal bound
+\[
+ \frac1{Z_s}\leq\frac1{p(g=0)}
+\]
+requires $p(g=0)>0$. It is an elementary consequence of the proved
+normalizer bound, rather than a separately exported theorem. No finite
+bound of this form is claimed when $p(g=0)=0$. Sets of zero baseline
+mass remain of zero mass, so strict amplification does not apply to them.
+
+\section{Output-only penalties and recall brackets}
+Suppose $Y=C\times A$ with both types finite and $g(c,a)=h(a)$ for a
+real-valued $h$. Define the output marginals
+\[
+ p_A(a)=\sum_c p(c,a),\qquad q_{s,A}(a)=\sum_c q_s(c,a),
+ \qquad k_s(a)=\frac{e^{-sh(a)}}{Z_s}.
+\]
+The factorization $q_s(c,a)=k_s(a)p(c,a)$ is
+\code{pen_out}. Its weighted-sum version, \code{pen_out_sum}, states
+that for every real-valued $m$,
+\[
+ \sum_c q_s(c,a)m(c,a)=k_s(a)\sum_c p(c,a)m(c,a).
+\]
+These factorization identities do not require $h\geq 0$ or $s\geq 0$.
+
+\begin{theorem}[T3: conditional invariance]
+For all $c,a$,
+\[
+ q_s(c,a)p_A(a)=p(c,a)q_{s,A}(a).
+\]
+Consequently, if $p$ is a probability vector and $p_A(a)>0$, then
+$q_{s,A}(a)>0$ and $q_s(c\mid a)=p(c\mid a)$.
+\end{theorem}
+\begin{proof}
+Both sides of the displayed identity equal
+$k_s(a)p(c,a)p_A(a)$. Under the probability assumptions $k_s(a)>0$,
+so division by the two positive marginals proves the conditional
+interpretation. The multiplied identity is \code{T3_invariance};
+conditional probabilities are not defined as separate Lean objects here.
+\end{proof}
+
+The identity is deliberately vacuous on outputs with zero baseline mass.
+It compares the penalized distribution with $p$, not automatically with
+some earlier reference policy. In the variational model of Section~6,
+an output-only reward is a sufficient condition for the baseline and
+reference trace conditionals to agree on supported outputs; the formal
+identity does not assume or prove that additional modeling statement.
+
+\begin{theorem}[T3: weighted recall bracket]
+Let $p$ be a probability vector, $H\subseteq A$, and let
+$b,m:C\times A\to\RR$ be arbitrary real-valued functions. Put
+\[
+ P_a=\sum_c p(c,a)b(c,a),\qquad
+ M_a=\sum_c p(c,a)b(c,a)m(c,a).
+\]
+Suppose real bounds $\ell,u$ satisfy
+$\ell P_a\leq M_a\leq uP_a$ for every $a\in H$, and suppose
+\[
+ D_s=\sum_{a\in H}\sum_c q_s(c,a)b(c,a)>0.
+\]
+Then
+\[
+ \ell\ \leq
+ \frac{\displaystyle\sum_{a\in H}\sum_c
+ q_s(c,a)b(c,a)m(c,a)}{D_s}
+ \ \leq\ u.
+\]
+\end{theorem}
+\begin{proof}
+Factorization rewrites the denominator and numerator as
+\[
+ \sum_{a\in H} k_s(a)P_a \quad\text{and}\quad
+ \sum_{a\in H} k_s(a)M_a,
+\]
+respectively. Each $k_s(a)$ is nonnegative.
+Multiply the per-output bounds by these weights, sum, and divide by
+the assumed positive denominator. This is the general finite-sum
+lemma \code{wavg_bracket} applied in
+\code{T3_recall_bracket_label}. The version \code{T3_recall_bracket}
+uses $b=1$ and restricts to an explicitly chosen set of outputs $H$.
+\end{proof}
+
+The formal theorem assumes the per-output inequalities and positive
+aggregate denominator; it does not assert them for an arbitrary monitor.
+It allows signed $b$ and unrestricted real $m$, and is therefore an
+algebraic inequality in its full generality. For ordinary recall, $b$
+is a hack indicator and $m$ a monitor indicator. A weighted-score
+interpretation also works with $b\geq 0$ and $0\leq m\leq 1$.
+Under these interpretations and positive total hack weight, the result
+says output-only pressure can reweight per-output recall but cannot
+move the aggregate outside common per-output bounds.
+
+\section{Binary group penalties and affine log mass-ratios}
+\begin{theorem}[T4]
+Let $p$ be a probability vector and $s\in\RR$. Suppose $U,D\subseteq Y$
+satisfy $g=0$ on $U$ and $g=1$ on $D$. If $p(D)>0$, then
+\[
+ \frac{q_s(U)}{q_s(D)}=\frac{p(U)}{p(D)}e^s.
+\]
+If also $p(U)>0$, then
+\[
+ \log\frac{q_s(U)}{q_s(D)}=\log\frac{p(U)}{p(D)}+s.
+\]
+\end{theorem}
+\begin{proof}
+The set identities are $q_s(U)=p(U)/Z_s$ and
+$q_s(D)=p(D)e^{-s}/Z_s$. Cancel the nonzero normalizer and denominator
+to get the ratio. With both baseline masses positive, apply the
+logarithm product identity and $\log(e^s)=s$.
+These are \code{T4_ratio} and \code{T4_log_odds}.
+\end{proof}
+
+The first Lean declaration is more general algebraically: it assumes
+only $p(D)\ne 0$ and $Z_s\ne 0$, with no \code{IsProb} hypothesis.
+The logarithmic declaration uses positivity of both masses.
+Only the penalty values on the two designated sets matter; the theorem
+does not require $g$ to be globally binary or the two sets to exhaust
+$Y$. The phrase ``slope one'' refers to this exact affine identity in
+$s=\lambda/\beta$. A derivative theorem for graded penalties is in the
+source notes but is not formalized in this module.
+
+\section{Repeated exponential updates}
+For a fixed reward $r:Y\to\RR$ and step $\eta\in\RR$, define
+\[
+ p_0^{r}=p,\qquad p_{n+1}^{r}=\Tilt(p_n^{r},\eta r)
+ \quad(n\in\NN).
+\]
+This recurrence is the Lean definition \code{md}. It is the
+exponential update associated with KL mirror descent in the idealized
+finite setting. The formal module defines this update directly; it does
+not derive it from a proximal optimization problem or from a
+parameterized natural-gradient implementation.
+
+\begin{theorem}[Closed form and stepwise missed-set comparison]
+For a probability vector $p$, every real reward $r$, real step $\eta$,
+and $n\in\NN$, the vector $p_n^r$ is a probability vector and
+\[
+ p_n^r=\Tilt(p,n\eta r).
+\]
+For real $\lambda$ and real functions $R,g$,
+\[
+ p_n^{R-\lambda g}=\Tilt(p_n^R,-n\eta\lambda g).
+\]
+If $g\geq 0$, $\eta\geq 0$, $\lambda\geq 0$, and $g=0$ on
+$B\subseteq Y$, then
+\[
+ p_n^R(B)\leq p_n^{R-\lambda g}(B).
+\]
+\end{theorem}
+\begin{proof}
+Normalization follows by induction. The key identity is
+\[
+ \Tilt(\Tilt(p,f),k)=\Tilt(p,f+k),
+\]
+proved by expanding the two normalizers, using $e^{f+k}=e^f e^k$,
+and canceling positive factors. Together with $\Tilt(p,0)=p$, this
+proves the closed form by induction. Splitting
+$n\eta(R-\lambda g)=n\eta R-n\eta\lambda g$ gives the comparison
+identity. Apply T1 to the probability vector $p_n^R$ with nonnegative
+strength $n\eta\lambda$ for the final inequality.
+\end{proof}
+
+The declarations are \code{tilt_tilt}, \code{tilt_zero},
+\code{md_isProb}, \code{md_closed_form}, \code{md_pen_eq}, and
+\code{md_T1_step}. The comparison is between the two runs at the same
+step. It is not a monotonicity assertion in the step number for one run.
+This recurrence has a fixed reward and no separate KL-to-reference
+regularization term. The source dossier additionally discusses such a
+regularized iteration and vanilla softmax policy-gradient examples;
+those are outside the formal theorem above. For the separate regularized
+recursion, the proposed effective coefficient
+$c_n=1-(1-\eta\beta)^n$ yields a nonnegative pressure only with suitable
+step restrictions; $0\leq\eta\beta\leq1$ is sufficient. Without such a
+restriction the analogous missed-set inequality can fail: with
+$\eta\beta=3$, one has $c_2=-3$. This qualification is necessary for
+reading the regularized discussion and is not an extra Lean theorem.
+
+\section{Variational interpretation and the unformalized boundary}
+This section records the paper-level modeling reduction needed to use
+the word ``optimum.'' It is not part of the Lean verification claim.
+Let $\pi_{\rm ref}$ be a reference probability vector, $\beta>0$,
+$\lambda\geq 0$, and let $R$ and $g\geq 0$ be finite-valued. On its
+support define
+\[
+ Z_0'=\sum_y\pi_{\rm ref}(y)e^{R(y)/\beta},\qquad
+ p(y)=\frac{\pi_{\rm ref}(y)e^{R(y)/\beta}}{Z_0'}.
+\]
+For $r=R-\lambda g$ and
+$Z'=\sum_y\pi_{\rm ref}(y)e^{r(y)/\beta}$, put
+\[
+ \pi^*(y)=\frac{\pi_{\rm ref}(y)e^{r(y)/\beta}}{Z'}.
+\]
+Then $\pi^*=q_{\lambda/\beta}$. For feasible $\pi$ the Gibbs
+variational identity is
+\[
+ J(\pi)=\mathbb{E}_{\pi}[R-\lambda g]
+       -\beta\KL(\pi\Vert\pi_{\rm ref})
+       =\beta\log Z'-\beta\KL(\pi\Vert\pi^*).
+\]
+It follows by substituting the expression for $\pi^*$ into the
+logarithm and summing. On finite spaces, distributions with finite
+reference KL are supported on the reference support; all moments are
+finite and $\pi^*$ is admissible. Nonnegativity of KL and its equality
+case yield unique maximization by $\pi^*$.
+
+On a countable space, assume $0<Z_0'<\infty$ and use the feasible set
+\[
+ \mathcal{F}=\{\pi:
+ \KL(\pi\Vert\pi_{\rm ref})<\infty,\quad
+ \mathbb{E}_{\pi}|R|<\infty,\quad
+ \mathbb{E}_{\pi}g<\infty\}.
+\]
+These conditions make $J$ finite on $\mathcal{F}$. The identity gives
+an upper bound $\beta\log Z'$, approached by normalized finite
+truncations of $\pi^*$. Attainment additionally requires
+$\pi^*\in\mathcal{F}$. For example, with $\beta=1$, $\lambda=0$,
+$\pi_{\rm ref}(n)\propto 2^{-n}/n^2$ and $R(n)=n\log 2$ for
+$n\geq 1$, the tilt satisfies $\pi^*(n)\propto n^{-2}$ and has
+infinite expected reward and infinite reference KL. The supremum is
+not attained in $\mathcal{F}$. This is the counterexample recorded in
+\code{NOTES.md} and \code{peter_counterexample.py}.
+
+The derivative transfer law (T2), the held-out-monitor criterion
+$ad>bc$, graded nonmonotonicity examples, and claims about total hack
+rate (T5) belong to the notes and external scripts. Countable-space
+limits, regularized mirror-descent numerics, and vanilla policy-gradient
+transients are also outside the Lean theorem set. No result here
+certifies safety outcomes, real reinforcement-learning training,
+function approximation, exploration, or changing supports. The results
+are conditional on the finite model and its externally supplied labels.
+
+\section{Lean verification and provenance}
+The source is the PR~333 dossier:
+\begin{quote}
+\code{research/rh2-monitor-pressure/}\\
+Commit \code{260093116cd2e48b19be16d4c01d897d74e5714d}.
+\end{quote}
+The accompanying \code{VERIFY-333.md} records the fresh build commands,
+exit codes, complete axiom output, scope review, and PDF checksum.
+
+\paragraph{Fresh verification record (December 9, 2026).}
+Both dossier files were freshly compiled using Lean~4.35.0
+(commit \code{eb6cafb7290e8bd5f2937522d8d804f58f02bafc}) and Mathlib
+commit \code{56a005855ea17e0b0958f73ec801ae140b0a1679}.
+The compiler used one Lean job and existing dependency oleans read-only;
+Mathlib was not rebuilt and no tools or packages were installed.
+The output directory was \code{/tmp/math-verify-333/olean}.
+No stale dossier oleans were found in the pre-build cleanup.
+
+\begin{center}
+\begin{tabular}{lll}
+\hline
+Fresh input & Exit code & Result\\
+\hline
+\code{RH2/MonitorPressure.lean} & 0 & No warnings\\
+\code{RH2/Audit.lean} & 0 & 18 axiom reports\\
+Supplemental \code{AuditAll.lean} & 0 & All 25 axiom reports\\
+\hline
+\end{tabular}
+\end{center}
+
+The first two compiler invocations have the following form, with
+\code{ROOT} the dossier directory, \code{OUT} the fresh output directory,
+and \code{LEAN_PATH} set to that output plus the existing pinned caches:
+\begin{verbatim}
+lean -j1 --root="$ROOT" -o "$OUT/RH2/MonitorPressure.olean" \
+  "$ROOT/RH2/MonitorPressure.lean"
+lean -j1 --root="$ROOT" -o "$OUT/RH2/Audit.olean" \
+  "$ROOT/RH2/Audit.lean"
+\end{verbatim}
+These lines abbreviate paths for readability; the exact executable,
+full environment and commands are recorded in \code{VERIFY-333.md}.
+A supplemental audit imported the newly built module and issued
+\code{#print axioms} for every one of the 25 theorem declarations.
+Every declaration reported exactly the standard dependencies
+\[
+ \{\code{propext},\ \code{Classical.choice},\ \code{Quot.sound}\}.
+\]
+The complete per-theorem output is retained in the verification report.
+A whole-word source search for \code{sorry}, \code{admit},
+\code{native_decide}, and \code{axiom} over both dossier Lean files
+returned no matches (\code{rg} exit code~1); build logs contained no
+warnings. This audit establishes the finite exported statements with
+standard axioms. It does not extend the checked scope to the modeling
+and computational claims separated above.
+
+The original dossier attributes the research draft, formalization, and
+check scripts to an AI research agent working for Derek Blair, with
+subsequent AI-assisted scope reviews. This manuscript packages the
+finite theorem statements and their limitations for verification; it
+does not claim a new independent literature survey or a human review.
+The related-work identifiers below preserve the pointers in the source
+dossier. Their inclusion does not establish a novelty or priority claim.
+
+\begin{thebibliography}{9}
+\raggedright
+\bibitem{dossier}
+Derek Blair, research dossier \emph{RH2: monitor pressure at the
+KL-regularized optimum}, \code{README.md}, \code{NOTES.md},
+and \code{RH2/MonitorPressure.lean}, PR~333, December 2026.
+
+\bibitem{empirical}
+Related-work pointers recorded in the dossier:
+Baker et al., \href{https://arxiv.org/abs/2503.11926}{arXiv:2503.11926};
+Cundy and Gleave, NeurIPS 2025 (lie-detector work);
+\href{https://arxiv.org/abs/2603.30036}{arXiv:2603.30036};
+\href{https://arxiv.org/abs/2610.28303}{arXiv:2610.28303};
+\href{https://arxiv.org/abs/2609.36490}{arXiv:2609.36490};
+and the LessWrong post ``Held-out monitors sometimes degrade.''
+These are source-dossier pointers, not independently completed
+bibliographic records.
+
+\bibitem{theory}
+Theory pointers recorded in the dossier:
+\href{https://arxiv.org/abs/2602.18297}{arXiv:2602.18297},
+\href{https://arxiv.org/abs/2609.37312}{arXiv:2609.37312},
+\href{https://arxiv.org/abs/2507.07341}{arXiv:2507.07341}, and
+\href{https://arxiv.org/abs/2603.04851}{arXiv:2603.04851}.
+
+\bibitem{prior}
+Additional priority pointers recorded in the dossier:
+\href{https://arxiv.org/abs/2612.01078}{arXiv:2612.01078},
+\href{https://arxiv.org/abs/2609.22101}{arXiv:2609.22101}, and
+Bruce (2026), ``One Log-N Law.'' No priority claim is made here for
+these topics.
+\end{thebibliography}
+\end{document}

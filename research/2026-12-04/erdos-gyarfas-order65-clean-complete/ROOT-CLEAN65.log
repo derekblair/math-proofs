@@ -1,0 +1,4 @@
+PILOT {'nodes': 3456, 'lookups': 56590, 'seeds': 241, 'rejects': 170, 'shards': 31}
+EXT {'nodes': 841962, 'lookups': 12439318, 'seeds': 5455, 'rejects': 3705, 'shards': 363}
+LOW {'nodes': 14209266, 'lookups': 852551972, 'seeds': 9339, 'rejects': 1152, 'shards': 617}
+complete no-ear exact bounded replay {'nodes': 15054684, 'lookups': 865047880, 'seeds': 15035, 'rejects': 5027, 'shards': 1011} groups 112

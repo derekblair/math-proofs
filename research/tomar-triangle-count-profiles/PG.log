@@ -1,0 +1,7 @@
+3 72 [(0, 12), (1, 32), (2, 24), (4, 4)] 72
+5 72 [(0, 12), (1, 32), (2, 24), (4, 4)] 72
+9 72 [(0, 12), (1, 32), (2, 24), (4, 4)] 72
+surviving ordered profiles 60 total compatible triples 199196 0,0,0 triples 656
+verified every emitted witness against coordinate PG(3,3) blocks
+PG to rank572 transports (cubic, factors, rectangles): [1152, 192, 0]
+Canonical PG chart rank: 575

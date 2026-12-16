@@ -1,0 +1,7 @@
+Pinned Lean 4.34.1: arm64-apple-darwin24.6.0, Lean commit 5045d0056413266e57c625dcd7c365b10e377c52.
+Mathlib d13f23b723b8a846827a245b89c10fc7d3f11612.
+Exact composed sharded numeric pilot replay exit 0, stdin SHA256 7ff9ebfb490ca00dfd6e9b7cb3c0023c6cf700555fc5d223334c8a0351164525.
+C8Skeleton.certifiedPacked, certifiedSplit, certifiedCycle, support5ShardedCase18: propext only.
+Exact composed hairy-five replay exit 0, stdin SHA256 ad0c63cb0c51b16f85ff21c9a01892123bc7d417635357746fa33083ccc0f695.
+Hairy5Rigid.exterior_leaf_unique, count_with_exception, edge_count: exactly propext, Classical.choice, Quot.sound.
+Only seed 18 of the size-five atlas is verified here; not a full upper-bound theorem.

@@ -1,0 +1,662 @@
+% paper.tex -- preprint for research/kmedian-regular-hypercube (math-proofs PR #315).
+% Build (offline, Tectonic 0.17.0, XeTeX engine):  tectonic --only-cached --keep-logs paper.tex
+% ASCII-only source; packages limited to amsmath/amssymb/amsthm, geometry, array, booktabs, url, hyperref.
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\usepackage{array,booktabs}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Every finite regular k-median graph is a hypercube},
+  pdfauthor={Derek Blair},
+  pdfsubject={An affirmative answer to Problem 5.1 of arXiv:2612.06800},
+  pdfkeywords={k-median graph, medico vertex, median graph, hypercube, regular graph, Lean, Mathlib}}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{problem}[theorem]{Problem}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\dn}{d^{-}}
+\newcommand{\up}{d^{+}}
+\newcommand{\lab}{\varphi}
+\newcommand{\symd}{\mathbin{\triangle}}
+\newcommand{\Good}{\mathrm{Good}}
+\newcommand{\lean}[1]{\texttt{\frenchspacing #1}}
+\newenvironment{leancode}{\par\medskip\begingroup\small\ttfamily\frenchspacing
+  \setlength{\parindent}{0pt}\setlength{\parskip}{0pt}\obeylines}{\par\endgroup\medskip}
+
+\title{Every finite regular $k$-median graph is a hypercube}
+\author{Derek Blair}
+\date{Draft preprint, 9 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A vertex $\mu$ of a graph is \emph{medico} if every triple $\{\mu,u,v\}$ has exactly one median,
+that is, $|I(\mu,u)\cap I(\mu,v)\cap I(u,v)|=1$ for all vertices $u,v$. For a positive integer $k$,
+a \emph{$k$-median graph} is a graph with at least $k$ medico vertices (Hellmuth and Thekkumpadan
+Puthiyaveedu). Yan, Xie, Huang and Xu proved that every finite $r$-regular $K_{2,3}$-free $k$-median
+graph is isomorphic to the hypercube $Q_r$, and asked whether every finite $r$-regular $k$-median graph
+is isomorphic to $Q_r$ (Problem~5.1 of arXiv:2612.06800). We answer this affirmatively, and show that
+one medico vertex suffices: \emph{every finite connected $r$-regular graph with a medico vertex is
+isomorphic to $Q_r$}. Consequently, for every $k\ge 1$, every finite $r$-regular $k$-median graph is
+isomorphic to $Q_r$. This extends Mulder's theorem that finite regular median graphs are hypercubes.
+The proof counts edges between the distance layers of the medico vertex and builds the isomorphism
+layer by layer. The theorem is formalised in Lean~4 with Mathlib. The formal statement depends only on
+the axioms \lean{propext}, \lean{Classical.choice} and \lean{Quot.sound}, and it has been re-checked by
+the Lean kernel, by \lean{leanchecker} and by the independent type checker \lean{nanoda}. The result
+concerns finite graphs only. This is a draft that has not yet had human expert review.
+\end{abstract}
+
+\section{Introduction}\label{sec:intro}
+
+Let $G$ be a connected graph with distance function $d$. The \emph{interval} between $u$ and $v$ is
+$I(u,v):=\{w\in V(G): d(u,w)+d(w,v)=d(u,v)\}$, the set of vertices on shortest $u,v$-paths. For a triple
+$x,y,z$ put $I(x,y,z):=I(x,y)\cap I(x,z)\cap I(y,z)$; its elements are the \emph{medians} of the
+triple. A graph is \emph{median} if every triple has exactly one median. Trees and hypercubes are
+median; see \cite{KM99,BC08} for surveys. The hypercube $Q_r$ has the subsets of an $r$-element set as
+vertices, with $S\sim T$ if and only if $|S\symd T|=1$.
+
+\begin{definition}[\cite{HTP}]\label{def:medico}
+A vertex $\mu$ of $G$ is \emph{medico} if $|I(\mu,u,v)|=1$ for all $u,v\in V(G)$. For a positive
+integer $k$, $G$ is a \emph{$k$-median graph} if it has at least $k$ distinct medico vertices.
+\end{definition}
+
+A graph is median exactly when all its vertices are medico. A graph with a medico vertex is connected
+\cite[Section~2]{YXHX}. In a connected graph, the medico condition holds automatically when $u=v$,
+$u=\mu$ or $v=\mu$, since $I(\mu,u,u)=\{u\}$ and $I(\mu,\mu,v)=I(\mu,u,\mu)=\{\mu\}$.
+
+Mulder \cite{Mul80} proved that every finite regular median graph is a hypercube. Yan, Xie, Huang and Xu
+\cite[Theorem~1.3]{YXHX} proved that for every integer $1\le k\le|V(G)|$, if $G$ is a finite, $r$-regular,
+$K_{2,3}$-free $k$-median graph, then $G\cong Q_r$. In their proof, $K_{2,3}$-freeness ensures that two
+distinct vertices have at most two common neighbours. They asked whether regularity alone gives the same
+conclusion:
+
+\begin{problem}[{\cite[Problem~5.1]{YXHX}}]\label{prob}
+Is every finite $r$-regular $k$-median graph isomorphic to $Q_r$?
+\end{problem}
+
+We prove the following.
+
+\begin{theorem}\label{thm:main}
+Let $G$ be a finite connected $r$-regular graph, and let $\mu$ be a vertex of $G$ such that
+\[
+  |I(\mu,u)\cap I(\mu,v)\cap I(u,v)|=1\qquad\text{for all distinct } u,v\in V(G)\setminus\{\mu\}.
+\]
+Then $G\cong Q_r$.
+\end{theorem}
+
+\begin{corollary}\label{cor:kmedian}
+For every integer $k\ge 1$, every finite $r$-regular $k$-median graph is isomorphic to $Q_r$. In
+particular, the answer to Problem~\ref{prob} is yes.
+\end{corollary}
+
+\begin{proof}
+A $k$-median graph with $k\ge 1$ is connected and has a medico vertex $\mu$, which satisfies the
+hypothesis of Theorem~\ref{thm:main}.
+\end{proof}
+
+\begin{remark}\label{rem:scope}
+(a) The hypothesis concerns a single vertex. No global median, modularity or forbidden-subgraph condition
+is assumed. (b) Regularity cannot be dropped. $K_{2,3}$ is a $2$-median graph whose two vertices of
+degree~$3$ are medico, and $Q_3^-$ ($Q_3$ minus a vertex) is a $4$-median graph \cite[Figure~1]{YXHX};
+neither is a hypercube. (c) Conversely, $Q_r$ is median, so all of its vertices are medico. Thus a finite
+connected regular graph is a hypercube if and only if it has a medico vertex. (d) For $r=0$ and $r=1$,
+the theorem says that a connected $0$-regular graph is $K_1=Q_0$ and a connected $1$-regular graph is
+$K_2=Q_1$.
+\end{remark}
+
+\paragraph{Formal verification.}
+Theorem~\ref{thm:main} is formalised in Lean~4 \cite{Lean4} with Mathlib \cite{Mathlib} as the theorem
+\lean{KMed.main} in the single file \lean{KMed.lean}; see Section~\ref{sec:lean}. The formal statement
+uses exactly the hypothesis of Theorem~\ref{thm:main}. Corollary~\ref{cor:kmedian} follows from it by
+the argument above, which is not itself formalised.
+
+\paragraph{Organisation.}
+Section~\ref{sec:notation} fixes notation. Section~\ref{sec:proof} proves Theorem~\ref{thm:main}, with
+the name of the corresponding Lean declaration in brackets after each step. Section~\ref{sec:lean}
+describes the formalisation and its verification record, Section~\ref{sec:checks} lists computational
+consistency checks, Section~\ref{sec:prior} discusses prior work, and Section~\ref{sec:disclosure}
+records how the work was produced.
+
+\section{Notation}\label{sec:notation}
+
+Throughout Sections~\ref{sec:notation} and~\ref{sec:proof}, $G$ is a finite connected $r$-regular graph
+and $\mu$ is a vertex satisfying the hypothesis of Theorem~\ref{thm:main}. We write $u\sim v$ for
+adjacency and $N(v)$ for the neighbourhood of $v$. Let
+\[
+  \rho(v):=d(\mu,v),\qquad L_i:=\{v:\rho(v)=i\}.
+\]
+For each vertex $v$ let
+\[
+  D(v):=\{w\in N(v):\rho(w)=\rho(v)-1\},\qquad U(v):=\{w\in N(v):\rho(w)=\rho(v)+1\},
+\]
+and write $\dn(v):=|D(v)|$ and $\up(v):=|U(v)|$ for the numbers of down- and up-neighbours. Note that
+$w\in D(v)$ if and only if $v\in U(w)$. Every $v\ne\mu$ has a down-neighbour, namely the second vertex of
+a shortest $v,\mu$-path. If $u\sim v$ then $|\rho(u)-\rho(v)|\le 1$ by the triangle inequality. The
+\emph{atoms} are the vertices of $A:=L_1=N(\mu)$, so $|A|=r$. The \emph{label} of a vertex $v$ is
+\[
+  \lab(v):=\{a\in A: 1+d(a,v)=\rho(v)\}=A\cap I(\mu,v),
+\]
+the set of atoms that lie on some shortest $\mu,v$-path.
+
+\section{Proof of Theorem~\ref{thm:main}}\label{sec:proof}
+
+\subsection{Layers}
+
+\begin{lemma}[\lean{layer\_adj}, \lean{card\_D\_add\_U}, \lean{dist\_parity}]\label{lem:layers}
+If $u\sim v$ then $|\rho(u)-\rho(v)|=1$. Consequently $N(v)$ is the disjoint union of $D(v)$ and $U(v)$,
+so $\dn(v)+\up(v)=r$ for every $v$. Moreover $d(u,v)\equiv\rho(u)+\rho(v)\pmod 2$ for all $u,v$.
+\end{lemma}
+
+\begin{proof}
+Suppose that $u\sim v$ and $\rho(u)=\rho(v)$. Then $u\ne\mu\ne v$, since $\rho(u)=0$ would force
+$\rho(v)=0$ and hence $u=v=\mu$. By hypothesis there is a vertex
+$w\in I(\mu,u)\cap I(\mu,v)\cap I(u,v)$. As $d(u,v)=1$, $w\in I(u,v)$ forces $w\in\{u,v\}$. If $w=u$,
+then $w\in I(\mu,v)$ gives $\rho(u)+1=\rho(v)$, a contradiction, and the case $w=v$ is symmetric. Hence
+$|\rho(u)-\rho(v)|=1$, which gives the partition of $N(v)$ and $\dn(v)+\up(v)=\deg v=r$. Along any walk,
+$\rho$ changes by exactly $1$ at each step, so the length of every $u,v$-walk is congruent to
+$\rho(u)+\rho(v)$ modulo $2$. Applying this to a shortest walk gives the parity statement.
+\end{proof}
+
+\begin{lemma}[\lean{P}, \lean{D\_inter\_unique}, \lean{U\_inter\_unique}]\label{lem:P}
+Let $u\ne v$ be vertices in the same layer that have a common neighbour. Then $d(u,v)=2$ and
+\[
+  I(\mu,u)\cap I(\mu,v)\cap I(u,v)=D(u)\cap D(v),
+\]
+so $u$ and $v$ have exactly one common down-neighbour. Moreover, two distinct vertices in the same layer
+have at most one common up-neighbour.
+\end{lemma}
+
+\begin{proof}
+Since $\rho(u)=\rho(v)$ and $u\ne v$, neither vertex is $\mu$. By Lemma~\ref{lem:layers}, $u\not\sim v$,
+so $d(u,v)=2$. Let $x\in I(\mu,u)\cap I(\mu,v)\cap I(u,v)$. If $x=u$, then $x\in I(\mu,v)$ gives
+$\rho(u)+2=\rho(v)$, which is impossible; similarly $x\ne v$. As $d(u,x)+d(x,v)=2$, we get
+$d(u,x)=d(x,v)=1$, and then $x\in I(\mu,u)$ gives $\rho(x)+1=\rho(u)$. Hence $x\in D(u)\cap D(v)$.
+Conversely, every $x\in D(u)\cap D(v)$ lies in $I(\mu,u)\cap I(\mu,v)$, and also in $I(u,v)$ because
+$d(u,x)+d(x,v)=2$. The hypothesis now gives $|D(u)\cap D(v)|=1$.
+
+For the last statement, let $a\ne b$ lie in the same layer and suppose that $z\ne z'$ are common
+up-neighbours of $a$ and $b$. Then $z$ and $z'$ lie in the same layer and have the common neighbour $a$,
+while $a,b\in D(z)\cap D(z')$. This contradicts $|D(z)\cap D(z')|=1$.
+\end{proof}
+
+\subsection{Two counting identities}
+
+\begin{lemma}[\lean{pairsUp\_eq}, \lean{E}]\label{lem:E}
+If two distinct vertices have a common down-neighbour, then they also have a common up-neighbour.
+\end{lemma}
+
+\begin{proof}
+Let $P^{\uparrow}$ (respectively $P^{\downarrow}$) be the set of ordered pairs $(a,b)$ of distinct
+vertices that have a common up-neighbour (respectively down-neighbour). In both cases $a$ and $b$ lie in
+the same layer, so by Lemma~\ref{lem:P} the common up-neighbour (respectively down-neighbour) is unique.
+Therefore
+\[
+  |P^{\uparrow}|=\sum_{v}\dn(v)\bigl(\dn(v)-1\bigr),\qquad |P^{\downarrow}|=\sum_{v}\up(v)\bigl(\up(v)-1\bigr).
+\]
+Both $\sum_v\dn(v)$ and $\sum_v\up(v)$ count the pairs $(v,w)$ with $w\in D(v)$, so they are equal.
+Together with $\dn+\up=r$ this gives
+\[
+  |P^{\uparrow}|-|P^{\downarrow}|=\sum_v\bigl(\dn(v)-\up(v)\bigr)\bigl(\dn(v)+\up(v)-1\bigr)
+  =(r-1)\sum_v\bigl(\dn(v)-\up(v)\bigr)=0.
+\]
+By Lemma~\ref{lem:P}, a pair with a common up-neighbour also has a common down-neighbour, so
+$P^{\uparrow}\subseteq P^{\downarrow}$. Equal finite cardinalities give $P^{\uparrow}=P^{\downarrow}$.
+\end{proof}
+
+\begin{lemma}[\lean{star}]\label{lem:star}
+For every vertex $y$,
+\begin{equation}\label{eq:star}
+  \sum_{z\in U(y)}\bigl(\dn(z)-1\bigr)=\sum_{x\in D(y)}\bigl(\up(x)-1\bigr).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+The sets $D(z)\setminus\{y\}$ with $z\in U(y)$ are pairwise disjoint: a common element $b$ would have
+two distinct common up-neighbours with $y$, contrary to Lemma~\ref{lem:P}. For the same reason, using
+uniqueness of common down-neighbours, the sets $U(x)\setminus\{y\}$ with $x\in D(y)$ are pairwise
+disjoint. The two unions coincide. If $b\in D(z)\setminus\{y\}$ with $z\in U(y)$, then $b$ and $y$ have
+the common neighbour $z$, so by Lemma~\ref{lem:P} they have a common down-neighbour $x\in D(y)$, and
+$b\in U(x)\setminus\{y\}$. Conversely, if $b\in U(x)\setminus\{y\}$ with $x\in D(y)$, then by
+Lemma~\ref{lem:E} $b$ and $y$ have a common up-neighbour $z\in U(y)$, and $b\in D(z)\setminus\{y\}$.
+Since $y\in D(z)$ for $z\in U(y)$ and $y\in U(x)$ for $x\in D(y)$, the two sides of~\eqref{eq:star} are
+the cardinalities of these two equal disjoint unions.
+\end{proof}
+
+Both sides of \eqref{eq:star} count the vertices $b\ne y$ in the layer of $y$ that share a neighbour
+with $y$.
+
+\begin{lemma}[\lean{lemmaZ}]\label{lem:Z}
+Every vertex $v$ with $\rho(v)\ge 2$ has $\dn(v)\ge 2$.
+\end{lemma}
+
+\begin{proof}
+Suppose not. Among the vertices $w$ with $\rho(w)\ge 2$ and $\dn(w)\le 1$, choose one with $\rho(w)$
+maximal. As $w\ne\mu$, $\dn(w)=1$; let $D(w)=\{y\}$. Then $\rho(y)\ge 1$, so $y\ne\mu$ has a
+down-neighbour, and $w\in U(y)$. Hence $\dn(y)\ge 1$ and $1\le\up(y)\le r-1$. Every $z\in U(w)$ has
+$\rho(z)>\rho(w)$, so $\dn(z)\ge 2$ by maximality. Applying \eqref{eq:star} at $w$ gives
+\[
+  r-1=\up(w)\le\sum_{z\in U(w)}\bigl(\dn(z)-1\bigr)=\up(y)-1\le r-2,
+\]
+a contradiction.
+\end{proof}
+
+\subsection{Labels and the key step}
+
+\begin{lemma}[\lean{lab\_mu}, \lean{lab\_atom}, \lean{lab\_D}, \lean{lab\_sub\_union}]\label{lem:labels}
+\textup{(a)} $\lab(\mu)=\emptyset$, and $\lab(a)=\{a\}$ for every $a\in A$.
+\textup{(b)} If $x\in D(v)$ then $\lab(x)\subseteq\lab(v)$.
+\textup{(c)} If $\rho(v)\ge 2$ then $\lab(v)=\bigcup_{w\in D(v)}\lab(w)$.
+\end{lemma}
+
+\begin{proof}
+(a) Every $a\in A$ has $1+d(a,\mu)=2\ne 0=\rho(\mu)$. For $a,b\in A$, $1+d(b,a)=\rho(a)=1$ holds if and
+only if $b=a$.
+(b) Let $a\in\lab(x)$, so that $1+d(a,x)=\rho(x)=\rho(v)-1$. Then $1+d(a,v)\le 2+d(a,x)=\rho(v)$, while
+$\rho(v)\le\rho(a)+d(a,v)=1+d(a,v)$.
+(c) Let $a\in\lab(v)$. Then $a\ne v$, and we let $w$ be the neighbour of $v$ on a shortest $v,a$-path,
+so $d(a,w)=d(a,v)-1$. Then $\rho(w)\le 1+d(a,w)=\rho(v)-1$, so $w\in D(v)$ by Lemma~\ref{lem:layers},
+and $1+d(a,w)=\rho(v)-1=\rho(w)$, that is, $a\in\lab(w)$. The reverse inclusion is~(b).
+\end{proof}
+
+\begin{lemma}[key step; \lean{key}]\label{lem:key}
+Let $z,q,x_1,x_2$ be vertices with $\rho(q)=\rho(z)-1$ and $\rho(x_1)=\rho(x_2)=\rho(z)-2$, such that
+$x_1\ne x_2$, both $x_1$ and $x_2$ are adjacent to $q$, and $d(z,x_1)=d(z,x_2)=2$. Then $z\sim q$.
+\end{lemma}
+
+\begin{proof}
+We have $d(z,q)\le d(z,x_1)+1=3$, and $d(z,q)$ is odd by Lemma~\ref{lem:layers}. Also $z\ne q$,
+$z\ne\mu$ and $q\ne\mu$, since $\rho(z)\ge 2$ and $\rho(q)\ge 1$. Suppose $d(z,q)=3$. For $j=1,2$ we
+have $\rho(x_j)+d(x_j,z)=\rho(z)$, $\rho(x_j)+d(x_j,q)=\rho(q)$ and $d(z,x_j)+d(x_j,q)=3=d(z,q)$. So
+$x_1$ and $x_2$ are two distinct elements of $I(\mu,z)\cap I(\mu,q)\cap I(z,q)$, contrary to the
+hypothesis. Hence $d(z,q)=1$.
+\end{proof}
+
+\subsection{The induction}
+
+\begin{definition}[\lean{Good}]\label{def:good}
+For $i\ge 1$, let $\Good(i)$ be the conjunction of the following statements.
+\begin{itemize}
+\item[(G1)] $|\lab(v)|=\rho(v)$ for every $v$ with $\rho(v)\le i$.
+\item[(G2)] $\dn(v)=\rho(v)$ for every $v$ with $\rho(v)\le i$.
+\item[(G3)] $\lab$ is injective on $L_j$ for every $j\le i$.
+\item[(G4)] Every $S\subseteq A$ with $|S|\le i$ equals $\lab(v)$ for some $v$ with $\rho(v)=|S|$.
+\item[(G5)] If $\rho(y)\le i$, $\rho(x)+1=\rho(y)$ and $\lab(x)\subseteq\lab(y)$, then $x\sim y$.
+\end{itemize}
+\end{definition}
+
+\begin{lemma}[\lean{good\_one}]\label{lem:good1}
+$\Good(1)$ holds.
+\end{lemma}
+
+\begin{proof}
+$L_0=\{\mu\}$, with $\lab(\mu)=\emptyset$ and $D(\mu)=\emptyset$. Each $a\in L_1=A$ has $\lab(a)=\{a\}$
+and $D(a)=\{\mu\}$. These facts give (G1)--(G4). For (G5), $\rho(x)=0$ forces $x=\mu$, which is
+adjacent to every $y\in L_1$.
+\end{proof}
+
+\begin{proposition}[\lean{good\_succ}]\label{prop:step}
+If $i\ge 1$ and $\Good(i)$ holds, then $\Good(i+1)$ holds.
+\end{proposition}
+
+\begin{proof}
+Assume $\Good(i)$. We first prove (a)--(c) for an arbitrary vertex $z\in L_{i+1}$.
+
+\emph{(a) Two down-neighbours} [\lean{two\_down}, \lean{pairlab}]. By Lemma~\ref{lem:Z}, $z$ has two
+distinct down-neighbours $y,y'\in L_i$. By Lemma~\ref{lem:P} they have a common down-neighbour
+$x\in L_{i-1}$. Put $C:=\lab(x)$ and $W:=\lab(y)\cup\lab(y')$. By (G1), $|C|=i-1$ and
+$|\lab(y)|=|\lab(y')|=i$. By Lemma~\ref{lem:labels}(b), $C\subseteq\lab(y)\cap\lab(y')$, and
+$\lab(y)\ne\lab(y')$ by (G3). Hence $|\lab(y)\cap\lab(y')|=i-1$ and $|W|=i+1$.
+
+\emph{(b) Lower bound} [\lean{Qlemma}, \lean{dlow}]. Let $a\in C$. By (G4) there are vertices
+$q_a\in L_i$ and $x_1,x_2\in L_{i-1}$ with $\lab(q_a)=W\setminus\{a\}$, $\lab(x_1)=\lab(y)\setminus\{a\}$
+and $\lab(x_2)=\lab(y')\setminus\{a\}$. By (G5), $x_1\sim q_a$, $x_2\sim q_a$, $x_1\sim y$ and
+$x_2\sim y'$. Hence $d(z,x_1)\le 2$, and $d(z,x_1)\ge\rho(z)-\rho(x_1)=2$; similarly $d(z,x_2)=2$. If
+$x_1=x_2$, then $\lab(y)\setminus\{a\}=\lab(y')\setminus\{a\}$, and since $a\in\lab(y)\cap\lab(y')$ this
+gives $\lab(y)=\lab(y')$, which is impossible. By Lemma~\ref{lem:key}, $z\sim q_a$, that is,
+$q_a\in D(z)$. The vertices $y$, $y'$ and $q_a$ ($a\in C$) are pairwise distinct, because
+$a\notin\lab(q_a)$ while $a\in\lab(y)\cap\lab(y')$, and $\lab(q_a)=W\setminus\{a\}$ determines $a$. Thus
+$Q:=\{y,y'\}\cup\{q_a:a\in C\}$ is a subset of $D(z)$ with $i+1$ elements, each of whose labels is
+contained in $W$. In particular $\dn(z)\ge i+1$.
+
+\emph{(c) Exactness} [\lean{dexact}]. Let $y\in D(z)$. By (G2), $\dn(y)=i$, so $\up(y)=r-i$. Every
+$x\in D(y)\subseteq L_{i-1}$ has $\dn(x)=i-1$ and therefore $\up(x)-1=r-i$. Thus the right side of
+\eqref{eq:star} at $y$ equals $i(r-i)$. The left side has $r-i$ terms, each at least $i$ by~(b) applied
+to the vertices of $U(y)\subseteq L_{i+1}$. Hence every term equals $i$, and in particular
+$\dn(z)=i+1$.
+
+We now verify $\Good(i+1)$. Only the vertices of $L_{i+1}$ and the sets of size $i+1$ are new.
+
+(G2) holds by~(c).
+
+(G1) [\lean{labz}]. By (b) and (c), $D(z)=Q$. By Lemma~\ref{lem:labels},
+$\lab(z)\subseteq\bigcup_{q\in Q}\lab(q)\subseteq W\subseteq\lab(z)$, so $\lab(z)=W$ and
+$|\lab(z)|=i+1$.
+
+(G5) [\lean{adjup}]. Let $y_0\in L_i$ with $\lab(y_0)\subseteq\lab(z)$. By (G1) and
+Lemma~\ref{lem:labels}(b), $\lab$ maps $D(z)$ into the family of $i$-element subsets of $\lab(z)$, and
+this map is injective by (G3). The family has $i+1=\dn(z)$ members, so the map is onto. Hence
+$\lab(y_0)=\lab(y)$ for some $y\in D(z)$, and $y_0=y$ by (G3). So $y_0\in D(z)$; in particular
+$y_0\sim z$.
+
+(G3) [\lean{injup}]. Let $z,z'\in L_{i+1}$ with $\lab(z)=\lab(z')$, and take distinct $y_1,y_2\in D(z)$.
+As $\lab(y_j)\subseteq\lab(z)=\lab(z')$, the previous step gives $y_1,y_2\in D(z')$. So $z$ and $z'$ are
+common up-neighbours of $y_1\ne y_2$, and $z=z'$ by Lemma~\ref{lem:P}.
+
+(G4) [\lean{realup}]. Let $S\subseteq A$ with $|S|=i+1$. Choose $c\in S$ and put $T:=S\setminus\{c\}$.
+By (G4) for $i$ there is $y\in L_i$ with $\lab(y)=T$, and $\up(y)=r-i$ by (G2). Every $z'\in U(y)$ has
+$T\subseteq\lab(z')$ and $|\lab(z')|=i+1$, so $\lab(z')=T\cup\{e\}$ for some $e\in A\setminus T$. Hence
+$z'\mapsto\lab(z')$ maps $U(y)$, a set of $r-i$ vertices, injectively (by (G3) just proved) into the
+family $\{T\cup\{e\}:e\in A\setminus T\}$ of $r-i$ sets. It is therefore onto, and in particular
+$S=T\cup\{c\}=\lab(z')$ for some $z'\in U(y)\subseteq L_{i+1}$.
+\end{proof}
+
+\subsection{Conclusion}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+[\lean{good\_all}, \lean{lab\_inj}, \lean{lab\_surj}, \lean{adj\_iff}, \lean{main}.] By
+Lemma~\ref{lem:good1} and Proposition~\ref{prop:step}, $\Good(i)$ holds for every $i\ge 1$. Applying it
+with $i$ large enough (for instance $i>\max_v\rho(v)$ and $i\ge r$) shows the following. First, $|\lab(v)|=\rho(v)$ for every $v$.
+Second, $\lab$ is injective, since $\lab(v)=\lab(w)$ implies $\rho(v)=\rho(w)$ and then $v=w$ by (G3).
+Third, every subset of $A$ is a label, by (G4). Finally, $u\sim v$ if and only if
+$|\lab(u)\symd\lab(v)|=1$. Indeed, if $u\sim v$, then by Lemma~\ref{lem:layers} we may assume
+$v\in U(u)$; then $\lab(u)\subseteq\lab(v)$ by Lemma~\ref{lem:labels}(b) and $|\lab(v)|=|\lab(u)|+1$.
+Conversely, if $\lab(u)\symd\lab(v)=\{a\}$ with, say, $a\in\lab(u)$, then $\lab(v)\subseteq\lab(u)$ and
+$|\lab(u)|=|\lab(v)|+1$, so $\rho(u)=\rho(v)+1$ and $v\sim u$ by (G5). Thus $\lab$ is an isomorphism
+from $G$ onto the hypercube on the subsets of $A$, and $|A|=r$.
+\end{proof}
+
+\section{Formal verification in Lean}\label{sec:lean}
+
+\subsection{The formal statement}
+
+The file \lean{research/kmedian-regular-hypercube/KMed.lean} (959 lines, \lean{import Mathlib} only)
+proves
+\begin{leancode}
+theorem KMed.main (H : Hyp G $\mu$ r) : Nonempty (G $\simeq$g cube (Fin r))
+\end{leancode}
+\noindent whose fully elaborated type, as printed by Lean, is
+\begin{leancode}
+$\forall$ \{V : Type u\_1\} [Fintype V] [DecidableEq V] \{G : SimpleGraph V\} [DecidableRel G.Adj]
+\hspace*{2em}\{$\mu$ : V\} \{r : $\mathbb{N}$\}, KMed.Hyp G $\mu$ r $\to$ Nonempty (G $\simeq$g KMed.cube (Fin r))
+\end{leancode}
+\noindent The definitions it uses are, verbatim:
+\begin{leancode}
+noncomputable def I (G : SimpleGraph V) (a b : V) : Finset V :=
+\hspace*{2em}univ.filter (fun w => G.dist a w + G.dist w b = G.dist a b)
+def Medico (G : SimpleGraph V) ($\mu$ : V) : Prop :=
+\hspace*{2em}$\forall$ u v, u $\ne$ $\mu$ $\to$ v $\ne$ $\mu$ $\to$ u $\ne$ v $\to$ (I G $\mu$ u $\cap$ I G $\mu$ v $\cap$ I G u v).card = 1
+def cube ($\alpha$ : Type*) [DecidableEq $\alpha$] : SimpleGraph (Finset $\alpha$) where
+\hspace*{2em}Adj s t := (symmDiff s t).card = 1
+structure Hyp (G : SimpleGraph V) [DecidableRel G.Adj] ($\mu$ : V) (r : $\mathbb{N}$) : Prop where
+\hspace*{2em}conn : G.Connected
+\hspace*{2em}med : Medico G $\mu$
+\hspace*{2em}reg : G.IsRegularOfDegree r
+\end{leancode}
+
+\subsection{Fidelity of the statement}
+
+\begin{itemize}
+\item \lean{I G a b} is the interval $I(a,b)$, computed with Mathlib's \lean{SimpleGraph.dist}. This is
+the graph distance between vertices of the same component (it is $0$ between components, which does not
+arise because $G$ is connected).
+\item \lean{Medico G $\mu$} is exactly the hypothesis of Theorem~\ref{thm:main}. It is implied by the
+medico condition of Definition~\ref{def:medico}, which also quantifies over the cases $u=v$, $u=\mu$ and
+$v=\mu$. So the formal theorem is at least as strong as the version stated with
+Definition~\ref{def:medico}. The two conditions are equivalent in connected graphs (Section~\ref{sec:intro}).
+\item \lean{Hyp} asks that $G$ be connected (Mathlib's \lean{Connected} also includes nonemptiness of the
+vertex type), have the property \lean{Medico} at $\mu$, and be $r$-regular (\lean{IsRegularOfDegree r}:
+every degree equals $r$). Finiteness is the \lean{Fintype V} instance. The \lean{DecidableEq} and
+\lean{DecidableRel} instances are needed only to form finite sets; the theorem holds for every choice of
+them.
+\item \lean{cube (Fin r)} has the $2^r$ subsets of $\{0,\dots,r-1\}$ as vertices, with $s\sim t$ if and
+only if $|s\symd t|=1$. This is $Q_r$. The conclusion \lean{Nonempty (G $\simeq$g cube (Fin r))} asserts
+that a graph isomorphism exists.
+\item The hypotheses are not vacuous. $Q_r$ itself satisfies \lean{Hyp} with $\mu=\emptyset$
+(Remark~\ref{rem:scope}(c)), and Section~\ref{sec:checks} checks this mechanically for $r\le 6$.
+\end{itemize}
+
+\subsection{Correspondence with Section~\ref{sec:proof}}
+
+\begin{center}\small
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.27\textwidth}>{\raggedright\arraybackslash}p{0.65\textwidth}}
+\toprule
+Paper & Lean declarations (namespace \lean{KMed.Hyp} unless stated)\\
+\midrule
+Lemma~\ref{lem:layers} & \lean{layer\_adj}, \lean{card\_D\_add\_U}, \lean{walk\_parity}, \lean{dist\_parity}\\
+Lemma~\ref{lem:P} & \lean{P}, \lean{P\_nonempty}, \lean{D\_inter\_unique}, \lean{U\_inter\_unique}\\
+Lemma~\ref{lem:E} & \lean{sum\_D\_eq\_sum\_U}, \lean{sum\_sq\_eq}, \lean{card\_pairsUp}, \lean{card\_pairsDn}, \lean{pairsUp\_sub}, \lean{pairsUp\_eq}, \lean{E}\\
+Lemma~\ref{lem:star} & \lean{star}\\
+Lemma~\ref{lem:Z} & \lean{lemmaZ}\\
+Lemma~\ref{lem:labels} & \lean{lab\_mu}, \lean{lab\_atom}, \lean{lab\_D}, \lean{lab\_sub\_union}\\
+Lemma~\ref{lem:key} & \lean{key}\\
+Definition~\ref{def:good} & \lean{KMed.Good}\\
+Lemma~\ref{lem:good1} & \lean{good\_one}\\
+Proposition~\ref{prop:step} & \lean{two\_down}, \lean{pairlab}, \lean{Qlemma}, \lean{dlow}, \lean{dexact}, \lean{labz}, \lean{adjup}, \lean{injup}, \lean{realup}, \lean{good\_succ}\\
+Proof of Theorem~\ref{thm:main} & \lean{good\_all}, \lean{good\_of}, \lean{card\_lab}, \lean{lab\_inj}, \lean{lab\_surj}, \lean{adj\_iff}, \lean{card\_A}, \lean{KMed.cubeCongr}, \lean{KMed.main}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Verification record}
+
+The following checks were run on 9 December 2026 from a clean checkout of the repository at commit
+\lean{9c08b5e9c}, by the verification lane that prepared this preprint. The SHA-256 digest of
+\lean{KMed.lean},
+\begin{center}\lean{d73281a9d373ae235996516e850f225bb810e5e419f7dfff451271fabc815f34},\end{center}
+matches the dossier's \lean{SHA256SUMS}.
+
+\begin{center}\small
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.3\textwidth}>{\raggedright\arraybackslash}p{0.62\textwidth}}
+\toprule
+Check & Result\\
+\midrule
+Toolchain & \lean{leanprover/lean4:v4.35.0} (pinned in \lean{lean/lean-toolchain}); Lake 5.0.0\\
+Mathlib & commit \lean{56a005855ea1} (pinned in \lean{lean/lake-manifest.json}); 9030 prebuilt
+  files unpacked from the local cache by \lean{lake exe cache get} (exit 0), nothing downloaded and
+  Mathlib not rebuilt\\
+Compilation & \lean{lake env lean ../research/kmedian-regular-hypercube/KMed.lean}, run from
+  \lean{lean/}: exit 0, no errors and no warnings; a second compilation writing \lean{KMed.olean}: exit 0\\
+Forbidden constructs & \lean{sorry}, \lean{admit}, \lean{native\_decide}, \lean{axiom}: 0 occurrences.
+  The file contains no \lean{unsafe}, \lean{implemented\_by}, \lean{extern}, \lean{opaque} or
+  \lean{decide}; its only option is \lean{set\_option linter.unusedSectionVars false}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{center}\small
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.3\textwidth}>{\raggedright\arraybackslash}p{0.62\textwidth}}
+\toprule
+Audit & Result\\
+\midrule
+\lean{\#print axioms KMed.main} & \lean{[propext, Classical.choice, Quot.sound]}\\
+All declarations & 269 constants in module \lean{KMed} (247 theorems, 16 definitions, 2 structures with their constructors and recursors):
+  no axioms, opaques, unsafe or partial definitions; the union of their axioms is
+  \lean{\{propext, Classical.choice, Quot.sound\}}\\
+Kernel replay & \lean{leanchecker KMed}: exit 0; \lean{leanchecker-paranoid KMed}: exit 0\\
+Independent checker & \lean{leanexport KMed -{}- KMed.main} exports the full dependency closure of
+  \lean{KMed.main} (including the Mathlib and core declarations it uses); \lean{nanoda} 0.4.19 with
+  only \lean{propext}, \lean{Classical.choice} and \lean{Quot.sound} permitted (unpermitted axioms a
+  hard error): ``Checked 9136 declarations with no errors'', exit 0\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+To reproduce the compilation from the repository root:
+\begin{leancode}
+cd lean
+lake exe cache get
+lake env lean ../research/kmedian-regular-hypercube/KMed.lean
+\end{leancode}
+The last line of \lean{KMed.lean} is \lean{\#print axioms KMed.main}. The dossier also reports clean
+compilations under Lean v4.33.1 with Mathlib \lean{0df444a}, and under Lean v4.34.1 in an independent
+review; these were not repeated here.
+
+\section{Computational consistency checks}\label{sec:checks}
+
+These checks are not part of the proof, which is certified by the Lean kernel. The dossier reports
+exhaustive searches with no counterexample: cubic bipartite graphs with at most 24 vertices and
+$4$-regular graphs with at most 20 vertices (generated with nauty \lean{geng}), all connected regular
+graphs of small order tested with a medico checker, and a SAT model of the layered structure. Those
+searches were not repeated for this preprint.
+
+The verification lane ran the following independent checks in pure Python, implementing the Lean
+definitions literally (\lean{I} by breadth-first distances, \lean{Medico} with $u\ne\mu$, $v\ne\mu$ and
+$u\ne v$). All of them passed.
+\begin{itemize}
+\item \emph{Definition agreement.} The condition \lean{Medico} and the medico condition of
+Definition~\ref{def:medico} agree at every vertex of every connected labelled graph with at most $6$
+vertices (for $n=6$: $26{,}704$ graphs and $160{,}224$ graph--vertex pairs).
+\item \emph{Non-vacuity.} For $0\le r\le 6$, $Q_r$ is connected and $r$-regular, \lean{Medico} holds at
+$\mu=\emptyset$, and the label map $\lab$ of Section~\ref{sec:proof} is an isomorphism onto $Q_r$.
+\item \emph{Controls.} The medico vertices are the two degree-$3$ vertices of $K_{2,3}$ and four vertices
+of $Q_3^-$, in agreement with \cite[Figure~1]{YXHX}. $K_{3,3}$, the Petersen graph, $C_6$, $K_4$ and the
+triangular prism have no medico vertex.
+\item \emph{Small exhaustive search.} All connected $r$-regular graphs with at most $9$ vertices (every
+$r$), and all connected cubic graphs with $10$ vertices, were enumerated as labelled graphs with
+$N(0)=\{1,\dots,r\}$, which covers every isomorphism class. The enumeration counts agree with the
+numbers of labelled regular graphs (for example, $133{,}105=11{,}180{,}820/\binom{9}{3}$ cubic graphs
+on $10$ vertices; OEIS A002829). The only graphs with a medico vertex are copies of $Q_0$, $Q_1$, $Q_2$ and $Q_3$, and
+for each of them the label map is an isomorphism onto $Q_r$.
+\end{itemize}
+
+\section{Prior work and priority}\label{sec:prior}
+
+Theorem~\ref{thm:main} extends Mulder's theorem \cite{Mul80}, which assumes that \emph{every} vertex is
+medico, and the theorem of Yan, Xie, Huang and Xu \cite[Theorem~1.3]{YXHX}, which assumes
+$K_{2,3}$-freeness. Other characterisations of hypercubes among regular graphs also assume a global
+condition: $(0,\lambda)$-graphs \cite{Mul79}, $(0,2)$-graphs \cite{LRH82}, interval-regular graphs
+\cite{Mul82} (interval-regularity is required for all pairs; here the analogue $\dn(v)=\rho(v)$ is
+derived only relative to $\mu$), $4$-cycle conditions \cite{BB17}, almost-median graphs \cite{Bre07},
+regular partial cubes \cite{XFX24}; see also the characterisations surveyed in \cite[Section~1]{YXHX}. Medico
+(also called neutral) vertices have been studied inside graphs that are already modular
+\cite[Proposition~5.5]{BvdVV93} (known here only through the restatements in \cite[Theorem~5.13]{HTP}
+and \cite{Ret13}), in rooted median graphs, which are median by definition \cite{BSH22}, and through
+base-point orders of median graphs \cite{CC16}. Weak modularity with respect to one root yields simple
+connectedness of the triangle-square complex, not global modularity or a cube structure
+\cite[Lemma~2.28]{CCHO}, and Alvarez \cite{Alv65} characterises graphs of modular and distributive
+lattices under additional conditions. See also the monograph \cite{Mul80tract} and the surveys
+\cite{KM99,BC08}.
+
+The dossier records a search on 7 December 2026 of the literature, of the citations of \cite{YXHX}, of
+open-problem databases, of GitHub (including formal-conjecture collections) and of social media. The
+website isitsolved.com listed the question as \lean{posed-5459}, with no solution or claim attached. No
+prior resolution or competing claim was found. A search cannot establish priority, so no absolute
+priority claim is made. The full text of \cite{BvdVV93} has not been read: it is known only through the
+two restatements above, and its other sections have not been checked first-hand for a regularity or
+hypercube statement.
+
+\section{AI and tool disclosure}\label{sec:disclosure}
+
+This disclosure follows the Leiden Declaration and the project dossier.
+\begin{itemize}
+\item \emph{Proof discovery, informal write-up and Lean formalisation:} Grok Bot (a Cursor agent) in
+Derek Blair's research workspace, using sympy, networkx, nauty \lean{geng} and PySAT (CaDiCaL 1.9.5) for
+searches.
+\item \emph{Independent referee of the informal proof:} the agy command-line tool with model
+\lean{gemini-4-\allowbreak neon-\allowbreak xhigh}, in a separate session given only the source paper and the proof; verdict
+sound.
+\item \emph{Further reviews recorded in the dossier:} a statement-fidelity review, which also replayed
+the Lean file under Lean v4.34.1, and a bounded backward-citation (prior-art) audit. Neither found a
+problem with the statement or a prior resolution.
+\item \emph{This preprint:} written by a verification lane (Claude Code, model Claude Opus 5.5) from the
+dossier files \lean{README.md}, \lean{PROOF.md} and \lean{KMed.lean}. The lane re-ran the checks of
+Sections~\ref{sec:lean} and~\ref{sec:checks} and read the statements of \cite{YXHX} quoted above from
+its arXiv full text.
+\item \emph{Formal check:} the Lean kernel, \lean{leanchecker} and \lean{nanoda}, as described in
+Section~\ref{sec:lean}.
+\item \emph{Human review:} not yet done. Accountability: Derek Blair. Status: draft; there has been no
+external submission, no contact with the authors of \cite{YXHX}, and no announcement.
+\end{itemize}
+
+\begin{thebibliography}{99}
+
+\bibitem{Alv65}
+L.~R. Alvarez, Undirected graphs realizable as graphs of modular lattices, \emph{Canad. J. Math.}
+17 (1965), 923--932.
+
+\bibitem{BC08}
+H.-J. Bandelt and V. Chepoi, Metric graph theory and geometry: a survey, \emph{Contemp. Math.} 453
+(2008), 49--86.
+
+\bibitem{BvdVV93}
+H.-J. Bandelt, M. van de Vel and E. Verheul, Modular interval spaces, \emph{Math. Nachr.} 163 (1993),
+177--201. \url{https://doi.org/10.1002/mana.19931630117}
+
+\bibitem{BB17}
+K. Bouanane and A. Berrachedi, $4$-cycle properties for characterizing rectagraphs and hypercubes,
+\emph{Czechoslovak Math. J.} 67 (2017), 29--36.
+
+\bibitem{Bre07}
+B. Bre\v{s}ar, Characterizing almost-median graphs, \emph{European J. Combin.} 28 (2007), 916--920.
+
+\bibitem{BSH22}
+C. Bruckmann, P.~F. Stadler and M. Hellmuth, From modular decomposition trees to rooted median graphs,
+\emph{Discrete Appl. Math.} 310 (2022), 1--9. arXiv:2103.06683.
+
+\bibitem{CC16}
+J. Chalopin and V. Chepoi, A counterexample to Thiagarajan's conjecture on regular event structures,
+arXiv:1605.08288.
+
+\bibitem{CCHO}
+J. Chalopin, V. Chepoi, H. Hirai and D. Osajda, Weakly modular graphs and nonpositive curvature,
+arXiv:1409.3892.
+
+\bibitem{Lean4}
+L. de Moura and S. Ullrich, The Lean~4 theorem prover and programming language, in \emph{Automated
+Deduction -- CADE 28}, Lecture Notes in Comput. Sci. 12699, Springer, 2021, 625--635.
+
+\bibitem{HTP}
+M. Hellmuth and S. Thekkumpadan Puthiyaveedu, On a generalization of median graphs: $k$-median graphs,
+\emph{Ars Math. Contemp.} 25 (2025), no.~3, Paper No.~P3.06. arXiv:2304.06453.
+
+\bibitem{KM99}
+S. Klav\v{z}ar and H.~M. Mulder, Median graphs: characterizations, location theory and related
+structures, \emph{J. Combin. Math. Combin. Comput.} 30 (1999), 103--128.
+
+\bibitem{LRH82}
+J.-M. Laborde and S.~P. Rao Hebbare, Another characterization of hypercubes, \emph{Discrete Math.} 39
+(1982), 161--166.
+
+\bibitem{Mathlib}
+The mathlib Community, The Lean mathematical library, in \emph{Proceedings of the 9th ACM SIGPLAN
+International Conference on Certified Programs and Proofs (CPP 2020)}, 2020, 367--381.
+
+\bibitem{Mul79}
+H.~M. Mulder, $(0,\lambda)$-graphs and $n$-cubes, \emph{Discrete Math.} 28 (1979), 179--188.
+
+\bibitem{Mul80}
+H.~M. Mulder, $n$-cubes and median graphs, \emph{J. Graph Theory} 4 (1980), 107--110.
+
+\bibitem{Mul80tract}
+H.~M. Mulder, \emph{The Interval Function of a Graph}, Mathematical Centre Tracts 132, Mathematisch
+Centrum, Amsterdam, 1980.
+
+\bibitem{Mul82}
+H.~M. Mulder, Interval-regular graphs, \emph{Discrete Math.} 41 (1982), 253--269.
+
+\bibitem{Ret13}
+W. Retter, \emph{Topics in Abstract Order Geometry}, dissertation, 2013.
+\url{https://d-nb.info/1048647315/34}
+
+\bibitem{XFX24}
+Y.-T. Xie, Y.-D. Feng and S.-J. Xu, A characterization of regular partial cubes whose all convex cycles
+have the same lengths, \emph{J. Graph Theory} 107 (2024), 550--558. arXiv:2301.12200.
+
+\bibitem{YXHX}
+M. Yan, Y.-T. Xie, Z. Huang and S.-J. Xu, Modularity and hypercube characterizations for $k$-median
+graphs, arXiv:2612.06800v1, 4 December 2026.
+
+\end{thebibliography}
+
+\end{document}

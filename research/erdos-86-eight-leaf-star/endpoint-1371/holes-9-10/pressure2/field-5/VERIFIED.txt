@@ -1,0 +1,4 @@
+p2-2,2.cnf verified RUP additions 1175342 deletions 1416276
+p2-2,4.cnf verified RUP additions 1154292 deletions 1319821
+p2-4,4.cnf verified RUP additions 1094243 deletions 1318316
+p2-exact.cnf verified RUP additions 1283708 deletions 1547829

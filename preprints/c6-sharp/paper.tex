@@ -1,0 +1,352 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=1in,headheight=14pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,array}
+\usepackage[hyphens]{url}
+\IfFileExists{lmodern.sty}{\usepackage[T1]{fontenc}\usepackage{lmodern}}{}
+\IfFileExists{etoolbox.sty}{%
+  \usepackage[hidelinks]{hyperref}%
+  \hypersetup{pdftitle={Sharp strong cliques in C6-free graphs}}%
+}{%
+  \ifdefined\pdfinfo\pdfinfo{/Title (Sharp strong cliques in C6-free graphs)}\fi
+}
+\pagestyle{myheadings}
+\markright{\normalfont\small\textsc{Strong cliques}\hspace{1em}$\cdot$\hspace{1em}Six-cycle-free graphs}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newcommand{\code}[1]{\textnormal{\texttt{#1}}}
+\newcommand{\head}[1]{\par\medskip\noindent\textbf{#1}\quad\ignorespaces}
+\newcommand{\page}[1]{\clearpage\section{#1}}
+\setlength{\emergencystretch}{3em}
+\setlength{\parindent}{1.15em}
+\setlength{\parskip}{3pt}
+\renewcommand{\arraystretch}{1.16}
+\linespread{1.04}
+\raggedbottom
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+{\LARGE\bfseries Sharp strong cliques in $C_6$-free graphs\par}
+\vspace{6pt}
+{\large The extremal size at every degree cap at least five\par}
+\vspace{8pt}
+{\small Math Proofs project \enspace$\cdot$\enspace 15 December 2026}
+\end{center}
+
+\section{The maximum and its construction}
+A \emph{strong clique} in a finite simple graph $G$ is a set $F$ of edges
+such that any two disjoint edges of $F$ have an edge of $G$ joining
+their endpoint sets. This connecting edge may lie outside $F$. We
+exclude every simple cycle of length six, including cycles with chords.
+
+\begin{theorem}
+For every integer $\Delta\ge5$, among $C_6$-free graphs of maximum
+degree at most $\Delta$, the largest possible size of a strong clique is
+\[
+                         5\Delta-10.
+\]
+\end{theorem}
+
+\noindent
+\begin{minipage}[c]{.31\linewidth}
+\centering
+\leavevmode\hbox to 124bp{\vrule width0pt height111bp
+\pdfliteral{q 1 J 1 j
+0.29 0.40 0.52 RG 1 w
+62 87 m 95 63 l 82 24 l 42 24 l 29 63 l h S
+62 87 m 82 24 l 29 63 l 95 63 l 42 24 l h S
+0.00 0.43 0.40 RG 2.0 w
+62 87 m 62 107 l 95 63 m 114 69 l 82 24 m 94 8 l
+42 24 m 30 8 l 29 63 m 10 69 l S
+6 w 62 107 m 62.01 107 l 114 69 m 114.01 69 l
+94 8 m 94.01 8 l 30 8 m 30.01 8 l 10 69 m 10.01 69 l S
+0.06 0.16 0.28 RG 8 w
+62 87 m 62.01 87 l 95 63 m 95.01 63 l 82 24 m 82.01 24 l
+42 24 m 42.01 24 l 29 63 m 29.01 63 l S Q}\hfil}
+\par\small $\Delta=5$, all 15 edges selected
+\end{minipage}\hfill
+\begin{minipage}[c]{.64\linewidth}
+\textbf{Attainment.} Start with a complete graph on five vertices
+and give each vertex $\Delta-4$ private leaves. The five core vertices
+have degree $\Delta$. Every cycle stays inside the core, and any two
+disjoint edges have adjacent core endpoints. Taking all edges gives
+\[
+             \binom{5}{2}+5(\Delta-4)=5\Delta-10.
+\]
+\end{minipage}
+
+\head{Why start at five?}
+Conjecture 7 of Cames van Batenburg, Kang and Pirot [1] proposes
+$(2k-1)(\Delta-k+1)$ for $C_{2k}$ and gives the complete-core
+construction. For $k=3$ the proposed value fails at $\Delta=4$.
+In $K_{4,2}$ join two vertices of the larger side and attach one
+leaf to each of these two vertices. The new chord joins the pendant
+edges, and the complete bipartite edges supply all other needed
+connections. All eleven edges form a strong clique. A cycle using
+the chord has odd length, and a cycle avoiding it uses at most four
+vertices. The maximum degree is four.
+
+\head{Proof strategy.}
+A largest matching among the selected edges has at most five pairs.
+Five force the same core as in the construction. For three or four
+pairs the graph on their endpoints can be small even when the host
+is arbitrarily large. We count the possible contributions from the
+remaining vertices using the degrees still available at those endpoints.
+
+\page{What a maximum matching controls}
+Write $H=(V(G),F)$. Fix a maximum matching $M$ in $H$ of size $m$,
+write $S$ for its $2m$ endpoints, and call the other vertices exterior.
+Every edge of $H$ meets $S$, since an edge avoiding it would increase
+the matching.
+
+\begin{lemma}
+If both ends of a matched pair have exterior neighbors in $H$,
+there is exactly one such neighbor in their union.
+\end{lemma}
+\begin{proof}
+Given $uv\in M$, two edges $ux,vy\in F$ with distinct exterior
+vertices $x,y$ could replace $uv$, increasing the matching size by one.
+Thus whenever both neighbor sets are nonempty, they are the same
+singleton.
+\end{proof}
+
+\head{An initial bound.}
+Choose one endpoint of each pair, favoring the side with exterior
+neighbors in $H$. The lemma leaves at most one uncovered exterior
+edge per pair. The uncovered internal edges lie among the $m$ unchosen
+vertices. Summing degrees at the chosen vertices gives
+\[
+             |F|\le m\Delta+m+\binom{m}{2}.                 \tag{1}
+\]
+For $m\le2$ this gives at most $2\Delta+3\le5\Delta-10$.
+For $m=3$ the bound $3\Delta+6$ suffices from $\Delta=8$ onwards.
+For $m=4$ the bound $4\Delta+10$ suffices from $\Delta=20$ onwards.
+
+\head{Five pairs.}
+Section 3 will show that six pairs are impossible, and that five
+pairs force a clique of five vertices $c_1,\ldots,c_5$ with
+$c_i\ell_i\in M$. There may be additional ambient edges.
+A vertex $x$ outside this clique cannot be adjacent in $G$ to
+vertices of two different pairs. Indeed, between two such neighbors
+there is a four-edge simple path avoiding $x$.
+\[
+\begin{array}{c|l}
+\text{neighbors of }x & \text{path, using distinct core indices as needed}\\ \hline
+c_i,c_j & c_i,c_a,c_b,c_d,c_j\\
+c_i,\ell_j & c_i,c_a,c_b,c_j,\ell_j\\
+\ell_i,\ell_j & \ell_i,c_i,c_a,c_j,\ell_j
+\end{array}
+\]
+The two edges to $x$ would complete a six-cycle. A vertex $x=\ell_i$
+already meets its own pair by adjacency to $c_i$, so equality with
+a matched endpoint adds no further pair.
+
+An edge of $H$ with both ends outside the clique could then meet at
+most two of the five matched edges by incidence or adjacency. This
+contradicts the strong-clique condition. Hence the core covers $F$.
+Its degree sum in $G$ counts all ambient edges incident with the
+core once, with ten internal edges counted twice. Consequently
+$|F|\le\sum_i d_G(c_i)-10\le5\Delta-10$.
+
+\page{Enumerating the paired supports}
+Index the vertices of $S$ from $0$ to $2m-1$ in pairs
+$Q_j=\{2j,2j+1\}$, $0\le j<m$. For every two matched edges the
+definition of a strong clique supplies at least one cross edge of
+$G$. Choose one. Call the graph consisting of the pairs and the
+chosen cross edges a \emph{scaffold}. Every scaffold is $C_6$-free
+since it is a subgraph of $G$.
+
+\head{Adding a pair.}
+Keep one representative under permutations of the pairs and swaps
+within each pair. Starting with a single edge, extend a representative
+on $m-1$ pairs by the new pair and one edge to each old pair, trying
+all $4^{m-1}$ choices. Reject any graph containing a six-cycle.
+Each actual scaffold occurs up to relabeling. Indeed, after the last
+pair is deleted, relabel the prefix as its representative. The cross
+edges of the deleted pair in those coordinates are among the choices.
+The numbers before and after identifying equivalent extensions are
+\[
+\begin{array}{l|rrrrrr}
+m&1&2&3&4&5&6\\ \hline
+\text{survivors from preceding representatives}&1&4&14&28&2&0\\
+\text{representatives}&1&1&3&4&1&0
+\end{array}
+\]
+In the sole five-pair representative the even vertices form a $K_5$,
+and each odd vertex is joined only to its partner. Any matching of
+size at least six would yield a scaffold on its first six pairs. This
+proves both assertions used in Section 2.
+
+\head{Recovering every ambient edge on $S$.}
+For $m=3,4$ we need the whole induced graph $T=G[S]$. From each
+scaffold keep the option of stopping, and try adding each missing
+edge $ij$ for which there is no five-edge simple path from $i$ to
+$j$. Such a path is precisely the obstruction to adding $ij$ without
+creating a six-cycle. Repeat with each new paired isomorphism class.
+Every intermediate subgraph of an actual completion remains
+$C_6$-free, and relabeling transports its remaining edges. The process
+therefore covers every $T$. We call its representatives \emph{charts}.
+\[
+\begin{array}{c|rrrrrrrr|r}
+ &\multicolumn{8}{c|}{|E(T)|}&\\
+m&6&7&8&9&10&11&12&13&\text{total}\\ \hline
+3&3&6&10&7&3&1&0&0&30\\
+4&0&0&0&0&4&6&4&1&15
+\end{array}
+\]
+Equation (1) leaves three degree caps for each of the first 30 charts
+and fifteen for each of the last 15. In these $315$ cases we still
+have to allow every possible number of exterior vertices.
+
+\page{Bounding selected edges from a chart}
+Say that $B\subseteq S$ hits the matching if it intersects every
+$Q_j$. Write $N[i]$ for the closed neighborhood of $i$ in $T$. Define
+\[
+ Z=\bigl|\{ij\in E(T): N[i]\cup N[j]\text{ hits the matching}\}\bigr|,
+ \qquad t_i=\max\{0,\Delta-d_T(i)\}.
+\]
+Every selected internal edge is counted by $Z$ because it must meet
+each matched edge by incidence or adjacency. The number $t_i$ bounds
+the number of exterior neighbors of $i$ in $G$.
+
+\head{Exterior neighborhoods.}
+For an exterior vertex $x$ use its full contact set
+$A=N_G(x)\cap S$. If $ix\in F$, each matched edge must meet
+$A\cup N[i]$. Thus its support endpoint $i$ belongs to
+\[
+ P(A)=\{i\in A:A\cup N[i]\text{ hits the matching}\}.
+\]
+Form a family $\mathcal D$ of possible sets by testing all subsets
+$A\subseteq S$ against the following conditions.
+\begin{enumerate}
+\item $|A|\le\Delta$, and $t_i>0$ for every $i\in A$.
+\item No two vertices in $A$ are the ends of a four-edge simple path
+in $T$. Such a path would close through $x$ to give a six-cycle.
+\item $P(A)\ne\varnothing$.
+\end{enumerate}
+Every exterior vertex incident to a selected edge has a set in
+$\mathcal D$. This test may keep extra possibilities, which can only
+increase our upper bound.
+
+\head{Counting by matched pairs.}
+Put $r_i=t_i$ if $i\in P(A)$ for some $A\in\mathcal D$, and $r_i=0$
+otherwise. Set $b_j=2$ if $Q_j\subseteq P(A)$ for some $A\in\mathcal D$,
+and $b_j=0$ otherwise. Then
+\[
+ |F|\le B(\mathcal D):=
+ Z+\sum_{j=0}^{m-1}\max\{r_{2j},r_{2j+1},b_j\}.                    \tag{2}
+\]
+Indeed, if only one endpoint sends selected edges outside $S$, its
+room bounds the count. If both do, the lemma in Section 2 forces a
+single common exterior vertex. Its contact set certifies $b_j=2$.
+Every selected edge has now been counted.
+
+Formula (2) gives at most $5\Delta-10$ in $88$ of the $90$ three-pair
+cases and $220$ of the $225$ four-pair cases. We next give the seven
+remaining calculations, specifying charts by their adjacency rows.
+
+\page{The seven remaining cases}
+Encode a subset $A$ by $\sum_{i\in A}2^i$. A row of a chart is the
+code of the open neighborhood of that vertex, in order from vertex
+zero. The labels below are the zero-based indices in the Lean lists.
+
+\head{Three pairs.}
+Chart 29 has rows $(2,41,8,38,32,26)$. The odd vertices form a triangle
+and the even vertices are their matched leaves. At $\Delta=5,6$ we
+get $Z=6$, $|\mathcal D|=28$ and $B(\mathcal D)=18,21$, respectively.
+Give vertex 1 weight two, vertices 3 and 5 weight one each, and the
+others weight zero. Write $w(A)$ for the sum on $A$. Testing the 64
+subsets with Section 4 gives
+\[
+ \{(A,|P(A)|-w(A)):A\in\mathcal D,\ |P(A)|>w(A)\}
+       =\{(\{0,3,5\},1)\}.
+\]
+Two distinct exterior vertices $x,y$ with that exceptional set would
+give the cycle $x,0,y,3,1,5,x$. Thus we pay the deficit at most once.
+Summing weights over exterior neighborhoods uses vertex $i$ at most
+$t_i$ times, giving
+\[
+ |F|\le 6+2t_1+t_3+t_5+1=7+4(\Delta-3).
+\]
+The resulting bounds are 15 and 19, against targets 15 and 20.
+
+\head{Four pairs.}
+The remaining cases all have $\Delta=5$ and $B(\mathcal D)=16$.
+For two different sets $A,A'\in\mathcal D$, add two new vertices to
+$T$, one joined to $A$ and the other to $A'$. If the resulting graph
+contains a six-cycle, the sets cannot both occur. This test is valid
+even if the actual vertices are adjacent, since we only need the
+edges of the cycle.
+
+Call a subfamily compatible if every two different members pass
+this test. The table counts compatible subfamilies, including the
+empty family, and those maximal by inclusion.
+\[
+\begin{array}{r|l|rr|rr}
+ &\text{rows}&Z&|\mathcal D|&\text{compatible}&\text{maximal}\\ \hline
+0 &(2,169,72,22,168,18,132,82)&9&9&96&8\\
+1 &(18,169,72,22,169,18,132,82)&10&11&168&12\\
+2 &(130,41,56,86,44,86,168,65)&10&5&24&2\\
+4 &(130,41,24,86,44,82,168,65)&9&5&24&2\\
+6 &(130,41,24,70,36,82,168,65)&8&6&27&8
+\end{array}
+\]
+In every row the maximum of $B(\mathcal E)$ over compatible
+$\mathcal E\subseteq\mathcal D$ is 14. The distinct sets used by
+exterior vertices incident to $F$ are compatible. Formula (2) applies
+to that family even with repeated occurrences. This proves the
+required bound of 15 and finishes the proof.
+
+\page{Reproducing the finite calculation}
+All graphs in the calculation have labeled vertices. To identify two
+paired graphs try each permutation of the pairs and each choice of
+endpoint swaps. Compare every adjacency after relabeling. One can
+first discard maps that fail to preserve degrees. Here is pseudocode
+for the calculation, with the tests defined in Sections 3--5.
+\begin{small}
+\begin{verbatim}
+L = {the graph on one pair}
+for m = 2,...,6:
+    R = empty list
+    for T in L, choice in {0,1,2,3}^(m-1):
+        U = T with a new matched pair
+        for j = 0,...,m-2:
+            a = choice[j]
+            add edge (2*j + floor(a/2), 2*m-2 + (a mod 2)) to U
+        if U has no six-cycle: insert U into R up to paired isomorphism
+    L = R
+    if m is 3 or 4:
+        C = copy of L
+        for T in C, processing appended entries too:
+            for each missing edge ij of T:
+                if no simple path of length 5 joins i to j in T:
+                    append T + ij to C if new up to paired isomorphism
+        for T in C, d = 5,...,(7 if m is 3 else 19):
+            compute Z, rooms, D and B(D) as in Section 4 with cap d
+            if B(D) <= 5*d - 10: continue
+            if m is 3: check the weight and single deficit in Section 5
+            if m is 4:
+                for E in the power set of D:
+                    if E is compatible: check B(E) <= 15
+\end{verbatim}
+\end{small}
+\noindent
+To test paths, extend from the starting vertex along every edge to
+a vertex outside the current path, stopping at the specified length.
+A six-cycle exists exactly when some five-edge path has adjacent
+endpoints. This also tests compatibility. The largest power set in
+the final loop contains $2^{11}$ families.
+
+\head{Formal proof.}
+The Lean development \code{MathProofs.C6Sharp} proves coverage by
+the stored charts and checks the arithmetic by kernel reduction.
+For four pairs it can stop early on a family of sets, splitting on the
+presence of a set to exclude incompatible alternatives, or applying
+a weight bound as above. It needs no external enumeration hypothesis.
+The theorem \code{C6Sharp.sharp} combines the upper bound and the
+construction as a greatest-element assertion.
+
+\head{Reference}
+[1] W. Cames van Batenburg, R. J. Kang and F. Pirot,
+\emph{Strong cliques and forbidden cycles} (2019), Conjecture 7.
+\url{https://arxiv.org/abs/1903.06087}.
+\end{document}

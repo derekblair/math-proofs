@@ -1,0 +1,50 @@
+{
+  "blocks": [
+    {
+      "archiveSHA256": "22b9b1ee6c69341bf3c25514c4b68ee4dc94f1ee44193e83c7cf33e62799a1af",
+      "hi": 1343488,
+      "lo": 1310720,
+      "manifestSHA256": "9af17bf84a68c56dcb507764b3ee521a6b22e9210f3b920c4001abed6d63b09e",
+      "scopeDigest": "61bf14324e03170a090a40a26501b73492e66d8cf992c251133d7598960702d8"
+    },
+    {
+      "archiveSHA256": "8a6c8775dd8efc3cb612d0c76c3131daebb9b8d12ff14d87568f084e36e95342",
+      "hi": 1376256,
+      "lo": 1343488,
+      "manifestSHA256": "1e1b79b37d2c3cb2142c03a91b5d6e07bb7cbbdde553d0bb2839528ed663a852",
+      "scopeDigest": "171b89d92a2a76214ee05bf95853207ed62669eb0563aab2b4a4c8cbc6c81cac"
+    },
+    {
+      "archiveSHA256": "c401039a481e3424539bed8ae80e3f921cfb6527a874854bbd5455c5ee9a6656",
+      "hi": 1409024,
+      "lo": 1376256,
+      "manifestSHA256": "29e7787287f25dee7dc312b9ddb49ce44422def511df148c2da5d41eb094ef55",
+      "scopeDigest": "f6d8997aa3913655b98e3d265604500c2015bd1fce4b71047cfbbed209f02145"
+    },
+    {
+      "archiveSHA256": "83c5f7a037a3dccec0a32c791b159b9b9ffae545e78d25f61e71897eecd46d21",
+      "hi": 1441792,
+      "lo": 1409024,
+      "manifestSHA256": "ad325b5ca6758674b364f8b2aa0718f7168bb440158a51f225405e479c7bc69a",
+      "scopeDigest": "e9e3d11a4cc67cdcebaef998b60d9e68f1dba6e2d6f4a4fd1cb1e5d70d152050"
+    }
+  ],
+  "census": {
+    "charts": 131072,
+    "cover": 0,
+    "empty": 130336,
+    "exteriors": 551,
+    "inside": 0,
+    "lines": 785402,
+    "nonempty": 486,
+    "pre": 250,
+    "support": 551,
+    "survivors": 0
+  },
+  "newRange": [
+    1310720,
+    1441792
+  ],
+  "prefixExclusive": 1441792,
+  "receipts": 128
+}

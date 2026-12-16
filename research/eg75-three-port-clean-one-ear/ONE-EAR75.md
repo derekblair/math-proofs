@@ -1,0 +1,5 @@
+# Exact one-ear shell replay at order 75
+
+Both exact cycle checkers reached identical uncapped results across all 558 one-ear shell seeds: 20,824,418 search nodes, 918,067,158 cycle checks, and 554,976 strict downward transfers. No terminal record is a graph witness. The completed replay checks the one-ear branch, conditional on the no-ear branch: the lower-tier transfers can land in a no-ear shell. It is not an order-75 theorem by itself or Lean verification. The separate no-clean packet still applies.
+
+Archive SHA-256: `34e9fc3999607835cf55cfceea3080383f37a05093b7dba03a15e2c7d202317f`. After extracting, run `sha256sum -c EAR75-SHA256SUMS`, `python3 port-orbits75.py | cmp - ORBITS75.log`, and `python3 audit75.py ear | cmp - ROOT-ONLYEAR75.log`. To regenerate logs compile suffix75-bidir.cc in C++20 with optimization, -D_GLIBCXX_ASSERTIONS and -DTRANSFER, with -DMITM defined for only one of the two builds. Execute run75.sh for both named solvers with branch kind ear then the values on each row of EAR75.roster. Audit rejects missing, capped or mismatched results.

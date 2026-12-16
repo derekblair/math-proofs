@@ -1,0 +1,2 @@
+Sharp eight control: 130 ambient lines, 780 unique joins, 4680 spans, exactly 8 subplanes, max 2 per line.
+PASS: an exact S(2,4,40), 8 total order-three subplanes, 28 shared / 48 unmatched / 54 external lines; maximum line load is 2.

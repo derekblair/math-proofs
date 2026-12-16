@@ -1,0 +1,2 @@
+PASS {'count fixtures': 500, 'difference calls': 9377, 'difference visits': 131571, 'greedy types': 1082, 'intern lookups': 178021, 'no-twin synthetic fixtures': 3, 'reported differences incl cutoffs': 29614, 'witness fixtures': 60}
+PASS exact intern-tree query controls {'count fixtures': 500, 'difference calls': 10817, 'difference visits': 176173, 'greedy types': 1082, 'intern lookups': 211645, 'no-twin synthetic fixtures': 3, 'reported differences incl cutoffs': 40463, 'witness fixtures': 60}

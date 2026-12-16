@@ -1,0 +1,8 @@
+Exact local weighted signatures on 14 literal fixed gaps
+765 exact full weighted comparisons (430 strictly compressed); 25 literal reversal formulas
+verified exact independent degree-subset strip weights, g=1..12
+exact full moved-mask/pairing support replay by mode and did-shrink [((0, False), 343), ((0, True), 632), ((1, False), 282), ((1, True), 693), ((2, False), 270), ((2, True), 705)]
+Lean 4.34.1, exit 0:
+'FoldGapSize.cap_controls' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FoldGapSize.moved_core_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FoldGapSize.parity_after_gaps' depends on axioms: [propext, Classical.choice, Quot.sound]
