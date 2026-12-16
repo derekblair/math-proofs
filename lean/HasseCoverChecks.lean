@@ -5,7 +5,7 @@ import HasseSignedDivide
 import HasseRecords
 import HasseLoops
 import HasseCensusFlow
-import HasseCoverFlow
+import HasseOrderSetup
 
 /-! Executable regression checks for the two standalone report trees.
 Run after building the modules listed in VERIFY-187.md. -/
@@ -195,14 +195,19 @@ def testCensus (I : Input) (w : List ℕ) : Bool :=
       (List.range 29).all (fun k => k == r .census || t k == s k)
   | none => false
 
-/-- Run the cover flow on `I` and compare the core stack with the label numbers
-of the evaluator's core. -/
+/-- Run the greedy cover and then the setup of the order sweep on `I`. The core
+stack must hold the label numbers of the evaluator's core, and stacks 19, 20 and
+21 the first tuple and the digit bound of the sweep and the length of the core. -/
 def testCover (I : Input) : Bool :=
   let r := Cover.Reg.ctorIdx
+  let h := (Exec.core I).length
   let s := storeOf [(r .width,unary I.n),(r .table,comparisonBits I)]
-  match runFlow (Cover.coverFlow r) 100000000 s with
+  let F := Flow.seq (Cover.coverFlow r)
+    (Odometer.setupFlow (r .core) (r .counts') 19 20 21 22 (r .temp))
+  match runFlow F 100000000 s with
   | some t => t (r .core) == ulist (Odometer.ids (Exec.core I)) &&
-      (List.range 19).all (fun k => k == r .core || t k == s k)
+      t 19 == ulist (Odometer.unrank h h (h^h-1)) && t 20 == unary (h-1) && t 21 == unary h &&
+      (List.range 23).all (fun k => k == r .core || k == 19 || k == 20 || k == 21 || t k == s k)
   | none => false
 
 /-- Order words on `m` core positions: increasing, decreasing, rotated, and odd
@@ -250,6 +255,6 @@ def censusWords (m : ℕ) : List (List ℕ) :=
   IO.println "Passed signed word, exact division and record table controller checks."
   IO.println "Passed offset sweep, order sweep and core table oracle flow checks."
   IO.println "Passed census flow checks."
-  IO.println "Passed greedy cover flow checks."
+  IO.println "Passed greedy cover and order setup flow checks."
 
 end HasseCoverChecks

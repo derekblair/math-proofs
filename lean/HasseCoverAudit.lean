@@ -36,7 +36,7 @@ import HasseSignedDivide
 import HasseRecords
 import HasseLoops
 import HasseCensusFlow
-import HasseCoverFlow
+import HasseOrderSetup
 
 /-! Run against fresh copies of the two standalone report trees.
 Only declarations owned by the listed modules enter the totals. -/
@@ -90,7 +90,8 @@ open Lean
     `HasseRecords, `HasseLoops, `HasseFlow,
     `HasseUnaryFlow, `HasseOdometer, `HasseOffsetSweep,
     `HasseOrderFilter, `HasseCoreOrders, `HasseCoreOracle,
-    `HasseTypeNumbers, `HasseCensusFlow, `HasseCoverFlow]
+    `HasseTypeNumbers, `HasseCensusFlow, `HasseCoverFlow,
+    `HasseOrderSetup]
   let mut seen : Std.HashSet Name := {}
   let mut used : Std.HashSet Name := {}
   let mut entries := 0
@@ -111,7 +112,7 @@ open Lean
         used := used.insert a
   IO.println s!"{seen.size} modules, {entries} stored entries, {checked} declarations, {theorems} theorem entries"
   IO.println s!"Axiom union {used.toList.mergeSort (fun a b => a.toString < b.toString)}"
-  unless seen.size == names.length && theorems ≥ 965 do throwError "incomplete audit"
+  unless seen.size == names.length && theorems ≥ 970 do throwError "incomplete audit"
 
 #print axioms HasseVertexCoverFPT.count_at_most_factorial
 #print axioms HasseVertexCoverFPT.hasseCover_at_most_n
@@ -566,3 +567,7 @@ open Lean
 #print axioms HasseCounting.Stack.Cover.listFlow_runs
 #print axioms HasseCounting.Stack.Cover.initFlow_runs
 #print axioms HasseCounting.Stack.Cover.coverFlow_runs
+#print axioms HasseCounting.Stack.countAll_runs
+#print axioms HasseCounting.Stack.Odometer.start_tuple
+#print axioms HasseCounting.Stack.Odometer.setupFlow_runs
+#print axioms HasseCounting.Stack.Odometer.coverSetup_runs
