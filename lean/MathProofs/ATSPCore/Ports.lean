@@ -58,6 +58,10 @@ lemma mask_loaded : mask Prod.snd ⊆ given (load (V := V) (I := I) (b := b)) :=
 
 def inputBits (n a b : ℕ) := n*(n*(b+1))+(n*a+a*n)*(b+2)
 
+/-- The greedy witness for the deletion order `l`. -/
+def emittedIn (l : List V) (a : Instance V I b) (L : ℕ) (S : Finset V) :=
+  witnessIn (a.N.high a.w) (a.N.low a.w) L l S
+
 variable [Fintype V] [Fintype I]
 
 theorem fields_count (V I : Type) [Fintype V] [Fintype I] (b : ℕ) :

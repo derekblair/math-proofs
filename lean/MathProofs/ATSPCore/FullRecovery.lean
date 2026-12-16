@@ -15,7 +15,8 @@ theorem full_recovery :
     ∃ e : ℕ, ∀ (V I : Type) [Fintype V] [Fintype I] (b : ℕ),
     let n := Fintype.card V
     let w := Fintype.card I
-    ∃ s : Shelf V I b, ∀ (a : Instance V I b) (depth budget : List Bool),
+    ∃ s : Shelf V I b, s.Generated (Emit.Order.all V) (Emit.Order.all I) ∧
+    ∀ (a : Instance V I b) (depth budget : List Bool),
       let L := number depth
       let m := number budget
       let t := cap V L
@@ -33,10 +34,14 @@ theorem full_recovery :
   obtain ⟨e,poly⟩ := peak_poly
   refine ⟨e,?_⟩
   intro V I fv fi b
-  obtain ⟨d,ld,hd⟩ := detector V I b
-  obtain ⟨c,hc,ok⟩ := encoded_search V I b
-  let s : Shelf V I b := (⟨d,ld⟩,fun i => (⟨c i,hc i⟩,Classical.choice (toolkit V I b i.val)))
-  refine ⟨s,fun a depth budget => ?_⟩
+  let ov := Emit.Order.all V
+  let oi := Emit.Order.all I
+  obtain ⟨ld,hd⟩ := generated_detector ov oi b
+  obtain ⟨hc,ok⟩ := encoded_generated ov oi b
+  obtain ⟨net,h,e⟩ := Chip.matching_resources V I b
+  let c := generatedBank ov oi b
+  let s : Shelf V I b := (⟨Emit.lowNet ov oi b,ld⟩,fun i => (⟨c i,hc i⟩,withMatcher ov oi i.val net e h))
+  refine ⟨s,⟨rfl,fun i => ⟨rfl,rfl,rfl⟩⟩,fun a depth budget => ?_⟩
   obtain ⟨ans,t,p⟩ := ok a depth budget
   obtain ⟨valid,cost⟩ := recover_ok (kitFor s (number depth)) hd a ans t p
   obtain ⟨v,cnt,u⟩ := continuation s (fields a) depth budget

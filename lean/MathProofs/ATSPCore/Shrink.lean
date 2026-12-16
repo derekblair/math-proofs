@@ -66,32 +66,34 @@ theorem shrink_spec (down : ∀ S U, P S → U ⊆ S → P U) (bad : ¬P S) :
         exact fun hv => (ne hv).elim
     exact b u mem
 
-variable [Fintype V] (H E : V → V → Prop) (L : ℕ)
+variable (H E : V → V → Prop) (L : ℕ)
 
-def witness (S : Finset V) :=
-  if Clean H E L S then ∅ else shrink (Clean H E L) univ.toList S
+/-- Greedy deletion in the order of `l`. Any order listing every label works. -/
+def witnessIn (l : List V) (S : Finset V) :=
+  if Clean H E L S then ∅ else shrink (Clean H E L) l S
 
-theorem witness_spec : Obstructions (Clean H E L) (witness H E L) ∧
-    ∀ S, (witness H E L S).card ≤ L+2 := by
+theorem witnessIn_spec {l : List V} (full : ∀ v, v ∈ l) :
+    Obstructions (Clean H E L) (witnessIn H E L l) ∧
+    ∀ S, (witnessIn H E L l S).card ≤ L+2 := by
   let P := Clean H E L
   have down : ∀ T U, P T → U ⊆ T → P U := fun _ _ h u => Clean.sub h u
   have properties (S : Finset V) :
-      let B := witness H E L S
+      let B := witnessIn H E L l S
       B ⊆ S ∧ B.card ≤ L+2 ∧ (B = ∅ ↔ P S) ∧
         (B ≠ ∅ → ∀ U, U ⊆ S → P U → ∃ v ∈ B, v ∉ U) := by
-    dsimp only [witness]
+    dsimp only [witnessIn]
     split
     next h => exact ⟨empty_subset _,by simp,iff_of_true rfl h,by simp⟩
     next h =>
-      let B := shrink P univ.toList S
-      have hb : ¬P B ∧ ∀ v ∈ univ.toList, v ∈ B → P (B.erase v) := shrink_spec down h
+      let B := shrink P l S
+      have hb : ¬P B ∧ ∀ v ∈ l, v ∈ B → P (B.erase v) := shrink_spec down h
       obtain ⟨ss,sz,det,hit⟩ := obstruct H E L B
       have non : obstruction H E L B ≠ ∅ := mt det.mp hb.1
       have eq : B = obstruction H E L B := by
         apply Subset.antisymm _ ss
         intro v hv
         obtain ⟨u,hu,hn⟩ := hit non (B.erase v) (erase_subset ..)
-          (hb.2 _ (by simp) hv)
+          (hb.2 _ (full v) hv)
         have e : u = v := by
           by_contra ne
           exact hn (mem_erase.mpr ⟨ne,ss hu⟩)
@@ -103,5 +105,13 @@ theorem witness_spec : Obstructions (Clean H E L) (witness H E L) ∧
       exact hb.1 (down U B hu (fun v hv => all v hv))
   exact ⟨⟨fun S => (properties S).2.2.1,fun S => (properties S).1,
     fun S => (properties S).2.2.2⟩,fun S => (properties S).2.1⟩
+
+variable [Fintype V]
+
+def witness (S : Finset V) := witnessIn H E L univ.toList S
+
+theorem witness_spec : Obstructions (Clean H E L) (witness H E L) ∧
+    ∀ S, (witness H E L S).card ≤ L+2 :=
+  witnessIn_spec H E L (fun v => mem_toList.mpr (mem_univ v))
 
 end ATSPCore

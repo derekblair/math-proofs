@@ -53,17 +53,27 @@ def traverse (c : Engine V I b) (x : Address V I b → Bool) :
   | m+1, s => node c x s (fun B =>
       scan B (fun v => traverse c x m (drop s v)) univ.toList)
 
-variable {c : Engine V I b} {a : Instance V I b} {L : ℕ}
+variable {c : Engine V I b} {a : Instance V I b} {L : ℕ} {l : List V}
 
+/-- The engine returns the greedy witness for the deletion order `l`. -/
+def ImplementsIn (l : List V) (c : Engine V I b) (a : Instance V I b) (L : ℕ) :=
+  ∀ S, c.run (load (a,S)) = vector (emittedIn l a L S)
+
+/-- The engine returns the greedy witness for some order listing every label. -/
 def Implements (c : Engine V I b) (a : Instance V I b) (L : ℕ) :=
-  ∀ S, c.run (load (a,S)) = vector (emitted a L S)
+  ∃ l : List V, (∀ v, v ∈ l) ∧ ImplementsIn l c a L
 
-lemma node_value (h : Implements c a L) (S : Finset V) (next : Mask V → Run (Option (Mask V))) :
+lemma implements_of (h : ∀ S, c.run (load (a,S)) = vector (emitted a L S)) : Implements c a L :=
+  ⟨univ.toList,fun v => mem_toList.mpr (mem_univ v),h⟩
+
+lemma node_value (h : ImplementsIn l c a L) (S : Finset V)
+    (next : Mask V → Run (Option (Mask V))) :
     (node c (fields a) (vector S) next).value =
-      if emitted a L S = ∅ then some (vector S) else (next (vector (emitted a L S))).value := by
-  have eq : c.run (Sum.elim (fields a) (vector S)) = vector (emitted a L S) := h S
+      if emittedIn l a L S = ∅ then some (vector S)
+      else (next (vector (emittedIn l a L S))).value := by
+  have eq : c.run (Sum.elim (fields a) (vector S)) = vector (emittedIn l a L S) := h S
   rw [node,fire_exact]
-  by_cases e : emitted a L S = ∅ <;>
+  by_cases e : emittedIn l a L S = ∅ <;>
     simp [Run.seq,Run.pre,eq,check_vector,e]
 
 def localTicks (n g : ℕ) := g+8*n+12
@@ -90,6 +100,7 @@ theorem traversal_bill (h : Implements c a L) {g : ℕ} (hg : c.ops.length ≤ g
     let z := traverse c (fields a) m (vector S)
     z.ticks ≤ time n g L m ∧ z.peak ≤ live n g m := by
   let n := Fintype.card V
+  obtain ⟨l,full,h⟩ := h
   induction m generalizing S with
   | zero =>
     dsimp only
@@ -104,14 +115,14 @@ theorem traversal_bill (h : Implements c a L) {g : ℕ} (hg : c.ops.length ≤ g
   | succ m ih =>
     let f := fun v => traverse c (fields a) m (drop (vector S) v)
     let next := fun B => scan B f univ.toList
-    let B := emitted a L S
+    let B := emittedIn l a L S
     have all (v : V) : (f v).ticks ≤ time n g L m ∧ (f v).peak ≤ live n g m := by
       unfold f
       rw [drop_vector]
       exact ih _
     have count : population (vector B) ≤ L+2 := by
       rw [population_vector]
-      exact (witness_spec ..).2 _
+      exact (witnessIn_spec _ _ _ full).2 _
     have bill := scan_bill (vector B) f univ.toList
       (show 1 ≤ live n g m by unfold live; nlinarith) (fun v _ => all v)
     rw [length_toList,card_univ] at bill

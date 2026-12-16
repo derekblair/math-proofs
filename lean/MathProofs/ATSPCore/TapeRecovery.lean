@@ -20,7 +20,8 @@ theorem recovery :
     ∃ e : ℕ, ∀ (V I : Type) [Fintype V] [Fintype I] [Nonempty V] (b : ℕ),
     let n := Fintype.card V
     let w := Fintype.card I
-    ∃ s : Shelf V I b, ∀ (v : Emit.Order V) (a : Emit.Order I) (d : Table V I)
+    ∃ s : Shelf V I b, s.Generated (Emit.Order.all V) (Emit.Order.all I) ∧
+    ∀ (v : Emit.Order V) (a : Emit.Order I) (d : Table V I)
       (depth budget : List Bool) (sz : (writeTable v a d).length = b),
       let j := Table.job d (input_size v a d sz.le).2.2
       let L := number depth
@@ -43,8 +44,8 @@ theorem recovery :
   obtain ⟨e,both⟩ := (pow q).add (pow u)
   refine ⟨e,?_⟩
   intro V I fV fI ne b
-  obtain ⟨s,h⟩ := full V I b
-  refine ⟨s,fun v a d depth budget sz => ?_⟩
+  obtain ⟨s,gen,h⟩ := full V I b
+  refine ⟨s,gen,fun v a d depth budget sz => ?_⟩
   obtain ⟨hn,ha,small⟩ := input_size v a d sz.le
   obtain ⟨ans,ok,cost,space⟩ := h (Table.job d small) depth budget
   obtain ⟨val,t,p⟩ := collect_ok v a d small sz.le

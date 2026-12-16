@@ -1,9 +1,9 @@
-import MathProofs.ATSPCore.Controller
+import MathProofs.ATSPCore.SearchCode
 import MathProofs.ATSPCore.Dispatch
 
-/-! Correctness and cost of the depth-first mask search. A uniform
-choice of the instruction list works for every table of given sizes.
-Depth and deletion budgets are parameters of the controller. -/
+/-! Correctness and cost of the depth-first mask search. The generated
+instruction list works for every table of given sizes. Depth and
+deletion budgets are parameters of the controller. -/
 noncomputable section
 namespace ATSPCore.Circuit
 open Finset
@@ -11,16 +11,18 @@ open scoped Classical
 
 variable {V I : Type} [Fintype V] {b L m : ℕ} {c : Engine V I b} {a : Instance V I b}
 
-lemma emitted_spec (a : Instance V I b) (L : ℕ) :
-    Obstructions (a.N.Admits a.w L) (emitted a L) := by
+omit [Fintype V] in
+lemma emitted_spec (a : Instance V I b) (L : ℕ) {l : List V} (full : ∀ v, v ∈ l) :
+    Obstructions (a.N.Admits a.w L) (emittedIn l a L) := by
   rw [show a.N.Admits a.w L = Clean (a.N.high a.w) (a.N.low a.w) L from
     funext fun S => propext (a.N.admits_iff a.w)]
-  exact (witness_spec ..).1
+  exact (witnessIn_spec _ _ _ full).1
 
 theorem traverse_found (h : Implements c a L) {S : Finset V} {u : Mask V}
     (e : (traverse c (fields a) m (vector S)).value = some u) :
     ∃ U, u = vector U ∧ Fits (a.N.Admits a.w L) S m U := by
-  have spec := emitted_spec a L
+  obtain ⟨l,full,h⟩ := h
+  have spec := emitted_spec a L full
   induction m generalizing S with
   | zero =>
     rw [traverse,node_value h] at e
@@ -34,14 +36,16 @@ theorem traverse_found (h : Implements c a L) {S : Finset V} {u : Mask V}
     obtain ⟨v,_,hv,eq⟩ := scan_some e
     rw [drop_vector] at eq
     obtain ⟨U,r,sub,size,good⟩ := ih eq
-    have mem : v ∈ emitted a L S := by simpa [vector] using hv
+    have mem : v ∈ emittedIn l a L S := by simpa [vector] using hv
     have := card_erase_add_one (spec.inside S mem)
     exact ⟨U,r,sub.trans (erase_subset ..),by omega,good⟩
 
 theorem traverse_rejected (h : Implements c a L) {S : Finset V} :
     (traverse c (fields a) m (vector S)).value = none ↔
       ¬ ∃ U, Fits (a.N.Admits a.w L) S m U := by
-  have spec := emitted_spec a L
+  have whole := h
+  obtain ⟨l,full,h⟩ := h
+  have spec := emitted_spec a L full
   constructor
   · rintro e ⟨U,sub,size,good⟩
     induction m generalizing S with
@@ -66,7 +70,7 @@ theorem traverse_rejected (h : Implements c a L) {S : Finset V} :
   cases e : (traverse c (fields a) m (vector S)).value with
   | none => rfl
   | some u =>
-    obtain ⟨U,_,g⟩ := traverse_found h e
+    obtain ⟨U,_,g⟩ := traverse_found whole e
     exact (no ⟨U,g⟩).elim
 
 lemma capped_fit (a : Instance V I b) (L m : ℕ) (S U : Finset V) :
@@ -99,6 +103,22 @@ theorem search_answer (h : Implements c a (cap V L)) (m : ℕ) :
 
 variable [Fintype I]
 
+/-- The engine generated from any two port orders. -/
+theorem generated_recognition (ov : Emit.Order V) (oi : Emit.Order I) (b L : ℕ) :
+    let n := Fintype.card V
+    let t := cap V L
+    let g := obstructionGates n (Fintype.card I) b t
+    let c := Emit.searchNet ov oi b t
+    c.ops.length ≤ g ∧ ∀ (a : Instance V I b) (m : ℕ),
+      let r := searchBits c (fields a) m
+      SearchAnswer a L m r.value ∧
+        r.ticks ≤ time n g t (min m n) ∧ r.peak ≤ live n g (min m n) := by
+  have le := Emit.search_count ov oi b (cap V L)
+  refine ⟨le,fun a m => ⟨search_answer (Emit.search_implements a) m,?_⟩⟩
+  unfold searchBits
+  rw [← start_mask]
+  exact traversal_bill (Emit.search_implements a) le _ _
+
 theorem recognition_resources (V I : Type) [Fintype V] [Fintype I] (b L : ℕ) :
     let n := Fintype.card V
     let t := cap V L
@@ -106,12 +126,8 @@ theorem recognition_resources (V I : Type) [Fintype V] [Fintype I] (b L : ℕ) :
     ∃ c : Engine V I b, c.ops.length ≤ g ∧ ∀ (a : Instance V I b) (m : ℕ),
       let r := searchBits c (fields a) m
       SearchAnswer a L m r.value ∧
-        r.ticks ≤ time n g t (min m n) ∧ r.peak ≤ live n g (min m n) := by
-  obtain ⟨c,le,h⟩ := compile_oracle V I b (cap V L)
-  refine ⟨c,le,fun a m => ⟨search_answer (h a) m,?_⟩⟩
-  unfold searchBits
-  rw [← start_mask]
-  exact traversal_bill (h a) le _ _
+        r.ticks ≤ time n g t (min m n) ∧ r.peak ≤ live n g (min m n) :=
+  ⟨_,generated_recognition (Emit.Order.all V) (Emit.Order.all I) b L⟩
 
 def subsetOf (s : Mask V) : Finset V := univ.filter fun v => s v
 

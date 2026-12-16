@@ -25,15 +25,18 @@ def Detects (c : Detector V I b) :=
     (∀ u v, r.value (u,v) = true ↔ a.N.low a.w u v) ∧
       r.ticks ≤ lowFee N₀ A₀ b ∧ r.peak ≤ lowFee N₀ A₀ b
 
-theorem detector (V I : Type) [Fintype V] [Fintype I] (b : ℕ) :
-    ∃ c : Detector V I b, c.ops.length ≤ lowFee (Fintype.card V) (Fintype.card I) b ∧ Detects c := by
-  let v := Emit.Order.all V
-  let p := Emit.Order.all I
+/-- The detector generated from any two port orders. -/
+theorem generated_detector (v : Emit.Order V) (p : Emit.Order I) (b : ℕ) :
+    (Emit.lowNet v p b).ops.length ≤ lowFee N₀ A₀ b ∧ Detects (Emit.lowNet v p b) := by
   have le := Nat.add_le_add_right (Emit.low_length v p b) (Fintype.card V*Fintype.card V)
-  refine ⟨Emit.lowNet v p b,(Nat.le_add_right ..).trans le,fun a S => ?_⟩
+  refine ⟨(Nat.le_add_right ..).trans le,fun a S => ?_⟩
   dsimp only
   rw [fire_exact,Fintype.card_prod]
   exact ⟨Emit.low_correct v p a S,le,le⟩
+
+theorem detector (V I : Type) [Fintype V] [Fintype I] (b : ℕ) :
+    ∃ c : Detector V I b, c.ops.length ≤ lowFee (Fintype.card V) (Fintype.card I) b ∧ Detects c :=
+  ⟨_,generated_detector (Emit.Order.all V) (Emit.Order.all I) b⟩
 
 open Emit
 

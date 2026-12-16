@@ -25,11 +25,15 @@ def encoded (c : BankOf V I b) (data : Address V I b → Bool) (depth budget : L
 
 def decodeTime (n i j : ℕ) := decodeFee (n-1) i + decodeFee n j + 1
 
-theorem encoded_search (V I : Type) [Fintype V] [Fintype I] (b : ℕ) :
+/-- One generated engine for each capped depth. -/
+def generatedBank [Fintype I] (ov : Emit.Order V) (oi : Emit.Order I) (b : ℕ) : BankOf V I b :=
+  fun i => Emit.searchNet ov oi b i.val
+
+theorem encoded_generated [Fintype I] (ov : Emit.Order V) (oi : Emit.Order I) (b : ℕ) :
     let n := Fintype.card V
     let a := Fintype.card I
-    ∃ c : BankOf V I b,
-      (∀ i, (c i).ops.length ≤ obstructionGates n a b i.val) ∧
+    let c := generatedBank ov oi b
+    (∀ i, (c i).ops.length ≤ obstructionGates n a b i.val) ∧
       ∀ (d : Instance V I b) (depth budget : List Bool),
         let z := encoded c (fields d) depth budget
         let t := cap V (number depth)
@@ -39,14 +43,15 @@ theorem encoded_search (V I : Type) [Fintype V] [Fintype I] (b : ℕ) :
         z.ticks ≤ decodeTime n depth.length budget.length + time n g t m ∧
         z.peak ≤ 6*n+6+live n g m := by
   let n := Fintype.card V
-  have gen (i : Fin (n+1)) := compile_oracle V I b i.val
-  choose c le ok using gen
-  refine ⟨c,le,fun d depth budget => ?_⟩
+  set c := generatedBank ov oi b
+  have le (i : Fin (n+1)) : (c i).ops.length ≤ obstructionGates n (Fintype.card I) b i.val :=
+    Emit.search_count ..
+  refine ⟨le,fun d depth budget => ?_⟩
   let t := cap V (number depth)
   let i := addressOf n t
   have ix : i.val = t := min_eq_left (by unfold t cap n; omega)
   have he : Implements (c i) d t := by
-    have h := ok i d
+    have h : Implements (c i) d i.val := Emit.search_implements d
     rw [ix] at h
     exact h
   have hl := le i
@@ -67,5 +72,20 @@ theorem encoded_search (V I : Type) [Fintype V] [Fintype I] (b : ℕ) :
   have := charge.2
   unfold i t n cap at *
   omega
+
+theorem encoded_search (V I : Type) [Fintype V] [Fintype I] (b : ℕ) :
+    let n := Fintype.card V
+    let a := Fintype.card I
+    ∃ c : BankOf V I b,
+      (∀ i, (c i).ops.length ≤ obstructionGates n a b i.val) ∧
+      ∀ (d : Instance V I b) (depth budget : List Bool),
+        let z := encoded c (fields d) depth budget
+        let t := cap V (number depth)
+        let m := min (number budget) n
+        let g := obstructionGates n a b t
+        SearchAnswer d (number depth) (number budget) z.value ∧
+        z.ticks ≤ decodeTime n depth.length budget.length + time n g t m ∧
+        z.peak ≤ 6*n+6+live n g m :=
+  ⟨_,encoded_generated (Emit.Order.all V) (Emit.Order.all I) b⟩
 
 end ATSPCore.Meter

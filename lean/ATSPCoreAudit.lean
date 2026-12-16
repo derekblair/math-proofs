@@ -68,6 +68,9 @@ import MathProofs.ATSPCore
 #print ATSPCore.Circuit.time
 #print ATSPCore.Circuit.live
 #check ATSPCore.Circuit.recognition_resources
+#check ATSPCore.Emit.search_correct
+#check ATSPCore.Emit.search_count
+#check ATSPCore.Circuit.generated_recognition
 #check ATSPCore.Circuit.after_search
 #check ATSPCore.Circuit.build_arithmetic
 #check ATSPCore.Circuit.packed_inj
@@ -94,6 +97,8 @@ import MathProofs.ATSPCore
 #print ATSPCore.Meter.FitsRun
 #print ATSPCore.Meter.Kit
 #check ATSPCore.Meter.toolkit
+#check ATSPCore.Emit.guard_program
+#check ATSPCore.Meter.withMatcher
 #check ATSPCore.Meter.sequence_bound
 #check ATSPCore.Meter.shape_iff
 #check ATSPCore.Meter.assign_ok
@@ -116,11 +121,13 @@ import MathProofs.ATSPCore
 #check ATSPCore.Meter.Pick.one_step
 #check ATSPCore.Meter.decode_ok
 #check ATSPCore.Meter.encoded_search
+#check ATSPCore.Meter.encoded_generated
 #check ATSPCore.Meter.dispatch_ok
 #check ATSPCore.Meter.overlay_ok
 #check ATSPCore.Meter.recover_ok
 #check ATSPCore.Meter.family_size
 #check ATSPCore.Meter.peak_poly
+#print ATSPCore.Meter.Shelf.Generated
 #check ATSPCore.Meter.full_recovery
 #check ATSPCore.Emit.Form.compiled
 #check ATSPCore.Emit.linked
@@ -131,6 +138,7 @@ import MathProofs.ATSPCore
 #check ATSPCore.Emit.least_correct
 #check ATSPCore.Emit.low_correct
 #check ATSPCore.Emit.low_length
+#check ATSPCore.Meter.generated_detector
 #check ATSPCore.Meter.optimize
 #check ATSPCore.Meter.chooseRun
 #check ATSPCore.Meter.compute
@@ -478,6 +486,7 @@ import MathProofs.ATSPCore
 #print axioms ATSPCore.Clean.sub
 #print axioms ATSPCore.shrinking
 #print axioms ATSPCore.shrink_spec
+#print axioms ATSPCore.witnessIn_spec
 #print axioms ATSPCore.witness_spec
 
 #print axioms ATSPCore.Circuit.tail_succ
@@ -531,8 +540,32 @@ import MathProofs.ATSPCore
 #print axioms ATSPCore.Circuit.population_vector
 #print axioms ATSPCore.Circuit.check_vector
 #print axioms ATSPCore.Circuit.node_value
+#print axioms ATSPCore.Circuit.implements_of
 #print axioms ATSPCore.Circuit.node_bill
 #print axioms ATSPCore.Circuit.traversal_bill
+
+#print axioms ATSPCore.Emit.over_ok
+#print axioms ATSPCore.Emit.offer_ok
+#print axioms ATSPCore.Emit.forbidden_ok
+#print axioms ATSPCore.Emit.Sieve.walks_run
+#print axioms ATSPCore.Emit.Sieve.apart_val
+#print axioms ATSPCore.Emit.Sieve.test_run
+#print axioms ATSPCore.Emit.Sieve.test_length
+#print axioms ATSPCore.Emit.probe_length
+#print axioms ATSPCore.Emit.discard_length
+#print axioms ATSPCore.Emit.report_length
+#print axioms ATSPCore.Emit.main_length
+#print axioms ATSPCore.Emit.sieve_fits
+#print axioms ATSPCore.Emit.search_count
+#print axioms ATSPCore.Emit.probe_high
+#print axioms ATSPCore.Emit.probe_arc
+#print axioms ATSPCore.Emit.discard_run
+#print axioms ATSPCore.Emit.report_run
+#print axioms ATSPCore.Emit.fold_shrink
+#print axioms ATSPCore.Emit.keepAll_run
+#print axioms ATSPCore.Emit.main_run
+#print axioms ATSPCore.Emit.search_correct
+#print axioms ATSPCore.Emit.search_implements
 
 #print axioms ATSPCore.Circuit.emitted_spec
 #print axioms ATSPCore.Circuit.traverse_found
@@ -540,6 +573,7 @@ import MathProofs.ATSPCore
 #print axioms ATSPCore.Circuit.capped_fit
 #print axioms ATSPCore.Circuit.start_mask
 #print axioms ATSPCore.Circuit.search_answer
+#print axioms ATSPCore.Circuit.generated_recognition
 #print axioms ATSPCore.Circuit.recognition_resources
 #print axioms ATSPCore.Circuit.unpack
 #print axioms ATSPCore.Circuit.after_search
@@ -756,6 +790,71 @@ import MathProofs.ATSPCore
 #print axioms ATSPCore.Emit.least_correct
 
 
+#print axioms ATSPCore.Circuit.relocate_length
+#print axioms ATSPCore.Circuit.movePin_valid
+#print axioms ATSPCore.Circuit.movePin_get
+#print axioms ATSPCore.Circuit.relocate_ordered
+#print axioms ATSPCore.Circuit.relocate_exec
+#print axioms ATSPCore.Circuit.Net.chain_run
+#print axioms ATSPCore.Circuit.Net.chain_length
+#print axioms ATSPCore.Circuit.Net.keep_run
+#print axioms ATSPCore.Circuit.Net.carry_run
+#print axioms ATSPCore.Circuit.Net.carry_length
+#print axioms ATSPCore.Circuit.renamePin_valid
+#print axioms ATSPCore.Circuit.renamePin_get
+#print axioms ATSPCore.Circuit.rename_ordered
+#print axioms ATSPCore.Circuit.rename_exec
+#print axioms ATSPCore.Circuit.Net.rename_run
+#print axioms ATSPCore.Circuit.Net.rename_length
+#print axioms ATSPCore.Circuit.Net.pick_run
+#print axioms ATSPCore.Circuit.Net.rounds_run
+#print axioms ATSPCore.Circuit.Net.rounds_length
+#print axioms ATSPCore.Circuit.Net.blank_length
+#print axioms ATSPCore.Circuit.Net.fold_run
+#print axioms ATSPCore.Circuit.Net.fold_length
+
+#print axioms ATSPCore.Emit.Form.val_anyIn
+#print axioms ATSPCore.Emit.Form.size_anyIn
+#print axioms ATSPCore.Emit.Form.val_allIn
+#print axioms ATSPCore.Emit.Form.size_allIn
+#print axioms ATSPCore.Emit.Form.val_imp
+#print axioms ATSPCore.Emit.Form.val_both
+#print axioms ATSPCore.Emit.Form.val_either
+#print axioms ATSPCore.Emit.Form.val_neg
+#print axioms ATSPCore.Emit.Form.val_port
+#print axioms ATSPCore.Emit.Form.val_low
+#print axioms ATSPCore.Emit.Form.val_lit
+#print axioms ATSPCore.Emit.Form.size_lit
+#print axioms ATSPCore.Emit.Form.val_map
+#print axioms ATSPCore.Emit.Form.size_imp
+#print axioms ATSPCore.Emit.Form.size_both
+#print axioms ATSPCore.Emit.Form.size_either
+#print axioms ATSPCore.Emit.Form.size_neg
+#print axioms ATSPCore.Emit.Form.size_port
+#print axioms ATSPCore.Emit.Form.size_low
+#print axioms ATSPCore.Emit.Form.size_map
+#print axioms ATSPCore.Emit.assemble_length
+#print axioms ATSPCore.Emit.Reach.net_run
+#print axioms ATSPCore.Emit.Reach.net_length
+#print axioms ATSPCore.Emit.Reach.net_reach
+
+#print axioms ATSPCore.Emit.guardNet_run
+#print axioms ATSPCore.Emit.in_row
+#print axioms ATSPCore.Emit.in_col
+#print axioms ATSPCore.Emit.in_act
+#print axioms ATSPCore.Emit.in_link
+#print axioms ATSPCore.Emit.in_pin
+#print axioms ATSPCore.Emit.in_fix
+#print axioms ATSPCore.Emit.in_opt
+#print axioms ATSPCore.Emit.in_tgt
+#print axioms ATSPCore.Emit.join_run
+#print axioms ATSPCore.Emit.sight_run
+#print axioms ATSPCore.Emit.tree_bit
+#print axioms ATSPCore.Emit.link_bit
+#print axioms ATSPCore.Emit.guard_count
+#print axioms ATSPCore.Emit.gates_fit
+#print axioms ATSPCore.Emit.guard_program
+
 #print axioms ATSPCore.Meter.toolkit
 #print axioms ATSPCore.Meter.filtered_ok
 
@@ -896,6 +995,7 @@ import MathProofs.ATSPCore
 #print axioms ATSPCore.Meter.Pick.decrease
 #print axioms ATSPCore.Meter.Pick.one_step
 
+#print axioms ATSPCore.Meter.encoded_generated
 #print axioms ATSPCore.Meter.encoded_search
 
 #print axioms ATSPCore.Meter.scale_pos
@@ -926,6 +1026,7 @@ import MathProofs.ATSPCore
 #print axioms ATSPCore.Emit.low_correct
 #print axioms ATSPCore.Emit.low_length
 
+#print axioms ATSPCore.Meter.generated_detector
 #print axioms ATSPCore.Meter.detector
 #print axioms ATSPCore.Meter.revector
 #print axioms ATSPCore.Meter.overlay_ok
@@ -1018,7 +1119,7 @@ def auditATSPCore : CoreM Unit := do
           unless used.contains ax do used := ax :: used
         checked := checked + 1
       IO.println s!"{name} {data.constNames.size}"
-  if modules != 149 || checked == 0 then throwError "Unexpected scope {modules} / {checked}"
+  if modules != 153 || checked == 0 then throwError "Unexpected scope {modules} / {checked}"
   IO.println s!"MODULES={modules} DECLARATIONS={checked} THEOREMS={theorems}"
   IO.println s!"AXIOMS={used.length} {used} NONSTANDARD=0"
 

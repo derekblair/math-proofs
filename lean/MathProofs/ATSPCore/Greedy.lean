@@ -56,7 +56,7 @@ theorem oracle_gates (e : Edges G k H E) (h : mask S ⊆ G) (L : ℕ) :
     (member (selfMask G B) y) (fun p q => ¬p ∧ q)
   apply bit.convert
   intro x
-  simp only [witness]
+  simp only [witness,witnessIn]
   split
   next hp => simp [hp]
   next hp => simp [hp,B]
