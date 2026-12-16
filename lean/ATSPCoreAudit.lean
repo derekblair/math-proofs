@@ -232,6 +232,13 @@ import MathProofs.ATSPCore
 #check ATSPCore.special_rectangular_half
 #print ATSPCore.Profiles
 #check ATSPCore.profiles_card
+#print ATSPCore.restrictedOverhead
+#check ATSPCore.restrictedOverhead_le
+#check ATSPCore.restricted_absorb
+#check ATSPCore.restricted_rate
+#check ATSPCore.restricted_zero90_slack
+#check ATSPCore.restricted_two90_slack
+#check ATSPCore.restricted_eight90_slack
 
 #print axioms ATSPCore.Stable.sum
 #print axioms ATSPCore.splice_stable
@@ -1389,6 +1396,12 @@ import MathProofs.ATSPCore
 #print axioms ATSPCore.special_rectangular
 #print axioms ATSPCore.special_rectangular_half
 #print axioms ATSPCore.profiles_card
+#print axioms ATSPCore.restrictedOverhead_le
+#print axioms ATSPCore.restricted_absorb
+#print axioms ATSPCore.restricted_rate
+#print axioms ATSPCore.restricted_zero90_slack
+#print axioms ATSPCore.restricted_two90_slack
+#print axioms ATSPCore.restricted_eight90_slack
 
 open Lean
 
@@ -1418,7 +1431,7 @@ def auditATSPCore : CoreM Unit := do
           unless used.contains ax do used := ax :: used
         checked := checked + 1
       IO.println s!"{name} {data.constNames.size}"
-  if modules != 161 || checked == 0 then throwError "Unexpected scope {modules} / {checked}"
+  if modules != 162 || checked == 0 then throwError "Unexpected scope {modules} / {checked}"
   for n in generatedPrograms do
     if isNoncomputable env n || (IR.findEnvDecl env n).isNone then
       throwError "{n} has no compiled code"

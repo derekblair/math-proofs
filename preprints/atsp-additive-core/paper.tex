@@ -460,9 +460,14 @@ the sum of squares in $d$ by the square of the sum. The binomial
 theorem gives the display. At $90\%$ core take $t=6$ for $z=1$ or $2$,
 and $t=29/4$ for $z=8$. The respective pre-overhead bases are below
 $1.84,1.87,1.992$, giving $1.85,1.875,1.995$ after slack. Lean proves
-the display, these three bases and the bound $(n+1)^{ab}$ on the number
-of profile tables with $ab$ entries and total at most $n$; the profile
-costs and the slack are not formalized. For $z=1$
+the display, these three pre-overhead bases and the bound $(n+1)^{ab}$ on
+the number of profile tables with $ab$ entries and total at most $n$. It
+also proves the after-slack bases: the leading sum times the profile count
+and the recursion overhead is at most $1.85,1.875,1.995$ to the power $n$
+under the same large-input condition as the main schedule, with width
+parameter $a(b+1)$; the profile count and the overhead together fit the
+slack $(1+1/4096)^n$. The cover, matching, transport and color
+specializations themselves are not formalized. For $z=1$
 and $t=11/4$ the test
 $(169/4)^{2897}(185/121)^{7103}<4^{10000}$ also gives a strict
 sub-four rate at $71.03\%$ core.
@@ -506,8 +511,10 @@ beyond $2a$ target labels and $\binom nk a^k$ candidates with $k\le2a$
 otherwise, and one optimization on the original prices then gives the
 optimum. These recognition results count calls and do not charge the
 bit cost of a call. For the three restrictive tables of Section 8 Lean proves the
-common estimate and the three pre-overhead bases at $90\%$ core; the
-specialized algorithms themselves are not formalized.
+common estimate, the three pre-overhead bases at $90\%$ core, the
+$(n+1)^{ab}$ profile count, and the after-slack bases $1.85,1.875,1.995$
+for the leading sum times the profile count and the recursion overhead;
+the specialized algorithms themselves are not formalized.
 
 Lean measures the streamed schedule from a bit string with
 variable-length signed entries. Every stored program, the signed

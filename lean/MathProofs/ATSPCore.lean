@@ -15,6 +15,7 @@ import MathProofs.ATSPCore.CellWordEval
 import MathProofs.ATSPCore.CellDispatch
 import MathProofs.ATSPCore.TypedDispatch
 import MathProofs.ATSPCore.Restricted
+import MathProofs.ATSPCore.RestrictedRates
 
 /-! Exact structured-core tour solver and component bounds.
 See the preprint and verification record for resource assumptions. -/
