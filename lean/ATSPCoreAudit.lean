@@ -191,6 +191,37 @@ import MathProofs.ATSPCore
 #check ATSPCore.Tape.plain_time
 #check ATSPCore.Tape.overlay_time
 #check ATSPCore.Tape.recovery
+#print ATSPCore.Typed.OneSided
+#print ATSPCore.Typed.Rect
+#print ATSPCore.Typed.Tri
+#check ATSPCore.Typed.oneSided_iff
+#check ATSPCore.Typed.violation_spec
+#check ATSPCore.Typed.failure
+#check ATSPCore.Typed.success
+#check ATSPCore.Typed.fixed_nodes
+#print ATSPCore.Typed.Core
+#print ATSPCore.Typed.proto
+#print ATSPCore.Typed.shift
+#print ATSPCore.Typed.Consistent
+#print ATSPCore.Typed.conflict
+#check ATSPCore.Typed.conflict_spec
+#check ATSPCore.Typed.core_of_consistent
+#check ATSPCore.Typed.consistent_of_core
+#print ATSPCore.Typed.smallSearch
+#print ATSPCore.Typed.recognizeCore
+#check ATSPCore.Typed.core_success
+#check ATSPCore.Typed.core_failure
+#print ATSPCore.Typed.recognitionCalls
+#check ATSPCore.Typed.recognition_calls
+#check ATSPCore.Typed.eight_types
+#print ATSPCore.Typed.portNet
+#check ATSPCore.Typed.coreNet_factors
+#print ATSPCore.Typed.recoverFixed
+#check ATSPCore.Typed.recoverFixed_spec
+#print ATSPCore.Typed.recoverCore
+#check ATSPCore.Typed.recoverCore_spec
+#check ATSPCore.Typed.core_composition
+#check ATSPCore.Typed.eight_type_rates
 
 #print axioms ATSPCore.Stable.sum
 #print axioms ATSPCore.splice_stable
@@ -1299,6 +1330,48 @@ import MathProofs.ATSPCore
 #print axioms ATSPCore.Cells.recover_room
 #print axioms ATSPCore.Cells.cell_recover
 
+#print axioms ATSPCore.Typed.clear_of_oneSided
+#print axioms ATSPCore.Typed.single
+#print axioms ATSPCore.Typed.oneSided_of_clear
+#print axioms ATSPCore.Typed.oneSided_iff
+#print axioms ATSPCore.Typed.oneSided_congr
+#print axioms ATSPCore.Typed.oneSided_mono
+#print axioms ATSPCore.Typed.witness_card
+#print axioms ATSPCore.Typed.witness_nonempty
+#print axioms ATSPCore.Typed.clear_iff
+#print axioms ATSPCore.Typed.violation_card
+#print axioms ATSPCore.Typed.violation_spec
+#print axioms ATSPCore.Typed.failure
+#print axioms ATSPCore.Typed.success
+#print axioms ATSPCore.Typed.fixed_nodes
+#print axioms ATSPCore.Typed.Core.mono
+#print axioms ATSPCore.Typed.protoOf_some
+#print axioms ATSPCore.Typed.conflict_card
+#print axioms ATSPCore.Typed.miss_spec
+#print axioms ATSPCore.Typed.conflict_spec
+#print axioms ATSPCore.Typed.core_of_consistent
+#print axioms ATSPCore.Typed.reps_spec
+#print axioms ATSPCore.Typed.pairSet_card
+#print axioms ATSPCore.Typed.consistent_of_core
+#print axioms ATSPCore.Typed.guess_found
+#print axioms ATSPCore.Typed.guess_rejected
+#print axioms ATSPCore.Typed.small_iff
+#print axioms ATSPCore.Typed.small_found
+#print axioms ATSPCore.Typed.small_rejected
+#print axioms ATSPCore.Typed.core_success
+#print axioms ATSPCore.Typed.core_failure
+#print axioms ATSPCore.Typed.card_guess
+#print axioms ATSPCore.Typed.guess_count
+#print axioms ATSPCore.Typed.recognition_calls
+#print axioms ATSPCore.Typed.eight_types
+#print axioms ATSPCore.Typed.portNet_factors
+#print axioms ATSPCore.Typed.fixedNet_factors
+#print axioms ATSPCore.Typed.coreNet_factors
+#print axioms ATSPCore.Typed.recoverFixed_spec
+#print axioms ATSPCore.Typed.recoverCore_spec
+#print axioms ATSPCore.Typed.core_composition
+#print axioms ATSPCore.Typed.eight_type_rates
+
 open Lean
 
 /-- The generated programs. Each must have compiled code. -/
@@ -1327,7 +1400,7 @@ def auditATSPCore : CoreM Unit := do
           unless used.contains ax do used := ax :: used
         checked := checked + 1
       IO.println s!"{name} {data.constNames.size}"
-  if modules != 157 || checked == 0 then throwError "Unexpected scope {modules} / {checked}"
+  if modules != 160 || checked == 0 then throwError "Unexpected scope {modules} / {checked}"
   for n in generatedPrograms do
     if isNoncomputable env n || (IR.findEnvDecl env n).isNone then
       throwError "{n} has no compiled code"

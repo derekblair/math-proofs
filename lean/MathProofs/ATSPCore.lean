@@ -13,6 +13,7 @@ import MathProofs.ATSPCore.CellSearch
 import MathProofs.ATSPCore.CellFront
 import MathProofs.ATSPCore.CellWordEval
 import MathProofs.ATSPCore.CellDispatch
+import MathProofs.ATSPCore.TypedDispatch
 
 /-! Exact structured-core tour solver and component bounds.
 See the preprint and verification record for resource assumptions. -/
