@@ -1,4 +1,4 @@
-import MathProofs.ATSPCore.Tools
+import MathProofs.ATSPCore.RawPorts
 
 /-! Try every sparse row setting. Pay for the link guard on every
 setting. The signed assignment list runs only when the link bit is set. -/
@@ -26,7 +26,7 @@ def assignCap (n a b L : ℕ) :=
 variable [Fintype V] [Fintype I]
 local notation "N₀" => Fintype.card V
 local notation "A₀" => Fintype.card I
-variable (c : Kit V I b L) (j : Job V I b) (P : Parts V) (A : Finset I)
+variable (c : Kit V I b L) (j : Job V I b) (dta : Packet V I b) (P : Parts V) (A : Finset I)
   (W : Finset (I × I)) (B : Finset (V × V))
 
 def start (V I : Type) : Fixed V I := ⟨∅,fun _ => none,id⟩
@@ -35,11 +35,11 @@ def examine (f : Fixed V I) := fire c.test (Guard.encode P A W B f)
 
 def trial (f : Fixed V I) :=
   filtered (examine c P A W B f) true
-    (fire c.matchNet (Chip.broadcast j.data P A f.H f.r f.t))
+    (fire c.matchNet (Chip.broadcast dta.data dta.direct P A f.H f.r f.t))
 
 def assign :=
   sequence c.small (ledger N₀ A₀ L) univ (start V I) putRow (fixBudget A W L)
-    (trial c j P A W B)
+    (trial c dta P A W B)
 
 variable {P A W B}
 variable (sq : P.R.card = P.U.card)

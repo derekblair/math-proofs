@@ -5,13 +5,13 @@ import MathProofs.ATSPCore.Budget
 circuit, every depth-specific kit and the working storage of recovery. -/
 noncomputable section
 namespace ATSPCore.Meter
-open Finset Circuit
+open Finset Circuit Emit
 open scoped Classical
 variable {V I X Y : Type} {b L k m n a t u p q w : ℕ}
 
 def reserve (n a b : ℕ) :=
   let g := obstructionGates n a b n
-  6*n+6+live n g n + (n+1+(1+lowFee n a b)) + familySize n a b
+  6*n+6+live n g n + (n+1+(n+1+(1+lowFee n a b+prep n a b))) + resident n a b
 
 namespace Poly
 variable {s n a b : X → ℕ}
@@ -28,7 +28,7 @@ lemma engine (h : Poly s n) (i : Poly s a) (g : Poly s b) :
 lemma spare (h : Poly s n) (i : Poly s a) (g : Poly s b) :
     Poly s (fun x => reserve (n x) (a x) (b x)) := by
   have e := engine h i g
-  simp only [reserve,live,familySize,inputBits,lowFee]
+  simp only [reserve,live,resident,familySize,prepCode,inletCount,prep,outletCount,inputBits,lowFee]
   with_reducible repeat' first
       | assumption | apply c | apply checks | apply net | apply program
       | apply add | apply mul
@@ -52,14 +52,14 @@ local notation "N₀" => Fintype.card V
 local notation "A₀" => Fintype.card I
 
 def recoveryPeak (a : Instance V I b) (L m : ℕ) (x : Option (Mask V)) :=
-  max (6*N₀+6+live N₀ (obstructionGates N₀ A₀ b (cap V L)) (min m N₀))
+  N₀+1 + max (6*N₀+6+live N₀ (obstructionGates N₀ A₀ b (cap V L)) (min m N₀))
     (N₀+1+(1+(resumeBill a L x).2))
 
 theorem peak_poly :
     ∃ e : ℕ, ∀ (V I : Type) [Fintype V] [Fintype I] (b : ℕ) (a : Instance V I b)
       (L m : ℕ) (x : Option (Mask V)) (N : ℕ),
       Fintype.card V ≤ N → Fintype.card I ≤ N → b ≤ N →
-      recoveryPeak a L m x + familySize (Fintype.card V) (Fintype.card I) b ≤ (N+2)^e := by
+      recoveryPeak a L m x + resident (Fintype.card V) (Fintype.card I) b ≤ (N+2)^e := by
   obtain ⟨e,poly⟩ := recovery_poly
   refine ⟨e,?_⟩
   intro V I fV fI b a L m x N hn ha hb

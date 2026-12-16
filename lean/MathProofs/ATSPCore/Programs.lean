@@ -74,7 +74,7 @@ theorem program_size : EncodableIn (Kit V I b L) (programSize N₀ A₀ b) := by
     ((arithmetic_size (pathWidth N₀ b)).pair (arithmetic_size (outWidth N₀ b)))
   apply (a.pair (d.pair rest)).via (fun c =>
     (⟨c.test,test_size c⟩,⟨c.matchNet,c.bounded⟩,c.small,c.path,c.big))
-  rintro ⟨t,m,r,u,v,_,_,_⟩ ⟨t',m',r',u',v',_,_,_⟩ e
+  rintro ⟨t,m,r,u,v,_,_,_,_⟩ ⟨t',m',r',u',v',_,_,_,_⟩ e
   simp only [Prod.mk.injEq,Subtype.mk.injEq] at e
   obtain ⟨rfl,he,rfl,rfl,rfl⟩ := e
   have : m = m' := congrArg Subtype.val he

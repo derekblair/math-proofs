@@ -30,19 +30,19 @@ lemma small_bound [Fintype X] (c : Arithmetic b) (d : ℕ)
 variable [Fintype V] [Fintype I]
 local notation "N₀" => Fintype.card V
 local notation "A₀" => Fintype.card I
-variable (c : Kit V I b L) (j : Job V I b) (P : Parts V) (A : Finset I)
+variable (c : Kit V I b L) (j : Job V I b) (dta : Packet V I b) (P : Parts V) (A : Finset I)
   (W : Finset (I × I)) (B : Finset (V × V))
 
 def addItem (x : X) (A : Finset X) := insert x A
 
 def priceLinks (k : ℕ) :=
-  sequence c.big (ledger N₀ A₀ L) univ ∅ addItem W.card (fun B => pricePins c j P A W B k)
+  sequence c.big (ledger N₀ A₀ L) univ ∅ addItem W.card (fun B => pricePins c dta P A W B k)
 
 def priceActive (k : ℕ) :=
-  sequence c.big (ledger N₀ A₀ L) univ ∅ addItem (A.card-1) (fun W => priceLinks c j P A W k)
+  sequence c.big (ledger N₀ A₀ L) univ ∅ addItem (A.card-1) (fun W => priceLinks c dta P A W k)
 
 def price (k : ℕ) :=
-  allSub c.big (ledger N₀ A₀ L) univ.toList (fun A => priceActive c j P A k)
+  allSub c.big (ledger N₀ A₀ L) univ.toList (fun A => priceActive c dta P A k)
 
 variable {P}
 

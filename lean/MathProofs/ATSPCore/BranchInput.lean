@@ -35,10 +35,10 @@ def Branch.instanceOf (j : Branch V I b) : Instance V I (b+1) :=
    fun u i => fit_of_bound ((j.rate.2 u u).2 i).1,
    fun i v => fit_of_bound ((j.rate.2 v v).2 i).2⟩
 
-def broadcast (data : Instance V I (b+1)) (P : Parts V) (A : Finset I)
+def broadcast (data : Address V I (b+1) → Bool) (direct : V → V → Bool) (P : Parts V) (A : Finset I)
     (locked : Finset V) (opt : V → Option I) (tgt : V → V) : Port V I b → Bool
-  | .inl a => fields data a
-  | .inr (.inl (u,v)) => decide (data.N.direct u v)
+  | .inl a => data a
+  | .inr (.inl (u,v)) => direct u v
   | .inr (.inr (.inl u)) => decide (u ∈ P.R)
   | .inr (.inr (.inr (.inl u))) => decide (u ∈ P.U)
   | .inr (.inr (.inr (.inr (.inl i)))) => decide (i ∈ A)
@@ -46,7 +46,7 @@ def broadcast (data : Instance V I (b+1)) (P : Parts V) (A : Finset I)
   | .inr (.inr (.inr (.inr (.inr (.inr (.inl (u,o))))))) => decide (o = opt u)
   | .inr (.inr (.inr (.inr (.inr (.inr (.inr (u,v))))))) => decide (v = tgt u)
 
-def pins (j : Branch V I b) := broadcast j.instanceOf j.P j.A j.locked j.opt j.tgt
+def pins (j : Branch V I b) := broadcast (fields j.instanceOf) (fun x y => decide (j.N.direct x y)) j.P j.A j.locked j.opt j.tgt
 
 abbrev wires (V I : Type) (b : ℕ) := given (pins (V := V) (I := I) (b := b))
 

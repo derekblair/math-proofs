@@ -33,13 +33,13 @@ def visitCap (n a b L k : ℕ) :=
 variable [Fintype V] [Fintype I]
 local notation "N₀" => Fintype.card V
 local notation "A₀" => Fintype.card I
-variable (c : Kit V I b L) (j : Job V I b) (S : Finset V) (d s : ℕ)
+variable (c : Kit V I b L) (j : Job V I b) (dta : Packet V I b) (S : Finset V) (d s : ℕ)
 
 def visit (k : ℕ) :=
   select c.big N₀ S.toList (d+s) fun X =>
     select c.big N₀ X.toList d fun E =>
       select c.big N₀ (univ \ S).toList d fun T =>
-        price c j ⟨(S \ X) ∪ T,(S \ X) ∪ E⟩ k
+        price c dta ⟨(S \ X) ∪ T,(S \ X) ∪ E⟩ k
 
 variable {S d s}
 

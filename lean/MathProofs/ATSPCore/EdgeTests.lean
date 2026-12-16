@@ -26,7 +26,7 @@ lemma enabled (u v : V) (o : Option I) :
   cases o with
   | none =>
     have direct : Has (wires V I b) 0 (fun j => j.N.direct u v) :=
-      Has.input ⟨.inr (.inl (u,v)),by ext; simp only [pins,broadcast,Branch.instanceOf]; exact decide_eq_true_iff⟩
+      Has.input ⟨.inr (.inl (u,v)),by ext; simp only [pins,broadcast]; exact decide_eq_true_iff⟩
     have g := direct.bin ((Has.input (rowPort v)).bin lock And) And
     exact (g.mono (by decide : _ ≤ 8)).convert (by simp [ok,Eligible,Network.allowed])
   | some i =>

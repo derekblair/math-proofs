@@ -37,11 +37,11 @@ lemma max_leading (p m L : ℕ) :
 variable [Fintype V] [Fintype I]
 local notation "N₀" => Fintype.card V
 local notation "A₀" => Fintype.card I
-variable (c : Kit V I b L) (j : Job V I b) (S : Finset V) (d s : ℕ)
+variable (c : Kit V I b L) (j : Job V I b) (dta : Packet V I b) (S : Finset V) (d s : ℕ)
 
 def layer (k : ℕ) :=
   Run.pre (ledger N₀ A₀ L) (ledger N₀ A₀ L)
-    (if 2*d+s ≤ S.card then visit c j S d s k else literal (outWidth N₀ b) none)
+    (if 2*d+s ≤ S.card then visit c dta S d s k else literal (outWidth N₀ b) none)
 
 variable {S d s}
 theorem layer_ok (h : Leads S.card (univ \ S).card L w)

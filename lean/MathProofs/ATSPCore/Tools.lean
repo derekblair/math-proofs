@@ -1,4 +1,5 @@
 import MathProofs.ATSPCore.Masks
+import MathProofs.ATSPCore.ArithmeticCode
 import MathProofs.ATSPCore.GuardTests
 
 /-! A dimension-dependent library of shared Boolean instructions.
@@ -28,6 +29,7 @@ structure Kit (V I : Type) [Fintype V] [Fintype I] (b L : ℕ) where
   small : Arithmetic (money (Fintype.card V) b)
   path : Arithmetic (pathWidth (Fintype.card V) b)
   big : Arithmetic (outWidth (Fintype.card V) b)
+  generated : small = Emit.arithmetic _ ∧ path = Emit.arithmetic _ ∧ big = Emit.arithmetic _
   guards : ∀ d : Guard.Guess V I L,
     let r := fire test (Guard.input d)
     (r.value false = true ↔ Stream.treeTest d.P d.A d.W d.B) ∧
@@ -43,10 +45,7 @@ theorem toolkit (V I : Type) [Fintype V] [Fintype I] (b L : ℕ) :
     Nonempty (Kit V I b L) := by
   obtain ⟨test,g⟩ := Guard.guard_resources V I L
   obtain ⟨net,h,e⟩ := Chip.matching_resources V I b
-  obtain ⟨small⟩ := build_arithmetic (money (Fintype.card V) b)
-  obtain ⟨path⟩ := build_arithmetic (pathWidth (Fintype.card V) b)
-  obtain ⟨big⟩ := build_arithmetic (outWidth (Fintype.card V) b)
-  exact ⟨⟨test,net,small,path,big,g,e,h⟩⟩
+  exact ⟨⟨test,net,Emit.arithmetic _,Emit.arithmetic _,Emit.arithmetic _,⟨rfl,rfl,rfl⟩,g,e,h⟩⟩
 
 def filtered (r : Run (Bool → Bool)) (i : Bool) (x : Run (Scalar b)) :=
   r.seq 2 fun f => Run.pre 1 1 (if f i then x else literal b none)

@@ -62,6 +62,23 @@ theorem family_size : EncodableIn (Shelf V I b) (familySize N₀ A₀ b) := by
       (fun v : {c : Engine V I b // c.ops.length ≤ obstructionGates N₀ A₀ b N₀} => v.val) e))).pair
     program_size
 
+open Emit
+
+def prepCode (n a b : ℕ) := netSize (inletCount n a b) (outletCount n a b) (prep n a b)
+def resident (n a b : ℕ) := familySize n a b + prepCode n a b
+
+abbrev Adapter (V I : Type) [Fintype V] [Fintype I] (b : ℕ) :=
+  {d : Net (Inlet V I b) (Outlet V I b) //
+    d.ops.length ≤ prep (Fintype.card V) (Fintype.card I) b}
+
+theorem adapter_size : EncodableIn (Adapter V I b) (prepCode N₀ A₀ b) := by
+  have h := nets (Inlet V I b) (Outlet V I b) (prep N₀ A₀ b)
+  rw [in_count,out_count] at h
+  exact h
+
+theorem all_code : EncodableIn (Shelf V I b × Adapter V I b) (resident N₀ A₀ b) :=
+  family_size.pair adapter_size
+
 def kitFor (s : Shelf V I b) (L : ℕ) : Kit V I b (cap V L) :=
   (s.2 ⟨cap V L,Nat.lt_succ_of_le (by unfold cap; omega)⟩).2
 

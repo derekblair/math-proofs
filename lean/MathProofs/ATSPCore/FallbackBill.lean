@@ -31,20 +31,39 @@ variable [Fintype V] [Fintype I]
 local notation "N₀" => Fintype.card V
 variable (c : Kit V I b L) (h : ∀ u v, |wgt u v| ≤ 2^b) (x y : V)
 
-def closeOne (h : ∀ u v, |wgt u v| ≤ 2^b) (x y : V) :=
-  let d : Roads V Unit b := ⟨Fallback.direct wgt,∅,direct_rate h⟩
-  together c.big (literal (money N₀ b) (some (wgt y x)))
-    (route (Fallback.cut x y) c.path (Nat.clog 2 N₀) (roadInput d))
+abbrev MatrixBits (V : Type) (b : ℕ) := V → V → Fin (b+2) → Bool
 
-def fallback (h : ∀ u v, |wgt u v| ≤ 2^b) (x : V) :=
-  fold c.big (univ.erase x).toList (fun y => closeOne c h x y)
+def prices (b : ℕ) (wgt : V → V → ℤ) : MatrixBits V b :=
+  fun x y i => decide (digit (wgt x y) i.val)
 
+def directRoads (w : MatrixBits V b) : RoadPort V b → Bool
+  | (_,_,.inl false) => true
+  | (_,_,.inl true) => false
+  | (u,v,.inr i) => w u v i
+
+def closeOne (data : MatrixBits V b) (x y : V) :=
+  together c.big (⟨fetch (directRoads data) y x (money N₀ b),money N₀ b+2,money N₀ b+2⟩)
+    (route (Fallback.cut x y) c.path (Nat.clog 2 N₀) (directRoads data))
+
+def fallback (data : MatrixBits V b) (x : V) :=
+  fold c.big (univ.erase x).toList (fun y => closeOne c data x y)
+
+include h in
 theorem fallback_ok :
-    FitsRun (fallback c h x) (Fallback.solve wgt x) (fallWeight N₀) (fallCap N₀ b) := by
+    FitsRun (fallback c (prices b wgt) x) (Fallback.solve wgt x) (fallWeight N₀) (fallCap N₀ b) := by
   apply scan_bound _ _ _ _ (card_le_univ _) (fall_pos _)
   intro v hv
   have width : b+1 ≤ money N₀ b := by unfold money Chip.width; omega
   have good := safe_larger (x := some (wgt v x)) (Chip.fit_of_bound (h v x)) width
+  let d : Roads V Unit b := ⟨Fallback.direct wgt,∅,direct_rate h⟩
+  have eq : directRoads (prices b wgt) = roadInput d := by
+    funext ⟨u,y,i⟩
+    rcases i with (f|i)
+    · cases f
+      · exact (decide_eq_true (show d.N.direct u y from trivial)).symm
+      simp [directRoads,roadInput,d]
+    rfl
+  rw [closeOne,eq,fetch_value]
   apply plus_ok _ (fall_pos _)
   · exact (literal_ok good).mono (factor (fall_pos _) _) le_rfl
   exact route_ok _ c.path (⟨Fallback.direct wgt,∅,direct_rate h⟩ : Roads V Unit b)

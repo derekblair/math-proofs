@@ -30,7 +30,7 @@ lemma rows_pos : 1 ≤ rowsWeight n a L := Nat.one_le_pow _ _ (by omega)
 variable [Fintype V] [Fintype I]
 local notation "N₀" => Fintype.card V
 local notation "A₀" => Fintype.card I
-variable (c : Kit V I b L) (j : Job V I b) (P : Parts V) (A : Finset I)
+variable (c : Kit V I b L) (j : Job V I b) (dta : Packet V I b) (P : Parts V) (A : Finset I)
   (W : Finset (I × I)) (B : Finset (V × V))
 
 lemma start_mem (k : ℕ) : start V I ∈ settings V I k :=
@@ -38,8 +38,8 @@ lemma start_mem (k : ℕ) : start V I ∈ settings V I k :=
 
 def pricePins (k : ℕ) :=
   filtered (examine c P A W B (start V I)) false
-    (together c.big (assign c j P A W B)
-      (route P c.path k (roadInput (I := I) (b := b) ⟨j.N,B,j.bound⟩)))
+    (together c.big (assign c dta P A W B)
+      (route P c.path k (dta.roads B)))
 
 def pinsValue (k : ℕ) (L : ℕ) :=
   if Stream.treeTest P A W B then

@@ -122,6 +122,38 @@ import MathProofs.ATSPCore
 #check ATSPCore.Meter.family_size
 #check ATSPCore.Meter.peak_poly
 #check ATSPCore.Meter.full_recovery
+#check ATSPCore.Emit.Form.compiled
+#check ATSPCore.Emit.linked
+#check ATSPCore.Emit.run
+#check ATSPCore.Emit.count
+#check ATSPCore.Emit.arithmetic
+#check ATSPCore.Emit.plus_correct
+#check ATSPCore.Emit.least_correct
+#check ATSPCore.Emit.low_correct
+#check ATSPCore.Emit.low_length
+#check ATSPCore.Meter.optimize
+#check ATSPCore.Meter.chooseRun
+#check ATSPCore.Meter.compute
+#check ATSPCore.Emit.wiring_length
+#check ATSPCore.Meter.prepare_ok
+#check ATSPCore.Meter.dispatch_bits
+#check ATSPCore.Meter.all_code
+#check ATSPCore.Meter.continuation
+#check ATSPCore.Tape.Signed.represent
+#check ATSPCore.Tape.Signed.correct
+#check ATSPCore.Tape.read_ok
+#check ATSPCore.Tape.parse_all
+#check ATSPCore.Tape.scan_ok
+#check ATSPCore.Tape.input_size
+#check ATSPCore.Tape.input_length
+#check ATSPCore.Tape.collect_ok
+#check ATSPCore.Tape.tape_code
+#check ATSPCore.Tape.polynomial
+#check ATSPCore.Tape.run
+#print ATSPCore.Tape.Solved
+#check ATSPCore.Tape.plain_time
+#check ATSPCore.Tape.overlay_time
+#check ATSPCore.Tape.recovery
 
 #print axioms ATSPCore.Stable.sum
 #print axioms ATSPCore.splice_stable
@@ -694,8 +726,40 @@ import MathProofs.ATSPCore
 #print axioms ATSPCore.Meter.all_bound
 #print axioms ATSPCore.Meter.pick_bound
 
+#print axioms ATSPCore.Emit.relocated
+#print axioms ATSPCore.Emit.older
+#print axioms ATSPCore.Emit.suffix
+#print axioms ATSPCore.Emit.keep
+#print axioms ATSPCore.Emit.Form.length
+#print axioms ATSPCore.Emit.Form.compiled
+
+#print axioms ATSPCore.Emit.linked
+#print axioms ATSPCore.Emit.run
+#print axioms ATSPCore.Emit.count
+
+#print axioms ATSPCore.Emit.Form.Reads.cin
+#print axioms ATSPCore.Emit.Form.Reads.add
+#print axioms ATSPCore.Emit.Form.Reads.inv
+#print axioms ATSPCore.Emit.Form.reads_one
+
+#print axioms ATSPCore.Emit.read_port
+#print axioms ATSPCore.Emit.cheaper_ok
+#print axioms ATSPCore.Emit.select_ok
+#print axioms ATSPCore.Emit.minimum_ok
+#print axioms ATSPCore.Emit.total_ok
+
+#print axioms ATSPCore.Emit.covered
+#print axioms ATSPCore.Emit.lane_count
+#print axioms ATSPCore.Emit.plus_count
+#print axioms ATSPCore.Emit.least_count
+#print axioms ATSPCore.Emit.plus_correct
+#print axioms ATSPCore.Emit.least_correct
+
+
 #print axioms ATSPCore.Meter.toolkit
 #print axioms ATSPCore.Meter.filtered_ok
+
+#print axioms ATSPCore.Meter.packet_roads
 
 #print axioms ATSPCore.Meter.shape_iff
 #print axioms ATSPCore.Meter.skipped
@@ -837,9 +901,33 @@ import MathProofs.ATSPCore
 #print axioms ATSPCore.Meter.scale_pos
 #print axioms ATSPCore.Meter.dispatch_ok
 
-#print axioms ATSPCore.Meter.detector
+#print axioms ATSPCore.Emit.entry_size
+#print axioms ATSPCore.Emit.connect_size
+#print axioms ATSPCore.Emit.out_count
+#print axioms ATSPCore.Emit.in_count
+#print axioms ATSPCore.Emit.wired
+#print axioms ATSPCore.Emit.wiring_length
+
+#print axioms ATSPCore.Meter.pad_digit
 #print axioms ATSPCore.Meter.magnitude
-#print axioms ATSPCore.Meter.overlay_rate
+#print axioms ATSPCore.Meter.prepared_data
+#print axioms ATSPCore.Meter.prepared_prices
+
+#print axioms ATSPCore.Meter.prepare_ok
+#print axioms ATSPCore.Meter.dispatch_bits
+
+#print axioms ATSPCore.Emit.word_ok
+#print axioms ATSPCore.Emit.below_ok
+#print axioms ATSPCore.Emit.check_ok
+
+#print axioms ATSPCore.Emit.every_val
+#print axioms ATSPCore.Emit.every_size
+#print axioms ATSPCore.Emit.mandatory_ok
+#print axioms ATSPCore.Emit.low_correct
+#print axioms ATSPCore.Emit.low_length
+
+#print axioms ATSPCore.Meter.detector
+#print axioms ATSPCore.Meter.revector
 #print axioms ATSPCore.Meter.overlay_ok
 
 #print axioms ATSPCore.Meter.recover_ok
@@ -848,6 +936,8 @@ import MathProofs.ATSPCore
 #print axioms ATSPCore.Meter.EncodableIn.array
 #print axioms ATSPCore.Meter.monotone_gates
 #print axioms ATSPCore.Meter.family_size
+#print axioms ATSPCore.Meter.adapter_size
+#print axioms ATSPCore.Meter.all_code
 
 #print axioms ATSPCore.Meter.Poly.checks
 #print axioms ATSPCore.Meter.Poly.engine
@@ -855,7 +945,58 @@ import MathProofs.ATSPCore
 #print axioms ATSPCore.Meter.recovery_poly
 #print axioms ATSPCore.Meter.peak_poly
 
+#print axioms ATSPCore.Meter.continuation
+
 #print axioms ATSPCore.Meter.full_recovery
+
+#print axioms ATSPCore.Tape.Signed.fits_aux
+#print axioms ATSPCore.Tape.Signed.bounded
+#print axioms ATSPCore.Tape.Signed.digit_cons
+#print axioms ATSPCore.Tape.Signed.correct
+#print axioms ATSPCore.Tape.Signed.represent
+#print axioms ATSPCore.Tape.field_correct
+
+#print axioms ATSPCore.Tape.payload_ok
+#print axioms ATSPCore.Tape.read_ok
+#print axioms ATSPCore.Tape.field_length
+#print axioms ATSPCore.Tape.size_lower
+#print axioms ATSPCore.Tape.parse_ok
+#print axioms ATSPCore.Tape.parse_all
+
+#print axioms ATSPCore.Tape.seek_ok
+#print axioms ATSPCore.Tape.project_ok
+#print axioms ATSPCore.Tape.scan_ok
+
+#print axioms ATSPCore.Tape.query_bound
+#print axioms ATSPCore.Tape.key_count
+#print axioms ATSPCore.Tape.input_size
+#print axioms ATSPCore.Tape.Table.exception_fit
+
+#print axioms ATSPCore.Tape.stream_length
+#print axioms ATSPCore.Tape.field_size
+#print axioms ATSPCore.Tape.serial_length
+#print axioms ATSPCore.Tape.input_length
+
+#print axioms ATSPCore.Tape.fill_ok
+#print axioms ATSPCore.Tape.project_port
+#print axioms ATSPCore.Tape.collect_ok
+
+#print axioms ATSPCore.Tape.frontend_poly
+#print axioms ATSPCore.Tape.polynomial
+#print axioms ATSPCore.Tape.tape_code
+
+#print axioms ATSPCore.Tape.load_ok
+#print axioms ATSPCore.Tape.joined
+#print axioms ATSPCore.Tape.seq_result
+#print axioms ATSPCore.Tape.use_job
+#print axioms ATSPCore.Tape.transfer
+
+#print axioms ATSPCore.Tape.plain_rep
+#print axioms ATSPCore.Tape.cost
+#print axioms ATSPCore.Tape.plain_time
+#print axioms ATSPCore.Tape.overlay_time
+
+#print axioms ATSPCore.Tape.recovery
 
 open Lean
 
@@ -877,7 +1018,7 @@ def auditATSPCore : CoreM Unit := do
           unless used.contains ax do used := ax :: used
         checked := checked + 1
       IO.println s!"{name} {data.constNames.size}"
-  if modules != 126 || checked == 0 then throwError "Unexpected scope {modules} / {checked}"
+  if modules != 149 || checked == 0 then throwError "Unexpected scope {modules} / {checked}"
   IO.println s!"MODULES={modules} DECLARATIONS={checked} THEOREMS={theorems}"
   IO.println s!"AXIOMS={used.length} {used} NONSTANDARD=0"
 

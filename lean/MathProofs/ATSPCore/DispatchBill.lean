@@ -32,17 +32,18 @@ local notation "A₀" => Fintype.card I
 variable (c : Kit V I b (cap V L)) (S : Finset V) (wgt : V → V → ℤ)
   (h : ∀ x y, |wgt x y| ≤ 2^b)
 
-def chooseRun (wgt : V → V → ℤ) (h : ∀ x y, |wgt x y| ≤ 2^b) (j : Job V I b) :=
-  Run.pre (ledger N₀ A₀ (cap V L)) (ledger N₀ A₀ (cap V L))
+def chooseRun (c : Kit V I b L) (S : Finset V) (data : MatrixBits V b) (j : Packet V I b) :=
+  Run.pre (ledger N₀ A₀ L) (ledger N₀ A₀ L)
     (if ht : 1 < N₀ then
-      if (cap V L+1)*(univ \ S).card < S.card then optimize c j S
-      else fallback c h (Classical.choice (Fintype.card_pos_iff.mp (by omega)))
+      if (L+1)*(univ \ S).card < S.card then optimize c j S
+      else fallback c data (Classical.choice (Fintype.card_pos_iff.mp (by omega)))
     else literal (outWidth N₀ b) (some 0))
 
+include h in
 theorem dispatch_ok (N : Network V I) (E : V → V → Prop) (D : V → V → ℤ)
     (rate : Bounded (N.overlay wgt S E D) (2^b)) :
     let m := (univ \ S).card
-    FitsRun (chooseRun c S wgt h ⟨_,rate⟩) (dispatch N wgt S L E D)
+    FitsRun (chooseRun c S (prices b wgt) (⟨_,rate⟩ : Job V I b)) (dispatch N wgt S L E D)
       (scale N₀ S.card m A₀ (cap V L)) (dispatchCap N₀ A₀ b (cap V L) m) := by
   dsimp only [chooseRun,dispatchCap]
   apply FitsRun.pay _ (scale_pos ..)

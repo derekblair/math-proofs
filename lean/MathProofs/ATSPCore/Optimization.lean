@@ -17,7 +17,7 @@ def workCap (n a b L k : ℕ) :=
 variable [Fintype V] [Fintype I]
 local notation "N₀" => Fintype.card V
 local notation "A₀" => Fintype.card I
-variable (c : Kit V I b L) (j : Job V I b) (S : Finset V)
+variable (c : Kit V I b L) (j : Job V I b) (dta : Packet V I b) (S : Finset V)
 
 def optimize :=
   let m := (univ \ S).card
@@ -25,7 +25,7 @@ def optimize :=
   Run.pre (ledger N₀ A₀ L) (ledger N₀ A₀ L)
     (fold c.big (range (m+1)).toList fun d =>
       fold c.big (range (h+1-d)).toList fun s =>
-        layer c j S d s (levels S L))
+        layer c dta S d s (levels S L))
 
 theorem optimize_ok (h : Leads S.card (univ \ S).card L w) :
     let k := levels S L

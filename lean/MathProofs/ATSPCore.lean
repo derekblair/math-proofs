@@ -6,6 +6,9 @@ import MathProofs.ATSPCore.StructuredTime
 import MathProofs.ATSPCore.TickRates
 import MathProofs.ATSPCore.SelectBits
 import MathProofs.ATSPCore.FullRecovery
+import MathProofs.ATSPCore.TapeBounds
+import MathProofs.ATSPCore.TapeRecovery
+import MathProofs.ATSPCore.TapeLength
 
 /-! Exact structured-core tour solver and component bounds.
 See the preprint and verification record for resource assumptions. -/
