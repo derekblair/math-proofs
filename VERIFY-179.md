@@ -1,6 +1,6 @@
 # PR #179 · Erdős #151 at H = 13
 
-**PARTIAL.** Lean proves the K₄-free transversal bound for n ≥ 65 under the target hypotheses. Orders 63 and 64 remain open. The remaining frozen tests concern 34 vertices and 119–132 edges **without a spanning copy of the 129-edge base**. Lean excludes the entire base family in that range. Lean excludes 118 edges outright. At 119 edges every degree is seven, so the four short-row patterns now start at 120 edges. The short edge may be oriented toward the larger neighbor degree sum. At 119 edges every vertex has at least fourteen tight second cuts after deleting its closed neighborhood. With five blanks and 22 singleton labels, at least 37 incidences are necessary. At 132 edges twelve triples of counts remain. The 134-edge test is closed, and 133 edges reduce to a small saturated test. The independent route via R(3,10) ≤ 41 still has gaps. Two unproved edge floors at 19 to 21 vertices would remove 119 and 120 edges, as `bound_from_floors` proves. At the latest merge the fresh Lean replay is partial: 63 of 115 modules were compiled and 62 replayed under a memory limit. The complete build and replay ran earlier the same day on byte-identical sources. The new floor-lift module was compiled and replayed against that run's outputs.
+**PARTIAL.** Lean proves the K₄-free transversal bound for n ≥ 65 under the target hypotheses. Orders 63 and 64 remain open. The remaining frozen tests concern 34 vertices and 119–132 edges **without a spanning copy of the 129-edge base**. Lean excludes the entire base family in that range. Lean excludes 118 edges outright. At 119 edges every degree is seven, so the four short-row patterns now start at 120 edges. The short edge may be oriented toward the larger neighbor degree sum. At 119 edges every vertex has at least fourteen tight second cuts after deleting its closed neighborhood. With five blanks and 22 singleton labels, at least 37 incidences are necessary. At 132 edges twelve triples of counts remain. The 134-edge test is closed, and 133 edges reduce to a small saturated test. The independent route via R(3,10) ≤ 41 still has gaps. Two unproved edge floors at 19 to 21 vertices would remove 119 and 120 edges, as `bound_from_floors` proves. A complete fresh build and kernel replay of all 116 family modules ran at `0fe2fb8b9aa9acc7663bcc597eb0692c11258dea` under the lane memory limit, after the largest certificate checks were split into pieces.
 
 [Paper](preprints/erdos151-h13/paper.pdf) · [Manuscript](preprints/erdos151-h13/paper.md) · [Proof map](lean/docs/erdos151-h13.md) · [Independent finite checks](preprints/erdos151-h13/checks/README.md)
 
@@ -32,7 +32,7 @@ The orientation and pair counts start at `22fabbd12d8f99ba154e18ce59a8a68685add2
 
 The new partner counts start from `bdaeb22edb0d58b202bfc3b84a39ed714165a87b`. Merge `c5ee94801b2ada95d8e601403b18391e83f30f47` included master `a2c2aa55891db534cfbf7047acb494dabe74bf93` through PR #165, retaining both manuscript entries and imports. Proof commit `f1c1be86ec356328d3d0c5c531f0fd436649570d` has audited tree `8a7e017b89ef1fb795896fc2962e921662057b92` under `lean/MathProofs/Erdos151`. Merge `fab6a4cb5645fa1b8d9e2e866e62339bc4cce0a9` included master `37c336bacdf9a49de79c21a2f18ede96568e8c06` through PR #189 after replay. The manuscript and import unions preserve both entries. The proof tree, dossier and dependency pins stayed identical.
 
-The latest revision starts from `7106df5fa387529847e9fc08f41cb52f65e4bd2f`. Merge `ecf7cf16997d5a990d2bc9ec8333a90191c53f8b` included master `1494dc769529f91c7a008440a52390bc0b898447` through PR #183. Only `CONTENTS.md` and the umbrella `lean/Mathproofs.lean` had changed on both sides, and the merge keeps both manuscript entries and both imports. The family tree is still `8a7e017b89ef1fb795896fc2962e921662057b92`. The paper directory, proof map, Erdős #151 research directories and dependency pins are unchanged. This revision adds no Lean proof, so the open propositions below are the same as before. Merge `b1f50e383711d78c885065f68606664f284dcd9f` then included master `b7622164213055638ac43ca57889c26d41ce7f3c` through PR #190. Again only `CONTENTS.md` and the umbrella had changed on both sides, and the merge keeps both manuscript entries and both imports. The family tree, paper, proof map and dependency pins are identical after that merge. Commit `63ab9f39e97cba30349ac2dc4d2ace873c50bb4b` added the independent floor-cascade check and its README entry. The next commit adds the conditional module `RamseyFloorLift`, its import in `Main` and the corresponding documentation. The manuscript, renderer and PDF are unchanged.
+The latest revision starts from `7106df5fa387529847e9fc08f41cb52f65e4bd2f`. Merge `ecf7cf16997d5a990d2bc9ec8333a90191c53f8b` included master `1494dc769529f91c7a008440a52390bc0b898447` through PR #183. Only `CONTENTS.md` and the umbrella `lean/Mathproofs.lean` had changed on both sides, and the merge keeps both manuscript entries and both imports. The family tree is still `8a7e017b89ef1fb795896fc2962e921662057b92`. The paper directory, proof map, Erdős #151 research directories and dependency pins are unchanged. That merge added no Lean proof. Merge `b1f50e383711d78c885065f68606664f284dcd9f` then included master `b7622164213055638ac43ca57889c26d41ce7f3c` through PR #190. Again only `CONTENTS.md` and the umbrella had changed on both sides, and the merge keeps both manuscript entries and both imports. The family tree, paper, proof map and dependency pins are identical after that merge. Commit `63ab9f39e97cba30349ac2dc4d2ace873c50bb4b` added the independent floor-cascade check and its README entry. Commit `706b06c730cc1050ee4be4129ad2fb3199afcc00` added the conditional module `RamseyFloorLift`, its import in `Main` and the corresponding documentation. It adds a sufficient condition and leaves the open propositions unchanged. Commit `0fe2fb8b9aa9acc7663bcc597eb0692c11258dea` checks the largest certificates in pieces without changing any statement. Its family tree `ae544422cc0211d8431f8e95bbbed1af1defc748` is the one verified below. The manuscript, renderer and PDF are unchanged.
 
 ## Comparing statements
 
@@ -339,11 +339,11 @@ From 03:51:52 to 03:53:10 UTC on 2026-12-16, all 30 dossier files compiled in fr
 
 Of the 202 named dossier declarations, 39 use no axioms, nine use only `propext`, 72 use `propext` and `Quot.sound`, and 82 use those two plus `Classical.choice`. Across the 482 occurrences, the corresponding counts are 176, 20, 154 and 132. A new scan of all 30 dossier files and 106 library files found no occurrences of `sorry`, `admit`, `native_decide` or an `axiom` declaration.
 
-The fresh run at merge `ecf7cf16997d5a990d2bc9ec8333a90191c53f8b` is **partial**. It used the same toolchain, dependency checkout and empty-output procedure as the full run described next. The run began at 08:18:07 UTC on 2026-12-16. Free space stayed above 372 GB, and the source scan was clean. Each stage started only after no other Lean, Lake or `leanchecker` process had appeared in three checks 20 seconds apart. This lane had a memory limit of 4 GiB, with throttling from 3 GiB, so the large certificate modules ran from compressed swap. From 08:25:09 to 08:51:35 UTC Lean compiled the first 63 modules in the build order, `Graph` through `RamseyPackets`, with warnings treated as errors. These include the certificate module `RamseyPartialBasis`, which took 22 minutes here and 38 seconds without the limit. The next module, `RamseyPacketFirst`, was stopped twice without an error, at 09:04:06 and 09:28:51 UTC. Each time shared compressed swap had fallen below 3 GiB free, and a watchdog stopped only this run, to protect other jobs on the machine. After the merge through PR #190 the source checksums still matched. A third attempt began replaying `RamseyPartialBasis` at 10:31:04 UTC and would have compiled the remaining modules with `-j1`. At 10:49:59 the watchdog stopped it, with less than 1 GiB of shared swap free. The replay had not failed. From 09:45:24 to 09:49:19 UTC `leanchecker` replayed the other 62 compiled modules separately. The 115 source checksums matched at the start, at each resumption and after that replay. `RamseyPartialBasis` was compiled but not replayed. This revision did not rerun the remaining 52 modules (`RamseyPacketFirst` through `Main`) or the axiom audit. For them, the evidence is the following full run on byte-identical sources.
+The complete fresh run at `0fe2fb8b9aa9acc7663bcc597eb0692c11258dea` checks family tree `ae544422cc0211d8431f8e95bbbed1af1defc748`. It used the same toolchain, dependency checkout and empty-output procedure as the runs described next, under the same memory limit of 4 GiB with throttling from 3 GiB. It held the lock from 12:43:47 UTC on 2026-12-16. Free space stayed above 331 GB, and the source scan was clean. Before each stage the run waited up to 15 minutes for three checks 20 seconds apart without another Lean, Lake or `leanchecker` process. Before compilation the wait ended at that limit with other processes still present. Before the audit and the replay it cleared after 39 and 3 checks. From 12:58:51 to 13:08:38 UTC Lean compiled all 116 family modules with warnings treated as errors. The three packet modules took 80, 132 and 103 seconds, and `RamseyPartialBasis` took 50 seconds. At 13:21:39 the audit printed the axioms of 1206 named declarations and checked all 3452 module entries with `Lean.collectAxioms`. It found no nonstandard axiom. From 13:22:41 to 13:41:35 UTC `leanchecker` replayed each of the 116 modules separately. The packet modules took 122, 228 and 287 seconds, and `RamseyPartialBasis` took 67 seconds. The source checksums matched after the replay. A watchdog would have stopped the run if shared compressed swap had fallen below 3 GiB free, and it never did. The audit's name pattern omitted the 15 `noncomputable def` code definitions, so a census over the same outputs then printed the axioms of all 1221 named declarations. The reproduction script below uses the corrected pattern. The counts and axiom tables below come from this run.
 
-The floor-lift revision adds `RamseyFloorLift` and its import in `Main`. The other 114 family files are byte-identical to those of the full run described next. At about 12:12 UTC both changed modules compiled with warnings treated as errors against that run's outputs for the other 114 modules. `leanchecker` then replayed each changed module separately. The same transitive audit over all 116 modules found 3080 module entries and no nonstandard axioms. The new module adds 18 named declarations: 11 theorems, six definitions and one structure. Its 38 entries comprise one with no axioms, three with only `propext` and 34 with all three standard axioms. It repeats no existing name. The tables below add these counts to those of the full run.
+The earlier fresh run at merge `ecf7cf16997d5a990d2bc9ec8333a90191c53f8b` was **partial**. It used the same toolchain, dependency checkout and empty-output procedure as the full run described next. The run began at 08:18:07 UTC on 2026-12-16. Free space stayed above 372 GB, and the source scan was clean. Each stage started only after no other Lean, Lake or `leanchecker` process had appeared in three checks 20 seconds apart. This lane had a memory limit of 4 GiB, with throttling from 3 GiB, so the large certificate modules ran from compressed swap. From 08:25:09 to 08:51:35 UTC Lean compiled the first 63 modules in the build order, `Graph` through `RamseyPackets`, with warnings treated as errors. These include the certificate module `RamseyPartialBasis`, which took 22 minutes here and 38 seconds without the limit. The next module, `RamseyPacketFirst`, was stopped twice without an error, at 09:04:06 and 09:28:51 UTC. Each time shared compressed swap had fallen below 3 GiB free, and a watchdog stopped only this run, to protect other jobs on the machine. After the merge through PR #190 the source checksums still matched. A third attempt began replaying `RamseyPartialBasis` at 10:31:04 UTC and would have compiled the remaining modules with `-j1`. At 10:49:59 the watchdog stopped it, with less than 1 GiB of shared swap free. The replay had not failed. From 09:45:24 to 09:49:19 UTC `leanchecker` replayed the other 62 compiled modules separately. The 115 source checksums matched at the start, at each resumption and after that replay. `RamseyPartialBasis` was compiled but not replayed. This revision did not rerun the remaining 52 modules (`RamseyPacketFirst` through `Main`) or the axiom audit. For them, the evidence is the following full run on byte-identical sources.
 
-The previous full build and kernel replay ran from 2026-12-16 03:33:16 to 2026-12-16 03:51:20 UTC on family tree `8a7e017b89ef1fb795896fc2962e921662057b92`. Its 115 source checksums are identical to those at `ecf7cf16997d5a990d2bc9ec8333a90191c53f8b`. Free space stayed above 444 GB. Lean compiled all 115 family modules with warnings treated as errors. That run inspected the theorem parameters, printed axiom dependencies for every named declaration, ran `Lean.collectAxioms` over the complete module tables and replayed each module separately with `leanchecker`. Its input checksums before compilation and after replay matched. The counts and axiom tables below come from that run, with the floor-lift module added as described above. They cover the PR family and its dependencies. Unrelated modules in the umbrella are outside the audit.
+The previous full build and kernel replay ran from 2026-12-16 03:33:16 to 2026-12-16 03:51:20 UTC on family tree `8a7e017b89ef1fb795896fc2962e921662057b92`. Its 115 source checksums are identical to those at `ecf7cf16997d5a990d2bc9ec8333a90191c53f8b`. Free space stayed above 444 GB. Lean compiled all 115 family modules with warnings treated as errors. That run inspected the theorem parameters, printed axiom dependencies for every named declaration, ran `Lean.collectAxioms` over the complete module tables and replayed each module separately with `leanchecker`. Its input checksums before compilation and after replay matched. The counts and axiom tables below come from the complete run at `0fe2fb8b9aa9acc7663bcc597eb0692c11258dea`. They cover the PR family and its dependencies. Unrelated modules in the umbrella are outside the audit.
 
 | Module | Named declarations | Including generated entries |
 | --- | ---: | ---: |
@@ -398,7 +398,7 @@ The previous full build and kernel replay ran from 2026-12-16 03:33:16 to 2026-1
 | RamseyPairs | 8 | 50 |
 | RamseyDouble | 6 | 15 |
 | RamseyAdditions | 5 | 8 |
-| RamseyPartialBasis | 8 | 13 |
+| RamseyPartialBasis | 14 | 23 |
 | RamseyLong | 7 | 22 |
 | RamseyCapacity | 19 | 54 |
 | RamseyBranch | 15 | 111 |
@@ -409,10 +409,10 @@ The previous full build and kernel replay ran from 2026-12-16 03:33:16 to 2026-1
 | RamseyHeavy | 2 | 4 |
 | RamseyDeep | 1 | 2 |
 | RamseyCatalog | 8 | 15 |
-| RamseyPackets | 7 | 15 |
-| RamseyPacketFirst | 3 | 6 |
-| RamseyPacketNext | 4 | 8 |
-| RamseyPacketFinal | 8 | 16 |
+| RamseyPackets | 8 | 16 |
+| RamseyPacketFirst | 50 | 94 |
+| RamseyPacketNext | 76 | 144 |
+| RamseyPacketFinal | 84 | 153 |
 | RamseyLast | 10 | 51 |
 | RamseyShort | 5 | 17 |
 | RamseyOutside | 11 | 24 |
@@ -463,20 +463,20 @@ The previous full build and kernel replay ran from 2026-12-16 03:33:16 to 2026-1
 | RamseyPartnerTests | 10 | 50 |
 | RamseyFloorLift | 18 | 38 |
 | Main | 12 | 34 |
-| **Total** | **1019** | **3080** |
+| **Total** | **1221** | **3452** |
 
-The named declarations comprise 771 theorems, 208 definitions, 35 structures and 5 inductive types. The 3080 module entries represent 3079 distinct names. Independent modules can emit the same equation lemma, so the table counts repeated occurrences separately. The audit found **zero nonstandard axioms**. The family scan found no `sorry`, `admit`, `native_decide`, new axiom declarations or unsafe implementations. Each of `bound_from_65`, `bound_from_degree`, `bound_from_frozen`, `bound_from_long_rows`, `bound_from_inventory`, `bound_from_contacts`, `bound_from_boundary`, `bound_from_partners`, `bound_from_outside`, `bound_from_critical`, `bound_from_41`, `bound_of_cases`, `bound_from_remaining` and `reduced_bound` depends on exactly `propext`, `Classical.choice` and `Quot.sound`. Only the first of these fourteen has no extra Ramsey or extension hypothesis.
+The named declarations comprise 958 theorems, 223 definitions, 35 structures and 5 inductive types. The 3452 module entries represent 3451 distinct names. Independent modules can emit the same equation lemma, so the table counts repeated occurrences separately. The audit found **zero nonstandard axioms**. The family scan found no `sorry`, `admit`, `native_decide`, new axiom declarations or unsafe implementations. Each of `bound_from_65`, `bound_from_degree`, `bound_from_frozen`, `bound_from_long_rows`, `bound_from_inventory`, `bound_from_contacts`, `bound_from_boundary`, `bound_from_partners`, `bound_from_outside`, `bound_from_critical`, `bound_from_41`, `bound_of_cases`, `bound_from_remaining`, `reduced_bound` and `bound_from_floors` depends on exactly `propext`, `Classical.choice` and `Quot.sound`. Only the first of these fifteen has no extra Ramsey or extension hypothesis.
 
 | Transitive axiom set | Named | Module entries | Distinct names |
 | --- | ---: | ---: | ---: |
-| None | 21 | 228 | 228 |
-| `propext` | 40 | 199 | 199 |
+| None | 36 | 243 | 243 |
+| `propext` | 41 | 200 | 200 |
 | `Quot.sound`, `propext` | 7 | 131 | 131 |
-| `Classical.choice`, `Quot.sound`, `propext` | 951 | 2522 | 2521 |
+| `Classical.choice`, `Quot.sound`, `propext` | 1137 | 2878 | 2877 |
 
 ## Paper
 
-The [paper](preprints/erdos151-h13/paper.pdf) presents the proof for n ≥ 65 and the conditional arguments at 63 and 64. Its [source and reproduction instructions](preprints/erdos151-h13/README.md) are in the same directory. Two empty build directories received only the manuscript and renderer. Both PDFs matched each other and the mirrored file byte for byte. I checked the 33-page A4 layout, including the eight-vertex diagram, residual tables and new proof pages. All fonts are embedded. The manuscript, renderer and PDF are unchanged at `ecf7cf16997d5a990d2bc9ec8333a90191c53f8b`. Their hashes, the PDF size and the page count still match the table.
+The [paper](preprints/erdos151-h13/paper.pdf) presents the proof for n ≥ 65 and the conditional arguments at 63 and 64. Its [source and reproduction instructions](preprints/erdos151-h13/README.md) are in the same directory. Two empty build directories received only the manuscript and renderer. Both PDFs matched each other and the mirrored file byte for byte. I checked the 33-page A4 layout, including the eight-vertex diagram, residual tables and new proof pages. All fonts are embedded. The manuscript, renderer and PDF are unchanged from `ecf7cf16997d5a990d2bc9ec8333a90191c53f8b` through `0fe2fb8b9aa9acc7663bcc597eb0692c11258dea`. At that commit their hashes, the PDF size and the page count still match the table.
 
 | File | SHA-256 |
 | --- | --- |
@@ -535,7 +535,7 @@ done
   echo 'import MathProofs.Erdos151.Main'
   echo 'import Lean.CoreM'
   echo 'import Lean.Util.CollectAxioms'
-  awk '/^(theorem|lemma|def|structure|inductive) / {print "#print axioms Erdos151." $2}' "$family"/*.lean
+  awk '/^(noncomputable )?(theorem|lemma|def|structure|inductive) / {print "#print axioms Erdos151." ($1 == "noncomputable" ? $3 : $2)}' "$family"/*.lean
   cat <<'LEAN'
 open Lean in
 #eval show CoreM Unit from do
@@ -552,7 +552,7 @@ open Lean in
         for ax in (← collectAxioms n) do
           unless std.contains ax do
             throwError "unexpected axiom {ax} in {n}"
-  unless modules == 116 && count == 3080 do
+  unless modules == 116 && count == 3452 do
     throwError "unexpected module or declaration count"
 LEAN
 } > "$out/Audit.lean"
