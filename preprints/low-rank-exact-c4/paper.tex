@@ -1,0 +1,274 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{hyperref}
+\hypersetup{hidelinks,pdftitle={Counting and finding four-cycles from finite-field adjacency rank}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\F}{\mathbb F}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\card}[1]{\lvert #1\rvert}
+\newcommand{\hist}{\mathcal H}
+\newcommand{\decl}[1]{{\small\ttfamily\detokenize{#1}}}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\title{Counting and finding four-cycles from finite-field adjacency rank}
+\author{}
+\date{15 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+A graph given by ordinary adjacency lists can have many distinct rows
+and still have small rank over a fixed finite field. We recover labels by
+testing sparse rows against integer histograms of linear projections.
+The same histogram routine computes three correlations that give the
+number of four-cycles through each row. One final list scan locates a
+witness. All counts are exact, including in characteristic two.
+\end{abstract}
+
+\section{Statement and conventions}
+Let $K$ be a fixed finite field of order $q$. The input consists of two
+ordered vertex sets $X,Y$ and a duplicate-free list $A_i\subseteq Y$
+for each $i\in X$. Write $A_{ij}=[j\in A_i]$ for the corresponding
+entry in $K$. The ordering can be the input order. Let
+$n=|X|+|Y|$, $m=\sum_i|A_i|$, $N=n+2$, and $d=\operatorname{rank}_K A$.
+
+\begin{theorem}\label{thm:main}
+The exact integer number of unoriented four-cycles and, when the number
+is positive, four vertices forming one such cycle can be found
+deterministically in $\widetilde O(n+m+q^d)$ bit time. The algorithm
+needs no rank bound, factorization or other certificate. The result
+also holds for an undirected simple graph with $d$ the rank of its
+ordinary adjacency matrix.
+\end{theorem}
+
+A bipartite copy consists of a pair of distinct rows and a pair of
+distinct columns with all four incidences. For a simple graph we count
+cycles even in the presence of chords. A complete graph on four
+vertices therefore contributes three cycles. The theorem specializes
+to $q=p$ for each fixed prime $p$.
+
+The proof uses arithmetic over $K$ for labels and signed integers for
+counts. The key to the time bound is to tabulate a function of one
+label at a time. Enumerating all pairs of labels could cost $q^{2d}$
+even after an exact factorization. Sections~2--4 show how to avoid
+that table. Section~5 gives the cost model and bit bounds.
+
+\paragraph{Example.}
+Take two identical lists $\{a,b,c\}$. The matrix has rank one in every
+field. Each row has one possible partner and six ordered choices of two
+columns. The two row totals add to twelve, giving three unoriented
+cycles. The search may return the first and last columns, $a$ and $c$.
+This example illustrates why the diagonal correction must remove only
+the row itself, even if its label occurs several times.
+
+\newpage
+\section{Projection histograms and sparse recovery}
+For $L_t=K^t$, a table $f:L_t\to\Z$, $z\in L_t$ and $r\in K$, define
+\[
+  \hist_t f(z,r)=\sum_{v\in L_t}[z\cdot v=r]f(v).
+\]
+For $t=0$ all weight goes in bin zero. In the next dimension separate
+the first input coordinate $b$ and the first query coordinate $c$. Then
+\[
+  \hist_{t+1} f((c,z),r)=
+    \sum_{b\in K}\hist_t\big(v\mapsto f(b,v)\big)(z,r-cb).
+\]
+Compute the $q$ slice tables once before filling the new table. The
+recurrence follows by partitioning the defining sum, so it remains
+valid with signed weights.
+
+\paragraph{A row test.}
+Maintain $u_i,v_j\in L_t$ and write $P_{ij}=u_i\cdot v_j$.
+Initially $t=0$ and $P=0$. Tabulate $b(v)=\#\{j:v_j=v\}$ by a
+single pass through the columns. Accept row $i$ if
+\[
+  P_{ij}=1\quad(j\in A_i),\qquad
+  \hist_t b(u_i,0)+|A_i|=|Y|.
+\]
+The first condition makes the predicted zero set a subset of the
+complement of the list. The second gives equality of cardinalities.
+Thus a row passes precisely when it is correct at every position.
+Counting only predicted ones could miss an extra nonzero residue.
+
+\paragraph{A correction.}
+If every row passes, the labels are exact. Otherwise take the least
+failed row $i$, scan its columns and take the least $j$ where
+$R_{ij}\ne0$ for $R=A-P$. Prepend $R_{xj}$ to $u_x$ and
+$R_{iy}/R_{ij}$ to $v_y$. Only one row and one column of $R$ are
+needed. The new residual satisfies
+\[
+  R'_{xy}=R_{xy}-R_{xj}R_{iy}/R_{ij}.
+\]
+Every new column belongs to the old column span and is zero at
+coordinate $i$. The old pivot column is nonzero there, so the
+inclusion of spans is strict. Hence $t+\operatorname{rank}_K R\le d$
+throughout. The loop has fuel $|Y|+1$, sufficient even for the final
+test. Before the test at dimension $t$, if $q^t>N^3$, use direct
+codegrees as in Section~4. This test does not require $d$.
+
+\paragraph{When is the cutoff reached?}
+If the test never triggers, the final labels give a factorization
+$A=UV$ with inner dimension $t$. Thus $d\le t$, and the rank decrease
+proved above gives $t=d$. Conversely, if the cutoff triggers then
+$N^3<q^t\le q^d$. The algorithm therefore selects the direct branch
+exactly when $N^3<q^d$, even though it never computes a large rank.
+
+\newpage
+\section{Correlation from integer projections}
+Fix $t$, put $L=L_t$ and $Q=|L|=q^t$. We need the whole table
+\[
+  C(f,g)(u)=\sum_{v\in L} f(v)g(v+u).
+\]
+Compute the two projection tables and combine corresponding rows by
+\[
+  D(z,r)=\sum_{a\in K}\hist_t f(z,a)\hist_t g(z,a+r).
+\]
+Backproject by taking, for each $r$, the histogram of $z\mapsto D(z,r)$
+and summing its $r$-bins. Symmetry of the dot product gives
+\[
+  B(u)=\sum_{r\in K}\hist_t(D(\cdot,r))(u,r)
+       =\sum_{z\in L}D(z,z\cdot u).
+\]
+
+\begin{lemma}
+The following is an exact division in $\Z$ for every $u$, including
+when $t=0$:
+\[
+  C(f,g)(u)=
+  \frac{q B(u)-Q\bigl(\sum_v f(v)\bigr)\bigl(\sum_w g(w)\bigr)}
+       {(q-1)Q}.
+\]
+\end{lemma}
+\begin{proof}
+The coefficient of $f(v)g(w)$ in $B(u)$ is the number of $z$ for
+which $z\cdot(w-v-u)=0$. If $w=v+u$, the coefficient is $Q$.
+Otherwise choose a nonzero coordinate of $w-v-u$. Translation in
+that coordinate gives a bijection from the zero fiber to any prescribed
+fiber, so $q$ times the coefficient is $Q$. Subtraction removes the
+uniform term and leaves $(q-1)Q$ precisely on the desired pairs.
+The divisor is strictly positive.
+\end{proof}
+
+The double sum appears only in the argument. To compute one
+correlation we use $q+2$ histogram transforms, one sweep of
+$q^2 Q$ bin products and linear reductions. This approach also works
+for extension fields. It needs no choice of a primitive root and no
+approximate equality tests.
+
+\paragraph{Why a single bin suffices for codegrees.}
+For exact labels write $a(v)=\#\{i:u_i=v\}$ and
+$g(u)=\hist_t b(u,1)$. For observed $u_i,u_k$, $g(u_i)$ is the
+degree and $g(u_k+u_i)$ counts the symmetric difference of the
+two lists. Indeed the sum of two binary entries is one exactly when
+they differ, even when $1+1=0$. Consequently
+\[
+  \Delta(u_i,u_k):=g(u_i)+g(u_k)-g(u_k+u_i)=2|A_i\cap A_k|.
+\]
+Here the subtraction and the factor two are in $\Z$.
+
+\newpage
+\section{From rows to a count and a witness}
+Set $T(x)=x(x-2)$. For a row $i$ put $c_{ik}=|A_i\cap A_k|$ and
+\[
+  L_i=\sum_{k\ne i} c_{ik}(c_{ik}-1).
+\]
+On the direct branch compute these numbers by scanning each list
+$A_k$ against a membership index for $A_i$, for every $i$.
+On the exact-label branch define
+$S(u)=\sum_v a(v)T(\Delta(u,v))$. Expanding gives
+\begin{align*}
+  S(u)={}&T(g(u))\sum_v a(v)+\sum_v a(v)T(g(v))
+       +2g(u)\sum_v a(v)g(v)\\
+       &+C(a,g^2)(u)+(2-2g(u))C(a,g)(u)-2C(ag,g)(u).
+\end{align*}
+The products and squares of tables are pointwise. Thus three
+correlations and three scalar sums supply every score. Since
+$T(2c)=4c(c-1)$, we obtain
+\[
+    L_i=\frac{S(u_i)-T(\Delta(u_i,u_i))}{4}.
+\]
+Subtract just one copy of the diagonal term. Two distinct rows
+with identical labels still form legitimate pairs.
+
+\paragraph{Normalization.}
+A term in $L_i$ chooses another row and an ordered pair of distinct
+shared columns. The set of such tuples admits two independent
+reversals, swapping the rows and swapping the columns. Neither has
+a fixed point. Requiring increasing rows and then increasing columns
+halves the cardinality twice. Return $\sum_i L_i/4$.
+
+\paragraph{Finding.}
+Return no tuple for a zero count. Otherwise take the least row with
+positive $L_i$. At least one other row shares two or more columns
+with it. Scan all lists against this single row and take the least
+such partner. The smallest and largest shared columns are distinct.
+Sort the rows and return both pairs. This scan costs $O(N+m)$
+indexed operations and uses no second factorization.
+
+\paragraph{Simple graphs.}
+Use the given adjacency lists with left and right copies of each
+vertex. A rectangle projects to four distinct vertices since a
+coincidence across shores would be a loop. Symmetry allows swapping
+the two sorted pairs. Exactly one of the two lifts has its least
+vertex in the first pair. Reading alternately from the two pairs
+then starts at the least vertex with its smaller cycle neighbor first.
+This is the unique representative up to rotation and reversal.
+Halve the rectangle count and swap the witness pairs if needed.
+The matrix is unchanged. The list volume is twice the number of edges.
+
+\newpage
+\section{Bit cost and proof scope}
+Put $I=N+m$, $B=qN^3$, $s=\lfloor\log_2 B\rfloor+2$ and $w=32s$.
+A record pays for one indexed word operation. We use ordered
+dictionaries or sorted arrays for membership and frequencies, and
+mixed-radix label indices for the shared tables. A fixed field has
+constant-size arithmetic. A budget of $O(w^4)$ bit operations per
+record covers indexing, comparisons, sorting amortized per record,
+and schoolbook arithmetic including exact division.
+
+The transform charge is $H_0=q^2$ and
+$H_{t+1}=qH_t+q^2q^{t+1}$, hence $H_t=(t+1)q^2q^t$.
+At each recorded dimension charge
+$64((t+1)I+H_t)$. This covers the frequency pass, zero bins,
+listed dot products, one failed row scan and the pivot row and column
+updates, with room for indexing. Charge the cutoff round even though
+its transform is skipped. For final dimension $t$ charge an additional
+\[
+ 64\left(I+
+ \begin{cases}
+ N^3 & q^t>N^3,\\
+ (q+4)H_t & q^t\le N^3.
+ \end{cases}\right)
+\]
+These sweeps include the three correlations, reductions and witness.
+On the direct branch $|X|m\le N^3<q^t$. Each step increases the
+dimension by one, so $q^t\le B$, $t+2\le s$ and $t\le d$. Summing
+the charges and multiplying by $w^4$ gives the model bound
+\[
+  64(q+4)q^2\,32^4\,(I+q^d)s^6.
+\]
+This proves Theorem~\ref{thm:main} for fixed $q$.
+
+\paragraph{Word size.}
+With $t$ in place of $d$, the record bound is at most $B^{24}$. Indeed $B\ge16$ and $I\le N^3$. The
+factors $64$, $q+4$, $q^2$, $s$ and $I+q^t$ are each at most $B^2$. Each frequency is at most $B$. A histogram,
+including any partial sum, adds at most one to the exponent of an
+absolute bound $B^e$ since its input has at most $B$ entries.
+Each correlation input is bounded by $B^4$. Projected bin products
+summed over a shift cost exponent 11, backprojection 13 and the
+division numerator 15. The expanded score and diagonal correction
+fit exponents 21 and 22. Direct totals sum to at most $N^4$.
+Since $2B^{24}<2^w$, the same width accommodates signs and indices.
+
+\paragraph{Scope.}
+The Lean statements \decl{RankC4.headline} and
+\decl{RankC4.simple_headline} specify the count, the optional witness
+and the indexed evaluation cost. Sharing and the bit cost of a
+dictionary operation are conventions of the model. The statements
+do not analyze a particular compiler or prove an implementation of
+a dictionary. The result concerns actual adjacency rank. An edit
+distance promise for a hidden low-rank matrix is a separate question.
+\end{document}

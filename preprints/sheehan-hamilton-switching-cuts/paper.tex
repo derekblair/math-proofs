@@ -1,0 +1,962 @@
+\documentclass[11pt]{article}
+\IfFileExists{lmodern.sty}{\usepackage[T1]{fontenc}\usepackage{lmodern}}{\renewcommand{\labelitemi}{$\bullet$}}
+\usepackage[left=1in,right=1in,top=0.93in,bottom=0.93in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hyphens]{url}
+\urlstyle{tt}
+\IfFileExists{etoolbox.sty}{%
+  \usepackage[hidelinks]{hyperref}
+  \hypersetup{pdftitle={Hamilton-Cycle Switching, Small-Cut Parity, and Weak-Domination Obstructions Around Sheehan's Conjecture: A Machine-Checked Lean 4 Formalization}}
+}{%
+  \pdfinfo{/Title (Hamilton-Cycle Switching, Small-Cut Parity, and Weak-Domination Obstructions Around Sheehan's Conjecture: A Machine-Checked Lean 4 Formalization)}%
+}
+\setlength{\emergencystretch}{5em}
+\tolerance=1000
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\makeatletter
+\def\lean@us{\_}
+\def\lean@dot{.}
+\DeclareRobustCommand{\lean}[1]{%
+  \begingroup\upshape\ttfamily\footnotesize
+  \@tfor\lean@c:=#1\do{%
+    \ifx\lean@c\lean@us\char95\allowbreak\else
+    \ifx\lean@c\lean@dot.\allowbreak\else
+    \lean@c\fi\fi}%
+  \endgroup}
+\makeatother
+\def\UrlBreaks{\do\/\do\-\do\.\do\_}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Ftwo}{\mathbb{F}_2}
+
+\title{Hamilton-Cycle Switching, Small-Cut Parity, and\\
+Weak-Domination Obstructions Around Sheehan's Conjecture:\\
+A Machine-Checked Lean~4 Formalization}
+\author{}
+\date{Draft, 14 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Let $R$ be a Hamilton cycle of a finite simple $4$-regular graph whose
+remaining edges form two cycles. If at most eight edges join the two
+cycles, there is a second Hamilton cycle. With eight joining edges we can
+choose one using exactly two, four or eight of them, with no restriction
+on the lengths of the cycles or on coincidences of cut endpoints. With
+six, either another Hamilton cycle uses all six or at least nine distinct
+pairs occur as exact crossing sets.
+
+The key to the eight-edge case is an exchange of artificial edges on
+four labels. Counting the same subsets of internal edges in two
+completions relates their Hamilton-decomposition parities. This
+reduces the problem to thirteen finite cases checked in the Lean~4
+kernel by reverse unit propagation. We also prove a local rerouting
+lemma, marked switching results and a criterion for simultaneous
+rectangle switches. Finally, for every $k\ge 1$, a single $4$-connected
+quartic graph on $40k$ vertices has at least $7^k$ Hamilton cycles for
+which the weak blue-domination criterion fails.
+\end{abstract}
+
+\section{Two complementary cycles}\label{sec:intro}
+
+Sheehan's conjecture~\cite{She75} asserts that a finite simple $4$-regular
+graph with a Hamilton cycle has a second one. Call the edges of the given
+cycle $R$ red and the other edges blue. Every vertex has blue degree two.
+When the blue edges form one cycle, Thomason's parity
+theorem~\cite{Tho78} gives another Hamilton decomposition.
+Here we study the next case, where the blue edges form two cycles with
+vertex sets $X$ and $X^c$. We call these sets the shores and write
+$\partial_G(X)$ for the edges joining them. All these edges are red.
+
+Label each cut edge separately. Deleting them from $R$ leaves a family
+of paths on each shore. A vertex with two labels forms a singleton path.
+The labels record how to rejoin paths, even when several labels have
+the same physical endpoint. Theorem~\ref{thm:sixcut} uses these data to
+produce nine different crossing sets when the all-six cycle is unique.
+For eight crossings the decisive constraint comes from comparing two
+ways to close the \emph{same} paths. Section~\ref{sec:exchange} proves
+the exchange lemma and Theorem~\ref{thm:eight}. Combined with a local
+rerouting argument this gives a lower bound of ten on the cut size
+in a counterexample with two blue cycles (Corollary~\ref{cor:ten}).
+
+Sections~\ref{sec:fourcut} and~\ref{sec:rects} give independent switching
+criteria with their own hypotheses. Section~\ref{sec:weakdom} concerns a
+sufficient condition for finding another cycle. Failure of that condition
+is compatible with having many Hamilton cycles.
+
+\section{Loopless multigraphs, Berman's Theorem~5, and Thomason's parities}\label{sec:thomason}
+
+Artificial port-closure completions of a cut side routinely introduce parallel
+edges between endpoints that are already adjacent inside the side, while
+forbidding loops. To formalize completion arguments cleanly without restricting
+to simple graphs, \texttt{Multigraph.lean} introduces finite loopless labeled
+multigraphs \lean{Sheehan.Multigraph} on vertex type~$V$ and edge-label
+type~$E$. The edge map assigns each $e\in E$ an unordered pair of distinct
+vertices in $\mathrm{Sym}^2(V)$.
+
+For $H\subseteq E$, \lean{Sheehan.Multigraph.deg} gives vertex degrees, with
+the handshaking identity
+(\lean{Sheehan.Multigraph.sum\_deg\_eq\_two\_mul\_card}) and cut-degree parity
+(\lean{Sheehan.Multigraph.even\_sum\_deg\_of\_closed}). Spanning trees
+(\lean{Sheehan.Multigraph.IsSpanningTree}) support fundamental-cycle edge
+extraction (\lean{Sheehan.Multigraph.fundCycle\_deg\_endpoints},
+\lean{Sheehan.Multigraph.fundCycle\_existsUnique\_other\_inc}). A subset
+$C\subseteq E$ is a Hamilton cycle (\lean{Sheehan.Multigraph.IsHamiltonCycle})
+if every vertex has degree~$2$ in~$C$ and the induced simple graph
+\lean{Sheehan.Multigraph.toSimpleGraph} is connected. Erasing any edge yields a
+spanning tree (\lean{Sheehan.Multigraph.IsHamiltonCycle.erase\_isSpanningTree}),
+and inserting an edge joining the two leaves of a spanning path recovers a
+Hamilton cycle (\lean{Sheehan.Multigraph.IsSpanningTree.insert\_isHamiltonCycle}).
+For a $4$-regular multigraph (\lean{Sheehan.Multigraph.IsFourRegular}) we count
+ordered Hamilton decompositions (\lean{Sheehan.Multigraph.IsOrderedHamDecomp})
+and unordered Hamilton decompositions (\lean{Sheehan.Multigraph.IsHamDecomp}).
+
+In \texttt{Thomason.lean}, fixed-point-free involution parity yields Berman's
+Theorem~5~\cite{Ber86} on spanning-tree decompositions with prescribed degrees
+and all four of Thomason's~\cite{Tho78} (Cameron--Edmonds~\cite{CE99})
+$4$-regular multigraph parity laws.
+
+\begin{theorem}[Berman's Theorem~5]\label{thm:berman}
+(\lean{Sheehan.Multigraph.berman\_even\_spanningTree\_decomps}.) Let $G=(V,E)$ be a finite loopless multigraph, $h:V\to\N$ a degree
+prescription, and $w\in V$ a vertex with $h(w)=1$. Then the number of edge sets
+$H\subseteq E$ such that both $H$ and $H^c$ are spanning trees of~$G$ and
+$\deg_H(v)=h(v)$ for all $v\in V$ is even.
+\end{theorem}
+
+\begin{theorem}[Thomason's $4$-regular multigraph parities]\label{thm:thomason}
+(\lean{Sheehan.thomason\_fourRegular\_parity\_headline}.) Let $G=(V,E)$ be a finite loopless $4$-regular multigraph with $|V|\ge 3$, and
+let $e_1\ne e_2$ be distinct edge labels in~$E$. The following counts are even.
+\begin{enumerate}
+  \item the number of unordered Hamilton decompositions $\{C_1,C_2\}$ of~$G$
+    with $e_1\in C_1$ and $e_2\in C_2$
+    (\lean{Sheehan.Multigraph.thomason\_even\_diff},
+    ordered version \lean{Sheehan.Multigraph.thomason\_even\_diff\_ordered}).
+  \item the total number of unordered Hamilton decompositions of~$G$
+    (\lean{Sheehan.Multigraph.thomason\_even\_total}, proved via vertex
+    splitting \lean{Sheehan.Multigraph.thomason\_even\_vertexSplit}).
+  \item the number of unordered Hamilton decompositions $\{C_1,C_2\}$ of~$G$
+    with $e_1,e_2\in C_1$
+    (\lean{Sheehan.Multigraph.thomason\_even\_same}).
+\end{enumerate}
+Consequently, every Hamilton decomposition of a $4$-regular loopless multigraph
+on $|V|\ge 3$ vertices has a second distinct Hamilton decomposition
+(\lean{Sheehan.Multigraph.exists\_second\_hamDecomp},
+\lean{Sheehan.Multigraph.exists\_second\_hamDecomp\_diff},
+\lean{Sheehan.Multigraph.exists\_second\_hamDecomp\_same}).
+\end{theorem}
+
+\section{Port-cut completions and the unconditional six-cut two-cycle theorem}\label{sec:sixcut}
+
+To bridge simple graphs and multigraph completions across $2m$-edge cuts,
+\texttt{PortCut.lean} formalizes Hamilton cycles on a \texttt{SimpleGraph V}
+via edge sets (\lean{Sheehan.IsHamiltonCycleEdges},
+\lean{Sheehan.IsFourRegularSimple},
+\lean{Sheehan.card\_ge\_three\_of\_isHamiltonCycleEdges}) and perfect matchings
+\lean{Sheehan.PerfMatch} on $\mathrm{Fin}\,2m$ together with alternating-union
+connectivity (\lean{Sheehan.PerfMatch.MatchConnected}). On $4$ labels, two
+matchings have connected alternating union if and only if they are unequal
+(\lean{Sheehan.PerfMatch.matchConnected\_fin4\_iff}). On $6$ labels the criterion is that
+they share no pair (\lean{Sheehan.PerfMatch.matchConnected\_fin6\_iff}),
+and every connected pair on $\mathrm{Fin}\,6$ is conjugate to the canonical
+pair $\{01,23,45\}$ and $\{02,14,35\}$
+(\lean{Sheehan.PerfMatch.exists\_perm\_canonical\_fin6}).
+
+In \lean{Sheehan.Multigraph.IsPathCover}, a vertex with two selected cut labels forms
+a singleton path pairing its two assigned port labels
+(\lean{Sheehan.Multigraph.IsPathCover.pair\_of\_coincident},
+\lean{Sheehan.Multigraph.IsPathCover.unique\_matching}). Given a loop-free
+closure matching~$M$ (\lean{Sheehan.Multigraph.IsLoopFree}),
+\lean{Sheehan.Multigraph.completeSide} adjoins $m$ freshly labeled artificial
+edges to the side multigraph \lean{Sheehan.sideMultigraph}. A subset containing
+all artificial edges is a Hamilton cycle of the completion if and only if its
+internal part is a spanning path cover whose induced port matching has
+connected alternating union with~$M$
+(\lean{Sheehan.Multigraph.completeSide\_isHamiltonCycle\_iff}). Globally,
+restricting a Hamilton cycle to both sides yields compatible spanning path
+covers (\lean{Sheehan.restrict\_isHamiltonCycleEdges}), and conversely splicing
+compatible path covers through the cut recovers a global Hamilton cycle
+(\lean{Sheehan.splice\_pathCovers}).
+
+In \texttt{SixCut.lean}, a $6$-edge cut separates a $4$-regular simple graph
+with Hamilton cycle~$R$ whose complement consists of two cycles
+$B_X$ on~$X$ and $B_Y$ on~$X^c$ (\lean{Sheehan.IsCycleOn}). Assuming $R$ is the
+unique all-six Hamilton cycle, each side~$Z\in\{X,X^c\}$ carries a binary
+closure-parity vector $x_Z[P]\in\Ftwo$ over the 15 perfect matchings of
+$\mathrm{Fin}\,6$. Its entries count, modulo two, partitions into a spanning
+three-path cover of pairing~$P$ and an internal Hamilton cycle. Splicing
+with the opposite red cover forces the entry to be $1$ at its reference matching and $0$ at all other
+matchings compatible with the opposite reference matching, leaving 7~free bits
+($2^7=128$ states). For any closure~$M$, sum $x_Z[P]$ over all $P$ compatible with $M$ to obtain
+the parity $A(M)$ of all-three completions. When
+$A(M)=1$, $M$ is automatically loop-free, and Thomason's pair parity
+(Theorem~\ref{thm:thomason}) applied to any two of the three artificial edges
+forces a spanning path supported between the endpoints of the third edge
+(\lean{Sheehan.sixCut\_odd\_A\_implies\_path\_support}). Kernel evaluation of
+all 128 states proves that every side supports at least 12 of the 15 label
+pairs (\lean{Sheehan.SixCutTable.all\_128\_support\_eq\_12},
+\lean{Sheehan.SixCutTable.canonical\_support\_card\_ge\_twelve},
+\lean{Sheehan.SixCutTable.any\_ref\_support\_card\_ge\_twelve}). By
+pigeonhole on the 15 pairs, at least $12+12-15=9$ pairs are supported on both
+sides, each splicing through its two cut edges to a distinct $2$-cut Hamilton
+cycle.
+
+\begin{theorem}[Unconditional six-cut two-cycle dichotomy]\label{thm:sixcut}
+(\lean{Sheehan.sixCut\_twoCycle\_headline}.) Let $G$ be a finite simple $4$-regular graph with Hamilton cycle~$R$, and let
+$X\subseteq V(G)$ be a vertex subset such that $B_X$ is a cycle spanning~$X$,
+$B_Y$ is a cycle spanning~$X^c$, $R$ is disjoint from both $B_X$ and $B_Y$, and
+$|\partial_G(X)|=6$ (coincident cut ports allowed). At least one of the following holds.
+\begin{enumerate}
+  \item There exists a Hamilton cycle $R'\ne R$ of~$G$ using all six cut edges
+    ($R'\cap \partial_G(X)=\partial_G(X)$).
+  \item At least $9$ distinct $2$-element subsets $K\subseteq \partial_G(X)$
+    satisfy $H\cap \partial_G(X)=K$ for some Hamilton cycle~$H$ of~$G$
+    (\lean{Sheehan.sixCut\_twoCycle\_second\_hamilton}).
+\end{enumerate}
+In particular, $G$ possesses a second Hamilton cycle $H\ne R$
+(\lean{Sheehan.sixCut\_twoCycle\_exists\_second}).
+\end{theorem}
+
+\section{Unconditional four-cut marked-edge switching}\label{sec:fourcut}
+
+In \texttt{FourCutSwitching.lean}, a finite simple $4$-regular graph~$G$ is
+decomposed into two edge-disjoint Hamilton cycles $(R,B)$, separated by a
+$4$-edge cut $\partial_G(X)$ with $|X|,|X^c|\ge 2$. Exactly two cut edges
+belong to~$R$ and two to~$B$, defining three port matchings
+\lean{Sheehan.FourCut.matchI} (red $|$ blue),
+\lean{Sheehan.FourCut.matchII}, and \lean{Sheehan.FourCut.matchIII} on
+$\mathrm{Fin}\,4$ packaged in \lean{Sheehan.FourCut.FourCutSetup}. Coincident
+ports are permitted. A vertex shared by a red and a blue cut edge simply makes
+one of the cross matchings non-loop-free, where split counts and cover counts
+automatically vanish without invoking any theorem on looped multigraphs.
+
+Applying Theorem~\ref{thm:thomason} to the loop-free completions of a side
+establishes the exact mod-$2$ arm parity identities for single-mark parities
+\lean{Sheehan.FourCut.D1}, \lean{Sheehan.FourCut.P1}
+(\lean{Sheehan.FourCut.singleMark\_parity\_eq},
+\lean{Sheehan.FourCut.singleMark\_sum\_zero}) and double-mark parities
+\lean{Sheehan.FourCut.DStar}, \lean{Sheehan.FourCut.PStar}
+(\lean{Sheehan.FourCut.doubleMark\_parity\_eq},
+\lean{Sheehan.FourCut.doubleMark\_sum\_zero}). Combining these identities with
+$2$-edge and $4$-edge splicing yields all four unconditional marked-switching
+theorems of the dossier, with no upper bound on arm order.
+
+\begin{theorem}[Unconditional four-cut marked-edge switching]\label{thm:fourcut}
+Let $G$ be a finite simple $4$-regular graph with edge-disjoint Hamilton cycles
+$R$ and~$B$, and let $X\subseteq V(G)$ satisfy $|X|\ge 2$, $|X^c|\ge 2$, and
+$|\partial_G(X)|=4$ (coincident ports allowed).
+\begin{enumerate}
+  \item \emph{Mark-free side}
+    (\lean{Sheehan.FourCut.fourCut\_markFreeSide\_second\_hamilton}). There
+    exists a Hamilton cycle $H\ne R$ containing every cut edge of~$R$ and every
+    internal edge of~$R$ on~$X^c$.
+  \item \emph{Universal $(1,1,1)$ three-mark switching}
+    (\lean{Sheehan.FourCut.fourCut\_one\_one\_cut\_second\_hamilton}, bundled
+    with~(1) in \lean{Sheehan.fourCut\_unconditional\_headline}). For every
+    $m_X\in R\cap E(X)$, $m_Y\in R\cap E(X^c)$, and $m_{\mathrm{cut}}\in
+    R\cap \partial_G(X)$, there exists a Hamilton cycle $H\ne R$ containing
+    $m_X$, $m_Y$, and $m_{\mathrm{cut}}$.
+  \item \emph{Aligned $(2,1)$ switching}
+    (\lean{Sheehan.FourCut.fourCut\_aligned\_two\_one\_second\_hamilton}). For
+    any $m_1,m_2\in R\cap E(X)$ and $m_Y\in R\cap E(X^c)$, if some cross
+    matching $T$ in $\{\text{\lean{Sheehan.FourCut.matchII}}, \text{\lean{Sheehan.FourCut.matchIII}}\}$ satisfies
+    \lean{Sheehan.FourCut.PStar}~$= \mathrm{false}$ on~$X$ and
+    \lean{Sheehan.FourCut.P1}~$= \mathrm{false}$ on~$X^c$ at~$T$, then there
+    exists a Hamilton cycle $H\ne R$ containing $m_1$, $m_2$, and $m_Y$.
+  \item \emph{Aligned repeated-port $(2,1)$ corollary}
+    (\lean{Sheehan.FourCut.fourCut\_repeated\_ports\_two\_one\_second\_hamilton}).
+    If both sides have a coincident port pair forcing a non-loop-free
+    completion ($\neg\text{\lean{Sheehan.Multigraph.IsLoopFree}}$) at the same
+    cross matching $T$ in $\{\text{\lean{Sheehan.FourCut.matchII}},
+    \text{\lean{Sheehan.FourCut.matchIII}}\}$, then there exists a Hamilton
+    cycle $H\ne R$ containing $m_1$, $m_2$, and $m_Y$.
+\end{enumerate}
+\end{theorem}
+
+\section{Eight-cut alternating-rectangle switching and the odd-shore family}\label{sec:rects}
+
+In \texttt{EightCutRectangles.lean}, a Hamilton cycle~$R$ of a finite simple
+graph~$G$ is parameterized by a cyclic vertex ordering $c:\mathrm{Fin}\,n\simeq V$
+(\lean{Sheehan.EightCutRectangles.isHamiltonCycleEdges\_of\_cycleOrder},
+\lean{Sheehan.EightCutRectangles.exists\_cycleOrder\_of\_isHamiltonCycleEdges}).
+An \emph{alternating rectangle} (\lean{Sheehan.EightCutRectangles.AltRect})
+consists of two vertex-disjoint red edges $e_i,e_j$ along~$c$ together with a
+blue matching of their four endpoints in $E(G)\setminus R$. Depending on the
+relative orientation along~$c$, a rectangle is either \emph{twisted} (merging
+the two deleted red arcs into a single cycle) or \emph{separating} (closing
+each arc individually). Replacing the red edges of~$r$ by its blue edges is
+denoted \lean{Sheehan.EightCutRectangles.switchRect}, and simultaneous
+switching of a disjoint pool~$Q$ by
+\lean{Sheehan.EightCutRectangles.multiSwitch}.
+
+\begin{theorem}[Alternating-rectangle switching and exact ear lemma]\label{thm:rects}
+Let $G$ be a finite simple graph with Hamilton cycle~$R$ given by cyclic
+ordering $c:\mathrm{Fin}\,n\simeq V$.
+\begin{enumerate}
+  \item \emph{Single switch} (\lean{Sheehan.EightCutRectangles.single\_switch\_iff}).
+    For every alternating rectangle~$r$, \lean{Sheehan.EightCutRectangles.switchRect}~$c\,r$
+    is a Hamilton cycle if and only if $r$ is twisted.
+  \item \emph{Signed cycles and opposite-sign pairs}
+    (\lean{Sheehan.EightCutRectangles.signed\_cycle\_second\_hamilton},
+    \lean{Sheehan.EightCutRectangles.opposite\_sign\_pair\_second\_hamilton}).
+    Relative to arbitrary reference orientations $\varepsilon:\iota\to\mathrm{Bool}$
+    on path segments, any closed walk of reference-signed rectangles
+    (\lean{Sheehan.EightCutRectangles.RefWalk}) of odd total sign---in
+    particular, any two oppositely signed rectangles between the same pair of
+    segments---contains a twisted rectangle yielding a second Hamilton cycle
+    preserving all edges of~$R$ outside that rectangle.
+  \item \emph{Double switch, order correlation, and complete six-pair criteria}.
+    Any two vertex-disjoint interlacing rectangles yield a second Hamilton
+    cycle via a single or double switch
+    (\lean{Sheehan.EightCutRectangles.double\_switch\_interlacing\_hamilton},
+    \lean{Sheehan.EightCutRectangles.double\_switch\_interlacing\_second\_hamilton}).
+    For two disjoint rectangles between the same two disjoint intervals,
+    let $\sigma$ be $+1$ for initial-to-initial and $-1$ for crossed
+    reference pairing on the first rectangle. If the order of the two
+    positions in the reference directions agrees exactly when $\sigma=-1$,
+    the rectangles force a second
+    Hamilton cycle
+    (\lean{Sheehan.EightCutRectangles.same\_pair\_order\_correlation\_second\_hamilton}).
+    If every pair among four disjoint cyclic blocks admits a rectangle,
+    there exists a second Hamilton cycle differing from~$R$ on at most two
+    rectangles
+    (\lean{Sheehan.EightCutRectangles.complete\_six\_pairs\_second\_hamilton}).
+  \item \emph{Exact disjoint-pool characterization (ear lemma)}
+    (\lean{Sheehan.EightCutRectangles.disjoint\_pool\_switch\_iff}, bundled
+    with~(1) in \lean{Sheehan.eightCut\_rectangles\_pool\_headline}).
+    For any pairwise vertex-disjoint pool~$P$ of alternating rectangles, there
+    exists a nonempty subset $Q\subseteq P$ whose simultaneous switch is a
+    Hamilton cycle if and only if $P$ contains a twisted rectangle or an
+    interlacing pair.
+  \item \emph{Explicit unbounded odd-length shore family}.
+    For every $k\in\N$, there is an explicit blue cycle on
+    \lean{Sheehan.EightCutRectangles.oddShoreOrder}~$k = 2k+15$ vertices
+    disjoint from four reference red paths
+    (\lean{Sheehan.EightCutRectangles.oddShore\_blue\_disjoint\_red}) and
+    containing two oppositely signed rectangles. Every simple graph realizing
+    this shore on a Hamilton cycle~$c$ admits a second Hamilton cycle
+    preserving every edge of~$R$ outside those four red shore edges
+    (\lean{Sheehan.EightCutRectangles.oddShore\_realization\_second\_hamilton}).
+\end{enumerate}
+\end{theorem}
+
+\section{Eight edges between two complementary cycles}\label{sec:eightparity}
+
+\begin{theorem}[Eight-cut theorem]\label{thm:eight}
+Let $R$ be a Hamilton cycle of a finite simple $4$-regular graph $G$.
+Suppose the remaining edges form two cycles on $X$ and $Y=X^c$ and
+$|\partial_G(X)|=8$. There is a Hamilton cycle $H\ne R$ with
+$|H\cap\partial_G(X)|\in\{2,4,8\}$.
+\end{theorem}
+
+We first develop the parity constraints and give two independent
+proofs for special cases. The general proof in
+Section~\ref{sec:exchange} uses the profile reduction below and a new
+comparison between completions. It requires no census of shores.
+
+On a shore $Z$, the
+\emph{singleton support graph} $S_Z$ has the eight cut labels as vertices.
+An edge $ab$ means that a spanning path with endpoints at $a,b$ leaves,
+among the internal edges, a spanning three-path cover with the other
+six labels. The complement $\overline S_Z$ is taken among the 28 distinct
+unordered pairs of labels. This definition includes the condition on the
+unused edges (\lean{Sheehan.EightCutParity.HasSingletonSupport}).
+
+\begin{theorem}[Eight-cut support]\label{thm:eight-support}
+In the setting of Theorem~\ref{thm:eight}, if at least one of
+$S_X,S_Y,\overline S_X,\overline S_Y$
+has no perfect matching, there is a Hamilton cycle $H\ne R$ with
+$|H\cap\partial_G(X)|\in\{2,4,8\}$.
+\end{theorem}
+
+\subsection{The two profiles}
+The red restrictions give two matchings on the cut labels whose union
+is an alternating eight-cycle. Relabel along this cycle to obtain
+$P=01|23|45|67$ and $Q=07|12|34|56$
+(\lean{Sheehan.EightCutParity.exists\_perm\_canonical\_fin8}).
+Let $K$ be the symmetric $105\times105$ binary matrix whose entries test
+whether two matchings have connected alternating union. For each shore
+$Z$, let $x_Z(M)$ count modulo two the edge partitions into a spanning
+four-path cover of matching $M$ and an internal Hamilton cycle. Put
+$A_Z=Kx_Z$.
+
+Assume no alternate cycle with two, four or eight crossings exists.
+Any compatible pair of such four-covers splices to an all-eight Hamilton
+cycle. By uniqueness this must recover the red restrictions, and the
+unused edges then determine the two internal cycles. Thus
+\[
+ x_X^{\mathsf T}K x_Y=1,\qquad A_Y(P)=A_X(Q)=1.
+\]
+If a proposed closure would create a loop, its two labels coincide and
+are paired in every realizable cover. This shared pair prevents
+connectivity, giving $A_Z(M)=0$. All split bits for this closure are set
+to zero. Parallel nonloop edges keep distinct labels.
+
+For any side multigraph with $8$ ports and any loop-free $8$-port completion
+$M$ in \lean{Sheehan.PerfMatch}~$8$, let $A(M)$ be the parity of Hamilton
+decompositions putting all four artificial edges in one cycle
+(\lean{Sheehan.EightCutParity.all4Decomps\_odd\_iff\_closureParity8}), let
+$s_i$ be the parity putting artificial edge~$e_i$ alone on one cycle, and let
+$y_{ij|kl}$ be the parity splitting the four artificial edges $2+2$.
+Applying Theorem~\ref{thm:thomason} to the complementary pair $k,l$
+and then to $i,j$ gives the identities
+\begin{equation}\label{eq:eight-split}
+  A(M)\oplus s_i\oplus s_j\oplus y_{ij|kl}=0,
+  \qquad
+  s_0\oplus s_1\oplus s_2\oplus s_3=0
+\end{equation}
+(\lean{Sheehan.EightCutParity.eightCut\_split\_parity\_pair},
+\lean{Sheehan.EightCutParity.eightCut\_split\_parity\_sum\_s}). Any odd
+singleton split supplies a literal spanning path support
+(\lean{Sheehan.EightCutParity.singletonSplit\_nonempty\_implies\_support}), and
+any odd $2+2$ split supplies spanning $2$-path covers on both $4$-label blocks
+(\lean{Sheehan.EightCutParity.twoTwoSplit\_nonempty\_implies\_twoCover}).
+Common singleton supports splice across $2$ cut edges
+(\lean{Sheehan.EightCutParity.eightCut\_twoCrossing\_splice}), and unequal
+$2$-cover matchings on a common $4$-label block splice across $4$ cut edges
+(\lean{Sheehan.EightCutParity.eightCut\_fourCrossing\_splice}). Moreover, when
+no $2$-crossing splice exists, the complement of one side's singleton support
+graph contains the opposite side's support graph
+(\lean{Sheehan.EightCutParity.eightCut\_complement\_implies\_other\_side}).
+
+Under the additional hypothesis of Theorem~\ref{thm:eight-support},
+we may exchange shores to ensure that $S_Y$ has no perfect matching. The reduction
+\lean{Sheehan.EightCutParity.eightCut\_to\_parity\_model} packages these
+constraints as \lean{Sheehan.EightCutParity.EightCutParityModel}.
+
+\subsection{A finite refutation in the kernel}
+The formal proof uses the following smaller certificate in place of the
+external LRAT computation described in \path{sheehan-eight-support.md}.
+
+\paragraph{Profiles up to permutation.}
+The table \lean{Sheehan.EightCutCert.equivMatch105} indexes the actual
+perfect matchings. Lean verifies that the connectivity entries agree
+with the graph definition, that eight binary coordinates reconstruct each
+profile, and that the two coordinate words determine the bilinear pairing
+(\lean{Sheehan.EightCutCert.profile\_eq\_rowBit},
+\lean{Sheehan.EightCutCert.pairing\_eq\_pair8}). The odd pairing excludes
+the zero first word. A checked permutation takes the first word to
+$1$, $18$ or $24$. A second permutation preserves this first profile
+and sends the second to one of the following values.
+\[
+\begin{array}{c|l}
+ r_X & r_Y\\ \hline
+ 1 &128,129,132,133\\
+ 18&8,24,140,141\\
+ 24&8,10,18,44,173
+\end{array}
+\]
+Lean checks the permutations and transports the necessary conditions
+with the labels. Only coverage is needed
+(\lean{Sheehan.EightCutCert.parityModel\_to\_canonical\_orbit}).
+
+\paragraph{Clauses on 448 variables.}
+For each label pair $e$ use the bit $u_e=[e\notin S_Y]$. A true bit
+permits singleton support on $X$, a false bit on $Y$. For this support argument,
+every perfect matching contains at least one true bit. For each shore $Z$, four-label
+block $B$, and pairing $t$ of $B$, set $p_{Z,B,t}$ to one if $Z$ has
+a spanning two-cover on $B$ whose pairing differs from $t$. This gives
+$28+2\cdot70\cdot3=448$ variables. When both shores have covers on a
+block, all their pairings must agree to avoid a four-crossing splice.
+In particular three avoidance bits with distinct indices $t$ cannot all
+hold if both shores occur among them.
+
+For $A_Z(M)=1$, equation~\eqref{eq:eight-split} says that equal singleton
+bits force the corresponding split. Among the three splits at least one
+is forced, since the four singleton bits have even sum. Both halves of
+a forced split require an avoiding cover. Conversely, if a half lacks
+such a cover then the two singleton bits on each half are unequal, so
+each half needs a permitted singleton. These implications justify the
+clauses used in the certificates
+(\lean{Sheehan.EightCutCert.origClause\_sound}). The formal argument
+only needs the implication from a model to these clauses.
+
+\paragraph{Reverse unit propagation.}
+For each proposed clause assume all its literals false. Each hint points
+to an earlier clause. If only one literal is still undecided and all the
+others are false, it must be true. A clause whose literals are all false
+gives a contradiction. Lean proves that this rule preserves satisfaction
+(\lean{Sheehan.EightCutCert.checkRange\_sound}). Kernel reduction checks
+the initial clause descriptions and the propagation steps, ending with
+the empty clause in each of the thirteen cases. The cases use 7,679
+initial clauses and 2,741 derived clauses in total.
+
+This proves \lean{Sheehan.EightCutParity.eightCutParityModel\_isEmpty}.
+Applying it to the graph reduction proves Theorem~\ref{thm:eight-support}
+(\lean{Sheehan.EightCutParity.eightCut\_support\_second\_hamilton},
+\lean{Sheehan.eightCut\_support\_headline}). No solver result is a hypothesis.
+
+\subsection{Short shores without a support assumption}
+\begin{theorem}\label{thm:short}
+In the same eight-cut setting, if one blue cycle has at most twelve vertices,
+a second Hamilton cycle uses two, four or eight cut edges, regardless of
+the two support graphs.
+\end{theorem}
+\begin{proof}
+Take $X$ to be the short shore and suppose there is no such second
+cycle. We use the parity and splicing constraints above without imposing
+a matching condition (\lean{Sheehan.EightCutShort.second\_of\_no\_shore}).
+The four red paths on $X$ have $n-4$ internal edges altogether, where
+$n=|X|$. In particular $n\ge 4$.
+
+\emph{The square and pentagon.}
+For $n\le 5$ we pair up these paths so that \emph{every} choice of
+one end from each path in a pair gives a blue edge. Two ends of a
+singleton stand for distinct labels at the same vertex.
+
+For $|X|=4$, take opposite edges of the blue square. For $|X|=5$, the
+unique red edge $ab$ is a chord of the blue pentagon by simplicity.
+Four blue edges meet $a$ or $b$. Write $cd$ for the remaining edge.
+The fifth vertex is a common blue neighbor of $a$ and $b$. Pair its
+singleton with the path $ab$, and pair the singletons at $c$ and $d$.
+
+For each pair of paths there are two bijections of their two sets of end
+labels. Choosing independently gives four completions. In each select
+one label pair over each pair of paths. Both selected pairs belong to
+$S_X$. Deleting the corresponding blue edge leaves a spanning path.
+The unused edge joins two red paths, leaving a three-cover with exactly
+the remaining labels. Moreover $X$ has a two-cover realizing the two
+selected pairs together. Join the red paths at the opposite ends in each
+pair, using the blue edges guaranteed above.
+
+Thus both corresponding singleton bits on $Y$ vanish if no two-crossing
+splice exists. If the completion is odd on $Y$, equation~\eqref{eq:eight-split}
+forces the split grouping the selected pairs together. This gives a
+two-cover on $Y$ different from the selected pairing and hence a
+four-crossing splice
+(\lean{Sheehan.EightCutShort.supported\_split\_forbidden}).
+But $A_Y(P)=1$ forces at least one of the four completions to be odd.
+Lean checks this implication for all 256 coordinate words and all three
+pairings of the four paths (\lean{Sheehan.EightCutShort.small}).
+
+\emph{A local certificate for $6\le n\le 12$.}
+Number the vertices of the blue cycle from $0$ to $n-1$ in cyclic order.
+Simplicity puts the red edges in a set $F$ of $n-4$ diagonals.
+Assign labels $0,\ldots,7$ to the ends of the four red paths in pairs
+according to $P$. The number of labels at $v$ is $2-\deg_F(v)$.
+Consequently any two such assignments are related by a permutation
+preserving $P$. Indeed, match the labels at each vertex bijectively.
+Connectivity along the same red paths forces mates to go to mates
+(\lean{Sheehan.EightCutCensus.align}). This also covers singleton paths.
+
+Index the matchings from zero by recursively pairing the least unused
+label with each other unused label in increasing order. For each of the
+following five sets of indices, at least one indexed completion $M$
+satisfies $A_Y(M)=1$.
+\[
+ \{0\},\quad \{15,30\},\quad \{16,17,31,32\},\quad
+ \{4,5,7,8\},\quad \{19,20,21,34,35,36\}.
+\]
+Indeed, index zero gives $P$, and for each displayed set the
+corresponding rows of $K$ sum to the row of $P$ over $\Ftwo$.
+Lean checks the required implication directly on all 256 coordinate
+words, testing each set whenever the entry at $P$ is one.
+Permuting the coordinates of $x_Y$ by the label bijection preserves
+connectivity and fixes $P$, so this test applies after our choice of
+labels (\lean{Sheehan.EightCutCensus.odd\_row}).
+
+The certificate chooses one set and forces $A_Y(M)=0$ for every member.
+To force $y_{ij|kl}=0$ on $Y$, exhibit a spanning two-cover on $X$
+realizing the artificial pairing on block $ij$ or block $kl$. A nonzero
+split on $Y$ gives a different pairing on that block and thus a
+four-crossing splice (\lean{Sheehan.EightCutCensus.split\_zero}).
+There are two ways to finish.
+\begin{itemize}
+\item Force $y_{ij|kl}=0$ and exhibit singleton supports on $X$ for
+$e_i,e_j$. Then $s_i=s_j=0$ on $Y$ and the pair identity gives $A_Y(M)=0$.
+\item Force all three splits to vanish. Sum the three pair identities
+with $i$ fixed. The four singleton bits sum to zero, leaving $A_Y(M)=0$
+(\lean{Sheehan.EightCutCensus.three\_splits}).
+\end{itemize}
+
+Usually a blue edge between different red paths certifies a singleton
+support by deletion. Four of the ten-vertex certificates instead give
+the spanning path and all three complementary paths explicitly
+(\lean{Sheehan.EightCutCensus.partition\_sound}). For example, take the
+red path $(4,1,6,3,0,5,8)$ and isolated vertices $2,7,9$, with port
+positions $(2,2,7,7,4,8,9,9)$ in label order. Completions $15$ and $30$
+pair the labels at $2$ with those at $7$ in the two possible ways,
+retaining $45$ and $67$. Either pair between $2$ and $7$ is supported by
+\[
+ (2,1,0,9,8,5,4,3,6,7),\qquad
+ \text{with complement }(2,3,0,5,6,1,4),\ (7,8),\ (9).
+\]
+The two paths $(4,5,0,1,2,3,6,7,8)$ and $(9)$ realize $45|67$.
+Thus the first rule excludes both completions.
+
+\emph{Branching proofs for $6\le n\le 10$.}
+Choose a cyclic numbering maximizing
+$\sum_{(i,j)\in F}2^{n^2-ni-j}$, writing $i<j$ for each diagonal
+(\lean{Sheehan.EightCutCensus.maximal\_frame}). Branch on taking or
+skipping each successive diagonal. If a rotation or reflection of the
+selected diagonals alone scores higher than the current score plus the
+weights of all remaining candidates, no extension is maximal. Once
+$n-4$ diagonals are selected the remaining allowance is zero. Other
+branches end when too few diagonals remain, a degree exceeds two, or a
+nonempty union of completed red components has all degrees two. The
+last case would have no path to a label.
+
+Every remaining leaf supplies the local certificate above. Lean checks
+the walks against the actual edges, the prescribed endpoints, the degree
+deficits and coverage of every vertex
+(\lean{Sheehan.EightCutCensus.verify\_sound}). The counts below describe
+the proof trees. Their coverage follows from checking both children at
+each branch (\lean{Sheehan.EightCutCensus.check\_sound},
+\lean{Sheehan.EightCutCensus.exhaustive}).
+\[
+\begin{array}{r|rrrrr}
+ n & 6 & 7 & 8 & 9 & 10 \\ \hline
+ \text{Path certificates} & 6 & 29 & 242 & 2{,}273 & 25{,}325 \\
+ \text{Improving symmetries} & 15 & 70 & 439 & 3{,}323 & 31{,}816 \\
+ \text{Too few candidates} & 3 & 13 & 100 & 942 & 11{,}310 \\
+ \text{Excess degrees} & 0 & 2 & 13 & 269 & 6{,}156 \\
+ \text{Closed components} & 0 & 1 & 16 & 187 & 2{,}759
+\end{array}
+\]
+
+\emph{Interval proofs for $n=11,12$.}
+Encode $F$ by its incidence word on the $D=n(n-3)/2$ diagonals,
+with the lexicographically first diagonal most significant. Choose a
+cyclic numbering maximizing this integer over all numberings in both
+orientations. Existence suffices, even if several numberings tie
+(\lean{Sheehan.EightCutCensus.Parallel.exclude}).
+
+For example, a prefix fixing the first three bits to $101$ describes
+the interval $[5\cdot 2^{D-3},6\cdot 2^{D-3})$. In general a row gives
+the least and greatest words $L,U$ sharing a prefix. Lean checks that
+they agree on this prefix and have tails of zeros and ones respectively.
+Thus a word in the interval selects a set between $L$ and $U$ under
+inclusion. Rows begin at zero, end at $2^D-1$, and each successive
+lower bound equals the previous upper bound plus one
+(\lean{Sheehan.EightCutCensus.Parallel.locate}). Adjacent batches
+join at their common half-open endpoint.
+
+A row fails to contain a maximal candidate if $U$ has fewer than $n-4$
+edges, $L$ has a vertex of degree above two, or some rotation or
+reflection of $L$ exceeds $U$ numerically. Once $L$ contains $n-4$
+edges, any candidate must equal $L$, so the comparison may use $L$
+as the upper bound. We can then test for a closed component or apply
+the local parity argument above
+(\lean{Sheehan.EightCutCensus.Parallel.row\_sound}).
+
+To check many rows together, store a bit for each row of a batch in
+one natural number for each diagonal. Bitwise operations implement
+the tests simultaneously, with a shift aligning consecutive rows.
+For a proposed cover, use further columns to mark its edges and label
+positions. Starting with equality or adjacency, update reachability by
+\[
+ W_{k+1}(x,y)=W_k(x,y)\lor(W_k(x,k)\land W_k(k,y)).
+\]
+Each true bit certifies a walk by induction. Lean checks that mates are
+connected, every vertex reaches a label, and the degree plus the number
+of labels at each vertex is two. It also checks that every proposed
+two-cover uses only available edges. These tests produce actual path
+covers (\lean{Sheehan.EightCutCensus.Parallel.cover\_sound}). The
+same two-cover can witness more than one zero split. Rows needing
+explicit singleton partitions or a larger collection of witnesses
+use the earlier walk verifier.
+
+The table records the reasons supplied for the intervals. More than one
+reason may apply to a row.
+\[
+\begin{array}{l|rr}
+ n & 11 & 12 \\ \hline
+ \text{Path certificates} & 311{,}279 & 4{,}182{,}205 \\
+ \text{Improving symmetries} & 220{,}378 & 2{,}719{,}433 \\
+ \text{Too few candidates} & 151{,}874 & 2{,}257{,}672 \\
+ \text{Excess degrees} & 283{,}049 & 5{,}343{,}627 \\
+ \text{Closed components} & 41{,}377 & 663{,}266 \\ \hline
+ \text{Intervals} & 1{,}007{,}957 & 15{,}166{,}203
+\end{array}
+\]
+Coverage follows from the interval checks for arbitrary input tables
+(\lean{Sheehan.EightCutCensus.Parallel.checked}). Lean checks the decoded tables directly. Coverage is independent
+of the reported orbit counts and the decoding algorithm.
+Combining \lean{Sheehan.EightCutCensus.order11} and
+\lean{Sheehan.EightCutCensus.order12} with the smaller cases proves
+\lean{Sheehan.EightCutCensus.no\_short\_shore}. Exchanging
+shores gives \lean{Sheehan.eightCut\_short\_shore\_headline}.
+\end{proof}
+
+\subsection{Exchanging the pairing on four labels}\label{sec:exchange}
+
+We now prove Theorem~\ref{thm:eight}. Suppose its conclusion fails. We
+retain the two actual shore graphs in the parity reduction
+(\lean{Sheehan.EightCutParity.eightCut\_to\_realized\_data}).
+This lets us compare the $2+2$ splits of \emph{different} completions of
+the same shore. We discard all the clauses asserting that each perfect
+matching has a true $u$-bit. Write $u_{X,e}=u_e$ and $u_{Y,e}=\neg u_e$
+for the two singleton permissions.
+
+Partition the labels into four-element blocks $B,D$. Write $I,J,L$
+for the three pairings of $B$, and fix a pairing $T$ of $D$. The two
+completions to be compared are $M=I\cup T$ and $N=L\cup T$.
+For example, take $I=02|13$, $J=01|23$, $L=03|12$ and $T=45|67$.
+Write $y_Z(M;B)$ for the split parity grouping the two artificial edges
+on $B$ together, separately from those on $D$.
+
+\begin{lemma}[Exchange]\label{lem:exchange}
+If $p_{Z,B,J}=0$, then $y_Z(M;B)=y_Z(N;B)$.
+\end{lemma}
+\begin{proof}
+Count subsets $U$ of the internal edges of $Z$ satisfying both conditions
+\begin{enumerate}
+\item $U$ is a spanning two-path cover on $B$ with pairing different
+from $I$.
+\item The internal edges outside $U$ form a spanning two-path cover on
+$D$ with pairing different from $T$.
+\end{enumerate}
+In a loop-free completion $M$, these subsets are in bijection with
+the decompositions counted by the split. Remove the artificial edges
+from each cycle and take $U$ from the cycle bearing the two edges on
+$B$. Conversely, on four labels two pairings have connected union
+exactly when they differ. Thus adding the prescribed two edges to each
+cover gives two Hamilton cycles. The choice of block distinguishes the
+cycles, so there is no factor of two.
+
+If a proposed edge is a loop, its two labels mark the same vertex. In
+a cover on that block the two labels must form a singleton path. The
+cover pairing would share one pair with the proposed pairing, hence
+both pairs. This contradicts the required difference. Thus the count
+is zero, in agreement with the parity convention.
+
+Now $p_{Z,B,J}=0$ says every cover on $B$ has pairing $J$, including
+the possibility that no cover exists. Replacing $I$ by $L$ leaves the
+set of qualifying $U$ unchanged. The two counts agree even before
+taking parity (\lean{Sheehan.EightCutCert.Cell.exchange}).
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:eight}]
+Whenever $A_Z(M)\ne A_Z(N)$, impose the clause
+\begin{equation}\label{eq:exchange-clause}
+ p_{Z,B,J}\ \lor\ \bigvee_{e\in I\cup L} u_{Z,e}.
+\end{equation}
+Indeed, if all four permissions vanish, the two singleton bits on $B$
+vanish in each of the respective completions. Equation~\eqref{eq:eight-split}
+then identifies each all-four parity with its split parity. If the
+first literal also vanishes, Lemma~\ref{lem:exchange} makes the two
+all-four parities equal, a contradiction
+(\lean{Sheehan.EightCutCert.exchange\_of\_splits}).
+In the example the permissions concern $02,13,03,12$. No permission on
+$D$ enters the clause.
+
+This rule is invariant under simultaneous relabelling. We can therefore
+use the same thirteen pairs of profile words and the same 448 variables
+(\lean{Sheehan.EightCutCert.data\_to\_canonical\_orbit}).
+For each use of~\eqref{eq:exchange-clause}, Lean checks the blocks and
+pairings in the two completions and the inequality of their profile
+bits. The checker rejects the missing-matching clause type
+(\lean{Sheehan.EightCutCert.Lines.clause\_sound}).
+The thirteen refutations use 9,415 initial clauses in total, including
+733 exchanges. The remaining clauses follow from the single-completion
+split laws and the prohibition of a four-crossing splice. In 3,544
+reverse unit propagation steps the proofs derive the empty clause in
+every case (\lean{Sheehan.EightCutCert.Lines.refute}).
+The actual shores satisfy all necessary conditions by
+\lean{Sheehan.EightCutCert.Lines.admissible}, giving the contradiction
+(\lean{Sheehan.eightCut\_twoCycle\_second\_hamilton},
+\lean{Sheehan.eightCut\_twoCycle\_headline}).
+\end{proof}
+
+\subsection{Cuts of size at most eight}\label{sec:smallboundary}
+
+\begin{lemma}[Local rerouting]\label{lem:reroute}
+Let $R$ be a Hamilton cycle in a finite simple graph. Suppose a cycle
+edge-disjoint from $R$ has vertex set $X$ properly contained in the
+vertex set of the graph. If $|R\cap\partial_G(X)|\le 4$, there is
+another Hamilton cycle agreeing with $R$ on every edge outside the
+subgraph induced by $X$.
+\end{lemma}
+\begin{proof}
+Write $|R\cap\partial_G(X)|=2r$. The cut is nontrivial and $R$ is
+connected and two-regular, so $r=1$ or $2$
+(\lean{Sheehan.FourCut.hamilton\_cut\_size}). Let $P,Q$ pair the labels
+of these crossings along $R$ inside and outside $X$, respectively.
+Close the $r$ red paths inside $X$ by the $r$ artificial edges of $Q$.
+There is no loop. For $r=1$ the ends of a spanning path on at least
+three vertices differ. For $r=2$ coincident labels paired by $Q$ would
+also be paired by $P$, contradicting connectedness of their union.
+
+Use just this closed red cycle and the given disjoint cycle on $X$.
+Their union is a loopless quartic multigraph. Mark the artificial
+edges and, for $r=1$, one further edge of the closed red cycle.
+Theorem~\ref{thm:thomason} gives another Hamilton decomposition keeping
+the two marked edges together. The cycle carrying the marks has
+changed, since it determines its complement. Removing the artificial
+edges therefore gives a different internal cover still compatible
+with $Q$ (\lean{Sheehan.SmallBoundary.reroute}). Restore the original
+crossing edges and the outside paths to obtain the desired cycle
+(\lean{Sheehan.hamilton\_reroute\_small\_boundary}).
+\end{proof}
+
+\begin{corollary}\label{cor:ten}
+If a finite simple quartic graph has a unique Hamilton cycle and its
+remaining edges form two cycles, at least ten edges join those cycles.
+\end{corollary}
+\begin{proof}
+Every edge between the cycles is red, and their number is positive
+and even. Lemma~\ref{lem:reroute} excludes two and four.
+Theorems~\ref{thm:sixcut} and~\ref{thm:eight} exclude six and eight
+(\lean{Sheehan.twoCycle\_small\_cut\_headline},
+\lean{Sheehan.twoCycle\_cut\_at\_least\_ten}).
+\end{proof}
+
+\section{Exponential weak-domination obstructions and preserved finite certificates}\label{sec:weakdom}
+
+A vertex subset $S\subseteq V(G)$ is a \emph{weakly blue-dominating
+red-independent set} relative to a Hamilton cycle~$R$
+(\lean{Sheehan.WeakDomination.IsWeakBlueDomSet}) if $S$ is nonempty,
+independent in~$R$, and every vertex outside~$S$ with an $R$-neighbor in~$S$
+has a blue neighbor ($E(G)\setminus R$) in~$S$. Thomassen's criterion produces
+a second Hamilton cycle whenever such a set exists.
+
+In \texttt{WeakDomination.lean}, we first prove the abstract port-packing
+obstruction theorem (\lean{Sheehan.WeakDomination.port\_packing\_no\_weak\_dom}).
+If four-port blocks are joined by red matching seams along a simple skeleton
+graph with all blue edges internal to blocks, and a distance-$3$ packing of
+modified blocks requires $\ge 1$ selected port in every nonempty local weak
+state while every ordinary block requires $\ge 3$ selected ports, then no
+nonempty global weak state exists.
+
+For a simple quartic skeleton on $m$ vertices, such a packing has at
+most $\lfloor m/5\rfloor$ members, and there is one with at least
+$\lceil m/17\rceil$ members
+(\lean{Sheehan.WeakDomination.packing\_upper},
+\lean{Sheehan.WeakDomination.packing\_lower}). Indeed, the closed
+neighborhoods of the selected vertices are disjoint sets of size five.
+For the lower bound take a packing of maximum cardinality. Its radius-two
+balls cover the graph by maximality. Each contains at most
+$1+4+4\cdot 3=17$ vertices. The graph construction below uses a particular
+skeleton attaining the upper bound.
+
+Next, we formalize the fixed $8$-vertex four-port block and its 7~distinct
+spanning two-path covers
+(\lean{Sheehan.WeakDomination.variantRedBool\_injective}), verifying by pure
+Lean kernel computation across all $2^8=256$ local states per variant that the
+ordinary cover requires $\ge 3$ selected ports
+(\lean{Sheehan.WeakDomination.ordinary\_bool8\_three\_ports}) and all 7~covers
+require $\ge 1$ selected port
+(\lean{Sheehan.WeakDomination.modified\_bool8\_one\_port}). Lifting these
+blocks along the squared cycle $C_{5k}^2$ for any $k\ge 1$ yields the explicit
+simple $4$-regular graph \lean{Sheehan.WeakDomination.weakObsGraph} on
+$\mathrm{Fin}\,(5k)\times\mathrm{Fin}\,8$ ($40k$ vertices,
+\lean{Sheehan.WeakDomination.weakObsGraph\_isFourRegular}). Independently
+selecting one of the 7~variants at each of the $k$ distance-$3$ packed blocks
+$0,5,\dots,5(k-1)$ produces $7^k$ distinct Hamilton cycles
+(\lean{Sheehan.WeakDomination.obsCycleEdges\_isHamilton},
+\lean{Sheehan.WeakDomination.obsCycleEdges\_injective}), none of which admits
+a weak blue-dominating set
+(\lean{Sheehan.WeakDomination.obsCycleEdges\_no\_weak\_dom}).
+
+\begin{theorem}[Exponential weak-domination obstructions]\label{thm:weakdom}
+For every $k\ge 1$, a simple $4$-regular, $4$-vertex-connected graph on
+$40k$ vertices has a family of $7^k$ distinct Hamilton cycles, each of
+which admits no nonempty red-independent weakly blue-dominating set
+(\lean{Sheehan.WeakDomination.connected\_exp\_weak\_dom\_obstructions}).
+\end{theorem}
+
+\begin{proof}
+It remains to check connectivity of the graph just constructed. In the
+eight-vertex block with port set $T$, every nonempty vertex subset $U$
+satisfies
+\[
+  |T\setminus U|\le |N(U)\setminus U|.
+\]
+Lean checks the 255 nonempty subsets using the actual internal edges
+(\lean{Sheehan.WeakDomination.block\_port\_boundary}).
+
+Delete at most three vertices and fix a surviving component. In each
+block it meets, mark every port outside this component. The inequality
+bounds the number of marks by the local deletions, since any internal
+neighbor outside the component was deleted. In a block it misses, mark
+only the deleted ports. Every seam between a met block and a missed
+block has a marked endpoint. As the seams form a matching, at most
+three such seams exist.
+
+In the squared cycle every proper nonempty cut has at least four edges.
+The step-one cycle crosses at least twice. The step-two permutation
+also crosses an even number of times. If it never crosses, the shore
+indicator is periodic with period two, hence alternates on the step-one
+cycle and gives at least five crossings. Thus the component meets every
+block. At least one block is intact, and the inequality forces every
+component to contain all of its ports. There can be only one component
+(\lean{Sheehan.WeakDomination.weakObsGraph\_fourVertexConnected}).
+\end{proof}
+
+\section{Formal scope and reproduction}\label{sec:verify}
+
+The Lean sources use Lean~4.35.0 and the Mathlib revision beginning
+\texttt{56a005855}. The family import is \path{MathProofs.Sheehan}.
+The original modules use the separate, case-sensitive prefix
+\path{Mathproofs.Combinatorics}. The first checks all 512 masks of a
+nine-vertex local guard problem
+(\lean{SheehanOddGuardModule.no\_nonempty\_local\_guard}).
+For a 22-vertex fixture the second checks that each of two matching
+enumerations produces 22 entries, with one passing the connected-union
+test, and verifies an alternate cyclic ordering
+(\lean{SheehanBothFixedMatchings.fixed\_matchings\_certificate},
+\lean{SheehanBothFixedMatchings.alternate\_certificate}).
+
+For this last fixture we also verify that the given neighbor lists
+define a simple $4$-regular graph and that deleting at most three vertices
+leaves it connected. For each of four distinct roots and every other
+target the certificate supplies four walks whose interiors are pairwise
+disjoint. After the deletions at least one root survives. If a surviving
+target were inaccessible from it, four different interior vertices
+would have been deleted, one per walk
+(\lean{Sheehan.FourVertexConnected.of\_routes},
+\lean{SheehanBothFixedMatchings.fixture\_fourRegular},
+\lean{SheehanBothFixedMatchings.fixture\_fourVertexConnected}).
+The matching enumeration alone does not prove that it accounts for
+every Hamilton cycle retaining a prescribed rim matching.
+
+The accompanying \path{lean/SheehanAudit.lean} reports the axioms of
+the main theorems and checks all declarations in the scoped modules,
+including private ones. The allowed axioms are \lean{propext},
+\lean{Classical.choice} and \lean{Quot.sound}. See \path{VERIFY-149.md}
+for the build, replay and audit results, and
+\path{lean/docs/sheehan-hamilton-switching-cuts.md} for the proof map.
+
+Theorem~\ref{thm:eight} removes the order bound from the crossing
+conclusion of Theorem~\ref{thm:short}. For more than two blue cycles,
+Lemma~\ref{lem:reroute} still requires at least six red edges leaving
+each blue cycle in a counterexample. The arguments leave open the
+general case of larger cuts and Sheehan's conjecture.
+
+\begin{thebibliography}{9}
+\small
+\bibitem{Ber86}
+K.~A. Berman,
+\emph{Hamiltonian decompositions of $4$-regular graphs},
+J.~Graph Theory \textbf{10} (1986), 547--553.
+
+\bibitem{CE99}
+K.~Cameron and J.~Edmonds,
+\emph{Some graphic uses of an even number of odd nodes},
+Ann.\ Inst.\ Fourier (Grenoble) \textbf{49} (1999), 815--827.
+
+\bibitem{She75}
+J.~Sheehan,
+\emph{The multiplicity of Hamiltonian circuits in a graph},
+in \emph{Recent Advances in Graph Theory} (Proc.\ Second Czechoslovak Sympos.,
+Prague, 1974), Academia, Prague, 1975, pp.~477--480.
+
+\bibitem{Tho78}
+A.~G. Thomason,
+\emph{Hamiltonian cycles and uniquely edge colourable graphs},
+Ann.\ Discrete Math.\ \textbf{3} (1978), 259--268.
+
+\end{thebibliography}
+
+\end{document}

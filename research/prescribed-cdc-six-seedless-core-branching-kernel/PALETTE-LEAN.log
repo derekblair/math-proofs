@@ -1,0 +1,2 @@
+'PalettePath.tau_difference' does not depend on any axioms
+'PalettePath.all_gaps_accept' depends on axioms: [propext, Quot.sound]

@@ -1,0 +1,361 @@
+\documentclass[10pt,letterpaper]{article}
+\usepackage[left=1in,right=1in,top=0.91in,bottom=0.93in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\IfFileExists{lmodern.sty}{\usepackage[T1]{fontenc}\usepackage{lmodern}}{}
+\usepackage[hyphens]{url}
+\IfFileExists{etoolbox.sty}{%
+  \usepackage[hidelinks]{hyperref}
+  \hypersetup{pdftitle={Exact dealer entropy for pooled threshold exposure}}
+}{\pdfinfo{/Title (Exact dealer entropy for pooled threshold exposure)}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\decl}[1]{{\upshape\footnotesize\ttfamily\detokenize{#1}}}
+\newcommand{\FF}{\mathbb F}
+\newcommand{\EE}{\mathbb E}
+\newcommand{\pr}{\mathop{\rm Pr}}
+\newcommand{\bits}{\mathrm{H}}
+\newcommand{\size}[1]{\lvert #1\rvert}
+\newcommand{\kk}{k_{\max}}
+\setlength{\emergencystretch}{3em}
+\raggedbottom
+\title{Exact dealer entropy for pooled threshold exposure}
+\author{}
+\date{15 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+How much randomness does a dealer need when several threshold systems
+share a budget for joint observations? We prove the optimum for disjoint
+contexts over a sufficiently large finite field. The converse bounds each
+individual seed probability, even for nonlinear dealers. One polynomial
+supplies the randomness for every context through scaled Hasse derivatives.
+The optimal cost is unchanged if observations can also reconstruct
+authorized secrets while preserving privacy of all others. We give the
+exact probability of a classical adaptive history. Lean~4 verifies both
+bounds and the finite-field example.
+\end{abstract}
+
+\section{The two privacy requirements}
+Let $J$ be a finite set of contexts. Context $j$ has $n_j$ distinct cells,
+a secret $s_j\in\FF$ and a threshold $k_j+1$, with $1\le k_j<n_j$.
+Cells are labelled by both context and position. Write $q=\size{\FF}$.
+The dealer is any deterministic function of the entire secret vector $s$
+and an independent finite random seed $R$ with fixed law $\mu$.
+Any $k_j+1$ cells of context $j$ must recover $s_j$ without error.
+The converse allows any share alphabet.
+
+A roster $A$ lists a set $A_j$ of cells per context. Put $a_j=\size{A_j}$.
+Call it capped if $a_j\le k_j$ for every $j$. For a budget $B\ge0$,
+a capped roster is protected if it lies in one context or
+$\sum_j a_j\le B$. Ordinary privacy requires equality of its view laws
+for every two secret vectors. Define
+\[
+ K=\sum_j k_j,\qquad \kk=\max_j k_j,\qquad
+ b=\min\{K,\max\{B,\kk\}\},\qquad
+ w(A)=\sum_j\min\{a_j,k_j\}.
+\]
+The empty maximum is zero. Mixed privacy applies to every roster with
+$w(A)\le b$. Its view laws must agree whenever the two secret vectors
+agree on all qualified contexts, those with $a_j>k_j$.
+Every ordinarily protected roster has charge at most $b$ and no
+qualified context.
+
+\begin{theorem}\label{thm:main}
+Under the field conditions of Section~\ref{sec:field}, the minimum
+Shannon entropy of $R$ under either requirement is $b\log_2 q$ bits.
+One field word per cell suffices. The lower bound holds over every
+finite field.
+\end{theorem}
+The formal statement is \decl{headline} in the \texttt{PooledExposure}
+namespace. All Lean names below use this namespace.
+
+\clearpage
+\section{An atom bound for arbitrary dealers}
+Fix a target table $y$ of share values and a secret vector $s$.
+Write $p_s(A)$ for the probability that the dealer's table agrees
+with $y$ on $A$. We use the independent-sequence method for
+multiple secrets~\cite{BM}, with a direct bound on probabilities.
+In particular, no uniformity assumption on the private coins enters
+the argument.
+
+\begin{lemma}\label{lem:cell}
+Suppose the next cell $i$ of context $j$ is outside a protected roster
+$T$ containing exactly $k_j$ cells there. Let $U\subseteq T$ with
+$U\cup\{i\}$ protected. Then
+\[
+             q\,p_s(U\cup\{i\})\le p_s(U).
+\]
+\end{lemma}
+\begin{proof}
+For each $a\in\FF$, replace just $s_j$ by $a$, obtaining $s^{(a)}$.
+Consider the set $E_a$ of views on $T$ that agree with $y$ on $U$
+and can occur for $s^{(a)}$ together with the answer $y_i$ at $i$.
+The sets $E_a$ are disjoint. A common view would give identical
+shares on $k_j+1$ cells of context $j$ for two different values of
+that secret, violating recovery.
+
+By privacy on $U\cup\{i\}$ the probability of seeing its prescribed
+values under $s^{(a)}$ is $p_s(U\cup\{i\})$. This event forces $E_a$.
+By privacy on $T$ the probability of $E_a$ is unchanged on returning
+to $s$. Summing the $q$ inequalities proves the claim. Here $T$ is an
+auxiliary view. Its union with $\{i\}$ can qualify the context.
+\end{proof}
+
+\paragraph{Building the sequence.}
+If $B<\kk$, take $\kk$ cells of a largest-cap context in any order.
+Before exposing $i$, extend the preceding prefix inside that context
+to $k_j$ cells avoiding $i$. There are at least $k_j$ other cells.
+
+If $B\ge\kk$, select $b$ cells by filling groups to capacity with at
+most one partial group. Read that partial group first, then each full
+group in turn. To apply Lemma~\ref{lem:cell}, keep the whole prefix
+and fill the current group to $k_j$ without using $i$. In the partial
+group this uses $k_j\le B$ cells. In a full group, the earlier groups
+together with all $k_j$ cells fit in the chosen total $b\le B$.
+Every auxiliary roster and every enlarged prefix is therefore
+protected. The Lean induction in \decl{pooled} strips off the last
+full group and recurses on the remaining total.
+
+\paragraph{From an atom to entropy.}
+Take $y$ to be the entire output at any fixed seed $r$.
+The final event contains that seed. Iterating the lemma from the empty
+roster gives $\mu(r)\le q^{-b}$ (\decl{atom_bound}). Thus
+\[
+ \bits(R)=\sum_{\mu(r)>0}\mu(r)\log_2(1/\mu(r))\ \ge\ b\log_2 q .
+\]
+This proves \decl{lower} for the ordinary model and hence also for
+the mixed model.
+
+\clearpage
+\section{A dealer from scaled Hasse derivatives}\label{sec:field}
+Let $\EE$ be a finite subfield of $\FF$. The required sizes are
+\begin{equation}\label{eq:size}
+ \size{\EE}\ge\size{J},\qquad
+ n_j\le\size{\EE}-1\quad(j\in J),\qquad
+ [\FF:\EE]>D,
+\end{equation}
+where
+\[
+ D=\max_{\substack{0\le e_j\le k_j\\ \sum_j e_j=b}}
+              \ \sum_j e_j(k_j-e_j).
+\]
+All counts and the budget are integers. A profile in this maximum
+exists since $b\le K$. Lean uses the equivalent inequality for every
+such profile in \decl{Large}.
+
+Choose distinct $\beta_j\in\EE$ and, for each $j$, pairwise distinct
+nonzero $\alpha_{j,i}\in\EE$. Evaluation points may repeat between
+contexts. Choose a nonzero $\epsilon\in\FF$ whose minimal polynomial
+over $\EE$ has degree greater than $D$. A primitive element of the
+extension works. If a chosen generator is zero, the degree is one and
+we use $1$ instead. This supplies the entire parameter record
+(\decl{parameters}).
+
+\paragraph{The seed and the shares.}
+Draw $b$ independent uniform field elements $v_0,\ldots,v_{b-1}$.
+Define
+\[
+ f(X)=\sum_{\ell=0}^{b-1}v_\ell X^\ell,\qquad
+ f^{[a]}(\beta)=[Y^a]\,f(\beta+Y).
+\]
+The second expression is the Hasse derivative of order $a$ at
+$\beta$. This coefficient definition works in every characteristic.
+The dealer sends one field word to each cell, given by
+\begin{equation}\label{eq:share}
+ X_{j,i}=P_j(\alpha_{j,i}),\qquad
+ P_j(Z)=s_j+\sum_{a=0}^{k_j-1}
+         \epsilon^a Z^{a+1} f^{[a]}(\beta_j).
+\end{equation}
+In Lean, \decl{Parameters.formula} unfolds the evaluations in
+\decl{Parameters.deal}. Public points and the scale are fixed
+independently of the secrets and the seed.
+
+\paragraph{Two interpolation facts.}
+The polynomial $P_j$ has degree at most $k_j$ and constant $s_j$.
+Any $k_j+1$ evaluations determine it, hence recover that secret.
+If the constant is fixed, $k_j$ evaluations already suffice because
+zero is an additional distinct point. Both assertions follow by
+counting roots of the difference of two candidate polynomials
+(\decl{Parameters.recovers} and \decl{Parameters.determined}).
+
+\paragraph{The rank target.}
+For every capped roster $T$ of size $b$, we will show that the map
+from $v$ to the $b$ shares on $T$ is bijective for each fixed $s$.
+The secret contributes a fixed translation to these outputs.
+The essential step is invertibility of the linear mask map.
+
+\clearpage
+\section{The determinant interval}
+Fix such a roster $T$, with $e_j$ selected cells of context $j$.
+Write $H_{j,a}$ for the row vector over $\EE$ taking the coefficients
+of $f$ to $f^{[a]}(\beta_j)$. Its entry at $\ell$ is the coefficient of
+$Y^a$ in $(\beta_j+Y)^\ell$. Over an indeterminate $t$, the matrix
+$M(t)$ has one row for each selected cell,
+\[
+ M_{j,i}(t)=\sum_{a=0}^{k_j-1}
+          t^a\alpha_{j,i}^{a+1} H_{j,a}.
+\]
+Its evaluation in $\FF$ at $t=\epsilon$ gives the linear part of
+\eqref{eq:share} (\decl{action}).
+
+\begin{lemma}\label{lem:det}
+For $w_0=\sum_j\binom{e_j}{2}$ there is $Q\in\EE[t]$ with
+\[
+ \det M(t)=t^{w_0} Q(t),\qquad
+ \deg Q\le \sum_j e_j(k_j-e_j),\qquad Q(0)\ne 0.
+\]
+\end{lemma}
+\begin{proof}
+Expand in the rows, choosing one order $a$ in each. If any two
+chosen orders within a context coincide, the corresponding determinant
+has repeated jet rows after extracting scalars, so its contribution
+vanishes. For distinct orders within group $j$ their sum is at least
+$\binom{e_j}{2}$, with equality precisely when the set of orders is
+$\{0,\ldots,e_j-1\}$. Reflecting orders by $a\mapsto k_j-1-a$ bounds
+the sum above by $\binom{e_j}{2}+e_j(k_j-e_j)$. This proves the
+interval for every contributing term (\decl{weight_range}).
+Subtracting $w_0$ from its exponent yields $Q$. The formal expansion
+\decl{Rows.factor} is stated after evaluation by a field embedding.
+
+For the constant coefficient, retain just the terms with the initial
+orders in every block. Summing over all assignments of those orders
+is exactly the determinant of the matrix with $a<e_j$ in each row
+and $t=1$ (\decl{Rows.constant}). This identity accounts for possible
+cancellation among assignments.
+
+Suppose $v$ lies in the kernel of that truncated matrix. In each block
+the square matrix of powers $1,\ldots,e_j$ is Vandermonde with each
+row multiplied by its nonzero evaluation point. Thus all first $e_j$
+jets of $f$ at $\beta_j$ vanish. Equivalently
+$(X-\beta_j)^{e_j}\mid f$ by translation. The factors over distinct
+contexts are pairwise coprime. Their product has degree $b$ and divides
+$f$, forcing $f=0$ and $v=0$ (\decl{hermite}). This proves
+\decl{truncated_det} and hence $Q(0)\ne0$.
+\end{proof}
+
+The degree of $Q$ is at most $D$, so its vanishing at $\epsilon$ would
+contradict the degree of the minimal polynomial. As $\epsilon\ne0$,
+Lemma~\ref{lem:det} gives \decl{full_rank}. This proves the claimed
+bijection (\decl{Parameters.square}).
+
+\paragraph{Exceptional scales.}
+For fixed points and $M$ capped rosters of size $b$, the union of the
+root sets of their reduced polynomials has at most $MD$ elements
+(\decl{bad_scales}). Thus even without the degree assumption a
+uniformly chosen nonzero scale fails some determinant test with
+probability at most $MD/(q-1)$. This bound concerns parameter selection.
+For the deterministic theorem every allowed roster passes.
+
+\clearpage
+\section{Uniform views and adaptive histories}
+A capped roster $U$ of size at most $b$ extends to a capped roster
+$T$ of size $b$. While the total is short of $b$, some cap has slack
+and there is an unused cell there. By the square bijection, a uniform
+seed gives a uniform vector on $T$. Restriction to $U$ gives a
+uniform vector there as well (\decl{Parameters.uniform_capped}).
+
+\paragraph{Coupling qualified views.}
+Let $w(A)\le b$. Retain $\min(a_j,k_j)$ cells in each context to form
+$U\subseteq A$, and extend $U$ to $T$ as above. Take secret vectors
+$s,s'$ agreeing on the qualified contexts. Run the square bijection
+for $s$ forward and the one for $s'$ backward on the same $T$-values.
+This permutes the seeds, preserving their uniform law. The two output
+tables agree on $U$. In each qualified context their constants agree
+as well, so the second interpolation fact in Section~\ref{sec:field} forces agreement
+on all the omitted cells. This proves \decl{Parameters.mixed} for
+every test of the observed coordinates. Ordinary privacy follows.
+The uniform seed has entropy $b\log_2 q$ by \decl{uniform_bits},
+completing Theorem~\ref{thm:main}.
+
+\paragraph{An exact history law.}
+Fix a proposed table $y$ of replies. Call it consistent on $A$ for
+$s$ if, in each qualified context, all its observed values lie on
+some polynomial of degree at most $k_j$ with constant $s_j$ at the
+specified points. There is no test on the other contexts.
+For every allowed $A$,
+\begin{equation}\label{eq:law}
+ \pr[X|_A=y|_A]=
+ \begin{cases}
+ q^{-w(A)}&\text{if consistent},\\
+ 0&\text{otherwise}.
+ \end{cases}
+\end{equation}
+Indeed, agreement on $A$ implies consistency. Conversely consistency
+and agreement on $U$ imply agreement on $A$ by interpolation.
+The probability of agreement on $U$ gives~\eqref{eq:law}
+(\decl{Parameters.transcript_mass}).
+
+To allow adaptive choices, consider a finite decision tree. A node
+stops, records a public denial, or reads one cell and branches on
+its value. Fix any reference path by running the tree on $y$.
+A second run follows precisely that history if and only if it agrees
+with $y$ on the distinct cells read along the path. This follows by
+induction on the tree (\decl{Tree.path}), so~\eqref{eq:law} also gives
+the exact probability of the reference history (\decl{Tree.exact_history}).
+
+Consequently an online simulator can answer the first $k_j$ distinct
+requests in a context by fresh uniform words. At authorized qualification
+it uses that context's secret and interpolation for all later values.
+Repeated queries return the same word and denials add no charge.
+Multiplying these one-step probabilities along the path gives exactly
+the dealer law (\decl{Tree.simulation}), including on impossible paths.
+A public filter must independently authorize qualification and enforce
+the charge limit along each path.
+
+\clearpage
+\section{Eight contexts over a 128-bit field}
+Take eight contexts with fifteen cells each, threshold five, and
+$B=8$. We have $\kk=4$, $K=32$ and $b=8$.
+In the determinant bound every profile satisfies
+\[
+   \sum_j e_j(4-e_j)\le \sum_j (2e_j+1)=24,
+\]
+since $(e_j-1)^2\ge0$. Equality occurs at $e_j=1$ for every $j$
+(\decl{Example.max_width}).
+
+Use $\EE=\mathrm{GF}(2^4)$ inside $\FF=\mathrm{GF}(2^{128})$.
+The divisibility $4\mid128$ supplies an embedding over the binary
+prime field. Cardinalities give $[\FF:\EE]=32>24$.
+The smaller field supplies the eight context points and fifteen
+nonzero points per context. The proof constructs the embedding and
+checks the numerical hypotheses (\decl{Example.embedding} and
+\decl{Example.large}). Theorem~\ref{thm:main} therefore applies with
+no remaining parameter-existence assumption.
+
+\begin{center}
+\begin{tabular}{lrrr}
+\hline
+Dealer & Uniform words & Entropy (bits) & Share words\\
+\hline
+Independent local polynomials & 32 & 4,096 & 120\\
+Pooled construction & 8 & 1,024 & 120\\
+\hline
+\end{tabular}
+\end{center}
+
+The optimal dealer entropy is 128 bytes (\decl{Example.optimum}).
+One qualified group costs four units of charge, leaving four more
+units available. Two qualified groups use the entire budget. If privacy
+is required for every union of locally capped sets, one must instead
+use $B\ge K$. The theorem then gives $b=K$.
+
+\section{Formal scope}
+The verified quantities concern fixed public parameters, finite dealer
+randomness used once, disjoint context cells, and classical observations.
+The history result conditions on the choices of a deterministic tree.
+Randomization independent of the dealer can be averaged over such
+trees. The Lean statements do not model quantum states, coherent
+queries, transport, or enforcement by a distributed service. Entropy
+is counted mathematically, independently of implementation costs.
+
+The Lean~4 sources are collected in \texttt{MathProofs.PooledExposure}.
+The accompanying \path{VERIFY-174.md} records the toolchain,
+axiom audit and reproduction commands. A separate proof map is in
+\path{lean/docs/pooled-threshold-exposure.md}.
+
+\begin{thebibliography}{1}
+\bibitem{BM} C.~Blundo and B.~Masucci.
+\emph{Randomness in Multi-Secret Sharing Schemes}.
+Journal of Universal Computer Science \textbf{5}(7), 367--389 (1999), Sections 4--6.
+\end{thebibliography}
+\end{document}

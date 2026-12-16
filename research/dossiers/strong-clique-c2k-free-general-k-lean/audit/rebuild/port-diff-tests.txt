@@ -1,0 +1,24 @@
+PASS (rejected): undocumented byte change in CCKP43M/BipartitePath.lean
+PASS (rejected): undocumented byte change in CCKP43M/Claim44.lean
+PASS (rejected): undocumented byte change in CCKP43M/Claim45.lean
+PASS (rejected): undocumented byte change in CCKP43M/Claim46_Sub1.lean
+PASS (rejected): undocumented byte change in CCKP43M/Claim46_Sub2.lean
+PASS (rejected): undocumented byte change in CCKP43M/Claims44_Helpers.lean
+PASS (rejected): undocumented byte change in CCKP43M/Defs_A.lean
+PASS (rejected): undocumented byte change in CCKP43M/Defs_B.lean
+PASS (rejected): undocumented byte change in CCKP43M/Main.lean
+PASS (rejected): undocumented byte change in CCKP43M/PathLemma_A.lean
+PASS (rejected): undocumented byte change in CCKP43M/PathLemma_B.lean
+PASS (rejected): undocumented byte change in CCKP43M/Special_A.lean
+PASS (rejected): undocumented byte change in CCKP43M/Special_B.lean
+PASS (rejected): undocumented byte change in Defs.lean
+PASS (rejected): undocumented byte change in Sanity_HairyK.lean
+PASS (rejected): undocumented byte change in TutteBerge.lean
+PASS (rejected): undocumented byte change in TutteBergeEasy.lean
+PASS (rejected): removed final newline in covered file
+PASS (rejected): changed pinned origin
+PASS (rejected): missing origin
+PASS (rejected): changed recorded diff
+PASS (rejected): unexpected KGen module
+PASS (rejected): newline moved from Defs_A to Defs_B with concatenation unchanged
+23/23 negative checks rejected; no working-tree Lean files changed.

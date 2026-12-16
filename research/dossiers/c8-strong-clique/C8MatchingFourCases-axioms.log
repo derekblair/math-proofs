@@ -1,0 +1,14 @@
+Lean 4.34.1, Mathlib d13f23b723b8a846827a245b89c10fc7d3f11612
+hairy composed stdin SHA-256: fdbad645f2766924f3656bf29309d1aec5edc910e0c6edbce421ab76de8c4312 (exit 0)
+cases composed stdin SHA-256: 16a401c6dd8cfe4c4bb8f785f52f65fee6da3cb5c138b1575175bd7cf0f30c0e (exit 0)
+Selected axiom reports:
+'Hairy4Rigid.three_petals_no_cross' depends on axioms: [propext, Classical.choice, Quot.sound]
+'C8Skeleton.ContactMask.hairy4_upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+'C8Skeleton.ContactMask.split_active_from_codes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'C8Skeleton.ContactMask.bank_of_paths' depends on axioms: [propext, Classical.choice, Quot.sound]
+'C8Skeleton.ContactMask.regular_scope_upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+'C8Skeleton.ContactMask.regular_row_too_large' depends on axioms: [propext, Classical.choice, Quot.sound]
+'C8Skeleton.ContactMask.forced286Upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+'C8Skeleton.ContactMask.Early2621Cap6.upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+'C8Skeleton.ContactMask.Early1821Cap6.upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+'C8Skeleton.ContactMask.pairedNumericCheck1000To1024' depends on axioms: [propext, Classical.choice, Quot.sound]

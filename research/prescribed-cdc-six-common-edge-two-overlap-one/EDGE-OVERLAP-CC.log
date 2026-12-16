@@ -1,0 +1,14 @@
+lower 4-support stencils 201
+PAIR 7 57 candidates 37398 exact 56773416 singleton 7294236 disjoint 0 allcut 0
+PAIR 7 58 candidates 70794 exact 107471448 singleton 11780312 disjoint 0 allcut 0
+PAIR 11 53 candidates 2768 exact 5446000 singleton 103488 disjoint 0 allcut 0
+PAIR 11 54 candidates 6324 exact 12608248 singleton 169522 disjoint 0 allcut 0
+PAIR 11 60 candidates 1918 exact 5843016 singleton 89240 disjoint 0 allcut 0
+PAIR 14 51 candidates 1918 exact 4056762 singleton 88540 disjoint 0 allcut 0
+PAIR 14 57 candidates 0 exact 0 singleton 0 disjoint 0 allcut 0
+PAIR 15 49 candidates 87 exact 459285 singleton 3260 disjoint 0 allcut 0
+PAIR 15 50 candidates 159 exact 690404 singleton 8915 disjoint 0 allcut 0
+PAIR 15 56 candidates 62 exact 631940 singleton 7899 disjoint 0 allcut 0
+PAIR 25 46 candidates 138 exact 712884 singleton 11352 disjoint 0 allcut 0
+PAIR 26 45 candidates 0 exact 0 singleton 0 disjoint 0 allcut 0
+DONE shapes 12 candidates 121566 exact 194693403 singleton 19556764 disjoint 0 allcut 0

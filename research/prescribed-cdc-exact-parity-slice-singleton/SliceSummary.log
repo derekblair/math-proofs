@@ -1,0 +1,4 @@
+'SliceSummary.sum_exact' does not depend on any axioms
+'SliceSummary.union_exact' depends on axioms: [propext, Quot.sound]
+'SliceSummary.vleft' depends on axioms: [propext, Quot.sound]
+'SliceSummary.vright' depends on axioms: [propext, Quot.sound]

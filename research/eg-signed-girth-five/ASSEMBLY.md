@@ -1,0 +1,8 @@
+# Reproduce the signed girth-five endpoint
+Use pinned Lean 4.27.0 and Mathlib a3a10db0e9d66acbebf76c5e6a135066525ac900. Source-only assembly, LF, do not trim any source.
+
+Let A be callback-free combined source SHA 7327e2d1af94b346767d0e3bb7b5694dfe13573b91cf89ed04714d75bcd90c4f, built using the two callback-free v4 notes. Let B be signed girth-six v2 combined SHA 31b183ef33ebadaf7efcd695cab21a03a4af2bbf391914c1a624a98d68355d82. Their common source block W is the exact cubic boundary-lists source SHA 32f08823d17617246f5a3a6059416f240c633d928b568dae21303885df304ee3. Split A (resp. B) once at the exact byte occurrence of W into Apre + W + Atail (resp. Bpre + W + Btail).
+
+Concatenate these bytes, without implicit separators: `import Mathlib.Algebra.BigOperators.Fin\n` + Bpre + Apre + W + Atail + one LF + GirthFiveBoundaryAndAllShortPairs.lean + one LF + Btail + one LF + SignedGirthFiveEndpoint.lean. The SHA256 of the whole is 94e64905d64bfd08fbca3038fb2c8ddd73fa97c98d0f137f7c337348417aad6f. Replay `lean -j1 --stdin < assembled.lean` with the pinned Mathlib LEAN_PATH.
+
+Expected entry point: `EGRotation.girth_five_of_signed_cubic_rotation`, with no callback and no declarations left as sorry. The finite old/fresh 5/6 pair atlas and inherited local-hex/clean-pentagon atlases use the explicit compiler axioms Lean.ofReduceBool and Lean.trustCompiler; all graph/model transfers are ordinary Lean. This is a signed combinatorial-map theorem, not a formal topological genus-extraction theorem or a general Erdős–Gyárfás resolution.

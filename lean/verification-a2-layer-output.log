@@ -1,0 +1,11 @@
+'Mathproofs.MatrixExponent.Network.indexedLayerAccept_iff_output' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Mathproofs.MatrixExponent.Network.eval_indexedLayer_boundary' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Mathproofs.MatrixExponent.Batcher.eval_scheduledLayer_boundary' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Mathproofs.MatrixExponent.Batcher.scheduledOutput_values' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mathproofs.MatrixExponent.WordComparator.value_injective' depends on axioms: [propext, Classical.choice, Quot.sound]

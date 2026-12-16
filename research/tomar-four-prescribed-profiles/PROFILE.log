@@ -1,0 +1,21 @@
+{
+  count: 19355,
+  fixtures: [
+    { counts: [Array], profile: [Object] },
+    { counts: [Array], profile: [Object] }
+  ],
+  oa3: 72,
+  answer: [
+    { edges: [Array], orbit: 35, factorizations: 24, partitions: 1350 },
+    { edges: [Array], orbit: 2520, factorizations: 8, partitions: 668 },
+    {
+      edges: [Array],
+      orbit: 10080,
+      factorizations: 6,
+      partitions: 533
+    },
+    { edges: [Array], orbit: 3360, factorizations: 4, partitions: 484 },
+    { edges: [Array], orbit: 840, factorizations: 12, partitions: 440 },
+    { edges: [Array], orbit: 2520, factorizations: 6, partitions: 441 }
+  ]
+}

@@ -1,0 +1,76 @@
+0 36 3 [(0, 1, 2), (0, 3, 4), (0, 5, 6)]
+1 32 6 [(0, 3, 4), (0, 3, 5), (0, 3, 6), (0, 4, 5), (0, 4, 6), (0, 5, 6)]
+2 20 1 [(0, 5, 6)]
+3 0 0 []
+k1 feasible support equations 0 []
+(0, 1, 6) [0, 0] [Counter(), Counter()]
+(0, 3, 12) [0, 0] [Counter(), Counter()]
+(0, 1, 2) [0, 0] [Counter(), Counter()]
+(0, 3, 5) [0, 0] [Counter(), Counter()]
+w8 raw 9800 Counter({40: 3045, 46: 2520, 44: 2205, 42: 840, 36: 770, 28: 315, 24: 105})
+c9 representatives [(((0, 1), (0, 2), (0, 4), (0, 8), (0, 16), (1, 33), (1, 65), (32, 33), (64, 65)), 28, 105), (((0, 1), (0, 2), (0, 4), (0, 8), (0, 16), (32, 33), (33, 97), (64, 65), (65, 97)), 24, 105), (((0, 1), (0, 2), (0, 4), (0, 8), (0, 16), (32, 33), (33, 97), (64, 96), (96, 97)), 28, 210)]
+nodes 1172 minimal-candidate 2
+nodes 4491 minimal-candidate 45
+nodes 1168 minimal-candidate 2
+c9 exact state/repair tally: [(28, 105, 1, {7: 2}), (24, 105, 45, {9: 8}), (28, 210, 1, {})]
+sharp gauge-visible 206 56
+[((4, 4, 4, 4, 4, 3, 3, 4, 5), 1), ((4, 4, 4, 4, 4, 3, 3, 4, 6), 1), ((4, 5, 5, 4, 4, 3, 3, 3, 4), 1), ((4, 5, 5, 4, 4, 3, 4, 3, 4), 1), ((4, 5, 5, 5, 4, 3, 3, 3, 4), 1), ((4, 6, 5, 4, 4, 3, 3, 3, 4), 1), ((4, 6, 5, 4, 4, 3, 4, 3, 4), 1), ((4, 6, 5, 5, 4, 3, 3, 3, 4), 1), ((3, 4, 4, 5, 4, 3, 3, 4, 5), 1), ((3, 4, 4, 5, 4, 3, 3, 4, 6), 1)]
+exact halo model, profiles 56 ranges (142, 116) (236, 129)
+signed bounded integer fixtures 371 1629
+halo-input/0.txt 0 4491
+halo-input/1.txt 0 3969
+halo-input/10.txt 0 20195
+halo-input/11.txt 0 18739
+halo-input/12.txt 0 999
+halo-input/13.txt 0 999
+halo-input/14.txt 0 735231
+halo-input/15.txt 0 368251
+halo-input/16.txt 0 25497
+halo-input/17.txt 0 20757
+halo-input/18.txt 0 123
+halo-input/19.txt 0 2891
+halo-input/2.txt 0 87
+halo-input/20.txt 0 171
+halo-input/21.txt 0 3331
+halo-input/22.txt 0 32727
+halo-input/23.txt 0 29677
+halo-input/24.txt 0 2461
+halo-input/25.txt 0 2291
+halo-input/26.txt 0 203339
+halo-input/27.txt 0 142327
+halo-input/28.txt 0 123
+halo-input/29.txt 0 2915
+halo-input/3.txt 0 16815
+halo-input/30.txt 0 171
+halo-input/31.txt 0 3333
+halo-input/32.txt 0 28047
+halo-input/33.txt 0 24997
+halo-input/34.txt 0 1861
+halo-input/35.txt 0 1691
+halo-input/36.txt 0 203339
+halo-input/37.txt 0 142327
+halo-input/38.txt 0 87
+halo-input/39.txt 0 16815
+halo-input/4.txt 0 929
+halo-input/40.txt 0 929
+halo-input/41.txt 0 123
+halo-input/42.txt 0 18045
+halo-input/43.txt 0 1103
+halo-input/44.txt 0 20363
+halo-input/45.txt 0 18907
+halo-input/46.txt 0 1821
+halo-input/47.txt 0 1635
+halo-input/48.txt 0 999
+halo-input/49.txt 0 999
+halo-input/5.txt 0 123
+halo-input/50.txt 0 335761
+halo-input/51.txt 0 208463
+halo-input/52.txt 0 17721
+halo-input/53.txt 0 14997
+halo-input/54.txt 0 4575
+halo-input/55.txt 0 4053
+halo-input/6.txt 0 18087
+halo-input/7.txt 0 1103
+halo-input/8.txt 0 2721
+halo-input/9.txt 0 2391
+TOTAL 56 2736922

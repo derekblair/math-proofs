@@ -1,0 +1,3 @@
+compound support rank vs exact actual differences 252 {1: 30, 2: 33, 3: 31, 4: 32, 5: 126}
+full physical paths under rank criterion 44 branch-depth corollary controls 128
+compound high counted once: exact rank 4, incorrect split count 5

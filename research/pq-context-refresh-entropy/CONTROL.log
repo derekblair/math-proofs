@@ -1,0 +1,8 @@
+Python stdout:
+Adaptive F3 real/fake transcripts: 5103 5103 ; deficient mask control differs.
+F5 raw capture/opens and two-test rank controls: 2592
+Root-difference diagonal basis: f=1..4.
+
+Lean 4.27.0:
+'ContextRefresh.everyTwoF3Values' does not depend on any axioms
+'ContextRefresh.byteFixture' does not depend on any axioms

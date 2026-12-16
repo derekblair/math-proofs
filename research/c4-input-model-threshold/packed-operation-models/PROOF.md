@@ -1,0 +1,31 @@
+# Two operation-model barriers to removing CED's packed sorting factor
+
+Pant–Williams [MFCS 2026, Theorems 6–7 and conclusion](https://doi.org/10.4230/LIPIcs.MFCS.2026.14) exploit Concatenated Element Distinctness (CED), sorting each packed pair-column, with scalar preprocessing plus approximately n² log²(n)/w graph time and ask about n² log(n)/w. Distinguish two proposed shortcuts at the level of one concatenated-column list of N records: faster **materialized sorting by routing packed opaque records**, and **equality-only direct decision by packed comparisons**. The following exact lower bounds apply to those specified operation models; neither is a lower bound for general CED nor whole arbitrary AC0 word-RAM. In particular no unconditional new C4 runtime is claimed.
+
+## Materialized sorting cannot remove its factor by raw routing
+
+There are N distinct record identities, fixed at the initial indexed slots, and a hidden total rank order (e.g. a rank permutation supplied as input key values). The address space of packed words is at most N^C, each with B raw records, and a step may read and change at most c packed words (including all internal persistent raw-record registers). It may freely compute on ranks and encode arbitrary routing control, but a raw atom in a modified word must have been present in an addressed source word. Arbitrary reordering, discarding, and copying of raw atoms is allowed; synthesizing an identity from its underlying bits, bitpacking a new encoding as a raw atom, or dereferencing uncounted indirect representations is not. Each output has fixed designated contiguous words, which must contain the N records in rank order (no implicit data structure of pointers).
+
+For each state forget internal order and multiplicity inside each word, retaining only its set of present identities. In a step choose at most c addresses, at a cost of O(log N) bits to describe. Their union contains at most cB distinct atoms, and each can be present in an arbitrary subset of the modified words after the step, at most 2^c choices per atom. Thus for *any present unordered-word state*, including all hidden orderings, there are at most 2^{O(B+log N)} possible next unordered-word states. Arbitrary free control, adaptive addressing, and identity duplication are already covered: words' hidden order and multiplicities might affect which successor is reached but cannot enlarge its envelope. Initial unordered state is the same for all N! rank permutations.
+
+Assume N divisible by B for readability; padding the last output word gives the same bound. Sorted output as unordered words can realize N!/(B!)^(N/B) distinct ordered block partitions, each occurring for exactly (B!)^(N/B) rank permutations. Its log is Ω(N log(N/B)) when N/B→∞, by the Stirling estimates or by using exact partitions. Since at depth T (allowing harmless idle steps) there are at most 2^{O(T(B+log N))} states, worst-case sorting requires
+
+    Ω(N log(N/B)/(B+log N))
+
+steps. Comparison-based permutations are not required; the model even allows arbitrary global rank control for free. For bounded error and bounded time, count successful rank permutations for each fixed seed by the same output envelope and average over uniformly random ranks. A worst-case expected-time variant follows by truncation and Markov with a constant factor and maintaining success probability bounded away from zero. This is an indivisible-record routing argument related to the classical [Aggarwal–Vitter I/O sorting lower bound](https://doi.org/10.1145/48529.48535), not a priority claim. In natural w=log^(2+ε) N and key width ℓ=Θ(log N), B=Θ(w/ℓ)≫log N, and this requires Ω(N log² N/w) for the standalone sorting step. The Pant–Williams bound on this stage meets that order of magnitude.
+
+This limitation does not multiply by the number of pair-columns automatically. Their keys share component columns; a joint algorithm may share routing, or decide without materializing sorted outputs. The model excludes circuits that construct identities from their bits, unlike an arbitrary AC0 arithmetic implementation. Hence the result isolates a failed strategy, not a solution to the original open problem.
+
+## Equality-only packed direct distinctness
+
+An alternative algorithm might skip sorting and only apply any combination of equality tests to raw opaque labels present in up to c words per instruction. Precisely, in this model control may depend on the equality pattern of at most cB co-resident original lineages, not label order, numeric addresses derived from labels, actual bits, or tests against label constants. Copies of a record retain that lineage. Identity-independent free computation is allowed.
+
+Input A has N different labels. Compare with input A' obtained by selecting an unordered uniform pair of original positions and making their labels equal (keeping positions and lineages). Fix a random seed. Until the hidden pair co-resides within some instruction, each observed equality pattern, including that of copies, is exactly the same in A and A'; all choices are thus coupled. On A, a T-step run co-locates at most T binom(cB,2) possible hidden pairs. Sum over seeds. If both kinds of inputs are decided with success probability at least 2/3, the probability of divergence under this coupling is at least 1/3. Consequently the expected running time on A is
+
+    Ω(N²/B²).
+
+This is much larger than packed sorting for polylogarithmic B. The dummy no-instance labels can be any opaque distinct atoms; the optional duplicated label does not change addresses other than through equality tests. As before the result does not apply to full CED; it shows why straightforward packed all-equality direct substitution cannot compete on arbitrary single ED lists.
+
+## Independent finite controls
+
+Run python3 -I replay.py. It checks finite state envelopes for unordered occupancy, including routing with copying, exact distinct output placement counts from integer permutations, and equality-only coupled transcripts under adaptive address choices for every planted duplicate pair. These are sanity checks on the exact models, not proofs of asymptotic performance and not word-RAM implementation claims.
