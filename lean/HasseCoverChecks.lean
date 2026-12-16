@@ -171,8 +171,9 @@ def runFlowA (F : Flow ℕ) (m bursts : ℕ) (s : Store ℕ) : Option (Store ℕ
   | (none,a) => some fun k => a.getD k []
   | _ => none
 
-/-- The transitions from `(l, s)` to the halt, if at most `c` suffice. The halt
-transition of the exit label is one transition. -/
+/-- The transitions from `(l, s)` to the halt, the halt transition of the exit
+label included, when their number is below the budget `c`. One extra budget
+unit is spent observing the halted label. -/
 def stepsWithin {K L : Type} [DecidableEq K] (p : Program K L) :
     ℕ → Option L × Store K → Option ℕ
   | 0, _ => none
@@ -191,7 +192,7 @@ def simulateC {K L : Type} [DecidableEq K] (ks : List K) (c : ℕ) (p : Program 
       let s : Store K := fun k => ((ks.idxOf? k).bind (fun i => a[i]?)).getD []
       match simulate p c (some l, s) with
       | (none, s') =>
-          match stepsWithin p c (some l, s) with
+          match stepsWithin p (c+1) (some l, s) with
           | some m =>
               some (fun k => ((ks.idxOf? k).bind (fun i => (ks.map s')[i]?)).getD [], t + (m - 1))
           | none => none
@@ -482,7 +483,9 @@ every core order has one extension, so the total is the count. The preparation a
 the loop must stay within the summed bound, leave the word of one on the accumulator,
 and restore the word of one and every other private stack. The cleanup and the
 readout must take exactly the sum of their costs, leave the output port with the
-reversed accumulator word of one, and empty every other port. -/
+reversed accumulator word of one, and empty every other port. The whole controller
+body, the two stages composed, must run from the encoded input to the same final
+store in exactly the sum of the two stage counts. -/
 def testController (I : Input) : Bool :=
   let r := ctrlReg
   let Acc : Port ℕ := .work 90
@@ -490,12 +493,12 @@ def testController (I : Input) : Bool :=
   let pre := Flow.seq (pushWord Acc (enc W 0)) (pushWord (.work 91) (enc W 1))
   let round := Arith.incrFlow stubWiring (.work 91) Acc (.work 99) (.work 100)
   let post := dropAll (.work 91)
+  let F := Ctrl.bodyOf r Acc pre round post
   let s : Store (Port ℕ) := start I
   let own := ctrlPorts.filter (fun k => k == Acc || k == Port.work 91 || 92 ≤ workIdx k)
   match simulateC ctrlPorts 32 (flowProg (Flow.seq pre (Loop.ordersFlow r round))) 1000000 0
       (some ((Flow.seq pre (Loop.ordersFlow r round)).entry some none),(ctrlPorts.map s).toArray) with
   | some (t,m) =>
-      let F := Ctrl.bodyOf r Acc pre round post
       m ≤ (enc W 0).length + (enc W 1).length + Loop.ordersCost I (9*W+9) ∧
       t Acc == enc W 1 && t (.work 91) == enc W 1 &&
       own.all (fun k => k == Acc || k == Port.work 91 || t k == []) &&
@@ -507,7 +510,11 @@ def testController (I : Input) : Bool :=
             (ctrlPorts.map t).toArray) with
       | some (u,m') => m' == (W+1) + (comparisonBits I).length + 1 + (I.n+1) + (W+1) ∧
           u Port.value == (enc W 1).reverse &&
-          ctrlPorts.all (fun k => k == Port.value || u k == [])
+          ctrlPorts.all (fun k => k == Port.value || u k == []) &&
+          match simulateC ctrlPorts 32 (flowProg F) 1000000 0
+              (some (F.entry some none),(ctrlPorts.map s).toArray) with
+          | some (v,m'') => m'' == m + m' && ctrlPorts.all (fun k => v k == u k)
+          | none => false
       | none => false
   | none => false
 
