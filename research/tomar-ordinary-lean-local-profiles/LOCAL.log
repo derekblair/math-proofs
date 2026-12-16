@@ -1,0 +1,4 @@
+'SubplaneCap.two_unmatched_shape' depends on axioms: [propext]
+'SubplaneCap.three_unmatched_shapes' depends on axioms: [propext]
+'SubplaneCap.four_unmatched_shapes' depends on axioms: [propext]
+'SubplaneCap.five_unmatched_shapes' depends on axioms: [propext]
