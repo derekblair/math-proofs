@@ -41,7 +41,7 @@ theorem full_recovery :
   obtain ⟨net,h,e⟩ := Chip.matching_resources V I b
   let c := generatedBank ov oi b
   let s : Shelf V I b := (⟨Emit.lowNet ov oi b,ld⟩,fun i => (⟨c i,hc i⟩,withMatcher ov oi i.val net e h))
-  refine ⟨s,⟨rfl,fun i => ⟨rfl,rfl,rfl⟩⟩,fun a depth budget => ?_⟩
+  refine ⟨s,⟨rfl,fun i => ⟨rfl,rfl⟩⟩,fun a depth budget => ?_⟩
   obtain ⟨ans,t,p⟩ := ok a depth budget
   obtain ⟨valid,cost⟩ := recover_ok (kitFor s (number depth)) hd a ans t p
   obtain ⟨v,cnt,u⟩ := continuation s (fields a) depth budget

@@ -25,15 +25,13 @@ def Job.data (j : Job V I b) : Instance V I (b+1) :=
    fun i v => Chip.fit_of_bound ((j.bound.2 v v).2 i).2⟩
 
 structure Kit (V I : Type) [Fintype V] [Fintype I] (b L : ℕ) where
-  labels : Emit.Order V
-  ports : Emit.Order I
   test : Net (Guard.Port V I) Bool
   matchNet : Chip.Matcher V I b
   small : Arithmetic (money (Fintype.card V) b)
   path : Arithmetic (pathWidth (Fintype.card V) b)
   big : Arithmetic (outWidth (Fintype.card V) b)
   generated : small = Emit.arithmetic _ ∧ path = Emit.arithmetic _ ∧ big = Emit.arithmetic _ ∧
-    test = Emit.guardNet labels ports
+    ∃ (ov : Emit.Order V) (oi : Emit.Order I), test = Emit.guardNet ov oi
   guards : ∀ d : Guard.Guess V I L,
     let r := fire test (Guard.input d)
     (r.value false = true ↔ Stream.treeTest d.P d.A d.W d.B) ∧
@@ -52,8 +50,8 @@ def withMatcher [Fintype V] [Fintype I] (ov : Emit.Order V) (oi : Emit.Order I) 
       let t := Chip.matchFee (Fintype.card V) (Fintype.card I) b
       Models (fire net (Chip.pins d)) (Chip.optimum d) t t)
     (h : net.ops.length ≤ Chip.matchGates (Fintype.card V) (Fintype.card I) b) : Kit V I b L :=
-  ⟨ov,oi,Emit.guardNet ov oi,net,Emit.arithmetic _,Emit.arithmetic _,Emit.arithmetic _,
-    ⟨rfl,rfl,rfl,rfl⟩,Emit.guard_program ov oi L,e,h⟩
+  ⟨Emit.guardNet ov oi,net,Emit.arithmetic _,Emit.arithmetic _,Emit.arithmetic _,
+    ⟨rfl,rfl,rfl,ov,oi,rfl⟩,Emit.guard_program ov oi L,e,h⟩
 
 theorem toolkit (V I : Type) [Fintype V] [Fintype I] (b L : ℕ) :
     Nonempty (Kit V I b L) := by
