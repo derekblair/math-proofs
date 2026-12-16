@@ -56,11 +56,12 @@ lemma pick_spec (hp : pick w U t = some (x,y)) :
     exact (exists_min_image _ (slack w t) h).choose_spec
   contradiction
 
-theorem raise_inv (inv : Inv w R U D L t) (sub : D ⊆ R) (hp : pick w U t = some (x,y)) :
+theorem raise_min (inv : Inv w R U D L t) (sub : D ⊆ R)
+    (hb : (x,y) ∈ boundary w U t)
+    (least : ∀ e ∈ boundary w U t, slack w t (x,y) ≤ slack w t e) :
     let u := raiseDual t (slack w t (x,y))
     Inv w R U D L u ∧ x ∈ u.X ∧ y ∈ U ∧ y ∉ u.Y ∧ w x y ≠ none ∧
       u.d.p x + u.d.q y = cost w x y := by
-  obtain ⟨hb,least⟩ := pick_spec hp
   obtain ⟨hx,hy,hn,he⟩ := on_boundary.mp hb
   let δ := slack w t (x,y)
   have pos : 0 ≤ δ := sub_nonneg.mpr (inv.dual _ (sub (inv.rows hx)) _ hy he)
@@ -87,5 +88,11 @@ theorem raise_inv (inv : Inv w R U D L t) (sub : D ⊆ R) (hp : pick w U t = som
     split <;> omega
   simp only [raiseDual,slack,ite_eq_left hx,ite_eq_right hn]
   omega
+
+theorem raise_inv (inv : Inv w R U D L t) (sub : D ⊆ R) (hp : pick w U t = some (x,y)) :
+    let u := raiseDual t (slack w t (x,y))
+    Inv w R U D L u ∧ x ∈ u.X ∧ y ∈ U ∧ y ∉ u.Y ∧ w x y ≠ none ∧
+      u.d.p x + u.d.q y = cost w x y := by
+  exact raise_min inv sub (pick_spec hp).1 (pick_spec hp).2
 
 end ATSPCore.Hungarian

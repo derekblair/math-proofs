@@ -75,6 +75,22 @@ import MathProofs.ATSPCore
 #check ATSPCore.Circuit.evaluation
 #check ATSPCore.Circuit.path_bill
 #check ATSPCore.Circuit.path_decision
+#check ATSPCore.Circuit.compose_search
+#check ATSPCore.Circuit.build_table
+#check ATSPCore.Circuit.path_resources
+#check ATSPCore.Circuit.combined
+#print ATSPCore.Circuit.pairTime
+#print ATSPCore.Circuit.pairSpace
+#check ATSPCore.Circuit.price_pair
+#print ATSPCore.Chip.Branch
+#check ATSPCore.Chip.reduce_correct
+#check ATSPCore.Chip.port_count
+#print ATSPCore.Chip.width
+#print ATSPCore.Chip.matchFee
+#check ATSPCore.Chip.matching_resources
+#check ATSPCore.Circuit.reachBits
+#print ATSPCore.Guard.Guess
+#check ATSPCore.Guard.guard_resources
 
 #print axioms ATSPCore.Stable.sum
 #print axioms ATSPCore.splice_stable
@@ -229,6 +245,7 @@ import MathProofs.ATSPCore
 #print axioms ATSPCore.Hungarian.on_boundary
 #print axioms ATSPCore.Hungarian.stuck
 #print axioms ATSPCore.Hungarian.pick_spec
+#print axioms ATSPCore.Hungarian.raise_min
 #print axioms ATSPCore.Hungarian.raise_inv
 
 #print axioms ATSPCore.Hungarian.patch_tight
@@ -501,6 +518,134 @@ import MathProofs.ATSPCore
 #print axioms ATSPCore.Circuit.path_bill
 #print axioms ATSPCore.Circuit.path_decision
 
+#print axioms ATSPCore.Circuit.winner
+#print axioms ATSPCore.Circuit.Wins.unique
+#print axioms ATSPCore.Circuit.elected
+#print axioms ATSPCore.Circuit.vacant
+#print axioms ATSPCore.Circuit.dispatch_bit
+#print axioms ATSPCore.Circuit.election
+
+#print axioms ATSPCore.Chip.frozen
+#print axioms ATSPCore.Chip.finish
+
+#print axioms ATSPCore.Chip.process_spec
+#print axioms ATSPCore.Chip.reduce_correct
+
+#print axioms ATSPCore.Chip.layout
+#print axioms ATSPCore.Chip.Ready.get
+#print axioms ATSPCore.Chip.Ready.active
+#print axioms ATSPCore.Chip.Ready.row
+#print axioms ATSPCore.Chip.Ready.col
+#print axioms ATSPCore.Chip.Ready.left
+#print axioms ATSPCore.Chip.Ready.right
+#print axioms ATSPCore.Chip.Ready.result
+#print axioms ATSPCore.Chip.Ready.alt
+#print axioms ATSPCore.Chip.Ready.p
+#print axioms ATSPCore.Chip.Ready.q
+#print axioms ATSPCore.Chip.Data.keep
+#print axioms ATSPCore.Chip.Data.read
+
+#print axioms ATSPCore.Chip.Small.mono
+#print axioms ATSPCore.Chip.Small.next
+#print axioms ATSPCore.Chip.Small.slack
+#print axioms ATSPCore.Chip.Small.diff
+
+#print axioms ATSPCore.Chip.subtract
+#print axioms ATSPCore.Chip.slackBits
+#print axioms ATSPCore.Chip.compareBits
+#print axioms ATSPCore.Chip.pivotBits
+#print axioms ATSPCore.Chip.holderBits
+
+#print axioms ATSPCore.Chip.mux
+#print axioms ATSPCore.Chip.inserted
+#print axioms ATSPCore.Chip.Writes.save
+#print axioms ATSPCore.Chip.Writes.select
+#print axioms ATSPCore.Chip.reset
+
+#print axioms ATSPCore.Chip.dualP
+#print axioms ATSPCore.Chip.dualQ
+#print axioms ATSPCore.Chip.patched
+#print axioms ATSPCore.Chip.changeState
+
+#print axioms ATSPCore.Chip.ownerNet
+#print axioms ATSPCore.Chip.stepNet
+#print axioms ATSPCore.Chip.layers
+
+#print axioms ATSPCore.Chip.rowNet
+#print axioms ATSPCore.Chip.processNet
+#print axioms ATSPCore.Chip.finalNet
+
+#print axioms ATSPCore.Chip.digits
+#print axioms ATSPCore.Chip.recordBits
+#print axioms ATSPCore.Chip.collect
+#print axioms ATSPCore.Chip.gather
+#print axioms ATSPCore.Chip.gatherAll
+
+#print axioms ATSPCore.Chip.readout
+#print axioms ATSPCore.Chip.tableSolve
+#print axioms ATSPCore.Chip.output_safe
+
+#print axioms ATSPCore.Chip.fit_of_bound
+#print axioms ATSPCore.Chip.rates
+#print axioms ATSPCore.Chip.rowPort
+#print axioms ATSPCore.Chip.colPort
+#print axioms ATSPCore.Chip.port_count
+
+#print axioms ATSPCore.Chip.enabled
+#print axioms ATSPCore.Chip.priceBits
+#print axioms ATSPCore.Chip.cheaper
+
+#print axioms ATSPCore.Chip.oneEntry
+#print axioms ATSPCore.Chip.quoteBit
+#print axioms ATSPCore.Chip.entry
+#print axioms ATSPCore.Chip.pricedAll
+
+#print axioms ATSPCore.Chip.valueGates
+#print axioms ATSPCore.Chip.matching_resources
+
+#print axioms ATSPCore.Circuit.compose_search
+
+#print axioms ATSPCore.Circuit.roadValue
+#print axioms ATSPCore.Circuit.roadCheck
+#print axioms ATSPCore.Circuit.transitionBit
+
+#print axioms ATSPCore.Circuit.table_size
+#print axioms ATSPCore.Circuit.build_table
+
+#print axioms ATSPCore.Circuit.path_resources
+
+#print axioms ATSPCore.Circuit.extended
+#print axioms ATSPCore.Circuit.safe_larger
+#print axioms ATSPCore.Circuit.Models.widened
+#print axioms ATSPCore.Circuit.total_safe
+#print axioms ATSPCore.Circuit.combined
+
+#print axioms ATSPCore.Circuit.price_pair
+
+#print axioms ATSPCore.Circuit.saturated
+#print axioms ATSPCore.Circuit.reachBits
+
+#print axioms ATSPCore.Guard.setting_size
+#print axioms ATSPCore.Guard.row
+#print axioms ATSPCore.Guard.col
+#print axioms ATSPCore.Guard.active
+#print axioms ATSPCore.Guard.link
+#print axioms ATSPCore.Guard.pin
+#print axioms ATSPCore.Guard.fixed
+#print axioms ATSPCore.Guard.opt
+#print axioms ATSPCore.Guard.target
+
+#print axioms ATSPCore.Guard.seedBit
+#print axioms ATSPCore.Guard.sight
+#print axioms ATSPCore.Guard.port
+#print axioms ATSPCore.Guard.connected
+
+#print axioms ATSPCore.Guard.tree
+#print axioms ATSPCore.Guard.paid
+#print axioms ATSPCore.Guard.forced
+#print axioms ATSPCore.Guard.links
+#print axioms ATSPCore.Guard.guard_resources
+
 open Lean
 
 /-- Inspect all imported declarations of the library, including auxiliary names. -/
@@ -521,7 +666,7 @@ def auditATSPCore : CoreM Unit := do
           unless used.contains ax do used := ax :: used
         checked := checked + 1
       IO.println s!"{name} {data.constNames.size}"
-  if modules != 63 || checked == 0 then throwError "Unexpected scope {modules} / {checked}"
+  if modules != 89 || checked == 0 then throwError "Unexpected scope {modules} / {checked}"
   IO.println s!"MODULES={modules} DECLARATIONS={checked} THEOREMS={theorems}"
   IO.println s!"AXIOMS={used.length} {used} NONSTANDARD=0"
 
