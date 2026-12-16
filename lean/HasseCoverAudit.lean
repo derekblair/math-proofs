@@ -36,6 +36,7 @@ import HasseSignedDivide
 import HasseRecords
 import HasseLoops
 import HasseCensusFlow
+import HasseCoverFlow
 
 /-! Run against fresh copies of the two standalone report trees.
 Only declarations owned by the listed modules enter the totals. -/
@@ -89,7 +90,7 @@ open Lean
     `HasseRecords, `HasseLoops, `HasseFlow,
     `HasseUnaryFlow, `HasseOdometer, `HasseOffsetSweep,
     `HasseOrderFilter, `HasseCoreOrders, `HasseCoreOracle,
-    `HasseTypeNumbers, `HasseCensusFlow]
+    `HasseTypeNumbers, `HasseCensusFlow, `HasseCoverFlow]
   let mut seen : Std.HashSet Name := {}
   let mut used : Std.HashSet Name := {}
   let mut entries := 0
@@ -110,7 +111,7 @@ open Lean
         used := used.insert a
   IO.println s!"{seen.size} modules, {entries} stored entries, {checked} declarations, {theorems} theorem entries"
   IO.println s!"Axiom union {used.toList.mergeSort (fun a b => a.toString < b.toString)}"
-  unless seen.size == names.length && theorems ≥ 929 do throwError "incomplete audit"
+  unless seen.size == names.length && theorems ≥ 965 do throwError "incomplete audit"
 
 #print axioms HasseVertexCoverFPT.count_at_most_factorial
 #print axioms HasseVertexCoverFPT.hasseCover_at_most_n
@@ -551,3 +552,17 @@ open Lean
 #print axioms HasseCounting.Stack.Census.sum_partialCensus
 #print axioms HasseCounting.Stack.Census.initCensus_runs
 #print axioms HasseCounting.Stack.Census.censusFlow_runs
+#print axioms HasseCounting.Stack.Cover.isEdge_eq
+#print axioms HasseCounting.Stack.Cover.taken_counts
+#print axioms HasseCounting.Stack.Cover.ids_core
+#print axioms HasseCounting.Stack.Cover.sum_counts_le
+#print axioms HasseCounting.Stack.Cover.oracle_guard
+#print axioms HasseCounting.Stack.Cover.empty_test
+#print axioms HasseCounting.Stack.Cover.interFlow_runs
+#print axioms HasseCounting.Stack.Cover.markFlow_runs
+#print axioms HasseCounting.Stack.Cover.pairStep_runs
+#print axioms HasseCounting.Stack.Cover.rowFlow_runs
+#print axioms HasseCounting.Stack.Cover.scanFlow_runs
+#print axioms HasseCounting.Stack.Cover.listFlow_runs
+#print axioms HasseCounting.Stack.Cover.initFlow_runs
+#print axioms HasseCounting.Stack.Cover.coverFlow_runs

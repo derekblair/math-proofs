@@ -5,6 +5,7 @@ import HasseSignedDivide
 import HasseRecords
 import HasseLoops
 import HasseCensusFlow
+import HasseCoverFlow
 
 /-! Executable regression checks for the two standalone report trees.
 Run after building the modules listed in VERIFY-187.md. -/
@@ -34,6 +35,18 @@ def twoChains (a b : ℕ) : Input where
     intro i j k hij hjk
     simp only [decide_eq_true_eq] at *
     exact ⟨lt_trans hij.1 hjk.1,hij.2.trans hjk.2⟩
+
+/-- Divisibility on the numbers `1, …, n`. -/
+def divisors (n : ℕ) : Input where
+  n := n
+  ltTable i j := decide (i ≠ j ∧ (i.val + 1) ∣ (j.val + 1))
+  irrefl i := by simp
+  trans := by
+    intro i j k hij hjk
+    simp only [decide_eq_true_eq] at *
+    refine ⟨fun e => ?_,Nat.dvd_trans hij.2 hjk.2⟩
+    subst e
+    exact hij.1 (Fin.ext (by have := Nat.dvd_antisymm hij.2 hjk.2; omega))
 
 def word (w n : ℕ) := (List.range w).map fun i => n.testBit i
 
@@ -182,6 +195,16 @@ def testCensus (I : Input) (w : List ℕ) : Bool :=
       (List.range 29).all (fun k => k == r .census || t k == s k)
   | none => false
 
+/-- Run the cover flow on `I` and compare the core stack with the label numbers
+of the evaluator's core. -/
+def testCover (I : Input) : Bool :=
+  let r := Cover.Reg.ctorIdx
+  let s := storeOf [(r .width,unary I.n),(r .table,comparisonBits I)]
+  match runFlow (Cover.coverFlow r) 100000000 s with
+  | some t => t (r .core) == ulist (Odometer.ids (Exec.core I)) &&
+      (List.range 19).all (fun k => k == r .core || t k == s k)
+  | none => false
+
 /-- Order words on `m` core positions: increasing, decreasing, rotated, and odd
 positions before even ones. On two chains the words give different censuses. -/
 def censusWords (m : ℕ) : List (List ℕ) :=
@@ -221,9 +244,12 @@ def censusWords (m : ℕ) : List (List ℕ) :=
   unless [chain 0,chain 3,chain 5,twoChains 2 3,twoChains 3 3].all (fun I =>
       (censusWords (Exec.core I).length).all (testCensus I)) do
     throw <| IO.userError "census flow"
+  unless [chain 0,chain 3,chain 5,twoChains 2 3,divisors 6].all testCover do
+    throw <| IO.userError "cover flow"
   IO.println "Passed counting, interpolation, cover, arithmetic and matrix access checks."
   IO.println "Passed signed word, exact division and record table controller checks."
   IO.println "Passed offset sweep, order sweep and core table oracle flow checks."
   IO.println "Passed census flow checks."
+  IO.println "Passed greedy cover flow checks."
 
 end HasseCoverChecks
