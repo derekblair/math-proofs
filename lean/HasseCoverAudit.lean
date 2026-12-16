@@ -33,7 +33,7 @@ import VertexCoverGap
 import WilsonLift
 import HasseLoops
 import HasseOrderTerm
-import HasseGridFilter
+import HasseGridTables
 
 /-! Run against fresh copies of the two standalone report trees.
 Only declarations owned by the listed modules enter the totals. -/
@@ -91,7 +91,7 @@ open Lean
     `HasseOrderSetup, `HasseOrderLoop, `HasseWordFlow,
     `HasseOrderTerm, `HasseTableFlow, `HasseDeterminant,
     `HasseMinorBuild, `HasseMinorSweep, `HasseMinorRounds,
-    `HasseGridFilter]
+    `HasseGridFilter, `HasseGridTables]
   let mut seen : Std.HashSet Name := {}
   let mut used : Std.HashSet Name := {}
   let mut entries := 0
@@ -112,7 +112,7 @@ open Lean
         used := used.insert a
   IO.println s!"{seen.size} modules, {entries} stored entries, {checked} declarations, {theorems} theorem entries"
   IO.println s!"Axiom union {used.toList.mergeSort (fun a b => a.toString < b.toString)}"
-  unless seen.size == names.length && theorems ≥ 1162 do throwError "incomplete audit"
+  unless seen.size == names.length && theorems ≥ 1170 do throwError "incomplete audit"
 
 #print axioms HasseVertexCoverFPT.count_at_most_factorial
 #print axioms HasseVertexCoverFPT.hasseCover_at_most_n
@@ -923,3 +923,11 @@ open Lean
 #print axioms HasseCounting.Stack.Grid.filter_runs
 #print axioms HasseCounting.Stack.Grid.mem_grid_iff
 #print axioms HasseCounting.Stack.Grid.maskBits_eq
+#print axioms HasseCounting.Stack.Grid.acceptZ_abs
+#print axioms HasseCounting.Stack.Grid.powerZ_abs
+#print axioms HasseCounting.Stack.Grid.types_succ
+#print axioms HasseCounting.Stack.Grid.maskBits_eq'
+#print axioms HasseCounting.Stack.Grid.accepts_number
+#print axioms HasseCounting.Stack.Grid.matrix_accept
+#print axioms HasseCounting.Stack.Grid.integer_power
+#print axioms HasseCounting.Stack.Grid.fixed_grid
