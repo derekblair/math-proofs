@@ -89,8 +89,8 @@ theorem clique_of_success (a : o ∈ S.axisPts) (g : t ∈ S.anchors o)
 
 end TD.Skeleton
 
-/-- The still open geometric input. Only a clique through the prescribed
-vertex needs to be ruled out. No search or pivot occurs in this test. -/
+/-- Only a clique through the prescribed vertex needs to be ruled out.
+No search or pivot occurs in this test. See `cliqueCases` in AlignedExclusion. -/
 def CliqueCases (P L : Type*) [DecidableEq P] [DecidableEq L] : Prop :=
   ∀ T : TD P L, ∀ S : T.Skeleton, S.Regular → ∀ U D,
     T.Pieces S.extra U D → T.Squares S.extra U D → ∀ o ∈ S.axisPts,

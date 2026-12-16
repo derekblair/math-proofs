@@ -3,6 +3,29 @@ import MathProofs.TomarPencil
 
 /-! Audit the Tomar pencil modules, including private declarations.
 The type checks make any remaining explicit premises visible. -/
+-- Require the original type and the page-one formulation with all
+-- incidence predicates expanded. Extra proof inputs would fail these checks.
+section Statements
+open TomarPencil Configuration Finset
+open scoped Classical
+
+example {P L : Type*} [DecidableEq P] [DecidableEq L] {A : Arc P L} :
+    IsEmpty (Pencil A) := no_pencil
+
+example {P L : Type*} [Membership P L] [ProjectivePlane P L] [Fintype P] [Fintype L]
+    (ord : ProjectivePlane.order P L = 12) (K : Finset P)
+    (arc : ∀ l : L, (K.filter (· ∈ l)).card = 0 ∨ (K.filter (· ∈ l)).card = 4)
+    (o : P) (X : Fin 4 → Finset P) (sub : ∀ i, X i ⊆ K)
+    (plane : ∀ i, (X i).card = 13 ∧ ∀ l : L,
+      2 ≤ ((X i).filter (· ∈ l)).card → ((X i).filter (· ∈ l)).card = 4)
+    (shared : ∀ i j, i ≠ j → ∃ l : L, o ∈ l ∧ (K.filter (· ∈ l)).Nonempty ∧
+      X i ∩ X j = K.filter (· ∈ l))
+    (six : ∀ i j k r, i ≠ j → k ≠ r → X i ∩ X j = X k ∩ X r →
+      (i = k ∧ j = r) ∨ (i = r ∧ j = k)) : False :=
+  no_projective_pencil ord K arc o X sub plane shared six
+
+end Statements
+
 open Lean
 #check TomarPencil.label_census
 #check TomarPencil.complete
@@ -29,6 +52,30 @@ open Lean
 #check TomarPencil.Uniform.exclusion
 #check TomarPencil.uniformCases
 #check TomarPencil.no_pencil
+#check TomarPencil.uniformSeven
+#check TomarPencil.cliqueCases
+#check TomarPencil.packingCases
+#check TomarPencil.parallelCases
+#check TomarPencil.TD.Skeleton.reject_aligned
+#check TomarPencil.TD.Extension.no_aligned_triplet
+#check TomarPencil.Axis.mem_of_contains
+#check TomarPencil.Axis.disjoint
+#check TomarPencil.Arc.inter_block
+#check TomarPencil.Axis.off_unique
+#check TomarPencil.Arc.eight_of_axis
+#check TomarPencil.Arc.three_through
+#check TomarPencil.Arc.six_of_cap
+#check TomarPencil.Arc.eight_planes
+#check TomarPencil.Pencil.six_distinct
+#check TomarPencil.SixDistinct.centre_mem
+#check TomarPencil.Pencil.ofLines
+#check TomarPencil.Ambient.line_size
+#check TomarPencil.Ambient.traces_of_embedding
+#check TomarPencil.Ambient.arc_size
+#check TomarPencil.Ambient.secants
+#check TomarPencil.Ambient.closed
+#check TomarPencil.no_six_lines
+#check TomarPencil.no_projective_pencil
 #print axioms TomarPencil.named
 #print axioms TomarPencil.label_census
 #print axioms TomarPencil.eight_census
@@ -184,6 +231,30 @@ open Lean
 #print axioms TomarPencil.Uniform.exclusion
 #print axioms TomarPencil.uniformCases
 #print axioms TomarPencil.no_pencil
+#print axioms TomarPencil.uniformSeven
+#print axioms TomarPencil.cliqueCases
+#print axioms TomarPencil.packingCases
+#print axioms TomarPencil.parallelCases
+#print axioms TomarPencil.TD.Skeleton.reject_aligned
+#print axioms TomarPencil.TD.Extension.no_aligned_triplet
+#print axioms TomarPencil.Axis.mem_of_contains
+#print axioms TomarPencil.Axis.disjoint
+#print axioms TomarPencil.Arc.inter_block
+#print axioms TomarPencil.Axis.off_unique
+#print axioms TomarPencil.Arc.eight_of_axis
+#print axioms TomarPencil.Arc.three_through
+#print axioms TomarPencil.Arc.six_of_cap
+#print axioms TomarPencil.Arc.eight_planes
+#print axioms TomarPencil.Pencil.six_distinct
+#print axioms TomarPencil.SixDistinct.centre_mem
+#print axioms TomarPencil.Pencil.ofLines
+#print axioms TomarPencil.Ambient.line_size
+#print axioms TomarPencil.Ambient.traces_of_embedding
+#print axioms TomarPencil.Ambient.arc_size
+#print axioms TomarPencil.Ambient.secants
+#print axioms TomarPencil.Ambient.closed
+#print axioms TomarPencil.no_six_lines
+#print axioms TomarPencil.no_projective_pencil
 
 #eval show CoreM Unit from do
   let env ← getEnv
