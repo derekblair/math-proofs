@@ -561,6 +561,8 @@ Thirteen modules across [`lean/Mathproofs/Topology/`](lean/Mathproofs/Topology/)
 
 - [Exact min-plus formula complexity of directed TSP](preprints/tropical-tsp-formula/) ([PDF](preprints/tropical-tsp-formula/paper.pdf), [source](preprints/tropical-tsp-formula/paper.tex), [Lean proof map](lean/docs/tropical-tsp-formula.md), [verification](VERIFY-180.md), PR #180). **[PROVED]** Fixed binary trees for directed tours and prescribed-endpoint paths have exact variable count $H(d)=4^d 2^{(\log_2 d)^2/4+O(\log d)}$ for $d$ arcs. [Lean](lean/MathProofs/TropicalTSP.lean) also gives the exact recurrence for nonnegative prices and the same bounds on ternary and three-level directed metric inputs.
 
+- [Balance and adjacent pairs in a strict majority order](preprints/majority-chord/) ([PDF](preprints/majority-chord/paper.pdf), [source](preprints/majority-chord/paper.tex), [Lean proof map](lean/docs/majority-chord.md), [verification](VERIFY-184.md), PR #184). **[PROVED]** A swap inequality localizes balance in uniform linear extensions. With a strict total majority order and at least two labels, width at most two guarantees an adjacent maximizer. [Lean](lean/MathProofs/MajorityChord.lean) certifies a nine-label example with global maximum $282/566$ and adjacent maximum $280/566$, and a width-three example with maxima $172/347$ and $171/347$.
+
 ## Versions and citations
 
 Corrections and revisions are recorded as new versions, with previously released versions remaining accessible in git history — see [`history.md`](history.md). To cite an individual manuscript, use the BibTeX block in its `preprints/<slug>/README.md`.

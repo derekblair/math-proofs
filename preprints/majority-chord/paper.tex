@@ -1,0 +1,256 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{hyperref}
+\hypersetup{hidelinks,pdftitle={Balance and adjacent pairs in a strict majority order}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\pred}{\operatorname{Pred}}
+\newcommand{\succs}{\operatorname{Succ}}
+\newcommand{\rev}{\rho}
+\newcommand{\loss}{\lambda}
+\newcommand{\code}[1]{{\small\ttfamily\detokenize{#1}}}
+\setlength{\emergencystretch}{2em}
+\linespread{1.06}
+\raggedbottom
+\begin{document}
+\begin{center}
+{\LARGE\bfseries Balance and adjacent pairs\\[3pt] in a strict majority order\par}
+\medskip
+15 December 2026
+\end{center}
+\begin{abstract}
+How much balance can one lose by comparing only consecutive elements
+of a majority order? A swap inequality bounds the loss using extensions
+where an endpoint cannot move past a precedence constraint. At width
+at most two, some consecutive pair attains the maximum whenever a pair exists. A
+nine-element poset has maximum $282/566$ but consecutive maximum
+$280/566$. A second example has width three. Both examples still have a
+consecutive pair above one third. At width three we prove a one-third
+guarantee in the presence of a particular autonomous triple.
+\end{abstract}
+
+\section{The cost of a failed swap}
+Choose a linear extension $L$ of a finite labelled poset $P$ uniformly
+among its $N$ linear extensions. Repeatedly removing a minimal
+label produces such an extension, so $N>0$. Write $u<_L v$ for order in the list and
+$p(u,v)=\Pr(u<_L v)$. For distinct $x,y$ put $\rev(x,y)=p(y,x)$.
+Call distinct $x,y$ incomparable if neither precedes the other in $P$.
+The width is the largest size of an antichain, a set of pairwise
+incomparable labels.
+
+Fix incomparable $x,y$. Let $B_{xy}$ be the event that $y<_L x$ and
+exchanging $x,y$ fails to produce a linear extension. For $z$ distinct
+from both endpoints define
+\[
+  \loss_z(x,y)=\Pr\bigl(B_{xy}\setminus\{y<_L z<_L x\}\bigr).
+\]
+\begin{theorem}[Exchange]\label{thm:swap}
+For every such triple,
+\[
+  2\rev(x,y)\ \le\ \rev(x,z)+\rev(z,y)+\loss_z(x,y).
+\]
+\end{theorem}
+\begin{proof}
+A backward swap moves $x$ earlier and $y$ later. It fails exactly when
+some predecessor of $x$ follows $y$ or some successor of $y$ precedes
+$x$. All other constraints survive. Either witness already forces $y<_L x$.
+
+Pair the swappable extensions by exchanging the endpoints. Exactly one
+member of each pair has $y<_L x$. Across the two members, the indicators
+of $z<_L x$ and $y<_L z$ sum to two, whether $z$ lies inside or outside
+the two positions. Each unpaired backward order contributes at least one
+to this sum, and contributes two if $y<_L z<_L x$. The loss term supplies
+the missing unit in the first case. The remaining forward orders contribute
+nonnegatively. Divide the totals by $N$.
+\end{proof}
+
+\paragraph{Two kinds of loss.}
+The easier quantity $\Pr(B_{xy})$ also bounds the error. The refinement
+matters when $z$ often sits between the moving endpoints on the failed
+swaps. In the first example of Section~3 it halves the error allowance.
+The exchange argument itself requires no majority order.
+
+\newpage
+\section{Finding short comparisons}
+A \emph{strict majority order} $M$ lists all labels once and satisfies
+$p(x,y)>1/2$ whenever $x<_M y$. We assume such a list exists from here
+on. It respects every precedence in $P$. Ties and majority cycles are
+excluded by this hypothesis. Write
+\[
+  m(x,y)=\min\{p(x,y),p(y,x)\},\qquad
+  \delta=\max_{x\ne y}m(x,y),\qquad
+  A=\max_{x,y\text{ consecutive in }M}m(x,y).
+\]
+Assume $n=|P|\ge 2$. For $x<_M y$ we have $m(x,y)=\rev(x,y)$.
+An oriented incomparable pair $(x,y)$ is \emph{critical} if
+$\pred(x)\subseteq\pred(y)$ and $\succs(y)\subseteq\succs(x)$, using
+strict predecessors and successors. In that case $B_{xy}$ is empty.
+
+\begin{theorem}[Shortest qualifying pair]\label{thm:short}
+Fix $0\le \tau\le\delta$. Choose $x<_M y$ with $\rev(x,y)\ge\tau$
+minimizing the distance in $M$. For every $x<_M z<_M y$ the three
+labels form an antichain, $(x,y)$ is noncritical and
+\[
+  0<2\rev(x,y)-\rev(x,z)-\rev(z,y)\le\loss_z(x,y).
+\]
+At width at most three, the intermediate labels form a chain in $P$.
+\end{theorem}
+\begin{proof}
+Both shorter comparisons have reverse probability below $\tau$, so
+$\tau>0$ if $z$ exists. Thus $x<_P y$ is impossible. If $x<_P z$,
+then $y<_L x$ implies $y<_L z$. If $z<_P y$, it implies $z<_L x$.
+Either would give a shorter qualifying pair. All reverse comparabilities
+contradict $M$. Theorem~\ref{thm:swap} gives the stated bound, excluding
+criticality. Two incomparable intermediate labels would make an
+antichain of size four together with the endpoints.
+\end{proof}
+
+\begin{corollary}\label{cor:two}
+At width at most two, $A=\delta$. The same holds at any width if, for
+every antichain $x<_M z<_M y$ of size three, $(x,y)$ is critical.
+\end{corollary}
+\begin{proof}
+Apply Theorem~\ref{thm:short} with $\tau=\delta$. Either hypothesis
+rules out an intervening label.
+\end{proof}
+
+For example, with the predecessor masks defined in Section~3, the masks
+$(0,1,0,5,3,1)$ give $42$ extensions and strict majority order
+$(0,2,1,5,3,4)$. This poset has width three, as witnessed from below
+by $\{1,2,5\}$. The module \code{Six} checks the criticality hypothesis
+of Corollary~\ref{cor:two} for every intermediate triple.
+
+\paragraph{Quantitative bound.}
+Let $\beta\ge0$. Suppose $\Pr(B_{xy})\le\beta$ for every majority-oriented incomparable
+pair. Then
+\[
+   A\ \ge\ \delta-\tfrac12\beta\,\lceil\log_2(n-1)\rceil .
+\]
+Start with a maximizing pair. Split at a central position and keep the
+better half. By Theorem~\ref{thm:swap} this costs at most $\beta/2$ each
+time. Comparable endpoints have reverse probability zero, so any half
+works for them. A span at most $2^k$ falls to at most $2^{k-1}$ in one
+step when $k>0$ and the endpoints are still nonconsecutive.
+
+\newpage
+\section{Exact failures of adjacent maximization}
+
+Number the labels from zero. For a list of masks $q$, define $i<_P j$ if
+bit $i$ of $q_j$ is set, with bit zero least significant. Each example
+specifies the entire strict order. In the table the last row gives the counts
+$N\rev(M_i,M_{i+1})$ from left to right.
+
+\begin{center}
+\renewcommand{\arraystretch}{1.35}
+\begin{tabular}{@{}lcc@{}}
+\hline
+& Nine labels & Ten labels\\
+\hline
+$q$ & $(0,1,0,0,3,0,59,13,123)$ & $(16,0,17,23,0,16,2,95,223,114)$\\
+$M$ & $(0,3,2,1,5,4,6,7,8)$ & $(4,1,0,5,2,6,3,7,9,8)$\\
+Width & $4$ & $3$\\
+$N$ & $566$ & $347$\\
+Unique maximizing pair & $(2,5)$ & $(5,6)$\\
+$\delta$ & $282/566$ & $172/347$\\
+$A$ & $280/566$ & $171/347$\\
+Adjacent counts & \small $159,253,278,280,143,0,266,160$ &
+\small $113,124,91,171,166,81,0,149,106$\\
+\hline
+\end{tabular}
+\end{center}
+
+\begin{theorem}\label{thm:failure}
+Each column defines a poset with the indicated strict majority order and
+optima. In particular $1/3<A<\delta$ in both cases.
+\end{theorem}
+\begin{proof}
+Use the following finite enumeration. For a remaining set $S$, let
+$\mathcal E(\varnothing)$ consist of the empty list. Otherwise take
+\[
+  \mathcal E(S)=
+  \bigsqcup_{\substack{x\in S\\\pred(x)\cap S=\varnothing}}
+    \{\,x::L\mid L\in\mathcal E(S\setminus\{x\})\,\}.
+\]
+Every extension begins with an eligible label, and every such prefix
+followed by a valid suffix is legal. Different prefixes are disjoint, so
+induction gives each extension exactly once.
+
+For each column the Lean kernel checks irreflexivity, transitivity, both
+width bounds and the full matrix counting $i<_L j$ by this recurrence.
+It checks $2N\rev(x,y)<N$ for every $x<_M y$, the entire adjacent row,
+and that the only oriented pair reaching the displayed maximum is the
+one shown. The checked matrices and proofs are in \code{Nine} and
+\code{Ten} under \code{MathProofs.MajorityChord}.
+\end{proof}
+
+In the first column the single intervening label is $1$. The exchange
+deficit in counts is $2(282)-278-280=6$. There are $60$ failed
+backward swaps, of which $30$ contribute to the loss. In the second
+column the middle label is $2$, the deficit is $2(172)-171-166=7$,
+and $35$ of $60$ failures contribute. Thus the loss can be strictly
+smaller than the full failure probability and still exceed the deficit.
+
+\newpage
+\section{Transferring a threshold across a chain}
+The second example shows that a chain of intermediate labels alone
+does not force $A=\delta$. An additional bound on the comparisons
+with those labels does suffice for a threshold.
+
+\begin{theorem}[Transfer]\label{thm:transfer}
+Take $0\le t\le 1/2$ and $a<_M b$ with $\rev(a,b)\ge t$. Suppose the intermediate labels
+form a chain in $P$ and each such label $z$ satisfies
+\[
+  p(z,b)-p(z,a)\ \le\ 1-2t.
+\]
+Then $A\ge t$.
+\end{theorem}
+\begin{proof}
+If $a,b$ are consecutive, the conclusion follows. Otherwise let $x,y$
+be the first and last intermediate labels, allowing $x=y$. If
+$p(x,a)\ge t$, use $(a,x)$. Otherwise $p(y,a)\le p(x,a)<t$ by the
+chain condition. Thus $p(y,b)<1-t$ and $p(b,y)>t$. Use $(y,b)$.
+\end{proof}
+
+\begin{theorem}[Autonomous triple]\label{thm:triple}
+Suppose $P$ has width at most three and contains three labels $a,b,c$
+whose only internal relation is $a<_P c$. If every external label is
+below all three, above all three, or incomparable to all three, then
+$A\ge 1/3$.
+\end{theorem}
+\begin{proof}
+The internal orders $bac,abc,acb$ occur equally often. Exchanging $a,b$
+pairs the first two classes, and exchanging $b,c$ pairs the last two.
+Each exchange respects external relations by hypothesis. Thus
+$p(b,a)=p(c,b)=1/3$, giving $a<_M b<_M c$.
+
+For an external label $z$, split the extensions with $z<_L b$ according
+to whether $b<_L c$. When $b<_L c$, exchanging $a,b$ preserves $a<_L c$
+in the new list and injects into the extensions with $z<_L a$. The
+other part has probability at most $p(c,b)=1/3$. This gives the
+transfer bound at $t=1/3$.
+
+Every label between $a$ and $b$ in $M$ is external and incomparable
+to the entire triple. Two such incomparable labels together with
+$a,b$ would violate the width bound. Theorem~\ref{thm:transfer} applies.
+\end{proof}
+
+\paragraph{Scope and verification.}
+For a real threshold $t$, requiring $T=\lceil Nt\rceil$ votes is exact.
+In Theorem~\ref{thm:transfer} we have $T<Nt+1$, so
+\[
+ Np(z,b)+2T<Np(z,a)+N+2.
+\]
+Both sides are integers. Lean uses the equivalent upper bound
+$Np(z,a)+N+1$. If the first comparison fails, then $Np(y,a)\le T-1$,
+so $Np(y,b)\le N-T$ as required. The autonomous case has $3T=N$.
+
+The formal proofs use \code{MajorityChord.headline} for the main result,
+\code{Nine.maxima} and \code{Ten.maxima} for both rational optima, and
+\code{AutonomousThree.adjacent_third} for the triple. The examples leave
+the general consecutive one-third question open. We make no minimality
+or priority claim.
+
+\end{document}
