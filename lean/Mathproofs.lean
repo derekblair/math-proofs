@@ -167,3 +167,6 @@ import MathProofs.RankC4
 
 -- Exact fixed min-plus formula complexity of directed TSP (PR #180).
 import MathProofs.TropicalTSP
+
+-- Majority-order balance, exchange bounds and nonadjacent maximizers (PR #184).
+import MathProofs.MajorityChord
