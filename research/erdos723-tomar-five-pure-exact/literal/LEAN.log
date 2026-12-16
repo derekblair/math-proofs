@@ -1,0 +1,2 @@
+'PureNearMiss.ambient_pair_cover' depends on axioms: [propext]
+'PureNearMiss.three_closed_on_line' does not depend on any axioms
