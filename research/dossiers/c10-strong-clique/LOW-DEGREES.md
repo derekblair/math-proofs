@@ -129,14 +129,15 @@ an exterior contact type it enumerates every nonempty feasible true
 spoke subset. Only forced exterior edges are retained. The node
 search excludes 29 selected edges across the entire cap-six support
 census. Run `node replay-cap6.js` and compare with
-`exact-cap6-replay.log`. This is an exact replay plus paper reduction,
-not a Lean-certified upper bound.
+`exact-cap6-replay.log`. The [formal proof](../../../lean/MathProofs/C10StrongClique.lean)
+gives the same upper bound independently of this replay.
 
 ### An alternative proof for five matched pairs at cap six
 
-This is a paper argument. The corresponding Lean obligation
-`¬ C10Profile.Obstruction 6 5` remains open. The argument uses no
-enumeration of support graphs.
+The [Lean proof](../../../lean/MathProofs/C10StrongClique/Six/Main.lean)
+of `Six.five_pairs` proves `¬ C10Profile.Obstruction 6 5` and also
+excludes five matched pairs at cap seven. It uses no enumeration
+of support graphs.
 
 Assume there are exactly 29 selected edges in H with matching number
 five. The ambient graph G has maximum degree six and no ordinary

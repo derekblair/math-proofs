@@ -1,15 +1,16 @@
 # Degree cap eight: exact C10-free strong-clique maximum 39
 
-The [Lean proof](../../../lean/MathProofs/C10StrongClique.lean) now covers
-matching numbers at most five and at least seven. The case of six
-matched pairs still relies on the external replay below. The exact 39-edge attainment
+The [Lean theorem](../../../lean/MathProofs/C10StrongClique.lean)
+`C10Profile.exact_eight` proves the full result. For matching number six
+it uses a [minimum-support argument](../../../lean/MathProofs/C10StrongClique/Sparse/Minimum.lean)
+and kernel-checked certificates, independently of the external replay
+below. The 39-edge attainment
 [is verified in Lean](https://github.com/derekblair/math-proofs/blob/d07694461fc06a40e417fdf09cc62a88ad5baa9c/research/dossiers/even-cycle-strong-clique/OneChordCounterexample.lean#L396).
 The optional `python3 witness8.py` independently checks a different
 19-vertex attainment with 51 ambient edges: all of K8,4 and four/three
 spokes at two hubs on the larger side are selected, while the twelve
 bridges between the two new endpoint sets are not selected.
-This is the missing cap in the numerical profile, not a second
-disproof of Conjecture 7. The conjecture's original expression gives
+The conjecture's original expression gives
 36 at this cap.
 
 ## Matchings of size six through eight

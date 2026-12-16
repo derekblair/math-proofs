@@ -1,4 +1,6 @@
-import MathProofs.C10StrongClique.Compression
+import MathProofs.C10StrongClique.Sparse.Main
+import MathProofs.C10StrongClique.Sparse.Order
+import MathProofs.C10StrongClique.Six.Main
 import MathProofs.C10StrongClique.Tail
 import MathProofs.C10StrongClique.Contacts.Five.Main
 import MathProofs.C10StrongClique.Contacts.Seven
@@ -6,8 +8,8 @@ import MathProofs.C10StrongClique.Middle.Eight
 import MathProofs.C10StrongClique.Middle.TenCover
 
 /-! Strong-clique profile for finite simple graphs without ordinary
-ten-cycles. The lower bounds hold at every degree. The middle upper
-bounds are isolated as a bounded obstruction problem. -/
+ten-cycles. The sharp linear bound begins at degree nine.
+Theorem `C10Profile.exact_verified` gives the maximum at every degree. -/
 
 namespace C10Profile
 
@@ -57,35 +59,24 @@ theorem exact_ten : IsGreatest (sizes 10) 54 := by
   · have := Contacts.seven (by decide : 8 ≤ 10) le_rfl inc st no deg m
     omega
 
-theorem exact_linear (d : ℕ) (h : 10 ≤ d) : IsGreatest (sizes d) (9*d-36) := by
-  by_cases e : d = 10
-  · subst d; exact exact_ten
-  exact exact_tail d (by omega)
-
-theorem exact_verified (d : ℕ) (range : d ≤ 5 ∨ 10 ≤ d) :
-    IsGreatest (sizes d) (target d) := by
-  rcases range with h|h
-  · by_cases l : d ≤ 2
-    · exact exact_small d l
-    by_cases a : d = 3
-    · subst d; exact exact_three
-    by_cases b : d = 4
-    · subst d; exact exact_four
-    rw [show d = 5 by omega]; exact exact_five
-  · rw [tail_eq (by omega)]
-    exact exact_linear d h
-
-/-- Matching numbers still to be excluded, grouped by degree cap. -/
-def remaining (d k : ℕ) : Prop :=
-  (6 ≤ d ∧ d ≤ 7 ∧ k = 5) ∨ (7 ≤ d ∧ d ≤ 9 ∧ k = 6)
-
-theorem cases_left {d k : ℕ} (lo : 6 ≤ d) (hi : d ≤ 9) (w : window d k) (o : Obstruction d k) :
-    remaining d k := by
+/-- All possible matching numbers in a compressed counterexample at
+caps six through nine lead to contradictions. -/
+theorem middle {d k : ℕ} (lo : 6 ≤ d) (hi : d ≤ 9) (w : window d k) :
+    ¬ Obstruction d k := by
+  intro o
+  have small : ¬ (d ≤ 7 ∧ k = 5) := by
+    rintro ⟨h,rfl⟩
+    exact Six.five_pairs (by omega) o
   obtain ⟨V,_,G,H,_,_,c,m,sub,strong,free,cap,count,_⟩ := o
   have mid : ¬ (d = 6 ∧ k = 6) := by
     rintro ⟨rfl,rfl⟩
     have := Ports.cap_six sub strong free cap m
     change H.edgeFinset.card = 29 at count
+    omega
+  have six : ¬ (7 ≤ d ∧ k = 6) := by
+    rintro ⟨l,rfl⟩
+    have r : d = 7 ∨ d = 8 ∨ d = 9 := by omega
+    have := Sparse.upper r (Sparse.all r) sub strong free cap m
     omega
   have b : ¬ (d = 7 ∧ k = 7) := by
     rintro ⟨rfl,rfl⟩
@@ -102,28 +93,42 @@ theorem cases_left {d k : ℕ} (lo : 6 ≤ d) (hi : d ≤ 9) (w : window d k) (o
     have := Contacts.seven l u sub strong free cap m
     omega
   unfold window at w
-  unfold remaining
   omega
 
-/-- The full proposed profile at any cap is equivalent to excluding
-a bounded family of graphs at that cap. -/
-theorem exact_iff (d : ℕ) : IsGreatest (sizes d) (target d) ↔
-    ∀ k, remaining d k → ¬ Obstruction d k := by
-  constructor
-  · rintro h k _ ⟨V,_,G,H,_,_,_,_,sub,strong,free,cap,count,_⟩
-    have a := h.2 (show target d + 1 ∈ sizes d from
-      ⟨V,inferInstance,G,H,inferInstance,inferInstance,sub,strong,free,cap,count⟩)
-    omega
-  · intro no
-    by_cases r : d ≤ 5 ∨ 10 ≤ d
-    · exact exact_verified d r
-    refine ⟨attained d,?_⟩
-    rintro _ ⟨V,_,G,H,_,_,sub,strong,free,cap,rfl⟩
-    by_contra! h
-    obtain ⟨k,w,o⟩ := compress (by omega) (by omega) sub strong free cap h
-    exact no k (cases_left (by omega) (by omega) w o) o
+/-- The exact strong-clique maximum for every degree cap. -/
+theorem exact_verified (d : ℕ) : IsGreatest (sizes d) (target d) := by
+  by_cases l : d ≤ 2
+  · exact exact_small d l
+  by_cases a : d = 3
+  · subst d; exact exact_three
+  by_cases b : d = 4
+  · subst d; exact exact_four
+  by_cases f : d = 5
+  · subst d; exact exact_five
+  by_cases t : d = 10
+  · subst d; exact exact_ten
+  by_cases h : 11 ≤ d
+  · rw [tail_eq (by omega)]
+    exact exact_tail d h
+  refine ⟨attained d,?_⟩
+  rintro _ ⟨V,_,G,H,_,_,sub,strong,free,cap,rfl⟩
+  by_contra! large
+  obtain ⟨k,w,o⟩ := compress (by omega) (by omega) sub strong free cap large
+  exact middle (by omega) (by omega) w o
 
-theorem profile_iff : (∀ d, IsGreatest (sizes d) (target d)) ↔
-    ∀ d k, remaining d k → ¬ Obstruction d k := forall_congr' exact_iff
+theorem exact_six : IsGreatest (sizes 6) 28 := exact_verified 6
+theorem exact_seven : IsGreatest (sizes 7) 34 := exact_verified 7
+theorem exact_eight : IsGreatest (sizes 8) 39 := exact_verified 8
+theorem exact_nine : IsGreatest (sizes 9) 45 := exact_verified 9
+
+theorem exact_linear (d : ℕ) (h : 9 ≤ d) : IsGreatest (sizes d) (9*d-36) := by
+  rw [← tail_eq h]
+  exact exact_verified d
+
+theorem no_obstruction (d k : ℕ) : ¬ Obstruction d k := by
+  rintro ⟨V,_,G,H,_,_,_,_,sub,strong,free,cap,count,_⟩
+  have b := (exact_verified d).2 (show target d + 1 ∈ sizes d from
+    ⟨V,inferInstance,G,H,inferInstance,inferInstance,sub,strong,free,cap,count⟩)
+  omega
 
 end C10Profile

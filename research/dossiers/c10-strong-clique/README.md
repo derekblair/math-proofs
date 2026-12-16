@@ -1,17 +1,17 @@
-# C10-free strong cliques and the proposed exact profile
+# Exact strong-clique profile for C10-free graphs
 
-**Formal verification is partial.** The [paper](../../../preprints/c10-strong-clique/paper.pdf)
-and [Lean proof map](../../../lean/docs/c10-strong-clique.md) give unconditional
-exact values for caps 0 through 5 and every cap at least 10. All lower bounds
-are proved in Lean. For caps 6 through 9 some upper bounds in this dossier
-still rely on paper arguments and external computations. See
-[VERIFY-183](../../../VERIFY-183.md) for the remaining obligations.
+The [Lean theorem](../../../lean/MathProofs/C10StrongClique.lean)
+`C10Profile.exact_verified` proves the maximum at every degree cap.
+See the [paper](../../../preprints/c10-strong-clique/paper.pdf),
+[proof map](../../../lean/docs/c10-strong-clique.md) and
+[verification record](../../../VERIFY-183.md). The historical calculations
+below use other routes for several of the finite cases.
 
 The dossier concerns the C10 case of
 [Cames van Batenburg–Kang–Pirot Conjecture 7](https://arxiv.org/html/1903.06087#S1).
 It proposes the value 9Δ − 36 for Δ ≥ 9. At cap 8 the original formula
 is false by the [one-chord family](../even-cycle-strong-clique/OneChordCounterexample.lean).
-The proposed maxima in finite simple graphs with no ordinary ten-cycle are
+The maxima in finite simple graphs with no ordinary ten-cycle are
 
 | Maximum degree at most Δ | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | Δ≥9 |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -20,7 +20,8 @@ The proposed maxima in finite simple graphs with no ordinary ten-cycle are
 See [caps zero through six](LOW-DEGREES.md), [cap seven](DEGREE7.md),
 and [cap eight](DEGREE8.md). An [alternative cap-six argument](LOW-DEGREES.md#an-alternative-proof-for-five-matched-pairs-at-cap-six)
 uses only the matching decomposition, degree sums and short paths for
-the remaining five-pair case. It has not been formalized. The computations and replay instructions
+five matched pairs. The [formal proof](../../../lean/MathProofs/C10StrongClique/Six/Main.lean)
+covers both caps six and seven. The computations and replay instructions
 below describe the original research checks. The formal proof uses
 separate certificates checked by the Lean kernel. No priority claim.
 

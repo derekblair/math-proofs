@@ -1,14 +1,14 @@
 # Strong cliques in C₁₀-free graphs
 
-Let F(d) be the largest size of a strong clique of edges in a finite simple graph of maximum degree at most d containing no ordinary cycle of length ten. We prove the sharp formula F(d) = 9d − 36 for d ≥ 10 and the exact values through d = 5. We construct examples at every cap and give a matching reduction for the remaining upper bounds.
+Let F(d) be the largest size of a strong clique of edges in a finite simple graph of maximum degree at most d containing no ordinary cycle of length ten. We determine F(d) at every cap. The sharp linear formula F(d) = 9d − 36 holds for d ≥ 9. At d = 8 the answer is 39.
 
-### The proposed exact profile
+### The exact profile
 
 | Degree cap d | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | d ≥ 9 |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| Target T(d) | 0 | 1 | 5 | 10 | 18 | 22 | 28 | 34 | 39 | 9d − 36 |
+| F(d) = T(d) | 0 | 1 | 5 | 10 | 18 | 22 | 28 | 34 | 39 | 9d − 36 |
 
-Every entry is attained. The upper bounds at d = 6 through 9 are claims of the accompanying research dossier, with their status discussed in §8. In particular, extending the formula down to d = 8 would give 36, three short of an explicit example.
+Every entry is attained. Extending the linear formula to d = 8 gives 36, three short of an explicit example. The key upper-bound step at caps seven through nine is to minimize the number of ambient edges spanned by a maximum matching.
 
 Write G for the host and H for the spanning graph of selected edges. We require H ⊆ G. Two edges of H must share a vertex or have an edge of G joining their endpoints. We allow chords in the forbidden cycle. Both the degree restriction and the cycle restriction apply to G.
 
@@ -216,6 +216,135 @@ In both cases each consecutive pair has at least four common exterior neighbors 
 
 ---
 
+## 5.4. Five pairs at caps six and seven
+
+Let d = 6 or 7. Suppose H has matching number five and exactly 6d − 7 selected edges, one more than the target. For a set S of n vertices write e and g for the selected and ambient edge counts inside S. For v outside S let t(v) count its ambient contacts in S. The degree budget gives
+
+> ∑ t(v) ≤ dn − 2g.
+
+A selected edge xy outside S requires a cover of its e edges by the contacts of x and y, by strength. Let a be the number of distinct contacts. Each contact has at most d − 1 slots inside, and the other vertices can see only contacts by selected edges. Thus
+
+> 2e ≤ a(d − 1) + (n − a)a,      a ≤ t(x) + t(y).
+
+Substitution shows that a ≥ d − 1 in each row below. Consequently an outside vertex x with b selected neighbors outside S needs a total of at least t(x) + b max(0, d − 1 − t(x)) contacts, counting x and those neighbors.
+
+| Order at most | Cap | Selected edges at least | Available contacts at most |
+|---|---|---|---|
+| 7 | 6 | 17 | 8 |
+| 7 | 7 | 21 | 7 |
+| 9 | 6 | 21 | 12 |
+| 9 | 7 | 28 | 7 |
+
+### Seven vertices
+
+In either of the first two rows there are at least four selected edges wholly outside S, since at most dn − e selected edges meet S. Two disjoint ones exceed the contact budget. Also b ≥ 3 implies t(x) ≤ d − 3, so x and three neighbors need at least d + 3 contacts, again impossible. With all outside degrees at most two, a fixed outside edge meets at most three outside edges counting itself. This rules out both rows.
+
+### A ten-vertex test
+
+For any ten-vertex graph J under consideration extend it to a maximal K as in §5.2. Among missing edges in K take one of maximum degree sum, with degrees r ≤ s. Thus r ≤ 4, and the 9 − s ≥ r nonneighbors of the second endpoint other than itself have degree at most r. In J at least max(1,r) vertices have degree at most r. Their total deficit from d is at least max(1,r)(d − r).
+
+---
+
+## 5.5. Excluding the large pieces
+
+On ten vertices with at least 5d − 7 selected edges we claim g ≤ 6d − 10. At cap seven, 33 ambient edges would leave total deficit at most four, impossible by the test. At cap six, 27 ambient edges leave at most six, so r ≤ 1. Delete a vertex of degree at most one. Nine vertices with at least 26 ambient and 22 selected edges remain. Only two contacts are available, so no selected edge avoids the nine by §5.4. The total is at most 54 − 26 = 28.
+
+### Eleven vertices containing all selected edges
+
+Delete any vertex of minimum selected degree m. The ten remaining vertices induce a selected graph J of minimum degree at least m − 1. At cap seven the deficit is 2m. For 0 ≤ r ≤ 4 and m ≤ r + 1 this is less than max(1,r)(7 − r), a contradiction.
+
+At cap six we have 3 ≤ m ≤ 5 by the ten-vertex bound and the degree sum. The deficit in J is 2 + 2m. If r = 2 then m = 3 and the two low vertices together with the deleted one cost nine units of deficit in the original eleven, which have just eight. If r = 3 then m = 4 by the test.
+
+Suppose r = 4 and m ≤ 4. Let a,b,c count the vertices in K of degree at most four, exactly five and at least six. Then 2a + b ≤ 10, so c ≥ a ≥ 4. The endpoint of degree four sees all c vertices. Thus a = c = 4 and b = 2. Equality forces the six vertices in the first two groups to retain their K-degrees in J. They all see the last four. Those four are saturated. Two neighbors of the deleted vertex on the six-side can be joined by a path of length eight in this complete bipartite graph, closing a ten-cycle.
+
+In all surviving cases m is four or five and r = m − 1. At least m − 1 neighbors of each minimum vertex also have degree m, by the test applied after deleting it. For m = 4 there are exactly four minimum vertices and the others have degree six. For m = 5 there are eight minimum vertices and three of degree six. At most one edge per minimum vertex crosses between the classes. The sixes therefore span at least 19 edges on seven vertices or five on three, both impossible.
+
+---
+
+## 5.6. Reduction to a five-vertex cover
+
+Use the pieces of §3. If some piece has positive index h, at least one such piece contributes at least dh − (7 − d) selected edges. Otherwise the total falls short of 6d − 7. For h = 1,2 the complete graph bound falls short. Sections 5.4–5.5 exclude h = 3,5.
+
+For h = 4 the piece S has order at most nine and e ≥ 5d − 7. In fact e ≤ 3d + 7. Otherwise fewer than d − 1 contacts remain. Every selected edge must then meet S, giving at most 9d − e in total. If the deletion set is empty the other pieces contribute at most three and we are done.
+
+Thus the deletion set is a singleton x and all other pieces are trivial. We have e + t(x) ≤ 6d − 10 by the ten-vertex bound if S has order nine, or by 2e + t(x) ≤ 8d otherwise. In particular t(x) ≤ d − 3. At least three selected neighbors of x must be outside S. Together they require at least d + 3 contacts by §5.4, yet only 9d − 2e ≤ 14 − d are available. Thus all pieces are trivial and a cover of size five is necessary.
+
+### Three full vertices
+
+Write X for the ambient neighborhood of a cover vertex x outside the cover. Call x full when all d neighbors are outside and selected. With m ambient edges within the cover, the sum of selected exterior degrees lies between 6d − 7 − m and 5d − 2m. All five vertices are full at cap seven. At cap six at least three are full and the others have at least five selected exterior neighbors.
+
+For a full p and another cover vertex q, let A and B be their respective exclusive selected neighbors, those outside the other’s ambient neighborhood. Every edge between A and B is present. Suppose both have size at least three and R = P ∩ Q is nonempty. A third cover vertex v cannot see both a in A and u in R, or both a in A and b in B. Indeed, for distinct a,a′,a″ in A and b,b′,b″ in B the respective ten-cycles are
+
+> p, a′, b, q, b′, a″, b″, a, v, u, p
+
+> p, a, v, b, a′, b′, a″, b″, q, u, p.
+
+---
+
+## 5.7. Closing the cover
+
+Choose three full vertices x,y,z and call the others w,t. At cap seven every pair shares at least four exterior neighbors by §4. At cap six a full pair shares at least three, and a full vertex p shares at least two with any other q. If the latter intersection has size two, each exclusive set of §5.6 has at least three elements. Another full vertex sees at least three points of P and two of Q. It sees a point of A and a point of either R or B, since at most one member of Q is unselected. This contradicts §5.6.
+
+### Two three-edge paths
+
+If two full vertices x,y share just three points R, then z and w each see at least three points of X and three of Y. By §5.6 both see all of R and miss both exclusive sets. Thus X ∩ Y = Y ∩ Z = R. Form paths of length three from x to y and y to z via exclusive selected neighbors outside R. Choose distinct interiors at y and distinct interiors at x,z. The two groups are disjoint by adjacency to y. Close from z through w to x using two different points of R. This is a ten-cycle.
+
+### Five intersections
+
+We may now take |X ∩ Y| ≥ 4. Go around the order x,y,w,z,t,x. Distinct representatives of the five consecutive intersections give an alternating ten-cycle. If none exist, Hall’s theorem gives a deficient subfamily. All intersections have size at least three. A deficient four must therefore omit X ∩ Y and consist of four copies of a triple R. In this case all five see R. Use the two three-edge paths on w,z,t outside R and close through x via R. Both w and t have at least two choices outside R and z has at least three.
+
+A deficient five requires all intersections to lie in R = X ∩ Y of size four. Use the two paths on x,y,w outside R. Both x and y have at least two choices there and w has at least one. The choices at y miss both x and w, and the choices at x,w miss y. Close through t using two different points of R, since w and t each see at least three of the four and x sees all four.
+
+This excludes five matched pairs at both caps and completes the upper bound at cap six.
+
+---
+
+## 5.8. Six pairs at caps seven through nine
+
+Among all maximum matchings choose one whose twelve endpoints span as few edges of G as possible. This choice gives an extra test for a root. For an endpoint x write y for its mate, S for the support and z for a selected exterior neighbor of x. Replacing xy by xz gives another matching of size six. Only the edges incident to the vertex being exchanged can change inside the support. Therefore
+
+> |N(z) ∩ (S − {y})| ≥ |N(y) ∩ S| ≥ degree in L at y.
+
+All neighborhoods here are ambient. An eight-edge path in L from x to v forbids z from seeing v. Thus if the vertices of S other than y that remain possible contacts are fewer than the degree of y in L, x has no selected exterior neighbor. This argument needs only the paths used for the exclusions. Relabelling the pairs preserves minimality because it leaves S unchanged.
+
+### Counting the two ends together
+
+Apply §5.1 and the new test to bound each row. Choose the vertices at which to reserve slots, possibly making this choice separately in different branches. Each matched pair has three possibilities. Its first row is empty, its second row is empty, or both rows have size at most one. Indeed, two distinct exterior ends would augment the matching. These cases can overlap.
+
+At a terminal count, set the charge for each reserved row to zero. If the two remaining bounds are a,b then their combined charge is at most
+
+> min(a + b, max(a, b, 2)).
+
+Sum these charges over the pairs. Add the charge for reserved slots and the internal count from §5.1. This pays even for optional selected edges incident to two reserved vertices.
+
+### Two nonadjacent roots
+
+Suppose x and y are nonadjacent and each misses the mate of the other. Suppose also that L has an eight-edge path between x and y. Every exterior neighbor of one misses the other. The selected exterior neighbors at each end together with its matched partner are therefore exclusive. By §4 one of these sets has size at most three. In the corresponding branch its exterior row has size at most two.
+
+---
+
+## 5.9. The six-pair certificates
+
+Of the 236 representatives, 235 are eliminated in one order at all three caps. An omitted edge would either close a nine-edge path or realize a previously excluded representative. A transfer gives a permutation of the twelve labels that respects the matching and carries each required edge into the enlarged support. The 235 checks use 582 such transfers and four applications of the two-root test. At cap seven two representatives use further splits on optional edges.
+
+| Cap | Terminal counts | Upper bound |
+|---|---|---|
+| 7 | 262 | 34 |
+| 8 | 257 | 39 |
+| 9 | 257 | 45 |
+
+### The last representative
+
+Six centers form a clique and each has a matched private leaf. Any extra edge on the twelve labels gives an earlier case. Replace the center edge between the affected pairs by the extra edge. Up to permutations the result depends only on whether the new edge joins two leaves or a center and a leaf. Both occur among the 235.
+
+Every selected edge missing the centers must now join a leaf to an exterior vertex. Call such an exterior vertex a carrier. Write Cᵢ and Lᵢ for a center and its matched leaf. If Lᵢx is selected, strength with each other matched pair implies that x sees either the center or the leaf in every pair.
+
+Suppose distinct carriers x and z see leaves Lᵢ and Lⱼ with i ≠ j. Choose distinct a and b outside i and j. Form a path from Cᵢ through Lᵢ and x to Cₐ, inserting Lₐ if x misses Cₐ. Similarly go from Cⱼ through Lⱼ and z to Cᵦ. These disjoint paths have length three or four. Connect Cᵢ to Cⱼ and Cₐ to Cᵦ by clique edges. For each path of length three, lengthen one connector by inserting a spare center, using different connectors and centers if necessary. This gives a ten-cycle.
+
+One carrier contributes at most six selected edges missing the centers. With several carriers, all see just the same leaf among the six. Each sees all five other centers. Any one of these centers already sees the other five centers, so there are at most d − 5 carriers. Thus at most six edges miss the centers. The total is at most 6d − 15 + 6 = 6d − 9, within the stated bounds.
+
+---
+
 ## 6. The seven-pair case
 
 For each two matched edges choose one ambient bridge. Grow this graph by adjoining one matched pair at a time and choosing one of four bridges to each earlier pair. Discard a branch only on exhibiting a ten-cycle. A permutation preserving pairs identifies each surviving extension with a listed representative. This preserves every realized configuration, even when the host has additional edges.
@@ -268,25 +397,27 @@ Thus each wide end of xy meets every selected outside edge. If both are wide thi
 
 ---
 
-## 8. What the verification establishes
+## 8. Assembling the sharp bound
 
-The formal statements use a set of attainable sizes and its greatest element. The construction proves membership at every cap. Sections 2–7 give the upper bound for d ≤ 5 and d ≥ 10. The eight-pair proof applies at every degree. In particular, the latter rules out any obstruction with a matching of size eight, even in the middle range.
+Suppose there are more than T(d) selected edges. Keep exactly T(d) + 1 and restrict the ambient graph to their endpoints. This preserves all bridges needed for strength and cannot create a cycle. If a maximum selected matching now has size k, its edges use 2k vertices and each additional edge introduces at most one. Thus at most T(d) + 1 + k vertices remain.
 
-### A finite obstruction problem
+Sections 1 and 2 handle caps at most three. At every larger cap the following table gives the possible matching sizes after the initial bounds and identifies the arguments that exclude them. For caps four through ten the lower ends follow from §5. Seven matched pairs require degree at least seven. Section 7 handles every matching of size at least eight.
 
-If an upper bound fails, keep exactly T(d) + 1 selected edges. Delete all vertices unused by those edges, retaining the induced ambient graph on the remainder. This preserves every bridge that could be needed and cannot create a cycle. For a maximum matching of the remaining selected edges, each of the k pairs uses two vertices and every other edge adds at most one. Thus at most T(d) + 1 + k vertices remain.
+| Cap | Matching sizes below eight | Sections giving the upper bound |
+|---|---|---|
+| 4 | 5 | 5 |
+| 5 | 5, 6 | 5.1, 5 |
+| 6 | 5, 6 | 5.4–5.7, 5 |
+| 7 | 5, 6, 7 | 5.4–5.7, 5.8–5.9, 5 |
+| 8 | 5, 6, 7 | 5.2, 5.8–5.9, 5.1 |
+| 9 | 6, 7 | 5.8–5.9, 5.1 |
+| 10 | 6, 7 | 5.3, 5.1 |
+| At least 11 | 0 through 7 | 3–4, 6 |
 
-The table gives necessary ranges for k, without asserting that any obstruction exists. The lower ends follow from the inequalities of §§3 and 5. Every seven-pair representative requires degree at least seven. Section 5 excludes six pairs at cap six, seven pairs throughout the middle range and five pairs at cap eight.
+This exhausts the possibilities. Together with the constructions it proves F(d) = T(d) for every nonnegative integer d.
 
-| Cap | Target | Edges to exclude | Matching size | Vertex limit |
-|---|---|---|---|---|
-| 6 | 28 | 29 | 5 | 34 |
-| 7 | 34 | 35 | 5–6 | 41 |
-| 8 | 39 | 40 | 6 | 46 |
-| 9 | 45 | 46 | 6 | 52 |
+### Formal statement and verification
 
-### Relation to the research dossier
+The Lean theorem C10Profile.exact_verified states that T(d) is the greatest element of the set of attainable sizes at cap d. Theorem exact_linear specializes it to 9d − 36 for d ≥ 9. The reduction to small graphs occurs inside the proof. The theorem itself has no order or matching restriction.
 
-The accompanying dossier reports exact upper bounds throughout this table. Its low-degree calculations extend paired representatives by additional ambient edges, then examine possible exterior neighbors and the edges needed between them. Its higher-degree notes combine matching decompositions with separate enumerations. The computations reported there are outside the verified proof. The table records precisely which degrees still require an upper bound in Lean.
-
-For the formal definitions and theorem statements see C10Profile in the Lean library, especially attained, exact_verified and profile_iff. The last theorem makes the exclusion of these bounded obstructions equivalent to the proposed complete profile. The proof map in lean/docs/c10-strong-clique.md links the mathematical steps to their modules. The dossier and its calculation records are in research/dossiers/c10-strong-clique.
+The proof map in lean/docs/c10-strong-clique.md links each step to its module. The Lean kernel checks the paths, permutations, counts and coverage of the finite certificates. The separate computations in research/dossiers/c10-strong-clique record how the cases were first studied. No correctness claim about an external search routine is needed.

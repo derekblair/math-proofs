@@ -1,7 +1,11 @@
 # Degree cap seven: exact C10-free strong-clique maximum 34
 
-The upper proof combines a paper reduction with exact finite replay.
-It is not a Lean theorem. No priority claim.
+The [Lean theorem](../../../lean/MathProofs/C10StrongClique.lean)
+`C10Profile.exact_seven` proves the sharp bound. Its proof uses
+[the five-pair argument](../../../lean/MathProofs/C10StrongClique/Six/Main.lean)
+and separate kernel-checked certificates for six and seven pairs.
+The paper reduction and external replay below describe the original
+research argument. No priority claim.
 
 ## Attainment
 
