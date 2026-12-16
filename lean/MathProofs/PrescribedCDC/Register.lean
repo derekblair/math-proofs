@@ -47,7 +47,14 @@ theorem enlarge {D E : List Row} (h : D ⊆ E) {a b : Row} (p : PairTest D a b) 
   · exact .inr ⟨c,h hc,k⟩
 
 def Orders (D : List Row) (a b : Row) : Prop :=
-  a.points.card + b.points.card ≤ 256 → ∀ e : Rename, PairTest D a (b.act e)
+  a.points.card + b.points.card ≤ 256 →
+  ¬Separated a.points.card b.points.card → ∀ e : Rename, PairTest D a (b.act e)
+
+theorem Orders.pair {D : List Row} {a b : Row} (h : Orders D a b)
+    (small : a.points.card + b.points.card ≤ 256) (e : Rename) : PairTest D a (b.act e) := by
+  by_cases s : Separated a.points.card b.points.card
+  · exact separated_pair D (by rwa [Row.act_card])
+  · exact h small s e
 
 /-- Only ordered pairs involving at least one non-seed row remain. -/
 def Pending (xs : List Row) : Prop :=
@@ -77,8 +84,8 @@ theorem test_sound (xs : List Row) (h : test xs = true)
     · intro _ e
       rw [Row.act_leaf]
       exact enlarge (List.take_subset 2 _) (seeds _)
-    · exact p.1 b hb
-  · exact p.2 a ha b hb
+    · exact (p.1 b hb).pair
+  · exact (p.2 a ha b hb).pair
 
 theorem relative_of_accepted (h : accepted = true) : Relative rows :=
   test_sound rest h first_pair

@@ -114,4 +114,61 @@ theorem SparseTests.sufficient {D : List Row} (ok : SparseTests D) (h : Row.leaf
       exact Nat.lt_of_not_ge s
     exact ⟨fun _ _ => .inl (dense_join big),fun _ => .inl (dense_inter big)⟩
 
+/-- Each row or column in the grid has sixteen points. -/
+theorem nibble_card : Fintype.card Nibble = 16 := by
+  simp only [Nibble,Bit,Fintype.card_fun,ZMod.card,Fintype.card_fin]
+  rfl
+
+theorem Row.Rich.sixteen {a : Row} (h : a.Rich) : 16 ≤ a.points.card := by
+  have enough (f : Nibble → Point) (inj : Function.Injective f)
+      (inside : ∀ u, f u ∈ a.points) : 16 ≤ a.points.card := by
+    have sub : univ.image f ⊆ a.points := by
+      intro p hp
+      obtain ⟨u,_,rfl⟩ := mem_image.mp hp
+      exact inside u
+    simpa only [card_image_of_injective _ inj,card_univ,nibble_card] using card_le_card sub
+  rcases h with ⟨v,hv⟩ | ⟨u,hu⟩
+  · exact enough (fun t => coords t v) (fun _ _ h => congrArg pvec h) hv
+  · exact enough (coords u) (fun _ _ h => congrArg vvec h) hu
+
+theorem Row.thin_card {a : Row} (h : ¬a.Rich) : a.points.card ≤ 240 := by
+  classical
+  have hole (u : Nibble) : ∃ v, coords u v ∉ a.points := by
+    by_contra! none
+    exact h (.inr ⟨u,none⟩)
+  let f (u : Nibble) := coords u (hole u).choose
+  have inj : Function.Injective f := fun _ _ eq => congrArg pvec eq
+  have dis : Disjoint (univ.image f) a.points := by
+    apply disjoint_left.mpr
+    intro p hp
+    obtain ⟨u,_,rfl⟩ := mem_image.mp hp
+    exact (hole u).choose_spec
+  have le := card_le_univ (univ.image f ∪ a.points)
+  rw [card_union_of_disjoint dis,card_image_of_injective _ inj,card_univ,nibble_card,grid_card] at le
+  omega
+
+def Separated (m n : ℕ) : Prop := (m ≤ 8 ∧ 248 ≤ n) ∨ (n ≤ 8 ∧ 248 ≤ m)
+
+instance (m n : ℕ) : Decidable (Separated m n) := by unfold Separated; infer_instance
+
+theorem gap_of_sizes {a b : Row} (x : a.points.card ≤ 8) (y : 248 ≤ b.points.card) :
+    a.Gap b := by
+  refine ⟨fun ha => ?_,?_,x,y⟩
+  · have := ha.sixteen
+    omega
+  · by_contra thin
+    have := Row.thin_card thin
+    omega
+
+/-- All pairs in the numerical gap are safe without testing intersections,
+cut bounds or membership of a join. This includes every exceptional
+disjoint pair found by the external replay. -/
+theorem separated_pair (D : List Row) {a b : Row}
+    (s : Separated a.points.card b.points.card) : PairTest D a b := by
+  rcases s with ⟨x,y⟩ | ⟨x,y⟩
+  · have g := gap_of_sizes x y
+    exact ⟨fun _ h => (h g.2.1).elim,fun _ => .inr (.inl g)⟩
+  · have g := gap_of_sizes x y
+    exact ⟨fun h _ => (h g.2.1).elim,fun _ => .inr (.inr g)⟩
+
 end MarkedTreeCut.FivePalette

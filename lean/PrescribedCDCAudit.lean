@@ -9,6 +9,7 @@ import Lean
 #print axioms MarkedTreeCut.FivePalette.Valid.solver
 #print axioms MarkedTreeCut.FivePalette.Relative.valid
 #print axioms MarkedTreeCut.FivePalette.SparseTests.sufficient
+#print axioms MarkedTreeCut.FivePalette.separated_pair
 #print axioms MarkedTreeCut.FivePalette.Register.first_pair
 #print axioms MarkedTreeCut.FivePalette.Register.accepted
 #print axioms MarkedTreeCut.FivePalette.Register.solver
