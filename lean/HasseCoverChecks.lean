@@ -11,6 +11,7 @@ import HasseOrderTerm
 import HasseTableFlow
 import HasseGridFilter
 import HasseGridSize
+import HasseController
 
 /-! Executable regression checks for the two standalone report trees.
 Run after building the modules listed in VERIFY-187.md. -/
@@ -169,6 +170,32 @@ def runFlowA (F : Flow ℕ) (m bursts : ℕ) (s : Store ℕ) : Option (Store ℕ
   match simulateA m 32 (flowProg F) bursts (some (F.entry some none),(Array.range m).map s) with
   | (none,a) => some fun k => a.getD k []
   | _ => none
+
+/-- The transitions from `(l, s)` to the halt, if at most `c` suffice. The halt
+transition of the exit label is one transition. -/
+def stepsWithin {K L : Type} [DecidableEq K] (p : Program K L) :
+    ℕ → Option L × Store K → Option ℕ
+  | 0, _ => none
+  | _+1, (none, _) => some 0
+  | c+1, (some l, s) => (stepsWithin p c (simulate p 1 (some l, s))).map (· + 1)
+
+/-- `simulate` in bursts of `c` labels on the stacks `ks`, which are copied into an
+array between bursts. The result carries the number of transitions up to the exit
+label, the halt transition excluded, which is the number counted by `Runs`. -/
+def simulateC {K L : Type} [DecidableEq K] (ks : List K) (c : ℕ) (p : Program K L) :
+    ℕ → ℕ → Option L × Array (List Bool) → Option (Store K × ℕ)
+  | 0, _, _ => none
+  | _+1, t, (none, a) =>
+      some (fun k => ((ks.idxOf? k).bind (fun i => a[i]?)).getD [], t)
+  | n+1, t, (some l, a) =>
+      let s : Store K := fun k => ((ks.idxOf? k).bind (fun i => a[i]?)).getD []
+      match simulate p c (some l, s) with
+      | (none, s') =>
+          match stepsWithin p c (some l, s) with
+          | some m =>
+              some (fun k => ((ks.idxOf? k).bind (fun i => (ks.map s')[i]?)).getD [], t + (m - 1))
+          | none => none
+      | (some l', s') => simulateC ks c p n (t + c) (some l', (ks.map s').toArray)
 
 /-- Stores on numbered stacks with the given contents and every other stack empty. -/
 def storeOf (l : List (ℕ × List Bool)) : Store ℕ := fun k => ((l.find? (·.1 == k)).map (·.2)).getD []
@@ -424,6 +451,66 @@ def testSizes (h n : ℕ) : Bool :=
       (List.range 130).all (fun k => k == r (.grid .G) || k == r .Wd || t k == s k)
   | none => false
 
+/-- The stacks of the controller check: the four ports and the work stacks below 101. -/
+def ctrlPorts : List (Port ℕ) :=
+  [.source,.size,.value,.output] ++ (List.range 101).map Port.work
+
+/-- The order stage on the ports: its width and table stacks are the size and source
+ports, and its other stacks keep the numbers of `loopIdx`. -/
+def ctrlReg : Loop.Reg → Port ℕ
+  | .width => .size
+  | .table => .source
+  | x => .work (loopIdx x)
+
+/-- The number of a work stack; the ports proper have number zero. -/
+def workIdx : Port ℕ → ℕ
+  | .work n => n
+  | _ => 0
+
+/-- The arithmetic unit of the controller check, on the work stacks 92 to 98. -/
+def stubWiring : Arith.Wiring (Port ℕ) :=
+  ⟨.work 92,.work 93,.work 94,.work 95,.work 96,.work 97,.work 98⟩
+
+/-- Push the fixed word `l` onto the stack `A`, its first bit on top. -/
+def pushWord (A : Port ℕ) (l : List Bool) : Flow (Port ℕ) :=
+  l.reverse.foldr (fun b F => Flow.seq (put A b) F) Flow.nop
+
+/-- Run the controller on `I` with a consumer that adds one per core order at width 8:
+the accumulator and the word of one are laid down before the loop, the unit adds the
+word of one in each round, and the word of one is dropped after the loop. On a chain
+every core order has one extension, so the total is the count. The preparation and
+the loop must stay within the summed bound, leave the word of one on the accumulator,
+and restore the word of one and every other private stack. The cleanup and the
+readout must take exactly the sum of their costs, leave the output port with the
+reversed accumulator word of one, and empty every other port. -/
+def testController (I : Input) : Bool :=
+  let r := ctrlReg
+  let Acc : Port ℕ := .work 90
+  let W := 8
+  let pre := Flow.seq (pushWord Acc (enc W 0)) (pushWord (.work 91) (enc W 1))
+  let round := Arith.incrFlow stubWiring (.work 91) Acc (.work 99) (.work 100)
+  let post := dropAll (.work 91)
+  let s : Store (Port ℕ) := start I
+  let own := ctrlPorts.filter (fun k => k == Acc || k == Port.work 91 || 92 ≤ workIdx k)
+  match simulateC ctrlPorts 32 (flowProg (Flow.seq pre (Loop.ordersFlow r round))) 1000000 0
+      (some ((Flow.seq pre (Loop.ordersFlow r round)).entry some none),(ctrlPorts.map s).toArray) with
+  | some (t,m) =>
+      let F := Ctrl.bodyOf r Acc pre round post
+      m ≤ (enc W 0).length + (enc W 1).length + Loop.ordersCost I (9*W+9) ∧
+      t Acc == enc W 1 && t (.work 91) == enc W 1 &&
+      own.all (fun k => k == Acc || k == Port.work 91 || t k == []) &&
+      ctrlPorts.all (fun k => own.any (fun k' => k' == k) || t k == s k) &&
+      match simulateC ctrlPorts 32 (flowProg (Flow.seq post (.seq (dropAll (r .table))
+          (.seq (dropAll (r .width)) (moveAll Acc Port.value))))) 100 0
+          (some ((Flow.seq post (.seq (dropAll (r .table))
+            (.seq (dropAll (r .width)) (moveAll Acc Port.value)))).entry some none),
+            (ctrlPorts.map t).toArray) with
+      | some (u,m') => m' == (W+1) + (comparisonBits I).length + 1 + (I.n+1) + (W+1) ∧
+          u Port.value == (enc W 1).reverse &&
+          ctrlPorts.all (fun k => k == Port.value || u k == [])
+      | none => false
+  | none => false
+
 /-- Order words on `m` core positions: increasing, decreasing, rotated, and odd
 positions before even ones. On two chains the words give different censuses. -/
 def censusWords (m : ℕ) : List (List ℕ) :=
@@ -500,6 +587,9 @@ def censusWords (m : ℕ) : List (List ℕ) :=
   IO.println "Passed word arithmetic and factorial product flow checks."
   IO.println "Passed exact division and record table flow checks."
   IO.println "Passed determinant, minor sweep and grid filter flow checks."
+  unless [chain 0,chain 1,chain 3,chain 4].all testController do
+    throw <| IO.userError "controller"
   IO.println "Passed grid table layout and grid size checks."
+  IO.println "Passed controller checks with a consumer adding one per core order."
 
 end HasseCoverChecks

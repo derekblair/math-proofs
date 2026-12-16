@@ -541,9 +541,13 @@ structure Consumer (K : Type) [DecidableEq K] (r : Reg → Port K) (Acc : Port K
 
 /-- The controller: the preparation, the order stage, the cleanup, and the
 readout of the accumulator onto the output port. -/
-def body (r : Reg → Port K) (Acc : Port K) (c : Consumer K r Acc) : Flow (Port K) :=
-  .seq c.pre (.seq (Loop.ordersFlow r c.round) (.seq c.post (.seq (dropAll (r .table))
+def bodyOf (r : Reg → Port K) (Acc : Port K) (pre round post : Flow (Port K)) : Flow (Port K) :=
+  .seq pre (.seq (Loop.ordersFlow r round) (.seq post (.seq (dropAll (r .table))
     (.seq (dropAll (r .width)) (moveAll Acc .value)))))
+
+/-- The controller of a consumer. -/
+def body (r : Reg → Port K) (Acc : Port K) (c : Consumer K r Acc) : Flow (Port K) :=
+  bodyOf r Acc c.pre c.round c.post
 
 /-- The transitions of the controller, as the sum of its parts: the two scans of
 the encoded input and the reversal of the accumulator word included. -/
@@ -687,7 +691,7 @@ theorem Flow.entry_headed : ∀ (F : Flow (Port K)) (_h : Headed (Port K) F) (ι
 /-- The body of the controller is headed. -/
 theorem body_headed (r : Reg → Port K) (Acc : Port K) (c : Consumer K r Acc) :
     Headed (Port K) (body r Acc c) := by
-  unfold body
+  unfold body bodyOf
   refine Headed.seq_right _ _ (Headed.seq_right _ _ (Headed.seq_right _ _
     (Headed.seq_right _ _ (Headed.seq_right _ _ ?_))))
   exact Headed.loop _ _

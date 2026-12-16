@@ -34,6 +34,7 @@ import WilsonLift
 import HasseLoops
 import HasseOrderTerm
 import HasseGridSize
+import HasseController
 
 /-! Run against fresh copies of the two standalone report trees.
 Only declarations owned by the listed modules enter the totals. -/
@@ -92,7 +93,7 @@ open Lean
     `HasseOrderTerm, `HasseTableFlow, `HasseDeterminant,
     `HasseMinorBuild, `HasseMinorSweep, `HasseMinorRounds,
     `HasseGridFilter, `HasseGridTables, `HasseGridLayout,
-    `HasseGridSize]
+    `HasseGridSize, `HasseController]
   let mut seen : Std.HashSet Name := {}
   let mut used : Std.HashSet Name := {}
   let mut entries := 0
@@ -979,3 +980,27 @@ open Lean
 #print axioms HasseCounting.Stack.Layout.sizes_runs
 #print axioms HasseCounting.Stack.Layout.start_of_sizes
 #print axioms HasseCounting.Stack.Layout.gridOf_fixed
+#print axioms HasseCounting.Stack.Ctrl.coverCost_le
+#print axioms HasseCounting.Stack.Ctrl.censusCost_le
+#print axioms HasseCounting.Stack.Ctrl.sweepCost_le
+#print axioms HasseCounting.Stack.Ctrl.bodyCost_le
+#print axioms HasseCounting.Stack.Ctrl.ordersCost_le
+#print axioms HasseCounting.Stack.Ctrl.fixedNat_eq
+#print axioms HasseCounting.Stack.Ctrl.terms_eq
+#print axioms HasseCounting.Stack.Ctrl.total_nat
+#print axioms HasseCounting.Stack.Ctrl.enc_mod_add
+#print axioms HasseCounting.Stack.Ctrl.enc_value_add
+#print axioms HasseCounting.Stack.Ctrl.addTerm_enc
+#print axioms HasseCounting.Stack.Ctrl.stage_roundStore
+#print axioms HasseCounting.Stack.Ctrl.stage_store
+#print axioms HasseCounting.Stack.Ctrl.acc_enc
+#print axioms HasseCounting.Stack.Ctrl.orders_terms
+#print axioms HasseCounting.Stack.Ctrl.orders_count
+#print axioms HasseCounting.Stack.Ctrl.body_runs
+#print axioms HasseCounting.Stack.Ctrl.body_headed
+#print axioms HasseCounting.Stack.Ctrl.entry_of
+#print axioms HasseCounting.Stack.Ctrl.computes_of_consumer
+#print axioms HasseCounting.Stack.Ctrl.factor_primitive
+#print axioms HasseCounting.Stack.Ctrl.parts_le
+#print axioms HasseCounting.Stack.Ctrl.cost_bound
+#print axioms HasseCounting.Stack.Ctrl.headline_of_consumer
