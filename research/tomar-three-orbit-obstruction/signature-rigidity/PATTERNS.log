@@ -1,0 +1,3 @@
+forbidden target signature (0, 3, 0, 3, 3) zero admissible classes
+forbidden target signature (1, 2, 2, 2, 2) zero admissible classes
+106 total support-compatible parallel classes; signature order [(), (0, 1), (0, 1, 2), (0, 2), (1, 2)]

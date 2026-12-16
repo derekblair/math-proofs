@@ -1,0 +1,6 @@
+'SplitTriangle.coordinate_completion' depends on axioms: [propext]
+'SplitTriangle.affine_block' depends on axioms: [propext]
+'SplitTriangle.two_fibres_iff_common_role' depends on axioms: [propext]
+'SplitTriangle.three_fibres_injective' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SplitTriangle.one_block_on_every_quotient_line' depends on axioms: [propext, Quot.sound]
+'SplitTriangle.affine_re_resolution_count' does not depend on any axioms

@@ -1,0 +1,6 @@
+directions [(0, 0, 1), (0, 1, 0), (0, 1, 1), (0, 1, 2), (1, 0, 0), (1, 0, 1), (1, 0, 2), (1, 1, 0), (1, 1, 1), (1, 1, 2), (1, 2, 0), (1, 2, 1), (1, 2, 2)]
+histogram [((False, 135, 375), 4), ((True, 0, 0), 702), ((True, 135, 81), 9)]
+orbit (1, 4, 7, 10) (1, 5, 8, 11) 36
+actual pairs 0
+anchor 0 15 could cover 12
+min incompatible if two anchors 0

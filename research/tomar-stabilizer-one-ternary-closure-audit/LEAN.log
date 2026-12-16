@@ -1,0 +1,6 @@
+'TomarTernaryClosure.forceDifference' depends on axioms: [propext]
+'TomarTernaryClosure.forceSum' depends on axioms: [propext]
+'TomarTernaryClosure.fullLine' depends on axioms: [propext]
+'TomarTernaryClosure.negAdd' does not depend on any axioms
+'TomarTernaryClosure.freeGauge' depends on axioms: [propext]
+'TomarTernaryClosure.negPreservesNonzero' depends on axioms: [propext]

@@ -1,0 +1,79 @@
+{
+  "certificates": {
+    "1": {
+      "charts": 3095136,
+      "cover": 611,
+      "empty": 3042081,
+      "exteriors": 88104,
+      "inside": 5903,
+      "lines": 18431860,
+      "nonempty": 18335,
+      "pre": 34720,
+      "support": 81590,
+      "survivors": 0
+    },
+    "2": {
+      "charts": 62643,
+      "cover": 285,
+      "empty": 56724,
+      "exteriors": 16771,
+      "inside": 1166,
+      "lines": 357528,
+      "nonempty": 1607,
+      "pre": 4312,
+      "support": 15320,
+      "survivors": 0
+    },
+    "3": {
+      "charts": 2486,
+      "exteriors": 859,
+      "survivors": 0
+    },
+    "4": {
+      "charts": 12435,
+      "cover": 80,
+      "empty": 11088,
+      "exteriors": 2186,
+      "inside": 80,
+      "lines": 72106,
+      "nonempty": 793,
+      "pre": 554,
+      "support": 2026,
+      "survivors": 0
+    },
+    "6": {
+      "charts": 5100,
+      "exteriors": 3963,
+      "survivors": 0
+    }
+  },
+  "charts": 3177800,
+  "highPartition": [
+    106,
+    312,
+    4682
+  ],
+  "joinedSurvivors": 0,
+  "packets": 226694,
+  "siblingTranscriptPins": {
+    "highA": "2cfc5253de300c0ef0d534d8914fa3cda0fb90ee18610574a8c770eb4cf58198",
+    "highB": "2f87683015ad480df14bbc0447fea534cfc688b2bf4fc533a20d083830269a79",
+    "s3": "c7ec5a85a0a8ad4dab86a681a593e7f7c4431bb5a4b236767557f2d80e9f4347"
+  },
+  "sizeOneReceiptDigest": "cfbd199a42c288f2a4e68e8a2b46f2b40cde7edb329ec746f04a3d1611896bfc",
+  "stabilizers": {
+    "1": 223510,
+    "2": 2847,
+    "3": 101,
+    "4": 170,
+    "6": 23,
+    "8": 27,
+    "9": 1,
+    "12": 5,
+    "18": 2,
+    "24": 4,
+    "36": 2,
+    "54": 1,
+    "108": 1
+  }
+}
