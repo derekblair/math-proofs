@@ -145,6 +145,8 @@ This tranche makes these changes under [lean/MathProofs/HasseTreedepth/](lean/Ma
 
 The headline statement is unchanged. The audit, the proof map, the paper, its README and the `CONTENTS.md` entry are updated. This tranche adds no names to Mathlib's namespaces: its lemmas about `FinEnum` and `List` are in the namespace `HasseTreedepth`.
 
+Master moved during this tranche. After the tranche commit `8930fb05db61bb57a04e18a2a321d9b8a1df6fa1`, merge `0c8343527a8ac7f04babeb0f0caaeb8e698fbcc7` brought in master `f981c9505d270ebe0f08ed74f3a2032320ecf2c6`, which adds PR #186. Its only conflicts were the two new entries of `CONTENTS.md` and the two new imports of `lean/Mathproofs.lean`; both keep the lines of both sides, in merge order. The merge changes no file of this development and no pin file. After it, the 40 inputs of the fresh build below were again byte-identical to the verified copies, so the build and replay cover the development at the merged head. The modules of PR #186 were not rebuilt here.
+
 | Module | Lines | Declarations | Theorems | Content |
 |---|---:|---:|---:|---|
 | `ColoringProblems` | 95 | 8 | 3 | Multicolored Clique, Number List Coloring, List Equitable Coloring, at most `r` colors |
