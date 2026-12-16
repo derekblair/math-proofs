@@ -15,7 +15,7 @@
 \raggedbottom
 \title{Polynomial-space directed TSP\\with a structured core}
 \author{}
-\date{15 December 2026}
+\date{16 December 2026}
 \begin{document}
 \maketitle
 \begin{abstract}
@@ -495,14 +495,14 @@ also checks the depth cap, recognition and optimization on the
 original labels.
 
 Lean measures the streamed schedule from a bit string with
-variable-length signed entries. It checks instruction generators
-for arithmetic, mandatory arcs, both guard tests, the capped search
-programs and preparation of the recovered core. The five bases in
-Section 5 apply to operation counts up to polynomial factors. The
-signed matcher still depends nonuniformly on the dimensions, and
-mask and control operations have assigned charges. Uniform bit
-complexity, coloring and the typed algorithms remain open in Lean.
-The verification record details these limits.
+variable-length signed entries. Every stored program, the signed
+matcher included, is an executable definition generated from a
+single set of gate constructions for given label and port orders.
+The five bases in Section 5 apply to operation counts up to
+polynomial factors. Mask and control operations have assigned
+charges, and the cost of constructing the programs is not measured.
+Uniform bit complexity, coloring and the typed algorithms remain
+open in Lean. The verification record details these limits.
 
 \paragraph{Origins.}
 The original reports credit an interactive Gemini 4 Neon XHigh pass

@@ -4,14 +4,14 @@
 
 The input has signed binary weights, arbitrary outside and crossing arcs, and a supplied min-plus factorization on the core. The paper presents an exact optimization argument using port links, assignments and a path-cover recursion. It also describes the bounded-depth overlay variant and when a hidden core can be recovered.
 
-**Formal status is partial.** Lean proves exact optimum costs for every core size. The main and overlay schedules take variable-length signed bit strings. Lean checks the program constructors for arithmetic, mandatory arcs, both guard tests, the capped search programs and core preparation. Time and peak storage use these programs, a dimension-specific signed matcher and assigned costs for mask and control operations. The five exponential estimates apply to that schedule up to polynomial factors. Uniform program construction and control, the full bit-time and polynomial-space bounds, the separate coloring algorithm and specialized typed variants remain open in Lean.
+**Formal status is partial.** Lean proves exact optimum costs for every core size. The main and overlay schedules take variable-length signed bit strings. Every stored program, the signed matcher included, is an executable Lean definition generated from one set of gate constructions for given label and port orders. Time and peak storage use these programs and assigned costs for mask and control operations. The five exponential estimates apply to that schedule up to polynomial factors. Uniform program construction and control, the full bit-time and polynomial-space bounds, the separate coloring algorithm and specialized typed variants remain open in Lean.
 
 ## Reproduction
 
 Use Tectonic 0.17.0 and the cached bundle with Latin Modern. Run the following in this directory.
 
 ```sh
-SOURCE_DATE_EPOCH=1797292800 tectonic --only-cached --untrusted paper.tex
+SOURCE_DATE_EPOCH=1797379200 tectonic --only-cached --untrusted paper.tex
 ```
 
 ## Citation
@@ -21,7 +21,7 @@ SOURCE_DATE_EPOCH=1797292800 tectonic --only-cached --untrusted paper.tex
   title = {Polynomial-space directed {TSP} with a structured core},
   year = {2026},
   month = dec,
-  note = {Preprint with partial Lean formalization, 15 December 2026},
+  note = {Preprint with partial Lean formalization, 16 December 2026},
   url = {https://github.com/derekblair/math-proofs/tree/research/atsp-additive-core/preprints/atsp-additive-core}
 }
 ```
