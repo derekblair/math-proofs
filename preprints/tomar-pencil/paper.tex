@@ -80,7 +80,7 @@ to its 13 points are distinct by pair closure and exhaust the pencil.
 A spread therefore has exactly one line of $X_i$, since $13=10+3$.
 Throughout, a line of a subplane means its ambient extension when discussing
 outside points.
-\tagline{Lean proves Theorem 1 and the corollary from the secant incidences. Pages 34--35 explain the final checks.}
+\tagline{Lean proves Theorem 1 and the corollary. Page 36 bounds the number of closed planes by eight.}
 
 \section{2}{The radial groups and the packets}
 The 13 secants through $O$ are the {\it radials}. Each supplies a group of
@@ -1717,4 +1717,57 @@ This proves {\code Uniform.endings}. The theorem {\code no\_pencil}
 in {\code TomarPencil} now excludes the pencil from the secant
 incidences on page 1 alone. It does not require the line bound in [1].
 \tagline{The kernel checks the certificates from their definitions. The programs generating them supply no hypotheses.}
+
+\section{36}{How many closed planes can the arc contain?}
+Call a secant an {\it axis} if its block lies in at least three closed
+planes. Any two distinct closed planes intersect in a block. They have
+four points in common by page 8, and the join of any two of these
+points accounts for all four.
+
+{\bf Theorem 2.} There are at most eight closed planes in the arc.
+If there is no axis, there are at most six.
+
+\sub{Distinct axes are disjoint on the arc}
+Let $d$ be an axis. The four planes on $d$ constructed on page 8
+cover $K$. They are the only ones on $d$, since a fifth would have
+a point off $d$ in one of the four, giving five common points.
+
+Suppose another axis $m$ meets $d$ in an arc point $O$. Choose a
+second arc point of $m$. One of the planes on $d$ contains that
+point and hence all of the block of $m$. Thus the two families
+share a plane. The other three planes on $m$ give exactly the
+three subarrays of page 8. In each affine column, joining $O$ to
+any selected symbol gives the selected triple with direction $O$,
+as on page 13. This argument uses only the two axes.
+
+Such an aligned triplet cannot extend to the required spreads.
+Pages 21--26 exclude the mixed case and pages 27--35 exclude the
+uniform case. Yet the outside points supply those very spreads.
+Thus two distinct axes cannot meet on the arc.
+
+\sub{Counting at four points}
+If $d$ is an axis, each plane outside its family of four meets $d$
+in just one point. If two such planes meet $d$ at the same point $O$,
+their common line $m$ passes through $O$. One of the four planes on
+$d$ contains $m$ by the same join argument. This would make $m$ a
+second axis through $O$. So there are at most four additional planes,
+one per point of the block of $d$.
+
+Now suppose there is no axis. At most three planes pass through any
+arc point. Indeed, four such planes would have six distinct common
+lines through that point, since a repeated line belongs to at least
+three planes. This is the excluded pencil. Fix any two planes, if
+available. Each further plane meets their common line, and each of
+its four points can accommodate at most one further plane. This gives
+the bound $2+4=6$.
+
+\sub{The ambient formulation in Lean}
+The theorem {\code no\_projective\_pencil} starts with a finite
+projective plane of order 12 and the zero-or-four line condition on
+$K$. The lines through an arc point give $1+13\cdot3=40$ points.
+An embedded plane of order three has 13 points and contributes four
+on each join. Even if concurrence refers to the ambient extensions,
+$O$ lies in $K$, since an outside point lies on only one extended
+line of each subplane. This recovers the hypotheses on page 1.
+\tagline{Lean proves the two bounds in {\code Arc.eight\_planes} and {\code Arc.six\_of\_cap}. The first requires no line bound.}
 \end{document}

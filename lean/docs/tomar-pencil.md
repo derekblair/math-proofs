@@ -11,6 +11,14 @@ theorem no_pencil {P L : Type*} [DecidableEq P] [DecidableEq L]
     {A : Arc P L} : IsEmpty (Pencil A)
 ```
 
+**Ambient formulation.** [PencilExclusion](../MathProofs/TomarPencil/PencilExclusion.lean) proves `no_projective_pencil` for Mathlib’s `Configuration.ProjectivePlane`. The [audit](../TomarPencilAudit.lean) checks the statement with the incidence predicates expanded. Its assumptions are the order 12, the zero-or-four condition on each line, four order-three point sets in the arc, and six distinct pair intersections along secants through one point. There is no assumed cardinality of the arc or membership of the centre.
+
+| File | What the proof establishes |
+|---|---|
+| [ProjectiveArc](../MathProofs/TomarPencil/ProjectiveArc.lean) | `Ambient.traces_of_embedding` derives the required traces from an incidence embedding of any order-three plane. `Ambient.arc_size` counts the 39 other arc points on the thirteen lines through one. `Ambient.secants` restricts the ambient plane to its secants and `Ambient.closed` proves pair closure. |
+| [PencilLines](../MathProofs/TomarPencil/PencilLines.lean) | `SixDistinct` means that an intersection determines its unordered pair of indices. `Pencil.six_distinct` proves this from the original record. `SixDistinct.centre_mem` rules out an outside centre by counting extended lines of the first plane. `Pencil.ofLines` constructs the record from the six concurrent intersections. These lemmas import only the geometry through `Profile`. |
+| [PencilExclusion](../MathProofs/TomarPencil/PencilExclusion.lean) | `no_six_lines` excludes the configuration on the secant data. `no_projective_pencil` applies it to the finite projective plane. |
+
 ## Geometric inputs
 
 `Arc P L` keeps only an arc's secants with their full ambient point sets. Its fields say that there are 40 arc points, each secant has 13 points with four in the arc, the join of an arc point with any other point exists uniquely, and distinct secants have a unique intersection. Ambient lines avoiding the arc are unnecessary. `Arc.Closed` asks for 13 arc points closed under taking blocks through pairs. In a four-point design this recovers a plane of order three by counting incident lines.
@@ -104,6 +112,17 @@ For a table of width `w`, the row flag for index `j` occupies bit `4*j`. Its six
 
 `NoExtension P L` says that none of the designs admits this extension. This general line bound is open in Lean. The short proof of the corollary cites [Tomar, Theorem A and Section 7](https://hexagonmath.org/pdf/2611.00389v1). The independent proof on pages 29–33 uses the pencil restrictions and avoids the general classification and SAT exclusions.
 
+## Consequences for all closed planes
+
+[Page 36](../../preprints/tomar-pencil/paper.pdf#page=36) gives the argument. [AlignedExclusion](../MathProofs/TomarPencil/AlignedExclusion.lean) proves `TD.Skeleton.reject_aligned` for any skeleton with an aligned triplet. Regularity is automatic in the absence of rejection. Consequently `TD.Extension.no_aligned_triplet` rules out such a triplet in every actual extension. If two axes met on the arc, they would share a plane and produce this forbidden triplet. This proves `Axis.disjoint`.
+
+[PlaneBound](../MathProofs/TomarPencil/PlaneBound.lean) counts any finite family `S` of distinct closed sets. With an axis, `Axis.off_unique` allows at most one additional plane at each of its four arc points. With no axis, `Arc.three_through` bounds the number through a point by three, since four would form a pencil. Each further plane meets the common line of a fixed pair at a different point.
+
+```lean
+theorem Arc.six_of_cap (cap : A.LineCap) (closed : ∀ X ∈ S, A.Closed X) : S.card ≤ 6
+theorem Arc.eight_planes (closed : ∀ X ∈ S, A.Closed X) : S.card ≤ 8
+```
+
 ## Proof of the exclusion
 
 The [family audit](../TomarPencilAudit.lean) prints the types and axiom dependencies of the principal results. Theorem 1 and the pencil exclusion are unconditional.
@@ -116,10 +135,14 @@ theorem Uniform.signs : Uniform.Signs
 theorem Uniform.endings : Uniform.Endings
 theorem Uniform.exclusion : Uniform.Exclusion
 theorem uniformCases : UniformCases P L
+theorem uniformSeven : UniformSeven P L
+theorem cliqueCases : CliqueCases P L
+theorem packingCases : PackingCases P L
+theorem parallelCases : ParallelCases P L
 theorem no_pencil : IsEmpty (Pencil A)
 ```
 
-The original `exclude_pencil` takes `Complete A` and `A.LineCap`. Applying it to `complete` leaves the line bound in `exclude_of_cap`. Applying `exclude_of_labels` to `label_census` leaves `ParallelCases P L` in `exclude_of_parallel`. The independent proof obtains the latter restriction from `uniformCases` via `cliques_of_uniform` and `cliques_iff_parallel`. The following implications describe the intervening tests.
+The line bound is sufficient via `exclude_of_cap`. The independent proof takes the parallel route. It obtains `parallelCases` from `uniformCases` via `cliques_of_uniform` and `cliques_iff_parallel`. Both `exclude_of_parallel parallelCases` and `exclude_of_seven uniformSeven` give the headline result. The following implications describe the intervening tests.
 
 ```lean
 theorem exclude_of_packing (h : PackingCases P L) : IsEmpty (Pencil A)
