@@ -33,7 +33,7 @@ import VertexCoverGap
 import WilsonLift
 import HasseLoops
 import HasseOrderTerm
-import HasseGridTables
+import HasseGridSize
 
 /-! Run against fresh copies of the two standalone report trees.
 Only declarations owned by the listed modules enter the totals. -/
@@ -91,7 +91,8 @@ open Lean
     `HasseOrderSetup, `HasseOrderLoop, `HasseWordFlow,
     `HasseOrderTerm, `HasseTableFlow, `HasseDeterminant,
     `HasseMinorBuild, `HasseMinorSweep, `HasseMinorRounds,
-    `HasseGridFilter, `HasseGridTables]
+    `HasseGridFilter, `HasseGridTables, `HasseGridLayout,
+    `HasseGridSize]
   let mut seen : Std.HashSet Name := {}
   let mut used : Std.HashSet Name := {}
   let mut entries := 0
@@ -112,7 +113,7 @@ open Lean
         used := used.insert a
   IO.println s!"{seen.size} modules, {entries} stored entries, {checked} declarations, {theorems} theorem entries"
   IO.println s!"Axiom union {used.toList.mergeSort (fun a b => a.toString < b.toString)}"
-  unless seen.size == names.length && theorems ≥ 1170 do throwError "incomplete audit"
+  unless seen.size == names.length && theorems ≥ 1217 do throwError "incomplete audit"
 
 #print axioms HasseVertexCoverFPT.count_at_most_factorial
 #print axioms HasseVertexCoverFPT.hasseCover_at_most_n
@@ -931,3 +932,50 @@ open Lean
 #print axioms HasseCounting.Stack.Grid.matrix_accept
 #print axioms HasseCounting.Stack.Grid.integer_power
 #print axioms HasseCounting.Stack.Grid.fixed_grid
+#print axioms HasseCounting.Stack.Layout.lastSlots_succ
+#print axioms HasseCounting.Stack.Layout.lastColumns_succ
+#print axioms HasseCounting.Stack.Layout.table_eq
+#print axioms HasseCounting.Stack.Layout.table_pTable
+#print axioms HasseCounting.Stack.Layout.build_runs
+#print axioms HasseCounting.Stack.Layout.clear_update
+#print axioms HasseCounting.Stack.Layout.powEntry_runs
+#print axioms HasseCounting.Stack.Layout.tail_unary
+#print axioms HasseCounting.Stack.Layout.divLoop_runs
+#print axioms HasseCounting.Stack.Layout.emptyCode_unary
+#print axioms HasseCounting.Stack.Layout.compare_eq_gt'
+#print axioms HasseCounting.Stack.Layout.compare_ne_eq
+#print axioms HasseCounting.Stack.Layout.decodeType_runs
+#print axioms HasseCounting.Stack.Layout.decodeSlot_runs
+#print axioms HasseCounting.Stack.Layout.unary_append_unary
+#print axioms HasseCounting.Stack.Layout.outChecks_runs
+#print axioms HasseCounting.Stack.Layout.coreCheck_runs
+#print axioms HasseCounting.Stack.Layout.emit_runs
+#print axioms HasseCounting.Stack.Layout.failures_eq
+#print axioms HasseCounting.Stack.Layout.core_eq
+#print axioms HasseCounting.Stack.Layout.acceptEntry_runs
+#print axioms HasseCounting.Stack.Layout.divCost_mono
+#print axioms HasseCounting.Stack.Layout.acceptCost_mono
+#print axioms HasseCounting.Stack.Layout.powCost_mono
+#print axioms HasseCounting.Stack.Layout.types_pred
+#print axioms HasseCounting.Stack.Layout.counts_runs
+#print axioms HasseCounting.Stack.Layout.acceptTable_runs
+#print axioms HasseCounting.Stack.Layout.powerTable_runs
+#print axioms HasseCounting.Stack.Layout.tables_runs
+#print axioms HasseCounting.Stack.Layout.grid_start
+#print axioms HasseCounting.Stack.Layout.gridMask_runs
+#print axioms HasseCounting.Stack.Layout.gridMask_fixed
+#print axioms HasseCounting.Stack.Layout.mulU_runs
+#print axioms HasseCounting.Stack.Layout.dbl_runs
+#print axioms HasseCounting.Stack.Layout.pow2U_runs
+#print axioms HasseCounting.Stack.Layout.copyU_runs
+#print axioms HasseCounting.Stack.Layout.putU_runs
+#print axioms HasseCounting.Stack.Layout.dropU_runs
+#print axioms HasseCounting.Stack.Layout.mulU_runs'
+#print axioms HasseCounting.Stack.Layout.width_ok
+#print axioms HasseCounting.Stack.Layout.typesF_runs
+#print axioms HasseCounting.Stack.Layout.slotsF_runs
+#print axioms HasseCounting.Stack.Layout.pointsF_runs
+#print axioms HasseCounting.Stack.Layout.widthF_runs
+#print axioms HasseCounting.Stack.Layout.sizes_runs
+#print axioms HasseCounting.Stack.Layout.start_of_sizes
+#print axioms HasseCounting.Stack.Layout.gridOf_fixed

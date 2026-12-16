@@ -10,6 +10,7 @@ import HasseOrderLoop
 import HasseOrderTerm
 import HasseTableFlow
 import HasseGridFilter
+import HasseGridSize
 
 /-! Executable regression checks for the two standalone report trees.
 Run after building the modules listed in VERIFY-187.md. -/
@@ -382,6 +383,47 @@ def testGrid (W c G : ℕ) (Drows Brows : List (List ℤ)) (h : Brows.length = D
   | some t => t (g .Mask) == want && (List.range 91).all (fun k => k == g .Mask || t k == s k)
   | none => false
 
+def layoutIdx : Layout.Reg → ℕ
+  | .grid x => gridIdx x
+  | x => 100 + x.ctorIdx
+
+/-- The tables of the core length `h` at width `W+1`. The flow must lay the zero-one and
+power tables and the numbers of slots and types, and restore every other stack. -/
+def testTables (h W : ℕ) : Bool :=
+  let r := layoutIdx
+  let s := storeOf [(r .H,unary h),(r .Wd,unary (W+1)),(r (.grid .G),unary 2)]
+  let out := [r .Dt,r .Bt,r .Qc,r .Pc]
+  match runFlowA (Layout.tables r) 130 (Layout.tablesCost W h / 32 + 2) s with
+  | some t => t (r .Dt) == (Minor.pTable (2*h+2) (h*(h+3)) W (Grid.acceptZ h)).flatten &&
+      t (r .Bt) == (Minor.pTable (2*h+2) (h*(h+3)) W Grid.powerZ).flatten &&
+      t (r .Qc) == unary (2*h+2) && t (r .Pc) == unary (h*(h+3)) &&
+      (List.range 130).all (fun k => out.contains k || t k == s k)
+  | none => false
+
+/-- The tables and the grid filter of the empty core order over `n` labels, with `G`
+grid points. The bits must be the membership bits of the grid of `Exec.fixed []`. -/
+def testGridMask (n W G : ℕ) : Bool :=
+  let r := layoutIdx
+  let s := storeOf [(r .H,unary 0),(r .Wd,unary (W+1)),(r (.grid .G),unary G)]
+  let c : List (Fin n) := []
+  let want := ((List.range G).map fun j : ℕ =>
+    decide (((j : ℚ)+1) ∈ Exec.grid (HasseCounting.matrix (Exec.accept c))
+      (integerMatrix (fun i : Slot c => i.val) (Exec.exponent (types c.length))) n)).reverse
+  match runFlowA (Layout.gridMask r) 130 (Layout.gridMaskCost W 0 G / 32 + 2) s with
+  | some t => t (r (.grid .Mask)) == want
+  | none => false
+
+/-- The sizes of the grid for the core length `h` and `n` labels. The flow must lay the
+number of grid points and the width, and restore every other stack. -/
+def testSizes (h n : ℕ) : Bool :=
+  let r := layoutIdx
+  let s := storeOf [(r .H,unary h),(r .Nv,unary n)]
+  match runFlowA (Layout.sizes r) 130 (Layout.sizesCost h n / 32 + 2) s with
+  | some t => t (r (.grid .G)) == unary (Layout.points h n) &&
+      t (r .Wd) == unary (Layout.width h n + 1) &&
+      (List.range 130).all (fun k => k == r (.grid .G) || k == r .Wd || t k == s k)
+  | none => false
+
 /-- Order words on `m` core positions: increasing, decreasing, rotated, and odd
 positions before even ones. On two chains the words give different censuses. -/
 def censusWords (m : ℕ) : List (List ℕ) :=
@@ -446,6 +488,9 @@ def censusWords (m : ℕ) : List (List ℕ) :=
     throw <| IO.userError "minor sweep"
   unless testGrid 6 1 4 [[1],[-2]] [[1],[1]] rfl && testGrid 6 1 3 [[0],[0]] [[1],[2]] rfl do
     throw <| IO.userError "grid filter"
+  unless testTables 0 4 && testTables 1 8 && testTables 2 8 && testGridMask 2 6 3 &&
+      testGridMask 3 6 4 && (List.range 4).all (testSizes 0) do
+    throw <| IO.userError "grid tables"
   IO.println "Passed counting, interpolation, cover, arithmetic and matrix access checks."
   IO.println "Passed signed word, exact division and record table controller checks."
   IO.println "Passed offset sweep, order sweep and core table oracle flow checks."
@@ -455,5 +500,6 @@ def censusWords (m : ℕ) : List (List ℕ) :=
   IO.println "Passed word arithmetic and factorial product flow checks."
   IO.println "Passed exact division and record table flow checks."
   IO.println "Passed determinant, minor sweep and grid filter flow checks."
+  IO.println "Passed grid table layout and grid size checks."
 
 end HasseCoverChecks
