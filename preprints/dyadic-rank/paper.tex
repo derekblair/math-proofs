@@ -838,4 +838,99 @@ Theorem \code{WordSieve.from\_lists} identifies the result with the
 literal injective sum. Unit weights admit the division of Section 15.
 Prime selection, leaf arithmetic, wiring and control still need bit
 bounds for the time claim of Section 6.
+
+\page{Generating the characteristics}
+
+\head{A deterministic table.} Sections 8 and 11 specify primes by
+their position in a sorted set. To realize that order, initialize
+$L+1$ bits to zero. For each $d=2,\ldots,L+1$, start at $x=d+d$
+and mark $x$ while $x\le L$, advancing by $d$. A fuel limit of $L$
+iterations suffices for each row. The inner invariant says that
+a position is marked if it was already marked or it is reached by
+an in-range step in that row. Consequently $i\ge2$ is unmarked
+precisely when it has no divisor strictly between one and $i$.
+An increasing scan emits the primes without a sort.
+
+\head{Repeated marks.} We do not need a bound on the sum of prime
+reciprocals. Even crossing out the multiples of composite divisors
+uses at most
+\[
+ \sum_{j=1}^{L}\lfloor L/j\rfloor
+ \ \le\ (1+\lceil\log_2 L\rceil)L
+\]
+writes. Indeed, extend the sum to the next power of two. The first
+term is $L$ and each block $m<j\le 2m$ contributes at most
+$m\lfloor L/m\rfloor$. Initialization, the scan and the output list
+bring the transfer allowance to $(4+\lceil\log_2 L\rceil)L+3$.
+
+\head{Arithmetic.} Use $b=\lceil\log_2(2(L+1)+1)\rceil$ bits. The
+initial double and every increment fit, including the first index
+past the boundary. Adding $2^b-(L+1)$ tests the bound by the high
+carry. Each row needs an initial double and at most one failed test,
+and each successful step needs one test and one increment. Thus
+\code{PrimeTable.enumerate\_eq} allows
+\[
+ 2b(2+\lceil\log_2 L\rceil)L
+\]
+adder columns. As before, these charges leave loop control, bit
+selection and the computation of the size parameters open.
+
+\head{Two uses.} Write $F(t)=8(t+1)(1+\lceil\log_2(t+1)\rceil)$.
+For selection, $W=\max(1,n)$ and one table up to
+$F((n+1)(H+\lceil\log_2 W\rceil+2))$ supplies every merge. Theorem
+\code{PrimeTable.bank\_eq} gives the exact requested prefix, so ties
+between singular trials are resolved as before. For a positive
+exclusion product $D$ and $s$ requested primes, use
+$L=F(s+\lceil\log_2 D\rceil)$. Screen by binary division and take
+the first $s$ survivors. Each candidate costs
+$\lceil\log_2(D+1)\rceil(1+\lceil\log_2 L\rceil)$ columns. This
+direct screening can be quadratic up to logarithms in the bit length
+of $D$. Faster batch screening remains an open step.
+
+\page{Sharing overlaps and integer projections}
+
+\head{Voting from a fixed array.} For each merge, take the union
+of the two arrays of surviving identifiers. For $d$ candidates,
+materialize the $d^2$ ordered intersections once in an array of
+$\lceil\log_2(W+1)\rceil$-bit words. Index pairs by a bijection
+with the array positions. The voting routine receives the encoded
+data, the candidate set and the common prime list. It has no graph
+argument. Theorem \code{Cache.choose\_eq} shows inductively that
+this procedure gives the original identifiers, overlap reads, adder
+charges and elimination columns. The input and winner vectors and
+the data array take at most $2d+d^2\le3d^2$ slots, also for $d=0$.
+
+\head{The final rectangle.} Let $U$ be the winners on a panel of
+$a$ rows. Store the intersections of all $a$ rows with $U$, using
+$a|U|$ slots. Restricting those rows to $U$ yields the Gram matrix
+$G$. With $C$ the stored rectangle, form $C\operatorname{adj}(G)$
+and $\det G$ once over the integers. Across the tree the total slot
+charge, including both types of rectangle, is at most three times
+the number of selection and directory reads. Theorem
+\code{Cache.charge\_le} adds these payload writes and one prime table
+to the charge of Section 16.
+
+\head{Signed storage.} At dimension $d=|U|$, every numerator and
+the determinant have magnitude at most $(d+1)!\,W^{d+1}$. Thus
+\[
+ b_d=(\lceil\log_2(d+1)\rceil+\lceil\log_2 W\rceil)(d+1)+2
+\]
+bits suffice after adding $2^{b_d-1}$. In addition to the packed
+host, the persistent payload is bounded by
+\[
+ Hn\big[H+(r+1)b_r\big]+2(2^H-1)b_r .
+\]
+At each level charge at most $H$ bits per source for identifiers
+and at most $r$ coefficients per source. Reserve a determinant
+even for an empty panel. The vertex order and array shapes are
+external. The right factor uses the identified rows in the host.
+
+\head{Reusing the result.} Reading these signed arrays in a field
+gives the same hierarchy as Section 13. The stored determinants also
+give the common exclusion product. Theorems \code{Cache.parallel}
+and \code{Cache.from\_lists} connect this construction to signed path
+and injection sums. Remaining costs include index enumeration,
+physical memory access, integer projection and determinant arithmetic,
+field kernels and compilation of efficient role profiles. The time
+claim of Section 6 remains conditional.
 \end{document}

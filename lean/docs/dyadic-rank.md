@@ -2,7 +2,7 @@
 
 [Paper](../../preprints/dyadic-rank/paper.pdf) · [Lean entry point](../MathProofs/DyadicRank.lean) · [Audit](../DyadicRankAudit.lean) · [Verification and open claims](../../VERIFY-182.md)
 
-**Partial verification of PR #182.** Lean routes unsorted lists into tries, selects original basis rows using word arithmetic, multiplies stored hierarchies and reconstructs signed parallel-path and biclique counts. It also proves a separate enumerative profile algorithm and bit-column identities. The fast bit times from raw lists remain open. In particular the reference compiler enumerates assignments and the rational pivot scan has no sparse time guarantee.
+**Partial verification of PR #182.** Lean routes unsorted lists into tries, generates prime tables, selects basis rows from shared overlaps and stores signed projection arrays for reuse across primes. It proves signed parallel-path and biclique counts on this representation. It also proves a separate enumerative profile algorithm and bit-column identities. The fast bit times from raw lists remain open. In particular the reference compiler enumerates assignments and the rational pivot scan has no sparse time guarantee.
 
 ## Reading the statements
 
@@ -131,6 +131,39 @@ Import `MathProofs.DyadicRank`. All results except the four-cycle block lemmas a
 | [ImageSolve](../MathProofs/DyadicRank/ImageSolve.lean) | WordSieve.from_lists, WordSieve.divideCopies_spec | On the packed host get the literal signed injective count. Symmetric unit inputs give the exact number of distinct edge sets for p≥3. |
 | [WordLeaves](../MathProofs/DyadicRank/WordLeaves.lean) | WordSieve.leaves_le | Bound the assigned contraction prices over the actual common prime list, separately from the word counters. |
 
+## Deterministic prime tables
+
+| File | Checked result | Interpretation |
+|---|---|---|
+| [Composite](../MathProofs/DyadicRank/Composite.lean) | PrimeTable.strike_mem, PrimeTable.cross_mem | Starting at twice a divisor, successive additions mark precisely its proper multiples in range. |
+| [PrimeFlags](../MathProofs/DyadicRank/PrimeFlags.lean) | PrimeTable.accept_iff, PrimeTable.scan_sorted | Scan the composite flags in order to obtain the sorted prime list, including empty ranges. |
+| [SieveWrites](../MathProofs/DyadicRank/SieveWrites.lean) | PrimeTable.writes_le, PrimeTable.transfers_le | Sum the write counts in dyadic blocks, including repeated marks, then charge initialization and scanning. |
+| [PrimePrefix](../MathProofs/DyadicRank/PrimePrefix.lean) | PrimeTable.take_eq, PrimeTable.supply_eq | The first requested primes are invariant under a larger valid search limit. One list serves every Gram batch. |
+| [StrikeWord](../MathProofs/DyadicRank/StrikeWord.lean) | PrimeTable.runTable_spec, PrimeTable.enumerate_eq | A carry tests each index against the limit. The initial doubles, tests and increments have a proved column bound. |
+| [Screen](../MathProofs/DyadicRank/Screen.lean) | PrimeTable.bank_eq, PrimeTable.find_spec | Generate the common selection bank or use restoring division to exclude divisors of a given positive product. |
+| [Certified](../MathProofs/DyadicRank/Certified.lean) | Radix.consume_eq, Radix.generate_eq | Supply certified primes directly to the CRT oracle. Track generation and screening arithmetic alongside reconstruction. |
+
+## Shared overlap and projection arrays
+
+| File | Checked result | Interpretation |
+|---|---|---|
+| [FlatWords](../MathProofs/DyadicRank/FlatWords.lean) | Cache.matrix_eq, Cache.total_eq | Pack a rectangular grid by a finite index equivalence and recover both the entries and aggregate query counters. |
+| [Ballot](../MathProofs/DyadicRank/Ballot.lean) | Cache.vote_eq, Cache.vote_size | All prime trials at one merge use a common array. The voting procedure has no graph argument. |
+| [CandidateArray](../MathProofs/DyadicRank/CandidateArray.lean) | Cache.choose_eq, Cache.choose_slots | Exchange arrays of identifiers and bound the total slots for candidates, winners and square tables. |
+| [Payload](../MathProofs/DyadicRank/Payload.lean) | Cache.payload, Cache.run_slots | Retain the full row-to-basis overlap rectangle, also for the empty basis. |
+| [CachedPanel](../MathProofs/DyadicRank/CachedPanel.lean) | Cache.grab_ids, Cache.grab_matrix | Match the sparse plan identifiers and the cross matrix on an actual resident panel. |
+| [SignedArray](../MathProofs/DyadicRank/SignedArray.lean) | Cache.bias_ok, Cache.read_save | Signed offset encoding and decoding for every matrix entry within its radius. |
+| [Coefficient](../MathProofs/DyadicRank/Coefficient.lean) | Cache.det_lt, Cache.num_lt, Cache.project_eq | Restrict the rectangle to recover the Gram matrix, then pack its determinant and the scaled projection. |
+| [CachedStrip](../MathProofs/DyadicRank/CachedStrip.lean) | Cache.indicator_eq, Cache.load_eq | Fetch the original right factors by identifier and read the same field strip as the direct construction. |
+| [FactorTree](../MathProofs/DyadicRank/FactorTree.lean) | Cache.prepare_bill, Cache.prepare_slots | Prepare both directed boards at every split using one bank. Sum reads, arithmetic charges and slot counts. |
+| [ReadTree](../MathProofs/DyadicRank/ReadTree.lean) | Cache.product_eq, Cache.openTree_eq | Recover the exact exclusion product and field hierarchy without a further basis search. |
+| [BoardSpace](../MathProofs/DyadicRank/BoardSpace.lean) | Cache.dimension, Cache.boardBits_le | Bound the persistent identifier and signed word payload in one direction. |
+| [ForestSpace](../MathProofs/DyadicRank/ForestSpace.lean) | Cache.storage_le, Cache.retained | Sum the payload over the tree and add the fixed-width host storage. |
+| [SelectionCost](../MathProofs/DyadicRank/SelectionCost.lean) | Cache.bank_le, Cache.charge_le | Add candidate and overlap writes and one prime bank to the selection allowance. |
+| [Archive](../MathProofs/DyadicRank/Archive.lean) | Cache.fieldStore_eq, Cache.solve_eq | Use the stored integer factors and generated primes in the signed field sieve. |
+| [ArchivedPaths](../MathProofs/DyadicRank/ArchivedPaths.lean) | Cache.paths_eq, Cache.parallel | For arbitrary signed parallel paths, use the same archive, screened prime stream and mixed-radix reconstruction. |
+| [ArchivedSieve](../MathProofs/DyadicRank/ArchivedSieve.lean) | Cache.from_lists, Cache.divideCopies_spec | Prove the literal injection sum with separate storage, selection and sieve charges, and exact edge-set normalization for p≥3. |
+
 The audit instantiates the three-path and unweighted labeled biclique statements on neighbor sets. It checks a pivot example, the negative signed CRT endpoint, modular gates, inverses in two characteristics, division and repeated list entries. It also traverses every declaration in each family module and rejects any axiom outside the three standard dependencies.
 
-The finite-set compiler uses noncomputable enumeration. These are Lean specifications and cost identities. Extracting executable code, implementing candidate and factor storage and converting the separate charges to a total bit-time theorem would require additional proofs.
+The finite-set compiler uses noncomputable enumeration. These are Lean specifications and cost identities. Extracting executable code, realizing finite indexing, fast arithmetic and memory control and converting the separate charges to a total bit-time theorem would require additional proofs.
