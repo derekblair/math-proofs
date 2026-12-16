@@ -6,7 +6,7 @@ For a finite simple graph G, a clique transversal meets every inclusion-maximal 
 
 > Target    If G is K₄-free, n ≥ 63 and H(n) = 13, then τ(G) ≤ n − 13.
 
-For n ≥ 65 we prove this statement in Lean. Orders 63 and 64 remain conditional. One route uses R(3,10) ≤ 41. A second needs only the 34-vertex tests on pages 16–30. We make no claim that H(n) equals 13 at a particular order.
+For n ≥ 65 we prove this statement in Lean. Orders 63 and 64 remain conditional. One route uses R(3,10) ≤ 41. A second needs only the 34-vertex tests on pages 16–33. We make no claim that H(n) equals 13 at a particular order.
 
 ### 1   From a free set to a transversal
 
@@ -679,9 +679,9 @@ As u ≥ 6 this forces equality and u = 6. Both marks are small. Equality also m
 The same reasoning shows that every silent double avoids all three full marks. The other doubles each carry at most one full mark, since they carry w. In all, the doubles contribute at most two incidences to full rows, and the triple contributes at most three. But each full row needs two incidences beyond its four private vertices. Five cannot supply six. Thus s ≥ 37, again giving at most 131 edges.
 
 ---
-# Seven blanks and the open cases
+# Seven blanks and six blanks
 
-## What the counts still permit
+## Bounds at the larger blank counts
 
 ### 64   Two missed vertices
 
@@ -691,15 +691,96 @@ We have x ≥ 12. If x ≥ 14 the private groups cost at least 40, leaving H ≤
 
 There are at most two doubles among seven nonsingletons. Thus s ≥ 39 and the residual has at most 130 edges.
 
-### 65   Conditional conclusion
+### 65   Six blanks with twenty private vertices
 
-At 132 edges §§61–63 remove (5,23,37) and (6,21,36) from the fifteen triples of §57. Here are the thirteen remaining possibilities, before testing the graph.
+Suppose t = 6, p = 20 and s = 36. All six rows have length six and all eight nonsingletons outside D are doubles. By §56 each group has size at least two. Suppose g(w) = 2. At least four doubles avoid w.
+
+Reserve row w. The five other groups have total size eighteen. If x ≥ 8, use C(i) ≥ 4g(i) − 8. If x = 6, use C(i) ≥ 3g(i) − 4. This last estimate at size three follows as in §62. At size two at least two contacts are necessary. Otherwise five blanks miss the group and have independence cap two. They would need five edges, but every blank has internal degree at most one.
+
+Either way at most two contacts remain for doubles avoiding w. One such double ij must be silent. Set u = g(i) + g(j) ≥ 6. The other three groups cost at least 4(18 − u) − 24. The blanks, the reserved row and §60 now give
+
+> 6(u − 3) + 6 + 4(18 − u) − 24 ≤ 48.
+
+Thus u = 6 with equality throughout. All doubles avoiding w are silent. For each of them the three unused groups are full. Some mark v outside w has fewer than four private vertices, so every such double uses v. They fill row v together with its private vertices, forcing g(v) = 2. Only these two private vertices can cover the blanks in that row. Counting x, the two rows and four full groups costs at least 6 + 12 + 32, exceeding 48.
+
+---
+# Partners of a smaller group
+
+## Five blanks and at most 37 incidences
+
+### 66   A double at a full group
+
+Write E(i,j) for the edges between P(i) and P(j). Let a double wi have h neighbors in D and let g(i) = 4. Remove these h blanks. Together with P(w) and P(i) the rest have independence cap four. Apply the maximum independent set inequality of §35 to P(i). Each removed blank had at least one neighbor there. Consequently
+
+> 2(t + g(w)) ≤ C(i) + E(w,i) + h + 4.
+
+### 67   Only one smaller group
+
+Suppose t = 5 and every group except P(w) is full. Reserve row w. At most one contact remains for doubles avoiding w, and each must meet D by the thirteen-vertex argument of §56. At most five doubles use w, since they need distinct partners. This excludes p = 21, s ≤ 37 with g(w) = 1, which would require at least eight doubles.
+
+If g(w) = 2 and s ≤ 37 there must be at least six doubles. Thus all five partners occur and one double avoids w. Summing §66 over the partners gives
+
+> 50 ≤ sum of C(i) + sum of E(w,i) + H − 1,
+
+where the sums omit w. Here the cost at the blanks gives sum of C(i) + H ≤ 40 − x − C(w). The degree sum at P(w) gives sum of E(w,i) ≤ 16 − C(w). Thus x + 2C(w) ≤ 5. But D and P(w) have seven vertices with independence cap four, requiring at least three edges.
+
+### 68   Two smaller groups
+
+Assume t = 5, p = 22 and s = 36. By §67 there are two groups of three at w and v and four full groups. Each row has length six. All seven nonsingletons outside D are doubles, three through w and three through v. For either smaller group, reserving the opposite row in its degree sum gives
+
+> C(w) + sum of E(w,i) over full groups ≤ 21.
+
+Indeed, each of the three vertices of P(w) must see row v. These three edges are separate from the terms displayed.
+
+---
+# Where silence is possible
+
+## Five blanks, 22 private vertices and seven doubles
+
+### 69   Two full groups
+
+Two copies of wv together must have at least three contacts with D. Otherwise at least three blanks miss both. Those blanks and P(w), P(v) give nine vertices with independence cap three, impossible. Indeed both copies can be added to any independent set there without using a third mark.
+
+Write J for the contacts with D of doubles avoiding v. Reserving row v gives
+
+> x + C(w) + sum of C(i) over full groups + J ≤ 35.
+
+A silent double between full groups i and j would give x + C(i) + C(j) ≥ 20. The two other full groups cost at least twelve and C(w) ≥ 3. Thus J = 0, C(w) = 3 and H ≤ 2. At least two blanks miss P(w). To see row w both must see a double wv. There is at most one copy by the previous paragraph. The two blanks are therefore independent and together with P(w) violate the cap of four.
+
+### 70   One full group
+
+At least four doubles avoid v. At most three of these use w. Thus J ≥ 1. A silent double wi with i full requires x + C(w) + C(i) ≥ 15 by §60. The other three full groups cost at least eighteen, so J ≤ 2. There must then be at least two silent doubles avoiding v. By §69 both use w and they have distinct partners a,b by §61.
+
+For each of these two partners i the twenty-edge bound gives
+
+> x + 2C(w) + 2C(i) + 2E(w,i) ≥ 40.
+
+Adding and dividing by two, use x + C(w) + C(a) + C(b) ≤ 35 − 12 − J ≤ 22. It follows that C(w) + E(w,a) + E(w,b) ≥ 18. The other two full groups each need at least two edges to P(w) by §60. This contradicts §68. Interchanging w and v gives the same conclusion. Only wv can be silent.
+
+---
+# The last possible silent pair
+
+## An exclusion throughout the long-row tests
+
+### 71   Both smaller groups
+
+The blank budget leaves H ≤ 40 − 4 − 24 − 6 = 6. Thus at least one double is silent. By §§69–70 it is wv and there is exactly one copy, since a second would need three contacts and the other five doubles would also need one each. Every other double meets D exactly once. Thus x = 4, each full group costs six and each smaller group costs three.
+
+The eleven vertices in D, P(w) and P(v) have independence cap four and require at least fifteen edges. Only eight of these touch D, so E(w,v) ≥ 7. The other two doubles through w have distinct full partners. Each of those groups requires at least five edges to P(w) by §66. Of the last two full groups charge two edges to the first by §60 and reserve the entire row of the second. It needs at least three edges from P(w).
+
+> The degree sum at P(w) is at least 3 + 7 + 10 + 2 + 3 = 25, but at most 24.
+
+Thus for five blanks and 22 private vertices we have s ≥ 37 at every edge count in the long-row tests.
+
+### 72   Conditional conclusion
+
+At 132 edges §§61–63 and 71 remove (5,23,37), (6,21,36) and (5,22,36) from the fifteen triples of §57. The twelve remaining possibilities precede any test of graph realization.
 
 | Blanks t | Range of p | Possible (p,s) | Count |
 | 2 | 24 | (24,40) | 1 |
 | 3 | 23–24 | (23,39), (24,38), (24,39) | 3 |
 | 4 | 22–24 | (22,38), (23,37), (23,38), (24,37), (24,38) | 5 |
-| 5 | 21–22 | (21,37), (22,36), (22,37) | 3 |
+| 5 | 21–22 | (21,37), (22,37) | 2 |
 | 6 | 20 | (20,36) | 1 |
 
 Outside the certified base family we still need to reject the oriented short patterns at 120–130 edges and long rows at 119–132 edges. The alternative covering all inclusion-minimal residuals through 132 edges also remains open. The theorem is proved from order 65 and conditional at 63 and 64.
