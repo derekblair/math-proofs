@@ -6,7 +6,7 @@ For a finite simple graph G, a clique transversal meets every inclusion-maximal 
 
 > Target    If G is K₄-free, n ≥ 63 and H(n) = 13, then τ(G) ≤ n − 13.
 
-For n ≥ 65 we prove this statement in Lean. Orders 63 and 64 remain conditional. One route uses R(3,10) ≤ 41. A second needs only the 34-vertex tests on pages 16–33. We make no claim that H(n) equals 13 at a particular order.
+For n ≥ 65 we prove this statement in Lean. Orders 63 and 64 remain conditional. One route uses R(3,10) ≤ 41. A second needs only the 34-vertex tests on pages 16–34. We make no claim that H(n) equals 13 at a particular order.
 
 ### 1   From a free set to a transversal
 
@@ -772,7 +772,7 @@ The eleven vertices in D, P(w) and P(v) have independence cap four and require a
 
 Thus for five blanks and 22 private vertices we have s ≥ 37 at every edge count in the long-row tests.
 
-### 72   Conditional conclusion
+### 72   Twelve triples at 132 edges
 
 At 132 edges §§61–63 and 71 remove (5,23,37), (6,21,36) and (5,22,36) from the fifteen triples of §57. The twelve remaining possibilities precede any test of graph realization.
 
@@ -783,7 +783,23 @@ At 132 edges §§61–63 and 71 remove (5,23,37), (6,21,36) and (5,22,36) from t
 | 5 | 21–22 | (21,37), (22,37) | 2 |
 | 6 | 20 | (20,36) | 1 |
 
-Outside the certified base family we still need to reject the oriented short patterns at 120–130 edges and long rows at 119–132 edges. The alternative covering all inclusion-minimal residuals through 132 edges also remains open. The theorem is proved from order 65 and conditional at 63 and 64.
+---
+
+# Two edge floors
+
+## A conditional start at 121 edges
+
+### 73   Lifting the floors
+
+Two edge floors that we do not prove would shorten both remaining ranges. Suppose that triangle-free graphs with independence number at most six need at least 37 edges on 19 vertices and 44 on 20, or at least 44 on 20 and 51 on 21. With these entries in the table, the recurrence of §22 at cap seven holds with the lines (a,b) = (8,98), (12,88) and (15,80) at orders 26, 27 and 28 in the first case and (6,108), (8,112) and (8,124) in the second. Either way there are at least 71, 80 and 87 edges. At order 34 with cap eight the line (8,184) then gives
+
+> 26M ≥ 34 · 184, hence M ≥ 242 and at least 121 edges.
+
+The short patterns and the long rows would then need to be rejected only from 121 edges. RamseyFloorLift proves this implication in Lean. Since §§49–53 give only 43 edges on twenty vertices, the two floors remain hypotheses.
+
+### 74   Conditional conclusion
+
+Outside the certified base family we still need to reject the oriented short patterns at 120–130 edges and long rows at 119–132 edges. Given the floors of §73 both ranges would start at 121 edges. The alternative covering all inclusion-minimal residuals through 132 edges also remains open. The theorem is proved from order 65 and conditional at 63 and 64.
 
 [1] V. Angeltveit, R(3,10) ≤ 41, arXiv 2401.00392.
 [2] B. McKay and K. M. Zhang, The value of the Ramsey number r(3,8), 1992.
