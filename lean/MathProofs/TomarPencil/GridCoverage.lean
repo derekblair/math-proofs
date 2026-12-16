@@ -1,6 +1,6 @@
 import MathProofs.TomarPencil.ChartAssembly
 import MathProofs.TomarPencil.UniformReduction
-import MathProofs.TomarPencil.UniformNormal
+import MathProofs.TomarPencil.UniformSigns
 import MathProofs.TomarPencil.UniformSeven
 import MathProofs.TomarPencil.Family0
 import MathProofs.TomarPencil.Family1
@@ -70,5 +70,14 @@ theorem exclude_of_tables (h : Uniform.Exclusion) : IsEmpty (Pencil A) :=
 
 theorem exclude_of_checks (signs : Uniform.Signs) (last : Uniform.Endings) : IsEmpty (Pencil A) :=
   exclude_of_tables (Uniform.exclusion_of_checks signs last)
+
+theorem exclude_of_signs (signs : Uniform.Signs) : IsEmpty (Pencil A) :=
+  exclude_of_checks signs Uniform.endings
+
+/-- The uniform frequency pattern is impossible. -/
+theorem uniformCases : UniformCases P L := uniform_of_tables Uniform.exclusion
+
+/-- No pencil as in the statement exists on any arc. -/
+theorem no_pencil : IsEmpty (Pencil A) := exclude_of_uniform uniformCases
 
 end TomarPencil

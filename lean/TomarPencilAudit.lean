@@ -24,6 +24,11 @@ open Lean
 #check TomarPencil.uniform_of_tables
 #check TomarPencil.exclude_of_tables
 #check TomarPencil.exclude_of_checks
+#check TomarPencil.Uniform.signs
+#check TomarPencil.Uniform.endings
+#check TomarPencil.Uniform.exclusion
+#check TomarPencil.uniformCases
+#check TomarPencil.no_pencil
 #print axioms TomarPencil.named
 #print axioms TomarPencil.label_census
 #print axioms TomarPencil.eight_census
@@ -163,6 +168,22 @@ open Lean
 #print axioms TomarPencil.uniform_of_tables
 #print axioms TomarPencil.exclude_of_tables
 #print axioms TomarPencil.exclude_of_checks
+#print axioms TomarPencil.Uniform.Sign.relations
+#print axioms TomarPencil.Uniform.Sign.contradiction
+#print axioms TomarPencil.Uniform.Sign.Possible.allowed
+#print axioms TomarPencil.Uniform.Sign.white
+#print axioms TomarPencil.Uniform.Sign.wide
+#print axioms TomarPencil.Uniform.Cover.Matrix.walk
+#print axioms TomarPencil.Uniform.Cover.indexed
+#print axioms TomarPencil.Uniform.Cover.Catalog.impossible
+#print axioms TomarPencil.Uniform.Cover.Case0.impossible
+#print axioms TomarPencil.Uniform.Cover.View.choice
+#print axioms TomarPencil.exclude_of_signs
+#print axioms TomarPencil.Uniform.signs
+#print axioms TomarPencil.Uniform.endings
+#print axioms TomarPencil.Uniform.exclusion
+#print axioms TomarPencil.uniformCases
+#print axioms TomarPencil.no_pencil
 
 #eval show CoreM Unit from do
   let env ← getEnv
