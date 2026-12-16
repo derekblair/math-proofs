@@ -296,6 +296,51 @@ theorem RunsLE.loop_of {c : Code K Bool} {p : Flow K} (n : ℕ) (P Q : ℕ → S
   simp only [Finset.sum_const,Finset.card_range,smul_eq_mul] at this
   omega
 
+/-! ### Programs and routines on other stacks -/
+
+/-- A program whose code at `g l` is the code of `P` at `l`, with jump targets
+mapped by `g`, follows every trace of `P`. -/
+theorem Trace.relabel {L' : Type} {P : Program K L} {Q : Program K L'} {g : L → L'}
+    (hg : ∀ l, Q (g l) = (P l).mount (fun k => k) g) {i j : Option L} {s t : Store K} {n : ℕ}
+    (h : Trace P i s j t n) : Trace Q (i.map g) s (j.map g) t n := by
+  induction h with
+  | refl => exact .refl
+  | @step i s j t l u n e _ ih =>
+    refine .step ?_ ih
+    rw [hg,execute_relabel,e]
+
+/-- A program as a routine: the labels with `g l = .inr e` become the exits. -/
+def routineOf {E : Type} (P : Program K L) (g : L → L ⊕ E) : Routine K L E :=
+  fun l => (P l).mount (fun k => k) g
+
+/-- A trace of `P` between labels that `g` keeps and an exit is a trace of the
+routine, provided every exit label of `P` halts. -/
+theorem routineOf_trace {E : Type} {P : Program K L} {g : L → L ⊕ E}
+    (hg : ∀ l, g l = .inl l ∨ ∃ e, g l = .inr e ∧ P l = .halt)
+    {a b : L} {e : E} {s t : Store K} {n : ℕ} (ha : g a = .inl a) (hb : g b = .inr e)
+    (h : Trace P (some a) s (some b) t n) :
+    Trace (routineOf P g).prog (some (.inl a)) s (some (.inr e)) t n := by
+  have r := Trace.relabel (Q := (routineOf P g).prog) (g := g) (fun l => ?_) h
+  · simpa [ha,hb] using r
+  · rcases hg l with e | ⟨e',e,f⟩
+    · rw [e]
+      rfl
+    · rw [e,f]
+      rfl
+
+/-- A routine run on the stacks `κ k` in place of `k`. -/
+def Routine.onto {K' S E : Type} (κ : K → K') (r : Routine K S E) : Routine K' S E :=
+  fun x => (r x).mount κ id
+
+/-- A routine trace is a trace of the routine on renamed stacks, with the
+stacks outside the image untouched and the same number of transitions. -/
+theorem Routine.onto_trace {K' S E : Type} [DecidableEq K'] (ρ : Rename K K')
+    (r : Routine K S E) (rest : Store K') {a : S} {e : E} {s t : Store K} {n : ℕ}
+    (h : Trace r.prog (some (.inl a)) s (some (.inr e)) t n) :
+    Trace (r.onto ρ.map).prog (some (.inl a)) (ρ.embed rest s) (some (.inr e))
+      (ρ.embed rest t) n :=
+  Trace.mount (ι := Sum.inl) (ε := Sum.inr) (fun x => by rw [Sum.elim_inl_inr]; rfl) rest h
+
 /-! ### The frame rule -/
 
 /-- The code tree never names the stack `A`. -/

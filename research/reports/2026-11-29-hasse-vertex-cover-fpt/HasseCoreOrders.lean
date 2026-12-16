@@ -182,7 +182,7 @@ def orderSweep (D E B T F P P' X Y X' Y' R Bad : K) (Q p : Flow K) : Flow K :=
 theorem orderSweep_runs {D E B T F P P' X Y X' Y' R Bad : K}
     (h : [D,E,B,T,F,P,P',X,Y,X',Y',R,Bad].Nodup) {Q p : Flow K} {rel : ℕ → ℕ → Bool}
     {Ok : Store K → Prop} {cq cp b m : ℕ} (hb : 0 < b^m)
-    (hQ : Oracle Q X Y R rel Ok cq) (hS : Steady [D,P,P',X,Y,T,X',Y',R,Bad] Ok)
+    (hQ : Oracle Q X Y R rel Ok b cq) (hS : Steady [D,P,P',X,Y,T,X',Y',R,Bad] Ok)
     (G : ℕ → Store K)
     (hD : ∀ j < b^m, G j D = ulist (unrank b m (b^m-1-j)))
     (hDN : G (b^m) D = ulist (unrank b m (b^m-1)))
@@ -197,7 +197,7 @@ theorem orderSweep_runs {D E B T F P P' X Y X' Y' R Bad : K}
     (skip : ∀ j < b^m, violations rel ([] : List ℕ) (unrank b m (b^m-1-j)) ≠ 0 →
       (G (j+1))[D ↦ G j D] = G j) :
     RunsLE (orderSweep D E B T F P P' X Y X' Y' R Bad Q p) (G 0) (G (b^m))
-      (b^m*((m*(5*(b-1)+12+m*(10*(b-1)+cq+19))+1+(m*(2*(b-1)+4)+1)+(cp+2+2*m*m))+
+      (b^m*((m*(5*b+12+m*(10*b+cq+19))+1+(m*(2*b+4)+1)+(cp+2+2*m*m))+
         m*(2*b+6)+5)+1) := by
   have h' := h
   nodup_ne h'
@@ -205,7 +205,7 @@ theorem orderSweep_runs {D E B T F P P' X Y X' Y' R Bad : K}
     by assumption,by assumption,by assumption,by assumption,by assumption⟩ hb G hD hDN hE hB hT hF
     fun j hj => ?_
   have hl : [D,P,P',X,Y,T,X',Y',R,Bad].Nodup := by nodup_intro
-  have r := ordered_runs hl hQ hS (b-1) (unrank b m (b^m-1-j))
+  have r := ordered_runs hl hQ hS (unrank b m (b^m-1-j))
     (fun d hd => by have := unrank_lt_of_pow hb _ d hd; omega) (s := G j)
     (t := (G (j+1))[D ↦ G j D]) (hD j hj) (hP j hj.le) (hP' j hj.le) (hX j hj.le) (hY j hj.le)
     (hT j hj.le) (hX' j hj.le) (hY' j hj.le) (hBad j hj.le) (hOk j hj) (body j hj) (skip j hj)

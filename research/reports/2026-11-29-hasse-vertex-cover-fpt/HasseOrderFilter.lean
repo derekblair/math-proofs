@@ -81,10 +81,12 @@ local notation:max s "[" k " ↦ " v "]" => Function.update s k v
 def Steady (regs : List K) (Ok : Store K → Prop) : Prop :=
   ∀ s A v, A ∈ regs → Ok s → Ok (s[A ↦ v])
 
-/-- `Q` pushes `rel x y` on `R` when `X` holds `x` and `Y` holds `y`, in every store with `Ok`. -/
-def Oracle (Q : Flow K) (X Y R : K) (rel : ℕ → ℕ → Bool) (Ok : Store K → Prop) (cq : ℕ) :
+/-- `Q` pushes `rel x y` on `R` when `X` holds `x` and `Y` holds `y`, for entries
+below `dm`, in every store with `Ok`. -/
+def Oracle (Q : Flow K) (X Y R : K) (rel : ℕ → ℕ → Bool) (Ok : Store K → Prop) (dm cq : ℕ) :
     Prop :=
-  ∀ s x y, Ok s → s X = unary x → s Y = unary y → RunsLE Q s (s[R ↦ rel x y :: s R]) cq
+  ∀ s x y, x < dm → y < dm → Ok s → s X = unary x → s Y = unary y →
+    RunsLE Q s (s[R ↦ rel x y :: s R]) cq
 
 theorem unary_append_unary (a b : ℕ) (l : List Bool) :
     unary a ++ (unary b ++ l) = unary (b + a) ++ l := by
@@ -119,9 +121,10 @@ theorem compare_eq_eq (a b : ℕ) : (compare a b == .eq) = decide (a = b) := by
   · simp [Nat.compare_eq_gt.mpr h,h.ne']
 
 theorem visit_runs {P P' X Y T X' Y' R Bad : K} (h : [P,P',X,Y,T,X',Y',R,Bad].Nodup)
-    {Q : Flow K} {rel : ℕ → ℕ → Bool} {Ok : Store K → Prop} {cq : ℕ}
-    (hQ : Oracle Q X Y R rel Ok cq) (hS : Steady [P,P',X,Y,T,X',Y',R,Bad] Ok)
-    (x y : ℕ) (acc : List ℕ) {s : Store K} (hP : s P = ulist (y :: acc)) (hX : s X = unary x)
+    {Q : Flow K} {rel : ℕ → ℕ → Bool} {Ok : Store K → Prop} {dm cq : ℕ}
+    (hQ : Oracle Q X Y R rel Ok dm cq) (hS : Steady [P,P',X,Y,T,X',Y',R,Bad] Ok)
+    (x y : ℕ) (hx : x < dm) (hy : y < dm) (acc : List ℕ) {s : Store K}
+    (hP : s P = ulist (y :: acc)) (hX : s X = unary x)
     (hY : s Y = []) (hT : s T = []) (hX' : s X' = []) (hY' : s Y' = []) (hOk : Ok s) :
     RunsLE (visit P P' X Y T X' Y' R Bad Q) s
       (s[P ↦ ulist acc][P' ↦ unary y ++ false :: s P'][Bad ↦ unary (ind rel x y) ++ s Bad])
@@ -145,7 +148,7 @@ theorem visit_runs {P P' X Y T X' Y' R Bad : K} (h : [P,P',X,Y,T,X',Y',R,Bad].No
   -- the oracle
   have ok3 : Ok s3 := hS _ _ _ (by simp) (hS _ _ _ (by simp) (hS _ _ _ (by simp)
     (hS _ _ _ (by simp) hOk)))
-  have r4 := hQ s3 x y ok3 (by simp [s3,s2,s1, *]) (by simp [s3,s2,s1, *])
+  have r4 := hQ s3 x y hx hy ok3 (by simp [s3,s2,s1, *]) (by simp [s3,s2,s1, *])
   let s4 := s3[R ↦ rel x y :: s3 R]
   have r5 := countBit_runs (R := R) (Bad := Bad) (by assumption) (rel x y) (s := s4)
     (r := s R) (by simp [s4,s3, *])
@@ -179,9 +182,9 @@ def scan (P P' X Y T X' Y' R Bad : K) (Q : Flow K) : Flow K :=
   .seq (.loop (peekCode P) (visit P P' X Y T X' Y' R Bad Q)) (transferAll P' P T)
 
 theorem scanLoop_runs {P P' X Y T X' Y' R Bad : K} (h : [P,P',X,Y,T,X',Y',R,Bad].Nodup)
-    {Q : Flow K} {rel : ℕ → ℕ → Bool} {Ok : Store K → Prop} {cq : ℕ}
-    (hQ : Oracle Q X Y R rel Ok cq) (hS : Steady [P,P',X,Y,T,X',Y',R,Bad] Ok)
-    (x dm : ℕ) (acc : List ℕ) (hacc : ∀ y ∈ acc, y ≤ dm) {s : Store K}
+    {Q : Flow K} {rel : ℕ → ℕ → Bool} {Ok : Store K → Prop} {dm cq : ℕ}
+    (hQ : Oracle Q X Y R rel Ok dm cq) (hS : Steady [P,P',X,Y,T,X',Y',R,Bad] Ok)
+    (x : ℕ) (hx : x < dm) (acc : List ℕ) (hacc : ∀ y ∈ acc, y < dm) {s : Store K}
     (hP : s P = ulist acc) (hX : s X = unary x) (hY : s Y = []) (hT : s T = [])
     (hX' : s X' = []) (hY' : s Y' = []) (hOk : Ok s) :
     RunsLE (.loop (peekCode P) (visit P P' X Y T X' Y' R Bad Q)) s
@@ -201,7 +204,7 @@ theorem scanLoop_runs {P P' X Y T X' Y' R Bad : K} (h : [P,P',X,Y,T,X',Y',R,Bad]
       cases y with
       | zero => simp [peekCode,execute,hP]
       | succ y => simp [peekCode,execute,hP,unary_succ]
-    have v := visit_runs h hQ hS x y acc hP hX hY hT hX' hY' hOk
+    have v := visit_runs h hQ hS x y hx (hacc y (by simp)) acc hP hX hY hT hX' hY' hOk
     let s1 := s[P ↦ ulist acc][P' ↦ unary y ++ false :: s P'][Bad ↦ unary (ind rel x y) ++ s Bad]
     have g := ih (fun z hz => hacc z (by simp [hz])) (s := s1) (by simp [s1, *])
       (by simp [s1, *]) (by simp [s1, *]) (by simp [s1, *]) (by simp [s1, *]) (by simp [s1, *])
@@ -216,16 +219,16 @@ theorem scanLoop_runs {P P' X Y T X' Y' R Bad : K} (h : [P,P',X,Y,T,X',Y',R,Bad]
       omega
 
 theorem scan_runs {P P' X Y T X' Y' R Bad : K} (h : [P,P',X,Y,T,X',Y',R,Bad].Nodup)
-    {Q : Flow K} {rel : ℕ → ℕ → Bool} {Ok : Store K → Prop} {cq : ℕ}
-    (hQ : Oracle Q X Y R rel Ok cq) (hS : Steady [P,P',X,Y,T,X',Y',R,Bad] Ok)
-    (x dm : ℕ) (acc : List ℕ) (hacc : ∀ y ∈ acc, y ≤ dm) {s : Store K}
+    {Q : Flow K} {rel : ℕ → ℕ → Bool} {Ok : Store K → Prop} {dm cq : ℕ}
+    (hQ : Oracle Q X Y R rel Ok dm cq) (hS : Steady [P,P',X,Y,T,X',Y',R,Bad] Ok)
+    (x : ℕ) (hx : x < dm) (acc : List ℕ) (hacc : ∀ y ∈ acc, y < dm) {s : Store K}
     (hP : s P = ulist acc) (hP' : s P' = []) (hX : s X = unary x) (hY : s Y = [])
     (hT : s T = []) (hX' : s X' = []) (hY' : s Y' = []) (hOk : Ok s) :
     RunsLE (scan P P' X Y T X' Y' R Bad Q) s
       (s[Bad ↦ unary ((acc.map (ind rel x)).sum) ++ s Bad]) (acc.length*(10*dm+cq+19)+2) := by
   have h' := h
   nodup_ne h'
-  have r1 := scanLoop_runs h hQ hS x dm acc hacc hP hX hY hT hX' hY' hOk
+  have r1 := scanLoop_runs h hQ hS x hx acc hacc hP hX hY hT hX' hY' hOk
   let s1 := s[P ↦ []][P' ↦ ulist acc.reverse ++ s P'][Bad ↦ unary ((acc.map (ind rel x)).sum) ++ s Bad]
   have r2 := transferAll_runs (A := P') (B := P) (T := T) (by assumption) (by assumption)
     (by assumption) acc.reverse (s := s1) (by simp [s1, *]) (by simp [s1, *])
@@ -249,9 +252,9 @@ def pairs (D P P' X Y T X' Y' R Bad : K) (Q : Flow K) : Flow K :=
   .seq (.loop (peekCode D) (step D P P' X Y T X' Y' R Bad Q)) (transferAll P D T)
 
 theorem step_runs {D P P' X Y T X' Y' R Bad : K} (h : [D,P,P',X,Y,T,X',Y',R,Bad].Nodup)
-    {Q : Flow K} {rel : ℕ → ℕ → Bool} {Ok : Store K → Prop} {cq : ℕ}
-    (hQ : Oracle Q X Y R rel Ok cq) (hS : Steady [D,P,P',X,Y,T,X',Y',R,Bad] Ok)
-    (x dm : ℕ) (hx : x ≤ dm) (rest acc : List ℕ) (hacc : ∀ y ∈ acc, y ≤ dm) {s : Store K}
+    {Q : Flow K} {rel : ℕ → ℕ → Bool} {Ok : Store K → Prop} {dm cq : ℕ}
+    (hQ : Oracle Q X Y R rel Ok dm cq) (hS : Steady [D,P,P',X,Y,T,X',Y',R,Bad] Ok)
+    (x : ℕ) (hx : x < dm) (rest acc : List ℕ) (hacc : ∀ y ∈ acc, y < dm) {s : Store K}
     (hD : s D = ulist (x :: rest)) (hP : s P = ulist acc) (hP' : s P' = []) (hX : s X = [])
     (hY : s Y = []) (hT : s T = []) (hX' : s X' = []) (hY' : s Y' = []) (hOk : Ok s) :
     RunsLE (step D P P' X Y T X' Y' R Bad Q) s
@@ -264,7 +267,7 @@ theorem step_runs {D P P' X Y T X' Y' R Bad : K} (h : [D,P,P',X,Y,T,X',Y',R,Bad]
     (by assumption) (s := s) (a := x) (r := ulist rest) (by simpa using hD) hT
   rw [hX,List.append_nil] at r1
   let s1 := s[X ↦ unary x]
-  have r2 := scan_runs h.of_cons hQ hS' x dm acc hacc (s := s1) (by simp [s1, *])
+  have r2 := scan_runs h.of_cons hQ hS' x hx acc hacc (s := s1) (by simp [s1, *])
     (by simp [s1, *]) (by simp [s1]) (by simp [s1, *]) (by simp [s1, *]) (by simp [s1, *])
     (by simp [s1, *]) (hS _ _ _ (by simp) hOk)
   let s2 := s1[Bad ↦ unary ((acc.map (ind rel x)).sum) ++ s1 Bad]
@@ -280,9 +283,9 @@ theorem step_runs {D P P' X Y T X' Y' R Bad : K} (h : [D,P,P',X,Y,T,X',Y',R,Bad]
     omega
 
 theorem pairsLoop_runs {D P P' X Y T X' Y' R Bad : K} (h : [D,P,P',X,Y,T,X',Y',R,Bad].Nodup)
-    {Q : Flow K} {rel : ℕ → ℕ → Bool} {Ok : Store K → Prop} {cq : ℕ}
-    (hQ : Oracle Q X Y R rel Ok cq) (hS : Steady [D,P,P',X,Y,T,X',Y',R,Bad] Ok)
-    (dm n : ℕ) (rest acc : List ℕ) (hrest : ∀ y ∈ rest, y ≤ dm) (hacc : ∀ y ∈ acc, y ≤ dm)
+    {Q : Flow K} {rel : ℕ → ℕ → Bool} {Ok : Store K → Prop} {dm cq : ℕ}
+    (hQ : Oracle Q X Y R rel Ok dm cq) (hS : Steady [D,P,P',X,Y,T,X',Y',R,Bad] Ok)
+    (n : ℕ) (rest acc : List ℕ) (hrest : ∀ y ∈ rest, y < dm) (hacc : ∀ y ∈ acc, y < dm)
     (hn : acc.length + rest.length ≤ n) {s : Store K}
     (hD : s D = ulist rest) (hP : s P = ulist acc) (hP' : s P' = []) (hX : s X = [])
     (hY : s Y = []) (hT : s T = []) (hX' : s X' = []) (hY' : s Y' = []) (hOk : Ok s) :
@@ -304,7 +307,7 @@ theorem pairsLoop_runs {D P P' X Y T X' Y' R Bad : K} (h : [D,P,P',X,Y,T,X',Y',R
       | zero => simp [peekCode,execute,hD]
       | succ x => simp [peekCode,execute,hD,unary_succ]
     have hx := hrest x (by simp)
-    have v := step_runs h hQ hS x dm hx rest acc hacc hD hP hP' hX hY hT hX' hY' hOk
+    have v := step_runs h hQ hS x hx rest acc hacc hD hP hP' hX hY hT hX' hY' hOk
     let s1 := s[D ↦ ulist rest][P ↦ ulist (x :: acc)][Bad ↦ unary ((acc.map (ind rel x)).sum) ++ s Bad]
     have g := ih (x :: acc) (fun z hz => hrest z (by simp [hz]))
       (fun z hz => by
@@ -325,16 +328,16 @@ theorem pairsLoop_runs {D P P' X Y T X' Y' R Bad : K} (h : [D,P,P',X,Y,T,X',Y',R
       omega
 
 theorem pairs_runs {D P P' X Y T X' Y' R Bad : K} (h : [D,P,P',X,Y,T,X',Y',R,Bad].Nodup)
-    {Q : Flow K} {rel : ℕ → ℕ → Bool} {Ok : Store K → Prop} {cq : ℕ}
-    (hQ : Oracle Q X Y R rel Ok cq) (hS : Steady [D,P,P',X,Y,T,X',Y',R,Bad] Ok)
-    (dm : ℕ) (w : List ℕ) (hw : ∀ y ∈ w, y ≤ dm) {s : Store K}
+    {Q : Flow K} {rel : ℕ → ℕ → Bool} {Ok : Store K → Prop} {dm cq : ℕ}
+    (hQ : Oracle Q X Y R rel Ok dm cq) (hS : Steady [D,P,P',X,Y,T,X',Y',R,Bad] Ok)
+    (w : List ℕ) (hw : ∀ y ∈ w, y < dm) {s : Store K}
     (hD : s D = ulist w) (hP : s P = []) (hP' : s P' = []) (hX : s X = [])
     (hY : s Y = []) (hT : s T = []) (hX' : s X' = []) (hY' : s Y' = []) (hOk : Ok s) :
     RunsLE (pairs D P P' X Y T X' Y' R Bad Q) s (s[Bad ↦ unary (violations rel ([] : List ℕ) w) ++ s Bad])
       (w.length*(5*dm+12+w.length*(10*dm+cq+19))+1+(w.length*(2*dm+4)+1)) := by
   have h' := h
   nodup_ne h'
-  have r1 := pairsLoop_runs h hQ hS dm w.length w ([] : List ℕ) hw (by simp) (by simp) hD (by simpa using hP)
+  have r1 := pairsLoop_runs h hQ hS w.length w ([] : List ℕ) hw (by simp) (by simp) hD (by simpa using hP)
     hP' hX hY hT hX' hY' hOk
   let s1 := s[D ↦ []][P ↦ ulist (w.reverse ++ [])][Bad ↦ unary (violations rel ([] : List ℕ) w) ++ s Bad]
   have r2 := transferAll_runs (A := P) (B := D) (T := T) (by assumption) (by assumption)
@@ -358,9 +361,9 @@ def ordered (D P P' X Y T X' Y' R Bad : K) (Q p : Flow K) : Flow K :=
   .seq (pairs D P P' X Y T X' Y' R Bad Q) (.seq (.test (emptyCode Bad) p .nop) (dropAll Bad))
 
 theorem ordered_runs {D P P' X Y T X' Y' R Bad : K} (h : [D,P,P',X,Y,T,X',Y',R,Bad].Nodup)
-    {Q p : Flow K} {rel : ℕ → ℕ → Bool} {Ok : Store K → Prop} {cq cp : ℕ}
-    (hQ : Oracle Q X Y R rel Ok cq) (hS : Steady [D,P,P',X,Y,T,X',Y',R,Bad] Ok)
-    (dm : ℕ) (w : List ℕ) (hw : ∀ y ∈ w, y ≤ dm) {s t : Store K}
+    {Q p : Flow K} {rel : ℕ → ℕ → Bool} {Ok : Store K → Prop} {dm cq cp : ℕ}
+    (hQ : Oracle Q X Y R rel Ok dm cq) (hS : Steady [D,P,P',X,Y,T,X',Y',R,Bad] Ok)
+    (w : List ℕ) (hw : ∀ y ∈ w, y < dm) {s t : Store K}
     (hD : s D = ulist w) (hP : s P = []) (hP' : s P' = []) (hX : s X = [])
     (hY : s Y = []) (hT : s T = []) (hX' : s X' = []) (hY' : s Y' = []) (hB : s Bad = [])
     (hOk : Ok s)
@@ -371,7 +374,7 @@ theorem ordered_runs {D P P' X Y T X' Y' R Bad : K} (h : [D,P,P',X,Y,T,X',Y',R,B
         (cp+2+2*w.length*w.length)) := by
   have h' := h
   nodup_ne h'
-  have r1 := pairs_runs h hQ hS dm w hw hD hP hP' hX hY hT hX' hY' hOk
+  have r1 := pairs_runs h hQ hS w hw hD hP hP' hX hY hT hX' hY' hOk
   rw [hB,List.append_nil] at r1
   by_cases hv : violations rel ([] : List ℕ) w = 0
   · rw [hv,unary_zero] at r1

@@ -4,7 +4,7 @@ import HasseReadoutTime
 import HasseSignedDivide
 import HasseRecords
 import HasseLoops
-import HasseCoreOrders
+import HasseCoreOracle
 
 /-! Executable regression checks for the two standalone report trees.
 Run after building the modules listed in VERIFY-187.md. -/
@@ -24,6 +24,16 @@ def chain (n : ℕ) : Input where
   ltTable i j := decide (i < j)
   irrefl i := by simp
   trans := by simp only [decide_eq_true_eq]; exact fun h k => lt_trans h k
+
+/-- Two disjoint chains on `a` and `b` labels. -/
+def twoChains (a b : ℕ) : Input where
+  n := a + b
+  ltTable i j := decide (i < j ∧ (i.val < a ↔ j.val < a))
+  irrefl i := by simp
+  trans := by
+    intro i j k hij hjk
+    simp only [decide_eq_true_eq] at *
+    exact ⟨lt_trans hij.1 hjk.1,hij.2.trans hjk.2⟩
 
 def word (w n : ℕ) := (List.range w).map fun i => n.testBit i
 
@@ -145,6 +155,20 @@ def testOrders (h : ℕ) (Q : Flow ℕ) (answer : ℕ) : Bool :=
       (List.range 13).all (fun k => k == 0 || k == 2 || t k == [])
   | none => false
 
+/-- Run the order sweep with the table oracle on the core of `I`, count its passes
+and compare with the evaluator's core orders. -/
+def testCoreSweep (I : Input) (answer : ℕ) : Bool :=
+  let cs := Exec.core I
+  let h := cs.length
+  let F := Odometer.orderSweep 0 1 2 3 4 5 6 7 8 9 10 11 12
+    (Odometer.coreOracle 13 7 8 14 15 16 17 18 19 20 21 11) (put 22 true)
+  let s := storeOf [(0,ulist (List.replicate h (h-1))),(2,unary (h-1)),
+    (13,ulist (Odometer.ids cs)),(18,unary I.n),(21,comparisonBits I)]
+  match runFlow F 100000000 s with
+  | some t => t 22 == unary answer && answer == (Exec.candidates I).card &&
+      (List.range 22).all (fun k => t k == s k)
+  | none => false
+
 #eval show IO Unit from do
   unless (List.range 10).all (fun n => countBits (antichain n) == encodeCount n.factorial) do
     throw <| IO.userError "antichain count"
@@ -172,8 +196,11 @@ def testOrders (h : ℕ) (Q : Flow ℕ) (answer : ℕ) : Bool :=
   unless (List.range 5).all (fun h => testOrders h (put 11 false) h.factorial &&
       testOrders h (cmpFlow 7 8 14 15 11 (· == .lt)) 1) do
     throw <| IO.userError "order sweep"
+  unless testCoreSweep (chain 0) 1 && testCoreSweep (chain 3) 1 && testCoreSweep (chain 4) 1 &&
+      testCoreSweep (twoChains 2 2) 6 do
+    throw <| IO.userError "core sweep"
   IO.println "Passed counting, interpolation, cover, arithmetic and matrix access checks."
   IO.println "Passed signed word, exact division and record table controller checks."
-  IO.println "Passed offset sweep and order sweep flow checks."
+  IO.println "Passed offset sweep, order sweep and core table oracle flow checks."
 
 end HasseCoverChecks
