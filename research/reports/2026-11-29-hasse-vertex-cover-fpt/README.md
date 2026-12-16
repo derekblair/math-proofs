@@ -349,7 +349,12 @@ proves that, under a named width bound, the sweep decides the executable
 minor test on every restricted alphabet. [HasseGridTables](HasseGridTables.lean)
 gives the zero-one and power tables of a core order explicitly and proves that,
 at a sufficient word width, the filter's bits on them are the grid of that
-order's term.
+order's term. [HasseGridLayout](HasseGridLayout.lean) lays both tables down on
+stacks from the core length and runs the filter on them.
+[HasseGridSize](HasseGridSize.lean) lays down the number of grid points and a
+width that it proves sufficient, from the core length and the number of labels.
+From those two numbers the grid stage leaves the grid of each core order's term
+on a stack.
 [HasseUniform](HasseUniform.lean)
 supplies input and output handling. [HasseBitAddress](HasseBitAddress.lean)
 states the remaining obligation `Stack.Computes` and proves it suffices
