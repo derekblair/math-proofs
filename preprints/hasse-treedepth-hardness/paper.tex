@@ -406,7 +406,12 @@ described by a short tuple of numbers, the descriptors are listed in the order o
 and adjacency or order is decided from two descriptors (\lean{Matrices.lean}). From these,
 \lean{Hardness.lean} proves that all the queries are built in polynomial time. The module
 \lean{CliqueReduction.lean} proves the FPT reduction from Clique to Multicolored Clique that puts a
-copy of every vertex in every class. The theorem \lean{fpt\_of\_w1} states
+copy of every vertex in every class. Toward the one hypothesis, \lean{WeftOne.lean} formalizes the
+weft-one normal form of Downey and Fellows~\cite{DF95}: every well-formed circuit of weft at most
+one and depth at most $d$ has at its output a conjunction of at most $2^{2^d}$ disjunctions, each of
+at most $2^d$ literals and large gates of width at most $2^d$, computing the output under every
+assignment (\lean{prof\_output}). The construction of a Clique instance from this normal form is the
+part still cited. The theorem \lean{fpt\_of\_w1} states
 Corollary~\ref{cor:main} relative to an arbitrary cost model under one hypothesis: Clique is
 W[1]-hard~\cite{DF13}. Suppose an algorithm counts the linear extensions of a
 poset with $N$ elements in time $f(t)(N+1)^c$, where $t$ is the treedepth of the cover graph plus
@@ -416,13 +421,14 @@ states the corollary for the tree machine.
 
 The audit file \lean{HasseTreedepthAudit.lean} restates Theorem~\ref{thm:main}, the reduction of
 Fellows et al.\ and the corollary with their definitions written out. It checks every declaration
-of the 36 modules, 3{,}294 in all, and finds only the axioms \lean{propext},
+of the 37 modules, 3{,}724 in all, and finds only the axioms \lean{propext},
 \lean{Classical.choice} and \lean{Quot.sound}. There is no \lean{sorry} and no
 \lean{native\_decide}. The verification record \lean{VERIFY-191.md} reports a fresh build and a
 kernel replay of the whole import closure.
 
-Lean does not check the W[1]-hardness of Clique~\cite{DF13} or the polynomial equivalence of the
-tree machine with Turing machines.
+Lean does not check the construction of a Clique instance from the weft-one normal form (the
+W[1]-hardness of Clique~\cite{DF13,DF95}) or the polynomial equivalence of the tree machine with
+Turing machines.
 The note also derives a corollary for order dimension through~\cite{JMMTWW}; it is not part of the
 theorem.
 
@@ -438,6 +444,8 @@ theorem.
   \emph{J.\ Comput.\ System Sci.} 7 (1973), 354--375.
 \bibitem{DF13} R.~G.~Downey and M.~R.~Fellows, \emph{Fundamentals of Parameterized Complexity},
   Springer, London, 2013.
+\bibitem{DF95} R.~G.~Downey and M.~R.~Fellows, Fixed-parameter tractability and completeness II:
+  on completeness for W[1], \emph{Theoret.\ Comput.\ Sci.} 141 (1995), 109--131.
 \bibitem{EGKO} E.~Eiben, R.~Ganian, K.~Kangas and S.~Ordyniak, Counting linear extensions:
   parameterizations by treewidth, \emph{Algorithmica} 81 (2019), 1657--1683; conference version in
   \emph{ESA 2016}.
