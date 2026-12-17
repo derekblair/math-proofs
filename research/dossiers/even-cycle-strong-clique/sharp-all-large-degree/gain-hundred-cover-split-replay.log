@@ -1,0 +1,6 @@
+Lean 4.34.1 / Mathlib d13f23b723b8a846827a245b89c10fc7d3f11612
+Concatenated stream SHA-256: e60b5164e03f1b61c6c369e10f986228c101c87b1e7e371a57a2bdaa1fa984b5
+Kernel exit: 0
+'StrongCliqueWeighted.sum_local_degree_eq_twice' depends on axioms: [propext, Classical.choice, Quot.sound]
+'StrongCliqueWeighted.high_missing_set_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'StrongCliqueWeighted.finite_cover_or_matching' depends on axioms: [propext, Classical.choice, Quot.sound]
