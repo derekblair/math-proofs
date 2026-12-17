@@ -135,6 +135,15 @@ theorem conflict_spec (g : Guess V a) : Obstructions (Consistent w g) (conflict 
     · rw [dite_eq_right h] at hb
       exact absurd rfl hb
 
+/-- The empty set is consistent with every guess. -/
+lemma consistent_empty (g : Guess V a) : Consistent w g ∅ := fun u hu => absurd hu (notMem_empty u)
+
+/-- Subsets of a consistent set are consistent. -/
+lemma consistent_mono {U U' : Finset V} (sub : U' ⊆ U) (h : Consistent w g U) : Consistent w g U' :=
+  fun u hu => by
+    obtain ⟨i, hi, ag⟩ := h u (sub hu)
+    exact ⟨i, hi, fun v hv vu => ag v (sub hv) vu⟩
+
 /-- Soundness: agreement with any guess yields a typed core. -/
 theorem core_of_consistent {g : Guess V a} {U : Finset V} (h : Consistent w g U) :
     Core w a U := by

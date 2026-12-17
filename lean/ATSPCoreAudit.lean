@@ -262,6 +262,48 @@ import MathProofs.ATSPCore
 #check ATSPCore.Circuit.typed_recognition
 #check ATSPCore.Circuit.typed_agrees
 #check ATSPCore.Circuit.cell_typed
+#print ATSPCore.Typed.consistent_empty
+#check ATSPCore.Typed.consistent_mono
+#print ATSPCore.Circuit.GuessSlot
+#print ATSPCore.Circuit.guessBits
+#print ATSPCore.Circuit.guessFields
+#print ATSPCore.Circuit.guessLoad
+#print ATSPCore.Circuit.GuessEngine
+#print ATSPCore.Circuit.GuessBits
+#print ATSPCore.Circuit.firstPrice
+#print ATSPCore.Circuit.secondPrice
+#print ATSPCore.Circuit.protoAt
+#print ATSPCore.Circuit.shiftAt
+#print ATSPCore.Circuit.agreesAt
+#check ATSPCore.Circuit.protoAt_eq
+#check ATSPCore.Circuit.proto_eq
+#check ATSPCore.Circuit.shiftAt_eq
+#check ATSPCore.Circuit.agreesAt_iff
+#print ATSPCore.Circuit.selCost
+#print ATSPCore.Circuit.subCost
+#print ATSPCore.Circuit.muxCost
+#print ATSPCore.Circuit.repCost
+#print ATSPCore.Circuit.repAtCost
+#print ATSPCore.Circuit.protoCost
+#print ATSPCore.Circuit.protoAtCost
+#print ATSPCore.Circuit.shiftCost
+#print ATSPCore.Circuit.agreeCost
+#print ATSPCore.Circuit.guessCost
+#check ATSPCore.Circuit.proto_fits
+#check ATSPCore.Circuit.shift_fits
+#check ATSPCore.Circuit.agree_fits
+#check ATSPCore.Circuit.proto_first
+#check ATSPCore.Circuit.proto_second
+#check ATSPCore.Circuit.guess_size
+#check ATSPCore.Circuit.guess_run
+#check ATSPCore.Circuit.guess_serves
+#check ATSPCore.Meter.Poly.guess
+#check ATSPCore.Meter.Poly.guess_poly
+#check ATSPCore.Circuit.guess_obstructions
+#check ATSPCore.Circuit.guess_card
+#check ATSPCore.Circuit.guess_recognition
+#check ATSPCore.Circuit.guess_agrees
+#check ATSPCore.Circuit.cell_guess
 
 #print axioms ATSPCore.Stable.sum
 #print axioms ATSPCore.splice_stable
@@ -1453,6 +1495,30 @@ import MathProofs.ATSPCore
 #print axioms ATSPCore.Circuit.typed_recognition
 #print axioms ATSPCore.Circuit.typed_agrees
 #print axioms ATSPCore.Circuit.cell_typed
+#print axioms ATSPCore.Typed.consistent_empty
+#print axioms ATSPCore.Typed.consistent_mono
+#print axioms ATSPCore.Circuit.protoAt_eq
+#print axioms ATSPCore.Circuit.proto_eq
+#print axioms ATSPCore.Circuit.shiftAt_eq
+#print axioms ATSPCore.Circuit.agreesAt_iff
+#print axioms ATSPCore.Circuit.proto_fits
+#print axioms ATSPCore.Circuit.shift_fits
+#print axioms ATSPCore.Circuit.agree_fits
+#print axioms ATSPCore.Circuit.proto_first
+#print axioms ATSPCore.Circuit.proto_second
+#print axioms ATSPCore.Circuit.guess_size
+#print axioms ATSPCore.Circuit.guess_run
+#print axioms ATSPCore.Circuit.guess_serves
+#print axioms ATSPCore.Meter.Poly.sel
+#print axioms ATSPCore.Meter.Poly.sub
+#print axioms ATSPCore.Meter.Poly.mux
+#print axioms ATSPCore.Meter.Poly.guess
+#print axioms ATSPCore.Meter.Poly.guess_poly
+#print axioms ATSPCore.Circuit.guess_obstructions
+#print axioms ATSPCore.Circuit.guess_card
+#print axioms ATSPCore.Circuit.guess_recognition
+#print axioms ATSPCore.Circuit.guess_agrees
+#print axioms ATSPCore.Circuit.cell_guess
 
 open Lean
 
@@ -1463,7 +1529,7 @@ def generatedPrograms : List Name :=
     ``ATSPCore.Emit.wiring, ``ATSPCore.Meter.Pick.stepProgram, ``ATSPCore.Meter.kit,
     ``ATSPCore.Cells.searchCmd, ``ATSPCore.Cells.frontCmd,
     ``ATSPCore.Cells.evalCmd, ``ATSPCore.Cells.fallCmd, ``ATSPCore.Cells.recoverCmd,
-    ``ATSPCore.Circuit.typedNet]
+    ``ATSPCore.Circuit.typedNet, ``ATSPCore.Circuit.guessNet]
 
 /-- Inspect all imported declarations of the library, including auxiliary names. -/
 def auditATSPCore : CoreM Unit := do
@@ -1483,7 +1549,7 @@ def auditATSPCore : CoreM Unit := do
           unless used.contains ax do used := ax :: used
         checked := checked + 1
       IO.println s!"{name} {data.constNames.size}"
-  if modules != 164 || checked == 0 then throwError "Unexpected scope {modules} / {checked}"
+  if modules != 166 || checked == 0 then throwError "Unexpected scope {modules} / {checked}"
   for n in generatedPrograms do
     if isNoncomputable env n || (IR.findEnvDecl env n).isNone then
       throwError "{n} has no compiled code"
