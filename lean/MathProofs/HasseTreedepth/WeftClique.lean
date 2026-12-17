@@ -429,11 +429,12 @@ theorem inGap_eq_true (lo hi a : ℕ) : inGap lo hi a = true ↔ InGap lo hi a :
   (∀ l ∈ ρ, l.pos = true) ∧ (∃ l ∈ ρ, InGap lo hi l.v) ∧ (∃ l ∈ ρ, InGap lo' hi' l.v) ∧
     ∀ l ∈ ρ, InGap lo hi l.v ∨ InGap lo' hi' l.v
 
-/-- A row with a negative literal on `v`, a positive literal, and all its positive variables in
-the gap: false when `v` is true and every variable of the gap is false. -/
+/-- A row with all its positive variables in the gap `(lo, hi)` and all its negative literals on
+`v`, with a positive literal and a negative one: false when `v` is true and every variable of the
+gap is false. -/
 @[reducible] def CRow (ρ : List Lit) (lo hi v : ℕ) : Prop :=
-  (∃ l ∈ ρ, l.pos = false ∧ l.v = v) ∧ (∃ l ∈ ρ, l.pos = true) ∧
-    ∀ l ∈ ρ, l.pos = true → InGap lo hi l.v
+  (∀ l ∈ ρ, l.pos = true → InGap lo hi l.v) ∧ (∀ l ∈ ρ, l.pos = false → l.v = v) ∧
+    (∃ l ∈ ρ, l.pos = true) ∧ ∃ l ∈ ρ, l.pos = false ∧ l.v = v
 
 /-- A row of positive literals, with a positive literal, and all its variables in the gap. -/
 def hInD (ρ : List Lit) (lo hi : ℕ) : Bool :=
@@ -444,11 +445,10 @@ def hBetweenD (ρ : List Lit) (lo hi lo' hi' : ℕ) : Bool :=
   (ρ.all fun l => l.pos) && (ρ.any fun l => inGap lo hi l.v) && (ρ.any fun l => inGap lo' hi' l.v) &&
     (ρ.all fun l => inGap lo hi l.v || inGap lo' hi' l.v)
 
-/-- A row with a negative literal on `v`, a positive literal, and all its positive variables in
-the gap. -/
+/-- A row with all its positive variables in the gap and all its negative literals on `v`. -/
 def cRowD (ρ : List Lit) (lo hi v : ℕ) : Bool :=
-  (ρ.any fun l => !l.pos && decide (l.v = v)) && (ρ.any fun l => l.pos) &&
-    (ρ.all fun l => !l.pos || inGap lo hi l.v)
+  (ρ.all fun l => !l.pos || inGap lo hi l.v) && (ρ.all fun l => l.pos || decide (l.v = v)) &&
+    (ρ.any fun l => l.pos) && (ρ.any fun l => !l.pos && decide (l.v = v))
 
 theorem hInD_eq_true {ρ : List Lit} {lo hi : ℕ} : hInD ρ lo hi = true ↔ HIn ρ lo hi := by
   unfold hInD HIn
@@ -477,21 +477,21 @@ theorem cRowD_eq_true {ρ : List Lit} {lo hi v : ℕ} : cRowD ρ lo hi v = true 
   simp only [Bool.and_eq_true, Bool.or_eq_true, List.any_eq_true, List.all_eq_true, Bool.not_eq_true',
     decide_eq_true_eq, inGap_eq_true]
   constructor
-  · intro h
-    obtain ⟨⟨h1, h2⟩, h3⟩ := h
-    obtain ⟨l, hl, hlp, hlv⟩ := h1
-    obtain ⟨l', hl', hlp'⟩ := h2
-    refine ⟨⟨l, hl, hlp, hlv⟩, ⟨l', hl', hlp'⟩, ?_⟩
-    intro l₀ hl₀ hp
-    exact (h3 l₀ hl₀).resolve_left fun hc => Bool.noConfusion (hc.symm.trans hp)
-  · rintro ⟨h1, h2, h3⟩
-    obtain ⟨l, hl, hlp, hlv⟩ := h1
-    obtain ⟨l', hl', hlp'⟩ := h2
-    refine ⟨⟨⟨l, hl, hlp, hlv⟩, ⟨l', hl', hlp'⟩⟩, ?_⟩
-    intro l₀ hl₀
-    by_cases hp : l₀.pos = true
-    · exact Or.inr (h3 l₀ hl₀ hp)
-    · exact Or.inl (Bool.eq_false_iff.2 hp)
+  · rintro ⟨⟨⟨h1, h2⟩, ⟨l', hl', hlp'⟩⟩, ⟨l, hl, hln, hlv⟩⟩
+    refine ⟨fun l₀ hl₀ hp => (h1 l₀ hl₀).resolve_left fun h => Bool.noConfusion (hp.symm.trans h),
+      ?_, ⟨l', hl', hlp'⟩, ⟨l, hl, hln, hlv⟩⟩
+    intro l₀ hl₀ hn
+    have hv := (h2 l₀ hl₀).resolve_left fun h => Bool.noConfusion (hn.symm.trans h)
+    exact hv
+  · rintro ⟨h1, h2, ⟨l', hl', hlp'⟩, ⟨l, hl, hln, hlv⟩⟩
+    refine ⟨⟨⟨fun l₀ hl₀ => ?_, fun l₀ hl₀ => ?_⟩, ⟨l', hl', by simpa using hlp'⟩⟩,
+      ⟨l, hl, by simpa using hln, by simp [hlv]⟩⟩
+    · by_cases hp : l₀.pos = true
+      · exact Or.inr (h1 l₀ hl₀ hp)
+      · exact Or.inl (Bool.eq_false_iff.2 hp)
+    · by_cases hn : l₀.pos = false
+      · exact Or.inr (h2 l₀ hl₀ hn)
+      · exact Or.inl (by cases hb : l₀.pos; exact absurd hb hn; rfl)
 
 /-! ### The rows of a leaf -/
 
@@ -710,15 +710,18 @@ theorem selValidD_eq_true (cnf : List (List Leaf)) (i j r p1 p2 : ℕ) :
 
 /-- A certificate vertex `(i, s, s', j, r, u, u')` is valid: its leaf exists, its row can be
 selected, and no set of variables that falsifies it lies within the two values. -/
+@[reducible] def negValidP (cnf : List (List Leaf)) (i j r u u' : ℕ) : Prop :=
+  j < (clauseOf cnf i).length ∧ (leafOf cnf i j).selRowOK r = true ∧
+    ∀ N ∈ (leafOf cnf i j).negSets r, ¬ ∀ a ∈ N, a = u ∨ a = u'
+
+/-- Whether a certificate vertex is valid. -/
 def negValidD (cnf : List (List Leaf)) (i _s _s' j r u u' : ℕ) : Bool :=
   decide (j < (clauseOf cnf i).length) && (leafOf cnf i j).selRowOK r &&
   ((leafOf cnf i j).negSets r).all fun N => !(N.all fun a => decide (a = u) || decide (a = u'))
 
 theorem negValidD_eq_true (cnf : List (List Leaf)) (i s s' j r u u' : ℕ) :
-    negValidD cnf i s s' j r u u' = true ↔
-      (j < (clauseOf cnf i).length ∧ (leafOf cnf i j).selRowOK r = true ∧
-        ∀ N ∈ (leafOf cnf i j).negSets r, ¬ ∀ a ∈ N, a = u ∨ a = u') := by
-  unfold negValidD
+    negValidD cnf i s s' j r u u' = true ↔ negValidP cnf i j r u u' := by
+  unfold negValidD negValidP
   simp only [Bool.and_eq_true, Bool.not_eq_true', decide_eq_true_eq, List.all_eq_true]
   constructor
   · rintro ⟨⟨h1, h2⟩, h3⟩
@@ -744,14 +747,16 @@ last. -/
 
 /-- A gap vertex `(i, g, j, lo, hi)` is valid: its leaf exists, its ends are open as they should
 be, and no row of positive literals lies in it. -/
+@[reducible] def gapValidP (k : ℕ) (cnf : List (List Leaf)) (i g j lo hi : ℕ) : Prop :=
+  j < (clauseOf cnf i).length ∧ gapEndsP k g lo hi ∧ ¬ ∃ ρ ∈ (leafOf cnf i j).piRows, HIn ρ lo hi
+
+/-- Whether a gap vertex is valid. -/
 def gapValidD (k : ℕ) (cnf : List (List Leaf)) (i g j lo hi : ℕ) : Bool :=
   (decide (j < (clauseOf cnf i).length) && decide (gapEndsP k g lo hi)) && !hInAny cnf i j lo hi
 
 theorem gapValidD_eq_true (k : ℕ) (cnf : List (List Leaf)) (i g j lo hi : ℕ) :
-    gapValidD k cnf i g j lo hi = true ↔
-      (j < (clauseOf cnf i).length ∧ gapEndsP k g lo hi ∧
-        ¬ ∃ ρ ∈ (leafOf cnf i j).piRows, HIn ρ lo hi) := by
-  unfold gapValidD
+    gapValidD k cnf i g j lo hi = true ↔ gapValidP k cnf i g j lo hi := by
+  unfold gapValidD gapValidP
   simp only [Bool.and_eq_true, decide_eq_true_iff, Bool.not_eq_true', ← Bool.not_eq_true,
     ← hInAny_eq_true, and_assoc]
 
@@ -775,7 +780,8 @@ def adjEqD (cnf : List (List Leaf)) (a b : NDesc) : Bool :=
   bif decide (a.tag = 0) then slotSlotD a.c1 a.c2 b.c1 b.c2
   else bif decide (a.tag = 1) then decide (a.c1 ≠ b.c1)
   else bif decide (a.tag = 3) then
-    (decide (a.c2 ≠ b.c2) && gapGapD cnf a.c1 a.c2 a.c3 a.c4 a.c5 b.c1 b.c2 b.c3 b.c4 b.c5)
+    (decide (a.c1 ≠ b.c1 ∨ a.c2 ≠ b.c2) &&
+      gapGapD cnf a.c1 a.c2 a.c3 a.c4 a.c5 b.c1 b.c2 b.c3 b.c4 b.c5)
   else decide (a.c1 ≠ b.c1 ∨ (a.c2 ≠ b.c2 ∨ a.c3 ≠ b.c3))
 
 /-- Adjacency of two descriptors: of different kinds by the smaller tag, of the same kind alike. -/
@@ -975,7 +981,7 @@ theorem adjD_sel_gap (q : SelV k m W R cnf) (q' : GapV k m W n cnf) :
 theorem adjD_gap_gap (q q' : GapV k m W n cnf) :
     adjD k cnf (numD (Sum.inr (Sum.inr (Sum.inr q)) : Vert k n m W R cnf))
       (numD (Sum.inr (Sum.inr (Sum.inr q')) : Vert k n m W R cnf)) =
-      (decide (q.1.g ≠ q'.1.g) &&
+      (decide (q.1.i ≠ q'.1.i ∨ q.1.g ≠ q'.1.g) &&
         gapGapD cnf q.1.i q.1.g q.1.j q.1.lo q.1.hi q'.1.i q'.1.g q'.1.j q'.1.lo q'.1.hi) := rfl
 
 theorem adjD_sel_sel (q q' : SelV k m W R cnf) :
@@ -1029,7 +1035,9 @@ theorem wcG_not_adj_of_lv {x y : Vert k n m W R cnf} (h : lv x = lv y) :
   · exact absurd h (by simp)
   · rw [adjD_gap_gap, Bool.and_eq_true, decide_eq_true_iff] at hadj
     simp at h
-    exact hadj.1 h.2
+    rcases hadj.1 with hc | hc
+    · exact hc h.1
+    · exact hc h.2
 
 /-- The levels of the vertices of a clique of the size of the level type are all different, and
 there is one vertex on each. -/
@@ -1117,6 +1125,171 @@ theorem wcGraph_clique_iff (k : ℕ) (cnf : List (List Leaf)) (n m W R K : ℕ) 
       (FinEnum.equiv (α := Vert k n m W R cnf) x) (FinEnum.equiv (α := Vert k n m W R cnf) y)).2
       (by simpa using hxy)
     exact h
+
+/-! ### Helpers -/
+
+/-- A false literal is a positive literal of a false variable or a negative literal of a true one. -/
+theorem Lit.eval_eq_false_iff {x : ℕ → Bool} {l : Lit} :
+    l.eval x = false ↔ (l.pos = true ∧ x l.v = false) ∨ (l.pos = false ∧ x l.v = true) := by
+  unfold Lit.eval
+  cases x l.v <;> cases l.pos <;> simp
+
+/-- The largest of a list is at most `w` iff all its elements are. -/
+theorem List.foldr_max_le_iff {α : Type} (f : α → ℕ) (l : List α) (w : ℕ) :
+    l.foldr (fun a b => max (f a) b) 0 ≤ w ↔ ∀ a ∈ l, f a ≤ w := by
+  induction l with
+  | nil => simp
+  | cons a l ih =>
+    constructor
+    · intro h
+      rw [List.foldr_cons, max_le_iff] at h
+      intro b hb
+      rcases List.mem_cons.1 hb with rfl | hb
+      · exact h.1
+      · exact ih.1 h.2 b hb
+    · intro h
+      rw [List.foldr_cons, max_le_iff]
+      exact ⟨h a List.mem_cons_self, ih.2 fun b hb => h b (List.mem_cons_of_mem _ hb)⟩
+
+/-- The rows of a large gate of width at most `w` have at most `w` literals. -/
+theorem Big.length_le_of_width_le {b : Big} {w : ℕ} (h : b.width ≤ w) {ρ : List Lit}
+    (hρ : ρ ∈ b.lits) : ρ.length ≤ w := by
+  rw [Big.width, List.foldr_map] at h
+  exact (List.foldr_max_le_iff _ _ _).1 h ρ hρ
+
+/-- The normal form is true when each clause has a true leaf. -/
+theorem cnfEval_of_forall_getD {x : ℕ → Bool} {cnf : List (List Leaf)}
+    (h : ∀ i, i < cnf.length → (cnf.getD i []).any (Leaf.eval x) = true) : cnfEval x cnf = true := by
+  induction cnf with
+  | nil => rfl
+  | cons cl cnf ih =>
+    have h0 : cl.any (Leaf.eval x) = true := by
+      have := h 0 (by simp)
+      simpa using this
+    have h1 : ∀ i, i < cnf.length → (cnf.getD i []).any (Leaf.eval x) = true := fun i hi =>
+      h (i + 1) (by simp [hi])
+    rw [show cnfEval x (cl :: cnf) = (cl.any (Leaf.eval x) && cnfEval x cnf) from rfl, h0, ih h1]
+    rfl
+
+/-- Each clause of a true normal form has a true leaf. -/
+theorem cnfEval_forall_getD {x : ℕ → Bool} {cnf : List (List Leaf)} (h : cnfEval x cnf = true) :
+    ∀ i, i < cnf.length → (cnf.getD i []).any (Leaf.eval x) = true := by
+  induction cnf with
+  | nil => intro i hi; simp at hi
+  | cons cl cnf ih =>
+    intro i hi
+    simp only [cnfEval, List.all_cons, Bool.and_eq_true] at h
+    cases i with
+    | zero => simpa using h.1
+    | succ i => exact ih h.2 i (by simpa using hi)
+
+/-- A nonzero element of `Fin (k + 1)` is the successor of an element of `Fin k`. -/
+theorem Fin.succ_of_ne_zero {k : ℕ} {p : Fin (k + 1)} (h : p ≠ 0) : ∃ t : Fin k, p = Fin.succ t := by
+  cases p using Fin.cases with
+  | zero => exact absurd rfl h
+  | succ t => exact ⟨t, rfl⟩
+
+/-- The requirements of a sum of products are the variables of the positive literals of its row. -/
+theorem Leaf.mem_reqs_of_isSigma {z : Leaf} (hs : z.isSigma = true) (r : ℕ) {a : ℕ} :
+    a ∈ z.reqs r ↔ ∃ l ∈ z.rowOf r, l.pos = true ∧ l.v = a := by
+  unfold Leaf.reqs
+  rw [((Leaf.isSigma_eq_true z).1 hs).1]
+  simp only [hs, Bool.cond_true]
+  constructor
+  · intro ha
+    obtain ⟨l, hl, rfl⟩ := List.mem_map.1 ha
+    exact ⟨l, (List.mem_filter.1 hl).1, (List.mem_filter.1 hl).2, rfl⟩
+  · rintro ⟨l, hl, hp, rfl⟩
+    exact List.mem_map.2 ⟨l, List.mem_filter.2 ⟨hl, hp⟩, rfl⟩
+
+/-- The requirements of a positive literal leaf. -/
+theorem Leaf.reqs_lit_pos {z : Leaf} (hb : z.isBig = false) (hp : z.l.pos = true) (r : ℕ) :
+    z.reqs r = [z.l.v] := by
+  unfold Leaf.reqs
+  rw [hb]
+  simp only [Bool.cond_false, hp, Bool.cond_true]
+
+/-- The requirements of a negative literal leaf. -/
+theorem Leaf.reqs_lit_neg {z : Leaf} (hb : z.isBig = false) (hp : z.l.pos = false) (r : ℕ) :
+    z.reqs r = [] := by
+  unfold Leaf.reqs
+  rw [hb]
+  simp only [Bool.cond_false, hp, Bool.cond_false]
+
+/-- The requirements of a product of sums. -/
+theorem Leaf.reqs_pi {z : Leaf} (hp : z.isPi = true) (r : ℕ) : z.reqs r = [] := by
+  unfold Leaf.reqs
+  rw [((Leaf.isPi_eq_true z).1 hp).1]
+  simp only [Leaf.isSigma_eq_false_of_isPi hp, Bool.cond_false, Bool.cond_true]
+
+/-- A requirement is a required variable at some position. -/
+theorem exists_reqAt_of_mem_reqs {cnf : List (List Leaf)} {i j r : ℕ} {a : ℕ}
+    (ha : a ∈ (leafOf cnf i j).reqs r) :
+    ∃ t, t < ((leafOf cnf i j).reqs r).length ∧ reqAt cnf i j r t = a := by
+  obtain ⟨t, ht, ht'⟩ := List.exists_getD_of_mem 0 ha
+  exact ⟨t, ht, ht'⟩
+
+/-- Every true leaf has a good selection. -/
+theorem Leaf.exists_goodSel {x : ℕ → Bool} {z : Leaf} (hz : z.eval x = true) :
+    ∃ r, z.GoodSel x r := by
+  rcases Leaf.isPi_or_isSigma_or_lit z with hpi | hs | hl
+  · have hb := ((Leaf.isPi_eq_true z).1 hpi).1
+    have hs' := Leaf.isSigma_eq_false_of_isPi hpi
+    refine ⟨0, ?_, hz, fun h => absurd h (Bool.eq_false_iff.1 hs')⟩
+    rw [Leaf.selRowOK_eq_true]
+    exact ⟨fun h => absurd hb (Bool.eq_false_iff.1 h), fun h => absurd h (Bool.eq_false_iff.1 hs'),
+      fun _ => ⟨rfl, fun ρ hρ => Leaf.no_empty_row_of_eval_isPi hpi hz hρ⟩⟩
+  · have hb := ((Leaf.isSigma_eq_true z).1 hs).1
+    have hp' := Leaf.isPi_eq_false_of_isSigma hs
+    obtain ⟨r, hr, hall⟩ := Leaf.exists_row_of_eval_isSigma hs hz
+    refine ⟨r, ?_, hz, fun _ => hall⟩
+    rw [Leaf.selRowOK_eq_true]
+    exact ⟨fun h => absurd hb (Bool.eq_false_iff.1 h), fun _ => hr,
+      fun h => absurd h (Bool.eq_false_iff.1 hp')⟩
+  · refine ⟨0, ?_, hz, fun h => absurd ((Leaf.isSigma_eq_true z).1 h).1 (Bool.eq_false_iff.1 hl)⟩
+    rw [Leaf.selRowOK_eq_true]
+    exact ⟨fun _ => rfl, fun h => absurd ((Leaf.isSigma_eq_true z).1 h).1 (Bool.eq_false_iff.1 hl),
+      fun h => absurd ((Leaf.isPi_eq_true z).1 h).1 (Bool.eq_false_iff.1 hl)⟩
+
+/-- For a variable that is not a slot value, some gap of the slots contains it: the slots below
+it come first. -/
+theorem exists_gap {k n : ℕ} (u : Fin k → Fin n) (hmono : ∀ s s', s < s' → u s < u s') {a : Fin n}
+    (ha : ∀ t, u t ≠ a) :
+    ∃ g : Fin (k + 1), (∀ t : Fin k, t.val < g.val → (u t).val < a.val) ∧
+      (∀ t : Fin k, g.val ≤ t.val → a.val < (u t).val) := by
+  induction k with
+  | zero => exact ⟨0, fun t => t.elim0, fun t => t.elim0⟩
+  | succ k ih =>
+    by_cases h1 : a.val < (u (Fin.last k)).val
+    · obtain ⟨g, hg1, hg2⟩ := ih (fun s : Fin k => u (Fin.castSucc s))
+        (fun s s' h => hmono _ _ (by simpa using h)) (fun t => ha _)
+      refine ⟨Fin.castSucc g, fun t ht => ?_, fun t ht => ?_⟩
+      · rcases Fin.eq_castSucc_or_eq_last t with ⟨t', rfl⟩ | htlast
+        · have ht' : t'.val < g.val := by simpa using ht
+          simpa using hg1 t' ht'
+        · rw [htlast] at ht
+          have h3 := g.isLt
+          simp at ht
+          omega
+      · rcases Fin.eq_castSucc_or_eq_last t with ⟨t', rfl⟩ | htlast
+        · have ht' : g.val ≤ t'.val := by simpa using ht
+          simpa using hg2 t' ht'
+        · rw [htlast]
+          simpa using h1
+    · have h2 : (u (Fin.last k)).val < a.val := by
+        rcases lt_or_ge (u (Fin.last k)).val a.val with h | h
+        · exact h
+        · exact absurd (Fin.ext (le_antisymm h (Nat.le_of_not_lt h1))) (ha (Fin.last k)).symm
+      refine ⟨Fin.last (k + 1), fun t _ => ?_, fun t ht => ?_⟩
+      · rcases Fin.eq_castSucc_or_eq_last t with ⟨t', rfl⟩ | htlast
+        · calc (u (Fin.castSucc t')).val ≤ (u (Fin.last k)).val :=
+              Fin.le_def.1 (le_of_lt (hmono _ _ (Fin.castSucc_lt_last t')))
+          _ < a.val := h2
+        · rw [htlast]
+          exact h2
+      · have h4 := t.isLt
+        simp at ht
+        omega
 
 end Param
 
