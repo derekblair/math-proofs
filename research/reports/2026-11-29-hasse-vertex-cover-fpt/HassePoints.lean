@@ -971,4 +971,113 @@ theorem interpOf (p : PointStage K r ρ Wd Out width) (hr : Function.Injective r
 
 end Round
 
+/-! ### The bit length of the interpolation stage -/
+
+section Width
+
+variable {K : Type} [DecidableEq K] {r : Loop.Reg → K} {ρ : Layout.Reg → K} {Wd Out : K}
+  {scratch : List K}
+
+local notation:max s "[" k " ↦ " v "]" => Function.update s k v
+
+/-- The bit length of the words of the interpolation stage and of the accumulator: the
+count is below `2^(n²+1)`, so it fits in `n²+2` bits. -/
+def interpWidth (n : ℕ) : ℕ := n*n+2
+
+theorem interpWidth_pos (n : ℕ) : 1 ≤ interpWidth n := by
+  unfold interpWidth
+  omega
+
+theorem interpWidth_count (I : Input) : count I < 2 ^ (interpWidth I.n) := by
+  unfold interpWidth
+  exact (Cons.count_lt_two_pow I).trans_le
+    (Nat.pow_le_pow_right (show 0 < 2 by omega) (show I.n * I.n + 1 ≤ I.n * I.n + 2 by omega))
+
+/-- The bit length in unary on `Wd`, from the number of labels in unary on the width
+stack of the order stage: a unary product and two more cells. -/
+def interpWidthFlow (r : Loop.Reg → K) (ρ : Layout.Reg → K) (Wd : K) : Flow K :=
+  .seq (copyAll (r .width) (ρ .X) (ρ .T))
+    (.seq (mulU (ρ .X) (ρ .D) (r .width) Wd (ρ .T))
+      (.seq (put Wd true) (.seq (put Wd true) (dropAll (ρ .X)))))
+
+/-- A bound on the width flow. -/
+def interpWidthCost (n : ℕ) : ℕ := (2*n+2) + mulUCost n n + 2 + (n+1)
+
+theorem interpWidthCost_le (n : ℕ) : interpWidthCost n ≤ 2^4*(n+1)^2 := by
+  unfold interpWidthCost mulUCost
+  poly_le
+
+theorem interpWidth_le (n : ℕ) : interpWidth n ≤ 2*(n+1)^2 := by
+  unfold interpWidth
+  poly_le
+
+theorem interpWidthFlow_runs (m : Mount r ρ Wd Out scratch)
+    (n : ℕ) {s : Store K} (hW : s (r .width) = unary n) (hWd : s Wd = [])
+    (hX : s (ρ .X) = []) (hD : s (ρ .D) = []) (hT : s (ρ .T) = []) :
+    RunsLE (interpWidthFlow r ρ Wd) s (s[Wd ↦ unary (interpWidth n)]) (interpWidthCost n) := by
+  -- the five stacks are distinct
+  have hρ : ∀ {a b : Layout.Reg}, a ≠ b → ρ a ≠ ρ b := fun h e => h (m.inj e)
+  have scratch_mem : ∀ x ∈ [Layout.Reg.X,.D,.T], ρ x ∈ scratch := by
+    intro x hx
+    simp only [List.mem_cons,List.not_mem_nil,or_false] at hx
+    rcases hx with rfl | rfl | rfl <;> exact m.other _ (by decide)
+  have mem : ∀ x ∈ [Layout.Reg.X,.D,.T], ρ x ∈ Wd :: Out :: scratch := fun x hx =>
+    List.mem_cons_of_mem Wd (List.mem_cons_of_mem Out (scratch_mem x hx))
+  -- apart from the output and the scratch stacks
+  have hXWd : ρ .X ≠ Wd := fun e =>
+    (List.nodup_cons.mp m.nodup).1 (List.mem_cons_of_mem Out (e ▸ scratch_mem .X (by simp)))
+  have hDWd : ρ .D ≠ Wd := fun e =>
+    (List.nodup_cons.mp m.nodup).1 (List.mem_cons_of_mem Out (e ▸ scratch_mem .D (by simp)))
+  have hTWd : ρ .T ≠ Wd := fun e =>
+    (List.nodup_cons.mp m.nodup).1 (List.mem_cons_of_mem Out (e ▸ scratch_mem .T (by simp)))
+  -- and apart from each other
+  have hXD : ρ .X ≠ ρ .D := hρ (by decide)
+  have hXT : ρ .X ≠ ρ .T := hρ (by decide)
+  have hDT : ρ .D ≠ ρ .T := hρ (by decide)
+  -- and apart from the loop stacks
+  have hXr : ρ .X ≠ r .width := Ne.symm (m.ne_r _ (mem .X (by simp)) .width)
+  have hDr : ρ .D ≠ r .width := Ne.symm (m.ne_r _ (mem .D (by simp)) .width)
+  have hTr : ρ .T ≠ r .width := Ne.symm (m.ne_r _ (mem .T (by simp)) .width)
+  have hrWd : r .width ≠ Wd := m.ne_r Wd (by simp) .width
+  add_symm_ne
+  let s1 := s[ρ .X ↦ unary n]
+  let s2 := s1[Wd ↦ unary (n*n)]
+  let s3 := s2[Wd ↦ unary (n*n+1)]
+  let s4 := s3[Wd ↦ unary (n*n+2)]
+  let s5 := s4[ρ .X ↦ []]
+  have c1 : RunsLE (copyAll (r .width) (ρ .X) (ρ .T)) s s1 (2*n+2) :=
+    copyU_runs (by nodup_intro) (y := 0) hW (by simp [hX]) hT (by omega)
+  have eD : s1 (ρ .D) = [] := (Function.update_of_ne (Ne.symm hXD) (unary n) s).trans hD
+  have eW : s1 (r .width) = unary n := (Function.update_of_ne (Ne.symm hXr) (unary n) s).trans hW
+  have eWd : s1 Wd = unary 0 := by
+    have u0 : unary 0 = [] := rfl
+    rw [u0]
+    exact (Function.update_of_ne (Ne.symm hXWd) (unary n) s).trans hWd
+  have eT : s1 (ρ .T) = [] := (Function.update_of_ne (Ne.symm hXT) (unary n) s).trans hT
+  have c2 : RunsLE (mulU (ρ .X) (ρ .D) (r .width) Wd (ρ .T)) s1 s2 (mulUCost n n) :=
+    mulU_runs' (by nodup_intro) (by simp [s1]) eD eW eWd eT (by omega)
+  have c3 : RunsLE (put Wd true) s2 s3 1 := putU_runs (by simp [s2])
+  have c4 : RunsLE (put Wd true) s3 s4 1 := putU_runs (by simp [s3])
+  have eX4 : s4 (ρ .X) = unary n :=
+    (Function.update_of_ne hXWd (unary (n*n+2)) s3).trans
+      ((Function.update_of_ne hXWd (unary (n*n+1)) s2).trans
+        ((Function.update_of_ne hXWd (unary (n*n)) s1).trans
+          (Function.update_self (ρ .X) (unary n) s)))
+  have c5 : RunsLE (dropAll (ρ .X)) s4 s5 (n+1) := dropU_runs eX4
+  refine (c1.seq (c2.seq (c3.seq (c4.seq c5)))).congr rfl ?_ (by simp [interpWidthCost]; omega)
+  funext k
+  simp only [s5,s4,s3,s2,s1,interpWidth]
+  chain_at k [Wd,ρ .X]
+
+/-- The width flow of the interpolation stage of a points stage, in the form the stage
+asks for: from the number of labels on the width stack, with the scratch stacks empty. -/
+theorem interpWidth_runs (p : PointStage K r ρ Wd Out interpWidth)
+    (n : ℕ) {s : Store K} (hW : s (r .width) = unary n) (hWd : s Wd = [])
+    (hempty : ∀ A ∈ p.scratch, s A = []) :
+    RunsLE (interpWidthFlow r ρ Wd) s (s[Wd ↦ unary (interpWidth n)]) (interpWidthCost n) :=
+  interpWidthFlow_runs p.mounts n hW hWd (hempty _ (p.mounts.other .X (by decide)))
+    (hempty _ (p.mounts.other .D (by decide))) (hempty _ (p.mounts.other .T (by decide)))
+
+end Width
+
 end HasseCounting.Stack.Points
