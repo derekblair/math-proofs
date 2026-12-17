@@ -37,6 +37,16 @@ def Clear (U : Finset V) : Prop :=
 
 variable {r w}
 
+/-- The empty set is clear. -/
+lemma clear_empty : Clear r w ∅ :=
+  ⟨fun u hu => absurd hu (notMem_empty u),fun x hx => absurd hx (notMem_empty x)⟩
+
+/-- Subsets of a clear set are clear. -/
+lemma clear_mono {S U : Finset V} (h : Clear r w S) (sub : U ⊆ S) : Clear r w U :=
+  ⟨fun u hu u' hu' v hv v' hv' hr =>
+    h.1 u (sub hu) u' (sub hu') v (sub hv) v' (sub hv') hr,
+    fun x hx y hy z hz ht => h.2 x (sub hx) y (sub hy) z (sub hz) ht⟩
+
 theorem clear_of_oneSided {U : Finset V} (h : OneSided r w U) : Clear r w U := by
   obtain ⟨f,K,hf⟩ := h
   constructor

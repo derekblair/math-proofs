@@ -510,7 +510,11 @@ within the budget, with at most $(n+1)^{2a+2}(m+1)(a+1)^m$ search calls
 beyond $2a$ target labels and $\binom nk a^k$ candidates with $k\le2a$
 otherwise, and one optimization on the original prices then gives the
 optimum. These recognition results count calls and do not charge the
-bit cost of a call. For the three restrictive tables of Section 8 Lean proves the
+bit cost of a call, with one exception. For a fixed type map the
+rectangle and triangle tests are a generated Boolean program with
+polynomially many gates in the number of labels and the price width,
+and the deletion search runs with it on the cell machine within $7n+7$
+steps per charged operation. For the three restrictive tables of Section 8 Lean proves the
 common estimate, the three pre-overhead bases at $90\%$ core, the
 $(n+1)^{ab}$ profile count, and the after-slack bases $1.85,1.875,1.995$
 for the leading sum times the profile count and the recursion overhead;

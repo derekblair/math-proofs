@@ -239,6 +239,29 @@ import MathProofs.ATSPCore
 #check ATSPCore.restricted_zero90_slack
 #check ATSPCore.restricted_two90_slack
 #check ATSPCore.restricted_eight90_slack
+#check ATSPCore.Typed.clear_empty
+#check ATSPCore.Typed.clear_mono
+#check ATSPCore.witnessOf_spec
+#check ATSPCore.witnessOf_card
+#check ATSPCore.clean_empty
+#check ATSPCore.obstruction_obstructions
+#check ATSPCore.obstruction_card
+#print ATSPCore.Circuit.Serves
+#check ATSPCore.Circuit.traversal_bill_of
+#check ATSPCore.Circuit.emitted_card
+#check ATSPCore.Circuit.fits_univ_min
+#print ATSPCore.Circuit.AnswerOf
+#check ATSPCore.Circuit.search_answer_of
+#check ATSPCore.Cells.cell_search_run
+#check ATSPCore.Circuit.typed_size
+#check ATSPCore.Circuit.typed_run
+#check ATSPCore.Circuit.typed_serves
+#check ATSPCore.Meter.Poly.typed_poly
+#check ATSPCore.Circuit.typed_obstructions
+#check ATSPCore.Circuit.typed_card
+#check ATSPCore.Circuit.typed_recognition
+#check ATSPCore.Circuit.typed_agrees
+#check ATSPCore.Circuit.cell_typed
 
 #print axioms ATSPCore.Stable.sum
 #print axioms ATSPCore.splice_stable
@@ -569,6 +592,11 @@ import MathProofs.ATSPCore
 #print axioms ATSPCore.shrink_spec
 #print axioms ATSPCore.witnessIn_spec
 #print axioms ATSPCore.witness_spec
+#print axioms ATSPCore.witnessOf_spec
+#print axioms ATSPCore.witnessOf_card
+#print axioms ATSPCore.clean_empty
+#print axioms ATSPCore.obstruction_obstructions
+#print axioms ATSPCore.obstruction_card
 
 #print axioms ATSPCore.Circuit.tail_succ
 #print axioms ATSPCore.Circuit.sign
@@ -622,13 +650,18 @@ import MathProofs.ATSPCore
 #print axioms ATSPCore.Circuit.implements_of
 #print axioms ATSPCore.Circuit.node_bill
 #print axioms ATSPCore.Circuit.traversal_bill
+#print axioms ATSPCore.Circuit.ImplementsIn.serves
+#print axioms ATSPCore.Circuit.traversal_bill_of
 
 #print axioms ATSPCore.Circuit.emitted_spec
+#print axioms ATSPCore.Circuit.emitted_card
 #print axioms ATSPCore.Circuit.traverse_found
 #print axioms ATSPCore.Circuit.traverse_rejected
 #print axioms ATSPCore.Circuit.capped_fit
+#print axioms ATSPCore.Circuit.fits_univ_min
 #print axioms ATSPCore.Circuit.start_mask
 #print axioms ATSPCore.Circuit.search_answer
+#print axioms ATSPCore.Circuit.search_answer_of
 #print axioms ATSPCore.Circuit.generated_recognition
 #print axioms ATSPCore.Circuit.recognition_resources
 #print axioms ATSPCore.Circuit.unpack
@@ -1156,6 +1189,7 @@ import MathProofs.ATSPCore
 #print axioms ATSPCore.Cells.mem_room
 #print axioms ATSPCore.Cells.card_room
 #print axioms ATSPCore.Cells.search_room
+#print axioms ATSPCore.Cells.cell_search_run
 #print axioms ATSPCore.Cells.cell_recognition
 #print axioms ATSPCore.Cells.size_rename
 #print axioms ATSPCore.Cells.uses_rename
@@ -1353,6 +1387,8 @@ import MathProofs.ATSPCore
 #print axioms ATSPCore.Typed.oneSided_iff
 #print axioms ATSPCore.Typed.oneSided_congr
 #print axioms ATSPCore.Typed.oneSided_mono
+#print axioms ATSPCore.Typed.clear_empty
+#print axioms ATSPCore.Typed.clear_mono
 #print axioms ATSPCore.Typed.witness_card
 #print axioms ATSPCore.Typed.witness_nonempty
 #print axioms ATSPCore.Typed.clear_iff
@@ -1402,6 +1438,21 @@ import MathProofs.ATSPCore
 #print axioms ATSPCore.restricted_zero90_slack
 #print axioms ATSPCore.restricted_two90_slack
 #print axioms ATSPCore.restricted_eight90_slack
+#print axioms ATSPCore.Circuit.fits_sub_pairs
+#print axioms ATSPCore.Circuit.fits_sub_triples
+#print axioms ATSPCore.Circuit.noRect_iff
+#print axioms ATSPCore.Circuit.noTri_iff
+#print axioms ATSPCore.Circuit.typed_size
+#print axioms ATSPCore.Circuit.typed_run
+#print axioms ATSPCore.Circuit.typed_serves
+#print axioms ATSPCore.Meter.Poly.typed
+#print axioms ATSPCore.Meter.Poly.typed_poly
+#print axioms ATSPCore.Circuit.clear_obstructions
+#print axioms ATSPCore.Circuit.typed_obstructions
+#print axioms ATSPCore.Circuit.typed_card
+#print axioms ATSPCore.Circuit.typed_recognition
+#print axioms ATSPCore.Circuit.typed_agrees
+#print axioms ATSPCore.Circuit.cell_typed
 
 open Lean
 
@@ -1411,7 +1462,8 @@ def generatedPrograms : List Name :=
     ``ATSPCore.Circuit.oracleNet, ``ATSPCore.Meter.generatedBank, ``ATSPCore.Meter.detectNet,
     ``ATSPCore.Emit.wiring, ``ATSPCore.Meter.Pick.stepProgram, ``ATSPCore.Meter.kit,
     ``ATSPCore.Cells.searchCmd, ``ATSPCore.Cells.frontCmd,
-    ``ATSPCore.Cells.evalCmd, ``ATSPCore.Cells.fallCmd, ``ATSPCore.Cells.recoverCmd]
+    ``ATSPCore.Cells.evalCmd, ``ATSPCore.Cells.fallCmd, ``ATSPCore.Cells.recoverCmd,
+    ``ATSPCore.Circuit.typedNet]
 
 /-- Inspect all imported declarations of the library, including auxiliary names. -/
 def auditATSPCore : CoreM Unit := do
@@ -1431,7 +1483,7 @@ def auditATSPCore : CoreM Unit := do
           unless used.contains ax do used := ax :: used
         checked := checked + 1
       IO.println s!"{name} {data.constNames.size}"
-  if modules != 162 || checked == 0 then throwError "Unexpected scope {modules} / {checked}"
+  if modules != 164 || checked == 0 then throwError "Unexpected scope {modules} / {checked}"
   for n in generatedPrograms do
     if isNoncomputable env n || (IR.findEnvDecl env n).isNone then
       throwError "{n} has no compiled code"
