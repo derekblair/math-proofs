@@ -1050,6 +1050,55 @@ example : (Hier.countT 2 true [] unitWeights unitWeights 0 [0, 1] noKernel).val 
 #print axioms DyadicRank.Cache.from_lists
 #print axioms DyadicRank.Cache.divideCopies_spec
 
+/- The word plan of the sparse factors. The overlap of the row {false, true}
+with the row {true} is one. A dot product of 1 and 2 modulo 5 on two explicit
+positions accumulates 4 in 112 columns, two products and two sums of 56. -/
+example : DyadicRank.Sparse.cross (fun i : Bool => if i then {true} else {false, true})
+    Finset.univ false ⟨true, by decide⟩ = 1 := by decide
+example : DyadicRank.Bits.dotAdd 3 5 0 (fun _ : Bool => 1) (fun _ => 2) [false, true] = (4, 112) := by
+  decide
+#check DyadicRank.Bits.cross_bound
+#check DyadicRank.Bits.cross_lt
+#check DyadicRank.Bits.prime_fits_of
+#check DyadicRank.Bits.feed_val
+#check DyadicRank.Bits.feed_cost
+#check DyadicRank.Bits.feed_numerator
+#check DyadicRank.Bits.reduce_numerator
+#check DyadicRank.Bits.feed_le
+#check DyadicRank.Bits.projectWords_le
+#check DyadicRank.Sparse.factorWords_spec
+#check DyadicRank.Sparse.cutWords_le
+#check DyadicRank.Sparse.pricesWords_le
+#check DyadicRank.Hier.traversalRate_three
+#check DyadicRank.Hier.wordBudget_le
+#check DyadicRank.Hier.residueColumns_le
+#check DyadicRank.Hier.residueTally_val
+#check DyadicRank.Hier.signed_schedule_words
+#print axioms DyadicRank.Bits.cross_nonneg
+#print axioms DyadicRank.Bits.cross_bound
+#print axioms DyadicRank.Bits.cross_lt
+#print axioms DyadicRank.Bits.prime_fits_of
+#print axioms DyadicRank.Bits.feed_val
+#print axioms DyadicRank.Bits.feed_cost
+#print axioms DyadicRank.Bits.feed_numerator
+#print axioms DyadicRank.Bits.reduce_numerator
+#print axioms DyadicRank.Bits.feed_le
+#print axioms DyadicRank.Bits.projectWords_le
+#print axioms DyadicRank.Sparse.charge_nonneg
+#print axioms DyadicRank.Sparse.bill_nonneg
+#print axioms DyadicRank.Sparse.projectionPrice_nonneg
+#print axioms DyadicRank.Sparse.factorPrice_nonneg
+#print axioms DyadicRank.Sparse.factorWords_spec
+#print axioms DyadicRank.Sparse.cutWords_le
+#print axioms DyadicRank.Sparse.pricesWords_le
+#print axioms DyadicRank.Hier.traversalRate_three
+#print axioms DyadicRank.Hier.wordBudget_nonneg
+#print axioms DyadicRank.Hier.wordBudget_le
+#print axioms DyadicRank.Hier.liftPath_length
+#print axioms DyadicRank.Hier.residueTally_val
+#print axioms DyadicRank.Hier.residueColumns_le
+#print axioms DyadicRank.Hier.signed_schedule_words
+
 open Lean
 
 #eval show CoreM Unit from do
@@ -1071,7 +1120,7 @@ open Lean
           used := used.insert ax
         checked := checked + 1
       IO.println s!"{m} {data.constNames.size}"
-  unless modules == 135 && checked > 0 do
+  unless modules == 137 && checked > 0 do
     throwError "Unexpected scope: {modules} modules with {checked} declarations"
   IO.println s!"MODULES={modules} DECLARATIONS={checked} THEOREMS={theorems}"
   IO.println s!"AXIOMS={used.size} NONSTANDARD=0"

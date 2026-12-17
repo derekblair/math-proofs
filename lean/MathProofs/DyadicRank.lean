@@ -10,6 +10,8 @@ import MathProofs.DyadicRank.Networks
 import MathProofs.DyadicRank.Binary
 import MathProofs.DyadicRank.WordRoute
 import MathProofs.DyadicRank.WordProduct
+import MathProofs.DyadicRank.WordProjection
+import MathProofs.DyadicRank.WordBudget
 import MathProofs.DyadicRank.Accumulator
 import MathProofs.DyadicRank.Normalize
 import MathProofs.DyadicRank.ReverseStack
