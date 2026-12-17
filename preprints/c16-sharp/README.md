@@ -27,7 +27,7 @@ example (Δ : ℕ) (lo : 30 ≤ Δ) :
 The diagram is part of the TeX source. The paper is LaTeX with Latin Modern
 fonts, built here with Tectonic 0.17.0 in untrusted mode from a local copy of
 its file bundle. Two fresh builds with a fixed timestamp produced identical
-PDFs, also identical to the committed file. From this directory, let `S` be a
+five-page PDFs, also identical to the committed file. From this directory, let `S` be a
 fresh absolute scratch directory on the project volume, `T` the Tectonic
 executable and `C` a cached bundle directory for `TECTONIC_CACHE_DIR`.
 
@@ -36,7 +36,7 @@ set -euo pipefail
 src="$PWD"
 exec 9< "${LOCK:-/tmp/math-lean-build.lock}"
 flock -x 9
-export SOURCE_DATE_EPOCH=1797465600
+export SOURCE_DATE_EPOCH=1797552000
 mkdir -p "$S/tmp"
 for run in one two; do
   test "$(df -B1 --output=avail "$S" | tail -1)" -ge 107374182400
@@ -55,8 +55,8 @@ exec 9<&-
 
 | File | SHA-256 |
 |---|---|
-| [paper.tex](paper.tex) | `08cd37dc91f5f3eeebb716a005d5aa53758a44eeab04d4f6b5e8e2f7edc6cd94` |
-| [paper.pdf](paper.pdf) | `541126157a3db643d3756528642234f691456114b9275cf999c2e67dc99d9403` |
+| [paper.tex](paper.tex) | `045a9b890529c25dd5b7f57e089dffc56a264437434dfaccb1197795177c92cb` |
+| [paper.pdf](paper.pdf) | `2967a93de9355c08f6afe033d37ecc8c3585750a295f86a2ac45f9fa92a0b21b` |
 
 ## Citation
 
@@ -65,7 +65,7 @@ exec 9<&-
   author = {{Math Proofs project}},
   title = {Strong Cliques in Graphs without Sixteen-Cycles},
   year = {2026},
-  note = {Preprint, 16 December 2026, math-proofs PR \#193},
+  note = {Preprint, 17 December 2026, math-proofs PR \#193},
   url = {https://github.com/derekblair/math-proofs/pull/193}
 }
 ```
