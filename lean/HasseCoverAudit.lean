@@ -35,6 +35,7 @@ import HasseLoops
 import HasseOrderTerm
 import HasseGridSize
 import HasseController
+import HasseConsumer
 
 /-! Run against fresh copies of the two standalone report trees.
 Only declarations owned by the listed modules enter the totals. -/
@@ -93,7 +94,8 @@ open Lean
     `HasseOrderTerm, `HasseTableFlow, `HasseDeterminant,
     `HasseMinorBuild, `HasseMinorSweep, `HasseMinorRounds,
     `HasseGridFilter, `HasseGridTables, `HasseGridLayout,
-    `HasseGridSize, `HasseController]
+    `HasseGridSize, `HasseController, `HasseStage,
+    `HasseConsumer]
   let mut seen : Std.HashSet Name := {}
   let mut used : Std.HashSet Name := {}
   let mut entries := 0
@@ -1004,3 +1006,46 @@ open Lean
 #print axioms HasseCounting.Stack.Ctrl.parts_le
 #print axioms HasseCounting.Stack.Ctrl.cost_bound
 #print axioms HasseCounting.Stack.Ctrl.headline_of_consumer
+#print axioms HasseCounting.Stack.Cons.interpNat_eq
+#print axioms HasseCounting.Stack.Cons.fixedNat_interpNat
+#print axioms HasseCounting.Stack.Cons.tally_census
+#print axioms HasseCounting.Stack.Cons.fixedNat_int
+#print axioms HasseCounting.Stack.Cons.count_lt_two_pow
+#print axioms HasseCounting.Stack.Cons.addToFlow_runs
+#print axioms HasseCounting.Stack.Cons.base_other
+#print axioms HasseCounting.Stack.Cons.base_update_apply
+#print axioms HasseCounting.Stack.Cons.base_update
+#print axioms HasseCounting.Stack.Cons.base_census
+#print axioms HasseCounting.Stack.Cons.base_out
+#print axioms HasseCounting.Stack.Cons.base_wd
+#print axioms HasseCounting.Stack.Cons.mulCost_eq
+#print axioms HasseCounting.Stack.Cons.factorials_bits
+#print axioms HasseCounting.Stack.Cons.factorialsCost_bits_le
+#print axioms HasseCounting.Stack.Cons.termFlow_runs
+#print axioms HasseCounting.Stack.Cons.termOf
+#print axioms HasseCounting.Stack.Cons.pow_ge_one
+#print axioms HasseCounting.Stack.Cons.le_mul_pow
+#print axioms HasseCounting.Stack.Cons.mul_pow_le
+#print axioms HasseCounting.Stack.Cons.factor_bound
+#print axioms HasseCounting.Stack.Cons.termCost_le
+#print axioms HasseCounting.Stack.Cons.start_size
+#print axioms HasseCounting.Stack.Cons.start_source
+#print axioms HasseCounting.Stack.Cons.start_ne
+#print axioms HasseCounting.Stack.Cons.preOf_runs
+#print axioms HasseCounting.Stack.Cons.readyOf_zero
+#print axioms HasseCounting.Stack.Cons.readyOf_encoded
+#print axioms HasseCounting.Stack.Cons.update_empty_eq
+#print axioms HasseCounting.Stack.Cons.postOf_runs
+#print axioms HasseCounting.Stack.Cons.roundOf_runs
+#print axioms HasseCounting.Stack.Cons.roundStore_base
+#print axioms HasseCounting.Stack.Cons.consumer_pre
+#print axioms HasseCounting.Stack.Cons.consumer_zero
+#print axioms HasseCounting.Stack.Cons.consumer_round
+#print axioms HasseCounting.Stack.Cons.consumer_post
+#print axioms HasseCounting.Stack.Cons.consumerOf
+#print axioms HasseCounting.Stack.Cons.add_bound
+#print axioms HasseCounting.Stack.Cons.pre_bound
+#print axioms HasseCounting.Stack.Cons.roundCost_bound
+#print axioms HasseCounting.Stack.Cons.preCost_bound
+#print axioms HasseCounting.Stack.Cons.headline_of_stage
+#print axioms HasseCounting.Stack.Cons.headline_of_interp
