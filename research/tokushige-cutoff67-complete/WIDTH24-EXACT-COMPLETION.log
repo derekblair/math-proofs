@@ -1,0 +1,2 @@
+fresh {'inputs': 93621, 'combinations': 305868229, 'profiles': 54512977932, 'triples': 51563432997, 'sixes': 2949544935, 'unresolved': 0, 'batches': 95} unfinished 0
+reused {'inputs': 21849, 'combinations': 98303308, 'profiles': 14097956011, 'triples': 13298145947, 'sixes': 799810064, 'unresolved': 0, 'batches': 17} unfinished 0
