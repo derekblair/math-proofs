@@ -1,0 +1,35 @@
+# Fair Hamiltonian cycles in lexicographic products
+
+Call a graph fair-cycle if it has a finite nonempty multiset of Hamiltonian cycles in which every edge appears equally often. Uniform deletion of one edge of each cycle gives Fair Traversal, the Hamiltonian-path condition from [Gillibert's conjecture](https://github.com/Gillibert/ConjecturesGillibert/blob/main/fair_traversal_conjecture.tex).
+
+**Theorem.** Let G be any connected vertex-transitive graph of degree d≥1, and let r=ceil(d/2).
+1. The independent m-blow-up of G is fair-cycle for every m≥r with m|V(G)|≥3.
+2. Let H be an m-vertex vertex-transitive graph satisfying Fair Traversal with degree δ. Then the lexicographic product G[H] is fair-cycle whenever m≥r and m²d≥r(md+δ). In particular m≥r+1 suffices.
+
+No Hamiltonian-path or cycle hypothesis is required on the base G. The latter condition includes G[H] with H a sufficiently large cycle or complete graph, and requires only fair paths in H, not Hamiltonian cycles. This complements the [known Cartesian product theorem](https://raw.githubusercontent.com/koolkao/gillibert-fair-traversal-abelian/main/NOTE.md) for Fair Traversal; the product and assumptions here differ. No priority or full Fair Traversal result is asserted.
+
+**Stronger version.** [REGULAR-FIBERS.md](REGULAR-FIBERS.md) removes all fiber assumptions except regularity, gives a general regular-base bound, and proves that bound is sharp when the base has a bridge. The original proof remains below.
+
+## Uniform Eulerian schedules on the base
+
+For every integer k≥r, construct a rational distribution over connected spanning multigraphs on the edges of G with degree 2k at each vertex and equal expected edge multiplicity. For d even, take the base graph itself as the connected initial schedule at k=d/2. For d odd, take every original edge once plus one perfect matching from a distribution of uniform edge marginals 1/d. This matching distribution exists by the [perfect matching polytope theorem](https://doi.org/10.6028/jres.069B.013): the constant vector has vertex sums one, and each odd cut has at least d edges. The number of vertices is even when d is odd. To see the cut bound directly, take a smallest side S of a minimum edge cut with |S|≤|V(G)|/2. Any two automorphic images of S that intersect are equal: cut submodularity says that a nonempty intersection of two distinct such sets is another minimum cut side, contradicting minimality. Their union is proper because both sets have at most half the vertices and intersect. Thus the stabilizer of S acts transitively within S. If s=|S|, its internal degree is at most s−1, and its external degree at least one. Its cut therefore has size at least d: if s≤d use s(d−s+1)≥d; if s>d use the external degree bound. This proves the needed edge connectivity.
+
+To step from the initial schedule at r up to k add k−r independently chosen spanning undirected 2-factors with multiplicities, whose expected multiplicities are also uniform. Obtain these from the bipartite double cover of G, a d-regular bipartite graph. Repeatedly take and remove a perfect matching, which exists by Hall's criterion at each positive regular degree. This partitions the directed edge incidences into d permutation matchings. Each matching gives indegree and outdegree one at every vertex, hence after forgetting directions a multigraph of undirected degree two, possibly with doubled edges. The uniform average of the d matchings has exactly 2/d copies of each undirected edge. In either parity case, the resulting Eulerian schedule has mean multiplicity 2k/d on each edge. Its support is connected because the initial schedule contains every base edge.
+
+## Lift the schedules, then balance the two edge types
+
+An Euler tour of the schedule visits each base vertex k times, counting only one of the repeated initial/final entries. For independent clones, set k=m and assign a different clone to each visit; consecutive visits in different fibers are joined by complete bipartite edges. This is a Hamiltonian cycle in the blow-up as long as there are at least three vertices. Apply all clone permutations independently within each fiber to spread expected edge usage uniformly over each bundle. The schedules already equalize all base edge multiplicities, giving part 1.
+
+For G[H], choose k≤m. In every copy of H, take one Hamiltonian path from its fair distribution and delete a uniformly chosen (k−1)-subset of its edges. This gives k paths, including singleton paths, partitioning the fiber. Assign one path to each base visit, and join the paths in Euler-tour order. The resulting cycle visits each clone once. Randomize the resulting cycle by independent uniform automorphisms of H in each fiber. This makes each inter-fiber transition uniformly distributed on its m²-edge bundle without changing internal edge marginals, which were already uniform because of the fair path distribution and uniformly chosen cuts. The common marginal is 2k/(d m²) on an external edge and 2(m−k)/(mδ) on an internal edge. The two are equal when k has mean
+```
+k_* = m²d/(md+δ).
+```
+If r≤k_*≤m, use the rational mixture of the r and m schedules realizing this mean (when r=m use that single schedule). The given condition is precisely k_*≥r. Since δ≤m−1 and r≤d, m≥r+1 implies md(m−r)≥rδ. Clearing the rational denominators gives an actual finite multiset. Removing one uniformly chosen edge of every cycle proves the path version as well.
+
+If d is even, the proof needs only connected regularity of G, not vertex-transitivity. If d is odd, it also works for any connected regular base satisfying the odd-cut inequalities used above. These are sufficient conditions; the smallest admissible m and the full conjecture are not determined here.
+
+## Unequal fibers: a regularity criterion with exact scales
+
+There is also a nonuniform version that need not be vertex-transitive. Let G be any connected graph with positive integer weights w_v whose neighbor sums are all the same positive integer D. Replace its vertices by independent fibers of sizes s w_v, joining adjacent fibers completely. This blown-up graph is regular of degree sD. If D divides 2s w_u w_v on every edge uv and the total order is at least three, it is fair-cycle. In particular every positive multiple s of D works.
+
+Indeed, use the single connected Eulerian base schedule with multiplicity 2s w_u w_v/D on edge uv. Its degree at v is 2s w_v, so the tour visits each fiber exactly the required number of times. Assign its visits to distinct clones and average independently over clone permutations. Each actual edge in the uv bundle gets expected count equal to the multiplicity divided by s²w_u w_v, namely 2/(sD), independent of the bundle. Thus no vertex-transitivity or base Hamiltonicity is needed. Regularity of the blown-up graph is necessary for fair *cycles* (every Hamiltonian cycle uses exactly two incident edges at each vertex), so whenever such a blow-up is regular, suitable larger uniform scalings always have fair cycles. No minimal scale is claimed.

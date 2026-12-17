@@ -1,0 +1,4 @@
+8 star cases; 43 exact connected multigraph atoms
+fixture rows [(4, 16, 4, 12, 7, 160, 583), (3, 12, 6, 18, 8, 160, 852), (10, 43, 10, 30, 8, 160, 1468), (12, 63, 12, 36, 8, 160, 1753)]
+4 roots; tree atoms, tree-join atoms, exact low and high marginals,
+sum occupied local types, literal product cycles, repeated edge sites: 29 134 32 96 31 640 4656

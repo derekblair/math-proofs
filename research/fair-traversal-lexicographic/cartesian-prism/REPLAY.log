@@ -1,0 +1,51 @@
+[
+  {
+    "name": "Petersen prism with K2",
+    "schedules": 43,
+    "edgeIdentities": 40,
+    "vertexIdentities": 20,
+    "p": "1/9"
+  },
+  {
+    "name": "K4 prism with K2",
+    "schedules": 13,
+    "edgeIdentities": 16,
+    "vertexIdentities": 8,
+    "p": "1/9"
+  },
+  {
+    "name": "C3 square C4 with K2",
+    "schedules": 8,
+    "edgeIdentities": 24,
+    "vertexIdentities": 12,
+    "p": "1/9"
+  },
+  {
+    "name": "Petersen square Petersen with C3",
+    "schedules": 121,
+    "edgeIdentities": 300,
+    "vertexIdentities": 100,
+    "p": "1/10"
+  },
+  {
+    "name": "K5 square K5 with 2K2",
+    "schedules": 21,
+    "edgeIdentities": 100,
+    "vertexIdentities": 25,
+    "p": "1/33"
+  },
+  {
+    "name": "Hub square C3 with C5",
+    "schedules": 50,
+    "edgeIdentities": 555,
+    "vertexIdentities": 111,
+    "p": "1/26"
+  },
+  {
+    "name": "Hub square C3 with K5",
+    "schedules": 50,
+    "edgeIdentities": 555,
+    "vertexIdentities": 111,
+    "p": "2/27"
+  }
+]
