@@ -195,26 +195,6 @@ lemma Level.again_writes (L : Level A α) (l : List α) (hit : A) :
   · exact Finset.mem_singleton.mpr (mem_writes_orInto.mp h)
   · exact h
 
-/-- The cells of a level: a pending cell, a cursor cell or one of the two flags. -/
-lemma Level.mem_cells_iff (L : Level A α) (l : List α) (z : A) :
-    z ∈ L.cells l ↔ (∃ x ∈ l, L.wait x = z) ∨ (∃ x ∈ l, L.cur x = z) ∨ z = L.seen ∨ z = L.go := by
-  constructor
-  · intro h
-    rcases Finset.mem_union.mp h with h | h
-    · rcases Finset.mem_union.mp h with h | h
-      · obtain ⟨x, hx, e⟩ := List.mem_map.mp (List.mem_toFinset.mp h)
-        exact Or.inl ⟨x, hx, e.symm⟩
-      · obtain ⟨x, hx, e⟩ := List.mem_map.mp (List.mem_toFinset.mp h)
-        exact Or.inr (Or.inl ⟨x, hx, e.symm⟩)
-    · rcases Finset.mem_insert.mp h with e | e
-      · exact Or.inr (Or.inr (Or.inl e))
-      · exact Or.inr (Or.inr (Or.inr (Finset.mem_singleton.mp e)))
-  · rintro (⟨x, hx, rfl⟩ | ⟨x, hx, rfl⟩ | rfl | rfl)
-    · exact Level.wait_mem_cells L hx
-    · exact Level.cur_mem_cells L hx
-    · exact Level.seen_mem_cells L l
-    · exact Level.go_mem_cells L l
-
 /-- Membership of a pending cell among the cells of the level. -/
 lemma Level.wait_mem_cells (L : Level A α) {l : List α} {x : α} (hx : x ∈ l) :
     L.wait x ∈ L.cells l :=
@@ -234,6 +214,26 @@ lemma Level.seen_mem_cells (L : Level A α) (l : List α) : L.seen ∈ L.cells l
 /-- Membership of the continue flag among the cells of the level. -/
 lemma Level.go_mem_cells (L : Level A α) (l : List α) : L.go ∈ L.cells l :=
   Finset.mem_union.mpr (Or.inr (Finset.mem_insert.mpr (Or.inr (Finset.mem_singleton.mpr rfl))))
+
+/-- The cells of a level: a pending cell, a cursor cell or one of the two flags. -/
+lemma Level.mem_cells_iff (L : Level A α) (l : List α) (z : A) :
+    z ∈ L.cells l ↔ (∃ x ∈ l, L.wait x = z) ∨ (∃ x ∈ l, L.cur x = z) ∨ z = L.seen ∨ z = L.go := by
+  constructor
+  · intro h
+    rcases Finset.mem_union.mp h with h | h
+    · rcases Finset.mem_union.mp h with h | h
+      · obtain ⟨x, hx, e⟩ := List.mem_map.mp (List.mem_toFinset.mp h)
+        exact Or.inl ⟨x, hx, e⟩
+      · obtain ⟨x, hx, e⟩ := List.mem_map.mp (List.mem_toFinset.mp h)
+        exact Or.inr (Or.inl ⟨x, hx, e⟩)
+    · rcases Finset.mem_insert.mp h with e | e
+      · exact Or.inr (Or.inr (Or.inl e))
+      · exact Or.inr (Or.inr (Or.inr (Finset.mem_singleton.mp e)))
+  · rintro (⟨x, hx, rfl⟩ | ⟨x, hx, rfl⟩ | rfl | rfl)
+    · exact Level.wait_mem_cells L hx
+    · exact Level.cur_mem_cells L hx
+    · exact Level.seen_mem_cells L l
+    · exact Level.go_mem_cells L l
 
 lemma Level.step_writes (L : Level A α) (l : List α) (hit : A) (body : Cmd A) :
     (L.step l hit body).writes ⊆ L.cells l ∪ body.writes := by
@@ -315,6 +315,14 @@ lemma Level.seen_mem_rest (L : Level A α) (l : List α) : L.seen ∈ L.rest l :
 omit [DecidableEq α] in
 lemma Level.go_mem_rest (L : Level A α) (l : List α) : L.go ∈ L.rest l :=
   Finset.mem_union.mpr (Or.inr (Finset.mem_insert.mpr (Or.inr (Finset.mem_singleton.mpr rfl))))
+
+omit [DecidableEq α] in
+/-- The rest cells are cells of the level. -/
+lemma Level.rest_subset (L : Level A α) (l : List α) : L.rest l ⊆ L.cells l := by
+  intro z hz
+  rcases Finset.mem_union.mp hz with h | h
+  · exact Finset.mem_union.mpr (Or.inl (Finset.mem_union.mpr (Or.inl h)))
+  · exact Finset.mem_union.mpr (Or.inr h)
 
 /-- One pass over the pending elements: the body runs for each of them in turn while
 nothing has been found. The invariant is the pending suffix, a clear hit cell and a
@@ -516,6 +524,43 @@ theorem Level.run_sim (L : Level A α) (hit : A) (body : Cmd A) (Q : α → Prop
   refine ⟨s₅, _, r₁.seq (r₂.seq (ragain.seq r₆)), res₆, hit₆,
     fun z hz hwz hhit => (fr₆ z hz hwz hhit).trans (fr₄ z hz), R₆, ?_⟩
   omega
+
+/-- A level around a body whose contract refers to the store the level starts
+from. `Keep` names cells the body leaves alone, `Base` depends only on cells
+outside the level, the body's writes and the hit cell, and `W` only on cells
+outside the rest cells. So what the body found survives the level, `Base` and
+the kept cells survive it, and the level answers with a hit or with a rejection
+of each of its elements. -/
+theorem Level.wrap_sim (L : Level A α) (hit : A) (body : Cmd A) (l : List α)
+    (ap : L.Apart hit body l) (k : ℕ) (hk : l.length ≤ k)
+    {Keep : A → Prop} (hkeep : ∀ z, Keep z → z ∉ L.cells l ∧ z ∉ body.writes ∧ z ≠ hit)
+    {Base : Store A → Prop}
+    (hbase : ∀ s s', (∀ z, z ∉ L.cells l → z ∉ body.writes → z ≠ hit → s' z = s z) →
+      Base s → Base s')
+    {Q : α → Prop} {W : Store A → Prop} {T : ℕ}
+    (hW : ∀ s s', (∀ z, z ∉ L.rest l → s' z = s z) → W s → W s')
+    {s : Store A} (hRs : Base s) (hhit : s hit = false)
+    (hbody : ∀ x ∈ l, ∀ s₁ : Store A, Base s₁ → (∀ z, Keep z → s₁ z = s z) → s₁ hit = false →
+      (∀ y ∈ l, s₁ (L.cur y) = decide (y = x)) →
+      ∃ s' t, Runs body s₁ s' t ∧ (s' hit = true ∨ Q x) ∧ (s' hit = true → W s') ∧ t ≤ T) :
+    ∃ s' u, Runs (L.run k l hit body) s s' u ∧
+      (s' hit = true ∨ ∀ x ∈ l, Q x) ∧ (s' hit = true → W s') ∧
+      (∀ z, z ∉ L.cells l → z ∉ body.writes → z ≠ hit → s' z = s z) ∧
+      Base s' ∧ (∀ z, Keep z → s' z = s z) ∧
+      u ≤ (l.length + 1) * (T + 5 * l.length + 5) + 2 * l.length + 3 := by
+  have hR : ∀ s₁ s₂ : Store A,
+      (∀ z, z ∉ L.cells l → z ∉ body.writes → z ≠ hit → s₂ z = s₁ z) →
+      (Base s₁ ∧ ∀ z, Keep z → s₁ z = s z) → Base s₂ ∧ ∀ z, Keep z → s₂ z = s z := by
+    intro s₁ s₂ h ⟨hb, hk'⟩
+    exact ⟨hbase s₁ s₂ h hb, fun z hz =>
+      (h z (hkeep z hz).1 (hkeep z hz).2.1 (hkeep z hz).2.2).trans (hk' z hz)⟩
+  obtain ⟨s', u, run, res, hitW, frame, R', le⟩ :=
+    Level.run_sim L hit body Q T (fun s₁ => Base s₁ ∧ ∀ z, Keep z → s₁ z = s z) W l ap hR
+      (fun x hx s₁ hR₁ hh hcur => hbody x hx s₁ hR₁.1 hR₁.2 hh hcur) k hk s ⟨hRs, fun _ hz => rfl⟩
+      hhit
+  refine ⟨s', u, run, res, fun h => ?_, frame, R'.1, R'.2, le⟩
+  obtain ⟨s₂, hW₂, hag⟩ := hitW h
+  exact hW s₂ s' hag hW₂
 
 end Simulation
 
