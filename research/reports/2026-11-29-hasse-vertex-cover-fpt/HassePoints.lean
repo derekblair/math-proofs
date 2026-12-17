@@ -1,4 +1,4 @@
-import HasseStage
+import HasseConsumer
 import HasseGridSize
 
 set_option maxRecDepth 8000
@@ -1447,5 +1447,75 @@ theorem gridOfCost_bound (I : Input) {k : ℕ} (hk : hasCoverAtMost I k) :
     _ = gridFactor k * ((encodeInput I).length + 1)^3 := rfl
 
 end GridBound
+
+/-! ### The headline from a points stage -/
+
+section Headline
+
+variable {K : Type} [DecidableEq K]
+
+/-- Two multiples of powers of a number of at least one, below one multiple of the larger
+power. -/
+theorem two_pow_le {a b X e f E : ℕ} (hX : 1 ≤ X) (he : e ≤ E) (hf : f ≤ E) :
+    a*X^e + b*X^f ≤ (a+b)*X^E := by
+  have h1 : a*X^e ≤ a*X^E := Nat.mul_le_mul_left a (Nat.pow_le_pow_right hX he)
+  have h2 : b*X^f ≤ b*X^E := Nat.mul_le_mul_left b (Nat.pow_le_pow_right hX hf)
+  calc a*X^e + b*X^f ≤ a*X^E + b*X^E := Nat.add_le_add h1 h2
+    _ = (a+b)*X^E := by ring
+
+/-- The rounds of the interpolation stage of a points stage cost at most
+`(gridFactor k + pc k) (L+1)^max 3 pe` when the points stage's rounds cost at most
+`pc k (L+1)^pe` and the core has at most `2k` entries. -/
+theorem interpCost_bound {cost : Input → ℕ} (I : Input) {k pc pe : ℕ} (hk : hasCoverAtMost I k)
+    (h : cost I ≤ pc * ((encodeInput I).length + 1)^pe) :
+    Layout.gridOfCost (Exec.core I).length I.n + cost I ≤
+      (gridFactor k + pc) * ((encodeInput I).length + 1)^max 3 pe := by
+  have hL : 1 ≤ (encodeInput I).length + 1 := by omega
+  have h1 := gridOfCost_bound I hk
+  have h2 := two_pow_le (a := gridFactor k) (b := pc) (X := (encodeInput I).length + 1)
+    (e := 3) (f := pe) (E := max 3 pe) hL (by omega) (by omega)
+  exact (Nat.add_le_add h1 h).trans h2
+
+/-- A points stage whose rounds cost at most `pc k (L+1)^pe` for a primitive-recursive
+`pc` gives the headline. Its interpolation stage uses the bit length `interpWidth`, whose
+flow costs at most `2^4 (n+1)^2` transitions, and its rounds cost at most
+`(gridFactor k + pc k) (L+1)^max 3 pe`. -/
+theorem headline_of_points {r : Loop.Reg → Port K} {ρ : Layout.Reg → Port K} {Wd Out : Port K}
+    [Fintype K] (p : PointStage (Port K) r ρ Wd Out interpWidth)
+    (u : Arith.Wiring (Port K)) (X W2 N N' One Cn T' T'' : Port K)
+    (hnd' : (r .census :: X :: Wd :: W2 :: N :: N' :: One :: Cn :: Out :: T' :: T'' :: u.list).Nodup)
+    (hsub' : ∀ A ∈ X :: W2 :: N :: N' :: One :: Cn :: T' :: T'' :: u.list, A ∈ p.scratch)
+    (W' Acc T : Port K)
+    (hr : Function.Injective r) (hw : r .width = .size) (ht : r .table = .source)
+    (hwork : ∀ A ∈ Wd :: Out :: W' :: Acc :: p.scratch, ∃ a, A = Port.work a)
+    (hne : ∀ A ∈ Wd :: Out :: W' :: Acc :: p.scratch, ∀ y, r y ≠ A)
+    (hnd : (Wd :: W' :: Out :: Acc :: T :: u.list).Nodup)
+    (hAs : Acc ∉ Wd :: Out :: p.scratch)
+    (hsub : ∀ A ∈ T :: u.list, A ∈ p.scratch)
+    (pc : ℕ → ℕ) (pe : ℕ) (hpc : Nat.Primrec pc)
+    (hcost : ∀ I k, hasCoverAtMost I k → p.cost I ≤ pc k * ((encodeInput I).length + 1)^pe) :
+    HasseVertexCoverFPT.HasseCoverCountingFPT := by
+  obtain ⟨i, e1, e2, e3, e4, e5, e6⟩ :=
+    interpOf p hr (interpWidthFlow r ρ Wd) interpWidthCost (interpWidth_runs p)
+      interpWidth_pos interpWidth_count
+  have hcost' : ∀ I k, hasCoverAtMost I k →
+      i.cost I ≤ (fun k => gridFactor k + pc k) k * ((encodeInput I).length + 1)^max 3 pe := by
+    intro I k hk
+    rw [e6]
+    exact interpCost_bound I hk (hcost I k hk)
+  refine HasseCounting.Stack.Cons.headline_of_interp (K := K) i u X W2 N N' One Cn T' T'' hnd'
+    (fun A hA => e4 ▸ hsub' A hA)
+    W' Acc T hr hw ht
+    (by rw [e4]; exact hwork) (by rw [e4]; exact hne) hnd (by rw [e4]; exact hAs)
+    (by rw [e4]; exact hsub) _ (max 3 pe) 2 2 (2^4) 2 ?_ hcost' ?_ ?_
+  · exact HasseCounting.plus gridFactor_primitive hpc
+  · intro n
+    rw [e1]
+    exact interpWidth_le n
+  · intro n
+    rw [e3]
+    exact interpWidthCost_le n
+
+end Headline
 
 end HasseCounting.Stack.Points
