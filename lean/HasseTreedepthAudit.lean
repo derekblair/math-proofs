@@ -3,9 +3,10 @@ import MathProofs.HasseTreedepth
 
 /-! Check the headline with equitable coloring and the prime window written out, check the
 definitions of linear extensions, treedepth, Hasse diagrams and height, check the reduction of
-Fellows et al., the reduction from Clique and the corollary with their definitions written out,
-check the tree machine, run the explicit construction on small inputs, then inspect every
-declaration of every imported project module, including private ones. -/
+Fellows et al., the reduction from Clique, the reduction from depth-two circuits to Clique and the
+corollary with their definitions written out, check the tree machine, run the explicit
+constructions on small inputs, then inspect every declaration of every imported project module,
+including private ones. -/
 
 open HasseTreedepth Finset
 
@@ -195,6 +196,49 @@ example : Param.CostModel where
   getD _ := ⟨0, 0, trivial⟩
   arith _ := trivial
 
+/-! ### The reduction from depth-two circuits to Clique -/
+
+/-- The map of the reduction from the circuits of depth at most two, written out: the graph of
+the normal form when the circuit is well formed and the profile of its output has flag true, and
+the graph without vertices otherwise. -/
+example (d : ℕ) (C : Param.Circuit) (k : ℕ) :
+    Param.wcsMap d (C, k) =
+      (bif Param.wcsOKN d C then
+        (Param.wcGraph k (Param.nfOf d C) C.n (Param.nfOf d C).length 4 (Param.nfR C),
+          Param.wcsK (Param.nfOf d C).length k)
+        else (Param.noGraph, 1)) ∧
+      Param.nfOf d C = (Param.prof d C (C.n + C.gates.length - 1)).1.cnf ∧
+      Param.nfR C = max 1 (4 * Param.maxIn C) ∧ Param.noGraph.m = 0 :=
+  ⟨rfl, rfl, rfl, rfl⟩
+
+/-- **Correctness**: for `d ≤ 2`, the circuit and the weight are a yes-instance of weighted
+satisfiability at depth `d` iff the map gives a yes-instance of Clique. -/
+example (d : ℕ) (hd : d ≤ 2) (q : Param.Circuit × ℕ) :
+    (Param.wcs d).Yes q ↔ Param.clique.Yes (Param.wcsMap d q) :=
+  Param.wcsMap_correct hd q
+
+/-- The graph of a narrow normal form has a clique of `k + m (1 + k² + k + 1)` vertices iff some
+assignment with exactly `k` true variables satisfies the clauses. -/
+example (k n W R : ℕ) (hR : 1 ≤ R) (cnf : List (List Param.Leaf))
+    (hW : ∀ cl ∈ cnf, cl.length ≤ W) (hRw : ∀ cl ∈ cnf, ∀ z ∈ cl, z.g.lits.length ≤ R)
+    (hnarrow : ∀ cl ∈ cnf, ∀ z ∈ cl, z.g.width ≤ 2)
+    (hbelow : ∀ cl ∈ cnf, ∀ z ∈ cl, (z.isBig = false → z.l.v < n) ∧
+      ∀ ρ ∈ z.g.lits, ∀ l ∈ ρ, l.v < n) :
+    (∃ x : Fin n → Bool, (univ.filter fun i => x i = true).card = k ∧
+        Param.cnfEval (fun a => (List.ofFn x).getD a false) cnf = true) ↔
+    ∃ s : Finset (Fin (Param.wcGraph k cnf n cnf.length W R).m),
+      (Param.wcGraph k cnf n cnf.length W R).graph.IsNClique
+        (k + cnf.length * (1 + k * k + (k + 1))) s :=
+  Param.wcGraph_iff hR hW hRw hnarrow hbelow
+
+/-- With the maps computable in FPT time, Clique is W[1]-hard as soon as every circuit problem of
+depth at least three reduces to it; the corollary follows. The running time is not proved. -/
+example (M : Param.CostModel)
+    (hmap : ∀ d ≤ 2, Param.FPTComputable M (Param.wcs d).toParameterized (Param.wcsMap d))
+    (h3 : ∀ d, 3 ≤ d → Nonempty (Param.FPTReduction M (Param.wcs d) Param.clique)) :
+    Param.W1Hard M Param.clique :=
+  Param.w1Hard_clique_of_three hmap h3
+
 /-! ### The tree machine -/
 
 /-- In the tree machine, `Runs f t` means: one program maps the code of every `a` to the code of
@@ -287,6 +331,23 @@ example (hW1 : Param.W1Hard Param.treeModel Param.clique)
 #print axioms Param.prof_total
 #print axioms Param.prof_output
 #print axioms Param.profGate_nodeOK
+#print axioms Param.prof_one_big
+#print axioms Param.prof_two_big
+#print axioms Param.prof_le_two_output
+#print axioms Param.clique_of_cnfEval
+#print axioms Param.cnfEval_of_clique
+#print axioms Param.wcGraph_iff
+#print axioms Param.wcsMap_correct
+#print axioms Param.wcsMap_param_le
+#print axioms Param.wcsMap_size_le
+#print axioms Param.wcsReductionOf
+#print axioms Param.w1Hard_clique_of_three
+#print axioms Param.fpt_of_w1_three
+#check Param.wcsMap
+#check Param.wcsMap_correct
+#check Param.wcsReductionOf
+#check Param.w1Hard_clique_of_three
+#check Param.fpt_of_w1_three
 
 #print HasseTreedepth.ElimForest
 #check HasseTreedepth.hasseTreedepth_reduction
@@ -333,7 +394,19 @@ of one edge with `k = 2` has four vertices and four true entries. -/
   let y := Param.cliqueMCC (g, 2)
   let yEdges := ((Param.rowsOf y.adj).map fun l => (l.filter id).length).sum
   unless y.n == 4 && yEdges == 4 do throw (IO.userError s!"clique instance {y.n} {yEdges}")
-  IO.println s!"gadget poset of one edge, r = 1, p = 5: {N} elements, {pairs} order relations"
+  -- the reduction from depth-two circuits: one input read by an and gate, with weight one, gives
+  -- a graph of six vertices with a clique of five; with weight zero, one vertex and no such
+  -- clique; a circuit without gates gives the graph without vertices
+  let c1 : Param.Circuit := ⟨1, [⟨.and, [0]⟩]⟩
+  let e1 := Param.wcsMap 2 (c1, 1)
+  let e0 := Param.wcsMap 2 (c1, 0)
+  let bad := Param.wcsMap 2 ((⟨1, []⟩ : Param.Circuit), 1)
+  unless e1.1.m == 6 && e1.2 == 5 && e0.1.m == 1 && e0.2 == 2 && bad.1.m == 0 && bad.2 == 1 do
+    throw (IO.userError s!"depth-two instances {e1.1.m} {e1.2} {e0.1.m} {e0.2} {bad.1.m} {bad.2}")
+  unless (Param.nfOf 2 c1).length == 1 && Param.nfR c1 == 4 && !Param.wcsOKN 2
+      ⟨3, [⟨.or, [0, 1, 2]⟩, ⟨.or, [0, 1, 2]⟩, ⟨.and, [3, 4, 0]⟩]⟩ do
+    throw (IO.userError "depth-two normal form")
+  IO.println s!"gadget poset of one edge, r = 1, p = 5: {N} elements, {pairs} order relations; depth-two instance of one positive literal, k = 1: {e1.1.m} vertices, clique size {e1.2}"
 
 open Lean
 #eval show CoreM Unit from do
@@ -356,5 +429,5 @@ open Lean
             throwError "Nonstandard dependency {a} from {n}"
           unless seen.contains a do seen := seen.push a
       IO.println s!"checked {name} {data.constNames.size} {thms - before}"
-  if mods != 37 || decls == 0 then throwError "Expected 37 project modules, found {mods}"
+  if mods != 40 || decls == 0 then throwError "Expected 40 project modules, found {mods}"
   IO.println s!"modules={mods} declarations={decls} theorems={thms} axioms={seen}"
