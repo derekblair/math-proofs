@@ -1,0 +1,22 @@
+MODE 2 shard 0 profiles 858473 outsider 246055 chain 612418 unresolved 0
+MODE 2 shard 1 profiles 1721756 outsider 501628 chain 1220128 unresolved 0
+MODE 2 shard 2 profiles 2594501 outsider 780300 chain 1814201 unresolved 0
+MODE 2 shard 3 profiles 3481097 outsider 1073074 chain 2408023 unresolved 0
+MODE 2 shard 4 profiles 4385577 outsider 1440351 chain 2945226 unresolved 0
+MODE 2 shard 5 profiles 5311537 outsider 1808607 chain 3502930 unresolved 0
+MODE 2 shard 6 profiles 6262067 outsider 2239009 chain 4023058 unresolved 0
+MODE 2 shard 7 profiles 7239694 outsider 2742910 chain 4496784 unresolved 0
+MODE 2 shard 8 profiles 8246337 outsider 3279223 chain 4967114 unresolved 0
+MODE 2 shard 9 profiles 9283274 outsider 3851898 chain 5431376 unresolved 0
+MODE 2 shard 10 profiles 10351121 outsider 4527899 chain 5823222 unresolved 0
+MODE 2 shard 11 profiles 11449823 outsider 5186781 chain 6263042 unresolved 0
+MODE 2 shard 12 profiles 12578657 outsider 5899591 chain 6679066 unresolved 0
+MODE 2 shard 13 profiles 13736247 outsider 6674970 chain 7061277 unresolved 0
+MODE 2 shard 14 profiles 14920591 outsider 7408858 chain 7511733 unresolved 0
+MODE 2 shard 15 profiles 16129100 outsider 8155039 chain 7974061 unresolved 0
+MODE 2 shard 16 profiles 17358649 outsider 8975714 chain 8382935 unresolved 0
+MODE 2 shard 17 profiles 18605640 outsider 9733950 chain 8871690 unresolved 0
+MODE 2 shard 18 profiles 19866077 outsider 10492525 chain 9373552 unresolved 0
+MODE 2 shard 19 profiles 21135653 outsider 11319185 chain 9816468 unresolved 0
+MODE 2 shard 20 profiles 22409849 outsider 12064809 chain 10345040 unresolved 0
+TOTAL 2 227925720 108402376 119523344 0
