@@ -8,7 +8,7 @@ leaf has rows of at most two literals. This file shows that the profile of a wel
 weft at most one and depth at most two is narrow, with a bound on the number of rows.
 
 * `maxIn C`: the largest number of inputs of a gate of `C`.
-* `BigOK B w`: a leaf whose large gate, if it is one, has width at most `w` and at most `B` rows.
+* `BigOK B w`: a leaf whose large gate has width at most `w` and at most `B` rows.
 * `prof_one_big`: a profile with flag true at budget one has large-gate leaves of width at most
   two and at most `maxIn C` rows. The gate reads circuit inputs only, whose profiles are single
   literals; a large gate of three or more of them is a product or a sum of single literals.
@@ -34,12 +34,12 @@ theorem ins_length_le_maxIn (C : Circuit) {i : ℕ} (h : i < C.gates.length) :
     (C.gates.getD i Gate.dflt).ins.length ≤ maxIn C :=
   List.foldr_max_ge (f := fun g : Gate => g.ins.length) (List.mem_of_getD C.gates Gate.dflt h)
 
-/-- A leaf whose large gate, if it is one, has width at most `w` and at most `B` rows. -/
-def BigOK (B w : ℕ) : Leaf → Prop :=
-  fun z => z.isBig = true → z.g.width ≤ w ∧ z.g.lits.length ≤ B
+/-- A leaf whose large gate has width at most `w` and at most `B` rows. A literal leaf has the
+empty gate, so it satisfies every bound. -/
+def BigOK (B w : ℕ) : Leaf → Prop := fun z => z.g.width ≤ w ∧ z.g.lits.length ≤ B
 
 theorem BigOK.mono {B B' w w' : ℕ} (hB : B ≤ B') (hw : w ≤ w') {z : Leaf} (h : BigOK B w z) :
-    BigOK B' w' z := fun hb => ⟨(h hb).1.trans hw, (h hb).2.trans hB⟩
+    BigOK B' w' z := ⟨h.1.trans hw, h.2.trans hB⟩
 
 /-- The leaves of the profile of a literal. -/
 theorem leaves_litP {P : Leaf → Prop} (l : Lit) (h : P (Leaf.lit l)) : (Prof.litP l).Leaves P :=
@@ -72,18 +72,16 @@ theorem leaves_bigP {P : Leaf → Prop} (b : Big) (h : P (Leaf.gate b)) : (Prof.
     exact h⟩
 
 theorem litP_bigOK {B w : ℕ} (l : Lit) : (Prof.litP l).Leaves (BigOK B w) :=
-  leaves_litP l fun hb => absurd hb (by simp [Leaf.isBig_lit])
+  leaves_litP l ⟨Nat.zero_le _, Nat.zero_le _⟩
 
 theorem BigOK_neg {B w : ℕ} {z : Leaf} (h : BigOK B w z) : BigOK B w z.neg := by
-  intro hb
-  have h1 := h (z.isBig_neg ▸ hb)
   refine ⟨?_, ?_⟩
   · rw [Leaf.g_neg, Big.width_dual]
-    exact h1.1
+    exact h.1
   · rw [Leaf.g_neg]
     show (z.g.lits.map _).length ≤ B
     rw [List.length_map]
-    exact h1.2
+    exact h.2
 
 theorem andP_bigOK {B w : ℕ} {p q : Prof} (hp : p.Leaves (BigOK B w)) (hq : q.Leaves (BigOK B w)) :
     (Prof.andP p q).Leaves (BigOK B w) := Prof.leaves_andP hp hq
@@ -96,11 +94,12 @@ theorem negP_bigOK {B w : ℕ} {p : Prof} (hp : p.Leaves (BigOK B w)) :
 
 theorem bigP_bigOK {B w : ℕ} {b : Big} (hw : b.width ≤ w) (hb : b.lits.length ≤ B) :
     (Prof.bigP b).Leaves (BigOK B w) :=
-  leaves_bigP b fun _ => ⟨hw, hb⟩
+  leaves_bigP b ⟨hw, hb⟩
 
 theorem Prof.Leaves.mono {B B' w w' : ℕ} (hB : B ≤ B') (hw : w ≤ w') {p : Prof}
     (h : p.Leaves (BigOK B w)) : p.Leaves (BigOK B' w') :=
   ⟨fun t ht z hz => (h.1 t ht z hz).mono hB hw, fun t ht z hz => (h.2 t ht z hz).mono hB hw⟩
+
 
 /-- The largest of a list is at most `w` iff all its elements are. -/
 theorem List.foldr_max_le_iff {α : Type} (f : α → ℕ) (l : List α) (w : ℕ) :
@@ -361,7 +360,8 @@ theorem prof_two_output (C : Circuit) (hne : 0 < C.gates.length)
     (hall : ∀ i (_hi : i < C.gates.length), gateOK C.n i (C.gates.getD i Gate.dflt) = true)
     (hw : C.weft ≤ 1) (hd : C.depth ≤ 2) :
     ∃ p : Prof, prof 2 C (C.n + C.gates.length - 1) = (p, true) ∧ p.cnf.length ≤ 2 ^ 4 ∧
-      (∀ cl ∈ p.cnf, cl.length ≤ 4) ∧ Leaves (BigOK (4 * maxIn C) 2) p.cnf ∧
+      (∀ cl ∈ p.cnf, cl.length ≤ 4) ∧ (∀ cl ∈ p.cnf, ∀ z ∈ cl, z.g.width ≤ 2) ∧
+      (∀ cl ∈ p.cnf, ∀ z ∈ cl, z.g.lits.length ≤ 4 * maxIn C) ∧
       (∀ cl ∈ p.cnf, ∀ z ∈ cl, (z.isBig = false → z.l.v < C.n) ∧
         ∀ ρ ∈ z.g.lits, ∀ l ∈ ρ, l.v < C.n) ∧
       ∀ x : Fin C.n → Bool,
@@ -369,7 +369,8 @@ theorem prof_two_output (C : Circuit) (hne : 0 < C.gates.length)
   obtain ⟨p, hp, hnode, hval⟩ := prof_output 2 C hne hall hw hd
   obtain ⟨-, hgood, -, hbelow⟩ := hnode
   refine ⟨p, hp, hgood.1, fun cl hcl => hgood.2.2.1 cl (List.mem_append.2 (Or.inl hcl)),
-    (prof_two_big hp).1,
+    fun cl hcl z hz => ((prof_two_big hp).1 cl hcl z hz).1,
+    fun cl hcl z hz => ((prof_two_big hp).1 cl hcl z hz).2,
     fun cl hcl z hz => ⟨fun hb => ?_, fun ρ hρ l hl => ((hbelow.1 cl hcl z hz).2 ρ hρ) l hl⟩,
     fun x => hval x⟩
   by_cases hb' : z.isBig = true
