@@ -48,7 +48,11 @@ of the modular arithmetic. The sparse plan of each residue, the word
 eliminations of every merge and the tile products of the integer
 projection given the adjugates, is priced in residue words at the word
 rate of the modular arithmetic, and the path construction at the column
-price, so every residue of the signed run stays within a word budget.
+price, so every residue of the signed run stays within a word budget. The
+support probes of the plan are charged as well: each Gram entry is a tally
+on the integers, at most two ring operations per membership test, and at the
+column price of a count the Gram entries of every plan of the host stay
+within the probe term of the first line.
 \end{abstract}
 
 \section{What is counted}
@@ -551,8 +555,9 @@ consumed at most once. For $m'$ list entries, \code{Sparse.totalPrice}
 bounds this sum by order $m'r(H+1)+n(2r)^w(H+1)^2 L(n+1)$.
 The assigned prices exclude building the supports and the cost of
 prime generation, adjugates, CRT and implementing the field routines.
-Section 29 charges the elimination and projection prices in residue
-words; the adjugates remain inputs.
+Section 29 charges the support probes at the column price of a count and
+the elimination and projection prices in residue words; the adjugates
+remain inputs.
 
 \page{Multiplying the stored hierarchies}
 
@@ -651,7 +656,8 @@ Theorem \code{Hier.signed\_schedule} also charges the plan of Section 11
 per residue. The assigned algebra prices, sharing, data movement,
 bit operations and profile compilation still require implementation
 and analysis before the bit time in Section 6 follows. Section 29
-replaces the algebra prices by word charges, given the adjugates.
+replaces the algebra prices by column and word charges, given the
+adjugates.
 \page{Routing and modular word operations}
 
 \head{Input.} Number the vertices from zero to $n-1$ and let $m'$ be
@@ -1538,21 +1544,54 @@ full-adder cells (\code{Hier.countT\_columns\_le}).
 \head{What remains.} The choice between the regimes, the memory,
 addresses and control of the traversal, the access to the reduced roles
 and the field factors, and the encoding and normalization of Section 17
-are not charged. Section 29 charges the sparse plan and the path
-construction of the per-residue bound of Section 13 in residue words,
-and no end-to-end bit-time theorem follows.
+are not charged. Section 29 charges the support probes and the sparse
+plan of the per-residue bound of Section 13 in columns and residue words,
+and the path construction at the column price, and no end-to-end bit-time
+theorem follows.
 \page{The sparse plan of a residue in residue words}
 
-\head{Two prices.} Section 13 charges the sparse plan of Section 11 afresh
-for every residue: one per support probe, $d^w$ per modular elimination
-and the same per tile of the integer projection. The eliminations already
-run in words: \code{Bits.wordTree} performs the prime trials of every
-merge on its own pivot rows, returns the basis of the plan and stays
-within \code{Sparse.bill} at the schoolbook exponent times the word rate
-\code{gramRate} of Section 15, the cube $G$ of that section on words of
-the width $\beta$ of that section. This section prices the tile products
-the same way and assembles the plan, the path construction and the
-traversal of Section 28 into one budget per residue.
+\head{Three prices.} Section 13 charges the sparse plan of Section 11 afresh
+for every residue: one per support probe, $d^w$ per modular elimination and
+the same per tile of the integer projection. The charge of a batch is the sum
+of two parts, its membership tests and an elimination charge
+(\code{Sparse.charge\_eq}, \code{Sparse.bill\_eq}), and each part of a plan is
+bounded by its own term of the allowance (\code{Sparse.tree\_tests},
+\code{Sparse.tree\_elim}): the tests of the plan of an order of $n$ rows and
+rank bound $r$ by $(H+1)\,2r$ times its support mass, its eliminations at
+exponent $w$ by $(H+1)\,nL(n)(2r)^w$. A factor price is its tests plus a
+probe-free price of the eliminations, the projection overlaps and the tile
+products (\code{Sparse.factorPrice\_eq}, \code{Sparse.factorElim\_le}).
+Across a host the abstract price is the tests of all plans, at most
+$(\lceil\log_2 n\rceil+1)\,2r$ per raw entry, plus the probe-free price, at
+most $r$ per raw entry and the row rate
+$R_w=(H+1)L(n)(2r)^w+8L(n+1)r^w$ on every vertex at every level
+(\code{Sparse.prices\_eq}, \code{Sparse.testsWords\_total},
+\code{Sparse.totalElimPrice}). This section charges the first part in the
+columns of a counter and the second in residue words.
+
+\head{Support probes.} A Gram entry of a batch is the tally of its overlap
+on the integers: \code{Sparse.overlapT} sums over the left support the
+product of one and the stored membership bit of the right support, one
+multiplication per element and one addition per element after the first
+(\code{Sparse.overlapT\_ops}), and its value is the overlap
+(\code{Sparse.overlapT\_val}, \code{Sparse.gramT\_val}). The Gram entries of
+all batches of a plan take at most twice its membership tests
+(\code{Sparse.gramOps\_le}, \code{Sparse.gramBill\_le}), hence at most
+$(H+1)\,4r$ times the support mass (\code{Sparse.gramBill\_plan\_le}). One
+ring operation on counts at most $W$ is priced at $c(W)+2$ columns, where
+$c(W)=\lceil\log_2W\rceil$: a sum of two such counts is exact in $c(W)+1$
+columns by \code{Bits.adc} (\code{Sparse.adc\_columns}). With
+$W=\max(1,|V|)$ two such operations fit one cube $g$ of the word rate of
+Section 15 (\code{Sparse.gramRate\_two}). So the tallied Gram entries of the
+plans of both orientations at every split (\code{Sparse.probesWords}), at
+most twice the tests of all plans (\code{Sparse.probesWords\_le\_tests}),
+take at most $2(\lceil\log_2 n\rceil+1)\,2r\,m'\,(c(W)+2)$ columns
+(\code{Sparse.probesWords\_columns}, \code{Sparse.probeColumns\_le}): the
+first term $m'\,2r(\lceil\log_2 n\rceil+1)$ of the probe rate times $m'$,
+per cube of $g$. With the projection overlaps $r\,m'$ per cube they stay
+within the whole probe term (\code{Sparse.probeLine\_le}). The membership
+bits are supplied by the route of Section 14; their trie lookups keep the
+charge of that section and are not counted here.
 
 \head{Projection products.} For a factor with row type $I$ and basis $s$
 of size $d$, \code{Bits.feed} reduces the overlaps
@@ -1575,25 +1614,33 @@ cubes for $d\ge1$ (\code{Bits.feed\_le}) and
 $|I|d^2\le\lceil|I|/d\rceil d^3$; an empty basis costs nothing. So the
 products stay within the abstract projection price at the schoolbook
 exponent times $g=\code{gramRate}$ of $|I|+1$
-(\code{Bits.projectWords\_le}). \code{Sparse.factorWords} adds them to
-the eliminations and returns the basis of the plan
-(\code{Sparse.factorWords\_spec}), and \code{Sparse.pricesWords} sums
-the plans of both orientations at every split within
-\code{Sparse.prices} at exponent three times $g$ of $|V|+1$
-(\code{Sparse.pricesWords\_le}).
+(\code{Bits.projectWords\_le}).
+
+\head{One factor and one host.} The word eliminations of a merge cost at
+most its elimination charge, without the probes, times $g$
+(\code{Bits.merge\_elim}, \code{Bits.tree\_elim\_price}). \code{Sparse.factorWords}
+adds them to the projection products and returns the basis of the plan
+within the probe-free factor price at the schoolbook exponent times $g$
+of $|I|+1$ (\code{Sparse.factorWords\_spec}), and
+\code{Sparse.pricesWords} sums the plans of both orientations at every
+split within \code{Sparse.pricesElim} at exponent three times $g$ of
+$|V|+1$ (\code{Sparse.pricesWords\_le}), hence within $r\,m'+nHR_3$ times
+$g$ of $|V|+1$ (\code{Hier.pricesWords\_line}).
 
 \head{The word budget.} The path construction of Section 12 is counted
 in ring operations by \code{Hier.chainCost}, and lifting the weights to
 the residues keeps that count (\code{Hier.liftPath\_length}). With
 words of $b$ bits,
-\code{Hier.residueColumns} charges one residue at a prime by the plan of
-the host in words, then the path construction and the tallied traversal
-at $2(b+1)(2b+1)$ columns per operation; a composite modulus costs
-nothing, and the tally has the value of the field run
-(\code{Hier.residueTally\_val}). The bound \code{Hier.wordBudget}
-replaces the first line of the budget of Section 13 by its value at the
-schoolbook exponent times $g$ of $|V|+1$ and the other two lines by
-their ring-operation counts times the column price. Every residue stays
+\code{Hier.residueColumns} charges one residue at a prime by the Gram
+entries of the plans of the host at the column price of a count, the
+plan of the host in words without them, then the path construction and
+the tallied traversal at $2(b+1)(2b+1)$ columns per operation; a
+composite modulus costs nothing, and the tally has the value of the field
+run (\code{Hier.residueTally\_val}). The bound \code{Hier.wordBudget}
+replaces the first line of the budget of Section 13 by the probe columns
+plus $r\,m'$ and the row rate at the schoolbook exponent times $g$ of
+$|V|+1$ (\code{Hier.planColumns}), and the other two lines by their
+ring-operation counts times the column price. Every residue stays
 within it (\code{Hier.residueColumns\_le}). The signed total is
 unchanged, and the residue charges sum to at most the prime count bound
 of Section 13 times the word budget (\code{Hier.signed\_schedule\_words}).
@@ -1603,10 +1650,10 @@ times the larger of $g$ of $|V|+1$ and the column price
 
 \head{What remains.} The adjugates are still inputs: a uniform
 construction at the stipulated exponent, including singular
-characteristics, is not formalized. The support probes keep their unit
-price, the plan is charged afresh for each residue, and the zero tests
-of the pivot search are a budget of $b$ columns. Regime selection,
-memory, addresses and control, the row conversions and the encoding and
-normalization of Section 17 are not charged, and no end-to-end
-bit-time theorem follows.
+characteristics, is not formalized. The trie lookups of the membership
+bits keep the charge of Section 14, the plan is charged afresh for each
+residue, and the zero tests of the pivot search are a budget of $b$
+columns. Regime selection, memory, addresses and control, the row
+conversions and the encoding and normalization of Section 17 are not
+charged, and no end-to-end bit-time theorem follows.
 \end{document}
