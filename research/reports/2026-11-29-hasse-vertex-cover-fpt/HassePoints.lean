@@ -19,6 +19,7 @@ namespace HasseCounting.Stack.Points
 
 open HasseVertexCoverFPT Odometer Arith Routines Loop Ctrl
 open Layout Grid Minor Det Records
+open CoMoMRecursiveEvaluator CoMoMGenericMinors
 
 open Lean Elab Tactic Meta in
 /-- `poly_le` on a goal freed of metadata wrappers. After a tactic proof in the context,
@@ -773,5 +774,201 @@ theorem bound_sizesCost (h n : ℕ) :
     _ = 2^13*(types h+1)^2*(2*h+2+1)^2*(2^(2*h+2+types h)+1)*(points h n+1) := by ring
 
 end Bounds
+
+/-! ### The grid stage in a round -/
+
+section Round
+
+variable {K : Type} [DecidableEq K] {r : Loop.Reg → K} {ρ : Layout.Reg → K} {Wd Out : K}
+  {scratch : List K}
+
+local notation:max s "[" k " ↦ " v "]" => Function.update s k v
+
+open HasseCounting.Stack.Cons
+
+section GridOn
+variable {V : Type} [Fintype V]
+
+/-- The store of the grid stage on the layout stacks: the number of grid points and the
+width on their stacks, the counts, the two tables and the membership bits of the grid
+of the core order `c` over `N` labels. -/
+def gridOn (ρ : Layout.Reg → K) (c : List V) (N : ℕ) (s : Store K) : Store K :=
+  (((((((s
+    [ρ (.grid .G) ↦ unary (Layout.points c.length N)])
+    [ρ .Wd ↦ unary (Layout.width c.length N + 1)])
+    [ρ .Qc ↦ unary (2*c.length+2)])
+    [ρ .Pc ↦ unary (c.length*(c.length+3))])
+    [ρ .Dt ↦ (Minor.pTable (2*c.length+2) (c.length*(c.length+3))
+      (Layout.width c.length N) (Grid.acceptZ c.length)).flatten])
+    [ρ .Bt ↦ (Minor.pTable (2*c.length+2) (c.length*(c.length+3))
+      (Layout.width c.length N) Grid.powerZ).flatten])
+    [ρ (.grid .Mask) ↦ ((List.range (Layout.points c.length N)).map fun j : ℕ =>
+      decide (((j : ℚ)+1) ∈ Exec.grid (HasseCounting.matrix (Exec.accept c))
+        (integerMatrix (fun i : Slot c => i.val) (Exec.exponent (types c.length))) N)).reverse])
+
+/-- The grid stage of a core order leaves its grid store. -/
+theorem gridOf_gridOn (hr : Function.Injective ρ) (c : List V) {s : Store K}
+    (hs : Layout.Input ρ c.length (Fintype.card V) s) :
+    RunsLE (Layout.gridOf ρ) s (gridOn ρ c (Fintype.card V) s)
+      (Layout.gridOfCost c.length (Fintype.card V)) :=
+  Layout.gridOf_fixed hr c hs
+
+end GridOn
+
+/-- The layout registers on a stage's stacks. The core length and the number of labels
+are read from the order stage's own stacks, the length of the core and the width of the
+labels; every other layout register is a scratch stack of the stage. -/
+structure Mount (r : Loop.Reg → K) (ρ : Layout.Reg → K) (Wd Out : K) (scratch : List K) : Prop where
+  /-- The layout registers have their own stacks. -/
+  inj : Function.Injective ρ
+  /-- The core length is the order stage's. -/
+  core : ρ .H = r .size
+  /-- The number of labels is the order stage's. -/
+  labels : ρ .Nv = r .width
+  /-- Every other layout register is a scratch stack. -/
+  other : ∀ x, x ∉ [Layout.Reg.H,.Nv] → ρ x ∈ scratch
+  /-- The bit length, the output and the scratch stacks are distinct. -/
+  nodup : (Wd :: Out :: scratch).Nodup
+  /-- They are not stacks of the order stage. -/
+  ne_r : ∀ A ∈ Wd :: Out :: scratch, ∀ x, r x ≠ A
+
+/-- The store of a round after the grid stage: the store of the round with the grid of
+the round's core order on the layout stacks. -/
+def gridded (r : Loop.Reg → K) (ρ : Layout.Reg → K) (I : Input) (j : ℕ) (Wd : K) (w : ℕ)
+    (b : Store K) : Store K :=
+  gridOn ρ (pick (Exec.core I) (Loop.tuple I j)) (Fintype.card (Vertex I)) (staged r I j Wd w b)
+
+omit [DecidableEq K] in
+theorem size_ne_census (hr : Function.Injective r) : r .size ≠ r .census :=
+  fun e => (by decide : (Loop.Reg.size : Loop.Reg) ≠ Loop.Reg.census) (hr e)
+
+omit [DecidableEq K] in
+theorem width_ne_census (hr : Function.Injective r) : r .width ≠ r .census :=
+  fun e => (by decide : (Loop.Reg.width : Loop.Reg) ≠ Loop.Reg.census) (hr e)
+
+/-- The stacks of a round are those of the base store, apart from the census, the bit
+length and the output. -/
+theorem staged_other (I : Input) (j : ℕ) (Wd A : K) (w : ℕ)
+    (b : Store K) (hA : ∀ x, r x ≠ A) (hW : A ≠ Wd) : staged r I j Wd w b A = b A := by
+  simp only [staged]
+  rw [Function.update_of_ne (Ne.symm (hA .census)), base_other r I j Wd w b hA hW]
+
+theorem base_size (hr : Function.Injective r) (I : Input) (j : ℕ) (Wd : K) (w : ℕ)
+    (b : Store K) (hW : ∀ x, r x ≠ Wd) :
+    base r I j Wd w b (r .size) = unary (Exec.core I).length := by
+  simp only [base]
+  rw [Function.update_of_ne (hW .size), Function.update_of_ne (hr.ne (by decide)),
+    Function.update_of_ne (hr.ne (by decide)), Function.update_self]
+
+theorem base_labels (hr : Function.Injective r) (I : Input) (j : ℕ) (Wd : K) (w : ℕ)
+    (b : Store K) (hW : ∀ x, r x ≠ Wd) :
+    base r I j Wd w b (r .width) = unary I.n := by
+  simp only [base]
+  rw [Function.update_of_ne (hW .width), Function.update_of_ne (hr.ne (by decide)),
+    Function.update_self]
+
+theorem staged_core (hr : Function.Injective r) (I : Input) (j : ℕ) (Wd : K) (w : ℕ)
+    (b : Store K) (hW : ∀ x, r x ≠ Wd) :
+    staged r I j Wd w b (r .size) = unary (Exec.core I).length := by
+  simp only [staged]
+  rw [Function.update_of_ne (size_ne_census hr)]
+  exact base_size hr I j Wd w b hW
+
+theorem staged_labels (hr : Function.Injective r) (I : Input) (j : ℕ) (Wd : K) (w : ℕ)
+    (b : Store K) (hW : ∀ x, r x ≠ Wd) : staged r I j Wd w b (r .width) = unary I.n := by
+  simp only [staged]
+  rw [Function.update_of_ne (width_ne_census hr)]
+  exact base_labels hr I j Wd w b hW
+
+/-- In a round, the grid stage runs from the order stage's core length and number of
+labels and leaves the grid store, at the cost of the grid stage. -/
+theorem grid_round (hr : Function.Injective r) (m : Mount r ρ Wd Out scratch) (I : Input) (j : ℕ)
+    (w : ℕ) (b : Store K) (hb : ∀ A ∈ scratch, b A = []) :
+    RunsLE (Layout.gridOf ρ) (staged r I j Wd w b) (gridded r ρ I j Wd w b)
+      (Layout.gridOfCost (pick (Exec.core I) (Loop.tuple I j)).length (Fintype.card (Vertex I))) := by
+  -- the start of the grid stage
+  have hcore : staged r I j Wd w b (ρ .H) = unary (pick (Exec.core I) (Loop.tuple I j)).length := by
+    rw [m.core, staged_core hr I j Wd w b (m.ne_r Wd (by simp)), ← Loop.length_tuple I j]
+    exact congrArg unary (length_pick _ (Loop.tuple_lt I j)).symm
+  have hlab : staged r I j Wd w b (ρ .Nv) = unary (Fintype.card (Vertex I)) := by
+    rw [m.labels, staged_labels hr I j Wd w b (m.ne_r Wd (by simp)), vertex_card]
+  have hempty : ∀ x, x ∉ [Layout.Reg.H,.Nv] → staged r I j Wd w b (ρ x) = [] := by
+    intro x hx
+    have hx' : ρ x ∈ scratch := m.other x hx
+    rw [staged_other I j Wd (ρ x) w b
+      (m.ne_r _ (List.mem_cons_of_mem Wd (List.mem_cons_of_mem Out hx'))) (fun e =>
+        (List.nodup_cons.mp m.nodup).1 (List.mem_cons_of_mem Out (e ▸ hx')))]
+    exact hb _ hx'
+  exact gridOf_gridOn m.inj _ ⟨hcore, hlab, hempty⟩
+
+/-! ### Points stages -/
+
+/-- A **points stage** computes the interpolation value of the round's core order from
+the grid. Its flow starts from the store of a round after the grid stage, with the bit
+length on `Wd` and the output and scratch stacks empty, and leaves the word of the value
+on `Out`, changing no other stack. -/
+structure PointStage (K : Type) [DecidableEq K] (r : Loop.Reg → K) (ρ : Layout.Reg → K)
+    (Wd Out : K) (width : ℕ → ℕ) : Type 1 where
+  /-- The word of the interpolation value from the grid. -/
+  flow : Flow K
+  /-- A bound on the transitions of a round. -/
+  cost : Input → ℕ
+  /-- The stacks the flow uses besides `Out`: the layout stacks and its own. -/
+  scratch : List K
+  nodup : (Wd :: Out :: scratch).Nodup
+  ne_r : ∀ A ∈ Wd :: Out :: scratch, ∀ x, r x ≠ A
+  /-- The layout registers are mounted on the scratch stacks. -/
+  mounts : Mount r ρ Wd Out scratch
+  /-- In a round on a core order, the flow leaves the word of the interpolation value of
+  that order and changes no other stack. -/
+  runs : ∀ (I : Input) (j : ℕ), j < Loop.rounds I → Loop.valid I j = true →
+      ∀ (b : Store K), (∀ A ∈ scratch, b A = []) → b Out = [] →
+      RunsLE flow (gridded r ρ I j Wd (width I.n) b)
+        ((staged r I j Wd (width I.n) b)
+          [Out ↦ enc (width I.n) (interpNat (pick (Exec.core I) (Loop.tuple I j)))]) (cost I)
+
+variable {width : ℕ → ℕ}
+
+/-- The length of the round's core order is the length of the core. -/
+theorem pick_length (I : Input) (j : ℕ) :
+    (pick (Exec.core I) (Loop.tuple I j)).length = (Exec.core I).length :=
+  (length_pick _ (Loop.tuple_lt I j)).trans (Loop.length_tuple I j)
+
+/-- The flow of the interpolation stage of a points stage, and its bound: the grid stage,
+then the points stage. -/
+theorem interpOf_runs (p : PointStage K r ρ Wd Out width) (hr : Function.Injective r) (I : Input)
+    (j : ℕ) (hj : j < Loop.rounds I) (hv : Loop.valid I j = true) (b : Store K)
+    (hb : ∀ A ∈ p.scratch, b A = []) (hOut : b Out = []) :
+    RunsLE (.seq (Layout.gridOf ρ) p.flow) (staged r I j Wd (width I.n) b)
+      ((staged r I j Wd (width I.n) b)
+        [Out ↦ enc (width I.n) (interpNat (pick (Exec.core I) (Loop.tuple I j)))])
+      (Layout.gridOfCost (Exec.core I).length I.n + p.cost I) := by
+  have h1 := grid_round hr p.mounts I j (width I.n) b hb
+  have h2 := p.runs I j hj hv b hb hOut
+  have e : Layout.gridOfCost (pick (Exec.core I) (Loop.tuple I j)).length (Fintype.card (Vertex I)) =
+      Layout.gridOfCost (Exec.core I).length I.n := by
+    rw [pick_length I j, vertex_card]
+  rw [e] at h1
+  exact h1.seq h2
+
+/-- There is an interpolation stage of a points stage: its flow is the grid stage followed
+by the points stage's flow, its scratch stacks are the points stage's, and its cost bound
+adds the grid stage's. The bit length is laid down by the width flow supplied. -/
+theorem interpOf (p : PointStage K r ρ Wd Out width) (hr : Function.Injective r)
+    (widthFlow : Flow K) (widthCost : ℕ → ℕ)
+    (width_runs : ∀ (n : ℕ) {s : Store K}, s (r .width) = unary n → s Wd = [] →
+      (∀ A ∈ p.scratch, s A = []) →
+      RunsLE widthFlow s (s[Wd ↦ unary (width n)]) (widthCost n))
+    (width_pos : ∀ n, 1 ≤ width n) (count_lt : ∀ I : Input, count I < 2 ^ (width I.n)) :
+    ∃ i : Interp K r Wd Out, i.width = width ∧ i.widthFlow = widthFlow ∧
+      i.widthCost = widthCost ∧ i.scratch = p.scratch ∧
+      i.flow = .seq (Layout.gridOf ρ) p.flow ∧
+      ∀ I, i.cost I = Layout.gridOfCost (Exec.core I).length I.n + p.cost I :=
+  ⟨⟨width, widthFlow, .seq (Layout.gridOf ρ) p.flow, widthCost,
+    fun I => Layout.gridOfCost (Exec.core I).length I.n + p.cost I, p.scratch, p.nodup,
+    p.ne_r, width_pos, count_lt, width_runs, interpOf_runs p hr⟩,
+    rfl, rfl, rfl, rfl, rfl, fun _ => rfl⟩
+
+end Round
 
 end HasseCounting.Stack.Points
