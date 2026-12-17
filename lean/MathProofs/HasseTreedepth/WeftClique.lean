@@ -1291,6 +1291,701 @@ theorem exists_gap {k n : ℕ} (u : Fin k → Fin n) (hmono : ∀ s s', s < s' �
         simp at ht
         omega
 
+/-- The entry of a list at an index below its length is in the list. -/
+theorem List.getD_mem' {α : Type} {l : List α} {i : ℕ} (h : i < l.length) (d : α) :
+    l.getD i d ∈ l := by
+  rw [List.getD_eq_getElem?_getD]
+  cases hl : l[i]? with
+  | none => rw [List.getElem?_eq_none_iff] at hl; omega
+  | some a => simp only [Option.getD_some]; exact List.mem_of_getElem? hl
+
+/-- A leaf of a clause of the normal form is in the clause. -/
+theorem leafOf_mem (cnf : List (List Leaf)) {i j : ℕ} (hj : j < (clauseOf cnf i).length) :
+    leafOf cnf i j ∈ clauseOf cnf i := by
+  rw [leafOf]
+  exact List.mem_of_getD _ Leaf.dflt hj
+
+/-- A clause of the normal form is in the normal form. -/
+theorem clauseOf_mem (cnf : List (List Leaf)) {i : ℕ} (hi : i < cnf.length) :
+    clauseOf cnf i ∈ cnf := by
+  show cnf.getD i [] ∈ cnf
+  exact List.getD_mem' hi []
+
+/-- A required variable is below `n`. -/
+theorem Leaf.lt_of_mem_reqs {n : ℕ} {z : Leaf} {r a : ℕ} (hs : z.selRowOK r = true)
+    (hb : z.isBig = false → z.l.v < n) (hbg : ∀ ρ ∈ z.g.lits, ∀ l ∈ ρ, l.v < n)
+    (ha : a ∈ z.reqs r) : a < n := by
+  obtain ⟨h1, h2, h3⟩ := (Leaf.selRowOK_eq_true z r).1 hs
+  unfold Leaf.reqs at ha
+  by_cases hbig : z.isBig = true
+  · rw [hbig] at ha
+    simp only [Bool.cond_true] at ha
+    by_cases hsig : z.isSigma = true
+    · rw [hsig] at ha
+      simp only [Bool.cond_true] at ha
+      obtain ⟨l, hl, rfl⟩ := List.mem_map.1 ha
+      exact hbg _ (Leaf.rowOf_mem z (h2 hsig)) l (List.mem_filter.1 hl).1
+    · rw [Bool.eq_false_iff.2 hsig] at ha
+      simp only [Bool.cond_false] at ha
+      cases ha
+  · rw [Bool.eq_false_iff.2 hbig] at ha
+    simp only [Bool.cond_false] at ha
+    by_cases hp : z.l.pos = true
+    · rw [hp] at ha
+      have : a = z.l.v := List.mem_singleton.1 ha
+      rw [this]
+      exact hb (Bool.eq_false_iff.2 hbig)
+    · rw [Bool.eq_false_iff.2 hp] at ha
+      simp only [Bool.cond_false] at ha
+      cases ha
+
+/-- A row of at most two literals with a nonempty set of witnesses for its variables has two
+witnesses that serve all its literals. -/
+theorem two_of_row {α : Type} {R : ℕ → α → Prop} {ρ : List Lit} (hne : ρ ≠ [])
+    (h2 : ρ.length ≤ 2) (hR : ∀ l ∈ ρ, ∃ t : α, R l.v t) :
+    ∃ t1 t2 : α, ∀ l ∈ ρ, R l.v t1 ∨ R l.v t2 := by
+  cases ρ with
+  | nil => exact absurd rfl hne
+  | cons l1 rest =>
+    obtain ⟨t1, ht1⟩ := hR l1 List.mem_cons_self
+    cases rest with
+    | nil =>
+      refine ⟨t1, t1, fun l hl => ?_⟩
+      rcases List.mem_cons.1 hl with rfl | h
+      · exact Or.inl ht1
+      · cases h
+    | cons l2 rest2 =>
+      obtain ⟨t2, ht2⟩ := hR l2 (List.mem_cons_of_mem _ List.mem_cons_self)
+      cases rest2 with
+      | nil =>
+        refine ⟨t1, t2, fun l hl => ?_⟩
+        rcases List.mem_cons.1 hl with rfl | h
+        · exact Or.inl ht1
+        · rcases List.mem_cons.1 h with rfl | h
+          · exact Or.inr ht2
+          · cases h
+      | cons l3 rest3 =>
+        exfalso
+        simp at h2
+
+/-- A leaf of a clause of the normal form is in a clause of the normal form. -/
+theorem leafOf_mem_cnf (cnf : List (List Leaf)) {i j : ℕ} (hi : i < cnf.length)
+    (hj : j < (clauseOf cnf i).length) : ∃ cl ∈ cnf, leafOf cnf i j ∈ cl := by
+  obtain ⟨i', hi', hi'eq⟩ := List.exists_getD_of_mem [] (clauseOf_mem cnf hi)
+  have h1 : (clauseOf cnf i).getD j Leaf.dflt ∈ cnf.getD i' [] := by
+    rw [hi'eq]
+    exact List.mem_of_getD _ Leaf.dflt hj
+  exact ⟨cnf.getD i' [], List.getD_mem' hi' [], h1⟩
+
+/-- The requirements of a sum of products are the positive variables of its row. -/
+theorem Leaf.reqs_sigma {z : Leaf} (hs : z.isSigma = true) (r : ℕ) :
+    z.reqs r = ((z.rowOf r).filter fun l => l.pos).map Lit.v := by
+  unfold Leaf.reqs
+  rw [((Leaf.isSigma_eq_true z).1 hs).1]
+  simp only [hs, Bool.cond_true]
+
+/-- The slot before the gap `g`. -/
+def gapPred {k : ℕ} {g : Fin (k + 1)} (h : g ≠ 0) : Fin k :=
+  ⟨g.val - 1, by have h1 := g.isLt; have h2 : g.val ≠ 0 := fun e => h (Fin.ext e); omega⟩
+
+/-- The lower end of the gap `g` of the slots `u`: open for the first gap, else one above the
+slot before the gap. -/
+def loOf {k n : ℕ} (u : Fin k → Fin n) (g : Fin (k + 1)) : Fin (n + 1) :=
+  if h : g = 0 then 0 else Fin.succ (u (gapPred h))
+
+/-- The slot after the gap `g`. -/
+def gapSucc {k : ℕ} {g : Fin (k + 1)} (h : g ≠ Fin.last k) : Fin k :=
+  ⟨g.val, Fin.val_lt_last h⟩
+
+/-- The upper end of the gap `g` of the slots `u`: open for the last gap, else one above the slot
+after the gap. -/
+def hiOf {k n : ℕ} (u : Fin k → Fin n) (g : Fin (k + 1)) : Fin (n + 1) :=
+  if h : g = Fin.last k then 0 else Fin.succ (u (gapSucc h))
+
+theorem gapPred_val {k : ℕ} {g : Fin (k + 1)} (h : g ≠ 0) : (gapPred h).val = g.val - 1 := rfl
+
+theorem gapSucc_val {k : ℕ} {g : Fin (k + 1)} (h : g ≠ Fin.last k) : (gapSucc h).val = g.val := rfl
+
+theorem loOf_zero {k n : ℕ} (u : Fin k → Fin n) : loOf u 0 = 0 := by simp [loOf]
+
+theorem loOf_ne_zero {k n : ℕ} (u : Fin k → Fin n) {g : Fin (k + 1)} (h : g ≠ 0) :
+    loOf u g = Fin.succ (u (gapPred h)) := by simp [loOf, h]
+
+theorem hiOf_last {k n : ℕ} (u : Fin k → Fin n) : hiOf u (Fin.last k) = 0 := by simp [hiOf]
+
+theorem hiOf_ne_last {k n : ℕ} (u : Fin k → Fin n) {g : Fin (k + 1)} (h : g ≠ Fin.last k) :
+    hiOf u g = Fin.succ (u (gapSucc h)) := by simp [hiOf, h]
+
+/-- A pointer: the successor of the slot of the `t`-th required variable if there is one, and `0`
+otherwise. -/
+def dptr {k : ℕ} (L : ℕ) (slotOf : (t : ℕ) → t < L → Fin k) (t : ℕ) : Fin (k + 1) :=
+  if h : t < L then Fin.succ (slotOf t h) else 0
+
+theorem dptr_eq {k : ℕ} {L : ℕ} (slotOf : (t : ℕ) → t < L → Fin k) {t : ℕ} (h : t < L) :
+    dptr L slotOf t = Fin.succ (slotOf t h) := dite_eq_left h
+
+theorem dptr_zero {k : ℕ} {L : ℕ} (slotOf : (t : ℕ) → t < L → Fin k) {t : ℕ} (h : ¬ t < L) :
+    dptr L slotOf t = 0 := dite_eq_right h
+
+/-! ### A satisfying assignment gives a clique -/
+
+set_option maxHeartbeats 2000000 in
+/-- **A satisfying assignment of weight `k` gives a clique.** The normal form is narrow: its
+clauses have at most `W` leaves, its leaves at most `R` rows, and the rows of its large gates at
+most two literals; all its variables are below `n`. -/
+theorem clique_of_cnfEval {k n W R : ℕ} (hR : 1 ≤ R) {cnf : List (List Leaf)} {x : Fin n → Bool}
+    (hx : (univ.filter fun i => x i = true).card = k)
+    (hW : ∀ cl ∈ cnf, cl.length ≤ W) (hRw : ∀ cl ∈ cnf, ∀ z ∈ cl, z.g.lits.length ≤ R)
+    (hnarrow : ∀ cl ∈ cnf, ∀ z ∈ cl, z.g.width ≤ 2)
+    (hbelow : ∀ cl ∈ cnf, ∀ z ∈ cl, (z.isBig = false → z.l.v < n) ∧
+      ∀ ρ ∈ z.g.lits, ∀ l ∈ ρ, l.v < n)
+    (hcnf : cnfEval (fun a => (List.ofFn x).getD a false) cnf = true) :
+    ∃ t : Finset (Vert k n cnf.length W R cnf),
+      (wcG k cnf n cnf.length W R).IsNClique (k + cnf.length * (1 + k * k + (k + 1))) t := by
+  classical
+  -- the slots: the true variables in increasing order
+  obtain ⟨u, huS, huinj, hmono, hfind⟩ :
+      ∃ u : Fin k → Fin n, (∀ s, x (u s) = true) ∧ Function.Injective u ∧
+        (∀ s s', s < s' → u s < u s') ∧ ∀ a : Fin n, x a = true → ∃ s, u s = a := by
+    refine ⟨fun s => Finset.orderEmbOfFin (univ.filter fun i => x i = true) hx s, fun s => ?_, ?_, ?_, ?_⟩
+    · exact (Finset.mem_filter.1 (Finset.orderEmbOfFin_mem _ hx s)).2
+    · exact (Finset.orderEmbOfFin _ hx).injective
+    · intro s s' h
+      exact (Finset.orderEmbOfFin _ hx).strictMono h
+    · intro a ha
+      have hmem : a ∈ Set.range (Finset.orderEmbOfFin (univ.filter fun i => x i = true) hx) := by
+        rw [Finset.range_orderEmbOfFin]
+        simp only [Finset.mem_coe, Finset.mem_filter, Finset.mem_univ, true_and]
+        exact ha
+      exact Set.mem_range.1 hmem
+  -- the assignment on all numbers
+  set X : ℕ → Bool := fun a => (List.ofFn x).getD a false with hX
+  have hXn : ∀ a : Fin n, X a.val = x a := by
+    intro a
+    have h1 : (List.ofFn x).getD a.val false = (List.ofFn x)[a.val] :=
+      List.getD_of_lt (by simp [List.length_ofFn]) false
+    show (List.ofFn x).getD a.val false = x a
+    rw [h1]
+    simp
+  have hnotS : ∀ a : ℕ, (∀ s, (u s).val ≠ a) → X a = false := by
+    intro a ha
+    by_cases han : a < n
+    · have hxa : x ⟨a, han⟩ = false := by
+        cases hx' : x ⟨a, han⟩ with
+        | false => rfl
+        | true =>
+          exfalso
+          obtain ⟨s, hs⟩ := hfind _ hx'
+          exact ha s (congrArg Fin.val hs)
+      show X (⟨a, han⟩ : Fin n).val = false
+      rw [hXn]
+      exact hxa
+    · have hlen : ¬ a < (List.ofFn x).length := by simp only [List.length_ofFn]; exact han
+      show (List.ofFn x).getD a false = false
+      exact List.getD_eq_default false (Nat.le_of_not_lt hlen)
+  -- each clause has a leaf with a good selection
+  have hcl : ∀ i : Fin cnf.length, (clauseOf cnf i).any (Leaf.eval X) = true :=
+    fun i => cnfEval_forall_getD hcnf i (Fin.isLt i)
+  have hleaf : ∀ i : Fin cnf.length,
+      ∃ j r, j < (clauseOf cnf i).length ∧ (leafOf cnf i j).GoodSel X r := by
+    intro i
+    obtain ⟨z, hz1, hz2⟩ := List.any_eq_true.1 (hcl i)
+    obtain ⟨j, hj, hjz⟩ := List.exists_getD_of_mem Leaf.dflt hz1
+    obtain ⟨r, hr⟩ := Leaf.exists_goodSel hz2
+    refine ⟨j, r, hj, ?_⟩
+    have hz : leafOf cnf i j = z := hjz
+    rw [hz]
+    exact hr
+  choose sj sr hsj hgood using hleaf
+  have hzmem : ∀ i : Fin cnf.length, ∃ cl ∈ cnf, leafOf cnf i (sj i) ∈ cl :=
+    fun i => leafOf_mem_cnf cnf (Fin.isLt i) (hsj i)
+  have hsr : ∀ i : Fin cnf.length, (sr i) < R := by
+    intro i
+    obtain ⟨h1, h2, h3⟩ := (Leaf.selRowOK_eq_true _ _).1 (hgood i).1
+    rcases Leaf.isPi_or_isSigma_or_lit (leafOf cnf i (sj i)) with hp | hs | hl
+    · rw [(h3 hp).1]
+      omega
+    · obtain ⟨cl, hcl1, hcl2⟩ := hzmem i
+      exact lt_of_lt_of_le (h2 hs) (hRw cl hcl1 _ hcl2)
+    · rw [h1 hl]
+      omega
+  -- a slot for each required variable
+  have hreq : ∀ (i : Fin cnf.length) (t : ℕ), t < ((leafOf cnf i (sj i)).reqs (sr i)).length →
+      ∃ s : Fin k, (u s).val = reqAt cnf i (sj i) (sr i) t := by
+    intro i t ht
+    obtain ⟨cl, hcl1, hcl2⟩ := hzmem i
+    have hm : reqAt cnf i (sj i) (sr i) t ∈ (leafOf cnf i (sj i)).reqs (sr i) := by
+      unfold reqAt
+      rw [List.getD_of_lt ht 0]
+      exact List.getElem_mem ht
+    have h1 := (hgood i).reqs hm
+    have h2 := Leaf.lt_of_mem_reqs (hgood i).1 (hbelow cl hcl1 _ hcl2).1 (hbelow cl hcl1 _ hcl2).2 hm
+    obtain ⟨s, hs⟩ := hfind ⟨reqAt cnf i (sj i) (sr i) t, h2⟩ ((hXn _).symm.trans h1)
+    exact ⟨s, congrArg Fin.val hs⟩
+  choose slotOf hslotOf using hreq
+  -- at most two required variables
+  have hL : ∀ i : Fin cnf.length, ((leafOf cnf i (sj i)).reqs (sr i)).length ≤ 2 := by
+    intro i
+    obtain ⟨cl, hcl1, hcl2⟩ := hzmem i
+    obtain ⟨h1, h2, h3⟩ := (Leaf.selRowOK_eq_true _ _).1 (hgood i).1
+    rcases Leaf.isPi_or_isSigma_or_lit (leafOf cnf i (sj i)) with hp | hs | hl
+    · rw [Leaf.reqs_pi hp]
+      simp
+    · rw [Leaf.reqs_sigma hs, List.length_map]
+      exact (List.length_filter_le _ _).trans
+        (Big.length_le_of_width_le (hnarrow cl hcl1 _ hcl2) (Leaf.rowOf_mem _ (h2 hs)))
+    · by_cases hp : (leafOf cnf i (sj i)).l.pos = true
+      · rw [Leaf.reqs_lit_pos hl hp]
+        simp
+      · rw [Leaf.reqs_lit_neg hl (Bool.eq_false_iff.2 hp)]
+        simp
+
+  -- the selection of each clause
+  have hsel : ∀ i : Fin cnf.length, ∃ q : SelR cnf.length W R k,
+      q.i = i ∧ selValidP cnf ↑q.i ↑q.j ↑q.r ↑q.p1 ↑q.p2 ∧ q.j.val = sj i ∧ q.r.val = sr i ∧
+      ((∃ s : Fin k, q.p1 = Fin.succ s ∧ (u s).val = reqAt cnf i (sj i) (sr i) 0) ∨
+        (q.p1 = 0 ∧ ¬ 0 < ((leafOf cnf i (sj i)).reqs (sr i)).length)) ∧
+      ((∃ s : Fin k, q.p2 = Fin.succ s ∧ (u s).val = reqAt cnf i (sj i) (sr i) 1) ∨
+        (q.p2 = 0 ∧ ¬ 1 < ((leafOf cnf i (sj i)).reqs (sr i)).length)) := by
+    intro i
+    refine ⟨⟨i, ⟨sj i, lt_of_lt_of_le (hsj i) (hW _ (clauseOf_mem cnf (Fin.isLt i)))⟩,
+      ⟨sr i, hsr i⟩,
+      dptr ((leafOf cnf i (sj i)).reqs (sr i)).length (slotOf i) 0,
+      dptr ((leafOf cnf i (sj i)).reqs (sr i)).length (slotOf i) 1⟩,
+      rfl, ?_, rfl, rfl, ?_, ?_⟩
+    · refine ⟨hsj i, ?_, ?_, ?_⟩
+      · show (leafOf cnf i (sj i)).selRowOK (sr i) = true
+        exact (hgood i).1
+      · intro h
+        dsimp only at h
+        rw [dptr_eq (slotOf i) (by omega : (0 : ℕ) < ((leafOf cnf i (sj i)).reqs (sr i)).length)]
+        simp
+      · intro h
+        dsimp only at h
+        rw [dptr_eq (slotOf i) (by omega : (1 : ℕ) < ((leafOf cnf i (sj i)).reqs (sr i)).length)]
+        simp
+    · by_cases h : 0 < ((leafOf cnf i (sj i)).reqs (sr i)).length
+      · refine Or.inl ⟨slotOf i 0 h, dptr_eq (slotOf i) h, hslotOf i 0 h⟩
+      · exact Or.inr ⟨dptr_zero (slotOf i) h, h⟩
+    · by_cases h : 1 < ((leafOf cnf i (sj i)).reqs (sr i)).length
+      · have h0 : 0 < ((leafOf cnf i (sj i)).reqs (sr i)).length := by omega
+        exact Or.inl ⟨slotOf i 1 h, dptr_eq (slotOf i) h, hslotOf i 1 h⟩
+      · exact Or.inr ⟨dptr_zero (slotOf i) h, h⟩
+  obtain ⟨selOf, hseli, hselV, hselj, hselr, hptr1, hptr2⟩ :
+      ∃ selOf : Fin cnf.length → SelR cnf.length W R k,
+        (∀ i, (selOf i).i = i) ∧
+        (∀ i, selValidP cnf ↑(selOf i).i ↑(selOf i).j ↑(selOf i).r ↑(selOf i).p1 ↑(selOf i).p2) ∧
+        (∀ i, ↑(selOf i).j = sj i) ∧ (∀ i, ↑(selOf i).r = sr i) ∧
+        (∀ i, (∃ s : Fin k, (selOf i).p1 = Fin.succ s ∧
+            (u s).val = reqAt cnf i (sj i) (sr i) 0) ∨
+          ((selOf i).p1 = 0 ∧ ¬ 0 < ((leafOf cnf i (sj i)).reqs (sr i)).length)) ∧
+        (∀ i, (∃ s : Fin k, (selOf i).p2 = Fin.succ s ∧
+            (u s).val = reqAt cnf i (sj i) (sr i) 1) ∨
+          ((selOf i).p2 = 0 ∧ ¬ 1 < ((leafOf cnf i (sj i)).reqs (sr i)).length)) :=
+    ⟨fun i => (hsel i).choose, fun i => (hsel i).choose_spec.1, fun i => (hsel i).choose_spec.2.1,
+      fun i => (hsel i).choose_spec.2.2.1, fun i => (hsel i).choose_spec.2.2.2.1,
+      fun i => (hsel i).choose_spec.2.2.2.2.1, fun i => (hsel i).choose_spec.2.2.2.2.2⟩
+  -- the certificate of each clause and pair of slots
+  have hneg : ∀ (i : Fin cnf.length) (a b : Fin k),
+      negValidP cnf ↑(selOf i).i ↑(selOf i).j ↑(selOf i).r ↑(u a) ↑(u b) := by
+    intro i a b
+    refine ⟨by rw [hseli i, hselj]; exact hsj i, ?_, ?_⟩
+    · show (leafOf cnf ↑(selOf i).i ↑(selOf i).j.val).selRowOK ↑(selOf i).r = true
+      rw [hselj i, hselr i, hseli i]
+      exact (hgood i).1
+    · intro N hN hall
+      rw [hselj i, hselr i, hseli i] at hN
+      obtain ⟨v, hv, hXv⟩ := (hgood i).negSets hN
+      rcases hall v hv with h1 | h1
+      · rw [h1, hXn, huS a] at hXv
+        exact Bool.noConfusion hXv
+      · rw [h1, hXn, huS b] at hXv
+        exact Bool.noConfusion hXv
+  -- slots are monotone
+  have hmono' : ∀ s t : Fin k, s ≤ t → u s ≤ u t := by
+    intro s t h
+    rcases lt_or_eq_of_le h with h1 | h1
+    · exact le_of_lt (hmono _ _ h1)
+    · rw [h1]
+  -- a true variable is not in a gap
+  have hnotmem : ∀ (a : Fin n) (g : Fin (k + 1)), x a = true →
+      ¬ InGap ↑(loOf u g) ↑(hiOf u g) ↑a := by
+    intro a g ha hIn
+    obtain ⟨hlo, hhi⟩ := hIn
+    obtain ⟨s, hs⟩ := hfind a ha
+    rw [← hs] at hlo hhi
+    rcases Nat.lt_or_ge (s.val) g.val with h1 | h1
+    · have hg0 : g ≠ 0 := by
+        intro h
+        subst h
+        simp at h1
+      rw [loOf_ne_zero u hg0] at hlo
+      have hle := Fin.le_def.1 (hmono' s (gapPred hg0) (Fin.le_def.2 (by rw [gapPred_val]; omega)))
+      have h4 : (gapPred hg0).val = g.val - 1 := gapPred_val hg0
+      rcases hlo with h | h
+      · exact absurd h (by simp)
+      · rw [Fin.val_succ] at h
+        omega
+    · have hgk : g ≠ Fin.last k := by
+        intro h
+        subst h
+        simp only [Fin.val_last] at h1
+        have h3 := s.isLt
+        omega
+      rw [hiOf_ne_last u hgk] at hhi
+      have hle := Fin.le_def.1 (hmono' (gapSucc hgk) s
+        (Fin.le_def.2 (by rw [show (gapSucc hgk).val = g.val from gapSucc_val hgk]; exact h1)))
+      have h4 : (gapSucc hgk).val = g.val := gapSucc_val hgk
+      rcases hhi with h | h
+      · exact absurd h (by simp)
+      · rw [Fin.val_succ] at h
+        omega
+  -- a variable of a gap is false
+  have hgapX : ∀ (g : Fin (k + 1)) {a : ℕ}, InGap ↑(loOf u g) ↑(hiOf u g) a → X a = false := by
+    intro g a ha
+    refine hnotS a ?_
+    intro s hseq
+    rw [← hseq] at ha
+    exact hnotmem (u s) g (huS s) ha
+  -- the gap of each clause
+  have hgap : ∀ (i : Fin cnf.length) (g : Fin (k + 1)),
+      gapValidP k cnf ↑(selOf i).i ↑g ↑(selOf i).j ↑(loOf u g) ↑(hiOf u g) := by
+    intro i g
+    refine ⟨by rw [hseli i, hselj]; exact hsj i, ⟨?_, ?_⟩, ?_⟩
+    · constructor
+      · intro h
+        have hg : g = 0 := Fin.ext h
+        rw [hg]
+        exact congrArg Fin.val (loOf_zero u)
+      · intro h
+        by_contra hg
+        rw [loOf_ne_zero u (fun hgx => hg (congrArg Fin.val hgx))] at h
+        exact Fin.succ_ne_zero _ (Fin.ext h)
+    · constructor
+      · intro h
+        have hg : g = Fin.last k := Fin.ext h
+        rw [hg]
+        exact congrArg Fin.val (hiOf_last u)
+      · intro h
+        by_contra hg
+        rw [hiOf_ne_last u (fun hgx => hg (congrArg Fin.val hgx))] at h
+        exact Fin.succ_ne_zero _ (Fin.ext h)
+    · rintro ⟨ρ, hρ, hall1, hpos, hall3⟩
+      have hfalse : ρ.any (Lit.eval X) = false := by
+        refine list_any_eq_false.2 fun l hl => ?_
+        rw [Lit.eval_eq_false_iff]
+        exact Or.inl ⟨hall1 l hl, hgapX g (hall3 l hl)⟩
+      rw [hselj i, hseli i] at hρ
+      rcases Leaf.isPi_or_isSigma_or_lit (leafOf cnf i (sj i)) with hp | hs | hl
+      · rw [Leaf.piRows_of_isPi hp] at hρ
+        rw [Leaf.rows_true_of_eval_isPi hp (hgood i).2.1 hρ] at hfalse
+        exact Bool.noConfusion hfalse
+      · rw [Leaf.piRows_of_not_isPi (Leaf.isPi_eq_false_of_isSigma hs)] at hρ
+        exact absurd hρ (by simp)
+      · rw [Leaf.piRows_of_not_isPi (by simp [Leaf.isPi, hl])] at hρ
+        exact absurd hρ (by simp)
+  -- the rows of the selected leaves are true
+  have hrowtrue : ∀ (i : Fin cnf.length) (ρ : List Lit),
+      ρ ∈ (leafOf cnf i (sj i)).piRows → ρ.any (Lit.eval X) = true := by
+    intro i ρ hρ
+    rcases Leaf.isPi_or_isSigma_or_lit (leafOf cnf i (sj i)) with hp | hs | hl
+    · rw [Leaf.piRows_of_isPi hp] at hρ
+      exact Leaf.rows_true_of_eval_isPi hp (hgood i).2.1 hρ
+    · rw [Leaf.piRows_of_not_isPi (Leaf.isPi_eq_false_of_isSigma hs)] at hρ
+      exact absurd hρ (by simp)
+    · rw [Leaf.piRows_of_not_isPi (by simp [Leaf.isPi, hl])] at hρ
+      exact absurd hρ (by simp)
+  -- the choice of one vertex on each level
+  have hselProof : ∀ i : Fin cnf.length,
+      selValidD cnf (selOf i).i (selOf i).j (selOf i).r (selOf i).p1 (selOf i).p2 = true :=
+    fun i => (selValidD_eq_true _ _ _ _ _ _).2 (hselV i)
+  have hnegProof : ∀ (i : Fin cnf.length) (a b : Fin k),
+      negValidD cnf i a b (selOf i).j (selOf i).r (u a) (u b) = true :=
+    fun i a b => (negValidD_eq_true _ _ _ _ _ _ _ _).2 (by simpa [hseli i] using hneg i a b)
+  have hgapProof : ∀ (i : Fin cnf.length) (g : Fin (k + 1)),
+      gapValidD k cnf i g (selOf i).j (loOf u g) (hiOf u g) = true :=
+    fun i g => (gapValidD_eq_true _ _ _ _ _ _ _).2 (by simpa [hseli i] using hgap i g)
+  obtain ⟨f, hfs, hfsel, hfneg, hfgap⟩ :
+      ∃ f : Lev k cnf.length → Vert k n cnf.length W R cnf,
+        (∀ s : Fin k, f (Sum.inl s) = Sum.inl ⟨s, u s⟩) ∧
+        (∀ i : Fin cnf.length,
+          f (Sum.inr (i, Sum.inl ())) = Sum.inr (Sum.inl ⟨selOf i, hselProof i⟩)) ∧
+        (∀ (i : Fin cnf.length) (a b : Fin k),
+          f (Sum.inr (i, Sum.inr (Sum.inl (a, b)))) =
+            Sum.inr (Sum.inr (Sum.inl
+              ⟨⟨i, a, b, (selOf i).j, (selOf i).r, u a, u b⟩, hnegProof i a b⟩))) ∧
+        (∀ (i : Fin cnf.length) (g : Fin (k + 1)),
+          f (Sum.inr (i, Sum.inr (Sum.inr g))) =
+            Sum.inr (Sum.inr (Sum.inr
+              ⟨⟨i, g, (selOf i).j, loOf u g, hiOf u g⟩, hgapProof i g⟩))) :=
+    ⟨fun l =>
+      Sum.elim
+        (fun s : Fin k => (Sum.inl ⟨s, u s⟩ : Vert k n cnf.length W R cnf))
+        (fun p : Fin cnf.length × (Unit ⊕ Fin k × Fin k ⊕ Fin (k + 1)) =>
+          Sum.elim
+            (fun _ : Unit =>
+              (Sum.inr (Sum.inl
+                ⟨selOf p.1,
+                  (selValidD_eq_true cnf (selOf p.1).i (selOf p.1).j (selOf p.1).r (selOf p.1).p1
+                    (selOf p.1).p2).2 (hselV p.1)⟩) : Vert k n cnf.length W R cnf))
+            (fun r : Fin k × Fin k ⊕ Fin (k + 1) =>
+              Sum.elim
+                (fun q : Fin k × Fin k =>
+                  (Sum.inr (Sum.inr (Sum.inl
+                    ⟨⟨p.1, q.1, q.2, (selOf p.1).j, (selOf p.1).r, u q.1, u q.2⟩,
+                      (negValidD_eq_true cnf p.1 q.1 q.2 (selOf p.1).j (selOf p.1).r (u q.1)
+                        (u q.2)).2 (by simpa [hseli p.1] using hneg p.1 q.1 q.2)⟩)) :
+                      Vert k n cnf.length W R cnf))
+                (fun g : Fin (k + 1) =>
+                  (Sum.inr (Sum.inr (Sum.inr
+                    ⟨⟨p.1, g, (selOf p.1).j, loOf u g, hiOf u g⟩,
+                      (gapValidD_eq_true k cnf p.1 g (selOf p.1).j (loOf u g) (hiOf u g)).2
+                        (by simpa [hseli p.1] using hgap p.1 g)⟩)) :
+                      Vert k n cnf.length W R cnf))
+                r)
+            p.2)
+        l,
+      fun s => rfl, fun i => rfl, fun i a b => rfl, fun i g => rfl⟩
+  -- one vertex on each level
+  have hlf : ∀ l, lv (f l) = l := by
+    intro l
+    rcases l with s | ⟨i, i2⟩
+    · rw [hfs, lv_slot]
+    · rcases i2 with _ | ⟨a, b⟩ | g
+      · rw [hfsel, lv_sel, hseli]
+      · rw [hfneg, lv_neg]
+      · rw [hfgap, lv_gap]
+  have hinjf : Function.Injective f := fun l l' h => by rw [← hlf l, ← hlf l', h]
+  -- adjacent on distinct levels
+  have hadj : ∀ l l' : Lev k cnf.length, l ≠ l' →
+      (wcG k cnf n cnf.length W R).Adj (f l) (f l') := by
+    intro l l' hne
+    have hne' : f l ≠ f l' := fun h => hne (hinjf h)
+    rw [wcG_adj]
+    refine ⟨hne', ?_⟩
+    rcases l with s | ⟨i, i2⟩
+    · rcases l' with s' | ⟨i', i2'⟩
+      · rw [hfs, hfs]
+        rw [adjD_slot_slot, slotSlotD_eq_true]
+        have hs : s ≠ s' := fun h => hne (by rw [h])
+        rcases lt_trichotomy s s' with h | h | h
+        · exact Or.inl ⟨h, hmono _ _ h⟩
+        · exact absurd h hs
+        · exact Or.inr ⟨h, hmono _ _ h⟩
+      · rcases i2' with _ | ⟨a', b'⟩ | g'
+        · rw [hfs, hfsel]
+          rw [adjD_slot_sel, slotSelD_eq_true]
+          dsimp only
+          refine ⟨fun h => ?_, fun h => ?_⟩
+          · obtain ⟨t, ht⟩ := Fin.succ_of_ne_zero (p := (selOf i').p1) (fun h0 => by rw [h0] at h; simp at h)
+            rcases hptr1 i' with ⟨t', hp1, hut⟩ | ⟨hp0, _⟩
+            · rw [hp1] at h
+              rw [Fin.val_succ] at h
+              have hts : t' = s := Fin.ext (by omega)
+              rw [← hts, hseli i', hselj i', hselr i']
+              exact hut
+            · rw [hp0] at h
+              simp at h
+          · obtain ⟨t, ht⟩ := Fin.succ_of_ne_zero (p := (selOf i').p2) (fun h0 => by rw [h0] at h; simp at h)
+            rcases hptr2 i' with ⟨t', hp2, hut⟩ | ⟨hp0, _⟩
+            · rw [hp2] at h
+              rw [Fin.val_succ] at h
+              have hts : t' = s := Fin.ext (by omega)
+              rw [← hts, hseli i', hselj i', hselr i']
+              exact hut
+            · rw [hp0] at h
+              simp at h
+        · rw [hfs, hfneg]
+          rw [adjD_slot_neg, slotNegD_eq_true]
+          dsimp only
+          refine ⟨fun h => ?_, fun h => ?_⟩
+          · have hs : s = a' := Fin.ext h
+            rw [hs]
+          · have hs : s = b' := Fin.ext h
+            rw [hs]
+        · rw [hfs, hfgap]
+          rw [adjD_slot_gap, slotGapD_eq_true]
+          dsimp only
+          refine ⟨⟨fun h1 h2 => ?_, fun h1 h2 => ?_⟩, ?_⟩
+          · have hg : g' ≠ 0 := fun h0 => by rw [h0] at h1; simp at h1
+            rw [loOf_ne_zero u hg]
+            have hs : s = gapPred hg := Fin.ext (by rw [gapPred_val]; omega)
+            rw [hs, Fin.val_succ]
+          · have hg : g' ≠ Fin.last k := fun h0 => by rw [h0] at h1; simp at h1
+            rw [hiOf_ne_last u hg]
+            have hs : s = gapSucc hg := Fin.ext (by rw [gapSucc_val]; exact h2)
+            rw [hs, Fin.val_succ]
+          · rintro ⟨ρ, hρ, hpos, hneg, hne1, hne2⟩
+            have hfalse : ρ.any (Lit.eval X) = false := by
+              refine list_any_eq_false.2 fun l hl => ?_
+              by_cases hp : l.pos = true
+              · rw [Lit.eval_eq_false_iff]
+                exact Or.inl ⟨hp, hgapX g' (hpos l hl hp)⟩
+              · rw [Lit.eval_eq_false_iff]
+                refine Or.inr ⟨Bool.eq_false_iff.2 hp, ?_⟩
+                have hv : l.v = (u s).val := hneg l hl (Bool.eq_false_iff.2 hp)
+                rw [hv, hXn]
+                exact huS s
+            rw [hselj i'] at hρ
+            rw [hrowtrue i' ρ hρ] at hfalse
+            exact Bool.noConfusion hfalse
+    · rcases i2 with _ | ⟨a, b⟩ | g
+      · rcases l' with s' | ⟨i', i2'⟩
+        · rw [hfsel, hfs]
+          rw [adjD_symm, adjD_slot_sel, slotSelD_eq_true]
+          dsimp only
+          refine ⟨fun h => ?_, fun h => ?_⟩
+          · obtain ⟨t, ht⟩ := Fin.succ_of_ne_zero (p := (selOf i).p1) (fun h0 => by rw [h0] at h; simp at h)
+            rcases hptr1 i with ⟨t', hp1, hut⟩ | ⟨hp0, _⟩
+            · rw [hp1] at h
+              rw [Fin.val_succ] at h
+              have hts : t' = s' := Fin.ext (by omega)
+              rw [← hts, hseli i, hselj i, hselr i]
+              exact hut
+            · rw [hp0] at h
+              simp at h
+          · obtain ⟨t, ht⟩ := Fin.succ_of_ne_zero (p := (selOf i).p2) (fun h0 => by rw [h0] at h; simp at h)
+            rcases hptr2 i with ⟨t', hp2, hut⟩ | ⟨hp0, _⟩
+            · rw [hp2] at h
+              rw [Fin.val_succ] at h
+              have hts : t' = s' := Fin.ext (by omega)
+              rw [← hts, hseli i, hselj i, hselr i]
+              exact hut
+            · rw [hp0] at h
+              simp at h
+        · rcases i2' with _ | ⟨a', b'⟩ | g'
+          · rw [hfsel, hfsel]
+            rw [adjD_sel_sel, decide_eq_true_iff]
+            dsimp only
+            rw [hseli i, hseli i']
+            exact fun h => hne (by rw [h])
+          · rw [hfsel, hfneg]
+            rw [adjD_sel_neg, selNegD_eq_true]
+            dsimp only
+            rw [hseli i]
+            intro h
+            have hii : i = i' := Fin.ext h
+            subst hii
+            exact ⟨rfl, rfl⟩
+          · rw [hfsel, hfgap]
+            rw [adjD_sel_gap, selGapD_eq_true]
+            dsimp only
+            rw [hseli i]
+            intro h
+            have hii : i = i' := Fin.ext h
+            subst hii
+            rfl
+      · rcases l' with s' | ⟨i', i2'⟩
+        · rw [hfneg, hfs]
+          rw [adjD_symm, adjD_slot_neg, slotNegD_eq_true]
+          dsimp only
+          refine ⟨fun h => ?_, fun h => ?_⟩
+          · have hs : s' = a := Fin.ext h
+            rw [hs]
+          · have hs : s' = b := Fin.ext h
+            rw [hs]
+        · rcases i2' with _ | ⟨a', b'⟩ | g'
+          · rw [hfneg, hfsel]
+            rw [adjD_symm, adjD_sel_neg, selNegD_eq_true]
+            dsimp only
+            rw [hseli i']
+            intro h
+            have hii : i' = i := Fin.ext h
+            subst hii
+            exact ⟨rfl, rfl⟩
+          · rw [hfneg, hfneg]
+            rw [adjD_neg_neg, decide_eq_true_iff]
+            dsimp only
+            by_cases hii : i = i'
+            · subst hii
+              by_cases haa : a = a'
+              · subst haa
+                by_cases hbb : b = b'
+                · subst hbb
+                  exact absurd rfl hne
+                · exact Or.inr (Or.inr hbb)
+              · exact Or.inr (Or.inl haa)
+            · exact Or.inl hii
+          · rw [hfneg, hfgap]
+            rw [adjD_neg_gap]
+      · rcases l' with s' | ⟨i', i2'⟩
+        · rw [hfgap, hfs]
+          rw [adjD_symm, adjD_slot_gap, slotGapD_eq_true]
+          dsimp only
+          refine ⟨⟨fun h1 h2 => ?_, fun h1 h2 => ?_⟩, ?_⟩
+          · have hg : g ≠ 0 := fun h0 => by rw [h0] at h1; simp at h1
+            rw [loOf_ne_zero u hg]
+            have hs : s' = gapPred hg := Fin.ext (by rw [gapPred_val]; omega)
+            rw [hs, Fin.val_succ]
+          · have hg : g ≠ Fin.last k := fun h0 => by rw [h0] at h1; simp at h1
+            rw [hiOf_ne_last u hg]
+            have hs : s' = gapSucc hg := Fin.ext (by rw [gapSucc_val]; exact h2)
+            rw [hs, Fin.val_succ]
+          · rintro ⟨ρ, hρ, hpos, hneg, hne1, hne2⟩
+            have hfalse : ρ.any (Lit.eval X) = false := by
+              refine list_any_eq_false.2 fun l hl => ?_
+              by_cases hp : l.pos = true
+              · rw [Lit.eval_eq_false_iff]
+                exact Or.inl ⟨hp, hgapX g (hpos l hl hp)⟩
+              · rw [Lit.eval_eq_false_iff]
+                refine Or.inr ⟨Bool.eq_false_iff.2 hp, ?_⟩
+                have hv : l.v = (u s').val := hneg l hl (Bool.eq_false_iff.2 hp)
+                rw [hv, hXn]
+                exact huS s'
+            rw [hselj i] at hρ
+            rw [hrowtrue i ρ hρ] at hfalse
+            exact Bool.noConfusion hfalse
+        · rcases i2' with _ | ⟨a', b'⟩ | g'
+          · rw [hfgap, hfsel]
+            rw [adjD_symm, adjD_sel_gap, selGapD_eq_true]
+            dsimp only
+            rw [hseli i']
+            intro h
+            have hii : i' = i := Fin.ext h
+            subst hii
+            rfl
+          · rw [hfgap, hfneg]
+            rw [adjD_symm, adjD_neg_gap]
+          · rw [hfgap, hfgap]
+            rw [adjD_gap_gap, Bool.and_eq_true, decide_eq_true_iff]
+            dsimp only
+            have hcom : i = i' → sj i = sj i' ∧
+                (¬ ∃ ρ ∈ (leafOf cnf ↑i (sj i)).piRows,
+                  HBetween ρ ↑(loOf u g) ↑(hiOf u g) ↑(loOf u g') ↑(hiOf u g')) ∧
+                (¬ ∃ ρ ∈ (leafOf cnf ↑i' (sj i')).piRows,
+                  HBetween ρ ↑(loOf u g) ↑(hiOf u g) ↑(loOf u g') ↑(hiOf u g')) := by
+              intro hii
+              subst hii
+              have hc : ¬ ∃ ρ ∈ (leafOf cnf ↑i (sj i)).piRows,
+                  HBetween ρ ↑(loOf u g) ↑(hiOf u g) ↑(loOf u g') ↑(hiOf u g') := by
+                rintro ⟨ρ, hρ, hall1, hin1, hin2, hall⟩
+                have hfalse : ρ.any (Lit.eval X) = false := by
+                  refine list_any_eq_false.2 fun l hl => ?_
+                  rw [Lit.eval_eq_false_iff]
+                  refine Or.inl ⟨hall1 l hl, ?_⟩
+                  rcases hall l hl with h | h
+                  · exact hgapX g h
+                  · exact hgapX g' h
+                rw [hrowtrue i ρ hρ] at hfalse
+                exact Bool.noConfusion hfalse
+              exact ⟨rfl, hc, hc⟩
+            refine ⟨?_, ?_⟩
+            · by_cases hii : i = i'
+              · subst hii
+                exact Or.inr (fun e => hne (by rw [e]))
+              · exact Or.inl hii
+            · rw [gapGapD_eq_true', hselj i, hselj i']
+              rintro ⟨h1, h2⟩
+              have hii : i = i' := Fin.ext h1
+              exact hcom hii
+  -- the clique
+  refine ⟨Finset.univ.image f, (SimpleGraph.isNClique_iff _).2 ⟨?_, ?_⟩⟩
+  · intro a ha b hb hab
+    obtain ⟨l, -, rfl⟩ := Finset.mem_image.1 ha
+    obtain ⟨l', -, rfl⟩ := Finset.mem_image.1 hb
+    exact hadj l l' (fun e => hab (by rw [e]))
+  · rw [Finset.card_image_of_injective _ hinjf, Finset.card_univ, card_Lev]
+
 end Param
 
 end HasseTreedepth
