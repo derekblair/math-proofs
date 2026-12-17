@@ -168,6 +168,20 @@ theorem orderedMoment_sum {K : ℕ} {A : Type*} (s : Finset A) (f : A → MvPoly
   | empty => simp
   | insert a s ha ih => rw [Finset.sum_insert ha, Finset.sum_insert ha, orderedMoment_add, ih]
 
+theorem orderedMoment_const_mul {K : ℕ} (c : ℚ) (f : MvPolynomial (Fin K) ℚ) :
+    orderedMoment (MvPolynomial.C c * f) = c * orderedMoment f := by
+  classical
+  have hsup : (MvPolynomial.C c * f).support ⊆ f.support := by
+    intro a ha
+    by_contra h
+    have h0 : (MvPolynomial.C c * f).coeff a = 0 := by
+      rw [MvPolynomial.coeff_C_mul, MvPolynomial.notMem_support_iff.mp h, mul_zero]
+    exact MvPolynomial.notMem_support_iff.mpr h0 ha
+  rw [orderedMoment_eq_sum (MvPolynomial.C c * f) f.support hsup,
+    orderedMoment_eq_sum f f.support (le_refl _)]
+  rw [Finset.sum_congr rfl (fun a _ => by rw [MvPolynomial.coeff_C_mul, mul_assoc]),
+    Finset.mul_sum]
+
 theorem orderedMoment_mono {K : ℕ} (a : Fin K → ℕ) :
     orderedMoment (∏ t, MvPolynomial.X t ^ a t) = monoDen a := by
   classical
