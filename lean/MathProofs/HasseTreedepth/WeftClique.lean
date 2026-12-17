@@ -768,12 +768,15 @@ def adj0D (k : ℕ) (cnf : List (List Leaf)) (a b : NDesc) : Bool :=
     else selGapD a.c1 a.c2 b.c1 b.c3
   else true
 
-/-- Adjacency of descriptors of the same kind. -/
+/-- Adjacency of descriptors of the same kind: slots are adjacent in increasing order; two
+selections, or two certificates, are adjacent only on different levels; two gaps only on different
+gaps, and then as above. -/
 def adjEqD (cnf : List (List Leaf)) (a b : NDesc) : Bool :=
   bif decide (a.tag = 0) then slotSlotD a.c1 a.c2 b.c1 b.c2
+  else bif decide (a.tag = 1) then decide (a.c1 ≠ b.c1)
   else bif decide (a.tag = 3) then
-    gapGapD cnf a.c1 a.c2 a.c3 a.c4 a.c5 b.c1 b.c2 b.c3 b.c4 b.c5
-  else true
+    (decide (a.c2 ≠ b.c2) && gapGapD cnf a.c1 a.c2 a.c3 a.c4 a.c5 b.c1 b.c2 b.c3 b.c4 b.c5)
+  else decide (a.c1 ≠ b.c1 ∨ (a.c2 ≠ b.c2 ∨ a.c3 ≠ b.c3))
 
 /-- Adjacency of two descriptors: of different kinds by the smaller tag, of the same kind alike. -/
 def adjD (k : ℕ) (cnf : List (List Leaf)) (a b : NDesc) : Bool :=
@@ -788,10 +791,14 @@ theorem adjEqD_symm (cnf : List (List Leaf)) {a b : NDesc} (hab : a.tag = b.tag)
   simp only [hab]
   by_cases h0 : b.tag = 0
   · simp only [decide_eq_true h0, Bool.cond_true, slotSlotD_symm]
-  · by_cases h3 : b.tag = 3
-    · simp only [decide_eq_false h0, Bool.cond_false, decide_eq_true h3, Bool.cond_true,
-      gapGapD_symm]
-    · simp only [decide_eq_false h0, decide_eq_false h3, Bool.cond_false]
+  · by_cases h1 : b.tag = 1
+    · simp only [decide_eq_false h0, Bool.cond_false, decide_eq_true h1, Bool.cond_true]
+      simp [ne_comm]
+    · by_cases h3 : b.tag = 3
+      · simp only [decide_eq_false h0, decide_eq_false h1, Bool.cond_false, decide_eq_true h3,
+        Bool.cond_true, gapGapD_symm, ne_comm]
+      · simp only [decide_eq_false h0, decide_eq_false h1, decide_eq_false h3, Bool.cond_false]
+        simp [ne_comm]
 
 /-- Adjacency is symmetric. -/
 theorem adjD_symm (k : ℕ) (cnf : List (List Leaf)) (a b : NDesc) :
@@ -968,21 +975,148 @@ theorem adjD_sel_gap (q : SelV k m W R cnf) (q' : GapV k m W n cnf) :
 theorem adjD_gap_gap (q q' : GapV k m W n cnf) :
     adjD k cnf (numD (Sum.inr (Sum.inr (Sum.inr q)) : Vert k n m W R cnf))
       (numD (Sum.inr (Sum.inr (Sum.inr q')) : Vert k n m W R cnf)) =
-      gapGapD cnf q.1.i q.1.g q.1.j q.1.lo q.1.hi q'.1.i q'.1.g q'.1.j q'.1.lo q'.1.hi := rfl
+      (decide (q.1.g ≠ q'.1.g) &&
+        gapGapD cnf q.1.i q.1.g q.1.j q.1.lo q.1.hi q'.1.i q'.1.g q'.1.j q'.1.lo q'.1.hi) := rfl
 
 theorem adjD_sel_sel (q q' : SelV k m W R cnf) :
-    adjD k cnf (numD (Sum.inr (Sum.inl q) : Vert k n m W R cnf)) (numD (Sum.inr (Sum.inl q') : Vert k n m W R cnf)) = true :=
+    adjD k cnf (numD (Sum.inr (Sum.inl q) : Vert k n m W R cnf)) (numD (Sum.inr (Sum.inl q') : Vert k n m W R cnf)) = decide (q.1.i ≠ q'.1.i) :=
   rfl
 
 theorem adjD_neg_neg (q q' : NegV m k W R n cnf) :
     adjD k cnf (numD (Sum.inr (Sum.inr (Sum.inl q)) : Vert k n m W R cnf))
-      (numD (Sum.inr (Sum.inr (Sum.inl q')) : Vert k n m W R cnf)) = true := rfl
+      (numD (Sum.inr (Sum.inr (Sum.inl q')) : Vert k n m W R cnf))
+      = decide (q.1.i ≠ q'.1.i ∨ (q.1.s ≠ q'.1.s ∨ q.1.s' ≠ q'.1.s')) := rfl
 
 theorem adjD_neg_gap (q : NegV m k W R n cnf) (q' : GapV k m W n cnf) :
     adjD k cnf (numD (Sum.inr (Sum.inr (Sum.inl q)) : Vert k n m W R cnf))
       (numD (Sum.inr (Sum.inr (Sum.inr q')) : Vert k n m W R cnf)) = true := rfl
 
 end Graph
+
+/-! ### Cliques choose one vertex on each level -/
+
+/-- Two vertices on one level are never adjacent. -/
+theorem wcG_not_adj_of_lv {x y : Vert k n m W R cnf} (h : lv x = lv y) :
+    ¬ (wcG k cnf n m W R).Adj x y := by
+  intro hadj
+  rw [wcG_adj] at hadj
+  obtain ⟨hne, hadj⟩ := hadj
+  rcases x with q | q | q | q <;> rcases y with q' | q' | q' | q' <;>
+    simp only [lv_slot, lv_sel, lv_neg, lv_gap] at h
+  · rw [adjD_slot_slot, slotSlotD_eq_true] at hadj
+    have hs : q.s = q'.s := Sum.inl.inj h
+    rcases hadj with ⟨h1, _⟩ | ⟨h1, _⟩ <;> rw [hs] at h1 <;> exact absurd h1 (Nat.lt_irrefl _)
+  · exact absurd h (by simp)
+  · exact absurd h (by simp)
+  · exact absurd h (by simp)
+  · exact absurd h (by simp)
+  · rw [adjD_sel_sel, decide_eq_true_iff] at hadj
+    simp at h
+    exact hadj h
+  · exact absurd h (by simp)
+  · exact absurd h (by simp)
+  · exact absurd h (by simp)
+  · exact absurd h (by simp)
+  · rw [adjD_neg_neg, decide_eq_true_iff] at hadj
+    simp at h
+    rcases hadj with hc | hc | hc
+    · exact hc h.1
+    · exact hc h.2.1
+    · exact hc h.2.2
+  · exact absurd h (by simp)
+  · exact absurd h (by simp)
+  · exact absurd h (by simp)
+  · exact absurd h (by simp)
+  · rw [adjD_gap_gap, Bool.and_eq_true, decide_eq_true_iff] at hadj
+    simp at h
+    exact hadj.1 h.2
+
+/-- The levels of the vertices of a clique of the size of the level type are all different, and
+there is one vertex on each. -/
+theorem exists_choice_of_clique {t : Finset (Vert k n m W R cnf)}
+    (hcl : (wcG k cnf n m W R).IsNClique (Fintype.card (Lev k m)) t) :
+    ∃ f : Lev k m → Vert k n m W R cnf,
+      (∀ l, lv (f l) = l) ∧ Function.Injective f ∧ (∀ l, f l ∈ t) ∧ ∀ x ∈ t, ∃ l, f l = x := by
+  have hind : ∀ x ∈ t, ∀ y ∈ t, lv x = lv y → x = y := by
+    intro x hx y hy hlv
+    by_contra hne
+    exact wcG_not_adj_of_lv hlv (hcl.1 (Finset.mem_coe.2 hx) (Finset.mem_coe.2 hy) hne)
+  have hcard : (t.image lv).card = Fintype.card (Lev k m) := by
+    rw [Finset.card_image_of_injOn hind, hcl.2]
+  have huniv : t.image lv = Finset.univ := Finset.eq_univ_of_card _ hcard
+  have hex : ∀ l : Lev k m, ∃ x ∈ t, lv x = l := by
+    intro l
+    have : l ∈ t.image lv := by rw [huniv]; exact Finset.mem_univ l
+    exact Finset.mem_image.1 this
+  choose f hf1 hf2 using hex
+  refine ⟨f, hf2, ?_, hf1, ?_⟩
+  · intro l l' h
+    have h3 := congrArg lv h
+    rw [hf2, hf2] at h3
+    exact h3
+  · intro x hx
+    exact ⟨lv x, (hind x hx (f (lv x)) (hf1 (lv x)) (hf2 (lv x)).symm).symm⟩
+
+/-- The vertices chosen on distinct levels of a clique are adjacent. -/
+theorem adj_of_choice {t : Finset (Vert k n m W R cnf)}
+    (hcl : (wcG k cnf n m W R).IsNClique (Fintype.card (Lev k m)) t)
+    {f : Lev k m → Vert k n m W R cnf} (hinj : Function.Injective f) (hmem : ∀ l, f l ∈ t) :
+    ∀ l l', l ≠ l' → (wcG k cnf n m W R).Adj (f l) (f l') :=
+  fun l l' h => hcl.1 (Finset.mem_coe.2 (hmem l)) (Finset.mem_coe.2 (hmem l')) fun e => h (hinj e)
+
+/-- The number of levels. -/
+theorem card_Lev (k m : ℕ) :
+    Fintype.card (Lev k m) = k + m * (1 + k * k + (k + 1)) := by
+  simp only [Lev, Fintype.card_sum, Fintype.card_prod, Fintype.card_fin, Fintype.card_unit]
+  ring
+
+/-! ### The code of the graph -/
+
+instance : DecidableRel (wcG k cnf n m W R).Adj := fun _ _ => by
+  unfold wcG
+  infer_instance
+
+/-- **The code of the graph of the normal form.** -/
+def wcGraph (k : ℕ) (cnf : List (List Leaf)) (n m W R : ℕ) : GraphCode :=
+  GraphCode.ofGraph (wcG k cnf n m W R)
+
+/-- The number of vertices of the code. -/
+theorem wcGraph_m (k : ℕ) (cnf : List (List Leaf)) (n m W R : ℕ) :
+    (wcGraph k cnf n m W R).m = Fintype.card (Vert k n m W R cnf) := by
+  rw [wcGraph]
+  exact GraphCode.m_ofGraph _
+
+/-- A clique along an embedding, for a graph on the image that keeps the adjacency. -/
+theorem IsNClique.map' {X Y : Type} {G : SimpleGraph X} {G' : SimpleGraph Y} {n : ℕ} {s : Finset X}
+    {f : X ↪ Y} (h : G.IsNClique n s) (hf : ∀ x ∈ s, ∀ y ∈ s, G.Adj x y → G'.Adj (f x) (f y)) :
+    G'.IsNClique n (s.map f) := by
+  refine (SimpleGraph.isNClique_iff _).2 ⟨?_, ?_⟩
+  · intro x hx y hy hxy
+    obtain ⟨a, ha, hx'⟩ := Finset.mem_map.1 hx
+    obtain ⟨b, hb, hy'⟩ := Finset.mem_map.1 hy
+    have h2 := hf a ha b hb (h.1 (Finset.mem_coe.2 ha) (Finset.mem_coe.2 hb) fun e => hxy ?_)
+    · rw [hx', hy'] at h2
+      exact h2
+    · rw [← hx', ← hy', e]
+  · rw [Finset.card_map]
+    exact h.2
+
+/-- A clique in the code of the graph is a clique in the graph. -/
+theorem wcGraph_clique_iff (k : ℕ) (cnf : List (List Leaf)) (n m W R K : ℕ) :
+    (∃ s : Finset (Fin (wcGraph k cnf n m W R).m), (wcGraph k cnf n m W R).graph.IsNClique K s) ↔
+      ∃ t : Finset (Vert k n m W R cnf), (wcG k cnf n m W R).IsNClique K t := by
+  constructor
+  · rintro ⟨s, hs⟩
+    refine ⟨s.map (FinEnum.equiv (α := Vert k n m W R cnf)).symm.toEmbedding, ?_⟩
+    refine IsNClique.map' hs fun x _ y _ hxy => ?_
+    exact (GraphCode.adj_ofGraph (wcG k cnf n m W R) _ _).1 hxy
+  · rintro ⟨t, ht⟩
+    refine ⟨t.map (FinEnum.equiv (α := Vert k n m W R cnf)).toEmbedding, ?_⟩
+    refine IsNClique.map' ht fun x _ y _ hxy => ?_
+    have h := (GraphCode.adj_ofGraph (wcG k cnf n m W R)
+      (FinEnum.equiv (α := Vert k n m W R cnf) x) (FinEnum.equiv (α := Vert k n m W R cnf) y)).2
+      (by simpa using hxy)
+    exact h
 
 end Param
 
