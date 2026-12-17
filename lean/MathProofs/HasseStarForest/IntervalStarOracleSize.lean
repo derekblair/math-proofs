@@ -194,5 +194,3 @@ theorem oracleFactorialResidue (p : ℕ) [Fact p.Prime] (T : ℤ)
   exact ⟨factorialValue h₁ h₂ hKp, factorialResidue h₁ h₂ hKp⟩
 
 end IntervalStarOracleSize
-
-

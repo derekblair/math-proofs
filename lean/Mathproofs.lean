@@ -208,3 +208,9 @@ import MathProofs.HasseStarForest.SelectableFlowMoments
 import MathProofs.HasseStarForest.SerialFlowConservation
 import MathProofs.HasseStarForest.IntervalFactorClique
 import MathProofs.HasseStarForest.FiniteFieldQuadrature
+-- The assembled analytic step (PR #194): the ordered anchor-simplex integral, the item
+-- polynomial with its subset expansion and prefix-exponent identity, the ordered moment equal to
+-- the signed sum, and the one-query oracle residue (conditional on the order-polytope identities).
+import MathProofs.HasseStarForest.OrderedIntegral
+import MathProofs.HasseStarForest.ItemPolynomial
+import MathProofs.HasseStarForest.OracleResidue

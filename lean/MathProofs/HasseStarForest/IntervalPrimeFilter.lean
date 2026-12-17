@@ -159,5 +159,3 @@ theorem normalizedWeightedRange {A : Type*} (S : Finset A)
     rwa [ite_eq_right he]
 
 end IntervalPrimeFilter
-
-

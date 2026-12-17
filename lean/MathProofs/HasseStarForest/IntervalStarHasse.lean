@@ -139,4 +139,3 @@ theorem deletedHasse_exact {src : E → Fin K} {dst : E → Option (Fin K)}
         exact ⟨id,id,Or.inr (private_is_cover h e l)⟩
 
 end IntervalStarHasse
-

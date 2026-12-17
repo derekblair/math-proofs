@@ -118,5 +118,3 @@ theorem mvPolynomialQuadrature {p n : ℕ} {I : Type*}
     MvPolynomial.eval_eq'] using h
 
 end FiniteFieldQuadrature
-
-
