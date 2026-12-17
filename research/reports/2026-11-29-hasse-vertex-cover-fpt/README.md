@@ -354,7 +354,14 @@ stacks from the core length and runs the filter on them.
 [HasseGridSize](HasseGridSize.lean) lays down the number of grid points and a
 width that it proves sufficient, from the core length and the number of labels.
 From those two numbers the grid stage leaves the grid of each core order's term
-on a stack.
+on a stack. [HasseOrderLoop](HasseOrderLoop.lean) runs the order stage from the
+encoded input and folds a consumer over the core orders.
+[HasseController](HasseController.lean) runs the order stage and the big-endian
+readout for any consumer with a proved uniform bound. [HasseStage](HasseStage.lean)
+and [HasseConsumer](HasseConsumer.lean) construct the consumer from a stage that
+computes each core order's term on stacks, itself the interpolation value times
+the factorial factor of the census. The interpolation value's point evaluation and
+Lagrange sum on stacks remain open.
 [HasseUniform](HasseUniform.lean)
 supplies input and output handling. [HasseBitAddress](HasseBitAddress.lean)
 states the remaining obligation `Stack.Computes` and proves it suffices
