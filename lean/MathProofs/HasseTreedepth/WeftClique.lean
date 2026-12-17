@@ -1,5 +1,5 @@
 import MathProofs.HasseTreedepth.CliqueReduction
-import MathProofs.HasseTreedepth.WeftOne
+import MathProofs.HasseTreedepth.WeftBounds
 
 /-!
 # From a narrow normal form to a Clique instance
@@ -8,7 +8,7 @@ The second step of the reduction of Downey and Fellows from weighted weft-one sa
 Clique is the construction of a graph from the normal form of `WeftOne.lean`. This file gives the
 construction for a **narrow** normal form: a conjunction of clauses whose leaves are literals or
 large gates with at most two literals in every row. The circuits of depth at most two have such a
-normal form (`WeftBounds.lean`), and `Hardness.lean` assembles the reduction for them.
+normal form (`WeftBounds.lean`), and `WeftReduction.lean` assembles the reduction for them.
 
 * **The assignment.** A clique has one vertex on each *level*. There are `k` levels of slots, one
   for each true variable, whose vertices are the pairs `(s, u)` of a slot and a variable.
@@ -29,7 +29,8 @@ normal form (`WeftBounds.lean`), and `Hardness.lean` assembles the reduction for
   clauses.
 
 The vertices are described by eight numbers (`NDesc`) and the graph is defined through them, so
-that `BuildWeftClique.lean` can prove that it is built in polynomial time.
+that a later module can prove that it is built in polynomial time from a list of descriptors; that
+running time is not proved here.
 -/
 
 namespace HasseTreedepth
@@ -1096,7 +1097,7 @@ theorem wcGraph_m (k : ℕ) (cnf : List (List Leaf)) (n m W R : ℕ) :
   exact GraphCode.m_ofGraph _
 
 /-- A clique along an embedding, for a graph on the image that keeps the adjacency. -/
-theorem IsNClique.map' {X Y : Type} {G : SimpleGraph X} {G' : SimpleGraph Y} {n : ℕ} {s : Finset X}
+theorem IsNClique_map' {X Y : Type} {G : SimpleGraph X} {G' : SimpleGraph Y} {n : ℕ} {s : Finset X}
     {f : X ↪ Y} (h : G.IsNClique n s) (hf : ∀ x ∈ s, ∀ y ∈ s, G.Adj x y → G'.Adj (f x) (f y)) :
     G'.IsNClique n (s.map f) := by
   refine (SimpleGraph.isNClique_iff _).2 ⟨?_, ?_⟩
@@ -1117,11 +1118,11 @@ theorem wcGraph_clique_iff (k : ℕ) (cnf : List (List Leaf)) (n m W R K : ℕ) 
   constructor
   · rintro ⟨s, hs⟩
     refine ⟨s.map (FinEnum.equiv (α := Vert k n m W R cnf)).symm.toEmbedding, ?_⟩
-    refine IsNClique.map' hs fun x _ y _ hxy => ?_
+    refine IsNClique_map' hs fun x _ y _ hxy => ?_
     exact (GraphCode.adj_ofGraph (wcG k cnf n m W R) _ _).1 hxy
   · rintro ⟨t, ht⟩
     refine ⟨t.map (FinEnum.equiv (α := Vert k n m W R cnf)).toEmbedding, ?_⟩
-    refine IsNClique.map' ht fun x _ y _ hxy => ?_
+    refine IsNClique_map' ht fun x _ y _ hxy => ?_
     have h := (GraphCode.adj_ofGraph (wcG k cnf n m W R)
       (FinEnum.equiv (α := Vert k n m W R cnf) x) (FinEnum.equiv (α := Vert k n m W R cnf) y)).2
       (by simpa using hxy)
@@ -1134,29 +1135,6 @@ theorem Lit.eval_eq_false_iff {x : ℕ → Bool} {l : Lit} :
     l.eval x = false ↔ (l.pos = true ∧ x l.v = false) ∨ (l.pos = false ∧ x l.v = true) := by
   unfold Lit.eval
   cases x l.v <;> cases l.pos <;> simp
-
-/-- The largest of a list is at most `w` iff all its elements are. -/
-theorem List.foldr_max_le_iff {α : Type} (f : α → ℕ) (l : List α) (w : ℕ) :
-    l.foldr (fun a b => max (f a) b) 0 ≤ w ↔ ∀ a ∈ l, f a ≤ w := by
-  induction l with
-  | nil => simp
-  | cons a l ih =>
-    constructor
-    · intro h
-      rw [List.foldr_cons, max_le_iff] at h
-      intro b hb
-      rcases List.mem_cons.1 hb with rfl | hb
-      · exact h.1
-      · exact ih.1 h.2 b hb
-    · intro h
-      rw [List.foldr_cons, max_le_iff]
-      exact ⟨h a List.mem_cons_self, ih.2 fun b hb => h b (List.mem_cons_of_mem _ hb)⟩
-
-/-- The rows of a large gate of width at most `w` have at most `w` literals. -/
-theorem Big.length_le_of_width_le {b : Big} {w : ℕ} (h : b.width ≤ w) {ρ : List Lit}
-    (hρ : ρ ∈ b.lits) : ρ.length ≤ w := by
-  rw [Big.width, List.foldr_map] at h
-  exact (List.foldr_max_le_iff _ _ _).1 h ρ hρ
 
 /-- The normal form is true when each clause has a true leaf. -/
 theorem cnfEval_of_forall_getD {x : ℕ → Bool} {cnf : List (List Leaf)}

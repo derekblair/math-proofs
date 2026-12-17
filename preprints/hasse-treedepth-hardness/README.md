@@ -68,7 +68,7 @@ exec 9<&-
   author = {{Math Proofs project}},
   title = {Hasse-Treedepth Hardness for Counting Linear Extensions},
   year = {2026},
-  note = {Preprint, 16 December 2026, math-proofs PR \#191},
+  note = {Preprint, 17 December 2026, math-proofs PR \#191},
   url = {https://github.com/derekblair/math-proofs/pull/191}
 }
 ```

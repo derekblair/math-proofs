@@ -26,7 +26,7 @@
 
 \title{Hasse-treedepth hardness for counting linear extensions}
 \author{Math Proofs project}
-\date{Preprint, 16 December 2026 \quad (math-proofs PR \#191)}
+\date{Preprint, 17 December 2026 \quad (math-proofs PR \#191)}
 \hypersetup{pdftitle={Hasse-treedepth hardness for counting linear extensions},
   pdfauthor={Math Proofs project}}
 
@@ -47,8 +47,11 @@ proved in Lean~4 with Mathlib. So is the reduction of Fellows et al.\ from Multi
 Equitable Coloring on graphs whose treedepth is at most the number of colors plus three. Lean also
 derives the hardness corollary relative to a cost model, which a concrete machine model satisfies,
 with W[1] defined through weighted circuit satisfiability. Building the queries is proved to take
-polynomial time, and the reduction from Clique to Multicolored Clique is proved as well. The only
-unproved input is the cited W[1]-hardness of Clique.
+polynomial time, and the reduction from Clique to Multicolored Clique is proved as well. Toward
+the cited W[1]-hardness of Clique, Lean proves the weft-one normal form of Downey and Fellows and
+the reduction to Clique for the circuits of depth at most two, with its parameter and size bounds.
+The unproved inputs are the running time of that reduction and the cited W[1]-hardness of Clique
+for the circuits of depth at least three.
 \end{abstract}
 
 \section{Introduction}
@@ -115,7 +118,8 @@ The reduction is a Turing reduction with polynomially many queries; it is not pa
 checks Theorem~\ref{thm:main} as stated, the reduction of Fellows et al.\ in the first paragraph of
 the proof of Corollary~\ref{cor:main} with the bound $r+3$, and the derivation of the corollary
 relative to a cost model (Section~\ref{sec:lean}). There Multicolored Clique is reached from Clique,
-and the W[1]-hardness of Clique~\cite{DF13} is the one hypothesis.
+and the circuits of depth at most two are reduced to Clique up to the running time of the map;
+the W[1]-hardness of Clique~\cite{DF13} remains the hypothesis.
 
 \paragraph{Origin.} The construction is the \emph{compressed} poset of the research note of PR~\#191
 in the math-proofs repository. The note applies the construction of~\cite[Section~3]{EGKO} and
@@ -410,10 +414,42 @@ copy of every vertex in every class. Toward the one hypothesis, \lean{WeftOne.le
 weft-one normal form of Downey and Fellows~\cite{DF95}: every well-formed circuit of weft at most
 one and depth at most $d$ has at its output a conjunction of at most $2^{2^d}$ disjunctions, each of
 at most $2^d$ literals and large gates of width at most $2^d$, computing the output under every
-assignment (\lean{prof\_output}). The construction of a Clique instance from this normal form is the
-part still cited. The theorem \lean{fpt\_of\_w1} states
+assignment (\lean{prof\_output}).
+
+\paragraph{From the normal form to Clique.} The module \lean{WeftBounds.lean} shows that the
+normal form of a circuit of depth at most two is \emph{narrow}: at most $2^4$ clauses of at most
+four leaves, whose large gates have rows of at most two literals and at most $4\,\mathrm{maxIn}(C)$
+rows, where $\mathrm{maxIn}(C)$ is the largest number of inputs of a gate
+(\lean{prof\_le\_two\_output}). Indeed a gate of three or more literal profiles is a product or a
+sum of single literals, and at depth two the rows of a large gate are the clauses or terms of
+budget one, of two literals at most. The module \lean{WeftClique.lean} constructs, for a narrow
+normal form with $m$ clauses on $n$ variables and a weight $k$, a graph with one level for each of
+the $k$ \emph{slots} and, for each clause, a selection level, a certificate level for each pair of
+slots and each of the $k+1$ gaps between consecutive slots. A slot $(s,u)$ says that the $s$-th
+smallest true variable is $u$; slots of a clique are in increasing order. A selection
+$(i,j,r,p_1,p_2)$ says that clause $i$ is made true by its leaf $j$, by its row $r$, and points to
+the slots holding the positive variables that this needs. A certificate for the values of two slots
+exists only if no set of variables falsifying the leaf lies within them, which rules out the
+selected row of a sum of products and the negative rows of a product of sums. A gap between the
+variables $lo$ and $hi$ exists only if no row of positive literals lies in it, two gaps are adjacent
+only if no such row spans both, and a gap is adjacent to a slot holding $v$ only if no row
+$x_a\lor\lnot x_v$ has $a$ in the gap. Theorem \lean{wcGraph\_iff} proves that the graph has a
+clique of $k+m(1+k^2+k+1)$ vertices exactly when some assignment with exactly $k$ true variables
+satisfies the clauses. The module \lean{WeftReduction.lean} composes this with the normal form at
+budget $d\le2$: \lean{wcsMap} returns the graph, or a graph without vertices when the circuit is
+not well formed or the profile of its output has no flag, which by \lean{prof\_ok} and
+\lean{prof\_total} decides depth at most $d$ and weft at most one. Theorem \lean{wcsMap\_correct}
+proves the reduction correct for every $d\le2$, and \lean{wcsMap\_param\_le} and
+\lean{wcsMap\_size\_le} bound the parameter of the image by $k+16(k^2+k+2)$ and its size by
+$1000(k+1)^2$ times the cube of the size of the code. The running time of \lean{wcsMap} in the
+cost model is not proved: it would show that the recursion of \lean{prof} at a fixed budget, the
+list of the vertices by ranges, products and filters, and the adjacency matrix are polynomial-time
+(\lean{FPTComputable}). Given it, \lean{wcsReductionOf} is the FPT reduction for $d\le2$, and
+\lean{w1Hard\_clique\_of\_three} derives that Clique is W[1]-hard as soon as every circuit
+problem of depth at least three reduces to it. The theorem \lean{fpt\_of\_w1} states
 Corollary~\ref{cor:main} relative to an arbitrary cost model under one hypothesis: Clique is
-W[1]-hard~\cite{DF13}. Suppose an algorithm counts the linear extensions of a
+W[1]-hard~\cite{DF13}; \lean{fpt\_of\_w1\_three} takes instead that hypothesis for the circuits
+of depth at least three together with the running time of the maps. Suppose an algorithm counts the linear extensions of a
 poset with $N$ elements in time $f(t)(N+1)^c$, where $t$ is the treedepth of the cover graph plus
 the height. Then every problem of W[1] is fixed-parameter tractable, which is the nontrivial half
 of FPT${}={}$W[1]. \lean{fpt\_of\_w1\_td} uses the treedepth alone, and \lean{fpt\_of\_w1\_tree}
@@ -421,14 +457,14 @@ states the corollary for the tree machine.
 
 The audit file \lean{HasseTreedepthAudit.lean} restates Theorem~\ref{thm:main}, the reduction of
 Fellows et al.\ and the corollary with their definitions written out. It checks every declaration
-of the 37 modules, 3{,}724 in all, and finds only the axioms \lean{propext},
+of the 40 modules, 4{,}191 in all, and finds only the axioms \lean{propext},
 \lean{Classical.choice} and \lean{Quot.sound}. There is no \lean{sorry} and no
 \lean{native\_decide}. The verification record \lean{VERIFY-191.md} reports a fresh build and a
 kernel replay of the whole import closure.
 
-Lean does not check the construction of a Clique instance from the weft-one normal form (the
-W[1]-hardness of Clique~\cite{DF13,DF95}) or the polynomial equivalence of the tree machine with
-Turing machines.
+Lean does not check the running time of the reduction from the circuits of depth at most two to
+Clique, the reduction for the circuits of depth at least three (the W[1]-hardness of
+Clique~\cite{DF13,DF95}), or the polynomial equivalence of the tree machine with Turing machines.
 The note also derives a corollary for order dimension through~\cite{JMMTWW}; it is not part of the
 theorem.
 
