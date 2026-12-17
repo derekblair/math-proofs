@@ -1080,4 +1080,204 @@ theorem interpWidth_runs (p : PointStage K r ρ Wd Out interpWidth)
 
 end Width
 
+/-! ### The cost of the grid stage within the uniform bound -/
+
+section GridBound
+
+/-- The number of types is at least one. -/
+theorem types_pos (h : ℕ) : 1 ≤ types h := by
+  unfold types
+  have : 0 < (h+1)*(h+1) := Nat.mul_pos (by omega) (by omega)
+  omega
+
+/-- A product of three factors of at least one is at least one. -/
+theorem one_le_mul3 {a b c : ℕ} (ha : 1 ≤ a) (hb : 1 ≤ b) (hc : 1 ≤ c) : 1 ≤ a*b*c :=
+  le_of_eq (by ring) |>.trans (Nat.mul_le_mul (Nat.mul_le_mul ha hb) hc)
+
+/-- A product is below the power of two of the sum of its factors. -/
+theorem mul_le_two_pow' (a b : ℕ) : a*b ≤ 2^(a+b) :=
+  (Nat.mul_le_mul (Nat.lt_two_pow_self.le) (Nat.lt_two_pow_self.le)).trans_eq (two_pow_mul a b)
+
+/-- A power of two dominates its successor's half: `2^e + 1 ≤ 2^(e+1)`. -/
+theorem two_pow_succ_le (e : ℕ) : 2^e + 1 ≤ 2^(e+1) := by
+  have h : 1 ≤ 2^e := Nat.one_le_two_pow
+  calc 2^e + 1 ≤ 2^e + 2^e := by omega
+    _ = 2^(e+1) := by rw [pow_succ]; ring
+
+/-- Powers of two grow with their exponents. -/
+theorem two_pow_mono {e f : ℕ} (h : e ≤ f) : 2^e ≤ 2^f :=
+  Nat.pow_le_pow_right (by omega) h
+
+/-- Two numbers below a power of two are below the next power. -/
+theorem two_le_two_pow {a b e : ℕ} (h1 : a ≤ 2^e) (h2 : b ≤ 2^e) : a+b ≤ 2^(e+1) := by
+  rw [pow_succ]
+  omega
+
+/-- Four numbers below a power of two are below the second next power. -/
+theorem four_le_two_pow {a b c d e : ℕ} (h1 : a ≤ 2^e) (h2 : b ≤ 2^e) (h3 : c ≤ 2^e)
+    (h4 : d ≤ 2^e) : a+b+c+d ≤ 2^(e+2) := by
+  refine (Nat.add_le_add (Nat.add_le_add (Nat.add_le_add h1 h2) h3) h4).trans ?_
+  rw [show 2^(e+2) = 2^e + 2^e + 2^e + 2^e by rw [pow_succ,pow_succ]; ring]
+
+/-- Three numbers below a power of two are below the second next power. -/
+theorem three_le_two_pow {a b c e : ℕ} (h1 : a ≤ 2^e) (h2 : b ≤ 2^e) (h3 : c ≤ 2^e) :
+    a+b+c ≤ 2^(e+2) :=
+  (Nat.le_add_right (a+b+c) (2^e)).trans (four_le_two_pow h1 h2 h3 le_rfl)
+
+/-- A product of four powers of two and a fifth factor. -/
+theorem pow2_5 (a b c d : ℕ) (X : ℕ) : 2^a*2^b*2^c*2^d*X = 2^(a+b+c+d)*X := by
+  rw [two_pow_mul,two_pow_mul,two_pow_mul]
+
+/-- A product of three powers of two, a fourth one and a fifth factor. -/
+theorem pow2_5' (a b c d : ℕ) (X : ℕ) : 2^a*2^b*2^c*(2^d*X) = 2^(a+b+c+d)*X := by
+  rw [two_pow_mul,two_pow_mul,← mul_assoc,two_pow_mul]
+
+/-- The number of grid points in closed form. -/
+theorem points_eq (h n : ℕ) :
+    points h n = n + (types h)*((2*h+2+1)*(2*h+2)*2^((2*h+2)+(types h))) + 1 := by
+  unfold points gridSize CoMoMParameterDegree.degreeBound
+  rw [pow_add]
+  ring
+
+/-- The factor of the number of grid points in the width. -/
+def widthFactor (h : ℕ) : ℕ :=
+  (types h)*(2*h+2)*(types h) + (types h)*(types h) + 2*(types h) + 2
+
+/-- The factor of the number of labels in the number of grid points. -/
+def pointsFactor (h : ℕ) : ℕ :=
+  2 + (types h)*(2*h+2+1)*(2*h+2)*2^((2*h+2)+(types h))
+
+/-- The exponent of the binary length of the width factor. -/
+def widthExp (h : ℕ) : ℕ := 2*(types h) + (2*h+2) + 2
+
+/-- The exponent of the binary length of the points factor. -/
+def pointsExp (h : ℕ) : ℕ := (types h) + (2*h+2+1) + (2*h+2) + ((2*h+2)+(types h)) + 1
+
+theorem width_le (h n : ℕ) : Layout.width h n + 2 ≤ widthFactor h * (points h n + 1) := by
+  have e1 : Layout.width h n + 2 = ((types h)*(2*h+2)*(types h) + (types h)*(points h n)) +
+      ((types h)*(types h) + 2) := by
+    unfold Layout.width
+    ring
+  calc Layout.width h n + 2 = ((types h)*(2*h+2)*(types h) + (types h)*(points h n)) +
+        ((types h)*(types h) + 2) := e1
+    _ ≤ ((types h)*(2*h+2)*(types h) + (widthFactor h)*(points h n)) +
+        ((types h)*(types h) + 2*(types h) + 2) :=
+      Nat.add_le_add
+        (Nat.add_le_add le_rfl (Nat.mul_le_mul_right (points h n)
+          (show types h ≤ widthFactor h by unfold widthFactor; omega)))
+        (by omega)
+    _ = widthFactor h * (points h n + 1) := by unfold widthFactor; ring
+
+theorem points_le (h n : ℕ) : points h n + 1 ≤ (n+1) * pointsFactor h := by
+  have hC : 1 ≤ (types h)*((2*h+2+1)*(2*h+2)*2^((2*h+2)+(types h))) :=
+    one_le_mul2 (types_pos h)
+      (one_le_mul3 (a := 2*h+2+1) (b := 2*h+2) (c := 2^((2*h+2)+(types h)))
+        (by omega) (by omega) Nat.one_le_two_pow)
+  rw [points_eq h n]
+  calc n + (types h)*((2*h+2+1)*(2*h+2)*2^((2*h+2)+(types h))) + 1 + 1
+      = n + ((types h)*((2*h+2+1)*(2*h+2)*2^((2*h+2)+(types h))) + 2) := by ring
+    _ ≤ (n + (n + n*((types h)*((2*h+2+1)*(2*h+2)*2^((2*h+2)+(types h)))))) +
+        ((types h)*((2*h+2+1)*(2*h+2)*2^((2*h+2)+(types h))) + 2) :=
+      Nat.add_le_add_right (Nat.le_add_right n (n + n*((types h)*((2*h+2+1)*(2*h+2)*2^((2*h+2)+(types h)))))) _
+    _ = (n+1) * (2 + (types h)*((2*h+2+1)*(2*h+2)*2^((2*h+2)+(types h)))) := by ring
+    _ = (n+1) * pointsFactor h := by rw [pointsFactor]; ring
+
+theorem widthFactor_le (h : ℕ) : widthFactor h ≤ 2^(widthExp h) := by
+  have hρ : 1 ≤ types h := types_pos h
+  have h1 : (types h)*(2*h+2)*(types h) ≤ 2^(2*(types h) + (2*h+2)) := by
+    calc (types h)*(2*h+2)*(types h) = ((types h)*(2*h+2))*(types h) := by ring
+      _ ≤ 2^((types h)+(2*h+2))*2^(types h) :=
+        Nat.mul_le_mul (mul_le_two_pow' (types h) (2*h+2)) (Nat.lt_two_pow_self.le)
+      _ = 2^(((types h)+(2*h+2))+(types h)) := two_pow_mul _ _
+      _ ≤ 2^(2*(types h) + (2*h+2)) :=
+        two_pow_mono (by unfold types at *; omega)
+  have h2 : (types h)*(types h) ≤ 2^(2*(types h) + (2*h+2)) :=
+    (mul_le_two_pow' (types h) (types h)).trans
+      (two_pow_mono (show (types h)+(types h) ≤ 2*(types h) + (2*h+2) by omega))
+  have h3 : 2*(types h) ≤ 2^(2*(types h) + (2*h+2)) := by
+    refine le_trans ?_ (two_pow_mono (show (types h)+1 ≤ 2*(types h) + (2*h+2) by omega))
+    calc 2*(types h) = (types h) + (types h) := by ring
+      _ ≤ 2^(types h) + 2^(types h) := Nat.add_le_add (Nat.lt_two_pow_self.le) (Nat.lt_two_pow_self.le)
+      _ = 2^((types h)+1) := by rw [pow_succ]; ring
+  have h4 : (2:ℕ) ≤ 2^(2*(types h) + (2*h+2)) :=
+    (two_pow_mono (show 1 ≤ 2*(types h) + (2*h+2) by omega)).trans_eq (by simp)
+  unfold widthFactor widthExp
+  exact four_le_two_pow h1 h2 h3 h4
+
+theorem pointsFactor_le (h : ℕ) : pointsFactor h ≤ 2^(pointsExp h) := by
+  have hρ : 1 ≤ types h := types_pos h
+  have hX : (types h)*(2*h+2+1)*(2*h+2)*2^((2*h+2)+(types h)) ≤
+      2^((types h) + (2*h+2+1) + (2*h+2) + ((2*h+2)+(types h))) := by
+    calc (types h)*(2*h+2+1)*(2*h+2)*2^((2*h+2)+(types h))
+        = (((types h)*(2*h+2+1))*(2*h+2))*2^((2*h+2)+(types h)) := by ring
+      _ ≤ (2^((types h)+(2*h+2+1))*2^(2*h+2))*2^((2*h+2)+(types h)) :=
+        Nat.mul_le_mul
+          (Nat.mul_le_mul (mul_le_two_pow' (types h) (2*h+2+1)) (Nat.lt_two_pow_self.le)) le_rfl
+      _ = 2^((((types h)+(2*h+2+1))+(2*h+2))+((2*h+2)+(types h))) := by
+        rw [two_pow_mul,two_pow_mul]
+      _ = _ := by ring
+  have h2 : (2:ℕ) ≤ 2^((types h) + (2*h+2+1) + (2*h+2) + ((2*h+2)+(types h))) :=
+    (two_pow_mono (show 1 ≤ (types h) + (2*h+2+1) + (2*h+2) + ((2*h+2)+(types h)) by omega)).trans_eq
+      (by simp)
+  exact two_le_two_pow h2 hX
+
+/-- The width and two more, below a power of two times the number of grid points. -/
+theorem width_two_pow (h n : ℕ) : Layout.width h n + 2 ≤ 2^(widthExp h) * (points h n + 1) :=
+  (width_le h n).trans (Nat.mul_le_mul_right _ (widthFactor_le h))
+
+/-- The number of grid points and one, below a power of two times the number of labels
+and one. -/
+theorem points_two_pow (h n : ℕ) : points h n + 1 ≤ 2^(pointsExp h) * (n+1) := by
+  refine (points_le h n).trans (Nat.mul_le_mul_left _ (pointsFactor_le h)) |>.trans_eq ?_
+  ring
+
+/-- The square of the width and two, below a power of two times the square of the number
+of grid points and one. -/
+theorem width_sq_two_pow (h n : ℕ) :
+    (Layout.width h n + 2)^2 ≤ 2^(2*widthExp h) * (points h n + 1)^2 := by
+  have h1 : (Layout.width h n + 2)^2 ≤ (2^(widthExp h) * (points h n + 1))^2 :=
+    Nat.pow_le_pow_left (width_two_pow h n) 2
+  calc (Layout.width h n + 2)^2 ≤ (2^(widthExp h) * (points h n + 1))^2 := h1
+    _ = (2^(widthExp h)*2^(widthExp h)) * ((points h n + 1)*(points h n + 1)) := by ring
+    _ = 2^(widthExp h + widthExp h) * (points h n + 1)^2 := by rw [two_pow_mul]; ring
+    _ = 2^(2*widthExp h) * (points h n + 1)^2 := by rw [show widthExp h + widthExp h = 2*widthExp h by ring]
+
+/-- The square of the number of grid points and one, below a power of two times the
+square of the number of labels and one. -/
+theorem points_sq_two_pow (h n : ℕ) :
+    (points h n + 1)^2 ≤ 2^(2*pointsExp h) * (n+1)^2 := by
+  have h1 : (points h n + 1)^2 ≤ (2^(pointsExp h) * (n+1))^2 :=
+    Nat.pow_le_pow_left (points_two_pow h n) 2
+  calc (points h n + 1)^2 ≤ (2^(pointsExp h) * (n+1))^2 := h1
+    _ = (2^(pointsExp h)*2^(pointsExp h)) * ((n+1)*(n+1)) := by ring
+    _ = 2^(pointsExp h + pointsExp h) * (n+1)^2 := by rw [two_pow_mul]; ring
+    _ = 2^(2*pointsExp h) * (n+1)^2 := by rw [show pointsExp h + pointsExp h = 2*pointsExp h by ring]
+
+/-- The cube of the number of grid points and one, below a power of two times the cube
+of the number of labels and one. -/
+theorem points_cube_two_pow (h n : ℕ) :
+    (points h n + 1)^3 ≤ 2^(3*pointsExp h) * (n+1)^3 := by
+  have h1 : (points h n + 1)^3 ≤ (2^(pointsExp h) * (n+1))^3 :=
+    Nat.pow_le_pow_left (points_two_pow h n) 3
+  calc (points h n + 1)^3 ≤ (2^(pointsExp h) * (n+1))^3 := h1
+    _ = (2^(pointsExp h)*2^(pointsExp h)*2^(pointsExp h)) * ((n+1)*(n+1)*(n+1)) := by ring
+    _ = 2^(pointsExp h + pointsExp h + pointsExp h) * (n+1)^3 := by rw [two_pow_mul,two_pow_mul]; ring
+    _ = 2^(3*pointsExp h) * (n+1)^3 := by
+        rw [show pointsExp h + pointsExp h + pointsExp h = 3*pointsExp h by ring]
+
+/-- The exponential factor of the columns, below a power of two. -/
+theorem expl_le (c : ℕ) : expl c ≤ 2^((c+2)*(c+2)+1+7*(c+3)) := by
+  have h1 : (c+1)^(c+1)+1 ≤ 2^((c+1)*(c+1)+1) :=
+    (Nat.add_le_add_right (le_two_pow (c+1) (c+1)) 1).trans (two_pow_succ_le ((c+1)*(c+1)))
+  have h1' : (c+1)^(c+1)+1 ≤ 2^((c+2)*(c+2)+1) :=
+    h1.trans (two_pow_mono (show (c+1)*(c+1)+1 ≤ (c+2)*(c+2)+1 by poly_le))
+
+  have h2 : (c+2)^7 ≤ 2^(7*(c+3)) :=
+    (le_two_pow (c+2) 7).trans (two_pow_mono (by omega))
+  unfold expl
+  calc ((c+1)^(c+1)+1)*(c+2)^7 ≤ 2^((c+2)*(c+2)+1) * 2^(7*(c+3)) := Nat.mul_le_mul h1' h2
+    _ = 2^((c+2)*(c+2)+1+7*(c+3)) := two_pow_mul _ _
+
+end GridBound
+
 end HasseCounting.Stack.Points
