@@ -697,10 +697,11 @@ theorem gapGapD_symm (cnf : List (List Leaf)) (i g j lo hi i' g' j' lo' hi' : �
 /-! ### Valid vertices -/
 
 /-- A selection vertex `(i, j, r, p₁, p₂)` is valid: its leaf exists, its row can be selected,
-and each required variable has a pointer. -/
+and each required variable has a pointer: the first pointer is nonzero if there is a first
+required variable, the second if there is a second. -/
 @[reducible] def selValidP (cnf : List (List Leaf)) (i j r p1 p2 : ℕ) : Prop :=
   j < (clauseOf cnf i).length ∧ (leafOf cnf i j).selRowOK r = true ∧
-    (1 < ((leafOf cnf i j).reqs r).length → p1 ≠ 0) ∧ (2 < ((leafOf cnf i j).reqs r).length → p2 ≠ 0)
+    (0 < ((leafOf cnf i j).reqs r).length → p1 ≠ 0) ∧ (1 < ((leafOf cnf i j).reqs r).length → p2 ≠ 0)
 
 /-- Whether a selection vertex is valid. -/
 def selValidD (cnf : List (List Leaf)) (i j r p1 p2 : ℕ) : Bool := decide (selValidP cnf i j r p1 p2)
@@ -1985,6 +1986,651 @@ theorem clique_of_cnfEval {k n W R : ℕ} (hR : 1 ≤ R) {cnf : List (List Leaf)
     obtain ⟨l', -, rfl⟩ := Finset.mem_image.1 hb
     exact hadj l l' (fun e => hab (by rw [e]))
   · rw [Finset.card_image_of_injective _ hinjf, Finset.card_univ, card_Lev]
+
+/-! ### A clique gives a satisfying assignment -/
+
+/-- A vertex on a slot level is a slot with that index. -/
+theorem eq_slot_of_lv {k n m W R : ℕ} {cnf : List (List Leaf)} {s : Fin k}
+    {x : Vert k n m W R cnf} (h : lv x = Sum.inl s) : ∃ u : Fin n, x = Sum.inl ⟨s, u⟩ := by
+  rcases x with q | q | q | q
+  · rw [lv_slot] at h
+    have hs : q.s = s := Sum.inl.inj h
+    subst hs
+    exact ⟨q.u, by cases q; rfl⟩
+  · simp [lv_sel] at h
+  · simp [lv_neg] at h
+  · simp [lv_gap] at h
+
+/-- A vertex on a selection level is a valid selection of that clause. -/
+theorem eq_sel_of_lv {k n m W R : ℕ} {cnf : List (List Leaf)} {i : Fin m}
+    {x : Vert k n m W R cnf} (h : lv x = Sum.inr (i, Sum.inl ())) :
+    ∃ (q : SelR m W R k) (hq : selValidD cnf q.i q.j q.r q.p1 q.p2 = true),
+      x = Sum.inr (Sum.inl ⟨q, hq⟩) ∧ q.i = i := by
+  rcases x with q | q | q | q
+  · simp [lv_slot] at h
+  · rw [lv_sel] at h
+    exact ⟨q.1, q.2, rfl, (Prod.mk.inj (Sum.inr.inj h)).1⟩
+  · simp [lv_neg] at h
+  · simp [lv_gap] at h
+
+/-- A vertex on a certificate level is a valid certificate of that clause and pair of slots. -/
+theorem eq_neg_of_lv {k n m W R : ℕ} {cnf : List (List Leaf)} {i : Fin m} {a b : Fin k}
+    {x : Vert k n m W R cnf} (h : lv x = Sum.inr (i, Sum.inr (Sum.inl (a, b)))) :
+    ∃ (q : NegR m k W R n) (hq : negValidD cnf q.i q.s q.s' q.j q.r q.u q.u' = true),
+      x = Sum.inr (Sum.inr (Sum.inl ⟨q, hq⟩)) ∧ q.i = i ∧ q.s = a ∧ q.s' = b := by
+  rcases x with q | q | q | q
+  · simp [lv_slot] at h
+  · simp [lv_sel] at h
+  · rw [lv_neg] at h
+    obtain ⟨h1, h2⟩ := Prod.mk.inj (Sum.inr.inj h)
+    obtain ⟨h3, h4⟩ := Prod.mk.inj (Sum.inl.inj (Sum.inr.inj h2))
+    exact ⟨q.1, q.2, rfl, h1, h3, h4⟩
+  · simp [lv_gap] at h
+
+/-- A vertex on a gap level is a valid gap of that clause and index. -/
+theorem eq_gap_of_lv {k n m W R : ℕ} {cnf : List (List Leaf)} {i : Fin m} {g : Fin (k + 1)}
+    {x : Vert k n m W R cnf} (h : lv x = Sum.inr (i, Sum.inr (Sum.inr g))) :
+    ∃ (q : GapR m k W n) (hq : gapValidD k cnf q.i q.g q.j q.lo q.hi = true),
+      x = Sum.inr (Sum.inr (Sum.inr ⟨q, hq⟩)) ∧ q.i = i ∧ q.g = g := by
+  rcases x with q | q | q | q
+  · simp [lv_slot] at h
+  · simp [lv_sel] at h
+  · simp [lv_neg] at h
+  · rw [lv_gap] at h
+    obtain ⟨h1, h2⟩ := Prod.mk.inj (Sum.inr.inj h)
+    exact ⟨q.1, q.2, rfl, h1, Sum.inr.inj (Sum.inr.inj h2)⟩
+
+/-- The variables of a row of a product of sums with no positive literal falsify it. -/
+theorem Leaf.mem_negSets_pi {z : Leaf} (hp : z.isPi = true) {r : ℕ} {ρ : List Lit}
+    (hρ : ρ ∈ z.g.lits) (hall : ∀ l ∈ ρ, l.pos = false) : ρ.map Lit.v ∈ z.negSets r := by
+  have hall' : ρ.all (fun l => !l.pos) = true :=
+    List.all_eq_true.2 fun l hl => by simpa using hall l hl
+  unfold Leaf.negSets
+  rw [((Leaf.isPi_eq_true z).1 hp).1]
+  simp only [Leaf.isSigma_eq_false_of_isPi hp, Bool.cond_false, Leaf.piRows_of_isPi hp]
+  exact List.mem_map.2 ⟨ρ, List.mem_filter.2 ⟨hρ, hall'⟩, rfl⟩
+
+/-- A negative literal of the selected row of a sum of products falsifies it. -/
+theorem Leaf.mem_negSets_sigma {z : Leaf} (hs : z.isSigma = true) {r : ℕ} {l : Lit}
+    (hl : l ∈ z.rowOf r) (hp : l.pos = false) : [l.v] ∈ z.negSets r := by
+  unfold Leaf.negSets
+  rw [((Leaf.isSigma_eq_true z).1 hs).1]
+  simp only [hs, Bool.cond_true]
+  exact List.mem_map.2 ⟨l, List.mem_filter.2 ⟨hl, by simpa using hp⟩, rfl⟩
+
+/-- A negative literal leaf is falsified by its variable. -/
+theorem Leaf.mem_negSets_lit_neg {z : Leaf} (hb : z.isBig = false) (hp : z.l.pos = false) {r : ℕ} :
+    [z.l.v] ∈ z.negSets r := by
+  unfold Leaf.negSets
+  rw [hb]
+  simp only [Bool.cond_false, hp, Bool.cond_false, List.mem_cons, List.not_mem_nil, or_false]
+
+/-- A list of at most two elements containing two distinct elements consists of them. -/
+theorem row_two {α : Type} {l0 l1 : α} {ρ : List α} (h0 : l0 ∈ ρ) (h1 : l1 ∈ ρ) (hne : l0 ≠ l1)
+    (h2 : ρ.length ≤ 2) : ∀ l ∈ ρ, l = l0 ∨ l = l1 := by
+  cases ρ with
+  | nil => cases h0
+  | cons a rest =>
+    cases rest with
+    | nil =>
+      exfalso
+      have e0 : l0 = a := List.mem_singleton.1 h0
+      have e1 : l1 = a := List.mem_singleton.1 h1
+      exact hne (e0.trans e1.symm)
+    | cons b rest2 =>
+      cases rest2 with
+      | nil =>
+        have h0' : l0 = a ∨ l0 = b := by
+          rcases List.mem_cons.1 h0 with e | e
+          · exact Or.inl e
+          · exact Or.inr (List.mem_singleton.1 e)
+        have h1' : l1 = a ∨ l1 = b := by
+          rcases List.mem_cons.1 h1 with e | e
+          · exact Or.inl e
+          · exact Or.inr (List.mem_singleton.1 e)
+        have hne' : ¬ (l0 = a ∧ l1 = a) := fun h => hne (h.1.trans h.2.symm)
+        have hne'' : ¬ (l0 = b ∧ l1 = b) := fun h => hne (h.1.trans h.2.symm)
+        intro l hl
+        rcases List.mem_cons.1 hl with e | e
+        · rcases h0' with e0 | e0
+          · exact Or.inl (e.trans e0.symm)
+          · rcases h1' with e1 | e1
+            · exact Or.inr (e.trans e1.symm)
+            · exact absurd ⟨e0, e1⟩ hne''
+        · have el : l = b := List.mem_singleton.1 e
+          rcases h1' with e1 | e1
+          · rcases h0' with e0 | e0
+            · exact absurd ⟨e0, e1⟩ hne'
+            · exact Or.inl (el.trans e0.symm)
+          · exact Or.inr (el.trans e1.symm)
+      | cons c rest3 =>
+        exfalso
+        simp at h2
+
+/-- **A leaf with certificates is true.** The slots `u` hold the true variables; a required
+variable is held by a slot; no falsifying set of variables is within two slots; no row of
+positive literals lies in, or spans, the gaps `(lo g, hi g)`; no row has its negative literals on
+a slot and its positive literals in a gap; every false variable is in a gap. -/
+theorem goodSel_of_cert {k n : ℕ} {z : Leaf} {r : ℕ} {X : ℕ → Bool} (u : Fin k → Fin n)
+    (huS : ∀ s, X (u s).val = true)
+    (hfind : ∀ a : Fin n, X a.val = true → ∃ s, u s = a)
+    (hsel : z.selRowOK r = true)
+    (hreq : ∀ a ∈ z.reqs r, ∃ s : Fin k, (u s).val = a)
+    (hneg : ∀ N ∈ z.negSets r, ∀ s s' : Fin k, ¬ ∀ a ∈ N, a = (u s).val ∨ a = (u s').val)
+    (lo hi : Fin (k + 1) → Fin (n + 1))
+    (hhin : ∀ g ρ, ρ ∈ z.piRows → ¬ HIn ρ ↑(lo g) ↑(hi g))
+    (hbetween : ∀ g g' : Fin (k + 1), g ≠ g' → ∀ ρ ∈ z.piRows,
+      ¬ HBetween ρ ↑(lo g) ↑(hi g) ↑(lo g') ↑(hi g'))
+    (hcrow : ∀ (s : Fin k) (g : Fin (k + 1)) ρ, ρ ∈ z.piRows → ¬ CRow ρ ↑(lo g) ↑(hi g) ↑(u s))
+    (hcover : ∀ a : Fin n, X a.val = false → ∃ g, InGap ↑(lo g) ↑(hi g) a.val)
+    (hbelow : (z.isBig = false → z.l.v < n) ∧ ∀ ρ ∈ z.g.lits, ∀ l ∈ ρ, l.v < n)
+    (hnarrow : z.g.width ≤ 2) :
+    z.GoodSel X r ∧ ∀ ρ ∈ z.piRows, ρ.any (Lit.eval X) = true := by
+  have hXfalse : ∀ a : ℕ, a < n → (∀ s, (u s).val ≠ a) → X a = false := by
+    intro a ha hall
+    cases hXa : X a with
+    | false => rfl
+    | true =>
+      exfalso
+      obtain ⟨s, hs⟩ := hfind ⟨a, ha⟩ hXa
+      exact hall s (congrArg Fin.val hs)
+  have hXtrue : ∀ a : ℕ, a < n → X a = true → ∃ s : Fin k, (u s).val = a := by
+    intro a ha hXa
+    obtain ⟨s, hs⟩ := hfind ⟨a, ha⟩ hXa
+    exact ⟨s, congrArg Fin.val hs⟩
+  obtain ⟨h1, h2, h3⟩ := (Leaf.selRowOK_eq_true z r).1 hsel
+  -- the product of sums
+  have hpiall : ∀ ρ ∈ z.piRows, ρ.any (Lit.eval X) = true := by
+    intro ρ hρ
+    by_contra hfalse
+    have hall := list_any_eq_false.1 (Bool.eq_false_iff.2 hfalse)
+    have hp : z.isPi = true := by
+      by_contra hp'
+      rw [Leaf.piRows_of_not_isPi (Bool.eq_false_iff.2 hp')] at hρ
+      exact absurd hρ (by simp)
+    have hρ' : ρ ∈ z.g.lits := Leaf.piRows_of_isPi hp ▸ hρ
+    have hne : ρ ≠ [] := h3 hp |>.2 ρ hρ'
+    have hlen : ρ.length ≤ 2 := Big.length_le_of_width_le hnarrow hρ'
+    have hallneg : ∀ l ∈ ρ, l.pos = false → X l.v = true := by
+      intro l hl hp'
+      rcases Lit.eval_eq_false_iff.1 (hall l hl) with h | h
+      · exact Bool.noConfusion (h.1.symm.trans hp')
+      · exact h.2
+    have hallpos : ∀ l ∈ ρ, l.pos = true → X l.v = false := by
+      intro l hl hp'
+      rcases Lit.eval_eq_false_iff.1 (hall l hl) with h | h
+      · exact h.2
+      · exact Bool.noConfusion (h.1.symm.trans hp')
+    by_cases hex : ∃ l ∈ ρ, l.pos = false
+    · obtain ⟨l0, hl0, hp0⟩ := hex
+      have h0 : X l0.v = true := hallneg l0 hl0 hp0
+      have hlt0 : l0.v < n := hbelow.2 ρ hρ' l0 hl0
+      obtain ⟨t0, ht0⟩ := hXtrue l0.v hlt0 h0
+      by_cases hex2 : ∃ l ∈ ρ, l.pos = true
+      · obtain ⟨l1, hl1, hp1⟩ := hex2
+        have h1' : X l1.v = false := hallpos l1 hl1 hp1
+        have hlt1 : l1.v < n := hbelow.2 ρ hρ' l1 hl1
+        obtain ⟨g, hg⟩ := hcover ⟨l1.v, hlt1⟩ h1'
+        have h01 : l0 ≠ l1 := fun e => Bool.noConfusion (hp0.symm.trans ((congrArg Lit.pos e).trans hp1))
+
+        have hmem := row_two hl0 hl1 h01 hlen
+        have hc : CRow ρ ↑(lo g) ↑(hi g) ↑(u t0) :=
+          ⟨fun l hl hpl => by
+              rcases hmem l hl with rfl | rfl
+              · exact Bool.noConfusion (hpl.symm.trans hp0)
+              · exact hg,
+            fun l hl hnl => by
+              rcases hmem l hl with rfl | rfl
+              · exact ht0.symm
+              · exact Bool.noConfusion (hnl.symm.trans hp1),
+            ⟨l1, hl1, hp1⟩, ⟨l0, hl0, hp0, ht0.symm⟩⟩
+        exact hcrow t0 g ρ hρ hc
+      · push Not at hex2
+        have hallneg' : ∀ l ∈ ρ, l.pos = false := fun l hl => Bool.eq_false_iff.2 (hex2 l hl)
+        obtain ⟨t1, t2, h12⟩ := two_of_row (R := fun a s => (u s).val = a) hne hlen
+          (fun l hl => hXtrue l.v (hbelow.2 ρ hρ' l hl) (hallneg l hl (hallneg' l hl)))
+        have hmem' : ρ.map Lit.v ∈ z.negSets r := Leaf.mem_negSets_pi hp hρ' hallneg'
+        refine hneg _ hmem' t1 t2 (fun a ha => ?_)
+        obtain ⟨l, hl, hlv⟩ := List.mem_map.1 ha
+        rw [← hlv]
+        exact (h12 l hl).imp Eq.symm Eq.symm
+    · push Not at hex
+      have hallpos' : ∀ l ∈ ρ, l.pos = true := by
+        intro l hl
+        cases hb : l.pos with
+          | true => rfl
+          | false => exact absurd hb (hex l hl)
+      obtain ⟨g1, g2, hg12⟩ := two_of_row (R := fun a g => InGap ↑(lo g) ↑(hi g) a) hne hlen
+        (fun l hl => hcover ⟨l.v, hbelow.2 ρ hρ' l hl⟩ (hallpos l hl (hallpos' l hl)))
+      by_cases heq : g1 = g2
+      · obtain ⟨l, hl⟩ := List.exists_mem_of_ne_nil ρ hne
+        exact hhin g1 ρ hρ ⟨hallpos', ⟨l, hl, hallpos' l hl⟩, fun l hl => ((hg12 l hl).elim id (fun h => heq ▸ h))⟩
+      · by_cases hex1 : ∃ l ∈ ρ, InGap ↑(lo g1) ↑(hi g1) l.v
+        · by_cases hex2 : ∃ l ∈ ρ, InGap ↑(lo g2) ↑(hi g2) l.v
+          · obtain ⟨l1, hl1, hi1⟩ := hex1
+            obtain ⟨l2, hl2, hi2⟩ := hex2
+            exact hbetween g1 g2 heq ρ hρ ⟨hallpos', ⟨l1, hl1, hi1⟩, ⟨l2, hl2, hi2⟩, hg12⟩
+          · push Not at hex2
+            obtain ⟨l, hl⟩ := List.exists_mem_of_ne_nil ρ hne
+            exact hhin g1 ρ hρ ⟨hallpos', ⟨l, hl, hallpos' l hl⟩, fun l hl => (hg12 l hl).resolve_right (hex2 l hl)⟩
+        · push Not at hex1
+          obtain ⟨l, hl⟩ := List.exists_mem_of_ne_nil ρ hne
+          exact hhin g2 ρ hρ ⟨hallpos', ⟨l, hl, hallpos' l hl⟩, fun l hl => (hg12 l hl).resolve_left (hex1 l hl)⟩
+  -- every literal of the selected row of a sum of products is true
+  have hall_of_row : ∀ hs : z.isSigma = true, ∀ l ∈ z.rowOf r, Lit.eval X l = true := by
+    intro hs l hl
+    by_cases hp : l.pos = true
+    · show (X l.v == l.pos) = true
+      rw [hp]
+      have hmem : l.v ∈ z.reqs r := (Leaf.mem_reqs_of_isSigma hs r).2 ⟨l, hl, hp, rfl⟩
+      obtain ⟨s, hs'⟩ := hreq l.v hmem
+      rw [← hs']
+      exact huS s
+    · have hp' : l.pos = false := Bool.eq_false_iff.2 hp
+      show (X l.v == l.pos) = true
+      rw [hp']
+      have hlt : l.v < n := hbelow.2 _ (Leaf.rowOf_mem z (h2 hs)) l hl
+      have hXf : X l.v = false := by
+        have hnone : ∀ s : Fin k, (u s).val ≠ l.v := by
+            intro s hseq
+            exact hneg [l.v] (Leaf.mem_negSets_sigma hs hl (Bool.eq_false_iff.2 hp)) s s
+              (fun a ha => Or.inl ((List.mem_singleton.1 ha).trans hseq.symm))
+        rw [hXfalse l.v hlt hnone]
+      rw [hXf]
+      rfl
+  -- the value of the leaf, and the selected row
+  refine ⟨⟨hsel, ?_, ?_⟩, hpiall⟩
+  · rcases Leaf.isPi_or_isSigma_or_lit z with hp | hs | hl
+    · exact Leaf.eval_pi_of_rows hp (fun ρ hρ => hpiall ρ (Leaf.piRows_of_isPi hp ▸ hρ))
+    · exact Leaf.eval_sigma_of_row hs (h2 hs) (List.all_eq_true.2 (hall_of_row hs))
+    · rw [Leaf.eval_of_lit hl]
+      show (X z.l.v == z.l.pos) = true
+      by_cases hp : z.l.pos = true
+      · rw [hp]
+        have hmem : z.l.v ∈ z.reqs r := by
+          rw [Leaf.reqs_lit_pos hl hp]
+          exact List.mem_singleton.2 rfl
+        obtain ⟨s, hs'⟩ := hreq z.l.v hmem
+        rw [← hs', huS s]
+        rfl
+      · have hp' : z.l.pos = false := Bool.eq_false_iff.2 hp
+        rw [hp']
+        show (X z.l.v == false) = true
+        have hnone : ∀ s : Fin k, (u s).val ≠ z.l.v := by
+            intro s hseq
+            exact hneg [z.l.v] (Leaf.mem_negSets_lit_neg hl hp') s s
+              (fun a ha => Or.inl ((List.mem_singleton.1 ha).trans hseq.symm))
+        rw [hXfalse z.l.v (hbelow.1 hl) hnone]
+        rfl
+  · intro hs
+    exact List.all_eq_true.2 (hall_of_row hs)
+
+/-- An element of a list of length at most two is its first or its second entry. -/
+theorem mem_le_two_getD {α : Type} {l : List α} (d : α) {a : α} (h : a ∈ l) (h2 : l.length ≤ 2) :
+    a = l.getD 0 d ∨ a = l.getD 1 d := by
+  cases l with
+  | nil => cases h
+  | cons b l =>
+    cases l with
+    | nil => exact Or.inl (List.mem_singleton.1 h)
+    | cons c l =>
+      cases l with
+      | nil =>
+        rcases List.mem_cons.1 h with rfl | h
+        · exact Or.inl rfl
+        · rw [List.mem_singleton.1 h]
+          exact Or.inr rfl
+      | cons e l =>
+        exfalso
+        simp at h2
+
+/-- An element of a list of length at most two is its first entry, or its second entry when
+there is one. -/
+theorem mem_le_two_getD' {α : Type} {l : List α} (d : α) {a : α} (h : a ∈ l) (h2 : l.length ≤ 2) :
+    a = l.getD 0 d ∨ (1 < l.length ∧ a = l.getD 1 d) := by
+  cases l with
+  | nil => cases h
+  | cons b l =>
+    cases l with
+    | nil => exact Or.inl (List.mem_singleton.1 h)
+    | cons c l =>
+      cases l with
+      | nil =>
+        rcases List.mem_cons.1 h with rfl | h
+        · exact Or.inl rfl
+        · rw [List.mem_singleton.1 h]
+          exact Or.inr ⟨by simp, rfl⟩
+      | cons e l =>
+        exfalso
+        simp at h2
+
+/-- A leaf of a narrow normal form has at most two required variables, all its variables are
+below `n`, and its large gate has width at most two. -/
+theorem leaf_facts {n : ℕ} {cnf : List (List Leaf)}
+    (hnarrow : ∀ cl ∈ cnf, ∀ z ∈ cl, z.g.width ≤ 2)
+    (hbelow : ∀ cl ∈ cnf, ∀ z ∈ cl, (z.isBig = false → z.l.v < n) ∧
+      ∀ ρ ∈ z.g.lits, ∀ l ∈ ρ, l.v < n)
+    {z : Leaf} (hz : ∃ cl ∈ cnf, z ∈ cl) {r : ℕ} (hsel : z.selRowOK r = true) :
+    (z.reqs r).length ≤ 2 ∧ ((z.isBig = false → z.l.v < n) ∧ ∀ ρ ∈ z.g.lits, ∀ l ∈ ρ, l.v < n) ∧
+      z.g.width ≤ 2 := by
+  obtain ⟨cl, hcl1, hcl2⟩ := hz
+  obtain ⟨h1, h2, h3⟩ := (Leaf.selRowOK_eq_true z r).1 hsel
+  refine ⟨?_, hbelow cl hcl1 z hcl2, hnarrow cl hcl1 z hcl2⟩
+  rcases Leaf.isPi_or_isSigma_or_lit z with hp | hs | hl
+  · rw [Leaf.reqs_pi hp]
+    simp
+  · rw [Leaf.reqs_sigma hs, List.length_map]
+    exact (List.length_filter_le _ _).trans
+      (Big.length_le_of_width_le (hnarrow cl hcl1 z hcl2) (Leaf.rowOf_mem z (h2 hs)))
+  · by_cases hp : z.l.pos = true
+    · rw [Leaf.reqs_lit_pos hl hp]
+      simp
+    · rw [Leaf.reqs_lit_neg hl (Bool.eq_false_iff.2 hp)]
+      simp
+
+set_option maxHeartbeats 4000000 in
+/-- **A clique gives a satisfying assignment.** For a narrow normal form, a clique of the
+graph with `k + m (1 + k² + k + 1)` vertices gives an assignment with exactly `k` true variables
+that satisfies the clauses. -/
+theorem cnfEval_of_clique {k n W R : ℕ} (_h_R : 1 ≤ R) {cnf : List (List Leaf)}
+    (_h_W : ∀ cl ∈ cnf, cl.length ≤ W)
+    (_h_Rw : ∀ cl ∈ cnf, ∀ z ∈ cl, z.g.lits.length ≤ R)
+    (hnarrow : ∀ cl ∈ cnf, ∀ z ∈ cl, z.g.width ≤ 2)
+    (hbelow : ∀ cl ∈ cnf, ∀ z ∈ cl, (z.isBig = false → z.l.v < n) ∧
+      ∀ ρ ∈ z.g.lits, ∀ l ∈ ρ, l.v < n)
+    {t : Finset (Vert k n cnf.length W R cnf)}
+    (hcl : (wcG k cnf n cnf.length W R).IsNClique (k + cnf.length * (1 + k * k + (k + 1))) t) :
+    ∃ x : Fin n → Bool, (univ.filter fun i => x i = true).card = k ∧
+        cnfEval (fun a => (List.ofFn x).getD a false) cnf = true := by
+  classical
+  have hcard : Fintype.card (Lev k cnf.length) = k + cnf.length * (1 + k * k + (k + 1)) :=
+    card_Lev k cnf.length
+  have hcl' : (wcG k cnf n cnf.length W R).IsNClique (Fintype.card (Lev k cnf.length)) t := by
+    rw [hcard]
+    exact hcl
+  obtain ⟨f, hlv, hinj, hmem, hcov⟩ := exists_choice_of_clique hcl'
+  have hadj := adj_of_choice hcl' hinj hmem
+  -- adjacency of the vertices on two distinct levels, as an equation of descriptors
+  have hdesc : ∀ (l l' : Lev k cnf.length), l ≠ l' →
+      adjD k cnf (numD (f l)) (numD (f l')) = true := by
+    intro l l' hne
+    have := (wcG_adj.1 (hadj l l' hne)).2
+    exact this
+  -- the slots
+  have hslot : ∀ s : Fin k, ∃ u : Fin n, f (Sum.inl s) = Sum.inl ⟨s, u⟩ :=
+    fun s => eq_slot_of_lv (hlv (Sum.inl s))
+  choose u hu using hslot
+  have hmono : ∀ s s' : Fin k, s < s' → u s < u s' := by
+    intro s s' h
+    have h2 := hdesc _ _ (fun e => by rw [Sum.inl.injEq] at e; exact absurd e (fun e' => Nat.not_le.2 h (Fin.le_of_eq e')))
+    rw [hu, hu] at h2
+    rw [adjD_slot_slot, slotSlotD_eq_true] at h2
+    dsimp only at h2
+    rcases h2 with ⟨h3, h4⟩ | ⟨h3, h4⟩
+    · exact absurd h3 (Nat.lt_asymm (Fin.lt_def.1 h))
+    · exact h4
+  have huinj : Function.Injective u := StrictMono.injective (fun a b h => hmono a b h)
+  -- the selections
+  have hselv : ∀ i : Fin cnf.length, ∃ (q : SelR cnf.length W R k) (hq : _ = true),
+      f (Sum.inr (i, Sum.inl ())) = Sum.inr (Sum.inl ⟨q, hq⟩) ∧ q.i = i :=
+    fun i => eq_sel_of_lv (hlv (Sum.inr (i, Sum.inl ())))
+  choose qsel hqselV hqselEq hqseli using hselv
+  -- the certificates
+  have hnegv : ∀ (i : Fin cnf.length) (a b : Fin k), ∃ (q : NegR cnf.length k W R n) (hq : _ = true),
+      f (Sum.inr (i, Sum.inr (Sum.inl (a, b)))) = Sum.inr (Sum.inr (Sum.inl ⟨q, hq⟩)) ∧
+        q.i = i ∧ q.s = a ∧ q.s' = b :=
+    fun i a b => eq_neg_of_lv (hlv (Sum.inr (i, Sum.inr (Sum.inl (a, b)))))
+  choose qneg hqnegV hqnegEq hqnegi hqnegs hqnegs' using hnegv
+  -- the gaps
+  have hgapv : ∀ (i : Fin cnf.length) (g : Fin (k + 1)), ∃ (q : GapR cnf.length k W n) (hq : _ = true),
+      f (Sum.inr (i, Sum.inr (Sum.inr g))) = Sum.inr (Sum.inr (Sum.inr ⟨q, hq⟩)) ∧
+        q.i = i ∧ q.g = g :=
+    fun i g => eq_gap_of_lv (hlv (Sum.inr (i, Sum.inr (Sum.inr g))))
+  choose qgap hqgapV hqgapEq hqgapi hqgapg using hgapv
+  -- the assignment: the true variables are the slots
+  have hcard' : (univ.filter fun a : Fin n => decide (a ∈ univ.image u) = true).card = k := by
+    have hf : univ.filter (fun a : Fin n => decide (a ∈ univ.image u) = true) = univ.image u := by
+      ext a
+      simp only [Finset.mem_filter, Finset.mem_univ, true_and, decide_eq_true_eq]
+    rw [hf, Finset.card_image_of_injective _ huinj, Finset.card_univ, Fintype.card_fin]
+  refine ⟨fun a => decide (a ∈ univ.image u), hcard', ?_⟩
+  set X : ℕ → Bool := fun a => (List.ofFn (fun a => decide (a ∈ univ.image u))).getD a false with hX
+  have hXn : ∀ a : Fin n, X a.val = decide (a ∈ univ.image u) := by
+    intro a
+    have h1 : (List.ofFn (fun a => decide (a ∈ univ.image u))).getD a.val false =
+        (List.ofFn (fun a => decide (a ∈ univ.image u)))[a.val] :=
+      List.getD_of_lt (by simp [List.length_ofFn]) false
+    show (List.ofFn (fun a => decide (a ∈ univ.image u))).getD a.val false = _
+    rw [h1]
+    simp
+  have huS : ∀ s : Fin k, X (u s).val = true := by
+    intro s
+    rw [hXn]
+    simp
+  have hfind : ∀ a : Fin n, X a.val = true → ∃ s, u s = a := by
+    intro a h
+    rw [hXn] at h
+    have ha : a ∈ univ.image u := by simpa using h
+    obtain ⟨s, -, hs⟩ := Finset.mem_image.1 ha
+    exact ⟨s, hs⟩
+  have hnotmem : ∀ a : Fin n, X a.val = false → ∀ s, u s ≠ a := by
+    intro a h s hs
+    rw [hXn] at h
+    have ha : a ∉ univ.image u := by simpa using h
+    exact ha (Finset.mem_image.2 ⟨s, Finset.mem_univ _, hs⟩)
+  -- the adjacency facts
+  have hselgap : ∀ (i : Fin cnf.length) (g : Fin (k + 1)), (qsel i).j.val = (qgap i g).j.val := by
+    intro i g
+    have h2 := hdesc (Sum.inr (i, Sum.inl ())) (Sum.inr (i, Sum.inr (Sum.inr g)))
+      (fun h => by simp at h)
+    rw [hqselEq i, hqgapEq i g, adjD_sel_gap, selGapD_eq_true] at h2
+    dsimp only at h2
+    exact h2 (congrArg Fin.val (by rw [hqseli i, hqgapi i g]))
+  have hselneg : ∀ (i : Fin cnf.length) (a b : Fin k),
+      (qneg i a b).j.val = (qsel i).j.val ∧ (qneg i a b).r.val = (qsel i).r.val := by
+    intro i a b
+    have h2 := hdesc (Sum.inr (i, Sum.inl ())) (Sum.inr (i, Sum.inr (Sum.inl (a, b))))
+      (fun h => by simp at h)
+    rw [hqselEq i, hqnegEq i a b, adjD_sel_neg, selNegD_eq_true] at h2
+    dsimp only at h2
+    have hi : (qsel i).i = (qneg i a b).i := by rw [hqseli i, hqnegi i]
+    have h4 := h2 (congrArg Fin.val hi)
+    exact ⟨h4.1.symm, h4.2.symm⟩
+  have hslotneg : ∀ (i : Fin cnf.length) (a b : Fin k),
+      (qneg i a b).u = u a ∧ (qneg i a b).u' = u b := by
+    intro i a b
+    have h2 := hdesc (Sum.inl a) (Sum.inr (i, Sum.inr (Sum.inl (a, b))))
+      (fun h => by simp at h)
+    rw [hu a, hqnegEq i a b, adjD_slot_neg, slotNegD_eq_true] at h2
+    dsimp only at h2
+    have h3 := hdesc (Sum.inl b) (Sum.inr (i, Sum.inr (Sum.inl (a, b))))
+      (fun h => by simp at h)
+    rw [hu b, hqnegEq i a b, adjD_slot_neg, slotNegD_eq_true] at h3
+    dsimp only at h3
+    exact ⟨Fin.ext ((h2.1 (congrArg Fin.val (hqnegs i a b).symm)).symm),
+      Fin.ext ((h3.2 (congrArg Fin.val (hqnegs' i a b).symm)).symm)⟩
+  have hslotgap : ∀ (s : Fin k) (i : Fin cnf.length) (g : Fin (k + 1)),
+      ¬ ∃ ρ ∈ (leafOf cnf ↑(qgap i g).i ↑(qgap i g).j).piRows,
+        CRow ρ ↑(qgap i g).lo ↑(qgap i g).hi ↑(u s) := by
+    intro s i g
+    have h2 := hdesc (Sum.inl s) (Sum.inr (i, Sum.inr (Sum.inr g)))
+      (fun h => by simp at h)
+    rw [hu s, hqgapEq i g, adjD_slot_gap, slotGapD_eq_true] at h2
+    exact h2.2
+  have hgapgap : ∀ (i : Fin cnf.length) (g g' : Fin (k + 1)), g ≠ g' →
+      ¬ ∃ ρ ∈ (leafOf cnf ↑i ↑(qsel i).j).piRows,
+        HBetween ρ ↑(qgap i g).lo ↑(qgap i g).hi ↑(qgap i g').lo ↑(qgap i g').hi := by
+    intro i g g' hne
+    have h2 := hdesc (Sum.inr (i, Sum.inr (Sum.inr g))) (Sum.inr (i, Sum.inr (Sum.inr g')))
+      (fun h => hne (Sum.inr.inj (Sum.inr.inj (congrArg Prod.snd (Sum.inr.inj h)))))
+    rw [hqgapEq i g, hqgapEq i g', adjD_gap_gap, Bool.and_eq_true, decide_eq_true_iff,
+      gapGapD_eq_true'] at h2
+    dsimp only at h2
+    rw [hqgapi i g, hqgapi i g', hqgapg i g, hqgapg i g', ← hselgap i g, ← hselgap i g'] at h2
+    exact (h2.2 ⟨rfl, fun e => hne (Fin.ext e)⟩).2.1
+  -- the slot–selection adjacency
+  have hslotgapP : ∀ (s : Fin k) (i : Fin cnf.length) (g : Fin (k + 1)),
+      slotGapP k ↑s ↑(u s) ↑(qgap i g).g ↑(qgap i g).lo ↑(qgap i g).hi := by
+    intro s i g
+    have h2 := hdesc (Sum.inl s) (Sum.inr (i, Sum.inr (Sum.inr g)))
+      (fun h => by simp at h)
+    rw [hu s, hqgapEq i g, adjD_slot_gap, slotGapD_eq_true] at h2
+    dsimp only at h2
+    exact h2.1
+  have hslotgap : ∀ (s : Fin k) (i : Fin cnf.length) (g : Fin (k + 1)),
+      ¬ ∃ ρ ∈ (leafOf cnf ↑(qgap i g).i ↑(qgap i g).j).piRows,
+        CRow ρ ↑(qgap i g).lo ↑(qgap i g).hi ↑(u s) := by
+    intro s i g
+    have h2 := hdesc (Sum.inl s) (Sum.inr (i, Sum.inr (Sum.inr g)))
+      (fun h => by simp at h)
+    rw [hu s, hqgapEq i g, adjD_slot_gap, slotGapD_eq_true] at h2
+    dsimp only at h2
+    exact h2.2
+  have hslotsel : ∀ (s : Fin k) (i : Fin cnf.length),
+      slotSelP cnf ↑s ↑(u s) ↑(qsel i).i ↑(qsel i).j ↑(qsel i).r ↑(qsel i).p1 ↑(qsel i).p2 := by
+    intro s i
+    have h2 := hdesc (Sum.inl s) (Sum.inr (i, Sum.inl ())) (fun h => by simp at h)
+    rw [hu s, hqselEq i, adjD_slot_sel, slotSelD_eq_true] at h2
+    dsimp only at h2
+    exact h2
+  -- the leaf of each clause is in the normal form
+  have hleafmem : ∀ i : Fin cnf.length, ∃ cl ∈ cnf, leafOf cnf ↑(qsel i).i ↑(qsel i).j ∈ cl := by
+    intro i
+    obtain ⟨h1, h2, h3, h4⟩ := (selValidD_eq_true _ _ _ _ _ _).1 (hqselV i)
+    rw [hqseli i]
+    rw [hqseli i] at h1
+    exact leafOf_mem_cnf cnf (i := i) i.isLt h1
+  -- the required variables are held by slots
+  have hreq : ∀ (i : Fin cnf.length) (a : ℕ),
+      a ∈ (leafOf cnf ↑(qsel i).i ↑(qsel i).j).reqs ↑(qsel i).r → ∃ s : Fin k, (u s).val = a := by
+    intro i a ha
+    obtain ⟨h1, h2, h3, h4⟩ := (selValidD_eq_true _ _ _ _ _ _).1 (hqselV i)
+    obtain ⟨hlen, hbroad, hwidth⟩ := leaf_facts hnarrow hbelow (hleafmem i) h2
+    rcases mem_le_two_getD' 0 ha hlen with rfl | ⟨hpos, rfl⟩
+    · have hp : (qsel i).p1 ≠ 0 := fun h0 => h3 (List.length_pos_of_mem ha) (congrArg Fin.val h0)
+      obtain ⟨t, ht⟩ := Fin.succ_of_ne_zero hp
+      exact ⟨t, (hslotsel t i).1 (by rw [ht, Fin.val_succ])⟩
+    · have hp : (qsel i).p2 ≠ 0 := fun h0 => h4 hpos (congrArg Fin.val h0)
+      obtain ⟨t, ht⟩ := Fin.succ_of_ne_zero hp
+      exact ⟨t, (hslotsel t i).2 (by rw [ht, Fin.val_succ])⟩
+  -- no falsifying set of variables is within two slots
+  have hneg' : ∀ (i : Fin cnf.length) (s s' : Fin k),
+      ∀ N ∈ (leafOf cnf ↑(qsel i).i ↑(qsel i).j).negSets ↑(qsel i).r,
+        ¬ ∀ a ∈ N, a = (u s).val ∨ a = (u s').val := by
+    intro i s s' N hN
+    obtain ⟨h1, h2, h3⟩ :=
+      (negValidD_eq_true _ _ _ _ _ _ _ _).1 (hqnegV i s s')
+    have hN' : N ∈ (leafOf cnf ↑(qneg i s s').i ↑(qneg i s s').j).negSets ↑(qneg i s s').r := by
+      rw [hqnegi i, (hselneg i s s').1, (hselneg i s s').2]
+      rw [hqseli i] at hN
+      exact hN
+    intro hall
+    apply h3 N hN'
+    rw [(hslotneg i s s').1, (hslotneg i s s').2]
+    exact hall
+  -- no row of positive literals lies in a gap
+  have hhin : ∀ (i : Fin cnf.length) (g : Fin (k + 1)) (ρ : List Lit),
+      ρ ∈ (leafOf cnf ↑(qsel i).i ↑(qsel i).j).piRows →
+        ¬ HIn ρ ↑(qgap i g).lo ↑(qgap i g).hi := by
+    intro i g ρ hρ
+    obtain ⟨h1, h2, h3⟩ := (gapValidD_eq_true _ _ _ _ _ _ _).1 (hqgapV i g)
+    intro hH
+    apply h3
+    refine ⟨ρ, ?_, hH⟩
+    rw [hqgapi i g, ← hselgap i g]
+    rw [hqseli i] at hρ
+    exact hρ
+  -- no row of positive literals spans two gaps
+  have hbetween : ∀ (i : Fin cnf.length) (g g' : Fin (k + 1)), g ≠ g' → ∀ ρ ∈
+      (leafOf cnf ↑(qsel i).i ↑(qsel i).j).piRows,
+        ¬ HBetween ρ ↑(qgap i g).lo ↑(qgap i g).hi ↑(qgap i g').lo ↑(qgap i g').hi := by
+    intro i g g' hne ρ hρ hH
+    apply hgapgap i g g' hne
+    refine ⟨ρ, ?_, hH⟩
+    rw [hqseli i] at hρ
+    exact hρ
+  -- no row has its negative literals on a slot and its positive literals in a gap
+  have hcrow : ∀ (s : Fin k) (i : Fin cnf.length) (g : Fin (k + 1)) (ρ : List Lit),
+      ρ ∈ (leafOf cnf ↑(qsel i).i ↑(qsel i).j).piRows →
+        ¬ CRow ρ ↑(qgap i g).lo ↑(qgap i g).hi ↑(u s) := by
+    intro s i g ρ hρ hC
+    apply hslotgap s i g
+    refine ⟨ρ, ?_, hC⟩
+    rw [hqgapi i g, ← hselgap i g]
+    rw [hqseli i] at hρ
+    exact hρ
+  -- every false variable is in a gap
+  have hcover : ∀ (i : Fin cnf.length) (a : Fin n), X a.val = false →
+      ∃ g : Fin (k + 1), InGap ↑(qgap i g).lo ↑(qgap i g).hi a.val := by
+    intro i a h
+    obtain ⟨g, hg1, hg2⟩ := exists_gap u hmono (fun s => hnotmem a h s)
+    obtain ⟨h1, h2, h3⟩ := (gapValidD_eq_true _ _ _ _ _ _ _).1 (hqgapV i g)
+    have hgg : (qgap i g).g = g := hqgapg i g
+    refine ⟨g, ⟨?_, ?_⟩⟩
+    · by_cases hg0 : g = 0
+      · exact Or.inl (h2.1.1 (by rw [hgg]; exact congrArg Fin.val hg0))
+      · right
+        have hpos : 0 < g.val := by
+          have := g.isLt
+          by_contra h0
+          have : g = 0 := Fin.ext (Nat.le_zero.1 (Nat.not_lt.1 h0))
+          exact hg0 this
+        have hgp : (gapPred hg0).val + 1 = ↑(qgap i g).g := by rw [hgg, gapPred_val]; omega
+        have hs := (hslotgapP (gapPred hg0) i g).1 (by rw [hgg]; exact hpos) hgp
+        have hu' : (u (gapPred hg0)).val < a.val :=
+          Fin.lt_def.1 (hg1 (gapPred hg0) (by rw [gapPred_val]; omega))
+        rw [← hs]
+        show (u (gapPred hg0)).val + 1 - 1 < a.val
+        omega
+    · by_cases hgk : g = Fin.last k
+      · exact Or.inl (h2.2.1 (by rw [hgg]; exact congrArg Fin.val hgk))
+      · right
+        have hgs : (gapSucc hgk).val = ↑(qgap i g).g := by rw [hgg, gapSucc_val hgk]
+        have hlt : ↑(qgap i g).g < k := by rw [hgg]; exact Fin.val_lt_last hgk
+        have hs := (hslotgapP (gapSucc hgk) i g).2 hlt hgs
+        have hu' : a.val < (u (gapSucc hgk)).val :=
+          Fin.lt_def.1 (hg2 (gapSucc hgk) (by rw [gapSucc_val]))
+        rw [← hs]
+        show a.val < (u (gapSucc hgk)).val + 1 - 1
+        omega
+  -- each clause has a true leaf
+  have hgood : ∀ i : Fin cnf.length,
+      (leafOf cnf ↑(qsel i).i ↑(qsel i).j).GoodSel X ↑(qsel i).r := by
+    intro i
+    obtain ⟨h1, h2, h3, h4⟩ := (selValidD_eq_true _ _ _ _ _ _).1 (hqselV i)
+    obtain ⟨hlen, hbroad, hwidth⟩ := leaf_facts hnarrow hbelow (hleafmem i) h2
+    exact (goodSel_of_cert u huS hfind h2 (hreq i) (fun N hN s s' => hneg' i s s' N hN)
+      (fun g => (qgap i g).lo) (fun g => (qgap i g).hi) (hhin i) (hbetween i) (hcrow · i)
+      (hcover i) hbroad hwidth).1
+  refine cnfEval_of_forall_getD ?_
+  intro i hi
+  obtain ⟨h1, h2, h3, h4⟩ := (selValidD_eq_true _ _ _ _ _ _).1 (hqselV ⟨i, hi⟩)
+  have hg := hgood ⟨i, hi⟩
+  refine List.any_eq_true.2 ⟨leafOf cnf ↑(qsel ⟨i, hi⟩).i ↑(qsel ⟨i, hi⟩).j, ?_, hg.2.1⟩
+  rw [hqseli ⟨i, hi⟩]
+  rw [hqseli ⟨i, hi⟩] at h1
+  exact leafOf_mem cnf (i := i) h1
+
+/-- **Correctness of the construction.** For a narrow normal form, the graph of the construction
+has a clique of `k + m (1 + k² + k + 1)` vertices iff some assignment with exactly `k` true
+variables satisfies the clauses. -/
+theorem wcGraph_iff {k n W R : ℕ} (hR : 1 ≤ R) {cnf : List (List Leaf)}
+    (hW : ∀ cl ∈ cnf, cl.length ≤ W) (hRw : ∀ cl ∈ cnf, ∀ z ∈ cl, z.g.lits.length ≤ R)
+    (hnarrow : ∀ cl ∈ cnf, ∀ z ∈ cl, z.g.width ≤ 2)
+    (hbelow : ∀ cl ∈ cnf, ∀ z ∈ cl, (z.isBig = false → z.l.v < n) ∧
+      ∀ ρ ∈ z.g.lits, ∀ l ∈ ρ, l.v < n) :
+    (∃ x : Fin n → Bool, (univ.filter fun i => x i = true).card = k ∧
+        cnfEval (fun a => (List.ofFn x).getD a false) cnf = true) ↔
+    ∃ s : Finset (Fin (wcGraph k cnf n cnf.length W R).m),
+      (wcGraph k cnf n cnf.length W R).graph.IsNClique (k + cnf.length * (1 + k * k + (k + 1))) s := by
+  rw [wcGraph_clique_iff]
+  constructor
+  · intro h
+    obtain ⟨x, hx1, hx2⟩ := h
+    exact clique_of_cnfEval hR (x := x) hx1 hW hRw hnarrow hbelow hx2
+  · intro h
+    obtain ⟨t, ht⟩ := h
+    exact cnfEval_of_clique hR hW hRw hnarrow hbelow ht
 
 end Param
 
