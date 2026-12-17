@@ -1132,6 +1132,10 @@ theorem pow2_5 (a b c d : ℕ) (X : ℕ) : 2^a*2^b*2^c*2^d*X = 2^(a+b+c+d)*X := 
 theorem pow2_5' (a b c d : ℕ) (X : ℕ) : 2^a*2^b*2^c*(2^d*X) = 2^(a+b+c+d)*X := by
   rw [two_pow_mul,two_pow_mul,← mul_assoc,two_pow_mul]
 
+/-- A power of two times a power of two times a factor. -/
+theorem pow2_2 (a b : ℕ) (X : ℕ) : 2^a*(2^b*X) = 2^(a+b)*X := by
+  rw [← mul_assoc,two_pow_mul]
+
 /-- The number of grid points in closed form. -/
 theorem points_eq (h n : ℕ) :
     points h n = n + (types h)*((2*h+2+1)*(2*h+2)*2^((2*h+2)+(types h))) + 1 := by
@@ -1277,6 +1281,170 @@ theorem expl_le (c : ℕ) : expl c ≤ 2^((c+2)*(c+2)+1+7*(c+3)) := by
   unfold expl
   calc ((c+1)^(c+1)+1)*(c+2)^7 ≤ 2^((c+2)*(c+2)+1) * 2^(7*(c+3)) := Nat.mul_le_mul h1' h2
     _ = 2^((c+2)*(c+2)+1+7*(c+3)) := two_pow_mul _ _
+
+/-! #### The costs of the parts of the grid stage -/
+
+/-- The exponent of the binary factor of the size flows. -/
+def sizesExp (h : ℕ) : ℕ :=
+  13 + 2*(types h+1) + 2*(2*h+2+1) + ((2*h+2+types h)+1) + pointsExp h
+
+/-- The exponent of the binary factor of the table flows. -/
+def tablesExp (h : ℕ) : ℕ :=
+  22 + 7*(h*(h+3)+1) + 2*widthExp h + 2*pointsExp h
+
+/-- The exponent of the binary factor of the exponential factor `expl c` of `c` columns. -/
+def explExp (c : ℕ) : ℕ := (c+2)*(c+2)+1+7*(c+3)
+
+/-- The exponent of the binary factor of the grid filter. -/
+def filterExp (h : ℕ) : ℕ :=
+  22 + pointsExp h + (h*(h+3)+(2*h+2)) + 2*(h*(h+3)+1) + 2*(2*h+2+1) +
+    explExp (h*(h+3)+1) + (2*widthExp h + 2*pointsExp h)
+
+theorem bound_sizesCost' (h n : ℕ) : Layout.sizesCost h n ≤ 2^(sizesExp h) * (n+1) := by
+  refine (bound_sizesCost h n).trans ?_
+  calc 2^13*(types h+1)^2*(2*h+2+1)^2*(2^(2*h+2+types h)+1)*(points h n+1)
+      ≤ 2^13 * 2^(2*(types h+1)) * 2^(2*(2*h+2+1)) * 2^((2*h+2+types h)+1) *
+        (2^(pointsExp h) * (n+1)) :=
+      Ctrl.mul5_le le_rfl (le_two_pow (types h+1) 2) (le_two_pow (2*h+2+1) 2)
+        (two_pow_succ_le (2*h+2+types h)) (points_two_pow h n)
+    _ = (2^13 * (2^(2*(types h+1)) * (2^(2*(2*h+2+1)) * (2^((2*h+2+types h)+1) *
+        (2^(pointsExp h) * (n+1)))))) := by ring
+    _ = 2^(sizesExp h) * (n+1) := by
+        rw [sizesExp]
+        rw [pow2_2,pow2_2,pow2_2,pow2_2]
+
+/-- The width and two more, squared, below a power of two times the square of the
+number of labels and one. -/
+theorem width_sq_labels (h n : ℕ) :
+    (Layout.width h n + 2)^2 ≤ 2^(2*widthExp h + 2*pointsExp h) * (n+1)^2 := by
+  calc (Layout.width h n + 2)^2 ≤ 2^(2*widthExp h) * (points h n + 1)^2 := width_sq_two_pow h n
+    _ ≤ 2^(2*widthExp h) * (2^(2*pointsExp h) * (n+1)^2) :=
+      Nat.mul_le_mul_left _ (points_sq_two_pow h n)
+    _ = 2^(2*widthExp h + 2*pointsExp h) * (n+1)^2 := pow2_2 _ _ _
+
+theorem bound_tablesCost' (h n : ℕ) :
+    Layout.tablesCost (Layout.width h n) h ≤ 2^(tablesExp h) * (n+1)^2 := by
+  refine (bound_tablesCost (Layout.width h n) h).trans ?_
+  calc 2^22*(h*(h+3)+1)^7*(Layout.width h n+2)^2
+      ≤ 2^22 * 2^(7*(h*(h+3)+1)) * (2^(2*widthExp h + 2*pointsExp h) * (n+1)^2) :=
+      Ctrl.mul3_le le_rfl (le_two_pow (h*(h+3)+1) 7) (width_sq_labels h n)
+    _ = 2^22 * (2^(7*(h*(h+3)+1)) * (2^(2*widthExp h + 2*pointsExp h) * (n+1)^2)) := by ring
+    _ = 2^(tablesExp h) * (n+1)^2 := by
+      rw [tablesExp]
+      rw [pow2_2,pow2_2]
+      congr 1
+      ring
+
+theorem bound_filterCost' (h n : ℕ) :
+    Grid.filterCost (2*h+2) (h*(h+3)) (Layout.width h n) (points h n) ≤
+      2^(filterExp h) * (n+1)^3 := by
+  refine (bound_filterCost (2*h+2) (h*(h+3)) (Layout.width h n) (points h n)).trans ?_
+  -- the envelope of one round: the square of the counts, the exponential factor and
+  -- the square of the width, each below a power of two
+  have hR : roundEnv (2*h+2) (h*(h+3)) (Layout.width h n) ≤
+      ((2^(2*(h*(h+3)+1)) * 2^(2*(2*h+2+1))) * 2^(explExp (h*(h+3)+1))) *
+        (2^(2*widthExp h + 2*pointsExp h) * (n+1)^2) := by
+    unfold roundEnv
+    exact Ctrl.mul4_le (le_two_pow (h*(h+3)+1) 2) (le_two_pow (2*h+2+1) 2)
+      (expl_le (h*(h+3)+1)) (width_sq_labels h n)
+  calc 2^22*(points h n+1)*2^(h*(h+3)+(2*h+2))*roundEnv (2*h+2) (h*(h+3)) (Layout.width h n)
+      ≤ 2^22 * (2^(pointsExp h) * (n+1)) * 2^(h*(h+3)+(2*h+2)) *
+        (((2^(2*(h*(h+3)+1)) * 2^(2*(2*h+2+1))) * 2^(explExp (h*(h+3)+1))) *
+          (2^(2*widthExp h + 2*pointsExp h) * (n+1)^2)) :=
+      Ctrl.mul4_le le_rfl (points_two_pow h n) le_rfl hR
+    _ = (2^22 * (2^(pointsExp h) * (2^(h*(h+3)+(2*h+2)) * (2^(2*(h*(h+3)+1)) *
+        (2^(2*(2*h+2+1)) * (2^(explExp (h*(h+3)+1)) *
+          (2^(2*widthExp h + 2*pointsExp h) * ((n+1)*((n+1)*(n+1)))))))))) := by ring
+    _ = 2^(filterExp h) * ((n+1)*((n+1)*(n+1))) := by
+      rw [filterExp]
+      rw [pow2_2,pow2_2,pow2_2,pow2_2,pow2_2,pow2_2]
+    _ = _ := by rw [show (n+1)*((n+1)*(n+1)) = (n+1)^3 by ring]
+
+/-- The largest of the exponents of the three parts of the grid stage. -/
+def gridExp (h : ℕ) : ℕ :=
+  max (sizesExp h) (max (tablesExp h) (filterExp h))
+
+set_option maxHeartbeats 2000000 in
+theorem gridExp_le (h : ℕ) : gridExp h + 2 ≤ 2^8*(h+1)^4 := by
+  have hA : sizesExp h + 2 ≤ 2^8*(h+1)^4 := by
+    unfold sizesExp pointsExp types
+    poly_le
+  have hB : tablesExp h + 2 ≤ 2^8*(h+1)^4 := by
+    unfold tablesExp widthExp pointsExp types
+    poly_le
+  have hC : filterExp h + 2 ≤ 2^8*(h+1)^4 := by
+    unfold filterExp explExp widthExp pointsExp types
+    poly_le
+  have hM : max (sizesExp h + 2) (max (tablesExp h + 2) (filterExp h + 2)) ≤ 2^8*(h+1)^4 :=
+    max_le hA (max_le hB hC)
+  unfold gridExp
+  omega
+
+set_option maxHeartbeats 2000000 in
+/-- The grid stage of a core order of length `h` over `n` labels costs at most a power
+of two in a polynomial of `h` times the cube of `n+1`. -/
+theorem bound_gridOfCost (h n : ℕ) : Layout.gridOfCost h n ≤ 2^(gridExp h + 2) * (n+1)^3 := by
+  have h3 := bound_sizesCost' h n
+  have h4 := bound_tablesCost' h n
+  have h5 := bound_filterCost' h n
+  have hs : sizesExp h ≤ gridExp h := by unfold gridExp; omega
+  have ht : tablesExp h ≤ gridExp h := by unfold gridExp; omega
+  have hf : filterExp h ≤ gridExp h := by unfold gridExp; omega
+  have hsum : ∀ e s t f : ℕ, s ≤ e → t ≤ e → f ≤ e → 2^s + (2^t + 2^f) ≤ 2^(e+2) := by
+    intro e s t f hs ht hf
+    rw [← Nat.add_assoc]
+    exact three_le_two_pow (two_pow_mono hs) (two_pow_mono ht) (two_pow_mono hf)
+  have hcub : ∀ X : ℕ, X+1 ≤ (X+1)^3 := by
+    intro X
+    have h : 1 ≤ (X+1)^2 := Nat.one_le_pow 2 (X+1) (by omega)
+    calc X+1 = (X+1)*1 := by ring
+      _ ≤ (X+1)*(X+1)^2 := Nat.mul_le_mul_left (X+1) h
+      _ = (X+1)^3 := by ring
+  have hsq : ∀ X : ℕ, (X+1)^2 ≤ (X+1)^3 :=
+    fun X => Nat.pow_le_pow_right (show 0 < X+1 by omega) (show 2 ≤ 3 by omega)
+  have hmul : ∀ c a b : ℕ, a ≤ b → c*a ≤ c*b := fun c a b h => Nat.mul_le_mul_left c h
+  unfold Layout.gridOfCost Layout.gridMaskCost
+  calc Layout.sizesCost h n + (Layout.tablesCost (Layout.width h n) h +
+        Grid.filterCost (2*h+2) (h*(h+3)) (Layout.width h n) (points h n))
+      ≤ 2^(sizesExp h) * (n+1) + (2^(tablesExp h) * (n+1)^2 + 2^(filterExp h) * (n+1)^3) :=
+      Nat.add_le_add h3 (Nat.add_le_add h4 h5)
+    _ ≤ 2^(sizesExp h) * (n+1)^3 + (2^(tablesExp h) * (n+1)^3 + 2^(filterExp h) * (n+1)^3) :=
+      Nat.add_le_add (hmul _ _ _ (hcub n))
+        (Nat.add_le_add (hmul _ _ _ (hsq n)) le_rfl)
+    _ = (2^(sizesExp h) + (2^(tablesExp h) + 2^(filterExp h))) * (n+1)^3 := by ring
+    _ ≤ 2^(gridExp h + 2) * (n+1)^3 :=
+      Nat.mul_le_mul_right _ (hsum (gridExp h) _ _ _ hs ht hf)
+
+/-- The factor of the uniform bound for the grid stage: a power of two in a polynomial
+of the cover bound. -/
+def gridFactor (k : ℕ) : ℕ := 2^(2^8*(2*k+1)^4)
+
+theorem gridFactor_primitive : Nat.Primrec gridFactor :=
+  HasseCounting.power (Nat.Primrec.const 2)
+    (HasseCounting.times (Nat.Primrec.const (2^8))
+      (HasseCounting.power (HasseCounting.plus (HasseCounting.times (Nat.Primrec.const 2)
+        Nat.Primrec.id) (Nat.Primrec.const 1)) (Nat.Primrec.const 4)))
+
+/-- For a core of at most `2k` entries, the grid stage costs at most `gridFactor k`
+times the cube of the input length and one. -/
+theorem gridOfCost_bound (I : Input) {k : ℕ} (hk : hasCoverAtMost I k) :
+    Layout.gridOfCost (Exec.core I).length I.n ≤ gridFactor k * ((encodeInput I).length + 1)^3 := by
+  have hl : (Exec.core I).length = (chosen I).card := by
+    rw [(Exec.core_perm I).length_eq,Finset.length_toList]
+  have hh : (Exec.core I).length ≤ 2*k := hl ▸ chosen_le hk
+  have h1 : gridExp (Exec.core I).length + 2 ≤ 2^8*((Exec.core I).length+1)^4 := gridExp_le _
+  have h2 : 2^8*((Exec.core I).length+1)^4 ≤ 2^8*(2*k+1)^4 :=
+    Nat.mul_le_mul_left _ (Nat.pow_le_pow_left (by omega) 4)
+  have hL : I.n + 1 ≤ (encodeInput I).length + 1 := by
+    rw [HasseVertexCoverFPT.input_length]
+    omega
+  calc Layout.gridOfCost (Exec.core I).length I.n
+      ≤ 2^(gridExp (Exec.core I).length + 2) * (I.n+1)^3 := bound_gridOfCost _ _
+    _ ≤ 2^(2^8*(2*k+1)^4) * (I.n+1)^3 :=
+      Nat.mul_le_mul_right _ (two_pow_mono (h1.trans h2))
+    _ ≤ 2^(2^8*(2*k+1)^4) * ((encodeInput I).length + 1)^3 :=
+      Nat.mul_le_mul_left _ (Nat.pow_le_pow_left hL 3)
+    _ = gridFactor k * ((encodeInput I).length + 1)^3 := rfl
 
 end GridBound
 
