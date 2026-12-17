@@ -18,6 +18,8 @@ lean_lib Mathproofs.Topology where
 
 lean_lib Mathproofs.Dynamics where
 
+lean_lib Mathproofs.MatrixExponent where
+
 lean_lib ComparatorChallenges where
   globs := #[.submodules `ComparatorChallenges]
 

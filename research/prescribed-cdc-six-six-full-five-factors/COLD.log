@@ -1,0 +1,12 @@
+README.md: OK
+projection5.cpp: OK
+audit6.py: OK
+SixFactors.lean: OK
+replay.sh: OK
+exact width<=6 projection closure trials 8375 orbit/labelled counts 1/5 2/20 7/170 13/675 0/0  full-support low<=6 roots none
+independent exact labelled projection closure 378885 joins, 870 states; five-support low<7 absent
+E4 basis+extras / two high factors 46200 positive cases; maximal bad span 2
+independent literal palette success 32/32, target 4+2 with final transported A third
+'SixFactors.all_six_factor_schedules' depends on axioms: [propext]
+'SixFactors.numeric_kernel' does not depend on any axioms
+SIX FULL-FIVE FACTORS REPLAY COMPLETE

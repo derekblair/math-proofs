@@ -1,0 +1,9 @@
+FIPS factorization, 1024 compression bins and exact CBD2 PASS
+exhaustive toy CRT/projection/shifted-compression controls: 1296
+exact union bounds: full <2^-560, 89-byte copying <2^-135, 64-bit sparse delta <2^-133
+'sparse_delta64' does not depend on any axioms
+'full_single_pair' does not depend on any axioms
+'roster_full' does not depend on any axioms
+'contiguous_89' does not depend on any axioms
+'layout' does not depend on any axioms
+'target_codec_432' does not depend on any axioms

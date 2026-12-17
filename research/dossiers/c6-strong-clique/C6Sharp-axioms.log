@@ -1,0 +1,6 @@
+Lean 4.34.1, Mathlib d13f23b723b8a846827a245b89c10fc7d3f11612, exit 0.
+Combined C6Sharp.lean SHA-256: 663e049ea39f9dba90d2b66ab8d0710381b1d2e7c945ada1091d106d6cde256c
+'C6Skeleton.count_matching3' depends on axioms: [propext, Classical.choice, Quot.sound]
+'C6Skeleton.count_matching4' depends on axioms: [propext, Classical.choice, Quot.sound]
+'C6Skeleton.strong_clique_c6_upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+'C6Skeleton.strong_clique_c6_attains' depends on axioms: [propext, Classical.choice, Quot.sound]

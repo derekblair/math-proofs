@@ -1,0 +1,4 @@
+'Promotion.palette_linear' depends on axioms: [propext]
+'Promotion.mono_promotes_to_v' depends on axioms: [propext]
+'Promotion.nonmono_direction' depends on axioms: [propext]
+'Promotion.second_mono_promotes_to_h' depends on axioms: [propext]

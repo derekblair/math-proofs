@@ -1,0 +1,333 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\hypersetup{hidelinks,
+  pdftitle={Optimal Power Contamination Sets on Two-Row Grids and Odd Squares},
+  pdfauthor={Derek Blair}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\N}{\mathbb N}
+\newcommand{\pc}{\gamma_c}
+\newcommand{\code}[1]{\texttt{\detokenize{#1}}}
+\setlength{\emergencystretch}{2em}
+\title{Optimal Power Contamination Sets\\on Two-Row Grids and Odd Squares}
+\author{Derek Blair}
+\date{December 9, 2026}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+We establish the two enumeration formulas posed as Conjectures 2 and 3
+by Mehiri and Nadji for the eight-rule power contamination model.
+For every integer $k\ge1$, the number of minimum contaminating subsets of
+the $2\times(2k+1)$ grid is $(k+1)(3k+2)2^{k-1}$, and their minimum
+cardinality is $k+2$. For every integer $k\ge0$, the corresponding number
+on the $(2k+1)\times(2k+1)$ grid is the large Schr\"oder number $r_k$,
+and the minimum cardinality is $k+1$.
+The second result follows from a box-merging lower bound and a bijection
+with separable permutations. We give proof outlines and identify the
+complete Lean statements, including their optimality predicates.
+Verification concerns the least closure under rules (a)--(h); the bridges
+to the source paper's alternative neighborhood definition and iterative
+algorithm remain mathematical specification arguments outside Lean.
+\end{abstract}
+
+\section{Model and exact statements}
+For positive integers $n,m$, let
+$V_{n,m}=\{0,\ldots,n-1\}\times\{0,\ldots,m-1\}$.
+An uncontaminated cell $u=(i,j)$ becomes contaminated if two already
+contaminated cells occupy one of the following pairs:
+\[
+\begin{array}{c@{\qquad}ll}
+\text{rule}&\text{first cell}&\text{second cell}\\
+(a)&(i-1,j-1)&(i+1,j+1)\\
+(b)&(i+1,j-1)&(i-1,j+1)\\
+(c)&(i-1,j)&(i+1,j)\\
+(d)&(i,j-1)&(i,j+1)\\
+(e)&(i,j-1)&(i-1,j)\\
+(f)&(i,j-1)&(i+1,j)\\
+(g)&(i+1,j)&(i,j+1)\\
+(h)&(i-1,j)&(i,j+1).
+\end{array}
+\]
+All cells participating in a rule lie in the grid. This is the
+zero-indexed version of the operative model in~\cite{MN}, Section 2.1.
+For $S\subseteq V_{n,m}$, let $C(S)$ be the least set containing $S$
+and closed under these rules. Call $S$ \emph{contaminating} when
+$C(S)=V_{n,m}$, and \emph{optimal} when it is contaminating and has
+minimum cardinality among all contaminating subsets. Write
+\[
+\pc(G(n,m))=\min_{C(S)=V_{n,m}}|S|,\qquad
+\alpha_{n,m}=\#\{S\subseteq V_{n,m}:S\text{ is optimal}\}.
+\]
+These are counts of labeled subsets; no quotient by grid symmetries is taken.
+Define the large Schr\"oder numbers by
+\[
+r_0=1,\qquad r_{t+1}=r_t+\sum_{j=0}^{t}r_jr_{t-j}\quad(t\ge0).
+\]
+Thus $(r_t)_{t\ge0}=(1,2,6,22,90,\ldots)$, sequence A006318~\cite{OEIS}.
+
+\begin{theorem}[Two-row grids]\label{thm:two}
+For every integer $k\ge1$,
+\[
+\pc(G(2,2k+1))=k+2,\qquad
+\alpha_{2,2k+1}=(k+1)(3k+2)2^{k-1}.
+\]
+\end{theorem}
+\begin{theorem}[Odd squares]\label{thm:square}
+For every integer $k\ge0$,
+\[
+\pc(G(2k+1,2k+1))=k+1,\qquad
+\alpha_{2k+1,2k+1}=r_k.
+\]
+\end{theorem}
+The first counting identity is Conjecture 2 of~\cite{MN}, Section 5.1;
+the second implies its Conjecture 3, Section 5.3, and also includes the
+one-cell case $k=0$. The two-row counting formula is asserted only for
+$k\ge1$.
+
+\section{Two-row characterization and count}
+Encode a column by $0,U,D,F$, meaning empty, upper singleton, lower
+singleton, or full. An empty column can first gain a cell only from the
+same row in both neighboring columns, by rule (d). A nonempty column
+can gain its missing row when a neighboring column contains that row.
+
+\begin{lemma}[Theorem A in the dossier]
+For $m\ge2$, a subset of $G(2,m)$ contaminates if and only if its two
+end columns are nonempty, no adjacent columns are both empty, and it has
+a \emph{seed}: either a full column or adjacent singletons in different rows.
+\end{lemma}
+\begin{proof}[Proof outline]
+An empty end column cannot receive its first cell. Two adjacent empty
+columns cannot receive a first cell either. If there is no seed, each
+nonempty run consists of equal singletons; inserting a cell in an empty
+column between equal-row neighbors preserves this obstruction.
+Conversely, adjacent unlike singletons create a full column. A full
+column fills an adjacent nonempty column. If its neighbor is empty,
+the end and adjacency conditions provide a nonempty column on the other
+side; the empty column first receives their common row and then fills.
+Repeating this argument fills the grid.
+\end{proof}
+
+For $m=2k+1$ with $k\ge1$, the end and adjacency conditions require at least $k+1$
+nonempty columns. With just $k+1$ cells, the unique possible pattern is
+alternating singletons and empty columns and has no seed. Thus at least
+$k+2$ cells are necessary. To count the contaminating sets with $k+2$
+cells, number columns from 1 to $2k+1$ for this paragraph.
+
+If there are $k$ empty columns, they are exactly the even columns.
+One of the $k+1$ occupied columns is full and the rest are singletons,
+giving $(k+1)2^k$ sets. If there are $k-1$ empty columns, all occupied
+columns are singletons. There are
+$\binom{k+1}{2}$ ways to place the nonadjacent empty columns in the
+interior. The occupied columns form $k$ runs. Of their $2^{k+2}$
+letterings, exactly $2^k$ are constant on each run and fail the seed
+condition. This case contributes $3\binom{k+1}{2}2^k$.
+Fewer empty columns would require more than $k+2$ cells. Consequently
+\[
+(k+1)2^k+3\binom{k+1}{2}2^k
+=(k+1)(3k+2)2^{k-1}.
+\]
+The first case also supplies an explicit contaminating set of size
+$k+2$, proving Theorem~\ref{thm:two}.
+
+The formal proof follows the same characterization and column encoding.
+Its enumeration uses a transfer recurrence for column words and closed
+forms proved by induction, rather than directly formalizing this
+two-case enumeration. The set-to-word equivalence preserves cardinality.
+
+\section{Box merging and separable permutations}
+An axis-parallel box is a product of integer intervals. Its height and
+width count cells, and its weight is
+$t(B)=\operatorname{height}(B)+\operatorname{width}(B)+2$.
+Distance between boxes is the minimum Chebyshev distance between their cells.
+
+\begin{lemma}[Stability and merging]
+A union of boxes at pairwise Chebyshev distance at least 3 is closed
+under the contamination rules. If two boxes are at distance at most 2,
+their bounding box has weight at most the sum of their weights.
+\end{lemma}
+\begin{proof}[Proof outline]
+Every rule uses a pair of cells at distance at most 2, so a pair drawn
+from a separated union must lie in the same box. The interval-product
+property then places the threatened cell in that box as well.
+For close boxes $A,B$, the bounding box has height at most
+$h_A+h_B+1$ and width at most $w_A+w_B+1$, which proves the weight inequality.
+Equality requires their row intervals, and also their column intervals,
+to be disjoint with exactly one omitted row and column between them.
+\end{proof}
+
+Start with singleton boxes at the points of $S$ and merge any close pair
+until none remains. The process terminates because each merge reduces
+the number of boxes. Stability shows that the terminal union contains
+$C(S)$. If $S$ contaminates a positive rectangular grid, the terminal
+family consists of the whole grid as one box: a separated family with
+more than one box cannot cover the connected grid. Singleton boxes
+have weight 4, so we obtain the following result.
+
+\begin{corollary}[General lower bound]
+For $n,m\ge1$ and every contaminating $S\subseteq V_{n,m}$,
+\[
+n+m+2\le4|S|,\qquad
+\pc(G(n,m))\ge\left\lceil\frac{n+m+2}{4}\right\rceil.
+\]
+\end{corollary}
+
+On the odd square, a contaminating set with $k+1$ points attains equality
+throughout merging. Tracking the points belonging to each box forces
+even row and column coordinates and distinct rows and columns.
+Since there are exactly $k+1$ available even coordinates in either
+direction, such a set is
+\[
+P_\pi=\{(2\pi(j),2j):0\le j\le k\}
+\]
+for a unique permutation $\pi$ of $\{0,\ldots,k\}$.
+
+A nonempty permutation is \emph{separable} if it is generated from the
+one-element permutation by direct and skew sums. For permutations $a,b$
+of lengths $p,q$, these operations concatenate $a$ with $b+p$, or
+$a+q$ with $b$, respectively.
+
+\begin{lemma}[Theorem B in the dossier]
+The configuration $P_\pi$ contaminates the odd square if and only if
+$\pi$ is separable.
+\end{lemma}
+\begin{proof}[Proof outline]
+For sufficiency, induct on a direct/skew-sum construction. Two full
+boxes in the corresponding diagonal positions, with one intervening row
+and column, contaminate their bounding box. The central cell is supplied
+by rule (a) or (b); perpendicular von Neumann pairs fill the intervening
+row and column and then the remaining quadrants.
+
+For necessity, run box merging while retaining the invariant that each
+box represents an interval of consecutive permutation positions with
+consecutive values, carrying a separable pattern. Distinct blocks have
+disjoint position and value intervals. Their doubled boxes can be close
+only when the intervals are adjacent in both directions. Their merger
+is then a direct or skew sum, preserving separability. Contamination
+forces one final block, so the entire permutation is separable.
+\end{proof}
+
+The number of separable permutations of length $k+1$ is $r_k$.
+The Lean proof establishes this from the displayed recurrence, using
+the shortest initial block consisting of the smallest values and the
+value-complement involution exchanging direct and skew sums.
+This count and the configuration bijection prove the count in
+Theorem~\ref{thm:square}. The recurrence gives $r_k>0$, providing a
+contaminating set of size $k+1$; the lower bound proves optimality.
+The classical counting correspondence is discussed
+in~\cite{SS,West}. The characterization by avoidance of 2413 and 3142
+is classical~\cite{BBL}, but that alternative characterization is not
+needed by, or separately formalized in, the Lean proof here.
+
+\section{Lean statements and verification}
+The source snapshot is math-proofs PR \#311, commit:
+\begin{quote}\small
+\code{46267004ebdb9bbff0c92ccf9d4fd8faaa3b63ef}.
+\end{quote}
+The two complete files export \code{PC2F.conj2_alpha} and
+\code{PCBox.conj3_alpha}, respectively. Each counts the elements of
+\code{Finset.univ} filtered by an \code{Optimal} predicate, whose
+meaning is contamination together with cardinality no greater than
+that of every contaminating set. Companion lower-bound, existence,
+and fixed-cardinality counting theorems establish the minimum sizes.
+The odd-square count uses \code{SepPerm.schroeder}, defined by the
+recurrence above, not by the desired count.
+
+The formal \code{Contam} predicate is the intersection of all closed
+supersets of the initial finite set. The eight rules agree in the two
+complete files. Guards prevent truncated natural-number subtraction from
+firing a rule spuriously at the lower boundary, and \code{contam_in_grid} proves that closure
+never contains an off-grid cell. The implementation therefore has the
+same least-closure semantics as the stated model. The equivalences with
+the neighborhood conditions (i)/(ii) and Algorithm 1 of~\cite{MN} are
+explained in the dossier's specification audit; those equivalences are
+not additional Lean theorems.
+
+All five dossier files were compiled afresh on December 9, 2026, using
+the repository pin \code{leanprover/lean4:v4.35.0} and the existing
+Mathlib cache at revision:
+\begin{quote}\small
+\code{56a005855ea17e0b0958f73ec801ae140b0a1679}.
+\end{quote}
+Each compilation exited with code 0 and emitted a new object file in
+an isolated temporary directory. Mathlib was not rebuilt. The historical
+Lean 4.33.1 build notes in the dossier were not used as verification of
+the current pin.
+\begin{center}
+\small
+\begin{tabular}{lrr}
+\toprule
+Source file & Exit & Warnings\\
+\midrule
+\code{PowerContamination2xOdd.lean} & 0 & 17\\
+\code{PowerContaminationOddSquare.lean} & 0 & 9\\
+\code{Conj3_SeparableSchroeder.lean} & 0 & 5\\
+\code{GridLowerBound.lean} & 0 & 0\\
+\code{Conj3_TheoremB_If.lean} & 0 & 5\\
+\bottomrule
+\end{tabular}
+\end{center}
+The warnings concern deprecated names and unused variables, tactics,
+or simplifier arguments; none reports an incomplete proof. A word-boundary
+scan of every dossier Lean file found zero occurrences of
+\code{sorry}, \code{admit}, \code{native_decide}, or \code{axiom}.
+Separate imports of the newly built objects audited 43 theorem
+occurrences across the five files, including both headline theorems,
+their lower-bound/count/existence companions, and the main ingredients.
+Every \texttt{\#print axioms} result was exactly
+\[
+\{\code{propext},\ \code{Classical.choice},\ \code{Quot.sound}\}.
+\]
+In particular, the two headline results are:
+\begin{quote}\small\ttfamily
+PC2F.conj2\_alpha: [propext, Classical.choice, Quot.sound]\\
+PCBox.conj3\_alpha: [propext, Classical.choice, Quot.sound]
+\end{quote}
+
+The earlier files are checkpoints for the separable-permutation count,
+the lower bound and equality structure, and the sufficient direction
+of Theorem B. The complete odd-square file includes both directions
+and the final bijection; it is not merely a conditional assembly of
+unproved ingredients. Existing brute-force records and earlier reviews
+are background evidence and were not rerun or substituted for the fresh
+proof checks. No claim of priority beyond the cited conjecture identification
+is made here. Full commands, compiler diagnostics, and axiom output are
+recorded in the accompanying \code{VERIFY-311.md}.
+
+\begin{thebibliography}{9}
+\bibitem{MN}
+E.-M. Mehiri and M. L. Nadji,
+\emph{The Power Contamination Problem on Grids Revisited: Optimality,
+Combinatorics, and Links to Integer Sequences},
+arXiv:2509.12756v3 (April 9, 2026), Sections 2.1, 5.1, and 5.3.
+\url{https://arxiv.org/abs/2509.12756v3}.
+
+\bibitem{SS}
+L. Shapiro and A. B. Stephens,
+\emph{Bootstrap Percolation, the Schr\"oder Numbers, and the N-Kings Problem},
+SIAM Journal on Discrete Mathematics \textbf{4} (1991).
+\url{https://doi.org/10.1137/0404025}.
+
+\bibitem{West}
+J. West, \emph{Generating trees and the Catalan and Schr\"oder numbers},
+Discrete Mathematics \textbf{146} (1995), 247--262.
+\url{https://doi.org/10.1016/0012-365X(94)00067-1}.
+
+\bibitem{BBL}
+P. Bose, J. F. Buss, and A. Lubiw,
+\emph{Pattern matching for permutations},
+Information Processing Letters (1998).
+\url{https://doi.org/10.1016/S0020-0190(97)00209-3}.
+
+\bibitem{OEIS}
+OEIS Foundation, \emph{The On-Line Encyclopedia of Integer Sequences},
+A006318 (large Schr\"oder numbers) and A084857.
+\url{https://oeis.org/A006318}; \url{https://oeis.org/A084857}.
+\end{thebibliography}
+\end{document}

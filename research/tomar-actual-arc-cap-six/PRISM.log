@@ -1,0 +1,7 @@
+initial Counter({0: 193, 1: 55, 2: 21}) Counter({1: 396, 4: 138, 2: 132, 3: 90, 6: 12, 5: 12})
+FOUND 131 1 ('reject', 0)
+FOUND 6323 364 ('reject', 1)
+FOUND 6732 390 ('survive-orthogonal-but-violates-global-cap',)
+FOUND 6876 398 ('reject', 3)
+FOUND 12698 738 ('reject', 2)
+DONE 47161 2880 Counter({('reject', 0): 2712, ('reject', 1): 84, ('reject', 3): 36, ('reject', 2): 36, ('survive-orthogonal-but-violates-global-cap',): 12})

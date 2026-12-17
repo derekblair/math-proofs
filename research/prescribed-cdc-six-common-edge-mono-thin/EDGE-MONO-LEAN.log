@@ -1,0 +1,5 @@
+'EdgeMono.same_mono' depends on axioms: [propext, Quot.sound]
+'EdgeMono.different_mono' depends on axioms: [propext, Quot.sound]
+'EdgeMono.graft_involution' depends on axioms: [propext, Quot.sound]
+'EdgeMono.missing_first_different' does not depend on any axioms
+'EdgeMono.missing_first_same' does not depend on any axioms

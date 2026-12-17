@@ -1,0 +1,302 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=0.95in,headheight=14pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,array}
+\usepackage[hyphens]{url}
+\IfFileExists{lmodern.sty}{\usepackage[T1]{fontenc}\usepackage{lmodern}}{}
+\pdfinfo{/Title (Exact strong-clique profile of C8-free graphs) /Author (Math Proofs project)}
+\pagestyle{myheadings}
+\markright{\normalfont\small\textsc{Strong cliques in graphs without eight-cycles}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\para}[1]{\par\medskip\noindent\textbf{#1}\enspace\ignorespaces}
+\newcommand{\edges}{\lvert E(H)\rvert}
+\newcommand{\N}{\mathbb N}
+\newcommand{\file}[1]{\texttt{#1}}
+\renewcommand{\arraystretch}{1.18}
+\setlength{\emergencystretch}{2em}
+\setlength{\parindent}{1.15em}
+\setlength{\parskip}{2pt}
+\raggedbottom
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+{\LARGE\bfseries Exact strong-clique profile of $C_8$-free graphs\par}
+\vspace{6pt}
+{\small Math Proofs project \enspace$\cdot$\enspace 13 December 2026}
+\end{center}
+
+\begin{abstract}
+We determine the largest strong clique of edges in a finite simple graph of
+degree at most $d$ with no cycle of length eight. The answer is $7d-21$
+from $d=7$ onwards. At $d=6$ the maximum is $23$, two above this line.
+We reduce the upper bound to graphs on the endpoints of a maximum matching.
+Counting the possible outside edges at both ends of each matching edge
+keeps the required finite checks small.
+\end{abstract}
+
+\section{The profile and its witnesses}
+A \emph{strong clique} in $G$ is the edge set of a spanning subgraph $H$
+such that any two disjoint edges of $H$ have endpoints joined by an edge
+of $G$. This joining edge may lie outside $H$. A cycle has distinct
+vertices and may have chords. Write $M(d)$ for the maximum of $\edges$
+over such pairs with $\Delta(G)\le d$ and $G$ free of $C_8$.
+\begin{theorem}\label{main}
+For each $d\in\N$, the maximum exists and equals the following function $T(d)$.
+\[
+\begin{array}{c|rrrrrrr|c}
+d&0&1&2&3&4&5&6&d\ge7\\ \hline
+T(d)&0&1&5&10&14&19&23&7d-21
+\end{array}
+\]
+\end{theorem}
+The linear expression is the $k=4$ instance of Conjecture~7 in
+\cite{cvb}. The example at six has maximum degree exactly six.
+Our result concerns the numerical profile only.
+
+\para{Constructions.}
+Use an isolated vertex, a single edge and $C_5$ at the first three caps.
+For the next three, the following rows specify the entire graph. Vertices
+start at zero, and bit $j$ of entry $i$ records adjacency to $j$.
+Delete the listed edges from $G$ to obtain $H$.
+\begin{center}\small
+\begin{tabular}{c l l}
+$d$ & Rows of $G$ & Deletions\\ \hline
+3 & $22,41,41,70,97,22,24$ & none\\
+4 & $86,417,169,260,161,86,161,86,10$ & $3\!-\!8$\\
+5 & $2054,1697,1033,2724,672,346,672,346,672,346,2054,1033$ &
+  $0\!-\!2,0\!-\!11,2\!-\!10,10\!-\!11$
+\end{tabular}
+\end{center}
+The row sums give $10,15,23$ ambient edges. Check each pair of retained
+edges for a common endpoint or a joining bit. Starting from each vertex,
+extend through seven unused neighbors in succession and test for a return
+edge. No branch closes. These are the finite checks in
+\file{C8SmallDegreeWitnesses}.
+
+At cap six join three independent vertices $A$ to all six vertices of
+$W\cup X$, where $W$ is an edge and $X$ is independent of size four.
+Attach two private leaves to each vertex of $W$. All $18+1+4$ edges form
+a strong clique by the join and the edge in $W$. On a cycle the vertices
+of $A$ delimit at most three gaps. Each gap contains one vertex of $X$
+or a run in $W$, and at most one gap can have two vertices. Hence the
+length is at most seven. For $d\ge7$ attach $d-6$ private leaves to
+each vertex of $K_7$. All $21+7(d-6)$ edges are strong and every cycle
+lies in the core.
+
+\newpage
+\section{Support of a maximum matching}
+For the upper bound at $d\le2$, the empty case is immediate. Fix a
+clique edge $xy$. Every other edge is incident with a neighbor of $x$
+other than $y$, or a neighbor of $y$ other than $x$. Thus there are at most
+$1+2d(d-1)$ edges. Assume henceforth $d\ge3$.
+
+Choose a maximum matching of $H$ of size $m$ and write $S$ for its
+$2m$ endpoints. Every edge of $H$ meets $S$. Call edges of $H$ from
+$S$ to the outside \emph{spokes}. If both ends of a matching edge
+have spokes, all those spokes end at one common outside vertex.
+Indeed, two distinct outside endpoints would allow us to replace one
+matching edge by two.
+
+\para{A first bound.}
+Select one end of each pair as primary so that its secondary end has
+at most one spoke. Counting edges at primaries, edges within the
+secondaries, and remaining spokes gives
+\begin{equation}\label{rough}
+ \edges\le md+\binom m2+m.
+\end{equation}
+This suffices for $m\le2$, for $m=3$ at $d\ge7$, for $m=4$ at
+$d\ge11$, and for $m=5$ at $d\ge18$. For $m=3,d=6$, a secondary
+with no spoke saves one and gives $23$. If every endpoint has a spoke,
+there are at most $\binom62+6=21$ edges.
+
+\para{Reducing the support.}
+Label the matching pairs $(2i,2i+1)$. Keep one joining edge between
+each two pairs. Starting with one pair, add a pair at a time and choose
+one of the four joins to each earlier pair. Discard a branch as soon
+as it has an eight-cycle. Retain one representative up to permutations
+of pairs and swaps within pairs. These minimal graphs are the seeds
+in the first row below. For $3\le m\le6$, branch on the absence or
+presence of each missing edge to obtain the full induced graph $B=G[S]$.
+\begin{center}
+\begin{tabular}{l|rrrrrrr}
+$m$ &1&2&3&4&5&6&7\\ \hline
+Seeds &1&1&4&15&19&3&1\\
+Completions before identification &&&2,048&103,098&15,590&268&\\
+Representatives of $B$ &&&111&2,637&471&14&
+\end{tabular}
+\end{center}
+The completion counts include repeated labelled graphs reached from
+different seeds. Completeness follows inductively. The actual joins
+select a surviving seed branch, and the actual adjacency selects a
+surviving completion branch. Relabelling preserves the matching.
+Section~\ref{cert} explains the certificates for these steps.
+
+\para{Seven pairs.}
+The unique seed has a clique $c_1,\ldots,c_7$ and matched edges
+$c_i\ell_i$. A vertex outside the core cannot have neighbors in two
+different pairs. Otherwise join those neighbors through the core,
+including the matching edge at either selected leaf. Use $7-t$ core
+vertices if $t$ of the two neighbors are leaves. The resulting path
+closes through the outside vertex to a $C_8$. Thus an $H$-edge disjoint
+from the core can meet or see at most two pairs, which contradicts
+strength. The core covers $H$, excluding matchings of size eight and
+giving $\edges\le21+7(d-6)$. In particular $m\le7$.
+
+\newpage
+\section{Counting spokes on the induced support}
+Let $z$ count edges of $B$ which meet or see every matching edge in $B$.
+There are at most $z$ interior edges of $H$. Write $r_i=d-\deg_B(i)$.
+A negative $r_i$ excludes the graph. For an outside vertex $x$, write
+$A(x)=N_G(x)\cap S$. Define $P(A)\subseteq A$ by keeping $i\in A$ if
+every matching pair either meets $A$ or has an endpoint equal or adjacent
+to $i$ in $B$. A spoke $ix$ implies $i\in P(A(x))$ by strength.
+An admissible $A$ has size at most $d$, has $r_i>0$ for all $i\in A$,
+and contains no two ends of a six-edge simple path in $B$. Such a path
+would close through $x$.
+
+\begin{lemma}\label{paired}
+Suppose $u_i$ bounds the number of spokes at $i$. For each matching pair
+$a,b$, put $b_{ab}=2$ or put $b_{ab}=0$ if both ends cannot have spokes
+to the same outside vertex. Then
+\[
+  \edges\le z+\sum_{ab\text{ matched}}\max\{u_a,u_b,b_{ab}\}.
+\]
+\end{lemma}
+\begin{proof}
+At a pair with only one active end use its bound. At a pair with two
+active ends the matching replacement argument gives exactly two spokes.
+Summing counts each exterior edge once.
+\end{proof}
+
+\para{Ordinary rows.}
+Start with $u_i=r_i$. If $i$ misses a pair, any spoke there forces $x$
+to touch one end of that pair. Choose one such end for each missed pair.
+If every choice, together with $i$, contains the ends of a certified
+six-edge path, set $u_i=0$. Take $b_{ab}=0$ when one bound is zero.
+For every remaining cap in the following table apply Lemma~\ref{paired}.
+The last column counts graph-and-cap pairs requiring more checks.
+\begin{center}
+\begin{tabular}{c c r l}
+$m$& caps tested & sent on & breakdown by cap\\ \hline
+3 & $3$--$5$ &21& $5,16,0$\\
+4 & $3$--$10$&65& $0,14,13,18,12,8,0,0$\\
+5 & $3$--$17$&21& one at $5$, six each at $6,7$, one each at $8$--$15$
+\end{tabular}
+\end{center}
+
+\para{Six pairs.}
+Every one of the fourteen rows has maximum degree six or seven.
+Use the same path test to confine all spokes to a set $W$ of at most
+seven roots. In the order of \file{supportBank6}, the bit masks of $W$ are
+\[
+1365,1365,1365,1365,1365,1365,1373,1365,341,341,341,1365,341,341.
+\]
+Each row satisfies $z+\sum_{i\in W} r_i\le28$ at seven and at most $23$
+when feasible at six. Increasing $d$ by one adds at most seven to this
+estimate, so this disposes of all caps for $m=6$.
+
+\newpage
+\section{The exceptional rows}
+Enumerate all subsets of $S$ satisfying the contact tests on the previous
+page. Discard those with $P(A)$ empty. This list contains $A(x)$ for
+every spoke endpoint $x$. Set $b_{ab}=0$ whenever no $P(A)$ contains
+both ends of the pair.
+
+\para{Reducing one bound.}
+Fix a root $i$ and a proposed bound $u<r_i$. List patterns $L\subseteq S$
+such that every remaining $A$ with $i\in P(A)$ contains some listed $L$.
+An empty list proves $u=0$ if no such $A$ exists. Otherwise let $u\ge1$.
+Suppose there are more than $u$ spokes at $i$. Choose a spoke endpoint
+$x$ with the earliest realized pattern $L$. Any other endpoint $y$
+realizes a pattern $R$ no earlier than $L$, possibly $L$ itself. Disallow
+$R$ if some vertex of $L\cap R$ has room at most one, or if adjoining
+two distinct vertices with the prescribed contacts $L,R$ gives a
+certified $C_8$.
+
+There must be at least $u$ other endpoints. If no pattern survives this
+is impossible. It is also impossible when all surviving patterns contain
+one vertex $j$ with $r_j<u$, or with $r_j=u$ and $j\in L$. The latter
+condition accounts for $x$ itself. The certificate checks one of these
+contradictions for every possible earliest pattern. This counts distinct
+neighbors even when their contact sets coincide.
+
+\para{Three and four pairs.}
+The preceding test and Lemma~\ref{paired} leave eight cases for these
+matching sizes. The following indices start at zero in the supplied
+lists. Every stated two-vertex obstruction has a cycle in the certificates.
+\begin{itemize}
+\item For $m=3,d=4$ in rows $24,89,90$, $z=9$ and every vertex has
+room one. Exceeding $14$ requires two spokes per pair. A vertex touching
+both ends of pair zero and a distinct vertex touching both ends of either
+other pair give a $C_8$. Thus all three outside vertices must coincide,
+contradicting degree four.
+\item In row $64$ at the same cap, only $1,3,5$ can have spokes, each
+with room two, and $z=9$. Spokes at $1,3$ force contact sets containing
+$\{1,5\},\{1,3\}$ respectively. Distinct outside endpoints give a $C_8$.
+If $1$ is active, $3$ has at most one spoke. Either way the bound is $14$.
+\item For $m=4$, row $2543$ at $d=4,5,6$ has $z=13$. At most one of
+$3,5,7$ can be active. Each forces precisely the contacts consisting of
+itself and $1$, and any two distinct such types give a $C_8$. Root $1$
+is inactive. The four even roots have room $d-4$, so at most
+$3(d-4)+(d-3)$ spokes are possible by the paired count.
+\item In row $388$ at six, $z=18$. The only active candidates $0,5,7$
+force singleton contact sets. Two distinct active roots force a joining
+edge between the outside vertices, completing an eight-cycle. At most
+one root contributes, with room two.
+\end{itemize}
+
+\newpage
+\section{Five pairs and certificate verification}\label{cert}
+Nine of the $21$ exceptional five-pair cases close by the single-root
+test and the paired count. The remaining twelve use two graphs.
+
+\para{Row zero, caps six through fifteen.}
+Here $B$ is a $K_5$ on vertices $c_i$ with one matched leaf $\ell_i$
+at each core vertex. At most one spoke can have a leaf as its root.
+Indeed, if $\ell_i x$ is a spoke, $x$ sees no other matched leaf,
+since the two leaves and a spanning core path close an eight-cycle.
+Strength then forces $x$ to see every $c_j$ with $j\ne i$.
+
+Suppose two such spokes have outside endpoints $x,y$. Sharing an
+outside endpoint is excluded by the preceding observation. For spokes
+at the same leaf, take $x,\ell_i,y$ followed by a spanning core path
+with both ends different from $c_i$, and close at $x$. For distinct
+leaves $i,j$, order the core $c_i,a,c_j,b,c$ and take the cycle
+$x,\ell_i,c_i,y,a,c_j,b,c,x$. Both are forbidden.
+The number of edges incident to the core is at most
+$10+5(d-4)$. Adding the possible extra edge gives $5d-9\le T(d)$.
+
+\para{Row 467, caps six and seven.}
+Here $z=17$ and the possible roots are $0,2,5,7,8$, with inside
+degrees $5,4,5,5,4$. A spoke at $2$ forces contacts $\{2,9\}$, and
+a spoke at $8$ forces $\{3,8\}$. Strength forces all edges between
+these two classes of outside vertices. With two distinct vertices
+$x_1,x_2$ in the first class and two $y_1,y_2$ in the second,
+\[
+ x_1,2,x_2,y_1,8,9,3,y_2,x_1
+\]
+is an eight-cycle. One class therefore has size at most one, giving
+$\edges\le17+3(d-5)+(d-4)+1\le T(d)$.
+This completes the upper bound and the proof of Theorem~\ref{main}.
+
+\para{How to check the finite parts.}
+The Lean source is under \file{MathProofs/C8StrongClique}.
+The graph entries are adjacency rows as on page one. A cycle code gives
+eight base-sixteen digits, least significant first. The checker requires
+distinct in-range vertices and each successive edge including the last
+to first. A relabelling must be a permutation, carry pairs to pairs,
+and agree on every adjacency bit. The completion trees split on missing
+edges in lexicographic order. Presence can be cut only by a cycle.
+At leaves the verified relabelling points to a complete row.
+Theorems \file{checkedRows} and \file{checkedApply} transport bounds to the
+same graphs by equality of the entire row lists. The entry point
+\file{C8Profile.exact\_profile} states that $T(d)$ is the greatest
+attainable size for every natural $d$.
+
+\begin{thebibliography}{1}
+\bibitem{cvb}
+W. Cames van Batenburg, R. J. Kang and F. Pirot.
+\emph{Strong cliques and forbidden cycles}. Conjecture 7.
+\url{https://arxiv.org/abs/1903.06087}.
+\end{thebibliography}
+\end{document}

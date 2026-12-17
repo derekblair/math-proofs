@@ -1,0 +1,11 @@
+README.md: OK
+carry-audit.cpp: OK
+carry.py: OK
+WithinTwo.lean: OK
+replay.sh: OK
+independent affine-comp audit for 2 labels: 1 5 17 19 10 4 0 
+independent affine-comp audit for 3 labels: 1 70 550 1279 1434 1203 697 349 126 45 0 
+s 2 local alphabet 5 exact paired-affine layer sizes [1, 5, 17, 19, 10, 4, 0]
+s 3 local alphabet 70 exact paired-affine layer sizes [1, 70, 550, 1279, 1434, 1203, 697, 349, 126, 45, 0]
+'WithinTwo.counts' depends on axioms: [propext]
+EXACT WITHIN-PART CORRIDORS REPLAY COMPLETE

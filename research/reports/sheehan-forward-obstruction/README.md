@@ -1,0 +1,31 @@
+# A 4-edge-connected obstruction to forward-only Hamiltonian switches
+
+**Result.** There are infinitely many simple 4-regular, 4-edge-connected graphs G with a Hamilton cycle C such that orienting C consistently and leaving every complementary edge usable in both directions gives a digraph with exactly one directed Hamilton cycle. Nevertheless these graphs have at least 15^r undirected Hamilton cycles, where r is their number of nine-vertex blocks. Thus a search that never changes direction on C can fail completely, even when the graph has exponentially many alternative undirected cycles. This is an obstruction to a proof method, not a counterexample to Sheehan's conjecture.
+
+## Graph family
+
+Take r cyclically ordered blocks of size nine, r even and at least two. Within each, use labels 0,...,8. The Hamilton cycle C runs through each block in increasing order, then goes from 8 in one block to 0 in the next. The complement F has within each block the triangles on {1,4,6} and {3,5,7}, and the path 0–2–8. In addition pair blocks half a cycle apart: put r=2m and, for each j from 0 to m−1, join the two 0-vertices of blocks j and j+m and join their two 8-vertices. The two local paths and two links form a six-cycle. Thus F is a spanning 2-factor edge-disjoint from C; the graph is simple and 4-regular.
+
+For comparison an unpaired variant closes each 0–2–8 path by the edge 8–0 of its own block, instead of adding the cross-block links. It has three complementary triangles per block and can use any r≥2; it has edge connectivity two. The following local argument works for both variants.
+
+## Why the mixed digraph has one directed Hamilton cycle
+
+In a fixed block let U be the seven vertices 1,...,7. Every arc incident to U lies in that block. A global directed Hamilton cycle H gives indegree and outdegree one at each vertex of U, and degree at most one in each direction at endpoints 0 and 8 when restricted to the arcs incident to U. There cannot be a directed cycle wholly in this local restriction: such a cycle would be a proper directed circuit of H of length at most nine, smaller than the graph. Therefore every vertex followed along successive chosen local arcs reaches an undefined successor in at most nine steps.
+
+[ForwardGadget.lean](ForwardGadget.lean) kernel-checks each of the 13,122 possible local successor selections. Exactly 61 meet the indegree restrictions, and the only acyclic one is the forward path 0→1→...→8. The bridge to the finite table is direct: the candidate successors are precisely the listed arcs incident to U, and the two endpoints can use none. Iterating a successor nine times is a valid acyclicity test on nine labels with a designated undefined value. In particular H contains every forward block path.
+
+At this point every 0-vertex has its outgoing arc determined, and every 8-vertex has its incoming arc determined. Neither orientation of a same-role cross-block edge is then usable, since it would take a second outgoing arc at a 0-vertex or a second incoming arc at an 8-vertex. In the unpaired variant the within-block edge 8→0 would close a forbidden proper cycle. Therefore each block has to use its forward connector and H=C. The argument uses bidirectional F, so also rules out every particular choice of orientation of F. Reversing a putative second Hamilton cycle has the same implication, so any second cycle must use edges of C in both directions when traversed.
+
+## Why the graph is 4-edge-connected
+
+Since G is Eulerian and connected, a smaller cut would have size two. Such a cut must consist of two C edges and no F edge, because C is spanning and contributes an even positive number of cut edges. The corresponding nontrivial vertex side would therefore be a cyclic interval in C and a union of whole F-components.
+
+If that interval includes a six-cycle of F and misses another, their 0-vertices alternate included/excluded: for j<k<m, the labels of those paired blocks occur in order j, k, j+m, k+m. No cyclic interval gives that four-point membership pattern. If the side includes no six-cycle, it excludes all the vertices of local labels 0, 2 and 8. Any nonempty cyclic interval avoiding these has to lie in one of the remaining gaps. No such gap contains a union of whole complementary triangles: the single-label gap is not a triangle, and the other nonempty gap 3,4,5,6,7 contains only {3,5,7} as a whole triangle, which is not a contiguous interval. If the side includes every six-cycle, apply the preceding observation to the complement instead. Thus no 2-edge-cut exists; a singleton has degree four, so the connectivity is exactly four.
+
+The statement is edge-connectivity, not vertex-connectivity: the two endpoint vertices of a block form a vertex cut.
+
+## Undirected cycles and checks
+
+The local undirected graph has exactly fifteen spanning paths from 0 to 8, counted in Lean and independently by enumerating the 7! orders of the interior. Any independent choice of one such path in each block, connected by the fixed forward connectors as undirected edges, gives a Hamilton cycle. Distinct choices are distinct edge sets, because the undirected path is uniquely ordered from its endpoint 0. Thus both graph families have at least 15^r undirected Hamilton cycles. In the unpaired family the count is exactly 15^r: the cut of each block has only its two connector edges, so a spanning cycle uses both and restricts to a spanning path of that block. The closing arc 8–0 is not part of such a spanning path from 0 to 8.
+
+Run [verify.sh](verify.sh) from the pinned Lean project. The Python audit independently reconstructs every local arc, counts the degree-valid and acyclic restrictions, checks the fifteen undirected paths, checks directed uniqueness by exact whole-graph path DP at 18–36 vertices, and verifies edge connectivity by unit-capacity flow at sizes up to 72. Lean checks the full finite local table and undirected path count; the infinite assembly and cut argument are written proofs. Interactive Gemini 4 Neon XHigh proposed the gadget on the public problem. Its complete finite certificate and the 15^r count were independently reconstructed. The [primary degree-17 result](https://arxiv.org/abs/2611.06985) does not settle Sheehan's unrestricted degree-four conjecture, which is not claimed here. No priority claim is made.

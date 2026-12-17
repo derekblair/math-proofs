@@ -1,0 +1,30 @@
+coverage.cpp: OK
+helpers.cpp: OK
+mixed.cpp: OK
+packed.cpp: OK
+OppositeArmPair.lean: OK
+audit_opposite_disjoint.py: OK
+verify_v_line_projection.py: OK
+README.md: OK
+replay.sh: OK
+/tmp/peter-five-closure/profiles.txt: OK
+disjoint paired arm cap-free 775 x 17595
+base leaves 105 relations 11025
+scanned 1000000 pass 749859 misses 250140/248891 inspected 701969011
+scanned 2000000 pass 1602799 misses 397200/393874 inspected 1196440003
+scanned 3000000 pass 2500571 misses 499428/495174 inspected 1555748465
+scanned 4000000 pass 3412975 misses 587024/582574 inspected 1894966094
+scanned 5000000 pass 4387214 misses 612785/608154 inspected 2013708960
+scanned 6000000 pass 5363206 misses 636793/631978 inspected 2122992942
+scanned 7000000 pass 6330232 misses 669767/664654 inspected 2259667174
+scanned 8000000 pass 7321886 misses 678113/672908 inspected 2306444755
+scanned 9000000 pass 8296056 misses 703943/698501 inspected 2418351017
+scanned 10000000 pass 9275576 misses 724423/718847 inspected 2514359782
+scanned 11000000 pass 10268114 misses 731885/726287 inspected 2559771061
+scanned 12000000 pass 11260897 misses 739102/733265 inspected 2601973925
+scanned 13000000 pass 12256553 misses 743446/737527 inspected 2629628009
+exact cap-free subset witnesses, pairs 13636125 proved 12883086 other 753039 distinct 747105
+exact cap-free subset witnesses, pairs 13636125 proved 12883086 other 753039 distinct 747105
+mixed placed leaves test rows 747105, normals 132300, colour selections 25033694, candidate words 19690201787, misses 0
+mixed placed leaves test rows 747105, normals 132300, colour selections 25033694, candidate words 19690201787, misses 0
+disjoint literal pivot controls [miss,hit]: [721, 1279]

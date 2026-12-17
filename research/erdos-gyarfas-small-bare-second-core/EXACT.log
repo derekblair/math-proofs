@@ -1,0 +1,1 @@
+clean union arithmetic, dirty residuals and expensive types: [252, 198, 168, 114, 84, 30] [(3, 1, 0, 2, 2), (4, 1, 2, 1, 1), (5, 1, 4, 0, 0), (5, 1, 0, 4, 4), (6, 1, 2, 3, 3)]

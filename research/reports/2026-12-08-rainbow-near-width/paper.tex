@@ -1,0 +1,362 @@
+\documentclass[11pt]{article}
+\usepackage{lmodern}
+\usepackage[T1]{fontenc}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\N}{\mathbb{N}}
+\title{A Rainbow-Matching Improvement\protect\\to a Near-Width Criterion}
+\author{Derek Blair}
+\date{December 9, 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+For a finite simple graph with at least one edge, maximum degree at most
+four, and a proper edge coloring using each color at most twice, we give
+an exchange argument for the bound $|E|\leq 7m-1$, where $m$ is the maximum
+size of a rainbow matching. Within the signed-sunflower framework of a
+preceding report, this reduces certain mark caps to $70$ and $1208$ and
+gives conditional near-width criteria $D\geq73$, $w\geq D-2$ and
+$D\geq1212$, $w\geq D-3$ for a balanced pair in a finite poset.
+The accompanying Lean module verifies exactly six arithmetic and local
+equality-pattern checkpoints. The graph exchange, the poset interpretation,
+and the use of Brooks' theorem remain prose arguments. This is restricted
+progress, not a proof of the general $1/3$--$2/3$ conjecture or a claim of
+priority.
+\end{abstract}
+
+\section{The graph inequality}
+
+A matching is \emph{rainbow} if its edges have distinct colors. A proper
+edge coloring assigns different colors to edges with a common endpoint.
+The following theorem is established by the prose argument below; its
+complete statement has not been formalized in the attached Lean module.
+
+\begin{theorem}\label{thm:graph}
+Let $G$ be a finite simple graph with $E(G)\ne\emptyset$ and maximum
+degree at most four. Suppose that its edges are properly colored and
+each color occurs on at most two edges. If $m$ is the maximum size of a
+rainbow matching in $G$, then
+\[
+                         |E(G)|\leq 7m-1.
+\]
+\end{theorem}
+
+The edge-nonemptiness assumption makes $m\geq1$. A graph with vertices but
+no edges would not satisfy the displayed inequality with integer
+subtraction.
+
+\begin{proof}[Proof outline with the equality case]
+Choose a maximum rainbow matching $M$, and let $S$ be its $2m$ endpoints.
+Call a color \emph{old} if it occurs in $M$ and \emph{free} otherwise.
+Let $o$ count old edges, $i$ free edges with both endpoints in $S$, and
+$c$ free edges with exactly one endpoint in $S$. Every free edge meets
+$S$, since a free edge outside $S$ would enlarge $M$. Thus
+\[
+ |E(G)|=o+i+c,\qquad o\leq2m,\qquad 2i+c\leq6m.
+\]
+The last inequality holds because every vertex of $S$ is incident to its
+matching edge and hence to at most three free edges.
+
+For $uv\in M$, let $a$ and $b$ count the free crossing edges at $u$ and
+$v$, respectively. Both are at most three. If both are positive, a fixed
+crossing edge on either side can conflict with at most two on the other
+side: at most one has the same outside endpoint, and at most one has the
+same color. Here simplicity and proper coloring are used. Two crossing
+edges on opposite sides that do not conflict would replace $uv$ and
+enlarge the rainbow matching. Consequently $a+b\leq4$; if one side is
+zero, the bound also holds. Summing over $M$ gives $c\leq4m$, whence
+\[
+                         o+i+c\leq7m.
+\]
+
+Suppose equality holds. The three preceding inequalities must all
+saturate. Every endpoint in $S$ therefore has exactly three free
+incidences and degree four. Every old color has a second edge, called
+its \emph{mate}, and all such mates are outside $S$. Each edge $uv\in M$
+has exactly four free crossing edges. Their distribution cannot be
+$3+1$: the single edge on one side cannot conflict with all three
+edges on the other. It is therefore $2+2$.
+
+Write the two crossing edges at $u$ as $ux,uy$. Since every pair across
+the two sides conflicts, the crossing edges at $v$ must be $vx,vy$,
+with colors swapped: the colors of $ux$ and $vy$ agree, as do those of
+$uy$ and $vx$. Indeed, one edge cannot share its outside endpoint with
+both opposite edges, nor can it share its color with both; the two
+conflicts must use the two different reasons.
+
+Replace $uv$ by $ux$. The resulting matching is rainbow and still has
+size $m$. The mate of $uv$ must contain $x$: otherwise it has a newly
+free color and is disjoint from all endpoints of this new matching,
+giving an augmentation. Replacing $uv$ by $uy$ similarly forces that
+mate to contain $y$, so the mate is $xy$.
+
+The exterior pairs $\{x,y\}$ of different matching edges are disjoint.
+An overlap at $x$ would give $x$ at least four crossing edges and an old
+mate, contradicting the degree bound. All free crossing edges belong
+to these blocks; all old edges outside $S$ are their mates; and no free
+edge lies outside $S$. Thus $x$ has exactly the three incident edges
+$xu,xv,xy$. But $M-uv+ux$ is another maximum rainbow matching, so the
+same equality argument forces each of its endpoints, including $x$,
+to have degree four. This contradiction excludes equality. Integrality
+now gives $|E(G)|\leq7m-1$.
+\end{proof}
+
+\section{Conditional application to near-width posets}
+
+For a finite poset, a \emph{balanced pair} is a pair of distinct elements
+for which each relative order occurs in at least one third of the linear
+extensions. Let $D$ be the maximum degree of the incomparability graph
+and $w$ the width. We use the notation and premises of the signed-sunflower
+report~\cite{prior}. In that framework $F(a,b)$ caps the number of marks
+without a balanced pair when each mark has at most $a$ lower and $b$
+upper outside misses, after removal of any fixed common signed core.
+
+The application below depends on the preceding report's pair-shuffle
+criterion, signed-sunflower exclusions, private padding, common-core
+inheritance, and treatment of neutral outside vertices. These inputs,
+as well as their connection to posets, are not proved by the present
+Lean module.
+More specifically, the pair-shuffle criterion requires both directional
+quantities $|L_b\setminus L_a|+|H_a\setminus H_b|$ and
+$|L_a\setminus L_b|+|H_b\setminus H_a|$ to be at most one. Five miss sets
+forming a sunflower give a balanced pair; three suffice when all
+successor sets or all predecessor sets agree. The criteria persist on
+restriction to marks and removal of a common signed core, while private
+dummy points preserve the relevant intersection cores and petals.
+
+\begin{proposition}[Consequence within the preceding framework]
+Under those signed-sunflower premises, the three-miss and four-miss
+total caps can be taken as $70$ and $1208$, respectively. Thus the
+framework gives a balanced pair whenever either
+\[
+ D\geq73\quad\hbox{and}\quad w\geq D-2,
+ \qquad\text{or}\qquad
+ D\geq1212\quad\hbox{and}\quad w\geq D-3.
+\]
+\end{proposition}
+
+\begin{proof}[Conditional derivation]
+In shape $(2,1)$, pad each mark privately to two lower points and one
+upper point. Two triples sharing two points share genuine points, so
+the earlier pair-shuffle criterion gives a balanced pair. In the
+remaining case, the lower pairs form a simple graph and the upper point
+is the edge color. Equal colors on incident edges would yield a
+two-point intersection, so this coloring is proper. The earlier
+sunflower bounds give lower-point incidence at most four and upper-point
+incidence at most two. A rainbow matching of size five would give five
+disjoint padded triples, forbidden by the earlier signed-sunflower
+criterion. Theorem~\ref{thm:graph} therefore gives $F(2,1)\leq27$ for a
+nonempty family; the empty family satisfies this cap directly. By
+duality, $F(1,2)\leq27$. Together with the preceding bounds
+$F(3,0),F(0,3)\leq8$, this gives
+\[
+                         8+27+27+8=70.
+\]
+
+For four misses, use the prior intersection-neighborhood bound. For
+shape $(a,b)$ the intersection graph has degree at most
+\[
+ d=a\bigl(F(a-1,b)-1\bigr)+b\bigl(F(a,b-1)-1\bigr),
+\]
+with zero-coefficient terms omitted. A clique of order $d+1$ would
+saturate every point group of a selected quadruple and force every
+pair of clique members to intersect in exactly one point. In each
+shape $(4,0),(3,1),(2,2)$, there are at least two positive groups and
+one group has more than three members. A member of another group can
+meet at most three members of this larger group: its three remaining
+points each meet at most one, since two members of the larger group
+already share its base point. This excludes $K_{d+1}$.
+
+Brooks' theorem then bounds the chromatic number by $d$; here
+$d=28,85,104$, so the odd-cycle exception causes no difficulty.
+The previous sunflower criteria bound the independence number by two
+for pure shapes and four for mixed shapes. Hence the caps are
+\[
+\begin{array}{c|c|c|c}
+\text{shape}&d&\text{independence cap}&\text{mark cap}\\ \hline
+(4,0)&4(8-1)=28&2&56\\
+(3,1)&3(27-1)+(8-1)=85&4&340\\
+(2,2)&4(27-1)=104&4&416
+\end{array}
+\]
+and duality yields total cap $2\cdot56+2\cdot340+416=1208$.
+
+Choose an antichain of size $w$. Each mark already has $w-1$
+incomparabilities within it. Thus $w\geq D-2$ leaves at most three
+outside misses, while $w\geq D-3$ leaves at most four. The stated degree
+assumptions imply $w\geq71$ and $w\geq1209$, respectively, exceeding the
+two caps. Neutral outside vertices consume budget at every mark and
+are handled by the prior smaller-budget case. The signed counts use
+the preceding report's padded partitions and common-core inheritance;
+they do not modify the poset.
+\end{proof}
+
+\section{The exact six formal checkpoints}
+
+All declarations below belong to the namespace
+\texttt{SignedWidthRainbow} in \texttt{RainbowNearWidth.lean}.
+All variables in this section range over $\N$. These statements contain
+no graph or poset objects.
+
+\paragraph{1. \texttt{count\_bound}.}
+For $m,o,i,c\in\N$, the assumptions
+\[
+ o\leq2m,\qquad 2i+c\leq6m,\qquad c\leq4m
+\]
+imply $o+i+c\leq7m$. This is the non-strict arithmetic counting step;
+the graph-theoretic justification of its assumptions is external.
+
+\paragraph{2. \texttt{saturation}.}
+Under the same three inequalities, $o+i+c=7m$ implies
+\[
+ o=2m,\qquad 2i+c=6m,\qquad c=4m.
+\]
+This proves numerical saturation, not the subsequent graph exchanges.
+
+\paragraph{3. \texttt{two\_by\_two}.}
+Suppose $y_0\ne y_1$, $c_0\ne c_1$, $d_0\ne d_1$, and
+\[
+ x_j=y_k\ \lor\ c_j=d_k\qquad(j,k\in\{0,1\}).
+\]
+Then one of the following two patterns holds:
+\[
+\begin{split}
+ &(x_0=y_0\ \land\ x_1=y_1\ \land\ c_0=d_1\ \land\ c_1=d_0),\\
+ &\hspace{2em}\text{or}\\[-4pt]
+ &(x_0=y_1\ \land\ x_1=y_0\ \land\ c_0=d_0\ \land\ c_1=d_1).
+\end{split}
+\]
+No assumption $x_0\ne x_1$ is needed; it follows from the conclusion.
+The interpretation of these natural numbers as endpoints and colors
+is not part of the formal statement.
+
+\paragraph{4. \texttt{three\_by\_one\_impossible}.}
+If $x_0,x_1,x_2$ are pairwise distinct, $c_0,c_1,c_2$ are pairwise
+distinct, and
+\[
+ x_j=y\ \lor\ c_j=d\qquad(j\in\{0,1,2\}),
+\]
+then \texttt{False}. This deliberately proves that a local conflict
+pattern is impossible; it is not a graph existence assertion.
+
+\paragraph{5. \texttt{new\_caps}.}
+The following six equalities are proved as a single conjunction:
+\[
+\begin{aligned}
+ 7\cdot4-1&=27,&2\cdot8+2\cdot27&=70,\\
+ 2\bigl(4(8-1)\bigr)&=56,&4\bigl(3(27-1)+(8-1)\bigr)&=340,\\
+ 4\bigl(4(27-1)\bigr)&=416,&2\cdot56+2\cdot340+416&=1208.
+\end{aligned}
+\]
+These are numerical identities, not formal bounds on the function $F$.
+
+\paragraph{6. \texttt{degree\_translation}.}
+For $D,w\in\N$, the module proves the conjunction
+\[
+\begin{aligned}
+ &(73\leq D\ \Longrightarrow\ D\leq w+2\ \Longrightarrow\ 71\leq w),\\
+ &(1212\leq D\ \Longrightarrow\ D\leq w+3\ \Longrightarrow\ 1209\leq w).
+\end{aligned}
+\]
+This is the final arithmetic translation, without a formal poset model.
+
+\clearpage
+\section{Lean verification and scope of the certificate}
+
+On December 9, 2026, the sole Lean source in this dossier was freshly
+checked at repository head
+\begin{center}\small\texttt{b9854f4436eb88340003e766f79924d0522c73d6}.\end{center}
+The clean-state check found no stale compiled artifacts for this module.
+The repository pin is Lean 4.35.0, commit
+\begin{center}\small\texttt{eb6cafb7290e8bd5f2937522d8d804f58f02bafc}.\end{center}
+From the dossier
+directory, the verification command was:
+\begin{small}
+\begin{verbatim}
+/home/derekblair/.elan/bin/lean +leanprover/lean4:v4.35.0 \
+  --trust=0 -DwarningAsError=true \
+  -o /tmp/math-verify-339/RainbowNearWidth.olean \
+  RainbowNearWidth.lean
+\end{verbatim}
+\end{small}
+It exited with code $0$, with no warnings. A second source replay with
+the dossier's stated Lean 4.34.1 also exited with code $0$, with identical
+axiom output. The source imports only
+\texttt{Lean.\allowbreak Elab.\allowbreak Tactic.\allowbreak Omega};
+Mathlib was neither imported nor rebuilt. The repository's actual
+Mathlib revision is
+\begin{center}\small\texttt{56a005855ea17e0b0958f73ec801ae140b0a1679}.\end{center}
+The README's statement that the surrounding project uses an earlier
+Lean/Mathlib pin is stale at this head.
+
+A whole-dossier token scan found zero occurrences of \texttt{sorry},
+\texttt{admit}, \texttt{native\_decide}, or \texttt{axiom} as whole words
+in Lean files. The six embedded \texttt{\#print axioms} commands produced
+the following dependencies:
+\[
+\begin{array}{l|c|c|c}
+\text{declaration}&\texttt{propext}&\texttt{Classical.choice}&\texttt{Quot.sound}\\ \hline
+\texttt{count\_bound}&+&&+\\
+\texttt{saturation}&+&+&+\\
+\texttt{two\_by\_two}&+&+&+\\
+\texttt{three\_by\_one\_impossible}&+&&+\\
+\texttt{new\_caps}&&&\\
+\texttt{degree\_translation}&+&+&+
+\end{array}
+\]
+A plus sign indicates an axiom dependency. There are no other
+axiom dependencies; \texttt{new\_caps} is axiom-free.
+The source SHA-256 is
+\begin{small}
+\begin{verbatim}
+923ce78e63e04384185bc3554674707a988e2a5883719d0438f4f6bd9019e302
+\end{verbatim}
+\end{small}
+
+These checks certify the six statements in the preceding section.
+They do not certify Theorem~\ref{thm:graph} end to end, the
+maximum-matching exchange, Brooks' theorem, the signed-sunflower
+premises, or the asserted balanced-pair conclusion. The dossier's
+partial scope is therefore essential to interpreting the certificate.
+Full commands, exit codes, and axiom output are recorded separately in
+\texttt{VERIFY-339.md}.
+
+\clearpage
+\section{Related work and limits}
+
+The papers of LeSaulnier, Stocker, Wenger, and West~\cite{lesaulnier}
+and of Kostochka and Yancey~\cite{kostochka} concern rainbow matchings
+under minimum color-degree conditions. The bounded source check
+reported in the dossier does not establish priority for the present
+edge-count argument or its conditional poset application. No broader
+literature completeness or novelty claim is made here.
+
+\begin{thebibliography}{9}
+
+\bibitem{prior}
+D.~Blair, \emph{Signed sunflower packing: near-width balance for
+$t=3$ and $t=4$}, research report, December 2026,
+\href{https://github.com/derekblair/math-proofs/pull/334}{math-proofs,
+pull request 334}. Referenced head:
+\begin{center}\small\texttt{114c8398fcc0bc745fc081458ed07ebb56ac5a07}.\end{center}
+
+\bibitem{lesaulnier}
+T.~D.~LeSaulnier, C.~Stocker, P.~S.~Wenger, and D.~B.~West,
+\emph{Rainbow Matching in Edge-Colored Graphs},
+Electronic Journal of Combinatorics \textbf{17}(1) (2010), N26.
+\href{https://doi.org/10.37236/475}{doi:10.37236/475}.
+
+\bibitem{kostochka}
+A.~Kostochka and M.~Yancey,
+\emph{Large Rainbow Matchings in Edge-Coloured Graphs},
+Combinatorics, Probability and Computing \textbf{21}(1--2) (2012),
+255--263.
+\href{https://doi.org/10.1017/S0963548311000605}{doi:10.1017/S0963548311000605}.
+
+\end{thebibliography}
+\end{document}
