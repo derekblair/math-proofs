@@ -1,6 +1,7 @@
 import MathProofs.HasseTreedepth.Problems
 import MathProofs.HasseTreedepth.Programs
 import Mathlib.Data.List.ProdSigma
+import Mathlib.Data.List.GetD
 
 /-!
 # Matrices of enumerated relations, built in polynomial time
@@ -203,6 +204,47 @@ theorem PosetCode.toData_ofEnum_eq {X D : Type} [FinEnum X] (lt : X → X → Pr
     (PosetCode.ofEnum lt).toData = matrixOf ((FinEnum.toList X).map desc) rel :=
   (rowsOf_enum_desc (fun u v => decide (lt u v)) desc rel h).symm
 
+/-- **The graph code of a list of rows**: the entry `(i, j)` is the `j`-th entry of the `i`-th
+row. -/
+def GraphCode.ofRows (q : ℕ × List (List Bool)) : GraphCode :=
+  ⟨q.1, fun i j => (q.2.getD i []).getD j false⟩
+
+/-- A list of rows, each as long as the list, is the list of rows of the entries read from it. -/
+theorem rowsOf_getD {m : ℕ} (rows : List (List Bool)) (h1 : rows.length = m)
+    (h2 : ∀ r ∈ rows, r.length = m) :
+    rowsOf (fun i j : Fin m => (rows.getD i []).getD j false) = rows := by
+  have hmem : ∀ i (_h : i < rows.length), rows[i] ∈ rows := fun i h => List.getElem_mem (l := rows) h
+  subst h1
+  have hlen : ∀ i (h : i < rows.length), rows[i].length = rows.length := fun i h => h2 _ (hmem i h)
+  rw [rowsOf]
+  refine List.ext_getElem (by simp) fun i hi _ => ?_
+  have hi' : i < rows.length := by simpa using hi
+  rw [List.getElem_map, List.getElem_finRange]
+  refine List.ext_getElem (by simp [hlen i hi']) fun j hj _ => ?_
+  have hj' : j < rows[i].length := by rw [hlen i hi']; simpa using hj
+  rw [List.getElem_map, List.getElem_finRange]
+  show (rows.getD i []).getD j false = rows[i][j]
+  rw [List.getD_eq_getElem rows [] hi', List.getD_eq_getElem rows[i] false hj']
+
+/-- **The code of the graph of a list of rows** is the list of rows, when each row has an entry
+for every vertex. -/
+theorem GraphCode.ofRows_toData {m : ℕ} {rows : List (List Bool)} (h1 : rows.length = m)
+    (h2 : ∀ r ∈ rows, r.length = m) : (GraphCode.ofRows (m, rows)).toData = (m, rows) := by
+  unfold GraphCode.ofRows GraphCode.toData
+  rw [rowsOf_getD rows h1 h2]
+
+/-- The matrix of a relation on a list has a row of the length of the list for each element. -/
+theorem matrixOf_length {D : Type} (L : List D) (rel : D → D → Bool) :
+    (matrixOf L rel).2.length = L.length ∧ ∀ r ∈ (matrixOf L rel).2, r.length = L.length := by
+  refine ⟨List.length_map _, fun r hr => ?_⟩
+  obtain ⟨a, _, rfl⟩ := List.mem_map.1 hr
+  exact List.length_map _
+
+/-- **The graph code of the matrix of a relation on a list** has the matrix as its data. -/
+theorem GraphCode.ofRows_matrixOf {D : Type} (L : List D) (rel : D → D → Bool) :
+    (GraphCode.ofRows (matrixOf L rel)).toData = matrixOf L rel :=
+  GraphCode.ofRows_toData (matrixOf_length L rel).1 (matrixOf_length L rel).2
+
 namespace PTS
 
 variable {M : CostModel} {Γ D : Type} [Code Γ] [Code D]
@@ -218,6 +260,19 @@ theorem matrixOf {L : Γ → List D} {rel : Γ × D × D → Bool} (hL : PTS M L
   have hrow : PTS M fun q : (Γ × List D) × D => q.1.2.map fun b => rel (q.1.1, q.2, b) :=
     ((((fst.comp fst).pair snd).pair (fst.comp snd)).comp (map hr)).of_eq fun _ => rfl
   exact ((hL.comp length).pair (((ident.pair hL).pair hL).comp (map hrow))).of_eq fun _ => rfl
+
+/-- **Graph codes of lists of rows are built in polynomial time.** -/
+theorem ofRows : PTS M GraphCode.ofRows := by
+  have h2 : PTS M fun q : ℕ × List (List Bool) =>
+      (q.1, (List.range q.1).map fun a => (List.range q.1).map fun b =>
+        (q.2.getD a []).getD b false) := by
+    pts
+  refine h2.recode fun q => ?_
+  have h3 : rowsOf (fun i j : Fin q.1 => (q.2.getD i []).getD j false) =
+      (List.range q.1).map fun a => (List.range q.1).map fun b => (q.2.getD a []).getD b false :=
+    rowsOf_eq_range _ (fun a b => (q.2.getD a []).getD b false) fun _ _ => rfl
+  show enc (q.1, rowsOf (fun i j : Fin q.1 => (q.2.getD i []).getD j false)) = _
+  rw [h3]
 
 end PTS
 

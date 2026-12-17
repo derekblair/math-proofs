@@ -657,13 +657,19 @@ theorem all : PT M fun l : List Bool => l.all id := by
   exact ⟨_, h, c, 1, fun l => Nat.mul_le_mul_left _ (by
     have := length_le_csize l; simp only [pow_one]; omega)⟩
 
+/-- The length of the list of a pair is below the size of the pair. -/
+theorem polyIn_length_snd {α γ : Type} [Code α] [Code γ] :
+    PolyIn (fun q : γ × List α => q.2.length) csize :=
+  PolyIn.self.mono fun q => (length_le_csize q.2).trans (csize_snd_le q)
+
 /-- Folding a list from the left, with an environment. The step runs in time `t (γ, acc, a)`,
-bounded by `B γ a` on the accumulators that have the property `P`; the first accumulator has
-`P` and every step preserves it. -/
+bounded by `B (γ, l)` on the accumulators `acc` that have the property `P (γ, l) acc`, for the
+elements `a` of the list `l`; the first accumulator has `P (γ, l)` and the steps preserve it. -/
 theorem foldl {α β γ : Type} [Code α] [Code β] [Code γ] {f : γ × β × α → β} {t : γ × β × α → ℕ}
-    {P : β → Prop} {B : γ → α → ℕ} (init : β) (h : M.Runs f t) (hinit : P init)
-    (hstep : ∀ γ a acc, P acc → P (f (γ, acc, a))) (hb : ∀ γ a acc, P acc → t (γ, acc, a) ≤ B γ a)
-    (hB : PolyIn (fun q : γ × α => B q.1 q.2) csize) :
+    {P : γ × List α → β → Prop} {B : γ × List α → ℕ} (init : β) (h : M.Runs f t)
+    (hP : ∀ q : γ × List α, P q init ∧ ∀ a ∈ q.2, ∀ acc, P q acc → P q (f (q.1, acc, a)))
+    (hb : ∀ q : γ × List α, ∀ a ∈ q.2, ∀ acc, P q acc → t (q.1, acc, a) ≤ B q)
+    (hB : PolyIn B csize) :
     PT M fun q : γ × List α => q.2.foldl (fun acc a => f (q.1, acc, a)) init := by
   obtain ⟨c1, hc1⟩ := M.const (α := γ × List α) init
   obtain ⟨c0, hid⟩ := M.fst (α := γ) (β := List α)
@@ -672,23 +678,30 @@ theorem foldl {α β γ : Type} [Code α] [Code β] [Code γ] {f : γ × β × �
   have hfold := M.foldl h
   set d : ℕ := c0 + c1 + c2 + 1 with hd
   have hrun : M.Runs (fun q : γ × List α => q.2.foldl (fun acc a => f (q.1, acc, a)) init)
-      (fun q => (q.2.map fun a => B q.1 a + d).sum + q.2.length + 1 + d) := by
+      (fun q => q.2.length * (B q + d) + q.2.length + 1 + d) := by
     refine M.mono (M.comp hshape hfold) fun q => ?_
+    have hmem : ∀ p ∈ foldAccs (fun acc a => f (q.1, acc, a)) init q.2, p.2 ∈ q.2 := by
+      intro p hp
+      have h := List.mem_map_of_mem (f := Prod.snd) hp
+      rwa [foldAccs_snd] at h
     have hsum : ((foldAccs (fun acc a => f (q.1, acc, a)) init q.2).map
         fun p => t (q.1, p.1, p.2)).sum ≤
-        ((foldAccs (fun acc a => f (q.1, acc, a)) init q.2).map (fun p => B q.1 p.2)).sum :=
-      List.sum_le_sum fun p hp => hb q.1 p.2 p.1 (foldAccs_induct hinit
-        (fun a ha acc hacc => hstep q.1 a acc hacc) p hp)
-    have heq : (foldAccs (fun acc a => f (q.1, acc, a)) init q.2).map (fun p => B q.1 p.2) =
-        q.2.map (B q.1) := foldAccs_map_snd _ _ _ _
+        ((foldAccs (fun acc a => f (q.1, acc, a)) init q.2).map fun p => B q).sum :=
+      List.sum_le_sum fun p hp => hb q p.2 (hmem p hp) p.1
+        (foldAccs_induct (hP q).1 (hP q).2 p hp)
+    have heq : (foldAccs (fun acc a => f (q.1, acc, a)) init q.2).map (fun p => B q) =
+        q.2.map fun _ => B q := foldAccs_map_snd _ _ _ (fun _ => B q)
     rw [heq] at hsum
-    have hsplit : (q.2.map fun a => B q.1 a + d).sum = (q.2.map (B q.1)).sum + d * q.2.length := by
-      simp [mul_comm]
-    rw [hsplit]
+    have hsplit : (q.2.map fun _ => B q).sum = q.2.length * B q := by
+      induction q.2 with
+      | nil => simp
+      | cons a l ih => simp only [List.map_cons, List.sum_cons, List.length_cons, ih]; ring
+    rw [hsplit] at hsum
     dsimp only
+    rw [mul_add]
     omega
-  exact ⟨_, hrun, ((polyIn_sum_env (v := fun q : γ × α => B q.1 q.2 + d) (hB.add (PolyIn.const d))).add
-    (PolyIn.const d)).mono fun q => le_rfl⟩
+  refine ⟨_, hrun, (((polyIn_length_snd.mul (hB.add (PolyIn.const d))).add polyIn_length_snd).add
+    (PolyIn.const 1)).add (PolyIn.const d)⟩
 
 end PT
 
