@@ -20,6 +20,7 @@ import MathProofs.ATSPCore.TypedGates
 import MathProofs.ATSPCore.TypedRecognition
 import MathProofs.ATSPCore.TypedGuessGates
 import MathProofs.ATSPCore.TypedGuessRecognition
+import MathProofs.ATSPCore.TypedGuessSearch
 
 /-! Exact structured-core tour solver and component bounds.
 See the preprint and verification record for resource assumptions. -/

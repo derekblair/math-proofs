@@ -304,6 +304,193 @@ import MathProofs.ATSPCore
 #check ATSPCore.Circuit.guess_recognition
 #check ATSPCore.Circuit.guess_agrees
 #check ATSPCore.Circuit.cell_guess
+#print ATSPCore.Cells.GuessAux
+#print ATSPCore.Cells.GCell
+#print ATSPCore.Cells.levelTime
+#print ATSPCore.Cells.searchTime
+#print ATSPCore.Cells.typesTime
+#print ATSPCore.Cells.guessTime
+#print ATSPCore.Cells.guessSearchCode
+#print ATSPCore.Cells.typesCode
+#print ATSPCore.Cells.guessCmdCode
+#print ATSPCore.Cells.guessCells
+#print ATSPCore.Cells.Matches
+#print ATSPCore.Cells.Rejected
+#print ATSPCore.Cells.GuessFound
+#print ATSPCore.Cells.Written
+#print ATSPCore.Cells.GuessFixed
+#check ATSPCore.Cells.Level.rest_subset
+#check ATSPCore.Cells.Level.wrap_sim
+#print axioms ATSPCore.Cells.Level.rest_subset
+#print axioms ATSPCore.Cells.Level.wrap_sim
+#check ATSPCore.Cells.Written.mono
+#check ATSPCore.Cells.written_not_data
+#check ATSPCore.Cells.hit_not
+#check ATSPCore.Cells.GuessFixed.not_hit
+#check ATSPCore.Cells.GuessFixed.not_written
+#check ATSPCore.Cells.Anchored.not_written
+#check ATSPCore.Cells.anchor_quiet
+#check ATSPCore.Cells.second_quiet
+#check ATSPCore.Cells.reps_quiet
+#check ATSPCore.Cells.GuessLoaded.congr
+#check ATSPCore.Cells.searchInto
+#check ATSPCore.Cells.search_written
+#check ATSPCore.Cells.guessSearchAt_writes
+#check ATSPCore.Cells.typeLevels_writes
+#check ATSPCore.Cells.secondRun_writes
+#check ATSPCore.Cells.guessSearchCmd_writes
+#check ATSPCore.Cells.typeLevels_dataFree
+#check ATSPCore.Cells.secondRun_dataFree
+#check ATSPCore.Cells.guessSearchCmd_dataFree
+#check ATSPCore.Cells.repsLevel_fixed
+#check ATSPCore.Cells.secondLevel_anchored
+#check ATSPCore.Cells.repsLevel_body
+#check ATSPCore.Cells.secondLevel_body
+#check ATSPCore.Cells.anchorLevel_body
+#check ATSPCore.Cells.repsLevel_apart
+#check ATSPCore.Cells.secondLevel_apart
+#check ATSPCore.Cells.anchorLevel_apart
+#check ATSPCore.Cells.answer_not_cells
+#check ATSPCore.Cells.GuessFound.congr
+#check ATSPCore.Cells.answer_of_found
+#check ATSPCore.Cells.answer_of_clear
+#check ATSPCore.Cells.bits_true
+#check ATSPCore.Cells.bits_of_true
+#check ATSPCore.Cells.decide_of_eq
+#check ATSPCore.Cells.withRep_self
+#check ATSPCore.Cells.withSecond_self
+#check ATSPCore.Cells.withRep_ne
+#check ATSPCore.Cells.reps_withRep
+#check ATSPCore.Cells.guessBits_anchor_withRep
+#check ATSPCore.Cells.guessBits_second_withRep
+#check ATSPCore.Cells.guessBits_anchor_withSecond
+#check ATSPCore.Cells.guessBits_withRep_ne
+#check ATSPCore.Cells.decide_repBits
+#check ATSPCore.Cells.decide_anchorBits
+#check ATSPCore.Cells.decide_secondBits
+#check ATSPCore.Cells.anchor_of_bits
+#check ATSPCore.Cells.second_of_bits
+#check ATSPCore.Cells.reps_of_bits
+#check ATSPCore.Cells.Matches.ext
+#check ATSPCore.Cells.Matches.put
+#check ATSPCore.Cells.Matches.second
+#check ATSPCore.Cells.Matches.anchored
+#check ATSPCore.Cells.guessSearchAt_sim
+#check ATSPCore.Cells.typeLevels_sim
+#check ATSPCore.Cells.secondRun_sim
+#check ATSPCore.Cells.guessSearchCmd_sim
+#check ATSPCore.Cells.guessSearchCmd_run
+#check ATSPCore.Cells.guessSearchCmd_decides
+#check ATSPCore.Cells.reps_count
+#check ATSPCore.Cells.guessSearchAt_size
+#check ATSPCore.Cells.typeLevels_size
+#check ATSPCore.Cells.secondRun_size
+#check ATSPCore.Cells.guessSearchCmd_size
+#check ATSPCore.Cells.anchor_allowed
+#check ATSPCore.Cells.second_allowed
+#check ATSPCore.Cells.reps_allowed
+#check ATSPCore.Cells.Allowed.mono
+#check ATSPCore.Cells.guessSearchAt_uses
+#check ATSPCore.Cells.typeLevels_uses
+#check ATSPCore.Cells.secondRun_uses
+#check ATSPCore.Cells.guessSearchCmd_uses
+#check ATSPCore.Cells.mem_gRoom
+#check ATSPCore.Cells.card_auxIndex
+#check ATSPCore.Cells.card_gRoom
+#check ATSPCore.Cells.guessSearchCmd_room
+#check ATSPCore.Cells.cell_guessSearch
+#check ATSPCore.Cells.nest_mono
+#check ATSPCore.Cells.nest_le
+#check ATSPCore.Cells.levelTime_nest
+#check ATSPCore.Cells.typesTime_nest
+#check ATSPCore.Cells.guessTime_le
+#check ATSPCore.Cells.count_le
+#check ATSPCore.Cells.guessTime_closed
+#print axioms ATSPCore.Cells.Written.mono
+#print axioms ATSPCore.Cells.written_not_data
+#print axioms ATSPCore.Cells.hit_not
+#print axioms ATSPCore.Cells.GuessFixed.not_hit
+#print axioms ATSPCore.Cells.GuessFixed.not_written
+#print axioms ATSPCore.Cells.Anchored.not_written
+#print axioms ATSPCore.Cells.anchor_quiet
+#print axioms ATSPCore.Cells.second_quiet
+#print axioms ATSPCore.Cells.reps_quiet
+#print axioms ATSPCore.Cells.GuessLoaded.congr
+#print axioms ATSPCore.Cells.searchInto
+#print axioms ATSPCore.Cells.search_written
+#print axioms ATSPCore.Cells.guessSearchAt_writes
+#print axioms ATSPCore.Cells.typeLevels_writes
+#print axioms ATSPCore.Cells.secondRun_writes
+#print axioms ATSPCore.Cells.guessSearchCmd_writes
+#print axioms ATSPCore.Cells.typeLevels_dataFree
+#print axioms ATSPCore.Cells.secondRun_dataFree
+#print axioms ATSPCore.Cells.guessSearchCmd_dataFree
+#print axioms ATSPCore.Cells.repsLevel_fixed
+#print axioms ATSPCore.Cells.secondLevel_anchored
+#print axioms ATSPCore.Cells.repsLevel_body
+#print axioms ATSPCore.Cells.secondLevel_body
+#print axioms ATSPCore.Cells.anchorLevel_body
+#print axioms ATSPCore.Cells.repsLevel_apart
+#print axioms ATSPCore.Cells.secondLevel_apart
+#print axioms ATSPCore.Cells.anchorLevel_apart
+#print axioms ATSPCore.Cells.answer_not_cells
+#print axioms ATSPCore.Cells.GuessFound.congr
+#print axioms ATSPCore.Cells.answer_of_found
+#print axioms ATSPCore.Cells.answer_of_clear
+#print axioms ATSPCore.Cells.bits_true
+#print axioms ATSPCore.Cells.bits_of_true
+#print axioms ATSPCore.Cells.decide_of_eq
+#print axioms ATSPCore.Cells.withRep_self
+#print axioms ATSPCore.Cells.withSecond_self
+#print axioms ATSPCore.Cells.withRep_ne
+#print axioms ATSPCore.Cells.reps_withRep
+#print axioms ATSPCore.Cells.guessBits_anchor_withRep
+#print axioms ATSPCore.Cells.guessBits_second_withRep
+#print axioms ATSPCore.Cells.guessBits_anchor_withSecond
+#print axioms ATSPCore.Cells.guessBits_withRep_ne
+#print axioms ATSPCore.Cells.decide_repBits
+#print axioms ATSPCore.Cells.decide_anchorBits
+#print axioms ATSPCore.Cells.decide_secondBits
+#print axioms ATSPCore.Cells.anchor_of_bits
+#print axioms ATSPCore.Cells.second_of_bits
+#print axioms ATSPCore.Cells.reps_of_bits
+#print axioms ATSPCore.Cells.Matches.ext
+#print axioms ATSPCore.Cells.Matches.put
+#print axioms ATSPCore.Cells.Matches.second
+#print axioms ATSPCore.Cells.Matches.anchored
+#print axioms ATSPCore.Cells.guessSearchAt_sim
+#print axioms ATSPCore.Cells.typeLevels_sim
+#print axioms ATSPCore.Cells.secondRun_sim
+#print axioms ATSPCore.Cells.guessSearchCmd_sim
+#print axioms ATSPCore.Cells.guessSearchCmd_run
+#print axioms ATSPCore.Cells.guessSearchCmd_decides
+#print axioms ATSPCore.Cells.reps_count
+#print axioms ATSPCore.Cells.guessSearchAt_size
+#print axioms ATSPCore.Cells.typeLevels_size
+#print axioms ATSPCore.Cells.secondRun_size
+#print axioms ATSPCore.Cells.guessSearchCmd_size
+#print axioms ATSPCore.Cells.anchor_allowed
+#print axioms ATSPCore.Cells.second_allowed
+#print axioms ATSPCore.Cells.reps_allowed
+#print axioms ATSPCore.Cells.Allowed.mono
+#print axioms ATSPCore.Cells.guessSearchAt_uses
+#print axioms ATSPCore.Cells.typeLevels_uses
+#print axioms ATSPCore.Cells.secondRun_uses
+#print axioms ATSPCore.Cells.guessSearchCmd_uses
+#print axioms ATSPCore.Cells.mem_gRoom
+#print axioms ATSPCore.Cells.card_auxIndex
+#print axioms ATSPCore.Cells.card_gRoom
+#print axioms ATSPCore.Cells.guessSearchCmd_room
+#print axioms ATSPCore.Cells.cell_guessSearch
+#print axioms ATSPCore.Cells.nest_mono
+#print axioms ATSPCore.Cells.nest_le
+#print axioms ATSPCore.Cells.levelTime_nest
+#print axioms ATSPCore.Cells.typesTime_nest
+#print axioms ATSPCore.Cells.guessTime_le
+#print axioms ATSPCore.Cells.count_le
+#print axioms ATSPCore.Cells.guessTime_closed
+
+#check ATSPCore.Circuit.cell_guess
 
 #print axioms ATSPCore.Stable.sum
 #print axioms ATSPCore.splice_stable
@@ -1529,7 +1716,7 @@ def generatedPrograms : List Name :=
     ``ATSPCore.Emit.wiring, ``ATSPCore.Meter.Pick.stepProgram, ``ATSPCore.Meter.kit,
     ``ATSPCore.Cells.searchCmd, ``ATSPCore.Cells.frontCmd,
     ``ATSPCore.Cells.evalCmd, ``ATSPCore.Cells.fallCmd, ``ATSPCore.Cells.recoverCmd,
-    ``ATSPCore.Circuit.typedNet, ``ATSPCore.Circuit.guessNet]
+    ``ATSPCore.Circuit.typedNet, ``ATSPCore.Circuit.guessNet, ``ATSPCore.Cells.guessSearchCmd]
 
 /-- Inspect all imported declarations of the library, including auxiliary names. -/
 def auditATSPCore : CoreM Unit := do
@@ -1549,7 +1736,7 @@ def auditATSPCore : CoreM Unit := do
           unless used.contains ax do used := ax :: used
         checked := checked + 1
       IO.println s!"{name} {data.constNames.size}"
-  if modules != 166 || checked == 0 then throwError "Unexpected scope {modules} / {checked}"
+  if modules != 168 || checked == 0 then throwError "Unexpected scope {modules} / {checked}"
   for n in generatedPrograms do
     if isNoncomputable env n || (IR.findEnvDecl env n).isNone then
       throwError "{n} has no compiled code"
