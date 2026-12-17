@@ -1,0 +1,277 @@
+import MathProofs.Erdos151.RamseyFarkas
+
+/-! Rows on the numbers of edges between label classes. A configuration
+lists its labels and its double labels. Labels are referred to by their
+positions, so the coefficients of a row are comparisons of positions.
+The unknowns are the ordered pairs of positions with disjoint labels,
+one per pair of classes that can share an edge. Each row follows from
+the frozen layer conditions. A tree of cases splits at the alternative
+for one double class or at one integer split, and its leaves carry
+Farkas certificates. -/
+open Finset
+
+namespace Erdos151
+open Frozen
+
+/-- A configuration lists its labels without repetitions and its double
+labels with their multiplicities. -/
+structure Config where
+  /-- The distinct labels. -/
+  labels : List (Finset (Fin 6))
+  /-- The double labels, each as often as it occurs. -/
+  doubles : List (Finset (Fin 6))
+  deriving DecidableEq, Inhabited
+
+/-- The number of labels. -/
+def Config.n (cfg : Config) : ℕ := cfg.labels.length
+
+/-- The label at a position. -/
+def Config.lab (cfg : Config) (i : Fin cfg.n) : Finset (Fin 6) := cfg.labels.get i
+
+/-- The number of residual vertices in the class of a label. -/
+def Config.size (cfg : Config) (i : Fin cfg.n) : ℕ :=
+  if cfg.lab i = ∅ then 6
+  else if (cfg.lab i).card = 1 then (if cfg.lab i = {0} ∨ cfg.lab i = {1} then 4 else 3)
+  else (cfg.doubles.filter (· = cfg.lab i)).length
+
+/-- The degree cap of a label. -/
+def capval (c : Finset (Fin 6)) : ℕ := if c = ∅ then 8 else 9 - c.card
+
+/-- Floors proved beyond the table, by independence cap and order. -/
+def provedFloor (k n : ℕ) : ℕ :=
+  if (k, n) = (6, 20) then 43 else if (k, n) = (7, 26) then 70 else if (k, n) = (7, 27) then 78
+  else if (k, n) = (8, 34) then 119 else 0
+
+/-- Lean's least edge count, or none at the cutoff. -/
+def least (k n : ℕ) : Option ℕ :=
+  if cutoff k ≤ n then none else some (max (edgeFloor k n) (provedFloor k n))
+
+/-- The positions of the labels inside a set of marks. -/
+def Config.insideList (cfg : Config) (K : Finset (Fin 6)) : List (Fin cfg.n) :=
+  (List.finRange cfg.n).filter fun j => cfg.lab j ⊆ K
+
+/-- The positions of the labels in a row. -/
+def Config.rowList (cfg : Config) (a : Fin 6) : List (Fin cfg.n) :=
+  (List.finRange cfg.n).filter fun j => a ∈ cfg.lab j
+
+/-- The positions as a finite set, for the sums over classes. -/
+def Config.positions (cfg : Config) : Finset (Fin cfg.n) := (List.finRange cfg.n).toFinset
+
+/-- The coefficient of the unordered pair of two positions on ordered pairs. -/
+def pairCoeff {n : ℕ} (i j : Fin n) (p : Fin n × Fin n) : ℤ :=
+  if i = j then (if p = (i, i) then 1 else 0) else (if p = (i, j) ∨ p = (j, i) then 1 else 0)
+
+/-- The kinds of rows. Labels are positions. `T` is the list of positions
+with labels inside a set of marks or inside a label, `b` the blank, `j`
+and `k` the private groups of a double and `R` the positions of a row. -/
+inductive Kind (n : ℕ) where
+  | total : Kind n
+  | cap (i : Fin n) : Kind n
+  | paircap (i j : Fin n) : Kind n
+  | floor (K : Finset (Fin 6)) (T : List (Fin n)) : Kind n
+  | contact (b i : Fin n) : Kind n
+  | pair (i j : Fin n) (d : Option (Fin n)) : Kind n
+  | nosilent (b i j k : Fin n) : Kind n
+  | sees (i : Fin n) (a : Fin 6) (R : List (Fin n)) : Kind n
+  | hit (b i : Fin n) : Kind n
+  | silent (b i : Fin n) (T : List (Fin n)) : Kind n
+  | impossibleFloor (K : Finset (Fin 6)) (T : List (Fin n)) : Kind n
+  | impossibleSilent (b i : Fin n) (T : List (Fin n)) : Kind n
+  | le (i j : Fin n) (k : ℕ) : Kind n
+  | ge (i j : Fin n) (k : ℕ) : Kind n
+  deriving DecidableEq
+
+/-- A row, or its negation. -/
+inductive Row (n : ℕ) where
+  | pos (k : Kind n) : Row n
+  | neg (k : Kind n) : Row n
+  deriving DecidableEq
+
+/-- The kind of a row. -/
+def Row.kind {n : ℕ} : Row n → Kind n
+  | .pos k => k
+  | .neg k => k
+
+/-- The base kinds; the others occur on the path of a tree. -/
+def Kind.base : Kind n → Bool
+  | .total | .cap _ | .paircap _ _ | .floor _ _ | .contact _ _ | .pair _ _ _ | .nosilent _ _ _ _ |
+    .sees _ _ _ | .impossibleFloor _ _ => true
+  | .hit _ _ | .silent _ _ _ | .impossibleSilent _ _ _ | .le _ _ _ | .ge _ _ _ => false
+
+/-- The well-formedness of a kind: the blank is the blank, the groups are
+singletons, `T` and `R` are the positions they claim to be, and a
+`nosilent` double has fourteen vertices with its groups and the blank. -/
+def Kind.ok (cfg : Config) : Kind cfg.n → Bool
+  | .total | .cap _ | .paircap _ _ | .le _ _ _ | .ge _ _ _ => true
+  | .floor K T =>
+      decide (T = cfg.insideList K ∧
+        (least (3 + K.card) ((T.map cfg.size).sum + K.card)).isSome = true)
+  | .impossibleFloor K T =>
+      decide (T = cfg.insideList K ∧
+        (least (3 + K.card) ((T.map cfg.size).sum + K.card)).isNone = true)
+  | .contact b i => decide (cfg.lab b = ∅ ∧ (cfg.lab i).card = 1)
+  | .pair i j d =>
+    decide ((cfg.lab i).card = 1 ∧ (cfg.lab j).card = 1 ∧ cfg.lab i ≠ cfg.lab j) &&
+      (match d with
+       | none => decide (cfg.lab i ∪ cfg.lab j ∉ cfg.labels.toFinset)
+       | some k => decide (cfg.lab k = cfg.lab i ∪ cfg.lab j ∧ 0 < cfg.size k))
+  | .nosilent b i j k =>
+    decide (cfg.lab b = ∅ ∧ cfg.lab i = cfg.lab j ∪ cfg.lab k ∧ (cfg.lab j).card = 1 ∧
+      (cfg.lab k).card = 1 ∧ cfg.lab j ≠ cfg.lab k ∧ 14 ≤ cfg.size b + cfg.size j + cfg.size k)
+  | .sees i a R => decide (a ∉ cfg.lab i ∧ R = cfg.rowList a)
+  | .hit b i => decide (cfg.lab b = ∅ ∧ (cfg.lab i).card = 2)
+  | .silent b i T =>
+      decide (cfg.lab b = ∅ ∧ (cfg.lab i).card = 2 ∧ T = cfg.insideList (cfg.lab i) ∧
+        (least 4 ((T.map cfg.size).sum - 1)).isSome = true)
+  | .impossibleSilent b i T =>
+      decide (cfg.lab b = ∅ ∧ (cfg.lab i).card = 2 ∧ T = cfg.insideList (cfg.lab i) ∧
+        (least 4 ((T.map cfg.size).sum - 1)).isNone = true)
+
+/-- The coefficients of a kind: comparisons of positions. Upper bounds
+are negated, so that every row reads as a lower bound. -/
+def Kind.coeff : Kind n → Fin n × Fin n → ℤ
+  | .total, _p => 1
+  | .cap i, p => -((if p.1 = i then 1 else 0) + (if p.2 = i then 1 else 0))
+  | .paircap i j, p => -pairCoeff i j p
+  | .floor _K T, p => if T.contains p.1 ∧ T.contains p.2 then 1 else 0
+  | .contact b i, p => if p = (b, i) ∨ p = (i, b) then 1 else 0
+  | .pair i j _, p => pairCoeff i j p
+  | .nosilent b i _ _, p => if p = (b, i) ∨ p = (i, b) then 1 else 0
+  | .sees i _a R, p =>
+      (if p.1 = i ∧ R.contains p.2 then 1 else 0) + (if p.2 = i ∧ R.contains p.1 then 1 else 0)
+  | .hit b i, p => if p = (b, i) ∨ p = (i, b) then 1 else 0
+  | .silent _b _i T, p => if T.contains p.1 ∧ T.contains p.2 then 1 else 0
+  | .impossibleFloor _ _, _p => 0
+  | .impossibleSilent _ _ _, _p => 0
+  | .le i j _, p => -pairCoeff i j p
+  | .ge i j _, p => pairCoeff i j p
+
+/-- The bounds of a kind. -/
+def Kind.bound (cfg : Config) : Kind cfg.n → ℤ
+  | .total => 264
+  | .cap i => -(2 * (cfg.size i * capval (cfg.lab i)))
+  | .paircap i j =>
+    if i = j then -(cfg.size i * (cfg.size i - 1)) else -(2 * (cfg.size i * cfg.size j))
+  | .floor K T =>
+    2 * (((least (3 + K.card) ((T.map cfg.size).sum + K.card)).getD 0 : ℤ) -
+      (T.map fun j => (cfg.lab j).card * cfg.size j).sum)
+  | .impossibleFloor _ _ => 1
+  | .impossibleSilent _ _ _ => 1
+  | .contact b i =>
+    2 * ((if cfg.size i = 4 then 2 * cfg.size b - 4 else cfg.size b - 2 : ℕ) : ℤ)
+  | .pair i j d =>
+    2 * (((cfg.size i + cfg.size j : ℤ) - 5) + if d.isSome then 1 else 0)
+  | .nosilent _b i _ _ => 2 * (cfg.size i : ℤ)
+  | .sees i _ _ => 2 * (cfg.size i : ℤ)
+  | .hit _b i => 2 * (cfg.size i : ℤ)
+  | .silent _b _i T => 2 * ((least 4 ((T.map cfg.size).sum - 1)).getD 0 : ℤ)
+  | .le _ _ k => -(2 * (k : ℤ))
+  | .ge _ _ k => 2 * ((k : ℤ) + 1)
+
+/-- The row of a kind, in the form `coeff · val ≥ bound`. -/
+def Kind.row (cfg : Config) (k : Kind cfg.n) : FRow (Fin cfg.n × Fin cfg.n) :=
+  ⟨k.coeff, k.bound cfg⟩
+
+/-- The row of a row, negated for `.neg`. -/
+def Row.row (cfg : Config) : Row cfg.n → FRow (Fin cfg.n × Fin cfg.n)
+  | .pos k => k.row cfg
+  | .neg k => ⟨-k.coeff, -(k.bound cfg)⟩
+
+/-- The unknowns of a configuration: ordered pairs of positions with
+disjoint labels, without repetitions. -/
+def Config.unknownList (cfg : Config) : List (Fin cfg.n × Fin cfg.n) :=
+  (List.finRange cfg.n).flatMap fun i =>
+    ((List.finRange cfg.n).filter fun j => Disjoint (cfg.lab i) (cfg.lab j)).map fun j => (i, j)
+
+/-- A tree of cases. -/
+inductive Tree (n : ℕ) where
+  | leaf : List (Row n × ℤ) → Tree n
+  | alt (b i : Fin n) (T : List (Fin n)) (touched quiet : Tree n) : Tree n
+  | split (i j : Fin n) (k : ℕ) (below above : Tree n) : Tree n
+
+/-- The rows of one leaf with their multipliers. -/
+def Leaf.rows (cfg : Config) (entries : List (Row cfg.n × ℤ)) :
+    List (FRow (Fin cfg.n × Fin cfg.n) × ℤ) :=
+  entries.map fun e => (e.1.row cfg, e.2)
+
+/-- Only the total row is an equation, so only it is negated. -/
+def Row.plain : Row n → Bool
+  | .pos _ => true
+  | .neg .total => true
+  | .neg _ => false
+
+/-- The entries of a leaf are well-formed base rows or rows on its path,
+and only the total row is negated. -/
+def Leaf.okPart (cfg : Config) (path : List (Row cfg.n)) (entries : List (Row cfg.n × ℤ)) : Bool :=
+  entries.all fun e => e.1.plain && e.1.kind.ok cfg && (e.1.kind.base ||
+    path.any fun r => r = .pos e.1.kind)
+
+/-- The multipliers give a nonpositive combined coefficient at every
+unknown of one chunk. -/
+def Leaf.unkPart (cfg : Config) (entries : List (Row cfg.n × ℤ))
+    (chunk : List (Fin cfg.n × Fin cfg.n)) : Bool :=
+  chunk.all fun p => Farkas.combinedAt p (Leaf.rows cfg entries) ≤ 0
+
+/-- The multipliers are nonnegative and the combined bound is positive. -/
+def Leaf.restPart (cfg : Config) (entries : List (Row cfg.n × ℤ)) : Bool :=
+  (Leaf.rows cfg entries).all (fun e => 0 ≤ e.2) && decide (0 < Farkas.bounds (Leaf.rows cfg entries))
+
+/-- Check one leaf. Every entry is a well-formed base row or a row on
+the path of the leaf, and the multipliers refute the rows. -/
+def Leaf.check (cfg : Config) (path : List (Row cfg.n)) (entries : List (Row cfg.n × ℤ)) : Bool :=
+  Leaf.okPart cfg path entries && Farkas.check cfg.unknownList (Leaf.rows cfg entries)
+
+theorem List.all_flatMap_id {ι : Type*} (f : ι → Bool) : ∀ l : List (List ι),
+    (l.flatMap id).all f = l.all fun c => c.all f
+  | [] => rfl
+  | c :: l => by simp [List.flatMap, List.all_append]
+
+/-- A leaf is checked piecewise: its entries in groups, the unknowns in
+chunks, and the remaining conditions once. -/
+theorem Leaf.check_of {cfg : Config} {path : List (Row cfg.n)} {entries ok : List (Row cfg.n × ℤ)}
+    {chunks : List (List (Fin cfg.n × Fin cfg.n))} (hok : Leaf.okPart cfg path ok = true)
+    (he : ok = entries) (hU : cfg.unknownList = chunks.flatMap id)
+    (hc : ∀ c ∈ chunks, Leaf.unkPart cfg entries c = true)
+    (hr : Leaf.restPart cfg entries = true) : Leaf.check cfg path entries = true := by
+  have hok' : Leaf.okPart cfg path entries = true := he ▸ hok
+  have hall : cfg.unknownList.all (fun p => Farkas.combinedAt p (Leaf.rows cfg entries) ≤ 0) = true := by
+    rw [hU, List.all_flatMap_id]
+    unfold Leaf.unkPart at hc
+    rw [List.all_eq_true]
+    exact hc
+  rw [Leaf.restPart, Bool.and_eq_true, List.all_eq_true] at hr
+  obtain ⟨h1, h2⟩ := hr
+  have h2' : 0 < Farkas.bounds (Leaf.rows cfg entries) := of_decide_eq_true h2
+  rw [Leaf.check, hok', Farkas.check]
+  simp only [Bool.true_and, decide_eq_true_eq]
+  rw [Bool.and_eq_true, Bool.and_eq_true]
+  refine ⟨⟨?_, hall⟩, h2⟩
+  rw [List.all_eq_true]
+  exact h1
+
+/-- The row of the quiet branch at an alternative: the floor is possible
+or the order reaches the cutoff. -/
+def Tree.altRow (cfg : Config) (b i : Fin cfg.n) (T : List (Fin cfg.n)) : Kind cfg.n :=
+  if (least 4 ((T.map cfg.size).sum - 1)).isSome then .silent b i T else .impossibleSilent b i T
+
+/-- The leaves of a tree with their paths, innermost row first. The quiet
+row of an alternative is fixed by the configuration. -/
+def Tree.leaves (cfg : Config) (path : List (Row cfg.n)) :
+    Tree cfg.n → List (List (Row cfg.n) × List (Row cfg.n × ℤ))
+  | .leaf entries => [(path, entries)]
+  | .alt b i T touched quiet =>
+    touched.leaves cfg (.pos (.hit b i) :: path) ++
+      quiet.leaves cfg (.pos (Tree.altRow cfg b i T) :: path)
+  | .split i j k below above =>
+    below.leaves cfg (.pos (.le i j k) :: path) ++ above.leaves cfg (.pos (.ge i j k) :: path)
+
+/-- Every alternative names the blank and a double of the configuration
+together with the positions inside it. -/
+def Tree.wellFormed (cfg : Config) : Tree cfg.n → Bool
+  | .leaf _ => true
+  | .alt b i T touched quiet =>
+    decide (cfg.lab b = ∅ ∧ (cfg.lab i).card = 2 ∧ T = cfg.insideList (cfg.lab i)) &&
+      touched.wellFormed cfg && quiet.wellFormed cfg
+  | .split _ _ _ below above => below.wellFormed cfg && above.wellFormed cfg
+
+end Erdos151
