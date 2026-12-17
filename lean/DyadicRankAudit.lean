@@ -1207,6 +1207,47 @@ example : DyadicRank.Sparse.gramBill (fun i : Bool => if i then {true} else {fal
 #print axioms DyadicRank.Hier.residueColumns_le
 #print axioms DyadicRank.Hier.signed_schedule_words
 
+/- The plan of the host is charged once. The plan `Hier.planColumnsOf` is the
+sum of the Gram entries of the plans at the column price of a count and the
+plans in words; one residue `Hier.residueColumns` is the path construction and
+the tallied traversal alone, `Hier.residueBudget` bounds it, the word budget
+is the plan once plus one residue, and the signed run `Hier.runColumns`, the
+plan once and every residue of the chosen primes, stays within the plan plus
+the prime count bound times the residue budget, hence within that bound times
+the word budget. The prime count bound at n = 3, W = 5 and two roles is 12. A
+composite modulus costs nothing: on the two-vertex order without lists, one
+path and weights bounded by one, the residue at the modulus 4 is 0. -/
+example : DyadicRank.Hier.primeCountBound 3 5 2 = 12 := by decide
+example : DyadicRank.Hier.residueColumns 4 ⟨[false, true], by decide, by decide⟩
+    (fun _ : Bool => []) ([] : List (Weights Bool)) 1 4 (fun _ => 0) (fun _ => 0) = 0 := by decide
+#check DyadicRank.Hier.planColumnsOf
+#check DyadicRank.Hier.planColumnsOf_le
+#check DyadicRank.Hier.residueBudget
+#check DyadicRank.Hier.wordBudget
+#check DyadicRank.Hier.wordBudget_nonneg
+#check DyadicRank.Hier.wordBudget_le
+#check DyadicRank.Hier.residueColumns
+#check DyadicRank.Hier.residueColumns_le
+#check DyadicRank.Hier.residueColumns_sum_le
+#check DyadicRank.Hier.runColumns
+#check DyadicRank.Hier.runColumns_le
+#check DyadicRank.Hier.primeCountBound_pos
+#check DyadicRank.Hier.signed_schedule_words
+#check DyadicRank.Hier.signed_schedule_words_budget
+#print axioms DyadicRank.Hier.planColumnsOf
+#print axioms DyadicRank.Hier.planColumnsOf_le
+#print axioms DyadicRank.Hier.residueBudget
+#print axioms DyadicRank.Hier.wordBudget_nonneg
+#print axioms DyadicRank.Hier.wordBudget_le
+#print axioms DyadicRank.Hier.residueColumns
+#print axioms DyadicRank.Hier.residueColumns_le
+#print axioms DyadicRank.Hier.residueColumns_sum_le
+#print axioms DyadicRank.Hier.runColumns
+#print axioms DyadicRank.Hier.runColumns_le
+#print axioms DyadicRank.Hier.primeCountBound_pos
+#print axioms DyadicRank.Hier.signed_schedule_words
+#print axioms DyadicRank.Hier.signed_schedule_words_budget
+
 open Lean
 
 #eval show CoreM Unit from do
