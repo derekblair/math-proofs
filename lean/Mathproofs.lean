@@ -192,3 +192,19 @@ import MathProofs.EvenCycleSharp
 
 -- Sharp strong-clique size in C₁₆-free graphs at degree caps at least 30, the PR #193 statement from 42 (PR #193).
 import MathProofs.C16Sharp
+
+-- #W[1]-hardness of exact linear-extension counting near Hasse star forests (PR #194), pieces:
+-- the star-forest modulator of the oracle poset, cut loads versus conservation, the serial tag
+-- balance, endpoint consistency, ordered monomial integration, the prime-local filter, and the
+-- oracle size with its exact factorial valuation.
+import MathProofs.HasseStarForest.IntervalStarHasse
+import MathProofs.HasseStarForest.IntervalStarConstruction
+import MathProofs.HasseStarForest.IntervalPrimeFilter
+import MathProofs.HasseStarForest.Cut
+import MathProofs.HasseStarForest.SignedFilter
+import MathProofs.HasseStarForest.IntervalStarOracleSize
+import MathProofs.HasseStarForest.OrderedStarVolume
+import MathProofs.HasseStarForest.SelectableFlowMoments
+import MathProofs.HasseStarForest.SerialFlowConservation
+import MathProofs.HasseStarForest.IntervalFactorClique
+import MathProofs.HasseStarForest.FiniteFieldQuadrature
