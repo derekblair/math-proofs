@@ -12,6 +12,7 @@ import HasseTableFlow
 import HasseGridFilter
 import HasseGridSize
 import HasseController
+import HasseConsumer
 
 /-! Executable regression checks for the two standalone report trees.
 Run after building the modules listed in VERIFY-187.md. -/
@@ -21,6 +22,13 @@ open HasseVertexCoverFPT CoMoMGenericMinors
 
 def antichain (n : ℕ) : List Bool :=
   List.replicate n true ++ [false] ++ List.replicate (n*n) false
+
+/-- An antichain on `n` labels. -/
+def antichainInput (n : ℕ) : Input where
+  n := n
+  ltTable _ _ := false
+  irrefl _ := by simp
+  trans := by simp
 
 def two (b : Bool) := recover
     (fun (_ : Fin 2) (_ : Alphabet 2) => if b then 1 else 0)
@@ -518,6 +526,71 @@ def testController (I : Input) : Bool :=
       | none => false
   | none => false
 
+/-- The stacks of the consumer check beyond the controller's: the bit length on 101, the
+stage's output on 102, the preparation's scratch on 103, the addition's scratch on 104, the
+factorial flow's stacks on 105 to 112, and the stage's own scratch on 113. -/
+def consPorts : List (Port ℕ) :=
+  ctrlPorts ++ (List.range 13).map fun n => Port.work (101 + n)
+
+/-- Push `k` cells onto `A`. -/
+def pushCells (A : Port ℕ) (k : ℕ) : Flow (Port ℕ) :=
+  (List.range k).foldr (fun _ F => Flow.seq (put A true) F) Flow.nop
+
+/-- A stub interpolation stage at eight bits. Its width flow lays eight cells down, and its
+flow pushes the word of one, which is the interpolation value of every core order of a chain
+and of an antichain, whose censuses count every type at most once. -/
+def stubInterp : Cons.StageData (Port ℕ) where
+  width := fun _ => 8
+  widthFlow := pushCells (.work 101) 8
+  flow := Arith.oneWord (.work 101) (.work 113) (.work 102)
+  widthCost := fun _ => 8
+  cost := fun _ => 3*7+7
+  scratch := [.work 113]
+
+/-- The term stage of the stub: the stub, then the factorial factor of the census on the
+arithmetic unit of the controller check. -/
+def stubTerm : Cons.StageData (Port ℕ) :=
+  { width := fun _ => 8
+    widthFlow := pushCells (.work 101) 8
+    flow := Cons.termFlow ctrlReg (.work 101) (.work 102) stubInterp stubWiring
+      (.work 105) (.work 106) (.work 107) (.work 108) (.work 109) (.work 110) (.work 111) (.work 112)
+    widthCost := fun _ => 8
+    cost := Cons.termCost stubInterp
+    scratch := [.work 113] }
+
+/-- Run the consumer of the stub's term stage on `I`: the preparation lays the bit length
+and the word of zero down, every round on a core order adds the stub's word times the
+factorial factor of the census to the accumulator, and the cleanup drops the bit length.
+On chains and antichains the total is the count, here `total`. The first stage must stay within the
+summed bound, leave the count on the accumulator and the bit length on its stack, and empty
+every other private stack.
+The cleanup and the readout must take exactly the sum of their costs and leave the value
+port with the reversed word of the count. -/
+def testConsumer (I : Input) (total : ℕ) : Bool :=
+  let r := ctrlReg
+  let pre := Cons.preOf stubTerm (.work 101) (.work 103) (.work 90)
+  let round := Cons.roundOf stubTerm (.work 102) (.work 90) (.work 104) stubWiring
+  let post := Cons.postOf (.work 101)
+  let F1 := Flow.seq pre (Loop.ordersFlow r round)
+  let F2 := Flow.seq post (.seq (dropAll (r .table))
+    (.seq (dropAll (r .width)) (moveAll (.work 90) Port.value)))
+  let s : Store (Port ℕ) := start I
+  let own := consPorts.filter fun k => 90 ≤ workIdx k
+  match simulateC consPorts 32 (flowProg F1) 1000000 0
+      (some (F1.entry some none),(consPorts.map s).toArray) with
+  | some (t,m) =>
+      decide (m ≤ Cons.preCostOf stubTerm I + Loop.ordersCost I (Cons.roundCostOf stubTerm I)) &&
+      t (.work 90) == enc 8 total && t (.work 101) == unary 8 &&
+      own.all (fun k => k == Port.work 90 || k == Port.work 101 || t k == []) &&
+      consPorts.all (fun k => own.any (fun k' => k' == k) || t k == s k) &&
+      (match simulateC consPorts 32 (flowProg F2) 100 0
+          (some (F2.entry some none),(consPorts.map t).toArray) with
+      | some (u,m') => m' == (8+1) + (comparisonBits I).length + 1 + (I.n+1) + (8+1) &&
+          (u Port.value == (enc 8 total).reverse) &&
+          consPorts.all (fun k => k == Port.value || u k == [])
+      | none => false)
+  | none => false
+
 /-- Order words on `m` core positions: increasing, decreasing, rotated, and odd
 positions before even ones. On two chains the words give different censuses. -/
 def censusWords (m : ℕ) : List (List ℕ) :=
@@ -598,5 +671,9 @@ def censusWords (m : ℕ) : List (List ℕ) :=
     throw <| IO.userError "controller"
   IO.println "Passed grid table layout and grid size checks."
   IO.println "Passed controller checks with a consumer adding one per core order."
+  unless [chain 0,chain 1,chain 3,chain 4].all (fun I => testConsumer I 1) &&
+      (List.range 6).all (fun n => testConsumer (antichainInput n) n.factorial) do
+    throw <| IO.userError "consumer"
+  IO.println "Passed consumer checks with a stage pushing the word of one, on chains and antichains."
 
 end HasseCoverChecks
