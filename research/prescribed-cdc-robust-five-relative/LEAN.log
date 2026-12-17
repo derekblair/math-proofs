@@ -1,0 +1,5 @@
+'MarkedTreeCut.demand_rotate_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MarkedTreeCut.asymmetric_ghosts_rule_out_all_obstructions' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MarkedTreeCut.robust_has_demand_of_certificate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FiveMarkRelative.exact_relative_rows_count' does not depend on any axioms
+'FiveMarkRelative.all_relative_rows_giant_tiny' depends on axioms: [propext]

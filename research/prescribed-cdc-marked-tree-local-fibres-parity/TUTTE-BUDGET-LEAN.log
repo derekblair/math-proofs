@@ -1,0 +1,4 @@
+'TutteBudget.forced_budget' depends on axioms: [propext, Quot.sound]
+'TutteBudget.three_equality' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TutteBudget.four_slack' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TutteBudget.exceptional_four' depends on axioms: [propext, Classical.choice, Quot.sound]

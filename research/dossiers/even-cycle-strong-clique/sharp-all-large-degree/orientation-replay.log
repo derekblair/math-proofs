@@ -1,0 +1,90 @@
+Lean 4.34.1, Mathlib d13f23b723b8a846827a245b89c10fc7d3f11612; exit 0.
+Combined stdin SHA256 d8659358a8f09df029580d4cd20066f791c95e0823293e700c00288e643cbaa8.
+'StrongCliqueWeighted.exists_even_path' depends on axioms: [propext, Classical.choice, Quot.sound]
+'StrongCliqueWeighted.exists_even_path_fintype' depends on axioms: [propext, Classical.choice, Quot.sound]
+'StrongCliqueWeighted.red_extend' depends on axioms: [propext, Classical.choice, Quot.sound]
+'StrongCliqueWeighted.adjacent_change_or_constant' depends on axioms: [propext, Classical.choice, Quot.sound]
+'StrongCliqueWeighted.cycle_of_long_red' depends on axioms: [propext, Classical.choice, Quot.sound]
+'StrongCliqueWeighted.cycle_of_maximal_short_red' depends on axioms: [propext, Classical.choice, Quot.sound]
+'StrongCliqueWeighted.exists_weighted_cycle' depends on axioms: [propext, Classical.choice, Quot.sound]
+<stdin>:581:30: warning: `if_true` has been deprecated: Use `ite_true` instead
+<stdin>:580:25: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+<stdin>:592:19: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+<stdin>:594:19: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+'StrongCliqueWeighted.red_path_forces_cycle' depends on axioms: [propext, Classical.choice, Quot.sound]
+'StrongCliqueWeighted.weight_as_length_plus_doubled' depends on axioms: [propext, Classical.choice, Quot.sound]
+'StrongCliqueWeighted.twice_doubled_le_weight' depends on axioms: [propext, Quot.sound]
+<stdin>:680:32: warning: `if_true` has been deprecated: Use `ite_true` instead
+<stdin>:692:23: warning: `if_true` has been deprecated: Use `ite_true` instead
+'StrongCliqueWeighted.lift_weighted_walk' depends on axioms: [propext, Quot.sound]
+'StrongCliqueWeighted.cycle_lift' depends on axioms: [propext, Classical.choice, Quot.sound]
+'StrongCliqueWeighted.complete_core_of_no_cycle' depends on axioms: [propext, Classical.choice, Quot.sound]
+'StrongCliqueWeighted.ambient_complete_core_of_no_cycle' depends on axioms: [propext, Classical.choice, Quot.sound]
+'StrongCliqueWeighted.linear_cutoff_arithmetic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'StrongCliqueWeighted.zigzag_to_hub' depends on axioms: [propext, Classical.choice, Quot.sound]
+'StrongCliqueWeighted.cycle_of_two_star_cross' depends on axioms: [propext, Classical.choice, Quot.sound]
+'StrongCliqueWeighted.common_neighbors_of_two_heavy' depends on axioms: [propext, Classical.choice, Quot.sound]
+'StrongCliqueWeighted.heavy_core_is_complete' depends on axioms: [propext, Classical.choice, Quot.sound]
+'StrongCliqueWeighted.replace_maximum_matching' depends on axioms: [propext, Classical.choice, Quot.sound]
+'StrongCliqueWeighted.free_not_selected' depends on axioms: [propext, Classical.choice, Quot.sound]
+'StrongCliqueWeighted.no_three_augment' depends on axioms: [propext, Classical.choice, Quot.sound]
+'StrongCliqueWeighted.no_five_augment' depends on axioms: [propext, Classical.choice, Quot.sound]
+<stdin>:1390:8: warning: automatically included section variable(s) unused in theorem `StrongCliqueWeighted.mem_insideEdges`:
+  [DecidableEq W]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [DecidableEq W] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+<stdin>:1497:0: warning: automatically included section variable(s) unused in theorem `StrongCliqueWeighted.ambient_no_diagonal`:
+  [DecidableEq W]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [DecidableEq W] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+'StrongCliqueWeighted.sum_incidence_cut' depends on axioms: [propext, Classical.choice, Quot.sound]
+'StrongCliqueWeighted.selected_incidence_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'StrongCliqueWeighted.internalPairs_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+'StrongCliqueWeighted.sharp_from_heavy_cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'StrongCliqueWeighted.cover_of_all_matched_pairs_heavy' depends on axioms: [propext, Classical.choice, Quot.sound]
+'StrongCliqueWeighted.sharp_from_all_matched_heavy' depends on axioms: [propext, Classical.choice, Quot.sound]
+<stdin>:1734:0: warning: automatically included section variable(s) unused in theorem `StrongCliqueWeighted.MatchingOrientation.root_mem`:
+  [DecidableEq W]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [DecidableEq W] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+<stdin>:1739:0: warning: automatically included section variable(s) unused in theorem `StrongCliqueWeighted.MatchingOrientation.partner_mem`:
+  [DecidableEq W]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [DecidableEq W] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+<stdin>:1744:0: warning: automatically included section variable(s) unused in theorem `StrongCliqueWeighted.MatchingOrientation.root_ne_partner`:
+  [DecidableEq W]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [DecidableEq W] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+<stdin>:1751:0: warning: automatically included section variable(s) unused in theorem `StrongCliqueWeighted.MatchingOrientation.disjoint_indices`:
+  [DecidableEq W]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [DecidableEq W] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+<stdin>:1752:5: warning: Variable name `O` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _O
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+<stdin>:1779:0: warning: automatically included section variable(s) unused in theorem `StrongCliqueWeighted.MatchingOrientation.exists_prioritized`:
+  [DecidableEq W]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [DecidableEq W] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+'StrongCliqueWeighted.MatchingOrientation.exists_prioritized' depends on axioms: [propext, Classical.choice, Quot.sound]
+'StrongCliqueWeighted.matchedVertices_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+'StrongCliqueWeighted.light_pair_exterior_bound' depends on axioms: [propext, Classical.choice, Quot.sound]

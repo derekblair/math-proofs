@@ -1,0 +1,3 @@
+65814 frontier subsets; 8191 cadence compositions; 21504 group-mask ideal tuples; 3 eligibility orders
+'DeviceBatch.capacity_sum' depends on axioms: [propext, Quot.sound]
+'DeviceBatch.release_mask_injective' depends on axioms: [propext]

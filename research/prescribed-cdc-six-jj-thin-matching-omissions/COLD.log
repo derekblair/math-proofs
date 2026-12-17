@@ -1,0 +1,15 @@
+helpers.cpp: OK
+minima.cpp: OK
+packed.cpp: OK
+search-unbucketed.cpp: OK
+search.cpp: OK
+Dominance.lean: OK
+OppositeArmPair.lean: OK
+audit_opposite_pair.py: OK
+verify_v_line_projection.py: OK
+README.md: OK
+replay.sh: OK
+/tmp/peter-five-closure/profiles.txt: OK
+pair-sum 64-bit three-cut tests 13452765246 misses 0
+pair-sum 64-bit three-cut tests 13452765246 misses 0
+both orientation pair-code fixture counts: [358, 942]

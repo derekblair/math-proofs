@@ -1,0 +1,3 @@
+'OddCost.classBudget' depends on axioms: [propext]
+'OddCost.totalCost' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OddCost.exceedsThreeFifths' depends on axioms: [propext, Classical.choice, Quot.sound]

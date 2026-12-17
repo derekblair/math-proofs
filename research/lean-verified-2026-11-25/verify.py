@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """Clean independent verifier for the proof drops in this directory."""
 import argparse
+import json
 import os
 from pathlib import Path
 import re
 import subprocess
 import tempfile
 
-PIN = 'd13f23b723b8a846827a245b89c10fc7d3f11612'
 ROOT = Path(__file__).resolve().parent
 NEGATIVE = {'cubic-zero-forcing-chain': ('NegativeDom.lean', 'NegativeZF.lean')}
 IMPORTS = re.compile(r'^\s*(?:public\s+)?import\s+([^\n]+)', re.M)
@@ -60,15 +60,20 @@ def main():
     p.add_argument('mathlib', type=Path, help='built Mathlib checkout at the pinned commit')
     p.add_argument('bundle', nargs='*', help='optional bundle directories; default: all')
     a = p.parse_args()
+    project = ROOT.parents[1] / 'lean'
+    toolchain = (project / 'lean-toolchain').read_text().strip()
+    version = toolchain.rsplit(':', 1)[-1].removeprefix('v')
+    manifest = json.loads((project / 'lake-manifest.json').read_text())
+    pin = next(pkg['rev'] for pkg in manifest['packages'] if pkg['name'] == 'mathlib')
     math = a.mathlib.resolve()
     commit = subprocess.check_output(['git', '-C', math, 'rev-parse', 'HEAD'], text=True).strip()
-    if commit != PIN:
-        p.error(f'expected Mathlib {PIN}, got {commit}')
+    if commit != pin:
+        p.error(f'expected Mathlib {pin}, got {commit}')
     env = dict(os.environ)
-    env.setdefault('ELAN_TOOLCHAIN', 'leanprover/lean4:v4.34.1')
+    env.setdefault('ELAN_TOOLCHAIN', toolchain)
     v = subprocess.check_output(['lean', '--version'], env=env, text=True)
-    if 'version 4.34.1,' not in v:
-        p.error('Lean 4.34.1 is required')
+    if f'version {version},' not in v:
+        p.error(f'Lean {version} is required')
     bundles = a.bundle or sorted(d.name for d in ROOT.iterdir() if d.is_dir())
     num = negatives = 0
     for b in bundles:

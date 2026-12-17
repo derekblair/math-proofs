@@ -1,0 +1,6 @@
+Lean (version 4.34.1, x86_64-unknown-linux-gnu, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)
+'EGIntegerJensen.tangent_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EGIntegerJensen.midpoint_lower_from_classes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EGIntegerJensen.exact_integer_jensen' depends on axioms: [propext, Classical.choice, Quot.sound]
+exit_code=0
+2f83ada24f88ed57f38222c49d302cb015668e5e40edf6f364c5abbd6f1efb16  -

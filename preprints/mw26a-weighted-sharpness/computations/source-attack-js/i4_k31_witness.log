@@ -1,0 +1,12 @@
+Roots in u of B_{31,Smin} and B_{31,Smax}:
+  r3(Smin) ~ -0.981358
+  r4(Smax) ~ -0.981339
+  r5(Smax) ~ -0.970954
+  r4(Smin) ~ -0.970908
+  r6(Smax) ~ -0.958368
+  At mid(r4(Smax), r5(Smax)) = -0.976146: |b1/b2| ~ 1806.43
+  At mid(r3(Smin), r4(Smax)): |b1/b2| ~ 2400.01
+  base_b = 1806
+  *** FOUND EXACT WITNESS for i=4, k=31! ***
+  125 * A_{31,{1,2,3,4}}(t) + 115584 * A_{31,{28,29,30,31}}(t) has 55 / 57 real roots (step=-3)!
+  SIMPLIFIED WITNESS: A_{31,{1,2,3,4}}(t) + 924 * A_{31,{28,29,30,31}}(t) has 55 / 57 real roots!

@@ -1,0 +1,15 @@
+Lean 4.34.1 (arm64-apple-darwin24.6.0), commit 5045d0056413266e57c625dcd7c365b10e377c52
+Mathlib d13f23b723b8a846827a245b89c10fc7d3f11612
+2026-11-29 UTC; replay with matching-support/replay-five-atlas-parts-lean.sh MODE.
+
+point-all: exit 0, exact composed stdin SHA-256 cd65bc38663a99d7553dbe3722c95d7d14baad7da39941589a185fc2b7c01405
+'C8Skeleton.point5_census' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+fixed-contact: exit 0, exact composed stdin SHA-256 daf5fe28c7dd0dd796d9a95e2641a4d730a0f3eaa80a62934ca7834c00154e85
+'C8Skeleton.ContactMask.actual_subset_potential' depends on axioms: [propext, Classical.choice, Quot.sound]
+'C8Skeleton.ContactMask.actual_mask_possible' depends on axioms: [propext, Classical.choice, Quot.sound]
+'C8Skeleton.ContactMask.actual_mask_in_bank' depends on axioms: [propext, Classical.choice, Quot.sound]
+'C8Skeleton.ContactMask.bound_from_contact_dual' depends on axioms: [propext, Classical.choice, Quot.sound]
+'C8Skeleton.ContactMask.types_464_6_sound' depends on axioms: [propext, Quot.sound]
+'C8Skeleton.ContactMask.types_464_6_complete' depends on axioms: [propext, Classical.choice, Quot.sound]
+'C8Skeleton.ContactMask.types_464_6_upper' depends on axioms: [propext, Classical.choice, Quot.sound]
