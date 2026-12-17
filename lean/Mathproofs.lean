@@ -186,3 +186,6 @@ import MathProofs.C14Sharp
 
 -- Five prescribed circuits with spanning-tree complement (PR #186).
 import MathProofs.PrescribedCDC
+
+-- Sharp strong-clique size for every forbidden even cycle from the general degree threshold (PR #192).
+import MathProofs.EvenCycleSharp
