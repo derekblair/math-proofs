@@ -40,7 +40,11 @@ reference construction for totals and all role profiles, and separate
 the cost of that construction from the proposed fast bounds. A recursive
 transform modulo Fermat numbers multiplies integers with an explicit
 count of adders, and Newton iteration on it divides, so the remainder
-trees that screen primes run at an implemented rate.
+trees that screen primes run at an implemented rate. The memory traffic,
+addresses, control and frames of both recursions are charged on the
+schedule. The leaf contraction runs on values that count their own ring
+operations, at the traversal price of the schedule and at the column price
+of the modular arithmetic.
 \end{abstract}
 
 \section{What is counted}
@@ -1323,8 +1327,8 @@ as in Section 24.
 
 \head{What remains.} Section 26 divides at a rate built on this one.
 The rate $\mu_F$ has one logarithm more than
-\code{Batch.quasi}, and the memory and control of the recursion are not
-charged.
+\code{Batch.quasi}. The memory, traffic, addresses, control and frames of
+the recursion are charged in Section 27.
 \page{Dividing by Newton iteration}
 
 \head{One Newton step.} Let $n=h+k$ with $h\le k$ and $k\ge1$, and let
@@ -1390,7 +1394,144 @@ $X$ as in Section 24.
 
 \head{What remains.} Every product and remainder of the screen is
 implemented, and like $\mu_F$ the rate $\delta_F$ is $O(S\log^2S)$.
-Shifts, constants, complements, bit lengths, word selection and the
-memory and control of both recursions are not charged. The thresholds
-$s,L$ and the elimination of Sections 18 and 19 are unchanged.
+Shifts, constants, complements, bit lengths and word selection are not
+charged. The memory, traffic, addresses, control and frames of both
+recursions are charged in Section 27. The thresholds $s,L$ and the
+elimination of Sections 18 and 19 are unchanged.
+\page{Charging the frames of the recursions}
+
+\head{Memory and traffic.} Sections 25 and 26 count full-adder cells
+only. This section charges the memory traffic, addresses, control steps
+and frame stack of both recursions, on the schedule. The arrays of a call
+live in memory; the adders of Section 8 load their words from it and
+store them back, and a shift or a word selection is wiring between a
+load and a store. An adder reads its second operand from memory and its
+first from the register written by the adder before it. A constant is
+not read. An access to a word of $B$ bits is charged $B$, one address
+and one control step.
+
+\head{The multiplication recursion.} A call at level $k$ keeps its
+arrays above one frame for its inner products, which run one after
+another. Five arrays of $2^h$ entries of at most $2^i+1$ bits and twelve
+words of at most $2^k+2^i+2$ bits form the frame of a level, where $i$
+is the inner level of Section 25. It is below $2^{k+6}$ bits
+(\code{Fermat.levelSpace\_le}), so the frame stack of a call has fewer
+than $2^{k+7}$ bits and $k+7$ address bits suffice
+(\code{Fermat.spaceAt\_lt}). The log of a level (\code{Fermat.levelLog})
+counts at most $19\cdot2^h+6h2^h$ words of at most $2^i+1$ bits for the
+pieces, the butterflies, the inner products, the scaling shifts, the
+split and the gathering, and $27$ words of at most $2^k+2^i+2$ bits for
+the tests for $-1$, the additions, the folds and the final subtraction.
+Theorem \code{Fermat.level\_le} bounds the charge of one level by
+$12k2^k+520\,2^k$, and with a budget of $k$ levels
+\code{Fermat.layoutMod\_le} bounds the traffic, addresses and control
+by $700(k+1)^22^k$.
+
+\head{The framed rate.} The integer products of \code{Fermat.natMul}
+with their cells and this charge stay within $\varphi_F(N)$, where
+$\varphi_F(N)=5200N(\lceil\log_2N\rceil+2)^2$ is again a rate
+(\code{Fermat.framedMul\_spec}, \code{Fermat.framedRate\_spec}), in
+fewer than $512N$ bits of memory (\code{Fermat.natMul\_space}).
+
+\head{Newton division.} Outside its multiplications, which the
+multiplier charges, a level of the reciprocal at $n$ bits keeps ten
+words of at most $3n+8$ bits and makes sixty accesses
+(\code{Newton.levelLog}). The frames of all levels have at most $200n$
+bits (\code{Newton.frameAt\_le}) and $\beta(n)+8$ address bits suffice.
+The reciprocal adds at most $2250n$ (\code{Newton.layoutAt\_le}). A
+division makes twenty-eight further accesses (\code{Newton.divLog}) and
+adds at most $2900S$ for operands of total length $S\ge1$
+(\code{Newton.divLayout\_le}). With a multiplier of rate $M$, division
+is charged $M(36S)+3044S$, again a rate above $M$
+(\code{Newton.framedRate\_spec}).
+
+\head{The screen with frames.} On the framed multiplication the common
+rate of the products and the remainders of the screen is
+\[
+ D(S)=187200\,S(\lceil\log_2 36S\rceil+2)^2+3044S\ \ge\
+ S(\lceil\log_2S\rceil+1),
+\]
+by \code{Fermat.framed\_rate\_eq} and \code{Fermat.framed\_quasi\_le}.
+The product tree, the remainder trees and the exclusion product run
+with both framed recursions: \code{Batch.products\_framed},
+\code{Batch.remainders\_framed} and \code{Cache.exclusion\_framed}.
+Beyond the marking allowance the screen \code{PrimeTable.framedTree},
+with its layout of Section 24, stays within $(8C+43)D(X)$
+(\code{PrimeTable.framed\_spec}). Every product and remainder of the
+screen now carries its cells together with the traffic, addresses,
+control and frames of both recursions.
+
+\head{What remains.} Shifts, constants, bit lengths and word selection
+are still wiring, and the frames are the charge of a schedule, not of a
+machine model. The thresholds $s,L$, the elimination of Sections 18 and
+19, the conversions and the sieve controller are unchanged.
+\page{Counting the ring operations of the leaf contraction}
+
+\head{Tallied values.} Section 13 prices the traversal of the stored
+hierarchy by $d^w$ per tile and by an abstract count of features and
+pairings. This section runs it on tallied values, a ring element paired
+with the number of ring operations spent on it (\code{Hier.Tallied}).
+One addition and one multiplication
+charge one (\code{Hier.addT}, \code{Hier.mulT}). A loop over tallied
+terms charges one operation per term after the first and nothing on an
+empty loop (\code{Hier.sumT}, \code{Hier.prodT}). A stored value costs
+nothing. The regimes are those of Section 13: a shore of total size
+$S\le1$ gives zero, $S<R^{\lfloor p/2\rfloor}$ reconstructs every entry,
+and otherwise the first $\lfloor p/2\rfloor$ paths are grouped against
+the rest.
+
+\head{Leaves and small blocks.} At a leaf every pair $(x,y)$ of the
+shore costs two products for the endpoint weights and one per path, with
+one accumulation per pair, at most $p+3$ in all and $S^2(p+3)$ on the
+shore (\code{Hier.leafT\_ops\_le}). An entry of a strip of width $w$ is
+reconstructed in $2w-1$ operations (\code{Hier.entryT\_ops}), so a point
+of $p$ strips costs $\sum_w(2w-1)+p-1$ (\code{Hier.pointT\_ops}). A
+small cross block reconstructs the point at every pair, with one
+accumulation per pair after the first in its row and one per row after
+the first (\code{Hier.directT\_ops\_le}).
+
+\head{One strip and large blocks.} A block of one strip is the sum over
+the features of the products of the two weighted columns, in at most
+$2wS+2w$ operations (\code{Hier.factorT\_ops\_le}). A large block of
+two groups is evaluated in three stages: the weighted features of both
+groups are formed once on each shore, at most $|a|+|b|$ operations per
+vertex and index; the two moment tables are formed from them, at most
+two operations per index pair and vertex; and the tables are paired.
+Each stage reads the results of the earlier stages as stored values
+(\code{Hier.pairT\_ops\_le}). The value of every block is the sum
+$\sum_{x,y}u(x)v(y)\,\mathrm{point}(x,y)$ of Section 13
+(\code{Hier.blockT\_val}).
+
+\head{The traversal.} The tallied traversal \code{Hier.countT} follows
+\code{Hier.count}, and an empty vertex list returns zero without
+charging the additions of a split. Theorem \code{Hier.countT\_val}
+proves that its value is \code{Hier.count}. At width $R\ge1$ a cross
+block of $p$ strips on shores of total size $S$ costs at most
+$(10p+20)SR^p$ operations (\code{Hier.blockT\_ops\_le}): the small
+regime turns the pair sum into one factor of $R^p$, and in the paired
+regime the two index sets have at most $R^p$ pairs. So the traversal on
+$S$ vertices at depth $d$ costs at most
+\[
+ S\bigl(p+3+d\,(2(10p+20)R^p+3)\bigr)
+\]
+operations (\code{Hier.countT\_ops\_le}), the natural-number form of $S$
+times the traversal rate of Section 13 at the schoolbook exponent three,
+which is also its bound over the reals (\code{Hier.countT\_ops\_rate}).
+On the kernels stored from a host under the width bound $R$ of the
+sparse plan this is the traversal term of the budget of Section 13
+(\code{Hier.storedT\_ops\_le}).
+
+\head{Columns.} Modulo a prime at most $2^b$, every ring operation is a
+sum in $2(b+1)$ columns or a product in $4b(b+1)$ columns by Section 8
+(\code{Bits.plus\_spec}, \code{Bits.times\_spec}), so at most
+$2(b+1)(2b+1)$ (\code{Hier.opColumns}). The traversal of the residues
+modulo such a prime costs at most the count above times that price in
+full-adder cells (\code{Hier.countT\_columns\_le}).
+
+\head{What remains.} The choice between the regimes, the memory,
+addresses and control of the traversal, the access to the reduced roles
+and the field factors, and the encoding and normalization of Section 17
+are not charged. The other components of the per-residue bound of
+Section 13 keep their abstract prices, and no end-to-end bit-time
+theorem follows.
 \end{document}
