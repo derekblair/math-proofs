@@ -82,8 +82,9 @@ variable [Emit.Enum V] [Emit.Enum I] [DecidableEq V]
 def oracleProgram (V I : Type) [Fintype V] [Fintype I] [Emit.Enum V] [Emit.Enum I] [DecidableEq V]
     (b L : ℕ) :=
   let t := loaded (V := V) (I := I) (b := b)
-  oracle_gates (H := fun z => z.1.N.high z.1.w) (E := fun z => z.1.N.low z.1.w)
-    ⟨t.high,t.low⟩ mask_loaded L
+  oracle_gates (cleanTest (⟨t.high,t.low⟩ :
+    Edges _ _ (fun z : Instance V I b × Finset V => z.1.N.high z.1.w)
+      (fun z : Instance V I b × Finset V => z.1.N.low z.1.w)) L) mask_loaded
 
 def oracleNet (V I : Type) [Fintype V] [Fintype I] [Emit.Enum V] [Emit.Enum I] [DecidableEq V]
     (b L : ℕ) : Engine V I b := (oracleProgram V I b L).net
@@ -98,6 +99,6 @@ theorem oracle_run (a : Instance V I b) (L : ℕ) (S : Finset V) :
   funext fun v => Bool.eq_iff_iff.mpr (((oracleProgram V I b L).compiled (a,S) v).trans (by
     dsimp only
     rw [members_of]
-    exact Iff.trans (by unfold emittedIn; congr!) (vector_iff _ _).symm))
+    exact Iff.trans (by unfold emittedIn witnessIn; congr!) (vector_iff _ _).symm))
 
 end ATSPCore.Circuit

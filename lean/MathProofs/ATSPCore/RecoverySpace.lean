@@ -22,7 +22,7 @@ lemma checks (i : Poly s a) (g : Poly s b) : Poly s (fun x => testCost (a x) (b 
 
 lemma engine (h : Poly s n) (i : Poly s a) (g : Poly s b) :
     Poly s (fun x => obstructionGates (n x) (a x) (b x) (n x)) := by
-  unfold obstructionGates oracleCost pruneCost cleanCost pairCost walkLayer
+  unfold obstructionGates oracleCost gOracleCost gPruneCost cleanCost pairCost walkLayer
   with_reducible repeat' first | assumption | apply c | apply checks | apply add | apply mul
 
 lemma spare (h : Poly s n) (i : Poly s a) (g : Poly s b) :

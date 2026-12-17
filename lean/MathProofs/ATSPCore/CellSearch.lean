@@ -167,7 +167,7 @@ lemma any_onehot (l : List V) {v : V} (hv : v ∈ l) (B : Mask V) :
   exact fun h => ⟨v,hv,rfl,h⟩
 
 section Simulation
-variable (o : Emit.Order V) {c : Engine V I b} {x : Address V I b → Bool}
+variable (o : Emit.Order V) {c : Net (X ⊕ V) V} {x : X → Bool}
 
 lemma run_go (j : ℕ) (l : List V) (s : Store (Slot X V))
     (hw : ∀ u, s (.wait j u) = decide (u ∈ l)) :
@@ -182,7 +182,7 @@ lemma run_go (j : ℕ) (l : List V) (s : Store (Slot X V))
   rw [Function.update_of_ne hz,k₁ z hz]
 
 /-- The value and ticks of one node of the schedule. -/
-lemma node_eval (c : Engine V I b) (x : Address V I b → Bool) (m : Mask V)
+lemma node_eval (c : Net (X ⊕ V) V) (x : X → Bool) (m : Mask V)
     (g : Mask V → Run (Option (Mask V))) {B : Mask V} (hB : c.run (Sum.elim x m) = B) :
     (node c x m g).value = (if o.items.any B then (g B).value else some m) ∧
     (node c x m g).ticks = c.ops.length + 3*n₀ + 1 +
@@ -201,8 +201,8 @@ lemma node_eval (c : Engine V I b) (x : Address V I b → Bool) (m : Mask V)
   cases o.items.any B <;> simp <;> omega
 
 /-- The search program simulates the schedule at depth `j`. -/
-def Simulates (o : Emit.Order V) (c : Engine V I b) (x : Address V I b → Bool) (j : ℕ)
-    (p : Cmd (Slot (Address V I b) V)) : Prop :=
+def Simulates (o : Emit.Order V) (c : Net (X ⊕ V) V) (x : X → Bool) (j : ℕ)
+    (p : Cmd (Slot X V)) : Prop :=
   ∀ s, Ready x s → ∃ s' t, Runs p s s' t ∧
     Reports s' (traverse o c x j fun v => s (.mask j v)).value ∧
     t ≤ (7*n₀+7) * (traverse o c x j fun v => s (.mask j v)).ticks
@@ -210,7 +210,7 @@ def Simulates (o : Emit.Order V) (c : Engine V I b) (x : Address V I b → Bool)
 /-- One scan step for the label `v` at the head of the pending list. -/
 lemma step_sim {j : ℕ} (hc : Simulates o c x j (levelAt o c j)) {m B : Mask V}
     {pre rest : List V} {v : V} (hl : pre ++ v :: rest = o.items)
-    {s : Store (Slot (Address V I b) V)} (h : Ready x s)
+    {s : Store (Slot X V)} (h : Ready x s)
     (hm : ∀ u, s (.mask (j+1) u) = m u) (hB : ∀ u, s (.out (j+1) u) = B u)
     (hw : ∀ u, s (.wait (j+1) u) = decide (u ∈ v :: rest)) :
     ∃ s' t, Runs (stepAt o j (levelAt o c j)) s s' t ∧
@@ -240,13 +240,13 @@ lemma step_sim {j : ℕ} (hc : Simulates o c x j (levelAt o c j)) {m B : Mask V}
     rcases eq_or_ne u v with rfl|ne
     · simp
     simp [ne,Ne.symm ne]
-  have keep₁ (z : Slot (Address V I b) V) (h₁ : z ≠ .seen (j+1)) (h₂ : ∀ u, z ≠ .cur (j+1) u) :
+  have keep₁ (z : Slot X V) (h₁ : z ≠ .seen (j+1)) (h₂ : ∀ u, z ≠ .cur (j+1) u) :
       s₁ z = s z := by
     rw [k₁ z h₁ fun u _ => (h₂ u).symm,Function.update_of_ne h₁]
   -- conjunction with the answer and its disjunction
   obtain ⟨s₂,r₂,both₂,k₂⟩ := each_gates o.items (fun _ => (· && ·)) (.cur (j+1)) (.out (j+1))
     (.both (j+1)) nd (fun _ _ _ _ ne => ⟨by simp [ne],by simp,by simp⟩) s₁
-  have keep₂ (z : Slot (Address V I b) V) (h₃ : ∀ u, z ≠ .both (j+1) u) : s₂ z = s₁ z :=
+  have keep₂ (z : Slot X V) (h₃ : ∀ u, z ≠ .both (j+1) u) : s₂ z = s₁ z :=
     k₂ z fun u _ => (h₃ u).symm
   obtain ⟨s₃,r₃,hit₃,k₃⟩ := run_orInto (.hit (j+1)) o.items (.both (j+1)) (fun _ _ => by simp) s₂
   have hit : s₃ (.hit (j+1)) = B v := by
@@ -258,9 +258,9 @@ lemma step_sim {j : ℕ} (hc : Simulates o c x j (levelAt o c j)) {m B : Mask V}
   -- retire the label
   obtain ⟨s₄,r₄,wait₄,k₄⟩ := each_gates o.items (fun _ p q => p && !q) (.wait (j+1))
     (.cur (j+1)) (.wait (j+1)) nd (fun _ _ _ _ ne => ⟨by simp [ne],by simp [ne],by simp⟩) s₃
-  have keep₄ (z : Slot (Address V I b) V) (h₄ : ∀ u, z ≠ .wait (j+1) u) : s₄ z = s₃ z :=
+  have keep₄ (z : Slot X V) (h₄ : ∀ u, z ≠ .wait (j+1) u) : s₄ z = s₃ z :=
     k₄ z fun u _ => (h₄ u).symm
-  have early (z : Slot (Address V I b) V) (h₁ : z ≠ .seen (j+1)) (h₂ : ∀ u, z ≠ .cur (j+1) u)
+  have early (z : Slot X V) (h₁ : z ≠ .seen (j+1)) (h₂ : ∀ u, z ≠ .cur (j+1) u)
       (h₃ : ∀ u, z ≠ .both (j+1) u) (h₅ : z ≠ .hit (j+1)) (h₄ : ∀ u, z ≠ .wait (j+1) u) :
       s₄ z = s z := by
     rw [keep₄ z h₄,k₃ z h₅,keep₂ z h₃,keep₁ z h₁ h₂]
@@ -273,7 +273,7 @@ lemma step_sim {j : ℕ} (hc : Simulates o c x j (levelAt o c j)) {m B : Mask V}
     simp [ne]
   have z₄ : s₄ .zero = false :=
     (early _ (by simp) (by simp) (by simp) (by simp) (by simp)).trans h.zero
-  have i₄ (i : Address V I b) : s₄ (.input i) = x i :=
+  have i₄ (i : X) : s₄ (.input i) = x i :=
     (early _ (by simp) (by simp) (by simp) (by simp) (by simp)).trans (h.input i)
   have f₄ : s₄ .found = false :=
     (early _ (by simp) (by simp) (by simp) (by simp) (by simp)).trans h.found
@@ -286,14 +286,14 @@ lemma step_sim {j : ℕ} (hc : Simulates o c x j (levelAt o c j)) {m B : Mask V}
       keep₂ (.cur (j+1) u) (by simp),hcur]
   have h₄ : s₄ (.hit (j+1)) = B v := by rw [keep₄ (.hit (j+1)) (by simp),hit]
   -- the cells that the child leaves alone
-  have child_keep (z : Slot (Address V I b) V) (hz : ¬ Scratch j z) {p q : Store _} {t : ℕ}
+  have child_keep (z : Slot X V) (hz : ¬ Scratch j z) {p q : Store _} {t : ℕ}
       (r : Runs (levelAt o c j) p q t) : q z = p z :=
     r.frame fun hz' => hz ((level_into o c j).writes z hz')
   by_cases hv : B v = true
   · -- search below the retained set without `v`
     obtain ⟨s₅,r₅,mask₅,k₅⟩ := each_gates o.items (fun _ p q => p && !q) (.mask (j+1))
       (.cur (j+1)) (.mask j) nd (fun _ _ _ _ ne => ⟨by simp [ne],by simp,by simp⟩) s₄
-    have keep₅ (z : Slot (Address V I b) V) (hz : ∀ u, z ≠ .mask j u) : s₅ z = s₄ z :=
+    have keep₅ (z : Slot X V) (hz : ∀ u, z ≠ .mask j u) : s₅ z = s₄ z :=
       k₅ z fun u _ => (hz u).symm
     have ready : Ready x s₅ :=
       ⟨(keep₅ _ (by simp)).trans z₄,fun i => (keep₅ _ (by simp)).trans (i₄ i),
@@ -304,7 +304,7 @@ lemma step_sim {j : ℕ} (hc : Simulates o c x j (levelAt o c j)) {m B : Mask V}
       by_cases e : u = v <;> simp [drop,e]
     obtain ⟨s₆,t₆,r₆,rep₆,le₆⟩ := hc s₅ ready
     rw [dm] at rep₆ le₆
-    have k₆ (z : Slot (Address V I b) V) (hz : ¬ Scratch j z) (hz' : ∀ u, z ≠ .mask j u) :
+    have k₆ (z : Slot X V) (hz : ¬ Scratch j z) (hz' : ∀ u, z ≠ .mask j u) :
         s₆ z = s₄ z := (child_keep z hz r₆).trans (keep₅ z hz')
     obtain ⟨s₇,r₇,go₇,k₇⟩ := run_go o (j+1) rest s₆ fun u => by
       rw [k₆ (.wait (j+1) u) (by simp [Scratch]) (by simp),hw₄]
@@ -349,7 +349,7 @@ lemma step_sim {j : ℕ} (hc : Simulates o c x j (levelAt o c j)) {m B : Mask V}
 /-- The scan loop follows `scan` over the pending suffix `l`. -/
 lemma scan_sim {j : ℕ} (hc : Simulates o c x j (levelAt o c j)) (m B : Mask V) :
     ∀ (l pre : List V), pre ++ l = o.items → ∀ k, l.length ≤ k →
-      ∀ s : Store (Slot (Address V I b) V), Ready x s →
+      ∀ s : Store (Slot X V), Ready x s →
       (∀ u, s (.mask (j+1) u) = m u) → (∀ u, s (.out (j+1) u) = B u) →
       (∀ u, s (.wait (j+1) u) = decide (u ∈ l)) → s (.go (j+1)) = decide (l ≠ []) →
       ∃ s' t, Runs (.loop k (.go (j+1)) (stepAt o j (levelAt o c j))) s s' t ∧
@@ -414,9 +414,9 @@ lemma scan_sim {j : ℕ} (hc : Simulates o c x j (levelAt o c j)) (m B : Mask V)
       nlinarith
 
 /-- A node simulates the schedule when its continuation does. -/
-lemma node_sim {j : ℕ} {next : Cmd (Slot (Address V I b) V)}
-    {g : Mask V → Run (Option (Mask V))} {s : Store (Slot (Address V I b) V)} (h : Ready x s)
-    (hn : ∀ s₁ : Store (Slot (Address V I b) V), Ready x s₁ →
+lemma node_sim {j : ℕ} {next : Cmd (Slot X V)}
+    {g : Mask V → Run (Option (Mask V))} {s : Store (Slot X V)} (h : Ready x s)
+    (hn : ∀ s₁ : Store (Slot X V), Ready x s₁ →
       (∀ u, s₁ (.mask j u) = s (.mask j u)) →
       (∀ u, s₁ (.out j u) = c.run (Sum.elim x fun v => s (.mask j v)) u) →
       ∃ s' t, Runs next s₁ s' t ∧
@@ -429,7 +429,7 @@ lemma node_sim {j : ℕ} {next : Cmd (Slot (Address V I b) V)}
   obtain ⟨B,hB⟩ : ∃ B, c.run (Sum.elim x fun v => s (.mask j v)) = B := ⟨_,rfl⟩
   rw [hB] at hn
   obtain ⟨ev,et⟩ := node_eval o c x (fun v => s (.mask j v)) g hB
-  have w : Wiring (Slot.zero : Slot (Address V I b) V) (operand j) Slot.tape :=
+  have w : Wiring (Slot.zero : Slot X V) (operand j) Slot.tape :=
     ⟨by simp,fun t i => by cases i <;> simp [operand],fun t u e => Slot.tape.inj e⟩
   obtain ⟨s₁,r₁,out₁,keep₁⟩ := net_run w c o.items (.out j) o.nodup
     (fun _ _ e => (Slot.out.inj e).2) (by simp) (by simp)
@@ -441,13 +441,13 @@ lemma node_sim {j : ℕ} {next : Cmd (Slot (Address V I b) V)}
     | inr v => simp [operand]
   have out (u : V) : s₁ (.out j u) = B u := by
     rw [out₁ u (o.full u),hx,hB]
-  have far₁ (z : Slot (Address V I b) V) (ht : ∀ t, z ≠ .tape t) (ho : ∀ u, z ≠ .out j u) :
+  have far₁ (z : Slot X V) (ht : ∀ t, z ≠ .tape t) (ho : ∀ u, z ≠ .out j u) :
       s₁ z = s z := keep₁ z (fun t _ => (ht t).symm) fun u _ => (ho u).symm
   obtain ⟨s₂,r₂,bad₂,keep₂⟩ := run_orInto (.bad j) o.items (.out j) (fun _ _ => by simp) s₁
   have hbad : s₂ (.bad j) = o.items.any B := by
     rw [bad₂]
     exact any_eq_of fun u _ => out u
-  have far₂ (z : Slot (Address V I b) V) (ht : ∀ t, z ≠ .tape t) (ho : ∀ u, z ≠ .out j u)
+  have far₂ (z : Slot X V) (ht : ∀ t, z ≠ .tape t) (ho : ∀ u, z ≠ .out j u)
       (hb : z ≠ .bad j) : s₂ z = s z := (keep₂ z hb).trans (far₁ z ht ho)
   have ready : Ready x s₂ :=
     ⟨(far₂ _ (by simp) (by simp) (by simp)).trans h.zero,
@@ -499,13 +499,13 @@ theorem level_sim : ∀ j, Simulates o c x j (levelAt o c j)
     obtain ⟨s₂,r₂,wait₂,keep₂⟩ := each_gates o.items (fun _ _ _ => true) (.wait (j+1))
       (.wait (j+1)) (.wait (j+1)) o.nodup (fun _ _ _ _ ne => ⟨by simp [ne],by simp [ne],
         by simp [ne]⟩) s₁
-    have far₂ (z : Slot (Address V I b) V) (hz : ∀ u, z ≠ .wait (j+1) u) : s₂ z = s₁ z :=
+    have far₂ (z : Slot X V) (hz : ∀ u, z ≠ .wait (j+1) u) : s₂ z = s₁ z :=
       keep₂ z fun u _ => (hz u).symm
     have w₂ (u : V) : s₂ (.wait (j+1) u) = decide (u ∈ o.items) := by
       rw [wait₂ u (o.full u)]
       simp [o.full u]
     obtain ⟨s₃,r₃,go₃,keep₃⟩ := run_go o (j+1) o.items s₂ w₂
-    have far₃ (z : Slot (Address V I b) V) (hz : ∀ u, z ≠ .wait (j+1) u) (hg : z ≠ .go (j+1)) :
+    have far₃ (z : Slot X V) (hz : ∀ u, z ≠ .wait (j+1) u) (hg : z ≠ .go (j+1)) :
         s₃ z = s₁ z := (keep₃ z hg).trans (far₂ z hz)
     have ready : Ready x s₃ :=
       ⟨(far₃ _ (by simp) (by simp)).trans h₁.zero,
@@ -523,7 +523,7 @@ theorem level_sim : ∀ j, Simulates o c x j (levelAt o c j)
 
 /-- The whole program: the answer of `traverse` from the full set, at most `7n+7`
 machine steps per tick plus the initialization. -/
-theorem search_sim (d : ℕ) (s : Store (Slot (Address V I b) V)) (h0 : s .zero = false)
+theorem search_sim (d : ℕ) (s : Store (Slot X V)) (h0 : s .zero = false)
     (hi : ∀ i, s (.input i) = x i) :
     ∃ s' t, Runs (searchCmd o c d) s s' t ∧ answer s' = (traverse o c x d fun _ => true).value ∧
       t ≤ (7*n₀+7) * (traverse o c x d fun _ => true).ticks + n₀ + 1 := by
@@ -531,7 +531,7 @@ theorem search_sim (d : ℕ) (s : Store (Slot (Address V I b) V)) (h0 : s .zero 
   obtain ⟨s₂,r₂,mask₂,keep₂⟩ := each_gates o.items (fun _ _ _ => true) (.mask d) (.mask d)
     (.mask d) o.nodup (fun _ _ _ _ ne => ⟨by simp [ne],by simp [ne],by simp [ne]⟩)
     (Function.update s .found false)
-  have far (z : Slot (Address V I b) V) (hz : ∀ u, z ≠ .mask d u) (hf : z ≠ .found) :
+  have far (z : Slot X V) (hz : ∀ u, z ≠ .mask d u) (hf : z ≠ .found) :
       s₂ z = s z :=
     (keep₂ z fun u _ => (hz u).symm).trans (Function.update_of_ne hf ..)
   have ready : Ready x s₂ :=
@@ -654,6 +654,31 @@ theorem search_room (d : ℕ) :
 
 end Resources
 
+/-- Any obstruction oracle on cells. An engine of at most `g` instructions that
+reports `bad`, an obstruction map of at most `L+2` labels for `good`: the search
+from the full set answers within `target` after at most `7n+7` steps per tick of
+its schedule. `cap` moves the capped budget of the full set to the uncapped
+one. `search_code` and `search_room` bound the code and the cells. -/
+theorem cell_search_run (o : Emit.Order V) (c : Net (X ⊕ V) V) (x : X → Bool)
+    (bad : Finset V → Finset V) (good : Finset V → Prop) {g L : ℕ}
+    (hg : c.ops.length ≤ g) (h : Serves c x bad) (spec : Obstructions good bad)
+    (size : ∀ S, (bad S).card ≤ L+2) {target : Finset V → Prop} (m : ℕ)
+    (cap : ∀ U, Fits good univ (min m n₀) U ↔ Fits target univ m U) :
+    ∀ s : Store (Slot X V), s .zero = false → (∀ i, s (.input i) = x i) →
+      ∃ s' u, Runs (searchCmd o c (min m n₀)) s s' u ∧
+        answer s' = (traverse o c x (min m n₀) (fun _ => true)).value ∧
+        AnswerOf target m (answer s') ∧
+        u ≤ (7*n₀+7) * time n₀ g L (min m n₀) + n₀ + 1 := by
+  intro s h0 hi
+  obtain ⟨s',u,r,e,bd⟩ := search_sim o (c := c) (x := x) (min m n₀) s h0 hi
+  refine ⟨s',u,r,e,?_,bd.trans ?_⟩
+  · rw [e]
+    exact search_answer_of o h spec m cap
+  · have bill := traversal_bill_of o h hg size (min m n₀) univ
+    rw [start_mask] at bill
+    have := Nat.mul_le_mul_left (7*n₀+7) bill.1
+    linarith
+
 /-- The generated engine and the depth-first search on cells: the answer of `searchBits`
 after at most `7n+7` steps per tick of its schedule, with code linear in the depth and
 storage for the registers, the shared cells and one frame per depth. -/
@@ -671,7 +696,7 @@ theorem cell_recognition [Fintype I] [Emit.Enum V] [Emit.Enum I] [DecidableEq V]
         ∃ s' u, Runs (searchCmd o c d) s s' u ∧
           answer s' = (searchBits o c (fields a) m).value ∧ SearchAnswer a L m (answer s') ∧
           u ≤ (7*n+7) * time n g t d + n + 1 := by
-  obtain ⟨le,ok⟩ := generated_recognition (V := V) (I := I) b L
+  have le := oracle_size (V := V) (I := I) b (cap V L)
   refine ⟨le,fun o m => ⟨?_,?_,fun a s h0 hi => ?_⟩⟩
   · have := Nat.mul_le_mul_left (min m n₀ + 1)
       (show 2*(oracleNet V I b (cap V L)).ops.length + 24*n₀ + 43 ≤
@@ -680,10 +705,14 @@ theorem cell_recognition [Fintype I] [Emit.Enum V] [Emit.Enum I] [DecidableEq V]
     linarith
   · have := search_room o (oracleNet V I b (cap V L)) (min m n₀)
     linarith
-  obtain ⟨ans,tk,-⟩ := ok o a m
-  obtain ⟨s',u,r,e,bd⟩ := search_sim o (c := oracleNet V I b (cap V L)) (x := fields a)
-    (min m n₀) s h0 hi
-  refine ⟨s',u,r,e,?_,bd.trans (Nat.add_le_add_right (Nat.add_le_add_right
-    (Nat.mul_le_mul_left _ tk) _) _)⟩
-  rw [e]
-  exact ans
+  obtain ⟨s',u,r,e,ans,bd⟩ := cell_search_run o (oracleNet V I b (cap V L)) (fields a)
+    (emittedIn (Emit.Enum.items V) a (cap V L)) (a.N.Admits a.w (cap V L))
+    (g := obstructionGates n₀ (Fintype.card I) b (cap V L)) (L := cap V L)
+    (oracle_size (V := V) (I := I) b (cap V L)) (oracle_run a (cap V L))
+    (emitted_spec a (cap V L) (Emit.Enum.full (I := V)))
+    (emitted_card a (cap V L) (Emit.Enum.full (I := V))) m
+    (fun U => capped_fit a L m univ U) s h0 hi
+  rw [searchBits]
+  exact ⟨s',u,r,e,ans,bd⟩
+
+end ATSPCore.Cells

@@ -33,7 +33,7 @@ def familySize (n a b : ℕ) :=
 
 lemma monotone_gates (h : L ≤ n) (a b : ℕ) :
     obstructionGates n a b L ≤ obstructionGates n a b n := by
-  unfold obstructionGates oracleCost pruneCost cleanCost
+  unfold obstructionGates oracleCost gOracleCost gPruneCost cleanCost
   gcongr
 
 variable [Fintype V] [Fintype I]

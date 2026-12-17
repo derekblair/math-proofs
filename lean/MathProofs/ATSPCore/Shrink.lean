@@ -68,45 +68,91 @@ theorem shrink_spec (down : ∀ S U, P S → U ⊆ S → P U) (bad : ¬P S) :
         exact fun hv => (ne hv).elim
     exact b u mem
 
-variable (H E : V → V → Prop) (L : ℕ)
+variable (P : Finset V → Prop)
 
-/-- Greedy deletion in the order of `l`. Any order listing every label works. -/
-def witnessIn (l : List V) (S : Finset V) :=
-  if Clean H E L S then ∅ else shrink (Clean H E L) l S
+/-- The greedy deletion witness for an arbitrary predicate. Any order listing
+every label works. -/
+def witnessOf (l : List V) (S : Finset V) :=
+  if P S then ∅ else shrink P l S
 
-theorem witnessIn_spec {l : List V} (full : ∀ v, v ∈ l) :
-    Obstructions (Clean H E L) (witnessIn H E L l) ∧
-    ∀ S, (witnessIn H E L l S).card ≤ L+2 := by
-  let P := Clean H E L
-  have down : ∀ T U, P T → U ⊆ T → P U := fun _ _ h u => Clean.sub h u
+variable {P}
+
+/-- A downward-closed predicate whose minimal failures are small has a small
+deletion witness. The empty set must be clean. -/
+lemma witnessOf_spec {c : ℕ} {l : List V} (full : ∀ v, v ∈ l)
+    (empty : P ∅) (down : ∀ S U, P S → U ⊆ S → P U)
+    (small : ∀ B, ¬ P B → (∀ v ∈ B, P (B.erase v)) → B.card ≤ c) :
+    Obstructions P (witnessOf P l) ∧ ∀ S, (witnessOf P l S).card ≤ c := by
   have properties (S : Finset V) :
-      let B := witnessIn H E L l S
-      B ⊆ S ∧ B.card ≤ L+2 ∧ (B = ∅ ↔ P S) ∧
+      let B := witnessOf P l S
+      B ⊆ S ∧ B.card ≤ c ∧ (B = ∅ ↔ P S) ∧
         (B ≠ ∅ → ∀ U, U ⊆ S → P U → ∃ v ∈ B, v ∉ U) := by
-    dsimp only [witnessIn]
+    dsimp only [witnessOf]
     split
     next h => exact ⟨empty_subset _,by simp,iff_of_true rfl h,by simp⟩
     next h =>
       let B := shrink P l S
       have hb : ¬P B ∧ ∀ v ∈ l, v ∈ B → P (B.erase v) := shrink_spec down h
-      obtain ⟨ss,sz,det,hit⟩ := obstruct H E L B
-      have non : obstruction H E L B ≠ ∅ := mt det.mp hb.1
-      have eq : B = obstruction H E L B := by
-        apply Subset.antisymm _ ss
-        intro v hv
-        obtain ⟨u,hu,hn⟩ := hit non (B.erase v) (erase_subset ..)
-          (hb.2 _ (full v) hv)
-        have e : u = v := by
-          by_contra ne
-          exact hn (mem_erase.mpr ⟨ne,ss hu⟩)
-        exact e ▸ hu
-      have nz : B ≠ ∅ := eq.symm ▸ non
-      refine ⟨shrinking ..,(congrArg Finset.card eq).trans_le sz,iff_of_false nz h,?_⟩
+      have nz : B ≠ ∅ := fun e => hb.1 (e ▸ empty)
+      refine ⟨shrinking ..,small B hb.1 (fun v hv => hb.2 v (full v) hv),
+        iff_of_false nz h,?_⟩
       intro _ U _ hu
       by_contra! all
       exact hb.1 (down U B hu (fun v hv => all v hv))
   exact ⟨⟨fun S => (properties S).2.2.1,fun S => (properties S).1,
     fun S => (properties S).2.2.2⟩,fun S => (properties S).2.1⟩
+
+variable {bad : Finset V → Finset V}
+
+/-- An obstruction map with at most `c` labels bounds the greedy witness: a
+failure whose single deletions are all clean is that obstruction itself. -/
+lemma witnessOf_card (spec : Obstructions P bad) (card : ∀ S, (bad S).card ≤ c)
+    (full : ∀ v, v ∈ l) (empty : P ∅) (down : ∀ S U, P S → U ⊆ S → P U) :
+    Obstructions P (witnessOf P l) ∧ ∀ S, (witnessOf P l S).card ≤ c :=
+  witnessOf_spec full empty down fun B failed each => by
+    have non : bad B ≠ ∅ := mt (spec.detect B).mp failed
+    have eq : B = bad B := by
+      apply Subset.antisymm _ (spec.inside B)
+      intro v hv
+      obtain ⟨u,hu,hout⟩ := spec.hit B non (B.erase v) (erase_subset ..) (each v hv)
+      have e : u = v := by
+        by_contra ne
+        exact hout (mem_erase.mpr ⟨ne,spec.inside B hu⟩)
+      exact e ▸ hu
+    exact (congrArg Finset.card eq).trans_le (card B)
+
+variable (H E : V → V → Prop) (L : ℕ)
+
+/-- Greedy deletion in the order of `l`. Any order listing every label works. -/
+def witnessIn (l : List V) (S : Finset V) :=
+  witnessOf (Clean H E L) l S
+
+omit [DecidableEq V] in
+/-- The empty set is clean. -/
+lemma clean_empty : Clean H E L ∅ :=
+  ⟨fun u hu => absurd hu (notMem_empty u),by simp [starts]⟩
+
+omit [DecidableEq V] in
+/-- The walk obstruction: a forbidden pair or a traced walk. -/
+lemma obstruction_obstructions : Obstructions (Clean H E L) (obstruction H E L) := by
+  refine ⟨fun S => ?_,fun S => ?_,fun S hb U sub good => ?_⟩
+  · obtain ⟨_,_,det,_⟩ := obstruct H E L S
+    exact det
+  · obtain ⟨ss,_,_,_⟩ := obstruct H E L S
+    exact ss
+  · obtain ⟨_,_,_,hit⟩ := obstruct H E L S
+    exact hit hb U sub good
+
+omit [DecidableEq V] in
+lemma obstruction_card (S : Finset V) : (obstruction H E L S).card ≤ L+2 := by
+  obtain ⟨_,sz,_,_⟩ := obstruct H E L S
+  exact sz
+
+theorem witnessIn_spec {l : List V} (full : ∀ v, v ∈ l) :
+    Obstructions (Clean H E L) (witnessIn H E L l) ∧
+    ∀ S, (witnessIn H E L l S).card ≤ L+2 :=
+  witnessOf_card (obstruction_obstructions H E L) (obstruction_card H E L) full (clean_empty H E L)
+    (fun _ _ h s => Clean.sub h s)
 
 variable [Fintype V]
 
