@@ -406,6 +406,8 @@ import MathProofs.ATSPCore
 #check ATSPCore.Cells.guessTime_le
 #check ATSPCore.Cells.count_le
 #check ATSPCore.Cells.guessTime_closed
+#check ATSPCore.Cells.searchTime_le'
+#check ATSPCore.Cells.guessTime_nodes
 #print axioms ATSPCore.Cells.Written.mono
 #print axioms ATSPCore.Cells.written_not_data
 #print axioms ATSPCore.Cells.hit_not
@@ -489,6 +491,8 @@ import MathProofs.ATSPCore
 #print axioms ATSPCore.Cells.guessTime_le
 #print axioms ATSPCore.Cells.count_le
 #print axioms ATSPCore.Cells.guessTime_closed
+#print axioms ATSPCore.Cells.searchTime_le'
+#print axioms ATSPCore.Cells.guessTime_nodes
 
 #check ATSPCore.Circuit.cell_guess
 

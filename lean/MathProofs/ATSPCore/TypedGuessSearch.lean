@@ -1400,6 +1400,27 @@ theorem guessTime_closed (n a b m : ℕ) (hn : 1 ≤ n) :
       (n+1)^(2*a+2) * (searchTime n a b m + (7*n*n+15)*a + 14*n + 16) :=
   le_trans (guessTime_le n a b m) (Nat.mul_le_mul_right _ (count_le n a hn))
 
+/-- The search of one guess in terms of its schedule: with at least one type, a conflict
+has at most `a+1` labels, so the capped search has at most `(m+1)(a+1)^m` nodes of
+`localTicks` ticks, each within `7n+7` machine steps. -/
+lemma searchTime_le' (n a b m : ℕ) (ha : 1 ≤ a) : searchTime n a b m ≤
+    (7*n+7) * ((min m n + 1) * (a+1)^(min m n) * localTicks n (guessGates n a b)) + n + 3 := by
+  unfold searchTime time
+  rw [show a - 1 + 2 = a + 1 by omega]
+
+/-- With at least one label and one type, the guess search takes at most the bound on the
+number of guesses times the steps of one guess's search and one overhead per level. -/
+theorem guessTime_nodes (n a b m : ℕ) (hn : 1 ≤ n) (ha : 1 ≤ a) :
+    guessTime n a b m ≤ (n+1)^(2*a+2) *
+      ((7*n+7) * ((min m n + 1) * (a+1)^(min m n) * localTicks n (guessGates n a b)) +
+        (7*n*n+15)*a + 15*n + 19) := by
+  have h2 := searchTime_le' n a b m ha
+  generalize hS : searchTime n a b m = S at h2 ⊢
+  generalize hT : (7*n+7) * ((min m n + 1) * (a+1)^(min m n) * localTicks n (guessGates n a b)) = T at h2 ⊢
+  have h4 := guessTime_closed n a b m hn
+  rw [hS] at h4
+  exact h4.trans (Nat.mul_le_mul_left _ (by omega))
+
 end Closed
 
 end ATSPCore.Cells
