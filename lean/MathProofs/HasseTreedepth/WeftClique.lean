@@ -1,0 +1,989 @@
+import MathProofs.HasseTreedepth.CliqueReduction
+import MathProofs.HasseTreedepth.WeftOne
+
+/-!
+# From a narrow normal form to a Clique instance
+
+The second step of the reduction of Downey and Fellows from weighted weft-one satisfiability to
+Clique is the construction of a graph from the normal form of `WeftOne.lean`. This file gives the
+construction for a **narrow** normal form: a conjunction of clauses whose leaves are literals or
+large gates with at most two literals in every row. The circuits of depth at most two have such a
+normal form (`WeftBounds.lean`), and `Hardness.lean` assembles the reduction for them.
+
+* **The assignment.** A clique has one vertex on each *level*. There are `k` levels of slots, one
+  for each true variable, whose vertices are the pairs `(s, u)` of a slot and a variable.
+* **The clauses.** A clause `i` has a *selection* level: a vertex `(i, j, r, p₁, p₂)` says that
+  clause `i` is made true by its leaf `j`, by row `r` if that leaf is a sum of products, and that
+  the positive variables that this requires are held by the slots `p₁ - 1` and `p₂ - 1`.
+* **Products of sums.** A leaf that is a product of sums is true only if all its rows are, and a
+  row of at most two literals is false only in three ways. A row of negative literals is false
+  when its variables are all true: a *certificate* level for each pair `(s, s')` of slots holds
+  `(i, j, r, u, u')` with the values of the two slots, and it exists only if no such row is false
+  on them. A row of positive literals is false when its variables are all false: they lie in the
+  gaps between consecutive slots. A *gap* level for each gap `g` holds the ends `(lo, hi)` of the
+  gap, it exists only if no such row lies in it, and two gap vertices are adjacent only if no
+  such row spans the two gaps. A row `x_a ∨ ¬x_b` is false when `b` is true and `a` is false: a
+  gap vertex is adjacent to the slot holding `b` only if no such row has `a` in the gap.
+* `wcGraph`: the graph; `wcGraph_iff`: it has a clique of `k + m (1 + k² + k + 1)` vertices, `m`
+  the number of clauses, iff some assignment with exactly `k` true variables satisfies the
+  clauses.
+
+The vertices are described by eight numbers (`NDesc`) and the graph is defined through them, so
+that `BuildWeftClique.lean` can prove that it is built in polynomial time.
+-/
+
+namespace HasseTreedepth
+
+namespace Param
+
+open Finset
+
+/-! ### Leaves and rows -/
+
+/-- The clause `i` of the normal form; `[]` beyond the end. -/
+def clauseOf (cnf : List (List Leaf)) (i : ℕ) : List Leaf := cnf.getD i []
+
+/-- The leaf `j` of clause `i`. -/
+def leafOf (cnf : List (List Leaf)) (i j : ℕ) : Leaf := (clauseOf cnf i).getD j Leaf.dflt
+
+/-- A product of sums: true only if all its rows are. -/
+def Leaf.isPi (z : Leaf) : Bool := z.isBig && z.g.pos
+
+/-- A sum of products: true if one of its rows is. -/
+def Leaf.isSigma (z : Leaf) : Bool := z.isBig && !z.g.pos
+
+/-- The rows of a product of sums; none for another leaf. -/
+def Leaf.piRows (z : Leaf) : List (List Lit) := bif z.isPi then z.g.lits else []
+
+/-- Row `r` of a leaf. -/
+def Leaf.rowOf (z : Leaf) (r : ℕ) : List Lit := z.g.lits.getD r []
+
+/-- The row `r` can be selected for the leaf: it is the row of a sum of products, or `r = 0` for
+another leaf, which then has no empty row. -/
+def Leaf.selRowOK (z : Leaf) (r : ℕ) : Bool :=
+  bif z.isBig then
+    (bif z.isSigma then decide (r < z.g.lits.length)
+    else decide (r = 0) && !(z.g.lits.any fun ρ => decide (ρ.length = 0)))
+  else decide (r = 0)
+
+/-- The variables that the selected leaf, or its selected row, needs to be true: the variables of
+its positive literals; none for a product of sums, which needs no variable to be true. -/
+def Leaf.reqs (z : Leaf) (r : ℕ) : List ℕ :=
+  bif z.isBig then
+    (bif z.isSigma then (z.rowOf r).filter (fun l => l.pos) |>.map Lit.v else [])
+  else bif z.l.pos then [z.l.v] else []
+
+/-- The sets of variables that make the selected leaf, or its selected row, false when all of
+them are true: the variable of a negative literal; those of the negative literals of a selected
+row, one each; and the variables of each row of a product of sums that has no positive literal. -/
+def Leaf.negSets (z : Leaf) (r : ℕ) : List (List ℕ) :=
+  bif z.isBig then
+    (bif z.isSigma then
+      ((z.rowOf r).filter fun l => !l.pos).map fun l => [l.v]
+    else z.piRows |>.filter (fun ρ => ρ.all fun l => !l.pos) |>.map (List.map Lit.v))
+  else bif z.l.pos then [] else [[z.l.v]]
+
+theorem Leaf.isPi_eq_true (z : Leaf) : z.isPi = true ↔ z.isBig = true ∧ z.g.pos = true := by
+  simp [Leaf.isPi, Bool.and_eq_true]
+
+theorem Leaf.isSigma_eq_true (z : Leaf) : z.isSigma = true ↔ z.isBig = true ∧ z.g.pos = false :=
+  by simp [Leaf.isSigma, Bool.and_eq_true, Bool.not_eq_eq_eq_not, Bool.not_true]
+
+theorem Leaf.isPi_or_isSigma_or_lit (z : Leaf) :
+    z.isPi = true ∨ z.isSigma = true ∨ z.isBig = false := by
+  by_cases h : z.isBig = true
+  · cases hp : z.g.pos
+    · exact Or.inr (Or.inl ((Leaf.isSigma_eq_true z).2 ⟨h, hp⟩))
+    · exact Or.inl ((Leaf.isPi_eq_true z).2 ⟨h, hp⟩)
+  · exact Or.inr (Or.inr (Bool.eq_false_iff.2 h))
+
+theorem Leaf.piRows_of_isPi {z : Leaf} (h : z.isPi = true) : z.piRows = z.g.lits := by
+  simp [Leaf.piRows, h]
+
+theorem Leaf.piRows_of_not_isPi {z : Leaf} (h : z.isPi = false) : z.piRows = [] := by
+  simp [Leaf.piRows, h]
+
+theorem Leaf.rowOf_mem (z : Leaf) {r : ℕ} (hr : r < z.g.lits.length) : z.rowOf r ∈ z.g.lits :=
+  List.mem_of_getD z.g.lits [] hr
+
+/-! ### The values of the leaves -/
+
+/-- A list has no true value iff all its values are false. -/
+theorem list_any_eq_false {α : Type} {f : α → Bool} {l : List α} :
+    l.any f = false ↔ ∀ a ∈ l, f a = false := by
+  refine ⟨fun h a ha => ?_, fun h => ?_⟩
+  · by_contra hc
+    cases hf : f a with
+    | false => exact hc hf
+    | true =>
+      have : l.any f = true := List.any_eq_true.2 ⟨a, ha, hf⟩
+      rw [this] at h
+      exact Bool.noConfusion h
+  · cases hh : l.any f with
+    | true =>
+      obtain ⟨a, ha, hfa⟩ := List.any_eq_true.1 hh
+      rw [h a ha] at hfa
+      exact Bool.noConfusion hfa
+    | false => rfl
+
+theorem Leaf.eval_of_lit {x : ℕ → Bool} {z : Leaf} (h : z.isBig = false) :
+    z.eval x = z.l.eval x := by simp [Leaf.eval, h]
+
+/-- A product of sums is the conjunction of its rows. -/
+theorem Leaf.eval_of_isPi {x : ℕ → Bool} {z : Leaf} (h : z.isPi = true) :
+    z.eval x = z.g.lits.all fun ρ => ρ.any (Lit.eval x) := by
+  have hb := ((Leaf.isPi_eq_true z).1 h).1
+  have hp := ((Leaf.isPi_eq_true z).1 h).2
+  simp [Leaf.eval, hb, Big.eval, hp]
+
+/-- A sum of products is the disjunction of its rows. -/
+theorem Leaf.eval_of_isSigma {x : ℕ → Bool} {z : Leaf} (h : z.isSigma = true) :
+    z.eval x = z.g.lits.any fun ρ => ρ.all (Lit.eval x) := by
+  have hb := ((Leaf.isSigma_eq_true z).1 h).1
+  have hp := ((Leaf.isSigma_eq_true z).1 h).2
+  simp [Leaf.eval, hb, Big.eval, hp]
+
+theorem Leaf.isSigma_eq_false_of_isPi {z : Leaf} (h : z.isPi = true) : z.isSigma = false := by
+  simp [Leaf.isSigma, ((Leaf.isPi_eq_true z).1 h).2]
+
+theorem Leaf.isPi_eq_false_of_isSigma {z : Leaf} (h : z.isSigma = true) : z.isPi = false := by
+  simp [Leaf.isPi, ((Leaf.isSigma_eq_true z).1 h).2]
+
+/-- A literal leaf has the value of its literal. -/
+theorem Leaf.eval_lit_eq_true {x : ℕ → Bool} {z : Leaf} (h : z.isBig = false)
+    (hv : x z.l.v = z.l.pos) : z.eval x = true := by
+  rw [Leaf.eval_of_lit h, Lit.eval, hv]
+  exact beq_self_eq_true z.l.pos
+
+theorem Leaf.eval_lit_pos {x : ℕ → Bool} {z : Leaf} (h : z.isBig = false) (hp : z.l.pos = true)
+    (hv : x z.l.v = true) : z.eval x = true := Leaf.eval_lit_eq_true h (by rw [hv, hp])
+
+theorem Leaf.eval_lit_neg {x : ℕ → Bool} {z : Leaf} (h : z.isBig = false) (hp : z.l.pos = false)
+    (hv : x z.l.v = false) : z.eval x = true := Leaf.eval_lit_eq_true h (by rw [hv, hp])
+
+theorem Leaf.eval_pos_of_lit {x : ℕ → Bool} {z : Leaf} (h : z.isBig = false)
+    (hz : z.eval x = true) : x z.l.v = z.l.pos := by
+  rw [Leaf.eval_of_lit h, Lit.eval] at hz
+  exact eq_of_beq hz
+
+/-- A sum of products with a true row is true. -/
+theorem Leaf.eval_sigma_of_row {x : ℕ → Bool} {z : Leaf} (h : z.isSigma = true) {r : ℕ}
+    (hr : r < z.g.lits.length) (hrow : (z.rowOf r).all (Lit.eval x) = true) : z.eval x = true := by
+  rw [Leaf.eval_of_isSigma h, List.any_eq_true]
+  exact ⟨z.rowOf r, Leaf.rowOf_mem z hr, hrow⟩
+
+/-- A product of sums with all rows true is true. -/
+theorem Leaf.eval_pi_of_rows {x : ℕ → Bool} {z : Leaf} (h : z.isPi = true)
+    (hrows : ∀ ρ ∈ z.g.lits, ρ.any (Lit.eval x) = true) : z.eval x = true := by
+  rw [Leaf.eval_of_isPi h, List.all_eq_true]
+  exact hrows
+
+/-- A true product of sums has all its rows true. -/
+theorem Leaf.rows_true_of_eval_isPi {x : ℕ → Bool} {z : Leaf} (h : z.isPi = true)
+    (hz : z.eval x = true) {ρ : List Lit} (hρ : ρ ∈ z.g.lits) : ρ.any (Lit.eval x) = true := by
+  have hall := hz
+  rw [Leaf.eval_of_isPi h, List.all_eq_true] at hall
+  exact hall ρ hρ
+
+/-- A true sum of products has a true row. -/
+theorem Leaf.exists_row_of_eval_isSigma {x : ℕ → Bool} {z : Leaf} (h : z.isSigma = true)
+    (hz : z.eval x = true) : ∃ r, r < z.g.lits.length ∧ (z.rowOf r).all (Lit.eval x) = true := by
+  rw [Leaf.eval_of_isSigma h, List.any_eq_true] at hz
+  obtain ⟨ρ, hmem, hall⟩ := hz
+  obtain ⟨r, hr, hρ⟩ := List.exists_getD_of_mem [] hmem
+  exact ⟨r, hr, by have : z.rowOf r = ρ := hρ; rw [this]; exact hall⟩
+
+/-- A true leaf has no empty row. -/
+theorem Leaf.no_empty_row_of_eval_isPi {x : ℕ → Bool} {z : Leaf} (h : z.isPi = true)
+    (hz : z.eval x = true) {ρ : List Lit} (hρ : ρ ∈ z.g.lits) : ρ ≠ [] := by
+  intro he
+  rw [he] at hρ
+  have := Leaf.rows_true_of_eval_isPi h hz hρ
+  simp at this
+
+/-! ### Good selections -/
+
+/-- The selection `r` is good for `z` under `x`: it can be selected, the leaf is true, and for a
+sum of products the row is. -/
+def Leaf.GoodSel (x : ℕ → Bool) (z : Leaf) (r : ℕ) : Prop :=
+  z.selRowOK r = true ∧ z.eval x = true ∧ (z.isSigma = true → (z.rowOf r).all (Lit.eval x) = true)
+
+namespace Leaf
+
+theorem GoodSel.row_all {x : ℕ → Bool} {z : Leaf} {r : ℕ} (h : z.GoodSel x r)
+    (hs : z.isSigma = true) : (z.rowOf r).all (Lit.eval x) = true := h.2.2 hs
+
+theorem GoodSel.reqs_big {x : ℕ → Bool} {z : Leaf} {r : ℕ} (h : z.GoodSel x r) {a : ℕ}
+    (hb : z.isBig = true) (ha : a ∈ z.reqs r) : x a = true := by
+  have hs : z.isSigma = true := by
+    by_contra hs
+    have hs' : z.isSigma = false := Bool.eq_false_iff.2 hs
+    unfold Leaf.reqs at ha
+    simp only [hb, hs', Bool.cond_false] at ha
+    cases ha
+  unfold Leaf.reqs at ha
+  simp only [hb, hs, Bool.cond_true] at ha
+  obtain ⟨l, hl, rfl⟩ := List.mem_map.1 ha
+  have hlp : l.pos = true := (List.mem_filter.1 hl).2
+  have hlv : Lit.eval x l = true :=
+    (List.all_eq_true.1 (h.2.2 hs)) l (List.mem_filter.1 hl).1
+  rw [Lit.eval, hlp] at hlv
+  exact eq_of_beq hlv
+
+theorem GoodSel.reqs {x : ℕ → Bool} {z : Leaf} {r : ℕ} (h : z.GoodSel x r) {a : ℕ}
+    (ha : a ∈ z.reqs r) : x a = true := by
+  unfold Leaf.reqs at ha
+  by_cases hb : z.isBig = true
+  · exact Leaf.GoodSel.reqs_big h hb ha
+  · simp only [hb, Bool.cond_false] at ha
+    have hb' : z.isBig = false := Bool.eq_false_iff.2 hb
+    by_cases hp : z.l.pos = true
+    · rw [hp] at ha
+      have : a = z.l.v := List.mem_singleton.1 ha
+      rw [this]
+      rw [Leaf.eval_pos_of_lit hb' h.2.1]
+      exact hp
+    · have : z.l.pos = false := Bool.eq_false_iff.2 hp
+      rw [this] at ha
+      cases ha
+
+theorem GoodSel.negSets {x : ℕ → Bool} {z : Leaf} {r : ℕ} (h : z.GoodSel x r) {N : List ℕ}
+    (hN : N ∈ z.negSets r) : ∃ a ∈ N, x a = false := by
+  unfold Leaf.negSets at hN
+  by_cases hb : z.isBig = true
+  · rw [hb] at hN
+    simp only [Bool.cond_true] at hN
+    by_cases hs : z.isSigma = true
+    · rw [hs] at hN
+      simp only [Bool.cond_true] at hN
+      obtain ⟨l, hl, rfl⟩ := List.mem_map.1 hN
+      have hln : l.pos = false := by
+        simpa using (List.mem_filter.1 hl).2
+      have hlv : Lit.eval x l = true :=
+        (List.all_eq_true.1 (h.2.2 hs)) l (List.mem_filter.1 hl).1
+      rw [Lit.eval, hln] at hlv
+      exact ⟨l.v, List.mem_singleton.2 rfl, eq_of_beq hlv⟩
+    · have hs' : z.isSigma = false := Bool.eq_false_iff.2 hs
+      rw [hs'] at hN
+      simp only [Bool.cond_false] at hN
+      have hpi : z.isPi = true := by
+        rcases Leaf.isPi_or_isSigma_or_lit z with hpi | hs2 | hl
+        · exact hpi
+        · exact absurd hs2 hs
+        · rw [hl] at hb
+          exact Bool.noConfusion hb
+      obtain ⟨ρ, hρ1, rfl⟩ := List.mem_map.1 hN
+      rw [Leaf.piRows_of_isPi hpi] at hρ1
+      have hρ2 : ρ ∈ z.g.lits := (List.mem_filter.1 hρ1).1
+      obtain ⟨l, hl, hlv⟩ :=
+        List.any_eq_true.1 (Leaf.rows_true_of_eval_isPi hpi h.2.1 hρ2)
+      have hln : l.pos = false := by
+        have := (List.all_eq_true.1 (List.mem_filter.1 hρ1).2) l hl
+        simpa using this
+      rw [Lit.eval, hln] at hlv
+      exact ⟨l.v, List.mem_map.2 ⟨l, hl, rfl⟩, eq_of_beq hlv⟩
+  · simp only [hb, Bool.cond_false] at hN
+    have hb' : z.isBig = false := Bool.eq_false_iff.2 hb
+    by_cases hp : z.l.pos = true
+    · rw [hp] at hN
+      cases hN
+    · have hpf : z.l.pos = false := Bool.eq_false_iff.2 hp
+      rw [hpf] at hN
+      simp only [Bool.cond_false] at hN
+      have : N = [z.l.v] := List.mem_singleton.1 hN
+      subst this
+      exact ⟨z.l.v, List.mem_singleton.2 rfl, by rw [Leaf.eval_pos_of_lit hb' h.2.1, hpf]⟩
+
+end Leaf
+
+theorem Leaf.selRowOK_lit (z : Leaf) (r : ℕ) (h : z.isBig = false) : z.selRowOK r = decide (r = 0) := by
+  simp [Leaf.selRowOK, h]
+
+theorem Leaf.selRowOK_sigma (z : Leaf) (r : ℕ) (h : z.isSigma = true) :
+    z.selRowOK r = decide (r < z.g.lits.length) := by
+  simp [Leaf.selRowOK, ((Leaf.isSigma_eq_true z).1 h).1, h]
+
+theorem Leaf.selRowOK_pi (z : Leaf) (r : ℕ) (h : z.isPi = true) :
+    z.selRowOK r = (decide (r = 0) && !(z.g.lits.any fun ρ => decide (ρ.length = 0))) := by
+  have hs : z.isSigma = false := Leaf.isSigma_eq_false_of_isPi h
+  simp [Leaf.selRowOK, ((Leaf.isPi_eq_true z).1 h).1, hs]
+
+/-- The row `r` can be selected iff `r = 0` for a literal, `r` is a row of a sum of products,
+and `r = 0` with no empty row for a product of sums. -/
+theorem Leaf.selRowOK_eq_true (z : Leaf) (r : ℕ) : z.selRowOK r = true ↔
+    ((z.isBig = false → r = 0) ∧ (z.isSigma = true → r < z.g.lits.length) ∧
+      (z.isPi = true → r = 0 ∧ ∀ ρ ∈ z.g.lits, ρ ≠ [])) := by
+  rcases Leaf.isPi_or_isSigma_or_lit z with hpi | hs | hl
+  · rw [Leaf.selRowOK_pi z r hpi]
+    have hsig : z.isSigma = true → r < z.g.lits.length := fun h =>
+      absurd h (Bool.eq_false_iff.1 (Leaf.isSigma_eq_false_of_isPi hpi))
+    have hlit : z.isBig = false → r = 0 := fun h =>
+      absurd ((Leaf.isPi_eq_true z).1 hpi).1 (Bool.eq_false_iff.1 h)
+    simp only [Bool.and_eq_true, Bool.not_eq_true', decide_eq_true_eq]
+    constructor
+    · intro h
+      obtain ⟨h1, h2⟩ := h
+      have h2' := list_any_eq_false.1 h2
+      refine ⟨hlit, hsig, fun _ => ⟨h1, ?_⟩⟩
+      intro ρ hρ hρ0
+      have hc := h2' ρ hρ
+      subst hρ0
+      simp at hc
+    · rintro ⟨_, _, h3⟩
+      obtain ⟨h1, h2⟩ := h3 hpi
+      refine ⟨h1, list_any_eq_false.2 fun ρ hρ => ?_⟩
+      have h4 : ¬ decide (ρ.length = 0) = true := by
+        rw [decide_eq_true_iff]
+        intro hc
+        exact h2 ρ hρ (List.length_eq_zero_iff.1 hc)
+      cases hd : decide (ρ.length = 0) with
+      | true => exact absurd hd h4
+      | false => rfl
+  · rw [Leaf.selRowOK_sigma z r hs]
+    have hpi' : z.isPi = true → r = 0 ∧ ∀ ρ ∈ z.g.lits, ρ ≠ [] := fun h =>
+      absurd h (Bool.eq_false_iff.1 (Leaf.isPi_eq_false_of_isSigma hs))
+    have hlit : z.isBig = false → r = 0 := fun h =>
+      absurd ((Leaf.isSigma_eq_true z).1 hs).1 (Bool.eq_false_iff.1 h)
+    simp only [decide_eq_true_eq]
+    exact ⟨fun h => ⟨hlit, fun _ => h, hpi'⟩, fun ⟨_, h2, _⟩ => h2 hs⟩
+  · rw [Leaf.selRowOK_lit z r hl]
+    have hs2 : z.isSigma = true → r < z.g.lits.length := fun h =>
+      absurd ((Leaf.isSigma_eq_true z).1 h).1 (Bool.eq_false_iff.1 hl)
+    have hpi2 : z.isPi = true → r = 0 ∧ ∀ ρ ∈ z.g.lits, ρ ≠ [] := fun h =>
+      absurd ((Leaf.isPi_eq_true z).1 h).1 (Bool.eq_false_iff.1 hl)
+    simp only [decide_eq_true_eq]
+    exact ⟨fun h => ⟨fun _ => h, hs2, hpi2⟩, fun ⟨h1, _, _⟩ => h1 hl⟩
+
+/-! ### Descriptors -/
+
+/-- A vertex of the graph, as eight numbers: a tag and seven data. A slot `0` has the slot and
+the variable; a selection `1` the clause, the leaf, the row and two pointers; a certificate `2`
+the clause, two slots, the leaf, the row and two values; a gap `3` the clause, the gap, the leaf
+and two ends. -/
+structure NDesc where
+  /-- The kind of the vertex. -/
+  tag : ℕ
+  /-- Data. -/
+  c1 : ℕ
+  /-- Data. -/
+  c2 : ℕ
+  /-- Data. -/
+  c3 : ℕ
+  /-- Data. -/
+  c4 : ℕ
+  /-- Data. -/
+  c5 : ℕ
+  /-- Data. -/
+  c6 : ℕ
+  /-- Data. -/
+  c7 : ℕ
+
+/-- The data of a descriptor. -/
+def NDesc.toData (a : NDesc) : ℕ × ℕ × ℕ × ℕ × ℕ × ℕ × ℕ × ℕ :=
+  (a.tag, a.c1, a.c2, a.c3, a.c4, a.c5, a.c6, a.c7)
+
+theorem NDesc.toData_injective : Function.Injective NDesc.toData := by
+  rintro ⟨a, b, c, d, e, f, g, h⟩ ⟨a', b', c', d', e', f', g', h'⟩ h
+  simp only [NDesc.toData, Prod.mk.injEq] at h
+  obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8⟩ := h
+  rw [h1, h2, h3, h4, h5, h6, h7, h8]
+
+instance : Code NDesc := Code.via NDesc.toData NDesc.toData_injective
+
+/-- `a` lies in the gap from `lo` to `hi`: above `lo - 1` and below `hi - 1`; an end `0` is open. -/
+@[reducible] def InGap (lo hi a : ℕ) : Prop := (lo = 0 ∨ lo - 1 < a) ∧ (hi = 0 ∨ a < hi - 1)
+
+/-- Whether `a` lies in the gap from `lo` to `hi`. -/
+def inGap (lo hi a : ℕ) : Bool :=
+  (!decide (0 < lo) || decide (lo - 1 < a)) && (!decide (0 < hi) || decide (a < hi - 1))
+
+theorem inGap_eq_true (lo hi a : ℕ) : inGap lo hi a = true ↔ InGap lo hi a := by
+  unfold inGap InGap
+  simp only [Bool.and_eq_true, Bool.or_eq_true, Bool.not_eq_true', decide_eq_true_eq,
+    decide_eq_false_iff_not]
+  constructor
+  · intro h
+    obtain ⟨h1, h2⟩ := h
+    rcases h1 with h1 | h1 <;> rcases h2 with h2 | h2 <;> omega
+  · rintro ⟨h1, h2⟩
+    refine ⟨?_, ?_⟩
+    · rcases h1 with h1 | h1
+      · left
+        intro hc
+        rw [h1] at hc
+        exact absurd hc (Nat.not_lt_zero 0)
+      · exact Or.inr h1
+    · rcases h2 with h2 | h2
+      · left
+        intro hc
+        rw [h2] at hc
+        exact absurd hc (Nat.not_lt_zero 0)
+      · exact Or.inr h2
+
+/-- A row of positive literals, with a positive literal, and all its variables in the gap. -/
+@[reducible] def HIn (ρ : List Lit) (lo hi : ℕ) : Prop :=
+  (∀ l ∈ ρ, l.pos = true) ∧ (∃ l ∈ ρ, l.pos = true) ∧ ∀ l ∈ ρ, InGap lo hi l.v
+
+/-- A row of positive literals, with a variable in each of two gaps, and all in the two. -/
+@[reducible] def HBetween (ρ : List Lit) (lo hi lo' hi' : ℕ) : Prop :=
+  (∀ l ∈ ρ, l.pos = true) ∧ (∃ l ∈ ρ, InGap lo hi l.v) ∧ (∃ l ∈ ρ, InGap lo' hi' l.v) ∧
+    ∀ l ∈ ρ, InGap lo hi l.v ∨ InGap lo' hi' l.v
+
+/-- A row with a negative literal on `v`, a positive literal, and all its positive variables in
+the gap: false when `v` is true and every variable of the gap is false. -/
+@[reducible] def CRow (ρ : List Lit) (lo hi v : ℕ) : Prop :=
+  (∃ l ∈ ρ, l.pos = false ∧ l.v = v) ∧ (∃ l ∈ ρ, l.pos = true) ∧
+    ∀ l ∈ ρ, l.pos = true → InGap lo hi l.v
+
+/-- A row of positive literals, with a positive literal, and all its variables in the gap. -/
+def hInD (ρ : List Lit) (lo hi : ℕ) : Bool :=
+  (ρ.all fun l => l.pos) && (ρ.any fun l => l.pos) && (ρ.all fun l => inGap lo hi l.v)
+
+/-- A row of positive literals, with a variable in each of two gaps, and all in the two. -/
+def hBetweenD (ρ : List Lit) (lo hi lo' hi' : ℕ) : Bool :=
+  (ρ.all fun l => l.pos) && (ρ.any fun l => inGap lo hi l.v) && (ρ.any fun l => inGap lo' hi' l.v) &&
+    (ρ.all fun l => inGap lo hi l.v || inGap lo' hi' l.v)
+
+/-- A row with a negative literal on `v`, a positive literal, and all its positive variables in
+the gap. -/
+def cRowD (ρ : List Lit) (lo hi v : ℕ) : Bool :=
+  (ρ.any fun l => !l.pos && decide (l.v = v)) && (ρ.any fun l => l.pos) &&
+    (ρ.all fun l => !l.pos || inGap lo hi l.v)
+
+theorem hInD_eq_true {ρ : List Lit} {lo hi : ℕ} : hInD ρ lo hi = true ↔ HIn ρ lo hi := by
+  unfold hInD HIn
+  simp only [Bool.and_eq_true, List.any_eq_true, List.all_eq_true, inGap_eq_true]
+  constructor
+  · rintro ⟨⟨h1, h2⟩, h3⟩
+    obtain ⟨l, hl, hlp⟩ := h2
+    exact ⟨h1, ⟨l, hl, hlp⟩, h3⟩
+  · rintro ⟨h1, ⟨l, hl, hlp⟩, h3⟩
+    exact ⟨⟨h1, ⟨l, hl, hlp⟩⟩, h3⟩
+
+theorem hBetweenD_eq_true {ρ : List Lit} {lo hi lo' hi' : ℕ} :
+    hBetweenD ρ lo hi lo' hi' = true ↔ HBetween ρ lo hi lo' hi' := by
+  unfold hBetweenD HBetween
+  simp only [Bool.and_eq_true, Bool.or_eq_true, List.any_eq_true, List.all_eq_true, inGap_eq_true]
+  constructor
+  · rintro ⟨⟨⟨h1, h2⟩, h3⟩, h4⟩
+    obtain ⟨l, hl, hli⟩ := h2
+    obtain ⟨l', hl', hli'⟩ := h3
+    exact ⟨h1, ⟨l, hl, hli⟩, ⟨l', hl', hli'⟩, h4⟩
+  · rintro ⟨h1, ⟨l, hl, hli⟩, ⟨l', hl', hli'⟩, h4⟩
+    exact ⟨⟨⟨h1, ⟨l, hl, hli⟩⟩, ⟨l', hl', hli'⟩⟩, h4⟩
+
+theorem cRowD_eq_true {ρ : List Lit} {lo hi v : ℕ} : cRowD ρ lo hi v = true ↔ CRow ρ lo hi v := by
+  unfold cRowD CRow
+  simp only [Bool.and_eq_true, Bool.or_eq_true, List.any_eq_true, List.all_eq_true, Bool.not_eq_true',
+    decide_eq_true_eq, inGap_eq_true]
+  constructor
+  · intro h
+    obtain ⟨⟨h1, h2⟩, h3⟩ := h
+    obtain ⟨l, hl, hlp, hlv⟩ := h1
+    obtain ⟨l', hl', hlp'⟩ := h2
+    refine ⟨⟨l, hl, hlp, hlv⟩, ⟨l', hl', hlp'⟩, ?_⟩
+    intro l₀ hl₀ hp
+    exact (h3 l₀ hl₀).resolve_left fun hc => Bool.noConfusion (hc.symm.trans hp)
+  · rintro ⟨h1, h2, h3⟩
+    obtain ⟨l, hl, hlp, hlv⟩ := h1
+    obtain ⟨l', hl', hlp'⟩ := h2
+    refine ⟨⟨⟨l, hl, hlp, hlv⟩, ⟨l', hl', hlp'⟩⟩, ?_⟩
+    intro l₀ hl₀
+    by_cases hp : l₀.pos = true
+    · exact Or.inr (h3 l₀ hl₀ hp)
+    · exact Or.inl (Bool.eq_false_iff.2 hp)
+
+/-! ### The rows of a leaf -/
+
+/-- The required variable `t` of the selection `(i, j, r)`. -/
+def reqAt (cnf : List (List Leaf)) (i j r t : ℕ) : ℕ := ((leafOf cnf i j).reqs r).getD t 0
+
+/-- Some row of the leaf `(i, j)` is of the third kind for the gap `(lo, hi)` and `v`. -/
+def cRowAny (cnf : List (List Leaf)) (i j lo hi v : ℕ) : Bool :=
+  (leafOf cnf i j).piRows.any fun ρ => cRowD ρ lo hi v
+
+/-- Some row of the leaf `(i, j)` is of the second kind for the gap `(lo, hi)`. -/
+def hInAny (cnf : List (List Leaf)) (i j lo hi : ℕ) : Bool :=
+  (leafOf cnf i j).piRows.any fun ρ => hInD ρ lo hi
+
+/-- Some row of the leaf `(i, j)` is of the second kind for the gaps `(lo, hi)` and `(lo', hi')`. -/
+def hBetweenAny (cnf : List (List Leaf)) (i j lo hi lo' hi' : ℕ) : Bool :=
+  (leafOf cnf i j).piRows.any fun ρ => hBetweenD ρ lo hi lo' hi'
+
+theorem cRowAny_eq_true (cnf : List (List Leaf)) (i j lo hi v : ℕ) :
+    cRowAny cnf i j lo hi v = true ↔ ∃ ρ ∈ (leafOf cnf i j).piRows, CRow ρ lo hi v := by
+  unfold cRowAny
+  simp only [List.any_eq_true, cRowD_eq_true]
+
+theorem hInAny_eq_true (cnf : List (List Leaf)) (i j lo hi : ℕ) :
+    hInAny cnf i j lo hi = true ↔ ∃ ρ ∈ (leafOf cnf i j).piRows, HIn ρ lo hi := by
+  unfold hInAny
+  simp only [List.any_eq_true, hInD_eq_true]
+
+theorem hBetweenAny_eq_true (cnf : List (List Leaf)) (i j lo hi lo' hi' : ℕ) :
+    hBetweenAny cnf i j lo hi lo' hi' = true ↔
+      ∃ ρ ∈ (leafOf cnf i j).piRows, HBetween ρ lo hi lo' hi' := by
+  unfold hBetweenAny
+  simp only [List.any_eq_true, hBetweenD_eq_true]
+
+/-! ### Decided propositions -/
+
+theorem decide_and' (p q : Prop) [Decidable p] [Decidable q] :
+    decide (p ∧ q) = (decide p && decide q) := by
+  by_cases hp : p <;> by_cases hq : q <;> simp [hp, hq]
+
+theorem decide_or' (p q : Prop) [Decidable p] [Decidable q] :
+    decide (p ∨ q) = (decide p || decide q) := by
+  by_cases hp : p <;> by_cases hq : q <;> simp [hp, hq]
+
+theorem decide_imp' (p q : Prop) [Decidable p] [Decidable q] :
+    decide (p → q) = (!decide p || decide q) := by
+  by_cases hp : p <;> by_cases hq : q <;> simp [hp, hq]
+
+theorem decide_iff' (p q : Prop) [Decidable p] [Decidable q] :
+    decide (p ↔ q) = (decide p == decide q) := by
+  by_cases hp : p <;> by_cases hq : q <;> simp [hp, hq]
+
+theorem decide_ne' (a b : ℕ) : decide (a ≠ b) = !decide (a = b) := by
+  by_cases h : a = b <;> simp [h]
+
+/-! ### Adjacency -/
+
+/-- Adjacency of the slots `(s, u)` and `(s', u')`: different slots, in increasing order. -/
+@[reducible] def slotSlotP (s u s' u' : ℕ) : Prop := (s < s' ∧ u < u') ∨ (s' < s ∧ u' < u)
+
+/-- Whether two slots are adjacent. -/
+def slotSlotD (s u s' u' : ℕ) : Bool := decide (slotSlotP s u s' u')
+
+theorem slotSlotD_eq_true (s u s' u' : ℕ) : slotSlotD s u s' u' = true ↔ slotSlotP s u s' u' :=
+  decide_eq_true_iff
+
+/-- Adjacency of the slot `(t, v)` and the selection `(i, j, r, p₁, p₂)`: a pointer to the slot
+holds a required variable. -/
+@[reducible] def slotSelP (cnf : List (List Leaf)) (t v i j r p1 p2 : ℕ) : Prop :=
+  (p1 = t + 1 → v = reqAt cnf i j r 0) ∧ (p2 = t + 1 → v = reqAt cnf i j r 1)
+
+/-- Whether a slot and a selection are adjacent. -/
+def slotSelD (cnf : List (List Leaf)) (t v i j r p1 p2 : ℕ) : Bool :=
+  decide (slotSelP cnf t v i j r p1 p2)
+
+theorem slotSelD_eq_true (cnf : List (List Leaf)) (t v i j r p1 p2 : ℕ) :
+    slotSelD cnf t v i j r p1 p2 = true ↔ slotSelP cnf t v i j r p1 p2 := decide_eq_true_iff
+
+/-- Adjacency of the slot `(t, v)` and the certificate `(i, s, s', j, r, u, u')`: the slot is one
+of the two only if it holds that value. -/
+@[reducible] def slotNegP (t v s s' u u' : ℕ) : Prop := (t = s → v = u) ∧ (t = s' → v = u')
+
+/-- Whether a slot and a certificate are adjacent. -/
+def slotNegD (t v s s' u u' : ℕ) : Bool := decide (slotNegP t v s s' u u')
+
+theorem slotNegD_eq_true (t v s s' u u' : ℕ) :
+    slotNegD t v s s' u u' = true ↔ slotNegP t v s s' u u' := decide_eq_true_iff
+
+/-- A slot at an end of a gap holds that end. -/
+@[reducible] def slotGapP (k t v g lo hi : ℕ) : Prop :=
+  (0 < g → t + 1 = g → v + 1 = lo) ∧ (g < k → t = g → v + 1 = hi)
+
+/-- Adjacency of the slot `(t, v)` and the gap `(i, g, j, lo, hi)`: a slot at an end of the gap
+holds that end, and no row `x_a ∨ ¬x_v` of the leaf has `a` in the gap. -/
+def slotGapD (k : ℕ) (cnf : List (List Leaf)) (t v i g j lo hi : ℕ) : Bool :=
+  decide (slotGapP k t v g lo hi) && !cRowAny cnf i j lo hi v
+
+theorem slotGapD_eq_true (k : ℕ) (cnf : List (List Leaf)) (t v i g j lo hi : ℕ) :
+    slotGapD k cnf t v i g j lo hi = true ↔
+      (slotGapP k t v g lo hi ∧ ¬ ∃ ρ ∈ (leafOf cnf i j).piRows, CRow ρ lo hi v) := by
+  unfold slotGapD
+  simp only [Bool.and_eq_true, decide_eq_true_iff, Bool.not_eq_true', ← Bool.not_eq_true,
+    ← cRowAny_eq_true]
+
+/-- Adjacency of the selection `(i, j, r)` and the certificate `(i', s, s', j', r', u, u')`: the
+same leaf and row in the same clause. -/
+@[reducible] def selNegP (i j r i' j' r' : ℕ) : Prop := i = i' → j = j' ∧ r = r'
+
+/-- Whether a selection and a certificate are adjacent. -/
+def selNegD (i j r i' j' r' : ℕ) : Bool := decide (selNegP i j r i' j' r')
+
+theorem selNegD_eq_true (i j r i' j' r' : ℕ) :
+    selNegD i j r i' j' r' = true ↔ selNegP i j r i' j' r' := decide_eq_true_iff
+
+/-- Adjacency of the selection `(i, j, r)` and the gap `(i', g, j')`: the same leaf in the same
+clause. -/
+@[reducible] def selGapP (i j i' j' : ℕ) : Prop := i = i' → j = j'
+
+/-- Whether a selection and a gap are adjacent. -/
+def selGapD (i j i' j' : ℕ) : Bool := decide (selGapP i j i' j')
+
+theorem selGapD_eq_true (i j i' j' : ℕ) :
+    selGapD i j i' j' = true ↔ selGapP i j i' j' := decide_eq_true_iff
+
+/-- Adjacency of the gaps `(i, g, j, lo, hi)` and `(i', g', j', lo', hi')`: in one clause with
+different gaps they select the same leaf, and no row of positive literals of either leaf spans the
+two gaps. -/
+@[reducible] def gapGapP (cnf : List (List Leaf)) (i g j lo hi i' g' j' lo' hi' : ℕ) : Prop :=
+  ((i = i' ∧ g ≠ g') → j = j') ∧
+    ((i = i' ∧ g ≠ g') →
+      hBetweenAny cnf i j lo hi lo' hi' = false ∧ hBetweenAny cnf i' j' lo hi lo' hi' = false)
+
+/-- Whether two gaps are adjacent. -/
+def gapGapD (cnf : List (List Leaf)) (i g j lo hi i' g' j' lo' hi' : ℕ) : Bool :=
+  decide (gapGapP cnf i g j lo hi i' g' j' lo' hi')
+
+theorem gapGapD_eq_true (cnf : List (List Leaf)) (i g j lo hi i' g' j' lo' hi' : ℕ) :
+    gapGapD cnf i g j lo hi i' g' j' lo' hi' = true ↔ gapGapP cnf i g j lo hi i' g' j' lo' hi' :=
+  decide_eq_true_iff
+
+theorem bool_eq_false_iff (b : Bool) : b = false ↔ ¬ b = true := by
+  cases b <;> simp
+
+theorem gapGapD_eq_true' (cnf : List (List Leaf)) (i g j lo hi i' g' j' lo' hi' : ℕ) :
+    gapGapD cnf i g j lo hi i' g' j' lo' hi' = true ↔
+      ((i = i' ∧ g ≠ g') → j = j' ∧ (¬ ∃ ρ ∈ (leafOf cnf i j).piRows, HBetween ρ lo hi lo' hi') ∧
+        (¬ ∃ ρ ∈ (leafOf cnf i' j').piRows, HBetween ρ lo hi lo' hi')) := by
+  have hA : hBetweenAny cnf i j lo hi lo' hi' = false ↔
+      ¬ ∃ ρ ∈ (leafOf cnf i j).piRows, HBetween ρ lo hi lo' hi' :=
+    (bool_eq_false_iff _).trans (not_congr (hBetweenAny_eq_true cnf i j lo hi lo' hi'))
+  have hB : hBetweenAny cnf i' j' lo hi lo' hi' = false ↔
+      ¬ ∃ ρ ∈ (leafOf cnf i' j').piRows, HBetween ρ lo hi lo' hi' :=
+    (bool_eq_false_iff _).trans (not_congr (hBetweenAny_eq_true cnf i' j' lo hi lo' hi'))
+  rw [gapGapD_eq_true]
+  unfold gapGapP
+  simp only [hA, hB]
+  constructor
+  · rintro ⟨h1, h2⟩ hc
+    obtain ⟨h5, h6⟩ := h2 hc
+    exact ⟨h1 hc, h5, h6⟩
+  · intro h
+    exact ⟨fun hc => (h hc).1, fun hc => ⟨(h hc).2.1, (h hc).2.2⟩⟩
+
+/-- Slot adjacency is symmetric. -/
+theorem slotSlotD_symm (s u s' u' : ℕ) : slotSlotD s u s' u' = slotSlotD s' u' s u := by
+  unfold slotSlotD slotSlotP
+  simp only [or_comm]
+
+/-- The two gaps of `hBetweenD` can be exchanged. -/
+theorem hBetweenD_symm (ρ : List Lit) (lo hi lo' hi' : ℕ) :
+    hBetweenD ρ lo hi lo' hi' = hBetweenD ρ lo' hi' lo hi := by
+  refine Bool.eq_iff_iff.2 ?_
+  rw [hBetweenD_eq_true, hBetweenD_eq_true]
+  constructor
+  · rintro ⟨h1, ⟨l, hl, hli⟩, ⟨l', hl', hli'⟩, h4⟩
+    exact ⟨h1, ⟨l', hl', hli'⟩, ⟨l, hl, hli⟩, fun l₀ hl₀ => (h4 l₀ hl₀).symm⟩
+  · rintro ⟨h1, ⟨l, hl, hli⟩, ⟨l', hl', hli'⟩, h4⟩
+    exact ⟨h1, ⟨l', hl', hli'⟩, ⟨l, hl, hli⟩, fun l₀ hl₀ => (h4 l₀ hl₀).symm⟩
+
+/-- The two gaps of `hBetweenAny` can be exchanged. -/
+theorem hBetweenAny_symm (cnf : List (List Leaf)) (i j lo hi lo' hi' : ℕ) :
+    hBetweenAny cnf i j lo hi lo' hi' = hBetweenAny cnf i j lo' hi' lo hi := by
+  unfold hBetweenAny
+  simp only [hBetweenD_symm]
+
+/-- Gap adjacency is symmetric. -/
+theorem gapGapD_symm (cnf : List (List Leaf)) (i g j lo hi i' g' j' lo' hi' : ℕ) :
+    gapGapD cnf i g j lo hi i' g' j' lo' hi' = gapGapD cnf i' g' j' lo' hi' i g j lo hi := by
+  unfold gapGapD gapGapP
+  rw [hBetweenAny_symm cnf i' j' lo' hi' lo hi, hBetweenAny_symm cnf i j lo' hi' lo hi]
+  have hc : ∀ (hc : i = i' ∧ g ≠ g'), i' = i ∧ g' ≠ g := fun hc => ⟨hc.1.symm, fun e => hc.2 e.symm⟩
+  have hc' : ∀ (hc : i' = i ∧ g' ≠ g), i = i' ∧ g ≠ g' := fun hc => ⟨hc.1.symm, fun e => hc.2 e.symm⟩
+  have key : (((i = i' ∧ g ≠ g') → j = j') ∧
+        ((i = i' ∧ g ≠ g') →
+          hBetweenAny cnf i j lo hi lo' hi' = false ∧ hBetweenAny cnf i' j' lo hi lo' hi' = false)) =
+      (((i' = i ∧ g' ≠ g) → j' = j) ∧
+        ((i' = i ∧ g' ≠ g) →
+          hBetweenAny cnf i' j' lo hi lo' hi' = false ∧ hBetweenAny cnf i j lo hi lo' hi' = false)) :=
+    propext ⟨fun ⟨h1, h2⟩ => ⟨fun h' => (h1 (hc' h')).symm, fun h' => (h2 (hc' h')).symm⟩,
+      fun ⟨h1, h2⟩ => ⟨fun h' => (h1 (hc h')).symm, fun h' => (h2 (hc h')).symm⟩⟩
+  simp only [key]
+
+/-! ### Valid vertices -/
+
+/-- A selection vertex `(i, j, r, p₁, p₂)` is valid: its leaf exists, its row can be selected,
+and each required variable has a pointer. -/
+@[reducible] def selValidP (cnf : List (List Leaf)) (i j r p1 p2 : ℕ) : Prop :=
+  j < (clauseOf cnf i).length ∧ (leafOf cnf i j).selRowOK r = true ∧
+    (1 < ((leafOf cnf i j).reqs r).length → p1 ≠ 0) ∧ (2 < ((leafOf cnf i j).reqs r).length → p2 ≠ 0)
+
+/-- Whether a selection vertex is valid. -/
+def selValidD (cnf : List (List Leaf)) (i j r p1 p2 : ℕ) : Bool := decide (selValidP cnf i j r p1 p2)
+
+theorem selValidD_eq_true (cnf : List (List Leaf)) (i j r p1 p2 : ℕ) :
+    selValidD cnf i j r p1 p2 = true ↔ selValidP cnf i j r p1 p2 := decide_eq_true_iff
+
+/-- A certificate vertex `(i, s, s', j, r, u, u')` is valid: its leaf exists, its row can be
+selected, and no set of variables that falsifies it lies within the two values. -/
+def negValidD (cnf : List (List Leaf)) (i _s _s' j r u u' : ℕ) : Bool :=
+  decide (j < (clauseOf cnf i).length) && (leafOf cnf i j).selRowOK r &&
+  ((leafOf cnf i j).negSets r).all fun N => !(N.all fun a => decide (a = u) || decide (a = u'))
+
+theorem negValidD_eq_true (cnf : List (List Leaf)) (i s s' j r u u' : ℕ) :
+    negValidD cnf i s s' j r u u' = true ↔
+      (j < (clauseOf cnf i).length ∧ (leafOf cnf i j).selRowOK r = true ∧
+        ∀ N ∈ (leafOf cnf i j).negSets r, ¬ ∀ a ∈ N, a = u ∨ a = u') := by
+  unfold negValidD
+  simp only [Bool.and_eq_true, Bool.not_eq_true', decide_eq_true_eq, List.all_eq_true]
+  constructor
+  · rintro ⟨⟨h1, h2⟩, h3⟩
+    refine ⟨h1, h2, fun N hN hc => ?_⟩
+    have ht : (N.all fun a => decide (a = u) || decide (a = u')) = true :=
+      List.all_eq_true.2 fun a ha => by
+        rcases hc a ha with hc2 | hc2 <;> simp [hc2]
+    rw [h3 N hN] at ht
+    exact Bool.noConfusion ht
+  · rintro ⟨h1, h2, h3⟩
+    refine ⟨⟨h1, h2⟩, fun N hN => ?_⟩
+    have ht : ¬ (N.all fun a => decide (a = u) || decide (a = u')) = true := fun ht =>
+      h3 N hN fun a ha => by
+        have := (List.all_eq_true.1 ht) a ha
+        simpa using this
+    cases hb : (N.all fun a => decide (a = u) || decide (a = u')) with
+    | true => exact absurd hb ht
+    | false => rfl
+
+/-- The lower end of a gap vertex is open exactly for the first gap and its upper end for the
+last. -/
+@[reducible] def gapEndsP (k g lo hi : ℕ) : Prop := (g = 0 ↔ lo = 0) ∧ (g = k ↔ hi = 0)
+
+/-- A gap vertex `(i, g, j, lo, hi)` is valid: its leaf exists, its ends are open as they should
+be, and no row of positive literals lies in it. -/
+def gapValidD (k : ℕ) (cnf : List (List Leaf)) (i g j lo hi : ℕ) : Bool :=
+  (decide (j < (clauseOf cnf i).length) && decide (gapEndsP k g lo hi)) && !hInAny cnf i j lo hi
+
+theorem gapValidD_eq_true (k : ℕ) (cnf : List (List Leaf)) (i g j lo hi : ℕ) :
+    gapValidD k cnf i g j lo hi = true ↔
+      (j < (clauseOf cnf i).length ∧ gapEndsP k g lo hi ∧
+        ¬ ∃ ρ ∈ (leafOf cnf i j).piRows, HIn ρ lo hi) := by
+  unfold gapValidD
+  simp only [Bool.and_eq_true, decide_eq_true_iff, Bool.not_eq_true', ← Bool.not_eq_true,
+    ← hInAny_eq_true, and_assoc]
+
+/-! ### The adjacency of two descriptors -/
+
+/-- Adjacency of descriptors of different kinds, the first of the smaller tag. -/
+def adj0D (k : ℕ) (cnf : List (List Leaf)) (a b : NDesc) : Bool :=
+  bif decide (a.tag = 0) then
+    bif decide (b.tag = 1) then slotSelD cnf a.c1 a.c2 b.c1 b.c2 b.c3 b.c4 b.c5
+    else bif decide (b.tag = 2) then slotNegD a.c1 a.c2 b.c2 b.c3 b.c6 b.c7
+    else slotGapD k cnf a.c1 a.c2 b.c1 b.c2 b.c3 b.c4 b.c5
+  else bif decide (a.tag = 1) then
+    bif decide (b.tag = 2) then selNegD a.c1 a.c2 a.c3 b.c1 b.c4 b.c5
+    else selGapD a.c1 a.c2 b.c1 b.c3
+  else true
+
+/-- Adjacency of descriptors of the same kind. -/
+def adjEqD (cnf : List (List Leaf)) (a b : NDesc) : Bool :=
+  bif decide (a.tag = 0) then slotSlotD a.c1 a.c2 b.c1 b.c2
+  else bif decide (a.tag = 3) then
+    gapGapD cnf a.c1 a.c2 a.c3 a.c4 a.c5 b.c1 b.c2 b.c3 b.c4 b.c5
+  else true
+
+/-- Adjacency of two descriptors: of different kinds by the smaller tag, of the same kind alike. -/
+def adjD (k : ℕ) (cnf : List (List Leaf)) (a b : NDesc) : Bool :=
+  bif decide (a.tag < b.tag) then adj0D k cnf a b
+  else bif decide (b.tag < a.tag) then adj0D k cnf b a
+  else adjEqD cnf a b
+
+/-- Adjacency of descriptors of the same kind is symmetric. -/
+theorem adjEqD_symm (cnf : List (List Leaf)) {a b : NDesc} (hab : a.tag = b.tag) :
+    adjEqD cnf a b = adjEqD cnf b a := by
+  unfold adjEqD
+  simp only [hab]
+  by_cases h0 : b.tag = 0
+  · simp only [decide_eq_true h0, Bool.cond_true, slotSlotD_symm]
+  · by_cases h3 : b.tag = 3
+    · simp only [decide_eq_false h0, Bool.cond_false, decide_eq_true h3, Bool.cond_true,
+      gapGapD_symm]
+    · simp only [decide_eq_false h0, decide_eq_false h3, Bool.cond_false]
+
+/-- Adjacency is symmetric. -/
+theorem adjD_symm (k : ℕ) (cnf : List (List Leaf)) (a b : NDesc) :
+    adjD k cnf a b = adjD k cnf b a := by
+  unfold adjD
+  by_cases h1 : a.tag < b.tag
+  · have h2 : ¬ b.tag < a.tag := by omega
+    simp only [decide_eq_true h1, Bool.cond_true, decide_eq_false h2, Bool.cond_false]
+  · by_cases h2 : b.tag < a.tag
+    · simp only [decide_eq_false h1, Bool.cond_false, decide_eq_true h2, Bool.cond_true]
+    · have hb : a.tag = b.tag := by omega
+      simp only [decide_eq_false h1, decide_eq_false h2, Bool.cond_false, adjEqD_symm cnf hb]
+
+/-! ### The graph -/
+
+section Graph
+
+variable (k n m W R : ℕ) (cnf : List (List Leaf))
+
+/-- A slot: the slot `s` holds the variable `u`. -/
+structure SlotR (k n : ℕ) where
+  /-- The slot. -/
+  s : Fin k
+  /-- The variable. -/
+  u : Fin n
+
+/-- A selection: clause `i` is made true by its leaf `j`, by row `r`, with pointers to the slots
+holding the required variables; `0` is no pointer. -/
+structure SelR (m W R k : ℕ) where
+  /-- The clause. -/
+  i : Fin m
+  /-- The leaf. -/
+  j : Fin W
+  /-- The row. -/
+  r : Fin R
+  /-- A pointer to the slot holding the first required variable. -/
+  p1 : Fin (k + 1)
+  /-- A pointer to the slot holding the second required variable. -/
+  p2 : Fin (k + 1)
+
+/-- A certificate: the clause `i`, the slots `s` and `s'`, the leaf `j`, the row `r`, and the
+values `u` and `u'` of the two slots. -/
+structure NegR (m k W R n : ℕ) where
+  /-- The clause. -/
+  i : Fin m
+  /-- The first slot. -/
+  s : Fin k
+  /-- The second slot. -/
+  s' : Fin k
+  /-- The leaf. -/
+  j : Fin W
+  /-- The row. -/
+  r : Fin R
+  /-- The value of the first slot. -/
+  u : Fin n
+  /-- The value of the second slot. -/
+  u' : Fin n
+
+/-- A gap: the clause `i`, the gap `g`, the leaf `j`, and the ends `lo` and `hi` of the gap, `0`
+for an open end. -/
+structure GapR (m k W n : ℕ) where
+  /-- The clause. -/
+  i : Fin m
+  /-- The gap. -/
+  g : Fin (k + 1)
+  /-- The leaf. -/
+  j : Fin W
+  /-- The lower end. -/
+  lo : Fin (n + 1)
+  /-- The upper end. -/
+  hi : Fin (n + 1)
+
+instance : FinEnum (SlotR k n) :=
+  FinEnum.ofEquiv _ ⟨fun q => (q.s, q.u), fun q => ⟨q.1, q.2⟩, fun _ => rfl, fun _ => rfl⟩
+
+instance : FinEnum (SelR m W R k) :=
+  FinEnum.ofEquiv _ ⟨fun q => (q.i, q.j, q.r, q.p1, q.p2), fun q => ⟨q.1, q.2.1, q.2.2.1, q.2.2.2.1, q.2.2.2.2⟩,
+    fun _ => rfl, fun _ => rfl⟩
+
+instance : FinEnum (NegR m k W R n) :=
+  FinEnum.ofEquiv _ ⟨fun q => (q.i, q.s, q.s', q.j, q.r, q.u, q.u'),
+    fun q => ⟨q.1, q.2.1, q.2.2.1, q.2.2.2.1, q.2.2.2.2.1, q.2.2.2.2.2.1, q.2.2.2.2.2.2⟩,
+    fun _ => rfl, fun _ => rfl⟩
+
+instance : FinEnum (GapR m k W n) :=
+  FinEnum.ofEquiv _ ⟨fun q => (q.i, q.g, q.j, q.lo, q.hi), fun q => ⟨q.1, q.2.1, q.2.2.1, q.2.2.2.1, q.2.2.2.2⟩,
+    fun _ => rfl, fun _ => rfl⟩
+
+/-- A valid selection vertex. -/
+abbrev SelV (k m W R : ℕ) (cnf : List (List Leaf)) : Type :=
+  {q : SelR m W R k // selValidD cnf q.i q.j q.r q.p1 q.p2 = true}
+
+/-- A valid certificate vertex. -/
+abbrev NegV (m k W R n : ℕ) (cnf : List (List Leaf)) : Type :=
+  {q : NegR m k W R n // negValidD cnf q.i q.s q.s' q.j q.r q.u q.u' = true}
+
+/-- A valid gap vertex. -/
+abbrev GapV (k m W n : ℕ) (cnf : List (List Leaf)) : Type :=
+  {q : GapR m k W n // gapValidD k cnf q.i q.g q.j q.lo q.hi = true}
+
+/-- The vertices of the graph. -/
+abbrev Vert (k n m W R : ℕ) (cnf : List (List Leaf)) : Type :=
+  SlotR k n ⊕ SelV k m W R cnf ⊕ NegV m k W R n cnf ⊕ GapV k m W n cnf
+
+/-- The levels of the graph: one for each slot, and for each clause a selection, a certificate
+for each pair of slots, and each gap. -/
+abbrev Lev (k m : ℕ) : Type := Fin k ⊕ (Fin m × (Unit ⊕ Fin k × Fin k ⊕ Fin (k + 1)))
+
+variable {k n m W R cnf}
+
+/-- The level of a vertex. -/
+def lv (x : Vert k n m W R cnf) : Lev k m :=
+  Sum.elim (fun q : SlotR k n => Sum.inl q.s)
+    (Sum.elim (fun q : SelV k m W R cnf => Sum.inr (q.1.i, Sum.inl ()))
+      (Sum.elim (fun q : NegV m k W R n cnf => Sum.inr (q.1.i, Sum.inr (Sum.inl (q.1.s, q.1.s'))))
+        (fun q : GapV k m W n cnf => Sum.inr (q.1.i, Sum.inr (Sum.inr q.1.g))))) x
+
+@[simp] theorem lv_slot (q : SlotR k n) : lv (Sum.inl q : Vert k n m W R cnf) = Sum.inl q.s := rfl
+@[simp] theorem lv_sel (q : SelV k m W R cnf) :
+    lv (Sum.inr (Sum.inl q) : Vert k n m W R cnf) = Sum.inr (q.1.i, Sum.inl ()) := rfl
+@[simp] theorem lv_neg (q : NegV m k W R n cnf) :
+    lv (Sum.inr (Sum.inr (Sum.inl q)) : Vert k n m W R cnf) = Sum.inr (q.1.i, Sum.inr (Sum.inl (q.1.s, q.1.s'))) := rfl
+@[simp] theorem lv_gap (q : GapV k m W n cnf) :
+    lv (Sum.inr (Sum.inr (Sum.inr q)) : Vert k n m W R cnf) = Sum.inr (q.1.i, Sum.inr (Sum.inr q.1.g)) := rfl
+
+/-- The descriptor of a vertex. -/
+def numD (x : Vert k n m W R cnf) : NDesc :=
+  Sum.elim (fun q : SlotR k n => ⟨0, q.s, q.u, 0, 0, 0, 0, 0⟩)
+    (Sum.elim (fun q : SelV k m W R cnf => ⟨1, q.1.i, q.1.j, q.1.r, q.1.p1, q.1.p2, 0, 0⟩)
+      (Sum.elim (fun q : NegV m k W R n cnf => ⟨2, q.1.i, q.1.s, q.1.s', q.1.j, q.1.r, q.1.u, q.1.u'⟩)
+        (fun q : GapV k m W n cnf => ⟨3, q.1.i, q.1.g, q.1.j, q.1.lo, q.1.hi, 0, 0⟩))) x
+
+/-- **The graph of the normal form.** -/
+def wcG (k : ℕ) (cnf : List (List Leaf)) (n m W R : ℕ) : SimpleGraph (Vert k n m W R cnf) :=
+  SimpleGraph.fromRel fun x y => adjD k cnf (numD x) (numD y) = true
+
+/-- Two distinct vertices are adjacent when their descriptors are. -/
+theorem wcG_adj {x y : Vert k n m W R cnf} :
+    (wcG k cnf n m W R).Adj x y ↔ x ≠ y ∧ adjD k cnf (numD x) (numD y) = true := by
+  rw [wcG, SimpleGraph.fromRel_adj]
+  constructor
+  · rintro ⟨h1, h2 | h2⟩
+    · exact ⟨h1, h2⟩
+    · exact ⟨h1, by rwa [adjD_symm] at h2⟩
+  · rintro ⟨h1, h2⟩
+    exact ⟨h1, Or.inl h2⟩
+
+/-! #### The adjacency of each pair of kinds -/
+
+theorem adjD_slot_slot (q q' : SlotR k n) :
+    adjD k cnf (numD (Sum.inl q : Vert k n m W R cnf)) (numD (Sum.inl q' : Vert k n m W R cnf)) =
+      slotSlotD q.s q.u q'.s q'.u := rfl
+
+theorem adjD_slot_sel (q : SlotR k n) (q' : SelV k m W R cnf) :
+    adjD k cnf (numD (Sum.inl q : Vert k n m W R cnf)) (numD (Sum.inr (Sum.inl q') : Vert k n m W R cnf)) =
+      slotSelD cnf q.s q.u q'.1.i q'.1.j q'.1.r q'.1.p1 q'.1.p2 := rfl
+
+theorem adjD_slot_neg (q : SlotR k n) (q' : NegV m k W R n cnf) :
+    adjD k cnf (numD (Sum.inl q : Vert k n m W R cnf)) (numD (Sum.inr (Sum.inr (Sum.inl q')) : Vert k n m W R cnf)) =
+      slotNegD q.s q.u q'.1.s q'.1.s' q'.1.u q'.1.u' := rfl
+
+theorem adjD_slot_gap (q : SlotR k n) (q' : GapV k m W n cnf) :
+    adjD k cnf (numD (Sum.inl q : Vert k n m W R cnf)) (numD (Sum.inr (Sum.inr (Sum.inr q')) : Vert k n m W R cnf)) =
+      slotGapD k cnf q.s q.u q'.1.i q'.1.g q'.1.j q'.1.lo q'.1.hi := rfl
+
+theorem adjD_sel_neg (q : SelV k m W R cnf) (q' : NegV m k W R n cnf) :
+    adjD k cnf (numD (Sum.inr (Sum.inl q) : Vert k n m W R cnf)) (numD (Sum.inr (Sum.inr (Sum.inl q')) : Vert k n m W R cnf)) =
+      selNegD q.1.i q.1.j q.1.r q'.1.i q'.1.j q'.1.r := rfl
+
+theorem adjD_sel_gap (q : SelV k m W R cnf) (q' : GapV k m W n cnf) :
+    adjD k cnf (numD (Sum.inr (Sum.inl q) : Vert k n m W R cnf)) (numD (Sum.inr (Sum.inr (Sum.inr q')) : Vert k n m W R cnf)) =
+      selGapD q.1.i q.1.j q'.1.i q'.1.j := rfl
+
+theorem adjD_gap_gap (q q' : GapV k m W n cnf) :
+    adjD k cnf (numD (Sum.inr (Sum.inr (Sum.inr q)) : Vert k n m W R cnf))
+      (numD (Sum.inr (Sum.inr (Sum.inr q')) : Vert k n m W R cnf)) =
+      gapGapD cnf q.1.i q.1.g q.1.j q.1.lo q.1.hi q'.1.i q'.1.g q'.1.j q'.1.lo q'.1.hi := rfl
+
+theorem adjD_sel_sel (q q' : SelV k m W R cnf) :
+    adjD k cnf (numD (Sum.inr (Sum.inl q) : Vert k n m W R cnf)) (numD (Sum.inr (Sum.inl q') : Vert k n m W R cnf)) = true :=
+  rfl
+
+theorem adjD_neg_neg (q q' : NegV m k W R n cnf) :
+    adjD k cnf (numD (Sum.inr (Sum.inr (Sum.inl q)) : Vert k n m W R cnf))
+      (numD (Sum.inr (Sum.inr (Sum.inl q')) : Vert k n m W R cnf)) = true := rfl
+
+theorem adjD_neg_gap (q : NegV m k W R n cnf) (q' : GapV k m W n cnf) :
+    adjD k cnf (numD (Sum.inr (Sum.inr (Sum.inl q)) : Vert k n m W R cnf))
+      (numD (Sum.inr (Sum.inr (Sum.inr q')) : Vert k n m W R cnf)) = true := rfl
+
+end Graph
+
+end Param
+
+end HasseTreedepth
