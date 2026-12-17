@@ -15,7 +15,7 @@
 \raggedbottom
 \title{Polynomial-space directed TSP\\with a structured core}
 \author{}
-\date{16 December 2026}
+\date{17 December 2026}
 \begin{document}
 \maketitle
 \begin{abstract}
@@ -510,11 +510,24 @@ within the budget, with at most $(n+1)^{2a+2}(m+1)(a+1)^m$ search calls
 beyond $2a$ target labels and $\binom nk a^k$ candidates with $k\le2a$
 otherwise, and one optimization on the original prices then gives the
 optimum. These recognition results count calls and do not charge the
-bit cost of a call, with one exception. For a fixed type map the
+bit cost of a call, with two exceptions. For a fixed type map the
 rectangle and triangle tests are a generated Boolean program with
 polynomially many gates in the number of labels and the price width,
 and the deletion search runs with it on the cell machine within $7n+7$
-steps per charged operation. For the three restrictive tables of Section 8 Lean proves the
+steps per charged operation. For an unknown type map the agreement
+test of one guess is such a program as well, and the deletion search
+with it runs once per guess, inside one enumeration level per
+component of the guess. For $n\ge1$ and $a\ge1$ the search over all
+guesses takes at most $(n+1)^{2a+2}$ times $7n+7$ machine steps for
+each of at most $(m+1)(a+1)^m$ nodes of $g+8n+12$ ticks, where $g$
+bounds the gates of the agreement test and is polynomial in the
+dimensions, plus one overhead per level. Its code is that of one
+search plus a linear term per level, and its storage is that of one
+search plus one pending cell per guess cell and two flags per level.
+Beyond $2a$ target labels, where this search is the recognizer, it
+returns a core within the budget or proves that none exists. The
+enumeration of small targets and the composition with the
+optimization on cells are not charged. For the three restrictive tables of Section 8 Lean proves the
 common estimate, the three pre-overhead bases at $90\%$ core, the
 $(n+1)^{ab}$ profile count, and the after-slack bases $1.85,1.875,1.995$
 for the leading sum times the profile count and the recursion overhead;
