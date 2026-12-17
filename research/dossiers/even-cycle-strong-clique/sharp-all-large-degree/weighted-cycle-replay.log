@@ -1,0 +1,9 @@
+Lean 4.34.1, Mathlib d13f23b723b8a846827a245b89c10fc7d3f11612; exit 0.
+Combined stdin SHA256 21b57d98a77d01160d0d01567368fe4a64fadc636e4a428ec54312ddd43874bc.
+'StrongCliqueWeighted.exists_even_path' depends on axioms: [propext, Classical.choice, Quot.sound]
+'StrongCliqueWeighted.exists_even_path_fintype' depends on axioms: [propext, Classical.choice, Quot.sound]
+'StrongCliqueWeighted.red_extend' depends on axioms: [propext, Classical.choice, Quot.sound]
+'StrongCliqueWeighted.adjacent_change_or_constant' depends on axioms: [propext, Classical.choice, Quot.sound]
+'StrongCliqueWeighted.cycle_of_long_red' depends on axioms: [propext, Classical.choice, Quot.sound]
+'StrongCliqueWeighted.cycle_of_maximal_short_red' depends on axioms: [propext, Classical.choice, Quot.sound]
+'StrongCliqueWeighted.exists_weighted_cycle' depends on axioms: [propext, Classical.choice, Quot.sound]

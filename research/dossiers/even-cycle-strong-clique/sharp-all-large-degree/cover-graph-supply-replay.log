@@ -1,0 +1,4 @@
+Lean 4.34.1 / Mathlib d13f23b723b8a846827a245b89c10fc7d3f11612
+Combined input SHA-256: e28c7dcae631e925f42ba136cef333f05d1fedfcac086874d496dc02e4297701
+Exit: 0
+StrongCliqueWeighted.cover_forbids_many_rich_ports: propext, Classical.choice, Quot.sound

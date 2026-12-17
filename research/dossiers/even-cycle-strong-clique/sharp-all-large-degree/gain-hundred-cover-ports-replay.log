@@ -1,0 +1,4 @@
+Lean 4.34.1 / Mathlib d13f23b723b8a846827a245b89c10fc7d3f11612
+Concatenated stream SHA-256: 314cfc6ffa8756665edc35a12b5c7a99b39d7883883b87b4fde04136f4bdea16
+Kernel exit: 0
+'StrongCliqueWeighted.cover_rich_pair_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
