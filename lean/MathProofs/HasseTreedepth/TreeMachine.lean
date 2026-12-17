@@ -19,8 +19,9 @@ This file defines a concrete machine and proves every law of `CostModel` for it.
   bit length, as in the logarithmic-cost RAM of Cook and Reckhow (1973).
 * **The model** `treeModel`: `Runs f t` holds when one program maps the code of every `a` to the
   code of `f a` within `c * (t a + 1)` steps, for a constant `c`. Loops over lists
-  (`foldProg_eval`) give mapping, filtering and disjunction, and a counting loop gives
-  `List.range`.
+  (`foldProg_eval`) give mapping, filtering and disjunction, a loop with a typed accumulator
+  (`foldProg_eval_code`) gives folds from the left, and counting loops give `List.range`, the
+  length and the entry at an index.
 -/
 
 namespace HasseTreedepth
@@ -247,6 +248,25 @@ theorem foldProg_eval {α : Type} (φ : α → BTree) (step : Prog) (e : BTree) 
     have h2 := foldProg_eval φ step e S K l (S a acc) fun b hb => h b (List.mem_cons_of_mem _ hb)
     refine (EvalLE.loopStep ((EvalLE.tl _).comp (EvalLE.hd _)) rfl h1 h2).mono ?_
     simp only [List.map_cons, List.sum_cons, List.length_cons]
+    omega
+
+/-- **The loop over a list with a typed accumulator.** If `step` maps `node e (node (φ a) (enc acc))`
+to the code of `S a acc` within `K a acc` steps for every element `a` and every accumulator `acc`,
+then `foldProg step` folds `S` over the list within the sum of `K a acc` over the elements `a` and
+the accumulators `acc` they receive, plus `30 · length + 30`, steps. -/
+theorem foldProg_eval_code {α β : Type} [Code α] [Code β] (φ : α → BTree) (step : Prog) (e : BTree)
+    (S : α → β → β) (K : α → β → ℕ)
+    (h : ∀ a acc, EvalLE step (.node e (.node (φ a) (enc acc))) (enc (S a acc)) (K a acc)) :
+    ∀ (l : List α) (acc : β),
+    EvalLE (foldProg step) (.node e (.node (listCode (l.map φ)) (enc acc)))
+      (.node e (.node (.leaf 0) (enc (l.foldl (fun acc a => S a acc) acc))))
+      (((foldAccs (fun acc a => S a acc) acc l).map fun p => K p.2 p.1).sum + 30 * l.length + 30)
+  | [], acc => (EvalLE.loopStop ((EvalLE.tl _).comp (EvalLE.hd _)) rfl).mono (by simp)
+  | a :: l, acc => by
+    have h1 := foldBody_eval (rest := listCode (l.map φ)) (h a acc)
+    have h2 := foldProg_eval_code φ step e S K h l (S a acc)
+    refine (EvalLE.loopStep ((EvalLE.tl _).comp (EvalLE.hd _)) rfl h1 h2).mono ?_
+    simp only [foldAccs, List.map_cons, List.sum_cons, List.length_cons]
     omega
 
 /-- A sum of affine terms. -/
@@ -489,6 +509,59 @@ theorem tRuns_range : TRuns List.range fun n => (n + 1) ^ 3 := by
   show 1 + 1 + 1 + (n * (2 * Op.cost n 1 + 20) + 2 + 1 + 1) + 1 ≤ 60 * ((n + 1) ^ 3 + 1)
   omega
 
+/-! ### Folds from the left -/
+
+/-- The step of a fold with an accumulator: `node e (node x acc) ↦ P (node e (node acc x))`. -/
+def foldStep (P : Prog) : Prog := .comp (.node .hd (.node (.comp .tl .tl) (.comp .tl .hd))) P
+
+/-- The fold from the left of a step program: the input `node e (node acc L)` is rearranged to
+`node e (node L acc)`, the loop folds, and the last accumulator is returned. -/
+def foldlProg (P : Prog) : Prog :=
+  .comp (.node .hd (.node (.comp .tl .tl) (.comp .tl .hd)))
+    (.comp (foldProg (foldStep P)) (.comp .tl .tl))
+
+/-- The program `node .hd (node (comp .tl .tl) (comp .tl .hd))` on `node e (node a b)` gives
+`node e (node b a)` in 9 steps. -/
+theorem swap_eval (e a b : BTree) :
+    EvalLE (.node .hd (.node (.comp .tl .tl) (.comp .tl .hd))) (.node e (.node a b))
+      (.node e (.node b a)) 9 :=
+  (EvalLE.hd _).node (((EvalLE.tl _).comp (EvalLE.tl _)).node ((EvalLE.tl _).comp (EvalLE.hd _)))
+
+/-- **Folding a list from the left, with an environment and an accumulator.** -/
+theorem tRuns_foldl {α β γ : Type} [Code α] [Code β] [Code γ] {f : γ × β × α → β}
+    {t : γ × β × α → ℕ} (h : TRuns f t) :
+    TRuns (fun q : γ × β × List α => q.2.2.foldl (fun acc a => f (q.1, acc, a)) q.2.1)
+      fun q => ((foldAccs (fun acc a => f (q.1, acc, a)) q.2.1 q.2.2).map
+        fun p => t (q.1, p.1, p.2)).sum + q.2.2.length + 1 := by
+  obtain ⟨P, c, hP⟩ := h
+  refine ⟨foldlProg P, c + 120, fun ⟨e, acc, l⟩ => ?_⟩
+  have hf := foldProg_eval_code enc (foldStep P) (enc e) (fun a acc => f (e, acc, a))
+    (fun a acc => c * (t (e, acc, a) + 1) + 20) (fun a acc => by
+      have h0 := swap_eval (enc e) (enc a) (enc acc)
+      exact (h0.comp (hP (e, acc, a))).mono (by
+        show 9 + c * (t (e, acc, a) + 1) + 1 ≤ c * (t (e, acc, a) + 1) + 20
+        omega)) l acc
+  have hswap : EvalLE (.node .hd (.node (.comp .tl .tl) (.comp .tl .hd))) (enc (e, acc, l))
+      (.node (enc e) (.node (enc l) (enc acc))) 9 := swap_eval _ _ _
+  have hout : EvalLE (.comp .tl .tl) (.node (enc e) (.node (.leaf 0)
+      (enc (l.foldl (fun acc a => f (e, acc, a)) acc))))
+      (enc (l.foldl (fun acc a => f (e, acc, a)) acc)) 3 :=
+    (EvalLE.tl _).comp (EvalLE.tl _)
+  have hall := hswap.comp (hf.comp hout)
+  refine hall.mono ?_
+  have hlen : (foldAccs (fun acc a => f (e, acc, a)) acc l).length = l.length := foldAccs_length _ _ _
+  have hsum : ((foldAccs (fun acc a => f (e, acc, a)) acc l).map
+      fun p => c * (t (e, p.1, p.2) + 1) + 20).sum =
+      c * ((foldAccs (fun acc a => f (e, acc, a)) acc l).map fun p => t (e, p.1, p.2)).sum +
+        (c + 20) * l.length := by
+    rw [show (fun p : β × α => c * (t (e, p.1, p.2) + 1) + 20) =
+      fun p => c * t (e, p.1, p.2) + (c + 20) from funext fun p => by ring,
+      sum_map_affine, hlen]
+  rw [hsum]
+  dsimp only
+  nlinarith [Nat.zero_le c, Nat.zero_le l.length,
+    Nat.zero_le ((foldAccs (fun acc a => f (e, acc, a)) acc l).map fun p => t (e, p.1, p.2)).sum]
+
 /-! ### Length, concatenation and indexing -/
 
 /-- The step of the length: `node e (node x (leaf n)) ↦ leaf (n + 1)`. -/
@@ -715,6 +788,7 @@ def treeModel : CostModel where
   getD d := ⟨1, 3, by
     obtain ⟨P, c, hP⟩ := tRuns_getD d
     exact ⟨P, c, fun q => (hP q).mono (by simp)⟩⟩
+  foldl h := tRuns_foldl h
   arith o := ⟨.op o, 1, fun q => (EvalLE.op o _).mono (by
     show Op.cost q.1 q.2 ≤ 1 * (Op.cost q.1 q.2 + 1)
     omega)⟩

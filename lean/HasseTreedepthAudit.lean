@@ -194,6 +194,7 @@ example : Param.CostModel where
   length := ⟨0, 0, trivial⟩
   flatten := ⟨0, trivial⟩
   getD _ := ⟨0, 0, trivial⟩
+  foldl _ := trivial
   arith _ := trivial
 
 /-! ### The reduction from depth-two circuits to Clique -/

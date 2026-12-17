@@ -17,10 +17,12 @@ of the paper and to prove its complexity-theoretic steps.
   the structure, not axioms: larger time bounds; only output codes matter (`recode`); identity and
   constants; composition, pairing and projections; branching on a Boolean; mapping and filtering a
   list with an environment; disjunction of a list; the list `[0, …, n - 1]`; the length of a list,
-  concatenation of the lists of a list, and the entry at an index; and arithmetic in time
-  quadratic in the bit lengths. `TreeMachine.lean` defines a machine model and proves all of them
-  for it.
-* Derived laws: negation, conjunction, comparisons, divisibility (`CostModel.dvd`), plain `map`.
+  concatenation of the lists of a list, the entry at an index, and folding a list from the left
+  with an environment and an accumulator; and arithmetic in time quadratic in the bit lengths.
+  `TreeMachine.lean` defines a machine model and proves all of them for it.
+* Derived laws: negation, conjunction, disjunction and conjunction of a list (`CostModel.all`),
+  comparisons, divisibility (`CostModel.dvd`), plain `map`, and a fold in the sum of bounded step
+  times (`PT.foldl`).
 * `PolyIn`, `PT`, `SizePoly`: time polynomial in a size function, polynomial time, and results of
   polynomial size. `PTS` bundles the last two: functions of this kind compose without side
   conditions, and the closure lemmas build polynomial-time programs from the laws.
@@ -39,6 +41,56 @@ namespace HasseTreedepth
 namespace Param
 
 open Finset
+
+/-- The accumulators of a fold from the left, each paired with the element it receives: `acc`
+with `a`, then the accumulators after each step. -/
+def foldAccs {α β : Type} (f : β → α → β) : β → List α → List (β × α)
+  | _, [] => []
+  | acc, a :: l => (acc, a) :: foldAccs f (f acc a) l
+
+theorem foldAccs_snd (f : β → α → β) (acc : β) (l : List α) :
+    (foldAccs f acc l).map Prod.snd = l := by
+  induction l generalizing acc with
+  | nil => rfl
+  | cons a l ih => simp only [foldAccs, List.map_cons, ih]
+
+theorem foldAccs_length (f : β → α → β) (acc : β) (l : List α) :
+    (foldAccs f acc l).length = l.length := by
+  induction l generalizing acc with
+  | nil => rfl
+  | cons a l ih => simp only [foldAccs, List.length_cons, ih]
+
+/-- Every accumulator of the fold has the property `P` when the first one has it and every step
+preserves it. -/
+theorem foldAccs_induct {f : β → α → β} {P : β → Prop} {acc : β} {l : List α} (h0 : P acc)
+    (hs : ∀ a ∈ l, ∀ acc, P acc → P (f acc a)) : ∀ p ∈ foldAccs f acc l, P p.1 := by
+  induction l generalizing acc with
+  | nil => intro p hp; cases hp
+  | cons a l ih =>
+    intro p hp
+    rcases List.mem_cons.1 hp with rfl | hp
+    · exact h0
+    · exact ih (hs a List.mem_cons_self acc h0) (fun b hb acc hacc =>
+        hs b (List.mem_cons_of_mem _ hb) acc hacc) p hp
+
+/-- Mapping the elements of the accumulators of a fold. -/
+theorem foldAccs_map_snd {γ : Type} (f : β → α → β) (acc : β) (l : List α) (u : α → γ) :
+    (foldAccs f acc l).map (fun p => u p.2) = l.map u := by
+  induction l generalizing acc with
+  | nil => rfl
+  | cons a l ih => simp only [foldAccs, List.map_cons, ih]
+
+/-- The conjunction of a list is the negation of the disjunction of the negations. -/
+theorem List.all_not_any (l : List Bool) : l.all id = !l.any (fun b => !b) := by
+  induction l with
+  | nil => rfl
+  | cons a l ih => cases a <;> simp [ih]
+
+/-- The disjunction of the values of a function on a list. -/
+theorem List.any_map_id {α : Type} (f : α → Bool) (l : List α) : (l.map f).any id = l.any f := by
+  induction l with
+  | nil => rfl
+  | cons a l ih => simp [ih]
 
 /-- **A cost model.** `Runs f t` says that `f` is computable, on input `a`, within `t a` steps.
 The fields after `Runs` are the closure laws that the proofs use. -/
@@ -91,6 +143,13 @@ structure CostModel where
   /-- The entry of a list at an index, or a default, in time polynomial in the index. -/
   getD {α : Type} [Code α] (d : α) :
     ∃ c e, Runs (fun q : List α × ℕ => q.1.getD q.2 d) fun q => c * (q.2 + 1) ^ e
+  /-- Folding a list from the left, with an environment and an accumulator. The time is the sum,
+  over the elements, of the time of the step on the accumulator it receives, and the length. -/
+  foldl {α β γ : Type} [Code α] [Code β] [Code γ] {f : γ × β × α → β} {t : γ × β × α → ℕ} :
+    Runs f t →
+    Runs (fun q : γ × β × List α => q.2.2.foldl (fun acc a => f (q.1, acc, a)) q.2.1)
+      fun q => ((foldAccs (fun acc a => f (q.1, acc, a)) q.2.1 q.2.2).map
+        fun p => t (q.1, p.1, p.2)).sum + q.2.2.length + 1
   /-- Arithmetic in time quadratic in the bit lengths. -/
   arith (o : Op) : Runs (fun q : ℕ × ℕ => o.eval q.1 q.2) fun q => Op.cost q.1 q.2
 
@@ -286,6 +345,23 @@ theorem mapList {α β : Type} [Code α] [Code β] {f : α → β} {t : α → �
   show c2 + c3 + ((l.map fun a => c1 + t a).sum + l.length + 1) ≤ _
   rw [hs]
   nlinarith [Nat.zero_le c1, Nat.zero_le (l.map t).sum]
+
+/-- Conjunction of a list of Booleans, in linear time: the negation of the disjunction of the
+negations. -/
+theorem all : ∃ c, M.Runs (fun l : List Bool => l.all id) fun l => c * (l.length + 1) := by
+  obtain ⟨c1, h1⟩ := M.not
+  obtain ⟨cm, hm⟩ := M.mapList h1
+  obtain ⟨c2, h2⟩ := M.any
+  obtain ⟨c3, h3⟩ := M.not
+  have h := M.comp (M.comp hm h2) h3
+  refine ⟨cm * (c1 + 1) + c2 + c3, M.mono (M.recode h fun l => ?_) fun l => ?_⟩
+  · rw [List.all_not_any, List.any_map_id]
+  · have hlen : (l.map fun b => !b).length = l.length := List.length_map _
+    show cm * ((l.map fun _ => c1).sum + l.length + 1) + c2 * ((l.map fun b => !b).length + 1) + c3 ≤
+      _
+    rw [show (l.map fun _ => c1).sum = c1 * l.length by simp [mul_comm], hlen]
+    have h1 : 1 ≤ l.length + 1 := Nat.succ_pos _
+    nlinarith [Nat.zero_le cm, Nat.zero_le c1, Nat.zero_le c2, Nat.zero_le c3]
 
 end CostModel
 
@@ -575,6 +651,45 @@ theorem getD (d : α) : PT M fun q : List α × ℕ => q.1.getD q.2 d := by
   exact ⟨_, h, c, e, fun q => Nat.mul_le_mul_left _
     (Nat.pow_le_pow_left (by have := csize_snd_le q; rw [csize_nat] at this; omega) e)⟩
 
+/-- Conjunction of a list of Booleans. -/
+theorem all : PT M fun l : List Bool => l.all id := by
+  obtain ⟨c, h⟩ := M.all
+  exact ⟨_, h, c, 1, fun l => Nat.mul_le_mul_left _ (by
+    have := length_le_csize l; simp only [pow_one]; omega)⟩
+
+/-- Folding a list from the left, with an environment. The step runs in time `t (γ, acc, a)`,
+bounded by `B γ a` on the accumulators that have the property `P`; the first accumulator has
+`P` and every step preserves it. -/
+theorem foldl {α β γ : Type} [Code α] [Code β] [Code γ] {f : γ × β × α → β} {t : γ × β × α → ℕ}
+    {P : β → Prop} {B : γ → α → ℕ} (init : β) (h : M.Runs f t) (hinit : P init)
+    (hstep : ∀ γ a acc, P acc → P (f (γ, acc, a))) (hb : ∀ γ a acc, P acc → t (γ, acc, a) ≤ B γ a)
+    (hB : PolyIn (fun q : γ × α => B q.1 q.2) csize) :
+    PT M fun q : γ × List α => q.2.foldl (fun acc a => f (q.1, acc, a)) init := by
+  obtain ⟨c1, hc1⟩ := M.const (α := γ × List α) init
+  obtain ⟨c0, hid⟩ := M.fst (α := γ) (β := List α)
+  obtain ⟨c2, hid2⟩ := M.snd (α := γ) (β := List α)
+  have hshape := M.pair hid (M.pair hc1 hid2)
+  have hfold := M.foldl h
+  set d : ℕ := c0 + c1 + c2 + 1 with hd
+  have hrun : M.Runs (fun q : γ × List α => q.2.foldl (fun acc a => f (q.1, acc, a)) init)
+      (fun q => (q.2.map fun a => B q.1 a + d).sum + q.2.length + 1 + d) := by
+    refine M.mono (M.comp hshape hfold) fun q => ?_
+    have hsum : ((foldAccs (fun acc a => f (q.1, acc, a)) init q.2).map
+        fun p => t (q.1, p.1, p.2)).sum ≤
+        ((foldAccs (fun acc a => f (q.1, acc, a)) init q.2).map (fun p => B q.1 p.2)).sum :=
+      List.sum_le_sum fun p hp => hb q.1 p.2 p.1 (foldAccs_induct hinit
+        (fun a ha acc hacc => hstep q.1 a acc hacc) p hp)
+    have heq : (foldAccs (fun acc a => f (q.1, acc, a)) init q.2).map (fun p => B q.1 p.2) =
+        q.2.map (B q.1) := foldAccs_map_snd _ _ _ _
+    rw [heq] at hsum
+    have hsplit : (q.2.map fun a => B q.1 a + d).sum = (q.2.map (B q.1)).sum + d * q.2.length := by
+      simp [mul_comm]
+    rw [hsplit]
+    dsimp only
+    omega
+  exact ⟨_, hrun, ((polyIn_sum_env (v := fun q : γ × α => B q.1 q.2 + d) (hB.add (PolyIn.const d))).add
+    (PolyIn.const d)).mono fun q => le_rfl⟩
+
 end PT
 
 /-! ### Polynomial time with results of polynomial size -/
@@ -665,6 +780,8 @@ theorem length : PTS M fun l : List α => l.length := ⟨PT.length, SizePoly.len
 theorem flatten : PTS M fun l : List (List α) => l.flatten := ⟨PT.flatten, SizePoly.flatten⟩
 
 theorem getD (d : α) : PTS M fun q : List α × ℕ => q.1.getD q.2 d := ⟨PT.getD d, SizePoly.getD d⟩
+
+theorem all : PTS M fun l : List Bool => l.all id := of_bool PT.all
 
 /-! #### Derived list operations -/
 
