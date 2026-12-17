@@ -1,3 +1,14 @@
+> **Credit and status (corrected 2026-12-11).** These files are an **independent formal rediscovery**, not new results,
+> and carry no priority claim. Both conjectures were formalized earlier by Varun Dudipala,
+> [Varun-Dudipala/power-contamination-lean](https://github.com/Varun-Dudipala/power-contamination-lean), initial commit [`d963d1ee0d16c4ad3b8424c7bf707432f9af7b2f`](https://github.com/Varun-Dudipala/power-contamination-lean/commit/d963d1ee0d16c4ad3b8424c7bf707432f9af7b2f) (2026-11-19). We have not compiled
+> that repository or audited its axioms, so we do not call it sorry-free. Correspondences, from reading its source at `d963d1ee`:
+> * our `PCBox.conj3_count` at k = 0 ↔ `alpha_odd_square'` (all k) in `PowerContamination/Square.lean`;
+> * our `PCBox.tight_square` + `PCBox.thmB` (separable-permutation route) ↔ `isMinPercolating_square_iff` in `PowerContamination/Square.lean`;
+> * our `SepPerm.card_SepF` ↔ `card_sepSet` (all k) in `PowerContamination/SchroderCount.lean`.
+>
+> `PCBox.lower_bound` (γ_c ≥ ⌈(n+m+2)/4⌉) is an immediate corollary of Mehiri–Nadji Prop. 4 (arXiv:2509.12756v3 §4.2).
+> All of this is AI-produced and AI-verified, not peer reviewed.
+
 # Lean 4 formalization of Conjecture 2 (2 × (2k+1) grids)
 
 `PowerContamination2xOdd.lean` is a single self-contained file (imports only `Mathlib`). It has no `sorry`, and it uses
@@ -74,7 +85,8 @@ counting ingredient of Conjecture 3: separable permutations are counted by the l
 
 `GridLowerBound.lean` is self-contained, has no `sorry`, and uses only the standard axioms. It proves the general
 bound `PCBox.lower_bound` : every contaminating `S` of the `n × m` grid satisfies `n + m + 2 ≤ 4·|S|`, i.e.
-γ_c(G(n,m)) ≥ ⌈(n+m+2)/4⌉. The rules are encoded the same way as in the Conjecture 2 file.
+γ_c(G(n,m)) ≥ ⌈(n+m+2)/4⌉ (an immediate corollary of Mehiri–Nadji Prop. 4; not new). The rules are encoded the
+same way as in the Conjecture 2 file.
 * The stability lemma `PCBox.stable`: a union of boxes at pairwise Chebyshev distance ≥ 3 is closed under (a)–(h).
 * The box-merging argument `PCBox.exists_sep`: merging uses weight height+width+2, which never increases.
 * For the odd square G(2k+1,2k+1) this gives the lower bound k+1 used in Conjecture 3.
