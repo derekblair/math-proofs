@@ -1,0 +1,2 @@
+6.4+trace audit t 4 seed 21 instances 66 checks 532 NO VIOLATION
+[('6.4_identity', 82), ('6.4_nbrs_subset', 82), ('6.4_sumf', 138), ('6.4_walk_split', 104), ('trace_bound', 63), ('trace_decomp', 63)]

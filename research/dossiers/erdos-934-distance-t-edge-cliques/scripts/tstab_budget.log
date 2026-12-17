@@ -1,0 +1,3 @@
+  M0<=36.00000 M1>=8.92039 M2<=2.82861 M3<=1.15948 M4>=1.33049
+  first-order part -0.309118  G-approx error 0.308977  TOTAL 4096*avgK4/Δ^4 <= -0.000141
+side conditions: eps<=1/60: True  zeta<=1/20: True  eta<=1/10: True  3.5eps'+1.4zeta<=0.2eta: True  eta<=1/60 (E934-5): True  lamC<=0.1 (|C|<=3.1Δ²): True  2eps+beta0<=2 (|C|>=Δ²): True

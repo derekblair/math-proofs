@@ -1,0 +1,15 @@
+# K3=44.0 KOUT=1000.0 strict=True
+t=3 eps0=10^-7.479 params=[0.0001, 3e-05, 1.2, 0.7, 0.7, 0.5] | quote 1e-8: total=-8.7326e-02 norm=-0.6986 side=True (strict caps)
+t=4 eps0=10^-7.771 params=[0.0001, 1e-05, 1.2, 0.7, 0.7, 0.5] | quote 1e-8: total=-2.5574e-02 norm=-0.4092 side=True (strict caps)
+t=5 eps0=10^-8.067 params=[0.0001, 1e-05, 1.2, 0.7, 0.7, 0.5] | quote 1e-9: total=-2.7600e-02 norm=-0.8832 side=True (strict caps)
+t=6 eps0=10^-8.366 params=[0.0001, 1e-05, 1.2, 0.7, 0.7, 0.5] | quote 1e-9: total=-1.1998e-02 norm=-0.7679 side=True (strict caps)
+t=8 eps0=10^-8.962 params=[0.0001, 3e-06, 1.2, 0.5, 0.7, 0.5] | quote 1e-9: total=-3.2555e-04 norm=-0.0833 side=True (strict caps)
+t=10 eps0=10^-9.563 params=[0.0001, 3e-06, 1.2, 0.5, 0.7, 0.5] | quote 1e-10: total=-6.1962e-04 norm=-0.6345 side=True (strict caps)
+t=12 eps0=10^-10.165 params=[0.0001, 3e-06, 1.2, 0.5, 0.7, 0.5] | quote 1e-11: total=-2.0841e-04 norm=-0.8537 side=True (strict caps)
+t=16 eps0=10^-11.372 params=[0.0001, 3e-06, 1.2, 0.5, 0.7, 0.5] | quote 1e-12: total=-1.1668e-05 norm=-0.7647 side=True (strict caps)
+t=20 eps0=10^-12.578 params=[0.0001, 3e-06, 1.2, 0.5, 0.7, 0.5] | quote 1e-13: total=-5.9254e-07 norm=-0.6213 side=True (strict caps)
+t=30 eps0=10^-15.595 params=[0.0001, 3e-06, 1.2, 0.5, 0.85, 0.5] | quote 1e-16: total=-5.6490e-10 norm=-0.6066 side=True (strict caps)
+t=50 eps0=10^-21.628 params=[0.0001, 3e-06, 1.2, 0.5, 0.85, 0.5] | quote 1e-22: total=-5.1117e-16 norm=-0.5755 side=True (strict caps)
+t=100 no eps found
+t=150 no eps found
+t=200 no eps found

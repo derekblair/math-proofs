@@ -1,0 +1,6 @@
+rand n=1500 seed=1 roots tested 96 by h {0: 35, 1: 55, 2: 6} max ||base||_F by h {0: 4.0, 1: 4.0, 2: 5.657} violations 0 ex<0 0 frame mismatches 0 | P0: lat=0 roots 56 P0 mismatches 0
+rand n=2000 seed=2 roots tested 324 by h {0: 140, 1: 159, 2: 25} max ||base||_F by h {0: 4.0, 1: 4.0, 2: 5.657} violations 0 ex<0 0 frame mismatches 0 | P0: lat=0 roots 217 P0 mismatches 0
+rand n=2500 seed=3 roots tested 506 by h {0: 218, 1: 261, 2: 27} max ||base||_F by h {0: 4.0, 1: 4.0, 2: 5.657} violations 0 ex<0 0 frame mismatches 0 | P0: lat=0 roots 386 P0 mismatches 0
+rand n=3000 seed=4 roots tested 739 by h {0: 305, 1: 390, 2: 44} max ||base||_F by h {0: 4.0, 1: 4.0, 2: 5.657} violations 0 ex<0 0 frame mismatches 0 | P0: lat=0 roots 602 P0 mismatches 0
+rand n=4000 seed=5 roots tested 1121 by h {0: 452, 1: 601, 2: 68} max ||base||_F by h {0: 4.0, 1: 4.0, 2: 5.657} violations 0 ex<0 0 frame mismatches 0 | P0: lat=0 roots 920 P0 mismatches 0
+TOTAL bad 0

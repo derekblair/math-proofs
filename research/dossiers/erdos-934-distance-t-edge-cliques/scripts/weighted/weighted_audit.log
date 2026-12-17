@@ -1,0 +1,12 @@
+seed 1 instances 152 checks 129476 (+ inner tstab/gen asserts) NO VIOLATION
+[('WA1_lemmaS_fixed_theta', 6070), ('WA1b_err_factor', 3252), ('WA1c_EHAp<=J*Dp^2', 6070), ('WA2_tstab_C=V(H)', 152), ('WA3_N1', 3035), ('WA3_N2', 3035), ('WA3_double_count', 456), ('WA4_deficit_identity', 152), ('WA4_markov', 456), ('WA5_Mj<=maxx2', 15175), ('WA5_low_root', 3035), ('WA5_rowsum', 15175), ('WA5_x_range', 73413)]
+tstab inner checks 719024
+seed 2 instances 153 checks 127674 (+ inner tstab/gen asserts) NO VIOLATION
+[('WA1_lemmaS_fixed_theta', 6062), ('WA1b_err_factor', 3172), ('WA1c_EHAp<=J*Dp^2', 6062), ('WA2_tstab_C=V(H)', 153), ('WA3_N1', 3031), ('WA3_N2', 3031), ('WA3_double_count', 459), ('WA4_deficit_identity', 153), ('WA4_markov', 459), ('WA5_Mj<=maxx2', 15155), ('WA5_low_root', 3031), ('WA5_rowsum', 15155), ('WA5_x_range', 71751)]
+tstab inner checks 697508
+seed 3 instances 153 checks 120500 (+ inner tstab/gen asserts) NO VIOLATION
+[('WA1_lemmaS_fixed_theta', 5804), ('WA1b_err_factor', 2904), ('WA1c_EHAp<=J*Dp^2', 5804), ('WA2_tstab_C=V(H)', 153), ('WA3_N1', 2902), ('WA3_N2', 2902), ('WA3_double_count', 459), ('WA4_deficit_identity', 153), ('WA4_markov', 459), ('WA5_Mj<=maxx2', 14510), ('WA5_low_root', 2902), ('WA5_rowsum', 14510), ('WA5_x_range', 67038)]
+tstab inner checks 656887
+seed 4 instances 24 checks 19919 (+ inner tstab/gen asserts) NO VIOLATION
+[('WA1_lemmaS_fixed_theta', 844), ('WA1b_err_factor', 364), ('WA1c_EHAp<=J*Dp^2', 844), ('WA2_tstab_C=V(H)', 24), ('WA3_N1', 925), ('WA3_N2', 925), ('WA3_double_count', 72), ('WA4_deficit_identity', 24), ('WA4_markov', 72), ('WA5_Mj<=maxx2', 2110), ('WA5_low_root', 422), ('WA5_rowsum', 2110), ('WA5_x_range', 11183)]
+tstab inner checks 115688

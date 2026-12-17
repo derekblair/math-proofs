@@ -1,0 +1,8 @@
+L2 t=3 at 1e-11 with 7rho: -0.46960440389938446 thresh -10.607337212713901
+L2 t=3 at 1e-11 with 7rho, K3=132: 0.07955490351905271
+TGEN_L2 t=4 1e-12 7rho: norm -0.7481  K132: -0.5796
+TGEN_L2 t=5 1e-14 7rho: norm -0.8222  K132: -0.7254
+TGEN_L2 t=6 1e-15 7rho: norm -0.8811  K132: -0.8027
+TGEN_L2 t=10 1e-20 7rho: norm -0.8945  K132: -0.8242
+TGEN_L2 t=20 1e-32 7rho: norm -0.8526  K132: -0.7523
+TGEN_L2 t=100 1e-129 7rho: norm -0.7943  K132: -0.6483

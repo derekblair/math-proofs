@@ -1,0 +1,11 @@
+{"D": 6, "group": "PSL(2,8)", "N": 504, "ratio_if_clique": 1.1666666666666667, "min_incompat": 4032, "incompat_frac": 0.2222222222222222, "S": [178, 485, 357, 80, 283, 48]}
+{"D": 6, "group": "AGL(1,23)", "N": 506, "ratio_if_clique": 1.1712962962962963, "min_incompat": 3860, "incompat_frac": 0.2119016249451032, "S": [152, 244, 267, 195, 11, 297]}
+{"D": 6, "group": "S5xZ4", "N": 480, "ratio_if_clique": 1.1111111111111112, "min_incompat": 3546, "incompat_frac": 0.20520833333333333, "S": [100, 45, 79, 430, 106, 216]}
+{"D": 6, "group": "S5xZ5", "N": 600, "ratio_if_clique": 1.3888888888888888, "min_incompat": 6578, "incompat_frac": 0.30453703703703705, "S": [307, 333, 551, 439, 555, 80]}
+{"D": 6, "group": "A5xZ8", "N": 480, "ratio_if_clique": 1.1111111111111112, "min_incompat": 3352, "incompat_frac": 0.19398148148148148, "S": [469, 355, 328, 380, 450, 374]}
+{"D": 6, "group": "A5xZ9", "N": 540, "ratio_if_clique": 1.25, "min_incompat": 5156, "incompat_frac": 0.26522633744855967, "S": [289, 413, 349, 209, 59, 40]}
+{"D": 6, "group": "A5xZ10", "N": 600, "ratio_if_clique": 1.3888888888888888, "min_incompat": 6370, "incompat_frac": 0.2949074074074074, "S": [300, 152, 248, 541, 319, 85]}
+skip SL(2,7)xZ2 N=672 outside (432,648]
+{"D": 6, "group": "Z31:Z15", "N": 465, "ratio_if_clique": 1.0763888888888888, "min_incompat": 3104, "incompat_frac": 0.18542413381123057, "S": [308, 202, 231, 129, 232, 68]}
+{"D": 6, "group": "Z109:Z4", "N": 436, "ratio_if_clique": 1.0092592592592593, "min_incompat": 3238, "incompat_frac": 0.20629459734964323, "S": [314, 239, 61, 178, 122, 154]}
+{"D": 6, "group": "Z73:Z8", "N": 584, "ratio_if_clique": 1.3518518518518519, "min_incompat": 6488, "incompat_frac": 0.308599695585997, "S": [36, 59, 565, 180, 524, 508]}

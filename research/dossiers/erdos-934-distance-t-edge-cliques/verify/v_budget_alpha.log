@@ -1,0 +1,18 @@
+alpha 0.6667 eps0=10^ -43.5504 (author M4 weight 1/2: -43.5504 )
+alpha 0.8 eps0=10^ -36.3132 (author M4 weight 1/2: -36.3132 )
+alpha 0.82 eps0=10^ -35.5605 (author M4 weight 1/2: -35.5605 )
+alpha 0.832 eps0=10^ -35.3559 (author M4 weight 1/2: -35.3559 )
+alpha 0.84 eps0=10^ -35.4632 (author M4 weight 1/2: -35.4632 )
+alpha 0.86 eps0=10^ -37.3721 (author M4 weight 1/2: -37.372 )
+ alpha .832 eps=1e-37 bound -0.527651 {'eta': '8.47e-6', 'zeta': '1.64e-31', 'ep': '6.08e-16', 'beta0': '2.68e-5', 'rho': '0.000483'} all side ok: True []
+ alpha .832 eps=1e-36 bound -0.241263 {'eta': '1.17e-5', 'zeta': '1.12e-30', 'ep': '1.59e-15', 'beta0': '3.94e-5', 'rho': '0.00067'} all side ok: True []
+ alpha .832 eps=1e-35.5 bound -0.0585234 {'eta': '1.37e-5', 'zeta': '2.91e-30', 'ep': '2.56e-15', 'beta0': '4.78e-5', 'rho': '0.000789'} all side ok: True []
+ any eps in [1e-81,1e-36] with bound>=0: []
+ DS/beta0 constants x 3 : eps0=10^ -36.0645 ; bound at 1e-36: 0.028073
+ DS/beta0 constants x 10 : eps0=10^ -37.5854 ; bound at 1e-36: 0.97075
+ DS/beta0 constants x 100 : eps0=10^ -42.3628 ; bound at 1e-36: 13.091
+ with DS x10, best alpha 0.808 eps0=10^ -36.3601
+DS/beta0 x 1 : best alpha 0.832 eps0=10^ -35.3559
+DS/beta0 x 2 : best alpha 0.826 eps0=10^ -35.6568
+DS/beta0 x 3 : best alpha 0.822 eps0=10^ -35.833
+max DS-constant multiplier keeping bound<0 at eps=1e-36, alpha=.832: 2.792 (i.e. 44 -> 122.8 )

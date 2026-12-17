@@ -1,0 +1,4 @@
+  it 0 phase1 396.000000 cols 0 minrc -6
+  it 1 phase1 396.000000 cols 6 minrc -6
+  it 2 phase1 396.000000 cols 12 minrc -6
+  it 3 phase1 396.000000 cols 18 minrc -6
