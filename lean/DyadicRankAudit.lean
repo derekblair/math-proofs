@@ -1219,7 +1219,7 @@ composite modulus costs nothing: on the two-vertex order without lists, one
 path and weights bounded by one, the residue at the modulus 4 is 0. -/
 example : DyadicRank.Hier.primeCountBound 3 5 2 = 12 := by decide
 example : DyadicRank.Hier.residueColumns 4 ⟨[false, true], by decide, by decide⟩
-    (fun _ : Bool => []) ([] : List (Weights Bool)) 1 4 (fun _ => 0) (fun _ => 0) = 0 := by decide
+    (fun _ : Bool => []) ([] : List (Hier.Weights Bool)) 1 4 (fun _ => 0) (fun _ => 0) = 0 := by decide
 #check DyadicRank.Hier.planColumnsOf
 #check DyadicRank.Hier.planColumnsOf_le
 #check DyadicRank.Hier.residueBudget
@@ -1248,6 +1248,54 @@ example : DyadicRank.Hier.residueColumns 4 ⟨[false, true], by decide, by decid
 #print axioms DyadicRank.Hier.signed_schedule_words
 #print axioms DyadicRank.Hier.signed_schedule_words_budget
 
+/- An implemented determinant on residue words. The sign of the exponent 3 at
+the prime 7 is the word 6, and of the exponent 4 the word 1. The negated
+reciprocal of 3 modulo 5 on words of 3 bits is the word 3 in 336 columns, and
+the step of the determinant at the pivot word 3 with the empty minor takes
+435 columns, the level `detCost` of dimension 1; the level of dimension 2 is
+542, so `detCost` at 1 and 2 is 435 and 977. -/
+example : DyadicRank.Bits.signWord 7 3 = 6 := by decide
+example : DyadicRank.Bits.signWord 7 4 = 1 := by decide
+set_option maxRecDepth 8000 in
+example : DyadicRank.Bits.negRecip 3 5 3 = (3, 7 * 48) := by decide +kernel
+set_option maxRecDepth 8000 in
+example : DyadicRank.Bits.detStep 3 5 0
+    (DyadicRank.Bits.words (Matrix.of fun _ _ : Fin 1 => (3 : ZMod 5))) 0
+    (DyadicRank.Bits.negRecip 3 5 3) (1, 0) = (3, 435) := by decide +kernel
+set_option maxRecDepth 8000 in
+example : DyadicRank.Bits.detW 3 5 0 (Matrix.of fun _ _ : Fin 0 => (0 : ℕ)) = (1, 0) := by
+  decide +kernel
+example : DyadicRank.Bits.detCost 3 1 = 435 := by decide
+example : DyadicRank.Bits.detCost 3 2 = 977 := by decide
+#check DyadicRank.Bits.words_apply
+#check DyadicRank.Bits.signWord_val
+#check DyadicRank.Bits.plus_cost
+#check DyadicRank.Bits.times_cost
+#check DyadicRank.Bits.cell_cost
+#check DyadicRank.Bits.negRecip_spec
+#check DyadicRank.Bits.clearedWords_cost
+#check DyadicRank.Bits.clearedWords_spec
+#check DyadicRank.Bits.cleared_det
+#check DyadicRank.Bits.det_eq_cleared
+#check DyadicRank.Bits.detW_spec
+#check DyadicRank.Bits.detCost_succ
+#check DyadicRank.Bits.productCost_le_perCube
+#check DyadicRank.Bits.detCost_le
+#print axioms DyadicRank.Bits.words_apply
+#print axioms DyadicRank.Bits.signWord_val
+#print axioms DyadicRank.Bits.plus_cost
+#print axioms DyadicRank.Bits.times_cost
+#print axioms DyadicRank.Bits.cell_cost
+#print axioms DyadicRank.Bits.negRecip_spec
+#print axioms DyadicRank.Bits.clearedWords_cost
+#print axioms DyadicRank.Bits.clearedWords_spec
+#print axioms DyadicRank.Bits.cleared_det
+#print axioms DyadicRank.Bits.det_eq_cleared
+#print axioms DyadicRank.Bits.detW_spec
+#print axioms DyadicRank.Bits.detCost_succ
+#print axioms DyadicRank.Bits.productCost_le_perCube
+#print axioms DyadicRank.Bits.detCost_le
+
 open Lean
 
 #eval show CoreM Unit from do
@@ -1269,7 +1317,7 @@ open Lean
           used := used.insert ax
         checked := checked + 1
       IO.println s!"{m} {data.constNames.size}"
-  unless modules == 138 && checked > 0 do
+  unless modules == 139 && checked > 0 do
     throwError "Unexpected scope: {modules} modules with {checked} declarations"
   IO.println s!"MODULES={modules} DECLARATIONS={checked} THEOREMS={theorems}"
   IO.println s!"AXIOMS={used.size} NONSTANDARD=0"
