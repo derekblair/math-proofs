@@ -15,8 +15,8 @@ weft at most one and depth at most two is narrow, with a bound on the number of 
 * `prof_two_big`: a profile with flag true at budget two has large-gate leaves of width at most
   two and at most `4 * maxIn C` rows. The width is the clause bound at budget one, and the number
   of rows four times the number of inputs.
-* `prof_two_output`: the profile of the output of a well-formed weft-one circuit of depth at most
-  two, with all the bounds that `wcGraph_iff` asks for.
+* `prof_le_two_output`: the profile of the output of a well-formed weft-one circuit of depth at
+  most two, taken at its budget, with all the bounds that `wcGraph_iff` asks for.
 -/
 
 namespace HasseTreedepth
@@ -352,30 +352,77 @@ theorem prof_two_big {C : Circuit} {v : ℕ} {p : Prof} (h : prof 2 C v = (p, tr
 
 /-! ### The output -/
 
-/-- **The profile of the output at depth two.** For a well-formed weft-one circuit of depth at
-most two, the output has a flag-true profile at budget two with at most `2 ^ 4` clauses of at most
-four leaves, whose large gates have rows of at most two literals and at most `4 * maxIn C` rows,
-with all variables below `n`; it has the value of the output under every assignment. -/
-theorem prof_two_output (C : Circuit) (hne : 0 < C.gates.length)
+theorem cnfEval_ofFn_eq {C : Circuit} {p : Prof} {d : ℕ}
+    (hp : prof d C (C.n + C.gates.length - 1) = (p, true)) (hne : 0 < C.gates.length) (x : Fin C.n → Bool) :
+    cnfEval (fun a => (List.ofFn x).getD a false) p.cnf = C.output x := by
+  obtain ⟨-, -, -, -, -, hval, hnode⟩ :=
+    prof_ok d C (C.n + C.gates.length - 1) p (List.ofFn x) List.length_ofFn hp
+  have hag : p.Agrees C.n := Prof.agrees_of_below hnode.2.2.2
+  have hagree : p.eval (fun a => (List.ofFn x).getD a false) =
+      p.eval (fun j => (C.values (List.ofFn x)).getD j false) :=
+    hag _ _ fun v hv => (Circuit.values_prefix C _ (by simpa using hv)).symm
+  rw [Circuit.output_eq_getD C x hne]
+  exact hagree.trans hval.symm
+
+/-- The variables of the leaves of a profile that is below `n`. -/
+theorem below_leaves {n : ℕ} {p : Prof} (hbelow : p.Below n) :
+    ∀ cl ∈ p.cnf, ∀ z ∈ cl, (z.isBig = false → z.l.v < n) ∧
+      ∀ ρ ∈ z.g.lits, ∀ l ∈ ρ, l.v < n := by
+  intro cl hcl z hz
+  refine ⟨fun hb => ?_, fun ρ hρ l hl => ((hbelow.1 cl hcl z hz).2 ρ hρ) l hl⟩
+  by_cases hb' : z.isBig = true
+  · exact absurd hb' (by rw [hb] at hb'; exact Bool.noConfusion hb')
+  · exact ((hbelow.1 cl hcl z hz).1).resolve_left hb'
+
+/-- **The profile of the output at a budget below three.** For a well-formed weft-one circuit of
+depth at most `d ≤ 2`, the output has a flag-true profile at budget `d` with at most `2 ^ 4`
+clauses of at most four leaves, whose large gates have rows of at most two literals and at most
+`4 * maxIn C` rows, with all variables below `n`; it has the value of the output under every
+assignment. A budget-zero profile of a well-formed circuit is never true. -/
+theorem prof_le_two_output {d : ℕ} (hd : d ≤ 2) (C : Circuit) (hne : 0 < C.gates.length)
     (hall : ∀ i (_hi : i < C.gates.length), gateOK C.n i (C.gates.getD i Gate.dflt) = true)
-    (hw : C.weft ≤ 1) (hd : C.depth ≤ 2) :
-    ∃ p : Prof, prof 2 C (C.n + C.gates.length - 1) = (p, true) ∧ p.cnf.length ≤ 2 ^ 4 ∧
+    (hw : C.weft ≤ 1) (hdep : C.depth ≤ d) :
+    ∃ p : Prof, prof d C (C.n + C.gates.length - 1) = (p, true) ∧ p.cnf.length ≤ 2 ^ 4 ∧
       (∀ cl ∈ p.cnf, cl.length ≤ 4) ∧ (∀ cl ∈ p.cnf, ∀ z ∈ cl, z.g.width ≤ 2) ∧
       (∀ cl ∈ p.cnf, ∀ z ∈ cl, z.g.lits.length ≤ 4 * maxIn C) ∧
       (∀ cl ∈ p.cnf, ∀ z ∈ cl, (z.isBig = false → z.l.v < C.n) ∧
         ∀ ρ ∈ z.g.lits, ∀ l ∈ ρ, l.v < C.n) ∧
-      ∀ x : Fin C.n → Bool,
-        cnfEval (fun j => (C.values (List.ofFn x)).getD j false) p.cnf = C.output x := by
-  obtain ⟨p, hp, hnode, hval⟩ := prof_output 2 C hne hall hw hd
-  obtain ⟨-, hgood, -, hbelow⟩ := hnode
-  refine ⟨p, hp, hgood.1, fun cl hcl => hgood.2.2.1 cl (List.mem_append.2 (Or.inl hcl)),
-    fun cl hcl z hz => ((prof_two_big hp).1 cl hcl z hz).1,
-    fun cl hcl z hz => ((prof_two_big hp).1 cl hcl z hz).2,
-    fun cl hcl z hz => ⟨fun hb => ?_, fun ρ hρ l hl => ((hbelow.1 cl hcl z hz).2 ρ hρ) l hl⟩,
-    fun x => hval x⟩
-  by_cases hb' : z.isBig = true
-  · exact absurd hb' (by rw [hb] at hb'; exact Bool.noConfusion hb')
-  · exact ((hbelow.1 cl hcl z hz).1).resolve_left hb'
+      ∀ x : Fin C.n → Bool, cnfEval (fun a => (List.ofFn x).getD a false) p.cnf = C.output x := by
+  have h123 : d = 0 ∨ d = 1 ∨ d = 2 := by omega
+  rcases h123 with rfl | rfl | rfl
+  · exfalso
+    obtain ⟨p, hp, -⟩ := prof_output 0 C hne hall hw hdep
+    rw [prof_zero_of_gate C (by omega)] at hp
+    exact Bool.noConfusion (Prod.mk.inj hp).2.symm
+  · obtain ⟨p, hp, hnode, -⟩ := prof_output 1 C hne hall hw hdep
+    obtain ⟨-, hgood, -, hbelow⟩ := hnode
+    have hbig : ∀ cl ∈ p.cnf, ∀ z ∈ cl, z.g.width ≤ 2 ∧ z.g.lits.length ≤ 4 * maxIn C :=
+      fun cl hcl z hz => ((prof_one_big hp).1 cl hcl z hz).mono (by omega) le_rfl
+    have hexp1 : (2 : ℕ) ^ 2 ^ 1 = 4 := by decide
+    have hexp2 : (2 : ℕ) ^ 1 = 2 := by decide
+    have hlen : p.cnf.length ≤ 2 ^ 4 := by
+      have h4 := hgood.1
+      rw [hexp1] at h4
+      omega
+    have hcl4 : ∀ cl ∈ p.cnf, cl.length ≤ 4 := by
+      intro cl hcl
+      have h4 := hgood.2.2.1 cl (List.mem_append.2 (Or.inl hcl))
+      rw [hexp2] at h4
+      omega
+    refine ⟨p, hp, hlen, hcl4, fun cl hcl z hz => (hbig cl hcl z hz).1,
+      fun cl hcl z hz => (hbig cl hcl z hz).2, below_leaves hbelow,
+      fun x => cnfEval_ofFn_eq hp hne x⟩
+  · obtain ⟨p, hp, hnode, -⟩ := prof_output 2 C hne hall hw hdep
+    obtain ⟨-, hgood, -, hbelow⟩ := hnode
+    have hexp : (2 : ℕ) ^ 2 ^ 2 = 16 := by decide
+    have hlen : p.cnf.length ≤ 2 ^ 4 := by
+      have h4 := hgood.1
+      rw [hexp] at h4
+      omega
+    refine ⟨p, hp, hlen, fun cl hcl => hgood.2.2.1 cl (List.mem_append.2 (Or.inl hcl)),
+      fun cl hcl z hz => ((prof_two_big hp).1 cl hcl z hz).1,
+      fun cl hcl z hz => ((prof_two_big hp).1 cl hcl z hz).2, below_leaves hbelow,
+      fun x => cnfEval_ofFn_eq hp hne x⟩
 
 end Param
 
