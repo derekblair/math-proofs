@@ -1,6 +1,6 @@
 # PR #181 · Exact polynomial-space directed TSP with a structured core
 
-**PARTIAL.** Lean proves an attained optimum for every supplied core size. The main and overlay schedules now start from variable-length bit strings. Lean checks their time estimates and polynomial storage with Boolean programs and assigned control costs. Every stored program, the signed matcher included, is now generated from one set of gate constructions, from widths or from label and port orders, and has compiled code. One command on Boolean cells decodes the binary depth and budget, runs the recognition search and, on success, passes the found mask through the detector and the interface circuit to the ports of the optimization schedule. Another cell command runs the midpoint evaluator of that schedule at every depth, from a packed price table, a letter mask and two endpoints, within a polynomial multiple of the number of calls of its recursion. A third continues after the search. It counts the found core, chooses between the optimization schedule and the one-path fallback by chains of tests, and runs the fallback on cells. The optimization schedule enters it as an explicit hypothesis. The five rates apply to schedule ticks up to polynomial factors. Without a supplied core, types or tables, Lean now recognizes a one-sided typed core with at most a row types from the prices alone, proves its failure case and its call bounds, and composes it with one optimization on the original prices. It also proves the common estimate of the three more restrictive tables, their pre-overhead bases at 90% core, the count of profile tables, and the after-slack bases $1.85/1.875/1.995$ for the leading sum times the profile count and the recursion overhead. Uniform bit complexity, the outside-parameter method and the restricted cover/matching/transport/color specializations remain open; the typed recognition counts calls without charging their bit cost. Keep the draft open.
+**PARTIAL.** Lean proves an attained optimum for every supplied core size. The main and overlay schedules now start from variable-length bit strings. Lean checks their time estimates and polynomial storage with Boolean programs and assigned control costs. Every stored program, the signed matcher included, is now generated from one set of gate constructions, from widths or from label and port orders, and has compiled code. One command on Boolean cells decodes the binary depth and budget, runs the recognition search and, on success, passes the found mask through the detector and the interface circuit to the ports of the optimization schedule. Another cell command runs the midpoint evaluator of that schedule at every depth, from a packed price table, a letter mask and two endpoints, within a polynomial multiple of the number of calls of its recursion. A third continues after the search. It counts the found core, chooses between the optimization schedule and the one-path fallback by chains of tests, and runs the fallback on cells. The optimization schedule enters it as an explicit hypothesis. The five rates apply to schedule ticks up to polynomial factors. Without a supplied core, types or tables, Lean now recognizes a one-sided typed core with at most a row types from the prices alone, proves its failure case and its call bounds, and composes it with one optimization on the original prices. It also proves the common estimate of the three more restrictive tables, their pre-overhead bases at 90% core, the count of profile tables, and the after-slack bases $1.85/1.875/1.995$ for the leading sum times the profile count and the recursion overhead. Uniform bit complexity, the outside-parameter method and the restricted cover/matching/transport/color specializations remain open. The typed recognition with an unknown type map counts calls without charging their bit cost; for a fixed type map the rectangle and triangle tests are now a generated program and the deletion search with it is charged on cells. Keep the draft open.
 
 [Paper](preprints/atsp-additive-core/paper.pdf) · [Source](preprints/atsp-additive-core/paper.tex) · [Proof map](lean/docs/atsp-additive-core.md) · [Library](lean/MathProofs/ATSPCore.lean) · [Audit](lean/ATSPCoreAudit.lean) · [Dossier](research/reports/2026-11-29-additive-core-tsp/README.md)
 
@@ -24,6 +24,7 @@ The new entry point is [Dispatch](lean/MathProofs/ATSPCore/Dispatch.lean). For f
 - For $p>(L+1)m$ the streamed solver uses physical covers and signed assignment. `Stream.overlay_optimum` proves the result in this regime. `Stream.plain_optimum` directly covers $p\ge2m$, including $m=0$. `Fallback.optimum` handles arbitrary signed prices for $n>1$ using the same path recursion with one anchor and one guessed predecessor. `Fallback.calls` bounds the word calls by $(n-1)4^{n-1}(1+8n)^{\lceil\log_2 n\rceil}$. This fallback alone gives no fixed-width single-exponential bound in $m$ for large cores.
 - `clamp_walks` proves that capping a binary depth at $n-1$ preserves the walk test on every subset. `clamped_failure` and `clamped_nodes` transfer the decision and search bound. `recover_spec` first tests for a core obtainable within the deletion budget when factors are supplied globally. Failure returns `none`. Success invokes one optimization on **all** labels and gives `Answer`.
 - `Typed.recoverCore` needs no supplied core, type map or tables. It recognizes a one-sided typed core with at most $a$ row types from the prices alone within the deletion budget and runs one optimization on all labels. `Typed.recoverCore_spec` proves the optimum when such a core fits and `none` otherwise. The recognition results count calls of an abstract search; no bit cost is charged for one call.
+- For a fixed type map the rectangle and triangle tests are the generated engine `typedNet`, with at most `typedCost n b` instructions, a polynomial in the labels and the price width. `cell_typed` runs the deletion search with it on Boolean cells: the answer agrees with `Typed.recognize`, after at most $(7n+7)(d+1)4^d(g+8n+12)+n+1$ steps for $d=\min(m,n)$ and $g$ the instruction bound, with the code and cells of the search command.
 
 ### Proof of exact costs
 
@@ -152,7 +153,13 @@ $$
 
 `recognitionCalls` counts the conflict-search calls of all guesses, or the candidate maps of the enumeration. `recognition_calls` bounds it by $(n+1)^{2a+2}(m+1)(a+1)^m+(n+1)^{2a}(a+1)^{2a}$: there are at most $(n+1)^{2a+2}$ guesses by `guess_count`, each search makes at most $(m+1)(a+1)^m$ calls, and $\binom nk a^k\le(n+1)^{2a}(a+1)^{2a}$ for $k\le2a$. For $a\le8$ and $10m\le n$, `eight_types` gives $(a+1)^m\le(5/4)^n$.
 
-**Composition.** `portNet` gives one port per type: a row emits only to its own type and every column accepts. `portNet_factors`, `fixedNet_factors` and `coreNet_factors` prove the factor promise of [Optimum](lean/MathProofs/ATSPCore/Optimum.lean) from a decomposition. `recoverFixed` and `recoverCore` follow one recognition by `dispatch` on all labels. `recoverFixed_spec` and `recoverCore_spec` prove `Answer` when a core fits and `none` otherwise. `core_composition` proves the factor promise, the budget and the sum of the recognition calls and the optimization calls `Stream.total (Fin a) U 0`. `eight_type_rates` bounds the recognition factor by $(5/4)^n$ and the optimization by $1.96^n$ once `Room` holds and at most a tenth of the labels lie outside. These are call counts. No program is charged for one recognition call, and no bit cost is proved for the enumeration of small targets.
+**Composition.** `portNet` gives one port per type: a row emits only to its own type and every column accepts. `portNet_factors`, `fixedNet_factors` and `coreNet_factors` prove the factor promise of [Optimum](lean/MathProofs/ATSPCore/Optimum.lean) from a decomposition. `recoverFixed` and `recoverCore` follow one recognition by `dispatch` on all labels. `recoverFixed_spec` and `recoverCore_spec` prove `Answer` when a core fits and `none` otherwise. `core_composition` proves the factor promise, the budget and the sum of the recognition calls and the optimization calls `Stream.total (Fin a) U 0`. `eight_type_rates` bounds the recognition factor by $(5/4)^n$ and the optimization by $1.96^n$ once `Room` holds and at most a tenth of the labels lie outside. These are call counts. With an unknown type map no program is charged for one recognition call, and no bit cost is proved for the enumeration of small targets; the search for a fixed type map is charged next.
+
+**The fixed type map on bits.** The obstruction oracle is now generic. `Serves` states that an engine reports an obstruction map `bad` for every retained set. `node_value`, `traversal_bill_of`, `traverse_found`, `traverse_rejected` and `search_answer_of` hold for any such map with the three obstruction laws of `Search`, by the obstruction count alone, and `cell_search_run` runs the same cell command for it. The generated walk oracle is one instance. The greedy witness is generic as well: `witnessOf_spec` states it for any downward-closed predicate and `witnessOf_card` bounds it by any obstruction map, and `witnessIn_spec` is the walk instance. `CleanTest` is a cleanliness test that rebuilds on any extended bank and mask bank at a fixed gate cost, and `prune_gates`, `shrink_gates` and `oracle_gates` build the oracle for any such test.
+
+`TypedGates` tests cleanness for a fixed type map on the price digits. `WordBits.equal` tests two signed words for equality with two sign tests, neither difference exceeding the other. `typedClean` evaluates `Clear r` on the members of a mask: every four retained labels satisfy `noRect` and every three satisfy `noTri`, each a literal label condition in disjunction with one equality of two sums of prices, read as words of $b+3$ bits for the rectangles and $b+4$ bits for the triangles. `typedCleanTest` rebuilds the test on any extended bank and mask bank, so `oracle_gates` yields the typed engine `typedNet` for the map `r`, with at most `gOracleCost n (typedCost n b)` instructions. `typed_poly` bounds `typedCost n b` by $(N+2)^e$ for one exponent $e$ and all $n,b\le N$. `typed_run` shows that the engine returns the greedy typed witness `typedIn r l a S`, which is `witnessOf (Clear r a.w) l S`.
+
+`TypedRecognition` charges the fixed-map recognizer. `clear_obstructions` turns `violation` into an obstruction map for cleanness, and `typed_obstructions` and `typed_card` show that the greedy typed witness is such a map with at most four labels. `typed_recognition` bounds the schedule by `time n g 2 (min m n)` ticks and `live n g (min m n)` live bits. `cell_typed` runs `searchCmd` with the typed engine from the data cells. After at most $(7n+7)(d+1)4^d(g+8n+12)+n+1$ steps for $d=\min(m,n)$ and $g=$ `gOracleCost n (typedCost n b)`, with at most $(d+1)(2g+24n+43)+2n+4$ commands and $g+n+2+(d+1)(5n+4)$ cells besides the input, the answer agrees with `Typed.recognize r a.w m` by `typed_agrees`: it fails exactly when that search fails, and otherwise returns a set `S` with `OneSided r a.w S` and $n\le|S|+m$. The type map is a parameter of the engine.
 
 **Leading estimate of the restrictive tables.** `special z p m d s` is one layer of Section 8 of the paper: $d$ exits and $d$ suffix labels chosen among $m$ outside labels, $s$ singleton core labels among $p$ core labels and $z^2$ per exit. `specialSum` adds the layers with $d+s\le m$. `special_bound` proves
 $$
@@ -165,7 +172,7 @@ over any linearly ordered field for $z\ge0$ and $t\ge1$. Each layer grows by the
 ### Remaining proof obligations
 
 - **Uniform main and overlay resources.** Bound bit time and temporary storage for all program constructors, including the gate constructions, relocation, port enumeration, layout and code emission from encoded dimensions. The midpoint evaluator runs on cells by `eval_sim`, with its mask counters, table reads, levels and frames. Implement the rest of the controller of the optimization schedule on cells as kits that satisfy `Optimizes`, from the ports that `cell_front` prepares: the tape operations, the transition table of each physical cut, the enumeration of cuts, active ports, links, pins and sparse row prescriptions, state addresses, the matchings and the overlay levels. Prove a simulation with polynomial overhead in the input length and simultaneous storage of code, data and live frames. The gate counts, assigned charges and injective storage bounds alone do not prove this.
-- **Uniform recognition and composition.** `Typed` recognizes a one-sided typed core from the prices alone, but counts the calls of an abstract search: no program is charged for its rectangle, triangle and agreement tests or for the enumeration of small targets. Bound the construction of the generated bank, detector and continuation. `cell_recover` runs on one store of cells the decoding of both binary parameters, the bounded selection of depth and budget, the recognition search, the detector and the interface circuit, then the count of the found core, the choice of the continuation by the depth row and the count row, and the fallback. Its code and cells are polynomial apart from the kits. It assumes the optimization kits through `Optimizes`, so the combined simulation with polynomial storage still needs kits built by the controller above. Serialized port preparation and the single continuation are checked in the schedule model.
+- **Uniform recognition and composition.** For a fixed type map the rectangle and triangle tests are the generated program `typedNet` and the deletion search with it is charged on cells by `cell_typed`. With an unknown type map `Typed` still counts the calls of an abstract search: no program is charged for the agreement tests of the guess search or for the enumeration of small targets. Bound the construction of the generated bank, detector and continuation. `cell_recover` runs on one store of cells the decoding of both binary parameters, the bounded selection of depth and budget, the recognition search, the detector and the interface circuit, then the count of the found core, the choice of the continuation by the depth row and the count row, and the fallback. Its code and cells are polynomial apart from the kits. It assumes the optimization kits through `Optimizes`, so the combined simulation with polynomial storage still needs kits built by the controller above. Serialized port preparation and the single continuation are checked in the schedule model.
 - **Outside parameter.** Prove the streamed perfect-color construction and cost, simultaneous selection of one boundary label per bucket, the middle assignments, profile convolutions, colored-word charges and connected stitching with the claimed fixed-width $2^{O(m)}\operatorname{poly}(N)$ time and polynomial space. The sharper splitter constants in the reports require a family with $e^{k+o(k)}\operatorname{poly}(N)$ members, polynomial delay and polynomial space. The targets before the $2^{o(m)}\operatorname{poly}(N)$ factor are $(16 e^2(2a+1)^2)^m$ for factors or one-sided types and $(16(3eab)^2)^m$ for rectangular types.
 - **Restricted optimization.** `Restricted` proves the leading estimate $(2t+z)^{2m}(1+4/t^2)^p$ with $z=1,\sqrt{ab},a$, where $b$ is the column type count, the bound $(n+1)^{ab}$ on the number of profile tables, and the pre-overhead bases $1.84,1.87,1.992$ at 90% core. `RestrictedRates` now proves the after-slack bases $1.85,1.875,1.995$ at 90% core for the leading sum times the profile count and the recursion overhead, under `Room n (a*(b+1))`. The additive, rectangular and one-sided cover, matching, transport and color specializations remain written proofs. Prove the rectangular streamed alternative with $2^{O(ab\log^2(n+1))}$ overhead and uniform polynomial space, and charge the profile enumeration and the specializations as actual programs rather than as a cost expression.
 
@@ -193,6 +200,8 @@ The present pass started at `a7aac84e1d87ee0409d47b5fd43f1243053a7e6e`. Master w
 
 The after-slack pass started at `523292a2a3c21d55641c65d3c606075d66f7e2e9` with master `f981c9505d270ebe0f08ed74f3a2032320ecf2c6` through #186 already integrated, so no merge was needed. Commit `fa9dbb3029c0cece44a5469f3aad28f24d8403a4` adds `RestrictedRates`, the after-slack bases of the three restrictive tables for the leading sum times the profile count and the recursion overhead, and lists its theorems in the audit. The audit now expects 162 modules. The paper's common-estimate paragraph and its formal coverage paragraph state the after-slack bases, and the contents entry, the README and the proof map say so.
 
+The fixed-map pass started at `315c7421d9fe19f0b62b5d4322330d11af90a323`, with master `f981c9505d270ebe0f08ed74f3a2032320ecf2c6` through #186 already integrated, so no merge was needed. Seven ATSPCore files were left uncommitted by the capped predecessor lane. Commit `0de18247249eb6c0a2fa45a00a553e55f401a710` keeps them after review. The greedy witness is generic in its cleanliness predicate (`witnessOf`, `witnessOf_card`, `CleanTest`), and the depth-first search and its cell program are generic in the engine and in the obstruction map it reports (`Serves`, `AnswerOf`). The two `unfold` lists follow the new cost definitions, and the walk instance `witnessIn_spec` is proved through the generic lemma instead of a copy of its proof. Commit `f687fadfa39e4186810a8dce4bbeb20a2812d103` adds `TypedGates` and `TypedRecognition`, which charge the fixed-map typed recognizer with a generated program on cells, and two lemmas on `Typed.Clear`. The audit now expects 164 modules and lists `typedNet` among the generated programs. The paper's formal coverage paragraph states the result, and the contents entry, the README and the proof map say so.
+
 ### Independent finite controls
 
 A separate implementation serialized the absent field and every signed payload with zero through nine low bits into 38,915 bits. It recovered all 2,047 fields in sequence and checked 40,920 individual signed bit reads. For widths $b=0$ through $4$, the widened ripple comparison agreed with the integer mandatory-arc predicate on 299,584 combinations of three signed values, the two availability flags and diagonal status. These controls supplement the kernel checks.
@@ -215,31 +224,31 @@ A separate check compared the global-factor deletion search with exhaustive subs
 
 ### Fresh Lean verification on nibbles
 
-A fresh archive build on 16 December 2026 UTC used commit `fa9dbb3029c0cece44a5469f3aad28f24d8403a4`, run by this tranche (the successor of `DONE-math-formalize9-181`). The archived Lean tree is byte-identical to the worktree's. The subsequent record commit changes only the manuscript PDF and this record.
+A fresh archive build on 17 December 2026 UTC used commit `f687fadfa39e4186810a8dce4bbeb20a2812d103`, run by this tranche (the successor of `DONE-math-formalize10-181`). The archived Lean tree is byte-identical to the worktree's. The subsequent record commit changes only the manuscript PDF and this record.
 
 - The builds used the toolchain of the repository pin `leanprover/lean4:v4.35.0`, compiler `eb6cafb7290e8bd5f2937522d8d804f58f02bafc` and Mathlib `56a005855ea17e0b0958f73ec801ae140b0a1679`. All nine dependency checkouts matched their manifest revisions with clean tracked files.
-- `git archive` extracted the commit into a scratch tree. The library and the six original modules were built in separate empty output trees, using only the pinned dependency libraries and each build's own output. Each module was compiled in dependency order with `lean -R . --trust=0 -DwarningAsError=true`, one process at a time. The 162 library modules took 326.8 s in total. The build list matched the source list.
-- **Build lock.** `/tmp/math-lean-build.lock` was orphaned: `/proc/locks` granted it to PID `1975502`, which is dead, and a scan of every `/proc/[0-9]*/fd/*` found zero fd holders fleet-wide; all math lanes (m182, freshbuild, verify192) were blocked on it. The build waited 120 s for the lock, then proceeded without the global lock after confirming no concurrent math build was active (the only other Lean jobs were an unrelated canadian-law lane running small `decide` experiments). It ran one lean process at a time with two threads. This is reported as a finding; the lock file was not deleted or recreated. Disk was 252 GiB free at the start and 247 GiB at the end. Memory available was 11.5522 GiB when the steps began and the 16 GiB compressed swap device was full. Minimum available bytes were 264,298,455,040 and minimum available memory 11,960,074,240 bytes (~11.14 GiB) during the steps. The steps ran 22:50:31–23:09:47 UTC.
-- All 163 library Lean files and the six original files have zero whole-word matches for `sorry`, `admit` and `native_decide`. The umbrella retains all prior lines, adding one import (`RestrictedRates`); the contents entry is revised in place. Compilation covered the PR family.
-- The audit requires each of the 14 programs in `generatedPrograms` to have compiled code and not to be marked noncomputable. All 14 pass. The audit reports 162 modules, 6,349 declarations, 3,724 theorem declarations and 995 named axiom prints, with zero errors or warnings.
-- The negative control `leanchecker -v MathProofs.ATSPCore.Missing` failed as expected. The replay used `replayFromImports`, the procedure of `leanchecker`, in a driver run on one module per process. The replayed list matched both the source and build lists (162 library modules). The six original modules replayed the same way. Named axiom prints cover every explicit theorem and lemma. The audits check transitive axiom dependencies of every declaration in scope, including generated names. Imported dependencies and audit drivers are excluded from the declaration counts.
+- `git archive` extracted the commit into a scratch tree. The library and the six original modules were built in separate empty output trees, using only the pinned dependency libraries and each build's own output. Each module was compiled in dependency order with `lean -R . --trust=0 -DwarningAsError=true`, one process at a time. The 164 library modules took 297.7 s in total. The build list matched the source list.
+- **Build lock.** The script waited on `flock` for `/tmp/math-lean-build.lock` and held it from 2026-12-17T02:14:56Z for every Lean step, the builds, the audits and the replays, until 2026-12-17T02:35:13Z. The lock was not bypassed, deleted or recreated. Disk was 241 GiB free at the start and 235 GiB at the end. Memory available was 19.2381 GiB when the steps began, with 5418 MiB of swap free. Each step ran inside the lane's systemd scope, whose memory limit is 4 GiB; the scope's peak use was 3,231,117,312 bytes. Lean jobs of other lanes, which did not take the lock, were running throughout. Minimum available bytes were 251,972,030,464 and minimum available memory 16.69 GiB during the steps.
+- All 172 Lean files changed against master have zero whole-word matches for `sorry`, `admit` and `native_decide`: the archive scan over the 165 library files, umbrella and audit included, reports 0, and the six original files 0. The umbrella and contents retain all prior lines, adding two imports to the umbrella and revising the contents entry in place. Compilation covered the PR family.
+- The audit requires each of the 15 programs in `generatedPrograms` to have compiled code and not to be marked noncomputable. All 15 pass, `typedNet` included.
+- The negative control `leanchecker -v MathProofs.ATSPCore.Missing` failed as expected. The replay used `replayFromImports`, the procedure of `leanchecker`, in a driver run on one module per process. The replayed list matched both the source and build lists (164 library modules). The six original modules replayed the same way. Named axiom prints cover every explicit theorem and lemma. The audits check transitive axiom dependencies of every declaration in scope, including generated names. Imported dependencies and audit drivers are excluded from the declaration counts.
 
 | Scope | Modules | Named axiom prints | Declarations | Theorem declarations | Nonstandard axioms |
 |---|---:|---:|---:|---:|---:|
-| Library with aggregate | 162 | 995 | 6,349 | 3,724 | 0 |
+| Library with aggregate | 164 | 1023 | 6,454 | 3,799 | 0 |
 | Original modules | 6 | 26 | 85 | 63 | 0 |
-| Combined | 168 | 1021 | 6,434 | 3,787 | 0 |
+| Combined | 170 | 1049 | 6,539 | 3,862 | 0 |
 
 The axiom union is exactly `propext`, `Classical.choice` and `Quot.sound`.
 
 ### Manuscript
 
-Two independent directories used Tectonic 0.17.0 in untrusted, cached-only mode with `SOURCE_DATE_EPOCH=1797379200`. The two renders matched each other byte for byte, and the committed PDF is that render. The renders did not take the build lock: it was orphaned (see above), and a Tectonic render is not a Lean build. `qpdf` is not installed on nibbles, so `pdfinfo` and a separate script checked the structure instead. The script found all 34 direct cross-reference offsets among the 199 entries of the cross-reference stream at their object headers, and all 34 directly sized streams ending at their stated lengths. The other 164 objects sit in object streams. All 15 fonts are embedded. The kept TeX log has no missing characters, overfull boxes or unresolved references, and both renders printed only progress notes. The paper stays at 11 pages. At 60 dpi pages 1 through 8 render pixel for pixel as in the previous PDF. Pages 9, 10 and 11 changed: page 9 carries the common-estimate paragraph with the after-slack bases, and pages 10–11 carry the formal coverage paragraph; they were checked by text extraction and pixel comparison.
+Four independent directories used Tectonic 0.17.0 in untrusted, cached-only mode with `SOURCE_DATE_EPOCH=1797379200`. All four renders matched each other byte for byte, and the committed PDF is the first render. The renders did not take the build lock: a Tectonic render is not a Lean build, and the Lean steps of this tranche held the lock throughout. `qpdf` is not installed on nibbles, so `pdfinfo` and a separate script checked the structure instead. The script found all 34 direct cross-reference offsets among the 199 entries of the cross-reference stream at their object headers, and all 34 directly sized streams ending at their stated lengths. The other 164 objects sit in object streams. All 15 fonts are embedded. The full TeX log of the second pass, printed by a fourth render, has no missing characters, overfull or underfull boxes, unresolved references or warnings; the first pass only asks for its usual rerun. The paper stays at 11 pages. At 60 dpi pages 1, 2, 3, 4, 5, 6, 7, 8, 9 render pixel for pixel as in the previous PDF. Pages 10, 11 changed: they carry the formal coverage paragraph with the fixed-map typed oracle, and were inspected visually.
 
 | File | SHA-256 |
 |---|---|
-| [paper.pdf](preprints/atsp-additive-core/paper.pdf), 11 pages, 88,959 bytes | `466c966fd9323b8dca125cba701320853da430e721e0f873ba4ae8cfde9d9000` |
-| [paper.tex](preprints/atsp-additive-core/paper.tex) | `0ff357ab1fc2f600fdcfac7f426b34e8bee24f0a5f0d1644adb7d288bcca6026` |
+| [paper.pdf](preprints/atsp-additive-core/paper.pdf), 11 pages, 89,204 bytes | `ff13f1729381f4fa0ffc775d13a603ed750416fe94b6a545d9f4865a670d09f0` |
+| [paper.tex](preprints/atsp-additive-core/paper.tex) | `993631ea04b62a82486b5c694f10ac3f18e180f4135dc1ebcf86a6cef673adee` |
 
 ## Library statements and axiom output
 
@@ -582,11 +591,9 @@ fun {X V} [Fintype V] o c d =>
   (ATSPCore.Cells.put false ATSPCore.Cells.Slot.found).seq
     ((ATSPCore.Cells.each o.items fun v => ATSPCore.Cells.put true (ATSPCore.Cells.Slot.mask d v)).seq
       (ATSPCore.Cells.levelAt o c d))
-ATSPCore.Cells.search_sim {V I : Type} {b : ℕ} [Fintype V] (o : ATSPCore.Emit.Order V)
-  {c : ATSPCore.Circuit.Engine V I b} {x : ATSPCore.Circuit.Address V I b → Bool} (d : ℕ)
-  (s : ATSPCore.Cells.Store (ATSPCore.Cells.Slot (ATSPCore.Circuit.Address V I b) V))
-  (h0 : s ATSPCore.Cells.Slot.zero = false)
-  (hi : ∀ (i : ATSPCore.Circuit.Address V I b), s (ATSPCore.Cells.Slot.input i) = x i) :
+ATSPCore.Cells.search_sim {X V : Type} [Fintype V] (o : ATSPCore.Emit.Order V) {c : ATSPCore.Circuit.Net (X ⊕ V) V}
+  {x : X → Bool} (d : ℕ) (s : ATSPCore.Cells.Store (ATSPCore.Cells.Slot X V)) (h0 : s ATSPCore.Cells.Slot.zero = false)
+  (hi : ∀ (i : X), s (ATSPCore.Cells.Slot.input i) = x i) :
   ∃ s' t,
     ATSPCore.Cells.Runs (ATSPCore.Cells.searchCmd o c d) s s' t ∧
       ATSPCore.Cells.answer s' = (ATSPCore.Circuit.traverse o c x d fun x => true).value ∧
@@ -1674,6 +1681,122 @@ ATSPCore.restricted_two90_slack {n m a b p L : ℕ} (h : ATSPCore.Stream.Room n 
 ATSPCore.restricted_eight90_slack {n m a b p L : ℕ} (h : ATSPCore.Stream.Room n (a * (b + 1))) (hl : L ≤ 1) (hm : m ≤ n)
   (hn : n = m + p) (hp : 9 * m ≤ p) :
   ATSPCore.specialSum 8 p m * ↑(ATSPCore.restrictedOverhead n m a b L) ≤ (1995 / 1000) ^ n
+ATSPCore.Typed.clear_empty {V T : Type} {r : V → T} {w : V → V → ℤ} : ATSPCore.Typed.Clear r w ∅
+ATSPCore.Typed.clear_mono {V T : Type} {r : V → T} {w : V → V → ℤ} {S U : Finset V} (h : ATSPCore.Typed.Clear r w S)
+  (sub : U ⊆ S) : ATSPCore.Typed.Clear r w U
+ATSPCore.witnessOf_spec {V : Type} [DecidableEq V] {P : Finset V → Prop} {c : ℕ} {l : List V} (full : ∀ (v : V), v ∈ l)
+  (empty : P ∅) (down : ∀ (S U : Finset V), P S → U ⊆ S → P U)
+  (small : ∀ (B : Finset V), ¬P B → (∀ v ∈ B, P (B.erase v)) → B.card ≤ c) :
+  ATSPCore.Obstructions P (ATSPCore.witnessOf P l) ∧ ∀ (S : Finset V), (ATSPCore.witnessOf P l S).card ≤ c
+ATSPCore.witnessOf_card {V : Type} [DecidableEq V] {l : List V} {P : Finset V → Prop} {bad : Finset V → Finset V}
+  {c : ℕ} (spec : ATSPCore.Obstructions P bad) (card : ∀ (S : Finset V), (bad S).card ≤ c) (full : ∀ (v : V), v ∈ l)
+  (empty : P ∅) (down : ∀ (S U : Finset V), P S → U ⊆ S → P U) :
+  ATSPCore.Obstructions P (ATSPCore.witnessOf P l) ∧ ∀ (S : Finset V), (ATSPCore.witnessOf P l S).card ≤ c
+ATSPCore.clean_empty {V : Type} (H E : V → V → Prop) (L : ℕ) : ATSPCore.Clean H E L ∅
+ATSPCore.obstruction_obstructions {V : Type} (H E : V → V → Prop) (L : ℕ) :
+  ATSPCore.Obstructions (ATSPCore.Clean H E L) (ATSPCore.obstruction H E L)
+ATSPCore.obstruction_card {V : Type} (H E : V → V → Prop) (L : ℕ) (S : Finset V) :
+  (ATSPCore.obstruction H E L S).card ≤ L + 2
+def ATSPCore.Circuit.Serves : {V X : Type} →
+  ATSPCore.Circuit.Net (X ⊕ V) V → (X → Bool) → (Finset V → Finset V) → Prop :=
+fun {V X} c x bad => ∀ (S : Finset V), c.run (Sum.elim x (ATSPCore.Circuit.vector S)) = ATSPCore.Circuit.vector (bad S)
+ATSPCore.Circuit.traversal_bill_of {V : Type} [Fintype V] {X : Type} {c : ATSPCore.Circuit.Net (X ⊕ V) V} {x : X → Bool}
+  {bad : Finset V → Finset V} (o : ATSPCore.Emit.Order V) (h : ATSPCore.Circuit.Serves c x bad) {g L : ℕ}
+  (hg : c.ops.length ≤ g) (hk : ∀ (S : Finset V), (bad S).card ≤ L + 2) (m : ℕ) (S : Finset V) :
+  (ATSPCore.Circuit.traverse o c x m (ATSPCore.Circuit.vector S)).ticks ≤ ATSPCore.Circuit.time (Fintype.card V) g L m ∧
+    (ATSPCore.Circuit.traverse o c x m (ATSPCore.Circuit.vector S)).peak ≤ ATSPCore.Circuit.live (Fintype.card V) g m
+ATSPCore.Circuit.emitted_card {V I : Type} {b : ℕ} (a : ATSPCore.Circuit.Instance V I b) (L : ℕ) {l : List V}
+  (full : ∀ (v : V), v ∈ l) (S : Finset V) : (ATSPCore.Circuit.emittedIn l a L S).card ≤ L + 2
+ATSPCore.Circuit.fits_univ_min {V : Type} [Fintype V] (good : Finset V → Prop) (m : ℕ) (U : Finset V) :
+  ATSPCore.Fits good Finset.univ (min m (Fintype.card V)) U ↔ ATSPCore.Fits good Finset.univ m U
+def ATSPCore.Circuit.AnswerOf : {V : Type} →
+  [Fintype V] → (Finset V → Prop) → ℕ → Option (ATSPCore.Circuit.Mask V) → Prop :=
+fun {V} [Fintype V] good m x =>
+  match x with
+  | none => ¬∃ S, ATSPCore.Fits good Finset.univ m S
+  | some u => ∃ S, u = ATSPCore.Circuit.vector S ∧ ATSPCore.Fits good Finset.univ m S
+ATSPCore.Circuit.search_answer_of {V X : Type} [Fintype V] {c : ATSPCore.Circuit.Net (X ⊕ V) V} {x : X → Bool}
+  {bad : Finset V → Finset V} {good : Finset V → Prop} (o : ATSPCore.Emit.Order V) (h : ATSPCore.Circuit.Serves c x bad)
+  (spec : ATSPCore.Obstructions good bad) {target : Finset V → Prop} (m : ℕ)
+  (cap :
+    ∀ (U : Finset V),
+      ATSPCore.Fits good Finset.univ (min m (Fintype.card V)) U ↔ ATSPCore.Fits target Finset.univ m U) :
+  ATSPCore.Circuit.AnswerOf target m (ATSPCore.Circuit.traverse o c x (min m (Fintype.card V)) fun x => true).value
+ATSPCore.Cells.cell_search_run {X V : Type} [Fintype V] (o : ATSPCore.Emit.Order V) (c : ATSPCore.Circuit.Net (X ⊕ V) V)
+  (x : X → Bool) (bad : Finset V → Finset V) (good : Finset V → Prop) {g L : ℕ} (hg : c.ops.length ≤ g)
+  (h : ATSPCore.Circuit.Serves c x bad) (spec : ATSPCore.Obstructions good bad)
+  (size : ∀ (S : Finset V), (bad S).card ≤ L + 2) {target : Finset V → Prop} (m : ℕ)
+  (cap :
+    ∀ (U : Finset V), ATSPCore.Fits good Finset.univ (min m (Fintype.card V)) U ↔ ATSPCore.Fits target Finset.univ m U)
+  (s : ATSPCore.Cells.Store (ATSPCore.Cells.Slot X V)) :
+  s ATSPCore.Cells.Slot.zero = false →
+    (∀ (i : X), s (ATSPCore.Cells.Slot.input i) = x i) →
+      ∃ s' u,
+        ATSPCore.Cells.Runs (ATSPCore.Cells.searchCmd o c (min m (Fintype.card V))) s s' u ∧
+          ATSPCore.Cells.answer s' = (ATSPCore.Circuit.traverse o c x (min m (Fintype.card V)) fun x => true).value ∧
+            ATSPCore.Circuit.AnswerOf target m (ATSPCore.Cells.answer s') ∧
+              u ≤
+                (7 * Fintype.card V + 7) * ATSPCore.Circuit.time (Fintype.card V) g L (min m (Fintype.card V)) +
+                    Fintype.card V +
+                  1
+ATSPCore.Circuit.typed_size (V I : Type) [Fintype V] [Fintype I] [ATSPCore.Emit.Enum V] [ATSPCore.Emit.Enum I]
+  [DecidableEq V] {T : Type} [DecidableEq T] (r : V → T) (b : ℕ) :
+  (ATSPCore.Circuit.typedNet V I r b).ops.length ≤
+    ATSPCore.Circuit.gOracleCost (Fintype.card V) (ATSPCore.Circuit.typedCost (Fintype.card V) b)
+ATSPCore.Circuit.typed_run {I : Type} {b : ℕ} {V : Type} [Fintype V] [Fintype I] [ATSPCore.Emit.Enum V]
+  [ATSPCore.Emit.Enum I] [DecidableEq V] {T : Type} [DecidableEq T] (r : V → T) (a : ATSPCore.Circuit.Instance V I b)
+  (S : Finset V) :
+  ATSPCore.Circuit.Net.run (ATSPCore.Circuit.typedNet V I r b) (ATSPCore.Circuit.load (a, S)) =
+    ATSPCore.Circuit.vector (ATSPCore.Circuit.typedIn r (ATSPCore.Emit.Enum.items V) a S)
+ATSPCore.Circuit.typed_serves {I : Type} {b : ℕ} {V : Type} [Fintype V] [Fintype I] [ATSPCore.Emit.Enum V]
+  [ATSPCore.Emit.Enum I] [DecidableEq V] {T : Type} [DecidableEq T] (r : V → T) (a : ATSPCore.Circuit.Instance V I b) :
+  ATSPCore.Circuit.Serves (ATSPCore.Circuit.typedNet V I r b) (ATSPCore.Circuit.fields a)
+    (ATSPCore.Circuit.typedIn r (ATSPCore.Emit.Enum.items V) a)
+ATSPCore.Meter.Poly.typed_poly : ∃ e, ∀ (n b N : ℕ), n ≤ N → b ≤ N → ATSPCore.Circuit.typedCost n b ≤ (N + 2) ^ e
+ATSPCore.Circuit.typed_obstructions {V I T : Type} [DecidableEq V] [DecidableEq T] {b : ℕ} (r : V → T)
+  (a : ATSPCore.Circuit.Instance V I b) {l : List V} (full : ∀ (v : V), v ∈ l) :
+  ATSPCore.Obstructions (ATSPCore.Typed.Clear r a.w) (ATSPCore.Circuit.typedIn r l a)
+ATSPCore.Circuit.typed_card {V I T : Type} [DecidableEq V] [DecidableEq T] {b : ℕ} (r : V → T)
+  (a : ATSPCore.Circuit.Instance V I b) {l : List V} (full : ∀ (v : V), v ∈ l) (S : Finset V) :
+  (ATSPCore.Circuit.typedIn r l a S).card ≤ 4
+ATSPCore.Circuit.typed_recognition {V I T : Type} [Fintype V] [Fintype I] [ATSPCore.Emit.Enum V] [ATSPCore.Emit.Enum I]
+  [DecidableEq V] [DecidableEq T] (r : V → T) (b : ℕ) :
+  have n := Fintype.card V;
+  have g := ATSPCore.Circuit.gOracleCost n (ATSPCore.Circuit.typedCost n b);
+  have c := ATSPCore.Circuit.typedNet V I r b;
+  c.ops.length ≤ g ∧
+    ∀ (o : ATSPCore.Emit.Order V) (a : ATSPCore.Circuit.Instance V I b) (m : ℕ),
+      have z := ATSPCore.Circuit.searchBits o c (ATSPCore.Circuit.fields a) m;
+      ATSPCore.Circuit.AnswerOf (ATSPCore.Typed.Clear r a.w) m z.value ∧
+        z.ticks ≤ ATSPCore.Circuit.time n g 2 (min m n) ∧ z.peak ≤ ATSPCore.Circuit.live n g (min m n)
+ATSPCore.Circuit.typed_agrees {V I T : Type} [Fintype V] {b : ℕ} (r : V → T) (a : ATSPCore.Circuit.Instance V I b)
+  (m : ℕ) {z : Option (ATSPCore.Circuit.Mask V)} (h : ATSPCore.Circuit.AnswerOf (ATSPCore.Typed.Clear r a.w) m z) :
+  (z = none ↔ ATSPCore.Typed.recognize r a.w m = none) ∧
+    ∀ (u : ATSPCore.Circuit.Mask V),
+      z = some u → ∃ S, u = ATSPCore.Circuit.vector S ∧ ATSPCore.Typed.OneSided r a.w S ∧ Fintype.card V ≤ S.card + m
+ATSPCore.Circuit.cell_typed {V I T : Type} [Fintype V] [Fintype I] [ATSPCore.Emit.Enum V] [ATSPCore.Emit.Enum I]
+  [DecidableEq V] [DecidableEq T] (r : V → T) (b : ℕ) :
+  have n := Fintype.card V;
+  have g := ATSPCore.Circuit.gOracleCost n (ATSPCore.Circuit.typedCost n b);
+  have c := ATSPCore.Circuit.typedNet V I r b;
+  c.ops.length ≤ g ∧
+    ∀ (o : ATSPCore.Emit.Order V) (m : ℕ),
+      have d := min m n;
+      (ATSPCore.Cells.searchCmd o c d).size ≤ (d + 1) * (2 * g + 24 * n + 43) + 2 * n + 4 ∧
+        (ATSPCore.Cells.work (ATSPCore.Cells.searchCmd o c d)).card ≤ g + n + 2 + (d + 1) * (5 * n + 4) ∧
+          ∀ (a : ATSPCore.Circuit.Instance V I b)
+            (s : ATSPCore.Cells.Store (ATSPCore.Cells.Slot (ATSPCore.Circuit.Address V I b) V)),
+            s ATSPCore.Cells.Slot.zero = false →
+              (∀ (i : ATSPCore.Circuit.Address V I b), s (ATSPCore.Cells.Slot.input i) = ATSPCore.Circuit.fields a i) →
+                ∃ s' u,
+                  ATSPCore.Cells.Runs (ATSPCore.Cells.searchCmd o c d) s s' u ∧
+                    (ATSPCore.Cells.answer s' = none ↔ ATSPCore.Typed.recognize r a.w m = none) ∧
+                      (∀ (v : ATSPCore.Circuit.Mask V),
+                          ATSPCore.Cells.answer s' = some v →
+                            ∃ S,
+                              v = ATSPCore.Circuit.vector S ∧
+                                ATSPCore.Typed.OneSided r a.w S ∧ Fintype.card V ≤ S.card + m) ∧
+                        u ≤ (7 * n + 7) * ATSPCore.Circuit.time n g 2 d + n + 1
 'ATSPCore.Stable.sum' depends on axioms: [propext, Classical.choice, Quot.sound]
 'ATSPCore.splice_stable' depends on axioms: [propext, Classical.choice, Quot.sound]
 'ATSPCore.splice_decreases' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -1958,6 +2081,11 @@ ATSPCore.restricted_eight90_slack {n m a b p L : ℕ} (h : ATSPCore.Stream.Room 
 'ATSPCore.shrink_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
 'ATSPCore.witnessIn_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
 'ATSPCore.witness_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.witnessOf_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.witnessOf_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.clean_empty' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.obstruction_obstructions' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.obstruction_card' depends on axioms: [propext, Classical.choice, Quot.sound]
 'ATSPCore.Circuit.tail_succ' depends on axioms: [propext, Classical.choice, Quot.sound]
 'ATSPCore.Circuit.sign' depends on axioms: [propext, Classical.choice, Quot.sound]
 'ATSPCore.Circuit.complement' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -2003,12 +2131,17 @@ ATSPCore.restricted_eight90_slack {n m a b p L : ℕ} (h : ATSPCore.Stream.Room 
 'ATSPCore.Circuit.implements_of' depends on axioms: [propext, Classical.choice, Quot.sound]
 'ATSPCore.Circuit.node_bill' depends on axioms: [propext, Classical.choice, Quot.sound]
 'ATSPCore.Circuit.traversal_bill' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Circuit.ImplementsIn.serves' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Circuit.traversal_bill_of' depends on axioms: [propext, Classical.choice, Quot.sound]
 'ATSPCore.Circuit.emitted_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Circuit.emitted_card' depends on axioms: [propext, Classical.choice, Quot.sound]
 'ATSPCore.Circuit.traverse_found' depends on axioms: [propext, Classical.choice, Quot.sound]
 'ATSPCore.Circuit.traverse_rejected' depends on axioms: [propext, Classical.choice, Quot.sound]
 'ATSPCore.Circuit.capped_fit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Circuit.fits_univ_min' depends on axioms: [propext, Classical.choice, Quot.sound]
 'ATSPCore.Circuit.start_mask' depends on axioms: [propext, Classical.choice, Quot.sound]
 'ATSPCore.Circuit.search_answer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Circuit.search_answer_of' depends on axioms: [propext, Classical.choice, Quot.sound]
 'ATSPCore.Circuit.generated_recognition' depends on axioms: [propext, Classical.choice, Quot.sound]
 'ATSPCore.Circuit.recognition_resources' depends on axioms: [propext, Classical.choice, Quot.sound]
 'ATSPCore.Circuit.unpack' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -2447,6 +2580,7 @@ ATSPCore.restricted_eight90_slack {n m a b p L : ℕ} (h : ATSPCore.Stream.Room 
 'ATSPCore.Cells.mem_room' depends on axioms: [propext, Classical.choice, Quot.sound]
 'ATSPCore.Cells.card_room' depends on axioms: [propext, Classical.choice, Quot.sound]
 'ATSPCore.Cells.search_room' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Cells.cell_search_run' depends on axioms: [propext, Classical.choice, Quot.sound]
 'ATSPCore.Cells.cell_recognition' depends on axioms: [propext, Classical.choice, Quot.sound]
 'ATSPCore.Cells.size_rename' depends on axioms: [propext]
 'ATSPCore.Cells.uses_rename' does not depend on any axioms
@@ -2643,6 +2777,8 @@ ATSPCore.restricted_eight90_slack {n m a b p L : ℕ} (h : ATSPCore.Stream.Room 
 'ATSPCore.Typed.oneSided_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
 'ATSPCore.Typed.oneSided_congr' depends on axioms: [propext, Classical.choice, Quot.sound]
 'ATSPCore.Typed.oneSided_mono' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Typed.clear_empty' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Typed.clear_mono' depends on axioms: [propext, Classical.choice, Quot.sound]
 'ATSPCore.Typed.witness_card' depends on axioms: [propext, Classical.choice, Quot.sound]
 'ATSPCore.Typed.witness_nonempty' depends on axioms: [propext, Classical.choice, Quot.sound]
 'ATSPCore.Typed.clear_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -2692,6 +2828,21 @@ ATSPCore.restricted_eight90_slack {n m a b p L : ℕ} (h : ATSPCore.Stream.Room 
 'ATSPCore.restricted_zero90_slack' depends on axioms: [propext, Classical.choice, Quot.sound]
 'ATSPCore.restricted_two90_slack' depends on axioms: [propext, Classical.choice, Quot.sound]
 'ATSPCore.restricted_eight90_slack' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Circuit.fits_sub_pairs' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Circuit.fits_sub_triples' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Circuit.noRect_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Circuit.noTri_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Circuit.typed_size' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Circuit.typed_run' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Circuit.typed_serves' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Meter.Poly.typed' depends on axioms: [propext, Quot.sound]
+'ATSPCore.Meter.Poly.typed_poly' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Circuit.clear_obstructions' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Circuit.typed_obstructions' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Circuit.typed_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Circuit.typed_recognition' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Circuit.typed_agrees' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Circuit.cell_typed' depends on axioms: [propext, Classical.choice, Quot.sound]
 MathProofs.ATSPCore.Splice 16
 MathProofs.ATSPCore.Pins 24
 MathProofs.ATSPCore.Search 34
@@ -2738,18 +2889,18 @@ MathProofs.ATSPCore.Chain 62
 MathProofs.ATSPCore.OrderPorts 64
 MathProofs.ATSPCore.Gates 145
 MathProofs.ATSPCore.Clamp 12
-MathProofs.ATSPCore.Shrink 20
+MathProofs.ATSPCore.Shrink 26
 MathProofs.ATSPCore.Decision 47
-MathProofs.ATSPCore.Greedy 21
+MathProofs.ATSPCore.Greedy 26
 MathProofs.ATSPCore.Arithmetic 48
 MathProofs.ATSPCore.Tests 56
 MathProofs.ATSPCore.Ports 62
-MathProofs.ATSPCore.Controller 44
+MathProofs.ATSPCore.Controller 47
 MathProofs.ATSPCore.Fallback 18
 MathProofs.ATSPCore.Frames 43
 MathProofs.ATSPCore.CallRates 26
 MathProofs.ATSPCore.Dispatch 11
-MathProofs.ATSPCore.RecognizeBits 23
+MathProofs.ATSPCore.RecognizeBits 28
 MathProofs.ATSPCore.RecoveryCost 7
 MathProofs.ATSPCore.Scalar 70
 MathProofs.ATSPCore.Pivot 24
@@ -2837,7 +2988,7 @@ MathProofs.ATSPCore.TapeRecovery 5
 MathProofs.ATSPCore.TapeLength 17
 MathProofs.ATSPCore.CellMachine 190
 MathProofs.ATSPCore.CellNet 66
-MathProofs.ATSPCore.CellSearch 250
+MathProofs.ATSPCore.CellSearch 252
 MathProofs.ATSPCore.CellRename 22
 MathProofs.ATSPCore.CellDecode 119
 MathProofs.ATSPCore.CellFront 143
@@ -2848,14 +2999,16 @@ MathProofs.ATSPCore.CellWordSim 147
 MathProofs.ATSPCore.CellWordEval 122
 MathProofs.ATSPCore.CellFallback 216
 MathProofs.ATSPCore.CellDispatch 141
-MathProofs.ATSPCore.Typed 23
+MathProofs.ATSPCore.Typed 25
 MathProofs.ATSPCore.TypedGuess 52
 MathProofs.ATSPCore.TypedDispatch 17
 MathProofs.ATSPCore.Restricted 49
 MathProofs.ATSPCore.RestrictedRates 11
+MathProofs.ATSPCore.TypedGates 70
+MathProofs.ATSPCore.TypedRecognition 12
 MathProofs.ATSPCore 0
-MODULES=162 DECLARATIONS=6349 THEOREMS=3724
-COMPILED=14 [ATSPCore.Circuit.arithmetic, ATSPCore.Guard.guardNet, ATSPCore.Chip.matchNet, ATSPCore.Circuit.oracleNet, ATSPCore.Meter.generatedBank, ATSPCore.Meter.detectNet, ATSPCore.Emit.wiring, ATSPCore.Meter.Pick.stepProgram, ATSPCore.Meter.kit, ATSPCore.Cells.searchCmd, ATSPCore.Cells.frontCmd, ATSPCore.Cells.evalCmd, ATSPCore.Cells.fallCmd, ATSPCore.Cells.recoverCmd]
+MODULES=164 DECLARATIONS=6454 THEOREMS=3799
+COMPILED=15 [ATSPCore.Circuit.arithmetic, ATSPCore.Guard.guardNet, ATSPCore.Chip.matchNet, ATSPCore.Circuit.oracleNet, ATSPCore.Meter.generatedBank, ATSPCore.Meter.detectNet, ATSPCore.Emit.wiring, ATSPCore.Meter.Pick.stepProgram, ATSPCore.Meter.kit, ATSPCore.Cells.searchCmd, ATSPCore.Cells.frontCmd, ATSPCore.Cells.evalCmd, ATSPCore.Cells.fallCmd, ATSPCore.Cells.recoverCmd, ATSPCore.Circuit.typedNet]
 AXIOMS=3 [Quot.sound, Classical.choice, propext] NONSTANDARD=0
 ```
 
@@ -3062,8 +3215,10 @@ replaying MathProofs.ATSPCore.TypedGuess
 replaying MathProofs.ATSPCore.TypedDispatch
 replaying MathProofs.ATSPCore.Restricted
 replaying MathProofs.ATSPCore.RestrictedRates
+replaying MathProofs.ATSPCore.TypedGates
+replaying MathProofs.ATSPCore.TypedRecognition
 replaying MathProofs.ATSPCore
-REPLAYED=162
+REPLAYED=164
 ```
 
 ## Original kernel replay
