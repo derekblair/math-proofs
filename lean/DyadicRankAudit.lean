@@ -1066,6 +1066,8 @@ example : DyadicRank.Bits.dotAdd 3 5 0 (fun _ : Bool => 1) (fun _ => 2) [false, 
 #check DyadicRank.Bits.reduce_numerator
 #check DyadicRank.Bits.feed_le
 #check DyadicRank.Bits.projectWords_le
+#check DyadicRank.Bits.merge_elim
+#check DyadicRank.Bits.tree_elim_price
 #check DyadicRank.Sparse.factorWords_spec
 #check DyadicRank.Sparse.cutWords_le
 #check DyadicRank.Sparse.pricesWords_le
@@ -1084,18 +1086,124 @@ example : DyadicRank.Bits.dotAdd 3 5 0 (fun _ : Bool => 1) (fun _ => 2) [false, 
 #print axioms DyadicRank.Bits.reduce_numerator
 #print axioms DyadicRank.Bits.feed_le
 #print axioms DyadicRank.Bits.projectWords_le
+#print axioms DyadicRank.Bits.merge_elim
+#print axioms DyadicRank.Bits.merge_price
+#print axioms DyadicRank.Bits.tree_elim_price
+#print axioms DyadicRank.Bits.tree_price
 #print axioms DyadicRank.Sparse.charge_nonneg
 #print axioms DyadicRank.Sparse.bill_nonneg
+#print axioms DyadicRank.Sparse.tests
+#print axioms DyadicRank.Sparse.elim
+#print axioms DyadicRank.Sparse.elimBill
+#print axioms DyadicRank.Sparse.charge_eq
+#print axioms DyadicRank.Sparse.bill_eq
+#print axioms DyadicRank.Sparse.probes_le
+#print axioms DyadicRank.Sparse.elim_le
+#print axioms DyadicRank.Sparse.elim_nonneg
+#print axioms DyadicRank.Sparse.elimBill_nonneg
+#print axioms DyadicRank.Sparse.tree_tests
+#print axioms DyadicRank.Sparse.tree_elim
+#print axioms DyadicRank.Sparse.plan_tests
+#print axioms DyadicRank.Sparse.plan_elim
+#print axioms DyadicRank.Sparse.factorPrice_eq
+#print axioms DyadicRank.Sparse.factorElim
+#print axioms DyadicRank.Sparse.factorElim_nonneg
+#print axioms DyadicRank.Sparse.factorElim_le
 #print axioms DyadicRank.Sparse.projectionPrice_nonneg
 #print axioms DyadicRank.Sparse.factorPrice_nonneg
 #print axioms DyadicRank.Sparse.factorWords_spec
 #print axioms DyadicRank.Sparse.cutWords_le
 #print axioms DyadicRank.Sparse.pricesWords_le
+#print axioms DyadicRank.Sparse.cutTests
+#print axioms DyadicRank.Sparse.cutElim
+#print axioms DyadicRank.Sparse.cutPrice_eq
+#print axioms DyadicRank.Sparse.cutElim_le
+#print axioms DyadicRank.Sparse.prices_eq
+#print axioms DyadicRank.Sparse.cutTests_le
+#print axioms DyadicRank.Sparse.testsWords_le
+#print axioms DyadicRank.Sparse.testsWords_total
+#print axioms DyadicRank.Sparse.totalElimPrice
 #print axioms DyadicRank.Hier.traversalRate_three
+#print axioms DyadicRank.Hier.wordBudget_le
+#print axioms DyadicRank.Hier.liftPath_length
+#print axioms DyadicRank.Hier.residueTally_val
+#print axioms DyadicRank.Hier.residueColumns_le
+#print axioms DyadicRank.Hier.signed_schedule_words
+
+/- The support probes of the sparse plan. The column price of a count at most
+2 is 3, and the sum of two such counts takes 2 columns. The tallied overlap of
+the row {false, true} with the row {true} has value 1 in 3 operations, and of
+the row {true} with the row {false, true} in 1 operation. The Gram entries of
+the batch of both rows take 8 operations for 6 membership tests, the plan of
+that batch and the singleton batch takes 9 operations for 7 tests. -/
+example : DyadicRank.Sparse.probes (fun i : Bool => if i then {true} else {false, true})
+    {true} = 1 := by decide
+example : DyadicRank.Sparse.tests (fun i : Bool => if i then {true} else {false, true})
+    ⟨∅, [Finset.univ]⟩ = 6 := by decide
+example : DyadicRank.Sparse.countColumns 2 = 3 := by decide
+example : DyadicRank.Bits.adc 2 1 1 0 = (2, 2) := by decide
+example : (DyadicRank.Sparse.overlapT (fun i : Bool => if i then {true} else {false, true})
+    false true).val = 1 := by decide
+example : (DyadicRank.Sparse.overlapT (fun i : Bool => if i then {true} else {false, true})
+    false true).ops = 3 := by decide
+example : (DyadicRank.Sparse.overlapT (fun i : Bool => if i then {true} else {false, true})
+    true false).ops = 1 := by decide
+example : DyadicRank.Sparse.gramOps (fun i : Bool => if i then {true} else {false, true})
+    Finset.univ = 8 := by decide
+example : DyadicRank.Sparse.tests (fun i : Bool => if i then {true} else {false, true})
+    ⟨∅, [Finset.univ, {true}]⟩ = 7 := by decide
+example : DyadicRank.Sparse.gramBill (fun i : Bool => if i then {true} else {false, true})
+    ⟨∅, [Finset.univ, {true}]⟩ = 9 := by decide
+#check DyadicRank.Sparse.countColumns
+#check DyadicRank.Sparse.adc_columns
+#check DyadicRank.Sparse.overlapT_val
+#check DyadicRank.Sparse.overlapT_ops
+#check DyadicRank.Sparse.overlapT_ops_le
+#check DyadicRank.Sparse.gramT_val
+#check DyadicRank.Sparse.gramOps_le
+#check DyadicRank.Sparse.gramBill_le
+#check DyadicRank.Sparse.plan_tests_card
+#check DyadicRank.Sparse.gramBill_plan_le
+#check DyadicRank.Sparse.gramBill_columns_le
+#check DyadicRank.Sparse.wordWidth_pos
+#check DyadicRank.Sparse.gramRate_two
+#check DyadicRank.Sparse.cutProbes_le
+#check DyadicRank.Sparse.probesWords_le_tests
+#check DyadicRank.Sparse.probesWords_columns
+#check DyadicRank.Sparse.probeColumns_le
+#check DyadicRank.Sparse.probesWords_columns_le
+#check DyadicRank.Sparse.probeLine_le
+#check DyadicRank.Hier.planColumns
+#check DyadicRank.Hier.pricesWords_line
+#check DyadicRank.Hier.wordBudget_le
+#check DyadicRank.Hier.residueColumns_le
+#check DyadicRank.Hier.residueTally_val
+#check DyadicRank.Hier.signed_schedule_words
+#print axioms DyadicRank.Sparse.countColumns
+#print axioms DyadicRank.Sparse.adc_columns
+#print axioms DyadicRank.Sparse.overlapT_val
+#print axioms DyadicRank.Sparse.overlapT_ops
+#print axioms DyadicRank.Sparse.overlapT_ops_le
+#print axioms DyadicRank.Sparse.gramT_val
+#print axioms DyadicRank.Sparse.gramOps_le
+#print axioms DyadicRank.Sparse.gramBill_le
+#print axioms DyadicRank.Sparse.plan_tests_card
+#print axioms DyadicRank.Sparse.gramBill_plan_le
+#print axioms DyadicRank.Sparse.gramBill_columns_le
+#print axioms DyadicRank.Sparse.wordWidth_pos
+#print axioms DyadicRank.Sparse.gramRate_two
+#print axioms DyadicRank.Sparse.cutProbes_le
+#print axioms DyadicRank.Sparse.probesWords_le_tests
+#print axioms DyadicRank.Sparse.probesWords_columns
+#print axioms DyadicRank.Sparse.probeColumns_le
+#print axioms DyadicRank.Sparse.probesWords_columns_le
+#print axioms DyadicRank.Sparse.probeLine_le
+#print axioms DyadicRank.Hier.planColumns
 #print axioms DyadicRank.Hier.wordBudget_nonneg
 #print axioms DyadicRank.Hier.wordBudget_le
 #print axioms DyadicRank.Hier.liftPath_length
 #print axioms DyadicRank.Hier.residueTally_val
+#print axioms DyadicRank.Hier.pricesWords_line
 #print axioms DyadicRank.Hier.residueColumns_le
 #print axioms DyadicRank.Hier.signed_schedule_words
 
@@ -1120,7 +1228,7 @@ open Lean
           used := used.insert ax
         checked := checked + 1
       IO.println s!"{m} {data.constNames.size}"
-  unless modules == 137 && checked > 0 do
+  unless modules == 138 && checked > 0 do
     throwError "Unexpected scope: {modules} modules with {checked} declarations"
   IO.println s!"MODULES={modules} DECLARATIONS={checked} THEOREMS={theorems}"
   IO.println s!"AXIOMS={used.size} NONSTANDARD=0"

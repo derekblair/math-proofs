@@ -5,11 +5,13 @@ import MathProofs.DyadicRank.ProjectionCost
 /-! The sparse plan of one factor in residue words. The basis comes from the
 word eliminations of WordPlan. For the projection, the integer overlaps are
 reduced to words at every reconstruction characteristic and multiplied by the
-supplied adjugate words with accumulation. The adjugates are inputs here.
+supplied adjugate words with accumulation. The adjugates are inputs here, and
+so are the Gram entries: the support probes are charged by WordProbes.
 
-One factor costs at most its abstract price at the schoolbook exponent times
-the word rate `gramRate` of WordBasis, and the plans of both orientations at
-every split of a host stay within `prices N 3` times that rate. -/
+One factor costs at most its probe-free price at the schoolbook exponent
+times the word rate `gramRate` of WordBasis, and the plans of both
+orientations at every split of a host stay within `pricesElim N 3` times that
+rate. -/
 noncomputable section
 namespace DyadicRank.Bits
 open Sparse Finset Matrix
@@ -318,37 +320,32 @@ theorem bill_nonneg (R : I → Finset J) (w : ℝ) (p : Plan I) : 0 ≤ bill R w
     obtain ⟨s, _, rfl⟩ := List.mem_map.mp ht
     exact charge_nonneg R w s
 
-theorem projectionPrice_nonneg (J : Type) [Fintype J] (a d : ℕ) (w : ℝ) :
-    0 ≤ projectionPrice J a d w := by
-  unfold projectionPrice tiled blocks
-  split <;> positivity
-
 theorem factorPrice_nonneg (R : I → Finset J) (o : Order I) (w : ℝ) : 0 ≤ factorPrice R o w := by
   simp only [factorPrice]
   exact add_nonneg (add_nonneg (bill_nonneg R w (plan R o))
     (mul_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _))) (projectionPrice_nonneg J _ _ _)
 
 /-- The basis of one factor and the columns of its word plan: the eliminations
-of all merges and the tile products of the projection at every characteristic. -/
+of all merges and the tile products of the projection at every characteristic.
+The Gram entries of the merges are not part of it. -/
 def factorWords (R : I → Finset J) (o : Order I) : Finset I × ℕ :=
   let t := wordTree (limit J) (overlap R) (depth o) o.vertices
   (t.1, t.2 + projectWords R t.1)
 
 /-- The word plan returns the basis of the abstract plan, and its columns stay
-within the abstract factor price at the schoolbook exponent times the word
-rate of `|I|+1`. -/
+within the probe-free factor price at the schoolbook exponent times `gramRate`
+of `|I|+1`. -/
 theorem factorWords_spec (R : I → Finset J) (o : Order I) :
     (factorWords R o).1 = (plan R o).ids ∧
-    ((factorWords R o).2 : ℝ) ≤ factorPrice R o 3 * gramRate (Fintype.card I + 1) (limit J) := by
-  obtain ⟨he, hc⟩ := tree_price R (depth o) o.vertices
+    ((factorWords R o).2 : ℝ) ≤ factorElim R o 3 * gramRate (Fintype.card I + 1) (limit J) := by
+  obtain ⟨he, hc⟩ := tree_elim_price R (depth o) o.vertices
   have hp := projectWords_le R ((tree R (depth o) o.vertices).ids)
   have hmono : gramRate (Fintype.card I) (limit J) ≤ gramRate (Fintype.card I + 1) (limit J) :=
     Route.rate_le _ _ _ (Nat.le_succ _)
   have h1 : (((wordTree (limit J) (overlap R) (depth o) o.vertices).2 : ℕ) : ℝ) ≤
-      bill R 3 (tree R (depth o) o.vertices) * gramRate (Fintype.card I + 1) (limit J) :=
-    hc.trans (mul_le_mul_of_nonneg_left (Nat.cast_le.mpr hmono)
-      (bill_nonneg R 3 (tree R (depth o) o.vertices)))
-  have hn : 0 ≤ (((tree R (depth o) o.vertices).ids.card : ℕ) : ℝ) * (mass R univ : ℝ) := by
+      elimBill J 3 (tree R (depth o) o.vertices) * gramRate (Fintype.card I + 1) (limit J) :=
+    hc.trans (mul_le_mul_of_nonneg_left (Nat.cast_le.mpr hmono) (elimBill_nonneg J 3 _))
+  have hn : (0:ℝ) ≤ (((tree R (depth o) o.vertices).ids.card : ℕ) : ℝ) * (mass R univ : ℝ) := by
     positivity
   refine ⟨by simp [factorWords, plan, he], ?_⟩
   have e : ((factorWords R o).2 : ℕ) = (wordTree (limit J) (overlap R) (depth o) o.vertices).2 +
@@ -356,27 +353,28 @@ theorem factorWords_spec (R : I → Finset J) (o : Order I) :
   rw [e, he]
   push_cast
   refine (add_le_add h1 hp).trans ?_
+  simp only [factorElim, plan]
   rw [← add_mul]
   refine mul_le_mul_of_nonneg_right ?_ (by positivity)
-  simp only [factorPrice, plan]
   linarith
 
 variable {V : Type} [Fintype V] [DecidableEq V]
 
-/-- The word columns of the plan of one directed cut. -/
+/-- The word columns of the plan of one directed cut, without its Gram
+entries. -/
 def cutWords (N : V → List V) (s t : Finset V) : ℕ :=
   (factorWords (support N s t) (listing s)).2
 
 theorem cutWords_le (N : V → List V) (s t : Finset V) :
-    ((cutWords N s t : ℕ) : ℝ) ≤ cutPrice N 3 s t * gramRate (Fintype.card V + 1) (limit V) := by
+    ((cutWords N s t : ℕ) : ℝ) ≤ cutElim N 3 s t * gramRate (Fintype.card V + 1) (limit V) := by
   obtain ⟨_, h⟩ := factorWords_spec (support N s t) (listing s)
   rw [Fintype.card_coe] at h
-  rw [cutWords, cutPrice]
+  rw [cutWords, cutElim]
   refine h.trans ?_
   exact mul_le_mul_of_nonneg_left
     (Nat.cast_le.mpr (Route.rate_le (s.card + 1) (Fintype.card V + 1) (limit V)
       (Nat.succ_le_succ (card_le_univ s))))
-    (factorPrice_nonneg (support N s t) (listing s) 3)
+    (factorElim_nonneg (support N s t) (listing s) 3)
 
 /-- The word columns of the plans of both orientations at every split. -/
 def pricesWords (N : V → List V) : ℕ → List V → ℕ
@@ -387,24 +385,25 @@ def pricesWords (N : V → List V) : ℕ → List V → ℕ
     pricesWords N d l + pricesWords N d r +
       cutWords N l.toFinset r.toFinset + cutWords N r.toFinset l.toFinset
 
-/-- The plans of every cut in both orientations stay within the abstract
+/-- The plans of every cut in both orientations stay within the probe-free
 prices at the schoolbook exponent times the word rate of `|V|+1`. -/
 theorem pricesWords_le (N : V → List V) (d : ℕ) (vs : List V) :
-    ((pricesWords N d vs : ℕ) : ℝ) ≤ prices N 3 d vs * gramRate (Fintype.card V + 1) (limit V) := by
+    ((pricesWords N d vs : ℕ) : ℝ) ≤
+      pricesElim N 3 d vs * gramRate (Fintype.card V + 1) (limit V) := by
   induction d generalizing vs with
-  | zero => simp [pricesWords, prices]
+  | zero => simp [pricesWords, pricesElim]
   | succ d ih =>
-    rw [pricesWords, prices]
+    rw [pricesWords, pricesElim]
     push_cast
     have hle : (((pricesWords N d (left vs) : ℕ) : ℝ) +
           ((pricesWords N d (right vs) : ℕ) : ℝ) +
           ((cutWords N (left vs).toFinset (right vs).toFinset : ℕ) : ℝ) +
           ((cutWords N (right vs).toFinset (left vs).toFinset : ℕ) : ℝ)) ≤
-        (prices N 3 d (left vs) * gramRate (Fintype.card V + 1) (limit V) +
-          prices N 3 d (right vs) * gramRate (Fintype.card V + 1) (limit V) +
-          cutPrice N 3 (left vs).toFinset (right vs).toFinset *
+        (pricesElim N 3 d (left vs) * gramRate (Fintype.card V + 1) (limit V) +
+          pricesElim N 3 d (right vs) * gramRate (Fintype.card V + 1) (limit V) +
+          cutElim N 3 (left vs).toFinset (right vs).toFinset *
             gramRate (Fintype.card V + 1) (limit V)) +
-        (cutPrice N 3 (right vs).toFinset (left vs).toFinset *
+        (cutElim N 3 (right vs).toFinset (left vs).toFinset *
           gramRate (Fintype.card V + 1) (limit V)) :=
       add_le_add (add_le_add (add_le_add (ih (left vs)) (ih (right vs))) (cutWords_le N _ _))
         (cutWords_le N _ _)

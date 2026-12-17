@@ -13,6 +13,10 @@ variable {V : Type} [DecidableEq V] [Fintype V]
 def listing (s : Finset V) : Order s :=
   ⟨univ.toList, nodup_toList _, toList_toFinset _⟩
 
+omit [Fintype V] in
+theorem listing_depth (s : Finset V) : depth (listing s) = Nat.clog 2 s.card := by
+  simp [depth, listing]
+
 def support (N : V → List V) (s t : Finset V) (i : s) := (N i.val).toFinset ∩ t
 
 def host (N : V → List V) : Mat V :=
