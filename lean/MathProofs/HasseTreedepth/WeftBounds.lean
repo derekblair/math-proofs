@@ -4,17 +4,19 @@ import MathProofs.HasseTreedepth.WeftOne
 # Profiles of circuits of depth at most two are narrow
 
 The graph construction of `WeftClique.lean` handles a **narrow** normal form: every large-gate
-leaf has rows of at most two literals. This file shows that the normal form of a well-formed
-circuit of weft at most one and depth at most two is narrow, with a bound on the number of rows.
+leaf has rows of at most two literals. This file shows that the profile of a well-formed circuit of
+weft at most one and depth at most two is narrow, with a bound on the number of rows.
 
 * `maxIn C`: the largest number of inputs of a gate of `C`.
-* `BigOK B w`: a leaf whose large gate, if it is one, has width at most `w` and at most `B`
-  rows.
+* `BigOK B w`: a leaf whose large gate, if it is one, has width at most `w` and at most `B` rows.
 * `prof_one_big`: a profile with flag true at budget one has large-gate leaves of width at most
-  one, with at most `maxIn C` rows: a gate whose inputs are all circuit inputs, with at least
-  three of them, gives a product or a sum of single literals.
+  two and at most `maxIn C` rows. The gate reads circuit inputs only, whose profiles are single
+  literals; a large gate of three or more of them is a product or a sum of single literals.
 * `prof_two_big`: a profile with flag true at budget two has large-gate leaves of width at most
-  two, with at most `4 * maxIn C` rows. The width is the clause bound at budget one.
+  two and at most `4 * maxIn C` rows. The width is the clause bound at budget one, and the number
+  of rows four times the number of inputs.
+* `prof_two_output`: the profile of the output of a well-formed weft-one circuit of depth at most
+  two, with all the bounds that `wcGraph_iff` asks for.
 -/
 
 namespace HasseTreedepth
@@ -23,30 +25,54 @@ namespace Param
 
 open Finset
 
+/-! ### Leaves of bounded size -/
+
 /-- The largest number of inputs of a gate of `C`. -/
 def maxIn (C : Circuit) : ℕ := (C.gates.map fun g => g.ins.length).foldr max 0
 
 theorem ins_length_le_maxIn (C : Circuit) {i : ℕ} (h : i < C.gates.length) :
-    (C.gates.getD i Gate.dflt).ins.length ≤ maxIn C := by
-  simp only [maxIn]
-  exact List.foldr_max_ge (f := fun g : Gate => g.ins.length) (List.mem_of_getD C.gates Gate.dflt h)
+    (C.gates.getD i Gate.dflt).ins.length ≤ maxIn C :=
+  List.foldr_max_ge (f := fun g : Gate => g.ins.length) (List.mem_of_getD C.gates Gate.dflt h)
 
 /-- A leaf whose large gate, if it is one, has width at most `w` and at most `B` rows. -/
-def BigOK (B w : ℕ) : Leaf → Prop := fun z => z.isBig = true → z.g.width ≤ w ∧ z.g.lits.length ≤ B
+def BigOK (B w : ℕ) : Leaf → Prop :=
+  fun z => z.isBig = true → z.g.width ≤ w ∧ z.g.lits.length ≤ B
 
 theorem BigOK.mono {B B' w w' : ℕ} (hB : B ≤ B') (hw : w ≤ w') {z : Leaf} (h : BigOK B w z) :
     BigOK B' w' z := fun hb => ⟨(h hb).1.trans hw, (h hb).2.trans hB⟩
 
-theorem litP_bigOK {B w : ℕ} (l : Lit) : (Prof.litP l).Leaves (BigOK B w) := by
-  have h : ∀ t ∈ ([[Leaf.lit l]] : List (List Leaf)), ∀ z ∈ t, BigOK B w z := by
-    intro t ht z hz
-    simp only [List.mem_singleton] at ht hz
-    rw [ht] at hz
-    simp only [List.mem_singleton] at hz
-    rw [hz]
-    intro hb
-    simp [Leaf.isBig_lit] at hb
-  exact ⟨h, h⟩
+/-- The leaves of the profile of a literal. -/
+theorem leaves_litP {P : Leaf → Prop} (l : Lit) (h : P (Leaf.lit l)) : (Prof.litP l).Leaves P :=
+  ⟨fun t ht z hz => by
+    have h1 : t = [Leaf.lit l] := List.mem_singleton.1 ht
+    subst h1
+    have h2 : z = Leaf.lit l := List.mem_singleton.1 hz
+    subst h2
+    exact h,
+   fun t ht z hz => by
+    have h1 : t = [Leaf.lit l] := List.mem_singleton.1 ht
+    subst h1
+    have h2 : z = Leaf.lit l := List.mem_singleton.1 hz
+    subst h2
+    exact h⟩
+
+/-- The leaves of the profile of a large gate. -/
+theorem leaves_bigP {P : Leaf → Prop} (b : Big) (h : P (Leaf.gate b)) : (Prof.bigP b).Leaves P :=
+  ⟨fun t ht z hz => by
+    have h1 : t = [Leaf.gate b] := List.mem_singleton.1 ht
+    subst h1
+    have h2 : z = Leaf.gate b := List.mem_singleton.1 hz
+    subst h2
+    exact h,
+   fun t ht z hz => by
+    have h1 : t = [Leaf.gate b] := List.mem_singleton.1 ht
+    subst h1
+    have h2 : z = Leaf.gate b := List.mem_singleton.1 hz
+    subst h2
+    exact h⟩
+
+theorem litP_bigOK {B w : ℕ} (l : Lit) : (Prof.litP l).Leaves (BigOK B w) :=
+  leaves_litP l fun hb => absurd hb (by simp [Leaf.isBig_lit])
 
 theorem BigOK_neg {B w : ℕ} {z : Leaf} (h : BigOK B w z) : BigOK B w z.neg := by
   intro hb
@@ -69,28 +95,50 @@ theorem negP_bigOK {B w : ℕ} {p : Prof} (hp : p.Leaves (BigOK B w)) :
     (Prof.negP p).Leaves (BigOK B w) := Prof.leaves_negP (fun _ hz => BigOK_neg hz) hp
 
 theorem bigP_bigOK {B w : ℕ} {b : Big} (hw : b.width ≤ w) (hb : b.lits.length ≤ B) :
-    (Prof.bigP b).Leaves (BigOK B w) := by
-  have h : ∀ t ∈ ([[Leaf.gate b]] : List (List Leaf)), ∀ z ∈ t, BigOK B w z := by
-    intro t ht z hz
-    simp only [List.mem_singleton] at ht hz
-    rw [ht] at hz
-    simp only [List.mem_singleton] at hz
-    rw [hz]
-    exact fun _ => ⟨hw, hb⟩
-  exact ⟨h, h⟩
+    (Prof.bigP b).Leaves (BigOK B w) :=
+  leaves_bigP b fun _ => ⟨hw, hb⟩
+
+theorem Prof.Leaves.mono {B B' w w' : ℕ} (hB : B ≤ B') (hw : w ≤ w') {p : Prof}
+    (h : p.Leaves (BigOK B w)) : p.Leaves (BigOK B' w') :=
+  ⟨fun t ht z hz => (h.1 t ht z hz).mono hB hw, fun t ht z hz => (h.2 t ht z hz).mono hB hw⟩
+
+/-- The largest of a list is at most `w` iff all its elements are. -/
+theorem List.foldr_max_le_iff {α : Type} (f : α → ℕ) (l : List α) (w : ℕ) :
+    l.foldr (fun a b => max (f a) b) 0 ≤ w ↔ ∀ a ∈ l, f a ≤ w := by
+  induction l with
+  | nil => simp
+  | cons a l ih =>
+    rw [List.foldr_cons, max_le_iff]
+    constructor
+    · rintro ⟨h1, h2⟩ b hb
+      rcases List.mem_cons.1 hb with rfl | hb
+      · exact h1
+      · exact ih.1 h2 b hb
+    · intro h
+      exact ⟨h a List.mem_cons_self, ih.2 fun b hb => h b (List.mem_cons_of_mem _ hb)⟩
+
+/-- The rows of a large gate of width at most `w` have at most `w` literals. -/
+theorem Big.length_le_of_width_le {b : Big} {w : ℕ} (h : b.width ≤ w) {ρ : List Lit}
+    (hρ : ρ ∈ b.lits) : ρ.length ≤ w := by
+  rw [Big.width, List.foldr_map] at h
+  exact (List.foldr_max_le_iff _ _ _).1 h ρ hρ
 
 theorem flatMap_cnf_length {ps : List Prof} {B : ℕ} (h : ∀ q ∈ ps, q.cnf.length ≤ B) :
     (ps.flatMap fun q => q.cnf.map fun cl => cl.map Leaf.l).length ≤ ps.length * B := by
   rw [List.length_flatMap]
   calc (ps.map fun q => (q.cnf.map fun cl => cl.map Leaf.l).length).sum
-      ≤ (ps.map fun q => B).sum := List.sum_le_sum (fun q hq => by rw [List.length_map]; exact h q hq)
+      ≤ (ps.map fun q => B).sum := List.sum_le_sum fun q hq => by
+        rw [List.length_map]
+        exact h q hq
     _ = ps.length * B := by simp
 
 theorem flatMap_dnf_length {ps : List Prof} {B : ℕ} (h : ∀ q ∈ ps, q.dnf.length ≤ B) :
     (ps.flatMap fun q => q.dnf.map fun t => t.map Leaf.l).length ≤ ps.length * B := by
   rw [List.length_flatMap]
   calc (ps.map fun q => (q.dnf.map fun t => t.map Leaf.l).length).sum
-      ≤ (ps.map fun q => B).sum := List.sum_le_sum (fun q hq => by rw [List.length_map]; exact h q hq)
+      ≤ (ps.map fun q => B).sum := List.sum_le_sum fun q hq => by
+        rw [List.length_map]
+        exact h q hq
     _ = ps.length * B := by simp
 
 theorem bigAnd_width {ps : List Prof} {w : ℕ} (h : ∀ q ∈ ps, ∀ cl ∈ q.cnf, cl.length ≤ w) :
@@ -111,10 +159,19 @@ theorem bigOr_width {ps : List Prof} {w : ℕ} (h : ∀ q ∈ ps, ∀ t ∈ q.dn
   rw [List.length_map]
   exact h q hq t ht
 
-/-! ### Budget zero -/
+/-! ### Flags -/
 
+/-- A flag-true profile of a pair-valued function, paired with its flag. -/
+theorem pair_of_flag {α : Type} {f : α → Prof × Bool} {a : α} (h : (f a).2 = true) :
+    f a = ((f a).1, true) := by rw [Prod.mk.injEq]; exact ⟨rfl, h⟩
+
+theorem all_map_flag {α : Type} {l : List α} {f : α → Bool} (h : (l.map f).all id = true) {a : α}
+    (ha : a ∈ l) : f a = true := (List.all_eq_true.1 h) _ (List.mem_map_of_mem ha)
+
+/-- The budget-zero profile of a gate is false. -/
 theorem prof_zero_of_gate (C : Circuit) {v : ℕ} (h : ¬ v < C.n) :
-    prof 0 C v = (Prof.dflt, false) := by simp [prof, h]
+    prof 0 C v = (Prof.dflt, false) := by
+  simp [prof, h]
 
 /-- From a budget-zero profile with flag true. -/
 theorem prof_zero_of_flag {C : Circuit} {v : ℕ} {q : Prof} (h : prof 0 C v = (q, true)) :
@@ -126,18 +183,10 @@ theorem prof_zero_of_flag {C : Circuit} {v : ℕ} {q : Prof} (h : prof 0 C v = (
   · rw [prof_zero_of_gate C hv] at h
     exact absurd h (by simp)
 
-theorem all_map_flag {α : Type} {l : List α} {f : α → Bool} (h : (l.map f).all id = true) {a : α}
-    (ha : a ∈ l) : f a = true := (List.all_eq_true.1 h) _ (List.mem_map_of_mem ha)
-
-/-- A flag-true profile of a pair-valued function, paired with its flag. -/
-theorem pair_of_flag {α : Type} {f : α → Prof × Bool} {a : α} (h : (f a).2 = true) :
-    f a = ((f a).1, true) := by rw [Prod.mk.injEq]; exact ⟨rfl, h⟩
-
 /-- Destructure a flag-true profile of a gate at budget `d + 1`. -/
 theorem prof_gate_of_flag (d : ℕ) (C : Circuit) {v : ℕ} {q : Prof} (hv : ¬ v < C.n)
     (h : prof (d + 1) C v = (q, true)) :
-    ∃ i g, v = C.n + i ∧ i < C.gates.length ∧ C.gates.getD i Gate.dflt = g ∧
-      gateOK C.n i g = true ∧
+    ∃ i g, i < C.gates.length ∧ C.gates.getD i Gate.dflt = g ∧ gateOK C.n i g = true ∧
       profGate g (g.ins.map fun j => (prof d C j).1) = (q, true) ∧
       (g.ins.map fun j => (prof d C j).2).all id = true := by
   rw [prof_succ_gate d C hv] at h
@@ -153,150 +202,179 @@ theorem prof_gate_of_flag (d : ℕ) (C : Circuit) {v : ℕ} {q : Prof} (hv : ¬ 
       have hd : g = Gate.dflt := by rw [← hg]; exact List.getD_eq_default Gate.dflt (by omega)
       rw [hd] at hgok
       exact absurd hgok.2.1 (by simp [Gate.dflt])
-    have hprof : profGate g (g.ins.map fun j => (prof d C j).1) = (q, true) := by
-      rw [Prod.mk.injEq] at h ⊢
-      obtain ⟨h1, h2⟩ := h
-      simp only [Bool.and_eq_true] at h2
-      exact ⟨h1, h2.2⟩
-    exact ⟨i, g, rfl, hilen, hg, hok, hprof, by
-      rw [Prod.mk.injEq] at h
-      simp only [Bool.and_eq_true] at h
-      exact h.2.1⟩
+    obtain ⟨h1, h2⟩ := Prod.mk.inj h
+    simp only [Bool.and_eq_true] at h2
+    exact ⟨i, g, hilen, hg, hok, Prod.ext h1 h2.2, h2.1⟩
   · exact absurd h (by simp)
 
 /-! ### Budget one -/
 
-/-- A profile with flag true at budget one has large-gate leaves of width at most two, with at
-most `maxIn C` rows: a gate whose inputs are all circuit inputs gives a product or a sum of
-single literals, one per input. -/
+/-- A gate of literal profiles with flag true has a profile whose large-gate leaves have width at
+most two and at most `B` rows, when it reads at most `B` nodes: a large gate is a product or a sum
+of single literals, one per input. -/
+theorem profGate_litP {B : ℕ} (k : GateKind) (js : List ℕ) (hB : js.length ≤ B)
+    (h : (profGate ⟨k, []⟩ (js.map fun j => Prof.litP ⟨j, true⟩)).2 = true) :
+    ((profGate ⟨k, []⟩ (js.map fun j => Prof.litP ⟨j, true⟩)).1).Leaves (BigOK B 2) := by
+  have hl : ∀ q ∈ js.map (fun j => Prof.litP ⟨j, true⟩),
+      q.Leaves (BigOK B 2) ∧ q.cnf.length ≤ 1 ∧ (∀ cl ∈ q.cnf, cl.length ≤ 1) ∧
+        q.dnf.length ≤ 1 ∧ (∀ t ∈ q.dnf, t.length ≤ 1) := by
+    intro q hq
+    obtain ⟨j, -, rfl⟩ := List.mem_map.1 hq
+    refine ⟨litP_bigOK _, by simp [Prof.litP], fun cl hcl => ?_, by simp [Prof.litP],
+      fun t ht => ?_⟩
+    · simp only [Prof.litP, List.mem_singleton] at hcl
+      rw [hcl]
+      simp
+    · simp only [Prof.litP, List.mem_singleton] at ht
+      rw [ht]
+      simp
+  cases k
+  · rcases profGate_inv_and _ h with ⟨q, hq1, hq2⟩ | ⟨q, r, hq1, hq2⟩ |
+      ⟨q, r, s, rest, hq1, hpure, hq2⟩
+    · rw [hq2]
+      exact (hl q (hq1 ▸ List.mem_singleton.2 rfl)).1
+    · rw [hq2]
+      exact andP_bigOK (hl q (by rw [hq1]; simp)).1 (hl r (by rw [hq1]; simp)).1
+    · rw [hq2]
+      exact bigP_bigOK (bigAnd_width fun q hq cl hcl => ((hl q hq).2.2.1 cl hcl).trans (by omega))
+        ((flatMap_cnf_length fun q hq => (hl q hq).2.1).trans (by rw [List.length_map]; omega))
+  · rcases profGate_inv_or _ h with ⟨q, hq1, hq2⟩ | ⟨q, r, hq1, hq2⟩ |
+      ⟨q, r, s, rest, hq1, hpure, hq2⟩
+    · rw [hq2]
+      exact (hl q (hq1 ▸ List.mem_singleton.2 rfl)).1
+    · rw [hq2]
+      exact orP_bigOK (hl q (by rw [hq1]; simp)).1 (hl r (by rw [hq1]; simp)).1
+    · rw [hq2]
+      exact bigP_bigOK (bigOr_width fun q hq t ht => ((hl q hq).2.2.2.2 t ht).trans (by omega))
+        ((flatMap_dnf_length fun q hq => (hl q hq).2.2.2.1).trans (by rw [List.length_map]; omega))
+  · obtain ⟨q, hq1, hq2⟩ := profGate_inv_not _ h
+    rw [hq2]
+    exact negP_bigOK (hl q (by rw [hq1]; simp)).1
+
+/-- **A profile with flag true at budget one is narrow**, with at most `maxIn C` rows: the gate
+reads circuit inputs only. -/
 theorem prof_one_big {C : Circuit} {j : ℕ} {q : Prof} (h : prof 1 C j = (q, true)) :
     q.Leaves (BigOK (maxIn C) 2) := by
   by_cases hj : j < C.n
   · rw [prof_succ_input 0 C hj] at h
     cases congrArg Prod.fst h
     exact litP_bigOK _
-  · obtain ⟨i, g, -, hi, -, hok, hprof, hflag⟩ := prof_gate_of_flag (d := 0) C hj h
-    have hgok := (gateOK_iff C.n i g).1 hok
-    -- every input is a circuit input, profiled by its literal
-    have hin : ∀ j' ∈ g.ins, prof 0 C j' = (Prof.litP ⟨j', true⟩, true) := by
-      intro j' hj'
-      obtain ⟨hjv, hq⟩ := prof_zero_of_flag (pair_of_flag (all_map_flag hflag hj'))
-      rw [hq]
-      exact prof_zero_input C hjv
+  · obtain ⟨i, g, hi, hg, -, hprof, hflag⟩ := prof_gate_of_flag 0 C hj h
     have hps : g.ins.map (fun j' => (prof 0 C j').1) = g.ins.map fun j' => Prof.litP ⟨j', true⟩ :=
-      List.map_congr_left fun j' hj' => congrArg Prod.fst (hin j' hj')
-    rw [hps] at hprof
-    -- the profiles of the inputs
-    have hlit : ∀ x ∈ g.ins.map (fun j' : ℕ => Prof.litP ⟨j', true⟩),
-        x.Leaves (BigOK (maxIn C) 2) ∧ x.cnf.length ≤ 1 ∧ ∀ cl ∈ x.cnf, cl.length ≤ 2 ∧
-          x.dnf.length ≤ 1 ∧ ∀ t ∈ x.dnf, t.length ≤ 2 := by
-      intro x hx
-      obtain ⟨j', -, rfl⟩ := List.mem_map.1 hx
-      refine ⟨litP_bigOK _, ?_, ?_, ?_, ?_⟩ <;> simp [Prof.litP]
-    have hlen : (g.ins.map (fun j' : ℕ => Prof.litP ⟨j', true⟩)).length ≤ maxIn C := by
-      rw [List.length_map]
+      List.map_congr_left fun j' hj' =>
+        (prof_zero_of_flag (pair_of_flag (all_map_flag hflag hj'))).2
+    rw [profGate_kind g.kind g.ins, hps] at hprof
+    have h2 : (profGate ⟨g.kind, []⟩ (g.ins.map fun j' => Prof.litP ⟨j', true⟩)).2 = true :=
+      by simpa using congrArg Prod.snd hprof
+    have h1 : (profGate ⟨g.kind, []⟩ (g.ins.map fun j' => Prof.litP ⟨j', true⟩)).1 = q :=
+      by simpa using congrArg Prod.fst hprof
+    rw [← h1]
+    have hlen : g.ins.length ≤ maxIn C := by
+      rw [← hg]
       exact ins_length_le_maxIn C hi
-    -- the gate
-    have key : ∀ k : GateKind, (profGate ⟨k, []⟩ (g.ins.map (fun j' : ℕ => Prof.litP ⟨j', true⟩))).2 = true →
-        (profGate ⟨k, []⟩ (g.ins.map (fun j' : ℕ => Prof.litP ⟨j', true⟩))).1 =
-          (profGate g (g.ins.map fun j' => (prof 0 C j').1)).1 := by
-      intro k _
-      rw [← hps]
-      rw [profGate_kind]
-    clear hps
-    rw [profGate_kind g.kind g.ins] at hprof
-    have hprof2 := hprof
-    obtain ⟨hprof1, hprof2'⟩ := Prod.mk.inj hprof
-    -- by the kind of the gate
-    rcases g.kind with ⟨_, hk | hk | hk⟩ <;> rw [hk] at hprof1 hprof2' ⊢ <;>
-      [skip; skip; skip]
-    all_goals
-      first
-      | exact absurd hprof2' (by rw [profGate_nil]; simp)
-      | skip
-    cases hk : g.kind
-    · exact absurd hprof2' (by rw [profGate_nil] at hk; simp)
-    · rename_i k
-      cases k
-      · -- and
-        rcases profGate_inv_and _ hprof2' with ⟨p, hp, h1⟩ | ⟨p, r, hp, h1⟩ | ⟨p, r, s, rest, hp, hpure, h1⟩
-        · rw [h1]; have := (hlt _ (hp ▸ List.mem_singleton.2 rfl)).1; rw [← hprof1]; exact this
-        · rw [h1]; rw [← hprof1]
-          exact andP_bigOK (hlt _ (by rw [hp]; simp)).1 (hlt _ (by rw [hp]; simp)).1
-        · rw [h1]; rw [← hprof1]
-          exact bigP_bigOK (bigAnd_width fun q hq => (hlt q hq).2.1)
-            ((flatMap_cnf_length fun q hq => (hlt q hq).1).trans (by rw [hlen]; omega))
-      · -- or
-        rcases profGate_inv_or _ hprof2' with ⟨p, hp, h1⟩ | ⟨p, r, hp, h1⟩ | ⟨p, r, s, rest, hp, hpure, h1⟩
-        · rw [h1]; have := (hlt _ (hp ▸ List.mem_singleton.2 rfl)).1; rw [← hprof1]; exact this
-        · rw [h1]; rw [← hprof1]
-          exact orP_bigOK (hlt _ (by rw [hp]; simp)).1 (hlt _ (by rw [hp]; simp)).1
-        · rw [h1]; rw [← hprof1]
-          exact bigP_bigOK (bigOr_width fun q hq => (hlt q hq).2.2.2)
-            ((flatMap_dnf_length fun q hq => (hlt q hq).2.1).trans (by rw [hlen]; omega))
-      · -- not
-        obtain ⟨p, hp, h1⟩ := profGate_inv_not _ hprof2'
-        rw [h1]; rw [← hprof1]
-        exact negP_bigOK (hlt _ (by rw [hp]; simp)).1
+    exact profGate_litP g.kind g.ins hlen h2
 
 /-! ### Budget two -/
 
-/-- A profile with flag true at budget two has large-gate leaves of width at most two, with at
-most `4 * maxIn C` rows. -/
+/-- A gate whose inputs have narrow profiles with the clause bound two and at most four clauses and
+terms has a narrow profile with four times as many rows. -/
+theorem profGate_two {B : ℕ} (k : GateKind) (ps : List Prof) (hB : ps.length ≤ B)
+    (h : (profGate ⟨k, []⟩ ps).2 = true)
+    (hl : ∀ q ∈ ps, q.Leaves (BigOK B 2) ∧ q.cnf.length ≤ 4 ∧ (∀ cl ∈ q.cnf, cl.length ≤ 2) ∧
+      q.dnf.length ≤ 4 ∧ (∀ t ∈ q.dnf, t.length ≤ 2)) :
+    ((profGate ⟨k, []⟩ ps).1).Leaves (BigOK (4 * B) 2) := by
+  cases k
+  · rcases profGate_inv_and ps h with ⟨q, hq1, hq2⟩ | ⟨q, r, hq1, hq2⟩ |
+      ⟨q, r, s, rest, hq1, hpure, hq2⟩
+    · rw [hq2]
+      exact ((hl q (hq1 ▸ List.mem_singleton.2 rfl)).1).mono (by omega) le_rfl
+    · rw [hq2]
+      exact andP_bigOK ((hl q (by rw [hq1]; simp)).1.mono (by omega) le_rfl)
+        ((hl r (by rw [hq1]; simp)).1.mono (by omega) le_rfl)
+    · rw [hq2]
+      exact bigP_bigOK (bigAnd_width fun q hq => (hl q hq).2.2.1)
+        ((flatMap_cnf_length fun q hq => (hl q hq).2.1).trans (by omega))
+  · rcases profGate_inv_or ps h with ⟨q, hq1, hq2⟩ | ⟨q, r, hq1, hq2⟩ |
+      ⟨q, r, s, rest, hq1, hpure, hq2⟩
+    · rw [hq2]
+      exact ((hl q (hq1 ▸ List.mem_singleton.2 rfl)).1).mono (by omega) le_rfl
+    · rw [hq2]
+      exact orP_bigOK ((hl q (by rw [hq1]; simp)).1.mono (by omega) le_rfl)
+        ((hl r (by rw [hq1]; simp)).1.mono (by omega) le_rfl)
+    · rw [hq2]
+      exact bigP_bigOK (bigOr_width fun q hq => (hl q hq).2.2.2.2)
+        ((flatMap_dnf_length fun q hq => (hl q hq).2.2.2.1).trans (by omega))
+  · obtain ⟨q, hq1, hq2⟩ := profGate_inv_not ps h
+    rw [hq2]
+    exact negP_bigOK ((hl q (by rw [hq1]; simp)).1.mono (by omega) le_rfl)
+
+/-- **A profile with flag true at budget two is narrow**, with at most `4 * maxIn C` rows. -/
 theorem prof_two_big {C : Circuit} {v : ℕ} {p : Prof} (h : prof 2 C v = (p, true)) :
     p.Leaves (BigOK (4 * maxIn C) 2) := by
   by_cases hv : v < C.n
   · rw [prof_succ_input 1 C hv] at h
     cases congrArg Prod.fst h
     exact litP_bigOK _
-  · obtain ⟨i, g, -, hi, -, hok, hprof, hflag⟩ := prof_gate_of_flag (d := 1) C hv h
-    -- the facts about the inputs
+  · obtain ⟨i, g, hi, hg, -, hprof, hflag⟩ := prof_gate_of_flag 1 C hv h
     have hin : ∀ j ∈ g.ins, ((prof 1 C j).1).Leaves (BigOK (maxIn C) 2) ∧
-        ((prof 1 C j).1).NodeOK 1 C.n := by
+        ((prof 1 C j).1).cnf.length ≤ 4 ∧ (∀ cl ∈ ((prof 1 C j).1).cnf, cl.length ≤ 2) ∧
+        ((prof 1 C j).1).dnf.length ≤ 4 ∧ ∀ t ∈ ((prof 1 C j).1).dnf, t.length ≤ 2 := by
       intro j hj
       have hp := pair_of_flag (all_map_flag hflag hj)
-      obtain ⟨-, -, -, -, -, -, hnode⟩ := prof_ok 1 C j _ (List.replicate C.n false) (by simp) hp
-      exact ⟨prof_one_big hp, hnode⟩
-    have hps : ∀ x ∈ g.ins.map (fun j => (prof 1 C j).1), x.Leaves (BigOK (maxIn C) 2) ∧
-        x.cnf.length ≤ 4 ∧ ∀ cl ∈ x.cnf, cl.length ≤ 2 ∧ x.dnf.length ≤ 4 ∧
-        ∀ t ∈ x.dnf, t.length ≤ 2 := by
-      intro x hx
-      obtain ⟨j, hj, rfl⟩ := List.mem_map.1 hx
-      obtain ⟨h1, h2, -, -⟩ := (hin j hj).2
-      exact ⟨(hin j hj).1, h2.1, fun cl hcl => h2.2.1 (Or.inl hcl), h2.2.1,
-        fun t ht => h2.2.1 (Or.inr ht)⟩
-    have hlen : (g.ins.map (fun j => (prof 1 C j).1)).length ≤ maxIn C := by
-      rw [List.length_map]
-      exact ins_length_le_maxIn C hi
+      obtain ⟨-, -, -, -, -, -, hnode⟩ :=
+        prof_ok 1 C j _ (List.replicate C.n false) List.length_replicate hp
+      obtain ⟨-, hgood, -, -⟩ := hnode
+      have hc4 : ((prof 1 C j).1).cnf.length ≤ 4 := by
+        have h4 := hgood.1
+        norm_num at h4
+        exact h4
+      have hd4 : ((prof 1 C j).1).dnf.length ≤ 4 := by
+        have h4 := hgood.2.1
+        norm_num at h4
+        exact h4
+      exact ⟨prof_one_big hp, hc4, fun cl hcl => hgood.2.2.1 cl (List.mem_append.2 (Or.inl hcl)),
+        hd4, fun t ht => hgood.2.2.1 t (List.mem_append.2 (Or.inr ht))⟩
+    have hl : ∀ q ∈ g.ins.map (fun j => (prof 1 C j).1),
+        q.Leaves (BigOK (maxIn C) 2) ∧ q.cnf.length ≤ 4 ∧ (∀ cl ∈ q.cnf, cl.length ≤ 2) ∧
+          q.dnf.length ≤ 4 ∧ (∀ t ∈ q.dnf, t.length ≤ 2) := by
+      intro q hq
+      obtain ⟨j, hj, rfl⟩ := List.mem_map.1 hq
+      exact hin j hj
     rw [profGate_kind g.kind g.ins] at hprof
-    obtain ⟨hprof1, hprof2'⟩ := Prod.mk.inj hprof
-    cases hk : g.kind
-    · exact absurd hprof2' (by rw [profGate_nil] at hk; simp)
-    · rename_i k
-      cases k
-      · rcases profGate_inv_and _ hprof2' with ⟨p, hp, h1⟩ | ⟨p, r, hp, h1⟩ |
-          ⟨p, r, s, rest, hp, hpure, h1⟩
-        · rw [h1]; have := (hps _ (hp ▸ List.mem_singleton.2 rfl)).1; rw [← hprof1]
-          exact this.mono (by omega) le_rfl
-        · rw [h1]; rw [← hprof1]
-          exact andP_bigOK ((hps _ (by rw [hp]; simp)).1.mono (by omega) le_rfl)
-            ((hps _ (by rw [hp]; simp)).1.mono (by omega) le_rfl)
-        · rw [h1]; rw [← hprof1]
-          exact bigP_bigOK (bigAnd_width fun q hq => (hps q hq).2.1)
-            ((flatMap_cnf_length fun q hq => (hps q hq).1).trans (by rw [hlen]; omega))
-      · rcases profGate_inv_or _ hprof2' with ⟨p, hp, h1⟩ | ⟨p, r, hp, h1⟩ |
-          ⟨p, r, s, rest, hp, hpure, h1⟩
-        · rw [h1]; have := (hps _ (hp ▸ List.mem_singleton.2 rfl)).1; rw [← hprof1]
-          exact this.mono (by omega) le_rfl
-        · rw [h1]; rw [← hprof1]
-          exact orP_bigOK ((hps _ (by rw [hp]; simp)).1.mono (by omega) le_rfl)
-            ((hps _ (by rw [hp]; simp)).1.mono (by omega) le_rfl)
-        · rw [h1]; rw [← hprof1]
-          exact bigP_bigOK (bigOr_width fun q hq => (hps q hq).2.2.2.2)
-            ((flatMap_dnf_length fun q hq => (hps q hq).2.2.1).trans (by rw [hlen]; omega))
-      · obtain ⟨p, hp, h1⟩ := profGate_inv_not _ hprof2'
-        rw [h1]; rw [← hprof1]
-        exact negP_bigOK ((hps _ (by rw [hp]; simp)).1.mono (by omega) le_rfl)
+    have h2 : (profGate ⟨g.kind, []⟩ (g.ins.map fun j => (prof 1 C j).1)).2 = true :=
+      by simpa using congrArg Prod.snd hprof
+    have h1 : (profGate ⟨g.kind, []⟩ (g.ins.map fun j => (prof 1 C j).1)).1 = p :=
+      by simpa using congrArg Prod.fst hprof
+    rw [← h1]
+    have hlen : (g.ins.map fun j => (prof 1 C j).1).length ≤ maxIn C := by
+      rw [List.length_map, ← hg]
+      exact ins_length_le_maxIn C hi
+    exact profGate_two g.kind _ hlen h2 hl
+
+/-! ### The output -/
+
+/-- **The profile of the output at depth two.** For a well-formed weft-one circuit of depth at
+most two, the output has a flag-true profile at budget two with at most `2 ^ 4` clauses of at most
+four leaves, whose large gates have rows of at most two literals and at most `4 * maxIn C` rows,
+with all variables below `n`; it has the value of the output under every assignment. -/
+theorem prof_two_output (C : Circuit) (hne : 0 < C.gates.length)
+    (hall : ∀ i (_hi : i < C.gates.length), gateOK C.n i (C.gates.getD i Gate.dflt) = true)
+    (hw : C.weft ≤ 1) (hd : C.depth ≤ 2) :
+    ∃ p : Prof, prof 2 C (C.n + C.gates.length - 1) = (p, true) ∧ p.cnf.length ≤ 2 ^ 4 ∧
+      (∀ cl ∈ p.cnf, cl.length ≤ 4) ∧ Leaves (BigOK (4 * maxIn C) 2) p.cnf ∧
+      (∀ cl ∈ p.cnf, ∀ z ∈ cl, (z.isBig = false → z.l.v < C.n) ∧
+        ∀ ρ ∈ z.g.lits, ∀ l ∈ ρ, l.v < C.n) ∧
+      ∀ x : Fin C.n → Bool,
+        cnfEval (fun j => (C.values (List.ofFn x)).getD j false) p.cnf = C.output x := by
+  obtain ⟨p, hp, hnode, hval⟩ := prof_output 2 C hne hall hw hd
+  obtain ⟨-, hgood, -, hbelow⟩ := hnode
+  refine ⟨p, hp, hgood.1, fun cl hcl => hgood.2.2.1 cl (List.mem_append.2 (Or.inl hcl)),
+    (prof_two_big hp).1,
+    fun cl hcl z hz => ⟨fun hb => ?_, fun ρ hρ l hl => ((hbelow.1 cl hcl z hz).2 ρ hρ) l hl⟩,
+    fun x => hval x⟩
+  by_cases hb' : z.isBig = true
+  · exact absurd hb' (by rw [hb] at hb'; exact Bool.noConfusion hb')
+  · exact ((hbelow.1 cl hcl z hz).1).resolve_left hb'
 
 end Param
 
