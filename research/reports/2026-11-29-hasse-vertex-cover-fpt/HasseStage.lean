@@ -191,7 +191,8 @@ structure StageData (K : Type) : Type 1 where
   scratch : List K
 
 /-- A stage of the consumer computes a natural value `val I j` of the core order of
-round `j` as a word on `Out`. Its words have `width I.n` bits, and `widthFlow` lays
+round `j` as a word on `Out`. Its flows and bounds are those of `StageData`; the
+remaining fields are its run statements. Its words have `width I.n` bits, and `widthFlow` lays
 that number down in unary on `Wd` from the number of labels. In a round, `flow` starts
 from a store whose loop stacks hold their round contents, with the bit length on `Wd`,
 with the census of the order on the census stack, and with `Out` and the scratch stacks
@@ -330,8 +331,9 @@ theorem termFlow_runs (i : Interp K r Wd Out) (u : Arith.Wiring K) (X W2 N N' On
   · rw [Function.update_idem, term]
   · exact Nat.add_le_add_left cost _
 
-/-- The term stage of an interpolation stage: its flow is the interpolation stage's flow
-followed by the factorial factor, and its cost bound adds the factorial factor's. -/
+/-- There is a term stage of an interpolation stage: its flow is the interpolation
+stage's flow followed by the factorial factor, and its cost bound adds the factorial
+factor's. The other fields are the interpolation stage's. -/
 theorem termOf (i : Interp K r Wd Out) (u : Arith.Wiring K) (X W2 N N' One Cn T T' : K)
     (hnd : (r .census :: X :: Wd :: W2 :: N :: N' :: One :: Cn :: Out :: T :: T' :: u.list).Nodup)
     (hsub : ∀ A ∈ X :: W2 :: N :: N' :: One :: Cn :: T :: T' :: u.list, A ∈ i.scratch) :
@@ -347,10 +349,6 @@ theorem termOf (i : Interp K r Wd Out) (u : Arith.Wiring K) (X W2 N N' One Cn T 
 
 /-- A power of a number from one is from one. -/
 theorem pow_ge_one (X e : ℕ) (hX : 1 ≤ X) : 1 ≤ X ^ e := Nat.one_le_pow e X (by omega)
-
-/-- A number below `c` is below `c` times a power from one. -/
-theorem le_mul_pow {a c e X : ℕ} (hX : 1 ≤ X) (h : a ≤ c) : a ≤ c * X ^ e :=
-  h.trans (Nat.le_mul_of_pos_right c (lt_of_lt_of_le Nat.zero_lt_one (pow_ge_one X e hX)))
 
 /-- Multiplying by a larger power. -/
 theorem mul_pow_le {c e f X : ℕ} (hX : 0 < X) (h : e ≤ f) : c * X ^ e ≤ c * X ^ f :=

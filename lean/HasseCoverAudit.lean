@@ -1024,7 +1024,6 @@ open Lean
 #print axioms HasseCounting.Stack.Cons.termFlow_runs
 #print axioms HasseCounting.Stack.Cons.termOf
 #print axioms HasseCounting.Stack.Cons.pow_ge_one
-#print axioms HasseCounting.Stack.Cons.le_mul_pow
 #print axioms HasseCounting.Stack.Cons.mul_pow_le
 #print axioms HasseCounting.Stack.Cons.factor_bound
 #print axioms HasseCounting.Stack.Cons.termCost_le

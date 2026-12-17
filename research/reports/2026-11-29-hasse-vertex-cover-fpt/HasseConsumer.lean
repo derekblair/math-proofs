@@ -86,8 +86,7 @@ theorem preOf_runs (t : Stage (Port K) r Wd Out val) (W' Acc : Port K)
     exact h
   exact (h1.seq (h2.le le_rfl)).congr rfl rfl le_rfl
 
-theorem readyOf_zero (t : Stage (Port K) r Wd Out val) {Acc : Port K}
-    (_h : Wd ≠ Acc) (I : Input) :
+theorem readyOf_zero (t : Stage (Port K) r Wd Out val) (Wd Acc : Port K) (I : Input) :
     readyOf t.toStageData Wd Acc I Acc = enc (t.width I.n) 0 := by
   simp [readyOf, Stage.toStageData]
 
@@ -295,11 +294,9 @@ theorem consumer_pre (hw : r .width = .size) (t : Term (Port K) r Wd Out) (W' Ac
   exact preOf_runs t W' Acc (by nodup_intro) I (by rw [hw]; exact start_size I)
     (hz Wd (by simp)) (hz W' (by simp)) (hz Acc (by simp)) (fun A hA => hz A (by simp [hA]))
 
-theorem consumer_zero (t : Term (Port K) r Wd Out) (W' Acc T : Port K)
-    (u : Arith.Wiring (Port K)) (hnd : (Wd :: W' :: Out :: Acc :: T :: u.list).Nodup) (I : Input) :
-    (readyOf t.toStageData Wd Acc I) Acc = enc (t.width I.n) 0 := by
-  have hWA : Wd ≠ Acc := fun e => (List.nodup_cons.mp hnd).1 (by simp [e])
-  exact readyOf_zero t hWA I
+theorem consumer_zero (t : Term (Port K) r Wd Out) (Wd Acc : Port K) (I : Input) :
+    (readyOf t.toStageData Wd Acc I) Acc = enc (t.width I.n) 0 :=
+  readyOf_zero t Wd Acc I
 
 theorem consumer_round (hr : Function.Injective r) (hw : r .width = .size)
     (ht : r .table = .source) (t : Term (Port K) r Wd Out) (W' T Acc : Port K)
@@ -378,8 +375,8 @@ theorem consumer_post (t : Term (Port K) r Wd Out) (W' Acc T : Port K)
   have hWA : Wd ≠ Acc := fun e => (List.nodup_cons.mp hnd).1 (by simp [e])
   exact postOf_runs Wd Acc I (t.width I.n) hWA hz v
 
-/-- The consumer of a term stage: a consumer whose rounds add the term of the core order
-to the accumulator word, with the costs of the stage's flows. -/
+/-- There is a consumer of a term stage: its rounds add the term of the core order to
+the accumulator word, and its costs are those of the stage's flows. -/
 theorem consumerOf (hr : Function.Injective r) (hw : r .width = .size) (ht : r .table = .source)
     (t : Term (Port K) r Wd Out) (W' Acc T : Port K) (u : Arith.Wiring (Port K))
     (hwork : ∀ A ∈ Wd :: Out :: W' :: Acc :: t.scratch, ∃ a, A = Port.work a)
@@ -400,7 +397,7 @@ theorem consumerOf (hr : Function.Injective r) (hw : r .width = .size) (ht : r .
      width_ok := fun I => by rw [Ctrl.total_nat]; exact t.count_lt I
      pre_runs := fun I => consumer_pre hw t W' Acc T u hwork hnd I
      ready_encoded := fun I => readyOf_encoded hr hw ht t hne I
-     ready_zero := fun I => consumer_zero t W' Acc T u hnd I
+     ready_zero := fun I => consumer_zero t Wd Acc I
      round_runs := fun I j hj hv x => consumer_round hr hw ht t W' T Acc u hwork hne hnd hAs hsub I j hj hv x
      post_runs := fun I => consumer_post t W' Acc T u hwork hnd I _ },
     rfl, rfl, rfl, rfl⟩
