@@ -174,6 +174,22 @@ def staged (r : Loop.Reg → K) (I : Input) (j : ℕ) (Wd : K) (w : ℕ) (b : St
 
 /-! ### Stages -/
 
+/-- The flows of a stage and their bounds, without the run statements. -/
+structure StageData (K : Type) : Type 1 where
+  /-- The bit length of the stage's words, from the number of labels. -/
+  width : ℕ → ℕ
+  /-- The bit length in unary on `Wd`, from the number of labels in unary. -/
+  widthFlow : Flow K
+  /-- The value of the round's core order as a word on `Out`. -/
+  flow : Flow K
+  /-- A bound on the transitions of the width flow. -/
+  widthCost : ℕ → ℕ
+  /-- A bound on the transitions of a round. -/
+  cost : Input → ℕ
+  /-- The stacks the flows use besides `Wd`, `Out` and those of `base`. They are empty
+  when a flow starts. -/
+  scratch : List K
+
 /-- A stage of the consumer computes a natural value `val I j` of the core order of
 round `j` as a word on `Out`. Its words have `width I.n` bits, and `widthFlow` lays
 that number down in unary on `Wd` from the number of labels. In a round, `flow` starts
@@ -208,6 +224,11 @@ structure Stage (K : Type) [DecidableEq K] (r : Loop.Reg → K) (Wd Out : K)
       ∀ (b : Store K), (∀ A ∈ scratch, b A = []) → b Out = [] →
       RunsLE flow (staged r I j Wd (width I.n) b)
         ((staged r I j Wd (width I.n) b)[Out ↦ enc (width I.n) (val I j)]) (cost I)
+
+/-- The flows and bounds of a stage. -/
+def Stage.toStageData (K : Type) [DecidableEq K] {r : Loop.Reg → K} {Wd Out : K}
+    {val : Input → ℕ → ℕ} (t : Stage K r Wd Out val) : StageData K :=
+  ⟨t.width, t.widthFlow, t.flow, t.widthCost, t.cost, t.scratch⟩
 
 /-- The stage of the term of a core order. -/
 abbrev Term (K : Type) [DecidableEq K] (r : Loop.Reg → K) (Wd Out : K) : Type 1 :=
@@ -248,24 +269,25 @@ theorem factorialsCost_bits_le {w : ℕ} (hw : 1 ≤ w) (l : List ℕ) :
 /-- The flow of the term stage of an interpolation stage: the interpolation value, then
 the factorial factor of the order's census. The unit and the factorial flow's stacks
 are among the interpolation stage's scratch stacks. -/
-def termFlow (i : Interp K r Wd Out) (u : Arith.Wiring K) (X W2 N N' One Cn T T' : K) : Flow K :=
-  .seq i.flow (factorialsFlow u (r .census) X Wd W2 N N' One Cn Out T T')
+def termFlow (r : Loop.Reg → K) (Wd Out : K) (d : StageData K) (u : Arith.Wiring K)
+    (X W2 N N' One Cn T T' : K) : Flow K :=
+  .seq d.flow (factorialsFlow u (r .census) X Wd W2 N N' One Cn Out T T')
 
 /-- The bound on a round of the term stage: the interpolation stage and the factorial
 factor, for a census of `n` labels on `types` types. -/
-def termCost (i : Interp K r Wd Out) (I : Input) : ℕ :=
-  i.cost I + (I.n + types (Exec.core I).length + 1) * (16 * i.width I.n + 23 + mulCost (i.width I.n))
+def termCost (d : StageData K) (I : Input) : ℕ :=
+  d.cost I + (I.n + types (Exec.core I).length + 1) * (16 * d.width I.n + 23 + mulCost (d.width I.n))
 
 theorem termFlow_runs (i : Interp K r Wd Out) (u : Arith.Wiring K) (X W2 N N' One Cn T T' : K)
     (hnd : (r .census :: X :: Wd :: W2 :: N :: N' :: One :: Cn :: Out :: T :: T' :: u.list).Nodup)
     (hsub : ∀ A ∈ X :: W2 :: N :: N' :: One :: Cn :: T :: T' :: u.list, A ∈ i.scratch)
     (I : Input) (j : ℕ) (hj : j < Loop.rounds I) (hv : Loop.valid I j = true) (b : Store K)
     (hb : ∀ A ∈ i.scratch, b A = []) (hOut : b Out = []) :
-    RunsLE (termFlow i u X W2 N N' One Cn T T')
+    RunsLE (termFlow r Wd Out i.toStageData u X W2 N N' One Cn T T')
       (staged r I j Wd (i.width I.n) b)
       ((staged r I j Wd (i.width I.n) b)
         [Out ↦ enc (i.width I.n) (fixedNat (pick (Exec.core I) (Loop.tuple I j)))])
-      (termCost i I) := by
+      (termCost i.toStageData I) := by
   have hnd' := hnd
   nodup_ne hnd'
   have hO : Out ∉ i.scratch := (List.nodup_cons.mp (List.nodup_cons.mp i.nodup).2).1
@@ -308,14 +330,18 @@ theorem termFlow_runs (i : Interp K r Wd Out) (u : Arith.Wiring K) (X W2 N N' On
   · rw [Function.update_idem, term]
   · exact Nat.add_le_add_left cost _
 
-/-- The term stage of an interpolation stage. -/
-def termOf (i : Interp K r Wd Out) (u : Arith.Wiring K) (X W2 N N' One Cn T T' : K)
+/-- The term stage of an interpolation stage: its flow is the interpolation stage's flow
+followed by the factorial factor, and its cost bound adds the factorial factor's. -/
+theorem termOf (i : Interp K r Wd Out) (u : Arith.Wiring K) (X W2 N N' One Cn T T' : K)
     (hnd : (r .census :: X :: Wd :: W2 :: N :: N' :: One :: Cn :: Out :: T :: T' :: u.list).Nodup)
     (hsub : ∀ A ∈ X :: W2 :: N :: N' :: One :: Cn :: T :: T' :: u.list, A ∈ i.scratch) :
-    Term K r Wd Out :=
-  ⟨i.width, i.widthFlow, termFlow i u X W2 N N' One Cn T T', i.widthCost, termCost i, i.scratch,
-    i.nodup, i.ne_r, i.width_pos, i.count_lt, i.width_runs,
-    termFlow_runs i u X W2 N N' One Cn T T' hnd hsub⟩
+    ∃ t : Term K r Wd Out, t.width = i.width ∧ t.widthFlow = i.widthFlow ∧
+      t.widthCost = i.widthCost ∧ t.scratch = i.scratch ∧
+      t.flow = termFlow r Wd Out i.toStageData u X W2 N N' One Cn T T' ∧
+      t.cost = termCost i.toStageData :=
+  ⟨⟨i.width, i.widthFlow, termFlow r Wd Out i.toStageData u X W2 N N' One Cn T T', i.widthCost,
+    termCost i.toStageData, i.scratch, i.nodup, i.ne_r, i.width_pos, i.count_lt, i.width_runs,
+    termFlow_runs i u X W2 N N' One Cn T T' hnd hsub⟩, rfl, rfl, rfl, rfl, rfl, rfl⟩
 
 /-! ### Bounds -/
 
@@ -376,7 +402,7 @@ theorem termCost_le (i : Interp K r Wd Out) (I : Input) {k : ℕ} (h : hasCoverA
     (tc : ℕ → ℕ) (te wf ww : ℕ)
     (hcost : i.cost I ≤ tc k * ((encodeInput I).length + 1)^te)
     (hwidth : i.width I.n ≤ wf * (I.n+1)^ww) :
-    termCost i I ≤
+    termCost i.toStageData I ≤
       (tc k + (4 * (2*(wf+1)*(wf+1) + 23*(wf+1) + 28)) * (2*k+1)^2) *
         ((encodeInput I).length + 1) ^ max te (2*ww+1) := by
   have hl : (Exec.core I).length = (chosen I).card := by

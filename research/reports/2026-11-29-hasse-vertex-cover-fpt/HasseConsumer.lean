@@ -38,42 +38,41 @@ theorem start_ne (I : Input) {k : Port K} (h1 : k ≠ .size) (h2 : k ≠ .source
 
 /-- The preparation: the bit length from the number of labels, then the accumulator's
 word of zero at that length. -/
-def preOf (val : Input → ℕ → ℕ) (t : Stage (Port K) r Wd Out val) (W' Acc : Port K) :
-    Flow (Port K) :=
-  .seq t.widthFlow (zeroWord Wd W' Acc)
+def preOf (d : StageData (Port K)) (Wd W' Acc : Port K) : Flow (Port K) :=
+  .seq d.widthFlow (zeroWord Wd W' Acc)
 
 /-- The body of a round on a core order: the stage's word of the round's value, added
 to the accumulator word. -/
-def roundOf (val : Input → ℕ → ℕ) (t : Stage (Port K) r Wd Out val) (T Acc : Port K)
-    (u : Arith.Wiring (Port K)) : Flow (Port K) :=
-  .seq t.flow (addToFlow u Out Acc T)
+def roundOf (d : StageData (Port K)) (Out Acc T : Port K) (u : Arith.Wiring (Port K)) :
+    Flow (Port K) :=
+  .seq d.flow (addToFlow u Out Acc T)
 
 /-- The cleanup: the bit length is dropped. -/
 def postOf (Wd : Port K) : Flow (Port K) := dropAll Wd
 
 /-- The store after the preparation: the encoded input, the bit length on `Wd`, and
 the word of zero on the accumulator. -/
-def readyOf (val : Input → ℕ → ℕ) (t : Stage (Port K) r Wd Out val) (Acc : Port K)
-    (I : Input) : Store (Port K) :=
-  (start I)[Wd ↦ unary (t.width I.n)][Acc ↦ enc (t.width I.n) 0]
+def readyOf (d : StageData (Port K)) (Wd Acc : Port K) (I : Input) : Store (Port K) :=
+  (start I)[Wd ↦ unary (d.width I.n)][Acc ↦ enc (d.width I.n) 0]
 
 /-- A bound on the transitions of the preparation. -/
-def preCostOf (val : Input → ℕ → ℕ) (t : Stage (Port K) r Wd Out val) (I : Input) : ℕ :=
-  t.widthCost I.n + 3 * t.width I.n + 2
+def preCostOf (d : StageData (Port K)) (I : Input) : ℕ :=
+  d.widthCost I.n + 3 * d.width I.n + 2
 
 /-- A bound on the transitions of a round. -/
-def roundCostOf (val : Input → ℕ → ℕ) (t : Stage (Port K) r Wd Out val) (I : Input) : ℕ :=
-  t.cost I + 8 * t.width I.n + 8
+def roundCostOf (d : StageData (Port K)) (I : Input) : ℕ :=
+  d.cost I + 8 * d.width I.n + 8
 
 /-- A bound on the transitions of the cleanup. -/
-def postCostOf (val : Input → ℕ → ℕ) (t : Stage (Port K) r Wd Out val) (I : Input) : ℕ :=
-  t.width I.n + 1
+def postCostOf (d : StageData (Port K)) (I : Input) : ℕ :=
+  d.width I.n + 1
 
-theorem preOf_runs (val : Input → ℕ → ℕ) (t : Stage (Port K) r Wd Out val) (W' Acc : Port K)
+theorem preOf_runs (t : Stage (Port K) r Wd Out val) (W' Acc : Port K)
     (hnd : [Wd,W',Acc].Nodup) (I : Input) (hW : (start I) (r .width) = unary I.n)
     (hz : start I Wd = []) (hz' : start I W' = []) (hA : start I Acc = [])
     (hs : ∀ A ∈ t.scratch, start I A = []) :
-    RunsLE (preOf val t W' Acc) (start I) (readyOf val t Acc I) (preCostOf val t I) := by
+    RunsLE (preOf t.toStageData Wd W' Acc) (start I) (readyOf t.toStageData Wd Acc I)
+      (preCostOf t.toStageData I) := by
   have h1 : RunsLE t.widthFlow (start I) ((start I)[Wd ↦ unary (t.width I.n)]) (t.widthCost I.n) :=
     t.width_runs I.n hW hz hs
   have h2 : Runs (zeroWord Wd W' Acc) ((start I)[Wd ↦ unary (t.width I.n)])
@@ -87,16 +86,16 @@ theorem preOf_runs (val : Input → ℕ → ℕ) (t : Stage (Port K) r Wd Out va
     exact h
   exact (h1.seq (h2.le le_rfl)).congr rfl rfl le_rfl
 
-theorem readyOf_zero (val : Input → ℕ → ℕ) (t : Stage (Port K) r Wd Out val) {Acc : Port K}
+theorem readyOf_zero (t : Stage (Port K) r Wd Out val) {Acc : Port K}
     (_h : Wd ≠ Acc) (I : Input) :
-    readyOf val t Acc I Acc = enc (t.width I.n) 0 := by
-  simp [readyOf]
+    readyOf t.toStageData Wd Acc I Acc = enc (t.width I.n) 0 := by
+  simp [readyOf, Stage.toStageData]
 
 theorem readyOf_encoded (hr : Function.Injective r) (hw : r .width = .size)
-    (ht : r .table = .source) (val : Input → ℕ → ℕ) (t : Stage (Port K) r Wd Out val)
+    (ht : r .table = .source) (t : Stage (Port K) r Wd Out val)
     {W' Acc : Port K}
     (hne : ∀ A ∈ Wd :: Out :: W' :: Acc :: t.scratch, ∀ y, r y ≠ A)
-    (I : Input) : Loop.Encoded r I (readyOf val t Acc I) := by
+    (I : Input) : Loop.Encoded r I (readyOf t.toStageData Wd Acc I) := by
   have hr' : ∀ a b, r a = r b ↔ a = b := fun a b => hr.eq_iff
   refine ⟨?_, ?_, ?_⟩
   · show (start I)[Wd ↦ unary (t.width I.n)][Acc ↦ enc (t.width I.n) 0] (r .width) = unary I.n
@@ -138,16 +137,16 @@ theorem postOf_runs (Wd Acc : Port K) (I : Input) (w : ℕ) (h : Wd ≠ Acc)
 
 /-- A round of the order stage with a stage: the stage leaves the word of the round's
 value on its stack and the unit adds it to the accumulator word. -/
-theorem roundOf_runs (hr : Function.Injective r) (val : Input → ℕ → ℕ)
-    (t : Stage (Port K) r Wd Out val) (T Acc : Port K) (u : Arith.Wiring (Port K))
+theorem roundOf_runs (hr : Function.Injective r) (t : Stage (Port K) r Wd Out val)
+    (T Acc : Port K) (u : Arith.Wiring (Port K))
     (hnd : (Out :: Acc :: T :: u.list).Nodup) (hsub : ∀ A ∈ T :: u.list, A ∈ t.scratch)
     (hAcc : ∀ y, r y ≠ Acc) (hAW : Acc ≠ Wd) (hAs : Acc ∉ Wd :: Out :: t.scratch)
     (I : Input) (j : ℕ) (hj : j < Loop.rounds I) (hv : Loop.valid I j = true)
     (b : Store (Port K)) (hb : ∀ A ∈ t.scratch, b A = []) (hOut : b Out = []) (x : ℕ) :
-    RunsLE (roundOf val t T Acc u)
+    RunsLE (roundOf t.toStageData Out Acc T u)
       ((staged r I j Wd (t.width I.n) b)[Acc ↦ enc (t.width I.n) x])
       ((staged r I j Wd (t.width I.n) b)[Acc ↦ enc (t.width I.n) (x + val I j)])
-      (roundCostOf val t I) := by
+      (roundCostOf t.toStageData I) := by
   have hnd' := hnd
   nodup_ne hnd'
   have hAO : Acc ≠ Out := fun e => hAs (by simp [← e])
@@ -215,7 +214,7 @@ theorem roundOf_runs (hr : Function.Injective r) (val : Input → ℕ → ℕ)
     rw [← base_update hr I j Wd Acc _ (b[Acc ↦ enc (t.width I.n) x]) _ hAcc hWd hAW,
       Function.update_idem, ← base_update hr I j Wd Acc _ b _ hAcc hWd hAW]
   rw [e0]
-  exact (h1.seq (h2.le le_rfl)).congr rfl eend (by simp only [roundCostOf]; omega)
+  exact (h1.seq (h2.le le_rfl)).congr rfl eend (by simp only [roundCostOf, Stage.toStageData]; omega)
 
 /-! ### A round as the order stage sees it -/
 
@@ -286,21 +285,21 @@ theorem consumer_pre (hw : r .width = .size) (t : Term (Port K) r Wd Out) (W' Ac
     (u : Arith.Wiring (Port K))
     (hwork : ∀ A ∈ Wd :: Out :: W' :: Acc :: t.scratch, ∃ a, A = Port.work a)
     (hnd : (Wd :: W' :: Out :: Acc :: T :: u.list).Nodup) (I : Input) :
-    RunsLE (preOf _ t W' Acc) (start I) (readyOf _ t Acc I) (preCostOf _ t I) := by
+    RunsLE (preOf t.toStageData Wd W' Acc) (start I) (readyOf t.toStageData Wd Acc I) (preCostOf t.toStageData I) := by
   have hnd' := hnd
   nodup_ne hnd'
   have hz : ∀ A ∈ Wd :: Out :: W' :: Acc :: t.scratch, start I A = [] := by
     intro A hA
     obtain ⟨a, rfl⟩ := hwork A hA
     rfl
-  exact preOf_runs _ t W' Acc (by nodup_intro) I (by rw [hw]; exact start_size I)
+  exact preOf_runs t W' Acc (by nodup_intro) I (by rw [hw]; exact start_size I)
     (hz Wd (by simp)) (hz W' (by simp)) (hz Acc (by simp)) (fun A hA => hz A (by simp [hA]))
 
 theorem consumer_zero (t : Term (Port K) r Wd Out) (W' Acc T : Port K)
     (u : Arith.Wiring (Port K)) (hnd : (Wd :: W' :: Out :: Acc :: T :: u.list).Nodup) (I : Input) :
-    (readyOf _ t Acc I) Acc = enc (t.width I.n) 0 := by
+    (readyOf t.toStageData Wd Acc I) Acc = enc (t.width I.n) 0 := by
   have hWA : Wd ≠ Acc := fun e => (List.nodup_cons.mp hnd).1 (by simp [e])
-  exact readyOf_zero _ t hWA I
+  exact readyOf_zero t hWA I
 
 theorem consumer_round (hr : Function.Injective r) (hw : r .width = .size)
     (ht : r .table = .source) (t : Term (Port K) r Wd Out) (W' T Acc : Port K)
@@ -310,12 +309,12 @@ theorem consumer_round (hr : Function.Injective r) (hw : r .width = .size)
     (hnd : (Wd :: W' :: Out :: Acc :: T :: u.list).Nodup)
     (hAs : Acc ∉ Wd :: Out :: t.scratch) (hsub : ∀ A ∈ T :: u.list, A ∈ t.scratch)
     (I : Input) (j : ℕ) (hj : j < Loop.rounds I) (hv : Loop.valid I j = true) (x : ℕ) :
-    RunsLE (roundOf _ t T Acc u)
-      (((Ctrl.roundStore r I (readyOf _ t Acc I) j)[r .census ↦ ulist (Loop.roundCensus I j)])
+    RunsLE (roundOf t.toStageData Out Acc T u)
+      (((Ctrl.roundStore r I (readyOf t.toStageData Wd Acc I) j)[r .census ↦ ulist (Loop.roundCensus I j)])
         [Acc ↦ enc (t.width I.n) x])
-      (((Ctrl.roundStore r I (readyOf _ t Acc I) j)[r .census ↦ ulist (Loop.roundCensus I j)])
+      (((Ctrl.roundStore r I (readyOf t.toStageData Wd Acc I) j)[r .census ↦ ulist (Loop.roundCensus I j)])
         [Acc ↦ enc (t.width I.n) (x + fixedNat (pick (Exec.core I) (Loop.tuple I j)))])
-      (roundCostOf _ t I) := by
+      (roundCostOf t.toStageData I) := by
   have hz : ∀ A ∈ Wd :: Out :: W' :: Acc :: t.scratch, start I A = [] := by
     intro A hA
     obtain ⟨a, rfl⟩ := hwork A hA
@@ -345,7 +344,7 @@ theorem consumer_round (hr : Function.Injective r) (hw : r .width = .size)
     · exact hz A (by simp [h])
   have hnd2 : (Out :: Port.work aA :: T :: u.list).Nodup :=
     (List.nodup_cons.mp (List.nodup_cons.mp hnd).2).2
-  have r1 := roundOf_runs hr _ t T (Port.work aA) u hnd2 hsub hAcc hAW hAs I j hj hv
+  have r1 := roundOf_runs hr t T (Port.work aA) u hnd2 hsub hAcc hAW hAs I j hj hv
     ((start I)[Port.work aW ↦ unary (t.width I.n)][Port.work aA ↦ enc (t.width I.n) 0])
     (fun A hA => hB A (List.mem_cons_of_mem _ hA)) (hB Out (by simp)) x
   have e0 := roundStore_base hr hw ht hj aW aA (w := t.width I.n) (x := x)
@@ -353,7 +352,7 @@ theorem consumer_round (hr : Function.Injective r) (hw : r .width = .size)
   have e1 := roundStore_base hr hw ht hj aW aA (w := t.width I.n)
     (x := x + fixedNat (pick (Exec.core I) (Loop.tuple I j))) (C := ulist (Loop.roundCensus I j))
     hWd hAcc hWA'
-  simp only [readyOf]
+  simp only [readyOf, Stage.toStageData]
   refine r1.congr ?_ ?_ le_rfl
   · simp only [staged]
     rw [Function.update_comm (hAcc .census) _ _ _,
@@ -372,7 +371,7 @@ theorem consumer_post (t : Term (Port K) r Wd Out) (W' Acc T : Port K)
     (u : Arith.Wiring (Port K))
     (hwork : ∀ A ∈ Wd :: Out :: W' :: Acc :: t.scratch, ∃ a, A = Port.work a)
     (hnd : (Wd :: W' :: Out :: Acc :: T :: u.list).Nodup) (I : Input) (v : List Bool) :
-    RunsLE (postOf Wd) ((readyOf _ t Acc I)[Acc ↦ v]) ((start I)[Acc ↦ v]) (postCostOf _ t I) := by
+    RunsLE (postOf Wd) ((readyOf t.toStageData Wd Acc I)[Acc ↦ v]) ((start I)[Acc ↦ v]) (postCostOf t.toStageData I) := by
   have hz : start I Wd = [] := by
     obtain ⟨a, rfl⟩ := hwork Wd (by simp)
     rfl
@@ -388,19 +387,19 @@ theorem consumerOf (hr : Function.Injective r) (hw : r .width = .size) (ht : r .
     (hnd : (Wd :: W' :: Out :: Acc :: T :: u.list).Nodup)
     (hAs : Acc ∉ Wd :: Out :: t.scratch)
     (hsub : ∀ A ∈ T :: u.list, A ∈ t.scratch) :
-    ∃ c : Consumer K r Acc, c.roundCost = roundCostOf _ t ∧ c.preCost = preCostOf _ t ∧
-      c.postCost = postCostOf _ t ∧ c.width = t.width :=
-  ⟨{ pre := preOf _ t W' Acc
-     round := roundOf _ t T Acc u
+    ∃ c : Consumer K r Acc, c.roundCost = roundCostOf t.toStageData ∧ c.preCost = preCostOf t.toStageData ∧
+      c.postCost = postCostOf t.toStageData ∧ c.width = t.width :=
+  ⟨{ pre := preOf t.toStageData Wd W' Acc
+     round := roundOf t.toStageData Out Acc T u
      post := postOf Wd
      width := t.width
-     ready := readyOf _ t Acc
-     preCost := preCostOf _ t
-     roundCost := roundCostOf _ t
-     postCost := postCostOf _ t
+     ready := readyOf t.toStageData Wd Acc
+     preCost := preCostOf t.toStageData
+     roundCost := roundCostOf t.toStageData
+     postCost := postCostOf t.toStageData
      width_ok := fun I => by rw [Ctrl.total_nat]; exact t.count_lt I
      pre_runs := fun I => consumer_pre hw t W' Acc T u hwork hnd I
-     ready_encoded := fun I => readyOf_encoded hr hw ht _ t hne I
+     ready_encoded := fun I => readyOf_encoded hr hw ht t hne I
      ready_zero := fun I => consumer_zero t W' Acc T u hnd I
      round_runs := fun I j hj hv x => consumer_round hr hw ht t W' T Acc u hwork hne hnd hAs hsub I j hj hv x
      post_runs := fun I => consumer_post t W' Acc T u hwork hnd I _ },
@@ -435,20 +434,21 @@ theorem pre_bound {c wd wc W wf ww n : ℕ} (hc : c ≤ wc * (n+1)^wd) (hW : W �
           (Nat.mul_le_mul_left 5 (Nat.mul_le_mul_left _ hMw))) le_rfl
     _ = (wc + 5*(wf+1) + 3) * ((n+1)^(max wd ww)) := by ring
 
+omit [DecidableEq K] in
 /-- A round costs at most `rc k (L+1)^e` for `rc k = tc k + 8(F+1) + 8` and
 `e = max te (ww+1)`. -/
-theorem roundCost_bound (val : Input → ℕ → ℕ) (t : Stage (Port K) r Wd Out val) (I : Input)
+theorem roundCost_bound (d : StageData (Port K)) (I : Input)
     (tc : ℕ → ℕ) (k te wf ww : ℕ)
-    (hcost : t.cost I ≤ tc k * ((encodeInput I).length + 1)^te)
-    (hwidth : t.width I.n ≤ wf * (I.n+1)^ww) :
-    roundCostOf val t I ≤
+    (hcost : d.cost I ≤ tc k * ((encodeInput I).length + 1)^te)
+    (hwidth : d.width I.n ≤ wf * (I.n+1)^ww) :
+    roundCostOf d I ≤
       (tc k + (8*(wf+1) + 8)) * ((encodeInput I).length + 1) ^ max te (ww+1) := by
   have hLy : I.n + 1 ≤ (encodeInput I).length + 1 := by
     rw [HasseVertexCoverFPT.input_length]
     omega
   have hL0 : 0 < (encodeInput I).length + 1 := by omega
-  have hW : t.width I.n ≤ (wf+1) * (I.n+1)^ww := hwidth.trans (Nat.mul_le_mul_right _ (by omega))
-  have h2 : 8 * t.width I.n + 8 ≤ (8*(wf+1) + 8) * (I.n+1)^(ww+1) := add_bound hW
+  have hW : d.width I.n ≤ (wf+1) * (I.n+1)^ww := hwidth.trans (Nat.mul_le_mul_right _ (by omega))
+  have h2 : 8 * d.width I.n + 8 ≤ (8*(wf+1) + 8) * (I.n+1)^(ww+1) := add_bound hW
   have h3 : (8*(wf+1) + 8) * (I.n+1)^(ww+1) ≤
       (8*(wf+1) + 8) * ((encodeInput I).length + 1)^(ww+1) :=
     Nat.mul_le_mul_left _ (Nat.pow_le_pow_left hLy _)
@@ -459,7 +459,7 @@ theorem roundCost_bound (val : Input → ℕ → ℕ) (t : Stage (Port K) r Wd O
       tc k * ((encodeInput I).length + 1) ^ max te (ww+1) :=
     mul_pow_le (X := (encodeInput I).length + 1) hL0 (Nat.le_max_left _ _)
   simp only [roundCostOf]
-  calc t.cost I + 8 * t.width I.n + 8 = t.cost I + (8 * t.width I.n + 8) := by ring
+  calc d.cost I + 8 * d.width I.n + 8 = d.cost I + (8 * d.width I.n + 8) := by ring
     _ ≤ tc k * ((encodeInput I).length + 1)^te + (8*(wf+1) + 8) * (I.n+1)^(ww+1) :=
         Nat.add_le_add hcost h2
     _ ≤ tc k * ((encodeInput I).length + 1) ^ max te (ww+1) +
@@ -467,12 +467,13 @@ theorem roundCost_bound (val : Input → ℕ → ℕ) (t : Stage (Port K) r Wd O
         Nat.add_le_add h1 (h3.trans h4)
     _ = (tc k + (8*(wf+1) + 8)) * ((encodeInput I).length + 1) ^ max te (ww+1) := by ring
 
+omit [DecidableEq K] in
 /-- The preparation, the cleanup and the width cost at most `pf (L+1)^pd` for
 `pf = wc + 5(wf+1) + 3` and `pd = max wd ww`. -/
-theorem preCost_bound (val : Input → ℕ → ℕ) (t : Stage (Port K) r Wd Out val) (I : Input)
+theorem preCost_bound (d : StageData (Port K)) (I : Input)
     (wc wd wf ww : ℕ)
-    (hwc : t.widthCost I.n ≤ wc * (I.n+1)^wd) (hwidth : t.width I.n ≤ wf * (I.n+1)^ww) :
-    preCostOf val t I + postCostOf val t I + t.width I.n ≤
+    (hwc : d.widthCost I.n ≤ wc * (I.n+1)^wd) (hwidth : d.width I.n ≤ wf * (I.n+1)^ww) :
+    preCostOf d I + postCostOf d I + d.width I.n ≤
       (wc + 5*(wf+1) + 3) * ((encodeInput I).length + 1) ^ max wd ww := by
   have hLy : I.n + 1 ≤ (encodeInput I).length + 1 := by
     rw [HasseVertexCoverFPT.input_length]
@@ -481,7 +482,7 @@ theorem preCost_bound (val : Input → ℕ → ℕ) (t : Stage (Port K) r Wd Out
   have h' : (wc + 5*(wf+1) + 3) * (I.n+1)^(max wd ww) ≤
       (wc + 5*(wf+1) + 3) * ((encodeInput I).length + 1)^(max wd ww) :=
     Nat.mul_le_mul_left _ (Nat.pow_le_pow_left hLy _)
-  have e : preCostOf val t I + postCostOf val t I + t.width I.n = t.widthCost I.n + 5 * t.width I.n + 3 := by
+  have e : preCostOf d I + postCostOf d I + d.width I.n = d.widthCost I.n + 5 * d.width I.n + 3 := by
     simp only [preCostOf, postCostOf]
     omega
   rw [e]
@@ -514,10 +515,10 @@ theorem headline_of_stage [Fintype K] (W' Acc T : Port K) (u : Arith.Wiring (Por
     (Nat.Primrec.const (wc + 5*(wf+1) + 3)) ?_ ?_
   · intro I k hk
     rw [e1]
-    exact roundCost_bound _ t I tc k te wf ww (hcost I k hk) (hwidth I.n)
+    exact roundCost_bound t.toStageData I tc k te wf ww (hcost I k hk) (hwidth I.n)
   · intro I k hk
     rw [e2, e3, e4]
-    exact preCost_bound _ t I wc wd wf ww (hwc I.n) (hwidth I.n)
+    exact preCost_bound t.toStageData I wc wd wf ww (hwc I.n) (hwidth I.n)
 
 /-- An interpolation stage with the same bounds gives the headline. Its term stage
 appends the factorial factor, which costs `(n + T + 1)` transitions per `(16w + 23 +
@@ -538,18 +539,28 @@ theorem headline_of_interp [Fintype K] (i : Interp (Port K) r Wd Out) (u : Arith
     (hcost : ∀ I k, hasCoverAtMost I k → i.cost I ≤ tc k * ((encodeInput I).length + 1)^te)
     (hwidth : ∀ n, i.width n ≤ wf * (n+1)^ww)
     (hwc : ∀ n, i.widthCost n ≤ wc * (n+1)^wd) :
-    HasseVertexCoverFPT.HasseCoverCountingFPT :=
-  headline_of_stage W' Acc T u hr hw ht (termOf i u X W2 N N' One Cn T' T'' hnd' hsub')
-    hwork hne hnd hAs hsub
-    (fun k => tc k + (4 * (2*(wf+1)*(wf+1) + 23*(wf+1) + 28)) * (2*k+1)^2)
-    (max te (2*ww+1)) wf ww wc wd
-    (HasseCounting.plus htc
+    HasseVertexCoverFPT.HasseCoverCountingFPT := by
+  obtain ⟨t, e1, e2, e3, e5, e6, e4⟩ := termOf i u X W2 N N' One Cn T' T'' hnd' hsub'
+  have hcost' : ∀ I k, hasCoverAtMost I k →
+      t.cost I ≤ (fun k => tc k + (4 * (2*(wf+1)*(wf+1) + 23*(wf+1) + 28)) * (2*k+1)^2) k *
+        ((encodeInput I).length + 1) ^ max te (2*ww+1) := by
+    intro I k hk
+    rw [e4]
+    exact termCost_le i I hk tc te wf ww (hcost I k hk) (hwidth I.n)
+  refine headline_of_stage (K := K) W' Acc T u hr hw ht t (by rw [e5]; exact hwork)
+    (by rw [e5]; exact hne) hnd (by rw [e5]; exact hAs)
+    (by rw [e5]; exact hsub) _ (max te (2*ww+1)) wf ww wc wd ?_ hcost' ?_ ?_
+  · exact HasseCounting.plus htc
       (HasseCounting.times (Nat.Primrec.const (4 * (2*(wf+1)*(wf+1) + 23*(wf+1) + 28)))
         (HasseCounting.power
           (HasseCounting.plus (HasseCounting.times (Nat.Primrec.const 2) Nat.Primrec.id)
             (Nat.Primrec.const 1))
-          (Nat.Primrec.const 2))))
-    (fun I k hk => termCost_le i I hk tc te wf ww (hcost I k hk) (hwidth I.n))
-    hwidth hwc
+          (Nat.Primrec.const 2)))
+  · intro n
+    rw [e1]
+    exact hwidth n
+  · intro n
+    rw [e3]
+    exact hwc n
 
 end HasseCounting.Stack.Cons
