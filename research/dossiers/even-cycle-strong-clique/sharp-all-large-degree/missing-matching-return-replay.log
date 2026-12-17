@@ -1,0 +1,6 @@
+Lean 4.34.1, Mathlib d13f23b723b8a846827a245b89c10fc7d3f11612.
+Concatenated stdin SHA256: 7608d033a970ea169dd74b577954bc579494e9a6b6f8bf514bc29ea50b5190d4.
+Kernel exit status: 0. Final axiom checks:
+'StrongCliqueWeighted.oriented_edges_word_nodup' depends on axioms: [propext, Classical.choice, Quot.sound]
+'StrongCliqueWeighted.missing_matching_word_pack' depends on axioms: [propext, Classical.choice, Quot.sound]
+'StrongCliqueWeighted.singleton_matching_return_cycle' depends on axioms: [propext, Classical.choice, Quot.sound]

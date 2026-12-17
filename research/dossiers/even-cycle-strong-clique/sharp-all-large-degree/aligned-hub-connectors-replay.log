@@ -1,0 +1,4 @@
+Lean 4.34.1 / Mathlib d13f23b723b8a846827a245b89c10fc7d3f11612
+Combined input SHA-256: 55929c217980058aaf06a0afadca9c6e2eaa5c0bed26c5b82561350552b60daa
+Exit: 0
+StrongCliqueWeighted.align_hub_connectors: propext, Quot.sound
