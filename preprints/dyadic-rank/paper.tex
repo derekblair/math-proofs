@@ -36,23 +36,20 @@ dimensions by the sibling ranks of the original adjacency matrix, and
 remove collisions in $K_{2,p}$ by a signed recurrence. A separate support
 inversion checks simple cycles, and corrected sixth, seventh and eighth
 traces count six-, seven- and eight-cycles exactly. We also give an exact signed modular
-reference construction for totals and all role profiles, and separate
-the cost of that construction from the proposed fast bounds. A recursive
+reference construction for totals and role profiles, separating its cost
+from the proposed fast bounds. A recursive
 transform modulo Fermat numbers multiplies integers with an explicit
 count of adders, and Newton iteration on it divides, so the remainder
 trees that screen primes run at an implemented rate. The memory traffic,
 addresses, control and frames of both recursions are charged on the
 schedule. The leaf contraction runs on values that count their own ring
 operations, at the traversal price of the schedule and at the column price
-of the modular arithmetic. The sparse plan of each residue, the word
-eliminations of every merge and the tile products of the integer
-projection given the adjugates, is priced in residue words at the word
+of the modular arithmetic. The sparse plan of each residue, its
+support probes at the column price of a count, its word eliminations and
+the tile products of the integer projection given the adjugates at the word
 rate of the modular arithmetic, and the path construction at the column
-price, so every residue of the signed run stays within a word budget. The
-support probes of the plan are charged as well: each Gram entry is a tally
-on the integers, at most two ring operations per membership test, and at the
-column price of a count the Gram entries of every plan of the host stay
-within the probe term of the first line.
+price of a ring operation, is priced so that every residue of the signed
+run stays within a word budget.
 \end{abstract}
 
 \section{What is counted}
