@@ -1,6 +1,6 @@
 # C064 — Refutation of the $n^3$ Carryless Binary Product Quotient Bound (OEIS `A115861` / `A391736`)
 
-**Status:** **REFUTED** (minimal counterexample discovered, independently verified across three independent code paths, and formally machine-checked in Lean 4.34.1 with zero `sorry` and standard axioms only).
+**Status:** **REFUTED** (minimal counterexample discovered, independently verified across three independent code paths, and formally machine-checked in Lean 4.34.1 with zero `sorry` and standard axioms only). Scope: Lean proves the n=239 witness, the i < 2^28 exclusion, and the cardinality/pointwise/doubling refutations; minimality of 239 and the n ≤ 3000 census are exact computation, not Lean (see "What This Does NOT Show" below). Lean claims are at the historical pin v4.34.1 / Mathlib d13f23b7; repository has since migrated to v4.35.0 / 56a00585, rebuild at current pin pending.
 
 ## Headline Result
 
