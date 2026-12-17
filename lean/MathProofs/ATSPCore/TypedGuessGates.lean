@@ -373,18 +373,18 @@ variable {V I : Type} {b a : ℕ}
 
 open scoped Classical in
 /-- The input cells of a guess: the anchor column, the second label, and the
-pair of representatives of each type. -/
+pair of representatives of each type, indexed by the type's number. -/
 inductive GuessSlot (V : Type) (a : ℕ)
   | anchor (v : V)
   | second (v : V)
-  | reps (i : Fin a) (t : Option (V × V))
+  | reps (i : ℕ) (t : Option (V × V))
 
 open scoped Classical in
-/-- The bits of a guess on its cells. -/
+/-- The bits of a guess on its cells. Only the cells of the `a` types are used. -/
 noncomputable def guessBits (g : Typed.Guess V a) : GuessSlot V a → Bool
   | .anchor v => decide (g.1 = v)
   | .second v => decide (g.2.1 = v)
-  | .reps i t => decide (g.2.2 i = t)
+  | .reps i t => if h : i < a then decide (g.2.2 ⟨i, h⟩ = t) else false
 
 /-- The domain of the guess engine: an instance, a retained set and a guess. -/
 abbrev GuessDom (V I : Type) (b a : ℕ) := Instance V I b × Finset V × Typed.Guess V a
@@ -406,7 +406,9 @@ def guessGiven (V I : Type) (b a : ℕ) :
     GuessBits (given (guessLoad (V := V) (I := I) (b := b) (a := a))) a (fun z => z.2.2) where
   anchor u := ⟨.inl (.inr (.anchor u)), by ext z; simp [guessLoad, guessFields, guessBits]⟩
   second u := ⟨.inl (.inr (.second u)), by ext z; simp [guessLoad, guessFields, guessBits]⟩
-  reps i t := ⟨.inl (.inr (.reps i t)), by ext z; simp [guessLoad, guessFields, guessBits]⟩
+  reps i t := ⟨.inl (.inr (.reps i.val t)), by
+    ext z
+    simp [guessLoad, guessFields, guessBits, i.isLt, Fin.eta]⟩
 
 /-- The mask of the domain on the given bank. -/
 def guessMask (V I : Type) (b a : ℕ) :

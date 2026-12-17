@@ -219,37 +219,54 @@ lemma firstMark_congr (p q : α → Bool) : ∀ (seen : Bool) (u : α) (l : List
       rw [h w (List.mem_cons_self ..),
         firstMark_congr p q _ u l fun y hy => h y (List.mem_cons_of_mem _ hy)]
 
+/-- The cells a level rewrites after its body: the pending row and the two flags. -/
+def Level.rest (L : Level A α) (l : List α) : Finset A :=
+  (l.map L.wait).toFinset ∪ {L.seen, L.go}
+
+omit [DecidableEq α] in
+lemma Level.wait_mem_rest (L : Level A α) {l : List α} {x : α} (hx : x ∈ l) :
+    L.wait x ∈ L.rest l :=
+  Finset.mem_union.mpr (Or.inl (List.mem_toFinset.mpr (List.mem_map.mpr ⟨x, hx, rfl⟩)))
+
+omit [DecidableEq α] in
+lemma Level.seen_mem_rest (L : Level A α) (l : List α) : L.seen ∈ L.rest l :=
+  Finset.mem_union.mpr (Or.inr (Finset.mem_insert.mpr (Or.inl rfl)))
+
+omit [DecidableEq α] in
+lemma Level.go_mem_rest (L : Level A α) (l : List α) : L.go ∈ L.rest l :=
+  Finset.mem_union.mpr (Or.inr (Finset.mem_insert.mpr (Or.inr (Finset.mem_singleton.mpr rfl))))
+
 /-- One pass over the pending elements: the body runs for each of them in turn while
-nothing has been found. The invariant is the pending suffix, the hit cell and the
-continue flag. Every cell outside the level, the body's writes and the hit cell keeps
-its value, and `R` is preserved. -/
+nothing has been found. The invariant is the pending suffix, a clear hit cell and a
+set continue flag. Every cell outside the level, the body's writes and the hit cell
+keeps its value, and `R` is preserved. When the body finds something, the pass stops
+and the final store agrees with the body's end store outside the rest cells, so
+whatever the body established (`W`) survives. -/
 theorem Level.scan_sim (L : Level A α) (hit : A) (body : Cmd A) (Q : α → Prop) (T : ℕ)
-    (R : Store A → Prop) (l : List α) (ap : L.Apart hit body l)
+    (R W : Store A → Prop) (l : List α) (ap : L.Apart hit body l)
     (hR : ∀ s s', (∀ z, z ∉ L.cells l → z ∉ body.writes → z ≠ hit → s' z = s z) → R s → R s')
     (hbody : ∀ x ∈ l, ∀ s : Store A, R s → s hit = false →
       (∀ y ∈ l, s (L.cur y) = decide (y = x)) →
-      ∃ s' t, Runs body s s' t ∧ (s' hit = true ∨ Q x) ∧ t ≤ T) :
+      ∃ s' t, Runs body s s' t ∧ (s' hit = true ∨ Q x) ∧ (s' hit = true → W s') ∧ t ≤ T) :
     ∀ (pre rest : List α), pre ++ rest = l → ∀ k, rest.length ≤ k → ∀ s : Store A,
-      R s → (∀ y ∈ l, s (L.wait y) = decide (y ∈ rest)) →
-      s L.go = (decide (rest ≠ []) && !s hit) →
+      R s → s hit = false → (∀ y ∈ l, s (L.wait y) = decide (y ∈ rest)) →
+      s L.go = decide (rest ≠ []) →
       ∃ s' u, Runs (L.scan k l hit body) s s' u ∧
         (s' hit = true ∨ ∀ x ∈ rest, Q x) ∧
+        (s' hit = true → ∃ s₂, W s₂ ∧ ∀ z, z ∉ L.rest l → s' z = s₂ z) ∧
         (∀ z, z ∉ L.cells l → z ∉ body.writes → z ≠ hit → s' z = s z) ∧ R s' ∧
         u ≤ (rest.length + 1) * (T + 5 * l.length + 5) := by
   intro pre rest
   induction rest generalizing pre with
   | nil =>
-    intro hl k hk s hRs hw hg
+    intro hl k hk s hRs hhit hw hg
     have hgo : s L.go = false := by rw [hg]; simp
-    exact ⟨s, 1, Runs.exit hgo, Or.inr (by simp), fun z _ _ _ => rfl, hRs, by simp⟩
+    exact ⟨s, 1, Runs.exit hgo, Or.inr (by simp), fun h => Bool.noConfusion (h.symm.trans hhit),
+      fun z _ _ _ => rfl, hRs,
+      le_trans (by omega : 1 ≤ T + 5 * l.length + 5) (Nat.le_mul_of_pos_left _ (by omega))⟩
   | cons x rest ih =>
-    intro hl k hk s hRs hw hg
-    by_cases hh : s hit = true
-    · have hg₀ : s L.go = false := by rw [hg]; simp [hh]
-      exact ⟨s, 1, Runs.exit hg₀, Or.inl hh, fun z _ _ _ => rfl, hRs,
-        le_trans (by omega : 1 ≤ T + 5 * l.length + 5) (Nat.le_mul_of_pos_left _ (by omega))⟩
-    have hf : s hit = false := by simpa using hh
-    have hg₁ : s L.go = true := by rw [hg]; simp [hf]
+    intro hl k hk s hRs hhit hw hg
+    have hg₁ : s L.go = true := by rw [hg]; simp
     obtain ⟨k, rfl⟩ : ∃ k', k = k' + 1 := ⟨k - 1, by simp at hk; omega⟩
     have hk' : rest.length ≤ k := by simp at hk; omega
     have nd : l.Nodup := ap.nodup
@@ -263,25 +280,25 @@ theorem Level.scan_sim (L : Level A α) (hit : A) (body : Cmd A) (Q : α → Pro
       (fun u v => Ne.symm (ap.cross v u)) (fun u => (ap.flags u).2.1) (fun u => (ap.flags u).1)
       (Function.update s L.seen false)
     have keep₀ (z : A) (hz : z ≠ L.seen) (hc : ∀ u ∈ l, z ≠ L.cur u) : s₁ z = s z := by
-      rw [keep₁ z hz (fun u hu => Ne.symm (hc u hu)), Function.update_of_ne hz]
+      rw [keep₁ z hz (fun u hu => Ne.symm (hc u hu)), Function.update_of_ne hz _ _]
     have curx (u : α) (hu : u ∈ l) : s₁ (L.cur u) = decide (u = x) := by
-      rw [cur₁ u hu, Function.update_self, ← hl]
+      rw [cur₁ u hu, Function.update_self _ _ _, ← hl]
       rw [firstMark_congr _ (fun y => decide (y ∈ x :: rest)) false u (pre ++ x :: rest)
-        (fun y hy => (by rw [Function.update_of_ne (ap.flags y).1] :
+        (fun y hy => (by rw [Function.update_of_ne (ap.flags y).1 _ _] :
           Function.update s L.seen false (L.wait y) = s (L.wait y)).trans (hw y (hl ▸ hy)))]
       rw [firstMark_head pre (x :: rest) nd' u]
       rcases eq_or_ne u x with rfl | eu
       · simp
       · simp [eu, Ne.symm eu]
     have hit₁ : s₁ hit = false :=
-      (keep₀ hit ap.hitCells.1 fun u _ => (ap.fromHit u).2).trans hf
+      (keep₀ hit ap.hitCells.1 fun u _ => (ap.fromHit u).2).trans hhit
     have wait₁ (y : α) (hy : y ∈ l) : s₁ (L.wait y) = s (L.wait y) :=
       keep₀ _ (ap.flags y).1 fun u _ => ap.cross y u
     have R₁ : R s₁ :=
       hR s s₁ (fun z hz _ _ => keep₀ z (fun e => hz (by subst e; exact Level.seen_mem_cells L l))
         fun u hu => fun e => hz (by subst e; exact Level.cur_mem_cells L hu)) hRs
     -- the body
-    obtain ⟨s₂, t₂, r₂, res, le₂⟩ :=
+    obtain ⟨s₂, t₂, r₂, res, W₂, le₂⟩ :=
       hbody x (hl ▸ List.mem_append_right pre (List.mem_cons.mpr (Or.inl rfl))) s₁ R₁ hit₁
         (fun y hy => curx y hy)
     have frame₂ (z : A) (hz : z ∉ body.writes) : s₂ z = s₁ z := r₂.frame hz
@@ -311,18 +328,23 @@ theorem Level.scan_sim (L : Level A α) (hit : A) (body : Cmd A) (Q : α → Pro
         (Function.update s₄ L.go (s₄ L.go && !s₄ hit)) 1 := Runs.gate _ _ _ _ s₄
     have hit₄ : s₄ hit = s₂ hit := (keep₄ hit ap.hitCells.2).trans hit₃
     have go₅ : Function.update s₄ L.go (s₄ L.go && !s₄ hit) L.go = (decide (rest ≠ []) && !s₂ hit) := by
-      rw [Function.update_self, go₄, any₄, hit₄]
+      rw [Function.update_self _ _ _, go₄, any₄, hit₄]
     have hit₅ : Function.update s₄ L.go (s₄ L.go && !s₄ hit) hit = s₂ hit := by
-      rw [Function.update_of_ne ap.hitCells.2, hit₄]
+      rw [Function.update_of_ne ap.hitCells.2 _ _, hit₄]
     have wait₅ (y : α) : Function.update s₄ L.go (s₄ L.go && !s₄ hit) (L.wait y) = s₃ (L.wait y) := by
-      rw [Function.update_of_ne (ap.flags y).2.2.1, keep₄ _ (ap.flags y).2.2.1]
+      rw [Function.update_of_ne (ap.flags y).2.2.1 _ _, keep₄ _ (ap.flags y).2.2.1]
     have frame₅ (z : A) (hz : z ∉ L.cells l) (hwz : z ∉ body.writes) :
         Function.update s₄ L.go (s₄ L.go && !s₄ hit) z = s z := by
-      rw [Function.update_of_ne (fun e => hz (by subst e; exact Level.go_mem_cells L l)), keep₄ z
+      rw [Function.update_of_ne (fun e => hz (by subst e; exact Level.go_mem_cells L l)) _ _, keep₄ z
         (fun e => hz (by subst e; exact Level.go_mem_cells L l)),
         keep₃ z (fun y hy => fun e => hz (by subst e; exact Level.wait_mem_cells L (hl ▸ hy))), frame₂ z hwz]
       exact keep₀ z (fun e => hz (by subst e; exact Level.seen_mem_cells L l))
         fun u hu => fun e => hz (by subst e; exact Level.cur_mem_cells L hu)
+    have rest₅ (z : A) (hz : z ∉ L.rest l) :
+        Function.update s₄ L.go (s₄ L.go && !s₄ hit) z = s₂ z := by
+      rw [Function.update_of_ne (fun e => hz (by subst e; exact Level.go_mem_rest L l)) _ _, keep₄ z
+        (fun e => hz (by subst e; exact Level.go_mem_rest L l)),
+        keep₃ z (fun y hy => fun e => hz (by subst e; exact Level.wait_mem_rest L hy))]
     have R₅ : R (Function.update s₄ L.go (s₄ L.go && !s₄ hit)) :=
       hR s _ (fun z hz hwz _ => frame₅ z hz hwz) hRs
     have rpick : Runs (L.pick l) s s₁ (1 + 2 * l.length) := (run_put false L.seen s).seq r₁
@@ -335,10 +357,10 @@ theorem Level.scan_sim (L : Level A α) (hit : A) (body : Cmd A) (Q : α → Pro
       Nat.le_mul_of_pos_left _ (by omega)
     cases hb : s₂ hit with
     | false =>
-      obtain ⟨s₆, u₆, r₆, res₆, fr₆, R₆, le₆⟩ := ih (pre ++ [x])
-        (by rw [List.append_assoc, List.singleton_append]; exact hl) k hk' _ R₅
-        (fun y hy => (wait₅ y).trans (wait₃ y hy)) (by rw [hit₅]; exact go₅)
-      refine ⟨s₆, _, Runs.step hg₁ run₅ r₆, ?_,
+      obtain ⟨s₆, u₆, r₆, res₆, hit₆, fr₆, R₆, le₆⟩ := ih (pre ++ [x])
+        (by rw [List.append_assoc, List.singleton_append]; exact hl) k hk' _
+        R₅ (by rw [hit₅, hb]) (fun y hy => (wait₅ y).trans (wait₃ y hy)) (by rw [go₅, hb]; simp)
+      refine ⟨s₆, _, Runs.step hg₁ run₅ r₆, ?_, hit₆,
         fun z hz hwz hhit => (fr₆ z hz hwz hhit).trans (frame₅ z hz hwz), R₆, ?_⟩
       · rcases res₆ with h | h
         · exact Or.inl h
@@ -355,21 +377,22 @@ theorem Level.scan_sim (L : Level A α) (hit : A) (body : Cmd A) (Q : α → Pro
       have hg₂ : Function.update s₄ L.go (s₄ L.go && !s₄ hit) L.go = false := by
         rw [go₅]; simp [hb]
       refine ⟨_, _, Runs.step hg₁ run₅ (Runs.exit hg₂), Or.inl (hit₅.trans hb),
-        fun z hz hwz _ => frame₅ z hz hwz, R₅, ?_⟩
+        fun _ => ⟨s₂, W₂ hb, rest₅⟩, fun z hz hwz _ => frame₅ z hz hwz, R₅, ?_⟩
       rw [hlen']
       omega
 
 /-- The level from scratch: every element pending, then one pass. The whole level
 writes only its own cells, its body's writes and the hit cell. -/
 theorem Level.run_sim (L : Level A α) (hit : A) (body : Cmd A) (Q : α → Prop) (T : ℕ)
-    (R : Store A → Prop) (l : List α) (ap : L.Apart hit body l)
+    (R W : Store A → Prop) (l : List α) (ap : L.Apart hit body l)
     (hR : ∀ s s', (∀ z, z ∉ L.cells l → z ∉ body.writes → z ≠ hit → s' z = s z) → R s → R s')
     (hbody : ∀ x ∈ l, ∀ s : Store A, R s → s hit = false →
       (∀ y ∈ l, s (L.cur y) = decide (y = x)) →
-      ∃ s' t, Runs body s s' t ∧ (s' hit = true ∨ Q x) ∧ t ≤ T) (k : ℕ) (hk : l.length ≤ k)
-    (s : Store A) (hRs : R s) :
+      ∃ s' t, Runs body s s' t ∧ (s' hit = true ∨ Q x) ∧ (s' hit = true → W s') ∧ t ≤ T) (k : ℕ)
+    (hk : l.length ≤ k) (s : Store A) (hRs : R s) (hhit : s hit = false) :
     ∃ s' u, Runs (L.run k l hit body) s s' u ∧
       (s' hit = true ∨ ∀ x ∈ l, Q x) ∧
+      (s' hit = true → ∃ s₂, W s₂ ∧ ∀ z, z ∉ L.rest l → s' z = s₂ z) ∧
       (∀ z, z ∉ L.cells l → z ∉ body.writes → z ≠ hit → s' z = s z) ∧ R s' ∧
       u ≤ (l.length + 1) * (T + 5 * l.length + 5) + 2 * l.length + 3 := by
   have nd : l.Nodup := ap.nodup
@@ -397,8 +420,8 @@ theorem Level.run_sim (L : Level A α) (hit : A) (body : Cmd A) (Q : α → Prop
     | cons a t => simp
   have hit₃ : s₃ hit = s hit := (keep₃ hit ap.hitCells.2).trans hit₂
   obtain ⟨s₄, r₄, go₄, keep₄⟩ := run_gate (fun g f => g && !f) L.go hit L.go s₃
-  have go₅ : s₄ L.go = (decide (l ≠ []) && !s hit) := by
-    rw [go₄, go₃, any₃, hit₃]
+  have go₅ : s₄ L.go = decide (l ≠ []) := by
+    rw [go₄, go₃, any₃, hit₃, hhit]; simp
   have hit₄ : s₄ hit = s hit := (keep₄ hit ap.hitCells.2).trans hit₃
   have wait₄ (y : α) (hy : y ∈ l) : s₄ (L.wait y) = true :=
     (keep₄ _ (ap.flags y).2.2.1).trans (keep₃ _ (ap.flags y).2.2.1) |>.trans (wait₂ y hy)
@@ -407,10 +430,10 @@ theorem Level.run_sim (L : Level A α) (hit : A) (body : Cmd A) (Q : α → Prop
       ((keep₃ z (fun e => hz (by rw [e]; exact Level.go_mem_cells L l))).trans (fr₂ z hz))
   have R₄ : R s₄ := hR s s₄ (fun z hz _ _ => fr₄ z hz) hRs
   -- one pass
-  obtain ⟨s₅, u₅, r₆, res₆, fr₆, R₆, le₆⟩ := Level.scan_sim L hit body Q T R l ap hR hbody [] l rfl k hk _
-    R₄ (fun y hy => (wait₄ y hy).trans (decide_eq_true hy).symm) (by rw [go₅, hit₄])
+  obtain ⟨s₅, u₅, r₆, res₆, hit₆, fr₆, R₆, le₆⟩ := Level.scan_sim L hit body Q T R W l ap hR hbody [] l rfl k hk _
+    R₄ (by rw [hit₄, hhit]) (fun y hy => (wait₄ y hy).trans (decide_eq_true hy).symm) go₅
   have ragain : Runs (L.again l hit) s₂ s₄ (l.length + 1 + 1) := r₃.seq r₄
-  refine ⟨s₅, _, r₁.seq (r₂.seq (ragain.seq r₆)), res₆,
+  refine ⟨s₅, _, r₁.seq (r₂.seq (ragain.seq r₆)), res₆, hit₆,
     fun z hz hwz hhit => (fr₆ z hz hwz hhit).trans (fr₄ z hz), R₆, ?_⟩
   omega
 
