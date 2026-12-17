@@ -888,6 +888,100 @@ example : (Newton.framed (M := id) ⟨fun N x y => (x * y, N), fun _ _ _ _ _ => 
 #print axioms DyadicRank.Batch.products_framed
 #print axioms DyadicRank.Cache.exclusion_framed
 
+/- The tallied leaf contraction. A cross block of one strip of two features on
+two shores of two vertices each is evaluated as the products of its two
+weighted columns: 15 ring operations for the value 28. Two strips of one
+feature take 23 operations in the small regime at width five, each entry
+being reconstructed at each of the four pairs, and 11 in the paired regime at
+width three. Both give 24. Two strips of two features take 39 operations in
+the paired regime and give 168. An empty group takes three operations, the
+two column sums and their product. A leaf on two vertices with no paths takes
+11 operations and gives 4. -/
+private def unitWeights : Fin 2 → ℤ := fun _ => 1
+private def strip12 : Hier.Strip (Fin 2) ℤ := [(fun _ => 1, fun _ => 1), (fun _ => 2, fun _ => 3)]
+private def strip1 : Hier.Strip (Fin 2) ℤ := [(fun _ => 1, fun _ => 1)]
+private def strip23 : Hier.Strip (Fin 2) ℤ := [(fun _ => 2, fun _ => 3)]
+private def strip121 : Hier.Strip (Fin 2) ℤ := [(fun _ => 1, fun _ => 1), (fun _ => 2, fun _ => 1)]
+private def strip1234 : Hier.Strip (Fin 2) ℤ := [(fun _ => 1, fun _ => 2), (fun _ => 3, fun _ => 4)]
+private def noKernel : Unit → Fin 2 → Fin 2 → ℤ := fun _ _ _ => 0
+
+example : (Hier.blockT 2 unitWeights unitWeights [strip12] Finset.univ Finset.univ).val = 28 ∧
+    ((Hier.blockT 2 unitWeights unitWeights [strip12] Finset.univ Finset.univ : Hier.Tallied ℤ).ops = 15) := by decide
+example : (Hier.blockT 5 unitWeights unitWeights [strip1, strip23] Finset.univ Finset.univ).val = 24 ∧
+    ((Hier.blockT 5 unitWeights unitWeights [strip1, strip23] Finset.univ Finset.univ : Hier.Tallied ℤ).ops = 23) := by decide
+example : (Hier.blockT 3 unitWeights unitWeights [strip1, strip23] Finset.univ Finset.univ).val = 24 ∧
+    ((Hier.blockT 3 unitWeights unitWeights [strip1, strip23] Finset.univ Finset.univ : Hier.Tallied ℤ).ops = 11) := by decide
+example : (Hier.blockT 3 unitWeights unitWeights [strip121, strip1234] Finset.univ Finset.univ).val = 168 ∧
+    ((Hier.blockT 3 unitWeights unitWeights [strip121, strip1234] Finset.univ Finset.univ : Hier.Tallied ℤ).ops = 39) := by decide
+example : (Hier.blockT 3 unitWeights unitWeights [] Finset.univ Finset.univ).val = 4 ∧
+    ((Hier.blockT 3 unitWeights unitWeights [] Finset.univ Finset.univ : Hier.Tallied ℤ).ops = 3) := by decide
+example : (Hier.countT 2 true [] unitWeights unitWeights 0 [0, 1] noKernel).val = 4 ∧
+    ((Hier.countT 2 true [] unitWeights unitWeights 0 [0, 1] noKernel : Hier.Tallied ℤ).ops = 11) := by decide
+
+#check DyadicRank.Hier.sumT_sumT_ops
+#check DyadicRank.Hier.sumT_mul_pure_ops
+#check DyadicRank.Hier.entryT_val
+#check DyadicRank.Hier.entryT_ops
+#check DyadicRank.Hier.pointT_ops
+#check DyadicRank.Hier.leafT_val
+#check DyadicRank.Hier.leafT_ops_le
+#check DyadicRank.Hier.factorT_val
+#check DyadicRank.Hier.factorT_ops_le
+#check DyadicRank.Hier.directT_val
+#check DyadicRank.Hier.directT_ops_le
+#check DyadicRank.Hier.weightedT_ops
+#check DyadicRank.Hier.pairT_val
+#check DyadicRank.Hier.pairT_ops_le
+#check DyadicRank.Hier.blockT_val
+#check DyadicRank.Hier.blockT_ops_le
+#check DyadicRank.Hier.countT_val
+#check DyadicRank.Hier.countT_ops_le
+#check DyadicRank.Hier.countT_ops_rate
+#check DyadicRank.Hier.opColumns
+#check DyadicRank.Hier.plus_le_columns
+#check DyadicRank.Hier.times_le_columns
+#check DyadicRank.Hier.countT_columns_le
+#check DyadicRank.Hier.storedT_val
+#check DyadicRank.Hier.storedT_ops_le
+#check DyadicRank.Hier.storedT_ops_rate
+#print axioms DyadicRank.Hier.sumT_sumT_ops
+#print axioms DyadicRank.Hier.sumT_mul_pure_ops
+#print axioms DyadicRank.Hier.prodT_pure_ops
+#print axioms DyadicRank.Hier.factor_sum
+#print axioms DyadicRank.Hier.entryT_val
+#print axioms DyadicRank.Hier.entryT_ops
+#print axioms DyadicRank.Hier.pointT_val
+#print axioms DyadicRank.Hier.pointT_ops
+#print axioms DyadicRank.Hier.pointT_ops_le
+#print axioms DyadicRank.Hier.leafT_val
+#print axioms DyadicRank.Hier.leafT_ops_le
+#print axioms DyadicRank.Hier.factorT_val
+#print axioms DyadicRank.Hier.factorT_ops_le
+#print axioms DyadicRank.Hier.directT_val
+#print axioms DyadicRank.Hier.directT_ops_le
+#print axioms DyadicRank.Hier.featureT_val
+#print axioms DyadicRank.Hier.featureT_ops
+#print axioms DyadicRank.Hier.weightedT_val
+#print axioms DyadicRank.Hier.weightedT_ops
+#print axioms DyadicRank.Hier.momentT_val
+#print axioms DyadicRank.Hier.momentT2_val
+#print axioms DyadicRank.Hier.pairingT_val
+#print axioms DyadicRank.Hier.pairT_val
+#print axioms DyadicRank.Hier.pairT_ops_le
+#print axioms DyadicRank.Hier.blockT_val
+#print axioms DyadicRank.Hier.blockT_ops_le
+#print axioms DyadicRank.Hier.countT_val
+#print axioms DyadicRank.Hier.countT_ops_le
+#print axioms DyadicRank.Hier.countT_rate
+#print axioms DyadicRank.Hier.countT_ops_rate
+#print axioms DyadicRank.Hier.opColumns
+#print axioms DyadicRank.Hier.plus_le_columns
+#print axioms DyadicRank.Hier.times_le_columns
+#print axioms DyadicRank.Hier.countT_columns_le
+#print axioms DyadicRank.Hier.storedT_val
+#print axioms DyadicRank.Hier.storedT_ops_le
+#print axioms DyadicRank.Hier.storedT_ops_rate
+
 #check DyadicRank.Radix.generate_eq
 #print axioms DyadicRank.Radix.consume_eq
 #print axioms DyadicRank.Radix.certified
@@ -977,7 +1071,7 @@ open Lean
           used := used.insert ax
         checked := checked + 1
       IO.println s!"{m} {data.constNames.size}"
-  unless modules == 134 && checked > 0 do
+  unless modules == 135 && checked > 0 do
     throwError "Unexpected scope: {modules} modules with {checked} declarations"
   IO.println s!"MODULES={modules} DECLARATIONS={checked} THEOREMS={theorems}"
   IO.println s!"AXIOMS={used.size} NONSTANDARD=0"
