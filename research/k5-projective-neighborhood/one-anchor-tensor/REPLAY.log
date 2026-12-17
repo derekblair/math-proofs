@@ -1,0 +1,18 @@
+gamma,pin,core,threshold 7/10 14721783/8296000 31010153409/17474800000 354913/200000
+gamma,pin,core,threshold 9/10 15327/8000 392475721/204840000 479003/250000
+aggregate_zeros 48
+borders 1420
+cap_rejections 85
+dependent 2490
+exact_box_comparisons 6202
+explicit_global_rank_checks 1
+independent_rank_tests 480
+nonzero_K5_results 6
+pivot_descents 3739
+signed_K5_checks 250
+singleton_two_anchor_tests 30
+tensor_order_1 80
+tensor_order_2 80
+tensor_order_3 80
+zero_child_skips 1043
+passed
