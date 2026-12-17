@@ -371,7 +371,6 @@ open Finset Emit
 section Domain
 variable {V I : Type} {b a : ℕ}
 
-open scoped Classical in
 /-- The input cells of a guess: the anchor column, the second label, and the
 pair of representatives of each type, indexed by the type's number. -/
 inductive GuessSlot (V : Type) (a : ℕ)

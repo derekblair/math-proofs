@@ -1,4 +1,5 @@
 import MathProofs.ATSPCore.CellMachine
+import MathProofs.ATSPCore.CellRename
 
 /-! One enumeration level on cells. The body runs once for each element of a
 list, in the order of the list, while nothing has been found. A forward pass
@@ -19,6 +20,65 @@ structure Level (A α : Type) where
   go : A
 
 variable {A α : Type} [DecidableEq A]
+
+variable {B : Type} [DecidableEq B]
+
+/-- The cells a renamed command writes are the renamed written cells. -/
+lemma mem_writes_rename (f : A → B) (p : Cmd A) (z : B) :
+    z ∈ (p.rename f).writes ↔ ∃ z' ∈ p.writes, f z' = z := by
+  induction p generalizing z with
+  | nop => simp [Cmd.rename, Cmd.writes]
+  | gate g a b c =>
+    simp only [Cmd.rename, Cmd.writes, Finset.mem_singleton]
+    constructor
+    · intro h
+      exact ⟨c, rfl, h.symm⟩
+    · rintro ⟨z', rfl, e⟩
+      exact e.symm
+  | seq p q ihp ihq =>
+    constructor
+    · intro h
+      have h₁ : z ∈ (p.rename f).writes ∪ (q.rename f).writes := h
+      rcases Finset.mem_union.mp h₁ with h | h
+      · obtain ⟨z', hz', e⟩ := ihp z |>.mp h
+        refine ⟨z', ?_, e⟩
+        simp only [Cmd.writes, Finset.mem_union]
+        exact Or.inl hz'
+      · obtain ⟨z', hz', e⟩ := ihq z |>.mp h
+        refine ⟨z', ?_, e⟩
+        simp only [Cmd.writes, Finset.mem_union]
+        exact Or.inr hz'
+    · rintro ⟨z', hz', e⟩
+      simp only [Cmd.writes, Finset.mem_union] at hz'
+      rcases hz' with hz' | hz'
+      · exact Finset.mem_union.mpr (Or.inl (ihp z |>.mpr ⟨z', hz', e⟩))
+      · exact Finset.mem_union.mpr (Or.inr (ihq z |>.mpr ⟨z', hz', e⟩))
+  | test a p q ihp ihq =>
+    constructor
+    · intro h
+      have h₁ : z ∈ (p.rename f).writes ∪ (q.rename f).writes := h
+      rcases Finset.mem_union.mp h₁ with h | h
+      · obtain ⟨z', hz', e⟩ := ihp z |>.mp h
+        refine ⟨z', ?_, e⟩
+        simp only [Cmd.writes, Finset.mem_union]
+        exact Or.inl hz'
+      · obtain ⟨z', hz', e⟩ := ihq z |>.mp h
+        refine ⟨z', ?_, e⟩
+        simp only [Cmd.writes, Finset.mem_union]
+        exact Or.inr hz'
+    · rintro ⟨z', hz', e⟩
+      simp only [Cmd.writes, Finset.mem_union] at hz'
+      rcases hz' with hz' | hz'
+      · exact Finset.mem_union.mpr (Or.inl (ihp z |>.mpr ⟨z', hz', e⟩))
+      · exact Finset.mem_union.mpr (Or.inr (ihq z |>.mpr ⟨z', hz', e⟩))
+  | loop k a p ih =>
+    constructor
+    · intro h
+      have h₁ : z ∈ (p.rename f).writes := h
+      obtain ⟨z', hz', e⟩ := ih z |>.mp h₁
+      exact ⟨z', hz', e⟩
+    · rintro ⟨z', hz', e⟩
+      exact ih z |>.mpr ⟨z', hz', e⟩
 
 /-- The cells a level owns. -/
 def Level.cells (L : Level A α) (l : List α) : Finset A :=
@@ -134,6 +194,26 @@ lemma Level.again_writes (L : Level A α) (l : List α) (hit : A) :
   rcases Finset.mem_union.mp h₁ with h | h
   · exact Finset.mem_singleton.mpr (mem_writes_orInto.mp h)
   · exact h
+
+/-- The cells of a level: a pending cell, a cursor cell or one of the two flags. -/
+lemma Level.mem_cells_iff (L : Level A α) (l : List α) (z : A) :
+    z ∈ L.cells l ↔ (∃ x ∈ l, L.wait x = z) ∨ (∃ x ∈ l, L.cur x = z) ∨ z = L.seen ∨ z = L.go := by
+  constructor
+  · intro h
+    rcases Finset.mem_union.mp h with h | h
+    · rcases Finset.mem_union.mp h with h | h
+      · obtain ⟨x, hx, e⟩ := List.mem_map.mp (List.mem_toFinset.mp h)
+        exact Or.inl ⟨x, hx, e.symm⟩
+      · obtain ⟨x, hx, e⟩ := List.mem_map.mp (List.mem_toFinset.mp h)
+        exact Or.inr (Or.inl ⟨x, hx, e.symm⟩)
+    · rcases Finset.mem_insert.mp h with e | e
+      · exact Or.inr (Or.inr (Or.inl e))
+      · exact Or.inr (Or.inr (Or.inr (Finset.mem_singleton.mp e)))
+  · rintro (⟨x, hx, rfl⟩ | ⟨x, hx, rfl⟩ | rfl | rfl)
+    · exact Level.wait_mem_cells L hx
+    · exact Level.cur_mem_cells L hx
+    · exact Level.seen_mem_cells L l
+    · exact Level.go_mem_cells L l
 
 /-- Membership of a pending cell among the cells of the level. -/
 lemma Level.wait_mem_cells (L : Level A α) {l : List α} {x : α} (hx : x ∈ l) :
