@@ -14,6 +14,7 @@ import HasseGridSize
 import HasseController
 import HasseConsumer
 import HassePoints
+import HassePairs
 
 /-! Executable regression checks for the two standalone report trees.
 Run after building the modules listed in VERIFY-187.md. -/
@@ -635,6 +636,38 @@ def testGridRound (I : Input) : Bool :=
       m ≤ Layout.gridOfCost (Exec.core I).length I.n && ptPorts.all (fun k => t k == g k)
   | none => false
 
+/-- The pairs layer at width `w`: the unit lies on stacks 0 to 6, the left pair on 7 and 8,
+the right pair on 9 and 10, the output pair on 11 and 12, the scaling word on 13 and the
+scratch stacks on 14 and 15. Every operation must take exactly its cost, leave the words of
+the exact integer components on the output pair, keep the stacks it restores, and empty
+every other stack. -/
+def testPairs (w : ℕ) (x y z v k : ℤ) : Bool :=
+  let u : Arith.Wiring ℕ := ⟨0,1,2,3,4,5,6⟩
+  let a : Arith.Pair ℕ := ⟨7,8⟩
+  let b : Arith.Pair ℕ := ⟨9,10⟩
+  let o : Arith.Pair ℕ := ⟨11,12⟩
+  let ks : List ℕ := List.range 16
+  let s : Store ℕ := storeOf [(7,enc w x),(8,enc w y),(9,enc w z),(10,enc w v)]
+  let sa : Store ℕ := storeOf [(7,enc w x),(8,enc w y)]
+  let ss : Store ℕ := storeOf [(7,enc w x),(8,enc w y),(13,enc w k)]
+  let run (F : Flow ℕ) (c : ℕ) (start : Store ℕ) : Option (Store ℕ) :=
+    match simulateC ks 32 (flowProg F) (c / 32 + 2) 0
+      (some (F.entry some none),(ks.map start).toArray) with
+    | some (t,m) => if m == c then some t else none
+    | none => none
+  let out (F : Flow ℕ) (c : ℕ) (start : Store ℕ) (n d : ℤ) (kept : List ℕ) : Bool :=
+    match run F c start with
+    | some t => t 11 == enc w n && t 12 == enc w d &&
+        (List.range 16).all (fun i => i == 11 || i == 12 || (kept.contains i && t i == start i) ||
+          t i == [])
+    | none => false
+  out (Arith.pairMul u a b o 14) (Arith.pairMulCost w) s (x*z) (y*v) [] &&
+    out (Arith.pairAdd u a b o 13 14 15) (Arith.pairAddCost w) s (x*v+z*y) (y*v) [] &&
+    out (Arith.pairNeg u a o 14) (Arith.pairNegCost w) sa (-x) y [] &&
+    out (Arith.pairScale u 13 a o 14 15) (Arith.pairScaleCost w) ss (x*k) y [13] &&
+    out (Arith.pairMove a o 14) (4*w+4) sa x y [] &&
+    out (Arith.pairCopy a o 14 15) (6*w+6) sa x y [7,8]
+
 /-- Order words on `m` core positions: increasing, decreasing, rotated, and odd
 positions before even ones. On two chains the words give different censuses. -/
 def censusWords (m : ℕ) : List (List ℕ) :=
@@ -725,5 +758,12 @@ def censusWords (m : ℕ) : List (List ℕ) :=
   unless [antichainInput 0, antichainInput 1].all testGridRound do
     throw <| IO.userError "grid stage in a round"
   IO.println "Passed the grid stage in the store of a round, for the empty core order over zero and one labels."
+  let pairVals : List ℤ := [-3,0,2]
+  let pairCases : List (ℤ × ℤ × ℤ × ℤ × ℤ) :=
+    pairVals.flatMap fun x => pairVals.flatMap fun y => pairVals.flatMap fun z =>
+      pairVals.flatMap fun v => [-5,3].flatMap fun k => [(x,y,z,v,k)]
+  unless pairCases.all (fun c => testPairs 8 c.1 c.2.1 c.2.2.1 c.2.2.2.1 c.2.2.2.2) do
+    throw <| IO.userError "pairs layer"
+  IO.println "Passed the unreduced pairs layer: multiply, add, negate, scale, move and copy at their exact costs."
 
 end HasseCoverChecks
