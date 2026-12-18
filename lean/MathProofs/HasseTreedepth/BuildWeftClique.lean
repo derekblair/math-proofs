@@ -1726,6 +1726,161 @@ theorem pt_adjD : PT M fun q : AdjEnv => adjD q.1 q.2.1 q.2.2.1 q.2.2.2 := pts_a
 
 end Adj
 
+/-! ### The list of descriptors in polynomial time -/
+
+section Ndesc
+
+variable {M : CostModel}
+
+/-- The data of the descriptor list: `k`, `n`, `m`, `W`, `R` and the clauses. -/
+abbrev DescEnv := ℕ × ℕ × ℕ × ℕ × ℕ × List (List Leaf)
+
+theorem DescEnv.k' : PTS M fun q : DescEnv => q.1 := PTS.fst
+theorem DescEnv.n' : PTS M fun q : DescEnv => q.2.1 := PTS.snd.fst'
+theorem DescEnv.m' : PTS M fun q : DescEnv => q.2.2.1 := PTS.snd.snd'.fst'
+theorem DescEnv.W' : PTS M fun q : DescEnv => q.2.2.2.1 := PTS.snd.snd'.snd'.fst'
+theorem DescEnv.R' : PTS M fun q : DescEnv => q.2.2.2.2.1 := PTS.snd.snd'.snd'.snd'.fst'
+theorem DescEnv.cnf' : PTS M fun q : DescEnv => q.2.2.2.2.2 := PTS.snd.snd'.snd'.snd'.snd'
+
+/-- A descriptor from its eight numbers. -/
+theorem NDesc.mk' {α : Type} [Code α] {t c1 c2 c3 c4 c5 c6 c7 : α → ℕ} (h1 : PTS M t) (h2 : PTS M c1)
+    (h3 : PTS M c2) (h4 : PTS M c3) (h5 : PTS M c4) (h6 : PTS M c5) (h7 : PTS M c6) (h8 : PTS M c7) :
+    PTS M fun a => (⟨t a, c1 a, c2 a, c3 a, c4 a, c5 a, c6 a, c7 a⟩ : NDesc) :=
+  (h1.pair (h2.pair (h3.pair (h4.pair (h5.pair (h6.pair (h7.pair h8))))))).recode fun _ => rfl
+
+macro_rules | `(tactic| pts_ext) => `(tactic| apply NDesc.mk')
+
+theorem pts_slotD : PTS M fun q : ℕ × ℕ => slotD q.1 q.2 := by unfold slotD; pts
+
+theorem pts_selD : PTS M fun q : ℕ × ℕ × ℕ × ℕ × ℕ => selD q.1 q.2.1 q.2.2.1 q.2.2.2.1 q.2.2.2.2 := by
+  unfold selD; pts
+
+theorem pts_negD : PTS M fun q : ℕ × ℕ × ℕ × ℕ × ℕ × ℕ × ℕ =>
+    negD q.1 q.2.1 q.2.2.1 q.2.2.2.1 q.2.2.2.2.1 q.2.2.2.2.2.1 q.2.2.2.2.2.2 := by
+  unfold negD; pts
+
+theorem pts_gapD : PTS M fun q : ℕ × ℕ × ℕ × ℕ × ℕ => gapD q.1 q.2.1 q.2.2.1 q.2.2.2.1 q.2.2.2.2 := by
+  unfold gapD; pts
+
+macro_rules | `(tactic| pts_ext) => `(tactic| apply pts_slotD)
+macro_rules | `(tactic| pts_ext) => `(tactic| apply pts_selD)
+macro_rules | `(tactic| pts_ext) => `(tactic| apply pts_negD)
+macro_rules | `(tactic| pts_ext) => `(tactic| apply pts_gapD)
+
+theorem pts_slotTuples : PTS M fun q : ℕ × ℕ => slotTuples q.1 q.2 :=
+  (PTS.range' PTS.fst).product' (PTS.range' PTS.snd) |>.of_eq fun _ => rfl
+
+theorem pts_selTuples : PTS M fun q : ℕ × ℕ × ℕ × ℕ => selTuples q.1 q.2.1 q.2.2.1 q.2.2.2 :=
+  ((PTS.range' PTS.fst).product' ((PTS.range' PTS.snd.fst').product'
+    ((PTS.range' PTS.snd.snd'.fst').product'
+      ((PTS.range' (PTS.snd.snd'.snd'.add (PTS.const 1))).product'
+        (PTS.range' (PTS.snd.snd'.snd'.add (PTS.const 1))))))) |>.of_eq fun _ => rfl
+
+theorem pts_negTuples : PTS M fun q : ℕ × ℕ × ℕ × ℕ × ℕ =>
+    negTuples q.1 q.2.1 q.2.2.1 q.2.2.2.1 q.2.2.2.2 :=
+  ((PTS.range' PTS.fst).product' ((PTS.range' PTS.snd.fst').product'
+    ((PTS.range' PTS.snd.fst').product' ((PTS.range' PTS.snd.snd'.fst').product'
+      ((PTS.range' PTS.snd.snd'.snd'.fst').product'
+        ((PTS.range' PTS.snd.snd'.snd'.snd').product'
+          (PTS.range' PTS.snd.snd'.snd'.snd'))))))) |>.of_eq fun _ => rfl
+
+theorem pts_gapTuples : PTS M fun q : ℕ × ℕ × ℕ × ℕ => gapTuples q.1 q.2.1 q.2.2.1 q.2.2.2 :=
+  ((PTS.range' PTS.fst).product' ((PTS.range' (PTS.snd.fst'.add (PTS.const 1))).product'
+    ((PTS.range' PTS.snd.snd'.fst').product'
+      ((PTS.range' (PTS.snd.snd'.snd'.add (PTS.const 1))).product'
+        (PTS.range' (PTS.snd.snd'.snd'.add (PTS.const 1))))))) |>.of_eq fun _ => rfl
+
+/-- The clause of a vertex, from the clauses and its first index. -/
+theorem DescEnv.clauseJ : PTS M fun q : DescEnv × ℕ => clauseOf q.1.2.2.2.2.2 q.2 :=
+  PTS.getD' (PTS.fst.comp DescEnv.cnf') PTS.snd []
+
+/-- The leaf of a vertex, from the clauses and its first two indices. -/
+theorem DescEnv.leafJR : PTS M fun q : DescEnv × ℕ × ℕ => leafOf q.1.2.2.2.2.2 q.2.1 q.2.2 :=
+  PTS.getD' ((PTS.fst.pair PTS.snd.fst').comp DescEnv.clauseJ) PTS.snd.snd' Leaf.dflt
+
+/-- The projections of the five components of a tuple `(i, j, r, p₁, p₂)`. -/
+theorem T5.i {α : Type} [Code α] : PTS M fun q : α × ℕ × ℕ × ℕ × ℕ × ℕ => q.2.1 := PTS.snd.fst'
+theorem T5.j {α : Type} [Code α] : PTS M fun q : α × ℕ × ℕ × ℕ × ℕ × ℕ => q.2.2.1 := PTS.snd.snd'.fst'
+theorem T5.r {α : Type} [Code α] : PTS M fun q : α × ℕ × ℕ × ℕ × ℕ × ℕ => q.2.2.2.1 := PTS.snd.snd'.snd'.fst'
+theorem T5.p1 {α : Type} [Code α] : PTS M fun q : α × ℕ × ℕ × ℕ × ℕ × ℕ => q.2.2.2.2.1 := PTS.snd.snd'.snd'.snd'.fst'
+theorem T5.p2 {α : Type} [Code α] : PTS M fun q : α × ℕ × ℕ × ℕ × ℕ × ℕ => q.2.2.2.2.2 := PTS.snd.snd'.snd'.snd'.snd'
+
+/-- The check of a selection, from the clauses and its indices `(i, j, r, p₁, p₂)`. -/
+theorem pts_selValidD' : PTS M fun q : DescEnv × ℕ × ℕ × ℕ × ℕ × ℕ =>
+    selValidD q.1.2.2.2.2.2 q.2.1 q.2.2.1 q.2.2.2.1 q.2.2.2.2.1 q.2.2.2.2.2 := by
+  have hcl : PTS M fun q : DescEnv × ℕ × ℕ × ℕ × ℕ × ℕ => clauseOf q.1.2.2.2.2.2 q.2.1 :=
+    (PTS.fst.pair T5.i).comp DescEnv.clauseJ
+  have hleaf : PTS M fun q : DescEnv × ℕ × ℕ × ℕ × ℕ × ℕ => leafOf q.1.2.2.2.2.2 q.2.1 q.2.2.1 :=
+    (PTS.fst.pair (T5.i.pair T5.j)).comp DescEnv.leafJR
+  have hs : PTS M fun q : DescEnv × ℕ × ℕ × ℕ × ℕ × ℕ =>
+      (clauseOf q.1.2.2.2.2.2 q.2.1, (q.2.2.1, (leafOf q.1.2.2.2.2.2 q.2.1 q.2.2.1,
+        (q.2.2.2.1, (q.2.2.2.2.1, q.2.2.2.2.2))))) :=
+    hcl.pair (T5.j.pair (hleaf.pair (T5.r.pair (T5.p1.pair T5.p2))))
+  exact (hs.comp pts_selValidL).of_eq fun q => selValidD_eq _ _ _ _ _ _
+
+/-- The check of a certificate, from the clauses and its indices `(i, s, s', j, r, u, u')`. -/
+theorem pts_negValidD' : PTS M fun q : DescEnv × ℕ × ℕ × ℕ × ℕ × ℕ × ℕ × ℕ =>
+    negValidD q.1.2.2.2.2.2 q.2.1 q.2.2.1 q.2.2.2.1 q.2.2.2.2.1 q.2.2.2.2.2.1 q.2.2.2.2.2.2.1
+      q.2.2.2.2.2.2.2 := by
+  have hj : PTS M fun q : DescEnv × ℕ × ℕ × ℕ × ℕ × ℕ × ℕ × ℕ => q.2.2.2.2.1 :=
+    PTS.snd.snd'.snd'.snd'.fst'
+  have hr : PTS M fun q : DescEnv × ℕ × ℕ × ℕ × ℕ × ℕ × ℕ × ℕ => q.2.2.2.2.2.1 :=
+    PTS.snd.snd'.snd'.snd'.snd'.fst'
+  have hu : PTS M fun q : DescEnv × ℕ × ℕ × ℕ × ℕ × ℕ × ℕ × ℕ => q.2.2.2.2.2.2.1 :=
+    PTS.snd.snd'.snd'.snd'.snd'.snd'.fst'
+  have hu' : PTS M fun q : DescEnv × ℕ × ℕ × ℕ × ℕ × ℕ × ℕ × ℕ => q.2.2.2.2.2.2.2 :=
+    PTS.snd.snd'.snd'.snd'.snd'.snd'.snd'
+  have hcl : PTS M fun q : DescEnv × ℕ × ℕ × ℕ × ℕ × ℕ × ℕ × ℕ => clauseOf q.1.2.2.2.2.2 q.2.1 :=
+    (PTS.fst.pair PTS.snd.fst').comp DescEnv.clauseJ
+  have hleaf : PTS M fun q : DescEnv × ℕ × ℕ × ℕ × ℕ × ℕ × ℕ × ℕ =>
+      leafOf q.1.2.2.2.2.2 q.2.1 q.2.2.2.2.1 :=
+    (PTS.fst.pair (PTS.snd.fst'.pair hj)).comp DescEnv.leafJR
+  have hs : PTS M fun q : DescEnv × ℕ × ℕ × ℕ × ℕ × ℕ × ℕ × ℕ =>
+      (clauseOf q.1.2.2.2.2.2 q.2.1, (q.2.2.2.2.1,
+        (leafOf q.1.2.2.2.2.2 q.2.1 q.2.2.2.2.1,
+          (q.2.2.2.2.2.1, (q.2.2.2.2.2.2.1, q.2.2.2.2.2.2.2))))) :=
+    hcl.pair (hj.pair (hleaf.pair (hr.pair (hu.pair hu'))))
+  exact (hs.comp pts_negValidL).of_eq fun q => negValidD_eq _ _ _ _ _ _ _ _
+
+/-- The check of a gap, from the clauses and its indices `(i, g, j, lo, hi)`. -/
+theorem pts_gapValidD' : PTS M fun q : DescEnv × ℕ × ℕ × ℕ × ℕ × ℕ =>
+    gapValidD q.1.1 q.1.2.2.2.2.2 q.2.1 q.2.2.1 q.2.2.2.1 q.2.2.2.2.1 q.2.2.2.2.2 := by
+  have hcl : PTS M fun q : DescEnv × ℕ × ℕ × ℕ × ℕ × ℕ => clauseOf q.1.2.2.2.2.2 q.2.1 :=
+    (PTS.fst.pair T5.i).comp DescEnv.clauseJ
+  have hleaf : PTS M fun q : DescEnv × ℕ × ℕ × ℕ × ℕ × ℕ => leafOf q.1.2.2.2.2.2 q.2.1 q.2.2.2.1 :=
+    (PTS.fst.pair (T5.i.pair T5.r)).comp DescEnv.leafJR
+  have hk : PTS M fun q : DescEnv × ℕ × ℕ × ℕ × ℕ × ℕ => q.1.1 := PTS.fst.comp DescEnv.k'
+  have hs : PTS M fun q : DescEnv × ℕ × ℕ × ℕ × ℕ × ℕ =>
+      (q.1.1, (clauseOf q.1.2.2.2.2.2 q.2.1, (q.2.2.2.1,
+        (leafOf q.1.2.2.2.2.2 q.2.1 q.2.2.2.1, (q.2.2.1, (q.2.2.2.2.1, q.2.2.2.2.2)))))) :=
+    hk.pair (hcl.pair (T5.r.pair (hleaf.pair (T5.j.pair (T5.p1.pair T5.p2)))))
+  exact (hs.comp pts_gapValidL).of_eq fun q => gapValidD_eq _ _ _ _ _ _ _
+
+theorem pts_selL : PTS M fun q : DescEnv => selL q.2.2.1 q.2.2.2.1 q.2.2.2.2.1 q.1 q.2.2.2.2.2 := by
+  have hT : PTS M fun q : DescEnv => selTuples q.2.2.1 q.2.2.2.1 q.2.2.2.2.1 q.1 :=
+    (DescEnv.m'.pair (DescEnv.W'.pair (DescEnv.R'.pair DescEnv.k'))).comp pts_selTuples
+  exact ((PTS.filter₂ hT pts_selValidD').comp (PTS.map' pts_selD)) |>.of_eq fun q => rfl
+
+theorem pts_negL : PTS M fun q : DescEnv => negL q.2.2.1 q.1 q.2.2.2.1 q.2.2.2.2.1 q.2.1 q.2.2.2.2.2 := by
+  have hT : PTS M fun q : DescEnv => negTuples q.2.2.1 q.1 q.2.2.2.1 q.2.2.2.2.1 q.2.1 :=
+    (DescEnv.m'.pair (DescEnv.k'.pair (DescEnv.W'.pair (DescEnv.R'.pair DescEnv.n')))).comp
+      pts_negTuples
+  exact ((PTS.filter₂ hT pts_negValidD').comp (PTS.map' pts_negD)) |>.of_eq fun q => rfl
+
+theorem pts_gapL : PTS M fun q : DescEnv => gapL q.2.2.1 q.1 q.2.2.2.1 q.2.1 q.2.2.2.2.2 := by
+  have hT : PTS M fun q : DescEnv => gapTuples q.2.2.1 q.1 q.2.2.2.1 q.2.1 :=
+    (DescEnv.m'.pair (DescEnv.k'.pair (DescEnv.W'.pair DescEnv.n'))).comp pts_gapTuples
+  exact ((PTS.filter₂ hT pts_gapValidD').comp (PTS.map' pts_gapD)) |>.of_eq fun q => rfl
+
+/-- **The list of descriptors is built in polynomial time.** -/
+theorem pts_ndescL : PTS M fun q : DescEnv =>
+    ndescL q.1 q.2.1 q.2.2.1 q.2.2.2.1 q.2.2.2.2.1 q.2.2.2.2.2 := by
+  have hslots : PTS M fun q : DescEnv => (slotTuples q.1 q.2.1).map (fun q => slotD q.1 q.2) :=
+    ((DescEnv.k'.pair DescEnv.n').comp pts_slotTuples).comp (PTS.map' pts_slotD) |>.of_eq fun q => rfl
+  exact (hslots.append' (pts_selL.append' (pts_negL.append' pts_gapL))).of_eq fun q => rfl
+
+end Ndesc
+
 end Param
 
 end HasseTreedepth
