@@ -69,11 +69,6 @@ theorem le_two_pow (x a : ℕ) : x^a ≤ 2^(a*x) :=
     _ = 2^(x*a) := by rw [← pow_mul]
     _ = 2^(a*x) := by rw [Nat.mul_comm]
 
-/-- A multiple of a power is below the power of two of its exponent and binary length. -/
-theorem mul_le_two_pow {x a c e : ℕ} (hc : c ≤ 2^e) : c*x^a ≤ 2^(e+a*x) :=
-  calc c*x^a ≤ 2^e*2^(a*x) := Nat.mul_le_mul hc (le_two_pow x a)
-    _ = 2^(e+a*x) := (pow_add 2 e (a*x)).symm
-
 /-- The seventh power of `c+2` is below the exponential factor. -/
 theorem pow_le_expl (c : ℕ) : (c+2)^7 ≤ expl c := by
   unfold expl
@@ -1124,14 +1119,6 @@ theorem three_le_two_pow {a b c e : ℕ} (h1 : a ≤ 2^e) (h2 : b ≤ 2^e) (h3 :
     a+b+c ≤ 2^(e+2) :=
   (Nat.le_add_right (a+b+c) (2^e)).trans (four_le_two_pow h1 h2 h3 le_rfl)
 
-/-- A product of four powers of two and a fifth factor. -/
-theorem pow2_5 (a b c d : ℕ) (X : ℕ) : 2^a*2^b*2^c*2^d*X = 2^(a+b+c+d)*X := by
-  rw [two_pow_mul,two_pow_mul,two_pow_mul]
-
-/-- A product of three powers of two, a fourth one and a fifth factor. -/
-theorem pow2_5' (a b c d : ℕ) (X : ℕ) : 2^a*2^b*2^c*(2^d*X) = 2^(a+b+c+d)*X := by
-  rw [two_pow_mul,two_pow_mul,← mul_assoc,two_pow_mul]
-
 /-- A power of two times a power of two times a factor. -/
 theorem pow2_2 (a b : ℕ) (X : ℕ) : 2^a*(2^b*X) = 2^(a+b)*X := by
   rw [← mul_assoc,two_pow_mul]
@@ -1256,18 +1243,6 @@ theorem points_sq_two_pow (h n : ℕ) :
     _ = (2^(pointsExp h)*2^(pointsExp h)) * ((n+1)*(n+1)) := by ring
     _ = 2^(pointsExp h + pointsExp h) * (n+1)^2 := by rw [two_pow_mul]; ring
     _ = 2^(2*pointsExp h) * (n+1)^2 := by rw [show pointsExp h + pointsExp h = 2*pointsExp h by ring]
-
-/-- The cube of the number of grid points and one, below a power of two times the cube
-of the number of labels and one. -/
-theorem points_cube_two_pow (h n : ℕ) :
-    (points h n + 1)^3 ≤ 2^(3*pointsExp h) * (n+1)^3 := by
-  have h1 : (points h n + 1)^3 ≤ (2^(pointsExp h) * (n+1))^3 :=
-    Nat.pow_le_pow_left (points_two_pow h n) 3
-  calc (points h n + 1)^3 ≤ (2^(pointsExp h) * (n+1))^3 := h1
-    _ = (2^(pointsExp h)*2^(pointsExp h)*2^(pointsExp h)) * ((n+1)*(n+1)*(n+1)) := by ring
-    _ = 2^(pointsExp h + pointsExp h + pointsExp h) * (n+1)^3 := by rw [two_pow_mul,two_pow_mul]; ring
-    _ = 2^(3*pointsExp h) * (n+1)^3 := by
-        rw [show pointsExp h + pointsExp h + pointsExp h = 3*pointsExp h by ring]
 
 /-- The exponential factor of the columns, below a power of two. -/
 theorem expl_le (c : ℕ) : expl c ≤ 2^((c+2)*(c+2)+1+7*(c+3)) := by

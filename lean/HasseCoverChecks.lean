@@ -13,6 +13,7 @@ import HasseGridFilter
 import HasseGridSize
 import HasseController
 import HasseConsumer
+import HassePoints
 
 /-! Executable regression checks for the two standalone report trees.
 Run after building the modules listed in VERIFY-187.md. -/
@@ -591,6 +592,49 @@ def testConsumer (I : Input) (total : ℕ) : Bool :=
       | none => false)
   | none => false
 
+/-- Layout registers on their own stacks for the checks of the points stage: the grid
+stacks on 200 to 289, the other stacks on 300 to 327, and the core length and the number
+of labels on the order stage's own stacks. -/
+def ptIdx : Layout.Reg → ℕ
+  | .H => loopIdx .size
+  | .Nv => loopIdx .width
+  | .grid x => 200 + gridIdx x
+  | x => 300 + x.ctorIdx
+
+/-- The stacks of the checks of the points stage: the order stage's own stacks, the layout
+stacks, the bit length on 400 and the output on 401. -/
+def ptPorts : List ℕ :=
+  (List.range 10) ++ (List.range 90).map (· + 200) ++ (List.range 28).map (· + 300) ++ [400,401]
+
+/-- The bit length flow of the interpolation stage from `n` labels: it must lay `n²+2` cells
+down on the bit length stack, within its bound, and restore every other stack. -/
+def testInterpWidth (n : ℕ) : Bool :=
+  let F := Points.interpWidthFlow loopIdx ptIdx 400
+  let s : Store ℕ := storeOf [(loopIdx .width, unary n)]
+  match simulateC ptPorts 32 (flowProg F) (Points.interpWidthCost n / 32 + 2) 0
+      (some (F.entry some none),(ptPorts.map s).toArray) with
+  | some (t,m) =>
+      m ≤ Points.interpWidthCost n && t 400 == unary (Points.interpWidth n) &&
+        ptPorts.all (fun k => k == 400 || t k == s k)
+  | none => false
+
+/-- The grid stage in the store of a round: from the store of the order stage's only round
+on `I`, with the bit length of the interpolation stage on the bit length stack and every
+other stack empty, the grid stage must leave the grid store of the round's core order on
+the layout stacks, within its bound, and change no other stack. -/
+def testGridRound (I : Input) : Bool :=
+  let r := loopIdx
+  let b : Store ℕ := fun _ => []
+  let w := Points.interpWidth I.n
+  let s := Cons.staged r I 0 400 w b
+  let g := Points.gridded r ptIdx I 0 400 w b
+  let F := Layout.gridOf ptIdx
+  match simulateC ptPorts 32 (flowProg F) (Layout.gridOfCost (Exec.core I).length I.n / 32 + 2) 0
+      (some (F.entry some none),(ptPorts.map s).toArray) with
+  | some (t,m) =>
+      m ≤ Layout.gridOfCost (Exec.core I).length I.n && ptPorts.all (fun k => t k == g k)
+  | none => false
+
 /-- Order words on `m` core positions: increasing, decreasing, rotated, and odd
 positions before even ones. On two chains the words give different censuses. -/
 def censusWords (m : ℕ) : List (List ℕ) :=
@@ -675,5 +719,11 @@ def censusWords (m : ℕ) : List (List ℕ) :=
       (List.range 6).all (fun n => testConsumer (antichainInput n) n.factorial) do
     throw <| IO.userError "consumer"
   IO.println "Passed consumer checks with a stage pushing the word of one, on chains and antichains."
+  unless (List.range 6).all testInterpWidth do
+    throw <| IO.userError "interpolation width flow"
+  IO.println "Passed the bit length flow of the interpolation stage."
+  unless [antichainInput 0, antichainInput 1].all testGridRound do
+    throw <| IO.userError "grid stage in a round"
+  IO.println "Passed the grid stage in the store of a round, for the empty core order over zero and one labels."
 
 end HasseCoverChecks

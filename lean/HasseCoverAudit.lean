@@ -32,10 +32,7 @@ import UnimodularVertex
 import VertexCoverGap
 import WilsonLift
 import HasseLoops
-import HasseOrderTerm
-import HasseGridSize
-import HasseController
-import HasseConsumer
+import HassePoints
 
 /-! Run against fresh copies of the two standalone report trees.
 Only declarations owned by the listed modules enter the totals. -/
@@ -95,7 +92,7 @@ open Lean
     `HasseMinorBuild, `HasseMinorSweep, `HasseMinorRounds,
     `HasseGridFilter, `HasseGridTables, `HasseGridLayout,
     `HasseGridSize, `HasseController, `HasseStage,
-    `HasseConsumer]
+    `HasseConsumer, `HassePoints]
   let mut seen : Std.HashSet Name := {}
   let mut used : Std.HashSet Name := {}
   let mut entries := 0
@@ -116,7 +113,7 @@ open Lean
         used := used.insert a
   IO.println s!"{seen.size} modules, {entries} stored entries, {checked} declarations, {theorems} theorem entries"
   IO.println s!"Axiom union {used.toList.mergeSort (fun a b => a.toString < b.toString)}"
-  unless seen.size == names.length && theorems ≥ 1217 do throwError "incomplete audit"
+  unless seen.size == names.length && theorems ≥ 1419 do throwError "incomplete audit"
 
 #print axioms HasseVertexCoverFPT.count_at_most_factorial
 #print axioms HasseVertexCoverFPT.hasseCover_at_most_n
@@ -982,23 +979,44 @@ open Lean
 #print axioms HasseCounting.Stack.Layout.sizes_runs
 #print axioms HasseCounting.Stack.Layout.start_of_sizes
 #print axioms HasseCounting.Stack.Layout.gridOf_fixed
+#print axioms HasseCounting.Stack.Ctrl.interCost_le
+#print axioms HasseCounting.Stack.Ctrl.readCost_le
+#print axioms HasseCounting.Stack.Ctrl.pairCost_le
 #print axioms HasseCounting.Stack.Ctrl.coverCost_le
+#print axioms HasseCounting.Stack.Ctrl.setupCost_le
+#print axioms HasseCounting.Stack.Ctrl.censusCost_mono
+#print axioms HasseCounting.Stack.Ctrl.sweepCost_mono
 #print axioms HasseCounting.Stack.Ctrl.censusCost_le
+#print axioms HasseCounting.Stack.Ctrl.one_le_pow_self
 #print axioms HasseCounting.Stack.Ctrl.sweepCost_le
+#print axioms HasseCounting.Stack.Ctrl.mul3_le
+#print axioms HasseCounting.Stack.Ctrl.mul4_le
+#print axioms HasseCounting.Stack.Ctrl.mul5_le
+#print axioms HasseCounting.Stack.Ctrl.pow2_le
+#print axioms HasseCounting.Stack.Ctrl.pow4_le
+#print axioms HasseCounting.Stack.Ctrl.pow5_le
+#print axioms HasseCounting.Stack.Ctrl.pow_mono
+#print axioms HasseCounting.Stack.Ctrl.types_le
+#print axioms HasseCounting.Stack.Ctrl.ids_sum
 #print axioms HasseCounting.Stack.Ctrl.bodyCost_le
+#print axioms HasseCounting.Stack.Ctrl.pow_self_le
+#print axioms HasseCounting.Stack.Ctrl.le_mul_pow2k
 #print axioms HasseCounting.Stack.Ctrl.ordersCost_le
 #print axioms HasseCounting.Stack.Ctrl.fixedNat_eq
 #print axioms HasseCounting.Stack.Ctrl.terms_eq
-#print axioms HasseCounting.Stack.Ctrl.total_nat
 #print axioms HasseCounting.Stack.Ctrl.enc_mod_add
 #print axioms HasseCounting.Stack.Ctrl.enc_value_add
 #print axioms HasseCounting.Stack.Ctrl.addTerm_enc
 #print axioms HasseCounting.Stack.Ctrl.stage_roundStore
+#print axioms HasseCounting.Stack.Ctrl.start_other
 #print axioms HasseCounting.Stack.Ctrl.stage_store
 #print axioms HasseCounting.Stack.Ctrl.acc_enc
 #print axioms HasseCounting.Stack.Ctrl.orders_terms
 #print axioms HasseCounting.Stack.Ctrl.orders_count
+#print axioms HasseCounting.Stack.Ctrl.total_nat
 #print axioms HasseCounting.Stack.Ctrl.body_runs
+#print axioms HasseCounting.Stack.Ctrl.Flow.entry_of
+#print axioms HasseCounting.Stack.Ctrl.Flow.entry_headed
 #print axioms HasseCounting.Stack.Ctrl.body_headed
 #print axioms HasseCounting.Stack.Ctrl.entry_of
 #print axioms HasseCounting.Stack.Ctrl.computes_of_consumer
@@ -1048,3 +1066,118 @@ open Lean
 #print axioms HasseCounting.Stack.Cons.preCost_bound
 #print axioms HasseCounting.Stack.Cons.headline_of_stage
 #print axioms HasseCounting.Stack.Cons.headline_of_interp
+#print axioms HasseCounting.Stack.Points.expl_pos
+#print axioms HasseCounting.Stack.Points.le_two_mul
+#print axioms HasseCounting.Stack.Points.pow_succ_le
+#print axioms HasseCounting.Stack.Points.expl_mono
+#print axioms HasseCounting.Stack.Points.two_pow_mul
+#print axioms HasseCounting.Stack.Points.le_two_pow
+#print axioms HasseCounting.Stack.Points.pow_le_expl
+#print axioms HasseCounting.Stack.Points.bound_readCost
+#print axioms HasseCounting.Stack.Points.bound_mulCost
+#print axioms HasseCounting.Stack.Points.bound_stepCost
+#print axioms HasseCounting.Stack.Points.bound_productCost
+#print axioms HasseCounting.Stack.Points.bound_signCost
+#print axioms HasseCounting.Stack.Points.bound_termCost
+#print axioms HasseCounting.Stack.Points.bound_detCost
+#print axioms HasseCounting.Stack.Points.bound_detCost'
+#print axioms HasseCounting.Stack.Points.bound_checkCost
+#print axioms HasseCounting.Stack.Points.bound_entryCost
+#print axioms HasseCounting.Stack.Points.bound_columnCost
+#print axioms HasseCounting.Stack.Points.bound_buildCost
+#print axioms HasseCounting.Stack.Points.le_sq
+#print axioms HasseCounting.Stack.Points.table_le_prod
+#print axioms HasseCounting.Stack.Points.sq_le_expl
+#print axioms HasseCounting.Stack.Points.prod_le_expl
+#print axioms HasseCounting.Stack.Points.one_le_mul_mul
+#print axioms HasseCounting.Stack.Points.rest_le
+#print axioms HasseCounting.Stack.Points.bound_rawCost
+#print axioms HasseCounting.Stack.Points.bound_augCost
+#print axioms HasseCounting.Stack.Points.bound_augsCost
+#print axioms HasseCounting.Stack.Points.bound_testsCost
+#print axioms HasseCounting.Stack.Points.bound_splitCost
+#print axioms HasseCounting.Stack.Points.one_le_mul2
+#print axioms HasseCounting.Stack.Points.one_le_mul4
+#print axioms HasseCounting.Stack.Points.succ_le_two_mul
+#print axioms HasseCounting.Stack.Points.absorb
+#print axioms HasseCounting.Stack.Points.pow_absorb
+#print axioms HasseCounting.Stack.Points.expl_ge
+#print axioms HasseCounting.Stack.Points.roundEnv_pos
+#print axioms HasseCounting.Stack.Points.table_le_roundEnv
+#print axioms HasseCounting.Stack.Points.factors_le_roundEnv
+#print axioms HasseCounting.Stack.Points.small_factors_le_roundEnv
+#print axioms HasseCounting.Stack.Points.small_table_le_roundEnv
+#print axioms HasseCounting.Stack.Points.bound_roundCost
+#print axioms HasseCounting.Stack.Points.bound_minorsCost
+#print axioms HasseCounting.Stack.Points.bound_gridRoundCost
+#print axioms HasseCounting.Stack.Points.bound_filterCost
+#print axioms HasseCounting.Stack.Points.bound_lbuild
+#print axioms HasseCounting.Stack.Points.bound_divCost
+#print axioms HasseCounting.Stack.Points.bound_decodeCost
+#print axioms HasseCounting.Stack.Points.bound_slotCost
+#print axioms HasseCounting.Stack.Points.bound_checksCost
+#print axioms HasseCounting.Stack.Points.bound_coreCost
+#print axioms HasseCounting.Stack.Points.bound_emitCost
+#print axioms HasseCounting.Stack.Points.bound_acceptCost
+#print axioms HasseCounting.Stack.Points.bound_powCost
+#print axioms HasseCounting.Stack.Points.bound_countsCost
+#print axioms HasseCounting.Stack.Points.bound_tablesCost
+#print axioms HasseCounting.Stack.Points.bound_mulUCost
+#print axioms HasseCounting.Stack.Points.bound_pow2Cost
+#print axioms HasseCounting.Stack.Points.bound_pointsCost
+#print axioms HasseCounting.Stack.Points.bound_widthCost
+#print axioms HasseCounting.Stack.Points.bound_typesCost
+#print axioms HasseCounting.Stack.Points.bound_slotsCost
+#print axioms HasseCounting.Stack.Points.points_ge
+#print axioms HasseCounting.Stack.Points.sizes_small_le
+#print axioms HasseCounting.Stack.Points.mul3_pos
+#print axioms HasseCounting.Stack.Points.sum3_le
+#print axioms HasseCounting.Stack.Points.bound_sizesCost
+#print axioms HasseCounting.Stack.Points.gridOf_gridOn
+#print axioms HasseCounting.Stack.Points.size_ne_census
+#print axioms HasseCounting.Stack.Points.width_ne_census
+#print axioms HasseCounting.Stack.Points.staged_other
+#print axioms HasseCounting.Stack.Points.base_size
+#print axioms HasseCounting.Stack.Points.base_labels
+#print axioms HasseCounting.Stack.Points.staged_core
+#print axioms HasseCounting.Stack.Points.staged_labels
+#print axioms HasseCounting.Stack.Points.grid_round
+#print axioms HasseCounting.Stack.Points.pick_length
+#print axioms HasseCounting.Stack.Points.interpOf_runs
+#print axioms HasseCounting.Stack.Points.interpOf
+#print axioms HasseCounting.Stack.Points.interpWidth_pos
+#print axioms HasseCounting.Stack.Points.interpWidth_count
+#print axioms HasseCounting.Stack.Points.interpWidthCost_le
+#print axioms HasseCounting.Stack.Points.interpWidth_le
+#print axioms HasseCounting.Stack.Points.interpWidthFlow_runs
+#print axioms HasseCounting.Stack.Points.interpWidth_runs
+#print axioms HasseCounting.Stack.Points.types_pos
+#print axioms HasseCounting.Stack.Points.one_le_mul3
+#print axioms HasseCounting.Stack.Points.mul_le_two_pow'
+#print axioms HasseCounting.Stack.Points.two_pow_succ_le
+#print axioms HasseCounting.Stack.Points.two_pow_mono
+#print axioms HasseCounting.Stack.Points.two_le_two_pow
+#print axioms HasseCounting.Stack.Points.four_le_two_pow
+#print axioms HasseCounting.Stack.Points.three_le_two_pow
+#print axioms HasseCounting.Stack.Points.pow2_2
+#print axioms HasseCounting.Stack.Points.points_eq
+#print axioms HasseCounting.Stack.Points.width_le
+#print axioms HasseCounting.Stack.Points.points_le
+#print axioms HasseCounting.Stack.Points.widthFactor_le
+#print axioms HasseCounting.Stack.Points.pointsFactor_le
+#print axioms HasseCounting.Stack.Points.width_two_pow
+#print axioms HasseCounting.Stack.Points.points_two_pow
+#print axioms HasseCounting.Stack.Points.width_sq_two_pow
+#print axioms HasseCounting.Stack.Points.points_sq_two_pow
+#print axioms HasseCounting.Stack.Points.expl_le
+#print axioms HasseCounting.Stack.Points.bound_sizesCost'
+#print axioms HasseCounting.Stack.Points.width_sq_labels
+#print axioms HasseCounting.Stack.Points.bound_tablesCost'
+#print axioms HasseCounting.Stack.Points.bound_filterCost'
+#print axioms HasseCounting.Stack.Points.gridExp_le
+#print axioms HasseCounting.Stack.Points.bound_gridOfCost
+#print axioms HasseCounting.Stack.Points.gridFactor_primitive
+#print axioms HasseCounting.Stack.Points.gridOfCost_bound
+#print axioms HasseCounting.Stack.Points.two_pow_le
+#print axioms HasseCounting.Stack.Points.interpCost_bound
+#print axioms HasseCounting.Stack.Points.headline_of_points
