@@ -1,0 +1,18 @@
+SparseC4Partition.exact_partition (a b c d : Tier) :
+  have v := (allH a b c d, oppositeU a b c d, threeH a b c d, adjacentHMedium a b c d, adjacentHTiny a b c d);
+  v = (1, 0, 0, 0, 0) ∨ v = (0, 1, 0, 0, 0) ∨ v = (0, 0, 1, 0, 0) ∨ v = (0, 0, 0, 1, 0) ∨ v = (0, 0, 0, 0, 1)
+SparseC4Partition.weighted_cycle (a b c d : Tier) (w₀ w₁ w₂ w₃ : ℚ) :
+  have w := w₀ * w₁ * w₂ * w₃;
+  allH a b c d * w + oppositeU a b c d * w + threeH a b c d * w + adjacentHMedium a b c d * w +
+      adjacentHTiny a b c d * w =
+    w
+SparseC4Partition.quarter_turn (a b c d : Tier) :
+  (allH a b c d, oppositeU a b c d, threeH a b c d, adjacentHMedium a b c d, adjacentHTiny a b c d) =
+    (allH b c d a, oppositeU b c d a, threeH b c d a, adjacentHMedium b c d a, adjacentHTiny b c d a)
+SparseC4Partition.reverse_word (a b c d : Tier) :
+  (allH a b c d, oppositeU a b c d, threeH a b c d, adjacentHMedium a b c d, adjacentHTiny a b c d) =
+    (allH a d c b, oppositeU a d c b, threeH a d c b, adjacentHMedium a d c b, adjacentHTiny a d c b)
+'SparseC4Partition.exact_partition' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SparseC4Partition.weighted_cycle' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SparseC4Partition.quarter_turn' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SparseC4Partition.reverse_word' depends on axioms: [propext, Classical.choice, Quot.sound]

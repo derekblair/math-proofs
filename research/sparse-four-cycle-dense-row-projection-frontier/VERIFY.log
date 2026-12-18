@@ -1,0 +1,9 @@
+2 4 16
+2 7 28
+3 9 81
+3 17 153
+3 26 234
+4 32 512
+PASS
+10001 rational charge controls PASS
+68796 signed isolation checks PASS
