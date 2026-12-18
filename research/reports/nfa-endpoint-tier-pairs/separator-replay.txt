@@ -1,0 +1,12 @@
+Literal DAG/token pair agreement on all 131071 binary words through length 16; all 10 states reached.
+Exact length minima and maxima agreed for every length 0 through 16.
+n=32 M(n)=31
+n=64 M(n)=105
+n=128 M(n)=309
+n=256 M(n)=865
+n=512 M(n)=2343
+n=1024 M(n)=6203
+h=2: 8191 literal bit words agree; 735 sharp grouped-run witnesses.
+h=3: 8191 literal bit words agree; 735 sharp grouped-run witnesses.
+h=4: 8191 literal bit words agree; 735 sharp grouped-run witnesses.
+h=5: 8191 literal bit words agree; 735 sharp grouped-run witnesses.
