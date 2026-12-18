@@ -1,0 +1,5 @@
+'SumnerMedian.available' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SumnerMedian.allocate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SumnerMedian.glueIndexed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SumnerMedian.allocateIndex' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SumnerMedian.embedWithBranchBudgets' depends on axioms: [propext, Classical.choice, Quot.sound]

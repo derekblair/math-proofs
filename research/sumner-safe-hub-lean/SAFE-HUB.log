@@ -1,0 +1,16 @@
+nibbles
+Lean (version 4.34.1, x86_64-unknown-linux-gnu, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)
+3b167d55f50abda2eb5ad3dca9764890c37c221f56eefe426ab28e4d5ea9b1de  -
+'MixedStar.mixed_of_large' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MixedStar.source_unique' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MixedStar.avoid_reverse_iff_sink_regular' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MixedStar.double_score' depends on axioms: [propext, Quot.sound]
+'MixedStar.mixed_iff_degreePattern' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MixedStar.avoid_iff_source_regular' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MixedStar.finite_avoid_iff_source_regular' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MixedStar.safe_hub' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MixedStar.safe_hub_22_24' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MixedStar.total_eq_pointwise' depends on axioms: [propext, Quot.sound]
+'MixedStar.deficit_sum' depends on axioms: [propext, Quot.sound]
+'MixedStar.high_reaches_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+EXIT=0

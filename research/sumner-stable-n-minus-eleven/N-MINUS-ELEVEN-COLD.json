@@ -1,0 +1,24 @@
+{
+  "n": 21,
+  "d": 10,
+  "target": 39,
+  "strict": 1146611,
+  "direct": 1082551,
+  "adaptiveThroughSix": 64059,
+  "checkedThroughSix": 128378,
+  "adaptiveTotal": 64060,
+  "checkedTotal": 153474,
+  "heights": {
+    "3": 63994,
+    "4": 62,
+    "5": 2,
+    "6": 1
+  },
+  "last": {
+    "key": "(+()-()-()-()-()-()-()-()-()-()-(+(-()-())+(-()-())+(-()-())))",
+    "h": 8,
+    "L": 26,
+    "cache": 235,
+    "checked": 25096
+  }
+}

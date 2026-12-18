@@ -1,0 +1,350 @@
+     if(i===k){
+      const L=refinedWidth(K.jobs[0],0,pos,D,useActual),R=refinedWidth(K.jobs[1],1,pos,D,useActual);
+      for(let l=L;l<=max-R;l++)if(live>>l&1){
+       if(!(cov>>l&1))found.push({l,core:K.vs,pos:[...pos]});
+       cov|=1<<l;
+      }
+      return;
+     }
+     loop:for(let p=0;p<h&&cov!==live;p++)if(!(used>>p&1)){
+      pos[i]=p;
+      for(const [a,b] of K.edges)if(Math.max(a,b)===i&&!D[pos[a]][pos[b]])continue loop;
+      inject(i+1,used|1<<p);
+     }
+    }
+    inject(0,0);
+    if(cov===live)break;
+   }
+   M.push(found);count++;
+   live&=cov;if(live===0)break;
+  }
+  data.push({h,count,live});
+  if(live){let l=0;while(!(live>>l&1))l++;
+   return {solution:{h,L:l,R:max-l,receipts:M.map(row=>row.find(x=>x.l===l))},data};
+  }
+ }
+ return {solution:null,data};
+}
+
+function verifyActual(a,C,ordered,independent,target=25){
+ const {L,h,R,receipts}=C, A=a.A;
+ if(L+h+R!==target||L<0||R<0||ordered.A.length!==receipts.length)throw Error('refined certificate size');
+ const words=new Set(independent.all.map(S=>S.map(r=>r.join("")).join("")));
+ let tested=0;
+ for(const [i,D] of ordered.A.entries()){
+  if(!words.delete(D.map(r=>r.join("")).join("")))throw Error('model order mismatch');
+  const {core,pos}=receipts[i], M=new Map(core.map((v,j)=>[v,pos[j]]));
+  if(M.size!==core.length||new Set(pos).size!==core.length||
+     pos.some(p=>p<0||p>=h)||core.some(v=>v<0||v>=A.length))throw Error('not injection');
+  let internal=0;
+  for(const v of core)for(const [w,s] of A[v])if(M.has(w)&&s===1){
+   if(!D[M.get(v)][M.get(w)])throw Error('refined core arc');
+   internal++;
+  }
+  if(internal!==core.length-1)throw Error('not a connected subtree');
+  let outside=new Set(A.map((_,v)=>v).filter(v=>!M.has(v))), jobs=[[],[]];
+  while(outside.size){
+   const U=new Set(), S=[outside.values().next().value];
+   while(S.length){
+    const v=S.pop();if(U.has(v))continue;U.add(v);
+    for(const [w] of A[v])if(!M.has(w)&&!U.has(w))S.push(w);
+   }
+   const values=[...U], hit=[];
+   for(const v of values){outside.delete(v);for(const [w,e] of A[v])if(M.has(w))hit.push({w,e});}
+   if(hit.length!==1)throw Error('refined component attachment');
+   const [{w,e}]=hit,z=M.get(w),n=values.length;
+   const u=seats(values.map(v=>A[v].flatMap(([w,s])=>U.has(w)?[[values.indexOf(w),s]]:[])));
+   const preceding=e===1;
+   const d=preceding?z:h-1-z;
+   const known=Array.from({length:d},(_,k)=>preceding?D[k][z]:D[z][z+1+k]).reduce((a,b)=>a+b,0);
+   const side=preceding?0:1;
+   const width=preceding?L:R;
+   jobs[side].push({n,deadline:Math.floor((width+d+1)/2)-known-u+n});
+  }
+  for(const J of jobs){
+   let placed=0;
+   for(const {n,deadline} of J.sort((a,b)=>a.deadline-b.deadline)){
+    placed+=n;if(placed>deadline)throw Error('refined actual feedback deadline');
+   }
+  }
+  tested++;
+ }
+ if(words.size)throw Error('missing independently enumerated model');
+ return tested;
+}
+function literalWindmill(A){
+ for(let p=0;p<A.length;p++){
+  const out=A[p].filter(([,e])=>e===1), into=A[p].filter(([,e])=>e===-1);
+  if(out.length!==1||into.length!==4||A[out[0][0]].length!==1)continue;
+  const used=new Set([p,out[0][0]]);let good=true;
+  for(const [c] of into){
+   if(used.has(c)||A[c].length!==3||A[c].some(([,e])=>e!==1)){good=false;break;}
+   used.add(c);
+   for(const [w] of A[c])if(w!==p){
+    if(used.has(w)||A[w].length!==1){good=false;break;}
+    used.add(w);
+   }
+  }
+  if(good&&used.size===14)return true;
+ }
+ return false;
+}
+function windmillArithmetic(){
+ let cases=0, counts=0;
+ for(let r=3;r<=16;r++)for(let s=1;s<=18;s++){
+  const d=Math.max((r-1)*s+r+1,r*s+Math.floor((r+1)/2)+1),N=2*d+r-2,n=r*(s+1)+2;
+  if(d<2*r||d-r-1<(r-1)*s||d-r-2<s||
+    r*d-1<=r*(r*s-1)+r*(r-1)/2+2*r)throw Error("windmill hall");
+  if(s>=Math.floor(r/2)&&N!==2*n-4+(r%2))throw Error("windmill gap");
+  for(let h=r;h<=N;h++){
+   const m=N-h;
+   if(m>=3){if(m*(h+r-1)<=2*((r-1)*m+h-r+1))throw Error('two high-receiver difference');}
+   else{if(h*d<=(r-1)*(N-1)+h)throw Error('small X sink');}
+   counts++;
+  }
+  cases++;
+ }
+ return {cases,counts};
+}
+
+
+
+function noTailWindmill(A){
+ for(let p=0;p<A.length;p++){
+  const r=A[p].length;if(r<3||A[p].some(([,d])=>d!==-1))continue;
+  const used=new Set([p]), s=[];let ok=true;
+  for(const [c] of A[p]){
+   if(used.has(c)||A[c].length<2||A[c].some(([,d])=>d!==1)){ok=false;break;}
+   used.add(c);let count=0;
+   for(const [w] of A[c])if(w!==p){
+    if(used.has(w)||A[w].length!==1){ok=false;break;}
+    used.add(w);count++;
+   }
+   if(!ok)break;s.push(count);
+  }
+  if(ok&&used.size===A.length){
+   const S=s.reduce((a,b)=>a+b,0), D=S+Math.floor((r+1)/2),host=2*D+r-2;
+   return {r,spokes:s.sort((a,b)=>a-b),D,host};
+  }
+ }
+ return null;
+}
+function auditHallArithmetic(){
+ let subsets=0,centerChecks=0;
+ for(let r=3;r<=20;r++)for(let S=r;S<=80;S++){
+  const D=S+Math.floor((r+1)/2),N=2*D+r-2,n=S+r+1;
+  if(N!==2*n-4+(r%2)||N-1<2*r||D-1<1)throw Error("no-tail budget");
+  for(let h=r;h<N;h++){const m=N-h;if(m*(h+r-1)<=2*m*(r-1))throw Error("high-to-low arcs");centerChecks++;}
+  for(let k=1;k<=r;k++)for(let b=k;b<=S-(r-k);b++){
+   if(2*(k*D-1)<=k*(2*b+2*r-(k+1)))throw Error("no-tail Hall");
+   subsets++;
+  }
+ }
+ for(let v=0;v<25;v++){
+  let n=0;
+  for(let w=0;w<25;w++)if(v!==w){
+   const a=(w-v+25)%25<=12,b=(v-w+25)%25<=12;
+   if(a===b)throw Error("cyclic host not tournament");
+   n+=a;
+  }
+  if(n!==12)throw Error("cyclic degree");
+ }
+ return {subsets,centerChecks,cyclic25MaxOutdegree:12};
+}
+
+
+function wordsEight(F7) {
+  const A=[],U=Array.from({length:256},(_,i)=>Array.from({length:8},(_,v)=>v).filter(v=>i>>v&1)), dp=new Uint8Array(256);
+  for(const B of F7.A)for(let x=0;x<64;x++){
+    const D=B.map((r,i)=>[...r,i===6?1:x>>i&1]);
+    D.push([...D.map(r=>1-r[7]),0]);
+    let score=0;
+    for(let i=0;i<8;i++)for(let j=i+1;j<8;j++)score+=D[i][j];
+    for(let S=1;S<256;S++){
+      let best=0;
+      for(const v of U[S]) {
+        const T=S^(1<<v);
+        let c=0;
+        for(const w of U[T])c+=D[v][w];
+        if(dp[T]+c>best)best=dp[T]+c;
+      }
+      dp[S]=best;
+    }
+    if(dp[255]===score)A.push(D);
+  }
+  return {h:8,A};
+}
+function same(A,B){
+ const rep=D=>D.map(r=>r.join("")).join("");
+ const x=A.map(rep).sort(), y=B.map(rep).sort();
+ if(x.length!==y.length||x.some((s,i)=>s!==y[i]||(i>0&&x[i-1]===s)))throw Error("different or duplicate pattern rosters");
+}
+
+function hallLeafWidth(J,side,pos,D,pen,greedyWidth){
+  const paid=J.filter(j=>j.n>1), leaves=J.filter(j=>j.n===1);
+  if(leaves.length<2||new Set(leaves.map(j=>j.idx)).size<2)return greedyWidth;
+  const low=paid.map(j=>[j.t+pen[pos[j.idx]][side],j.n]).sort((a,b)=>b[0]-a[0]);
+  let P=0,W=0;
+  for(const [t,n] of low){P+=n;W=Math.max(W,2*P+t-1);}
+  const demand=new Map();
+  for(const j of leaves){if(j.t!==0)throw Error("invalid singleton seats");const q=pos[j.idx];demand.set(q,(demand.get(q)||0)+1);}
+  const sites=[...demand.keys()].sort((a,b)=>a-b), cnt=sites.length;
+  for(let M=1;M<1<<cnt;M++){
+    let size=0,need=P,min=Infinity,total=0;const S=[];
+    for(let i=0;i<cnt;i++)if(M>>i&1){
+      const p=sites[i];size++;S.push(p);need+=demand.get(p);
+      min=Math.min(min,pen[p][side]);total+=pen[p][side];
+    }
+    for(let i=0;i<S.length;i++)for(let j=i+1;j<S.length;j++)total-=2*D[S[i]][S[j]]-1;
+    const threshold=Math.min(2*need-1+min,2*need-2+Math.ceil((total+1)/size));
+    W=Math.max(W,threshold);
+    if(W>=greedyWidth)return greedyWidth;
+  }
+  return W;
+}
+function verifyHallActual(a,C,ordered,independent,target=25){
+ const {L,h,R,receipts}=C, A=a.A;
+ if(L+h+R!==target||L<0||R<0||ordered.A.length!==receipts.length)throw Error('refined certificate size');
+ const words=new Set(independent.all.map(S=>S.map(r=>r.join("")).join("")));
+ let tested=0;
+ for(const [i,D] of ordered.A.entries()){
+  if(!words.delete(D.map(r=>r.join("")).join("")))throw Error('model order mismatch');
+  const {core,pos}=receipts[i], M=new Map(core.map((v,j)=>[v,pos[j]]));
+  if(M.size!==core.length||new Set(pos).size!==core.length||
+     pos.some(p=>p<0||p>=h)||core.some(v=>v<0||v>=A.length))throw Error('not injection');
+  let internal=0;
+  for(const v of core)for(const [w,s] of A[v])if(M.has(w)&&s===1){
+   if(!D[M.get(v)][M.get(w)])throw Error('refined core arc');
+   internal++;
+  }
+  if(internal!==core.length-1)throw Error('not a connected subtree');
+  let outside=new Set(A.map((_,v)=>v).filter(v=>!M.has(v))), jobs=[[],[]];
+  while(outside.size){
+   const U=new Set(), S=[outside.values().next().value];
+   while(S.length){
+    const v=S.pop();if(U.has(v))continue;U.add(v);
+    for(const [w] of A[v])if(!M.has(w)&&!U.has(w))S.push(w);
+   }
+   const values=[...U], hit=[];
+   for(const v of values){outside.delete(v);for(const [w,e] of A[v])if(M.has(w))hit.push({w,e});}
+   if(hit.length!==1)throw Error('refined component attachment');
+   const [{w,e}]=hit,z=M.get(w),n=values.length;
+   const u=seats(values.map(v=>A[v].flatMap(([w,s])=>U.has(w)?[[values.indexOf(w),s]]:[])));
+   const preceding=e===1;
+   const d=preceding?z:h-1-z;
+   const known=Array.from({length:d},(_,k)=>preceding?D[k][z]:D[z][z+1+k]).reduce((a,b)=>a+b,0);
+   const side=preceding?0:1;
+   const width=preceding?L:R;
+   jobs[side].push({n,p:z,deadline:Math.floor((width+d+1)/2)-known-u+n});
+  }
+
+  for(const [side,J] of jobs.entries()){
+   const greedy=U=>{
+    let P=0;for(const {n,deadline} of [...U].sort((a,b)=>a.deadline-b.deadline)){P+=n;if(P>deadline)return null;}return P;
+   };
+   if(greedy(J)!==null)continue;
+   const P=greedy(J.filter(j=>j.n>1));
+   if(P===null)throw Error("unverified nontrivial branch placements");
+   const W=side?R:L, sites=[...new Set(J.filter(j=>j.n===1).map(j=>j.p))];
+   for(let x=1;x<1<<sites.length;x++){
+     const S=new Set(sites.filter((_,i)=>x>>i&1));
+     const required=J.filter(j=>j.n===1&&S.has(j.p)).length;
+     let crossings=0,favorable=0,individual=0;
+     for(const p of S){
+       const d=side?h-1-p:p;
+       let c=0;
+       for(let v=0;v<h;v++)if(side?v>p:v<p){
+        const good=side?D[p][v]:D[v][p];
+        c+=good;
+        if(!S.has(v)){crossings++;favorable+=good;}
+       }
+       individual=Math.max(individual,Math.ceil((W+d)/2)-c);
+     }
+     const aggregate=Math.ceil((W*S.size+crossings)/2)-favorable;
+     const union=Math.max(individual,Math.ceil(aggregate/S.size))-P;
+     if(union<required)throw Error("unverified leaf subset Hall capacity");
+   }
+  }
+  tested++;
+ }
+ if(words.size)throw Error('missing independently enumerated model');
+ return tested;
+}
+
+const useHall=process.env.HALL1==="1";
+function solveWide(by,D,needed,target){
+ const h=D.length,max=target-h;
+ let cov=0;const found=[];
+ const pen=D.map((row,i)=>{
+  let x=0,y=0;
+  for(let j=0;j<i;j++)x+=D[j][i];
+  for(let j=i+1;j<h;j++)y+=row[j];
+  if(2*x<i||2*y<h-1-i)throw Error("not median");
+  return [2*x-i,2*y-(h-1-i)];
+ });
+ function width(J,side,pos){
+   if(!J.length)return 0;
+   const edges=[];
+   for(const j of J)edges.push([j.t+pen[pos[j.idx]][side],j.n]);
+   edges.sort((a,b)=>b[0]-a[0]);
+   let w=0,p=0;
+   for(const [t,n] of edges){p+=n;w=Math.max(w,2*p+t-1);}
+   return w;
+ }
+ for(let k=1;k<=h&&cov!==needed;k++)for(const K of by[k]){
+
+   if(!K.bounds)K.bounds=K.jobs.map(J=>{
+     const prep=V=>{let w=0,p=0;for(const j of [...V].sort((a,b)=>b.t-a.t)){p+=j.n;w=Math.max(w,2*p+j.t-1);}return w;};
+     const ordinary=prep(J), leaves=J.filter(j=>j.n===1), T=new Set(leaves.map(j=>j.idx)).size;
+     if(!useHall||T<2)return ordinary;
+     const P=J.reduce((p,j)=>p+j.n,0), B=prep(J.filter(j=>j.n>1));
+     return Math.min(ordinary,Math.max(B,2*P-2-Math.floor((T-1)/2)));
+   });
+   if(K.bounds[0]+K.bounds[1]>max)continue;
+   const pos=[];
+   function rec(i,used){
+     if(i===k){
+
+       const l=width(K.jobs[0],0,pos),r=width(K.jobs[1],1,pos);
+       const mark=(l,r)=>{
+        for(let x=l;x<=max-r;x++)if((needed&~cov)>>x&1){
+         found[x]={l:x,core:K.vs,pos:[...pos]};cov|=1<<x;
+        }
+       };
+       mark(l,r);
+       if(useHall&&cov!==needed)
+         mark(hallLeafWidth(K.jobs[0],0,pos,D,pen,l),hallLeafWidth(K.jobs[1],1,pos,D,pen,r));
+       return;
+     }
+     loop:for(let p=0;p<h&&cov!==needed;p++)if(!(used>>p&1)){
+       pos[i]=p;
+       for(const [a,b] of K.edges)if(Math.max(a,b)===i&&!D[pos[a]][pos[b]])continue loop;
+       rec(i+1,used|1<<p);
+     }
+   }
+   rec(0,0);
+   if(cov===needed)break;
+ }
+ return {cov,found};
+}
+function runWide(T,Fs,Gs,target=25){
+  const by=prepareT(T.A);
+  const tables=Array.from({length:9},()=>new Map());
+  const word=D=>D.map(a=>a.join("")).join("");
+  function tryModel(D,live){
+    const h=D.length,k=word(D), tab=tables[h];
+    // Exact direct search only for previously unclassified widths.
+    let x=tab.get(k);
+    if(!x){x={tested:0,cov:0,found:[]};tab.set(k,x);}
+    if(live&~x.tested){
+      const ask=live&~x.tested, r=solveWide(by,D,ask,target);
+      x.tested|=ask;x.cov|=r.cov;
+      for(const [i,w] of r.found.entries())if(w)x.found[i]=w;
+    }
+    return x;
+  }
+  for (const F of Fs) {
+   const h=F.h,m=target-h;
+   let live=(1<<(m+1))-1;
+   const per=[];
+   for(const D of F.A){

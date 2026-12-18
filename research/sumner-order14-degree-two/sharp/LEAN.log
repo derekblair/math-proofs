@@ -1,0 +1,2 @@
+'Sumner14Sharp.arc_tournament' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sumner14Sharp.no_out_star' depends on axioms: [propext, Classical.choice, Quot.sound]
