@@ -1204,7 +1204,9 @@ def selTuples (m W R k : ℕ) : List (ℕ × ℕ × ℕ × ℕ × ℕ) :=
 
 /-- The ranges of the seven indices of a certificate. -/
 def negTuples (m k W R n : ℕ) : List (ℕ × ℕ × ℕ × ℕ × ℕ × ℕ × ℕ) :=
-  List.range m ×ˢ (List.range k ×ˢ (List.range k ×ˢ (List.range W ×ˢ (List.range R ×ˢ (List.range n ×ˢ List.range n)))))
+  List.range m ×ˢ
+    (List.range k ×ˢ
+      (List.range k ×ˢ (List.range W ×ˢ (List.range R ×ˢ (List.range n ×ˢ List.range n)))))
 
 /-- The ranges of the five indices of a gap. -/
 def gapTuples (m k W n : ℕ) : List (ℕ × ℕ × ℕ × ℕ × ℕ) :=
@@ -1212,15 +1214,19 @@ def gapTuples (m k W n : ℕ) : List (ℕ × ℕ × ℕ × ℕ × ℕ) :=
 
 /-- The valid selections, as descriptors. -/
 def selL (m W R k : ℕ) (cnf : List (List Leaf)) : List NDesc :=
-  (selTuples m W R k).filter (fun q => selValidD cnf q.1 q.2.1 q.2.2.1 q.2.2.2.1 q.2.2.2.2) |>.map (fun q => selD q.1 q.2.1 q.2.2.1 q.2.2.2.1 q.2.2.2.2)
+  (selTuples m W R k).filter (fun q => selValidD cnf q.1 q.2.1 q.2.2.1 q.2.2.2.1 q.2.2.2.2) |>.map
+    (fun q => selD q.1 q.2.1 q.2.2.1 q.2.2.2.1 q.2.2.2.2)
 
 /-- The valid certificates, as descriptors. -/
 def negL (m k W R n : ℕ) (cnf : List (List Leaf)) : List NDesc :=
-  (negTuples m k W R n).filter (fun q => negValidD cnf q.1 q.2.1 q.2.2.1 q.2.2.2.1 q.2.2.2.2.1 q.2.2.2.2.2.1 q.2.2.2.2.2.2) |>.map (fun q => negD q.1 q.2.1 q.2.2.1 q.2.2.2.1 q.2.2.2.2.1 q.2.2.2.2.2.1 q.2.2.2.2.2.2)
+  (negTuples m k W R n).filter
+      (fun q => negValidD cnf q.1 q.2.1 q.2.2.1 q.2.2.2.1 q.2.2.2.2.1 q.2.2.2.2.2.1 q.2.2.2.2.2.2) |>.map
+    (fun q => negD q.1 q.2.1 q.2.2.1 q.2.2.2.1 q.2.2.2.2.1 q.2.2.2.2.2.1 q.2.2.2.2.2.2)
 
 /-- The valid gaps, as descriptors. -/
 def gapL (m k W n : ℕ) (cnf : List (List Leaf)) : List NDesc :=
-  (gapTuples m k W n).filter (fun q => gapValidD k cnf q.1 q.2.1 q.2.2.1 q.2.2.2.1 q.2.2.2.2) |>.map (fun q => gapD q.1 q.2.1 q.2.2.1 q.2.2.2.1 q.2.2.2.2)
+  (gapTuples m k W n).filter (fun q => gapValidD k cnf q.1 q.2.1 q.2.2.1 q.2.2.2.1 q.2.2.2.2) |>.map
+    (fun q => gapD q.1 q.2.1 q.2.2.1 q.2.2.2.1 q.2.2.2.2)
 
 /-- **The descriptors of the vertices of the graph, from numbers**: the slots, then the valid
 selections, certificates and gaps, each in the order of the ranges of its indices. -/
@@ -1400,7 +1406,8 @@ theorem pts_hBetweenD : PTS M fun q : List Lit × ℕ × ℕ × ℕ × ℕ =>
       ((PTS.fst.comp PTS.snd.snd'.snd'.snd').pair (PTS.snd.comp Lit.v'))
   have h2 : PTS M fun q : List Lit × ℕ × ℕ × ℕ × ℕ => q.1.any fun l => inGap q.2.1 q.2.2.1 l.v :=
     PTS.anyOf PTS.fst (hs1.comp pts_inGap)
-  have h3 : PTS M fun q : List Lit × ℕ × ℕ × ℕ × ℕ => q.1.any fun l => inGap q.2.2.2.1 q.2.2.2.2 l.v :=
+  have h3 : PTS M fun q : List Lit × ℕ × ℕ × ℕ × ℕ =>
+      q.1.any fun l => inGap q.2.2.2.1 q.2.2.2.2 l.v :=
     PTS.anyOf PTS.fst (hs2.comp pts_inGap)
   have h4 : PTS M fun q : List Lit × ℕ × ℕ × ℕ × ℕ =>
       q.1.all fun l => inGap q.2.1 q.2.2.1 l.v || inGap q.2.2.2.1 q.2.2.2.2 l.v :=
@@ -1569,7 +1576,8 @@ theorem pts_negValidL : PTS M fun q : List Leaf × ℕ × Leaf × ℕ × ℕ × 
     PTS.allOf hsets hin
   exact (hj.and' hsel).and' hall
 
-theorem pts_gapEnds : PTS M fun q : ℕ × ℕ × ℕ × ℕ => decide (gapEndsP q.1 q.2.1 q.2.2.1 q.2.2.2) := by
+theorem pts_gapEnds :
+    PTS M fun q : ℕ × ℕ × ℕ × ℕ => decide (gapEndsP q.1 q.2.1 q.2.2.1 q.2.2.2) := by
   simp only [gapEndsP, decide_and', decide_iff']
   exact (pts_beqBool (PTS.eq' PTS.snd.fst' (PTS.const 0))
       (PTS.eq' PTS.snd.snd'.fst' (PTS.const 0))).and'
@@ -1578,7 +1586,8 @@ theorem pts_gapEnds : PTS M fun q : ℕ × ℕ × ℕ × ℕ => decide (gapEndsP
 theorem pts_gapValidL : PTS M fun q : ℕ × List Leaf × ℕ × Leaf × ℕ × ℕ × ℕ =>
     gapValidL q.1 q.2.1 q.2.2.1 q.2.2.2.1 q.2.2.2.2.1 q.2.2.2.2.2.1 q.2.2.2.2.2.2 := by
   unfold gapValidL
-  have hj : PTS M fun q : ℕ × List Leaf × ℕ × Leaf × ℕ × ℕ × ℕ => decide (q.2.2.1 < q.2.1.length) :=
+  have hj : PTS M fun q : ℕ × List Leaf × ℕ × Leaf × ℕ × ℕ × ℕ =>
+      decide (q.2.2.1 < q.2.1.length) :=
     PTS.lt' PTS.snd.snd'.fst' (PTS.length' PTS.snd.fst')
   have hg : PTS M fun q : ℕ × List Leaf × ℕ × Leaf × ℕ × ℕ × ℕ => q.2.2.2.2.1 :=
     PTS.snd.snd'.snd'.snd'.fst'
@@ -1618,7 +1627,8 @@ theorem pts_reqAt : PTS M fun q : List (List Leaf) × ℕ × ℕ × ℕ × ℕ =
     reqAt q.1 q.2.1 q.2.2.1 q.2.2.2.1 q.2.2.2.2 := by
   have hleaf : PTS M fun q : List (List Leaf) × ℕ × ℕ × ℕ × ℕ => leafOf q.1 q.2.1 q.2.2.1 :=
     (PTS.fst.pair (PTS.snd.fst'.pair PTS.snd.snd'.fst')).comp pts_leafOf
-  have hreqs : PTS M fun q : List (List Leaf) × ℕ × ℕ × ℕ × ℕ => (leafOf q.1 q.2.1 q.2.2.1).reqs q.2.2.2.1 :=
+  have hreqs : PTS M fun q : List (List Leaf) × ℕ × ℕ × ℕ × ℕ =>
+      (leafOf q.1 q.2.1 q.2.2.1).reqs q.2.2.2.1 :=
     (hleaf.pair PTS.snd.snd'.snd'.fst').comp pts_reqs
   exact (hreqs.pair PTS.snd.snd'.snd'.snd').comp (PTS.getD' PTS.fst PTS.snd 0) |>.of_eq fun _ => rfl
 
@@ -1636,7 +1646,8 @@ theorem pts_cRowAny : PTS M fun q : List (List Leaf) × ℕ × ℕ × ℕ × ℕ
 /-- Some row of the leaf `(i, j)` is of the second kind for the gaps `(lo, hi)` and `(lo', hi')`. -/
 theorem pts_hBetweenAny : PTS M fun q : List (List Leaf) × ℕ × ℕ × ℕ × ℕ × ℕ × ℕ =>
     hBetweenAny q.1 q.2.1 q.2.2.1 q.2.2.2.1 q.2.2.2.2.1 q.2.2.2.2.2.1 q.2.2.2.2.2.2 := by
-  have hleaf : PTS M fun q : List (List Leaf) × ℕ × ℕ × ℕ × ℕ × ℕ × ℕ => leafOf q.1 q.2.1 q.2.2.1 :=
+  have hleaf :
+    PTS M fun q : List (List Leaf) × ℕ × ℕ × ℕ × ℕ × ℕ × ℕ => leafOf q.1 q.2.1 q.2.2.1 :=
     (PTS.fst.pair (PTS.snd.fst'.pair PTS.snd.snd'.fst')).comp pts_leafOf
   have hs : PTS M fun q : (List (List Leaf) × ℕ × ℕ × ℕ × ℕ × ℕ × ℕ) × List Lit =>
       (q.2, q.1.2.2.2.1, q.1.2.2.2.2.1, q.1.2.2.2.2.2.1, q.1.2.2.2.2.2.2) :=
@@ -1784,14 +1795,16 @@ macro_rules | `(tactic| pts_ext) => `(tactic| apply NDesc.mk')
 
 theorem pts_slotD : PTS M fun q : ℕ × ℕ => slotD q.1 q.2 := by unfold slotD; pts
 
-theorem pts_selD : PTS M fun q : ℕ × ℕ × ℕ × ℕ × ℕ => selD q.1 q.2.1 q.2.2.1 q.2.2.2.1 q.2.2.2.2 := by
+theorem pts_selD :
+    PTS M fun q : ℕ × ℕ × ℕ × ℕ × ℕ => selD q.1 q.2.1 q.2.2.1 q.2.2.2.1 q.2.2.2.2 := by
   unfold selD; pts
 
 theorem pts_negD : PTS M fun q : ℕ × ℕ × ℕ × ℕ × ℕ × ℕ × ℕ =>
     negD q.1 q.2.1 q.2.2.1 q.2.2.2.1 q.2.2.2.2.1 q.2.2.2.2.2.1 q.2.2.2.2.2.2 := by
   unfold negD; pts
 
-theorem pts_gapD : PTS M fun q : ℕ × ℕ × ℕ × ℕ × ℕ => gapD q.1 q.2.1 q.2.2.1 q.2.2.2.1 q.2.2.2.2 := by
+theorem pts_gapD :
+    PTS M fun q : ℕ × ℕ × ℕ × ℕ × ℕ => gapD q.1 q.2.1 q.2.2.1 q.2.2.2.1 q.2.2.2.2 := by
   unfold gapD; pts
 
 macro_rules | `(tactic| pts_ext) => `(tactic| apply pts_slotD)
@@ -1808,8 +1821,8 @@ theorem pts_selTuples : PTS M fun q : ℕ × ℕ × ℕ × ℕ => selTuples q.1 
       ((PTS.range' (PTS.snd.snd'.snd'.add (PTS.const 1))).product'
         (PTS.range' (PTS.snd.snd'.snd'.add (PTS.const 1))))))) |>.of_eq fun _ => rfl
 
-theorem pts_negTuples : PTS M fun q : ℕ × ℕ × ℕ × ℕ × ℕ =>
-    negTuples q.1 q.2.1 q.2.2.1 q.2.2.2.1 q.2.2.2.2 :=
+theorem pts_negTuples :
+    PTS M fun q : ℕ × ℕ × ℕ × ℕ × ℕ => negTuples q.1 q.2.1 q.2.2.1 q.2.2.2.1 q.2.2.2.2 :=
   ((PTS.range' PTS.fst).product' ((PTS.range' PTS.snd.fst').product'
     ((PTS.range' PTS.snd.fst').product' ((PTS.range' PTS.snd.snd'.fst').product'
       ((PTS.range' PTS.snd.snd'.snd'.fst').product'
@@ -1831,18 +1844,25 @@ theorem DescEnv.leafJR : PTS M fun q : DescEnv × ℕ × ℕ => leafOf q.1.2.2.2
   PTS.getD' ((PTS.fst.pair PTS.snd.fst').comp DescEnv.clauseJ) PTS.snd.snd' Leaf.dflt
 
 /-- The projections of the five components of a tuple `(i, j, r, p₁, p₂)`. -/
-theorem T5.i {α : Type} [Code α] : PTS M fun q : α × ℕ × ℕ × ℕ × ℕ × ℕ => q.2.1 := PTS.snd.fst'
-theorem T5.j {α : Type} [Code α] : PTS M fun q : α × ℕ × ℕ × ℕ × ℕ × ℕ => q.2.2.1 := PTS.snd.snd'.fst'
-theorem T5.r {α : Type} [Code α] : PTS M fun q : α × ℕ × ℕ × ℕ × ℕ × ℕ => q.2.2.2.1 := PTS.snd.snd'.snd'.fst'
-theorem T5.p1 {α : Type} [Code α] : PTS M fun q : α × ℕ × ℕ × ℕ × ℕ × ℕ => q.2.2.2.2.1 := PTS.snd.snd'.snd'.snd'.fst'
-theorem T5.p2 {α : Type} [Code α] : PTS M fun q : α × ℕ × ℕ × ℕ × ℕ × ℕ => q.2.2.2.2.2 := PTS.snd.snd'.snd'.snd'.snd'
+theorem T5.i {α : Type} [Code α] : PTS M fun q : α × ℕ × ℕ × ℕ × ℕ × ℕ => q.2.1 :=
+  PTS.snd.fst'
+theorem T5.j {α : Type} [Code α] : PTS M fun q : α × ℕ × ℕ × ℕ × ℕ × ℕ => q.2.2.1 :=
+  PTS.snd.snd'.fst'
+theorem T5.r {α : Type} [Code α] : PTS M fun q : α × ℕ × ℕ × ℕ × ℕ × ℕ => q.2.2.2.1 :=
+  PTS.snd.snd'.snd'.fst'
+theorem T5.p1 {α : Type} [Code α] : PTS M fun q : α × ℕ × ℕ × ℕ × ℕ × ℕ => q.2.2.2.2.1 :=
+  PTS.snd.snd'.snd'.snd'.fst'
+theorem T5.p2 {α : Type} [Code α] : PTS M fun q : α × ℕ × ℕ × ℕ × ℕ × ℕ => q.2.2.2.2.2 :=
+  PTS.snd.snd'.snd'.snd'.snd'
 
 /-- The check of a selection, from the clauses and its indices `(i, j, r, p₁, p₂)`. -/
 theorem pts_selValidD' : PTS M fun q : DescEnv × ℕ × ℕ × ℕ × ℕ × ℕ =>
     selValidD q.1.2.2.2.2.2 q.2.1 q.2.2.1 q.2.2.2.1 q.2.2.2.2.1 q.2.2.2.2.2 := by
-  have hcl : PTS M fun q : DescEnv × ℕ × ℕ × ℕ × ℕ × ℕ => clauseOf q.1.2.2.2.2.2 q.2.1 :=
+  have hcl :
+    PTS M fun q : DescEnv × ℕ × ℕ × ℕ × ℕ × ℕ => clauseOf q.1.2.2.2.2.2 q.2.1 :=
     (PTS.fst.pair T5.i).comp DescEnv.clauseJ
-  have hleaf : PTS M fun q : DescEnv × ℕ × ℕ × ℕ × ℕ × ℕ => leafOf q.1.2.2.2.2.2 q.2.1 q.2.2.1 :=
+  have hleaf :
+    PTS M fun q : DescEnv × ℕ × ℕ × ℕ × ℕ × ℕ => leafOf q.1.2.2.2.2.2 q.2.1 q.2.2.1 :=
     (PTS.fst.pair (T5.i.pair T5.j)).comp DescEnv.leafJR
   have hs : PTS M fun q : DescEnv × ℕ × ℕ × ℕ × ℕ × ℕ =>
       (clauseOf q.1.2.2.2.2.2 q.2.1, (q.2.2.1, (leafOf q.1.2.2.2.2.2 q.2.1 q.2.2.1,
@@ -1862,7 +1882,8 @@ theorem pts_negValidD' : PTS M fun q : DescEnv × ℕ × ℕ × ℕ × ℕ × �
     PTS.snd.snd'.snd'.snd'.snd'.snd'.fst'
   have hu' : PTS M fun q : DescEnv × ℕ × ℕ × ℕ × ℕ × ℕ × ℕ × ℕ => q.2.2.2.2.2.2.2 :=
     PTS.snd.snd'.snd'.snd'.snd'.snd'.snd'
-  have hcl : PTS M fun q : DescEnv × ℕ × ℕ × ℕ × ℕ × ℕ × ℕ × ℕ => clauseOf q.1.2.2.2.2.2 q.2.1 :=
+  have hcl :
+    PTS M fun q : DescEnv × ℕ × ℕ × ℕ × ℕ × ℕ × ℕ × ℕ => clauseOf q.1.2.2.2.2.2 q.2.1 :=
     (PTS.fst.pair PTS.snd.fst').comp DescEnv.clauseJ
   have hleaf : PTS M fun q : DescEnv × ℕ × ℕ × ℕ × ℕ × ℕ × ℕ × ℕ =>
       leafOf q.1.2.2.2.2.2 q.2.1 q.2.2.2.2.1 :=
@@ -1877,9 +1898,11 @@ theorem pts_negValidD' : PTS M fun q : DescEnv × ℕ × ℕ × ℕ × ℕ × �
 /-- The check of a gap, from the clauses and its indices `(i, g, j, lo, hi)`. -/
 theorem pts_gapValidD' : PTS M fun q : DescEnv × ℕ × ℕ × ℕ × ℕ × ℕ =>
     gapValidD q.1.1 q.1.2.2.2.2.2 q.2.1 q.2.2.1 q.2.2.2.1 q.2.2.2.2.1 q.2.2.2.2.2 := by
-  have hcl : PTS M fun q : DescEnv × ℕ × ℕ × ℕ × ℕ × ℕ => clauseOf q.1.2.2.2.2.2 q.2.1 :=
+  have hcl :
+    PTS M fun q : DescEnv × ℕ × ℕ × ℕ × ℕ × ℕ => clauseOf q.1.2.2.2.2.2 q.2.1 :=
     (PTS.fst.pair T5.i).comp DescEnv.clauseJ
-  have hleaf : PTS M fun q : DescEnv × ℕ × ℕ × ℕ × ℕ × ℕ => leafOf q.1.2.2.2.2.2 q.2.1 q.2.2.2.1 :=
+  have hleaf :
+    PTS M fun q : DescEnv × ℕ × ℕ × ℕ × ℕ × ℕ => leafOf q.1.2.2.2.2.2 q.2.1 q.2.2.2.1 :=
     (PTS.fst.pair (T5.i.pair T5.r)).comp DescEnv.leafJR
   have hk : PTS M fun q : DescEnv × ℕ × ℕ × ℕ × ℕ × ℕ => q.1.1 := PTS.fst.comp DescEnv.k'
   have hs : PTS M fun q : DescEnv × ℕ × ℕ × ℕ × ℕ × ℕ =>
