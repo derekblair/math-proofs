@@ -1041,20 +1041,21 @@ theorem wcG_not_adj_of_lv {x y : Vert k n m W R cnf} (h : lv x = lv y) :
     · exact hc h.1
     · exact hc h.2
 
-/-- The levels of the vertices of a clique of the size of the level type are all different, and
-there is one vertex on each. -/
-theorem exists_choice_of_clique {t : Finset (Vert k n m W R cnf)}
-    (hcl : (wcG k cnf n m W R).IsNClique (Fintype.card (Lev k m)) t) :
-    ∃ f : Lev k m → Vert k n m W R cnf,
-      (∀ l, lv (f l) = l) ∧ Function.Injective f ∧ (∀ l, f l ∈ t) ∧ ∀ x ∈ t, ∃ l, f l = x := by
+/-- **The levels of the vertices of a clique of the size of the level type are all different, and
+there is one vertex on each**, in a graph in which two vertices on one level are never adjacent. -/
+theorem exists_choice_of_clique_of_lv {X Lev : Type} [Fintype Lev] [DecidableEq Lev]
+    {G : SimpleGraph X}
+    (lv : X → Lev) (hnl : ∀ x y : X, lv x = lv y → ¬ G.Adj x y) {t : Finset X}
+    (hcl : G.IsNClique (Fintype.card Lev) t) :
+    ∃ f : Lev → X, (∀ l, lv (f l) = l) ∧ Function.Injective f ∧ (∀ l, f l ∈ t) ∧ ∀ x ∈ t, ∃ l, f l = x := by
   have hind : ∀ x ∈ t, ∀ y ∈ t, lv x = lv y → x = y := by
     intro x hx y hy hlv
     by_contra hne
-    exact wcG_not_adj_of_lv hlv (hcl.1 (Finset.mem_coe.2 hx) (Finset.mem_coe.2 hy) hne)
-  have hcard : (t.image lv).card = Fintype.card (Lev k m) := by
+    exact hnl x y hlv (hcl.1 (Finset.mem_coe.2 hx) (Finset.mem_coe.2 hy) hne)
+  have hcard : (t.image lv).card = Fintype.card Lev := by
     rw [Finset.card_image_of_injOn hind, hcl.2]
   have huniv : t.image lv = Finset.univ := Finset.eq_univ_of_card _ hcard
-  have hex : ∀ l : Lev k m, ∃ x ∈ t, lv x = l := by
+  have hex : ∀ l : Lev, ∃ x ∈ t, lv x = l := by
     intro l
     have : l ∈ t.image lv := by rw [huniv]; exact Finset.mem_univ l
     exact Finset.mem_image.1 this
@@ -1067,12 +1068,26 @@ theorem exists_choice_of_clique {t : Finset (Vert k n m W R cnf)}
   · intro x hx
     exact ⟨lv x, (hind x hx (f (lv x)) (hf1 (lv x)) (hf2 (lv x)).symm).symm⟩
 
+/-- The levels of the vertices of a clique of the size of the level type are all different, and
+there is one vertex on each. -/
+theorem exists_choice_of_clique {t : Finset (Vert k n m W R cnf)}
+    (hcl : (wcG k cnf n m W R).IsNClique (Fintype.card (Lev k m)) t) :
+    ∃ f : Lev k m → Vert k n m W R cnf,
+      (∀ l, lv (f l) = l) ∧ Function.Injective f ∧ (∀ l, f l ∈ t) ∧ ∀ x ∈ t, ∃ l, f l = x :=
+  exists_choice_of_clique_of_lv lv (fun _ _ h => wcG_not_adj_of_lv h) hcl
+
+/-- **The vertices chosen on distinct levels of a clique are adjacent.** -/
+theorem adj_of_choice_of_lv {X Lev : Type} [Fintype Lev] {G : SimpleGraph X}
+    {t : Finset X} (hcl : G.IsNClique (Fintype.card Lev) t) {f : Lev → X}
+    (hinj : Function.Injective f) (hmem : ∀ l, f l ∈ t) : ∀ l l', l ≠ l' → G.Adj (f l) (f l') :=
+  fun l l' h => hcl.1 (Finset.mem_coe.2 (hmem l)) (Finset.mem_coe.2 (hmem l')) fun e => h (hinj e)
+
 /-- The vertices chosen on distinct levels of a clique are adjacent. -/
 theorem adj_of_choice {t : Finset (Vert k n m W R cnf)}
     (hcl : (wcG k cnf n m W R).IsNClique (Fintype.card (Lev k m)) t)
     {f : Lev k m → Vert k n m W R cnf} (hinj : Function.Injective f) (hmem : ∀ l, f l ∈ t) :
     ∀ l l', l ≠ l' → (wcG k cnf n m W R).Adj (f l) (f l') :=
-  fun l l' h => hcl.1 (Finset.mem_coe.2 (hmem l)) (Finset.mem_coe.2 (hmem l')) fun e => h (hinj e)
+  adj_of_choice_of_lv hcl hinj hmem
 
 /-- The number of levels. -/
 theorem card_Lev (k m : ℕ) :
@@ -1111,22 +1126,27 @@ theorem IsNClique_map' {X Y : Type} {G : SimpleGraph X} {G' : SimpleGraph Y} {n 
   · rw [Finset.card_map]
     exact h.2
 
+/-- **A clique in the code of a graph is a clique in the graph.** -/
+theorem clique_iff_ofGraph {X : Type} [FinEnum X] {G : SimpleGraph X} [DecidableRel G.Adj] (K : ℕ) :
+    (∃ s : Finset (Fin (GraphCode.ofGraph G).m), (GraphCode.ofGraph G).graph.IsNClique K s) ↔
+      ∃ t : Finset X, G.IsNClique K t := by
+  constructor
+  · rintro ⟨s, hs⟩
+    refine ⟨s.map (FinEnum.equiv (α := X)).symm.toEmbedding, ?_⟩
+    refine IsNClique_map' hs fun x _ y _ hxy => ?_
+    exact (GraphCode.adj_ofGraph G _ _).1 hxy
+  · rintro ⟨t, ht⟩
+    refine ⟨t.map (FinEnum.equiv (α := X)).toEmbedding, ?_⟩
+    refine IsNClique_map' ht fun x _ y _ hxy => ?_
+    have h := (GraphCode.adj_ofGraph G (FinEnum.equiv (α := X) x) (FinEnum.equiv (α := X) y)).2
+      (by simpa using hxy)
+    exact h
+
 /-- A clique in the code of the graph is a clique in the graph. -/
 theorem wcGraph_clique_iff (k : ℕ) (cnf : List (List Leaf)) (n m W R K : ℕ) :
     (∃ s : Finset (Fin (wcGraph k cnf n m W R).m), (wcGraph k cnf n m W R).graph.IsNClique K s) ↔
-      ∃ t : Finset (Vert k n m W R cnf), (wcG k cnf n m W R).IsNClique K t := by
-  constructor
-  · rintro ⟨s, hs⟩
-    refine ⟨s.map (FinEnum.equiv (α := Vert k n m W R cnf)).symm.toEmbedding, ?_⟩
-    refine IsNClique_map' hs fun x _ y _ hxy => ?_
-    exact (GraphCode.adj_ofGraph (wcG k cnf n m W R) _ _).1 hxy
-  · rintro ⟨t, ht⟩
-    refine ⟨t.map (FinEnum.equiv (α := Vert k n m W R cnf)).toEmbedding, ?_⟩
-    refine IsNClique_map' ht fun x _ y _ hxy => ?_
-    have h := (GraphCode.adj_ofGraph (wcG k cnf n m W R)
-      (FinEnum.equiv (α := Vert k n m W R cnf) x) (FinEnum.equiv (α := Vert k n m W R cnf) y)).2
-      (by simpa using hxy)
-    exact h
+      ∃ t : Finset (Vert k n m W R cnf), (wcG k cnf n m W R).IsNClique K t :=
+  clique_iff_ofGraph K
 
 /-! ### Helpers -/
 
