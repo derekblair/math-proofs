@@ -299,7 +299,6 @@ def silentTree13_leaf17 : List (Row 15 × ℤ) :=
     (.pos (.silent 0 7 [0, 1, 5, 7]), 2), (.pos (.silent 0 8 [0, 1, 6, 8]), 2)
   ]
 
-end Erdos151
 /-- The configuration lists the blank and the six singletons, lists no label
 twice, lists only pairs of marks as double labels, and lists each of them
 among its labels. -/
@@ -310,3 +309,4 @@ theorem silentConfig13_plain : silentConfig13.plain := by
 theorem silentConfig13_inj : Function.Injective silentConfig13.lab := by
   decide +kernel
 
+end Erdos151

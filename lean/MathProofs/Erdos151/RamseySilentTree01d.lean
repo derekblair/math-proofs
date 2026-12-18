@@ -123,7 +123,6 @@ def silentTree01_leaf7 : List (Row 14 × ℤ) :=
     (.pos (.impossibleSilent 0 7 [0, 1, 2, 7]), 1)
   ]
 
-end Erdos151
 /-- The configuration lists the blank and the six singletons, lists no label
 twice, lists only pairs of marks as double labels, and lists each of them
 among its labels. -/
@@ -134,3 +133,4 @@ theorem silentConfig01_plain : silentConfig01.plain := by
 theorem silentConfig01_inj : Function.Injective silentConfig01.lab := by
   decide +kernel
 
+end Erdos151

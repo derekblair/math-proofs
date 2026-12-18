@@ -481,7 +481,6 @@ def emit_config(out, i, path):
             lines.append("    " + txt + ("," if chunk + 3 < len(entries) else ""))
         lines.append("  ]")
         lines.append("")
-    lines.append("end Erdos151")
     lines += [f"/-- The configuration lists the blank and the six singletons, lists no label",
               "twice, lists only pairs of marks as double labels, and lists each of them",
               "among its labels. -/",
@@ -492,6 +491,7 @@ def emit_config(out, i, path):
               f"theorem {cgn}_inj : Function.Injective {cgn}.lab := by",
               "  decide +kernel",
               ""]
+    lines.append("end Erdos151")
     (path / f"RamseySilentTree{i:02d}d.lean").write_text("\n".join(lines) + "\n")
     # ---- part files: the kernel checks, in groups of leaves ----
     parts, cur, cur_size = [], [], 0
