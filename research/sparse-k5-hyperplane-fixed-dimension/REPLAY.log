@@ -1,0 +1,2 @@
+dimensions 3..7 exact local, core, and peel budgets PASS
+{"fixtures":450,"primalChildren":4866,"dualChildren":4252,"extraChunks":99,"coarse":3706,"residual":2446,"zeros":1628525,"equalities":1480,"nonzero":831}

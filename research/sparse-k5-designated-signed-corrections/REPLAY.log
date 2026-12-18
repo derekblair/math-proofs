@@ -1,0 +1,3 @@
+Native Node v24.22.3 stdin exit 0.
+{"fixtures":168,"liveCancellations":58,"negativeCorrections":284,"overlaps":1917,"highResidualTerms":419,"lowResidualTerms":72,"strictLineWitnesses":13,"nonzero":99}
+exact designated-correction arithmetic budgets PASS
