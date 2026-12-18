@@ -17,10 +17,8 @@ form of `WeftBounds.lean`.
 * `wcsMap_correct`: for `d ≤ 2`, `(wcs d).Yes (C, k) ↔ clique.Yes (wcsMap d (C, k))`.
 * `wcsMap_param_le`, `wcsMap_size_le`: the parameter of the image is bounded by a function of `k`,
   and its size by a function of `k` times the cube of the size of the code.
-* `wcsReductionOf`: the FPT reduction from `wcs d`, `d ≤ 2`, to Clique in every cost model, given
-  that the map is computable in FPT time. The running time is not proved here.
-* `w1Hard_clique_of_three`: with the maps computable in FPT time, Clique is W[1]-hard as soon as
-  every `wcs d` with `d ≥ 3` has an FPT reduction to Clique.
+The map is computed in polynomial time in every cost model (`BuildWeftClique.lean`), which
+gives the FPT reduction to Clique there.
 -/
 
 namespace HasseTreedepth
@@ -355,28 +353,6 @@ theorem wcsMap_size_le {d : ℕ} (hd : d ≤ 2) :
     have h1 : (1 : ℕ) ≤ (k + 1) ^ 2 := Nat.one_le_pow _ _ (by omega)
     have h2 : (1 : ℕ) ≤ (csize (C, k) + 1) ^ 3 := Nat.one_le_pow _ _ (by omega)
     nlinarith
-/-! ### The reduction -/
-
-/-- **The reduction from the circuits of depth at most two to Clique**, in every cost model,
-given that the map is computable in FPT time. -/
-def wcsReductionOf (M : CostModel) {d : ℕ} (hd : d ≤ 2)
-    (hmap : FPTComputable M (wcs d).toParameterized (wcsMap d)) : FPTReduction M (wcs d) clique where
-  map := wcsMap d
-  correct := wcsMap_correct hd
-  computable := hmap
-  paramBound := wcsParamBound
-  param_le := wcsMap_param_le hd
-  size_le := wcsMap_size_le hd
-
-/-- **What remains cited.** With the maps computable in FPT time, Clique is W[1]-hard as soon as
-every circuit problem of depth at least three has an FPT reduction to Clique. -/
-theorem w1Hard_clique_of_three (hmap : ∀ d ≤ 2, FPTComputable M (wcs d).toParameterized (wcsMap d))
-    (h : ∀ d, 3 ≤ d → Nonempty (FPTReduction M (wcs d) clique)) : W1Hard M clique := by
-  rw [w1Hard_iff]
-  intro d
-  by_cases hd : d ≤ 2
-  · exact ⟨wcsReductionOf M hd (hmap d hd)⟩
-  · exact h d (by omega)
 
 end Param
 

@@ -3,8 +3,9 @@ import MathProofs.HasseTreedepth
 
 /-! Check the headline with equitable coloring and the prime window written out, check the
 definitions of linear extensions, treedepth, Hasse diagrams and height, check the reduction of
-Fellows et al., the reduction from Clique, the reduction from depth-two circuits to Clique and the
-corollary with their definitions written out, check the tree machine, run the explicit
+Fellows et al., the reduction from Clique, the reduction from depth-two circuits to Clique with
+its running time, and the corollary with their definitions written out, check the tree machine
+with the law of the fold, run the explicit
 constructions on small inputs, then inspect every declaration of every imported project module,
 including private ones. -/
 
@@ -232,13 +233,23 @@ example (k n W R : ℕ) (hR : 1 ≤ R) (cnf : List (List Param.Leaf))
         (k + cnf.length * (1 + k * k + (k + 1))) s :=
   Param.wcGraph_iff hR hW hRw hnarrow hbelow
 
-/-- With the maps computable in FPT time, Clique is W[1]-hard as soon as every circuit problem of
-depth at least three reduces to it; the corollary follows. The running time is not proved. -/
+/-- **The running time of the map.** For every budget `d`, the map of the reduction from the
+circuits of depth at most two to Clique is computable in FPT time: some function runs within
+`t (C, k)` steps on `(C, k)`, with `t (C, k) ≤ f k * (csize (C, k) + 1)^e`, the size of the code of `(C, k)`.
+So the reduction is an
+FPT reduction for every budget `d ≤ 2`, in every cost model, without any hypothesis. -/
+example (M : Param.CostModel) (d : ℕ) :
+    (∃ t, M.Runs (Param.wcsMap d) t ∧
+      ∃ (f : ℕ → ℕ) (e : ℕ), ∀ q : Param.Circuit × ℕ, t q ≤ f q.2 * (Param.csize q + 1) ^ e) ∧
+      ∀ d, d ≤ 2 → Nonempty (Param.FPTReduction M (Param.wcs d) Param.clique) :=
+  ⟨Param.fptComputable_wcsMap d, fun _d hd => ⟨Param.wcsReduction M hd⟩⟩
+
+/-- **Clique is W[1]-hard as soon as every circuit problem of depth at least three reduces to
+it**: the circuits of depth at most two reduce to Clique in every cost model. -/
 example (M : Param.CostModel)
-    (hmap : ∀ d ≤ 2, Param.FPTComputable M (Param.wcs d).toParameterized (Param.wcsMap d))
     (h3 : ∀ d, 3 ≤ d → Nonempty (Param.FPTReduction M (Param.wcs d) Param.clique)) :
     Param.W1Hard M Param.clique :=
-  Param.w1Hard_clique_of_three hmap h3
+  Param.w1Hard_clique_of_three M h3
 
 /-! ### The tree machine -/
 
@@ -341,14 +352,26 @@ example (hW1 : Param.W1Hard Param.treeModel Param.clique)
 #print axioms Param.wcsMap_correct
 #print axioms Param.wcsMap_param_le
 #print axioms Param.wcsMap_size_le
-#print axioms Param.wcsReductionOf
+#print axioms Param.wcsReduction
 #print axioms Param.w1Hard_clique_of_three
 #print axioms Param.fpt_of_w1_three
+#print axioms Param.fptComputable_wcsMap
+#print axioms Param.wcsReduction
+#print axioms Param.pts_wcsMap
+#print axioms Param.pts_profsAt
+#print axioms Param.pts_ndescL
+#print axioms Param.pt_adjD
+#print axioms Param.toData_wcGraph
+#print axioms Param.map_numD_toList
+#print axioms Param.tRuns_foldl
+#print axioms Param.PT.foldl
 #check Param.wcsMap
 #check Param.wcsMap_correct
-#check Param.wcsReductionOf
+#check Param.wcsReduction
 #check Param.w1Hard_clique_of_three
 #check Param.fpt_of_w1_three
+#check Param.fptComputable_wcsMap
+#check Param.CostModel.foldl
 
 #print HasseTreedepth.ElimForest
 #check HasseTreedepth.hasseTreedepth_reduction
@@ -430,5 +453,5 @@ open Lean
             throwError "Nonstandard dependency {a} from {n}"
           unless seen.contains a do seen := seen.push a
       IO.println s!"checked {name} {data.constNames.size} {thms - before}"
-  if mods != 40 || decls == 0 then throwError "Expected 40 project modules, found {mods}"
+  if mods != 41 || decls == 0 then throwError "Expected 41 project modules, found {mods}"
   IO.println s!"modules={mods} declarations={decls} theorems={thms} axioms={seen}"

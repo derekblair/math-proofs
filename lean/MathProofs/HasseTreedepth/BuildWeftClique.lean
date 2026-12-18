@@ -2,6 +2,38 @@ import MathProofs.HasseTreedepth.WeftReduction
 
 /-!
 # The reduction from depth-two circuits to Clique in polynomial time
+
+The map of `WeftReduction.lean`, from a circuit and a weight to the Clique instance of the narrow
+normal form, is computed in polynomial time in every cost model, so it is computable in FPT time.
+The cost model gains nothing here beyond the fold law of `Parameterized.lean`: every step is a
+consequence of the closure lemmas of `Programs.lean` and of lemmas added in this file.
+
+* **Fields.** The fields of the coded structures (circuits, gates, literals, large gates, leaves,
+  profiles, graph codes and descriptors) are read from the codes in polynomial time, and the
+  structures are built in polynomial time from their fields.
+* **The largest number of inputs** `maxIn C` is a fold of `max` over the gates (`pt_maxIn`).
+* **Sizes.** The sizes of the operations on profiles are bounded: the size of the profile of a gate
+  is at most four times the square of eight more than the sum of the sizes of the profiles of its
+  inputs (`csize_profGate`).
+* **The profiles of all the nodes.** `profsAt d C` lists the profile of every node at the budget
+  `d`: the inputs are literals, the gates have no profile at budget zero, and each further budget
+  applies `profNodeAt` to every node with the profiles at the smaller budget. `profsAt_getD` shows
+  that the entry for a node is its profile under `prof`, and `polyIn_csize_profsAt` that the list
+  has size polynomial in the size of the circuit.
+* **Running time.** The operations on profiles (`profGate`, the negation, conjunction,
+  disjunction and large gates), the profile of a gate, of a node, the profiles at every budget
+  (`pts_profsAt`) and the profile of the output (`pts_outProf`) are computed in polynomial time.
+* **The graph.** The vertices are described by eight numbers (`NDesc`); `ndescL` lists the
+  descriptors of the slots, of the valid selections, certificates and gaps from ranges of
+  numbers, in the order of the enumeration (`map_numD_toList`), and the code of the graph is the
+  matrix of `adjD` on that list (`toData_wcGraph`). The validity of a vertex and the adjacency of
+  two descriptors are decided in polynomial time, so is the list of descriptors, and so is the
+  graph (`pts_graph`).
+* **The map.** `wcsOKN`, `nfOf`, `nfR` and `wcsK` are computed in polynomial time, and so is the
+  map `wcsMap d` for every budget `d` (`pts_wcsMap`). Hence `fptComputable_wcsMap d`, the
+  reduction `wcsReduction M hd` from the circuits of depth at most two to Clique in every cost
+  model, without the hypothesis on the running time, and `w1Hard_clique_of_three`: Clique is
+  W[1]-hard as soon as every circuit problem of depth at least three reduces to it.
 -/
 
 namespace HasseTreedepth
@@ -1880,6 +1912,118 @@ theorem pts_ndescL : PTS M fun q : DescEnv =>
   exact (hslots.append' (pts_selL.append' (pts_negL.append' pts_gapL))).of_eq fun q => rfl
 
 end Ndesc
+
+/-! ### The graph and the map in polynomial time -/
+
+section Map
+
+variable {M : CostModel}
+
+/-- **The code of the graph of a narrow normal form from its data**, in polynomial time. -/
+theorem pts_graph : PTS M fun q : DescEnv =>
+    GraphCode.ofRows (matrixOf (ndescL q.1 q.2.1 q.2.2.1 q.2.2.2.1 q.2.2.2.2.1 q.2.2.2.2.2)
+      (adjD q.1 q.2.2.2.2.2)) := by
+  have hL : PTS M fun q : DescEnv => ndescL q.1 q.2.1 q.2.2.1 q.2.2.2.1 q.2.2.2.2.1 q.2.2.2.2.2 :=
+    pts_ndescL
+  have hs : PTS M fun q : DescEnv × NDesc × NDesc => (q.1.1, (q.1.2.2.2.2.2, (q.2.1, q.2.2))) :=
+    (PTS.fst.comp DescEnv.k').pair ((PTS.fst.comp DescEnv.cnf').pair (PTS.snd.fst'.pair PTS.snd.snd'))
+  have hrel : PT M fun q : DescEnv × NDesc × NDesc => adjD q.1.1 q.1.2.2.2.2.2 q.2.1 q.2.2 :=
+    (hs.comp pts_adjD).1
+  exact ((PTS.matrixOf hL hrel).comp PTS.ofRows).of_eq fun q => rfl
+
+/-- **The code of the graph is the code of the matrix of its descriptors.** -/
+theorem enc_wcGraph (k n m W R : ℕ) (cnf : List (List Leaf)) :
+    enc (wcGraph k cnf n m W R) =
+      enc (GraphCode.ofRows (matrixOf (ndescL k n m W R cnf) (adjD k cnf))) := by
+  have h1 := toData_wcGraph k n m W R cnf
+  have h2 := GraphCode.ofRows_matrixOf (ndescL k n m W R cnf) (adjD k cnf)
+  show enc (wcGraph k cnf n m W R).toData =
+    enc (GraphCode.ofRows (matrixOf (ndescL k n m W R cnf) (adjD k cnf))).toData
+  rw [h1, h2]
+
+theorem pts_maxIn : PTS M maxIn :=
+  ⟨pt_maxIn, PolyIn.of_poly (PolyBounded.id.add (PolyBounded.const 1)) fun C => by
+    have := maxIn_le_csize C
+    rw [csize_nat]
+    omega⟩
+
+/-- The bound on the rows of the large gates. -/
+theorem pts_nfR : PTS M nfR := by
+  have h : PTS M fun C : Circuit => (1, 4 * maxIn C) := (PTS.const 1).pair ((PTS.const 4).mul pts_maxIn)
+  exact (h.comp pts_max).of_eq fun C => rfl
+
+/-- The normal form of a circuit at a budget. -/
+theorem pts_nfOf (d : ℕ) : PTS M (nfOf d) := (pts_outProf d).fst'.comp Prof.cnf'
+
+/-- The flag of the profile of the output node. -/
+theorem pts_outFlag (d : ℕ) : PTS M fun C : Circuit => (outProf d C).2 := (pts_outProf d).snd'
+
+/-- The check of a gate of a circuit, with its index. -/
+theorem pts_gateOKC : PTS M fun q : Circuit × ℕ =>
+    gateOK q.1.n q.2 (List.getD q.1.gates q.2 Gate.dflt) := by
+  have hs : PTS M fun q : Circuit × ℕ => (q.1.n, (q.2, List.getD q.1.gates q.2 Gate.dflt)) :=
+    (PTS.fst.comp Circuit.n').pair (PTS.snd.pair
+      (PTS.getD' (PTS.fst.comp Circuit.gates') PTS.snd Gate.dflt))
+  exact (hs.comp pts_gateOK).of_eq fun q => rfl
+
+/-- **The check of the circuit is computed in polynomial time**: there is a gate, every gate is
+well formed, and the profile of the output has flag true. -/
+theorem pts_wcsOKN (d : ℕ) : PTS M (wcsOKN d) := by
+  have h1 : PTS M fun C : Circuit => decide (0 < C.gates.length) :=
+    PTS.lt' (PTS.const 0) (Circuit.gates'.length')
+  have h2 : PTS M fun C : Circuit =>
+      (List.range C.gates.length).map fun i => gateOK C.n i (List.getD C.gates i Gate.dflt) :=
+    (PTS.map₂ (PTS.range' (Circuit.gates'.length')) pts_gateOKC).of_eq fun C => rfl
+  exact ((h1.and' (h2.comp PTS.all)).and' (pts_outFlag d)).of_eq fun C => rfl
+
+/-- The size of the clique. -/
+theorem pts_wcsK : PTS M fun q : ℕ × ℕ => wcsK q.1 q.2 := by
+  unfold wcsK
+  pts
+
+/-- **The map is computed in polynomial time**, for every budget. -/
+theorem pts_wcsMap (d : ℕ) : PTS M (wcsMap d) := by
+  have hcnf : PTS M fun q : Circuit × ℕ => nfOf d q.1 := PTS.fst.comp (pts_nfOf d)
+  have hG : PTS M fun q : Circuit × ℕ =>
+      GraphCode.ofRows (matrixOf (ndescL q.2 q.1.n (nfOf d q.1).length 4 (nfR q.1) (nfOf d q.1))
+        (adjD q.2 (nfOf d q.1))) := by
+    have hs : PTS M fun q : Circuit × ℕ =>
+        (q.2, (q.1.n, ((nfOf d q.1).length, (4, (nfR q.1, nfOf d q.1))))) :=
+      PTS.snd.pair ((PTS.fst.comp Circuit.n').pair ((PTS.length' hcnf).pair
+        ((PTS.const 4).pair ((PTS.fst.comp pts_nfR).pair hcnf))))
+    exact (hs.comp pts_graph).of_eq fun q => rfl
+  have hG' : PTS M fun q : Circuit × ℕ =>
+      wcGraph q.2 (nfOf d q.1) q.1.n (nfOf d q.1).length 4 (nfR q.1) :=
+    hG.recode fun q => enc_wcGraph _ _ _ _ _ _
+  have hK : PTS M fun q : Circuit × ℕ => wcsK (nfOf d q.1).length q.2 :=
+    ((PTS.length' hcnf).pair PTS.snd).comp pts_wcsK
+  exact ((PTS.cond' (PTS.fst.comp (pts_wcsOKN d)) (hG'.pair hK)
+    ((PTS.const noGraph).pair (PTS.const 1))).of_eq fun q => rfl)
+
+/-- **The map is computable in FPT time**, for every budget: it is computed in polynomial time. -/
+theorem fptComputable_wcsMap (d : ℕ) : FPTComputable M (wcs d).toParameterized (wcsMap d) :=
+  FPTComputable.of_pt (pts_wcsMap d).1 PolyIn.self
+
+/-- **The reduction from the circuits of depth at most two to Clique**, in every cost model. -/
+def wcsReduction (M : CostModel) {d : ℕ} (hd : d ≤ 2) : FPTReduction M (wcs d) clique where
+  map := wcsMap d
+  correct := wcsMap_correct hd
+  computable := fptComputable_wcsMap d
+  paramBound := wcsParamBound
+  param_le := wcsMap_param_le hd
+  size_le := wcsMap_size_le hd
+
+/-- **Clique is W[1]-hard as soon as every circuit problem of depth at least three reduces to
+it**: the circuits of depth at most two reduce to Clique in every cost model. -/
+theorem w1Hard_clique_of_three (M : CostModel)
+    (h3 : ∀ d, 3 ≤ d → Nonempty (FPTReduction M (wcs d) clique)) : W1Hard M clique := by
+  rw [w1Hard_iff]
+  intro d
+  by_cases hd : d ≤ 2
+  · exact ⟨wcsReduction M hd⟩
+  · exact h3 d (by omega)
+
+end Map
 
 end Param
 

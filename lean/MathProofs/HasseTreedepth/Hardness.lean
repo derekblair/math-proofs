@@ -2,6 +2,7 @@ import MathProofs.HasseTreedepth.BuildFellows
 import MathProofs.HasseTreedepth.BuildGadget
 import MathProofs.HasseTreedepth.CliqueReduction
 import MathProofs.HasseTreedepth.TreeMachine
+import MathProofs.HasseTreedepth.BuildWeftClique
 import MathProofs.HasseTreedepth.WeftReduction
 
 /-!
@@ -25,9 +26,8 @@ window of primes, building one query per prime, and the case split on `k` (`pts_
   `CliqueReduction.lean`).
 * `fpt_of_w1_tree`: the same in the tree machine `treeModel` (`TreeMachine.lean`).
 * `fpt_of_w1_three`: the same with the cited input narrowed to the circuits of depth at least
-  three. The reduction from the circuits of depth at most two to Clique is proved
-  (`WeftReduction.lean`, `w1Hard_clique_of_three`), given that its maps are computable in FPT
-  time; that running time is not proved.
+  three. The reduction from the circuits of depth at most two to Clique is proved, with its
+  running time (`BuildWeftClique.lean`, `w1Hard_clique_of_three`).
 -/
 
 namespace HasseTreedepth
@@ -206,17 +206,16 @@ theorem fpt_of_w1_td (M : CostModel) (hW1 : W1Hard M clique)
       show P.code.td ≤ P.code.td + P.code.height from Nat.le_add_right _ _
   exact fpt_of_w1 M hW1 h
 
-/-- **Corollary 1.2, the cited input narrowed.** Let `M` be any cost model. Suppose that the maps
-`wcsMap d` of the reduction from the circuits of depth at most two to Clique are computable in FPT
-time for `d ≤ 2` (`WeftReduction.lean`; not proved here), and that every `wcs d` with `d ≥ 3` has
-an FPT reduction to Clique (the cited theorem of Downey and Fellows, for the circuits of depth at
-least three). If `e(P)` is computable as above, every problem of W[1] is FPT. -/
+/-- **Corollary 1.2, the cited input narrowed.** Let `M` be any cost model. Suppose that every
+`wcs d` with `d ≥ 3` has an FPT reduction to Clique (the cited theorem of Downey and Fellows, for
+the circuits of depth at least three). The reduction from the circuits of depth at most two to
+Clique is proved with its running time (`BuildWeftClique.lean`). If `e(P)` is computable as above,
+every problem of W[1] is FPT. -/
 theorem fpt_of_w1_three (M : CostModel)
-    (hmap : ∀ d ≤ 2, FPTComputable M (wcs d).toParameterized (wcsMap d))
     (h3 : ∀ d, 3 ≤ d → Nonempty (FPTReduction M (wcs d) clique))
     (hcount : FPTComputable M posets fun P : Poset => P.code.count) :
     ∀ P, W1 M P → FPT M P :=
-  fpt_of_w1 M (w1Hard_clique_of_three hmap h3) hcount
+  fpt_of_w1 M (w1Hard_clique_of_three M h3) hcount
 
 /-- **Corollary 1.2 on the tree machine.** The cost model is the concrete machine of
 `TreeMachine.lean`, whose laws are proved; W[1] and its reductions are taken in that machine. The

@@ -5,3 +5,4 @@ import MathProofs.HasseTreedepth.WeftOne
 import MathProofs.HasseTreedepth.WeftBounds
 import MathProofs.HasseTreedepth.WeftClique
 import MathProofs.HasseTreedepth.WeftReduction
+import MathProofs.HasseTreedepth.BuildWeftClique
