@@ -269,13 +269,6 @@ theorem foldProg_eval_code {α β : Type} [Code α] [Code β] (φ : α → BTree
     simp only [foldAccs, List.map_cons, List.sum_cons, List.length_cons]
     omega
 
-/-- A sum of affine terms. -/
-theorem sum_map_affine {α : Type} (l : List α) (u : α → ℕ) (c d : ℕ) :
-    (l.map fun a => c * u a + d).sum = c * (l.map u).sum + d * l.length := by
-  induction l with
-  | nil => simp
-  | cons a l ih => simp only [List.map_cons, List.sum_cons, List.length_cons, ih]; ring
-
 /-- The step `node e (node x acc) ↦ node x acc`. -/
 def consStep : Prog := .node (.comp .tl .hd) (.comp .tl .tl)
 

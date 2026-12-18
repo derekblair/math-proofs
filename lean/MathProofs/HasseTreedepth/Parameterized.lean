@@ -215,6 +215,13 @@ theorem comp {g h : ℕ → ℕ} (hg : PolyBounded g) (hh : PolyBounded h) :
 
 end PolyBounded
 
+/-- A sum of affine terms. -/
+theorem sum_map_affine {α : Type} (l : List α) (u : α → ℕ) (c d : ℕ) :
+    (l.map fun a => c * u a + d).sum = c * (l.map u).sum + d * l.length := by
+  induction l with
+  | nil => simp
+  | cons a l ih => simp only [List.map_cons, List.sum_cons, List.length_cons, ih]; ring
+
 /-! ### Polynomial time relative to a size -/
 
 /-- `t` is bounded by a polynomial in the size `σ`. -/
