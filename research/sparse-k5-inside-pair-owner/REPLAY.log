@@ -1,0 +1,4 @@
+$ node budget.js
+{"result":"PASS","scale":10000000,"L":4711100,"A":4759000,"F":20011090,"boxes":479,"scheduledRuns":67}
+$ node control.js
+{"checks":960,"nonzeroWeakHighLow":[195,383,260],"multipleOwnerFixtures":708,"strictEntryMaskReductions":1548,"zeroWeightedLiveAssignments":1996002}

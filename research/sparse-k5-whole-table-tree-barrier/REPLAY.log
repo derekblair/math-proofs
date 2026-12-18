@@ -1,0 +1,2 @@
+$ node control.js
+{"cuts":2048,"balanced":1344,"checkedBlocks":183634,"binaryTreeBondExponent":4,"positiveIdentities":24}

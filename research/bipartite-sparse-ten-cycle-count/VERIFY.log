@@ -1,0 +1,25 @@
+1 5900/4096 nodes 429 leaves 215 prunes 0 depth 36
+1 6578/4096 nodes 38101 leaves 19051 prunes 0 depth 67
+1 7040/4096 nodes 333531 leaves 166766 prunes 0 depth 62
+K2,3 exact weighted profile certificate 6652 4096 383
+K2,4 exact weighted profile certificate 6963 4096 201
+2 119040 65536 317 1
+3 119040 65536 7661 1
+119040 65536 643
+('cycle', 4) 1285 [0, 5, 1, 6, 2, 7, 3, 8, 4, 7]
+('cycle', 6) 190 [0, 5, 1, 6, 2, 7, 3, 8, 4, 7]
+('cycle', 8) 20 [0, 5, 1, 6, 2, 7, 3, 8, 4, 8]
+(2, ((0, 1, 1, 1), (0, 1, 3, 1), (0, 1, 5, 1))) 30 [0, 5, 1, 6, 2, 7, 3, 6, 3, 8]
+(2, ((0, 1, 1, 1), (0, 1, 3, 2))) 345 [0, 5, 1, 6, 2, 7, 3, 6, 3, 5]
+(2, ((0, 1, 1, 1), (0, 1, 3, 3))) 10 [0, 5, 1, 6, 2, 7, 3, 5, 2, 8]
+(2, ((0, 1, 2, 2), (0, 1, 4, 1))) 40 [0, 5, 1, 6, 2, 7, 3, 6, 3, 7]
+(2, ((0, 1, 2, 3), (0, 1, 4, 1))) 10 [0, 5, 1, 6, 2, 7, 3, 6, 4, 7]
+(2, ((0, 1, 2, 3),)) 390 [0, 5, 1, 6, 2, 6, 3, 5, 3, 6]
+(2, ((0, 1, 2, 4),)) 60 [0, 5, 1, 6, 2, 6, 3, 5, 4, 6]
+(3, ((0, 1, 1, 1), (0, 1, 3, 1), (0, 2, 1, 1), (1, 2, 2, 2))) 80 [0, 5, 1, 6, 2, 7, 3, 5, 3, 6]
+(4, ((0, 1, 1, 1), (0, 2, 1, 1), (0, 3, 2, 1), (1, 2, 2, 1), (1, 3, 1, 1), (2, 3, 1, 1))) 55 [0, 5, 1, 6, 2, 7, 2, 5, 1, 7]
+literal unrestricted K5 quotient: 22 partitions, coefficient -22 PASS
+2704 side-constrained partitions, exact block coverage and 12 core supports PASS
+nine signed sparse order-8/10/12 paired-parity Mobius controls PASS
+1200 signed theta literal/tuple lift/selective closure controls PASS
+1000 signed K3,3-e lifted actual-edge triangle controls PASS
