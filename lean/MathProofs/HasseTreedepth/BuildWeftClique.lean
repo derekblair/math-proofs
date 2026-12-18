@@ -1303,6 +1303,163 @@ theorem toData_wcGraph (k n m W R : ℕ) (cnf : List (List Leaf)) :
   rw [wcGraph, GraphCode.toData_ofGraph_eq _ numD (adjD k cnf) ?_, map_numD_toList]
   exact adjD_numD k n m W R cnf
 
+/-! ### Conjunction and disjunction of a mapped list -/
+
+/-- The conjunction of the values of a polynomial-time function on a computed list. -/
+theorem PTS.allOf {M : CostModel} {γ : Type} [Code γ] {α : Type} [Code α] {L : γ → List α}
+    {p : γ → α → Bool} (hL : PTS M L) (hp : PTS M fun q : γ × α => p q.1 q.2) :
+    PTS M fun a => (L a).all (p a) :=
+  ((PTS.ident.pair hL).comp (PTS.allMap hp)).of_eq fun _ => rfl
+
+/-- The disjunction of the values of a polynomial-time function on a computed list. -/
+theorem PTS.anyOf {M : CostModel} {γ : Type} [Code γ] {α : Type} [Code α] {L : γ → List α}
+    {p : γ → α → Bool} (hL : PTS M L) (hp : PTS M fun q : γ × α => p q.1 q.2) :
+    PTS M fun a => (L a).any (p a) :=
+  ((PTS.ident.pair hL).comp ((PTS.map hp).comp PTS.any)).of_eq fun _ => (List.any_map_id _ _).symm
+
+/-- Filtering a list by a polynomial-time test, without an environment. -/
+theorem PTS.filter' {M : CostModel} {α : Type} [Code α] {p : α → Bool} (hp : PTS M p) :
+    PTS M (List.filter p) :=
+  (((PTS.const ()).pair PTS.ident).comp (PTS.filter (PTS.snd.comp hp).1)).of_eq fun _ => rfl
+
+/-- The conjunction of the values of a polynomial-time function on a list. -/
+theorem PTS.all' {M : CostModel} {α : Type} [Code α] {p : α → Bool} (hp : PTS M p) :
+    PTS M fun l : List α => l.all p :=
+  ((PTS.map' hp).comp PTS.all).of_eq fun l => List.all_map_id l p
+
+/-- The disjunction of the values of a polynomial-time function on a list. -/
+theorem PTS.any' {M : CostModel} {α : Type} [Code α] {p : α → Bool} (hp : PTS M p) :
+    PTS M fun l : List α => l.any p :=
+  ((PTS.map' hp).comp PTS.any).of_eq fun l => (List.any_map_id p l).symm
+
+/-! ### The rows of a leaf in polynomial time -/
+
+section Rows
+
+variable {M : CostModel}
+
+theorem pts_inGap : PTS M fun q : ℕ × ℕ × ℕ => inGap q.1 q.2.1 q.2.2 := by
+  unfold inGap
+  pts
+
+theorem pts_hInD : PTS M fun q : List Lit × ℕ × ℕ => hInD q.1 q.2.1 q.2.2 := by
+  unfold hInD
+  have h1 : PTS M fun q : List Lit × ℕ × ℕ => q.1.all fun l => l.pos :=
+    PTS.allOf PTS.fst (PTS.snd.comp Lit.pos')
+  have h2 : PTS M fun q : List Lit × ℕ × ℕ => q.1.any fun l => l.pos :=
+    PTS.anyOf PTS.fst (PTS.snd.comp Lit.pos')
+  have hs : PTS M fun q : (List Lit × ℕ × ℕ) × Lit => (q.1.2.1, q.1.2.2, q.2.v) :=
+    (PTS.fst.comp PTS.snd.fst').pair
+      ((PTS.fst.comp PTS.snd.snd').pair (PTS.snd.comp Lit.v'))
+  have h3 : PTS M fun q : List Lit × ℕ × ℕ => q.1.all fun l => inGap q.2.1 q.2.2 l.v :=
+    PTS.allOf PTS.fst (hs.comp pts_inGap)
+  exact (h1.and' h2).and' h3
+
+theorem pts_hBetweenD : PTS M fun q : List Lit × ℕ × ℕ × ℕ × ℕ =>
+    hBetweenD q.1 q.2.1 q.2.2.1 q.2.2.2.1 q.2.2.2.2 := by
+  unfold hBetweenD
+  have h1 : PTS M fun q : List Lit × ℕ × ℕ × ℕ × ℕ => q.1.all fun l => l.pos :=
+    PTS.allOf PTS.fst (PTS.snd.comp Lit.pos')
+  have hs1 : PTS M fun q : (List Lit × ℕ × ℕ × ℕ × ℕ) × Lit => (q.1.2.1, q.1.2.2.1, q.2.v) :=
+    (PTS.fst.comp PTS.snd.fst').pair
+      ((PTS.fst.comp PTS.snd.snd'.fst').pair (PTS.snd.comp Lit.v'))
+  have hs2 : PTS M fun q : (List Lit × ℕ × ℕ × ℕ × ℕ) × Lit => (q.1.2.2.2.1, q.1.2.2.2.2, q.2.v) :=
+    (PTS.fst.comp PTS.snd.snd'.snd'.fst').pair
+      ((PTS.fst.comp PTS.snd.snd'.snd'.snd').pair (PTS.snd.comp Lit.v'))
+  have h2 : PTS M fun q : List Lit × ℕ × ℕ × ℕ × ℕ => q.1.any fun l => inGap q.2.1 q.2.2.1 l.v :=
+    PTS.anyOf PTS.fst (hs1.comp pts_inGap)
+  have h3 : PTS M fun q : List Lit × ℕ × ℕ × ℕ × ℕ => q.1.any fun l => inGap q.2.2.2.1 q.2.2.2.2 l.v :=
+    PTS.anyOf PTS.fst (hs2.comp pts_inGap)
+  have h4 : PTS M fun q : List Lit × ℕ × ℕ × ℕ × ℕ =>
+      q.1.all fun l => inGap q.2.1 q.2.2.1 l.v || inGap q.2.2.2.1 q.2.2.2.2 l.v :=
+    PTS.allOf PTS.fst ((hs1.comp pts_inGap).or' (hs2.comp pts_inGap))
+  exact ((h1.and' h2).and' h3).and' h4
+
+theorem pts_cRowD : PTS M fun q : List Lit × ℕ × ℕ × ℕ => cRowD q.1 q.2.1 q.2.2.1 q.2.2.2 := by
+  unfold cRowD
+  have hs : PTS M fun q : (List Lit × ℕ × ℕ × ℕ) × Lit => (q.1.2.1, q.1.2.2.1, q.2.v) :=
+    (PTS.fst.comp PTS.snd.fst').pair ((PTS.fst.comp PTS.snd.snd'.fst').pair (PTS.snd.comp Lit.v'))
+  have hv : PTS M fun q : (List Lit × ℕ × ℕ × ℕ) × Lit => decide (q.2.v = q.1.2.2.2) :=
+    PTS.eq' (PTS.snd.comp Lit.v') (PTS.fst.comp PTS.snd.snd'.snd')
+  have h1 : PTS M fun q : List Lit × ℕ × ℕ × ℕ =>
+      q.1.all fun l => !l.pos || inGap q.2.1 q.2.2.1 l.v :=
+    PTS.allOf PTS.fst ((PTS.not' (PTS.snd.comp Lit.pos')).or' (hs.comp pts_inGap))
+  have h2 : PTS M fun q : List Lit × ℕ × ℕ × ℕ => q.1.all fun l => l.pos || decide (l.v = q.2.2.2) :=
+    PTS.allOf PTS.fst ((PTS.snd.comp Lit.pos').or' hv)
+  have h3 : PTS M fun q : List Lit × ℕ × ℕ × ℕ => q.1.any fun l => l.pos :=
+    PTS.anyOf PTS.fst (PTS.snd.comp Lit.pos')
+  have h4 : PTS M fun q : List Lit × ℕ × ℕ × ℕ => q.1.any fun l => !l.pos && decide (l.v = q.2.2.2) :=
+    PTS.anyOf PTS.fst ((PTS.not' (PTS.snd.comp Lit.pos')).and' hv)
+  exact ((h1.and' h2).and' h3).and' h4
+
+/-! ### The rows of a leaf -/
+
+theorem pts_isPi : PTS M (Leaf.isPi) := Leaf.isBig'.and' (Leaf.g'.comp Big.pos')
+
+theorem pts_isSigma : PTS M (Leaf.isSigma) := Leaf.isBig'.and' (PTS.not' (Leaf.g'.comp Big.pos'))
+
+theorem pts_piRows : PTS M (Leaf.piRows) :=
+  (PTS.cond' pts_isPi (Leaf.g'.comp Big.lits') (PTS.const [])).of_eq fun _ => rfl
+
+/-- The large gate of a leaf with an index: the row at the index. -/
+theorem pts_rowOf : PTS M fun q : Leaf × ℕ => Leaf.rowOf q.1 q.2 :=
+  PTS.getD' (PTS.fst.comp (Leaf.g'.comp Big.lits')) PTS.snd []
+
+theorem pts_beqBool {α : Type} [Code α] {f g : α → Bool} (hf : PTS M f) (hg : PTS M g) :
+    PTS M fun a => decide (f a = g a) :=
+  (PTS.cond' hf hg (PTS.not' hg)).of_eq fun a => by cases f a <;> simp
+
+theorem pts_selRowOK : PTS M fun q : Leaf × ℕ => Leaf.selRowOK q.1 q.2 := by
+  unfold Leaf.selRowOK
+  have h0 : PTS M fun q : Leaf × ℕ => decide (q.2 < q.1.g.lits.length) :=
+    PTS.lt' PTS.snd (PTS.length' (PTS.fst.comp (Leaf.g'.comp Big.lits')))
+  have hany : PTS M fun q : Leaf × ℕ => q.1.g.lits.any fun ρ => decide (ρ.length = 0) :=
+    PTS.anyOf (PTS.fst.comp (Leaf.g'.comp Big.lits')) (PTS.eq' (PTS.length' PTS.snd) (PTS.const 0))
+  have h1 : PTS M fun q : Leaf × ℕ =>
+      decide (q.2 = 0) && !q.1.g.lits.any fun ρ => decide (ρ.length = 0) :=
+    (PTS.eq' PTS.snd (PTS.const 0)).and' (PTS.not' hany)
+  have h2 : PTS M fun q : Leaf × ℕ => decide (q.2 = 0) := PTS.eq' PTS.snd (PTS.const 0)
+  exact PTS.cond' (PTS.fst.comp Leaf.isBig') (PTS.cond' (PTS.fst.comp pts_isSigma) h0 h1) h2
+
+/-- The positive literals of a row, as variables. -/
+theorem pts_posLits : PTS M fun ρ : List Lit => ρ.filter (fun l => l.pos) |>.map Lit.v :=
+  (PTS.filter' Lit.pos').comp (PTS.map' Lit.v') |>.of_eq fun _ => rfl
+
+/-- The negative literals of a row, as singletons. -/
+theorem pts_negLits : PTS M fun ρ : List Lit => ρ.filter (fun l => !l.pos) |>.map fun l => [l.v] :=
+  (PTS.filter' (PTS.not' Lit.pos')).comp (PTS.map' (PTS.cons' Lit.v' (PTS.const []))) |>.of_eq
+    fun _ => rfl
+
+/-- The rows of negative literals only, as lists of variables. -/
+theorem pts_negRows : PTS M fun ρs : List (List Lit) =>
+    ρs.filter (fun ρ => ρ.all fun l => !l.pos) |>.map (List.map Lit.v) :=
+  (PTS.filter' (PTS.all' (PTS.not' Lit.pos'))).comp (PTS.map' (PTS.map' Lit.v')) |>.of_eq fun _ => rfl
+
+theorem pts_reqs : PTS M fun q : Leaf × ℕ => Leaf.reqs q.1 q.2 := by
+  unfold Leaf.reqs
+  have h1 : PTS M fun q : Leaf × ℕ => q.1.rowOf q.2 |>.filter (fun l => l.pos) |>.map Lit.v :=
+    (pts_rowOf.comp pts_posLits).of_eq fun _ => rfl
+  have h2 : PTS M fun q : Leaf × ℕ => [q.1.l.v] :=
+    PTS.cons' (PTS.fst.comp (Leaf.l'.comp Lit.v')) (PTS.const [])
+  exact PTS.cond' (PTS.fst.comp Leaf.isBig') (PTS.cond' (PTS.fst.comp pts_isSigma) h1 (PTS.const []))
+    (PTS.cond' (PTS.fst.comp (Leaf.l'.comp Lit.pos')) h2 (PTS.const []))
+
+theorem pts_negSets : PTS M fun q : Leaf × ℕ => Leaf.negSets q.1 q.2 := by
+  unfold Leaf.negSets
+  have hsig : PTS M fun q : Leaf × ℕ =>
+      q.1.rowOf q.2 |>.filter (fun l => !l.pos) |>.map fun l => [l.v] :=
+    (pts_rowOf.comp pts_negLits).of_eq fun _ => rfl
+  have hpi : PTS M fun q : Leaf × ℕ =>
+      q.1.piRows.filter (fun ρ => ρ.all fun l => !l.pos) |>.map (List.map Lit.v) :=
+    ((PTS.fst.comp pts_piRows).comp pts_negRows).of_eq fun _ => rfl
+  have hlit : PTS M fun q : Leaf × ℕ => [[q.1.l.v]] :=
+    PTS.cons' (PTS.cons' (PTS.fst.comp (Leaf.l'.comp Lit.v')) (PTS.const [])) (PTS.const [])
+  exact PTS.cond' (PTS.fst.comp Leaf.isBig')
+    (PTS.cond' (PTS.fst.comp pts_isSigma) hsig hpi)
+    (PTS.cond' (PTS.fst.comp (Leaf.l'.comp Lit.pos')) (PTS.const []) hlit)
+
+end Rows
+
 end Param
 
 end HasseTreedepth
