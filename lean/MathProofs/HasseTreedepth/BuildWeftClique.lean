@@ -1135,6 +1135,174 @@ theorem pts_outProf (d : ℕ) : PTS M (outProf d) := by
 
 end GateTime
 
+/-! ### The descriptors of the vertices -/
+
+/-- The descriptor of the slot `s` holding the variable `u`. -/
+def slotD (s u : ℕ) : NDesc := ⟨0, s, u, 0, 0, 0, 0, 0⟩
+
+/-- The descriptor of the selection `(i, j, r, p₁, p₂)`. -/
+def selD (i j r p1 p2 : ℕ) : NDesc := ⟨1, i, j, r, p1, p2, 0, 0⟩
+
+/-- The descriptor of the certificate `(i, s, s', j, r, u, u')`. -/
+def negD (i s s' j r u u' : ℕ) : NDesc := ⟨2, i, s, s', j, r, u, u'⟩
+
+/-- The descriptor of the gap `(i, g, j, lo, hi)`. -/
+def gapD (i g j lo hi : ℕ) : NDesc := ⟨3, i, g, j, lo, hi, 0, 0⟩
+
+theorem numD_slot (k n m W R : ℕ) (cnf : List (List Leaf)) (q : SlotR k n) :
+    numD (Sum.inl q : Vert k n m W R cnf) = slotD q.s q.u := rfl
+
+theorem numD_sel (k n m W R : ℕ) (cnf : List (List Leaf)) (q : SelV k m W R cnf) :
+    numD (Sum.inr (Sum.inl q) : Vert k n m W R cnf) = selD q.1.i q.1.j q.1.r q.1.p1 q.1.p2 := rfl
+
+theorem numD_neg (k n m W R : ℕ) (cnf : List (List Leaf)) (q : NegV m k W R n cnf) :
+    numD (Sum.inr (Sum.inr (Sum.inl q)) : Vert k n m W R cnf) =
+      negD q.1.i q.1.s q.1.s' q.1.j q.1.r q.1.u q.1.u' := rfl
+
+theorem numD_gap (k n m W R : ℕ) (cnf : List (List Leaf)) (q : GapV k m W n cnf) :
+    numD (Sum.inr (Sum.inr (Sum.inr q)) : Vert k n m W R cnf) = gapD q.1.i q.1.g q.1.j q.1.lo q.1.hi :=
+  rfl
+
+/-- The ranges of the two indices of a slot. -/
+def slotTuples (k n : ℕ) : List (ℕ × ℕ) := List.range k ×ˢ List.range n
+
+/-- The ranges of the five indices of a selection. -/
+def selTuples (m W R k : ℕ) : List (ℕ × ℕ × ℕ × ℕ × ℕ) :=
+  List.range m ×ˢ (List.range W ×ˢ (List.range R ×ˢ (List.range (k + 1) ×ˢ List.range (k + 1))))
+
+/-- The ranges of the seven indices of a certificate. -/
+def negTuples (m k W R n : ℕ) : List (ℕ × ℕ × ℕ × ℕ × ℕ × ℕ × ℕ) :=
+  List.range m ×ˢ (List.range k ×ˢ (List.range k ×ˢ (List.range W ×ˢ (List.range R ×ˢ (List.range n ×ˢ List.range n)))))
+
+/-- The ranges of the five indices of a gap. -/
+def gapTuples (m k W n : ℕ) : List (ℕ × ℕ × ℕ × ℕ × ℕ) :=
+  List.range m ×ˢ (List.range (k + 1) ×ˢ (List.range W ×ˢ (List.range (n + 1) ×ˢ List.range (n + 1))))
+
+/-- The valid selections, as descriptors. -/
+def selL (m W R k : ℕ) (cnf : List (List Leaf)) : List NDesc :=
+  (selTuples m W R k).filter (fun q => selValidD cnf q.1 q.2.1 q.2.2.1 q.2.2.2.1 q.2.2.2.2) |>.map (fun q => selD q.1 q.2.1 q.2.2.1 q.2.2.2.1 q.2.2.2.2)
+
+/-- The valid certificates, as descriptors. -/
+def negL (m k W R n : ℕ) (cnf : List (List Leaf)) : List NDesc :=
+  (negTuples m k W R n).filter (fun q => negValidD cnf q.1 q.2.1 q.2.2.1 q.2.2.2.1 q.2.2.2.2.1 q.2.2.2.2.2.1 q.2.2.2.2.2.2) |>.map (fun q => negD q.1 q.2.1 q.2.2.1 q.2.2.2.1 q.2.2.2.2.1 q.2.2.2.2.2.1 q.2.2.2.2.2.2)
+
+/-- The valid gaps, as descriptors. -/
+def gapL (m k W n : ℕ) (cnf : List (List Leaf)) : List NDesc :=
+  (gapTuples m k W n).filter (fun q => gapValidD k cnf q.1 q.2.1 q.2.2.1 q.2.2.2.1 q.2.2.2.2) |>.map (fun q => gapD q.1 q.2.1 q.2.2.1 q.2.2.2.1 q.2.2.2.2)
+
+/-- **The descriptors of the vertices of the graph, from numbers**: the slots, then the valid
+selections, certificates and gaps, each in the order of the ranges of its indices. -/
+def ndescL (k n m W R : ℕ) (cnf : List (List Leaf)) : List NDesc :=
+  (slotTuples k n).map (fun q => slotD q.1 q.2) ++ (selL m W R k cnf ++ (negL m k W R n cnf ++
+    gapL m k W n cnf))
+
+/-! ### The descriptors in the order of the enumeration -/
+
+/-- The range of numbers is the range of `Fin` values as numbers. -/
+theorem map_coe_finRange (n : ℕ) :
+    List.map (fun x : Fin n => (x : ℕ)) (List.finRange n) = List.range n :=
+  List.map_coe_finRange_eq_range
+
+theorem toList_slot : ∀ (k n m W R : ℕ) (cnf : List (List Leaf)),
+    (FinEnum.toList (SlotR k n)).map (fun q => numD (Sum.inl q : Vert k n m W R cnf)) =
+      (slotTuples k n).map (fun q => slotD q.1 q.2) := by
+  intro k n m W R cnf
+  show (FinEnum.toList (SlotR k n)).map (fun q : SlotR k n => slotD q.s q.u) = _
+  unfold instFinEnumSlotR slotTuples
+  rw [FinEnum.toList_ofEquiv, FinEnum.toList_prod, FinEnum.toList_fin k, FinEnum.toList_fin n,
+    List.map_map]
+  simp only [Function.comp_def, ← List.map_coe_finRange_eq_range, List.map_product, List.map_map]
+  rfl
+
+theorem toList_sel : ∀ (k n m W R : ℕ) (cnf : List (List Leaf)),
+    (FinEnum.toList (SelV k m W R cnf)).map (fun q => numD (Sum.inr (Sum.inl q) : Vert k n m W R cnf)) =
+      selL m W R k cnf := by
+  intro k n m W R cnf
+  show (FinEnum.toList (SelV k m W R cnf)).map
+      (fun q : SelV k m W R cnf => selD q.1.i q.1.j q.1.r q.1.p1 q.1.p2) = _
+  unfold selL selTuples
+  rw [FinEnum.toList_subtype (fun q : SelR m W R k => selValidD cnf q.i q.j q.r q.p1 q.p2 = true),
+    List.map_filterMap_dite _ _ (fun q : SelR m W R k => selD q.i q.j q.r q.p1 q.p2)]
+  unfold instFinEnumSelR
+  rw [FinEnum.toList_ofEquiv, FinEnum.toList_prod, FinEnum.toList_prod, FinEnum.toList_prod,
+    FinEnum.toList_prod, List.filter_map, List.map_map, FinEnum.toList_fin m, FinEnum.toList_fin W,
+    FinEnum.toList_fin R, FinEnum.toList_fin (k + 1)]
+  simp only [Function.comp_def, ← List.map_coe_finRange_eq_range, List.map_product, List.filter_map,
+    List.map_map, Bool.decide_eq_true]
+  rfl
+
+theorem toList_neg : ∀ (k n m W R : ℕ) (cnf : List (List Leaf)),
+    (FinEnum.toList (NegV m k W R n cnf)).map
+      (fun q => numD (Sum.inr (Sum.inr (Sum.inl q)) : Vert k n m W R cnf)) = negL m k W R n cnf := by
+  intro k n m W R cnf
+  show (FinEnum.toList (NegV m k W R n cnf)).map
+      (fun q : NegV m k W R n cnf => negD q.1.i q.1.s q.1.s' q.1.j q.1.r q.1.u q.1.u') = _
+  unfold negL negTuples
+  rw [FinEnum.toList_subtype (fun q : NegR m k W R n =>
+    negValidD cnf q.i q.s q.s' q.j q.r q.u q.u' = true),
+    List.map_filterMap_dite _ _ (fun q : NegR m k W R n => negD q.i q.s q.s' q.j q.r q.u q.u')]
+  unfold instFinEnumNegR
+  rw [FinEnum.toList_ofEquiv, FinEnum.toList_prod, FinEnum.toList_prod, FinEnum.toList_prod,
+    FinEnum.toList_prod, FinEnum.toList_prod, FinEnum.toList_prod, List.filter_map, List.map_map,
+    FinEnum.toList_fin m, FinEnum.toList_fin k, FinEnum.toList_fin W, FinEnum.toList_fin R,
+    FinEnum.toList_fin n]
+  simp only [Function.comp_def, ← List.map_coe_finRange_eq_range, List.map_product, List.filter_map,
+    List.map_map, Bool.decide_eq_true]
+  rfl
+
+theorem toList_gap : ∀ (k n m W R : ℕ) (cnf : List (List Leaf)),
+    (FinEnum.toList (GapV k m W n cnf)).map
+      (fun q => numD (Sum.inr (Sum.inr (Sum.inr q)) : Vert k n m W R cnf)) = gapL m k W n cnf := by
+  intro k n m W R cnf
+  show (FinEnum.toList (GapV k m W n cnf)).map
+      (fun q : GapV k m W n cnf => gapD q.1.i q.1.g q.1.j q.1.lo q.1.hi) = _
+  unfold gapL gapTuples
+  rw [FinEnum.toList_subtype (fun q : GapR m k W n => gapValidD k cnf q.i q.g q.j q.lo q.hi = true),
+    List.map_filterMap_dite _ _ (fun q : GapR m k W n => gapD q.i q.g q.j q.lo q.hi)]
+  unfold instFinEnumGapR
+  rw [FinEnum.toList_ofEquiv, FinEnum.toList_prod, FinEnum.toList_prod, FinEnum.toList_prod,
+    FinEnum.toList_prod, List.filter_map, List.map_map, FinEnum.toList_fin m,
+    FinEnum.toList_fin (k + 1), FinEnum.toList_fin W, FinEnum.toList_fin (n + 1)]
+  simp only [Function.comp_def, ← List.map_coe_finRange_eq_range, List.map_product, List.filter_map,
+    List.map_map, Bool.decide_eq_true]
+  rfl
+
+/-- **The descriptors in the order of the enumeration** are those of the list of descriptors. -/
+theorem map_numD_toList (k n m W R : ℕ) (cnf : List (List Leaf)) :
+    (FinEnum.toList (Vert k n m W R cnf)).map numD = ndescL k n m W R cnf := by
+  simp only [FinEnum.toList_sum, List.map_append, List.map_map']
+  unfold ndescL
+  rw [toList_slot k n m W R cnf, ← toList_sel k n m W R cnf, ← toList_neg k n m W R cnf,
+    ← toList_gap k n m W R cnf]
+
+/-! ### The code of the graph through the descriptors -/
+
+/-- No descriptor is adjacent to itself. -/
+theorem adjD_refl (k : ℕ) (cnf : List (List Leaf)) (a : NDesc) : adjD k cnf a a = false := by
+  simp [adjD, adjEqD, slotSlotD, slotSlotP]
+
+/-- Adjacency of the descriptors of two vertices is the adjacency of the vertices. -/
+theorem adjD_numD (k n m W R : ℕ) (cnf : List (List Leaf)) (u v : Vert k n m W R cnf) :
+    adjD k cnf (numD u) (numD v) = decide ((wcG k cnf n m W R).Adj u v) := by
+  have h : ∀ (u v : Vert k n m W R cnf), ((wcG k cnf n m W R).Adj u v ↔ u ≠ v ∧
+      adjD k cnf (numD u) (numD v) = true) := fun u v => wcG_adj
+  by_cases huv : u = v
+  · subst huv
+    have hnot : ¬ (wcG k cnf n m W R).Adj u u := wcG_not_adj_of_lv rfl
+    have hd : decide ((wcG k cnf n m W R).Adj u u) = false := by
+      rw [Bool.decide_congr (show (wcG k cnf n m W R).Adj u u ↔ False from ⟨hnot, False.elim⟩)]
+      rfl
+    rw [hd, adjD_refl]
+  · have htp : (wcG k cnf n m W R).Adj u v ↔ adjD k cnf (numD u) (numD v) = true := by
+      rw [h u v, and_iff_right huv]
+    rw [Bool.decide_congr htp, Bool.decide_eq_true]
+
+/-- **The code of the graph through the descriptors.** -/
+theorem toData_wcGraph (k n m W R : ℕ) (cnf : List (List Leaf)) :
+    (wcGraph k cnf n m W R).toData = matrixOf (ndescL k n m W R cnf) (adjD k cnf) := by
+  rw [wcGraph, GraphCode.toData_ofGraph_eq _ numD (adjD k cnf) ?_, map_numD_toList]
+  exact adjD_numD k n m W R cnf
+
 end Param
 
 end HasseTreedepth
