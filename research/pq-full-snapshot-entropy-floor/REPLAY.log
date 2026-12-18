@@ -1,0 +1,6 @@
+Entropy grid: 2 17 exact equality 3
+Entropy grid: 4 969 exact equality 5
+Entropy grid: 8 245157 exact equality 9
+Distinct ordered support pairs: 261632
+Tight fixed-width flag sizes tested: 513
+Perfect-secrecy protected size: 16384 bytes

@@ -1,0 +1,5 @@
+Nonempty nonlinear helper fibres checked against all transversals: 65535
+Admissible nonempty fibres: 16 (maximum 4; maximum at fixed key 2)
+Ideal full-snapshot and all-other-key privacy cases: 30
+Exact independent-mask worlds checked: 552960
+Actual-history lower receiver and full native/cached cost arithmetic: PASS

@@ -1,0 +1,5 @@
+unlabelled rooted binary trees, literal cuts, tail checks: 399 555662 2749
+exact descendant-only transitions: 9217
+arbitrary auxiliary DAG controls / one-paid / exact subset checks: 840 140 60960
+n=512: r / zero-wrap optimum / clipped four-wrap lower [[0,1,1],[1,9,5],[8,48,44],[32,128,124],[64,192,188],[128,256,252],[256,256,254],[512,0,0]]
+PASS exact retirement shape and paid-anchor controls

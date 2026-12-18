@@ -1,0 +1,27 @@
+3 1 real histories demands 8 optimum 6 lower-check nodes 0 immediate-window depth 5
+3 2 real histories demands 3 optimum 3 lower-check nodes 0 
+4 1 real histories demands 16 optimum 9 lower-check nodes 0 immediate-window depth 8
+4 2 real histories demands 7 optimum 5 lower-check nodes 0 
+4 3 real histories demands 3 optimum 3 lower-check nodes 0 
+5 1 real histories demands 27 optimum 13 lower-check nodes 3 immediate-window depth 11
+5 2 real histories demands 14 optimum 8 lower-check nodes 0 
+5 3 real histories demands 7 optimum 5 lower-check nodes 0 
+5 4 real histories demands 3 optimum 3 lower-check nodes 0 
+6 1 real histories demands 41 optimum 17 lower-check nodes 7 immediate-window depth 15
+6 2 real histories demands 24 optimum 11 lower-check nodes 0 
+6 3 real histories demands 13 optimum 7 lower-check nodes 0 
+6 4 real histories demands 7 optimum 5 lower-check nodes 0 
+6 5 real histories demands 3 optimum 3 lower-check nodes 0 
+7 1 real histories demands 58 optimum 21 lower-check nodes 8 immediate-window depth 19
+7 2 real histories demands 37 optimum 15 lower-check nodes 0 
+7 3 real histories demands 22 optimum 10 lower-check nodes 0 
+7 4 real histories demands 13 optimum 7 lower-check nodes 0 
+7 5 real histories demands 7 optimum 5 lower-check nodes 0 
+7 6 real histories demands 3 optimum 3 lower-check nodes 0 
+8 1 real histories demands 78 optimum 26 lower-check nodes 12 immediate-window depth 24
+8 2 real histories demands 53 optimum 20 lower-check nodes 7 
+8 3 real histories demands 34 optimum 13 lower-check nodes 0 
+8 4 real histories demands 21 optimum 9 lower-check nodes 0 
+8 5 real histories demands 13 optimum 7 lower-check nodes 0 
+8 6 real histories demands 7 optimum 5 lower-check nodes 0 
+8 7 real histories demands 3 optimum 3 lower-check nodes 0 

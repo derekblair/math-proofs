@@ -1,0 +1,11 @@
+majority optimum 3 2
+majority optimum 5 1
+min m 3 1 1 0
+min m 4 1 1 3
+min m 5 1 2 0
+min m 6 1 2 10
+min m 5 2 1 0
+min m 6 2 1 15
+majority with additional group opening 3 3
+exact layout candidates 430621
+literal coset reconstructions 261480

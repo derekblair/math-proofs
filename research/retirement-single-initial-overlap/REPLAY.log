@@ -1,0 +1,3 @@
+literal two-lane games 8192; 460 global wins, 405 with only one local winner; 7036 both-local-lose;
+state checks 143369 global 42860 local 281673 legal candidate successors;
+balanced-cost test 4507 integer partitions

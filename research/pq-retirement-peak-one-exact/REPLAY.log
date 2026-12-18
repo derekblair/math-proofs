@@ -1,0 +1,3 @@
+canonical independent policies n=1..7; 10158 prefixes; wraps 0,0,0,3,14,45,124,315
+history quotients n=2..4; 66 nonterminal partitions; 51976 conditional singleton partitions; cheapest nontrivial n4 alias = 15
+restricted exhaustive n=3; 9 available edges; 125 reachable edge patterns; 4 eligible; 3 genuinely restricted; wrap range 1 3
