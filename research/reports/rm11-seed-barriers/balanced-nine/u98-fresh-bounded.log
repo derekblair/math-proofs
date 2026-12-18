@@ -1,0 +1,6 @@
+u98 coordinate control: one size-nine principal and three size-seven targets, final shift 2
+u92 J9 to u98 H9 3 [5, 4, 11, 19, 26] 1 [16, 19, 7, 11, 14]
+principal target automorphisms: 144 all three conditions: 48
+disjoint shifted targets; 512 unique weight-19 cost-one phases; exceptional q20 mode: 0 support matches, 0 unsigned layouts, 0 phase attempts, 0 matches
+RECORDED: 2222 exact profiles; 70711 final-phase trials; zero compatible signings
+COMPLETE: all 2222 exact profiles replayed with affine symmetry

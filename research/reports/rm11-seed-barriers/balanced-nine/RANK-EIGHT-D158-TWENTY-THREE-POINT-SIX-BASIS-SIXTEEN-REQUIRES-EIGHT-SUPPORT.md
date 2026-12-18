@@ -1,0 +1,13 @@
+# Six-point affine basis at distance 158: the 16-correction case splits eight and eight
+
+In the [23-point, distance-158 branch](RANK-EIGHT-D158-TWENTY-THREE-POINT-SIX-CUT-REQUIRES-AFFINE-BASIS.md) of Lou–Xu–Wang Open Problem 1, suppose a six-point affine-basis minimum cut has 16 centered corrections. Exactly eight must lie on the quadratic phase's Walsh-support half and eight on the ordinary half. This is an exact finite reduction, not a Lean proof or a solution to the conjecture.
+
+The [previous reduction](RANK-EIGHT-D158-TWENTY-THREE-POINT-SIX-BASIS-SIXTEEN-REQUIRES-EIGHT-OR-TEN-SUPPORT.md) leaves eight or ten support corrections. If there are ten, fix the six ordinary corrections and search for the ten on support. The ordinary XOR equals the support XOR because the full correction XOR is zero: zero for an interior radical and the seventh axis for a transverse one. This lets the six-site normal forms from the [earlier argument](RANK-EIGHT-D156-D158-TWENTY-THREE-POINT-AFFINE-BASIS-AT-LEAST-SIXTEEN.md) normalize the ordinary side instead.
+
+Let p be the total loss, q the number of actual corrections on zero centered cells, e the number of those on the ordinary half, and Z the number of zero centered cells there. The necessary capacity is Z−6+e≥10+4p. Because e≤q≤p, 3p≤Z−16; also p≤4. Thus the transverse case has p≤2 and the six representative interior classes (z,h)=(1,0),(1,1),(7,0),(7,1),(31,0),(31,1) have bounds 2,1,0,4,4 and impossible respectively. Run every actual q from zero to its class bound.
+
+Fixing the six ordinary sites gives their signed Walsh values V at all characters. When both paired frequencies are outside the low hull, the paired palette requires V=0 or ±4. The support Walsh value U has magnitude 2 or 6 if V=0 and magnitude 2 if V is nonzero. The replay uses these bounds along with exact paired low palettes, then directly checks the full scalar transform, rank-six phase and all signed pins.
+
+Only interior class (31,0) yields pins. At q=1 and q=2, exact closure under signed basis permutations and high-coordinate transformations fixing the ordinary circuit reduces 51,840 and 112,320 pins to five and nine distinct orbits. Their conservative opposite-mean screens run 20 and 27 tests, all failing. At q=4, all 2,880 necessary mean tests fail. The transverse case gives 208 pins at q=1 and 560 at q=2. All 208 mean tests at q=1 fail and all q=2 pins violate the exact capacity. No q=0 pin occurs. The remaining eight/eight case, larger correction counts and other cuts are not resolved here.
+
+Decode and unpack the [exact replay](w136-m23-min6-r5-k16-b10-reverse-2327.tar.gz.b64), then run `bash replay.sh` with Python 3 and C++20.

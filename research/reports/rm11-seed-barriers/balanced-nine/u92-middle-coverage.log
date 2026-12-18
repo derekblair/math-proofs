@@ -1,0 +1,4 @@
+u92 coordinate control: four size-nine targets, fourth translated by 2, disjoint from first
+q18 scope 2: matched support layouts 5376, unsigned layouts 0, sign-pair work 0, compatible phases 0
+q18 scope 57: matched support layouts 506880, unsigned layouts 18432, sign-pair work 38400, compatible phases 0
+RECORDED: 746 generic scopes, 601354 phase tests, zero compatible signings; two specialized scopes also excluded

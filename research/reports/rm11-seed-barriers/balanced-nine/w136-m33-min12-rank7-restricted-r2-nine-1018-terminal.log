@@ -1,0 +1,4 @@
+terminal rank9 geometry/spectral charts 54 Counter({(5, 0, 1, 7): 16, (5, 0, 0, 3): 10, (5, 1, 2, 11): 10, (4, 0, 1, 7): 8, (5, 1, 1, 7): 6, (4, 1, 1, 7): 4})
+distinct actual cubic/granularity targets 38
+terminal {'words tested': 22, 'quotient compatible': 22, 'fixed zero cell': 22}
+surviving tops Counter()

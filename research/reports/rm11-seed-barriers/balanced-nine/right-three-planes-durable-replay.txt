@@ -1,0 +1,6 @@
+c951f0950aed7df469c22457de6615ecad3f7fc59f3a06a7922e0826aad3cc22  k10-12/checkpoints/41-10-0-8-m31-right-three-planes/sealed/pins
+c951f0950aed7df469c22457de6615ecad3f7fc59f3a06a7922e0826aad3cc22  k10-12/checkpoints/41-10-0-8-m31-phase-table/sealed/pins
+terminal 1 blocks; rows 13 tests 13 live 0
+terminal 935325 15319828 3133254968 846 846 13 13
+terminal sym 72 rows 13 capacity 13 orbits 13
+terminal 12 0 rows 13 tests 13 live 0

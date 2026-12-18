@@ -1,0 +1,66 @@
+chart-k 68-10
+residue 0
+terminal 901249 14851034 3214416414 0 0 0 0
+terminal sym 72 rows 0 capacity 0 orbits 0
+terminal 12 0 rows 0 tests 0 live 0
+residue 1
+terminal 885249 12132755 3041284510 0 0 0 0
+terminal sym 72 rows 0 capacity 0 orbits 0
+terminal 12 0 rows 0 tests 0 live 0
+residue 2
+terminal 733115 10333786 2446939207 0 0 0 0
+terminal sym 72 rows 0 capacity 0 orbits 0
+terminal 12 0 rows 0 tests 0 live 0
+residue 3
+terminal 752488 12672509 2511650458 0 0 0 0
+terminal sym 72 rows 0 capacity 0 orbits 0
+terminal 12 0 rows 0 tests 0 live 0
+residue 4
+terminal 900767 13844031 3181940072 0 0 0 0
+terminal sym 72 rows 0 capacity 0 orbits 0
+terminal 12 0 rows 0 tests 0 live 0
+residue 5
+terminal 886091 12010441 3017132380 0 0 0 0
+terminal sym 72 rows 0 capacity 0 orbits 0
+terminal 12 0 rows 0 tests 0 live 0
+residue 6
+terminal 732849 10857067 2434298454 0 0 0 0
+terminal sym 72 rows 0 capacity 0 orbits 0
+terminal 12 0 rows 0 tests 0 live 0
+residue 7
+terminal 752545 14115213 2493106847 0 0 0 0
+terminal sym 72 rows 0 capacity 0 orbits 0
+terminal 12 0 rows 0 tests 0 live 0
+chart-k 68-12
+residue 0
+terminal 430181 6513822 905002404 17303 17303 85 85
+terminal sym 72 rows 85 capacity 85 orbits 65
+terminal 12 0 rows 65 tests 65 live 0
+residue 1
+terminal 421266 5457697 835583624 18696 18696 78 78
+terminal sym 72 rows 78 capacity 78 orbits 60
+terminal 12 0 rows 60 tests 60 live 0
+residue 2
+terminal 378970 5234009 698076797 17172 17172 82 82
+terminal sym 72 rows 82 capacity 82 orbits 69
+terminal 12 0 rows 69 tests 69 live 0
+residue 3
+terminal 389847 6096832 745514451 12766 12766 94 94
+terminal sym 72 rows 94 capacity 94 orbits 76
+terminal 12 0 rows 76 tests 76 live 0
+residue 4
+terminal 430131 6234692 899536456 16681 16681 57 57
+terminal sym 72 rows 57 capacity 57 orbits 41
+terminal 12 0 rows 41 tests 41 live 0
+residue 5
+terminal 421379 5715696 833144139 17813 17813 71 71
+terminal sym 72 rows 71 capacity 71 orbits 48
+terminal 12 0 rows 48 tests 48 live 0
+residue 6
+terminal 378943 5233412 694311570 17183 17183 67 67
+terminal sym 72 rows 67 capacity 67 orbits 53
+terminal 12 0 rows 53 tests 53 live 0
+residue 7
+terminal 389401 5733288 735241994 13025 13025 48 48
+terminal sym 72 rows 48 capacity 48 orbits 37
+terminal 12 0 rows 37 tests 37 live 0

@@ -1,0 +1,51 @@
+chart-k 59-10
+residue 0
+terminal 0 blocks; rows 0 tests 0 live 0
+residue 1
+terminal 0 blocks; rows 0 tests 0 live 0
+residue 2
+terminal 0 blocks; rows 0 tests 0 live 0
+residue 3
+terminal 0 blocks; rows 0 tests 0 live 0
+residue 4
+terminal 0 blocks; rows 0 tests 0 live 0
+residue 5
+terminal 0 blocks; rows 0 tests 0 live 0
+residue 6
+terminal 0 blocks; rows 0 tests 0 live 0
+residue 7
+terminal 0 blocks; rows 0 tests 0 live 0
+chart-k 59-12
+residue 0
+terminal 1 blocks; rows 25 tests 25 live 0
+residue 1
+terminal 1 blocks; rows 17 tests 17 live 0
+residue 2
+terminal 1 blocks; rows 17 tests 17 live 0
+residue 3
+terminal 1 blocks; rows 27 tests 27 live 0
+residue 4
+terminal 1 blocks; rows 30 tests 30 live 0
+residue 5
+terminal 1 blocks; rows 37 tests 37 live 0
+residue 6
+terminal 1 blocks; rows 31 tests 31 live 0
+residue 7
+terminal 1 blocks; rows 28 tests 28 live 0
+chart-k 60-11
+residue 0
+terminal 1 blocks; rows 291 tests 342 live 0
+residue 1
+terminal 1 blocks; rows 317 tests 369 live 0
+residue 2
+terminal 1 blocks; rows 250 tests 288 live 0
+residue 3
+terminal 1 blocks; rows 245 tests 282 live 0
+residue 4
+terminal 1 blocks; rows 245 tests 277 live 0
+residue 5
+terminal 1 blocks; rows 248 tests 285 live 0
+residue 6
+terminal 1 blocks; rows 211 tests 239 live 0
+residue 7
+terminal 1 blocks; rows 229 tests 270 live 0

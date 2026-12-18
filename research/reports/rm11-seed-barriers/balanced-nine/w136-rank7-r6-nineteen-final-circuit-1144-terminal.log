@@ -1,0 +1,32 @@
+terminal 0 10 716700 161280 0 0
+terminal 3 10 654846 145152 0 0
+terminal 16 10 654930 147840 0 0
+terminal orbits 3 1 420 6 [72, 24, 36, 72, 144, 72]
+terminal orbits 5 0 120 1 [120]
+terminal orbits 5 1 300 3 [120, 60, 120]
+terminal orbits 7 1 420 1 [420]
+terminal total 11 1260
+terminal 3 0 59447 78 78 0 0 0 2730
+terminal 3 1 505208 2722 2652 420 420 420 2730
+terminal 4 0 59422 0 0 0 0 0 0
+terminal 4 1 505208 0 0 0 0 0 0
+terminal 5 0 59422 620 600 120 120 120 2730
+terminal 5 1 505233 2180 2130 300 300 300 2730
+terminal 6 0 59423 0 0 0 0 0 0
+terminal 6 1 505233 0 0 0 0 0 0
+terminal 7 0 59423 1050 1050 0 0 0 2730
+terminal 7 1 505232 1750 1680 420 420 420 2730
+profile 0 1 72 [8, 32, 32, 16] {}
+profile 1 1 24 [0, 32, 32, 8] {}
+profile 2 1 36 [8, 32, 32, 16] {}
+profile 3 1 72 [4, 64, 64, 8] {}
+profile 4 1 144 [4, 32, 128, 8] {}
+profile 5 1 72 [4, 32, 32, 32] {}
+profile 6 0 120 [1, 16, 16, 32] {}
+profile 7 1 120 [8, 32, 32, 16] {}
+profile 8 1 60 [4, 64, 64, 8] {}
+profile 9 1 120 [56, 128, 0, 0] {}
+profile 10 1 420 [8, 32, 32, 16] {}
+terminal 11 {}
+rank7-r6-s19-circuit-d7-orbits.json: OK
+rank7-r6-s19-circuit-d7-inner-open.json: OK

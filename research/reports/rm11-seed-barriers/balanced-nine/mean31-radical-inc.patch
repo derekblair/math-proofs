@@ -1,0 +1,36 @@
+--- mean31-quotient.inc
++++ mean31-quotient-fast.inc
+@@ -133,11 +133,14 @@
+ vector<int> requiredDoublePairs;
+ bool projectTwoPairs=false;
+ array<long long,129> hist;
+-bool meanScreen(const Row& sig,const Row& W,const vector<int>& X,int upper,int p,int np){
++bool meanScreen(const Row& sig,const Row& W,const vector<int>& X,int upper,int p,int np,int knownRadical=0){
+  const int m=ambientSites()-SIZ;
+  int j=0;
+- while(j<128&&(!W[j]==!W[0]))++j;
+- assert(j<128);
++ if(knownRadical)j=int(bit_floor(unsigned(knownRadical&-knownRadical)));
++ else while(j<128&&(!W[j]==!W[0]))++j;
++ assert(j<128&&(!W[j]!=!W[0]));
++ array<bool,128> corrected{};
++ for(int x:X)corrected[x]=true;
+  vector<int>Z,P;
+  Row root{}, outphase{};
+  for(int x=0;x<128;x++){
+@@ -145,12 +148,12 @@
+   if(W[x])continue;
+   assert(abs(W[x^j])==16);
+   if(!a[x]){Z.push_back(x);root[x]=W[x^j]/16;}
+-  else if(find(X.begin(),X.end(),x)!=X.end())root[x]=-W[x^j]/16;
++  else if(corrected[x])root[x]=-W[x^j]/16;
+   else P.push_back(x);
+  }
+  H(root);
+- int radical=0;
+- for(int r=1;r<128;r++){
++ int radical=knownRadical;
++ if(!radical)for(int r=1;r<128;r++){
+   bool flat=true;
+   for(int x=0;x<128;x++)if(bool(W[x])!=(bool(W[0])^(chi(x,r)<0))){flat=false;break;}
+   if(flat){radical=r;break;}

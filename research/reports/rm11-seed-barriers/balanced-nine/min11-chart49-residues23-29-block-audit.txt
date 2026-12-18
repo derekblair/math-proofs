@@ -1,0 +1,14 @@
+residue 23
+terminal 84 blocks; rows 680455 tests 727218 live 0
+residue 24
+terminal 84 blocks; rows 686605 tests 735188 live 0
+residue 25
+terminal 83 blocks; rows 679843 tests 726033 live 0
+residue 26
+terminal 85 blocks; rows 692205 tests 739815 live 0
+residue 27
+terminal 84 blocks; rows 685550 tests 734136 live 0
+residue 28
+terminal 85 blocks; rows 689237 tests 736563 live 0
+residue 29
+terminal 84 blocks; rows 684816 tests 733533 live 0

@@ -1,0 +1,40 @@
+96 2 1 hist 14 sp masses [10, 11, 12] slacks [0, 96, 192]
+96 2 3 hist 3 sp masses [11, 12] slacks [0, 96]
+96 2 5 hist 1 sp masses [12] slacks [0]
+96 3 1 hist 18 sp masses [10, 11, 12] slacks [0, 96, 192]
+96 3 3 hist 6 sp masses [11, 12] slacks [0, 96]
+96 3 5 hist 1 sp masses [12] slacks [0]
+128 1 1 hist 7 sp masses [10, 11, 12] slacks [0, 96]
+128 1 3 hist 2 sp masses [11, 12] slacks [0]
+128 2 1 hist 14 sp masses [10, 11, 12] slacks [0, 96, 192]
+128 2 3 hist 3 sp masses [11, 12] slacks [0, 96]
+128 2 5 hist 1 sp masses [12] slacks [0]
+128 3 1 hist 18 sp masses [10, 11, 12] slacks [0, 96, 192]
+128 3 3 hist 6 sp masses [11, 12] slacks [0, 96]
+128 3 5 hist 1 sp masses [12] slacks [0]
+terminal all v=5 layer joins zero; 824 radical-menu cases and zero energy-compatible joins
+terminal 96 2 1 special states 48 compatible spectra 5449 energy-compatible 1750
+terminal 96 2 3 special states 11 compatible spectra 838 energy-compatible 406
+terminal 96 2 5 special states 1 compatible spectra 28 energy-compatible 0
+terminal 96 3 1 special states 61 compatible spectra 3206 energy-compatible 862
+terminal 96 3 3 special states 15 compatible spectra 818 energy-compatible 336
+terminal 96 3 5 special states 2 compatible spectra 56 energy-compatible 0
+terminal 128 1 1 special states 27 compatible spectra 6432 energy-compatible 1826
+terminal 128 1 3 special states 3 compatible spectra 590 energy-compatible 264
+terminal 128 2 1 special states 82 compatible spectra 8742 energy-compatible 2738
+terminal 128 2 3 special states 19 compatible spectra 1086 energy-compatible 548
+terminal 128 2 5 special states 2 compatible spectra 56 energy-compatible 0
+terminal 128 3 1 special states 61 compatible spectra 3206 energy-compatible 862
+terminal 128 3 3 special states 15 compatible spectra 818 energy-compatible 336
+terminal 128 3 5 special states 2 compatible spectra 56 energy-compatible 0
+terminal 96 2 1 eleven-point profiles 124 full small spectral survivors 116
+terminal 96 2 3 eleven-point profiles 6 full small spectral survivors 4
+terminal 96 3 1 eleven-point profiles 184 full small spectral survivors 152
+terminal 96 3 3 eleven-point profiles 15 full small spectral survivors 8
+terminal 128 1 1 eleven-point profiles 48 full small spectral survivors 32
+terminal 128 1 3 eleven-point profiles 1 full small spectral survivors 0
+terminal 128 2 1 eleven-point profiles 248 full small spectral survivors 232
+terminal 128 2 3 eleven-point profiles 12 full small spectral survivors 8
+terminal 128 3 1 eleven-point profiles 184 full small spectral survivors 152
+terminal 128 3 3 eleven-point profiles 15 full small spectral survivors 8
+terminal {'menu': 824, 'two': 824, 'four': 28}

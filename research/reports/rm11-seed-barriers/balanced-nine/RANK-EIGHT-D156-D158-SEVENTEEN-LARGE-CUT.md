@@ -1,0 +1,15 @@
+# Weight 136 at distances 156 and 158: a seventeen-point spectral cut obstruction
+
+**Scope.** In the rank-eight reduction, this excludes a ternary Walsh support of size seventeen at correction counts 29 (distance 156) and 26 (distance 158) if every nonconstant spectral affine cut has smaller side at least five. It does not exclude the small-cut cases or settle the original problem. Exact integer replay plus a published binary-code classification; not Lean verification.
+
+In the rank-eight ternary reduction, let `ε` be the spatial sign vector and `v` the reduced palette. An ordinary position has `v = 0` or `v = −ε`; a correction has `v = ε`. Write `V = Hv` and `Σ = Hε`, with `H` the unnormalized signed Walsh matrix of order 256. Set `T = V − Σ (mod 3)`. Because `H² = 256I = I (mod 3)`, one has `HT = v − ε (mod 3)`. Thus the number of zero coordinates of `HT` is exactly the number of corrections.
+
+Let (E) be the seventeen-element support of (T). If the minimum short side is at least five, (E) affinely spans the eight-dimensional binary cube. Its affine evaluation code has dimension nine. Let (A_s) count the nonzero linear forms with short side (s=5,6,7,8). The code has one word each of weights 0 and 17 and (A_s) words at each of weights (s) and (17-s). Orthogonality on the seventeen distinct points gives
+    Σₛ Aₛ = 255;  Σₛ Aₛ(17−2s)² = 256·17 − 17².
+The MacWilliams transform gives a nonnegative integer dual weight distribution. The first replay enumerates the nonnegative integer tuples obeying these two equalities and that integrality/positivity condition at every degree, leaving exactly (34, 68, 68, 85).
+
+Translation by the XOR of the seventeen points makes every linear evaluation even, because 17 is odd. The nonzero words then have weights 6 (68 words), 8 (85), 10 (68), and 12 (34). This linear [17,8,6] code is equivalent by coordinate permutation to the unique optimal code classified in [Optimal Linear Codes and Their Hulls, §5](https://www.mdpi.com/2227-7390/13/15/2491). [Grassl's table](https://www.codetables.de/BKLC/BKLC.php?k=8&n=17&q=2) gives the quadratic-residue construction. The second replay takes the seventeen columns of the eight shifts of x⁹ + x⁶ + x⁵ + x⁴ + x³ + 1, and verifies their full affine span and the linear weight distribution. Generator basis changes just apply an invertible linear map to the columns. Thus every support in this case is affinely equivalent to those seventeen columns.
+
+A spectral translation modulates (HT); a linear basis change permutes its positions. Multiplying spectral signs by an affine character translates (HT) and possibly negates it. None alter the zero count. The affine characters can normalize all nine basis signs to +1, so the second replay checks just the 256 choices of signs on the other eight columns. The complete zero histogram is: 68 (one signing), 77 (68), 86 (136), and 95 (51). In particular neither 29 nor 26 can occur.
+
+Replay: `python3 w136-m17-min5-profile-1830.py` and `python3 w136-m17-min5-qr-1827.py`. Both require only Python's standard library.

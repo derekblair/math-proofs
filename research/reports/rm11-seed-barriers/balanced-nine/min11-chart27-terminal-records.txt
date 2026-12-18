@@ -1,0 +1,64 @@
+chart 27 budget 10 shard 0
+terminal 1022118 22237629 11445531283 0 0 0 0
+terminal sym 96 rows 0 capacity 0 orbits 0
+terminal 12 0 rows 0 tests 0 live 0
+chart 27 budget 10 shard 1
+terminal 909436 23867373 10594355889 0 0 0 0
+terminal sym 96 rows 0 capacity 0 orbits 0
+terminal 12 0 rows 0 tests 0 live 0
+chart 27 budget 10 shard 2
+terminal 811462 21202422 9644517248 0 0 0 0
+terminal sym 96 rows 0 capacity 0 orbits 0
+terminal 12 0 rows 0 tests 0 live 0
+chart 27 budget 10 shard 3
+terminal 909888 23067684 10707498038 0 0 0 0
+terminal sym 96 rows 0 capacity 0 orbits 0
+terminal 12 0 rows 0 tests 0 live 0
+chart 27 budget 10 shard 4
+terminal 888160 23359843 10040075652 0 0 0 0
+terminal sym 96 rows 0 capacity 0 orbits 0
+terminal 12 0 rows 0 tests 0 live 0
+chart 27 budget 10 shard 5
+terminal 782159 22563708 9091586330 0 0 0 0
+terminal sym 96 rows 0 capacity 0 orbits 0
+terminal 12 0 rows 0 tests 0 live 0
+chart 27 budget 10 shard 6
+terminal 921656 20795199 10298932563 0 0 0 0
+terminal sym 96 rows 0 capacity 0 orbits 0
+terminal 12 0 rows 0 tests 0 live 0
+chart 27 budget 10 shard 7
+terminal 1026368 21653856 11299322248 0 0 0 0
+terminal sym 96 rows 0 capacity 0 orbits 0
+terminal 12 0 rows 0 tests 0 live 0
+chart 27 budget 12 shard 0
+terminal 1264681 22895043 19660163441 0 0 0 0
+terminal sym 96 rows 0 capacity 0 orbits 0
+terminal 12 0 rows 0 tests 0 live 0
+chart 27 budget 12 shard 1
+terminal 1208744 23867848 18610740445 0 0 0 0
+terminal sym 96 rows 0 capacity 0 orbits 0
+terminal 12 0 rows 0 tests 0 live 0
+chart 27 budget 12 shard 2
+terminal 1141143 23314680 18099294152 0 0 0 0
+terminal sym 96 rows 0 capacity 0 orbits 0
+terminal 12 0 rows 0 tests 0 live 0
+chart 27 budget 12 shard 3
+terminal 1192917 22410219 18827640714 0 0 0 0
+terminal sym 96 rows 0 capacity 0 orbits 0
+terminal 12 0 rows 0 tests 0 live 0
+chart 27 budget 12 shard 4
+terminal 1180019 20009972 18495680038 0 0 0 0
+terminal sym 96 rows 0 capacity 0 orbits 0
+terminal 12 0 rows 0 tests 0 live 0
+chart 27 budget 12 shard 5
+terminal 1128344 20769840 17538005593 0 0 0 0
+terminal sym 96 rows 0 capacity 0 orbits 0
+terminal 12 0 rows 0 tests 0 live 0
+chart 27 budget 12 shard 6
+terminal 1207983 20006451 18975690405 0 0 0 0
+terminal sym 96 rows 0 capacity 0 orbits 0
+terminal 12 0 rows 0 tests 0 live 0
+chart 27 budget 12 shard 7
+terminal 1262916 24862893 19859638736 0 0 0 0
+terminal sym 96 rows 0 capacity 0 orbits 0
+terminal 12 0 rows 0 tests 0 live 0

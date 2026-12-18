@@ -1,0 +1,85 @@
+chart-k 106-10
+residue 0
+terminal 2 blocks; rows 9893 tests 10959 live 0
+residue 1
+terminal 2 blocks; rows 9332 tests 10290 live 0
+residue 2
+terminal 2 blocks; rows 10854 tests 12004 live 0
+residue 3
+terminal 2 blocks; rows 11044 tests 12156 live 0
+residue 4
+terminal 2 blocks; rows 9283 tests 10219 live 0
+residue 5
+terminal 2 blocks; rows 10047 tests 11160 live 0
+residue 6
+terminal 2 blocks; rows 9793 tests 10763 live 0
+residue 7
+terminal 2 blocks; rows 10420 tests 11611 live 0
+chart-k 106-12
+residue 0
+terminal 1 blocks; rows 2335 tests 2335 live 0
+residue 1
+terminal 1 blocks; rows 2311 tests 2311 live 0
+residue 2
+terminal 1 blocks; rows 2287 tests 2287 live 0
+residue 3
+terminal 1 blocks; rows 2171 tests 2171 live 0
+residue 4
+terminal 1 blocks; rows 2389 tests 2389 live 0
+residue 5
+terminal 1 blocks; rows 2700 tests 2700 live 0
+residue 6
+terminal 1 blocks; rows 2100 tests 2100 live 0
+residue 7
+terminal 1 blocks; rows 2203 tests 2203 live 0
+chart-k 107-10
+residue 0
+terminal 2 blocks; rows 13403 tests 14955 live 0
+residue 1
+terminal 2 blocks; rows 12160 tests 13478 live 0
+residue 2
+terminal 2 blocks; rows 13769 tests 15345 live 0
+residue 3
+terminal 2 blocks; rows 14180 tests 15934 live 0
+residue 4
+terminal 2 blocks; rows 12301 tests 13642 live 0
+residue 5
+terminal 2 blocks; rows 12613 tests 14119 live 0
+residue 6
+terminal 2 blocks; rows 13147 tests 14681 live 0
+residue 7
+terminal 2 blocks; rows 12230 tests 13568 live 0
+chart-k 107-12
+residue 0
+terminal 1 blocks; rows 7288 tests 7288 live 0
+residue 1
+terminal 1 blocks; rows 6883 tests 6883 live 0
+residue 2
+terminal 1 blocks; rows 7234 tests 7234 live 0
+residue 3
+terminal 1 blocks; rows 7377 tests 7377 live 0
+residue 4
+terminal 1 blocks; rows 6857 tests 6857 live 0
+residue 5
+terminal 1 blocks; rows 7372 tests 7372 live 0
+residue 6
+terminal 1 blocks; rows 7330 tests 7330 live 0
+residue 7
+terminal 1 blocks; rows 7111 tests 7111 live 0
+chart-k 108-11
+residue 0
+terminal 0 blocks; rows 0 tests 0 live 0
+residue 1
+terminal 0 blocks; rows 0 tests 0 live 0
+residue 2
+terminal 0 blocks; rows 0 tests 0 live 0
+residue 3
+terminal 0 blocks; rows 0 tests 0 live 0
+residue 4
+terminal 0 blocks; rows 0 tests 0 live 0
+residue 5
+terminal 0 blocks; rows 0 tests 0 live 0
+residue 6
+terminal 0 blocks; rows 0 tests 0 live 0
+residue 7
+terminal 0 blocks; rows 0 tests 0 live 0

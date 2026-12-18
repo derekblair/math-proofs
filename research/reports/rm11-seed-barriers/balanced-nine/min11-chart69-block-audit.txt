@@ -1,0 +1,16 @@
+residue 0
+terminal 2 blocks; rows 14801 tests 15926 live 0
+residue 1
+terminal 2 blocks; rows 13388 tests 14362 live 0
+residue 2
+terminal 2 blocks; rows 14175 tests 15200 live 0
+residue 3
+terminal 2 blocks; rows 13638 tests 14729 live 0
+residue 4
+terminal 2 blocks; rows 13845 tests 14812 live 0
+residue 5
+terminal 2 blocks; rows 13459 tests 14429 live 0
+residue 6
+terminal 2 blocks; rows 14188 tests 15225 live 0
+residue 7
+terminal 2 blocks; rows 12854 tests 13858 live 0

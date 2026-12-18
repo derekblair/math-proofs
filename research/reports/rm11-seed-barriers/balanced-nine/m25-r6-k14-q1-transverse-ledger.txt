@@ -1,0 +1,68 @@
+[p5-a0]
+p 5 a 0 fixed-active 1 fixed-count 5 fixed-zero 0 exhaustive 749398 banks 5664
+banks 5664 orbit representatives 101
+shard 0 of 4 modes 101 bank 23890695 signed-zero pairs 1010 posting hits 171171492 joins 146856 mass 18730 pins 18730
+shard 1 of 4 modes 101 bank 23885850 signed-zero pairs 1212 posting hits 199849511 joins 143331 mass 17562 pins 17562
+shard 2 of 4 modes 101 bank 23885850 signed-zero pairs 1212 posting hits 200024617 joins 125362 mass 16041 pins 16041
+shard 3 of 4 modes 101 bank 23885850 signed-zero pairs 1212 posting hits 199253406 joins 116799 mass 13921 pins 13921
+signed orbit expansion 66254 representative pins, 4017312 raw pins
+terminal 18 0 rows 27908 tests 27908 live 0
+
+[p5-a1]
+p 5 a 1 fixed-active 1 fixed-count 5 fixed-zero 1 exhaustive 4658420 banks 35639
+banks 35639 orbit representatives 573
+p 5 a 1 eligible fixed banks 573 active nodes 71914925 moment-reject 543456 parity-reject 3865175 joins 328627 mass 58558 signed pins 58558
+signed orbit expansion 58558 representative pins, 3498048 raw pins
+terminal 18 0 rows 24342 tests 24342 live 0
+
+[p7-a0]
+p 7 a 0 fixed-active 1 fixed-count 7 fixed-zero 0 exhaustive 22481940 banks 163016
+banks 163016 orbit representatives 1737
+shard 0 of 1 modes 1737 bank 4496388 signed-zero pairs 79902 posting hits 595525712 joins 710941 mass 29458 pins 29458
+signed orbit expansion 29458 representative pins, 2934432 raw pins
+terminal 18 0 rows 20442 tests 20442 live 0
+
+[p7-a1]
+p 7 a 1 fixed-active 0 fixed-count 7 fixed-zero 0 exhaustive 22481940 banks 36891
+banks 36891 orbit representatives 323
+shard 0 of 1 modes 323 bank 4496388 signed-zero pairs 14858 posting hits 144698010 joins 671289 mass 26629 pins 26629
+signed orbit expansion 26629 representative pins, 3345696 raw pins
+terminal 18 0 rows 23238 tests 23238 live 0
+
+[p9-a0]
+p 9 a 0 fixed-active 0 fixed-count 5 fixed-zero 1 exhaustive 4658420 banks 10636
+banks 10636 orbit representatives 132
+p 9 a 0 eligible fixed banks 132 active nodes 47048498 moment-reject 3494741 parity-reject 2216301 joins 47100 mass 1466 signed pins 1466
+signed orbit expansion 1466 representative pins, 110592 raw pins
+terminal 18 0 rows 768 tests 1536 live 0
+
+[p9-a1]
+p 9 a 1 fixed-active 0 fixed-count 5 fixed-zero 0 exhaustive 749398 banks 2754
+banks 2754 orbit representatives 33
+shard 0 of 4 modes 33 bank 23890695 signed-zero pairs 330 posting hits 84939332 joins 238498 mass 712 pins 712
+shard 1 of 4 modes 33 bank 23885850 signed-zero pairs 396 posting hits 95691332 joins 245704 mass 452 pins 452
+shard 2 of 4 modes 33 bank 23885850 signed-zero pairs 396 posting hits 94900738 joins 256673 mass 514 pins 514
+shard 3 of 4 modes 33 bank 23885850 signed-zero pairs 396 posting hits 95488188 joins 239365 mass 342 pins 342
+signed orbit expansion 2020 representative pins, 190656 raw pins
+terminal 18 0 rows 1324 tests 2648 live 0
+
+[p11-a0]
+p 11 a 0 fixed-active 0 fixed-count 3 fixed-zero 1 exhaustive 37720 banks 204
+banks 204 orbit representatives 6
+p 11 a 0 eligible fixed banks 6 active nodes 18176218 moment-reject 2732551 parity-reject 688415 joins 3094 mass 0 signed pins 0
+signed orbit expansion 0 representative pins, 0 raw pins
+terminal 18 0 rows 0 tests 0 live 0
+
+[p11-a1]
+p 11 a 1 fixed-active 0 fixed-count 3 fixed-zero 0 exhaustive 10660 banks 63
+banks 63 orbit representatives 5
+p 11 a 1 eligible fixed banks 82 active nodes 56542308 moment-reject 8482225 parity-reject 2080749 joins 10914 mass 0 signed pins 0
+signed orbit expansion 0 representative pins, 0 raw pins
+terminal 18 0 rows 0 tests 0 live 0
+
+[p13-a0]
+p 13 a 0 fixed-active 0 fixed-count 1 fixed-zero 1 exhaustive 46 banks 1
+banks 1 orbit representatives 1
+p 13 a 0 eligible fixed banks 1 active nodes 9500735 moment-reject 3206608 parity-reject 112456 joins 49 mass 0 signed pins 0
+signed orbit expansion 0 representative pins, 0 raw pins
+terminal 18 0 rows 0 tests 0 live 0

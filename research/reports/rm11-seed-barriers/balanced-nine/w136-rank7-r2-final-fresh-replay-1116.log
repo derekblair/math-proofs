@@ -1,0 +1,20 @@
+terminal 133 0 25 42504 2798 2
+terminal 134 0 40 575757 60532 2
+terminal 135 0 40 575757 60532 2
+terminal 164 0 40 575757 60532 2
+terminal 165 0 40 575757 60532 2
+terminal 181 0 40 575757 60532 2
+terminal 182 0 25 42504 2806 2
+terminal 183 1 5 1 1 1
+terminal 203 1 5 1 1 1
+terminal 204 0 25 42504 2798 2
+terminal (0, 2, 3, 4, 5, 8, 9, 14, 15, 16, 17, 20, 21, 32, 33, 36, 37, 64, 65, 66, 67) gauge choices 4096 exterior palette 8 quadratic 8
+terminal (0, 4, 5, 6, 7, 8, 9, 12, 13, 16, 17, 20, 21, 32, 33, 38, 39, 64, 65, 70, 71) gauge choices 4096 exterior palette 8 quadratic 8
+terminal (0, 4, 5, 6, 7, 8, 9, 12, 13, 16, 17, 20, 21, 32, 33, 62, 63, 64, 65, 94, 95) gauge choices 4096 exterior palette 8 quadratic 8
+terminal (0, 4, 5, 6, 7, 8, 9, 12, 13, 16, 17, 22, 23, 32, 33, 56, 57, 64, 65, 90, 91) gauge choices 4096 exterior palette 8 quadratic 8
+terminal (0, 4, 5, 6, 7, 8, 9, 16, 17, 32, 33, 56, 57, 64, 65, 92, 93, 110, 111, 114, 115) gauge choices 4096 exterior palette 8 quadratic 8
+terminal (0, 4, 5, 8, 9, 16, 17, 28, 29, 32, 33, 36, 37, 42, 43, 46, 47, 64, 65, 66, 67) gauge choices 4096 exterior palette 8 quadratic 8
+terminal exteriors 48
+terminal 160 2684354560 0
+matching hashes 173
+nineteen: terminal 16 268435456 0

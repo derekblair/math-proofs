@@ -1,0 +1,9 @@
+terminal 456871
+terminal {(32, 'intake'): 66113, (64, 'intake'): 390758, (64, 'survive cubic'): 3407} 3285 Counter({6: 2780, 5: 399, 7: 106})
+terminal distinct K forms 1659
+terminal {'tested': 848, ('Gram rank', 4): 508, ('Gram rank', 6): 314, ('Gram rank', 2): 26, ('survive', 6): 46}
+valid unique 46
+rank7-r2-s17-balanced-classes.json: OK
+rank7-r2-s17-balanced-keys.words: OK
+rank7-r2-s17-balanced-r7-gram-shelf.json: OK
+terminal 46 exact inverse-interval contradictions

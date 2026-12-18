@@ -1,0 +1,14 @@
+82 11 pass
+83 11 pass
+84 10 pass
+84 12 pass
+85 10 pass
+85 12 pass
+86 11 pass
+87 11 pass
+88 11 pass
+89 10 pass
+89 12 pass
+90 10 pass
+90 12 pass
+[('pass', 13)]

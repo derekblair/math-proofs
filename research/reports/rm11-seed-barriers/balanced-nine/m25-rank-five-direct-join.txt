@@ -1,0 +1,4 @@
+1 8 16 1 inactive 4795 active 309570 marginal-inactive 20 marginal-active 612 joined 0
+3 8 25 0 inactive 13140 active 195650 marginal-inactive 16 marginal-active 588 joined 752
+3 8 26 1 inactive 13140 active 195650 marginal-inactive 34 marginal-active 576 joined 216
+3 8 27 1 inactive 13140 active 195650 marginal-inactive 34 marginal-active 576 joined 216

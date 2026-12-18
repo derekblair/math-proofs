@@ -1,0 +1,11 @@
+# Sixteen negative corrections cannot have a transverse radical
+
+In the 23-point branch of [Lou–Xu–Wang Open Problem 1](https://arxiv.org/html/2610.17897v2#S4), suppose the seven-site short cut has affine rank six and sixteen corrections all negative at its centered −54 peak. Then the phase radical cannot be transverse to the short frequency hull. This holds at both remaining distances. The interior radical and two-positive case are not excluded here. All checks are over exact integers, not Lean.
+
+The [eleven-site reduction](RANK-EIGHT-D156-D158-TWENTY-THREE-POINT-SEVEN-BASIS-SIXTEEN-ALLNEG-ELEVEN-EXCLUDED.md) proves that the support-half count is seven or eleven and excludes eleven. For seven, put the radical on the high axis and the support half at high bit zero. The nine ordinary sites on the high-one half are all negative and lie on low weights three or four. Their low XOR vanishes, as does the low XOR of the seven support sites. With U and V the negative Walsh sums on these sets, the two scalar entries for each low frequency are A−3(U+V) and −3(U−V), and must have the same palette sign.
+
+Complete the first eight ordinary sites by XOR, keeping strictly increasing order. This enumerates 1,104,880 distinct nine-sets. The necessary scalar check allows only the four values −7, −3, 1, 5 for U in the even-character lattice for seven negative sites; equivalently the count of negative characters is 0, 2, 4 or 6. Imposing a nonempty paired-palette choice at every low frequency leaves 97,020 ordinary sets. The exact seven-coordinate symmetry reduces them to 26 representatives. It acts on the low cube viewed as seven bits modulo common complement.
+
+For each representative enumerate the support completion at low weights two through five, testing the paired palette, rank six of the sign phase, support half and negative sign pins. The search branches on site inclusion, using necessary count bounds from both ends of each pair. There are 16,295 scalar rows, 5,392 rank-six phases and 2,618 pin rows. The exact stabilizers of the ordinary sets leave 2,014 pin representatives. The last mean screen at total budgets 20 and 23 checks 697 and 4,269 opposite means respectively; none survives.
+
+Decode and unpack [the exact replay](w136-m23-min7-r6-k16-allneg-b7-2204.tar.gz.b64) and run `bash replay.sh` with Python 3 and a C++20 compiler.

@@ -1,0 +1,2 @@
+singleton-only counts match prior source: 10
+independent direct full-span controls: 8

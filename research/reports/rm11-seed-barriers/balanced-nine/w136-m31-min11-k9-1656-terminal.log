@@ -1,0 +1,4 @@
+44/44 terminal, 9 original, 34 streamed, 49 eight XOR shards.
+Raw work (cross-shard orbit duplicates retained): 13016398 17514250 0
+Chart49: 8 xor shards 10414409 13966086 0
+Exact source replay: records/streamed/38.log

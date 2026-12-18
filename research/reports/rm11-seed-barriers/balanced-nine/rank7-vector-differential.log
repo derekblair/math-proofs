@@ -1,0 +1,7 @@
+14-18-89 phase-test 2366 shared-parity 2 full 0
+16-20-27 phase-test 228 shared-parity 7 full 0
+19-18-87 phase-test 136487760 shared-parity 1180320 full 0
+26-17-618 phase-test 20 shared-parity 5 full 0
+26-19-56 phase-test 30 shared-parity 1 full 0
+26-19-59 phase-test 2591 shared-parity 1 full 0
+Exact scalar/vector inverse and cardinality matches: 81 exhaustive local trits and 50000 seeded full masks.

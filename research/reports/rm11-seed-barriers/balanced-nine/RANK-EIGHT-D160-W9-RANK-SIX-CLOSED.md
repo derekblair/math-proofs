@@ -1,0 +1,25 @@
+# Nine corrections at half-distance 160: affine rank at most five
+
+In the nine-correction branch of Lou–Xu–Wang's balanced nine-variable nonlinearity problem, the original correction positions now require affine rank at most five. Previous work ruled out ranks eight and seven; this checkpoint rules out rank six. The overall bound remains 160, and full Lean certification is not claimed.
+
+## Covering the rank-six case
+
+The previous [rank-six reduction](RANK-EIGHT-D160-W9-RANK-SEVEN-CLOSED.md) proves that every possible unpaired size-twelve chart has the common extras 57,86,115,124, signs ++--, centered weight 78 and four local corrections. A rank-preserving chart exists since its sixteen three-cuts span the seven-space; if the selected direction lies in the correction difference span, one of those cuts gives another unpaired size-twelve direction outside that span.
+
+In any preserving chart the known four distinct projected correction sites X have xor zero and thus form an affine plane. The nine projected positions have affine rank exactly six, so they lie in a unique affine hyperplane of the seven-space. Its nonzero normal must annihilate the two-dimensional difference plane of X, and its offset is determined by any point of X. There are exactly 31 normals for each X. The previously verified 27 signed local phase-plane representatives cover the 3,864 pre-opposite-feasibility budget placements, using the same exact signed chart automorphisms in this rank-six subcase. Hence the 837 ordered pairs (representative, normal) are a complete cover. We directly replayed all 837, with no reliance on transporting terminal results between equivalent normal lanes. The exact stabilizer check gives 669 normal orbits as an optional additional reduction.
+
+## Necessary checks in the driver
+
+Five ordinary opposite correction positions must belong to the pinned affine hyperplane. Their selection is kept distinct from the sign-reversal bits. Remove opposite correction choices outside the hyperplane and enforce a total of five and available affine rank six. Both lifts of a cut outside the projected direction hyperplane lack correction pairs and must have smaller side at least twelve. Once all five opposing corrections are fixed, projection injectivity implies a cut outside their doubled projected pair directions cannot have either smaller side below twelve. This yields additional necessary occupancy bounds for the relevant cut pairs. These checks, as well as the preexisting exact opposite-mean and mod-four orientation filters, are one-way: they may leave extra hypothetical cases, never exclude a valid candidate based on a sufficient-but-unnecessary condition.
+
+The redundant last-key run also uses relation saturation: if the included corrections already carry two independent even relations, all final relations must be supported on them, because the final nine-point rank-six relation space has dimension two. Any repeated pair direction would give a weight-four relation, so no future selected point can create a new doubled direction. The controls verify the stronger condition on 2,000 exact random projected sets, including 1,107 nonterminal saturations. The affine normal and rank-availability checks have 420 controls.
+
+## Exact result and replay
+
+The audit regenerates all 27-by-31 lanes by direct orthogonality and checks every advertised key and normal, unique terminal budget=1 means=0, and absence of partial/error files. All **837** are terminal. A redundant heterogeneous prefix cover for the last key with normal 117 uses three nonzero depth-two prefixes and the four depth-four descendants of zero; its seven terminal runs also give zero means. The audit explicitly checks the depth-four partition. Full raw logs and ordered lane manifest are attached in a reproducible archive; the audit log pins each individual raw digest.
+
+Start with the orientation/parity source produced by w9-preserving-build-0942.sh, then apply the previously published correction-first patch and the rank-six-preserving patch. Compile in C++20. For each manifest line, use its representative row as R9_PRESERVING_KEY_FILE and its normal as R9_PRESERVING_RANK_SIX_NORMAL. Set R9_PROJECTED_TWO_PAIRS, R9_DIRECTIONAL_MINIMUM, R7_EXACT_MEAN_MOMENTS, R7_ORIENTED_OCCUPANCY, R9_PRESERVING_CORRECTIONS_FIRST and R9_PRESERVING_FULL_LINKED to 1 and R7_AMBIENT_MINIMUM to 9. Pass `9 4 57 86 1 1 0 115 -1 124 -1`. The redundant run additionally applies the saturated-relations patch and fixes the documented R7_OPP_NPRE and R7_OPP_BPRE values. Run the audit script with the full normal directory, the representative file, the directory of depth-two prefixes, and the directory of depth-four prefixes.
+
+Lower ranks, the overall nine-change branch, and the overall bound remain open. The Lean Walsh energy component is already in the draft, but the chart enumeration, rank-six geometry and full replay here are exact external checks.
+
+Raw log archive SHA-256: `b617937344fb765ac0ae0fec3a26c04a70d22bd1a60dc25505d811a51cb73787`. Decompressed per-lane audit SHA-256: `2e4dd92c60dde0b64b1650853574ade73308e5761259a600c4d42f7261dd6ce8`.

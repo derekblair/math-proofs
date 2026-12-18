@@ -1,0 +1,32 @@
+k10-12/checkpoints/24-10-0-8-m31-phase-table provenance OK
+terminal 1 blocks; rows 15 tests 15 live 0
+k10-12/checkpoints/24-10-1-8-m31-phase-table provenance OK
+terminal 1 blocks; rows 14 tests 14 live 0
+k10-12/checkpoints/24-10-2-8-m31-phase-table provenance OK
+terminal 1 blocks; rows 6 tests 6 live 0
+k10-12/checkpoints/24-10-3-8-m31-phase-table provenance OK
+terminal 1 blocks; rows 14 tests 14 live 0
+k10-12/checkpoints/24-10-4-8-m31-phase-table provenance OK
+terminal 1 blocks; rows 19 tests 19 live 0
+k10-12/checkpoints/24-10-5-8-m31-phase-table provenance OK
+terminal 1 blocks; rows 14 tests 14 live 0
+k10-12/checkpoints/24-10-6-8-m31-phase-table provenance OK
+terminal 1 blocks; rows 18 tests 18 live 0
+k10-12/checkpoints/24-10-7-8-m31-phase-table provenance OK
+terminal 1 blocks; rows 13 tests 13 live 0
+k10-12/checkpoints/24-12-0-8-m31-phase-table provenance OK
+terminal 1 blocks; rows 113 tests 113 live 0
+k10-12/checkpoints/24-12-1-8-m31-phase-table provenance OK
+terminal 1 blocks; rows 101 tests 101 live 0
+k10-12/checkpoints/24-12-2-8-m31-phase-table provenance OK
+terminal 1 blocks; rows 91 tests 91 live 0
+k10-12/checkpoints/24-12-3-8-m31-phase-table provenance OK
+terminal 1 blocks; rows 83 tests 83 live 0
+k10-12/checkpoints/24-12-4-8-m31-phase-table provenance OK
+terminal 1 blocks; rows 104 tests 104 live 0
+k10-12/checkpoints/24-12-5-8-m31-phase-table provenance OK
+terminal 1 blocks; rows 102 tests 102 live 0
+k10-12/checkpoints/24-12-6-8-m31-phase-table provenance OK
+terminal 1 blocks; rows 100 tests 100 live 0
+k10-12/checkpoints/24-12-7-8-m31-phase-table provenance OK
+terminal 1 blocks; rows 90 tests 90 live 0

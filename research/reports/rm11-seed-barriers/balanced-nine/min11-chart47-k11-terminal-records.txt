@@ -1,0 +1,32 @@
+residue 0
+terminal 7927362 114965443 218269423259 0 0 0 0
+terminal sym 4 rows 0 capacity 0 orbits 0
+terminal 12 0 rows 0 tests 0 live 0
+residue 1
+terminal 7927186 114975223 217241375641 0 0 0 0
+terminal sym 4 rows 0 capacity 0 orbits 0
+terminal 12 0 rows 0 tests 0 live 0
+residue 2
+terminal 7492394 109859113 210029699236 0 0 0 0
+terminal sym 4 rows 0 capacity 0 orbits 0
+terminal 12 0 rows 0 tests 0 live 0
+residue 3
+terminal 7490374 109849046 209944205198 0 0 0 0
+terminal sym 4 rows 0 capacity 0 orbits 0
+terminal 12 0 rows 0 tests 0 live 0
+residue 4
+terminal 7480456 119452702 206616085865 0 0 0 0
+terminal sym 4 rows 0 capacity 0 orbits 0
+terminal 12 0 rows 0 tests 0 live 0
+residue 5
+terminal 7481144 104770211 206592534795 0 0 0 0
+terminal sym 4 rows 0 capacity 0 orbits 0
+terminal 12 0 rows 0 tests 0 live 0
+residue 6
+terminal 7927209 106122959 217089576699 0 0 0 0
+terminal sym 4 rows 0 capacity 0 orbits 0
+terminal 12 0 rows 0 tests 0 live 0
+residue 7
+terminal 7927943 108473293 218232739241 0 0 0 0
+terminal sym 4 rows 0 capacity 0 orbits 0
+terminal 12 0 rows 0 tests 0 live 0

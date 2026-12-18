@@ -1,0 +1,56 @@
+rank 4 presentations 462 profiles 2
+hist 4 0 0 5 10 0 287
+hist 4 0 0 8 4 3 175
+rank 5 presentations 65780 profiles 14
+hist 5 4 14 6 0 1 720
+hist 5 6 15 5 1 0 6480
+hist 5 8 12 5 2 0 4590
+hist 5 9 18 2 1 0 5580
+hist 5 10 0 15 0 0 162
+hist 5 10 3 9 3 0 2340
+hist 5 10 8 0 6 1 270
+hist 5 10 12 7 0 0 10350
+hist 5 10 15 5 0 0 17712
+hist 5 10 18 3 0 0 3900
+hist 5 10 20 0 0 1 96
+hist 5 12 9 7 1 0 9900
+hist 5 15 9 6 1 0 3540
+hist 5 21 3 0 7 0 140
+rank 6 presentations 395010 profiles 19
+hist 6 10 20 0 0 1 105
+hist 6 18 15 1 1 0 7560
+hist 6 19 9 6 0 0 2835
+hist 6 21 6 6 1 0 3990
+hist 6 21 15 0 1 0 2030
+hist 6 22 12 3 0 0 35805
+hist 6 25 12 2 0 0 68985
+hist 6 25 15 0 0 0 5250
+hist 6 27 0 0 7 0 35
+hist 6 27 12 0 1 0 4025
+hist 6 28 3 7 0 0 3640
+hist 6 28 12 1 0 0 56700
+hist 6 31 9 2 0 0 31605
+hist 6 31 12 0 0 0 66885
+hist 6 34 0 7 0 0 1715
+hist 6 34 9 1 0 0 55860
+hist 6 37 9 0 0 0 38010
+hist 6 40 6 1 0 0 4725
+hist 6 43 6 0 0 0 5250
+rank 7 presentations 280840 profiles 9
+hist 7 27 12 0 1 0 560
+hist 7 31 9 2 0 0 7560
+hist 7 34 0 7 0 0 280
+hist 7 34 9 1 0 0 20160
+hist 7 37 9 0 0 0 39760
+hist 7 40 6 1 0 0 25760
+hist 7 43 6 0 0 0 103320
+hist 7 49 3 0 0 0 72520
+hist 7 55 0 0 0 0 10920
+rank 8 presentations 30381 profiles 4
+hist 8 40 6 1 0 0 756
+hist 8 43 6 0 0 0 3990
+hist 8 49 3 0 0 0 14736
+hist 8 55 0 0 0 0 10899
+rank 9 presentations 502 profiles 2
+hist 9 49 3 0 0 0 120
+hist 9 55 0 0 0 0 382

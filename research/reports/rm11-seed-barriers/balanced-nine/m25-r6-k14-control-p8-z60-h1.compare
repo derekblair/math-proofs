@@ -1,0 +1,9 @@
+original
+14 0 8 0 60 1 nodes 7466927 1680 banks 91908 52 joins 81216
+filter 81216 81216 12 65 0
+elapsed 1.016 user 0.811 system 0.205
+xor
+14 0 8 0 60 1 nodes 2016714 1374 banks 91908 52 joins 81216
+filter 81216 81216 12 65 0
+projected XOR rejects 876713 633
+elapsed 0.517 user 0.420 system 0.096

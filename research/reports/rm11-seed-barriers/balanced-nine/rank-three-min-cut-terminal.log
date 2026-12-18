@@ -1,0 +1,20 @@
+profile 0 column types 180 moment cases 3 excluded 3
+not excluded 1 0 112 2
+not excluded 1 0 128 2
+not excluded 1 0 144 1
+not excluded 1 0 144 2
+profile 1 column types 162 moment cases 32 excluded 28
+not excluded 2 0 96 2
+not excluded 2 0 112 1
+not excluded 2 0 112 2
+not excluded 2 0 112 3
+not excluded 2 0 128 1
+not excluded 2 0 128 2
+not excluded 2 0 128 3
+not excluded 2 0 144 1
+not excluded 2 0 144 2
+not excluded 2 0 160 1
+not excluded 2 1 144 1
+not excluded 2 1 160 1
+profile 2 column types 110 moment cases 32 excluded 20
+terminal 51 exact separating certificates; all rank-three seven-cut cases excluded

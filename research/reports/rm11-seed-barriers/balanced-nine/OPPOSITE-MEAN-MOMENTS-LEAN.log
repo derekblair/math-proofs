@@ -1,0 +1,9 @@
+Lean 4.35.0; Mathlib 56a005855ea17e0b0958f73ec801ae140b0a1679
+Command: lake env lean --trust=0 -DwarningAsError=true <absolute-path-to-OppositeMeanMoments.lean>
+Exit 0. SHA-256 (source): 6a3b78c71d5542c3e494f3f6842329a26b968ebafb1d2519c58cc0a1baa7147f
+
+'Mathproofs.BalancedNine.OppositeMeanMoments.weighted_quota' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mathproofs.BalancedNine.OppositeMeanMoments.accumulated_square' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Mathproofs.BalancedNine.OppositeMeanMoments.palette_occupancy' does not depend on any axioms
