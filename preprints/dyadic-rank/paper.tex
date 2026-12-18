@@ -44,12 +44,13 @@ trees that screen primes run at an implemented rate. The memory traffic,
 addresses, control and frames of both recursions are charged on the
 schedule. The leaf contraction runs on values that count their own ring
 operations, at the traversal price of the schedule and at the column price
-of the modular arithmetic. The sparse plan of each residue, its
-support probes at the column price of a count, its word eliminations and
-the tile products of the integer projection given the adjugates at the word
-rate of the modular arithmetic, and the path construction at the column
-price of a ring operation, is priced so that every residue of the signed
-run stays within a word budget.
+of the modular arithmetic. The sparse plan of the host, with support
+probes at the price of a count and word eliminations and projection
+products given the adjugates at the word rate, is charged once, and the
+path construction and traversal of each residue stay within a residue
+budget at the column price of a ring operation. A determinant over a prime
+field is implemented on residue words within three cubes of the word rate
+at the dimension cubed.
 \end{abstract}
 
 \section{What is counted}
@@ -1541,10 +1542,9 @@ full-adder cells (\code{Hier.countT\_columns\_le}).
 \head{What remains.} The choice between the regimes, the memory,
 addresses and control of the traversal, the access to the reduced roles
 and the field factors, and the encoding and normalization of Section 17
-are not charged. Section 29 charges the support probes and the sparse
-plan of the per-residue bound of Section 13 in columns and residue words,
-and the path construction at the column price, and no end-to-end bit-time
-theorem follows.
+are not charged. Sections 29 and 30 charge the sparse plan of Section 13
+in columns and residue words, the plan once per run, and implement the
+determinant on residue words; no end-to-end bit-time theorem follows.
 \page{The sparse plan of a residue in residue words}
 
 \head{Three prices.} Section 13 charges the sparse plan of Section 11 afresh
@@ -1624,33 +1624,83 @@ split within \code{Sparse.pricesElim} at exponent three times $g$ of
 $|V|+1$ (\code{Sparse.pricesWords\_le}), hence within $r\,m'+nHR_3$ times
 $g$ of $|V|+1$ (\code{Hier.pricesWords\_line}).
 
-\head{The word budget.} The path construction of Section 12 is counted
-in ring operations by \code{Hier.chainCost}, and lifting the weights to
-the residues keeps that count (\code{Hier.liftPath\_length}). With
-words of $b$ bits,
-\code{Hier.residueColumns} charges one residue at a prime by the Gram
-entries of the plans of the host at the column price of a count, the
-plan of the host in words without them, then the path construction and
-the tallied traversal at $2(b+1)(2b+1)$ columns per operation; a
-composite modulus costs nothing, and the tally has the value of the field
-run (\code{Hier.residueTally\_val}). The bound \code{Hier.wordBudget}
-replaces the first line of the budget of Section 13 by the probe columns
-plus $r\,m'$ and the row rate at the schoolbook exponent times $g$ of
-$|V|+1$ (\code{Hier.planColumns}), and the other two lines by their
-ring-operation counts times the column price. Every residue stays
-within it (\code{Hier.residueColumns\_le}). The signed total is
-unchanged, and the residue charges sum to at most the prime count bound
-of Section 13 times the word budget (\code{Hier.signed\_schedule\_words}).
-The word budget itself is at most the abstract budget at exponent three
-times the larger of $g$ of $|V|+1$ and the column price
+\head{The plan once and the word budget.} The path construction of
+Section 12 is counted in ring operations by \code{Hier.chainCost}, and
+lifting the weights to the residues keeps that count
+(\code{Hier.liftPath\_length}). The plan of the host, the Gram entries
+of its plans at the column price of a count and the plans in words without
+them, depends on the host alone, not on the characteristic or on the
+weights, so the signed run pays it once: \code{Hier.planColumnsOf} charges
+it and \code{Hier.planColumnsOf\_le} keeps it within the closed-form first
+line (\code{Hier.planColumns}), the probe columns plus $r\,m'$ and the row
+rate at the schoolbook exponent times $g$ of $|V|+1$. With words of $b$
+bits, \code{Hier.residueColumns} charges one residue at a prime by the path
+construction and the tallied traversal at $2(b+1)(2b+1)$ columns per
+operation; a composite modulus costs nothing, and the tally has the value
+of the field run (\code{Hier.residueTally\_val}). \code{Hier.residueBudget}
+bounds it (\code{Hier.residueColumns\_le}), and the word budget
+\code{Hier.wordBudget} is the plan once plus one residue. The signed run
+\code{Hier.runColumns} is the plan once and every residue of the chosen
+primes. The signed total is unchanged, and the run stays within the plan
+plus the prime count bound of Section 13 times the residue budget
+(\code{Hier.signed\_schedule\_words}), hence within that bound times the
+word budget (\code{Hier.signed\_schedule\_words\_budget}). Under the
+rank bound the word budget is at most the abstract budget at exponent
+three times the larger of $g$ of $|V|+1$ and the column price
 (\code{Hier.wordBudget\_le}).
 
 \head{What remains.} The adjugates are still inputs: a uniform
 construction at the stipulated exponent, including singular
 characteristics, is not formalized. The trie lookups of the membership
-bits keep the charge of Section 14, the plan is charged afresh for each
-residue, and the zero tests of the pivot search are a budget of $b$
-columns. Regime selection, memory, addresses and control, the row
-conversions and the encoding and normalization of Section 17 are not
-charged, and no end-to-end bit-time theorem follows.
+bits keep the charge of Section 14, the zero tests of the pivot search are
+a budget of $b$ columns, and the conversion of the stored strips into the
+words of each residue is not charged. Regime selection, memory, addresses
+and control, the row conversions and the encoding and normalization of
+Section 17 are not charged, and no end-to-end bit-time theorem follows.
+\page{An implemented determinant on residue words}
+
+\head{Elimination and expansion.} Over a field, let $A$ be a square
+matrix of order $d+1$ whose first column has a nonzero entry $a=A_{i0}$.
+\code{Bits.cleared} keeps the pivot row and replaces every other row $k$
+by $A_k-(A_{k0}/a)A_i$. \code{Bits.cleared\_det} proves that this keeps
+the determinant, one row at a time by \code{Matrix.det\_updateRow\_add\_smul\_self},
+and \code{Bits.det\_eq\_cleared} expands the cleared matrix along its
+first column by Laplace's rule (\code{Matrix.det\_succ\_column\_zero}):
+the determinant is $(-1)^i$ times the pivot times the determinant of the
+minor of the cleared matrix that leaves out the pivot row and the first
+column. The sign $(-1)^i$ is the word $1$ or $p-1$
+(\code{Bits.signWord}, \code{Bits.signWord\_val}).
+
+\head{The words.} \code{Bits.negRecip} returns the negated reciprocal of
+a nonzero word in $(2b+1)\,\mathrm{productCost}\,b$ columns
+(\code{Bits.negRecip\_spec}). \code{Bits.clearedWords} is that minor on
+words, one elimination cell \code{Bits.cell} per entry at
+$\mathrm{cellCost}\,b$ columns each (\code{Bits.clearedWords\_cost}).
+\code{Bits.detW} searches the first column for a nonzero word, a budget
+of $b$ columns per row, returns zero when there is none, and otherwise
+applies \code{Bits.detStep}: the determinant of the minor, times the
+pivot, times the sign, at the cost of the pivot search, the negated
+reciprocal, the cells and two products. \code{Bits.detW\_spec} proves
+that the value is the determinant and that the cost stays within
+\code{Bits.detCost}, the sum over $k\le d$ of the levels
+$bk+(2b+3)\,\mathrm{productCost}\,b+(k-1)^2\,\mathrm{cellCost}\,b$
+(\code{Bits.detCost\_succ}). \code{Bits.plus\_cost},
+\code{Bits.times\_cost} and \code{Bits.cell\_cost} show that the
+columns of a modular sum, a modular product and an elimination cell do
+not depend on their operands.
+
+\head{The rate.} \code{Bits.detCost\_le} bounds the determinant by
+$3d^3$ cubes of the word rate of Section 15. A level at dimension $k+1$
+is at most the growth $(k+1)^3-k^3$ of the cube times the level constant
+\[ b+(2b+3)\,\mathrm{productCost}\,b+\mathrm{cellCost}\,b \]
+of \code{Bits.detLevel\_le}. The growth telescopes to $d^3$, and the
+level constant is at most the cube plus twice the product cost, which is
+within the cube (\code{Bits.productCost\_le\_perCube}).
+
+\head{What remains.} At a characteristic not dividing the determinant the
+adjugate is the determinant times the inverse, so an implemented inverse
+on words would complete the adjugates at these characteristics. The
+inverse, the restriction of the reconstruction list of Section 11 to
+these characteristics and the width of their primes are not formalized,
+and the singular characteristics keep the adjugates as inputs.
 \end{document}
