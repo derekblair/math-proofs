@@ -1,6 +1,6 @@
 # Hasse-treedepth hardness for counting linear extensions
 
-[Paper (9 pages)](paper.pdf) · [TeX](paper.tex) · [Lean](../../lean/MathProofs/HasseTreedepth/Main.lean) · [Proof map](../../lean/docs/hasse-treedepth.md) · [Verification](../../VERIFY-191.md) · [Research note](../../research/reports/2026-11-29-hasse-treedepth-hardness/README.md)
+[Paper](paper.pdf) · [TeX](paper.tex) · [Lean](../../lean/MathProofs/HasseTreedepth/Main.lean) · [Proof map](../../lean/docs/hasse-treedepth.md) · [Verification](../../VERIFY-191.md) · [Research note](../../research/reports/2026-11-29-hasse-treedepth-hardness/README.md)
 
 Let $G$ be a finite simple graph on $n$ vertices and let $r\ge1$. For every prime $p$ there is a poset $P_p$ with the following properties.
 
@@ -8,7 +8,7 @@ Let $G$ be a finite simple graph on $n$ vertices and let $r\ge1$. For every prim
 * $P_p$ has at most $(n+r+2)^4(p+1)$ elements and height at most $3r+9$.
 * If $G$ has treedepth at most $d$, the cover graph of $P_p$ has treedepth at most $r\max(d,r-1)+2r+6$.
 
-Lean proves all three. So deciding whether $G$ has an equitable $r$-coloring takes polynomially many counting queries, each with cover-graph treedepth and height bounded by a function of $d+r$. Fellows et al. reduce Multicolored Clique to Equitable Coloring instances whose treedepth is at most the number of colors plus three; Lean proves this reduction too, with five repairs listed in §6 of the paper. Together, exact linear-extension counting is not fixed-parameter tractable in the treedepth of the cover graph plus the height unless FPT = W[1]. Lean derives this relative to a cost model (`HasseTreedepth.Param.fpt_of_w1`), with W[1] defined through weighted circuit satisfiability. A concrete machine model, the tree machine, satisfies the laws of the cost model. The queries are built by explicit functions, and their polynomial running time is proved from the laws. Lean also proves the reduction from Clique to Multicolored Clique. Toward the one cited hypothesis, the W[1]-hardness of Clique, Lean formalizes the weft-one normal form of Downey and Fellows (`WeftOne.lean`, `prof_output`): every well-formed weft-one circuit of depth at most `d` has a bounded-size normal form computing its output. For the circuits of depth at most two the normal form is narrow (`WeftBounds.lean`), and Lean proves the reduction from it to Clique (`WeftClique.lean`, `WeftReduction.lean`): the graph, its correctness (`wcsMap_correct`), and the bounds on the parameter and size of its images. The running time of its map in the cost model is not proved, and for the circuits of depth at least three the reduction is still cited; `fpt_of_w1_three` states the corollary with these two inputs. See the [remaining gaps](../../VERIFY-191.md#remaining-gaps).
+Lean proves all three. So deciding whether $G$ has an equitable $r$-coloring takes polynomially many counting queries, each with cover-graph treedepth and height bounded by a function of $d+r$. Fellows et al. reduce Multicolored Clique to Equitable Coloring instances whose treedepth is at most the number of colors plus three; Lean proves this reduction too, with five repairs listed in §6 of the paper. Together, exact linear-extension counting is not fixed-parameter tractable in the treedepth of the cover graph plus the height unless FPT = W[1]. Lean derives this relative to a cost model (`HasseTreedepth.Param.fpt_of_w1`), with W[1] defined through weighted circuit satisfiability. A concrete machine model, the tree machine, satisfies the laws of the cost model. The queries are built by explicit functions, and their polynomial running time is proved from the laws. Lean also proves the reduction from Clique to Multicolored Clique. Toward the one cited hypothesis, the W[1]-hardness of Clique, Lean formalizes the weft-one normal form of Downey and Fellows (`WeftOne.lean`, `prof_output`): every well-formed weft-one circuit of depth at most `d` has a bounded-size normal form computing its output. For the circuits of depth at most two the normal form is narrow (`WeftBounds.lean`), and Lean proves the reduction from it to Clique (`WeftClique.lean`, `WeftReduction.lean`): the graph, its correctness (`wcsMap_correct`), and the bounds on the parameter and size of its images. `BuildWeftClique.lean` proves that its map is computed in polynomial time in every cost model (`pts_wcsMap`), from the laws of the cost model, which gain a law for folds; so it is computable in FPT time (`fptComputable_wcsMap`). For the circuits of depth at least three the reduction is still cited; `fpt_of_w1_three` states the corollary with this one input. See the [remaining gaps](../../VERIFY-191.md#remaining-gaps).
 
 The note's poset first used Claims 14–15 of Eiben, Ganian, Kangas and Ordyniak as a black box for a larger construction. Here the residue of the extension count modulo $p$ is proved directly for the compressed poset. The height bound $3r+9$ improves the note's $3r+11$.
 
@@ -58,8 +58,8 @@ exec 9<&-
 
 | File | SHA-256 |
 |---|---|
-| [paper.tex](paper.tex) | `7b9888456dc45e22051a4c3fe8c989f5de1dda4e6da52b1aac86cf6ff8cd1e99` |
-| [paper.pdf](paper.pdf) | `dd19ca8b4d88190a678ba566e11a1d039631cf5a9b2d7c1cc7515868a371b0dc` |
+| [paper.tex](paper.tex) | `29c173e978de6bc8fa686e90565843d326ac01dd5afa851ec619b09a54b5396f` |
+| [paper.pdf](paper.pdf) | `877a14cc68ae164f6337400f05256a5bee1951944872fadd1d170b08d775c5c1` |
 
 ## Citation
 
@@ -68,7 +68,7 @@ exec 9<&-
   author = {{Math Proofs project}},
   title = {Hasse-Treedepth Hardness for Counting Linear Extensions},
   year = {2026},
-  note = {Preprint, 17 December 2026, math-proofs PR \#191},
+  note = {Preprint, 18 December 2026, math-proofs PR \#191},
   url = {https://github.com/derekblair/math-proofs/pull/191}
 }
 ```

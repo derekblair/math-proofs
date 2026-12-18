@@ -26,7 +26,7 @@
 
 \title{Hasse-treedepth hardness for counting linear extensions}
 \author{Math Proofs project}
-\date{Preprint, 17 December 2026 \quad (math-proofs PR \#191)}
+\date{Preprint, 18 December 2026 \quad (math-proofs PR \#191)}
 \hypersetup{pdftitle={Hasse-treedepth hardness for counting linear extensions},
   pdfauthor={Math Proofs project}}
 
@@ -49,9 +49,9 @@ derives the hardness corollary relative to a cost model, which a concrete machin
 with W[1] defined through weighted circuit satisfiability. Building the queries is proved to take
 polynomial time, and the reduction from Clique to Multicolored Clique is proved as well. Toward
 the cited W[1]-hardness of Clique, Lean proves the weft-one normal form of Downey and Fellows and
-the reduction to Clique for the circuits of depth at most two, with its parameter and size bounds.
-The unproved inputs are the running time of that reduction and the cited W[1]-hardness of Clique
-for the circuits of depth at least three.
+the reduction to Clique for the circuits of depth at most two, with its correctness, its bounds
+and the polynomial running time of its map; the cost model gains a law for folds. The one unproved
+input is the cited W[1]-hardness of Clique for the circuits of depth at least three.
 \end{abstract}
 
 \section{Introduction}
@@ -118,8 +118,9 @@ The reduction is a Turing reduction with polynomially many queries; it is not pa
 checks Theorem~\ref{thm:main} as stated, the reduction of Fellows et al.\ in the first paragraph of
 the proof of Corollary~\ref{cor:main} with the bound $r+3$, and the derivation of the corollary
 relative to a cost model (Section~\ref{sec:lean}). There Multicolored Clique is reached from Clique,
-and the circuits of depth at most two are reduced to Clique up to the running time of the map;
-the W[1]-hardness of Clique~\cite{DF13} remains the hypothesis.
+and the circuits of depth at most two are reduced to Clique with the running time of the map;
+the W[1]-hardness of Clique for the circuits of depth at least three~\cite{DF13} remains the
+hypothesis.
 
 \paragraph{Origin.} The construction is the \emph{compressed} poset of the research note of PR~\#191
 in the math-proofs repository. The note applies the construction of~\cite[Section~3]{EGKO} and
@@ -388,8 +389,8 @@ The module \lean{Parameterized.lean} therefore works relative to a cost model: a
 between types whose values are coded as binary trees with natural numbers at the leaves. Its laws
 are fields of the structure, not axioms: larger time bounds, constants, composition, pairing,
 projections, branching, mapping and filtering a list, the disjunction, length and concatenation of
-lists, the entry of a list at an index, the list $0,\dots,n-1$, and arithmetic in time quadratic in
-the bit lengths. On this basis the module
+lists, the entry of a list at an index, the list $0,\dots,n-1$, folding a list from the left, and
+arithmetic in time quadratic in the bit lengths. On this basis the module
 defines polynomial time, FPT time bounds, and FPT many-one and truth-table reductions, and proves
 that FPT is closed under both. The functions $f$ in these time bounds are arbitrary; Lean does not
 track whether they are computable. The module \lean{TreeMachine.lean} defines a concrete machine
@@ -441,15 +442,28 @@ not well formed or the profile of its output has no flag, which by \lean{prof\_o
 \lean{prof\_total} decides depth at most $d$ and weft at most one. Theorem \lean{wcsMap\_correct}
 proves the reduction correct for every $d\le2$, and \lean{wcsMap\_param\_le} and
 \lean{wcsMap\_size\_le} bound the parameter of the image by $k+16(k^2+k+2)$ and its size by
-$1000(k+1)^2$ times the cube of the size of the code. The running time of \lean{wcsMap} in the
-cost model is not proved: it would show that the recursion of \lean{prof} at a fixed budget, the
-list of the vertices by ranges, products and filters, and the adjacency matrix are polynomial-time
-(\lean{FPTComputable}). Given it, \lean{wcsReductionOf} is the FPT reduction for $d\le2$, and
-\lean{w1Hard\_clique\_of\_three} derives that Clique is W[1]-hard as soon as every circuit
-problem of depth at least three reduces to it. The theorem \lean{fpt\_of\_w1} states
+$1000(k+1)^2$ times the cube of the size of the code.
+
+\paragraph{The running time of the map.} The module \lean{BuildWeftClique.lean} proves from the
+laws of the cost model that \lean{wcsMap} is computed in polynomial time for every budget $d$
+(\lean{pts\_wcsMap}). The cost model gains one law for this, folding a list from the left with an
+accumulator (\lean{CostModel.foldl}), which the tree machine proves; the other laws are unchanged.
+The recursion of \lean{prof} at a fixed budget is computed by passes over the nodes (\lean{profsAt});
+the entry for a node is its profile (\lean{profsAt\_getD}), and the profile of a gate has size at
+most four times the square of eight more than the sum of the sizes of the profiles of its inputs
+(\lean{csize\_profGate}), so the profiles at every budget have size polynomial in the size of the
+circuit (\lean{polyIn\_csize\_profsAt}) and are computed in polynomial time (\lean{pts\_profsAt}).
+The vertices of the graph are described by eight numbers: the module lists the descriptors from
+ranges of numbers in the order of the enumeration (\lean{map\_numD\_toList}), proves that the code
+of the graph is the matrix of adjacency on that list (\lean{toData\_wcGraph}), and decides validity
+and adjacency of descriptors in polynomial time (\lean{pt\_adjD}). Hence \lean{fptComputable\_wcsMap},
+\lean{wcsReduction} is the FPT reduction for $d\le2$ in every cost model, and
+\lean{w1Hard\_clique\_of\_three} derives that Clique is W[1]-hard as soon as every circuit problem
+of depth at least three reduces to it.
+The theorem \lean{fpt\_of\_w1} states
 Corollary~\ref{cor:main} relative to an arbitrary cost model under one hypothesis: Clique is
 W[1]-hard~\cite{DF13}; \lean{fpt\_of\_w1\_three} takes instead that hypothesis for the circuits
-of depth at least three together with the running time of the maps. Suppose an algorithm counts the linear extensions of a
+of depth at least three. Suppose an algorithm counts the linear extensions of a
 poset with $N$ elements in time $f(t)(N+1)^c$, where $t$ is the treedepth of the cover graph plus
 the height. Then every problem of W[1] is fixed-parameter tractable, which is the nontrivial half
 of FPT${}={}$W[1]. \lean{fpt\_of\_w1\_td} uses the treedepth alone, and \lean{fpt\_of\_w1\_tree}
@@ -457,14 +471,13 @@ states the corollary for the tree machine.
 
 The audit file \lean{HasseTreedepthAudit.lean} restates Theorem~\ref{thm:main}, the reduction of
 Fellows et al.\ and the corollary with their definitions written out. It checks every declaration
-of the 40 modules, 4{,}191 in all, and finds only the axioms \lean{propext},
+of the 41 modules, 4{,}629 in all, and finds only the axioms \lean{propext},
 \lean{Classical.choice} and \lean{Quot.sound}. There is no \lean{sorry} and no
 \lean{native\_decide}. The verification record \lean{VERIFY-191.md} reports a fresh build and a
 kernel replay of the whole import closure.
 
-Lean does not check the running time of the reduction from the circuits of depth at most two to
-Clique, the reduction for the circuits of depth at least three (the W[1]-hardness of
-Clique~\cite{DF13,DF95}), or the polynomial equivalence of the tree machine with Turing machines.
+Lean does not check the reduction for the circuits of depth at least three (the W[1]-hardness of
+Clique~\cite{DF13,DF95}) or the polynomial equivalence of the tree machine with Turing machines.
 The note also derives a corollary for order dimension through~\cite{JMMTWW}; it is not part of the
 theorem.
 
