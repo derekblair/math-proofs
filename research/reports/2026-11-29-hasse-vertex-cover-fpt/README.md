@@ -360,8 +360,12 @@ encoded input and folds a consumer over the core orders.
 readout for any consumer with a proved uniform bound. [HasseStage](HasseStage.lean)
 and [HasseConsumer](HasseConsumer.lean) construct the consumer from a stage that
 computes each core order's term on stacks, itself the interpolation value times
-the factorial factor of the census. The interpolation value's point evaluation and
-Lagrange sum on stacks remain open.
+the factorial factor of the census. [HassePoints](HassePoints.lean) runs the grid stage
+inside the store of a round from the order stage's own stacks, bounds it by a
+primitive-recursive factor times the cube of the input length, and reduces the
+interpolation stage to a points stage, the flow from the grid store to the word of
+the interpolation value, which gives the headline. That stage's point evaluation with
+its array solves and the Lagrange sum on stacks remain open.
 [HasseUniform](HasseUniform.lean)
 supplies input and output handling. [HasseBitAddress](HasseBitAddress.lean)
 states the remaining obligation `Stack.Computes` and proves it suffices
