@@ -1,0 +1,1 @@
+10103 exact weighted and binary literal words; 629 exact chosen binary lengths; 1500 arbitrary binary words

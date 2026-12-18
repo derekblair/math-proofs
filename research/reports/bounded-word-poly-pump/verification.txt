@@ -1,0 +1,1 @@
+11625 exact reduction counts; 250 clipped-monoid decisions; 443 stable idempotent contexts; 3088 branching-stack lower-bound checks
