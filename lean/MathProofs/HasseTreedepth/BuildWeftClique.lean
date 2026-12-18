@@ -567,6 +567,297 @@ end ProfSizes
 
 
 
+/-! ### The profiles of the nodes at every budget -/
+
+section Profs
+
+/-- The size of a profile with its flag. -/
+theorem csize_pair_le (p : Prof) (b : Bool) : csize (p, b) ≤ csize p + 3 := by
+  have hb := csize_bool_le b
+  rw [csize_prod]
+  omega
+
+/-- The size of a list built from a range, from a bound on its entries. -/
+theorem csize_map_range_le {β : Type} [Code β] (N : ℕ) (f : ℕ → β) {B : ℕ}
+    (h : ∀ v, v < N → csize (f v) ≤ B) : csize ((List.range N).map f) ≤ (csize N + 1) * (B + 1) := by
+  rw [csize_list, List.length_map, List.length_range, List.map_map]
+  show ((List.range N).map (fun v => csize (f v))).sum + N + 1 ≤ _
+  have hs : ((List.range N).map (fun v => csize (f v))).sum ≤ N * B :=
+    (sum_le_of _ (fun v => csize (f v)) fun v hv => h v (List.mem_range.1 hv)).trans
+      (by rw [List.length_range])
+  have hn : N ≤ csize N := by rw [csize_nat]; omega
+  calc ((List.range N).map (fun v => csize (f v))).sum + N + 1
+      ≤ N * B + N + 1 := by omega
+    _ ≤ (csize N + 1) * (B + 1) := by nlinarith [Nat.zero_le (csize N * B)]
+
+/-- The default gate fails the check. -/
+theorem gateOK_dflt (n i : ℕ) : gateOK n i Gate.dflt = false := by
+  simp [gateOK, Gate.dflt]
+
+/-- At budget zero, a gate has no profile. -/
+theorem prof_zero_gate (C : Circuit) {v : ℕ} (h : ¬ v < C.n) : prof 0 C v = (Prof.dflt, false) := by
+  simp [prof, h]
+
+/-- Beyond its nodes, a circuit has no profile. -/
+theorem prof_of_ge (d : ℕ) (C : Circuit) {v : ℕ} (hv : ¬ v < C.n + C.gates.length) :
+    prof d C v = (Prof.dflt, false) := by
+  have hvn : ¬ v < C.n := by omega
+  cases d with
+  | zero => simp [prof, hvn]
+  | succ d =>
+    rw [prof_succ_gate d C hvn]
+    have hg : C.gates.getD (v - C.n) Gate.dflt = Gate.dflt :=
+      List.getD_eq_default Gate.dflt (by omega)
+    rw [hg, gateOK_dflt]
+    simp
+
+/-- The profile of the gate `i` at the next budget, from the profiles `st` of all the nodes at
+the current budget: the profile of the gate as `prof` computes it. -/
+def gateProf (C : Circuit) (st : List (Prof × Bool)) (i : ℕ) : Prof × Bool :=
+  let g := C.gates.getD i Gate.dflt
+  let r := profGate g (g.ins.map fun j => (st.getD j (Prof.dflt, false)).1)
+  if gateOK C.n i g then
+    (r.1, (g.ins.map fun j => (st.getD j (Prof.dflt, false)).2).all id && r.2)
+  else (Prof.dflt, false)
+
+/-- The profile of the node `v` at the next budget: a literal for an input, the profile of the
+gate otherwise. -/
+def profNodeAt (C : Circuit) (st : List (Prof × Bool)) (v : ℕ) : Prof × Bool :=
+  if v < C.n then (Prof.litP ⟨v, true⟩, true) else gateProf C st (v - C.n)
+
+/-- **The profiles of all the nodes at the budget `d`**: at budget zero the inputs are literals
+and the gates have no profile; at the next budget each node has the profile of `profNodeAt` with
+the profiles at the smaller budget. -/
+def profsAt : ℕ → Circuit → List (Prof × Bool)
+  | 0, C => (List.range (C.n + C.gates.length)).map fun v =>
+      if v < C.n then (Prof.litP ⟨v, true⟩, true) else (Prof.dflt, false)
+  | d + 1, C => (List.range (C.n + C.gates.length)).map (profNodeAt C (profsAt d C))
+
+theorem profsAt_zero (C : Circuit) :
+    profsAt 0 C = (List.range (C.n + C.gates.length)).map fun v =>
+      if v < C.n then (Prof.litP ⟨v, true⟩, true) else (Prof.dflt, false) := rfl
+
+theorem profsAt_succ (d : ℕ) (C : Circuit) :
+    profsAt (d + 1) C = (List.range (C.n + C.gates.length)).map (profNodeAt C (profsAt d C)) := rfl
+
+theorem profsAt_length (d : ℕ) (C : Circuit) :
+    (profsAt d C).length = C.n + C.gates.length := by
+  cases d with
+  | zero => rw [profsAt_zero, List.length_map, List.length_range]
+  | succ d => rw [profsAt_succ, List.length_map, List.length_range]
+
+/-- **The profiles are those of `prof`**: the entry for the node `v` at the budget `d` is the
+profile of `v`, and so is the default. -/
+theorem profsAt_getD : ∀ (d : ℕ) (C : Circuit) (v : ℕ),
+    (profsAt d C).getD v (Prof.dflt, false) = prof d C v := by
+  intro d
+  induction d with
+  | zero =>
+    intro C v
+    rw [profsAt_zero]
+    have hl : ((List.range (C.n + C.gates.length)).map fun v =>
+        if v < C.n then (Prof.litP ⟨v, true⟩, true) else (Prof.dflt, false)).length =
+        C.n + C.gates.length := by rw [List.length_map, List.length_range]
+    by_cases hv : v < C.n + C.gates.length
+    · rw [List.getD_of_lt (by rw [hl]; exact hv), List.getElem_map, List.getElem_range]
+      by_cases hvn : v < C.n
+      · rw [ite_eq_left hvn, prof_zero_input C hvn]
+      · rw [ite_eq_right hvn, prof_zero_gate C hvn]
+    · rw [List.getD_eq_default (Prof.dflt, false) (by rw [hl]; omega)]
+      exact (prof_of_ge 0 C hv).symm
+  | succ d ih =>
+    intro C v
+    rw [profsAt_succ]
+    have hl : ((List.range (C.n + C.gates.length)).map (profNodeAt C (profsAt d C))).length =
+        C.n + C.gates.length := by rw [List.length_map, List.length_range]
+    by_cases hv : v < C.n + C.gates.length
+    · rw [List.getD_of_lt (by rw [hl]; exact hv), List.getElem_map, List.getElem_range]
+      by_cases hvn : v < C.n
+      · rw [profNodeAt, ite_eq_left hvn]
+        exact (prof_succ_input d C hvn).symm
+      · rw [profNodeAt, ite_eq_right hvn, prof_succ_gate d C hvn]
+        simp only [gateProf]
+        by_cases hg : gateOK C.n (v - C.n) (C.gates.getD (v - C.n) Gate.dflt) = true
+        · rw [ite_eq_left hg, ite_eq_left hg]
+          have hmap : (C.gates.getD (v - C.n) Gate.dflt).ins.map
+              (fun j => ((profsAt d C).getD j (Prof.dflt, false)).1) =
+              (C.gates.getD (v - C.n) Gate.dflt).ins.map (fun j => (prof d C j).1) :=
+            List.map_congr_left fun j _ => by rw [ih C j]
+          have hmap2 : (C.gates.getD (v - C.n) Gate.dflt).ins.map
+              (fun j => ((profsAt d C).getD j (Prof.dflt, false)).2) =
+              (C.gates.getD (v - C.n) Gate.dflt).ins.map (fun j => (prof d C j).2) :=
+            List.map_congr_left fun j _ => by rw [ih C j]
+          rw [hmap, hmap2]
+        · rw [ite_eq_right hg, ite_eq_right hg]
+    · rw [List.getD_eq_default (Prof.dflt, false) (by rw [hl]; omega)]
+      exact (prof_of_ge (d + 1) C hv).symm
+
+/-- The profile of the output node, read from the profiles of all the nodes. -/
+theorem outProf_eq (d : ℕ) (C : Circuit) :
+    outProf d C = (profsAt d C).getD (C.n + C.gates.length - 1) (Prof.dflt, false) :=
+  (profsAt_getD d C _).symm
+
+end Profs
+
+/-! ### The sizes of the profiles at every budget -/
+
+section ProfSize
+
+/-- The size of the default gate. -/
+theorem csize_gateDflt : csize (Gate.dflt) = 3 := by
+  show csize (Gate.toData ⟨.and, []⟩) = 3
+  rw [Gate.toData, csize_prod, csize_nil]
+  rfl
+
+/-- The gates of a circuit are below its size. -/
+theorem csize_gates_le (C : Circuit) : csize C.gates ≤ csize C :=
+  csize_snd_le (Circuit.toData C)
+
+/-- The inputs of a gate are below its size. -/
+theorem csize_ins_le' (g : Gate) : csize g.ins ≤ csize g :=
+  csize_snd_le (Gate.toData g)
+
+/-- The size of a gate of a circuit is below the size of the circuit and of the default. -/
+theorem csize_gate_getD_le (C : Circuit) (i : ℕ) :
+    csize (C.gates.getD i Gate.dflt) ≤ csize C + csize Gate.dflt :=
+  (csize_getD_le _ _ _).trans (by
+    have h := csize_gates_le C
+    omega)
+
+/-- **The size of the profile of a gate** from the profiles `st` of the nodes: at most four times
+the square of nine more than the product of the size of `st` plus twelve and of the size of the
+circuit plus twelve. -/
+theorem csize_gateProf (C : Circuit) (st : List (Prof × Bool)) (i : ℕ) :
+    csize (gateProf C st i) ≤
+      4 * (((csize st + 12) * (csize C + 12) + 9) * ((csize st + 12) * (csize C + 12) + 9)) + 3 := by
+  simp only [gateProf]
+  by_cases hg : gateOK C.n i (C.gates.getD i Gate.dflt) = true
+  · rw [ite_eq_left hg]
+    refine (csize_pair_le _ _).trans ?_
+    set ps := (C.gates.getD i Gate.dflt).ins.map fun j => (st.getD j (Prof.dflt, false)).1 with
+      hpsdef
+    have h1 := csize_profGate (C.gates.getD i Gate.dflt) ps
+    have hS : (ps.map csize).sum ≤ csize ps := sum_le_csize _
+    have hps : csize ps ≤ (csize st + 12) * (csize C + 12) + 1 := by
+      have h2 : csize ps ≤ (1 + (csize st + 11)) * csize (C.gates.getD i Gate.dflt).ins + 1 :=
+        csize_map_le_mul_add (c := 1) (d := csize st + 11) (by omega) fun j _ =>
+          (csize_fst_le _).trans ((csize_getD_le st j (Prof.dflt, false)).trans
+            (by rw [csize_prod, csize_dflt, csize_false]; omega))
+      have hin : csize (C.gates.getD i Gate.dflt).ins ≤ csize C + csize Gate.dflt :=
+        (csize_ins_le' _).trans (csize_gate_getD_le C i)
+      rw [csize_gateDflt] at hin
+      have hm : (csize st + 12) * csize (C.gates.getD i Gate.dflt).ins ≤
+          (csize st + 12) * (csize C + 12) := Nat.mul_le_mul_left _ (by omega)
+      nlinarith
+    have hsq : ((ps.map csize).sum + 8) * ((ps.map csize).sum + 8) ≤
+        ((csize st + 12) * (csize C + 12) + 9) * ((csize st + 12) * (csize C + 12) + 9) :=
+      Nat.mul_le_mul (by omega) (by omega)
+    nlinarith
+  · rw [ite_eq_right hg]
+    rw [csize_prod, csize_dflt, csize_false]
+    have hX : 9 ≤ (csize st + 12) * (csize C + 12) + 9 := Nat.le_add_left 9 _
+    have h4 : 4 * (9 * 9) ≤ 4 * (((csize st + 12) * (csize C + 12) + 9) *
+        ((csize st + 12) * (csize C + 12) + 9)) :=
+      Nat.mul_le_mul_left _ (Nat.mul_le_mul hX hX)
+    omega
+
+/-- The number of nodes is below the size of the circuit. -/
+theorem n_add_gates_le_csize (C : Circuit) : C.n + C.gates.length + 1 ≤ csize C := by
+  have h1 := n_le_csize C
+  have hg := csize_gates_le C
+  have hl := length_le_csize C.gates
+  have hsum := csize_list C.gates
+  have hc := csize_Circuit C
+  omega
+
+/-- The size of a literal profile with its flag, from the size of the circuit and the node. -/
+theorem csize_litP_pair_le (v : ℕ) (C : Circuit) (hv : v < C.n) :
+    csize (Prof.litP ⟨v, true⟩, true) ≤ 2 * csize C + 37 := by
+  refine (csize_pair_le _ _).trans ?_
+  have h1 := csize_litP (⟨v, true⟩ : Lit)
+  rw [csize_lit', Bool.toNat_true] at h1
+  have hvC : v + 1 ≤ csize C := by
+    have hn := n_le_csize C
+    omega
+  omega
+
+/-- **The size of the profiles at the next budget**: the number of nodes times a bound on the
+size of an entry. -/
+theorem csize_profsAt_succ (d : ℕ) (C : Circuit) :
+    csize (profsAt (d + 1) C) ≤ (csize C + 2) *
+      (4 * (((csize (profsAt d C) + 12) * (csize C + 12) + 9) *
+          ((csize (profsAt d C) + 12) * (csize C + 12) + 9)) + 10) := by
+  rw [profsAt_succ]
+  refine le_trans (csize_map_range_le _ _ (B :=
+    4 * (((csize (profsAt d C) + 12) * (csize C + 12) + 9) *
+      ((csize (profsAt d C) + 12) * (csize C + 12) + 9)) + 9) fun v hv => ?_) ?_
+  · rw [profNodeAt]
+    by_cases hvn : v < C.n
+    · rw [ite_eq_left hvn]
+      refine le_trans (csize_litP_pair_le v C hvn) ?_
+      have hX : 12 * csize C + 153 ≤ (csize (profsAt d C) + 12) * (csize C + 12) + 9 := by
+        have hs := csize_pos (profsAt d C)
+        have hm : 12 * (csize C + 12) ≤ (csize (profsAt d C) + 12) * (csize C + 12) :=
+          Nat.mul_le_mul_right _ (by omega)
+        omega
+      have hA : (12 * csize C + 153) * ((csize (profsAt d C) + 12) * (csize C + 12) + 9) ≤
+          ((csize (profsAt d C) + 12) * (csize C + 12) + 9) *
+            ((csize (profsAt d C) + 12) * (csize C + 12) + 9) := Nat.mul_le_mul hX le_rfl
+      have hB : (12 * csize C + 153) * 9 ≤ (12 * csize C + 153) *
+          ((csize (profsAt d C) + 12) * (csize C + 12) + 9) :=
+        Nat.mul_le_mul_left _ (le_trans (by omega) hX)
+      nlinarith
+    · rw [ite_eq_right hvn]
+      exact (csize_gateProf C (profsAt d C) (v - C.n)).trans (by omega)
+  · have hn : C.n + C.gates.length + 2 ≤ csize C + 2 := by
+      have h := n_add_gates_le_csize C
+      omega
+    rw [csize_nat]
+    exact Nat.mul_le_mul_right _ hn
+
+/-- **The size of the profiles at budget zero.** -/
+theorem csize_profsAt_zero (C : Circuit) : csize (profsAt 0 C) ≤ (csize C + 2) * (2 * csize C + 42) := by
+  rw [profsAt_zero]
+  refine le_trans (csize_map_range_le _ _ (B := 2 * csize C + 41) fun v hv => ?_) ?_
+  · by_cases hvn : v < C.n
+    · rw [ite_eq_left hvn]
+      exact (csize_litP_pair_le v C hvn).trans (by omega)
+    · rw [ite_eq_right hvn]
+      rw [csize_prod, csize_dflt, csize_false]
+      omega
+  · have hn : C.n + C.gates.length + 2 ≤ csize C + 2 := by
+      have h := n_add_gates_le_csize C
+      omega
+    rw [csize_nat]
+    calc (C.n + C.gates.length + 1 + 1) * (2 * csize C + 41 + 1)
+        ≤ (csize C + 2) * (2 * csize C + 41 + 1) := Nat.mul_le_mul_right _ hn
+      _ ≤ (csize C + 2) * (2 * csize C + 42) := Nat.mul_le_mul_left _ (by omega)
+
+/-- **The profiles at every budget have size polynomial in the size of the circuit.** -/
+theorem polyIn_csize_profsAt (d : ℕ) : PolyIn (fun C : Circuit => csize (profsAt d C)) csize := by
+  induction d with
+  | zero =>
+    exact (PolyIn.mono (PolyIn.mul (PolyIn.add PolyIn.self (PolyIn.const 2))
+      (PolyIn.add (PolyIn.mul (PolyIn.const 2) PolyIn.self) (PolyIn.const 42)))
+      (fun C => csize_profsAt_zero C))
+  | succ d ih =>
+    have hX : PolyIn (fun C : Circuit =>
+        (csize (profsAt d C) + 12) * (csize C + 12) + 9) csize :=
+      PolyIn.add (PolyIn.mul (PolyIn.add ih (PolyIn.const 12))
+        (PolyIn.add PolyIn.self (PolyIn.const 12))) (PolyIn.const 9)
+    have hsq : PolyIn (fun C : Circuit =>
+        ((csize (profsAt d C) + 12) * (csize C + 12) + 9) *
+          ((csize (profsAt d C) + 12) * (csize C + 12) + 9)) csize := PolyIn.mul hX hX
+    have hB : PolyIn (fun C : Circuit => (csize C + 2) *
+        (4 * (((csize (profsAt d C) + 12) * (csize C + 12) + 9) *
+            ((csize (profsAt d C) + 12) * (csize C + 12) + 9)) + 10)) csize :=
+      PolyIn.mul (PolyIn.add PolyIn.self (PolyIn.const 2))
+        (PolyIn.add (PolyIn.mul (PolyIn.const (σ := csize) 4) hsq) (PolyIn.const 10))
+    exact hB.mono fun C => csize_profsAt_succ d C
+
+end ProfSize
+
+
 end Param
 
 end HasseTreedepth
