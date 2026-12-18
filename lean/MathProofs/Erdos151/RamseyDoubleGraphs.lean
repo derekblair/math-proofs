@@ -18,45 +18,71 @@ structure Multi (ν : Fin 6 → Fin 6 → ℕ) : Prop where
   /-- No loop at a mark. -/
   loop : ∀ a, ν a a = 0
 
-/-- The remaining degrees of the six marks. -/
-abbrev Multi.St := ℕ × ℕ × ℕ × ℕ × ℕ × ℕ
+/-- Six numbers, one per mark. -/
+abbrev Multi.Six := ℕ × ℕ × ℕ × ℕ × ℕ × ℕ
 
-/-- The remaining degree of one mark. -/
-def Multi.get (s : Multi.St) (a : Fin 6) : ℕ :=
+/-- The number at one mark. -/
+def Multi.get6 (d : Multi.Six) (a : Fin 6) : ℕ :=
   match a with
-  | ⟨0, _⟩ => s.1
-  | ⟨1, _⟩ => s.2.1
-  | ⟨2, _⟩ => s.2.2.1
-  | ⟨3, _⟩ => s.2.2.2.1
-  | ⟨4, _⟩ => s.2.2.2.2.1
-  | ⟨5, _⟩ => s.2.2.2.2.2
+  | ⟨0, _⟩ => d.1
+  | ⟨1, _⟩ => d.2.1
+  | ⟨2, _⟩ => d.2.2.1
+  | ⟨3, _⟩ => d.2.2.2.1
+  | ⟨4, _⟩ => d.2.2.2.2.1
+  | ⟨5, _⟩ => d.2.2.2.2.2
 
-/-- Lower the remaining degree of one mark. -/
-def Multi.sub (s : Multi.St) (a : Fin 6) (m : ℕ) : Multi.St :=
+/-- Lower the number at one mark. -/
+def Multi.sub6 (d : Multi.Six) (a : Fin 6) (m : ℕ) : Multi.Six :=
   match a with
-  | ⟨0, _⟩ => ⟨s.1 - m, s.2.1, s.2.2.1, s.2.2.2.1, s.2.2.2.2.1, s.2.2.2.2.2⟩
-  | ⟨1, _⟩ => ⟨s.1, s.2.1 - m, s.2.2.1, s.2.2.2.1, s.2.2.2.2.1, s.2.2.2.2.2⟩
-  | ⟨2, _⟩ => ⟨s.1, s.2.1, s.2.2.1 - m, s.2.2.2.1, s.2.2.2.2.1, s.2.2.2.2.2⟩
-  | ⟨3, _⟩ => ⟨s.1, s.2.1, s.2.2.1, s.2.2.2.1 - m, s.2.2.2.2.1, s.2.2.2.2.2⟩
-  | ⟨4, _⟩ => ⟨s.1, s.2.1, s.2.2.1, s.2.2.2.1, s.2.2.2.2.1 - m, s.2.2.2.2.2⟩
-  | ⟨5, _⟩ => ⟨s.1, s.2.1, s.2.2.1, s.2.2.2.1, s.2.2.2.2.1, s.2.2.2.2.2 - m⟩
+  | ⟨0, _⟩ => ⟨d.1 - m, d.2.1, d.2.2.1, d.2.2.2.1, d.2.2.2.2.1, d.2.2.2.2.2⟩
+  | ⟨1, _⟩ => ⟨d.1, d.2.1 - m, d.2.2.1, d.2.2.2.1, d.2.2.2.2.1, d.2.2.2.2.2⟩
+  | ⟨2, _⟩ => ⟨d.1, d.2.1, d.2.2.1 - m, d.2.2.2.1, d.2.2.2.2.1, d.2.2.2.2.2⟩
+  | ⟨3, _⟩ => ⟨d.1, d.2.1, d.2.2.1, d.2.2.2.1 - m, d.2.2.2.2.1, d.2.2.2.2.2⟩
+  | ⟨4, _⟩ => ⟨d.1, d.2.1, d.2.2.1, d.2.2.2.1, d.2.2.2.2.1 - m, d.2.2.2.2.2⟩
+  | ⟨5, _⟩ => ⟨d.1, d.2.1, d.2.2.1, d.2.2.2.1, d.2.2.2.2.1, d.2.2.2.2.2 - m⟩
 
-theorem Multi.get_sub (s : Multi.St) (a b c : Fin 6) (m : ℕ) :
-    Multi.get (Multi.sub (Multi.sub s a m) b m) c =
-      Multi.get s c - (if c = a then m else 0) - (if c = b then m else 0) := by
-  fin_cases a <;> fin_cases b <;> fin_cases c <;> simp [Multi.get, Multi.sub]
+theorem Multi.get6_sub6 (d : Multi.Six) (a b c : Fin 6) (m n : ℕ) :
+    Multi.get6 (Multi.sub6 (Multi.sub6 d a m) b n) c =
+      Multi.get6 d c - (if c = a then m else 0) - (if c = b then n else 0) := by
+  fin_cases a <;> fin_cases b <;> fin_cases c <;> simp [Multi.get6, Multi.sub6]
 
-theorem Multi.get_zero {s : Multi.St} (h : ∀ a : Fin 6, Multi.get s a = 0) :
-    s = (0, 0, 0, 0, 0, 0) := by
-  obtain ⟨a, b, c, d, e, f⟩ := s
+theorem Multi.get6_zero {d : Multi.Six} (h : ∀ a : Fin 6, Multi.get6 d a = 0) :
+    d = (0, 0, 0, 0, 0, 0) := by
+  obtain ⟨a, b, c, d, e, f⟩ := d
   have h0 := h 0
   have h1 := h 1
   have h2 := h 2
   have h3 := h 3
   have h4 := h 4
   have h5 := h 5
-  simp only [Multi.get] at h0 h1 h2 h3 h4 h5
+  simp only [Multi.get6] at h0 h1 h2 h3 h4 h5
   simp only [h0, h1, h2, h3, h4, h5]
+
+/-- The remaining degrees of the six marks and, for each mark, the
+number of pairs of marks still to come. -/
+abbrev Multi.St := Multi.Six × Multi.Six
+
+/-- The remaining degree of one mark. -/
+def Multi.get (s : Multi.St) (a : Fin 6) : ℕ := Multi.get6 s.1 a
+
+/-- The number of pairs still to come at one mark. -/
+def Multi.cnt (s : Multi.St) (a : Fin 6) : ℕ := Multi.get6 s.2 a
+
+/-- Take one pair of marks: its multiplicity lowers the remaining degrees
+of its two marks, and the pair lowers their numbers of pairs to come. -/
+def Multi.consume (s : Multi.St) (a b : Fin 6) (m : ℕ) : Multi.St :=
+  (Multi.sub6 (Multi.sub6 s.1 a m) b m, Multi.sub6 (Multi.sub6 s.2 a 1) b 1)
+
+theorem Multi.get_consume (s : Multi.St) (a b c : Fin 6) (m : ℕ) :
+    Multi.get (Multi.consume s a b m) c = Multi.get s c - (if c = a then m else 0) - (if c = b then m else 0) :=
+  Multi.get6_sub6 s.1 a b c m m
+
+theorem Multi.cnt_consume (s : Multi.St) (a b c : Fin 6) (m : ℕ) :
+    Multi.cnt (Multi.consume s a b m) c = Multi.cnt s c - (if c = a then 1 else 0) - (if c = b then 1 else 0) :=
+  Multi.get6_sub6 s.2 a b c 1 1
+
+/-- No degrees remain. -/
+def Multi.zero : Multi.St := ((0, 0, 0, 0, 0, 0), (0, 0, 0, 0, 0, 0))
 
 /-- The pairs of distinct marks, the smaller first. -/
 def Multi.pairs : List (Fin 6 × Fin 6) :=
@@ -77,32 +103,35 @@ def Multi.rem (ps : List (Fin 6 × Fin 6)) (a : Fin 6) : ℕ :=
 
 /-- The remaining degrees can still be met: a mark needs a pair for
 every three of its remaining degrees. -/
-def Multi.feasible (ps : List (Fin 6 × Fin 6)) (s : Multi.St) : Bool :=
-  decide (∀ a : Fin 6, Multi.get s a ≤ 3 * Multi.rem ps a)
+def Multi.feasible (s : Multi.St) : Bool :=
+  decide (∀ a : Fin 6, Multi.get s a ≤ 3 * Multi.cnt s a)
 
 /-- The multigraphs on the pairs of `ps` that complete the partial
-multigraph `w` to the remaining degrees `s`. The multiplicity of the
-first pair runs from zero to the smaller remaining degree of its two
-marks, and nothing may remain at the end. -/
+multigraph `w` to the remaining degrees and pairs `s`. The multiplicity
+of the first pair runs from zero to the smaller remaining degree of its
+two marks, and no degree may remain at the end. -/
 def Multi.enum : List (Fin 6 × Fin 6) → Multi.St → (Fin 6 → Fin 6 → ℕ) →
     List (Fin 6 → Fin 6 → ℕ)
-  | [], s, w => if s = (0, 0, 0, 0, 0, 0) then [w] else []
+  | [], s, w => if s.1 = (0, 0, 0, 0, 0, 0) then [w] else []
   | p :: ps, s, w =>
-      if Multi.feasible (p :: ps) s then
-        Multi.sumTo (fun m => Multi.enum ps (Multi.sub (Multi.sub s p.1 m) p.2 m) (Multi.set w p m))
+      if Multi.feasible s then
+        Multi.sumTo (fun m => Multi.enum ps (Multi.consume s p.1 p.2 m) (Multi.set w p m))
           (Nat.min (Multi.get s p.1) (Multi.get s p.2) + 1)
       else []
 
 /-- The degrees of the doubles at six blanks, twenty singletons and
 thirty-six incidences: the two rows with four private vertices fall
-short by two, the others by three. -/
-def Multi.six : Multi.St := (2, 2, 3, 3, 3, 3)
+short by two, the others by three. Every mark has five pairs. -/
+def Multi.six : Multi.St := ((2, 2, 3, 3, 3, 3), (5, 5, 5, 5, 5, 5))
 
 /-- The multigraphs with these degrees. -/
 def Multi.all : List (Fin 6 → Fin 6 → ℕ) := Multi.enum Multi.pairs Multi.six (fun _ _ => 0)
 
 theorem Multi.get_six (a : Fin 6) : Multi.get Multi.six a = ![2, 2, 3, 3, 3, 3] a := by
   fin_cases a <;> rfl
+
+theorem Multi.cnt_six (a : Fin 6) : Multi.cnt Multi.six a = Multi.rem Multi.pairs a := by
+  fin_cases a <;> decide
 
 /-- The encoding of a multigraph on a list of pairs: the multiplicities
 as base four digits, least significant first. -/
@@ -122,7 +151,7 @@ def Config.standard : List (Finset (Fin 6)) := [(∅ : Finset (Fin 6)), {0}, {1}
 
 /-- A configuration lists every standard label, lists no label twice,
 and every other label is one of its double labels. -/
-def Config.plain (cfg : Config) : Prop :=
+@[reducible] def Config.plain (cfg : Config) : Prop :=
   cfg.labels.Nodup ∧ (∀ c ∈ Config.standard, c ∈ cfg.labels) ∧
     (∀ c ∈ cfg.labels, c ∈ Config.standard ∨ (c.card = 2 ∧ c ∈ cfg.doubles))
 
@@ -293,31 +322,33 @@ three whose degrees over the pairs of `ps` are the remaining degrees `s`
 is completed by one of the partial multigraphs of the list. -/
 theorem Multi.mem_enum (ν : Fin 6 → Fin 6 → ℕ) (h : Multi ν) (h3 : ∀ a b, ν a b ≤ 3) :
     ∀ (ps : List (Fin 6 × Fin 6)) (s : Multi.St) (w : Fin 6 → Fin 6 → ℕ),
-      (∀ a, Multi.get s a = Multi.rest ps ν a) →
+      (∀ a, Multi.get s a = Multi.rest ps ν a) → (∀ a, Multi.cnt s a = Multi.rem ps a) →
       (∀ a b, (a, b) ∉ ps → (b, a) ∉ ps → w a b = ν a b) →
       ps.Nodup → (∀ q ∈ ps, q.1 ≠ q.2) → (∀ q ∈ ps, (q.2, q.1) ∉ ps) →
       ν ∈ Multi.enum ps s w := by
   intro ps
   induction ps with
   | nil =>
-    intro s w hs hw _ _ _
-    have hz : s = (0, 0, 0, 0, 0, 0) := Multi.get_zero (fun a => by
-      rw [hs a]; simp [Multi.rest])
+    intro s w hs hc hw _ _ _
+    have hz : s.1 = (0, 0, 0, 0, 0, 0) := Multi.get6_zero (fun a => by
+      show Multi.get s a = 0
+      rw [hs a]
+      simp [Multi.rest])
     have e : w = ν := funext fun a => funext fun b =>
       hw a b (fun hc => absurd hc List.not_mem_nil) (fun hc => absurd hc List.not_mem_nil)
     rw [e]
-    show ν ∈ (if s = (0, 0, 0, 0, 0, 0) then [ν] else [])
+    show ν ∈ (if s.1 = (0, 0, 0, 0, 0, 0) then [ν] else [])
     rw [ite_eq_left hz]
     exact List.mem_singleton.mpr rfl
   | cons p ps ih =>
-    intro s w hs hw hnd hne hmir
+    intro s w hs hc hw hnd hne hmir
     obtain ⟨h1, h2⟩ := List.nodup_cons.mp hnd
     have hp : p.1 ≠ p.2 := hne p (List.mem_cons_self ..)
     have hmir' : ∀ q ∈ ps, (q.2, q.1) ∉ ps :=
       fun q hq hm => hmir q (List.mem_cons_of_mem _ hq) (List.mem_cons.mpr (Or.inr hm))
     have hne' : ∀ q ∈ ps, q.1 ≠ q.2 := fun q hq => hne q (List.mem_cons_of_mem _ hq)
-    have hfeas : Multi.feasible (p :: ps) s = true :=
-      decide_eq_true (fun a => by rw [hs a]; exact Multi.rest_le h h3 _ hnd hne hmir a)
+    have hfeas : Multi.feasible s = true :=
+      decide_eq_true (fun a => by rw [hs a, hc a]; exact Multi.rest_le h h3 _ hnd hne hmir a)
     have m1 : p ∉ ps := h1
     have m2 : (p.2, p.1) ∉ ps :=
       fun m => hmir p (List.mem_cons_self ..) (List.mem_cons.mpr (Or.inr m))
@@ -328,10 +359,9 @@ theorem Multi.mem_enum (ν : Fin 6 → Fin 6 → ℕ) (h : Multi ν) (h3 : ∀ a
     have hlt : ν p.1 p.2 < Nat.min (Multi.get s p.1) (Multi.get s p.2) + 1 :=
       Nat.lt_succ_of_le (Nat.le_min.mpr
         ⟨by rw [hs p.1, rest1]; omega, by rw [hs p.2, rest2]; omega⟩)
-    have hmem : ν ∈ Multi.enum ps (Multi.sub (Multi.sub s p.1 (ν p.1 p.2)) p.2 (ν p.1 p.2))
-        (Multi.set w p (ν p.1 p.2)) :=
+    have hmem : ν ∈ Multi.enum ps (Multi.consume s p.1 p.2 (ν p.1 p.2)) (Multi.set w p (ν p.1 p.2)) :=
       ih _ _ (fun a => by
-        rw [Multi.get_sub]
+        rw [Multi.get_consume]
         have e := hs a
         rw [Multi.rest_cons h hp m1 m2 a] at e
         by_cases h1 : a = p.1
@@ -347,6 +377,23 @@ theorem Multi.mem_enum (ν : Fin 6 → Fin 6 → ℕ) (h : Multi ν) (h3 : ∀ a
           · rw [ite_eq_right (Or.rec h1 h2)] at e
             rw [ite_eq_right h1, ite_eq_right h2]
             exact e)
+        (fun a => by
+          rw [Multi.cnt_consume]
+          have e := hc a
+          rw [Multi.rem_cons] at e
+          by_cases h1 : a = p.1
+          · subst h1
+            rw [ite_eq_left (Or.inl rfl)] at e
+            rw [ite_eq_left rfl, ite_eq_right hp]
+            omega
+          · by_cases h2 : a = p.2
+            · subst h2
+              rw [ite_eq_left (Or.inr rfl)] at e
+              rw [ite_eq_left rfl, ite_eq_right (Ne.symm hp)]
+              omega
+            · rw [ite_eq_right (Or.rec (Ne.symm h1) (Ne.symm h2))] at e
+              rw [ite_eq_right h1, ite_eq_right h2]
+              exact e)
         (fun a b hab1 hab2 => by
           unfold Multi.set
           by_cases c : (a, b) = p ∨ (b, a) = p
@@ -375,7 +422,7 @@ theorem Multi.mem_all {ν : Fin 6 → Fin 6 → ℕ} (h : Multi ν)
     have := single_le_sum (f := fun c => ν a c) (fun c _ => Nat.zero_le _) (mem_univ b)
     rw [hd a] at this
     exact this.trans top
-  refine Multi.mem_enum ν h h3 Multi.pairs Multi.six (fun _ _ => 0) ?_ ?_ Multi.pairs_nodup
+  refine Multi.mem_enum ν h h3 Multi.pairs Multi.six (fun _ _ => 0) ?_ ?_ ?_ Multi.pairs_nodup
     Multi.pairs_ne Multi.pairs_mirror
   · intro a
     have e : Multi.rest Multi.pairs ν a = ∑ b, ν a b := by
@@ -387,7 +434,49 @@ theorem Multi.mem_all {ν : Fin 6 → Fin 6 → ℕ} (h : Multi ν)
       · rw [ite_eq_right c]
         exact (Multi.vanish_pairs h a b (fun m => c (Or.inl m)) (fun m => c (Or.inr m))).symm
     rw [Multi.get_six, e, hd a]
+  · intro a
+    exact Multi.cnt_six a
   · intro a b h1 h2
     exact (Multi.vanish_pairs h a b h1 h2).symm
+
+/-- A member of a `sumTo` list comes from one multiplicity below the bound. -/
+theorem Multi.mem_sumTo_iff {f : ℕ → List (Fin 6 → Fin 6 → ℕ)} {k : ℕ} {χ : Fin 6 → Fin 6 → ℕ} :
+    χ ∈ Multi.sumTo f k ↔ ∃ m, m < k ∧ χ ∈ f m := by
+  induction k with
+  | zero => simp [Multi.sumTo]
+  | succ k ih =>
+    rw [Multi.sumTo, List.mem_append, ih]
+    constructor
+    · rintro (⟨m, hm, h⟩ | h)
+      · exact ⟨m, Nat.lt_succ_of_lt hm, h⟩
+      · exact ⟨k, Nat.lt_succ_self k, h⟩
+    · rintro ⟨m, hm, h⟩
+      rcases Nat.lt_succ_iff_lt_or_eq.mp hm with hm' | hm'
+      · exact Or.inl ⟨m, hm', h⟩
+      · exact Or.inr (hm' ▸ h)
+
+/-- The five pairs of the mark 0 come first. -/
+theorem Multi.pairs_eq5 :
+    Multi.pairs = (0, 1) :: (0, 2) :: (0, 3) :: (0, 4) :: (0, 5) :: Multi.pairs.drop 5 := by
+  decide
+
+/-- Apply multiplicities to the first pairs of a list. -/
+def Multi.apply : List ℕ → List (Fin 6 × Fin 6) → Multi.St → (Fin 6 → Fin 6 → ℕ) →
+    Multi.St × (Fin 6 → Fin 6 → ℕ)
+  | [], _, s, w => (s, w)
+  | _ :: _, [], s, w => (s, w)
+  | m :: ms, p :: ps, s, w =>
+      Multi.apply ms ps (Multi.consume s p.1 p.2 m) (Multi.set w p m)
+
+/-- The multigraphs completing a choice of multiplicities for the first
+pairs, each below the bound of its pair. -/
+def Multi.piece (ms : List ℕ) : List (Fin 6 → Fin 6 → ℕ) :=
+  match Multi.apply ms Multi.pairs Multi.six (fun _ _ => 0) with
+  | (s, w) => Multi.enum (Multi.pairs.drop ms.length) s w
+
+/-- A renaming fit for the marks of the groups of four: it exchanges the
+marks 0 and 1, or fixes both, and is a permutation. -/
+@[reducible] def Multi.Good (f : Fin 6 → Fin 6) : Prop :=
+  (f 0 = 0 ∧ f 1 = 1 ∨ f 0 = 1 ∧ f 1 = 0) ∧ Function.Bijective f
 
 end Erdos151
