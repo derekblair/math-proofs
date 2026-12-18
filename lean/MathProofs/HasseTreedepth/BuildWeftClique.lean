@@ -858,6 +858,283 @@ theorem polyIn_csize_profsAt (d : ℕ) : PolyIn (fun C : Circuit => csize (profs
 end ProfSize
 
 
+/-! ### Structures built in polynomial time -/
+
+section Build
+
+variable {M : CostModel}
+
+theorem Lit.neg' : PTS M (Lit.neg) := (Lit.v'.pair (PTS.not' Lit.pos')).recode fun _ => rfl
+
+theorem List.map_litNeg' : PTS M (List.map Lit.neg) := PTS.map' Lit.neg'
+
+theorem List.map_mapLitNeg' : PTS M (List.map (List.map Lit.neg)) := PTS.map' List.map_litNeg'
+
+theorem Big.dual' : PTS M (Big.dual) :=
+  ((PTS.not' Big.pos').pair (Big.lits'.comp List.map_mapLitNeg')).recode fun _ => rfl
+
+theorem Leaf.neg' : PTS M (Leaf.neg) :=
+  (Leaf.isBig'.pair ((Leaf.l'.comp Lit.neg').pair (Leaf.g'.comp Big.dual'))).recode fun _ => rfl
+
+theorem List.map_leafNeg' : PTS M (List.map Leaf.neg) := PTS.map' Leaf.neg'
+
+theorem List.map_mapLeafNeg' : PTS M (List.map (List.map Leaf.neg)) :=
+  PTS.map' List.map_leafNeg'
+
+theorem Leaf.lit' : PTS M (Leaf.lit) :=
+  ((PTS.const false).pair (PTS.ident.pair (PTS.const Big.dflt))).recode fun _ => rfl
+
+theorem Leaf.gate' : PTS M (Leaf.gate) :=
+  ((PTS.const true).pair ((PTS.const Lit.dflt).pair PTS.ident)).recode fun _ => rfl
+
+theorem Prof.litP' : PTS M (Prof.litP) :=
+  (((PTS.cons' (PTS.cons' Leaf.lit' (PTS.const [])) (PTS.const [])).pair
+    (PTS.cons' (PTS.cons' Leaf.lit' (PTS.const [])) (PTS.const []))).pair (PTS.const true)).recode
+    fun _ => rfl
+
+theorem Prof.bigP' : PTS M (Prof.bigP) :=
+  (((PTS.cons' (PTS.cons' Leaf.gate' (PTS.const [])) (PTS.const [])).pair
+    (PTS.cons' (PTS.cons' Leaf.gate' (PTS.const [])) (PTS.const []))).pair (PTS.const false)).recode
+    fun _ => rfl
+
+/-- The clauses, or the terms, of a profile as rows of literals. -/
+theorem Prof.cnfLits' : PTS M fun q : Prof => q.cnf.map (fun cl => cl.map Leaf.l) :=
+  PTS.map₂ Prof.cnf' (PTS.map₂ PTS.snd (PTS.snd.comp Leaf.l'))
+
+theorem Prof.dnfLits' : PTS M fun q : Prof => q.dnf.map (fun t => t.map Leaf.l) :=
+  PTS.map₂ Prof.dnf' (PTS.map₂ PTS.snd (PTS.snd.comp Leaf.l'))
+
+theorem Prof.bigAnd' : PTS M (Prof.bigAnd) :=
+  ((PTS.const true).pair ((PTS.map' Prof.cnfLits').comp PTS.flatten)).recode fun ps => by
+    simp only [Prof.bigAnd]
+    rw [List.flatMap_def]
+    rfl
+
+theorem Prof.bigOr' : PTS M (Prof.bigOr) :=
+  ((PTS.const false).pair ((PTS.map' Prof.dnfLits').comp PTS.flatten)).recode fun ps => by
+    simp only [Prof.bigOr]
+    rw [List.flatMap_def]
+    rfl
+
+theorem Prof.negP' : PTS M (Prof.negP) :=
+  (((Prof.dnf'.comp List.map_mapLeafNeg').pair (Prof.cnf'.comp List.map_mapLeafNeg')).pair
+    Prof.pure').recode fun _ => rfl
+
+theorem Prof.andP' : PTS M fun q : Prof × Prof => Prof.andP q.1 q.2 := by
+  refine ((((PTS.fst.comp Prof.cnf').append' (PTS.snd.comp Prof.cnf')).pair
+    (((PTS.fst.comp Prof.dnf').product' (PTS.snd.comp Prof.dnf')).comp
+      (PTS.map' PTS.append))).pair
+    ((PTS.fst.comp Prof.pure').and' (PTS.snd.comp Prof.pure'))).recode fun q => ?_
+  simp only [Prof.andP, joinLists]
+  rfl
+
+theorem Prof.orP' : PTS M fun q : Prof × Prof => Prof.orP q.1 q.2 := by
+  refine ((((PTS.fst.comp Prof.cnf').product' (PTS.snd.comp Prof.cnf')).comp
+      (PTS.map' PTS.append)).pair
+    ((PTS.fst.comp Prof.dnf').append' (PTS.snd.comp Prof.dnf'))).pair
+    ((PTS.fst.comp Prof.pure').and' (PTS.snd.comp Prof.pure')) |>.recode fun q => ?_
+  simp only [Prof.orP, joinLists]
+  rfl
+
+end Build
+
+/-! ### The conjunction of a mapped list -/
+
+theorem List.all_map_id {α : Type} (l : List α) (p : α → Bool) :
+    l.all p = (l.map p).all id := by
+  rw [List.all_map, Function.id_comp]
+
+/-- The conjunction of the values of a polynomial-time function on a list, with an environment. -/
+theorem PTS.allMap {M : CostModel} {γ : Type} [Code γ] {α : Type} [Code α] {p : γ → α → Bool}
+    (hp : PTS M fun q : γ × α => p q.1 q.2) : PTS M fun q : γ × List α => q.2.all (p q.1) :=
+  ((PTS.map hp).comp PTS.all).of_eq fun q => List.all_map_id q.2 (p q.1)
+
+/-! ### The profile of a gate in polynomial time -/
+
+section GateTime
+
+variable {M : CostModel}
+
+theorem pts_pureAll : PTS M fun ps : List Prof => ps.all Prof.pure :=
+  ((PTS.const ()).pair PTS.ident).comp
+    (PTS.allMap (p := fun (_ : Unit) => Prof.pure) (PTS.snd.comp Prof.pure'))
+
+/-- The size of the profile of a gate is polynomial in the sizes of the gate and of the profiles
+of its inputs. -/
+theorem sizePoly_profGate : SizePoly fun q : Gate × List Prof => profGate q.1 q.2 := by
+  have hsum : PolyIn (fun q : Gate × List Prof => (q.2.map csize).sum) csize :=
+    PolyIn.self.mono fun q => (sum_le_csize q.2).trans (csize_snd_le q)
+  have hS : PolyIn (fun q : Gate × List Prof => ((q.2.map csize).sum + 8) *
+      ((q.2.map csize).sum + 8)) csize :=
+    PolyIn.mul (PolyIn.add hsum (PolyIn.const 8)) (PolyIn.add hsum (PolyIn.const 8))
+  obtain ⟨C, e, hC⟩ := hS
+  refine ⟨4 * C + 3, e, fun q => ?_⟩
+  have h1 := csize_profGate q.1 q.2
+  rw [Nat.mul_assoc] at h1
+  have h1' : csize (profGate q.1 q.2).1 ≤
+      4 * (((q.2.map csize).sum + 8) * ((q.2.map csize).sum + 8)) := h1
+  have h2 : csize (profGate q.1 q.2) ≤
+      4 * (((q.2.map csize).sum + 8) * ((q.2.map csize).sum + 8)) + 3 :=
+    (csize_pair_le (profGate q.1 q.2).1 (profGate q.1 q.2).2).trans (by omega)
+  have h3 := hC q
+  have hX : 1 ≤ (csize q + 1) ^ e := one_le_succ_pow _ _
+  calc csize (profGate q.1 q.2)
+      ≤ 4 * (((q.2.map csize).sum + 8) * ((q.2.map csize).sum + 8)) + 3 := h2
+    _ ≤ 4 * (C * (csize q + 1) ^ e) + 3 := Nat.add_le_add_right (Nat.mul_le_mul_left _ h3) _
+    _ ≤ (4 * C + 3) * (csize q + 1) ^ e := by nlinarith
+
+/-- **The profile of a gate is computed in polynomial time.** -/
+theorem pts_profGate : PTS M fun q : Gate × List Prof => profGate q.1 q.2 := by
+  have hk : PTS M fun q : Gate × List Prof => q.1.kind.toNat := PTS.fst.comp Gate.kindToNat'
+  have hlen (n : ℕ) : PT M fun q : Gate × List Prof => decide (q.2.length = n) :=
+    PTS.beq (PTS.length' PTS.snd) (PTS.const n)
+  have hkind (n : ℕ) : PT M fun q : Gate × List Prof => decide (q.1.kind.toNat = n) :=
+    PTS.beq hk (PTS.const n)
+  have hget (i : ℕ) : PTS M fun q : Gate × List Prof => q.2.getD i Prof.dflt :=
+    PTS.getD' PTS.snd (PTS.const i) Prof.dflt
+  have hp : PTS M fun q : Gate × List Prof => q.2.all Prof.pure := PTS.snd.comp pts_pureAll
+  have hpure : PT M fun q : Gate × List Prof => decide (q.2.all Prof.pure = true) :=
+    hp.1.of_eq fun q => Bool.decide_eq_true
+  have hdflt : PTS M fun q : Gate × List Prof => (Prof.dflt, false) :=
+    (PTS.const Prof.dflt).pair (PTS.const false)
+  have hneg : PTS M fun q : Gate × List Prof => (Prof.negP (q.2.getD 0 Prof.dflt), true) :=
+    ((hget 0).comp Prof.negP').pair (PTS.const true)
+  have hone : PTS M fun q : Gate × List Prof => (q.2.getD 0 Prof.dflt, true) :=
+    (hget 0).pair (PTS.const true)
+  have htwo : PTS M fun q : Gate × List Prof => (q.2.getD 0 Prof.dflt, q.2.getD 1 Prof.dflt) :=
+    (hget 0).pair (hget 1)
+  have hand : PTS M fun q : Gate × List Prof =>
+      (Prof.andP (q.2.getD 0 Prof.dflt) (q.2.getD 1 Prof.dflt), true) :=
+    (htwo.comp Prof.andP').pair (PTS.const true)
+  have hor : PTS M fun q : Gate × List Prof =>
+      (Prof.orP (q.2.getD 0 Prof.dflt) (q.2.getD 1 Prof.dflt), true) :=
+    (htwo.comp Prof.orP').pair (PTS.const true)
+  have hbig0 : PTS M fun q : Gate × List Prof => Prof.bigAnd q.2 := PTS.snd.comp Prof.bigAnd'
+  have hbig1 : PTS M fun q : Gate × List Prof => Prof.bigOr q.2 := PTS.snd.comp Prof.bigOr'
+  have hbig : PTS M fun q : Gate × List Prof =>
+      (Prof.bigP (if q.1.kind.toNat = 0 then Prof.bigAnd q.2 else Prof.bigOr q.2), true) :=
+    ((PTS.ite (c := fun q : Gate × List Prof => q.1.kind.toNat = 0) (hkind 0) hbig0 hbig1).comp
+      Prof.bigP').pair (PTS.const true)
+  unfold profGate
+  refine PTS.ite (c := fun q : Gate × List Prof => q.1.kind.toNat = 2) (hkind 2) ?_ ?_
+  · refine PTS.ite (c := fun q : Gate × List Prof => q.2.length = 1) (hlen 1) ?_ hdflt
+    exact hneg.of_eq fun q => rfl
+  · refine PTS.ite (c := fun q : Gate × List Prof => q.2.length = 1) (hlen 1) ?_ ?_
+    · exact hone.of_eq fun q => rfl
+    · refine PTS.ite (c := fun q : Gate × List Prof => q.2.length = 2) (hlen 2) ?_ ?_
+      · refine PTS.ite (c := fun q : Gate × List Prof => q.1.kind.toNat = 0) (hkind 0) ?_ ?_
+        · exact hand.of_eq fun q => rfl
+        · exact hor.of_eq fun q => rfl
+      · refine PTS.ite (c := fun q : Gate × List Prof => 2 < q.2.length)
+          (PTS.lt (PTS.const 2) (PTS.length' PTS.snd)) ?_ hdflt
+        · refine PTS.ite (c := fun q : Gate × List Prof => q.2.all Prof.pure = true) hpure ?_ hdflt
+          exact hbig.of_eq fun q => rfl
+
+/-- **The check of a gate is computed in polynomial time.** -/
+theorem pts_gateOK : PTS M fun q : ℕ × ℕ × Gate => gateOK q.1 q.2.1 q.2.2 := by
+  have hins : PTS M fun q : ℕ × ℕ × Gate => q.2.2.ins := PTS.snd.snd'.comp Gate.ins'
+  have hshape : PTS M fun q : ℕ × ℕ × Gate => ((q.1, q.2.1), q.2.2.ins) :=
+    (PTS.fst.pair PTS.snd.fst').pair hins
+  have hlt : PTS M fun q : (ℕ × ℕ) × ℕ => decide (q.2 < q.1.1 + q.1.2) :=
+    PTS.lt' PTS.snd (PTS.add PTS.fst.fst' PTS.fst.snd')
+  have hall : PTS M fun q : (ℕ × ℕ) × List ℕ => q.2.all fun j => decide (j < q.1.1 + q.1.2) :=
+    PTS.allMap (p := fun (n : ℕ × ℕ) (j : ℕ) => decide (j < n.1 + n.2)) hlt
+  have h1 : PTS M fun q : ℕ × ℕ × Gate => q.2.2.ins.all fun j => decide (j < q.1 + q.2.1) :=
+    hshape.comp hall
+  have h2 : PTS M fun q : ℕ × ℕ × Gate => decide (0 < q.2.2.ins.length) :=
+    PTS.lt' (PTS.const 0) (PTS.length' hins)
+  have hk : PTS M fun q : ℕ × ℕ × Gate => q.2.2.kind.toNat := PTS.snd.snd'.comp Gate.kindToNat'
+  have h3 : PTS M fun q : ℕ × ℕ × Gate =>
+      decide (q.2.2.kind.toNat = 2 → q.2.2.ins.length = 1) :=
+    ((PTS.not' (PTS.eq' hk (PTS.const 2))).or' (PTS.eq' (PTS.length' hins) (PTS.const 1))).of_eq
+      fun q => decide_imp' _ _
+  exact ((h1.and' h2).and' h3).of_eq fun q => by
+    unfold gateOK
+    congr 2
+    by_cases hp : q.2.2.kind.toNat = 2 <;> by_cases hq : q.2.2.ins.length = 1 <;> simp [hp, hq]
+
+/-- **The profile of a gate at the next budget is computed in polynomial time.** -/
+theorem pts_gateProf :
+    PTS M fun q : Circuit × List (Prof × Bool) × ℕ => gateProf q.1 q.2.1 q.2.2 := by
+  have hC : PTS M fun q : Circuit × List (Prof × Bool) × ℕ => q.1 := PTS.fst
+  have hst : PTS M fun q : Circuit × List (Prof × Bool) × ℕ => q.2.1 := PTS.snd.fst'
+  have hi : PTS M fun q : Circuit × List (Prof × Bool) × ℕ => q.2.2 := PTS.snd.snd'
+  have hg : PTS M fun q : Circuit × List (Prof × Bool) × ℕ =>
+      List.getD q.1.gates q.2.2 Gate.dflt := PTS.getD' (hC.comp Circuit.gates') hi Gate.dflt
+  have hins : PTS M fun q : Circuit × List (Prof × Bool) × ℕ =>
+      Gate.ins (List.getD q.1.gates q.2.2 Gate.dflt) := hg.comp Gate.ins'
+  have hget : PTS M fun q : (Circuit × List (Prof × Bool) × ℕ) × ℕ =>
+      List.getD q.1.2.1 q.2 (Prof.dflt, false) :=
+    PTS.getD' (PTS.fst.snd'.fst') PTS.snd (Prof.dflt, false)
+  have hps : PTS M fun q : Circuit × List (Prof × Bool) × ℕ =>
+      List.map (fun j => (List.getD q.2.1 j (Prof.dflt, false)).1)
+        (Gate.ins (List.getD q.1.gates q.2.2 Gate.dflt)) := PTS.map₂ hins hget.fst'
+  have hflags : PTS M fun q : Circuit × List (Prof × Bool) × ℕ =>
+      (List.map (fun j => (List.getD q.2.1 j (Prof.dflt, false)).2)
+        (Gate.ins (List.getD q.1.gates q.2.2 Gate.dflt))).all id :=
+    (PTS.map₂ hins hget.snd').comp PTS.all
+  have hr : PTS M fun q : Circuit × List (Prof × Bool) × ℕ =>
+      profGate (List.getD q.1.gates q.2.2 Gate.dflt)
+        (List.map (fun j => (List.getD q.2.1 j (Prof.dflt, false)).1)
+          (Gate.ins (List.getD q.1.gates q.2.2 Gate.dflt))) := (hg.pair hps).comp pts_profGate
+  have hok : PTS M fun q : Circuit × List (Prof × Bool) × ℕ =>
+      gateOK q.1.n q.2.2 (List.getD q.1.gates q.2.2 Gate.dflt) :=
+    ((hC.comp Circuit.n').pair (hi.pair hg)).comp pts_gateOK
+  have hdflt : PTS M fun q : Circuit × List (Prof × Bool) × ℕ => (Prof.dflt, false) :=
+    (PTS.const Prof.dflt).pair (PTS.const false)
+  refine (PTS.ite (c := fun q : Circuit × List (Prof × Bool) × ℕ =>
+      gateOK q.1.n q.2.2 (List.getD q.1.gates q.2.2 Gate.dflt) = true)
+    (hok.1.of_eq fun q => Bool.decide_eq_true) (hr.fst'.pair (hflags.and' hr.snd')) hdflt).of_eq
+      fun q => ?_
+  simp only [gateProf]
+
+/-- **The profile of a node at the next budget is computed in polynomial time.** -/
+theorem pts_profNodeAt :
+    PTS M fun q : Circuit × List (Prof × Bool) × ℕ => profNodeAt q.1 q.2.1 q.2.2 := by
+  have hC : PTS M fun q : Circuit × List (Prof × Bool) × ℕ => q.1 := PTS.fst
+  have hst : PTS M fun q : Circuit × List (Prof × Bool) × ℕ => q.2.1 := PTS.snd.fst'
+  have hi : PTS M fun q : Circuit × List (Prof × Bool) × ℕ => q.2.2 := PTS.snd.snd'
+  have hlit : PTS M fun q : Circuit × List (Prof × Bool) × ℕ => (⟨q.2.2, true⟩ : Lit) :=
+    (hi.pair (PTS.const true)).recode fun _ => rfl
+  have hl : PTS M fun q : Circuit × List (Prof × Bool) × ℕ => (Prof.litP ⟨q.2.2, true⟩, true) :=
+    (hlit.comp Prof.litP').pair (PTS.const true)
+  have hdflt : PTS M fun q : Circuit × List (Prof × Bool) × ℕ => (Prof.dflt, false) :=
+    (PTS.const Prof.dflt).pair (PTS.const false)
+  exact (PTS.ite (c := fun q : Circuit × List (Prof × Bool) × ℕ => q.2.2 < q.1.n)
+    (PTS.lt hi (hC.comp Circuit.n')) hl
+    ((hC.pair (hst.pair (hi.sub (hC.comp Circuit.n')))).comp pts_gateProf)).of_eq fun q => by
+      simp only [profNodeAt]
+
+/-- **The profiles at every budget are computed in polynomial time.** -/
+theorem pts_profsAt (d : ℕ) : PTS M (profsAt d) := by
+  induction d with
+  | zero =>
+    have hlit : PTS M fun q : Circuit × ℕ => (⟨q.2, true⟩ : Lit) :=
+      (PTS.snd.pair (PTS.const true)).recode fun _ => rfl
+    have hl : PTS M fun q : Circuit × ℕ => (Prof.litP ⟨q.2, true⟩, true) :=
+      (hlit.comp Prof.litP').pair (PTS.const true)
+    have hd : PTS M fun q : Circuit × ℕ => (Prof.dflt, false) :=
+      (PTS.const Prof.dflt).pair (PTS.const false)
+    have hn : PTS M fun C : Circuit => List.range (C.n + C.gates.length) :=
+      PTS.range' (Circuit.n'.add (PTS.length' Circuit.gates'))
+    have hC : PTS M fun q : Circuit × ℕ => q.1 := PTS.fst
+    exact (PTS.map₂ hn (PTS.ite (c := fun q : Circuit × ℕ => q.2 < q.1.n)
+      (PTS.lt PTS.snd (hC.comp Circuit.n')) hl hd)).of_eq fun C => profsAt_zero C
+  | succ d ih =>
+    have hn : PTS M fun C : Circuit => List.range (C.n + C.gates.length) :=
+      PTS.range' (Circuit.n'.add (PTS.length' Circuit.gates'))
+    have hshape : PTS M fun q : Circuit × ℕ => (q.1, profsAt d q.1, q.2) :=
+      PTS.fst.pair ((PTS.fst.comp ih).pair PTS.snd)
+    exact (PTS.map₂ hn (hshape.comp pts_profNodeAt)).of_eq fun C => profsAt_succ d C
+
+/-- **The profile of the output node is computed in polynomial time.** -/
+theorem pts_outProf (d : ℕ) : PTS M (outProf d) := by
+  have hi : PTS M fun C : Circuit => C.n + C.gates.length - 1 :=
+    (Circuit.n'.add (PTS.length' Circuit.gates')).sub (PTS.const 1)
+  exact (PTS.getD' (pts_profsAt d) hi (Prof.dflt, false)).of_eq fun C => outProf_eq d C
+
+end GateTime
+
 end Param
 
 end HasseTreedepth
