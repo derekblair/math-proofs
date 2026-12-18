@@ -318,4 +318,214 @@ theorem lagAcc_le_two_pow (t : ℕ → ℕ) (a : ℕ → ℤ) {c : ℤ} {k A G �
       _ ≤ 2 ^ (lagBits k g β) := Nat.pow_le_pow_right (by decide) e4
   exact ⟨le_trans h1.1 (Nat.cast_le.mpr h3), le_trans h1.2 (Nat.cast_le.mpr h4)⟩
 
+
+/-! ### The stacks and the flows -/
+
+section Flows
+
+variable {K : Type} [DecidableEq K]
+
+local notation:max s "[" k " ↦ " v "]" => Function.update s k v
+
+/-- The record table of the pairs: record `i` holds the point `t i` and the numerator
+`a i`, the point on top when the record is read. -/
+def lagRecords (Wp : ℕ) (t : ℕ → ℕ) (a : ℕ → ℤ) (k : ℕ) : List (List Bool) :=
+  (List.range k).map fun i => enc Wp ((t i : ℤ)) ++ enc Wp (a i)
+
+theorem lagRecords_length (Wp : ℕ) (t : ℕ → ℕ) (a : ℕ → ℤ) (k i : ℕ) (hi : i < k) :
+    (lagRecords Wp t a k)[i] = enc Wp ((t i : ℤ)) ++ enc Wp (a i) := by
+  simp [lagRecords, hi]
+
+theorem lagRecords_width (Wp : ℕ) (t : ℕ → ℕ) (a : ℕ → ℤ) (k : ℕ) :
+    ∀ r ∈ lagRecords Wp t a k, r.length = 2 * Wp := by
+  intro r hr
+  obtain ⟨i, _, rfl⟩ := List.mem_map.mp hr
+  rw [List.length_append, enc_length, enc_length]
+
+theorem lagRecords_flat (Wp : ℕ) (t : ℕ → ℕ) (a : ℕ → ℤ) (k : ℕ) :
+    ((lagRecords Wp t a k).map (fun r => r.length)).sum = 2 * Wp * k := by
+  classical
+  rw [lagRecords, List.map_map]
+  refine (List.sum_eq_card_nsmul _).trans ?_
+  · simp
+  · intro r hr
+    obtain ⟨i, _, rfl⟩ := List.mem_map.mp hr
+    rw [List.length_append, enc_length, enc_length]
+
+/-- The stacks of the Lagrange stage. The unit, the record table of the pairs, the
+number of retained points with its two loop registers, the common denominator, the
+width of the pairs with its predecessor, the two indices of the loops, the point read
+in the outer pass and the point and numerator read in the inner pass, a copy of the
+outer point, the outer numerator and a copy of the denominator, the weight pair, the
+output pair of the inner product, the term pair, the accumulator pair, the saved word
+of a pair addition, the three stacks of the comparison, the quotient before the
+narrowing with its loop register, and the two scratch stacks of the moves. -/
+structure Lag (K : Type) where
+  u : Arith.Wiring K
+  tb : Arith.Table K
+  cnt : K
+  c2 : K
+  kc : K
+  k2 : K
+  den : K
+  pw : K
+  qw : K
+  ix : K
+  jx : K
+  pt : K
+  pj : K
+  pc : K
+  jk : K
+  bn : K
+  cd : K
+  wn : K
+  wd : K
+  on : K
+  od : K
+  tn : K
+  td : K
+  an : K
+  ad : K
+  xx : K
+  cx : K
+  cxd : K
+  ne : K
+  q : K
+  w2 : K
+  t1 : K
+  t2 : K
+
+/-- Every stack of the stage. -/
+def Lag.stacks (l : Lag K) : List K :=
+  [l.u.lhs, l.u.rhs, l.u.out, l.u.factor, l.u.saved, l.u.result, l.u.quo,
+    l.tb.tab, l.tb.idx, l.tb.wid, l.tb.cnt, l.tb.buf, l.tb.tmp, l.tb.io,
+    l.cnt, l.c2, l.kc, l.k2, l.den, l.pw, l.qw, l.ix, l.jx, l.pt, l.pj, l.pc, l.jk, l.bn,
+    l.cd, l.wn, l.wd, l.on, l.od, l.tn, l.td, l.an, l.ad, l.xx, l.cx, l.cxd, l.ne, l.q,
+    l.w2, l.t1, l.t2]
+
+theorem Lag.stacks_nodup {l : Lag K} (h : l.stacks.Nodup) : l.u.list.Nodup ∧ l.tb.list.Nodup ∧
+    ∀ A ∈ l.stacks, A ∉ l.u.list ++ l.tb.list → True := by
+  refine ⟨?_, ?_, fun A _ _ => trivial⟩
+  · have h' := h
+    simp only [Lag.stacks] at h'
+    nodup_ne h'
+    nodup_intro
+  · have h' := h
+    simp only [Lag.stacks] at h'
+    nodup_ne h'
+    nodup_intro
+
+/-- The accumulator pair. -/
+def Lag.acc (l : Lag K) : Arith.Pair K := ⟨l.an, l.ad⟩
+/-- The weight pair. -/
+def Lag.wt (l : Lag K) : Arith.Pair K := ⟨l.wn, l.wd⟩
+/-- The output pair of the inner product. -/
+def Lag.out (l : Lag K) : Arith.Pair K := ⟨l.on, l.od⟩
+/-- The term pair. -/
+def Lag.term (l : Lag K) : Arith.Pair K := ⟨l.tn, l.td⟩
+/-- The pair of the outer numerator and the common denominator. -/
+def Lag.left (l : Lag K) : Arith.Pair K := ⟨l.bn, l.cd⟩
+/-- The pair of the inner point and the difference. -/
+def Lag.factor (l : Lag K) : Arith.Pair K := ⟨l.tn, l.td⟩
+
+/-- Read the record on top of the table's input-output stack: its point onto `P` and its
+numerator onto `N`, through the empty `t1`, counting the bits on `t2`. -/
+def Lag.readInto (l : Lag K) (P N : K) : Flow K :=
+  .seq (Grid.popWord l.pw l.t2 l.tb.io P l.t1) (Grid.popWord l.pw l.t2 l.tb.io N l.t1)
+
+/-- One pass of the inner loop: read the record of the pass, and unless it is the record
+of the outer pass, multiply the weight pair by the point and its difference to the outer
+point. The index is increased either way. -/
+def Lag.innerStep (l : Lag K) : Flow K :=
+  .seq (copyAll l.jx l.tb.idx l.t1) (.seq (Arith.readFlow l.tb)
+    (.seq (l.readInto l.pj l.jk) (dropAll l.jk)))
+    (.seq (cmpFlow l.ix l.jx l.cx l.cxd l.ne (fun o => o != .eq))
+    (.seq (Odometer.guard l.ne
+      (.seq (copyWord l.pj l.tn l.t1 l.t2) (.seq (copyWord l.pt l.pc l.t1 l.t2)
+      (.seq (Arith.subInto l.u l.pj l.pc l.td l.t1)
+      (.seq (Arith.pairMul l.u l.wt l.factor l.out l.t1)
+      (.seq (Arith.pairMove l.out l.wt l.t1) (dropAll l.pc)))))))
+      (put l.jx true)))
+
+/-- The inner loop: one pass per retained point, over a copy of their number. -/
+def Lag.inner (l : Lag K) : Flow K :=
+  .seq (copyAll l.cnt l.kc l.t1) (.seq (times l.kc l.k2 (l.innerStep))
+    (.seq (dropAll l.kc) (dropAll l.jx)))
+
+/-- One pass of the outer loop: read the record of the pass, start the weight pair at
+one, run the inner loop, multiply the value by the weight and add the term to the
+accumulator. The index is increased. -/
+def Lag.outerStep (l : Lag K) : Flow K :=
+  .seq (copyAll l.ix l.tb.idx l.t1) (.seq (Arith.readFlow l.tb)
+    (.seq (l.readInto l.pt l.bn)
+    (.seq (zeroWord l.qw l.t2 l.wn) (.seq (put l.wn true)
+    (.seq (zeroWord l.qw l.t2 l.wd) (.seq (put l.wd true)
+    (.seq (l.inner)
+    (.seq (copyWord l.den l.cd l.t1 l.t2)
+    (.seq (Arith.pairMul l.u l.left l.wt l.term l.t1)
+    (.seq (Arith.pairAdd l.u l.acc l.term l.out l.xx l.t1 l.t2)
+    (.seq (Arith.pairMove l.out l.acc l.t1)
+    (.seq (dropAll l.pt) (put l.ix true))))))))))))))
+
+/-- The outer loop: one pass per retained point. -/
+def Lag.outer (l : Lag K) : Flow K := times l.cnt l.c2 (l.outerStep l)
+
+/-- The preparation: the width less one on `qw`, the accumulator at zero over one, and
+the record width on the table's width stack. -/
+def Lag.setup (l : Lag K) : Flow K :=
+  .seq (copyAll l.pw l.qw l.t1) (.seq (drop l.qw)
+    (.seq (zeroWord l.pw l.t2 l.an) (.seq (zeroWord l.qw l.t2 l.ad) (.seq (put l.ad true)
+    (.seq (copyAll l.pw l.tb.wid l.t1) (Layout.dbl l.tb.wid l.kc l.t1))))))
+
+/-- Drop the inputs of the stage and what it derived from them. -/
+def Lag.cleanup (l : Lag K) : Flow K :=
+  .seq (dropAll l.cnt) (.seq (dropAll l.tb.tab) (.seq (dropAll l.den) (.seq (dropAll l.pw)
+    (.seq (dropAll l.qw) (.seq (dropAll l.tb.wid) (dropAll l.ix))))))
+
+/-- Divide the accumulated pair exactly on the unit, keep the low `w` bits of the
+quotient, the bit length `w` lying on `wd`, and drop the inputs. -/
+def Lag.finish (l : Lag K) (wd out : K) : Flow K :=
+  .seq (Arith.binInto l.u l.an l.ad l.q l.t1 (Arith.divFlow l.u))
+    (.seq (Grid.popWord wd l.w2 l.q out l.t2) (.seq (dropAll l.q) (l.cleanup)))
+
+/-- The Lagrange stage. -/
+def lagrangeFlow (l : Lag K) (wd out : K) : Flow K :=
+  .seq (l.setup) (.seq (l.outer) (l.finish l wd out))
+
+/-! ### The costs -/
+
+open Arith Routines Records Grid Layout
+
+/-- The transitions of a pass of the inner loop at the pair width `Wp`, with at most `k`
+records. -/
+def lagInnerCost (k Wp : ℕ) : ℕ :=
+  (2*k+2) + Records.readCost k (2*Wp) + (4*Wp+3) + (4*Wp+3) + (Wp+1) + (3*k+3) + 1 +
+    (3*Wp+3) + (3*Wp+3) + (8*Wp+8) + pairMulCost Wp + (4*Wp+4) + (Wp+1) + 1
+
+/-- The transitions of the inner loop. -/
+def lagInnerLoopCost (k Wp : ℕ) : ℕ :=
+  (2*k+2) + (k*(lagInnerCost k Wp+1)+k+2) + (k+1) + (k+1)
+
+/-- The transitions of a pass of the outer loop. -/
+def lagOuterCost (k Wp : ℕ) : ℕ :=
+  (2*k+2) + Records.readCost k (2*Wp) + (4*Wp+3) + (4*Wp+3) + (3*Wp+3) + (3*Wp+3) +
+    lagInnerLoopCost k Wp + (3*Wp+3) + pairMulCost Wp + pairAddCost Wp + (4*Wp+4) + (Wp+1) + 1
+
+/-- A bound on the exact division of the accumulated pair. -/
+def lagDivCost (Wp : ℕ) : ℕ := 15*(Wp+1) + Div.ticks Wp Wp
+
+/-- The transitions of the preparation. -/
+def lagSetupCost (Wp : ℕ) : ℕ := 15*Wp+12
+
+/-- The transitions of the division, the narrowing and the cleanup. -/
+def lagFinishCost (k Wp w : ℕ) : ℕ :=
+  (8*Wp+8+lagDivCost Wp) + (4*w+3) + (Wp+1) + (k+1) + (2*Wp*k+1) + (Wp+1) + (Wp+1) +
+    (2*Wp+1) + (k+1)
+
+/-- A bound on the transitions of the Lagrange stage. -/
+def lagrangeCost (k Wp w : ℕ) : ℕ :=
+  lagSetupCost Wp + (k*(lagOuterCost k Wp+1)+k+2) + lagFinishCost k Wp w
+
+end Flows
+
 end HasseCounting.Stack.Lagrange
