@@ -1,0 +1,55 @@
+{"index": 7, "miss": 7344118, "mode0": 3305598, "mode1": 1726908, "pass": 5032506, "target": 12376624}
+{"index": 10, "miss": 7983832, "mode0": 2636521, "mode1": 1255620, "pass": 3892141, "target": 11875973}
+{"index": 13, "miss": 3744048, "mode0": 2284310, "mode1": 1216710, "pass": 3501020, "target": 7245068}
+{"index": 18, "miss": 4560222, "pass": 0, "target": 4560222}
+{"index": 21, "miss": 1726908, "mode0": 953380, "pass": 953380, "target": 2680288}
+{"index": 25, "miss": 1726908, "mode0": 953380, "pass": 953380, "target": 2680288}
+{"index": 26, "miss": 1726908, "mode0": 953380, "pass": 953380, "target": 2680288}
+{"index": 27, "miss": 2680288, "pass": 0, "target": 2680288}
+{"index": 30, "miss": 1083769, "mode0": 906814, "mode1": 460536, "pass": 1367350, "target": 2451119}
+{"index": 32, "miss": 1216710, "mode0": 957570, "pass": 957570, "target": 2174280}
+{"index": 36, "miss": 1216710, "mode0": 957570, "pass": 957570, "target": 2174280}
+{"index": 37, "miss": 1216710, "mode0": 957570, "pass": 957570, "target": 2174280}
+{"index": 38, "miss": 2174280, "pass": 0, "target": 2174280}
+{"index": 40, "miss": 1255620, "mode0": 460701, "pass": 460701, "target": 1716321}
+{"index": 42, "miss": 0, "mode0": 1213192, "mode1": 281504, "pass": 1494696, "target": 1494696}
+{"index": 44, "miss": 1255620, "pass": 0, "target": 1255620}
+{"index": 48, "miss": 1255620, "pass": 0, "target": 1255620}
+{"index": 49, "miss": 1255620, "pass": 0, "target": 1255620}
+{"index": 51, "miss": 854016, "mode0": 391984, "pass": 391984, "target": 1246000}
+{"index": 53, "miss": 460536, "mode0": 503675, "pass": 503675, "target": 964211}
+{"index": 57, "miss": 460536, "mode0": 503675, "pass": 503675, "target": 964211}
+{"index": 58, "miss": 460536, "mode0": 503675, "pass": 503675, "target": 964211}
+{"index": 59, "miss": 964211, "pass": 0, "target": 964211}
+{"index": 63, "miss": 281504, "mode0": 238808, "pass": 238808, "target": 520312}
+{"index": 66, "miss": 177420, "mode0": 209019, "mode1": 94770, "pass": 303789, "target": 481209}
+{"index": 67, "miss": 0, "mode0": 460701, "pass": 460701, "target": 460701}
+{"index": 71, "miss": 0, "mode0": 460701, "pass": 460701, "target": 460701}
+{"index": 72, "miss": 460701, "pass": 0, "target": 460701}
+{"index": 74, "miss": 281504, "mode0": 145504, "pass": 145504, "target": 427008}
+{"index": 78, "miss": 281504, "mode0": 145504, "pass": 145504, "target": 427008}
+{"index": 79, "miss": 427008, "pass": 0, "target": 427008}
+{"index": 82, "miss": 94770, "mode0": 143633, "pass": 143633, "target": 238403}
+{"index": 86, "miss": 94770, "mode0": 143633, "pass": 143633, "target": 238403}
+{"index": 87, "miss": 94770, "mode0": 143633, "pass": 143633, "target": 238403}
+{"index": 88, "miss": 238403, "pass": 0, "target": 238403}
+{"index": 94, "miss": 15832, "mode0": 27417, "mode1": 10332, "pass": 37749, "target": 53581}
+{"index": 96, "miss": 10332, "mode0": 22133, "pass": 22133, "target": 32465}
+{"index": 100, "miss": 10332, "mode0": 22133, "pass": 22133, "target": 32465}
+{"index": 101, "miss": 10332, "mode0": 22133, "pass": 22133, "target": 32465}
+{"index": 102, "miss": 32465, "pass": 0, "target": 32465}
+{"index": 110, "miss": 5306, "pass": 0, "target": 5306}
+{"index": 114, "miss": 3584, "pass": 0, "target": 3584}
+{"index": 117, "miss": 704, "mode0": 1935, "mode1": 550, "pass": 2485, "target": 3189}
+{"index": 118, "miss": 2334, "pass": 0, "target": 2334}
+{"index": 120, "miss": 550, "mode0": 1765, "pass": 1765, "target": 2315}
+{"index": 124, "miss": 550, "mode0": 1765, "pass": 1765, "target": 2315}
+{"index": 125, "miss": 550, "mode0": 1765, "pass": 1765, "target": 2315}
+{"index": 126, "miss": 2315, "pass": 0, "target": 2315}
+{"index": 130, "miss": 446, "pass": 0, "target": 446}
+{"index": 134, "miss": 13, "mode0": 65, "mode1": 12, "pass": 77, "target": 90}
+{"index": 136, "miss": 12, "mode0": 65, "pass": 65, "target": 77}
+{"index": 140, "miss": 12, "mode0": 65, "pass": 65, "target": 77}
+{"index": 141, "miss": 12, "mode0": 65, "pass": 65, "target": 77}
+{"index": 142, "miss": 77, "pass": 0, "target": 77}
+{"index": 146, "miss": 35, "pass": 0, "target": 35}
