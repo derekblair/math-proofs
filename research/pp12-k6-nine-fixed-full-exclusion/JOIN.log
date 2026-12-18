@@ -1,0 +1,15 @@
+f9-loop6-root 7 264
+f9-42-same 2 296
+f9-42-split 7 792
+f9-42-c6-opp 11 1580
+f9-42-c6-adj 8 1756
+f9-42-c6-dist2 10 3600
+f9-222-c6-333 23 2517
+f9-222-c33-cross3 28 2555
+f9-222-c33-cross1 14 2940
+f9-222-c6-122 41 13600
+LAST 83 17426
+final-profile 111 18 3600
+final-profile 113 35 6002
+final-profile 223 30 7824
+disjoint full f9 roster 234 47326

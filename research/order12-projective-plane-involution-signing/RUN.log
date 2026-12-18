@@ -1,0 +1,6 @@
+PG2(4) literal rank 17 literal bad circuit size 0 rooted outputs [(4, 1, 0, ('good', 0))]
+PG2(8) literal rank 193 literal bad circuit size 0 rooted outputs [(24, 3, 0, ('good', 0))]
+PG2(16) literal rank 1793 literal bad circuit size 0 rooted outputs [(240, 30, 0, ('good', 0))]
+Local odd dependency at root 0: [((1, 4, (1, 4)), [0, 2], 0), ((1, 7, (1, 7)), [0, 4], 1), ((4, 7, (1, 14)), [2, 4], 0)]
+Tao-order6 literal rank 71 literal bad circuit size 27 rooted outputs [(12, 2, None, ('local', 3))]
+Exceptional 8/9-component size patterns [(4, 4, 4, 4, 4, 4, 5, 7), (4, 4, 4, 4, 4, 4, 6, 6)]

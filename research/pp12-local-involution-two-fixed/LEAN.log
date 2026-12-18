@@ -1,0 +1,6 @@
+'PP12InvolutionFive.blockPermutationCount' does not depend on any axioms
+'PP12InvolutionFive.firstFlipRepCount' depends on axioms: [propext]
+'PP12InvolutionFive.parityRepCount' depends on axioms: [propext]
+'PP12InvolutionFive.twoQuotientTransversals' depends on axioms: [propext]
+'PP12InvolutionFive.commuteLocalFlip' depends on axioms: [propext]
+'PP12InvolutionFive.orbitCounts' does not depend on any axioms

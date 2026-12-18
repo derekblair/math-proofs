@@ -1,0 +1,4 @@
+'PP12TypeZero.normalizedMapCount' does not depend on any axioms
+'PP12TypeZero.recoveredParameters' depends on axioms: [propext]
+'PP12TypeZero.translationIntertwining' depends on axioms: [propext]
+'PP12TypeZero.censusArithmetic' does not depend on any axioms
