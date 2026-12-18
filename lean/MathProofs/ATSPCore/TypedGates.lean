@@ -67,7 +67,36 @@ def WordBits.equal (w : ℕ) {A B : X → ℤ} (hA : WordBits G k (w+1) A) (hB :
 def pairEqCost (b : ℕ) := wordEqCost (b+2) (sum2 (b+3)) (sum2 (b+3))
 def tripleEqCost (b : ℕ) := wordEqCost (b+3) (sum3 (b+4)) (sum3 (b+4))
 
-variable {V T : Type}
+variable {V : Type}
+
+/-- The rectangle identity on the price digits: the two crossed sums of four
+prices agree, each read as a word of `b+3` bits. -/
+def rectEq (w : X → V → V → ℤ) (j : ∀ u v, TableBits G b (fun x => w x u v))
+    (q : V × V × V × V) :
+    Has G (pairEqCost b) (fun x => w x q.1 q.2.2.1 + w x q.2.1 q.2.2.2 =
+      w x q.1 q.2.2.2 + w x q.2.1 q.2.2.1) :=
+  let f (m : ℕ) (a : V × V) : WordBits G 0 m (fun x => w x a.1 a.2) :=
+    read_signed (n := m) (j a.1 a.2).bound (j a.1 a.2).read
+  (f (b+3) (q.1,q.2.2.1)).add (f (b+3) (q.2.1,q.2.2.2)) |>.equal (b+2)
+    ((f (b+3) (q.1,q.2.2.2)).add (f (b+3) (q.2.1,q.2.2.1))) (fun x =>
+    fits_sub_pairs ((j q.1 q.2.2.1).bound x) ((j q.2.1 q.2.2.2).bound x)
+      ((j q.1 q.2.2.2).bound x) ((j q.2.1 q.2.2.1).bound x))
+
+/-- The triangle identity on the price digits: the two directed sums of three
+prices agree, each read as a word of `b+4` bits. -/
+def triEq (w : X → V → V → ℤ) (j : ∀ u v, TableBits G b (fun x => w x u v))
+    (q : V × V × V) :
+    Has G (tripleEqCost b) (fun x => w x q.1 q.2.1 + w x q.2.1 q.2.2 + w x q.2.2 q.1 =
+      w x q.1 q.2.2 + w x q.2.2 q.2.1 + w x q.2.1 q.1) :=
+  let f (m : ℕ) (a : V × V) : WordBits G 0 m (fun x => w x a.1 a.2) :=
+    read_signed (n := m) (j a.1 a.2).bound (j a.1 a.2).read
+  ((f (b+4) (q.1,q.2.1)).add (f (b+4) (q.2.1,q.2.2))).add (f (b+4) (q.2.2,q.1)) |>.equal (b+3)
+    (((f (b+4) (q.1,q.2.2)).add (f (b+4) (q.2.2,q.2.1))).add (f (b+4) (q.2.1,q.1)))
+    (fun x => fits_sub_triples ((j q.1 q.2.1).bound x) ((j q.2.1 q.2.2).bound x)
+      ((j q.2.2 q.1).bound x) ((j q.1 q.2.2).bound x) ((j q.2.2 q.2.1).bound x)
+      ((j q.2.1 q.1).bound x))
+
+variable {T : Type}
 
 /-- No violated rectangle on four labels: a label condition fails, or the two
 crossed sums of prices agree. -/
@@ -113,36 +142,21 @@ def typedClean [Fintype V] [Enum V] [DecidableEq V] [DecidableEq T] (r : V → T
     (w : X → V → V → ℤ) (j : ∀ u v, TableBits G b (fun x => w x u v))
     {M : V → Wire X} (h : Into (Bank.of M) G) :
     Has G (typedCost (Fintype.card V) b) (fun x => Typed.Clear r (w x) (members M x)) := by
-  let f (m : ℕ) (a : V × V) : WordBits G 0 m (fun x => w x a.1 a.2) :=
-    read_signed (n := m) (j a.1 a.2).bound (j a.1 a.2).read
   let rectangle (q : V × V × V × V) :
       Has G (pairEqCost b + 2) (fun x => noRect r w q.1 q.2.1 q.2.2.1 q.2.2.2 x) := by
-    have eq : Has G (pairEqCost b) (fun x => w x q.1 q.2.2.1 + w x q.2.1 q.2.2.2 =
-        w x q.1 q.2.2.2 + w x q.2.1 q.2.2.1) :=
-      (f (b+3) (q.1,q.2.2.1)).add (f (b+3) (q.2.1,q.2.2.2)) |>.equal (b+2)
-        ((f (b+3) (q.1,q.2.2.2)).add (f (b+3) (q.2.1,q.2.2.1))) (fun x =>
-        fits_sub_pairs ((j q.1 q.2.2.1).bound x) ((j q.2.1 q.2.2.2).bound x)
-          ((j q.1 q.2.2.2).bound x) ((j q.2.1 q.2.2.1).bound x))
     have cost : 1 + pairEqCost b + 1 ≤ pairEqCost b + 2 := by omega
     have pair : Has G (1 + pairEqCost b + 1)
         (fun x => noRect r w q.1 q.2.1 q.2.2.1 q.2.2.2 x) :=
       ((Has.lit G (r q.1 ≠ r q.2.1 ∨ q.1 = q.2.1 ∨ q.1 = q.2.2.1 ∨ q.1 = q.2.2.2 ∨
-        q.2.1 = q.2.2.1 ∨ q.2.1 = q.2.2.2 ∨ q.2.2.1 = q.2.2.2)).bin eq Or).convert
+        q.2.1 = q.2.2.1 ∨ q.2.1 = q.2.2.2 ∨ q.2.2.1 = q.2.2.2)).bin (rectEq w j q) Or).convert
         (fun x => by simp only [noRect,or_assoc])
     exact pair.mono cost
   let triangle (q : V × V × V) :
       Has G (tripleEqCost b + 2) (fun x => noTri r w q.1 q.2.1 q.2.2 x) := by
-    have eq : Has G (tripleEqCost b) (fun x => w x q.1 q.2.1 + w x q.2.1 q.2.2 + w x q.2.2 q.1 =
-        w x q.1 q.2.2 + w x q.2.2 q.2.1 + w x q.2.1 q.1) :=
-      ((f (b+4) (q.1,q.2.1)).add (f (b+4) (q.2.1,q.2.2))).add (f (b+4) (q.2.2,q.1)) |>.equal (b+3)
-        (((f (b+4) (q.1,q.2.2)).add (f (b+4) (q.2.2,q.2.1))).add (f (b+4) (q.2.1,q.1)))
-        (fun x => fits_sub_triples ((j q.1 q.2.1).bound x) ((j q.2.1 q.2.2).bound x)
-          ((j q.2.2 q.1).bound x) ((j q.1 q.2.2).bound x) ((j q.2.2 q.2.1).bound x)
-          ((j q.2.1 q.1).bound x))
     have cost : 1 + tripleEqCost b + 1 ≤ tripleEqCost b + 2 := by omega
     have triple : Has G (1 + tripleEqCost b + 1) (fun x => noTri r w q.1 q.2.1 q.2.2 x) :=
       ((Has.lit G (r q.1 ≠ r q.2.1 ∨ r q.1 ≠ r q.2.2 ∨ q.1 = q.2.1 ∨ q.1 = q.2.2 ∨
-        q.2.1 = q.2.2)).bin eq Or).convert (fun x => by simp only [noTri,or_assoc])
+        q.2.1 = q.2.2)).bin (triEq w j q) Or).convert (fun x => by simp only [noTri,or_assoc])
     exact triple.mono cost
   have first : Has G (allCost (Fintype.card V) (allCost (Fintype.card V) (allCost (Fintype.card V)
         (allCost (Fintype.card V) (pairEqCost b + 2)))))

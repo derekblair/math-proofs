@@ -1,5 +1,6 @@
 import MathProofs.ATSPCore.CellMachine
 import MathProofs.ATSPCore.CellRename
+import Mathlib.Tactic.Ring
 
 /-! One enumeration level on cells. The body runs once for each element of a
 list, in the order of the list, while nothing has been found. A forward pass
@@ -629,5 +630,90 @@ lemma Level.run_uses (L : Level A α) (k : ℕ) (l : List α) (hit : A) (body : 
   exact ⟨fun y hy => Level.put_uses true _ (hw y hy), Level.put_uses false _ hs, again, scan⟩
 
 end Uses
+
+section Cells
+
+/-- The cells none of which is a cell of a level are not cells of the level. -/
+lemma Level.not_cells_of {L : Level A α} {l : List α} {P : A → Prop} {z : A}
+    (hc : ∀ z ∈ L.cells l, ¬ P z) (hz : P z) : z ∉ L.cells l := fun h => hc z h hz
+
+/-- The rest cells of a level are a subset of its cells. -/
+lemma Level.not_rest_of {L : Level A α} {l : List α} {z : A} (h : z ∉ L.cells l) : z ∉ L.rest l :=
+  fun hr => h (Level.rest_subset L l hr)
+
+end Cells
+
+section Time
+
+/-- The steps of one level over `r` elements around a body of at most `t` steps. -/
+def levelTime (r t : ℕ) : ℕ := (r+1) * (t + 5*r + 5) + 2*r + 3
+
+/-- Nesting `k` levels of factor `r+1`, each adding `c` to the body's cost before
+multiplying, around `t`. -/
+def nest (r c : ℕ) : ℕ → ℕ → ℕ
+  | 0, t => t
+  | k+1, t => (r+1) * (nest r c k t + c)
+
+/-- Nesting is monotone in the body's cost. -/
+lemma nest_mono (r c : ℕ) : ∀ {k t t' : ℕ}, t ≤ t' → nest r c k t ≤ nest r c k t'
+  | 0, _, _, h => h
+  | k+1, t, t', h => by
+      simp only [nest]
+      exact Nat.mul_le_mul_left _ (Nat.add_le_add_right (nest_mono r c h) _)
+
+/-- Nesting `k` levels costs the `k`-th power of the factor on the body and `k`
+overheads. -/
+lemma nest_le (r c : ℕ) : ∀ k t, nest r c k t ≤ (r+1)^k * (t + k*c)
+  | 0, t => by simp [nest]
+  | k+1, t =>
+      calc nest r c (k+1) t = (r+1) * (nest r c k t + c) := rfl
+        _ ≤ (r+1) * ((r+1)^k * (t + k*c) + c) :=
+          Nat.mul_le_mul_left _ (Nat.add_le_add_right (nest_le r c k t) _)
+        _ ≤ (r+1) * ((r+1)^k * (t + k*c) + (r+1)^k * c) :=
+          Nat.mul_le_mul_left _ (Nat.add_le_add_left
+            (Nat.le_mul_of_pos_left _ (Nat.one_le_pow _ _ (by omega))) _)
+        _ = (r+1)^(k+1) * (t + (k+1)*c) := by rw [Nat.pow_succ']; ring
+
+/-- A level costs its factor on the body and one overhead of `7r+8` inside the factor. -/
+lemma levelTime_nest (r t : ℕ) : levelTime r t ≤ nest r (7*r+8) 1 t := by
+  have e : (r+1) * (t + (7*r+8)) = (r+1) * (t + 5*r + 5) + (r+1) * (2*r+3) := by ring
+  have h : 2*r + 3 ≤ (r+1) * (2*r+3) := Nat.le_mul_of_pos_left _ (by omega)
+  simp only [nest]
+  unfold levelTime
+  omega
+
+/-- A level costs its factor on the body and one overhead of `7r+8`. -/
+lemma levelTime_le (r t : ℕ) : levelTime r t ≤ (r+1) * (t + (7*r+8)) := by
+  have h := levelTime_nest r t
+  simp only [nest] at h
+  exact h
+
+end Time
+
+section Decide
+
+/-- A proposition decided by any instance is decided to true. The instance is an
+ordinary argument, so it is read from the bits compared, never synthesized. -/
+lemma bits_true {p : Prop} {inst : Decidable p} (h : p) : @decide p inst = true := by
+  cases inst with
+  | isTrue _ => rfl
+  | isFalse hn => exact absurd h hn
+
+/-- A proposition decided to true by any instance holds. -/
+lemma bits_of_true {p : Prop} {inst : Decidable p} (h : @decide p inst = true) : p := by
+  cases inst with
+  | isTrue hp => exact hp
+  | isFalse _ => exact Bool.noConfusion h
+
+/-- Two equivalent propositions decide to the same bit, whichever instances decide them. -/
+lemma decide_iff {p q : Prop} {ip : Decidable p} {iq : Decidable q} (h : p ↔ q) :
+    (@decide p ip : Bool) = @decide q iq :=
+  Bool.eq_iff_iff.mpr (by rw [decide_eq_true_iff, decide_eq_true_iff]; exact h)
+
+/-- A decided proposition follows from a decided equality of bits. -/
+lemma decide_of_eq {p q : Prop} {ip : Decidable p} {iq : Decidable q} (h : @decide p ip = @decide q iq)
+    (hp : p) : q := bits_of_true (h ▸ bits_true hp)
+
+end Decide
 
 end ATSPCore.Cells

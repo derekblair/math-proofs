@@ -96,9 +96,6 @@ def guessSearchCmd (V I : Type) [Fintype V] [Fintype I] [Emit.Enum V] [Emit.Enum
   Level.run (anchorLevel V I b a) (Fintype.card V) (Enum.items V) (hitCell V I b a)
     (secondRun V I b a o m)
 
-/-- The steps of one level over `r` elements around a body of at most `t` steps. -/
-def levelTime (r t : ℕ) : ℕ := (r+1) * (t + 5*r + 5) + 2*r + 3
-
 /-- The steps of the search body: the search with its initialization, and the hit gate. -/
 def searchTime (n a b m : ℕ) : ℕ :=
   (7*n+7) * time n (gOracleCost n (guessCost n a b)) (a-1) (min m n) + n + 3
@@ -577,26 +574,8 @@ def withRep (g : Typed.Guess V a) (k : Fin a) (x : Option (V × V)) : Typed.Gues
 def withSecond (g : Typed.Guess V a) (x : V) : Typed.Guess V a := (g.1, x, g.2.2)
 
 omit [Fintype V] [Fintype I] [Enum V] [Enum I] [DecidableEq V] [DecidableEq I] in
-/-- A proposition decided by any instance is decided to true. The instance is an
-ordinary argument, so it is read from the bits compared, never synthesized: the
-bits of a guess decide with the classical instances of their module. -/
-lemma bits_true {p : Prop} {inst : Decidable p} (h : p) : @decide p inst = true := by
-  cases inst with
-  | isTrue _ => rfl
-  | isFalse hn => exact absurd h hn
-
 omit [Fintype V] [Fintype I] [Enum V] [Enum I] [DecidableEq V] [DecidableEq I] in
-/-- A proposition decided to true by any instance holds. -/
-lemma bits_of_true {p : Prop} {inst : Decidable p} (h : @decide p inst = true) : p := by
-  cases inst with
-  | isTrue hp => exact hp
-  | isFalse _ => exact Bool.noConfusion h
-
 omit [Fintype V] [Fintype I] [Enum V] [Enum I] [DecidableEq V] [DecidableEq I] in
-/-- A decided proposition follows from a decided equality of bits. -/
-lemma decide_of_eq {p q : Prop} {ip : Decidable p} {iq : Decidable q} (h : @decide p ip = @decide q iq)
-    (hp : p) : q := bits_of_true (h ▸ bits_true hp)
-
 omit [Fintype V] [Enum V] [DecidableEq V] in
 /-- Replacing the representatives of a type by their value keeps the guess. -/
 lemma withRep_self (g : Typed.Guess V a) (k : Fin a) : withRep g k (g.2.2 k) = g := by
@@ -1295,40 +1274,6 @@ end Size
 /-! ### The time in a closed form -/
 
 section Closed
-
-/-- Nesting `k` levels of factor `r+1`, each adding `c` to the body's cost before
-multiplying, around `t`. -/
-def nest (r c : ℕ) : ℕ → ℕ → ℕ
-  | 0, t => t
-  | k+1, t => (r+1) * (nest r c k t + c)
-
-/-- Nesting is monotone in the body's cost. -/
-lemma nest_mono (r c : ℕ) : ∀ {k t t' : ℕ}, t ≤ t' → nest r c k t ≤ nest r c k t'
-  | 0, _, _, h => h
-  | k+1, t, t', h => by
-      simp only [nest]
-      exact Nat.mul_le_mul_left _ (Nat.add_le_add_right (nest_mono r c h) _)
-
-/-- Nesting `k` levels costs the `k`-th power of the factor on the body and `k`
-overheads. -/
-lemma nest_le (r c : ℕ) : ∀ k t, nest r c k t ≤ (r+1)^k * (t + k*c)
-  | 0, t => by simp [nest]
-  | k+1, t =>
-      calc nest r c (k+1) t = (r+1) * (nest r c k t + c) := rfl
-        _ ≤ (r+1) * ((r+1)^k * (t + k*c) + c) :=
-          Nat.mul_le_mul_left _ (Nat.add_le_add_right (nest_le r c k t) _)
-        _ ≤ (r+1) * ((r+1)^k * (t + k*c) + (r+1)^k * c) :=
-          Nat.mul_le_mul_left _ (Nat.add_le_add_left
-            (Nat.le_mul_of_pos_left _ (Nat.one_le_pow _ _ (by omega))) _)
-        _ = (r+1)^(k+1) * (t + (k+1)*c) := by rw [pow_succ]; ring
-
-/-- A level costs its factor on the body and one overhead of `7r+8` inside the factor. -/
-lemma levelTime_nest (r t : ℕ) : levelTime r t ≤ nest r (7*r+8) 1 t := by
-  have e : (r+1) * (t + (7*r+8)) = (r+1) * (t + 5*r + 5) + (r+1) * (2*r+3) := by ring
-  have h : 2*r + 3 ≤ (r+1) * (2*r+3) := Nat.le_mul_of_pos_left _ (by omega)
-  simp only [nest]
-  unfold levelTime
-  omega
 
 /-- The levels of the types nest `k` levels of factor `n²+2` and overhead `7n²+15`
 around the search of one guess. -/
