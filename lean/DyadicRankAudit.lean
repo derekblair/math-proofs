@@ -1296,6 +1296,97 @@ example : DyadicRank.Bits.detCost 3 2 = 977 := by decide
 #print axioms DyadicRank.Bits.productCost_le_perCube
 #print axioms DyadicRank.Bits.detCost_le
 
+/- The inverse on words. On words of 3 bits a step at two rows takes 608
+columns, 192 for the scaled row and 416 for the cleared row, and at one row 96;
+the inverse cost at two rows is 1228 and at one row 99. Over `ZMod 5` the
+matrix [[1, 2], [3, 4]] has determinant 3 and inverse [[3, 1], [4, 2]]: the
+run on the rows [0, 1] returns the inverse in `3·2 + 608 + 3·1 + 608 = 1225`
+columns, the permutation matrix [[0, 1], [1, 0]] is its own inverse through a
+pivot in the second column, and the singular matrix of ones stops after one
+step with the words [1, 1 | 1, 0] and [0, 0 | 4, 1] in `3·2 + 608 + 3·1`
+columns. The inverse of [2] over `ZMod 5` is [3]. -/
+private def matA2 : Matrix (Fin 2) (Fin 2) (ZMod 5) :=
+  Matrix.of fun x y => if x = 0 then (if y = 0 then 1 else 2) else (if y = 0 then 3 else 4)
+
+private def matS2 : Matrix (Fin 2) (Fin 2) (ZMod 5) :=
+  Matrix.of fun _ _ => (1 : ZMod 5)
+
+private def matP2 : Matrix (Fin 2) (Fin 2) (ZMod 5) :=
+  Matrix.of fun x y => if x = y then (0 : ZMod 5) else 1
+
+private def matA2i : Matrix (Fin 2) (Fin 2) (ZMod 5) :=
+  Matrix.of fun x y => if x = 0 then (if y = 0 then 3 else 1) else (if y = 0 then 4 else 2)
+
+private def wordsS1 : Matrix (Fin 2) (Fin 2 ⊕ Fin 2) ℕ :=
+  Matrix.of fun x y =>
+    if x = 0 then
+      (match y with
+      | .inl 0 => 1 | .inl 1 => 1 | .inr 0 => 1 | .inr 1 => 0)
+    else
+      (match y with
+      | .inl 0 => 0 | .inl 1 => 0 | .inr 0 => 4 | .inr 1 => 1)
+
+example : DyadicRank.Bits.gjStepCost 3 2 = 192 + 416 := by decide
+example : DyadicRank.Bits.gjStepCost 3 1 = 96 := by decide
+example : DyadicRank.Bits.invertCost 3 2 = 12 + 2 * 608 := by decide
+example : DyadicRank.Bits.invertCost 3 1 = 3 + 96 := by decide
+example : matA2.det = (3 : ZMod 5) := by decide
+set_option maxRecDepth 40000 in
+example : (DyadicRank.Bits.gjW 3 5 [0, 1] [0, 1]
+    (DyadicRank.Bits.augWords (DyadicRank.Bits.words matA2)) id).2 =
+    3 * 2 + 608 + 3 * 1 + 608 := by decide +kernel
+set_option maxRecDepth 40000 in
+example : DyadicRank.Bits.gjOutW (DyadicRank.Bits.gjW 3 5 [0, 1] [0, 1]
+    (DyadicRank.Bits.augWords (DyadicRank.Bits.words matA2)) id).1 = DyadicRank.Bits.words matA2i := by
+  decide +kernel
+set_option maxRecDepth 40000 in
+example : DyadicRank.Bits.gjOutW (DyadicRank.Bits.gjW 3 5 [0, 1] [0, 1]
+    (DyadicRank.Bits.augWords (DyadicRank.Bits.words matP2)) id).1 = DyadicRank.Bits.words matP2 := by
+  decide +kernel
+set_option maxRecDepth 40000 in
+example : (DyadicRank.Bits.gjW 3 5 [0, 1] [0, 1]
+    (DyadicRank.Bits.augWords (DyadicRank.Bits.words matS2)) id).1 = ((wordsS1, id, [1])) := by
+  decide +kernel
+set_option maxRecDepth 40000 in
+example : (DyadicRank.Bits.gjW 3 5 [0, 1] [0, 1]
+    (DyadicRank.Bits.augWords (DyadicRank.Bits.words matS2)) id).2 = 3 * 2 + 608 + 3 * 1 := by
+  decide +kernel
+set_option maxRecDepth 40000 in
+example : (Matrix.of fun _ _ : Fin 1 => (2 : ZMod 5))⁻¹ = Matrix.of fun _ _ : Fin 1 => (3 : ZMod 5) := by
+  decide +kernel
+#check DyadicRank.Bits.gjStep_apply
+#check DyadicRank.Bits.gjStep_det
+#check DyadicRank.Bits.gjStep_prod
+#check DyadicRank.Bits.augment_inv
+#check DyadicRank.Bits.GJInv.pivot
+#check DyadicRank.Bits.GJInv.step
+#check DyadicRank.Bits.gj_inv
+#check DyadicRank.Bits.GJInv.out
+#check DyadicRank.Bits.gj_out
+#check DyadicRank.Bits.gjStepW_columns
+#check DyadicRank.Bits.gjStepW_spec
+#check DyadicRank.Bits.gjW_spec
+#check DyadicRank.Bits.gjW_cost
+#check DyadicRank.Bits.invertCost_le
+#check DyadicRank.Bits.invert_cost
+#check DyadicRank.Bits.invert_val
+#print axioms DyadicRank.Bits.gjStep_apply
+#print axioms DyadicRank.Bits.gjStep_det
+#print axioms DyadicRank.Bits.gjStep_prod
+#print axioms DyadicRank.Bits.augment_inv
+#print axioms DyadicRank.Bits.GJInv.pivot
+#print axioms DyadicRank.Bits.GJInv.step
+#print axioms DyadicRank.Bits.gj_inv
+#print axioms DyadicRank.Bits.GJInv.out
+#print axioms DyadicRank.Bits.gj_out
+#print axioms DyadicRank.Bits.gjStepW_columns
+#print axioms DyadicRank.Bits.gjStepW_spec
+#print axioms DyadicRank.Bits.gjW_spec
+#print axioms DyadicRank.Bits.gjW_cost
+#print axioms DyadicRank.Bits.invertCost_le
+#print axioms DyadicRank.Bits.invert_cost
+#print axioms DyadicRank.Bits.invert_val
+
 open Lean
 
 #eval show CoreM Unit from do
