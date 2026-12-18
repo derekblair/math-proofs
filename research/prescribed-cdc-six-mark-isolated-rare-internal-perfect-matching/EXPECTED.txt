@@ -1,0 +1,9 @@
+ordinary rank-good palette words 45036
+shape 0 label-orbits 3780 core cohorts 468 932 968 1888 968 1816 1896 3384
+final 0 total 30965760 exact fallback 0 fail 0
+shape 1 label-orbits 3792 core cohorts 512 1008 992 1968 1072 1936 2000 3688
+final 1 total 31064064 exact fallback 0 fail 0
+shape 2 label-orbits 1920 core cohorts 504 1000 1000 1976 1080 2040 2040 3896
+final 2 total 15728640 exact fallback 0 fail 0
+shape 3 label-orbits 962 core cohorts 528 992 1008 1952 1072 1728 2016 3216
+final 3 total 7880704 exact fallback 0 fail 0

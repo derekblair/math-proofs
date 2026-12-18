@@ -1,0 +1,2 @@
+'SixMarkTwoAnchor.noRemainder' depends on axioms: [propext, Quot.sound]
+'SixMarkTwoAnchor.totalShaftBound' depends on axioms: [propext, Quot.sound]

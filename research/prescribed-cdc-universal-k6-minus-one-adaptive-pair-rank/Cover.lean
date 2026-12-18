@@ -1,0 +1,56 @@
+import Std
+namespace Adaptive
+
+def Term (α : Type) := α → Prop
+def Sat {α : Type} (f : List (Term α)) (x : α) : Prop :=
+  ∃ a ∈ f, a x
+def conjoin {α : Type} (A B : List (Term α)) : List (Term α) :=
+  A.flatMap fun a => B.map fun b => fun x => a x ∧ b x
+
+theorem sat_conjoin {α : Type} (A B : List (Term α)) (x : α) :
+    Sat (conjoin A B) x ↔ Sat A x ∧ Sat B x := by
+  constructor
+  · rintro ⟨f,h,hx⟩
+    unfold conjoin at h
+    rw [List.mem_flatMap] at h
+    obtain ⟨a,ha,hm⟩ := h
+    rw [List.mem_map] at hm
+    obtain ⟨b,hb,rfl⟩ := hm
+    exact ⟨⟨a,ha,hx.1⟩,⟨b,hb,hx.2⟩⟩
+  · rintro ⟨⟨a,ha,hx⟩,⟨b,hb,hy⟩⟩
+    refine ⟨(fun z => a z ∧ b z),?_,hx,hy⟩
+    unfold conjoin
+    rw [List.mem_flatMap]
+    refine ⟨a,ha,?_⟩
+    rw [List.mem_map]
+    exact ⟨b,hb,rfl⟩
+
+def conjunction {α : Type} : List (List (Term α)) → List (Term α)
+  | [] => [fun _ => True]
+  | a::as => conjoin a (conjunction as)
+
+theorem sat_all {α : Type} (L : List (List (Term α))) (x : α) :
+    Sat (conjunction L) x ↔ ∀ A ∈ L, Sat A x := by
+  induction L with
+  | nil => simp [conjunction,Sat]
+  | cons a as ih =>
+    simp only [conjunction,sat_conjoin,ih,List.mem_cons]
+    constructor
+    · rintro ⟨h,hh⟩ X hX
+      cases hX with
+      | inl hx => exact hx ▸ h
+      | inr hx => exact hh X hx
+    · intro H
+      exact ⟨H a (Or.inl rfl), fun X hx => H X (Or.inr hx)⟩
+
+theorem enumerated_upper_strict : 2774016 < 3145728 := by decide
+theorem labelled_placements : 1001 * 3 * 9 = 27027 := by decide
+theorem three_hue_two_step :
+    ∀ a b : Fin 3, ∃ c : Fin 3, a ≠ c ∧ c ≠ b := by decide
+
+#print axioms sat_conjoin
+#print axioms sat_all
+#print axioms enumerated_upper_strict
+#print axioms labelled_placements
+#print axioms three_hue_two_step
+end Adaptive

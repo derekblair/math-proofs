@@ -1,0 +1,8 @@
+Fresh exact readback; Node v24.22.3; sequential main + independent checker exit 0.
+PROOF.md aca6d43d6a4ccfbbb0c609520f69298e0975bf61f02cf6edc45332e0aba2f717
+check.js 2476ce20bedc3742808ef4fd9a3fb502ffc313660896c0fd6d01d12ba13e03f5
+audit.js 970024d25bdeb96e08bbc7d78a938667faec5dbd54ed14b8382a874af25ba357
+{"states":42,"types":21,"end":4,"lists":1563,"rob":24065292,"total":24840832,"fail":0,"modelHashes":["3b31bdc031bf01890c38b154e7de42336099b7df6ba3a663387b1fbfc45b372a","6060894dd496534a71eacc63f0ac69192c88434caf2935c79cafc958585b5e98","bfdbfe84de760d25ed12350a5ca3fad6bf651bca44df6acd10e6d139ebfd2071"]}
+{"projectedRank":{"114":[12,78],"123":[0,360],"222":[0,90],"006":[3,0],"015":[36,0],"024":[12,78],"033":[0,60]},"total":729,"bad":63}
+970024d25bdeb96e08bbc7d78a938667faec5dbd54ed14b8382a874af25ba357  -
+{"modelHashes":["3b31bdc031bf01890c38b154e7de42336099b7df6ba3a663387b1fbfc45b372a","6060894dd496534a71eacc63f0ac69192c88434caf2935c79cafc958585b5e98","bfdbfe84de760d25ed12350a5ca3fad6bf651bca44df6acd10e6d139ebfd2071"],"profiles":42,"ends":4,"positive":21,"rankControls":510,"shapes":1563,"checks":24840832,"robust":24065292,"failures":0}

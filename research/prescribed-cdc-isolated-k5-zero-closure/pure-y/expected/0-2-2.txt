@@ -1,0 +1,3 @@
+shape 0 2 2 roles 2532 rare-flag contexts 233 rank-good words 1800
+total rare cohort words 48684 empty contexts 0
+checked 151028736 exact fallback X rank-absent 0 nonzero-hard 0

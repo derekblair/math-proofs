@@ -1,0 +1,1 @@
+'SixMarkWidth.finite_width_separator' depends on axioms: [propext, Quot.sound]

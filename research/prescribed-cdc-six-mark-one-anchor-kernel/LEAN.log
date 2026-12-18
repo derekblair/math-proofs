@@ -1,0 +1,3 @@
+'SixMarkAnchor.oddAnchorCount' depends on axioms: [propext, Quot.sound]
+'SixMarkAnchor.evenAnchorCount' depends on axioms: [propext, Quot.sound]
+'SixMarkAnchor.physicalKernelCount' does not depend on any axioms

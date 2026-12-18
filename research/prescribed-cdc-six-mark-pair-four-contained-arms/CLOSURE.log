@@ -1,0 +1,44 @@
+four labelled 37352
+layout 0123 actual period-free 4877 width 22..63
+live total seeds 4877 canonical seeds 582
+0 layer 582 cum 1435 next 853
+1 layer 853 cum 4511 next 3076
+2 layer 3076 cum 15145 next 10634
+3 layer 10634 cum 41243 next 26098
+4 layer 26098 cum 75647 next 34404
+5 layer 34404 cum 96471 next 20824
+6 layer 20824 cum 101974 next 5503
+7 layer 5503 cum 102723 next 749
+8 layer 749 cum 102803 next 80
+9 layer 80 cum 102809 next 6
+10 layer 6 cum 102809 next 0
+score 6 support 4 states 6
+score 7 support 4 states 63
+score 7 support 5 states 6
+score 8 support 4 states 274
+score 8 support 5 states 87
+score 8 support 6 states 6
+score 9 support 4 states 384
+score 9 support 5 states 669
+score 9 support 6 states 117
+score 10 support 4 states 195
+score 10 support 5 states 2876
+score 10 support 6 states 1382
+score 11 support 4 states 56
+score 11 support 5 states 7171
+score 11 support 6 states 10866
+score 12 support 4 states 12
+score 12 support 5 states 8852
+score 12 support 6 states 34801
+score 13 support 4 states 4
+score 13 support 5 states 4348
+score 13 support 6 states 21102
+score 14 support 5 states 1206
+score 14 support 6 states 6215
+score 15 support 5 states 255
+score 15 support 6 states 1440
+score 16 support 5 states 53
+score 16 support 6 states 299
+score 17 support 5 states 5
+score 17 support 6 states 54
+score 18 support 6 states 5
