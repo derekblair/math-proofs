@@ -1,0 +1,1 @@
+19873 exact binomial threshold instances; 8987 explicit feasible quantile couplings; 218 unequal arc-pair partitions; 540 exact heterogeneous one-reveal Fourier tables

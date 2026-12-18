@@ -1,0 +1,5 @@
+4016 exact tangent pairs; 420 overlapping-profile policies across 6387 literal atoms
+'TangentGrid.policy_regret' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TangentGrid.mean_dominates' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TangentGrid.low_endpoint' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TangentGrid.interior_ratio' depends on axioms: [propext, Classical.choice, Quot.sound]

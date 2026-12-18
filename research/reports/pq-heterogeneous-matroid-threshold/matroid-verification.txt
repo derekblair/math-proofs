@@ -1,0 +1,1 @@
+270 rank/box checks; 204 feasible cap points; 504 exact exchange-rounding moves; strict rational nonmatroid separator
