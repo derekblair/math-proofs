@@ -1,6 +1,6 @@
 # Independent finite checks
 
-Run the ten Python 3 checks with assertions enabled. The first five generate the objects they inspect. The next three read literal data from the mirrored Lean sources. The last two read integer witnesses and exact certificates from `label_classes.json` and `silent_classes.json`, and the edge floors from the Lean sources. None reads the research dossier. Lean checks its proofs independently.
+Run the ten Python 3 checks with assertions enabled. The two generators `gen_trees.py` and `double_graphs.py` write the Lean modules of the trees and of the 352 multigraphs, as described in the last two sections. The first five generate the objects they inspect. The next three read literal data from the mirrored Lean sources. The last two read integer witnesses and exact certificates from `label_classes.json` and `silent_classes.json`, and the edge floors from the Lean sources. None reads the research dossier. Lean checks its proofs independently.
 
 * `python3 -IB mixed_links.py`
 * `python3 -IB wagner.py`
@@ -131,4 +131,36 @@ Take a class of residual vertices with the same nonempty label. Either every mem
 * For (t,p,s) = (6,20,36) at 132 edges, Lean proves that the private groups have sizes 4, 4, 3, 3, 3 and 3. The eight remaining labels are doubles, and all six rows have length six. Their pairs form one of 352 multigraphs with degrees 2, 2, 3, 3, 3, 3 on the marks, or 21 up to renaming within the groups of equal size. For each of the 21 the file gives a tree of cases. The trees have 127 leaves in all. Each leaf is a Farkas certificate, a list of rational multipliers that combine the conditions into a contradiction for nonnegative unknowns. The trees use 104 alternatives at double classes and two integer splits. The check verifies every certificate in exact arithmetic and confirms that the representatives cover all 21 classes.
 * Each of the other eleven triples has a configuration satisfying `PartnerInventory` and integer counts meeting every condition, with one case of the alternative at every nonblank class.
 
-These conditions therefore exclude (6,20,36) and no other remaining triple. Lean does not prove this exclusion. A formal version would need the class counts, the 21 configurations of doubles and the edge floors on the vertices with labels inside each set of marks together with those marks.
+These conditions therefore exclude (6,20,36) and no other remaining triple. The next two sections describe how Lean proves this exclusion from the same 21 trees.
+
+## The trees in Lean
+
+[Generator](gen_trees.py) · [Trees](../../../lean/MathProofs/Erdos151/RamseySilentTrees.lean) · [Soundness](../../../lean/MathProofs/Erdos151/RamseyClassSound.lean) · [Paper, §§76–77](../paper.pdf)
+
+The generator converts the 21 trees of `silent_classes.json` into the Lean modules `RamseySilentTree00d` to `RamseySilentTree20`, and checks every certificate again in exact arithmetic on the way. The unknowns are the ordered pairs of label classes with disjoint labels, and their values are the numbers `links` of edges from one class to another. Each unordered pair of classes therefore appears twice, and the pair of the blanks carries the degree sum of the blanks. Every Python row is doubled and normalized to `coeff · val ≥ bound`: a lower bound `x ≥ q` becomes `2x ≥ 2q`, an upper bound `x ≤ q` becomes `−2x ≥ −2q`, and the total becomes its two inequalities. The rational multipliers of each leaf are scaled to integers.
+
+* The `d` module of a configuration holds the configuration, its unknowns and the rows and multipliers of every leaf. The kernel also checks there that the configuration lists the blank, the six singletons and its double labels, each once, and that its labels are distinct.
+* The `p` modules hold the kernel checks of the leaves in groups. Each leaf is checked in parts: the entries are well-formed base rows or rows on the path of the leaf, the combined coefficients are nonpositive on every unknown in chunks of 32, and the multipliers are nonnegative with a positive combined bound. `Leaf.check_of` joins the parts, and the last module of a configuration assembles its tree from the checked leaves. The unused-argument linter is off for that assembly, because whether `simp` uses `List.mem_singleton` varies between runs.
+* [RamseyClassSound](../../../lean/MathProofs/Erdos151/RamseyClassSound.lean) proves that each kind of row follows from the frozen layer conditions and that a tree with checked leaves refutes its configuration. [RamseyFarkas](../../../lean/MathProofs/Erdos151/RamseyFarkas.lean) proves the refutation rule.
+
+The generator writes the 89 files of the trees byte for byte as committed:
+
+```
+python3 -IB gen_trees.py <empty directory>
+```
+
+## The 352 multigraphs in Lean
+
+[Generator](double_graphs.py) · [Enumeration](../../../lean/MathProofs/Erdos151/RamseyDoubleGraphs.lean) · [Pieces](../../../lean/MathProofs/Erdos151/RamseyDoublePieceA.lean) · [Cover](../../../lean/MathProofs/Erdos151/RamseyDoubleCover.lean) · [Exclusion](../../../lean/MathProofs/Erdos151/RamseySilentClasses.lean) · [Paper, §§75–79](../paper.pdf)
+
+Lean enumerates the multigraphs by the pairs of marks (a, b) with a < b in lexicographic order. The remaining degrees of the marks form a state. The multiplicity of the first pair runs from zero to the smaller remaining degree of its two marks, and a state is dropped when a mark has fewer pairs to come than a third of its remaining degree. `Multi.mem_enum` proves the enumeration complete. The first five pairs, those of the mark 0, split it into 21 pieces with at most 29 multigraphs.
+
+The generator repeats the recursion and checks the result against `multigraphs` of the previous section. For every multigraph it finds a permutation of the marks that maps {0, 1} onto itself and carries the multigraph to the multigraph of double labels of one of the 21 configurations. It writes seven piece modules with three pieces each, and the cover module with the encodings of the 352 multigraphs, the totals and the case analysis over the five pairs of the mark 0. The kernel checks every piece: its length, its encodings, and the permutation and representative of each of its multigraphs. `Multi.covered_all` joins the pieces.
+
+[RamseySilentClasses](../../../lean/MathProofs/Erdos151/RamseySilentClasses.lean) proves the exclusion. With six blanks, twenty singletons and 36 incidences every other label is a double, and exactly two rows have four private vertices. After one renaming the doubles form a multigraph of the list, after a second renaming they are the double labels of a representative, and the tree of that representative refutes the labeling. Lean renames the marks of the labeling by the inverse of the listed permutation.
+
+The generator writes the eight files byte for byte as committed:
+
+```
+python3 -IB double_graphs.py <path for RamseyDoubleCover.lean>
+```

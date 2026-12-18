@@ -801,6 +801,74 @@ The short patterns and the long rows would then need to be rejected only from 12
 
 Outside the certified base family we still need to reject the oriented short patterns at 120–130 edges and long rows at 119–132 edges. Given the floors of §73 both ranges would start at 121 edges. The alternative covering all inclusion-minimal residuals through 132 edges also remains open. The theorem is proved from order 65 and conditional at 63 and 64.
 
+---
+
+# The last count triple
+
+## The doubles of a labeling as a multigraph
+
+### 75   Which multigraphs occur
+
+At 132 edges with six blanks, twenty private vertices and 36 incidences, §65 gives private groups of sizes 4, 4, 3, 3, 3 and 3. Every other label is a double: 34 − 6 − 20 = 8 vertices remain, and their labels carry 36 − 20 = 16 marks. By §62 each row has six entries. The row of a mark is its private group together with the doubles at that mark.
+
+Count the doubles at a mark as edges of a multigraph on the six marks. The degree of a mark is six minus the size of its private group.
+
+| Rows | Size | Doubles | Entries |
+| two | 4 | 2 | 6 |
+| four | 3 | 3 | 6 |
+
+After the marks with four private vertices are renamed 0 and 1, there are 352 such multigraphs. Renaming inside {0, 1} and inside {2, 3, 4, 5} leaves 21. RamseyDoubleGraphs enumerates them by the fifteen pairs of marks in lexicographic order. The multiplicity of a pair runs from zero to the smaller remaining degree of its two marks. A state is dropped as soon as a mark has fewer pairs to come than a third of its remaining degree.
+
+> The theorem `Multi.mem_enum` proves the enumeration complete.
+
+Every multigraph with entries at most three and these degrees is in the list. The kernel checks that the 21 pieces of the list have 352 multigraphs, with the encodings of the independent check.
+
+---
+
+### 76   The trees of cases and their rows
+
+For each of the 21 classes the independent check of §72 gives a tree of cases with Farkas certificates at its leaves. The generator gen_trees.py converts them into Lean, and RamseySilentTrees names the 21 configurations with their trees. An internal node takes the two cases of the alternative at one double class, or the two sides of an integer split. The trees have 127 leaves, 104 alternatives and two integer splits.
+
+The unknowns are the numbers of edges between two label classes, counted in both directions, and the degree sum of the blanks. Every leaf names integer multipliers for a list of rows. RamseyFarkas proves the refutation rule. If the multipliers are nonnegative, the combined coefficient of every unknown is nonpositive and the combined bound is positive, then nonnegative values cannot satisfy the rows. RamseyClassRows splits the check of a leaf into the well-formedness of its entries, the combined coefficients on chunks of 32 unknowns, and the remaining conditions. The kernel evaluates every part.
+
+> Each leaf is a contradiction for nonnegative unknowns.
+
+### 77   Why every row holds
+
+RamseyClassSound proves that every row of a leaf follows from the frozen layer conditions for a labeling whose classes have the sizes of its configuration. The rows are the edge total of 264 ordered edges; the degree caps, eight for a blank and 9 − |A| for a label A; the numbers of edges between two classes and inside the blanks, at most the products of the sizes; the cutoffs and edge floors of §22 and §49 for the vertices with labels inside each set of marks, together with those marks; the blank contacts of private groups from §§60–63, the edges between two private groups, and a blank neighbor for every double whose graph has fourteen vertices; and a neighbor in every other row at each vertex.
+
+The alternative at a double class gives two rows (§72): at least one blank neighbor for every member, or the floor for the vertices with labels inside the double label other than a silent member, with the marks restored. The floor is impossible when the order reaches the cutoff. An integer split into x ≤ k and x ≥ k + 1 gives two rows as well.
+
+> `Tree.sound`: a tree with checked leaves refutes its configuration.
+
+Every path through the tree ends at a leaf whose rows all hold, and the certificate of that leaf contradicts them.
+
+---
+
+### 78   From a labeling to a checked tree
+
+RamseyDoubleCover checks in the kernel that each of the 352 multigraphs is carried to the multigraph of double labels of one of the 21 configurations by a permutation of the marks that maps {0, 1} onto itself. The list is split at the five pairs of the mark 0 into 21 pieces of at most 29 multigraphs, one module per three pieces. For every piece the kernel checks its length, its encodings against the independent check, and one permutation and one representative for each of its multigraphs.
+
+RamseySilentClasses joins the parts. Six blanks, twenty private vertices and 36 incidences leave eight doubles and no larger label. Exactly two rows have four private vertices. RamseyRename proves that a renaming of the marks preserves every condition of the frozen test. Rename the two marks with four private vertices to 0 and 1. The doubles form a multigraph with degrees 2, 2, 3, 3, 3 and 3, so it is in the list, and a permutation carries it to a representative. Rename a second time by the inverse of that permutation. Now every class of the labeling is a class of the representative and has its size, and every row of its tree holds. The tree refutes the labeling.
+
+> No labeling passes the frozen test at 264 edges with the counts (6, 20, 36).
+
+The theorem `Frozen.silent_six` proves this with the standard axioms only.
+
+### 79   Conditional conclusion with eleven triples
+
+`SilentTests34` collects the oriented short patterns at 120–130 edges, long rows at 119–130 and at 131 edges, and the test at 132 edges apart from the counts (6, 20, 36). `PartnerTestOpen.test` supplies the last field of `PartnerTests34`, and `bound_from_silent` proves the target for n ≥ 63 from these four inputs.
+
+At 132 edges eleven triples of counts remain.
+
+| Blanks t | Range of p | Possible (p,s) | Count |
+| 2 | 24 | (24,40) | 1 |
+| 3 | 23–24 | (23,39), (24,38), (24,39) | 3 |
+| 4 | 22–24 | (22,38), (23,37), (23,38), (24,37), (24,38) | 5 |
+| 5 | 21–22 | (21,37), (22,37) | 2 |
+
+The theorem is proved from order 65 and conditional at 63 and 64.
+
 [1] V. Angeltveit, R(3,10) ≤ 41, arXiv 2401.00392.
 [2] B. McKay and K. M. Zhang, The value of the Ramsey number r(3,8), 1992.
 [3] Palomar project, Proofs/BikovAndSeymour.lean at 71e8ad9a, and the PR #179 dossier.
