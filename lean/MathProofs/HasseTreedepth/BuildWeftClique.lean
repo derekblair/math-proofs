@@ -1460,6 +1460,272 @@ theorem pts_negSets : PTS M fun q : Leaf × ℕ => Leaf.negSets q.1 q.2 := by
 
 end Rows
 
+/-! ### The validity of a vertex, from its clause and its leaf -/
+
+section Valid
+
+variable {M : CostModel}
+
+/-- A selection is valid, from its clause and its leaf. -/
+def selValidL (cl : List Leaf) (j : ℕ) (z : Leaf) (r p1 p2 : ℕ) : Bool :=
+  decide (j < cl.length) && z.selRowOK r &&
+    (!decide (0 < (z.reqs r).length) || !decide (p1 = 0)) &&
+    (!decide (1 < (z.reqs r).length) || !decide (p2 = 0))
+
+/-- A certificate is valid, from its clause and its leaf. -/
+def negValidL (cl : List Leaf) (j : ℕ) (z : Leaf) (r u u' : ℕ) : Bool :=
+  decide (j < cl.length) && z.selRowOK r &&
+    (z.negSets r).all fun N => !(N.all fun a => decide (a = u) || decide (a = u'))
+
+/-- A gap is valid, from its clause and its leaf. -/
+def gapValidL (k : ℕ) (cl : List Leaf) (j : ℕ) (z : Leaf) (g lo hi : ℕ) : Bool :=
+  (decide (j < cl.length) && decide (gapEndsP k g lo hi)) && !z.piRows.any fun ρ => hInD ρ lo hi
+
+theorem selValidD_eq (cnf : List (List Leaf)) (i j r p1 p2 : ℕ) :
+    selValidD cnf i j r p1 p2 = selValidL (clauseOf cnf i) j (leafOf cnf i j) r p1 p2 := by
+  unfold selValidD selValidP selValidL
+  simp only [decide_and', decide_imp', decide_ne', Bool.decide_eq_true, Bool.and_assoc]
+
+theorem negValidD_eq (cnf : List (List Leaf)) (i s s' j r u u' : ℕ) :
+    negValidD cnf i s s' j r u u' = negValidL (clauseOf cnf i) j (leafOf cnf i j) r u u' := rfl
+
+theorem gapValidD_eq (k : ℕ) (cnf : List (List Leaf)) (i g j lo hi : ℕ) :
+    gapValidD k cnf i g j lo hi = gapValidL k (clauseOf cnf i) j (leafOf cnf i j) g lo hi := rfl
+
+theorem pts_selValidL : PTS M fun q : List Leaf × ℕ × Leaf × ℕ × ℕ × ℕ =>
+    selValidL q.1 q.2.1 q.2.2.1 q.2.2.2.1 q.2.2.2.2.1 q.2.2.2.2.2 := by
+  unfold selValidL
+  have hj : PTS M fun q : List Leaf × ℕ × Leaf × ℕ × ℕ × ℕ => decide (q.2.1 < q.1.length) :=
+    PTS.lt' PTS.snd.fst' (PTS.length' PTS.fst)
+  have hz : PTS M fun q : List Leaf × ℕ × Leaf × ℕ × ℕ × ℕ => q.2.2.1 := PTS.snd.snd'.fst'
+  have hr : PTS M fun q : List Leaf × ℕ × Leaf × ℕ × ℕ × ℕ => q.2.2.2.1 := PTS.snd.snd'.snd'.fst'
+  have hp1 : PTS M fun q : List Leaf × ℕ × Leaf × ℕ × ℕ × ℕ => q.2.2.2.2.1 :=
+    PTS.snd.snd'.snd'.snd'.fst'
+  have hp2 : PTS M fun q : List Leaf × ℕ × Leaf × ℕ × ℕ × ℕ => q.2.2.2.2.2 :=
+    PTS.snd.snd'.snd'.snd'.snd'
+  have hsel : PTS M fun q : List Leaf × ℕ × Leaf × ℕ × ℕ × ℕ => q.2.2.1.selRowOK q.2.2.2.1 :=
+    (hz.pair hr).comp pts_selRowOK
+  have hlen : PTS M fun q : List Leaf × ℕ × Leaf × ℕ × ℕ × ℕ =>
+      (q.2.2.1.reqs q.2.2.2.1).length := PTS.length' ((hz.pair hr).comp pts_reqs)
+  have h1 : PTS M fun q : List Leaf × ℕ × Leaf × ℕ × ℕ × ℕ =>
+      (!decide (0 < (q.2.2.1.reqs q.2.2.2.1).length) || !decide (q.2.2.2.2.1 = 0)) :=
+    (PTS.not' (PTS.lt' (PTS.const 0) hlen)).or' (PTS.not' (PTS.eq' hp1 (PTS.const 0)))
+  have h2 : PTS M fun q : List Leaf × ℕ × Leaf × ℕ × ℕ × ℕ =>
+      (!decide (1 < (q.2.2.1.reqs q.2.2.2.1).length) || !decide (q.2.2.2.2.2 = 0)) :=
+    (PTS.not' (PTS.lt' (PTS.const 1) hlen)).or' (PTS.not' (PTS.eq' hp2 (PTS.const 0)))
+  exact ((hj.and' hsel).and' h1).and' h2
+
+theorem pts_negValidL : PTS M fun q : List Leaf × ℕ × Leaf × ℕ × ℕ × ℕ =>
+    negValidL q.1 q.2.1 q.2.2.1 q.2.2.2.1 q.2.2.2.2.1 q.2.2.2.2.2 := by
+  unfold negValidL
+  have hj : PTS M fun q : List Leaf × ℕ × Leaf × ℕ × ℕ × ℕ => decide (q.2.1 < q.1.length) :=
+    PTS.lt' PTS.snd.fst' (PTS.length' PTS.fst)
+  have hz : PTS M fun q : List Leaf × ℕ × Leaf × ℕ × ℕ × ℕ => q.2.2.1 := PTS.snd.snd'.fst'
+  have hr : PTS M fun q : List Leaf × ℕ × Leaf × ℕ × ℕ × ℕ => q.2.2.2.1 := PTS.snd.snd'.snd'.fst'
+  have hsel : PTS M fun q : List Leaf × ℕ × Leaf × ℕ × ℕ × ℕ => q.2.2.1.selRowOK q.2.2.2.1 :=
+    (hz.pair hr).comp pts_selRowOK
+  have hsets : PTS M fun q : List Leaf × ℕ × Leaf × ℕ × ℕ × ℕ => q.2.2.1.negSets q.2.2.2.1 :=
+    (hz.pair hr).comp pts_negSets
+  have hin : PTS M fun q : (List Leaf × ℕ × Leaf × ℕ × ℕ × ℕ) × List ℕ =>
+      !(q.2.all fun a => decide (a = q.1.2.2.2.2.1) || decide (a = q.1.2.2.2.2.2)) :=
+    PTS.not' (PTS.allOf PTS.snd ((PTS.eq' PTS.snd
+      ((PTS.fst.comp PTS.fst).comp PTS.snd.snd'.snd'.snd'.fst')).or'
+      (PTS.eq' PTS.snd ((PTS.fst.comp PTS.fst).comp PTS.snd.snd'.snd'.snd'.snd'))))
+  have hall : PTS M fun q : List Leaf × ℕ × Leaf × ℕ × ℕ × ℕ =>
+      q.2.2.1.negSets q.2.2.2.1 |>.all fun N =>
+        !(N.all fun a => decide (a = q.2.2.2.2.1) || decide (a = q.2.2.2.2.2)) :=
+    PTS.allOf hsets hin
+  exact (hj.and' hsel).and' hall
+
+theorem pts_gapEnds : PTS M fun q : ℕ × ℕ × ℕ × ℕ => decide (gapEndsP q.1 q.2.1 q.2.2.1 q.2.2.2) := by
+  simp only [gapEndsP, decide_and', decide_iff']
+  exact (pts_beqBool (PTS.eq' PTS.snd.fst' (PTS.const 0))
+      (PTS.eq' PTS.snd.snd'.fst' (PTS.const 0))).and'
+    (pts_beqBool (PTS.eq' PTS.snd.fst' PTS.fst) (PTS.eq' PTS.snd.snd'.snd' (PTS.const 0)))
+
+theorem pts_gapValidL : PTS M fun q : ℕ × List Leaf × ℕ × Leaf × ℕ × ℕ × ℕ =>
+    gapValidL q.1 q.2.1 q.2.2.1 q.2.2.2.1 q.2.2.2.2.1 q.2.2.2.2.2.1 q.2.2.2.2.2.2 := by
+  unfold gapValidL
+  have hj : PTS M fun q : ℕ × List Leaf × ℕ × Leaf × ℕ × ℕ × ℕ => decide (q.2.2.1 < q.2.1.length) :=
+    PTS.lt' PTS.snd.snd'.fst' (PTS.length' PTS.snd.fst')
+  have hg : PTS M fun q : ℕ × List Leaf × ℕ × Leaf × ℕ × ℕ × ℕ => q.2.2.2.2.1 :=
+    PTS.snd.snd'.snd'.snd'.fst'
+  have hlo : PTS M fun q : ℕ × List Leaf × ℕ × Leaf × ℕ × ℕ × ℕ => q.2.2.2.2.2.1 :=
+    PTS.snd.snd'.snd'.snd'.snd'.fst'
+  have hhi : PTS M fun q : ℕ × List Leaf × ℕ × Leaf × ℕ × ℕ × ℕ => q.2.2.2.2.2.2 :=
+    PTS.snd.snd'.snd'.snd'.snd'.snd'
+  have hends : PTS M fun q : ℕ × List Leaf × ℕ × Leaf × ℕ × ℕ × ℕ =>
+      decide (gapEndsP q.1 q.2.2.2.2.1 q.2.2.2.2.2.1 q.2.2.2.2.2.2) :=
+    (PTS.fst.pair (hg.pair (hlo.pair hhi))).comp pts_gapEnds
+  have hs : PTS M fun q : (ℕ × List Leaf × ℕ × Leaf × ℕ × ℕ × ℕ) × List Lit =>
+      (q.2, q.1.2.2.2.2.2.1, q.1.2.2.2.2.2.2) :=
+    PTS.snd.pair ((PTS.fst.comp hlo).pair (PTS.fst.comp hhi))
+  have hany : PTS M fun q : ℕ × List Leaf × ℕ × Leaf × ℕ × ℕ × ℕ =>
+      q.2.2.2.1.piRows.any fun ρ => hInD ρ q.2.2.2.2.2.1 q.2.2.2.2.2.2 :=
+    PTS.anyOf ((PTS.snd.snd'.snd'.fst').comp pts_piRows) (hs.comp pts_hInD)
+  exact (hj.and' hends).and' (PTS.not' hany)
+
+end Valid
+
+/-! ### The entries of the clauses in polynomial time -/
+
+section Adj
+
+variable {M : CostModel}
+
+/-- The clause `i` of a list of clauses. -/
+theorem pts_clauseOf : PTS M fun q : List (List Leaf) × ℕ => clauseOf q.1 q.2 :=
+  PTS.getD' PTS.fst PTS.snd []
+
+/-- The leaf `j` of the clause `i` of a list of clauses. -/
+theorem pts_leafOf : PTS M fun q : List (List Leaf) × ℕ × ℕ => leafOf q.1 q.2.1 q.2.2 :=
+  PTS.getD' ((PTS.fst.pair PTS.snd.fst').comp pts_clauseOf) PTS.snd.snd' Leaf.dflt
+
+/-- The required variable `t` of the selection `(i, j, r)`. -/
+theorem pts_reqAt : PTS M fun q : List (List Leaf) × ℕ × ℕ × ℕ × ℕ =>
+    reqAt q.1 q.2.1 q.2.2.1 q.2.2.2.1 q.2.2.2.2 := by
+  have hleaf : PTS M fun q : List (List Leaf) × ℕ × ℕ × ℕ × ℕ => leafOf q.1 q.2.1 q.2.2.1 :=
+    (PTS.fst.pair (PTS.snd.fst'.pair PTS.snd.snd'.fst')).comp pts_leafOf
+  have hreqs : PTS M fun q : List (List Leaf) × ℕ × ℕ × ℕ × ℕ => (leafOf q.1 q.2.1 q.2.2.1).reqs q.2.2.2.1 :=
+    (hleaf.pair PTS.snd.snd'.snd'.fst').comp pts_reqs
+  exact (hreqs.pair PTS.snd.snd'.snd'.snd').comp (PTS.getD' PTS.fst PTS.snd 0) |>.of_eq fun _ => rfl
+
+/-- Some row of the leaf `(i, j)` is of the third kind for the gap `(lo, hi)` and `v`. -/
+theorem pts_cRowAny : PTS M fun q : List (List Leaf) × ℕ × ℕ × ℕ × ℕ × ℕ =>
+    cRowAny q.1 q.2.1 q.2.2.1 q.2.2.2.1 q.2.2.2.2.1 q.2.2.2.2.2 := by
+  have hleaf : PTS M fun q : List (List Leaf) × ℕ × ℕ × ℕ × ℕ × ℕ => leafOf q.1 q.2.1 q.2.2.1 :=
+    (PTS.fst.pair (PTS.snd.fst'.pair PTS.snd.snd'.fst')).comp pts_leafOf
+  have hs : PTS M fun q : (List (List Leaf) × ℕ × ℕ × ℕ × ℕ × ℕ) × List Lit =>
+      (q.2, q.1.2.2.2.1, q.1.2.2.2.2.1, q.1.2.2.2.2.2) :=
+    PTS.snd.pair ((PTS.fst.comp PTS.snd.snd'.snd'.fst').pair
+      ((PTS.fst.comp PTS.snd.snd'.snd'.snd'.fst').pair (PTS.fst.comp PTS.snd.snd'.snd'.snd'.snd')))
+  exact PTS.anyOf (hleaf.comp pts_piRows) (hs.comp pts_cRowD) |>.of_eq fun _ => rfl
+
+/-- Some row of the leaf `(i, j)` is of the second kind for the gaps `(lo, hi)` and `(lo', hi')`. -/
+theorem pts_hBetweenAny : PTS M fun q : List (List Leaf) × ℕ × ℕ × ℕ × ℕ × ℕ × ℕ =>
+    hBetweenAny q.1 q.2.1 q.2.2.1 q.2.2.2.1 q.2.2.2.2.1 q.2.2.2.2.2.1 q.2.2.2.2.2.2 := by
+  have hleaf : PTS M fun q : List (List Leaf) × ℕ × ℕ × ℕ × ℕ × ℕ × ℕ => leafOf q.1 q.2.1 q.2.2.1 :=
+    (PTS.fst.pair (PTS.snd.fst'.pair PTS.snd.snd'.fst')).comp pts_leafOf
+  have hs : PTS M fun q : (List (List Leaf) × ℕ × ℕ × ℕ × ℕ × ℕ × ℕ) × List Lit =>
+      (q.2, q.1.2.2.2.1, q.1.2.2.2.2.1, q.1.2.2.2.2.2.1, q.1.2.2.2.2.2.2) :=
+    PTS.snd.pair ((PTS.fst.comp PTS.snd.snd'.snd'.fst').pair
+      ((PTS.fst.comp PTS.snd.snd'.snd'.snd'.fst').pair
+        ((PTS.fst.comp PTS.snd.snd'.snd'.snd'.snd'.fst').pair
+          (PTS.fst.comp PTS.snd.snd'.snd'.snd'.snd'.snd'))))
+  exact PTS.anyOf (hleaf.comp pts_piRows) (hs.comp pts_hBetweenD) |>.of_eq fun _ => rfl
+
+/-- The data of the adjacency of two descriptors: the budget, the clauses, and the two
+descriptors. -/
+abbrev AdjEnv := ℕ × List (List Leaf) × NDesc × NDesc
+
+theorem AdjEnv.k' : PTS M fun q : AdjEnv => q.1 := PTS.fst
+theorem AdjEnv.cnf' : PTS M fun q : AdjEnv => q.2.1 := PTS.snd.fst'
+theorem AdjEnv.a' : PTS M fun q : AdjEnv => q.2.2.1 := PTS.snd.snd'.fst'
+theorem AdjEnv.b' : PTS M fun q : AdjEnv => q.2.2.2 := PTS.snd.snd'.snd'
+
+/-- The fields of the two descriptors. -/
+theorem AdjEnv.ac1 : PTS M fun q : AdjEnv => q.2.2.1.c1 := AdjEnv.a'.comp NDesc.c1'
+theorem AdjEnv.ac2 : PTS M fun q : AdjEnv => q.2.2.1.c2 := AdjEnv.a'.comp NDesc.c2'
+theorem AdjEnv.ac3 : PTS M fun q : AdjEnv => q.2.2.1.c3 := AdjEnv.a'.comp NDesc.c3'
+theorem AdjEnv.ac4 : PTS M fun q : AdjEnv => q.2.2.1.c4 := AdjEnv.a'.comp NDesc.c4'
+theorem AdjEnv.ac5 : PTS M fun q : AdjEnv => q.2.2.1.c5 := AdjEnv.a'.comp NDesc.c5'
+theorem AdjEnv.bc1 : PTS M fun q : AdjEnv => q.2.2.2.c1 := AdjEnv.b'.comp NDesc.c1'
+theorem AdjEnv.bc2 : PTS M fun q : AdjEnv => q.2.2.2.c2 := AdjEnv.b'.comp NDesc.c2'
+theorem AdjEnv.bc3 : PTS M fun q : AdjEnv => q.2.2.2.c3 := AdjEnv.b'.comp NDesc.c3'
+theorem AdjEnv.bc4 : PTS M fun q : AdjEnv => q.2.2.2.c4 := AdjEnv.b'.comp NDesc.c4'
+theorem AdjEnv.bc5 : PTS M fun q : AdjEnv => q.2.2.2.c5 := AdjEnv.b'.comp NDesc.c5'
+theorem AdjEnv.ac6 : PTS M fun q : AdjEnv => q.2.2.1.c6 := AdjEnv.a'.comp NDesc.c6'
+theorem AdjEnv.ac7 : PTS M fun q : AdjEnv => q.2.2.1.c7 := AdjEnv.a'.comp NDesc.c7'
+theorem AdjEnv.bc6 : PTS M fun q : AdjEnv => q.2.2.2.c6 := AdjEnv.b'.comp NDesc.c6'
+theorem AdjEnv.bc7 : PTS M fun q : AdjEnv => q.2.2.2.c7 := AdjEnv.b'.comp NDesc.c7'
+theorem AdjEnv.atag : PTS M fun q : AdjEnv => q.2.2.1.tag := AdjEnv.a'.comp NDesc.tag'
+theorem AdjEnv.btag : PTS M fun q : AdjEnv => q.2.2.2.tag := AdjEnv.b'.comp NDesc.tag'
+
+/-- The required variable `t` of the selection `(b.c1, b.c2, b.c3)`, for two descriptors `a`,
+`b` and a list of clauses. -/
+theorem pts_reqAtB (t : ℕ) : PTS M fun q : AdjEnv => reqAt q.2.1 q.2.2.2.c1 q.2.2.2.c2 q.2.2.2.c3 t := by
+  have hs : PTS M fun q : AdjEnv =>
+      (q.2.1, (q.2.2.2.c1, (q.2.2.2.c2, (q.2.2.2.c3, t)))) :=
+    AdjEnv.cnf'.pair (AdjEnv.bc1.pair (AdjEnv.bc2.pair (AdjEnv.bc3.pair (PTS.const t))))
+  exact (hs.comp pts_reqAt).of_eq fun _ => rfl
+
+/-- `cRowAny` for the slot `a` and the gap `b`. -/
+theorem pts_cRowAnyAB : PTS M fun q : AdjEnv =>
+    cRowAny q.2.1 q.2.2.2.c1 q.2.2.2.c3 q.2.2.2.c4 q.2.2.2.c5 q.2.2.1.c2 := by
+  have hs : PTS M fun q : AdjEnv =>
+      (q.2.1, (q.2.2.2.c1, (q.2.2.2.c3, (q.2.2.2.c4, (q.2.2.2.c5, q.2.2.1.c2))))) :=
+    AdjEnv.cnf'.pair (AdjEnv.bc1.pair (AdjEnv.bc3.pair (AdjEnv.bc4.pair (AdjEnv.bc5.pair AdjEnv.ac2))))
+  exact (hs.comp pts_cRowAny).of_eq fun _ => rfl
+
+/-- `hBetweenAny` for the gaps `a` and `b`. -/
+theorem pts_hBetweenAnyAB : PTS M fun q : AdjEnv =>
+    hBetweenAny q.2.1 q.2.2.1.c1 q.2.2.1.c3 q.2.2.1.c4 q.2.2.1.c5 q.2.2.2.c4 q.2.2.2.c5 := by
+  have hs : PTS M fun q : AdjEnv =>
+      (q.2.1, (q.2.2.1.c1, (q.2.2.1.c3, (q.2.2.1.c4, (q.2.2.1.c5, (q.2.2.2.c4, q.2.2.2.c5)))))) :=
+    AdjEnv.cnf'.pair
+      (AdjEnv.ac1.pair (AdjEnv.ac3.pair (AdjEnv.ac4.pair (AdjEnv.ac5.pair (AdjEnv.bc4.pair AdjEnv.bc5)))))
+  exact (hs.comp pts_hBetweenAny).of_eq fun _ => rfl
+
+/-- `hBetweenAny` for the gaps `b` and `a`. -/
+theorem pts_hBetweenAnyBA : PTS M fun q : AdjEnv =>
+    hBetweenAny q.2.1 q.2.2.2.c1 q.2.2.2.c3 q.2.2.1.c4 q.2.2.1.c5 q.2.2.2.c4 q.2.2.2.c5 := by
+  have hs : PTS M fun q : AdjEnv =>
+      (q.2.1, (q.2.2.2.c1, (q.2.2.2.c3, (q.2.2.1.c4, (q.2.2.1.c5, (q.2.2.2.c4, q.2.2.2.c5)))))) :=
+    AdjEnv.cnf'.pair
+      (AdjEnv.bc1.pair (AdjEnv.bc3.pair (AdjEnv.ac4.pair (AdjEnv.ac5.pair (AdjEnv.bc4.pair AdjEnv.bc5)))))
+  exact (hs.comp pts_hBetweenAny).of_eq fun _ => rfl
+
+/-- The required variable `t` of the selection `(a.c1, a.c2, a.c3)`. -/
+theorem pts_reqAtA (t : ℕ) : PTS M fun q : AdjEnv => reqAt q.2.1 q.2.2.1.c1 q.2.2.1.c2 q.2.2.1.c3 t := by
+  have hs : PTS M fun q : AdjEnv =>
+      (q.2.1, (q.2.2.1.c1, (q.2.2.1.c2, (q.2.2.1.c3, t)))) :=
+    AdjEnv.cnf'.pair (AdjEnv.ac1.pair (AdjEnv.ac2.pair (AdjEnv.ac3.pair (PTS.const t))))
+  exact (hs.comp pts_reqAt).of_eq fun _ => rfl
+
+/-- `cRowAny` for the slot `b` and the gap `a`. -/
+theorem pts_cRowAnyBA : PTS M fun q : AdjEnv =>
+    cRowAny q.2.1 q.2.2.1.c1 q.2.2.1.c3 q.2.2.1.c4 q.2.2.1.c5 q.2.2.2.c2 := by
+  have hs : PTS M fun q : AdjEnv =>
+      (q.2.1, (q.2.2.1.c1, (q.2.2.1.c3, (q.2.2.1.c4, (q.2.2.1.c5, q.2.2.2.c2))))) :=
+    AdjEnv.cnf'.pair (AdjEnv.ac1.pair (AdjEnv.ac3.pair (AdjEnv.ac4.pair (AdjEnv.ac5.pair AdjEnv.bc2))))
+  exact (hs.comp pts_cRowAny).of_eq fun _ => rfl
+
+macro_rules | `(tactic| pts_ext) => `(tactic| apply AdjEnv.atag)
+macro_rules | `(tactic| pts_ext) => `(tactic| apply AdjEnv.btag)
+macro_rules | `(tactic| pts_ext) => `(tactic| apply AdjEnv.ac1)
+macro_rules | `(tactic| pts_ext) => `(tactic| apply AdjEnv.ac2)
+macro_rules | `(tactic| pts_ext) => `(tactic| apply AdjEnv.ac3)
+macro_rules | `(tactic| pts_ext) => `(tactic| apply AdjEnv.ac4)
+macro_rules | `(tactic| pts_ext) => `(tactic| apply AdjEnv.ac5)
+macro_rules | `(tactic| pts_ext) => `(tactic| apply AdjEnv.bc1)
+macro_rules | `(tactic| pts_ext) => `(tactic| apply AdjEnv.bc2)
+macro_rules | `(tactic| pts_ext) => `(tactic| apply AdjEnv.bc3)
+macro_rules | `(tactic| pts_ext) => `(tactic| apply AdjEnv.bc4)
+macro_rules | `(tactic| pts_ext) => `(tactic| apply AdjEnv.bc5)
+macro_rules | `(tactic| pts_ext) => `(tactic| apply AdjEnv.ac6)
+macro_rules | `(tactic| pts_ext) => `(tactic| apply AdjEnv.ac7)
+macro_rules | `(tactic| pts_ext) => `(tactic| apply AdjEnv.bc6)
+macro_rules | `(tactic| pts_ext) => `(tactic| apply AdjEnv.bc7)
+macro_rules | `(tactic| pts_ext) => `(tactic| apply pts_reqAtB 0)
+macro_rules | `(tactic| pts_ext) => `(tactic| apply pts_reqAtB 1)
+macro_rules | `(tactic| pts_ext) => `(tactic| apply pts_cRowAnyAB)
+macro_rules | `(tactic| pts_ext) => `(tactic| apply pts_hBetweenAnyAB)
+macro_rules | `(tactic| pts_ext) => `(tactic| apply pts_hBetweenAnyBA)
+macro_rules | `(tactic| pts_ext) => `(tactic| apply pts_reqAtA 0)
+macro_rules | `(tactic| pts_ext) => `(tactic| apply pts_reqAtA 1)
+macro_rules | `(tactic| pts_ext) => `(tactic| apply pts_cRowAnyBA)
+
+/-- **Adjacency of two descriptors is decided in polynomial time.** -/
+theorem pts_adjD : PTS M fun q : AdjEnv => adjD q.1 q.2.1 q.2.2.1 q.2.2.2 := by
+  unfold adjD adj0D adjEqD slotSlotD slotSlotP slotSelD slotSelP slotNegD slotNegP slotGapD slotGapP
+    selNegD selNegP selGapD selGapP gapGapD gapGapP
+  simp only [decide_and', decide_or', decide_imp', decide_ne', Bool.decide_eq_false]
+  pts
+
+theorem pt_adjD : PT M fun q : AdjEnv => adjD q.1 q.2.1 q.2.2.1 q.2.2.2 := pts_adjD.1
+
+end Adj
+
 end Param
 
 end HasseTreedepth
