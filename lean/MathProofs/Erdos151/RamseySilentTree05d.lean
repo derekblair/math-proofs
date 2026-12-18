@@ -29,3 +29,13 @@ def silentTree05_leaf0 : List (Row 14 × ℤ) :=
   ]
 
 end Erdos151
+/-- The configuration lists the blank and the six singletons, lists no label
+twice, lists only pairs of marks as double labels, and lists each of them
+among its labels. -/
+theorem silentConfig05_plain : silentConfig05.plain := by
+  decide +kernel
+
+/-- The labels of the configuration are distinct. -/
+theorem silentConfig05_inj : Function.Injective silentConfig05.lab := by
+  decide +kernel
+

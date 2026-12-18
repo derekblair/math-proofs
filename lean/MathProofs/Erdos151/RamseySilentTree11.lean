@@ -72,12 +72,15 @@ def silentTree11 : Tree 15 :=
 theorem silentTree11_well : silentTree11.wellFormed silentConfig11 = true := by
   decide +kernel
 
-/-- Every leaf of the tree of configuration 11 is checked. -/
+set_option linter.unusedSimpArgs false in
+/-- Every leaf of the tree of configuration 11 is checked. The unused
+argument linter is off: whether `simp` uses `List.mem_singleton` here
+varies between runs. -/
 theorem silentTree11_leaves :
     ∀ l ∈ Tree.leaves silentConfig11 [] silentTree11, Leaf.check silentConfig11 l.1 l.2 = true := by
   intro l hl
-  simp only [Tree.leaves, silentTree11, List.mem_append, or_assoc, List.mem_singleton] at hl
-  rcases hl with hl | hl | hl | hl | hl | hl | hl | hl | hl | hl | hl | hl | hl | hl | hl | hl | hl | hl | hl
+  simp only [Tree.leaves, silentTree11, List.mem_append, List.mem_singleton] at hl
+  rcases hl with ((((((((hl | hl) | hl) | ((hl | hl) | hl)) | hl) | hl) | ((hl | hl) | hl)) | ((hl | hl) | hl)) | ((((hl | hl) | hl) | hl) | hl))
   · subst hl; exact silentTree11_leaf0_checked
   · subst hl; exact silentTree11_leaf1_checked
   · subst hl; exact silentTree11_leaf2_checked

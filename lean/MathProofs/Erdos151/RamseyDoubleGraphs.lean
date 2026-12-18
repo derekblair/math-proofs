@@ -149,12 +149,6 @@ def Config.mult (cfg : Config) (a b : Fin 6) : ℕ :=
 /-- The standard labels: the blank and the six singletons. -/
 def Config.standard : List (Finset (Fin 6)) := [(∅ : Finset (Fin 6)), {0}, {1}, {2}, {3}, {4}, {5}]
 
-/-- A configuration lists every standard label, lists no label twice,
-and every other label is one of its double labels. -/
-@[reducible] def Config.plain (cfg : Config) : Prop :=
-  cfg.labels.Nodup ∧ (∀ c ∈ Config.standard, c ∈ cfg.labels) ∧
-    (∀ c ∈ cfg.labels, c ∈ Config.standard ∨ (c.card = 2 ∧ c ∈ cfg.doubles))
-
 theorem Multi.set_symm {ν : Fin 6 → Fin 6 → ℕ} (h : Multi ν) (p : Fin 6 × Fin 6) (m : ℕ)
     (a b : Fin 6) : Multi.set ν p m a b = Multi.set ν p m b a := by
   unfold Multi.set

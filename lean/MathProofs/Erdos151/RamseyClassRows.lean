@@ -57,6 +57,25 @@ def Config.rowList (cfg : Config) (a : Fin 6) : List (Fin cfg.n) :=
 /-- The positions as a finite set, for the sums over classes. -/
 def Config.positions (cfg : Config) : Finset (Fin cfg.n) := (List.finRange cfg.n).toFinset
 
+/-- A configuration lists the blank and the six singletons, lists no
+label twice, lists only pairs of marks as double labels, and lists each
+of them among its labels. -/
+@[reducible] def Config.plain (cfg : Config) : Prop :=
+  cfg.labels.Nodup ∧ (∀ c ∈ cfg.labels, c = ∅ ∨ (∃ a : Fin 6, c = {a}) ∨ c ∈ cfg.doubles) ∧
+    (∅ ∈ cfg.labels) ∧ (∀ a : Fin 6, {a} ∈ cfg.labels) ∧
+    (∀ c ∈ cfg.doubles, c.card = 2 ∧ c ∈ cfg.labels)
+
+/-- Every label of a configuration is the label at a position. -/
+theorem Config.mem_labels (cfg : Config) {c : Finset (Fin 6)} (h : c ∈ cfg.labels) :
+    ∃ k : Fin cfg.n, cfg.lab k = c := by
+  obtain ⟨k, hk⟩ := List.mem_iff_get.mp h
+  exact ⟨⟨k.val, k.isLt⟩, hk⟩
+
+/-- The label at a position is a label. -/
+theorem Config.lab_mem (cfg : Config) (k : Fin cfg.n) : cfg.lab k ∈ cfg.labels :=
+  List.getElem_mem k.isLt
+
+
 /-- The coefficient of the unordered pair of two positions on ordered pairs. -/
 def pairCoeff {n : ℕ} (i j : Fin n) (p : Fin n × Fin n) : ℤ :=
   if i = j then (if p = (i, i) then 1 else 0) else (if p = (i, j) ∨ p = (j, i) then 1 else 0)
