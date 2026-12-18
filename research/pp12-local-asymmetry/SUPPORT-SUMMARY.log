@@ -1,0 +1,18 @@
+matching support quadruples: unordered labeled 1088430 orbits 1933
+capacity 4 0 0 0 orbit-count 991 labeled-count 577485
+capacity 5 0 0 0 orbit-count 611 labeled-count 365280
+capacity 6 0 0 0 orbit-count 194 labeled-count 97290
+capacity 7 0 0 0 orbit-count 32 labeled-count 13020
+capacity 8 0 0 0 orbit-count 7 labeled-count 700
+parity 4 1 3 0 orbit-count 1 labeled-count 60
+parity 5 1 4 0 orbit-count 1 labeled-count 20
+parity 6 2 4 0 orbit-count 2 labeled-count 150
+parity 6 3 3 0 orbit-count 1 labeled-count 60
+viable 4 0 4 64 orbit-count 41 labeled-count 17520
+viable 4 1 3 128 orbit-count 6 labeled-count 510
+viable 4 2 2 256 orbit-count 1 labeled-count 90
+viable 5 0 5 64 orbit-count 29 labeled-count 12360
+viable 5 1 4 128 orbit-count 2 labeled-count 540
+viable 6 0 6 64 orbit-count 10 labeled-count 2970
+viable 6 1 5 128 orbit-count 2 labeled-count 180
+viable 7 0 7 64 orbit-count 1 labeled-count 180
