@@ -1,0 +1,321 @@
+import HassePairs
+import HasseTableFlow
+import HasseGridSize
+
+/-! The Lagrange stage of a points stage. The evaluation leaves the interpolation
+values at the retained grid points as integer pairs with a common denominator: a record
+table whose record `i` holds the point `t i` and the numerator `a i` of `a i / c`, the
+common denominator `c`, their number and their width. The Lagrange stage sums
+`a i / c` times the Lagrange weight of `t i` at zero, as unreduced pairs at the width of
+the table, and recovers the natural value by one exact division. The weight of `t i` is
+`∏ j ≠ i, t j / (t j - t i)`, the same rational as the evaluator's `weight`, with the
+product of the points for its numerator and the product of their differences for its
+denominator. The sum is accumulated by the cross product. The bit bound `lagBits` on the
+two components of the accumulated pair gives the width at which the division is exact. -/
+namespace HasseCounting.Stack.Lagrange
+
+open HasseCounting.Stack Odometer Arith Routines Records
+open CoMoMRecursiveEvaluator CoMoMGenericMinors
+
+variable {κ : Type} [Fintype κ] [DecidableEq κ] {r : ℕ}
+
+/-! ### The unreduced Lagrange sum -/
+
+/-- The points other than the `i`th. -/
+def others (k i : ℕ) : Finset ℕ := Finset.range k \ {i}
+
+theorem mem_others {k i j : ℕ} : j ∈ others k i ↔ j < k ∧ j ≠ i := by
+  simp [others]
+
+/-- The other points, one more. -/
+theorem others_succ (k i : ℕ) :
+    others (k+1) i = if k = i then others k i else insert k (others k i) := by
+  unfold others
+  by_cases h : k = i
+  · subst h
+    ext j
+    simp only [Finset.mem_sdiff, Finset.mem_range, Finset.mem_singleton, eq_comm (a := j),
+      ite_true]
+    omega
+  · ext j
+    simp only [Finset.mem_sdiff, Finset.mem_insert, Finset.mem_range, Finset.mem_singleton, h,
+      ite_false]
+    constructor
+    · rintro ⟨h1, h2⟩
+      rcases Nat.lt_or_ge j k with h3 | h3
+      · exact Or.inr ⟨h3, h2⟩
+      · exact Or.inl (by omega)
+    · rintro (rfl | ⟨h1, h2⟩)
+      · omega
+      · exact ⟨by omega, h2⟩
+
+/-- The product of the other points. -/
+def lagNum (t : ℕ → ℕ) (k i : ℕ) : ℤ := ∏ j ∈ others k i, (t j : ℤ)
+
+/-- The product of the differences of the other points to the `i`th. -/
+def lagDen (t : ℕ → ℕ) (k i : ℕ) : ℤ := ∏ j ∈ others k i, ((t j : ℤ) - (t i : ℤ))
+
+/-- The Lagrange sum at zero of the values `a i / c` at the points `t i`. -/
+def lagrange (t : ℕ → ℕ) (a : ℕ → ℤ) (c : ℤ) (k : ℕ) : ℚ :=
+  ∑ i ∈ Finset.range k, ((a i : ℚ)/c) * ((lagNum t k i : ℚ)/(lagDen t k i : ℚ))
+
+theorem lagDen_ne_zero {t : ℕ → ℕ} {k i : ℕ} (hinj : ∀ i < k, ∀ j < k, t i = t j → i = j)
+    (hi : i < k) : lagDen t k i ≠ 0 := by
+  rw [lagDen, Finset.prod_ne_zero_iff]
+  intro j hj
+  have hj' := mem_others.mp hj
+  refine sub_ne_zero.mpr fun e => hj'.2 (hinj j hj'.1 i hi (Int.natCast_inj.mp e))
+
+/-- Erasing the image of a point erases the point first. -/
+theorem erase_image_eq {α : Type} [DecidableEq α] {s : Finset ℕ} {f : ℕ → α} {i : ℕ} (hi : i ∈ s)
+    (hinj : ∀ x ∈ s, ∀ y ∈ s, f x = f y → x = y) :
+    (s.image f).erase (f i) = (s.erase i).image f := by
+  ext x
+  simp only [Finset.mem_erase, Finset.mem_image]
+  constructor
+  · rintro ⟨hne, y, hy, fyeq⟩
+    exact ⟨y, ⟨fun e => hne (fyeq.symm.trans (congrArg f e)), hy⟩, fyeq⟩
+  · rintro ⟨y, ⟨yne, hy⟩, fyeq⟩
+    exact ⟨fun e => yne (hinj y hy i hi (fyeq.trans e)), y, hy, fyeq⟩
+
+/-- The evaluator's weight is the quotient of the other point by its difference. -/
+theorem weight_eq {ti tj : ℚ} (htj : tj ≠ 0) (hne : tj ≠ ti) :
+    (HasseCounting.weight ti tj : ℚ) = tj / (tj - ti) := by
+  unfold HasseCounting.weight
+  have h1 : ti - tj ≠ 0 := sub_ne_zero.mpr (fun e => hne e.symm)
+  have h2 : tj - ti ≠ 0 := sub_ne_zero.mpr hne
+  field_simp
+  ring
+
+/-- The unreduced Lagrange sum of the values at the retained points is the value the
+evaluator recovers on the grid, when the points enumerate the grid. -/
+theorem lagrange_recover {D B : κ → Alphabet r → ℚ} (N : ℕ) (p : Alphabet r → ℤ) {k : ℕ}
+    {t : ℕ → ℕ} {a : ℕ → ℤ} {c : ℤ}
+    (hinj : ∀ i < k, ∀ j < k, t i = t j → i = j)
+    (hval : ∀ i < k, ((a i : ℚ)/c) = Exec.point r (perturb D B ((t i : ℚ))) (fun _ => 1) p)
+    (hpos : ∀ i < k, (0 : ℚ) < (t i : ℚ))
+    (himage : Exec.grid D B N = (Finset.range k).image (fun i => (t i : ℚ))) :
+    lagrange t a c k = Exec.recover D B N p := by
+  have hmem : ∀ j ∈ Finset.range k, j < k := fun j hj => Finset.mem_range.mp hj
+  have hsub : ∀ x ∈ Finset.range k, ∀ y ∈ Finset.range k,
+      ((t x : ℚ) : ℚ) = (t y : ℚ) → x = y := fun x hx y hy e =>
+    hinj x (hmem x hx) y (hmem y hy) (by exact_mod_cast e)
+  rw [lagrange, Exec.recover, Exec.interpolate, himage, Finset.sum_image hsub]
+  apply Finset.sum_congr rfl
+  intro i hi
+  have hi' : i < k := hmem i hi
+  have hother : ∀ x ∈ Finset.range k \ {i}, x ∈ Finset.range k := fun x hx =>
+    Finset.mem_range.mpr (hmem x (Finset.mem_sdiff.mp hx).1)
+  have hinj' : ∀ x ∈ Finset.range k \ {i}, ∀ y ∈ Finset.range k \ {i},
+      ((t x : ℚ) : ℚ) = ((t y : ℚ) : ℚ) → x = y :=
+    fun x hx y hy e => hinj x (hmem x (hother x hx)) y (hmem y (hother y hy)) (by exact_mod_cast e)
+  rw [hval i hi', erase_image_eq hi hsub, Finset.erase_eq, Finset.prod_image hinj',
+    show Finset.range k \ {i} = others k i from rfl]
+  have e : ∀ j ∈ others k i, (HasseCounting.weight ((t i : ℚ)) ((t j : ℚ)) : ℚ) =
+      ((t j : ℚ)) / ((t j : ℚ) - (t i : ℚ)) := by
+    intro j hj
+    have hj' := mem_others.mp hj
+    exact weight_eq (ne_of_gt (hpos j hj'.1))
+      (fun e => hj'.2 (hinj j hj'.1 i hi' (by exact_mod_cast e)))
+  unfold lagNum lagDen
+  push_cast
+  rw [← Finset.prod_div_distrib]
+  congr 1
+  exact Finset.prod_congr rfl (fun j hj => (e j hj).symm)
+
+/-! ### The accumulated pair -/
+
+/-- The denominator of the pair accumulated over the first `m` passes: the running
+denominator times the denominator `c * lagDen m` of the next term. -/
+def lagAccD (t : ℕ → ℕ) (a : ℕ → ℤ) (c : ℤ) (k : ℕ) : ℕ → ℤ
+  | 0 => 1
+  | m+1 => lagAccD t a c k m * (c * lagDen t k m)
+
+/-- The numerator of the pair accumulated over the first `m` passes: the cross product
+of the running pair with the next term `(a m * lagNum m) / (c * lagDen m)`. -/
+def lagAccN (t : ℕ → ℕ) (a : ℕ → ℤ) (c : ℤ) (k : ℕ) : ℕ → ℤ
+  | 0 => 0
+  | m+1 => lagAccN t a c k m * (c * lagDen t k m) + (a m * lagNum t k m) * lagAccD t a c k m
+
+/-- The accumulated pair represents the partial Lagrange sum and its denominator is
+nonzero. -/
+theorem lagAcc_value (t : ℕ → ℕ) (a : ℕ → ℤ) {c : ℤ} (hc : c ≠ 0) (k : ℕ)
+    (hd : ∀ i < k, lagDen t k i ≠ 0) (m : ℕ) (hm : m ≤ k) :
+    ((lagAccN t a c k m : ℚ) / (lagAccD t a c k m : ℚ)) =
+      ∑ i ∈ Finset.range m, ((a i : ℚ)/c) * ((lagNum t k i : ℚ)/(lagDen t k i : ℚ)) ∧
+    lagAccD t a c k m ≠ 0 := by
+  induction m with
+  | zero => simp [lagAccN, lagAccD]
+  | succ m ih =>
+    obtain ⟨e1, e2⟩ := ih (by omega)
+    have hd' : lagDen t k m ≠ 0 := hd m (by omega)
+    have e3 : (c * lagDen t k m : ℤ) ≠ 0 := mul_ne_zero hc hd'
+    have hB : (((a m : ℚ)/c) * ((lagNum t k m : ℚ)/(lagDen t k m : ℚ))) =
+        ((a m * lagNum t k m : ℤ) : ℚ) / ((c * lagDen t k m : ℤ) : ℚ) := by
+      push_cast
+      exact div_mul_div_comm _ _ _ _
+    have hD0 : ((lagAccD t a c k m : ℤ) : ℚ) ≠ 0 := by exact_mod_cast e2
+    have hC0 : ((c * lagDen t k m : ℤ) : ℚ) ≠ 0 := by exact_mod_cast e3
+    have value : ((lagAccN t a c k (m+1) : ℚ) / (lagAccD t a c k (m+1) : ℚ)) =
+        ((lagAccN t a c k m : ℚ) / (lagAccD t a c k m : ℚ)) +
+        (((a m : ℚ)/c) * ((lagNum t k m : ℚ)/(lagDen t k m : ℚ))) := by
+      simp only [lagAccN, lagAccD]
+      rw [hB, div_add_div _ _ hD0 hC0]
+      push_cast
+      ring
+    exact ⟨by rw [Finset.sum_range_succ, value, e1], by exact_mod_cast mul_ne_zero e2 e3⟩
+
+/-! ### The magnitudes -/
+
+theorem card_others_le (k i : ℕ) : (others k i).card ≤ k := by
+  unfold others
+  rw [Finset.card_sdiff]
+  simp only [Finset.card_range]
+  omega
+
+theorem abs_sub_le_abs_add (x y : ℤ) : |x - y| ≤ |x| + |y| := by
+  rw [abs_sub_comm, sub_eq_add_neg]
+  exact (abs_add_le y (-x)).trans_eq (by rw [abs_neg, add_comm])
+
+theorem cast_pow_nat (a b : ℕ) : ((a ^ b : ℕ) : ℤ) = (a : ℤ) ^ b := Nat.cast_pow a b
+
+/-- The product of the other points is below the `k`th power of a bound on the points. -/
+theorem abs_lagNum_le {t : ℕ → ℕ} {k i G : ℕ} (hG : ∀ j < k, (t j : ℤ) ≤ G) (hG1 : 1 ≤ G) :
+    |lagNum t k i| ≤ ((G ^ k : ℕ) : ℤ) := by
+  have hle : ∀ j ∈ others k i, |(t j : ℤ)| ≤ (G : ℤ) := by
+    intro j hj
+    exact (abs_of_nonneg (Int.natCast_nonneg (t j)) : |(t j : ℤ)| = (t j : ℤ)).le.trans
+      (hG j (mem_others.mp hj).1)
+  calc |lagNum t k i| = ∏ j ∈ others k i, |(t j : ℤ)| := Finset.abs_prod _ _
+    _ ≤ ∏ _j ∈ others k i, (G : ℤ) := Finset.prod_le_prod₀ (fun j _ => abs_nonneg _) hle
+    _ = ((G ^ (others k i).card : ℕ) : ℤ) := by rw [Finset.prod_const]; exact cast_pow_nat _ _
+    _ ≤ ((G ^ k : ℕ) : ℤ) := Nat.cast_le.mpr (Nat.pow_le_pow_right hG1 (card_others_le k i))
+
+/-- The product of the differences is below the `k`th power of twice a bound on the
+points. -/
+theorem abs_lagDen_le {t : ℕ → ℕ} {k i G : ℕ} (hi : i < k) (hG : ∀ j < k, (t j : ℤ) ≤ G)
+    (hG1 : 1 ≤ G) :
+    |lagDen t k i| ≤ (((2 * G) ^ k : ℕ) : ℤ) := by
+  have hle : ∀ j ∈ others k i, |((t j : ℤ) - (t i : ℤ))| ≤ ((2 * G : ℕ) : ℤ) := by
+    intro j hj
+    have hj' := mem_others.mp hj
+    refine le_trans (abs_sub_le_abs_add _ _) ?_
+    have h1 : |(t j : ℤ)| = (t j : ℤ) := abs_of_nonneg (Int.natCast_nonneg _)
+    have h2 : |(t i : ℤ)| = (t i : ℤ) := abs_of_nonneg (Int.natCast_nonneg _)
+    have h4 : ((2 * G : ℕ) : ℤ) = (G : ℤ) + (G : ℤ) := by push_cast; ring
+    rw [h1, h2, h4]
+    have h5 := hG j hj'.1
+    have h6 := hG i hi
+    linarith
+  calc |lagDen t k i| = ∏ j ∈ others k i, |((t j : ℤ) - (t i : ℤ))| := Finset.abs_prod _ _
+    _ ≤ ∏ _j ∈ others k i, ((2 * G : ℕ) : ℤ) := Finset.prod_le_prod₀ (fun j _ => abs_nonneg _) hle
+    _ = ((((2 * G) ^ (others k i).card : ℕ) : ℕ) : ℤ) := by
+      rw [Finset.prod_const]
+      exact cast_pow_nat _ _
+    _ ≤ (((2 * G) ^ k : ℕ) : ℤ) :=
+      Nat.cast_le.mpr (Nat.pow_le_pow_right (by omega : 0 < 2 * G) (card_others_le k i))
+
+/-- The accumulator after `m` passes: the numerator is below the `m`th power of twice
+the factor `P = A (2G)^k` and the denominator below the `m`th power of `P` itself. -/
+theorem abs_lagAcc_le (t : ℕ → ℕ) (a : ℕ → ℤ) {c : ℤ} {k A G : ℕ} (hA : ∀ i < k, |a i| ≤ A)
+    (hc : |c| ≤ A) (hG : ∀ j < k, (t j : ℤ) ≤ G) (hG1 : 1 ≤ G) (m : ℕ) (hm : m ≤ k) :
+    |lagAccN t a c k m| ≤ ((2 * (A * (2 * G) ^ k) : ℕ) : ℤ) ^ m ∧
+      |lagAccD t a c k m| ≤ ((A * (2 * G) ^ k : ℕ) : ℤ) ^ m := by
+  induction m with
+  | zero => simp [lagAccN, lagAccD]
+  | succ m ih =>
+    obtain ⟨e1, e2⟩ := ih (by omega)
+    have hP : (0 : ℤ) ≤ ((A * (2 * G) ^ k : ℕ) : ℤ) := by positivity
+    have hA0 : (0 : ℤ) ≤ (A : ℤ) := by exact_mod_cast Nat.zero_le A
+    have hN : |lagNum t k m| ≤ ((G ^ k : ℕ) : ℤ) := abs_lagNum_le hG hG1
+    have hD : |lagDen t k m| ≤ (((2 * G) ^ k : ℕ) : ℤ) := abs_lagDen_le (by omega) hG hG1
+    have hGD : ((G ^ k : ℕ) : ℤ) ≤ (((2 * G) ^ k : ℕ) : ℤ) :=
+      Nat.cast_le.mpr (Nat.pow_le_pow_left (by omega) k)
+    have hP1 : |c * lagDen t k m| ≤ ((A * (2 * G) ^ k : ℕ) : ℤ) := by
+      rw [abs_mul]
+      refine le_trans (mul_le_mul hc hD (abs_nonneg _) hA0) ?_
+      exact le_rfl
+    have hP2 : |a m * lagNum t k m| ≤ ((A * (2 * G) ^ k : ℕ) : ℤ) := by
+      rw [abs_mul]
+      refine le_trans (mul_le_mul (hA m (by omega)) (le_trans hN hGD) (abs_nonneg _) hA0) ?_
+      exact le_rfl
+    have hPm : ((A * (2 * G) ^ k : ℕ) : ℤ) ^ m ≤ ((2 * (A * (2 * G) ^ k) : ℕ) : ℤ) ^ m :=
+      pow_le_pow_left₀ hP (by
+        exact_mod_cast Nat.le_mul_of_pos_left _ (by omega : (0:ℕ) < 2)) m
+    have h2P0 : (0 : ℤ) ≤ ((2 * (A * (2 * G) ^ k) : ℕ) : ℤ) := by positivity
+    constructor
+    · rw [lagAccN]
+      refine le_trans (abs_add_le _ _) ?_
+      simp only [abs_mul, pow_succ]
+      have h9 : |lagAccN t a c k m| * (|c| * |lagDen t k m|) ≤
+          ((2 * (A * (2 * G) ^ k) : ℕ) : ℤ) ^ m * ((A * (2 * G) ^ k : ℕ) : ℤ) := by
+        have h9' : |lagAccN t a c k m| * |c * lagDen t k m| ≤
+            ((2 * (A * (2 * G) ^ k) : ℕ) : ℤ) ^ m * ((A * (2 * G) ^ k : ℕ) : ℤ) :=
+          mul_le_mul e1 hP1 (abs_nonneg _) (pow_nonneg h2P0 m)
+        rwa [abs_mul] at h9'
+      have h10 : |a m| * |lagNum t k m| * |lagAccD t a c k m| ≤
+          ((A * (2 * G) ^ k : ℕ) : ℤ) * ((A * (2 * G) ^ k : ℕ) : ℤ) ^ m := by
+        have h10' : |a m * lagNum t k m| * |lagAccD t a c k m| ≤
+            ((A * (2 * G) ^ k : ℕ) : ℤ) * ((A * (2 * G) ^ k : ℕ) : ℤ) ^ m :=
+          mul_le_mul hP2 e2 (abs_nonneg _) hP
+        rwa [abs_mul] at h10'
+      have h11 : ((A * (2 * G) ^ k : ℕ) : ℤ) * ((A * (2 * G) ^ k : ℕ) : ℤ) ^ m ≤
+          ((A * (2 * G) ^ k : ℕ) : ℤ) * ((2 * (A * (2 * G) ^ k) : ℕ) : ℤ) ^ m :=
+        mul_le_mul_of_nonneg_left hPm hP
+      have h12 : ((2 * (A * (2 * G) ^ k) : ℕ) : ℤ) = 2 * ((A * (2 * G) ^ k : ℕ) : ℤ) := by
+        push_cast
+        ring
+      have h13 : ((2 * (A * (2 * G) ^ k) : ℕ) : ℤ) ^ m * ((2 * (A * (2 * G) ^ k) : ℕ) : ℤ) =
+          2 * (((2 * (A * (2 * G) ^ k) : ℕ) : ℤ) ^ m * ((A * (2 * G) ^ k : ℕ) : ℤ)) := by
+        rw [h12]
+        ring
+      nlinarith [h13]
+    · rw [lagAccD, abs_mul]
+      calc |lagAccD t a c k m| * |c * lagDen t k m| ≤
+            |lagAccD t a c k m| * ((A * (2 * G) ^ k : ℕ) : ℤ) :=
+            mul_le_mul_of_nonneg_left hP1 (abs_nonneg _)
+        _ = ((A * (2 * G) ^ k : ℕ) : ℤ) * |lagAccD t a c k m| := mul_comm _ _
+        _ ≤ ((A * (2 * G) ^ k : ℕ) : ℤ) * ((A * (2 * G) ^ k : ℕ) : ℤ) ^ m :=
+            mul_le_mul_of_nonneg_left e2 hP
+        _ = ((A * (2 * G) ^ k : ℕ) : ℤ) ^ (m+1) := by
+          rw [mul_comm]
+          exact (pow_succ _ m).symm
+
+/-- The bit bound of the accumulated pair: the exponent of the power of two that bounds
+both of its components, for values and a common denominator below `2^β` and points
+below `2^g`. -/
+def lagBits (k g β : ℕ) : ℕ := k * (1+β) + (g+1) * k * k
+
+theorem lagAcc_le_two_pow (t : ℕ → ℕ) (a : ℕ → ℤ) {c : ℤ} {k A G β g : ℕ}
+    (hA : ∀ i < k, |a i| ≤ A) (hc : |c| ≤ A) (hG : ∀ j < k, (t j : ℤ) ≤ G) (hG1 : 1 ≤ G)
+    (hβ : A ≤ 2 ^ β) (hg : G < 2 ^ g) :
+    |lagAccN t a c k k| ≤ ((2 ^ lagBits k g β : ℕ) : ℤ) ∧
+      |lagAccD t a c k k| ≤ ((2 ^ lagBits k g β : ℕ) : ℤ) := by
+  have h1 := abs_lagAcc_le t a hA hc hG hG1 k le_rfl
+  have h2G : (2 * G) ^ k ≤ 2 ^ ((g+1) * k) := by
+    calc (2 * G) ^ k ≤ (2 ^ (g+1)) ^ k := Nat.pow_le_pow_left (by omega) k
+      _ = 2 ^ ((g+1) * k) := (pow_mul 2 (g+1) k).symm
+  have hP : A * (2 * G) ^ k ≤ 2 ^ (β + (g+1) * k) := calc
+      A * (2 * G) ^ k ≤ 2 ^ β * 2 ^ ((g+1) * k) := Nat.mul_le_mul hβ h2G
+      _ = 2 ^ (β + (g+1) * k) := (pow_add 2 β ((g+1) * k)).symm
+  have h2P : 2 * (A * (2 * G) ^ k) ≤ 2 ^ ((1+β) + (g+1) * k) := calc
+      2 * (A * (2 * G) ^ k) ≤ 2 * 2 ^ (β + (g+1) * k) := by omega
+      _ = 2 ^ (1 + (β + (g+1) * k)) := by rw [pow_add]; ring
+      _ = 2 ^ ((1+β) + (g+1) * k) := by congr 1; ring
+  have e3 : ((1+β) + (g+1) * k) * k = lagBits k g β := by unfold lagBits; ring
+  have e4 : (β + (g+1) * k) * k ≤ lagBits k g β := by
+    unfold lagBits
+    rw [add_mul, add_mul, mul_comm β k]
+    exact Nat.add_le_add_right (Nat.mul_le_mul_left k (Nat.le_add_left β 1)) _
+  have h3 : (2 * (A * (2 * G) ^ k)) ^ k ≤ 2 ^ (lagBits k g β) := by
+    calc (2 * (A * (2 * G) ^ k)) ^ k ≤ (2 ^ ((1+β) + (g+1) * k)) ^ k :=
+          Nat.pow_le_pow_left h2P k
+      _ = 2 ^ (((1+β) + (g+1) * k) * k) := (pow_mul 2 ((1+β) + (g+1) * k) k).symm
+      _ = 2 ^ (lagBits k g β) := by rw [e3]
+  have h4 : (A * (2 * G) ^ k) ^ k ≤ 2 ^ (lagBits k g β) := calc
+      (A * (2 * G) ^ k) ^ k ≤ (2 ^ (β + (g+1) * k)) ^ k := Nat.pow_le_pow_left hP k
+      _ = 2 ^ ((β + (g+1) * k) * k) := (pow_mul 2 (β + (g+1) * k) k).symm
+      _ ≤ 2 ^ (lagBits k g β) := Nat.pow_le_pow_right (by decide) e4
+  exact ⟨le_trans h1.1 (Nat.cast_le.mpr h3), le_trans h1.2 (Nat.cast_le.mpr h4)⟩
+
+end HasseCounting.Stack.Lagrange
