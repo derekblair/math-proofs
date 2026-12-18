@@ -64,6 +64,12 @@ noncomputable def iterIntegral : (K : ℕ) → ((Fin K → ℝ) → ℝ) → ℝ
   | 0, f, _ => f 0
   | K + 1, f, y => ∫ z in (0 : ℝ)..y, iterIntegral K (fun x => f (Fin.snoc x z)) z
 
+@[simp] theorem iterIntegral_zero (f : (Fin 0 → ℝ) → ℝ) (y : ℝ) : iterIntegral 0 f y = f 0 := rfl
+
+@[simp] theorem iterIntegral_succ (K : ℕ) (f : (Fin (K + 1) → ℝ) → ℝ) (y : ℝ) :
+    iterIntegral (K + 1) f y
+      = ∫ z in (0 : ℝ)..y, iterIntegral K (fun x => f (Fin.snoc x z)) z := rfl
+
 /-- Every finite sum of monomials integrates term by term to the prefix product. -/
 theorem iterIntegral_sum_monomial {A : Type*} (K : ℕ) (s : Finset A) (c : A → ℝ)
     (e : A → Fin K → ℕ) (y : ℝ) :
