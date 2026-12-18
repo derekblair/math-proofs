@@ -1,0 +1,4 @@
+import FixedQuotientCounting
+#check FixedQuotient.card_realized_types
+#print axioms FixedQuotient.iso_of_same_charged_data
+#print axioms FixedQuotient.card_realized_types

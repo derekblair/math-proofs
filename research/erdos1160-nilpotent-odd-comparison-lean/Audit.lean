@@ -1,0 +1,9 @@
+import NilpotentOddComparison
+#check NilpotentOddComparison.sylowProduct
+#check NilpotentOddComparison.sylowTypeBound
+#check NilpotentOddComparison.prod_power_upper
+#check NilpotentOddComparison.oddNilpotentComparison
+#print axioms NilpotentOddComparison.sylowProduct
+#print axioms NilpotentOddComparison.sylowTypeBound
+#print axioms NilpotentOddComparison.prod_power_upper
+#print axioms NilpotentOddComparison.oddNilpotentComparison

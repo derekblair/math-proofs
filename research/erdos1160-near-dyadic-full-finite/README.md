@@ -1,0 +1,5 @@
+# Full finite comparison for orders 3·2^a, 0≤a≤23
+
+This compares the entire group count at each order 3·2^a with that at order 2^(a+2), not separate inequalities for each partial group class. The first ten comparisons replay directly against historical exact group-order counts and the stated dyadic lower comparator. From a=10 through 23 the proof instead uses the equivariant tower and the joint dyadic reservoir rather than a catalogue for the source order.
+
+Source: [proof](PROOF.md), [exact receipt](REPLAY.log), [prior marked-pair and moving-core bounds](../erdos1160-even-moving-core/erdos1160-even-moving-core-proof.md), [split marker injection](../erdos1160-even-markers/erdos1160-even-markers-proof.md), and [joint defect-two reservoir](../erdos1160-near-dyadic-effective-tail/README.md). Run `sh replay.sh PATH-TO-gnu50000.txt` with the file cited in the proof; its bytes are verified. The written proof and exact replay passed independent audit. Not a Lean proof or a complete Erdős #1160 resolution; this packet gives no result for a≥24 or other mixed even orders.

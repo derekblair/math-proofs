@@ -1,0 +1,8 @@
+34 Counter({4: 11, 8: 11, 2: 7, 16: 3, 1: 1, 32: 1})
+25 catalogue a0..6 PASS
+{"bad":[],"minimum":16,"exponents":13,"first":7,"mapRows":2331,"fRows":2527,"baseRows":18725}
+25 small exact 7..19 PASS
+{"bad":[],"minimum":10,"exponents":364,"first":20,"mapRows":4773664,"fRows":110317040,"baseRows":462409664}
+25 finite 20..383 PASS
+25 analytic PASS 14449/38400 338591/8192000 347243/7500 475970833/2016000000 1961529/32000000 986190151/288000000
+low 87305100296137/1188632199168000 (292, 292)

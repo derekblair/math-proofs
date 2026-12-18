@@ -1,0 +1,22 @@
+Mathlib d13f23b723b8a846827a245b89c10fc7d3f11612
+Lean (version 4.34.1, x86_64-unknown-linux-gnu, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)
+FrattiniAutKernel.frattini_kernel_dvd.{u_1} {G : Type u_1} [Group G] [Finite G] {p : ℕ} [pp : Fact (Nat.Prime p)]
+  (hp : IsPGroup p G) :
+  ∃ s h,
+    Nat.card G = p ^ h ∧
+      Nat.card (G ⧸ frattini G) = p ^ s ∧
+        Nat.card ↥FrattiniAutKernel.frattiniAction.ker ∣ p ^ (s * (h - s)) ∧
+          IsPGroup p ↥FrattiniAutKernel.frattiniAction.ker
+FrattiniAutKernel.automorphism_group_dvd.{u_1} {G : Type u_1} [Group G] [Finite G] {p : ℕ} [Fact (Nat.Prime p)]
+  (hp : IsPGroup p G) :
+  ∃ s h,
+    Nat.card G = p ^ h ∧
+      Nat.card (G ⧸ frattini G) = p ^ s ∧ Nat.card (MulAut G) ∣ p ^ (s * (h - s)) * Nat.card (MulAut (G ⧸ frattini G))
+'FrattiniAutKernel.kernel_card_dvd' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FrattiniAutKernel.frattiniAction_ker' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FrattiniAutKernel.frattini_kernel_dvd' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FrattiniAutKernel.automorphism_group_dvd' depends on axioms: [propext, Classical.choice, Quot.sound]
+940d43a28de590fb9894d3a77605495c8035afa8e90944c4e7faa81cfef96898  CentralFrattini.lean
+db5b5498d4a5fe7bb4f97ef7b2c7002f1d5d38c55466225f537dfb783f5435f7  FrattiniRank.lean
+1d6553b33ebb240038d3f7230741d6b3fe31743f5f2cbd6db04453eb9de2dffa  FrattiniAutKernel.lean
+b8316e33980c6e390de9513f8a89d1000dc02012ef88e5884243e5f6335fd200  Audit.lean

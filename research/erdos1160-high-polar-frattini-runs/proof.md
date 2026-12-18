@@ -1,0 +1,39 @@
+# Cohomological descent along arbitrary high-polar Frattini runs
+
+Let Q=E×B be a finite 2-group with E elementary of dimension f. Let σ be an automorphism of odd finite order, fixing E pointwise and preserving B. Let D≅C₂^r be a fixed elementary central kernel, and consider an equivariant extension
+1→D→G→Q→1
+whose coordinate classes q₁,…,q_r lie in H²(Q,F₂)^σ. Write U for their span; suppose they are independent. For every q∈U denote by b(q) the polar form of the restricted binary quadratic q|E.
+
+**Theorem.** Assume that for each nonzero subspace J≤U of dimension j, at least one element of J has polar rank greater than 2j. Then inflation induces an isomorphism
+  H²(Q,F₂)^σ / U  ≅  H²(G,F₂)^σ.
+In fact the analogous statement before taking σ-invariants holds as well. A sufficient special case is that every nonzero polar combination in U has rank greater than 2r. A second sufficient case is an ordered basis satisfying: all combinations involving q_j but no later basis vectors have polar rank greater than 2j. No other dependence on the number of layers is needed.
+
+## Exterior obstruction
+
+For a homogeneous quadratic q on E, write b(q) as its alternating two-form in the exterior algebra over F₂. The squarefree cubic part of lq in the polynomial algebra is l∧b(q). The squarefree cubic part of Sq¹(q) is zero, with the polar coefficient on x_i x_j instead producing x_i² x_j+x_i x_j².
+
+Suppose Σ_i l_i∧b(q_i)=0 on E. Choose a basis l'_1,…,l'_j for the span of the coefficient linears, and write the same sum as Σ_a l'_a∧b(q'_a). The coefficient matrix has row rank j, so the q'_a are independent combinations of the original independent q_i. Extend the coefficient span L to a basis of E*. The component with precisely one L coordinate implies that each b(q'_a) maps to zero in the exterior square modulo L. Thus every form in the subspace J=⟨q'_a⟩ has polar rank≤2j: a two-form in L∧E* is a sum of at most j wedges l'_a∧u_a and each term has rank≤2. The hypothesis excludes this if j>0. In the ordered-basis sufficient case, take a vector in J involving its largest basis index i; necessarily i≥j, so that vector has rank>2i≥2j instead.
+
+## LHS verification
+
+Use the multiplicative LHS spectral sequence with F₂ coefficients. A basis z_i of H¹(D) has d₂(z_i)=q_i. Its transgression removes precisely U from (2,0). The d₂ on (1,1) is the linear-multiplication syzygy map. Decompose H*(Q) by E-degree via Künneth. A syzygy first restricts to the pure polynomial ring on E. The exterior obstruction forces every E-linear coefficient to vanish. In E-degree two and B-degree one, the remaining equation then forces all B-linear coefficients zero, since the independent pure E quadratics multiply these coefficients. Pure E independence follows already from injectivity of the polar map by the j=1 hypothesis. Thus (1,1) contributes nothing to total degree two.
+
+In (0,2), the mixed products z_i z_j for i<j are killed: their images q_i⊗z_j+q_j⊗z_i are independent because the q_i are, and the kernel squares have zero d₂. For the squares, the mod-two transgression identity d₃(z_i²)=Sq¹(q_i) modulo the d₂ ideal is [Kudo's theorem](https://doi.org/10.2206/kyushumfs.9.79), applied to the fibration of classifying spaces. If a nonzero Sq¹ combination were a linear combination of the q_i with degree-one coefficients on Q, restrict to E. Its squarefree component yields the exterior relation already excluded, so the restricted linear coefficients all vanish. Then Sq¹ of the nonzero combination on E would be zero; this is impossible since its polar form is nonzero. Thus the surviving square subspace also contributes nothing. No other LHS differential can affect degree two in the quotient row. It follows that the whole degree-two cohomology is indeed the inflated quotient. Taking σ-invariants preserves this conclusion (odd order gives exactness); the argument is natural for any additional automorphism of the extension such as a compatible τ.
+
+## Counting application
+
+Suppose one follows a tower of single fixed elementary Frattini extensions with the ordered-rank condition. After each good prefix all classes inflate from the original Q, so the prefix is itself a fiber product of elementary central extensions of Q. Its elementary kernel is fixed by σ and can be accounted for as one rank-r layer. Up to change of kernel basis, such a layer is determined by its r-dimensional subspace U of H²(Q)^σ: v independent coordinate classes become equivalent if related by GL(r,2), as follows directly from classification of central extensions by cohomology. Thus a dimension bound m on the original invariant space gives at most Gaussian(m,r) classes with the base held fixed. This is an upper count; no claim that every subspace meets the polar criterion is needed. The future number of choices for each additional fixed cocycle starts at m−r rather than allowing cumulative growth.
+
+For a first failure at step j after a good prefix with independent pure polar forms, a bad inflated class modulo the preceding span has at least one representative with polar rank≤2j on E. If A=binomial(f,2), at most 2^(m−A) times the number of such alternating forms need be charged: restriction to the pure E summand gives a surjection onto all alternating forms, and every bad coset has at least one counted representative. The alternating count is exact, using Gaussian(f,2d)|GL(2d,2)|/|Sp(2d,2)| for each rank 2d. This is a count of failed *coefficient options*, not an assertion that a failed extension has small later growth. One must still pay for failed branches in any use on a full group-order comparison.
+
+## Uniform failure bound when the pure restrictions stay independent
+
+Without any polar-rank hypothesis, if the pure restrictions q_i|E are linearly independent, then the same elementary central layer satisfies
+  dim H²(G)^σ ≤ dim H²(Q)^σ + binomial(r,2).
+To bound the syzygies in the LHS, first work over the polynomial ring on E. In a fixed monomial order row-reduce the pure quadratics to distinct leading monomials M_i of degree two. The degree-three products x_j q_i have leading monomials x_j M_i. For a fixed i these f monomials are distinct, and for each i≠i' the two lists have at most one common monomial, since the least common multiple of distinct degree-two monomials has degree at least three and any common degree-three multiple must equal it. Thus there are at least rf−binomial(r,2) distinct lead monomials, giving linearly independent representatives and bounding the pure linear syzygy dimension by binomial(r,2). On Q, restriction of a syzygy to E is injective on the syzygy space: if all E-linear coefficients vanish, the degree-two-in-E and degree-one-in-B coefficients vanish by independence of the pure forms, as above. In LHS, the known r inflation losses and possible r kernel squares cancel, while mixed kernel products are killed. This proves the bound. It is a fallback for failed high-rank prefixes with independent pure classes, not a claim that a noninflated extension fits in the same elementary layer.
+
+## Unbounded nonvacuous examples
+
+Let E=F_(2^R)² and q_α(x,y)=Tr(αxy). Its polar is Tr(α(xy'+x'y)), of full rank 2R for every nonzero α by the nondegenerate field trace pairing. For any binary r-dimensional parameter subspace with r<R, every nonzero combination therefore has rank 2R>2r. Taking R arbitrarily large with r=R−1 gives unbounded high-rank runs with r close to half the dimension of E. One may freely use a direct factor B and an odd action on B, or realize the case B trivial. The small exact control verifies the trace form ranks in characteristic two over F_(2^R) for R=2 through 6; it is only a sanity check, not a premise.
+
+This applies to an infinite subfamily and certifies its cohomological descent. It does not close any full new exponent, certify the complete group-enumeration conjecture, or establish priority or end-to-end Lean verification.

@@ -1,0 +1,403 @@
+"""Complete near-dyadic finite row a=35."""
+from functools import cache
+from math import prod,comb
+@cache
+def gl(d):
+    return prod(2**d-2**i for i in range(d))
+@cache
+def gauss4(s):
+    return prod(2**s-2**i for i in range(4))//gl(4)
+@cache
+def good(k,l,e):
+    # k: Frattini rank. l: central kernel dimension. e: inflation kernel upper.
+    N=k*(k+1)//2
+    if not k or N<=e:return 0
+    U=2**(l*N)
+    polarity=(2**k-1)*(1+(2**l-1)*(2**(k-1)-1))*2**(l*(N-k+1))
+    dependence=(2**l-1)*2**((l-1)*N+e)
+    return max(0,U-polarity-dependence)
+@cache
+def gauss(d,k):
+    return prod(2**d-2**i for i in range(k))//gl(k)
+@cache
+def alt_orbit(d,r):
+    t=r//2
+    sp=2**(t*t)*prod(2**(2*i)-1 for i in range(1,t+1))
+    return gauss(d,r)*gl(r)//sp
+@cache
+def alpha(d,c,kind):
+    G=gl(d)
+    if kind==1: # all squares
+        return min(2*G,7*(G//gauss(d,c)))
+    if not kind:return 2*G
+    r=min(alt_orbit(d,j) for j in range(2,d+1,2))
+    F=min(2*G, 8*(2**min(c,d*(d-1)//2)-1)*(G//r))
+    if kind>=3:
+        q=gauss(d,2)
+        F=min(F,7*(G//q))
+        if kind==3:F=min(F,13*(G//(3*q))) # line inside W
+        if kind==4:F=min(F,34*(G//((2**d-4)*q))) # line outside W
+    return F
+def funded(b,d,c,kind):
+    k,_=dyadic_parameters(b+4)
+    z=b-d
+    pool=good(d,4,c)
+    if b==33 and d in (9,10):
+        z=14
+        pool-=15*2**(4*d*(d+1)//2+(b-d)-d*(d-1)//2)
+    K=(2 if d==k else 1)*gl(4)*gauss4(z+4)*alpha(d,c,kind)*(2**(b-d+1)+3)
+    return pool>=2**(4*c)*K
+
+def core_types_remaining(b,d):
+    if b==d:
+        return int(not funded(b,d,0,0))
+    N=d*(d+1)//2
+    e=b-d
+    A=3*(d//2+1)
+    U=0
+    for c in range(1,min(e,N)+1):
+        s=e-c
+        C=c*(c-1)//2
+        F=A*2**((c-1)*N-C)
+        X=N+min(C,d*(c-1))
+        def term(kind,g):
+            return 0 if funded(b,d,c,kind) else 2**(s*X+g*s*(s-1)//2)
+        if c<=d: # The square subspace has dimension d.
+            U+=term(1,0 if c==1 else c)
+        if d==1:
+            continue # all quadratic forms are squares
+        if c==1:
+            U+=F*term(2,0)
+        elif c!=2:
+            U+=F*term(2,d)
+        else:
+            T=F*term(2,d)
+            # One initial isotype for each split of the common factor line.
+            R=F*term(2,min(c,d))+term(3,d)
+            if d>=3:R+=term(4,d)
+            U+=min(T,R)
+    return U
+
+def dyadic_parameters(m):
+    z=(-3,-2,-1)[m%3];l=(m-z)//3;k=m-l
+    return k,l
+@cache
+def gaussian(n,k,q=2):
+    if k<0 or k>n:return 0
+    if k==0 or k==n:return 1
+    return gaussian(n-1,k-1,q)+q**k*gaussian(n-1,k,q)
+@cache
+def kpair(n):
+    I=[0]*(n//2+1)
+    for d in range(1,n//2+1):
+        I[d]=(2**d-sum(j*I[j] for j in range(1,d) if d%j==0))//d
+    D=[1]+[0]*n
+    for a in range(1,n+1):
+        mul=1 if a%2 else 1+sum(I[d] for d in range(1,a//2+1) if (a//2)%d==0)
+        old=D
+        D=[sum(comb(mul+i-1,i)*old[k-i*a] for i in range(k//a+1)) for k in range(n+1)]
+    return D[n]
+@cache
+def tauprofile(j,m,s):
+    if not j:return (1,)*(m//2+1)
+    old=tauprofile(j-1,m+s,s)
+    a=[0]*(m//2+1)
+    best=0
+    for r in range(m//2,-1,-1):
+        x=(2**(m-r)-2**r)*old[r]
+        if r:x+=(2**r-1)*old[r-1]
+        best=max(best,x)
+        a[r]=best
+    return tuple(a)
+def tauraw(j,m,R,s):
+    a=tauprofile(j,m,s)
+    return a[R] if R<len(a) else 0
+@cache
+def taumix(j,y,m,v,s):
+    if not y:return tauprofile(j,m,s)
+    if not j:return (2**v,)*(m//2+1)
+    old=taumix(j-1,1,m+s,v+1,s)
+    moved=tauprofile(j,m+3,s)
+    a=[0]*(m//2+1)
+    best=0
+    for r in range(m//2,-1,-1):
+        k=2**v*moved[r]+(2**(m-r)-2**r)*old[r]
+        if r:k+=(2**r-1)*old[r-1]
+        best=max(best,k)
+        a[r]=best
+    return tuple(a)
+@cache
+def count(k,non):
+    if k<0:return 0
+    answer=0
+    for s in range(k+1):
+        for t in range((k-s)//2+1):
+            w=k-s-2*t
+            for y in range(w//2+1):
+                x=w-2*y; c=s+x
+                if t==0 or t+y==1:continue
+                for rr in (range(s//2+1) if non else (0,)):
+                    D=1 if non else 2
+                    B=2*t+1-D*t
+                    A=D*(s*t+t*(t+1)//2)
+                    E=x*(s*(s+1)//2+t*t)+y*A
+                    E+=s*comb(x,2)+D*(s+t)*comb(y,2)+D*t*x*y
+                    U=0
+                    if x:
+                        fix=E-(x-1)*s-D*y*t
+                        if not non or rr==0:
+                            m0=s*(s+1)//2+t*t
+                            U+=gaussian(x+y-1,x-1,2**B)*min(2**m0,3*(s//2+1)*((2**(t*t)) if non else (t+1)))*2**(fix-m0)
+                        else:
+                            f=s-2*rr
+                            P=f*(f+1)//2
+                            U+=gaussian(x+y-1,x-1,2**B)*min(2**P,3*(f//2+1))*2**(fix-P)
+                    if x and (not non or rr<=s//2) and ((t==1 and y==1) or y==0) and x+y>=2:
+                        f=s-2*rr
+                        m0=s*(s+1)//2+t*t
+                        m1=s*t+t*(t+1)//2
+                        @cache
+                        def suffix(n,y,m,v):
+                            if non and rr:
+                                R=max(0,rr*(s-rr)-(x-n))
+                                vals=taumix(n,y,m,v,s)
+                                return vals[R]*2**sum(max(0,R-i) for i in range(n)) if R<len(vals) else 0
+                            if n==0:return 2**(D*v*y)
+                            if not y:return 2**(n*m+s*comb(n,2))
+                            return 2**m*suffix(n-1,y,m+s,v+1)+2**(D*v)*suffix(n,0,m+3,v)
+                        @cache
+                        def mixed(n,y,ell,m,v):
+                            raw=suffix(n,y,m,v)
+                            if not ell:return raw
+                            N=ell*(ell+1)//2
+                            h=s-ell-rr
+                            out=0
+                            if n:
+                                out+=3*(ell//2+1)*2**(m-N)*suffix(n-1,y,m,v+1)
+                                out+=2**(m-N-ell*h)*sum(gaussian(h,r)*mixed(n-1,y,max(0,ell-r-int(non)),m+(s-ell if r else s),v+1) for r in range(min(ell,h)+1))
+                            if y:
+                                out+=2**(D*(v-ell))*sum(gaussian(D,r)*mixed(n,0,ell-r,m+3,v) for r in range(min(D,ell)+1))
+                            return min(raw,out or raw)
+                        n=x-1
+                        high=0
+                        if f>=4 and n:
+                            A0=f*(f-1)//2
+                            lowalts=sum(1 if j==0 else alt_orbit(f,2*j) for j in range(3))
+                            high+=2**(m0-1)*suffix(n-1,y,m0-2,m1)
+                            high+=2**(m0-A0)*lowalts*suffix(n-1,y,m0,m1)
+                        H=2**(m0-f*(f+1)//2) if non else (t+1)
+                        costs=0
+                        pencil_base=0
+                        pencil_low=0
+                        for j in range(f//2+1):
+                            prob=mixed(n,y,max(0,f-rr-2*j-1-int(non)),m0,m1)
+                            if j>=2:
+                                r=s-2*j
+                                reg=2**m1 if non else min(2**(2*m1),60*min(2**(2*r),16))
+                                sing=2**s-1 if non else min(3*(2**s-1),9*min(2**r,3))
+                                def afterW(singular):
+                                    m=m0-1+int(singular)
+                                    if not n:return 1
+                                    A0=f*(f-1)//2
+                                    P0=f*(f+1)//2
+                                    lowalts=sum(1 if j0==0 else alt_orbit(f,2*j0) for j0 in range(3))
+                                    bound=2**(m0-1)*suffix(n-1,0,m-1,m1)
+                                    bound+=2**(m0-A0)*lowalts*suffix(n-1,0,m+1,m1)
+                                    bound+=2**(m0-P0)*suffix(n-1,0,m0+(s-f)+1,m1)
+                                    if singular:
+                                        bound+=2**(m0-1)*suffix(n-1,0,m,m1)
+                                    return min(bound,suffix(n,0,m,m1))
+                                highj=high
+                                if n>=2:
+                                    low6=sum(1 if q0==0 else alt_orbit(f,2*q0) for q0 in range(4))
+                                    rawgood=suffix(n-1,y,m0-2,m1)
+                                    third=0
+                                    if y:
+                                        third+=2**(D*m1)*suffix(n-1,0,m0-2,m1)+(2**s-1)*(1 if non else 3)*suffix(n-1,0,m0-1,m1)
+                                    third+=2**(m0-2)*suffix(n-2,y,m0-3,m1)
+                                    third+=2**(m0-A0)*low6*suffix(n-2,y,m0+1,m1+1)
+                                    loex=2**(m0-A0)*lowalts*suffix(n-1,y,m0-1,m1)
+                                    if j==2:loex+=210*2**(m0-f*(f+1)//2)*suffix(n-1,y,m0,m1)
+                                    highj=min(high,2**(m0-1)*min(rawgood,third)+loex)
+                                now=highj+y*(reg*afterW(False)+sing*afterW(True))
+                                prob=min(prob,now)
+                            fac=(2 if j==0 else 3)*H
+                            costs+=fac*prob
+                            if j<2:pencil_low+=fac*prob
+                            pencil_base+=fac*(prob if j<2 else min(mixed(n,y,max(0,f-rr-2*j-1-int(non)),m0,m1),y*(reg*afterW(False)+sing*afterW(True))) if y else (prob if j<2 else 0))
+                        if not non and t==1 and s>=3:
+                            generic0=2*H*mixed(n,y,max(0,s-1),m0,m1)
+                            generic1=3*H*mixed(n,y,max(0,s-3),m0,m1)
+                            exact0=mixed(n,y,s,m0-1,m1)+mixed(n,y,s-1,m0,m1)+mixed(n,y,s-1,m0-1,m1)
+                            exact1=mixed(n,y,s-2,m0,m1)+3*mixed(n,y,s-2,m0-1,m1)+2*mixed(n,y,s-3,m0-1,m1)
+                            adjustment=(generic0-min(generic0,exact0))+(generic1-min(generic1,exact1))
+                            costs-=adjustment
+                            pencil_base-=adjustment
+                            pencil_low-=adjustment
+                        if n:
+                            pencil=kpair(f)*2**(2*f+2*(m0-f*(f+1)//2))*suffix(n-1,y,m0,m1)
+                            costs=min(costs,pencil_base+pencil)
+                            if y and not non:
+                                PW=kpair(s)*2**(2*s+2)*(2**(2*m1)*suffix(n-1,0,m0+1,m1)+3*(2**s-1)*suffix(n-1,0,m0,m1))
+                                costs=min(costs,pencil_low+pencil+PW)
+                                if t==1 and s>=3:
+                                    def lm(ell,mm):
+                                        return 2**(2*(m1-ell))*sum(gaussian(2,r)*mixed(n,0,ell-r,mm,m1) for r in range(min(2,ell)+1))
+                                    lowW=lm(s,m0+2)+2*lm(s-1,m0+1)+2*lm(s-2,m0+1)+2*lm(s-2,m0)+2*lm(s-3,m0)
+                                    K=kpair(s)*2**(2*s+2)
+                                    lowFixAll=K*suffix(n-1,1,m0,m1)+16*suffix(n-1,1,m0+1,m1)
+                                    if n>=2:
+                                        nextfixed=K*2**m0*(suffix(n-2,1,m0,m1)+suffix(n-2,1,m0+3,m1+1))
+                                        nextmoving=K*(2**(2*m1)*suffix(n-1,0,m0,m1)+3*(2**s-1)*suffix(n-1,0,m0+1,m1))
+                                        nextmoving+=64*2**(2*m1)*suffix(n-1,0,m0+2,m1)
+                                        nextmoving+=12*3*(s//2+1)*2**(2*m1)*suffix(n-1,0,m0+3,m1)
+                                        lowFixAll=min(lowFixAll,nextfixed+nextmoving+16*suffix(n-1,1,m0+1,m1))
+                                    noninf=suffix(n-1,1,m0,m1)
+                                    if n>=2:
+                                        nf=2**m0*suffix(n-2,1,m0+1,m1)
+                                        nm=2**(2*m1)*suffix(n-1,0,m0,m1)+3*(2**s-1)*suffix(n-1,0,m0+1,m1)
+                                        noninf=min(noninf,nf+nm)
+                                    lowFixAll+=kpair(s)*2**(2*s+3)*noninf
+                                    costs=min(costs,lowW+lowFixAll+PW)
+                        if not non and not y and n:
+                            K=kpair(s)*2**(2*s+2*t*t)
+                            pairs=K*suffix(n-1,0,m0,m1)+16*suffix(n-1,0,m0+1,m1)
+                            noninfl=2*K*suffix(n-1,0,m0,m1)
+                            if n>=2:
+                                rrfix=K*2**m0*(suffix(n-2,0,m0,m1)+suffix(n-2,0,m0+3,m1+1))
+                                pairs=min(pairs,rrfix+16*suffix(n-1,0,m0+1,m1))
+                                noninfl=min(noninfl,2*K*2**m0*suffix(n-2,0,m0+1,m1))
+                            costs=min(costs,pairs+noninfl)
+                        U=min(U,costs)
+                    if y:
+                        moving=E+B*x-2*t*x-D*(s+t)*(y-1)
+                        singular=(2**s-1)*((2**t-1) if non else (4**t-1))
+                        first=2**A
+                        sing=singular
+                        if t==1:
+                            first=min(first,(12 if rr==1 else 1340) if non and rr else (20 if non else 7))
+                            sing=min(sing,(3 if rr==1 else 30) if non and rr else (3 if non else 1))
+                        elif not non:
+                            first=min(first,2**(t*(t+1))*sum(gaussian(2*t,r) for r in range(2*t+1)))
+                            sing=min(sing,4**t-1)
+                        R=first*2**(moving-x-A)
+                        S=sing*2**(moving-A)
+                        W=R+S
+                        if x and y==1 and (t==1 or not non):
+                            u=max(0,s-2*rr-(1 if non else 2*t))
+                            v=max(0,s-2*rr-1)
+                            C=3*(u//2+1)
+                            D0=3*(v//2+1)
+                            V=first*C*2**(moving-x-A-u*(u+1)//2)+sing*D0*2**(moving-A-v*(v+1)//2)
+                            @cache
+                            def tail(rem,ell,m,allow):
+                                if not rem:return 1
+                                raw=2**(rem*m+s*comb(rem,2))
+                                if not ell or not allow:return raw
+                                P=ell*(ell+1)//2
+                                h=s-ell-(rr if non else 0)
+                                gr=3*(ell//2+1)*2**(rem*m+s*comb(rem-1,2)-P)
+                                bad=sum(gaussian(h,r)*tail(rem-1,max(0,ell-r-int(non)),m+(s-ell if r else s),True)
+                                         for r in range(min(h,ell)+1))
+                                if ell>=4 and rem>=2:
+                                    j=rem-2
+                                    lowalt=sum(1 if r==0 else alt_orbit(ell,2*r) for r in range(3))
+                                    choices=2**(m-1)
+                                    exceptional=min(choices,2**max(0,m-ell*(ell-1)//2)*lowalt)
+                                    dependent=2**(m-P)
+                                    suffix=choices*2**(j*(m-2)+s*comb(j,2))
+                                    suffix+=exceptional*2**(j*m+s*comb(j,2))
+                                    suffix+=dependent*2**(j*(m+s-ell-1)+s*comb(j,2))
+                                    high=3*(ell//2-1)*2**(m-P)*suffix
+                                    if not non:
+                                        hi=0
+                                        AP=ell*(ell-1)//2
+                                        def rawtail(n,v):
+                                            return 2**(n*v+s*comb(n,2))
+                                        for pr in range(2,ell//2+1):
+                                            per=suffix
+                                            for J in range(2,min(pr-1,rem)+1):
+                                                ALT=sum(1 if r0==0 else alt_orbit(ell,2*r0) for r0 in range(J+1))
+                                                chosen=gaussian(m-1,J-1)*rawtail(rem-J,m-J)
+                                                for fail in range(2,J+1):
+                                                    chosen+=gaussian(m-1,fail-2)*(2**(m-AP)*ALT*rawtail(rem-fail,m-fail+1)+2**(m-P)*rawtail(rem-fail,m-fail+1+s-ell))
+                                                per=min(per,chosen)
+                                            hi+=3*per
+                                        high=2**(m-P)*hi
+                                    paired=kpair(ell)*2**(2*ell+2*(m-P))*2**(j*m+s*comb(j,2))
+                                    sharp=kpair(ell)*2**(2*ell+2*(m-P))*2**(j*(m-1)+s*comb(j,2))
+                                    rare=2**(2*ell+2*(m-P))*2**(j*m+s*comb(j,2))
+                                    dep=3*(ell//2-1)*2**(m-P)*dependent*2**(j*(m+s-ell-1)+s*comb(j,2))
+                                    high=min(high,paired+dep)
+                                    if not non:high=min(high,sharp+3*(ell//2-1)*rare+dep)
+                                    lowq=0
+                                    for support,loss in ((1,0),(2,0),(2,1),(3,1)):
+                                        rad=max(0,ell-support)
+                                        qtail=sum(gaussian(h,r)*tail(rem-1,max(0,rad-r-int(non)),m-max(loss,bool(r)),True)
+                                                  for r in range(min(rad,h)+1))
+                                        one=2**(m-P-rad*h)*qtail
+                                        if loss:
+                                            one=min(one,paired+2**(m-P)*dependent*2**(j*(m+s-ell-1)+s*comb(j,2)))
+                                        if loss and not non:one=min(one,sharp+rare+2**(m-P)*dependent*2**(j*(m+s-ell-1)+s*comb(j,2)))
+                                        lowq+=one
+                                    raw=min(raw,high+lowq+2**(m-P-ell*h)*bad)
+                                return min(raw,gr+2**(m-P-ell*h)*bad)
+                            m0=s*(s+1)//2+t*t
+                            V=min(V,first*tail(x,u,m0,True)+sing*tail(x,v,m0+1,True))
+                            if not non and t==1:
+                                V=min(V,tail(x,s,m0,True)+3*tail(x,max(0,s-1),m0,True)+2*tail(x,max(0,s-2),m0,True)+tail(x,max(0,s-1),m0+1,True))
+                            if non and rr:
+                                startR=rr*(s-rr)
+                                baseLoss=sum(max(0,startR-i) for i in range(x))
+                                def Raw(j,m,R):
+                                    return tauraw(j,m,R,s)
+                                @cache
+                                def tail2(rem,ell,m,R):
+                                    raw=Raw(rem,m,R)
+                                    if not rem or not ell:return raw
+                                    P=ell*(ell+1)//2
+                                    h=s-ell-rr
+                                    zero=2**(m-P-ell*h-R)*sum(gaussian(h,r)*tail2(rem-1,max(0,ell-r-1),m+(s-ell if r else s),max(0,R-1))
+                                               for r in range(min(ell,h)+1))
+                                    many=3*(ell//2+1)*2**(m-P-R)*Raw(rem-1,m,R)
+                                    if ell>=4 and rem>=2:
+                                        j=rem-2
+                                        alt=sum(1 if r==0 else alt_orbit(ell,2*r) for r in range(3))
+                                        paired=kpair(ell)*2**(2*ell+2*(m-P-R))*Raw(j,m,R)
+                                        dep=2**(2*(m-P-R))*Raw(j,m+s-ell-1,max(0,R-1))
+                                        sep=2**(m-1-R)*Raw(j,m-2,R)+2**(m-ell*(ell-1)//2-R)*alt*Raw(j,m,R)
+                                        high=min(3*(ell//2-1)*2**(m-P-R)*sep,paired)+3*(ell//2-1)*dep
+                                        for support,loss in ((1,0),(2,0),(2,1),(3,1)):
+                                            rad=ell-support
+                                            a1=2**(m-P-rad*h-R)*sum(gaussian(h,r)*tail2(rem-1,max(0,rad-r-1),m-max(loss,bool(r)),R)
+                                                       for r in range(min(rad,h)+1))
+                                            if loss:a1=min(a1,paired+dep)
+                                            high+=a1
+                                        many=min(many,high)
+                                    return min(raw,zero+many)
+                                V=min(V,2**baseLoss*(first*tail2(x,u,m0,startR)+sing*tail2(x,v,m0+1,startR)))
+                            W=min(W,V)
+                        allfirst=min(2**A,16) if non and rr==1 and t==1 else first
+                        U+=gaussian(x+y-1,x,2**B)*min(allfirst*2**(moving-A),W)
+                    if not (x+y):
+                        U=1
+                    if non:
+                        Rr=rr*(s-rr)
+                        loss=sum(max(0,Rr-i) for i in range(x))
+                        U=(U*2**(s*x+2*t*y+c))//2**loss
+                    answer+=U
+    return answer
+
+for a in (35,):
+ b=a-2
+ L=sum(core_types_remaining(b,d)*(2**(2*d)+2**d*(2**(b-d)+1)) for d in range(1,b+1))
+ for d in (9,10):
+  e=b-d;N=d*(d+1)//2
+  L+=sum(2**(delta*N+d*comb(delta,2)+(e-delta)*(N+d*delta)) for delta in range(e-14))*(2**(2*d)+2**d*(2**e+1))
+ k,l=dyadic_parameters(a+2)
+ Y=good(k,l,0);Z=gl(k)*gl(l)
+ normal,non=count(a,False),count(a-1,True)
+ U=normal+non
+ assert Y>=4*L*Z and Y>=4*U*Z
+ print('RESERVOIR-FULL',a,(Y//Z).bit_length()-1,L.bit_length(),U.bit_length(),normal.bit_length(),non.bit_length())
+ print('NEAR-DYADIC-FULL-A35-EXACT-PASS')

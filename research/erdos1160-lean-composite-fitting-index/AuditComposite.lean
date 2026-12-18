@@ -1,0 +1,7 @@
+import CompositeFittingComparison
+#check CompositeFittingComparison.exact_two_prime_count
+#check CompositeFittingComparison.fitting_two_bound
+#check CompositeFittingComparison.strict_index_omega_at_most_two
+#print axioms CompositeFittingComparison.exact_two_prime_count
+#print axioms CompositeFittingComparison.fitting_two_bound
+#print axioms CompositeFittingComparison.strict_index_omega_at_most_two

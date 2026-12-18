@@ -1,0 +1,7 @@
+import OddHallSection
+#check OddHallSection.section_over_subgroup
+#check OddHallSection.lift_mixed_generators
+#print axioms OddHallSection.section_of_coprime
+#print axioms OddHallSection.section_over_subgroup
+#print axioms OddHallSection.lift_section_words
+#print axioms OddHallSection.lift_mixed_generators

@@ -1,0 +1,13 @@
+Mathlib d13f23b723b8a846827a245b89c10fc7d3f11612
+Lean (version 4.34.1, x86_64-unknown-linux-gnu, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)
+FixedQuotient.card_realized_types.{u_1, u_2, u_3, u_4, u_5, u_6} {N : Type u_1} {X : Type u_2} {U : Type u_3}
+  {V : Type u_4} [Group N] (R : Set (FreeGroup X)) (K : Subgroup N) (rel : ↑R ≃ U ⊕ V) {I : Type u_5} (G : I → Type u_6)
+  [(i : I) → Group (G i)] [Finite N] [Finite X] [Finite U] [Finite V]
+  (different : ∀ {a b : I}, Nonempty (G a ≃* G b) → a = b)
+  (realizable : ∀ (i : I), ∃ d, FixedQuotient.IsRealization R K rel d (G i)) :
+  Finite I ∧ Nat.card I ≤ Nat.card (N ≃* N) ^ Nat.card X * Nat.card ↥K ^ Nat.card U * Nat.card N ^ Nat.card V
+'FixedQuotient.iso_of_same_charged_data' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FixedQuotient.card_realized_types' depends on axioms: [propext, Classical.choice, Quot.sound]
+ce51561d0a8a35f305cba56d3ca47f528f23b0f9e83414518c90dcb6208b9639  FixedQuotient.lean
+a11a4f19d1bca4902358101a2ae9573e320f5ece78892e61f4ad53e4cd34725f  FixedQuotientCounting.lean
+ca9b2c68ada6558cf9bb97c6fb4d247a96a035e0f7344ffee9f9cbd8837febb4  Audit.lean

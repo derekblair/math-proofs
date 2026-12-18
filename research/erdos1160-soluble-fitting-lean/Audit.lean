@@ -1,0 +1,8 @@
+import SolubleFitting
+#check SolubleFitting.fitting_self_centralizing
+#check SolubleFitting.fitting_quotient_divisibility
+#print axioms SolubleFitting.self_centralizing_of_classTwo_maximal
+#print axioms SolubleFitting.fitting_nilpotent
+#print axioms SolubleFitting.le_fitting
+#print axioms SolubleFitting.fitting_self_centralizing
+#print axioms SolubleFitting.fitting_quotient_divisibility

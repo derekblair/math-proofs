@@ -1,0 +1,5 @@
+import OddSylowPlacement
+#check OddSylowPlacement.sylow_placement
+#check OddSylowPlacement.choose_cyclic_lift
+#print axioms OddSylowPlacement.sylow_placement
+#print axioms OddSylowPlacement.choose_cyclic_lift

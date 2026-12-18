@@ -1,0 +1,5 @@
+# Exponent 36: complete near-dyadic comparison
+
+For $g(n)$ the number of isomorphism classes of groups of order $n$, the full finite comparison $g(3\cdot2^{36})<g(2^{38})$ follows from [the faithful-core normal Sylow-2 bound](proof.md), the [exact S3-quotient bound](../erdos1160-a36-s3-transposition-gauge/README.md), and the common disjoint dyadic reserve in [the preceding complete finite comparison](../erdos1160-near-dyadic-full-35/README.md). The previously checked [marked residual](../erdos1160-near-dyadic-uniform-marked-demand/README.md) is also included; no receiver is spent twice. The conservative combined demand is less than 0.001263 of the reserve $Y/Z$, in particular less than one quarter. These bounds cover all permitted action types, not just sampled groups.
+
+Run `sh REPLAY.sh` with Python 3. This reproduces the complete normal count and both finite quotient checks, then uses the previously proved bounds to check the joint reserve by exact integers. The result extends the complete consecutive range to $0\le a\le36$. It does not settle $a\ge37$, other even orders, the full conjecture, or end-to-end Lean verification.

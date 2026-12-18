@@ -1,0 +1,5 @@
+# Exponent 37: complete near-dyadic comparison
+
+Write $g(n)$ for the number of group isomorphism classes at order $n$. The complete finite comparison $g(3\cdot2^{37})<g(2^{39})$ extends the consecutive verified range to $0\le a\le37$. The [normal Sylow-2 analysis](normal/proof.md) and [joint allocation proof](joint/proof.md) fund the normal and $S_3$ source counts together with the previously constructed marked-source allocation. The rank-by-rank six-inflated receiver is counted with multiplicity bounds, and overlap is paid explicitly at shared ranks. The prior [exponent-36 comparison](../erdos1160-near-dyadic-full-36/README.md) supplies the faithful-core and established reserve framework. No assumption that the relevant index-two extension splits is used.
+
+Run `sh run-cold-check.sh` under Python 3 with standard shell/hash tools. It checks both pinned prerequisites and weighted rank allocations, runs both guarded residual counts, and reproduces exact transcripts. This is not an end-to-end Lean proof, a claim for $a\ge38$, or a resolution of the full conjecture.

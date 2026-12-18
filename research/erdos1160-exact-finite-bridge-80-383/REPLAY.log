@@ -1,0 +1,4 @@
+finite BNV rows 4773664 110317040 462409664
+marked/absolute choices 5796 771
+minimum exact margin 649 [80,37879,36620,35986,37221,[6,37218,39385,41]] failed []
+whole finite bridge 80..383 PASS
