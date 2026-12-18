@@ -1,0 +1,25 @@
+# Sumner at order 20: complete eight-leaf comparison at host 38
+
+Every orientation of every 20-vertex tree with eight leaves embeds in every 38-vertex tournament. This also completes the current direct baseline for two through eight leaves, eighteen leaves, and nineteen leaves. **This does not settle order 20**: leaves nine through seventeen require a separate computation. The result is computer-assisted and not Lean-verified.
+
+## Exhaustive reduction
+
+Use the [weighted Dross–Havet bound](https://github.com/derekblair/math-proofs/blob/35dc59607c93851b26079e444b988eeeb6b290ce/research/sumner-weighted-reroot-certificate/PROOF.md), with capacity `n+L−1+floor((n+L−2−W)/2)`. At n=20, L=8, W≥3 suffices. A path with at least three directed edges gives that directly. If the longest directed path has exactly two edges, its first vertex is a source. Either its first arc has up-weight two, or that source has degree one and the root correction adds one. Thus the only remaining cases are antidirected.
+
+For antidirected trees the two directional minima sum to 24. A minimum ≤11 suffices, so only both equal to 12 remain. At n=20 the minimum along a source root is 38−3s+t, where s counts sinks and t counts sink leaves. Equality gives (s,t)=(9,1),(10,4),(11,7). A centroid census gives 28,878 vertex-centroid colored shapes, 15,742 edge-centroid colored shapes, and 212 color-swap fixed shapes, hence 22,416 reversal classes in this exceptional roster. Literal independent centroid grouping counts 14,439 with a unique centroid and 7,977 with a centroid edge, agreeing with the driver.
+
+The host-38 direct queues certify 16,415 of these classes. Median widths four through eight certify 4,541, 60, 1,356, 19, and 24, respectively, with 793,453 successful exact model comparisons. The same pinned driver reproduces the order-17 seven-leaf regression (1,297 cases, 1,777 comparisons). The two solver source files are unchanged pinned copies from [the order-17 proof](https://github.com/derekblair/math-proofs/blob/67b154e928934abd8d0e106ef3ee5cf53cf9c1d9/research/sumner-order17-host32-complete/SEVEN-LEAF-PROOF.md); the port uses actual host size 38 and proper capacities only, with orders 17, 18, and 19 supplied by verified finite predecessors including [order 19](https://github.com/derekblair/math-proofs/blob/0ac0fc2c903d034930f9e4db71bb631e8d72dac1/research/sumner-order19-host36-complete/host36/HOST36-PROOF.md).
+
+## Last terminal: swapping two sinks
+
+The independently checked terminal is an alternating 12-vertex path, `x₀,…,x₁₁`, with four outward leaves at source `x₀` and four inward leaves at sink `x₁₁`. Positions two, three, eight and nine give 24-seat same-sign placement queues in both signs. The ordered branch pairs (order, capacity) are (12,20),(7,12) or (13,24),(6,10). The order-12 branch has five leaves, so the refined capacity 20 applies. The exact jobs and directions are checked in `check-terminal.py`. Thus a host semidegree of at least 24 at any vertex already embeds the tree.
+
+Otherwise all host semidegrees are at least 14. Seat the alternating path greedily, starting `x₀` at a maximum-outdegree vertex (at least 19). The `x₁₁` image has at least three exterior predecessors. If it has exactly three, its indegree is 14 and every other heart image enters it. Swap the images of `x₉` and `x₁₁`. The old terminal receives the two required internal arcs from positions eight and ten; the original arc from position ten to position nine supplies the new final arc. The old terminal is inside the unchanged heart and cannot enter the new one, so the new endpoint has at most ten internal predecessors, and at least four exterior predecessors.
+
+Place the four incoming leaves first. The initial source image had at least eight successors outside the unchanged heart, so at least four remain for its outgoing leaves. All 20 vertices are distinct. That closes the only terminal left by width eight. A different independent Hall-first pipeline also singles out this same terminal.
+
+## Replay and scope
+
+Run `sh replay.sh` with Node.js 24 and Python 3. It verifies source digests, repeats the full exact pinned finite roster, compares the original literal output, and independently rechecks the terminal structure and 24-seat queue. The written swap proof, not a sampled tournament heuristic, handles the last case. As usual, a median-model miss is not a tournament counterexample.
+
+The baseline leaves two through seven use the integral few-leaf bound. At eighteen leaves the heart is one arc: place its images consecutively in a maximum-forward order with 2I vertices before and 2O vertices after, where I+O=18 counts leaf directions. Median feedback gives each anchor at least I preceding predecessors and O following successors after accounting for the known internal arc, so greedy attachment works. At nineteen leaves the signed star follows by score averaging. Together with the new eight-leaf result these are 31,743,290,716 of the 69,677,569,603 oriented tree types at order 20 up to reversal. No whole-order or literature-priority claim is made.
