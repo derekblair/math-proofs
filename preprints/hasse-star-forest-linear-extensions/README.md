@@ -79,8 +79,8 @@ exec 9<&-
 
 | File | SHA-256 |
 |---|---|
-| [paper.tex](paper.tex) | `40d53eab51f0ee163d4b1c03fc941378798953891247c4b07d0df4171ea02ae9` |
-| [paper.pdf](paper.pdf) | `f6f6bf1b9751010e60ee58a22496650076833c431cba247e050ff56144db4323` |
+| [paper.tex](paper.tex) | `3343c71724a91daf159751ce2f489430382022e152d9f48fdb1612e37fe52ecd` |
+| [paper.pdf](paper.pdf) | `899148ce22423adbad24c81c85a4bc73d5bc009a5a35bb304a1cfad23c02022f` |
 
 ## Citation
 
