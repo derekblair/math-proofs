@@ -1,0 +1,3 @@
+control checks: [(('all-labelled-order6', 'rich-out'), 32688), (('all-labelled-order6', 'score-split'), 80), (('many satellites', 'near-score equality', 'score-split'), 612), (('many satellites', 'seeded', 'rich-out'), 180), (('minimal s=1', 'dominated split', 'score-split'), 240), (('minimal s=1', 'seeded', 'rich-out'), 240)]
+near-equality hosts with actual poor L vertices 114 with wrong-side cross arcs 114
+distributed satellite templates 149 all witnessed

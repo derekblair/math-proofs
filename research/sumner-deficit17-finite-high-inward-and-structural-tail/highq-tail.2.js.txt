@@ -1,0 +1,331 @@
+ const n=A.length;
+ if(n===1)return 1;
+ let best=Infinity;
+ for(let r=0;r<n;r++){
+  let good=true,leaf=0,both=false;
+  const count=(v,p,d)=>{
+   if(A[v].length===1)leaf++;
+   for(const [w,dir] of A[v])if(w!==p){
+    if(dir!==d){good=false;continue;}
+    count(w,v,d);
+   }
+  };
+  for(const [w,d] of A[r])count(w,r,d);
+  both=A[r].some(e=>e[1]===1)&&A[r].some(e=>e[1]===-1);
+  if(good)best=Math.min(best,n+leaf-(both?2:1));
+ }
+ return best;
+}
+const memo=new Map();
+function seatsRaw(A){
+ const n=A.length;
+ if(n===1)return 1;
+ let best=Math.min(Math.ceil((18*n-23)/7),[0,1,2,4,6,8,10,12,14,16,18,20,22,24,26,28][n]??Infinity),leaf=A.filter(e=>e.length===1).length;
+ if(A.every(e=>e.length<=2)){
+  const anti=A.every(e=>e.length!==2||e[0][1]===e[1][1]);
+  return n+Number(anti&&[3,5,7].includes(n));
+ }
+ if(n>=5&&leaf===3)best=Math.min(best,n+1);
+ if(leaf===4||n-leaf===2||n-leaf===1)best=Math.min(best,2*n-2);
+ if(n===4&&A.some(e=>e.length===3&&Math.abs(e.reduce((s,[,d])=>s+d,0))===1))best=Math.min(best,5);
+ const bi=biArbo(A);
+ if(!Number.isFinite(bi))best=Math.min(best,4*n-2*leaf-4);
+ return Math.min(best,bi,Math.ceil(1.5*(n+leaf)-2));
+}
+function seats(A){
+ const raw=seatsRaw(A);
+ if(A.length<4||A.length>11||raw===A.length)return raw;
+ const k=key(A);if(memo.has(k))return memo.get(k);
+ const z=Math.min(raw,minimumSpine(A,allNeeds(A)).best);
+ memo.set(k,z);return z;
+}
+function branchJobs(A,path,side,need){
+ const all=[];
+ for(const [i,v] of path.entries())for(const [w,dir] of A[v]){
+  if(dir!==side||path.includes(w))continue;
+  const d=need[v][w], n=d.n;
+  const distance=side===-1?i:path.length-1-i;
+  all.push({v,w,n,u:d.u,tail:2*(d.u-n)+distance});
+ }
+ return all.sort((a,b)=>b.tail-a.tail);
+}
+function width(jobs){
+ let done=0,L=0;
+ for(const job of jobs){
+  done+=job.n;L=Math.max(L,2*done+job.tail-1);
+ }
+ return L;
+}
+function minimumSpine(A,need){
+ let best=Infinity, pathBest=null,lr=null;
+ function visit(path,v){
+  path.push(v);
+  const L=width(branchJobs(A,path,-1,need)),R=width(branchJobs(A,path,1,need));
+  const bound=path.length+L+R;
+  if(bound<best){best=bound;pathBest=path.slice();lr=[L,R];}
+  for(const [w,dir] of A[v])if(dir===1)visit(path,w);
+  path.pop();
+ }
+ for(let v=0;v<A.length;v++)visit([],v);
+ return {best,path:pathBest,LR:lr};
+}
+function allNeeds(A){
+ return A.map((e,v)=>Object.fromEntries(e.map(([w])=>{
+  const B=branch(A,w,v);
+  return [w,{n:B.length,u:seats(B)}];
+ })));
+}
+function cores(A,k){
+ // Attachment-leaf permutations of each sign fix all other vertices.
+ // In each orbit of a core, take only the initial segment of those leaves.
+ const prev=new Int8Array(A.length);prev.fill(-1);
+ const last=new Map();
+ for(const [v,d] of A[0])if(A[v].length===1){
+  if(last.has(d))prev[v]=last.get(d);
+  last.set(d,v);
+ }
+ const bits=A.map((_,i)=>1n<<BigInt(i));
+ let cur=[1n];
+ for(let t=1;t<k;t++){
+  const nxt=new Set();
+  for(const M of cur)for(let i=0;i<A.length;i++)if(M&bits[i])
+   for(const [j] of A[i])if(!(M&bits[j])&&(prev[j]<0||(M&bits[prev[j]])))nxt.add(M|bits[j]);
+  cur=[...nxt];
+ }
+ return cur;
+}
+function modelWordsSeven(){
+ const h=7, A=[], all=[], perms=[], P=[0,1,2,3,4,5,6], F=[];
+ function walk(s,p){if(!s.length){perms.push(p);return;}for(const x of s)walk(s.filter(z=>z!==x),[...p,x]);}
+ for(let v=0;v<h;v++)for(let w=v+1;w<h;w++)A.push([v,w]);
+ const count=(x)=>{x=x-((x>>>1)&0x55555555);x=(x&0x33333333)+((x>>>2)&0x33333333);return (((x+(x>>>4))&0x0f0f0f0f)*0x01010101)>>>24;};
+ walk(P,[]);
+ let mandatory=0;
+ for(const [i,[v,w]] of A.entries()){if(w===v+1)mandatory|=1<<i;else F.push(i);}
+ const inv=perms.map(p=>A.reduce((s,[v,w],i)=>s|(p.indexOf(v)>p.indexOf(w)?1<<i:0),0));
+ for(let t=0;t<1<<F.length;t++){
+  let D=mandatory;for(const [i,j] of F.entries())if(t>>i&1)D|=1<<j;
+  const z=count(D);
+  if(inv.some(q=>count(D^q)>z))continue;
+  const N=P.map(()=>P.map(()=>0));A.forEach(([v,w],i)=>{N[v][w]=D>>i&1;N[w][v]=1-N[v][w];});all.push(N);
+ }
+ return {perms,all};
+}
+
+function decKey(A,M){
+ function E(v,p){return ((M&(1n<<BigInt(v)))?2:1)+"("+A[v].filter(([w])=>w!==p).map(([w,s])=>(s===1?"+":"-")+E(w,v)).sort().join("")+")";}
+ return E(0,-1);
+}
+function prepareT(A,limit){
+ const by=[], inverse=A.map(()=>({}));
+ function needs(v,p){
+  for(const [w] of A[v])if(w!==p){
+   const B=branch(A,w,v);inverse[v][w]={n:B.length,u:seats(B)};
+   needs(w,v);
+  }
+ }
+ needs(0,-1);
+ for(let k=1;k<=limit;k++){
+  const seen=new Set();by[k]=[];
+  for(const M of cores(A,k)){
+   const key=decKey(A,M);if(seen.has(key))continue;seen.add(key);
+   const vs=A.flatMap((_,v)=>(M&(1n<<BigInt(v)))?[v]:[]),edges=[],jobs=[[],[]];
+   for(const [i,v] of vs.entries())for(const [w,s] of A[v]){
+    if(M&(1n<<BigInt(w))){if(s===1)edges.push([i,vs.indexOf(w)]);}
+    else{const {n,u}=inverse[v][w];jobs[s===-1?0:1].push({idx:i,n,u,t:2*(u-n)});}
+   }
+   by[k].push({vs,edges,jobs,mask:M});
+  }
+ }
+ return by;
+}
+function refinedWidth(jobs,side,pos,D,full=true){
+ const h=D.length;
+ const J=jobs.map(({idx,n,u,t})=>{
+  const a=pos[idx],offset=side===0?a:h-1-a;
+  let c=0;
+  if(side===0){for(let w=0;w<a;w++)c+=D[w][a];}
+  else{for(let w=a+1;w<h;w++)c+=D[a][w];}
+  return [t+(full?2*c-offset:offset),n];
+ }).sort((a,b)=>b[0]-a[0]);
+ let ans=0,run=0;for(const [t,n] of J){run+=n;ans=Math.max(ans,2*run+t-1);}return ans;
+}
+function verifyActual(a,C,ordered,independent,target=25){
+ const {L,h,R,receipts}=C, A=a.A;
+ if(L+h+R!==target||L<0||R<0||ordered.A.length!==receipts.length)throw Error('refined certificate size');
+ const words=new Set(independent.all.map(S=>S.map(r=>r.join("")).join("")));
+ let tested=0;
+ for(const [i,D] of ordered.A.entries()){
+  if(!words.delete(D.map(r=>r.join("")).join("")))throw Error('model order mismatch');
+  const {core,pos}=receipts[i], M=new Map(core.map((v,j)=>[v,pos[j]]));
+  if(!M.has(0)) throw Error("fixed adaptive core omitted qualifying center p");
+  if(M.size!==core.length||new Set(pos).size!==core.length||
+     pos.some(p=>p<0||p>=h)||core.some(v=>v<0||v>=A.length))throw Error('not injection');
+  let internal=0;
+  for(const v of core)for(const [w,s] of A[v])if(M.has(w)&&s===1){
+   if(!D[M.get(v)][M.get(w)])throw Error('refined core arc');
+   internal++;
+  }
+  if(internal!==core.length-1)throw Error('not a connected subtree');
+  let outside=new Set(A.map((_,v)=>v).filter(v=>!M.has(v))), jobs=[[],[]];
+  while(outside.size){
+   const U=new Set(), S=[outside.values().next().value];
+   while(S.length){
+    const v=S.pop();if(U.has(v))continue;U.add(v);
+    for(const [w] of A[v])if(!M.has(w)&&!U.has(w))S.push(w);
+   }
+   const values=[...U], hit=[];
+   for(const v of values){outside.delete(v);for(const [w,e] of A[v])if(M.has(w))hit.push({w,e});}
+   if(hit.length!==1)throw Error('refined component attachment');
+   const [{w,e}]=hit,z=M.get(w),n=values.length;
+   const u=seats(values.map(v=>A[v].flatMap(([w,s])=>U.has(w)?[[values.indexOf(w),s]]:[])));
+   const preceding=e===1;
+   const d=preceding?z:h-1-z;
+   const known=Array.from({length:d},(_,k)=>preceding?D[k][z]:D[z][z+1+k]).reduce((a,b)=>a+b,0);
+   const side=preceding?0:1;
+   const width=preceding?L:R;
+   jobs[side].push({n,deadline:Math.floor((width+d+1)/2)-known-u+n});
+  }
+  for(const J of jobs){
+   let placed=0;
+   for(const {n,deadline} of J.sort((a,b)=>a.deadline-b.deadline)){
+    placed+=n;if(placed>deadline)throw Error('refined actual feedback deadline');
+   }
+  }
+  tested++;
+ }
+ if(words.size)throw Error('missing independently enumerated model');
+ return tested;
+}
+function scout(A,h,patterns,target=31){
+ const all=prepareT(A,h).filter(Boolean).flat().filter(K=>K.vs.length<=h&&K.vs.includes(0))
+  .sort((a,b)=>b.vs.length-a.vs.length)
+  .map(K=>({...K,rules:Array.from({length:K.vs.length},(_,i)=>K.edges.filter(([a,b])=>Math.max(a,b)===i))}));
+ const saved=[], max=target-h, full=(1n<<BigInt(max+1))-1n;
+ let live=full,count=0;
+ for(const {word} of patterns){
+  const X=inMasks(h,word);
+  const dl=Array.from(X,(m,i)=>2*pop(m&((1<<i)-1))-i);
+  const dr=Array.from(X,(m,i)=>h-1-i-2*pop(m>>>(i+1)));
+  let cov=0n;
+  function width(jobs,pos,d){
+   const J=jobs.map(j=>[j.t+d[pos[j.idx]],j.n]).sort((a,b)=>b[0]-a[0]);
+   let r=0,z=0;for(const [t,n] of J){r+=n;z=Math.max(z,2*r+t-1);}return z;
+  }
+  function take(K,pos){
+   const L=width(K.jobs[0],pos,dl),R=width(K.jobs[1],pos,dr);
+   if(L+R>max)return false;
+   const m=((1n<<BigInt(max-R+1))-(1n<<BigInt(L)))&live;
+   if((m&~cov)===0n)return false;
+   cov|=m;return true;
+  }
+  for(const {K,pos} of saved){
+   if(K.edges.every(([a,b])=>X[pos[b]]>>pos[a]&1))take(K,pos);
+   if(cov===live)break;
+  }
+  if(cov!==live)for(const K of all){
+   const pos=[],k=K.vs.length;
+   function visit(i,used){
+    if(i===k){if(take(K,pos))saved.push({K,pos:pos.slice()});return;}
+    loop:for(let p=0;p<h&&cov!==live;p++){
+     if(used>>p&1)continue;
+     pos[i]=p;for(const [a,b] of K.rules[i])if(!(X[pos[b]]>>pos[a]&1))continue loop;
+     visit(i+1,used|1<<p);
+    }
+   }
+   visit(0,0);
+   if(cov===live)break;
+  }
+  live&=cov;count++;
+  if(!live)break;
+ }
+
+ let L=null;
+ if(live){L=0;while((live>>BigInt(L)&1n)===0n)L++;}
+ let checked=0;
+ if(live){
+  const R=target-h-L, matrices=[], receipts=[];
+  for(const {word} of patterns){
+   const X=inMasks(h,word);
+   const D=Array.from({length:h},(_,u)=>Array.from({length:h},(_,v)=>X[v]>>u&1));
+   const hit=saved.find(({K,pos})=>K.edges.every(([a,b])=>D[pos[a]][pos[b]])&&refinedWidth(K.jobs[0],0,pos,D)<=L&&refinedWidth(K.jobs[1],1,pos,D)<=R);
+   if(!hit||!hit.K.vs.includes(0))throw Error("portfolio reconstruction");
+   receipts.push({core:hit.K.vs,pos:hit.pos});
+   matrices.push(D);
+  }
+  checked=verifyActual({A},{h,L,R,receipts},{A:matrices},{all:matrices},target);
+ }
+ return {h,count,live,L,cache:saved.length,checked};
+}
+function modelSets(last){
+ let prior=[{word:0,dp:directDP(2,0)}];
+ const all={};
+ for(let h=3;h<=last;h++){const current=join(h,prior,h<last).result;checkIndependent(h,prior,current,true);all[h]=current;prior=current;}
+ return all;
+}
+function task(x,models,hs,target){
+ for(const h of hs){
+  const r=scout(x.A,h,models[h],target);
+  if(r.live)return {key:x.key,h,L:r.L,cache:r.cache,checked:r.checked};
+ }
+ return {key:x.key};
+}
+return {modelSets,task};})();
+const incoming={};
+const types=[[],["()"]];
+function construct(rem,pool,index,children,visit){
+ if(!rem){visit(children);return;}
+ for(let i=index;i<pool.length;i++){
+  const type=pool[i];if(type.b>rem)break;
+  children.push(type);
+  construct(rem-type.b,pool,i,children,visit);
+  children.pop();
+ }
+}
+function parse(code){
+ const A=[];let cursor=0;
+ function step(parent,s){
+  if(code[cursor++]!=="(")throw Error("Bad tree word");
+  const v=A.length;A.push([]);
+  if(parent>=0){A[parent].push([v,s]);A[v].push([parent,-s]);}
+  while(code[cursor]==="+"||code[cursor]==="-")step(v,code[cursor++]==="+"?1:-1);
+  if(code[cursor++]!==")")throw Error("Bad tree terminator");
+ }
+ step(-1,0);
+ if(cursor!==code.length)throw Error("Trailing tree word");
+ return A;
+}
+for(let b=2;b<=8;b++){
+ const pool=types.flatMap((bin,i)=>bin.flatMap(code=>[{b:i,word:"+"+code},{b:i,word:"-"+code}]));
+ const next=[];
+ construct(b-1,pool,0,[],children=>next.push("("+children.map(x=>x.word).sort().join("")+")"));
+ if(next.length!==[0,1,2,7,26,107,458,2058,9498][b]||new Set(next).size!==next.length)throw Error("Literal tree inventory mismatch");
+ types.push(next);
+}
+
+const cp=require('node:child_process');
+const g=cp.spawnSync(process.execPath,['--max-old-space-size=512','-e',G,'dummy','10'],{encoding:'utf8',maxBuffer:12000000});
+if(g.status!==0)throw Error(g.stderr);
+const outward=g.stdout.trim().split('\n').map(JSON.parse);
+const hist=outward.reduce((a,x)=>(a[x.t]=(a[x.t]||0)+1,a),{});
+if(JSON.stringify(hist)!==JSON.stringify({8:3,9:15,10:143}))throw Error('outward tail factors');
+const pool=types.flatMap((bin,b)=>b<2?[]:bin.map(w=>({b:b-1,word:'-'+w})));
+const patterns=adaptive.modelSets(6), result={};
+for(const n of [30,29,28]){
+ const d=n-17, qmin=d-6, host=2*n-3, left={}; let total=0, comparisons=0, bad=[];const closedWidth={},raw={};
+ for(const row of outward){
+   const e=15-row.t;if(e<qmin)continue;
+   if(!left[e]){left[e]=[];construct(e,pool,0,[],u=>{if(u.length>=qmin)left[e].push([...u.map(x=>x.word),...Array(d-u.length).fill('-()')]);});}
+   const right=['+()',...row.s.map(s=>'+'+s)];
+   raw[row.t]=(raw[row.t]||0)+1;
+   for(const unit of left[e]){
+    const word='('+[...right,...unit].sort().join('')+')', A=parse(word);
+    if(A.length!==n||A[0].filter(([,s])=>s===-1).length!==d)throw Error('wrong tail shape');
+    const ans=adaptive.task({A,key:word},patterns,[3,4,5,6],host);total++;
+    if(!ans.h)bad.push(word);else{comparisons+=ans.checked;closedWidth[ans.h]=(closedWidth[ans.h]||0)+1;}
+   }
+ }
+ result[n]={n,d,host,total,comparisons,bad,raw,left:Object.fromEntries(Object.entries(left).map(([e,arr])=>[e,arr.length])),closedWidth};
+}
+console.log(JSON.stringify(result));
+if(Object.values(result).every(x=>!x.bad.length))console.log('D17-STRUCTURAL-HIGH-Q-FINITE-TAILS-PASS');

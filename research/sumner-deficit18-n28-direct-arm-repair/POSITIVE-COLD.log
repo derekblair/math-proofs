@@ -1,0 +1,17 @@
+README.md: OK
+adaptive15.js: OK
+check.sh: OK
+cold-replay.log: OK
+high-shell.js: OK
+orbit-audit.log: OK
+orbit-audit.py: OK
+orbit-literal-cross.log: OK
+orbit-literal-cross.py: OK
+score-anchor.py: OK
+small-adaptive.js: OK
+small-direct.js: OK
+{"n":7,"census":180,"hist":{"7":1,"8":4,"9":25,"10":59,"11":74,"12":17},"max":12}
+{"n":8,"census":701,"hist":{"8":1,"9":4,"10":30,"11":122,"12":251,"13":243,"14":50},"max":14}
+{"n":9,"host":16,"census":2891,"hist":{"0":2889,"4":2},"checks":8,"open":[]}
+{"n":10,"host":18,"census":12371,"hist":{"0":12345,"3":3,"4":22,"6":1},"checks":202,"open":[]}
+D18-N28-INWARD-AND-CENSES-PASS

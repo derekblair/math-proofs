@@ -1,0 +1,15 @@
+# Exact small unrooted capacity controls for the order-28 bridge
+
+For an oriented tree of order b the earlier universal bounds give each exterior component a sound capacity. For each unsigned skeleton, test all orientations modulo global reversal. Along a candidate directed spine, only its own signed edges and the orientation of attachment edges constrain the width calculation. The off-spine topology fixes the conservative capacity for each component. Integral median-width requirements depend only on that tested assignment. Every free completion on internal component edges inherits the same guarantee. The unsigned census builds every unique one-center rooted shape and every equal-height pair of centered halves; this gives the known unsigned skeleton counts 11, 23, 47, 106 and 235 at orders 7 through 11. Canonical code and reversal reduce only the direct-mask failures so all successful masks are checked literally.
+
+| Order | Host | Tested reversal masks | Initial unrooted residual | Further recursive spine | Adaptive cases | Verified comparisons |
+|---:|---:|---:|---:|---:|---:|---:|
+| 7 | 12 | 352 | 0 | 0 | 0 | 0 |
+| 8 | 14 | 1,472 | 0 | 0 | 0 | 0 |
+| 9 | 16 | 6,016 | 2 | 1 | 1 | 4 |
+| 10 | 18 | 27,136 | 35 | 23 | 12 | 150 |
+| 11 | 20 | 120,320 | 329 | 222 | 107 | 526 |
+
+All entries have zero final residue. On a literal residue, the adaptive solver may choose any unrooted connected core. It fixes exterior widths before pattern realization and independently checks each actual injection and queue. Widths three through six suffice. The previous theorem gives seat cap 22 at b=12, 24 at b=13, 26 at b=14 and 28 at b=15. This extends the internal finite capacities to exactly 2b−2 at every b≥2 through fifteen. Those are upper bounds for every orientation, so the universal minima have equality because regular tournaments of order 2b−3 exclude the pure out-star.
+
+Replay each row with `node sumner-order15-weighted-spine-mask.js b host 2 lastLeaf --residue | node sumner-order15-atlas-refine.js host`, replacing b, host and lastLeaf, where lastLeaf=b−1. The first script prints one inventory JSON line followed by literal cases, and the second filters by the fields containing edge lists. The weighted count joins a reversal-fixed orientation once and other reversal orbits twice when auditing signed rooted weights; the bound itself only needs the existence of certificates for all masks. [Median feedback source](https://onlinelibrary.wiley.com/doi/10.1002/1097-0118%28200012%2935%3A4%3C244%3A%3AAID-JGT2-H), [earlier branch caps](https://github.com/derekblair/math-proofs/blob/6c29056bc65cbfdc880f53675dc106405ba34406/research/sumner-deficit15-order26-bridge/PROOF.md), [order 15 cap](https://github.com/derekblair/math-proofs/blob/64fb09218ee28fe9c916328944b0af4567f8df94/research/sumner-b15-host28-high-inward/high-inward/PROOF.md)

@@ -1,0 +1,49 @@
+# The order-29 inward row of the deficit-16 tournament bound
+
+**Result.** Every oriented order-29 tree consisting of a 15-vertex rooted inward branch at a vertex `p`, twelve other inward leaves at `p`, and one outward leaf at `p`, embeds in every 55-vertex tournament. In the original deficit-16 coverage bounds, this removes the entire remaining high-inward budget of **645,637,524 rooted words** and raises the order-29 lower bound from **4,888,405,760** to **5,534,043,284** of **5,536,584,033** qualifying classes, before the separate low-excess and zero-inward work. This is not a complete deficit-16 theorem or an end-to-end Lean proof.
+
+## One-seat transfer
+
+Let `d≥2`, `m=2d+1`, and let `B` be an oriented tree on `d+2` vertices with a specified root `r`. Construct `T` by adjoining `p`, the arc (r→ p), `d-1` inward leaves at `p`, and one outward leaf at `p`. Thus (|T|=2d+3). Assume `B` embeds in every tournament on `m+1` vertices, and every `B-v` for a nonroot leaf `v` embeds on `m` vertices. Assume also either:
+
+1. Every such `B-v` embeds on `m-1` vertices; or
+2. Every (B-{v,w}) for distinct nonroot leaves embeds on `m-1` vertices, and if `B` has only one nonroot leaf then `B` itself embeds on `m` vertices.
+
+Then `T` embeds in every tournament `D` on `2m+1` vertices. All branch guarantees are rootless: the image of `r` may be any vertex of the chosen branch embedding, because the branch (except the deleted, nonroot leaf or leaves) is placed wholly among vertices pointing to `p`. Branch guarantees on fewer vertices remain true when the allowed host increases by taking an induced subtournament.
+
+### Regular host
+
+Write (S=N_D^-(p)) and (X=N_D^+(p)). Both have size `m`. Every (s∈ S) has an incoming edge from `X`: (s→ p) and at most `m-1` other vertices in `S` could point to `s`, while its total indegree is `m`.
+
+If some choice of `p` makes (D[S]) source-free, every (s∈ S) also has an outgoing edge to `X`: at least one vertex of `S` points to `s`, so the other `S`-vertices together with `p` supply at most `m-1` of its `m` outgoing edges. Choose any nonroot leaf `v`, embed `B-v` in `S`, and place `v` in `X` via the required cross-edge at its parent's image. The other `d-1` inward leaves at `p` fit into the (m - (d+1) = d) unused vertices of `S`, and a different vertex of `X` serves as the outward leaf.
+
+Otherwise every incoming set has a source. Write (f(x)) for the source in (N_D^-(x)). It points to `x` and to the other `m-1` in-neighbors of `x`, exhausting its outdegree. Thus
+
+- `N⁻(f(x)) = N⁺(x)`;
+- `N⁻(f²(x)) = (N⁻(x) ∖ {f(x)}) ∪ {x}`.
+
+Iterate the second identity starting at any `p`. Keep the invariant that the current incoming set consists of the as-yet unremoved members of `S` together with the inserted center vertices; the unremoved members point to every inserted center. This holds initially. When any original member remains, the current source cannot be an inserted center, so it removes an original member and points to all originals still remaining. Every remaining original member points to the center about to be inserted by membership in that center's incoming set. This proves the invariant without requiring all iterated centers to be new relative to the *original* set. The removal order is therefore a transitive ordering of (D[S]). Place `B` there in topological order and assign the other inward leaves at `p` to the (m - (d+2) = d-1) unused vertices. Any vertex of `X` supplies its outward leaf.
+
+### Nonregular host, including every sink case
+
+If some nonsink `p` has at least `m+1` in-neighbors, place `B` wholly among those neighbors and the other `d-1` inward leaves there as well: the total demand is (d+2+d-1=m). Use any out-neighbor for the outgoing leaf.
+
+Otherwise every vertex of indegree at least `m+1` is a global sink. If there is no sink, all indegrees are at most `m`, so the mean indegree `m` forces regularity. If there is a sink `z`, remove it and consider the `2m`-vertex tournament `D_0`. Its indegrees are at most `m`, have mean `m-1/2`, and satisfy `sum(m - indegree) = m`. Some vertex has indegree `m`.
+
+* If `B` has a nonroot leaf `v` with parent-edge pointing towards `v`, choose a maximum-indegree (p∈ D_0), place `B-v` wholly in its incoming set, and use `z` for `v`. The additional inward leaves fit in that incoming set and `p` has `m-1` out-neighbors inside `D_0` available for its outward leaf.
+* Suppose all nonroot leaves point towards their parents and `D_0` has a source `a`. Its deficit `m` exhausts the budget. Each other vertex has indegree `m` in `D_0`, and indegree `m-1` in the regular (2m-1)-vertex tournament (D_0-a). Choose `p` there. Under alternative 1, place `B-v` in (N_{D_0-a}^-(p)) and use `a` for `v`. Exactly (`m-1`-`d+1`=d-1) vertices remain in that incoming set for `p`'s other inward leaves. Under alternative 2 with two nonroot leaves, place (B-{v,w}) there, use `a` for `v`, and place `w` at an incoming cross-neighbor in (N_{D_0-a}^+(p)) of its parent's image. That cross-neighbor exists by the same regular degree argument as above, now with degree `m-1`. The two deleted leaves cannot be parents of one another in a tree on at least four vertices. There are (`m-1`-d=d) still unused inward vertices. Use `z` as the outward leaf in both constructions. If there is only one nonroot leaf and alternative 2 is used, its additional hypothesis lets us place `B` wholly in the indegree-(m) incoming set of any maximum-indegree `p` in `D_0`, then assign the remaining leaves as before with `z` as the outward leaf.
+* Finally suppose all nonroot leaves point towards their parents and `D_0` has no source. At most one vertex `s` has indegree at most (d), as two such deficits would sum to at least (2(m-d)=m+1). Choose a maximum-indegree `p` which reaches `s` by a directed path of length at most two, if `s` exists. To see this choice exists, write (a=deg^-_{D_0}`s`≥1). If an indegree-(m) predecessor exists, take it. Otherwise the `a` predecessors consume the full remaining deficit `a`, each has indegree `m-1`, and every vertex other than these predecessors and `s` has indegree `m`. If none of the latter reaches `s` in two steps, every predecessor of `s` points to every high vertex, and also to `s`. Each predecessor would then have indegree at most (a-1<m-1), a contradiction. Now place `B-v` in (S=N_{D_0}^-(p)). If the image `y` of `v`'s parent is `s`, the path from `p` to `s` has length two (since (s→ p)); its middle vertex is the required incoming cross-neighbor of `y`. If (y≠ s), its indegree is at least `d+1`; it either has an incoming cross-neighbor in (N_{D_0}^+(p)) or has all its incoming neighbors in `S` (as (y→ p)). At most (d) other vertices of `S` have been used by `B-v`, so one of those incoming neighbors can serve for `v`. Even if `v` uses `S` there are still `d-1` unused inward seats at `p`. Assign `z` as its outward leaf.
+
+These cases exhaust all hosts. Neither a median-order constraint nor an externally supplied order-16 result is needed for this transfer.
+
+## Specialization and exact coverage
+
+For `n=29`, choose `d=13` and `m=27`. The [order-15 host-28 atlas](https://github.com/derekblair/math-proofs/blob/64fb09218ee28fe9c916328944b0af4567f8df94/research/sumner-b15-host28-high-inward/PROOF.md) gives the `m+1` premise. The [order-14 host-26 atlas](https://github.com/derekblair/math-proofs/blob/aaccecc2db4912cc2c6ecd58e281b3ee28d2409b/research/sumner-order14-complete/PROOF.md) proves **alternative 1** for every one-leaf deletion, as `26=m-1`. The [order-13 host-24 branch computation](https://github.com/derekblair/math-proofs/blob/02073452753ef0f49f2f873e48447c57a1936ff4/research/sumner-deficit14-order26-bridge/PROOF.md) is consistent with the weaker two-leaf route; it is not needed here. As an independent fallback, any two-leaf deletion is a 13-vertex tree and can be extended to 14 vertices by attaching a leaf of either sign; the sealed 14/26 theorem then proves the requisite 13/26 premise directly. The structural precedent for these cases is the [host-49 companion proof](https://github.com/derekblair/math-proofs/blob/ce85263d67a2545e820c7c72e8474ddf63d0a453/research/sumner-order26-lone-inward/PROOF.md).
+
+In the [original audited deficit-16 calculation](https://github.com/derekblair/math-proofs/blob/c145ec7dbb75762ce21b47c3921efd844714d8ab/research/sumner-deficit16-partial/AUDIT.md), a sole inward branch of order 15 uses all fourteen inward excess units, leaving precisely twelve other inward leaves and the mandatory sole outward leaf at `p`. The old high-inward remainder at order 29 is the signed rooted branch leaf window 5–13. Every such rooted branch determines one raw rooted word of this shape. The exact leaf-count recurrence in `audit.py` independently gives (545,626,220) for leaf counts 6–12 and (100,011,304) for counts 5 and 13, totaling **645,637,524**. This high-inward sector is disjoint as *raw words* from the remaining zero-inward and positive-low-excess sectors, whose respective conservative counts are (2,340,535) and (200,214). The pinned finite correction of 36 is already charged to the original count. We remove this high-inward budget from the old residual upper bound; we do not assert that all removed raw words are distinct new unmarked classes. The resulting lower bound is
+
+`5,536,584,033 − (2,340,535 + 200,214) = 5,534,043,284`.
+
+The remaining **2,540,749** is a raw residual upper bound, not a count of counterexamples. Any separately sealed positive-low-excess order-29 result can be added after checking disjointness; it is not assumed here.
+
+Run `./replay.sh` to check manifests, reproduce the pinned baseline and independently compute this increment. Geometry is the written proof above; the replay checks the arithmetic and does not claim to formalize it in Lean. The order-15 branch result is used as an internally verified dependency, not a claim of historical priority.
