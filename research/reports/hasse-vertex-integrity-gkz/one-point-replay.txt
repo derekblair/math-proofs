@@ -1,0 +1,8 @@
+Lean (version 4.35.0, x86_64-unknown-linux-gnu, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)
+'OnePointFibre.occupancy_lt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OnePointFibre.factorial_unit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OnePointFibre.good_specialization' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OnePointFibre.shift_cast' depends on axioms: [propext, Quot.sound]
+16 forced p-divisible evaluations, plus one genuine saturation hole
+120 modular digit targets; two 181-bit indices; one actual rational-transport digit computation
+69 algebraic digit checks, two 126-bit queries, one actual rational-transport digit computation
