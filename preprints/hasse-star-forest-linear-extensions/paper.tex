@@ -1,0 +1,347 @@
+% Build instructions are in README.md.
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\setlength{\textwidth}{6.42in}
+\setlength{\textheight}{8.95in}
+\setlength{\oddsidemargin}{.04in}
+\setlength{\topmargin}{-28pt}
+\setlength{\headheight}{12pt}
+\setlength{\headsep}{16pt}
+\setlength{\footskip}{29pt}
+\def\titlefont{\fontsize{20}{24}\selectfont\bfseries}
+\def\bighead{\fontsize{15}{18}\selectfont\bfseries}
+\def\smallhead{\bfseries}
+\def\noteformat{\fontsize{9}{11}\selectfont\rmfamily}
+\def\foliofont{\fontsize{9}{11}\selectfont\bfseries}
+\def\code{\fontsize{10}{11}\selectfont\ttfamily}
+\def\ink{\special{color push rgb 0.07 0.19 0.29}}
+\def\teal{\special{color push rgb 0.02 0.37 0.39}}
+\def\black{\special{color pop}}
+\makeatletter
+\def\@oddhead{\teal\smallhead COMPLEXITY\quad /\quad COUNTING\hfil
+  \normalfont\noteformat LINEAR EXTENSIONS\quad 17 DECEMBER 2026\black}
+\def\@oddfoot{\ink\noteformat Counting linear extensions near Hasse star forests\hfil\normalfont\foliofont\thepage\black}
+\makeatother
+\begin{document}
+\fontsize{10}{14.5}\selectfont
+\special{pdf:docinfo << /Title (Counting linear extensions near Hasse star forests) /Subject (Parameterized counting complexity) >>}
+\parindent=0pt \parskip=5.5pt \baselineskip=14.5pt
+\abovedisplayskip=6pt plus 1pt minus 2pt
+\belowdisplayskip=6pt plus 1pt minus 2pt
+\abovedisplayshortskip=4pt \belowdisplayshortskip=5pt
+\emergencystretch=2em \tolerance=1800
+\def\section#1#2{\par\teal\hrule height1.1pt\black\vskip13pt
+  \hbox{\teal\bighead #1\quad\black\ink #2\black}\vskip6pt}
+\def\sub#1{\par\vskip5pt{\teal\smallhead #1\black}\par\nobreak}
+\def\nextpage{\par\vfill\newpage}
+\def\tagline#1{\par\vfill\teal\hrule height.5pt\black
+  \vskip5pt\noindent{\noteformat #1}\par\newpage}
+\def\taglinekeep#1{\par\vskip7pt\teal\hrule height.5pt\black
+  \vskip4pt\noindent{\noteformat #1}\par\nobreak\vskip4pt\nobreak}
+
+\def\oraclediag{\hbox to 214bp{\vrule width0pt height66bp depth16bp\special{pdf:content q 0.02 0.37 0.39 RG 0.02 0.37 0.39 rg 0.7 w 32.500 0.000 m 77.500 0.000 l S 82.500 0.000 m 127.500 0.000 l S 132.500 0.000 m 177.500 0.000 l S 27.500 -2.500 5.000 5.000 re f 77.500 -2.500 5.000 5.000 re f 127.500 -2.500 5.000 5.000 re f 177.500 -2.500 5.000 5.000 re f Q q 0.07 0.19 0.29 RG 0.07 0.19 0.29 rg 0.5 w 30.000 2.500 m 40.000 22.000 l S 40.000 22.000 m 80.000 2.500 l S 38.000 22.000 4.000 4.000 re f Q q 0.45 0.47 0.50 RG 0.45 0.47 0.50 rg 0.35 w 35.500 14.000 m 40.000 22.000 l S 34.650 13.150 1.700 1.700 re f Q q 0.07 0.19 0.29 RG 0.07 0.19 0.29 rg 0.5 w Q q 0.45 0.47 0.50 RG 0.45 0.47 0.50 rg 0.35 w 44.500 14.000 m 40.000 22.000 l S 43.650 13.150 1.700 1.700 re f Q q 0.07 0.19 0.29 RG 0.07 0.19 0.29 rg 0.5 w 30.000 2.500 m 105.000 38.000 l S 105.000 38.000 m 130.000 2.500 l S 103.000 38.000 4.000 4.000 re f Q q 0.45 0.47 0.50 RG 0.45 0.47 0.50 rg 0.35 w 105.000 30.000 m 105.000 38.000 l S 104.150 29.150 1.700 1.700 re f Q q 0.07 0.19 0.29 RG 0.07 0.19 0.29 rg 0.5 w 130.000 2.500 m 157.000 22.000 l S 157.000 22.000 m 180.000 2.500 l S 155.000 22.000 4.000 4.000 re f Q q 0.45 0.47 0.50 RG 0.45 0.47 0.50 rg 0.35 w 152.500 14.000 m 157.000 22.000 l S 151.650 13.150 1.700 1.700 re f Q q 0.07 0.19 0.29 RG 0.07 0.19 0.29 rg 0.5 w Q q 0.45 0.47 0.50 RG 0.45 0.47 0.50 rg 0.35 w 161.500 14.000 m 157.000 22.000 l S 160.650 13.150 1.700 1.700 re f Q q 0.07 0.19 0.29 RG 0.07 0.19 0.29 rg 0.5 w 80.000 2.500 m 150.000 62.000 l S 148.000 62.000 4.000 4.000 re f Q q 0.45 0.47 0.50 RG 0.45 0.47 0.50 rg 0.35 w 145.500 54.000 m 150.000 62.000 l S 144.650 53.150 1.700 1.700 re f Q q 0.07 0.19 0.29 RG 0.07 0.19 0.29 rg 0.5 w Q q 0.45 0.47 0.50 RG 0.45 0.47 0.50 rg 0.35 w 154.500 54.000 m 150.000 62.000 l S 153.650 53.150 1.700 1.700 re f Q q 0.07 0.19 0.29 RG 0.07 0.19 0.29 rg 0.5 w Q q 0.45 0.47 0.50 RG 0.45 0.47 0.50 rg 0.35 w 21.000 -12.000 m 30.000 -2.500 l S 20.150 -12.850 1.700 1.700 re f 30.000 -12.000 m 30.000 -2.500 l S 29.150 -12.850 1.700 1.700 re f 39.000 -12.000 m 30.000 -2.500 l S 38.150 -12.850 1.700 1.700 re f 71.000 -12.000 m 80.000 -2.500 l S 70.150 -12.850 1.700 1.700 re f 80.000 -12.000 m 80.000 -2.500 l S 79.150 -12.850 1.700 1.700 re f 89.000 -12.000 m 80.000 -2.500 l S 88.150 -12.850 1.700 1.700 re f 121.000 -12.000 m 130.000 -2.500 l S 120.150 -12.850 1.700 1.700 re f 130.000 -12.000 m 130.000 -2.500 l S 129.150 -12.850 1.700 1.700 re f 139.000 -12.000 m 130.000 -2.500 l S 138.150 -12.850 1.700 1.700 re f 171.000 -12.000 m 180.000 -2.500 l S 170.150 -12.850 1.700 1.700 re f 180.000 -12.000 m 180.000 -2.500 l S 179.150 -12.850 1.700 1.700 re f 189.000 -12.000 m 180.000 -2.500 l S 188.150 -12.850 1.700 1.700 re f Q}\hfil}}
+
+\teal\hrule height1.1pt\black
+\vskip15pt
+{\ink\titlefont\hbox{Counting linear extensions}\vskip2pt
+\hbox{near Hasse star forests}\black}
+\vskip10pt
+{\it A written reduction makes the exact counting of linear extensions
+\#W[1]-hard even for posets whose Hasse diagram is a disjoint union of stars
+once $O(k^2)$ anchors are deleted. Its analytic step is checked in Lean: the
+expansion of one order-polytope integral and the signed prime filter that
+turn its volume into a residue modulo~$p$. Two classical order-polytope
+identities are explicit hypotheses, and the combinatorial half of the
+reduction is written, not checked.}
+
+\sub{1\quad The query posets}
+Counting the linear extensions of a finite poset is \#P-complete
+[1]. Parameterized by the treewidth of its cover graph, the problem has no
+fixed-parameter algorithm unless W[1]${}={}$FPT [4], by a Turing reduction
+from a decision problem. The research record of PR~\#194 [8] writes a
+different reduction. It starts from the \#W[1]-complete problem of counting
+$k$-cliques [5], and its query posets have a Hasse diagram that is a
+disjoint union of stars and isolated vertices after deleting $O(k^2)$
+anchors. This note records what is checked of that proof.
+
+Fix a finite set of {\it items}. An item $e$ starts at an anchor $i_e$, ends
+at an anchor $j_e>i_e$ or at the virtual cap, and has a positive size $d_e$.
+The query poset $P$ has $K$ anchors $x_1<\cdots<x_K$ in a chain. An item
+contributes one root $z_e$ with $d_e-1$ private predecessors below it, and
+the relations $x_{i_e}<z_e<x_{j_e}$, or only $x_{i_e}<z_e$ when the item ends
+at the cap. An anchor $t$ carries $D_t$ private padding labels below it,
+and $x_{K+1}=1$ is notation, not a label. After the $K$ anchors are deleted,
+the cover relations that remain are exactly the private ones, from a
+predecessor to its root: {\code IntervalStarHasse.deletedHasse\_exact}.
+Every directed path of the Hasse graph alternates anchors and item roots and
+carries at most one private leaf, so the height is at most $2K+2$ and the
+treedepth of the Hasse graph at most $K+2$ [8]. In the reduction
+$K=1+2m+k$ for $k$ colors and $m=\binom k2$ color pairs, and every item
+size has the value $f(k)\,\mathrm{poly}(N)$, with $N$ the number of source
+vertices [8].
+
+\noindent\hbox to \textwidth{%
+\hbox{\oraclediag\kern-214bp\raise-22bp\hbox{\kern30bp\makebox(0,0){$x_1$}\kern50bp
+  \makebox(0,0){$x_2$}\kern50bp\makebox(0,0){$x_3$}\kern50bp\makebox(0,0){$x_4$}}}\hfil
+\parbox[c]{3.5in}{\begin{sloppypar}%
+{\bf A query poset with four anchors and four items.}\par
+Teal squares are anchors $x_1<x_2<x_3<x_4$; dark squares are item roots,
+joined to their start anchor below and to their end anchor above them;
+grey squares are private predecessors and padding labels. One item ends at
+the cap and has no upper anchor. Two items cross, as items may. Deleting
+the four anchors leaves four stars and twelve isolated labels.\par\end{sloppypar}}}
+
+\sub{The volume of the order polytope}
+In the order polytope of $P$, fix the anchors with $0<x_1<\cdots<x_K<1$. A
+padding label of anchor $t$ is free in $[0,x_t]$. The root of an item is
+free in $[x_{i_e},x_{j_e}]$, or in $[x_{i_e},1]$, and each predecessor of
+that item in $[0,z_e]$. Integrating the private labels first [8],
+\[ V(P)\,\prod d\ =\ \int_{0<x_1<\cdots<x_K<1}
+\Bigl(\prod_t x_t^{D_t}\Bigr)\,\prod_e\bigl(x_{j_e}^{d_e}-x_{i_e}^{d_e}\bigr)\,dx,
+\]
+using $\int_{x_i}^{x_j}z^{d-1}\,dz=(x_j^d-x_i^d)/d$
+({\code OrderedStarVolume.one\_star}). The integrand is the {\it oracle
+polynomial} {\code oraclePoly} of Lean. Its volume $V(P)$ is not computed;
+what is computed is the signed residue of the integral.
+\taglinekeep{Math Proofs project\quad / \quad Preprint 194\hfill
+Construction\quad {\code IntervalStarHasse}, {\code ItemPolynomial.oraclePoly}}
+
+\section{2}{The signed volume step}
+Everything in this section is checked in Lean for every finite item set.
+
+\sub{The expansion}
+Expanding the product chooses for each item its end anchor or, with a minus
+sign, its start anchor. Record the negative choices in a subset $S$ of the
+items. The term of $S$ is the monomial whose exponent at anchor $t$ is
+${\rm termExp}(S,t)$, the total size of the items of $S$ at their start
+anchors plus that of the other items at their end anchors
+({\code oraclePoly\_expand}, in any commutative ring). Summing over anchors
+$t'\le t$, this exponent is $\beta_t+L_t(S)$: the total size $\beta_t$ of the
+items ending at or before $t$, plus the load $L_t(S)$ of $S$ across the cut
+behind $t$ ({\code prefixSum\_termExp}). The items are required to point
+forward, from an anchor to a later anchor or to the cap.
+
+\sub{The ordered moment}
+For an exponent vector $a$ the ordered simplex contributes
+$\prod_t\bigl(t+\sum_{i\le t}a_i\bigr)^{-1}$, integrating $x_1$ first
+({\code iterIntegral\_eval}: an iterated Bochner integral, evaluated for
+every real polynomial; at the constant it gives the simplex volume $1/K!$).
+The same functional on a rational polynomial is the exact rational
+{\code orderedMoment}, and the two agree under $\mathbb{Q}\to\mathbb{R}$
+({\code iterIntegral\_eval\_cast}). With the padding of the record,
+\[ D_1=p-T-1-\beta_1,\qquad D_t=p-1-(\beta_t-\beta_{t-1}),\]
+the prefix exponent of the $S$-term is $tp+\bigl(L_t(S)-T\bigr)$
+({\code IntervalStarConstruction.prefix\_pad}, {\code cast\_prefix\_padded}).
+
+{\bf Theorem A.} {\it For forward items and this padding, the ordered moment
+of the oracle polynomial is
+\[ {\rm signedSum}\ =\ \sum_S(-1)^{|S|}\prod_{t=1}^K\frac1{tp+\bigl(L_t(S)-T\bigr)}.\]}
+\taglinekeep{Lean\quad /\quad {\code ItemPolynomial.orderedMoment\_oraclePoly}}
+
+\sub{The prime filter}
+Call a rational with denominator coprime to $p$ {\it reduced} by $z$ in
+$\mathbb{Z}/p$ when $z$ is its numerator times the inverse of its
+denominator; the value is unique ({\code IntervalPrimeFilter.Reduces}).
+
+{\bf Theorem B.} {\it If $p$ is prime, $K<p$ and $T+1+\sum d<p$, then
+$K!\,p^K$ times the signed sum reduces to the signed number of subsets $S$
+with $L_t(S)=T$ for every $t$.}\enspace
+A term with a load condition missing has a factor $tp+\bigl(L_t(S)-T\bigr)$
+divisible by $p$ exactly once and reduces to $0$; a term meeting every
+condition contributes $p^K\prod_t(tp)^{-1}=1/K!$, hence its sign.
+\taglinekeep{Lean\quad /\quad {\code SignedFilter.signedSum\_reduces}}
+
+The subsets counted are the conserving selections of the record: load $T$ on
+every cut is equivalent to supply $T$ at the first node and conservation at
+every internal node ({\code Cut.exact\_load\_iff}).
+
+\sub{The oracle size}
+{\bf Theorem C.} {\it The poset has $n=Kp-T+S$ labels, where $S$ is the total
+size of the items ending at the cap. If $T\le S<T+p$ then $v_p(n!)=K$, and
+$n!=p^Ku$ with $u$ invertible modulo $p$.}
+\taglinekeep{Lean\quad /\quad {\code IntervalStarOracleSize.exactOracleCard},
+{\code \ldots.factorialValue}, {\code \ldots.factorialUnit}}
+
+\sub{The residue}
+{\bf Theorem D.} {\it Under the hypotheses of Theorems B and C, with $n=|P|$,
+$K!\,n!$ times the ordered moment of the oracle polynomial reduces to $u$
+times the signed count.}
+\taglinekeep{Lean\quad /\quad {\code OracleResidue.normalizedMoment\_reduces}}
+
+For the number of linear extensions $e(P)$ two classical identities enter,
+and they are {\it hypotheses} of the next theorem, not checked here: that
+$V(P)$, the ordered moment over $\prod d$, is the volume of the order
+polytope of $P$ (Fubini's theorem for the constructed polytope), and
+Stanley's identity $e(P)=n!\,V(P)$ [7, Corollary~4.2]. The oracle order is
+a partial order ({\code oracleLe\_partialOrder}), and $e(P)$ is the number
+of order-preserving bijections of $P$ with $\{1,\dots,n\}$
+({\code LinearExtensions}, {\code extensionCount}).
+
+{\bf Theorem E.} {\it Given these two identities for a rational $V$, under
+the hypotheses of Theorems B and C, $K!\,\bigl(\sum d\bigr)\,e(P)$ reduces to
+$u$ times the signed count; and if $0<\sum d$, then
+$e(P)\equiv(K!\sum d)^{-1}\,u\,{\rm signedCount}\pmod p$.}
+\taglinekeep{Lean\quad /\quad {\code OracleResidue.extensionCount\_residue\_\ldots},
+{\code \ldots.extensionCount\_zmod\_\ldots}}
+
+\sub{The smallest fixture}
+For one anchor, one unit item to the cap, $T=1$ and $p=5$ the padding is $3$.
+The signed sum is $\tfrac14-\tfrac15=\tfrac1{20}$ and the signed count $-1$;
+the poset has five labels, the anchor, three padding labels and the root, and
+its linear extensions number $3!=6$. The audit evaluates all of this and
+instantiates Theorem~D with $n!=120=5\cdot24$: $K!\,n!\,\tfrac1{20}=6$ and
+$24\,(-1)\equiv6\equiv1\pmod 5$.
+
+\section{3}{The record as written, and what is checked}
+The record [8] proves three things on paper. None is a Lean theorem.
+
+{\bf Hardness.}\enspace A deterministic FPT Turing reduction from exact multicolored
+clique counting to exact linear-extension counting for the query posets
+above, with $K=1+2m+k$ anchors for $k$ colors and $m=\binom k2$ color pairs.
+A network of serial injectors, pair nodes and color nodes encodes the cliques
+as conserving subsets of items of one fixed size, each clique giving one
+subset and conversely; every conserving subset has $4m+k+1$ items, so the
+signs agree; $k$ primes and the Chinese remainder theorem recover the exact
+count. Consequently counting is \#W[1]-hard by the size of a supplied
+Hasse-graph modulator to a star forest, by the Hasse feedback vertex number,
+by the Hasse treedepth and by the Hasse treewidth. Lean checks the local
+lemmas of the encoding: the injector normal form with its unique carry
+({\code SerialFlowConservation.injector\_normal\_form}, {\code
+residual\_exists\_unique}), the pair and color selections ({\code
+pair\_role\_one\_of\_pointwise}, {\code color\_selector\_one}, {\code
+color\_roles\_extract}) and the moment identity forcing equal endpoint codes
+({\code SelectableFlowMoments.encoded\_moments\_constant}). The bijection
+between conserving subsets and cliques, the parameter bounds and the
+reconstruction are not assembled.
+{\bf Completeness of the promised normal form.}\enspace The query family is
+\#W[1]-complete under FPT Turing reductions, by a reverse reduction to
+weighted multicolored clique counting modulo $p$. Lean checks the counting
+identity behind the weight copies ({\code IntervalFactorClique.weighted\_count}).
+{\bf An upper bound.}\enspace With a supplied Hasse feedback set of size $K$,
+counting is FPT Turing reducible to weighted circuit satisfiability, hence
+in \#W[P] in that sense, by a forest recurrence and tensor quadrature over a
+finite field. Lean checks the univariate and tensor quadrature rules for
+polynomials ({\code FiniteFieldQuadrature}).
+
+Checked in Lean, unconditionally, are the star-forest deletion, the cut-load
+identity, Theorems A, B, C and~D, and the partial order of the oracle
+poset. Checked conditionally is Theorem~E. The record's replays are exact
+rational arithmetic in Python: all 4\,096 two-vertex-per-color tripartite
+graphs, 120 exact grouped counts with 60 independently literal ones, seven
+further fixtures, 96 interval-factor and 100 forest-quadrature comparisons.
+They are computation, not certified by the kernel, and supply no premise.
+
+\section{4}{Prior work}
+Brightwell and Winkler proved \#LE \#P-complete [1]; Dittmer and Pak
+extended this to posets of height two, of dimension two and to incidence
+posets [3]. Kangas, Hankala, Niinim\"aki and Koivisto gave an
+$O(n^{t+4})$ algorithm for cover-graph treewidth $t$ and asked whether an
+FPT algorithm exists for that or another poset parameter [6]. Eiben, Ganian,
+Kangas and Ordyniak answered negatively for the treewidth of the cover graph
+[4]: by an FPT Turing reduction from the {\it decision} problem Equitable
+Coloring, using primes between $n$ and $n^2$ and a divisibility filter, they
+show that \#LE admits no FPT algorithm by cover-graph treewidth unless
+W[1]${}={}$FPT. They note that this does not give \#W[1]-hardness, since
+their source problem is not known to be \#W[1]-hard for counting, and they
+pose the sharpening to \#W[1]-hardness, the matching membership, and the
+status of stronger parameters such as the treedepth or the vertex cover
+number of the cover graph as questions [4, Section~5]. The 2025 survey of
+Chan and Pak [2] records the polynomial cases and Stanley's volume identity,
+and no parameterized hardness result beyond [4].
+
+The incoming draft describes [4] as a decision lower bound that left the
+counting level open. Read directly, [4] proves the counting level in the
+sense of fixed-parameter intractability; what it leaves open is the
+\#W[1]-hardness of counting and the larger parameters. The record's
+reduction, from the \#W[1]-complete clique counting problem [5], is
+addressed to exactly those two questions.
+
+\section{5}{The Lean verification}
+The entry points are the modules
+\par\noindent\hbox to \textwidth{\small\code MathProofs.HasseStarForest.ItemPolynomial\enspace and\enspace
+\code MathProofs.HasseStarForest.OracleResidue.\hfil}\par\noindent
+With {\code Reduces p q z} the reduction defined above, Theorem~D is
+\par\vskip2pt\noindent{\small\code\raggedright
+theorem orderedMoment\_reduces (src : E $\to$ Fin K) (dst : E $\to$ Option (Fin K))\par
+\noindent\hskip1.5em (d : E $\to$ $\mathbb{N}$) (T : $\mathbb{Z}$) (p : $\mathbb{N}$) [Fact p.Prime] (D : Fin K $\to$ $\mathbb{N}$)\par
+\noindent\hskip1.5em (hD : $\forall$ i, ((D i : $\mathbb{N}$) : $\mathbb{Z}$) = pad ((p : $\mathbb{N}$) : $\mathbb{Z}$) T (beta dst d) i.val)\par
+\noindent\hskip1.5em (hpT : 0 $\le$ T) (hKp : K $<$ p) (hfwd : Cut.Forward src dst)\par
+\noindent\hskip1.5em (hp : T + 1 + $\sum$ e, ((d e : $\mathbb{N}$) : $\mathbb{Z}$) $<$ ((p : $\mathbb{N}$) : $\mathbb{Z}$)) :\par
+\noindent\hskip3em Reduces p ((K.factorial : $\mathbb{Q}$) * (p : $\mathbb{Q}$) \^{} K *\par
+\noindent\hskip4.5em orderedMoment (oraclePoly $\mathbb{Q}$ src dst d D)) (signedCount src dst d T)\par}\vskip4pt\noindent
+and Theorem~E, with {\code VolumeIdentity} and {\code StanleyIdentity} its two
+hypotheses spelled out for the oracle poset, is
+\par\vskip2pt\noindent{\small\code\raggedright
+theorem extensionCount\_zmod\_of\_order\_polytope\_identities (V : $\mathbb{Q}$) $\ldots$\par
+\noindent\hskip1.5em (hS : 0 $<$ $\sum$ e, d e) (hvolume : VolumeIdentity src dst d T p V)\par
+\noindent\hskip1.5em (hstanley : StanleyIdentity src dst d T p V) :\par
+\noindent\hskip3em $\exists$ u : $\mathbb{N}$, (Fintype.card (Oracle p T dst d)).factorial = p \^{} K * u $\land$\par
+\noindent\hskip4.5em ((u : $\mathbb{N}$) : ZMod p) $\ne$ 0 $\land$ ((extensionCount src dst d T p : $\mathbb{N}$) : ZMod p) =\par
+\noindent\hskip6em (((K.factorial * ($\sum$ e, d e) : $\mathbb{N}$) : ZMod p)) \^{} (-1) * ((u : $\mathbb{N}$) : ZMod p) *\par
+\noindent\hskip7.5em (signedCount src dst d T : ZMod p)\par}\vskip4pt\noindent
+The audit instantiates the theorems on the smallest fixture, prints the
+axioms of the forty-six key statements and inspects every declaration of the
+fourteen imported project modules: 414 declarations, 300 of them theorems,
+depending only on {\code propext}, {\code Classical.choice} and
+{\code Quot.sound}. The fresh build compiles with warnings as errors and the
+kernel replay rechecks every constant.
+
+\sub{Module map}
+{\noteformat
+\vskip-3pt\halign{\hbox to 118bp{#\hfil}\quad&\hbox to 46bp{\hfil#}\quad&\hbox to 40bp{\hfil#}\quad&
+  \vtop{\hsize=212bp\raggedright\strut#}\cr
+{\bf Module}&{\bf decl.}&{\bf thm.}&{\bf Content}\cr
+\noalign{\vskip2pt}
+OrderedIntegral&35&27&ordered-simplex integral, exact ordered moment, their agreement\cr
+IntervalStarHasse&87&41&anchor chain, generators, covers; stars after deleting anchors\cr
+IntervalStarConstruction&16&13&padding and its prefix identity\cr
+IntervalPrimeFilter&19&17&reduction of $p$-integral rationals, the filter\cr
+IntervalStarOracleSize&38&27&oracle size, factorial valuation\cr
+Cut&40&34&cut loads versus conservation\cr
+SignedFilter&12&9&signed sum and signed count of the actual cut loads\cr
+ItemPolynomial&36&29&oracle polynomial, expansion, prefix exponents, Theorem~A\cr
+OracleResidue&24&16&partial order, linear extensions, Theorems~D and~E\cr
+OrderedStarVolume&25&15&single-star integral, prefix monomial integral\cr
+SelectableFlowMoments&4&4&endpoint moment identity\cr
+SerialFlowConservation&39&39&injector, pair and color selections\cr
+IntervalFactorClique&22&15&weighted compatibility counts\cr
+FiniteFieldQuadrature&17&14&univariate and tensor quadrature over $\mathbb{Z}/p$\cr
+\noalign{\vskip2pt}
+{\bf Total}&{\bf 414}&{\bf 300}&fourteen modules, three standard axioms\cr}
+\par\vskip2pt
+All fourteen are imported by the audit. Nine mirror the record's own Lean
+files, differing only in import lines, in the removed {\code \#print axioms}
+lines and in trailing blank lines; {\code Cut}, {\code SignedFilter},
+{\code OrderedIntegral}, {\code ItemPolynomial} and {\code OracleResidue}
+are new.
+
+\sub{Scope}
+Theorem~E is conditional on Stanley's identity and on the Fubini evaluation
+of the constructed polytope's volume; the latter reduces to identifying the
+volume with the iterated integral of the oracle polynomial
+({\code volumeIdentity\_of\_iterIntegral}). The combinatorial half of the
+hardness reduction, its parameter bounds and its reconstruction, the
+completeness of the normal form and the \#W[P] upper bound are written.
+Google was queried first through a live browser on 17 December 2026, with
+the arXiv record and OpenAlex swept afterwards. No document was found that
+states a \#W[1]-hardness of counting linear extensions or a hardness by the
+Hasse feedback vertex number or treedepth; [4] poses both as questions. No
+priority is claimed: the reduction is not refereed and its two classical
+identities are not checked here.
+\sub{References}
+{\noteformat\raggedright
+[1] G. Brightwell, P. Winkler. Counting linear extensions. Order 8 (1991) 225--242.\par
+[2] S.~H. Chan, I. Pak. Linear extensions of finite posets. EMS Surveys in the Mathematical Sciences (2025); arXiv:2311.02743v2. \S12.1, (2.10).\par
+[3] S. Dittmer, I. Pak. Counting linear extensions of restricted posets. Electron. J. Combin. (2020), doi:10.37236/8552.\par
+[4] E. Eiben, R. Ganian, K. Kangas, S. Ordyniak. Counting linear extensions: parameterizations by treewidth. ESA 2016, LIPIcs 57, 39:1--39:18, doi:10.4230/LIPIcs.ESA.2016.39; Algorithmica 81 (2019) 1657--1683, doi:10.1007/s00453-018-0496-4.\par
+[5] J. Flum, M. Grohe. The parameterized complexity of counting problems. SIAM J. Comput. 33 (2004) 892--922.\par
+[6] K. Kangas, T. Hankala, T. Niinim\"aki, M. Koivisto. Counting linear extensions of sparse posets. IJCAI 2016, pp. 603--609.\par
+[7] R. Stanley. Two poset polytopes. Discrete Comput. Geom. 1 (1986) 9--23.\par
+[8] Math Proofs project. Counting linear extensions is \#W[1]-hard even near disjoint stars. Research record, PR~\#194: README, INTERVAL-STAR-MEMBERSHIP, HASSE-FOREST-UPPER; VERIFY-194.\par}
+\taglinekeep{Math Proofs\quad /\quad \#194 (Hasse star forests): the signed volume step,
+with Stanley's and Fubini's identities as hypotheses.}
+
+\end{document}

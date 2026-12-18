@@ -99,6 +99,36 @@ example : Reduces 5 (((Nat.factorial 1 : ℕ) : ℚ) * ((5 : ℕ) : ℚ) ^ 1 * (
   rw [fixture_signedCount] at h
   exact h
 
+/-! ### The statements printed in the preprint README and the proof map, verbatim -/
+
+
+example {K : ℕ} {E : Type*} [DecidableEq E] [Fintype E]
+    (src : E → Fin K) (dst : E → Option (Fin K)) (d : E → ℕ) (T : ℤ) (p : ℕ)
+    (D : Fin K → ℕ)
+    (hD : ∀ i, (D i : ℤ) =
+      IntervalStarConstruction.pad (p : ℤ) T (IntervalStarOracleSize.beta dst d) i.val)
+    (hfwd : HasseStarForest.Cut.Forward src dst) :
+    HasseStarForest.OrderedIntegral.orderedMoment
+        (HasseStarForest.ItemPolynomial.oraclePoly ℚ src dst d D)
+      = HasseStarForest.SignedFilter.signedSum src dst d T p :=
+  HasseStarForest.ItemPolynomial.orderedMoment_oraclePoly src dst d T p D hD hfwd
+
+example {K : ℕ} {E : Type*} [DecidableEq E] [Fintype E] (src : E → Fin K)
+    (dst : E → Option (Fin K)) (d : E → ℕ) (T : ℤ) (p : ℕ) [Fact p.Prime]
+    (hpT : 0 ≤ T) (hKp : K < p) (hK : 0 < K)
+    (hp : T + 1 + ∑ e ∈ Finset.univ, ((d e : ℕ) : ℤ) < (p : ℤ)) (hd : ∀ e, 0 < d e)
+    (hfwd : HasseStarForest.Cut.Forward src dst)
+    (hlo : T ≤ IntervalStarOracleSize.sinkMass dst d)
+    (hhi : IntervalStarOracleSize.sinkMass dst d < T + (p : ℤ)) :
+    ∃ u : ℕ, (Fintype.card (IntervalStarOracleSize.Oracle p T dst d)).factorial = p ^ K * u ∧
+      ((u : ℕ) : ZMod p) ≠ 0 ∧
+      IntervalPrimeFilter.Reduces p
+        ((((K.factorial : ℕ) : ℚ) *
+          (((Fintype.card (IntervalStarOracleSize.Oracle p T dst d)).factorial : ℕ) : ℚ) *
+          HasseStarForest.OracleResidue.oracleMoment src dst d T p))
+        (((u : ℕ) : ZMod p) * HasseStarForest.SignedFilter.signedCount src dst d T) :=
+  HasseStarForest.OracleResidue.normalizedMoment_reduces src dst d T p hpT hKp hK hp hd hfwd hlo hhi
+
 /-! ### Axioms of the assembled statements -/
 
 #print axioms Cut.exact_load_iff
