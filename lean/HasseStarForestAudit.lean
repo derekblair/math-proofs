@@ -7,11 +7,12 @@ import MathProofs.HasseStarForest.IntervalFactorClique
 import MathProofs.HasseStarForest.FiniteFieldQuadrature
 
 /-! Check the assembled analytic step of PR #194 with every predicate expanded, instantiate it on
-the smallest fixture of the dossier's replay, then inspect every declaration of every imported
-project module, including private ones. -/
+the smallest fixture of the dossier's replay (including the volume of its order polytope), then
+inspect every declaration of every imported project module, including private ones. -/
 
-open scoped BigOperators
+open scoped BigOperators ENNReal
 open HasseStarForest
+open MeasureTheory
 
 namespace HasseStarForestAudit
 
@@ -84,6 +85,25 @@ theorem fixture_normalized :
   · rw [hd, fixture_moment, fixture_signedSum, fixture_signedCount, Nat.factorial_one] at hred
     exact hred
 
+/-- The order polytope of the fixture has volume `1/20`: the ordered moment `1/20` over the
+product `1` of the item sizes, by Fubini's theorem. -/
+theorem fixture_volume :
+    (volume (OrderPolytope.orderPolytope
+      (oracleLe fxSrc fxDst (starLeaves fxD) (dummyLeaves 5 1 fxDst fxD)))).toReal = 1 / 20 := by
+  rw [OracleResidue.volume_oraclePolytope fxSrc fxDst fxD 1 5 (fun e => by decide)
+    fixture_forward]
+  have hd : (fun i => Fintype.card (dummyLeaves 5 1 fxDst fxD i)) = fxDum := by
+    funext i
+    rw [dummyLeaves_card, ← fixture_pad i]
+    rfl
+  have hs : OracleResidue.sizeProduct fxD = 1 := by simp [OracleResidue.sizeProduct]
+  have hm : OracleResidue.oracleMoment fxSrc fxDst fxD 1 5 = 1 / 20 := by
+    unfold OracleResidue.oracleMoment
+    rw [hd, fixture_moment, fixture_signedSum]
+  unfold OracleResidue.oracleVolume
+  rw [hm, hs]
+  norm_num
+
 /-- The residue reads back: `6 ≡ 24 * (-1) ≡ 1 (mod 5)`. -/
 example : ((6 : ℕ) : ZMod 5) * ((Nat.factorial 1 * 1 : ℕ) : ZMod 5)
     = (24 : ZMod 5) * ((-1 : ℤ) : ZMod 5) := by
@@ -113,21 +133,37 @@ example {K : ℕ} {E : Type*} [DecidableEq E] [Fintype E]
       = HasseStarForest.SignedFilter.signedSum src dst d T p :=
   HasseStarForest.ItemPolynomial.orderedMoment_oraclePoly src dst d T p D hD hfwd
 
+example {K : ℕ} {E : Type*} [DecidableEq E] [Fintype E]
+    (src : E → Fin K) (dst : E → Option (Fin K)) (d : E → ℕ) (T : ℤ) (p : ℕ)
+    (hd : ∀ e, 0 < d e) (hfwd : HasseStarForest.Cut.Forward src dst) :
+    (volume (HasseStarForest.OrderPolytope.orderPolytope
+        (HasseStarForest.OracleResidue.oracleLe src dst (IntervalStarOracleSize.starLeaves d)
+          (IntervalStarOracleSize.dummyLeaves p T dst d)))).toReal
+      = ((HasseStarForest.OracleResidue.oracleVolume src dst d T p : ℚ) : ℝ) :=
+  HasseStarForest.OracleResidue.volume_oraclePolytope src dst d T p hd hfwd
+
+example {K : ℕ} {E : Type*} [DecidableEq E] [Fintype E] (src : E → Fin K)
+    (dst : E → Option (Fin K)) (d : E → ℕ) (T : ℤ) (p : ℕ) (hd : ∀ e, 0 < d e) :
+    HasseStarForest.OracleResidue.VolumeIdentity src dst d T p
+      (HasseStarForest.OracleResidue.oracleVolume src dst d T p) :=
+  HasseStarForest.OracleResidue.volumeIdentity src dst d T p hd
+
 example {K : ℕ} {E : Type*} [DecidableEq E] [Fintype E] (src : E → Fin K)
     (dst : E → Option (Fin K)) (d : E → ℕ) (T : ℤ) (p : ℕ) [Fact p.Prime]
     (hpT : 0 ≤ T) (hKp : K < p) (hK : 0 < K)
     (hp : T + 1 + ∑ e ∈ Finset.univ, ((d e : ℕ) : ℤ) < (p : ℤ)) (hd : ∀ e, 0 < d e)
     (hfwd : HasseStarForest.Cut.Forward src dst)
     (hlo : T ≤ IntervalStarOracleSize.sinkMass dst d)
-    (hhi : IntervalStarOracleSize.sinkMass dst d < T + (p : ℤ)) :
+    (hhi : IntervalStarOracleSize.sinkMass dst d < T + (p : ℤ))
+    (hstanley : HasseStarForest.OracleResidue.StanleyIdentity src dst d T p
+      (HasseStarForest.OracleResidue.oracleVolume src dst d T p)) :
     ∃ u : ℕ, (Fintype.card (IntervalStarOracleSize.Oracle p T dst d)).factorial = p ^ K * u ∧
       ((u : ℕ) : ZMod p) ≠ 0 ∧
-      IntervalPrimeFilter.Reduces p
-        ((((K.factorial : ℕ) : ℚ) *
-          (((Fintype.card (IntervalStarOracleSize.Oracle p T dst d)).factorial : ℕ) : ℚ) *
-          HasseStarForest.OracleResidue.oracleMoment src dst d T p))
-        (((u : ℕ) : ZMod p) * HasseStarForest.SignedFilter.signedCount src dst d T) :=
-  HasseStarForest.OracleResidue.normalizedMoment_reduces src dst d T p hpT hKp hK hp hd hfwd hlo hhi
+      ((HasseStarForest.OracleResidue.extensionCount src dst d T p : ℕ) : ZMod p) =
+        (((K.factorial * (∏ e, d e) : ℕ) : ZMod p))⁻¹ * ((u : ℕ) : ZMod p) *
+          (HasseStarForest.SignedFilter.signedCount src dst d T : ZMod p) :=
+  HasseStarForest.OracleResidue.extensionCount_zmod_of_stanley src dst d T p hpT hKp hK hp hd hfwd
+    hlo hhi hstanley
 
 /-! ### Axioms of the assembled statements -/
 
@@ -157,8 +193,31 @@ example {K : ℕ} {E : Type*} [DecidableEq E] [Fintype E] (src : E → Fin K)
 #print axioms OracleResidue.normalizedMoment_reduces
 #print axioms OracleResidue.volume_eq_iterIntegral
 #print axioms OracleResidue.volumeIdentity_of_iterIntegral
-#print axioms OracleResidue.extensionCount_residue_of_order_polytope_identities
-#print axioms OracleResidue.extensionCount_zmod_of_order_polytope_identities
+#print axioms OracleResidue.volumeIdentity
+#print axioms OracleResidue.volume_oraclePolytope
+#print axioms OracleResidue.extensionCount_residue_of_stanley
+#print axioms OracleResidue.extensionCount_zmod_of_stanley
+#print axioms FiberedIntegral.integral_prod_pi
+#print axioms FiberedIntegral.integrable_prod_pi
+#print axioms FiberedIntegral.integral_indicator_Icc_mul_pow
+#print axioms FiberedIntegral.integral_orderedSimplex
+#print axioms FiberedIntegral.indicator_fibProd
+#print axioms FiberedIntegral.integral_fibProd_fiber
+#print axioms OrderPolytope.isCompact_orderPolytope
+#print axioms OrderPolytope.volume_orderPolytope
+#print axioms OraclePolytope.measurePreserving_oracleSplit
+#print axioms OraclePolytope.anchor_chain
+#print axioms OraclePolytope.mem_orderPolytope_iff
+#print axioms OraclePolytope.oracleSplit_image
+#print axioms OraclePolytope.integral_pad
+#print axioms OraclePolytope.integral_pred
+#print axioms OraclePolytope.integral_root
+#print axioms OraclePolytope.afterRoot_eq
+#print axioms OraclePolytope.integral_indicator_oraclePolytope
+#print axioms ItemPolynomial.capOf_of_some
+#print axioms ItemPolynomial.eval_oraclePoly
+#print axioms ItemPolynomial.oraclePoly_map
+#print axioms OrderedIntegral.iterIntegral_succ
 #print axioms IntervalStarHasse.deletedHasse_exact
 #print axioms IntervalStarConstruction.prefix_pad
 #print axioms IntervalStarConstruction.pad_nonneg
@@ -199,5 +258,5 @@ open Lean
             throwError "Nonstandard dependency {a} from {n}"
           unless seen.contains a do seen := seen.push a
       IO.println s!"checked {name} {data.constNames.size} {thms - before}"
-  if mods != 14 || decls == 0 then throwError "Expected 14 project modules, found {mods}"
+  if mods != 17 || decls == 0 then throwError "Expected 17 project modules, found {mods}"
   IO.println s!"modules={mods} declarations={decls} theorems={thms} axioms={seen}"

@@ -210,7 +210,12 @@ import MathProofs.HasseStarForest.IntervalFactorClique
 import MathProofs.HasseStarForest.FiniteFieldQuadrature
 -- The assembled analytic step (PR #194): the ordered anchor-simplex integral, the item
 -- polynomial with its subset expansion and prefix-exponent identity, the ordered moment equal to
--- the signed sum, and the one-query oracle residue (conditional on the order-polytope identities).
+-- the signed sum, the order polytope and its volume evaluated by Fubini's theorem as that
+-- moment over the product of the item sizes, and the one-query oracle residue (conditional on
+-- Stanley's identity alone).
 import MathProofs.HasseStarForest.OrderedIntegral
+import MathProofs.HasseStarForest.FiberedIntegral
+import MathProofs.HasseStarForest.OrderPolytope
 import MathProofs.HasseStarForest.ItemPolynomial
+import MathProofs.HasseStarForest.OraclePolytope
 import MathProofs.HasseStarForest.OracleResidue
