@@ -219,3 +219,5 @@ import MathProofs.HasseStarForest.OrderPolytope
 import MathProofs.HasseStarForest.ItemPolynomial
 import MathProofs.HasseStarForest.OraclePolytope
 import MathProofs.HasseStarForest.OracleResidue
+-- Hasse-treedepth reduction for counting linear extensions (PR #191).
+import MathProofs.HasseTreedepth
