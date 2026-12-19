@@ -1,0 +1,55 @@
+# Counting linear extensions near Hasse star forests
+
+[Paper](../../preprints/hasse-star-forest-linear-extensions/paper.pdf) · [Verification](../../VERIFY-194.md) · [Research record](../../research/reports/2026-11-29-hasse-star-forest-hardness/README.md) · [Audit](../HasseStarForestAudit.lean) · [Entry modules](../MathProofs/HasseStarForest/ItemPolynomial.lean), [OracleResidue.lean](../MathProofs/HasseStarForest/OracleResidue.lean)
+
+```lean
+import MathProofs.HasseStarForest.OracleResidue
+
+example {K : ℕ} {E : Type*} [DecidableEq E] [Fintype E]
+    (src : E → Fin K) (dst : E → Option (Fin K)) (d : E → ℕ) (T : ℤ) (p : ℕ)
+    (D : Fin K → ℕ)
+    (hD : ∀ i, (D i : ℤ) =
+      IntervalStarConstruction.pad (p : ℤ) T (IntervalStarOracleSize.beta dst d) i.val)
+    (hfwd : HasseStarForest.Cut.Forward src dst) :
+    HasseStarForest.OrderedIntegral.orderedMoment
+        (HasseStarForest.ItemPolynomial.oraclePoly ℚ src dst d D)
+      = HasseStarForest.SignedFilter.signedSum src dst d T p :=
+  HasseStarForest.ItemPolynomial.orderedMoment_oraclePoly src dst d T p D hD hfwd
+```
+
+[PR #194](https://github.com/derekblair/math-proofs/pull/194) carries a written reduction from exact multicolored clique counting to exact linear-extension counting whose query posets have a Hasse diagram that is a disjoint union of stars after deleting $O(k^2)$ anchors. The reduction is not a Lean theorem. The library checks its **analytic step** unconditionally and the statement for the number of linear extensions **conditionally**, on two classical order-polytope identities that are explicit hypotheses. The local lemmas of the combinatorial half are checked; the half itself is written.
+
+## Definitions and quantifiers
+
+An **item** is an element of a finite type `E` with a start anchor `src e : Fin K`, an optional end anchor `dst e : Option (Fin K)` (`none` is the virtual cap $1$) and a positive size `d e : ℕ`. `Cut.Forward src dst` says every item points to a later anchor or to the cap. The **oracle poset** `IntervalStarOracleSize.Oracle p T dst d` is `IntervalStarHasse.Node K E (starLeaves d) (dummyLeaves p T dst d)`: `K` anchors in a chain, one root per item with `d e - 1` private predecessors below it, and `pad p T (beta dst d) t` padding labels below anchor `t`. Its order `OracleResidue.oracleLe` is the reflexive-transitive closure of the generator relation; it is a partial order for forward items (`OracleResidue.oracleLe_partialOrder`).
+
+The **oracle polynomial** `ItemPolynomial.oraclePoly ℚ src dst d D` is $(\prod_t x_t^{D_t})\prod_e(x_{j_e}^{d_e}-x_{i_e}^{d_e})$ with $x_{K+1}=1$. Its **ordered moment** `OrderedIntegral.orderedMoment` is the exact rational that the ordered simplex assigns to each monomial, $\prod_t(t+1+\sum_{i\le t}a_i)^{-1}$, summed over the support with coefficients; it equals the iterated integral of the polynomial over $\{0<x_1<\cdots<x_K<1\}$ (`OrderedIntegral.iterIntegral_eval`, `iterIntegral_eval_cast`).
+
+The **signed sum** `SignedFilter.signedSum src dst d T p` is $\sum_S(-1)^{|S|}\prod_t\bigl((t+1)p+(L_t(S)-T)\bigr)^{-1}$ over all subsets of items, with `Cut.cutLoad src dst d S (t+1)` the load of $S$ across the cut behind anchor $t$. The **signed count** `SignedFilter.signedCount src dst d T` is $\sum_S[\forall t,\ L_t(S)=T]\,(-1)^{|S|}$. A rational with denominator coprime to $p$ **reduces** to `z : ZMod p` when it is $a/b$ with `z = a b⁻¹` (`IntervalPrimeFilter.Reduces`); the value is unique.
+
+`OracleResidue.extensionCount src dst d T p` is `Nat.card (LinearExtensions (Oracle p T dst d) (oracleLe …))`, the number of order-preserving bijections of the oracle poset with `Fin (Fintype.card …)`.
+
+## Proof map
+
+| Paper | Lean proof |
+|---|---|
+| §1. Stars remain after deleting the anchors | [IntervalStarHasse.deletedHasse_exact](../MathProofs/HasseStarForest/IntervalStarHasse.lean): the cover relations among non-anchors are exactly the private predecessor–root pairs. |
+| §2. The expansion of the product | [ItemPolynomial.oraclePoly_expand](../MathProofs/HasseStarForest/ItemPolynomial.lean), from `prod_sub_expand` (any commutative ring) and `prod_pieces` (each subset's term is one monomial `termExp S`). |
+| §2. The prefix exponent is $\beta_t+L_t(S)$ | `ItemPolynomial.prefixSum_termExp`, from `sum_indExp` (one forward item contributes once at its end anchor and once more at its start anchor if selected and crossing). |
+| §2. The padding makes the denominator $tp+(L_t(S)-T)$ | `ItemPolynomial.cast_prefix_padded`, from `IntervalStarConstruction.prefix_pad` and `ItemPolynomial.sum_Iic_eq_sum_range`. |
+| §2, Theorem A | `ItemPolynomial.orderedMoment_oraclePoly`: `orderedMoment_mono`, `orderedMoment_const_mul`, `orderedMoment_sum` and `monoDen_padded`. |
+| §2, Theorem B | [SignedFilter.signedSum_reduces](../MathProofs/HasseStarForest/SignedFilter.lean), from `IntervalPrimeFilter.normalizedWeightedRange` applied to the actual cut loads. |
+| §2. Conserving selections | [Cut.exact_load_iff](../MathProofs/HasseStarForest/Cut.lean): constant load `T` on every cut ↔ supply `T` at the first node and conservation at every internal node. |
+| §2, Theorem C | [IntervalStarOracleSize](../MathProofs/HasseStarForest/IntervalStarOracleSize.lean): `exactOracleCard`, `factorialValue`, `factorialUnit`; `OracleResidue.dummyLeaves_pad`, `pad_nonneg_of_prime_bound`, `oracleCard_band` supply its hypotheses from the prime bound. |
+| §2, Theorem D | `OracleResidue.normalizedMoment_reduces`. |
+| §2, Theorem E | `OracleResidue.extensionCount_residue_of_order_polytope_identities` and `extensionCount_zmod_of_order_polytope_identities`, with `VolumeIdentity` and `StanleyIdentity` as hypotheses; `volume_eq_iterIntegral` and `volumeIdentity_of_iterIntegral` reduce the volume hypothesis to the iterated integral of the oracle polynomial. |
+| §2. The smallest fixture | The [audit](../HasseStarForestAudit.lean): `fixture_signedSum` ($1/20$), `fixture_signedCount` ($-1$), `fixture_card` (5), `fixture_moment`, `fixture_normalized` ($120=5\cdot24$). |
+| §3. Local lemmas of the hardness encoding | [SerialFlowConservation](../MathProofs/HasseStarForest/SerialFlowConservation.lean): `injector_normal_form`, `residual_exists_unique`, `pair_role_one_of_pointwise`, `color_selector_one`, `color_roles_extract`; [SelectableFlowMoments.encoded_moments_constant](../MathProofs/HasseStarForest/SelectableFlowMoments.lean). |
+| §3. Completeness of the normal form | [IntervalFactorClique.weighted_count](../MathProofs/HasseStarForest/IntervalFactorClique.lean). |
+| §3. The #W[P] upper bound | [FiniteFieldQuadrature](../MathProofs/HasseStarForest/FiniteFieldQuadrature.lean): `finiteFieldQuadrature`, `tensorQuadrature`, `mvPolynomialQuadrature`. |
+
+## Source and scope
+
+The [research record](../../research/reports/2026-11-29-hasse-star-forest-hardness/README.md) is kept unchanged as provenance. Its nine Lean files are mirrored under `lean/MathProofs/HasseStarForest/` with library imports, without their `#print axioms` lines; `Cut`, `SignedFilter`, `OrderedIntegral`, `ItemPolynomial` and `OracleResidue` are new. Its five Python replays are exact rational arithmetic and computation, not certified by the kernel, and supply no premise.
+
+Not formalized: Stanley's identity $e(P)=n!\,V(\mathcal O(P))$; the Fubini evaluation of the volume of the constructed polytope as the iterated integral of the oracle polynomial over $\prod d$; the bijection between conserving subsets and multicolored cliques; the parameter bounds, the prime search and the Chinese remainder reconstruction; the completeness reduction and the #W[P] upper bound. The record's description of Eiben–Ganian–Kangas–Ordyniak as a decision lower bound is corrected in the paper and in [VERIFY-194.md](../../VERIFY-194.md): that work proves the fixed-parameter intractability of counting by cover-graph treewidth from a decision problem and poses the #W[1]-hardness sharpening as a question. No priority is claimed.
