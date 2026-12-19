@@ -989,22 +989,38 @@ theorem litFalseAt_of_place {k n w : ℕ} {u : Fin k → Fin n} {P U LO HI p : �
     rw [hlo, hhi]
     exact hin
 
-/-- The place of a false literal for the slots `u`: a gap containing its variable if it is
-positive, a slot holding it if it is negative. -/
-def placeOf (k : ℕ) (sOf : Fin n → Fin k) (gOf : Fin n → Fin (k + 1)) (pos : Bool) (a : Fin n) : ℕ :=
+/-- The place of a false literal: a gap containing its variable if it is positive, a slot holding it
+if it is negative. The functions give, for each variable, a gap and a slot as numbers below
+`k + 1`. -/
+def placeOf (k : ℕ) (sOf gOf : Fin n → Fin (k + 1)) (pos : Bool) (a : Fin n) : ℕ :=
   if pos = true then k + ↑(gOf a) else ↑(sOf a)
 
-/-- The place of a false literal is a place. -/
-theorem placeOf_lt (k : ℕ) (sOf : Fin n → Fin k) (gOf : Fin n → Fin (k + 1)) (pos : Bool)
-    (a : Fin n) : placeOf k sOf gOf pos a < 2 * k + 1 := by
+/-- The place of a positive literal, or of a negative literal whose slot is below `k`, is a
+place. -/
+theorem placeOf_lt (k : ℕ) (sOf gOf : Fin n → Fin (k + 1)) {pos : Bool} (a : Fin n)
+    (h : pos = true ∨ ↑(sOf a) < k) : placeOf k sOf gOf pos a < 2 * k + 1 := by
   unfold placeOf
-  by_cases h : pos = true
-  · rw [ite_eq_left h]
+  by_cases hp : pos = true
+  · rw [ite_eq_left hp]
     have h1 := (gOf a).isLt
     omega
-  · rw [ite_eq_right h]
-    have h1 := (sOf a).isLt
-    omega
+  · rw [ite_eq_right hp]
+    rcases h with h | h
+    · exact absurd h hp
+    · have h1 := (sOf a).isLt
+      omega
+
+/-- The place of a positive literal is the gap of its variable. -/
+theorem placeOf_true (k : ℕ) (sOf gOf : Fin n → Fin (k + 1)) {pos : Bool} (h : pos = true)
+    (a : Fin n) : placeOf k sOf gOf pos a = k + ↑(gOf a) := by
+  rw [placeOf, h]
+  rfl
+
+/-- The place of a negative literal is the slot of its variable. -/
+theorem placeOf_false (k : ℕ) (sOf gOf : Fin n → Fin (k + 1)) {pos : Bool} (h : pos = false)
+    (a : Fin n) : placeOf k sOf gOf pos a = ↑(sOf a) := by
+  rw [placeOf, h]
+  rfl
 
 /-- The slot `(s, u s)` is adjacent to the certificate of real data with the places `P`. -/
 theorem slotCertP_certOf {k n w : ℕ} (u : Fin k → Fin n) (P : ℕ) (s : Fin k) :
@@ -1207,6 +1223,355 @@ theorem clique_of_cnfEval_w {k n W R w : ℕ} (hR : 1 ≤ R) (hw : 1 ≤ w) {cnf
     obtain ⟨l', -, rfl⟩ := Finset.mem_image.1 hb
     exact hadj l l' (fun e => hab (by rw [e]))
   · rw [Finset.card_image_of_injective _ hinjf, Finset.card_univ, card_WLev]
+
+set_option maxHeartbeats 4000000 in
+/-- **A clique gives a satisfying assignment.** -/
+theorem cnfEval_of_clique_w {k n W R w : ℕ} (hw : 1 ≤ w) {cnf : List (List Leaf)}
+    (hwide : ∀ cl ∈ cnf, ∀ z ∈ cl, z.g.width ≤ w)
+    (hbelow : ∀ cl ∈ cnf, ∀ z ∈ cl, (z.isBig = false → z.l.v < n) ∧
+      ∀ ρ ∈ z.g.lits, ∀ l ∈ ρ, l.v < n)
+    {t : Finset (WVert k n cnf.length W R w cnf)}
+    (hcl : (wG k cnf n cnf.length W R w).IsNClique (k + cnf.length * (1 + (2 * k + 1) ^ w)) t) :
+    ∃ x : Fin n → Bool, (univ.filter fun i => x i = true).card = k ∧
+        cnfEval (fun a => (List.ofFn x).getD a false) cnf = true := by
+  classical
+  have hcard : Fintype.card (WLev k cnf.length w) = k + cnf.length * (1 + (2 * k + 1) ^ w) :=
+    card_WLev k cnf.length w
+  have hcl' : (wG k cnf n cnf.length W R w).IsNClique (Fintype.card (WLev k cnf.length w)) t := by
+    rw [hcard]
+    exact hcl
+  obtain ⟨f, hlv, hinj, hmem, hcov⟩ := exists_choice_of_clique_w hcl'
+  have hadj := adj_of_choice_w hcl' hinj hmem
+  have hdesc : ∀ (l l' : WLev k cnf.length w), l ≠ l' →
+      wAdjD k n w (wnumD (f l)) (wnumD (f l')) = true :=
+    fun l l' hne => (wG_adj.1 (hadj l l' hne)).2
+  -- the slots
+  have hslot : ∀ s : Fin k, ∃ u : Fin n, f (Sum.inl s) = Sum.inl ⟨s, u⟩ :=
+    fun s => eq_slot_of_wlv (hlv (Sum.inl s))
+  choose u hu using hslot
+  have hmono : ∀ s s' : Fin k, s < s' → u s < u s' := by
+    intro s s' h
+    have h2 := hdesc (Sum.inl s) (Sum.inl s') (fun e => by
+      simp only [Sum.inl.injEq] at e
+      exact absurd e (fun e' => Nat.not_le.2 h (Fin.le_of_eq e'.symm)))
+    rw [hu, hu] at h2
+    rw [wAdjD_slot_slot, slotSlotD_eq_true] at h2
+    rcases h2 with ⟨h3, h4⟩ | ⟨h3, h4⟩
+    · simpa using h4
+    · exact absurd h3 (by simpa using Nat.lt_asymm (Fin.lt_def.1 h))
+  have huinj : Function.Injective u := StrictMono.injective (fun a b h => hmono a b h)
+  -- the selections and the certificates
+  have hselv : ∀ i : Fin cnf.length, ∃ (q : WSelR cnf.length W R)
+      (hq : WSelValidD cnf q.i q.j q.r = true),
+      f (Sum.inr (i, Sum.inl ())) = Sum.inr (Sum.inl ⟨q, hq⟩) ∧ q.i = i :=
+    fun i => eq_sel_of_wlv (hlv (Sum.inr (i, Sum.inl ())))
+  choose qsel hqselV hqselEq hqseli using hselv
+  have hcertv : ∀ (i : Fin cnf.length) (P : Fin ((2 * k + 1) ^ w)),
+      ∃ (q : WCertR cnf.length W R k w n)
+        (hq : WCertValidD k n w cnf q.i q.j q.r q.P q.U q.LO q.HI = true),
+        f (Sum.inr (i, Sum.inr P)) = Sum.inr (Sum.inr ⟨q, hq⟩) ∧ q.i = i ∧ q.P = P :=
+    fun i P => eq_cert_of_wlv (hlv (Sum.inr (i, Sum.inr P)))
+  choose qcert hqcertV hqcertEq hqcerti hqcertP using hcertv
+  -- the assignment: the true variables are the slots
+  have hcard' : (univ.filter fun a : Fin n => decide (a ∈ univ.image u) = true).card = k := by
+    have hf : univ.filter (fun a : Fin n => decide (a ∈ univ.image u) = true) = univ.image u := by
+      ext a
+      simp only [Finset.mem_filter, Finset.mem_univ, true_and, decide_eq_true_eq]
+    rw [hf, Finset.card_image_of_injective _ huinj, Finset.card_univ, Fintype.card_fin]
+  refine ⟨fun a => decide (a ∈ univ.image u), hcard', ?_⟩
+  set X : ℕ → Bool := fun a => (List.ofFn (fun a => decide (a ∈ univ.image u))).getD a false with hX
+  have hXn : ∀ a : Fin n, X a.val = decide (a ∈ univ.image u) := by
+    intro a
+    have h1 : (List.ofFn (fun a => decide (a ∈ univ.image u))).getD a.val false =
+        (List.ofFn (fun a => decide (a ∈ univ.image u)))[a.val] :=
+      List.getD_of_lt (by simp [List.length_ofFn]) false
+    show (List.ofFn (fun a => decide (a ∈ univ.image u))).getD a.val false = _
+    rw [h1]
+    simp
+  have huS : ∀ s : Fin k, X (u s).val = true := by
+    intro s
+    rw [hXn]
+    simp
+  have hfind : ∀ a : Fin n, X a.val = true → ∃ s, u s = a := by
+    intro a h
+    rw [hXn] at h
+    have ha : a ∈ univ.image u := by simpa using h
+    obtain ⟨s, -, hs⟩ := Finset.mem_image.1 ha
+    exact ⟨s, hs⟩
+  have hnotmem : ∀ a : Fin n, X a.val = false → ∀ s, u s ≠ a := by
+    intro a h s hs
+    rw [hXn] at h
+    have ha : a ∉ univ.image u := by simpa using h
+    exact ha (Finset.mem_image.2 ⟨s, Finset.mem_univ _, hs⟩)
+  -- the adjacency facts
+  have hselcert : ∀ (i : Fin cnf.length) (P : Fin ((2 * k + 1) ^ w)),
+      ((qcert i P).j : ℕ) = (qsel i).j ∧ ((qcert i P).r : ℕ) = (qsel i).r := by
+    intro i P
+    have h2 := hdesc (Sum.inr (i, Sum.inl ())) (Sum.inr (i, Sum.inr P)) (fun h => by simp at h)
+    rw [hqselEq i, hqcertEq i P, wAdjD_sel_cert, selNegD_eq_true] at h2
+    have hi : ((qsel i).i : ℕ) = (qcert i P).i := by rw [hqseli i, hqcerti i P]
+    have h4 := h2 hi
+    exact ⟨by simpa using h4.1.symm, by simpa using h4.2.symm⟩
+  have hslotcert : ∀ (s : Fin k) (i : Fin cnf.length) (P : Fin ((2 * k + 1) ^ w)),
+      slotCertP k ↑s ↑(u s) (digit (2 * k + 1) ↑(qcert i P).P) (digit (n + 1) ↑(qcert i P).U)
+        (digit (n + 1) ↑(qcert i P).LO) (digit (n + 1) ↑(qcert i P).HI) w := by
+    intro s i P
+    have h2 := hdesc (Sum.inl s) (Sum.inr (i, Sum.inr P)) (fun h => by simp at h)
+    rw [hu s, hqcertEq i P, wAdjD_slot_cert, slotCertD_eq_true] at h2
+    exact h2
+  have hvalid : ∀ (i : Fin cnf.length) (P : Fin ((2 * k + 1) ^ w)),
+      WCertValidP k n w cnf ↑(qcert i P).i ↑(qcert i P).j ↑(qcert i P).r ↑(qcert i P).P
+        ↑(qcert i P).U ↑(qcert i P).LO ↑(qcert i P).HI :=
+    fun i P => (WCertValidD_eq_true k n w cnf _ _ _ _ _ _ _).1 (hqcertV i P)
+  have hleafmem : ∀ i : Fin cnf.length, ∃ cl ∈ cnf, leafOf cnf ↑(qsel i).i ↑(qsel i).j ∈ cl := by
+    intro i
+    obtain ⟨h1, h2⟩ := (WSelValidD_eq_true cnf _ _ _).1 (hqselV i)
+    rw [hqseli i] at h1
+    obtain ⟨cl, hcl1, hcl2⟩ := leafOf_mem_cnf cnf (i := i) i.isLt h1
+    exact ⟨cl, hcl1, by rw [hqseli i]; exact hcl2⟩
+  -- the places of the false literals
+  have hgap : ∀ a : Fin n, X a.val = false → ∃ g : Fin (k + 1),
+      InGap ↑(loOf u g) ↑(hiOf u g) ↑a := by
+    intro a ha
+    obtain ⟨g, hg1, hg2⟩ := exists_gap u hmono (fun s => hnotmem a ha s)
+    exact ⟨g, inGap_of_exists_gap hg1 hg2⟩
+  choose gOf' hgOf using hgap
+  set gOf : Fin n → Fin (k + 1) := fun a => if h : X a.val = false then gOf' a h else Fin.last k
+    with hgOfdef
+  have hgOfT : ∀ a : Fin n, X a.val = false →
+      InGap ↑(loOf u (gOf a)) ↑(hiOf u (gOf a)) ↑a := by
+    intro a ha
+    have hg := hgOf a ha
+    rw [hgOfdef]
+    simp only [dite_eq_left ha]
+    exact hg
+  have hslot' : ∀ a : Fin n, X a.val = true → ∃ s : Fin k, ↑(u s) = a.val := by
+    intro a ha
+    obtain ⟨s, hs⟩ := hfind a ha
+    exact ⟨s, congrArg Fin.val hs⟩
+  choose sOf' hsOf using hslot'
+  set sOf : Fin n → Fin (k + 1) :=
+    fun a => if h : X a.val = true then Fin.castLE (Nat.le_succ k) (sOf' a h) else Fin.last k
+    with hsOfdef
+  have hsOfT : ∀ a : Fin n, X a.val = true →
+      ∃ h : ↑(sOf a) < k, ↑(u ⟨↑(sOf a), h⟩) = a.val := by
+    intro a ha
+    have hsa : sOf a = Fin.castLE (Nat.le_succ k) (sOf' a ha) := by
+      rw [hsOfdef]
+      exact dite_eq_left ha
+    rw [hsa]
+    exact ⟨(sOf' a ha).isLt, hsOf a ha⟩
+  -- the leaf of each clause is true
+  have hleaftrue : ∀ i : Fin cnf.length, (leafOf cnf ↑(qsel i).i ↑(qsel i).j).eval X = true := by
+    intro i
+    obtain ⟨cl, hcl1, hcl2⟩ := hleafmem i
+    have hb : ((leafOf cnf ↑(qsel i).i ↑(qsel i).j).isBig = false →
+        (leafOf cnf ↑(qsel i).i ↑(qsel i).j).l.v < n) ∧
+        ∀ ρ ∈ (leafOf cnf ↑(qsel i).i ↑(qsel i).j).g.lits, ∀ l ∈ ρ, l.v < n :=
+      hbelow cl hcl1 _ hcl2
+    obtain ⟨hjmem, hjsel⟩ := (WSelValidD_eq_true cnf _ _ _).1 (hqselV i)
+    rw [hqseli i] at hjmem
+    by_contra hfalse
+    have hfalse' : (leafOf cnf ↑(qsel i).i ↑(qsel i).j).eval X = false := Bool.eq_false_iff.2 hfalse
+    have hwide' : ∀ ρ ∈ (leafOf cnf ↑(qsel i).i ↑(qsel i).j).g.lits, ρ.length ≤ w :=
+      fun ρ hρ => Big.length_le_of_width_le (hwide cl hcl1 _ hcl2) hρ
+    -- the place of a false literal is a place
+    have hplt : ∀ (l : Lit) (hl : l.v < n) (hlf : Lit.eval X l = false),
+        placeOf k sOf gOf l.pos ⟨l.v, hl⟩ < 2 * k + 1 := by
+      intro l hl hlf
+      refine placeOf_lt k sOf gOf _ ?_
+      rcases Lit.eval_eq_false_iff.1 hlf with ⟨hpos, -⟩ | ⟨hpos, hXt⟩
+      · exact Or.inl hpos
+      · right
+        obtain ⟨hlt1, -⟩ := hsOfT ⟨l.v, hl⟩ hXt
+        exact hlt1
+    -- one position of the certificate of any tuple of places
+    have hstep : ∀ (Pstar : ℕ) (hP : Pstar < (2 * k + 1) ^ w) (t : ℕ) (ht : t < w) (l : Lit)
+        (hl : l.v < n) (hlf : Lit.eval X l = false),
+        digit (2 * k + 1) Pstar t = placeOf k sOf gOf l.pos ⟨l.v, hl⟩ →
+        LitFalseAt k (digit (2 * k + 1) ↑(qcert i ⟨Pstar, hP⟩).P t)
+          (digit (n + 1) ↑(qcert i ⟨Pstar, hP⟩).U t) (digit (n + 1) ↑(qcert i ⟨Pstar, hP⟩).LO t)
+          (digit (n + 1) ↑(qcert i ⟨Pstar, hP⟩).HI t) l := by
+      intro Pstar hP t ht l hl hlf heq
+      have hPval : ↑(qcert i ⟨Pstar, hP⟩).P = Pstar := by rw [hqcertP i ⟨Pstar, hP⟩]
+      rw [hPval, heq]
+      have hpltl := hplt l hl hlf
+      have hsc := fun s => hslotcert s i ⟨Pstar, hP⟩
+      rw [hPval] at hsc
+      have hop := (hvalid i ⟨Pstar, hP⟩).2.2.1
+      rw [hPval] at hop
+      rcases Lit.eval_eq_false_iff.1 hlf with ⟨hpos, hXf⟩ | ⟨hpos, hXt⟩
+      · have hin := hgOfT ⟨l.v, hl⟩ hXf
+        refine litFalseAt_of_place ht heq hpltl hsc hop
+          (Or.inr ⟨gOf ⟨l.v, hl⟩, ?_, ?_, hpos, ?_⟩)
+        · rw [placeOf_true k sOf gOf hpos _]
+          omega
+        · rw [placeOf_true k sOf gOf hpos _]
+          omega
+        · simpa using hin
+      · obtain ⟨hlt1, hlt2⟩ := hsOfT ⟨l.v, hl⟩ hXt
+        have hlt2' : ↑(u ⟨↑(sOf ⟨l.v, hl⟩), hlt1⟩) = l.v := by simpa using hlt2
+        refine litFalseAt_of_place ht heq hpltl hsc hop
+          (Or.inl ⟨⟨↑(sOf ⟨l.v, hl⟩), hlt1⟩, ?_, hpos, ?_⟩)
+        · rw [placeOf_false k sOf gOf hpos _]
+        · exact hlt2'.symm
+    -- a false product of sums has a false row; a false other leaf has a false selected literal
+    rcases Leaf.isPi_or_isSigma_or_lit (leafOf cnf ↑(qsel i).i ↑(qsel i).j) with hpi | hsig | hlit
+    · obtain ⟨ρ, hρ, hall⟩ := exists_false_row_of_isPi hpi hfalse'
+      have hlts : ∀ t < ρ.length, (ρ.getD t Lit.dflt).v < n := fun t ht =>
+        hb.2 ρ hρ _ (List.getD_mem' ht Lit.dflt)
+      set π : ℕ → ℕ := fun t => if ht : t < ρ.length then
+        placeOf k sOf gOf (ρ.getD t Lit.dflt).pos ⟨(ρ.getD t Lit.dflt).v, hlts t ht⟩ else k with hπ
+      have hπlt : ∀ t, π t < 2 * k + 1 := by
+        intro t
+        rw [hπ]
+        dsimp only
+        by_cases ht : t < ρ.length
+        · rw [dite_eq_left ht]
+          exact hplt _ (hlts t ht) (hall _ (List.getD_mem' ht Lit.dflt))
+        · rw [dite_eq_right ht]
+          omega
+      set Pstar := numOf (2 * k + 1) w π with hPstar
+      have hP : Pstar < (2 * k + 1) ^ w := numOf_lt (by omega) w π hπlt
+      have hdig : ∀ t < w, digit (2 * k + 1) Pstar t = π t := (fun t ht => digit_numOf (by omega) w π hπlt ht)
+      have hρw : ρ.length ≤ w := hwide' ρ hρ
+      have hPval : ↑(qcert i ⟨Pstar, hP⟩).P = Pstar := by rw [hqcertP i ⟨Pstar, hP⟩]
+      have hrowfalse : rowFalseD k (digit (2 * k + 1) ↑(qcert i ⟨Pstar, hP⟩).P)
+          (digit (n + 1) ↑(qcert i ⟨Pstar, hP⟩).U) (digit (n + 1) ↑(qcert i ⟨Pstar, hP⟩).LO)
+          (digit (n + 1) ↑(qcert i ⟨Pstar, hP⟩).HI) ρ = true := by
+        rw [hPval, rowFalseD_eq_true]
+        intro t ht
+        have h1 := hstep Pstar hP t (lt_of_lt_of_le ht hρw) _ (hlts t ht)
+          (hall _ (List.getD_mem' ht Lit.dflt))
+          (by rw [hdig t (lt_of_lt_of_le ht hρw), hπ]; dsimp only; rw [dite_eq_left ht])
+        rw [hPval] at h1
+        exact h1
+      have hcf : certFalseD k (leafOf cnf ↑(qsel i).i ↑(qsel i).j) ↑(qcert i ⟨Pstar, hP⟩).r
+          (digit (2 * k + 1) ↑(qcert i ⟨Pstar, hP⟩).P) (digit (n + 1) ↑(qcert i ⟨Pstar, hP⟩).U)
+          (digit (n + 1) ↑(qcert i ⟨Pstar, hP⟩).LO) (digit (n + 1) ↑(qcert i ⟨Pstar, hP⟩).HI) =
+          true := by
+        rw [certFalseD_of_isPi hpi, List.any_eq_true.2 ⟨ρ, hρ, hrowfalse⟩]
+      have hv := hvalid i ⟨Pstar, hP⟩
+      rw [hqcerti i ⟨Pstar, hP⟩, (hselcert i ⟨Pstar, hP⟩).1, (hselcert i ⟨Pstar, hP⟩).2] at hv
+      rw [hqseli i, (hselcert i ⟨Pstar, hP⟩).2] at hcf
+      have h4 := hv.2.2.2
+      rw [hcf] at h4
+      exact Bool.noConfusion h4
+    · have hpi' : (leafOf cnf ↑(qsel i).i ↑(qsel i).j).isPi = false := by
+        obtain ⟨hb, hp⟩ := (Leaf.isSigma_eq_true _).1 hsig
+        simp [Leaf.isPi, hb, hp]
+      obtain ⟨l, hlmem, hlf⟩ := exists_false_lit_of_selRow hpi' hjsel hfalse'
+      have hltv : l.v < n := Leaf.lt_of_mem_selRow hb hlmem
+      obtain ⟨t0, ht0, ht0l⟩ := List.exists_getD_of_mem Lit.dflt hlmem
+      have ht0w : t0 < w := lt_of_lt_of_le ht0 (Leaf.length_selRow_le hw hwide')
+      set π : ℕ → ℕ := fun t => if t = t0 then placeOf k sOf gOf l.pos ⟨l.v, hltv⟩ else k with hπ
+      have hπlt : ∀ t, π t < 2 * k + 1 := by
+        intro t
+        rw [hπ]
+        dsimp only
+        by_cases ht : t = t0
+        · rw [ite_eq_left ht]
+          exact hplt l hltv hlf
+        · rw [ite_eq_right ht]
+          omega
+      set Pstar := numOf (2 * k + 1) w π with hPstar
+      have hP : Pstar < (2 * k + 1) ^ w := numOf_lt (by omega) w π hπlt
+      have hdig : digit (2 * k + 1) Pstar t0 = π t0 := digit_numOf (by omega) w π hπlt ht0w
+      have hPval : ↑(qcert i ⟨Pstar, hP⟩).P = Pstar := by rw [hqcertP i ⟨Pstar, hP⟩]
+      have hlitfalse : litFalseInD k (digit (2 * k + 1) ↑(qcert i ⟨Pstar, hP⟩).P)
+          (digit (n + 1) ↑(qcert i ⟨Pstar, hP⟩).U) (digit (n + 1) ↑(qcert i ⟨Pstar, hP⟩).LO)
+          (digit (n + 1) ↑(qcert i ⟨Pstar, hP⟩).HI)
+          ((leafOf cnf ↑(qsel i).i ↑(qsel i).j).selRow ↑(qsel i).r) = true := by
+        rw [hPval, litFalseInD_eq_true]
+        refine ⟨t0, ht0, ?_⟩
+        have h1 := hstep Pstar hP t0 ht0w l hltv hlf
+          (by rw [hdig, hπ]; dsimp only; rw [ite_eq_left rfl])
+        rw [hPval] at h1
+        rw [ht0l]
+        exact h1
+      have hcf : certFalseD k (leafOf cnf ↑(qsel i).i ↑(qsel i).j) ↑(qcert i ⟨Pstar, hP⟩).r
+          (digit (2 * k + 1) ↑(qcert i ⟨Pstar, hP⟩).P) (digit (n + 1) ↑(qcert i ⟨Pstar, hP⟩).U)
+          (digit (n + 1) ↑(qcert i ⟨Pstar, hP⟩).LO) (digit (n + 1) ↑(qcert i ⟨Pstar, hP⟩).HI) =
+          true := by
+        rw [certFalseD_of_not_isPi hpi', (hselcert i ⟨Pstar, hP⟩).2, hlitfalse]
+      have hv := hvalid i ⟨Pstar, hP⟩
+      rw [hqcerti i ⟨Pstar, hP⟩, (hselcert i ⟨Pstar, hP⟩).1, (hselcert i ⟨Pstar, hP⟩).2] at hv
+      rw [hqseli i, (hselcert i ⟨Pstar, hP⟩).2] at hcf
+      have h4 := hv.2.2.2
+      rw [hcf] at h4
+      exact Bool.noConfusion h4
+    · have hpi' : (leafOf cnf ↑(qsel i).i ↑(qsel i).j).isPi = false := by
+        simp [Leaf.isPi, hlit]
+      obtain ⟨l, hlmem, hlf⟩ := exists_false_lit_of_selRow hpi' hjsel hfalse'
+      have hltv : l.v < n := Leaf.lt_of_mem_selRow hb hlmem
+      obtain ⟨t0, ht0, ht0l⟩ := List.exists_getD_of_mem Lit.dflt hlmem
+      have ht0w : t0 < w := lt_of_lt_of_le ht0 (Leaf.length_selRow_le hw hwide')
+      set π : ℕ → ℕ := fun t => if t = t0 then placeOf k sOf gOf l.pos ⟨l.v, hltv⟩ else k with hπ
+      have hπlt : ∀ t, π t < 2 * k + 1 := by
+        intro t
+        rw [hπ]
+        dsimp only
+        by_cases ht : t = t0
+        · rw [ite_eq_left ht]
+          exact hplt l hltv hlf
+        · rw [ite_eq_right ht]
+          omega
+      set Pstar := numOf (2 * k + 1) w π with hPstar
+      have hP : Pstar < (2 * k + 1) ^ w := numOf_lt (by omega) w π hπlt
+      have hdig : digit (2 * k + 1) Pstar t0 = π t0 := digit_numOf (by omega) w π hπlt ht0w
+      have hPval : ↑(qcert i ⟨Pstar, hP⟩).P = Pstar := by rw [hqcertP i ⟨Pstar, hP⟩]
+      have hlitfalse : litFalseInD k (digit (2 * k + 1) ↑(qcert i ⟨Pstar, hP⟩).P)
+          (digit (n + 1) ↑(qcert i ⟨Pstar, hP⟩).U) (digit (n + 1) ↑(qcert i ⟨Pstar, hP⟩).LO)
+          (digit (n + 1) ↑(qcert i ⟨Pstar, hP⟩).HI)
+          ((leafOf cnf ↑(qsel i).i ↑(qsel i).j).selRow ↑(qsel i).r) = true := by
+        rw [hPval, litFalseInD_eq_true]
+        refine ⟨t0, ht0, ?_⟩
+        have h1 := hstep Pstar hP t0 ht0w l hltv hlf
+          (by rw [hdig, hπ]; dsimp only; rw [ite_eq_left rfl])
+        rw [hPval] at h1
+        rw [ht0l]
+        exact h1
+      have hcf : certFalseD k (leafOf cnf ↑(qsel i).i ↑(qsel i).j) ↑(qcert i ⟨Pstar, hP⟩).r
+          (digit (2 * k + 1) ↑(qcert i ⟨Pstar, hP⟩).P) (digit (n + 1) ↑(qcert i ⟨Pstar, hP⟩).U)
+          (digit (n + 1) ↑(qcert i ⟨Pstar, hP⟩).LO) (digit (n + 1) ↑(qcert i ⟨Pstar, hP⟩).HI) =
+          true := by
+        rw [certFalseD_of_not_isPi hpi', (hselcert i ⟨Pstar, hP⟩).2, hlitfalse]
+      have hv := hvalid i ⟨Pstar, hP⟩
+      rw [hqcerti i ⟨Pstar, hP⟩, (hselcert i ⟨Pstar, hP⟩).1, (hselcert i ⟨Pstar, hP⟩).2] at hv
+      rw [hqseli i, (hselcert i ⟨Pstar, hP⟩).2] at hcf
+      have h4 := hv.2.2.2
+      rw [hcf] at h4
+      exact Bool.noConfusion h4
+  -- each clause has a true leaf
+  refine cnfEval_of_forall_getD ?_
+  intro i hi
+  have hg := hleaftrue ⟨i, hi⟩
+  refine List.any_eq_true.2 ⟨leafOf cnf ↑(qsel ⟨i, hi⟩).i ↑(qsel ⟨i, hi⟩).j, ?_, hg⟩
+  rw [hqseli ⟨i, hi⟩]
+  obtain ⟨h1, h2⟩ := (WSelValidD_eq_true cnf _ _ _).1 (hqselV ⟨i, hi⟩)
+  rw [hqseli ⟨i, hi⟩] at h1
+  exact leafOf_mem cnf (i := i) h1
+
+/-- **Correctness of the construction.** For a normal form whose rows have at most `w` literals,
+with `w` at least one, the graph of the construction has a clique of `k + m (1 + (2k+1)^w)`
+vertices iff some assignment with exactly `k` true variables satisfies the clauses. -/
+theorem wGraph_iff {k n W R w : ℕ} (hR : 1 ≤ R) (hw : 1 ≤ w) {cnf : List (List Leaf)}
+    (hW : ∀ cl ∈ cnf, cl.length ≤ W) (hRw : ∀ cl ∈ cnf, ∀ z ∈ cl, z.g.lits.length ≤ R)
+    (hwide : ∀ cl ∈ cnf, ∀ z ∈ cl, z.g.width ≤ w)
+    (hbelow : ∀ cl ∈ cnf, ∀ z ∈ cl, (z.isBig = false → z.l.v < n) ∧
+      ∀ ρ ∈ z.g.lits, ∀ l ∈ ρ, l.v < n) :
+    (∃ x : Fin n → Bool, (univ.filter fun i => x i = true).card = k ∧
+        cnfEval (fun a => (List.ofFn x).getD a false) cnf = true) ↔
+    ∃ s : Finset (Fin (wGraph k cnf n cnf.length W R w).m),
+      (wGraph k cnf n cnf.length W R w).graph.IsNClique (k + cnf.length * (1 + (2 * k + 1) ^ w)) s := by
+  rw [wGraph_clique_iff]
+  constructor
+  · intro h
+    obtain ⟨x, hx1, hx2⟩ := h
+    exact clique_of_cnfEval_w hR hw hx1 hW hRw hwide hx2
+  · intro h
+    obtain ⟨t, ht⟩ := h
+    exact cnfEval_of_clique_w hw hwide hbelow ht
 
 end Param
 
