@@ -481,6 +481,19 @@ import MathProofs.ATSPCore
 #check ATSPCore.Cells.smallSearchCmd_sim
 #check ATSPCore.Cells.smallSearchCmd_run
 #check ATSPCore.Cells.smallSearchCmd_decides
+#check ATSPCore.Cells.each_blocks
+#check ATSPCore.Cells.run_andLits
+#check ATSPCore.Build.cell_emit
+#check ATSPCore.Build.loaded_unique
+#check ATSPCore.Build.emitter_cells
+#check ATSPCore.Build.emitter_code
+#check ATSPCore.Build.atom_count
+#print axioms ATSPCore.Cells.each_blocks
+#print axioms ATSPCore.Cells.run_andLits
+#print axioms ATSPCore.Build.cell_emit
+#print axioms ATSPCore.Build.loaded_unique
+#print axioms ATSPCore.Build.emitter_cells
+#print axioms ATSPCore.Build.emitter_code
 #check ATSPCore.Cells.smallOuts_length
 #check ATSPCore.Cells.smallBody_size
 #check ATSPCore.Cells.smallLevels_size
@@ -2013,7 +2026,7 @@ def generatedPrograms : List Name :=
     ``ATSPCore.Cells.searchCmd, ``ATSPCore.Cells.frontCmd,
     ``ATSPCore.Cells.evalCmd, ``ATSPCore.Cells.fallCmd, ``ATSPCore.Cells.recoverCmd,
     ``ATSPCore.Circuit.typedNet, ``ATSPCore.Circuit.guessNet, ``ATSPCore.Cells.guessSearchCmd,
-    ``ATSPCore.Circuit.candNet, ``ATSPCore.Cells.smallSearchCmd]
+    ``ATSPCore.Circuit.candNet, ``ATSPCore.Cells.smallSearchCmd, ``ATSPCore.Build.emitter]
 
 /-- Inspect all imported declarations of the library, including auxiliary names. -/
 def auditATSPCore : CoreM Unit := do
@@ -2033,7 +2046,7 @@ def auditATSPCore : CoreM Unit := do
           unless used.contains ax do used := ax :: used
         checked := checked + 1
       IO.println s!"{name} {data.constNames.size}"
-  if modules != 171 || checked == 0 then throwError "Unexpected scope {modules} / {checked}"
+  if modules != 173 || checked == 0 then throwError "Unexpected scope {modules} / {checked}"
   for n in generatedPrograms do
     if isNoncomputable env n || (IR.findEnvDecl env n).isNone then
       throwError "{n} has no compiled code"
