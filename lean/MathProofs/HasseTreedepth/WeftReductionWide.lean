@@ -19,8 +19,8 @@ defined for every `d`; its correctness and its bounds are proved for every `d`.
 * `wcsMapW_param_le`, `wcsMapW_size_le`: the parameter of the image is bounded by a function of
   `k`, and its size by a function of `k` times a power of the size of the code.
 
-The running time of the map is the input of `wcsReductionOfW` and of `w1Hard_clique_of_mapsW`
-here; `BuildWeftCliqueWide.lean` proves it from the laws of the cost model.
+The map is computed in polynomial time in every cost model (`BuildWeftCliqueWide.lean`), which
+gives the FPT reduction to Clique there.
 -/
 
 namespace HasseTreedepth
@@ -479,28 +479,6 @@ theorem wcsMapW_size_le (d : ℕ) :
       Nat.mul_le_mul h2 h3
     simp only [one_mul] at h4
     omega
-
-
-/-! ### The reduction, given the running time of the map -/
-
-/-- **The reduction from the circuits of depth `d` to Clique** in every cost model, given that its
-map is computable in FPT time. -/
-def wcsReductionOfW (M : CostModel) (d : ℕ)
-    (hmap : FPTComputable M (wcs d).toParameterized (wcsMapW d)) : FPTReduction M (wcs d) clique where
-  map := wcsMapW d
-  correct := wcsMapW_correct d
-  computable := hmap
-  paramBound := wcsParamBoundW d
-  param_le := wcsMapW_param_le d
-  size_le := wcsMapW_size_le d
-
-/-- **Clique is W[1]-hard as soon as the map is computable in FPT time at every budget**: then
-every circuit problem reduces to Clique. -/
-theorem w1Hard_clique_of_mapsW (M : CostModel)
-    (hmap : ∀ d, FPTComputable M (wcs d).toParameterized (wcsMapW d)) : W1Hard M clique := by
-  rw [w1Hard_iff]
-  intro d
-  exact ⟨wcsReductionOfW M d (hmap d)⟩
 
 end Param
 

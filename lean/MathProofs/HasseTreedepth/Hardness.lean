@@ -3,6 +3,7 @@ import MathProofs.HasseTreedepth.BuildGadget
 import MathProofs.HasseTreedepth.CliqueReduction
 import MathProofs.HasseTreedepth.TreeMachine
 import MathProofs.HasseTreedepth.BuildWeftClique
+import MathProofs.HasseTreedepth.BuildWeftCliqueWide
 import MathProofs.HasseTreedepth.WeftReduction
 
 /-!
@@ -18,16 +19,13 @@ window of primes, building one query per prime, and the case split on `k` (`pts_
 * `mccReduction M`: an FPT truth-table reduction from `mcc` to `divExt`, in every cost model.
 * `fpt_of_w1_mcc`: if Multicolored Clique is W[1]-hard and `e(P)` is computable in FPT time for
   posets, every problem of W[1] is FPT.
-* `fpt_of_w1` and `fpt_of_w1_td` (**Corollary 1.2**): in every cost model, if Clique is W[1]-hard
-  (`W1Hard M clique`, with W[1] defined in `Circuits.lean`; this is the cited theorem of Downey and
-  Fellows) and if `e(P)` is computable for posets in time `f(t) * (N + 1)^c`, with `t` the
-  Hasse-diagram treedepth plus the height or the treedepth alone, then every problem of W[1] is
-  FPT. Multicolored Clique is W[1]-hard by the reduction from Clique (`w1Hard_mcc`,
-  `CliqueReduction.lean`).
+* `fpt_of_w1` and `fpt_of_w1_td` (**Corollary 1.2**): in every cost model, if `e(P)` is
+  computable for posets in time `f(t) * (N + 1)^c`, with `t` the Hasse-diagram treedepth plus the
+  height or the treedepth alone, then every problem of W[1] is FPT. Clique is W[1]-hard in every
+  cost model (`w1Hard_clique`, `BuildWeftCliqueWide.lean`; W[1] is defined in `Circuits.lean`,
+  and the circuits of weft at most one reduce to Clique in FPT time at every depth). Multicolored
+  Clique is W[1]-hard by the reduction from Clique (`w1Hard_mcc`, `CliqueReduction.lean`).
 * `fpt_of_w1_tree`: the same in the tree machine `treeModel` (`TreeMachine.lean`).
-* `fpt_of_w1_three`: the same with the cited input narrowed to the circuits of depth at least
-  three. The reduction from the circuits of depth at most two to Clique is proved, with its
-  running time (`BuildWeftClique.lean`, `w1Hard_clique_of_three`).
 -/
 
 namespace HasseTreedepth
@@ -187,44 +185,32 @@ theorem fpt_of_w1_mcc (M : CostModel) (hW1 : W1Hard M mcc)
   let ⟨R⟩ := hW1 P hP
   R.fpt (mcc_fpt hcount)
 
-/-- **Corollary 1.2.** Let `M` be any cost model. Suppose that Clique is W[1]-hard in `M` (the
-cited theorem of Downey and Fellows). If the number of linear extensions of a poset `P` is
-computable in time `f(t) * (|P| + 1)^c`, where `t` is the treedepth of the Hasse diagram of `P` plus
-its height, then every problem of W[1] is FPT. -/
-theorem fpt_of_w1 (M : CostModel) (hW1 : W1Hard M clique)
+/-- **Corollary 1.2.** Let `M` be any cost model. Clique is W[1]-hard in `M` (`w1Hard_clique`,
+`BuildWeftCliqueWide.lean`: the circuits of weft at most one reduce to Clique in FPT time at
+every depth). If the number of linear extensions of a poset `P` is computable in time
+`f(t) * (|P| + 1)^c`, where `t` is the treedepth of the Hasse diagram of `P` plus its height, then
+every problem of W[1] is FPT. -/
+theorem fpt_of_w1 (M : CostModel)
     (hcount : FPTComputable M posets fun P : Poset => P.code.count) :
     ∀ P, W1 M P → FPT M P :=
-  fpt_of_w1_mcc M (w1Hard_mcc hW1) hcount
+  fpt_of_w1_mcc M (w1Hard_mcc (w1Hard_clique M)) hcount
 
 /-- **Corollary 1.2, treedepth alone.** The same with `t` the treedepth of the Hasse diagram. -/
-theorem fpt_of_w1_td (M : CostModel) (hW1 : W1Hard M clique)
+theorem fpt_of_w1_td (M : CostModel)
     (hcount : FPTComputable M posetsTd fun P : Poset => P.code.count) :
     ∀ P, W1 M P → FPT M P := by
   have h : FPTComputable M (posetsTd.withParam fun P : Poset => P.code.td + P.code.height)
       fun P : Poset => P.code.count :=
     FPTComputable.withParam (g := fun m => m) hcount fun P =>
       show P.code.td ≤ P.code.td + P.code.height from Nat.le_add_right _ _
-  exact fpt_of_w1 M hW1 h
-
-/-- **Corollary 1.2, the cited input narrowed.** Let `M` be any cost model. Suppose that every
-`wcs d` with `d ≥ 3` has an FPT reduction to Clique (the cited theorem of Downey and Fellows, for
-the circuits of depth at least three). The reduction from the circuits of depth at most two to
-Clique is proved with its running time (`BuildWeftClique.lean`). If `e(P)` is computable as above,
-every problem of W[1] is FPT. -/
-theorem fpt_of_w1_three (M : CostModel)
-    (h3 : ∀ d, 3 ≤ d → Nonempty (FPTReduction M (wcs d) clique))
-    (hcount : FPTComputable M posets fun P : Poset => P.code.count) :
-    ∀ P, W1 M P → FPT M P :=
-  fpt_of_w1 M (w1Hard_clique_of_three M h3) hcount
+  exact fpt_of_w1 M h
 
 /-- **Corollary 1.2 on the tree machine.** The cost model is the concrete machine of
 `TreeMachine.lean`, whose laws are proved; W[1] and its reductions are taken in that machine. The
-remaining inputs are the W[1]-hardness of Clique and the counting algorithm, both on that
-machine. -/
-theorem fpt_of_w1_tree (hW1 : W1Hard treeModel clique)
-    (hcount : FPTComputable treeModel posetsTd fun P : Poset => P.code.count) :
+only remaining input is the counting algorithm, on that machine. -/
+theorem fpt_of_w1_tree (hcount : FPTComputable treeModel posetsTd fun P : Poset => P.code.count) :
     ∀ P, W1 treeModel P → FPT treeModel P :=
-  fpt_of_w1_td treeModel hW1 hcount
+  fpt_of_w1_td treeModel hcount
 
 end Param
 

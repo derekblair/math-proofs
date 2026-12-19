@@ -4,10 +4,10 @@ import MathProofs.HasseTreedepth
 /-! Check the headline with equitable coloring and the prime window written out, check the
 definitions of linear extensions, treedepth, Hasse diagrams and height, check the reduction of
 Fellows et al., the reduction from Clique, the reduction from depth-two circuits to Clique with
-its running time, and the corollary with their definitions written out, check the tree machine
-with the law of the fold, run the explicit
-constructions on small inputs, then inspect every declaration of every imported project module,
-including private ones. -/
+its running time, the reduction from the circuits of every depth to Clique with its running time,
+and the corollary with their definitions written out, check the tree machine with the law of the
+fold, run the explicit constructions on small inputs, then inspect every declaration of every
+imported project module, including private ones. -/
 
 open HasseTreedepth Finset
 
@@ -165,14 +165,14 @@ example (M : Param.CostModel) (h : Param.W1Hard M Param.clique) :
     Nonempty (Param.FPTReduction M Param.clique Param.mcc) ∧ Param.W1Hard M Param.mcc :=
   ⟨⟨Param.cliqueReduction M⟩, Param.w1Hard_mcc h⟩
 
-/-- **Corollary 1.2** with the hypothesis on counting written out. The only other input is the
-W[1]-hardness of Clique. -/
-example (M : Param.CostModel) (hW1 : Param.W1Hard M Param.clique)
+/-- **Corollary 1.2** with the hypothesis on counting written out. The only input is the counting
+algorithm: Clique is W[1]-hard in every cost model (`Param.w1Hard_clique`). -/
+example (M : Param.CostModel)
     (hcount : ∃ t : Param.Poset → ℕ, M.Runs (fun P : Param.Poset => P.code.count) t ∧
       ∃ (f : ℕ → ℕ) (e : ℕ), ∀ P : Param.Poset,
         t P ≤ f (P.code.td + P.code.height) * (P.code.N + 1) ^ e) :
     ∀ P, Param.W1 M P → Param.FPT M P :=
-  Param.fpt_of_w1 M hW1 hcount
+  Param.fpt_of_w1 M hcount
 
 /-- The laws of a cost model are consistent: the model in which every function runs in any time
 satisfies them. That model makes every problem FPT; the corollary is meant for machine models
@@ -251,6 +251,60 @@ example (M : Param.CostModel)
     Param.W1Hard M Param.clique :=
   Param.w1Hard_clique_of_three M h3
 
+/-! ### The reduction from the circuits of every depth to Clique -/
+
+/-- The map of the reduction from the circuits of depth `d` to Clique, written out: the graph
+of the normal form at budget `d`, whose rows have at most `2 ^ d` literals, when the circuit is
+well formed and the profile of its output has flag true, and the graph without vertices
+otherwise. -/
+example (d : ℕ) (C : Param.Circuit) (k : ℕ) :
+    Param.wcsMapW d (C, k) =
+      (bif Param.wcsOKN d C then
+        (Param.wGraph k (Param.nfOf d C) C.n (Param.nfOf d C).length (2 ^ d)
+          (Param.nfRows (Param.nfOf d C)) (2 ^ d),
+          Param.wcsKW (Param.nfOf d C).length k (2 ^ d))
+        else (Param.noGraph, 1)) ∧
+      Param.wcsKW (Param.nfOf d C).length k (2 ^ d) = k + (Param.nfOf d C).length * (1 + (2 * k + 1) ^ 2 ^ d) :=
+  ⟨rfl, rfl⟩
+
+/-- **Correctness**: for every `d`, the circuit and the weight are a yes-instance of weighted
+satisfiability at depth `d` iff the map gives a yes-instance of Clique. -/
+example (d : ℕ) (q : Param.Circuit × ℕ) :
+    (Param.wcs d).Yes q ↔ Param.clique.Yes (Param.wcsMapW d q) :=
+  Param.wcsMapW_correct d q
+
+/-- The graph of a normal form whose rows have at most `w` literals has a clique of
+`k + m (1 + (2k+1)^w)` vertices iff some assignment with exactly `k` true variables satisfies
+the clauses. -/
+example (k n W R w : ℕ) (hR : 1 ≤ R) (hw : 1 ≤ w) (cnf : List (List Param.Leaf))
+    (hW : ∀ cl ∈ cnf, cl.length ≤ W) (hRw : ∀ cl ∈ cnf, ∀ z ∈ cl, z.g.lits.length ≤ R)
+    (hwide : ∀ cl ∈ cnf, ∀ z ∈ cl, z.g.width ≤ w)
+    (hbelow : ∀ cl ∈ cnf, ∀ z ∈ cl, (z.isBig = false → z.l.v < n) ∧
+      ∀ ρ ∈ z.g.lits, ∀ l ∈ ρ, l.v < n) :
+    (∃ x : Fin n → Bool, (univ.filter fun i => x i = true).card = k ∧
+        Param.cnfEval (fun a => (List.ofFn x).getD a false) cnf = true) ↔
+    ∃ s : Finset (Fin (Param.wGraph k cnf n cnf.length W R w).m),
+      (Param.wGraph k cnf n cnf.length W R w).graph.IsNClique
+        (k + cnf.length * (1 + (2 * k + 1) ^ w)) s :=
+  Param.wGraph_iff hR hw hW hRw hwide hbelow
+
+/-- **The running time of the map.** For every budget `d`, the map of the reduction from the
+circuits of depth `d` to Clique is computable in FPT time: some function runs within `t (C, k)`
+steps on `(C, k)`, with `t (C, k) ≤ f k * (csize (C, k) + 1)^e`, the size of the code of `(C, k)`.
+So the reduction is an FPT reduction for every budget `d`, in every cost model, without any
+hypothesis. -/
+example (M : Param.CostModel) (d : ℕ) :
+    (∃ t, M.Runs (Param.wcsMapW d) t ∧
+      ∃ (f : ℕ → ℕ) (e : ℕ), ∀ q : Param.Circuit × ℕ, t q ≤ f q.2 * (Param.csize q + 1) ^ e) ∧
+      Nonempty (Param.FPTReduction M (Param.wcs d) Param.clique) :=
+  ⟨Param.fptComputable_wcsMapW d, ⟨Param.wcsReductionW M d⟩⟩
+
+/-- **Clique is W[1]-hard in every cost model**, with W[1] defined by the weighted satisfiability
+of the circuits of weft at most one: every circuit problem of weft at most one reduces to Clique
+in FPT time. -/
+example (M : Param.CostModel) : Param.W1Hard M Param.clique :=
+  Param.w1Hard_clique M
+
 /-! ### The tree machine -/
 
 /-- In the tree machine, `Runs f t` means: one program maps the code of every `a` to the code of
@@ -267,11 +321,10 @@ example (o : Param.Op) (a b : ℕ) :
   ⟨.op o _, .hd _⟩
 
 /-- Corollary 1.2 on the tree machine. -/
-example (hW1 : Param.W1Hard Param.treeModel Param.clique)
-    (hcount : Param.FPTComputable Param.treeModel Param.posetsTd
+example (hcount : Param.FPTComputable Param.treeModel Param.posetsTd
       fun P : Param.Poset => P.code.count) :
     ∀ P, Param.W1 Param.treeModel P → Param.FPT Param.treeModel P :=
-  Param.fpt_of_w1_tree hW1 hcount
+  Param.fpt_of_w1_tree hcount
 
 #print Param.CostModel
 #print Param.FPTReduction
@@ -354,7 +407,27 @@ example (hW1 : Param.W1Hard Param.treeModel Param.clique)
 #print axioms Param.wcsMap_size_le
 #print axioms Param.wcsReduction
 #print axioms Param.w1Hard_clique_of_three
-#print axioms Param.fpt_of_w1_three
+#print axioms Param.w1Hard_clique
+#print axioms Param.wcsReductionW
+#print axioms Param.fptComputable_wcsMapW
+#print axioms Param.pts_wcsMapW
+#print axioms Param.wcsMapW_correct
+#print axioms Param.wcsMapW_param_le
+#print axioms Param.wcsMapW_size_le
+#print axioms Param.wGraph_iff
+#print axioms Param.clique_of_cnfEval_w
+#print axioms Param.cnfEval_of_clique_w
+#print axioms Param.digits_getD_eq_digit
+#print axioms Param.pts_digits
+#print axioms Param.pts_certFalseL
+#print axioms Param.pts_WCertValidL
+#print axioms Param.pts_slotCertL
+#print axioms Param.pts_wAdjL
+#print axioms Param.wAdjL_numD
+#print axioms Param.pts_nfRows
+#print axioms Param.map_wnumD_toList
+#print axioms Param.toData_wGraph
+#print axioms Param.pts_graphW
 #print axioms Param.fptComputable_wcsMap
 #print axioms Param.wcsReduction
 #print axioms Param.pts_wcsMap
@@ -369,7 +442,12 @@ example (hW1 : Param.W1Hard Param.treeModel Param.clique)
 #check Param.wcsMap_correct
 #check Param.wcsReduction
 #check Param.w1Hard_clique_of_three
-#check Param.fpt_of_w1_three
+#check Param.w1Hard_clique
+#check Param.wcsReductionW
+#check Param.wcsMapW
+#check Param.wcsMapW_correct
+#check Param.fptComputable_wcsMapW
+#check Param.pts_wcsMapW
 #check Param.fptComputable_wcsMap
 #check Param.CostModel.foldl
 
@@ -430,7 +508,17 @@ of one edge with `k = 2` has four vertices and four true entries. -/
   unless (Param.nfOf 2 c1).length == 1 && Param.nfR c1 == 4 && !Param.wcsOKN 2
       ⟨3, [⟨.or, [0, 1, 2]⟩, ⟨.or, [0, 1, 2]⟩, ⟨.and, [3, 4, 0]⟩]⟩ do
     throw (IO.userError "depth-two normal form")
-  IO.println s!"gadget poset of one edge, r = 1, p = 5: {N} elements, {pairs} order relations; depth-two instance of one positive literal, k = 1: {e1.1.m} vertices, clique size {e1.2}"
+  -- the reduction from the circuits of every depth: the same circuit at budget three passes the
+  -- check, its normal form has one clause and one row bound, and the clique has one slot and, for
+  -- the clause, a selection level and `3 ^ 8` certificate levels; the circuit without gates
+  -- fails the check and gives the graph without vertices
+  -- (the graph itself has too many vertices to be evaluated here; only its clique size is)
+  let kw := Param.wcsKW (Param.nfOf 3 c1).length 1 (2 ^ 3)
+  let wbad := Param.wcsMapW 3 ((⟨1, []⟩ : Param.Circuit), 1)
+  unless Param.wcsOKN 3 c1 && (Param.nfOf 3 c1).length == 1 && Param.nfRows (Param.nfOf 3 c1) == 1 &&
+      kw == 1 + (1 + 3 ^ 8) && wbad.1.m == 0 && wbad.2 == 1 do
+    throw (IO.userError s!"every-depth instances {kw} {wbad.1.m} {wbad.2}")
+  IO.println s!"gadget poset of one edge, r = 1, p = 5: {N} elements, {pairs} order relations; depth-two instance of one positive literal, k = 1: {e1.1.m} vertices, clique size {e1.2}; the same circuit at budget three, k = 1: clique size {kw}"
 
 open Lean
 #eval show CoreM Unit from do
@@ -453,5 +541,5 @@ open Lean
             throwError "Nonstandard dependency {a} from {n}"
           unless seen.contains a do seen := seen.push a
       IO.println s!"checked {name} {data.constNames.size} {thms - before}"
-  if mods != 41 || decls == 0 then throwError "Expected 41 project modules, found {mods}"
+  if mods != 44 || decls == 0 then throwError "Expected 44 project modules, found {mods}"
   IO.println s!"modules={mods} declarations={decls} theorems={thms} axioms={seen}"
