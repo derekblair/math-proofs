@@ -717,6 +717,497 @@ theorem eq_cert_of_wlv {k n m W R w : ℕ} {cnf : List (List Leaf)} {i : Fin m}
     obtain ⟨h1, h2⟩ := Prod.mk.inj (Sum.inr.inj h)
     exact ⟨q.1, q.2, rfl, h1, Sum.inr.inj h2⟩
 
+/-! ### The certificate of real data -/
+
+theorem eq_true_of_not_eq_false {b : Bool} (h : ¬ b = false) : b = true := by
+  cases b with
+  | true => rfl
+  | false => exact absurd rfl h
+
+/-- The gap of a gap place is a gap. -/
+theorem digit_sub_lt (k a t : ℕ) : digit (2 * k + 1) a t - k < k + 1 := by
+  have h := digit_lt (by omega : 0 < 2 * k + 1) a t
+  omega
+
+/-- The values of the slot places of the certificate of the places `P` for the slots `u`. -/
+def certU (k n : ℕ) (u : Fin k → Fin n) (w P : ℕ) : ℕ :=
+  numOf (n + 1) w fun t =>
+    if h : digit (2 * k + 1) P t < k then ↑(u ⟨digit (2 * k + 1) P t, h⟩) else 0
+
+/-- The lower ends of the gap places. -/
+def certLO (k n : ℕ) (u : Fin k → Fin n) (w P : ℕ) : ℕ :=
+  numOf (n + 1) w fun t =>
+    if digit (2 * k + 1) P t < k then 0
+    else ↑(loOf u ⟨digit (2 * k + 1) P t - k, digit_sub_lt k P t⟩)
+
+/-- The upper ends of the gap places. -/
+def certHI (k n : ℕ) (u : Fin k → Fin n) (w P : ℕ) : ℕ :=
+  numOf (n + 1) w fun t =>
+    if digit (2 * k + 1) P t < k then 0
+    else ↑(hiOf u ⟨digit (2 * k + 1) P t - k, digit_sub_lt k P t⟩)
+
+theorem digit_certU_lt (k n : ℕ) (u : Fin k → Fin n) (P : ℕ) (t : ℕ) :
+    (if h : digit (2 * k + 1) P t < k then ↑(u ⟨digit (2 * k + 1) P t, h⟩) else 0) < n + 1 := by
+  by_cases h : digit (2 * k + 1) P t < k
+  · rw [dite_eq_left h]
+    have h1 := (u ⟨digit (2 * k + 1) P t, h⟩).isLt
+    omega
+  · rw [dite_eq_right h]
+    omega
+
+theorem digit_certLO_lt (k n : ℕ) (u : Fin k → Fin n) (P : ℕ) (t : ℕ) :
+    (if digit (2 * k + 1) P t < k then 0
+        else ↑(loOf u ⟨digit (2 * k + 1) P t - k, digit_sub_lt k P t⟩)) < n + 1 := by
+  by_cases h : digit (2 * k + 1) P t < k
+  · rw [ite_eq_left h]
+    omega
+  · rw [ite_eq_right h]
+    have h1 := (loOf u ⟨digit (2 * k + 1) P t - k, digit_sub_lt k P t⟩).isLt
+    omega
+
+theorem digit_certHI_lt (k n : ℕ) (u : Fin k → Fin n) (P : ℕ) (t : ℕ) :
+    (if digit (2 * k + 1) P t < k then 0
+        else ↑(hiOf u ⟨digit (2 * k + 1) P t - k, digit_sub_lt k P t⟩)) < n + 1 := by
+  by_cases h : digit (2 * k + 1) P t < k
+  · rw [ite_eq_left h]
+    omega
+  · rw [ite_eq_right h]
+    have h1 := (hiOf u ⟨digit (2 * k + 1) P t - k, digit_sub_lt k P t⟩).isLt
+    omega
+
+/-- The value of a slot place of the certificate of real data is the value of the slot. -/
+theorem digit_certU_slot (k n : ℕ) (u : Fin k → Fin n) (w P : ℕ) {t : ℕ} (ht : t < w)
+    (h : digit (2 * k + 1) P t < k) :
+    digit (n + 1) (certU k n u w P) t = ↑(u ⟨digit (2 * k + 1) P t, h⟩) := by
+  rw [certU, digit_numOf (Nat.succ_pos n) w _ (fun t => digit_certU_lt k n u P t) ht,
+    dite_eq_left h]
+
+/-- The value of a gap place of the certificate of real data is `0`. -/
+theorem digit_certU_gap (k n : ℕ) (u : Fin k → Fin n) (w P : ℕ) {t : ℕ} (ht : t < w)
+    (h : ¬ digit (2 * k + 1) P t < k) : digit (n + 1) (certU k n u w P) t = 0 := by
+  rw [certU, digit_numOf (Nat.succ_pos n) w _ (fun t => digit_certU_lt k n u P t) ht,
+    dite_eq_right h]
+
+/-- The lower end of a slot place of the certificate of real data is `0`. -/
+theorem digit_certLO_slot (k n : ℕ) (u : Fin k → Fin n) (w P : ℕ) {t : ℕ} (ht : t < w)
+    (h : digit (2 * k + 1) P t < k) : digit (n + 1) (certLO k n u w P) t = 0 := by
+  rw [certLO, digit_numOf (Nat.succ_pos n) w _ (fun t => digit_certLO_lt k n u P t) ht,
+    ite_eq_left h]
+
+/-- The upper end of a slot place of the certificate of real data is `0`. -/
+theorem digit_certHI_slot (k n : ℕ) (u : Fin k → Fin n) (w P : ℕ) {t : ℕ} (ht : t < w)
+    (h : digit (2 * k + 1) P t < k) : digit (n + 1) (certHI k n u w P) t = 0 := by
+  rw [certHI, digit_numOf (Nat.succ_pos n) w _ (fun t => digit_certHI_lt k n u P t) ht,
+    ite_eq_left h]
+
+/-- The lower end of a gap place of the certificate of real data is the lower end of its gap. -/
+theorem digit_certLO_gap (k n : ℕ) (u : Fin k → Fin n) (w P : ℕ) {t : ℕ} (ht : t < w)
+    (h : ¬ digit (2 * k + 1) P t < k) :
+    digit (n + 1) (certLO k n u w P) t =
+      ↑(loOf u ⟨digit (2 * k + 1) P t - k, digit_sub_lt k P t⟩) := by
+  rw [certLO, digit_numOf (Nat.succ_pos n) w _ (fun t => digit_certLO_lt k n u P t) ht,
+    ite_eq_right h]
+
+/-- The upper end of a gap place of the certificate of real data is the upper end of its gap. -/
+theorem digit_certHI_gap (k n : ℕ) (u : Fin k → Fin n) (w P : ℕ) {t : ℕ} (ht : t < w)
+    (h : ¬ digit (2 * k + 1) P t < k) :
+    digit (n + 1) (certHI k n u w P) t =
+      ↑(hiOf u ⟨digit (2 * k + 1) P t - k, digit_sub_lt k P t⟩) := by
+  rw [certHI, digit_numOf (Nat.succ_pos n) w _ (fun t => digit_certHI_lt k n u P t) ht,
+    ite_eq_right h]
+
+/-- The value of a gap place of the certificate of real data is `0`, and the ends of a slot place
+are `0`. -/
+theorem digit_certU_lt' (k n : ℕ) (u : Fin k → Fin n) (w P : ℕ) {t : ℕ} (ht : t < w) :
+    digit (n + 1) (certU k n u w P) t < n + 1 := by
+  by_cases h : digit (2 * k + 1) P t < k
+  · rw [digit_certU_slot k n u w P ht h]
+    have h1 := (u ⟨digit (2 * k + 1) P t, h⟩).isLt
+    omega
+  · rw [digit_certU_gap k n u w P ht h]
+    omega
+
+/-- **A literal false through a place of the certificate of real data is false** under the
+assignment of the slots. -/
+theorem Lit.eval_eq_false_of_cert {k n w : ℕ} {X : ℕ → Bool} {u : Fin k → Fin n}
+    (huS : ∀ s, X (u s).val = true)
+    (hnotS : ∀ a : ℕ, (∀ s, (u s).val ≠ a) → X a = false)
+    (hmono : ∀ s s', s < s' → u s < u s') (P : ℕ) {t : ℕ} (ht : t < w) {l : Lit}
+    (hfalse : LitFalseAt k (digit (2 * k + 1) P t) (digit (n + 1) (certU k n u w P) t)
+      (digit (n + 1) (certLO k n u w P) t) (digit (n + 1) (certHI k n u w P) t) l) :
+    Lit.eval X l = false := by
+  rcases hfalse with ⟨hp, hpos, hlv⟩ | ⟨hp, hpos, hin⟩
+  · rw [digit_certU_slot k n u w P ht hp] at hlv
+    show (X l.v == l.pos) = false
+    rw [hlv, hpos, huS ⟨digit (2 * k + 1) P t, hp⟩]
+    rfl
+  · have hk : ¬ digit (2 * k + 1) P t < k := by omega
+    rw [digit_certLO_gap k n u w P ht hk, digit_certHI_gap k n u w P ht hk] at hin
+    show (X l.v == l.pos) = false
+    rw [hpos]
+    have hall : ∀ s : Fin k, (u s).val ≠ l.v := by
+      intro s hs
+      have hg := not_inGap_of_slot hmono (s := s)
+        (g := ⟨digit (2 * k + 1) P t - k, digit_sub_lt k P t⟩)
+      apply hg
+      rw [hs]
+      exact hin
+    rw [hnotS l.v hall]
+    rfl
+
+/-- The literals of the selected row of a leaf that is not a product of sums are true. -/
+theorem Leaf.all_selRow_of_GoodSel {x : ℕ → Bool} {z : Leaf} {r : ℕ} (h : z.GoodSel x r)
+    (hp : z.isPi = false) : ∀ l ∈ z.selRow r, Lit.eval x l = true := by
+  by_cases hb : z.isBig = true
+  · have hs : z.isSigma = true := by
+      rcases Leaf.isPi_or_isSigma_or_lit z with h1 | h1 | h1
+      · rw [hp] at h1
+        exact Bool.noConfusion h1
+      · exact h1
+      · rw [hb] at h1
+        exact Bool.noConfusion h1
+    have hall := List.all_eq_true.1 (h.2.2 hs)
+    simp only [Leaf.selRow, hb, Bool.cond_true]
+    intro l hl
+    exact hall l hl
+  · have hb' : z.isBig = false := Bool.eq_false_iff.2 hb
+    simp only [Leaf.selRow, hb', Bool.cond_false]
+    intro l hl
+    have hle : l = z.l := List.mem_singleton.1 hl
+    subst hle
+    rw [← Leaf.eval_of_lit hb']
+    exact h.2.1
+
+/-- A literal of the selected row of a leaf whose variables are below `n` is below `n`. -/
+theorem Leaf.lt_of_mem_selRow {n : ℕ} {z : Leaf} {r : ℕ}
+    (hbelow : (z.isBig = false → z.l.v < n) ∧ ∀ ρ ∈ z.g.lits, ∀ l ∈ ρ, l.v < n)
+    {l : Lit} (hl : l ∈ z.selRow r) : l.v < n := by
+  by_cases hb : z.isBig = true
+  · simp only [Leaf.selRow, hb, Bool.cond_true, Leaf.rowOf] at hl
+    by_cases hr : r < z.g.lits.length
+    · rw [List.getD_of_lt hr []] at hl
+      exact hbelow.2 _ (List.getElem_mem hr) l hl
+    · rw [List.getD_eq_default [] (Nat.le_of_not_lt hr)] at hl
+      exact absurd hl (List.not_mem_nil)
+  · simp only [Leaf.selRow, hb, Bool.cond_false] at hl
+    rw [List.mem_singleton.1 hl]
+    exact hbelow.1 (Bool.eq_false_iff.2 hb)
+
+/-- The selected row of a leaf of a normal form with rows of at most `w` literals has at most `w`
+literals, when `w` is at least one. -/
+theorem Leaf.length_selRow_le {z : Leaf} {r : ℕ} {w : ℕ} (hw : 1 ≤ w)
+    (hwide : ∀ ρ ∈ z.g.lits, ρ.length ≤ w) : (z.selRow r).length ≤ w := by
+  by_cases hb : z.isBig = true
+  · simp only [Leaf.selRow, hb, Bool.cond_true, Leaf.rowOf]
+    by_cases hr : r < z.g.lits.length
+    · rw [List.getD_of_lt hr []]
+      exact hwide _ (List.getElem_mem hr)
+    · rw [List.getD_eq_default [] (Nat.le_of_not_lt hr)]
+      simp
+  · simp only [Leaf.selRow, hb, Bool.cond_false]
+    omega
+
+/-- **The certificate of real data is valid.** -/
+theorem WCertValidD_certOf {k n w : ℕ} (cnf : List (List Leaf)) {i j r P : ℕ}
+    (hj : j < (clauseOf cnf i).length) (hsel : (leafOf cnf i j).selRowOK r = true)
+    {X : ℕ → Bool} {u : Fin k → Fin n}
+    (huS : ∀ s, X (u s).val = true) (hnotS : ∀ a : ℕ, (∀ s, (u s).val ≠ a) → X a = false)
+    (hmono : ∀ s s', s < s' → u s < u s') (hw : 1 ≤ w)
+    (hwide : ∀ ρ ∈ (leafOf cnf i j).g.lits, ρ.length ≤ w)
+    (htree : (leafOf cnf i j).eval X = true)
+    (hrow : (leafOf cnf i j).isPi = false → ∀ l ∈ (leafOf cnf i j).selRow r, Lit.eval X l = true) :
+    WCertValidP k n w cnf i j r P (certU k n u w P) (certLO k n u w P) (certHI k n u w P) := by
+  refine ⟨hj, hsel, fun t ht hk => ⟨fun h0 => ?_, fun hk' => ?_⟩, ?_⟩
+  · have hlt : ¬ digit (2 * k + 1) P t < k := by omega
+    rw [digit_certLO_gap k n u w P ht hlt]
+    have hz : (⟨digit (2 * k + 1) P t - k, digit_sub_lt k P t⟩ : Fin (k + 1)) = 0 :=
+      Fin.ext (by show digit (2 * k + 1) P t - k = 0; omega)
+    rw [hz]
+    exact congrArg Fin.val (loOf_zero u)
+  · have hlt : ¬ digit (2 * k + 1) P t < k := by omega
+    rw [digit_certHI_gap k n u w P ht hlt]
+    have hz : (⟨digit (2 * k + 1) P t - k, digit_sub_lt k P t⟩ : Fin (k + 1)) = Fin.last k :=
+      Fin.ext (by simpa using hk')
+    rw [hz]
+    exact congrArg Fin.val (hiOf_last u)
+  · by_cases hpi : (leafOf cnf i j).isPi = true
+    · rw [certFalseD_of_isPi hpi]
+      by_contra hcon
+      have hany : (leafOf cnf i j).g.lits.any
+          (rowFalseD k (digit (2 * k + 1) P) (digit (n + 1) (certU k n u w P))
+            (digit (n + 1) (certLO k n u w P)) (digit (n + 1) (certHI k n u w P))) = true :=
+        eq_true_of_not_eq_false hcon
+      obtain ⟨ρ, hρ, hr⟩ := List.any_eq_true.1 hany
+      have hall : ∀ l ∈ ρ, Lit.eval X l = false := by
+        intro l hl
+        obtain ⟨t, ht, htl⟩ := List.exists_getD_of_mem Lit.dflt hl
+        exact Lit.eval_eq_false_of_cert (w := w) huS hnotS hmono P
+          (lt_of_lt_of_le ht (hwide ρ hρ))
+          (by rw [← htl]; exact rowFalseD_eq_true.1 hr t ht)
+      have hrowtrue : ρ.any (Lit.eval X) = true := Leaf.rows_true_of_eval_isPi hpi htree hρ
+      rw [list_any_eq_false.2 hall] at hrowtrue
+      exact Bool.noConfusion hrowtrue
+    · rw [certFalseD_of_not_isPi (Bool.eq_false_iff.2 hpi)]
+      by_contra hcon
+      obtain ⟨t, ht, hfa⟩ := litFalseInD_eq_true.1 (eq_true_of_not_eq_false hcon)
+      have hmem : ((leafOf cnf i j).selRow r).getD t Lit.dflt ∈ (leafOf cnf i j).selRow r :=
+        List.getD_mem' ht Lit.dflt
+      have hlt : Lit.eval X (((leafOf cnf i j).selRow r).getD t Lit.dflt) = false :=
+        Lit.eval_eq_false_of_cert (w := w) huS hnotS hmono P
+          (lt_of_lt_of_le ht (Leaf.length_selRow_le hw hwide))
+          hfa
+      rw [hrow (Bool.eq_false_iff.2 hpi) _ hmem] at hlt
+      exact Bool.noConfusion hlt
+
+/-- **A false literal is false through its place in a certificate of the clique.** The place is a
+slot holding its variable, for a negative literal, or a gap containing it, for a positive one; the
+data of the certificate agrees with the slots. -/
+theorem litFalseAt_of_place {k n w : ℕ} {u : Fin k → Fin n} {P U LO HI p : ℕ} {t : ℕ} (ht : t < w)
+    (hp : digit (2 * k + 1) P t = p) (hpB : p < 2 * k + 1)
+    (hadj : ∀ s : Fin k, slotCertP k ↑s ↑(u s) (digit (2 * k + 1) P) (digit (n + 1) U)
+      (digit (n + 1) LO) (digit (n + 1) HI) w)
+    (hopen : ∀ t' < w, openEndsP k (digit (2 * k + 1) P t') (digit (n + 1) LO t')
+      (digit (n + 1) HI t'))
+    {l : Lit}
+    (hplace : (∃ s : Fin k, ↑s = p ∧ l.pos = false ∧ l.v = ↑(u s)) ∨
+      (∃ g : Fin (k + 1), k ≤ p ∧ ↑g = p - k ∧ l.pos = true ∧
+        InGap ↑(loOf u g) ↑(hiOf u g) l.v)) :
+    LitFalseAt k p (digit (n + 1) U t) (digit (n + 1) LO t) (digit (n + 1) HI t) l := by
+  rcases hplace with ⟨s, hs, hpos, hlv⟩ | ⟨g, hpk, hg, hpos, hin⟩
+  · refine Or.inl ⟨by rw [← hs]; exact s.isLt, hpos, ?_⟩
+    have h1 := (hadj s) t ht |>.1 (by rw [hp, ← hs]; exact s.isLt) (by rw [hp, ← hs])
+    rw [← h1, hlv]
+  · refine Or.inr ⟨hpk, hpos, ?_⟩
+    have hk : k ≤ digit (2 * k + 1) P t := by rw [hp]; exact hpk
+    obtain ⟨g', hg', hlo, hhi⟩ := lo_hi_eq_of_slotGapP (u := u) (g := p - k)
+      (by have := hpB; omega)
+      (fun h0 => (hopen t ht) hk |>.1 (by rw [hp]; exact h0))
+      (fun hk' => (hopen t ht) hk |>.2 (by rw [hp]; exact hk'))
+      (fun s => by simpa only [hp] using (hadj s) t ht |>.2 hk)
+    have hgg : g' = g := Fin.ext (by rw [hg', hg])
+    subst hgg
+    rw [hlo, hhi]
+    exact hin
+
+/-- The place of a false literal for the slots `u`: a gap containing its variable if it is
+positive, a slot holding it if it is negative. -/
+def placeOf (k : ℕ) (sOf : Fin n → Fin k) (gOf : Fin n → Fin (k + 1)) (pos : Bool) (a : Fin n) : ℕ :=
+  if pos = true then k + ↑(gOf a) else ↑(sOf a)
+
+/-- The place of a false literal is a place. -/
+theorem placeOf_lt (k : ℕ) (sOf : Fin n → Fin k) (gOf : Fin n → Fin (k + 1)) (pos : Bool)
+    (a : Fin n) : placeOf k sOf gOf pos a < 2 * k + 1 := by
+  unfold placeOf
+  by_cases h : pos = true
+  · rw [ite_eq_left h]
+    have h1 := (gOf a).isLt
+    omega
+  · rw [ite_eq_right h]
+    have h1 := (sOf a).isLt
+    omega
+
+/-- The slot `(s, u s)` is adjacent to the certificate of real data with the places `P`. -/
+theorem slotCertP_certOf {k n w : ℕ} (u : Fin k → Fin n) (P : ℕ) (s : Fin k) :
+    slotCertP k ↑s ↑(u s) (digit (2 * k + 1) P) (digit (n + 1) (certU k n u w P))
+      (digit (n + 1) (certLO k n u w P)) (digit (n + 1) (certHI k n u w P)) w := by
+  intro t' ht'
+  constructor
+  · intro hlt heq
+    rw [digit_certU_slot k n u w P ht' hlt]
+    have hs : (⟨digit (2 * k + 1) P t', hlt⟩ : Fin k) = s := Fin.ext heq
+    rw [hs]
+  · intro hk
+    have hk' : ¬ digit (2 * k + 1) P t' < k := by omega
+    rw [digit_certLO_gap k n u w P ht' hk', digit_certHI_gap k n u w P ht' hk']
+    exact slotGapP_loOf_hiOf u s ⟨digit (2 * k + 1) P t' - k, digit_sub_lt k P t'⟩
+
+/-! ### A satisfying assignment gives a clique -/
+
+set_option maxHeartbeats 2000000 in
+/-- **A satisfying assignment of weight `k` gives a clique.** -/
+theorem clique_of_cnfEval_w {k n W R w : ℕ} (hR : 1 ≤ R) (hw : 1 ≤ w) {cnf : List (List Leaf)}
+    {x : Fin n → Bool} (hx : (univ.filter fun i => x i = true).card = k)
+    (hW : ∀ cl ∈ cnf, cl.length ≤ W) (hRw : ∀ cl ∈ cnf, ∀ z ∈ cl, z.g.lits.length ≤ R)
+    (hwide : ∀ cl ∈ cnf, ∀ z ∈ cl, z.g.width ≤ w)
+    (hcnf : cnfEval (fun a => (List.ofFn x).getD a false) cnf = true) :
+    ∃ t : Finset (WVert k n cnf.length W R w cnf),
+      (wG k cnf n cnf.length W R w).IsNClique (k + cnf.length * (1 + (2 * k + 1) ^ w)) t := by
+  classical
+  -- the slots: the true variables in increasing order
+  obtain ⟨u, huS, huinj, hmono, hfind⟩ :
+      ∃ u : Fin k → Fin n, (∀ s, x (u s) = true) ∧ Function.Injective u ∧
+        (∀ s s', s < s' → u s < u s') ∧ ∀ a : Fin n, x a = true → ∃ s, u s = a := by
+    refine ⟨fun s => Finset.orderEmbOfFin (univ.filter fun i => x i = true) hx s, fun s => ?_, ?_, ?_, ?_⟩
+    · exact (Finset.mem_filter.1 (Finset.orderEmbOfFin_mem _ hx s)).2
+    · exact (Finset.orderEmbOfFin _ hx).injective
+    · intro s s' h
+      exact (Finset.orderEmbOfFin _ hx).strictMono h
+    · intro a ha
+      have hmem : a ∈ Set.range (Finset.orderEmbOfFin (univ.filter fun i => x i = true) hx) := by
+        rw [Finset.range_orderEmbOfFin]
+        simp only [Finset.mem_coe, Finset.mem_filter, Finset.mem_univ, true_and]
+        exact ha
+      exact Set.mem_range.1 hmem
+  set X : ℕ → Bool := fun a => (List.ofFn x).getD a false with hX
+  have hXn : ∀ a : Fin n, X a.val = x a := by
+    intro a
+    have h1 : (List.ofFn x).getD a.val false = (List.ofFn x)[a.val] :=
+      List.getD_of_lt (by simp [List.length_ofFn]) false
+    show (List.ofFn x).getD a.val false = x a
+    rw [h1]
+    simp
+  have huSX : ∀ s : Fin k, X (u s).val = true := fun s => (hXn _).trans (huS s)
+  have hnotS : ∀ a : ℕ, (∀ s, (u s).val ≠ a) → X a = false := by
+    intro a ha
+    by_cases han : a < n
+    · have hxa : x ⟨a, han⟩ = false := by
+        cases hx' : x ⟨a, han⟩ with
+        | false => rfl
+        | true =>
+          exfalso
+          obtain ⟨s, hs⟩ := hfind _ hx'
+          exact ha s (congrArg Fin.val hs)
+      show X (⟨a, han⟩ : Fin n).val = false
+      rw [hXn]
+      exact hxa
+    · have hlen : ¬ a < (List.ofFn x).length := by simp only [List.length_ofFn]; exact han
+      show (List.ofFn x).getD a false = false
+      exact List.getD_eq_default false (Nat.le_of_not_lt hlen)
+  -- each clause has a leaf with a good selection
+  have hcl : ∀ i : Fin cnf.length, (clauseOf cnf i).any (Leaf.eval X) = true :=
+    fun i => cnfEval_forall_getD hcnf i (Fin.isLt i)
+  have hleaf : ∀ i : Fin cnf.length,
+      ∃ j r, j < (clauseOf cnf i).length ∧ (leafOf cnf i j).GoodSel X r := by
+    intro i
+    obtain ⟨z, hz1, hz2⟩ := List.any_eq_true.1 (hcl i)
+    obtain ⟨j, hj, hjz⟩ := List.exists_getD_of_mem Leaf.dflt hz1
+    obtain ⟨r, hr⟩ := Leaf.exists_goodSel hz2
+    exact ⟨j, r, hj, by have hz : leafOf cnf i j = z := hjz; rw [hz]; exact hr⟩
+  choose sj sr hsj hgood using hleaf
+  have hzmem : ∀ i : Fin cnf.length, ∃ cl ∈ cnf, leafOf cnf i (sj i) ∈ cl :=
+    fun i => leafOf_mem_cnf cnf (Fin.isLt i) (hsj i)
+  have hW' : ∀ i : Fin cnf.length, sj i < W :=
+    fun i => lt_of_lt_of_le (hsj i) (hW _ (clauseOf_mem cnf (Fin.isLt i)))
+  have hsr : ∀ i : Fin cnf.length, sr i < R := by
+    intro i
+    obtain ⟨h1, h2, h3⟩ := (Leaf.selRowOK_eq_true _ _).1 (hgood i).1
+    rcases Leaf.isPi_or_isSigma_or_lit (leafOf cnf i (sj i)) with hp | hs | hl
+    · rw [(h3 hp).1]
+      omega
+    · obtain ⟨cl, hcl1, hcl2⟩ := hzmem i
+      exact lt_of_lt_of_le (h2 hs) (hRw cl hcl1 _ hcl2)
+    · rw [h1 hl]
+      omega
+  have hwide' : ∀ i : Fin cnf.length, ∀ ρ ∈ (leafOf cnf i (sj i)).g.lits, ρ.length ≤ w := by
+    intro i ρ hρ
+    obtain ⟨cl, hcl1, hcl2⟩ := hzmem i
+    exact Big.length_le_of_width_le (hwide cl hcl1 _ hcl2) hρ
+  -- the selections and the certificates are valid
+  have hselV : ∀ i : Fin cnf.length, WSelValidD cnf i (sj i) (sr i) = true :=
+    fun i => (WSelValidD_eq_true cnf _ _ _).2 ⟨hsj i, (hgood i).1⟩
+  have hU : ∀ P : ℕ, certU k n u w P < (n + 1) ^ w :=
+    fun P => numOf_lt (Nat.succ_pos n) w _ (fun t => digit_certU_lt k n u P t)
+  have hLO : ∀ P : ℕ, certLO k n u w P < (n + 1) ^ w :=
+    fun P => numOf_lt (Nat.succ_pos n) w _ (fun t => digit_certLO_lt k n u P t)
+  have hHI : ∀ P : ℕ, certHI k n u w P < (n + 1) ^ w :=
+    fun P => numOf_lt (Nat.succ_pos n) w _ (fun t => digit_certHI_lt k n u P t)
+  have hcertV : ∀ (i : Fin cnf.length) (P : Fin ((2 * k + 1) ^ w)),
+      WCertValidD k n w cnf i (sj i) (sr i) P (certU k n u w P) (certLO k n u w P)
+        (certHI k n u w P) = true :=
+    fun i P => (WCertValidD_eq_true k n w cnf _ _ _ _ _ _ _).2
+      (WCertValidD_certOf cnf (hsj i) (hgood i).1 huSX hnotS hmono hw (hwide' i) (hgood i).2.1
+        (fun hp => Leaf.all_selRow_of_GoodSel (hgood i) hp))
+  -- one vertex on each level
+  obtain ⟨f, hfs, hfsel, hfcert⟩ :
+      ∃ f : WLev k cnf.length w → WVert k n cnf.length W R w cnf,
+        (∀ s : Fin k, f (Sum.inl s) = Sum.inl ⟨s, u s⟩) ∧
+        (∀ i : Fin cnf.length, f (Sum.inr (i, Sum.inl ())) =
+          Sum.inr (Sum.inl ⟨⟨i, ⟨sj i, hW' i⟩, ⟨sr i, hsr i⟩⟩, hselV i⟩)) ∧
+        (∀ (i : Fin cnf.length) (P : Fin ((2 * k + 1) ^ w)), f (Sum.inr (i, Sum.inr P)) =
+          Sum.inr (Sum.inr ⟨⟨i, ⟨sj i, hW' i⟩, ⟨sr i, hsr i⟩, P, ⟨certU k n u w P, hU P⟩,
+            ⟨certLO k n u w P, hLO P⟩, ⟨certHI k n u w P, hHI P⟩⟩, hcertV i P⟩)) := by
+    refine ⟨fun l =>
+      Sum.elim
+        (fun s : Fin k => (Sum.inl ⟨s, u s⟩ : WVert k n cnf.length W R w cnf))
+        (fun p : Fin cnf.length × (Unit ⊕ Fin ((2 * k + 1) ^ w)) =>
+          Sum.elim
+            (fun _ : Unit =>
+              (Sum.inr (Sum.inl ⟨⟨p.1, ⟨sj p.1, hW' p.1⟩, ⟨sr p.1, hsr p.1⟩⟩, hselV p.1⟩) :
+                WVert k n cnf.length W R w cnf))
+            (fun P : Fin ((2 * k + 1) ^ w) =>
+              (Sum.inr (Sum.inr ⟨⟨p.1, ⟨sj p.1, hW' p.1⟩, ⟨sr p.1, hsr p.1⟩, P,
+                ⟨certU k n u w P, hU P⟩, ⟨certLO k n u w P, hLO P⟩,
+                ⟨certHI k n u w P, hHI P⟩⟩, hcertV p.1 P⟩) :
+                WVert k n cnf.length W R w cnf))
+            p.2)
+        l,
+      fun _ => rfl, fun _ => rfl, fun _ _ => rfl⟩
+  have hlf : ∀ l, wlv (f l) = l := by
+    intro l
+    rcases l with s | ⟨i, i2⟩
+    · rw [hfs, wlv_slot]
+    · rcases i2 with _ | P
+      · rw [hfsel, wlv_sel]
+      · rw [hfcert, wlv_cert]
+  have hinjf : Function.Injective f := fun l l' h => by rw [← hlf l, ← hlf l', h]
+  -- adjacent on distinct levels
+  have hsc : ∀ (s : Fin k) (i : Fin cnf.length) (P : Fin ((2 * k + 1) ^ w)),
+      wAdjD k n w (wnumD (f (Sum.inl s))) (wnumD (f (Sum.inr (i, Sum.inr P)))) = true := by
+    intro s i P
+    rw [hfs, hfcert, wAdjD_slot_cert, slotCertD_eq_true]
+    exact slotCertP_certOf u _ s
+  have hadj : ∀ l l' : WLev k cnf.length w, l ≠ l' → (wG k cnf n cnf.length W R w).Adj (f l) (f l') := by
+    intro l l' hne
+    have hne' : f l ≠ f l' := fun h => hne (hinjf h)
+    rw [wG_adj]
+    refine ⟨hne', ?_⟩
+    rcases l with s | ⟨i, i2⟩
+    · rcases l' with s' | ⟨i', i2'⟩
+      · rw [hfs, hfs, wAdjD_slot_slot, slotSlotD_eq_true]
+        have hs : s ≠ s' := fun h => hne (by rw [h])
+        rcases lt_trichotomy s s' with h | h | h
+        · exact Or.inl ⟨h, hmono _ _ h⟩
+        · exact absurd h hs
+        · exact Or.inr ⟨h, hmono _ _ h⟩
+      · rcases i2' with _ | P
+        · rw [hfs, hfsel, wAdjD_slot_sel]
+        · exact hsc s i' P
+    · rcases i2 with _ | P
+      · rcases l' with s' | ⟨i', i2'⟩
+        · rw [hfsel, hfs, wAdjD_symm, wAdjD_slot_sel]
+        · rcases i2' with _ | P'
+          · rw [hfsel, hfsel, wAdjD_sel_sel, decide_eq_true_iff]
+            intro h
+            have hi : i = i' := by simpa using h
+            subst hi
+            exact hne rfl
+          · rw [hfsel, hfcert, wAdjD_sel_cert, selNegD_eq_true]
+            intro h
+            have hi : i = i' := by apply Fin.ext; simpa using h
+            subst hi
+            exact ⟨rfl, rfl⟩
+      · rcases l' with s' | ⟨i', i2'⟩
+        · rw [wAdjD_symm]
+          exact hsc s' i P
+        · rcases i2' with _ | P'
+          · rw [wAdjD_symm, hfsel, hfcert, wAdjD_sel_cert, selNegD_eq_true]
+            intro h
+            have hi : i' = i := by apply Fin.ext; simpa using h
+            subst hi
+            exact ⟨rfl, rfl⟩
+          · rw [hfcert, hfcert, wAdjD_cert_cert, decide_eq_true_iff]
+            by_cases hii : i = i'
+            · subst hii
+              exact Or.inr (fun h => hne (by rw [show P = P' from by simpa using h]))
+            · exact Or.inl hii
+  -- the clique
+  refine ⟨Finset.univ.image f, (SimpleGraph.isNClique_iff _).2 ⟨?_, ?_⟩⟩
+  · intro a ha b hb hab
+    obtain ⟨l, -, rfl⟩ := Finset.mem_image.1 ha
+    obtain ⟨l', -, rfl⟩ := Finset.mem_image.1 hb
+    exact hadj l l' (fun e => hab (by rw [e]))
+  · rw [Finset.card_image_of_injective _ hinjf, Finset.card_univ, card_WLev]
+
 end Param
 
 end HasseTreedepth
