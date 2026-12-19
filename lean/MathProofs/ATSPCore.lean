@@ -26,6 +26,7 @@ import MathProofs.ATSPCore.TypedSmallGates
 import MathProofs.ATSPCore.TypedSmallSearch
 import MathProofs.ATSPCore.CellBlocks
 import MathProofs.ATSPCore.CellEmit
+import MathProofs.ATSPCore.CellEmitPrograms
 
 /-! Exact structured-core tour solver and component bounds.
 See the preprint and verification record for resource assumptions. -/

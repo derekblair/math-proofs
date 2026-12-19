@@ -494,6 +494,27 @@ import MathProofs.ATSPCore
 #print axioms ATSPCore.Build.loaded_unique
 #print axioms ATSPCore.Build.emitter_cells
 #print axioms ATSPCore.Build.emitter_code
+#check ATSPCore.Build.emitTime_le
+#check ATSPCore.Build.constructed_of_size
+#check ATSPCore.Build.constructed_unique
+#check ATSPCore.Build.constructed_cand
+#check ATSPCore.Build.card_candPin
+#check ATSPCore.Build.constructed_typed
+#check ATSPCore.Build.constructed_oracle
+#check ATSPCore.Build.constructed_detect
+#check ATSPCore.Build.constructed_wiring
+#check ATSPCore.Build.constructed_match
+#check ATSPCore.Build.constructed_guard
+#print axioms ATSPCore.Build.emitTime_le
+#print axioms ATSPCore.Build.constructed_of_size
+#print axioms ATSPCore.Build.constructed_unique
+#print axioms ATSPCore.Build.constructed_cand
+#print axioms ATSPCore.Build.constructed_typed
+#print axioms ATSPCore.Build.constructed_oracle
+#print axioms ATSPCore.Build.constructed_detect
+#print axioms ATSPCore.Build.constructed_wiring
+#print axioms ATSPCore.Build.constructed_match
+#print axioms ATSPCore.Build.constructed_guard
 #check ATSPCore.Cells.smallOuts_length
 #check ATSPCore.Cells.smallBody_size
 #check ATSPCore.Cells.smallLevels_size
@@ -2046,7 +2067,7 @@ def auditATSPCore : CoreM Unit := do
           unless used.contains ax do used := ax :: used
         checked := checked + 1
       IO.println s!"{name} {data.constNames.size}"
-  if modules != 173 || checked == 0 then throwError "Unexpected scope {modules} / {checked}"
+  if modules != 174 || checked == 0 then throwError "Unexpected scope {modules} / {checked}"
   for n in generatedPrograms do
     if isNoncomputable env n || (IR.findEnvDecl env n).isNone then
       throwError "{n} has no compiled code"
