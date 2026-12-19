@@ -1,6 +1,6 @@
 # PR #179 · Erdős #151 at H = 13
 
-**PARTIAL.** Lean proves the K₄-free transversal bound for n ≥ 65 under the target hypotheses. Orders 63 and 64 remain open. The remaining frozen tests concern 34 vertices and 119–132 edges **without a spanning copy of the 129-edge base**. Lean excludes the entire base family in that range. Lean excludes 118 edges outright. At 119 edges every degree is seven, so the four short-row patterns now start at 120 edges. The short edge may be oriented toward the larger neighbor degree sum. At 119 edges every vertex has at least fourteen tight second cuts after deleting its closed neighborhood. With five blanks and 22 singleton labels, at least 37 incidences are necessary. At 132 edges eleven triples of counts remain: Lean excludes the triple (6, 20, 36). For it the eight doubles form one of 352 multigraphs on the marks, each is a renaming of one of 21 configurations, and the kernel checks a tree of cases for every configuration. The 134-edge test is closed, and 133 edges reduce to a small saturated test. The independent route via R(3,10) ≤ 41 still has gaps. Two unproved edge floors at 19 to 21 vertices would remove 119 and 120 edges, as `bound_from_floors` proves. A complete fresh build and kernel replay of all 221 family modules ran at `db6453fe4ba8befb2764b761adcab55fcbadd6a0` on 2026-12-18, with zero nonstandard axioms over 7056 module entries. A new exact check shows that counts of edges between label classes alone cannot close any open field. A second exact check adds one alternative at each label class: every member has a blank neighbor, or some member has none. With it the counts exclude the triple (6, 20, 36) at 132 edges, and no other remaining triple. Lean proves this exclusion: `Frozen.silent_six` and `bound_from_silent` use only the standard axioms.
+**PARTIAL.** Lean proves the K₄-free transversal bound for n ≥ 65 under the target hypotheses. Orders 63 and 64 remain open. The remaining frozen tests concern 34 vertices and 119–132 edges **without a spanning copy of the 129-edge base**. Lean excludes the entire base family in that range. Lean excludes 118 edges outright. At 119 edges every degree is seven, so the four short-row patterns now start at 120 edges. The short edge may be oriented toward the larger neighbor degree sum. At 119 edges every vertex has at least fourteen tight second cuts after deleting its closed neighborhood. With five blanks and 22 singleton labels, at least 37 incidences are necessary. At 132 edges eleven triples of counts remain: Lean excludes the triple (6, 20, 36). For it the eight doubles form one of 352 multigraphs on the marks, each is a renaming of one of 21 configurations, and the kernel checks a tree of cases for every configuration. The 134-edge test is closed, and 133 edges reduce to a small saturated test. The independent route via R(3,10) ≤ 41 still has gaps. Two unproved edge floors at 19 to 21 vertices would remove 119 and 120 edges, as `bound_from_floors` proves. A complete fresh build and kernel replay of all 221 family modules ran at `db6453fe4ba8befb2764b761adcab55fcbadd6a0` on 2026-12-18, with zero nonstandard axioms over 7056 module entries. A new exact check shows that counts of edges between label classes alone cannot close any open field. A second exact check adds one alternative at each label class: every member has a blank neighbor, or some member has none. With it the counts exclude the triple (6, 20, 36) at 132 edges, and no other remaining triple. Lean proves this exclusion: `Frozen.silent_six` and `bound_from_silent` use only the standard axioms. The Lean family is unchanged since. A third exact check refines the alternative by the number of blank edges at a class, and integer witnesses show that the refinement excludes none of the eleven triples. At 131 edges an arithmetic check lists 62 count triples, and an exact check verifies a Farkas certificate over the rows on the label classes for every configuration of the three triples with the most blanks, 2033 in all. These refutations are not formalized in Lean.
 
 [Paper](preprints/erdos151-h13/paper.pdf) · [Manuscript](preprints/erdos151-h13/paper.md) · [Proof map](lean/docs/erdos151-h13.md) · [Independent finite checks](preprints/erdos151-h13/checks/README.md)
 
@@ -41,6 +41,8 @@ The present revision starts at `461aa3e3ae9236ceb91ad0e6dc9c343ecba54be6`, whose
 The present revision starts at `b990cdbab44ad37b96c8b552b2e9997836439caf`, whose merge base with master was `f981c9505d270ebe0f08ed74f3a2032320ecf2c6`. Merge `092e164800ab052c5e88dffb567680cf16070909` included master `5833581e9cd6ad9c9cbfa30f918baccce80f3e07` through PR #193. Only `CONTENTS.md` and the umbrella `lean/Mathproofs.lean` had changed on both sides, and the merge keeps both manuscript entries and both imports. The family tree `ae544422cc0211d8431f8e95bbbed1af1defc748` and the dependency pins were unchanged at that merge.
 
 The exclusion of the triple (6, 20, 36) starts at that merge. Commit `3446dbd901` adds the label classes, the Farkas refutation rule, the lifted sets, the kinds of rows and the 21 trees with their kernel checks, and proves the soundness of a checked tree. Commit `6441a564a5` adds the renaming of the marks and the multigraphs of double labels. Commit `68703124f2` gives the enumeration its state of remaining degrees and pairs, adds the test that drops a state, and proves the enumeration complete. Commit `f9826d6d03` checks the 352 multigraphs and their permutations in seven piece files and joins them. Commit `2756109d03` checks the labels of each configuration in its own module, makes the leaf arguments of the trees deterministic and imports the new modules from `Main`. Commit `e8817457e5e56ecb70d55755cbb9c7b65427fd2b` proves `Frozen.silent_six` and states `SilentTests34` and `bound_from_silent`. Commit `f5a88e31eb` mirrors the two generators and extends the paper, the proof map, the contents entry and the notes of the independent checks. It changes no Lean file. Commit `db6453fe4ba8befb2764b761adcab55fcbadd6a0` declares the two label checks of every configuration inside the namespace. Its family tree `0f4747850d2c00c6761060493c4f3c416ef19b6e` is the one verified below. The research dossier and the dependency pins are unchanged.
+
+The present revision starts from that state. Commit `280036b6c2` adds the arithmetic check `count_triples.py` and the exact check `hit_floor.py` with its witnesses. The next commit adds the exact check `base_refutations.py` with its 2033 certificates, pages 38–40 of the paper, the notes of the independent checks and this report. It changes no Lean file. The family tree `0f4747850d2c00c6761060493c4f3c416ef19b6e`, the proof map, the research dossier and the dependency pins are unchanged.
 
 ## Comparing statements
 
@@ -107,7 +109,7 @@ Erdos151.bound_from_partners {V : Type u} [Fintype V] (G : SimpleGraph V)
 | --- | ---: | --- |
 | `short` | 120–130 | `OrientedShort34` on residuals satisfying `ColorableNeeds 6`. Use the four patterns below, full saturation, degree sum at least 38 on the short row and the orientation below. |
 | `sparse` | 119–130 | `PartnerTest34 119 130` with long rows and the root frozen. At 119 edges require degree seven everywhere, label sizes at most two and `Sharp26` after every first deletion. |
-| `first` | 131 | `PartnerTest34 131 131` with long rows and the root frozen. |
+| `first` | 131 | `PartnerTest34 131 131` with long rows and the root frozen. An arithmetic check lists the 62 count triples, and an exact check refutes every configuration of three of them at the level of the label classes; this is not formalized. |
 | `second` | 132 | `PartnerTestOpen 132 132`: the same test apart from 264 ordered edges with the counts (6, 20, 36), which Lean excludes. |
 
 The goal on the first line is `layerTest 9 6 30 117 130 X L = false`. The last three lines require `layerTest 9 6 30 118 134 X L false = false`. These Boolean predicates retain their original numerical arguments. The theorem `PartnerTestOpen.test` supplies the last line from the weaker test by `Frozen.silent_six`. The new restrictions are hypotheses on X and L. The theorem `PartnerTests34.boundary` supplies the fields of [RamseyBoundary](lean/MathProofs/Erdos151/RamseyBoundary.lean), where `BoundaryTests34.contacts` gives `ShortContact34` and the three `ContactTest34` fields of [RamseyContactTests](lean/MathProofs/Erdos151/RamseyContactTests.lean). The theorem `ContactTests34.inventory` recovers `FourTest34` and all three `InventoryTest34` fields of [RamseyInventory](lean/MathProofs/Erdos151/RamseyInventory.lean).
@@ -212,6 +214,34 @@ Erdos151.bound_from_silent {V : Type u} [Fintype V] (G : SimpleGraph V)
 ```
 
 `SilentTests34` collects `OrientedShort34`, `PartnerTest34 119 130`, `PartnerTest34 131 131` and `PartnerTestOpen 132 132`. The other eleven triples at 132 edges remain open, as do the short patterns and the long rows below 132 edges.
+
+### The count triples at 131 edges
+
+The third field concerns long rows at 131 edges. [count_triples.py](preprints/erdos151-h13/checks/count_triples.py) repeats the scalar restrictions of `PartnerInventory` at 262 ordered edges: rows of six to eight vertices, m + s + t ≤ 306, m ≤ 238 + t + p and m ≤ 256 + t + the number of groups of four, 312 ≤ m + 2s, 68 ≤ s + 2t + p, p ≤ 24, p + t ≤ 28 from six blanks, the bounds at seven and eight blanks with 20 and 18 private vertices, the contact bounds at the smallest private group, and the exclusions of the single-blank arguments. A triple (t, p, s) remains when some sizes of the six private groups and some numbers of double labels meet all of them. At 132 edges the result is the twelve triples of the long-row section. At 131 edges 62 triples remain.
+
+| Blanks t | p | s | Triples |
+| ---: | --- | --- | ---: |
+| 0 | 24 | 44 | 1 |
+| 1 | 23–24 | 42–43 | 3 |
+| 2 | 22–24 | 40–42 | 6 |
+| 3 | 21–24 | 38–41 | 10 |
+| 4 | 20–24 | 36–40 | 15 |
+| 5 | 19–24 | 37–39 | 12 |
+| 6 | 18–21 | 36–38 | 8 |
+| 7 | 17–19 | 36–37 | 5 |
+| 8 | 16–17 | 36 | 2 |
+
+The check does not place the labels on the marks, so the list is a superset of the triples with a configuration satisfying `PartnerInventory`. The count triples at 119–130 edges were not listed.
+
+A configuration of a triple gives the size of each private group and the labels of the other vertices. [base_refutations.py](preprints/erdos151-h13/checks/base_refutations.py) enumerates the classes of renamings of the three triples with the most blanks, (8, 16, 36), (8, 17, 36) and (7, 19, 36): 656, 895 and 482. For every class [the certificate file](preprints/erdos151-h13/checks/base_refutations.json) lists one member and rational multipliers for rows of `label_classes.system` at 131 edges: the edge total, the degree caps, the caps between two classes and inside the blanks, the cutoffs and edge floors inside the 64 sets of marks with their marks, the blank contacts, the edges between two private groups, a blank neighbor for a double with fourteen vertices in its graph, and a neighbor in every other row. No alternative and no split is needed. The check verifies all 2033 certificates in exact arithmetic, each a list of multipliers that combine the rows into a positive bound with coefficients at most zero on every unknown, and confirms that the listed members are exactly the classes of renamings. So no nonnegative counts of edges between the classes satisfy the rows for any configuration of these three triples.
+
+These are the rows whose counterparts `Tree.sound` proves sound at 132 edges for the configurations of (6, 20, 36), where `Config.size` and the edge total are fixed to the sizes of that triple. Lean does not contain these refutations. A formal proof needs the class sizes and the edge total as data of a configuration, the 2033 leaves, and a proof that the classes of renamings cover all labelings with these counts. The certificates were found with the linear solver `lp_solve` and an exact rational simplex, in the search tools of the lane's scratch directory; the check itself uses the standard library only. The search tools also built trees with the refinement below for six more triples at 131 edges. They refuted every configuration of (7, 19, 37), 10,488 classes, and left 5, 281, 100, 4 and 314 configurations at (7, 18, 36), (7, 17, 37), (7, 18, 37), (6, 20, 36) and (6, 19, 37). Those trees are not in the repository. This is search support, not a proved exclusion.
+
+### The refined alternative
+
+The alternative of the previous section asks whether every member of a class has a blank neighbor. [hit_floor.py](preprints/erdos151-h13/checks/hit_floor.py) refines the first case by the number v of edges between the blanks and the class. With v blank edges some member has at most ⌊v/|C|⌋ blank neighbors. For this member the other vertices with labels inside its label, apart from its blank neighbors, have independence number at most two more than the label and need Lean's floor for their order, and the removed blanks had an edge to the member and one to each full private group of the label. In the edge counts this gives a lower bound on the edges inside the label that depends on v; the case of no blank neighbor is the silent row.
+
+For each of the eleven triples at 132 edges [the witness file](preprints/erdos151-h13/checks/hit_floor.json) gives a configuration satisfying `PartnerInventory` with integer counts that meet every row of `label_classes.system` and, at every class of two or more marks, the rows of one case. A tree of cases over these alternatives and integer splits follows one path for these counts, and its leaf cannot be refuted. At (4, 24, 37), (4, 24, 38) and (5, 22, 37) the configurations of the earlier witnesses are refuted and the file lists other configurations of the same triples. The refinement excludes none of the eleven triples. A further exclusion at 132 edges needs a condition beyond the classes and their blank edges, or a search over graphs.
 
 There is a single sufficient alternative, also **open**. The theorem `bound_from_critical` takes `CriticalCover132`.
 
@@ -357,6 +387,10 @@ example : layerTest 2 1 2 1 1 cycleEdges pathMarks = false := by decide +kernel
 example : layerTest 2 1 2 1 1 cycleEdges pathMarks false = true := by decide +kernel
 example : layerTest 2 1 2 1 1 cycleEdges (fun _ => (∅ : Finset (Fin 1))) false = false := by decide +kernel
 ```
+
+A [third exact check](preprints/erdos151-h13/checks/hit_floor.py) refines the alternative by the number of blank edges at a class. [Its witness file](preprints/erdos151-h13/checks/hit_floor.json) gives integer counts for one configuration of each of the eleven triples at 132 edges that meet the rows of `label_classes.system` and the row of one case at every class of two or more marks. So the refinement, and any tree over these alternatives and integer splits, excludes none of the eleven triples.
+
+[An arithmetic check](preprints/erdos151-h13/checks/count_triples.py) lists the count triples of `PartnerInventory` at 131 edges: 62. [An exact check](preprints/erdos151-h13/checks/base_refutations.py) enumerates the classes of renamings of the three triples with the most blanks and verifies one Farkas certificate over the rows of `label_classes.system` for each of the 2033 classes. Lean does not contain these refutations.
 
 ### Earlier dossier checks
 
@@ -630,12 +664,12 @@ The named declarations comprise 2343 theorems, 501 definitions, 40 structures, 8
 
 ## Paper
 
-The [paper](preprints/erdos151-h13/paper.pdf) presents the proof for n ≥ 65 and the conditional arguments at 63 and 64. Its [source and reproduction instructions](preprints/erdos151-h13/README.md) are in the same directory. The final revision adds a part on pages 35–37 with §§75–79: the multigraphs of double labels, the trees of cases and their rows, the passage from a labeling to a checked tree, and the conclusion with eleven triples. The references moved from page 34 to page 37. Two empty build directories received only the manuscript and the unchanged renderer. Both PDFs matched each other and the mirrored file byte for byte. A rebuild of the previous manuscript reproduced the previous hash `cb1dae0fbfcc590ed1a8cd1faaf8098ab205f27f27ff5eb857ea02034844ec26`, so the build environment is unchanged. The PDF has 37 A4 pages and all fonts are embedded. I compared the text of every page above the footers with the previous PDF: pages 1–33 are identical, page 34 lost only the references, which now follow §79 on page 37, and pages 35–37 are new.
+The [paper](preprints/erdos151-h13/paper.pdf) presents the proof for n ≥ 65 and the conditional arguments at 63 and 64. Its [source and reproduction instructions](preprints/erdos151-h13/README.md) are in the same directory. The revision before this one adds a part on pages 35–37 with §§75–79: the multigraphs of double labels, the trees of cases and their rows, the passage from a labeling to a checked tree, and the conclusion with eleven triples. The references moved from page 34 to page 37. The present revision adds pages 38–40 with §§80–82: the 62 count triples at 131 edges, the three triples whose 2033 configurations the exact check refutes, and the refinement of the alternative with its witnesses. Two empty build directories received only the manuscript and the unchanged renderer. Both PDFs matched each other and the mirrored file byte for byte. A rebuild of the previous manuscript reproduced the previous hash `cb1dae0fbfcc590ed1a8cd1faaf8098ab205f27f27ff5eb857ea02034844ec26`, so the build environment is unchanged. The PDF has 40 A4 pages and all fonts are embedded. I compared the text of every page above the footers with the previous PDF: pages 1–36 are identical and pages 38–40 are new.
 
 | File | SHA-256 |
 | --- | --- |
-| `paper.pdf` (37 pages, 243,272 bytes) | `4b8b5ac56969e0a1fa1dc8a14b4260416ca8e7249db3ac2ec327682066d4da02` |
-| `paper.md` | `85483c852000357864e6f8eb8c8ddc037b4b8bd5d9fc55a6fdc9b5b02696bd34` |
+| `paper.pdf` (40 pages, 253,680 bytes) | `e62584d46ad30e61d2f604a4a585fac60fb7223ab6adb0410504c9df411c8d8f` |
+| `paper.md` | `3a1d08391c917133070aea3c23e42e4e13ee5ab525553e7d0fbb22483472017c` |
 | `render.py` | `10161309983d76057d26245eed5a832d05534d30a46d7d6034a0774918168d03` |
 | `checks/frozen_extensions.py` | `e4537c7834b0a29b98813ec461b8352b38527126738ecfe59285044a677c658b` |
 | `checks/base_coverage.py` | `b571ed578acce69187a9e4bc2221963398d07cfb4551402fe62368dad2b4df77` |
@@ -650,6 +684,11 @@ The [paper](preprints/erdos151-h13/paper.pdf) presents the proof for n ≥ 65 an
 | `checks/silent_classes.json` | `9bc82bb87e5834272fcfb552c805c69060878f19915e125956c8442fe5bd3063` |
 | `checks/gen_trees.py` | `680f5811760ce821dc5fa52d4b65cef2a65c58f2f9b154878b722ca44e23b952` |
 | `checks/double_graphs.py` | `f53699bf9de9d480d2c3e2c3d6239d5548fbe818d401cbfc1317b1a4f12b86b7` |
+| `checks/count_triples.py` | `fb304ab02bcb659ae634acef3cb0193ea483a142c35f3e311be701235145691f` |
+| `checks/hit_floor.py` | `e90f98f163d2167498ac812b86a364e92743ac705b95aa56bd4de3a126a4129c` |
+| `checks/hit_floor.json` | `286399a905555c270257a27d3f90605ed5876a7400d00993fb1fcba720680b51` |
+| `checks/base_refutations.py` | `3878282db25dba0a6179e317529c6a1ff6ea89786c686377f65f9ccb14aa0d8b` |
+| `checks/base_refutations.json` | `bdc6f0e8d48a25beb9870894aa2591260a5065881238b0c5eb0e29770738652c` |
 
 The two generators write the 89 modules of the trees and the 8 modules of the 352 multigraphs byte for byte as committed, from the mirrored checks directory.
 

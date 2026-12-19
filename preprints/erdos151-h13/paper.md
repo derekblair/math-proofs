@@ -869,6 +869,53 @@ At 132 edges eleven triples of counts remain.
 
 The theorem is proved from order 65 and conditional at 63 and 64.
 
+---
+
+# The count triples at 131 edges
+
+## Scoping the field at 131 edges
+
+### 80   Sixty-two triples
+
+The restrictions of §§64–71 bound the counts at 131 edges in the same way as at 132 edges. The edge total is now 262 ordered edges. The check count_triples.py repeats the scalar restrictions of `PartnerInventory` with this total: 312 ≤ m + 2s, 68 ≤ s + 2t + p, p ≤ 24, p + t ≤ 28 from six blanks, the contact bounds at the smallest private group, the bounds at seven and eight blanks and the exclusions of §§64–69. A triple remains when some sizes of the six private groups and some numbers of doubles meet all of them. At 132 edges the result is the twelve triples of §72. At 131 edges it is 62.
+
+| Blanks t | p | s | Triples |
+| 0 | 24 | 44 | 1 |
+| 1 | 23–24 | 42–43 | 3 |
+| 2 | 22–24 | 40–42 | 6 |
+| 3 | 21–24 | 38–41 | 10 |
+| 4 | 20–24 | 36–40 | 15 |
+| 5 | 19–24 | 37–39 | 12 |
+| 6 | 18–21 | 36–38 | 8 |
+| 7 | 17–19 | 36–37 | 5 |
+| 8 | 16–17 | 36 | 2 |
+
+The list is a superset of the triples with a configuration satisfying `PartnerInventory`, since the check does not place the labels on the marks.
+
+---
+
+### 81   Three triples without configurations
+
+A configuration of a triple gives the size of each private group and the labels of two or more marks, with rows of six to eight vertices. Two configurations are equivalent when a renaming of the marks carries one to the other. The check base_refutations.py enumerates the classes of renamings of the three triples with the most blanks: 656 at (8, 16, 36), 895 at (8, 17, 36) and 482 at (7, 19, 36). For each class the file lists one member and rational multipliers for rows of §77 at 262 ordered edges: the edge total, the degree caps, the caps between and inside classes, the cutoffs and edge floors inside the sets of marks, the blank contacts, the edges between private groups, a blank neighbor for a double with fourteen vertices in its graph, and a neighbor in every other row. No alternative and no split is needed. The check verifies all 2033 certificates in exact arithmetic: the multipliers combine the rows into a positive bound with coefficients at most zero on every unknown.
+
+> At 131 edges, three triples have no configuration.
+
+No labeling with the counts (8, 16, 36), (8, 17, 36) or (7, 19, 36) passes the frozen test at 262 ordered edges, if the rows of §77 hold for it. The rows are those whose counterparts RamseyClassSound proves sound for the configurations of (6, 20, 36), where the class sizes and the edge total are fixed to 264. Lean does not prove the statement: it would need the sizes and the total as data, the 2033 leaves, and a proof that the classes of renamings cover all labelings at these counts. The 59 other triples of §80 remain, and the count triples at 119–130 edges were not listed.
+
+---
+
+## A refinement of the alternative
+
+### 82   The number of blank edges at a class
+
+The alternative of §76 asks whether every member of a class has a blank neighbor. Refine the first case by the number v of edges between the blanks and the class. With v blank edges some member has at most ⌊v/|C|⌋ blank neighbors. For this member the vertices with labels inside its label, apart from the member and its blank neighbors, have independence number at most two more than the label and need the edge floor for their order. The removed blanks had an edge to the member and one to each full private group of the label. In the edge counts between classes this gives a lower bound on the edges inside the label that depends on v; the case of no blank neighbor is the silent row.
+
+The check hit_floor.py adds this row to the rows of §77 and the alternative of §76 at 132 edges. For each of the eleven triples of §79 the file gives a configuration satisfying `PartnerInventory` with integer counts that meet every row of §77 and, at every class of two or more marks, the row of one case: the silent row, or the equality with a number v ≥ 1 of blank edges together with the row above. A tree of cases follows one path for these counts, whatever alternatives and integer splits it uses, and its leaf cannot be refuted.
+
+> The refinement excludes none of the eleven triples at 132 edges.
+
+A further exclusion at 132 edges needs a condition beyond the classes and their blank edges, or a search over graphs.
+
 [1] V. Angeltveit, R(3,10) ≤ 41, arXiv 2401.00392.
 [2] B. McKay and K. M. Zhang, The value of the Ramsey number r(3,8), 1992.
 [3] Palomar project, Proofs/BikovAndSeymour.lean at 71e8ad9a, and the PR #179 dossier.

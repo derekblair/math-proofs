@@ -1,6 +1,6 @@
 # Independent finite checks
 
-Run the ten Python 3 checks with assertions enabled. The two generators `gen_trees.py` and `double_graphs.py` write the Lean modules of the trees and of the 352 multigraphs, as described in the last two sections. The first five generate the objects they inspect. The next three read literal data from the mirrored Lean sources. The last two read integer witnesses and exact certificates from `label_classes.json` and `silent_classes.json`, and the edge floors from the Lean sources. None reads the research dossier. Lean checks its proofs independently.
+Run the thirteen Python 3 checks with assertions enabled. The two generators `gen_trees.py` and `double_graphs.py` write the Lean modules of the trees and of the 352 multigraphs, as described in the two sections before the last three. The first five checks generate the objects they inspect. The next three read literal data from the mirrored Lean sources. `label_classes.py` and `silent_classes.py` read integer witnesses and exact certificates from `label_classes.json` and `silent_classes.json`, and the edge floors from the Lean sources. The last three do the same at 131 edges and for a refinement of the alternative. None reads the research dossier. Lean checks its proofs independently.
 
 * `python3 -IB mixed_links.py`
 * `python3 -IB wagner.py`
@@ -12,6 +12,9 @@ Run the ten Python 3 checks with assertions enabled. The two generators `gen_tre
 * `python3 -IB floor_cascade.py`
 * `python3 -IB label_classes.py`
 * `python3 -IB silent_classes.py`
+* `python3 -IB count_triples.py`
+* `python3 -IB base_refutations.py`
+* `python3 -IB hit_floor.py`
 
 ## Edge minima and contact counts
 
@@ -164,3 +167,31 @@ The generator writes the eight files byte for byte as committed:
 ```
 python3 -IB double_graphs.py <path for RamseyDoubleCover.lean>
 ```
+
+## The count triples at 131 edges
+
+[Arithmetic check](count_triples.py) · [Lean inventory](../../../lean/MathProofs/Erdos151/RamseyPartnerTests.lean) · [Paper, §80](../paper.pdf)
+
+The first open long-row test concerns 131 edges. The check repeats the scalar restrictions of `PartnerInventory` at 262 ordered edges: the row lengths, the three bounds with the ordered edge count, the incidence bound, the caps at six and more blanks, the contact bounds at the smallest private group, the restrictions at six, seven and eight blanks with 21, 20 and 18 private vertices, and the exclusions of the single-blank arguments. A triple (t, p, s) remains when some sizes of the six private groups, at most four each, and some numbers of double labels meet all of them together. The non-singleton labels have two to six marks. At 132 edges the result is the twelve triples of the earlier sections. At 131 edges 62 triples remain: 4 with zero or one blank, 6, 10, 15, 12, 8, 5 and 2 with 2, 3, 4, 5, 6, 7 and 8 blanks. The list does not place the labels on the marks, so it is a superset of the triples with a configuration satisfying `PartnerInventory`.
+
+## Three triples refuted at the level of the classes
+
+[Exact check](base_refutations.py) · [Certificates](base_refutations.json) · [Paper, §81](../paper.pdf)
+
+Take the three triples with the most blanks: (8, 16, 36), (8, 17, 36) and (7, 19, 36). A configuration of a triple gives the size of each private group and the labels of the other vertices, with rows of six to eight vertices. The check enumerates every multiset of labels with the incidences of the triple and the degrees allowed by the rows. It keeps one configuration per class under the renamings of the marks, as the least sorted multiset over the renamings that keep the nonincreasing vector of the group sizes, and among those satisfying `PartnerInventory`: 656, 895 and 482 classes.
+
+For every class the file lists one member and rational multipliers for rows of `label_classes.system` at 131 edges. Each certificate is a Farkas certificate: the multipliers are nonnegative on lower bounds and nonpositive on upper bounds, their combination has coefficients at most zero on every unknown, and their combined bound is positive. The rows are the edge total of 262, the degree caps, the caps between two classes and inside the blanks, the cutoffs and edge floors inside the 64 sets of marks with their marks, the blank contacts of private groups, the edges between two private groups, a blank neighbor for a double with fourteen vertices in its graph, and a neighbor in every other row. No alternative and no split is needed. The check verifies all 2033 certificates in exact arithmetic and confirms that the listed members are exactly the classes of renamings. So no nonnegative counts of edges between the classes satisfy the rows for any configuration of these three triples.
+
+These are the rows whose counterparts `Tree.sound` proves sound for the 21 configurations of (6, 20, 36) at 132 edges, where `Config.size` and the edge total are fixed to the sizes of that triple. Lean does not contain these refutations. A formal proof would need the class sizes and the edge total as data of a configuration, the 2033 leaves, and a proof that the classes of renamings cover all labelings with these counts. The certificates were found with the linear solver `lp_solve` and the exact rational simplex of the search tools; only the verification needs the standard library.
+
+The search tools also built trees of cases, as in the previous section and with the refinement of the next section, for six more triples at 131 edges. They refuted every configuration of (7, 19, 37): 10,488 classes, 10,446 by one certificate and 42 by a tree. They left 5, 281, 100, 4 and 314 configurations at (7, 18, 36), (7, 17, 37), (7, 18, 37), (6, 20, 36) and (6, 19, 37). These trees are not in the repository, since the files would be too large. The triples (6, 18, 38), (6, 19, 38), (6, 20, 37), (6, 21, 37) and (6, 21, 38), the triples with at most five blanks, and the edge counts from 119 to 130 were not enumerated.
+
+## The refined alternative at 132 edges
+
+[Exact check](hit_floor.py) · [Witnesses](hit_floor.json) · [Paper, §82](../paper.pdf)
+
+The alternative of `silent_classes.py` asks whether every member of a class has a blank neighbor. Refine the first case by the number v of edges between the blanks and the class. With v blank edges some member has at most ⌊v/|C|⌋ blank neighbors. For this member z the vertices with labels inside the label of z, apart from z and its blank neighbors, have independence number at most two more than the label and need Lean's floor for their order; the floor is impossible when the order reaches the cutoff. The removed blanks had an edge to z and one to each full private group of the label. In the edge counts of `label_classes.py` this gives a lower bound on the edges inside the label: the least, over the numbers d of blank neighbors at most ⌊v/|C|⌋ with the order below the cutoff, of the floor for the order n − 1 − d plus d times one more than the number of full groups. The case d = 0 is the silent row.
+
+For each of the eleven triples that remain at 132 edges the file gives a configuration satisfying `PartnerInventory` with integer counts that meet every row of `label_classes.system` and, at every class of two or more marks, the rows of one case: the silent row when the number of blank edges allows a member without one, or the equality with a number v ≥ 1 of blank edges together with the row above at ⌊v/|C|⌋. A tree of cases splits at the alternative of a class and at integer values. For these counts it follows one path, and the rows of its leaf hold, so no certificate can refute them.
+
+The refinement therefore excludes none of the eleven triples at 132 edges. At (4, 24, 37), (4, 24, 38) and (5, 22, 37) the configurations of the earlier witnesses are refuted, and the file lists other configurations of the same triples. A further exclusion needs a condition beyond the classes and their blank edges, or a search over graphs. Nothing in these three sections describes a graph, and Lean proves nothing from them.
