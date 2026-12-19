@@ -22,7 +22,7 @@
 \def\black{\special{color pop}}
 \makeatletter
 \def\@oddhead{\teal\smallhead COMPLEXITY\quad /\quad COUNTING\hfil
-  \normalfont\noteformat LINEAR EXTENSIONS\quad 17 DECEMBER 2026\black}
+  \normalfont\noteformat LINEAR EXTENSIONS\quad 18 DECEMBER 2026\black}
 \def\@oddfoot{\ink\noteformat Counting linear extensions near Hasse star forests\hfil\normalfont\foliofont\thepage\black}
 \makeatother
 \begin{document}
@@ -33,8 +33,8 @@
 \belowdisplayskip=6pt plus 1pt minus 2pt
 \abovedisplayshortskip=4pt \belowdisplayshortskip=5pt
 \emergencystretch=2em \tolerance=1800
-\def\section#1#2{\par\teal\hrule height1.1pt\black\vskip13pt
-  \hbox{\teal\bighead #1\quad\black\ink #2\black}\vskip6pt}
+\def\section#1#2{\par\teal\hrule height1.1pt\black\vskip13pt\nobreak
+  \hbox{\teal\bighead #1\quad\black\ink #2\black}\vskip6pt\nobreak}
 \def\sub#1{\par\vskip5pt{\teal\smallhead #1\black}\par\nobreak}
 \def\nextpage{\par\vfill\newpage}
 \def\tagline#1{\par\vfill\teal\hrule height.5pt\black
@@ -51,11 +51,12 @@
 \vskip10pt
 {\it A written reduction makes the exact counting of linear extensions
 \#W[1]-hard even for posets whose Hasse diagram is a disjoint union of stars
-once $O(k^2)$ anchors are deleted. Its analytic step is checked in Lean: the
-expansion of one order-polytope integral and the signed prime filter that
-turn its volume into a residue modulo~$p$. Two classical order-polytope
-identities are explicit hypotheses, and the combinatorial half of the
-reduction is written, not checked.}
+once $O(k^2)$ anchors are deleted. Its analytic step is checked in Lean:
+the order-polytope volume is evaluated by Fubini's theorem as one iterated
+integral, which expands into the oracle polynomial, and the signed prime
+filter turns that volume into a residue modulo~$p$. Stanley's identity is
+the one explicit hypothesis, and the combinatorial half of the reduction is
+written, not checked.}
 
 \sub{1\quad The query posets}
 Counting the linear extensions of a finite poset is \#P-complete
@@ -104,8 +105,19 @@ that item in $[0,z_e]$. Integrating the private labels first [8],
 \]
 using $\int_{x_i}^{x_j}z^{d-1}\,dz=(x_j^d-x_i^d)/d$
 ({\code OrderedStarVolume.one\_star}). The integrand is the {\it oracle
-polynomial} {\code oraclePoly} of Lean. Its volume $V(P)$ is not computed;
-what is computed is the signed residue of the integral.
+polynomial} {\code oraclePoly} of Lean. The order polytope $\mathcal O(P)$
+of $P$, the $x$ with $0\le x_v\le1$ and $x_u\le x_v$ for $u\le_Pv$, has this
+integral for its volume; each root contributes $1/d_e$, so the factor is
+the product $\prod d$.
+
+{\bf Theorem F.} {\it For forward items and positive sizes, the order polytope
+of the oracle poset is compact, and its volume $V(\mathcal O(P))$ satisfies
+$V(\mathcal O(P))\,\prod d={\rm orderedMoment}$, the ordered moment of the
+oracle polynomial.}\enspace
+The padding labels, the private predecessors and the roots are integrated out
+by Fubini's theorem, each over its interval, and the anchors carry the
+ordered-simplex integral; the valuation of the nodes is read by kind of node
+through a map that preserves Lebesgue measure.
 \taglinekeep{Math Proofs project\quad / \quad Preprint 194\hfill
 Construction\quad {\code IntervalStarHasse}, {\code ItemPolynomial.oraclePoly}}
 
@@ -172,21 +184,23 @@ and C, with $n=|P|$: $K!\,n!$ times the ordered moment of the oracle
 polynomial reduces to $u$ times the signed count.}
 \taglinekeep{Lean\quad /\quad {\code OracleResidue.normalizedMoment\_reduces}}
 
-For the number of linear extensions $e(P)$ two classical identities enter,
-and they are {\it hypotheses} of the next theorem, not checked here: that
-$V(P)$, the ordered moment over $\prod d$, is the volume of the order
-polytope of $P$ (Fubini's theorem for the constructed polytope), and
-Stanley's identity $e(P)=n!\,V(P)$ [7, Corollary~4.2]. The oracle order is
-a partial order ({\code oracleLe\_partialOrder}), and $e(P)$ is the number
-of order-preserving bijections of $P$ with $\{1,\dots,n\}$
+For the number of linear extensions $e(P)$ one classical identity enters,
+and it is the {\it hypothesis} of the next theorem, not checked here:
+Stanley's identity $e(P)=n!\,V(P)$ [7, Corollary~4.2], with $V(P)$ the
+volume of Theorem~F. The oracle order is a partial order
+({\code oracleLe\_partialOrder}), and $e(P)$ is the number of
+order-preserving bijections of $P$ with $\{1,\dots,n\}$
 ({\code LinearExtensions}, {\code extensionCount}).
 
-{\bf Theorem E.} {\it Given these two identities for a rational $V$, for
-forward items under the hypotheses of Theorems B and C, $K!\,\bigl(\sum
-d\bigr)\,e(P)$ reduces to $u$ times the signed count; and if $0<\sum d$,
-then $e(P)\equiv(K!\sum d)^{-1}\,u\,{\rm signedCount}\pmod p$.}
-\taglinekeep{Lean\quad /\quad {\code OracleResidue.extensionCount\_residue\_\ldots},
-{\code \ldots.extensionCount\_zmod\_\ldots}}
+{\bf Theorem E.} {\it Given Stanley's identity for $V(\mathcal O(P))$, for
+forward items under the hypotheses of Theorems B and C, $K!\,\bigl(\prod
+d\bigr)\,e(P)$ reduces to $u$ times the signed count; and since the sizes
+are positive, $e(P)\equiv(K!\prod d)^{-1}\,u\,{\rm signedCount}\pmod p$.}\enspace
+The first version of this note had $\sum d$ in place of $\prod d$ in the
+volume hypothesis of Theorem~E; the product is forced by the $1/d_e$ of each
+root integral, and the smallest fixture, with one unit item, cannot tell the
+two apart.
+\taglinekeep{Lean\quad /\quad {\code OracleResidue.extensionCount\_zmod\_of\_stanley}}
 
 \sub{The smallest fixture}
 For one anchor, one unit item to the cap, $T=1$ and $p=5$ the padding is $3$.
@@ -229,7 +243,8 @@ polynomials ({\code FiniteFieldQuadrature}).
 
 Checked in Lean, unconditionally, are the star-forest deletion, the cut-load
 identity, Theorems A, B, C and~D, and the partial order of the oracle
-poset. Checked conditionally is Theorem~E. The record's replays are exact
+poset, and so is the volume of the order polytope (Theorem~F). Checked
+conditionally is Theorem~E. The record's replays are exact
 rational arithmetic in Python: all 4\,096 two-vertex-per-color tripartite
 graphs, 120 exact grouped counts with 60 independently literal ones, seven
 further fixtures, 96 interval-factor and 100 forest-quadrature comparisons.
@@ -260,10 +275,10 @@ sense of fixed-parameter intractability; what it leaves open is the
 reduction, from the \#W[1]-complete clique counting problem [5], is
 addressed to exactly those two questions.
 
+\par\vfil\penalty-200\vfilneg
 \section{5}{The Lean verification}
 The entry points are the modules
-\par\noindent\hbox to \textwidth{\small\code MathProofs.HasseStarForest.ItemPolynomial\enspace and\enspace
-\code MathProofs.HasseStarForest.OracleResidue.\hfil}\par\noindent
+\par\noindent\hbox{\small\code MathProofs.HasseStarForest.ItemPolynomial,\enspace OraclePolytope\enspace and\enspace OracleResidue.\hfil}\par\noindent
 With {\code Reduces p q z} the reduction defined above, Theorem~D is
 \par\vskip2pt\noindent{\small\code\raggedright
 theorem orderedMoment\_reduces (src : E $\to$ Fin K) (dst : E $\to$ Option (Fin K))\par
@@ -273,22 +288,26 @@ theorem orderedMoment\_reduces (src : E $\to$ Fin K) (dst : E $\to$ Option (Fin 
 \noindent\hskip1.5em (hp : T + 1 + $\sum$ e, ((d e : $\mathbb{N}$) : $\mathbb{Z}$) $<$ ((p : $\mathbb{N}$) : $\mathbb{Z}$)) :\par
 \noindent\hskip3em Reduces p ((K.factorial : $\mathbb{Q}$) * (p : $\mathbb{Q}$) \^{} K *\par
 \noindent\hskip4.5em orderedMoment (oraclePoly $\mathbb{Q}$ src dst d D)) (signedCount src dst d T)\par}\vskip4pt\noindent
-and Theorem~E, with {\code VolumeIdentity} and {\code StanleyIdentity} its two
-hypotheses spelled out for the oracle poset, is
+Theorem~F, with {\code oracleVolume} the ordered moment over $\prod d$, is
 \par\vskip2pt\noindent{\small\code\raggedright
-theorem extensionCount\_zmod\_of\_order\_polytope\_identities (V : $\mathbb{Q}$) $\ldots$\par
-\noindent\hskip1.5em (hS : 0 $<$ $\sum$ e, d e) (hvolume : VolumeIdentity src dst d T p V)\par
-\noindent\hskip1.5em (hstanley : StanleyIdentity src dst d T p V) :\par
+theorem volume\_oraclePolytope (hd : $\forall$ e, 0 $<$ d e) (hfwd : Cut.Forward src dst) :\par
+\noindent\hskip3em (volume (orderPolytope (oracleLe src dst (starLeaves d) (dummyLeaves p T dst d))))\par
+\noindent\hskip4.5em .toReal = ((oracleVolume src dst d T p : $\mathbb{Q}$) : $\mathbb{R}$)\par}\vskip4pt\noindent
+and Theorem~E, whose one hypothesis {\code StanleyIdentity} is Stanley's, is
+\par\vskip2pt\noindent{\small\code\raggedright
+theorem extensionCount\_zmod\_of\_stanley $\ldots$ (hd : $\forall$ e, 0 $<$ d e) $\ldots$\par
+\noindent\hskip1.5em (hstanley : StanleyIdentity src dst d T p (oracleVolume src dst d T p)) :\par
 \noindent\hskip3em $\exists$ u : $\mathbb{N}$, (Fintype.card (Oracle p T dst d)).factorial = p \^{} K * u $\land$\par
 \noindent\hskip4.5em ((u : $\mathbb{N}$) : ZMod p) $\ne$ 0 $\land$ ((extensionCount src dst d T p : $\mathbb{N}$) : ZMod p) =\par
-\noindent\hskip6em (((K.factorial * ($\sum$ e, d e) : $\mathbb{N}$) : ZMod p)) \^{} (-1) * ((u : $\mathbb{N}$) : ZMod p) *\par
-\noindent\hskip7.5em (signedCount src dst d T : ZMod p)\par}\vskip4pt\noindent
-The audit instantiates the theorems on the smallest fixture, prints the
-axioms of the forty-six key statements and inspects every declaration of the
-fourteen imported project modules: 414 declarations, 300 of them theorems,
-depending only on {\code propext}, {\code Classical.choice} and
-{\code Quot.sound}. The fresh build compiles with warnings as errors and the
-kernel replay rechecks every constant.
+\noindent\hskip6em (((K.factorial * ($\prod$ e, d e) : $\mathbb{N}$) : ZMod p)) \^{} (-1) * ((u : $\mathbb{N}$) : ZMod p)\par
+\noindent\hskip7.5em {}* (signedCount src dst d T : ZMod p)\par}\vskip4pt\noindent
+The audit instantiates the theorems on the smallest fixture, including the
+volume $1/20$ of its order polytope, prints the axioms of the sixty-nine
+key statements and inspects every declaration of the seventeen imported
+project modules: 508 declarations, 373 of them theorems, depending only on
+{\code propext}, {\code Classical.choice} and {\code Quot.sound}. The fresh
+build compiles with warnings as errors and the kernel replay rechecks every
+constant.
 
 \sub{Module map}
 {\noteformat
@@ -296,42 +315,45 @@ kernel replay rechecks every constant.
   \vtop{\hsize=212bp\raggedright\strut#}\cr
 {\bf Module}&{\bf decl.}&{\bf thm.}&{\bf Content}\cr
 \noalign{\vskip2pt}
-OrderedIntegral&35&27&ordered-simplex integral, exact ordered moment, their agreement\cr
+OrderedIntegral&37&29&ordered-simplex integral, exact ordered moment, their agreement\cr
 IntervalStarHasse&87&41&anchor chain, generators, covers; stars after deleting anchors\cr
 IntervalStarConstruction&16&13&padding and its prefix identity\cr
 IntervalPrimeFilter&19&17&reduction of $p$-integral rationals, the filter\cr
 IntervalStarOracleSize&38&27&oracle size, factorial valuation\cr
 Cut&40&34&cut loads versus conservation\cr
 SignedFilter&12&9&signed sum and signed count of the actual cut loads\cr
-ItemPolynomial&36&29&oracle polynomial, expansion, prefix exponents, Theorem~A\cr
-OracleResidue&24&16&partial order, linear extensions, Theorems~D and~E\cr
+ItemPolynomial&44&36&oracle polynomial, expansion, prefix exponents, Theorem~A\cr
+OrderPolytope&13&12&order polytope of a finite relation: closed, compact, volume\cr
+FiberedIntegral&26&24&Fubini for fibered products, interval and simplex integrals\cr
+OraclePolytope&41&26&split of a valuation, oracle region, Fubini evaluation, Theorem~F\cr
+OracleResidue&28&18&partial order, linear extensions, volume identity, Theorems~D and~E\cr
 OrderedStarVolume&25&15&single-star integral, prefix monomial integral\cr
 SelectableFlowMoments&4&4&endpoint moment identity\cr
 SerialFlowConservation&39&39&injector, pair and color selections\cr
 IntervalFactorClique&22&15&weighted compatibility counts\cr
 FiniteFieldQuadrature&17&14&univariate and tensor quadrature over $\mathbb{Z}/p$\cr
 \noalign{\vskip2pt}
-{\bf Total}&{\bf 414}&{\bf 300}&fourteen modules, three standard axioms\cr}
+{\bf Total}&{\bf 508}&{\bf 373}&seventeen modules, three standard axioms\cr}
 \par\vskip2pt
-All fourteen are imported by the audit. Nine mirror the record's own Lean
+All seventeen are imported by the audit. Nine mirror the record's own Lean
 files, differing only in import lines, in the removed {\code \#print axioms}
 lines and in trailing blank lines; {\code Cut}, {\code SignedFilter},
-{\code OrderedIntegral}, {\code ItemPolynomial} and {\code OracleResidue}
+{\code OrderedIntegral}, {\code FiberedIntegral}, {\code OrderPolytope},
+{\code ItemPolynomial}, {\code OraclePolytope} and {\code OracleResidue}
 are new.
 
 \sub{Scope}
-Theorem~E is conditional on Stanley's identity and on the Fubini evaluation
-of the constructed polytope's volume; the latter reduces to identifying the
-volume with the iterated integral of the oracle polynomial
-({\code volumeIdentity\_of\_iterIntegral}). The combinatorial half of the
+Theorem~E is conditional on Stanley's identity alone; the Fubini
+evaluation of the constructed polytope's volume is Theorem~F. The
+combinatorial half of the
 hardness reduction, its parameter bounds and its reconstruction, the
 completeness of the normal form and the \#W[P] upper bound are written.
 Google was queried first through a live browser on 17 December 2026, with
 the arXiv record and OpenAlex swept afterwards. No document was found that
 states a \#W[1]-hardness of counting linear extensions or a hardness by the
 Hasse feedback vertex number or treedepth; [4] poses both as questions. No
-priority is claimed: the reduction is not refereed and its two classical
-identities are not checked here.
+priority is claimed: the reduction is not refereed and its one classical
+identity, Stanley's, is not checked here.
 \sub{References}
 {\noteformat\raggedright
 [1] G. Brightwell, P. Winkler. Counting linear extensions. Order 8 (1991) 225--242.\par
@@ -342,7 +364,7 @@ identities are not checked here.
 [6] K. Kangas, T. Hankala, T. Niinim\"aki, M. Koivisto. Counting linear extensions of sparse posets. IJCAI 2016, pp. 603--609.\par
 [7] R. Stanley. Two poset polytopes. Discrete Comput. Geom. 1 (1986) 9--23.\par
 [8] Math Proofs project. Counting linear extensions is \#W[1]-hard even near disjoint stars. Research record, PR~\#194: README, INTERVAL-STAR-MEMBERSHIP, HASSE-FOREST-UPPER; VERIFY-194.\par}
-\taglinekeep{Math Proofs\quad /\quad \#194 (Hasse star forests): the signed volume step,
-with Stanley's and Fubini's identities as hypotheses.}
+\taglinekeep{Math Proofs\quad /\quad \#194 (Hasse star forests): the volume step, with
+Fubini's theorem checked and Stanley's identity the one hypothesis.}
 
 \end{document}

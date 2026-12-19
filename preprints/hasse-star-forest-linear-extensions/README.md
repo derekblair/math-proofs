@@ -1,8 +1,8 @@
 # Counting linear extensions near Hasse star forests
 
-[Paper (6 pages)](paper.pdf) · [TeX](paper.tex) · [Lean](../../lean/MathProofs/HasseStarForest/OracleResidue.lean) · [Proof map](../../lean/docs/hasse-star-forest-linear-extensions.md) · [Verification](../../VERIFY-194.md)
+[Paper (6 pages)](paper.pdf) · [TeX](paper.tex) · [Lean](../../lean/MathProofs/HasseStarForest/OracleResidue.lean) · [Volume](../../lean/MathProofs/HasseStarForest/OraclePolytope.lean) · [Proof map](../../lean/docs/hasse-star-forest-linear-extensions.md) · [Verification](../../VERIFY-194.md)
 
-A [research record](../../research/reports/2026-11-29-hasse-star-forest-hardness/README.md) writes a reduction making the exact counting of linear extensions **#W[1]-hard** under FPT Turing reductions even when a supplied set of $O(k^2)$ anchors deletes the undirected Hasse graph down to a disjoint union of stars. The written proof is not a Lean theorem. This paper records what is checked: its **analytic step**.
+A [research record](../../research/reports/2026-11-29-hasse-star-forest-hardness/README.md) writes a reduction making the exact counting of linear extensions **#W[1]-hard** under FPT Turing reductions even when a supplied set of $O(k^2)$ anchors deletes the undirected Hasse graph down to a disjoint union of stars. The written proof is not a Lean theorem. This paper records what is checked: its **analytic step**, including the volume of the order polytope.
 
 Items are arcs between anchors with positive sizes; the query poset has an anchor chain, one root per item with private predecessors, and padded private labels below each anchor. Fixing the anchors, the order polytope's volume times the product of the item sizes is one polynomial $F$ integrated over the ordered anchor simplex. The kernel checks, for every finite item set:
 
@@ -10,9 +10,12 @@ Items are arcs between anchors with positive sizes; the query poset has an ancho
 * **Theorem B.** $K!\,p^K$ times the signed sum reduces modulo $p$ to the signed number of subsets of load $T$ on every cut, which are the conserving selections.
 * **Theorem C.** The poset has $n=Kp-T+S$ labels, $v_p(n!)=K$ and $n!=p^K u$ with $u$ a unit.
 * **Theorem D.** $K!\,n!$ times the ordered moment reduces to $u$ times the signed count.
-* **Theorem E, conditional.** Given Stanley's identity $e(P)=n!\,V$ and the Fubini evaluation of $V$ as the ordered moment over $\prod d$, $K!\,(\sum d)\,e(P)$ reduces to $u$ times the signed count, and $e(P)\equiv(K!\sum d)^{-1}u\,\mathrm{signedCount}\pmod p$.
+* **Theorem F.** The order polytope of the query poset is compact and its volume $V$ satisfies $V\prod d=F$'s ordered moment: the padding labels, the private predecessors and the roots are integrated out by Fubini's theorem, and the anchors carry the ordered-simplex integral.
+* **Theorem E, conditional.** Given Stanley's identity $e(P)=n!\,V$ for that volume, $K!\,(\prod d)\,e(P)$ reduces to $u$ times the signed count, and $e(P)\equiv(K!\prod d)^{-1}u\,\mathrm{signedCount}\pmod p$.
 
-The two order-polytope identities are **hypotheses** of Theorem E. The combinatorial half of the reduction (conserving subsets against multicolored cliques), its parameter bounds and reconstruction, the completeness of the normal form and the #W[P] upper bound are written only; Lean checks their local lemmas.
+Stanley's identity is the one **hypothesis** of Theorem E. The combinatorial half of the reduction (conserving subsets against multicolored cliques), its parameter bounds and reconstruction, the completeness of the normal form and the #W[P] upper bound are written only; Lean checks their local lemmas.
+
+The first version of this note (17 December 2026) stated Theorem E with $\sum d$ in the place of $\prod d$, in the paper and in the Lean definition `VolumeIdentity`; each item's root integral contributes $1/d_e$, so the factor is the product. The smallest fixture has one unit item and does not distinguish the two. The correction is recorded in the verification.
 
 Eiben, Ganian, Kangas and Ordyniak (ESA 2016; Algorithmica 81, 2019) showed that counting linear extensions has no FPT algorithm by cover-graph treewidth unless W[1] = FPT, by a Turing reduction from the *decision* problem Equitable Coloring, and posed the sharpening to #W[1]-hardness and the status of larger parameters as questions. The record's reduction addresses those two questions; it is not refereed.
 
@@ -20,6 +23,15 @@ Eiben, Ganian, Kangas and Ordyniak (ESA 2016; Algorithmica 81, 2019) showed that
 
 ```lean
 import MathProofs.HasseStarForest.OracleResidue
+
+example {K : ℕ} {E : Type*} [DecidableEq E] [Fintype E]
+    (src : E → Fin K) (dst : E → Option (Fin K)) (d : E → ℕ) (T : ℤ) (p : ℕ)
+    (hd : ∀ e, 0 < d e) (hfwd : HasseStarForest.Cut.Forward src dst) :
+    (volume (HasseStarForest.OrderPolytope.orderPolytope
+        (HasseStarForest.OracleResidue.oracleLe src dst (IntervalStarOracleSize.starLeaves d)
+          (IntervalStarOracleSize.dummyLeaves p T dst d)))).toReal
+      = ((HasseStarForest.OracleResidue.oracleVolume src dst d T p : ℚ) : ℝ) :=
+  HasseStarForest.OracleResidue.volume_oraclePolytope src dst d T p hd hfwd
 
 example {K : ℕ} {E : Type*} [DecidableEq E] [Fintype E]
     (src : E → Fin K) (dst : E → Option (Fin K)) (d : E → ℕ) (T : ℤ) (p : ℕ)
@@ -49,7 +61,26 @@ example {K : ℕ} {E : Type*} [DecidableEq E] [Fintype E] (src : E → Fin K)
   HasseStarForest.OracleResidue.normalizedMoment_reduces src dst d T p hpT hKp hK hp hd hfwd hlo hhi
 ```
 
-The conditional Theorem E is `OracleResidue.extensionCount_residue_of_order_polytope_identities` and `OracleResidue.extensionCount_zmod_of_order_polytope_identities`; their hypotheses are the definitions `OracleResidue.VolumeIdentity` and `OracleResidue.StanleyIdentity`.
+The conditional Theorem E is `OracleResidue.extensionCount_residue_of_stanley` and `OracleResidue.extensionCount_zmod_of_stanley`, with `OracleResidue.StanleyIdentity` for `OracleResidue.oracleVolume` as the hypothesis; `OracleResidue.VolumeIdentity` is proved as `OracleResidue.volumeIdentity` from `OracleResidue.volume_oraclePolytope`.
+
+```lean
+example {K : ℕ} {E : Type*} [DecidableEq E] [Fintype E] (src : E → Fin K)
+    (dst : E → Option (Fin K)) (d : E → ℕ) (T : ℤ) (p : ℕ) [Fact p.Prime]
+    (hpT : 0 ≤ T) (hKp : K < p) (hK : 0 < K)
+    (hp : T + 1 + ∑ e ∈ Finset.univ, ((d e : ℕ) : ℤ) < (p : ℤ)) (hd : ∀ e, 0 < d e)
+    (hfwd : HasseStarForest.Cut.Forward src dst)
+    (hlo : T ≤ IntervalStarOracleSize.sinkMass dst d)
+    (hhi : IntervalStarOracleSize.sinkMass dst d < T + (p : ℤ))
+    (hstanley : HasseStarForest.OracleResidue.StanleyIdentity src dst d T p
+      (HasseStarForest.OracleResidue.oracleVolume src dst d T p)) :
+    ∃ u : ℕ, (Fintype.card (IntervalStarOracleSize.Oracle p T dst d)).factorial = p ^ K * u ∧
+      ((u : ℕ) : ZMod p) ≠ 0 ∧
+      ((HasseStarForest.OracleResidue.extensionCount src dst d T p : ℕ) : ZMod p) =
+        (((K.factorial * (∏ e, d e) : ℕ) : ZMod p))⁻¹ * ((u : ℕ) : ZMod p) *
+          (HasseStarForest.SignedFilter.signedCount src dst d T : ZMod p) :=
+  HasseStarForest.OracleResidue.extensionCount_zmod_of_stanley src dst d T p hpT hKp hK hp hd hfwd
+    hlo hhi hstanley
+```
 
 ## Rebuilding the paper
 
@@ -79,17 +110,17 @@ exec 9<&-
 
 | File | SHA-256 |
 |---|---|
-| [paper.tex](paper.tex) | `3343c71724a91daf159751ce2f489430382022e152d9f48fdb1612e37fe52ecd` |
-| [paper.pdf](paper.pdf) | `899148ce22423adbad24c81c85a4bc73d5bc009a5a35bb304a1cfad23c02022f` |
+| [paper.tex](paper.tex) | `57a5d336e48048ea30930490ccc00753aa525895b4b14a2c91ea54a126d08d7c` |
+| [paper.pdf](paper.pdf) | `2800e4822419e6d69dc3d9fd88ec6d13311b7db93b5ca70afb6c1057f8ff2422` |
 
 ## Citation
 
 ```bibtex
 @misc{mathproofs2026hassestarforest,
   author = {{Math Proofs project}},
-  title = {Counting Linear Extensions near Hasse Star Forests: the Signed Volume Step},
+  title = {Counting Linear Extensions near Hasse Star Forests: the Volume Step},
   year = {2026},
-  note = {Preprint, 17 December 2026, math-proofs PR \#194},
+  note = {Preprint, 18 December 2026, math-proofs PR \#194},
   url = {https://github.com/derekblair/math-proofs/pull/194}
 }
 ```
