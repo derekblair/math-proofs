@@ -2,7 +2,7 @@ import MathProofs.HasseStarForest.OrderedIntegral
 
 /-! # Integrals over fibered regions of a finite product
 
-Three measure-theoretic facts, independent of posets, used in
+Measure-theoretic facts, independent of posets, used in
 `MathProofs.HasseStarForest.OraclePolytope` to evaluate the volume of an order polytope by
 integrating out one class of coordinates after another.  All measures are Lebesgue measure
 `volume`, a finite product of copies of it on a function space.
@@ -11,14 +11,20 @@ integrating out one class of coordinates after another.  All measures are Lebesg
   function that factors as `g y * ∏ i, f i y (w i)` into `∫ y, g y * ∏ i, ∫ t, f i y t`, and
   `integrable_prod_pi` carries integrability from the product to that closed form.
 * `integral_indicator_Icc_mul_pow`: `∫ t in Icc a b, t ^ n = (b ^ (n + 1) - a ^ (n + 1)) / (n + 1)`
-  for `a ≤ b`, with the interval carried by an indicator.
+  for `a ≤ b`, with the interval carried by an indicator; `integral_indicator_Icc_one` is the
+  case `n = 0`.
+* `fibProd S T`, the points `(y, w)` with `y ∈ S` and `w i ∈ T y i` for every `i`: its indicator
+  factors (`indicator_fibProd`) and the integral over its fibers is explicit
+  (`integral_fibProd_fiber`).
+* `integrable_indicator_of_ne_top`: the indicator of a measurable set of finite measure is
+  integrable.
 * `orderedSimplex K y`, the closed simplex `{0 ≤ x 0 ≤ ⋯ ≤ x (K-1) ≤ y}` of `Fin K → ℝ`, and
   `integral_orderedSimplex`: the Lebesgue integral of a continuous function over it is the
   iterated interval integral `OrderedIntegral.iterIntegral`. -/
 
 namespace HasseStarForest.FiberedIntegral
 
-open scoped BigOperators
+open scoped BigOperators ENNReal
 
 open MeasureTheory Set
 
@@ -65,6 +71,13 @@ theorem integrable_prod_pi [SigmaFinite ν] (F : Y × (ι → ℝ) → ℝ) (g :
   rw [e]
   exact hF.integral_prod_left
 
+/-- A measure-preserving measurable equivalence preserves the volume of measurable sets. -/
+theorem _root_.MeasureTheory.MeasurePreserving.volume_image {α β : Type*} [MeasureSpace α] [MeasureSpace β]
+    (e : α ≃ᵐ β) (h : MeasurePreserving e volume volume) {s : Set α} (hs : MeasurableSet s) :
+    volume (e '' s) = volume s := by
+  rw [MeasurableEquiv.image_eq_preimage_symm,
+    ← Measure.map_apply_of_aemeasurable (e.symm.measurable.aemeasurable) hs, h.symm.map_eq]
+
 end Prod
 
 /-! ### One-dimensional integrals over a closed interval -/
@@ -77,6 +90,68 @@ theorem integral_indicator_Icc_mul_pow (a b : ℝ) (n : ℕ) (hab : a ≤ b) :
   rw [MeasureTheory.integral_indicator measurableSet_Icc,
     MeasureTheory.integral_Icc_eq_integral_Ioc, ← intervalIntegral.integral_of_le hab]
   exact integral_pow n
+
+/-- The integral of the unit indicator of an ordered interval is its length. -/
+theorem integral_indicator_Icc_one (a b : ℝ) (hab : a ≤ b) :
+    (∫ t, Set.indicator (Set.Icc a b) (fun _ => (1 : ℝ)) t ∂volume) = b - a := by
+  have h : (∫ t, Set.indicator (Set.Icc a b) (fun _ => (1 : ℝ)) t ∂volume)
+      = (volume (Set.Icc a b)).toReal :=
+    (MeasureTheory.integral_indicator_const (1 : ℝ) measurableSet_Icc).trans
+      (by rw [measureReal_def, smul_eq_mul, mul_one])
+  rw [h, Real.volume_Icc, ENNReal.toReal_ofReal (sub_nonneg.2 hab)]
+
+/-- The indicator of a measurable set of finite measure is integrable. -/
+theorem integrable_indicator_of_ne_top {T : Type*} [MeasurableSpace T] {μ : Measure T}
+    {S : Set T} (hS : MeasurableSet S) (h : μ S ≠ ∞) :
+    Integrable (Set.indicator S (fun _ => (1 : ℝ))) μ :=
+  (Measure.integrableOn_of_bounded h aestronglyMeasurable_const (M := 1)
+    (MeasureTheory.ae_of_all _ fun _ => by simp)).integrable_indicator hS
+
+/-! ### Fibered products -/
+
+section FibProd
+
+variable {Y : Type*} {ι : Type*} [Fintype ι]
+
+/-- The fibered product of a set `S` with a family of fiber sets `T y i`: the points `(y, w)`
+with `y ∈ S` and `w i ∈ T y i` for every `i`. -/
+def fibProd (S : Set Y) (T : Y → ι → Set ℝ) : Set (Y × (ι → ℝ)) :=
+  {p | p.1 ∈ S ∧ ∀ i, p.2 i ∈ T p.1 i}
+
+omit [Fintype ι] in
+theorem mem_fibProd {S : Set Y} {T : Y → ι → Set ℝ} {p : Y × (ι → ℝ)} :
+    p ∈ fibProd S T ↔ p.1 ∈ S ∧ ∀ i, p.2 i ∈ T p.1 i := Iff.rfl
+
+/-- The indicator of a fibered product is the product of the indicators of its fibers. -/
+theorem indicator_fibProd {S : Set Y} {T : Y → ι → Set ℝ} (p : Y × (ι → ℝ)) :
+    Set.indicator (fibProd S T) (fun _ => (1 : ℝ)) p
+      = Set.indicator S (fun _ => (1 : ℝ)) p.1
+        * ∏ i, Set.indicator (T p.1 i) (fun _ => (1 : ℝ)) (p.2 i) := by
+  by_cases hS : p.1 ∈ S
+  · by_cases hT : ∀ i, p.2 i ∈ T p.1 i
+    · rw [Set.indicator_of_mem (s := fibProd S T) ⟨hS, hT⟩ _, Set.indicator_of_mem hS _,
+        Finset.prod_eq_one fun i _ => Set.indicator_of_mem (hT i) _, one_mul]
+    · push Not at hT
+      obtain ⟨i, hi⟩ := hT
+      rw [Set.indicator_of_notMem (s := fibProd S T) (fun h => hi (h.2 i)) _,
+        Set.indicator_of_mem hS _,
+        Finset.prod_eq_zero (Finset.mem_univ i) (Set.indicator_of_notMem hi _), mul_zero]
+  · rw [Set.indicator_of_notMem (fun h => hS h.1) _, Set.indicator_of_notMem hS _, zero_mul]
+
+/-- For a fixed outer coordinate, the integral over the fibers of a fibered product is the
+product of the one-dimensional integrals. -/
+theorem integral_fibProd_fiber (S : Set Y) (T : Y → ι → Set ℝ) (y : Y) :
+    (∫ w : ι → ℝ, Set.indicator (fibProd S T) (fun _ => (1 : ℝ)) (y, w) ∂volume)
+      = Set.indicator S (fun _ => (1 : ℝ)) y
+        * ∏ i, ∫ t, Set.indicator (T y i) (fun _ => (1 : ℝ)) t ∂volume := by
+  rw [show (fun w : ι → ℝ => Set.indicator (fibProd S T) (fun _ => (1 : ℝ)) (y, w))
+      = fun w => Set.indicator S (fun _ => (1 : ℝ)) y
+        * ∏ i, Set.indicator (T y i) (fun _ => (1 : ℝ)) (w i) from
+    funext fun w => indicator_fibProd (y, w)]
+  exact integral_prod_pi_pointwise (Set.indicator S (fun _ => (1 : ℝ)))
+    (fun i _ t => Set.indicator (T y i) (fun _ => (1 : ℝ)) t) y
+
+end FibProd
 
 /-! ### The ordered simplex -/
 
