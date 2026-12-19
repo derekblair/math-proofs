@@ -1,4 +1,5 @@
 import MathProofs.HasseStarForest.ItemPolynomial
+import MathProofs.HasseStarForest.OraclePolytope
 
 /-! # The one-query oracle residue
 
@@ -14,19 +15,23 @@ the padded dummy labels.
   `u` times the signed number of conserving subsets.
 * `volume_eq_iterIntegral`: the ordered moment over the product of the item sizes is the iterated
   integral of the oracle polynomial over the ordered anchor simplex, over the same product.
-* `linearExtensions_residue_of_order_polytope_identities` and
-  `linearExtensions_zmod_of_order_polytope_identities`: the statement for the number of linear
-  extensions itself, conditional on the two classical order-polytope identities that are *not*
-  formalized here, given as explicit hypotheses: the volume of the order polytope is the ordered
-  moment of the oracle polynomial over the product of the item sizes (Fubini), and the number of
-  linear extensions is `n!` times that volume (Stanley's identity). -/
+* `volume_oraclePolytope`: the order polytope of the oracle poset has volume `oracleVolume`, the
+  ordered moment of the oracle polynomial over the product of the item sizes (`OraclePolytope`,
+  Fubini's theorem); `volumeIdentity` restates it as `VolumeIdentity`.
+* `extensionCount_residue_of_stanley` and `extensionCount_zmod_of_stanley`: the statement for the
+  number of linear extensions itself, conditional on Stanley's identity `e(P) = n! · V`
+  (`StanleyIdentity`), the one classical identity *not* formalized here. -/
 
 namespace HasseStarForest.OracleResidue
 
 open scoped BigOperators
 
+open scoped ENNReal
+
+open MeasureTheory OrderPolytope
+
 open Cut IntervalStarConstruction IntervalPrimeFilter IntervalStarHasse IntervalStarOracleSize
-  SignedFilter OrderedIntegral ItemPolynomial
+  SignedFilter OrderedIntegral ItemPolynomial OraclePolytope
 
 variable {K : ℕ} {E : Type*} [DecidableEq E] [Fintype E]
 
@@ -165,14 +170,14 @@ omit [DecidableEq E] in
 oracle polynomial over the ordered anchor simplex, over the same product. -/
 theorem volume_eq_iterIntegral (src : E → Fin K) (dst : E → Option (Fin K)) (d : E → ℕ)
     (D : Fin K → ℕ) :
-    (orderedMoment (oraclePoly ℚ src dst d D) / (∑ e, ((d e : ℕ) : ℚ)) : ℝ) =
+    (orderedMoment (oraclePoly ℚ src dst d D) / (∏ e, ((d e : ℕ) : ℚ)) : ℝ) =
       (iterIntegral K (fun x => MvPolynomial.eval x
           (MvPolynomial.map (algebraMap ℚ ℝ) (oraclePoly ℚ src dst d D))) 1)
-        / (∑ e, ((d e : ℕ) : ℝ)) := by
-  rw [iterIntegral_eval_cast, Rat.cast_sum Finset.univ (fun e => ((d e : ℕ) : ℚ))]
+        / (∏ e, ((d e : ℕ) : ℝ)) := by
+  rw [iterIntegral_eval_cast, Rat.cast_prod Finset.univ (fun e => ((d e : ℕ) : ℚ))]
   simp only [Rat.cast_natCast]
 
-/-! ### The number of linear extensions, conditional on the order-polytope identities -/
+/-! ### The volume of the order polytope, and the number of linear extensions -/
 
 variable (src : E → Fin K) (dst : E → Option (Fin K)) (d : E → ℕ) (T : ℤ) (p : ℕ)
 
@@ -184,13 +189,19 @@ noncomputable def oracleMoment : ℚ :=
 noncomputable def extensionCount : ℕ :=
   Nat.card (LinearExtensions (Oracle p T dst d) (oracleLe src dst (starLeaves d) (dummyLeaves p T dst d)))
 
+/-- The product of the item sizes. -/
+noncomputable def sizeProduct (d : E → ℕ) : ℚ := ∏ e, ((d e : ℕ) : ℚ)
+
+/-- The volume of the order polytope of the oracle poset, as a rational: the ordered moment of
+the oracle polynomial over the product of the item sizes. -/
+noncomputable def oracleVolume : ℚ := oracleMoment src dst d T p / sizeProduct d
+
 variable [Fact p.Prime]
 
-/-- The volume hypotheses: the order-polytope volume `V` of the oracle poset is the ordered
-moment of the oracle polynomial over the product of the item sizes.  This is the Fubini
-evaluation of the polytope's volume, not formalized here. -/
+/-- The volume identity: the volume `V` of the order polytope of the oracle poset times the
+product of the item sizes is the ordered moment of the oracle polynomial (`OraclePolytope`). -/
 def VolumeIdentity (V : ℚ) : Prop :=
-  V * (∑ e, ((d e : ℕ) : ℚ)) = oracleMoment src dst d T p
+  V * sizeProduct d = oracleMoment src dst d T p
 
 /-- Stanley's identity for the oracle poset: the number of linear extensions is `n!` times the
 order-polytope volume.  Not formalized here. -/
@@ -202,7 +213,7 @@ omit [DecidableEq E] [Fact p.Prime] in
 /-- The volume identity follows from the Fubini evaluation of the order-polytope volume as the
 iterated integral of the oracle polynomial over the ordered anchor simplex. -/
 theorem volumeIdentity_of_iterIntegral (V : ℚ)
-    (h : ((V * (∑ e, ((d e : ℕ) : ℚ)) : ℚ) : ℝ)
+    (h : ((V * (sizeProduct d) : ℚ) : ℝ)
       = iterIntegral K (fun x => MvPolynomial.eval x (MvPolynomial.map (algebraMap ℚ ℝ)
           (oraclePoly ℚ src dst d (fun i => Fintype.card (dummyLeaves p T dst d i))))) 1) :
     VolumeIdentity src dst d T p V := by
@@ -211,18 +222,65 @@ theorem volumeIdentity_of_iterIntegral (V : ℚ)
   rw [← h] at hi
   exact Rat.cast_injective hi
 
-/-- The one-query oracle statement: given the two order-polytope identities for the oracle
-poset, `K!` times the product of the item sizes times the number of linear extensions reduces
-modulo `p` to `u` times the signed number of conserving subsets, where `n! = p ^ K * u`. -/
-theorem extensionCount_residue_of_order_polytope_identities (V : ℚ)
-    (hpT : 0 ≤ T) (hKp : K < p) (hK : 0 < K)
+omit [DecidableEq E] [Fact p.Prime] in
+/-- The volume identity is the ordered moment over the product of the item sizes. -/
+theorem volumeIdentity (hd : ∀ e, 0 < d e) :
+    VolumeIdentity src dst d T p (oracleVolume src dst d T p) := by
+  have hne : sizeProduct d ≠ 0 := by
+    unfold sizeProduct
+    exact Finset.prod_ne_zero_iff.2 fun e _ => by
+      exact_mod_cast (ne_of_gt (hd e))
+  unfold VolumeIdentity oracleVolume
+  exact div_mul_cancel₀ _ hne
+
+omit [DecidableEq E] [Fact p.Prime] in
+/-- **The volume of the order polytope of the oracle poset is `oracleVolume`.**  The Fubini
+evaluation of `OraclePolytope.integral_indicator_oraclePolytope`: the padding labels, the private
+predecessors and the roots are integrated out, and the anchors carry the ordered moment of the
+oracle polynomial. -/
+theorem volume_oraclePolytope (hd : ∀ e, 0 < d e) (hfwd : Cut.Forward src dst) :
+    (volume (orderPolytope (oracleLe src dst (starLeaves d) (dummyLeaves p T dst d)))).toReal
+      = (oracleVolume src dst d T p : ℝ) := by
+  classical
+  have hnonneg : 0 ≤ (∫ q, Set.indicator
+      (orderPolytope (oracleLe src dst (starLeaves d) (dummyLeaves p T dst d)))
+      (fun _ => (1 : ℝ)) q ∂volume) :=
+    MeasureTheory.integral_nonneg (f := fun q => Set.indicator
+      (orderPolytope (oracleLe src dst (starLeaves d) (dummyLeaves p T dst d))) (fun _ => (1 : ℝ)) q)
+      (fun q => Set.indicator_nonneg (fun a _ => zero_le_one) q)
+  have hV := volume_orderPolytope (X := Node K E (starLeaves d) (dummyLeaves p T dst d))
+    (oracleLe src dst (starLeaves d) (dummyLeaves p T dst d))
+  have hI : (∫ q, Set.indicator
+      (orderPolytope (oracleLe src dst (starLeaves d) (dummyLeaves p T dst d)))
+      (fun _ => (1 : ℝ)) q ∂volume)
+      = (∏ e, ((d e : ℕ) : ℝ))⁻¹ * OrderedIntegral.iterIntegral K
+          (fun x => MvPolynomial.eval x
+            (oraclePoly ℝ src dst d (fun i => Fintype.card (dummyLeaves p T dst d i)))) 1 :=
+    integral_indicator_oraclePolytope src dst d (dummyLeaves p T dst d) hd hfwd
+  rw [hV, ENNReal.toReal_ofReal hnonneg, hI]
+  have hmap : MvPolynomial.map (algebraMap ℚ ℝ)
+      (oraclePoly ℚ src dst d (fun i => Fintype.card (dummyLeaves p T dst d i)))
+      = oraclePoly ℝ src dst d (fun i => Fintype.card (dummyLeaves p T dst d i)) :=
+    oraclePoly_map (algebraMap ℚ ℝ) src dst d _
+  rw [← hmap, iterIntegral_eval_cast]
+  unfold oracleVolume oracleMoment sizeProduct
+  rw [Rat.cast_div, Rat.cast_prod Finset.univ (fun e => ((d e : ℕ) : ℚ)), div_eq_mul_inv]
+  simp only [Rat.cast_natCast]
+  ring
+
+/-- The one-query oracle statement: given Stanley's identity for the oracle poset, `K!` times
+the product of the item sizes times the number of linear extensions reduces modulo `p` to `u`
+times the signed number of conserving subsets, where `n! = p ^ K * u`. -/
+theorem extensionCount_residue_of_stanley (hpT : 0 ≤ T) (hKp : K < p) (hK : 0 < K)
     (hp : T + 1 + ∑ e ∈ Finset.univ, ((d e) : ℤ) < (p : ℤ)) (hd : ∀ e, 0 < d e)
     (hfwd : Cut.Forward src dst) (hlo : T ≤ sinkMass dst d) (hhi : sinkMass dst d < T + (p : ℤ))
-    (hvolume : VolumeIdentity src dst d T p V) (hstanley : StanleyIdentity src dst d T p V) :
+    (hstanley : StanleyIdentity src dst d T p (oracleVolume src dst d T p)) :
     ∃ u : ℕ, (Fintype.card (Oracle p T dst d)).factorial = p ^ K * u ∧ (u : ZMod p) ≠ 0 ∧
-      Reduces p ((K.factorial : ℚ) * ((∑ e, ((d e : ℕ) : ℚ)) : ℚ) *
+      Reduces p ((K.factorial : ℚ) * (sizeProduct d) *
           ((extensionCount src dst d T p : ℕ) : ℚ))
         ((u : ZMod p) * signedCount src dst d T) := by
+  have hV : VolumeIdentity src dst d T p (oracleVolume src dst d T p) :=
+    volumeIdentity src dst d T p hd
   classical
   have hpad := pad_nonneg_of_prime_bound p T dst d hpT hp
   have hD := dummyLeaves_pad p T dst d hpT hp
@@ -230,87 +288,81 @@ theorem extensionCount_residue_of_order_polytope_identities (V : ℚ)
   obtain ⟨h₁, h₂⟩ := oracleCard_band p T dst d hK hd hpad hlo hhi
   obtain ⟨u, hu, hz⟩ := factorialUnit h₁ h₂ hKp
   refine ⟨u, hu, hz, ?_⟩
-  have hvol : V * (∑ e, ((d e : ℕ) : ℚ)) = oracleMoment src dst d T p := hvolume
-  have hVM : V * (∑ e, ((d e : ℕ) : ℚ)) = signedSum src dst d T p := by
-    rw [hvol]
+  have hVM : oracleVolume src dst d T p * sizeProduct d = signedSum src dst d T p := by
+    rw [hV]
     exact hM
   have hs : ((extensionCount src dst d T p : ℕ) : ℚ)
-      = (((Fintype.card (Oracle p T dst d)).factorial : ℕ) : ℚ) * V := hstanley
-  have hVS : ((∑ e, ((d e : ℕ) : ℚ)) : ℚ) * V = signedSum src dst d T p := by
-    rw [mul_comm]
-    exact hVM
+      = (((Fintype.card (Oracle p T dst d)).factorial : ℕ) : ℚ) * oracleVolume src dst d T p := hstanley
   have huQ : (((Fintype.card (Oracle p T dst d)).factorial : ℕ) : ℚ)
       = ((p : ℕ) : ℚ) ^ K * ((u : ℕ) : ℚ) := by
     rw [hu, Nat.cast_mul, Nat.cast_pow]
-  have key : ((K.factorial : ℕ) : ℚ) * ((∑ e, ((d e : ℕ) : ℚ)) : ℚ) *
+  have key : ((K.factorial : ℕ) : ℚ) * (sizeProduct d) *
       ((extensionCount src dst d T p : ℕ) : ℚ)
       = ((u : ℤ) : ℚ) *
           (((K.factorial : ℕ) : ℚ) * ((p : ℕ) : ℚ) ^ K * signedSum src dst d T p) := by
-    calc ((K.factorial : ℕ) : ℚ) * ((∑ e, ((d e : ℕ) : ℚ)) : ℚ) *
-          ((extensionCount src dst d T p : ℕ) : ℚ)
-        = ((K.factorial : ℕ) : ℚ) *
-            (((∑ e, ((d e : ℕ) : ℚ)) : ℚ) *
-              ((((Fintype.card (Oracle p T dst d)).factorial : ℕ) : ℚ) * V)) := by
-          rw [hs]
-          ring
-      _ = ((K.factorial : ℕ) : ℚ) *
-            ((((∑ e, ((d e : ℕ) : ℚ)) : ℚ) * V) *
-              (((Fintype.card (Oracle p T dst d)).factorial : ℕ) : ℚ)) := by ring
-      _ = ((K.factorial : ℕ) : ℚ) *
-            (signedSum src dst d T p * (((Fintype.card (Oracle p T dst d)).factorial : ℕ) : ℚ)) := by
-          rw [hVS]
-      _ = ((K.factorial : ℕ) : ℚ) *
-            (signedSum src dst d T p * (((p : ℕ) : ℚ) ^ K * ((u : ℕ) : ℚ))) := by rw [huQ]
-      _ = ((u : ℤ) : ℚ) *
-            (((K.factorial : ℕ) : ℚ) * ((p : ℕ) : ℚ) ^ K * signedSum src dst d T p) := by
-          push_cast
-          ring
+    rw [hs, huQ]
+    linear_combination ((u : ℕ) : ℚ) * ((K.factorial : ℕ) : ℚ) * ((p : ℕ) : ℚ) ^ K * hVM
   show Reduces p _ _
   rw [key]
   have hred := reducesMul (reducesInt (p := p) (u : ℤ))
     (signedSum_reduces src dst d T hpT hKp hp)
   simpa only [Int.cast_natCast] using hred
 
+omit [DecidableEq E] in
 /-- Reading the residue: the number of linear extensions modulo `p` is the signed count times
-the units `(K! · ∑ d)⁻¹` and `u`. -/
-theorem extensionCount_zmod_of_order_polytope_identities (V : ℚ)
-    (hpT : 0 ≤ T) (hKp : K < p) (hK : 0 < K)
+the units `(K! · ∏ d)⁻¹` and `u`. -/
+theorem extensionCount_zmod_of_stanley (hpT : 0 ≤ T) (hKp : K < p) (hK : 0 < K)
     (hp : T + 1 + ∑ e ∈ Finset.univ, ((d e) : ℤ) < (p : ℤ)) (hd : ∀ e, 0 < d e)
     (hfwd : Cut.Forward src dst) (hlo : T ≤ sinkMass dst d) (hhi : sinkMass dst d < T + (p : ℤ))
-    (hS : 0 < ∑ e, d e)
-    (hvolume : VolumeIdentity src dst d T p V) (hstanley : StanleyIdentity src dst d T p V) :
+    (hstanley : StanleyIdentity src dst d T p (oracleVolume src dst d T p)) :
     ∃ u : ℕ, (Fintype.card (Oracle p T dst d)).factorial = p ^ K * u ∧ (u : ZMod p) ≠ 0 ∧
       ((extensionCount src dst d T p : ℕ) : ZMod p)
-        = (((K.factorial * (∑ e, d e) : ℕ) : ZMod p))⁻¹ * (u : ZMod p) *
+        = (((K.factorial * (∏ e, d e) : ℕ) : ZMod p))⁻¹ * (u : ZMod p) *
             (signedCount src dst d T : ZMod p) := by
   classical
   obtain ⟨u, hu, hz, hred⟩ :=
-    extensionCount_residue_of_order_polytope_identities src dst d T p V hpT hKp hK hp hd hfwd
-      hlo hhi hvolume hstanley
+    extensionCount_residue_of_stanley src dst d T p hpT hKp hK hp hd hfwd hlo hhi hstanley
   refine ⟨u, hu, hz, ?_⟩
   have hcast : Reduces p
-      (((K.factorial * (∑ e, d e) * extensionCount src dst d T p : ℕ) : ℚ))
+      (((K.factorial * (∏ e, d e) * extensionCount src dst d T p : ℕ) : ℚ))
       ((u : ZMod p) * signedCount src dst d T) := by
     convert hred using 1
+    unfold sizeProduct
     push_cast
     ring
-  have hunit : ((K.factorial * (∑ e, d e) : ℕ) : ZMod p) ≠ 0 := by
+  have hdlt : ∀ e, d e < p := by
+    intro e
+    have hle : (d e : ℕ) ≤ ∑ e' ∈ Finset.univ, d e' :=
+      Finset.single_le_sum (f := fun e => (d e : ℕ)) (fun _ _ => Nat.zero_le _) (Finset.mem_univ e)
+    have hle' : ((d e : ℕ) : ℤ) ≤ ∑ e' ∈ Finset.univ, ((d e' : ℕ) : ℤ) := by exact_mod_cast hle
+    omega
+  have hunit : ((K.factorial * (∏ e, d e) : ℕ) : ZMod p) ≠ 0 := by
     rw [Nat.cast_mul, ne_eq, mul_eq_zero]
     rintro (h0 | h0)
     · exact (not_le_of_gt hKp)
         (((Fact.out : p.Prime).dvd_factorial).mp
           ((ZMod.natCast_eq_zero_iff K.factorial p).mp h0))
-    · have hc : ((∑ e, d e : ℕ) : ℤ) = ∑ e, ((d e : ℕ) : ℤ) := Nat.cast_sum _ _
-      have hd := (ZMod.natCast_eq_zero_iff (∑ e, d e) p).mp h0
-      have hle : ((p : ℕ) : ℤ) ≤ ((∑ e, d e : ℕ) : ℤ) := by
-        exact_mod_cast Nat.le_of_dvd hS hd
-      omega
+    · have hc : ((∏ e, d e : ℕ) : ℤ) = ∏ e, ((d e : ℕ) : ℤ) := Nat.cast_prod _ _
+      have hdvd := (ZMod.natCast_eq_zero_iff (∏ e, d e) p).mp h0
+      have key : ∀ (s : Finset E), p ∣ ∏ e ∈ s, d e → ∃ e ∈ s, p ∣ d e := by
+        intro s
+        induction s using Finset.induction_on with
+        | empty => simp [(Fact.out : p.Prime).ne_one]
+        | insert e s he ih =>
+            intro h
+            rw [Finset.prod_insert he] at h
+            rcases (Nat.Prime.dvd_mul (Fact.out : p.Prime)).1 h with h1 | h1
+            · exact ⟨e, Finset.mem_insert_self e s, h1⟩
+            · obtain ⟨e', he', h2⟩ := ih h1
+              exact ⟨e', Finset.mem_insert_of_mem he', h2⟩
+      obtain ⟨e, _, hdvd'⟩ := key Finset.univ hdvd
+      exact (not_le_of_gt (hdlt e)) (Nat.le_of_dvd (hd e) hdvd')
   have hz'' := reducesUnique
-    (reducesInt ((K.factorial * (∑ e, d e) * extensionCount src dst d T p : ℕ) : ℤ)) hcast
+    (reducesInt ((K.factorial * (∏ e, d e) * extensionCount src dst d T p : ℕ) : ℤ)) hcast
   simp only [Nat.cast_mul, Int.cast_mul, Int.cast_natCast] at hz''
   rw [← Nat.cast_mul] at hz''
   have hmul := congrArg
-    (fun z : ZMod p => ((K.factorial * (∑ e, d e) : ℕ) : ZMod p)⁻¹ * z) hz''
+    (fun z : ZMod p => ((K.factorial * (∏ e, d e) : ℕ) : ZMod p)⁻¹ * z) hz''
   rw [← mul_assoc, inv_mul_cancel₀ hunit, one_mul] at hmul
   rw [hmul, mul_assoc]
 
