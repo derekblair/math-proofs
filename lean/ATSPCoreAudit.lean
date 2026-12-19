@@ -408,6 +408,196 @@ import MathProofs.ATSPCore
 #check ATSPCore.Cells.guessTime_closed
 #check ATSPCore.Cells.searchTime_le'
 #check ATSPCore.Cells.guessTime_nodes
+
+#check ATSPCore.Typed.clearS_map
+#check ATSPCore.Typed.clearS_congr
+#check ATSPCore.Typed.candMap_pos
+#check ATSPCore.Typed.mem_candSet
+#check ATSPCore.Typed.sameOf_cand
+#check ATSPCore.Typed.clearS_sameOf
+#check ATSPCore.Typed.card_candSet
+#check ATSPCore.Typed.core_of_cand
+#check ATSPCore.Typed.exists_candSet
+#check ATSPCore.Typed.extend_eq
+#check ATSPCore.Typed.cand_of_clear
+#check ATSPCore.Typed.cand_iff
+#check ATSPCore.Typed.smallSearch_none_iff
+#check ATSPCore.Typed.smallSearch_none_iff_cand
+#check ATSPCore.Circuit.noRectS_iff
+#check ATSPCore.Circuit.noTriS_iff
+#check ATSPCore.Circuit.members_candSetWire
+#check ATSPCore.Circuit.cand_size
+#check ATSPCore.Circuit.cand_compiled_set
+#check ATSPCore.Circuit.cand_compiled_distinct
+#check ATSPCore.Circuit.cand_compiled_clear
+#check ATSPCore.Circuit.cand_compiled_clear'
+#check ATSPCore.Circuit.cand_run_set
+#check ATSPCore.Meter.Poly.same
+#check ATSPCore.Meter.Poly.cand
+#check ATSPCore.Meter.Poly.cand_poly
+#check ATSPCore.Cells.smallWritten_plain
+#check ATSPCore.Cells.smallWritten_indexed
+#check ATSPCore.Cells.SmallWritten.mono
+#check ATSPCore.Cells.small_written_not_data
+#check ATSPCore.Cells.small_hit_not
+#check ATSPCore.Cells.small_flags_not_answer
+#check ATSPCore.Cells.SmallFixed.not_hit
+#check ATSPCore.Cells.SmallFixed.not_written
+#check ATSPCore.Cells.SmallKeep.not_hit
+#check ATSPCore.Cells.SmallKeep.not_written
+#check ATSPCore.Cells.smallPosLevel_quiet
+#check ATSPCore.Cells.smallTyLevel_quiet
+#check ATSPCore.Cells.SmallFixed.not_posLevel
+#check ATSPCore.Cells.SmallKeep.not_tyLevel
+#check ATSPCore.Cells.SmallFixed.not_tyLevel
+#check ATSPCore.Cells.SmallLoaded.congr
+#check ATSPCore.Cells.smallBody_writes
+#check ATSPCore.Cells.smallTyRun_writes
+#check ATSPCore.Cells.smallLevels_writes
+#check ATSPCore.Cells.smallLevels_dataFree
+#check ATSPCore.Cells.smallTyRun_dataFree
+#check ATSPCore.Cells.smallTyLevel_body
+#check ATSPCore.Cells.smallTyRun_body
+#check ATSPCore.Cells.smallTyLevel_apart
+#check ATSPCore.Cells.smallPosLevel_apart
+#check ATSPCore.Cells.SmallFound.congr
+#check ATSPCore.Cells.withPos_self
+#check ATSPCore.Cells.withPos_ne
+#check ATSPCore.Cells.withTy_ne
+#check ATSPCore.Cells.withTy_self
+#check ATSPCore.Cells.small_decide_comm
+#check ATSPCore.Cells.CandMatch.ext
+#check ATSPCore.Cells.CandMatch.mono
+#check ATSPCore.Cells.CandMatch.transfer
+#check ATSPCore.Cells.CandMarked.transfer
+#check ATSPCore.Cells.CandMarked.any
+#check ATSPCore.Cells.CandMarked.cand
+#check ATSPCore.Cells.CandMatch.pos_eq
+#check ATSPCore.Cells.CandMatch.putTy
+#check ATSPCore.Cells.smallWiring
+#check ATSPCore.Cells.smallOutCell_inj
+#check ATSPCore.Cells.smallBody_sim
+#check ATSPCore.Cells.smallLevels_sim
+#check ATSPCore.Cells.smallSearchCmd_sim
+#check ATSPCore.Cells.smallSearchCmd_run
+#check ATSPCore.Cells.smallSearchCmd_decides
+#check ATSPCore.Cells.smallOuts_length
+#check ATSPCore.Cells.smallBody_size
+#check ATSPCore.Cells.smallLevels_size
+#check ATSPCore.Cells.smallSearchCmd_size
+#check ATSPCore.Cells.smallIn_allowed
+#check ATSPCore.Cells.smallOutCell_allowed
+#check ATSPCore.Cells.smallPosLevel_allowed
+#check ATSPCore.Cells.smallTyLevel_allowed
+#check ATSPCore.Cells.smallBody_uses
+#check ATSPCore.Cells.smallLevels_uses
+#check ATSPCore.Cells.smallSearchCmd_uses
+#check ATSPCore.Cells.mem_smallRoom
+#check ATSPCore.Cells.card_smallRoom
+#check ATSPCore.Cells.smallSearchCmd_room
+#check ATSPCore.Cells.cell_smallSearch
+#check ATSPCore.Cells.cell_smallSearch_decides
+#check ATSPCore.Cells.smallLevelsTime_le
+#check ATSPCore.Cells.smallTime_le
+#check ATSPCore.Cells.smallTime_closed
+#check ATSPCore.Cells.Level.not_cells_of
+#check ATSPCore.Cells.Level.not_rest_of
+#check ATSPCore.Cells.nest_mono
+#check ATSPCore.Cells.nest_le
+#check ATSPCore.Cells.levelTime_nest
+#check ATSPCore.Cells.levelTime_le
+#check ATSPCore.Cells.bits_true
+#check ATSPCore.Cells.bits_of_true
+#check ATSPCore.Cells.decide_iff
+#check ATSPCore.Cells.decide_of_eq
+#print ATSPCore.Typed.RectS
+#print ATSPCore.Typed.TriS
+#print ATSPCore.Typed.ClearS
+#print ATSPCore.Typed.candMap
+#print ATSPCore.Typed.candSet
+#print ATSPCore.Typed.SameType
+#print ATSPCore.Typed.sameOf
+#print ATSPCore.Circuit.noRectS
+#print ATSPCore.Circuit.noTriS
+#print ATSPCore.Circuit.rectSCost
+#print ATSPCore.Circuit.triSCost
+#print ATSPCore.Circuit.sameCost
+#print ATSPCore.Circuit.sameClean
+#print ATSPCore.Circuit.sameCleanTest
+#print ATSPCore.Circuit.Cand
+#print ATSPCore.Circuit.CandPin
+#print ATSPCore.Circuit.CandOut
+#print ATSPCore.Circuit.candLoad
+#print ATSPCore.Circuit.posGiven
+#print ATSPCore.Circuit.tyGiven
+#print ATSPCore.Circuit.candPrices
+#print ATSPCore.Circuit.candSetWire
+#print ATSPCore.Circuit.candTypeWire
+#print ATSPCore.Circuit.candSetCost
+#print ATSPCore.Circuit.candSetWires
+#print ATSPCore.Circuit.candTypeCost
+#print ATSPCore.Circuit.candTypeWires
+#print ATSPCore.Circuit.candBaseCost
+#print ATSPCore.Circuit.candBase
+#print ATSPCore.Circuit.candBank
+#print ATSPCore.Circuit.candSetInto
+#print ATSPCore.Circuit.candSameRel
+#print ATSPCore.Circuit.distinctCost
+#print ATSPCore.Circuit.candDistinct
+#print ATSPCore.Circuit.typeGiven
+#print ATSPCore.Circuit.candSame
+#print ATSPCore.Circuit.candClear
+#print ATSPCore.Circuit.candOutWire
+#print ATSPCore.Circuit.candRawBank
+#print ATSPCore.Circuit.candOutInto
+#print ATSPCore.Circuit.candCost
+#print ATSPCore.Circuit.candProgram
+#print ATSPCore.Circuit.candNet
+#print ATSPCore.Cells.SmallAux
+#print ATSPCore.Cells.SCell
+#print ATSPCore.Cells.smallPosCell
+#print ATSPCore.Cells.smallTyCell
+#print ATSPCore.Cells.smallHit
+#print ATSPCore.Cells.smallDistinct
+#print ATSPCore.Cells.smallClear
+#print ATSPCore.Cells.smallPosLevel
+#print ATSPCore.Cells.smallTyLevel
+#print ATSPCore.Cells.smallIn
+#print ATSPCore.Cells.smallOuts
+#print ATSPCore.Cells.smallOutCell
+#print ATSPCore.Cells.smallBody
+#print ATSPCore.Cells.smallTyRun
+#print ATSPCore.Cells.smallLevels
+#print ATSPCore.Cells.smallSearchCmd
+#print ATSPCore.Cells.smallBodyTime
+#print ATSPCore.Cells.smallLevelsTime
+#print ATSPCore.Cells.smallTime
+#print ATSPCore.Cells.smallBodyCode
+#print ATSPCore.Cells.smallLevelsCode
+#print ATSPCore.Cells.smallCode
+#print ATSPCore.Cells.smallCells
+#print ATSPCore.Cells.SmallLoaded
+#print ATSPCore.Cells.SmallData
+#print ATSPCore.Cells.SmallAnswer
+#print ATSPCore.Cells.smallIndex
+#print ATSPCore.Cells.SmallPlain
+#print ATSPCore.Cells.SmallWritten
+#print ATSPCore.Cells.SmallFixed
+#print ATSPCore.Cells.SmallKeep
+#print ATSPCore.Cells.SmallRejected
+#print ATSPCore.Cells.SmallFound
+#print ATSPCore.Cells.CandMatch
+#print ATSPCore.Cells.CandMarked
+#print ATSPCore.Cells.withPos
+#print ATSPCore.Cells.withTy
+#print ATSPCore.Cells.SmallAllowed
+#print ATSPCore.Cells.smallWork
+#print ATSPCore.Cells.smallPlace
+#print ATSPCore.Cells.smallRoom
+#print ATSPCore.Cells.levelTime
+#print ATSPCore.Cells.nest
+#print ATSPCore.Circuit.rectEq
+#print ATSPCore.Circuit.triEq
 #print axioms ATSPCore.Cells.Written.mono
 #print axioms ATSPCore.Cells.written_not_data
 #print axioms ATSPCore.Cells.hit_not
@@ -493,6 +683,108 @@ import MathProofs.ATSPCore
 #print axioms ATSPCore.Cells.guessTime_closed
 #print axioms ATSPCore.Cells.searchTime_le'
 #print axioms ATSPCore.Cells.guessTime_nodes
+
+#print axioms ATSPCore.Typed.clearS_map
+#print axioms ATSPCore.Typed.clearS_congr
+#print axioms ATSPCore.Typed.candMap_pos
+#print axioms ATSPCore.Typed.mem_candSet
+#print axioms ATSPCore.Typed.sameOf_cand
+#print axioms ATSPCore.Typed.clearS_sameOf
+#print axioms ATSPCore.Typed.card_candSet
+#print axioms ATSPCore.Typed.core_of_cand
+#print axioms ATSPCore.Typed.exists_candSet
+#print axioms ATSPCore.Typed.extend_eq
+#print axioms ATSPCore.Typed.cand_of_clear
+#print axioms ATSPCore.Typed.cand_iff
+#print axioms ATSPCore.Typed.smallSearch_none_iff
+#print axioms ATSPCore.Typed.smallSearch_none_iff_cand
+#print axioms ATSPCore.Circuit.noRectS_iff
+#print axioms ATSPCore.Circuit.noTriS_iff
+#print axioms ATSPCore.Circuit.members_candSetWire
+#print axioms ATSPCore.Circuit.cand_size
+#print axioms ATSPCore.Circuit.cand_compiled_set
+#print axioms ATSPCore.Circuit.cand_compiled_distinct
+#print axioms ATSPCore.Circuit.cand_compiled_clear
+#print axioms ATSPCore.Circuit.cand_compiled_clear'
+#print axioms ATSPCore.Circuit.cand_run_set
+#print axioms ATSPCore.Meter.Poly.same
+#print axioms ATSPCore.Meter.Poly.cand
+#print axioms ATSPCore.Meter.Poly.cand_poly
+#print axioms ATSPCore.Cells.smallWritten_plain
+#print axioms ATSPCore.Cells.smallWritten_indexed
+#print axioms ATSPCore.Cells.SmallWritten.mono
+#print axioms ATSPCore.Cells.small_written_not_data
+#print axioms ATSPCore.Cells.small_hit_not
+#print axioms ATSPCore.Cells.small_flags_not_answer
+#print axioms ATSPCore.Cells.SmallFixed.not_hit
+#print axioms ATSPCore.Cells.SmallFixed.not_written
+#print axioms ATSPCore.Cells.SmallKeep.not_hit
+#print axioms ATSPCore.Cells.SmallKeep.not_written
+#print axioms ATSPCore.Cells.smallPosLevel_quiet
+#print axioms ATSPCore.Cells.smallTyLevel_quiet
+#print axioms ATSPCore.Cells.SmallFixed.not_posLevel
+#print axioms ATSPCore.Cells.SmallKeep.not_tyLevel
+#print axioms ATSPCore.Cells.SmallFixed.not_tyLevel
+#print axioms ATSPCore.Cells.SmallLoaded.congr
+#print axioms ATSPCore.Cells.smallBody_writes
+#print axioms ATSPCore.Cells.smallTyRun_writes
+#print axioms ATSPCore.Cells.smallLevels_writes
+#print axioms ATSPCore.Cells.smallLevels_dataFree
+#print axioms ATSPCore.Cells.smallTyRun_dataFree
+#print axioms ATSPCore.Cells.smallTyLevel_body
+#print axioms ATSPCore.Cells.smallTyRun_body
+#print axioms ATSPCore.Cells.smallTyLevel_apart
+#print axioms ATSPCore.Cells.smallPosLevel_apart
+#print axioms ATSPCore.Cells.SmallFound.congr
+#print axioms ATSPCore.Cells.withPos_self
+#print axioms ATSPCore.Cells.withPos_ne
+#print axioms ATSPCore.Cells.withTy_ne
+#print axioms ATSPCore.Cells.withTy_self
+#print axioms ATSPCore.Cells.small_decide_comm
+#print axioms ATSPCore.Cells.CandMatch.ext
+#print axioms ATSPCore.Cells.CandMatch.mono
+#print axioms ATSPCore.Cells.CandMatch.transfer
+#print axioms ATSPCore.Cells.CandMarked.transfer
+#print axioms ATSPCore.Cells.CandMarked.any
+#print axioms ATSPCore.Cells.CandMarked.cand
+#print axioms ATSPCore.Cells.CandMatch.pos_eq
+#print axioms ATSPCore.Cells.CandMatch.putTy
+#print axioms ATSPCore.Cells.smallWiring
+#print axioms ATSPCore.Cells.smallOutCell_inj
+#print axioms ATSPCore.Cells.smallBody_sim
+#print axioms ATSPCore.Cells.smallLevels_sim
+#print axioms ATSPCore.Cells.smallSearchCmd_sim
+#print axioms ATSPCore.Cells.smallSearchCmd_run
+#print axioms ATSPCore.Cells.smallSearchCmd_decides
+#print axioms ATSPCore.Cells.smallOuts_length
+#print axioms ATSPCore.Cells.smallBody_size
+#print axioms ATSPCore.Cells.smallLevels_size
+#print axioms ATSPCore.Cells.smallSearchCmd_size
+#print axioms ATSPCore.Cells.smallIn_allowed
+#print axioms ATSPCore.Cells.smallOutCell_allowed
+#print axioms ATSPCore.Cells.smallPosLevel_allowed
+#print axioms ATSPCore.Cells.smallTyLevel_allowed
+#print axioms ATSPCore.Cells.smallBody_uses
+#print axioms ATSPCore.Cells.smallLevels_uses
+#print axioms ATSPCore.Cells.smallSearchCmd_uses
+#print axioms ATSPCore.Cells.mem_smallRoom
+#print axioms ATSPCore.Cells.card_smallRoom
+#print axioms ATSPCore.Cells.smallSearchCmd_room
+#print axioms ATSPCore.Cells.cell_smallSearch
+#print axioms ATSPCore.Cells.cell_smallSearch_decides
+#print axioms ATSPCore.Cells.smallLevelsTime_le
+#print axioms ATSPCore.Cells.smallTime_le
+#print axioms ATSPCore.Cells.smallTime_closed
+#print axioms ATSPCore.Cells.Level.not_cells_of
+#print axioms ATSPCore.Cells.Level.not_rest_of
+#print axioms ATSPCore.Cells.nest_mono
+#print axioms ATSPCore.Cells.nest_le
+#print axioms ATSPCore.Cells.levelTime_nest
+#print axioms ATSPCore.Cells.levelTime_le
+#print axioms ATSPCore.Cells.bits_true
+#print axioms ATSPCore.Cells.bits_of_true
+#print axioms ATSPCore.Cells.decide_iff
+#print axioms ATSPCore.Cells.decide_of_eq
 
 #check ATSPCore.Circuit.cell_guess
 
@@ -1720,7 +2012,8 @@ def generatedPrograms : List Name :=
     ``ATSPCore.Emit.wiring, ``ATSPCore.Meter.Pick.stepProgram, ``ATSPCore.Meter.kit,
     ``ATSPCore.Cells.searchCmd, ``ATSPCore.Cells.frontCmd,
     ``ATSPCore.Cells.evalCmd, ``ATSPCore.Cells.fallCmd, ``ATSPCore.Cells.recoverCmd,
-    ``ATSPCore.Circuit.typedNet, ``ATSPCore.Circuit.guessNet, ``ATSPCore.Cells.guessSearchCmd]
+    ``ATSPCore.Circuit.typedNet, ``ATSPCore.Circuit.guessNet, ``ATSPCore.Cells.guessSearchCmd,
+    ``ATSPCore.Circuit.candNet, ``ATSPCore.Cells.smallSearchCmd]
 
 /-- Inspect all imported declarations of the library, including auxiliary names. -/
 def auditATSPCore : CoreM Unit := do
@@ -1740,7 +2033,7 @@ def auditATSPCore : CoreM Unit := do
           unless used.contains ax do used := ax :: used
         checked := checked + 1
       IO.println s!"{name} {data.constNames.size}"
-  if modules != 168 || checked == 0 then throwError "Unexpected scope {modules} / {checked}"
+  if modules != 171 || checked == 0 then throwError "Unexpected scope {modules} / {checked}"
   for n in generatedPrograms do
     if isNoncomputable env n || (IR.findEnvDecl env n).isNone then
       throwError "{n} has no compiled code"

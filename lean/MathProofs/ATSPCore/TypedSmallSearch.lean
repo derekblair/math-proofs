@@ -212,11 +212,13 @@ inductive SmallKeep (V I : Type) (b k a j : ℕ) : SCell V I b k a → Prop
 section Cells
 variable {V I : Type} [Fintype V] [Fintype I] [Enum V] [Enum I] [DecidableEq V] [DecidableEq I] {b k a : ℕ}
 
+omit [Fintype V] [Fintype I] [Enum V] [Enum I] [DecidableEq V] [DecidableEq I] in
 /-- The cells of the positions below `j` are among those below `j'`. -/
 lemma SmallWritten.mono {j j' : ℕ} (h : j ≤ j') : ∀ z, SmallWritten V I b k a j z → SmallWritten V I b k a j' z := by
   intro z hz
   exact ⟨fun hn => hz.1 hn, fun i hi => Nat.lt_of_lt_of_le (hz.2 i hi) h⟩
 
+omit [Fintype V] [Fintype I] [Enum V] [Enum I] [DecidableEq V] [DecidableEq I] in
 /-- A written cell is no data cell. -/
 lemma small_written_not_data {j : ℕ} {z : SCell V I b k a} (h : SmallWritten V I b k a j z) :
     ¬ SmallData V I b k a z := by
@@ -242,22 +244,26 @@ lemma small_written_not_data {j : ℕ} {z : SCell V I b k a} (h : SmallWritten V
     | go j => exact fun hd => hd
   | inr z' => exact fun hd => hd
 
+omit [Fintype V] [Fintype I] [Enum V] [Enum I] [DecidableEq V] [DecidableEq I] in
 /-- The hit cell is no data cell. -/
 lemma small_hit_not {z : SCell V I b k a} (e : z = smallHit V I b k a) :
     ¬ SmallData V I b k a z := by
   subst e
   exact fun h => h
 
+omit [Fintype V] [Fintype I] [Enum V] [Enum I] [DecidableEq V] [DecidableEq I] in
 /-- The distinctness flag and the cleanness flag are no answer cells. -/
 lemma small_flags_not_answer {z : SCell V I b k a}
     (e : z = smallDistinct V I b k a ∨ z = smallClear V I b k a) : ¬ SmallAnswer V I b k a z := by
   rcases e with e | e <;> subst e <;> exact fun h => h
 
+omit [Fintype V] [Fintype I] [Enum V] [Enum I] [DecidableEq V] [DecidableEq I] in
 /-- A fixed cell is not the hit cell. -/
 lemma SmallFixed.not_hit {j : ℕ} {z : SCell V I b k a} (h : SmallFixed V I b k a j z) :
     z ≠ smallHit V I b k a := by
   cases h <;> intro e <;> exact Sum.inl_ne_inr e
 
+omit [Fintype V] [Fintype I] [Enum V] [Enum I] [DecidableEq V] [DecidableEq I] in
 /-- A fixed cell of the levels around the positions from `j'` on is no written cell of
 the positions below `j` when `j ≤ j'`. -/
 lemma SmallFixed.not_written {j j' : ℕ} (hj : j ≤ j') {z : SCell V I b k a}
@@ -266,11 +272,13 @@ lemma SmallFixed.not_written {j j' : ℕ} (hj : j ≤ j') {z : SCell V I b k a}
   | pos i v hi => intro w; have := w.2 i rfl; omega
   | ty i t hi => intro w; have := w.2 i rfl; omega
 
+omit [Fintype V] [Fintype I] [Enum V] [Enum I] [DecidableEq V] [DecidableEq I] in
 /-- A kept cell of the level of the `j`-th type is not the hit cell. -/
 lemma SmallKeep.not_hit {j : ℕ} {z : SCell V I b k a} (h : SmallKeep V I b k a j z) :
     z ≠ smallHit V I b k a := by
   cases h <;> intro e <;> exact Sum.inl_ne_inr e
 
+omit [Fintype V] [Fintype I] [Enum V] [Enum I] [DecidableEq V] [DecidableEq I] in
 /-- A kept cell of the level of the `j`-th type is no written cell of the positions
 below `j`. -/
 lemma SmallKeep.not_written {j : ℕ} {z : SCell V I b k a} (h : SmallKeep V I b k a j z) :
@@ -278,7 +286,7 @@ lemma SmallKeep.not_written {j : ℕ} {z : SCell V I b k a} (h : SmallKeep V I b
   cases h with
   | pos i v hi => intro w; have := w.2 i rfl; omega
   | ty i t hi => intro w; have := w.2 i rfl; omega
-
+omit [Fintype V] [Fintype I] [Enum V] [Enum I] [DecidableEq V] [DecidableEq I] in
 /-- The cells of a position's level are no data cells, no answer cells and not the hit cell. -/
 lemma smallPosLevel_quiet {i : Fin k} {l : List V} {z : SCell V I b k a}
     (h : z ∈ (smallPosLevel V I b k a i).cells l) :
@@ -289,6 +297,7 @@ lemma smallPosLevel_quiet {i : Fin k} {l : List V} {z : SCell V I b k a}
   · exact ⟨fun h => h, fun h => h, by simp [smallPosLevel, smallHit]⟩
   · exact ⟨fun h => h, fun h => h, by simp [smallPosLevel, smallHit]⟩
 
+omit [Fintype V] [Fintype I] [Enum V] [Enum I] [DecidableEq V] [DecidableEq I] in
 /-- The cells of a type's level are no data cells, no answer cells and not the hit cell. -/
 lemma smallTyLevel_quiet {i : Fin k} {l : List (Fin a)} {z : SCell V I b k a}
     (h : z ∈ (smallTyLevel V I b k a i).cells l) :
@@ -299,6 +308,7 @@ lemma smallTyLevel_quiet {i : Fin k} {l : List (Fin a)} {z : SCell V I b k a}
   · exact ⟨fun h => h, fun h => h, by simp [smallTyLevel, smallHit]⟩
   · exact ⟨fun h => h, fun h => h, by simp [smallTyLevel, smallHit]⟩
 
+omit [Fintype I] [Enum I] [DecidableEq V] [DecidableEq I] in
 /-- A fixed cell of the levels around the positions from `j+1` on is no cell of the
 level of the `j`-th position. -/
 lemma SmallFixed.not_posLevel {j : ℕ} (hj : j + 1 ≤ k) {z : SCell V I b k a}
@@ -311,6 +321,7 @@ lemma SmallFixed.not_posLevel {j : ℕ} (hj : j + 1 ≤ k) {z : SCell V I b k a}
   · cases h
   · cases h
 
+omit [Fintype V] [Fintype I] [Enum V] [Enum I] [DecidableEq V] [DecidableEq I] in
 /-- A kept cell of the level of the `j`-th type is no cell of that level. -/
 lemma SmallKeep.not_tyLevel {j : ℕ} (hj : j + 1 ≤ k) {z : SCell V I b k a}
     (h : SmallKeep V I b k a j z) : z ∉ (smallTyLevel V I b k a ⟨j, hj⟩).cells (Enum.items (Fin a)) := by
@@ -322,6 +333,16 @@ lemma SmallKeep.not_tyLevel {j : ℕ} (hj : j + 1 ≤ k) {z : SCell V I b k a}
   · cases h
   · cases h
 
+omit [Fintype V] [Fintype I] [Enum V] [Enum I] [DecidableEq V] [DecidableEq I] in
+/-- A fixed cell of the levels around the positions from `j+1` on is no cell of the
+level of the `j`-th type. -/
+lemma SmallFixed.not_tyLevel {j : ℕ} (hj : j + 1 ≤ k) {z : SCell V I b k a}
+    (h : SmallFixed V I b k a (j+1) z) : z ∉ (smallTyLevel V I b k a ⟨j, hj⟩).cells (Enum.items (Fin a)) := by
+  cases h with
+  | pos i v hi => exact SmallKeep.not_tyLevel hj (SmallKeep.pos i v (by omega))
+  | ty i t hi => exact SmallKeep.not_tyLevel hj (SmallKeep.ty i t hi)
+
+omit [Fintype V] [Fintype I] [Enum V] [Enum I] [DecidableEq V] [DecidableEq I] in
 /-- `SmallLoaded` depends only on the data cells. -/
 lemma SmallLoaded.congr {A : Instance V I b} {s s' : Store (SCell V I b k a)}
     (h : ∀ z, SmallData V I b k a z → s' z = s z) (hl : SmallLoaded V I b k a A s) :
@@ -443,8 +464,8 @@ lemma smallPosLevel_apart (i : Fin k) (hj : i.val + 1 ≤ k) :
   wait := fun v v' e => (SmallAux.waitPos.inj (Sum.inr.inj e)).2
   cur := fun v v' e => by
     have h : smallPosCell V I b k a i v = smallPosCell V I b k a i v' := e
-    have h' : Sum.inr (i, v) = Sum.inr (i, v') := Sum.inr.inj (Slot.input.inj (Sum.inl.inj h))
-    exact congrArg Prod.snd (Sum.inr.inj h')
+    have h' : Sum.inl (i, v) = Sum.inl (i, v') := Sum.inr.inj (Slot.input.inj (Sum.inl.inj h))
+    exact congrArg Prod.snd (Sum.inl.inj h')
   cross := fun v v' => by simp [smallPosLevel, smallPosCell]
   flags := fun v => ⟨by simp [smallPosLevel], by simp [smallPosLevel, smallPosCell], by simp [smallPosLevel],
     by simp [smallPosLevel, smallPosCell]⟩
@@ -492,6 +513,7 @@ def withPos (pos : Fin k → V) (i : Fin k) (x : V) : Fin k → V := fun j => if
 /-- The candidate's types with the `i`-th replaced. -/
 def withTy (ty : Fin k → Fin a) (i : Fin k) (x : Fin a) : Fin k → Fin a := fun j => if j = i then x else ty j
 
+omit [Fintype I] [Enum V] [Enum I] [DecidableEq V] [DecidableEq I] in
 /-- What is found survives changes outside the answer cells. -/
 lemma SmallFound.congr {A : Instance V I b} {k : ℕ} {S : Finset V} {s s' : Store (SCell V I b k a)}
     (h : ∀ z, SmallAnswer V I b k a z → s' z = s z) (hf : SmallFound V I b k a A S s) :
@@ -499,12 +521,14 @@ lemma SmallFound.congr {A : Instance V I b} {k : ℕ} {S : Finset V} {s s' : Sto
   ⟨(h (smallHit V I b k a) trivial).trans hf.hit,
     fun v => (h (.inl (.result v)) trivial).trans (hf.result v), hf.core, hf.card⟩
 
+omit [Fintype V] [Enum V] [DecidableEq V] in
 /-- Replacing a position by its value keeps the candidate. -/
 lemma withPos_self (pos : Fin k → V) (i : Fin k) {x : V} (h : x = pos i) : withPos pos i x = pos := by
   show (fun j => if j = i then x else pos j) = pos
   funext j
   by_cases e : j = i <;> simp [e, h]
 
+omit [Fintype V] [Enum V] [DecidableEq V] in
 /-- The other positions of a candidate with a replaced position. -/
 lemma withPos_ne (pos : Fin k → V) (i : Fin k) (x : V) {j : Fin k} (h : j ≠ i) :
     withPos pos i x j = pos j := by
@@ -530,6 +554,7 @@ lemma small_decide_comm {α : Type} [DecidableEq α] (x y : α) :
   · simp [h]
   · simp [h, Ne.symm h]
 
+omit [Fintype V] [Fintype I] [Enum V] [Enum I] [DecidableEq I] in
 /-- A candidate is determined by its bits on the cells of all its positions. -/
 lemma CandMatch.ext {s : Store (SCell V I b k a)} {pos pos' : Fin k → V} {ty ty' : Fin k → Fin a}
     (h : CandMatch s 0 pos ty) (h' : CandMatch s 0 pos' ty') :
@@ -550,12 +575,14 @@ lemma CandMatch.ext {s : Store (SCell V I b k a)} {pos pos' : Fin k → V} {ty t
     rw [e1] at e2
     exact (decide_of_eq e2 rfl).symm
 
+omit [Fintype V] [Fintype I] [Enum V] [Enum I] [DecidableEq I] in
 /-- A candidate on the cells from the `j`-th position on is on the cells from the `j'`-th
 position on for `j ≤ j'`. -/
 lemma CandMatch.mono {s : Store (SCell V I b k a)} {j j' : ℕ} (hj : j ≤ j') {pos : Fin k → V}
     {ty : Fin k → Fin a} (h : CandMatch s j pos ty) : CandMatch s j' pos ty :=
   fun i hi => h i (le_trans hj hi)
 
+omit [Fintype V] [Fintype I] [Enum V] [Enum I] [DecidableEq I] in
 /-- A candidate on the cells of a store is on the cells of any store that agrees with it
 on the cells from its first position on. -/
 lemma CandMatch.transfer {s s₁ : Store (SCell V I b k a)} {j : ℕ} {pos : Fin k → V} {ty : Fin k → Fin a}
@@ -564,6 +591,7 @@ lemma CandMatch.transfer {s s₁ : Store (SCell V I b k a)} {j : ℕ} {pos : Fin
   fun i hi => ⟨fun v => (keep _ (.pos i v hi)).trans ((h i hi).1 v),
     fun t => (keep _ (.ty i t hi)).trans ((h i hi).2 t)⟩
 
+omit [Fintype V] [Fintype I] [Enum V] [Enum I] [DecidableEq I] in
 /-- The marks of a store are the marks of any store that agrees with it on the cells from
 the first marked position on. -/
 lemma CandMarked.transfer {s s₁ : Store (SCell V I b k a)} {j : ℕ}
@@ -574,11 +602,13 @@ lemma CandMarked.transfer {s s₁ : Store (SCell V I b k a)} {j : ℕ}
   exact ⟨⟨x, fun v => (keep _ (.pos i v hi)).trans (hx v)⟩,
     ⟨t, fun t' => (keep _ (.ty i t' hi)).trans (ht t')⟩⟩
 
+omit [Fintype V] [Fintype I] [Enum V] [Enum I] [DecidableEq I] in
 /-- No position is constrained from the last position on. -/
 lemma CandMarked.any {s : Store (SCell V I b k a)} : CandMarked s k := by
   intro i hi
   exact absurd hi (by simp)
 
+omit [Fintype V] [Fintype I] [Enum V] [Enum I] [DecidableEq I] in
 /-- A marked store from the first position on carries a candidate. -/
 lemma CandMarked.cand {s : Store (SCell V I b k a)} (h : CandMarked s 0) :
     ∃ pos : Fin k → V, ∃ ty : Fin k → Fin a, CandMatch s 0 pos ty := by
@@ -591,6 +621,7 @@ lemma CandMarked.cand {s : Store (SCell V I b k a)} (h : CandMarked s 0) :
   exact ⟨pos, ty, fun i _ => ⟨fun v => (hp i v).trans (small_decide_comm (pos i) v),
     fun t => (ht i t).trans (small_decide_comm (ty i) t)⟩⟩
 
+omit [Fintype V] [Fintype I] [Enum V] [Enum I] [DecidableEq I] in
 /-- The position a candidate's cursor marks is the candidate's position. -/
 lemma CandMatch.pos_eq {s : Store (SCell V I b k a)} {j : ℕ} {pos : Fin k → V} {ty : Fin k → Fin a}
     {i : Fin k} {x : V} (h : CandMatch s j pos ty) (hj : j ≤ i.val)
@@ -599,6 +630,7 @@ lemma CandMatch.pos_eq {s : Store (SCell V I b k a)} {j : ℕ} {pos : Fin k → 
   have e2 : s (smallPosCell V I b k a i x) = decide (x = x) := cur x
   exact decide_of_eq (e2.symm.trans e1) rfl
 
+omit [Fintype V] [Fintype I] [Enum V] [Enum I] [DecidableEq I] in
 /-- The kept cells agree with the start store, the cursor of the `i`-th position marks
 `y` and the cursor of its type marks `x`: the candidate of the start store from `i+1` on,
 with its `i`-th position `y` and its `i`-th type `x`, is on the cells from `i` on. -/
@@ -623,6 +655,7 @@ lemma CandMatch.putTy {s s₁ : Store (SCell V I b k a)} {i : Fin k} {x : Fin a}
     exact ⟨fun v => (keep _ (.pos j v (by omega))).trans ((h j hj').1 v),
       fun t => (keep _ (.ty j t hj')).trans ((h j hj').2 t)⟩
 
+omit [Fintype V] [Fintype I] [Enum V] [Enum I] [DecidableEq V] [DecidableEq I] in
 /-- The wiring of the candidate program: the registers are apart from the zero cell, the
 inputs and each other. -/
 lemma smallWiring :
@@ -637,6 +670,7 @@ lemma smallWiring :
       | inr q => obtain ⟨j, t'⟩ := q; simp [smallIn, smallTyCell],
     fun t u h => by simp at h; exact h⟩
 
+omit [Fintype V] [Fintype I] [Enum V] [Enum I] [DecidableEq V] [DecidableEq I] in
 /-- The outputs go to pairwise different cells. -/
 lemma smallOutCell_inj (o o' : CandOut V) (h : smallOutCell V I b k a o = smallOutCell V I b k a o') :
     o = o' := by
@@ -648,7 +682,7 @@ lemma smallOutCell_inj (o o' : CandOut V) (h : smallOutCell V I b k a o = smallO
 steps the hit cell is raised with the candidate's set, a typed core, on the result cells,
 or the candidate is rejected. -/
 theorem smallBody_sim (A : Instance V I b) (pos : Fin k → V) (ty : Fin k → Fin a)
-    (s : Store (SCell V I b k a)) (hl : SmallLoaded V I b k a A s)
+    (s : Store (SCell V I b k a)) (hl : SmallLoaded V I b k a A s) (hh : s (smallHit V I b k a) = false)
     (hm : CandMatch s 0 pos ty) :
     ∃ s' t, Runs (smallBody V I b k a) s s' t ∧
       (s' (smallHit V I b k a) = true ∨ SmallRejected A pos ty) ∧
@@ -669,18 +703,51 @@ theorem smallBody_sim (A : Instance V I b) (pos : Fin k → V) (ty : Fin k → F
   have cz : ∀ o : CandOut V, smallOutCell V I b k a o ≠ .inl .zero := by
     intro o h
     rcases o with (_ | _ | _) <;> simp [smallOutCell] at h
-  have cin : ∀ (o : CandOut V) i : CandPin V I b k a, smallOutCell V I b k a o ≠ smallIn V I b k a i := by
+  have cin : ∀ (o : CandOut V) (i : CandPin V I b k a), smallOutCell V I b k a o ≠ smallIn V I b k a i := by
     intro o i h
-    cases i with
-    | inl i' => rcases o with (_ | _ | _) <;> simp [smallOutCell, smallIn] at h
-    | inr i' =>
-      cases i' with
-      | inl p =>
-        obtain ⟨j, v⟩ := p
-        rcases o with (_ | _ | _) <;> simp [smallOutCell, smallIn] at h
-      | inr q =>
-        obtain ⟨j, t⟩ := q
-        rcases o with (_ | _ | _) <;> simp [smallOutCell, smallIn] at h
+    rcases o with (v | _ | _)
+    · cases i with
+      | inl i' =>
+        have h' : Sum.inl (Slot.result v) = Sum.inl (Slot.input (Sum.inl i')) := h
+        cases h'
+      | inr i' =>
+        cases i' with
+        | inl p =>
+          obtain ⟨j, v'⟩ := p
+          have h' : Sum.inl (Slot.result v) = Sum.inl (Slot.input (Sum.inr (Sum.inl (j, v')))) := h
+          cases h'
+        | inr q =>
+          obtain ⟨j, t⟩ := q
+          have h' : Sum.inl (Slot.result v) = Sum.inl (Slot.input (Sum.inr (Sum.inr (j, t)))) := h
+          cases h'
+    · cases i with
+      | inl i' =>
+        have h' : Sum.inr SmallAux.distinct = Sum.inl (Slot.input (Sum.inl i')) := h
+        cases h'
+      | inr i' =>
+        cases i' with
+        | inl p =>
+          obtain ⟨j, v'⟩ := p
+          have h' : Sum.inr SmallAux.distinct = Sum.inl (Slot.input (Sum.inr (Sum.inl (j, v')))) := h
+          cases h'
+        | inr q =>
+          obtain ⟨j, t⟩ := q
+          have h' : Sum.inr SmallAux.distinct = Sum.inl (Slot.input (Sum.inr (Sum.inr (j, t)))) := h
+          cases h'
+    · cases i with
+      | inl i' =>
+        have h' : Sum.inr SmallAux.clear = Sum.inl (Slot.input (Sum.inl i')) := h
+        cases h'
+      | inr i' =>
+        cases i' with
+        | inl p =>
+          obtain ⟨j, v'⟩ := p
+          have h' : Sum.inr SmallAux.clear = Sum.inl (Slot.input (Sum.inr (Sum.inl (j, v')))) := h
+          cases h'
+        | inr q =>
+          obtain ⟨j, t⟩ := q
+          have h' : Sum.inr SmallAux.clear = Sum.inl (Slot.input (Sum.inr (Sum.inr (j, t)))) := h
+          cases h'
   have hx : (fun i => s (smallIn V I b k a i)) = candLoad (A, pos, ty) := by
     funext i
     cases i with
@@ -699,30 +766,39 @@ theorem smallBody_sim (A : Instance V I b) (pos : Fin k → V) (ty : Fin k → F
     List.mem_append_left _ (List.mem_map.mpr ⟨v, Enum.full v, rfl⟩)
   have inr1 : (.inr (.inl ()) : CandOut V) ∈ smallOuts V := by simp [smallOuts]
   have inr2 : (.inr (.inr ()) : CandOut V) ∈ smallOuts V := by simp [smallOuts]
-  have olen : (smallOuts V).length = Fintype.card V + 2 := by simp [smallOuts]
+  have olen : (smallOuts V).length = Fintype.card V + 2 := by
+    simp only [smallOuts, List.length_append, List.length_map, List.length_cons, List.length_nil,
+      Enum.count]
   have hv : ∀ v, s₁ (.inl (.result v)) = vector (Typed.candSet pos) v := by
     intro v
-    rw [show smallOutCell V I b k a (.inl v) = Slot.result v from rfl, out₁ _ (inl v), hx,
-      cand_run_set]
-    rfl
+    have h := out₁ _ (inl v)
+    rw [show smallOutCell V I b k a (.inl v) = Sum.inl (Slot.result v) from rfl] at h
+    rw [h, hx]
+    exact (cand_run_set (A, pos, ty) v).trans (decide_iff Iff.rfl)
   have hdist : s₁ (smallDistinct V I b k a) = true ↔ Function.Injective pos := by
-    rw [show smallOutCell V I b k a (.inr (.inl ())) = smallDistinct V I b k a from rfl, out₁ _ inr1,
-      hx, ← cand_compiled_distinct]
-    rfl
+    have h : s₁ (smallOutCell V I b k a (.inr (.inl ()))) =
+        (candNet V I b k a).run (candLoad (A, pos, ty)) (.inr (.inl ())) :=
+      (out₁ _ inr1).trans (by rw [hx])
+    rw [show smallOutCell V I b k a (.inr (.inl ())) = Sum.inr SmallAux.distinct from rfl] at h
+    rw [show smallDistinct V I b k a = Sum.inr SmallAux.distinct from rfl, h, cand_compiled_distinct]
   have hclear : s₁ (smallClear V I b k a) = true ↔
       Typed.ClearS A.w (Typed.SameType pos ty) (Typed.candSet pos) := by
-    rw [show smallOutCell V I b k a (.inr (.inr ())) = smallClear V I b k a from rfl, out₁ _ inr2,
-      hx, cand_compiled_clear]
-    exact (Typed.clearS_sameOf (w := A.w) pos ty _).symm
+    have h : s₁ (smallOutCell V I b k a (.inr (.inr ()))) =
+        (candNet V I b k a).run (candLoad (A, pos, ty)) (.inr (.inr ())) :=
+      (out₁ _ inr2).trans (by rw [hx])
+    rw [show smallOutCell V I b k a (.inr (.inr ())) = Sum.inr SmallAux.clear from rfl] at h
+    rw [show smallClear V I b k a = Sum.inr SmallAux.clear from rfl, h, cand_compiled_clear']
   have hit₁ : s₁ (smallHit V I b k a) = false :=
-    (r₁.frame fun hz => by simp [smallHit] at hz).trans hl.zero
+    (keep₁ _ (fun t ht => by simp [smallHit]) (fun o ho => by
+      rcases o with (_ | _ | _) <;> simp [smallOutCell, smallHit])).trans hh
   have steps : (candNet V I b k a).ops.length + (smallOuts V).length ≤
       candCost (Fintype.card V) k a b + Fintype.card V + 2 := by
     rw [olen]; omega
+  unfold smallBodyTime
   by_cases hd : Function.Injective pos
   · by_cases hc : Typed.ClearS A.w (Typed.SameType pos ty) (Typed.candSet pos)
-    · have hd' : s₁ (smallDistinct V I b k a) = true := hdist.mp hd
-      have hc' : s₁ (smallClear V I b k a) = true := hclear.mp hc
+    · have hd' : s₁ (smallDistinct V I b k a) = true := hdist.mpr hd
+      have hc' : s₁ (smallClear V I b k a) = true := hclear.mpr hc
       have rp : Runs (put true (smallHit V I b k a)) s₁
           (Function.update s₁ (smallHit V I b k a) true) 1 := run_put _ _ _
       have inner : Runs (Cmd.test (smallClear V I b k a) (put true (smallHit V I b k a)) .nop) s₁
@@ -730,11 +806,10 @@ theorem smallBody_sim (A : Instance V I b) (pos : Fin k → V) (ty : Fin k → F
       have outer : Runs (Cmd.test (smallDistinct V I b k a) (Cmd.test (smallClear V I b k a)
           (put true (smallHit V I b k a)) .nop) .nop) s₁
           (Function.update s₁ (smallHit V I b k a) true) (1 + (1 + 1)) := Runs.yes hd' inner
-      refine ⟨_, _, r₁.seq outer, Or.inl rfl, fun _ => ⟨hd, hc, fun v => by
+      refine ⟨_, _, r₁.seq outer, Or.inl (Function.update_self _ _ _), fun _ => ⟨hd, hc, fun v => by
         rw [Function.update_of_ne (by simp [smallHit]), hv v]⟩, ?_⟩
-      dsimp only
       omega
-    · have hd' : s₁ (smallDistinct V I b k a) = true := hdist.mp hd
+    · have hd' : s₁ (smallDistinct V I b k a) = true := hdist.mpr hd
       have hc' : s₁ (smallClear V I b k a) = false := by
         cases hb : s₁ (smallClear V I b k a) with
         | false => rfl
@@ -743,14 +818,16 @@ theorem smallBody_sim (A : Instance V I b) (pos : Fin k → V) (ty : Fin k → F
           s₁ (1 + 0) := Runs.no hc' (Runs.nop s₁)
       have outer : Runs (Cmd.test (smallDistinct V I b k a) (Cmd.test (smallClear V I b k a)
           (put true (smallHit V I b k a)) .nop) .nop) s₁ s₁ (1 + (1 + 0)) := Runs.yes hd' inner
-      exact ⟨_, _, r₁.seq outer, Or.inr fun h => hc h.2, fun h => absurd h hit₁, by omega⟩
+      exact ⟨_, _, r₁.seq outer, Or.inr fun h => hc h.2,
+        fun h => Bool.noConfusion (hit₁.symm.trans h), by omega⟩
   · have hd' : s₁ (smallDistinct V I b k a) = false := by
       cases hb : s₁ (smallDistinct V I b k a) with
       | false => rfl
       | true => exact absurd (hdist.mp hb) hd
     have outer : Runs (Cmd.test (smallDistinct V I b k a) (Cmd.test (smallClear V I b k a)
         (put true (smallHit V I b k a)) .nop) .nop) s₁ s₁ (1 + 0) := Runs.no hd' (Runs.nop s₁)
-    exact ⟨_, _, r₁.seq outer, Or.inr fun h => hd h.1, fun h => absurd h hit₁, by omega⟩
+    exact ⟨_, _, r₁.seq outer, Or.inr fun h => hd h.1,
+      fun h => Bool.noConfusion (hit₁.symm.trans h), by omega⟩
 
 /-- The levels below the `j`-th position: from a store with a clear hit cell whose cursor
 cells from the `j`-th position on are marked, the command stops with the hit cell and a
@@ -770,7 +847,7 @@ theorem smallLevels_sim (A : Instance V I b) : ∀ (j : ℕ) (hj : j ≤ k),
   | zero =>
     intro _ s hl hh hm
     obtain ⟨pos, ty, hmt⟩ := hm.cand
-    obtain ⟨s', t, run, res, found, le⟩ := smallBody_sim A pos ty s hl hmt
+    obtain ⟨s', t, run, res, found, le⟩ := smallBody_sim A pos ty s hl hh hmt
     refine ⟨s', t, run, ?_, fun h => ?_, le⟩
     · rcases res with h | h
       · exact Or.inl h
@@ -790,7 +867,7 @@ theorem smallLevels_sim (A : Instance V I b) : ∀ (j : ℕ) (hj : j ≤ k),
         ∃ s' t, Runs (smallTyRun V I b k a ⟨j, hj⟩ (smallLevels V I b k a j (Nat.le_of_succ_le hj)))
             s₁ s' t ∧
           (s' (smallHit V I b k a) = true ∨
-            ∀ pos : Fin k → V, ∀ ty : Fin k → Fin a, CandMatch s₁ (j+1) pos ty →
+            ∀ pos : Fin k → V, ∀ ty : Fin k → Fin a, CandMatch s (j+1) pos ty →
               pos ⟨j, hj⟩ = x → SmallRejected A pos ty) ∧
           (s' (smallHit V I b k a) = true → ∃ S, SmallFound V I b k a A S s') ∧
           t ≤ levelTime (Fintype.card (Fin a)) (smallLevelsTime (Fintype.card V) k a b j) := by
@@ -868,16 +945,17 @@ theorem smallLevels_sim (A : Instance V I b) : ∀ (j : ℕ) (hj : j ≤ k),
       refine ⟨s', u, run, ?_, found, le⟩
       · rcases res with h | h
         · exact Or.inl h
-        · exact Or.inr fun pos ty hm hx => h (ty ⟨j, hj⟩) (Enum.full _) pos ty hm hx rfl
+        · exact Or.inr fun pos ty hm hx =>
+          h (ty ⟨j, hj⟩) (Enum.full _) pos ty (hm.transfer keep) hx rfl
     obtain ⟨s', u, run, res, found, _, _, _, le⟩ :=
       Level.wrap_sim (smallPosLevel V I b k a ⟨j, hj⟩) (smallHit V I b k a)
         (smallTyRun V I b k a ⟨j, hj⟩ (smallLevels V I b k a j (Nat.le_of_succ_le hj))) (Enum.items V)
         (smallPosLevel_apart ⟨j, hj⟩ hj) (Fintype.card V) Emit.Enum.count.le
         (Keep := SmallFixed V I b k a (j+1))
         (fun _ hz => ⟨SmallFixed.not_posLevel hj hz,
-          fun hw => SmallFixed.not_written (Nat.le_refl _) hz
-            (smallTyRun_writes ⟨j, hj⟩ _ hw |>.resolve_left
-              (fun hc => SmallFixed.not_posLevel hj hz hc)),
+          fun hw => SmallFixed.not_written (Nat.le_succ j) hz
+            (smallLevels_writes j _ _ ((smallTyRun_writes ⟨j, hj⟩ _ hw).resolve_left
+              (fun hc => SmallFixed.not_tyLevel hj hz hc))),
           SmallFixed.not_hit hz⟩)
         (Base := SmallLoaded V I b k a A)
         (fun s₁ s₂ h hL => SmallLoaded.congr (fun z hz => h z
@@ -896,7 +974,7 @@ theorem smallLevels_sim (A : Instance V I b) : ∀ (j : ℕ) (hj : j ≤ k),
     · rcases res with h | h
       · exact Or.inl h
       · exact Or.inr fun pos ty hm => h (pos ⟨j, hj⟩) (Enum.full _) pos ty hm rfl
-    · rw [Enum.count (I := V)] at le
+    · rw [Enum.count (I := V), Fintype.card_fin] at le
       exact le
 
 /-- The enumeration on cells: from any store with a clear zero cell, the data and a clear
@@ -961,6 +1039,7 @@ end Simulation
 section Size
 variable {V I : Type} [Fintype V] [Fintype I] [Enum V] [Enum I] [DecidableEq V] [DecidableEq I] {b k a : ℕ}
 
+omit [DecidableEq V] in
 /-- The outputs are one per label and two flags. -/
 lemma smallOuts_length : (smallOuts V).length = Fintype.card V + 2 := by
   simp only [smallOuts, List.length_append, List.length_map, List.length_cons, List.length_nil,
@@ -1001,6 +1080,7 @@ def SmallAllowed (V I : Type) (b k a g : ℕ) : SCell V I b k a → Prop
   | .inr _ => True
   | _ => False
 
+omit [Fintype V] [Fintype I] [Enum V] [Enum I] [DecidableEq V] [DecidableEq I] in
 /-- Every input cell is allowed. -/
 lemma smallIn_allowed {g : ℕ} (i : CandPin V I b k a) : SmallAllowed V I b k a g (smallIn V I b k a i) := by
   cases i with
@@ -1010,17 +1090,20 @@ lemma smallIn_allowed {g : ℕ} (i : CandPin V I b k a) : SmallAllowed V I b k a
     | inl p => obtain ⟨j, v⟩ := p; exact trivial
     | inr q => obtain ⟨j, t⟩ := q; exact trivial
 
+omit [Fintype V] [Fintype I] [Enum V] [Enum I] [DecidableEq V] [DecidableEq I] in
 /-- Every output cell is allowed. -/
 lemma smallOutCell_allowed {g : ℕ} (o : CandOut V) :
     SmallAllowed V I b k a g (smallOutCell V I b k a o) := by
   rcases o with (_ | _ | _) <;> exact trivial
 
+omit [Fintype V] [Fintype I] [Enum V] [Enum I] [DecidableEq V] [DecidableEq I] in
 /-- Every cell of a position's level is allowed. -/
 lemma smallPosLevel_allowed {i : Fin k} {l : List V} {g : ℕ} {z : SCell V I b k a}
     (h : z ∈ (smallPosLevel V I b k a i).cells l) : SmallAllowed V I b k a g z := by
   rcases (Level.mem_cells_iff _ _ z).mp h with (⟨v, _, e⟩ | ⟨v, _, e⟩ | e | e) <;>
     subst e <;> exact trivial
 
+omit [Fintype V] [Fintype I] [Enum V] [Enum I] [DecidableEq V] [DecidableEq I] in
 /-- Every cell of a type's level is allowed. -/
 lemma smallTyLevel_allowed {i : Fin k} {l : List (Fin a)} {g : ℕ} {z : SCell V I b k a}
     (h : z ∈ (smallTyLevel V I b k a i).cells l) : SmallAllowed V I b k a g z := by
@@ -1083,7 +1166,7 @@ lemma mem_smallRoom {g : ℕ} {z : SCell V I b k a} (h : SmallAllowed V I b k a 
   simp only [smallRoom, mem_image, mem_univ, true_and]
   rcases z with (z' | z')
   · rcases z' with (_ | i | t | _ | v | _ | _ | _ | _ | _ | _ | _ | _)
-    · exact (hz (Sum.inl i') (by simp [smallIn])).elim
+    · exact ⟨Sum.inl (Sum.inr none), rfl⟩
     · cases i with
       | inl i' => exact (hz (Sum.inl i') (by simp [smallIn])).elim
       | inr i' =>
@@ -1153,9 +1236,12 @@ theorem cell_smallSearch :
     fun A s h0 hi hh => ?_⟩
   obtain ⟨s', u, run, iff, hsome, le⟩ :=
     smallSearchCmd_run A s (SmallLoaded.mk h0 hi) hh
-  exact ⟨s', u, run, iff, fun h => ?_, le⟩
-  obtain ⟨S, FS⟩ := hsome h
-  exact ⟨S, FS.hit, FS.result, FS.core, FS.card⟩
+  have found : s' (smallHit V I b k a) = true → ∃ S, s' (smallHit V I b k a) = true ∧
+      (∀ v, s' (.inl (.result v)) = vector S v) ∧ Typed.Core A.w a S ∧ S.card = k := by
+    intro h
+    obtain ⟨S, FS⟩ := hsome h
+    exact ⟨S, FS.hit, FS.result, FS.core, FS.card⟩
+  exact ⟨s', u, run, iff, found, le⟩
 
 end Size
 
@@ -1178,9 +1264,12 @@ theorem cell_smallSearch_decides (V I : Type) [Fintype V] [Fintype I] [Emit.Enum
   refine fun A s h0 hi hh => ?_
   obtain ⟨s', u, run, iff, hsome, le⟩ :=
     smallSearchCmd_decides (V := V) (I := I) A m rfl hnm s (SmallLoaded.mk h0 hi) hh
-  exact ⟨s', u, run, iff, fun h => ?_, le⟩
-  obtain ⟨S, FS⟩ := hsome h
-  exact ⟨S, FS.hit, FS.result, FS.core, FS.card⟩
+  have found : s' (smallHit V I b k a) = true → ∃ S, s' (smallHit V I b k a) = true ∧
+      (∀ v, s' (.inl (.result v)) = vector S v) ∧ Typed.Core A.w a S ∧ S.card = n - m := by
+    intro h
+    obtain ⟨S, FS⟩ := hsome h
+    exact ⟨S, FS.hit, FS.result, FS.core, FS.card⟩
+  exact ⟨s', u, run, iff, found, le⟩
 
 /-! ### The time in a closed form -/
 
@@ -1203,7 +1292,7 @@ theorem smallLevelsTime_le (n k a b j : ℕ) :
     have key : (n+1) * (7*n+8) ≤ (n+1) * ((a+1) * (7*n+8)) :=
       Nat.mul_le_mul_left _ (Nat.le_mul_of_pos_left _ (by omega))
     have keyC : (7*n + 7*a + 16) ≤ (n+1)^j * (a+1)^j * (7*n + 7*a + 16) :=
-      (Nat.one_mul _).le.trans (Nat.mul_le_mul_right _ hpow)
+      (Nat.one_mul _).symm.le.trans (Nat.mul_le_mul_right _ hpow)
     have key3 : (n+1) * ((a+1) * (7*n + 7*a + 16)) ≤
         (n+1) * ((a+1) * ((n+1)^j * (a+1)^j * (7*n + 7*a + 16))) :=
       Nat.mul_le_mul_left _ (Nat.mul_le_mul_left _ keyC)
