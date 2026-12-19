@@ -49,7 +49,8 @@ cap at size `n` fits the word width of `planWidth n`. -/
 theorem prime_fits_det (n W B D p : ℕ) (hB : B ≤ Gram.cap n W) (hD : D ≤ Gram.cap n W)
     (hp : p ∈ moduli D B) : p ≤ 2^(wordWidth (planWidth n) W) := by
   have hcap : 2 * B + 1 ≤ 2 ^ (Nat.clog 2 (Gram.cap n W) + 2) := by
-    have hle : Gram.cap n W ≤ 2 ^ Nat.clog 2 (Gram.cap n W) := Nat.le_pow_clog (by decide : 1 < 2) _
+    have hle : Gram.cap n W ≤ 2 ^ Nat.clog 2 (Gram.cap n W) :=
+      Nat.le_pow_clog (by decide : 1 < 2) _
     have hpow : 1 ≤ 2 ^ Nat.clog 2 (Gram.cap n W) := Nat.one_le_two_pow
     have e : 2 ^ (Nat.clog 2 (Gram.cap n W) + 2) = 4 * 2 ^ Nat.clog 2 (Gram.cap n W) := by
       rw [show Nat.clog 2 (Gram.cap n W) + 2 = (Nat.clog 2 (Gram.cap n W) + 1) + 1 by omega,
@@ -104,7 +105,8 @@ def gramWords (b k p : ℕ) (hpr : p.Prime) (R : I → Finset J) (s : Finset I) 
 omit [Fintype I] [Fintype J] in
 /-- The reduced Gram entries are the words of the reduced Gram matrix, and
 their columns are `4(b+1)k` per entry. -/
-theorem gramWords_spec (b k : ℕ) (hpr : p.Prime) (hb : p ≤ 2^b) (R : I → Finset J) (s : Finset I)
+theorem gramWords_spec (b k : ℕ) (hpr : p.Prime) (hb : p ≤ 2^b) (R : I → Finset J)
+    (s : Finset I)
     (hk : ∀ x y : s, (Sparse.gram R s x y).natAbs < 2^k) :
     (gramWords b k p hpr R s).1 = words (Gram.reduce p (Sparse.gram R s)) ∧
       (gramWords b k p hpr R s).2 = s.card * s.card * (4*(b+1)*k) := by
@@ -155,7 +157,8 @@ def gramInvWords (b k p : ℕ) (hpr : p.Prime) (R : I → Finset J) (s : Finset 
 omit [Fintype I] [Fintype J] in
 /-- The inverse on words is the inverse of the reduced Gram matrix at a
 characteristic coprime to its determinant, within the inverse cost. -/
-theorem gramInvWords_spec (b k : ℕ) (hpr : p.Prime) (hb : p ≤ 2^b) (R : I → Finset J) (s : Finset I)
+theorem gramInvWords_spec (b k : ℕ) (hpr : p.Prime) (hb : p ≤ 2^b) (R : I → Finset J)
+    (s : Finset I)
     (hk : ∀ x y : s, (Sparse.gram R s x y).natAbs < 2^k)
     (hD : p.Coprime (Sparse.gram R s).det.natAbs) :
     (gramInvWords b k p hpr R s).1 = words (Gram.reduce p (Sparse.gram R s))⁻¹ ∧
@@ -169,13 +172,15 @@ theorem gramInvWords_spec (b k : ℕ) (hpr : p.Prime) (hb : p ≤ 2^b) (R : I �
   simpa only [gramInvWords, Fintype.card_coe] using invert_cost b p (gramWords b k p hpr R s).1
 
 /-- A matrix of words scaled by a word, with the columns of its products. -/
-def scaleWords (b p : ℕ) (q : ℕ) {n : Type} [Fintype n] (W : Matrix n n ℕ) : Matrix n n ℕ × ℕ :=
+def scaleWords (b p : ℕ) (q : ℕ) {n : Type} [Fintype n] (W : Matrix n n ℕ) :
+    Matrix n n ℕ × ℕ :=
   (Matrix.of fun x y => (times b p q b (W x y)).1, ∑ x, ∑ y, (times b p q b (W x y)).2)
 
 omit [Fintype J] in
 /-- The scaling of the words of the inverse by the determinant word is the
 words of the scaled inverse, in one product per entry. -/
-theorem scaleWords_spec (b : ℕ) (hpr : p.Prime) (h : p ≤ 2^b) (t : ZMod p) {n : Type} [Fintype n]
+theorem scaleWords_spec (b : ℕ) (hpr : p.Prime) (h : p ≤ 2^b) (t : ZMod p) {n : Type}
+    [Fintype n]
     [DecidableEq n] (A : Matrix n n (ZMod p)) :
     (scaleWords b p t.val (words A)).1 = words (t • A) ∧
       (scaleWords b p t.val (words A)).2 = Fintype.card n * (Fintype.card n * productCost b) := by
@@ -202,7 +207,8 @@ def adjugateWords (b k p : ℕ) (hpr : p.Prime) (R : I → Finset J) (s : Finset
 omit [Fintype I] [Fintype J] in
 /-- The adjugate on words is the adjugate of the reduced Gram matrix, and its
 columns stay within the adjugate cost. -/
-theorem adjugateWords_spec (b k : ℕ) (hpr : p.Prime) (hb : p ≤ 2^b) (R : I → Finset J) (s : Finset I)
+theorem adjugateWords_spec (b k : ℕ) (hpr : p.Prime) (hb : p ≤ 2^b) (R : I → Finset J)
+    (s : Finset I)
     (hk : ∀ x y : s, (Sparse.gram R s x y).natAbs < 2^k)
     (hD : p.Coprime (Sparse.gram R s).det.natAbs) :
     (adjugateWords b k p hpr R s).1 = words ((Gram.reduce p (Sparse.gram R s)).adjugate) ∧
