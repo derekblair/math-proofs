@@ -15,7 +15,7 @@
 \raggedbottom
 \title{Polynomial-space directed TSP\\with a structured core}
 \author{}
-\date{17 December 2026}
+\date{18 December 2026}
 \begin{document}
 \maketitle
 \begin{abstract}
@@ -526,8 +526,23 @@ search plus a linear term per level, and its storage is that of one
 search plus one pending cell per guess cell and two flags per level.
 Beyond $2a$ target labels, where this search is the recognizer, it
 returns a core within the budget or proves that none exists. The
-enumeration of small targets and the composition with the
-optimization on cells are not charged. For the three restrictive tables of Section 8 Lean proves the
+enumeration of small targets runs on the same machine. A candidate
+names $k$ positions and one type per position; a generated Boolean
+program computes its set, its type wires, the distinctness of its
+positions and the cleanness of its set for its same-type relation,
+which is the rectangle and triangle characterization through type
+wires; and one enumeration level per position, the first outermost,
+and one per type nests these programs around the innermost body. For
+at most $2a$ target labels, where this enumeration is the recognizer
+with $k$ the number of labels outside the core, it returns a typed
+core of exactly $k$ labels or proves that none exists, in at most
+$(n+1)^k(a+1)^k$ times the steps of one candidate plus one overhead
+per position, hence for $k\le2a$ in at most $(n+1)^{2a}(a+1)^{2a}$
+times that much; its code is that of one candidate plus a linear term
+per position, and its storage is that of one candidate plus one
+pending cell per candidate cell and two flags per level. The
+composition with the
+optimization on cells is not charged. For the three restrictive tables of Section 8 Lean proves the
 common estimate, the three pre-overhead bases at $90\%$ core, the
 $(n+1)^{ab}$ profile count, and the after-slack bases $1.85,1.875,1.995$
 for the leading sum times the profile count and the recursion overhead;

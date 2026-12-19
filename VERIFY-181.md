@@ -1,6 +1,6 @@
 # PR #181 · Exact polynomial-space directed TSP with a structured core
 
-**PARTIAL.** Lean proves an attained optimum for every supplied core size. The main and overlay schedules now start from variable-length bit strings. Lean checks their time estimates and polynomial storage with Boolean programs and assigned control costs. Every stored program, the signed matcher included, is now generated from one set of gate constructions, from widths or from label and port orders, and has compiled code. One command on Boolean cells decodes the binary depth and budget, runs the recognition search and, on success, passes the found mask through the detector and the interface circuit to the ports of the optimization schedule. Another cell command runs the midpoint evaluator of that schedule at every depth, from a packed price table, a letter mask and two endpoints, within a polynomial multiple of the number of calls of its recursion. A third continues after the search. It counts the found core, chooses between the optimization schedule and the one-path fallback by chains of tests, and runs the fallback on cells. The optimization schedule enters it as an explicit hypothesis. The five rates apply to schedule ticks up to polynomial factors. Without a supplied core, types or tables, Lean now recognizes a one-sided typed core with at most $a$ row types from the prices alone, proves its failure case and its call bounds, and composes it with one optimization on the original prices. It also proves the common estimate of the three more restrictive tables, their pre-overhead bases at 90% core, the count of profile tables, and the after-slack bases $1.85/1.875/1.995$ for the leading sum times the profile count and the recursion overhead. Uniform bit complexity, the outside-parameter method and the restricted cover/matching/transport/color specializations remain open. For a fixed type map the rectangle and triangle tests are a generated program; for an unknown type map the agreement test of each guess is one too, and the deletion search with it runs once per guess inside one enumeration level per component of the guess on the cell machine, within the number of guesses times the steps of one search plus one overhead per level. That search fails exactly when the abstract search over guesses fails. The enumeration of small targets on cells and the composition of the typed recognizers with the optimization on cells remain open. Keep the draft open.
+**PARTIAL.** Lean proves an attained optimum for every supplied core size. The main and overlay schedules now start from variable-length bit strings. Lean checks their time estimates and polynomial storage with Boolean programs and assigned control costs. Every stored program, the signed matcher included, is now generated from one set of gate constructions, from widths or from label and port orders, and has compiled code. One command on Boolean cells decodes the binary depth and budget, runs the recognition search and, on success, passes the found mask through the detector and the interface circuit to the ports of the optimization schedule. Another cell command runs the midpoint evaluator of that schedule at every depth, from a packed price table, a letter mask and two endpoints, within a polynomial multiple of the number of calls of its recursion. A third continues after the search. It counts the found core, chooses between the optimization schedule and the one-path fallback by chains of tests, and runs the fallback on cells. The optimization schedule enters it as an explicit hypothesis. The five rates apply to schedule ticks up to polynomial factors. Without a supplied core, types or tables, Lean now recognizes a one-sided typed core with at most $a$ row types from the prices alone, proves its failure case and its call bounds, and composes it with one optimization on the original prices. It also proves the common estimate of the three more restrictive tables, their pre-overhead bases at 90% core, the count of profile tables, and the after-slack bases $1.85/1.875/1.995$ for the leading sum times the profile count and the recursion overhead. Uniform bit complexity, the outside-parameter method and the restricted cover/matching/transport/color specializations remain open. For a fixed type map the rectangle and triangle tests are a generated program; for an unknown type map the agreement test of each guess is one too, and the deletion search with it runs once per guess inside one enumeration level per component of the guess on the cell machine, within the number of guesses times the steps of one search plus one overhead per level. That search fails exactly when the abstract search over guesses fails. Where the target has at most $2a$ labels the recognizer enumerates exact-size sets and type maps; on cells this enumeration is a search over candidates, each a choice of $k$ positions and one type per position tested by a generated Boolean program, run inside one enumeration level per position and per type. It fails exactly when the abstract enumeration fails, otherwise returns a typed core of exactly $k$ labels, and takes at most $(n+1)^k(a+1)^k$ times the steps of one candidate plus one overhead per position. The composition of the typed recognizers with the optimization on cells remains open. Keep the draft open.
 
 [Paper](preprints/atsp-additive-core/paper.pdf) · [Source](preprints/atsp-additive-core/paper.tex) · [Proof map](lean/docs/atsp-additive-core.md) · [Library](lean/MathProofs/ATSPCore.lean) · [Audit](lean/ATSPCoreAudit.lean) · [Dossier](research/reports/2026-11-29-additive-core-tsp/README.md)
 
@@ -26,6 +26,7 @@ The new entry point is [Dispatch](lean/MathProofs/ATSPCore/Dispatch.lean). For f
 - `Typed.recoverCore` needs no supplied core, type map or tables. It recognizes a one-sided typed core with at most $a$ row types from the prices alone within the deletion budget and runs one optimization on all labels. `Typed.recoverCore_spec` proves the optimum when such a core fits and `none` otherwise. The recognition results count calls of an abstract search; no bit cost is charged for one call.
 - For a fixed type map the rectangle and triangle tests are the generated engine `typedNet`, with at most `typedCost n b` instructions, a polynomial in the labels and the price width. `cell_typed` runs the deletion search with it on Boolean cells: the answer agrees with `Typed.recognize`, after at most $(7n+7)(d+1)4^d(g+8n+12)+n+1$ steps for $d=\min(m,n)$ and $g$ the instruction bound, with the code and cells of the search command.
 - With an unknown type map the agreement test of one guess is the generated engine `guessNet`, with at most `gOracleCost n (guessCost n a b)` instructions, a polynomial in the dimensions. `cell_guess` runs the deletion search for one guess on cells, and `cell_guessSearch` runs it once per guess inside one enumeration level per component of the guess. After at most `guessTime n a b m` steps, with at most `guessCmdCode n g a` commands and `guessCells n g d a` cells besides the inputs, the hit cell is clear exactly when `Typed.guessSearch` fails, and otherwise the result cells hold a typed core within the deletion budget. For $2a+m<n$ this is `Typed.recognizeCore` exactly. For $n\ge1$ the steps are at most $(n+1)^{2a+2}$ times `searchTime n a b m` plus one overhead per level.
+- Where the target has at most $2a$ labels the recognizer enumerates exact-size sets and type maps. On cells this is a search over candidates: `TypedSmall` turns a set of $k$ labels with a type map into a candidate of $k$ positions and $k$ types and back, `TypedSmallGates` builds the candidate test `candNet`, with at most `candCost n k a b` instructions, a polynomial in the dimensions, and `cell_smallSearch` runs it once per candidate inside one enumeration level per position and per type. After at most `smallTime n k a b` steps, with at most `smallCode n k a b` commands and `smallCells n k a b` cells besides the inputs, the hit cell is clear exactly when `Typed.smallSearch` fails, and otherwise the result cells hold a typed core of exactly $k$ labels. For $2a+m\ge n$, with $k=n-m$ the labels outside the core, `cell_smallSearch_decides` proves the hit cell clear exactly when `Typed.recognizeCore` fails. For any $k$ the steps are at most $(n+1)^k(a+1)^k$ times the body plus one overhead per position, and for $k\le2a$ at most $(n+1)^{2a}(a+1)^{2a}$ times that much.
 
 ### Proof of exact costs
 
@@ -154,7 +155,7 @@ $$
 
 `recognitionCalls` counts the conflict-search calls of all guesses, or the candidate maps of the enumeration. `recognition_calls` bounds it by $(n+1)^{2a+2}(m+1)(a+1)^m+(n+1)^{2a}(a+1)^{2a}$: there are at most $(n+1)^{2a+2}$ guesses by `guess_count`, each search makes at most $(m+1)(a+1)^m$ calls, and $\binom nk a^k\le(n+1)^{2a}(a+1)^{2a}$ for $k\le2a$. For $a\le8$ and $10m\le n$, `eight_types` gives $(a+1)^m\le(5/4)^n$.
 
-**Composition.** `portNet` gives one port per type: a row emits only to its own type and every column accepts. `portNet_factors`, `fixedNet_factors` and `coreNet_factors` prove the factor promise of [Optimum](lean/MathProofs/ATSPCore/Optimum.lean) from a decomposition. `recoverFixed` and `recoverCore` follow one recognition by `dispatch` on all labels. `recoverFixed_spec` and `recoverCore_spec` prove `Answer` when a core fits and `none` otherwise. `core_composition` proves the factor promise, the budget and the sum of the recognition calls and the optimization calls `Stream.total (Fin a) U 0`. `eight_type_rates` bounds the recognition factor by $(5/4)^n$ and the optimization by $1.96^n$ once `Room` holds and at most a tenth of the labels lie outside. These are call counts. The searches are charged on cells below; no bit cost is proved for the enumeration of small targets.
+**Composition.** `portNet` gives one port per type: a row emits only to its own type and every column accepts. `portNet_factors`, `fixedNet_factors` and `coreNet_factors` prove the factor promise of [Optimum](lean/MathProofs/ATSPCore/Optimum.lean) from a decomposition. `recoverFixed` and `recoverCore` follow one recognition by `dispatch` on all labels. `recoverFixed_spec` and `recoverCore_spec` prove `Answer` when a core fits and `none` otherwise. `core_composition` proves the factor promise, the budget and the sum of the recognition calls and the optimization calls `Stream.total (Fin a) U 0`. `eight_type_rates` bounds the recognition factor by $(5/4)^n$ and the optimization by $1.96^n$ once `Room` holds and at most a tenth of the labels lie outside. These are call counts. The searches and the exact-size enumeration are charged on cells below.
 
 **The fixed type map on bits.** The obstruction oracle is now generic. `Serves` states that an engine reports an obstruction map `bad` for every retained set. `node_value`, `traversal_bill_of`, `traverse_found`, `traverse_rejected` and `search_answer_of` hold for any such map with the three obstruction laws of `Search`, by the obstruction count alone, and `cell_search_run` runs the same cell command for it. The generated walk oracle is one instance. The greedy witness is generic as well: `witnessOf_spec` states it for any downward-closed predicate and `witnessOf_card` bounds it by any obstruction map, and `witnessIn_spec` is the walk instance. `CleanTest` is a cleanliness test that rebuilds on any extended bank and mask bank at a fixed gate cost, and `prune_gates`, `shrink_gates` and `oracle_gates` build the oracle for any such test.
 
@@ -172,7 +173,15 @@ $$
 
 `searchAt_sim` proves the innermost body from a store whose guess cells hold a guess, by `Runs.rename` of the run of `cell_guess` to the larger store and one more gate: after at most `searchTime n a b m` $=(7n+7)\,$`time n g (a-1) (min m n)`$\,+n+3$ steps the hit cell is set and the result cells hold a core within the budget, or the guess is rejected. `typeLevels_sim` proves the levels of the types by induction on their count with `Level.wrap_sim`: the body of the level of type $k$ sees the guess of the start store with the representatives of type $k$ replaced by the cursor's element (`Matches.put`), and a rejection of every guess agreeing with the store from type $k$ on follows from a rejection of the guess on its cells, since a guess is determined by its bits (`Matches.ext`). `secondRun_sim` and `guessSearchCmd_sim` add the second-label level and the anchor level in the same way. From any store with a clear zero cell, the data and a clear hit cell, `guessSearchCmd_sim` gives a run of `guessSearchCmd` that stops with the hit cell and a core within the budget, or has rejected every guess. `guessSearchCmd_run` identifies the second outcome with `Typed.guessSearch a.w a m = none`, and `guessSearchCmd_decides` proves that for $2a+m<n$, where `Typed.recognizeCore` is the guess search, the hit cell is clear exactly when the recognizer fails.
 
-`cell_guessSearch` collects the charges for the canonical orders. With $g=$ `gOracleCost n (guessCost n a b)` and $d=\min(m,n)$, `guessSearchCmd` has at most `guessCmdCode n g a` $=(n+1)(2g+24n+43)+2n+6+a(12(n^2+1)+23)+24n+46$ commands: one search and a linear term per level. It mentions at most `guessCells n g d a` $=g+n+2+(d+1)(5n+4)+(2n+a(n^2+1))+2a+5$ cells besides the inputs: the cells of the search, one pending cell per guess cell, two flags per level and the hit cell. It takes at most `guessTime n a b m` steps, the nesting of `levelTime` over the levels. For $n\ge1$, `guessTime_closed` bounds this by $(n+1)^{2a+2}$, the bound `Typed.guess_count` on the number of guesses, times `searchTime n a b m`$\,+(7n^2+15)a+14n+16$; the estimate `nest_le` behind it charges each level its factor on the body and one overhead per level. For $a\ge1$, `searchTime_le'` writes the search of one guess as $7n+7$ steps for each of at most $(m+1)(a+1)^m$ nodes of `localTicks n g` $=g+8n+12$ ticks, and `guessTime_nodes` combines the two. The command is fixed by the label count, the types, the width and the orders, and its construction is not charged. The enumeration of small targets on cells and the composition of this recognizer with the optimization on cells do not yet run on cells.
+`cell_guessSearch` collects the charges for the canonical orders. With $g=$ `gOracleCost n (guessCost n a b)` and $d=\min(m,n)$, `guessSearchCmd` has at most `guessCmdCode n g a` $=(n+1)(2g+24n+43)+2n+6+a(12(n^2+1)+23)+24n+46$ commands: one search and a linear term per level. It mentions at most `guessCells n g d a` $=g+n+2+(d+1)(5n+4)+(2n+a(n^2+1))+2a+5$ cells besides the inputs: the cells of the search, one pending cell per guess cell, two flags per level and the hit cell. It takes at most `guessTime n a b m` steps, the nesting of `levelTime` over the levels. For $n\ge1$, `guessTime_closed` bounds this by $(n+1)^{2a+2}$, the bound `Typed.guess_count` on the number of guesses, times `searchTime n a b m`$\,+(7n^2+15)a+14n+16$; the estimate `nest_le` behind it charges each level its factor on the body and one overhead per level. For $a\ge1$, `searchTime_le'` writes the search of one guess as $7n+7$ steps for each of at most $(m+1)(a+1)^m$ nodes of `localTicks n g` $=g+8n+12$ ticks, and `guessTime_nodes` combines the two. The command is fixed by the label count, the types, the width and the orders, and its construction is not charged.
+
+**Small targets as candidates.** `TypedSmall` turns the exact-size enumeration into a search over candidates. `RectS`, `TriS` and `ClearS` are the rectangle, the triangle and cleanness for a same-type relation `S` in place of a type map; `clearS_map` identifies the relation $r u = r u'$ with the map $r$ and `clearS_congr` shows that cleanness depends only on the relation inside the set. A candidate names `k` positions and one type per position; its set `candSet pos` is the image of its positions and its same-type relation `SameType pos ty` pairs two positions of one type. `core_of_cand` shows that a clear candidate with distinct positions is a typed core: its map `candMap pos ty a`, the type of each position and $a$ elsewhere, assigns every member its type through `candMap_pos`, and `card_candSet` gives the size. In the other direction `exists_candSet` enumerates every finset by its cardinality and `cand_of_clear` turns every set of `k$ labels with a type map on it into a clear candidate with distinct positions, `extend_eq` giving the extension of the map at a member whichever membership proof is used. Hence `cand_iff`: a typed core of $k$ labels exists exactly when some candidate with distinct positions is clear; `smallSearch_none_iff` states when `Typed.smallSearch` fails and `smallSearch_none_iff_cand` that it fails exactly when every candidate is rejected.
+
+**The candidate test on bits.** `TypedSmallGates` builds the test. `noRectS` and `noTriS` are the rectangle and the triangle condition for a same-type relation given as wires, and `sameClean` evaluates `Typed.ClearS` on the members of a mask from a program for "two labels are of one type": each rectangle costs `rectSCost c b` $=c+\mathrm{pairEqCost}\,b+4$ gates and each triangle `triSCost c b` $=2c+\mathrm{tripleEqCost}\,b+6$, where $c$ bounds the same-type wires, through the shared rectangle and triangle identities `rectEq` and `triEq` of `TypedGates` on the price digits; `sameCost n c b` is their sum over the mask and `sameCleanTest` rebuilds the test on any extended bank and mask bank. `Cand` is the domain of the candidate program, an instance with `k` positions and `k` types, `CandPin` its input pins and `candLoad` its bits. `candSetWires` computes the set of the candidate, one disjunction over the positions per label at `candSetCost n k` $=n(k+1)$ gates, and `candTypeWires` its type wires, one disjunction per label and type at `candTypeCost n k a` $=na(2k+1)$ gates; `candBase` is both. `candDistinct` tests that the positions are distinct, for each two positions the negation of a disjunction over the labels in a disjunction with a literal, at `distinctCost n k` $=k^2(2n+6)+2$ gates. `candSame` recovers "two labels are of one type" from the type wires at $2a+1$ gates and `candClear` is the cleanness of the set for that relation at `sameCost n (2a+1) b` gates. `candProgram` chains the base program with the two tests and keeps the set, the distinctness and the cleanness as its outputs; `candCost n k a b` is their sum, `cand_poly` bounds it by one power of $N+2$ for all dimensions below $N$, `cand_size` bounds the instructions, and `cand_compiled_set`, `cand_compiled_distinct`, `cand_compiled_clear`, `cand_compiled_clear'` and `cand_run_set` state the meaning of its outputs.
+
+**The enumeration of small targets on cells.** `TypedSmallSearch` charges the enumeration. `smallSearchCmd` nests `smallBody` inside one `Level` per position, the first position outermost, and one level per type, each level around the level of its type: the cursor of the level of position $i$ is the program's input cells `smallPosCell i v` for that position and the cursor of the level of its type the input cells `smallTyCell i t`, so the innermost body reads the current candidate where it lies and the levels enumerate the candidates as a mixed-radix product with code and cells linear in each factor. The body runs `candNet` once, its set copied to the result cells, and raises the hit cell when the positions are distinct and the set is clear, which stops every level. `smallBody_sim` proves the body from a store whose cursor cells hold a candidate (`CandMatch`) and whose hit cell is clear. `smallLevels_sim` proves the levels by induction on the count of positions with `Level.wrap_sim`, twice per position: the body of the level of type $j$ sees the candidate of the start store with the type of position $j$ replaced by the cursor's element and that of the level of position $j$ the candidate with the position $j$ replaced (`CandMatch.putTy`), and a rejection of every candidate agreeing with the store from position $j+1$ on follows from a rejection of the candidate on its cells, since a candidate is determined by its bits (`CandMatch.ext`). From any store with a clear zero cell, the data and a clear hit cell, `smallSearchCmd_sim` gives a run that stops with the hit cell and a typed core of exactly $k$ labels on the result cells, or has rejected every candidate; `smallSearchCmd_run` identifies the second outcome with `Typed.smallSearch a.w a k = none`, and `smallSearchCmd_decides` proves that for $2a+m\ge n$, with $k$ the labels outside the core, the hit cell is clear exactly when `Typed.recognizeCore` fails.
+
+`cell_smallSearch` collects the charges for the canonical orders. `smallSearchCmd` has at most `smallCode n k a b` commands: the body's `smallBodyCode n k a b` $=2\,\mathrm{candCost}\,+2n+13$ and, per position, $12n+23$ for its level and $12a+23$ for the level of its type. It mentions at most `smallCells n k a b` $=\mathrm{candCost}\,+n+4+k(n+a+4)$ cells besides the inputs: the registers, the zero cell, the result cells, the two flags and the hit cell, and per position one pending cell per position cell, one per type cell and two flags per level. It takes at most `smallTime n k a b` steps. `smallTime_le` bounds this for any $k$ by $(n+1)^k(a+1)^k$ times `smallBodyTime n k a b` $=\mathrm{candCost}\,+n+5$ plus $7n+7a+16$ per position, charging each level its factor on the body and one overhead per level, and `smallTime_closed` bounds it for $k\le2a$ by $(n+1)^{2a}(a+1)^{2a}$ times that much, the bound of `Typed.recognition_calls` on the exact-size case. The cell enumeration visits every ordered choice of $k$ positions with a type each, so it charges within the closed form of the abstract count and not within $\binom nk a^k$ itself. The command is fixed by the label count, the positions, the types, the width and the orders, and its construction is not charged. The composition of this recognizer with the optimization on cells does not yet run on cells.
 
 **Leading estimate of the restrictive tables.** `special z p m d s` is one layer of Section 8 of the paper: $d$ exits and $d$ suffix labels chosen among $m$ outside labels, $s$ singleton core labels among $p$ core labels and $z^2$ per exit. `specialSum` adds the layers with $d+s\le m$. `special_bound` proves
 $$
@@ -185,7 +194,7 @@ over any linearly ordered field for $z\ge0$ and $t\ge1$. Each layer grows by the
 ### Remaining proof obligations
 
 - **Uniform main and overlay resources.** Bound bit time and temporary storage for all program constructors, including the gate constructions, relocation, port enumeration, layout and code emission from encoded dimensions. The midpoint evaluator runs on cells by `eval_sim`, with its mask counters, table reads, levels and frames. Implement the rest of the controller of the optimization schedule on cells as kits that satisfy `Optimizes`, from the ports that `cell_front` prepares: the tape operations, the transition table of each physical cut, the enumeration of cuts, active ports, links, pins and sparse row prescriptions, state addresses, the matchings and the overlay levels. Prove a simulation with polynomial overhead in the input length and simultaneous storage of code, data and live frames. The gate counts, assigned charges and injective storage bounds alone do not prove this.
-- **Uniform recognition and composition.** For a fixed type map the rectangle and triangle tests are the generated program `typedNet` and the deletion search with it is charged on cells by `cell_typed`. With an unknown type map the agreement test of one guess is the generated program `guessNet`, and the deletion search with it is charged on cells by `cell_guess` and, once per guess inside one enumeration level per component of the guess, by `cell_guessSearch`, within the number of guesses times the steps of one search plus one overhead per level, exactly beyond $2a$ target labels. Still open: the enumeration of small targets (`Typed.smallSearch`) on cells, which needs a computable enumeration of the exact-size sets and type maps; charging the composition of the typed recognizers with the optimization on cells, from the core on the result cells to the ports of the optimization schedule, which needs the kits of the first gap; and the construction of the generated bank, detector and continuation. `cell_recover` runs on one store of cells the decoding of both binary parameters, the bounded selection of depth and budget, the recognition search, the detector and the interface circuit, then the count of the found core, the choice of the continuation by the depth row and the count row, and the fallback. Its code and cells are polynomial apart from the kits. It assumes the optimization kits through `Optimizes`, so the combined simulation with polynomial storage still needs kits built by the controller above. Serialized port preparation and the single continuation are checked in the schedule model.
+- **Uniform recognition and composition.** For a fixed type map the rectangle and triangle tests are the generated program `typedNet` and the deletion search with it is charged on cells by `cell_typed`. With an unknown type map the agreement test of one guess is the generated program `guessNet`, and the deletion search with it is charged on cells by `cell_guess` and, once per guess inside one enumeration level per component of the guess, by `cell_guessSearch`, within the number of guesses times the steps of one search plus one overhead per level, exactly beyond $2a$ target labels. Where the target has at most $2a$ labels the enumeration of exact-size sets and type maps (`Typed.smallSearch`) is charged on cells by `cell_smallSearch` and, for $2a+m\ge n$, decided exactly by `cell_smallSearch_decides`, within $(n+1)^k(a+1)^k$ times the steps of one candidate plus one overhead per position; it visits ordered choices of positions and so is not charged within $\binom nk a^k$ itself. Still open: charging the composition of the typed recognizers with the optimization on cells, from the core on the result cells to the ports of the optimization schedule, which needs the kits of the first gap; and the construction of the generated bank, detector and continuation, and of the cell commands themselves, which needs a model of construction as the first gap's uniform simulator. `cell_recover` runs on one store of cells the decoding of both binary parameters, the bounded selection of depth and budget, the recognition search, the detector and the interface circuit, then the count of the found core, the choice of the continuation by the depth row and the count row, and the fallback. Its code and cells are polynomial apart from the kits. It assumes the optimization kits through `Optimizes`, so the combined simulation with polynomial storage still needs kits built by the controller above. Serialized port preparation and the single continuation are checked in the schedule model.
 - **Outside parameter.** Prove the streamed perfect-color construction and cost, simultaneous selection of one boundary label per bucket, the middle assignments, profile convolutions, colored-word charges and connected stitching with the claimed fixed-width $2^{O(m)}\operatorname{poly}(N)$ time and polynomial space. The sharper splitter constants in the reports require a family with $e^{k+o(k)}\operatorname{poly}(N)$ members, polynomial delay and polynomial space. The targets before the $2^{o(m)}\operatorname{poly}(N)$ factor are $(16 e^2(2a+1)^2)^m$ for factors or one-sided types and $(16(3eab)^2)^m$ for rectangular types.
 - **Restricted optimization.** `Restricted` proves the leading estimate $(2t+z)^{2m}(1+4/t^2)^p$ with $z=1,\sqrt{ab},a$, where $b$ is the column type count, the bound $(n+1)^{ab}$ on the number of profile tables, and the pre-overhead bases $1.84,1.87,1.992$ at 90% core. `RestrictedRates` now proves the after-slack bases $1.85,1.875,1.995$ at 90% core for the leading sum times the profile count and the recursion overhead, under `Room n (a*(b+1))`. The additive, rectangular and one-sided cover, matching, transport and color specializations remain written proofs. Prove the rectangular streamed alternative with $2^{O(ab\log^2(n+1))}$ overhead and uniform polynomial space, and charge the profile enumeration and the specializations as actual programs rather than as a cost expression.
 
@@ -217,6 +226,8 @@ The fixed-map pass started at `315c7421d9fe19f0b62b5d4322330d11af90a323`, with m
 
 The guess-search pass started at `25bbb63e30a8f7657e1ff11e319012c5cee436f3`. The capped predecessor lane left `CellEnumerate.lean` and `TypedGuessGates.lean` modified and `TypedGuessSearch.lean` untracked; they are preserved in commit `a7f392fac49c3e21dd17c17f8bcf7fba44e7dd5e`. Master had advanced to `5833581e9c` through #193; merge `c7609d1ea9` retains it, and the umbrella and contents keep both sets of entries. Commit `83c1d9a2f6` adds `TypedGuessGates` and `TypedGuessRecognition`, which charge the search for one guess with a generated program on cells, and commits `4f913ff7f0` and `331a92302b` add `CellEnumerate`, one enumeration level on cells. Their declarations are reviewed and kept. Commit `f913c0c491` brings the three in line with each other and adds `TypedGuessSearch`: the representative cells of a guess are again indexed by their type, so that every guess cell is one of the search's inputs and the levels of the types recurse on a bounded count; `Level.wrap_sim` runs a level around a body whose contract refers to the level's start store; `cell_guessSearch` charges the search over all guesses, `guessSearchCmd_decides` proves it exact where it is the recognizer, and `guessTime_closed` bounds its time. The new declarations carry a `guess` prefix where the names of `CellFront` and `CellFallback` would clash. Commit `04b768d2c6` states the time through the node count of one guess's search. The audit expects 168 modules and lists `guessSearchCmd` among the 17 generated programs. The paper's formal coverage paragraph, its README, the contents entry and the proof map state the result.
 
+The small-target pass started at `878f52c20771aa7af48d8ad07229a22d06c74d26`. The lane's first session ended at its usage cap with `TypedSmall.lean`, `TypedSmallGates.lean` and `TypedSmallSearch.lean` new and `CellEnumerate.lean`, `TypedGates.lean` and `TypedGuessSearch.lean` modified, none of it compiling; the coordinator preserved that state as the WIP checkpoint `777419571d`, marked unverified. The successor session completed the work in commit `9fc12fce65`: `TypedSmall`, the exact-size enumeration as a search over candidates; `TypedSmallGates`, the candidate test as a generated program with one power of $N+2$ bounding its gates; and `TypedSmallSearch`, the enumeration on cells inside one level per position and per type, with `cell_smallSearch`, `smallSearchCmd_decides`, `smallTime_le` and `smallTime_closed`. The generic cost of a level (`levelTime`, `nest`, `nest_le`, `levelTime_le`) and the decided-bit lemmas move from `TypedGuessSearch` to `CellEnumerate`, where the level is defined, and the rectangle and triangle identities of `TypedGates` become the shared programs `rectEq` and `triEq`; `typedCost` is unchanged. The audit expects 171 modules and lists `candNet` and `smallSearchCmd` among the 19 generated programs. The paper's formal coverage paragraph, its README, the contents entry and the proof map state the result.
+
 ### Independent finite controls
 
 A separate implementation serialized the absent field and every signed payload with zero through nine low bits into 38,915 bits. It recovered all 2,047 fields in sequence and checked 40,920 individual signed bit reads. For widths $b=0$ through $4$, the widened ripple comparison agreed with the integer mandatory-arc predicate on 299,584 combinations of three signed values, the two availability flags and diagonal status. These controls supplement the kernel checks.
@@ -239,31 +250,31 @@ A separate check compared the global-factor deletion search with exhaustive subs
 
 ### Fresh Lean verification on nibbles
 
-A fresh archive build on 17 December 2026 UTC used commit `04b768d2c6`, run by this tranche (the successor of `DONE-math-formalize11-181`). The archived Lean tree is byte-identical to the worktree's. The subsequent record commit changes only the manuscript, its PDF, this record, the contents entry and the proof map.
+A fresh archive build on 19 December 2026 UTC used commit `9fc12fce65c99a49d710e07afbdae58904afe37c`, run by this tranche. The archived Lean sources are byte-identical to the commit; the worktree differed from the archive only in the uncommitted proof map. The subsequent record commit changes only the manuscript, its PDF, this record, the contents entry and the proof map.
 
 - The builds used the toolchain of the repository pin `leanprover/lean4:v4.35.0`, compiler `eb6cafb7290e8bd5f2937522d8d804f58f02bafc` and Mathlib `56a005855ea17e0b0958f73ec801ae140b0a1679`. All nine dependency checkouts matched their manifest revisions with clean tracked files.
-- `git archive` extracted the commit into a scratch tree. The library and the six original modules were built in separate empty output trees, using only the pinned dependency libraries and each build's own output. Each module was compiled in dependency order with `lean -R . --trust=0 -DwarningAsError=true`, one process at a time. The 168 library modules took 271.9 s in total, the slowest `MathProofs.ATSPCore.CellWord` at 8.4 s. The build list matched the source list.
-- **Build lock.** The script waited on `flock` for `/tmp/math-lean-build.lock` and held it from 2026-12-17T23:29:38Z for every Lean step, the builds, the audits and the replays, until 2026-12-17T23:43:40Z. The lock was not bypassed, deleted or recreated. Disk was 216 GiB free at the start and 211 GiB at the end. Memory available was 9.35019 GiB when the steps began, with 0 MiB of swap free. Each step ran inside the lane's systemd scope, whose memory limit is 4 GiB; the scope's peak use over the tranche was 3,223,318,528 bytes. Lean jobs of other lanes, which did not take the lock, were running throughout. Minimum available bytes were 225,639,497,728 and minimum available memory 6.79 GiB during the steps.
-- All 176 Lean files changed against master have zero whole-word matches for `sorry`, `admit` and `native_decide`; the archive scan over the 169 library files, umbrella and audit included, reports 0 matches, and the six original files 0. The umbrella and contents retain all prior lines. Compilation covered the PR family.
-- The audit requires each of the 17 programs in `generatedPrograms` to have compiled code and not to be marked noncomputable. All 17 pass, `typedNet`, `guessNet` and `guessSearchCmd` included.
-- The negative control `leanchecker -v MathProofs.ATSPCore.Missing` failed as expected. The replay used `replayFromImports`, the procedure of `leanchecker`, in a driver run on one module per process. The replayed list matched both the source and build lists (168 library modules). The six original modules replayed the same way. Named axiom prints cover every explicit theorem and lemma. The audits check transitive axiom dependencies of every declaration in scope, including generated names. Imported dependencies and audit drivers are excluded from the declaration counts.
+- `git archive` extracted the commit into a scratch tree. The library and the six original modules were built in separate empty output trees, using only the pinned dependency libraries and each build's own output. Each module was compiled in dependency order with `lean -R . --trust=0 -DwarningAsError=true`, one process at a time. The 171 library modules took 306.3 s in total, the slowest `MathProofs.ATSPCore.MatchBill` at 12.2 s. The build list matched the source list.
+- **Build lock.** The script waited on `flock` for `/tmp/math-lean-build.lock` and held it from 2026-12-19T04:36:10Z for every Lean step, the builds, the audits and the replays, until 2026-12-19T04:50:27Z. The lock was not bypassed, deleted or recreated. Disk was 199 GiB free at the start and 193 GiB at the end. Memory available was 17.6614 GiB when the steps began, with 6592 MiB of swap free. Each step ran inside the lane's systemd scope, whose memory limit is 4 GiB; the scope's peak use over this session was 3,223,322,624 bytes. The script reached the lock after extracting the archive and held it at once. No other Lean job was running when the steps ended; other lanes' Lean jobs, which do not take the lock, ran during the lane's development builds earlier in the tranche, and one other lane's kernel replay held the lock for about half an hour when this session began. Minimum available bytes were 206,861,910,016 and minimum available memory 16.25 GiB during the steps.
+- All 179 Lean files changed against master have zero whole-word matches for `sorry`, `admit` and `native_decide`; the archive scan over the 172 library files, umbrella and audit included, reports 0 matches, and the six original files 0. The umbrella and contents retain all prior lines. Compilation covered the PR family.
+- The audit requires each of the 19 programs in `generatedPrograms` to have compiled code and not to be marked noncomputable. All 19 pass, `candNet` and `smallSearchCmd` included.
+- The negative control `leanchecker -v MathProofs.ATSPCore.Missing` failed as expected. The replay used `replayFromImports`, the procedure of `leanchecker`, in a driver run on one module per process. The replayed list matched both the source and build lists (171 library modules). The six original modules replayed the same way. Named axiom prints cover every explicit theorem and lemma. The audits check transitive axiom dependencies of every declaration in scope, including generated names. Imported dependencies and audit drivers are excluded from the declaration counts.
 
 | Scope | Modules | Named axiom prints | Declarations | Theorem declarations | Nonstandard axioms |
 |---|---:|---:|---:|---:|---:|
-| Library with aggregate | 168 | 1128 | 7,057 | 4,151 | 0 |
+| Library with aggregate | 171 | 1216 | 7,472 | 4,384 | 0 |
 | Original modules | 6 | 26 | 85 | 63 | 0 |
-| Combined | 174 | 1154 | 7,142 | 4,214 | 0 |
+| Combined | 177 | 1242 | 7,557 | 4,447 | 0 |
 
 The axiom union is exactly `propext`, `Classical.choice` and `Quot.sound`.
 
 ### Manuscript
 
-Four independent directories used Tectonic 0.17.0 in untrusted, cached-only mode with `SOURCE_DATE_EPOCH=1797379200`; the third kept its intermediates and the fourth printed the full TeX log. All four renders matched each other byte for byte, and the committed PDF is the first render. The renders did not take the build lock: a Tectonic render is not a Lean build, and the fresh Lean build of this tranche held the lock at the time. `qpdf` is not installed on nibbles, so `pdfinfo` and a separate script checked the structure instead. The script found all 34 direct cross-reference offsets among the 199 entries of the cross-reference stream at their object headers, and all 34 directly sized streams ending at their stated lengths. The other 164 objects sit in object streams. All 15 fonts are embedded. The full TeX log of the second pass has no missing characters, overfull or underfull boxes, unresolved references or warnings; the first pass only asks for its usual rerun. The paper stays at 11 pages; the date now reads 17 December 2026. At 60 dpi pages 02, 03, 04, 05, 06, 07, 08, 09 render pixel for pixel as in the previous PDF. Pages 01, 10, 11 changed: page 1 carries the date, and pages 10 and 11 carry the formal coverage paragraph with the search over guesses on cells; all three were inspected visually.
+Four independent directories used Tectonic 0.17.0 in untrusted, cached-only mode with `SOURCE_DATE_EPOCH=1797379200`; the third kept its intermediates and the fourth printed the full TeX log. All four renders matched each other byte for byte, and the committed PDF is the first render. The renders did not take the build lock: a Tectonic render is not a Lean build, and they ran before the fresh Lean build of this tranche took the lock. `qpdf` is not installed on nibbles, so `pdfinfo` and a separate script checked the structure instead. The script found all 34 direct cross-reference offsets among the 199 entries of the cross-reference stream at their object headers, and all 34 directly sized streams ending at their stated lengths. The other 164 objects sit in object streams. All 15 fonts are embedded. The full TeX log of the second pass has no missing characters, overfull or underfull boxes, unresolved references or warnings; the first pass only asks for its usual rerun. The paper stays at 11 pages; the date now reads 18 December 2026. At 60 dpi pages 02, 03, 04, 05, 06, 07, 08, 09 render pixel for pixel as in the previous PDF. Pages 01, 10, 11 changed: page 1 carries the date, and pages 10 and 11 carry the formal coverage paragraph with the enumeration of small targets on cells; all three were inspected visually.
 
 | File | SHA-256 |
 |---|---|
-| [paper.pdf](preprints/atsp-additive-core/paper.pdf), 11 pages, 90,453 bytes | `1cd7b522670aaa993e5fdb1416d92ad0b59135c2d83bc698fcd58bb0a8a6965d` |
-| [paper.tex](preprints/atsp-additive-core/paper.tex) | `1308e024b6faa2974448c6a74e8e58d91f24b637cbfb2cd2d29a61da034a12f2` |
+| [paper.pdf](preprints/atsp-additive-core/paper.pdf), 11 pages, 91,361 bytes | `7bc7713ae6509fb6fea446ab27f02f1312569f6a6e7d332e134ba13accf71aa6` |
+| [paper.tex](preprints/atsp-additive-core/paper.tex) | `03c004cb81d573fd0ff60bef7f13639575e444dd5b96e2dcd49091f967d6525a` |
 
 ## Library statements and axiom output
 
@@ -2462,6 +2473,963 @@ ATSPCore.Cells.guessTime_nodes (n a b m : ℕ) (hn : 1 ≤ n) (ha : 1 ≤ a) :
             (7 * n * n + 15) * a +
           15 * n +
         19)
+ATSPCore.Typed.clearS_map {V T : Type} {w : V → V → ℤ} (r : V → T) (U : Finset V) :
+  ATSPCore.Typed.ClearS w (fun u u' => r u = r u') U ↔ ATSPCore.Typed.Clear r w U
+ATSPCore.Typed.clearS_congr {V : Type} {w : V → V → ℤ} {S S' : V → V → Prop} {U : Finset V}
+  (h : ∀ u ∈ U, ∀ u' ∈ U, S u u' ↔ S' u u') : ATSPCore.Typed.ClearS w S U ↔ ATSPCore.Typed.ClearS w S' U
+ATSPCore.Typed.candMap_pos {V : Type} {k a : ℕ} {pos : Fin k → V} {ty : Fin k → Fin a} (hinj : Function.Injective pos)
+  (i : Fin k) : ATSPCore.Typed.candMap pos ty a (pos i) = ↑(ty i)
+ATSPCore.Typed.mem_candSet {V : Type} {k : ℕ} [DecidableEq V] {pos : Fin k → V} {u : V} :
+  u ∈ ATSPCore.Typed.candSet pos ↔ ∃ i, pos i = u
+ATSPCore.Typed.sameOf_cand {V : Type} {k a : ℕ} (pos : Fin k → V) (ty : Fin k → Fin a) (u u' : V) :
+  ATSPCore.Typed.sameOf (fun v t => ∃ i, pos i = v ∧ ty i = t) u u' ↔ ATSPCore.Typed.SameType pos ty u u'
+ATSPCore.Typed.clearS_sameOf {V : Type} {w : V → V → ℤ} {k a : ℕ} (pos : Fin k → V) (ty : Fin k → Fin a)
+  (U : Finset V) :
+  ATSPCore.Typed.ClearS w (ATSPCore.Typed.sameOf fun v t => ∃ i, pos i = v ∧ ty i = t) U ↔
+    ATSPCore.Typed.ClearS w (ATSPCore.Typed.SameType pos ty) U
+ATSPCore.Typed.card_candSet {V : Type} {k : ℕ} [DecidableEq V] {pos : Fin k → V} (hinj : Function.Injective pos) :
+  (ATSPCore.Typed.candSet pos).card = k
+ATSPCore.Typed.core_of_cand {V : Type} {w : V → V → ℤ} {k a : ℕ} [DecidableEq V] {pos : Fin k → V} {ty : Fin k → Fin a}
+  (hinj : Function.Injective pos)
+  (h : ATSPCore.Typed.ClearS w (ATSPCore.Typed.SameType pos ty) (ATSPCore.Typed.candSet pos)) :
+  ATSPCore.Typed.Core w a (ATSPCore.Typed.candSet pos)
+ATSPCore.Typed.exists_candSet {V : Type} [DecidableEq V] (U : Finset V) :
+  ∃ pos, Function.Injective pos ∧ ATSPCore.Typed.candSet pos = U
+ATSPCore.Typed.extend_eq {V : Type} {a : ℕ} {U : Finset V} {ρ : ↥U → Fin a} {u : V} (h h' : u ∈ U) :
+  ATSPCore.Typed.extend a U ρ u = ↑(ρ ⟨u, h'⟩)
+ATSPCore.Typed.cand_of_clear {V : Type} {w : V → V → ℤ} {k a : ℕ} [DecidableEq V] {U : Finset V} {ρ : ↥U → Fin a}
+  (hk : U.card = k) (hc : ATSPCore.Typed.Clear (ATSPCore.Typed.extend a U ρ) w U) :
+  ∃ pos ty,
+    Function.Injective pos ∧
+      ATSPCore.Typed.candSet pos = U ∧
+        ATSPCore.Typed.ClearS w (ATSPCore.Typed.SameType pos ty) (ATSPCore.Typed.candSet pos)
+ATSPCore.Typed.cand_iff {V : Type} {w : V → V → ℤ} {k a : ℕ} [DecidableEq V] :
+  (∃ pos ty,
+      Function.Injective pos ∧ ATSPCore.Typed.ClearS w (ATSPCore.Typed.SameType pos ty) (ATSPCore.Typed.candSet pos)) ↔
+    ∃ U, U.card = k ∧ ATSPCore.Typed.Core w a U
+ATSPCore.Typed.smallSearch_none_iff {V : Type} {w : V → V → ℤ} {a : ℕ} [Fintype V] {k : ℕ} :
+  ATSPCore.Typed.smallSearch w a k = none ↔ ¬∃ U, U.card = k ∧ ATSPCore.Typed.Core w a U
+ATSPCore.Typed.smallSearch_none_iff_cand {V : Type} {w : V → V → ℤ} {a : ℕ} [DecidableEq V] [Fintype V] {k : ℕ} :
+  ATSPCore.Typed.smallSearch w a k = none ↔
+    ∀ (pos : Fin k → V) (ty : Fin k → Fin a),
+      ¬(Function.Injective pos ∧ ATSPCore.Typed.ClearS w (ATSPCore.Typed.SameType pos ty) (ATSPCore.Typed.candSet pos))
+ATSPCore.Circuit.noRectS_iff {X V : Type} [DecidableEq V] (σ : X → V → V → Prop) (w : X → V → V → ℤ) (u u' v v' : V)
+  (x : X) : ATSPCore.Circuit.noRectS σ w u u' v v' x ↔ ¬ATSPCore.Typed.RectS (w x) (σ x) u u' v v'
+ATSPCore.Circuit.noTriS_iff {X V : Type} [DecidableEq V] (σ : X → V → V → Prop) (w : X → V → V → ℤ) (x y z : V)
+  (a : X) : ATSPCore.Circuit.noTriS σ w x y z a ↔ ¬ATSPCore.Typed.TriS (w a) (σ a) x y z
+ATSPCore.Circuit.members_candSetWire (V I : Type) (b k a : ℕ) [Fintype V] [DecidableEq V]
+  (z : ATSPCore.Circuit.Cand V I b k a) :
+  ATSPCore.Circuit.members (ATSPCore.Circuit.candSetWire V I b k a) z = ATSPCore.Typed.candSet z.2.1
+ATSPCore.Circuit.cand_size (V I : Type) [Fintype V] [Fintype I] [ATSPCore.Emit.Enum V] [DecidableEq V] (b k a : ℕ) :
+  (ATSPCore.Circuit.candNet V I b k a).ops.length ≤ ATSPCore.Circuit.candCost (Fintype.card V) k a b
+ATSPCore.Circuit.cand_compiled_set {V I : Type} {b k a : ℕ} [Fintype V] [Fintype I] [ATSPCore.Emit.Enum V]
+  [DecidableEq V] (z : ATSPCore.Circuit.Cand V I b k a) (v : V) :
+  (ATSPCore.Circuit.candNet V I b k a).run (ATSPCore.Circuit.candLoad z) (Sum.inl v) = true ↔
+    v ∈ ATSPCore.Typed.candSet z.2.1
+ATSPCore.Circuit.cand_compiled_distinct {V I : Type} {b k a : ℕ} [Fintype V] [Fintype I] [ATSPCore.Emit.Enum V]
+  [DecidableEq V] (z : ATSPCore.Circuit.Cand V I b k a) :
+  (ATSPCore.Circuit.candNet V I b k a).run (ATSPCore.Circuit.candLoad z) (Sum.inr (Sum.inl ())) = true ↔
+    Function.Injective z.2.1
+ATSPCore.Circuit.cand_compiled_clear {V I : Type} {b k a : ℕ} [Fintype V] [Fintype I] [ATSPCore.Emit.Enum V]
+  [DecidableEq V] (z : ATSPCore.Circuit.Cand V I b k a) :
+  (ATSPCore.Circuit.candNet V I b k a).run (ATSPCore.Circuit.candLoad z) (Sum.inr (Sum.inr ())) = true ↔
+    ATSPCore.Typed.ClearS z.1.w (ATSPCore.Circuit.candSameRel V I b k a z) (ATSPCore.Typed.candSet z.2.1)
+ATSPCore.Circuit.cand_compiled_clear' {V I : Type} {b k a : ℕ} [Fintype V] [Fintype I] [ATSPCore.Emit.Enum V]
+  [DecidableEq V] (A : ATSPCore.Circuit.Instance V I b) (pos : Fin k → V) (ty : Fin k → Fin a) :
+  (ATSPCore.Circuit.candNet V I b k a).run (ATSPCore.Circuit.candLoad (A, pos, ty)) (Sum.inr (Sum.inr ())) = true ↔
+    ATSPCore.Typed.ClearS A.w (ATSPCore.Typed.SameType pos ty) (ATSPCore.Typed.candSet pos)
+ATSPCore.Circuit.cand_run_set {V I : Type} {b k a : ℕ} [Fintype V] [Fintype I] [ATSPCore.Emit.Enum V] [DecidableEq V]
+  (z : ATSPCore.Circuit.Cand V I b k a) (v : V) :
+  (ATSPCore.Circuit.candNet V I b k a).run (ATSPCore.Circuit.candLoad z) (Sum.inl v) =
+    decide (v ∈ ATSPCore.Typed.candSet z.2.1)
+ATSPCore.Meter.Poly.same {X : Type} {s n d b : X → ℕ} (hn : ATSPCore.Meter.Poly s n) (hd : ATSPCore.Meter.Poly s d)
+  (hb : ATSPCore.Meter.Poly s b) : ATSPCore.Meter.Poly s fun x => ATSPCore.Circuit.sameCost (n x) (d x) (b x)
+ATSPCore.Meter.Poly.cand {X : Type} {s n k a b : X → ℕ} (hn : ATSPCore.Meter.Poly s n) (hk : ATSPCore.Meter.Poly s k)
+  (ha : ATSPCore.Meter.Poly s a) (hb : ATSPCore.Meter.Poly s b) :
+  ATSPCore.Meter.Poly s fun x => ATSPCore.Circuit.candCost (n x) (k x) (a x) (b x)
+ATSPCore.Meter.Poly.cand_poly :
+  ∃ e, ∀ (n k a b N : ℕ), n ≤ N → k ≤ N → a ≤ N → b ≤ N → ATSPCore.Circuit.candCost n k a b ≤ (N + 2) ^ e
+ATSPCore.Cells.smallWritten_plain {V I : Type} {b k a j : ℕ} {z : ATSPCore.Cells.SCell V I b k a}
+  (h₁ : ATSPCore.Cells.smallIndex V I b k a z = none) (h₂ : ATSPCore.Cells.SmallPlain V I b k a z) :
+  ATSPCore.Cells.SmallWritten V I b k a j z
+ATSPCore.Cells.smallWritten_indexed {k : ℕ} {V I : Type} {b a j : ℕ} {i : Fin k} {z : ATSPCore.Cells.SCell V I b k a}
+  (h : ATSPCore.Cells.smallIndex V I b k a z = some i) (hj : ↑i < j) : ATSPCore.Cells.SmallWritten V I b k a j z
+ATSPCore.Cells.SmallWritten.mono {V I : Type} {b k a j j' : ℕ} (h : j ≤ j') (z : ATSPCore.Cells.SCell V I b k a) :
+  ATSPCore.Cells.SmallWritten V I b k a j z → ATSPCore.Cells.SmallWritten V I b k a j' z
+ATSPCore.Cells.small_written_not_data {V I : Type} {b k a j : ℕ} {z : ATSPCore.Cells.SCell V I b k a}
+  (h : ATSPCore.Cells.SmallWritten V I b k a j z) : ¬ATSPCore.Cells.SmallData V I b k a z
+ATSPCore.Cells.small_hit_not {V I : Type} {b k a : ℕ} {z : ATSPCore.Cells.SCell V I b k a}
+  (e : z = ATSPCore.Cells.smallHit V I b k a) : ¬ATSPCore.Cells.SmallData V I b k a z
+ATSPCore.Cells.small_flags_not_answer {V I : Type} {b k a : ℕ} {z : ATSPCore.Cells.SCell V I b k a}
+  (e : z = ATSPCore.Cells.smallDistinct V I b k a ∨ z = ATSPCore.Cells.smallClear V I b k a) :
+  ¬ATSPCore.Cells.SmallAnswer V I b k a z
+ATSPCore.Cells.SmallFixed.not_hit {V I : Type} {b k a j : ℕ} {z : ATSPCore.Cells.SCell V I b k a}
+  (h : ATSPCore.Cells.SmallFixed V I b k a j z) : z ≠ ATSPCore.Cells.smallHit V I b k a
+ATSPCore.Cells.SmallFixed.not_written {V I : Type} {b k a j j' : ℕ} (hj : j ≤ j') {z : ATSPCore.Cells.SCell V I b k a}
+  (h : ATSPCore.Cells.SmallFixed V I b k a j' z) : ¬ATSPCore.Cells.SmallWritten V I b k a j z
+ATSPCore.Cells.SmallKeep.not_hit {V I : Type} {b k a j : ℕ} {z : ATSPCore.Cells.SCell V I b k a}
+  (h : ATSPCore.Cells.SmallKeep V I b k a j z) : z ≠ ATSPCore.Cells.smallHit V I b k a
+ATSPCore.Cells.SmallKeep.not_written {V I : Type} {b k a j : ℕ} {z : ATSPCore.Cells.SCell V I b k a}
+  (h : ATSPCore.Cells.SmallKeep V I b k a j z) : ¬ATSPCore.Cells.SmallWritten V I b k a j z
+ATSPCore.Cells.smallPosLevel_quiet {V I : Type} {b k a : ℕ} {i : Fin k} {l : List V}
+  {z : ATSPCore.Cells.SCell V I b k a} (h : z ∈ (ATSPCore.Cells.smallPosLevel V I b k a i).cells l) :
+  ¬ATSPCore.Cells.SmallData V I b k a z ∧
+    ¬ATSPCore.Cells.SmallAnswer V I b k a z ∧ z ≠ ATSPCore.Cells.smallHit V I b k a
+ATSPCore.Cells.smallTyLevel_quiet {V I : Type} {b k a : ℕ} {i : Fin k} {l : List (Fin a)}
+  {z : ATSPCore.Cells.SCell V I b k a} (h : z ∈ (ATSPCore.Cells.smallTyLevel V I b k a i).cells l) :
+  ¬ATSPCore.Cells.SmallData V I b k a z ∧
+    ¬ATSPCore.Cells.SmallAnswer V I b k a z ∧ z ≠ ATSPCore.Cells.smallHit V I b k a
+ATSPCore.Cells.SmallFixed.not_posLevel {V I : Type} [Fintype V] [ATSPCore.Emit.Enum V] {b k a j : ℕ} (hj : j + 1 ≤ k)
+  {z : ATSPCore.Cells.SCell V I b k a} (h : ATSPCore.Cells.SmallFixed V I b k a (j + 1) z) :
+  z ∉ (ATSPCore.Cells.smallPosLevel V I b k a ⟨j, hj⟩).cells (ATSPCore.Emit.Enum.items V)
+ATSPCore.Cells.SmallKeep.not_tyLevel {V I : Type} {b k a j : ℕ} (hj : j + 1 ≤ k) {z : ATSPCore.Cells.SCell V I b k a}
+  (h : ATSPCore.Cells.SmallKeep V I b k a j z) :
+  z ∉ (ATSPCore.Cells.smallTyLevel V I b k a ⟨j, hj⟩).cells (ATSPCore.Emit.Enum.items (Fin a))
+ATSPCore.Cells.SmallFixed.not_tyLevel {V I : Type} {b k a j : ℕ} (hj : j + 1 ≤ k) {z : ATSPCore.Cells.SCell V I b k a}
+  (h : ATSPCore.Cells.SmallFixed V I b k a (j + 1) z) :
+  z ∉ (ATSPCore.Cells.smallTyLevel V I b k a ⟨j, hj⟩).cells (ATSPCore.Emit.Enum.items (Fin a))
+ATSPCore.Cells.SmallLoaded.congr {V I : Type} {b k a : ℕ} {A : ATSPCore.Circuit.Instance V I b}
+  {s s' : ATSPCore.Cells.Store (ATSPCore.Cells.SCell V I b k a)}
+  (h : ∀ (z : ATSPCore.Cells.SCell V I b k a), ATSPCore.Cells.SmallData V I b k a z → s' z = s z)
+  (hl : ATSPCore.Cells.SmallLoaded V I b k a A s) : ATSPCore.Cells.SmallLoaded V I b k a A s'
+ATSPCore.Cells.smallBody_writes {V I : Type} [Fintype V] [Fintype I] [ATSPCore.Emit.Enum V] [ATSPCore.Emit.Enum I]
+  [DecidableEq V] [DecidableEq I] {b k a : ℕ} {z : ATSPCore.Cells.SCell V I b k a}
+  (hz : z ∈ (ATSPCore.Cells.smallBody V I b k a).writes) : ATSPCore.Cells.SmallWritten V I b k a 0 z
+ATSPCore.Cells.smallTyRun_writes {V I : Type} [Fintype V] [Fintype I] [ATSPCore.Emit.Enum V] [ATSPCore.Emit.Enum I]
+  [DecidableEq V] [DecidableEq I] {b k a : ℕ} (i : Fin k) (body : ATSPCore.Cells.Cmd (ATSPCore.Cells.SCell V I b k a))
+  {z : ATSPCore.Cells.SCell V I b k a} (hz : z ∈ (ATSPCore.Cells.smallTyRun V I b k a i body).writes) :
+  z ∈ (ATSPCore.Cells.smallTyLevel V I b k a i).cells (ATSPCore.Emit.Enum.items (Fin a)) ∨ z ∈ body.writes
+ATSPCore.Cells.smallLevels_writes {V I : Type} [Fintype V] [Fintype I] [ATSPCore.Emit.Enum V] [ATSPCore.Emit.Enum I]
+  [DecidableEq V] [DecidableEq I] {b k a : ℕ} (j : ℕ) (hj : j ≤ k) (z : ATSPCore.Cells.SCell V I b k a) :
+  z ∈ (ATSPCore.Cells.smallLevels V I b k a j hj).writes → ATSPCore.Cells.SmallWritten V I b k a j z
+ATSPCore.Cells.smallLevels_dataFree {V I : Type} [Fintype V] [Fintype I] [ATSPCore.Emit.Enum V] [ATSPCore.Emit.Enum I]
+  [DecidableEq V] [DecidableEq I] {b k a : ℕ} (j : ℕ) (hj : j ≤ k) {z : ATSPCore.Cells.SCell V I b k a}
+  (hz : z ∈ (ATSPCore.Cells.smallLevels V I b k a j hj).writes) : ¬ATSPCore.Cells.SmallData V I b k a z
+ATSPCore.Cells.smallTyRun_dataFree {V I : Type} [Fintype V] [Fintype I] [ATSPCore.Emit.Enum V] [ATSPCore.Emit.Enum I]
+  [DecidableEq V] [DecidableEq I] {b k a : ℕ} (i : Fin k) (hj : ↑i + 1 ≤ k) {z : ATSPCore.Cells.SCell V I b k a}
+  (hz : z ∈ (ATSPCore.Cells.smallTyRun V I b k a i (ATSPCore.Cells.smallLevels V I b k a ↑i ⋯)).writes) :
+  ¬ATSPCore.Cells.SmallData V I b k a z
+ATSPCore.Cells.smallTyLevel_body {V I : Type} [Fintype V] [Fintype I] [ATSPCore.Emit.Enum V] [ATSPCore.Emit.Enum I]
+  [DecidableEq V] [DecidableEq I] {b k a : ℕ} (i : Fin k) {z : ATSPCore.Cells.SCell V I b k a}
+  (hz : z ∈ (ATSPCore.Cells.smallLevels V I b k a ↑i ⋯).writes) (t : Fin a) :
+  z ≠ Sum.inr (ATSPCore.Cells.SmallAux.waitTy i t) ∧
+    z ≠ ATSPCore.Cells.smallTyCell V I b k a i t ∧
+      z ≠ Sum.inr (ATSPCore.Cells.SmallAux.seenTy i) ∧ z ≠ Sum.inr (ATSPCore.Cells.SmallAux.goTy i)
+ATSPCore.Cells.smallTyRun_body {V I : Type} [Fintype V] [Fintype I] [ATSPCore.Emit.Enum V] [ATSPCore.Emit.Enum I]
+  [DecidableEq V] [DecidableEq I] {b k a : ℕ} (i : Fin k) (hj : ↑i + 1 ≤ k) {z : ATSPCore.Cells.SCell V I b k a}
+  (hz : z ∈ (ATSPCore.Cells.smallTyRun V I b k a i (ATSPCore.Cells.smallLevels V I b k a ↑i ⋯)).writes) (v : V) :
+  z ≠ Sum.inr (ATSPCore.Cells.SmallAux.waitPos i v) ∧
+    z ≠ ATSPCore.Cells.smallPosCell V I b k a i v ∧
+      z ≠ Sum.inr (ATSPCore.Cells.SmallAux.seenPos i) ∧ z ≠ Sum.inr (ATSPCore.Cells.SmallAux.goPos i)
+ATSPCore.Cells.smallTyLevel_apart {V I : Type} [Fintype V] [Fintype I] [ATSPCore.Emit.Enum V] [ATSPCore.Emit.Enum I]
+  [DecidableEq V] [DecidableEq I] {b k a : ℕ} (i : Fin k) (hj : ↑i + 1 ≤ k) :
+  (ATSPCore.Cells.smallTyLevel V I b k a i).Apart (ATSPCore.Cells.smallHit V I b k a)
+    (ATSPCore.Cells.smallLevels V I b k a ↑i ⋯) (ATSPCore.Emit.Enum.items (Fin a))
+ATSPCore.Cells.smallPosLevel_apart {V I : Type} [Fintype V] [Fintype I] [ATSPCore.Emit.Enum V] [ATSPCore.Emit.Enum I]
+  [DecidableEq V] [DecidableEq I] {b k a : ℕ} (i : Fin k) (hj : ↑i + 1 ≤ k) :
+  (ATSPCore.Cells.smallPosLevel V I b k a i).Apart (ATSPCore.Cells.smallHit V I b k a)
+    (ATSPCore.Cells.smallTyRun V I b k a i (ATSPCore.Cells.smallLevels V I b k a ↑i ⋯)) (ATSPCore.Emit.Enum.items V)
+ATSPCore.Cells.SmallFound.congr {V I : Type} [Fintype V] {b a : ℕ} {A : ATSPCore.Circuit.Instance V I b} {k : ℕ}
+  {S : Finset V} {s s' : ATSPCore.Cells.Store (ATSPCore.Cells.SCell V I b k a)}
+  (h : ∀ (z : ATSPCore.Cells.SCell V I b k a), ATSPCore.Cells.SmallAnswer V I b k a z → s' z = s z)
+  (hf : ATSPCore.Cells.SmallFound V I b k a A S s) : ATSPCore.Cells.SmallFound V I b k a A S s'
+ATSPCore.Cells.withPos_self {V : Type} {k : ℕ} (pos : Fin k → V) (i : Fin k) {x : V} (h : x = pos i) :
+  ATSPCore.Cells.withPos pos i x = pos
+ATSPCore.Cells.withPos_ne {V : Type} {k : ℕ} (pos : Fin k → V) (i : Fin k) (x : V) {j : Fin k} (h : j ≠ i) :
+  ATSPCore.Cells.withPos pos i x j = pos j
+ATSPCore.Cells.withTy_ne {k a : ℕ} (ty : Fin k → Fin a) (i : Fin k) (x : Fin a) {j : Fin k} (h : j ≠ i) :
+  ATSPCore.Cells.withTy ty i x j = ty j
+ATSPCore.Cells.withTy_self {k a : ℕ} (ty : Fin k → Fin a) (i : Fin k) {x : Fin a} (h : x = ty i) :
+  ATSPCore.Cells.withTy ty i x = ty
+ATSPCore.Cells.small_decide_comm {α : Type} [DecidableEq α] (x y : α) : decide (y = x) = decide (x = y)
+ATSPCore.Cells.CandMatch.ext {V I : Type} [DecidableEq V] {b k a : ℕ}
+  {s : ATSPCore.Cells.Store (ATSPCore.Cells.SCell V I b k a)} {pos pos' : Fin k → V} {ty ty' : Fin k → Fin a}
+  (h : ATSPCore.Cells.CandMatch s 0 pos ty) (h' : ATSPCore.Cells.CandMatch s 0 pos' ty') : pos = pos' ∧ ty = ty'
+ATSPCore.Cells.CandMatch.mono {V I : Type} [DecidableEq V] {b k a : ℕ}
+  {s : ATSPCore.Cells.Store (ATSPCore.Cells.SCell V I b k a)} {j j' : ℕ} (hj : j ≤ j') {pos : Fin k → V}
+  {ty : Fin k → Fin a} (h : ATSPCore.Cells.CandMatch s j pos ty) : ATSPCore.Cells.CandMatch s j' pos ty
+ATSPCore.Cells.CandMatch.transfer {V I : Type} [DecidableEq V] {b k a : ℕ}
+  {s s₁ : ATSPCore.Cells.Store (ATSPCore.Cells.SCell V I b k a)} {j : ℕ} {pos : Fin k → V} {ty : Fin k → Fin a}
+  (keep : ∀ (z : ATSPCore.Cells.SCell V I b k a), ATSPCore.Cells.SmallFixed V I b k a j z → s₁ z = s z)
+  (h : ATSPCore.Cells.CandMatch s j pos ty) : ATSPCore.Cells.CandMatch s₁ j pos ty
+ATSPCore.Cells.CandMarked.transfer {V I : Type} [DecidableEq V] {b k a : ℕ}
+  {s s₁ : ATSPCore.Cells.Store (ATSPCore.Cells.SCell V I b k a)} {j : ℕ}
+  (keep : ∀ (z : ATSPCore.Cells.SCell V I b k a), ATSPCore.Cells.SmallFixed V I b k a j z → s₁ z = s z)
+  (h : ATSPCore.Cells.CandMarked s j) : ATSPCore.Cells.CandMarked s₁ j
+ATSPCore.Cells.CandMarked.any {V I : Type} [DecidableEq V] {b k a : ℕ}
+  {s : ATSPCore.Cells.Store (ATSPCore.Cells.SCell V I b k a)} : ATSPCore.Cells.CandMarked s k
+ATSPCore.Cells.CandMarked.cand {V I : Type} [DecidableEq V] {b k a : ℕ}
+  {s : ATSPCore.Cells.Store (ATSPCore.Cells.SCell V I b k a)} (h : ATSPCore.Cells.CandMarked s 0) :
+  ∃ pos ty, ATSPCore.Cells.CandMatch s 0 pos ty
+ATSPCore.Cells.CandMatch.pos_eq {V I : Type} [DecidableEq V] {b k a : ℕ}
+  {s : ATSPCore.Cells.Store (ATSPCore.Cells.SCell V I b k a)} {j : ℕ} {pos : Fin k → V} {ty : Fin k → Fin a} {i : Fin k}
+  {x : V} (h : ATSPCore.Cells.CandMatch s j pos ty) (hj : j ≤ ↑i)
+  (cur : ∀ (v : V), s (ATSPCore.Cells.smallPosCell V I b k a i v) = decide (v = x)) : pos i = x
+ATSPCore.Cells.CandMatch.putTy {V I : Type} [DecidableEq V] {b k a : ℕ}
+  {s s₁ : ATSPCore.Cells.Store (ATSPCore.Cells.SCell V I b k a)} {i : Fin k} {x : Fin a} {y : V} {pos : Fin k → V}
+  {ty : Fin k → Fin a} (h : ATSPCore.Cells.CandMatch s (↑i + 1) pos ty)
+  (keep : ∀ (z : ATSPCore.Cells.SCell V I b k a), ATSPCore.Cells.SmallKeep V I b k a (↑i) z → s₁ z = s z)
+  (cur : ∀ (t : Fin a), s₁ (ATSPCore.Cells.smallTyCell V I b k a i t) = decide (t = x))
+  (curp : ∀ (v : V), s₁ (ATSPCore.Cells.smallPosCell V I b k a i v) = decide (v = y)) :
+  ATSPCore.Cells.CandMatch s₁ (↑i) (ATSPCore.Cells.withPos pos i y) (ATSPCore.Cells.withTy ty i x)
+ATSPCore.Cells.smallWiring {V I : Type} {b k a : ℕ} :
+  ATSPCore.Cells.Wiring (Sum.inl ATSPCore.Cells.Slot.zero) (ATSPCore.Cells.smallIn V I b k a) fun t =>
+    Sum.inl (ATSPCore.Cells.Slot.tape t)
+ATSPCore.Cells.smallOutCell_inj {V I : Type} {b k a : ℕ} (o o' : ATSPCore.Circuit.CandOut V)
+  (h : ATSPCore.Cells.smallOutCell V I b k a o = ATSPCore.Cells.smallOutCell V I b k a o') : o = o'
+ATSPCore.Cells.smallBody_sim {V I : Type} [Fintype V] [Fintype I] [ATSPCore.Emit.Enum V] [ATSPCore.Emit.Enum I]
+  [DecidableEq V] [DecidableEq I] {b k a : ℕ} (A : ATSPCore.Circuit.Instance V I b) (pos : Fin k → V)
+  (ty : Fin k → Fin a) (s : ATSPCore.Cells.Store (ATSPCore.Cells.SCell V I b k a))
+  (hl : ATSPCore.Cells.SmallLoaded V I b k a A s) (hh : s (ATSPCore.Cells.smallHit V I b k a) = false)
+  (hm : ATSPCore.Cells.CandMatch s 0 pos ty) :
+  ∃ s' t,
+    ATSPCore.Cells.Runs (ATSPCore.Cells.smallBody V I b k a) s s' t ∧
+      (s' (ATSPCore.Cells.smallHit V I b k a) = true ∨ ATSPCore.Cells.SmallRejected A pos ty) ∧
+        (s' (ATSPCore.Cells.smallHit V I b k a) = true →
+            Function.Injective pos ∧
+              ATSPCore.Typed.ClearS A.w (ATSPCore.Typed.SameType pos ty) (ATSPCore.Typed.candSet pos) ∧
+                ∀ (v : V),
+                  s' (Sum.inl (ATSPCore.Cells.Slot.result v)) =
+                    ATSPCore.Circuit.vector (ATSPCore.Typed.candSet pos) v) ∧
+          t ≤ ATSPCore.Cells.smallBodyTime (Fintype.card V) k a b
+ATSPCore.Cells.smallLevels_sim {V I : Type} [Fintype V] [Fintype I] [ATSPCore.Emit.Enum V] [ATSPCore.Emit.Enum I]
+  [DecidableEq V] [DecidableEq I] {b k a : ℕ} (A : ATSPCore.Circuit.Instance V I b) (j : ℕ) (hj : j ≤ k)
+  (s : ATSPCore.Cells.Store (ATSPCore.Cells.SCell V I b k a)) :
+  ATSPCore.Cells.SmallLoaded V I b k a A s →
+    s (ATSPCore.Cells.smallHit V I b k a) = false →
+      ATSPCore.Cells.CandMarked s j →
+        ∃ s' t,
+          ATSPCore.Cells.Runs (ATSPCore.Cells.smallLevels V I b k a j hj) s s' t ∧
+            (s' (ATSPCore.Cells.smallHit V I b k a) = true ∨
+                ∀ (pos : Fin k → V) (ty : Fin k → Fin a),
+                  ATSPCore.Cells.CandMatch s j pos ty → ATSPCore.Cells.SmallRejected A pos ty) ∧
+              (s' (ATSPCore.Cells.smallHit V I b k a) = true → ∃ S, ATSPCore.Cells.SmallFound V I b k a A S s') ∧
+                t ≤ ATSPCore.Cells.smallLevelsTime (Fintype.card V) k a b j
+ATSPCore.Cells.smallSearchCmd_sim {V I : Type} [Fintype V] [Fintype I] [ATSPCore.Emit.Enum V] [ATSPCore.Emit.Enum I]
+  [DecidableEq V] [DecidableEq I] {b k a : ℕ} (A : ATSPCore.Circuit.Instance V I b)
+  (s : ATSPCore.Cells.Store (ATSPCore.Cells.SCell V I b k a)) (hl : ATSPCore.Cells.SmallLoaded V I b k a A s)
+  (hh : s (ATSPCore.Cells.smallHit V I b k a) = false) :
+  ∃ s' t,
+    ATSPCore.Cells.Runs (ATSPCore.Cells.smallSearchCmd V I b k a) s s' t ∧
+      (s' (ATSPCore.Cells.smallHit V I b k a) = true ∨
+          ∀ (pos : Fin k → V) (ty : Fin k → Fin a), ATSPCore.Cells.SmallRejected A pos ty) ∧
+        (s' (ATSPCore.Cells.smallHit V I b k a) = true → ∃ S, ATSPCore.Cells.SmallFound V I b k a A S s') ∧
+          t ≤ ATSPCore.Cells.smallTime (Fintype.card V) k a b
+ATSPCore.Cells.smallSearchCmd_run {V I : Type} [Fintype V] [Fintype I] [ATSPCore.Emit.Enum V] [ATSPCore.Emit.Enum I]
+  [DecidableEq V] [DecidableEq I] {b k a : ℕ} (A : ATSPCore.Circuit.Instance V I b)
+  (s : ATSPCore.Cells.Store (ATSPCore.Cells.SCell V I b k a)) (hl : ATSPCore.Cells.SmallLoaded V I b k a A s)
+  (hh : s (ATSPCore.Cells.smallHit V I b k a) = false) :
+  ∃ s' u,
+    ATSPCore.Cells.Runs (ATSPCore.Cells.smallSearchCmd V I b k a) s s' u ∧
+      (s' (ATSPCore.Cells.smallHit V I b k a) = false ↔ ATSPCore.Typed.smallSearch A.w a k = none) ∧
+        (s' (ATSPCore.Cells.smallHit V I b k a) = true → ∃ S, ATSPCore.Cells.SmallFound V I b k a A S s') ∧
+          u ≤ ATSPCore.Cells.smallTime (Fintype.card V) k a b
+ATSPCore.Cells.smallSearchCmd_decides {V I : Type} [Fintype V] [Fintype I] [ATSPCore.Emit.Enum V] [ATSPCore.Emit.Enum I]
+  [DecidableEq V] [DecidableEq I] {b k a : ℕ} (A : ATSPCore.Circuit.Instance V I b) (m : ℕ)
+  (hkm : k = Fintype.card V - m) (hnm : Fintype.card V ≤ 2 * a + m)
+  (s : ATSPCore.Cells.Store (ATSPCore.Cells.SCell V I b k a)) (hl : ATSPCore.Cells.SmallLoaded V I b k a A s)
+  (hh : s (ATSPCore.Cells.smallHit V I b k a) = false) :
+  ∃ s' u,
+    ATSPCore.Cells.Runs (ATSPCore.Cells.smallSearchCmd V I b k a) s s' u ∧
+      (s' (ATSPCore.Cells.smallHit V I b k a) = false ↔ ATSPCore.Typed.recognizeCore A.w a m = none) ∧
+        (s' (ATSPCore.Cells.smallHit V I b k a) = true → ∃ S, ATSPCore.Cells.SmallFound V I b k a A S s') ∧
+          u ≤ ATSPCore.Cells.smallTime (Fintype.card V) k a b
+ATSPCore.Cells.smallOuts_length {V : Type} [Fintype V] [ATSPCore.Emit.Enum V] :
+  (ATSPCore.Cells.smallOuts V).length = Fintype.card V + 2
+ATSPCore.Cells.smallBody_size {V I : Type} [Fintype V] [Fintype I] [ATSPCore.Emit.Enum V] [ATSPCore.Emit.Enum I]
+  [DecidableEq V] [DecidableEq I] {b k a : ℕ} :
+  (ATSPCore.Cells.smallBody V I b k a).size ≤ ATSPCore.Cells.smallBodyCode (Fintype.card V) k a b
+ATSPCore.Cells.smallLevels_size {V I : Type} [Fintype V] [Fintype I] [ATSPCore.Emit.Enum V] [ATSPCore.Emit.Enum I]
+  [DecidableEq V] [DecidableEq I] {b k a : ℕ} (j : ℕ) (hj : j ≤ k) :
+  (ATSPCore.Cells.smallLevels V I b k a j hj).size ≤ ATSPCore.Cells.smallLevelsCode (Fintype.card V) k a b j
+ATSPCore.Cells.smallSearchCmd_size {V I : Type} [Fintype V] [Fintype I] [ATSPCore.Emit.Enum V] [ATSPCore.Emit.Enum I]
+  [DecidableEq V] [DecidableEq I] {b k a : ℕ} :
+  (ATSPCore.Cells.smallSearchCmd V I b k a).size ≤ ATSPCore.Cells.smallCode (Fintype.card V) k a b
+ATSPCore.Cells.smallIn_allowed {V I : Type} {b k a g : ℕ} (i : ATSPCore.Circuit.CandPin V I b k a) :
+  ATSPCore.Cells.SmallAllowed V I b k a g (ATSPCore.Cells.smallIn V I b k a i)
+ATSPCore.Cells.smallOutCell_allowed {V I : Type} {b k a g : ℕ} (o : ATSPCore.Circuit.CandOut V) :
+  ATSPCore.Cells.SmallAllowed V I b k a g (ATSPCore.Cells.smallOutCell V I b k a o)
+ATSPCore.Cells.smallPosLevel_allowed {V I : Type} {b k a : ℕ} {i : Fin k} {l : List V} {g : ℕ}
+  {z : ATSPCore.Cells.SCell V I b k a} (h : z ∈ (ATSPCore.Cells.smallPosLevel V I b k a i).cells l) :
+  ATSPCore.Cells.SmallAllowed V I b k a g z
+ATSPCore.Cells.smallTyLevel_allowed {V I : Type} {b k a : ℕ} {i : Fin k} {l : List (Fin a)} {g : ℕ}
+  {z : ATSPCore.Cells.SCell V I b k a} (h : z ∈ (ATSPCore.Cells.smallTyLevel V I b k a i).cells l) :
+  ATSPCore.Cells.SmallAllowed V I b k a g z
+ATSPCore.Cells.smallBody_uses {V I : Type} [Fintype V] [Fintype I] [ATSPCore.Emit.Enum V] [ATSPCore.Emit.Enum I]
+  [DecidableEq V] [DecidableEq I] {b k a g : ℕ} (hg : (ATSPCore.Circuit.candNet V I b k a).ops.length ≤ g) :
+  ATSPCore.Cells.Cmd.Uses (ATSPCore.Cells.SmallAllowed V I b k a g) (ATSPCore.Cells.smallBody V I b k a)
+ATSPCore.Cells.smallLevels_uses {V I : Type} [Fintype V] [Fintype I] [ATSPCore.Emit.Enum V] [ATSPCore.Emit.Enum I]
+  [DecidableEq V] [DecidableEq I] {b k a g : ℕ} (hg : (ATSPCore.Circuit.candNet V I b k a).ops.length ≤ g) (j : ℕ)
+  (hj : j ≤ k) :
+  ATSPCore.Cells.Cmd.Uses (ATSPCore.Cells.SmallAllowed V I b k a g) (ATSPCore.Cells.smallLevels V I b k a j hj)
+ATSPCore.Cells.smallSearchCmd_uses {V I : Type} [Fintype V] [Fintype I] [ATSPCore.Emit.Enum V] [ATSPCore.Emit.Enum I]
+  [DecidableEq V] [DecidableEq I] {b k a g : ℕ} (hg : (ATSPCore.Circuit.candNet V I b k a).ops.length ≤ g) :
+  ATSPCore.Cells.Cmd.Uses (ATSPCore.Cells.SmallAllowed V I b k a g) (ATSPCore.Cells.smallSearchCmd V I b k a)
+ATSPCore.Cells.mem_smallRoom {V I : Type} [Fintype V] [Fintype I] [ATSPCore.Emit.Enum V] [ATSPCore.Emit.Enum I]
+  [DecidableEq V] [DecidableEq I] {b k a g : ℕ} {z : ATSPCore.Cells.SCell V I b k a}
+  (h : ATSPCore.Cells.SmallAllowed V I b k a g z)
+  (hz : ∀ (i : ATSPCore.Circuit.CandPin V I b k a), z ≠ ATSPCore.Cells.smallIn V I b k a i) :
+  z ∈ ATSPCore.Cells.smallRoom V I b k a g
+ATSPCore.Cells.card_smallRoom {V I : Type} [Fintype V] [Fintype I] [ATSPCore.Emit.Enum V] [ATSPCore.Emit.Enum I]
+  [DecidableEq V] [DecidableEq I] {b k a g : ℕ} (hg : g ≤ ATSPCore.Circuit.candCost (Fintype.card V) k a b) :
+  (ATSPCore.Cells.smallRoom V I b k a g).card ≤ ATSPCore.Cells.smallCells (Fintype.card V) k a b
+ATSPCore.Cells.smallSearchCmd_room {V I : Type} [Fintype V] [Fintype I] [ATSPCore.Emit.Enum V] [ATSPCore.Emit.Enum I]
+  [DecidableEq V] [DecidableEq I] {b k a : ℕ} :
+  (ATSPCore.Cells.smallWork (ATSPCore.Cells.smallSearchCmd V I b k a)).card ≤
+    ATSPCore.Cells.smallCells (Fintype.card V) k a b
+ATSPCore.Cells.cell_smallSearch {V I : Type} [Fintype V] [Fintype I] [ATSPCore.Emit.Enum V] [ATSPCore.Emit.Enum I]
+  [DecidableEq V] [DecidableEq I] {b k a : ℕ} :
+  have n := Fintype.card V;
+  (ATSPCore.Circuit.candNet V I b k a).ops.length ≤ ATSPCore.Circuit.candCost n k a b ∧
+    (ATSPCore.Cells.smallSearchCmd V I b k a).size ≤ ATSPCore.Cells.smallCode n k a b ∧
+      (ATSPCore.Cells.smallWork (ATSPCore.Cells.smallSearchCmd V I b k a)).card ≤ ATSPCore.Cells.smallCells n k a b ∧
+        ∀ (A : ATSPCore.Circuit.Instance V I b) (s : ATSPCore.Cells.Store (ATSPCore.Cells.SCell V I b k a)),
+          s (Sum.inl ATSPCore.Cells.Slot.zero) = false →
+            (∀ (i : ATSPCore.Circuit.Address V I b),
+                s (Sum.inl (ATSPCore.Cells.Slot.input (Sum.inl i))) = ATSPCore.Circuit.fields A i) →
+              s (ATSPCore.Cells.smallHit V I b k a) = false →
+                ∃ s' u,
+                  ATSPCore.Cells.Runs (ATSPCore.Cells.smallSearchCmd V I b k a) s s' u ∧
+                    (s' (ATSPCore.Cells.smallHit V I b k a) = false ↔ ATSPCore.Typed.smallSearch A.w a k = none) ∧
+                      (s' (ATSPCore.Cells.smallHit V I b k a) = true →
+                          ∃ S,
+                            s' (ATSPCore.Cells.smallHit V I b k a) = true ∧
+                              (∀ (v : V), s' (Sum.inl (ATSPCore.Cells.Slot.result v)) = ATSPCore.Circuit.vector S v) ∧
+                                ATSPCore.Typed.Core A.w a S ∧ S.card = k) ∧
+                        u ≤ ATSPCore.Cells.smallTime n k a b
+ATSPCore.Cells.cell_smallSearch_decides (V I : Type) [Fintype V] [Fintype I] [ATSPCore.Emit.Enum V]
+  [ATSPCore.Emit.Enum I] [DecidableEq V] [DecidableEq I] (b a m : ℕ) (hnm : Fintype.card V ≤ 2 * a + m) :
+  have n := Fintype.card V;
+  have k := n - m;
+  ∀ (A : ATSPCore.Circuit.Instance V I b) (s : ATSPCore.Cells.Store (ATSPCore.Cells.SCell V I b k a)),
+    s (Sum.inl ATSPCore.Cells.Slot.zero) = false →
+      (∀ (i : ATSPCore.Circuit.Address V I b),
+          s (Sum.inl (ATSPCore.Cells.Slot.input (Sum.inl i))) = ATSPCore.Circuit.fields A i) →
+        s (ATSPCore.Cells.smallHit V I b k a) = false →
+          ∃ s' u,
+            ATSPCore.Cells.Runs (ATSPCore.Cells.smallSearchCmd V I b k a) s s' u ∧
+              (s' (ATSPCore.Cells.smallHit V I b k a) = false ↔ ATSPCore.Typed.recognizeCore A.w a m = none) ∧
+                (s' (ATSPCore.Cells.smallHit V I b k a) = true →
+                    ∃ S,
+                      s' (ATSPCore.Cells.smallHit V I b k a) = true ∧
+                        (∀ (v : V), s' (Sum.inl (ATSPCore.Cells.Slot.result v)) = ATSPCore.Circuit.vector S v) ∧
+                          ATSPCore.Typed.Core A.w a S ∧ S.card = n - m) ∧
+                  u ≤ ATSPCore.Cells.smallTime n (n - m) a b
+ATSPCore.Cells.smallLevelsTime_le (n k a b j : ℕ) :
+  ATSPCore.Cells.smallLevelsTime n k a b j ≤
+    (n + 1) ^ j * (a + 1) ^ j * (ATSPCore.Cells.smallBodyTime n k a b + j * (7 * n + 7 * a + 16))
+ATSPCore.Cells.smallTime_le (n k a b : ℕ) :
+  ATSPCore.Cells.smallTime n k a b ≤
+    (n + 1) ^ k * (a + 1) ^ k * (ATSPCore.Cells.smallBodyTime n k a b + k * (7 * n + 7 * a + 16))
+ATSPCore.Cells.smallTime_closed (n k a b : ℕ) (hk : k ≤ 2 * a) :
+  ATSPCore.Cells.smallTime n k a b ≤
+    (n + 1) ^ (2 * a) * (a + 1) ^ (2 * a) * (ATSPCore.Cells.smallBodyTime n k a b + k * (7 * n + 7 * a + 16))
+ATSPCore.Cells.Level.not_cells_of {A α : Type} [DecidableEq A] {L : ATSPCore.Cells.Level A α} {l : List α}
+  {P : A → Prop} {z : A} (hc : ∀ z ∈ L.cells l, ¬P z) (hz : P z) : z ∉ L.cells l
+ATSPCore.Cells.Level.not_rest_of {A α : Type} [DecidableEq A] {L : ATSPCore.Cells.Level A α} {l : List α} {z : A}
+  (h : z ∉ L.cells l) : z ∉ L.rest l
+ATSPCore.Cells.nest_mono (r c : ℕ) {k t t' : ℕ} : t ≤ t' → ATSPCore.Cells.nest r c k t ≤ ATSPCore.Cells.nest r c k t'
+ATSPCore.Cells.nest_le (r c k t : ℕ) : ATSPCore.Cells.nest r c k t ≤ (r + 1) ^ k * (t + k * c)
+ATSPCore.Cells.levelTime_nest (r t : ℕ) : ATSPCore.Cells.levelTime r t ≤ ATSPCore.Cells.nest r (7 * r + 8) 1 t
+ATSPCore.Cells.levelTime_le (r t : ℕ) : ATSPCore.Cells.levelTime r t ≤ (r + 1) * (t + (7 * r + 8))
+ATSPCore.Cells.bits_true {p : Prop} {inst : Decidable p} (h : p) : decide p = true
+ATSPCore.Cells.bits_of_true {p : Prop} {inst : Decidable p} (h : decide p = true) : p
+ATSPCore.Cells.decide_iff {p q : Prop} {ip : Decidable p} {iq : Decidable q} (h : p ↔ q) : decide p = decide q
+ATSPCore.Cells.decide_of_eq {p q : Prop} {ip : Decidable p} {iq : Decidable q} (h : decide p = decide q) (hp : p) : q
+def ATSPCore.Typed.RectS : {V : Type} → (V → V → ℤ) → (V → V → Prop) → V → V → V → V → Prop :=
+fun {V} w S u u' v v' =>
+  S u u' ∧ u ≠ u' ∧ u ≠ v ∧ u ≠ v' ∧ u' ≠ v ∧ u' ≠ v' ∧ v ≠ v' ∧ w u v + w u' v' ≠ w u v' + w u' v
+def ATSPCore.Typed.TriS : {V : Type} → (V → V → ℤ) → (V → V → Prop) → V → V → V → Prop :=
+fun {V} w S x y z => S x y ∧ S x z ∧ x ≠ y ∧ x ≠ z ∧ y ≠ z ∧ w x y + w y z + w z x ≠ w x z + w z y + w y x
+def ATSPCore.Typed.ClearS : {V : Type} → (V → V → ℤ) → (V → V → Prop) → Finset V → Prop :=
+fun {V} w S U =>
+  (∀ u ∈ U, ∀ u' ∈ U, ∀ v ∈ U, ∀ v' ∈ U, ¬ATSPCore.Typed.RectS w S u u' v v') ∧
+    ∀ x ∈ U, ∀ y ∈ U, ∀ z ∈ U, ¬ATSPCore.Typed.TriS w S x y z
+def ATSPCore.Typed.candMap : {V : Type} → {k a : ℕ} → (Fin k → V) → (Fin k → Fin a) → ℕ → V → ℕ :=
+fun {V} {k a} pos ty a_1 => Function.extend pos (fun i => ↑(ty i)) ↑a_1
+def ATSPCore.Typed.candSet : {V : Type} → {k : ℕ} → [DecidableEq V] → (Fin k → V) → Finset V :=
+fun {V} {k} [DecidableEq V] pos => Finset.image pos Finset.univ
+def ATSPCore.Typed.SameType : {V : Type} → {k a : ℕ} → (Fin k → V) → (Fin k → Fin a) → V → V → Prop :=
+fun {V} {k a} pos ty u u' => ∃ i j, pos i = u ∧ pos j = u' ∧ ty i = ty j
+def ATSPCore.Typed.sameOf : {V : Type} → {a : ℕ} → (V → Fin a → Prop) → V → V → Prop :=
+fun {V} {a} tw u u' => ∃ t, tw u t ∧ tw u' t
+def ATSPCore.Circuit.noRectS : {X V : Type} →
+  (X → V → V → Prop) → (X → V → V → ℤ) → V → V → V → V → ATSPCore.Circuit.Wire X :=
+fun {X V} σ w u u' v v' x =>
+  ¬σ x u u' ∨ u = u' ∨ u = v ∨ u = v' ∨ u' = v ∨ u' = v' ∨ v = v' ∨ w x u v + w x u' v' = w x u v' + w x u' v
+def ATSPCore.Circuit.noTriS : {X V : Type} →
+  (X → V → V → Prop) → (X → V → V → ℤ) → V → V → V → ATSPCore.Circuit.Wire X :=
+fun {X V} σ w x y z a =>
+  ¬σ a x y ∨ ¬σ a x z ∨ x = y ∨ x = z ∨ y = z ∨ w a x y + w a y z + w a z x = w a x z + w a z y + w a y x
+def ATSPCore.Circuit.rectSCost : ℕ → ℕ → ℕ :=
+fun c b => c + ATSPCore.Circuit.pairEqCost b + 4
+def ATSPCore.Circuit.triSCost : ℕ → ℕ → ℕ :=
+fun c b => 2 * c + ATSPCore.Circuit.tripleEqCost b + 6
+def ATSPCore.Circuit.sameCost : ℕ → ℕ → ℕ → ℕ :=
+fun n c b =>
+  ATSPCore.Circuit.allCost n
+        (ATSPCore.Circuit.allCost n
+          (ATSPCore.Circuit.allCost n (ATSPCore.Circuit.allCost n (ATSPCore.Circuit.rectSCost c b)))) +
+      ATSPCore.Circuit.allCost n
+        (ATSPCore.Circuit.allCost n (ATSPCore.Circuit.allCost n (ATSPCore.Circuit.triSCost c b))) +
+    1
+def ATSPCore.Circuit.sameClean : {X : Type} →
+  {G : ATSPCore.Circuit.Bank X} →
+    {b c : ℕ} →
+      {V : Type} →
+        [DecidableEq V] →
+          [inst : Fintype V] →
+            [ATSPCore.Emit.Enum V] →
+              (σ : X → V → V → Prop) →
+                ((u u' : V) → ATSPCore.Circuit.Has G c fun x => σ x u u') →
+                  (w : X → V → V → ℤ) →
+                    ((u v : V) → ATSPCore.Circuit.TableBits G b fun x => w x u v) →
+                      {M : V → ATSPCore.Circuit.Wire X} →
+                        ATSPCore.Circuit.Into (ATSPCore.Circuit.Bank.of M) G →
+                          ATSPCore.Circuit.Has G (ATSPCore.Circuit.sameCost (Fintype.card V) c b) fun x =>
+                            ATSPCore.Typed.ClearS (w x) (σ x) (ATSPCore.Circuit.members M x) :=
+fun {X} {G} {b c} {V} [DecidableEq V] [Fintype V] [ATSPCore.Emit.Enum V] σ same w j {M} h =>
+  have rectangle := fun q =>
+    have ne := (same q.1 q.2.1).neg;
+    have lab :=
+      ATSPCore.Circuit.Has.lit G
+        (q.1 = q.2.1 ∨ q.1 = q.2.2.1 ∨ q.1 = q.2.2.2 ∨ q.2.1 = q.2.2.1 ∨ q.2.1 = q.2.2.2 ∨ q.2.2.1 = q.2.2.2);
+    have eq := ATSPCore.Circuit.rectEq w j q;
+    (((ne.bin lab Or).bin eq Or).convert ⋯).mono ⋯;
+  have triangle := fun q =>
+    have ne1 := (same q.1 q.2.1).neg;
+    have ne2 := (same q.1 q.2.2).neg;
+    have lab := ATSPCore.Circuit.Has.lit G (q.1 = q.2.1 ∨ q.1 = q.2.2 ∨ q.2.1 = q.2.2);
+    have eq := ATSPCore.Circuit.triEq w j q;
+    ((((ne1.bin ne2 Or).bin lab Or).bin eq Or).convert ⋯).mono ⋯;
+  have first :=
+    ATSPCore.Circuit.allMembers h
+      (fun u a =>
+        ∀ u' ∈ ATSPCore.Circuit.members M a,
+          ∀ v ∈ ATSPCore.Circuit.members M a,
+            ∀ v' ∈ ATSPCore.Circuit.members M a, ATSPCore.Circuit.noRectS σ w u u' v v' a)
+      fun u =>
+      ATSPCore.Circuit.allMembers h
+        (fun u' a =>
+          ∀ v ∈ ATSPCore.Circuit.members M a,
+            ∀ v' ∈ ATSPCore.Circuit.members M a, ATSPCore.Circuit.noRectS σ w u u' v v' a)
+        fun u' =>
+        ATSPCore.Circuit.allMembers h
+          (fun v a => ∀ v' ∈ ATSPCore.Circuit.members M a, ATSPCore.Circuit.noRectS σ w u u' v v' a) fun v =>
+          ATSPCore.Circuit.allMembers h (ATSPCore.Circuit.noRectS σ w u u' v) fun v' => rectangle (u, u', v, v');
+  have second :=
+    ATSPCore.Circuit.allMembers h
+      (fun x a =>
+        ∀ y ∈ ATSPCore.Circuit.members M a, ∀ z ∈ ATSPCore.Circuit.members M a, ATSPCore.Circuit.noTriS σ w x y z a)
+      fun x =>
+      ATSPCore.Circuit.allMembers h (fun y a => ∀ z ∈ ATSPCore.Circuit.members M a, ATSPCore.Circuit.noTriS σ w x y z a)
+        fun y => ATSPCore.Circuit.allMembers h (ATSPCore.Circuit.noTriS σ w x y) fun z => triangle (x, y, z);
+  have cost := ⋯;
+  have both := (first.bin second And).convert ⋯;
+  both.mono cost
+def ATSPCore.Circuit.sameCleanTest : {X : Type} →
+  {G : ATSPCore.Circuit.Bank X} →
+    {b c : ℕ} →
+      {V : Type} →
+        [DecidableEq V] →
+          [inst : Fintype V] →
+            [ATSPCore.Emit.Enum V] →
+              (σ : X → V → V → Prop) →
+                ((u u' : V) → ATSPCore.Circuit.Has G c fun x => σ x u u') →
+                  (w : X → V → V → ℤ) →
+                    ((u v : V) → ATSPCore.Circuit.TableBits G b fun x => w x u v) →
+                      ATSPCore.Circuit.CleanTest G (ATSPCore.Circuit.sameCost (Fintype.card V) c b) fun x =>
+                        ATSPCore.Typed.ClearS (w x) (σ x) :=
+fun {X} {G} {b c} {V} [DecidableEq V] [Fintype V] [ATSPCore.Emit.Enum V] σ same w j {D} {M'} i h =>
+  ATSPCore.Circuit.sameClean σ (fun u u' => (same u u').weaken i) w (fun u v => (j u v).weaken i) h
+@[reducible] def ATSPCore.Circuit.Cand : Type → Type → ℕ → ℕ → ℕ → Type :=
+fun V I b k a => ATSPCore.Circuit.Instance V I b × (Fin k → V) × (Fin k → Fin a)
+@[reducible] def ATSPCore.Circuit.CandPin : Type → Type → ℕ → ℕ → ℕ → Type :=
+fun V I b k a => ATSPCore.Circuit.Address V I b ⊕ Fin k × V ⊕ Fin k × Fin a
+@[reducible] def ATSPCore.Circuit.CandOut : Type → Type :=
+fun V => V ⊕ Unit ⊕ Unit
+def ATSPCore.Circuit.candLoad : {V I : Type} →
+  {b k a : ℕ} → ATSPCore.Circuit.Cand V I b k a → ATSPCore.Circuit.CandPin V I b k a → Bool :=
+fun {V I} {b k a} z =>
+  Sum.elim (ATSPCore.Circuit.fields z.1)
+    (Sum.elim
+      (fun x =>
+        match x with
+        | (i, v) => decide (z.2.1 i = v))
+      fun x =>
+      match x with
+      | (i, t) => decide (z.2.2 i = t))
+def ATSPCore.Circuit.posGiven : (V I : Type) →
+  (b k a : ℕ) → (i : Fin k) → (v : V) → (ATSPCore.Circuit.given ATSPCore.Circuit.candLoad).At fun z => z.2.1 i = v :=
+fun V I b k a i v => ⟨Sum.inr (Sum.inl (i, v)), ⋯⟩
+def ATSPCore.Circuit.tyGiven : (V I : Type) →
+  (b k a : ℕ) →
+    (i : Fin k) → (t : Fin a) → (ATSPCore.Circuit.given ATSPCore.Circuit.candLoad).At fun z => z.2.2 i = t :=
+fun V I b k a i t => ⟨Sum.inr (Sum.inr (i, t)), ⋯⟩
+def ATSPCore.Circuit.candPrices : (V I : Type) →
+  (b k a : ℕ) →
+    (u v : V) → ATSPCore.Circuit.TableBits (ATSPCore.Circuit.given ATSPCore.Circuit.candLoad) b fun z => z.1.w u v :=
+fun V I b k a u v => { bound := ⋯, read := fun i hi => ⟨Sum.inl (Sum.inl (u, v, ⟨i, ⋯⟩)), ⋯⟩ }
+def ATSPCore.Circuit.candSetWire : (V I : Type) →
+  (b k a : ℕ) → [DecidableEq V] → V → ATSPCore.Circuit.Cand V I b k a → Prop :=
+fun V I b k a [DecidableEq V] v z => v ∈ ATSPCore.Typed.candSet z.2.1
+def ATSPCore.Circuit.candTypeWire : (V I : Type) → (b k a : ℕ) → V → Fin a → ATSPCore.Circuit.Cand V I b k a → Prop :=
+fun V I b k a v t z => ∃ i, z.2.1 i = v ∧ z.2.2 i = t
+def ATSPCore.Circuit.candSetCost : ℕ → ℕ → ℕ :=
+fun n k => n * (k + 1)
+def ATSPCore.Circuit.candSetWires : (V I : Type) →
+  [inst : Fintype V] →
+    [ATSPCore.Emit.Enum V] →
+      [inst_2 : DecidableEq V] →
+        (b k a : ℕ) →
+          ATSPCore.Circuit.Makes (ATSPCore.Circuit.given ATSPCore.Circuit.candLoad)
+            (ATSPCore.Circuit.candSetCost (Fintype.card V) k)
+            (ATSPCore.Circuit.Bank.of (ATSPCore.Circuit.candSetWire V I b k a)) :=
+fun V I [Fintype V] [ATSPCore.Emit.Enum V] [DecidableEq V] b k a =>
+  (ATSPCore.Circuit.make (fun v z => v ∈ ATSPCore.Typed.candSet z.2.1) fun v =>
+        (ATSPCore.Circuit.any (fun i z => z.2.1 i = v) fun i =>
+              ATSPCore.Circuit.Has.input (ATSPCore.Circuit.posGiven V I b k a i v)).convert
+          ⋯).mono
+    ⋯
+def ATSPCore.Circuit.candTypeCost : ℕ → ℕ → ℕ → ℕ :=
+fun n k a => n * a * (2 * k + 1)
+def ATSPCore.Circuit.candTypeWires : (V I : Type) →
+  [inst : Fintype V] →
+    [ATSPCore.Emit.Enum V] →
+      [DecidableEq V] →
+        (b k a : ℕ) →
+          ATSPCore.Circuit.Makes (ATSPCore.Circuit.given ATSPCore.Circuit.candLoad)
+            (ATSPCore.Circuit.candTypeCost (Fintype.card V) k a)
+            (ATSPCore.Circuit.Bank.of fun p => ATSPCore.Circuit.candTypeWire V I b k a p.1 p.2) :=
+fun V I [Fintype V] [ATSPCore.Emit.Enum V] [DecidableEq V] b k a =>
+  (ATSPCore.Circuit.make (fun p x => ∃ i, x.2.1 i = p.1 ∧ x.2.2 i = p.2) fun p =>
+        ATSPCore.Circuit.any (fun i z => z.2.1 i = p.1 ∧ z.2.2 i = p.2) fun i =>
+          (ATSPCore.Circuit.Has.input (ATSPCore.Circuit.posGiven V I b k a i p.1)).bin
+            (ATSPCore.Circuit.Has.input (ATSPCore.Circuit.tyGiven V I b k a i p.2)) And).mono
+    ⋯
+def ATSPCore.Circuit.candBaseCost : ℕ → ℕ → ℕ → ℕ :=
+fun n k a => ATSPCore.Circuit.candSetCost n k + ATSPCore.Circuit.candTypeCost n k a
+def ATSPCore.Circuit.candBase : (V I : Type) →
+  [inst : Fintype V] →
+    [ATSPCore.Emit.Enum V] →
+      [inst_2 : DecidableEq V] →
+        (b k a : ℕ) →
+          ATSPCore.Circuit.Makes (ATSPCore.Circuit.given ATSPCore.Circuit.candLoad)
+            (ATSPCore.Circuit.candBaseCost (Fintype.card V) k a)
+            (ATSPCore.Circuit.Bank.of (ATSPCore.Circuit.candSetWire V I b k a) ∪
+              ATSPCore.Circuit.Bank.of fun p => ATSPCore.Circuit.candTypeWire V I b k a p.1 p.2) :=
+fun V I [Fintype V] [ATSPCore.Emit.Enum V] [DecidableEq V] b k a =>
+  (ATSPCore.Circuit.candSetWires V I b k a).pair (ATSPCore.Circuit.candTypeWires V I b k a)
+def ATSPCore.Circuit.candBank : (V I : Type) →
+  (b k a : ℕ) → [DecidableEq V] → ATSPCore.Circuit.Bank (ATSPCore.Circuit.Cand V I b k a) :=
+fun V I b k a [DecidableEq V] =>
+  ATSPCore.Circuit.given ATSPCore.Circuit.candLoad ∪
+    (ATSPCore.Circuit.Bank.of (ATSPCore.Circuit.candSetWire V I b k a) ∪
+      ATSPCore.Circuit.Bank.of fun p => ATSPCore.Circuit.candTypeWire V I b k a p.1 p.2)
+def ATSPCore.Circuit.candSetInto : (V I : Type) →
+  (b k a : ℕ) →
+    [inst : DecidableEq V] →
+      ATSPCore.Circuit.Into (ATSPCore.Circuit.Bank.of (ATSPCore.Circuit.candSetWire V I b k a))
+        (ATSPCore.Circuit.candBank V I b k a) :=
+fun V I b k a [DecidableEq V] => ATSPCore.Circuit.Into.left.trans ATSPCore.Circuit.Into.right
+def ATSPCore.Circuit.candSameRel : (V I : Type) → (b k a : ℕ) → ATSPCore.Circuit.Cand V I b k a → V → V → Prop :=
+fun V I b k a z => ATSPCore.Typed.sameOf fun v t => ATSPCore.Circuit.candTypeWire V I b k a v t z
+def ATSPCore.Circuit.distinctCost : ℕ → ℕ → ℕ :=
+fun n k => k * k * (2 * n + 6) + 2
+def ATSPCore.Circuit.candDistinct : (V I : Type) →
+  [inst : Fintype V] →
+    [ATSPCore.Emit.Enum V] →
+      [DecidableEq V] →
+        (b k a : ℕ) →
+          ATSPCore.Circuit.Has (ATSPCore.Circuit.given ATSPCore.Circuit.candLoad)
+            (ATSPCore.Circuit.distinctCost (Fintype.card V) k) fun z => Function.Injective z.2.1 :=
+fun V I [Fintype V] [ATSPCore.Emit.Enum V] [DecidableEq V] b k a =>
+  have same := fun p =>
+    ATSPCore.Circuit.any (fun v z => z.2.1 p.1 = v ∧ z.2.1 p.2 = v) fun v =>
+      (ATSPCore.Circuit.Has.input (ATSPCore.Circuit.posGiven V I b k a p.1 v)).bin
+        (ATSPCore.Circuit.Has.input (ATSPCore.Circuit.posGiven V I b k a p.2 v)) And;
+  have pair := fun p =>
+    ((same p).neg.bin (ATSPCore.Circuit.Has.lit (ATSPCore.Circuit.given ATSPCore.Circuit.candLoad) (p.1 = p.2))
+          Or).convert
+      ⋯;
+  have everyPair := ATSPCore.Circuit.every (fun p z => z.2.1 p.1 = z.2.1 p.2 → p.1 = p.2) pair;
+  (everyPair.mono ⋯).convert ⋯
+def ATSPCore.Circuit.typeGiven : (V I : Type) →
+  (b k a : ℕ) →
+    [inst : DecidableEq V] →
+      (u : V) → (t : Fin a) → (ATSPCore.Circuit.candBank V I b k a).At (ATSPCore.Circuit.candTypeWire V I b k a u t) :=
+fun V I b k a [DecidableEq V] u t => ⟨Sum.inr (Sum.inr (u, t)), ⋯⟩
+def ATSPCore.Circuit.candSame : (V I : Type) →
+  [inst : DecidableEq V] →
+    (b k a : ℕ) →
+      (u u' : V) →
+        ATSPCore.Circuit.Has (ATSPCore.Circuit.candBank V I b k a) (2 * a + 1) fun z =>
+          ATSPCore.Circuit.candSameRel V I b k a z u u' :=
+fun V I [DecidableEq V] b k a u u' =>
+  (ATSPCore.Circuit.any
+        (fun t z => ATSPCore.Circuit.candTypeWire V I b k a u t z ∧ ATSPCore.Circuit.candTypeWire V I b k a u' t z)
+        fun t =>
+        (ATSPCore.Circuit.Has.input (ATSPCore.Circuit.typeGiven V I b k a u t)).bin
+          (ATSPCore.Circuit.Has.input (ATSPCore.Circuit.typeGiven V I b k a u' t)) And).mono
+    ⋯
+def ATSPCore.Circuit.candClear : (V I : Type) →
+  [inst : Fintype V] →
+    [ATSPCore.Emit.Enum V] →
+      [inst_2 : DecidableEq V] →
+        (b k a : ℕ) →
+          ATSPCore.Circuit.Has (ATSPCore.Circuit.candBank V I b k a)
+            (ATSPCore.Circuit.sameCost (Fintype.card V) (2 * a + 1) b) fun z =>
+            ATSPCore.Typed.ClearS z.1.w (ATSPCore.Circuit.candSameRel V I b k a z) (ATSPCore.Typed.candSet z.2.1) :=
+fun V I [Fintype V] [ATSPCore.Emit.Enum V] [DecidableEq V] b k a =>
+  (ATSPCore.Circuit.sameClean (ATSPCore.Circuit.candSameRel V I b k a) (ATSPCore.Circuit.candSame V I b k a)
+        (fun z => z.1.w) (fun u v => (ATSPCore.Circuit.candPrices V I b k a u v).weaken ATSPCore.Circuit.Into.left)
+        (ATSPCore.Circuit.candSetInto V I b k a)).convert
+    ⋯
+def ATSPCore.Circuit.candOutWire : (V I : Type) →
+  (b k a : ℕ) → [DecidableEq V] → ATSPCore.Circuit.CandOut V → ATSPCore.Circuit.Cand V I b k a → Prop :=
+fun V I b k a [DecidableEq V] o z =>
+  match o with
+  | Sum.inl v => ATSPCore.Circuit.candSetWire V I b k a v z
+  | Sum.inr (Sum.inl val) => Function.Injective z.2.1
+  | Sum.inr (Sum.inr val) =>
+    ATSPCore.Typed.ClearS z.1.w (ATSPCore.Circuit.candSameRel V I b k a z) (ATSPCore.Typed.candSet z.2.1)
+def ATSPCore.Circuit.candRawBank : (V I : Type) →
+  (b k a : ℕ) → [DecidableEq V] → ATSPCore.Circuit.Bank (ATSPCore.Circuit.Cand V I b k a) :=
+fun V I b k a [DecidableEq V] =>
+  ATSPCore.Circuit.candBank V I b k a ∪
+    ({fun z => Function.Injective z.2.1} ∪
+      {fun z => ATSPCore.Typed.ClearS z.1.w (ATSPCore.Circuit.candSameRel V I b k a z) (ATSPCore.Typed.candSet z.2.1)})
+def ATSPCore.Circuit.candOutInto : (V I : Type) →
+  (b k a : ℕ) →
+    [inst : DecidableEq V] →
+      ATSPCore.Circuit.Into (ATSPCore.Circuit.Bank.of (ATSPCore.Circuit.candOutWire V I b k a))
+        (ATSPCore.Circuit.candRawBank V I b k a) :=
+fun V I b k a [DecidableEq V] ⦃p⦄ h =>
+  Subtype.casesOn h fun o property =>
+    property ▸
+      Sum.casesOn (motive := fun t =>
+        o = t →
+          (ATSPCore.Circuit.candRawBank V I b k a).At
+            ((ATSPCore.Circuit.Bank.of (ATSPCore.Circuit.candOutWire V I b k a)).wire o))
+        o (fun v h => ⋯ ▸ ⟨Sum.inl (Sum.inr (Sum.inl v)), ⋯⟩)
+        (fun o' h =>
+          ⋯ ▸
+            Sum.casesOn (motive := fun t =>
+              o' = t →
+                (ATSPCore.Circuit.candRawBank V I b k a).At
+                  ((ATSPCore.Circuit.Bank.of (ATSPCore.Circuit.candOutWire V I b k a)).wire (Sum.inr o')))
+              o' (fun val h => ⋯ ▸ ⟨Sum.inr (Sum.inl ()), ⋯⟩) (fun val h => ⋯ ▸ ⟨Sum.inr (Sum.inr ()), ⋯⟩) ⋯)
+        ⋯
+def ATSPCore.Circuit.candCost : ℕ → ℕ → ℕ → ℕ → ℕ :=
+fun n k a b =>
+  ATSPCore.Circuit.candBaseCost n k a + ATSPCore.Circuit.distinctCost n k + ATSPCore.Circuit.sameCost n (2 * a + 1) b
+def ATSPCore.Circuit.candProgram : (V I : Type) →
+  [inst : Fintype V] →
+    [ATSPCore.Emit.Enum V] →
+      [inst_2 : DecidableEq V] →
+        (b k a : ℕ) →
+          ATSPCore.Circuit.Makes (ATSPCore.Circuit.given ATSPCore.Circuit.candLoad)
+            (ATSPCore.Circuit.candCost (Fintype.card V) k a b)
+            (ATSPCore.Circuit.Bank.of (ATSPCore.Circuit.candOutWire V I b k a)) :=
+fun V I [Fintype V] [ATSPCore.Emit.Enum V] [DecidableEq V] b k a =>
+  (((ATSPCore.Circuit.candBase V I b k a).chain
+            (ATSPCore.Circuit.Makes.pair ((ATSPCore.Circuit.candDistinct V I b k a).weaken ATSPCore.Circuit.Into.left)
+                (ATSPCore.Circuit.candClear V I b k a)).both).out
+        (ATSPCore.Circuit.candOutInto V I b k a)).mono
+    ⋯
+def ATSPCore.Circuit.candNet : (V I : Type) →
+  [inst : Fintype V] →
+    [Fintype I] →
+      [ATSPCore.Emit.Enum V] →
+        [DecidableEq V] →
+          (b k a : ℕ) → ATSPCore.Circuit.Net (ATSPCore.Circuit.CandPin V I b k a) (ATSPCore.Circuit.CandOut V) :=
+fun V I [Fintype V] [Fintype I] [ATSPCore.Emit.Enum V] [DecidableEq V] b k a =>
+  (ATSPCore.Circuit.candProgram V I b k a).net
+inductive ATSPCore.Cells.SmallAux : Type → ℕ → ℕ → Type
+number of parameters: 3
+constructors:
+ATSPCore.Cells.SmallAux.waitPos : {V : Type} → {k a : ℕ} → Fin k → V → ATSPCore.Cells.SmallAux V k a
+ATSPCore.Cells.SmallAux.seenPos : {V : Type} → {k a : ℕ} → Fin k → ATSPCore.Cells.SmallAux V k a
+ATSPCore.Cells.SmallAux.goPos : {V : Type} → {k a : ℕ} → Fin k → ATSPCore.Cells.SmallAux V k a
+ATSPCore.Cells.SmallAux.waitTy : {V : Type} → {k a : ℕ} → Fin k → Fin a → ATSPCore.Cells.SmallAux V k a
+ATSPCore.Cells.SmallAux.seenTy : {V : Type} → {k a : ℕ} → Fin k → ATSPCore.Cells.SmallAux V k a
+ATSPCore.Cells.SmallAux.goTy : {V : Type} → {k a : ℕ} → Fin k → ATSPCore.Cells.SmallAux V k a
+ATSPCore.Cells.SmallAux.distinct : {V : Type} → {k a : ℕ} → ATSPCore.Cells.SmallAux V k a
+ATSPCore.Cells.SmallAux.clear : {V : Type} → {k a : ℕ} → ATSPCore.Cells.SmallAux V k a
+ATSPCore.Cells.SmallAux.hit : {V : Type} → {k a : ℕ} → ATSPCore.Cells.SmallAux V k a
+@[reducible] def ATSPCore.Cells.SCell : Type → Type → ℕ → ℕ → ℕ → Type :=
+fun V I b k a => ATSPCore.Cells.Slot (ATSPCore.Circuit.CandPin V I b k a) V ⊕ ATSPCore.Cells.SmallAux V k a
+def ATSPCore.Cells.smallPosCell : (V I : Type) → (b k a : ℕ) → Fin k → V → ATSPCore.Cells.SCell V I b k a :=
+fun V I b k a i v => Sum.inl (ATSPCore.Cells.Slot.input (Sum.inr (Sum.inl (i, v))))
+def ATSPCore.Cells.smallTyCell : (V I : Type) → (b k a : ℕ) → Fin k → Fin a → ATSPCore.Cells.SCell V I b k a :=
+fun V I b k a i t => Sum.inl (ATSPCore.Cells.Slot.input (Sum.inr (Sum.inr (i, t))))
+def ATSPCore.Cells.smallHit : (V I : Type) → (b k a : ℕ) → ATSPCore.Cells.SCell V I b k a :=
+fun V I b k a => Sum.inr ATSPCore.Cells.SmallAux.hit
+def ATSPCore.Cells.smallDistinct : (V I : Type) → (b k a : ℕ) → ATSPCore.Cells.SCell V I b k a :=
+fun V I b k a => Sum.inr ATSPCore.Cells.SmallAux.distinct
+def ATSPCore.Cells.smallClear : (V I : Type) → (b k a : ℕ) → ATSPCore.Cells.SCell V I b k a :=
+fun V I b k a => Sum.inr ATSPCore.Cells.SmallAux.clear
+def ATSPCore.Cells.smallPosLevel : (V I : Type) →
+  (b k a : ℕ) → Fin k → ATSPCore.Cells.Level (ATSPCore.Cells.SCell V I b k a) V :=
+fun V I b k a i =>
+  { wait := fun v => Sum.inr (ATSPCore.Cells.SmallAux.waitPos i v), cur := ATSPCore.Cells.smallPosCell V I b k a i,
+    seen := Sum.inr (ATSPCore.Cells.SmallAux.seenPos i), go := Sum.inr (ATSPCore.Cells.SmallAux.goPos i) }
+def ATSPCore.Cells.smallTyLevel : (V I : Type) →
+  (b k a : ℕ) → Fin k → ATSPCore.Cells.Level (ATSPCore.Cells.SCell V I b k a) (Fin a) :=
+fun V I b k a i =>
+  { wait := fun t => Sum.inr (ATSPCore.Cells.SmallAux.waitTy i t), cur := ATSPCore.Cells.smallTyCell V I b k a i,
+    seen := Sum.inr (ATSPCore.Cells.SmallAux.seenTy i), go := Sum.inr (ATSPCore.Cells.SmallAux.goTy i) }
+def ATSPCore.Cells.smallIn : (V I : Type) →
+  (b k a : ℕ) → ATSPCore.Circuit.CandPin V I b k a → ATSPCore.Cells.SCell V I b k a :=
+fun V I b k a x =>
+  match x with
+  | Sum.inl i => Sum.inl (ATSPCore.Cells.Slot.input (Sum.inl i))
+  | Sum.inr (Sum.inl (i, v)) => ATSPCore.Cells.smallPosCell V I b k a i v
+  | Sum.inr (Sum.inr (i, t)) => ATSPCore.Cells.smallTyCell V I b k a i t
+def ATSPCore.Cells.smallOuts : (V : Type) →
+  [inst : Fintype V] → [ATSPCore.Emit.Enum V] → List (ATSPCore.Circuit.CandOut V) :=
+fun V [Fintype V] [ATSPCore.Emit.Enum V] =>
+  List.map Sum.inl (ATSPCore.Emit.Enum.items V) ++ [Sum.inr (Sum.inl ()), Sum.inr (Sum.inr ())]
+def ATSPCore.Cells.smallOutCell : (V I : Type) →
+  (b k a : ℕ) → ATSPCore.Circuit.CandOut V → ATSPCore.Cells.SCell V I b k a :=
+fun V I b k a x =>
+  match x with
+  | Sum.inl v => Sum.inl (ATSPCore.Cells.Slot.result v)
+  | Sum.inr (Sum.inl val) => Sum.inr ATSPCore.Cells.SmallAux.distinct
+  | Sum.inr (Sum.inr val) => Sum.inr ATSPCore.Cells.SmallAux.clear
+def ATSPCore.Cells.smallBody : (V I : Type) →
+  [inst : Fintype V] →
+    [inst_1 : Fintype I] →
+      [ATSPCore.Emit.Enum V] →
+        [ATSPCore.Emit.Enum I] →
+          [DecidableEq V] → [DecidableEq I] → (b k a : ℕ) → ATSPCore.Cells.Cmd (ATSPCore.Cells.SCell V I b k a) :=
+fun V I [Fintype V] [Fintype I] [ATSPCore.Emit.Enum V] [ATSPCore.Emit.Enum I] [DecidableEq V] [DecidableEq I] b k a =>
+  (ATSPCore.Cells.netCmd (Sum.inl ATSPCore.Cells.Slot.zero) (ATSPCore.Cells.smallIn V I b k a)
+        (fun t => Sum.inl (ATSPCore.Cells.Slot.tape t)) (ATSPCore.Circuit.candNet V I b k a)
+        (ATSPCore.Cells.smallOuts V) (ATSPCore.Cells.smallOutCell V I b k a)).seq
+    (ATSPCore.Cells.Cmd.test (ATSPCore.Cells.smallDistinct V I b k a)
+      (ATSPCore.Cells.Cmd.test (ATSPCore.Cells.smallClear V I b k a)
+        (ATSPCore.Cells.put true (ATSPCore.Cells.smallHit V I b k a)) ATSPCore.Cells.Cmd.nop)
+      ATSPCore.Cells.Cmd.nop)
+def ATSPCore.Cells.smallTyRun : (V I : Type) →
+  [inst : Fintype V] →
+    [inst_1 : Fintype I] →
+      [ATSPCore.Emit.Enum V] →
+        [ATSPCore.Emit.Enum I] →
+          [DecidableEq V] →
+            [DecidableEq I] →
+              (b k a : ℕ) →
+                Fin k →
+                  ATSPCore.Cells.Cmd (ATSPCore.Cells.SCell V I b k a) →
+                    ATSPCore.Cells.Cmd (ATSPCore.Cells.SCell V I b k a) :=
+fun V I [Fintype V] [Fintype I] [ATSPCore.Emit.Enum V] [ATSPCore.Emit.Enum I] [DecidableEq V] [DecidableEq I] b k a i
+    body =>
+  (ATSPCore.Cells.smallTyLevel V I b k a i).run (Fintype.card (Fin a)) (ATSPCore.Emit.Enum.items (Fin a))
+    (ATSPCore.Cells.smallHit V I b k a) body
+def ATSPCore.Cells.smallLevels : (V I : Type) →
+  [inst : Fintype V] →
+    [inst_1 : Fintype I] →
+      [ATSPCore.Emit.Enum V] →
+        [ATSPCore.Emit.Enum I] →
+          [DecidableEq V] →
+            [DecidableEq I] → (b k a j : ℕ) → j ≤ k → ATSPCore.Cells.Cmd (ATSPCore.Cells.SCell V I b k a) :=
+fun V I [Fintype V] [Fintype I] [ATSPCore.Emit.Enum V] [ATSPCore.Emit.Enum I] [DecidableEq V] [DecidableEq I] b k a x
+    x_1 =>
+  Nat.brecOn (motive := fun x => x ≤ k → ATSPCore.Cells.Cmd (ATSPCore.Cells.SCell V I b k a)) x
+    (ATSPCore.Cells.smallLevels._f V I b k a) x_1
+def ATSPCore.Cells.smallSearchCmd : (V I : Type) →
+  [inst : Fintype V] →
+    [inst_1 : Fintype I] →
+      [ATSPCore.Emit.Enum V] →
+        [ATSPCore.Emit.Enum I] →
+          [DecidableEq V] → [DecidableEq I] → (b k a : ℕ) → ATSPCore.Cells.Cmd (ATSPCore.Cells.SCell V I b k a) :=
+fun V I [Fintype V] [Fintype I] [ATSPCore.Emit.Enum V] [ATSPCore.Emit.Enum I] [DecidableEq V] [DecidableEq I] b k a =>
+  ATSPCore.Cells.smallLevels V I b k a k ⋯
+def ATSPCore.Cells.smallBodyTime : ℕ → ℕ → ℕ → ℕ → ℕ :=
+fun n k a b => ATSPCore.Circuit.candCost n k a b + n + 5
+def ATSPCore.Cells.smallLevelsTime : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ :=
+fun x x_1 x_2 x_3 x_4 =>
+  Nat.brecOn (motive := fun x => ℕ → ℕ → ℕ → ℕ → ℕ) x_4 ATSPCore.Cells.smallLevelsTime._f x x_1 x_2 x_3
+def ATSPCore.Cells.smallTime : ℕ → ℕ → ℕ → ℕ → ℕ :=
+fun n k a b => ATSPCore.Cells.smallLevelsTime n k a b k
+def ATSPCore.Cells.smallBodyCode : ℕ → ℕ → ℕ → ℕ → ℕ :=
+fun n k a b => 2 * ATSPCore.Circuit.candCost n k a b + 2 * n + 13
+def ATSPCore.Cells.smallLevelsCode : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ :=
+fun x x_1 x_2 x_3 x_4 =>
+  Nat.brecOn (motive := fun x => ℕ → ℕ → ℕ → ℕ → ℕ) x_4 ATSPCore.Cells.smallLevelsCode._f x x_1 x_2 x_3
+def ATSPCore.Cells.smallCode : ℕ → ℕ → ℕ → ℕ → ℕ :=
+fun n k a b => ATSPCore.Cells.smallLevelsCode n k a b k
+def ATSPCore.Cells.smallCells : ℕ → ℕ → ℕ → ℕ → ℕ :=
+fun n k a b => ATSPCore.Circuit.candCost n k a b + n + 4 + k * (n + a + 4)
+structure ATSPCore.Cells.SmallLoaded (V I : Type) (b k a : ℕ) (A : ATSPCore.Circuit.Instance V I b)
+  (s : ATSPCore.Cells.Store (ATSPCore.Cells.SCell V I b k a)) : Prop
+number of parameters: 7
+fields:
+  ATSPCore.Cells.SmallLoaded.zero : s (Sum.inl ATSPCore.Cells.Slot.zero) = false
+  ATSPCore.Cells.SmallLoaded.input : ∀ (i : ATSPCore.Circuit.Address V I b),
+      s (Sum.inl (ATSPCore.Cells.Slot.input (Sum.inl i))) = ATSPCore.Circuit.fields A i
+constructor:
+  ATSPCore.Cells.SmallLoaded.mk {V I : Type} {b k a : ℕ} {A : ATSPCore.Circuit.Instance V I b}
+    {s : ATSPCore.Cells.Store (ATSPCore.Cells.SCell V I b k a)} (zero : s (Sum.inl ATSPCore.Cells.Slot.zero) = false)
+    (input :
+      ∀ (i : ATSPCore.Circuit.Address V I b),
+        s (Sum.inl (ATSPCore.Cells.Slot.input (Sum.inl i))) = ATSPCore.Circuit.fields A i) :
+    ATSPCore.Cells.SmallLoaded V I b k a A s
+def ATSPCore.Cells.SmallData : (V I : Type) → (b k a : ℕ) → ATSPCore.Cells.SCell V I b k a → Prop :=
+fun V I b k a x =>
+  match x with
+  | Sum.inl ATSPCore.Cells.Slot.zero => True
+  | Sum.inl (ATSPCore.Cells.Slot.input (Sum.inl val)) => True
+  | x => False
+def ATSPCore.Cells.SmallAnswer : (V I : Type) → (b k a : ℕ) → ATSPCore.Cells.SCell V I b k a → Prop :=
+fun V I b k a x =>
+  match x with
+  | Sum.inr ATSPCore.Cells.SmallAux.hit => True
+  | Sum.inl (ATSPCore.Cells.Slot.result v) => True
+  | x => False
+def ATSPCore.Cells.smallIndex : (V I : Type) → (b k a : ℕ) → ATSPCore.Cells.SCell V I b k a → Option (Fin k) :=
+fun V I b k a x =>
+  match x with
+  | Sum.inl (ATSPCore.Cells.Slot.input (Sum.inr (Sum.inl (i, snd)))) => some i
+  | Sum.inl (ATSPCore.Cells.Slot.input (Sum.inr (Sum.inr (i, snd)))) => some i
+  | Sum.inr (ATSPCore.Cells.SmallAux.waitPos i v) => some i
+  | Sum.inr (ATSPCore.Cells.SmallAux.seenPos i) => some i
+  | Sum.inr (ATSPCore.Cells.SmallAux.goPos i) => some i
+  | Sum.inr (ATSPCore.Cells.SmallAux.waitTy i t) => some i
+  | Sum.inr (ATSPCore.Cells.SmallAux.seenTy i) => some i
+  | Sum.inr (ATSPCore.Cells.SmallAux.goTy i) => some i
+  | x => none
+def ATSPCore.Cells.SmallPlain : (V I : Type) → (b k a : ℕ) → ATSPCore.Cells.SCell V I b k a → Prop :=
+fun V I b k a x =>
+  match x with
+  | Sum.inl ATSPCore.Cells.Slot.zero => False
+  | Sum.inl (ATSPCore.Cells.Slot.input (Sum.inl val)) => False
+  | x => True
+def ATSPCore.Cells.SmallWritten : (V I : Type) → (b k a : ℕ) → ℕ → ATSPCore.Cells.SCell V I b k a → Prop :=
+fun V I b k a j z =>
+  (ATSPCore.Cells.smallIndex V I b k a z = none → ATSPCore.Cells.SmallPlain V I b k a z) ∧
+    ∀ (i : Fin k), ATSPCore.Cells.smallIndex V I b k a z = some i → ↑i < j
+inductive ATSPCore.Cells.SmallFixed : (V I : Type) → (b k a : ℕ) → ℕ → ATSPCore.Cells.SCell V I b k a → Prop
+number of parameters: 6
+constructors:
+ATSPCore.Cells.SmallFixed.pos : ∀ {V I : Type} {b k a j : ℕ} (i : Fin k) (v : V),
+  j ≤ ↑i → ATSPCore.Cells.SmallFixed V I b k a j (ATSPCore.Cells.smallPosCell V I b k a i v)
+ATSPCore.Cells.SmallFixed.ty : ∀ {V I : Type} {b k a j : ℕ} (i : Fin k) (t : Fin a),
+  j ≤ ↑i → ATSPCore.Cells.SmallFixed V I b k a j (ATSPCore.Cells.smallTyCell V I b k a i t)
+inductive ATSPCore.Cells.SmallKeep : (V I : Type) → (b k a : ℕ) → ℕ → ATSPCore.Cells.SCell V I b k a → Prop
+number of parameters: 6
+constructors:
+ATSPCore.Cells.SmallKeep.pos : ∀ {V I : Type} {b k a j : ℕ} (i : Fin k) (v : V),
+  j ≤ ↑i → ATSPCore.Cells.SmallKeep V I b k a j (ATSPCore.Cells.smallPosCell V I b k a i v)
+ATSPCore.Cells.SmallKeep.ty : ∀ {V I : Type} {b k a j : ℕ} (i : Fin k) (t : Fin a),
+  j + 1 ≤ ↑i → ATSPCore.Cells.SmallKeep V I b k a j (ATSPCore.Cells.smallTyCell V I b k a i t)
+def ATSPCore.Cells.SmallRejected : {V I : Type} →
+  [DecidableEq V] → {b k a : ℕ} → ATSPCore.Circuit.Instance V I b → (Fin k → V) → (Fin k → Fin a) → Prop :=
+fun {V I} [DecidableEq V] {b k a} A pos ty =>
+  ¬(Function.Injective pos ∧ ATSPCore.Typed.ClearS A.w (ATSPCore.Typed.SameType pos ty) (ATSPCore.Typed.candSet pos))
+structure ATSPCore.Cells.SmallFound (V I : Type) [Fintype V] (b k a : ℕ) (A : ATSPCore.Circuit.Instance V I b)
+  (S : Finset V) (s : ATSPCore.Cells.Store (ATSPCore.Cells.SCell V I b k a)) : Prop
+number of parameters: 9
+fields:
+  ATSPCore.Cells.SmallFound.hit : s (ATSPCore.Cells.smallHit V I b k a) = true
+  ATSPCore.Cells.SmallFound.result : ∀ (v : V), s (Sum.inl (ATSPCore.Cells.Slot.result v)) = ATSPCore.Circuit.vector S v
+  ATSPCore.Cells.SmallFound.core : ATSPCore.Typed.Core A.w a S
+  ATSPCore.Cells.SmallFound.card : S.card = k
+constructor:
+  ATSPCore.Cells.SmallFound.mk {V I : Type} [Fintype V] {b k a : ℕ} {A : ATSPCore.Circuit.Instance V I b} {S : Finset V}
+    {s : ATSPCore.Cells.Store (ATSPCore.Cells.SCell V I b k a)} (hit : s (ATSPCore.Cells.smallHit V I b k a) = true)
+    (result : ∀ (v : V), s (Sum.inl (ATSPCore.Cells.Slot.result v)) = ATSPCore.Circuit.vector S v)
+    (core : ATSPCore.Typed.Core A.w a S) (card : S.card = k) : ATSPCore.Cells.SmallFound V I b k a A S s
+def ATSPCore.Cells.CandMatch : {V I : Type} →
+  [DecidableEq V] →
+    {b k a : ℕ} → ATSPCore.Cells.Store (ATSPCore.Cells.SCell V I b k a) → ℕ → (Fin k → V) → (Fin k → Fin a) → Prop :=
+fun {V I} [DecidableEq V] {b k a} s j pos ty =>
+  ∀ (i : Fin k),
+    j ≤ ↑i →
+      (∀ (v : V), s (ATSPCore.Cells.smallPosCell V I b k a i v) = decide (pos i = v)) ∧
+        ∀ (t : Fin a), s (ATSPCore.Cells.smallTyCell V I b k a i t) = decide (ty i = t)
+def ATSPCore.Cells.CandMarked : {V I : Type} →
+  [DecidableEq V] → {b k a : ℕ} → ATSPCore.Cells.Store (ATSPCore.Cells.SCell V I b k a) → ℕ → Prop :=
+fun {V I} [DecidableEq V] {b k a} s j =>
+  ∀ (i : Fin k),
+    j ≤ ↑i →
+      (∃ x, ∀ (v : V), s (ATSPCore.Cells.smallPosCell V I b k a i v) = decide (v = x)) ∧
+        ∃ t, ∀ (t' : Fin a), s (ATSPCore.Cells.smallTyCell V I b k a i t') = decide (t' = t)
+def ATSPCore.Cells.withPos : {V : Type} → {k : ℕ} → (Fin k → V) → Fin k → V → Fin k → V :=
+fun {V} {k} pos i x j => if j = i then x else pos j
+def ATSPCore.Cells.withTy : {k a : ℕ} → (Fin k → Fin a) → Fin k → Fin a → Fin k → Fin a :=
+fun {k a} ty i x j => if j = i then x else ty j
+def ATSPCore.Cells.SmallAllowed : (V I : Type) → (b k a : ℕ) → ℕ → ATSPCore.Cells.SCell V I b k a → Prop :=
+fun V I b k a g x =>
+  match x with
+  | Sum.inl (ATSPCore.Cells.Slot.tape t) => t < g
+  | Sum.inl ATSPCore.Cells.Slot.zero => True
+  | Sum.inl (ATSPCore.Cells.Slot.input x) => True
+  | Sum.inl (ATSPCore.Cells.Slot.result v) => True
+  | Sum.inr val => True
+  | x => False
+def ATSPCore.Cells.smallWork : {V I : Type} →
+  [Fintype V] →
+    [Fintype I] →
+      {b k a : ℕ} → ATSPCore.Cells.Cmd (ATSPCore.Cells.SCell V I b k a) → Finset (ATSPCore.Cells.SCell V I b k a) :=
+fun {V I} [Fintype V] [Fintype I] {b k a} p =>
+  {z ∈ p.cells | ∀ (i : ATSPCore.Circuit.CandPin V I b k a), z ≠ ATSPCore.Cells.smallIn V I b k a i}
+def ATSPCore.Cells.smallPlace : (V I : Type) →
+  (b k a g : ℕ) →
+    (Fin g ⊕ Option V) ⊕ Fin k × (V ⊕ Fin 2) ⊕ Fin k × (Fin a ⊕ Fin 2) ⊕ Fin 3 → ATSPCore.Cells.SCell V I b k a :=
+fun V I b k a g x =>
+  match x with
+  | Sum.inl (Sum.inl t) => Sum.inl (ATSPCore.Cells.Slot.tape ↑t)
+  | Sum.inl (Sum.inr none) => Sum.inl ATSPCore.Cells.Slot.zero
+  | Sum.inl (Sum.inr (some v)) => Sum.inl (ATSPCore.Cells.Slot.result v)
+  | Sum.inr (Sum.inl (i, Sum.inl v)) => Sum.inr (ATSPCore.Cells.SmallAux.waitPos i v)
+  | Sum.inr (Sum.inl (i, Sum.inr 0)) => Sum.inr (ATSPCore.Cells.SmallAux.seenPos i)
+  | Sum.inr (Sum.inl (i, Sum.inr val)) => Sum.inr (ATSPCore.Cells.SmallAux.goPos i)
+  | Sum.inr (Sum.inr (Sum.inl (i, Sum.inl t))) => Sum.inr (ATSPCore.Cells.SmallAux.waitTy i t)
+  | Sum.inr (Sum.inr (Sum.inl (i, Sum.inr 0))) => Sum.inr (ATSPCore.Cells.SmallAux.seenTy i)
+  | Sum.inr (Sum.inr (Sum.inl (i, Sum.inr val))) => Sum.inr (ATSPCore.Cells.SmallAux.goTy i)
+  | Sum.inr (Sum.inr (Sum.inr 0)) => Sum.inr ATSPCore.Cells.SmallAux.distinct
+  | Sum.inr (Sum.inr (Sum.inr 1)) => Sum.inr ATSPCore.Cells.SmallAux.clear
+  | Sum.inr (Sum.inr (Sum.inr val)) => Sum.inr ATSPCore.Cells.SmallAux.hit
+def ATSPCore.Cells.smallRoom : (V I : Type) →
+  [inst : Fintype V] →
+    [inst_1 : Fintype I] →
+      [ATSPCore.Emit.Enum V] →
+        [ATSPCore.Emit.Enum I] →
+          [DecidableEq V] → [DecidableEq I] → (b k a : ℕ) → ℕ → Finset (ATSPCore.Cells.SCell V I b k a) :=
+fun V I [Fintype V] [Fintype I] [ATSPCore.Emit.Enum V] [ATSPCore.Emit.Enum I] [DecidableEq V] [DecidableEq I] b k a g =>
+  Finset.image (ATSPCore.Cells.smallPlace V I b k a g) Finset.univ
+def ATSPCore.Cells.levelTime : ℕ → ℕ → ℕ :=
+fun r t => (r + 1) * (t + 5 * r + 5) + 2 * r + 3
+def ATSPCore.Cells.nest : ℕ → ℕ → ℕ → ℕ → ℕ :=
+fun r c x x_1 => Nat.brecOn (motive := fun x => ℕ → ℕ) x (ATSPCore.Cells.nest._f r c) x_1
+def ATSPCore.Circuit.rectEq : {X : Type} →
+  {G : ATSPCore.Circuit.Bank X} →
+    {b : ℕ} →
+      {V : Type} →
+        (w : X → V → V → ℤ) →
+          ((u v : V) → ATSPCore.Circuit.TableBits G b fun x => w x u v) →
+            (q : V × V × V × V) →
+              ATSPCore.Circuit.Has G (ATSPCore.Circuit.pairEqCost b) fun x =>
+                w x q.1 q.2.2.1 + w x q.2.1 q.2.2.2 = w x q.1 q.2.2.2 + w x q.2.1 q.2.2.1 :=
+fun {X} {G} {b} {V} w j q =>
+  have f := fun m a => ATSPCore.Circuit.read_signed ⋯ (j a.1 a.2).read;
+  ATSPCore.Circuit.WordBits.equal (b + 2) ((f (b + 3) (q.1, q.2.2.1)).add (f (b + 3) (q.2.1, q.2.2.2)))
+    ((f (b + 3) (q.1, q.2.2.2)).add (f (b + 3) (q.2.1, q.2.2.1))) ⋯
+def ATSPCore.Circuit.triEq : {X : Type} →
+  {G : ATSPCore.Circuit.Bank X} →
+    {b : ℕ} →
+      {V : Type} →
+        (w : X → V → V → ℤ) →
+          ((u v : V) → ATSPCore.Circuit.TableBits G b fun x => w x u v) →
+            (q : V × V × V) →
+              ATSPCore.Circuit.Has G (ATSPCore.Circuit.tripleEqCost b) fun x =>
+                w x q.1 q.2.1 + w x q.2.1 q.2.2 + w x q.2.2 q.1 = w x q.1 q.2.2 + w x q.2.2 q.2.1 + w x q.2.1 q.1 :=
+fun {X} {G} {b} {V} w j q =>
+  have f := fun m a => ATSPCore.Circuit.read_signed ⋯ (j a.1 a.2).read;
+  ATSPCore.Circuit.WordBits.equal (b + 3)
+    (((f (b + 4) (q.1, q.2.1)).add (f (b + 4) (q.2.1, q.2.2))).add (f (b + 4) (q.2.2, q.1)))
+    (((f (b + 4) (q.1, q.2.2)).add (f (b + 4) (q.2.2, q.2.1))).add (f (b + 4) (q.2.1, q.1))) ⋯
 'ATSPCore.Cells.Written.mono' depends on axioms: [propext]
 'ATSPCore.Cells.written_not_data' depends on axioms: [propext]
 'ATSPCore.Cells.hit_not' depends on axioms: [propext]
@@ -2547,6 +3515,107 @@ ATSPCore.Cells.guessTime_nodes (n a b m : ℕ) (hn : 1 ≤ n) (ha : 1 ≤ a) :
 'ATSPCore.Cells.guessTime_closed' depends on axioms: [propext, Quot.sound]
 'ATSPCore.Cells.searchTime_le'' depends on axioms: [propext, Quot.sound]
 'ATSPCore.Cells.guessTime_nodes' depends on axioms: [propext, Quot.sound]
+'ATSPCore.Typed.clearS_map' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Typed.clearS_congr' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Typed.candMap_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Typed.mem_candSet' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Typed.sameOf_cand' does not depend on any axioms
+'ATSPCore.Typed.clearS_sameOf' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Typed.card_candSet' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Typed.core_of_cand' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Typed.exists_candSet' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Typed.extend_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Typed.cand_of_clear' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Typed.cand_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Typed.smallSearch_none_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Typed.smallSearch_none_iff_cand' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Circuit.noRectS_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Circuit.noTriS_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Circuit.members_candSetWire' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Circuit.cand_size' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Circuit.cand_compiled_set' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Circuit.cand_compiled_distinct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Circuit.cand_compiled_clear' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Circuit.cand_compiled_clear'' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Circuit.cand_run_set' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Meter.Poly.same' depends on axioms: [propext, Quot.sound]
+'ATSPCore.Meter.Poly.cand' depends on axioms: [propext, Quot.sound]
+'ATSPCore.Meter.Poly.cand_poly' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Cells.smallWritten_plain' depends on axioms: [propext]
+'ATSPCore.Cells.smallWritten_indexed' depends on axioms: [propext]
+'ATSPCore.Cells.SmallWritten.mono' depends on axioms: [propext]
+'ATSPCore.Cells.small_written_not_data' depends on axioms: [propext]
+'ATSPCore.Cells.small_hit_not' depends on axioms: [propext]
+'ATSPCore.Cells.small_flags_not_answer' depends on axioms: [propext]
+'ATSPCore.Cells.SmallFixed.not_hit' does not depend on any axioms
+'ATSPCore.Cells.SmallFixed.not_written' depends on axioms: [propext, Quot.sound]
+'ATSPCore.Cells.SmallKeep.not_hit' does not depend on any axioms
+'ATSPCore.Cells.SmallKeep.not_written' depends on axioms: [propext, Quot.sound]
+'ATSPCore.Cells.smallPosLevel_quiet' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Cells.smallTyLevel_quiet' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Cells.SmallFixed.not_posLevel' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Cells.SmallKeep.not_tyLevel' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Cells.SmallFixed.not_tyLevel' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Cells.SmallLoaded.congr' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Cells.smallBody_writes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Cells.smallTyRun_writes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Cells.smallLevels_writes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Cells.smallLevels_dataFree' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Cells.smallTyRun_dataFree' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Cells.smallTyLevel_body' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Cells.smallTyRun_body' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Cells.smallTyLevel_apart' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Cells.smallPosLevel_apart' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Cells.SmallFound.congr' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Cells.withPos_self' depends on axioms: [propext, Quot.sound]
+'ATSPCore.Cells.withPos_ne' does not depend on any axioms
+'ATSPCore.Cells.withTy_ne' does not depend on any axioms
+'ATSPCore.Cells.withTy_self' depends on axioms: [propext, Quot.sound]
+'ATSPCore.Cells.small_decide_comm' depends on axioms: [propext]
+'ATSPCore.Cells.CandMatch.ext' depends on axioms: [Quot.sound]
+'ATSPCore.Cells.CandMatch.mono' does not depend on any axioms
+'ATSPCore.Cells.CandMatch.transfer' does not depend on any axioms
+'ATSPCore.Cells.CandMarked.transfer' does not depend on any axioms
+'ATSPCore.Cells.CandMarked.any' depends on axioms: [propext]
+'ATSPCore.Cells.CandMarked.cand' depends on axioms: [propext, Classical.choice]
+'ATSPCore.Cells.CandMatch.pos_eq' does not depend on any axioms
+'ATSPCore.Cells.CandMatch.putTy' depends on axioms: [propext, Quot.sound]
+'ATSPCore.Cells.smallWiring' depends on axioms: [propext]
+'ATSPCore.Cells.smallOutCell_inj' depends on axioms: [propext]
+'ATSPCore.Cells.smallBody_sim' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Cells.smallLevels_sim' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Cells.smallSearchCmd_sim' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Cells.smallSearchCmd_run' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Cells.smallSearchCmd_decides' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Cells.smallOuts_length' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Cells.smallBody_size' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Cells.smallLevels_size' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Cells.smallSearchCmd_size' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Cells.smallIn_allowed' depends on axioms: [propext]
+'ATSPCore.Cells.smallOutCell_allowed' depends on axioms: [propext]
+'ATSPCore.Cells.smallPosLevel_allowed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Cells.smallTyLevel_allowed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Cells.smallBody_uses' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Cells.smallLevels_uses' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Cells.smallSearchCmd_uses' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Cells.mem_smallRoom' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Cells.card_smallRoom' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Cells.smallSearchCmd_room' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Cells.cell_smallSearch' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Cells.cell_smallSearch_decides' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Cells.smallLevelsTime_le' depends on axioms: [propext, Quot.sound]
+'ATSPCore.Cells.smallTime_le' depends on axioms: [propext, Quot.sound]
+'ATSPCore.Cells.smallTime_closed' depends on axioms: [propext, Quot.sound]
+'ATSPCore.Cells.Level.not_cells_of' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Cells.Level.not_rest_of' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Cells.nest_mono' does not depend on any axioms
+'ATSPCore.Cells.nest_le' depends on axioms: [propext, Quot.sound]
+'ATSPCore.Cells.levelTime_nest' depends on axioms: [propext, Quot.sound]
+'ATSPCore.Cells.levelTime_le' depends on axioms: [propext, Quot.sound]
+'ATSPCore.Cells.bits_true' does not depend on any axioms
+'ATSPCore.Cells.bits_of_true' does not depend on any axioms
+'ATSPCore.Cells.decide_iff' depends on axioms: [propext]
+'ATSPCore.Cells.decide_of_eq' does not depend on any axioms
 ATSPCore.Circuit.cell_guess {V I : Type} [Fintype V] [Fintype I] [ATSPCore.Emit.Enum V] [ATSPCore.Emit.Enum I]
   [DecidableEq V] (b a : ℕ) :
   have n := Fintype.card V;
@@ -3805,15 +4874,18 @@ MathProofs.ATSPCore.TypedGuess 54
 MathProofs.ATSPCore.TypedDispatch 17
 MathProofs.ATSPCore.Restricted 49
 MathProofs.ATSPCore.RestrictedRates 11
-MathProofs.ATSPCore.TypedGates 70
+MathProofs.ATSPCore.TypedGates 72
 MathProofs.ATSPCore.TypedRecognition 12
 MathProofs.ATSPCore.TypedGuessGates 175
 MathProofs.ATSPCore.TypedGuessRecognition 11
-MathProofs.ATSPCore.CellEnumerate 98
-MathProofs.ATSPCore.TypedGuessSearch 317
+MathProofs.ATSPCore.CellEnumerate 127
+MathProofs.ATSPCore.TypedGuessSearch 292
+MathProofs.ATSPCore.TypedSmall 25
+MathProofs.ATSPCore.TypedSmallGates 102
+MathProofs.ATSPCore.TypedSmallSearch 282
 MathProofs.ATSPCore 0
-MODULES=168 DECLARATIONS=7057 THEOREMS=4151
-COMPILED=17 [ATSPCore.Circuit.arithmetic, ATSPCore.Guard.guardNet, ATSPCore.Chip.matchNet, ATSPCore.Circuit.oracleNet, ATSPCore.Meter.generatedBank, ATSPCore.Meter.detectNet, ATSPCore.Emit.wiring, ATSPCore.Meter.Pick.stepProgram, ATSPCore.Meter.kit, ATSPCore.Cells.searchCmd, ATSPCore.Cells.frontCmd, ATSPCore.Cells.evalCmd, ATSPCore.Cells.fallCmd, ATSPCore.Cells.recoverCmd, ATSPCore.Circuit.typedNet, ATSPCore.Circuit.guessNet, ATSPCore.Cells.guessSearchCmd]
+MODULES=171 DECLARATIONS=7472 THEOREMS=4384
+COMPILED=19 [ATSPCore.Circuit.arithmetic, ATSPCore.Guard.guardNet, ATSPCore.Chip.matchNet, ATSPCore.Circuit.oracleNet, ATSPCore.Meter.generatedBank, ATSPCore.Meter.detectNet, ATSPCore.Emit.wiring, ATSPCore.Meter.Pick.stepProgram, ATSPCore.Meter.kit, ATSPCore.Cells.searchCmd, ATSPCore.Cells.frontCmd, ATSPCore.Cells.evalCmd, ATSPCore.Cells.fallCmd, ATSPCore.Cells.recoverCmd, ATSPCore.Circuit.typedNet, ATSPCore.Circuit.guessNet, ATSPCore.Cells.guessSearchCmd, ATSPCore.Circuit.candNet, ATSPCore.Cells.smallSearchCmd]
 AXIOMS=3 [Quot.sound, Classical.choice, propext] NONSTANDARD=0
 ```
 
@@ -4026,8 +5098,11 @@ replaying MathProofs.ATSPCore.TypedGuessGates
 replaying MathProofs.ATSPCore.TypedGuessRecognition
 replaying MathProofs.ATSPCore.CellEnumerate
 replaying MathProofs.ATSPCore.TypedGuessSearch
+replaying MathProofs.ATSPCore.TypedSmall
+replaying MathProofs.ATSPCore.TypedSmallGates
+replaying MathProofs.ATSPCore.TypedSmallSearch
 replaying MathProofs.ATSPCore
-REPLAYED=168
+REPLAYED=171
 ```
 
 ## Original kernel replay
