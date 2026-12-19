@@ -1,0 +1,7 @@
+e9cbc9e0baf7645d3ccac657b55a152ed9fdf56462c3459d955d8af91a6bf236  prescribed-cdc-two-full-arm-planes/Coalesce.lean
+a75ac64c2317f6289d425c7110f363d1c38dc102ee8876aa88ca643559144f58  prescribed-cdc-two-full-arm-planes/README.md
+3a36fd57bf47595c31810eb991cdb45744b91991295cc53e3b9f1c824b3eaeef  prescribed-cdc-two-full-arm-planes/SOURCE.sha256
+535d76579a72f9da6f8803c02db492515081c6c85412d30a86ad3d4ac1e6a8d4  prescribed-cdc-two-full-arm-planes/geometry.py
+7f46807e6cd6f69377cbe586f7e4b58297294a2e499284351398bf0a17992855  prescribed-cdc-two-full-arm-planes/independent.cpp
+82c5c1beb6e56fe7509c1decd2b13f508f7dda58ccc1e20151f6b83b145abb79  prescribed-cdc-two-full-arm-planes/producer.cpp
+5405063934416da3214a07cf120a7e792de6549c5979024c615382560d6040f3  prescribed-cdc-two-full-arm-planes/replay.sh

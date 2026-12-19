@@ -1,0 +1,360 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=1in,headheight=14pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,array}
+\usepackage[hyphens]{url}
+\IfFileExists{lmodern.sty}{\usepackage[T1]{fontenc}\usepackage{lmodern}}{}
+\IfFileExists{etoolbox.sty}{%
+  \usepackage[hidelinks]{hyperref}%
+  \hypersetup{pdftitle={Dyadic cycles in projective cubic maps}}%
+}{%
+  \ifdefined\pdfinfo\pdfinfo{/Title (Dyadic cycles in projective cubic maps)}\fi
+}
+\pagestyle{myheadings}
+\markright{\normalfont\small\textsc{Dyadic cycles}\hspace{1em}$\cdot$\hspace{1em}Projective cubic maps}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newcommand{\code}[1]{\textnormal{\texttt{#1}}}
+\newcommand{\head}[1]{\par\medskip\noindent\textbf{#1}\quad\ignorespaces}
+\newcommand{\page}[1]{\clearpage\section{#1}}
+\newcommand{\ok}{\mathcal S}
+\setlength{\emergencystretch}{3em}
+\setlength{\parindent}{1.15em}
+\setlength{\parskip}{3pt}
+\renewcommand{\arraystretch}{1.16}
+\linespread{1.04}
+\raggedbottom
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+{\LARGE\bfseries Dyadic cycles in projective cubic maps\\[4pt]
+with at most nine unmarked vertices\par}
+\vspace{7pt}
+{\small Math Proofs project \enspace$\cdot$\enspace 14 December 2026}
+\end{center}
+
+\begin{abstract}
+We find a simple cycle of length four, eight or sixteen in a polyhedral
+cubic map on the real projective plane if at most nine vertices lie
+outside triangular faces. Shrinking those faces turns each cycle into
+a whole interval of attainable lengths in the original graph. We use
+four kinds of boundaries to restrict the face incidences in the smaller
+map. A tree of 33 integer certificates then rules out every remaining
+possibility, irrespective of the order of the graph. The proof from
+the original map incidences to a simple cycle is formalized in Lean.
+\end{abstract}
+
+\section{The map and its graph}
+
+The Erd\H os--Gy\'arf\'as conjecture asks for a cycle of power-of-two
+length in every finite simple graph of minimum degree at least
+three \cite{powers}. We consider one class of cubic graphs. A vertex
+is \emph{unmarked} if none of the faces through it is a triangle.
+Only facial triangles count. We prove the claim of \cite{source}.
+
+\begin{theorem}\label{thm}
+Let $G$ be a finite connected simple cubic graph with a polyhedral
+cellular embedding in the real projective plane. If at most nine
+vertices are unmarked, $G$ contains a simple cycle of length $4$, $8$
+or $16$.
+\end{theorem}
+
+We use the usual polyhedral convention of simple facial circuits and
+proper face intersections \cite{maps}. At a cubic vertex the three
+sectors belong to different faces. Every pair of those faces shares
+the edge between its sectors, hence meets in precisely the two ends
+of that edge. Distinct vertices cannot belong to the same three faces,
+as this would give three edges between the vertices. Thus two distinct
+vertices are adjacent exactly when they have two faces in common.
+
+In fact the formal input only needs simple facial walks covering
+each edge at least twice, with any two different faces sharing at most
+two vertices. To recover the sectors, note that every face at $x$
+uses two of its three neighbors. A pair of neighbors can occur in
+only one such face, and double coverage forces all three pairs.
+Two faces through $x$ thus share an edge there and no other vertex
+besides its ends. The vertex set of each facial walk, its rim, is
+connected. Finally, for $v$ vertices and $f$ faces we have
+\[
+                 v-3v/2+f=1,\qquad v+2=2f.
+\]
+This is the only surface equation used. The argument works with
+these incidence conditions alone, even without global connectivity.
+
+\page{What survives contraction}
+
+Assume throughout the proof that $G$ has no cycle of any of the
+three target lengths. The facial triangles are disjoint. Indeed, two
+that meet share exactly one edge and their other two-edge paths make
+a simple quadrilateral. No rim has length four either.
+
+\head{Pieces and external edges.}
+Contract each triangular face to a marked vertex, leaving each
+unmarked vertex as a singleton. Write $H$ for the graph with these
+pieces as vertices and retain edges between different pieces.
+Every vertex in a triangle has exactly one edge leaving it. If two
+edges joined the same two pieces, at least one piece would be a
+triangle. For two triangles join the two distinct ends in each by
+one triangle edge. For a triangle and a singleton use the two-edge
+path in the triangle. Either choice produces a simple quadrilateral
+in $G$. Thus $H$ is simple and cubic.
+
+\head{The remaining faces.}
+Keep the images of all other rims. A kept rim meets a triangular
+piece in either zero or two vertices, consecutive in the rim. Its
+image is connected and has at least three vertices since the old
+length was at least five. If $d$ is its new length and $u$ is its
+number of singletons, the old length was $2d-u$. In particular,
+$(d,u)=(3,3)$ is impossible for a new face.
+
+Two kept faces meeting at a piece met already. For a triangle this
+follows because two subsets of size two in a set of size three
+intersect. Their common edge is external, since an internal edge
+has the triangle as one of its two faces. Consequently the image
+rims meet precisely in the ends of a retained edge. Each triangular
+piece has six incidences with kept faces, two per such face, hence
+three faces. At a singleton the three old faces remain. Two pieces
+sharing three faces would require distinct external edges between
+them, already excluded. This proves the same map properties for
+$H$. Each contraction subtracts two vertices and one face, preserving
+$v+2=2f$.
+
+\begin{lemma}\label{interval}
+A simple $d$-cycle in $H$ with $u$ unmarked vertices gives simple
+cycles in $G$ of every integer length in
+\[
+                         [\,2d-u,\ 3d-2u\,].
+\]
+\end{lemma}
+\begin{proof}
+Lift its $d$ external edges. At each of the $d-u$ marked vertices
+the entering and leaving edges have different ends in the triangle.
+Connect them by either one or two edges. The pieces are disjoint and
+each is visited once, so the result is simple. Taking the longer
+route in exactly $r$ triangles gives $2d-u+r$ for $0\le r\le d-u$.
+\end{proof}
+
+Write $\ok(d,u)$ when $0\le u\le\min(d,9)$ and the displayed interval
+misses $\{4,8,16\}$. The lemma and the bound on singletons give
+$\ok(d,u)$ for every simple cycle of $H$.
+
+\page{The local tests}
+
+\head{Rims.}
+For $3\le d\le8$, testing $\ok(d,u)$ and excluding $(3,3)$ leaves
+the following list. The index $i$ identifies a face type.
+\[
+\begin{array}{c|rr|rr|rr|rr|rr|rr|rr|rr}
+ i &0&1&2&3&4&5&6&7&8&9&10&11&12&13&14&15\\ \hline
+ d_i &3&4&5&5&5&5&6&6&6&7&7&7&7&8&8&8\\
+ u_i &1&3&0&1&4&5&2&3&6&3&4&5&7&5&6&7
+\end{array}
+\]
+For $d\ge9$, use type 16 if $2d\ge17+u$ and type 17 otherwise.
+In type 17 the interval starts at or below 16, so $3d-2u<16$,
+which forces $u\ge6$. Type 16 has no upper length cutoff.
+
+\head{Two and three faces.}
+Two incident faces of lengths $d,e$ give a simple cycle of length
+$d+e-2$ by omitting their shared edge and joining the complementary
+paths. For the three faces at $x$, discard the two edges through $x$
+on each rim. The three remaining paths join the three different
+neighbors in a circuit. Each pair of rims meets only in $x$ and
+one neighbor, so the interiors are disjoint. This cycle uses every
+vertex of the union except $x$.
+
+Record the sorted triple of types $i\le j\le k$ at $x$ and a bit
+$c$ equal to one for an unmarked vertex. Let $a,b,z$ be the bits of
+the neighbors along the edges opposite the respective faces. Test
+whether \emph{some} three bits work. For the short face in slot $i$
+and for the short pair in slots $i,j$, respectively, require
+\[
+ c+b+z\le u_i\le c+b+z+d_i-3,\qquad
+ \ok(d_i+d_j-2,\,u_i+u_j-c-z).
+\]
+Use the corresponding tests for every short slot and pair. If all
+three are short, require also
+\[
+ \ok(d_i+d_j+d_k-6,\,u_i+u_j+u_k-3c-a-b-z).
+\]
+Here the center was counted three times and each neighbor twice.
+Keeping even the triples for which we ignored tests involving long
+faces gives 394 possible records, 151 marked and 243 unmarked.
+
+\head{Two triangle detours.}
+Each triangular face has exactly one unmarked vertex. Two such faces
+cannot meet, since the resulting $4$-cycle with $u\le2$ lifts to
+length 8. Call an unmarked vertex on such a triangle \emph{special}.
+If a different rim contains two special vertices, it meets their
+disjoint triangles in two disjoint edges, each with one marked end.
+Hence $u<d$. Detouring around one or both triangles inserts one or
+two marked vertices in the rim, so $\ok(d+1,u)$ and $\ok(d+2,u)$
+both hold. This is impossible for types $7,11,14,15,17$. For the
+first four, the second detour reaches 16. For type 17, $9\le d\le12$
+and $6\le u<d$ with $u\le9$, so direct substitution suffices.
+
+\page{Global counts from local information}
+
+Let $n_i$ count the faces of type $i$ and $X_q$ count the vertices
+with record $q=(i,j,k,c)$. Put $f=\sum_i n_i$, $v=\sum_q X_q$ and
+$U=\sum_q cX_q$. We need only the following linear forms in these
+counts. Repeated types in a record occupy separate slots.
+
+\begin{center}
+\begin{tabular}{cl}
+\hline
+Form & What each vertex contributes \\ \hline
+$A_i$ & the number of its slots of type $i$\\
+$B_i$ & the same count if unmarked, zero otherwise\\
+$G_i$ & the same count if special, zero otherwise\\
+$P_{ij}$ & the number of unordered pairs of slots with types $i,j$\\
+\hline
+\end{tabular}
+\end{center}
+A special vertex is recognized by $c=1$ and first slot 0. For
+example, a record $(4,4,4,1)$ contributes three to $P_{44}$ and
+zero to $G_4$.
+
+\head{Incidences.}
+Double counting by vertices and faces, using the type table and
+the two detours, gives
+\begin{align*}
+ 2f-v &=2, & U&\le9,\\
+ A_i &=d_i n_i \quad (i<16), & B_i&=u_i n_i \quad(i<16),\\
+ A_i &\ge9n_i \quad(i=16,17), & G_i&\le n_i \quad(i=7,11,14,15,17),\\
+ 2A_{16}&\ge17n_{16}+B_{16}, & B_{17}&\ge6n_{17}.
+\end{align*}
+There is one further inequality, $f\ge n_4+1$. Otherwise all faces
+are pentagons with four unmarked vertices. Then $5f=3v$ and
+$4f=3U$, so Euler gives $f=6$, $v=10$, $U=8$. Each of the three
+faces through any given unmarked vertex has one marked vertex.
+Some mark occurs on two of those faces, hence is adjacent to the
+given vertex. The two marked vertices and their neighbors therefore
+cover all ten vertices. Their closed neighborhoods have at most
+eight vertices in total, a contradiction.
+
+\head{Using an upper bound.}
+If a case of the proof gives $n_i\le k$, we may add
+\[
+ P_{ij}\le2k n_j\quad(i\ne j),\qquad
+ P_{ii}\le(k-1)n_i.
+\]
+Each pair of distinct faces can contribute at most two common
+vertices. For equal types this gives $2\binom{n_i}{2}$ before
+using the bound. When $k=0$, we may also set $A_i=0$ even for a
+long type. These implications let us use proper face intersections
+without multiplying unknown counts.
+
+\page{An integer certificate for the contradiction}
+
+At each fork split one integral count $w$ into $w\le k$ and
+$w\ge k+1$. Indices $0,\ldots,17$ stand for $n_i$, and 18 stands
+for $U$. The first fork tests $n_{17}\le0$. There are 32 forks and
+33 leaves, with at most 13 tests along a path.
+
+Write each inequality as a row $r\le0$. Use the equality rows
+\[
+ E=2f-v-2,\qquad D_i=A_i-d_i n_i,\qquad C_i=B_i-u_i n_i
+ \quad (i<16).
+\]
+At a leaf form an integer linear combination of rows, allowing
+negative multipliers only for equalities. Use a bound only if
+recorded on the path, and the extra implications of Section 4 only
+with their required upper bounds. Thus a map reaching this leaf
+would give
+\[
+           b+\sum_i \alpha_i n_i+\sum_q \beta_q X_q\ \le\ 0.
+\]
+The certificate checks $b>0$, every $\alpha_i\ge0$ and every
+$\beta_q\ge0$, which contradicts nonnegativity of all counts.
+
+\head{A leaf in full.}
+The leftmost path includes $n_{16},n_{17}\le0$, $n_4\le5$ and
+$U\le8$. Use the following combination, with $\lambda_i$ as in the
+table below.
+\begin{align*}
+ &-35700 E - \sum_{i=0}^{15}\lambda_i D_i
+      +14280 C_1 -2856 C_4 -952 C_7\\
+ &+4200(17n_{16}+B_{16}-2A_{16}) +11900(6n_{17}-B_{17})\\
+ &+476(P_{44}-4n_4)+15540 A_{16}+7140 A_{17}+8568(U-8).
+\end{align*}
+\[
+\begin{array}{c|rrrrrrrr}
+ i &0&1&2&3&4&5&6&7\\
+ \lambda_i &23800&28560&14280&14280&12376&14280&11900&11424\\ \hline
+ i &8&9&10&11&12&13&14&15\\
+ \lambda_i &11900&10200&10200&10200&10200&8925&8925&8925
+\end{array}
+\]
+All face coefficients vanish and $b=71400-8\cdot8568=2856$.
+For instance $(4,4,4,0)$ has coefficient
+$35700-3\cdot12376+3\cdot476=0$. Eight records have coefficient
+zero and the other 386 have positive coefficients.
+
+\head{Exhaustion.}
+The full data are the definitions \code{leaf0} through \code{leaf32}
+and \code{proofTree} in \code{Certificates.lean}. They use 1,253
+nonzero multipliers. The checks above succeed for all
+$33(18+394)=13{,}596$ coefficients, with constants ranging from
+12 to $5{,}242{,}860$. Each fork is exhaustive over the integers.
+Thus no map can satisfy the contrary assumption. This proves
+Theorem~\ref{thm}.\hfill$\square$
+
+\page{An example and a guide to verification}
+
+\head{Why include sixteen?}
+Here is a separate illustration. On $\{\infty,0,1,2,3,4\}$ take
+the ten triangles
+\[
+ A_i=\{\infty,i,i+1\},\qquad B_i=\{i,i+1,i+3\},
+ \qquad i\in\mathbb Z/5\mathbb Z.
+\]
+Each pair occurs twice. The link of each vertex is a simple
+2-regular graph on five vertices, hence a pentagon. This triangulates
+a connected closed surface with $6-15+10=1$, the real projective
+plane. In its dual the $A_i$ form a pentagon in steps of one, the
+$B_i$ a pentagon in steps of two, joined by the edges $A_iB_i$.
+This graph has girth five. A shorter cycle using both pentagons would
+need two matching edges and a pair of indices adjacent in both orders.
+
+Subdivide every triangle by joining a fresh interior point to its
+three corners. In the dual this expands every vertex into a triangle,
+with all vertices now on triangular faces. The dual remains a simple
+polyhedral cubic map because the subdivision is a simplicial
+triangulation. A simple cycle other than a single triangle uses
+exactly two external edges at each triangle it visits, by parity
+and the three available edges. It therefore projects to a simple
+cycle of length at least five and has length at least ten. Yet
+$A_0 A_1 A_2 A_3 B_3 B_0 A_0$ lifts to length 16 by taking four
+long and two short routes. Subdividing just the first triangle
+instead gives nine unmarked vertices and the same circuit lifts to
+length eight.
+
+\head{Formal scope.}
+The Lean theorem \code{ProjectiveNine.projective\_nine} takes
+the original graph and its facial walks, together with
+cubicity, Euler's formula and the bound on unmarked vertices. It
+derives the incidence rules of Section 1. The reduction
+constructs the pieces, their map and the lifts. Paths carry their
+internal vertex sets, so the final witness is a Mathlib walk
+satisfying \code{IsCycle}. The checker proves that the stored list
+of records equals the filtered enumeration, validates each leaf by
+kernel reduction, and justifies the tree by induction. No solver
+output is assumed correct. The passage from a geometric embedding to
+facial walks with Euler characteristic one and the example above
+are outside the formal statement.
+
+\begin{thebibliography}{9}\small
+\bibitem{powers}
+J.~Bensmail, On $q$-power cycles in cubic graphs,
+\emph{Discussiones Mathematicae Graph Theory} \textbf{37} (2017),
+211--220. \url{https://doi.org/10.7151/dmgt.1926}
+\bibitem{maps}
+D.~Eppstein, The topology of bendless three-dimensional orthogonal
+graph drawing, \emph{J. Graph Algorithms Appl.} \textbf{17} (2013),
+35--55. \url{https://arxiv.org/abs/0709.4087}
+\bibitem{source}
+Math Proofs project, \emph{Complete nine-unmarked projective-plane
+subclass} and facial-triangle contraction notes, research dossier,
+PR 169, revision \code{f453b4c16}.
+\end{thebibliography}
+\end{document}

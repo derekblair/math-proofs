@@ -1,0 +1,71 @@
+resolvable 15 135 375
+resolvable 113 135 375
+resolvable 897 135 375
+resolvable 1172 135 81
+resolvable 1346 135 81
+resolvable 1576 135 81
+resolvable 2248 135 81
+resolvable 2340 135 81
+resolvable 2578 135 81
+resolvable 4258 135 81
+resolvable 4376 135 81
+resolvable 4676 135 81
+resolvable 7169 135 375
+components 9 9 9:  4 4 4 1500
+components 27:  711 9 9 729
+all pair kinds 81 81 36 0
+all pair kinds 81 375 36 0
+all pair kinds 375 375 6 324
+split triple 15 113 897 0
+split triple 15 113 7169 0
+split triple 15 897 7169 0
+split triple 113 897 7169 0
+pair 1172 1346 0
+pair 1172 1576 0
+pair 1172 2248 0
+pair 1172 2340 0
+pair 1172 2578 0
+pair 1172 4258 0
+pair 1172 4376 0
+pair 1172 4676 0
+pair 1346 1576 0
+pair 1346 2248 0
+pair 1346 2340 0
+pair 1346 2578 0
+pair 1346 4258 0
+pair 1346 4376 0
+pair 1346 4676 0
+pair 1576 2248 0
+pair 1576 2340 0
+pair 1576 2578 0
+pair 1576 4258 0
+pair 1576 4376 0
+pair 1576 4676 0
+pair 2248 2340 0
+pair 2248 2578 0
+pair 2248 4258 0
+pair 2248 4376 0
+pair 2248 4676 0
+pair 2340 2578 0
+pair 2340 4258 0
+pair 2340 4376 0
+pair 2340 4676 0
+pair 2578 4258 0
+pair 2578 4376 0
+pair 2578 4676 0
+pair 4258 4376 0
+pair 4258 4676 0
+pair 4376 4676 0
+triple 1172 1346 1576 0
+triple 1172 2248 4258 0
+triple 1172 2340 4676 0
+triple 1172 2578 4376 0
+triple 1346 2248 4676 0
+triple 1346 2340 4376 0
+triple 1346 2578 4258 0
+triple 1576 2248 4376 0
+triple 1576 2340 4258 0
+triple 1576 2578 4676 0
+triple 2248 2340 2578 0
+triple 4258 4376 4676 0
+triple total 12 0

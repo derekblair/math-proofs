@@ -1,0 +1,5 @@
+46233 exact synchronized permutations; 249 reversal sizes; full Stirling laws and expectations
+'SyncArithmetic.synchronized_composition' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SyncArithmetic.even_reversal_orbit' depends on axioms: [propext]
+'SameBrick.matched_arc_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SameBrick.fixedAnchorToPrescribedArc' depends on axioms: [propext, Classical.choice, Quot.sound]

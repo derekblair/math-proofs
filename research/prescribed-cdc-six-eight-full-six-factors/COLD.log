@@ -1,0 +1,15 @@
+README.md: OK
+projection6.cpp: OK
+audit6-closure.cpp: OK
+audit.py: OK
+EightFactors.lean: OK
+replay.sh: OK
+exact width<=10 projection closure trials 521205 accepted 10756 orbit/labelled counts 1/6 2/30 7/340 37/5025 38/9870 0/0  full-support low<=10 roots none
+independent direct-point six-support certificate: 85 orbits, 15271 labelled, 809841 joins, 25018 allowed; no full-support root of width <=10
+literal six-support minimum: 11 low words ((0, 1), (2, (3, (4, 5))))
+independent palette recoding 128/128 supports target counts 5,3 and seed axis not majority
+all 254 partial Q3 subsets obey sharp edge boundary law
+seven-factor 5+2 marginal-only obstruction: 45 independent high pairs all cover 28/32
+'EightFactors.all_eight_factor_schedules' depends on axioms: [propext, Quot.sound]
+'EightFactors.numeric_kernel' does not depend on any axioms
+EIGHT FULL-SIX FACTORS REPLAY COMPLETE

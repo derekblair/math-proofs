@@ -1,0 +1,8 @@
+'OppositeHexAtlas.mem_appendCases' depends on axioms: [propext, Quot.sound]
+'OppositeHexAtlas.all_old_fresh_choices' depends on axioms: [propext, Lean.ofReduceBool, Lean.trustCompiler, Quot.sound]
+'OppositeHexAtlas.witness_reflect' depends on axioms: [propext, Quot.sound]
+'OppositeHexAtlas.accepted_cycles' depends on axioms: [propext, Lean.ofReduceBool, Lean.trustCompiler, Quot.sound]
+'OppositeHexAtlas.census' depends on axioms: [propext, Lean.ofReduceBool, Lean.trustCompiler]
+'OppositeHexAtlas.checkedAtlas' depends on axioms: [propext, Lean.ofReduceBool, Lean.trustCompiler]
+'OppositeHexAtlas.closes_reflect' does not depend on any axioms
+'OppositeHexAtlas.accepted_literals' depends on axioms: [propext, Lean.ofReduceBool, Lean.trustCompiler, Quot.sound]

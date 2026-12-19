@@ -1,0 +1,6 @@
+Lean 4.34.1 / Mathlib d13f23b723b8a846827a245b89c10fc7d3f11612
+Standalone input SHA-256: 110f55c70aa8c1a3bb6db787580cfe67e19f3e639c39d24cbfffd9328c7d6f20
+Exit: 0
+StrongCliqueWeighted.gain_hundred_small_geometry: propext, Classical.choice, Quot.sound
+StrongCliqueWeighted.gain_hundred_removed_lt: propext, Quot.sound
+StrongCliqueWeighted.gain_hundred_nonrich_saving: propext, Quot.sound

@@ -1,0 +1,23 @@
+Lean 4.34.1, Mathlib d13f23b723b8a846827a245b89c10fc7d3f11612; exit 0.
+Combined stdin SHA256 2a0e17b6d00e9a3adae34e144a7e3379c494ef30523f72c4c333fa2e432bcd30.
+'StrongCliqueWeighted.exists_even_path' depends on axioms: [propext, Classical.choice, Quot.sound]
+'StrongCliqueWeighted.exists_even_path_fintype' depends on axioms: [propext, Classical.choice, Quot.sound]
+'StrongCliqueWeighted.red_extend' depends on axioms: [propext, Classical.choice, Quot.sound]
+'StrongCliqueWeighted.adjacent_change_or_constant' depends on axioms: [propext, Classical.choice, Quot.sound]
+'StrongCliqueWeighted.cycle_of_long_red' depends on axioms: [propext, Classical.choice, Quot.sound]
+'StrongCliqueWeighted.cycle_of_maximal_short_red' depends on axioms: [propext, Classical.choice, Quot.sound]
+'StrongCliqueWeighted.exists_weighted_cycle' depends on axioms: [propext, Classical.choice, Quot.sound]
+<stdin>:581:30: warning: `if_true` has been deprecated: Use `ite_true` instead
+<stdin>:580:25: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+<stdin>:592:19: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+<stdin>:594:19: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+'StrongCliqueWeighted.red_path_forces_cycle' depends on axioms: [propext, Classical.choice, Quot.sound]
+'StrongCliqueWeighted.weight_as_length_plus_doubled' depends on axioms: [propext, Classical.choice, Quot.sound]
+'StrongCliqueWeighted.twice_doubled_le_weight' depends on axioms: [propext, Quot.sound]
+<stdin>:680:32: warning: `if_true` has been deprecated: Use `ite_true` instead
+<stdin>:692:23: warning: `if_true` has been deprecated: Use `ite_true` instead
+'StrongCliqueWeighted.lift_weighted_walk' depends on axioms: [propext, Quot.sound]
+'StrongCliqueWeighted.cycle_lift' depends on axioms: [propext, Classical.choice, Quot.sound]
+'StrongCliqueWeighted.complete_core_of_no_cycle' depends on axioms: [propext, Classical.choice, Quot.sound]

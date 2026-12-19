@@ -24,7 +24,7 @@ The separator result is not a general classification. The Catalan result does no
 
 ## Reproduce Lean verification
 
-Use Lean 4.34.1 and the built Mathlib checkout at revision `d13f23b723b8a846827a245b89c10fc7d3f11612` (the revision pinned under the repository's `lean/` directory). If Mathlib modules are missing, run `lake exe cache get` in the `lean/` project before verification.
+Use Lean 4.35.0 and the built Mathlib checkout at revision `56a005855ea17e0b0958f73ec801ae140b0a1679` (the revision pinned under the repository's `lean/` directory). If Mathlib modules are missing, run `lake exe cache get` in the `lean/` project before verification.
 
 ```sh
 python3 research/lean-verified-2026-11-25/verify.py lean/.lake/packages/mathlib

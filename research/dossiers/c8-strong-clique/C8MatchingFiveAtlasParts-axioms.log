@@ -1,0 +1,9 @@
+Pinned Mac Lean 4.34.1 arm64-apple-darwin24.6.0 commit 5045d0056413266e57c625dcd7c365b10e377c52, Mathlib d13f23b723b8a846827a245b89c10fc7d3f11612.
+Exact read-only stdin recipes, all exit 0:
+a d8a396b14625a6be81bdfaa7d4e58591dfcbac0f93ef3a62b649ae14ba116475: seed 0 only propext.
+b c598174a1aabf1b809433fae1c230a779928d1e6fa5bbffb79f20ba524d04241: seeds 1–3 only propext.
+cd da653b0d0465bd3796325390ab6c23ad888324aca1d6cfae0cc78304a945bbc8: seeds 4–18 only propext.
+core 1d988b8272da959c2e6dd8393886c76998f3115599f84c916763bc1781531ed1: choose_five_bank_certificate only propext, Quot.sound; support5_atlas_of_certificates and normalized_support5_of_certificates standard axioms.
+pointwise f200aa0dbe92aac126b5d7c67651aca65505e170ba2d17bf347f8d83f157d638: Pointwise.bounds standard axioms.
+charges c8454c44b6e12d3aad384a321f06f42a7ff2fdfc13b07b08f5af8a0387d56fe3: singleton_charge, weighted_incidence_with_charge, edge_bound_with_charge standard axioms.
+No sorryAx or native_decide. The single aggregate exact atlas artifact is still being replayed; individual seed modules and generic transport were checked separately.

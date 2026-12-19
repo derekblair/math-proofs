@@ -1,0 +1,6 @@
+'TomarZeroB.cross_matching_balance' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TomarZeroB.two_base_lines' depends on axioms: [propext, Quot.sound]
+'TomarZeroB.zlines_line_count' depends on axioms: [propext, Quot.sound]
+'TomarZeroB.point_hyperedge_size' depends on axioms: [propext, Quot.sound]
+'TomarZeroB.two_components' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TomarZeroB.induced_neighbor_degree' depends on axioms: [propext, Quot.sound]

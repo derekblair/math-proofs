@@ -1,0 +1,3 @@
+abstract planted graph pencil (1, 4, 7, 10) trial 4 {'candidates': 9, 'covers': 1, 'answers': 1} independent class counts [9, 9, 9, 9] full-cover nodes 37
+genuine KTS with 3 planted and degree-valid augmentation (0, 1, 2, 3) {'candidates': 9, 'covers': 1, 'answers': 0} independent class counts [9, 9, 9, 0] full-cover nodes 2
+genuine KTS all four separately coverable, globally incompatible (0, 1, 2, 3) cover trial 1 {'candidates': 9, 'covers': 1, 'answers': 0} independent class counts [9, 9, 9, 9] full-cover nodes 5

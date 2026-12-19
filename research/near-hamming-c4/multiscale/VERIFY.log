@@ -1,0 +1,5 @@
+uniform radius 0 prototypes 33 mismatch emissions 1633
+uniform radius 1 prototypes 33 mismatch emissions 4899
+uniform radius 2 prototypes 33 mismatch emissions 8165
+uniform radius 11 prototypes 2 mismatch emissions 4508
+PASS {'bilateral affine-noise fixtures': 1, 'difference calls': 10385, 'difference visits': 213698, 'greedy types': 1425, 'heterogeneous fixtures': 600, 'intern lookups': 372917, 'reported differences incl cutoffs': 51035, 'witness fixtures': 50}

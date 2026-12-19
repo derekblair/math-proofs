@@ -1,0 +1,10 @@
+{
+  charts: 136,
+  signs: 1088,
+  dead: 905,
+  positive: 183,
+  emptyAfter: 0,
+  nontrivial: 32,
+  nodes: 672,
+  baseline: 1409092
+}

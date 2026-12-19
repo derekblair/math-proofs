@@ -1,0 +1,3 @@
+'VerticalBridge.all_four' does not depend on any axioms
+'VerticalBridge.coordinate_decomposition' does not depend on any axioms
+'VerticalBridge.palette' depends on axioms: [propext]

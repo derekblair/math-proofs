@@ -1,0 +1,6 @@
+cut-capped minimal stencils 18675
+start 2087 literal 692 canonical targets
+reverse color closure 2784 probes 14809275
+literal births 4973981
+backtrace live masks 166 surviving initial 119
+DONE states 2784 checks 2082295255 color 7026 cut root 3954 adv 1901 states 89

@@ -1,0 +1,2 @@
+'SixMarkedStabilizers.exactly_twenty_one_nonzero' depends on axioms: [propext]
+'SixMarkedStabilizers.square_zero_rank_at_most_one' depends on axioms: [propext]

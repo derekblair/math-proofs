@@ -1,0 +1,5 @@
+'PrescribedContour.all_prescribed' depends on axioms: [propext]
+'PrescribedContour.literal_circuits' depends on axioms: [propext]
+'PrescribedContour.exact_physical_multiplicity' depends on axioms: [propext]
+'PrescribedContour.physical_graph_finite' depends on axioms: [propext]
+'PrescribedContour.relaxed_orientable' depends on axioms: [propext]

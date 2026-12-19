@@ -1,0 +1,8 @@
+exact CBD2 scalar ratio/scale controls: 3328
+toy exhaustive signed-shift automorphisms: 32
+toy partial-common ciphertext/decryption identities: 800
+PASS exact TV, transport and wire arithmetic
+'scalar_tv' does not depend on any axioms
+'random_transport_tail' does not depend on any axioms
+'admissible_column_tail' does not depend on any axioms
+'fixtures' does not depend on any axioms
