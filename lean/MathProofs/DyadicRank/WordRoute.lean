@@ -43,7 +43,8 @@ theorem selectPanel_spec (N : Input n) (xs ys : List (Fin n)) :
   have hb : bill R 3 (plan R o) ≤ cutPrice N 3 xs.toFinset ys.toFinset := by
     unfold cutPrice factorPrice
     dsimp only
-    refine (le_add_of_nonneg_right (by positivity)).trans (le_add_of_nonneg_right ?_)
+    refine (le_add_of_nonneg_right (by positivity)).trans
+      ((le_add_of_nonneg_right ?_).trans (le_add_of_nonneg_right (adjugatePrice_nonneg _ _)))
     unfold projectionPrice tiled
     split <;> positivity
   have hh : 0 ≤ cutPrice N 3 xs.toFinset ys.toFinset := by

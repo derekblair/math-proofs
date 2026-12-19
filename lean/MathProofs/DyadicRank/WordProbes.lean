@@ -231,6 +231,19 @@ theorem probeColumns_le (N : V → List V) (r : ℕ) :
     _ = ((Nat.clog 2 (Fintype.card V) : ℝ) + 1) * (2 * (r:ℝ)) * ((∑ i, (N i).length : ℕ) : ℝ) *
           (Bits.gramRate (Fintype.card V + 1) (limit V) : ℕ) := by rw [← hcast]
 
+omit [DecidableEq V] in
+/-- The probe columns also stay within the first term of the probe rate times
+the input length times the word rate of the plan of `|V|+1`. -/
+theorem probeColumns_le_plan (N : V → List V) (r : ℕ) :
+    ((probeColumns N r : ℕ) : ℝ) ≤
+      ((Nat.clog 2 (Fintype.card V) : ℝ) + 1) * (2 * (r:ℝ)) * ((∑ i, (N i).length : ℕ) : ℝ) *
+        (Bits.gramRate (Bits.planWidth (Fintype.card V + 1)) (limit V) : ℝ) :=
+  (probeColumns_le N r).trans
+    (mul_le_mul_of_nonneg_left
+      (Nat.cast_le.mpr (Route.rate_le (Fintype.card V + 1) (Bits.planWidth (Fintype.card V + 1))
+        (limit V) (by unfold Bits.planWidth; omega)))
+      (by positivity))
+
 /-- The Gram entries of the plans of a host, at the column price of a count,
 stay within the first term of the probe rate times the input length times the
 word rate of WordBasis at `|V|+1`. -/

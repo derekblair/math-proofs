@@ -1393,6 +1393,88 @@ example : (DyadicRank.Bits.gjW 3 5 [0] [0]
 #print axioms DyadicRank.Bits.invert_cost
 #print axioms DyadicRank.Bits.invert_val
 
+/- The adjugates on words. The width parameter of the plan of size 6 is 12.
+On words of 3 bits with three magnitude bits the adjugate cost is 598 at one
+row, 16 for the reduced Gram entry, 435 for the determinant, 99 for the inverse
+and 48 for the scaling, and 2461 at two rows; with one magnitude bit it is
+2589 at two rows. Over `ZMod 5` the reduced Gram entry of a one-vertex host is
+the word 1 in 48 columns, and the Gram matrix of the row {0} on the basis of
+both rows of a two-vertex host is [[1, 1], [1, 2]]; scaling the words of [1]
+by the word 3 gives the words of [3] in 48 columns. -/
+example : DyadicRank.Bits.planWidth 6 = 12 := by decide
+example : DyadicRank.Bits.adjugateCost 3 1 1 = 16 + 435 + 99 + 48 := by decide
+example : DyadicRank.Bits.adjugateCost 3 1 2 = 64 + 977 + 1228 + 192 := by decide
+example : DyadicRank.Bits.adjugateCost 3 3 2 = 192 + 977 + 1228 + 192 := by decide
+example : (DyadicRank.Bits.gramWords 3 3 5 (by decide)
+    (fun _i : Fin 1 => (Finset.univ : Finset (Fin 1))) Finset.univ).2 = 48 := by decide
+example : (DyadicRank.Bits.gramWords 3 3 5 (by decide)
+    (fun _i : Fin 1 => (Finset.univ : Finset (Fin 1))) Finset.univ).1 =
+    DyadicRank.Bits.words
+      (Matrix.of fun _x _y : ↥(Finset.univ : Finset (Fin 1)) => (1 : ZMod 5)) := by decide
+example : (DyadicRank.Bits.gramWords 3 3 5 (by decide)
+    (fun i : Fin 2 => if i = 0 then ({0} : Finset (Fin 2)) else Finset.univ) Finset.univ).1 =
+    DyadicRank.Bits.words (Matrix.of fun i j : ↥(Finset.univ : Finset (Fin 2)) =>
+      if (i : Fin 2) = 1 ∧ (j : Fin 2) = 1 then (2 : ZMod 5) else 1) := by decide
+example : DyadicRank.Bits.scaleWords 3 5 3
+    (DyadicRank.Bits.words (Matrix.of fun _x _y : Fin 1 => (1 : ZMod 5))) =
+    (DyadicRank.Bits.words (Matrix.of fun _x _y : Fin 1 => (3 : ZMod 5)), 48) := by decide
+#check DyadicRank.Bits.adjugate_eq_det_smul_inv
+#check DyadicRank.Bits.planWidth
+#check DyadicRank.Bits.searchLimit_mono
+#check DyadicRank.Bits.moduli_zero
+#check DyadicRank.Bits.moduli_prime
+#check DyadicRank.Bits.prime_fits_det
+#check DyadicRank.Bits.gram_lt
+#check DyadicRank.Bits.gramWords_spec
+#check DyadicRank.Bits.gramDetWords_spec
+#check DyadicRank.Bits.gramInvWords_spec
+#check DyadicRank.Bits.scaleWords_spec
+#check DyadicRank.Bits.adjugateWords_spec
+#check DyadicRank.Bits.adjugateCost_le
+#check DyadicRank.Bits.feed_columns
+#check DyadicRank.Bits.feed_adjugateWords
+#check DyadicRank.Bits.characteristic_le
+#check DyadicRank.Bits.projectWords_le
+#check DyadicRank.Sparse.reconstruction_count
+#check DyadicRank.Sparse.adjugatePrice_le
+#check DyadicRank.Sparse.factorPrice_le
+#check DyadicRank.Sparse.factorElim_le
+#check DyadicRank.Sparse.factorWords_spec
+#check DyadicRank.Sparse.cutElim_le
+#check DyadicRank.Sparse.pricesWords_le
+#check DyadicRank.Sparse.probeColumns_le_plan
+#check DyadicRank.Hier.pricesWords_line
+#check DyadicRank.Hier.wordBudget_le
+#check DyadicRank.Hier.signed_schedule_words
+#print axioms DyadicRank.Bits.adjugate_eq_det_smul_inv
+#print axioms DyadicRank.Bits.planWidth
+#print axioms DyadicRank.Bits.searchLimit_mono
+#print axioms DyadicRank.Bits.moduli_zero
+#print axioms DyadicRank.Bits.moduli_prime
+#print axioms DyadicRank.Bits.prime_fits_det
+#print axioms DyadicRank.Bits.gram_lt
+#print axioms DyadicRank.Bits.gramWords_spec
+#print axioms DyadicRank.Bits.gramDetWords_spec
+#print axioms DyadicRank.Bits.gramInvWords_spec
+#print axioms DyadicRank.Bits.scaleWords_spec
+#print axioms DyadicRank.Bits.adjugateWords_spec
+#print axioms DyadicRank.Bits.adjugateCost_le
+#print axioms DyadicRank.Bits.feed_columns
+#print axioms DyadicRank.Bits.feed_adjugateWords
+#print axioms DyadicRank.Bits.characteristic_le
+#print axioms DyadicRank.Bits.projectWords_le
+#print axioms DyadicRank.Sparse.reconstruction_count
+#print axioms DyadicRank.Sparse.adjugatePrice_le
+#print axioms DyadicRank.Sparse.factorPrice_le
+#print axioms DyadicRank.Sparse.factorElim_le
+#print axioms DyadicRank.Sparse.factorWords_spec
+#print axioms DyadicRank.Sparse.cutElim_le
+#print axioms DyadicRank.Sparse.pricesWords_le
+#print axioms DyadicRank.Sparse.probeColumns_le_plan
+#print axioms DyadicRank.Hier.pricesWords_line
+#print axioms DyadicRank.Hier.wordBudget_le
+#print axioms DyadicRank.Hier.signed_schedule_words
+
 open Lean
 
 #eval show CoreM Unit from do
@@ -1414,7 +1496,7 @@ open Lean
           used := used.insert ax
         checked := checked + 1
       IO.println s!"{m} {data.constNames.size}"
-  unless modules == 139 && checked > 0 do
+  unless modules == 140 && checked > 0 do
     throwError "Unexpected scope: {modules} modules with {checked} declarations"
   IO.println s!"MODULES={modules} DECLARATIONS={checked} THEOREMS={theorems}"
   IO.println s!"AXIOMS={used.size} NONSTANDARD=0"

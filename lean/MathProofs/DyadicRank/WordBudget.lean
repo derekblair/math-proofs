@@ -33,7 +33,7 @@ def planColumns (o : Order V) (N : V → List V) (r : ℕ) : ℝ :=
   (probeColumns N r : ℝ) +
     ((r:ℝ) * ((∑ i, (N i).length : ℕ) : ℝ) +
       rowRate V (Fintype.card V) r 3 * Fintype.card V * depth o) *
-      (Bits.gramRate (Fintype.card V + 1) (limit V) : ℝ)
+      (Bits.gramRate (Bits.planWidth (Fintype.card V + 1)) (limit V) : ℝ)
 
 /-- The columns of the plan of the host: the Gram entries of the plans at the
 column price of a count and the plans in words without them. The plan depends
@@ -116,7 +116,7 @@ theorem pricesWords_line (o : Order V) (N : V → List V) (r : ℕ) (hr : 1 ≤ 
     ((pricesWords N (depth o) o.vertices : ℕ) : ℝ) ≤
       ((r:ℝ) * ((∑ i, (N i).length : ℕ) : ℝ) +
         rowRate V (Fintype.card V) r 3 * Fintype.card V * depth o) *
-        (Bits.gramRate (Fintype.card V + 1) (limit V) : ℝ) :=
+        (Bits.gramRate (Bits.planWidth (Fintype.card V + 1)) (limit V) : ℝ) :=
   (pricesWords_le N (depth o) o.vertices).trans
     (mul_le_mul_of_nonneg_right (totalElimPrice N o r 3 (by norm_num) hr h)
       (by positivity))
@@ -134,36 +134,31 @@ theorem planColumnsOf_le (o : Order V) (N : V → List V) (r : ℕ) (hr : 1 ≤ 
   rw [Nat.cast_add]
   exact add_le_add hprobes hplan
 
-/-- The word budget, the plan once and one residue, is at most the abstract
-budget at the schoolbook exponent times the larger of the two word rates. -/
-theorem wordBudget_le (b : ℕ) (o : Order V) (N : V → List V) (ks : List (Weights V)) (r R : ℕ)
-    (hr : 1 ≤ r) (h : bounded (host N) r (depth o) o.vertices) :
-    wordBudget b o N ks r R ≤
-      budget o N ks r R 3 * max (Bits.gramRate (Fintype.card V + 1) (limit V) : ℝ) (opColumns b) := by
-  have hg : Bits.gramRate (Fintype.card V + 1) (limit V) ≤
-      max (Bits.gramRate (Fintype.card V + 1) (limit V) : ℝ) (opColumns b) := le_max_left _ _
-  have hc : opColumns b ≤ max (Bits.gramRate (Fintype.card V + 1) (limit V) : ℝ) (opColumns b) :=
-    le_max_right _ _
+/-- The word budget, the plan once plus one residue, is at most the abstract
+budget at the schoolbook exponent times any rate above both word rates. -/
+private theorem wordBudget_le_rate (b : ℕ) (o : Order V) (N : V → List V) (ks : List (Weights V))
+    (r R : ℕ) (g : ℝ) (hr : 1 ≤ r)
+    (h : bounded (host N) r (depth o) o.vertices)
+    (hg : Bits.gramRate (Bits.planWidth (Fintype.card V + 1)) (limit V) ≤ g)
+    (hc : opColumns b ≤ g) :
+    wordBudget b o N ks r R ≤ budget o N ks r R 3 * g := by
   have hX : (0:ℝ) ≤ ((Nat.clog 2 (Fintype.card V) : ℝ) + 1) * (2 * (r:ℝ)) *
       ((∑ i, (N i).length : ℕ) : ℝ) := by positivity
   have hp : ((probeColumns N r : ℕ) : ℝ) ≤
-      ((Nat.clog 2 (Fintype.card V) : ℝ) + 1) * (2 * (r:ℝ)) * ((∑ i, (N i).length : ℕ) : ℝ) *
-        max (Bits.gramRate (Fintype.card V + 1) (limit V) : ℝ) (opColumns b) :=
-    (probeColumns_le N r).trans (mul_le_mul_of_nonneg_left hg hX)
+      ((Nat.clog 2 (Fintype.card V) : ℝ) + 1) * (2 * (r:ℝ)) * ((∑ i, (N i).length : ℕ) : ℝ) * g :=
+    (probeColumns_le_plan N r).trans (mul_le_mul_of_nonneg_left hg hX)
   have hplan : planColumns o N r ≤
       (probeRate (Fintype.card V) r * ((∑ i, (N i).length : ℕ) : ℝ) +
-        rowRate V (Fintype.card V) r 3 * Fintype.card V * depth o) *
-        max (Bits.gramRate (Fintype.card V + 1) (limit V) : ℝ) (opColumns b) := by
+        rowRate V (Fintype.card V) r 3 * Fintype.card V * depth o) * g := by
     have hA : 0 ≤ (r:ℝ) * ((∑ i, (N i).length : ℕ) : ℝ) +
         rowRate V (Fintype.card V) r 3 * Fintype.card V * depth o := by
       unfold rowRate
       positivity
     have h2 : ((r:ℝ) * ((∑ i, (N i).length : ℕ) : ℝ) +
           rowRate V (Fintype.card V) r 3 * Fintype.card V * depth o) *
-          (Bits.gramRate (Fintype.card V + 1) (limit V) : ℝ) ≤
+          (Bits.gramRate (Bits.planWidth (Fintype.card V + 1)) (limit V) : ℝ) ≤
         ((r:ℝ) * ((∑ i, (N i).length : ℕ) : ℝ) +
-          rowRate V (Fintype.card V) r 3 * Fintype.card V * depth o) *
-          max (Bits.gramRate (Fintype.card V + 1) (limit V) : ℝ) (opColumns b) :=
+          rowRate V (Fintype.card V) r 3 * Fintype.card V * depth o) * g :=
       mul_le_mul_of_nonneg_left hg hA
     unfold planColumns
     refine (add_le_add hp h2).trans_eq ?_
@@ -182,7 +177,7 @@ theorem wordBudget_le (b : ℕ) (o : Order V) (N : V → List V) (ks : List (Wei
       (((internal ks * o.vertices.length * pathRate (depth o) r R : ℕ) : ℝ) +
       (o.vertices.length : ℝ) *
           ((ks.length + 3 + depth o * (2 * (10 * ks.length + 20) * R ^ ks.length + 3) : ℕ) : ℝ)) *
-        max (Bits.gramRate (Fintype.card V + 1) (limit V) : ℝ) (opColumns b) := by
+        g := by
     rw [← add_mul]
     exact mul_le_mul_of_nonneg_left hc hX
   have hp' := planColumnsOf_le o N r hr h
@@ -200,17 +195,25 @@ theorem wordBudget_le (b : ℕ) (o : Order V) (N : V → List V) (ks : List (Wei
       (((internal ks * o.vertices.length * pathRate (depth o) r R : ℕ) : ℝ) +
         (o.vertices.length : ℝ) *
           ((ks.length + 3 + depth o * (2 * (10 * ks.length + 20) * R ^ ks.length + 3) : ℕ) : ℝ))) *
-      max (Bits.gramRate (Fintype.card V + 1) (limit V) : ℝ) (opColumns b) =
+      g =
       (probeRate (Fintype.card V) r * ((∑ i, (N i).length : ℕ) : ℝ) +
-        rowRate V (Fintype.card V) r 3 * Fintype.card V * depth o) *
-        max (Bits.gramRate (Fintype.card V + 1) (limit V) : ℝ) (opColumns b) +
+        rowRate V (Fintype.card V) r 3 * Fintype.card V * depth o) * g +
       (((internal ks * o.vertices.length * pathRate (depth o) r R : ℕ) : ℝ) +
         (o.vertices.length : ℝ) *
           ((ks.length + 3 + depth o * (2 * (10 * ks.length + 20) * R ^ ks.length + 3) : ℕ) : ℝ)) *
-        max (Bits.gramRate (Fintype.card V + 1) (limit V) : ℝ) (opColumns b) := by ring
+        g := by ring
   rw [show wordBudget b o N ks r R = (planColumnsOf o N : ℝ) + residueBudget b o N ks r R from rfl, hb,
     hrw]
   exact add_le_add (hp'.trans hplan) h2
+
+/-- The word budget, the plan once plus one residue, is at most the abstract
+budget at the schoolbook exponent times the larger of the two word rates. -/
+theorem wordBudget_le (b : ℕ) (o : Order V) (N : V → List V) (ks : List (Weights V)) (r R : ℕ)
+    (hr : 1 ≤ r) (h : bounded (host N) r (depth o) o.vertices) :
+    wordBudget b o N ks r R ≤
+      budget o N ks r R 3 *
+        max (Bits.gramRate (Bits.planWidth (Fintype.card V + 1)) (limit V) : ℝ) (opColumns b) :=
+  wordBudget_le_rate b o N ks r R _ hr h (le_max_left _ _) (le_max_right _ _)
 
 /-- Every residue at a prime on words of `b` bits stays within the residue
 budget. -/
