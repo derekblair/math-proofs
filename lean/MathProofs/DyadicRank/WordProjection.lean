@@ -239,83 +239,127 @@ theorem feed_adjugateWords (b k p : ℕ) (hp : p.Prime) (hb : p ≤ 2^b) (R : I 
   rw [(adjugateWords_spec b k hp hb R s hg hD).1]
   exact feed_numerator b k p hp hb R s hx x y
 
-/-- The tile products of the projection of one factor at every reconstruction
-characteristic in the width of the plan of `|I|+1`, with the adjugates built
-on words. The reconstruction characteristics avoid the determinant of the
-Gram matrix; a singular Gram matrix has none. -/
-def projectWords (R : I → Finset J) (s : Finset I) : ℕ :=
+/-! ### The projection in words, its value and its two charges -/
+
+/-- One reconstruction characteristic of a basis on words: the prime, the
+words of the adjugate of the reduced Gram matrix, the words fed by them (the
+tile products of the projection at the characteristic) and the columns of the
+adjugate and of the tile products. -/
+structure CharWords (I : Type) [Fintype I] (s : Finset I) where
+  /-- The reconstruction prime. -/
+  prime : ℕ
+  /-- The words of the adjugate of the reduced Gram matrix. -/
+  adjugate : Matrix s s ℕ
+  /-- The words of the tile products of the projection. -/
+  fed : Matrix I s ℕ
+  /-- The columns of the adjugate. -/
+  adjugateColumns : ℕ
+  /-- The columns of the tile products. -/
+  fedColumns : ℕ
+
+/-- The reconstruction characteristics of a basis with their primality: the
+primes of the signed CRT list at the radius that avoid the determinant of the
+Gram matrix. A singular Gram matrix has none. -/
+def characteristics (R : I → Finset J) (s : Finset I) : List {p : ℕ // p.Prime} :=
+  List.pmap (fun p hpr => ⟨p, hpr⟩) (moduli (gram R s).det.natAbs (radius J s.card))
+    (moduli_prime _ _)
+
+omit [Fintype I] [Fintype K] [DecidableEq K] in
+theorem characteristics_length (R : I → Finset J) (s : Finset I) :
+    (characteristics R s).length = (moduli (gram R s).det.natAbs (radius J s.card)).length :=
+  List.length_pmap
+
+omit [Fintype I] [Fintype K] [DecidableEq K] in
+theorem characteristics_mem (R : I → Finset J) (s : Finset I) (q : {p : ℕ // p.Prime}) :
+    q ∈ characteristics R s ↔ q.val ∈ moduli (gram R s).det.natAbs (radius J s.card) := by
+  constructor
+  · intro h
+    obtain ⟨a, ha, he⟩ := List.mem_pmap.mp h
+    have : a = q.val := congrArg Subtype.val he
+    rw [← this]
+    exact ha
+  · intro h
+    exact List.mem_pmap.mpr ⟨q.val, h, rfl⟩
+
+omit [Fintype K] [DecidableEq K] in
+/-- The words of the projection at one reconstruction characteristic: the
+adjugate of the reduced Gram matrix on words and the tile products fed by it,
+with the columns of both. -/
+def charWords (b k : ℕ) (R : I → Finset J) (s : Finset I) (p : {p : ℕ // p.Prime}) :
+    CharWords I s :=
+  let A := adjugateWords b k p.val p.property R s
+  let F := feed b k p.val R s A.1
+  ⟨p.val, A.1, F.1, A.2, F.2⟩
+
+omit [Fintype K] [DecidableEq K] in
+/-- The projection of a basis in words: for every reconstruction
+characteristic, the pair of the prime and the fed words (the tile products of
+the projection at that characteristic); the columns of the tile products at
+every characteristic; and the columns of the adjugates at every
+characteristic, the adjugate charge of the basis. -/
+structure WordProjection (I : Type) [Fintype I] (s : Finset I) where
+  /-- The pairs of each reconstruction prime and the words fed at it. -/
+  residues : List (ℕ × Matrix I s ℕ)
+  /-- The columns of the tile products at every characteristic. -/
+  feedColumns : ℕ
+  /-- The columns of the adjugates at every characteristic. -/
+  adjugateColumns : ℕ
+
+/-- The columns of the projection in words: the tile products and the
+adjugates at every reconstruction characteristic. -/
+def WordProjection.columns {I : Type} [Fintype I] {s : Finset I}
+    (w : WordProjection I s) : ℕ := w.feedColumns + w.adjugateColumns
+
+omit [Fintype K] [DecidableEq K] in
+/-- The projection in words of a basis. At every reconstruction
+characteristic, the overlaps reduced to words are multiplied by the adjugate
+of the reduced Gram matrix built on words (WordAdjugate). The residues of the
+integer numerator at those characteristics are the pairs. -/
+def projectWords (R : I → Finset J) (s : Finset I) : WordProjection I s :=
   let b := wordWidth (planWidth (Fintype.card I + 1)) (limit J)
   let k := Nat.clog 2 (limit J+1)
-  (List.pmap (fun p (hpr : Nat.Prime p) =>
-    (feed b k p R s (adjugateWords b k p hpr R s).1).2 + (adjugateWords b k p hpr R s).2)
-    (moduli (gram R s).det.natAbs (radius J s.card)) (moduli_prime _ _)).sum
+  let cs := (characteristics R s).map (charWords b k R s)
+  ⟨cs.map (fun c => (c.prime, c.fed)), (cs.map (fun c => c.fedColumns)).sum,
+    (cs.map (fun c => c.adjugateColumns)).sum⟩
 
-omit [DecidableEq K] [Fintype K] in
-private theorem ceil_cover (a d : ℕ) (hd : 0 < d) : a ≤ Nat.ceil ((a:ℝ)/d) * d := by
-  have h := (div_le_iff₀ (show (0:ℝ) < d by exact_mod_cast hd)).mp (Nat.le_ceil ((a:ℝ)/d))
-  exact_mod_cast h
+omit [Fintype K] [DecidableEq K] in
+/-- Every pair of the projection is a reconstruction characteristic with the
+words fed by the adjugate on words at that characteristic. -/
+theorem projectWords_mem (R : I → Finset J) (s : Finset I) (q : ℕ × Matrix I s ℕ)
+    (hq : q ∈ (projectWords R s).residues) :
+    ∃ hpr : q.1.Prime, q.1 ∈ moduli (gram R s).det.natAbs (radius J s.card) ∧
+      q.2 = (feed (wordWidth (planWidth (Fintype.card I + 1)) (limit J)) (Nat.clog 2 (limit J+1)) q.1 R s
+        (adjugateWords (wordWidth (planWidth (Fintype.card I + 1)) (limit J)) (Nat.clog 2 (limit J+1)) q.1 hpr R s).1).1 := by
+  simp only [projectWords] at hq
+  obtain ⟨c, hc, he⟩ := List.mem_map.mp hq
+  obtain ⟨p, hp, hc'⟩ := List.mem_map.mp hc
+  subst hc'
+  subst he
+  exact ⟨p.property, (characteristics_mem R s p).mp hp, rfl⟩
 
-omit [DecidableEq K] [Fintype K] in
-private theorem cubes_cover (a d : ℕ) (hd : 0 < d) :
-    a * d * d ≤ Nat.ceil ((a:ℝ)/d) * d ^ 3 := by
-  have hceil := ceil_cover a d hd
-  calc a * d * d = (a * d) * d := by ring
-    _ ≤ (Nat.ceil ((a:ℝ)/d) * d * d) * d := Nat.mul_le_mul_right _ (Nat.mul_le_mul_right _ hceil)
-    _ = Nat.ceil ((a:ℝ)/d) * d ^ 3 := by ring
+omit [Fintype K] [DecidableEq K] in
+/-- Every reconstruction characteristic is the prime of a pair of the
+projection. -/
+theorem projectWords_exists (R : I → Finset J) (s : Finset I) (p : ℕ)
+    (hp : p ∈ moduli (gram R s).det.natAbs (radius J s.card)) :
+    ∃ W, (p, W) ∈ (projectWords R s).residues := by
+  have hm : (⟨p, moduli_prime _ _ p hp⟩ : {p : ℕ // p.Prime}) ∈ characteristics R s :=
+    (characteristics_mem R s _).mpr hp
+  simp only [projectWords]
+  exact ⟨(charWords (wordWidth (planWidth (Fintype.card I + 1)) (limit J)) (Nat.clog 2 (limit J+1)) R s
+      ⟨p, moduli_prime _ _ p hp⟩).fed,
+    List.mem_map.mpr ⟨_, List.mem_map.mpr ⟨_, hm, rfl⟩, rfl⟩⟩
 
-/-- One reconstruction characteristic of the projection, its adjugate
-included, costs at most `|I| d² + 9 d³` cubes of the word rate. -/
-theorem characteristic_le (b k p : ℕ) (hp : p.Prime) (hb : p ≤ 2^b) (R : I → Finset J)
-    (s : Finset I) (hk : Nat.clog 2 (limit J+1) ≤ k)
-    (hD : p.Coprime (gram R s).det.natAbs) :
-    (feed b k p R s (adjugateWords b k p hp R s).1).2 + (adjugateWords b k p hp R s).2 ≤
-      (Fintype.card I * s.card * s.card + 9 * s.card^3) * perCube b k := by
-  have hg : ∀ x' y' : s, (gram R s x' y').natAbs < 2^k := fun x' y' =>
-    (gram_lt R s x' y').trans_le (Nat.pow_le_pow_right (by decide : 0 < 2) hk)
-  have hadj := (adjugateWords_spec b k hp hb R s hg hD).2.trans (adjugateCost_le b k s.card)
-  rcases Nat.eq_zero_or_pos s.card with h0 | h0
-  · rw [h0] at hadj
-    have hz : (adjugateWords b k p hp R s).2 = 0 :=
-      Nat.le_zero.mp (hadj.trans_eq (by simp))
-    rw [feed_columns, hz, h0]
-    simp only [Nat.mul_zero, Nat.zero_mul, Nat.add_zero, Nat.pow_succ, Nat.pow_zero]
-    exact Nat.le_refl _
-  · exact (add_le_add (feed_columns_le b k p R s _ h0) hadj).trans_eq (by ring)
-
-omit [DecidableEq K] [Fintype K] in
-private theorem sum_bound_pmap (P : ℕ → Prop) (f : ∀ p, P p → ℕ) (l : List ℕ)
-    (H : ∀ p ∈ l, P p) (K : ℕ) (h : ∀ p (hp : p ∈ l), f p (H p hp) ≤ K) :
-    (List.pmap f l H).sum ≤ l.length * K := by
-  induction l with
-  | nil => simp [List.pmap]
-  | cons a l ih =>
-    have h1 : (List.pmap f (a :: l) H).sum =
-        f a (H a List.mem_cons_self) +
-          (List.pmap f l (fun p hp => H p (List.mem_cons_of_mem a hp))).sum := rfl
-    refine (le_of_eq h1).trans ?_
-    rw [List.length_cons, Nat.succ_mul]
-    have h2 := Nat.add_le_add (h a List.mem_cons_self)
-      (ih (fun p hp => H p (List.mem_cons_of_mem a hp))
-        (fun p hp => h p (List.mem_cons_of_mem a hp)))
-    omega
-
-omit [DecidableEq K] [Fintype K] in
-/-- The tile products of the projection with their adjugates stay within the
-abstract projection price and adjugate price at the schoolbook exponent times
-the word rate of the plan of `|I|+1`. -/
-theorem projectWords_le (R : I → Finset J) (s : Finset I) :
-    ((projectWords R s : ℕ) : ℝ) ≤
-      (projectionPrice J (Fintype.card I) s.card 3 + adjugatePrice J s.card) *
-        gramRate (planWidth (Fintype.card I + 1)) (limit J) := by
-  let b := wordWidth (planWidth (Fintype.card I + 1)) (limit J)
-  let k := Nat.clog 2 (limit J+1)
-  have hcap : radius J s.card ≤ Gram.cap (Fintype.card I + 1) (limit J) := by
-    refine (radius_le J s.card).trans ?_
-    have hle : s.card + 1 ≤ Fintype.card I + 1 := Nat.succ_le_succ (card_le_univ s)
+omit [Fintype K] [DecidableEq K] in
+private theorem radius_det_le (R : I → Finset J) (s : Finset I) :
+    radius J s.card ≤ Gram.cap (Fintype.card I + 1) (limit J) ∧
+      (gram R s).det.natAbs ≤ Gram.cap (Fintype.card I + 1) (limit J) := by
+  have hle : s.card + 1 ≤ Fintype.card I + 1 := Nat.succ_le_succ (card_le_univ s)
+  constructor
+  · refine (radius_le J s.card).trans ?_
     exact Nat.mul_le_mul (Nat.factorial_le hle)
       (Nat.pow_le_pow_right (lt_of_lt_of_le zero_lt_one (le_max_left _ _)) hle)
-  have hD : (gram R s).det.natAbs ≤ Gram.cap (Fintype.card I + 1) (limit J) := by
-    have h1 : (gram R s).det.natAbs ≤ Gram.cap s.card (limit J) := by
+  · have h1 : (gram R s).det.natAbs ≤ Gram.cap s.card (limit J) := by
       have h := Gram.det_bound (gram R s) (limit J) (Sparse.gram_bound R s)
       rw [Int.abs_eq_natAbs, Fintype.card_coe] at h
       exact Int.ofNat_le.mp h
@@ -325,41 +369,151 @@ theorem projectWords_le (R : I → Finset J) (s : Finset I) :
       omega
     exact Nat.mul_le_mul (Nat.factorial_le hle)
       (Nat.pow_le_pow_right (lt_of_lt_of_le zero_lt_one (le_max_left _ _)) hle)
-  have hchar : ∀ p (hp : p ∈ moduli (gram R s).det.natAbs (radius J s.card))
-      (hpr : p.Prime),
-      (feed b k p R s (adjugateWords b k p hpr R s).1).2 + (adjugateWords b k p hpr R s).2 ≤
-        (Fintype.card I * s.card * s.card + 9 * s.card^3) * perCube b k := by
-    intro p hp hpr
-    rcases Nat.eq_zero_or_pos (gram R s).det.natAbs with h0 | hpos
-    · rw [h0, moduli_zero] at hp
-      exact absurd hp List.not_mem_nil
-    · obtain ⟨_, hco⟩ := (moduli_spec _ (radius J s.card) hpos).2.2.1 p hp
-      have hfit : p ≤ 2^b := prime_fits_det _ _ _ _ p hcap hD hp
-      exact characteristic_le b k p hpr hfit R s le_rfl hco
-  have hsum : projectWords R s ≤ (moduli (gram R s).det.natAbs (radius J s.card)).length *
-      ((Fintype.card I * s.card * s.card + 9 * s.card^3) * perCube b k) := by
-    simp only [projectWords]
-    have hs := sum_bound_pmap (fun p => Nat.Prime p)
-      (fun p (hpr : p.Prime) =>
-        (feed b k p R s (adjugateWords b k p hpr R s).1).2 + (adjugateWords b k p hpr R s).2)
-      (moduli (gram R s).det.natAbs (radius J s.card))
-      (moduli_prime _ _)
-      ((Fintype.card I * s.card * s.card + 9 * s.card^3) * perCube b k)
-      (fun p hp => hchar p hp (moduli_prime _ _ p hp))
-    exact hs
+
+omit [Fintype K] [DecidableEq K] in
+/-- The fed words at each pair of the projection are the residues of the
+integer numerator of the projection at the pair's prime. -/
+theorem projectWords_residue (R : I → Finset J) (s : Finset I) (x : I) (y : s) :
+    ∀ q ∈ (projectWords R s).residues,
+      ((q.2 x y : ℕ) : ZMod q.1) = (numerator R s x y : ZMod q.1) := by
+  intro q hq
+  obtain ⟨hpr, hm, he⟩ := projectWords_mem R s q hq
+  rw [he]
   rcases Nat.eq_zero_or_pos (gram R s).det.natAbs with h0 | hpos
-  · have hz : projectWords R s = 0 := by
-      simp [projectWords, h0, moduli_zero]
+  · rw [h0, moduli_zero] at hm
+    exact absurd hm List.not_mem_nil
+  · obtain ⟨_, hco⟩ := (moduli_spec _ (radius J s.card) hpos).2.2.1 q.1 hm
+    have hfit : q.1 ≤ 2 ^ (wordWidth (planWidth (Fintype.card I + 1)) (limit J)) :=
+      prime_fits_det _ _ _ _ q.1 (radius_det_le R s).1 (radius_det_le R s).2 hm
+    exact feed_adjugateWords _ _ q.1 hpr hfit R s le_rfl hco x y
+
+omit [Fintype K] [DecidableEq K] in
+/-- One reconstruction characteristic: the tile products cost at most
+`|I| d²` cubes and the adjugate at most `9 d³` cubes of the word rate. -/
+theorem charWords_le (b k : ℕ) (R : I → Finset J) (s : Finset I) (q : {p : ℕ // p.Prime})
+    (hb : q.val ≤ 2^b) (hk : Nat.clog 2 (limit J+1) ≤ k)
+    (hD : q.val.Coprime (gram R s).det.natAbs) :
+    (charWords b k R s q).fedColumns ≤ Fintype.card I * s.card * s.card * perCube b k ∧
+      (charWords b k R s q).adjugateColumns ≤ 9 * s.card^3 * perCube b k := by
+  have hg : ∀ x' y' : s, (gram R s x' y').natAbs < 2^k := fun x' y' =>
+    (gram_lt R s x' y').trans_le (Nat.pow_le_pow_right (by decide : 0 < 2) hk)
+  have hadj : (charWords b k R s q).adjugateColumns ≤ 9 * s.card^3 * perCube b k :=
+    (adjugateWords_spec b k q.property hb R s hg hD).2.trans (adjugateCost_le b k s.card)
+  rcases Nat.eq_zero_or_pos s.card with h0 | h0
+  · have hfed : (charWords b k R s q).fedColumns = 0 := by
+      have h := feed_columns b k q.val R s (adjugateWords b k q.val q.property R s).1
+      simp only [charWords] at h ⊢
+      rw [h, h0]
+      simp
+    rw [hfed]
+    exact ⟨Nat.zero_le _, hadj⟩
+  · have hfed : (charWords b k R s q).fedColumns ≤ Fintype.card I * s.card * s.card * perCube b k :=
+      feed_columns_le b k q.val R s _ h0
+    exact ⟨hfed, hadj⟩
+
+omit [Fintype K] [DecidableEq K] in
+/-- The adjugate at a reconstruction characteristic and the tile products it
+feeds cost at most `|I| d² + 9 d³` cubes of the word rate. -/
+theorem characteristic_le (b k p : ℕ) (hp : p.Prime) (hb : p ≤ 2^b) (R : I → Finset J)
+    (s : Finset I) (hk : Nat.clog 2 (limit J+1) ≤ k)
+    (hD : p.Coprime (gram R s).det.natAbs) :
+    (feed b k p R s (adjugateWords b k p hp R s).1).2 + (adjugateWords b k p hp R s).2 ≤
+      (Fintype.card I * s.card * s.card + 9 * s.card^3) * perCube b k := by
+  let q : {p : ℕ // p.Prime} := ⟨p, hp⟩
+  obtain ⟨h1, h2⟩ := charWords_le b k R s q hb hk hD
+  exact (add_le_add h1 h2).trans_eq (by ring)
+
+omit [Fintype K] [DecidableEq K] in
+private theorem ceil_cover (a d : ℕ) (hd : 0 < d) : a ≤ Nat.ceil ((a:ℝ)/d) * d := by
+  have h := (div_le_iff₀ (show (0:ℝ) < d by exact_mod_cast hd)).mp (Nat.le_ceil ((a:ℝ)/d))
+  exact_mod_cast h
+
+omit [Fintype K] [DecidableEq K] in
+private theorem cubes_cover (a d : ℕ) (hd : 0 < d) :
+    a * d * d ≤ Nat.ceil ((a:ℝ)/d) * d ^ 3 := by
+  have hceil := ceil_cover a d hd
+  calc a * d * d = (a * d) * d := by ring
+    _ ≤ (Nat.ceil ((a:ℝ)/d) * d * d) * d := Nat.mul_le_mul_right _ (Nat.mul_le_mul_right _ hceil)
+    _ = Nat.ceil ((a:ℝ)/d) * d ^ 3 := by ring
+
+omit [Fintype K] [DecidableEq K] in
+private theorem sum_map_le {α : Type} (l : List α) (f : α → ℕ) (c : ℕ)
+    (h : ∀ a ∈ l, f a ≤ c) : (l.map f).sum ≤ l.length * c := by
+  induction l with
+  | nil => simp
+  | cons a l ih =>
+    have h1 := h a List.mem_cons_self
+    have h2 := ih fun b hb => h b (List.mem_cons_of_mem a hb)
+    simp only [List.map_cons, List.sum_cons, List.length_cons, Nat.succ_mul]
+    omega
+
+omit [Fintype K] [DecidableEq K] in
+/-- The columns of the tile products and the columns of the adjugates, each
+at most the length of the reconstruction list times its per-characteristic
+cubes of the word rate of the plan of `|I|+1`. -/
+private theorem projectWords_sums (R : I → Finset J) (s : Finset I) :
+    (projectWords R s).feedColumns ≤
+      (moduli (gram R s).det.natAbs (radius J s.card)).length *
+        (Fintype.card I * s.card * s.card * perCube (wordWidth (planWidth (Fintype.card I + 1)) (limit J)) (Nat.clog 2 (limit J+1))) ∧
+    (projectWords R s).adjugateColumns ≤
+      (moduli (gram R s).det.natAbs (radius J s.card)).length *
+        (9 * s.card^3 * perCube (wordWidth (planWidth (Fintype.card I + 1)) (limit J)) (Nat.clog 2 (limit J+1))) := by
+  have hchar : ∀ c ∈ List.map
+      (charWords (wordWidth (planWidth (Fintype.card I + 1)) (limit J)) (Nat.clog 2 (limit J+1)) R s)
+      (characteristics R s),
+      c.fedColumns ≤
+        Fintype.card I * s.card * s.card * perCube (wordWidth (planWidth (Fintype.card I + 1)) (limit J)) (Nat.clog 2 (limit J+1)) ∧
+      c.adjugateColumns ≤
+        9 * s.card^3 * perCube (wordWidth (planWidth (Fintype.card I + 1)) (limit J)) (Nat.clog 2 (limit J+1)) := by
+    intro c hc
+    obtain ⟨q, hq, rfl⟩ := List.mem_map.mp hc
+    have hm := (characteristics_mem R s q).mp hq
+    rcases Nat.eq_zero_or_pos (gram R s).det.natAbs with h0 | hpos
+    · rw [h0, moduli_zero] at hm
+      exact absurd hm List.not_mem_nil
+    · obtain ⟨_, hco⟩ := (moduli_spec _ (radius J s.card) hpos).2.2.1 q.val hm
+      have hfit : q.val ≤ 2 ^ (wordWidth (planWidth (Fintype.card I + 1)) (limit J)) :=
+        prime_fits_det _ _ _ _ q.val (radius_det_le R s).1 (radius_det_le R s).2 hm
+      exact charWords_le _ _ R s q hfit le_rfl hco
+  constructor
+  · simp only [projectWords]
+    refine (sum_map_le (List.map (charWords _ _ R s) (characteristics R s)) (fun c => c.fedColumns) _
+      fun c hc => (hchar c hc).1).trans_eq ?_
+    rw [List.length_map, characteristics_length]
+  · simp only [projectWords]
+    refine (sum_map_le (List.map (charWords _ _ R s) (characteristics R s)) (fun c => c.adjugateColumns) _
+      fun c hc => (hchar c hc).2).trans_eq ?_
+    rw [List.length_map, characteristics_length]
+
+omit [Fintype I] [Fintype K] [DecidableEq K] in
+/-- The reconstruction list of a basis has the length of the unrestricted
+list at its radius. -/
+private theorem reconstruction_length {R : I → Finset J} {s : Finset I}
+    (hpos : 0 < (gram R s).det.natAbs) :
+    (moduli (gram R s).det.natAbs (radius J s.card)).length =
+      (moduli 1 (radius J s.card)).length := by
+  rw [(moduli_spec _ (radius J s.card) hpos).1, (moduli_spec 1 _ Nat.one_pos).1]
+
+omit [Fintype K] [DecidableEq K] in
+/-- The tile products of the projection at every reconstruction characteristic
+stay within the abstract projection price at the schoolbook exponent times the
+word rate of the plan of `|I|+1`. -/
+theorem projectWords_feeds_le (R : I → Finset J) (s : Finset I) :
+    ((projectWords R s).feedColumns : ℝ) ≤
+      projectionPrice J (Fintype.card I) s.card 3 *
+        gramRate (planWidth (Fintype.card I + 1)) (limit J) := by
+  obtain ⟨hf, _⟩ := projectWords_sums R s
+  rcases Nat.eq_zero_or_pos (gram R s).det.natAbs with h0 | hpos
+  · rw [h0, moduli_zero] at hf
+    have hz : (projectWords R s).feedColumns = 0 := Nat.le_zero.mp (hf.trans_eq (by simp))
     rw [hz, Nat.cast_zero]
-    exact mul_nonneg (add_nonneg (projectionPrice_nonneg _ _ _ _) (adjugatePrice_nonneg _ _))
-      (by positivity)
+    exact mul_nonneg (projectionPrice_nonneg _ _ _ _) (by positivity)
   · rcases Nat.eq_zero_or_pos s.card with h0 | h0
-    · have hz : projectWords R s = 0 := by
-        rw [h0] at hsum
-        exact Nat.le_zero.mp (hsum.trans_eq (by simp))
+    · have hz : (projectWords R s).feedColumns = 0 := by
+        rw [h0] at hf
+        exact Nat.le_zero.mp (hf.trans_eq (by simp))
       have hp : projectionPrice J (Fintype.card I) 0 3 = 0 := by simp [projectionPrice]
-      have ha : adjugatePrice J 0 = 0 := by simp [adjugatePrice]
-      rw [hz, h0, hp, ha]
+      rw [hz, h0, hp]
       simp
     · have e3 : (3 : ℝ) = ((3 : ℕ) : ℝ) := rfl
       have htle : tiled (Fintype.card I : ℝ) (s.card : ℝ) (s.card : ℝ) 3 =
@@ -368,40 +522,144 @@ theorem projectWords_le (R : I → Finset J) (s : Finset I) :
         rw [div_self (by exact_mod_cast h0.ne'), Nat.ceil_one, mul_one, e3, Real.rpow_natCast,
           Nat.cast_mul, Nat.cast_pow]
       have hcub := cubes_cover (Fintype.card I) s.card h0
-      have hlen : (moduli (gram R s).det.natAbs (radius J s.card)).length =
-          (moduli 1 (radius J s.card)).length := by
-        rw [(moduli_spec _ _ hpos).1, (moduli_spec 1 _ Nat.one_pos).1]
-      refine (Nat.cast_le.mpr hsum).trans ?_
-      have hg : ((perCube b k : ℕ) : ℝ) = gramRate (planWidth (Fintype.card I + 1)) (limit J) := rfl
-      rw [← hg]
-      have e1 : (((moduli (gram R s).det.natAbs (radius J s.card)).length *
-        ((Fintype.card I * s.card * s.card + 9 * s.card^3) * perCube b k) : ℕ) : ℝ) =
-        ((moduli (gram R s).det.natAbs (radius J s.card)).length : ℝ) *
-          (((Fintype.card I * s.card * s.card + 9 * s.card^3 : ℕ) : ℝ) *
-            ((perCube b k : ℕ) : ℝ)) := by push_cast; ring
-      rw [e1, hlen]
-      have hnn : 0 ≤ ((perCube b k : ℕ) : ℝ) := Nat.cast_nonneg _
-      have h1 : ((Fintype.card I * s.card * s.card : ℕ) : ℝ) ≤
-          ((Nat.ceil ((Fintype.card I : ℝ)/s.card) * s.card ^ 3 : ℕ) : ℝ) := Nat.cast_le.mpr hcub
-      have h2 : ((9 * s.card^3 : ℕ) : ℝ) = 9 * ((s.card^3 : ℕ) : ℝ) := by
-        rw [Nat.cast_mul, Nat.cast_ofNat]
-      have h3 : ((Fintype.card I * s.card * s.card + 9 * s.card^3 : ℕ) : ℝ) =
-          ((Fintype.card I * s.card * s.card : ℕ) : ℝ) + ((9 * s.card^3 : ℕ) : ℝ) :=
-        Nat.cast_add _ _
-      have hc' : ((Fintype.card I * s.card * s.card + 9 * s.card^3 : ℕ) : ℝ) ≤
-          ((Nat.ceil ((Fintype.card I : ℝ)/s.card) * s.card ^ 3 : ℕ) : ℝ) +
-            9 * ((s.card^3 : ℕ) : ℝ) := by
-        rw [h3, h2]
-        exact add_le_add_left h1 _
-      refine (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right hc' hnn)
-        (by positivity)).trans ?_
-      unfold projectionPrice adjugatePrice
+      have hg : ((perCube (wordWidth (planWidth (Fintype.card I + 1)) (limit J)) (Nat.clog 2 (limit J+1)) : ℕ) : ℝ) =
+          gramRate (planWidth (Fintype.card I + 1)) (limit J) := rfl
+      refine (Nat.cast_le.mpr hf).trans ?_
+      rw [reconstruction_length hpos, ← hg]
+      unfold projectionPrice
       split
       · next h => exact absurd h (by omega)
       · rw [htle]
-        simp only [Nat.cast_mul, Nat.cast_pow]
+        have hnn : 0 ≤ ((perCube (wordWidth (planWidth (Fintype.card I + 1)) (limit J)) (Nat.clog 2 (limit J+1)) : ℕ) : ℝ) :=
+          Nat.cast_nonneg _
+        have e1 : (((moduli 1 (radius J s.card)).length *
+          (Fintype.card I * s.card * s.card * perCube (wordWidth (planWidth (Fintype.card I + 1)) (limit J)) (Nat.clog 2 (limit J+1)) : ℕ) : ℕ) : ℝ) =
+            ((moduli 1 (radius J s.card)).length : ℝ) *
+              (((Fintype.card I * s.card * s.card : ℕ) : ℝ) *
+                ((perCube (wordWidth (planWidth (Fintype.card I + 1)) (limit J)) (Nat.clog 2 (limit J+1)) : ℕ) : ℝ)) := by
+          push_cast
+          ring
+        rw [e1]
+        refine (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right
+          (Nat.cast_le.mpr hcub) hnn) (by positivity)).trans ?_
         ring_nf
         exact le_refl _
+
+omit [Fintype K] [DecidableEq K] in
+/-- The adjugates at every reconstruction characteristic, the adjugate charge
+of the basis, stay within the adjugate price times the word rate of the plan
+of `|I|+1`. -/
+theorem projectWords_adjugates_le (R : I → Finset J) (s : Finset I) :
+    ((projectWords R s).adjugateColumns : ℝ) ≤
+      adjugatePrice J s.card * gramRate (planWidth (Fintype.card I + 1)) (limit J) := by
+  obtain ⟨_, ha⟩ := projectWords_sums R s
+  rcases Nat.eq_zero_or_pos (gram R s).det.natAbs with h0 | hpos
+  · rw [h0, moduli_zero] at ha
+    have hz : (projectWords R s).adjugateColumns = 0 := Nat.le_zero.mp (ha.trans_eq (by simp))
+    rw [hz, Nat.cast_zero]
+    exact mul_nonneg (adjugatePrice_nonneg _ _) (by positivity)
+  · have hg : ((perCube (wordWidth (planWidth (Fintype.card I + 1)) (limit J)) (Nat.clog 2 (limit J+1)) : ℕ) : ℝ) =
+          gramRate (planWidth (Fintype.card I + 1)) (limit J) := rfl
+    refine (Nat.cast_le.mpr ha).trans ?_
+    rw [reconstruction_length hpos, ← hg]
+    have e1 : (((moduli 1 (radius J s.card)).length *
+      (9 * s.card^3 * perCube (wordWidth (planWidth (Fintype.card I + 1)) (limit J)) (Nat.clog 2 (limit J+1)) : ℕ) : ℕ) : ℝ) =
+        ((moduli 1 (radius J s.card)).length : ℝ) *
+          (9 * ((s.card^3 : ℕ) : ℝ) * ((perCube (wordWidth (planWidth (Fintype.card I + 1)) (limit J)) (Nat.clog 2 (limit J+1)) : ℕ) : ℝ)) := by
+      push_cast
+      ring
+    rw [e1]
+    unfold adjugatePrice
+    push_cast
+    ring_nf
+    exact le_refl _
+
+omit [Fintype K] [DecidableEq K] in
+/-- The columns of the projection in words, the tile products and the
+adjugates, stay within the abstract projection price and the adjugate price
+at the schoolbook exponent times the word rate of the plan of `|I|+1`. -/
+theorem projectWords_le (R : I → Finset J) (s : Finset I) :
+    ((projectWords R s).columns : ℝ) ≤
+      (projectionPrice J (Fintype.card I) s.card 3 + adjugatePrice J s.card) *
+        gramRate (planWidth (Fintype.card I + 1)) (limit J) := by
+  have h1 := projectWords_feeds_le R s
+  have h2 := projectWords_adjugates_le R s
+  show (((projectWords R s).feedColumns + (projectWords R s).adjugateColumns : ℕ) : ℝ) ≤ _
+  rw [Nat.cast_add]
+  exact (add_le_add h1 h2).trans_eq (by ring)
+
+/-! ### The value of the projection in words -/
+
+omit [Fintype K] [DecidableEq K] in
+/-- The residue at `p` of an entry of the words of a list of pairs: the word
+of the first pair at the prime, zero at a prime without a pair. -/
+def entryResidue {s : Finset I} (x : I) (y : s) : List (ℕ × Matrix I s ℕ) → (p : ℕ) → ZMod p
+  | [], _ => 0
+  | (q, W) :: l, p => if q = p then (W x y : ZMod p) else entryResidue x y l p
+
+omit [Fintype I] [DecidableEq I] [Fintype K] [DecidableEq K] in
+/-- At a prime with a pair in the list, the residue is the common value at
+that prime of the words of all its pairs. -/
+theorem entryResidue_eq {s : Finset I} (x : I) (y : s) (l : List (ℕ × Matrix I s ℕ)) (p : ℕ) (z : ℤ)
+    (hm : ∃ W, (p, W) ∈ l)
+    (hv : ∀ q ∈ l, q.1 = p → ((q.2 x y : ℕ) : ZMod p) = (z : ZMod p)) :
+    entryResidue x y l p = (z : ZMod p) := by
+  induction l with
+  | nil => obtain ⟨W, hW⟩ := hm; exact absurd hW List.not_mem_nil
+  | cons h l ih =>
+    obtain ⟨q, W⟩ := h
+    simp only [entryResidue]
+    split
+    · next h =>
+      exact hv (q, W) List.mem_cons_self h
+    · next h =>
+      refine ih ?_ ?_
+      · obtain ⟨W', hW'⟩ := hm
+        rcases List.mem_cons.mp hW' with he | he
+        · exact absurd (congrArg Prod.fst he : p = q) (fun e => h e.symm)
+        · exact ⟨W', he⟩
+      · intro q' hq' hm'
+        exact hv q' (List.mem_cons_of_mem _ hq') hm'
+
+omit [Fintype K] [DecidableEq K] in
+/-- The projection in words of the plan of a factor, reconstructed by the
+signed CRT at the radius of the basis over its reconstruction
+characteristics, the primes avoiding the determinant of the Gram matrix. -/
+def wordTable (R : I → Finset J) (o : Order I) : Matrix I (plan R o).ids ℤ :=
+  Matrix.of fun x y =>
+    reconstruct (gram R (plan R o).ids).det.natAbs (Int.natAbs_pos.mpr (plan_det R o))
+      (radius J (plan R o).ids.card) (entryResidue x y (projectWords R (plan R o).ids).residues)
+
+omit [Fintype K] [DecidableEq K] in
+/-- The fed words of the projection in words of the plan of a factor,
+reconstructed by the signed CRT at the radius of the basis, are the integer
+numerator of the projection: the word-level analogue of `table_eq`. The basis
+is that of a plan, so its Gram determinant is nonzero (`plan_det`), and the
+reconstruction characteristics are exactly the primes of the pairs. -/
+theorem wordTable_eq (R : I → Finset J) (o : Order I) :
+    wordTable R o = numerator R (plan R o).ids := by
+  have hd : (gram R (plan R o).ids).det ≠ 0 := plan_det R o
+  have hpos : 0 < (gram R (plan R o).ids).det.natAbs := Int.natAbs_pos.mpr hd
+  obtain ⟨_, hco, hp, hsize⟩ := moduli_spec _ (radius J (plan R o).ids.card) hpos
+  ext x y
+  simp only [wordTable, Matrix.of_apply]
+  unfold reconstruct
+  refine signedCRT_exact _ _ (fun p hp' => (hp p hp').1.ne_zero) _ hsize _ _
+    (numerator_bound R (plan R o).ids x y) ?_
+  intro p hp'
+  apply entryResidue_eq x y _ p (numerator R (plan R o).ids x y)
+    (projectWords_exists R (plan R o).ids p hp')
+  intro q hq hqp
+  have h := projectWords_residue R (plan R o).ids x y q hq
+  rw [hqp] at h
+  exact h
+
+omit [Fintype K] [DecidableEq K] in
+/-- The stored integer projection of the plan of a factor is the signed CRT of
+the fed words of its projection in words. -/
+theorem wordTable_table (R : I → Finset J) (o : Order I) :
+    wordTable R o = table R (plan R o).ids :=
+  (wordTable_eq R o).trans (table_eq _ _).symm
 
 end DyadicRank.Bits
 
@@ -429,10 +687,10 @@ theorem factorPrice_nonneg (R : I → Finset J) (o : Order I) (w : ℝ) : 0 ≤ 
 
 /-- The basis of one factor and the columns of its word plan: the eliminations
 of all merges and the tile products of the projection with its adjugates at
-every characteristic. The Gram entries of the merges are not part of it. -/
+every characteristic. The Gram entries of the plan are not part of it. -/
 def factorWords (R : I → Finset J) (o : Order I) : Finset I × ℕ :=
   let t := wordTree (limit J) (overlap R) (depth o) o.vertices
-  (t.1, t.2 + projectWords R t.1)
+  (t.1, t.2 + (projectWords R t.1).columns)
 
 /-- The word plan returns the basis of the abstract plan, and its columns stay
 within the probe-free factor price at the schoolbook exponent, the adjugates
@@ -453,12 +711,39 @@ theorem factorWords_spec (R : I → Finset J) (o : Order I) :
       gramRate (planWidth (Fintype.card I + 1)) (limit J) := by positivity
   refine ⟨by simp [factorWords, plan, he], ?_⟩
   have e : ((factorWords R o).2 : ℕ) = (wordTree (limit J) (overlap R) (depth o) o.vertices).2 +
-      projectWords R (wordTree (limit J) (overlap R) (depth o) o.vertices).1 := rfl
+      (projectWords R (wordTree (limit J) (overlap R) (depth o) o.vertices).1).columns := rfl
   rw [e, he]
   push_cast
   refine (add_le_add h1 hp).trans ?_
   simp only [factorElim, plan, add_mul]
   linarith
+
+/-- The word plan of one factor by its two projections: the eliminations of
+its merges, the tile products of its projection and the adjugate of its basis
+at every reconstruction characteristic. -/
+theorem factorWords_columns (R : I → Finset J) (o : Order I) :
+    (factorWords R o).2 = (wordTree (limit J) (overlap R) (depth o) o.vertices).2 +
+      (projectWords R (plan R o).ids).feedColumns + (projectWords R (plan R o).ids).adjugateColumns := by
+  have he := (tree_elim_price R (depth o) o.vertices).1
+  simp only [factorWords, WordProjection.columns, plan]
+  rw [he]
+  ring
+
+/-- The tile products of the projection of one factor stay within the abstract
+projection price, and the adjugates of its basis, once per factor, within the
+adjugate price, both at the schoolbook exponent times `gramRate` of the plan
+of `|I|+1`. -/
+theorem factorWords_feeds_le (R : I → Finset J) (o : Order I) :
+    ((projectWords R (plan R o).ids).feedColumns : ℝ) ≤
+      projectionPrice J (Fintype.card I) (plan R o).ids.card 3 *
+        gramRate (planWidth (Fintype.card I + 1)) (limit J) :=
+  projectWords_feeds_le R _
+
+theorem factorWords_adjugates_le (R : I → Finset J) (o : Order I) :
+    ((projectWords R (plan R o).ids).adjugateColumns : ℝ) ≤
+      adjugatePrice J (plan R o).ids.card *
+        gramRate (planWidth (Fintype.card I + 1)) (limit J) :=
+  projectWords_adjugates_le R _
 
 variable {V : Type} [Fintype V] [DecidableEq V]
 
@@ -466,6 +751,24 @@ variable {V : Type} [Fintype V] [DecidableEq V]
 entries. -/
 def cutWords (N : V → List V) (s t : Finset V) : ℕ :=
   (factorWords (support N s t) (listing s)).2
+
+/-- The stored integer projection of one directed cut of a host is the signed
+CRT of the fed words of its projection in words. -/
+theorem cutWordTable_eq (N : V → List V) (s t : Finset V) :
+    Bits.wordTable (support N s t) (listing s) =
+      table (support N s t) (plan (support N s t) (listing s)).ids :=
+  Bits.wordTable_table _ _
+
+/-- The word columns of one directed cut: the eliminations of its merges, the
+tile products of its projection at every reconstruction characteristic, and the
+adjugate of its basis at every reconstruction characteristic, charged once for
+the cut. -/
+theorem cutWords_columns (N : V → List V) (s t : Finset V) :
+    cutWords N s t = (wordTree (limit V) (overlap (support N s t)) (depth (listing s))
+        (listing s).vertices).2 +
+      (projectWords (support N s t) ((plan (support N s t) (listing s)).ids)).feedColumns +
+      (projectWords (support N s t) ((plan (support N s t) (listing s)).ids)).adjugateColumns :=
+  factorWords_columns _ _
 
 theorem cutWords_le (N : V → List V) (s t : Finset V) :
     ((cutWords N s t : ℕ) : ℝ) ≤
@@ -479,7 +782,7 @@ theorem cutWords_le (N : V → List V) (s t : Finset V) :
       (limit V) (by unfold planWidth; exact Nat.mul_le_mul_left 2 (Nat.succ_le_succ (card_le_univ s)))))
     (factorElim_nonneg (support N s t) (listing s) 3)
 
-/-- The word columns of the plans of both orientations at every split. -/
+/-- The plans of both orientations at every split. -/
 def pricesWords (N : V → List V) : ℕ → List V → ℕ
   | 0, _ => 0
   | d+1, vs =>
