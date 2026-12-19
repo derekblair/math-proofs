@@ -1,0 +1,3 @@
+Exact quotient coefficients {'diamond': 9, 'edge': 4, 'hexagon': 1, 'path3': -12, 'path4': 3, 'square': 6, 'square_leaf': -6, 'star': 4, 'triangle': -4, 'two_triangles': -3}
+PASS 200 full C6 and matrix power checks; 1 nontrivial 2-adic denominator cases; 32 literal quotient comparisons and CRT checks on those and all even-denominator cases
+PASS 350 fraction-free adjugate extensions against literal determinant minors

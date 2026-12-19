@@ -1,0 +1,1706 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=1in,headheight=14pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,array}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\soft}{\widetilde O}
+\newcommand{\head}[1]{\par\medskip\noindent\textbf{#1}\quad\ignorespaces}
+\newcommand{\page}[1]{\clearpage\section{#1}}
+\newcommand{\code}[1]{\textnormal{\texttt{#1}}}
+\newtheorem{theorem}{Theorem}
+\setlength{\emergencystretch}{2em}
+\setlength{\parindent}{1.15em}
+\setlength{\parskip}{3pt}
+\renewcommand{\arraystretch}{1.2}
+\linespread{1.04}
+\raggedbottom
+\begin{document}
+
+\begin{center}
+{\LARGE\bfseries Counting parallel paths on dyadic cuts\par}
+\vspace{6pt}
+{\large Rational rank, signed weights and injective bicliques\par}
+\vspace{7pt}
+{\small Math Proofs Project \quad $\cdot$ \quad Verification note 182 \quad $\cdot$ \quad December 2026}
+\end{center}
+
+\begin{abstract}
+A weighted path sum can have a nonsymmetric matrix even on an undirected
+host. We factor its two directed sibling blocks separately and pair two
+matrices of moments. We prove an exact contraction identity, bound its
+dimensions by the sibling ranks of the original adjacency matrix, and
+remove collisions in $K_{2,p}$ by a signed recurrence. A separate support
+inversion checks simple cycles, and corrected sixth, seventh and eighth
+traces count six-, seven- and eight-cycles exactly. We also give an exact signed modular
+reference construction for totals and role profiles, separating its cost
+from the proposed fast bounds. A recursive
+transform modulo Fermat numbers multiplies integers with an explicit
+count of adders, and Newton iteration on it divides, so the remainder
+trees that screen primes run at an implemented rate. The memory traffic,
+addresses, control and frames of both recursions are charged on the
+schedule. The leaf contraction runs on values that count their own ring
+operations, at the traversal price of the schedule and at the column price
+of the modular arithmetic. The sparse plan of the host, with support
+probes at the price of a count and word eliminations and projection
+products given the adjugates at the word rate, is charged once, and the
+path construction and traversal of each residue stay within a residue
+budget at the column price of a ring operation. A determinant over a prime
+field is implemented on residue words within three cubes of the word rate
+at the dimension cubed.
+\end{abstract}
+
+\section{What is counted}
+Let $G$ be a simple undirected graph with $n$ vertices, $m$ edges, a fixed
+order and adjacency matrix $A$. Bisect each interval of size at least two
+after its first $\lfloor S/2\rfloor$ vertices, where $S$ is its size. Let
+$H=\lceil\log_2 n\rceil$ for $n\ge1$ and $H=0$ otherwise.
+Write $r\ge1$ for an upper bound on the rational ranks of the sibling
+rectangles $A[X,Y]$. There is no search over orders.
+
+Take $p$ labeled paths from role $a$ to role $b$, with pairwise disjoint
+internal roles. Allow at most one single-edge path in a simple pattern.
+Each role has a rational weight function on vertices. The weight of an
+assignment is its product of role weights and edge entries. A zero weight
+can implement a forbidden assignment. The homomorphism sum includes
+collisions, even $a=b$ in the image. For path $j$ with internal weights
+$w_{j,1},\ldots,w_{j,\ell_j-1}$ in order, set
+\[
+ K_j=A\diag(w_{j,1})A\cdots\diag(w_{j,\ell_j-1})A .
+\]
+A single edge has kernel $A$. With endpoint weights $u,v$ the sum is
+\begin{equation}
+ Z=\sum_{x,y}u(x)v(y)\prod_{j=1}^p K_j(x,y). \tag{1}
+\end{equation}
+Indeed, expanding the first step of each path gives a sum over the next
+vertex. Iteration gives the product of all edge and internal weights on
+that path. For fixed endpoints the internal choices are independent, so
+distributing the product in (1) enumerates every assignment once.
+
+\head{Scope.} The Lean theorems below establish identities over finite
+types. Section 6 distinguishes the cost of a proposed schedule from the
+bit complexity of discovering and using the factors on raw input.
+
+\page{Why the cut dimensions stay small}
+
+For a matrix $M$ on the host and a vertex set $X$, put
+$\rho_X(M)=\rk M[X,\overline X]$. Write $P_X$ for the diagonal projector
+onto $X$. The zero extension $P_X M P_Y$ has the same rank as $M[X,Y]$.
+Restriction recovers the rectangular matrix. Conversely, multiplying on
+the left and right by the two coordinate inclusions and projections
+recovers its zero extension. Neither operation increases rank. This works
+also for an empty shore or a zero block.
+
+\begin{theorem}
+At a split with parent depth $d$ (root depth zero), both oriented
+sibling blocks of $K_j$ have rank at most $\ell_j(d+1)r$.
+In particular the common bound $\ell_j H r$ works throughout the tree.
+\end{theorem}
+\begin{proof}
+Let $X,Y$ be the two children of $B$. The outside of $X$ is the disjoint
+union of $Y$ and the outside of $B$. The second block uses only a subset
+of the rows in the outgoing block of $B$, so
+\[
+ \rho_X(A)\le \rk A[X,Y]+\rho_B(A).
+\]
+At the root there are no outside columns. Induction bounds $\rho_X(A)$
+by $(d+1)r$, and the argument for $Y$ uses the reverse block.
+
+To follow paths which can leave and reenter the parent, keep all outside
+columns until the final restriction. Insert $P_X+P_{\overline X}=I$
+between two factors to get
+\begin{align*}
+ P_X MN P_{\overline X}
+ &= (P_X M P_{\overline X})(N P_{\overline X})
+    +(P_X M)(P_X N P_{\overline X}),\\
+ \rho_X(MN)&\le \rho_X(M)+\rho_X(N).
+\end{align*}
+A diagonal factor commutes with the projectors and cannot increase the
+outgoing rank. Repeated application yields
+$\rho_X(K_j)\le\ell_j\rho_X(A)$. Restrict the columns to $Y$.
+\end{proof}
+
+\head{From rank to coordinates.} If $q_j=\rk K_j[X,Y]$, take a basis of
+the column space by the pivot scan in Section 7. Use its columns as
+$U_j$ and the corresponding coefficient rows as $V_j^\top$. Then
+\[
+ K_j(x,y)=\sum_{i=1}^{q_j}U_j(x,i)V_j(y,i)
+ \qquad(x\in X,\ y\in Y).
+\]
+Rank zero gives an empty sum. The scan needs no rank as input.
+It can query a zero-extended adjacency block by list membership.
+The proof gives no sparse running time for those queries.
+
+\head{Formal statements.} See \code{rank\_cut}, \code{path\_width} and
+\code{recover\_spec} in the \code{DyadicRank} namespace. The width
+theorem states the uniform bound and applies to arbitrary rational
+matrices with both directed ranks bounded.
+
+\page{Pairing two matrices of moments}
+
+Choose $s=\lfloor p/2\rfloor$ and $t=p-s$. Split the paths into the first
+$s$ and the remaining $t$. Coordinates $I$ and $J$ choose one basis
+index for each path in their respective groups. On an oriented sibling
+rectangle define
+\[
+ F_X(x,I)=\prod_{j\le s}U_j(x,I_j),\qquad
+ B_X(x,J)=\prod_{j>s}U_j(x,J_j).
+\]
+Define $F_Y,B_Y$ using $V_j$. The two arrays to be paired are
+\[
+ T_X=F_X^{\top}\diag(u|_X)B_X,\qquad
+ T_Y=F_Y^{\top}\diag(v|_Y)B_Y .
+\]
+If every $q_j\le R$, each array has at most $R^s$ rows and $R^t$ columns.
+Indeed the exact numbers are the products of the individual ranks in
+the respective groups, with the empty product one.
+
+\begin{theorem}
+The contribution of $X\times Y$ to (1) is exactly
+$\sum_{I,J}T_X(I,J)T_Y(I,J)$. Summing the two orientations at every
+split and adding the diagonal yields $Z$. Omitting the diagonal gives
+the sum subject to $x\ne y$.
+\end{theorem}
+\begin{proof}
+Expand the moments and interchange finite sums. For fixed $x,y$ the
+coefficient of $u(x)v(y)$ becomes
+\[
+ \left(\sum_I F_X(x,I)F_Y(y,I)\right)
+ \left(\sum_J B_X(x,J)B_Y(y,J)\right).
+\]
+Distributing each group gives the product of the corresponding kernel
+entries. An ordered pair of distinct vertices separates at exactly one
+split. Equal endpoints stay together to a leaf. Recursive bisection
+reaches sets of size at most one after $H$ steps.
+\end{proof}
+
+\head{Why orientation matters.} On the chain $1,2,3,4$, take a path of
+length three. Give its first internal role weights $2,3$ on vertices
+$2,3$ and its second weights $5,7$ there. There is only one three-step
+walk from $1$ to $4$. Thus $K(1,4)=14$ and $K(4,1)=15$. Doubling one
+orientation can fail even with unit endpoint weights.
+
+\head{Theta patterns.} For three paths the two groups have sizes one
+and two. Formula (1) includes repeated vertices. Imposing distinct
+endpoints alone still permits two internal roles to coincide. The next
+section removes this obstruction for paths of length two.
+
+\head{Formal statements.} \code{coord\_bound}, \code{balanced\_eq},
+\code{dyadic\_eq} and \code{parallel\_literal} use the actual path
+lengths and ranks, with no common-width or nonvanishing assumption.
+
+\page{Removing collisions in a biclique}
+
+Fix distinct endpoints $x,y$ of a $K_{2,p}$. For a middle role $i$ with
+weight $z_i$, let $b_i(a)=A(x,a)z_i(a)A(a,y)$. For any ordered list of
+such functions define
+\[
+ D(b_1,\ldots,b_p)=\sum_{\substack{f:[p]\to V\\ f\ \mathrm{injective}}}
+                   \prod_i b_i(f(i)),\qquad D()=1.
+\]
+Looplessness forces every nonzero term to avoid both endpoints. Because
+the adjacency entries are binary, $b_0(a)b_i(a)$ is precisely the
+middle function with unary weight $z_0 z_i$. This idempotence matters
+when roles are merged.
+
+\begin{theorem}
+For an added role with function $b_0$ the following recurrence computes
+the signed labeled injection sum after multiplication by $u(x)v(y)$
+and summation over distinct endpoints.
+\begin{align*}
+ D(b_0,b_1,\ldots,b_p)
+ &=\left(\sum_a b_0(a)\right)D(b_1,\ldots,b_p)\\
+ &\quad-\sum_{i=1}^p D(b_1,\ldots,b_{i-1},b_0 b_i,b_{i+1},\ldots,b_p).
+\end{align*}
+\end{theorem}
+\begin{proof}
+For a fixed injective assignment of the tail, the first term permits
+every image for the new role. Its forbidden images are precisely the
+$p$ distinct vertices of that tail. Subtracting the $i$th summand
+removes the choice of the $i$th image exactly once. No sign or
+positivity assumption on any weight enters this calculation.
+\end{proof}
+
+\head{Order of evaluation.} Keep the unrestricted factor in the first
+term as another independent two-edge path. In each subtraction replace
+one unary function by its pointwise product and recurse. At a terminal
+call evaluate all accumulated paths together by Section 3, omitting
+equal endpoints. The number of calls depends only on $p$. For example,
+three middle roles with a common function $b$ give
+\[
+ \left(\sum b\right)^3-3\left(\sum b\right)\left(\sum b^2\right)
+   +2\sum b^3 .
+\]
+On four common neighbors with unit weights this is $64-48+8=24$.
+
+\head{Labels.} With unit weights \code{biclique\_copies} expresses
+the labeled sum as $2p!$ times the number of choices of $x<y$ and a
+$p$-subset of their common neighbors. Each set has $p!$ orders, and
+swapping the endpoints contributes a factor two. For $p\ge3$ the
+degrees distinguish the shores in a non-induced edge copy. For $p=2$
+a four-cycle admits two choices of the distinguished shore. Theorem
+\code{bicliqueCount\_eq} certifies the integer division for distinguished
+shores. The identification with edge sets is informal.
+
+\page{Two checks for cycles}
+
+\head{A mixed four-cycle term.} For a symmetric adjacency block matrix
+with diagonal blocks $X,Y$ and cross block $B$, squaring gives the
+off-diagonal block $XB+BY$. Squaring again and rotating products inside
+traces gives the identity checked by \code{fourth\_trace},
+\begin{align*}
+ \tr A^4 &=\tr X^4+\tr Y^4+2\tr((BB^{\top})^2)\\
+ &\quad+4\big(\|XB\|_F^2+\|BY\|_F^2+\langle XB,BY\rangle_F\big).
+\end{align*}
+Suppose $B_{ij}=\beta(a_i,b_j)$ for row and column tags. Set
+\[
+ O_i(v)=\sum_k X_{ik}\beta(a_k,v),\qquad
+ I_j(u)=\sum_l\beta(u,b_l)Y_{lj}.
+\]
+Writing $\mathcal A,\mathcal B$ for the images of the two tag maps gives
+\[
+ \sum_{i,j}(XB)_{ij}(BY)_{ij}
+ =\sum_{u\in\mathcal A,\ v\in\mathcal B}
+   \left(\sum_{i:a_i=u}O_i(v)\right)
+   \left(\sum_{j:b_j=v}I_j(u)\right).
+\]
+Partition the index pairs by their tags. On each rectangle the first
+factor depends only on the row and the second only on the column.
+This proves the formula, even over a semiring in the indicated order.
+The original \code{groupMixedTerm} supplied the regrouping step.
+\code{occupiedMixedTrace} supplies the products and the occupied tags.
+Section 10 treats binary tags and Walsh transforms separately.
+
+\head{A reference sum for every cycle length.} Let $k\ge3$. Give the
+start role weight $u$ and the next $k-1$ roles weights $w_1,\ldots,w_{k-1}$.
+For $T\subseteq V$ replace $A$ by $P_T A$ in the length-$k$ path kernel
+and set $F(T)=\sum_x u(x)K_T(x,x)$. Every departure is tested exactly
+once, so $F(T)$ counts all weighted closed walks supported in $T$.
+The labeled simple cycle sum is
+\[
+ \sum_{\substack{S\subseteq V\\|S|=k}}
+    \sum_{D\subseteq S}(-1)^{|D|}F(S\setminus D).
+\]
+A walk with image $B$ contributes only when $B\subseteq S$. In that
+case its coefficient for $S$ is $(1-1)^{|S\setminus B|}$, equal to one
+precisely for $S=B$. An assignment of $k$ positions has image of size
+$k$ exactly when it is injective. This proves the formula checked by
+\code{cycles\_literal}. The support sum has $\binom nk2^k$ terms.
+
+\head{A numerical check.} In $K_8$, the labeled totals for lengths
+$4,6,7,8$ are $1680,20160,40320,40320$, respectively. Each undirected
+edge cycle has $k$ starts and two orientations. Dividing by $2k$
+gives $210,1680,2880,2520$. Section 10 proves the orbit division for
+a separate raw-list specification. Fast methods based on role
+partitions require quotient-specific identities. Sections 21--23
+prove them for six-, seven- and eight-cycles.
+
+\page{What the schedule would cost}
+
+Let $2\le w\le3$ be an available uniform square multiplication exponent
+over the chosen fields. For fixed $p\ge2$ write
+\[
+ e=t+s(w-2)=p-\lfloor p/2\rfloor(3-w),\qquad E=\max(w,e).
+\]
+Take $R\ge1$ bounding the feature widths, for instance
+$\max(1,Hr\max_j\ell_j)$. For a split of total size $S$ the proposed
+charges, up to constant factors, are
+\[
+\begin{array}{lll}
+\text{Size} & \text{Operation} & \text{Charge}\\ \hline
+S<R & \text{Reconstruct with tiles of side }S & SR S^{w-2}\\
+R\le S<R^s & \text{Reconstruct with tiles of side }R & S^2 R^{w-2}\\
+R^s\le S & \text{Form moments with tiles of side }R^s
+ & S R^t (R^s)^{w-2}.
+\end{array}
+\]
+In the last case there are at most a constant times
+$(S/R^s)(R^t/R^s)$ square products per moment. Each costs $O(R^{sw})$
+field operations. In the other cases the corresponding tile counts
+are $O(R/S)$ and $O((S/R)^2)$. The ratios being rounded are at least
+one. Since $\lceil a\rceil\le2a$ for $a\ge1$, rounding both dimensions
+multiplies the displayed estimates by at most four.
+
+Each displayed charge is at most $SR^e$. In the first case use
+$R\le R^t$ and $S\le R^s$. In the second use $S\le R^t$ and $R\le R^s$.
+The node sizes sum to at most $n$ on each level. The resulting bound
+$HnR^e$ is \code{treeCharge\_le}. With rounded tile counts and an
+assigned cost $d^w$ per square product of side $d$, \code{treeTiles\_le}
+gives $4HnR^e$ for one schedule per split. For three paths, $e=w$.
+
+\head{Conditional conclusion.} Suppose the raw ordered lists yield
+certified factors and all required modular path products, including
+diagonals, in $\soft(mr+nr^w)$ bit operations. Suppose also that the
+chosen field routines attain the tile charges up to logarithmic factors,
+and that sufficiently many good primes, signed reconstruction and
+output conversion fit that budget for fixed patterns with integer
+weights of polylogarithmic bit length. Then this accounting gives
+$\soft(mr+nr^E)$, with the same exponent for the biclique recurrence
+since $e$ is nondecreasing in $p$. These hypotheses are open in Lean.
+The following sections give partial results on these steps.
+
+\page{Discovering factors and applying a hierarchy}
+
+\head{Pivot scan.} Start with a rational matrix $M$ and inspect rows
+in the given order. Skip a zero row. In row $i$ take the first column
+$j$ with $M_{ij}\ne0$, emit the indicated outer product, and continue
+on the remaining rows of the residual
+\[
+  M'=M-M_{:,j}(M_{i,:}/M_{ij}).
+\]
+Previously cleared rows remain zero. Each new column is a linear
+combination of old columns and vanishes at $i$. The old pivot column
+does not vanish there. The new column span is therefore strictly
+smaller. Restoring the outer product increases rank by at most one,
+so the drop is exactly one. The final residual is zero and the emitted
+terms sum to the input. Theorems \code{recover\_spec} and
+\code{raw\_rank} cover zero blocks and unsorted neighbor lists,
+including repeated entries.
+
+\head{One matrix application.} At a split store the terms of both
+oriented sibling blocks. For a term $uv^\top$ on $X\times Y$, project
+the input $z$ to $\sum_{y\in Y}v_y z_y$ once and add the result times
+$u_x$ at each $x\in X$. Charge two scalar operations per source and
+per destination. For a singleton store its diagonal as one such term.
+Every ordered pair is accounted for at its first split or at its leaf.
+Thus the output equals $Mz$ and, when all sibling ranks are at most
+$r$, the charge is at most $4n(1+Hr)$ by \code{Patch.apply\_bound}.
+This counts the incidences for a stored hierarchy. It excludes setup,
+storage, access and the representation cost of rational numbers.
+
+\head{A separate Gram certificate.} Let $U$ consist of rows spanning
+the rows of $B$ over $\Q$, and put $G=UU^\top$. The ranks of $G$
+and $U$ agree over $\Q$. Writing $B=CU$ gives
+\[
+  (BU^\top)\operatorname{adj}(G)U
+  = C G\operatorname{adj}(G)U = \det(G) B .
+\]
+Only the proof needs $C$. A row basis makes $G$ nonsingular.
+For $d$ rows of $n$ binary entries, $|G_{ij}|\le n$. Put
+$W=\max(1,n)$. The Leibniz expansion bounds $|\det(G)|$ by $d! W^d$.
+An adjugate entry is a determinant after replacing one row by a
+coordinate row, giving the same bound. Its ceiling base-two logarithm
+is at most $d(\lceil\log_2 d\rceil+\lceil\log_2 W\rceil)$ with the
+zero convention of Section 1. Section 11 constructs a row basis
+using support intersections and modular elimination.
+
+\page{Signed reconstruction and modular arithmetic}
+
+Suppose an integer $z$ is known to satisfy $|z|\le B$. For a positive
+integer $D$, request $k=\lceil\log_2(2B+1)\rceil$ distinct primes
+coprime to $D$. Their product exceeds $2B$, even for the empty list
+when $B=0$. Reconstruct the least nonnegative solution of the residues
+of $z+B$ and subtract $B$. The integer $z+B$ already lies in the
+required range, proving uniqueness and \code{reconstruct\_exact}.
+
+\head{How far to search.} Put $q=k+\lceil\log_2 D\rceil$,
+$c=\lceil\log_2(q+1)\rceil$, $L=8(q+1)(c+1)$ and $b=2c+4$.
+Enumerate primes through $L$, remove divisors of $D$, sort and keep
+the first $k$. The product of the distinct prime divisors divides
+$D$, so at most $\lceil\log_2 D\rceil$ primes are lost. To see there
+are enough, use the bound formalized as \code{Chebyshev.pi\_ge}
+in Mathlib, with natural logarithms,
+\[
+ \pi(L)\log L\ \ge\ L\log 2-\log(L+1).
+\]
+We have $(q+1)b\le L$ and $L+1\le 2^b$ since $q+1,c+1\le2^c$.
+Hence the right side is at least $qb\log 2\ge q\log L$.
+This proves the search bound without estimating the cost of a sieve.
+
+\head{Gram residues.} Determinants and adjugates are polynomials, so
+reduction commutes with both, even on a singular reduction. Using
+$B=d!W^d$ and $D=1$ recovers the signed values in Section 7 by
+\code{Gram.crt\_exact}. For a nonzero determinant, primes coprime
+to its absolute value also preserve nonsingularity. This does not
+presuppose a fast way to find that determinant.
+
+\head{Full-adder counts.} For $0<p\le2^a$, add two residues in $a+1$
+columns. Add the constant $2^{a+1}-p$ in another $a+1$ columns.
+A carry on the second sum selects its low bits, otherwise keep the
+first sum. This implements addition modulo $p$. Reading the multiplier
+from its high bit down, double the accumulated residue and add the
+multiplicand or zero. Theorems \code{Bits.plus\_spec} and
+\code{Bits.times\_spec} count $2(a+1)$ and $4a(a+1)$ full-adder
+cells. Wires, shifts, selection and memory traffic are outside this
+count. The CRT computation itself has no certified bit cost here.
+
+\page{All role profiles from a single reverse pass}
+
+Fix a pattern with $h$ labeled roles. Let $\mathcal A$ be all maps
+$f$ to the host satisfying the required neighbor-list tests, with
+injectivity imposed if requested. For signed unary weights $x_{iv}$,
+define a total and a profile by
+\[
+ P(x)=\sum_{f\in\mathcal A}\prod_i x_{i,f(i)},\qquad
+ P_{iv}(x)=\sum_{f\in\mathcal A,\ f(i)=v}\prod_j x_{j,f(j)} .
+\]
+The monomials use distinct variables even when two roles have the
+same image. Consequently $P_{iv}=x_{iv}\partial P/\partial x_{iv}$,
+including at a zero weight. In the dual numbers
+$R[\varepsilon]/(\varepsilon^2)$ over any commutative ring $R$, the
+coefficient of $\varepsilon$ after marking just that input by
+$x_{iv}(1+\varepsilon)$ is precisely $P_{iv}$.
+
+\head{Register programs.} Each instruction writes a constant, a sum
+or a product to a register. Seed the adjoint of the output register
+with one and the others with zero. In reverse order, save the adjoint
+of the destination and clear it. For addition, accumulate the saved
+value at both inputs. For multiplication, first multiply each
+contribution by the other input's old value. Constants contribute
+nothing. The dot product of tangents and adjoints is invariant across
+each step, including a repeated input or a destination used as an
+input. This proves \code{Tape.sweep\_correct}. The forward and reverse
+steps together use at most five scalar ring operations per instruction,
+excluding state retention and final profile scaling. The same proof
+applies to any program realizing the displayed sum on dual inputs.
+
+\head{Reference compiler.} Initialize the total to zero. For each
+admissible assignment, reset a temporary to one, multiply by all $h$
+weights and add it to the total. This takes
+$1+(h+2)|\mathcal A|$ instructions. If $|x_{iv}|\le2^a$, all totals
+and profiles have absolute value at most $n^h 2^{ah}$. Section 8
+therefore needs at most $2+h(\lceil\log_2 n\rceil+a)$ moduli for
+the actual bound based on the maximum weight. The theorem
+\code{Raw.output\_exact} gives signed labeled outputs from these
+residues. Enumeration can still take $n^h$ assignments. A fast
+weight-independent program for the dyadic contraction, including
+the dependence of its factors on the weights, remains to be proved.
+\page{Orbits, binary transforms and series-parallel rank}
+
+\head{Unweighted cycle orbits.} On a symmetric host let the roles
+be $\mathbb Z/k\mathbb Z$, $k\ge3$, with required edges $(i,i+1)$.
+An injective map satisfying all tests remains admissible under
+$i\mapsto a+i$ and $i\mapsto a-i$. These $2k$ maps of the roles
+give $2k$ distinct labeled tuples. Evaluation at zero determines $a$
+by injectivity, and evaluation at one distinguishes the two signs
+because $2\ne0$ modulo $k$. Composition stays in the family, so every
+member has the same orbit. Summing the fiber sizes of the map from
+tuples to orbits gives the normalization. Theorem
+\code{Necklace.count\_eq} recovers the number of cyclic orders up to
+rotation and reversal by dividing the unit total of Section 9 by $2k$.
+
+\head{Binary rectangles.} Here $d$ is the rank of $B$ over the
+two-element field. A column-space basis yields tags $a_i,b_j$ of
+length $d$ with $B_{ij}=a_i\cdot b_j$ in that field. Each shore has
+at most $2^d$ distinct neighborhood types. For an integer histogram
+$H$ on the tags set
+\[
+ \widehat H(y)=\sum_t H(t)(-1)^{t\cdot y}.
+\]
+Split $H$ by its first bit and transform both halves. For each tail
+take the sum or difference according to the first bit of $y$. Splitting
+the dot product at this bit proves the recursion. With both subarrays
+shared, $T(0)=0$ and $T(d+1)=2T(d)+2\cdot2^d$, so $T(d)=d2^d$.
+If $H(t)=\sum_{i:a_i=t}w_i$, then $\sum_i w_i-\widehat H(y)$
+is twice the weight on indices with $a_i\cdot y=1$.
+The theorem \code{Binary.eval\_hist} checks this equality. Choosing a
+basis here gives no sparse tag algorithm.
+
+\head{Two-terminal expressions.} A leaf has kernel $A$. A series
+join introducing a role with weights $w$ gives $M\diag(w)N$.
+A parallel join gives the entrywise product $M\circ N$ because the
+interior roles are independent. Theorem \code{Net.scalar\_eq}
+expands this evaluator over all internal assignments with terminal
+weights supplied once. On any outgoing cut the ranks add as an upper
+bound in series. For a parallel join they multiply as an upper bound,
+since each rank-one term of $M$ scales the rows and columns of $N$.
+Thus each sibling rank is bounded by $C(1+Hr)^\kappa$. Start with
+$(C,\kappa)=(1,1)$, taking sum and maximum in series, product and
+sum in parallel. At a parallel root it suffices to request the two
+child kernels for Section 3, taking both maxima by
+\code{Net.requests\_width}. The expected bit cost remains open.
+\page{A sparse row plan and its modular certificate}
+
+For a directed sibling rectangle, keep its rows as sets of neighbor
+identifiers restricted to the opposite shore. Columns outside that
+shore are zero. Write $a$ for the row count, $W=\max(1,n)$,
+$B_d=d!\,W^d$ and $L(u)=\lceil\log_2 u\rceil+\lceil\log_2 W\rceil+2$.
+
+\head{Modular maximum.} The pivot operation of Section 7 works over
+every field. Keep the original IDs of the pivot rows. The retained rows
+span, since each residual row differs from its original by a multiple
+of the pivot row. The rank drop bounds their number by the input rank,
+so they are independent. Selecting rows and then columns gives a
+nonsingular square minor of order the rank. Hence reduction of an
+integer matrix modulo a prime cannot increase its rational rank.
+For a $d$-row matrix with entries bounded by $W$, every minor has
+magnitude at most $B_d$. Test the primes of Section 8 with $D=1$ and
+$B=B_d$. A nonzero maximal minor cannot vanish on all of them, by
+signed reconstruction. Keeping the largest set of independent
+modular rows therefore returns a rational row basis, even at rank zero.
+
+\head{Merges and projection.} Bisect the row IDs to depth
+$\lceil\log_2 a\rceil$. At each merge take the union of the retained
+child IDs. At a leaf take its original IDs. For these $d$ candidates
+$U$ form $G=UU^\top$ by support intersections and apply the modular
+maximum to $G$. The selected rows of $U$ have rank at least the rank
+of their Gram rows, which equals $\rk U$ by Section 7. Thus the
+original IDs remain sufficient at every level. With final basis $U$
+of size $b$, the table $T=(BU^\top)\operatorname{adj}(UU^\top)$
+has entries bounded by $bWB_b\le B_{b+1}$. Signed reconstruction and
+\code{Sparse.factor} give $TU=\det(UU^\top)B$ with nonzero determinant.
+
+\head{What is charged.} A merge probes each candidate support $d$
+times and assigns $d^w$ per tested prime. For $d>0$ there are at
+most $dL(a)$ tests, and $d\le2r$. At each row depth the original row
+blocks are disjoint. Projection adds $b$ probes per support element
+and a padded $a$ by $b$ times $b$ by $b$ product per prime, priced as
+in Section 6. Across host cuts each distinct directed incidence is
+consumed at most once. For $m'$ list entries, \code{Sparse.totalPrice}
+bounds this sum by order $m'r(H+1)+n(2r)^w(H+1)^2 L(n+1)$.
+The assigned prices exclude building the supports and the cost of
+prime generation, adjugates, CRT and implementing the field routines.
+Section 29 charges the support probes at the column price of a count and
+the elimination and projection prices in residue words; the adjugates
+remain inputs.
+
+\page{Multiplying the stored hierarchies}
+
+Represent a square matrix by the two diagonal children and two lists
+of outer products on the sibling rectangles. At depth zero store the
+dense kernel on the remaining interval. Use depth $H$ so that leaves
+contain at most one vertex. Sections 7 and 11 supply the required
+sibling lists by dividing the reconstructed numerator by its common
+denominator and pairing its columns with the original basis rows.
+This construction accepts unsorted lists with repetitions.
+
+\head{Cross blocks.} For a split $L,R$, the product $C=AB$ satisfies
+\[
+  C_{LR}= A_{LL} B_{LR}+A_{LR} B_{RR}.
+\]
+For each term $uv^\top$ of $B_{LR}$ output $(A_{LL}u)v^\top$.
+For each term $xy^\top$ of $A_{LR}$ output $x(B_{RR}^\top y)^\top$.
+Concatenate the lists. The opposite direction exchanges $L$ and $R$.
+Transposing a hierarchy recursively transposes the children, exchanges
+the two lists and swaps the two vectors of each term.
+
+\head{Diagonal blocks.} Recursively form $A_{LL}B_{LL}$ and add the
+correction $A_{LR}B_{RL}$. Apply $A_{LR}$ to each left vector of
+$B_{RL}$ and keep its right vector. Append the resulting terms at
+both orientations of each descendant split, restricting their domains
+to the respective shores. At a leaf add their evaluated entries.
+The other child is symmetric. Induction over splits proves equality
+with the literal product, including the diagonal and all ancestor
+corrections. If both inputs have width at most $r$, a cross block
+starts with at most $2r$ terms. Each higher split adds at most $r$,
+giving the bound $(H+1)r$.
+
+\head{Scalar accounting.} Let $V(d,r)=2+d(4r+1)$. Applying a
+depth-$d$ hierarchy on $s$ vertices costs at most $sV(d,r)$
+additions and multiplications, sharing each projection across its
+destination. In the product the four child applications per pair of
+orientations cost at most $2rsV(d,r)$ in total over their columns.
+The two corrections cost at most $4sr^2+2sr$, including leaf additions.
+Theorem \code{Hier.build\_product} bounds the full charge by
+\[
+ n\bigl[2+H\{2rV(H,r)+4r^2+2r\}\bigr].
+\]
+The ring proof includes prime fields. The theorem
+\code{Sparse.raw\_product} builds both inputs from lists over $\Q$.
+
+\head{Weighted paths.} More generally, left and right widths $a,b$
+give output width at most $a+Hb$. To extend a path, multiply its
+transpose on the right by $\diag(z) A^\top$ and transpose the final
+result back. Scaling the rows takes at most $n(1+Hr)$ products.
+Thus $k$ internal roles give width at most $r+kHr$. No pivot decision
+uses a weight.
+\page{Signed totals from the stored factors}
+
+\head{One exclusion product.} Let $D$ be the product of the absolute
+Gram determinants of the final bases on both directions of all
+sibling cuts. Every factor is positive. A basis of size $b$ contributes
+at most $b(\lceil\log_2 n\rceil+\lceil\log_2\max(1,n)\rceil)$ to
+the ceiling logarithm by Section 7. At a split, each direction
+uses at most its own source count. Over all levels
+\[
+  \lceil\log_2 D\rceil
+  \le Hn(\lceil\log_2 n\rceil+\lceil\log_2\max(1,n)\rceil).
+\]
+For any prime avoiding $D$, reduce the integer table and basis rows
+of Section 11 and divide by their reduced determinant. The integer
+factor identity survives reduction. Therefore the same arrays of
+indices work for the whole graph. Products and weighted paths need
+only addition and multiplication after this step.
+
+\head{Computing the total.} Let $k$ be the total number of internal
+roles and $h=k+2$. Fix $R=r+kHr$. For each directed cut, use the actual
+stored widths in both groups of Section 3. No term need be independent.
+A group of $j$ kernels gives at most $R^j$ coordinates. Use Section 6
+to choose between reconstructing each cross block and forming two
+weighted moments. Count a diagonal entry once at a leaf. For signed
+integer inputs of magnitude at most $M$, extending a path multiplies
+its magnitude bound by $nM$. Including both endpoint sums gives
+$(nM)^h$. By Section 8, at most
+$2+h(\lceil\log_2 n\rceil+\lceil\log_2 M\rceil)$ primes suffice.
+Theorem \code{Hier.exactRun\_eq} recovers the signed total. Over
+$\Q$, \code{Hier.raw\_biclique} uses the same stored traversal
+without equal endpoints in the recurrence of Section 4.
+
+\head{Price per residue for $p\ge2$.} Write $P(H,R)$ for the bracket
+in the product bound of Section 12 at width $R$. Path construction
+adds at most $kn(1+Hr+P(H,R))$. In the moment case, for coordinate counts
+$x,y$, include $(p+1)S(x+y)+2xy$ for features, weighting and pairing.
+This is covered since $x\le R^s\le S$ and $x,y\le R^t$. For reconstruction
+include $(p+3)S^2$ for combining entries. Allow $d^w$ for a tile product
+and another $d^w$ for accumulation. Both orientations and leaves
+together cost at most
+\[
+ n\big[p+3+H\{2(10p+20)R^e+3\}\big].
+\]
+Theorem \code{Hier.signed\_schedule} also charges the plan of Section 11
+per residue. The assigned algebra prices, sharing, data movement,
+bit operations and profile compilation still require implementation
+and analysis before the bit time in Section 6 follows. Section 29
+replaces the algebra prices by column and word charges, given the
+adjugates.
+\page{Routing and modular word operations}
+
+\head{Input.} Number the vertices from zero to $n-1$ and let $m'$ be
+the number of list entries, counting repetitions. A trie consumes the
+$H=\lceil\log_2 n\rceil$ low bits of a vertex number, least significant
+first. Every path has $H+1$ positions including the terminal.
+Reading an absent child returns an empty trie. A write replaces the
+terminal value and copies the path. Induction on the height proves
+that a read after a write changes exactly the specified key.
+
+\head{Sibling rectangles.} For each direction build a mask on the
+target vertices. Scan each source list against this mask. On a hit,
+check a second trie to suppress duplicate entries and save a list of
+the distinct keys. Keep the resulting rows in a trie on the sources.
+Each input key costs at most $3(H+1)+1$ logical steps including the
+list operation. Across both directions at a level, a vertex serves
+once as a source and once as a target. Hence the total allowance is
+\[
+ L=H\big[(n+m')(3(H+1)+1)+n(H+2)+3n\big].
+\]
+Theorem \code{Route.materialize\_eq} recovers the field hierarchy of
+Section 13. For candidate sets $U,T$, fetch two rows for each pair
+and test the keys of the first row against the second. Write $d_i$ for
+the filtered row length. The exact number of positions charged is
+\[
+ (H+1)|T|\big(2|U|+\textstyle\sum_{i\in U}d_i\big).
+\]
+Each membership test also reserves $H+1$ adder columns for the
+intersection count. Theorem \code{Route.trace\_le} sums the charges over all batches
+and final projections, allowing two tag bits, one key and three
+$\lceil\log_2(L+1)\rceil$-bit addresses per event.
+
+\head{Elimination.} For a prime $q\le 2^b$, multiplication uses
+$P=4(b+1)b$ adder columns. Compute the inverse of a nonzero pivot
+by raising it to $q-2$ using two products per bit. Share the negated
+inverse across the matrix. Each residual entry then needs two products
+and one modular addition. For $d$ candidates and input magnitudes
+below $2^k$, a full prime trial uses at most
+\[
+ d^3\big[4(b+1)k+b+(2b+1)P+2P+2(b+1)\big]
+\]
+columns including the bit allowance for zero tests. Singular trials
+retain the original pivot identifiers. Theorem
+\code{Route.order\_selection} sums this bound over the merge trees
+at exponent three. It excludes prime generation, control and memory
+realization. A separate product with accumulation on dimensions at
+most $d$ uses at most $d^3(P+2(b+1))$ arithmetic columns.
+
+\page{Integer sieve and edge copies}
+
+\head{Avoiding divisions at small primes.} For $p$ middle roles
+use the recurrence of Section 4 over the integers. Carry the free
+weights down one branch. In each of the other branches merge a pair
+of roles by pointwise multiplication. At a leaf compute the parallel
+sum of the surviving paths with equal endpoints disabled, using
+Section 13. Reconstruct the signed leaf before subtraction. This
+permits primes dividing the eventual normalization factor.
+
+\head{Leaf counts and magnitudes.} With $j+1$ roles left there
+are $j+1$ branches, each leaving $j$ roles to process. The recursion
+therefore has $p!$ leaves counted with multiplicity. If $M\ge1$
+bounds the original magnitudes, after one step $M^2$ suffices also
+for the unchanged weights. Set $W=M^{2^p}$. A leaf with $a\le p$
+paths needs only the reconstruction radius $(nW)^{2+a}$. This
+conservative estimate is useful for fixed $p$. The identity
+\code{Sieve.literal} equates the resulting integer to the sum over
+injective labeled assignments on the original loopless list input.
+
+\head{Operation prices.} For one path, sum the endpoint-weighted
+columns on the two shores and dot the two results. With no paths
+take the product of the endpoint sums. These cases allow $10SR^a$
+scalar operations for $a=0,1$. For $w\ge2$ the exponent in Section 6
+is nondecreasing in $a$, since a step adds either $1$ or $w-2$.
+Use $R=r+pHr$ throughout. Write $B$ for the full per-prime bound
+of Section 13 with $p$ paths and $p$ internal roles. Theorem
+\code{Sieve.all\_calls} bounds the sum of the assigned prices, including
+the role multiplications and integer combinations, by
+\[
+ p!\big[2+(2+p)(\lceil\log_2 n\rceil+\lceil\log_2 W\rceil)\big]B
+   +p!\,p(p^2n+p+1).
+\]
+The second term bounds a recurrence with initial value zero and
+step $C_{j+1}=(j+1)C_j+j^2n+j+1$. During combination every
+subtotal has magnitude at most $p!(nW+1)^{2+p}$. Indeed, even
+a partial sum in any order uses at most $p!$ signed leaf values.
+The bit costs of integer operations and the full field evaluation
+remain to be composed.
+
+\head{Forgetting labels.} For a symmetric loopless host and unit
+weights, divide by $2p!$ after all subtractions. Each ordered choice
+$x<y$ and $p$-subset $S$ of common neighbours determines the symmetric
+edge relation between $\{x,y\}$ and $S$. For $p\ge3$, its vertices
+of degree at least three are exactly $x,y$. Either one's neighbourhood
+recovers $S$. Thus distinct choices give different edge sets even
+when the host has extra edges. Theorem \code{Sieve.normalized\_edges}
+identifies the quotient with the number of these edge sets.
+
+\head{Exact division.} At most $n^{2+p}$ labeled assignments contribute
+one each. Read $1+H(2+p)$ bits of the numerator, high bit first.
+Append each bit to the remainder and try subtracting $2p!$ using
+$1+\lceil\log_2(2p!)\rceil$ adder columns. The high carry selects
+the reduced remainder and emits one quotient bit. Theorem
+\code{Sieve.finish\_spec} proves the column count, the edge-set
+quotient and a final remainder of zero.
+
+\page{A shared array for the ordered input}
+
+\head{Addresses.} Use an append-only array of pairs. Index $i$ from
+zero and give it address $n+1+i$. Null reads return two zeros. To
+change a trie, descend $H$ links, append one terminal and copy the
+$H$ ancestors back up the path. A copied node points to the new
+child on the changed side and the old child on the other. The lemma
+\code{Heap.seek\_put} in the arena namespace proves that the new
+root answers correctly at every key. Reads through old roots still
+give the same results after extension.
+
+\head{Layout.} Each row terminal holds a list head and a membership
+root. A list cell contains the key and the next address. For every
+internal split, two consecutive cells store the child addresses and
+the roots of the two directed panels. A further panel on the entire
+order supplies singleton data, including possible loops. Two roots
+now suffice to read every panel given the order. Theorem
+\code{Arena.assemble\_eq} identifies the resulting field hierarchy
+with the one built from the original lists. The same representation
+recovers the product of determinant exclusions.
+
+\head{Construction and storage.} Reserve $2H$ reads for the mask and
+duplicate tests, $2H+1$ transfers for a persistent insertion and one
+write for the key list. Indexing the rows costs another $2H+1$
+per source. The full tree has $D=2(2^H-1)$ directory cells. Counting
+the extra panel as one more level gives a transfer allowance
+\[
+ S=(H+1)\big[(n+m')(4H+2)+n(2H+1)\big]+D.
+\]
+Each allocation uses a write. Hence $a=\lceil\log_2(n+S+1)\rceil$
+bits cover all addresses, keys and the construction counter. Pack a
+pair $(x,y)$ as $x+2^a y$. Theorem \code{Arena.compiled} gives a
+decodable image of at most $(2S+3)a$ bits, including both roots and
+the counter. The size parameters and order are external.
+
+\head{Using the array.} In a batch, charge one overlap per ordered
+pair and give its integer value to all prime trials. The two row
+searches and the first row's linked list give exactly the position
+count of Section 14. The selected identifiers agree at every merge,
+so we can use the same bound $U$ on all overlap reads, including the
+final row-to-basis queries. Write $E$ for the selection column bound
+in that section. Theorem \code{Arena.measured\_le} gives
+\[
+ (S+D+U)(1+3a)+U+E
+\]
+for construction and selection, allowing a direction bit, address and
+pair per transfer. This leaves the physical reuse of overlaps, candidate
+and factor storage, controller and subsequent traversals uncharged.
+
+\page{One signed reconstruction for the whole sieve}
+
+\head{A common radius.} At each prime avoiding the host exclusions,
+run the full recurrence in the field. Both the pointwise products
+and the alternating sums commute with reduction. At the leaves,
+Section 13 applies with the equal-endpoint mask. The integer answer
+on a loopless host has magnitude at most $B=(nM)^{2+p}$ by the
+injective sum, even if the intermediate integer subtotals are larger.
+Use the same primes at all leaves. Their number is at most
+$T=2+(2+p)(H+\lceil\log_2 M\rceil)$. Theorem
+\code{WordSieve.leaves\_le} bounds the sum of assigned leaf prices
+by $p!T$ times the per-residue bound of Section 15.
+
+\head{Word arithmetic.} Let $b$ cover all selected primes $q\le 2^b$,
+$k=\lceil\log_2(M+1)\rceil$, $A=2(b+1)$ and $P=4(b+1)b$.
+Reduce the $2+p$ input rows once per prime at $4(b+1)k$ columns
+per entry. For each of $j$ merged branches multiply $j$ rows by
+the leading row or by one. Sum the branches and subtract using a
+product by $q-1$ and an addition. The columns outside the leaves
+and input reductions satisfy $C_0=0$ and
+\[
+ C_{j+1}=C_j+j(jnP+C_j+A)+P+A.
+\]
+In particular $C_p\le p!\,p(p^2n+p+1)(P+A)$.
+
+\head{Mixed radix.} Keep the product $m$ and shifted representative
+$0\le x<m$, initially $1,0$. For the next field answer $y$ compute
+\[
+ t=(y+B-x)m^{-1}\pmod q,\qquad x'=x+mt,\qquad m'=mq.
+\]
+Coprimality gives the inverse. The new value preserves every old
+congruence, represents $y+B$ modulo $q$, and is less than $m'$.
+Use $K=1+bT$ bits for the product and representative. Reduce $B,m,x$
+modulo $q$, compute the digit, then use two wide additions per
+multiplier bit for each unreduced product. The step costs
+\[
+ F=12(b+1)K+2A+(2b+2)P+2Kb+K+2K(b+1).
+\]
+Once $m>2B$, adding the complement of $B$ with carry one decodes
+the signed value in $K$ columns. For $s$ primes the exact charge in
+\code{WordSieve.solve\_eq} is
+\[
+ s\big[(2+p)n\,4(b+1)k+C_p+F\big]+K .
+\]
+Theorem \code{WordSieve.from\_lists} identifies the result with the
+literal injective sum. Unit weights admit the division of Section 15.
+Prime selection, leaf arithmetic, wiring and control still need bit
+bounds for the time claim of Section 6.
+
+\page{Generating the characteristics}
+
+\head{A deterministic table.} Sections 8 and 11 specify primes by
+their position in a sorted set. To realize that order, initialize
+$L+1$ bits to zero. For each $d=2,\ldots,L+1$, start at $x=d+d$
+and mark $x$ while $x\le L$, advancing by $d$. A fuel limit of $L$
+iterations suffices for each row. The inner invariant says that
+a position is marked if it was already marked or it is reached by
+an in-range step in that row. Consequently $i\ge2$ is unmarked
+precisely when it has no divisor strictly between one and $i$.
+An increasing scan emits the primes without a sort.
+
+\head{Repeated marks.} We do not need a bound on the sum of prime
+reciprocals. Even crossing out the multiples of composite divisors
+uses at most
+\[
+ \sum_{j=1}^{L}\lfloor L/j\rfloor
+ \ \le\ (1+\lceil\log_2 L\rceil)L
+\]
+writes. Indeed, extend the sum to the next power of two. The first
+term is $L$ and each block $m<j\le 2m$ contributes at most
+$m\lfloor L/m\rfloor$. Initialization, the scan and the output list
+bring the transfer allowance to $(4+\lceil\log_2 L\rceil)L+3$.
+
+\head{Arithmetic.} Use $b=\lceil\log_2(2(L+1)+1)\rceil$ bits. The
+initial double and every increment fit, including the first index
+past the boundary. Adding $2^b-(L+1)$ tests the bound by the high
+carry. Each row needs an initial double and at most one failed test,
+and each successful step needs one test and one increment. Thus
+\code{PrimeTable.enumerate\_eq} allows
+\[
+ 2b(2+\lceil\log_2 L\rceil)L
+\]
+adder columns. As before, these charges leave loop control, bit
+selection and the computation of the size parameters open.
+
+\head{Two uses.} Write $F(t)=8(t+1)(1+\lceil\log_2(t+1)\rceil)$.
+For selection, $W=\max(1,n)$ and one table up to
+$F((n+1)(H+\lceil\log_2 W\rceil+2))$ supplies every merge. Theorem
+\code{PrimeTable.bank\_eq} gives the exact requested prefix, so ties
+between singular trials are resolved as before. For a positive
+exclusion product $D$ and $s$ requested primes, use
+$L=F(s+\lceil\log_2 D\rceil)$. Screen by binary division and take
+the first $s$ survivors. Each candidate costs
+$\lceil\log_2(D+1)\rceil(1+\lceil\log_2 L\rceil)$ columns. This
+direct screening can be quadratic up to logarithms in the bit length
+of $D$. Section 20 replaces it by product and remainder trees.
+
+\page{Sharing overlaps and integer projections}
+
+\head{Voting from a fixed array.} For each merge, take the union
+of the two arrays of surviving identifiers. For $d$ candidates,
+materialize the $d^2$ ordered intersections once in an array of
+$\lceil\log_2(W+1)\rceil$-bit words. Index pairs by a bijection
+with the array positions. The voting routine receives the encoded
+data, the candidate set and the common prime list. It has no graph
+argument. Theorem \code{Cache.choose\_eq} shows inductively that
+this procedure gives the original identifiers, overlap reads, adder
+charges and elimination columns. The input and winner vectors and
+the data array take at most $2d+d^2\le3d^2$ slots, also for $d=0$.
+
+\head{The final rectangle.} Let $U$ be the winners on a panel of
+$a$ rows. Store the intersections of all $a$ rows with $U$, using
+$a|U|$ slots. Restricting those rows to $U$ yields the Gram matrix
+$G$. With $C$ the stored rectangle, form $C\operatorname{adj}(G)$
+and $\det G$ once over the integers. Across the tree the total slot
+charge, including both types of rectangle, is at most three times
+the number of selection and directory reads. Theorem
+\code{Cache.charge\_le} adds these payload writes and one prime table
+to the charge of Section 16.
+
+\head{Signed storage.} At dimension $d=|U|$, every numerator and
+the determinant have magnitude at most $(d+1)!\,W^{d+1}$. Thus
+\[
+ b_d=(\lceil\log_2(d+1)\rceil+\lceil\log_2 W\rceil)(d+1)+2
+\]
+bits suffice after adding $2^{b_d-1}$. In addition to the packed
+host, the persistent payload is bounded by
+\[
+ Hn\big[H+(r+1)b_r\big]+2(2^H-1)b_r .
+\]
+At each level charge at most $H$ bits per source for identifiers
+and at most $r$ coefficients per source. Reserve a determinant
+even for an empty panel. The vertex order and array shapes are
+external. The right factor uses the identified rows in the host.
+
+\head{Reusing the result.} Reading these signed arrays in a field
+gives the same hierarchy as Section 13. The stored determinants also
+give the common exclusion product. Theorems \code{Cache.parallel}
+and \code{Cache.from\_lists} connect this construction to signed path
+and injection sums for every screening procedure of Section 20.
+Remaining costs include index enumeration, physical memory access,
+integer projection, the elimination that yields the determinants,
+field kernels and compilation of efficient role profiles. The time
+claim of Section 6 remains conditional.
+
+\page{Screening by remainder trees}
+
+\head{A multiplication charge.} Write $\beta(x)=\lceil\log_2(x+1)\rceil$
+for the bit length of $x\ge0$, so that $\beta(xy)\le\beta(x)+\beta(y)$.
+A product or remainder whose operands have total length $N$ is charged
+$\mu(N)$. We assume only that $\mu$ is monotone and superadditive,
+$\mu(a)+\mu(b)\le\mu(a+b)$. By \code{Batch.quasi} the charge
+$\mu(N)=N(\lceil\log_2N\rceil+1)$ qualifies. Sections 25 and 26
+implement multiplication and division at charges of this kind.
+
+\head{Two trees.} Split a list of $\ell\ge2$ positive moduli after
+$\lfloor\ell/2\rfloor$ entries and recurse. The height is at most
+$\lceil\log_2\ell\rceil$. Each node stores the product of its leaves.
+Reduce $y$ modulo the root and pass each residue to both children,
+reducing it modulo each child product. Theorem
+\code{Batch.remainders\_spec} shows that the leaves receive $y\bmod q$
+in list order, at a charge of at most
+\[
+ \mu(\beta(y)+w)+3\lceil\log_2\ell\rceil\,\mu(2w),\qquad
+ w=1+\textstyle\sum_q\beta(q).
+\]
+On each level the node products have total length at most $w$, and a
+residue is smaller than the product it came from. Superadditivity
+bounds the charges of a level by a single charge.
+
+\head{The screen.} For $s$ requested primes and a positive exclusion
+product $D$, list the primes up to $L=F(s+\lceil\log_2D\rceil)$ as in
+Section 18. Reduce $D$ modulo all of them with the two trees and keep
+those with a nonzero residue. Theorem \code{PrimeTable.batch\_spec}
+proves that the first $s$ survivors are the requested primes. Besides
+the marking allowance the charge is at most
+\[
+ \mu(\beta(D)+T)+3\lceil\log_2(L+1)\rceil\,\mu(2T)+T,\qquad
+ T=(L+1)\beta(L)+1.
+\]
+The last $T$ pays one column per residue bit for the zero tests. With
+the charge of \code{Batch.quasi}, theorem \code{PrimeTable.batch\_quasi}
+bounds this by $(3\lceil\log_2(L+1)\rceil+2)X(\lceil\log_2X\rceil+1)$,
+where $X=\beta(D)+2T$. Direct division costs
+$(L+1)\beta(D)(1+\lceil\log_2L\rceil)$ columns, and $L$ grows with
+$\log_2D$.
+
+\head{A screening parameter.} A screening procedure returns a list and
+a charge, with a bound and a proof that the list is the sorted
+specification and the charge is at most the marking allowance plus the
+bound at $L$. \code{PrimeTable.direct} divides and \code{PrimeTable.tree}
+uses the two trees. The CRT generator and \code{Cache.solve},
+\code{Cache.paths}, \code{Cache.parallel}, \code{Cache.from\_lists}
+and \code{Cache.divideCopies} take the procedure as an argument.
+Theorem \code{Radix.generate\_fst} shows that the value does not
+depend on it.
+
+\head{The exclusion product.} The stored determinants give $D$ along
+the order tree. Each split multiplies the two child products, the two
+determinants and the two results. Theorem \code{Cache.exclusion\_le}
+identifies the outcome with the exclusion product at a charge of at
+most
+\[
+ 3H\mu\big(P+2^H\big),\qquad
+ P=(2S+3)a+Hn\big[H+(r+1)b_r\big]+2(2^H-1)b_r .
+\]
+Here $P$ bounds the packed array of Section 16 and the payload of
+Section 19. The determinant lengths are covered by the payload, and
+each leaf of the order tree adds one bit for its empty product.
+
+\head{What remains.} Section 26 runs the two trees with implemented
+products and remainders. Section 24 charges the tree layout, the transfer of the table into the
+tree, the memory traffic and the loop control. The thresholds $s$ and
+$L$ and the elimination producing the determinants keep the status of
+Sections 18 and 19.
+
+\page{Correcting the sixth trace}
+
+\head{The formula.} Let $A$ be the adjacency matrix of a simple graph,
+given by symmetric neighbor lists without loops, and let $d_v$ count
+the distinct neighbors of $v$. Theorem \code{Six.corrected} proves
+that the number of six-cycles, counted as the orbits of Section 10, is
+one twelfth of
+\begin{align*}
+ &\tr A^6-6\sum_v d_v(A^4)_{vv}-3\sum_v(A^3)_{vv}^2
+   +9\sum_{u,v}A_{uv}(A^2)_{uv}^2+6\tr A^4\\
+ &\quad-4\tr A^3+4\sum_v d_v^3+3\sum_{u,v}d_uA_{uv}d_v
+   -12\sum_v d_v^2+4\sum_v d_v .
+\end{align*}
+
+\head{Kernels.} The kernel of a closed walk $x\colon\mathbb Z/6\to V$
+partitions the positions by equal values. Without loops, neighboring
+positions lie in different blocks. Exactly 41 of the 203 partitions
+of six positions have this property, and rotations and reflections
+group them into 12 orbits. For a representative $\sigma$ of an orbit
+$O$ put $\kappa_O=|O|\prod_B(-1)^{|B|-1}(|B|-1)!$, the M\"obius weight
+of $\sigma$ times the orbit size. Write $\sigma\le\ker y$ when $y$ is
+constant on every block of $\sigma$. Theorem \code{CycleKernel.pattern\_eq}
+proves that every walk without equal neighbors satisfies
+\[
+ \sum_g\sum_O\kappa_O\,[\sigma_O\le\ker(x\circ g)]
+   =12\,[x\text{ is injective}],
+\]
+with $g$ running over the 12 rotations and reflections. The module
+\code{CycleKernel} states this for every length $k$, with $2k$ in place
+of 12. A motion only permutes the tests, so $x$ and $x\circ h$ give the
+same left side (\code{CycleKernel.pattern\_turn}). Replacing each value by
+the least position carrying it changes no test either, and every position
+then holds the least position of its block. A kernel computation
+(\code{Six.table}) checks the identity on 12 such labelings, one for each
+orbit. A certificate moves each of the 41 loopless labelings by least
+positions onto one of them.
+
+\head{Restricted walk sums.} Give a walk the weight
+$\prod_iA_{x_ix_{i+1}}$, which a symmetric matrix keeps under every $g$.
+Summing the identity over all walks gives twelve times the labeled
+six-cycle count on one side and twelve times $\sum_O\kappa_Oh_O$ on the
+other (\code{CycleKernel.labeled\_eq}). Here $h_O$ is the total weight of the
+walks constant on the blocks of $\sigma_O$. Eliminating the repeated
+positions and using $A_{vu}=A_{uv}$ and $A_{uv}^2=A_{uv}$ closes each
+$h_O$. The shape merges the equal positions.
+\begin{center}
+\small\renewcommand{\arraystretch}{1}
+\begin{tabular}{llrl}
+Shape & Equal positions & $\kappa_O$ & $h_O$\\
+\hline
+hexagon & none & $1$ & $\tr A^6$\\
+square with a leaf & $0{=}2$ & $-6$ & $\sum_v d_v(A^4)_{vv}$\\
+two triangles at a vertex & $0{=}3$ & $-3$ & $\sum_v(A^3)_{vv}^2$\\
+square & $0{=}2$, $1{=}3$ & $6$ & $\tr A^4$\\
+four-vertex path & $0{=}2$, $3{=}5$ & $3$ & $\sum_{u,v}d_uA_{uv}d_v$\\
+diamond & $0{=}2$, $1{=}4$ & $6$ & $\sum_{u,v}A_{uv}(A^2)_{uv}^2$\\
+diamond & $0{=}3$, $1{=}4$ & $3$ & $\sum_{u,v}A_{uv}(A^2)_{uv}^2$\\
+triangle & $0{=}3$, $1{=}4$, $2{=}5$ & $-1$ & $\tr A^3$\\
+triangle & $0{=}2$, $1{=}4$, $3{=}5$ & $-3$ & $\tr A^3$\\
+three-leaf star & $0{=}2{=}4$ & $4$ & $\sum_v d_v^3$\\
+three-vertex path & $0{=}2{=}4$, $1{=}3$ & $-12$ & $\sum_v d_v^2$\\
+edge & $0{=}2{=}4$, $1{=}3{=}5$ & $4$ & $\sum_v d_v$
+\end{tabular}
+\end{center}
+Ten shapes occur, and the diamond and the triangle collect $9$ and
+$-4$. Each row is a theorem named by its equations, such as
+\code{Six.hom\_0214} for the first diamond row. Dividing the labeled
+count by $2\cdot6$ as in Section 10 gives the formula.
+
+\page{Correcting the seventh trace}
+
+\head{The formula.} For the same hosts, Theorem \code{Seven.corrected}
+proves that the number of seven-cycles is one fourteenth of
+\begin{align*}
+ &\tr A^7-7\sum_v d_v(A^5)_{vv}-7\sum_v(A^3)_{vv}(A^4)_{vv}+7\tr A^5
+   +21\sum_{u,v}A_{uv}(A^2)_{uv}(A^3)_{uv}\\
+ &\quad+14\sum_v d_v^2(A^3)_{vv}+7\sum_{u,v}d_uA_{uv}d_v(A^2)_{uv}
+   +7\sum_{u,v}d_uA_{uv}(A^3)_{vv}+7\sum_{u,v}A_{uv}(A^2)_{uv}^3\\
+ &\quad-77\sum_v d_v(A^3)_{vv}-28\sum_{u,v}A_{uv}(A^2)_{uv}^2+56\tr A^3 .
+\end{align*}
+
+\head{Kernels.} Exactly 162 of the 877 partitions of seven positions keep
+neighboring positions apart. The 14 rotations and reflections group them
+into 20 orbits. A kernel computation (\code{Seven.table}) checks the
+identity of Section 21, with 14 in place of 12, on one labeling for each
+orbit, with a certificate for the 162 loopless labelings by least
+positions. \code{CycleKernel.labeled\_eq} then expresses the labeled
+seven-cycle count as $\sum_O\kappa_Oh_O$. Each representative below lists
+its surviving positions in the summation order of its closed form.
+
+\head{Restricted walk sums.} The rows use the conventions of
+Section 21. Closing $h_O$ uses $A_{vu}=A_{uv}$ and $A_{uv}^2=A_{uv}$ as
+before, and $(A^3)_{vu}=(A^3)_{uv}$ for one triangle-and-square row.
+\begin{center}
+\small\renewcommand{\arraystretch}{1}
+\begin{tabular}{llrl}
+Shape & Equal positions & $\kappa_O$ & $h_O$\\
+\hline
+heptagon & none & $1$ & $\tr A^7$\\
+pentagon with a leaf & $0{=}2$ & $-7$ & $\sum_v d_v(A^5)_{vv}$\\
+triangle and square at a vertex & $0{=}3$ & $-7$ & $\sum_v(A^3)_{vv}(A^4)_{vv}$\\
+pentagon & $0{=}2$, $1{=}3$ & $7$ & $\tr A^5$\\
+triangle and square on an edge & $0{=}3$, $1{=}6$ & $14$ & $\sum_{u,v}A_{uv}(A^2)_{uv}(A^3)_{uv}$\\
+triangle and square on an edge & $0{=}3$, $1{=}4$ & $7$ & $\sum_{u,v}A_{uv}(A^2)_{uv}(A^3)_{uv}$\\
+triangle, two leaves at a vertex & $0{=}2{=}4$ & $14$ & $\sum_v d_v^2(A^3)_{vv}$\\
+triangle, leaves at two vertices & $0{=}5$, $1{=}3$ & $7$ & $\sum_{u,v}d_uA_{uv}d_v(A^2)_{uv}$\\
+triangle with a two-edge tail & $0{=}5$, $1{=}4$ & $7$ & $\sum_{u,v}d_uA_{uv}(A^3)_{vv}$\\
+three triangles on an edge & $0{=}3$, $1{=}5$ & $7$ & $\sum_{u,v}A_{uv}(A^2)_{uv}^3$\\
+triangle with a leaf & $0{=}2$, $3{=}5$, $4{=}6$ & $-7$ & $\sum_v d_v(A^3)_{vv}$\\
+triangle with a leaf & $0{=}2{=}4$, $1{=}3$ & $-14$ & $\sum_v d_v(A^3)_{vv}$\\
+triangle with a leaf & $0{=}2{=}4$, $3{=}5$ & $-28$ & $\sum_v d_v(A^3)_{vv}$\\
+triangle with a leaf & $0{=}2{=}4$, $3{=}6$ & $-28$ & $\sum_v d_v(A^3)_{vv}$\\
+diamond & $0{=}5$, $1{=}3$, $2{=}6$ & $-7$ & $\sum_{u,v}A_{uv}(A^2)_{uv}^2$\\
+diamond & $0{=}3$, $1{=}5$, $2{=}4$ & $-14$ & $\sum_{u,v}A_{uv}(A^2)_{uv}^2$\\
+diamond & $0{=}3$, $1{=}5$, $2{=}6$ & $-7$ & $\sum_{u,v}A_{uv}(A^2)_{uv}^2$\\
+triangle & $0{=}2{=}4$, $1{=}3{=}5$ & $28$ & $\tr A^3$\\
+triangle & $0{=}2{=}5$, $1{=}3$, $4{=}6$ & $14$ & $\tr A^3$\\
+triangle & $0{=}2{=}5$, $1{=}4$, $3{=}6$ & $14$ & $\tr A^3$
+\end{tabular}
+\end{center}
+Twelve shapes occur. The shared shapes collect $21$, $-77$, $-28$ and
+$56$. Theorems such as \code{Seven.hom\_0316} prove the rows. Dividing by
+$2\cdot7$ gives the formula.
+
+\page{Correcting the eighth trace}
+
+\head{Quotient graphs.} For a graph $F$ on the vertices $0,\dots,m-1$ let
+$\hom(F,A)$ be the sum of $\prod_{ab\in E(F)}A_{z_az_b}$ over all maps $z$
+from the vertices of $F$ to $V$ (\code{CycleKernel.ghom}). Merging the blocks of a representative $\sigma$
+gives a graph $F_\sigma$ on the blocks, with an edge between two blocks
+that hold consecutive positions. Theorem \code{CycleKernel.hom\_folds}
+proves $h_O=\hom(F_{\sigma_O},A)$ for every symmetric matrix with
+idempotent entries. Its hypotheses are finite: a map from positions to
+blocks, a chosen position in each block, equations that stay inside the
+blocks and join each position to the chosen one, and an edge list that
+names each pair of consecutive blocks exactly once. A kernel decision
+checks them for each representative.
+
+\head{The formula.} For the hosts of Section 21, Theorem
+\code{Eight.corrected} proves that the number of eight-cycles is one
+sixteenth of $\sum_Fc_F\hom(F,A)$ over the 35 graphs below.
+
+\head{Kernels.} Exactly 715 of the 4140 partitions of eight positions keep
+neighboring positions apart. The 16 rotations and reflections group them
+into 81 orbits. \code{Eight.table} checks the identity of Section 21, with
+16 in place of 12, on one labeling for each orbit in three kernel
+computations of 27 labelings. Its certificate covers the 715 loopless
+labelings by least positions. The 81 representatives fold onto the 35
+graphs, each by a theorem named by its equations, such as
+\code{Eight.fold\_0204} for a square with two leaves at a vertex.
+\begin{center}
+\small\renewcommand{\arraystretch}{1}
+\begin{tabular}{lcr@{\qquad}lcr}
+Graph $F$ & $m,|E|$ & $c_F$ & Graph $F$ & $m,|E|$ & $c_F$\\
+\hline
+octagon & $8,8$ & $1$ & five-vertex path & $5,4$ & $-4$\\
+hexagon with a leaf & $7,7$ & $-8$ & square with a leaf & $5,5$ & $-96$\\
+triangle and pentagon at a vertex & $7,8$ & $-8$ & diamond, leaf on the shared edge & $5,6$ & $-96$\\
+two squares at a vertex & $7,8$ & $-4$ & bowtie & $5,6$ & $-72$\\
+square, two leaves at a vertex & $6,6$ & $16$ & diamond, leaf off the shared edge & $5,6$ & $-24$\\
+square, leaves at adjacent vertices & $6,6$ & $8$ & theta, paths $1,2,3$ & $5,6$ & $-32$\\
+square with a two-edge tail & $6,6$ & $8$ & $K_{2,3}$ & $5,6$ & $-16$\\
+square, leaves at opposite vertices & $6,6$ & $4$ & two diamonds on a triangle & $5,7$ & $-64$\\
+hexagon & $6,6$ & $8$ & three-leaf star & $4,3$ & $72$\\
+bowtie, leaf at the center & $6,7$ & $16$ & four-vertex path & $4,3$ & $48$\\
+bowtie, leaf elsewhere & $6,7$ & $16$ & triangle with a leaf & $4,4$ & $64$\\
+theta, paths $1,2,4$ & $6,7$ & $24$ & square & $4,4$ & $73$\\
+two triangles joined by an edge & $6,7$ & $4$ & diamond & $4,5$ & $272$\\
+theta, paths $1,3,3$ & $6,7$ & $12$ & $K_4$ & $4,6$ & $22$\\
+theta, paths $1,2,2,3$ & $6,8$ & $24$ & three-vertex path & $3,2$ & $-132$\\
+$K_{2,4}$ & $6,8$ & $2$ & triangle & $3,3$ & $-112$\\
+four-leaf star & $5,4$ & $-12$ & edge & $2,1$ & $36$\\
+vertex with two leaves and a tail & $5,4$ & $-16$ & & &
+\end{tabular}
+\end{center}
+The columns $m,|E|$ count vertices and edges. A theta graph joins two
+vertices by paths of the listed lengths, a bowtie is two triangles at a
+vertex and a diamond is two triangles on an edge. In $K_8$ the formula
+gives the $2520$ eight-cycles of Section 5.
+
+\head{What remains.} Evaluating these terms in the stored hierarchy
+remains open. This includes the scaled products and edge overlaps
+$(A^2)_{uv}$ of Sections 21 and 22, the homomorphism sums of the denser
+quotient graphs, such as $K_4$, $K_{2,4}$ and the theta graphs, and their
+bit costs.
+
+\page{Laying out the trees}
+
+\head{Two arrays.} Store the node products in preorder, one entry per
+node, and the residues of a reduction in a second array in the same
+order. A balanced tree on $\ell$ moduli has $2\max(\ell,1)-1$ nodes
+(\code{Batch.balanced\_nodes}). Each level splits the leaves, a product
+is no longer than its leaves together and a residue is smaller than its
+product. So \code{ModTree.prods\_bits} and \code{ModTree.resids\_bits}
+bound each array by $(h+1)w$ bits, for the height $h$ and the leaf
+weight $w$ of Section 20.
+
+\head{Access logs.} The build copies each modulus into its slot and
+writes the empty product $1$. Each node reads both child products and
+writes its own. The descent reads the residue of a node and both child
+products and writes the two child residues, and it reads each leaf
+residue once. The root reads $y$ and its product and writes its residue.
+The log of all bit lengths accessed sums to the traffic, and its length
+counts the accesses. The two phases take at most $(2h+1)w$ and
+$(3h+1)w$ bits in at most three and five accesses per node. With the
+root, \code{ModTree.accessLog\_sum} gives at most $\beta(y)+(5h+4)w$
+bits in at most $8(2\max(\ell,1)-1)+3$ accesses.
+
+\head{Words.} An entry of $B$ bits fills $\lceil B/b\rceil$ words of $b$
+bits. As $\lfloor x/b\rfloor+\lfloor x'/b\rfloor\le\lfloor(x+x')/b
+\rfloor$, rounding up adds at most one word per entry. With
+$c=\lceil\log_2\ell\rceil$, \code{Batch.laid\_words} bounds each array by
+$\lfloor(c+1)w/b\rfloor+2\max(\ell,1)$ words and the traffic by
+$\lfloor(\beta(y)+(5c+4)w)/b\rfloor+16\max(\ell,1)$ words.
+
+\head{The charge.} Charge each access its bits and an address of
+$a=\beta((c+1)w)$ bits, which holds any offset into an array, and one
+control step per entry in each phase and for the root. Theorem
+\code{Batch.laidCost\_le} bounds the arithmetic of Section 20 with this
+traffic and control by
+\[
+ \mu(\beta(y)+w)+3c\,\mu(2w)+\beta(y)+(5c+4)w+16a\max(\ell,1)
+ +4\max(\ell,1).
+\]
+The screen \code{PrimeTable.laid} carries this charge. With $T$ as in
+Section 20 and $C=\lceil\log_2(L+1)\rceil$, its bound beyond the
+marking is that of Section 20 plus
+$\beta(D)+(5C+4)T+16(L+1)\beta((C+1)T)$ ${}+4(L+1)$. Theorem
+\code{PrimeTable.laid\_quasi} bounds the whole by
+$(8C+43)X(\lceil\log_2X\rceil+1)$, $X=\beta(D)+2T$, under the charge of
+\code{Batch.quasi}. \code{PrimeTable.laidTree} is the screening
+procedure.
+
+\head{The exclusion product.} Each split reads the two child products
+and the two stored determinants, writes their two products, reads both
+and writes the product of the split. Each leaf writes the empty
+product. \code{Cache.exclusionLog\_sum} bounds this traffic by $4H+1$
+times the exclusion weight, in exactly $10\cdot2^H-9$ accesses. With $A$
+address bits per access and one control step per node,
+\code{Cache.exclusion\_laid} bounds the product, traffic and control by
+$3H\mu(W)+(4H+1)W+10A\,2^H+2^{H+1}$, where $W=P+2^H$ for $P$ of Section 20.
+
+\head{What remains.} Sections 25 and 26 form the products and the
+remainders at implemented rates. Addresses and
+control steps are charges on the schedule, not steps of a machine. The
+thresholds $s,L$ and the elimination of Sections 18 and 19 are unchanged.
+
+\page{Multiplying in Fermat rings}
+
+\head{A transform over any ring.} Let $\zeta$ lie in a commutative ring
+with $\zeta^{2^{m-1}}=-1$. Butterflies $(u,v)\mapsto(u+\zeta^kv,\,
+u-\zeta^kv)$ on the transforms of the even and odd entries give
+$\hat x_k=\sum_{j<2^m}x_j\zeta^{jk}$ for every $k<2^m$
+(\code{Transform.fft\_spec}). At most $c$ per butterfly gives at most
+$m2^{m-1}c$ in all (\code{Transform.fft\_cost}). Let $n=2^m$ and
+$\theta^n=-1$. Weight $a_i$ and $b_i$ by $\theta^i$, transform both at
+$\theta^2$, multiply entrywise and transform back at $\theta^{2(n-1)}$.
+Theorem \code{Transform.nconv\_eq} shows that entry $j$, scaled by an
+inverse of $n\theta^j$, is the negacyclic convolution
+\[
+ c_j=\sum_{i+i'=j}a_ib_{i'}-\sum_{i+i'=j+n}a_ib_{i'} .
+\]
+By \code{Transform.nconv\_mul},
+$(\sum_ia_iT^i)(\sum_ib_iT^i)=\sum_jc_jT^j$ whenever $T^n=-1$.
+
+\head{Words modulo $2^K+1$.} A residue has $K+1$ bits and $2^K=-1$.
+Subtraction uses two adders, $2(K+2)$ full-adder cells. A shift by $2^e$ splits
+the shifted word at bit $K$ and subtracts the high part, in at most
+\mbox{$4(K+2)$} cells (\code{Fermat.shift\_spec}). A butterfly at a power of
+two costs at most $8(K+2)$ cells (\code{Fermat.butterfly\_spec}). As in
+Section 8, wires, shifts and selection are outside the count.
+
+\head{One level.} Let $k\ge4$, $h=\lfloor k/2\rfloor+1$, $L=2^{k-h}$ and
+$K=4L=2^{k-h+2}$. Cut two words below $2^{2^k}$ into $n=2^h$ pieces of
+$L$ bits. Modulo $2^K+1$, $\theta=2^{K/n}$ has $\theta^n=-1$. Shifts
+weight the pieces, and two forward transforms, $n$ products by any
+routine at level $k-h+2$, one inverse transform and one shift per entry
+give the $c_j$. A sum of at most $n$ products below $2^{2L}$ is below
+$2^{K-1}$, so the sign of $c_j$ is read from its top bits. Entries $j$
+with equal residues modulo four occupy disjoint bits at offsets $jL$.
+For the positive and the negative parts, three adders join four words
+and $2^{2^k}=-1$ reduces the sum. One subtraction combines the two
+parts. Theorem \code{Fermat.step\_value}
+gives the product modulo $2^{2^k}+1$. Besides the $n$ inner products a
+level costs at most $(30k+149)2^k$ cells (\code{Fermat.over\_le}).
+
+\head{The recursion.} Below level four, or when the budget of levels is
+spent, the routine of Section 8 uses $4(2^k+2)(2^k+1)$ cells. The word
+$2^{2^k}$ is $-1$, and its products are negations in $2(2^k+2)$ cells.
+Theorem \code{Fermat.mulAt\_spec} proves every residue product. The
+inner level $i=k-h+2$ has $2(i-3)\le k-3$ and $2^h2^i=4\cdot2^k$, so a
+quadratic bound survives each level. For \mbox{$v=k-3\ge1$} and a
+budget of at least $k$ levels, \code{Fermat.cellsAt\_le} bounds the
+cells plus $2^k(30v+100)$ by $600v^22^k$. With $k$ levels, \code{Fermat.mulMod\_spec} gives at most
+$600(k+1)^22^k$ cells for every $k$.
+
+\head{Integers and the rate.} For operands below $2^N$ take
+$k=\lceil\log_2N\rceil+1$. Their product is below $2^{2N}\le2^{2^k}$,
+so the residue is the product. As $2^{\lceil\log_2N\rceil}<2N$, theorem
+\code{Fermat.natMul\_spec} bounds the cells by
+$\mu_F(N)=2400N(\lceil\log_2N\rceil+2)^2$, which is monotone and
+superadditive (\code{Fermat.rate\_spec}). A
+routine with a bound $\mu(N)$ for operands below $2^N$ forms the product
+tree of Section 20 within $\lceil\log_2\ell\rceil\mu(w)$
+(\code{Batch.products\_run}) and the exclusion product within its
+charge (\code{Cache.exclusionRun\_spec}). With the recursion,
+\code{Cache.exclusion\_fermat} bounds the exclusion product with its
+traffic and control by $3H\mu_F(W)+(4H+1)W+10A\,2^H+2^{H+1}$, with $W$
+as in Section 24.
+
+\head{What remains.} Section 26 divides at a rate built on this one.
+The rate $\mu_F$ has one logarithm more than
+\code{Batch.quasi}. The memory, traffic, addresses, control and frames of
+the recursion are charged in Section 27.
+\page{Dividing by Newton iteration}
+
+\head{One Newton step.} Let $n=h+k$ with $h\le k$ and $k\ge1$, and let
+$2^{n-1}\le a<2^n$. The top part $b=\lfloor a/2^h\rfloor$ has
+$2^{k-1}\le b<2^k$ (\code{Newton.top}). Given $r=\lfloor4^k/b\rfloor$,
+put $c=\lfloor ar^2/4^k\rfloor$ and $R=2^{h+1}r-c-1$. With $P=2^h$ and
+$Q=4^k$,
+\[
+ Q\,(4^n-aR)=(PQ-ar)^2+a\big((c+1)Q-ar^2\big).
+\]
+The last term lies in $(0,aQ]$. Writing $a=Pb+t$ with $t<P$ gives
+$PQ-ar=P(Q-br)-tr$, and both parts are below $2^{n+1}$ as $r\le2^{k+1}$.
+So $Q(4^n-aR)<4P^2Q+aQ$, and $P^2\le2^n\le2a$ gives
+$aR<4^n<a(R+9)$ (\code{Newton.step}). At most eight trial subtractions
+of $a$ add the missing units (\code{Newton.fix\_spec}).
+
+\head{The reciprocal.} For $n\le1$ the reciprocal $4^n$ is a constant.
+Otherwise take $k=\lceil n/2\rceil$ and $h=\lfloor n/2\rfloor$, compute
+the reciprocal of $b$ at $k$ bits by recursion and apply one step. Let
+$M$ be the charge of an implemented multiplication, monotone and
+superadditive as in Section 20. The products $r^2$, $ar^2$ and $aR$,
+two subtractions and the corrections cost at most
+$M(4k+3n+10)+20n+72$ cells (\code{Newton.newton\_spec}). As
+$k\le(n+1)/2$, superadditivity sums the levels, and theorem
+\code{Newton.recip\_spec} gives exactly $\lfloor4^n/a\rfloor$ within
+$M(32n)+136n$ cells.
+
+\head{Division.} Let $q>0$ have $N=\beta(q)$ bits and $x$ have
+$K=\beta(x)$ bits. The shifted divisor $2^Kq$ has $N+K$ bits and the
+reciprocal $\rho=\lfloor2^{2N+K}/q\rfloor$. As $x<2^{2N+K}$, the
+shifted product $y=\lfloor x\rho/2^{2N+K}\rfloor$ satisfies
+$yq\le x<(y+2)q$ (\code{Newton.approx}). The product $yq$, one
+subtraction and one comparison with $q$ give the quotient and the
+remainder. Theorem \code{Newton.divmod\_spec} bounds the cells by
+$\delta(S)=M(36S)+144S$ for $S=\beta(x)+\beta(q)$. This charge is again
+monotone and superadditive (\code{Newton.rate\_spec}) and at least $M$
+(\code{Newton.le\_rate}).
+
+\head{Remainder trees.} Form the product tree of Section 20 at the
+charge $M$, then reduce at the root and descend with divisions at the
+charge $\delta$. Theorem \code{ModTree.run\_spec} returns the residues of
+Section 20 within the charge of that section at $\delta$. Screening
+this way, \code{PrimeTable.batchRun} and \code{PrimeTable.laidRun}
+return the lists of \code{PrimeTable.batch} and \code{PrimeTable.laid}
+within their charges at $\delta$ (\code{PrimeTable.laidRun\_le}), and
+\code{PrimeTable.laidTreeRun} is a screening procedure. For any monotone
+superadditive $\mu$ with $x(\lceil\log_2x\rceil+1)\le\mu(x)$ for all $x$, theorem
+\code{PrimeTable.laid\_rate} bounds the charge of Section 24 beyond the
+marking by $(8C+43)\mu(X)$.
+
+\head{With Fermat multiplication.} Take $M=\mu_F$ from Section 25. Then
+\[
+ \delta_F(S)=86400\,S(\lceil\log_2 36S\rceil+2)^2+144S\ \ge\
+ S(\lceil\log_2S\rceil+1)
+\]
+by \code{Fermat.quasi\_le}. Theorem \code{Batch.remainders\_fermat} reduces $y$ modulo every listed
+positive modulus within $\delta_F(\beta(y)+w)+3\lceil\log_2\ell\rceil
+\,\delta_F(2w)$ cells. Theorem \code{PrimeTable.fermat\_spec} shows that
+the screen \code{PrimeTable.fermatTree} returns the requested primes.
+Beyond the marking allowance its products, remainders, traffic,
+addresses and control cost at most $(8C+43)\,\delta_F(X)$, with $C$ and
+$X$ as in Section 24.
+
+\head{What remains.} Every product and remainder of the screen is
+implemented, and like $\mu_F$ the rate $\delta_F$ is $O(S\log^2S)$.
+Shifts, constants, complements, bit lengths and word selection are not
+charged. The memory, traffic, addresses, control and frames of both
+recursions are charged in Section 27. The thresholds $s,L$ and the
+elimination of Sections 18 and 19 are unchanged.
+\page{Charging the frames of the recursions}
+
+\head{Memory and traffic.} Sections 25 and 26 count full-adder cells
+only. This section charges the memory traffic, addresses, control steps
+and frame stack of both recursions, on the schedule. The arrays of a call
+live in memory; the adders of Section 8 load their words from it and
+store them back, and a shift or a word selection is wiring between a
+load and a store. An adder reads its second operand from memory and its
+first from the register written by the adder before it. A constant is
+not read. An access to a word of $B$ bits is charged $B$, one address
+and one control step.
+
+\head{The multiplication recursion.} A call at level $k$ keeps its
+arrays above one frame for its inner products, which run one after
+another. Five arrays of $2^h$ entries of at most $2^i+1$ bits and twelve
+words of at most $2^k+2^i+2$ bits form the frame of a level, where $i$
+is the inner level of Section 25. It is below $2^{k+6}$ bits
+(\code{Fermat.levelSpace\_le}), so the frame stack of a call has fewer
+than $2^{k+7}$ bits and $k+7$ address bits suffice
+(\code{Fermat.spaceAt\_lt}). The log of a level (\code{Fermat.levelLog})
+counts at most $19\cdot2^h+6h2^h$ words of at most $2^i+1$ bits for the
+pieces, the butterflies, the inner products, the scaling shifts, the
+split and the gathering, and $27$ words of at most $2^k+2^i+2$ bits for
+the tests for $-1$, the additions, the folds and the final subtraction.
+Theorem \code{Fermat.level\_le} bounds the charge of one level by
+$12k2^k+520\,2^k$, and with a budget of $k$ levels
+\code{Fermat.layoutMod\_le} bounds the traffic, addresses and control
+by $700(k+1)^22^k$.
+
+\head{The framed rate.} The integer products of \code{Fermat.natMul}
+with their cells and this charge stay within $\varphi_F(N)$, where
+$\varphi_F(N)=5200N(\lceil\log_2N\rceil+2)^2$ is again a rate
+(\code{Fermat.framedMul\_spec}, \code{Fermat.framedRate\_spec}), in
+fewer than $512N$ bits of memory (\code{Fermat.natMul\_space}).
+
+\head{Newton division.} Outside its multiplications, which the
+multiplier charges, a level of the reciprocal at $n$ bits keeps ten
+words of at most $3n+8$ bits and makes sixty accesses
+(\code{Newton.levelLog}). The frames of all levels have at most $200n$
+bits (\code{Newton.frameAt\_le}) and $\beta(n)+8$ address bits suffice.
+The reciprocal adds at most $2250n$ (\code{Newton.layoutAt\_le}). A
+division makes twenty-eight further accesses (\code{Newton.divLog}) and
+adds at most $2900S$ for operands of total length $S\ge1$
+(\code{Newton.divLayout\_le}). With a multiplier of rate $M$, division
+is charged $M(36S)+3044S$, again a rate above $M$
+(\code{Newton.framedRate\_spec}).
+
+\head{The screen with frames.} On the framed multiplication the common
+rate of the products and the remainders of the screen is
+\[
+ D(S)=187200\,S(\lceil\log_2 36S\rceil+2)^2+3044S\ \ge\
+ S(\lceil\log_2S\rceil+1),
+\]
+by \code{Fermat.framed\_rate\_eq} and \code{Fermat.framed\_quasi\_le}.
+The product tree, the remainder trees and the exclusion product run
+with both framed recursions: \code{Batch.products\_framed},
+\code{Batch.remainders\_framed} and \code{Cache.exclusion\_framed}.
+Beyond the marking allowance the screen \code{PrimeTable.framedTree},
+with its layout of Section 24, stays within $(8C+43)D(X)$
+(\code{PrimeTable.framed\_spec}). Every product and remainder of the
+screen now carries its cells together with the traffic, addresses,
+control and frames of both recursions.
+
+\head{What remains.} Shifts, constants, bit lengths and word selection
+are still wiring, and the frames are the charge of a schedule, not of a
+machine model. The thresholds $s,L$, the elimination of Sections 18 and
+19, the conversions and the sieve controller are unchanged.
+\page{Counting the ring operations of the leaf contraction}
+
+\head{Tallied values.} Section 13 prices the traversal of the stored
+hierarchy by $d^w$ per tile and by an abstract count of features and
+pairings. This section runs it on tallied values, a ring element paired
+with the number of ring operations spent on it (\code{Hier.Tallied}).
+One addition and one multiplication
+charge one (\code{Hier.addT}, \code{Hier.mulT}). A loop over tallied
+terms charges one operation per term after the first and nothing on an
+empty loop (\code{Hier.sumT}, \code{Hier.prodT}). A stored value costs
+nothing. The regimes are those of Section 13: a shore of total size
+$S\le1$ gives zero, $S<R^{\lfloor p/2\rfloor}$ reconstructs every entry,
+and otherwise the first $\lfloor p/2\rfloor$ paths are grouped against
+the rest.
+
+\head{Leaves and small blocks.} At a leaf every pair $(x,y)$ of the
+shore costs two products for the endpoint weights and one per path, with
+one accumulation per pair, at most $p+3$ in all and $S^2(p+3)$ on the
+shore (\code{Hier.leafT\_ops\_le}). An entry of a strip of width $w$ is
+reconstructed in $2w-1$ operations (\code{Hier.entryT\_ops}), so a point
+of $p$ strips costs $\sum_w(2w-1)+p-1$ (\code{Hier.pointT\_ops}). A
+small cross block reconstructs the point at every pair, with one
+accumulation per pair after the first in its row and one per row after
+the first (\code{Hier.directT\_ops\_le}).
+
+\head{One strip and large blocks.} A block of one strip is the sum over
+the features of the products of the two weighted columns, in at most
+$2wS+2w$ operations (\code{Hier.factorT\_ops\_le}). A large block of
+two groups is evaluated in three stages: the weighted features of both
+groups are formed once on each shore, at most $|a|+|b|$ operations per
+vertex and index; the two moment tables are formed from them, at most
+two operations per index pair and vertex; and the tables are paired.
+Each stage reads the results of the earlier stages as stored values
+(\code{Hier.pairT\_ops\_le}). The value of every block is the sum
+$\sum_{x,y}u(x)v(y)\,\mathrm{point}(x,y)$ of Section 13
+(\code{Hier.blockT\_val}).
+
+\head{The traversal.} The tallied traversal \code{Hier.countT} follows
+\code{Hier.count}, and an empty vertex list returns zero without
+charging the additions of a split. Theorem \code{Hier.countT\_val}
+proves that its value is \code{Hier.count}. At width $R\ge1$ a cross
+block of $p$ strips on shores of total size $S$ costs at most
+$(10p+20)SR^p$ operations (\code{Hier.blockT\_ops\_le}): the small
+regime turns the pair sum into one factor of $R^p$, and in the paired
+regime the two index sets have at most $R^p$ pairs. So the traversal on
+$S$ vertices at depth $d$ costs at most
+\[
+ S\bigl(p+3+d\,(2(10p+20)R^p+3)\bigr)
+\]
+operations (\code{Hier.countT\_ops\_le}), the natural-number form of $S$
+times the traversal rate of Section 13 at the schoolbook exponent three,
+which is also its bound over the reals (\code{Hier.countT\_ops\_rate}).
+On the kernels stored from a host under the width bound $R$ of the
+sparse plan this is the traversal term of the budget of Section 13
+(\code{Hier.storedT\_ops\_le}).
+
+\head{Columns.} Modulo a prime at most $2^b$, every ring operation is a
+sum in $2(b+1)$ columns or a product in $4b(b+1)$ columns by Section 8
+(\code{Bits.plus\_spec}, \code{Bits.times\_spec}), so at most
+$2(b+1)(2b+1)$ (\code{Hier.opColumns}). The traversal of the residues
+modulo such a prime costs at most the count above times that price in
+full-adder cells (\code{Hier.countT\_columns\_le}).
+
+\head{What remains.} The choice between the regimes, the memory,
+addresses and control of the traversal, the access to the reduced roles
+and the field factors, and the encoding and normalization of Section 17
+are not charged. Sections 29 and 30 charge the sparse plan of Section 13
+in columns and residue words, the plan once per run, and implement the
+determinant on residue words; no end-to-end bit-time theorem follows.
+\page{The sparse plan of a residue in residue words}
+
+\head{Three prices.} Section 13 charges the sparse plan of Section 11 afresh
+for every residue: one per support probe, $d^w$ per modular elimination and
+the same per tile of the integer projection. The charge of a batch is the sum
+of two parts, its membership tests and an elimination charge
+(\code{Sparse.charge\_eq}, \code{Sparse.bill\_eq}), and each part of a plan is
+bounded by its own term of the allowance (\code{Sparse.tree\_tests},
+\code{Sparse.tree\_elim}): the tests of the plan of an order of $n$ rows and
+rank bound $r$ by $(H+1)\,2r$ times its support mass, its eliminations at
+exponent $w$ by $(H+1)\,nL(n)(2r)^w$. A factor price is its tests plus a
+probe-free price of the eliminations, the projection overlaps and the tile
+products (\code{Sparse.factorPrice\_eq}, \code{Sparse.factorElim\_le}).
+Across a host the abstract price is the tests of all plans, at most
+$(\lceil\log_2 n\rceil+1)\,2r$ per raw entry, plus the probe-free price, at
+most $r$ per raw entry and the row rate
+$R_w=(H+1)L(n)(2r)^w+8L(n+1)r^w$ on every vertex at every level
+(\code{Sparse.prices\_eq}, \code{Sparse.testsWords\_total},
+\code{Sparse.totalElimPrice}). This section charges the first part in the
+columns of a counter and the second in residue words.
+
+\head{Support probes.} A Gram entry of a batch is the tally of its overlap
+on the integers: \code{Sparse.overlapT} sums over the left support the
+product of one and the stored membership bit of the right support, one
+multiplication per element and one addition per element after the first
+(\code{Sparse.overlapT\_ops}), and its value is the overlap
+(\code{Sparse.overlapT\_val}, \code{Sparse.gramT\_val}). The Gram entries of
+all batches of a plan take at most twice its membership tests
+(\code{Sparse.gramOps\_le}, \code{Sparse.gramBill\_le}), hence at most
+$(H+1)\,4r$ times the support mass (\code{Sparse.gramBill\_plan\_le}). One
+ring operation on counts at most $W$ is priced at $c(W)+2$ columns, where
+$c(W)=\lceil\log_2W\rceil$: a sum of two such counts is exact in $c(W)+1$
+columns by \code{Bits.adc} (\code{Sparse.adc\_columns}). With
+$W=\max(1,|V|)$ two such operations fit one cube $g$ of the word rate of
+Section 15 (\code{Sparse.gramRate\_two}). So the tallied Gram entries of the
+plans of both orientations at every split (\code{Sparse.probesWords}), at
+most twice the tests of all plans (\code{Sparse.probesWords\_le\_tests}),
+take at most $2(\lceil\log_2 n\rceil+1)\,2r\,m'\,(c(W)+2)$ columns
+(\code{Sparse.probesWords\_columns}, \code{Sparse.probeColumns\_le}): the
+first term $m'\,2r(\lceil\log_2 n\rceil+1)$ of the probe rate times $m'$,
+per cube of $g$. With the projection overlaps $r\,m'$ per cube they stay
+within the whole probe term (\code{Sparse.probeLine\_le}). The membership
+bits are supplied by the route of Section 14; their trie lookups keep the
+charge of that section and are not counted here.
+
+\head{Projection products.} For a factor with row type $I$ and basis $s$
+of size $d$, \code{Bits.feed} reduces the overlaps
+$C=\mathrm{cross}(R,s)$ to words of $b$ bits at $4(b+1)k$ columns per
+entry and multiplies them by a supplied matrix of words with
+accumulation at $\mathrm{macCost}\,b$ columns per term,
+$|I|\bigl(d\,4(b+1)k+d^2\,\mathrm{macCost}\,b\bigr)$ in all. Every
+overlap is below $\max(1,|J|)+1$ (\code{Bits.cross\_bound}), so
+$k=\lceil\log_2(\max(1,|J|)+1)\rceil$ suffices. With the adjugate of the
+reduced Gram matrix as the supplied words, the result holds the residues
+of the numerator $C\operatorname{adj}(G)$ (\code{Bits.feed\_numerator}).
+The adjugates are inputs.
+
+\head{Every characteristic.} \code{Bits.projectWords} runs the products
+at every prime of the reconstruction list of Section 11 in the word
+width $\beta$ of $|I|+1$: every prime of a modulus list bounded by the
+cap $d!W^d$ of Section 9 at size $n$ fits the word width of $n$
+(\code{Bits.prime\_fits\_of}). One characteristic costs at most $|I|d^2$
+cubes for $d\ge1$ (\code{Bits.feed\_le}) and
+$|I|d^2\le\lceil|I|/d\rceil d^3$; an empty basis costs nothing. So the
+products stay within the abstract projection price at the schoolbook
+exponent times $g=\code{gramRate}$ of $|I|+1$
+(\code{Bits.projectWords\_le}).
+
+\head{One factor and one host.} The word eliminations of a merge cost at
+most its elimination charge, without the probes, times $g$
+(\code{Bits.merge\_elim}, \code{Bits.tree\_elim\_price}). \code{Sparse.factorWords}
+adds them to the projection products and returns the basis of the plan
+within the probe-free factor price at the schoolbook exponent times $g$
+of $|I|+1$ (\code{Sparse.factorWords\_spec}), and
+\code{Sparse.pricesWords} sums the plans of both orientations at every
+split within \code{Sparse.pricesElim} at exponent three times $g$ of
+$|V|+1$ (\code{Sparse.pricesWords\_le}), hence within $r\,m'+nHR_3$ times
+$g$ of $|V|+1$ (\code{Hier.pricesWords\_line}).
+
+\head{The plan once and the word budget.} The path construction of
+Section 12 is counted in ring operations by \code{Hier.chainCost}, and
+lifting the weights to the residues keeps that count
+(\code{Hier.liftPath\_length}). The plan of the host, the Gram entries
+of its plans at the column price of a count and the plans in words without
+them, depends on the host alone, not on the characteristic or on the
+weights, so the signed run pays it once: \code{Hier.planColumnsOf} charges
+it and \code{Hier.planColumnsOf\_le} keeps it within the closed-form first
+line (\code{Hier.planColumns}), the probe columns plus $r\,m'$ and the row
+rate at the schoolbook exponent times $g$ of $|V|+1$. With words of $b$
+bits, \code{Hier.residueColumns} charges one residue at a prime by the path
+construction and the tallied traversal at $2(b+1)(2b+1)$ columns per
+operation; a composite modulus costs nothing, and the tally has the value
+of the field run (\code{Hier.residueTally\_val}). \code{Hier.residueBudget}
+bounds it (\code{Hier.residueColumns\_le}), and the word budget
+\code{Hier.wordBudget} is the plan once plus one residue. The signed run
+\code{Hier.runColumns} is the plan once and every residue of the chosen
+primes. The signed total is unchanged, and the run stays within the plan
+plus the prime count bound of Section 13 times the residue budget
+(\code{Hier.signed\_schedule\_words}), hence within that bound times the
+word budget (\code{Hier.signed\_schedule\_words\_budget}). Under the
+rank bound the word budget is at most the abstract budget at exponent
+three times the larger of $g$ of $|V|+1$ and the column price
+(\code{Hier.wordBudget\_le}).
+
+\head{What remains.} The adjugates are still inputs: a uniform
+construction at the stipulated exponent, including singular
+characteristics, is not formalized. The trie lookups of the membership
+bits keep the charge of Section 14, the zero tests of the pivot search are
+a budget of $b$ columns, and the conversion of the stored strips into the
+words of each residue is not charged. Regime selection, memory, addresses
+and control, the row conversions and the encoding and normalization of
+Section 17 are not charged, and no end-to-end bit-time theorem follows.
+\page{An implemented determinant on residue words}
+
+\head{Elimination and expansion.} Over a field, let $A$ be a square
+matrix of order $d+1$ whose first column has a nonzero entry $a=A_{i0}$.
+\code{Bits.cleared} keeps the pivot row and replaces every other row $k$
+by $A_k-(A_{k0}/a)A_i$. \code{Bits.cleared\_det} proves that this keeps
+the determinant, one row at a time by \code{Matrix.det\_updateRow\_add\_smul\_self},
+and \code{Bits.det\_eq\_cleared} expands the cleared matrix along its
+first column by Laplace's rule (\code{Matrix.det\_succ\_column\_zero}):
+the determinant is $(-1)^i$ times the pivot times the determinant of the
+minor of the cleared matrix that leaves out the pivot row and the first
+column. The sign $(-1)^i$ is the word $1$ or $p-1$
+(\code{Bits.signWord}, \code{Bits.signWord\_val}).
+
+\head{The words.} \code{Bits.negRecip} returns the negated reciprocal of
+a nonzero word in $(2b+1)\,\mathrm{productCost}\,b$ columns
+(\code{Bits.negRecip\_spec}). \code{Bits.clearedWords} is that minor on
+words, one elimination cell \code{Bits.cell} per entry at
+$\mathrm{cellCost}\,b$ columns each (\code{Bits.clearedWords\_cost}).
+\code{Bits.detW} searches the first column for a nonzero word, a budget
+of $b$ columns per row, returns zero when there is none, and otherwise
+applies \code{Bits.detStep}: the determinant of the minor, times the
+pivot, times the sign, at the cost of the pivot search, the negated
+reciprocal, the cells and two products. \code{Bits.detW\_spec} proves
+that the value is the determinant and that the cost stays within
+\code{Bits.detCost}, the sum over $k\le d$ of the levels
+$bk+(2b+3)\,\mathrm{productCost}\,b+(k-1)^2\,\mathrm{cellCost}\,b$
+(\code{Bits.detCost\_succ}). \code{Bits.plus\_cost},
+\code{Bits.times\_cost} and \code{Bits.cell\_cost} show that the
+columns of a modular sum, a modular product and an elimination cell do
+not depend on their operands.
+
+\head{The rate.} \code{Bits.detCost\_le} bounds the determinant by
+$3d^3$ cubes of the word rate of Section 15. A level at dimension $k+1$
+is at most the growth $(k+1)^3-k^3$ of the cube times the level constant
+\[ b+(2b+3)\,\mathrm{productCost}\,b+\mathrm{cellCost}\,b \]
+of \code{Bits.detLevel\_le}. The growth telescopes to $d^3$, and the
+level constant is at most the cube plus twice the product cost, which is
+within the cube (\code{Bits.productCost\_le\_perCube}).
+
+\head{What remains.} At a characteristic not dividing the determinant the
+adjugate is the determinant times the inverse, so an implemented inverse
+on words would complete the adjugates at these characteristics. The
+inverse, the restriction of the reconstruction list of Section 11 to
+these characteristics and the width of their primes are not formalized,
+and the singular characteristics keep the adjugates as inputs.
+\end{document}
