@@ -1,0 +1,2 @@
+PASS two independent generators agree on every one of 1546 partial bijections
+{"checks":154600,"conflicts":90000,"exactBound":64560,"balance":0,"outside":40,"survivors":0}

@@ -1,0 +1,457 @@
+F-link types at degree 8 7 {"2,6":1,"2,4":1,"2,2":1,"0,4":2,"0,2":1,"0,0":1}
+F-link types at degree 9 4 {"2,1":2,"2,3":1,"3,0":1}
+F-link types at degree 10 19 {"3,1":4,"4,0":6,"10,0":1,"6,0":1,"4,2":6,"5,3":1}
+F-link types at degree 11 61 {"1,2":1,"0,1":1,"6,1":22,"5,0":17,"7,0":7,"9,0":5,"11,0":1,"3,2":1,"4,1":4,"5,2":1,"2,1":1}
+F-link types at degree 12 86 {"4,0":1,"3,1":1,"2,0":1,"4,2":2,"6,0":8,"6,2":2,"8,0":43,"7,1":5,"8,2":1,"10,0":7,"9,1":13,"12,0":2}
+high caps [ 3, 10, 11 ] ordinary grouped reciprocal shapes 18
+sketch 000 0 386 670
+9-10-11 statuses 000 packet mode 0 raw 2709 {} unique 0 sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+sketch 000 1 386 670
+9-10-11 statuses 000 packet mode 1 raw 2709 {} unique 0 sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+9-10-11 statuses 000 fixed-exception signed-isomorphism reps 0
+9-10-11 statuses 000 completion mode 0 {"nodes":0,"max":0,"cap":0,"whole":0}
+9-10-11 statuses 000 completion mode 1 {"nodes":0,"max":0,"cap":0,"whole":0}
+sketch 100 0 41 46
+9-10-11 statuses 100 packet mode 0 raw 543 {} unique 0 sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+sketch 100 1 41 46
+9-10-11 statuses 100 packet mode 1 raw 543 {} unique 0 sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+9-10-11 statuses 100 fixed-exception signed-isomorphism reps 0
+9-10-11 statuses 100 completion mode 0 {"nodes":0,"max":0,"cap":0,"whole":0}
+9-10-11 statuses 100 completion mode 1 {"nodes":0,"max":0,"cap":0,"whole":0}
+sketch 200 0 151 298
+9-10-11 statuses 200 packet mode 0 raw 1406 {} unique 0 sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+sketch 200 1 151 298
+9-10-11 statuses 200 packet mode 1 raw 1406 {} unique 0 sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+9-10-11 statuses 200 fixed-exception signed-isomorphism reps 0
+9-10-11 statuses 200 completion mode 0 {"nodes":0,"max":0,"cap":0,"whole":0}
+9-10-11 statuses 200 completion mode 1 {"nodes":0,"max":0,"cap":0,"whole":0}
+sketch 300 0 241 511
+9-10-11 statuses 300 packet mode 0 raw 1907 {} unique 0 sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+sketch 300 1 241 511
+9-10-11 statuses 300 packet mode 1 raw 1907 {} unique 0 sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+9-10-11 statuses 300 fixed-exception signed-isomorphism reps 0
+9-10-11 statuses 300 completion mode 0 {"nodes":0,"max":0,"cap":0,"whole":0}
+9-10-11 statuses 300 completion mode 1 {"nodes":0,"max":0,"cap":0,"whole":0}
+sketch 010 0 28 35
+9-10-11 statuses 010 packet mode 0 raw 438 {} unique 0 sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+sketch 010 1 28 35
+9-10-11 statuses 010 packet mode 1 raw 438 {} unique 0 sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+9-10-11 statuses 010 fixed-exception signed-isomorphism reps 0
+9-10-11 statuses 010 completion mode 0 {"nodes":0,"max":0,"cap":0,"whole":0}
+9-10-11 statuses 010 completion mode 1 {"nodes":0,"max":0,"cap":0,"whole":0}
+sketch 110 0 3 3
+9-10-11 statuses 110 packet mode 0 raw 48 {} unique 0 sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+sketch 110 1 3 3
+9-10-11 statuses 110 packet mode 1 raw 48 {} unique 0 sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+9-10-11 statuses 110 fixed-exception signed-isomorphism reps 0
+9-10-11 statuses 110 completion mode 0 {"nodes":0,"max":0,"cap":0,"whole":0}
+9-10-11 statuses 110 completion mode 1 {"nodes":0,"max":0,"cap":0,"whole":0}
+sketch 210 0 9 10
+9-10-11 statuses 210 packet mode 0 raw 164 {} unique 0 sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+sketch 210 1 9 10
+9-10-11 statuses 210 packet mode 1 raw 164 {} unique 0 sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+9-10-11 statuses 210 fixed-exception signed-isomorphism reps 0
+9-10-11 statuses 210 completion mode 0 {"nodes":0,"max":0,"cap":0,"whole":0}
+9-10-11 statuses 210 completion mode 1 {"nodes":0,"max":0,"cap":0,"whole":0}
+sketch 310 0 22 37
+9-10-11 statuses 310 packet mode 0 raw 367 {} unique 0 sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+sketch 310 1 22 37
+9-10-11 statuses 310 packet mode 1 raw 367 {} unique 0 sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+9-10-11 statuses 310 fixed-exception signed-isomorphism reps 0
+9-10-11 statuses 310 completion mode 0 {"nodes":0,"max":0,"cap":0,"whole":0}
+9-10-11 statuses 310 completion mode 1 {"nodes":0,"max":0,"cap":0,"whole":0}
+sketch 020 0 129 251
+9-10-11 statuses 020 packet mode 0 raw 1204 {} unique 0 sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+sketch 020 1 129 251
+9-10-11 statuses 020 packet mode 1 raw 1204 {} unique 0 sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+9-10-11 statuses 020 fixed-exception signed-isomorphism reps 0
+9-10-11 statuses 020 completion mode 0 {"nodes":0,"max":0,"cap":0,"whole":0}
+9-10-11 statuses 020 completion mode 1 {"nodes":0,"max":0,"cap":0,"whole":0}
+sketch 120 0 12 14
+9-10-11 statuses 120 packet mode 0 raw 164 {} unique 0 sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+sketch 120 1 12 14
+9-10-11 statuses 120 packet mode 1 raw 164 {} unique 0 sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+9-10-11 statuses 120 fixed-exception signed-isomorphism reps 0
+9-10-11 statuses 120 completion mode 0 {"nodes":0,"max":0,"cap":0,"whole":0}
+9-10-11 statuses 120 completion mode 1 {"nodes":0,"max":0,"cap":0,"whole":0}
+sketch 220 0 30 64
+9-10-11 statuses 220 packet mode 0 raw 472 {} unique 0 sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+sketch 220 1 30 64
+9-10-11 statuses 220 packet mode 1 raw 472 {} unique 0 sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+9-10-11 statuses 220 fixed-exception signed-isomorphism reps 0
+9-10-11 statuses 220 completion mode 0 {"nodes":0,"max":0,"cap":0,"whole":0}
+9-10-11 statuses 220 completion mode 1 {"nodes":0,"max":0,"cap":0,"whole":0}
+sketch 320 0 64 198
+9-10-11 statuses 320 packet mode 0 raw 932 {} unique 0 sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+sketch 320 1 64 198
+9-10-11 statuses 320 packet mode 1 raw 932 {} unique 0 sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+9-10-11 statuses 320 fixed-exception signed-isomorphism reps 0
+9-10-11 statuses 320 completion mode 0 {"nodes":0,"max":0,"cap":0,"whole":0}
+9-10-11 statuses 320 completion mode 1 {"nodes":0,"max":0,"cap":0,"whole":0}
+sketch 030 0 264 568
+9-10-11 statuses 030 packet mode 0 raw 2045 {} unique 0 sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+sketch 030 1 264 568
+9-10-11 statuses 030 packet mode 1 raw 2045 {} unique 0 sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+9-10-11 statuses 030 fixed-exception signed-isomorphism reps 0
+9-10-11 statuses 030 completion mode 0 {"nodes":0,"max":0,"cap":0,"whole":0}
+9-10-11 statuses 030 completion mode 1 {"nodes":0,"max":0,"cap":0,"whole":0}
+sketch 130 0 27 37
+9-10-11 statuses 130 packet mode 0 raw 452 {} unique 0 sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+sketch 130 1 27 37
+9-10-11 statuses 130 packet mode 1 raw 452 {} unique 0 sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+9-10-11 statuses 130 fixed-exception signed-isomorphism reps 0
+9-10-11 statuses 130 completion mode 0 {"nodes":0,"max":0,"cap":0,"whole":0}
+9-10-11 statuses 130 completion mode 1 {"nodes":0,"max":0,"cap":0,"whole":0}
+sketch 230 0 82 237
+9-10-11 statuses 230 packet mode 0 raw 1099 {} unique 0 sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+sketch 230 1 82 237
+9-10-11 statuses 230 packet mode 1 raw 1099 {} unique 0 sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+9-10-11 statuses 230 fixed-exception signed-isomorphism reps 0
+9-10-11 statuses 230 completion mode 0 {"nodes":0,"max":0,"cap":0,"whole":0}
+9-10-11 statuses 230 completion mode 1 {"nodes":0,"max":0,"cap":0,"whole":0}
+sketch 330 0 169 443
+9-10-11 statuses 330 packet mode 0 raw 1413 {} unique 0 sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+sketch 330 1 169 443
+9-10-11 statuses 330 packet mode 1 raw 1413 {} unique 0 sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+9-10-11 statuses 330 fixed-exception signed-isomorphism reps 0
+9-10-11 statuses 330 completion mode 0 {"nodes":0,"max":0,"cap":0,"whole":0}
+9-10-11 statuses 330 completion mode 1 {"nodes":0,"max":0,"cap":0,"whole":0}
+sketch 001 0 0 0
+9-10-11 statuses 001 packet mode 0 raw 0 {} unique 0 sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+sketch 001 1 0 0
+9-10-11 statuses 001 packet mode 1 raw 0 {} unique 0 sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+9-10-11 statuses 001 fixed-exception signed-isomorphism reps 0
+9-10-11 statuses 001 completion mode 0 {"nodes":0,"max":0,"cap":0,"whole":0}
+9-10-11 statuses 001 completion mode 1 {"nodes":0,"max":0,"cap":0,"whole":0}
+sketch 101 0 0 0
+9-10-11 statuses 101 packet mode 0 raw 0 {} unique 0 sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+sketch 101 1 0 0
+9-10-11 statuses 101 packet mode 1 raw 0 {} unique 0 sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+9-10-11 statuses 101 fixed-exception signed-isomorphism reps 0
+9-10-11 statuses 101 completion mode 0 {"nodes":0,"max":0,"cap":0,"whole":0}
+9-10-11 statuses 101 completion mode 1 {"nodes":0,"max":0,"cap":0,"whole":0}
+sketch 201 0 0 0
+9-10-11 statuses 201 packet mode 0 raw 0 {} unique 0 sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+sketch 201 1 0 0
+9-10-11 statuses 201 packet mode 1 raw 0 {} unique 0 sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+9-10-11 statuses 201 fixed-exception signed-isomorphism reps 0
+9-10-11 statuses 201 completion mode 0 {"nodes":0,"max":0,"cap":0,"whole":0}
+9-10-11 statuses 201 completion mode 1 {"nodes":0,"max":0,"cap":0,"whole":0}
+sketch 301 0 0 0
+9-10-11 statuses 301 packet mode 0 raw 0 {} unique 0 sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+sketch 301 1 0 0
+9-10-11 statuses 301 packet mode 1 raw 0 {} unique 0 sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+9-10-11 statuses 301 fixed-exception signed-isomorphism reps 0
+9-10-11 statuses 301 completion mode 0 {"nodes":0,"max":0,"cap":0,"whole":0}
+9-10-11 statuses 301 completion mode 1 {"nodes":0,"max":0,"cap":0,"whole":0}
+sketch 011 0 0 0
+9-10-11 statuses 011 packet mode 0 raw 0 {} unique 0 sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+sketch 011 1 0 0
+9-10-11 statuses 011 packet mode 1 raw 0 {} unique 0 sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+9-10-11 statuses 011 fixed-exception signed-isomorphism reps 0
+9-10-11 statuses 011 completion mode 0 {"nodes":0,"max":0,"cap":0,"whole":0}
+9-10-11 statuses 011 completion mode 1 {"nodes":0,"max":0,"cap":0,"whole":0}
+sketch 111 0 0 0
+9-10-11 statuses 111 packet mode 0 raw 0 {} unique 0 sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+sketch 111 1 0 0
+9-10-11 statuses 111 packet mode 1 raw 0 {} unique 0 sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+9-10-11 statuses 111 fixed-exception signed-isomorphism reps 0
+9-10-11 statuses 111 completion mode 0 {"nodes":0,"max":0,"cap":0,"whole":0}
+9-10-11 statuses 111 completion mode 1 {"nodes":0,"max":0,"cap":0,"whole":0}
+sketch 211 0 0 0
+9-10-11 statuses 211 packet mode 0 raw 0 {} unique 0 sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+sketch 211 1 0 0
+9-10-11 statuses 211 packet mode 1 raw 0 {} unique 0 sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+9-10-11 statuses 211 fixed-exception signed-isomorphism reps 0
+9-10-11 statuses 211 completion mode 0 {"nodes":0,"max":0,"cap":0,"whole":0}
+9-10-11 statuses 211 completion mode 1 {"nodes":0,"max":0,"cap":0,"whole":0}
+sketch 311 0 0 0
+9-10-11 statuses 311 packet mode 0 raw 0 {} unique 0 sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+sketch 311 1 0 0
+9-10-11 statuses 311 packet mode 1 raw 0 {} unique 0 sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+9-10-11 statuses 311 fixed-exception signed-isomorphism reps 0
+9-10-11 statuses 311 completion mode 0 {"nodes":0,"max":0,"cap":0,"whole":0}
+9-10-11 statuses 311 completion mode 1 {"nodes":0,"max":0,"cap":0,"whole":0}
+sketch 021 0 0 0
+9-10-11 statuses 021 packet mode 0 raw 0 {} unique 0 sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+sketch 021 1 0 0
+9-10-11 statuses 021 packet mode 1 raw 0 {} unique 0 sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+9-10-11 statuses 021 fixed-exception signed-isomorphism reps 0
+9-10-11 statuses 021 completion mode 0 {"nodes":0,"max":0,"cap":0,"whole":0}
+9-10-11 statuses 021 completion mode 1 {"nodes":0,"max":0,"cap":0,"whole":0}
+sketch 121 0 0 0
+9-10-11 statuses 121 packet mode 0 raw 0 {} unique 0 sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+sketch 121 1 0 0
+9-10-11 statuses 121 packet mode 1 raw 0 {} unique 0 sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+9-10-11 statuses 121 fixed-exception signed-isomorphism reps 0
+9-10-11 statuses 121 completion mode 0 {"nodes":0,"max":0,"cap":0,"whole":0}
+9-10-11 statuses 121 completion mode 1 {"nodes":0,"max":0,"cap":0,"whole":0}
+sketch 221 0 0 0
+9-10-11 statuses 221 packet mode 0 raw 0 {} unique 0 sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+sketch 221 1 0 0
+9-10-11 statuses 221 packet mode 1 raw 0 {} unique 0 sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+9-10-11 statuses 221 fixed-exception signed-isomorphism reps 0
+9-10-11 statuses 221 completion mode 0 {"nodes":0,"max":0,"cap":0,"whole":0}
+9-10-11 statuses 221 completion mode 1 {"nodes":0,"max":0,"cap":0,"whole":0}
+sketch 321 0 0 0
+9-10-11 statuses 321 packet mode 0 raw 0 {} unique 0 sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+sketch 321 1 0 0
+9-10-11 statuses 321 packet mode 1 raw 0 {} unique 0 sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+9-10-11 statuses 321 fixed-exception signed-isomorphism reps 0
+9-10-11 statuses 321 completion mode 0 {"nodes":0,"max":0,"cap":0,"whole":0}
+9-10-11 statuses 321 completion mode 1 {"nodes":0,"max":0,"cap":0,"whole":0}
+sketch 031 0 0 0
+9-10-11 statuses 031 packet mode 0 raw 0 {} unique 0 sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+sketch 031 1 0 0
+9-10-11 statuses 031 packet mode 1 raw 0 {} unique 0 sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+9-10-11 statuses 031 fixed-exception signed-isomorphism reps 0
+9-10-11 statuses 031 completion mode 0 {"nodes":0,"max":0,"cap":0,"whole":0}
+9-10-11 statuses 031 completion mode 1 {"nodes":0,"max":0,"cap":0,"whole":0}
+sketch 131 0 0 0
+9-10-11 statuses 131 packet mode 0 raw 0 {} unique 0 sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+sketch 131 1 0 0
+9-10-11 statuses 131 packet mode 1 raw 0 {} unique 0 sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+9-10-11 statuses 131 fixed-exception signed-isomorphism reps 0
+9-10-11 statuses 131 completion mode 0 {"nodes":0,"max":0,"cap":0,"whole":0}
+9-10-11 statuses 131 completion mode 1 {"nodes":0,"max":0,"cap":0,"whole":0}
+sketch 231 0 0 0
+9-10-11 statuses 231 packet mode 0 raw 0 {} unique 0 sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+sketch 231 1 0 0
+9-10-11 statuses 231 packet mode 1 raw 0 {} unique 0 sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+9-10-11 statuses 231 fixed-exception signed-isomorphism reps 0
+9-10-11 statuses 231 completion mode 0 {"nodes":0,"max":0,"cap":0,"whole":0}
+9-10-11 statuses 231 completion mode 1 {"nodes":0,"max":0,"cap":0,"whole":0}
+sketch 331 0 0 0
+9-10-11 statuses 331 packet mode 0 raw 1 {} unique 0 sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+sketch 331 1 0 0
+9-10-11 statuses 331 packet mode 1 raw 1 {} unique 0 sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+9-10-11 statuses 331 fixed-exception signed-isomorphism reps 0
+9-10-11 statuses 331 completion mode 0 {"nodes":0,"max":0,"cap":0,"whole":0}
+9-10-11 statuses 331 completion mode 1 {"nodes":0,"max":0,"cap":0,"whole":0}
+sketch 002 0 1 1
+9-10-11 statuses 002 packet mode 0 raw 1 {} unique 0 sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+sketch 002 1 1 1
+9-10-11 statuses 002 packet mode 1 raw 1 {} unique 0 sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+9-10-11 statuses 002 fixed-exception signed-isomorphism reps 0
+9-10-11 statuses 002 completion mode 0 {"nodes":0,"max":0,"cap":0,"whole":0}
+9-10-11 statuses 002 completion mode 1 {"nodes":0,"max":0,"cap":0,"whole":0}
+sketch 102 0 0 0
+9-10-11 statuses 102 packet mode 0 raw 0 {} unique 0 sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+sketch 102 1 0 0
+9-10-11 statuses 102 packet mode 1 raw 0 {} unique 0 sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+9-10-11 statuses 102 fixed-exception signed-isomorphism reps 0
+9-10-11 statuses 102 completion mode 0 {"nodes":0,"max":0,"cap":0,"whole":0}
+9-10-11 statuses 102 completion mode 1 {"nodes":0,"max":0,"cap":0,"whole":0}
+sketch 202 0 0 0
+9-10-11 statuses 202 packet mode 0 raw 0 {} unique 0 sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+sketch 202 1 0 0
+9-10-11 statuses 202 packet mode 1 raw 0 {} unique 0 sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+9-10-11 statuses 202 fixed-exception signed-isomorphism reps 0
+9-10-11 statuses 202 completion mode 0 {"nodes":0,"max":0,"cap":0,"whole":0}
+9-10-11 statuses 202 completion mode 1 {"nodes":0,"max":0,"cap":0,"whole":0}
+sketch 302 0 0 0
+9-10-11 statuses 302 packet mode 0 raw 2 {} unique 0 sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+sketch 302 1 0 0
+9-10-11 statuses 302 packet mode 1 raw 2 {} unique 0 sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+9-10-11 statuses 302 fixed-exception signed-isomorphism reps 0
+9-10-11 statuses 302 completion mode 0 {"nodes":0,"max":0,"cap":0,"whole":0}
+9-10-11 statuses 302 completion mode 1 {"nodes":0,"max":0,"cap":0,"whole":0}
+sketch 012 0 0 0
+9-10-11 statuses 012 packet mode 0 raw 0 {} unique 0 sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+sketch 012 1 0 0
+9-10-11 statuses 012 packet mode 1 raw 0 {} unique 0 sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+9-10-11 statuses 012 fixed-exception signed-isomorphism reps 0
+9-10-11 statuses 012 completion mode 0 {"nodes":0,"max":0,"cap":0,"whole":0}
+9-10-11 statuses 012 completion mode 1 {"nodes":0,"max":0,"cap":0,"whole":0}
+sketch 112 0 0 0
+9-10-11 statuses 112 packet mode 0 raw 0 {} unique 0 sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+sketch 112 1 0 0
+9-10-11 statuses 112 packet mode 1 raw 0 {} unique 0 sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+9-10-11 statuses 112 fixed-exception signed-isomorphism reps 0
+9-10-11 statuses 112 completion mode 0 {"nodes":0,"max":0,"cap":0,"whole":0}
+9-10-11 statuses 112 completion mode 1 {"nodes":0,"max":0,"cap":0,"whole":0}
+sketch 212 0 0 0
+9-10-11 statuses 212 packet mode 0 raw 0 {} unique 0 sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+sketch 212 1 0 0
+9-10-11 statuses 212 packet mode 1 raw 0 {} unique 0 sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+9-10-11 statuses 212 fixed-exception signed-isomorphism reps 0
+9-10-11 statuses 212 completion mode 0 {"nodes":0,"max":0,"cap":0,"whole":0}
+9-10-11 statuses 212 completion mode 1 {"nodes":0,"max":0,"cap":0,"whole":0}
+sketch 312 0 0 0
+9-10-11 statuses 312 packet mode 0 raw 0 {} unique 0 sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+sketch 312 1 0 0
+9-10-11 statuses 312 packet mode 1 raw 0 {} unique 0 sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+9-10-11 statuses 312 fixed-exception signed-isomorphism reps 0
+9-10-11 statuses 312 completion mode 0 {"nodes":0,"max":0,"cap":0,"whole":0}
+9-10-11 statuses 312 completion mode 1 {"nodes":0,"max":0,"cap":0,"whole":0}
+sketch 022 0 1 1
+9-10-11 statuses 022 packet mode 0 raw 1 {} unique 0 sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+sketch 022 1 1 1
+9-10-11 statuses 022 packet mode 1 raw 1 {} unique 0 sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+9-10-11 statuses 022 fixed-exception signed-isomorphism reps 0
+9-10-11 statuses 022 completion mode 0 {"nodes":0,"max":0,"cap":0,"whole":0}
+9-10-11 statuses 022 completion mode 1 {"nodes":0,"max":0,"cap":0,"whole":0}
+sketch 122 0 0 0
+9-10-11 statuses 122 packet mode 0 raw 0 {} unique 0 sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+sketch 122 1 0 0
+9-10-11 statuses 122 packet mode 1 raw 0 {} unique 0 sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+9-10-11 statuses 122 fixed-exception signed-isomorphism reps 0
+9-10-11 statuses 122 completion mode 0 {"nodes":0,"max":0,"cap":0,"whole":0}
+9-10-11 statuses 122 completion mode 1 {"nodes":0,"max":0,"cap":0,"whole":0}
+sketch 222 0 0 0
+9-10-11 statuses 222 packet mode 0 raw 0 {} unique 0 sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+sketch 222 1 0 0
+9-10-11 statuses 222 packet mode 1 raw 0 {} unique 0 sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+9-10-11 statuses 222 fixed-exception signed-isomorphism reps 0
+9-10-11 statuses 222 completion mode 0 {"nodes":0,"max":0,"cap":0,"whole":0}
+9-10-11 statuses 222 completion mode 1 {"nodes":0,"max":0,"cap":0,"whole":0}
+sketch 322 0 0 0
+9-10-11 statuses 322 packet mode 0 raw 0 {} unique 0 sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+sketch 322 1 0 0
+9-10-11 statuses 322 packet mode 1 raw 0 {} unique 0 sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+9-10-11 statuses 322 fixed-exception signed-isomorphism reps 0
+9-10-11 statuses 322 completion mode 0 {"nodes":0,"max":0,"cap":0,"whole":0}
+9-10-11 statuses 322 completion mode 1 {"nodes":0,"max":0,"cap":0,"whole":0}
+sketch 032 0 1 1
+9-10-11 statuses 032 packet mode 0 raw 3 {} unique 0 sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+sketch 032 1 1 1
+9-10-11 statuses 032 packet mode 1 raw 3 {} unique 0 sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+9-10-11 statuses 032 fixed-exception signed-isomorphism reps 0
+9-10-11 statuses 032 completion mode 0 {"nodes":0,"max":0,"cap":0,"whole":0}
+9-10-11 statuses 032 completion mode 1 {"nodes":0,"max":0,"cap":0,"whole":0}
+sketch 132 0 0 0
+9-10-11 statuses 132 packet mode 0 raw 0 {} unique 0 sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+sketch 132 1 0 0
+9-10-11 statuses 132 packet mode 1 raw 0 {} unique 0 sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+9-10-11 statuses 132 fixed-exception signed-isomorphism reps 0
+9-10-11 statuses 132 completion mode 0 {"nodes":0,"max":0,"cap":0,"whole":0}
+9-10-11 statuses 132 completion mode 1 {"nodes":0,"max":0,"cap":0,"whole":0}
+sketch 232 0 0 0
+9-10-11 statuses 232 packet mode 0 raw 0 {} unique 0 sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+sketch 232 1 0 0
+9-10-11 statuses 232 packet mode 1 raw 0 {} unique 0 sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+9-10-11 statuses 232 fixed-exception signed-isomorphism reps 0
+9-10-11 statuses 232 completion mode 0 {"nodes":0,"max":0,"cap":0,"whole":0}
+9-10-11 statuses 232 completion mode 1 {"nodes":0,"max":0,"cap":0,"whole":0}
+sketch 332 0 0 0
+9-10-11 statuses 332 packet mode 0 raw 9 {} unique 0 sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+sketch 332 1 0 0
+9-10-11 statuses 332 packet mode 1 raw 9 {} unique 0 sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+9-10-11 statuses 332 fixed-exception signed-isomorphism reps 0
+9-10-11 statuses 332 completion mode 0 {"nodes":0,"max":0,"cap":0,"whole":0}
+9-10-11 statuses 332 completion mode 1 {"nodes":0,"max":0,"cap":0,"whole":0}
+sketch 003 0 8 10
+9-10-11 statuses 003 packet mode 0 raw 22 {} unique 0 sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+sketch 003 1 8 10
+9-10-11 statuses 003 packet mode 1 raw 22 {} unique 0 sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+9-10-11 statuses 003 fixed-exception signed-isomorphism reps 0
+9-10-11 statuses 003 completion mode 0 {"nodes":0,"max":0,"cap":0,"whole":0}
+9-10-11 statuses 003 completion mode 1 {"nodes":0,"max":0,"cap":0,"whole":0}
+sketch 103 0 0 0
+9-10-11 statuses 103 packet mode 0 raw 0 {} unique 0 sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+sketch 103 1 0 0
+9-10-11 statuses 103 packet mode 1 raw 0 {} unique 0 sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+9-10-11 statuses 103 fixed-exception signed-isomorphism reps 0
+9-10-11 statuses 103 completion mode 0 {"nodes":0,"max":0,"cap":0,"whole":0}
+9-10-11 statuses 103 completion mode 1 {"nodes":0,"max":0,"cap":0,"whole":0}
+sketch 203 0 0 0
+9-10-11 statuses 203 packet mode 0 raw 2 {} unique 0 sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+sketch 203 1 0 0
+9-10-11 statuses 203 packet mode 1 raw 2 {} unique 0 sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+9-10-11 statuses 203 fixed-exception signed-isomorphism reps 0
+9-10-11 statuses 203 completion mode 0 {"nodes":0,"max":0,"cap":0,"whole":0}
+9-10-11 statuses 203 completion mode 1 {"nodes":0,"max":0,"cap":0,"whole":0}
+sketch 303 0 6 8
+9-10-11 statuses 303 packet mode 0 raw 36 {} unique 0 sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+sketch 303 1 6 8
+9-10-11 statuses 303 packet mode 1 raw 36 {} unique 0 sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+9-10-11 statuses 303 fixed-exception signed-isomorphism reps 0
+9-10-11 statuses 303 completion mode 0 {"nodes":0,"max":0,"cap":0,"whole":0}
+9-10-11 statuses 303 completion mode 1 {"nodes":0,"max":0,"cap":0,"whole":0}
+sketch 013 0 1 1
+9-10-11 statuses 013 packet mode 0 raw 2 {} unique 0 sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+sketch 013 1 1 1
+9-10-11 statuses 013 packet mode 1 raw 2 {} unique 0 sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+9-10-11 statuses 013 fixed-exception signed-isomorphism reps 0
+9-10-11 statuses 013 completion mode 0 {"nodes":0,"max":0,"cap":0,"whole":0}
+9-10-11 statuses 013 completion mode 1 {"nodes":0,"max":0,"cap":0,"whole":0}
+sketch 113 0 0 0
+9-10-11 statuses 113 packet mode 0 raw 0 {} unique 0 sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+sketch 113 1 0 0
+9-10-11 statuses 113 packet mode 1 raw 0 {} unique 0 sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+9-10-11 statuses 113 fixed-exception signed-isomorphism reps 0
+9-10-11 statuses 113 completion mode 0 {"nodes":0,"max":0,"cap":0,"whole":0}
+9-10-11 statuses 113 completion mode 1 {"nodes":0,"max":0,"cap":0,"whole":0}
+sketch 213 0 0 0
+9-10-11 statuses 213 packet mode 0 raw 0 {} unique 0 sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+sketch 213 1 0 0
+9-10-11 statuses 213 packet mode 1 raw 0 {} unique 0 sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+9-10-11 statuses 213 fixed-exception signed-isomorphism reps 0
+9-10-11 statuses 213 completion mode 0 {"nodes":0,"max":0,"cap":0,"whole":0}
+9-10-11 statuses 213 completion mode 1 {"nodes":0,"max":0,"cap":0,"whole":0}
+sketch 313 0 0 0
+9-10-11 statuses 313 packet mode 0 raw 1 {} unique 0 sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+sketch 313 1 0 0
+9-10-11 statuses 313 packet mode 1 raw 1 {} unique 0 sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+9-10-11 statuses 313 fixed-exception signed-isomorphism reps 0
+9-10-11 statuses 313 completion mode 0 {"nodes":0,"max":0,"cap":0,"whole":0}
+9-10-11 statuses 313 completion mode 1 {"nodes":0,"max":0,"cap":0,"whole":0}
+sketch 023 0 4 5
+9-10-11 statuses 023 packet mode 0 raw 11 {} unique 0 sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+sketch 023 1 4 5
+9-10-11 statuses 023 packet mode 1 raw 11 {} unique 0 sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+9-10-11 statuses 023 fixed-exception signed-isomorphism reps 0
+9-10-11 statuses 023 completion mode 0 {"nodes":0,"max":0,"cap":0,"whole":0}
+9-10-11 statuses 023 completion mode 1 {"nodes":0,"max":0,"cap":0,"whole":0}
+sketch 123 0 0 0
+9-10-11 statuses 123 packet mode 0 raw 0 {} unique 0 sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+sketch 123 1 0 0
+9-10-11 statuses 123 packet mode 1 raw 0 {} unique 0 sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+9-10-11 statuses 123 fixed-exception signed-isomorphism reps 0
+9-10-11 statuses 123 completion mode 0 {"nodes":0,"max":0,"cap":0,"whole":0}
+9-10-11 statuses 123 completion mode 1 {"nodes":0,"max":0,"cap":0,"whole":0}
+sketch 223 0 0 0
+9-10-11 statuses 223 packet mode 0 raw 0 {} unique 0 sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+sketch 223 1 0 0
+9-10-11 statuses 223 packet mode 1 raw 0 {} unique 0 sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+9-10-11 statuses 223 fixed-exception signed-isomorphism reps 0
+9-10-11 statuses 223 completion mode 0 {"nodes":0,"max":0,"cap":0,"whole":0}
+9-10-11 statuses 223 completion mode 1 {"nodes":0,"max":0,"cap":0,"whole":0}
+sketch 323 0 3 5
+9-10-11 statuses 323 packet mode 0 raw 11 {} unique 0 sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+sketch 323 1 3 5
+9-10-11 statuses 323 packet mode 1 raw 11 {} unique 0 sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+9-10-11 statuses 323 fixed-exception signed-isomorphism reps 0
+9-10-11 statuses 323 completion mode 0 {"nodes":0,"max":0,"cap":0,"whole":0}
+9-10-11 statuses 323 completion mode 1 {"nodes":0,"max":0,"cap":0,"whole":0}
+sketch 033 0 3 4
+9-10-11 statuses 033 packet mode 0 raw 33 {} unique 0 sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+sketch 033 1 3 4
+9-10-11 statuses 033 packet mode 1 raw 33 {} unique 0 sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+9-10-11 statuses 033 fixed-exception signed-isomorphism reps 0
+9-10-11 statuses 033 completion mode 0 {"nodes":0,"max":0,"cap":0,"whole":0}
+9-10-11 statuses 033 completion mode 1 {"nodes":0,"max":0,"cap":0,"whole":0}
+sketch 133 0 0 0
+9-10-11 statuses 133 packet mode 0 raw 0 {} unique 0 sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+sketch 133 1 0 0
+9-10-11 statuses 133 packet mode 1 raw 0 {} unique 0 sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+9-10-11 statuses 133 fixed-exception signed-isomorphism reps 0
+9-10-11 statuses 133 completion mode 0 {"nodes":0,"max":0,"cap":0,"whole":0}
+9-10-11 statuses 133 completion mode 1 {"nodes":0,"max":0,"cap":0,"whole":0}
+sketch 233 0 1 2
+9-10-11 statuses 233 packet mode 0 raw 5 {} unique 0 sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+sketch 233 1 1 2
+9-10-11 statuses 233 packet mode 1 raw 5 {} unique 0 sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+9-10-11 statuses 233 fixed-exception signed-isomorphism reps 0
+9-10-11 statuses 233 completion mode 0 {"nodes":0,"max":0,"cap":0,"whole":0}
+9-10-11 statuses 233 completion mode 1 {"nodes":0,"max":0,"cap":0,"whole":0}
+sketch 333 0 0 0
+9-10-11 statuses 333 packet mode 0 raw 0 {} unique 0 sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+sketch 333 1 0 0
+9-10-11 statuses 333 packet mode 1 raw 0 {} unique 0 sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+9-10-11 statuses 333 fixed-exception signed-isomorphism reps 0
+9-10-11 statuses 333 completion mode 0 {"nodes":0,"max":0,"cap":0,"whole":0}
+9-10-11 statuses 333 completion mode 1 {"nodes":0,"max":0,"cap":0,"whole":0}
+Fano flag positive signed typed-completion passes mode 0
+Fano flag positive signed typed-completion passes mode 1
+PASS scoped packet and typed completion replay 9-10-11

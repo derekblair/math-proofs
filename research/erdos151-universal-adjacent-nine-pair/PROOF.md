@@ -1,0 +1,33 @@
+# Adjacent degree-nine exceptions are impossible in a K4-free minimal triangle-Ramsey graph
+
+**Theorem.** A finite K4-free edge-minimal triangle-Ramsey graph, counted on its nonisolated support, cannot have exactly two vertices of degree nine, adjacent to one another, with every other vertex of degree eight. There is no order, ambient host or book-degree assumption. The written proof uses a small deterministic finite atlas and two published/preprint inputs; not a Lean or priority claim.
+
+The previously public [October 12 #151 dossier](https://erdosproblemaday.com/day/151-k10-the-core-is-locally-wagner) arrived at this degree pattern in its own conditional K4-free Δ≤9 case, without settling it there. Subsequent developments on #151 can supersede that earlier status. The theorem here is only the graph statement above, not a claim to a new open-problem solution across other branches.
+
+## Inputs
+
+For an edge-minimal arrowing graph F, the F-link at a vertex admits some red/blue precoloring of its edges that has no legal extension to the missing spokes; color F−v first. A K4-free graph's links are triangle-free. An F-edge occurs in at least two F-triangles, since otherwise any good coloring after deleting it can be extended by choosing its color. [Bikov, arXiv:1604.03716v1 Theorem 8.2 and Figure 13](https://arxiv.org/pdf/1604.03716v1) established the universal seven possible degree-eight links. The accompanying program independently regenerates all triangle-free unlabeled graphs through order nine with no independence or Δ cap. It proves none below eight is marked and exactly the same seven are marked at eight, by exact spoke-precoloring enumeration. At order nine it tests the necessary candidate class with min degree≥2 and exactly one slot of degree≥5, and finds exactly five marked members, all with a sole degree-five slot, each of whose neighbors has degree two or three and at least two of whose neighbors have degree two.
+
+At degree eight, the verified link properties needed here are: every slot has degree2,3,4; the number of degree-two slots is even; there are either zero or two degree-four slots; these are nonadjacent and share exactly two degree-two neighbors. If there are two degree-two slots and zero degree-four slots the two degree-two slots are nonadjacent. The literal checks are all in the program.
+
+[Seymour](https://doi.org/10.1093/qmath/25.1.303) gives T(F)≥|E(F)|: choose a minimal non-2-colorable subfamily of the triangle hypergraph, which must use each F-edge by minimality. Also no K4-free minimal core can have all codegrees≤3. The separate immutable theorem erdos151-book-degree-three-coloring.tar.gz (SHA-256 d16f03c6495e18dd308e891911215a04640b8064b1493518d57a43f50a996106) proves this via Seymour equality giving cubic bipartite incidence, K4-free forcing incidence girth≥8, and [Choi–Kwon–Park Cor.1.9(i), arXiv:2609.33902v1](https://arxiv.org/pdf/2609.33902v1) giving two total dominating sets componentwise. It is a named dependency, not repeated by the local program.
+
+## Proof
+
+Let e,f be the two degree-nine vertices with ef∈E(F), and call the other vertices ordinary. Each edge touching an ordinary vertex has codegree 2,3,4, called low, middle, high. Any ordinary high-bearing vertex has exactly two high edges. The two common low slots of the high slots in its link give two low **bridge edges** with their two triangles using respectively one or the other high edge at that ordinary vertex. These bridges are all distinct across ordinary origins. Indeed if a low edge had two ordinary origins, each of its two triangles would have both other edges high. At the third vertex, those two highs would be adjacent slots, so the third vertex must be exceptional. Then each ordinary origin has both high edges to e and f, impossible since its two high slots would be adjacent as ef∈F.
+
+Let H_o be the total ordinary high incidence (number of ordinary high slots), C the number of high edges crossing from an ordinary to an exceptional vertex, and L the total number of low edges. Every ordinary vertex sees at most one crossing high since ef∈F, hence H_o≥2C. Distinct bridges give L≥H_o. Write d for the codegree of ef.
+
+If d>4, the links at both e and f must each have a single slot of degree≥5 (all other neighbors ordinary). The exact marked atlas forces d=5. Among the common neighbors of e,f, at least two spokes from each exceptional center are low. All these M≥4 edges are distinct and not bridges at their ordinary endpoints: in their triangle through ef, neither of the two spokes at the ordinary endpoint is high, by the same atlas. Thus L≥H_o+M. On the other hand the high edges other than ef number (H_o+C)/2. The contribution to 3(T(F)−|E(F)|)=Σ_edges(codegree−3) is +2 for ef, +1 for the other highs and −1 for lows. Therefore L≤(H_o+C)/2+2, giving M+C/2≤2, contradiction.
+
+It remains d≤4. All edges now have codegree 2,3,4, and E∈{0,1} denotes whether ef is high. With H the number of high edges, 2H=H_o+C+2E. Since H−L≥0 and divisible by three, L≥H_o and H_o≥2C yield C≤2E; C is even as H_o is even.
+
+* If E=0 then C=0, H_o=0 and H=0, contrary to the book-degree-three theorem.
+* If E=1 and C=0 then H_o≤2, so no ordinary high graph can exist (every ordinary high-bearing vertex would have degree2 in that simple high graph, which needs at least three nonisolated vertices). Thus H=1 and L=1 by mod3. The only low edge cannot have an ordinary endpoint since a positive ordinary low count is at least two, and cannot equal ef, already high.
+* If E=1 and C=2 then H_o=4. The two ordinary high-bearing vertices u,v each receive one crossing high, and uv is their remaining high edge. Thus H=4 and L=4 because all four distinct bridges are lows. Any ordinary x outside {u,v} receiving one of these lows must receive both ux and vx by even low degree (these are all the lows). It has no high slots, but its two low slots are adjacent via uv, impossible. Hence all four bridges would have to go to the exceptional pair. Each of u,v has at most one such low edge because it already receives one of the crossing highs. This also contradicts four distinct bridges.
+
+The three cases exhaust d≤4 and prove the theorem.
+
+## Exact replay
+
+Run bash replay.sh. The unlabeled atlas generates graphs by one-vertex extension with all independent neighbor sets. Stable colors only bucket candidates; merges require an actual adjacency-preserving bijection. The marked test tries all edge precolorings up to global reversal, checking all spoke colorings. Bipartite links in the nine-vertex slice are skipped because coloring spokes according to the two vertex sides works for **any** edge precoloring. No network or third-party graph files are needed.

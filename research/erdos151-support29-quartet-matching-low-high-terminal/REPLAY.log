@@ -1,0 +1,13 @@
+F-link types at degree 8 7
+F-link types at degree 9 49
+{
+  local: 96,
+  nall: 96,
+  stats: { '0,0': 24, '0,1': 24, '1,0': 24, '1,1': 24 }
+}
+rooted ternary canonical seeds 8
+terminal search mode 0 {"nodes":548638,"complete":0,"cap":0,"maxn":23}
+Fano flag positive completion passes mode 0
+terminal search mode 1 {"nodes":333513,"complete":0,"cap":0,"maxn":23}
+Fano flag positive completion passes mode 1
+PASS no completion of disjoint low-high exceptional matching

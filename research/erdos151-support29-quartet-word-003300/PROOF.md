@@ -1,0 +1,5 @@
+# Exact exclusion of the signed quartet word 003300
+
+In the selected order-62 support-29 surplus-six degree roster `(9,9,10,10,8^25)`, the [previous exact ledger](../erdos151-support29-quartet-last-three/PROOF.md) excluded 970 of 973 words. The finite replay here excludes `003300`, leaving precisely `033330` and `303300` unresolved in this roster. It does not settle the full roster, all cases at order 62, or Erdős #151.
+
+Intersect the existing projected register with the five certified shapes from the [reciprocal-shape reduction](../erdos151-support29-five-reciprocal-shapes/PROOF.md). The two packet modes agree as whole signed seed sets of size 3,377, with 907 fixed-exception signed isomorphism representatives. The two typed completion searches have 640,497 and 708,823 nodes, both exhaust without a cap or completed graph, and both pass the positive Fano flag control. The exact unchanged solver and its common inputs are reused from the previous packet. Run `bash replay.sh` to recreate the receipt. This is not Lean verification.

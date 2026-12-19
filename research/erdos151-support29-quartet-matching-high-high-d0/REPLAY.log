@@ -1,0 +1,13 @@
+F-link types at degree 8 7
+F-link types at degree 9 49
+roster { tuple: 8, assignments: 11394, valid: 2569 } {"1111":1594,"0220":970,"0111":2,"0002":3}
+signed completion mode 0 {"count":2569,"total":222199,"max":20,"cap":0,"co":0}
+signed completion mode 1 {"count":2569,"total":227071,"max":20,"cap":0,"co":0}
+D0 Q4 roster parity configurations, paired placements, distinct typed seeds 106 294 274
+signed completion mode 0 {"count":274,"total":2126,"max":20,"cap":0,"co":0}
+signed completion mode 1 {"count":274,"total":3102,"max":20,"cap":0,"co":0}
+D0 high/high Q2R1 raw/bridge independent/protected low-degree {"all":36,"independent":24,"local":0}
+Fano flag positive signed typed-completion passes mode 0
+Fano flag positive signed typed-completion passes mode 1
+PASS all four D0 high/high cases
+D0 distinct matched mid witnesses and adjacent high-four-low mid partners PASS

@@ -1,0 +1,197 @@
+# Independent finite checks
+
+Run the thirteen Python 3 checks with assertions enabled. The two generators `gen_trees.py` and `double_graphs.py` write the Lean modules of the trees and of the 352 multigraphs, as described in the two sections before the last three. The first five checks generate the objects they inspect. The next three read literal data from the mirrored Lean sources. `label_classes.py` and `silent_classes.py` read integer witnesses and exact certificates from `label_classes.json` and `silent_classes.json`, and the edge floors from the Lean sources. The last three do the same at 131 edges and for a refinement of the alternative. None reads the research dossier. Lean checks its proofs independently.
+
+* `python3 -IB mixed_links.py`
+* `python3 -IB wagner.py`
+* `python3 -IB short_rows.py`
+* `python3 -IB edge_floors.py`
+* `python3 -IB boundary.py`
+* `python3 -IB frozen_extensions.py`
+* `python3 -IB base_coverage.py`
+* `python3 -IB floor_cascade.py`
+* `python3 -IB label_classes.py`
+* `python3 -IB silent_classes.py`
+* `python3 -IB count_triples.py`
+* `python3 -IB base_refutations.py`
+* `python3 -IB hit_floor.py`
+
+## Edge minima and contact counts
+
+[Finite cross-check](edge_floors.py) · [Lean proof](../../../lean/MathProofs/Erdos151/RamseyFortyThreeEdges.lean) · [Paper, §§47–57](../paper.pdf)
+
+The program checks all five lines of the exact-deletion table and the five slack values in the 119-edge argument. It also reproduces the counts of 22, 17 and 15 scalar triples at 132 edges. These counts impose successive necessary inequalities. They do not certify that any of the triples can occur.
+
+Two enumerations test the combinatorial steps at order twenty.
+
+* With three independent groups of four, renumber along two perfect matchings. The third matching is a permutation on four letters. Exactly nine choices avoid triangles, and all nine give an independent six.
+* With the two squares of §53 fixed, label each side's three matching edges by the opposite middle pair they meet, or by the absence of a middle contact. Each of the four pair-to-edge assignments has two orientations. On each side the six cluster vertices still need degrees 1, 1, 2, 1, 1, 2 across to the other side. Generate every simple bipartite graph with these two degree lists, including possibilities that violate additional restrictions of the proof. Of the 34,752 labeled completions, 8,704 avoid triangles. A direct search for seven independent vertices succeeds for each of these. These counts precede any isomorphism reduction beyond the fixed numbering.
+
+## Short rows
+
+[Independent enumeration](short_rows.py) · [Lean classification](../../../lean/MathProofs/Erdos151/RamseyFour.lean) · [Paper, §43](../paper.pdf)
+
+For each choice of the short mark w, enumerate every choice of the possible deficient private group, every triple away from w or none, and every set of distinct pairs of the required size. Check the incidence total and the six row lengths. For each mark on a triple, at most six vertices with that mark can have their labels contained in the triple. Compare the resulting set with the four constructions in §43, including the names of the marks.
+
+| Pattern | Inventories for fixed w |
+| --- | ---: |
+| One pair omitted | 20 |
+| Two pairs at w | 10 |
+| All ten long pairs | 5 |
+| One triple | 30 |
+
+Both constructions give the same 65 inventories for each w. The check counts multiplicities of labels before assigning them to vertices. It tests neither the edges of Q nor existence of a valid graph. Lean proves the necessary classification independently.
+
+## Frozen extensions of the 129-edge base
+
+[Coverage table](../../../VERIFY-179.md#additional-frozen-certificates) · [Independent replay](frozen_extensions.py)
+
+For each of the 23 additional inputs, start with the 34 masks from [Ramsey34](../../../lean/MathProofs/Erdos151/Ramsey34.lean) and add the specified edges. Check triangle freedom and the degree bound at each step. A pair demand requires two distinct nonadjacent vertices with no common neighbor. The initial demands conflict pairwise, so a permutation can name their marks. In the five-mark checks, start the last row empty. For a further pair try all six marks. For an independent eight-set try placing each member into each of the two specified rows, since the set must meet at least one of them. Discard a branch only when a row would contain adjacent vertices. Every final list of possible states is empty.
+
+For a separate coverage calculation, enumerate all choices of two or three additional edges from the 13 positions, retaining triangle freedom and maximum degree eight. Compare each candidate with the corresponding certificates by simultaneous color refinement and branching on tied classes. At a discrete coloring, check the resulting bijection on every neighborhood. The counts are for sets of added edges on this fixed vertex numbering. At 131 edges the eleven certificates match 54 of 66 candidates. At 132 the twelve certificates match 66 of 166. These counts refer to the original 23 certificates alone.
+
+[Base coverage](base_coverage.py) replays the 30 further proofs with ordinary sets and the actual degree at each vertex. It reconstructs all 15 initial choices up to permutation for the largest tree. An independent eight-set must meet at least one of each two distinct marks. Every closed neighborhood must meet every mark. A binary split considers both possible answers about one incidence. A pair demand tries all viable names including one fresh name if available. Closed branches are checked against these rules.
+
+The script verifies the six permutations on all neighborhoods of the base and applies them to the 53 representatives. Their images give exactly the 66 and 166 admissible sets of extra edges. The corresponding Lean coverage proofs are independent of both Python programs. This still leaves the graphs without a spanning copy of the base.
+
+## Mixed links at order 63
+
+[Mixed proof](../../../research/erdos151-order63-complete/MIXED_FINISH.md) · [Independent enumeration](mixed_links.py)
+
+Deleting the last vertex preserves triangle freedom and the upper degree bound four. From a smaller representative we try each independent neighborhood of at most four vertices with spare degree. We drop a graph if even reaching order ten would leave a degree below two. To identify isomorphic outputs, refine a partition by the number of neighbors in each cell and branch over individualizations in a smallest nonsingleton cell. Equal open neighborhoods allow swapping the corresponding vertices. Taking the minimum adjacency word over the remaining branches gives the same representative for isomorphic inputs. Equal words exhibit an isomorphism.
+
+For a link at b, mark x by its F-codegree with b, which equals its degree in the link. Degrees two, three and four are low, middle and high. The dossier's deletion arguments forbid two configurations.
+
+* Two nonadjacent high marks and a third vertex nonadjacent to both.
+* An independent four-set containing a high mark and another high or middle mark, where every pair touches a high mark or has a shared link neighbor. Under the ambient codegree cap and K₄ exclusion, every such pair is also an ambient nonedge.
+
+| Link order | Generated | Passing both tests | Negative deficit |
+| ---: | ---: | ---: | ---: |
+| 8 | 71 | 44 | 0 |
+| 9 | 305 | 122 | 2 |
+| 10 | 1,853 | 392 | 0 |
+
+The two negative links each have one high mark and no lows. At orders nine and ten, a link containing a high mark adjacent to three or more lows has deficit strictly greater than the number of such marks. To turn this into the Lean capacity condition one still needs the overlap argument. A source has four middle neighbors at its high mark. At the receiving endpoint their other neighbor sets are nonempty and pairwise disjoint. These sets lie outside the sending mark and its four neighbors because the link is triangle-free. At order eight there are only three available places, which is impossible. At orders nine and ten there are at most five, so at least three sets must be singletons. Each incoming charge thus identifies a distinct high mark with at least three low neighbors. The checked strict bound on their number would then give capacity.
+
+In the balanced links, mark a chosen high vertex in every way. The ten resulting objects give 100 ordered pairs. The dossier identifies a pair with its reversal, giving 55 pairs including self-pairs and 1,320 matchings. Here both orientations are tested. Match the four common vertices in all 24 ways. Reject a pair of middle vertices on either side only when their non-root neighborhoods on the opposite side intersect. Of 2,400 matchings, 64 survive, distributed across four ordered pairs, with one link type. Every surviving matching has exactly one vertex low on both sides. The two low vertices within the surviving link are nonadjacent. The checker compares this link to the specific drawing on page 9.
+
+## Locally Wagner cores
+
+[Order-63 argument](../../../research/erdos151-order63-complete/PROOF.md) · [Rooted square argument](../../../research/erdos151-h13-remaining/SQUARE34.md) · [Independent enumeration](wagner.py)
+
+The dossier credits the [earlier locally Wagner classification](https://erdosproblemaday.com/day/151-k10-the-core-is-locally-wagner). This check uses a distance-two construction. It needs neither a graph-order cutoff nor a uniqueness assertion for a cone over a square.
+
+Choose an active vertex p. Its eight neighbors induce W, the cycle on 0,…,7 with opposite chords. Every vertex y at distance two gives a nonempty mask B of neighbors in W. For x in B, consider the link at x, labeling p by 0. The three W-neighbors of x occupy positions 1, 4 and 7 in some order. Each remaining position has a different set of neighbors among those three positions. Two sets have size one and two have size two. These sets are precisely the possible intersections of B with the W-neighborhood of x. Thus two masked vertices cannot have identical masks.
+
+Exactly 90 masks pass this size test. At each x demand two witnesses of each size. For each of the 12 edges of W demand two masks containing it, since that edge has three common neighbors, one of them p. For each pair of masks intersect the allowable adjacency decisions over their shared positions x, trying all six labelings of the three W-neighbors. Disjoint masks impose no decision. Reject incompatible pairs. At any unmet demand, every completion has a first remaining contributing mask in numerical order. Branch on that mask and remove earlier contributors only from that branch. This gives 4,510 distinct covers.
+
+Keep forced edges and forced nonedges separately. At a vertex with s known neighbors compare their induced partial graph with the first s positions of all 2,520 labeled Wagner graphs. These include every placement because all permutations were used. Discard an empty domain. Otherwise decide only pairs on which all remaining graphs agree. A vertex with eight neighbors is saturated. Repeat to stability.
+
+* **4,505** covers contradict these necessary conditions.
+* **Two** have a completely decided graph on 17 vertices, with the eight vertices at distance two each of degree seven. They induce a connected cubic graph which is not Wagner. A further neighbor z of any one of them must lie outside this ball. The edge to z needs three common neighbors, none in W. This forces z adjacent to all three of that vertex's neighbors in the outer layer. By connectedness and the unique missing neighbor at each vertex, z must see the entire outer layer. It would have a non-Wagner link.
+* **Three** covers are saturated throughout, giving two labeled graphs on 17 vertices and one on 21. No other vertex can lie in the root component. The supplied binary color strings index edges in lexicographic order. The checker verifies every link, the string length and both colors on every triangle. Each component therefore admits a good coloring. This excludes the locally Wagner alternative for a minimal noncolorable core.
+
+For the order-64 square calculation, a rotation puts the chosen square at positions 0, 1, 4, 5. An additional cone must have mask 51, since no larger admissible mask contains it. There are **1,361** such covers. The deleted core vertices are the square, p and every masked vertex touching the square. A witness outside this set must lose at least five neighbors into it. At each anchor the witness is either a retained neighbor or a forced nonneighbor joined by a known two-edge path. In the second case an ambient edge would violate the assumed equality of ambient and core codegrees on the path. There are 1,342 direct witnesses. Propagation using only saturated links rejects 18 further covers and produces a witness in the last one. The ambient justification of the deletion and the residual transfer are distinct from this finite calculation.
+
+## Endpoint counts
+
+[Arithmetic check](boundary.py) · [Lean reduction](../../../lean/MathProofs/Erdos151/RamseyBoundary.lean) · [Paper, §§58–65](../paper.pdf)
+
+The new check enumerates histograms for the 26-vertex graph at 70 edges. It subtracts the least possible costs of all second deletions from the available sum. Spending each remaining unit on one of the two tight degrees leaves at least 14 tight cuts across each of the 43 histograms. The orientation check independently compares the two residual edge counts. There are 33 ordered choices of the smaller edge count and the two incidence totals after requiring 120–130 edges at the chosen end.
+
+The five-blank check distributes at most 36 incidences among the six private groups and doubles, then tries every subset of silent partners. The six-blank check reserves one whole smaller row. A silent pair can survive the numerical budget in 99 combinations of costs and indices, all of which fail the final full-row inequality at 36 incidences. The seven-blank check varies the internal degree sum and private costs. It finds no silent double and leaves at most two incidences to doubles. The last check independently lists the 13 remaining triples at 132 edges. These are tests of the inequalities alone. Graph existence and nonexistence outside the proved cases remain open.
+
+### Two smaller groups
+
+Run `python3 -IB partners.py` to check the additional exclusion in [§§68–71](../paper.pdf). At (t,p,s) = (5,22,36) the smaller groups are named 0 and 1. There are 82 possible multisets of pairs with the required row lengths and multiplicity limits. Distributing the blank contacts leaves 285,064 budgets before pricing the edges between private groups. None passes the degree inequalities. The last step lists the twelve remaining triples at 132 edges. The earlier `boundary.py` check stops one exclusion earlier. Lean proves the exclusion separately in [RamseyPartnerTests](../../../lean/MathProofs/Erdos151/RamseyPartnerTests.lean).
+
+## Floor cascade
+
+[Arithmetic check](floor_cascade.py) · [Lean floors](../../../lean/MathProofs/Erdos151/RamseyEdges.lean) · [Lean improvements](../../../lean/MathProofs/Erdos151/RamseyFortyThreeEdges.lean)
+
+Lean proves at least 119 edges on 34 vertices, which excludes 118. This check reads the floor tables, cutoffs and separately proved floors from the Lean sources. It repeats the neighborhood-deletion averaging that `checkLine` certifies. The tables alone give 118, and the proved floors of 70 edges at 26 vertices and 78 at 27 give 119, as in `Thin.no118`.
+
+Two additional floors would raise the bound to 121 and remove 119 and 120 edges from both remaining long-row tests. Either pair suffices: e(3,7,19) ≥ 37 with e(3,7,20) ≥ 44, or e(3,7,20) ≥ 44 with e(3,7,21) ≥ 51. Lean currently proves 36, 43 and 49 at these orders. None of these improvements alone is enough. Raising e(3,6,16) to 32 and e(3,6,17) to 40 does not help, and neither does lowering the cutoffs to 23, 28 and 36. [RamseyFloorLift](../../../lean/MathProofs/Erdos151/RamseyFloorLift.lean) proves the conditional bound in Lean with explicit lines and does not use this computation.
+
+## Limits of label-class counts
+
+[Exact check](label_classes.py) · [Witnesses](label_classes.json) · [Lean inventory](../../../lean/MathProofs/Erdos151/RamseyPartnerTests.lean) · [Paper, §§60–72](../paper.pdf)
+
+Count the residual vertices carrying each set of marks, and treat the numbers of edges between two such classes and inside the blanks as unknowns. The check states necessary conditions on these numbers: the edge total, the degree caps, disjoint labels at adjacent vertices, and Lean's cutoffs and edge floors for the vertices with labels inside each of the 64 sets of marks, together with those marks. It adds the blank contacts at private groups, the edges between two private groups, a blank neighbor for each double with fourteen vertices in its graph, and a neighbor in every other row at each vertex. For short rows it adds the degree sum of at least 38 and the orientation bound. Each witness is a list of nonnegative integers satisfying every condition exactly.
+
+* At 132 edges each of the twelve remaining triples has a label configuration satisfying `PartnerInventory`, conjunct by conjunct, with a witness.
+* Each of the four short patterns of §43 has a witness at every order from 120 to 130 edges.
+* Witnesses also exist for (5,23,36), (5,23,37) and (5,22,36) at 132 edges and for (4,24,36) at 133. Lean excludes these four by the five-blank and four-blank arguments, which follow single blanks and doubles. Each configuration satisfies every other conjunct.
+
+These counts alone therefore cannot close any open field, and they do not recover all the exclusions already proved. A witness is not a graph and says nothing about realizability. A further exclusion needs structure at single vertices, as in §§60–71, or a search over graphs. The next section adds one such condition.
+
+## One alternative at each class
+
+[Exact check](silent_classes.py) · [Certificates and witnesses](silent_classes.json) · [Lean group sizes](../../../lean/MathProofs/Erdos151/RamseyTwinRows.lean) · [Paper, §§60–72](../paper.pdf)
+
+Take a class of residual vertices with the same nonempty label. Either every member has a blank neighbor, or some member z has none. In the second case z has no neighbor among the vertices whose labels lie inside its own, since each of those labels meets the label of z. Every independent set of the other vertices extends by z, so the others have independence number at most two more than the size of the label. The check adds this alternative to every condition of the previous section. Either at least one edge per member joins the class to the blanks, or the vertices other than z with labels inside the label meet Lean's cutoff and edge floor for independence number two more than the label size. Since z is isolated among them, the floor also counts the edges with z included. The edge counts are integers, so a split into x ≤ k and x ≥ k + 1 is also exhaustive.
+
+* For (t,p,s) = (6,20,36) at 132 edges, Lean proves that the private groups have sizes 4, 4, 3, 3, 3 and 3. The eight remaining labels are doubles, and all six rows have length six. Their pairs form one of 352 multigraphs with degrees 2, 2, 3, 3, 3, 3 on the marks, or 21 up to renaming within the groups of equal size. For each of the 21 the file gives a tree of cases. The trees have 127 leaves in all. Each leaf is a Farkas certificate, a list of rational multipliers that combine the conditions into a contradiction for nonnegative unknowns. The trees use 104 alternatives at double classes and two integer splits. The check verifies every certificate in exact arithmetic and confirms that the representatives cover all 21 classes.
+* Each of the other eleven triples has a configuration satisfying `PartnerInventory` and integer counts meeting every condition, with one case of the alternative at every nonblank class.
+
+These conditions therefore exclude (6,20,36) and no other remaining triple. The next two sections describe how Lean proves this exclusion from the same 21 trees.
+
+## The trees in Lean
+
+[Generator](gen_trees.py) · [Trees](../../../lean/MathProofs/Erdos151/RamseySilentTrees.lean) · [Soundness](../../../lean/MathProofs/Erdos151/RamseyClassSound.lean) · [Paper, §§76–77](../paper.pdf)
+
+The generator converts the 21 trees of `silent_classes.json` into the Lean modules `RamseySilentTree00d` to `RamseySilentTree20`, and checks every certificate again in exact arithmetic on the way. The unknowns are the ordered pairs of label classes with disjoint labels, and their values are the numbers `links` of edges from one class to another. Each unordered pair of classes therefore appears twice, and the pair of the blanks carries the degree sum of the blanks. Every Python row is doubled and normalized to `coeff · val ≥ bound`: a lower bound `x ≥ q` becomes `2x ≥ 2q`, an upper bound `x ≤ q` becomes `−2x ≥ −2q`, and the total becomes its two inequalities. The rational multipliers of each leaf are scaled to integers.
+
+* The `d` module of a configuration holds the configuration, its unknowns and the rows and multipliers of every leaf. The kernel also checks there that the configuration lists the blank, the six singletons and its double labels, each once, and that its labels are distinct.
+* The `p` modules hold the kernel checks of the leaves in groups. Each leaf is checked in parts: the entries are well-formed base rows or rows on the path of the leaf, the combined coefficients are nonpositive on every unknown in chunks of 32, and the multipliers are nonnegative with a positive combined bound. `Leaf.check_of` joins the parts, and the last module of a configuration assembles its tree from the checked leaves. The unused-argument linter is off for that assembly, because whether `simp` uses `List.mem_singleton` varies between runs.
+* [RamseyClassSound](../../../lean/MathProofs/Erdos151/RamseyClassSound.lean) proves that each kind of row follows from the frozen layer conditions and that a tree with checked leaves refutes its configuration. [RamseyFarkas](../../../lean/MathProofs/Erdos151/RamseyFarkas.lean) proves the refutation rule.
+
+The generator writes the 89 files of the trees byte for byte as committed:
+
+```
+python3 -IB gen_trees.py <empty directory>
+```
+
+## The 352 multigraphs in Lean
+
+[Generator](double_graphs.py) · [Enumeration](../../../lean/MathProofs/Erdos151/RamseyDoubleGraphs.lean) · [Pieces](../../../lean/MathProofs/Erdos151/RamseyDoublePieceA.lean) · [Cover](../../../lean/MathProofs/Erdos151/RamseyDoubleCover.lean) · [Exclusion](../../../lean/MathProofs/Erdos151/RamseySilentClasses.lean) · [Paper, §§75–79](../paper.pdf)
+
+Lean enumerates the multigraphs by the pairs of marks (a, b) with a < b in lexicographic order. The remaining degrees of the marks form a state. The multiplicity of the first pair runs from zero to the smaller remaining degree of its two marks, and a state is dropped when a mark has fewer pairs to come than a third of its remaining degree. `Multi.mem_enum` proves the enumeration complete. The first five pairs, those of the mark 0, split it into 21 pieces with at most 29 multigraphs.
+
+The generator repeats the recursion and checks the result against `multigraphs` of the previous section. For every multigraph it finds a permutation of the marks that maps {0, 1} onto itself and carries the multigraph to the multigraph of double labels of one of the 21 configurations. It writes seven piece modules with three pieces each, and the cover module with the encodings of the 352 multigraphs, the totals and the case analysis over the five pairs of the mark 0. The kernel checks every piece: its length, its encodings, and the permutation and representative of each of its multigraphs. `Multi.covered_all` joins the pieces.
+
+[RamseySilentClasses](../../../lean/MathProofs/Erdos151/RamseySilentClasses.lean) proves the exclusion. With six blanks, twenty singletons and 36 incidences every other label is a double, and exactly two rows have four private vertices. After one renaming the doubles form a multigraph of the list, after a second renaming they are the double labels of a representative, and the tree of that representative refutes the labeling. Lean renames the marks of the labeling by the inverse of the listed permutation.
+
+The generator writes the eight files byte for byte as committed:
+
+```
+python3 -IB double_graphs.py <path for RamseyDoubleCover.lean>
+```
+
+## The count triples at 131 edges
+
+[Arithmetic check](count_triples.py) · [Lean inventory](../../../lean/MathProofs/Erdos151/RamseyPartnerTests.lean) · [Paper, §80](../paper.pdf)
+
+The first open long-row test concerns 131 edges. The check repeats the scalar restrictions of `PartnerInventory` at 262 ordered edges: the row lengths, the three bounds with the ordered edge count, the incidence bound, the caps at six and more blanks, the contact bounds at the smallest private group, the restrictions at six, seven and eight blanks with 21, 20 and 18 private vertices, and the exclusions of the single-blank arguments. A triple (t, p, s) remains when some sizes of the six private groups, at most four each, and some numbers of double labels meet all of them together. The non-singleton labels have two to six marks. At 132 edges the result is the twelve triples of the earlier sections. At 131 edges 62 triples remain: 4 with zero or one blank, 6, 10, 15, 12, 8, 5 and 2 with 2, 3, 4, 5, 6, 7 and 8 blanks. The list does not place the labels on the marks, so it is a superset of the triples with a configuration satisfying `PartnerInventory`.
+
+## Three triples refuted at the level of the classes
+
+[Exact check](base_refutations.py) · [Certificates](base_refutations.json) · [Paper, §81](../paper.pdf)
+
+Take the three triples with the most blanks: (8, 16, 36), (8, 17, 36) and (7, 19, 36). A configuration of a triple gives the size of each private group and the labels of the other vertices, with rows of six to eight vertices. The check enumerates every multiset of labels with the incidences of the triple and the degrees allowed by the rows. It keeps one configuration per class under the renamings of the marks, as the least sorted multiset over the renamings that keep the nonincreasing vector of the group sizes, and among those satisfying `PartnerInventory`: 656, 895 and 482 classes.
+
+For every class the file lists one member and rational multipliers for rows of `label_classes.system` at 131 edges. Each certificate is a Farkas certificate: the multipliers are nonnegative on lower bounds and nonpositive on upper bounds, their combination has coefficients at most zero on every unknown, and their combined bound is positive. The rows are the edge total of 262, the degree caps, the caps between two classes and inside the blanks, the cutoffs and edge floors inside the 64 sets of marks with their marks, the blank contacts of private groups, the edges between two private groups, a blank neighbor for a double with fourteen vertices in its graph, and a neighbor in every other row. No alternative and no split is needed. The check verifies all 2033 certificates in exact arithmetic and confirms that the listed members are exactly the classes of renamings. So no nonnegative counts of edges between the classes satisfy the rows for any configuration of these three triples.
+
+These are the rows whose counterparts `Tree.sound` proves sound for the 21 configurations of (6, 20, 36) at 132 edges, where `Config.size` and the edge total are fixed to the sizes of that triple. Lean does not contain these refutations. A formal proof would need the class sizes and the edge total as data of a configuration, the 2033 leaves, and a proof that the classes of renamings cover all labelings with these counts. The certificates were found with the linear solver `lp_solve` and the exact rational simplex of the search tools; only the verification needs the standard library.
+
+The search tools also built trees of cases, as in the previous section and with the refinement of the next section, for six more triples at 131 edges. They refuted every configuration of (7, 19, 37): 10,488 classes, 10,446 by one certificate and 42 by a tree. They left 5, 281, 100, 4 and 314 configurations at (7, 18, 36), (7, 17, 37), (7, 18, 37), (6, 20, 36) and (6, 19, 37). These trees are not in the repository, since the files would be too large. The triples (6, 18, 38), (6, 19, 38), (6, 20, 37), (6, 21, 37) and (6, 21, 38), the triples with at most five blanks, and the edge counts from 119 to 130 were not enumerated.
+
+## The refined alternative at 132 edges
+
+[Exact check](hit_floor.py) · [Witnesses](hit_floor.json) · [Paper, §82](../paper.pdf)
+
+The alternative of `silent_classes.py` asks whether every member of a class has a blank neighbor. Refine the first case by the number v of edges between the blanks and the class. With v blank edges some member has at most ⌊v/|C|⌋ blank neighbors. For this member z the vertices with labels inside the label of z, apart from z and its blank neighbors, have independence number at most two more than the label and need Lean's floor for their order; the floor is impossible when the order reaches the cutoff. The removed blanks had an edge to z and one to each full private group of the label. In the edge counts of `label_classes.py` this gives a lower bound on the edges inside the label: the least, over the numbers d of blank neighbors at most ⌊v/|C|⌋ with the order below the cutoff, of the floor for the order n − 1 − d plus d times one more than the number of full groups. The case d = 0 is the silent row.
+
+For each of the eleven triples that remain at 132 edges the file gives a configuration satisfying `PartnerInventory` with integer counts that meet every row of `label_classes.system` and, at every class of two or more marks, the rows of one case: the silent row when the number of blank edges allows a member without one, or the equality with a number v ≥ 1 of blank edges together with the row above at ⌊v/|C|⌋. A tree of cases splits at the alternative of a class and at integer values. For these counts it follows one path, and the rows of its leaf hold, so no certificate can refute them.
+
+The refinement therefore excludes none of the eleven triples at 132 edges. At (4, 24, 37), (4, 24, 38) and (5, 22, 37) the configurations of the earlier witnesses are refuted, and the file lists other configurations of the same triples. A further exclusion needs a condition beyond the classes and their blank edges, or a search over graphs. Nothing in these three sections describes a graph, and Lean proves nothing from them.

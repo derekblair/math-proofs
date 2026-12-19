@@ -1,0 +1,12 @@
+F-link types at degree 8 7
+F-link types at degree 9 49
+D1 protected third-high low-slot, exclusive-mid, and disjoint mid-witness facts PASS
+D1 Q0 type 0 mode 0 {"n":128,"max":18,"cap":0,"complete":0}
+D1 Q0 type 1 mode 0 {"n":117,"max":17,"cap":0,"complete":0}
+D1 Q0 type 2 mode 0 {"n":4620,"max":18,"cap":0,"complete":0}
+D1 Q0 type 0 mode 1 {"n":247,"max":18,"cap":0,"complete":0}
+D1 Q0 type 1 mode 1 {"n":130,"max":17,"cap":0,"complete":0}
+D1 Q0 type 2 mode 1 {"n":4844,"max":18,"cap":0,"complete":0}
+Fano flag positive signed typed-completion passes mode 0
+Fano flag positive signed typed-completion passes mode 1
+PASS high/high D1 finite terminal and local receipts

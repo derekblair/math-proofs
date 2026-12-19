@@ -1,0 +1,6 @@
+Lean (version 4.34.1, x86_64-unknown-linux-gnu, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)
+'Erdos151R40Pseudo.high_endpoint_odd' depends on axioms: [propext, Quot.sound]
+'Erdos151R40Pseudo.endpoints' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos151R40Pseudo.impossible_325_148' depends on axioms: [propext, Quot.sound]
+'Erdos151R40Pseudo.central_lone_equality' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos151R40Pseudo.at_least_four_edges_lost' depends on axioms: [propext, Quot.sound]

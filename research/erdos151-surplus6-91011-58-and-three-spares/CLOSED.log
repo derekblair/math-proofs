@@ -1,0 +1,30 @@
+F-link types at degree 8 7 {"2,6":1,"2,4":1,"2,2":1,"0,4":2,"0,2":1,"0,0":1}
+F-link types at degree 9 4 {"2,1":2,"2,3":1,"3,0":1}
+F-link types at degree 10 19 {"3,1":4,"4,0":6,"10,0":1,"6,0":1,"4,2":6,"5,3":1}
+F-link types at degree 11 61 {"1,2":1,"0,1":1,"6,1":22,"5,0":17,"7,0":7,"9,0":5,"11,0":1,"3,2":1,"4,1":4,"5,2":1,"2,1":1}
+F-link types at degree 12 86 {"4,0":1,"3,1":1,"2,0":1,"4,2":2,"6,0":8,"6,2":2,"8,0":43,"7,1":5,"8,2":1,"10,0":7,"9,1":13,"12,0":2}
+high caps [ 3, 10, 11 ] ordinary grouped reciprocal shapes 18
+sketch 000 0 386 670
+9-10-11 statuses 000 packet mode 0 raw 2709 {"d4/6/0,0,0c0/1":112,"d4/8/0,0,0,0c0/0":172,"d4/4/0,0c0/2":240,"d4/6/0,0,1c0/0":64,"d4/2/3c0/0":11,"d4/4/0,2c0/0":66,"d4/4/1,1c0/0":32,"d4/0/c0/4":210,"d4/4/0,1c0/1":8,"d5/0/c0/5":56,"d4/2/2c0/1":52} unique 1023 sha256 8a698a5f26599d73d579e9ced313d844b82fed971d4f04f1a0c937b59f124799
+sketch 000 1 386 670
+9-10-11 statuses 000 packet mode 1 raw 2709 {"d4/6/0,0,0c0/1":112,"d4/8/0,0,0,0c0/0":172,"d4/4/0,0c0/2":240,"d4/6/0,0,1c0/0":64,"d4/2/3c0/0":11,"d4/4/0,2c0/0":66,"d4/4/1,1c0/0":32,"d4/0/c0/4":210,"d4/4/0,1c0/1":8,"d5/0/c0/5":56,"d4/2/2c0/1":52} unique 1023 sha256 8a698a5f26599d73d579e9ced313d844b82fed971d4f04f1a0c937b59f124799
+9-10-11 statuses 000 fixed-exception signed-isomorphism reps 215
+9-10-11 statuses 000 completion mode 0 {"nodes":2312,"max":21,"cap":0,"whole":0}
+9-10-11 statuses 000 completion mode 1 {"nodes":2544,"max":21,"cap":0,"whole":0}
+sketch 100 0 41 46
+9-10-11 statuses 100 packet mode 0 raw 543 {"d5/4/0,0c0/2":2,"d4/0/c0/3":40,"d5/0/c0/4":442} unique 484 sha256 4f27c2e26bc197a2a92a8d8e088a57ba0d910955faba4b9fd8182052f85fa7da
+sketch 100 1 41 46
+9-10-11 statuses 100 packet mode 1 raw 543 {"d5/4/0,0c0/2":2,"d4/0/c0/3":40,"d5/0/c0/4":442} unique 484 sha256 4f27c2e26bc197a2a92a8d8e088a57ba0d910955faba4b9fd8182052f85fa7da
+9-10-11 statuses 100 fixed-exception signed-isomorphism reps 36
+9-10-11 statuses 100 completion mode 0 {"nodes":458,"max":17,"cap":0,"whole":0}
+9-10-11 statuses 100 completion mode 1 {"nodes":458,"max":17,"cap":0,"whole":0}
+sketch 200 0 151 298
+9-10-11 statuses 200 packet mode 0 raw 1406 {"d4/4/0,0c0/2":4699,"d4/4/1,1c0/0":13,"d4/6/0,0,0c0/1":510,"d2/2/1c0/0":12,"d4/0/c0/4":36,"d4/2/1c0/2":904,"d4/4/0,1c0/1":1056,"d5/0/c0/5":296} unique 7526 sha256 d276efdfe66d21150c6ce720e7cfd953a8e7468bda513dcf9732fb3caa7c6d6c
+sketch 200 1 151 298
+9-10-11 statuses 200 packet mode 1 raw 1406 {"d4/4/0,0c0/2":4699,"d4/4/1,1c0/0":13,"d4/6/0,0,0c0/1":510,"d2/2/1c0/0":12,"d4/0/c0/4":36,"d4/2/1c0/2":904,"d4/4/0,1c0/1":1056,"d5/0/c0/5":296} unique 7526 sha256 d276efdfe66d21150c6ce720e7cfd953a8e7468bda513dcf9732fb3caa7c6d6c
+9-10-11 statuses 200 fixed-exception signed-isomorphism reps 782
+9-10-11 statuses 200 completion mode 0 {"nodes":1462,"max":20,"cap":0,"whole":0}
+9-10-11 statuses 200 completion mode 1 {"nodes":1462,"max":20,"cap":0,"whole":0}
+Fano flag positive signed typed-completion passes mode 0
+Fano flag positive signed typed-completion passes mode 1
+PASS scoped packet and typed completion replay 9-10-11

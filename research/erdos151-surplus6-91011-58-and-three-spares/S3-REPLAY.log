@@ -1,0 +1,8 @@
+F-link types at degree 8 7 {"2,6":1,"2,4":1,"2,2":1,"0,4":2,"0,2":1,"0,0":1}
+F-link types at degree 10 19 {"3,1":4,"4,0":6,"10,0":1,"6,0":1,"4,2":6,"5,3":1}
+PASS degree10 signatures and induced 2-regular high shapes ["10:0","3:1","4:0","4:2","5:3","6:0"] [0,4,5]
+PASS unordered C5/C5 partitions in all-high chart 16
+PASS only 18-vertex saturation terminal remains [[[5,5,5],[0,0,0],30,15]]
+PASS one-spare exact signed groups 9 ["1:0,4:4@0|5:5@0|empty@3","1:0@0|5:5@0|5:5@0"]
+PASS two-spare exact signed groups 21 ["1:0,1:0,4:4@0|4:4@0|empty@0","1:0,1:0,4:4@0|4:4@0|empty@2","1:0,4:4@0|5:5@0|5:5@0","3:2@0|3:2@0|empty@3","5:5@0|5:5@0|empty@3"]
+PASS three-spare exact signed groups 6 ["2:1@0|2:1@0|empty@3","3:2@0|3:2@0|empty@1"]

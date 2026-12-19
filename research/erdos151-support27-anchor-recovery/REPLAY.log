@@ -1,0 +1,4 @@
+all labeled dense triangle-free seven-slot links { '11': 420, '12': 35 }
+mixed-wing precolorings extended 8192
+all R54 scalar rows at A= 0 minimum strict margin 3
+all R54 scalar rows at A= 2 minimum strict margin 3

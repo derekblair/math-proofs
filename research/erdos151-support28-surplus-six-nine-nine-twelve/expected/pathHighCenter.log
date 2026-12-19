@@ -1,0 +1,35 @@
+atlas 9 52 48
+atlas 12 2487 81
+pathHighCenter statuses 22 packet mode 0 raw 0 {} unique 0 sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+pathHighCenter statuses 22 packet mode 1 raw 0 {} unique 0 sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+pathHighCenter statuses 22 fixed-exception signed-isomorphism reps 0
+pathHighCenter statuses 22 completion mode 0 {"nodes":0,"max":0,"cap":0,"whole":0}
+pathHighCenter statuses 22 completion mode 1 {"nodes":0,"max":0,"cap":0,"whole":0}
+pathHighCenter statuses 23 packet mode 0 raw 2 {} unique 0 sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+pathHighCenter statuses 23 packet mode 1 raw 2 {} unique 0 sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+pathHighCenter statuses 23 fixed-exception signed-isomorphism reps 0
+pathHighCenter statuses 23 completion mode 0 {"nodes":0,"max":0,"cap":0,"whole":0}
+pathHighCenter statuses 23 completion mode 1 {"nodes":0,"max":0,"cap":0,"whole":0}
+pathHighCenter statuses 33 packet mode 0 raw 18 {} unique 0 sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+pathHighCenter statuses 33 packet mode 1 raw 18 {} unique 0 sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+pathHighCenter statuses 33 fixed-exception signed-isomorphism reps 0
+pathHighCenter statuses 33 completion mode 0 {"nodes":0,"max":0,"cap":0,"whole":0}
+pathHighCenter statuses 33 completion mode 1 {"nodes":0,"max":0,"cap":0,"whole":0}
+pathHighCenter statuses 24 packet mode 0 raw 12 {"d0/0/c0/0":1} unique 1 sha256 f95d2e44ba873694fdbd03882d9f2a595f5e867daa71b86423feabd92d0599f8
+pathHighCenter statuses 24 packet mode 1 raw 12 {"d0/0/c0/0":1} unique 1 sha256 f95d2e44ba873694fdbd03882d9f2a595f5e867daa71b86423feabd92d0599f8
+pathHighCenter statuses 24 fixed-exception signed-isomorphism reps 1
+pathHighCenter statuses 24 completion mode 0 {"nodes":87620,"max":26,"cap":0,"whole":0}
+pathHighCenter statuses 24 completion mode 1 {"nodes":91073,"max":26,"cap":0,"whole":0}
+pathHighCenter statuses 34 packet mode 0 raw 36 {"d0/0/c0/1":1} unique 1 sha256 b9f528c5bb4aa5f1c3e0e86bb16ed0e6e74a47e740721268c4c97b24f7fec73f
+pathHighCenter statuses 34 packet mode 1 raw 36 {"d0/0/c0/1":1} unique 1 sha256 b9f528c5bb4aa5f1c3e0e86bb16ed0e6e74a47e740721268c4c97b24f7fec73f
+pathHighCenter statuses 34 fixed-exception signed-isomorphism reps 1
+pathHighCenter statuses 34 completion mode 0 {"nodes":2216,"max":22,"cap":0,"whole":0}
+pathHighCenter statuses 34 completion mode 1 {"nodes":2216,"max":22,"cap":0,"whole":0}
+pathHighCenter statuses 44 packet mode 0 raw 49 {} unique 0 sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+pathHighCenter statuses 44 packet mode 1 raw 49 {} unique 0 sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+pathHighCenter statuses 44 fixed-exception signed-isomorphism reps 0
+pathHighCenter statuses 44 completion mode 0 {"nodes":0,"max":0,"cap":0,"whole":0}
+pathHighCenter statuses 44 completion mode 1 {"nodes":0,"max":0,"cap":0,"whole":0}
+Fano flag positive signed typed-completion passes mode 0
+Fano flag positive signed typed-completion passes mode 1
+PASS scoped packet and typed completion replay pathHighCenter

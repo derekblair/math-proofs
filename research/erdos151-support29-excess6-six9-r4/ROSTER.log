@@ -1,0 +1,4 @@
+mode 0 masks 24 skeletons 175 source-capacities 439 signed words 524 nodes 133185 width 22 cap 0 closed 0
+mode 1 masks 24 skeletons 175 source-capacities 439 signed words 524 nodes 166466 width 22 cap 0 closed 0
+signed isomorphism representatives 333
+PASS exact high-mask orbits and both-mode statuses, r=4

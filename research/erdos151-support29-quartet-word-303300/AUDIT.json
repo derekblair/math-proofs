@@ -1,0 +1,23 @@
+{
+  "word": "303300",
+  "seed_count": 11977,
+  "seed_sha256": "1cf8dad20ae03356752d2096b39547b304d3ebda9843533f254aff77319a7271",
+  "completions": [
+    {
+      "nodes": 381633,
+      "max": 21,
+      "cap": 0,
+      "whole": 0
+    },
+    {
+      "nodes": 583865,
+      "max": 22,
+      "cap": 0,
+      "whole": 0
+    }
+  ],
+  "total_excluded": 972,
+  "remaining": [
+    "033330"
+  ]
+}

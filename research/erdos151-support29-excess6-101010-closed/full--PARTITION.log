@@ -1,0 +1,1 @@
+PASS exact degree-ten residual partition 000,001,002,003,011,012,013,022,023,033 000 d=1..15 (analytic/exact intervals)
