@@ -266,7 +266,8 @@ theorem pts_rowFalseE : PTS M fun q : CertEnv × List Lit =>
     PTS.getD' (PTS.fst.comp PTS.snd) PTS.snd Lit.dflt
   have hs : PTS M fun q : (CertEnv × List Lit) × ℕ =>
       (q.1.1.1, (q.1.1.2.2.2.1.getD q.2 0, (q.1.1.2.2.2.2.1.getD q.2 0,
-        (q.1.1.2.2.2.2.2.1.getD q.2 0, (q.1.1.2.2.2.2.2.2.getD q.2 0, q.1.2.getD q.2 Lit.dflt))))) :=
+        (q.1.1.2.2.2.2.2.1.getD q.2 0, (q.1.1.2.2.2.2.2.2.getD q.2 0, q.1.2.getD q.2 Lit.dflt)))))
+          :=
     ((PTS.fst.comp PTS.fst).comp CertEnv.k').pair (hP.pair (hU.pair (hLO.pair (hHI.pair hrow))))
   exact PTS.allOf hL (hs.comp pts_litFalseAtD)
 
@@ -280,7 +281,8 @@ theorem pts_certFalseL : PTS M fun q : CertEnv =>
     certFalseL q.1 q.2.1 q.2.2.1 q.2.2.2.1 q.2.2.2.2.1 q.2.2.2.2.2.1 q.2.2.2.2.2.2 := by
   unfold certFalseL
   have hrows : PTS M fun q : CertEnv => q.2.1.g.lits := (CertEnv.z'.comp Leaf.g').comp Big.lits'
-  have hsel : PTS M fun q : CertEnv => q.2.1.selRow q.2.2.1 := (CertEnv.z'.pair CertEnv.r').comp pts_selRow
+  have hsel : PTS M fun q : CertEnv => q.2.1.selRow q.2.2.1 := (CertEnv.z'.pair CertEnv.r').comp
+    pts_selRow
   have hlen : PTS M fun q : CertEnv => (q.2.1.selRow q.2.2.1).length := PTS.length' hsel
   have hrng : PTS M fun q : CertEnv => List.range (q.2.1.selRow q.2.2.1).length := PTS.range' hlen
   have hP : PTS M fun q : CertEnv × ℕ => q.1.2.2.2.1.getD q.2 0 :=
@@ -310,11 +312,14 @@ theorem pts_openEndsL : PTS M fun q : ℕ × List ℕ × List ℕ × List ℕ ×
 
 /-- **The validity of a certificate from the digits of its numbers**, decided in polynomial
 time. -/
-theorem pts_WCertValidL : PTS M fun q : ℕ × ℕ × List Leaf × ℕ × Leaf × ℕ × List ℕ × List ℕ × List ℕ × List ℕ =>
-    WCertValidL q.1 q.2.1 q.2.2.1 q.2.2.2.1 q.2.2.2.2.1 q.2.2.2.2.2.1 q.2.2.2.2.2.2.1 q.2.2.2.2.2.2.2.1
+theorem pts_WCertValidL : PTS M fun q : ℕ × ℕ × List Leaf × ℕ × Leaf × ℕ × List ℕ × List ℕ × List ℕ
+  × List ℕ =>
+    WCertValidL q.1 q.2.1 q.2.2.1 q.2.2.2.1 q.2.2.2.2.1 q.2.2.2.2.2.1 q.2.2.2.2.2.2.1
+      q.2.2.2.2.2.2.2.1
       q.2.2.2.2.2.2.2.2.1 q.2.2.2.2.2.2.2.2.2 := by
   unfold WCertValidL
-  have hk : PTS M fun q : ℕ × ℕ × List Leaf × ℕ × Leaf × ℕ × List ℕ × List ℕ × List ℕ × List ℕ => q.1 :=
+  have hk : PTS M fun q : ℕ × ℕ × List Leaf × ℕ × Leaf × ℕ × List ℕ × List ℕ × List ℕ × List ℕ =>
+    q.1 :=
     PTS.fst
   have hw : PTS M fun q : ℕ × ℕ × List Leaf × ℕ × Leaf × ℕ × List ℕ × List ℕ × List ℕ × List ℕ =>
       q.2.1 := PTS.snd.fst'
@@ -340,7 +345,8 @@ theorem pts_WCertValidL : PTS M fun q : ℕ × ℕ × List Leaf × ℕ × Leaf �
       q.2.2.2.2.1.selRowOK q.2.2.2.2.2.1 := (hz.pair hr).comp pts_selRowOK
   have hrng : PTS M fun q : ℕ × ℕ × List Leaf × ℕ × Leaf × ℕ × List ℕ × List ℕ × List ℕ × List ℕ =>
       List.range q.2.1 := PTS.range' hw
-  have hs : PTS M fun q : (ℕ × ℕ × List Leaf × ℕ × Leaf × ℕ × List ℕ × List ℕ × List ℕ × List ℕ) × ℕ =>
+  have hs : PTS M fun q : (ℕ × ℕ × List Leaf × ℕ × Leaf × ℕ × List ℕ × List ℕ × List ℕ × List ℕ) ×
+    ℕ =>
       (q.1.1, q.1.2.2.2.2.2.2.1, q.1.2.2.2.2.2.2.2.2.1, q.1.2.2.2.2.2.2.2.2.2, q.2) :=
     ((PTS.fst.comp hk).pair ((PTS.fst.comp hP).pair
       ((PTS.fst.comp hLO).pair ((PTS.fst.comp hHI).pair PTS.snd))))
@@ -407,7 +413,8 @@ theorem pts_slotCertStepE : PTS M slotCertStepE := by
 
 /-- Adjacency of a slot and a certificate from the lists of digits, in polynomial time. -/
 theorem pts_slotCertL : PTS M fun q : ℕ × ℕ × ℕ × List ℕ × List ℕ × List ℕ × List ℕ × ℕ =>
-    slotCertL q.1 q.2.1 q.2.2.1 q.2.2.2.1 q.2.2.2.2.1 q.2.2.2.2.2.1 q.2.2.2.2.2.2.1 q.2.2.2.2.2.2.2 := by
+    slotCertL q.1 q.2.1 q.2.2.1 q.2.2.2.1 q.2.2.2.2.1 q.2.2.2.2.2.1 q.2.2.2.2.2.2.1 q.2.2.2.2.2.2.2
+      := by
   simp only [slotCertL_step]
   exact PTS.allOf (PTS.range' (PTS.snd.snd'.snd'.snd'.snd'.snd'.snd')) pts_slotCertStepE
 
@@ -466,7 +473,8 @@ theorem pts_wAdjEqD : PTS M fun q : NDesc × NDesc => wAdjEqD q.1 q.2 := by
   have hB : PTS M fun q : NDesc × NDesc => q.2 := PTS.snd
   have hs : PTS M fun q : NDesc × NDesc =>
       ((q.1.c1, q.1.c2), (q.2.c1, q.2.c2)) :=
-    ((hA.comp NDesc.c1').pair (hA.comp NDesc.c2')).pair ((hB.comp NDesc.c1').pair (hB.comp NDesc.c2'))
+    ((hA.comp NDesc.c1').pair (hA.comp NDesc.c2')).pair ((hB.comp NDesc.c1').pair (hB.comp
+      NDesc.c2'))
   have ht : PTS M fun q : NDesc × NDesc => q.1.tag := hA.comp NDesc.tag'
   exact PTS.cond' (PTS.eq' ht (PTS.const (0 : ℕ))) (hs.comp pts_slotSlotD)
     (PTS.cond' (PTS.eq' ht (PTS.const (1 : ℕ)))
@@ -540,7 +548,8 @@ def CertBounds (k n w : ℕ) (a : NDesc) : Prop :=
   a.c4 < (2 * k + 1) ^ w ∧ a.c5 < (n + 1) ^ w ∧ a.c6 < (n + 1) ^ w ∧ a.c7 < (n + 1) ^ w
 
 theorem certBounds_zero (t c1 c2 c3 k n w : ℕ) : CertBounds k n w ⟨t, c1, c2, c3, 0, 0, 0, 0⟩ := by
-  refine ⟨Nat.pow_pos (by omega), Nat.pow_pos (by omega), Nat.pow_pos (by omega), Nat.pow_pos (by omega)⟩
+  refine ⟨Nat.pow_pos (by omega), Nat.pow_pos (by omega), Nat.pow_pos (by omega), Nat.pow_pos (by
+    omega)⟩
 
 /-- **The numbers of the descriptor of a vertex are below the bases.** -/
 theorem wnumD_bounds (k n m W R w : ℕ) (cnf : List (List Leaf)) (x : WVert k n m W R w cnf) :
@@ -613,7 +622,8 @@ theorem List.foldl_max_map' {α : Type} (f : α → ℕ) : ∀ (l : List α) (ac
 /-- The bound on the rows as a fold from the left. -/
 theorem nfRows_eq_foldl (cnf : List (List Leaf)) :
     nfRows cnf = max 1 ((cnf.flatMap id).foldl (fun acc z => max acc z.g.lits.length) 0) := by
-  have h0 : nfRows cnf = max 1 (((cnf.flatMap id).map (fun z => z.g.lits.length)).foldr max 0) := rfl
+  have h0 : nfRows cnf = max 1 (((cnf.flatMap id).map (fun z => z.g.lits.length)).foldr max 0) :=
+    rfl
   rw [h0, List.foldr_max_eq_foldl, ← List.foldl_max_map']
 
 /-- The fold of the bound on the rows runs in polynomial time. -/
@@ -623,7 +633,8 @@ theorem pt_maxRows : PT M fun q : List (List Leaf) × List Leaf =>
     ((PTS.snd.fst').pair ((PTS.snd.snd'.comp ((Leaf.g').comp Big.lits'))).length').comp pts_max
   obtain ⟨t, ht, htp⟩ := hstep.1
   obtain ⟨C', e, htp'⟩ := htp
-  refine PT.foldl (P := fun q acc => acc ≤ csize q.2) (B := fun q => C' * (3 * csize q + 4) ^ e) 0 ht
+  refine PT.foldl (P := fun q acc => acc ≤ csize q.2) (B := fun q => C' * (3 * csize q + 4) ^ e) 0
+    ht
     (fun q => ⟨Nat.zero_le _, fun z hz acc hacc => max_le hacc ?_⟩) ?_ ?_
   · exact le_trans (csize_leaf_ge z) (csize_le_of_mem hz)
   · intro q z hz acc hacc
@@ -634,7 +645,8 @@ theorem pt_maxRows : PT M fun q : List (List Leaf) × List Leaf =>
     rw [csize_prod, csize_prod, csize_prod, csize_nat]
     omega
   · exact PolyIn.of_poly ((PolyBounded.const C').mul
-      ((((PolyBounded.const 3).mul PolyBounded.id).add (PolyBounded.const 4)).pow e)) fun _ => le_rfl
+      ((((PolyBounded.const 3).mul PolyBounded.id).add (PolyBounded.const 4)).pow e)) fun _ =>
+        le_rfl
 
 /-- The fold of the bound on the rows is below the size of the list. -/
 theorem foldl_maxRows_le : ∀ (l : List Leaf),
@@ -897,7 +909,8 @@ theorem pts_WSelValidD' : PTS M fun q : List (List Leaf) × ℕ × ℕ × ℕ =>
   have h1 : PTS M fun q : List (List Leaf) × ℕ × ℕ × ℕ =>
       decide (q.2.2.1 < (clauseOf q.1 q.2.1).length) := PTS.lt' PTS.snd.snd'.fst' hcl.length'
   have h2 : PTS M fun q : List (List Leaf) × ℕ × ℕ × ℕ =>
-      (leafOf q.1 q.2.1 q.2.2.1).selRowOK q.2.2.2 := (hleaf.pair PTS.snd.snd'.snd').comp pts_selRowOK
+      (leafOf q.1 q.2.1 q.2.2.1).selRowOK q.2.2.2 := (hleaf.pair PTS.snd.snd'.snd').comp
+        pts_selRowOK
   simp only [WSelValidD, WSelValidP, decide_and']
   exact h1.and' h2
 
@@ -932,7 +945,8 @@ theorem pts_certValidE (w : ℕ) : PTS M fun q : WDescEnv × ℕ × ℕ × ℕ �
       leafOf q.1.2.2 q.2.1 q.2.2.1 := (hcnf.pair (hi.pair hj)).comp pts_leafOf
   have hbase : PTS M fun q : WDescEnv × ℕ × ℕ × ℕ × ℕ × ℕ × ℕ × ℕ => 2 * q.1.1.1 + 1 :=
     ((PTS.const 2).mul hk).add (PTS.const 1)
-  have hn1 : PTS M fun q : WDescEnv × ℕ × ℕ × ℕ × ℕ × ℕ × ℕ × ℕ => q.1.1.2 + 1 := hn.add (PTS.const 1)
+  have hn1 : PTS M fun q : WDescEnv × ℕ × ℕ × ℕ × ℕ × ℕ × ℕ × ℕ => q.1.1.2 + 1 := hn.add (PTS.const
+    1)
   have hP : PTS M fun q : WDescEnv × ℕ × ℕ × ℕ × ℕ × ℕ × ℕ × ℕ =>
       digits w (2 * q.1.1.1 + 1) q.2.2.2.2.1 :=
     (hbase.pair PTS.snd.snd'.snd'.snd'.fst').comp (pts_digits w)
@@ -965,7 +979,8 @@ theorem pts_wCertLD (w : ℕ) : PTS M fun q : WDescEnv =>
       WDescEnv.m'.pair (WDescEnv.W'.pair (WDescEnv.R'.pair (hBw.pair hNw)))
     exact hs.comp pts_wCertTuples
   have hV : PTS M fun q : WDescEnv × ℕ × ℕ × ℕ × ℕ × ℕ × ℕ × ℕ =>
-      WCertValidL q.1.1.1 w (clauseOf q.1.2.2 q.2.1) q.2.2.1 (leafOf q.1.2.2 q.2.1 q.2.2.1) q.2.2.2.1
+      WCertValidL q.1.1.1 w (clauseOf q.1.2.2 q.2.1) q.2.2.1 (leafOf q.1.2.2 q.2.1 q.2.2.1)
+        q.2.2.2.1
         (digits w (2 * q.1.1.1 + 1) q.2.2.2.2.1) (digits w (q.1.1.2 + 1) q.2.2.2.2.2.1)
         (digits w (q.1.1.2 + 1) q.2.2.2.2.2.2.1) (digits w (q.1.1.2 + 1) q.2.2.2.2.2.2.2) :=
     pts_certValidE w
@@ -1024,7 +1039,8 @@ theorem pts_wcsMapW (d : ℕ) : PTS M (wcsMapW d) := by
     (hs.comp hg).of_eq fun q => rfl
   have hG' : PTS M fun q : Circuit × ℕ =>
       wGraph q.2 (nfOf d q.1) q.1.n (nfOf d q.1).length (2 ^ d) (nfRows (nfOf d q.1)) (2 ^ d) :=
-    hG.recode fun q => enc_wGraph q.2 q.1.n (nfOf d q.1).length (2 ^ d) (nfRows (nfOf d q.1)) (2 ^ d)
+    hG.recode fun q => enc_wGraph q.2 q.1.n (nfOf d q.1).length (2 ^ d) (nfRows (nfOf d q.1)) (2 ^
+      d)
       (nfOf d q.1)
   have hK : PTS M fun q : Circuit × ℕ => wcsKW (nfOf d q.1).length q.2 (2 ^ d) :=
     ((hcnf.length').pair PTS.snd).comp (pts_wcsKW (2 ^ d))

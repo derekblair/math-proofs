@@ -160,7 +160,8 @@ theorem wcsOKN_factsW (d : ℕ) (C : Circuit) (h : wcsOKN d C = true) :
   obtain ⟨hw, hflag⟩ := (wcsOKN_eq_true d C).1 h
   have hp : outProf d C = ((outProf d C).1, true) := pair_of_flag hflag
   obtain ⟨hweft, hdepth⟩ := outProf_facts hw hp
-  obtain ⟨p, hp2, hok, hval⟩ := prof_output d C hw.1 ((Circuit.wellFormed_iff C).1 hw).2 hweft hdepth
+  obtain ⟨p, hp2, hok, hval⟩ := prof_output d C hw.1 ((Circuit.wellFormed_iff C).1 hw).2 hweft
+    hdepth
   have hpq : (outProf d C).1 = p := (Prod.mk.inj (hp.symm.trans hp2)).1
   have hnf : nfOf d C = p.cnf := by rw [nfOf, hpq]
   obtain ⟨-, hgood, -, hbelow⟩ := hok
@@ -287,7 +288,8 @@ theorem wcsMapW_size_le (d : ℕ) :
   obtain ⟨w, hw⟩ : ∃ w : ℕ, w = 2 ^ d := ⟨_, rfl⟩
   obtain ⟨M, hM⟩ : ∃ M : ℕ, M = 2 ^ (2 ^ d) := ⟨_, rfl⟩
   obtain ⟨c, hc⟩ : ∃ c : ℕ, c = csize (Prof.dflt, false) + 5 := ⟨_, rfl⟩
-  obtain ⟨G, hG⟩ : ∃ G : ℕ → ℕ, ∀ k : ℕ, G k = (M + 1) * (w + 1) * ((C0 + c + 1) * (1 + (2 * k + 1) ^ w)) :=
+  obtain ⟨G, hG⟩ : ∃ G : ℕ → ℕ, ∀ k : ℕ, G k = (M + 1) * (w + 1) * ((C0 + c + 1) * (1 + (2 * k + 1)
+    ^ w)) :=
     ⟨_, fun _ => rfl⟩
   refine ⟨fun k => 4 * ((k + 1) * G k), e0 + 3 * w + 1, fun q => ?_⟩
   obtain ⟨C, k⟩ := q
@@ -296,7 +298,8 @@ theorem wcsMapW_size_le (d : ℕ) :
   have hG1 : 1 ≤ G k := by
     rw [hG k]
     exact one_le_mul3 (a := M + 1) (b := w + 1) (c := (C0 + c + 1) * (1 + (2 * k + 1) ^ w))
-      (by omega) (by omega) (one_le_mul2 (a := C0 + c + 1) (b := 1 + (2 * k + 1) ^ w) (by omega) hP1)
+      (by omega) (by omega) (one_le_mul2 (a := C0 + c + 1) (b := 1 + (2 * k + 1) ^ w) (by omega)
+        hP1)
   -- four bounds by the function of the parameter
   have hA1 : k ≤ (k + 1) * G k := by
     have h1 := Nat.mul_le_mul_left k hG1
@@ -452,7 +455,8 @@ theorem wcsMapW_size_le (d : ℕ) :
           _ ≤ (k + 1) * G k * (csize (C, k) + 1) ^ (e0 + 3 * w + 1) :=
               Nat.mul_le_mul_left _ hSe
       exact le_trans h3 h4
-    have e4 : wcsKW (nfOf d C).length k w ≤ (k + 1) * G k * (csize (C, k) + 1) ^ (e0 + 3 * w + 1) := by
+    have e4 : wcsKW (nfOf d C).length k w ≤ (k + 1) * G k * (csize (C, k) + 1) ^ (e0 + 3 * w + 1)
+      := by
       have h1 := wcsKW_le d (nfOf d C).length k hlen
       rw [wcsParamBoundW, ← hM, ← hw] at h1
       have h2 : (k + 1) * G k ≤ (k + 1) * G k * (csize (C, k) + 1) ^ (e0 + 3 * w + 1) :=

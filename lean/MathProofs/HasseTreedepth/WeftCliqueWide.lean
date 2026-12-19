@@ -521,7 +521,8 @@ structure WCertR (m W R k w n : ℕ) where
   HI : Fin ((n + 1) ^ w)
 
 instance : FinEnum (WSelR m W R) :=
-  FinEnum.ofEquiv _ ⟨fun q => (q.i, q.j, q.r), fun q => ⟨q.1, q.2.1, q.2.2⟩, fun _ => rfl, fun _ => rfl⟩
+  FinEnum.ofEquiv _ ⟨fun q => (q.i, q.j, q.r), fun q => ⟨q.1, q.2.1, q.2.2⟩, fun _ => rfl, fun _ =>
+    rfl⟩
 
 instance : FinEnum (WCertR m W R k w n) :=
   FinEnum.ofEquiv _ ⟨fun q => (q.i, q.j, q.r, q.P, q.U, q.LO, q.HI),
@@ -552,7 +553,8 @@ def wlv (x : WVert k n m W R w cnf) : WLev k m w :=
     (Sum.elim (fun q : WSelV m W R cnf => (Sum.inr (q.1.i, Sum.inl ()) : WLev k m w))
       (fun q : WCertV m W R k w n cnf => (Sum.inr (q.1.i, Sum.inr q.1.P) : WLev k m w))) x
 
-@[simp] theorem wlv_slot (q : SlotR k n) : wlv (Sum.inl q : WVert k n m W R w cnf) = Sum.inl q.s := rfl
+@[simp] theorem wlv_slot (q : SlotR k n) : wlv (Sum.inl q : WVert k n m W R w cnf) = Sum.inl q.s :=
+  rfl
 @[simp] theorem wlv_sel (q : WSelV m W R cnf) :
     wlv (Sum.inr (Sum.inl q) : WVert k n m W R w cnf) = Sum.inr (q.1.i, Sum.inl ()) := rfl
 @[simp] theorem wlv_cert (q : WCertV m W R k w n cnf) :
@@ -1053,7 +1055,8 @@ theorem clique_of_cnfEval_w {k n W R w : ℕ} (hR : 1 ≤ R) (hw : 1 ≤ w) {cnf
   obtain ⟨u, huS, huinj, hmono, hfind⟩ :
       ∃ u : Fin k → Fin n, (∀ s, x (u s) = true) ∧ Function.Injective u ∧
         (∀ s s', s < s' → u s < u s') ∧ ∀ a : Fin n, x a = true → ∃ s, u s = a := by
-    refine ⟨fun s => Finset.orderEmbOfFin (univ.filter fun i => x i = true) hx s, fun s => ?_, ?_, ?_, ?_⟩
+    refine ⟨fun s => Finset.orderEmbOfFin (univ.filter fun i => x i = true) hx s, fun s => ?_, ?_,
+      ?_, ?_⟩
     · exact (Finset.mem_filter.1 (Finset.orderEmbOfFin_mem _ hx s)).2
     · exact (Finset.orderEmbOfFin _ hx).injective
     · intro s s' h
@@ -1172,7 +1175,8 @@ theorem clique_of_cnfEval_w {k n W R w : ℕ} (hR : 1 ≤ R) (hw : 1 ≤ w) {cnf
     intro s i P
     rw [hfs, hfcert, wAdjD_slot_cert, slotCertD_eq_true]
     exact slotCertP_certOf u _ s
-  have hadj : ∀ l l' : WLev k cnf.length w, l ≠ l' → (wG k cnf n cnf.length W R w).Adj (f l) (f l') := by
+  have hadj : ∀ l l' : WLev k cnf.length w, l ≠ l' → (wG k cnf n cnf.length W R w).Adj (f l) (f l')
+    := by
     intro l l' hne
     have hne' : f l ≠ f l' := fun h => hne (hinjf h)
     rw [wG_adj]
@@ -1433,7 +1437,8 @@ theorem cnfEval_of_clique_w {k n W R w : ℕ} (hw : 1 ≤ w) {cnf : List (List L
           omega
       set Pstar := numOf (2 * k + 1) w π with hPstar
       have hP : Pstar < (2 * k + 1) ^ w := numOf_lt (by omega) w π hπlt
-      have hdig : ∀ t < w, digit (2 * k + 1) Pstar t = π t := (fun t ht => digit_numOf (by omega) w π hπlt ht)
+      have hdig : ∀ t < w, digit (2 * k + 1) Pstar t = π t := (fun t ht => digit_numOf (by omega) w
+        π hπlt ht)
       have hρw : ρ.length ≤ w := hwide' ρ hρ
       have hPval : ↑(qcert i ⟨Pstar, hP⟩).P = Pstar := by rw [hqcertP i ⟨Pstar, hP⟩]
       have hrowfalse : rowFalseD k (digit (2 * k + 1) ↑(qcert i ⟨Pstar, hP⟩).P)
@@ -1563,7 +1568,8 @@ theorem wGraph_iff {k n W R w : ℕ} (hR : 1 ≤ R) (hw : 1 ≤ w) {cnf : List (
     (∃ x : Fin n → Bool, (univ.filter fun i => x i = true).card = k ∧
         cnfEval (fun a => (List.ofFn x).getD a false) cnf = true) ↔
     ∃ s : Finset (Fin (wGraph k cnf n cnf.length W R w).m),
-      (wGraph k cnf n cnf.length W R w).graph.IsNClique (k + cnf.length * (1 + (2 * k + 1) ^ w)) s := by
+      (wGraph k cnf n cnf.length W R w).graph.IsNClique (k + cnf.length * (1 + (2 * k + 1) ^ w)) s
+        := by
   rw [wGraph_clique_iff]
   constructor
   · intro h
