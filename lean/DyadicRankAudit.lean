@@ -1352,8 +1352,14 @@ example : (DyadicRank.Bits.gjW 3 5 [0, 1] [0, 1]
     (DyadicRank.Bits.augWords (DyadicRank.Bits.words matS2)) id).2 = 3 * 2 + 608 + 3 * 1 := by
   decide +kernel
 set_option maxRecDepth 40000 in
-example : (Matrix.of fun _ _ : Fin 1 => (2 : ZMod 5))⁻¹ = Matrix.of fun _ _ : Fin 1 => (3 : ZMod 5) := by
+example : DyadicRank.Bits.gjOutW (DyadicRank.Bits.gjW 3 5 [0] [0]
+    (DyadicRank.Bits.augWords (DyadicRank.Bits.words (Matrix.of fun _ _ : Fin 1 => (2 : ZMod 5)))) id).1 =
+    DyadicRank.Bits.words (Matrix.of fun _ _ : Fin 1 => (3 : ZMod 5)) := by
   decide +kernel
+set_option maxRecDepth 40000 in
+example : (DyadicRank.Bits.gjW 3 5 [0] [0]
+    (DyadicRank.Bits.augWords (DyadicRank.Bits.words (Matrix.of fun _ _ : Fin 1 => (2 : ZMod 5)))) id).2 =
+    3 + 96 := by decide +kernel
 #check DyadicRank.Bits.gjStep_apply
 #check DyadicRank.Bits.gjStep_det
 #check DyadicRank.Bits.gjStep_prod
