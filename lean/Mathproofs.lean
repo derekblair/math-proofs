@@ -195,3 +195,6 @@ import MathProofs.EvenCycleSharp
 
 -- Sharp strong-clique size in C₁₆-free graphs at degree caps at least 30, the PR #193 statement from 42 (PR #193).
 import MathProofs.C16Sharp
+
+-- Hasse-treedepth reduction for counting linear extensions (PR #191).
+import MathProofs.HasseTreedepth
