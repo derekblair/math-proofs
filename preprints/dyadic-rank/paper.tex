@@ -44,13 +44,14 @@ trees that screen primes run at an implemented rate. The memory traffic,
 addresses, control and frames of both recursions are charged on the
 schedule. The leaf contraction runs on values that count their own ring
 operations, at the traversal price of the schedule and at the column price
-of the modular arithmetic. The sparse plan of the host, with support
-probes at the price of a count and word eliminations and projection
-products given the adjugates at the word rate, is charged once, and the
-path construction and traversal of each residue stay within a residue
-budget at the column price of a ring operation. A determinant over a prime
-field is implemented on residue words within three cubes of the word rate
-at the dimension cubed.
+of the modular arithmetic. The sparse plan of the host, with
+support probes at the price of a count and word eliminations and
+projection products with their adjugates at the word rate, is charged
+once, and the path construction and traversal of each residue stay within a
+residue budget at the column price of a ring operation. A determinant over a prime
+field is implemented on residue words within three cubes at the dimension
+cubed, the inverse within four and the adjugate at the good characteristics
+within nine.
 \end{abstract}
 
 \section{What is counted}
@@ -1600,29 +1601,46 @@ overlap is below $\max(1,|J|)+1$ (\code{Bits.cross\_bound}), so
 $k=\lceil\log_2(\max(1,|J|)+1)\rceil$ suffices. With the adjugate of the
 reduced Gram matrix as the supplied words, the result holds the residues
 of the numerator $C\operatorname{adj}(G)$ (\code{Bits.feed\_numerator}).
-The adjugates are inputs.
+The cost does not depend on the supplied words
+(\code{Bits.feed\_columns}), and with the adjugate built on words at a
+characteristic coprime to the determinant of the Gram matrix (Section 31)
+the fed words are again the residues of the numerator
+(\code{Bits.feed\_adjugateWords}).
 
 \head{Every characteristic.} \code{Bits.projectWords} runs the products
-at every prime of the reconstruction list of Section 11 in the word
-width $\beta$ of $|I|+1$: every prime of a modulus list bounded by the
-cap $d!W^d$ of Section 9 at size $n$ fits the word width of $n$
-(\code{Bits.prime\_fits\_of}). One characteristic costs at most $|I|d^2$
-cubes for $d\ge1$ (\code{Bits.feed\_le}) and
-$|I|d^2\le\lceil|I|/d\rceil d^3$; an empty basis costs nothing. So the
-products stay within the abstract projection price at the schoolbook
-exponent times $g=\code{gramRate}$ of $|I|+1$
+at every prime of the reconstruction list of Section 11 that avoids the
+determinant of the Gram matrix, together with the adjugate built on words
+at that characteristic, in the word width of the plan of $|I|+1$. The
+avoiding list has the length of the unrestricted one, since the length of
+a modulus list does not depend on the denominator, at most $2d\,L(n+1)$
+(\code{Sparse.reconstruction\_count}); its primes fit the word width of
+twice the size, $\code{planWidth}(n)=2n$ (\code{Bits.prime\_fits\_det}),
+because the search limit grows by the binary logarithm of the determinant,
+at most $n(c(n)+c(W))$; and a singular Gram matrix has no characteristics
+(\code{Bits.moduli\_zero}). One characteristic costs at most $|I|d^2$
+cubes for $d\ge1$ (\code{Bits.feed\_columns\_le}) and its adjugate
+$9d^3$ cubes (Section 31), so $|I|d^2+9d^3\le(\lceil|I|/d\rceil+9)d^3$;
+an empty basis costs nothing. So the products stay within the abstract
+projection price plus the adjugate price, nine cubes per characteristic
+(\code{Sparse.adjugatePrice}), at the schoolbook exponent times
+$g=\code{gramRate}$ of the plan of $|I|+1$
 (\code{Bits.projectWords\_le}).
 
 \head{One factor and one host.} The word eliminations of a merge cost at
 most its elimination charge, without the probes, times $g$
-(\code{Bits.merge\_elim}, \code{Bits.tree\_elim\_price}). \code{Sparse.factorWords}
-adds them to the projection products and returns the basis of the plan
-within the probe-free factor price at the schoolbook exponent times $g$
-of $|I|+1$ (\code{Sparse.factorWords\_spec}), and
-\code{Sparse.pricesWords} sums the plans of both orientations at every
-split within \code{Sparse.pricesElim} at exponent three times $g$ of
-$|V|+1$ (\code{Sparse.pricesWords\_le}), hence within $r\,m'+nHR_3$ times
-$g$ of $|V|+1$ (\code{Hier.pricesWords\_line}).
+(\code{Bits.merge\_elim}, \code{Bits.tree\_elim\_price}). The
+probe-free factor price now includes the adjugate price, bounded by
+$18\,|I|\,L(n+1)\,r^3$ (\code{Sparse.factorElim\_le},
+\code{Sparse.adjugatePrice\_le}), and the row rate of Section 11 gains
+the term $18\,L(n+1)\,r^3$ at the schoolbook exponent.
+\code{Sparse.factorWords} adds the eliminations to the projection
+products and returns the basis of the plan within the probe-free factor
+price at the schoolbook exponent times $g$ of the plan of $|I|+1$
+(\code{Sparse.factorWords\_spec}), and \code{Sparse.pricesWords} sums
+the plans of both orientations at every split within
+\code{Sparse.pricesElim} at exponent three times $g$ of the plan of $|V|+1$
+(\code{Sparse.pricesWords\_le}), hence within $r\,m'+nHR_3$ times that
+rate (\code{Hier.pricesWords\_line}).
 
 \head{The plan once and the word budget.} The path construction of
 Section 12 is counted in ring operations by \code{Hier.chainCost}, and
@@ -1633,7 +1651,7 @@ them, depends on the host alone, not on the characteristic or on the
 weights, so the signed run pays it once: \code{Hier.planColumnsOf} charges
 it and \code{Hier.planColumnsOf\_le} keeps it within the closed-form first
 line (\code{Hier.planColumns}), the probe columns plus $r\,m'$ and the row
-rate at the schoolbook exponent times $g$ of $|V|+1$. With words of $b$
+rate at the schoolbook exponent times $g$ of the plan of $|V|+1$. With words of $b$
 bits, \code{Hier.residueColumns} charges one residue at a prime by the path
 construction and the tallied traversal at $2(b+1)(2b+1)$ columns per
 operation; a composite modulus costs nothing, and the tally has the value
@@ -1649,9 +1667,10 @@ rank bound the word budget is at most the abstract budget at exponent
 three times the larger of $g$ of $|V|+1$ and the column price
 (\code{Hier.wordBudget\_le}).
 
-\head{What remains.} The adjugates are still inputs: a uniform
-construction at the stipulated exponent, including singular
-characteristics, is not formalized. The trie lookups of the membership
+\head{What remains.} The adjugates are built on words at the
+characteristics coprime to the determinant of the Gram matrix (Section
+31); a uniform construction at the stipulated exponent, including singular
+matrices, is not formalized. The trie lookups of the membership
 bits keep the charge of Section 14, the zero tests of the pivot search are
 a budget of $b$ columns, and the conversion of the stored strips into the
 words of each residue is not charged. Regime selection, memory, addresses
@@ -1698,9 +1717,124 @@ level constant is at most the cube plus twice the product cost, which is
 within the cube (\code{Bits.productCost\_le\_perCube}).
 
 \head{What remains.} At a characteristic not dividing the determinant the
-adjugate is the determinant times the inverse, so an implemented inverse
-on words would complete the adjugates at these characteristics. The
-inverse, the restriction of the reconstruction list of Section 11 to
-these characteristics and the width of their primes are not formalized,
-and the singular characteristics keep the adjugates as inputs.
+adjugate is the determinant times the inverse. The next section
+implements the inverse on words, builds the adjugates at these
+characteristics and restricts the reconstruction list of Section 11 to
+them. The singular characteristics keep the adjugates unbuilt.
+\page{The inverse and the adjugates on words}
+
+\head{Gauss--Jordan on a field.} Let $A$ be square of order $d$ over a
+field and let $[A\mid 1]$ be the augmented matrix. A step at a pivot
+$(i,c)$ with scale $t$ multiplies row $i$ by $t$ on both blocks and
+replaces every other row $k$ by $M_k-(M_{k,c})\,tM_i$
+(\code{Bits.gjStep}, \code{Bits.gjStep\_apply}): a left multiplication
+acting on both blocks. The record \code{Bits.GJInv} states the invariant
+of a state: the product identity, the left block being the product of the
+right block and $A$; a nonsingular right block; a unit in the pivot row of
+every finished column; pivot rows that are not pending; an injective
+pivot map off the pending columns; as many pending columns as rows; and
+rows without repetition. The augmented matrix satisfies it
+(\code{Bits.augment\_inv}). A pending row always has a nonzero pending
+column when $A$ is nonsingular (\code{Bits.GJInv.pivot}): otherwise its
+row of the left block vanishes, and the determinant of the left block,
+the product of the determinant of the right block and that of $A$, would
+be zero. One step preserves the invariant (\code{Bits.GJInv.step}): the
+left block stays the product of the right block and $A$
+(\code{Bits.gjStep\_prod}) and the determinant of the right block is
+scaled by $t$ (\code{Bits.gjStep\_det}, by
+\code{Matrix.det\_updateRow\_add\_smul\_self} and
+\code{Matrix.det\_updateRow\_smul}). The run \code{Bits.gj} processes
+the rows in order, each on its first pending nonzero column, and stops at
+a row without a pivot; it keeps the invariant and ends without pending
+rows or columns (\code{Bits.gj\_inv}). The right block read along the
+pivot map is then a left inverse of $A$ (\code{Bits.GJInv.out}) and so
+the inverse (\code{Bits.gj\_out}, by \code{Matrix.inv\_eq\_left\_inv}).
+
+\head{The inverse on words.} On words of $b$ bits a scaled row costs
+$2d$ products (\code{Bits.gjScaleWords}) and a cleared row $2d$ cells
+with the negated unit as the fourth factor of a cell
+(\code{Bits.gjClearWords}), so a step costs
+\[
+  \mathrm{gjStepCost}\,b\,d \;=\; 2d\,\mathrm{productCost}\,b+(d-1)\,2d\,\mathrm{cellCost}\,b,
+\]
+whatever the words, by \code{Bits.gjStepW\_columns}, and it is the
+step on the field matrix, by \code{Bits.gjStepW\_spec}. The run \code{Bits.gjW}
+charges a budget of $b$ columns per pending column for each pivot search
+and stops at a row without a pivot; it is the run on the field matrix
+(\code{Bits.gjW\_spec}) and, with as many pending columns as rows, costs
+at most $m\,\mathrm{gjStepCost}\,b\,d+b\,m^2$ after $m$ rows
+(\code{Bits.gjW\_cost}). \code{Bits.invert} reads the right block along
+the pivot map: \code{Bits.invert\_val} proves that the words are the
+inverse of a nonsingular matrix over a prime field, and
+\code{Bits.invert\_cost} that the columns stay within
+\[
+  \mathrm{invertCost}\,b\,d \;=\; b\,d^2+d\,\mathrm{gjStepCost}\,b\,d,
+\]
+at most $4d^3$ cubes of the word rate of Section 15
+(\code{Bits.invertCost\_le}):
+\[
+  \begin{aligned}
+    b\,d^2&\le4d^3b, &
+    2d^2(d-1)\,\mathrm{cellCost}\,b&\le2d^3\,\mathrm{cellCost}\,b,\\
+    2d^2\,\mathrm{productCost}\,b&\le4d^3(2b+1)\,\mathrm{productCost}\,b, &
+    d^2\,\mathrm{productCost}\,b&\le d^3\,\mathrm{perCube}\,b.
+  \end{aligned}
+\]
+
+\head{The adjugate at a good characteristic.} Over a field the adjugate
+of a nonsingular matrix is the determinant times the inverse
+(\code{Bits.adjugate\_eq\_det\_smul\_inv}, from \code{Matrix.inv\_def}).
+For a basis of size $d$, words of $b$ bits and $k$ magnitude bits,
+\code{Bits.gramWords} reduces the Gram entries to words in
+$d^2\,4(b+1)k$ columns (\code{Bits.gramWords\_spec}; the entries fit the
+magnitude bits, \code{Bits.gram\_lt}), \code{Bits.gramDetWords} is their
+determinant on words, within $\mathrm{detCost}\,b\,d$
+(\code{Bits.gramDetWords\_spec}), \code{Bits.gramInvWords} their inverse
+by Gauss--Jordan, the inverse of the reduced Gram matrix at a
+characteristic coprime to its determinant (\code{Gram.good\_det}), within
+$\mathrm{invertCost}\,b\,d$ (\code{Bits.gramInvWords\_spec}), and
+\code{Bits.scaleWords} scales a matrix of words by a word in one product
+per entry (\code{Bits.scaleWords\_spec}). \code{Bits.adjugateWords}
+composes them: the words are the adjugate of the reduced Gram matrix and
+the columns stay within
+\[
+  \mathrm{adjugateCost}\,b\,k\,d \;=\;
+  d^2\,4(b+1)k+\mathrm{detCost}\,b\,d+\mathrm{invertCost}\,b\,d+d^2\,\mathrm{productCost}\,b,
+\]
+at most $9d^3$ cubes of the word rate (\code{Bits.adjugateWords\_spec},
+\code{Bits.adjugateCost\_le}): one cube for the reduced entries, three
+for the determinant, four for the inverse and one for the scaling. With
+these words supplied, \code{Bits.feed} produces the residues of the
+integer numerator of the projection at every such characteristic
+(\code{Bits.feed\_adjugateWords}), which closes the adjugates wherever
+the Gram matrix is nonsingular modulo the characteristic.
+
+\head{The reconstruction characteristics.} The reconstruction list of a
+basis is now the primes of the signed CRT list that avoid the determinant
+of the Gram matrix. It has the length of the unrestricted list, since the
+length of a modulus list does not depend on the denominator, at most
+$2d\,L(n+1)$ (\code{Sparse.reconstruction\_count}); every one of its
+primes is prime (\code{Bits.moduli\_prime}); and a singular Gram matrix
+has no characteristics (\code{Bits.moduli\_zero}). The primes that avoid
+a determinant below the cap $d!W^d$ at size $n$ fit the word width of
+twice the size, $\code{planWidth}(n)=2n$ (\code{Bits.prime\_fits\_det}):
+the search limit grows by the binary logarithm of the determinant, at most
+$n(c(n)+c(W))$, and $2n(c(n)+c(W))+2\le(2n+1)(c(n)+c(W)+2)$. So the plans
+in words are priced at the word rate of the plan of $|I|+1$, the adjugate
+price $\code{adjugatePrice}\,d$ charges nine cubes per characteristic,
+the factor price and the probe-free factor price include it, their bounds
+gain the term $18\,|I|\,L(n+1)\,r^3$
+(\code{Sparse.adjugatePrice\_le}: $2d\,L(n+1)$ characteristics and
+$9d^3\le9|I|\,r^3$ each), the row rate of Section 11 gains
+$18\,L(n+1)\,r^3$ at the schoolbook exponent, and the chain of Section 29
+from the factors to the signed run holds with these constants.
+
+\head{What remains.} The adjugates at the singular characteristics are
+not built: a singular Gram matrix has no reconstruction characteristics,
+and a uniform construction at the stipulated exponent for every matrix,
+including the singular ones, is still missing. The width parameter of the
+plan doubles, which costs about one bit. The pivots are searched in the
+order of the rows, with no sparse or blocked schedule, and the
+characteristics are charged for every factor of every split afresh. No
+end-to-end bit-time theorem follows.
 \end{document}
