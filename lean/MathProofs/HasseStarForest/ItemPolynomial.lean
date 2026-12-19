@@ -41,6 +41,21 @@ noncomputable def capPoly (R : Type*) [CommRing R] (dst : E → Option (Fin K)) 
   | none => 1
   | some j => MvPolynomial.X j ^ (d e)
 
+/-- The end of item `e` under a valuation `x` of the anchors: its end anchor, or the cap `1`
+for an item that ends at the sink. -/
+def capOf {R : Type*} [One R] (dst : E → Option (Fin K)) (x : Fin K → R) (e : E) : R :=
+  match dst e with
+  | none => 1
+  | some j => x j
+
+omit [DecidableEq E] in
+theorem capOf_of_none {dst : E → Option (Fin K)} {e : E} (h : dst e = none) {R : Type*} [One R]
+    (x : Fin K → R) : capOf dst x e = 1 := by simp [capOf, h]
+
+omit [DecidableEq E] in
+theorem capOf_of_some {dst : E → Option (Fin K)} {e : E} {j : Fin K} (h : dst e = some j)
+    {R : Type*} [One R] (x : Fin K → R) : capOf dst x e = x j := by simp [capOf, h]
+
 /-- One item's endpoint factor `x j ^ d - x i ^ d`. -/
 noncomputable def itemPoly (R : Type*) [CommRing R] (src : E → Fin K) (dst : E → Option (Fin K))
     (d : E → ℕ) (e : E) : MvPolynomial (Fin K) R :=
@@ -61,10 +76,51 @@ noncomputable def termExp (src : E → Fin K) (dst : E → Option (Fin K)) (d : 
 noncomputable def padPoly (R : Type*) [CommRing R] (D : Fin K → ℕ) : MvPolynomial (Fin K) R :=
   ∏ t, MvPolynomial.X t ^ (D t)
 
+omit [DecidableEq E] in
+theorem eval_capPoly {R : Type*} [CommRing R] (dst : E → Option (Fin K)) (d : E → ℕ)
+    (x : Fin K → R) (e : E) :
+    MvPolynomial.eval x (capPoly R dst d e) = capOf dst x e ^ (d e) := by
+  unfold capPoly capOf
+  cases hd : dst e with
+  | none => simp
+  | some j => simp
+
 /-- The integrand of the oracle poset's order polytope over the ordered anchor simplex. -/
 noncomputable def oraclePoly (R : Type*) [CommRing R] (src : E → Fin K) (dst : E → Option (Fin K))
     (d : E → ℕ) (D : Fin K → ℕ) [Fintype E] : MvPolynomial (Fin K) R :=
   padPoly R D * ∏ e, itemPoly R src dst d e
+
+omit [DecidableEq E] in
+/-- The value of the oracle polynomial at a point of the anchor space. -/
+theorem eval_oraclePoly {R : Type*} [CommRing R] (src : E → Fin K) (dst : E → Option (Fin K))
+    (d : E → ℕ) (D : Fin K → ℕ) [Fintype E] (x : Fin K → R) :
+    MvPolynomial.eval x (oraclePoly R src dst d D)
+      = (∏ t, x t ^ (D t)) * ∏ e, (capOf dst x e ^ (d e) - x (src e) ^ (d e)) := by
+  rw [oraclePoly, padPoly, MvPolynomial.eval_mul, MvPolynomial.eval_prod, MvPolynomial.eval_prod]
+  congr 1
+  · apply Finset.prod_congr rfl
+    intro t _
+    simp [MvPolynomial.eval_pow]
+  · apply Finset.prod_congr rfl
+    intro e _
+    rw [itemPoly, MvPolynomial.eval_sub, eval_capPoly, MvPolynomial.eval_pow, MvPolynomial.eval_X]
+
+omit [DecidableEq E] in
+/-- The oracle polynomial commutes with ring homomorphisms. -/
+theorem oraclePoly_map {R S : Type*} [CommRing R] [CommRing S] (φ : R →+* S) (src : E → Fin K)
+    (dst : E → Option (Fin K)) (d : E → ℕ) (D : Fin K → ℕ) [Fintype E] :
+    MvPolynomial.map φ (oraclePoly R src dst d D) = oraclePoly S src dst d D := by
+  rw [oraclePoly, oraclePoly, map_mul, map_prod, padPoly, padPoly, map_prod]
+  congr 1
+  · apply Finset.prod_congr rfl
+    intro t _
+    simp
+  · apply Finset.prod_congr rfl
+    intro e _
+    unfold itemPoly capPoly
+    cases dst e with
+    | none => simp
+    | some j => simp
 
 /-- Expansion of a product of differences over all subsets. -/
 theorem prod_sub_expand {R : Type*} [CommRing R] (s : Finset E) (A B : E → R) :

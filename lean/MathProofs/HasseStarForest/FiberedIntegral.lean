@@ -85,9 +85,13 @@ end Prod
 /-- The monomial integral over a closed interval, for an ordered interval, with the interval
 carried by an indicator. -/
 theorem integral_indicator_Icc_mul_pow (a b : ℝ) (n : ℕ) (hab : a ≤ b) :
-    (∫ t, Set.indicator (Set.Icc a b) (fun t => t ^ n) t ∂volume)
+    (∫ t, Set.indicator (Set.Icc a b) (fun _ => (1 : ℝ)) t * t ^ n ∂volume)
       = (b ^ (n + 1) - a ^ (n + 1)) / ((n : ℝ) + 1) := by
-  rw [MeasureTheory.integral_indicator measurableSet_Icc,
+  have h : (fun t => Set.indicator (Set.Icc a b) (fun _ => (1 : ℝ)) t * t ^ n)
+      = fun t => Set.indicator (Set.Icc a b) (fun t => t ^ n) t := by
+    funext t
+    by_cases ht : t ∈ Set.Icc a b <;> simp [ht]
+  rw [h, MeasureTheory.integral_indicator measurableSet_Icc,
     MeasureTheory.integral_Icc_eq_integral_Ioc, ← intervalIntegral.integral_of_le hab]
   exact integral_pow n
 
@@ -99,6 +103,11 @@ theorem integral_indicator_Icc_one (a b : ℝ) (hab : a ≤ b) :
     (MeasureTheory.integral_indicator_const (1 : ℝ) measurableSet_Icc).trans
       (by rw [measureReal_def, smul_eq_mul, mul_one])
   rw [h, Real.volume_Icc, ENNReal.toReal_ofReal (sub_nonneg.2 hab)]
+
+/-- The unit indicator distributes over a product. -/
+theorem indicator_one_mul {α : Type*} (s : Set α) (f : α → ℝ) (a : α) :
+    Set.indicator s (fun _ => (1 : ℝ)) a * f a = Set.indicator s f a := by
+  by_cases h : a ∈ s <;> simp [h]
 
 /-- The indicator of a measurable set of finite measure is integrable. -/
 theorem integrable_indicator_of_ne_top {T : Type*} [MeasurableSpace T] {μ : Measure T}
