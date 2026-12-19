@@ -14,6 +14,7 @@ import MathProofs.DyadicRank.WordInverse
 import MathProofs.DyadicRank.WordAdjugate
 import MathProofs.DyadicRank.WordProjection
 import MathProofs.DyadicRank.WordProbes
+import MathProofs.DyadicRank.WordStrips
 import MathProofs.DyadicRank.WordBudget
 import MathProofs.DyadicRank.Accumulator
 import MathProofs.DyadicRank.Normalize

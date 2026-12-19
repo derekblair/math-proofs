@@ -6,11 +6,13 @@ a batch is the tally of its overlap: one stored membership bit per element of
 the left support, one product by one per element and one addition per element
 after the first. The ring operations of all Gram entries of a plan are at most
 twice its membership tests `tests`, which MergeTree and Routing bound by the
-first term of the allowance. At the column price of a count, `⌈log₂ W⌉+2`
+first term of the allowance. at the column price of a count, `⌈log₂ W⌉+2`
 columns per operation, the Gram entries of the plans of both orientations at
 every split of a host stay within the probe rate times the input length times
-the word rate of WordBasis. The membership bits are supplied by the route and
-their trie lookups are not charged here. -/
+the word rate of WordBasis. The membership bits are supplied by the route:
+each membership test reads a membership trie, at `height |V| + 1` nodes per
+read as in Section 14 and one column per node, and the reads stay within the
+same first term of the probe rate together with the tallies. -/
 noncomputable section
 namespace DyadicRank.Sparse
 open Finset Matrix Hier
@@ -231,14 +233,83 @@ theorem probeColumns_le (N : V → List V) (r : ℕ) :
     _ = ((Nat.clog 2 (Fintype.card V) : ℝ) + 1) * (2 * (r:ℝ)) * ((∑ i, (N i).length : ℕ) : ℝ) *
           (Bits.gramRate (Fintype.card V + 1) (limit V) : ℕ) := by rw [← hcast]
 
+/-! ### The trie lookups of the membership bits -/
+
+/-- A read of a membership trie of identifiers below `n` inspects `height n + 1`
+nodes (`Route.fetch_cost`). At one column per node, as in the route of
+Section 14, the read costs at most `height n + 1` columns. -/
+theorem readColumns_le {α : Type} {n : ℕ} (t : Route.Trie α) (x : Fin n) :
+    (Route.fetch t x).2 ≤ Route.height n + 1 := by
+  rw [Route.fetch_cost]
+
+/-- The columns of the trie lookups of the membership bits of the plans of a
+host at rank bound `r`: one read per membership test at `height |V| + 1`
+columns, and at most `(⌈log₂|V|⌉+1)·2r` times the input length tests. -/
+def lookupColumns (N : V → List V) (r : ℕ) : ℕ :=
+  ((Nat.clog 2 (Fintype.card V) + 1) * (2 * r) * (∑ i, (N i).length)) *
+    (Route.height (Fintype.card V) + 1)
+
+/-- The reads of the plans at every split, one per membership test, stay
+within the lookup columns. -/
+theorem testsWords_lookups (N : V → List V) (o : Order V) (r : ℕ) (hr : 1 ≤ r)
+    (h : bounded (host N) r (depth o) o.vertices) :
+    testsWords N (depth o) o.vertices * (Route.height (Fintype.card V) + 1) ≤
+      lookupColumns N r :=
+  Nat.mul_le_mul_right _ (testsWords_total N o r hr h)
+
 omit [DecidableEq V] in
-/-- The probe columns also stay within the first term of the probe rate times
-the input length times the word rate of the plan of `|V|+1`. -/
-theorem probeColumns_le_plan (N : V → List V) (r : ℕ) :
-    ((probeColumns N r : ℕ) : ℝ) ≤
+/-- Two operations on counts at most `W` and one read of a trie of at most
+`n ≤ W` identifiers fit one cube of the word rate of WordBasis. -/
+theorem gramRate_probes (n n' W : ℕ) (hn : n ≤ W) (hW : 1 ≤ W) :
+    2 * countColumns W + (Nat.clog 2 n + 1) ≤ Bits.gramRate n' W := by
+  have hb : 1 ≤ Bits.wordWidth n' W := wordWidth_pos n' W
+  have hk : Nat.clog 2 W ≤ Nat.clog 2 (W+1) := Nat.clog_mono_right 2 (Nat.le_succ _)
+  have hk1 : 1 ≤ Nat.clog 2 (W+1) := Nat.clog_pos (by decide) (by omega)
+  have hn' : Nat.clog 2 n ≤ Nat.clog 2 W := Nat.clog_mono_right 2 hn
+  have h1 : 8 * Nat.clog 2 (W+1) ≤ 4 * (Bits.wordWidth n' W + 1) * Nat.clog 2 (W+1) :=
+    Nat.mul_le_mul_right _ (by omega)
+  unfold Bits.gramRate Bits.perCube countColumns
+  omega
+
+omit [DecidableEq V] in
+/-- The tallies and the trie lookups of the Gram entries of a host together
+stay within the first term of the probe rate times the input length times the
+word rate of WordBasis at `|V|+1`: two operations on counts and one read fit
+one cube. -/
+theorem probesColumns_le (N : V → List V) (r : ℕ) :
+    ((probeColumns N r + lookupColumns N r : ℕ) : ℝ) ≤
+      ((Nat.clog 2 (Fintype.card V) : ℝ) + 1) * (2 * (r:ℝ)) * ((∑ i, (N i).length : ℕ) : ℝ) *
+        (Bits.gramRate (Fintype.card V + 1) (limit V) : ℝ) := by
+  have hg : 2 * countColumns (limit V) + (Nat.clog 2 (Fintype.card V) + 1) ≤
+      Bits.gramRate (Fintype.card V + 1) (limit V) :=
+    gramRate_probes _ _ _ (le_max_right _ _) (le_max_left _ _)
+  have e : (probeColumns N r + lookupColumns N r : ℕ) =
+      ((Nat.clog 2 (Fintype.card V) + 1) * (2 * r) * (∑ i, (N i).length)) *
+        (2 * countColumns (limit V) + (Nat.clog 2 (Fintype.card V) + 1)) := by
+    unfold probeColumns lookupColumns Route.height
+    ring
+  have hcast : (((Nat.clog 2 (Fintype.card V) + 1) * (2 * r) * (∑ i, (N i).length) : ℕ) : ℝ) =
+      ((Nat.clog 2 (Fintype.card V) : ℝ) + 1) * (2 * (r:ℝ)) * ((∑ i, (N i).length : ℕ) : ℝ) := by
+    push_cast
+    ring
+  calc ((probeColumns N r + lookupColumns N r : ℕ) : ℝ)
+      = (((Nat.clog 2 (Fintype.card V) + 1) * (2 * r) * (∑ i, (N i).length) : ℕ) : ℝ) *
+          ((2 * countColumns (limit V) + (Nat.clog 2 (Fintype.card V) + 1) : ℕ) : ℝ) := by
+        rw [e]; push_cast; ring
+    _ ≤ (((Nat.clog 2 (Fintype.card V) + 1) * (2 * r) * (∑ i, (N i).length) : ℕ) : ℝ) *
+          (Bits.gramRate (Fintype.card V + 1) (limit V) : ℕ) :=
+      mul_le_mul_of_nonneg_left (Nat.cast_le.mpr hg) (by positivity)
+    _ = ((Nat.clog 2 (Fintype.card V) : ℝ) + 1) * (2 * (r:ℝ)) * ((∑ i, (N i).length : ℕ) : ℝ) *
+          (Bits.gramRate (Fintype.card V + 1) (limit V) : ℕ) := by rw [← hcast]
+
+omit [DecidableEq V] in
+/-- The tallies and the trie lookups also stay within the first term of the
+probe rate times the input length times the word rate of the plan of `|V|+1`. -/
+theorem probesColumns_le_plan (N : V → List V) (r : ℕ) :
+    ((probeColumns N r + lookupColumns N r : ℕ) : ℝ) ≤
       ((Nat.clog 2 (Fintype.card V) : ℝ) + 1) * (2 * (r:ℝ)) * ((∑ i, (N i).length : ℕ) : ℝ) *
         (Bits.gramRate (Bits.planWidth (Fintype.card V + 1)) (limit V) : ℝ) :=
-  (probeColumns_le N r).trans
+  (probesColumns_le N r).trans
     (mul_le_mul_of_nonneg_left
       (Nat.cast_le.mpr (Route.rate_le (Fintype.card V + 1) (Bits.planWidth (Fintype.card V + 1))
         (limit V) (by unfold Bits.planWidth; omega)))
@@ -255,11 +326,11 @@ theorem probesWords_columns_le (N : V → List V) (o : Order V) (r : ℕ) (hr : 
   (Nat.cast_le.mpr (probesWords_columns N o r hr h)).trans (probeColumns_le N r)
 
 omit [DecidableEq V] in
-/-- The probe part of the first line: the probe columns and the projection
-overlaps `r·m'` stay within the probe rate times the input length, per cube
-of the word rate. -/
+/-- The probe part of the first line: the probe columns, the trie lookups and
+the projection overlaps `r·m'` stay within the probe rate times the input
+length, per cube of the word rate. -/
 theorem probeLine_le (N : V → List V) (r : ℕ) :
-    ((probeColumns N r : ℕ) : ℝ) + (r:ℝ) * ((∑ i, (N i).length : ℕ) : ℝ) *
+    ((probeColumns N r + lookupColumns N r : ℕ) : ℝ) + (r:ℝ) * ((∑ i, (N i).length : ℕ) : ℝ) *
         (Bits.gramRate (Fintype.card V + 1) (limit V) : ℝ) ≤
       probeRate (Fintype.card V) r * ((∑ i, (N i).length : ℕ) : ℝ) *
         (Bits.gramRate (Fintype.card V + 1) (limit V) : ℝ) := by
@@ -270,6 +341,6 @@ theorem probeLine_le (N : V → List V) (r : ℕ) :
     ring
   rw [heq]
   conv_rhs => rw [add_mul]
-  exact add_le_add (probeColumns_le N r) le_rfl
+  exact add_le_add (probesColumns_le N r) le_rfl
 
 end DyadicRank.Sparse
