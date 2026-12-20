@@ -8,9 +8,9 @@ The network's items are items of `MathProofs.HasseStarForest.Cut`, so the oracle
 `IntervalStarOracleSize.Oracle` and Theorem E of `StanleyIdentity` apply to them.  Under the
 prime bound of the record the hypotheses of Theorem E hold for every network: the items point
 forward, the sizes are positive, and the sink mass lies in the band `[T, T + p)` — the carries
-out of the last injector end at the sink, and `2 W H` exceeds the supply.  So the number of
-linear extensions of the oracle poset is, modulo `p`, the unit `(K! ∏ d)⁻¹ u` times
-`(-1) ^ (4m + k + 1)` times the number of multicolored cliques.
+out of the last injector end at the sink, and `W · H` exceeds `W · H + 2 W m + U - U · W H`.
+So the number of linear extensions of the oracle poset is, modulo `p`, the unit
+`(K! ∏ d)⁻¹ u` times `(-1) ^ (4m + k + 1)` times the number of multicolored cliques.
 -/
 
 namespace HasseStarForest.CliqueNetwork
@@ -20,6 +20,7 @@ open PartiteClique HasseStarForest.Cut SignedFilter IntervalStarOracleSize Oracl
 
 variable {k : ℕ} {G : PartiteGraph k} (net : Network k G)
 
+/-- Every item has positive size: the tag is positive and the payload is nonnegative. -/
 theorem d_pos (e : net.Item) : 0 < net.d e := by
   have hW := W_pos net
   have hH : 0 < net.H := by have := net.hHm; omega
@@ -32,23 +33,24 @@ theorem d_pos (e : net.Item) : 0 < net.d e := by
   have hK : 0 < net.W * (k - 1) := Nat.mul_pos hW (by omega)
   cases e with
   | source =>
-      simp only [d_apply, tag_apply, payload_apply, tag_source, payload_source]
-      exact Nat.add_pos_right hS (Nat.zero_le _)
+      simp only [Network.d_apply, tag_source, payload_source]
+      omega
   | edge a xy =>
-      simp only [d_apply, tag_apply, payload_apply, tag_edge, payload_edge]
-      exact Nat.add_pos_right hE (Nat.zero_le _)
+      simp only [Network.d_apply, tag_edge]
+      omega
   | carry a q =>
-      simp only [d_apply, tag_apply, payload_apply, tag_carry, payload_carry]
-      exact Nat.add_pos_right (hC a) (Nat.zero_le _)
+      simp only [Network.d_apply, tag_carry, payload_carry]
+      have hca := hC a
+      omega
   | left a x =>
-      simp only [d_apply, tag_apply, payload_apply, tag_left, payload_left]
-      exact Nat.add_pos_right hL (Nat.zero_le _)
+      simp only [Network.d_apply, tag_left, payload_left]
+      omega
   | right a y =>
-      simp only [d_apply, tag_apply, payload_apply, tag_right, payload_right]
-      exact Nat.add_pos_right hL (Nat.zero_le _)
+      simp only [Network.d_apply, tag_right, payload_right]
+      omega
   | sel i x =>
-      simp only [d_apply, tag_apply, payload_apply, tag_sel, payload_sel]
-      exact Nat.add_pos_left hK _
+      simp only [Network.d_apply, tag_sel, payload_sel]
+      omega
 
 /-- The sink mass is at most the total size. -/
 theorem sinkMass_le_sum : sinkMass (net.dst) (net.d) ≤ ∑ e : net.Item, ((net.d e : ℕ) : ℤ) := by
@@ -56,7 +58,11 @@ theorem sinkMass_le_sum : sinkMass (net.dst) (net.d) ≤ ∑ e : net.Item, ((net
   unfold sinkMass
   apply Finset.sum_le_sum
   intro e _
-  split_ifs <;> simp
+  by_cases h : net.dst e = none
+  · simp [h]
+  · simp only [h, Network.d_apply]
+    push_cast
+    positivity
 
 /-- The carries out of the last injector end at the sink, so their total size is at most the
 sink mass. -/
@@ -67,22 +73,27 @@ theorem sinkMass_ge_carries {a : Fin net.m} (ha : a.val + 1 = net.m) :
     intro q
     show CliqueNetwork.dst net.sh (Item.carry a q) = none
     simp [dst, ha]
+  have hinj : ∀ x ∈ (Finset.univ : Finset (Fin (net.U + 1))), ∀ y ∈ Finset.univ,
+      Item.carry (sh := net.sh) a x = Item.carry (sh := net.sh) a y → x = y :=
+    fun x _ y _ h => carry_injective net.sh a h
+  have himg := Finset.sum_image
+    (f := fun e : net.Item => if net.dst e = none then ((net.d e : ℕ) : ℤ) else 0) hinj
   have h1 : ((∑ q : Fin (net.U + 1), net.d (Item.carry a q) : ℕ) : ℤ)
-      = ∑ q : Fin (net.U + 1),
-          (if net.dst (Item.carry a q) = none then ((net.d (Item.carry a q) : ℕ) : ℤ) else 0) := by
+      = ∑ q ∈ (Finset.univ : Finset (Fin (net.U + 1))),
+          (if net.dst (Item.carry (sh := net.sh) a q) = none
+            then ((net.d (Item.carry (sh := net.sh) a q) : ℕ) : ℤ) else 0) := by
     push_cast
     exact Finset.sum_congr rfl fun q _ => by simp only [hnone q, ite_true]
-  rw [h1]
+  rw [h1, ← himg]
   unfold sinkMass
-  calc
-    (∑ q : Fin (net.U + 1),
-        (if net.dst (Item.carry a q) = none then ((net.d (Item.carry a q) : ℕ) : ℤ) else 0))
-        = ∑ e ∈ (Finset.univ : Finset (Fin (net.U + 1))).image (Item.carry a),
-            (if net.dst e = none then ((net.d e : ℕ) : ℤ) else 0) :=
-      (Finset.sum_image (fun x _ y _ h => carry_injective _ _ h)).symm
-    _ ≤ ∑ e ∈ Finset.univ, (if net.dst e = none then ((net.d e : ℕ) : ℤ) else 0) :=
-      Finset.sum_le_sum_of_subset (Finset.subset_univ _)
+  refine Finset.sum_le_sum_of_subset_of_nonneg (Finset.subset_univ _) ?_
+  intro e _ _
+  split_ifs
+  · positivity
+  · simp
 
+/-- The sink mass carries at least the supply `T`: the last injector's carries alone weigh
+`(U + 1) W H + U (U + 1) / 2`, which exceeds `W H + 2 W m + U`. -/
 theorem T_le_sinkMass (hU : 1 ≤ net.U) : net.T ≤ sinkMass (net.dst) (net.d) := by
   have hm : 1 ≤ net.m := m_pos net.sh
   obtain ⟨a, ha⟩ : ∃ a : Fin net.m, a.val + 1 = net.m := ⟨⟨net.m - 1, by omega⟩, by simp; omega⟩
@@ -92,18 +103,18 @@ theorem T_le_sinkMass (hU : 1 ≤ net.U) : net.T ≤ sinkMass (net.dst) (net.d) 
       = (net.U + 1) * (net.W * net.H) + ∑ q : Fin (net.U + 1), (q : ℕ) := by
     have h1 : ∀ q : Fin (net.U + 1), net.d (Item.carry a q) = net.W * net.H + (q : ℕ) := by
       intro q
-      simp [d_apply, tag_apply, payload_apply, ha']
-    rw [Finset.sum_congr rfl (fun q _ => h1 q), Finset.sum_add_distrib, ← Finset.mul_sum,
-      Finset.sum_const, nsmul_eq_mul, Finset.card_univ, Fintype.card_fin]
-    ring
+      simp [Network.d_apply, tag_carry, payload_carry, ha']
+    rw [Finset.sum_congr rfl (fun q _ => h1 q), Finset.sum_add_distrib, Finset.sum_const,
+      nsmul_eq_mul, Finset.card_univ, Fintype.card_fin]
+    rfl
   rw [hval] at hge
   have key : net.W * (net.H + 2 * net.m) + net.U
       ≤ (net.U + 1) * (net.W * net.H) + ∑ q : Fin (net.U + 1), (q : ℕ) := by
     have hW := W_pos net
-    have hA : net.W * (2 * net.m + 2) < net.W * net.H := Nat.mul_lt_mul_left hW net.hHm
+    have hA : net.W * (2 * net.m + 2) < net.W * net.H := Nat.mul_lt_mul_of_pos_left net.hHm hW
     have hA' : 2 * (net.W * net.m) + 2 * net.W < net.W * net.H := by nlinarith [hA]
-    have h2 : 2 * (net.W * net.H) ≤ (net.U + 1) * (net.W * net.H) :=
-      Nat.mul_le_mul_right _ (by omega)
+    have hWH0 : 0 ≤ net.W * net.H := Nat.zero_le _
+    have h2 : 2 * (net.W * net.H) ≤ (net.U + 1) * (net.W * net.H) := by nlinarith
     have hT : net.W * (net.H + 2 * net.m) = net.W * net.H + 2 * (net.W * net.m) := by ring
     rw [hT]
     have hUW := U_lt_W net
@@ -115,6 +126,7 @@ theorem T_le_sinkMass (hU : 1 ≤ net.U) : net.T ≤ sinkMass (net.dst) (net.d) 
 
 theorem sinkMass_lt (hp : net.T + 1 + ∑ e ∈ Finset.univ, ((net.d e : ℕ) : ℤ) < (p : ℤ)) :
     sinkMass (net.dst) (net.d) < net.T + (p : ℤ) := by
+  have hT : 0 ≤ net.T := le_of_lt (T_pos net)
   have h1 := sinkMass_le_sum net
   have h2 : ∑ e : net.Item, ((net.d e : ℕ) : ℤ) = ∑ e ∈ Finset.univ, ((net.d e : ℕ) : ℤ) := rfl
   omega
@@ -131,12 +143,14 @@ theorem extensionCount_residue_zmod {p : ℕ} [Fact p.Prime] (hU : 1 ≤ net.U)
       ((u : ℕ) : ZMod p) ≠ 0 ∧
       ((extensionCount (net.src) (net.dst) (net.d) (net.T) p : ℕ) : ZMod p)
         = (((Nat.factorial (1 + 2 * net.m + k) * (∏ e, net.d e) : ℕ) : ZMod p))⁻¹ * ((u : ℕ) : ZMod p) *
-            (((-1 : ℤ) ^ (4 * net.m + k + 1) * (mcliqueCount G : ℤ)) : ZMod p) := by
+            ((((-1 : ℤ) ^ (4 * net.m + k + 1) * (mcliqueCount G : ℤ) : ℤ) : ZMod p)) := by
   obtain ⟨u, hu, hz, hres⟩ :=
     oracleResidue_zmod (net.src) (net.dst) (net.d) (net.T) p (le_of_lt (T_pos net))
       hKp (by omega) hp (d_pos net) (forward net.sh) (T_le_sinkMass net hU)
       (sinkMass_lt net hp)
-  exact ⟨u, hu, hz, by rw [signedCount_eq net] at hres; exact hres⟩
+  refine ⟨u, hu, hz, ?_⟩
+  rw [signedCount_eq net] at hres
+  exact hres
 
 /-- The same, as a reduction of a rational in the sense of `IntervalPrimeFilter.Reduces`. -/
 theorem extensionCount_residue {p : ℕ} [Fact p.Prime] (hU : 1 ≤ net.U)
@@ -145,14 +159,17 @@ theorem extensionCount_residue {p : ℕ} [Fact p.Prime] (hU : 1 ≤ net.U)
     ∃ u : ℕ,
       (Fintype.card (Oracle p (net.T) (net.dst) (net.d))).factorial = p ^ (1 + 2 * net.m + k) * u ∧
       ((u : ℕ) : ZMod p) ≠ 0 ∧
-      Reduces p (((Nat.factorial (1 + 2 * net.m + k) : ℕ) : ℚ) * (∏ e, ((net.d e : ℕ) : ℚ)) *
-          ((extensionCount (net.src) (net.dst) (net.d) (net.T) p : ℕ) : ℚ))
+      IntervalPrimeFilter.Reduces p
+          (((Nat.factorial (1 + 2 * net.m + k) : ℕ) : ℚ) * (∏ e, ((net.d e : ℕ) : ℚ)) *
+            ((extensionCount (net.src) (net.dst) (net.d) (net.T) p : ℕ) : ℚ))
         (((u : ℕ) : ZMod p) *
-          (((-1 : ℤ) ^ (4 * net.m + k + 1) * (mcliqueCount G : ℤ)) : ZMod p)) := by
+          ((((-1 : ℤ) ^ (4 * net.m + k + 1) * (mcliqueCount G : ℤ) : ℤ) : ZMod p))) := by
   obtain ⟨u, hu, hz, hred⟩ :=
     oracleResidue (net.src) (net.dst) (net.d) (net.T) p (le_of_lt (T_pos net))
       hKp (by omega) hp (d_pos net) (forward net.sh) (T_le_sinkMass net hU)
       (sinkMass_lt net hp)
-  exact ⟨u, hu, hz, by rw [signedCount_eq net] at hred; exact hred⟩
+  refine ⟨u, hu, hz, ?_⟩
+  rw [signedCount_eq net] at hred
+  simpa only [sizeProduct] using hred
 
 end HasseStarForest.CliqueNetwork
