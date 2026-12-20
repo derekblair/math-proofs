@@ -12,7 +12,9 @@ Every finite strict order has a two-level lift: a poset of height two on a lower
 * the lift of a relation inside a graph of treedepth at most $d$ has Hasse treedepth at most $2d$ (`treedepthLE_lift`), and the lift of a coded poset is computed in polynomial time in every cost model (`pts_liftCode`, `pts_liftPoset`);
 * in every cost model, a computation of the number of minimum-jump extensions of height-two posets in time $f(t)\,(|P|+1)^c$, with $t$ the treedepth of the Hasse diagram, gives a computation of the number of linear extensions of every poset in time $g(\operatorname{td}+h)\,(|P|+1)^{c'}$, so every problem of W[1] is FPT (`fpt_of_w1_of_minJump`; on the tree machine, `fpt_of_w1_of_minJump_tree`). The cost model of the Hasse-treedepth paper of PR #191 is imported unchanged and gains no law.
 
-Since treewidth is bounded by treedepth, the same hardness holds with the treewidth of the Hasse diagram as the parameter; that one-line step is not in Lean. The algorithmic side of the note, the preorder dynamic programme and its running time, the signed counting of feasible required-bump sets, the clique-width extensions and both ETH lower bounds are written only; see Section 7 of the paper. The five Lean files of the note are verified by a fresh trust-zero build and a kernel replay; their content is re-proved in the library with the library's definitions. No firstness is claimed; the bipartite ETH bound is Philip and Vågset's. Prior art: Dittmer and Pak proved that counting linear extensions of posets of height two is \#P-complete; Eiben, Ganian, Kangas and Ordyniak proved that counting linear extensions is not fixed-parameter tractable in the treewidth of the cover graph.
+Since treewidth is bounded by treedepth, the same hardness holds with the treewidth of the Hasse diagram as the parameter; that one-line step is not in Lean.
+
+A second tranche begins the algorithmic side of the note. Lean proves the objective of the note's preorder dynamic programme: the bump arcs of a dense position map are a feasible selection (a selection inside the covers with degrees at most one and a labeling equal on the selected arcs and strictly increasing on the others, `selOf_feasible`); every feasible selection is below the bumps of a linear extension (`feasible_realized`); so the greatest size of a feasible selection is the greatest number of bumps (`exists_feasible_of_maxBumps`, `cardRel_le_maxBumps`). This is the path-block lemma in its labeling form. Two labelings with the same levels on a bag glue (`exists_glue`): the join step of the recurrence. The states of the programme (`State`, `allStates`), its recurrence (`init`, `forgetTab`, `join`, `arcStep`, `nodeTab`, `store`, `run`) and the bridge between its positions and the elements (`cnt_codeL`, `stateOf_mem_allStates`, `codeL_mono`) are in Lean; the invariant of the tables is stated (`Correct`) and the audit runs the programme on six small schedules. Not proved: that the four steps preserve the invariant, that `run` computes the optimum on an elimination forest, the bound `b^b 4^b` on the number of states, and the running time in a cost model. The signed counting of feasible required-bump sets, the clique-width extensions and both ETH lower bounds are written only; see Sections 8 and 9 of the paper. The five Lean files of the note are verified by a fresh trust-zero build and a kernel replay; their content is re-proved in the library with the library's definitions. No firstness is claimed; the bipartite ETH bound is Philip and Vågset's. Prior art: Dittmer and Pak proved that counting linear extensions of posets of height two is \#P-complete; Eiben, Ganian, Kangas and Ordyniak proved that counting linear extensions is not fixed-parameter tractable in the treewidth of the cover graph.
 
 ## Lean statement
 
@@ -29,7 +31,7 @@ example (M : CostModel)
 
 ## Rebuilding the paper
 
-The source is LaTeX for Tectonic and uses only packages in its cached bundle. Two fresh builds with Tectonic 0.17.0 and a fixed timestamp produced identical PDFs (6 pages). From this directory, let `S` be a fresh absolute scratch directory on the project volume.
+The source is LaTeX for Tectonic and uses only packages in its cached bundle. Two fresh builds with Tectonic 0.17.0 and a fixed timestamp produced identical PDFs (7 pages). From this directory, let `S` be a fresh absolute scratch directory on the project volume.
 
 ```bash
 set -euo pipefail
@@ -50,8 +52,8 @@ sha256sum "$src/paper.tex" "$src/paper.pdf"
 
 | File | SHA-256 |
 |---|---|
-| [paper.tex](paper.tex) | `747cbd9a4a317eb784238030e876acb8d1757e7546de39f50b23ccd6fd4d5963` |
-| [paper.pdf](paper.pdf) | `a455259689f110c9bdeee9e7680f92aaff1f1e076ee36cf4e0a8324cfc01c18e` |
+| [paper.tex](paper.tex) | `2c3458278c7fb07169d3d2788200d4c7d265faca87df35077cf971bb2e281227` |
+| [paper.pdf](paper.pdf) | `88fdeedff3acf0c9fed5a686041c632769cc6e479462c85b2cd0195d60d64939` |
 
 ## Citation
 

@@ -5,8 +5,10 @@ import MathProofs.HasseJump
 minimum-jump extensions and the parameterized problem by `rfl` and `Iff.rfl`; restate the
 parsimonious lift, the known optimum, the unique optimal bump set, the treedepth and height
 bounds of the lift, its polynomial-time construction and the corollary with the definitions
-written out; run the computable constructions on small inputs; then inspect every declaration
-of the imported project modules, including private ones. -/
+written out; restate the objective of the preorder dynamic programme (labelable selections),
+the gluing of two labelings along a bag, and the states and tables of the programme; run the
+computable constructions on small inputs, the programme on a small schedule among them; then
+inspect every declaration of the imported project modules, including private ones. -/
 
 open HasseJump HasseTreedepth Param Finset
 
@@ -148,6 +150,84 @@ example
     ∀ P, W1 treeModel P → FPT treeModel P :=
   fpt_of_w1_of_minJump_tree hmin
 
+/-! ### The objective of the programme and the states -/
+
+example {X : Type u} [DecidableEq X] [Fintype X] (R : X → X → Prop) [DecidableRel R] (S : Finset X) :
+    maxBumps (R := R) S = (exts R S).sup (bumps R) := rfl
+
+example {X : Type u} [DecidableEq X] [Fintype X] {cov S : X → X → Bool} {lam : X → ℕ} :
+    Real cov S lam ↔ (∀ x y, S x y = true → cov x y = true) ∧ OutOk S ∧ InOk S ∧ LabelOk cov S lam :=
+  Iff.rfl
+
+example {X : Type u} [DecidableEq X] [Fintype X] (S : X → X → Bool) (B : List X) (lam : X → ℕ) :
+    stateOf S B lam = ⟨codeL B lam, inBits S B, outBits S B⟩ := rfl
+
+example {X : Type u} [DecidableEq X] [Fintype X] {cov : X → X → Bool} {B : List X} {T : Table}
+    (h : Correct cov B T) :
+    (∀ e ∈ T, ∃ S lam, Real cov S lam ∧ e.2 ≤ cardRel S ∧ e.1 = stateOf S B lam) ∧
+      (∀ S lam, Real cov S lam → ∃ w, (stateOf S B lam, w) ∈ T ∧ cardRel S ≤ w) :=
+  ⟨h.1, h.2⟩
+
+example {X : Type u} [DecidableEq X] [Fintype X] {cov : X → X → Bool} {B : List X} {T : Table} :
+    Correct cov B T → (∀ e ∈ T, ∃ S lam, Real cov S lam ∧ e.2 ≤ cardRel S ∧ e.1 = stateOf S B lam) :=
+  fun h => h.1
+
+/-- **The objective.** For the covers of a strict order, the feasible selections are exactly the
+bump sets of dense position maps up to size, and the greatest size of a feasible selection is
+the greatest number of bumps. -/
+example {X : Type u} [DecidableEq X] [Fintype X] {lt : X → X → Prop} [DecidableRel lt]
+    [IsStrictOrder X lt] {pos : X → ℕ} {n : ℕ} (hinj : Function.Injective pos)
+    (hsurj : ∀ t < n, ∃ a, pos a = t) (hbnd : ∀ a, pos a < n)
+    (hres : ∀ a b, lt a b → pos a < pos b) :
+    Feasible (coversB lt) (selOf lt pos) :=
+  selOf_feasible hinj hsurj hbnd hres
+
+example {X : Type u} [DecidableEq X] [Fintype X] {lt : X → X → Prop} [DecidableRel lt]
+    [IsStrictOrder X lt] {S : X → X → Bool} (hF : Feasible (coversB lt) S) :
+    ∃ w, w ∈ exts lt univ ∧ cardRel S ≤ bumps lt w :=
+  feasible_realized hF
+
+example {X : Type u} [DecidableEq X] [Fintype X] {lt : X → X → Prop} [DecidableRel lt]
+    [IsStrictOrder X lt] :
+    ∃ S, Feasible (coversB lt) S ∧ cardRel S = maxBumps (R := lt) univ :=
+  exists_feasible_of_maxBumps (lt := lt)
+
+example {X : Type u} [DecidableEq X] [Fintype X] {lt : X → X → Prop} [DecidableRel lt]
+    [IsStrictOrder X lt] {S : X → X → Bool} (hF : Feasible (coversB lt) S) :
+    cardRel S ≤ maxBumps (R := lt) univ :=
+  cardRel_le_maxBumps hF
+
+/-- **Gluing along a bag.** -/
+example {X : Type u} [DecidableEq X] [Fintype X] (B R₁ R₂ : Finset X) (lam₁ lam₂ : X → ℕ)
+    (hB1 : B ⊆ R₁) (hB2 : B ⊆ R₂) (hcap : ∀ x ∈ R₁, x ∈ R₂ → x ∈ B)
+    (hcode : ∀ x ∈ B, lvl B lam₁ (lam₁ x) = lvl B lam₂ (lam₂ x)) :
+    ∃ lam : X → ℕ,
+      (∀ x ∈ B, ∀ y ∈ B, (lam x ≤ lam y ↔ lam₁ x ≤ lam₁ y) ∧ (lam x ≤ lam y ↔ lam₂ x ≤ lam₂ y)) ∧
+      (∀ x ∈ R₁, ∀ y ∈ R₁, (lam x ≤ lam y ↔ lam₁ x ≤ lam₁ y) ∧ (lam x = lam y ↔ lam₁ x = lam₁ y)) ∧
+      (∀ x ∈ R₂, ∀ y ∈ R₂, (lam x ≤ lam y ↔ lam₂ x ≤ lam₂ y) ∧ (lam x = lam y ↔ lam₂ x = lam₂ y)) :=
+  exists_glue B R₁ R₂ lam₁ lam₂ hB1 hB2 hcap hcode
+
+/-- **The states.** The code of a labeling on a bag without repetitions counts itself, so the
+state of a selection with a labeling is one of the programme's states; the code orders the bag
+elements as the labeling does. -/
+example {X : Type u} [DecidableEq X] [Fintype X] (B : List X) (lam : X → ℕ) (hb : B.Nodup)
+    {p : ℕ} (hp : p < B.length) : cnt (codeL B lam) B.length p = (codeL B lam).getD p 0 :=
+  cnt_codeL B lam hb hp
+
+example {X : Type u} [DecidableEq X] [Fintype X] (S : X → X → Bool) (B : List X) (lam : X → ℕ)
+    (hb : B.Nodup) : stateOf S B lam ∈ allStates B.length := stateOf_mem_allStates S B lam hb
+
+example {X : Type u} [DecidableEq X] [Fintype X] (B : List X) (lam : X → ℕ) (hb : B.Nodup)
+    {x y : X} (hx : x ∈ B) (hy : y ∈ B) :
+    ((codeL B lam).getD (B.idxOf x) 0 ≤ (codeL B lam).getD (B.idxOf y) 0 ↔ lam x ≤ lam y) ∧
+      ((codeL B lam).getD (B.idxOf x) 0 = (codeL B lam).getD (B.idxOf y) 0 ↔ lam x = lam y) :=
+  codeL_mono B lam hb hx hy
+
+example {X : Type u} [DecidableEq X] [Fintype X] {l : List ℕ} (b : ℕ) : (vecs b l.length).length = b ^ l.length :=
+  length_vecs b l.length
+
+example {s s' : State} (h : compat s s' = true) : s.g = s'.g := compat_eqN h
+
 /-! ### Computable checks -/
 
 -- The bump count of a list, its jumps, its successors, the built rows of a lift, and the
@@ -173,6 +253,32 @@ example
     throw (IO.userError s!"lift rows {rows}")
   unless rows.length = 2 * P.N do throw (IO.userError "lift rows length")
   unless rows.all (fun r => r.length = 2 * P.N) do throw (IO.userError "lift rows shape")
+  -- the programme on elimination-forest schedules (children before parents; every vertex
+  -- with its ancestor chain from the root): the three-chain forces two bumps, the antichain
+  -- none, the V and the three-star one, the four-cycle diamond two, the four-chain three
+  let anti : ℕ → ℕ → Bool := fun _ _ => false
+  let chainC : ℕ → ℕ → Bool := fun a b => decide (a + 1 = b)
+  let vsh : ℕ → ℕ → Bool := fun a b => decide (a = 0 ∧ (b = 1 ∨ b = 2))
+  let star3 : ℕ → ℕ → Bool := fun a b => decide (a = 0 ∧ 1 ≤ b ∧ b ≤ 3)
+  let diam : ℕ → ℕ → Bool := fun a b =>
+    decide ((a = 0 ∧ (b = 1 ∨ b = 2)) ∨ (a = 1 ∧ b = 3) ∨ (a = 2 ∧ b = 3))
+  let U : ℕ → List State := allStates
+  unless run U chainC 0 [(0, [2, 1]), (1, [2]), (2, [])] = 2 do
+    throw (IO.userError "programme on the three-chain")
+  unless run U anti 0 [(0, [2, 1]), (1, [2]), (2, [])] = 0 do
+    throw (IO.userError "programme on the antichain")
+  unless run U vsh 0 [(1, [0]), (2, [0]), (0, [])] = 1 do
+    throw (IO.userError "programme on the V")
+  unless run U star3 0 [(1, [0]), (2, [0]), (3, [0]), (0, [])] = 1 do
+    throw (IO.userError "programme on the three-star")
+  unless run U diam 0 [(2, [0, 1, 3]), (3, [0, 1]), (1, [0]), (0, [])] = 2 do
+    throw (IO.userError "programme on the diamond")
+  unless run U chainC 0 [(3, [0, 1, 2]), (2, [0, 1]), (1, [0]), (0, [])] = 3 do
+    throw (IO.userError "programme on the four-chain")
+  unless (allStates 1).length = 4 do throw (IO.userError "four states on one position")
+  unless (allStates 2).length = 48 do throw (IO.userError "forty-eight states on two positions")
+  unless (allCodes 2).length = 3 do throw (IO.userError "three codes on two positions")
+  IO.println s!"programme: three-chain {run U chainC 0 [(0, [2, 1]), (1, [2]), (2, [])]}, antichain {run U anti 0 [(0, [2, 1]), (1, [2]), (2, [])]}, V {run U vsh 0 [(1, [0]), (2, [0]), (0, [])]}, star {run U star3 0 [(1, [0]), (2, [0]), (3, [0]), (0, [])]}, diamond {run U diam 0 [(2, [0, 1, 3]), (3, [0, 1]), (1, [0]), (0, [])]}, four-chain {run U chainC 0 [(3, [0, 1, 2]), (2, [0, 1]), (1, [0]), (0, [])]}; states 1: {(allStates 1).length}, 2: {(allStates 2).length}; codes 2: {(allCodes 2).length}"
   -- covers of the chain 0 < 1 < 2 read from its rows
   let Q : PosetCode := ⟨3, fun i j => decide (i.val < j.val)⟩
   unless isCoverB (rowsOf Q.lt) 3 0 1 = true do throw (IO.userError "cover 0<1")
@@ -204,5 +310,5 @@ open Lean
           unless seen.contains a do seen := seen.push a
       if (`MathProofs.HasseJump).isPrefixOf name then
         IO.println s!"checked {name} {data.constNames.size} {thms - before}"
-  if mods != 51 || decls == 0 then throwError "Expected 51 project modules, found {mods}"
+  if mods != 55 || decls == 0 then throwError "Expected 55 project modules, found {mods}"
   IO.println s!"modules={mods} declarations={decls} theorems={thms} axioms={seen}"
