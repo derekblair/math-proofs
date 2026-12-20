@@ -540,6 +540,7 @@ import MathProofs.ATSPCore
 #print axioms ATSPCore.Build.constructed_guess
 #print axioms ATSPCore.Build.card_guessPin
 #check ATSPCore.Cells.Cmd.top
+#check ATSPCore.Cells.Cmd.Flat
 #check ATSPCore.Build.nodes
 #check ATSPCore.Build.rebuild
 #check ATSPCore.Build.treeImage
@@ -550,6 +551,27 @@ import MathProofs.ATSPCore
 #check ATSPCore.Build.LaidOut
 #check ATSPCore.Build.searchCode
 #check ATSPCore.Build.evalCode
+#check ATSPCore.Build.evalTop
+#check ATSPCore.Build.evalWidth
+#check ATSPCore.Build.recoverWidth
+#check ATSPCore.Cells.Cmd.top_each
+#check ATSPCore.Cells.Cmd.top_each_gate
+#check ATSPCore.Cells.Cmd.top_tape
+#check ATSPCore.Cells.Cmd.top_net
+#check ATSPCore.Cells.Cmd.top_rename
+#check ATSPCore.Cells.Cmd.top_andLits
+#check ATSPCore.Cells.Cmd.top_orInto
+#check ATSPCore.Cells.Cmd.top_each_flat
+#check ATSPCore.Cells.Cmd.Flat.top
+#check ATSPCore.Cells.Cmd.Flat.put
+#check ATSPCore.Cells.Cmd.Flat.copy
+#check ATSPCore.Cells.Cmd.Flat.each
+#check ATSPCore.Cells.Cmd.Flat.orInto
+#check ATSPCore.Cells.Cmd.Flat.andLits
+#check ATSPCore.Cells.Cmd.Flat.tape
+#check ATSPCore.Cells.Cmd.Flat.net
+#check ATSPCore.Cells.Cmd.Flat.rename
+#check ATSPCore.Cells.Level.run_top
 #check ATSPCore.Build.Node.cellAt_nop
 #check ATSPCore.Build.Node.cellAt_seqN
 #check ATSPCore.Build.Node.cellAt_gate_first
@@ -600,15 +622,95 @@ import MathProofs.ATSPCore
 #check ATSPCore.Build.tree_constructed_of_size
 #check ATSPCore.Build.tree_constructed_unique
 #check ATSPCore.Build.TreeConstructed.fifth
+#check ATSPCore.Cells.Cmd.Flat.clearRow
+#check ATSPCore.Cells.Cmd.Flat.shift
+#check ATSPCore.Cells.Cmd.Flat.shiftDown
+#check ATSPCore.Cells.Cmd.Flat.binaryCmd
+#check ATSPCore.Cells.Cmd.top_pickCmd
+#check ATSPCore.Cells.Cmd.Flat.orPairs
+#check ATSPCore.Cells.Cmd.Flat.unitCmd
+#check ATSPCore.Cells.Cmd.Flat.copyScalar
+#check ATSPCore.Cells.Cmd.Flat.clearScalar
+#check ATSPCore.Cells.Cmd.Flat.tickStep
+#check ATSPCore.Cells.Cmd.Flat.tickCmd
+#check ATSPCore.Cells.Cmd.Flat.bump
+#check ATSPCore.Cells.Cmd.Flat.bumpDown
+#check ATSPCore.Cells.Cmd.Flat.countCmd
+#check ATSPCore.Cells.Cmd.Flat.halfCmd
+#check ATSPCore.Build.top_le_pow
+#check ATSPCore.Build.guess_top_bound
+#check ATSPCore.Build.eval_top_le
 #check ATSPCore.Build.search_size
+#check ATSPCore.Build.eval_size
+#check ATSPCore.Build.fireAt_top
+#check ATSPCore.Build.reportAt_top
+#check ATSPCore.Build.goAt_top
+#check ATSPCore.Build.pickAt_top
+#check ATSPCore.Build.stepAt_top
+#check ATSPCore.Build.scanAt_top
+#check ATSPCore.Build.nodeAt_top
+#check ATSPCore.Build.levelAt_top
+#check ATSPCore.Build.search_top
+#check ATSPCore.Build.searchAt_top
+#check ATSPCore.Build.selectCmd_top
+#check ATSPCore.Build.detectCmd_top
+#check ATSPCore.Build.wireCmd_top
+#check ATSPCore.Build.front_top
+#check ATSPCore.Build.fetch_top
+#check ATSPCore.Build.min_top
+#check ATSPCore.Build.leaf_top
+#check ATSPCore.Build.first_top
+#check ATSPCore.Build.left_top
+#check ATSPCore.Build.right_top
+#check ATSPCore.Build.midStep_top
+#check ATSPCore.Build.midLoop_top
+#check ATSPCore.Build.subsetStep_top
+#check ATSPCore.Build.node_top
+#check ATSPCore.Build.eval_top
+#check ATSPCore.Build.table_top
+#check ATSPCore.Build.close_top
+#check ATSPCore.Build.args_top
+#check ATSPCore.Build.fallUnit_top
+#check ATSPCore.Build.guess_top
+#check ATSPCore.Build.fall_top
+#check ATSPCore.Build.tally_top
+#check ATSPCore.Build.flag_top
+#check ATSPCore.Build.fallFirst_top
+#check ATSPCore.Build.continue_top
+#check ATSPCore.Build.recover_top
+#check ATSPCore.Build.guessSearchAt_top
+#check ATSPCore.Build.typeLevels_top
+#check ATSPCore.Build.secondRun_top
+#check ATSPCore.Build.guessSearchCmd_top
+#check ATSPCore.Build.smallBody_top
+#check ATSPCore.Build.smallLevels_top
+#check ATSPCore.Build.smallSearchCmd_top
 #check ATSPCore.Build.laidOut_search
 #check ATSPCore.Build.laidOut_front
-#check ATSPCore.Build.eval_size
 #check ATSPCore.Build.laidOut_eval
 #check ATSPCore.Build.laidOut_fall
 #check ATSPCore.Build.laidOut_recover
 #check ATSPCore.Build.laidOut_guessSearch
 #check ATSPCore.Build.laidOut_smallSearch
+#check ATSPCore.Build.LaidOut.time
+#print axioms ATSPCore.Cells.Cmd.top_each
+#print axioms ATSPCore.Cells.Cmd.top_each_gate
+#print axioms ATSPCore.Cells.Cmd.top_tape
+#print axioms ATSPCore.Cells.Cmd.top_net
+#print axioms ATSPCore.Cells.Cmd.top_rename
+#print axioms ATSPCore.Cells.Cmd.top_andLits
+#print axioms ATSPCore.Cells.Cmd.top_orInto
+#print axioms ATSPCore.Cells.Cmd.top_each_flat
+#print axioms ATSPCore.Cells.Cmd.Flat.top
+#print axioms ATSPCore.Cells.Cmd.Flat.put
+#print axioms ATSPCore.Cells.Cmd.Flat.copy
+#print axioms ATSPCore.Cells.Cmd.Flat.each
+#print axioms ATSPCore.Cells.Cmd.Flat.orInto
+#print axioms ATSPCore.Cells.Cmd.Flat.andLits
+#print axioms ATSPCore.Cells.Cmd.Flat.tape
+#print axioms ATSPCore.Cells.Cmd.Flat.net
+#print axioms ATSPCore.Cells.Cmd.Flat.rename
+#print axioms ATSPCore.Cells.Level.run_top
 #print axioms ATSPCore.Build.Node.cellAt_nop
 #print axioms ATSPCore.Build.Node.cellAt_seqN
 #print axioms ATSPCore.Build.Node.cellAt_gate_first
@@ -659,15 +761,77 @@ import MathProofs.ATSPCore
 #print axioms ATSPCore.Build.tree_constructed_of_size
 #print axioms ATSPCore.Build.tree_constructed_unique
 #print axioms ATSPCore.Build.TreeConstructed.fifth
+#print axioms ATSPCore.Cells.Cmd.Flat.clearRow
+#print axioms ATSPCore.Cells.Cmd.Flat.shift
+#print axioms ATSPCore.Cells.Cmd.Flat.shiftDown
+#print axioms ATSPCore.Cells.Cmd.Flat.binaryCmd
+#print axioms ATSPCore.Cells.Cmd.top_pickCmd
+#print axioms ATSPCore.Cells.Cmd.Flat.orPairs
+#print axioms ATSPCore.Cells.Cmd.Flat.unitCmd
+#print axioms ATSPCore.Cells.Cmd.Flat.copyScalar
+#print axioms ATSPCore.Cells.Cmd.Flat.clearScalar
+#print axioms ATSPCore.Cells.Cmd.Flat.tickStep
+#print axioms ATSPCore.Cells.Cmd.Flat.tickCmd
+#print axioms ATSPCore.Cells.Cmd.Flat.bump
+#print axioms ATSPCore.Cells.Cmd.Flat.bumpDown
+#print axioms ATSPCore.Cells.Cmd.Flat.countCmd
+#print axioms ATSPCore.Cells.Cmd.Flat.halfCmd
+#print axioms ATSPCore.Build.top_le_pow
+#print axioms ATSPCore.Build.guess_top_bound
+#print axioms ATSPCore.Build.eval_top_le
 #print axioms ATSPCore.Build.search_size
+#print axioms ATSPCore.Build.eval_size
+#print axioms ATSPCore.Build.fireAt_top
+#print axioms ATSPCore.Build.reportAt_top
+#print axioms ATSPCore.Build.goAt_top
+#print axioms ATSPCore.Build.pickAt_top
+#print axioms ATSPCore.Build.stepAt_top
+#print axioms ATSPCore.Build.scanAt_top
+#print axioms ATSPCore.Build.nodeAt_top
+#print axioms ATSPCore.Build.levelAt_top
+#print axioms ATSPCore.Build.search_top
+#print axioms ATSPCore.Build.searchAt_top
+#print axioms ATSPCore.Build.selectCmd_top
+#print axioms ATSPCore.Build.detectCmd_top
+#print axioms ATSPCore.Build.wireCmd_top
+#print axioms ATSPCore.Build.front_top
+#print axioms ATSPCore.Build.fetch_top
+#print axioms ATSPCore.Build.min_top
+#print axioms ATSPCore.Build.leaf_top
+#print axioms ATSPCore.Build.first_top
+#print axioms ATSPCore.Build.left_top
+#print axioms ATSPCore.Build.right_top
+#print axioms ATSPCore.Build.midStep_top
+#print axioms ATSPCore.Build.midLoop_top
+#print axioms ATSPCore.Build.subsetStep_top
+#print axioms ATSPCore.Build.node_top
+#print axioms ATSPCore.Build.eval_top
+#print axioms ATSPCore.Build.table_top
+#print axioms ATSPCore.Build.close_top
+#print axioms ATSPCore.Build.args_top
+#print axioms ATSPCore.Build.fallUnit_top
+#print axioms ATSPCore.Build.guess_top
+#print axioms ATSPCore.Build.fall_top
+#print axioms ATSPCore.Build.tally_top
+#print axioms ATSPCore.Build.flag_top
+#print axioms ATSPCore.Build.fallFirst_top
+#print axioms ATSPCore.Build.continue_top
+#print axioms ATSPCore.Build.recover_top
+#print axioms ATSPCore.Build.guessSearchAt_top
+#print axioms ATSPCore.Build.typeLevels_top
+#print axioms ATSPCore.Build.secondRun_top
+#print axioms ATSPCore.Build.guessSearchCmd_top
+#print axioms ATSPCore.Build.smallBody_top
+#print axioms ATSPCore.Build.smallLevels_top
+#print axioms ATSPCore.Build.smallSearchCmd_top
 #print axioms ATSPCore.Build.laidOut_search
 #print axioms ATSPCore.Build.laidOut_front
-#print axioms ATSPCore.Build.eval_size
 #print axioms ATSPCore.Build.laidOut_eval
 #print axioms ATSPCore.Build.laidOut_fall
 #print axioms ATSPCore.Build.laidOut_recover
 #print axioms ATSPCore.Build.laidOut_guessSearch
 #print axioms ATSPCore.Build.laidOut_smallSearch
+#print axioms ATSPCore.Build.LaidOut.time
 #check ATSPCore.Cells.smallOuts_length
 #check ATSPCore.Cells.smallBody_size
 #check ATSPCore.Cells.smallLevels_size
@@ -2213,6 +2377,24 @@ import MathProofs.ATSPCore
 #print axioms ATSPCore.Build.constructed_step
 #print axioms ATSPCore.Build.constructed_guess
 #print axioms ATSPCore.Build.card_guessPin
+#print axioms ATSPCore.Cells.Cmd.top_each
+#print axioms ATSPCore.Cells.Cmd.top_each_gate
+#print axioms ATSPCore.Cells.Cmd.top_tape
+#print axioms ATSPCore.Cells.Cmd.top_net
+#print axioms ATSPCore.Cells.Cmd.top_rename
+#print axioms ATSPCore.Cells.Cmd.top_andLits
+#print axioms ATSPCore.Cells.Cmd.top_orInto
+#print axioms ATSPCore.Cells.Cmd.top_each_flat
+#print axioms ATSPCore.Cells.Cmd.Flat.top
+#print axioms ATSPCore.Cells.Cmd.Flat.put
+#print axioms ATSPCore.Cells.Cmd.Flat.copy
+#print axioms ATSPCore.Cells.Cmd.Flat.each
+#print axioms ATSPCore.Cells.Cmd.Flat.orInto
+#print axioms ATSPCore.Cells.Cmd.Flat.andLits
+#print axioms ATSPCore.Cells.Cmd.Flat.tape
+#print axioms ATSPCore.Cells.Cmd.Flat.net
+#print axioms ATSPCore.Cells.Cmd.Flat.rename
+#print axioms ATSPCore.Cells.Level.run_top
 #print axioms ATSPCore.Build.Node.cellAt_nop
 #print axioms ATSPCore.Build.Node.cellAt_seqN
 #print axioms ATSPCore.Build.Node.cellAt_gate_first
@@ -2263,15 +2445,77 @@ import MathProofs.ATSPCore
 #print axioms ATSPCore.Build.tree_constructed_of_size
 #print axioms ATSPCore.Build.tree_constructed_unique
 #print axioms ATSPCore.Build.TreeConstructed.fifth
+#print axioms ATSPCore.Cells.Cmd.Flat.clearRow
+#print axioms ATSPCore.Cells.Cmd.Flat.shift
+#print axioms ATSPCore.Cells.Cmd.Flat.shiftDown
+#print axioms ATSPCore.Cells.Cmd.Flat.binaryCmd
+#print axioms ATSPCore.Cells.Cmd.top_pickCmd
+#print axioms ATSPCore.Cells.Cmd.Flat.orPairs
+#print axioms ATSPCore.Cells.Cmd.Flat.unitCmd
+#print axioms ATSPCore.Cells.Cmd.Flat.copyScalar
+#print axioms ATSPCore.Cells.Cmd.Flat.clearScalar
+#print axioms ATSPCore.Cells.Cmd.Flat.tickStep
+#print axioms ATSPCore.Cells.Cmd.Flat.tickCmd
+#print axioms ATSPCore.Cells.Cmd.Flat.bump
+#print axioms ATSPCore.Cells.Cmd.Flat.bumpDown
+#print axioms ATSPCore.Cells.Cmd.Flat.countCmd
+#print axioms ATSPCore.Cells.Cmd.Flat.halfCmd
+#print axioms ATSPCore.Build.top_le_pow
+#print axioms ATSPCore.Build.guess_top_bound
+#print axioms ATSPCore.Build.eval_top_le
 #print axioms ATSPCore.Build.search_size
+#print axioms ATSPCore.Build.eval_size
+#print axioms ATSPCore.Build.fireAt_top
+#print axioms ATSPCore.Build.reportAt_top
+#print axioms ATSPCore.Build.goAt_top
+#print axioms ATSPCore.Build.pickAt_top
+#print axioms ATSPCore.Build.stepAt_top
+#print axioms ATSPCore.Build.scanAt_top
+#print axioms ATSPCore.Build.nodeAt_top
+#print axioms ATSPCore.Build.levelAt_top
+#print axioms ATSPCore.Build.search_top
+#print axioms ATSPCore.Build.searchAt_top
+#print axioms ATSPCore.Build.selectCmd_top
+#print axioms ATSPCore.Build.detectCmd_top
+#print axioms ATSPCore.Build.wireCmd_top
+#print axioms ATSPCore.Build.front_top
+#print axioms ATSPCore.Build.fetch_top
+#print axioms ATSPCore.Build.min_top
+#print axioms ATSPCore.Build.leaf_top
+#print axioms ATSPCore.Build.first_top
+#print axioms ATSPCore.Build.left_top
+#print axioms ATSPCore.Build.right_top
+#print axioms ATSPCore.Build.midStep_top
+#print axioms ATSPCore.Build.midLoop_top
+#print axioms ATSPCore.Build.subsetStep_top
+#print axioms ATSPCore.Build.node_top
+#print axioms ATSPCore.Build.eval_top
+#print axioms ATSPCore.Build.table_top
+#print axioms ATSPCore.Build.close_top
+#print axioms ATSPCore.Build.args_top
+#print axioms ATSPCore.Build.fallUnit_top
+#print axioms ATSPCore.Build.guess_top
+#print axioms ATSPCore.Build.fall_top
+#print axioms ATSPCore.Build.tally_top
+#print axioms ATSPCore.Build.flag_top
+#print axioms ATSPCore.Build.fallFirst_top
+#print axioms ATSPCore.Build.continue_top
+#print axioms ATSPCore.Build.recover_top
+#print axioms ATSPCore.Build.guessSearchAt_top
+#print axioms ATSPCore.Build.typeLevels_top
+#print axioms ATSPCore.Build.secondRun_top
+#print axioms ATSPCore.Build.guessSearchCmd_top
+#print axioms ATSPCore.Build.smallBody_top
+#print axioms ATSPCore.Build.smallLevels_top
+#print axioms ATSPCore.Build.smallSearchCmd_top
 #print axioms ATSPCore.Build.laidOut_search
 #print axioms ATSPCore.Build.laidOut_front
-#print axioms ATSPCore.Build.eval_size
 #print axioms ATSPCore.Build.laidOut_eval
 #print axioms ATSPCore.Build.laidOut_fall
 #print axioms ATSPCore.Build.laidOut_recover
 #print axioms ATSPCore.Build.laidOut_guessSearch
 #print axioms ATSPCore.Build.laidOut_smallSearch
+#print axioms ATSPCore.Build.LaidOut.time
 
 open Lean
 

@@ -10,7 +10,10 @@ and the number of lines. From any store holding the blueprint it writes the
 image into the code cells, one block per bit, each within `q + 1` steps, and
 touches no other cell. The written cells determine the command among the
 commands of at most `k` nodes, loop bounds below `2 ^ v` and cells on the
-layout. A command is constructed on the layout of its own cells. -/
+layout. A command is constructed on the layout of its own cells. `Cmd.top`
+is one above the largest loop bound of a command, `Cmd.Flat` recognises the
+commands without loops, and a level around a body has the top of its loop
+and of the body. -/
 namespace ATSPCore.Cells
 variable {A : Type}
 
@@ -21,6 +24,122 @@ def Cmd.top : Cmd A → ℕ
   | .seq p q => max p.top q.top
   | .test _ p q => max p.top q.top
   | .loop k _ p => max (k + 1) p.top
+
+variable {α : Type}
+
+/-- A list of commands of top at most `t` has top at most `t`. -/
+lemma Cmd.top_each {l : List α} {f : α → Cmd A} {t : ℕ} (h : ∀ x ∈ l, (f x).top ≤ t) :
+    (each l f).top ≤ t := by
+  induction l with
+  | nil => simp [each, Cmd.top]
+  | cons x l ih =>
+      simp only [each_cons, Cmd.top]
+      exact max_le (h x (List.mem_cons_self ..)) (ih fun y hy => h y (List.mem_cons_of_mem _ hy))
+
+/-- A list of gates has no loop. -/
+lemma Cmd.top_each_gate (l : List α) (g : α → Bool → Bool → Bool) (a b c : α → A) :
+    (each l fun x => .gate (g x) (a x) (b x) (c x)).top = 0 :=
+  le_antisymm (Cmd.top_each fun _ _ => le_rfl) (Nat.zero_le _)
+
+/-- A tape has no loop. -/
+lemma Cmd.top_tape (I : Type) (zero : A) (inp : I → A) (reg : ℕ → A) (l : List (Circuit.Instruction I)) :
+    (tapeCmd zero inp reg l).top = 0 := by
+  induction l with
+  | nil => rfl
+  | cons i l ih =>
+      simp only [tapeCmd, Cmd.top, ih]
+      rfl
+
+/-- A net on cells has no loop. -/
+lemma Cmd.top_net (I O : Type) (zero : A) (inp : I → A) (reg : ℕ → A) (c : Circuit.Net I O) (outs : List O)
+    (cell : O → A) : (netCmd zero inp reg c outs cell).top = 0 := by
+  simp only [netCmd, Cmd.top, Cmd.top_tape, copy, Cmd.top, Cmd.top_each_gate]
+  rfl
+
+/-- Renaming keeps the top. -/
+lemma Cmd.top_rename (B : Type) (f : A → B) (p : Cmd A) : (p.rename f).top = p.top := by
+  induction p with
+  | nop => rfl
+  | gate g a b c => rfl
+  | seq p q ihp ihq => simp only [Cmd.rename, Cmd.top, ihp, ihq]
+  | test a p q ihp ihq => simp only [Cmd.rename, Cmd.top, ihp, ihq]
+  | loop k a p ih => simp only [Cmd.rename, Cmd.top, ih]
+
+/-- A conjunction of literal tests has no loop. -/
+lemma Cmd.top_andLits (acc : A) (l : List α) (src : α → A) (lit : α → Bool) :
+    (andLits acc l src lit).top = 0 := by
+  simp only [andLits, put, Cmd.top, Cmd.top_each_gate]
+  rfl
+
+/-- A disjunction into a cell has no loop. -/
+lemma Cmd.top_orInto (acc : A) (l : List α) (src : α → A) : (orInto acc l src).top = 0 := by
+  simp only [orInto, put, Cmd.top, Cmd.top_each_gate]
+  rfl
+
+/-- A list of commands without loops has no loop. -/
+lemma Cmd.top_each_flat {l : List α} {f : α → Cmd A} (h : ∀ x, (f x).top = 0) :
+    (each l f).top = 0 :=
+  le_antisymm (Cmd.top_each fun x _ => (h x).le) (Nat.zero_le _)
+
+/-- A command without loops. -/
+inductive Cmd.Flat : Cmd A → Prop
+  | nop : Flat .nop
+  | gate (f : Bool → Bool → Bool) (a b c : A) : Flat (.gate f a b c)
+  | seq {p q : Cmd A} (hp : Flat p) (hq : Flat q) : Flat (.seq p q)
+  | test (a : A) {p q : Cmd A} (hp : Flat p) (hq : Flat q) : Flat (.test a p q)
+
+theorem Cmd.Flat.top {p : Cmd A} (h : p.Flat) : p.top = 0 := by
+  induction h with
+  | nop => rfl
+  | gate => rfl
+  | seq _ _ ihp ihq => simp only [Cmd.top, ihp, ihq, Nat.max_zero]
+  | test _ _ _ ihp ihq => simp only [Cmd.top, ihp, ihq, Nat.max_zero]
+
+theorem Cmd.Flat.put (v : Bool) (c : A) : (put v c).Flat := .gate _ _ _ _
+
+theorem Cmd.Flat.copy (a c : A) : (copy a c).Flat := .gate _ _ _ _
+
+theorem Cmd.Flat.each {l : List α} {f : α → Cmd A} (h : ∀ x ∈ l, (f x).Flat) : (each l f).Flat := by
+  induction l with
+  | nil => exact .nop
+  | cons x l ih =>
+      exact .seq (h x (List.mem_cons_self ..)) (ih fun y hy => h y (List.mem_cons_of_mem _ hy))
+
+theorem Cmd.Flat.orInto (acc : A) (l : List α) (src : α → A) : (orInto acc l src).Flat :=
+  .seq (.put _ _) (.each fun _ _ => .gate _ _ _ _)
+
+theorem Cmd.Flat.andLits (acc : A) (l : List α) (src : α → A) (lit : α → Bool) :
+    (andLits acc l src lit).Flat :=
+  .seq (.put _ _) (.each fun _ _ => .gate _ _ _ _)
+
+theorem Cmd.Flat.tape (I : Type) (zero : A) (inp : I → A) (reg : ℕ → A) (l : List (Circuit.Instruction I)) :
+    (tapeCmd zero inp reg l).Flat := by
+  induction l with
+  | nil => exact .nop
+  | cons i l ih => exact .seq ih (.gate _ _ _ _)
+
+theorem Cmd.Flat.net (I O : Type) (zero : A) (inp : I → A) (reg : ℕ → A) (c : Circuit.Net I O) (outs : List O)
+    (cell : O → A) : (netCmd zero inp reg c outs cell).Flat :=
+  .seq (.tape I zero inp reg c.ops) (.each fun _ _ => .copy _ _)
+
+theorem Cmd.Flat.rename {B : Type} (f : A → B) {p : Cmd A} (h : p.Flat) : (p.rename f).Flat := by
+  induction h with
+  | nop => exact .nop
+  | gate => exact .gate _ _ _ _
+  | seq _ _ ihp ihq => exact .seq ihp ihq
+  | test _ _ _ ihp ihq => exact .test _ ihp ihq
+
+/-- The top of a level around a body: one loop of bound `k` around the body. -/
+theorem Level.run_top (L : Level A α) (k : ℕ) (l : List α) (hit : A) (body : Cmd A) :
+    (L.run k l hit body).top ≤ max (k + 1) body.top := by
+  have h1 : (L.pick l).Flat := .seq (.put _ _) (.each fun _ _ => .seq (.gate _ _ _ _) (.gate _ _ _ _))
+  have h2 : (L.retire l).Flat := .each fun _ _ => .gate _ _ _ _
+  have h3 : (L.again l hit).Flat := .seq (.orInto _ _ _) (.gate _ _ _ _)
+  have h4 : (each l fun x => put true (L.wait x)).Flat := .each fun x _ => .put _ _
+  have h5 := (Cmd.Flat.put false L.seen).top
+  simp only [Level.run, Level.scan, Level.step, Cmd.top, h1.top, h2.top, h3.top, h4.top, h5,
+    Nat.zero_max, Nat.max_zero]
+  exact le_rfl
 
 end ATSPCore.Cells
 
