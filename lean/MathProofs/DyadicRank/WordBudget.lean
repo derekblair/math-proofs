@@ -2,22 +2,28 @@ import MathProofs.DyadicRank.WordStrips
 import MathProofs.DyadicRank.LeafTally
 
 /-! The per-residue bound of Budget in residue words, with the plan of the
-host charged once. The plan — the Gram entries of the plans of the host at
-the column price of a count, the trie lookups of their membership bits
-(WordProbes) and the plans in words without them (WordPlan and WordProjection)
-— depends on the host alone, not on the characteristic or on the weights, so
-the signed run pays it once (`planColumnsOf`). One residue at a prime then
-costs the conversion of the stored strips into words when there are paths to
-evaluate (WordStrips), and the path construction and the tallied traversal of
+host and the reduction of its stored strips charged once. The plan — the Gram
+entries of the plans of the host at the column price of a count, the trie
+lookups of their membership bits (WordProbes) and the plans in words without
+them (WordPlan and WordProjection) — depends on the host alone, not on the
+characteristic or on the weights, so the signed run pays it once
+(`planColumnsOf`). The stored strips are reduced to the words of every chosen
+prime once for the whole run, by one remainder tree per stored entry over the
+whole list (`sharedColumns`, WordStrips), and one residue at a prime then
+costs the words of the strips formed from the shared reduction when there are
+paths to evaluate, and the path construction and the tallied traversal of
 LeafTally at the column price of one ring operation on words of `b` bits
 (`residueColumns`), within `residueBudget`. The abstract budget pays the whole
-plan at every residue; the word run pays the plan once, and the conversions of
-the residues take at most half of the plan part of the abstract budget
-(`conversionBudget_le`). So the signed run, the plan once and the residues of
-at most `T ≥ 2` primes (`runColumns`), stays within `T` times the abstract
-budget at the schoolbook exponent times any rate above the word rate of the
-plan and the residue cube rate at the magnitude of the stored entries. The
-exact signed total over all selected primes is unchanged. -/
+plan at every residue; the word run pays the plan once and the shared
+reduction once, the words of the strips of the residues take at most a quarter
+of the plan part of the abstract budget (`conversionBudget_le`) and the shared
+reduction at most half of it (`sharedColumns_le`). So the signed run, the plan
+once, the shared reduction once and the residues of at most `T ≥ 2` primes
+(`runColumns`), stays within `T` times the abstract budget at the schoolbook
+exponent times any rate above the word rate of the plan, the residue cube rate
+at the magnitude of the stored entries, and twice the rank bound over the row
+rate times the columns of one shared remainder tree. The exact signed total
+over all selected primes is unchanged. -/
 noncomputable section
 namespace DyadicRank.Hier
 open Sparse Finset
@@ -49,14 +55,13 @@ def planColumnsOf (o : Order V) (N : V → List V) : ℕ :=
     testsWords N (depth o) o.vertices * (Route.height (Fintype.card V) + 1) +
     pricesWords N (depth o) o.vertices
 
-/-- The columns of converting the stored strips of the host into the words of a
-residue at rank bound `r` on words of `b` bits: nothing without a path to
-evaluate, and otherwise at most two cubes of the word rate at the magnitude
-of the stored entries per stored entry, `r` times the vertices times the
-depth. -/
+/-- The columns of the words of the stored strips of the host at a residue at
+rank bound `r` on words of `b` bits, formed from the shared reduction: nothing
+without a path to evaluate, and otherwise one cube of the word rate at the
+magnitude of the stored entries per stored entry, `r` times the vertices times
+the depth. -/
 def conversionBudget (b : ℕ) (o : Order V) (ks : List (Weights V)) (r : ℕ) : ℕ :=
-  if ks = [] then 0 else
-    2 * Bits.perCube b (entryBits V r) * (r * o.vertices.length * depth o)
+  if ks = [] then 0 else Bits.perCube b (entryBits V r) * (r * o.vertices.length * depth o)
 
 set_option linter.unusedVariables false in
 /-- The residue part of the word budget: the conversion of the stored strips
@@ -219,23 +224,32 @@ theorem residueColumns_sum_le (b : ℕ) (o : Order V) (N : V → List V) (ks : L
     rw [List.map_cons, List.sum_cons, Nat.cast_add, List.length_cons, Nat.cast_succ]
     exact (add_le_add (residueColumns_le b o N ks r R p u v hR h hf) ih).trans_eq (by ring)
 
+/-- The columns of the shared reduction of the stored strips of the host to
+the words of the primes of a list: one remainder tree per stored entry over
+the whole list. -/
+def sharedColumns (ps : List ℕ) (o : Order V) (N : V → List V) : ℕ :=
+  treeColumns ps N (depth o) o.vertices
+
 /-- The columns of the signed run on words of `b` bits: the plan of the host
-once and every residue of the list of primes. -/
+once, the shared reduction of its stored strips to the words of the primes of
+the list once, and the words of every residue of the list. -/
 def runColumns (b : ℕ) (o : Order V) (N : V → List V) (ks : List (Weights V)) (r R : ℕ)
     (ps : List ℕ) (u v : V → ℤ) : ℕ :=
-  planColumnsOf o N + (ps.map (fun p => residueColumns b o N ks r R p u v)).sum
+  planColumnsOf o N + sharedColumns ps o N +
+    (ps.map (fun p => residueColumns b o N ks r R p u v)).sum
 
-/-- The signed run stays within the plan once and the number of primes times
-the residue budget. -/
+/-- The signed run stays within the plan once, the shared reduction once and
+the number of primes times the residue budget. -/
 theorem runColumns_le (b : ℕ) (o : Order V) (N : V → List V) (ks : List (Weights V))
     (u v : V → ℤ) (R r T : ℕ) (hR : 1 ≤ R)
     (h : bounded (host N) r (depth o) o.vertices)
     (hf : ∀ ws ∈ ks, width (depth o) r ws.length ≤ R) (ps : List ℕ) (hps : ps.length ≤ T) :
     ((runColumns b o N ks r R ps u v : ℕ) : ℝ) ≤
-      (planColumnsOf o N : ℝ) + (T : ℝ) * residueBudget b o N ks r R := by
+      (planColumnsOf o N : ℝ) + (sharedColumns ps o N : ℝ) +
+        (T : ℝ) * residueBudget b o N ks r R := by
   unfold runColumns
-  rw [Nat.cast_add]
-  refine add_le_add le_rfl ?_
+  rw [Nat.cast_add, Nat.cast_add]
+  refine add_le_add (add_le_add le_rfl le_rfl) ?_
   exact (residueColumns_sum_le b o N ks u v r R hR h hf ps).trans
     (mul_le_mul_of_nonneg_right (Nat.cast_le.mpr hps) (residueBudget_nonneg b o N ks r R))
 
@@ -247,41 +261,34 @@ theorem primeCountBound_two (n W h : ℕ) : 2 ≤ primeCountBound n W h := by
   unfold primeCountBound
   omega
 
-/-- The run pays the plan within the first line at rate `g` and every residue
-within half the row rate at rate `g` plus the path and traversal part at rate
-`g`; the abstract budget pays the whole first line at every residue, so for at
-least two residues the run stays within their number times the budget. -/
-private theorem run_algebra {run plan res A P Q S T g : ℝ} (hrun : run ≤ plan + T * res)
-    (hplan : plan ≤ A * g) (hres : res ≤ Q * g / 2 + S * g) (hA : A = P + Q) (hP : 0 ≤ P)
-    (hQ : 0 ≤ Q) (hg : 0 ≤ g) (hT : 2 ≤ T) :
-    run ≤ T * (A + S) * g := by
-  have hA0 : 0 ≤ A := by rw [hA]; linarith
-  have hQg : Q * g ≤ A * g := by
+/-- The run pays the plan within the first line at rate `g`, the shared
+reduction within half the row rate at rate `g`, and every residue within a
+quarter of the row rate plus the path and traversal part at rate `g`; the
+abstract budget pays the whole first line at every residue, so for at least
+two residues the run stays within their number times the budget. -/
+private theorem run_algebra {run plan sh res A P Q S T g : ℝ}
+    (hrun : run ≤ plan + sh + T * res) (hplan : plan ≤ A * g) (hsh : sh ≤ Q * g / 2)
+    (hres : res ≤ Q * g / 4 + S * g) (hA : A = P + Q) (hP : 0 ≤ P) (hQ : 0 ≤ Q) (hg : 0 ≤ g)
+    (hT : 2 ≤ T) : run ≤ T * (A + S) * g := by
+  have h1 : run ≤ A * g + Q * g / 2 + T * (Q * g / 4 + S * g) :=
+    hrun.trans (add_le_add (add_le_add hplan hsh)
+      (mul_le_mul_of_nonneg_left hres (by linarith)))
+  have h2 : A * g + Q * g / 2 + T * (Q * g / 4 + S * g) = (A + ((1:ℝ)/2 + T/4) * Q + T * S) * g := by
+    ring
+  have h3 : A + ((1:ℝ)/2 + T/4) * Q + T * S ≤ T * (A + S) := by
     rw [hA]
-    have h1 : (P + Q) * g = P * g + Q * g := by ring
-    rw [h1]
-    nlinarith [mul_nonneg hP hg]
-  calc run ≤ plan + T * res := hrun
-    _ ≤ A * g + T * (Q * g / 2 + S * g) :=
-        add_le_add hplan (mul_le_mul_of_nonneg_left hres (by linarith))
-    _ = A * g + (T / 2) * (Q * g) + T * (S * g) := by ring
-    _ ≤ A * g + (T / 2) * (A * g) + T * (S * g) :=
-        add_le_add (add_le_add le_rfl (mul_le_mul_of_nonneg_left hQg (by linarith))) le_rfl
-    _ = (1 + T / 2) * (A * g) + T * (S * g) := by ring
-    _ ≤ T * (A * g) + T * (S * g) := by
-        have h1 : (1 + T / 2) * (A * g) ≤ T * (A * g) :=
-          mul_le_mul_of_nonneg_right (by linarith) (mul_nonneg hA0 hg)
-        exact add_le_add h1 le_rfl
-    _ = T * (A + S) * g := by ring
+    have hP' : (0:ℝ) ≤ T - 1 := by linarith
+    have hQ' : (0:ℝ) ≤ 3 * T / 4 - (3:ℝ)/2 := by linarith
+    nlinarith [mul_nonneg hP hP', mul_nonneg hQ hQ']
+  exact (h1.trans_eq h2).trans (mul_le_mul_of_nonneg_right h3 hg)
 
-/-- The conversion of the stored strips into the words of one residue with
-paths costs at most half the row rate over the host at any rate above its cube
-rate: twice the rank bound per vertex and level is within the adjugate term of
-the row rate. -/
+/-- The words of the stored strips at one residue with paths cost at most a
+quarter of the row rate over the host at any rate above its cube rate: the
+rank bound per vertex and level is within the adjugate term of the row rate. -/
 theorem conversionBudget_le (b : ℕ) (o : Order V) (ks : List (Weights V)) (r : ℕ) (hr : 1 ≤ r)
     (g : ℝ) (hg : ((Bits.perCube b (entryBits V r) : ℕ) : ℝ) ≤ g) :
     ((conversionBudget b o ks r : ℕ) : ℝ) ≤
-      (rowRate V (Fintype.card V) r 3 * Fintype.card V * depth o) * g / 2 := by
+      (rowRate V (Fintype.card V) r 3 * Fintype.card V * depth o) * g / 4 := by
   have hg0 : (0:ℝ) ≤ g := (Nat.cast_nonneg _).trans hg
   have hA0 : (0:ℝ) ≤ rowRate V (Fintype.card V) r 3 * (Fintype.card V : ℝ) * (depth o : ℝ) := by
     unfold rowRate
@@ -302,8 +309,9 @@ theorem conversionBudget_le (b : ℕ) (o : Order V) (ks : List (Weights V)) (r :
       unfold logs
       exact_mod_cast (show 2 ≤ Nat.clog 2 (Fintype.card V + 1) + Nat.clog 2 (limit V) + 2 by omega)
     have hr30 : (0:ℝ) ≤ ((r:ℝ))^3 := by positivity
+    have hr1 : (0:ℝ) ≤ (r:ℝ) := Nat.cast_nonneg r
+    have hlogs0 : (0:ℝ) ≤ logs (Fintype.card V + 1) (limit V) := Nat.cast_nonneg _
     have hrow : ((4:ℝ) * (r:ℝ)) ≤ rowRate V (Fintype.card V) r 3 := by
-      have hr1 : (0:ℝ) ≤ (r:ℝ) := Nat.cast_nonneg r
       have h16 : ((4:ℝ) * (r:ℝ)) ≤ (16:ℝ) * ((r:ℝ))^3 := by nlinarith
       have h8 : ((16:ℝ)) * ((r:ℝ))^3 ≤ 8 * logs (Fintype.card V + 1) (limit V) * ((r:ℝ))^3 := by
         have h8' : 8 * ((2:ℝ)) ≤ 8 * logs (Fintype.card V + 1) (limit V) :=
@@ -316,38 +324,96 @@ theorem conversionBudget_le (b : ℕ) (o : Order V) (ks : List (Weights V)) (r :
       have hT1 : (0:ℝ) ≤ (Nat.clog 2 (Fintype.card V) + 1) * logs (Fintype.card V) (limit V) *
           (2 * (r:ℝ))^3 := by positivity
       have hT2 : (0:ℝ) ≤ 18 * logs (Fintype.card V + 1) (limit V) * ((r:ℝ))^3 := by positivity
-      linarith
-    calc (((2 * Bits.perCube b (entryBits V r) * (r * o.vertices.length * depth o) : ℕ) : ℝ))
-        = ((r:ℝ)) * 2 * (((Fintype.card V : ℕ) * depth o : ℕ)) * ((Bits.perCube b (entryBits V r) : ℕ) : ℝ) := by
+      have hT3 : (0:ℝ) ≤
+          143 * ((logs (Fintype.card V + 1) (limit V) : ℕ) : ℝ) ^ 2 * ((r:ℝ))^3 := by positivity
+      nlinarith
+    calc (((Bits.perCube b (entryBits V r) * (r * o.vertices.length * depth o) : ℕ) : ℝ))
+        = ((r:ℝ)) * (((Fintype.card V : ℕ) * depth o : ℕ)) * ((Bits.perCube b (entryBits V r) : ℕ) : ℝ) := by
           have he : o.vertices.length = Fintype.card V := by
             rw [← List.toFinset_card_of_nodup o.nodup, o.covers, card_univ]
           rw [he]
           push_cast
           ring
-      _ ≤ ((r:ℝ)) * 2 * (((Fintype.card V : ℕ) * depth o : ℕ)) * g :=
+      _ ≤ ((r:ℝ)) * (((Fintype.card V : ℕ) * depth o : ℕ)) * g :=
           mul_le_mul_of_nonneg_left hg (by positivity)
-      _ = (2 * (r:ℝ)) * ((((Fintype.card V : ℕ) * depth o : ℕ)) * g) := by ring
-      _ ≤ (rowRate V (Fintype.card V) r 3 / 2) * ((((Fintype.card V : ℕ) * depth o : ℕ)) * g) := by
-        have h1 : (2:ℝ) * (r:ℝ) ≤ rowRate V (Fintype.card V) r 3 / 2 := by
+      _ = (r:ℝ) * ((((Fintype.card V : ℕ) * depth o : ℕ)) * g) := by ring
+      _ ≤ (rowRate V (Fintype.card V) r 3 / 4) * ((((Fintype.card V : ℕ) * depth o : ℕ)) * g) := by
+        have h1 : (r:ℝ) ≤ rowRate V (Fintype.card V) r 3 / 4 := by
           rw [div_eq_mul_inv]
           nlinarith
         have h2 : (0:ℝ) ≤ (((Fintype.card V : ℕ) * depth o : ℕ)) * g := mul_nonneg (Nat.cast_nonneg _) hg0
         exact mul_le_mul_of_nonneg_right h1 h2
-      _ = (rowRate V (Fintype.card V) r 3 * Fintype.card V * depth o) * g / 2 := by
+      _ = (rowRate V (Fintype.card V) r 3 * Fintype.card V * depth o) * g / 4 := by
         rw [div_eq_mul_inv]
         push_cast
         ring
 
-/-- The signed run, the plan once and the residues of at most `T ≥ 2` primes,
-stays within `T` times the abstract budget at the schoolbook exponent times any
-rate above the word rate of the plan and the residue cube rate at the magnitude
-of the stored entries. -/
+theorem rowRate_pos (V : Type) [Fintype V] (n r : ℕ) (hr : 1 ≤ r) : 0 < rowRate V n r 3 := by
+  have hr1 : (0:ℝ) < (r:ℝ) := by exact_mod_cast hr
+  have hr3 : (0:ℝ) < ((r:ℝ))^3 := pow_pos hr1 3
+  have hl2 : (2:ℝ) ≤ logs (n+1) (limit V) := by
+    unfold logs
+    exact_mod_cast (by omega)
+  have hterm : (0:ℝ) < 18 * logs (n+1) (limit V) * ((r:ℝ))^3 := by
+    nlinarith [mul_le_mul_of_nonneg_right hl2 hr3.le]
+  have hrest : (0:ℝ) ≤ ((Nat.clog 2 n : ℝ)+1) * logs n (limit V) * (2 * (r:ℝ))^3 +
+      8 * logs (n+1) (limit V) * ((r:ℝ))^3 +
+      143 * (logs (n+1) (limit V) : ℝ)^2 * ((r:ℝ))^3 := by positivity
+  unfold rowRate
+  rw [show (3:ℝ) = ((3:ℕ):ℝ) from rfl]
+  simp only [Real.rpow_natCast]
+  linarith
+
+/-- The shared reduction of the stored strips of the host, at most `r` times
+the vertices times the depth `treeCube`s, is at most half the row rate over
+the host at rate `g` whenever twice the rank bound times `treeCube` is within
+the row rate at that rate. -/
+theorem sharedColumns_le (ps : List ℕ) (o : Order V) (N : V → List V) (b k T : ℕ)
+    (h : ∀ q ∈ ps, 0 < q) (hp : ∀ q ∈ ps, q ≤ 2^b) (hlt : ps.length ≤ T) (r : ℕ)
+    (hb : bounded (host N) r (depth o) o.vertices) (hk : entryBits V r ≤ k) (g : ℝ)
+    (hσ : ((2 * r * treeCube b k T : ℕ) : ℝ) ≤ (rowRate V (Fintype.card V) r 3 : ℝ) * g) :
+    ((sharedColumns ps o N : ℕ) : ℝ) ≤
+      (rowRate V (Fintype.card V) r 3 * Fintype.card V * depth o) * g / 2 := by
+  have he : o.vertices.length = Fintype.card V := by
+    rw [← List.toFinset_card_of_nodup o.nodup, o.covers, card_univ]
+  have h1 : ((sharedColumns ps o N : ℕ) : ℝ) ≤
+      ((r:ℝ)) * ((Fintype.card V : ℕ) : ℝ) * ((depth o : ℕ) : ℝ) * ((treeCube b k T : ℕ) : ℝ) := by
+    unfold sharedColumns
+    have hc := treeColumns_le ps N b k T h hp hlt r hk (depth o) o.vertices hb
+    have hc' : ((treeColumns ps N (depth o) o.vertices : ℕ) : ℝ) ≤
+        ((r * o.vertices.length * depth o * treeCube b k T : ℕ) : ℝ) := Nat.cast_le.mpr hc
+    rw [he] at hc'
+    simpa only [Nat.cast_mul, mul_assoc] using hc'
+  have hrσ : ((r:ℝ)) * ((treeCube b k T : ℕ) : ℝ) ≤ (rowRate V (Fintype.card V) r 3 : ℝ) * g / 2 := by
+    rw [div_eq_mul_inv]
+    push_cast at hσ
+    nlinarith
+  calc ((sharedColumns ps o N : ℕ) : ℝ)
+      ≤ ((r:ℝ)) * ((Fintype.card V : ℕ) : ℝ) * ((depth o : ℕ) : ℝ) * ((treeCube b k T : ℕ) : ℝ) := h1
+    _ = ((r:ℝ) * ((treeCube b k T : ℕ) : ℝ)) * ((Fintype.card V : ℕ) : ℝ) * ((depth o : ℕ) : ℝ) := by
+        ring
+    _ ≤ ((rowRate V (Fintype.card V) r 3 : ℝ) * g / 2) * ((Fintype.card V : ℕ) : ℝ) * ((depth o : ℕ) : ℝ) :=
+        mul_le_mul_of_nonneg_right
+          (mul_le_mul_of_nonneg_right hrσ (by positivity)) (by positivity)
+    _ = (rowRate V (Fintype.card V) r 3 * Fintype.card V * depth o) * g / 2 := by
+        rw [div_eq_mul_inv]
+        ring
+
+/-- The signed run, the plan once, the shared reduction once and the residues
+of at most `T ≥ 2` primes, stays within `T` times the abstract budget at the
+schoolbook exponent times any rate `g` above the word rate of the plan, the
+residue cube rate at the magnitude of the stored entries, and twice the rank
+bound over the row rate times the columns `treeCube` of one shared remainder
+tree. -/
 theorem runColumns_le_budget (b : ℕ) (o : Order V) (N : V → List V) (ks : List (Weights V))
     (u v : V → ℤ) (R r T : ℕ) (hr : 1 ≤ r) (hR : 1 ≤ R) (hT : 2 ≤ T)
     (h : bounded (host N) r (depth o) o.vertices)
-    (hf : ∀ ws ∈ ks, width (depth o) r ws.length ≤ R) (ps : List ℕ) (hps : ps.length ≤ T)
+    (hf : ∀ ws ∈ ks, width (depth o) r ws.length ≤ R) (ps : List ℕ)
+    (hpp : ∀ q ∈ ps, q.Prime) (hfit : ∀ q ∈ ps, q ≤ 2^b) (hps : ps.length ≤ T)
     (g : ℝ) (hg : Bits.gramRate (Bits.planWidth (Fintype.card V + 1)) (limit V) ≤ g)
-    (hc : Bits.perCube b (entryBits V r) ≤ g) :
+    (hc : Bits.perCube b (entryBits V r) ≤ g)
+    (hσ : ((2 * r * treeCube b (entryBits V r) T : ℕ) : ℝ) ≤
+      (rowRate V (Fintype.card V) r 3 : ℝ) * g) :
     ((runColumns b o N ks r R ps u v : ℕ) : ℝ) ≤ (T : ℝ) * budget o N ks r R 3 * g := by
   have hr1 := runColumns_le b o N ks u v R r T hR h hf ps hps
   have hop : ((opColumns b : ℕ) : ℝ) ≤ g := (Nat.cast_le.mpr (perCube_le_opColumns b _)).trans hc
@@ -402,14 +468,16 @@ theorem runColumns_le_budget (b : ℕ) (o : Order V) (N : V → List V) (ks : Li
     push_cast
     ring
   have hconv := conversionBudget_le b o ks r hr g hP
-  -- The residue budget: the conversion within half the row rate, the rest at the price `g`.
+  -- The residue budget: the words of the strips within a quarter of the row rate, the rest at the price `g`.
   have hres : residueBudget b o N ks r R ≤
-      (rowRate V (Fintype.card V) r 3 * Fintype.card V * depth o) * g / 2 +
+      (rowRate V (Fintype.card V) r 3 * Fintype.card V * depth o) * g / 4 +
         (((internal ks * o.vertices.length * pathRate (depth o) r R : ℕ) : ℝ) +
         (o.vertices.length : ℝ) *
           ((ks.length + 3 + depth o * (2 * (10 * ks.length + 20) * R ^ ks.length + 3) : ℕ) : ℝ)) * g := by
     unfold residueBudget
     simpa only [add_assoc] using add_le_add hconv hpt
+  have hsh := sharedColumns_le ps o N b (entryBits V r) T (fun q hq => (hpp q hq).pos) hfit hps r h
+    le_rfl g hσ
   have hg0 : (0:ℝ) ≤ g := (Nat.cast_nonneg _).trans hP
   have hP0 : (0:ℝ) ≤ probeRate (Fintype.card V) r * ((∑ i, (N i).length : ℕ) : ℝ) := by
     unfold probeRate
@@ -419,11 +487,12 @@ theorem runColumns_le_budget (b : ℕ) (o : Order V) (N : V → List V) (ks : Li
     positivity
   have hT' : (2:ℝ) ≤ (T:ℝ) := by exact_mod_cast hT
   rw [hb]
-  exact run_algebra hr1 hplan hres rfl hP0 hQ0 hg0 hT'
+  exact run_algebra hr1 hplan hsh hres rfl hP0 hQ0 hg0 hT'
 
 /-- The same exact signed total as `signed_schedule`, now priced in residue
-words with the plan charged once: the plan and every residue stay within the
-plan plus the prime count bound times the residue budget. -/
+words with the plan and the shared reduction charged once: the plan, the
+shared reduction and every residue stay within the plan, the shared reduction
+and the prime count bound times the residue budget. -/
 theorem signed_schedule_words (b : ℕ) (o : Order V) (N : V → List V) (ks : List (Weights V))
     (u v : V → ℤ) (W r : ℕ) (hr : 1 ≤ r)
     (h : bounded (host N) r (depth o) o.vertices)
@@ -432,7 +501,7 @@ theorem signed_schedule_words (b : ℕ) (o : Order V) (N : V → List V) (ks : L
     let R := width (depth o) r (internal ks)
     exactRun o N R W ks u v = total N ks u v ∧
     ((runColumns b o N ks r R (chosen o N ks W) u v : ℕ) : ℝ) ≤
-      (planColumnsOf o N : ℝ) +
+      (planColumnsOf o N : ℝ) + (sharedColumns (chosen o N ks W) o N : ℝ) +
         primeCountBound (Fintype.card V) W (roles ks) * residueBudget b o N ks r R := by
   refine ⟨exactRun_eq _ _ _ _ _ _ _ hu hv hz, ?_⟩
   let R := width (depth o) r (internal ks)
@@ -441,23 +510,54 @@ theorem signed_schedule_words (b : ℕ) (o : Order V) (N : V → List V) (ks : L
     Nat.add_le_add_left (Nat.mul_le_mul_right _ (len_le ks ws hw)) _
   exact runColumns_le b o N ks u v R r _ hR h hf _ (chosen_le _ _ _ _)
 
-/-- The former shape of the bound: the signed run stays within the prime count
-bound times the abstract budget at the schoolbook exponent times the larger of
-the plan's word rate and the residue cube rate at the magnitude of the stored
-entries. -/
+/-- The former shape of the bound: the signed run over primes of at most `b`
+bits stays within the prime count bound times the abstract budget at the
+schoolbook exponent times the largest of the word rate of the plan, the
+residue cube rate at the magnitude of the stored entries, and twice the rank
+bound times `treeCube` over the row rate: the rate at which the shared
+reduction fits in half the row rate. -/
 theorem signed_schedule_words_budget (b : ℕ) (o : Order V) (N : V → List V) (ks : List (Weights V))
     (u v : V → ℤ) (W r : ℕ) (hr : 1 ≤ r)
-    (h : bounded (host N) r (depth o) o.vertices) :
+    (h : bounded (host N) r (depth o) o.vertices)
+    (hfit : ∀ q ∈ chosen o N ks W, q ≤ 2^b) :
     let R := width (depth o) r (internal ks)
+    let T := primeCountBound (Fintype.card V) W (roles ks)
     ((runColumns b o N ks r R (chosen o N ks W) u v : ℕ) : ℝ) ≤
-      (primeCountBound (Fintype.card V) W (roles ks) : ℝ) * budget o N ks r R 3 *
+      (T : ℝ) * budget o N ks r R 3 *
         max (Bits.gramRate (Bits.planWidth (Fintype.card V + 1)) (limit V) : ℝ)
-          (Bits.perCube b (entryBits V r)) := by
+          (max ((Bits.perCube b (entryBits V r) : ℕ) : ℝ)
+            (((2 * r * treeCube b (entryBits V r) T : ℕ) : ℝ) /
+              (rowRate V (Fintype.card V) r 3 : ℝ))) := by
   let R := width (depth o) r (internal ks)
+  let T := primeCountBound (Fintype.card V) W (roles ks)
   have hR : 1 ≤ R := hr.trans (Nat.le_add_right _ _)
   have hf : ∀ ws ∈ ks, width (depth o) r ws.length ≤ R := fun ws hw =>
     Nat.add_le_add_left (Nat.mul_le_mul_right _ (len_le ks ws hw)) _
-  exact runColumns_le_budget b o N ks u v R r _ hr hR (primeCountBound_two _ _ _) h hf _
-    (chosen_le _ _ _ _) _ (le_max_left _ _) (le_max_right _ _)
+  have hpos : rowRate V (Fintype.card V) r 3 > 0 := rowRate_pos _ _ _ hr
+  have hσ : ((2 * r * treeCube b (entryBits V r) T : ℕ) : ℝ) ≤
+      (rowRate V (Fintype.card V) r 3 : ℝ) *
+        max (Bits.gramRate (Bits.planWidth (Fintype.card V + 1)) (limit V) : ℝ)
+          (max ((Bits.perCube b (entryBits V r) : ℕ) : ℝ)
+            (((2 * r * treeCube b (entryBits V r) T : ℕ) : ℝ) /
+              (rowRate V (Fintype.card V) r 3 : ℝ))) := by
+    have e : (rowRate V (Fintype.card V) r 3 : ℝ) *
+        ((((2 * r * treeCube b (entryBits V r) T : ℕ) : ℝ) /
+          (rowRate V (Fintype.card V) r 3 : ℝ))) =
+        ((2 * r * treeCube b (entryBits V r) T : ℕ) : ℝ) := by
+      rw [mul_comm]
+      exact div_mul_cancel₀ _ hpos.ne'
+    have h1 : ((2 * r * treeCube b (entryBits V r) T : ℕ) : ℝ) ≤
+        (rowRate V (Fintype.card V) r 3 : ℝ) *
+          ((((2 * r * treeCube b (entryBits V r) T : ℕ) : ℝ) /
+            (rowRate V (Fintype.card V) r 3 : ℝ))) := e.symm.le
+    refine h1.trans (mul_le_mul_of_nonneg_left ?_ hpos.le)
+    exact (le_max_right _ _).trans (le_max_right _ _)
+  have hch : ∀ q ∈ chosen o N ks W, q.Prime := by
+    intro q hq
+    unfold chosen at hq
+    exact Bits.moduli_prime _ _ q hq
+  exact runColumns_le_budget b o N ks u v R r T hr hR (primeCountBound_two _ _ _) h hf _
+    hch hfit (chosen_le _ _ _ _) _ (le_max_left _ _)
+    ((le_max_left _ _).trans (le_max_right _ _)) hσ
 
 end DyadicRank.Hier
