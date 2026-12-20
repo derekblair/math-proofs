@@ -51,7 +51,7 @@ def IsMClique {k : ℕ} (G : PartiteGraph k) (f : ∀ i, G.V i) : Prop :=
 open Classical in
 /-- The multicolored cliques of `G`. -/
 noncomputable def mcliques {k : ℕ} (G : PartiteGraph k) : Finset (∀ i, G.V i) :=
-  Finset.univ.filter fun f => ∀ i j : Fin k, i < j → (f i, f j) ∈ G.edgeSet i j
+  Finset.univ.filter fun f => IsMClique G f
 
 open Classical in
 /-- The number of multicolored cliques of `G`. -/
@@ -62,13 +62,10 @@ theorem mcliqueCount_card {k : ℕ} (G : PartiteGraph k) : (mcliques G).card = m
   classical
   unfold mcliqueCount mcliques
   rw [Fintype.card_subtype]
-  congr 1
-  ext f
-  simp [IsMClique]
 
 theorem mem_mcliques {k : ℕ} {G : PartiteGraph k} {f : ∀ i, G.V i} :
     f ∈ mcliques G ↔ IsMClique G f := by
   classical
-  simp [mcliques, IsMClique]
+  simp [mcliques]
 
 end HasseStarForest.PartiteClique

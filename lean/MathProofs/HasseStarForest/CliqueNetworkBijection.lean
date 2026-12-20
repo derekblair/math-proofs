@@ -213,111 +213,111 @@ theorem mem_subsetOf_sel {i : Fin k} {x : G.V i} :
   simp only [subsetOf, Finset.mem_insert, Finset.mem_union, Finset.mem_biUnion, Finset.mem_univ,
     true_and, Finset.mem_singleton]
   constructor
-  · rintro (h | ⟨a, h | h | h | h⟩ | ⟨j, hj⟩)
+  · rintro (h | (⟨a, h | h | h | h⟩ | ⟨j, hj⟩))
     · exact absurd h (by simp)
     · exact absurd h (by simp)
     · exact absurd h (by simp)
     · exact absurd h (by simp)
     · exact absurd h (by simp)
     · injection hj with h1 h2
-      cases h1
-      exact eq_of_heq h2
+      all_goals cases h1
+      all_goals first | exact h2 | exact eq_of_heq h2
   · rintro rfl
-    exact Or.inr ⟨Or.inr ⟨i, rfl⟩⟩
+    exact Or.inr (Or.inr ⟨i, rfl⟩)
 
 theorem mem_subsetOf_edge {a : Fin net.m} {xy : Edge net.toShape a} :
     Item.edge a xy ∈ subsetOf net v hv ↔ xy = edgeOf net v hv a := by
   simp only [subsetOf, Finset.mem_insert, Finset.mem_union, Finset.mem_biUnion, Finset.mem_univ,
     true_and, Finset.mem_singleton]
   constructor
-  · rintro (h | ⟨a', h | h | h | h⟩ | ⟨j, hj⟩)
+  · rintro (h | (⟨a', h | h | h | h⟩ | ⟨j, hj⟩))
     · exact absurd h (by simp)
     · injection h with h1 h2
-      cases h1
-      exact eq_of_heq h2
+      all_goals cases h1
+      all_goals first | exact h2 | exact eq_of_heq h2
     · exact absurd h (by simp)
     · exact absurd h (by simp)
     · exact absurd h (by simp)
     · exact absurd hj (by simp)
   · rintro rfl
-    exact Or.inr ⟨Or.inl ⟨a, Or.inl rfl⟩⟩
+    exact Or.inr (Or.inl ⟨a, Or.inl rfl⟩)
 
 theorem mem_subsetOf_carry {a : Fin net.m} {r : Fin (net.U + 1)} :
     Item.carry a r ∈ subsetOf net v hv ↔ r = carryOf net v a := by
   simp only [subsetOf, Finset.mem_insert, Finset.mem_union, Finset.mem_biUnion, Finset.mem_univ,
     true_and, Finset.mem_singleton]
   constructor
-  · rintro (h | ⟨a', h | h | h | h⟩ | ⟨j, hj⟩)
+  · rintro (h | (⟨a', h | h | h | h⟩ | ⟨j, hj⟩))
     · exact absurd h (by simp)
     · exact absurd h (by simp)
     · injection h with h1 h2
-      cases h1
-      exact eq_of_heq h2
+      all_goals cases h1
+      all_goals first | exact h2 | exact eq_of_heq h2
     · exact absurd h (by simp)
     · exact absurd h (by simp)
     · exact absurd hj (by simp)
   · rintro rfl
-    exact Or.inr ⟨Or.inl ⟨a, Or.inr (Or.inl rfl)⟩⟩
+    exact Or.inr (Or.inl ⟨a, Or.inr (Or.inl rfl)⟩)
 
 theorem mem_subsetOf_left {a : Fin net.m} {x : G.V (leftC net.toShape a)} :
     Item.left a x ∈ subsetOf net v hv ↔ x = v (leftC net.toShape a) := by
   simp only [subsetOf, Finset.mem_insert, Finset.mem_union, Finset.mem_biUnion, Finset.mem_univ,
     true_and, Finset.mem_singleton]
   constructor
-  · rintro (h | ⟨a', h | h | h | h⟩ | ⟨j, hj⟩)
+  · rintro (h | (⟨a', h | h | h | h⟩ | ⟨j, hj⟩))
     · exact absurd h (by simp)
     · exact absurd h (by simp)
     · exact absurd h (by simp)
     · injection h with h1 h2
-      cases h1
-      exact eq_of_heq h2
+      all_goals cases h1
+      all_goals first | exact h2 | exact eq_of_heq h2
     · exact absurd h (by simp)
     · exact absurd hj (by simp)
   · rintro rfl
-    exact Or.inr ⟨Or.inl ⟨a, Or.inr (Or.inr (Or.inl rfl))⟩⟩
+    exact Or.inr (Or.inl ⟨a, Or.inr (Or.inr (Or.inl rfl))⟩)
 
 theorem mem_subsetOf_right {a : Fin net.m} {y : G.V (rightC net.toShape a)} :
     Item.right a y ∈ subsetOf net v hv ↔ y = v (rightC net.toShape a) := by
   simp only [subsetOf, Finset.mem_insert, Finset.mem_union, Finset.mem_biUnion, Finset.mem_univ,
     true_and, Finset.mem_singleton]
   constructor
-  · rintro (h | ⟨a', h | h | h | h⟩ | ⟨j, hj⟩)
+  · rintro (h | (⟨a', h | h | h | h⟩ | ⟨j, hj⟩))
     · exact absurd h (by simp)
     · exact absurd h (by simp)
     · exact absurd h (by simp)
     · exact absurd h (by simp)
     · injection h with h1 h2
-      cases h1
-      exact eq_of_heq h2
+      all_goals cases h1
+      all_goals first | exact h2 | exact eq_of_heq h2
     · exact absurd hj (by simp)
   · rintro rfl
-    exact Or.inr ⟨Or.inl ⟨a, Or.inr (Or.inr (Or.inr rfl))⟩⟩
+    exact Or.inr (Or.inl ⟨a, Or.inr (Or.inr (Or.inr rfl))⟩)
 
 /-- The item families that the clique selects are singletons. -/
 theorem edgeSel_subsetOf (v : ∀ i, G.V i) (hv : IsMClique G v) (a : Fin net.m) :
     edgeSel (subsetOf net v hv) a = {edgeOf net v hv a} := by
   ext xy
-  rw [mem_edgeSel, mem_subsetOf_edge]
+  rw [mem_edgeSel, mem_subsetOf_edge, Finset.mem_singleton]
 
 theorem carries_subsetOf (v : ∀ i, G.V i) (hv : IsMClique G v) (a : Fin net.m) :
     carries (subsetOf net v hv) a = {carryOf net v a} := by
   ext r
-  rw [mem_carries, mem_subsetOf_carry]
+  rw [mem_carries, mem_subsetOf_carry, Finset.mem_singleton]
 
 theorem leftSel_subsetOf (v : ∀ i, G.V i) (hv : IsMClique G v) (a : Fin net.m) :
     leftSel (subsetOf net v hv) a = {v (leftC net.toShape a)} := by
   ext x
-  rw [mem_leftSel, mem_subsetOf_left]
+  rw [mem_leftSel, mem_subsetOf_left, Finset.mem_singleton]
 
 theorem rightSel_subsetOf (v : ∀ i, G.V i) (hv : IsMClique G v) (a : Fin net.m) :
     rightSel (subsetOf net v hv) a = {v (rightC net.toShape a)} := by
   ext y
-  rw [mem_rightSel, mem_subsetOf_right]
+  rw [mem_rightSel, mem_subsetOf_right, Finset.mem_singleton]
 
 theorem selSel_subsetOf (v : ∀ i, G.V i) (hv : IsMClique G v) (i : Fin k) :
     selSel (subsetOf net v hv) i = {v i} := by
   ext x
-  rw [mem_selSel, mem_subsetOf_sel]
+  rw [mem_selSel, mem_subsetOf_sel, Finset.mem_singleton]
 
 end Cliques
 
@@ -357,7 +357,7 @@ theorem payload_lt (T : Finset (net.Item)) : ∑ e ∈ T, net.payload e < net.W 
 theorem U_lt_W : net.U < net.W := by
   have h : net.U = ∑ e ∈ ({Item.source} : Finset (net.Item)), net.payload e := by simp
   rw [h]
-  exact payload_lt _
+  exact payload_lt net _
 
 /-- A subset conserves when it carries the supply across every cut. -/
 def Conserves (net : Network k G) (S : Finset (net.Item)) : Prop :=
@@ -377,7 +377,7 @@ theorem conserve_node {S : Finset (net.Item)} (h : Conserves net S) {t : ℕ} (h
 
 theorem sum_d (T : Finset (net.Item)) :
     ∑ e ∈ T, net.d e = net.W * ∑ e ∈ T, net.tag e + ∑ e ∈ T, net.payload e := by
-  simp only [d_apply]
+  simp only [Network.d_apply]
   rw [Finset.sum_add_distrib, ← Finset.mul_sum]
 
 /-- A node balance of sizes splits into its tag half and its payload half. -/
@@ -391,7 +391,7 @@ theorem split_d {T₁ T₂ : Finset (net.Item)} (h₁ : ∑ e ∈ T₁, net.payl
 /-- The source item of a conserving subset is selected and carries the supply. -/
 theorem source_mem_of_conserves {S : Finset (net.Item)} (h : Conserves net S) :
     Item.source ∈ S ∧ ((net.d Item.source : ℕ) : ℤ) = net.T := by
-  have ho := conserve_out_zero h
+  have ho := conserve_out_zero net h
   rw [outflow_eq, sum_leave_zero (g := fun e => (net.d e : ℕ))] at ho
   by_cases hsrc : Item.source ∈ S
   · simp only [hsrc, ite_true] at ho
@@ -402,23 +402,23 @@ theorem source_mem_of_conserves {S : Finset (net.Item)} (h : Conserves net S) :
 theorem sum_tag_carries (S : Finset (net.Item)) (a : Fin net.m) :
     ∑ q ∈ carries S a, net.tag (Item.carry a q) =
       (carries S a).card * (net.H + 2 * (net.m - 1 - a.val)) :=
-  sum_eq_card_mul _ _ _ fun q _ => tag_carry ..
+  sum_eq_card_mul _ _ _ fun _ _ => tag_carry ..
 
 theorem sum_tag_edge (S : Finset (net.Item)) (a : Fin net.m) :
     ∑ xy ∈ edgeSel S a, net.tag (Item.edge a xy) = (edgeSel S a).card * 2 :=
-  sum_eq_card_mul _ _ _ fun xy _ => tag_edge ..
+  sum_eq_card_mul _ _ _ fun _ _ => tag_edge ..
 
 theorem sum_tag_left (S : Finset (net.Item)) (a : Fin net.m) :
     ∑ x ∈ leftSel S a, net.tag (Item.left a x) = (leftSel S a).card * 1 :=
-  sum_eq_card_mul _ _ _ fun x _ => tag_left ..
+  sum_eq_card_mul _ _ _ fun _ _ => tag_left ..
 
 theorem sum_tag_right (S : Finset (net.Item)) (a : Fin net.m) :
     ∑ y ∈ rightSel S a, net.tag (Item.right a y) = (rightSel S a).card * 1 :=
-  sum_eq_card_mul _ _ _ fun y _ => tag_right ..
+  sum_eq_card_mul _ _ _ fun _ _ => tag_right ..
 
 theorem sum_tag_sel (S : Finset (net.Item)) (i : Fin k) :
     ∑ x ∈ selSel S i, net.tag (Item.sel i x) = (selSel S i).card * (k - 1) :=
-  sum_eq_card_mul _ _ _ fun x _ => tag_sel ..
+  sum_eq_card_mul _ _ _ fun _ _ => tag_sel ..
 
 /-- The payload of the edge selected at injector `i`, indexed by a natural number. -/
 def payN (net : Network k G) (e : (a : Fin net.m) → Edge net.toShape a) (i : ℕ) : ℕ :=
@@ -432,7 +432,7 @@ theorem injector_nf {S : Finset (net.Item)} (h : Conserves net S) :
       (∀ a, edgeSel S a = {e a}) ∧ (∀ a, carries S a = {q a}) ∧
       ∀ a : Fin net.m, (q a : ℕ) + ∑ i ∈ Finset.range (a.val + 1), payN net e i = net.U := by
   classical
-  obtain ⟨hsrc, _hdT⟩ := source_mem_of_conserves h
+  obtain ⟨hsrc, _hdT⟩ := source_mem_of_conserves net h
   have hcarr0 : carr S 0 = {Fin.last net.U} := by simp only [carr_zero, hsrc, ite_true]
   have hcarr_lt : ∀ t : Fin (net.m + 1), ∑ c ∈ carr S t, (c : ℕ) < net.W := by
     intro t
@@ -447,7 +447,7 @@ theorem injector_nf {S : Finset (net.Item)} (h : Conserves net S) :
         = (∑ q ∈ carries S a, (q : ℕ)) + ∑ xy ∈ edgeSel S a, net.payload (Item.edge a xy)) := by
     intro a
     have hcon := conserve_node h (t := 1 + a.val) (by omega) (by have := a.isLt; omega)
-    obtain ⟨h1, h2⟩ := split_d (payload_lt _) (payload_lt _) hcon
+    obtain ⟨h1, h2⟩ := split_d (payload_lt net _) (payload_lt net _) hcon
     rw [sum_leave_inj S net.tag a, sum_tag_edge, sum_tag_carries] at h1
     rw [sum_leave_inj S net.payload a] at h2
     by_cases ha0 : a.val = 0
@@ -455,14 +455,14 @@ theorem injector_nf {S : Finset (net.Item)} (h : Conserves net S) :
       subst a0
       simp only [Fin.val_zero, Nat.add_zero] at h1 h2
       rw [sum_enter_one] at h1 h2
-      simp [hsrc, tag_apply, payload_apply, Qsum, carr_zero] at h1 h2 ⊢
+      simp [hsrc, Network.tag_apply, Network.payload_apply, Qsum, carr_zero] at h1 h2 ⊢
       exact ⟨by omega, by omega⟩
     · have hb : a.val - 1 < net.m := by have := a.isLt; omega
       have hnode : 1 + a.val = 2 + (a.val - 1) := by omega
       rw [hnode] at h1 h2
       rw [sum_enter_succ S net.tag ⟨a.val - 1, hb⟩ (by omega), sum_tag_carries,
         sum_enter_succ S net.payload ⟨a.val - 1, hb⟩ (by omega)] at h1 h2
-      simp only [Fin.val_mk, payload_apply, payload_carry] at h1 h2
+      simp only [Fin.val_mk, Network.payload_apply, payload_carry] at h1 h2
       have hsub : net.m - 1 - (a.val - 1) = net.m - a.val := by omega
       rw [hsub] at h1
       have hcarr : carr S (Fin.castSucc a) = carries S ⟨a.val - 1, hb⟩ := by
@@ -495,7 +495,7 @@ theorem injector_nf {S : Finset (net.Item)} (h : Conserves net S) :
         exact hcarr_lt _)
       (fun a ha => by
         rw [carrN_succ S ⟨a, ha⟩]
-        exact add_lt_add (payload_family_lt _ _ (carry_injective _ _)) (payload_lt _))
+        exact add_lt_add (payload_family_lt _ _ (carry_injective _ _)) (payload_lt net _))
       (fun a ha => by
         obtain ⟨h1, h2⟩ := bal ⟨a, ha⟩
         have hm : net.m - (a + 1) = net.m - 1 - a := by omega
@@ -561,8 +561,13 @@ theorem residual_zero (v : ∀ i, G.V i) : residual net v 0 = net.U := by
 theorem residual_succ_add (v : ∀ i, G.V i) (a : Fin net.m) :
     residual net v (a.val + 1) + edgePay net v a = residual net v a.val := by
   have hle := sum_edgePayN_le_U net v (a.val + 1)
+  have hsplit : ∑ i ∈ Finset.range (a.val + 1), edgePayN net v i
+      = (∑ i ∈ Finset.range a.val, edgePayN net v i) + edgePay net v a := by
+    rw [Finset.sum_range_succ, edgePayN_lt]
   unfold residual
-  rw [Finset.sum_range_succ, edgePayN_lt]
+  rw [hsplit]
+  have h1 : (∑ i ∈ Finset.range a.val, edgePayN net v i) + edgePay net v a ≤ net.U := by
+    rw [← hsplit]; exact hle
   omega
 
 /-- Conservation is the source supply and conservation at every internal node. -/
@@ -574,8 +579,9 @@ theorem conserves_iff_load (S : Finset (net.Item)) :
   Cut.exact_load_iff (forward net.toShape) (net.d) S (net.T) (by omega)
 
 theorem pairItems_disjoint {v : ∀ i, G.V i} {hv : IsMClique G v} {a b : Fin net.m} (hab : a ≠ b) :
-    Disjoint {Item.edge a (edgeOf net v hv a), Item.carry a (carryOf net v a),
-        Item.left a (v (leftC net.toShape a)), Item.right a (v (rightC net.toShape a))}
+    Disjoint ({Item.edge a (edgeOf net v hv a), Item.carry a (carryOf net v a),
+        Item.left a (v (leftC net.toShape a)), Item.right a (v (rightC net.toShape a))} :
+          Finset (net.Item))
       {Item.edge b (edgeOf net v hv b), Item.carry b (carryOf net v b),
         Item.left b (v (leftC net.toShape b)), Item.right b (v (rightC net.toShape b))} := by
   rw [Finset.disjoint_left]
@@ -588,7 +594,7 @@ theorem pairItems_disjoint {v : ∀ i, G.V i} {hv : IsMClique G v} {a b : Fin ne
       | exact absurd h (fun h => nomatch h)
 
 theorem selItems_disjoint {v : ∀ i, G.V i} {i j : Fin k} (hij : i ≠ j) :
-    Disjoint {Item.sel i (v i)} {Item.sel j (v j)} := by
+    Disjoint ({Item.sel i (v i)} : Finset (net.Item)) {Item.sel j (v j)} := by
   rw [Finset.disjoint_left]
   intro x hx hx'
   simp only [Finset.mem_singleton] at hx hx'
@@ -613,7 +619,7 @@ theorem card_subsetOf (v : ∀ i, G.V i) (hv : IsMClique G v) :
     intro i
     simp
   unfold subsetOf
-  rw [Finset.card_insert_of_notMem hsrc, Finset.card_union hdisj,
+  rw [Finset.card_insert_of_notMem hsrc, Finset.card_union_of_disjoint hdisj,
     Finset.card_biUnion (fun a _ b _ hab => pairItems_disjoint hab),
     Finset.card_biUnion (fun i _ j _ hij => selItems_disjoint hij)]
   simp <;> omega
@@ -623,10 +629,10 @@ theorem subsetOf_conserves (v : ∀ i, G.V i) (hv : IsMClique G v) :
     Conserves net (subsetOf net v hv) := by
   classical
   refine (conserves_iff_load net _).2 ?_
-  simp only [← m_toShape]
+  simp only [← Network.m_toShape]
   constructor
   · rw [outflow_eq, sum_leave_zero]
-    simp [d_apply, T_coe, tag_apply, payload_apply]
+    simp [Network.d_apply, Network.T_coe, Network.tag_apply, Network.payload_apply]
   · intro t ht1 htK
     by_cases htm : t ≤ net.toShape.m
     · -- an injector
@@ -641,7 +647,7 @@ theorem subsetOf_conserves (v : ∀ i, G.V i) (hv : IsMClique G v) :
         simp only [Fin.val_zero, Nat.add_zero]
         rw [sum_enter_one]
         simp only [mem_subsetOf_source, ite_true]
-        simp only [d_apply, tag_apply, payload_apply, tag_edge, tag_carry, tag_source, edgeOf,
+        simp only [Network.d_apply, Network.tag_apply, Network.payload_apply, tag_edge, tag_carry, tag_source, edgeOf,
           payload_edge, payload_carry, payload_source, carryOf, Fin.val_mk, Fin.val_zero,
           Nat.sub_zero, zero_add]
         have hm := m_pos net.toShape
@@ -654,7 +660,7 @@ theorem subsetOf_conserves (v : ∀ i, G.V i) (hv : IsMClique G v) :
         have hnode : 1 + a.val = 2 + (a.val - 1) := by omega
         rw [hnode, sum_enter_succ _ net.d ⟨a.val - 1, hb⟩ (by omega), carries_subsetOf,
           Finset.sum_singleton]
-        simp only [d_apply, tag_apply, payload_apply, tag_edge, tag_carry, edgeOf, payload_edge,
+        simp only [Network.d_apply, Network.tag_apply, Network.payload_apply, tag_edge, tag_carry, edgeOf, payload_edge,
           payload_carry, carryOf, Fin.val_mk]
         have h1 : 2 + (net.H + 2 * (net.toShape.m - 1 - a.val))
             = net.H + 2 * (net.toShape.m - 1 - (a.val - 1)) := by omega
@@ -672,7 +678,7 @@ theorem subsetOf_conserves (v : ∀ i, G.V i) (hv : IsMClique G v) :
         rw [outflow_eq, inflow_eq, sum_leave_pair _ net.d a, leftSel_subsetOf,
           rightSel_subsetOf, Finset.sum_singleton, Finset.sum_singleton,
           sum_enter_pair _ net.d a, edgeSel_subsetOf, Finset.sum_singleton]
-        simp only [d_apply, tag_apply, payload_apply, tag_left, tag_right, tag_edge, payload_left, payload_right, edgeOf, payload_edge,
+        simp only [Network.d_apply, Network.tag_apply, Network.payload_apply, tag_left, tag_right, tag_edge, payload_left, payload_right, edgeOf, payload_edge,
           edgeOf]
         push_cast
         ring
@@ -683,7 +689,7 @@ theorem subsetOf_conserves (v : ∀ i, G.V i) (hv : IsMClique G v) :
         rw [outflow_eq, inflow_eq, sum_leave_col _ net.d i, selSel_subsetOf,
           Finset.sum_singleton, sum_enter_col _ net.d i]
         simp only [leftSel_subsetOf, rightSel_subsetOf, Finset.sum_singleton]
-        simp only [d_apply, tag_apply, payload_apply, tag_left, tag_right, tag_sel, payload_left, payload_right, payload_sel]
+        simp only [Network.d_apply, Network.tag_apply, Network.payload_apply, tag_left, tag_right, tag_sel, payload_left, payload_right, payload_sel]
         rw [Finset.sum_congr rfl (fun a ha => by rw [mem_lefts.mp ha]),
           Finset.sum_congr rfl (fun a ha => by rw [mem_rights.mp ha])]
         simp only [sum_const_add, card_lefts, card_rights, mul_one, Finset.sum_const, nsmul_eq_mul]
@@ -711,10 +717,10 @@ theorem conserves_iff {S : Finset (net.Item)} :
 theorem card_conserves {S : Finset (net.Item)} (h : Conserves net S) :
     S.card = 4 * net.m + k + 1 := by
   obtain ⟨v, hv, hS⟩ := (conserves_iff net).1 h
-  rw [hS, card_subsetOf]
+  rw [← hS, card_subsetOf]
 
-/-- The conserving subsets, as a finset (with the classical decidability of `signedCount`). -/
 open Classical in
+/-- The conserving subsets, as a finset (with the classical decidability of `signedCount`). -/
 noncomputable def conservingSet (net : Network k G) : Finset (Finset (net.Item)) :=
   Finset.powerset Finset.univ |>.filter fun S => ∀ t ∈ Finset.range (1 + 2 * net.m + k),
     Cut.cutLoad (net.src) (net.dst) (net.d) S (t + 1) = net.T
