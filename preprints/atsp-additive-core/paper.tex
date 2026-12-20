@@ -551,11 +551,19 @@ store holding the blueprint, in one block per bit, each within the wider
 of two block bounds, and touches no other cell. A written code store
 holds exactly one program with at most $k$ instructions. The time is at
 most the fifth power of the largest dimension plus two, and the candidate
-test, the fixed-map engine, the walk oracle, the detector, the interface
-circuit, the matcher and the guard are each constructed within the time
-of their instruction bounds. Producing the blueprints from the
-dimensions, the blueprint of the guess engine and the control trees of
-the cell commands are not charged. For the three restrictive tables of Section 8 Lean proves the
+test, both engines, the walk oracle, the detector, the interface circuit,
+the matcher, the guard, both arithmetic programs and the selection step
+are each constructed within the time of their instruction bounds. The construction of a command tree is charged in
+the same way: a cell command fixed by a bound on the nodes, two widths
+and the number of cells writes the image of a command, one slot per
+node in preorder, from its blueprint in one block per bit and no other
+cell; the written cells determine the command among those of at most
+that many nodes, loop bounds below $2^v$ and cells among its own; and
+each of the seven cell commands is laid out within its code bound and a
+width of its dimensions and constructed within the fifth power of the
+largest of its cell count, that bound and that width plus two. Producing
+the blueprints from the dimensions is not charged, and the gates of a
+net that a command runs at several levels are written once per level. For the three restrictive tables of Section 8 Lean proves the
 common estimate, the three pre-overhead bases at $90\%$ core, the
 $(n+1)^{ab}$ profile count, and the after-slack bases $1.85,1.875,1.995$
 for the leading sum times the profile count and the recursion overhead;
@@ -582,8 +590,8 @@ hypothesis, it returns the optimal cost whenever a core fits. The
 rest of that schedule does not yet run on cells.
 The five bases in Section 5 apply to operation counts up to
 polynomial factors. Other mask and control operations have assigned
-charges; constructing a program is charged from its blueprint, and
-producing the blueprints from the dimensions is not measured.
+charges; constructing a program or a command tree from its blueprint is
+charged, and producing the blueprints is not measured.
 Uniform bit complexity, coloring and the remaining restricted
 algorithms remain open in Lean. The verification record details these
 limits.
