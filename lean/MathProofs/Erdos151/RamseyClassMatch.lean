@@ -16,14 +16,40 @@ open Frozen
 variable {X : Fin 34 → Finset (Fin 34)} {L : Fin 34 → Finset (Fin 6)}
   {A : SimpleGraph (Fin 34)}
 
+/-- A configuration whose private groups may be empty: the blank and the labels
+of at least two marks have positive sizes, and a singleton that is listed may
+have size zero. -/
+@[reducible] def Config.plainE (cfg : Config) : Prop :=
+  cfg.labels.Nodup ∧ cfg.labels.length = cfg.sizes.length ∧
+    (∀ c ∈ cfg.labels, c = ∅ ∨ (∃ a : Fin 6, c = {a}) ∨ 2 ≤ c.card) ∧
+    (∅ ∈ cfg.labels) ∧ (∀ a : Fin 6, {a} ∈ cfg.labels) ∧
+    ∀ k : Fin cfg.n, (cfg.lab k).card = 1 ∨ 0 < cfg.size k
+
+/-- The default entry of a list is a member when the position is in range. -/
+theorem List.getD_mem_of_lt {α : Type*} : ∀ (l : List α) (d : α) (k : ℕ), k < l.length →
+    l.getD k d ∈ l
+  | [], _, _, h => by simp at h
+  | _ :: _, _, 0, _ => List.mem_cons_self ..
+  | _ :: l, d, k + 1, h => List.mem_cons_of_mem _ (getD_mem_of_lt l d k (by simpa using h))
+
+/-- Every configuration in `plain` is in `plainE`. -/
+theorem Config.plainE_of_plain {cfg : Config} (h : cfg.plain) : cfg.plainE := by
+  refine ⟨h.1, h.2.1, h.2.2.1, h.2.2.2.1, h.2.2.2.2.1, ?_⟩
+  intro k
+  by_cases hcard : (cfg.lab k).card = 1
+  · exact Or.inl hcard
+  · refine Or.inr ?_
+    unfold Config.size
+    exact h.2.2.2.2.2 _ (List.getD_mem_of_lt _ _ _ (by rw [← h.2.1]; exact k.isLt))
+
 /-- A configuration with one leaf whose certificate the kernel has checked. -/
 structure Rep where
   /-- The configuration. -/
   cfg : Config
   /-- The rows and multipliers of the leaf. -/
   leaf : List (Row cfg.n × ℤ)
-  /-- The configuration is well formed. -/
-  plain : cfg.plain
+  /-- The configuration is well formed; its private groups may be empty. -/
+  plain : cfg.plainE
   /-- The kernel has checked the leaf. -/
   checked : Leaf.check cfg [] leaf = true
 
@@ -39,7 +65,7 @@ structure ClassMatch (L : Fin 34 → Finset (Fin 6)) (cfg : Config) : Prop where
 
 /-- Every vertex carries a label of the configuration, and the class at
 each position has the size of the configuration. -/
-theorem ClassMatch.ctx {cfg : Config} (plain : cfg.plain) (h : ClassMatch L cfg)
+theorem ClassMatch.ctx {cfg : Config} (plain : cfg.plainE) (h : ClassMatch L cfg)
     (rows : Rows A L) (covers : CoversBlanks A L) (seen : SeesRows A L)
     (hm : mass A univ = cfg.total) : Ctx A L cfg := by
   refine ⟨rows, covers, seen, ?_, cfg.lab_inj plain.1, ?_, hm⟩

@@ -351,7 +351,7 @@ theorem Frozen.silent_six (ok : layerTest 9 6 30 118 134 X L false = true)
           omega
         rw [e, card_empty, (silentConfig_counts i).2.2.2 c (by omega)]
   have mt : (silentConfigOf i).total = 264 := by fin_cases i <;> rfl
-  have ctx := fits.ctx (silentConfig_plain i) (Rows_relabel σ (Rows_relabel τ h))
+  have ctx := fits.ctx (Config.plainE_of_plain (silentConfig_plain i)) (Rows_relabel σ (Rows_relabel τ h))
     (covers_relabel σ (covers_relabel τ c)) (sees_relabel σ (sees_relabel τ seen)) (by rw [mt]; exact m)
   obtain ⟨t, hw, hl⟩ := silentTrees_checked i
   exact Tree.sound ctx (layerTest_relabel _ false σ (layerTest_relabel L false τ ok)) r rfl t [] hw hl
