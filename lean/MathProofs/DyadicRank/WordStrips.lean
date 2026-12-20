@@ -1,22 +1,31 @@
 import MathProofs.DyadicRank.WordProbes
+import MathProofs.DyadicRank.FermatFramed
 
-/-! The stored strips of a host as words at a prime. For every directed cut at
-every split, the archive stores the numerator of its projection, one integer
-per vertex of the source shore and element of the basis, and the determinant
-of the Gram matrix of the basis (`asStrip` reads them in FromLists, and the
-boards of Section 19 store them). At a prime `p`, a stored entry becomes a
-word by one reduction of the integer and one product by the reciprocal of the
-determinant word; the determinant is reduced and inverted once per directed
-cut whose basis is nonempty. The binary columns are read from the host by
-identifier and are not stored.
+/-! The stored strips of a host as words at every chosen prime. For every
+directed cut at every split, the archive stores the numerator of its
+projection, one integer per vertex of the source shore and element of the
+basis, and the determinant of the Gram matrix of the basis (`asStrip` reads
+them in FromLists, and the boards of Section 19 store them).
+
+The stored entries are reduced once for the whole signed run: per entry, one
+remainder tree of Section 26 over the magnitude of the entry, run by the
+framed recursions, reduces it to the words of every prime of the chosen list
+(`Batch.remaindersRun`): one reduction per entry at the total length of the
+list. At each prime the words of a residue are then formed by one negation of
+a negative entry and one product by the reciprocal of the determinant word,
+the determinant being reduced and inverted once per directed cut: at most one
+cube of the word rate per stored entry. The binary columns are read from the
+host by identifier and are not stored.
 
 At rank bound `r` the stored entries of a hierarchy number at most `r` times
 the vertices times the depth, the bound of the boards of Section 19, and
-every entry fits the magnitude bits of the radius at `r`. So the conversion of
-all stored strips costs at most twice that many cubes of the word rate at that
-magnitude. At a prime coprime to the determinant, the converted words are the
-first column of the stored strip: the entry of the strip is the sum over the
-basis of the converted words times the binary column. -/
+every entry fits the magnitude bits of the radius at `r`. So the words of all
+residues cost at most one cube of the word rate per stored entry, and the
+shared reduction at most that many times the columns `treeCube` of one
+remainder tree over the list. At a prime of the list coprime to the
+determinant, the converted words are the first column of the stored strip:
+the entry of the strip is the sum over the basis of the converted words times
+the binary column. -/
 
 noncomputable section
 namespace DyadicRank.Sparse
@@ -69,7 +78,7 @@ theorem det_lt_entryBits (R : I → Finset J) (s : Finset I) (hs : 1 ≤ s.card)
       _ = s.card * (limit J * (s.card.factorial * limit J ^ s.card)) := by ring
   exact ((h1.trans h2).trans_lt (Nat.lt_succ_self _)).trans_le (Nat.le_pow_clog (by decide) _)
 
-/-! ### The words of the stored entries -/
+/-! ### The words of the stored entries from their residues -/
 
 /-- A prime coprime to an integer does not divide it: the integer is nonzero
 in the prime field. -/
@@ -98,77 +107,195 @@ theorem inverseWord_spec (b k p : ℕ) [Fact p.Prime] (hb : p ≤ 2^b) (det : �
   simp only [inverseWord, h1]
   rw [h2]
 
-/-- A stored entry as a word at a prime at most `2^b`: the reduced integer
-times the reciprocal of the determinant word, with the columns of the
-reduction and of the product. -/
-def entryWord (b k p : ℕ) (hpr : p.Prime) (z det : ℤ) : ℕ × ℕ :=
+/-- A stored entry as a word at a prime from the word of its magnitude at that
+prime: negated when the entry is negative, times the reciprocal of the
+determinant word, with the columns of the products. -/
+def entryWordOf (b p : ℕ) (hpr : p.Prime) (z : ℤ) (a inv : ℕ) : ℕ × ℕ :=
   letI : Fact p.Prime := ⟨hpr⟩
-  let a := Bits.reduce b p k z
-  let t := Bits.times b p a.1 b (inverseWord b k p hpr det).1
-  (t.1, a.2 + t.2)
+  let s := if z < 0 then Bits.times b p (p-1) b a else (a, 0)
+  let t := Bits.times b p s.1 b inv
+  (t.1, s.2 + t.2)
+
+/-- The columns of a power do not depend on its word: two products per bit. -/
+private theorem power_columns (b p x : ℕ) : ∀ (m y : ℕ),
+    (Bits.power b p x m y).2 = 2 * m * Bits.productCost b := by
+  intro m
+  induction m with
+  | zero => intro y; simp [Bits.power]
+  | succ m ih =>
+    intro y
+    simp only [Bits.power, ih, Bits.times_cost]
+    unfold Bits.productCost
+    ring
+
+/-- The reciprocal word costs the reduction and the power, whatever the
+determinant. -/
+theorem inverseWord_columns (b k p : ℕ) (hpr : p.Prime) (det : ℤ) :
+    (inverseWord b k p hpr det).2 = 4*(b+1)*k + 2*b*Bits.productCost b := by
+  have h1 : (Bits.reduce b p k det).2 = 4*(b+1)*k := by
+    simp only [Bits.reduce]
+    exact Bits.times_cost b p _ _ _
+  simp only [inverseWord, h1, Bits.reciprocal, power_columns]
 
 /-- The entry word is the residue of the stored entry divided by the residue
-of the determinant, in the columns of the reduction and of the product. -/
-theorem entryWord_spec (b k p : ℕ) [Fact p.Prime] (hb : p ≤ 2^b) (z det : ℤ)
-    (hz : z.natAbs < 2^k) (hd : det.natAbs < 2^k) (hn : (det : ZMod p) ≠ 0) :
-    entryWord b k p Fact.out z det =
-      (((z : ZMod p) / (det : ZMod p)).val, 4*(b+1)*k + Bits.productCost b) := by
-  have h1 := Bits.reduce_spec b hb k z hz
-  have h2 := inverseWord_spec b k p hb det hd hn
-  have h3 := Bits.times_spec b hb (z : ZMod p) (det : ZMod p)⁻¹
-  simp only [entryWord, h1, congrArg Prod.fst h2]
-  rw [h3]
+of the determinant, in the columns of at most two products. -/
+theorem entryWordOf_spec (b : ℕ) [Fact p.Prime] (hb : p ≤ 2^b) (z det : ℤ) (a inv : ℕ)
+    (ha : a = ((z.natAbs : ZMod p)).val) (hinv : inv = ((det : ZMod p)⁻¹).val) :
+    entryWordOf b p Fact.out z a inv =
+      (((z : ZMod p) / (det : ZMod p)).val,
+        (if z < 0 then Bits.productCost b else 0) + Bits.productCost b) := by
+  have hcast : (z.natAbs : ZMod p) = (if z < 0 then -(z : ZMod p) else (z : ZMod p)) := by
+    split
+    · next hn' =>
+      have he : (z.natAbs : ℤ) = -z := by omega
+      exact by simpa using congrArg (fun z : ℤ => (z : ZMod p)) he
+    · next hn' =>
+      have he : (z.natAbs : ℤ) = z := by omega
+      exact by simpa using congrArg (fun z : ℤ => (z : ZMod p)) he
+  simp only [entryWordOf]
+  by_cases hn' : z < 0
+  · rw [ite_eq_left hn', ite_eq_left hn', ← Bits.neg_one_word (p := p), ha,
+      Bits.times_spec b hb, neg_one_mul, hcast, ite_eq_left hn', neg_neg, hinv,
+      Bits.times_spec b hb, div_eq_mul_inv]
+    rfl
+  · rw [ite_eq_right hn', ite_eq_right hn', ha, hcast, ite_eq_right hn', hinv,
+      Bits.times_spec b hb, div_eq_mul_inv]
+    rfl
+
+/-- The columns of a word formed from a residue are at most two products. -/
+theorem entryWordOf_columns (b p : ℕ) (hpr : p.Prime) (z : ℤ) (a inv : ℕ) :
+    (entryWordOf b p hpr z a inv).2 =
+      (if z < 0 then Bits.productCost b else 0) + Bits.productCost b := by
+  simp only [entryWordOf]
+  split
+  · simp only [Bits.times_cost]
+    rfl
+  · simp only [Bits.times_cost]
+    rfl
+
+/-! ### The stored entries reduced once for the whole run -/
+
+/-- A stored entry at the primes of a list: the words of the magnitude of the
+entry at every prime of the list, by one remainder tree over the magnitude run
+by the framed recursions (Section 26); with the sign of the entry and the
+columns of the tree. -/
+def entryResidues (ps : List ℕ) (z : ℤ) : List ℕ × Bool × ℕ :=
+  let t := Batch.remaindersRun Fermat.framed Fermat.framedDivider ps z.natAbs
+  (t.1, decide (z < 0), t.2)
+
+/-- The shared reduction returns the residues of the magnitude at the primes
+of the list. -/
+theorem entryResidues_words (ps : List ℕ) (h : ∀ q ∈ ps, 0 < q) (z : ℤ) :
+    (entryResidues ps z).1 = ps.map (z.natAbs % ·) :=
+  (Batch.remainders_framed ps h z.natAbs).1
+
+/-- The sign kept with the residues is the sign of the entry. -/
+theorem entryResidues_sign (ps : List ℕ) (z : ℤ) :
+    (entryResidues ps z).2.1 = decide (z < 0) := rfl
+
+/-- The columns of the shared reduction of one entry are those of its
+remainder tree, within the bound of `Batch.remainders_framed`. -/
+theorem entryResidues_columns (ps : List ℕ) (h : ∀ q ∈ ps, 0 < q) (z : ℤ) :
+    (entryResidues ps z).2.2 ≤
+      Newton.framedRate Fermat.framedRate (Batch.bits z.natAbs + ((ps.map Batch.bits).sum + 1)) +
+        3 * Nat.clog 2 ps.length *
+          Newton.framedRate Fermat.framedRate (2 * ((ps.map Batch.bits).sum + 1)) :=
+  (Batch.remainders_framed ps h z.natAbs).2
+
+/-- The word of the magnitude of a stored entry at the `j`-th place of a list:
+the `j`-th word of the shared reduction. -/
+def residueAt (ps : List ℕ) (z : ℤ) (j : ℕ) : ℕ := ((entryResidues ps z).1)[j]!
+
+/-- The word of the shared reduction at the `j`-th prime of a list of positive
+moduli is the residue of the magnitude at that prime. -/
+theorem residueAt_eq (ps : List ℕ) (h : ∀ q ∈ ps, 0 < q) (z : ℤ) (j : ℕ) (hj : j < ps.length) :
+    residueAt ps z j = z.natAbs % ps.get ⟨j, hj⟩ := by
+  have e : (entryResidues ps z).1 = ps.map (z.natAbs % ·) := entryResidues_words ps h z
+  show ((entryResidues ps z).1)[j]! = _
+  rw [e]
+  simp only [hj, List.length_map, getElem!_pos, List.getElem_map]
   rfl
 
-/-- The stored entries of the projection of a basis on words: for every vertex
-and basis element, the word of the numerator entry divided by the determinant
-word. -/
-def numeratorWords (b k p : ℕ) (hpr : p.Prime) (R : I → Finset J) (u : Finset I) :
-    Matrix I u ℕ :=
-  Matrix.of fun x i => (entryWord b k p hpr (numerator R u x i) (gram R u).det).1
+/-- The columns of one remainder tree over a list of at most `T` moduli of at
+most `2^b` bits, reducing an integer of at most `k` magnitude bits: the bound
+of `Batch.remainders_framed`, the root reduction at the total length and the
+descent. -/
+def treeCube (b k T : ℕ) : ℕ :=
+  Newton.framedRate Fermat.framedRate (k + (T * (b+1) + 1)) +
+    3 * Nat.clog 2 T * Newton.framedRate Fermat.framedRate (2 * (T * (b+1) + 1))
 
-/-- The entry of the stored strip of a directed cut at a vertex of the source
-shore, in terms of the stored table and determinant. -/
-theorem asStrip_entry (K : Type) [Field K] (N : V → List V) (s t : Finset V) (x : V)
-    (hx : x ∈ s) (y : V) :
-    entry (asStrip K N s t) x y =
-      ∑ i : (plan (support N s t) (listing s)).ids,
-        ((table (support N s t) (plan (support N s t) (listing s)).ids ⟨x, hx⟩ i : K) /
-            ((gram (support N s t) (plan (support N s t) (listing s)).ids).det : K)) *
-          (binary (support N s t) i.val y : K) := by
-  simp only [entry, asStrip, List.map_map, Function.comp_def, dite_eq_left hx, sum_map_toList]
+theorem treeCube_pos (b k T : ℕ) : 0 < treeCube b k T := by
+  have hX : 0 < k + (T * (b+1) + 1) := by omega
+  have h1 : 0 < Newton.framedRate Fermat.framedRate (k + (T * (b+1) + 1)) := by
+    apply Nat.pos_of_ne_zero
+    intro h0
+    have hq := Fermat.framed_quasi_le (k + (T * (b+1) + 1))
+    rw [h0] at hq
+    have h2 : 0 < (k + (T * (b+1) + 1)) * (Nat.clog 2 (k + (T * (b+1) + 1)) + 1) :=
+      Nat.mul_pos hX (Nat.succ_pos _)
+    omega
+  unfold treeCube
+  omega
 
-/-- At a prime coprime to the determinant of the Gram matrix of the basis of a
-directed cut, the entry of the stored strip at a vertex of the source shore is
-the sum over the basis of the stored entries on words times the binary column:
-the words are the first column of the stored strip. -/
-theorem asStrip_entry_words {p : ℕ} [Fact p.Prime] (b k : ℕ) (hb : p ≤ 2^b)
-    (N : V → List V) (s t : Finset V) (x : V) (hx : x ∈ s) (y : V)
-    (hk : entryBits V ((plan (support N s t) (listing s)).ids).card ≤ k)
-    (hco : p.Coprime ((gram (support N s t) (plan (support N s t) (listing s)).ids).det).natAbs) :
-    entry (asStrip (ZMod p) N s t) x y =
-      ∑ i : (plan (support N s t) (listing s)).ids,
-        (((numeratorWords b k p Fact.out (support N s t)
-            (plan (support N s t) (listing s)).ids ⟨x, hx⟩ i : ℕ) : ZMod p) *
-          (binary (support N s t) i.val y : ZMod p)) := by
-  rw [asStrip_entry (ZMod p) N s t x hx y, table_eq]
-  rcases Nat.eq_zero_or_pos ((plan (support N s t) (listing s)).ids).card with h0 | hpos
-  · have hu : (plan (support N s t) (listing s)).ids = ∅ := Finset.card_eq_zero.mp h0
-    rw [hu]
-    simp
-  · have hn : ((gram (support N s t) (plan (support N s t) (listing s)).ids).det : ZMod p) ≠ 0 :=
-      int_cast_ne_zero Fact.out hco
-    have hz (i : (plan (support N s t) (listing s)).ids) :
-        (numerator (support N s t) (plan (support N s t) (listing s)).ids ⟨x, hx⟩ i).natAbs < 2 ^ k :=
-      (numerator_lt_entryBits _ _ le_rfl _ i).trans_le
-        (Nat.pow_le_pow_right (by decide : 0 < 2) hk)
-    have hd : ((gram (support N s t) (plan (support N s t) (listing s)).ids).det).natAbs < 2 ^ k :=
-      (det_lt_entryBits _ _ hpos).trans_le (Nat.pow_le_pow_right (by decide : 0 < 2) hk)
-    refine sum_congr rfl fun i _ => ?_
-    rw [numeratorWords, Matrix.of_apply, entryWord_spec b k p hb _ _ (hz i) hd hn]
-    simp
+private theorem sum_bits_le (ps : List ℕ) (b : ℕ) (hp : ∀ q ∈ ps, q ≤ 2^b) :
+    (ps.map Batch.bits).sum ≤ ps.length * (b+1) := by
+  induction ps with
+  | nil => simp
+  | cons q ps ih =>
+    simp only [List.map_cons, List.sum_cons, List.length_cons]
+    have h1 : Batch.bits q ≤ b + 1 := Batch.bits_le (by
+      have hq := hp q List.mem_cons_self
+      have h2 : 0 < 2^b := pow_pos (by decide) b
+      rw [pow_succ]
+      omega)
+    have h2 := ih (fun r hr => hp r (List.mem_cons_of_mem _ hr))
+    have e : (ps.length + 1) * (b+1) = ps.length * (b+1) + (b+1) := by ring
+    omega
 
-/-! ### The columns of the conversion -/
+/-- One stored entry of at most `k` magnitude bits is reduced to the words of
+at most `T` primes of at most `2^b` bits within `treeCube`. -/
+theorem entryResidues_le (ps : List ℕ) (h : ∀ q ∈ ps, 0 < q) (hp : ∀ q ∈ ps, q ≤ 2^b)
+    (hlt : ps.length ≤ T) {z : ℤ} (hz : z.natAbs < 2^k) :
+    (entryResidues ps z).2.2 ≤ treeCube b k T := by
+  have hM : Batch.Rate (Newton.framedRate Fermat.framedRate) :=
+    Newton.framedRate_spec Fermat.framedRate_spec
+  have h1 : Batch.bits z.natAbs ≤ k := Batch.bits_le hz
+  have h2 : (ps.map Batch.bits).sum ≤ T * (b+1) :=
+    (sum_bits_le ps b hp).trans (Nat.mul_le_mul_right _ hlt)
+  have h3 : Nat.clog 2 ps.length ≤ Nat.clog 2 T := Nat.clog_mono_right 2 hlt
+  refine (entryResidues_columns ps h z).trans ?_
+  unfold treeCube
+  have e1 : Newton.framedRate Fermat.framedRate (Batch.bits z.natAbs + ((ps.map Batch.bits).sum + 1)) ≤
+      Newton.framedRate Fermat.framedRate (k + (T * (b+1) + 1)) :=
+    hM.mono (by omega)
+  have e2 : Newton.framedRate Fermat.framedRate (2 * ((ps.map Batch.bits).sum + 1)) ≤
+      Newton.framedRate Fermat.framedRate (2 * (T * (b+1) + 1)) :=
+    hM.mono (by omega)
+  have e3 : 3 * Nat.clog 2 ps.length *
+      Newton.framedRate Fermat.framedRate (2 * ((ps.map Batch.bits).sum + 1)) ≤
+      3 * Nat.clog 2 T * Newton.framedRate Fermat.framedRate (2 * (T * (b+1) + 1)) :=
+    Nat.mul_le_mul (Nat.mul_le_mul_left _ h3) e2
+  omega
+
+/-! ### A stored entry as a word at a prime of the list -/
+
+/-- A stored entry as a word at the `j`-th prime of a list: its residue of the
+shared reduction at that prime, negated for a negative entry, times the
+reciprocal of the determinant word; with the columns of the products. -/
+def entryWordAt (b k : ℕ) (ps : List ℕ) (det z : ℤ) (j : ℕ) (hj : j < ps.length)
+    (hpr : (ps.get ⟨j, hj⟩).Prime) : ℕ × ℕ :=
+  entryWordOf b (ps.get ⟨j, hj⟩) hpr z (residueAt ps z j)
+    (inverseWord b k (ps.get ⟨j, hj⟩) hpr det).1
+
+/-- The columns of a word formed at a prime of the list are at most two
+products. -/
+theorem entryWordAt_columns (b k : ℕ) (ps : List ℕ) (det z : ℤ) (j : ℕ) (hj : j < ps.length)
+    (hpr : (ps.get ⟨j, hj⟩).Prime) :
+    (entryWordAt b k ps det z j hj hpr).2 =
+      (if z < 0 then Bits.productCost b else 0) + Bits.productCost b := by
+  simp only [entryWordAt, entryWordOf_columns]
+
+/-! ### The basis of a directed cut and the count of its entries -/
 
 /-- The basis of a directed cut has at most the rank of the cut. -/
 theorem cut_basis_le (N : V → List V) (s t : Finset V) {r : ℕ}
@@ -215,20 +342,168 @@ theorem stripEntries_le (N : V → List V) (r : ℕ) (d : ℕ) (vs : List V)
             (Nat.mul_le_mul_left _ h4)
       _ = r * vs.length * (d+1) := by rw [← hlen]; ring
 
-/-- The columns of converting the strips of one directed cut to words modulo a
-prime at most `2^b`: per stored entry one reduction at `k` magnitude bits and
-one product by the reciprocal of the determinant, and for a nonempty basis the
-reduction of the determinant and its reciprocal. -/
+/-! ### The shared reduction of the strips of the hierarchy -/
+
+/-- The stored entries of a directed cut at the primes of a list, reduced by
+the shared remainder trees. -/
+def cutResidues (ps : List ℕ) (N : V → List V) (l r : List V) :
+    ∀ (_x : l.toFinset) (_i : (plan (support N l.toFinset r.toFinset) (listing l.toFinset)).ids),
+      List ℕ × Bool × ℕ :=
+  fun x i => entryResidues ps
+    (numerator (support N l.toFinset r.toFinset)
+      (plan (support N l.toFinset r.toFinset) (listing l.toFinset)).ids x i)
+
+/-- The columns of the remainder trees of the stored entries of a directed
+cut. -/
+def cutTreeColumns (ps : List ℕ) (N : V → List V) (l r : List V) : ℕ :=
+  ∑ x : l.toFinset, ∑ i : (plan (support N l.toFinset r.toFinset) (listing l.toFinset)).ids,
+    (cutResidues ps N l r x i).2.2
+
+/-- The shared reduction of the strips of a directed cut costs at most one
+`treeCube` per stored entry. -/
+theorem cutTreeColumns_le (ps : List ℕ) (N : V → List V) (l r : List V) (b k T : ℕ)
+    (h : ∀ q ∈ ps, 0 < q) (hp : ∀ q ∈ ps, q ≤ 2^b) (hlt : ps.length ≤ T) {r' : ℕ}
+    (hr : ((plan (support N l.toFinset r.toFinset) (listing l.toFinset)).ids).card ≤ r')
+    (hk : entryBits V r' ≤ k) :
+    cutTreeColumns ps N l r ≤
+      l.toFinset.card * ((plan (support N l.toFinset r.toFinset) (listing l.toFinset)).ids).card *
+        treeCube b k T := by
+  have hle : ∀ x : l.toFinset,
+      ∀ i : (plan (support N l.toFinset r.toFinset) (listing l.toFinset)).ids,
+      (cutResidues ps N l r x i).2.2 ≤ treeCube b k T := by
+    intro x i
+    have hz := numerator_lt_entryBits (support N l.toFinset r.toFinset)
+      (plan (support N l.toFinset r.toFinset) (listing l.toFinset)).ids hr x i
+    exact entryResidues_le ps h hp hlt (hz.trans_le (Nat.pow_le_pow_right (by decide) hk))
+  unfold cutTreeColumns
+  calc ∑ x : l.toFinset, ∑ i : (plan (support N l.toFinset r.toFinset) (listing l.toFinset)).ids,
+        (cutResidues ps N l r x i).2.2
+      ≤ ∑ x : l.toFinset, ∑ i : (plan (support N l.toFinset r.toFinset) (listing l.toFinset)).ids,
+        treeCube b k T :=
+        Finset.sum_le_sum fun x _ => Finset.sum_le_sum fun i _ => hle x i
+    _ = l.toFinset.card *
+          ((plan (support N l.toFinset r.toFinset) (listing l.toFinset)).ids).card *
+          treeCube b k T := by
+        simp only [Finset.sum_const, Finset.card_univ, nsmul_eq_mul, Fintype.card_coe,
+          Nat.cast_id]
+        ring
+
+/-- The columns of the shared reduction of the strips of the hierarchy of a
+host to the words of the primes of a list. -/
+def treeColumns (ps : List ℕ) (N : V → List V) : ℕ → List V → ℕ
+  | 0, _ => 0
+  | d+1, vs =>
+    let l := left vs
+    let r := right vs
+    treeColumns ps N d l + treeColumns ps N d r +
+      cutTreeColumns ps N l r + cutTreeColumns ps N r l
+
+/-- At rank bound `r`, the shared reduction of the strips of a hierarchy on a
+list of vertices at depth `d` costs at most `r` times the length of the list
+times the depth `treeCube`s. -/
+theorem treeColumns_le (ps : List ℕ) (N : V → List V) (b k T : ℕ) (h : ∀ q ∈ ps, 0 < q)
+    (hp : ∀ q ∈ ps, q ≤ 2^b) (hlt : ps.length ≤ T) (r : ℕ) (hk : entryBits V r ≤ k) (d : ℕ)
+    (vs : List V) (hb : bounded (host N) r d vs) :
+    treeColumns ps N d vs ≤ (r * vs.length * d) * treeCube b k T := by
+  induction d generalizing vs with
+  | zero => simp [treeColumns]
+  | succ d ih =>
+    obtain ⟨hx, hy, hl, hr⟩ := split_bounds hb
+    have hlen : (left vs).length + (right vs).length = vs.length := by
+      rw [← List.length_append, join]
+    have hcut (a c : List V) (hc : (cut (host N) a.toFinset c.toFinset).rank ≤ r) :
+        cutTreeColumns ps N a c ≤ (r * a.length) * treeCube b k T := by
+      refine (cutTreeColumns_le ps N a c b k T h hp hlt (cut_basis_le N _ _ hc) hk).trans ?_
+      have hcard : a.toFinset.card ≤ a.length := a.toFinset_card_le
+      have hmul : a.toFinset.card *
+          ((plan (support N a.toFinset c.toFinset) (listing a.toFinset)).ids).card ≤
+          a.toFinset.card * r :=
+        Nat.mul_le_mul_left _ (cut_basis_le N _ _ hc)
+      rw [Nat.mul_comm r a.length]
+      exact (Nat.mul_le_mul_right (treeCube b k T) hmul).trans
+        (Nat.mul_le_mul_right (treeCube b k T) (Nat.mul_le_mul_right r hcard))
+    simp only [treeColumns]
+    calc treeColumns ps N d (left vs) + treeColumns ps N d (right vs) +
+          cutTreeColumns ps N (left vs) (right vs) + cutTreeColumns ps N (right vs) (left vs)
+      ≤ (r * (left vs).length * d) * treeCube b k T + (r * (right vs).length * d) * treeCube b k T +
+          (r * (left vs).length) * treeCube b k T + (r * (right vs).length) * treeCube b k T :=
+        add_le_add (add_le_add (add_le_add (ih (left vs) hl) (ih (right vs) hr))
+          (hcut _ _ hx)) (hcut _ _ hy)
+      _ = (r * vs.length * (d+1)) * treeCube b k T := by rw [← hlen]; ring
+
+/-! ### The words of each residue from the shared reduction -/
+
+/-- The entry of the stored strip of a directed cut at a vertex of the source
+shore, in terms of the stored table and determinant. -/
+theorem asStrip_entry (K : Type) [Field K] (N : V → List V) (s t : Finset V) (x : V)
+    (hx : x ∈ s) (y : V) :
+    entry (asStrip K N s t) x y =
+      ∑ i : (plan (support N s t) (listing s)).ids,
+        ((table (support N s t) (plan (support N s t) (listing s)).ids ⟨x, hx⟩ i : K) /
+            ((gram (support N s t) (plan (support N s t) (listing s)).ids).det : K)) *
+          (binary (support N s t) i.val y : K) := by
+  simp only [entry, asStrip, List.map_map, Function.comp_def, dite_eq_left hx, sum_map_toList]
+
+/-- At the `j`-th prime of a list of positive moduli, that prime being coprime
+to the determinant of the Gram matrix of the basis of a directed cut, the
+entry of the stored strip at a vertex of the source shore is the sum over the
+basis of the entry words from the shared reduction at that prime times the
+binary column. -/
+theorem asStrip_entry_words (b k : ℕ) (ps : List ℕ) (h : ∀ q ∈ ps, 0 < q) (j : ℕ)
+    (hj : j < ps.length) (hb : ps.get ⟨j, hj⟩ ≤ 2^b) [Fact (ps.get ⟨j, hj⟩).Prime]
+    (N : V → List V) (s t : Finset V) (x : V) (hx : x ∈ s) (y : V)
+    (hk : entryBits V ((plan (support N s t) (listing s)).ids).card ≤ k)
+    (hco : (ps.get ⟨j, hj⟩).Coprime
+      ((gram (support N s t) (plan (support N s t) (listing s)).ids).det).natAbs) :
+    entry (asStrip (ZMod (ps.get ⟨j, hj⟩)) N s t) x y =
+      ∑ i : (plan (support N s t) (listing s)).ids,
+        (((entryWordAt b k ps
+            ((gram (support N s t) (plan (support N s t) (listing s)).ids).det)
+            (numerator (support N s t) (plan (support N s t) (listing s)).ids ⟨x, hx⟩ i)
+            j hj Fact.out).1 : ℕ) : ZMod (ps.get ⟨j, hj⟩)) *
+          (binary (support N s t) i.val y : ZMod (ps.get ⟨j, hj⟩)) := by
+  rw [asStrip_entry _ N s t x hx y, table_eq]
+  rcases Nat.eq_zero_or_pos ((plan (support N s t) (listing s)).ids).card with h0 | hpos
+  · have hu : (plan (support N s t) (listing s)).ids = ∅ := Finset.card_eq_zero.mp h0
+    rw [hu]
+    simp
+  · have hn : ((gram (support N s t) (plan (support N s t) (listing s)).ids).det :
+        ZMod (ps.get ⟨j, hj⟩)) ≠ 0 := int_cast_ne_zero Fact.out hco
+    have hz (i : (plan (support N s t) (listing s)).ids) :
+        (numerator (support N s t) (plan (support N s t) (listing s)).ids ⟨x, hx⟩ i).natAbs <
+          2 ^ k :=
+      (numerator_lt_entryBits _ _ le_rfl _ i).trans_le
+        (Nat.pow_le_pow_right (by decide : 0 < 2) hk)
+    have hd : ((gram (support N s t) (plan (support N s t) (listing s)).ids).det).natAbs < 2 ^ k :=
+      (det_lt_entryBits _ _ hpos).trans_le (Nat.pow_le_pow_right (by decide : 0 < 2) hk)
+    refine sum_congr rfl fun i _ => ?_
+    have hv := entryWordOf_spec b hb
+      (numerator (support N s t) (plan (support N s t) (listing s)).ids ⟨x, hx⟩ i)
+      ((gram (support N s t) (plan (support N s t) (listing s)).ids).det)
+      (residueAt ps _ j)
+      ((inverseWord b k _ Fact.out
+        ((gram (support N s t) (plan (support N s t) (listing s)).ids).det)).1)
+      (by rw [residueAt_eq ps h _ j hj, ZMod.val_natCast])
+      (congrArg Prod.fst (inverseWord_spec b k _ hb _ hd hn))
+    simp only [entryWordAt]
+    rw [hv, ZMod.natCast_zmod_val]
+
+/-! ### The columns of the words of each residue -/
+
+/-- The columns of the words of the strips of one directed cut at a prime of
+the list at most `2^b`: per stored entry at most two products, the negation of
+a negative entry and the product by the reciprocal of the determinant, and for
+a nonempty basis the reduction of the determinant and its reciprocal. -/
 def cutStripColumns (b k : ℕ) (N : V → List V) (l r : List V) : ℕ :=
   let d := ((plan (support N l.toFinset r.toFinset) (listing l.toFinset)).ids).card
-  l.length * d * (4*(b+1)*k + Bits.productCost b) +
+  l.length * d * (2 * Bits.productCost b) +
     (if d = 0 then 0 else 4*(b+1)*k + 2*b*Bits.productCost b)
 
-/-- The conversion of one directed cut costs at most two cubes of the word
+/-- The words of one directed cut at a prime cost at most one cube of the word
 rate per stored entry. -/
 theorem cutStripColumns_le (b k : ℕ) (N : V → List V) (l r : List V) :
     cutStripColumns b k N l r ≤
-      2 * (l.length * ((plan (support N l.toFinset r.toFinset) (listing l.toFinset)).ids).card) *
+      (l.length * ((plan (support N l.toFinset r.toFinset) (listing l.toFinset)).ids).card) *
         Bits.perCube b k := by
   let d := ((plan (support N l.toFinset r.toFinset) (listing l.toFinset)).ids).card
   have hd : d ≤ l.toFinset.card := by
@@ -246,32 +521,33 @@ theorem cutStripColumns_le (b k : ℕ) (N : V → List V) (l r : List V) :
         exact absurd h2 h
       | cons a l => simp
     have hld : 1 ≤ l.length * d := Nat.mul_pos hl h1d
-    calc l.length * d * (4*(b+1)*k + Bits.productCost b) + (4*(b+1)*k + 2*b*Bits.productCost b)
-        ≤ l.length * d * (4*(b+1)*k + Bits.productCost b) +
+    calc l.length * d * (2 * Bits.productCost b) + (4*(b+1)*k + 2*b*Bits.productCost b)
+        ≤ l.length * d * (2 * Bits.productCost b) +
           l.length * d * (4*(b+1)*k + 2*b*Bits.productCost b) :=
           Nat.add_le_add_left (Nat.le_mul_of_pos_left _ hld) _
-      _ = l.length * d * (2 * (4*(b+1)*k) + Bits.productCost b + 2*b*Bits.productCost b) := by ring
-      _ ≤ l.length * d * (2 * Bits.perCube b k) := by
+      _ = l.length * d * (4*(b+1)*k + (2*b+2) * Bits.productCost b) := by ring
+      _ ≤ l.length * d * Bits.perCube b k := by
         refine Nat.mul_le_mul_left _ ?_
-        have h1 : (2*b+1)*Bits.productCost b = 2*b*Bits.productCost b + Bits.productCost b := by
-          ring
-        unfold Bits.perCube
+        have e : (2*b+2) * Bits.productCost b = (2*b+1) * Bits.productCost b +
+            Bits.productCost b := by ring
+        unfold Bits.perCube Bits.cellCost
         omega
-      _ = 2 * (l.length * d) * Bits.perCube b k := by ring
+      _ = (l.length * d) * Bits.perCube b k := by ring
 
-/-- The columns of converting the strips of the hierarchy of a host to words. -/
+/-- The columns of the words of the strips of the hierarchy of a host at a
+prime of the list. -/
 def stripColumns (b k : ℕ) (N : V → List V) : ℕ → List V → ℕ
   | 0, _ => 0
   | d+1, vs =>
     stripColumns b k N d (left vs) + stripColumns b k N d (right vs) +
       cutStripColumns b k N (left vs) (right vs) + cutStripColumns b k N (right vs) (left vs)
 
-/-- At rank bound `r`, the conversion of the strips of a hierarchy on a list
-of vertices at depth `d` costs at most two cubes of the word rate per stored
-entry, `r` times the length of the list times the depth. -/
+/-- At rank bound `r`, the words of the strips of a hierarchy on a list of
+vertices at depth `d` cost at most one cube of the word rate per stored entry,
+`r` times the length of the list times the depth. -/
 theorem stripColumns_le (b k : ℕ) (N : V → List V) (r : ℕ) (d : ℕ) (vs : List V)
     (h : bounded (host N) r d vs) :
-    stripColumns b k N d vs ≤ 2 * Bits.perCube b k * (r * vs.length * d) := by
+    stripColumns b k N d vs ≤ Bits.perCube b k * (r * vs.length * d) := by
   induction d generalizing vs with
   | zero => simp [stripColumns]
   | succ d ih =>
@@ -279,27 +555,27 @@ theorem stripColumns_le (b k : ℕ) (N : V → List V) (r : ℕ) (d : ℕ) (vs :
     have hlen : (left vs).length + (right vs).length = vs.length := by
       rw [← List.length_append, join]
     have hcut (a c : List V) (hc : (cut (host N) a.toFinset c.toFinset).rank ≤ r) :
-        cutStripColumns b k N a c ≤ 2 * Bits.perCube b k * (r * a.length) := by
+        cutStripColumns b k N a c ≤ Bits.perCube b k * (r * a.length) := by
       calc cutStripColumns b k N a c
-          ≤ 2 * (a.length *
+          ≤ (a.length *
             ((plan (support N a.toFinset c.toFinset) (listing a.toFinset)).ids).card) *
             Bits.perCube b k := cutStripColumns_le b k N a c
-        _ = 2 * Bits.perCube b k *
+        _ = Bits.perCube b k *
             (a.length * ((plan (support N a.toFinset c.toFinset) (listing a.toFinset)).ids).card) := by
           ring
-        _ ≤ 2 * Bits.perCube b k * (r * a.length) := by
+        _ ≤ Bits.perCube b k * (r * a.length) := by
           refine Nat.mul_le_mul_left _ ?_
           rw [Nat.mul_comm]
           exact Nat.mul_le_mul_right _ (cut_basis_le N _ _ hc)
     simp only [stripColumns]
     calc stripColumns b k N d (left vs) + stripColumns b k N d (right vs) +
           cutStripColumns b k N (left vs) (right vs) + cutStripColumns b k N (right vs) (left vs)
-        ≤ 2 * Bits.perCube b k * (r * (left vs).length * d) +
-          2 * Bits.perCube b k * (r * (right vs).length * d) +
-          2 * Bits.perCube b k * (r * (left vs).length) +
-          2 * Bits.perCube b k * (r * (right vs).length) :=
+      ≤ Bits.perCube b k * (r * (left vs).length * d) +
+          Bits.perCube b k * (r * (right vs).length * d) +
+          Bits.perCube b k * (r * (left vs).length) +
+          Bits.perCube b k * (r * (right vs).length) :=
           add_le_add (add_le_add (add_le_add (ih (left vs) hl) (ih (right vs) hr))
             (hcut _ _ hx)) (hcut _ _ hy)
-      _ = 2 * Bits.perCube b k * (r * vs.length * (d+1)) := by rw [← hlen]; ring
+      _ = Bits.perCube b k * (r * vs.length * (d+1)) := by rw [← hlen]; ring
 
 end DyadicRank.Sparse

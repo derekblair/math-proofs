@@ -5,7 +5,8 @@ import MathProofs.DyadicRank.ProjectionCost
 the host tree. Distinct neighbor incidences are consumed at most once. The
 abstract price of a cut is its membership tests plus a probe-free price, and
 each part is summed over the host tree on its own. The probe-free price
-includes the adjugates of the projections at the schoolbook exponent. -/
+includes the adjugates of the projections and the reconstruction of their
+stored tables at the schoolbook exponent. -/
 noncomputable section
 namespace DyadicRank.Sparse
 open Finset
@@ -41,11 +42,13 @@ def prices (N : V → List V) (w : ℝ) : ℕ → List V → ℝ
 def probeRate (n r : ℕ) : ℝ := ((Nat.clog 2 n : ℝ)+1) * (2 * (r:ℝ)) + r
 
 /-- The row rate at exponent `w`: the eliminations of the merges at `w`, the
-tile products of the projections at `w`, and the adjugates of the projections
-at the schoolbook exponent, per vertex and per level. -/
+tile products of the projections at `w`, the adjugates of the projections and
+the reconstruction of their stored tables at the schoolbook exponent, per
+vertex and per level. -/
 def rowRate (V : Type) [Fintype V] (n r : ℕ) (w : ℝ) : ℝ :=
   ((Nat.clog 2 n : ℝ)+1) * logs n (limit V) * (2 * (r:ℝ))^w +
-  8 * logs (n+1) (limit V) * (r:ℝ)^w + 18 * logs (n+1) (limit V) * (r:ℝ)^3
+  8 * logs (n+1) (limit V) * (r:ℝ)^w + 18 * logs (n+1) (limit V) * (r:ℝ)^3 +
+  143 * (logs (n+1) (limit V) : ℝ)^2 * (r:ℝ)^3
 
 theorem cutPrice_le (N : V → List V) (r : ℕ) (w : ℝ) (s t : Finset V)
     (hw : 2 ≤ w) (hr : 1 ≤ r) (h : (cut (host N) s t).rank ≤ r) :

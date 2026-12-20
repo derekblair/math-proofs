@@ -66,13 +66,15 @@ theorem queries_le (N : Input n) (xs ys : List (Fin n)) (r : ℕ)
     unfold projectionPrice tiled
     split <;> positivity
   have h₁' : 0 ≤ adjugatePrice (Fin n) t.ids.card := adjugatePrice_nonneg _ _
+  have h₁'' : 0 ≤ crtPrice (Fin n) (Fintype.card xs.toFinset) t.ids.card := crtPrice_nonneg _ _ _
   change (((t.batches.map (fun s => queryCost xs (panel N xs ys).1 s s)).sum +
     queryCost xs (panel N xs ys).1 univ t.ids : ℕ) : ℝ) ≤ rate n *
     (factorPrice R (listing xs.toFinset) 2 + _)
   rw [Nat.cast_add, query_eq, card_univ]
-  change _ ≤ rate n * (bill R 2 t + t.ids.card * (mass R univ:ℝ) +
+  change _ ≤ rate n * (bill R 2 t + (t.ids.card : ℝ) * (mass R univ : ℝ) +
     projectionPrice (Fin n) (Fintype.card xs.toFinset) t.ids.card 2 +
-    adjugatePrice (Fin n) t.ids.card + (xs.length:ℝ)*r)
+    adjugatePrice (Fin n) t.ids.card + crtPrice (Fin n) (Fintype.card xs.toFinset) t.ids.card +
+    ((xs.length : ℝ) * (r : ℝ)))
   have h₂ : 0 ≤ (t.ids.card:ℝ)*mass R univ := by positivity
   have ha := he t.batches
   change _ ≤ rate n * bill R 2 t at ha
@@ -80,6 +82,7 @@ theorem queries_le (N : Input n) (xs ys : List (Fin n)) (r : ℕ)
   unfold rate at *
   have hp : 0 ≤ (height n:ℝ)+1 := by positivity
   unfold R at *
-  linarith [mul_le_mul_of_nonneg_left hf hp, mul_nonneg hp h₁, mul_nonneg hp h₁', mul_nonneg hp h₂]
+  linarith [mul_le_mul_of_nonneg_left hf hp, mul_nonneg hp h₁, mul_nonneg hp h₁', mul_nonneg hp h₁'',
+    mul_nonneg hp h₂]
 
 end DyadicRank.Route

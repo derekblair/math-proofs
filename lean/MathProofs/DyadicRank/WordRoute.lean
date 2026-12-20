@@ -44,7 +44,8 @@ theorem selectPanel_spec (N : Input n) (xs ys : List (Fin n)) :
     unfold cutPrice factorPrice
     dsimp only
     refine (le_add_of_nonneg_right (by positivity)).trans
-      ((le_add_of_nonneg_right ?_).trans (le_add_of_nonneg_right (adjugatePrice_nonneg _ _)))
+      ((le_add_of_nonneg_right ?_).trans ((le_add_of_nonneg_right (adjugatePrice_nonneg _ _)).trans
+        (le_add_of_nonneg_right (crtPrice_nonneg _ _ _))))
     unfold projectionPrice tiled
     split <;> positivity
   have hh : 0 ≤ cutPrice N 3 xs.toFinset ys.toFinset := by

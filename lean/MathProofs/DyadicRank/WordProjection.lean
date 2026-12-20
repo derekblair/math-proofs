@@ -2,6 +2,7 @@ import MathProofs.DyadicRank.WordProduct
 import MathProofs.DyadicRank.WordRoute
 import MathProofs.DyadicRank.ProjectionCost
 import MathProofs.DyadicRank.WordAdjugate
+import MathProofs.DyadicRank.Radix
 
 /-! The sparse plan of one factor in residue words. The basis comes from the
 word eliminations of WordPlan. For the projection, the integer overlaps are
@@ -11,15 +12,18 @@ reconstruction list avoids that determinant. The projection returns, with its
 columns, the pairs of each characteristic and the words fed at it. The fed
 words are the residues of the integer numerator, and the signed CRT of these
 residues over the reconstruction characteristics is the stored integer table
-of the plan: the word-level analogue of `table_eq`. The columns split into the
-tile products and the adjugates, and the adjugates are charged once per
-factor, at the adjugate price. The Gram entries of the plan are charged by
-WordProbes.
+of the plan: the word-level analogue of `table_eq`. The stored table is then
+reconstructed from the fed words, per entry, by the mixed-radix signed CRT of
+Section 17 (`Radix.recover`), and charged once per factor within the CRT
+price. The columns split into the tile products, the adjugates and the
+reconstruction; the adjugates are charged once per factor, at the adjugate
+price. The Gram entries of the plan are charged by WordProbes.
 
-One factor costs at most its probe-free price at the schoolbook exponent, the
-adjugates included, times the word rate `gramRate` of WordBasis at the width
-of the plan, and the plans of both orientations at every split of a host stay
-within `pricesElim N 3` times that rate. -/
+One factor costs at most its probe-free factor price at the schoolbook
+exponent, the adjugates and the reconstruction included, times the word rate
+`gramRate` of WordBasis at the width of the plan, and the plans of both
+orientations at every split of a host stay within `pricesElim N 3` times that
+rate. -/
 noncomputable section
 namespace DyadicRank.Bits
 open Sparse Finset Matrix
@@ -244,7 +248,7 @@ theorem feed_adjugateWords (b k p : ℕ) (hp : p.Prime) (hb : p ≤ 2^b) (R : I 
   rw [(adjugateWords_spec b k hp hb R s hg hD).1]
   exact feed_numerator b k p hp hb R s hx x y
 
-/-! ### The projection in words, its value and its two charges -/
+/-! ### The projection in words, its value and its three charges -/
 
 /-- One reconstruction characteristic of a basis on words: the prime, the
 words of the adjugate of the reduced Gram matrix, the words fed by them (the
@@ -297,6 +301,148 @@ def charWords (b k : ℕ) (R : I → Finset J) (s : Finset I) (p : {p : ℕ // p
   ⟨p.val, A.1, F.1, A.2, F.2⟩
 
 omit [Fintype K] [DecidableEq K] in
+/-- The residue at `p` of an entry of the words of a list of pairs: the word
+of the first pair at the prime, zero at a prime without a pair. -/
+def entryResidue {s : Finset I} (x : I) (y : s) : List (ℕ × Matrix I s ℕ) → (p : ℕ) → ZMod p
+  | [], _ => 0
+  | (q, W) :: l, p => if q = p then (W x y : ZMod p) else entryResidue x y l p
+
+omit [Fintype I] [DecidableEq I] [Fintype K] [DecidableEq K] in
+/-- At a prime with a pair in the list, the residue is the common value at
+that prime of the words of all its pairs. -/
+theorem entryResidue_eq {s : Finset I} (x : I) (y : s) (l : List (ℕ × Matrix I s ℕ)) (p : ℕ) (z : ℤ)
+    (hm : ∃ W, (p, W) ∈ l)
+    (hv : ∀ q ∈ l, q.1 = p → ((q.2 x y : ℕ) : ZMod p) = (z : ZMod p)) :
+    entryResidue x y l p = (z : ZMod p) := by
+  induction l with
+  | nil => obtain ⟨W, hW⟩ := hm; exact absurd hW List.not_mem_nil
+  | cons h l ih =>
+    obtain ⟨q, W⟩ := h
+    simp only [entryResidue]
+    split
+    · next h =>
+      exact hv (q, W) List.mem_cons_self h
+    · next h =>
+      refine ih ?_ ?_
+      · obtain ⟨W', hW'⟩ := hm
+        rcases List.mem_cons.mp hW' with he | he
+        · exact absurd (congrArg Prod.fst he : p = q) (fun e => h e.symm)
+        · exact ⟨W', he⟩
+      · intro q' hq' hm'
+        exact hv q' (List.mem_cons_of_mem _ hq') hm'
+
+/-! ### The reconstruction of an entry from the fed words -/
+
+omit [Fintype K] [DecidableEq K] in
+private theorem adc_columns (b x y c : ℕ) : (adc b x y c).2 = b := by
+  induction b generalizing x y c with
+  | zero => rfl
+  | succ b ih =>
+    simp only [adc, ih]
+
+omit [Fintype K] [DecidableEq K] in
+private theorem power_columns (b p x : ℕ) : ∀ (k y : ℕ), (power b p x k y).2 = 2 * k * productCost b := by
+  intro k
+  induction k with
+  | zero => intro y; simp [power]
+  | succ k ih =>
+    intro y
+    simp only [power, ih, times_cost]
+    unfold productCost
+    ring
+
+omit [Fintype K] [DecidableEq K] in
+private theorem subtract_columns (b p x y : ℕ) :
+    (WordSieve.subtract b p x y).2 = productCost b + WordSieve.addCost b := by
+  simp only [WordSieve.subtract, times_cost, plus_cost, WordSieve.addCost]
+  unfold productCost
+  ring
+
+omit [Fintype K] [DecidableEq K] in
+private theorem digit_columns (b k B m x q y : ℕ) :
+    (Radix.digit b k B m x q y).2 = Radix.digitCost b k := by
+  simp only [Radix.digit, Radix.reduceNat, reciprocal, times_cost, plus_cost, subtract_columns,
+    power_columns, Radix.digitCost, WordSieve.addCost]
+  unfold productCost
+  ring
+
+omit [Fintype K] [DecidableEq K] in
+private theorem wide_columns (k x : ℕ) : ∀ (b y : ℕ), (Wide.multiply k x b y).2 = 2 * k * b := by
+  intro b
+  induction b with
+  | zero => intro y; rfl
+  | succ b ih =>
+    intro y
+    simp only [Wide.multiply, ih, adc_columns]
+    ring
+
+omit [Fintype K] [DecidableEq K] in
+private theorem step_columns (b k B q y : ℕ) (s : Radix.State) :
+    (Radix.step b k B q y s).columns = s.columns + Radix.fee b k := by
+  simp only [Radix.step, digit_columns, wide_columns, adc_columns]
+  unfold Radix.fee Radix.digitCost productCost
+  ring
+
+omit [Fintype K] [DecidableEq K] in
+private theorem accumulate_columns (b k B : ℕ) (v : ℕ → ℕ) (qs : List ℕ) :
+    (Radix.accumulate b k B v qs).columns = qs.length * Radix.fee b k := by
+  induction qs with
+  | nil => simp [Radix.accumulate]
+  | cons q qs ih =>
+    simp only [Radix.accumulate, step_columns, ih, List.length_cons, Nat.succ_mul]
+
+omit [Fintype K] [DecidableEq K] in
+/-- The columns of the mixed-radix reconstruction do not depend on its words:
+one step's fee per modulus and one column per bit of the width for the
+decode. -/
+theorem recover_columns (b k B : ℕ) (v : ℕ → ℕ) (qs : List ℕ) :
+    (Radix.recover b k B v qs).2 = qs.length * Radix.fee b k + k := by
+  simp only [Radix.recover, accumulate_columns, Wide.finish, adc_columns]
+
+omit [Fintype K] [DecidableEq K] in
+/-- The columns of one entry of the stored table reconstructed over a list of
+`ℓ` characteristics at word width `b`: the mixed-radix steps at the width
+`b·ℓ+1`, which holds the product of the list, and the final decode. -/
+def tableEntryColumns (b ℓ : ℕ) : ℕ := ℓ * Radix.fee b (b * ℓ + 1) + (b * ℓ + 1)
+
+omit [Fintype K] [DecidableEq K] in
+/-- One entry of the stored table of a basis reconstructed from the words fed
+at a list of primes: the mixed-radix signed CRT of Section 17 over the
+reconstruction characteristics at the words of the entry. -/
+def entryTable (b : ℕ) (R : I → Finset J) (s : Finset I) (l : List (ℕ × Matrix I s ℕ))
+    (x : I) (y : s) : ℤ × ℕ :=
+  Radix.recover b (b * (moduli (gram R s).det.natAbs (radius J s.card)).length + 1)
+    (radius J s.card)
+    (fun q => (entryResidue x y l q).val)
+    (moduli (gram R s).det.natAbs (radius J s.card))
+
+omit [Fintype I] [Fintype K] [DecidableEq K] in
+/-- The columns of one reconstructed entry are those of its steps and its
+decode. -/
+theorem entryTable_cost (b : ℕ) (R : I → Finset J) (s : Finset I) (l : List (ℕ × Matrix I s ℕ))
+    (x : I) (y : s) :
+    (entryTable b R s l x y).2 =
+      tableEntryColumns b (moduli (gram R s).det.natAbs (radius J s.card)).length := by
+  simp only [entryTable, recover_columns, tableEntryColumns]
+
+omit [Fintype K] [DecidableEq K] in
+/-- The stored table of a basis reconstructed from the words fed at a list of
+primes, with the columns of its entries. -/
+def tableWords (b : ℕ) (R : I → Finset J) (s : Finset I) (l : List (ℕ × Matrix I s ℕ)) :
+    Matrix I s ℤ × ℕ :=
+  (Matrix.of fun x y => (entryTable b R s l x y).1, ∑ x, ∑ y, (entryTable b R s l x y).2)
+
+omit [Fintype K] [DecidableEq K] in
+/-- The columns of the reconstructed table are those of its entries. -/
+theorem tableWords_cost (b : ℕ) (R : I → Finset J) (s : Finset I) (l : List (ℕ × Matrix I s ℕ)) :
+    (tableWords b R s l).2 =
+      Fintype.card I * s.card *
+        tableEntryColumns b (moduli (gram R s).det.natAbs (radius J s.card)).length := by
+  simp only [tableWords, entryTable_cost, Finset.sum_const, Finset.card_univ, nsmul_eq_mul,
+    Nat.cast_id, Fintype.card_coe]
+  ring
+
+omit [Fintype K] [DecidableEq K] in
 /-- The projection of a basis in words: for every reconstruction
 characteristic, the pair of the prime and the fed words (the tile products of
 the projection at that characteristic); the columns of the tile products at
@@ -309,23 +455,29 @@ structure WordProjection (I : Type) [Fintype I] (s : Finset I) where
   feedColumns : ℕ
   /-- The columns of the adjugates at every characteristic. -/
   adjugateColumns : ℕ
+  /-- The columns of the reconstruction of the stored table from the fed words. -/
+  tableColumns : ℕ
 
-/-- The columns of the projection in words: the tile products and the
-adjugates at every reconstruction characteristic. -/
+/-- The columns of the projection in words: the tile products, the adjugates
+at every reconstruction characteristic and the reconstruction of the stored
+table. -/
 def WordProjection.columns {I : Type} [Fintype I] {s : Finset I}
-    (w : WordProjection I s) : ℕ := w.feedColumns + w.adjugateColumns
+    (w : WordProjection I s) : ℕ :=
+  w.feedColumns + w.adjugateColumns + w.tableColumns
 
 omit [Fintype K] [DecidableEq K] in
 /-- The projection in words of a basis. At every reconstruction
 characteristic, the overlaps reduced to words are multiplied by the adjugate
 of the reduced Gram matrix built on words (WordAdjugate). The residues of the
-integer numerator at those characteristics are the pairs. -/
+integer numerator at those characteristics are the pairs, and the stored
+table is reconstructed from them per entry. -/
 def projectWords (R : I → Finset J) (s : Finset I) : WordProjection I s :=
   let b := wordWidth (planWidth (Fintype.card I + 1)) (limit J)
   let k := Nat.clog 2 (limit J+1)
   let cs := (characteristics R s).map (charWords b k R s)
   ⟨cs.map (fun c => (c.prime, c.fed)), (cs.map (fun c => c.fedColumns)).sum,
-    (cs.map (fun c => c.adjugateColumns)).sum⟩
+    (cs.map (fun c => c.adjugateColumns)).sum,
+    (tableWords b R s (cs.map (fun c => (c.prime, c.fed)))).2⟩
 
 omit [Fintype K] [DecidableEq K] in
 /-- Every pair of the projection is a reconstruction characteristic with the
@@ -499,6 +651,130 @@ private theorem reconstruction_length {R : I → Finset J} {s : Finset I}
       (moduli 1 (radius J s.card)).length := by
   rw [(moduli_spec _ (radius J s.card) hpos).1, (moduli_spec 1 _ Nat.one_pos).1]
 
+/-! ### The value and the columns of the reconstruction -/
+
+omit [Fintype I] [Fintype K] [DecidableEq K] in
+/-- At a basis with a nonzero Gram determinant and primes of the reconstruction
+list that fit the word width, the entry reconstructed from the fed words is
+the signed CRT of the words of the entry, in the columns of its steps and its
+decode. -/
+theorem entryTable_value (b : ℕ) (R : I → Finset J) (s : Finset I) (l : List (ℕ × Matrix I s ℕ))
+    (x : I) (y : s) (hpos : 0 < (gram R s).det.natAbs)
+    (hb : ∀ q ∈ moduli (gram R s).det.natAbs (radius J s.card), q ≤ 2^b) :
+    entryTable b R s l x y =
+      (signedCRT (moduli (gram R s).det.natAbs (radius J s.card))
+        (moduli_spec _ _ hpos).2.1 (radius J s.card) (entryResidue x y l),
+        tableEntryColumns b (moduli (gram R s).det.natAbs (radius J s.card)).length) := by
+  obtain ⟨_, hco, _, hsize⟩ := moduli_spec _ (radius J s.card) hpos
+  have hv : ∀ q ∈ moduli (gram R s).det.natAbs (radius J s.card),
+      q.Prime ∧ q ≤ 2^b ∧ (entryResidue x y l q).val = (entryResidue x y l q).val :=
+    fun q hq => ⟨moduli_prime _ _ q hq, hb q hq, rfl⟩
+  have hk : (moduli (gram R s).det.natAbs (radius J s.card)).prod <
+      2 ^ (b * (moduli (gram R s).det.natAbs (radius J s.card)).length + 1) :=
+    (Radix.product_fits b _ hb).trans_lt (Nat.pow_lt_pow_right (by decide) (Nat.lt_succ_self _))
+  exact Radix.recover_spec b _ _ _ _ _ hco hv hsize hk
+
+omit [Fintype K] [DecidableEq K] in
+/-- One entry of the stored table is reconstructed within `23ℓ² + 25ℓ + 1`
+cubes of the word rate at any magnitude: its steps at the width `b·ℓ+1` are
+`(2b+3)` products and at most `23(b+1)²` columns at the magnitude `ℓ+1`, and
+a cube holds a product and `(b+1)²` columns. -/
+theorem tableEntryColumns_le (b k ℓ : ℕ) :
+    tableEntryColumns b ℓ ≤ (23 * ℓ * ℓ + 25 * ℓ + 1) * perCube b k := by
+  have hK : b * ℓ + 1 ≤ (b + 1) * (ℓ + 1) := by
+    ring_nf
+    omega
+  have hP : (2*b+3) * productCost b ≤ perCube b k := by
+    simp only [perCube, productCost, cellCost]
+    nlinarith
+  have hQ : (b+1)^2 ≤ perCube b k := by
+    rcases Nat.eq_zero_or_pos b with h0 | hb
+    · subst b
+      simp [perCube, productCost, cellCost]
+    · have h4 : b + 1 ≤ (2*b+1) * b := by nlinarith
+      have h5 : (2*b+1) * productCost b = 4 * ((2*b+1) * b) * (b+1) := by
+        unfold productCost
+        ring
+      have h6 : (b+1) * (b+1) ≤ (2*b+1) * productCost b := by
+        rw [h5]
+        calc (b+1) * (b+1) ≤ ((2*b+1) * b) * (b+1) := Nat.mul_le_mul_right _ h4
+          _ ≤ (4 * ((2*b+1) * b)) * (b+1) :=
+              Nat.mul_le_mul_right _ (Nat.le_mul_of_pos_left _ (by omega))
+      have h7 : (2*b+1) * productCost b ≤ perCube b k := by
+        simp only [perCube, cellCost]
+        omega
+      rw [Nat.pow_two]
+      exact h6.trans h7
+  have hb2 : (b+1)^2 = (b+1) * (b+1) := Nat.pow_two _
+  have hQ' : (b+1) * (ℓ+1) ≤ perCube b k * (ℓ+1) :=
+    Nat.mul_le_mul_right (ℓ+1)
+      ((show b + 1 ≤ (b+1) * (b+1) by nlinarith).trans (by rw [← hb2]; exact hQ))
+  have hfee : Radix.fee b (b * ℓ + 1) ≤
+      23 * (b+1)^2 * (ℓ+1) + (2*b+3) * productCost b := by
+    have e : Radix.fee b (b * ℓ + 1) = 12*(b+1)*(b*ℓ+1) + 4*(b+1) +
+        (2*b+2) * productCost b + 4*(b*ℓ+1)*b + 3*(b*ℓ+1) := by
+      simp only [Radix.fee, Radix.digitCost, WordSieve.addCost]
+      ring
+    rw [e]
+    have s1 : 12*(b+1)*(b*ℓ+1) + 3*(b*ℓ+1) + 4*(b*ℓ+1)*b ≤ 19*(b+1)^2*(ℓ+1) := by
+      calc 12*(b+1)*(b*ℓ+1) + 3*(b*ℓ+1) + 4*(b*ℓ+1)*b = (b*ℓ+1) * (12*(b+1) + 3 + 4*b) := by
+            ring
+        _ ≤ (b*ℓ+1) * (19*(b+1)) := Nat.mul_le_mul_left _ (by ring_nf; omega)
+        _ ≤ ((b+1)*(ℓ+1)) * (19*(b+1)) := Nat.mul_le_mul_right _ hK
+        _ = 19*(b+1)^2*(ℓ+1) := by ring
+    have s2 : 4*(b+1) ≤ 4*(b+1)^2*(ℓ+1) := by
+      have h : (b+1) * 1 * 1 ≤ (b+1) * (b+1) * (ℓ+1) :=
+        Nat.mul_le_mul (Nat.mul_le_mul_left (b+1) (Nat.succ_le_succ (Nat.zero_le b)))
+          (Nat.succ_le_succ (Nat.zero_le ℓ))
+      rw [Nat.pow_two]
+      simpa only [Nat.mul_one, mul_assoc] using Nat.mul_le_mul_left 4 h
+    have s3 : (2*b+2) * productCost b ≤ (2*b+3) * productCost b := Nat.mul_le_mul_right _ (by omega)
+    have e2 : 19*(b+1)^2*(ℓ+1) + 4*(b+1)^2*(ℓ+1) = 23*(b+1)^2*(ℓ+1) := by ring
+    omega
+  unfold tableEntryColumns
+  calc ℓ * Radix.fee b (b * ℓ + 1) + (b * ℓ + 1)
+      ≤ ℓ * (23 * (b+1)^2 * (ℓ+1) + (2*b+3) * productCost b) + (b+1) * (ℓ+1) :=
+        Nat.add_le_add (Nat.mul_le_mul_left _ hfee) hK
+    _ = (23*ℓ) * ((b+1)^2 * (ℓ+1)) + ℓ * ((2*b+3) * productCost b) + 1 * ((b+1) * (ℓ+1)) := by
+        ring
+    _ ≤ (23*ℓ) * (perCube b k * (ℓ+1)) + ℓ * perCube b k + 1 * (perCube b k * (ℓ+1)) := by
+        refine Nat.add_le_add (Nat.add_le_add (Nat.mul_le_mul_left (23*ℓ)
+          (Nat.mul_le_mul_right (ℓ+1) hQ)) (Nat.mul_le_mul_left ℓ hP)) ?_
+        exact Nat.mul_le_mul_left 1 hQ'
+    _ = (23 * ℓ * ℓ + 25 * ℓ + 1) * perCube b k := by ring
+
+omit [Fintype K] [DecidableEq K] in
+/-- The reconstruction of the stored table of a basis from the fed words, once
+per basis, stays within the CRT price times the word rate of the plan of
+`|I|+1`. -/
+theorem projectWords_tables_le (R : I → Finset J) (s : Finset I) :
+    ((projectWords R s).tableColumns : ℝ) ≤
+      crtPrice J (Fintype.card I) s.card *
+        gramRate (planWidth (Fintype.card I + 1)) (limit J) := by
+  have hmono : (moduli (gram R s).det.natAbs (radius J s.card)).length ≤
+      (moduli 1 (radius J s.card)).length := by
+    rcases Nat.eq_zero_or_pos (gram R s).det.natAbs with h0 | hpos
+    · rw [h0, moduli_zero]
+      simp
+    · rw [reconstruction_length hpos]
+  have hmono' : 23 * (moduli (gram R s).det.natAbs (radius J s.card)).length *
+        (moduli (gram R s).det.natAbs (radius J s.card)).length +
+      25 * (moduli (gram R s).det.natAbs (radius J s.card)).length + 1 ≤
+      23 * (moduli 1 (radius J s.card)).length * (moduli 1 (radius J s.card)).length +
+        25 * (moduli 1 (radius J s.card)).length + 1 :=
+    Nat.add_le_add (Nat.add_le_add (Nat.mul_le_mul (Nat.mul_le_mul_left 23 hmono) hmono)
+      (Nat.mul_le_mul_left _ hmono)) le_rfl
+  have hle := (tableEntryColumns_le (wordWidth (planWidth (Fintype.card I + 1)) (limit J))
+    (Nat.clog 2 (limit J+1)) (moduli (gram R s).det.natAbs (radius J s.card)).length).trans
+    (Nat.mul_le_mul_right _ hmono')
+  have h1 := (tableWords_cost (wordWidth (planWidth (Fintype.card I + 1)) (limit J)) R s
+    (projectWords R s).residues).trans_le (Nat.mul_le_mul_left _ hle)
+  simp only [projectWords] at h1 ⊢
+  refine (Nat.cast_le.mpr h1).trans_eq ?_
+  unfold crtPrice gramRate
+  push_cast
+  ring
+
 omit [Fintype K] [DecidableEq K] in
 /-- The tile products of the projection at every reconstruction characteristic
 stay within the abstract projection price at the schoolbook exponent times the
@@ -580,51 +856,24 @@ theorem projectWords_adjugates_le (R : I → Finset J) (s : Finset I) :
     exact le_refl _
 
 omit [Fintype K] [DecidableEq K] in
-/-- The columns of the projection in words, the tile products and the
-adjugates, stay within the abstract projection price and the adjugate price
-at the schoolbook exponent times the word rate of the plan of `|I|+1`. -/
+/-- The columns of the projection in words, the tile products, the adjugates
+and the reconstruction of the stored table, stay within the abstract
+projection price, the adjugate price and the CRT price at the schoolbook
+exponent times the word rate of the plan of `|I|+1`. -/
 theorem projectWords_le (R : I → Finset J) (s : Finset I) :
     ((projectWords R s).columns : ℝ) ≤
-      (projectionPrice J (Fintype.card I) s.card 3 + adjugatePrice J s.card) *
+      (projectionPrice J (Fintype.card I) s.card 3 + adjugatePrice J s.card +
+        crtPrice J (Fintype.card I) s.card) *
         gramRate (planWidth (Fintype.card I + 1)) (limit J) := by
   have h1 := projectWords_feeds_le R s
   have h2 := projectWords_adjugates_le R s
-  show (((projectWords R s).feedColumns + (projectWords R s).adjugateColumns : ℕ) : ℝ) ≤ _
-  rw [Nat.cast_add]
-  exact (add_le_add h1 h2).trans_eq (by ring)
+  have h3 := projectWords_tables_le R s
+  show (((projectWords R s).feedColumns + (projectWords R s).adjugateColumns +
+    (projectWords R s).tableColumns : ℕ) : ℝ) ≤ _
+  rw [Nat.cast_add, Nat.cast_add]
+  exact (add_le_add (add_le_add h1 h2) h3).trans_eq (by ring)
 
 /-! ### The value of the projection in words -/
-
-omit [Fintype K] [DecidableEq K] in
-/-- The residue at `p` of an entry of the words of a list of pairs: the word
-of the first pair at the prime, zero at a prime without a pair. -/
-def entryResidue {s : Finset I} (x : I) (y : s) : List (ℕ × Matrix I s ℕ) → (p : ℕ) → ZMod p
-  | [], _ => 0
-  | (q, W) :: l, p => if q = p then (W x y : ZMod p) else entryResidue x y l p
-
-omit [Fintype I] [DecidableEq I] [Fintype K] [DecidableEq K] in
-/-- At a prime with a pair in the list, the residue is the common value at
-that prime of the words of all its pairs. -/
-theorem entryResidue_eq {s : Finset I} (x : I) (y : s) (l : List (ℕ × Matrix I s ℕ)) (p : ℕ) (z : ℤ)
-    (hm : ∃ W, (p, W) ∈ l)
-    (hv : ∀ q ∈ l, q.1 = p → ((q.2 x y : ℕ) : ZMod p) = (z : ZMod p)) :
-    entryResidue x y l p = (z : ZMod p) := by
-  induction l with
-  | nil => obtain ⟨W, hW⟩ := hm; exact absurd hW List.not_mem_nil
-  | cons h l ih =>
-    obtain ⟨q, W⟩ := h
-    simp only [entryResidue]
-    split
-    · next h =>
-      exact hv (q, W) List.mem_cons_self h
-    · next h =>
-      refine ih ?_ ?_
-      · obtain ⟨W', hW'⟩ := hm
-        rcases List.mem_cons.mp hW' with he | he
-        · exact absurd (congrArg Prod.fst he : p = q) (fun e => h e.symm)
-        · exact ⟨W', he⟩
-      · intro q' hq' hm'
-        exact hv q' (List.mem_cons_of_mem _ hq') hm'
 
 omit [Fintype K] [DecidableEq K] in
 /-- The projection in words of the plan of a factor, reconstructed by the
@@ -666,6 +915,26 @@ theorem wordTable_table (R : I → Finset J) (o : Order I) :
     wordTable R o = table R (plan R o).ids :=
   (wordTable_eq R o).trans (table_eq _ _).symm
 
+omit [Fintype K] [DecidableEq K] in
+/-- The stored table of the plan of a factor reconstructed from the fed words
+of its projection, at a word width that holds its reconstruction primes, is
+the stored integer table. -/
+theorem tableWords_val (b : ℕ) (R : I → Finset J) (o : Order I)
+    (hb : ∀ q ∈ moduli (gram R (plan R o).ids).det.natAbs
+      (radius J (plan R o).ids.card), q ≤ 2^b) :
+    (tableWords b R (plan R o).ids (projectWords R (plan R o).ids).residues).1 =
+      numerator R (plan R o).ids := by
+  ext x y
+  have hpos : 0 < (gram R (plan R o).ids).det.natAbs := Int.natAbs_pos.mpr (plan_det R o)
+  have h := entryTable_value b R (plan R o).ids (projectWords R (plan R o).ids).residues x y hpos hb
+  simp only [tableWords, Matrix.of_apply]
+  rw [h]
+  have e1 : signedCRT (moduli (gram R (plan R o).ids).det.natAbs (radius J (plan R o).ids.card))
+      (moduli_spec _ _ hpos).2.1 (radius J (plan R o).ids.card)
+      (entryResidue x y (projectWords R (plan R o).ids).residues) = wordTable R o x y := rfl
+  rw [e1]
+  exact congrArg (fun M : Matrix I (plan R o).ids ℤ => M x y) (wordTable_eq R o)
+
 end DyadicRank.Bits
 
 namespace DyadicRank.Sparse
@@ -686,9 +955,9 @@ theorem bill_nonneg (R : I → Finset J) (w : ℝ) (p : Plan I) : 0 ≤ bill R w
 
 theorem factorPrice_nonneg (R : I → Finset J) (o : Order I) (w : ℝ) : 0 ≤ factorPrice R o w := by
   simp only [factorPrice]
-  exact add_nonneg (add_nonneg (add_nonneg (bill_nonneg R w (plan R o))
+  exact add_nonneg (add_nonneg (add_nonneg (add_nonneg (bill_nonneg R w (plan R o))
     (mul_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _))) (projectionPrice_nonneg J _ _ _))
-    (adjugatePrice_nonneg J _)
+    (adjugatePrice_nonneg J _)) (crtPrice_nonneg J _ _)
 
 /-- The basis of one factor and the columns of its word plan: the eliminations
 of all merges and the tile products of the projection with its adjugates at
@@ -699,7 +968,7 @@ def factorWords (R : I → Finset J) (o : Order I) : Finset I × ℕ :=
 
 /-- The word plan returns the basis of the abstract plan, and its columns stay
 within the probe-free factor price at the schoolbook exponent, the adjugates
-included, times `gramRate` of the plan of `|I|+1`. -/
+and the reconstruction included, times `gramRate` of the plan of `|I|+1`. -/
 theorem factorWords_spec (R : I → Finset J) (o : Order I) :
     (factorWords R o).1 = (plan R o).ids ∧
     ((factorWords R o).2 : ℝ) ≤
@@ -721,14 +990,19 @@ theorem factorWords_spec (R : I → Finset J) (o : Order I) :
   push_cast
   refine (add_le_add h1 hp).trans ?_
   simp only [factorElim, plan, add_mul]
+  have hcrt : (0:ℝ) ≤ crtPrice J (Fintype.card I) (plan R o).ids.card *
+      gramRate (planWidth (Fintype.card I + 1)) (limit J) :=
+    mul_nonneg (crtPrice_nonneg _ _ _) (by positivity)
   linarith
 
-/-- The word plan of one factor by its two projections: the eliminations of
-its merges, the tile products of its projection and the adjugate of its basis
-at every reconstruction characteristic. -/
+/-- The word plan of one factor by its parts: the eliminations of its merges,
+the tile products of its projection, the adjugate of its basis at every
+reconstruction characteristic and the reconstruction of its stored table from
+the fed words. -/
 theorem factorWords_columns (R : I → Finset J) (o : Order I) :
     (factorWords R o).2 = (wordTree (limit J) (overlap R) (depth o) o.vertices).2 +
-      (projectWords R (plan R o).ids).feedColumns + (projectWords R (plan R o).ids).adjugateColumns := by
+      (projectWords R (plan R o).ids).feedColumns + (projectWords R (plan R o).ids).adjugateColumns +
+      (projectWords R (plan R o).ids).tableColumns := by
   have he := (tree_elim_price R (depth o) o.vertices).1
   simp only [factorWords, WordProjection.columns, plan]
   rw [he]
@@ -766,15 +1040,39 @@ theorem cutWordTable_eq (N : V → List V) (s t : Finset V) :
   Bits.wordTable_table _ _
 
 /-- The word columns of one directed cut: the eliminations of its merges, the
-tile products of its projection at every reconstruction characteristic, and the
-adjugate of its basis at every reconstruction characteristic, charged once for
-the cut. -/
+tile products of its projection at every reconstruction characteristic, the
+adjugate of its basis at every reconstruction characteristic and the
+reconstruction of its stored table from the fed words, charged once for the
+cut. -/
 theorem cutWords_columns (N : V → List V) (s t : Finset V) :
     cutWords N s t = (wordTree (limit V) (overlap (support N s t)) (depth (listing s))
         (listing s).vertices).2 +
       (projectWords (support N s t) ((plan (support N s t) (listing s)).ids)).feedColumns +
-      (projectWords (support N s t) ((plan (support N s t) (listing s)).ids)).adjugateColumns :=
+      (projectWords (support N s t) ((plan (support N s t) (listing s)).ids)).adjugateColumns +
+      (projectWords (support N s t) ((plan (support N s t) (listing s)).ids)).tableColumns :=
   factorWords_columns _ _
+
+/-- The stored integer projection of one directed cut, reconstructed from the
+fed words of its projection in words at the word width of the plan of its
+source shore. -/
+theorem cutTableWords (N : V → List V) (s t : Finset V) :
+    (Bits.tableWords (Bits.wordWidth (Bits.planWidth (s.card + 1)) (limit V))
+      (support N s t) (plan (support N s t) (listing s)).ids
+      (Bits.projectWords (support N s t) (plan (support N s t) (listing s)).ids).residues).1 =
+      table (support N s t) (plan (support N s t) (listing s)).ids := by
+  have hb : ∀ q ∈ moduli
+      (gram (support N s t) (plan (support N s t) (listing s)).ids).det.natAbs
+      (radius V (plan (support N s t) (listing s)).ids.card),
+      q ≤ 2 ^ Bits.wordWidth (Bits.planWidth (s.card + 1)) (limit V) := by
+    intro q hq
+    simpa only [Fintype.card_coe] using
+      Bits.prime_fits_det (Fintype.card ↥s + 1) (limit V)
+      (radius V (plan (support N s t) (listing s)).ids.card)
+      (gram (support N s t) (plan (support N s t) (listing s)).ids).det.natAbs q
+      (Bits.radius_det_le (support N s t) (plan (support N s t) (listing s)).ids).1
+      (Bits.radius_det_le (support N s t) (plan (support N s t) (listing s)).ids).2 hq
+  exact (Bits.tableWords_val (Bits.wordWidth (Bits.planWidth (s.card + 1)) (limit V))
+    (support N s t) (listing s) hb).trans (table_eq _ _).symm
 
 theorem cutWords_le (N : V → List V) (s t : Finset V) :
     ((cutWords N s t : ℕ) : ℝ) ≤
