@@ -10,10 +10,12 @@ and the number of lines. From any store holding the blueprint it writes the
 image into the code cells, one block per bit, each within `q + 1` steps, and
 touches no other cell. The written cells determine the command among the
 commands of at most `k` nodes, loop bounds below `2 ^ v` and cells on the
-layout. A command is constructed on the layout of its own cells. `Cmd.top`
-is one above the largest loop bound of a command, `Cmd.Flat` recognises the
-commands without loops, and a level around a body has the top of its loop
-and of the body. -/
+layout. A command is constructed on the layout of any *room*, a finite set of
+cells that holds all its cells, so its construction time is bounded by the
+size of the room, which the proved room bounds give in the dimensions alone
+(`LaidOut`). `Cmd.top` is one above the largest loop bound of a command,
+`Cmd.Flat` recognises the commands without loops, and a level around a body
+has the top of its loop and of the body. -/
 namespace ATSPCore.Cells
 variable {A : Type}
 
@@ -1019,28 +1021,31 @@ lemma cellIndex_injective (S : Finset A) {z z' : A} (h : z ∈ S) (h' : z' ∈ S
   have fu : S.equivFin ⟨z, h⟩ = S.equivFin ⟨z', h'⟩ := Fin.val_injective ev
   exact congrArg Subtype.val (S.equivFin.injective fu)
 
-/-- A command with at most `k` nodes and loop bounds below `2 ^ v` is
-constructed when, from every store holding the blueprint of the command on
-the blueprint cells of its room, the emitter writes its image within
-`treeTime` and touches no other cell. -/
-def TreeConstructed (p : Cmd A) (k v : ℕ) : Prop :=
-  ∀ s : Store (TRoom k (Nat.clog 2 (p.cells.card + 1)) v p.cells.card),
-    (∀ x, s (.inl x) = treeBlueprint k (Nat.clog 2 (p.cells.card + 1)) v (cellIndex p.cells) p x) →
-    ∃ s' t, Runs (treeEmitter k (Nat.clog 2 (p.cells.card + 1)) v p.cells.card
-        (fun e => cellIndex p.cells (lineCell p.cells e))) s s' t ∧
-      t ≤ treeTime p.cells.card k (Nat.clog 2 (p.cells.card + 1)) v ∧
-      (∀ y, s' (.inr y) = treeImage k v (lineCell p.cells) p y) ∧
-      ∀ z, (∀ y, z ≠ Sum.inr y) → s' z = s z
+/-- A command with cells in the room `S` is constructed in `S` within the node
+bound `k` and the width `v` when, from every store holding the blueprint of
+the command on the blueprint cells of the room, the emitter writes its image
+within `treeTime` of the room and touches no other cell. -/
+def TreeConstructed (p : Cmd A) (S : Finset A) (k v : ℕ) : Prop :=
+  p.cells ⊆ S ∧
+    ∀ s : Store (TRoom k (Nat.clog 2 (S.card + 1)) v S.card),
+      (∀ x, s (.inl x) = treeBlueprint k (Nat.clog 2 (S.card + 1)) v (cellIndex S) p x) →
+      ∃ s' t, Runs (treeEmitter k (Nat.clog 2 (S.card + 1)) v S.card
+          (fun e => cellIndex S (lineCell S e))) s s' t ∧
+        t ≤ treeTime S.card k (Nat.clog 2 (S.card + 1)) v ∧
+        (∀ y, s' (.inr y) = treeImage k v (lineCell S) p y) ∧
+        ∀ z, (∀ y, z ≠ Sum.inr y) → s' z = s z
 
-/-- Every command is constructed within the time of its cell count, the node
-bound `k` and the width `v`; the emitter needs neither the node bound nor the
-width to hold, only the uniqueness of the written image does. -/
-theorem tree_constructed_of_size (p : Cmd A) (k v : ℕ) : TreeConstructed p k v := by
-  intro s hs
-  have hcell : ∀ n ∈ nodes p, ∀ i a, n.cellAt i = some a → ∃ e, lineCell p.cells e = a :=
-    fun n hn i a ha => lineCell_surj _ (nodes_cells p n hn i a ha)
+/-- Every command is constructed in every room that holds its cells, within
+the time of the room's size, the node bound `k` and the width `v`; the
+emitter needs neither the node bound nor the width to hold, only the
+uniqueness of the written image does. -/
+theorem tree_constructed_of_size (p : Cmd A) (S : Finset A) (hsub : p.cells ⊆ S) (k v : ℕ) :
+    TreeConstructed p S k v := by
+  refine ⟨hsub, fun s hs => ?_⟩
+  have hcell : ∀ n ∈ nodes p, ∀ i a, n.cellAt i = some a → ∃ e, lineCell S e = a :=
+    fun n hn i a ha => lineCell_surj _ (hsub (nodes_cells p n hn i a ha))
   obtain ⟨s', t, run, ht, val, keep⟩ :=
-    cell_tree p k (Nat.clog 2 (p.cells.card + 1)) v (lay := lineCell p.cells) (cellIndex p.cells)
+    cell_tree p k (Nat.clog 2 (S.card + 1)) v (lay := lineCell S) (cellIndex S)
     (fun e e' h => by
       rw [lineCell_injective _ (cellIndex_injective _ (lineCell_mem _ e) (lineCell_mem _ e') h)])
     (fun e => cellIndex_pos _ (lineCell_mem _ e)) (fun e => cellIndex_lt _ (lineCell_mem _ e)) hcell s hs
@@ -1050,34 +1055,96 @@ theorem tree_constructed_of_size (p : Cmd A) (k v : ℕ) : TreeConstructed p k v
   exact ht
 
 /-- A constructed command is determined by the cells the emitter writes: no
-other command of at most `k` nodes, loop bounds below `2 ^ v` and cells among
-its cells has that image. -/
-theorem tree_constructed_unique {p : Cmd A} {k v : ℕ} (h : TreeConstructed p k v) (hk : p.size ≤ k)
-    (hv : p.top ≤ 2 ^ v)
-    (s : Store (TRoom k (Nat.clog 2 (p.cells.card + 1)) v p.cells.card))
-    (hs : ∀ x, s (.inl x) = treeBlueprint k _ v (cellIndex p.cells) p x) :
-    ∃ s' : Store (TRoom k (Nat.clog 2 (p.cells.card + 1)) v p.cells.card),
-      (∀ y, s' (.inr y) = treeImage k v (lineCell p.cells) p y) ∧
-      ∀ p'' : Cmd A, p''.cells ⊆ p.cells → p''.size ≤ k → p''.top ≤ 2 ^ v →
-        treeImage k v (lineCell p.cells) p'' = (fun y => s' (.inr y)) → p'' = p := by
-  obtain ⟨s', t, _, _, val, _⟩ := h s hs
+other command of at most `k` nodes, loop bounds below `2 ^ v` and cells in
+the room has that image. -/
+theorem tree_constructed_unique {p : Cmd A} {S : Finset A} {k v : ℕ} (h : TreeConstructed p S k v)
+    (hk : p.size ≤ k) (hv : p.top ≤ 2 ^ v)
+    (s : Store (TRoom k (Nat.clog 2 (S.card + 1)) v S.card))
+    (hs : ∀ x, s (.inl x) = treeBlueprint k _ v (cellIndex S) p x) :
+    ∃ s' : Store (TRoom k (Nat.clog 2 (S.card + 1)) v S.card),
+      (∀ y, s' (.inr y) = treeImage k v (lineCell S) p y) ∧
+      ∀ p'' : Cmd A, p''.cells ⊆ S → p''.size ≤ k → p''.top ≤ 2 ^ v →
+        treeImage k v (lineCell S) p'' = (fun y => s' (.inr y)) → p'' = p := by
+  obtain ⟨s', t, _, _, val, _⟩ := h.2 s hs
   refine ⟨s', val, fun p'' hU'' hk'' hv'' hval => ?_⟩
-  refine image_unique (lay := lineCell p.cells) (fun n hn i a ha => lineCell_surj _ (hU'' (nodes_cells p'' n hn i a ha)))
-    (fun n hn i a ha => lineCell_surj _ (nodes_cells p n hn i a ha)) hk'' hk hv'' hv ?_
+  refine image_unique (lay := lineCell S) (fun n hn i a ha => lineCell_surj _ (hU'' (nodes_cells p'' n hn i a ha)))
+    (fun n hn i a ha => lineCell_surj _ (h.1 (nodes_cells p n hn i a ha))) hk'' hk hv'' hv ?_
   funext y
   exact (congrFun hval y).trans (val y)
 
 /-- The construction time in closed form: the fifth power of the largest of
-the cell count, the node bound and the width of the loop bounds, plus two. -/
-theorem TreeConstructed.fifth {p : Cmd A} {k v : ℕ} (h : TreeConstructed p k v)
-    (s : Store (TRoom k (Nat.clog 2 (p.cells.card + 1)) v p.cells.card))
-    (hs : ∀ x, s (.inl x) = treeBlueprint k _ v (cellIndex p.cells) p x) :
-    ∃ s' t, Runs (treeEmitter k _ v p.cells.card (fun e => cellIndex p.cells (lineCell p.cells e))) s s' t ∧
-      t ≤ (max p.cells.card (max k (v + 1)) + 2) ^ 5 ∧
-      (∀ y, s' (.inr y) = treeImage k v (lineCell p.cells) p y) ∧
+the room's size, the node bound and the width of the loop bounds, plus two. -/
+theorem TreeConstructed.fifth {p : Cmd A} {S : Finset A} {k v : ℕ} (h : TreeConstructed p S k v)
+    (s : Store (TRoom k (Nat.clog 2 (S.card + 1)) v S.card))
+    (hs : ∀ x, s (.inl x) = treeBlueprint k _ v (cellIndex S) p x) :
+    ∃ s' t, Runs (treeEmitter k _ v S.card (fun e => cellIndex S (lineCell S e))) s s' t ∧
+      t ≤ (max S.card (max k (v + 1)) + 2) ^ 5 ∧
+      (∀ y, s' (.inr y) = treeImage k v (lineCell S) p y) ∧
       ∀ z, (∀ y, z ≠ Sum.inr y) → s' z = s z := by
-  obtain ⟨s', t, run, ht, val, keep⟩ := h s hs
+  obtain ⟨s', t, run, ht, val, keep⟩ := h.2 s hs
   exact ⟨s', t, run, ht.trans (treeTime_le _ _ _), val, keep⟩
+
+/-! ### Rooms -/
+
+/-- A command is laid out within the room bound `R`, the node bound `K` and
+the width `v` when it lies in a room of at most `R` cells, has at most `K`
+nodes, loop bounds below `2 ^ v`, and is constructed in that room from the
+blueprint of its nodes; by `tree_constructed_unique` the written image then
+determines it among the commands of at most `K` nodes, loop bounds below
+`2 ^ v` and cells in the room. -/
+def LaidOut (p : Cmd A) (R K v : ℕ) : Prop :=
+  ∃ S : Finset A, S.card ≤ R ∧ p.size ≤ K ∧ p.top ≤ 2 ^ v ∧ TreeConstructed p S K v
+
+/-- The time of a laid-out command: from every store holding the blueprint of
+the command on the blueprint cells of its room, the emitter writes its image
+within the fifth power of the largest of the room bound, the node bound and
+the width, plus two. -/
+theorem LaidOut.time {p : Cmd A} {R K v : ℕ} (h : LaidOut p R K v) :
+    ∃ S : Finset A, S.card ≤ R ∧
+      ∀ s : Store (TRoom K (Nat.clog 2 (S.card + 1)) v S.card),
+        (∀ x, s (.inl x) = treeBlueprint K _ v (cellIndex S) p x) →
+        ∃ s' t, Runs (treeEmitter K _ v S.card (fun e => cellIndex S (lineCell S e))) s s' t ∧
+          t ≤ (max R (max K (v + 1)) + 2) ^ 5 ∧
+          (∀ y, s' (.inr y) = treeImage K v (lineCell S) p y) ∧
+          ∀ z, (∀ y, z ≠ Sum.inr y) → s' z = s z := by
+  obtain ⟨S, hR, -, -, hC⟩ := h
+  refine ⟨S, hR, fun s hs => ?_⟩
+  obtain ⟨s', t, run, ht, val, keep⟩ := hC.fifth s hs
+  refine ⟨s', t, run, ht.trans ?_, val, keep⟩
+  exact Nat.pow_le_pow_left
+    (show max S.card (max K (v + 1)) + 2 ≤ max R (max K (v + 1)) + 2 by omega) 5
+
+/-- A laid-out command is determined by the cells the emitter writes, among
+the commands of at most `K` nodes, loop bounds below `2 ^ v` and cells in its
+room. -/
+theorem LaidOut.unique {p : Cmd A} {R K v : ℕ} (h : LaidOut p R K v) :
+    ∃ S : Finset A, S.card ≤ R ∧
+      ∀ s : Store (TRoom K (Nat.clog 2 (S.card + 1)) v S.card),
+        (∀ x, s (.inl x) = treeBlueprint K _ v (cellIndex S) p x) →
+        ∃ s' : Store (TRoom K (Nat.clog 2 (S.card + 1)) v S.card),
+          (∀ y, s' (.inr y) = treeImage K v (lineCell S) p y) ∧
+          ∀ p'' : Cmd A, p''.cells ⊆ S → p''.size ≤ K → p''.top ≤ 2 ^ v →
+            treeImage K v (lineCell S) p'' = (fun y => s' (.inr y)) → p'' = p := by
+  obtain ⟨S, hR, hK, hv, hC⟩ := h
+  exact ⟨S, hR, fun s hs => tree_constructed_unique hC hK hv s hs⟩
+
+/-- A command with at most `W` cells outside a set `T` lies in the room `T ∪
+`p.cells` of at most `U + W` cells when `T` has at most `U` cells. -/
+lemma card_room_union (p : Cmd A) (T : Finset A) {U W : ℕ} (hT : T.card ≤ U)
+    (hW : (p.cells \ T).card ≤ W) : (T ∪ p.cells).card ≤ U + W := by
+  have e : T ∪ p.cells = T ∪ (p.cells \ T) := Finset.union_sdiff_self_eq_union.symm
+  rw [e]
+  refine le_trans (Finset.card_union_le _ _) ?_
+  omega
+
+/-- A command with at most `K` nodes, loop bounds below `2 ^ v` and at most
+`W` cells outside a set `T` of at most `U` cells is laid out within the room
+bound `U + W`: its room is `T` with its own cells. -/
+theorem laidOut_room (p : Cmd A) (T : Finset A) (U W K v : ℕ) (hT : T.card ≤ U)
+    (hW : (p.cells \ T).card ≤ W) (hK : p.size ≤ K) (hv : p.top ≤ 2 ^ v) :
+    LaidOut p (U + W) K v :=
+  ⟨T ∪ p.cells, card_room_union p T hT hW, hK, hv,
+    tree_constructed_of_size p _ (fun _ hz => Finset.mem_union_right _ hz) K v⟩
 
 end Constructed
 end ATSPCore.Build
