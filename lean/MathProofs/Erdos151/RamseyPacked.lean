@@ -143,4 +143,68 @@ theorem Cnt.dig_packL_mem (b : ℕ) (hb : 0 < b) :
         · rw [Cnt.dig_add_pow_below (x := q.1) (a := p.1) b q.2 _ hb hdq hzero hlt, hdig]
         · rw [Cnt.dig_add_pow_above (x := q.1) (a := p.1) b q.2 _ hb (by omega), hdig]
 
+
+/-- Above a packed digit, the digits are those of the quotient. -/
+theorem Cnt.dig_add_mul_pow (b q z : ℕ) (hb : 0 < b) {x y : ℕ} (hxy : x ≤ y) (hz : z < b ^ x) :
+    Cnt.dig b (q * b ^ x + z) y = Cnt.dig b q (y - x) := by
+  unfold Cnt.dig
+  have hx : 0 < b ^ x := Nat.pow_pos (n := x) hb
+  have hq : (q * b ^ x + z) / b ^ x = q := by
+    rw [Nat.mul_comm, Nat.add_comm, Nat.add_mul_div_left _ _ hx, Nat.div_eq_of_lt hz, zero_add]
+  have hy : b ^ y = b ^ x * b ^ (y - x) := by
+    rw [← Nat.pow_add, Nat.add_sub_cancel' hxy]
+  rw [hy, ← Nat.div_div_eq_div_mul, hq]
+
+/-- A number below the base changes only the first digit of a number when the
+first digits stay below the base. -/
+theorem Cnt.dig_add_ne (b q u : ℕ) (hb : 0 < b) {k : ℕ} (hk : 1 ≤ k) (hnu : Cnt.dig b q 0 + u < b) :
+    Cnt.dig b (q + u) k = Cnt.dig b q k := by
+  unfold Cnt.dig at hnu ⊢
+  rw [Nat.pow_zero, Nat.div_one] at hnu
+  have h1 : b * (q / b) + q % b = q := Nat.div_add_mod q b
+  have hdiv : (q + u) / b = q / b := by
+    have h2 : q + u = (q % b + u) + b * (q / b) := by omega
+    rw [h2, Nat.add_mul_div_left _ _ hb, Nat.div_eq_of_lt (by omega), zero_add]
+  have hk' : b ^ k = b * b ^ (k - 1) := by
+    obtain ⟨j, hj⟩ : ∃ j, k = j + 1 := ⟨k - 1, by omega⟩
+    rw [hj, Nat.pow_succ, Nat.mul_comm, Nat.add_sub_cancel]
+  rw [hk', ← Nat.div_div_eq_div_mul, hdiv, Nat.div_div_eq_div_mul]
+
+/-- A packed digit that causes no carry at its position leaves every other
+digit unchanged. -/
+theorem Cnt.dig_add_pow_ne (b u m : ℕ) (hb : 0 < b) {x y : ℕ} (hxy : x ≠ y)
+    (hnu : Cnt.dig b m x + u < b) : Cnt.dig b (u * b ^ x + m) y = Cnt.dig b m y := by
+  by_cases h : x < y
+  · have hx : 0 < b ^ x := Nat.pow_pos (n := x) hb
+    have hm : b ^ x * (m / b ^ x) + m % b ^ x = m := Nat.div_add_mod m (b ^ x)
+    have hP : u * b ^ x + m = (m / b ^ x + u) * b ^ x + m % b ^ x := by
+      have h0 : u * b ^ x + m = u * b ^ x + (b ^ x * (m / b ^ x) + m % b ^ x) := by omega
+      rw [h0]
+      ring
+    have hq : Cnt.dig b (m / b ^ x) 0 + u < b := by
+      unfold Cnt.dig at hnu ⊢
+      rw [Nat.pow_zero, Nat.div_one]
+      exact hnu
+    have hmy : Cnt.dig b m y = Cnt.dig b (m / b ^ x) (y - x) := by
+      conv_lhs => rw [← hm, Nat.mul_comm]
+      exact Cnt.dig_add_mul_pow b _ _ hb (Nat.le_of_lt h) (Nat.mod_lt _ hx)
+    rw [hP, Cnt.dig_add_mul_pow b _ _ hb (Nat.le_of_lt h) (Nat.mod_lt _ hx),
+      Cnt.dig_add_ne b _ _ hb (by omega) hq, hmy]
+  · have hgt : y < x := by omega
+    have hs : (u * b ^ x + m) / b ^ y = m / b ^ y + u * b ^ (x - y) := by
+      have hp : b ^ x = b ^ y * b ^ (x - y) := by
+        rw [← Nat.pow_add]
+        have hd : y + (x - y) = x := by omega
+        rw [hd]
+      rw [hp]
+      calc (u * (b ^ y * b ^ (x - y)) + m) / b ^ y = (m + b ^ y * (u * b ^ (x - y))) / b ^ y := by ring_nf
+        _ = m / b ^ y + u * b ^ (x - y) := Nat.add_mul_div_left _ _ (Nat.pow_pos (n := y) hb)
+    unfold Cnt.dig
+    rw [hs, Nat.add_mod]
+    have h2 : u * b ^ (x - y) % b = 0 := by
+      obtain ⟨k, hk⟩ : ∃ k, x - y = k + 1 := ⟨x - y - 1, by omega⟩
+      rw [hk, Nat.pow_add, Nat.pow_one, ← Nat.mul_assoc]
+      exact Nat.mul_mod_left _ _
+    rw [h2, Nat.add_zero, Nat.mod_mod]
+
 end Erdos151
