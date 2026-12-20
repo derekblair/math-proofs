@@ -6,13 +6,17 @@ of a square matrix over a prime field is computed by elimination and expansion
 along the first column: a nonzero pivot is found in the first column, the
 other rows are cleared below and above it, and the determinant is the signed
 pivot times the determinant of the minor. On words of `b` bits the pivot
-search is a budget of `b` columns per row, the reciprocal of the pivot and its
-negation cost `(2b+1)·productCost`, each cleared entry is one `cell`, and the
-two final products cost `productCost` each. The value is the determinant and
-the cost is at most `d²(b + (2b+3)·productCost + d·cellCost)` at dimension
-`d`. The inverse of a nonsingular matrix is computed by Gauss–Jordan
+search is a scan in an explicit order, the rows of the first column: each word
+is tested by the zero test of the adder, the word added to the all-ones word
+of `b` bits, at `b` columns per tested word. The reciprocal of the pivot and
+its negation cost `(2b+1)·productCost`, each cleared entry is one `cell`, and
+the two final products cost `productCost` each. The value is the determinant
+and the cost is at most `d²(b + (2b+3)·productCost + d·cellCost)` at
+dimension `d`. The inverse of a nonsingular matrix is computed by Gauss–Jordan
 elimination on the words of the augmented matrix `[A | 1]`, within `4d³`
-cubes of the word rate at dimension `d`. -/
+cubes of the word rate at dimension `d`; its pivots are searched in an explicit
+order, the rows in their order and the pending columns of each row in their
+order, by the same zero tests. -/
 
 noncomputable section
 namespace DyadicRank.Bits
@@ -66,6 +70,74 @@ theorem cell_cost (b p a c r q : ℕ) : (cell b p a c r q).2 = cellCost b := by
   simp [cell, times_cost, plus_cost, cellCost, productCost]
   ring
 
+/-- The zero test of a word of at most `b` bits: the word added to the
+all-ones word of `b` bits carries out of the `b` columns exactly when it is
+nonzero. The constant and the read of the carry are wiring; the columns are
+the adder's. -/
+def zeroTest (b x : ℕ) : Bool × ℕ :=
+  let t := adc b x (2^b - 1) 0
+  (t.1 < 2^b, t.2)
+
+/-- The zero test of a word that fits `b` bits decides whether it is zero, in
+`b` columns. -/
+theorem zeroTest_spec (b : ℕ) {x : ℕ} (hx : x < 2^b) : zeroTest b x = (decide (x = 0), b) := by
+  have h1 : 2^b - 1 < 2^b := by
+    have : 0 < 2^b := pow_pos (by decide) b
+    omega
+  have h2 := adc_spec b x (2^b - 1) 0 hx h1 (by decide)
+  have key : x + (2^b - 1) + 0 < 2^b ↔ x = 0 := by omega
+  simp only [zeroTest, h2]
+  exact Prod.ext (decide_eq_decide.mpr key) rfl
+
+/-- The pivot search in an explicit order: the first element of a list whose
+word is nonzero, by the zero tests of the adder in the order of the list; the
+search stops at the pivot, and the first component is the pivot and the second
+the columns of the tests. -/
+def pivotScan (b : ℕ) (l : List I) (f : I → ℕ) : Option I × ℕ :=
+  match l with
+  | [] => (none, 0)
+  | i :: l =>
+    let t := zeroTest b (f i)
+    if t.1 then
+      let r := pivotScan b l f
+      (r.1, t.2 + r.2)
+    else (some i, t.2)
+
+/-- The scan in an order returns the first nonzero word of the list. -/
+theorem pivotScan_value (b : ℕ) (l : List I) (f : I → ℕ) (hf : ∀ i ∈ l, f i < 2^b) :
+    (pivotScan b l f).1 = l.find? (fun i => decide (f i ≠ 0)) := by
+  induction l with
+  | nil => simp [pivotScan]
+  | cons i l ih =>
+    have h1 := zeroTest_spec b (hf i List.mem_cons_self)
+    have h2 := ih (fun j hj => hf j (List.mem_cons_of_mem _ hj))
+    simp only [pivotScan, h1, h2, List.find?_cons, decide_eq_true_eq]
+    by_cases h : f i = 0
+    · simp [h]
+    · simp [h]
+
+/-- The pivot found by a scan is an element of the order. -/
+theorem pivotScan_mem {i : I} (b : ℕ) (l : List I) (f : I → ℕ) (h : (pivotScan b l f).1 = some i) :
+    i ∈ l := by
+  induction l with
+  | nil => simp [pivotScan] at h
+  | cons j l ih =>
+    simp only [pivotScan] at h
+    split at h
+    · exact List.mem_cons_of_mem _ (ih h)
+    · simp only [Option.some.injEq] at h
+      subst h
+      simp
+
+/-- The columns of a scan are at most `b` per element of the order: one zero
+test per word up to the pivot, or per word when there is no pivot. -/
+theorem pivotScan_cost_le (b : ℕ) (l : List I) (f : I → ℕ) : (pivotScan b l f).2 ≤ b * l.length := by
+  induction l with
+  | nil => simp [pivotScan]
+  | cons i l ih =>
+    simp only [pivotScan, zeroTest, adc_cost, List.length_cons, Nat.mul_succ]
+    split <;> omega
+
 /-- The negated reciprocal of a nonzero word, with its columns. -/
 def negRecip (b p : ℕ) (x : ℕ) : ℕ × ℕ :=
   let t := reciprocal b p x
@@ -99,23 +171,26 @@ theorem clearedWords_cost (b p : ℕ) (d : ℕ) (W : Matrix (Fin (d+1)) (Fin (d+
   ring
 
 /-- One step of the determinant at a found pivot: the determinant of the
-minor, the pivot and the sign, at the cost of the pivot search, the negated
-reciprocal, the cleared minor, the recursion and the two products. -/
+minor, the pivot and the sign, at the cost `fee` of the pivot search, the
+negated reciprocal, the cleared minor, the recursion and the two products. -/
 def detStep (b p : ℕ) (d : ℕ) (W : Matrix (Fin (d+1)) (Fin (d+1)) ℕ) (i : Fin (d+1))
-    (q r : ℕ × ℕ) : ℕ × ℕ :=
+    (fee : ℕ) (q r : ℕ × ℕ) : ℕ × ℕ :=
   let u := times b p (W i 0) b r.1
   let v := times b p (signWord p i.val) b u.1
-  (v.1, b * (d+1) + q.2 + d * d * cellCost b + r.2 + u.2 + v.2)
+  (v.1, fee + q.2 + d * d * cellCost b + r.2 + u.2 + v.2)
 
 /-- The determinant of a matrix on words of `b` bits by elimination and
-expansion along the first column, with its full-adder columns. -/
+expansion along the first column, with its full-adder columns. The pivot is
+the first row of the first column with a nonzero word: the pivot order is the
+order of the rows, and every tested word costs the `b` columns of its zero
+test. -/
 def detW (b p : ℕ) : (d : ℕ) → Matrix (Fin d) (Fin d) ℕ → ℕ × ℕ
   | 0, _ => (1, 0)
   | d+1, W =>
-    match univ.toList.find? (fun i : Fin (d+1) => decide (W i 0 ≠ 0)) with
-    | none => (0, b * (d+1))
-    | some i =>
-      detStep b p d W i (negRecip b p (W i 0))
+    match pivotScan b univ.toList (fun i : Fin (d+1) => W i 0) with
+    | (none, fee) => (0, fee)
+    | (some i, fee) =>
+      detStep b p d W i fee (negRecip b p (W i 0))
         (detW b p d (clearedWords b p d W i (negRecip b p (W i 0)).1))
 
 /-- The columns of one level of the determinant at dimension `k`: `b` columns
@@ -279,9 +354,18 @@ theorem detW_spec (b : ℕ) (h : p ≤ 2^b) : (d : ℕ) → (A : Matrix (Fin d) 
         fun i => decide (A i 0 ≠ 0) := by
       funext i
       simp [words_apply, ZMod.val_eq_zero]
-    rw [detW, hz]
-    cases hf : univ.toList.find? (fun i : Fin (d+1) => decide (A i 0 ≠ 0)) with
-    | none =>
+    have hn : NeZero p := ⟨hp.out.ne_zero⟩
+    have hv : (pivotScan b univ.toList (fun i : Fin (d+1) => (words A) i 0)).1 =
+        univ.toList.find? (fun i : Fin (d+1) => decide (A i 0 ≠ 0)) := by
+      rw [pivotScan_value b univ.toList (fun i : Fin (d+1) => (words A) i 0)
+        (fun i _ => (ZMod.val_lt _).trans_le h)]
+      congr 1
+    have hc : (pivotScan b univ.toList (fun i : Fin (d+1) => (words A) i 0)).2 ≤ b * (d+1) :=
+      (pivotScan_cost_le b _ _).trans_eq (by simp [Finset.length_toList])
+    rw [detW]
+    rcases hscan : pivotScan b univ.toList (fun i : Fin (d+1) => (words A) i 0) with ⟨c | c, fee⟩
+    · rw [hscan] at hv hc
+      have hf : univ.toList.find? (fun i : Fin (d+1) => decide (A i 0 ≠ 0)) = none := hv.symm
       have hall : ∀ i : Fin (d+1), A i 0 = 0 := by
         intro i
         have hnone := (List.find?_eq_none.mp hf) i (by simp)
@@ -290,50 +374,57 @@ theorem detW_spec (b : ℕ) (h : p ≤ 2^b) : (d : ℕ) → (A : Matrix (Fin d) 
       have hd : A.det = 0 := Matrix.det_eq_zero_of_column_eq_zero 0 hall
       simp only [hd, ZMod.val_zero]
       refine ⟨trivial, ?_⟩
+      show fee ≤ detCost b (d+1)
       rw [detCost_succ]
       have h1 : b * (d+1) ≤ detLevel b (d+1) := by
         unfold detLevel
         omega
-      exact h1.trans (Nat.le_add_left _ _)
-    | some i =>
-      have hne : A i 0 ≠ 0 := by
-        have := List.find?_some hf
+      exact (hc.trans h1).trans (Nat.le_add_left _ _)
+    · rw [hscan] at hv hc
+      have hne : A c 0 ≠ 0 := by
+        have := List.find?_some hv.symm
         exact of_decide_eq_true this
-      obtain ⟨hv, hc⟩ := ih ((cleared A i).submatrix i.succAbove Fin.succ)
-      rw [← clearedWords_spec b h A i hne, words_apply] at hv hc
-      have hu : (times b p (A i 0).val b
-          (detW b p d (clearedWords b p d (words A) i (negRecip b p (A i 0).val).1)).1).1 =
-          ZMod.val (A i 0 * ((cleared A i).submatrix i.succAbove Fin.succ).det : ZMod p) := by
-        rw [hv]
+      obtain ⟨hval, hcost⟩ := ih ((cleared A c).submatrix c.succAbove Fin.succ)
+      rw [← clearedWords_spec b h A c hne, words_apply] at hval hcost
+      have hu : (times b p (A c 0).val b
+          (detW b p d (clearedWords b p d (words A) c (negRecip b p (A c 0).val).1)).1).1 =
+          ZMod.val (A c 0 * ((cleared A c).submatrix c.succAbove Fin.succ).det : ZMod p) := by
+        rw [hval]
         exact congrArg Prod.fst (times_spec b h _ _)
-      have hv2 := det_eq_cleared A i hne
-      have hsign : signWord p i.val = ZMod.val ((-1 : ZMod p) ^ (i : ℕ)) := signWord_val i.val
-      have hfinal : (detStep b p d (words A) i (negRecip b p ((words A) i 0))
-          (detW b p d (clearedWords b p d (words A) i (negRecip b p ((words A) i 0)).1))).1 =
+      have hv2 := det_eq_cleared A c hne
+      have hsign : signWord p c.val = ZMod.val ((-1 : ZMod p) ^ (c : ℕ)) := signWord_val c.val
+      have hfinal : (detStep b p d (words A) c fee (negRecip b p ((words A) c 0))
+          (detW b p d (clearedWords b p d (words A) c (negRecip b p (A c 0).val).1))).1 =
           A.det.val := by
         simp only [detStep]
         rw [words_apply, hu, hsign, times_spec b h _ _, hv2]
         ring
-      have hcost : (detStep b p d (words A) i (negRecip b p ((words A) i 0))
-          (detW b p d (clearedWords b p d (words A) i (negRecip b p ((words A) i 0)).1))).2 ≤
+      have hcost' : (detStep b p d (words A) c fee (negRecip b p ((words A) c 0))
+          (detW b p d (clearedWords b p d (words A) c (negRecip b p (A c 0).val).1))).2 ≤
           detCost b (d+1) := by
         simp only [detStep]
         rw [words_apply]
-        have ht1 := times_spec b h (A i 0) ((cleared A i).submatrix i.succAbove Fin.succ).det
-        have ht2 := times_spec b h ((-1 : ZMod p) ^ (i : ℕ))
-          (A i 0 * ((cleared A i).submatrix i.succAbove Fin.succ).det)
-        change b * (d+1) + (negRecip b p (A i 0).val).2 + d * d * cellCost b +
-          (detW b p d (clearedWords b p d (words A) i (negRecip b p (A i 0).val).1)).2 +
-          (times b p (A i 0).val b
-            (detW b p d (clearedWords b p d (words A) i (negRecip b p (A i 0).val).1)).1).2 +
-          (times b p (signWord p i.val) b
-            (times b p (A i 0).val b
-              (detW b p d (clearedWords b p d (words A) i (negRecip b p (A i 0).val).1)).1).1).2 ≤
+        have ht1 := times_spec b h (A c 0) ((cleared A c).submatrix c.succAbove Fin.succ).det
+        have ht2 := times_spec b h ((-1 : ZMod p) ^ (c : ℕ))
+          (A c 0 * ((cleared A c).submatrix c.succAbove Fin.succ).det)
+        change fee + (negRecip b p (A c 0).val).2 + d * d * cellCost b +
+          (detW b p d (clearedWords b p d (words A) c (negRecip b p (A c 0).val).1)).2 +
+          (times b p (A c 0).val b
+            (detW b p d (clearedWords b p d (words A) c (negRecip b p (A c 0).val).1)).1).2 +
+          (times b p (signWord p c.val) b
+            (times b p (A c 0).val b
+              (detW b p d (clearedWords b p d (words A) c (negRecip b p (A c 0).val).1)).1).1).2 ≤
           detCost b (d+1)
-        rw [congrArg Prod.snd (negRecip_spec b h (A i 0) hne)]
+        rw [congrArg Prod.snd (negRecip_spec b h (A c 0) hne)]
         simp only [times_cost]
-        exact detCost_step b d _ hc
-      exact ⟨hfinal, hcost⟩
+        have hs : b * (d+1) + ((2*b+1) * productCost b + d * d * cellCost b +
+            (detW b p d (clearedWords b p d (words A) c (negRecip b p (A c 0).val).1)).2 +
+            4 * (b+1) * b + 4 * (b+1) * b) ≤ detCost b (d+1) := by
+          simpa only [Nat.add_assoc] using detCost_step b d
+            (detW b p d (clearedWords b p d (words A) c (negRecip b p (A c 0).val).1)).2 hcost
+        have hc' : fee ≤ b * (d+1) := hc
+        simpa only [Nat.add_assoc] using (Nat.add_le_add_right hc' _).trans hs
+      exact ⟨hfinal, hcost'⟩
 
 
 /-- One level at dimension `k+1` stays within the growth of the cube `k^3`
@@ -923,15 +1014,16 @@ theorem gjStepW_spec (b : ℕ) (h : p ≤ 2^b) (t : ZMod p) (i c : I)
   · ring
 
 /-- Gauss–Jordan on the words of `[A | 1]`: the run of `gj` on words, with the
-columns of the pivot searches, the products and the cells. -/
+columns of the pivot searches, the products and the cells. The pivot order of
+a row is the order of its pending columns; every tested word costs the `b`
+columns of its zero test. -/
 def gjW (b p : ℕ) : (cs rs : List I) → Matrix I (I ⊕ I) ℕ → (I → I) →
     (Matrix I (I ⊕ I) ℕ × (I → I) × List I) × ℕ
   | cs, [], W, π => ((W, π, cs), 0)
   | cs, i :: rs, W, π =>
-    let fee := b * cs.length
-    match cs.find? (fun c => decide (W i (.inl c) ≠ 0)) with
-    | none => ((W, π, cs), fee)
-    | some c =>
+    match pivotScan b cs (fun c => W i (.inl c)) with
+    | (none, fee) => ((W, π, cs), fee)
+    | (some c, fee) =>
       let u := gjStepW b p (reciprocal b p (W i (.inl c))).1 i c W
       let t := gjW b p (cs.erase c) rs u.1 (Function.update π c i)
       (t.1, fee + u.2 + t.2)
@@ -950,18 +1042,33 @@ theorem gjW_spec (b : ℕ) (h : p ≤ 2^b) : ∀ (cs rs : List I) (M : Matrix I 
       funext c
       simp only [words, Matrix.map_apply]
       exact decide_eq_decide.mpr (by simp [ZMod.val_eq_zero])
+    have hn : NeZero p := ⟨hp.out.ne_zero⟩
+    have hv : (pivotScan b cs (fun c => (words M) i (.inl c))).1 =
+        cs.find? (fun c => decide (M i (.inl c) ≠ 0)) := by
+      rw [pivotScan_value b cs (fun c => (words M) i (.inl c))
+        (fun c _ => (ZMod.val_lt _).trans_le h)]
+      congr 1
     simp only [gjW, gj]
-    rw [he]
-    split
-    · rfl
-    · next c hc =>
-      have hs := List.find?_some hc
-      have hne : M i (.inl c) ≠ 0 := of_decide_eq_true hs
+    rcases hscan : pivotScan b cs (fun c => (words M) i (.inl c)) with ⟨c | c, fee⟩
+    · rw [hscan] at hv
+      rw [← hv]
+    · rw [hscan] at hv
+      have hv' : cs.find? (fun c => decide (M i (.inl c) ≠ 0)) = some c := by
+        simpa using hv.symm
+      have hne : M i (.inl c) ≠ 0 := by
+        have h1 := List.find?_some (p := fun c => decide (M i (.inl c) ≠ 0)) (a := c) hv'
+        exact of_decide_eq_true h1
+      rw [hv']
+      show (gjW b p (cs.erase c) rs (gjStepW b p (reciprocal b p (words M i (Sum.inl c))).1 i c
+          (words M)).1 (Function.update π c i)).1 =
+        (words (gj (cs.erase c) rs (gjStep (M i (Sum.inl c))⁻¹ i c M) (Function.update π c i)).1,
+         (gj (cs.erase c) rs (gjStep (M i (Sum.inl c))⁻¹ i c M) (Function.update π c i)).2.1,
+         (gj (cs.erase c) rs (gjStep (M i (Sum.inl c))⁻¹ i c M) (Function.update π c i)).2.2)
       rw [words_apply, reciprocal_spec b h _ hne, gjStepW_spec b h _ _ _ _]
       exact ih (cs.erase c) _ (Function.update π c i)
 
 /-- The columns of a run with as many pending columns as rows: at most one
-step per row and `b` columns per row and column for the pivot searches. -/
+step per row and the pivot searches, at most `b` columns per row and column. -/
 theorem gjW_cost (b p : ℕ) : ∀ (rs cs : List I) (W : Matrix I (I ⊕ I) ℕ) (π : I → I),
     cs.length = rs.length →
     (gjW b p cs rs W π).2 ≤
@@ -973,21 +1080,37 @@ theorem gjW_cost (b p : ℕ) : ∀ (rs cs : List I) (W : Matrix I (I ⊕ I) ℕ)
     intro cs W π hlen
     have hl : cs.length = rs.length + 1 := by rw [hlen]; simp
     simp only [gjW]
-    split
-    · have h1 : b * (rs.length + 1) ≤ b * (rs.length + 1) * (rs.length + 1) := by
+    rcases hscan : pivotScan b cs (fun c => W i (.inl c)) with ⟨c | c, fee⟩
+    · have hf' := congrArg Prod.snd hscan
+      have hf : fee ≤ b * cs.length := by
+        have h := hf'.symm.trans_le (pivotScan_cost_le b cs _)
+        exact h
+      have h1 : b * (rs.length + 1) ≤ b * (rs.length + 1) * (rs.length + 1) := by
         calc b * (rs.length + 1) ≤ b * (rs.length + 1) * 1 := by simp
           _ ≤ b * (rs.length + 1) * (rs.length + 1) :=
             Nat.mul_le_mul_left _ (show 1 ≤ rs.length + 1 by omega)
-      rw [hl]
-      exact (h1.trans (Nat.le_add_left _ _))
-    · next c hc =>
-      have hm : c ∈ cs := List.mem_of_find?_eq_some hc
+      rw [hl] at hf
+      show fee ≤ (i :: rs).length * gjStepCost b (Fintype.card I) +
+        b * (i :: rs).length * (i :: rs).length
+      rw [List.length_cons]
+      exact (hf.trans h1).trans (Nat.le_add_left _ _)
+    · have hf' := congrArg Prod.snd hscan
+      have hf : fee ≤ b * cs.length := by
+        have h := hf'.symm.trans_le (pivotScan_cost_le b cs _)
+        exact h
+      have hm : c ∈ cs := pivotScan_mem b cs _ ((congrArg Prod.fst hscan).trans rfl)
       have hl' : (cs.erase c).length = rs.length := by
         rw [List.length_erase_of_mem hm, hl]; simp
-      rw [gjStepW_columns, hl]
       have h2 := ih (cs.erase c) (gjStepW b p (reciprocal b p (W i (.inl c))).1 i c W).1
         (Function.update π c i) hl'
+      have hs := gjStepW_columns b p (reciprocal b p (W i (.inl c))).1 i c W
+      show fee + (gjStepW b p (reciprocal b p (W i (.inl c))).1 i c W).2 +
+          (gjW b p (cs.erase c) rs (gjStepW b p (reciprocal b p (W i (.inl c))).1 i c W).1
+            (Function.update π c i)).2 ≤ _
       refine (Nat.add_le_add_left h2 _).trans ?_
+      rw [hl] at hf
+      refine (Nat.add_le_add_right (Nat.add_le_add_right hf _) _).trans ?_
+      rw [hs, List.length_cons]
       calc b * (rs.length + 1) + gjStepCost b (Fintype.card I) +
             (rs.length * gjStepCost b (Fintype.card I) + b * rs.length * rs.length)
           = (rs.length * gjStepCost b (Fintype.card I) + gjStepCost b (Fintype.card I)) +
