@@ -32,26 +32,25 @@
 A weighted path sum can have a nonsymmetric matrix even on an undirected
 host. We factor its two directed sibling blocks separately and pair two
 matrices of moments. We prove an exact contraction identity, bound its
-dimensions by the sibling ranks of the original adjacency matrix, and
+dimensions by the sibling ranks of the adjacency matrix, and
 remove collisions in $K_{2,p}$ by a signed recurrence. A separate support
 inversion checks simple cycles, and corrected sixth, seventh and eighth
-traces count six-, seven- and eight-cycles exactly. We also give an exact signed modular
-reference construction for totals and role profiles, separating its cost
-from the proposed fast bounds. A recursive
-transform modulo Fermat numbers multiplies integers with an explicit
-count of adders, and Newton iteration on it divides, so the remainder
-trees that screen primes run at an implemented rate. The memory traffic,
-addresses, control and frames of both recursions are charged on the
-schedule. The leaf contraction runs on values that count their own ring
-operations, at the traversal price of the schedule and at the column price
-of the modular arithmetic. The sparse plan of the host, with
-support probes at the price of a count and word eliminations and
-projection products with their adjugates at the word rate, is charged
-once, and the path construction and traversal of each residue stay within a
-residue budget at the column price of a ring operation. A determinant over a prime
-field is implemented on residue words within three cubes at the dimension
-cubed, the inverse within four and the adjugate at the good characteristics
-within nine.
+traces count the cycles of each length exactly. An exact signed modular
+reference construction for totals and role profiles is costed apart from
+the proposed fast bounds. A transform modulo Fermat numbers multiplies
+integers with an explicit count of adders, Newton iteration divides, and the
+remainder trees that screen primes run at an implemented rate, with the
+traffic, addresses, control and frames of both recursions charged.
+The sparse plan of the host, with support probes at the price of a count
+and word eliminations and projection products with their adjugates at the
+word rate, is charged once; the leaf contraction and the paths of each
+residue count their ring operations and stay within a residue budget at a
+ring operation's column price. On residue words a
+determinant over a prime field takes three cubes at the dimension cubed,
+the inverse four and the adjugate at the good characteristics nine. The fed
+words are reconstructed into the stored projections by signed CRT, the trie
+lookups and strip conversions are charged, and a run of two or more
+residues stays within its number times the abstract budget.
 \end{abstract}
 
 \section{What is counted}
@@ -1588,8 +1587,14 @@ take at most $2(\lceil\log_2 n\rceil+1)\,2r\,m'\,(c(W)+2)$ columns
 first term $m'\,2r(\lceil\log_2 n\rceil+1)$ of the probe rate times $m'$,
 per cube of $g$. With the projection overlaps $r\,m'$ per cube they stay
 within the whole probe term (\code{Sparse.probeLine\_le}). The membership
-bits are supplied by the route of Section 14; their trie lookups keep the
-charge of that section and are not counted here.
+bits come from the route of Section 14, and their trie lookups are charged
+as there, one read of $\lceil\log_2 n\rceil+1$ nodes per membership test
+at one column per node, within the lookup columns
+$(\lceil\log_2 n\rceil+1)^2\,2r\,m'$ (\code{Sparse.lookupColumns}); two
+operations on counts and one read fit one cube of the word rate
+(\code{Sparse.gramRate\_probes}), so tallies and reads stay within the
+first term of the probe rate per cube of the word rate of the plan of
+$|V|+1$ (\code{Sparse.probesColumns\_le\_plan}).
 
 \head{Projection products.} For a factor with row type $I$ and basis $s$
 of size $d$, \code{Bits.feed} reduces the overlaps
@@ -1610,21 +1615,27 @@ the fed words are again the residues of the numerator
 \head{Every characteristic.} \code{Bits.projectWords} runs the products
 at every prime of the reconstruction list of Section 11 that avoids the
 determinant of the Gram matrix, together with the adjugate built on words
-at that characteristic, in the word width of the plan of $|I|+1$. The
-avoiding list has the length of the unrestricted one, since the length of
-a modulus list does not depend on the denominator, at most $2d\,L(n+1)$
-(\code{Sparse.reconstruction\_count}); its primes fit the word width of
-twice the size, $\code{planWidth}(n)=2n$ (\code{Bits.prime\_fits\_det}),
-because the search limit grows by the binary logarithm of the determinant,
-at most $n(c(n)+c(W))$; and a singular Gram matrix has no characteristics
+at that characteristic, in the word width of the plan of $|I|+1$, and
+returns, with its columns, the pairs of each characteristic and the fed
+words. The avoiding list is as long as the unrestricted one, at most
+$2d\,L(n+1)$ (\code{Sparse.reconstruction\_count}); its primes fit the word width of
+twice the size, $\code{planWidth}(n)=2n$ (\code{Bits.prime\_fits\_det},
+Section 31), and a singular Gram matrix has no characteristics
 (\code{Bits.moduli\_zero}). One characteristic costs at most $|I|d^2$
 cubes for $d\ge1$ (\code{Bits.feed\_columns\_le}) and its adjugate
-$9d^3$ cubes (Section 31), so $|I|d^2+9d^3\le(\lceil|I|/d\rceil+9)d^3$;
-an empty basis costs nothing. So the products stay within the abstract
+$9d^3$ cubes (Section 31), so $|I|d^2+9d^3\le(\lceil|I|/d\rceil+9)d^3$, and
+an empty basis costs nothing. The products stay within the abstract
 projection price plus the adjugate price, nine cubes per characteristic
 (\code{Sparse.adjugatePrice}), at the schoolbook exponent times
 $g=\code{gramRate}$ of the plan of $|I|+1$
-(\code{Bits.projectWords\_le}).
+(\code{Bits.projectWords\_le}). The columns are the tile products and the
+adjugates of every characteristic, each within its price, so the adjugates
+are charged once for the factor (\code{Sparse.factorWords\_columns}). The
+fed words are the residues of the numerator at their prime
+(\code{Bits.projectWords\_residue}), and their signed CRT over the
+characteristics of the list is the integer entry (\code{Bits.wordTable\_eq}),
+so the stored table of the plan is the signed CRT of the fed words
+(\code{Sparse.cutWordTable\_eq}).
 
 \head{One factor and one host.} The word eliminations of a merge cost at
 most its elimination charge, without the probes, times $g$
@@ -1646,36 +1657,31 @@ rate (\code{Hier.pricesWords\_line}).
 Section 12 is counted in ring operations by \code{Hier.chainCost}, and
 lifting the weights to the residues keeps that count
 (\code{Hier.liftPath\_length}). The plan of the host, the Gram entries
-of its plans at the column price of a count and the plans in words without
-them, depends on the host alone, not on the characteristic or on the
-weights, so the signed run pays it once: \code{Hier.planColumnsOf} charges
-it and \code{Hier.planColumnsOf\_le} keeps it within the closed-form first
-line (\code{Hier.planColumns}), the probe columns plus $r\,m'$ and the row
-rate at the schoolbook exponent times $g$ of the plan of $|V|+1$. With words of $b$
-bits, \code{Hier.residueColumns} charges one residue at a prime by the path
-construction and the tallied traversal at $2(b+1)(2b+1)$ columns per
-operation; a composite modulus costs nothing, and the tally has the value
-of the field run (\code{Hier.residueTally\_val}). \code{Hier.residueBudget}
-bounds it (\code{Hier.residueColumns\_le}), and the word budget
-\code{Hier.wordBudget} is the plan once plus one residue. The signed run
-\code{Hier.runColumns} is the plan once and every residue of the chosen
-primes. The signed total is unchanged, and the run stays within the plan
-plus the prime count bound of Section 13 times the residue budget
-(\code{Hier.signed\_schedule\_words}), hence within that bound times the
-word budget (\code{Hier.signed\_schedule\_words\_budget}). Under the
-rank bound the word budget is at most the abstract budget at exponent
-three times the larger of $g$ of $|V|+1$ and the column price
-(\code{Hier.wordBudget\_le}).
+of its plans at the column price of a count, the trie lookups of their
+membership bits and the plans in words without them, depends on the host
+alone, so the signed run pays it once: \code{Hier.planColumnsOf} charges
+it within the closed-form first line (\code{Hier.planColumnsOf\_le}), the
+probe and lookup columns plus $r\,m'$ and the row rate at the schoolbook
+exponent times $g$ of the plan of $|V|+1$. With words of $b$ bits,
+\code{Hier.residueColumns} charges one residue at a prime by the conversion
+of the stored strips into words when there are paths to evaluate (Section
+32), the path construction and the tallied traversal at $2(b+1)(2b+1)$
+columns per operation, and the tally has the value of the field run
+(\code{Hier.residueTally\_val}); a composite modulus costs nothing.
+\code{Hier.residueBudget} bounds it (\code{Hier.residueColumns\_le}). The
+signed run \code{Hier.runColumns} is the plan once and every residue of the
+chosen primes. The signed total is unchanged, and the run stays within the
+plan plus the prime count bound of Section 13 times the residue budget
+(\code{Hier.signed\_schedule\_words}); Section 32 bounds it by that bound
+times the abstract budget at exponent three.
 
 \head{What remains.} The adjugates are built on words at the
 characteristics coprime to the determinant of the Gram matrix (Section
 31); a uniform construction at the stipulated exponent, including singular
-matrices, is not formalized. The trie lookups of the membership
-bits keep the charge of Section 14, the zero tests of the pivot search are
-a budget of $b$ columns, and the conversion of the stored strips into the
-words of each residue is not charged. Regime selection, memory, addresses
-and control, the row conversions and the encoding and normalization of
-Section 17 are not charged, and no end-to-end bit-time theorem follows.
+matrices, is not formalized. The zero tests of the pivot search are a
+budget of $b$ columns. Regime selection, memory, addresses, control, the
+row conversions and the encoding and normalization of Section 17 are not
+charged; no end-to-end bit-time theorem follows.
 \page{An implemented determinant on residue words}
 
 \head{Elimination and expansion.} Over a field, let $A$ be a square
@@ -1837,4 +1843,64 @@ plan doubles, which costs about one bit. The pivots are searched in the
 order of the rows, with no sparse or blocked schedule, and the
 characteristics are charged for every factor of every split afresh. No
 end-to-end bit-time theorem follows.
+\page{The stored strips as words}
+
+\head{Stored entries.} For every directed cut at every split, the archive
+stores the numerator of its projection of Section 11, one integer per vertex
+of the source shore and element of the basis, and the determinant of the
+Gram matrix of the basis; \code{Sparse.asStrip} reads them, and the boards
+of Section 19 store them. At a prime $p\le2^b$, a stored entry $z$ becomes a
+word by one reduction of the integer at $k$ magnitude bits, $4(b+1)k$
+columns, and one product by the reciprocal of the determinant word,
+$\mathrm{productCost}\,b$ columns (\code{Sparse.entryWord\_spec}). The
+reciprocal is the power $p-2$ of the reduced determinant,
+$4(b+1)k+2b\,\mathrm{productCost}\,b$ columns, once per directed cut whose
+basis is nonempty (\code{Sparse.inverseWord\_spec}). The entry word is the
+residue of $z$ divided by the residue of the determinant, and at a prime
+coprime to the determinant the entry of the stored strip at a vertex of the
+source shore is the sum over the basis of the entry words times the binary
+column (\code{Sparse.asStrip\_entry\_words}). The binary columns are read
+from the host by identifier.
+
+\head{Magnitude and count.} At rank bound $r$ every stored entry is bounded
+by the radius $r\,W\,r!\,W^r$ of Section 11 and so is the determinant of
+the Gram matrix of a nonempty basis (\code{Sparse.numerator\_lt\_entryBits},
+\code{Sparse.det\_lt\_entryBits}): all fit the magnitude bits
+$\mathrm{entryBits}(r)$, the ceiling of $\log_2$ of one plus the radius.
+The stored entries of the hierarchy of a host number at most $r$ times
+the vertices times the depth (\code{Sparse.stripEntries\_le}), the bound of
+the boards of Section 19, and the conversion of a directed cut costs per
+stored entry one reduction and one product, with the determinant and its
+reciprocal paid by the entries of the cut: at most two cubes of the word
+rate per stored entry (\code{Sparse.cutStripColumns\_le}). So all stored
+strips of a host at depth $d$ convert within $2\,r\,n\,d$ cubes of the word
+rate at that magnitude (\code{Sparse.stripColumns\_le}).
+
+\head{The residue and the run.} Section 29 charges the conversion in
+\code{Hier.residueColumns} when a path is to be evaluated; without a path
+the strips are not read (\code{Hier.conversionBudget}). One cube of the
+word rate at any magnitude pays for one ring operation on words
+of $b$ bits (\code{Hier.perCube\_le\_opColumns}), and the conversion of a
+residue, twice the rank bound per vertex and level at the cube rate, is
+within half the row rate over the host at any rate $g$ above the cube rate,
+since four times the rank bound is within the adjugate term $18\,L(n+1)r^3$
+(\code{Hier.conversionBudget\_le}). The abstract budget pays the whole
+first line at every residue; the word run pays the plan once and every
+residue within half the row rate plus the path and traversal part, so for
+at least two residues, $1+T/2\le T$, the signed run stays within $T$ times
+the abstract budget at exponent three times any rate $g$ above the word
+rate of the plan of $|V|+1$ and the cube rate at the magnitude
+$\mathrm{entryBits}(r)$, in particular their maximum
+(\code{Hier.runColumns\_le\_budget},
+\code{Hier.signed\_schedule\_words\_budget}). The prime count bound is
+never below two (\code{Hier.primeCountBound\_two}), and the exact signed
+total is unchanged.
+
+\head{What remains.} The pivots of Section 31 are searched in the order of
+the rows, the characteristics are charged for every factor of every split
+afresh, and the conversions are charged afresh at every residue: the
+remainder trees of Sections 24 and 26 would share them. Regime selection,
+memory, addresses, control and the encoding and normalization of Section 17
+are not charged, and no end-to-end bit-time theorem follows.
+\end{document}
 \end{document}
