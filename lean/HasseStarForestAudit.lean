@@ -6,11 +6,17 @@ import MathProofs.HasseStarForest.SelectableFlowMoments
 import MathProofs.HasseStarForest.SerialFlowConservation
 import MathProofs.HasseStarForest.IntervalFactorClique
 import MathProofs.HasseStarForest.FiniteFieldQuadrature
+import MathProofs.HasseStarForest.PartiteClique
+import MathProofs.HasseStarForest.CliqueNetwork
+import MathProofs.HasseStarForest.CliqueNetworkBijection
+import MathProofs.HasseStarForest.CliqueNetworkResidue
 
 /-! Check the assembled analytic step of PR #194 with every predicate expanded, instantiate it on
 the smallest fixture of the dossier's replay (including the volume of its order polytope and the
-number of its linear extensions), then inspect every declaration of every imported project
-module, including private ones. -/
+number of its linear extensions), instantiate the combinatorial half (conserving subsets of an
+injector network versus multicolored cliques, and the signed count) on the smallest network of
+the record, then inspect every declaration of every imported project module, including private
+ones. -/
 
 open scoped BigOperators ENNReal
 open HasseStarForest
@@ -20,6 +26,7 @@ namespace HasseStarForestAudit
 
 open Cut IntervalStarConstruction IntervalPrimeFilter IntervalStarHasse IntervalStarOracleSize
   SignedFilter OrderedIntegral ItemPolynomial OracleResidue StanleyIdentity
+open PartiteClique CliqueNetwork
 
 /-! ### The assembled statements, instantiated on the smallest fixture of the replay -/
 
@@ -133,6 +140,109 @@ example : Reduces 5 (((Nat.factorial 1 : ℕ) : ℚ) * ((5 : ℕ) : ℚ) ^ 1 * (
   rw [fixture_signedCount] at h
   exact h
 
+/-! ### The combinatorial half on the smallest network of the record -/
+
+/-- The fixture graph: two colors with one vertex each, of code `1`, joined by one edge.  Only
+`edgeSet i j` with `i < j` is read, so the edge set is the one pair for every `i, j`. -/
+def fxG : PartiteGraph 2 where
+  V := fun _ => Fin 1
+  Vfin := fun _ => inferInstance
+  Vdec := fun _ => inferInstance
+  code := fun _ _ => 1
+  code_pos := by decide
+  code_inj := fun _ => by decide
+  N := 1
+  code_le := by decide
+  edgeSet := fun _ _ => {(0, 0)}
+
+/-- The one vertex of each color class of the fixture. -/
+def fxV (i : Fin 2) : fxG.V i := (0 : Fin 1)
+
+/-- The one color pair `(0, 1)`, served by the one injector. -/
+def fxPair : Fin 1 → Pair 2 := fun _ => ⟨(⟨0, by decide⟩, ⟨1, by decide⟩), by decide⟩
+
+/-- The injector `0` serves the color pair `(0, 1)`. -/
+def fxOrd : Fin 1 ≃ Pair 2 :=
+  ⟨fxPair, fun _ => 0, fun a => Fin.ext (by have := a.isLt; omega), fun p => by
+    rcases p with ⟨⟨i, j⟩, hij⟩
+    have hij' : i.val < j.val := hij
+    fin_cases i <;> fin_cases j <;> simp_all [fxPair]⟩
+
+/-- The smallest network of the record for the fixture graph: `B = 3`, `C = 9`, `U = 40`,
+`H = 5`, `W = 1000`; every inequality of the record is decided. -/
+def fxNet : Network 2 fxG where
+  m := 1
+  ord := fxOrd
+  U := 40
+  hk := by decide
+  B := 3
+  C := 9
+  H := 5
+  W := 1000
+  hB := by decide
+  hC := by decide
+  hU := by decide
+  hHm := by decide
+  hHe := by decide
+  hW := by decide
+
+theorem fixture_V_eq (f : ∀ i, fxG.V i) : f = fxV :=
+  funext fun i => Fin.ext (by have := (f i).isLt; have := (fxV i).isLt; omega)
+
+/-- The one tuple is the one multicolored clique of the fixture. -/
+theorem fixture_clique : IsMClique fxG fxV := by
+  intro i j hij
+  have he : fxG.edgeSet i j = {(fxV i, fxV j)} := rfl
+  rw [he, Finset.mem_singleton]
+
+theorem fixture_mcliqueCount : mcliqueCount fxG = 1 := by
+  classical
+  have hs : mcliques fxG = {fxV} := by
+    ext f
+    simp only [mcliques, Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_singleton]
+    rw [fixture_V_eq f]
+    exact ⟨fun _ => rfl, fun _ => fixture_clique⟩
+  rw [← mcliqueCount_card, hs]
+  rfl
+
+theorem fixture_m : fxNet.m = 1 := rfl
+
+/-- The clique selects seven items of the network: `4m + k + 1`. -/
+example : (subsetOf fxNet fxV fixture_clique).card = 7 := by
+  rw [card_subsetOf fxNet, fixture_m]
+
+/-- **The signed count of the network fixture is `-1`.**  The audit did not enumerate the
+`2 ^ 47` subsets of its items: this is the bijection with the one multicolored clique, of size
+`7`, applied to a concrete network. -/
+theorem fixture_network_signedCount : signedCount fxNet.src fxNet.dst fxNet.d fxNet.T = -1 := by
+  rw [signedCount_eq fxNet, fixture_mcliqueCount, fixture_m]
+  norm_num
+
+/-- The supply plus one plus the total size of the items of the fixture, decided. -/
+theorem fixture_network_sizes :
+    fxNet.T + 1 + ∑ e ∈ Finset.univ, ((fxNet.d e : ℕ) : ℤ) = 226021 := by
+  decide
+
+theorem fixture_network_K : 1 + 2 * fxNet.m + 2 = 5 := by rw [fixture_m]
+
+/-- The prime `1000003` exceeds the prime bound of the fixture. -/
+theorem fixture_prime : Nat.Prime 1000003 := by decide
+
+/-- Theorem E on the network fixture: for `p = 1000003`, the number of linear extensions of
+the oracle poset of its `47` items is, modulo `p`, `(4! ∏ d)⁻¹ u` times `-1` times the number
+of multicolored cliques. -/
+example : ∃ u : ℕ,
+    (Fintype.card (Oracle 1000003 fxNet.T fxNet.dst fxNet.d)).factorial
+      = 1000003 ^ (1 + 2 * fxNet.m + 2) * u ∧
+    ((u : ℕ) : ZMod 1000003) ≠ 0 ∧
+    ((OracleResidue.extensionCount fxNet.src fxNet.dst fxNet.d fxNet.T 1000003 : ℕ) : ZMod 1000003)
+      = (((Nat.factorial (1 + 2 * fxNet.m + 2) * (∏ e, fxNet.d e) : ℕ) : ZMod 1000003))⁻¹ *
+          ((u : ℕ) : ZMod 1000003) *
+          ((((-1 : ℤ) ^ (4 * fxNet.m + 2 + 1) * (mcliqueCount fxG : ℤ) : ℤ) : ZMod 1000003)) := by
+  haveI : Fact (Nat.Prime 1000003) := ⟨fixture_prime⟩
+  exact extensionCount_residue_zmod fxNet (by decide) (by rw [fixture_network_K]; norm_num)
+    (by rw [fixture_network_sizes]; norm_num)
+
 /-! ### The statements printed in the preprint README and the proof map, verbatim -/
 
 
@@ -190,8 +300,62 @@ example {K : ℕ} {E : Type*} [DecidableEq E] [Fintype E] (src : E → Fin K)
   HasseStarForest.StanleyIdentity.oracleResidue_zmod src dst d T p hpT hKp hK hp hd hfwd
     hlo hhi
 
+example {k : ℕ} {G : PartiteGraph k} (net : Network k G) :
+    HasseStarForest.SignedFilter.signedCount net.src net.dst net.d net.T
+      = (-1 : ℤ) ^ (4 * net.m + k + 1) * (HasseStarForest.PartiteClique.mcliqueCount G : ℤ) :=
+  HasseStarForest.CliqueNetwork.signedCount_eq net
+
+example {k : ℕ} {G : PartiteGraph k} (net : Network k G) {S : Finset (net.Item)} :
+    HasseStarForest.CliqueNetwork.Conserves net S ↔
+      ∃ (v : ∀ i, G.V i) (hv : IsMClique G v), subsetOf net v hv = S :=
+  HasseStarForest.CliqueNetwork.conserves_iff net
+
+example {k : ℕ} {G : PartiteGraph k} (net : Network k G) {S : Finset (net.Item)}
+    (h : HasseStarForest.CliqueNetwork.Conserves net S) : S.card = 4 * net.m + k + 1 :=
+  HasseStarForest.CliqueNetwork.card_conserves net h
+
+example {k : ℕ} {G : PartiteGraph k} (net : Network k G) {p : ℕ} [Fact p.Prime]
+    (hU : 1 ≤ net.U) (hKp : 1 + 2 * net.m + k < p)
+    (hp : net.T + 1 + ∑ e ∈ Finset.univ, ((net.d e : ℕ) : ℤ) < (p : ℤ)) :
+    ∃ u : ℕ,
+      (Fintype.card (IntervalStarOracleSize.Oracle p net.T net.dst net.d)).factorial
+        = p ^ (1 + 2 * net.m + k) * u ∧
+      ((u : ℕ) : ZMod p) ≠ 0 ∧
+      ((HasseStarForest.OracleResidue.extensionCount net.src net.dst net.d net.T p : ℕ) : ZMod p)
+        = (((Nat.factorial (1 + 2 * net.m + k) * (∏ e, net.d e) : ℕ) : ZMod p))⁻¹ *
+            ((u : ℕ) : ZMod p) *
+            ((((-1 : ℤ) ^ (4 * net.m + k + 1) * (mcliqueCount G : ℤ) : ℤ) : ZMod p)) :=
+  HasseStarForest.CliqueNetwork.extensionCount_residue_zmod net hU hKp hp
+
 /-! ### Axioms of the assembled statements -/
 
+#print axioms PartiteClique.card_pair
+#print axioms PartiteClique.mcliqueCount_card
+#print axioms CliqueNetwork.forward
+#print axioms CliqueNetwork.sum_leave_inj
+#print axioms CliqueNetwork.sum_enter_pair
+#print axioms CliqueNetwork.sum_leave_col
+#print axioms CliqueNetwork.sum_enter_col
+#print axioms CliqueNetwork.outflow_eq
+#print axioms CliqueNetwork.inflow_eq
+#print axioms CliqueNetwork.Qsum_succ
+#print axioms CliqueNetwork.injector_nf
+#print axioms CliqueNetwork.pair_nf
+#print axioms CliqueNetwork.color_nf
+#print axioms CliqueNetwork.conserves_eq_subsetOf
+#print axioms CliqueNetwork.card_subsetOf
+#print axioms CliqueNetwork.subsetOf_conserves
+#print axioms CliqueNetwork.subsetOf_injective
+#print axioms CliqueNetwork.conserves_iff
+#print axioms CliqueNetwork.card_conserves
+#print axioms CliqueNetwork.signedCount_eq
+#print axioms CliqueNetwork.d_pos
+#print axioms CliqueNetwork.T_le_sinkMass
+#print axioms CliqueNetwork.sinkMass_lt
+#print axioms CliqueNetwork.extensionCount_residue
+#print axioms CliqueNetwork.extensionCount_residue_zmod
+#print axioms fixture_network_signedCount
+#print axioms fixture_mcliqueCount
 #print axioms Cut.exact_load_iff
 #print axioms SignedFilter.signedSum_reduces
 #print axioms OrderedIntegral.iterIntegral_eval
@@ -297,5 +461,5 @@ open Lean
             throwError "Nonstandard dependency {a} from {n}"
           unless seen.contains a do seen := seen.push a
       IO.println s!"checked {name} {data.constNames.size} {thms - before}"
-  if mods != 18 || decls == 0 then throwError "Expected 18 project modules, found {mods}"
+  if mods != 22 || decls == 0 then throwError "Expected 22 project modules, found {mods}"
   IO.println s!"modules={mods} declarations={decls} theorems={thms} axioms={seen}"
