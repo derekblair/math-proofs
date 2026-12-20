@@ -54,6 +54,23 @@ def sourceBlock (c : C) (x : Sources C) : Cmd C :=
   | .inl v => put v c
   | .inr l => listBlock c l
 
+/-- The block of a list of cells takes at most three steps more than the
+list has cells. -/
+lemma listTime_le : ∀ l : List C, listTime l ≤ l.length + 3 := by
+  intro l
+  cases l with
+  | nil => simp [listTime]
+  | cons d l =>
+      cases l with
+      | nil => simp [listTime]
+      | cons e l => simp [listTime]
+
+/-- The block of a source takes at most three steps more than it reads cells. -/
+lemma sourceTime_le (x : Sources C) : sourceTime x ≤ (sourceCells x).length + 3 := by
+  cases x with
+  | inl v => simp [sourceTime, sourceCells]
+  | inr l => exact listTime_le l
+
 section
 variable [DecidableEq C]
 
