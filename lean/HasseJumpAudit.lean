@@ -6,7 +6,7 @@ minimum-jump extensions and the parameterized problem by `rfl` and `Iff.rfl`; re
 parsimonious lift, the known optimum, the unique optimal bump set, the treedepth and height
 bounds of the lift, its polynomial-time construction and the corollary with the definitions
 written out; restate the objective of the preorder dynamic programme (labelable selections),
-the gluing of two labelings along a bag, and the states and tables of the programme; run the
+the gluing of two labelings along a bag, and the states and tables of the programme, the four steps preserving the invariant of the tables; run the
 computable constructions on small inputs, the programme on a small schedule among them; then
 inspect every declaration of the imported project modules, including private ones. -/
 
@@ -228,6 +228,35 @@ example {X : Type u} [DecidableEq X] [Fintype X] {l : List ℕ} (b : ℕ) : (vec
 
 example {s s' : State} (h : compat s s' = true) : s.g = s'.g := compat_eqN h
 
+/-! ### The steps of the programme -/
+
+/-- **The empty table is correct for the relation with no arcs.** -/
+example {X : Type u} [DecidableEq X] [Fintype X] (B : List X) (hb : B.Nodup) {U : List State}
+    (hU : ∀ s, s ∈ U ↔ s ∈ allStates B.length) :
+    Correct noArcs B (init U) :=
+  init_correct B hb hU
+
+/-- **Forgetting the last position keeps the table correct.** -/
+example {X : Type u} [DecidableEq X] [Fintype X] (B : List X) (c : X) (E : X → X → Bool) {T : Table}
+    (hT : Correct E (B ++ [c]) T) (hb : (B ++ [c]).Nodup) : Correct E B (forgetTab T) :=
+  forgetTab_correct B c E hT hb
+
+/-- **Introducing an arc keeps the table correct.** -/
+example {X : Type u} [DecidableEq X] [Fintype X] (B : List X) (hb : B.Nodup) (E : X → X → Bool)
+    (u v : X) (pa pb : ℕ) (hpa : pa < B.length) (hpb : pb < B.length) (hu : B[pa] = u)
+    (hv : B[pb] = v) (hE : E u v = false) {U : List State}
+    (hU : ∀ s, s ∈ U ↔ s ∈ allStates B.length) {T : Table} (hT : Correct E B T) :
+    Correct (addArc E u v) B (arcStep U pa pb T) :=
+  arcStep_correct B hb E u v pa pb hpa hpb hu hv hE hU hT
+
+/-- **The join of two tables is correct for the union of two relations of arcs that are apart
+with respect to the bag.** -/
+example {X : Type u} [DecidableEq X] [Fintype X] (B : List X) (hb : B.Nodup) (E₁ E₂ : X → X → Bool)
+    (hA : Apart B E₁ E₂) {U : List State} (hU : ∀ s, s ∈ U ↔ s ∈ allStates B.length)
+    {T₁ T₂ : Table} (h₁ : Correct E₁ B T₁) (h₂ : Correct E₂ B T₂) :
+    Correct (unionR E₁ E₂) B (join U T₁ T₂) :=
+  join_correct B hb E₁ E₂ hA hU h₁ h₂
+
 /-! ### Computable checks -/
 
 -- The bump count of a list, its jumps, its successors, the built rows of a lift, and the
@@ -310,5 +339,5 @@ open Lean
           unless seen.contains a do seen := seen.push a
       if (`MathProofs.HasseJump).isPrefixOf name then
         IO.println s!"checked {name} {data.constNames.size} {thms - before}"
-  if mods != 55 || decls == 0 then throwError "Expected 55 project modules, found {mods}"
+  if mods != 56 || decls == 0 then throwError "Expected 56 project modules, found {mods}"
   IO.println s!"modules={mods} declarations={decls} theorems={thms} axioms={seen}"

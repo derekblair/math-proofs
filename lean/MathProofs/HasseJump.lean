@@ -3,6 +3,7 @@ import MathProofs.HasseJump.Selection
 import MathProofs.HasseJump.Glue
 import MathProofs.HasseJump.Program
 import MathProofs.HasseJump.Correct
+import MathProofs.HasseJump.Steps
 import MathProofs.HasseJump.PairLift
 import MathProofs.HasseJump.Covers
 import MathProofs.HasseJump.Counting
