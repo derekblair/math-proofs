@@ -1,5 +1,6 @@
 import Lean.Util.CollectAxioms
 import MathProofs.HasseStarForest.OracleResidue
+import MathProofs.HasseStarForest.StanleyIdentity
 import MathProofs.HasseStarForest.OrderedStarVolume
 import MathProofs.HasseStarForest.SelectableFlowMoments
 import MathProofs.HasseStarForest.SerialFlowConservation
@@ -7,8 +8,9 @@ import MathProofs.HasseStarForest.IntervalFactorClique
 import MathProofs.HasseStarForest.FiniteFieldQuadrature
 
 /-! Check the assembled analytic step of PR #194 with every predicate expanded, instantiate it on
-the smallest fixture of the dossier's replay (including the volume of its order polytope), then
-inspect every declaration of every imported project module, including private ones. -/
+the smallest fixture of the dossier's replay (including the volume of its order polytope and the
+number of its linear extensions), then inspect every declaration of every imported project
+module, including private ones. -/
 
 open scoped BigOperators ENNReal
 open HasseStarForest
@@ -17,7 +19,7 @@ open MeasureTheory
 namespace HasseStarForestAudit
 
 open Cut IntervalStarConstruction IntervalPrimeFilter IntervalStarHasse IntervalStarOracleSize
-  SignedFilter OrderedIntegral ItemPolynomial OracleResidue
+  SignedFilter OrderedIntegral ItemPolynomial OracleResidue StanleyIdentity
 
 /-! ### The assembled statements, instantiated on the smallest fixture of the replay -/
 
@@ -104,6 +106,18 @@ theorem fixture_volume :
   rw [hm, hs]
   norm_num
 
+/-- By Stanley's identity the fixture poset has $3! = 6$ linear extensions: its five labels
+satisfy `padding < anchor < root`, and the audit did not enumerate them. -/
+theorem fixture_extensionCount : OracleResidue.extensionCount fxSrc fxDst fxD 1 5 = 6 := by
+  have h := oracle_stanleyIdentity fxSrc fxDst fxD 1 5 (fun e => by decide) fixture_forward
+  have hv := volume_oraclePolytope fxSrc fxDst fxD 1 5 (fun e => by decide) fixture_forward
+  have hv' : OracleResidue.oracleVolume fxSrc fxDst fxD 1 5 = 1 / 20 :=
+    Rat.cast_injective (α := ℝ) (by rw [← hv]; simpa using fixture_volume)
+  unfold OracleResidue.StanleyIdentity at h
+  rw [hv'] at h
+  norm_num [fixture_card] at h
+  exact_mod_cast h
+
 /-- The residue reads back: `6 ≡ 24 * (-1) ≡ 1 (mod 5)`. -/
 example : ((6 : ℕ) : ZMod 5) * ((Nat.factorial 1 * 1 : ℕ) : ZMod 5)
     = (24 : ZMod 5) * ((-1 : ℤ) : ZMod 5) := by
@@ -148,22 +162,33 @@ example {K : ℕ} {E : Type*} [DecidableEq E] [Fintype E] (src : E → Fin K)
       (HasseStarForest.OracleResidue.oracleVolume src dst d T p) :=
   HasseStarForest.OracleResidue.volumeIdentity src dst d T p hd
 
+example {X : Type*} [DecidableEq X] [Fintype X] [PartialOrder X] :
+    (volume (HasseStarForest.OrderPolytope.orderPolytope (X := X) (· ≤ ·))).toReal
+      = ((Nat.card (OracleResidue.LinearExtensions X (· ≤ ·)) : ℕ) : ℝ)
+        / ((Fintype.card X).factorial : ℝ) :=
+  HasseStarForest.StanleyIdentity.volume_orderPolytope_eq
+
+example {K : ℕ} {E : Type*} [DecidableEq E] [Fintype E]
+    (src : E → Fin K) (dst : E → Option (Fin K)) (d : E → ℕ) (T : ℤ) (p : ℕ)
+    (hd : ∀ e, 0 < d e) (hfwd : HasseStarForest.Cut.Forward src dst) :
+    HasseStarForest.OracleResidue.StanleyIdentity src dst d T p
+      (HasseStarForest.OracleResidue.oracleVolume src dst d T p) :=
+  HasseStarForest.StanleyIdentity.oracle_stanleyIdentity src dst d T p hd hfwd
+
 example {K : ℕ} {E : Type*} [DecidableEq E] [Fintype E] (src : E → Fin K)
     (dst : E → Option (Fin K)) (d : E → ℕ) (T : ℤ) (p : ℕ) [Fact p.Prime]
     (hpT : 0 ≤ T) (hKp : K < p) (hK : 0 < K)
     (hp : T + 1 + ∑ e ∈ Finset.univ, ((d e : ℕ) : ℤ) < (p : ℤ)) (hd : ∀ e, 0 < d e)
     (hfwd : HasseStarForest.Cut.Forward src dst)
     (hlo : T ≤ IntervalStarOracleSize.sinkMass dst d)
-    (hhi : IntervalStarOracleSize.sinkMass dst d < T + (p : ℤ))
-    (hstanley : HasseStarForest.OracleResidue.StanleyIdentity src dst d T p
-      (HasseStarForest.OracleResidue.oracleVolume src dst d T p)) :
+    (hhi : IntervalStarOracleSize.sinkMass dst d < T + (p : ℤ)) :
     ∃ u : ℕ, (Fintype.card (IntervalStarOracleSize.Oracle p T dst d)).factorial = p ^ K * u ∧
       ((u : ℕ) : ZMod p) ≠ 0 ∧
       ((HasseStarForest.OracleResidue.extensionCount src dst d T p : ℕ) : ZMod p) =
         (((K.factorial * (∏ e, d e) : ℕ) : ZMod p))⁻¹ * ((u : ℕ) : ZMod p) *
           (HasseStarForest.SignedFilter.signedCount src dst d T : ZMod p) :=
-  HasseStarForest.OracleResidue.extensionCount_zmod_of_stanley src dst d T p hpT hKp hK hp hd hfwd
-    hlo hhi hstanley
+  HasseStarForest.StanleyIdentity.oracleResidue_zmod src dst d T p hpT hKp hK hp hd hfwd
+    hlo hhi
 
 /-! ### Axioms of the assembled statements -/
 
@@ -197,6 +222,20 @@ example {K : ℕ} {E : Type*} [DecidableEq E] [Fintype E] (src : E → Fin K)
 #print axioms OracleResidue.volume_oraclePolytope
 #print axioms OracleResidue.extensionCount_residue_of_stanley
 #print axioms OracleResidue.extensionCount_zmod_of_stanley
+#print axioms StanleyIdentity.volume_hyperplane
+#print axioms StanleyIdentity.eq_id_of_monotone
+#print axioms StanleyIdentity.volume_chamber
+#print axioms StanleyIdentity.chamber_subset_orderPolytope
+#print axioms StanleyIdentity.exists_chamber_mem
+#print axioms StanleyIdentity.orderPolytope_eq_iUnion_biUnion
+#print axioms StanleyIdentity.chamber_inter_subset
+#print axioms StanleyIdentity.measure_biUnion_finset_of_pairwise_null
+#print axioms StanleyIdentity.volume_orderPolytope_eq
+#print axioms StanleyIdentity.oracle_stanleyIdentity
+#print axioms StanleyIdentity.oracleResidue
+#print axioms StanleyIdentity.oracleResidue_zmod
+#print axioms FiberedIntegral.volume_eq_ofReal_integral_indicator
+#print axioms FiberedIntegral.volume_orderedSimplex
 #print axioms FiberedIntegral.integral_prod_pi
 #print axioms FiberedIntegral.integrable_prod_pi
 #print axioms FiberedIntegral.integral_indicator_Icc_mul_pow
@@ -258,5 +297,5 @@ open Lean
             throwError "Nonstandard dependency {a} from {n}"
           unless seen.contains a do seen := seen.push a
       IO.println s!"checked {name} {data.constNames.size} {thms - before}"
-  if mods != 17 || decls == 0 then throwError "Expected 17 project modules, found {mods}"
+  if mods != 18 || decls == 0 then throwError "Expected 18 project modules, found {mods}"
   IO.println s!"modules={mods} declarations={decls} theorems={thms} axioms={seen}"
