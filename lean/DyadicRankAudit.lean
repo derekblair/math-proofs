@@ -1241,18 +1241,22 @@ example : DyadicRank.Sparse.gramBill (fun i : Bool => if i then {true} else {fal
 
 /- The plan of the host is charged once. The plan `Hier.planColumnsOf` is the
 sum of the Gram entries of the plans at the column price of a count, the trie
-lookups of their membership bits and the plans in words; one residue
-`Hier.residueColumns` is the conversion of the stored strips into words when
-there are paths, the path construction and the tallied traversal,
-`Hier.residueBudget` bounds it, and the signed run `Hier.runColumns`, the plan
-once and every residue of the chosen primes, stays within the plan plus the
-prime count bound times the residue budget, and, for at least two primes,
-within their number times the abstract budget at the schoolbook exponent
-times any rate above the word rate of the plan and the residue cube rate at
-the magnitude of the stored entries. The prime count bound at n = 3, W = 5
-and two roles is 12, and it is never below two. A composite modulus costs
-nothing: on the two-vertex order without lists, the residue at the modulus 4
-is 0; without paths the stored strips are not converted. -/
+lookups of their membership bits and the plans in words; the shared reduction
+`Hier.sharedColumns` reduces the stored strips to the words of the chosen
+primes once for the whole run; one residue `Hier.residueColumns` is the words
+of the stored strips formed from the shared reduction when there are paths,
+the path construction and the tallied traversal, `Hier.residueBudget` bounds
+it, and the signed run `Hier.runColumns`, the plan once, the shared reduction
+once and every residue of the chosen primes, stays within the plan, the shared
+reduction and the prime count bound times the residue budget, and, for at
+least two primes, within their number times the abstract budget at the
+schoolbook exponent times any rate above the word rate of the plan, the
+residue cube rate at the magnitude of the stored entries, and twice the rank
+bound over the row rate times the columns of one shared remainder tree. The
+prime count bound at n = 3, W = 5 and two roles is 12, and it is never below
+two. A composite modulus costs nothing: on the two-vertex order without
+lists, the residue at the modulus 4 is 0; without paths the stored strips are
+not converted. -/
 example : DyadicRank.Hier.primeCountBound 3 5 2 = 12 := by decide
 example : DyadicRank.Hier.primeCountBound 0 0 0 = 2 := by decide
 example : DyadicRank.Hier.residueColumns 4 ⟨[false, true], by decide, by decide⟩
@@ -1269,6 +1273,9 @@ example : DyadicRank.Hier.conversionBudget 4 ⟨[false, true], by decide, by dec
 #check DyadicRank.Hier.residueColumns
 #check DyadicRank.Hier.residueColumns_le
 #check DyadicRank.Hier.residueColumns_sum_le
+#check DyadicRank.Hier.sharedColumns
+#check DyadicRank.Hier.sharedColumns_le
+#check DyadicRank.Hier.rowRate_pos
 #check DyadicRank.Hier.runColumns
 #check DyadicRank.Hier.runColumns_le
 #check DyadicRank.Hier.conversionBudget_le
@@ -1286,6 +1293,9 @@ example : DyadicRank.Hier.conversionBudget 4 ⟨[false, true], by decide, by dec
 #print axioms DyadicRank.Hier.residueColumns
 #print axioms DyadicRank.Hier.residueColumns_le
 #print axioms DyadicRank.Hier.residueColumns_sum_le
+#print axioms DyadicRank.Hier.sharedColumns
+#print axioms DyadicRank.Hier.sharedColumns_le
+#print axioms DyadicRank.Hier.rowRate_pos
 #print axioms DyadicRank.Hier.runColumns
 #print axioms DyadicRank.Hier.runColumns_le
 #print axioms DyadicRank.Hier.conversionBudget_le
@@ -1295,18 +1305,28 @@ example : DyadicRank.Hier.conversionBudget 4 ⟨[false, true], by decide, by dec
 #print axioms DyadicRank.Hier.signed_schedule_words_budget
 
 /- An implemented determinant on residue words. The sign of the exponent 3 at
-the prime 7 is the word 6, and of the exponent 4 the word 1. The negated
-reciprocal of 3 modulo 5 on words of 3 bits is the word 3 in 336 columns, and
-the step of the determinant at the pivot word 3 with the empty minor takes
-435 columns, the level `detCost` of dimension 1; the level of dimension 2 is
+the prime 7 is the word 6, and of the exponent 4 the word 1. The zero test of
+the words 5 and 0 on 3 bits is false and true in 3 columns each; the pivot
+scan on 3 bits of the words [0, 5] finds the second pivot in 6 columns, of
+the words [0, 0] finds none in 6 columns, and of the words [5, 0] finds the
+first pivot in 3 columns. The negated reciprocal of 3 modulo 5 on words of 3
+bits is the word 3 in 336 columns, and the step of the determinant at the
+pivot word 3 with the empty minor and a search of 3 columns takes 435
+columns, the level `detCost` of dimension 1; the level of dimension 2 is
 542, so `detCost` at 1 and 2 is 435 and 977. -/
 example : DyadicRank.Bits.signWord 7 3 = 6 := by decide
 example : DyadicRank.Bits.signWord 7 4 = 1 := by decide
+example : DyadicRank.Bits.zeroTest 3 5 = (false, 3) := by decide
+example : DyadicRank.Bits.zeroTest 3 0 = (true, 3) := by decide
+example : DyadicRank.Bits.pivotScan 3 [0, 1] (fun i => if i = 0 then 0 else 5) = (some 1, 6) := by
+  decide
+example : DyadicRank.Bits.pivotScan 3 [0, 1] (fun _ => 0) = (none, 6) := by decide
+example : DyadicRank.Bits.pivotScan 3 [0, 1] (fun _ => 5) = (some 0, 3) := by decide
 set_option maxRecDepth 8000 in
 example : DyadicRank.Bits.negRecip 3 5 3 = (3, 7 * 48) := by decide +kernel
 set_option maxRecDepth 8000 in
 example : DyadicRank.Bits.detStep 3 5 0
-    (DyadicRank.Bits.words (Matrix.of fun _ _ : Fin 1 => (3 : ZMod 5))) 0
+    (DyadicRank.Bits.words (Matrix.of fun _ _ : Fin 1 => (3 : ZMod 5))) 0 (3 * 1)
     (DyadicRank.Bits.negRecip 3 5 3) (1, 0) = (3, 435) := by decide +kernel
 set_option maxRecDepth 8000 in
 example : DyadicRank.Bits.detW 3 5 0 (Matrix.of fun _ _ : Fin 0 => (0 : ℕ)) = (1, 0) := by
@@ -1318,6 +1338,12 @@ example : DyadicRank.Bits.detCost 3 2 = 977 := by decide
 #check DyadicRank.Bits.plus_cost
 #check DyadicRank.Bits.times_cost
 #check DyadicRank.Bits.cell_cost
+#check DyadicRank.Bits.zeroTest
+#check DyadicRank.Bits.zeroTest_spec
+#check DyadicRank.Bits.pivotScan
+#check DyadicRank.Bits.pivotScan_value
+#check DyadicRank.Bits.pivotScan_cost_le
+#check DyadicRank.Bits.pivotScan_mem
 #check DyadicRank.Bits.negRecip_spec
 #check DyadicRank.Bits.clearedWords_cost
 #check DyadicRank.Bits.clearedWords_spec
@@ -1332,6 +1358,12 @@ example : DyadicRank.Bits.detCost 3 2 = 977 := by decide
 #print axioms DyadicRank.Bits.plus_cost
 #print axioms DyadicRank.Bits.times_cost
 #print axioms DyadicRank.Bits.cell_cost
+#print axioms DyadicRank.Bits.zeroTest
+#print axioms DyadicRank.Bits.zeroTest_spec
+#print axioms DyadicRank.Bits.pivotScan
+#print axioms DyadicRank.Bits.pivotScan_value
+#print axioms DyadicRank.Bits.pivotScan_cost_le
+#print axioms DyadicRank.Bits.pivotScan_mem
 #print axioms DyadicRank.Bits.negRecip_spec
 #print axioms DyadicRank.Bits.clearedWords_cost
 #print axioms DyadicRank.Bits.clearedWords_spec
@@ -1346,11 +1378,12 @@ example : DyadicRank.Bits.detCost 3 2 = 977 := by decide
 columns, 192 for the scaled row and 416 for the cleared row, and at one row 96;
 the inverse cost at two rows is 1228 and at one row 99. Over `ZMod 5` the
 matrix [[1, 2], [3, 4]] has determinant 3 and inverse [[3, 1], [4, 2]]: the
-run on the rows [0, 1] returns the inverse in `3·2 + 608 + 3·1 + 608 = 1225`
-columns, the permutation matrix [[0, 1], [1, 0]] is its own inverse through a
-pivot in the second column, and the singular matrix of ones stops after one
-step with the words [1, 1 | 1, 0] and [0, 0 | 4, 1] in `3·2 + 608 + 3·1`
-columns. The inverse of [2] over `ZMod 5` is [3]. -/
+run on the rows [0, 1] returns the inverse in `3·1 + 608 + 3·1 + 608 = 1222`
+columns, each row finding its pivot at the first pending column it tests; the
+permutation matrix [[0, 1], [1, 0]] is its own inverse through a pivot in the
+second column; and the singular matrix of ones stops after one step with the
+words [1, 1 | 1, 0] and [0, 0 | 4, 1] in `3·1 + 608 + 3·1` columns. The
+inverse of [2] over `ZMod 5` is [3]. -/
 private def matA2 : Matrix (Fin 2) (Fin 2) (ZMod 5) :=
   Matrix.of fun x y => if x = 0 then (if y = 0 then 1 else 2) else (if y = 0 then 3 else 4)
 
@@ -1380,7 +1413,7 @@ example : matA2.det = (3 : ZMod 5) := by decide
 set_option maxRecDepth 40000 in
 example : (DyadicRank.Bits.gjW 3 5 [0, 1] [0, 1]
     (DyadicRank.Bits.augWords (DyadicRank.Bits.words matA2)) id).2 =
-    3 * 2 + 608 + 3 * 1 + 608 := by decide +kernel
+    3 * 1 + 608 + 3 * 1 + 608 := by decide +kernel
 set_option maxRecDepth 40000 in
 example : DyadicRank.Bits.gjOutW (DyadicRank.Bits.gjW 3 5 [0, 1] [0, 1]
     (DyadicRank.Bits.augWords (DyadicRank.Bits.words matA2)) id).1 = DyadicRank.Bits.words matA2i := by
@@ -1395,7 +1428,7 @@ example : (DyadicRank.Bits.gjW 3 5 [0, 1] [0, 1]
   decide +kernel
 set_option maxRecDepth 40000 in
 example : (DyadicRank.Bits.gjW 3 5 [0, 1] [0, 1]
-    (DyadicRank.Bits.augWords (DyadicRank.Bits.words matS2)) id).2 = 3 * 2 + 608 + 3 * 1 := by
+    (DyadicRank.Bits.augWords (DyadicRank.Bits.words matS2)) id).2 = 3 * 1 + 608 + 3 * 1 := by
   decide +kernel
 set_option maxRecDepth 40000 in
 example : DyadicRank.Bits.gjOutW (DyadicRank.Bits.gjW 3 5 [0] [0]
@@ -1527,11 +1560,22 @@ words fed at it; `Bits.projectWords_residue` proves that the fed words are the
 residues of the integer numerator, and `Bits.wordTable_eq` that the signed CRT
 of these residues over the reconstruction characteristics is the stored
 integer table of the plan (`Bits.wordTable_table`, `Sparse.cutWordTable_eq`).
-The columns split into the tile products and the adjugates
-(`Sparse.factorWords_columns`, `Sparse.cutWords_columns`), bounded separately
-by the projection price and by the adjugate price, once per factor. On an
-explicit list of pairs, the residue at the prime of a pair is the word of the
-first pair at that prime, and zero at a prime without a pair. -/
+The columns split into the tile products, the adjugates and the reconstruction
+of the stored table from the fed words (`Sparse.factorWords_columns`,
+`Sparse.cutWords_columns`), bounded separately by the projection price, by the
+adjugate price and by the CRT price, once per factor. The reconstruction of
+one entry is the mixed-radix signed CRT of Section 17 over the fed words
+(`Bits.entryTable`, `Bits.tableWords`), the stored table at a plan
+(`Bits.tableWords_val`, `Sparse.cutTableWords`), at `23ℓ² + 25ℓ + 1` cubes of
+the plan's rate for `ℓ` characteristics (`Bits.tableEntryColumns_le`), within
+the CRT price (`Bits.projectWords_tables_le`); over two characteristics on
+words of 3 bits at the width 7, one step costs 12·4·7 + 4·4 + 8·48 + 2·7·3 +
+7 + 2·7·4 = 841 columns and one entry 2·841 + 7 = 1689. On an explicit
+list of pairs, the residue at the prime of a pair is the word of the first
+pair at that prime, and zero at a prime without a pair. -/
+example : DyadicRank.Radix.fee 3 7 = 12 * 4 * 7 + 4 * 4 + 8 * 48 + 2 * 7 * 3 + 7 + 2 * 7 * 4 := by
+  decide
+example : DyadicRank.Bits.tableEntryColumns 3 2 = 2 * 841 + 7 := by decide
 example : DyadicRank.Bits.entryResidue (s := (Finset.univ : Finset (Fin 1))) 0 ⟨0, by decide⟩
     [(5, Matrix.of fun (_x : Fin 1) (_y : ↥(Finset.univ : Finset (Fin 1))) => 3),
       (7, Matrix.of fun _ _ => 2)] 5 = ((3 : ℕ) : ZMod 5) := by decide
@@ -1555,7 +1599,20 @@ example : DyadicRank.Bits.entryResidue (s := (Finset.univ : Finset (Fin 1))) 0 �
 #check DyadicRank.Bits.characteristic_le
 #check DyadicRank.Bits.projectWords_feeds_le
 #check DyadicRank.Bits.projectWords_adjugates_le
+#check DyadicRank.Bits.projectWords_tables_le
 #check DyadicRank.Bits.projectWords_le
+#check DyadicRank.Bits.recover_columns
+#check DyadicRank.Bits.tableEntryColumns
+#check DyadicRank.Bits.tableEntryColumns_le
+#check DyadicRank.Bits.entryTable
+#check DyadicRank.Bits.entryTable_cost
+#check DyadicRank.Bits.entryTable_value
+#check DyadicRank.Bits.tableWords
+#check DyadicRank.Bits.tableWords_cost
+#check DyadicRank.Bits.tableWords_val
+#check DyadicRank.Sparse.crtPrice
+#check DyadicRank.Sparse.crtPrice_le
+#check DyadicRank.Sparse.cutTableWords
 #check DyadicRank.Bits.entryResidue
 #check DyadicRank.Bits.entryResidue_eq
 #check DyadicRank.Bits.wordTable
@@ -1582,7 +1639,20 @@ example : DyadicRank.Bits.entryResidue (s := (Finset.univ : Finset (Fin 1))) 0 �
 #print axioms DyadicRank.Bits.characteristic_le
 #print axioms DyadicRank.Bits.projectWords_feeds_le
 #print axioms DyadicRank.Bits.projectWords_adjugates_le
+#print axioms DyadicRank.Bits.projectWords_tables_le
 #print axioms DyadicRank.Bits.projectWords_le
+#print axioms DyadicRank.Bits.recover_columns
+#print axioms DyadicRank.Bits.tableEntryColumns
+#print axioms DyadicRank.Bits.tableEntryColumns_le
+#print axioms DyadicRank.Bits.entryTable
+#print axioms DyadicRank.Bits.entryTable_cost
+#print axioms DyadicRank.Bits.entryTable_value
+#print axioms DyadicRank.Bits.tableWords
+#print axioms DyadicRank.Bits.tableWords_cost
+#print axioms DyadicRank.Bits.tableWords_val
+#print axioms DyadicRank.Sparse.crtPrice
+#print axioms DyadicRank.Sparse.crtPrice_le
+#print axioms DyadicRank.Sparse.cutTableWords
 #print axioms DyadicRank.Bits.entryResidue
 #print axioms DyadicRank.Bits.entryResidue_eq
 #print axioms DyadicRank.Bits.wordTable
@@ -1598,20 +1668,29 @@ example : DyadicRank.Bits.entryResidue (s := (Finset.univ : Finset (Fin 1))) 0 �
 
 /- The stored strips as words. The magnitude bits at rank bound r are the
 ceiling log of the radius at r plus one, 6 at r = 2 for a host of at most two
-vertices, whose radius is 32. Over `ZMod 5`, on words of 3 bits at two magnitude bits, the entry
-word of the stored entry −3 with determinant 2 is the word 1 in 32 + 48
-columns: the reduction of −3 is the word 2 in 32 columns and the reciprocal
-of the reduced determinant is the word 3 in 320 columns. The stored entries of
-the hierarchy of a host at depth 0 number 0, and the conversion costs nothing
-at depth 0 and for a composite modulus. -/
+vertices, whose radius is 32. Over `ZMod 5`, on words of 3 bits, the entry
+word of the stored entry −3 formed from its residue 3 at that prime and the
+reciprocal 3 of the determinant 2 is the word 1 in 96 columns, two products;
+the reciprocal word of the determinant 2 at two magnitude bits is the word 3
+in 320 columns. The words of the strips of a hierarchy at depth 0 cost
+nothing, and the stored entries of a hierarchy at depth 0 number 0. Over the
+primes 5 and 7, the shared reduction of an entry of magnitude 3 has the words
+[3, 3]; it is run by the framed recursions and is not evaluated here. One
+remainder tree over 12 moduli of 4 bits and an entry of 6 magnitude bits
+costs, at most, the framed rate at 55 plus twelve times the framed rate at
+110. -/
 example : DyadicRank.Sparse.entryBits Bool 2 = 6 := by decide
 set_option maxRecDepth 8000 in
 example : DyadicRank.Sparse.inverseWord 3 2 5 (by decide) 2 = (3, 32 + 288) := by decide
 set_option maxRecDepth 8000 in
-example : DyadicRank.Sparse.entryWord 3 2 5 (by decide) (-3) 2 = (1, 32 + 48) := by decide
+example : DyadicRank.Sparse.entryWordOf 3 5 (by decide) (-3) 3 3 = (1, 96) := by decide
 example : DyadicRank.Sparse.stripEntries (fun _ : Bool => [true]) 0 [false, true] = 0 := by
   decide
 example : DyadicRank.Sparse.stripColumns 3 2 (fun _ : Bool => [true]) 0 [false, true] = 0 := by
+  decide
+example : DyadicRank.Sparse.treeCube 3 6 12 =
+    DyadicRank.Newton.framedRate DyadicRank.Fermat.framedRate (6 + (12 * 4 + 1)) +
+      12 * DyadicRank.Newton.framedRate DyadicRank.Fermat.framedRate (2 * (12 * 4 + 1)) := by
   decide
 #check DyadicRank.Sparse.entryBits
 #check DyadicRank.Sparse.radius_mono
@@ -1621,14 +1700,31 @@ example : DyadicRank.Sparse.stripColumns 3 2 (fun _ : Bool => [true]) 0 [false, 
 #check DyadicRank.Sparse.int_cast_ne_zero
 #check DyadicRank.Sparse.inverseWord
 #check DyadicRank.Sparse.inverseWord_spec
-#check DyadicRank.Sparse.entryWord
-#check DyadicRank.Sparse.entryWord_spec
-#check DyadicRank.Sparse.numeratorWords
+#check DyadicRank.Sparse.inverseWord_columns
+#check DyadicRank.Sparse.entryWordOf
+#check DyadicRank.Sparse.entryWordOf_spec
+#check DyadicRank.Sparse.entryWordOf_columns
+#check DyadicRank.Sparse.entryResidues
+#check DyadicRank.Sparse.entryResidues_words
+#check DyadicRank.Sparse.entryResidues_sign
+#check DyadicRank.Sparse.entryResidues_columns
+#check DyadicRank.Sparse.residueAt
+#check DyadicRank.Sparse.residueAt_eq
+#check DyadicRank.Sparse.treeCube
+#check DyadicRank.Sparse.treeCube_pos
+#check DyadicRank.Sparse.entryResidues_le
+#check DyadicRank.Sparse.entryWordAt
+#check DyadicRank.Sparse.entryWordAt_columns
 #check DyadicRank.Sparse.asStrip_entry
 #check DyadicRank.Sparse.asStrip_entry_words
 #check DyadicRank.Sparse.cut_basis_le
 #check DyadicRank.Sparse.stripEntries
 #check DyadicRank.Sparse.stripEntries_le
+#check DyadicRank.Sparse.cutResidues
+#check DyadicRank.Sparse.cutTreeColumns
+#check DyadicRank.Sparse.cutTreeColumns_le
+#check DyadicRank.Sparse.treeColumns
+#check DyadicRank.Sparse.treeColumns_le
 #check DyadicRank.Sparse.cutStripColumns
 #check DyadicRank.Sparse.cutStripColumns_le
 #check DyadicRank.Sparse.stripColumns
@@ -1641,14 +1737,31 @@ example : DyadicRank.Sparse.stripColumns 3 2 (fun _ : Bool => [true]) 0 [false, 
 #print axioms DyadicRank.Sparse.int_cast_ne_zero
 #print axioms DyadicRank.Sparse.inverseWord
 #print axioms DyadicRank.Sparse.inverseWord_spec
-#print axioms DyadicRank.Sparse.entryWord
-#print axioms DyadicRank.Sparse.entryWord_spec
-#print axioms DyadicRank.Sparse.numeratorWords
+#print axioms DyadicRank.Sparse.inverseWord_columns
+#print axioms DyadicRank.Sparse.entryWordOf
+#print axioms DyadicRank.Sparse.entryWordOf_spec
+#print axioms DyadicRank.Sparse.entryWordOf_columns
+#print axioms DyadicRank.Sparse.entryResidues
+#print axioms DyadicRank.Sparse.entryResidues_words
+#print axioms DyadicRank.Sparse.entryResidues_sign
+#print axioms DyadicRank.Sparse.entryResidues_columns
+#print axioms DyadicRank.Sparse.residueAt
+#print axioms DyadicRank.Sparse.residueAt_eq
+#print axioms DyadicRank.Sparse.treeCube
+#print axioms DyadicRank.Sparse.treeCube_pos
+#print axioms DyadicRank.Sparse.entryResidues_le
+#print axioms DyadicRank.Sparse.entryWordAt
+#print axioms DyadicRank.Sparse.entryWordAt_columns
 #print axioms DyadicRank.Sparse.asStrip_entry
 #print axioms DyadicRank.Sparse.asStrip_entry_words
 #print axioms DyadicRank.Sparse.cut_basis_le
 #print axioms DyadicRank.Sparse.stripEntries
 #print axioms DyadicRank.Sparse.stripEntries_le
+#print axioms DyadicRank.Sparse.cutResidues
+#print axioms DyadicRank.Sparse.cutTreeColumns
+#print axioms DyadicRank.Sparse.cutTreeColumns_le
+#print axioms DyadicRank.Sparse.treeColumns
+#print axioms DyadicRank.Sparse.treeColumns_le
 #print axioms DyadicRank.Sparse.cutStripColumns
 #print axioms DyadicRank.Sparse.cutStripColumns_le
 #print axioms DyadicRank.Sparse.stripColumns
