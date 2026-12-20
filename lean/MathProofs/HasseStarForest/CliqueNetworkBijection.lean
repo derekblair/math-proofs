@@ -1032,7 +1032,7 @@ theorem card_conserves {S : Finset (net.Item)} (h : Conserves net S) :
   rw [← hS, card_subsetOf net]
 
 open Classical in
-/-- The conserving subsets, as a finset (with the classical decidability of `signedCount`). -/
+/-- The conserving subsets, as a finset. -/
 noncomputable def conservingSet (net : Network k G) : Finset (Finset (net.Item)) :=
   Finset.powerset Finset.univ |>.filter fun S => ∀ t ∈ Finset.range (1 + 2 * net.m + k),
     SignedFilter.cutError net.src net.dst net.d S net.T t = 0
@@ -1057,8 +1057,9 @@ theorem signedCount_eq :
   have h1 : SignedFilter.signedCount (net.src) (net.dst) (net.d) (net.T)
       = ∑ S ∈ conservingSet net, ((-1 : ℤ) ^ (S.card : ℕ)) := by
     unfold SignedFilter.signedCount conservingSet
-    rw [Finset.sum_filter (p := _) (f := _) (inst_1 := Classical.propDecidable _)]
-    rfl
+    rw [@Finset.sum_filter _ _ _ _ _ (fun _ => Classical.propDecidable _) _]
+    refine Finset.sum_congr rfl fun S _ => ?_
+    split_ifs <;> rfl
   rw [h1]
   calc
     (∑ S ∈ conservingSet net, ((-1 : ℤ) ^ (S.card : ℕ)))
