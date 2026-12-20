@@ -62,8 +62,9 @@ def rightC (sh : Shape k G) (a : Fin sh.m) : Fin k := (sh.ord a).1.2
 theorem leftC_lt_rightC (sh : Shape k G) (a : Fin sh.m) : leftC sh a < rightC sh a :=
   (sh.ord a).2
 
-/-- The real edges that injector `a` may choose from: the edges of `G` between its two colors. -/
-def Edge (sh : Shape k G) (a : Fin sh.m) :=
+/-- The real edges that injector `a` may choose from: the edges of `G` between its two colors.
+An abbreviation, so that it unfolds when matching items. -/
+abbrev Edge (sh : Shape k G) (a : Fin sh.m) :=
   {p : G.V (leftC sh a) × G.V (rightC sh a) // p ∈ G.edgeSet (leftC sh a) (rightC sh a)}
 
 instance (sh : Shape k G) (a : Fin sh.m) : Fintype (Edge sh a) :=
@@ -450,20 +451,17 @@ namespace Network
 
 variable {k : ℕ} {G : PartiteGraph k} (net : Network k G)
 
-@[simp] theorem m_toShape : net.toShape.m = net.m := rfl
-
-@[simp] theorem U_toShape : net.toShape.U = net.U := rfl
-
-@[simp] theorem ord_toShape : net.toShape.ord = net.ord := rfl
+/-- The shape of the network, as a reducible abbreviation: `net.sh.m` is `net.m`. -/
+abbrev sh (net : Network k G) : Shape k G := ⟨net.m, net.ord, net.U, net.hk⟩
 
 /-- The items of the network. -/
-abbrev Item (net : Network k G) := CliqueNetwork.Item k G net.toShape
+abbrev Item (net : Network k G) := CliqueNetwork.Item k G net.sh
 
 /-- The tag of an item. -/
-abbrev tag (net : Network k G) := CliqueNetwork.tag net.toShape net.H
+abbrev tag (net : Network k G) := CliqueNetwork.tag net.sh net.H
 
 /-- The payload of an item. -/
-abbrev payload (net : Network k G) := CliqueNetwork.payload net.toShape net.B net.C
+abbrev payload (net : Network k G) := CliqueNetwork.payload net.sh net.B net.C
 
 /-- The size of an item: `W * tag + payload`. -/
 abbrev d (net : Network k G) : Item net → ℕ := fun e => net.W * tag net e + payload net e
@@ -472,16 +470,16 @@ abbrev d (net : Network k G) : Item net → ℕ := fun e => net.W * tag net e + 
 abbrev T (net : Network k G) : ℤ := ((net.W * (net.H + 2 * net.m) + net.U : ℕ) : ℤ)
 
 /-- The anchor an item leaves. -/
-abbrev src (net : Network k G) := CliqueNetwork.src net.toShape
+abbrev src (net : Network k G) := CliqueNetwork.src net.sh
 
 /-- The anchor an item enters; `none` is the sink. -/
-abbrev dst (net : Network k G) := CliqueNetwork.dst net.toShape
+abbrev dst (net : Network k G) := CliqueNetwork.dst net.sh
 
 theorem tag_apply (net : Network k G) (e : Item net) :
-    tag net e = CliqueNetwork.tag net.toShape net.H e := rfl
+    tag net e = CliqueNetwork.tag net.sh net.H e := rfl
 
 theorem payload_apply (net : Network k G) (e : Item net) :
-    payload net e = CliqueNetwork.payload net.toShape net.B net.C e := rfl
+    payload net e = CliqueNetwork.payload net.sh net.B net.C e := rfl
 
 @[simp] theorem d_apply (net : Network k G) (e : Item net) :
     d net e = net.W * tag net e + payload net e := rfl

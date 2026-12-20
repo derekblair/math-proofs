@@ -65,7 +65,7 @@ theorem sinkMass_ge_carries {a : Fin net.m} (ha : a.val + 1 = net.m) :
   classical
   have hnone : ∀ q : Fin (net.U + 1), net.dst (Item.carry a q) = none := by
     intro q
-    show CliqueNetwork.dst net.toShape (Item.carry a q) = none
+    show CliqueNetwork.dst net.sh (Item.carry a q) = none
     simp [dst, ha]
   have h1 : ((∑ q : Fin (net.U + 1), net.d (Item.carry a q) : ℕ) : ℤ)
       = ∑ q : Fin (net.U + 1),
@@ -84,7 +84,7 @@ theorem sinkMass_ge_carries {a : Fin net.m} (ha : a.val + 1 = net.m) :
       Finset.sum_le_sum_of_subset (Finset.subset_univ _)
 
 theorem T_le_sinkMass (hU : 1 ≤ net.U) : net.T ≤ sinkMass (net.dst) (net.d) := by
-  have hm : 1 ≤ net.m := m_pos net.toShape
+  have hm : 1 ≤ net.m := m_pos net.sh
   obtain ⟨a, ha⟩ : ∃ a : Fin net.m, a.val + 1 = net.m := ⟨⟨net.m - 1, by omega⟩, by simp; omega⟩
   have hge := sinkMass_ge_carries net ha
   have ha' : a.val = net.m - 1 := by omega
@@ -134,7 +134,7 @@ theorem extensionCount_residue_zmod {p : ℕ} [Fact p.Prime] (hU : 1 ≤ net.U)
             (((-1 : ℤ) ^ (4 * net.m + k + 1) * (mcliqueCount G : ℤ)) : ZMod p) := by
   obtain ⟨u, hu, hz, hres⟩ :=
     oracleResidue_zmod (net.src) (net.dst) (net.d) (net.T) p (le_of_lt (T_pos net))
-      hKp (by omega) hp (d_pos net) (forward net.toShape) (T_le_sinkMass net hU)
+      hKp (by omega) hp (d_pos net) (forward net.sh) (T_le_sinkMass net hU)
       (sinkMass_lt net hp)
   exact ⟨u, hu, hz, by rw [signedCount_eq net] at hres; exact hres⟩
 
@@ -151,7 +151,7 @@ theorem extensionCount_residue {p : ℕ} [Fact p.Prime] (hU : 1 ≤ net.U)
           (((-1 : ℤ) ^ (4 * net.m + k + 1) * (mcliqueCount G : ℤ)) : ZMod p)) := by
   obtain ⟨u, hu, hz, hred⟩ :=
     oracleResidue (net.src) (net.dst) (net.d) (net.T) p (le_of_lt (T_pos net))
-      hKp (by omega) hp (d_pos net) (forward net.toShape) (T_le_sinkMass net hU)
+      hKp (by omega) hp (d_pos net) (forward net.sh) (T_le_sinkMass net hU)
       (sinkMass_lt net hp)
   exact ⟨u, hu, hz, by rw [signedCount_eq net] at hred; exact hred⟩
 
