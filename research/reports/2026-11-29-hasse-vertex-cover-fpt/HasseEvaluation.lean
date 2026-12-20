@@ -1,4 +1,5 @@
 import HasseLagrange
+import HasseLagrangeTime
 import HassePoints
 
 /-! The evaluation stage of a points stage, and the points stage from an evaluation stage
@@ -390,5 +391,84 @@ def pointOf (e : EvalStage K r ρ l Wd Out) : PointStage K r ρ Wd Out interpWid
   ne_r := e.ne_r
   mounts := e.mounts
   runs I j hj hv b hb hOut := pointsOf_runs e I j hj hv b hb hOut
+
+/-! ### The headline from a bounded evaluation stage -/
+
+/-- A **bounded evaluation stage**: an evaluation stage whose count of retained points,
+width of the pairs and costs of the rounds are bounded by primitive-recursive functions of
+the cover bound, the cost by a power of the input length and one. -/
+structure EvalStageBounded (K : Type) [DecidableEq K] (r : Loop.Reg → K) (ρ : Layout.Reg → K)
+    (l : Lag K) (Wd Out : K) : Type 1 where
+  /-- The evaluation stage. -/
+  stage : EvalStage K r ρ l Wd Out
+  /-- A bound on the count of the retained points. -/
+  bcount : ℕ → ℕ
+  /-- A bound on the width of the pairs. -/
+  bpwidth : ℕ → ℕ
+  /-- A bound on the costs of the rounds. -/
+  bcost : ℕ → ℕ
+  /-- The exponent of the input length and one in the bound on the costs. -/
+  exponent : ℕ
+  /-- The bounds are primitive-recursive. -/
+  primrec : Nat.Primrec bcount ∧ Nat.Primrec bpwidth ∧ Nat.Primrec bcost
+  /-- The count of the retained points is below its bound. -/
+  hcount : ∀ (I : Input) (k : ℕ), hasCoverAtMost I k → stage.count I ≤ bcount k
+  /-- The width of the pairs is below its bound. -/
+  hpwidth : ∀ (I : Input) (k : ℕ), hasCoverAtMost I k → stage.pwidth I ≤ bpwidth k
+  /-- The rounds cost at most their bound times the power of the input length and one. -/
+  hcost : ∀ (I : Input) (k : ℕ), hasCoverAtMost I k →
+    stage.cost I ≤ bcost k * ((encodeInput I).length + 1)^exponent
+
+/-- The headline theorem from a bounded evaluation stage: the points stage it forms with the
+Lagrange stage costs at most `(bcost k + 2^12 (bcount k + 1)^3 (bpwidth k + 1)^2) (L+1)^e`
+transitions in a round, a primitive-recursive factor by `lagrangeCost_bound`. -/
+theorem headline_of_eval {K : Type} [Fintype K] [DecidableEq K] {r : Loop.Reg → Port K} {ρ : Layout.Reg → Port K}
+    {l : Lag (Port K)} {Wd Out : Port K} (b : EvalStageBounded (Port K) r ρ l Wd Out)
+    (u : Arith.Wiring (Port K)) (X W2 N N' One Cn T' T'' : Port K)
+    (hnd' : (r .census :: X :: Wd :: W2 :: N :: N' :: One :: Cn :: Out :: T' :: T'' :: u.list).Nodup)
+    (hsub' : ∀ A ∈ X :: W2 :: N :: N' :: One :: Cn :: T' :: T'' :: u.list, A ∈ b.stage.scratch)
+    (W' Acc T : Port K)
+    (hr : Function.Injective r) (hw : r .width = .size) (ht : r .table = .source)
+    (hwork : ∀ A ∈ Wd :: Out :: W' :: Acc :: b.stage.scratch, ∃ a, A = Port.work a)
+    (hne : ∀ A ∈ Wd :: Out :: W' :: Acc :: b.stage.scratch, ∀ y, r y ≠ A)
+    (hnd : (Wd :: W' :: Out :: Acc :: T :: u.list).Nodup)
+    (hAs : Acc ∉ Wd :: Out :: b.stage.scratch)
+    (hsub : ∀ A ∈ T :: u.list, A ∈ b.stage.scratch) :
+    HasseVertexCoverFPT.HasseCoverCountingFPT := by
+  obtain ⟨hpc, hpw, hcs⟩ := b.primrec
+  refine headline_of_points (pointOf b.stage) u X W2 N N' One Cn T' T'' hnd' hsub' W' Acc T hr hw ht
+    hwork hne hnd hAs hsub
+    (fun k => b.bcost k + 2^12 * (b.bcount k + 1)^3 * (b.bpwidth k + 1)^2) b.exponent ?_ ?_
+  · exact HasseCounting.plus hcs
+      (HasseCounting.times
+        (HasseCounting.times (Nat.Primrec.const (2^12))
+          (HasseCounting.power (HasseCounting.plus hpc (Nat.Primrec.const 1)) (Nat.Primrec.const 3)))
+        (HasseCounting.power (HasseCounting.plus hpw (Nat.Primrec.const 1)) (Nat.Primrec.const 2)))
+  · intro I k hk
+    have hWp : 1 ≤ b.stage.pwidth I := le_trans (interpWidth_pos I.n) (b.stage.hwidth I)
+    have h2 := lagrangeCost_bound (b.stage.count I) (b.stage.pwidth I) (interpWidth I.n) hWp
+      (b.stage.hwidth I)
+    have h3 : (b.stage.count I + 1)^3 ≤ (b.bcount k + 1)^3 :=
+      Nat.pow_le_pow_left (Nat.add_le_add_right (b.hcount I k hk) 1) 3
+    have h4 : (b.stage.pwidth I + 1)^2 ≤ (b.bpwidth k + 1)^2 :=
+      Nat.pow_le_pow_left (Nat.add_le_add_right (b.hpwidth I k hk) 1) 2
+    have hL : 1 ≤ ((encodeInput I).length + 1)^b.exponent :=
+      Nat.one_le_pow _ _ (Nat.succ_pos _)
+    show b.stage.cost I + lagrangeCost (b.stage.count I) (b.stage.pwidth I) (interpWidth I.n) ≤ _
+    rw [show (b.bcost k + 2^12 * (b.bcount k + 1)^3 * (b.bpwidth k + 1)^2) *
+        ((encodeInput I).length + 1)^b.exponent =
+        b.bcost k * ((encodeInput I).length + 1)^b.exponent +
+          2^12 * (b.bcount k + 1)^3 * (b.bpwidth k + 1)^2 *
+            ((encodeInput I).length + 1)^b.exponent by ring]
+    calc b.stage.cost I + lagrangeCost (b.stage.count I) (b.stage.pwidth I) (interpWidth I.n)
+        ≤ b.stage.cost I + 2^12 * (b.stage.count I + 1)^3 * (b.stage.pwidth I + 1)^2 :=
+          Nat.add_le_add_left h2 _
+      _ ≤ b.bcost k * ((encodeInput I).length + 1)^b.exponent +
+          2^12 * (b.bcount k + 1)^3 * (b.bpwidth k + 1)^2 :=
+          Nat.add_le_add (b.hcost I k hk) (Nat.mul_le_mul (Nat.mul_le_mul_left _ h3) h4)
+      _ ≤ b.bcost k * ((encodeInput I).length + 1)^b.exponent +
+          2^12 * (b.bcount k + 1)^3 * (b.bpwidth k + 1)^2 *
+            ((encodeInput I).length + 1)^b.exponent :=
+          Nat.add_le_add_left (Nat.le_mul_of_pos_right _ hL) _
 
 end HasseCounting.Stack.Points
