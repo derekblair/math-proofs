@@ -364,8 +364,16 @@ the factorial factor of the census. [HassePoints](HassePoints.lean) runs the gri
 inside the store of a round from the order stage's own stacks, bounds it by a
 primitive-recursive factor times the cube of the input length, and reduces the
 interpolation stage to a points stage, the flow from the grid store to the word of
-the interpolation value, which gives the headline. That stage's point evaluation with
-its array solves and the Lagrange sum on stacks remain open.
+the interpolation value, which gives the headline. [HassePairs](HassePairs.lean)
+computes with unreduced pairs of words over the register file, with exact costs.
+[HasseLagrange](HasseLagrange.lean) runs the Lagrange stage on stacks: from the
+point values as integer pairs over a common denominator to the word of the
+interpolation value, by one exact division, within its cost, which
+[HasseLagrangeTime](HasseLagrangeTime.lean) bounds by `2^12 (k+1)^3 (Wp+1)^2`.
+[HasseEvaluation](HasseEvaluation.lean) reduces the points stage to an
+evaluation stage, the flow from the grid store to those pairs, and a bounded
+evaluation stage gives the headline. That stage's point evaluation with its
+array solves on stacks remains open.
 [HasseUniform](HasseUniform.lean)
 supplies input and output handling. [HasseBitAddress](HasseBitAddress.lean)
 states the remaining obligation `Stack.Computes` and proves it suffices
