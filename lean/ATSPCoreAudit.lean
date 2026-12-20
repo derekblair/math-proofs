@@ -693,6 +693,155 @@ import MathProofs.ATSPCore
 #check ATSPCore.Build.laidOut_guessSearch
 #check ATSPCore.Build.laidOut_smallSearch
 #check ATSPCore.Build.LaidOut.time
+#check ATSPCore.Cells.sourceCells
+#check ATSPCore.Cells.sourceValue
+#check ATSPCore.Cells.listTime
+#check ATSPCore.Cells.sourceTime
+#check ATSPCore.Cells.listBlock
+#check ATSPCore.Cells.sourceBlock
+#check ATSPCore.Cells.listTime_le
+#check ATSPCore.Cells.sourceTime_le
+#check ATSPCore.Cells.listBlock_run
+#check ATSPCore.Cells.sourceBlock_run
+#check ATSPCore.Cells.writeFrom
+#check ATSPCore.Cells.writeFrom_run
+#check ATSPCore.Cells.uses_listBlock
+#check ATSPCore.Cells.uses_sourceBlock
+#check ATSPCore.Cells.writeFrom_uses
+#check ATSPCore.Cells.size_listBlock
+#check ATSPCore.Cells.size_sourceBlock
+#check ATSPCore.Cells.writeFrom_size
+#check ATSPCore.Build.pinCell
+#check ATSPCore.Build.pinCell_time
+#check ATSPCore.Build.pinCell_cells
+#check ATSPCore.Build.pinCell_bits
+#check ATSPCore.Build.putPin
+#check ATSPCore.Build.count_pinCells
+#check ATSPCore.Build.putPin_run
+#check ATSPCore.Build.slotCell
+#check ATSPCore.Build.slotCell_time
+#check ATSPCore.Build.slotCell_cells
+#check ATSPCore.Build.slotCell_bits
+#check ATSPCore.Build.putSlot
+#check ATSPCore.Build.count_slotCells
+#check ATSPCore.Build.putSlot_run
+#check ATSPCore.Build.netCell
+#check ATSPCore.Build.netCell_time
+#check ATSPCore.Build.netCell_cells
+#check ATSPCore.Build.netCell_bits
+#check ATSPCore.Build.count_bp
+#check ATSPCore.Build.emitCmd_size
+#check ATSPCore.Build.writeNet
+#check ATSPCore.Build.writeNet_uses
+#check ATSPCore.Build.writeNet_size
+#check ATSPCore.Build.writeNet_run
+#check ATSPCore.Build.numbersCmd
+#check ATSPCore.Build.count_numbers
+#check ATSPCore.Build.numbersCmd_run
+#check ATSPCore.Build.assembleCmd
+#check ATSPCore.Build.buildTime
+#check ATSPCore.Build.assembleCmd_run
+#check ATSPCore.Build.assembler
+#check ATSPCore.Build.cell_assemble
+#check ATSPCore.Build.assembler_cells
+#check ATSPCore.Build.assembler_size
+#check ATSPCore.Build.linear_le_pow5
+#check ATSPCore.Build.buildTime_le
+#check ATSPCore.Build.Assembled
+#check ATSPCore.Build.assembled_of_size
+#check ATSPCore.Build.Assembled.sixth
+#check ATSPCore.Build.Assembled.unique
+#check ATSPCore.Build.Assembled.cells
+#check ATSPCore.Build.assembled_cand
+#check ATSPCore.Build.assembled_typed
+#check ATSPCore.Build.assembled_oracle
+#check ATSPCore.Build.assembled_detect
+#check ATSPCore.Build.assembled_wiring
+#check ATSPCore.Build.assembled_match
+#check ATSPCore.Build.assembled_guard
+#check ATSPCore.Build.assembled_plus
+#check ATSPCore.Build.assembled_least
+#check ATSPCore.Build.assembled_arithmetic
+#check ATSPCore.Build.assembled_step
+#check ATSPCore.Build.assembled_guess
+#check ATSPCore.Build.exists_of_map_inl
+#check ATSPCore.Build.nodeCell
+#check ATSPCore.Build.freeCell
+#check ATSPCore.Build.treeCell
+#check ATSPCore.Build.nodeCell_number
+#check ATSPCore.Build.nodeCell_none
+#check ATSPCore.Build.nodeCell_time
+#check ATSPCore.Build.nodeCell_cells
+#check ATSPCore.Build.nodeCell_bits
+#check ATSPCore.Build.treeCell_slot
+#check ATSPCore.Build.treeCell_free
+#check ATSPCore.Build.treeCell_time
+#check ATSPCore.Build.treeCell_cells
+#check ATSPCore.Build.treeCell_bits
+#check ATSPCore.Build.count_tbp
+#check ATSPCore.Build.writeTree
+#check ATSPCore.Build.writeTree_uses
+#check ATSPCore.Build.writeTree_size
+#check ATSPCore.Build.writeTree_run
+#check ATSPCore.Build.lineNumbersCmd
+#check ATSPCore.Build.count_lineNumbers
+#check ATSPCore.Build.lineNumbersCmd_run
+#check ATSPCore.Build.lineNumbersCmd_size
+#check ATSPCore.Build.treeAssembleCmd
+#check ATSPCore.Build.treeBuildTime
+#check ATSPCore.Build.treeBuildTime_le
+#check ATSPCore.Build.treeAssembleCmd_run
+#check ATSPCore.Build.treeAssembler
+#check ATSPCore.Build.cell_treeAssemble
+#check ATSPCore.Build.treeAssembler_cells
+#check ATSPCore.Build.treeAssembler_size
+#check ATSPCore.Build.roomNumber
+#check ATSPCore.Build.roomNumber_line
+#check ATSPCore.Build.TreeAssembled
+#check ATSPCore.Build.treeAssembled_of_size
+#check ATSPCore.Build.TreeAssembled.sixth
+#check ATSPCore.Build.TreeAssembled.unique
+#check ATSPCore.Build.Assembles
+#check ATSPCore.Build.LaidOut.assemble
+#check ATSPCore.Build.LaidOut.assembles
+#check ATSPCore.Build.Assembles.run
+#check ATSPCore.Build.inputIs
+#check ATSPCore.Build.pinDesc
+#check ATSPCore.Build.slotDesc
+#check ATSPCore.Build.description
+#check ATSPCore.Build.descCell
+#check ATSPCore.Build.descCell_time
+#check ATSPCore.Build.descCell_cells
+#check ATSPCore.Build.descCell_bits
+#check ATSPCore.Build.slotDescCell
+#check ATSPCore.Build.slotDescCell_time
+#check ATSPCore.Build.slotDescCell_cells
+#check ATSPCore.Build.slotDescCell_bits
+#check ATSPCore.Build.descSource
+#check ATSPCore.Build.descSource_time
+#check ATSPCore.Build.descSource_cells
+#check ATSPCore.Build.descSource_bits
+#check ATSPCore.Build.writeDesc
+#check ATSPCore.Build.writeDesc_uses
+#check ATSPCore.Build.writeDesc_size
+#check ATSPCore.Build.writeDesc_run
+#check ATSPCore.Build.descAssembler
+#check ATSPCore.Build.descTime
+#check ATSPCore.Build.cell_descAssemble
+#check ATSPCore.Build.descAssembler_cells
+#check ATSPCore.Build.Described
+#check ATSPCore.Build.described_of_size
+#check ATSPCore.Build.cube_le_pow5
+#check ATSPCore.Build.descTime_le
+#check ATSPCore.Build.Described.sixth
+#check ATSPCore.Build.Described.unique
+#check ATSPCore.Build.assembled_search
+#check ATSPCore.Build.assembled_front
+#check ATSPCore.Build.assembled_eval
+#check ATSPCore.Build.assembled_fall
+#check ATSPCore.Build.assembled_recover
+#check ATSPCore.Build.assembled_guessSearch
+#check ATSPCore.Build.assembled_smallSearch
 #print axioms ATSPCore.Cells.Cmd.top_each
 #print axioms ATSPCore.Cells.Cmd.top_each_gate
 #print axioms ATSPCore.Cells.Cmd.top_tape
@@ -832,6 +981,115 @@ import MathProofs.ATSPCore
 #print axioms ATSPCore.Build.laidOut_guessSearch
 #print axioms ATSPCore.Build.laidOut_smallSearch
 #print axioms ATSPCore.Build.LaidOut.time
+#print axioms ATSPCore.Cells.listTime_le
+#print axioms ATSPCore.Cells.sourceTime_le
+#print axioms ATSPCore.Cells.listBlock_run
+#print axioms ATSPCore.Cells.sourceBlock_run
+#print axioms ATSPCore.Cells.writeFrom_run
+#print axioms ATSPCore.Cells.uses_listBlock
+#print axioms ATSPCore.Cells.uses_sourceBlock
+#print axioms ATSPCore.Cells.writeFrom_uses
+#print axioms ATSPCore.Cells.size_listBlock
+#print axioms ATSPCore.Cells.size_sourceBlock
+#print axioms ATSPCore.Cells.writeFrom_size
+#print axioms ATSPCore.Build.pinCell_time
+#print axioms ATSPCore.Build.pinCell_cells
+#print axioms ATSPCore.Build.pinCell_bits
+#print axioms ATSPCore.Build.count_pinCells
+#print axioms ATSPCore.Build.putPin_run
+#print axioms ATSPCore.Build.slotCell_time
+#print axioms ATSPCore.Build.slotCell_cells
+#print axioms ATSPCore.Build.slotCell_bits
+#print axioms ATSPCore.Build.count_slotCells
+#print axioms ATSPCore.Build.putSlot_run
+#print axioms ATSPCore.Build.netCell_time
+#print axioms ATSPCore.Build.netCell_cells
+#print axioms ATSPCore.Build.netCell_bits
+#print axioms ATSPCore.Build.count_bp
+#print axioms ATSPCore.Build.emitCmd_size
+#print axioms ATSPCore.Build.writeNet_uses
+#print axioms ATSPCore.Build.writeNet_size
+#print axioms ATSPCore.Build.writeNet_run
+#print axioms ATSPCore.Build.count_numbers
+#print axioms ATSPCore.Build.numbersCmd_run
+#print axioms ATSPCore.Build.assembleCmd_run
+#print axioms ATSPCore.Build.cell_assemble
+#print axioms ATSPCore.Build.assembler_cells
+#print axioms ATSPCore.Build.assembler_size
+#print axioms ATSPCore.Build.linear_le_pow5
+#print axioms ATSPCore.Build.buildTime_le
+#print axioms ATSPCore.Build.assembled_of_size
+#print axioms ATSPCore.Build.Assembled.sixth
+#print axioms ATSPCore.Build.Assembled.unique
+#print axioms ATSPCore.Build.Assembled.cells
+#print axioms ATSPCore.Build.assembled_cand
+#print axioms ATSPCore.Build.assembled_typed
+#print axioms ATSPCore.Build.assembled_oracle
+#print axioms ATSPCore.Build.assembled_detect
+#print axioms ATSPCore.Build.assembled_wiring
+#print axioms ATSPCore.Build.assembled_match
+#print axioms ATSPCore.Build.assembled_guard
+#print axioms ATSPCore.Build.assembled_plus
+#print axioms ATSPCore.Build.assembled_least
+#print axioms ATSPCore.Build.assembled_arithmetic
+#print axioms ATSPCore.Build.assembled_step
+#print axioms ATSPCore.Build.assembled_guess
+#print axioms ATSPCore.Build.exists_of_map_inl
+#print axioms ATSPCore.Build.nodeCell_number
+#print axioms ATSPCore.Build.nodeCell_none
+#print axioms ATSPCore.Build.nodeCell_time
+#print axioms ATSPCore.Build.nodeCell_cells
+#print axioms ATSPCore.Build.nodeCell_bits
+#print axioms ATSPCore.Build.treeCell_slot
+#print axioms ATSPCore.Build.treeCell_free
+#print axioms ATSPCore.Build.treeCell_time
+#print axioms ATSPCore.Build.treeCell_cells
+#print axioms ATSPCore.Build.treeCell_bits
+#print axioms ATSPCore.Build.count_tbp
+#print axioms ATSPCore.Build.writeTree_uses
+#print axioms ATSPCore.Build.writeTree_size
+#print axioms ATSPCore.Build.writeTree_run
+#print axioms ATSPCore.Build.count_lineNumbers
+#print axioms ATSPCore.Build.lineNumbersCmd_run
+#print axioms ATSPCore.Build.lineNumbersCmd_size
+#print axioms ATSPCore.Build.treeBuildTime_le
+#print axioms ATSPCore.Build.treeAssembleCmd_run
+#print axioms ATSPCore.Build.cell_treeAssemble
+#print axioms ATSPCore.Build.treeAssembler_cells
+#print axioms ATSPCore.Build.treeAssembler_size
+#print axioms ATSPCore.Build.roomNumber_line
+#print axioms ATSPCore.Build.treeAssembled_of_size
+#print axioms ATSPCore.Build.TreeAssembled.sixth
+#print axioms ATSPCore.Build.TreeAssembled.unique
+#print axioms ATSPCore.Build.LaidOut.assemble
+#print axioms ATSPCore.Build.LaidOut.assembles
+#print axioms ATSPCore.Build.Assembles.run
+#print axioms ATSPCore.Build.descCell_time
+#print axioms ATSPCore.Build.descCell_cells
+#print axioms ATSPCore.Build.descCell_bits
+#print axioms ATSPCore.Build.slotDescCell_time
+#print axioms ATSPCore.Build.slotDescCell_cells
+#print axioms ATSPCore.Build.slotDescCell_bits
+#print axioms ATSPCore.Build.descSource_time
+#print axioms ATSPCore.Build.descSource_cells
+#print axioms ATSPCore.Build.descSource_bits
+#print axioms ATSPCore.Build.writeDesc_uses
+#print axioms ATSPCore.Build.writeDesc_size
+#print axioms ATSPCore.Build.writeDesc_run
+#print axioms ATSPCore.Build.cell_descAssemble
+#print axioms ATSPCore.Build.descAssembler_cells
+#print axioms ATSPCore.Build.described_of_size
+#print axioms ATSPCore.Build.cube_le_pow5
+#print axioms ATSPCore.Build.descTime_le
+#print axioms ATSPCore.Build.Described.sixth
+#print axioms ATSPCore.Build.Described.unique
+#print axioms ATSPCore.Build.assembled_search
+#print axioms ATSPCore.Build.assembled_front
+#print axioms ATSPCore.Build.assembled_eval
+#print axioms ATSPCore.Build.assembled_fall
+#print axioms ATSPCore.Build.assembled_recover
+#print axioms ATSPCore.Build.assembled_guessSearch
+#print axioms ATSPCore.Build.assembled_smallSearch
 #check ATSPCore.Cells.smallOuts_length
 #check ATSPCore.Cells.smallBody_size
 #check ATSPCore.Cells.smallLevels_size
@@ -2552,7 +2810,10 @@ def generatedPrograms : List Name :=
     ``ATSPCore.Cells.evalCmd, ``ATSPCore.Cells.fallCmd, ``ATSPCore.Cells.recoverCmd,
     ``ATSPCore.Circuit.typedNet, ``ATSPCore.Circuit.guessNet, ``ATSPCore.Cells.guessSearchCmd,
     ``ATSPCore.Circuit.candNet, ``ATSPCore.Cells.smallSearchCmd, ``ATSPCore.Build.emitter,
-    ``ATSPCore.Build.treeEmitter]
+    ``ATSPCore.Build.treeEmitter, ``ATSPCore.Build.putPin, ``ATSPCore.Build.putSlot,
+    ``ATSPCore.Build.writeNet, ``ATSPCore.Build.numbersCmd, ``ATSPCore.Build.assembler,
+    ``ATSPCore.Build.writeTree, ``ATSPCore.Build.lineNumbersCmd, ``ATSPCore.Build.treeAssembler,
+    ``ATSPCore.Build.writeDesc, ``ATSPCore.Build.descAssembler]
 
 /-- Inspect all imported declarations of the library, including auxiliary names. -/
 def auditATSPCore : CoreM Unit := do
@@ -2572,7 +2833,7 @@ def auditATSPCore : CoreM Unit := do
           unless used.contains ax do used := ax :: used
         checked := checked + 1
       IO.println s!"{name} {data.constNames.size}"
-  if modules != 176 || checked == 0 then throwError "Unexpected scope {modules} / {checked}"
+  if modules != 181 || checked == 0 then throwError "Unexpected scope {modules} / {checked}"
   for n in generatedPrograms do
     if isNoncomputable env n || (IR.findEnvDecl env n).isNone then
       throwError "{n} has no compiled code"

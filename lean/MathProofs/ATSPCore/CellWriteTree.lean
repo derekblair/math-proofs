@@ -539,6 +539,20 @@ theorem TreeAssembled.unique {p : Cmd A} {S : Finset A} {k v : ℕ} (h : TreeAss
   funext y
   exact (congrFun hval y).trans (img y)
 
+/-- A command is assembled from rooms of at most `R` cells within the node
+bound `K` and the width `v` when some such room holds its cells and, from
+every store, the assembler writes its image within the sixth power of the
+largest of `R`, `K` and `v + 1`, plus two, touching no other cell. -/
+def Assembles (p : Cmd A) (R K v : ℕ) : Prop :=
+  ∃ S : Finset A, S.card ≤ R ∧
+    ∀ s : Store (AsmTreeRoom K (Nat.clog 2 (S.card + 1)) v S.card),
+      ∃ s' t, Runs (treeAssembler K _ v S.card (fun e => cellIndex S (lineCell S e))
+          (roomNumber S _) p) s s' t ∧
+        t ≤ (max R (max K (v + 1)) + 2) ^ 6 ∧
+        (∀ y, s' (Sum.inr (Sum.inr y)) = treeImage K v (lineCell S) p y) ∧
+        ∀ z, (∀ e, z ≠ Sum.inl e) → (∀ x, z ≠ Sum.inr (Sum.inl x)) →
+          (∀ y, z ≠ Sum.inr (Sum.inr y)) → s' z = s z
+
 /-- A laid-out command is assembled from its room within the sixth power of
 the largest of the room bound, the node bound and the width, plus two. -/
 theorem LaidOut.assemble {p : Cmd A} {R K v : ℕ} (h : LaidOut p R K v) :
@@ -556,6 +570,23 @@ theorem LaidOut.assemble {p : Cmd A} {R K v : ℕ} (h : LaidOut p R K v) :
   refine ⟨s', t, run, ht.trans ?_, img, keep⟩
   exact Nat.pow_le_pow_left
     (show max S.card (max K (v + 1)) + 2 ≤ max R (max K (v + 1)) + 2 by omega) 6
+
+/-- A laid-out command is assembled from its room within the sixth power of
+the largest of the room bound, the node bound and the width, plus two. -/
+theorem LaidOut.assembles {p : Cmd A} {R K v : ℕ} (h : LaidOut p R K v) : Assembles p R K v :=
+  LaidOut.assemble h
+
+/-- The run of an assembled command: the statement of `Assembles`. -/
+theorem Assembles.run {p : Cmd A} {R K v : ℕ} (h : Assembles p R K v) :
+    ∃ S : Finset A, S.card ≤ R ∧
+      ∀ s : Store (AsmTreeRoom K (Nat.clog 2 (S.card + 1)) v S.card),
+        ∃ s' t, Runs (treeAssembler K _ v S.card (fun e => cellIndex S (lineCell S e))
+            (roomNumber S _) p) s s' t ∧
+          t ≤ (max R (max K (v + 1)) + 2) ^ 6 ∧
+          (∀ y, s' (Sum.inr (Sum.inr y)) = treeImage K v (lineCell S) p y) ∧
+          ∀ z, (∀ e, z ≠ Sum.inl e) → (∀ x, z ≠ Sum.inr (Sum.inl x)) →
+            (∀ y, z ≠ Sum.inr (Sum.inr y)) → s' z = s z :=
+  h
 
 end Constructed
 
