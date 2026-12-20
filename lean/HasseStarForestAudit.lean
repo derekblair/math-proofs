@@ -226,7 +226,7 @@ theorem fixture_network_sizes :
 theorem fixture_network_K : 1 + 2 * fxNet.m + 2 = 5 := by rw [fixture_m]
 
 /-- The prime `1000003` exceeds the prime bound of the fixture. -/
-theorem fixture_prime : Nat.Prime 1000003 := by decide
+theorem fixture_prime : Nat.Prime 1000003 := by norm_num
 
 /-- Theorem E on the network fixture: for `p = 1000003`, the number of linear extensions of
 the oracle poset of its `47` items is, modulo `p`, `(4! ∏ d)⁻¹ u` times `-1` times the number
@@ -239,9 +239,8 @@ example : ∃ u : ℕ,
       = (((Nat.factorial (1 + 2 * fxNet.m + 2) * (∏ e, fxNet.d e) : ℕ) : ZMod 1000003))⁻¹ *
           ((u : ℕ) : ZMod 1000003) *
           ((((-1 : ℤ) ^ (4 * fxNet.m + 2 + 1) * (mcliqueCount fxG : ℤ) : ℤ) : ZMod 1000003)) := by
-  haveI : Fact (Nat.Prime 1000003) := ⟨fixture_prime⟩
-  exact extensionCount_residue_zmod fxNet (by decide) (by rw [fixture_network_K]; norm_num)
-    (by rw [fixture_network_sizes]; norm_num)
+  exact @extensionCount_residue_zmod 2 fxG fxNet 1000003 ⟨fixture_prime⟩ (by decide)
+    (by rw [fixture_network_K]; norm_num) (by rw [fixture_network_sizes]; norm_num)
 
 /-! ### The statements printed in the preprint README and the proof map, verbatim -/
 
