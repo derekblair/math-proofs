@@ -6,8 +6,11 @@ A configuration of a triple gives the size of each private group and one
 label of at least two marks for each other residual vertex, with rows of six
 to eight vertices. Two configurations are equivalent when a renaming of the
 marks carries one to the other. The check enumerates every multiset of labels
-with the incidences of the triple and keeps one configuration per class of
-renamings, among those satisfying `PartnerInventory`: 656, 895 and 482.
+with the incidences of the triple and rows of six to eight vertices, and
+keeps one configuration per class of renamings: 932, 2834 and 731. This is
+every configuration of these triples, also those that fail `PartnerInventory`
+at the level of the classes. The earlier revision kept only the 656, 895 and
+482 classes that satisfy it.
 
 For every configuration the file `base_refutations.json` lists rational
 multipliers for rows of `label_classes.system` at 131 edges. The multipliers
@@ -22,12 +25,11 @@ every other row. No alternative and no split is needed. The check verifies
 every certificate in exact arithmetic and confirms that the representatives
 are exactly the classes of renamings.
 
-The rows are the rows whose counterparts Lean proves sound for the 21
-configurations of (6, 20, 36) at 132 edges, where the class sizes and the
-edge total are fixed to those of (6, 20, 36). Lean does not prove these
-refutations: it would need the sizes and the total as data, the 2033 leaves,
-and a proof that the classes of renamings cover all labelings. Nothing here
-describes a graph.
+These are the rows whose counterparts Lean proves sound for configurations
+with any class sizes and edge total (`RamseyClassSound`); the earlier
+revision fixed them to the sizes of (6, 20, 36). Lean does not yet prove
+these refutations: it needs the 4497 leaves and a proof that the classes of
+renamings cover all labelings. Nothing here describes a graph.
 """
 from fractions import Fraction
 from itertools import combinations, permutations, product
@@ -36,12 +38,12 @@ import json
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from label_classes import MARKS, partner_inventory, system
+from label_classes import MARKS, system
 from silent_classes import refuted
 
 HERE = Path(__file__).resolve().parent
 EDGES = 131
-TRIPLES = {(8, 16, 36): 656, (8, 17, 36): 895, (7, 19, 36): 482}
+TRIPLES = {(8, 16, 36): 932, (8, 17, 36): 2834, (7, 19, 36): 731}
 MARKS = tuple(MARKS)
 LABELS = [c for r in range(2, 7) for c in combinations(MARKS, r)]
 ORDER = {label: i for i, label in enumerate(LABELS)}
@@ -97,7 +99,9 @@ def configurations(t, p, s):
     """The classes of renamings of a triple, as a set of keys.
 
     The key is the nonincreasing vector of the group sizes and the least
-    sorted multiset of labels over the renamings that keep that vector."""
+    sorted multiset of labels over the renamings that keep that vector.
+    Every configuration of the triple occurs, whether or not it satisfies
+    `PartnerInventory` at the level of the classes."""
     count, incidences = 34 - t - p, s - p
     if count < 0 or not 2 * count <= incidences <= 6 * count:
         return set()
@@ -115,9 +119,7 @@ def configurations(t, p, s):
             if (groups, key) in seen:
                 continue
             seen.add((groups, key))
-            classes = classes_of(t, groups, multi)
-            if partner_inventory(classes, 2 * EDGES):
-                keys.add((groups, key))
+            keys.add((groups, key))
     return keys
 
 
@@ -131,9 +133,9 @@ def main():
         assert len(orbits) == TRIPLES[triple], (triple, len(orbits))
         assert len(entries) == len(orbits)
         seen = set()
-        for (groups, labels), leaf in entries:
-            # The file lists one member of each class, with the certificate of that
-            # member. The class is named by its least member.
+        for groups, labels, leaf in entries:
+            # The file lists the least member of each class, with the certificate
+            # of that member.
             key = canonical(groups, [tuple(lab) for lab in labels])
             assert key in orbits and key not in seen, (triple, key)
             seen.add(key)
@@ -142,13 +144,12 @@ def main():
             # two marks first, then those of three, and so on
             multi = sorted((tuple(lab) for lab in labels), key=lambda lab: (len(lab), lab))
             classes = classes_of(triple[0], groups, multi)
-            assert partner_inventory(classes, 2 * EDGES), (triple, key)
             multipliers = [(int(i), Fraction(m)) for i, m in leaf["farkas"]]
             assert refuted(system(classes, EDGES), multipliers), (triple, key)
         assert seen == set(orbits)
         total += len(entries)
         print(f"{triple}: {len(entries)} configurations, each refuted by one certificate")
-    assert total == 2033
+    assert total == 4497
 
 
 if __name__ == "__main__":
