@@ -109,6 +109,20 @@ theorem indicator_one_mul {α : Type*} (s : Set α) (f : α → ℝ) (a : α) :
     Set.indicator s (fun _ => (1 : ℝ)) a * f a = Set.indicator s f a := by
   by_cases h : a ∈ s <;> simp [h]
 
+/-- The integral of the unit indicator of a measurable set is the real volume of the set. -/
+theorem integral_indicator_one {T : Type*} [MeasurableSpace T] {μ : Measure T} (S : Set T)
+    (hS : MeasurableSet S) :
+    (∫ x, Set.indicator S (fun _ => (1 : ℝ)) x ∂μ) = (μ S).toReal := by
+  rw [MeasureTheory.integral_indicator_const (1 : ℝ) hS, measureReal_def]
+  simp
+
+/-- The volume of a measurable set of finite volume is `ENNReal.ofReal` the integral of its unit
+indicator. -/
+theorem volume_eq_ofReal_integral_indicator {T : Type*} [MeasurableSpace T] {μ : Measure T}
+    {S : Set T} (hS : MeasurableSet S) (h : μ S ≠ ∞) :
+    μ S = ENNReal.ofReal (∫ x, Set.indicator S (fun _ => (1 : ℝ)) x ∂μ) := by
+  rw [integral_indicator_one S hS, ENNReal.ofReal_toReal h]
+
 /-- The indicator of a measurable set of finite measure is integrable. -/
 theorem integrable_indicator_of_ne_top {T : Type*} [MeasurableSpace T] {μ : Measure T}
     {S : Set T} (hS : MeasurableSet S) (h : μ S ≠ ∞) :
@@ -185,6 +199,13 @@ theorem isClosed_orderedSimplex (K : ℕ) (y : ℝ) : IsClosed (orderedSimplex K
 
 theorem measurableSet_orderedSimplex (K : ℕ) (y : ℝ) : MeasurableSet (orderedSimplex K y) :=
   (isClosed_orderedSimplex K y).measurableSet
+
+/-- The ordered simplex is compact. -/
+theorem isCompact_orderedSimplex (K : ℕ) (y : ℝ) : IsCompact (orderedSimplex K y) :=
+  (isCompact_univ_pi fun _ : Fin K => isCompact_Icc).of_isClosed_subset
+    (isClosed_orderedSimplex K y) fun _ hx i _ => hx.2 i trivial
+
+
 
 /-- Every coordinate of a point of the ordered simplex lies in `Icc 0 y`. -/
 theorem orderedSimplex_subset_Icc {K : ℕ} {y : ℝ} {x : Fin K → ℝ} (hx : x ∈ orderedSimplex K y)
@@ -381,5 +402,14 @@ theorem integral_orderedSimplex {K : ℕ} {g : (Fin K → ℝ) → ℝ} (hg : Co
           intro x
           exact Set.indicator_of_notMem (fun h => hs (mem_orderedSimplex_snoc.1 h).2) _
         simp only [h0, integral_zero, Set.indicator_of_notMem hs _]
+
+/-- The closed ordered simplex in `Fin K → ℝ` has volume `1 / K!`. -/
+theorem volume_orderedSimplex (K : ℕ) :
+    volume (orderedSimplex K 1) = ENNReal.ofReal (((K.factorial : ℕ) : ℝ)⁻¹) := by
+  refine (volume_eq_ofReal_integral_indicator (measurableSet_orderedSimplex K 1) ?_).trans ?_
+  · exact ne_of_lt (isCompact_orderedSimplex K 1).measure_lt_top
+  · congr 1
+    rw [← OrderedIntegral.iterIntegral_one K,
+      ← integral_orderedSimplex (g := fun _ => (1 : ℝ)) continuous_const (by norm_num) (by norm_num)]
 
 end HasseStarForest.FiberedIntegral
