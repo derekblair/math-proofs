@@ -1,4 +1,4 @@
-import MathProofs.Erdos151.RamseyRename
+import MathProofs.Erdos151.RamseyClassMatch
 import MathProofs.Erdos151.RamseyDoubleCover
 
 /-! The counts (6, 20, 36) at 132 edges. With six blanks, twenty
@@ -45,6 +45,13 @@ theorem silentConfig_plain (i : Fin 21) : (silentConfigOf i).plain := by
   · exact silentConfig18_plain
   · exact silentConfig19_plain
   · exact silentConfig20_plain
+
+/-- The sizes that the representatives give to the blank and the six singletons. -/
+theorem silentConfig_counts (i : Fin 21) : (silentConfigOf i).count ∅ = 6 ∧
+    (∀ a : Fin 6, (silentConfigOf i).count {a} = if a = 0 ∨ a = 1 then 4 else 3) ∧
+    (∀ a b : Fin 6, a ≠ b → (silentConfigOf i).count {a, b} = (silentConfigOf i).mult a b) ∧
+    ∀ c : Finset (Fin 6), 2 < c.card → (silentConfigOf i).count c = 0 := by
+  fin_cases i <;> decide +kernel
 
 /-- The labels of a representative are distinct. -/
 theorem silentConfig_inj (i : Fin 21) : Function.Injective (silentConfigOf i).lab := by
@@ -320,53 +327,32 @@ theorem Frozen.silent_six (ok : layerTest 9 6 30 118 134 X L false = true)
     intro a
     rw [group_relabel (relabel L τ) σ, hs, g₁]
     simp only [key a]
-  have plain := silentConfig_plain i
-  have ctx : Ctx r.graph (relabel (relabel L τ) σ) (silentConfigOf i) := by
-    refine ⟨Rows_relabel σ (Rows_relabel τ h), covers_relabel σ (covers_relabel τ c),
-      sees_relabel σ (sees_relabel τ seen), ?_, silentConfig_inj i, ?_, m⟩
-    · intro x
-      by_cases h0 : ((relabel (relabel L τ) σ) x).card = 0
-      · have e : (relabel (relabel L τ) σ) x = ∅ := card_eq_zero.mp h0
-        obtain ⟨k, hk⟩ := (silentConfigOf i).mem_labels plain.2.2.1
-        exact mem_image.mpr ⟨k, mem_univ _, hk.trans e.symm⟩
-      · by_cases h1 : ((relabel (relabel L τ) σ) x).card = 1
-        · obtain ⟨a, ha⟩ := card_eq_one.mp h1
-          obtain ⟨k, hk⟩ := (silentConfigOf i).mem_labels (plain.2.2.2.1 a)
-          exact mem_image.mpr ⟨k, mem_univ _, hk.trans ha.symm⟩
-        · have hle : ((relabel (relabel L τ) σ) x).card ≤ 2 := by
-            rw [card_relabel, card_relabel]
-            exact h2 x
-          obtain ⟨a, b, hab, ha⟩ := card_eq_two.mp (show ((relabel (relabel L τ) σ) x).card = 2 by omega)
-          have hpos : 0 < (cls (relabel (relabel L τ) σ) {a, b}).card :=
-            card_pos.mpr ⟨x, mem_cls.mpr ha⟩
-          have hmem : {a, b} ∈ (silentConfigOf i).doubles := by
-            have e : 0 < Config.mult (silentConfigOf i) a b := by
-              rw [← hm a b, Frozen.mult, ite_eq_right hab]
-              exact hpos
-            rw [Config.mult, ite_eq_right hab] at e
-            obtain ⟨c, hc⟩ := List.length_pos_iff_exists_mem.mp e
-            have ec : c = {a, b} := of_decide_eq_true (List.mem_filter.mp hc).2
-            rw [← ec]
-            exact (List.mem_filter.mp hc).1
-          obtain ⟨k, hk⟩ := (silentConfigOf i).mem_labels ((plain.2.2.2.2 {a, b} hmem).2)
-          exact mem_image.mpr ⟨k, mem_univ _, hk.trans ha.symm⟩
-    · intro k
-      rcases plain.2.1 _ ((silentConfigOf i).lab_mem k) with hE | hsing | hdoub
-      · unfold Config.size
-        rw [hE, ← blank_cls, six₂]
-        rfl
-      · obtain ⟨a, ha⟩ := hsing
-        unfold Config.size
-        rw [ha, ← group_cls, gc a]
-        simp
-      · obtain ⟨hcard, hlab⟩ := plain.2.2.2.2 _ hdoub
-        obtain ⟨a, b, hab, ha⟩ := card_eq_two.mp hcard
-        have hcv := hm a b
-        rw [Config.mult, ite_eq_right hab, Frozen.mult, ite_eq_right hab] at hcv
-        unfold Config.size
-        rw [ha, hcv]
-        have hc2 : ({a, b} : Finset (Fin 6)).card = 2 := card_eq_two.mpr ⟨a, b, hab, rfl⟩
-        simp [hc2]
+  have h2₂ : ∀ x, ((relabel (relabel L τ) σ) x).card ≤ 2 := fun x => by
+    rw [card_relabel]
+    exact h2₁ x
+  have fits : ClassMatch (relabel (relabel L τ) σ) (silentConfigOf i) := by
+    refine ⟨?_, ?_, ?_⟩
+    · rw [six₂]
+      exact (silentConfig_counts i).1.symm
+    · intro a
+      rw [gc a]
+      exact (silentConfig_counts i).2.1 a |>.symm
+    · intro c hc
+      by_cases h2 : c.card = 2
+      · obtain ⟨a, b, hab, rfl⟩ := Finset.card_eq_two.mp h2
+        rw [show (cls (relabel (relabel L τ) σ) {a, b}).card =
+          Frozen.mult (relabel (relabel L τ) σ) a b from by rw [Frozen.mult, ite_eq_right hab],
+          hm a b, (silentConfig_counts i).2.2.1 a b hab]
+      · have e : cls (relabel (relabel L τ) σ) c = ∅ := by
+          apply eq_empty_iff_forall_notMem.mpr
+          intro x hx
+          have hcx : ((relabel (relabel L τ) σ) x).card = c.card := congrArg Finset.card (mem_cls.mp hx)
+          have := h2₂ x
+          omega
+        rw [e, card_empty, (silentConfig_counts i).2.2.2 c (by omega)]
+  have mt : (silentConfigOf i).total = 264 := by fin_cases i <;> rfl
+  have ctx := fits.ctx (silentConfig_plain i) (Rows_relabel σ (Rows_relabel τ h))
+    (covers_relabel σ (covers_relabel τ c)) (sees_relabel σ (sees_relabel τ seen)) (by rw [mt]; exact m)
   obtain ⟨t, hw, hl⟩ := silentTrees_checked i
   exact Tree.sound ctx (layerTest_relabel _ false σ (layerTest_relabel L false τ ok)) r rfl t [] hw hl
     (by intro r' hr'; simp at hr')

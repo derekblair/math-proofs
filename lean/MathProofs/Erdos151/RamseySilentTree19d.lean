@@ -9,10 +9,11 @@ open Erdos151
 
 namespace Erdos151
 
-/-- The labels and double labels of configuration 19. -/
+/-- The labels, the sizes of their classes and the ordered edge total of
+configuration 19. -/
 def silentConfig19 : Config :=
   ⟨[(∅ : Finset (Fin 6)), {0}, {1}, {2}, {3}, {4}, {5}, {0, 5}, {1, 4}, {2, 3}, {4, 5}],
-   [{0, 5}, {0, 5}, {1, 4}, {1, 4}, {2, 3}, {2, 3}, {2, 3}, {4, 5}]⟩
+   [6, 4, 4, 3, 3, 3, 3, 2, 2, 3, 1], 264⟩
 
 /-- The numerals of the statements below refer to this order. -/
 instance silentConfig19_nz : NeZero silentConfig19.n := ⟨by decide⟩
@@ -32,8 +33,8 @@ def silentTree19_leaf0 : List (Row 11 × ℤ) :=
   ]
 
 /-- The configuration lists the blank and the six singletons, lists no label
-twice, lists only pairs of marks as double labels, and lists each of them
-among its labels. -/
+twice, lists only the blank, singletons and labels of at least two marks, and
+gives a positive size to every class. -/
 theorem silentConfig19_plain : silentConfig19.plain := by
   decide +kernel
 

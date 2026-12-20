@@ -1,8 +1,9 @@
 import MathProofs.Erdos151.RamseyFarkas
 
 /-! Rows on the numbers of edges between label classes. A configuration
-lists its labels and its double labels. Labels are referred to by their
-positions, so the coefficients of a row are comparisons of positions.
+lists its labels, the size of each class and the ordered edge total.
+Labels are referred to by their positions, so the coefficients of a row
+are comparisons of positions.
 The unknowns are the ordered pairs of positions with disjoint labels,
 one per pair of classes that can share an edge. Each row follows from
 the frozen layer conditions. A tree of cases splits at the alternative
@@ -13,13 +14,15 @@ open Finset
 namespace Erdos151
 open Frozen
 
-/-- A configuration lists its labels without repetitions and its double
-labels with their multiplicities. -/
+/-- A configuration lists its labels without repetitions, the size of
+the class of each label and twice the number of edges. -/
 structure Config where
   /-- The distinct labels. -/
   labels : List (Finset (Fin 6))
-  /-- The double labels, each as often as it occurs. -/
-  doubles : List (Finset (Fin 6))
+  /-- The size of the class of the label at each position. -/
+  sizes : List ℕ
+  /-- Twice the number of edges of the residual graph. -/
+  total : ℕ
   deriving DecidableEq, Inhabited
 
 /-- The number of labels. -/
@@ -28,11 +31,16 @@ def Config.n (cfg : Config) : ℕ := cfg.labels.length
 /-- The label at a position. -/
 def Config.lab (cfg : Config) (i : Fin cfg.n) : Finset (Fin 6) := cfg.labels.get i
 
+/-- The number of residual vertices in the class of the label at a position. -/
+def Config.size (cfg : Config) (i : Fin cfg.n) : ℕ := cfg.sizes.getD i.val 0
+
 /-- The number of residual vertices in the class of a label. -/
-def Config.size (cfg : Config) (i : Fin cfg.n) : ℕ :=
-  if cfg.lab i = ∅ then 6
-  else if (cfg.lab i).card = 1 then (if cfg.lab i = {0} ∨ cfg.lab i = {1} then 4 else 3)
-  else (cfg.doubles.filter (· = cfg.lab i)).length
+def Config.count (cfg : Config) (c : Finset (Fin 6)) : ℕ :=
+  ∑ i : Fin cfg.n, if cfg.lab i = c then cfg.size i else 0
+
+/-- The multigraph of the double labels of a configuration. -/
+def Config.mult (cfg : Config) (a b : Fin 6) : ℕ :=
+  if a = b then 0 else cfg.count {a, b}
 
 /-- The degree cap of a label. -/
 def capval (c : Finset (Fin 6)) : ℕ := if c = ∅ then 8 else 9 - c.card
@@ -57,13 +65,42 @@ def Config.rowList (cfg : Config) (a : Fin 6) : List (Fin cfg.n) :=
 /-- The positions as a finite set, for the sums over classes. -/
 def Config.positions (cfg : Config) : Finset (Fin cfg.n) := (List.finRange cfg.n).toFinset
 
-/-- A configuration lists the blank and the six singletons, lists no
-label twice, lists only pairs of marks as double labels, and lists each
-of them among its labels. -/
+/-- A configuration lists the blank and the six singletons, lists no label
+twice, lists only the blank, singletons and labels of at least two marks,
+gives a positive size to every class, and has one size for each label. -/
 @[reducible] def Config.plain (cfg : Config) : Prop :=
-  cfg.labels.Nodup ∧ (∀ c ∈ cfg.labels, c = ∅ ∨ (∃ a : Fin 6, c = {a}) ∨ c ∈ cfg.doubles) ∧
-    (∅ ∈ cfg.labels) ∧ (∀ a : Fin 6, {a} ∈ cfg.labels) ∧
-    (∀ c ∈ cfg.doubles, c.card = 2 ∧ c ∈ cfg.labels)
+  cfg.labels.Nodup ∧ cfg.labels.length = cfg.sizes.length ∧
+    (∀ c ∈ cfg.labels, c = ∅ ∨ (∃ a : Fin 6, c = {a}) ∨ 2 ≤ c.card) ∧
+    (∅ ∈ cfg.labels) ∧ (∀ a : Fin 6, {a} ∈ cfg.labels) ∧ ∀ s ∈ cfg.sizes, 0 < s
+
+/-- A class with a positive size has a position. -/
+theorem Config.count_pos (cfg : Config) {c : Finset (Fin 6)} (h : 0 < cfg.count c) :
+    ∃ k : Fin cfg.n, cfg.lab k = c := by
+  obtain ⟨k, _, hk⟩ := Finset.exists_ne_zero_of_sum_ne_zero (ne_of_gt h)
+  refine ⟨k, ?_⟩
+  by_contra hne
+  rw [ite_eq_right (fun hc => absurd hc hne)] at hk
+  exact hk rfl
+
+/-- The labels of a configuration without repetitions are distinct at its positions. -/
+theorem Config.lab_inj (cfg : Config) (hnd : cfg.labels.Nodup) : Function.Injective cfg.lab := by
+  have hget := List.nodup_iff_injective_getElem.mp hnd
+  intro i j hij
+  have h : (⟨i.val, i.isLt⟩ : Fin cfg.labels.length) = ⟨j.val, j.isLt⟩ :=
+    hget (show cfg.labels[i.val] = cfg.labels[j.val] from hij)
+  exact Fin.ext (congrArg Fin.val h)
+
+/-- The count of a label is the size at its position. -/
+theorem Config.count_eq_size (cfg : Config) (hnd : cfg.labels.Nodup) (k : Fin cfg.n) :
+    cfg.count (cfg.lab k) = cfg.size k := by
+  have hinj := cfg.lab_inj hnd
+  have e (i : Fin cfg.n) :
+      (if cfg.lab i = cfg.lab k then cfg.size i else 0) = (if i = k then cfg.size i else 0) := by
+    by_cases h : cfg.lab i = cfg.lab k
+    · rw [ite_eq_left h, ite_eq_left (hinj.eq_iff.mp h)]
+    · rw [ite_eq_right (fun hc => absurd hc h), ite_eq_right (fun hc => h (congrArg cfg.lab hc))]
+  unfold Config.count
+  simp only [e, Finset.sum_ite_eq', mem_univ, ite_true]
 
 /-- Every label of a configuration is the label at a position. -/
 theorem Config.mem_labels (cfg : Config) {c : Finset (Fin 6)} (h : c ∈ cfg.labels) :
@@ -74,7 +111,6 @@ theorem Config.mem_labels (cfg : Config) {c : Finset (Fin 6)} (h : c ∈ cfg.lab
 /-- The label at a position is a label. -/
 theorem Config.lab_mem (cfg : Config) (k : Fin cfg.n) : cfg.lab k ∈ cfg.labels :=
   List.getElem_mem k.isLt
-
 
 /-- The coefficient of the unordered pair of two positions on ordered pairs. -/
 def pairCoeff {n : ℕ} (i j : Fin n) (p : Fin n × Fin n) : ℤ :=
@@ -88,6 +124,8 @@ inductive Kind (n : ℕ) where
   | cap (i : Fin n) : Kind n
   | paircap (i j : Fin n) : Kind n
   | floor (K : Finset (Fin 6)) (T : List (Fin n)) : Kind n
+  | innerFloor (K : Finset (Fin 6)) (T : List (Fin n)) : Kind n
+  | impossibleInnerFloor (K : Finset (Fin 6)) (T : List (Fin n)) : Kind n
   | contact (b i : Fin n) : Kind n
   | pair (i j : Fin n) (d : Option (Fin n)) : Kind n
   | nosilent (b i j k : Fin n) : Kind n
@@ -114,21 +152,30 @@ def Row.kind {n : ℕ} : Row n → Kind n
 /-- The base kinds; the others occur on the path of a tree. -/
 def Kind.base : Kind n → Bool
   | .total | .cap _ | .paircap _ _ | .floor _ _ | .contact _ _ | .pair _ _ _ | .nosilent _ _ _ _ |
-    .sees _ _ _ | .impossibleFloor _ _ => true
+    .sees _ _ _ | .impossibleFloor _ _ | .innerFloor _ _ | .impossibleInnerFloor _ _ => true
   | .hit _ _ | .silent _ _ _ | .impossibleSilent _ _ _ | .le _ _ _ | .ge _ _ _ => false
 
 /-- The well-formedness of a kind: the blank is the blank, the groups are
-singletons, `T` and `R` are the positions they claim to be, and a
-`nosilent` double has fourteen vertices with its groups and the blank. -/
+singletons of two to four vertices, `T` and `R` are the positions they
+claim to be, and a `nosilent` double has fourteen vertices with its
+groups and the blank. -/
 def Kind.ok (cfg : Config) : Kind cfg.n → Bool
   | .total | .cap _ | .paircap _ _ | .le _ _ _ | .ge _ _ _ => true
   | .floor K T =>
       decide (T = cfg.insideList K ∧
         (least (3 + K.card) ((T.map cfg.size).sum + K.card)).isSome = true)
+  | .innerFloor K T =>
+      decide (T = cfg.insideList K ∧
+        (least (min 8 (3 + K.card)) ((T.map cfg.size).sum)).isSome = true)
+  | .impossibleInnerFloor K T =>
+      decide (T = cfg.insideList K ∧
+        (least (min 8 (3 + K.card)) ((T.map cfg.size).sum)).isNone = true)
   | .impossibleFloor K T =>
       decide (T = cfg.insideList K ∧
         (least (3 + K.card) ((T.map cfg.size).sum + K.card)).isNone = true)
-  | .contact b i => decide (cfg.lab b = ∅ ∧ (cfg.lab i).card = 1)
+  | .contact b i =>
+      decide (cfg.lab b = ∅ ∧ (cfg.lab i).card = 1 ∧
+        (cfg.size i = 4 ∨ cfg.size i = 3 ∨ cfg.size i = 2))
   | .pair i j d =>
     decide ((cfg.lab i).card = 1 ∧ (cfg.lab j).card = 1 ∧ cfg.lab i ≠ cfg.lab j) &&
       (match d with
@@ -153,6 +200,8 @@ def Kind.coeff : Kind n → Fin n × Fin n → ℤ
   | .cap i, p => -((if p.1 = i then 1 else 0) + (if p.2 = i then 1 else 0))
   | .paircap i j, p => -pairCoeff i j p
   | .floor _K T, p => if T.contains p.1 ∧ T.contains p.2 then 1 else 0
+  | .innerFloor _K T, p => if T.contains p.1 ∧ T.contains p.2 then 1 else 0
+  | .impossibleInnerFloor _ _, _p => 0
   | .contact b i, p => if p = (b, i) ∨ p = (i, b) then 1 else 0
   | .pair i j _, p => pairCoeff i j p
   | .nosilent b i _ _, p => if p = (b, i) ∨ p = (i, b) then 1 else 0
@@ -167,17 +216,20 @@ def Kind.coeff : Kind n → Fin n × Fin n → ℤ
 
 /-- The bounds of a kind. -/
 def Kind.bound (cfg : Config) : Kind cfg.n → ℤ
-  | .total => 264
+  | .total => cfg.total
   | .cap i => -(2 * (cfg.size i * capval (cfg.lab i)))
   | .paircap i j =>
     if i = j then -(cfg.size i * (cfg.size i - 1)) else -(2 * (cfg.size i * cfg.size j))
   | .floor K T =>
     2 * (((least (3 + K.card) ((T.map cfg.size).sum + K.card)).getD 0 : ℤ) -
       (T.map fun j => (cfg.lab j).card * cfg.size j).sum)
+  | .innerFloor K T => 2 * ((least (min 8 (3 + K.card)) ((T.map cfg.size).sum)).getD 0 : ℤ)
+  | .impossibleInnerFloor _ _ => 1
   | .impossibleFloor _ _ => 1
   | .impossibleSilent _ _ _ => 1
   | .contact b i =>
-    2 * ((if cfg.size i = 4 then 2 * cfg.size b - 4 else cfg.size b - 2 : ℕ) : ℤ)
+    2 * ((if cfg.size i = 4 then 2 * cfg.size b - 4
+      else if cfg.size i = 3 then cfg.size b - 2 else cfg.size b - 5 : ℕ) : ℤ)
   | .pair i j d =>
     2 * (((cfg.size i + cfg.size j : ℤ) - 5) + if d.isSome then 1 else 0)
   | .nosilent _b i _ _ => 2 * (cfg.size i : ℤ)

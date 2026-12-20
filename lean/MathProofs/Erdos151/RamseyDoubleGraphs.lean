@@ -142,10 +142,6 @@ def Multi.encodeList : List (Fin 6 × Fin 6) → (Fin 6 → Fin 6 → ℕ) → �
 /-- The encoding of a multigraph: its upper triangle. -/
 def Multi.encode (ν : Fin 6 → Fin 6 → ℕ) : ℕ := Multi.encodeList Multi.pairs ν
 
-/-- The multigraph of double labels of a configuration. -/
-def Config.mult (cfg : Config) (a b : Fin 6) : ℕ :=
-  if a = b then 0 else (cfg.doubles.filter (· = {a, b})).length
-
 /-- The standard labels: the blank and the six singletons. -/
 def Config.standard : List (Finset (Fin 6)) := [(∅ : Finset (Fin 6)), {0}, {1}, {2}, {3}, {4}, {5}]
 

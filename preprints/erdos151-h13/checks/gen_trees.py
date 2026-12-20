@@ -9,8 +9,12 @@ degree sum of the blank class. Every Python row is doubled: an
 unordered pair (c,d), c != d, then has coefficient 2*alpha on both
 ordered pairs, and the blank pair keeps coefficient alpha. Each row is
 normalised to `coeff . val >= bound`. Multipliers are scaled per leaf
-to integers. The output is a Lean file with the 21 configurations and
-their trees; the Lean kernel re-checks every certificate.
+to integers. A configuration lists its labels (the blank, the six
+singletons and the distinct double labels), the sizes of their classes
+(six blanks, the private groups 4, 4, 3, 3, 3, 3 and the multiplicities
+of the double labels) and the ordered edge total 264. The output is a
+Lean file with the 21 configurations and their trees; the Lean kernel
+re-checks every certificate.
 """
 from fractions import Fraction
 from itertools import combinations
@@ -446,6 +450,7 @@ def emit_config(out, i, path):
     assert len(set(labels)) == n and labels[0] == ()
     cgn = f"silentConfig{i:02d}"
     name = f"silentTree{i:02d}"
+    sizes = [classes[()]] + [classes[(a,)] for a in range(6)] + [classes[c] for c in labels[7:]]
     leaves = collect_leaves(tree, [])
     counter = [0]
     unk = [(a, b) for a in range(n) for b in range(n) if not (set(labels[a]) & set(labels[b]))]
@@ -458,10 +463,11 @@ def emit_config(out, i, path):
              "six singletons and the distinct double labels. This file holds the",
              "configuration, its unknowns and the rows of every leaf of its tree. -/", "",
              "open Erdos151", "", "namespace Erdos151", "",
-             f"/-- The labels and double labels of configuration {i}. -/",
+             f"/-- The labels, the sizes of their classes and the ordered edge total of",
+             f"configuration {i}. -/",
              f"def {cgn} : Config :=",
              "  ⟨[" + ", ".join(lean_label(c) for c in labels) + "],",
-             "   [" + ", ".join(lean_label(tuple(sorted(d))) for d in doubles) + "]⟩",
+             "   [" + ", ".join(str(x) for x in sizes) + "], 264⟩",
              "",
              "/-- The numerals of the statements below refer to this order. -/",
              f"instance {cgn}_nz : NeZero {cgn}.n := ⟨by decide⟩",
@@ -482,8 +488,8 @@ def emit_config(out, i, path):
         lines.append("  ]")
         lines.append("")
     lines += [f"/-- The configuration lists the blank and the six singletons, lists no label",
-              "twice, lists only pairs of marks as double labels, and lists each of them",
-              "among its labels. -/",
+              "twice, lists only the blank, singletons and labels of at least two marks, and",
+              "gives a positive size to every class. -/",
               f"theorem {cgn}_plain : {cgn}.plain := by",
               "  decide +kernel",
               "",

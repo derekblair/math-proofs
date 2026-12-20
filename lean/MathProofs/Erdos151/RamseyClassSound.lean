@@ -31,7 +31,7 @@ structure Ctx (A : SimpleGraph (Fin 34)) (L : Fin 34 → Finset (Fin 6)) (cfg : 
   labels : ∀ x, L x ∈ univ.image cfg.lab
   inj : Function.Injective cfg.lab
   sizes : ∀ i, (cls L (cfg.lab i)).card = cfg.size i
-  mass : mass A univ = 264
+  mass : mass A univ = cfg.total
 
 section Facts
 
@@ -350,10 +350,9 @@ section Rows
 
 /-- The total row. -/
 theorem Ctx.row_total (ctx : Ctx A L cfg) :
-    ∑ i, ∑ j, Kind.coeff .total (i, j) * val A L cfg (i, j) = 264 := by
+    ∑ i, ∑ j, Kind.coeff .total (i, j) * val A L cfg (i, j) = cfg.total := by
   simp only [Kind.coeff, one_mul]
   rw [ctx.mass_positions univ, ctx.biUnion_univ, ctx.mass]
-  norm_num
 
 /-- The cap row. -/
 theorem Ctx.row_cap (ctx : Ctx A L cfg) (i : Fin cfg.n) :
@@ -760,18 +759,18 @@ theorem Ctx.holds_paircap (ctx : Ctx A L cfg) (i j : Fin cfg.n) :
     by_cases hb : cfg.lab j = ∅
     · have hj := ctx.sizes j
       rw [hb, ← blank_cls] at hj
-      rw [hb, ← blank_cls, links_self, ← hj]
-      have h6 : cfg.size j = 6 := by
-        unfold Config.size
-        rw [hb]
-        simp
-      have hb' : Erdos151.mass A (blank L) ≤ 6 * 5 := by
-        have h : Erdos151.mass A (blank L) ≤ (blank L).card * ((blank L).card - 1) := blank_inner
-        rw [hj, h6] at h
-        norm_num at h
-        exact h
-      rw [hj, h6]
-      norm_num
+      rw [hb, ← blank_cls, links_self]
+      have hb' : ((Erdos151.mass A (blank L) : ℕ) : ℤ) ≤
+          ((cfg.size j : ℤ) * ((cfg.size j : ℤ) - 1)) := by
+        rcases Nat.eq_zero_or_pos (cfg.size j) with h0 | hpos
+        · have hbi : Erdos151.mass A (blank L) ≤ (blank L).card * ((blank L).card - 1) := blank_inner
+          have hz : (blank L).card = 0 := hj.trans h0
+          rw [hz] at hbi
+          simp only [zero_mul, Nat.le_zero] at hbi
+          rw [h0]
+          simp [hbi]
+        · conv_rhs => rw [show ((1 : ℤ)) = ((1 : ℕ) : ℤ) from rfl, ← Nat.cast_sub hpos, ← Nat.cast_mul]
+          exact Nat.cast_le.mpr (hj ▸ blank_inner)
       omega
     · have ind : Independent A (cls L (cfg.lab j)) := by
         intro x y m n e
@@ -824,10 +823,109 @@ theorem Ctx.holds_impossibleFloor (ctx : Ctx A L cfg)
   rw [ctx.inside_card] at hsmall
   exact absurd hsmall (Nat.not_lt.2 hc)
 
+local notation "W" => Fin 34 ⊕ Option (Fin 6)
+local notation "pt" => @Sum.inl (Fin 34) (Option (Fin 6))
+
+/-- The residual vertices with labels inside a set of marks, without the
+marks, have independence number 3 + |K|: they are the residual part of
+the lifted set, and the two graphs agree on it. -/
+theorem thin_inside (hok : layerTest 9 6 30 118 134 X L false = true)
+    (r : ResidualGraph 118 134 X) (hA : A = r.graph) (K : Finset (Fin 6)) :
+    Thin A (Frozen.inside L K) (3 + K.card) := by
+  have sub : (Frozen.inside L K).image pt ⊆ Frozen.lifted L K := by
+    intro w hw
+    obtain ⟨x, hx, rfl⟩ := mem_image.mp hw
+    exact Frozen.mem_lifted_pt x |>.mpr hx
+  have h := (rebuild_thin_inside hok r K).restrict sub
+  have adj {x y : Fin 34} : (rebuild r L).Adj (pt x) (pt y) ↔ A.Adj x y := by
+    rw [hA]
+    exact Iff.rfl
+  refine ⟨fun x y z mx my mz xy xz yz =>
+    h.tf (mem_image_of_mem _ mx) (mem_image_of_mem _ my) (mem_image_of_mem _ mz)
+      (adj.mpr xy) (adj.mpr xz) (adj.mpr yz), ?_⟩
+  intro I subI ind
+  have himg := h.cap (I.image pt) (Finset.image_subset_image subI) (by
+    intro u v mu mv e
+    obtain ⟨x, hx, rfl⟩ := mem_image.mp mu
+    obtain ⟨y, hy, rfl⟩ := mem_image.mp mv
+    exact ind hx hy (adj.mp e))
+  rwa [card_image_of_injective _ Sum.inl_injective] at himg
+
+/-- The lifted set without the marks is below the cutoff. -/
+theorem Ctx.inner_small (ctx : Ctx A L cfg) (hok : layerTest 9 6 30 118 134 X L false = true)
+    (r : ResidualGraph 118 134 X) (hA : A = r.graph) (K : Finset (Fin 6)) :
+    (Frozen.inside L K).card < cutoff (min 8 (3 + K.card)) := by
+  have hk : min 8 (3 + K.card) ≤ 9 := le_trans (min_le_left _ _) (by decide)
+  have thin : Thin A (Frozen.inside L K) (min 8 (3 + K.card)) := by
+    by_cases h6 : K.card = 6
+    · rw [min_eq_left (by have := cards_le_six K; omega)]
+      exact ctx.thin.restrict (subset_univ _)
+    · rw [min_eq_right (by have := cards_le_six K; omega)]
+      exact thin_inside hok r hA K
+  exact (edge_bounds _ hk thin).1
+
+/-- The floor of the table holds for the labeled vertices inside a set of
+marks alone, when their order is below the cutoff. -/
+theorem Ctx.inner_bound (ctx : Ctx A L cfg) (hok : layerTest 9 6 30 118 134 X L false = true)
+    (r : ResidualGraph 118 134 X) (hA : A = r.graph) (K : Finset (Fin 6))
+    {f : ℕ} (hf : least (min 8 (3 + K.card)) ((cfg.insideList K).map cfg.size).sum = some f) :
+    2 * ((f : ℤ)) ≤ ((Erdos151.mass A (Frozen.inside L K) : ℕ) : ℤ) := by
+  have hk : min 8 (3 + K.card) ≤ 9 := le_trans (min_le_left _ _) (by decide)
+  have hn : ((cfg.insideList K).map cfg.size).sum < cutoff (min 8 (3 + K.card)) := by
+    by_contra hge
+    have hnone : least (min 8 (3 + K.card)) ((cfg.insideList K).map cfg.size).sum = none := by
+      unfold least
+      rw [ite_eq_left (Nat.le_of_not_lt hge)]
+    rw [hnone] at hf
+    simp at hf
+  have hc : (Frozen.inside L K).card = ((cfg.insideList K).map cfg.size).sum := ctx.inside_card K
+  have thin : Thin A (Frozen.inside L K) (min 8 (3 + K.card)) := by
+    by_cases h6 : K.card = 6
+    · rw [min_eq_left (by have := cards_le_six K; omega)]
+      exact ctx.thin.restrict (subset_univ _)
+    · rw [min_eq_right (by have := cards_le_six K; omega)]
+      exact thin_inside hok r hA K
+  have hfloors := Thin.floors (k := min 8 (3 + K.card))
+      (n := ((cfg.insideList K).map cfg.size).sum) hk thin hc hn
+  rw [hf, Option.getD_some] at hfloors
+  exact Nat.cast_le.mpr hfloors
+
+/-- The inner floor row: the labeled vertices alone meet Lean's floor. -/
+theorem Ctx.holds_innerFloor (ctx : Ctx A L cfg) (hok : layerTest 9 6 30 118 134 X L false = true)
+    (r : ResidualGraph 118 134 X) (hA : A = r.graph) (K : Finset (Fin 6)) (T : List (Fin cfg.n))
+    (hk : (Kind.innerFloor K T).ok cfg = true) : Holds A L cfg (.pos (.innerFloor K T)) := by
+  obtain ⟨hT, hs⟩ := of_decide_eq_true hk
+  obtain ⟨f, hf⟩ := Option.isSome_iff_exists.mp hs
+  subst hT
+  rw [Holds.double ctx, Row.row_pos]
+  change Kind.bound cfg (.innerFloor K (cfg.insideList K)) ≤
+    ∑ a, ∑ b, Kind.coeff (.innerFloor K (cfg.insideList K)) (a, b) * val A L cfg (a, b)
+  simp only [Kind.bound, Kind.coeff, hf, Option.getD_some]
+  rw [ctx.row_set, ctx.inside_biUnion]
+  exact ctx.inner_bound hok r hA K hf
+
+/-- The impossible inner floor row: the labeled vertices alone reach the cutoff. -/
+theorem Ctx.holds_impossibleInnerFloor (ctx : Ctx A L cfg)
+    (hok : layerTest 9 6 30 118 134 X L false = true) (r : ResidualGraph 118 134 X)
+    (hA : A = r.graph) (K : Finset (Fin 6)) (T : List (Fin cfg.n))
+    (hk : (Kind.impossibleInnerFloor K T).ok cfg = true) :
+    Holds A L cfg (.pos (.impossibleInnerFloor K T)) := by
+  obtain ⟨hT, hs⟩ := of_decide_eq_true hk
+  have hf : least (min 8 (3 + K.card)) ((T.map cfg.size).sum) = none := Option.isNone_iff_eq_none.mp hs
+  subst hT
+  have hc : cutoff (min 8 (3 + K.card)) ≤ ((cfg.insideList K).map cfg.size).sum := by
+    by_contra h
+    unfold least at hf
+    rw [ite_eq_right h] at hf
+    simp at hf
+  have hsmall := ctx.inner_small hok r hA K
+  rw [ctx.inside_card] at hsmall
+  exact absurd hsmall (Nat.not_lt.2 hc)
+
 /-- The contact row. -/
 theorem Ctx.holds_contact (ctx : Ctx A L cfg) {b i : Fin cfg.n} (hk : (Kind.contact b i).ok cfg = true) :
     Holds A L cfg (.pos (.contact b i)) := by
-  obtain ⟨hb, hcard⟩ := of_decide_eq_true hk
+  obtain ⟨hb, hcard, hsz⟩ := of_decide_eq_true hk
   obtain ⟨a, hi⟩ := Finset.card_eq_one.mp hcard
   have hbi : b ≠ i := by
     intro e
@@ -836,33 +934,31 @@ theorem Ctx.holds_contact (ctx : Ctx A L cfg) {b i : Fin cfg.n} (hk : (Kind.cont
     simp at hi
   rw [Holds.double ctx, Row.row_pos]
   change Kind.bound cfg (.contact b i) ≤ ∑ c, ∑ d, Kind.coeff (.contact b i) (c, d) * val A L cfg (c, d)
-  simp only [Kind.coeff, Kind.bound]
+  simp only [Kind.coeff]
   rw [ctx.row_two hbi, hb, ← blank_cls, hi, ← group_cls]
   have hsb := ctx.sizes b
   have hsi := ctx.sizes i
   rw [hb, ← blank_cls] at hsb
   rw [hi, ← group_cls] at hsi
-  have hsz : cfg.size i = 4 ∨ cfg.size i = 3 := by
-    have e : cfg.size i = if a = 0 ∨ a = 1 then 4 else 3 := by
-      unfold Config.size
-      simp only [hi, Finset.singleton_ne_empty, Finset.card_singleton, ite_true,
-        ite_false, Finset.singleton_inj]
-    by_cases h01 : a = 0 ∨ a = 1
-    · rw [e, ite_eq_left h01]
-      exact Or.inl rfl
-    · rw [e, ite_eq_right h01]
-      exact Or.inr rfl
-  rcases hsz with h4 | h3
+  simp only [Kind.bound]
+  rcases hsz with h4 | h3 | h2
   · rw [ite_eq_left h4]
     have h := ctx.full_contacts (show (group L a).card = 4 by rw [hsi]; exact h4)
     rw [hsb] at h
     have h' : ((2 * cfg.size b : ℕ) : ℤ) ≤ ((links A (blank L) (group L a) + 4 : ℕ) : ℤ) := Nat.cast_le.mpr h
     rw [Nat.cast_mul, Nat.cast_add] at h'
     omega
-  · rw [ite_eq_right (fun e => by rw [e] at h3; exact absurd h3 (by decide))]
+  · rw [ite_eq_right (fun e => by rw [e] at h3; exact absurd h3 (by decide)), ite_eq_left h3]
     have h := ctx.miss_three (show (group L a).card = 3 by rw [hsi]; exact h3)
     rw [hsb] at h
     have h' : ((cfg.size b : ℕ) : ℤ) ≤ ((2 + links A (blank L) (group L a) : ℕ) : ℤ) := Nat.cast_le.mpr h
+    rw [Nat.cast_add] at h'
+    omega
+  · rw [ite_eq_right (fun e => by rw [e] at h2; exact absurd h2 (by decide)),
+      ite_eq_right (fun e => by rw [e] at h2; exact absurd h2 (by decide))]
+    have h := ctx.miss_two (show (group L a).card = 2 by rw [hsi]; exact h2)
+    rw [hsb] at h
+    have h' : ((cfg.size b : ℕ) : ℤ) ≤ ((5 + links A (blank L) (group L a) : ℕ) : ℤ) := Nat.cast_le.mpr h
     rw [Nat.cast_add] at h'
     omega
 
@@ -1099,6 +1195,8 @@ theorem Ctx.holds_base (ctx : Ctx A L cfg) (hok : layerTest 9 6 30 118 134 X L f
   | paircap i j => exact ctx.holds_paircap i j
   | floor K T => exact ctx.holds_floor hok r hA K T hk
   | impossibleFloor K T => exact ctx.holds_impossibleFloor hok r hA K T hk
+  | innerFloor K T => exact ctx.holds_innerFloor hok r hA K T hk
+  | impossibleInnerFloor K T => exact ctx.holds_impossibleInnerFloor hok r hA K T hk
   | contact b i => exact ctx.holds_contact hk
   | pair i j d => exact ctx.holds_pair hk
   | nosilent b i j k => exact ctx.holds_nosilent hk
@@ -1118,6 +1216,8 @@ theorem Ctx.holds_row_neg (ctx : Ctx A L cfg) {k : Kind cfg.n} (hp : (Row.neg k)
   | paircap i j => exact Bool.noConfusion hp
   | floor K T => exact Bool.noConfusion hp
   | impossibleFloor K T => exact Bool.noConfusion hp
+  | innerFloor K T => exact Bool.noConfusion hp
+  | impossibleInnerFloor K T => exact Bool.noConfusion hp
   | contact b i => exact Bool.noConfusion hp
   | pair i j d => exact Bool.noConfusion hp
   | nosilent b i j k => exact Bool.noConfusion hp

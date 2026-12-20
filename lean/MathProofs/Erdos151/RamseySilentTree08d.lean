@@ -9,10 +9,11 @@ open Erdos151
 
 namespace Erdos151
 
-/-- The labels and double labels of configuration 8. -/
+/-- The labels, the sizes of their classes and the ordered edge total of
+configuration 8. -/
 def silentConfig08 : Config :=
   ⟨[(∅ : Finset (Fin 6)), {0}, {1}, {2}, {3}, {4}, {5}, {0, 4}, {0, 5}, {1, 4}, {1, 5}, {2, 3}, {4, 5}],
-   [{0, 4}, {0, 5}, {1, 4}, {1, 5}, {2, 3}, {2, 3}, {2, 3}, {4, 5}]⟩
+   [6, 4, 4, 3, 3, 3, 3, 1, 1, 1, 1, 3, 1], 264⟩
 
 /-- The numerals of the statements below refer to this order. -/
 instance silentConfig08_nz : NeZero silentConfig08.n := ⟨by decide⟩
@@ -34,8 +35,8 @@ def silentTree08_leaf0 : List (Row 13 × ℤ) :=
   ]
 
 /-- The configuration lists the blank and the six singletons, lists no label
-twice, lists only pairs of marks as double labels, and lists each of them
-among its labels. -/
+twice, lists only the blank, singletons and labels of at least two marks, and
+gives a positive size to every class. -/
 theorem silentConfig08_plain : silentConfig08.plain := by
   decide +kernel
 
