@@ -152,7 +152,7 @@ theorem packedPos (pos : Node V → ℕ) (pack : Packed pos) (v : V) (i : Fin 3)
   have h₁ := (pack v).1
   have h₂ := (pack v).2
   unfold Adjacent at h₁ h₂
-  fin_cases i <;> simp_all <;> omega
+  fin_cases i <;> simp_all; omega
 
 theorem packedOrderIff (P : V → V → Prop) (irr : ∀ x, ¬ P x x)
     (pos : Node V → ℕ) (inj : Function.Injective pos) (pack : Packed pos) :

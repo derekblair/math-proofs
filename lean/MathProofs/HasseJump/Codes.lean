@@ -368,11 +368,11 @@ def liftRows (P : PosetCode) : List (List Bool) :=
         (decide (i / 2 = j / 2) || isCoverB (rowsOf P.lt) P.N (i / 2) (j / 2))
 
 /-- The code of a list of rows, for poset codes. -/
-def PosetCode.ofRows (q : ℕ × List (List Bool)) : PosetCode :=
+def posetCodeOfRows (q : ℕ × List (List Bool)) : PosetCode :=
   ⟨q.1, fun i j => (q.2.getD i []).getD j false⟩
 
-theorem PosetCode.ofRows_toData {m : ℕ} {rows : List (List Bool)} (h1 : rows.length = m)
-    (h2 : ∀ r ∈ rows, r.length = m) : (PosetCode.ofRows (m, rows)).toData = (m, rows) := by
+theorem posetCodeOfRows_toData {m : ℕ} {rows : List (List Bool)} (h1 : rows.length = m)
+    (h2 : ∀ r ∈ rows, r.length = m) : (posetCodeOfRows (m, rows)).toData = (m, rows) := by
   show (m, rowsOf fun i j => (rows.getD (i : ℕ) []).getD (j : ℕ) false) = (m, rows)
   exact congrArg _ (rowsOf_getD rows h1 h2)
 
@@ -414,7 +414,7 @@ theorem pts_liftRows : PTS M liftRows := by
   exact PTS.map₂ (((PTS.const 2).mul pts_N).comp PTS.range) hinner
 
 /-- The code of a list of rows is computed in polynomial time. -/
-theorem pts_ofRows : PTS M PosetCode.ofRows := by
+theorem pts_ofRows : PTS M posetCodeOfRows := by
   have hget : PTS M fun q : ((ℕ × List (List Bool)) × ℕ) × ℕ =>
       (q.1.1.2.getD q.1.2 []).getD q.2 false :=
     ((((PTS.fst.comp PTS.fst).comp PTS.snd).pair (PTS.fst.comp PTS.snd)).comp (PTS.getD [])).pair
@@ -434,9 +434,9 @@ theorem pts_ofRows : PTS M PosetCode.ofRows := by
     intro r hr
     obtain ⟨a, -, rfl⟩ := List.mem_map.1 hr
     simp
-  have hsame : PosetCode.ofRows (m, rows) = PosetCode.ofRows (m, (List.range m).map fun a =>
+  have hsame : posetCodeOfRows (m, rows) = posetCodeOfRows (m, (List.range m).map fun a =>
       (List.range m).map fun b => (rows.getD a []).getD b false) := by
-    unfold PosetCode.ofRows
+    unfold posetCodeOfRows
     congr 1
     funext i j
     have hi : (i : ℕ) < m := i.isLt
@@ -445,13 +445,13 @@ theorem pts_ofRows : PTS M PosetCode.ofRows := by
     simp only [List.getD_eq_getElem, List.getElem_map, List.getElem_range, hi, hj,
       List.length_map, List.length_range]
   have hinj : Function.Injective (enc : ℕ × List (List Bool) → BTree) := Code.enc_injective
-  show enc ((PosetCode.ofRows (m, rows)).toData) = _
+  show enc ((posetCodeOfRows (m, rows)).toData) = _
   refine congrArg enc ?_
-  rw [hsame, PosetCode.ofRows_toData hlen hrows']
+  rw [hsame, posetCodeOfRows_toData hlen hrows']
 
 /-- **The lift of a code is the code of its built rows.** -/
 theorem liftCode_eq_ofRows (P : PosetCode) :
-    liftCode P = PosetCode.ofRows (2 * P.N, liftRows P) := by
+    liftCode P = posetCodeOfRows (2 * P.N, liftRows P) := by
   have hcopy : ∀ i : Fin (2 * P.N),
       ((copyE P).symm i).2 = decide ((i : ℕ) % 2 = 1) ∧
         ((copyE P).symm i).1 = ⟨(i : ℕ) / 2, (by omega : (i : ℕ) / 2 < P.N)⟩ := by
@@ -476,7 +476,7 @@ theorem liftCode_eq_ofRows (P : PosetCode) :
     obtain ⟨a, -, rfl⟩ := List.mem_map.1 hr
     simp
   refine PosetCode.toData_injective ?_
-  rw [PosetCode.ofRows_toData hlen hrows]
+  rw [posetCodeOfRows_toData hlen hrows]
   refine congrArg₂ Prod.mk (liftCode_N P) ?_
   have hl : liftRows P = rowsOf (fun i j : Fin (2 * P.N) =>
       decide ((i : ℕ) % 2 = 0) && decide ((j : ℕ) % 2 = 1) &&
