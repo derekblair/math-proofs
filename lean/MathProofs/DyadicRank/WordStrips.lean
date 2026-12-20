@@ -595,6 +595,152 @@ theorem sharedColumnsOf_le_cube (b k : ℕ) (ps : List ℕ) (N : V → List V) (
   (sharedColumnsOf_le b k ps N T h hp hlt r hk d vs hb).trans
     (Nat.mul_le_mul_left (r * vs.length * d) (sharedCube_le_cube b k T))
 
+/-! ### The layout of the direct reduction -/
+
+/-- The accesses of the direct reduction of one stored entry of at most `k`
+magnitude bits at the primes of a list, on words of `b` bits: per prime the
+read of the magnitude, of `k` bits, and the write of the word, of `b` bits. -/
+def directLog (b k : ℕ) (ps : List ℕ) : List ℕ := ps.flatMap (fun _ => [k, b])
+
+/-- The bits read or written by the direct reduction: the magnitude and the
+word per prime of the list. -/
+theorem directLog_sum (b k : ℕ) (ps : List ℕ) : (directLog b k ps).sum = ps.length * (k + b) := by
+  induction ps with
+  | nil => simp [directLog]
+  | cons p ps ih =>
+    simp only [directLog] at ih ⊢
+    simp only [List.flatMap_cons, List.sum_append, List.sum_cons, List.sum_nil, List.length_cons, ih]
+    ring
+
+/-- The direct reduction makes two accesses per prime of the list. -/
+theorem directLog_length (b k : ℕ) (ps : List ℕ) : (directLog b k ps).length = 2 * ps.length := by
+  induction ps with
+  | nil => simp [directLog]
+  | cons p ps ih =>
+    simp only [directLog] at ih ⊢
+    simp only [List.flatMap_cons, List.length_cons, List.length_append, List.length_nil, ih]
+    ring
+
+/-- The direct reduction with its layout: the words and the sign of the entry,
+and for columns the reductions, the bits read or written, an address of `a`
+bits and one control step per access. -/
+def entryLaid (b k a : ℕ) (ps : List ℕ) (z : ℤ) : List ℕ × Bool × ℕ :=
+  let d := entryDirect b k ps z
+  (d.1, d.2.1, d.2.2 + (directLog b k ps).sum + (a + 1) * (directLog b k ps).length)
+
+/-- The laid reduction returns the residues of the magnitude at the primes of
+the list. -/
+theorem entryLaid_words (b k a : ℕ) (ps : List ℕ) (z : ℤ) (hpr : ∀ q ∈ ps, q.Prime)
+    (hb : ∀ q ∈ ps, q ≤ 2^b) (hz : z.natAbs < 2^k) :
+    (entryLaid b k a ps z).1 = ps.map (z.natAbs % ·) :=
+  entryDirect_words b k ps z hpr hb hz
+
+/-- The sign kept by the laid reduction is the sign of the entry. -/
+theorem entryLaid_sign (b k a : ℕ) (ps : List ℕ) (z : ℤ) :
+    (entryLaid b k a ps z).2.1 = decide (z < 0) := rfl
+
+/-- The laid reduction costs, per prime of the list, the pass over the
+magnitude bits, the magnitude read and the word written, and two accesses of
+one address of `a` bits and one control step each. -/
+theorem entryLaid_columns (b k a : ℕ) (ps : List ℕ) (z : ℤ) :
+    (entryLaid b k a ps z).2.2 = ps.length * (4*(b+1)*k + (k + b) + (a + 1) * 2) := by
+  simp only [entryLaid, entryDirect_columns, directLog_sum, directLog_length, reduceCube]
+  ring
+
+/-- With its layout the direct reduction costs, per prime of the list, at most
+two cubes of the word rate and twice the address width plus two. -/
+theorem entryLaid_le (b k a : ℕ) (ps : List ℕ) (z : ℤ) :
+    (entryLaid b k a ps z).2.2 ≤ ps.length * (2 * Bits.perCube b k + 2 * a + 2) := by
+  have hk : k ≤ 4*(b+1)*k := Nat.le_mul_of_pos_left k (by omega)
+  rw [entryLaid_columns]
+  refine Nat.mul_le_mul_left _ ?_
+  unfold Bits.perCube Bits.cellCost
+  omega
+
+/-- The columns of the laid direct reduction of the stored entries of a
+directed cut. -/
+def cutLaidColumns (b k a : ℕ) (ps : List ℕ) (N : V → List V) (l r : List V) : ℕ :=
+  ∑ x : l.toFinset, ∑ i : (plan (support N l.toFinset r.toFinset) (listing l.toFinset)).ids,
+    (entryLaid b k a ps
+      (numerator (support N l.toFinset r.toFinset)
+        (plan (support N l.toFinset r.toFinset) (listing l.toFinset)).ids x i)).2.2
+
+/-- The laid direct reduction of the strips of a directed cut costs at most two
+cubes of the word rate and twice the address width plus two per stored entry
+and per prime, for at most `T` primes. -/
+theorem cutLaidColumns_le (b k a : ℕ) (ps : List ℕ) (N : V → List V) (l r : List V) (T : ℕ)
+    (hlt : ps.length ≤ T) :
+    cutLaidColumns b k a ps N l r ≤
+      l.toFinset.card * ((plan (support N l.toFinset r.toFinset) (listing l.toFinset)).ids).card *
+        (T * (2 * Bits.perCube b k + 2 * a + 2)) := by
+  have hle : ∀ x : l.toFinset,
+      ∀ i : (plan (support N l.toFinset r.toFinset) (listing l.toFinset)).ids,
+      (entryLaid b k a ps
+        (numerator (support N l.toFinset r.toFinset)
+          (plan (support N l.toFinset r.toFinset) (listing l.toFinset)).ids x i)).2.2 ≤
+        T * (2 * Bits.perCube b k + 2 * a + 2) := fun x i =>
+    (entryLaid_le b k a ps _).trans (Nat.mul_le_mul_right _ hlt)
+  unfold cutLaidColumns
+  calc ∑ x : l.toFinset, ∑ i : (plan (support N l.toFinset r.toFinset) (listing l.toFinset)).ids,
+        (entryLaid b k a ps
+          (numerator (support N l.toFinset r.toFinset)
+            (plan (support N l.toFinset r.toFinset) (listing l.toFinset)).ids x i)).2.2
+      ≤ ∑ x : l.toFinset, ∑ i : (plan (support N l.toFinset r.toFinset) (listing l.toFinset)).ids,
+        T * (2 * Bits.perCube b k + 2 * a + 2) :=
+        Finset.sum_le_sum fun x _ => Finset.sum_le_sum fun i _ => hle x i
+    _ = l.toFinset.card *
+          ((plan (support N l.toFinset r.toFinset) (listing l.toFinset)).ids).card *
+          (T * (2 * Bits.perCube b k + 2 * a + 2)) := by
+        simp only [Finset.sum_const, Finset.card_univ, nsmul_eq_mul, Fintype.card_coe,
+          Nat.cast_id]
+        ring
+
+/-- The columns of the laid direct reduction of the strips of the hierarchy of
+a host at the primes of a list. -/
+def laidColumnsOf (b k a : ℕ) (ps : List ℕ) (N : V → List V) : ℕ → List V → ℕ
+  | 0, _ => 0
+  | d+1, vs =>
+    let l := left vs
+    let r := right vs
+    laidColumnsOf b k a ps N d l + laidColumnsOf b k a ps N d r +
+      cutLaidColumns b k a ps N l r + cutLaidColumns b k a ps N r l
+
+/-- At rank bound `r`, the laid direct reduction of the strips of a hierarchy
+on a list of vertices at depth `d` costs at most `r` times the length of the
+list times the depth times, per prime, two cubes of the word rate and twice
+the address width plus two, for at most `T` primes. -/
+theorem laidColumnsOf_le (b k a : ℕ) (ps : List ℕ) (N : V → List V) (T : ℕ)
+    (hlt : ps.length ≤ T) (r : ℕ) (d : ℕ) (vs : List V) (hb : bounded (host N) r d vs) :
+    laidColumnsOf b k a ps N d vs ≤ (r * vs.length * d) * (T * (2 * Bits.perCube b k + 2 * a + 2)) := by
+  induction d generalizing vs with
+  | zero => simp [laidColumnsOf]
+  | succ d ih =>
+    obtain ⟨hx, hy, hl, hr⟩ := split_bounds hb
+    have hlen : (left vs).length + (right vs).length = vs.length := by
+      rw [← List.length_append, join]
+    have hcut (c : List V) (hc' : List V) (hc : (cut (host N) c.toFinset hc'.toFinset).rank ≤ r) :
+        cutLaidColumns b k a ps N c hc' ≤ (r * c.length) * (T * (2 * Bits.perCube b k + 2 * a + 2)) := by
+      refine (cutLaidColumns_le b k a ps N c hc' T hlt).trans ?_
+      have hcard : c.toFinset.card ≤ c.length := c.toFinset_card_le
+      have hmul : c.toFinset.card *
+          ((plan (support N c.toFinset hc'.toFinset) (listing c.toFinset)).ids).card ≤
+          c.toFinset.card * r :=
+        Nat.mul_le_mul_left _ (cut_basis_le N _ _ hc)
+      rw [Nat.mul_comm r c.length]
+      exact (Nat.mul_le_mul_right _ hmul).trans
+        (Nat.mul_le_mul_right _ (Nat.mul_le_mul_right r hcard))
+    simp only [laidColumnsOf]
+    calc laidColumnsOf b k a ps N d (left vs) + laidColumnsOf b k a ps N d (right vs) +
+          cutLaidColumns b k a ps N (left vs) (right vs) +
+          cutLaidColumns b k a ps N (right vs) (left vs)
+      ≤ (r * (left vs).length * d) * (T * (2 * Bits.perCube b k + 2 * a + 2)) +
+          (r * (right vs).length * d) * (T * (2 * Bits.perCube b k + 2 * a + 2)) +
+          (r * (left vs).length) * (T * (2 * Bits.perCube b k + 2 * a + 2)) +
+          (r * (right vs).length) * (T * (2 * Bits.perCube b k + 2 * a + 2)) :=
+        add_le_add (add_le_add (add_le_add (ih (left vs) hl) (ih (right vs) hr))
+          (hcut _ _ hx)) (hcut _ _ hy)
+      _ = (r * vs.length * (d+1)) * (T * (2 * Bits.perCube b k + 2 * a + 2)) := by rw [← hlen]; ring
+
 /-! ### The words of each residue from the shared reduction -/
 
 /-- The entry of the stored strip of a directed cut at a vertex of the source
