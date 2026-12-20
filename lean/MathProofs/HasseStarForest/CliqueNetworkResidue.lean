@@ -24,8 +24,31 @@ theorem d_pos (e : net.Item) : 0 < net.d e := by
   have hW := W_pos net
   have hH : 0 < net.H := by have := net.hHm; omega
   have hk := net.hk
-  simp only [d_apply, tag_apply, payload_apply]
-  cases e <;> simp <;> omega
+  have hS : 0 < net.W * (net.H + 2 * net.m) := Nat.mul_pos hW (by omega)
+  have hE : 0 < net.W * 2 := Nat.mul_pos hW (by omega)
+  have hC : ∀ a : Fin net.m, 0 < net.W * (net.H + 2 * (net.m - 1 - a.val)) := fun a =>
+    Nat.mul_pos hW (by have := a.isLt; omega)
+  have hL : 0 < net.W * 1 := Nat.mul_pos hW (by omega)
+  have hK : 0 < net.W * (k - 1) := Nat.mul_pos hW (by omega)
+  cases e with
+  | source =>
+      simp only [d_apply, tag_apply, payload_apply, tag_source, payload_source]
+      exact Nat.add_pos_right hS (Nat.zero_le _)
+  | edge a xy =>
+      simp only [d_apply, tag_apply, payload_apply, tag_edge, payload_edge]
+      exact Nat.add_pos_right hE (Nat.zero_le _)
+  | carry a q =>
+      simp only [d_apply, tag_apply, payload_apply, tag_carry, payload_carry]
+      exact Nat.add_pos_right (hC a) (Nat.zero_le _)
+  | left a x =>
+      simp only [d_apply, tag_apply, payload_apply, tag_left, payload_left]
+      exact Nat.add_pos_right hL (Nat.zero_le _)
+  | right a y =>
+      simp only [d_apply, tag_apply, payload_apply, tag_right, payload_right]
+      exact Nat.add_pos_right hL (Nat.zero_le _)
+  | sel i x =>
+      simp only [d_apply, tag_apply, payload_apply, tag_sel, payload_sel]
+      exact Nat.add_pos_left hK _
 
 /-- The sink mass is at most the total size. -/
 theorem sinkMass_le_sum : sinkMass (net.dst) (net.d) ≤ ∑ e : net.Item, ((net.d e : ℕ) : ℤ) := by
@@ -48,7 +71,7 @@ theorem sinkMass_ge_carries {a : Fin net.m} (ha : a.val + 1 = net.m) :
       = ∑ q : Fin (net.U + 1),
           (if net.dst (Item.carry a q) = none then ((net.d (Item.carry a q) : ℕ) : ℤ) else 0) := by
     push_cast
-    exact Finset.sum_congr rfl fun q _ => by rw [if_pos (hnone q)]
+    exact Finset.sum_congr rfl fun q _ => by simp only [hnone q, ite_true]
   rw [h1]
   unfold sinkMass
   calc
@@ -56,7 +79,7 @@ theorem sinkMass_ge_carries {a : Fin net.m} (ha : a.val + 1 = net.m) :
         (if net.dst (Item.carry a q) = none then ((net.d (Item.carry a q) : ℕ) : ℤ) else 0))
         = ∑ e ∈ (Finset.univ : Finset (Fin (net.U + 1))).image (Item.carry a),
             (if net.dst e = none then ((net.d e : ℕ) : ℤ) else 0) :=
-      (Finset.sum_image (fun x _ y _ h => carry_injective _ _ h) _).symm
+      (Finset.sum_image (fun x _ y _ h => carry_injective _ _ h)).symm
     _ ≤ ∑ e ∈ Finset.univ, (if net.dst e = none then ((net.d e : ℕ) : ℤ) else 0) :=
       Finset.sum_le_sum_of_subset (Finset.subset_univ _)
 

@@ -107,6 +107,114 @@ theorem sel_injective (sh : Shape k G) (i : Fin k) :
     Function.Injective (Item.sel (k := k) (G := G) (sh := sh) i) :=
   fun _ _ h => by injection h
 
+/-- The family an item belongs to: its injector, or its color for a selector; `none` for the
+source item. -/
+def ind : Item k G sh → Option (Fin sh.m ⊕ Fin k)
+  | .source => none
+  | .edge a _ => some (Sum.inl a)
+  | .carry a _ => some (Sum.inl a)
+  | .left a _ => some (Sum.inl a)
+  | .right a _ => some (Sum.inl a)
+  | .sel i _ => some (Sum.inr i)
+
+@[simp] theorem ind_source : ind (Item.source : Item k G sh) = none := rfl
+
+@[simp] theorem ind_edge (a : Fin sh.m) (xy : Edge sh a) :
+    ind (Item.edge a xy : Item k G sh) = some (Sum.inl a) := rfl
+
+@[simp] theorem ind_carry (a : Fin sh.m) (q : Fin (sh.U + 1)) :
+    ind (Item.carry a q : Item k G sh) = some (Sum.inl a) := rfl
+
+@[simp] theorem ind_left (a : Fin sh.m) (x : G.V (leftC sh a)) :
+    ind (Item.left a x : Item k G sh) = some (Sum.inl a) := rfl
+
+@[simp] theorem ind_right (a : Fin sh.m) (y : G.V (rightC sh a)) :
+    ind (Item.right a y : Item k G sh) = some (Sum.inl a) := rfl
+
+@[simp] theorem ind_sel (i : Fin k) (x : G.V i) :
+    ind (Item.sel i x : Item k G sh) = some (Sum.inr i) := rfl
+
+/-- Two items of the injector families that are equal have the same injector. -/
+theorem inj_of_eq {e e' : Item k G sh} {a b : Fin sh.m} (he : ind e = some (Sum.inl a))
+    (he' : ind e' = some (Sum.inl b)) (h : e = e') : a = b :=
+  Sum.inl.inj (by rw [← he, ← he', h])
+
+theorem inr_of_eq {e e' : Item k G sh} {i j : Fin k} (he : ind e = some (Sum.inr i))
+    (he' : ind e' = some (Sum.inr j)) (h : e = e') : i = j :=
+  Sum.inr.inj (by rw [← he, ← he', h])
+
+/-- The family an item belongs to: its injector, or its color for a selector; `none` for the
+source item. -/
+def ind : Item k G sh → Option (Fin sh.m ⊕ Fin k)
+  | .source => none
+  | .edge a _ => some (Sum.inl a)
+  | .carry a _ => some (Sum.inl a)
+  | .left a _ => some (Sum.inl a)
+  | .right a _ => some (Sum.inl a)
+  | .sel i _ => some (Sum.inr i)
+
+@[simp] theorem ind_source : ind (Item.source : Item k G sh) = none := rfl
+
+@[simp] theorem ind_edge (a : Fin sh.m) (xy : Edge sh a) :
+    ind (Item.edge a xy : Item k G sh) = some (Sum.inl a) := rfl
+
+@[simp] theorem ind_carry (a : Fin sh.m) (q : Fin (sh.U + 1)) :
+    ind (Item.carry a q : Item k G sh) = some (Sum.inl a) := rfl
+
+@[simp] theorem ind_left (a : Fin sh.m) (x : G.V (leftC sh a)) :
+    ind (Item.left a x : Item k G sh) = some (Sum.inl a) := rfl
+
+@[simp] theorem ind_right (a : Fin sh.m) (y : G.V (rightC sh a)) :
+    ind (Item.right a y : Item k G sh) = some (Sum.inl a) := rfl
+
+@[simp] theorem ind_sel (i : Fin k) (x : G.V i) :
+    ind (Item.sel i x : Item k G sh) = some (Sum.inr i) := rfl
+
+/-- Two items of the injector families that are equal have the same injector. -/
+theorem inj_of_eq {e e' : Item k G sh} {a b : Fin sh.m} (he : ind e = some (Sum.inl a))
+    (he' : ind e' = some (Sum.inl b)) (h : e = e') : a = b :=
+  Sum.inl.inj (by rw [← he, ← he', h])
+
+theorem inr_of_eq {e e' : Item k G sh} {i j : Fin k} (he : ind e = some (Sum.inr i))
+    (he' : ind e' = some (Sum.inr j)) (h : e = e') : i = j :=
+  Sum.inr.inj (by rw [← he, ← he', h])
+
+/-- The family an item belongs to: its injector, or its color for a selector; `none` for the
+source item. -/
+def ind : Item k G sh → Option (Fin sh.m ⊕ Fin k)
+  | .source => none
+  | .edge a _ => some (Sum.inl a)
+  | .carry a _ => some (Sum.inl a)
+  | .left a _ => some (Sum.inl a)
+  | .right a _ => some (Sum.inl a)
+  | .sel i _ => some (Sum.inr i)
+
+@[simp] theorem ind_source : ind (Item.source : Item k G sh) = none := rfl
+
+@[simp] theorem ind_edge (a : Fin sh.m) (xy : Edge sh a) :
+    ind (Item.edge a xy : Item k G sh) = some (Sum.inl a) := rfl
+
+@[simp] theorem ind_carry (a : Fin sh.m) (q : Fin (sh.U + 1)) :
+    ind (Item.carry a q : Item k G sh) = some (Sum.inl a) := rfl
+
+@[simp] theorem ind_left (a : Fin sh.m) (x : G.V (leftC sh a)) :
+    ind (Item.left a x : Item k G sh) = some (Sum.inl a) := rfl
+
+@[simp] theorem ind_right (a : Fin sh.m) (y : G.V (rightC sh a)) :
+    ind (Item.right a y : Item k G sh) = some (Sum.inl a) := rfl
+
+@[simp] theorem ind_sel (i : Fin k) (x : G.V i) :
+    ind (Item.sel i x : Item k G sh) = some (Sum.inr i) := rfl
+
+/-- Two items of the injector families that are equal have the same injector. -/
+theorem inj_of_eq {e e' : Item k G sh} {a b : Fin sh.m} (he : ind e = some (Sum.inl a))
+    (he' : ind e' = some (Sum.inl b)) (h : e = e') : a = b :=
+  Sum.inl.inj (by rw [← he, ← he', h])
+
+theorem inr_of_eq {e e' : Item k G sh} {i j : Fin k} (he : ind e = some (Sum.inr i))
+    (he' : ind e' = some (Sum.inr j)) (h : e = e') : i = j :=
+  Sum.inr.inj (by rw [← he, ← he', h])
+
 /-- The number of pairs in which `i` is the left color. -/
 def dL (sh : Shape k G) (i : Fin k) : ℕ := Fintype.card {a : Fin sh.m // leftC sh a = i}
 
