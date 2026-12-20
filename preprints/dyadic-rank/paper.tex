@@ -49,8 +49,8 @@ ring operation's column price. On residue words a
 determinant over a prime field takes three cubes at the dimension cubed,
 the inverse four and the adjugate at the good characteristics nine. The fed
 words are reconstructed into the stored projections by the mixed-radix
-CRT, the strips are reduced once per run by remainder trees, and a run
-of two or more residues stays within its number times the budget.
+CRT, the strips are reduced once per run by the cheaper of two routes,
+and a run of two or more residues stays within its number times the budget.
 \end{abstract}
 
 \section{What is counted}
@@ -1671,7 +1671,7 @@ reduction once (\code{Hier.sharedColumns}) and every residue of the chosen
 primes. The signed total is unchanged, and the run stays within the plan,
 the shared reduction and the prime count bound of Section 13 times the
 residue budget (\code{Hier.signed\_schedule\_words}); Section 32 bounds it
-by that bound times the abstract budget at exponent three.
+by that bound times the abstract budget at exponent three, at two rates.
 
 \head{What remains.} A uniform adjugate at the stipulated exponent,
 including singular matrices, is not formalized (Section 31). Regime
@@ -1869,11 +1869,17 @@ stores the numerator of its projection of Section 11, one integer per vertex
 of the source shore and element of the basis, and the determinant of the
 Gram matrix of the basis; \code{Sparse.asStrip} reads them, and the boards
 of Section 19 store them. The stored entries are reduced once for the whole
-signed run. Per entry, one remainder tree of Section 26 over the magnitude
-of the entry, run by the framed recursions of Section 27
-(\code{Sparse.entryResidues}), returns its word at every prime of the chosen
-list: one reduction per entry at the total length of the list
-(\code{Sparse.entryResidues\_words}). At a prime $p\le2^b$ of the list the
+signed run, per entry by the cheaper of two routes (\code{Sparse.entryShared}).
+One remainder tree of Section 26 over the magnitude of the entry, run by the
+framed recursions of Section 27 (\code{Sparse.entryResidues}), returns its
+word at every prime of the chosen list: one reduction per entry at the total
+length of the list (\code{Sparse.entryResidues\_words}). Otherwise the
+magnitude is reduced directly at every prime on words
+(\code{Sparse.entryDirect}): \code{Bits.reduce} makes one pass over the
+magnitude bits per prime, $4(b+1)k$ columns (\code{Sparse.reduceCube}),
+within one cube of the word rate (\code{Sparse.reduceCube\_le\_perCube}).
+Both routes return the residues of the magnitude (\code{Sparse.entryShared\_words}).
+At a prime $p\le2^b$ of the list the
 word of an entry $z$ is then formed from its residue $a$ at that prime by
 one negation of a negative entry and one product by the reciprocal of the
 determinant word (\code{Sparse.entryWordOf}): the word is the residue of $z$
@@ -1907,10 +1913,29 @@ tree are at most $\mathrm{treeCube}(b,k,T)$: the framed rate $\rho$ of
 Section 27 at the total length $k+T(b+1)+1$ for the reduction of the
 magnitude at the root, plus three times the binary logarithm of $T$ times
 $\rho$ at twice that length for the descent (\code{Sparse.entryResidues\_le},
-the bound of \code{Batch.remainders\_framed}). Over the hierarchy of a host
-the shared reduction costs at most $r\,n\,d$ times $\mathrm{treeCube}$
-(\code{Sparse.treeColumns\_le}), and \code{Hier.sharedColumns} is its
-charge, once per signed run.
+the bound of \code{Batch.remainders\_framed}). The cheaper cube of one entry
+is the smaller of $\mathrm{treeCube}(b,k,T)$ and $T$ cubes of the direct
+reduction, $T\cdot 4(b+1)k$ (\code{Sparse.sharedCube}); the two bounds depend
+on the widths alone, and the route with the smaller bound is taken
+(\code{Sparse.entryShared}). So the columns of one entry are within the
+cheaper cube (\code{Sparse.entryShared\_le}), which is at most $T$ cubes of
+the word rate (\code{Sparse.sharedCube\_le\_cube}). Over the hierarchy of a
+host the shared reduction costs at most $r\,n\,d$ times the cheaper cube
+(\code{Sparse.sharedColumnsOf\_le}), at most $r\,n\,d$ cubes of the word
+rate per prime of the list (\code{Sparse.sharedColumnsOf\_le\_cube}) and,
+by the tree alone, at most $r\,n\,d$ times $\mathrm{treeCube}$
+(\code{Sparse.sharedColumnsOf\_le\_tree}); \code{Hier.sharedColumns} is
+its charge, once per signed run.
+
+\head{The layout of the direct reduction.} Per prime the direct reduction
+reads the magnitude, of $k$ bits, and writes the word, of $b$ bits
+(\code{Sparse.directLog}). An access to a word is charged its bits, one
+address of $a$ bits and one control step, as in Section 24. The laid
+reduction of one entry (\code{Sparse.entryLaid}) costs
+$T(4(b+1)k+k+b+2(a+1))$ columns (\code{Sparse.entryLaid\_columns}), at most
+two cubes of the word rate and twice the address width plus two per prime
+(\code{Sparse.entryLaid\_le}); over a host at most $r\,n\,d$ times that
+(\code{Sparse.laidColumnsOf\_le}, \code{Hier.laidColumns\_le}).
 
 \head{The residue and the run.} Section 29 charges the words of the strips
 in \code{Hier.residueColumns} when a path is to be evaluated; without a path
@@ -1921,29 +1946,50 @@ bound per vertex and level at the cube rate, are within a quarter of the
 row rate over the host at any rate $g$ above the cube rate, since four times
 the rank bound is within the adjugate term $18\,L(n+1)r^3$
 (\code{Hier.conversionBudget\_le}). The shared reduction, $r\,n\,d$ times
-$\mathrm{treeCube}$, is within half the row rate at rate $g$ whenever
-$2r\,\mathrm{treeCube}$ is within the row rate at $g$
-(\code{Hier.sharedColumns\_le}). The abstract budget pays the whole first
-line at every residue; the word run pays the plan once, the shared
+the cheaper cube, is within half the row rate at rate $g$ whenever twice the
+rank bound times the cheaper cube is within the row rate at $g$
+(\code{Hier.sharedColumns\_le}), and by the direct reduction, $r\,n\,d$
+cubes of the word rate per prime, within a quarter of the row rate for every
+prime of the list at any rate $g$ above the cube rate
+(\code{Hier.sharedColumns\_direct\_le}). The abstract budget pays the whole
+first line at every residue; the word run pays the plan once, the shared
 reduction once and every residue within a quarter of the row rate plus the
-path and traversal part, and for at least two residues the signed run stays
+path and traversal part. For at least two residues the signed run stays
 within $T$ times the abstract budget at exponent three times any rate $g$
-above the word rate of the plan of $|V|+1$, the cube rate at the magnitude
-$\mathrm{entryBits}(r)$, and twice the rank bound times
-$\mathrm{treeCube}$ over the row rate, in particular their maximum
-(\code{Hier.runColumns\_le\_budget},
-\code{Hier.signed\_schedule\_words\_budget}). The prime count bound is
-never below two (\code{Hier.primeCountBound\_two}), and the exact signed
+above the word rate of the plan of $|V|+1$ and the cube rate at the magnitude
+$\mathrm{entryBits}(r)$ (\code{Hier.runColumns\_le\_budget},
+\code{Hier.signed\_schedule\_words\_budget}): two rates. With the
+remainder tree alone the same bound needs a third rate, twice the rank bound
+times $\mathrm{treeCube}$ over the row rate
+(\code{Hier.runColumns\_le\_budget\_tree},
+\code{Hier.signed\_schedule\_words\_budget\_tree}). The prime count bound
+is never below two (\code{Hier.primeCountBound\_two}), and the exact signed
 total is unchanged.
 
-\head{What remains.} The shared reduction is charged at the framed rate
-$\rho$, whose constant is large against a cube of the word rate for narrow
-entries, so the third rate is the largest of the three for them. The pivots
-of Section 31 are searched in the order of the rows and of the pending
-columns, with no sparse or blocked schedule. The memory, addresses and
-control of the shared
-reduction, of the words of the residues and of the traversal, regime
-selection and the encoding and normalization of Section 17 are not charged,
-and no end-to-end bit-time theorem follows.
+\head{The run without the sharing.} Every residue can also reduce the stored
+entries as it reads them. \code{Hier.residueDirectColumns} charges one
+residue by the laid direct reduction at its prime and the words of the strips,
+then the path construction and the tallied traversal, within
+\code{Hier.residueDirectBudget} (\code{Hier.residueDirectColumns\_le}): the
+conversion is three cubes of the word rate and twice the address width plus
+two per stored entry, within a quarter of the row rate at that price
+(\code{Hier.directConversionBudget\_le}). The run
+\code{Hier.runDirectColumns}, the plan once and the residues of at most
+$T\ge2$ primes, stays within $T$ times the abstract budget at exponent three
+times any rate above the word rate of the plan and that price
+(\code{Hier.runDirectColumns\_le\_budget},
+\code{Hier.signed\_schedule\_direct\_budget}), with the exact signed total.
+
+\head{What remains.} The remainder tree at the framed rate $\rho$, whose
+constant is large against a cube of the word rate, is the dearer route on
+every grid of widths and hosts that the independent check of the verification
+record tried; its bound is kept for wide lists, and the layout of its arrays
+and of the words formed from its residues is not charged, nor is the choice
+between the two routes. The pivots of Section 31 are searched in the order of
+the rows and of the pending columns, with no sparse or blocked schedule. The
+memory, addresses and control of the plan and of the reconstruction, of the
+words of the residues and of the traversal, regime selection and the encoding
+and normalization of Section 17 are not charged, and no end-to-end bit-time
+theorem follows.
 \end{document}
 \end{document}
