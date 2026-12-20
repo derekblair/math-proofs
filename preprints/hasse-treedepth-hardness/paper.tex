@@ -1,0 +1,553 @@
+% Build instructions are in README.md.
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage[hyphens]{url}
+\urlstyle{tt}
+\usepackage[hidelinks]{hyperref}
+\setlength{\emergencystretch}{3em}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\DeclareRobustCommand{\lean}[1]{\ifmmode\text{\ttfamily\def\_{\textunderscore\allowbreak}#1}\else\begingroup\ttfamily\def\_{\textunderscore\allowbreak}#1\endgroup\fi}
+\newcommand{\td}{\operatorname{td}}
+\newcommand{\cut}{\operatorname{cut}}
+
+\title{Hasse-treedepth hardness for counting linear extensions}
+\author{Math Proofs project}
+\date{Preprint, 19 December 2026 \quad (math-proofs PR \#191)}
+\hypersetup{pdftitle={Hasse-treedepth hardness for counting linear extensions},
+  pdfauthor={Math Proofs project}}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Counting the linear extensions of a finite poset is \#P-complete, and it is W[1]-hard under Turing
+reductions when parameterized by the treewidth, or even the pathwidth, of the cover graph. We show
+that the treedepth of the cover graph, even together with the height, does not make the problem
+fixed-parameter tractable unless FPT${}={}$W[1]. From a graph $G$ with $n$ vertices and a number
+$r\ge1$ of colors we build, for every prime $p$ in a window of polynomial size, a poset $P_p$ such
+that $G$ has an equitable $r$-coloring exactly when the number of linear extensions of some $P_p$
+is prime to $p$. Every $P_p$ has polynomial size and height at most $3r+9$. If $G$ has treedepth
+$d$, the cover graph of $P_p$ has treedepth at most $r\max(d,r-1)+2r+6$. The reduction, including
+the residue of the extension count modulo $p$, the prime window and all structural bounds, is
+proved in Lean~4 with Mathlib. So is the reduction of Fellows et al.\ from Multicolored Clique to
+Equitable Coloring on graphs whose treedepth is at most the number of colors plus three. Lean also
+derives the hardness corollary relative to a cost model, which a concrete machine model satisfies,
+with W[1] defined through weighted circuit satisfiability and with no unproved input besides the
+counting algorithm. Building the queries is proved to take polynomial time, and the reduction
+from Clique to Multicolored Clique is proved as well. Clique is proved W[1]-hard in every cost
+model: Lean proves the reduction of Downey and Fellows from the weighted satisfiability of the
+circuits of weft at most one to Clique, at every depth, with its correctness, its bounds and the
+polynomial running time of its map. The cost model gains a law for folds.
+\end{abstract}
+
+\section{Introduction}
+
+A \emph{linear extension} of a finite poset $(P,<)$ is a total order on $P$ that contains $<$, and
+$e(P)$ denotes the number of linear extensions. Computing $e(P)$ is \#P-complete~\cite{BW91}.
+Eiben, Ganian, Kangas and Ordyniak~\cite{EGKO} studied the problem under structural parameters.
+Their reduction shows W[1]-hardness under Turing reductions for the treewidth of the cover graph
+(the undirected Hasse diagram), and it also works for pathwidth~\cite[Section~1.1]{BKLMO}. As the
+research note behind this paper observes, that reduction uses chains whose lengths grow with the
+input. A path on $L$ vertices has treedepth about $\log_2L$, so those cover graphs have unbounded
+treedepth. We show that bounded treedepth does not help.
+
+An \emph{equitable $r$-coloring} of a graph is a proper coloring with colors $1,\dots,r$ in which
+any two color classes differ in size by at most one~\cite{Mey73}. A graph has \emph{treedepth at
+most $d$} when it is contained in the closure of a rooted forest of height at most $d$, that is,
+when there is such a forest on its vertices in which the ends of every edge are ancestor and
+descendant. The \emph{height} of a poset is the largest number of elements in a chain.
+
+\begin{theorem}\label{thm:main}
+Let $G$ be a finite simple graph with $n$ vertices and let $r\ge1$. There are an integer
+$D=D(G,r)\le(n+r+1)^4$ and, for every prime $p$, a poset $P_p=P(G,r,p)$, such that:
+\begin{enumerate}
+\item[(a)] $G$ has an equitable $r$-coloring if and only if some prime $p$ with
+  $D<p\le\cut(D)=(32(D+1))^4$ does not divide $e(P_p)$;
+\item[(b)] $|P_p|\le(n+r+2)^4(p+1)$;
+\item[(c)] every chain of $P_p$ has at most $3r+9$ elements;
+\item[(d)] the cover graph of $P_p$ has treedepth at most $r\max(d,r-1)+2r+6$ whenever $G$ has
+  treedepth at most $d$.
+\end{enumerate}
+The poset $P_p$ is defined from $G$, $r$ and $p$ alone, without any decomposition of $G$.
+\end{theorem}
+
+Theorem~\ref{thm:main} is the Lean theorem \lean{HasseTreedepth.hasseTreedepth\_reduction}
+(Section~\ref{sec:lean}).
+
+\begin{corollary}\label{cor:main}
+Suppose that $e(P)$ can be computed in time $f(t)\,|P|^{O(1)}$, where $t$ is the treedepth of the
+cover graph of $P$ plus the height of $P$. Then FPT${}={}$W[1]. The same holds when $t$ is the
+treedepth alone.
+\end{corollary}
+
+\begin{proof}
+Fellows et al.\ reduce Multicolored Clique with parameter $k$, which is
+W[1]-hard~\cite{FHRV}, to instances of Equitable Coloring
+made of a forest of rooted trees of height at most two and a clique on the $r$ colors joined to
+that forest, where $r$ is bounded by a function of $k$~\cite[Section~2.2, Theorems~3 and~4]{FFLRSST}.
+Deleting the clique leaves the forest, so these instances have treedepth at most $r+3$. Their
+problem asks for at most $r$ colors, but the clique forces every proper coloring to use all $r$, so
+on these instances it agrees with the version here. Hence Equitable Coloring is W[1]-hard
+parameterized by treedepth plus the number of colors, as Belmonte et al.\
+remark~\cite[Section~1.1]{BKLMO}.
+
+Given $G$ and $r$, we may assume $r\le n$, since for $r\ge n$ any injective coloring is equitable.
+Compute $D$, list the primes in $(D,\cut(D)]$, and for each such $p$ build $P_p$ and test whether
+$p$ divides $e(P_p)$. By Theorem~\ref{thm:main}(a) this decides whether $G$ has an equitable
+$r$-coloring. There are at most $\cut(D)$ candidates, a polynomial in $n$, and by (b) every query
+has polynomial size. Building $P_p$ from its explicit description takes polynomial time. Let $d$
+be the treedepth of $G$. By (c) and (d) the parameter of every query is bounded by a function of
+$d+r$. So Equitable Coloring would be solved in time $g(d+r)\,n^{O(1)}$, and FPT${}={}$W[1].
+\end{proof}
+
+The reduction is a Turing reduction with polynomially many queries; it is not parsimonious. Lean
+checks Theorem~\ref{thm:main} as stated, the reduction of Fellows et al.\ in the first paragraph of
+the proof of Corollary~\ref{cor:main} with the bound $r+3$, and the derivation of the corollary
+relative to a cost model (Section~\ref{sec:lean}). There Multicolored Clique is reached from Clique,
+and the circuits of weft at most one are reduced to Clique at every depth, with the running time
+of the map; so Clique is W[1]-hard in every cost model and the corollary has no unproved input
+besides the counting algorithm.
+
+\paragraph{Origin.} The construction is the \emph{compressed} poset of the research note of PR~\#191
+in the math-proofs repository. The note applies the construction of~\cite[Section~3]{EGKO} and
+uses its Claims~14 and~15 as a black box. It replaces every long chain by an antichain, or by a
+top element over an antichain, of the same size; this multiplies the extension count by a unit
+modulo $p$. Here the residue formula is proved directly
+for the compressed poset (Section~\ref{sec:count}), so Theorem~\ref{thm:main} does not depend on
+the claims of~\cite{EGKO}. The note bounds the height by $3r+11$; the rank function of
+Section~\ref{sec:height} gives $3r+9$.
+
+\section{The construction}\label{sec:construction}
+
+\subsection{Padding}
+
+Let $n=|V(G)|$, let $q=(r-(n\bmod r))\bmod r$, so that $0\le q\le r-1$, and let $s=(n+q)/r$.
+Let $G'$ be the disjoint union of $G$ and a complete graph on $q$ new vertices. Then $G'$ has
+$n'=n+q=rs$ vertices.
+
+\begin{lemma}[\lean{exists\_equitable\_iff}, \lean{treedepthLE\_pad}]\label{lem:pad}
+$G$ has an equitable $r$-coloring if and only if $G'$ has a proper $r$-coloring in which every
+color class has exactly $s$ vertices. If $G$ has treedepth at most $d$, then $G'$ has treedepth at
+most $\max(d,q)$.
+\end{lemma}
+
+\begin{proof}
+Let $a_1,\dots,a_r$ be the class sizes of an equitable coloring of $G$. If some $a_j\ge s+1$, then
+every $a_i\ge s$ and $n=\sum a_i\ge rs+1>n$. If some $a_j\le s-2$, then every $a_i\le s-1$ and
+$n\le r(s-1)=n+q-r<n$. So every class has $s-1$ or $s$ vertices, and exactly $rs-n=q$ classes have
+$s-1$. Give the $q$ clique vertices these $q$ colors, one each. Conversely, the clique vertices of
+$G'$ get distinct colors, so deleting them leaves classes of size $s-1$ or $s$. For treedepth, add
+the clique to an elimination forest of $G$ as a separate path.
+\end{proof}
+
+\subsection{The poset}
+
+Let $H$ be a graph on a vertex set $V$ with $|V|=rs$, and let $E$ be a set of ordered pairs
+$e=(\lambda(e),\rho(e))$ of adjacent vertices. For $H=G'$ we take all ordered pairs of adjacent
+vertices, so every edge appears twice. Let $m=|E|$ and let $p$ be a prime. The poset
+$P=P(H,E,r,p,s)$ has the following elements.
+\begin{itemize}
+\item Anchors $a_0,\dots,a_{r+3}$.
+\item For each $j<r+2$, a \emph{stick} $T_j$ of $p-1$ elements.
+\item For each color $i<r$, a \emph{color stalk}: $p-s-1$ leaves and a top $c_i$.
+\item For each $v\in V$ a \emph{vertex stalk}, and for each $e\in E$ an \emph{edge stalk}: $p-2$
+  leaves and a top $t_v$, respectively $t_e$.
+\item \emph{Petals}: a lower petal $\ell_{v,i}$ and an upper petal $u_{v,i}$ for $v\in V$ and $i<r$,
+  and a pair petal $\pi_{e,i,j}$ for $e\in E$ and $i,j<r$.
+\end{itemize}
+The order of $P$ is the transitive closure of the following generating relations.
+\begin{enumerate}
+\item $a_j<a_{j+1}$, and $a_j<x<a_{j+1}$ for $x\in T_j$.
+\item $a_i<y<c_i<a_{i+1}$ for every leaf $y$ of color stalk $i$, and $a_i<c_i$ when that stalk has
+  no leaves.
+\item $a_r<y<t_v<a_{r+1}$ and $a_{r+1}<z<t_e<a_{r+2}$ for the leaves $y$ of the stalk of $v$ and
+  $z$ of the stalk of $e$, and the anchor below each top when its stalk has no leaves.
+\item $c_i<\ell_{v,i}<u_{v,i}$ and $t_v<u_{v,i}$.
+\item $t_e<\pi_{e,i,j}$, $u_{\lambda(e),i}<\pi_{e,i,j}$ and $u_{\rho(e),j}<\pi_{e,i,j}$.
+\item $a_{r+2}<\pi_{e,i,i}$ (same-color guard), and $x<a_{r+3}$ for every petal $x$.
+\end{enumerate}
+These are the 25 generator types of the research note, with stalk sizes $p-1$, $p-s-1$, $p-2$ and
+$p-2$. The closure is a strict order (Lean proves an explicit description of it,
+\lean{prec\_iff}). For $p>s$ the poset has
+\[
+|P|=(r+4)+(r+2)(p-1)+r(p-s)+n'(p-1)+m(p-1)+2n'r+mr^2
+\]
+elements. The poset $P_p$ of Theorem~\ref{thm:main} is $P(G',E,r,p,s)$ with all ordered adjacent
+pairs of $G'$ as $E$, and $D=2n'r+mr^2+n'+m+s$ is the number of petals plus $n'+m+s$.
+
+\section{Counting modulo \texorpdfstring{$p$}{p}}\label{sec:count}
+
+For $S\subseteq P$ let $e(S)$ be the number of linear extensions of $S$ with the induced order.
+Two sets are \emph{separated} if no element of one is comparable with an element of the other.
+
+\begin{lemma}\label{lem:blocks}
+\begin{enumerate}
+\item[(i)] If $A$ and $B$ are separated, then $e(A\cup B)=\binom{|A|+|B|}{|A|}e(A)e(B)$.
+\item[(ii)] If $S$ is the union of pairwise separated sets $Q$, $C$, $R$ with $|Q|=p-1$ and
+  $p\nmid|C|$, then $p\mid e(S)$.
+\item[(iii)] If $S$ is the union of pairwise separated sets $Q,B_1,\dots,B_w$ with $|Q|=p-1$ and
+  $|B_t|=p$, then $e(S)\equiv w!\,e(Q)\prod_t e(B_t)\pmod p$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+In Lean these are \lean{extCount\_union\_of\_separated}, \lean{prime\_dvd\_extCount\_of\_stick} and
+\lean{extCount\_blocks\_mod}. (i) An extension of $A\cup B$ is an interleaving of one of $A$ and one of $B$. (ii) By (i),
+$e(S)$ is a multiple of $\binom{p-1+|C|}{|C|}$. Write $|C|=ap+b$ with $0<b<p$. Lucas's theorem
+gives $\binom{p-1+|C|}{|C|}\equiv\binom{a+1}{a}\binom{b-1}{b}=0$. (iii) By (i) the coefficient is
+$\prod_{t=1}^{w}\binom{p-1+tp}{p}$, and Lucas's theorem gives $\binom{p-1+tp}{p}\equiv t$
+(\lean{choose\_stick\_mod}).
+\end{proof}
+
+\paragraph{Gaps.} Every element of $P$ lies above $a_0$ and below $a_{r+3}$, so every linear
+extension reads $a_0$, gap $0$, $a_1$, gap $1$, \dots, $a_{r+2}$, gap $r+2$, $a_{r+3}$. Gap $j$
+consists of the stick and stalks between $a_j$ and $a_{j+1}$ and of a set of petals not listed
+before, which must be closed downwards among the petals still available. Summing over these choices
+gives $e(P)$ as a sum, over the sequences of petal sets, of the products of the extension counts of
+the gaps (\lean{extCount\_rem}). Inside a gap, comparabilities come only from the generators
+between elements of that gap (\lean{prec\_iff\_loc\_of\_gap}). Assume now that $p>D$, so that $s$,
+$n'$, $m$ and the number of petals are all smaller than~$p$.
+
+\paragraph{Color gaps} (\lean{color\_level}). In gap $i<r$ the only petals available are lower
+petals of colors at most $i$. The stick $T_i$ is separated from the rest, and a lower petal of a
+color $i'<i$ is comparable with nothing else in the gap. The lower petals $\ell_{v,i}$ in the gap
+sit above $c_i$, so with the color stalk they form one block. By Lemma~\ref{lem:blocks}(ii) the
+term vanishes modulo $p$ unless no lower petal of an earlier color is placed and the block has a
+multiple of $p$ elements. Since $n'<p$, the placed petals are then $\ell_{v,i}$ for $v$ in a set
+$U_i$ with $|U_i|=s$. By Lemma~\ref{lem:blocks}(iii) each such choice contributes
+$(p-1)!\,(p-s-1)!\,s!$.
+
+\paragraph{The vertex gap} (\lean{vertex\_level}). Gap $r$ holds $T_r$ and the $n'$ vertex stalks
+of $p-1$ elements each. An upper petal $u_{v,i}$ sits above $t_v$. A lower petal placed in this gap
+is either alone or tied to the stalk of $v$ through $u_{v,i}$. As $2r<p$, the term vanishes unless
+every vertex stalk receives exactly one upper petal $u_{v,k(v)}$ whose lower petal
+$\ell_{v,k(v)}$ was placed in a color gap, and nothing else is placed. Each map $k$ with this
+property contributes $n'!\,((p-2)!)^{n'}(p-1)!$.
+
+\paragraph{The edge gap} (\lean{edge\_level}). Gap $r+1$ holds $T_{r+1}$ and the $m$ edge stalks.
+In the same way each edge stalk needs exactly one pair petal $\pi_{e,i,j}$ whose two upper petals
+were placed, that is $i=k(\lambda(e))$ and $j=k(\rho(e))$. The guard $a_{r+2}<\pi_{e,i,i}$ forbids
+$i=j$ in this gap. So the term vanishes unless $k$ is proper, and then it is
+$m!\,((p-2)!)^m(p-1)!$.
+
+\paragraph{Balance} (\lean{good\_compat\_iff}). The color gaps place $s$ lower petals of each
+color, $rs=n'$ in all, and every vertex needs one placed lower petal $\ell_{v,k(v)}$. So each
+vertex has exactly one, and $k$ has $s$ vertices of each color.
+
+The petals that remain go to the last gap. For a balanced proper $k$, let $R_k$ be the set of
+petals other than $\ell_{v,k(v)}$, $u_{v,k(v)}$ and $\pi_{e,k(\lambda(e)),k(\rho(e))}$. Its induced
+order depends only on $H$, $E$, $r$ and $k$, not on $p$ (\lean{Petal.lt}, \lean{prec\_toElem}).
+
+\begin{theorem}[\lean{extCount\_residue}]\label{thm:residue}
+If $|V|=rs$ and $p$ exceeds $s$ and the number of petals, then
+\[
+e(P)\equiv A_p\,M\pmod p,\qquad M=\sum_{k}e(R_k),
+\]
+where $k$ ranges over the proper colorings $V\to\{1,\dots,r\}$ with all classes of size $s$, and
+$A_p=\bigl((p-s-1)!\,s!\,(p-1)!\bigr)^r\,n'!\,((p-2)!)^{n'}(p-1)!\;m!\,((p-2)!)^m(p-1)!$ is prime
+to $p$ (\lean{residueFactor\_coprime}).
+\end{theorem}
+
+\begin{lemma}[\lean{exists\_prime\_not\_dvd}]\label{lem:prime}
+If $0<M\le D!\,2^D$, then some prime $p$ with $D<p\le(32(D+1))^4$ does not divide $M$.
+\end{lemma}
+
+\begin{proof}
+Otherwise the product of all primes up to $(32(D+1))^4$ divides $D!\,M$, because the primes up to
+$D$ divide $D!$. Chebyshev's lower bound for the product of the primes up to $x$ makes that
+product larger than $D!\,M$.
+\end{proof}
+
+This lemma is ported from the note's \lean{TreedepthPrimeExistence.lean}.
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}(a)]
+By Lemma~\ref{lem:pad}, $G$ has an equitable $r$-coloring if and only if $G'$ has a balanced proper
+one, that is, if and only if $M>0$. Since $e(R_k)\ge1$ and there are at most $r^{n'}$ colorings,
+$M\le r^{n'}\cdot(\text{number of petals})!\le D!\,2^D$. If $M>0$, Lemma~\ref{lem:prime} gives a
+prime $p$ in the window with $p\nmid M$. Then $p\nmid e(P_p)$ by Theorem~\ref{thm:residue}. If
+$M=0$, then $p\mid e(P_p)$ for every prime $p>D$. Finally $D\le(n+r+1)^4$, because $n'\le n+r$,
+$m\le n'^2$ and $s\le n'$ (\lean{redBase\_le}).
+\end{proof}
+
+\section{The cover graph has small treedepth}\label{sec:treedepth}
+
+\begin{lemma}[\lean{gen\_of\_covers}]
+If $<$ is the transitive closure of a relation $\to$ and $y$ covers $x$, then $x\to y$.
+\end{lemma}
+
+\begin{proof}
+Otherwise $x<z\to y$ for some $z$, so $x<z<y$.
+\end{proof}
+
+So it is enough to build a rooted forest in which the two elements of every generating pair are
+ancestor and descendant.
+
+\begin{theorem}[\lean{treedepthLE\_hasse}]\label{thm:forest}
+If the graph with edge set $E$ has an elimination forest of height $d$, then the cover graph of $P$
+has one of height at most $rd+2r+6$.
+\end{theorem}
+
+\begin{proof}
+Let $F$ be the given forest, with depth $\delta(v)\in[1,d]$. For an edge $e$, its ends are
+comparable in $F$; let $\tau(e)$ be the deeper one.
+\begin{itemize}
+\item The \emph{global chain} $a_0,\dots,a_{r+3},c_0,\dots,c_{r-1}$ is a path from the root, of
+  depths $1,\dots,2r+4$. Its last element is $\gamma$. The stick elements and color leaves are
+  children of $\gamma$.
+\item Each $v\in V$ becomes the path $u_{v,0},\dots,u_{v,r-1}$. The first upper petal $u_{v,0}$ is
+  a child of the last upper petal of the parent of $v$ in $F$, or of $\gamma$ if $v$ is a root.
+  Then $u_{v,i}$ has depth $2r+4+r(\delta(v)-1)+i+1$.
+\item $\ell_{v,i}$ is a child of $u_{v,i}$, $t_v$ is a child of $u_{v,r-1}$, and the leaves of the
+  stalk of $v$ are children of $t_v$.
+\item $t_e$ is a child of $u_{\tau(e),r-1}$, and the leaves of its stalk and the petals
+  $\pi_{e,i,j}$ are children of $t_e$.
+\end{itemize}
+The largest depth is $2r+6+r\delta(\tau(e))\le rd+2r+6$. Every generating pair is comparable.
+Every element off the global chain lies below $\gamma$, which settles all generators that involve
+the chain. The pairs $\ell_{v,i}<u_{v,i}$, $t_v<u_{v,i}$, leaf${}<{}$top and $t_e<\pi_{e,i,j}$
+are ancestor and descendant by construction. Finally, $\lambda(e)$ and $\rho(e)$ are ancestors of
+$\tau(e)$ in $F$ or equal to it, so all their upper petals are ancestors of $t_e$ and hence of
+$\pi_{e,i,j}$.
+\end{proof}
+
+With $\td(G')\le\max(d,q)$ and $q\le r-1$ this gives Theorem~\ref{thm:main}(d)
+(\lean{treedepthLE\_redLt}).
+
+\section{Height and size}\label{sec:height}
+
+Define a rank by $\operatorname{rk}(a_j)=3j$ for $j\le r+2$ and $\operatorname{rk}(a_{r+3})=3r+8$.
+Stick elements of $T_j$ have rank $3j+1$. Color leaves of color $i$ have rank $3i+1$, $c_i$ has
+rank $3i+2$ and $\ell_{v,i}$ has rank $3i+3$. Vertex leaves, $t_v$ and $u_{v,i}$ have ranks $3r+1$,
+$3r+2$ and $3r+3$. Edge leaves and $t_e$ have ranks $3r+4$ and $3r+5$, and $\pi_{e,i,j}$ has rank
+$3r+7$. The rank increases strictly along every generator. It takes values in $\{0,\dots,3r+8\}$,
+so every chain has at most $3r+9$ elements (\lean{heightLE\_gadget}). Theorem~\ref{thm:main}(b)
+follows from the exact count of Section~\ref{sec:construction} with $n'\le n+r$ and $m\le
+(n+r)^2$ (\lean{card\_redPoset\_le}).
+
+\section{Formal verification}\label{sec:lean}
+
+The Lean development is \lean{lean/MathProofs/HasseTreedepth/} in the math-proofs repository: 35
+modules and an umbrella. It uses Lean~4.35.0 and Mathlib \lean{56a005855ea1}. The headline
+\lean{hasseTreedepth\_reduction} states Theorem~\ref{thm:main} for every finite type of vertices
+with a Mathlib simple graph $G$ and every $r>0$. The parts of the statement are these.
+\begin{itemize}
+\item \lean{Equitable G c}: $c$ is proper and any two of the $r$ classes differ in size by at most
+  one.
+\item \lean{extCount}: the number of lists that contain each element once and never put $b$ before
+  $a$ when $a<b$.
+\item \lean{TreedepthLE}: a rooted forest given by parent pointers and depths, with roots at depth
+  $1$ and children one deeper. Its depths are at most $d$, and the ends of every edge are ancestor
+  and descendant.
+\item \lean{HasseAdj}: one element covers the other. \lean{HeightLE lt h}: every set of pairwise
+  comparable elements has at most $h$ elements.
+\end{itemize}
+\paragraph{The source problem.} Five modules formalize the reduction of Fellows et al.\ from
+Multicolored Clique through Number List Coloring and List Equitable Coloring to Equitable
+Coloring. Let $G$ be a graph on a finite linearly ordered set of $n$ vertices with a coloring by
+$k\ne1$ classes, and let $r=2k^3+4k^2$, the number of index combinations of the colors.
+\lean{Fellows.multiClique\_iff\_equitable} states that $G$ has a multicolored clique if and only if
+the output graph has an equitable $r$-coloring. The output has treedepth at most $r+3$
+(\lean{Fellows.treedepthLE\_eqGraph}) and at most $35(n+k+1)^{11}$ vertices, and the question of
+Fellows et al., with at most $r$ colors, has the same answer on it
+(\lean{Fellows.equitable\_iff\_equitableAtMost}). The formal construction departs
+from~\cite[Section~2.2]{FFLRSST} in five places.
+\begin{itemize}
+\item The grandchildren of a gadget of group $(a,b)$ have lists with the channel colors
+  $\tau_a[b,c]$ or $\tau_a[c,b]$ for every class $c\ne b$, including $c=a$, for which these are
+  not colors, and the paper counts $kZ_0$ grandchildren. Without $c=a$ there are $(k-1)Z_0$, and
+  the target of $\sigma'[a,b]$ becomes $(M-1)+(Z_1+1)+(k-1)(M-1)Z_0$.
+\item The paper takes $v[\mathrm{up}]\in[n^2+1,n^2+n]$, $e[\mathrm{up}]\in[2n^2+1,2n^2+m]$ and,
+  for example, $Z_0=n^3$; for $n=2$ an edge number exceeds $Z_0$. Here vertices are numbered by
+  rank below $n$, edges below $n^2$, and $Z_0=n^2$.
+\item The paper makes all classes, and all edge sets between two classes, equal in size, using
+  $k!$ copies of $G$. Here the targets of each group use its own number $M$ of edges.
+\item For $k=1$ the output is empty while a clique needs a vertex, so the equivalence assumes
+  $k\ne1$. The corollary treats $k\le1$ directly.
+\item The paper pads with isolated vertices that have one-color lists without fixing the class
+  size. Here every class is padded to $|V|$, with one more vertex with an empty list when the
+  targets do not sum to $|V|$; the step is then correct for every instance of Number List
+  Coloring.
+\end{itemize}
+
+\paragraph{The corollary.} Mathlib has neither parameterized complexity nor a machine model.
+The module \lean{Parameterized.lean} therefore works relative to a cost model: a predicate
+\lean{Runs f t}, read as ``$f$ is computable within $t(a)$ steps on input $a$'', for functions
+between types whose values are coded as binary trees with natural numbers at the leaves. Its laws
+are fields of the structure, not axioms: larger time bounds, constants, composition, pairing,
+projections, branching, mapping and filtering a list, the disjunction, length and concatenation of
+lists, the entry of a list at an index, the list $0,\dots,n-1$, folding a list from the left, and
+arithmetic in time quadratic in the bit lengths. On this basis the module
+defines polynomial time, FPT time bounds, and FPT many-one and truth-table reductions, and proves
+that FPT is closed under both. The functions $f$ in these time bounds are arbitrary; Lean does not
+track whether they are computable. The module \lean{TreeMachine.lean} defines a concrete machine
+and proves every law for it. It is a pointer machine on trees in the style of the WHILE language
+of Jones~\cite{Jon97}, with arithmetic charged by bit length as on the logarithmic-cost
+RAM~\cite{CR73}. The module \lean{Circuits.lean} defines W[1] in the usual way~\cite{DF13,CFKLMPPS}:
+a problem is in W[1] if it has an FPT reduction to weighted satisfiability of the circuits of weft
+at most one and depth at most $d$, for some $d$.
+
+For an instance of Multicolored Clique, \lean{Queries.lean} forms the queries ``does $p$ divide
+$e(P_p)$'' for the output of Fellows et al.\ and every prime $p$ of the window. It uses explicit
+functions: the vertices and elements are numbered by explicit enumerations, and the primes are
+found by trial division. It proves that the answers decide the instance, and bounds the
+parameters, the sizes and the number of the queries. The modules \lean{BuildFellows.lean} and
+\lean{BuildGadget.lean} prove from the laws that the adjacency matrix of the graph of Fellows et
+al.\ and the order matrix of $P_p$ are built in polynomial time. Every vertex or element is
+described by a short tuple of numbers, the descriptors are listed in the order of the enumeration,
+and adjacency or order is decided from two descriptors (\lean{Matrices.lean}). From these,
+\lean{Hardness.lean} proves that all the queries are built in polynomial time. The module
+\lean{CliqueReduction.lean} proves the FPT reduction from Clique to Multicolored Clique that puts a
+copy of every vertex in every class. For the hardness of Clique, \lean{WeftOne.lean} formalizes the
+weft-one normal form of Downey and Fellows~\cite{DF95}: every well-formed circuit of weft at most
+one and depth at most $d$ has at its output a conjunction of at most $2^{2^d}$ disjunctions, each of
+at most $2^d$ literals and large gates of width at most $2^d$, computing the output under every
+assignment (\lean{prof\_output}).
+
+\paragraph{From the normal form to Clique: depth at most two.} The module \lean{WeftBounds.lean}
+shows that the
+normal form of a circuit of depth at most two is \emph{narrow}: at most $2^4$ clauses of at most
+four leaves, whose large gates have rows of at most two literals and at most $4\,\mathrm{maxIn}(C)$
+rows, where $\mathrm{maxIn}(C)$ is the largest number of inputs of a gate
+(\lean{prof\_le\_two\_output}). Indeed a gate of three or more literal profiles is a product or a
+sum of single literals, and at depth two the rows of a large gate are the clauses or terms of
+budget one, of two literals at most. The module \lean{WeftClique.lean} constructs, for a narrow
+normal form with $m$ clauses on $n$ variables and a weight $k$, a graph with one level for each of
+the $k$ \emph{slots} and, for each clause, a selection level, a certificate level for each pair of
+slots and each of the $k+1$ gaps between consecutive slots. A slot $(s,u)$ says that the $s$-th
+smallest true variable is $u$; slots of a clique are in increasing order. A selection
+$(i,j,r,p_1,p_2)$ says that clause $i$ is made true by its leaf $j$, by its row $r$, and points to
+the slots holding the positive variables that this needs. A certificate for the values of two slots
+exists only if no set of variables falsifying the leaf lies within them, which rules out the
+selected row of a sum of products and the negative rows of a product of sums. A gap between the
+variables $lo$ and $hi$ exists only if no row of positive literals lies in it, two gaps are adjacent
+only if no such row spans both, and a gap is adjacent to a slot holding $v$ only if no row
+$x_a\lor\lnot x_v$ has $a$ in the gap. Theorem \lean{wcGraph\_iff} proves that the graph has a
+clique of $k+m(1+k^2+k+1)$ vertices exactly when some assignment with exactly $k$ true variables
+satisfies the clauses. The module \lean{WeftReduction.lean} composes this with the normal form at
+budget $d\le2$: \lean{wcsMap} returns the graph, or a graph without vertices when the circuit is
+not well formed or the profile of its output has no flag, which by \lean{prof\_ok} and
+\lean{prof\_total} decides depth at most $d$ and weft at most one. Theorem \lean{wcsMap\_correct}
+proves the reduction correct for every $d\le2$, and \lean{wcsMap\_param\_le} and
+\lean{wcsMap\_size\_le} bound the parameter of the image by $k+16(k^2+k+2)$ and its size by
+$1000(k+1)^2$ times the cube of the size of the code.
+
+\paragraph{The running time of the map for depth at most two.} The module \lean{BuildWeftClique.lean}
+proves from the
+laws of the cost model that \lean{wcsMap} is computed in polynomial time for every budget $d$
+(\lean{pts\_wcsMap}). The cost model gains one law for this, folding a list from the left with an
+accumulator (\lean{CostModel.foldl}), which the tree machine proves; the other laws are unchanged.
+The recursion of \lean{prof} at a fixed budget is computed by passes over the nodes (\lean{profsAt});
+the entry for a node is its profile (\lean{profsAt\_getD}), and the profile of a gate has size at
+most four times the square of eight more than the sum of the sizes of the profiles of its inputs
+(\lean{csize\_profGate}), so the profiles at every budget have size polynomial in the size of the
+circuit (\lean{polyIn\_csize\_profsAt}) and are computed in polynomial time (\lean{pts\_profsAt}).
+The vertices of the graph are described by eight numbers: the module lists the descriptors from
+ranges of numbers in the order of the enumeration (\lean{map\_numD\_toList}), proves that the code
+of the graph is the matrix of adjacency on that list (\lean{toData\_wcGraph}), and decides validity
+and adjacency of descriptors in polynomial time (\lean{pt\_adjD}). Hence \lean{fptComputable\_wcsMap},
+\lean{wcsReduction} is the FPT reduction for $d\le2$ in every cost model, and
+\lean{w1Hard\_clique\_of\_three} derives that Clique is W[1]-hard as soon as every circuit problem
+of depth at least three reduces to it.
+
+\paragraph{From the normal form to Clique: every depth.} For rows of any width the module
+\lean{WeftCliqueWide.lean} gives a second graph, with one certificate level for each clause and
+each tuple of \emph{places}. A place is a slot or one of the $k+1$ gaps between consecutive slots,
+so there are $2k+1$ places. For a normal form with $m$ clauses on $n$ variables whose rows have at
+most $w$ literals, $w\ge1$, a certificate of a clause names the selected leaf and row, a place for
+each of the $w$ positions of a row, a value for each slot place, and the two ends of the gap for
+each gap place. It is valid when it does not show the selected leaf false: no row of a product of
+sums has all its literals false through their places, and no literal of the selected row of another
+leaf is false through its place. A literal is false through a slot place when it is negative and
+its variable is the value of the slot, and through a gap place when it is positive and its variable
+lies in the gap. A certificate is adjacent to a selection of its clause only with the same leaf and
+row, and to a slot only when the slot has the values and the ends that the certificate claims.
+Theorem \lean{wGraph\_iff} proves that the graph has a clique of $k+m(1+(2k+1)^w)$ vertices exactly
+when some assignment with exactly $k$ true variables satisfies the clauses. Each certificate
+carries $w$ numbers below $n+1$ for each of its three data, so the graph has at most
+$kn+mWR+mWR(2k+1)^w(n+1)^{3w}$ vertices when the clauses have at most $W$ leaves and the large gates
+at most $R$ rows: a function of $k$ and $w$ times a power of $n$. The graph for depth at most two
+above is kept as the construction with fewer vertices.
+
+The module \lean{WeftReductionWide.lean} composes this with the normal form at budget $d$, whose
+rows have at most $2^d$ literals and whose leaves have at most $\mathrm{nfRows}$ rows, the largest
+number of rows of a leaf. The map \lean{wcsMapW} returns the graph, or a graph without vertices when
+the check fails. Theorem \lean{wcsMapW\_correct} proves the reduction correct for every $d$;
+\lean{wcsMapW\_param\_le} bounds the parameter of the image by
+$k+2^{2^d}\bigl(1+(2k+1)^{2^d}\bigr)$ and \lean{wcsMapW\_size\_le} its size by a function of $k$ times
+a power of the size of the code.
+
+\paragraph{The running time of the map at every depth.} The module \lean{BuildWeftCliqueWide.lean}
+proves from the laws of the cost model that \lean{wcsMapW} is computed in polynomial time for
+every budget $d$ (\lean{pts\_wcsMapW}). The digits of the numbers of a certificate are computed by
+iterated division, the validity of a certificate and the adjacency of a slot and a certificate are
+decided from the digits, and the descriptors are listed in the order of the enumeration. The cost
+model gains no law. Hence \lean{wcsReductionW} is the FPT reduction from the circuits of depth $d$
+to Clique in every cost model, for every $d$, and \lean{w1Hard\_clique} states that Clique is
+W[1]-hard in every cost model.
+
+The theorem \lean{fpt\_of\_w1} states
+Corollary~\ref{cor:main} relative to an arbitrary cost model: Clique is W[1]-hard in every cost
+model, with W[1] defined through the circuits of weft at most one. Suppose an algorithm counts the
+linear extensions of a poset with $N$ elements in time $f(t)(N+1)^c$, where $t$ is the treedepth of
+the cover graph plus the height. Then every problem of W[1] is fixed-parameter tractable, which is
+the nontrivial half of FPT${}={}$W[1]. \lean{fpt\_of\_w1\_td} uses the treedepth alone, and
+\lean{fpt\_of\_w1\_tree} states the corollary for the tree machine. The counting algorithm is the
+only input of the corollary that Lean does not prove.
+
+The audit file \lean{HasseTreedepthAudit.lean} restates Theorem~\ref{thm:main}, the reduction of
+Fellows et al.\ and the corollary with their definitions written out. It checks every declaration
+of the 44 modules, 5{,}033 in all, and finds only the axioms \lean{propext},
+\lean{Classical.choice} and \lean{Quot.sound}. There is no \lean{sorry} and no
+\lean{native\_decide}. The verification record \lean{VERIFY-191.md} reports a fresh build and a
+kernel replay of the whole import closure.
+
+Lean does not check the polynomial equivalence of the tree machine with Turing machines.
+The note also derives a corollary for order dimension through~\cite{JMMTWW}; it is not part of the
+theorem.
+
+\begin{thebibliography}{99}
+\bibitem{BKLMO} R.~Belmonte, E.~J.~Kim, M.~Lampis, V.~Mitsou and Y.~Otachi, Grundy distinguishes
+  treewidth from pathwidth, in \emph{ESA 2020}, LIPIcs 173, paper~14; full version
+  \url{https://arxiv.org/abs/2008.07425}.
+\bibitem{BW91} G.~Brightwell and P.~Winkler, Counting linear extensions, \emph{Order} 8 (1991),
+  225--242.
+\bibitem{CFKLMPPS} M.~Cygan, F.~V.~Fomin, {\L}.~Kowalik, D.~Lokshtanov, D.~Marx, M.~Pilipczuk,
+  M.~Pilipczuk and S.~Saurabh, \emph{Parameterized Algorithms}, Springer, Cham, 2015.
+\bibitem{CR73} S.~A.~Cook and R.~A.~Reckhow, Time bounded random access machines,
+  \emph{J.\ Comput.\ System Sci.} 7 (1973), 354--375.
+\bibitem{DF13} R.~G.~Downey and M.~R.~Fellows, \emph{Fundamentals of Parameterized Complexity},
+  Springer, London, 2013.
+\bibitem{DF95} R.~G.~Downey and M.~R.~Fellows, Fixed-parameter tractability and completeness II:
+  on completeness for W[1], \emph{Theoret.\ Comput.\ Sci.} 141 (1995), 109--131.
+\bibitem{EGKO} E.~Eiben, R.~Ganian, K.~Kangas and S.~Ordyniak, Counting linear extensions:
+  parameterizations by treewidth, \emph{Algorithmica} 81 (2019), 1657--1683; conference version in
+  \emph{ESA 2016}.
+\bibitem{FFLRSST} M.~R.~Fellows, F.~V.~Fomin, D.~Lokshtanov, F.~Rosamond, S.~Saurabh, S.~Szeider
+  and C.~Thomassen, On the complexity of some colorful problems parameterized by treewidth,
+  \emph{Inform.\ and Comput.} 209 (2011), 143--153,
+  \url{https://doi.org/10.1016/j.ic.2010.11.026}.
+\bibitem{FHRV} M.~R.~Fellows, D.~Hermelin, F.~Rosamond and S.~Vialette, On the parameterized
+  complexity of multiple-interval graph problems, \emph{Theoret.\ Comput.\ Sci.} 410 (2009),
+  53--61, \url{https://doi.org/10.1016/j.tcs.2008.09.065}.
+\bibitem{Jon97} N.~D.~Jones, \emph{Computability and Complexity: From a Programming Perspective},
+  MIT Press, Cambridge, MA, 1997.
+\bibitem{JMMTWW} G.~Joret, P.~Micek, K.~G.~Milans, W.~T.~Trotter, B.~Walczak and R.~Wang,
+  Tree-width and dimension, \url{https://arxiv.org/abs/1301.5271}.
+\bibitem{Mey73} W.~Meyer, Equitable coloring, \emph{Amer.\ Math.\ Monthly} 80 (1973), 920--922.
+\end{thebibliography}
+
+\end{document}
