@@ -34,9 +34,101 @@ def Config.lab (cfg : Config) (i : Fin cfg.n) : Finset (Fin 6) := cfg.labels.get
 /-- The number of residual vertices in the class of the label at a position. -/
 def Config.size (cfg : Config) (i : Fin cfg.n) : ℕ := cfg.sizes.getD i.val 0
 
-/-- The number of residual vertices in the class of a label. -/
+/-- The marks of a set of marks, as a bit mask. -/
+def Finset.mask (c : Finset (Fin 6)) : ℕ :=
+  (if (5 : Fin 6) ∈ c then 32 else 0) + (if (4 : Fin 6) ∈ c then 16 else 0) +
+    (if (3 : Fin 6) ∈ c then 8 else 0) + (if (2 : Fin 6) ∈ c then 4 else 0) +
+    (if (1 : Fin 6) ∈ c then 2 else 0) + (if (0 : Fin 6) ∈ c then 1 else 0)
+
+/-- The mask is the sum of the powers of two of its marks. -/
+theorem Finset.mask_eq_sum (c : Finset (Fin 6)) : Finset.mask c = ∑ a ∈ c, 2 ^ (a : ℕ) := by
+  have h : (∑ a ∈ c, 2 ^ (a : ℕ)) = ∑ a : Fin 6, if a ∈ c then 2 ^ (a : ℕ) else 0 := by
+    rw [← Finset.sum_filter (fun a => a ∈ c) (fun a => 2 ^ (a : ℕ)), filter_mem_eq_inter, univ_inter]
+  rw [h, Fin.sum_univ_six]
+  simp only [Finset.mask]
+  split_ifs <;> norm_num
+
+/-- The set of marks of a bit mask. -/
+def Finset.unmask (b : ℕ) : Finset (Fin 6) :=
+  (univ : Finset (Fin 6)).filter fun a => decide (b / 2 ^ (a : ℕ) % 2 = 1)
+
+/-- Every set of marks is the set of its mask. -/
+theorem Finset.unmask_mask : ∀ c : Finset (Fin 6), Finset.unmask (Finset.mask c) = c := by
+  decide +kernel
+
+/-- Distinct sets of marks have distinct masks. -/
+theorem Finset.mask_inj {c d : Finset (Fin 6)} (h : Finset.mask c = Finset.mask d) : c = d := by
+  rw [← Finset.unmask_mask c, ← Finset.unmask_mask d, h]
+
+/-- The sizes at the positions whose label has a given mask: the masks
+and the sizes are listed in the order of the labels. -/
+def Config.sizesOf : List ℕ → List ℕ → ℕ → ℕ
+  | [], _, _ => 0
+  | _ :: _, [], _ => 0
+  | b :: bs, s :: ss, c => (if b = c then s else 0) + Config.sizesOf bs ss c
+
+/-- The number of residual vertices in the class of a label: the sizes at
+the positions whose label has the same mask. -/
 def Config.count (cfg : Config) (c : Finset (Fin 6)) : ℕ :=
-  ∑ i : Fin cfg.n, if cfg.lab i = c then cfg.size i else 0
+  Config.sizesOf (cfg.labels.map Finset.mask) cfg.sizes (Finset.mask c)
+
+/-- No label has the mask: no size counts. -/
+theorem Config.sizesOf_zero : ∀ (l s : List ℕ) (c : ℕ), (∀ x ∈ l, x ≠ c) →
+    Config.sizesOf l s c = 0 := by
+  intro l
+  induction l with
+  | nil => intro s c _; rfl
+  | cons x xs ih =>
+    intro s c h
+    cases s with
+    | nil => rfl
+    | cons y ys =>
+      simp only [Config.sizesOf, ite_eq_right (h x (List.mem_cons_self ..)), zero_add]
+      exact ih ys c (fun z hz => h z (List.mem_cons_of_mem _ hz))
+
+/-- A positive count comes from a label with the mask. -/
+theorem Config.sizesOf_pos : ∀ (l s : List ℕ) (c : ℕ), 0 < Config.sizesOf l s c → ∃ x ∈ l, x = c := by
+  intro l
+  induction l with
+  | nil => intro s c h; simp [Config.sizesOf] at h
+  | cons x xs ih =>
+    intro s c h
+    cases s with
+    | nil => simp [Config.sizesOf] at h
+    | cons y ys =>
+      rw [Config.sizesOf] at h
+      by_cases hx : x = c
+      · exact ⟨x, List.mem_cons_self .., hx⟩
+      · rw [ite_eq_right hx, zero_add] at h
+        obtain ⟨z, hz, hzc⟩ := ih ys c h
+        exact ⟨z, List.mem_cons_of_mem _ hz, hzc⟩
+
+/-- The sizes of a list without repetitions at the mask of its own
+`i`-th entry: the size at `i`. -/
+theorem Config.sizesOf_get {l : List ℕ} (hnd : l.Nodup) :
+    ∀ (s : List ℕ) (i : ℕ) (hi : i < l.length), Config.sizesOf l s l[i] = s.getD i 0 := by
+  induction l with
+  | nil =>
+    intro s i hi
+    simp at hi
+  | cons x xs ih =>
+    obtain ⟨h1, h2⟩ := List.nodup_cons.mp hnd
+    intro s i hi
+    cases s with
+    | nil =>
+      cases i <;> rfl
+    | cons y ys =>
+      cases i with
+      | zero =>
+        simp only [List.getElem_cons_zero, List.getD_cons_zero, Config.sizesOf]
+        rw [Config.sizesOf_zero xs ys x (fun z hz e => h1 (e ▸ hz)), add_zero]
+        simp
+      | succ i =>
+        have hi' : i < xs.length := by simpa [List.length_cons] using hi
+        have hxz : x ≠ xs[i] := fun e => h1 (e.symm ▸ List.getElem_mem hi')
+        simp only [List.getElem_cons_succ, List.getD_cons_succ, Config.sizesOf, ite_eq_right hxz,
+          zero_add]
+        exact ih h2 ys i hi'
 
 /-- The multigraph of the double labels of a configuration. -/
 def Config.mult (cfg : Config) (a b : Fin 6) : ℕ :=
@@ -73,14 +165,23 @@ gives a positive size to every class, and has one size for each label. -/
     (∀ c ∈ cfg.labels, c = ∅ ∨ (∃ a : Fin 6, c = {a}) ∨ 2 ≤ c.card) ∧
     (∅ ∈ cfg.labels) ∧ (∀ a : Fin 6, {a} ∈ cfg.labels) ∧ ∀ s ∈ cfg.sizes, 0 < s
 
+/-- Every label of a configuration is the label at a position. -/
+theorem Config.mem_labels (cfg : Config) {c : Finset (Fin 6)} (h : c ∈ cfg.labels) :
+    ∃ k : Fin cfg.n, cfg.lab k = c := by
+  obtain ⟨k, hk⟩ := List.mem_iff_get.mp h
+  exact ⟨⟨k.val, k.isLt⟩, hk⟩
+
+/-- The label at a position is a label. -/
+theorem Config.lab_mem (cfg : Config) (k : Fin cfg.n) : cfg.lab k ∈ cfg.labels :=
+  List.getElem_mem k.isLt
+
 /-- A class with a positive size has a position. -/
 theorem Config.count_pos (cfg : Config) {c : Finset (Fin 6)} (h : 0 < cfg.count c) :
     ∃ k : Fin cfg.n, cfg.lab k = c := by
-  obtain ⟨k, _, hk⟩ := Finset.exists_ne_zero_of_sum_ne_zero (ne_of_gt h)
-  refine ⟨k, ?_⟩
-  by_contra hne
-  rw [ite_eq_right (fun hc => absurd hc hne)] at hk
-  exact hk rfl
+  unfold Config.count at h
+  obtain ⟨m, hm, hmc⟩ := Config.sizesOf_pos _ _ _ h
+  obtain ⟨d, hd, rfl⟩ := List.mem_map.mp hm
+  exact cfg.mem_labels (Finset.mask_inj hmc ▸ hd)
 
 /-- The labels of a configuration without repetitions are distinct at its positions. -/
 theorem Config.lab_inj (cfg : Config) (hnd : cfg.labels.Nodup) : Function.Injective cfg.lab := by
@@ -93,24 +194,14 @@ theorem Config.lab_inj (cfg : Config) (hnd : cfg.labels.Nodup) : Function.Inject
 /-- The count of a label is the size at its position. -/
 theorem Config.count_eq_size (cfg : Config) (hnd : cfg.labels.Nodup) (k : Fin cfg.n) :
     cfg.count (cfg.lab k) = cfg.size k := by
-  have hinj := cfg.lab_inj hnd
-  have e (i : Fin cfg.n) :
-      (if cfg.lab i = cfg.lab k then cfg.size i else 0) = (if i = k then cfg.size i else 0) := by
-    by_cases h : cfg.lab i = cfg.lab k
-    · rw [ite_eq_left h, ite_eq_left (hinj.eq_iff.mp h)]
-    · rw [ite_eq_right (fun hc => absurd hc h), ite_eq_right (fun hc => h (congrArg cfg.lab hc))]
   unfold Config.count
-  simp only [e, Finset.sum_ite_eq', mem_univ, ite_true]
-
-/-- Every label of a configuration is the label at a position. -/
-theorem Config.mem_labels (cfg : Config) {c : Finset (Fin 6)} (h : c ∈ cfg.labels) :
-    ∃ k : Fin cfg.n, cfg.lab k = c := by
-  obtain ⟨k, hk⟩ := List.mem_iff_get.mp h
-  exact ⟨⟨k.val, k.isLt⟩, hk⟩
-
-/-- The label at a position is a label. -/
-theorem Config.lab_mem (cfg : Config) (k : Fin cfg.n) : cfg.lab k ∈ cfg.labels :=
-  List.getElem_mem k.isLt
+  have h1 : Finset.mask (cfg.lab k) =
+      (cfg.labels.map Finset.mask)[k.val]'(by rw [List.length_map]; exact k.isLt) := by
+    rw [List.getElem_map]
+    rfl
+  rw [h1]
+  exact Config.sizesOf_get (hnd.map (fun a b h => Finset.mask_inj h)) cfg.sizes k.val
+    (by rw [List.length_map]; exact k.isLt)
 
 /-- The coefficient of the unordered pair of two positions on ordered pairs. -/
 def pairCoeff {n : ℕ} (i j : Fin n) (p : Fin n × Fin n) : ℤ :=

@@ -1,6 +1,7 @@
 import MathProofs.Erdos151.RamseyPartnerTests
 import MathProofs.Erdos151.RamseyFloorLift
 import MathProofs.Erdos151.RamseySilentClasses
+import MathProofs.Erdos151.RamseyProfiles
 
 /-!
 The H = 13 reduction with the 56- and 57-vertex transfers removed.
