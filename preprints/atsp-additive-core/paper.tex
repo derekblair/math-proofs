@@ -546,24 +546,25 @@ optimization on cells is not charged. The construction of a program is
 charged from its blueprint. A blueprint names each operand of a program
 with at most $k$ instructions by two tags and a binary index of an input
 or of a register. A cell command fixed by $k$ and the two widths writes
-the dense code of the program, one cell per bit of its image, from any
-store holding the blueprint, in one block per bit, each within the wider
-of two block bounds, and touches no other cell. A written code store
+the dense code of the program, one block per bit of its image, each
+within the wider of two block bounds, from any store holding the
+blueprint, and touches no other cell. A written code store
 holds exactly one program with at most $k$ instructions. The time is at
 most the fifth power of the largest dimension plus two, and the candidate
 test, both engines, the walk oracle, the detector, the interface circuit,
 the matcher, the guard, both arithmetic programs and the selection step
-are each constructed within the time of their instruction bounds. The construction of a command tree is charged in
+are each constructed within their instruction bounds. The construction of a command tree is charged in
 the same way: a cell command fixed by a bound on the nodes, two widths
-and the number of cells writes the image of a command, one slot per
-node in preorder, from its blueprint in one block per bit and no other
+and a room of cells writes the image of a command, one slot per node
+in preorder, from its blueprint in one block per bit and no other
 cell; the written cells determine the command among those of at most
-that many nodes, loop bounds below $2^v$ and cells among its own; and
-each of the seven cell commands is laid out within its code bound and a
-width of its dimensions and constructed within the fifth power of the
-largest of its cell count, that bound and that width plus two. Producing
-the blueprints from the dimensions is not charged, and the gates of a
-net that a command runs at several levels are written once per level. For the three restrictive tables of Section 8 Lean proves the
+that many nodes, loop bounds below $2^v$ and cells in the room; and
+each of the seven cell commands lies in a room of cells bounded in its
+dimensions and is laid out within its code bound and a width of its
+dimensions, constructed within the fifth power of the largest of the
+room bound, code bound and width plus two. Producing the blueprints
+from the dimensions is not charged, and the gates of a net that a
+command runs at several levels are written once per level. For the three restrictive tables of Section 8 Lean proves the
 common estimate, the three pre-overhead bases at $90\%$ core, the
 $(n+1)^{ab}$ profile count, and the after-slack bases $1.85,1.875,1.995$
 for the leading sum times the profile count and the recursion overhead;
