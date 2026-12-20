@@ -2516,6 +2516,30 @@ import MathProofs.ATSPCore
 #print axioms ATSPCore.Build.laidOut_guessSearch
 #print axioms ATSPCore.Build.laidOut_smallSearch
 #print axioms ATSPCore.Build.LaidOut.time
+#print axioms ATSPCore.Build.LaidOut.unique
+#print axioms ATSPCore.Build.card_room_union
+#print axioms ATSPCore.Build.laidOut_room
+#print axioms ATSPCore.Build.card_searchInputs
+#print axioms ATSPCore.Build.card_frontInputs
+#print axioms ATSPCore.Build.card_evalInputs
+#print axioms ATSPCore.Build.card_fallInputs
+#print axioms ATSPCore.Build.card_recoverInputs
+#print axioms ATSPCore.Build.card_guessInputs
+#print axioms ATSPCore.Build.card_smallInputs
+#print axioms ATSPCore.Build.mem_cells_congr
+#print axioms ATSPCore.Build.mem_biUnion_inst
+#print axioms ATSPCore.Build.search_outside
+#print axioms ATSPCore.Build.front_uses
+#print axioms ATSPCore.Build.mem_frontInputs
+#print axioms ATSPCore.Build.found_mem
+#print axioms ATSPCore.Build.front_outside
+#print axioms ATSPCore.Build.eval_outside
+#print axioms ATSPCore.Build.fall_outside
+#print axioms ATSPCore.Build.mem_recoverInputs
+#print axioms ATSPCore.Build.price_recoverInput
+#print axioms ATSPCore.Build.recover_outside
+#print axioms ATSPCore.Build.guess_outside
+#print axioms ATSPCore.Build.small_outside
 
 open Lean
 
