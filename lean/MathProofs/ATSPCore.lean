@@ -29,6 +29,8 @@ import MathProofs.ATSPCore.CellEmit
 import MathProofs.ATSPCore.CellEmitPrograms
 import MathProofs.ATSPCore.CellTree
 import MathProofs.ATSPCore.CellTreePrograms
+import MathProofs.ATSPCore.CellWrite
+import MathProofs.ATSPCore.CellWritePrograms
 
 /-! Exact structured-core tour solver and component bounds.
 See the preprint and verification record for resource assumptions. -/
