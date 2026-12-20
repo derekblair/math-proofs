@@ -1,0 +1,168 @@
+% Build instructions are in README.md.
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage[hidelinks]{hyperref}
+\setlength{\emergencystretch}{3em}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\DeclareRobustCommand{\lean}[1]{\ifmmode\text{\ttfamily\def\_{\textunderscore\allowbreak}#1}\else\begingroup\ttfamily\def\_{\textunderscore\allowbreak}#1\endgroup\fi}
+\newcommand{\td}{\operatorname{td}}
+\newcommand{\tw}{\operatorname{tw}}
+\newcommand{\dfvs}{\operatorname{dfvs}}
+\newcommand{\LE}{\operatorname{LinExt}}
+\newcommand{\MJ}{\operatorname{MinJump}}
+
+\title{Counting minimum-jump extensions is W[1]-hard already at height two}
+\author{Math Proofs project}
+\date{Preprint, 20 December 2026 \quad (math-proofs PR \#196, verification tranche 1)}
+\hypersetup{pdftitle={Counting minimum-jump extensions is W[1]-hard already at height two},
+  pdfauthor={Math Proofs project}}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+The \emph{jump number} of a poset is the least number of jumps, incomparable consecutive pairs, in a linear extension. The research note of PR~\#196 separates finding from counting: an algorithm finds a minimum-jump extension at bounded Hasse treewidth, while counting the minimum-jump extensions is hard. This paper records what is proved in Lean~4 with Mathlib for the counting side. Every poset $Q$ has a \emph{two-level lift}: a poset $L(Q)$ of height two on a lower and an upper copy of each element, whose covers are the private pairs and the lifted covers of $Q$. The minimum-jump extensions of $L(Q)$ are in exact bijection with the linear extensions of $Q$; the lift has the known optimum (one jump less than its number of elements) and every minimum-jump extension bumps exactly the private pairs. The Hasse diagram of $L(Q)$ has treedepth at most twice that of $Q$, and $L(Q)$ is computed in polynomial time. Consequently, in every cost model, if the number of minimum-jump extensions of a height-two poset is computable in time $f(t)\cdot(|P|+1)^c$ with $t$ the treedepth of its Hasse diagram, then counting the linear extensions of every poset is fixed-parameter tractable in the Hasse treedepth plus the height, and so every problem of W[1] is FPT. Since treewidth is bounded by treedepth, the same holds with the treewidth of the Hasse diagram as parameter. The algorithmic side of the note (the preorder dynamic programme and its running time, the signed counting, the clique-width extensions, the ETH lower bounds) is written only; this paper does not claim it.
+\end{abstract}
+
+\section{Introduction}
+
+A \emph{linear extension} of a finite poset is a total order containing the poset order. A \emph{bump} is a pair of consecutive comparable elements of an extension and a \emph{jump} a pair of consecutive incomparable elements; the jump number is the least number of jumps over all extensions. The note of PR~\#196 gives a deterministic $2^{O(t\log(t+2))}\operatorname{poly}(n)$ algorithm for the jump number when the Hasse diagram has treewidth $t$, and separates finding from counting: counting the minimum-jump extensions is hard already for posets of height two.
+
+This tranche verifies the note and formalizes the largest gap that fits one tranche, the height-two hardness reduction, end to end. The five Lean files of the note check named structural lemmas only (Section~\ref{sec:note}); they are verified by a fresh trust-zero build and a kernel replay, and their main content is re-proved in the project library with the definitions of the library (Sections~\ref{sec:lift}--\ref{sec:codes}). The algorithmic claims of the note are not formalized (Section~\ref{sec:open}).
+
+Everything below is proved unconditionally in Lean with only the three standard axioms. The complexity-theoretic statement is relative to a cost model, as in the Hasse-treedepth paper of PR~\#191: a structure whose fields are laws of running time, satisfied by a concrete tree machine, with W[1] defined through weighted satisfiability of weft-one circuits. We use that development as given and import it; we add no law to the cost model.
+
+\subsection{The statements}
+
+Fix a finite strict order $lt$ on a set $V$; a linear extension is a list of the elements that never places a smaller element after a larger one, as in the library (\lean{HasseTreedepth.exts}, \lean{extCount}). A \emph{bump} of a list $w$ is a consecutive pair $(a,b)$ with $lt\,a\,b$, and \lean{bumps} counts them. The \emph{minimum-jump extensions} \lean{minJumpExts} are the extensions with the most bumps, which have the fewest jumps (\lean{mem\_minJumpExts\_iff\_jumps}), and \lean{minJumpCount} counts them.
+
+\begin{definition}[two-level lift]
+For a relation $P$ on $V$, the lift has the node set $V\times\{\mathrm{lo},\mathrm{hi}\}$ and the order
+\[
+(\text{$a$, lo}) <' (\text{$b$, hi}) \quad\Longleftrightarrow\quad a=b \ \text{or}\ P\,a\,b .
+\]
+\end{definition}
+
+The lift is a strict order of height at most two for every $P$ (\lean{liftIsStrictOrder}, \lean{liftHeightTwo}, \lean{heightLE\_lift}), and every comparability is a cover (\lean{covers\_lift}). For the reduction $P$ is the cover relation of $lt$.
+
+\begin{theorem}[parsimonious lift]\label{thm:parsimony}
+For every finite strict order $lt$,
+\[
+  \#\operatorname{MinJump}\bigl(L(\operatorname{Cov}(lt))\bigr) \;=\; \#\operatorname{LinExt}(lt).
+\]
+\end{theorem}
+
+\noindent (\lean{HasseJump.minJumpCount\_lift}; Theorem~\ref{thm:code} is the form on codes.)
+
+\begin{theorem}[known optimum and unique optimal bump set]\label{thm:optimum}
+Every minimum-jump extension of the lift of $\operatorname{Cov}(lt)$ has $|V|-1$ jumps, and in each of them every lower copy is followed by its own upper copy, so the bumps are exactly the private pairs.
+\end{theorem}
+
+\noindent (\lean{jumps\_minJumpExts\_lift}, \lean{nextOf\_minJumpExts\_lift}.)
+
+\begin{theorem}[structure of the lift]\label{thm:structure}
+The lift of a relation inside a graph of treedepth at most $d$ has Hasse treedepth at most $2d$; the lift has height at most two.
+\end{theorem}
+
+\noindent (\lean{treedepthLE\_lift}, \lean{heightLE\_lift}; on codes, \lean{td\_liftCode}, \lean{height\_liftCode}.)
+
+\begin{theorem}[codes and running time]\label{thm:code}
+For a poset given by its order matrix, the lift is computed in polynomial time in every cost model (\lean{pts\_liftCode}, \lean{pts\_liftPoset}), its code has twice as many elements, and its minimum-jump extensions are as many as the linear extensions of the original poset (\lean{minJumpCountCode\_lift}).
+\end{theorem}
+
+\begin{corollary}[hardness]\label{cor:hard}
+Let $M$ be a cost model. If the number of minimum-jump extensions of a poset of height at most two is computable in time $f(t)\cdot(|P|+1)^c$, where $t$ is the treedepth of its Hasse diagram, then the number of linear extensions of every poset is computable in time $g(\td+h)\cdot(|P|+1)^{c'}$, with $\td$ the Hasse treedepth and $h$ the height. Hence every problem of W[1] is FPT in $M$ (\lean{fpt\_of\_w1\_of\_minJump}, and \lean{fpt\_of\_w1\_of\_minJump\_tree} on the tree machine).
+\end{corollary}
+
+\begin{remark}[treewidth]
+A graph of treedepth $d$ has treewidth at most $d-1$. An algorithm of running time $f(\tw)\cdot n^{c}$ for a graph parameterized by treewidth is therefore an algorithm of running time $f(\td)\cdot n^{c}$ when parameterized by treedepth, and Corollary~\ref{cor:hard} holds with the treewidth of the Hasse diagram in place of $t$. This step is one line of graph theory and is not in Lean; the Lean statement uses the treedepth.
+\end{remark}
+
+\section{The note's Lean files}\label{sec:note}
+
+The note ships five standalone files, each importing all of Mathlib. They were built from scratch with \lean{--trust=0} and replayed into an empty kernel (the record \texttt{VERIFY-196.md} in the repository has the build and replay data). Their axioms are the three standard ones.
+
+\begin{itemize}
+\item \lean{JumpPreorderGlue.lean}: two rational labelings that agree by weak comparison on a common finite bag are carried, by strictly increasing reparametrizations of the rational line, to labelings that coincide on the bag and preserve exactly the comparisons of each side (\lean{glue\_two\_witnesses}, \lean{glue\_union\_witness}). This is the join step of the note's dynamic programme. The programme itself, its states and its running time are not in the file.
+\item \lean{JumpPairLift.lean}: on a partial order, the at most $|V|$ bumps of an order of the lift (\lean{bumpBound}), the equivalence of maximum bumps with packed orders (\lean{packedOfMax}, \lean{maxOfPacked}), the reading of packed orders (\lean{packedOrderIff}), and the exact bijection \lean{orderEquiv} between dense position maps respecting $P$ and dense maximum-bump orders of the lift.
+\item \lean{JumpCountingLift.lean}: the same for a three-level lift, without a bijection.
+\item \lean{HasseTwoProfiles.lean}: a three-cover chain has no cover between its extremities (\lean{noShortcut}); under complete cross adjacency the outgoing rows of a set use at most two profiles (\lean{twoProfiles}); two prescribed consecutive pairs with opposite crossing comparisons force equality (\lean{adjacencyPorts}).
+\item \lean{JumpCliqueExtrema.lean}: rank tests on a complete source--target rectangle reduce to one comparison of attained extrema (\lean{rectangle\_iff}, \lean{rectangle\_iff\_allow\_empty}, \lean{marked\_rectangle\_iff}), and extrema of unions (\lean{union\_high}, \lean{union\_low}).
+\end{itemize}
+
+The bijection \lean{orderEquiv} speaks about \emph{dense position maps}, injective maps onto $\{0,\dots,n-1\}$, not about the lists that the library counts. The library development begins by connecting the two.
+
+\section{Bumps, positions and extensions}\label{sec:positions}
+
+The library counts the extensions of a relation $lt$ on a finite type as lists (\lean{extCount}). A \emph{position map} of a list without repetitions is its index map (\lean{posUnder}); the list \emph{placed} by a dense position map lists the element of position $k$ for $k<n$ (\lean{listUnder}). The two constructions are inverse on extensions (\lean{listUnder\_posUnder}, \lean{posUnder\_listUnder}), so the dense position maps that respect $lt$ are as many as the extensions (\lean{card\_extPos}). The bumps of a list without repetitions are counted by the elements whose successor in the list is above them (\lean{bumps\_eq\_card\_filter}), and for an extension of the whole type this is the size of its \emph{bump set} $\{a : \exists b,\ \lambda(a)+1=\lambda(b)\wedge R\,a\,b\}$ (\lean{bumps\_eq\_card}), the object the note's files count with. Extensions with exactly $k$ bumps are in bijection with the dense position maps with $k$ bumps (\lean{bumpPosEquiv}).
+
+\section{The lift}\label{sec:lift}
+
+\subsection{Comparisons are chains of covers}
+
+In a finite strict order every comparison is a chain of covers (\lean{transGen\_covers}, by induction on the number of elements strictly between). Hence a list of the whole type without repetitions that never places a cover after the element it covers places every smaller element before every larger one (\lean{pairwise\_covers\_iff}), and the extensions of a strict order and of its cover relation coincide (\lean{exts\_covers}, \lean{extCount\_covers}). This is why the reduction may use the cover relation, which keeps the Hasse diagram small, in place of the order.
+
+\subsection{Bumps and packed orders}
+
+A dense order of the lift starts a step of the lift only at lower copies, each at one position, so it has at most $|V|$ bumps (\lean{bumpBound}). An order with $|V|$ bumps is \emph{packed}: every private pair is consecutive (\lean{packedOfMax}). The proof is the note's: the bumps match the lower copies to upper copies; a matching that is not the identity would give a nontrivial permutation cycle of comparisons, which a strict ranking along $P$ forbids (\lean{permutationIdentity}). Here the rank is the number of elements strictly below (\lean{predRank}), so no order instance on $V$ is needed. Conversely the packed orders have $|V|$ bumps (\lean{maxOfPacked}), and reading the positions of the lower copies of a packed order recovers exactly the dense position maps that respect $P$ (\lean{packedOrderIff}). Doubling the positions of a position map gives the packed orders (\lean{expandPair}, \lean{expandDense}, \lean{expandPairPacked}), and a packed dense order is the doubling of the positions of its lower copies (\lean{densePackedReconstruct}).
+
+\subsection{The bijection and parsimony}
+
+The note's bijection \lean{orderEquiv} is re-proved with the library's definitions: the dense position maps respecting $P$ are in bijection with the dense orders of the lift that respect it and have $|V|$ bumps. The lift has at most $|V|$ bumps and some extension attains them (\lean{maxBumps\_lift}), so the orders with $|V|$ bumps are exactly the minimum-jump extensions, and Theorem~\ref{thm:parsimony} follows: $\#\operatorname{MinJump}(L(\operatorname{Cov}(lt)))=\#\operatorname{LinExp}(\operatorname{Cov}(lt))=\#\operatorname{LinExt}(lt)$ (\lean{minJumpCount\_lift}).
+
+An extension of $2|V|$ elements has $2|V|-1$ consecutive pairs, so a minimum-jump extension of the lift has $|V|-1$ jumps (\lean{jumps\_minJumpExts\_lift}); the optimum is known before any counting. In a minimum-jump extension every lower copy is followed by its own upper copy (\lean{nextOf\_minJumpExts\_lift}): the optimal bump set is unique. These are the two extra properties of the note's headline.
+
+\subsection{Height and treedepth}
+
+The lift is a strict order for every relation $P$ (\lean{liftIsStrictOrder}): no two of its steps compose (\lean{liftHeightTwo}), so it is irreflexive and transitive, and it has height at most two (\lean{heightLE\_lift}, by the rank that is $0$ on lower and $1$ on upper copies). An elimination forest of depth $d$ for the Hasse diagram of $lt$ gives one of depth $2d$ for the lift of its covers (\lean{liftForest}, \lean{treedepthLE\_lift}): the upper copy of a vertex is the parent of its lower copy and the upper copy of the vertex's parent is the parent of its upper copy, with depth doubled on upper copies and one less on lower copies; a cover of $lt$ makes its two ends ancestor and descendant in the forest, and a step of the lift joins either the two copies of one vertex or copies of two vertices joined by a cover. Every graph on a finite type has treedepth at most its number of vertices (\lean{treedepthLE\_card}), so the treedepth of the lift is at most twice the treedepth of the original Hasse diagram (\lean{td\_liftCode}).
+
+\section{Codes and running time}\label{sec:codes}
+
+A poset is coded by its order matrix on $\{0,\dots,N-1\}$ (\lean{PosetCode}). The lift of a code has $2N$ elements, the copies of $v$ being $2v$ and $2v+1$ (\lean{liftCode}); its entries are decided by the parity of the indices and a cover bit read from the matrix (\lean{liftCode\_eq\_ofRows}, \lean{isCoverB\_eq}). Minimum-jump counts commute with relabeling (\lean{minJumpCount\_map}), so the coded lift is parsimonious too (\lean{minJumpCountCode\_lift}); it is a poset (\lean{liftCode\_isPoset}), has height at most two (\lean{height\_liftCode}) and Hasse treedepth at most twice the original (\lean{td\_liftCode}).
+
+The built rows are computed in polynomial time in every cost model from the laws of the cost model alone (\lean{pts\_liftRows}, \lean{pts\_liftCode}, \lean{pts\_liftPoset}): entries are read from the rows of the matrix with defaults (\lean{pts\_entry}), a cover bit is a conjunction with the negation of a disjunction over a range (\lean{pts\_anyB}), the rows are two mapped ranges (\lean{PTS.map\_2}), and a code is assembled from a list of rows (\lean{pts\_ofRows}).
+
+\section{The corollary}\label{sec:corollary}
+
+\lean{heightTwoTd} is the parameterized problem of the posets of height at most two, with the treedepth of the Hasse diagram as parameter and the number of elements as size, coded along \lean{Poset}. Its codes have polynomial size. The corollary is the composition of three facts in every cost model $M$:
+\begin{enumerate}
+\item the lift is computed in polynomial time and has polynomial-size codes (\lean{pts\_liftPoset}), its parameter is at most $2(\td+h)$ of the original (\lean{heightTwoTd\_param}) and its size is at most twice the original (\lean{heightTwoTd\_size});
+\item the count of the original poset is the count of the lift (\lean{minJumpCountCode\_lift});
+\item the time bound of a computation is carried along a map with polynomial time, bounded parameter and bounded size (as in \lean{FPTReduction.fpt} of PR~\#191, with a monotone majorant of the bound in place of the bound itself).
+\end{enumerate}
+This gives \lean{fpt\_of\_w1\_of\_minJump}: a computation of the minimum-jump count of height-two posets in time $f(t)\cdot(|P|+1)^c$ gives a computation of the extension count of all posets in time $(C'+\bar f(2k)\,3^c)\cdot(|P|+1)^{c'+c}$ with $k=\td+h$. Composed with \lean{HasseTreedepth.Param.fpt\_of\_w1}, which has no other input, every problem of W[1] is FPT in $M$; on the tree machine, \lean{fpt\_of\_w1\_of\_minJump\_tree}. The cost model gains no law.
+
+The reduction from linear-extension counting to minimum-jump counting is a many-one reduction of functions with a parameter- and size-preserving map, so the hardness holds a fortiori under FPT Turing reductions, the formulation of the note.
+
+\section{What is written only}\label{sec:open}
+
+The following claims of the note are not in Lean and are not claimed here.
+\begin{enumerate}
+\item \textbf{The preorder dynamic programme and its running time.} The path-block lemma (a set of covers is realizable as bumps exactly when its degrees are at most one and its contraction is acyclic, equivalently when rational labels exist with equalities on the set and strict inequalities off it), the states of the programme on a nice tree decomposition, its recurrence and the bound $b^b4^b$ on the number of states are written. Lean has the join step's gluing lemma (\lean{glue\_union\_witness}) and the bump-set characterization of the bumps of an extension. There is no definition of a tree decomposition in the library.
+\item \textbf{The forest modulator.} The note shows that the lift of a decomposition has width $2t+1$ and that a supplied star-forest modulator of size $K$ gives a modulator of size $2K$ to forests of diameter at most five. Lean proves the treedepth bound (Theorem~\ref{thm:structure}), which implies the treewidth bound in the remark after Corollary~\ref{cor:hard}, but neither the width $2t+1$ nor the modulator structure.
+\item \textbf{The counting algorithm for feasible required-bump sets} (the signed preorder extension), its cancellation identity, and its rank and unrank variants.
+\item \textbf{The clique-width extensions} and the orientation lemma converting an undirected expression into a directed one with $4k$ labels; Lean has the two-profile property and the port obstruction only.
+\item \textbf{Both ETH lower bounds}: the six-cycle reduction from directed feedback vertex set, and the reduction from thin Hitting Set with a supplied linear expression. The note's identity $\operatorname{jump}(P(D))=n+2m-1+\dfvs(D)$ is written; the replay \lean{jump\_has\_tw\_eth\_c6\_replay.py} checks it on small digraphs.
+\item \textbf{The exact treewidth parameter.} The Lean corollary is stated with the treedepth; the passage to treewidth is the remark after Corollary~\ref{cor:hard}.
+\item \textbf{Attribution and prior art.} Philip and V\r{a}gset (SoCG 2026, §5 and Table~1) give the tight $2^{\Theta(w\log w)}$ dependence for bipartite alternating-cycle-free (uniquely restricted) matching, with a lower bound already at maximum degree four. The note's six-cycle reduction is a separate, shorter proof of that lower bound and no priority is claimed. No firstness is claimed for the two-level lift either. Two earlier results bound what the present corollary can mean: Dittmer and Pak proved that counting the linear extensions of posets of height two is \#P-complete, resolving the conjecture of Brightwell and Winkler (\href{https://arxiv.org/abs/1802.06312}{arXiv:1802.06312}, Electron.\ J.\ Combin.\ 27 (2020)), and Eiben, Ganian, Kangas and Ordyniak proved that counting linear extensions is not fixed-parameter tractable in the treewidth of the cover graph (\href{https://doi.org/10.4230/LIPIcs.ESA.2016.39}{ESA 2016}). The corollary transfers the second intractability from the extensions of a poset to the minimum-jump extensions of a poset of height two; it does not sharpen either result. Kratsch and Kratsch (IPEC 2013) give parameterized algorithms for the jump number in the poset width, a different parameter.
+\end{enumerate}
+
+\section*{Acknowledgements}
+
+The development imports the Hasse-treedepth development of PR~\#191 (cost models, the tree machine, W[1] and the corollary \lean{fpt\_of\_w1}) and keeps its conventions.
+
+\end{document}

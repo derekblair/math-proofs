@@ -48,7 +48,7 @@ Kratsch–Kratsch [IPEC 2013](https://doi.org/10.1007/978-3-319-03898-8_20) give
 
 For two levels the feasible selected edges are precisely acyclic/uniquely restricted bipartite matchings. The order-based strategy has important prior results: [Burton et al.](https://arxiv.org/abs/1303.7037) give prior bipartite algorithms; [Chaudhary, Sau and Zehavi](https://arxiv.org/abs/2508.12004) give an algorithm on general graphs; [Philip and Vågset, SoCG 2026, §5 and Table 1](https://arxiv.org/html/2603.05406v2#S5) explicitly give **both** the corresponding $2^{O(t\log(t+2))}$ upper and ETH lower for bipartite acyclic matching, even a bounded-degree lower. The bipartite complexity classification here is not new. Their problem permits at most one matching edge incident to a vertex, whereas arbitrary-height jump paths can select one in and one out. Our simple [six-cycle reduction](JUMP-ETH-LOWER.md) supplies a separate proof of that already-known ETH lower, so this draft's general-height exponent is conditionally optimal as well. We do not infer a faster algorithm for general nonbipartite uniquely restricted matching.
 
-The distinct contributions in this draft are the explicit jump algorithm for general posets (including nonnegative binary weights), and the counting contrast via a parsimonious two-level lift. Indexed searches included jump number, Hasse/treewidth and optimal-extension counting, and found the cited 2026 overlap. A separate attempt to use live Google did not return inspectable results; no firstness is asserted. No whole theorem about the running time or counting hardness is Lean-verified.
+The distinct contributions in this draft are the explicit jump algorithm for general posets (including nonnegative binary weights), and the counting contrast via a parsimonious two-level lift. Indexed searches included jump number, Hasse/treewidth and optimal-extension counting, and found the cited 2026 overlap. A separate attempt to use live Google did not return inspectable results; no firstness is asserted. The counting-hardness direction is now Lean-verified end to end in the project library (Section 8); no theorem about the running time of the algorithm is.
 
 ## 5. Reproducibility
 
@@ -63,3 +63,16 @@ The [signed preorder extension](COUNT-FEASIBLE-BUMP-SUBSETS.md) counts realizabl
 The [clique-width extension](DIRECTED-CLIQUE-WIDTH-JUMP.md) optimizes and counts feasible bump sets in FPT time by Hasse clique-width, with no supplied decomposition needed. Its orientation lemma converts a k-label undirected Hasse expression into a directed expression with at most 4k labels. Lean verifies the two-profile property and directed port obstruction; the replay verifies 481 directed terms.
 
 The [explicit extrema algorithm](FAST-JUMP-CLIQUE-WIDTH.md) gives the sharp 2^O(k log k) dependence on a supplied undirected or directed Hasse expression, with matching ETH lower even for linear expressions and height two. It includes exact required-subset histograms, not counts of realizing orders.
+
+## 8. Verified status (verification tranche 1, 20 December 2026)
+
+The five Lean files of this note build from scratch with `--trust=0 -DwarningAsError=true`, each as a module under this directory as root, and replay into an empty kernel through the audit `Jump196Audit.lean`; their axioms are `propext`, `Classical.choice` and `Quot.sound`. One linter warning in `JumpCountingLift.lean` (`packedPos`) was silenced by replacing a `<;>` with `;`; no proof changed.
+
+The counting direction is re-proved in the project library, with the library's definitions of linear extensions (lists) and of cost models, and is the subject of the [paper](../../../preprints/hasse-jump-treewidth/paper.pdf) and the [proof map](../../../lean/docs/hasse-jump.md):
+
+* the two-level lift of the cover relation of a strict order is a strict order of height two whose covers are its steps;
+* its minimum-jump extensions are in exact bijection with the linear extensions of the order (`HasseJump.minJumpCount_lift`); the lift has the known optimum of one jump fewer than elements, and every minimum-jump extension bumps exactly the private pairs;
+* the Hasse diagram of the lift has treedepth at most twice that of the order, and the lift of a coded poset is computed in polynomial time in every cost model;
+* hence, in every cost model, counting minimum-jump extensions of height-two posets in FPT time in the Hasse treedepth makes every problem of W[1] FPT (`HasseJump.fpt_of_w1_of_minJump`). Treewidth is at most treedepth, so the treewidth formulation of Section 3 follows; that step is not in Lean.
+
+Still written only: the path-block lemma, the preorder dynamic programme and its running time, the width `2t+1` and the forest-modulator structure, the signed counting of Section 6, the clique-width extensions of Section 7, and both ETH lower bounds. See [VERIFY-196.md](../../../VERIFY-196.md).

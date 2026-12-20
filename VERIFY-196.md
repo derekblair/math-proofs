@@ -1,0 +1,147 @@
+# PR #196 · Finding versus counting minimum-jump extensions at bounded Hasse treewidth
+
+**PARTIAL.** The note's five Lean files pass a fresh trust-zero build and a kernel replay with the three standard axioms only, and its seven Python replays pass with the counts the PR body states. The note's counting direction is now proved end to end in the project library: for every finite strict order, the minimum-jump extensions of its two-level lift are as many as its linear extensions (`HasseJump.minJumpCount_lift`); the lift has height two, a known optimum (one jump fewer than elements) and a unique optimal bump set; its Hasse diagram has treedepth at most twice the original; the lift of a coded poset is computed in polynomial time in every cost model. Hence, in every cost model, counting the minimum-jump extensions of height-two posets in FPT time in the Hasse treedepth makes every problem of W[1] FPT, on the tree machine as well (`HasseJump.fpt_of_w1_of_minJump`, `fpt_of_w1_of_minJump_tree`), with no input besides the counting algorithm. The cost model and W[1] are those of [VERIFY-191.md](VERIFY-191.md) and gain no law. **Written only:** the note's dynamic programme for the jump number and its running time, the width `2t+1` and the forest-modulator structure of the lift, the signed counting of feasible required-bump sets, the clique-width extensions and both ETH lower bounds. The Lean statement is parameterized by the treedepth; the treewidth formulation follows by `tw ≤ td`, a step not in Lean. See [Remaining gaps](#remaining-gaps).
+
+[Paper](preprints/hasse-jump-treewidth/paper.pdf) · [TeX](preprints/hasse-jump-treewidth/paper.tex) · [Lean proof map](lean/docs/hasse-jump.md) · [Theorem](lean/MathProofs/HasseJump/Hardness.lean) · [The lift](lean/MathProofs/HasseJump/PairLift.lean) · [Parsimony](lean/MathProofs/HasseJump/Counting.lean) · [Covers](lean/MathProofs/HasseJump/Covers.lean) · [Treedepth](lean/MathProofs/HasseJump/Treedepth.lean) · [Codes](lean/MathProofs/HasseJump/Codes.lean) · [Bumps and positions](lean/MathProofs/HasseJump/Basic.lean) · [Audit](lean/HasseJumpAudit.lean) · [Research note](research/reports/2026-11-29-hasse-jump-treewidth/README.md)
+
+## Statement check of the PR body
+
+| Claim of the PR body | Status | Evidence |
+|---|---|---|
+| Deterministic $2^{O(t\log(t+2))}\operatorname{poly}(n)$ preorder dynamic programme finds an optimal linear extension for a poset of Hasse treewidth $t$, also with nonnegative binary bump weights | **Written only.** No state space, recurrence, decomposition or running time is in Lean. Lean has the join step's gluing of rational labels on a bag (`JumpPreorderGlue.glue_union_witness`) and, new, the identification of the bumps of an extension with its bump set (`HasseJump.bumps_eq_card`). The library has no tree decomposition. | Replay `jump-dp-replay.py`: 2,280 DP objectives against literal enumeration, 70 gadget cases, 76 pair-lift counts — passes. |
+| Counting optimal extensions is #W[1]-hard under FPT Turing reductions at height two | **Proved**, in every cost model, with W[1] of #191; the reduction is a many-one reduction of the counting functions, so hardness under Turing reductions follows. | `fpt_of_w1_of_minJump`, `fpt_of_w1_of_minJump_tree` |
+| … even with a known optimum | **Proved.** Every minimum-jump extension of the lift has $\lvert V\rvert-1$ jumps. | `jumps_minJumpExts_lift` |
+| … and a unique optimal bump set | **Proved.** In every minimum-jump extension of the lift each lower copy is followed by its own upper copy. | `nextOf_minJumpExts_lift` |
+| Two-level split is parsimonious | **Proved.** `minJumpCount (LiftRel (Covers lt)) univ = extCount lt univ`; on codes `minJumpCountCode (liftCode P) = P.count`. | `minJumpCount_lift`, `minJumpCountCode_lift`, `minJumpCount_map` |
+| Preserves bounded Hasse treedepth | **Proved**: at most twice. | `treedepthLE_lift`, `td_liftCode` |
+| Preserves bounded Hasse treewidth | Not in Lean; follows from the treedepth bound and $\tw\le\td$ (one line, stated in the paper). The note's direct construction, width at most $2t+1$, is written only. | — |
+| Preserves bounded pathwidth and forest modulators | **Written only.** | — |
+| Bipartite ETH lower bound attributed to Philip–Vågset; separate six-cycle derivation | **Written only.** The attribution is in the note and was kept; no firstness is claimed. | Replay `jump_has_tw_eth_c6_replay.py`: 70 digraphs — passes. |
+| Lean checks rational join gluing | **Verified.** | `JumpPreorderGlue.lean`, 4 theorem queries, standard axioms |
+| Full exact height-two optimal-order bijection | **Verified.** `JumpPairLift.orderEquiv` is a bijection between dense position maps respecting `P` and dense maximum-bump orders of the lift. It speaks about position maps; new in the library: position maps and list extensions are inverse readings of the same extensions (`extPosEquiv`, `card_extPos`, `bumpPosEquiv`). | `JumpPairLift.lean`, `JumpPairLift.Dense` |
+| Triple lift | **Verified, but it proves no bijection and no counting theorem**: bump bound, packed equivalences and the order reading only. The PR body's "triple lift" is not used by any headline claim. | `JumpCountingLift.lean` |
+| Replays 2280 DP objectives, 5450 required-edge subsets, 76 pair-lift counts, C6 checks | **Run, all pass**, and the counts are as stated: 2,280; 5,450 on 408 posets (and 456 triple lifts); 76; 70. | 20 December 2026, 07:28–07:31 UTC |
+| Signed rank projection counts feasible required-bump subsets | **Written only.** | Replay `jump-signed-selection-replay.py`: 1,172 histograms — passes; `jump_required_subsets_signed_replay.py`: 408 Hasse graphs and one join — passes. |
+| Clique-width extension | **Written only.** Lean has the two-profile property and the port obstruction (`HasseTwoProfiles.lean`) and the extrema tests (`JumpCliqueExtrema.lean`). | Replay `directed_hasse_profile_replay.py`: 481 terms — passes; `jump-clique-extrema-replay.py`: 88 histograms — passes. |
+
+One repair to the note: `JumpCountingLift.lean`, line 155 (`packedPos`), used `tac1 <;> tac2` where `;` suffices, which the `unnecessarySeqFocus` linter reports; under `-DwarningAsError=true` the file failed to build. The `<;>` was replaced by `;`; no proof changed. The note's own `check.sh` does not use that flag and passed before. The note's `check.sh` builds with `lake env lean` without `--trust=0`; the build below adds it.
+
+The replays were read before running: none writes files, opens network connections or starts processes. They were run once, in the note's directory, with `timeout 1200 python3 <script>`; the slowest took 2 min 39 s (`jump-clique-extrema-replay.py`), the others under 15 s.
+
+## What the kernel checked
+
+```lean
+HasseJump.fpt_of_w1_of_minJump (M : CostModel)
+    (hmin : FPTComputable M heightTwoTd fun q : {Q : Poset // Q.code.height ≤ 2} =>
+      minJumpCountCode q.1.code) :
+    FPTComputable M posets (fun P : Poset => P.code.count)
+
+HasseJump.fpt_of_w1_of_minJump_tree
+    (hmin : FPTComputable treeModel heightTwoTd fun q : {Q : Poset // Q.code.height ≤ 2} =>
+      minJumpCountCode q.1.code) :
+    ∀ P, W1 treeModel P → FPT treeModel P
+```
+
+The [audit](lean/HasseJumpAudit.lean) restates the definitions by `rfl` and `Iff.rfl`: bumps of a list, jumps, dense position maps, the lift, packed orders, the bump set, the greatest number of bumps, the minimum-jump extensions and their count, covers, `minJumpCountCode`, the code of the lift, the problem `heightTwoTd`, and `FPTComputable` with its bound written out. It restates the parsimonious lift, the known optimum, the unique bump set, the height and treedepth bounds, the polynomial-time construction and the corollary with its conclusion `∀ P, W1 M P → FPT M P`.
+
+* **Bumps and jumps** ([Basic.lean](lean/MathProofs/HasseJump/Basic.lean)). `bumps lt w` counts the consecutive pairs `a, b` of `w` with `lt a b`. `jumps lt w = w.length - 1 - bumps lt w`. The minimum-jump extensions of a set are its extensions with the most bumps; this is the set of extensions with the fewest jumps (`mem_minJumpExts_iff_jumps`).
+* **Two readings of an extension.** The library counts extensions as lists. A list without repetitions gives its index map (`posUnder`); a dense position map places a list (`listUnder`). The two are inverse on extensions, so the dense position maps respecting `lt` are as many as the extensions (`card_extPos`). The bumps of a list without repetitions are counted by the elements whose successor is above them (`bumps_eq_card_filter`), which for an extension of the whole type is the size of its bump set, the object the note's files count (`bumps_eq_card`). Extensions with `k` bumps are in bijection with the dense position maps with `k` bumps (`bumpPosEquiv`).
+* **The lift** ([PairLift.lean](lean/MathProofs/HasseJump/PairLift.lean)). `LiftRel P` relates `(a, false)` to `(b, true)` when `a = b` or `P a b`. It is a strict order of height at most two for every `P` (`liftIsStrictOrder`, `liftHeightTwo`, `heightLE_lift`) and its covers are its steps (`covers_lift`). The note's `orderEquiv` is re-proved with the rank of a vertex taken as its number of predecessors, so that no order instance is needed (`packedOfMaxOrder`).
+* **Parsimony** ([Counting.lean](lean/MathProofs/HasseJump/Counting.lean)). `maxBumps_lift`: the lift of the covers of a strict order has at most `|V|` bumps and some extension attains them, so the minimum-jump extensions are exactly the orders with `|V|` bumps; `minJumpCount_lift` composes the three bijections. `jumps_minJumpExts_lift` and `nextOf_minJumpExts_lift` give the two extra properties of the headline.
+* **Covers** ([Covers.lean](lean/MathProofs/HasseJump/Covers.lean)). In a finite strict order every comparison is a chain of covers (`transGen_covers`, by induction on the number of elements in between), so a list of the whole type without repetitions places every smaller element before every larger one as soon as it places every cover before the element it covers (`pairwise_covers_iff`), and the extensions of the order and of its cover relation coincide (`exts_covers`, `extCount_covers`). This is what lets the reduction lift the cover relation and keep the Hasse diagram small.
+* **Treedepth** ([Treedepth.lean](lean/MathProofs/HasseJump/Treedepth.lean)). `liftForest` turns an elimination forest of depth `d` for a graph into one of depth `2d` for the lift of every relation inside the graph: an upper copy is the parent of its lower copy, the upper copy of the parent of a vertex is the parent of its upper copy, and the ancestor chains of the copies follow those of the forest (`anc_lift_true`). Every graph on a finite type has treedepth at most its number of vertices (`treedepthLE_card`, by the forest that links each index to its predecessor), so `td_liftCode` bounds the treedepth of the coded lift by twice the treedepth of the coded order.
+* **Codes** ([Codes.lean](lean/MathProofs/HasseJump/Codes.lean)). `liftCode P` has `2N` elements, the copies of `v` being `2v` and `2v + 1` (`copy`, `copyE`), and its entries are decided by the parities of the indices and a cover bit read from the matrix (`liftCode_eq_ofRows`, `isCoverB_eq`). Minimum-jump counts commute with relabeling (`minJumpCount_map`), so the coded lift is parsimonious (`minJumpCountCode_lift`), a poset (`liftCode_isPoset`), of height at most two (`height_liftCode`) and of Hasse treedepth at most twice the original (`td_liftCode`). `pts_liftCode` and `pts_liftPoset` prove the construction polynomial in every cost model from the laws of the cost model, which gain no law: entries are read from the rows with defaults (`pts_entry`), a cover bit is a conjunction with the negation of a disjunction over a range (`pts_anyB`), the rows are two mapped ranges, and a code is assembled from a list of rows (`pts_ofRows`).
+* **The corollary** ([Hardness.lean](lean/MathProofs/HasseJump/Hardness.lean)). `heightTwoTd` is the parameterized problem of the posets of height at most two, with the Hasse treedepth as parameter and the number of elements as size. `fpt_of_w1_of_minJump` composes: the lift in polynomial time (`pts_liftPoset`), its parameter at most `2 (td + h)` (`heightTwoTd_param`), its size at most twice the original (`heightTwoTd_size`), the count of the order equal to the count of the lift, and the time bound carried along a map with polynomial time, bounded parameter and bounded size, with the monotone majorant `sup f` of the bound in place of the bound. The resulting bound is `(C' + sup f (2k) · 3^c) · (|P| + 1)^(c' + c)` with `k = td + h`. Composing with `HasseTreedepth.Param.fpt_of_w1`, whose only input is the counting algorithm, gives `∀ P, W1 M P → FPT M P`.
+
+## Remaining gaps
+
+**G1 (open). The algorithm.** The path-block lemma, the states of the programme on a nice tree decomposition, its recurrence and its running time are written only. The library has no tree decomposition; the join step's gluing lemma and the bridge from bumps to bump sets are proved. A tranche would need tree decompositions, the path-block lemma (degrees at most one and an acyclic contraction, equivalently rational labels with equalities on the set and strict inequalities off it), and the recurrence. The nonnegative-weight variant is not in Lean.
+
+**G2 (open). The structure of the lift beyond treedepth.** Width at most `2t+1` for the lifted decomposition, pathwidth, and the modulator of size `2K` to forests of diameter at most five are written only. The treedepth bound is proved, which gives the treewidth bound up to the one-line `tw ≤ td`, not in Lean.
+
+**G3 (open). Treewidth as the parameter in Lean.** The Lean corollary uses the treedepth. A treewidth statement needs treewidth in Lean and `tw ≤ td`.
+
+**G4 (open). The signed counting, the clique-width extensions and both ETH lower bounds** are written only; see the statement check. The source of the hardness in the note is the interval-star reduction of draft #194 with a star modulator; in Lean it is the Hasse-treedepth family of #191. The forest-modulator route is not formalized.
+
+**G5 (closed). Counting minimum-jump extensions is hard at height two, with the known optimum and the unique optimal bump set.** `fpt_of_w1_of_minJump`, `jumps_minJumpExts_lift`, `nextOf_minJumpExts_lift`.
+
+Outside the headline and not checked: the running time of the seven replays as evidence for the written algorithms (they are enumerated checks on small inputs), and the novelty of the two-level lift, for which no firstness is claimed. Prior art found on 20 December 2026 by two web searches: Dittmer and Pak, counting linear extensions of posets of height two is #P-complete (arXiv:1802.06312); Eiben, Ganian, Kangas and Ordyniak, counting linear extensions is fixed-parameter intractable in the treewidth of the cover graph (ESA 2016); the arboreal jump number (arXiv:2209.01270) is a different problem. Both are cited in the paper.
+
+## Provenance and integration
+
+Incoming draft [#196](https://github.com/derekblair/math-proofs/pull/196) at `828b529b1b` adds one directory, [research/reports/2026-11-29-hasse-jump-treewidth](research/reports/2026-11-29-hasse-jump-treewidth/), with the note (`README.md` and four Markdown files), five Lean files, `check.sh` and seven Python replays. Merge `59ad56754c` first brought in master `0129199622` without conflicts. The note's Markdown, `check.sh` and replays are unchanged; its `README.md` gains Section 8 (verified status) and two corrected sentences; `JumpCountingLift.lean` has the linter repair; `Jump196Audit.lean` is added to the directory as the audit of the five files.
+
+This tranche adds seven modules under [lean/MathProofs/HasseJump/](lean/MathProofs/HasseJump/), the umbrella [HasseJump.lean](lean/MathProofs/HasseJump.lean), one import in `lean/Mathproofs.lean`, the audit [HasseJumpAudit.lean](lean/HasseJumpAudit.lean), the proof map [hasse-jump.md](lean/docs/hasse-jump.md), the paper with its README under [preprints/hasse-jump-treewidth/](preprints/hasse-jump-treewidth/), one entry in `CONTENTS.md`, and this record.
+
+| Module | Lines | Declarations | Theorems | Content |
+|---|---:|---:|---:|---|
+| `Basic` | 427 | 88 | 70 | bumps, jumps, successors, dense position maps; lists and position maps as inverse readings of extensions; bumps as a bump set |
+| `PairLift` | 391 | 68 | 59 | the two-level lift: strict order of height two, covers are steps, bump bound, packed orders, the bijection |
+| `Covers` | 129 | 17 | 15 | comparisons are chains of covers; extensions of the order and of its covers coincide |
+| `Counting` | 267 | 45 | 39 | minimum-jump extensions, the parsimonious lift, known optimum, unique optimal bump set |
+| `Treedepth` | 181 | 29 | 24 | the lift of an elimination forest, height of the lift |
+| `Codes` | 522 | 76 | 61 | relabeling, `treedepthLE_card`, the coded lift and its properties, the polynomial-time construction |
+| `Hardness` | 113 | 17 | 13 | the problem `heightTwoTd`, the lift in polynomial time, the corollary and its tree-machine form |
+| `HasseJump` (umbrella) | 7 | 0 | 0 | imports |
+
+Every declaration of the seven modules is inside `namespace HasseJump`, including the `Fintype` instances of `Basic.lean` (`extPosFintype`, `bumpPosFintype`) and the `DecidableRel` instances of `Covers.lean` and `Codes.lean`, so the tranche adds no root-level name and no name to a namespace of Mathlib. The development compiles, one process at a time, ran before the final build without the lock: the 44 `HasseTreedepth` modules into scratch (19 December 2026, 19:02–19:06 UTC), then the seven new modules and the audit as they were written, then the note's six modules.
+
+## Fresh build, audit and replay
+
+Verified on nibbles, 20 December 2026 UTC, from 09:27:34 to 10:13:35, on the sources at head `9d75bddad631b727f682a507822b503417028662`; the commits made after the run change no Lean input. **Lock.** The global `/tmp/math-lean-build.lock` was held by another lane when the run was ready at 08:27:05 UTC. The run waited for it, without a private fallback, and acquired it at 09:27:34 UTC, after 60 minutes 29 seconds. The fresh builds, the audits and the two replays held it from 09:27:34 to 10:13:35 UTC and released it; it was free at the next probe. Before each step this run waited for at least 8 GiB of available memory, since other lanes hold swap full and available memory is the guard. The smallest sample of available memory at a check was 21,916,296 kB; the gate never waited. The free space on the root filesystem was 160,106,082,304 bytes when the lock was acquired and 160,199,761,920 bytes at the end, above the 100 GiB floor. Build outputs went to session scratch under `~/projects/math/working/scratch-196/`. The note's `check.sh` was not run as a script; its steps were, with `--trust=0` and `-DwarningAsError=true`, from fresh copies. Local verification was independent of GitHub Actions.
+
+Earlier uses of the lock by this lane, for the record: on 19 December 2026 a first invocation acquired the lock at 18:58:33 UTC and released it at 19:00:15 UTC without compiling anything (a units error in the memory gate of the first version of the build script); a second acquired it at 19:17:41 UTC and built the note's five files until 19:31:59 UTC, which is when `JumpCountingLift.lean` failed under `-DwarningAsError=true` (the linter repair above). The paper was built twice with Tectonic 0.17.0 outside the lock; it is not a Lean build.
+
+1. Used elan Lean 4.35.0 (`leanprover--lean4---v4.35.0`) and Mathlib `56a005855ea17e0b0958f73ec801ae140b0a1679`. The dependency libraries came read-only from an existing project checkout on nibbles. All nine of its dependency checkouts matched `lean/lake-manifest.json` and were clean. They hold 9,049 dependency `.olean` files; the SHA-256 of the sorted list of their per-file SHA-256, taken relative to the packages directory, was `5ee8ada5ce03c010a5a3df1e98cd3ad61f0bed5d1634413713ea0fcf7878acb4`.
+2. Copied the 51 library modules and the audit, and the note's five files and their audit, into fresh directories. Compiled the library from an empty output tree in import order, in 52 invocations, with only that tree added to `LEAN_PATH`. Each invocation used `lean -j2 --trust=0 -s 65536 -DwarningAsError=true -R SRC -o OUT/MODULE.olean -i OUT/MODULE.ilean MODULE.lean`. The 52 module logs were empty except the audit's two lines; the 52 modules took 124.0 seconds in total. The slowest module, `BuildGadget`, took 8.80 s; the largest peak memory was that of `BuildGadget`, 3,340,172 kB. The new modules took 1.33 s (`Basic`), 1.28 s (`PairLift`), 0.85 s (`Covers`), 1.01 s (`Counting`), 0.86 s (`Treedepth`), 1.48 s (`Codes`) and 1.32 s (`Hardness`), with peaks of 1,883,832 kB, 1,885,984 kB, 1,869,496 kB, 1,882,068 kB, 1,880,248 kB, 2,006,680 kB and 3,227,748 kB; the audit took 1.52 s with a peak of 3,227,528 kB. Every copied input was compared byte for byte with the worktree after the run.
+3. Compiled the note's five files and their audit from an empty output tree, in 6 invocations, with the same flags, each file as a module under the note's directory as root. They took 704.7 seconds in total, since each imports all of Mathlib: `JumpPreorderGlue` 117.8 s, `JumpPairLift` 135.0 s, `JumpCountingLift` 110.5 s, `HasseTwoProfiles` 106.5 s, `JumpCliqueExtrema` 112.6 s, `Jump196Audit` 122.2 s; the largest peak was that of `HasseTwoProfiles`, 3,984,704 kB. The five files' logs contain their 29 `#print axioms` lines only; all name subsets of `[propext, Classical.choice, Quot.sound]`.
+4. Ran `lean --trust=0 -s 65536 -DwarningAsError=true` on the library audit (as the module `HasseJumpAudit`). It passed at 09:29:39 UTC. The library modules make no explicit `#print axioms` queries; the audit makes one `collectAxioms` sweep over every declaration of the 51 modules, private ones included, rejecting any axiom outside `[propext, Classical.choice, Quot.sound]` and counting modules, declarations and theorems per module. Its computability check printed `bumps [1,2,3] = 2, [2,1,3] = 1, [3,2,1] = 0; lift rows of 0 < 1: 4 rows of 4; cover bits of 0 < 1 < 2: true true false`.
+5. Ran `leanchecker --fresh -v HasseJumpAudit`. It imports the umbrella and the Hasse-treedepth family and replays every constant of its import closure, Mathlib included, into an empty kernel environment. The replay passed at 09:45:32 UTC with exit 0, after 248.7 seconds. A replay of the nonexistent module `MathProofs.HasseJump.Missing` was refused with exit 1.
+6. Ran `leanchecker --fresh -v Jump196Audit`. It imports the note's five files and replays their import closure, which is all of Mathlib. The replay passed at 10:13:33 UTC with exit 0, after 1,681 seconds (28 minutes). A development replay of the same audit, on the same sources, had passed outside the lock between 08:25:36 and 09:02:49 UTC (37 minutes, beside other lanes' builds).
+
+| Note modules (import closure: all of Mathlib) | Modules | Declarations | Theorems |
+|---|---:|---:|---:|
+| `JumpPreorderGlue`, `JumpPairLift`, `JumpCountingLift`, `HasseTwoProfiles`, `JumpCliqueExtrema` | 5 | 135 | 112 |
+
+```text
+modules=5 declarations=135 theorems=112 axioms=#[propext, Classical.choice, Quot.sound]
+```
+
+| Project modules in the import graph of `HasseJumpAudit` | Modules | Declarations | Theorems |
+|---|---:|---:|---:|
+| The seven `HasseJump` modules | 7 | 340 | 281 |
+| The 43 `HasseTreedepth` modules they import (unchanged from #191) | 43 | 5,033 | 3,562 |
+| With the `HasseJump` umbrella | 51 | 5,373 | 3,843 |
+
+```text
+modules=51 declarations=5373 theorems=3843 axioms=#[propext, Classical.choice, Quot.sound]
+```
+
+The seven modules, the umbrella and the audit (2,245 lines) contain no `sorry`, `admit`, `native_decide` or `unsafe`, and no `axiom` declaration; the word `axiom` occurs in the audit's sweep and in docstrings. The note's five files (896 lines) likewise; the word `admit` occurs in a docstring of `JumpCliqueExtrema.lean` ("the three remaining rectangles admit independent empty-safe extremum tests"). The verification changes pass `git diff --check`.
+
+## Replays
+
+Run once, 20 December 2026 UTC, 07:28–07:31, from the note's directory with Python 3.12.3, each under `timeout 1200`, all with exit 0:
+
+| Script | Result line | Seconds |
+|---|---|---:|
+| `jump-dp-replay.py` | 2280 weighted/unweighted DP-to-literal checks; 70 height-two gadget checks; 76 literal pair-lift count checks | 1 |
+| `jump-hasse-witness-replay.py` | verified 5450 required adjacency subsets on 408 posets; 456 triple lifts; malformed cycles/loops rejected | 14 |
+| `jump_has_tw_eth_c6_replay.py` | 70 directed graphs checked by exhaustive matching and subset search | < 1 |
+| `jump-signed-selection-replay.py` | 1172 exact feasible-subset and weighted-optimum histograms vs all literal orders | 1 |
+| `jump_required_subsets_signed_replay.py` | 408 Hasse graphs through order 5 passed signed ranks vs direct linear orders; a genuine two-child join passed | < 1 |
+| `directed_hasse_profile_replay.py` | 481 directed terms verified, 480 randomized Hasse DAGs, 359 two-profile fibers | < 1 |
+| `jump-clique-extrema-replay.py` | 88 explicit clique-extrema DP histograms match literal linear extensions/subsets | 159 |
+
+## The paper
+
+[paper.pdf](preprints/hasse-jump-treewidth/paper.pdf): 6 pages, letter. Built twice from [paper.tex](preprints/hasse-jump-treewidth/paper.tex) with Tectonic 0.17.0 (`--only-cached --untrusted --keep-logs`, `SOURCE_DATE_EPOCH=1797907200`, an empty `fontconfig` file) in fresh scratch directories; the two PDFs are identical and equal to the committed one. No LaTeX warnings.
+
+| File | SHA-256 |
+|---|---|
+| `paper.tex` | `747cbd9a4a317eb784238030e876acb8d1757e7546de39f50b23ccd6fd4d5963` |
+| `paper.pdf` | `a455259689f110c9bdeee9e7680f92aaff1f1e076ee36cf4e0a8324cfc01c18e` |
+| `lean/HasseJumpAudit.lean` | `58b2031cf792c556b85041d354617a68b14cdf9529232be83444276c1a63657c` |
+| `Jump196Audit.lean` (note directory) | `2fde5d6af0c3f9df0b06b1a5c8656829d4b3c52055199f5e17c4f16190dda430` |
+
+The paper claims only what is proved: Section 7 lists the seven written-only items. The Lean statements are quoted with their names.
