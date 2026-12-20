@@ -1,6 +1,6 @@
 # PR #181 · Exact polynomial-space directed TSP with a structured core
 
-**PARTIAL.** Lean proves an attained optimum for every supplied core size. The main and overlay schedules now start from variable-length bit strings. Lean checks their time estimates and polynomial storage with Boolean programs and assigned control costs. Every stored program, the signed matcher included, is now generated from one set of gate constructions, from widths or from label and port orders, and has compiled code. One command on Boolean cells decodes the binary depth and budget, runs the recognition search and, on success, passes the found mask through the detector and the interface circuit to the ports of the optimization schedule. Another cell command runs the midpoint evaluator of that schedule at every depth, from a packed price table, a letter mask and two endpoints, within a polynomial multiple of the number of calls of its recursion. A third continues after the search. It counts the found core, chooses between the optimization schedule and the one-path fallback by chains of tests, and runs the fallback on cells. The optimization schedule enters it as an explicit hypothesis. The five rates apply to schedule ticks up to polynomial factors. Without a supplied core, types or tables, Lean now recognizes a one-sided typed core with at most $a$ row types from the prices alone, proves its failure case and its call bounds, and composes it with one optimization on the original prices. It also proves the common estimate of the three more restrictive tables, their pre-overhead bases at 90% core, the count of profile tables, and the after-slack bases $1.85/1.875/1.995$ for the leading sum times the profile count and the recursion overhead. Uniform bit complexity, the outside-parameter method and the restricted cover/matching/transport/color specializations remain open. For a fixed type map the rectangle and triangle tests are a generated program; for an unknown type map the agreement test of each guess is one too, and the deletion search with it runs once per guess inside one enumeration level per component of the guess on the cell machine, within the number of guesses times the steps of one search plus one overhead per level. That search fails exactly when the abstract search over guesses fails. Where the target has at most $2a$ labels the recognizer enumerates exact-size sets and type maps; on cells this enumeration is a search over candidates, each a choice of $k$ positions and one type per position tested by a generated Boolean program, run inside one enumeration level per position and per type. It fails exactly when the abstract enumeration fails, otherwise returns a typed core of exactly $k$ labels, and takes at most $(n+1)^k(a+1)^k$ times the steps of one candidate plus one overhead per position. The composition of the typed recognizers with the optimization on cells remains open. A construction model now charges the construction of a program from its blueprint on cells: a command fixed by the instruction bound and two widths writes the dense code of the program, one block per bit of its image, within the fifth power of the largest dimension plus two and no cell besides blueprint and code; a written code store determines the program; and the candidate test, the fixed-map engine, the walk oracle, the detector, the interface circuit, the matcher, the guard, the sum and minimum programs, the selection step and the engine of one guess are constructed within the time of their gate bounds. The construction of a command tree is charged in the same model: a cell command fixed by a bound on the nodes, two widths and a room of cells writes the image of a command, one slot per node in preorder, from its blueprint in one block per bit and no other cell; the written cells determine the command among those of at most that many nodes, loop bounds below $2^v$ and cells in the room; and each of the seven cell commands lies in a room of cells bounded in its dimensions and is laid out within its code bound and a width of its dimensions and constructed within the fifth power of the largest of the room bound, that code bound and that width plus two. Producing the blueprints from the dimensions is not charged, and the gates of a net that a command runs at several levels are written once per level. Keep the draft open.
+**PARTIAL.** Lean proves an attained optimum for every supplied core size. The main and overlay schedules now start from variable-length bit strings. Lean checks their time estimates and polynomial storage with Boolean programs and assigned control costs. Every stored program, the signed matcher included, is now generated from one set of gate constructions, from widths or from label and port orders, and has compiled code. One command on Boolean cells decodes the binary depth and budget, runs the recognition search and, on success, passes the found mask through the detector and the interface circuit to the ports of the optimization schedule. Another cell command runs the midpoint evaluator of that schedule at every depth, from a packed price table, a letter mask and two endpoints, within a polynomial multiple of the number of calls of its recursion. A third continues after the search. It counts the found core, chooses between the optimization schedule and the one-path fallback by chains of tests, and runs the fallback on cells. The optimization schedule enters it as an explicit hypothesis. The five rates apply to schedule ticks up to polynomial factors. Without a supplied core, types or tables, Lean now recognizes a one-sided typed core with at most $a$ row types from the prices alone, proves its failure case and its call bounds, and composes it with one optimization on the original prices. It also proves the common estimate of the three more restrictive tables, their pre-overhead bases at 90% core, the count of profile tables, and the after-slack bases $1.85/1.875/1.995$ for the leading sum times the profile count and the recursion overhead. Uniform bit complexity, the outside-parameter method and the restricted cover/matching/transport/color specializations remain open. For a fixed type map the rectangle and triangle tests are a generated program; for an unknown type map the agreement test of each guess is one too, and the deletion search with it runs once per guess inside one enumeration level per component of the guess on the cell machine, within the number of guesses times the steps of one search plus one overhead per level. That search fails exactly when the abstract search over guesses fails. Where the target has at most $2a$ labels the recognizer enumerates exact-size sets and type maps; on cells this enumeration is a search over candidates, each a choice of $k$ positions and one type per position tested by a generated Boolean program, run inside one enumeration level per position and per type. It fails exactly when the abstract enumeration fails, otherwise returns a typed core of exactly $k$ labels, and takes at most $(n+1)^k(a+1)^k$ times the steps of one candidate plus one overhead per position. The composition of the typed recognizers with the optimization on cells remains open. A construction model now charges the construction of a program from its blueprint on cells: a command fixed by the instruction bound and two widths writes the dense code of the program, one block per bit of its image, within the fifth power of the largest dimension plus two and no cell besides blueprint and code; a written code store determines the program; and the candidate test, the fixed-map engine, the walk oracle, the detector, the interface circuit, the matcher, the guard, the sum and minimum programs, the selection step and the engine of one guess are constructed within the time of their gate bounds. The construction of a command tree is charged in the same model: a cell command fixed by a bound on the nodes, two widths and a room of cells writes the image of a command, one slot per node in preorder, from its blueprint in one block per bit and no other cell; the written cells determine the command among those of at most that many nodes, loop bounds below $2^v$ and cells in the room; and each of the seven cell commands lies in a room of cells bounded in its dimensions and is laid out within its code bound and a width of its dimensions and constructed within the fifth power of the largest of the room bound, that code bound and that width plus two. The blueprints are now written on cells as well. A command fixed by a program, the instruction bound, the two widths and the input order writes the numbers of the inputs, then the blueprint of the program in one gate per bit, then, by the emitter, its image, from every store, within the sixth power of the largest dimension plus two, and the written cells determine the program. A second writer is fixed by the two types, the instruction bound, the two widths and the input order alone and writes the blueprint from a description of the program on cells, one gate per tag, table and register bit and one per input per bit of an input's number, within three steps per bit more than there are inputs. A command fixed by a command tree, the node bound, the two widths, the layout and the numbering writes the numbers of the lines of a room, then the blueprint of the nodes in one gate per bit, then its image, from every store within the sixth power of the largest of the room's size, the node bound and the width plus two; each of the seven cell commands is assembled from its room within the sixth power of the largest of its room bound, code bound and width plus two. Producing a program, a command or a description from the dimensions, the gate constructions, is not charged, and the gates of a net that a command runs at several levels are written once per level. Keep the draft open.
 
 [Paper](preprints/atsp-additive-core/paper.pdf) · [Source](preprints/atsp-additive-core/paper.tex) · [Proof map](lean/docs/atsp-additive-core.md) · [Library](lean/MathProofs/ATSPCore.lean) · [Audit](lean/ATSPCoreAudit.lean) · [Dossier](research/reports/2026-11-29-additive-core-tsp/README.md)
 
@@ -183,11 +183,19 @@ $$
 
 `cell_smallSearch` collects the charges for the canonical orders. `smallSearchCmd` has at most `smallCode n k a b` commands: the body's `smallBodyCode n k a b` $=2\,\mathrm{candCost}\,+2n+13$ and, per position, $12n+23$ for its level and $12a+23$ for the level of its type. It mentions at most `smallCells n k a b` $=\mathrm{candCost}\,+n+4+k(n+a+4)$ cells besides the inputs: the registers, the zero cell, the result cells, the two flags and the hit cell, and per position one pending cell per position cell, one per type cell and two flags per level. It takes at most `smallTime n k a b` steps. `smallTime_le` bounds this for any $k$ by $(n+1)^k(a+1)^k$ times `smallBodyTime n k a b` $=\mathrm{candCost}\,+n+5$ plus $7n+7a+16$ per position, charging each level its factor on the body and one overhead per level, and `smallTime_closed` bounds it for $k\le2a$ by $(n+1)^{2a}(a+1)^{2a}$ times that much, the bound of `Typed.recognition_calls` on the exact-size case. The cell enumeration visits every ordered choice of $k$ positions with a type each, so it charges within the closed form of the abstract count and not within $\binom nk a^k$ itself. The command is fixed by the label count, the positions, the types, the width and the orders, and its construction is not charged. The composition of this recognizer with the optimization on cells does not yet run on cells.
 
-**The construction model.** `ATSPCore.Build` charges the construction of a program on the cell machine. The code cells of a net `c` with at most `k` instructions over `I` and `O` are its dense image (`Build.Code` is `Meter.image`'s domain), so by `Meter.image_unique` a store holding the image of `c` holds no other net with at most `k` instructions (`loaded_unique`). Its *blueprint* `blueprint enc c k q w` names each operand by two tag cells (`isLow`, `isInput`) and a binary index: the input's number under `enc` in `q` cells, or the register's offset in `w` cells; an empty slot carries the constant pin. `CellBlocks` supplies the blocks: `andLits` clears a cell and conjoins into it the literal tests `s (src b) = lit b` (`run_andLits`), so a test needs no cell beyond its target, and `each_blocks` composes a list of blocks on mutually disjoint cells, each running from any store within `τ` steps and fixing its own cells from cells no block writes, into a run within `τ` steps per element that leaves every block's values. `emitter enc k q w` is `each (Enum.items (Atom I O k)) (atomCmd enc k q w)`: one block per code bit in the order of `Enum`, a copy of a blueprint bit or one address line `addrCmd`, which tests the bits of the index against the binary code of the line in the code cell itself and conjoins the tags; the emitter has compiled code. `cell_emit` proves that for `enc` injective with values below $2^q$ and $k\le 2^w$, from any store whose blueprint cells hold the blueprint of `c` with `c.ops.length ≤ k`, the emitter runs, ends with `image k c` on the code cells and leaves every cell that is not a code cell unchanged, in at most `Fintype.card (Atom I O k)` times `max (w+3) (q+2)` steps. `atom_count` makes the count `netSize (card I) (card O) k`, the number of bits of the image; `emitter_code` bounds the code of the emitter by that count times a term linear in the two widths; `emitter_cells` shows that it mentions only blueprint and code cells. With `index` the number of an input under `Fintype.equivFin` (a noncomputable definition, as `Fintype.equivFin` is, while `Build.emitter` itself has compiled code), `emitTime i o k` is `netSize i o k` times the wider block bound, `emitTime_le` proves it at most $(\max(i,o,k)+2)^5$, `Constructed c k` says that from every store holding the blueprint of `c` the emitter writes its image within `emitTime` and touches no other cell, `constructed_of_size` proves it for every net with at most `k` instructions, and `constructed_unique` that the cells the emitter wrote determine the program among the nets with at most `k` instructions. `constructed_cand`, `constructed_typed`, `constructed_oracle`, `constructed_detect`, `constructed_wiring`, `constructed_match` and `constructed_guard` charge the candidate test `candNet`, the fixed-map engine `typedNet`, the walk oracle `oracleNet` (the generated bank), the detector `detectNet`, the interface circuit `Emit.wiring`, the matcher `Chip.matchNet` and the guard `Guard.guardNet` within `emitTime` of their proved instruction bounds; `card_candPin` and `card_candOut` count the candidate's inputs and outputs. The emission works for any net with an instruction bound. `Constructed.fifth` states the time as $(\max(i,o,k)+2)^5$. The arithmetic programs and the selection step are constructed within their named instruction bounds (`sumSize b` $=(b+2)\,\mathrm{sumCost}\,b$ and `minSize b` $=(b+2)\,\mathrm{minCost}\,b$ with `plus_size` and `least_size`, hence `constructed_plus` and `constructed_least`; `constructed_arithmetic` for any arithmetic pair within `scalarGates b`, the three pairs of a kit included; `stepSize n` $=4n+3$ with `constructed_step`, `card_lane`, `card_port` and `card_out`). In `Circuit.GuessSlot` a guess cell is its index `V ⊕ V ⊕ Fin a × Option (V × V)` (`toSum`, `ofSum`, `equiv`, `card`: $2n+a(n^2+1)$ cells); its `Fintype`, `DecidableEq` and `Emit.Enum` instances are scoped to `Circuit.GuessSlot`, so the construction model, which opens that scope, decides the guess cells while the decidability instances of the statements about guess cells in the search modules are unchanged. `constructed_guess` charges the guess engine `guessNet` within `gOracleCost n (guessCost n a b)` and `card_guessPin` counts its inputs. The model does not charge producing a blueprint from encoded dimensions (the gate constructions, relocation, port enumeration and layout that assemble the operand indices), and there is no continuation to construct, since the kits are not built.
+**The construction model.** `ATSPCore.Build` charges the construction of a program on the cell machine. The code cells of a net `c` with at most `k` instructions over `I` and `O` are its dense image (`Build.Code` is `Meter.image`'s domain), so by `Meter.image_unique` a store holding the image of `c` holds no other net with at most `k` instructions (`loaded_unique`). Its *blueprint* `blueprint enc c k q w` names each operand by two tag cells (`isLow`, `isInput`) and a binary index: the input's number under `enc` in `q` cells, or the register's offset in `w` cells; an empty slot carries the constant pin. `CellBlocks` supplies the blocks: `andLits` clears a cell and conjoins into it the literal tests `s (src b) = lit b` (`run_andLits`), so a test needs no cell beyond its target, and `each_blocks` composes a list of blocks on mutually disjoint cells, each running from any store within `τ` steps and fixing its own cells from cells no block writes, into a run within `τ` steps per element that leaves every block's values. `emitter enc k q w` is `each (Enum.items (Atom I O k)) (atomCmd enc k q w)`: one block per code bit in the order of `Enum`, a copy of a blueprint bit or one address line `addrCmd`, which tests the bits of the index against the binary code of the line in the code cell itself and conjoins the tags; the emitter has compiled code. `cell_emit` proves that for `enc` injective with values below $2^q$ and $k\le 2^w$, from any store whose blueprint cells hold the blueprint of `c` with `c.ops.length ≤ k`, the emitter runs, ends with `image k c` on the code cells and leaves every cell that is not a code cell unchanged, in at most `Fintype.card (Atom I O k)` times `max (w+3) (q+2)` steps. `atom_count` makes the count `netSize (card I) (card O) k`, the number of bits of the image; `emitter_code` bounds the code of the emitter by that count times a term linear in the two widths; `emitter_cells` shows that it mentions only blueprint and code cells. With `index` the number of an input under `Fintype.equivFin` (a noncomputable definition, as `Fintype.equivFin` is, while `Build.emitter` itself has compiled code), `emitTime i o k` is `netSize i o k` times the wider block bound, `emitTime_le` proves it at most $(\max(i,o,k)+2)^5$, `Constructed c k` says that from every store holding the blueprint of `c` the emitter writes its image within `emitTime` and touches no other cell, `constructed_of_size` proves it for every net with at most `k` instructions, and `constructed_unique` that the cells the emitter wrote determine the program among the nets with at most `k` instructions. `constructed_cand`, `constructed_typed`, `constructed_oracle`, `constructed_detect`, `constructed_wiring`, `constructed_match` and `constructed_guard` charge the candidate test `candNet`, the fixed-map engine `typedNet`, the walk oracle `oracleNet` (the generated bank), the detector `detectNet`, the interface circuit `Emit.wiring`, the matcher `Chip.matchNet` and the guard `Guard.guardNet` within `emitTime` of their proved instruction bounds; `card_candPin` and `card_candOut` count the candidate's inputs and outputs. The emission works for any net with an instruction bound. `Constructed.fifth` states the time as $(\max(i,o,k)+2)^5$. The arithmetic programs and the selection step are constructed within their named instruction bounds (`sumSize b` $=(b+2)\,\mathrm{sumCost}\,b$ and `minSize b` $=(b+2)\,\mathrm{minCost}\,b$ with `plus_size` and `least_size`, hence `constructed_plus` and `constructed_least`; `constructed_arithmetic` for any arithmetic pair within `scalarGates b`, the three pairs of a kit included; `stepSize n` $=4n+3$ with `constructed_step`, `card_lane`, `card_port` and `card_out`). In `Circuit.GuessSlot` a guess cell is its index `V ⊕ V ⊕ Fin a × Option (V × V)` (`toSum`, `ofSum`, `equiv`, `card`: $2n+a(n^2+1)$ cells); its `Fintype`, `DecidableEq` and `Emit.Enum` instances are scoped to `Circuit.GuessSlot`, so the construction model, which opens that scope, decides the guess cells while the decidability instances of the statements about guess cells in the search modules are unchanged. `constructed_guess` charges the guess engine `guessNet` within `gOracleCost n (guessCost n a b)` and `card_guessPin` counts its inputs. The model does not charge producing a program or a description of it from encoded dimensions, the gate constructions; writing the blueprint from the one or the other is charged below. There is no continuation to construct, since the kits are not built.
 
 **The construction of the command trees.** `ATSPCore.Build` in `CellTree` charges the construction of a command tree on the cell machine in the same way. `Cmd.top` is one above the largest loop bound of a command, bounded through the combinators (`top_each`, `top_each_gate`, `top_each_flat`, `top_tape`, `top_net`, `top_rename`, `top_andLits`, `top_orInto`); `Cmd.Flat` recognises the commands without loops (`Flat.top`, `put`, `copy`, `each`, `orInto`, `andLits`, `tape`, `net`, `rename`), and `Level.run_top` gives the top of an enumeration level as the maximum of its loop bound and of its body. A *node* of a command tree (`Node`) carries an opcode tag, the table and cells of a gate, or the cell and bound of a test or a loop, with its cell in each of three operand positions (`cellAt`, `Pos`). `nodes p` lists the nodes of a command in preorder and has `p.size` of them (`nodes_length`, `nodes_top`, `nodes_cells`), and `rebuild` reads a command back from its nodes (`rebuild_nodes`, `nodes_inj`). The *image* of a command on a layout `lay : Fin r → A` of `r` lines (`treeImage`; `NodeBits v r`, `TCode k v r`) has one slot per node in preorder holding the opcode, the four table bits, the dense addresses of the three operand positions with one line per cell of the layout, and the `v` bits of the loop bound; a free slot is clear. Its *blueprint* (`treeBlueprint`; `NodeCells q v`, `TBp k q v`) names each operand by a binary cell number of width `q`, zero where the node has no cell. `nodeBits_inj`: a node with a loop bound below $2^v$ whose cells are lines of the layout is determined by its bits; `image_unique`: so is a command among the commands of at most `k` nodes, loop bounds below $2^v$ and cells on the layout. The emitter `treeEmitter k q v r num` is one block per code cell: a copy of a blueprint bit, or an address line `idxLine`, which tests the `q` blueprint bits of a cell number against the bits of the line's number and accumulates the conjunction in the code cell itself; each block runs from any store within $q+1$ steps and touches only its own code cell (`idxValue`, `idxValue_bits`, `idxLine_run`, `treeAtom_run`, `treeAtom_block`). `treeEmitCmd_run` and `cell_tree` prove that when the numbers of the lines are positive, separate the lines and are below $2^q$, from any store whose blueprint cells hold the blueprint of a command, the emitter runs, ends with the image on the code cells and leaves every other cell unchanged, within `treeTime r k q v` $=k(9+3r+v)(q+1)$ steps; `treeEmitter_code` bounds its code by `treeCount r k v (2q+4)+1` and `treeEmitter_cells` shows that it mentions only blueprint and code cells. With `lineCell` the cell of a line of a finite set and `cellIndex` its positive number below $2^{\mathrm{clog}\,2(\mathrm{card}+1)}$ (`lineCell_mem`, `lineCell_surj`, `lineCell_injective`, `cellIndex_pos`, `cellIndex_lt`, `cellIndex_injective`; `lineCell` and `cellIndex` are noncomputable, as `Finset.equivFin` is, while `Build.treeEmitter` has compiled code), `TreeConstructed p S k v` says that the cells of `p` lie in the *room* `S`, a finite set of cells, and that from every store holding the blueprint of `p` on the blueprint cells of the room on the layout of `S` the emitter writes its image within `treeTime S.card k q v` and touches no other cell; `tree_constructed_of_size` proves it for every command and every room that holds its cells, `tree_constructed_unique` that the written cells determine the command among the commands of at most `k` nodes, loop bounds below $2^v$ and cells in the room, and `treeTime_le` and `TreeConstructed.fifth` bound the time by $(\max(|S|,\max(k,v+1))+2)^5$. `LaidOut p R K v` asks for a room of at most `R` cells with `p.size ≤ K` and `p.top ≤ 2^v`; `LaidOut.time` bounds the construction time by $(\max(R,\max(K,v+1))+2)^5$ and `LaidOut.unique` determines the command among the commands of at most `K` nodes, loop bounds below $2^v$ and cells in the room; `card_room_union` and `laidOut_room` lay a command out within the room bound `U + W` when it mentions at most `W` cells outside a set `T` of at most `U` cells, its room being `T` with its own cells.
 
-`CellTreePrograms` charges the seven cell commands. The commands without loops among the counters, the decoding and the word are flat (`Flat.clearRow`, `shift`, `shiftDown`, `binaryCmd`, `top_pickCmd`, `Flat.orPairs`, `unitCmd`, `copyScalar`, `clearScalar`, `tickStep`, `tickCmd`, `bump`, `bumpDown`, `countCmd`, `halfCmd`). Their loop bounds: the recognition search has top at most $n+1$ (`search_top`, through `fireAt_top`, `reportAt_top`, `goAt_top`, `pickAt_top`, `stepAt_top`, `scanAt_top`, `nodeAt_top`, `levelAt_top`: one loop of length $n$ per depth and nothing else), the front end at most $n+1$ (`searchAt_top`, `selectCmd_top`, `detectCmd_top`, `wireCmd_top`, `front_top`: its decodings and circuits have no loop), the midpoint evaluator at most `evalTop R n` $=\max(R+1)(2^n+1)$ for `R` states (`fetch_top`, `min_top`, `leaf_top`, `first_top`, `left_top`, `right_top`, `midStep_top`, `midLoop_top`, `subsetStep_top`, `node_top`, `eval_top`: one loop of length $R$ over the midpoints and one of length $2^n$ over the subsets), the fallback the top of the evaluator (`table_top`, `close_top`, `args_top`, `fallUnit_top`, `guess_top`, `fall_top`), the recovery at most the maximum of $n+1$, the evaluator's top and the kits' tops (`tally_top`, `flag_top`, `fallFirst_top`, `continue_top`, `recover_top`), the guess search at most $n^2+2$ (`guessSearchAt_top`, `typeLevels_top`, `secondRun_top`, `guessSearchCmd_top`) and the enumeration of small targets at most $\max(n,a)+1$ (`smallBody_top`, `smallLevels_top`, `smallSearchCmd_top`). `search_size` and `eval_size` keep the node bounds `searchCode` and `evalCode`. The room of each command is the union of a set holding its inputs with the command's own cells. The input sets are `searchInputs` (the data cells), `frontInputs` (the data, the `J` cells of the depth word and the `K` cells of the budget word), `evalInputs` (the price table), `fallInputs` (the prices), `recoverInputs` (those of the front end), `guessInputs` (the data and the guess cells) and `smallInputs` (the inputs of the candidate program), and `card_searchInputs` to `card_smallInputs` bound their sizes in the dimensions. `search_outside`, `eval_outside`, `fall_outside`, `guess_outside` and `small_outside` bound the cells a command mentions outside its input set by the proved room bounds `search_room`, `eval_room`, `fall_room`, `guessSearchCmd_room` and `smallSearchCmd_room`; the room bounds of the front end and of the recovery count every input cell, so `front_uses` exports the cells the front end may mention (`FrontAllowed`), `mem_frontInputs` places an input cell it may mention on the input cells, and `front_outside` and `recover_outside` bound their cells outside the input sets by `front_room` and by the cells of the front end, of the fallback, of the selection and the room `Ω` of the kits (`continue_uses`, `found_mem`, `mem_recoverInputs`, `price_recoverInput`). The cells of a command do not depend on the equality decision (`mem_cells_congr`; `mem_biUnion_inst` for a union of indexed sets), which bridges the cells as the command modules form them, under the equality decisions of their own modules, to the cells of the construction model. `laidOut_search` lays the recognition search out within `searchCode`, the width $n$ and the room bound `searchRoomBound x n g d` $=x+g+n+2+(d+1)(5n+4)$ for `x` data cells, `laidOut_front` the front end within `frontCode`, $n$ and `frontRoomBound n a b J K`, `laidOut_eval` the evaluator within `evalCode`, `evalWidth R n` $=\max(R,n+1)$ (`eval_top_le`) and `evalRoomBound`, `laidOut_fall` the fallback within `fallCode`, that width and `fallRoomBound`, `laidOut_recover` the recovery within `recoverCode`, `recoverWidth n R v` for kits of top below $2^v$ and `recoverRoomBound n a b J K e j W` for kits whose cells lie in one room of at most `W` cells (a hypothesis, since the kits are not built), `laidOut_guessSearch` the guess search within `guessCmdCode`, $n^2+1$ (`guess_top_bound`) and `guessRoomBound`, and `laidOut_smallSearch` the enumeration within `smallCode`, $\max(n,a)$ and `smallRoomBound`; each room bound is a polynomial in the dimensions (and `W`). So `LaidOut.time` bounds each construction time by the fifth power of the largest of a room bound in the dimensions, the node bound and the width, plus two: no cell count of the command enters it. The cell types without an equality decision (`Slot`, `Aux`, `GuessAux`, `SmallAux`) derive one and the composite cell types name theirs once, so that the cells of a command are the same finite set in its size bound, in its room and in its construction. A command's image serializes every node, so the gates of a net that a command runs at several levels are written once per level; laying a command out as a tree of references to one emitted net is not charged, and nor is producing a blueprint from encoded dimensions.
+`CellTreePrograms` charges the seven cell commands. The commands without loops among the counters, the decoding and the word are flat (`Flat.clearRow`, `shift`, `shiftDown`, `binaryCmd`, `top_pickCmd`, `Flat.orPairs`, `unitCmd`, `copyScalar`, `clearScalar`, `tickStep`, `tickCmd`, `bump`, `bumpDown`, `countCmd`, `halfCmd`). Their loop bounds: the recognition search has top at most $n+1$ (`search_top`, through `fireAt_top`, `reportAt_top`, `goAt_top`, `pickAt_top`, `stepAt_top`, `scanAt_top`, `nodeAt_top`, `levelAt_top`: one loop of length $n$ per depth and nothing else), the front end at most $n+1$ (`searchAt_top`, `selectCmd_top`, `detectCmd_top`, `wireCmd_top`, `front_top`: its decodings and circuits have no loop), the midpoint evaluator at most `evalTop R n` $=\max(R+1)(2^n+1)$ for `R` states (`fetch_top`, `min_top`, `leaf_top`, `first_top`, `left_top`, `right_top`, `midStep_top`, `midLoop_top`, `subsetStep_top`, `node_top`, `eval_top`: one loop of length $R$ over the midpoints and one of length $2^n$ over the subsets), the fallback the top of the evaluator (`table_top`, `close_top`, `args_top`, `fallUnit_top`, `guess_top`, `fall_top`), the recovery at most the maximum of $n+1$, the evaluator's top and the kits' tops (`tally_top`, `flag_top`, `fallFirst_top`, `continue_top`, `recover_top`), the guess search at most $n^2+2$ (`guessSearchAt_top`, `typeLevels_top`, `secondRun_top`, `guessSearchCmd_top`) and the enumeration of small targets at most $\max(n,a)+1$ (`smallBody_top`, `smallLevels_top`, `smallSearchCmd_top`). `search_size` and `eval_size` keep the node bounds `searchCode` and `evalCode`. The room of each command is the union of a set holding its inputs with the command's own cells. The input sets are `searchInputs` (the data cells), `frontInputs` (the data, the `J` cells of the depth word and the `K` cells of the budget word), `evalInputs` (the price table), `fallInputs` (the prices), `recoverInputs` (those of the front end), `guessInputs` (the data and the guess cells) and `smallInputs` (the inputs of the candidate program), and `card_searchInputs` to `card_smallInputs` bound their sizes in the dimensions. `search_outside`, `eval_outside`, `fall_outside`, `guess_outside` and `small_outside` bound the cells a command mentions outside its input set by the proved room bounds `search_room`, `eval_room`, `fall_room`, `guessSearchCmd_room` and `smallSearchCmd_room`; the room bounds of the front end and of the recovery count every input cell, so `front_uses` exports the cells the front end may mention (`FrontAllowed`), `mem_frontInputs` places an input cell it may mention on the input cells, and `front_outside` and `recover_outside` bound their cells outside the input sets by `front_room` and by the cells of the front end, of the fallback, of the selection and the room `Ω` of the kits (`continue_uses`, `found_mem`, `mem_recoverInputs`, `price_recoverInput`). The cells of a command do not depend on the equality decision (`mem_cells_congr`; `mem_biUnion_inst` for a union of indexed sets), which bridges the cells as the command modules form them, under the equality decisions of their own modules, to the cells of the construction model. `laidOut_search` lays the recognition search out within `searchCode`, the width $n$ and the room bound `searchRoomBound x n g d` $=x+g+n+2+(d+1)(5n+4)$ for `x` data cells, `laidOut_front` the front end within `frontCode`, $n$ and `frontRoomBound n a b J K`, `laidOut_eval` the evaluator within `evalCode`, `evalWidth R n` $=\max(R,n+1)$ (`eval_top_le`) and `evalRoomBound`, `laidOut_fall` the fallback within `fallCode`, that width and `fallRoomBound`, `laidOut_recover` the recovery within `recoverCode`, `recoverWidth n R v` for kits of top below $2^v$ and `recoverRoomBound n a b J K e j W` for kits whose cells lie in one room of at most `W` cells (a hypothesis, since the kits are not built), `laidOut_guessSearch` the guess search within `guessCmdCode`, $n^2+1$ (`guess_top_bound`) and `guessRoomBound`, and `laidOut_smallSearch` the enumeration within `smallCode`, $\max(n,a)$ and `smallRoomBound`; each room bound is a polynomial in the dimensions (and `W`). So `LaidOut.time` bounds each construction time by the fifth power of the largest of a room bound in the dimensions, the node bound and the width, plus two: no cell count of the command enters it. The cell types without an equality decision (`Slot`, `Aux`, `GuessAux`, `SmallAux`) derive one and the composite cell types name theirs once, so that the cells of a command are the same finite set in its size bound, in its room and in its construction. A command's image serializes every node, so the gates of a net that a command runs at several levels are written once per level; laying a command out as a tree of references to one emitted net is not charged, and nor is producing a command from encoded dimensions.
+
+**Writing a blueprint.** `ATSPCore.Cells` in `CellWrite` adds the writer primitive to the cell machine. A *source* of a written cell (`Sources`) is a constant or the disjunction of a list of cells, which is the constant false for no cell and a copy of one cell; `sourceCells`, `sourceValue`, `listTime` and `sourceTime` read it, `listBlock` clears, copies or disjoins into the cell, `sourceBlock` is its block, and `listBlock_run` and `sourceBlock_run` show that it runs from any store within its time (one step for a constant, a copy or no cell and three more than the list otherwise), touches only that cell and writes the source's value; `listTime_le` and `sourceTime_le` bound the time by three more than the number of cells read. `writeFrom l tgt src` writes each cell `tgt x` of a list from its source `src x`: `writeFrom_run` proves by `each_blocks` that, when the list has no duplicates, the cells are distinct and no source is a written cell, it runs within the widest source's time per cell, changes no other cell and fixes each written cell to its source's value in the store it started from; `writeFrom_uses` and `writeFrom_size` bound its cells and its code. In `ATSPCore.Build`, `pinCell num p`, `slotCell num r` and `netCell c k q w num` are the sources of the cells of the blueprint of a pin, an instruction slot and a net: the tags, the table and the register offsets are constants of the program and each bit of the number of an input is the number cell `num i b` of that input and bit; `pinCell_bits`, `slotCell_bits` and `netCell_bits` show that the written cells hold `pinBits`, `slotBits` and `blueprint` when the number cells hold the bits of the numbers of the inputs. `putPin num pc p` and `putSlot num sc r` write a pin and an instruction slot with one gate per bit (`putPin_run` and `putSlot_run`: at most $2+q+w$ and $9+2q+2w$ steps, the written cells holding the blueprint bits and no other cell changed), and `writeNet c k q w num bpc` writes the blueprint of a net with one gate per bit of the blueprint (`writeNet_run`: at most $k(9+2q+2w)+o(2+q+w)$ steps, the written cells holding `blueprint enc c k q w` and no other cell changed); `count_pinCells`, `count_slotCells` and `count_bp` count the bits, and `writeNet_uses`, `writeNet_size` and `emitCmd_size` bound cells and code.
+
+`CellWritePrograms` assembles a program. `numbersCmd enc nc` writes the numbers of the inputs under `enc`, one constant gate per input and bit (`numbersCmd_run`, `count_numbers`). `assembleCmd enc c k q w nc bpc clc`, and `assembler enc c k q w` on its own cells `AsmRoom` (the numbers, the blueprint and the code), run the numbers, then `writeNet`, then the emitter: `assembleCmd_run` and `cell_assemble` prove that from every store the numbers, the blueprint and then the image are written within `buildTime i o k q w` $=iq+(k(9+2q+2w)+o(2+q+w))+\mathrm{netSize}\,i\,o\,k\cdot\max(w+3,q+2)$ and no other cell changes; `assembler_cells` and `assembler_size` bound its cells and its code. `Assembled c k` states this for `index` and the canonical widths; `assembled_of_size` proves it for every net with at most `k` instructions; `linear_le_pow5` ($cM+d\le(M+2)^5$ for $c\le16$ and $d\le32$), `buildTime_le` and `Assembled.sixth` bound the time by $(\max(i,\max(o,k))+2)^6$; `Assembled.unique` shows that the written cells determine the program and `Assembled.cells` that the assembler mentions only its own cells; and `assembled_cand`, `assembled_typed`, `assembled_oracle`, `assembled_detect`, `assembled_wiring`, `assembled_match`, `assembled_guard`, `assembled_plus`, `assembled_least`, `assembled_arithmetic`, `assembled_step` and `assembled_guess` apply it to the generated programs within the time of their gate bounds.
+
+`CellWriteTree` writes the blueprint of a command. `nodeCell num n` is the source of each cell of the blueprint slot of a node: its opcode, table and loop bound are constants of the node and each bit of the number of a cell in an operand position is the number cell of that cell and bit, absent where the position has no cell (`num : A → Fin q → Option C`); `freeCell` clears a free slot and `treeCell k q v num p` reads the slots of the nodes of the command in preorder (`treeCell_slot`, `treeCell_free`). `nodeCell_bits` and `treeCell_bits` show that the written cells hold `nodeCells` and `treeBlueprint` when the number cells hold the bits of the numbers of the cells of the nodes, and `writeTree k q v num p bpc` writes the blueprint with one gate per bit (`writeTree_run`: at most $k(9+3q+v)$ steps, the written cells holding `treeBlueprint k q v idx p` and no other cell changed; `writeTree_uses`, `writeTree_size`, `count_tbp`). `lineNumbersCmd numOf nc` writes the numbers of the `r` lines of a layout, one gate per line and bit (`lineNumbersCmd_run`, `lineNumbersCmd_size`). `treeAssembleCmd`, and `treeAssembler k q v r numOf num p` on its own cells `AsmTreeRoom` (the numbers of the lines, the blueprint and the code), run the numbers of the lines, then `writeTree`, then the tree emitter: `treeAssembleCmd_run` and `cell_treeAssemble` prove that from every store the numbers, the blueprint and then the image are written within `treeBuildTime r k q v` $=rq+k(9+3q+v)+\mathrm{treeTime}\,r\,k\,q\,v$ and no other cell changes; `treeAssembler_cells` and `treeAssembler_size` bound its cells and its code. `roomNumber S q a b` names the number cells of a cell of a room by its line, none outside the room (`roomNumber_line`). `TreeAssembled p S k v` states the assembly for the canonical width of the room; `treeAssembled_of_size` proves it for every command and every room that holds its cells; `treeBuildTime_le` and `TreeAssembled.sixth` bound the time by $(\max(|S|,\max(k,v+1))+2)^6$ and `TreeAssembled.unique` determines the command among the commands of at most `k` nodes, loop bounds below $2^v$ and cells in the room. `Assembles p R K v` asks for a room of at most `R` cells from which the command is assembled within $(\max(R,\max(K,v+1))+2)^6$ (`Assembles.run`); `LaidOut.assemble` and `LaidOut.assembles` prove it for every laid-out command, and `CellWriteTreePrograms` draws the consequence for the seven cell commands: `assembled_search`, `assembled_front`, `assembled_eval`, `assembled_fall`, `assembled_recover` (the room of the kits a hypothesis), `assembled_guessSearch` and `assembled_smallSearch` assemble each from its room within the sixth power of the largest of its room bound, its code bound and its width, plus two.
+
+`CellWriteDesc` writes a blueprint generically, from a description on cells. A *description* of a pin (`PinDesc I w`) holds its two tags, one cell per input and the bits of its register offset; of a slot (`SlotDesc I w`) its presence and four table bits; of a program (`Desc O I k w`) one slot per instruction and one pin per output. `inputIs`, `pinDesc`, `slotDesc` and `description` give the description of a pin, an instruction and a net, an input being named by its one cell. `descCell enc dc` is the source of each cell of the blueprint of a pin read from the cells of its description: the tags and the register bits are copied, and a bit of the number of the input is the disjunction of the input cells of the inputs whose number under `enc` has that bit; `slotDescCell` and `descSource enc k q w dc` extend this to slots and to the whole blueprint. `descCell_bits`, `slotDescCell_bits` and `descSource_bits` show that the written cells hold `pinBits`, `slotBits` and `blueprint` when the description cells hold the description, and `descCell_time`, `slotDescCell_time` and `descSource_time` bound each bit by three steps more than there are inputs. `writeDesc enc k q w dc bpc` is fixed by the two types, `k`, the two widths and `enc` alone: `writeDesc_run` proves that from any store whose description cells hold the description of a program it writes the blueprint within $(k(9+2q+2w)+o(2+q+w))(i+3)$ steps and changes no other cell; `writeDesc_uses` and `writeDesc_size` bound its cells and its code. `descAssembler enc k q w` on its own cells `DescRoom` (the description, the blueprint and the code) runs `writeDesc`, then the emitter: `cell_descAssemble` proves that from every store holding the description it writes the blueprint and then the image within `descTime i o k q w` $=(k(9+2q+2w)+o(2+q+w))(i+3)+\mathrm{netSize}\,i\,o\,k\cdot\max(w+3,q+2)$ and changes no other cell, and `descAssembler_cells` bounds its cells. `Described c k` states this for `index` and the canonical widths; `described_of_size` proves it for every net with at most `k` instructions by the one command that does not depend on the net; `cube_le_pow5` and `descTime_le` bound the time by $(\max(i,\max(o,k))+2)^6$, `Described.sixth` states it, and `Described.unique` determines the program. The description of a generated program is not produced from its dimensions on cells.
 
 **Leading estimate of the restrictive tables.** `special z p m d s` is one layer of Section 8 of the paper: $d$ exits and $d$ suffix labels chosen among $m$ outside labels, $s$ singleton core labels among $p$ core labels and $z^2$ per exit. `specialSum` adds the layers with $d+s\le m$. `special_bound` proves
 $$
@@ -199,8 +207,8 @@ over any linearly ordered field for $z\ge0$ and $t\ge1$. Each layer grows by the
 
 ### Remaining proof obligations
 
-- **Uniform main and overlay resources.** Bound bit time and temporary storage for all program constructors, including the gate constructions, relocation, port enumeration, layout and code emission from encoded dimensions. The midpoint evaluator runs on cells by `eval_sim`, with its mask counters, table reads, levels and frames. Implement the rest of the controller of the optimization schedule on cells as kits that satisfy `Optimizes`, from the ports that `cell_front` prepares: the tape operations, the transition table of each physical cut, the enumeration of cuts, active ports, links, pins and sparse row prescriptions, state addresses, the matchings and the overlay levels. Prove a simulation with polynomial overhead in the input length and simultaneous storage of code, data and live frames. The gate counts, assigned charges and injective storage bounds alone do not prove this.
-- **Uniform recognition and composition.** For a fixed type map the rectangle and triangle tests are the generated program `typedNet` and the deletion search with it is charged on cells by `cell_typed`. With an unknown type map the agreement test of one guess is the generated program `guessNet`, and the deletion search with it is charged on cells by `cell_guess` and, once per guess inside one enumeration level per component of the guess, by `cell_guessSearch`, within the number of guesses times the steps of one search plus one overhead per level, exactly beyond $2a$ target labels. Where the target has at most $2a$ labels the enumeration of exact-size sets and type maps (`Typed.smallSearch`) is charged on cells by `cell_smallSearch` and, for $2a+m\ge n$, decided exactly by `cell_smallSearch_decides`, within $(n+1)^k(a+1)^k$ times the steps of one candidate plus one overhead per position; it visits ordered choices of positions and so is not charged within $\binom nk a^k$ itself. Still open: charging the composition of the typed recognizers with the optimization on cells, from the core on the result cells to the ports of the optimization schedule, which needs the kits of the first gap; and, now that the construction model of `ATSPCore.Build` charges the emission of a program from its blueprint (the bank, the detector, the interface circuit, the matcher, the guard, the fixed-map engine, the candidate test, the arithmetic programs, the selection step and the guess engine) and the emission of each of the seven cell commands from the blueprint of its nodes within its code bound, a width of its dimensions and the fifth power of the largest of a room bound in its dimensions, that bound and that width plus two, with the written image determining the command (the room of the recovery takes the room of the kits as a hypothesis), the rest of construction: producing the blueprints from encoded dimensions, which is the gate constructions, relocation, port enumeration and layout of the first gap, for the programs and for the commands; sharing one emitted net between the levels of a command, whose image now serializes the net's gates once per level; and the continuation, which has no program to construct until the kits exist. `cell_recover` runs on one store of cells the decoding of both binary parameters, the bounded selection of depth and budget, the recognition search, the detector and the interface circuit, then the count of the found core, the choice of the continuation by the depth row and the count row, and the fallback. Its code and cells are polynomial apart from the kits. It assumes the optimization kits through `Optimizes`, so the combined simulation with polynomial storage still needs kits built by the controller above. Serialized port preparation and the single continuation are checked in the schedule model.
+- **Uniform main and overlay resources.** Bound bit time and temporary storage for all program constructors, including the gate constructions, relocation, port enumeration, layout and code emission from encoded dimensions. The midpoint evaluator runs on cells by `eval_sim`, with its mask counters, table reads, levels and frames. Implement the rest of the controller of the optimization schedule on cells as kits that satisfy `Optimizes`, from the ports that `cell_front` prepares: the tape operations, the transition table of each physical cut, the enumeration of cuts, active ports, links, pins and sparse row prescriptions, state addresses, the matchings and the overlay levels. Prove a simulation with polynomial overhead in the input length and simultaneous storage of code, data and live frames. The gate counts, assigned charges and injective storage bounds alone do not prove this. The layout and the port enumeration of a blueprint are now charged on cells from the program, from a description of it or from the nodes of a command (`CellWrite`, `CellWriteDesc`, `CellWriteTree`); the gate constructions that produce the program, its description or the command from the dimensions are not.
+- **Uniform recognition and composition.** For a fixed type map the rectangle and triangle tests are the generated program `typedNet` and the deletion search with it is charged on cells by `cell_typed`. With an unknown type map the agreement test of one guess is the generated program `guessNet`, and the deletion search with it is charged on cells by `cell_guess` and, once per guess inside one enumeration level per component of the guess, by `cell_guessSearch`, within the number of guesses times the steps of one search plus one overhead per level, exactly beyond $2a$ target labels. Where the target has at most $2a$ labels the enumeration of exact-size sets and type maps (`Typed.smallSearch`) is charged on cells by `cell_smallSearch` and, for $2a+m\ge n$, decided exactly by `cell_smallSearch_decides`, within $(n+1)^k(a+1)^k$ times the steps of one candidate plus one overhead per position; it visits ordered choices of positions and so is not charged within $\binom nk a^k$ itself. Still open: charging the composition of the typed recognizers with the optimization on cells, from the core on the result cells to the ports of the optimization schedule, which needs the kits of the first gap; and, now that the construction model of `ATSPCore.Build` charges the emission of a program from its blueprint (the bank, the detector, the interface circuit, the matcher, the guard, the fixed-map engine, the candidate test, the arithmetic programs, the selection step and the guess engine) the writing of the blueprint from the program and the numbers of its inputs in one gate per bit and generically from a description of the program on cells, and the emission of each of the seven cell commands from the blueprint of its nodes within its code bound, a width of its dimensions and the fifth power of the largest of a room bound in its dimensions, that bound and that width plus two, and its assembly from every store, blueprint included, within the sixth power of that largest plus two, with the written image determining the command (the room of the recovery takes the room of the kits as a hypothesis), the rest of construction: producing a program, a command or a description of a program from encoded dimensions, the gate constructions of the first gap, for the programs and for the commands (the layout and the port enumeration of the blueprint are charged from the program or from a description, not from the dimensions); sharing one emitted net between the levels of a command, whose image now serializes the net's gates once per level; and the continuation, which has no program to construct until the kits exist. `cell_recover` runs on one store of cells the decoding of both binary parameters, the bounded selection of depth and budget, the recognition search, the detector and the interface circuit, then the count of the found core, the choice of the continuation by the depth row and the count row, and the fallback. Its code and cells are polynomial apart from the kits. It assumes the optimization kits through `Optimizes`, so the combined simulation with polynomial storage still needs kits built by the controller above. Serialized port preparation and the single continuation are checked in the schedule model.
 - **Outside parameter.** Prove the streamed perfect-color construction and cost, simultaneous selection of one boundary label per bucket, the middle assignments, profile convolutions, colored-word charges and connected stitching with the claimed fixed-width $2^{O(m)}\operatorname{poly}(N)$ time and polynomial space. The sharper splitter constants in the reports require a family with $e^{k+o(k)}\operatorname{poly}(N)$ members, polynomial delay and polynomial space. The targets before the $2^{o(m)}\operatorname{poly}(N)$ factor are $(16 e^2(2a+1)^2)^m$ for factors or one-sided types and $(16(3eab)^2)^m$ for rectangular types.
 - **Restricted optimization.** `Restricted` proves the leading estimate $(2t+z)^{2m}(1+4/t^2)^p$ with $z=1,\sqrt{ab},a$, where $b$ is the column type count, the bound $(n+1)^{ab}$ on the number of profile tables, and the pre-overhead bases $1.84,1.87,1.992$ at 90% core. `RestrictedRates` now proves the after-slack bases $1.85,1.875,1.995$ at 90% core for the leading sum times the profile count and the recursion overhead, under `Room n (a*(b+1))`. The additive, rectangular and one-sided cover, matching, transport and color specializations remain written proofs. Prove the rectangular streamed alternative with $2^{O(ab\log^2(n+1))}$ overhead and uniform polynomial space, and charge the profile enumeration and the specializations as actual programs rather than as a cost expression.
 
@@ -240,6 +248,8 @@ The tranche 15 pass started at `044bfad312`. Master had advanced to `0129199622`
 
 The tranche 16 pass started at `d97b6c69ca`. Master was still `0129199622` through #191, already integrated, so no merge was needed. Commit `1e2b705a63` parameterizes the construction model of `CellTree` by a room (`TreeConstructed p S k v`, `LaidOut p R K v`, `LaidOut.time`, `LaidOut.unique`, `card_room_union`, `laidOut_room`) and gives each of the seven cell commands its room in `CellTreePrograms`: the input sets `searchInputs` to `smallInputs` with their size bounds, `mem_cells_congr` and `mem_biUnion_inst`, `front_uses`, and the seven outside lemmas, so that `laidOut_search` to `laidOut_smallSearch` bound the construction time by the room bounds `searchRoomBound` to `smallRoomBound` in the dimensions, with no cell count of a command; for the recovery the room of the kits is a hypothesis. Commit `9412c4301f` names the new theorems in the audit; it changes no library module. The audit expects 176 modules and lists 21 compiled programs, both unchanged. The paper's formal coverage paragraph, the contents entry, the README and the proof map state the room bounds.
 
+The tranche 17 pass started at `7cd3f4cd82`. Master was still `0129199622` through #191, already integrated, so no merge was needed. The per-bit writers that the capped predecessor lane left as an unverified scratch file with mechanical errors were completed on a writer primitive for the cell machine: commit `bab2d37ea8` is the first WIP checkpoint (`CellWrite`: sources, `writeFrom`, `putPin`, `putSlot`, `writeNet`; `CellWritePrograms`: `numbersCmd`, `assembler`, `Assembled`), `37d72de255` the second (`CellWriteTree`: `writeTree`, `treeAssembler`, `TreeAssembled`) and `af075ac209` the third (`CellWriteDesc`: the generic writer `writeDesc`, `descAssembler`, `Described`); commit `5fb4119f99` adds `Assembles` and `CellWriteTreePrograms`, the seven assembled cell commands, and names the new declarations in the audit. Each piece was compiled against the development oleans with trust zero and warnings as errors before it was pushed; none was verified by a fresh build until the Lean final of this tranche. The audit expects 181 modules and lists 31 compiled programs, the ten new commands included. The paper's formal coverage paragraph, its resource paragraph, the contents entry, the README and the proof map state the results and name what is still not charged.
+
 ### Independent finite controls
 
 A separate implementation serialized the absent field and every signed payload with zero through nine low bits into 38,915 bits. It recovered all 2,047 fields in sequence and checked 40,920 individual signed bit reads. For widths $b=0$ through $4$, the widened ripple comparison agreed with the integer mandatory-arc predicate on 299,584 combinations of three signed values, the two availability flags and diagonal status. These controls supplement the kernel checks.
@@ -262,31 +272,31 @@ A separate check compared the global-factor deletion search with exhaustive subs
 
 ### Fresh Lean verification on nibbles
 
-A fresh archive build on 20 December 2026 UTC used commit `9412c4301f76e5f2b06699916291e1bfa2d5df14`, the Lean final of this tranche, run by this tranche. The archived Lean sources are byte-identical to the commit. The subsequent record commit changes only the manuscript, its PDF, this record, the contents entry, the proof map and the preprint README.
+A fresh archive build on 20 December 2026 UTC used commit `5fb4119f992ef0a7194f4861a9d93fe7e54acd80`, the Lean final of this tranche, run by this tranche. The archived Lean sources are byte-identical to the commit. The subsequent record commit changes only the manuscript, its PDF, this record, the contents entry, the proof map and the preprint README.
 
 - The builds used the toolchain of the repository pin `leanprover/lean4:v4.35.0`, compiler `eb6cafb7290e8bd5f2937522d8d804f58f02bafc` and Mathlib `56a005855ea17e0b0958f73ec801ae140b0a1679`. All nine dependency checkouts matched their manifest revisions with clean tracked files.
-- `git archive` extracted the commit into a scratch tree. The library and the six original modules were built in separate empty output trees, using only the pinned dependency libraries and each build's own output. Each module was compiled in dependency order with `lean -R . --trust=0 -DwarningAsError=true`, one process at a time. The 176 library modules took 367.1 s in total, the slowest `MathProofs.ATSPCore.CellWord` at 17.000998256 s. The build list matched the source list.
-- **Build lock.** The script waited on `flock` for `/tmp/math-lean-build.lock` and held it from 2026-12-20T18:35:18Z for every Lean step, the builds, the audits and the replays, until 2026-12-20T18:52:03Z. The lock was not bypassed, deleted or recreated. Disk was 148 GiB free at the start and 142 GiB at the end. Memory available was 20.1958 GiB when the steps began, with 6144 MiB of swap free. Each step ran inside the lane's systemd scope. The dispatcher's watcher for this lane was started with a 4096 MiB argument; the scope's `MemoryMax` reads `infinity` and its `MemoryPeak` is not set from the user manager, so no scope peak is reported for this tranche. Minimum available bytes were 151995392000 and minimum available memory 16927371264 bytes during the steps. Development Lean steps of this tranche: the development tree was seeded with the oleans of tranche 15, so no full library rebuild was run during development; the incremental builds (`b.sh --lock`, 26 runs, each of two modules or fewer) and the development audits (`devaudit.sh`, four runs) took the lock and ran under it, and every single-file check went through `try.sh`, which waits up to thirty minutes for the lock and refuses to compile otherwise, or through its retrying wrapper `q.sh`, which repeats that wait. One queued check waited 717 s for the lock, and one earlier attempt of the same check gave up after thirty minutes without compiling (exit 75); the other recorded waits were below ten seconds. No Lean step of this tranche ran without the lock. The outputs of the single-file checks were printed in the session and were not all saved to the evidence directory; the saved one is the queued check. The fresh build above took the lock before its first Lean step.
-- All 184 Lean files changed against master have zero whole-word matches for `sorry`, `admit` and `native_decide`; the archive scan over the 177 library files, umbrella and audit included, reports 0 matches, and the six original files 0. The umbrella and contents retain all prior lines. Compilation covered the PR family.
-- The audit requires each of the 21 programs in `generatedPrograms` to have compiled code and not to be marked noncomputable. All 21 pass, `Build.emitter` and `Build.treeEmitter` included; the list of programs is unchanged. The audit prints the axioms of the 31 named theorems of this tranche, 24 of them added by it; each depends on exactly `propext`, `Classical.choice` and `Quot.sound`. The script's own filter for nonstandard prints lists one line, that of `Cells.CandMatch.ext`, whose only axiom is `Quot.sound`; the audit's check of every declaration reports no nonstandard axiom.
-- The negative control `leanchecker -v MathProofs.ATSPCore.Missing` failed as expected. The replay used `replayFromImports`, the procedure of `leanchecker`, in a driver run on one module per process. The replayed list matched both the source and build lists (176 library modules). The six original modules replayed the same way. Named axiom prints cover every explicit theorem and lemma. The audits check transitive axiom dependencies of every declaration in scope, including generated names. Imported dependencies and audit drivers are excluded from the declaration counts.
+- `git archive` extracted the commit into a scratch tree. The library and the six original modules were built in separate empty output trees, using only the pinned dependency libraries and each build's own output. Each module was compiled in dependency order with `lean -R . --trust=0 -DwarningAsError=true`, one process at a time. The 181 library modules took 218.1 s in total, the slowest `MathProofs.ATSPCore.CellWord` at 9.679287207 s. The build list matched the source list.
+- **Build lock.** The script waited on `flock` for `/tmp/math-lean-build.lock` and held it from 2026-12-20T23:37:48Z for every Lean step, the builds, the audits and the replays, until 2026-12-20T23:56:07Z. The lock was not bypassed, deleted or recreated. Disk was 141 GiB free at the start and 136 GiB at the end. Memory available was 18.0302 GiB when the steps began, with 5670 MiB of swap free. Each step ran inside the lane's systemd scope `fh-lane-f9808b18aeca419dbfed93ef7371d7bf.scope`, whose dispatcher process (`scope.py inside … 4096 …`) was started with a 4096 MiB argument; the scope's cgroup sets `memory.max` to 4,294,967,296 bytes. Its `memory.peak` read 3,233,783,808 bytes after the steps, file cache included, for the whole lane since its start and not for the steps alone; `systemctl --user show`, run from inside the scope, reports `MemoryMax=infinity` and `MemoryPeak=[not set]`. Minimum available bytes were 145240821760 and minimum available memory 16920236032 bytes during the steps. Development Lean steps of this tranche: the development tree was seeded with the oleans of tranche 16, so no full library rebuild was run during development; the incremental builds (`b.sh`, fifteen runs, each of three modules or fewer) and the development audit (`devaudit.sh`, one run) took the lock and ran under it, and every single-file check went through `try.sh` (59 of the 64 through `c.sh`, which syncs the sources first), which waits up to thirty minutes for the lock and refuses to compile otherwise. No check waited for the lock: every recorded wait was below 0.01 s. The fresh build above took the lock before its first Lean step.
+- All 189 Lean files changed against master have zero whole-word matches for `sorry`, `admit` and `native_decide`; the archive scan over the 182 library files, umbrella and audit included, reports 0 matches, and the six original files 0. The umbrella and contents retain all prior lines. Compilation covered the PR family.
+- The audit requires each of the 31 programs in `generatedPrograms` to have compiled code and not to be marked noncomputable. All 31 pass, the ten new commands `Build.putPin`, `Build.putSlot`, `Build.writeNet`, `Build.numbersCmd`, `Build.assembler`, `Build.writeTree`, `Build.lineNumbersCmd`, `Build.treeAssembler`, `Build.writeDesc` and `Build.descAssembler` included. The audit prints the axioms of the 109 theorems and lemmas added by this tranche, and checks its 149 new declarations; each depends on exactly `propext`, `Classical.choice` and `Quot.sound`. The script's own filter for nonstandard prints lists one line, that of `Cells.CandMatch.ext`, whose only axiom is `Quot.sound`; the audit's check of every declaration reports no nonstandard axiom.
+- The negative control `leanchecker -v MathProofs.ATSPCore.Missing` failed as expected. The replay used `replayFromImports`, the procedure of `leanchecker`, in a driver run on one module per process. The replayed list matched both the source and build lists (181 library modules). The six original modules replayed the same way. Named axiom prints cover every explicit theorem and lemma. The audits check transitive axiom dependencies of every declaration in scope, including generated names. Imported dependencies and audit drivers are excluded from the declaration counts.
 
 | Scope | Modules | Named axiom prints | Declarations | Theorem declarations | Nonstandard axioms |
 |---|---:|---:|---:|---:|---:|
-| Library with aggregate | 176 | 1506 | 8510 | 5136 | 0 |
+| Library with aggregate | 181 | 1615 | 8925 | 5443 | 0 |
 | Original modules | 6 | 26 | 85 | 63 | 0 |
-| Combined | 182 | 1532 | 8595 | 5199 | 0 |
+| Combined | 187 | 1641 | 9010 | 5506 | 0 |
 
 The axiom union is exactly `propext`, `Classical.choice` and `Quot.sound`.
 
 ### Manuscript
 
-Four independent directories used Tectonic 0.17.0 in untrusted, cached-only mode with `SOURCE_DATE_EPOCH=1797379200`; the third kept its intermediates and the fourth printed the full TeX log. All four renders matched each other byte for byte, and the committed PDF is the first render. The renders did not take the build lock: a Tectonic render is not a Lean build. `qpdf` is not installed on nibbles, so `pdfinfo` and a separate script checked the structure instead (DIRECT_OFFSETS_OK=34 DIRECT_STREAMS=34 EMBEDDED=15 FONTS=15 IN_OBJECT_STREAMS=164 OBJECTS=198 STREAMS_OK=34 TOP_LEVEL=34 XREF_ENTRIES=199). The full TeX log of the second pass has no missing characters, overfull or underfull boxes, unresolved references or warnings; the first pass only asks for its usual rerun. The paper stays at 11 pages. At 60 dpi pages 01, 02, 03, 04, 05, 06, 07, 08, 09 render pixel for pixel as in the previous PDF; pages 10, 11 changed and carry the construction sentences of the formal coverage paragraph, which now state the room of each cell command and the room bound of its construction time instead of its cell count. Two earlier drafts of those sentences spilled lines onto a twelfth page; the sentences and two neighbouring phrases of the same paragraph were tightened and the paper is 11 pages again. The two earlier renders were replaced by the final render and not kept.
+Four independent directories used Tectonic 0.17.0 in untrusted, cached-only mode with `SOURCE_DATE_EPOCH=1797379200`; the third kept its intermediates and the fourth printed the full TeX log. All four renders matched each other byte for byte, and the committed PDF is the first render. The renders did not take the build lock: a Tectonic render is not a Lean build. `qpdf` is not installed on nibbles, so `pdfinfo` and a separate script checked the structure instead (DIRECT_OFFSETS_OK=34 DIRECT_STREAMS=34 EMBEDDED=15 FONTS=15 IN_OBJECT_STREAMS=164 OBJECTS=198 STREAMS_OK=34 TOP_LEVEL=34 XREF_ENTRIES=199). The full TeX log of the second pass has no missing characters, overfull or underfull boxes, unresolved references or warnings; the first pass only asks for its usual rerun. The paper stays at 11 pages. At 60 dpi pages 01, 02, 03, 04, 05, 06, 07, 08, 09 render pixel for pixel as in the previous PDF; pages 10, 11 changed and carry the construction sentences of the formal coverage paragraph and the resource paragraph. Those sentences now state that the blueprint of a program is written in one gate per bit by a command fixed by the program, the widths and the numbers of its inputs, or from a description of the program on cells by a command fixed only by the types, widths and input order, that the code of any program of at most $k$ instructions is written from every store within the sixth power of the largest dimension plus two, that the blueprint of a command is written in one gate per bit and each of the seven cell commands assembled from every store within the sixth power of the largest of its room bound, code bound and width plus two, and that producing a program, a command or a description from the dimensions is not charged; the block bound of the emitter and the fifth-power bound from a store holding the blueprint, which the library still proves (`emitTime_le`, `treeTime_le`), are no longer stated in the paper. Three earlier drafts of those sentences spilled lines onto a twelfth page; the new sentences were shortened and two sentences of the same paragraph were tightened without change of meaning (the code and storage of one search and of one candidate; the exact decision of the guess search beyond $2a$ target labels), and the paper is 11 pages again. The earlier renders were replaced by the final render and not kept.
 
 | File | SHA-256 |
 |---|---|
-| [paper.pdf](preprints/atsp-additive-core/paper.pdf), 11 pages, 92,793 bytes | `56b20378174306565021735607c932ee8ebbfcfc6e83889d273523b0196b7196` |
-| [paper.tex](preprints/atsp-additive-core/paper.tex) | `b3d5f1a2ed918b11938229a70522006604e83b7fb6da64f7afbdc661e188d75a` |
+| [paper.pdf](preprints/atsp-additive-core/paper.pdf), 11 pages, 92,806 bytes | `1a837ac3f221d8f1beae04d5ef2f3fad4816667b3139b4ec43546cf7d2cb9ffb` |
+| [paper.tex](preprints/atsp-additive-core/paper.tex) | `fbd5d3bd17d06e9bf6fc2b76ed2621ffe896cfcaa32a46af077570b0461b0872` |
 
 ## Library statements and axiom output
 
@@ -3333,6 +3343,666 @@ ATSPCore.Build.LaidOut.time {A : Type} [DecidableEq A] {p : ATSPCore.Cells.Cmd A
                     s' (Sum.inr y) = ATSPCore.Build.treeImage K v (ATSPCore.Build.lineCell S) p y) ∧
                   ∀ (z : ATSPCore.Build.TBp K (Nat.clog 2 (S.card + 1)) v ⊕ ATSPCore.Build.TCode K v S.card),
                     (∀ (y : ATSPCore.Build.TCode K v S.card), z ≠ Sum.inr y) → s' z = s z
+ATSPCore.Cells.sourceCells {C : Type} : ATSPCore.Cells.Sources C → List C
+ATSPCore.Cells.sourceValue {C : Type} (s : ATSPCore.Cells.Store C) : ATSPCore.Cells.Sources C → Bool
+ATSPCore.Cells.listTime {C : Type} : List C → ℕ
+ATSPCore.Cells.sourceTime {C : Type} (x : ATSPCore.Cells.Sources C) : ℕ
+ATSPCore.Cells.listBlock {C : Type} (c : C) : List C → ATSPCore.Cells.Cmd C
+ATSPCore.Cells.sourceBlock {C : Type} (c : C) (x : ATSPCore.Cells.Sources C) : ATSPCore.Cells.Cmd C
+ATSPCore.Cells.listTime_le {C : Type} (l : List C) : ATSPCore.Cells.listTime l ≤ l.length + 3
+ATSPCore.Cells.sourceTime_le {C : Type} (x : ATSPCore.Cells.Sources C) :
+  ATSPCore.Cells.sourceTime x ≤ (ATSPCore.Cells.sourceCells x).length + 3
+ATSPCore.Cells.listBlock_run {C : Type} [DecidableEq C] (c : C) (l : List C) :
+  (∀ d ∈ l, d ≠ c) →
+    ∀ (s : ATSPCore.Cells.Store C),
+      ∃ s' t,
+        ATSPCore.Cells.Runs (ATSPCore.Cells.listBlock c l) s s' t ∧
+          t ≤ ATSPCore.Cells.listTime l ∧ (∀ (z : C), z ≠ c → s' z = s z) ∧ s' c = l.any s
+ATSPCore.Cells.sourceBlock_run {C : Type} [DecidableEq C] (c : C) (x : ATSPCore.Cells.Sources C)
+  (far : ∀ d ∈ ATSPCore.Cells.sourceCells x, d ≠ c) (s : ATSPCore.Cells.Store C) :
+  ∃ s' t,
+    ATSPCore.Cells.Runs (ATSPCore.Cells.sourceBlock c x) s s' t ∧
+      t ≤ ATSPCore.Cells.sourceTime x ∧ (∀ (z : C), z ≠ c → s' z = s z) ∧ s' c = ATSPCore.Cells.sourceValue s x
+ATSPCore.Cells.writeFrom {C γ : Type} (l : List γ) (tgt : γ → C) (src : γ → ATSPCore.Cells.Sources C) :
+  ATSPCore.Cells.Cmd C
+ATSPCore.Cells.writeFrom_run {C γ : Type} [DecidableEq C] (l : List γ) (tgt : γ → C)
+  (src : γ → ATSPCore.Cells.Sources C) (nd : l.Nodup) (inj : ∀ (x y : γ), tgt x = tgt y → x = y)
+  (far : ∀ x ∈ l, ∀ d ∈ ATSPCore.Cells.sourceCells (src x), ∀ y ∈ l, d ≠ tgt y) (τ : ℕ)
+  (hτ : ∀ x ∈ l, ATSPCore.Cells.sourceTime (src x) ≤ τ) (s : ATSPCore.Cells.Store C) :
+  ∃ s' t,
+    ATSPCore.Cells.Runs (ATSPCore.Cells.writeFrom l tgt src) s s' t ∧
+      t ≤ l.length * τ ∧
+        (∀ x ∈ l, s' (tgt x) = ATSPCore.Cells.sourceValue s (src x)) ∧ ∀ (z : C), (∀ x ∈ l, tgt x ≠ z) → s' z = s z
+ATSPCore.Cells.uses_listBlock {C : Type} {Q : C → Prop} {c : C} {l : List C} (hc : Q c) (hs : ∀ d ∈ l, Q d) :
+  ATSPCore.Cells.Cmd.Uses Q (ATSPCore.Cells.listBlock c l)
+ATSPCore.Cells.uses_sourceBlock {C : Type} {Q : C → Prop} {c : C} {x : ATSPCore.Cells.Sources C} (hc : Q c)
+  (hs : ∀ d ∈ ATSPCore.Cells.sourceCells x, Q d) : ATSPCore.Cells.Cmd.Uses Q (ATSPCore.Cells.sourceBlock c x)
+ATSPCore.Cells.writeFrom_uses {C γ : Type} (l : List γ) (tgt : γ → C) (src : γ → ATSPCore.Cells.Sources C)
+  {Q : C → Prop} (ht : ∀ x ∈ l, Q (tgt x)) (hs : ∀ x ∈ l, ∀ d ∈ ATSPCore.Cells.sourceCells (src x), Q d) :
+  ATSPCore.Cells.Cmd.Uses Q (ATSPCore.Cells.writeFrom l tgt src)
+ATSPCore.Cells.size_listBlock {C : Type} (c : C) (l : List C) :
+  (ATSPCore.Cells.listBlock c l).size ≤ 2 * ATSPCore.Cells.listTime l + 1
+ATSPCore.Cells.size_sourceBlock {C : Type} (c : C) (x : ATSPCore.Cells.Sources C) :
+  (ATSPCore.Cells.sourceBlock c x).size ≤ 2 * ATSPCore.Cells.sourceTime x + 1
+ATSPCore.Cells.writeFrom_size {C γ : Type} (l : List γ) (tgt : γ → C) (src : γ → ATSPCore.Cells.Sources C) (τ : ℕ)
+  (hτ : ∀ x ∈ l, ATSPCore.Cells.sourceTime (src x) ≤ τ) :
+  (ATSPCore.Cells.writeFrom l tgt src).size ≤ l.length * (2 * τ + 2) + 1
+ATSPCore.Build.pinCell {C I : Type} {q w : ℕ} (num : I → Fin q → C) (p : ATSPCore.Circuit.Pin I) :
+  ATSPCore.Build.PinCells q w → ATSPCore.Cells.Sources C
+ATSPCore.Build.pinCell_time {C I : Type} {q w : ℕ} (num : I → Fin q → C) (p : ATSPCore.Circuit.Pin I)
+  (x : ATSPCore.Build.PinCells q w) : ATSPCore.Cells.sourceTime (ATSPCore.Build.pinCell num p x) = 1
+ATSPCore.Build.pinCell_cells {C I : Type} {q w : ℕ} {num : I → Fin q → C} {p : ATSPCore.Circuit.Pin I}
+  {x : ATSPCore.Build.PinCells q w} {d : C} (h : d ∈ ATSPCore.Cells.sourceCells (ATSPCore.Build.pinCell num p x)) :
+  ∃ i b, p = ATSPCore.Circuit.Pin.input i ∧ d = num i b
+ATSPCore.Build.pinCell_bits {C I : Type} [DecidableEq I] {q w : ℕ} (enc : I → ℕ) (num : I → Fin q → C)
+  (s : ATSPCore.Cells.Store C) (hnum : ∀ (i : I) (b : Fin q), s (num i b) = ATSPCore.Build.bit (↑b) (enc i))
+  (p : ATSPCore.Circuit.Pin I) (x : ATSPCore.Build.PinCells q w) :
+  ATSPCore.Cells.sourceValue s (ATSPCore.Build.pinCell num p x) = ATSPCore.Build.pinBits q w enc p x
+ATSPCore.Build.putPin {C I : Type} {q w : ℕ} (num : I → Fin q → C) (pc : ATSPCore.Build.PinCells q w → C)
+  (p : ATSPCore.Circuit.Pin I) : ATSPCore.Cells.Cmd C
+ATSPCore.Build.count_pinCells {q w : ℕ} : (ATSPCore.Emit.Enum.items (ATSPCore.Build.PinCells q w)).length = 2 + q + w
+ATSPCore.Build.putPin_run {C I : Type} [DecidableEq I] {q w : ℕ} [DecidableEq C] (enc : I → ℕ) (num : I → Fin q → C)
+  (pc : ATSPCore.Build.PinCells q w → C) (inj : ∀ (x y : ATSPCore.Build.PinCells q w), pc x = pc y → x = y)
+  (far : ∀ (i : I) (b : Fin q) (x : ATSPCore.Build.PinCells q w), num i b ≠ pc x) (p : ATSPCore.Circuit.Pin I)
+  (s : ATSPCore.Cells.Store C) (hnum : ∀ (i : I) (b : Fin q), s (num i b) = ATSPCore.Build.bit (↑b) (enc i)) :
+  ∃ s' t,
+    ATSPCore.Cells.Runs (ATSPCore.Build.putPin num pc p) s s' t ∧
+      t ≤ 2 + q + w ∧
+        (∀ (x : ATSPCore.Build.PinCells q w), s' (pc x) = ATSPCore.Build.pinBits q w enc p x) ∧
+          ∀ (z : C), (∀ (x : ATSPCore.Build.PinCells q w), pc x ≠ z) → s' z = s z
+ATSPCore.Build.slotCell {C I : Type} {q w : ℕ} (num : I → Fin q → C) (r : Option (ATSPCore.Circuit.Instruction I)) :
+  ATSPCore.Build.SlotCells q w → ATSPCore.Cells.Sources C
+ATSPCore.Build.slotCell_time {C I : Type} {q w : ℕ} (num : I → Fin q → C) (r : Option (ATSPCore.Circuit.Instruction I))
+  (x : ATSPCore.Build.SlotCells q w) : ATSPCore.Cells.sourceTime (ATSPCore.Build.slotCell num r x) = 1
+ATSPCore.Build.slotCell_cells {C I : Type} {q w : ℕ} {num : I → Fin q → C} {r : Option (ATSPCore.Circuit.Instruction I)}
+  {x : ATSPCore.Build.SlotCells q w} {d : C} (h : d ∈ ATSPCore.Cells.sourceCells (ATSPCore.Build.slotCell num r x)) :
+  ∃ i b, d = num i b
+ATSPCore.Build.slotCell_bits {C I : Type} [DecidableEq I] {q w : ℕ} (enc : I → ℕ) (num : I → Fin q → C)
+  (s : ATSPCore.Cells.Store C) (hnum : ∀ (i : I) (b : Fin q), s (num i b) = ATSPCore.Build.bit (↑b) (enc i))
+  (r : Option (ATSPCore.Circuit.Instruction I)) (x : ATSPCore.Build.SlotCells q w) :
+  ATSPCore.Cells.sourceValue s (ATSPCore.Build.slotCell num r x) = ATSPCore.Build.slotBits q w enc r x
+ATSPCore.Build.putSlot {C I : Type} {q w : ℕ} (num : I → Fin q → C) (sc : ATSPCore.Build.SlotCells q w → C)
+  (r : Option (ATSPCore.Circuit.Instruction I)) : ATSPCore.Cells.Cmd C
+ATSPCore.Build.count_slotCells {q w : ℕ} :
+  (ATSPCore.Emit.Enum.items (ATSPCore.Build.SlotCells q w)).length = 9 + 2 * q + 2 * w
+ATSPCore.Build.putSlot_run {C I : Type} [DecidableEq I] {q w : ℕ} [DecidableEq C] (enc : I → ℕ) (num : I → Fin q → C)
+  (sc : ATSPCore.Build.SlotCells q w → C) (inj : ∀ (x y : ATSPCore.Build.SlotCells q w), sc x = sc y → x = y)
+  (far : ∀ (i : I) (b : Fin q) (x : ATSPCore.Build.SlotCells q w), num i b ≠ sc x)
+  (r : Option (ATSPCore.Circuit.Instruction I)) (s : ATSPCore.Cells.Store C)
+  (hnum : ∀ (i : I) (b : Fin q), s (num i b) = ATSPCore.Build.bit (↑b) (enc i)) :
+  ∃ s' t,
+    ATSPCore.Cells.Runs (ATSPCore.Build.putSlot num sc r) s s' t ∧
+      t ≤ 9 + 2 * q + 2 * w ∧
+        (∀ (x : ATSPCore.Build.SlotCells q w), s' (sc x) = ATSPCore.Build.slotBits q w enc r x) ∧
+          ∀ (z : C), (∀ (x : ATSPCore.Build.SlotCells q w), sc x ≠ z) → s' z = s z
+ATSPCore.Build.netCell {C I O : Type} (c : ATSPCore.Circuit.Net I O) (k q w : ℕ) (num : I → Fin q → C) :
+  ATSPCore.Build.Bp O k q w → ATSPCore.Cells.Sources C
+ATSPCore.Build.netCell_time {C I O : Type} (c : ATSPCore.Circuit.Net I O) (k q w : ℕ) (num : I → Fin q → C)
+  (x : ATSPCore.Build.Bp O k q w) : ATSPCore.Cells.sourceTime (ATSPCore.Build.netCell c k q w num x) = 1
+ATSPCore.Build.netCell_cells {C I O : Type} {c : ATSPCore.Circuit.Net I O} {k q w : ℕ} {num : I → Fin q → C}
+  {x : ATSPCore.Build.Bp O k q w} {d : C} (h : d ∈ ATSPCore.Cells.sourceCells (ATSPCore.Build.netCell c k q w num x)) :
+  ∃ i b, d = num i b
+ATSPCore.Build.netCell_bits {C I O : Type} [DecidableEq I] (c : ATSPCore.Circuit.Net I O) (k q w : ℕ) (enc : I → ℕ)
+  (num : I → Fin q → C) (s : ATSPCore.Cells.Store C)
+  (hnum : ∀ (i : I) (b : Fin q), s (num i b) = ATSPCore.Build.bit (↑b) (enc i)) (x : ATSPCore.Build.Bp O k q w) :
+  ATSPCore.Cells.sourceValue s (ATSPCore.Build.netCell c k q w num x) = ATSPCore.Build.blueprint enc c k q w x
+ATSPCore.Build.count_bp (O : Type) [Fintype O] [ATSPCore.Emit.Enum O] (k q w : ℕ) :
+  (ATSPCore.Emit.Enum.items (ATSPCore.Build.Bp O k q w)).length = k * (9 + 2 * q + 2 * w) + Fintype.card O * (2 + q + w)
+ATSPCore.Build.emitCmd_size {C I O : Type} {k w : ℕ} [Fintype I] [Fintype O] [ATSPCore.Emit.Enum I]
+  [ATSPCore.Emit.Enum O] (q : ℕ) (bpc : ATSPCore.Build.Bp O k q w → C) (clc : ATSPCore.Build.Code I O k → C)
+  (enc : I → ℕ) :
+  (ATSPCore.Build.emitCmd q w bpc clc enc).size ≤
+    ATSPCore.Meter.netSize (Fintype.card I) (Fintype.card O) k * (max (2 * w + 7) (2 * q + 5) + 1) + 1
+ATSPCore.Build.writeNet {C I O : Type} [Fintype I] [Fintype O] [ATSPCore.Emit.Enum I] [ATSPCore.Emit.Enum O]
+  (c : ATSPCore.Circuit.Net I O) (k q w : ℕ) (num : I → Fin q → C) (bpc : ATSPCore.Build.Bp O k q w → C) :
+  ATSPCore.Cells.Cmd C
+ATSPCore.Build.writeNet_uses {C I O : Type} [Fintype I] [Fintype O] [ATSPCore.Emit.Enum I] [ATSPCore.Emit.Enum O]
+  (c : ATSPCore.Circuit.Net I O) (k q w : ℕ) (num : I → Fin q → C) (bpc : ATSPCore.Build.Bp O k q w → C) {Q : C → Prop}
+  (hb : ∀ (x : ATSPCore.Build.Bp O k q w), Q (bpc x)) (hn : ∀ (i : I) (b : Fin q), Q (num i b)) :
+  ATSPCore.Cells.Cmd.Uses Q (ATSPCore.Build.writeNet c k q w num bpc)
+ATSPCore.Build.writeNet_size {C I O : Type} [Fintype I] [Fintype O] [ATSPCore.Emit.Enum I] [ATSPCore.Emit.Enum O]
+  (c : ATSPCore.Circuit.Net I O) (k q w : ℕ) (num : I → Fin q → C) (bpc : ATSPCore.Build.Bp O k q w → C) :
+  (ATSPCore.Build.writeNet c k q w num bpc).size ≤ (k * (9 + 2 * q + 2 * w) + Fintype.card O * (2 + q + w)) * 4 + 1
+ATSPCore.Build.writeNet_run {C I O : Type} [DecidableEq I] [DecidableEq O] [DecidableEq C] [Fintype I] [Fintype O]
+  [ATSPCore.Emit.Enum I] [ATSPCore.Emit.Enum O] (c : ATSPCore.Circuit.Net I O) (k q w : ℕ) (enc : I → ℕ)
+  (num : I → Fin q → C) (bpc : ATSPCore.Build.Bp O k q w → C)
+  (inj : ∀ (x y : ATSPCore.Build.Bp O k q w), bpc x = bpc y → x = y)
+  (far : ∀ (i : I) (b : Fin q) (x : ATSPCore.Build.Bp O k q w), num i b ≠ bpc x) (s : ATSPCore.Cells.Store C)
+  (hnum : ∀ (i : I) (b : Fin q), s (num i b) = ATSPCore.Build.bit (↑b) (enc i)) :
+  ∃ s' t,
+    ATSPCore.Cells.Runs (ATSPCore.Build.writeNet c k q w num bpc) s s' t ∧
+      t ≤ k * (9 + 2 * q + 2 * w) + Fintype.card O * (2 + q + w) ∧
+        (∀ (x : ATSPCore.Build.Bp O k q w), s' (bpc x) = ATSPCore.Build.blueprint enc c k q w x) ∧
+          ∀ (z : C), (∀ (x : ATSPCore.Build.Bp O k q w), bpc x ≠ z) → s' z = s z
+ATSPCore.Build.numbersCmd {C I : Type} {q : ℕ} [Fintype I] [ATSPCore.Emit.Enum I] (enc : I → ℕ) (nc : I × Fin q → C) :
+  ATSPCore.Cells.Cmd C
+ATSPCore.Build.count_numbers {I : Type} {q : ℕ} [Fintype I] [ATSPCore.Emit.Enum I] :
+  (ATSPCore.Emit.Enum.items (I × Fin q)).length = Fintype.card I * q
+ATSPCore.Build.numbersCmd_run {C I : Type} [DecidableEq I] {q : ℕ} [DecidableEq C] [Fintype I] [ATSPCore.Emit.Enum I]
+  (enc : I → ℕ) (nc : I × Fin q → C) (inj : ∀ (x y : I × Fin q), nc x = nc y → x = y) (s : ATSPCore.Cells.Store C) :
+  ∃ s' t,
+    ATSPCore.Cells.Runs (ATSPCore.Build.numbersCmd enc nc) s s' t ∧
+      t ≤ Fintype.card I * q ∧
+        (∀ (i : I) (b : Fin q), s' (nc (i, b)) = ATSPCore.Build.bit (↑b) (enc i)) ∧
+          ∀ (z : C), (∀ (x : I × Fin q), nc x ≠ z) → s' z = s z
+ATSPCore.Build.assembleCmd {C I O : Type} [Fintype I] [Fintype O] [ATSPCore.Emit.Enum I] [ATSPCore.Emit.Enum O]
+  (enc : I → ℕ) (c : ATSPCore.Circuit.Net I O) (k q w : ℕ) (nc : I × Fin q → C) (bpc : ATSPCore.Build.Bp O k q w → C)
+  (clc : ATSPCore.Build.Code I O k → C) : ATSPCore.Cells.Cmd C
+ATSPCore.Build.buildTime (i o k q w : ℕ) : ℕ
+ATSPCore.Build.assembleCmd_run {C I O : Type} [DecidableEq I] [DecidableEq C] [Fintype I] [ATSPCore.Emit.Enum I]
+  [DecidableEq O] [Fintype O] [ATSPCore.Emit.Enum O] (c : ATSPCore.Circuit.Net I O) (k q w : ℕ) (enc : I → ℕ)
+  (henc : ∀ (i : I), enc i < 2 ^ q) (hinj : Function.Injective enc) (hk : c.ops.length ≤ k) (hw : k ≤ 2 ^ w)
+  (nc : I × Fin q → C) (bpc : ATSPCore.Build.Bp O k q w → C) (clc : ATSPCore.Build.Code I O k → C)
+  (hnc : ∀ (x y : I × Fin q), nc x = nc y → x = y) (hbpc : ∀ (x y : ATSPCore.Build.Bp O k q w), bpc x = bpc y → x = y)
+  (hclc : ∀ (x y : ATSPCore.Build.Code I O k), clc x = clc y → x = y)
+  (nb : ∀ (p : I × Fin q) (x : ATSPCore.Build.Bp O k q w), nc p ≠ bpc x)
+  (nl : ∀ (p : I × Fin q) (y : ATSPCore.Build.Code I O k), nc p ≠ clc y)
+  (bl : ∀ (x : ATSPCore.Build.Bp O k q w) (y : ATSPCore.Build.Code I O k), bpc x ≠ clc y) (s : ATSPCore.Cells.Store C) :
+  ∃ s' t,
+    ATSPCore.Cells.Runs (ATSPCore.Build.assembleCmd enc c k q w nc bpc clc) s s' t ∧
+      t ≤ ATSPCore.Build.buildTime (Fintype.card I) (Fintype.card O) k q w ∧
+        (∀ (i : I) (b : Fin q), s' (nc (i, b)) = ATSPCore.Build.bit (↑b) (enc i)) ∧
+          (∀ (x : ATSPCore.Build.Bp O k q w), s' (bpc x) = ATSPCore.Build.blueprint enc c k q w x) ∧
+            (∀ (y : ATSPCore.Build.Code I O k), s' (clc y) = ATSPCore.Meter.image k c y) ∧
+              ∀ (z : C),
+                (∀ (p : I × Fin q), z ≠ nc p) →
+                  (∀ (x : ATSPCore.Build.Bp O k q w), z ≠ bpc x) →
+                    (∀ (y : ATSPCore.Build.Code I O k), z ≠ clc y) → s' z = s z
+ATSPCore.Build.assembler {I O : Type} [Fintype I] [Fintype O] [ATSPCore.Emit.Enum I] [ATSPCore.Emit.Enum O]
+  (enc : I → ℕ) (c : ATSPCore.Circuit.Net I O) (k q w : ℕ) : ATSPCore.Cells.Cmd (ATSPCore.Build.AsmRoom I O k q w)
+ATSPCore.Build.cell_assemble {I O : Type} [DecidableEq I] [Fintype I] [ATSPCore.Emit.Enum I] [DecidableEq O] [Fintype O]
+  [ATSPCore.Emit.Enum O] (c : ATSPCore.Circuit.Net I O) (k q w : ℕ) (enc : I → ℕ) (henc : ∀ (i : I), enc i < 2 ^ q)
+  (hinj : Function.Injective enc) (hk : c.ops.length ≤ k) (hw : k ≤ 2 ^ w)
+  (s : ATSPCore.Cells.Store (ATSPCore.Build.AsmRoom I O k q w)) :
+  ∃ s' t,
+    ATSPCore.Cells.Runs (ATSPCore.Build.assembler enc c k q w) s s' t ∧
+      t ≤ ATSPCore.Build.buildTime (Fintype.card I) (Fintype.card O) k q w ∧
+        (∀ (i : I) (b : Fin q), s' (Sum.inl (i, b)) = ATSPCore.Build.bit (↑b) (enc i)) ∧
+          (∀ (x : ATSPCore.Build.Bp O k q w), s' (Sum.inr (Sum.inl x)) = ATSPCore.Build.blueprint enc c k q w x) ∧
+            (∀ (y : ATSPCore.Build.Code I O k), s' (Sum.inr (Sum.inr y)) = ATSPCore.Meter.image k c y) ∧
+              ∀ (z : I × Fin q ⊕ ATSPCore.Build.Bp O k q w ⊕ ATSPCore.Build.Code I O k),
+                (∀ (p : I × Fin q), z ≠ Sum.inl p) →
+                  (∀ (x : ATSPCore.Build.Bp O k q w), z ≠ Sum.inr (Sum.inl x)) →
+                    (∀ (y : ATSPCore.Build.Code I O k), z ≠ Sum.inr (Sum.inr y)) → s' z = s z
+ATSPCore.Build.assembler_cells {I O : Type} [DecidableEq I] [Fintype I] [DecidableEq O] [Fintype O]
+  [ATSPCore.Emit.Enum I] [ATSPCore.Emit.Enum O] (enc : I → ℕ) (c : ATSPCore.Circuit.Net I O) (k q w : ℕ)
+  {Q : ATSPCore.Build.AsmRoom I O k q w → Prop} (hn : ∀ (p : I × Fin q), Q (Sum.inl p))
+  (hb : ∀ (x : ATSPCore.Build.Bp O k q w), Q (Sum.inr (Sum.inl x)))
+  (hc : ∀ (y : ATSPCore.Build.Code I O k), Q (Sum.inr (Sum.inr y))) (z : ATSPCore.Build.AsmRoom I O k q w)
+  (hz : z ∈ (ATSPCore.Build.assembler enc c k q w).cells) : Q z
+ATSPCore.Build.assembler_size {I O : Type} [Fintype I] [DecidableEq O] [Fintype O] [ATSPCore.Emit.Enum I]
+  [ATSPCore.Emit.Enum O] (enc : I → ℕ) (c : ATSPCore.Circuit.Net I O) (k q w : ℕ) :
+  (ATSPCore.Build.assembler enc c k q w).size ≤
+    (Fintype.card I * q + (k * (9 + 2 * q + 2 * w) + Fintype.card O * (2 + q + w))) * 4 +
+        (ATSPCore.Meter.netSize (Fintype.card I) (Fintype.card O) k * (max (2 * w + 7) (2 * q + 5) + 1) + 1) +
+      4
+ATSPCore.Build.linear_le_pow5 (c d M : ℕ) (hc : c ≤ 16) (hd : d ≤ 32) : c * M + d ≤ (M + 2) ^ 5
+ATSPCore.Build.buildTime_le (i o k : ℕ) :
+  ATSPCore.Build.buildTime i o k (Nat.clog 2 i) (Nat.clog 2 k) ≤ (max i (max o k) + 2) ^ 6
+ATSPCore.Build.Assembled {I O : Type} [DecidableEq I] [DecidableEq O] [Fintype I] [Fintype O] [ATSPCore.Emit.Enum I]
+  [ATSPCore.Emit.Enum O] (c : ATSPCore.Circuit.Net I O) (k : ℕ) : Prop
+ATSPCore.Build.assembled_of_size {I O : Type} [DecidableEq I] [DecidableEq O] [Fintype I] [Fintype O]
+  [ATSPCore.Emit.Enum I] [ATSPCore.Emit.Enum O] (c : ATSPCore.Circuit.Net I O) (k : ℕ) (hk : c.ops.length ≤ k) :
+  ATSPCore.Build.Assembled c k
+ATSPCore.Build.Assembled.sixth {I O : Type} [DecidableEq I] [DecidableEq O] [Fintype I] [Fintype O]
+  [ATSPCore.Emit.Enum I] [ATSPCore.Emit.Enum O] {c : ATSPCore.Circuit.Net I O} {k : ℕ}
+  (h : ATSPCore.Build.Assembled c k)
+  (s : ATSPCore.Cells.Store (ATSPCore.Build.AsmRoom I O k (Nat.clog 2 (Fintype.card I)) (Nat.clog 2 k))) :
+  ∃ s' t,
+    ATSPCore.Cells.Runs (ATSPCore.Build.assembler ATSPCore.Build.index c k (Nat.clog 2 (Fintype.card I)) (Nat.clog 2 k))
+        s s' t ∧
+      t ≤ (max (Fintype.card I) (max (Fintype.card O) k) + 2) ^ 6 ∧
+        (∀ (y : ATSPCore.Build.Code I O k), s' (Sum.inr (Sum.inr y)) = ATSPCore.Meter.image k c y) ∧
+          ∀
+            (z :
+              I × Fin (Nat.clog 2 (Fintype.card I)) ⊕
+                ATSPCore.Build.Bp O k (Nat.clog 2 (Fintype.card I)) (Nat.clog 2 k) ⊕ ATSPCore.Build.Code I O k),
+            (∀ (p : I × Fin (Nat.clog 2 (Fintype.card I))), z ≠ Sum.inl p) →
+              (∀ (x : ATSPCore.Build.Bp O k (Nat.clog 2 (Fintype.card I)) (Nat.clog 2 k)), z ≠ Sum.inr (Sum.inl x)) →
+                (∀ (y : ATSPCore.Build.Code I O k), z ≠ Sum.inr (Sum.inr y)) → s' z = s z
+ATSPCore.Build.Assembled.unique {I O : Type} [DecidableEq I] [DecidableEq O] [Fintype I] [Fintype O]
+  [ATSPCore.Emit.Enum I] [ATSPCore.Emit.Enum O] {c : ATSPCore.Circuit.Net I O} {k : ℕ} (hk : c.ops.length ≤ k)
+  (s : ATSPCore.Cells.Store (ATSPCore.Build.AsmRoom I O k (Nat.clog 2 (Fintype.card I)) (Nat.clog 2 k))) :
+  ∃ s',
+    (∀ (y : ATSPCore.Build.Code I O k), s' (Sum.inr (Sum.inr y)) = ATSPCore.Meter.image k c y) ∧
+      ∀ (d : ATSPCore.Circuit.Net I O),
+        d.ops.length ≤ k → (ATSPCore.Meter.image k d = fun y => s' (Sum.inr (Sum.inr y))) → d = c
+ATSPCore.Build.Assembled.cells {I O : Type} [DecidableEq I] [DecidableEq O] [Fintype I] [Fintype O]
+  [ATSPCore.Emit.Enum I] [ATSPCore.Emit.Enum O] (c : ATSPCore.Circuit.Net I O) (k : ℕ)
+  {Q : ATSPCore.Build.AsmRoom I O k (Nat.clog 2 (Fintype.card I)) (Nat.clog 2 k) → Prop}
+  (hn : ∀ (p : I × Fin (Nat.clog 2 (Fintype.card I))), Q (Sum.inl p))
+  (hb : ∀ (x : ATSPCore.Build.Bp O k (Nat.clog 2 (Fintype.card I)) (Nat.clog 2 k)), Q (Sum.inr (Sum.inl x)))
+  (hc : ∀ (y : ATSPCore.Build.Code I O k), Q (Sum.inr (Sum.inr y)))
+  (z : ATSPCore.Build.AsmRoom I O k (Nat.clog 2 (Fintype.card I)) (Nat.clog 2 k))
+  (hz : z ∈ (ATSPCore.Build.assembler ATSPCore.Build.index c k (Nat.clog 2 (Fintype.card I)) (Nat.clog 2 k)).cells) :
+  Q z
+ATSPCore.Build.assembled_cand {V I : Type} [Fintype V] [Fintype I] [ATSPCore.Emit.Enum V] [ATSPCore.Emit.Enum I]
+  [DecidableEq V] [DecidableEq I] (b k a : ℕ) :
+  ATSPCore.Build.Assembled (ATSPCore.Circuit.candNet V I b k a) (ATSPCore.Circuit.candCost (Fintype.card V) k a b)
+ATSPCore.Build.assembled_typed {V I : Type} [Fintype V] [Fintype I] [ATSPCore.Emit.Enum V] [ATSPCore.Emit.Enum I]
+  [DecidableEq V] [DecidableEq I] {T : Type} [DecidableEq T] (r : V → T) (b : ℕ) :
+  ATSPCore.Build.Assembled (ATSPCore.Circuit.typedNet V I r b)
+    (ATSPCore.Circuit.gOracleCost (Fintype.card V) (ATSPCore.Circuit.typedCost (Fintype.card V) b))
+ATSPCore.Build.assembled_oracle {V I : Type} [Fintype V] [Fintype I] [ATSPCore.Emit.Enum V] [ATSPCore.Emit.Enum I]
+  [DecidableEq V] [DecidableEq I] (b L : ℕ) :
+  ATSPCore.Build.Assembled (ATSPCore.Circuit.oracleNet V I b L)
+    (ATSPCore.Circuit.obstructionGates (Fintype.card V) (Fintype.card I) b L)
+ATSPCore.Build.assembled_detect {V I : Type} [Fintype V] [Fintype I] [ATSPCore.Emit.Enum V] [ATSPCore.Emit.Enum I]
+  [DecidableEq V] [DecidableEq I] (b : ℕ) :
+  ATSPCore.Build.Assembled (ATSPCore.Meter.detectNet V I b)
+    (Fintype.card (V × V) * ATSPCore.Circuit.testCost (Fintype.card I) b)
+ATSPCore.Build.assembled_wiring {V I : Type} [Fintype V] [Fintype I] [ATSPCore.Emit.Enum V] [ATSPCore.Emit.Enum I]
+  [DecidableEq V] [DecidableEq I] (b : ℕ) :
+  ATSPCore.Build.Assembled (ATSPCore.Emit.wiring V I b) (Fintype.card (ATSPCore.Emit.Outlet V I b) * 6)
+ATSPCore.Build.assembled_match {V I : Type} [Fintype V] [Fintype I] [ATSPCore.Emit.Enum V] [ATSPCore.Emit.Enum I]
+  [DecidableEq V] [DecidableEq I] (b : ℕ) :
+  ATSPCore.Build.Assembled (ATSPCore.Chip.matchNet V I b) (ATSPCore.Chip.matchGates (Fintype.card V) (Fintype.card I) b)
+ATSPCore.Build.assembled_guard {V I : Type} [Fintype V] [Fintype I] [ATSPCore.Emit.Enum V] [ATSPCore.Emit.Enum I]
+  [DecidableEq V] [DecidableEq I] (L : ℕ) :
+  ATSPCore.Build.Assembled (ATSPCore.Guard.guardNet V I L) (ATSPCore.Guard.guardProgram V I L).net.ops.length
+ATSPCore.Build.assembled_plus (b : ℕ) : ATSPCore.Build.Assembled (ATSPCore.Circuit.plusNet b) (ATSPCore.Build.sumSize b)
+ATSPCore.Build.assembled_least (b : ℕ) :
+  ATSPCore.Build.Assembled (ATSPCore.Circuit.leastNet b) (ATSPCore.Build.minSize b)
+ATSPCore.Build.assembled_arithmetic (b : ℕ) (c : ATSPCore.Circuit.Arithmetic b) :
+  ATSPCore.Build.Assembled c.plus (ATSPCore.Circuit.scalarGates b) ∧
+    ATSPCore.Build.Assembled c.least (ATSPCore.Circuit.scalarGates b)
+ATSPCore.Build.assembled_step {V : Type} [Fintype V] [ATSPCore.Emit.Enum V] [DecidableEq V] :
+  ATSPCore.Build.Assembled (ATSPCore.Meter.Pick.stepProgram V).net (ATSPCore.Build.stepSize (Fintype.card V))
+ATSPCore.Build.assembled_guess {V I : Type} [Fintype V] [Fintype I] [ATSPCore.Emit.Enum V] [ATSPCore.Emit.Enum I]
+  [DecidableEq V] [DecidableEq I] (b a : ℕ) :
+  ATSPCore.Build.Assembled (ATSPCore.Circuit.guessNet V I b a)
+    (ATSPCore.Circuit.gOracleCost (Fintype.card V) (ATSPCore.Circuit.guessCost (Fintype.card V) a b))
+ATSPCore.Build.exists_of_map_inl {α β γ : Type} {o : Option (α × β)} {d : α × β ⊕ γ}
+  (h : Option.map Sum.inl o = some d) : ∃ p, o = some p ∧ d = Sum.inl p
+ATSPCore.Build.nodeCell {A C : Type} {q v : ℕ} (num : A → Fin q → Option C) (n : ATSPCore.Build.Node A) :
+  ATSPCore.Build.NodeCells q v → ATSPCore.Cells.Sources C
+ATSPCore.Build.freeCell {C : Type} {q v : ℕ} : ATSPCore.Build.NodeCells q v → ATSPCore.Cells.Sources C
+ATSPCore.Build.treeCell {A C : Type} (k q v : ℕ) (num : A → Fin q → Option C) (p : ATSPCore.Cells.Cmd A) :
+  ATSPCore.Build.TBp k q v → ATSPCore.Cells.Sources C
+ATSPCore.Build.nodeCell_number {A C : Type} {q v : ℕ} (num : A → Fin q → Option C) (n : ATSPCore.Build.Node A)
+  (i : ATSPCore.Build.Pos) (a : A) (b : Fin q) (h : n.cellAt i = some a) :
+  ATSPCore.Build.nodeCell num n (Sum.inr (Sum.inr (Sum.inl (i, b)))) = Sum.inr (num a b).toList
+ATSPCore.Build.nodeCell_none {A C : Type} {q v : ℕ} (num : A → Fin q → Option C) (n : ATSPCore.Build.Node A)
+  (i : ATSPCore.Build.Pos) (b : Fin q) (h : n.cellAt i = none) :
+  ATSPCore.Build.nodeCell num n (Sum.inr (Sum.inr (Sum.inl (i, b)))) = Sum.inl false
+ATSPCore.Build.nodeCell_time {A C : Type} {q v : ℕ} (num : A → Fin q → Option C) (n : ATSPCore.Build.Node A)
+  (x : ATSPCore.Build.NodeCells q v) : ATSPCore.Cells.sourceTime (ATSPCore.Build.nodeCell num n x) = 1
+ATSPCore.Build.nodeCell_cells {A C : Type} {q v : ℕ} {num : A → Fin q → Option C} {n : ATSPCore.Build.Node A}
+  {x : ATSPCore.Build.NodeCells q v} {d : C} (h : d ∈ ATSPCore.Cells.sourceCells (ATSPCore.Build.nodeCell num n x)) :
+  ∃ i a b, n.cellAt i = some a ∧ num a b = some d
+ATSPCore.Build.nodeCell_bits {A C : Type} (n : ATSPCore.Build.Node A) (q v : ℕ) (idx : A → ℕ)
+  (num : A → Fin q → Option C) (s : ATSPCore.Cells.Store C)
+  (hnum :
+    ∀ (i : ATSPCore.Build.Pos) (a : A),
+      n.cellAt i = some a → ∀ (b : Fin q), Option.map s (num a b) = some (ATSPCore.Build.bit (↑b) (idx a)))
+  (x : ATSPCore.Build.NodeCells q v) :
+  ATSPCore.Cells.sourceValue s (ATSPCore.Build.nodeCell num n x) = ATSPCore.Build.nodeCells q v idx n x
+ATSPCore.Build.treeCell_slot {A C : Type} {k q v : ℕ} {num : A → Fin q → Option C} {p : ATSPCore.Cells.Cmd A}
+  {j : Fin k} {n : ATSPCore.Build.Node A} (e : (ATSPCore.Build.nodes p)[↑j]? = some n)
+  (y : ATSPCore.Build.NodeCells q v) : ATSPCore.Build.treeCell k q v num p (j, y) = ATSPCore.Build.nodeCell num n y
+ATSPCore.Build.treeCell_free {A C : Type} {k q v : ℕ} {num : A → Fin q → Option C} {p : ATSPCore.Cells.Cmd A}
+  {j : Fin k} (e : (ATSPCore.Build.nodes p)[↑j]? = none) (y : ATSPCore.Build.NodeCells q v) :
+  ATSPCore.Build.treeCell k q v num p (j, y) = ATSPCore.Build.freeCell y
+ATSPCore.Build.treeCell_time {A C : Type} (k q v : ℕ) (num : A → Fin q → Option C) (p : ATSPCore.Cells.Cmd A)
+  (x : ATSPCore.Build.TBp k q v) : ATSPCore.Cells.sourceTime (ATSPCore.Build.treeCell k q v num p x) = 1
+ATSPCore.Build.treeCell_cells {A C : Type} {k q v : ℕ} {num : A → Fin q → Option C} {p : ATSPCore.Cells.Cmd A}
+  {x : ATSPCore.Build.TBp k q v} {d : C} (h : d ∈ ATSPCore.Cells.sourceCells (ATSPCore.Build.treeCell k q v num p x)) :
+  ∃ n ∈ ATSPCore.Build.nodes p, ∃ i a b, n.cellAt i = some a ∧ num a b = some d
+ATSPCore.Build.treeCell_bits {A C : Type} (k q v : ℕ) (p : ATSPCore.Cells.Cmd A) (idx : A → ℕ)
+  (num : A → Fin q → Option C) (s : ATSPCore.Cells.Store C)
+  (hnum :
+    ∀ n ∈ ATSPCore.Build.nodes p,
+      ∀ (i : ATSPCore.Build.Pos) (a : A),
+        n.cellAt i = some a → ∀ (b : Fin q), Option.map s (num a b) = some (ATSPCore.Build.bit (↑b) (idx a)))
+  (x : ATSPCore.Build.TBp k q v) :
+  ATSPCore.Cells.sourceValue s (ATSPCore.Build.treeCell k q v num p x) = ATSPCore.Build.treeBlueprint k q v idx p x
+ATSPCore.Build.count_tbp (k q v : ℕ) :
+  (ATSPCore.Emit.Enum.items (ATSPCore.Build.TBp k q v)).length = k * (9 + 3 * q + v)
+ATSPCore.Build.writeTree {A C : Type} (k q v : ℕ) (num : A → Fin q → Option C) (p : ATSPCore.Cells.Cmd A)
+  (bpc : ATSPCore.Build.TBp k q v → C) : ATSPCore.Cells.Cmd C
+ATSPCore.Build.writeTree_uses {A C : Type} [DecidableEq C] (k q v : ℕ) (num : A → Fin q → Option C)
+  (p : ATSPCore.Cells.Cmd A) (bpc : ATSPCore.Build.TBp k q v → C) {Q : C → Prop}
+  (hb : ∀ (x : ATSPCore.Build.TBp k q v), Q (bpc x)) (hn : ∀ (a : A) (b : Fin q) (d : C), num a b = some d → Q d) :
+  ATSPCore.Cells.Cmd.Uses Q (ATSPCore.Build.writeTree k q v num p bpc)
+ATSPCore.Build.writeTree_size {A C : Type} [DecidableEq C] (k q v : ℕ) (num : A → Fin q → Option C)
+  (p : ATSPCore.Cells.Cmd A) (bpc : ATSPCore.Build.TBp k q v → C) :
+  (ATSPCore.Build.writeTree k q v num p bpc).size ≤ k * (9 + 3 * q + v) * 4 + 1
+ATSPCore.Build.writeTree_run {A C : Type} [DecidableEq C] (k q v : ℕ) (p : ATSPCore.Cells.Cmd A) (idx : A → ℕ)
+  (num : A → Fin q → Option C) (bpc : ATSPCore.Build.TBp k q v → C)
+  (inj : ∀ (x y : ATSPCore.Build.TBp k q v), bpc x = bpc y → x = y)
+  (far : ∀ (a : A) (b : Fin q) (d : C), num a b = some d → ∀ (x : ATSPCore.Build.TBp k q v), d ≠ bpc x)
+  (s : ATSPCore.Cells.Store C)
+  (hnum :
+    ∀ n ∈ ATSPCore.Build.nodes p,
+      ∀ (i : ATSPCore.Build.Pos) (a : A),
+        n.cellAt i = some a → ∀ (b : Fin q), Option.map s (num a b) = some (ATSPCore.Build.bit (↑b) (idx a))) :
+  ∃ s' t,
+    ATSPCore.Cells.Runs (ATSPCore.Build.writeTree k q v num p bpc) s s' t ∧
+      t ≤ k * (9 + 3 * q + v) ∧
+        (∀ (x : ATSPCore.Build.TBp k q v), s' (bpc x) = ATSPCore.Build.treeBlueprint k q v idx p x) ∧
+          ∀ (z : C), (∀ (x : ATSPCore.Build.TBp k q v), bpc x ≠ z) → s' z = s z
+ATSPCore.Build.lineNumbersCmd {C : Type} {q r : ℕ} (numOf : Fin r → ℕ) (nc : Fin r × Fin q → C) : ATSPCore.Cells.Cmd C
+ATSPCore.Build.count_lineNumbers {q r : ℕ} : (ATSPCore.Emit.Enum.items (Fin r × Fin q)).length = r * q
+ATSPCore.Build.lineNumbersCmd_run {C : Type} {q r : ℕ} [DecidableEq C] (numOf : Fin r → ℕ) (nc : Fin r × Fin q → C)
+  (inj : ∀ (x y : Fin r × Fin q), nc x = nc y → x = y) (s : ATSPCore.Cells.Store C) :
+  ∃ s' t,
+    ATSPCore.Cells.Runs (ATSPCore.Build.lineNumbersCmd numOf nc) s s' t ∧
+      t ≤ r * q ∧
+        (∀ (e : Fin r) (b : Fin q), s' (nc (e, b)) = ATSPCore.Build.bit (↑b) (numOf e)) ∧
+          ∀ (z : C), (∀ (x : Fin r × Fin q), nc x ≠ z) → s' z = s z
+ATSPCore.Build.lineNumbersCmd_size {C : Type} {q r : ℕ} (numOf : Fin r → ℕ) (nc : Fin r × Fin q → C) :
+  (ATSPCore.Build.lineNumbersCmd numOf nc).size ≤ r * q * 4 + 1
+ATSPCore.Build.treeAssembleCmd {A C : Type} {r : ℕ} (numOf : Fin r → ℕ) (k q v : ℕ) (num : A → Fin q → Option C)
+  (p : ATSPCore.Cells.Cmd A) (nc : Fin r × Fin q → C) (bpc : ATSPCore.Build.TBp k q v → C)
+  (clc : ATSPCore.Build.TCode k v r → C) : ATSPCore.Cells.Cmd C
+ATSPCore.Build.treeBuildTime (r k q v : ℕ) : ℕ
+ATSPCore.Build.treeBuildTime_le (r k v : ℕ) :
+  ATSPCore.Build.treeBuildTime r k (Nat.clog 2 (r + 1)) v ≤ (max r (max k (v + 1)) + 2) ^ 6
+ATSPCore.Build.treeAssembleCmd_run {A C : Type} [DecidableEq A] [DecidableEq C] {k q v r : ℕ} (p : ATSPCore.Cells.Cmd A)
+  (lay : Fin r → A) (idx : A → ℕ) (hsep : ∀ (e e' : Fin r), idx (lay e) = idx (lay e') → lay e = lay e')
+  (hpos : ∀ (e : Fin r), 0 < idx (lay e)) (hlt : ∀ (e : Fin r), idx (lay e) < 2 ^ q)
+  (hat : ∀ n ∈ ATSPCore.Build.nodes p, ∀ (i : ATSPCore.Build.Pos) (a : A), n.cellAt i = some a → ∃ e, lay e = a)
+  (num : A → Fin q → Option C) (nc : Fin r × Fin q → C) (bpc : ATSPCore.Build.TBp k q v → C)
+  (clc : ATSPCore.Build.TCode k v r → C) (hnc : ∀ (x y : Fin r × Fin q), nc x = nc y → x = y)
+  (hbpc : ∀ (x y : ATSPCore.Build.TBp k q v), bpc x = bpc y → x = y)
+  (hclc : ∀ (x y : ATSPCore.Build.TCode k v r), clc x = clc y → x = y)
+  (nb : ∀ (e : Fin r) (b : Fin q) (x : ATSPCore.Build.TBp k q v), nc (e, b) ≠ bpc x)
+  (nl : ∀ (e : Fin r) (b : Fin q) (y : ATSPCore.Build.TCode k v r), nc (e, b) ≠ clc y)
+  (bl : ∀ (x : ATSPCore.Build.TBp k q v) (y : ATSPCore.Build.TCode k v r), bpc x ≠ clc y)
+  (hnum : ∀ (e : Fin r) (a : A), lay e = a → ∀ (b : Fin q), num a b = some (nc (e, b)))
+  (far : ∀ (a : A) (b : Fin q) (d : C), num a b = some d → ∀ (x : ATSPCore.Build.TBp k q v), d ≠ bpc x)
+  (s : ATSPCore.Cells.Store C) :
+  ∃ s' t,
+    ATSPCore.Cells.Runs (ATSPCore.Build.treeAssembleCmd (fun e => idx (lay e)) k q v num p nc bpc clc) s s' t ∧
+      t ≤ ATSPCore.Build.treeBuildTime r k q v ∧
+        (∀ (e : Fin r) (b : Fin q), s' (nc (e, b)) = ATSPCore.Build.bit (↑b) (idx (lay e))) ∧
+          (∀ (x : ATSPCore.Build.TBp k q v), s' (bpc x) = ATSPCore.Build.treeBlueprint k q v idx p x) ∧
+            (∀ (y : ATSPCore.Build.TCode k v r), s' (clc y) = ATSPCore.Build.treeImage k v lay p y) ∧
+              ∀ (z : C),
+                (∀ (e : Fin r × Fin q), z ≠ nc e) →
+                  (∀ (x : ATSPCore.Build.TBp k q v), z ≠ bpc x) →
+                    (∀ (y : ATSPCore.Build.TCode k v r), z ≠ clc y) → s' z = s z
+ATSPCore.Build.treeAssembler {A : Type} (k q v r : ℕ) (numOf : Fin r → ℕ) (num : A → Fin q → Option (Fin r × Fin q))
+  (p : ATSPCore.Cells.Cmd A) : ATSPCore.Cells.Cmd (ATSPCore.Build.AsmTreeRoom k q v r)
+ATSPCore.Build.cell_treeAssemble {A : Type} [DecidableEq A] {k q v r : ℕ} (p : ATSPCore.Cells.Cmd A) (lay : Fin r → A)
+  (idx : A → ℕ) (hsep : ∀ (e e' : Fin r), idx (lay e) = idx (lay e') → lay e = lay e')
+  (hpos : ∀ (e : Fin r), 0 < idx (lay e)) (hlt : ∀ (e : Fin r), idx (lay e) < 2 ^ q)
+  (hat : ∀ n ∈ ATSPCore.Build.nodes p, ∀ (i : ATSPCore.Build.Pos) (a : A), n.cellAt i = some a → ∃ e, lay e = a)
+  (num : A → Fin q → Option (Fin r × Fin q))
+  (hnum : ∀ (e : Fin r) (a : A), lay e = a → ∀ (b : Fin q), num a b = some (e, b))
+  (s : ATSPCore.Cells.Store (ATSPCore.Build.AsmTreeRoom k q v r)) :
+  ∃ s' t,
+    ATSPCore.Cells.Runs (ATSPCore.Build.treeAssembler k q v r (fun e => idx (lay e)) num p) s s' t ∧
+      t ≤ ATSPCore.Build.treeBuildTime r k q v ∧
+        (∀ (e : Fin r) (b : Fin q), s' (Sum.inl (e, b)) = ATSPCore.Build.bit (↑b) (idx (lay e))) ∧
+          (∀ (x : ATSPCore.Build.TBp k q v), s' (Sum.inr (Sum.inl x)) = ATSPCore.Build.treeBlueprint k q v idx p x) ∧
+            (∀ (y : ATSPCore.Build.TCode k v r), s' (Sum.inr (Sum.inr y)) = ATSPCore.Build.treeImage k v lay p y) ∧
+              ∀ (z : Fin r × Fin q ⊕ ATSPCore.Build.TBp k q v ⊕ ATSPCore.Build.TCode k v r),
+                (∀ (e : Fin r × Fin q), z ≠ Sum.inl e) →
+                  (∀ (x : ATSPCore.Build.TBp k q v), z ≠ Sum.inr (Sum.inl x)) →
+                    (∀ (y : ATSPCore.Build.TCode k v r), z ≠ Sum.inr (Sum.inr y)) → s' z = s z
+ATSPCore.Build.treeAssembler_cells {A : Type} (k q v r : ℕ) (numOf : Fin r → ℕ)
+  (num : A → Fin q → Option (Fin r × Fin q)) (p : ATSPCore.Cells.Cmd A) {Q : ATSPCore.Build.AsmTreeRoom k q v r → Prop}
+  (hn : ∀ (e : Fin r × Fin q), Q (Sum.inl e)) (hb : ∀ (x : ATSPCore.Build.TBp k q v), Q (Sum.inr (Sum.inl x)))
+  (hc : ∀ (y : ATSPCore.Build.TCode k v r), Q (Sum.inr (Sum.inr y))) (z : ATSPCore.Build.AsmTreeRoom k q v r)
+  (hz : z ∈ (ATSPCore.Build.treeAssembler k q v r numOf num p).cells) : Q z
+ATSPCore.Build.treeAssembler_size {A : Type} (k q v r : ℕ) (numOf : Fin r → ℕ)
+  (num : A → Fin q → Option (Fin r × Fin q)) (p : ATSPCore.Cells.Cmd A) :
+  (ATSPCore.Build.treeAssembler k q v r numOf num p).size ≤
+    (r * q + k * (9 + 3 * q + v)) * 4 + (ATSPCore.Build.treeCount r k v * (2 * q + 4) + 1) + 4
+ATSPCore.Build.roomNumber.{u_1} {A : Type u_1} [DecidableEq A] (S : Finset A) (q : ℕ) (a : A) (b : Fin q) :
+  Option (Fin S.card × Fin q)
+ATSPCore.Build.roomNumber_line {A : Type} [DecidableEq A] (S : Finset A) (q : ℕ) (e : Fin S.card) (b : Fin q) :
+  ATSPCore.Build.roomNumber S q (ATSPCore.Build.lineCell S e) b = some (e, b)
+ATSPCore.Build.TreeAssembled {A : Type} [DecidableEq A] (p : ATSPCore.Cells.Cmd A) (S : Finset A) (k v : ℕ) : Prop
+ATSPCore.Build.treeAssembled_of_size {A : Type} [DecidableEq A] (p : ATSPCore.Cells.Cmd A) (S : Finset A)
+  (hsub : p.cells ⊆ S) (k v : ℕ) : ATSPCore.Build.TreeAssembled p S k v
+ATSPCore.Build.TreeAssembled.sixth {A : Type} [DecidableEq A] {p : ATSPCore.Cells.Cmd A} {S : Finset A} {k v : ℕ}
+  (h : ATSPCore.Build.TreeAssembled p S k v)
+  (s : ATSPCore.Cells.Store (ATSPCore.Build.AsmTreeRoom k (Nat.clog 2 (S.card + 1)) v S.card)) :
+  ∃ s' t,
+    ATSPCore.Cells.Runs
+        (ATSPCore.Build.treeAssembler k (Nat.clog 2 (S.card + 1)) v S.card
+          (fun e => ATSPCore.Build.cellIndex S (ATSPCore.Build.lineCell S e))
+          (ATSPCore.Build.roomNumber S (Nat.clog 2 (S.card + 1))) p)
+        s s' t ∧
+      t ≤ (max S.card (max k (v + 1)) + 2) ^ 6 ∧
+        (∀ (y : ATSPCore.Build.TCode k v S.card),
+            s' (Sum.inr (Sum.inr y)) = ATSPCore.Build.treeImage k v (ATSPCore.Build.lineCell S) p y) ∧
+          ∀
+            (z :
+              Fin S.card × Fin (Nat.clog 2 (S.card + 1)) ⊕
+                ATSPCore.Build.TBp k (Nat.clog 2 (S.card + 1)) v ⊕ ATSPCore.Build.TCode k v S.card),
+            (∀ (e : Fin S.card × Fin (Nat.clog 2 (S.card + 1))), z ≠ Sum.inl e) →
+              (∀ (x : ATSPCore.Build.TBp k (Nat.clog 2 (S.card + 1)) v), z ≠ Sum.inr (Sum.inl x)) →
+                (∀ (y : ATSPCore.Build.TCode k v S.card), z ≠ Sum.inr (Sum.inr y)) → s' z = s z
+ATSPCore.Build.TreeAssembled.unique {A : Type} [DecidableEq A] {p : ATSPCore.Cells.Cmd A} {S : Finset A} {k v : ℕ}
+  (h : ATSPCore.Build.TreeAssembled p S k v) (hk : p.size ≤ k) (hv : p.top ≤ 2 ^ v)
+  (s : ATSPCore.Cells.Store (ATSPCore.Build.AsmTreeRoom k (Nat.clog 2 (S.card + 1)) v S.card)) :
+  ∃ s',
+    (∀ (y : ATSPCore.Build.TCode k v S.card),
+        s' (Sum.inr (Sum.inr y)) = ATSPCore.Build.treeImage k v (ATSPCore.Build.lineCell S) p y) ∧
+      ∀ (p'' : ATSPCore.Cells.Cmd A),
+        p''.cells ⊆ S →
+          p''.size ≤ k →
+            p''.top ≤ 2 ^ v →
+              (ATSPCore.Build.treeImage k v (ATSPCore.Build.lineCell S) p'' = fun y => s' (Sum.inr (Sum.inr y))) →
+                p'' = p
+ATSPCore.Build.Assembles {A : Type} [DecidableEq A] (p : ATSPCore.Cells.Cmd A) (R K v : ℕ) : Prop
+ATSPCore.Build.LaidOut.assemble {A : Type} [DecidableEq A] {p : ATSPCore.Cells.Cmd A} {R K v : ℕ}
+  (h : ATSPCore.Build.LaidOut p R K v) :
+  ∃ S,
+    S.card ≤ R ∧
+      ∀ (s : ATSPCore.Cells.Store (ATSPCore.Build.AsmTreeRoom K (Nat.clog 2 (S.card + 1)) v S.card)),
+        ∃ s' t,
+          ATSPCore.Cells.Runs
+              (ATSPCore.Build.treeAssembler K (Nat.clog 2 (S.card + 1)) v S.card
+                (fun e => ATSPCore.Build.cellIndex S (ATSPCore.Build.lineCell S e))
+                (ATSPCore.Build.roomNumber S (Nat.clog 2 (S.card + 1))) p)
+              s s' t ∧
+            t ≤ (max R (max K (v + 1)) + 2) ^ 6 ∧
+              (∀ (y : ATSPCore.Build.TCode K v S.card),
+                  s' (Sum.inr (Sum.inr y)) = ATSPCore.Build.treeImage K v (ATSPCore.Build.lineCell S) p y) ∧
+                ∀
+                  (z :
+                    Fin S.card × Fin (Nat.clog 2 (S.card + 1)) ⊕
+                      ATSPCore.Build.TBp K (Nat.clog 2 (S.card + 1)) v ⊕ ATSPCore.Build.TCode K v S.card),
+                  (∀ (e : Fin S.card × Fin (Nat.clog 2 (S.card + 1))), z ≠ Sum.inl e) →
+                    (∀ (x : ATSPCore.Build.TBp K (Nat.clog 2 (S.card + 1)) v), z ≠ Sum.inr (Sum.inl x)) →
+                      (∀ (y : ATSPCore.Build.TCode K v S.card), z ≠ Sum.inr (Sum.inr y)) → s' z = s z
+ATSPCore.Build.LaidOut.assembles {A : Type} [DecidableEq A] {p : ATSPCore.Cells.Cmd A} {R K v : ℕ}
+  (h : ATSPCore.Build.LaidOut p R K v) : ATSPCore.Build.Assembles p R K v
+ATSPCore.Build.Assembles.run {A : Type} [DecidableEq A] {p : ATSPCore.Cells.Cmd A} {R K v : ℕ}
+  (h : ATSPCore.Build.Assembles p R K v) :
+  ∃ S,
+    S.card ≤ R ∧
+      ∀ (s : ATSPCore.Cells.Store (ATSPCore.Build.AsmTreeRoom K (Nat.clog 2 (S.card + 1)) v S.card)),
+        ∃ s' t,
+          ATSPCore.Cells.Runs
+              (ATSPCore.Build.treeAssembler K (Nat.clog 2 (S.card + 1)) v S.card
+                (fun e => ATSPCore.Build.cellIndex S (ATSPCore.Build.lineCell S e))
+                (ATSPCore.Build.roomNumber S (Nat.clog 2 (S.card + 1))) p)
+              s s' t ∧
+            t ≤ (max R (max K (v + 1)) + 2) ^ 6 ∧
+              (∀ (y : ATSPCore.Build.TCode K v S.card),
+                  s' (Sum.inr (Sum.inr y)) = ATSPCore.Build.treeImage K v (ATSPCore.Build.lineCell S) p y) ∧
+                ∀
+                  (z :
+                    Fin S.card × Fin (Nat.clog 2 (S.card + 1)) ⊕
+                      ATSPCore.Build.TBp K (Nat.clog 2 (S.card + 1)) v ⊕ ATSPCore.Build.TCode K v S.card),
+                  (∀ (e : Fin S.card × Fin (Nat.clog 2 (S.card + 1))), z ≠ Sum.inl e) →
+                    (∀ (x : ATSPCore.Build.TBp K (Nat.clog 2 (S.card + 1)) v), z ≠ Sum.inr (Sum.inl x)) →
+                      (∀ (y : ATSPCore.Build.TCode K v S.card), z ≠ Sum.inr (Sum.inr y)) → s' z = s z
+ATSPCore.Build.inputIs {I : Type} [DecidableEq I] (p : ATSPCore.Circuit.Pin I) (i : I) : Bool
+ATSPCore.Build.pinDesc {I : Type} [DecidableEq I] (w : ℕ) (p : ATSPCore.Circuit.Pin I) :
+  ATSPCore.Build.PinDesc I w → Bool
+ATSPCore.Build.slotDesc {I : Type} [DecidableEq I] (w : ℕ) (r : Option (ATSPCore.Circuit.Instruction I)) :
+  ATSPCore.Build.SlotDesc I w → Bool
+ATSPCore.Build.description {I O : Type} [DecidableEq I] (c : ATSPCore.Circuit.Net I O) (k w : ℕ) :
+  ATSPCore.Build.Desc O I k w → Bool
+ATSPCore.Build.descCell {C I : Type} {q w : ℕ} [Fintype I] [ATSPCore.Emit.Enum I] (enc : I → ℕ)
+  (dc : ATSPCore.Build.PinDesc I w → C) : ATSPCore.Build.PinCells q w → ATSPCore.Cells.Sources C
+ATSPCore.Build.descCell_time {C I : Type} {q w : ℕ} [Fintype I] [ATSPCore.Emit.Enum I] (enc : I → ℕ)
+  (dc : ATSPCore.Build.PinDesc I w → C) (x : ATSPCore.Build.PinCells q w) :
+  ATSPCore.Cells.sourceTime (ATSPCore.Build.descCell enc dc x) ≤ Fintype.card I + 3
+ATSPCore.Build.descCell_cells {C I : Type} {q w : ℕ} [Fintype I] [ATSPCore.Emit.Enum I] {enc : I → ℕ}
+  {dc : ATSPCore.Build.PinDesc I w → C} {x : ATSPCore.Build.PinCells q w} {d : C}
+  (h : d ∈ ATSPCore.Cells.sourceCells (ATSPCore.Build.descCell enc dc x)) : ∃ y, d = dc y
+ATSPCore.Build.descCell_bits {C I : Type} [DecidableEq I] [Fintype I] [ATSPCore.Emit.Enum I] (q w : ℕ) (enc : I → ℕ)
+  (dc : ATSPCore.Build.PinDesc I w → C) (s : ATSPCore.Cells.Store C) (p : ATSPCore.Circuit.Pin I)
+  (hs : ∀ (x : ATSPCore.Build.PinDesc I w), s (dc x) = ATSPCore.Build.pinDesc w p x) (x : ATSPCore.Build.PinCells q w) :
+  ATSPCore.Cells.sourceValue s (ATSPCore.Build.descCell enc dc x) = ATSPCore.Build.pinBits q w enc p x
+ATSPCore.Build.slotDescCell {C I : Type} {q w : ℕ} [Fintype I] [ATSPCore.Emit.Enum I] (enc : I → ℕ)
+  (dc : ATSPCore.Build.SlotDesc I w → C) : ATSPCore.Build.SlotCells q w → ATSPCore.Cells.Sources C
+ATSPCore.Build.slotDescCell_time {C I : Type} {q w : ℕ} [Fintype I] [ATSPCore.Emit.Enum I] (enc : I → ℕ)
+  (dc : ATSPCore.Build.SlotDesc I w → C) (x : ATSPCore.Build.SlotCells q w) :
+  ATSPCore.Cells.sourceTime (ATSPCore.Build.slotDescCell enc dc x) ≤ Fintype.card I + 3
+ATSPCore.Build.slotDescCell_cells {C I : Type} {q w : ℕ} [Fintype I] [ATSPCore.Emit.Enum I] {enc : I → ℕ}
+  {dc : ATSPCore.Build.SlotDesc I w → C} {x : ATSPCore.Build.SlotCells q w} {d : C}
+  (h : d ∈ ATSPCore.Cells.sourceCells (ATSPCore.Build.slotDescCell enc dc x)) : ∃ y, d = dc y
+ATSPCore.Build.slotDescCell_bits {C I : Type} [DecidableEq I] [Fintype I] [ATSPCore.Emit.Enum I] (q w : ℕ) (enc : I → ℕ)
+  (dc : ATSPCore.Build.SlotDesc I w → C) (s : ATSPCore.Cells.Store C) (r : Option (ATSPCore.Circuit.Instruction I))
+  (hs : ∀ (x : ATSPCore.Build.SlotDesc I w), s (dc x) = ATSPCore.Build.slotDesc w r x)
+  (x : ATSPCore.Build.SlotCells q w) :
+  ATSPCore.Cells.sourceValue s (ATSPCore.Build.slotDescCell enc dc x) = ATSPCore.Build.slotBits q w enc r x
+ATSPCore.Build.descSource {C I O : Type} [Fintype I] [ATSPCore.Emit.Enum I] (enc : I → ℕ) (k q w : ℕ)
+  (dc : ATSPCore.Build.Desc O I k w → C) : ATSPCore.Build.Bp O k q w → ATSPCore.Cells.Sources C
+ATSPCore.Build.descSource_time {C I O : Type} [Fintype I] [ATSPCore.Emit.Enum I] (enc : I → ℕ) (k q w : ℕ)
+  (dc : ATSPCore.Build.Desc O I k w → C) (x : ATSPCore.Build.Bp O k q w) :
+  ATSPCore.Cells.sourceTime (ATSPCore.Build.descSource enc k q w dc x) ≤ Fintype.card I + 3
+ATSPCore.Build.descSource_cells {C I O : Type} [Fintype I] [ATSPCore.Emit.Enum I] {enc : I → ℕ} {k q w : ℕ}
+  {dc : ATSPCore.Build.Desc O I k w → C} {x : ATSPCore.Build.Bp O k q w} {d : C}
+  (h : d ∈ ATSPCore.Cells.sourceCells (ATSPCore.Build.descSource enc k q w dc x)) : ∃ y, d = dc y
+ATSPCore.Build.descSource_bits {C I O : Type} [DecidableEq I] [Fintype I] [ATSPCore.Emit.Enum I]
+  (c : ATSPCore.Circuit.Net I O) (k q w : ℕ) (enc : I → ℕ) (dc : ATSPCore.Build.Desc O I k w → C)
+  (s : ATSPCore.Cells.Store C) (hs : ∀ (x : ATSPCore.Build.Desc O I k w), s (dc x) = ATSPCore.Build.description c k w x)
+  (x : ATSPCore.Build.Bp O k q w) :
+  ATSPCore.Cells.sourceValue s (ATSPCore.Build.descSource enc k q w dc x) = ATSPCore.Build.blueprint enc c k q w x
+ATSPCore.Build.writeDesc {C I O : Type} [Fintype I] [ATSPCore.Emit.Enum I] [Fintype O] [ATSPCore.Emit.Enum O]
+  (enc : I → ℕ) (k q w : ℕ) (dc : ATSPCore.Build.Desc O I k w → C) (bpc : ATSPCore.Build.Bp O k q w → C) :
+  ATSPCore.Cells.Cmd C
+ATSPCore.Build.writeDesc_uses {C I O : Type} [Fintype I] [ATSPCore.Emit.Enum I] [Fintype O] [ATSPCore.Emit.Enum O]
+  [DecidableEq C] (enc : I → ℕ) (k q w : ℕ) (dc : ATSPCore.Build.Desc O I k w → C) (bpc : ATSPCore.Build.Bp O k q w → C)
+  {Q : C → Prop} (hb : ∀ (x : ATSPCore.Build.Bp O k q w), Q (bpc x))
+  (hd : ∀ (y : ATSPCore.Build.Desc O I k w), Q (dc y)) :
+  ATSPCore.Cells.Cmd.Uses Q (ATSPCore.Build.writeDesc enc k q w dc bpc)
+ATSPCore.Build.writeDesc_size {C I O : Type} [Fintype I] [ATSPCore.Emit.Enum I] [Fintype O] [ATSPCore.Emit.Enum O]
+  [DecidableEq C] (enc : I → ℕ) (k q w : ℕ) (dc : ATSPCore.Build.Desc O I k w → C)
+  (bpc : ATSPCore.Build.Bp O k q w → C) :
+  (ATSPCore.Build.writeDesc enc k q w dc bpc).size ≤
+    (k * (9 + 2 * q + 2 * w) + Fintype.card O * (2 + q + w)) * (2 * (Fintype.card I + 3) + 2) + 1
+ATSPCore.Build.writeDesc_run {C I O : Type} [DecidableEq I] [DecidableEq O] [Fintype I] [ATSPCore.Emit.Enum I]
+  [Fintype O] [ATSPCore.Emit.Enum O] [DecidableEq C] (c : ATSPCore.Circuit.Net I O) (k q w : ℕ) (enc : I → ℕ)
+  (dc : ATSPCore.Build.Desc O I k w → C) (bpc : ATSPCore.Build.Bp O k q w → C)
+  (inj : ∀ (x y : ATSPCore.Build.Bp O k q w), bpc x = bpc y → x = y)
+  (far :
+    ∀ (x : ATSPCore.Build.Bp O k q w),
+      ∀ d ∈ ATSPCore.Cells.sourceCells (ATSPCore.Build.descSource enc k q w dc x),
+        ∀ (y : ATSPCore.Build.Bp O k q w), d ≠ bpc y)
+  (s : ATSPCore.Cells.Store C)
+  (hs : ∀ (x : ATSPCore.Build.Desc O I k w), s (dc x) = ATSPCore.Build.description c k w x) :
+  ∃ s' t,
+    ATSPCore.Cells.Runs (ATSPCore.Build.writeDesc enc k q w dc bpc) s s' t ∧
+      t ≤ (k * (9 + 2 * q + 2 * w) + Fintype.card O * (2 + q + w)) * (Fintype.card I + 3) ∧
+        (∀ (x : ATSPCore.Build.Bp O k q w), s' (bpc x) = ATSPCore.Build.blueprint enc c k q w x) ∧
+          ∀ (z : C), (∀ (x : ATSPCore.Build.Bp O k q w), bpc x ≠ z) → s' z = s z
+ATSPCore.Build.descAssembler {I O : Type} [Fintype I] [ATSPCore.Emit.Enum I] [Fintype O] [ATSPCore.Emit.Enum O]
+  (enc : I → ℕ) (k q w : ℕ) : ATSPCore.Cells.Cmd (ATSPCore.Build.DescRoom O I k q w)
+ATSPCore.Build.descTime (i o k q w : ℕ) : ℕ
+ATSPCore.Build.cell_descAssemble {I O : Type} [DecidableEq I] [DecidableEq O] [Fintype I] [ATSPCore.Emit.Enum I]
+  [Fintype O] [ATSPCore.Emit.Enum O] (c : ATSPCore.Circuit.Net I O) (k q w : ℕ) (enc : I → ℕ)
+  (henc : ∀ (i : I), enc i < 2 ^ q) (hinj : Function.Injective enc) (hk : c.ops.length ≤ k) (hw : k ≤ 2 ^ w)
+  (s : ATSPCore.Cells.Store (ATSPCore.Build.DescRoom O I k q w))
+  (hs : ∀ (x : ATSPCore.Build.Desc O I k w), s (Sum.inl x) = ATSPCore.Build.description c k w x) :
+  ∃ s' t,
+    ATSPCore.Cells.Runs (ATSPCore.Build.descAssembler enc k q w) s s' t ∧
+      t ≤ ATSPCore.Build.descTime (Fintype.card I) (Fintype.card O) k q w ∧
+        (∀ (x : ATSPCore.Build.Bp O k q w), s' (Sum.inr (Sum.inl x)) = ATSPCore.Build.blueprint enc c k q w x) ∧
+          (∀ (y : ATSPCore.Build.Code I O k), s' (Sum.inr (Sum.inr y)) = ATSPCore.Meter.image k c y) ∧
+            ∀ (z : ATSPCore.Build.Desc O I k w ⊕ ATSPCore.Build.Bp O k q w ⊕ ATSPCore.Build.Code I O k),
+              (∀ (x : ATSPCore.Build.Desc O I k w), z ≠ Sum.inl x) →
+                (∀ (x : ATSPCore.Build.Bp O k q w), z ≠ Sum.inr (Sum.inl x)) →
+                  (∀ (y : ATSPCore.Build.Code I O k), z ≠ Sum.inr (Sum.inr y)) → s' z = s z
+ATSPCore.Build.descAssembler_cells {I O : Type} [DecidableEq I] [DecidableEq O] [Fintype I] [ATSPCore.Emit.Enum I]
+  [Fintype O] [ATSPCore.Emit.Enum O] (enc : I → ℕ) (k q w : ℕ) {Q : ATSPCore.Build.DescRoom O I k q w → Prop}
+  (hd : ∀ (x : ATSPCore.Build.Desc O I k w), Q (Sum.inl x))
+  (hb : ∀ (x : ATSPCore.Build.Bp O k q w), Q (Sum.inr (Sum.inl x)))
+  (hc : ∀ (y : ATSPCore.Build.Code I O k), Q (Sum.inr (Sum.inr y))) (z : ATSPCore.Build.DescRoom O I k q w)
+  (hz : z ∈ (ATSPCore.Build.descAssembler enc k q w).cells) : Q z
+ATSPCore.Build.Described {I O : Type} [DecidableEq I] [DecidableEq O] [Fintype I] [Fintype O] [ATSPCore.Emit.Enum I]
+  [ATSPCore.Emit.Enum O] (c : ATSPCore.Circuit.Net I O) (k : ℕ) : Prop
+ATSPCore.Build.described_of_size {I O : Type} [DecidableEq I] [DecidableEq O] [Fintype I] [Fintype O]
+  [ATSPCore.Emit.Enum I] [ATSPCore.Emit.Enum O] (c : ATSPCore.Circuit.Net I O) (k : ℕ) (hk : c.ops.length ≤ k) :
+  ATSPCore.Build.Described c k
+ATSPCore.Build.cube_le_pow5 (M : ℕ) : 6 * M ^ 3 + 29 * M ^ 2 + 33 * M ≤ (M + 1) * (M + 2) ^ 5
+ATSPCore.Build.descTime_le (i o k : ℕ) :
+  ATSPCore.Build.descTime i o k (Nat.clog 2 i) (Nat.clog 2 k) ≤ (max i (max o k) + 2) ^ 6
+ATSPCore.Build.Described.sixth {I O : Type} [DecidableEq I] [DecidableEq O] [Fintype I] [ATSPCore.Emit.Enum I]
+  [Fintype O] [ATSPCore.Emit.Enum O] {c : ATSPCore.Circuit.Net I O} {k : ℕ} (h : ATSPCore.Build.Described c k)
+  (s : ATSPCore.Cells.Store (ATSPCore.Build.DescRoom O I k (Nat.clog 2 (Fintype.card I)) (Nat.clog 2 k)))
+  (hs :
+    ∀ (x : ATSPCore.Build.Desc O I k (Nat.clog 2 k)), s (Sum.inl x) = ATSPCore.Build.description c k (Nat.clog 2 k) x) :
+  ∃ s' t,
+    ATSPCore.Cells.Runs
+        (ATSPCore.Build.descAssembler ATSPCore.Build.index k (Nat.clog 2 (Fintype.card I)) (Nat.clog 2 k)) s s' t ∧
+      t ≤ (max (Fintype.card I) (max (Fintype.card O) k) + 2) ^ 6 ∧
+        (∀ (y : ATSPCore.Build.Code I O k), s' (Sum.inr (Sum.inr y)) = ATSPCore.Meter.image k c y) ∧
+          ∀
+            (z :
+              ATSPCore.Build.Desc O I k (Nat.clog 2 k) ⊕
+                ATSPCore.Build.Bp O k (Nat.clog 2 (Fintype.card I)) (Nat.clog 2 k) ⊕ ATSPCore.Build.Code I O k),
+            (∀ (x : ATSPCore.Build.Desc O I k (Nat.clog 2 k)), z ≠ Sum.inl x) →
+              (∀ (x : ATSPCore.Build.Bp O k (Nat.clog 2 (Fintype.card I)) (Nat.clog 2 k)), z ≠ Sum.inr (Sum.inl x)) →
+                (∀ (y : ATSPCore.Build.Code I O k), z ≠ Sum.inr (Sum.inr y)) → s' z = s z
+ATSPCore.Build.Described.unique {I O : Type} [DecidableEq I] [DecidableEq O] [Fintype I] [ATSPCore.Emit.Enum I]
+  [Fintype O] [ATSPCore.Emit.Enum O] {c : ATSPCore.Circuit.Net I O} {k : ℕ} (hk : c.ops.length ≤ k)
+  (s : ATSPCore.Cells.Store (ATSPCore.Build.DescRoom O I k (Nat.clog 2 (Fintype.card I)) (Nat.clog 2 k)))
+  (hs :
+    ∀ (x : ATSPCore.Build.Desc O I k (Nat.clog 2 k)), s (Sum.inl x) = ATSPCore.Build.description c k (Nat.clog 2 k) x) :
+  ∃ s',
+    (∀ (y : ATSPCore.Build.Code I O k), s' (Sum.inr (Sum.inr y)) = ATSPCore.Meter.image k c y) ∧
+      ∀ (d : ATSPCore.Circuit.Net I O),
+        d.ops.length ≤ k → (ATSPCore.Meter.image k d = fun y => s' (Sum.inr (Sum.inr y))) → d = c
+ATSPCore.Build.assembled_search {X V : Type} [Fintype V] [DecidableEq V] [Fintype X] [DecidableEq X]
+  {c : ATSPCore.Circuit.Net (X ⊕ V) V} {d g : ℕ} (o : ATSPCore.Emit.Order V) (hg : c.ops.length ≤ g) :
+  ATSPCore.Build.Assembles (ATSPCore.Cells.searchCmd o c d)
+    (ATSPCore.Build.searchRoomBound (Fintype.card X) (Fintype.card V) g d)
+    (ATSPCore.Build.searchCode (Fintype.card V) g d) (Fintype.card V)
+ATSPCore.Build.assembled_front (V I : Type) [Fintype V] [Fintype I] [ATSPCore.Emit.Enum V] [ATSPCore.Emit.Enum I]
+  [DecidableEq V] [DecidableEq I] (b : ℕ) (o : ATSPCore.Emit.Order V) (J K : ℕ) :
+  ATSPCore.Build.Assembles (ATSPCore.Cells.frontCmd V I b o J K)
+    (ATSPCore.Build.frontRoomBound (Fintype.card V) (Fintype.card I) b J K)
+    (ATSPCore.Cells.frontCode (Fintype.card V) (Fintype.card I) b J K) (Fintype.card V)
+ATSPCore.Build.assembled_eval {V Q : Type} [Fintype V] [Fintype Q] [DecidableEq V] [DecidableEq Q] {b : ℕ}
+  (ov : ATSPCore.Emit.Order V) (oq : ATSPCore.Emit.Order Q) (c : ATSPCore.Circuit.Arithmetic b) (n j : ℕ) :
+  ATSPCore.Build.Assembles (ATSPCore.Cells.evalCmd ov oq c n j)
+    (ATSPCore.Build.evalRoomBound ov.items.length oq.items.length b n j)
+    (ATSPCore.Build.evalCode ov.items.length oq.items.length b n j) (ATSPCore.Build.evalWidth oq.items.length n)
+ATSPCore.Build.assembled_fall {V : Type} [Fintype V] [DecidableEq V] {b e : ℕ} (ov : ATSPCore.Emit.Order V)
+  (c : ATSPCore.Circuit.Arithmetic e) (n j : ℕ) (a : V) :
+  ATSPCore.Build.Assembles (ATSPCore.Cells.fallCmd ov c n j a) (ATSPCore.Build.fallRoomBound (Fintype.card V) b e n j)
+    (ATSPCore.Cells.fallCode (Fintype.card V) e n j) (ATSPCore.Build.evalWidth ov.items.length n)
+ATSPCore.Build.assembled_recover (V I : Type) [Fintype V] [Fintype I] [ATSPCore.Emit.Enum V] [ATSPCore.Emit.Enum I]
+  [DecidableEq V] [DecidableEq I] (b e : ℕ) (o : ATSPCore.Emit.Order V) (J K : ℕ) (c : ATSPCore.Circuit.Arithmetic e)
+  (j : ℕ) (opt : ℕ → ATSPCore.Cells.Cmd (ATSPCore.Cells.RunCell V I b e)) {C v W : ℕ}
+  (Ω : Finset (ATSPCore.Cells.RunCell V I b e)) (hC : ∀ (t : ℕ), (opt t).size ≤ C) (hT : ∀ (t : ℕ), (opt t).top ≤ 2 ^ v)
+  (hΩ : ∀ (t : ℕ), (opt t).cells ⊆ Ω) (hW : Ω.card ≤ W) :
+  ATSPCore.Build.Assembles (ATSPCore.Cells.recoverCmd o J K c j opt)
+    (ATSPCore.Build.recoverRoomBound (Fintype.card V) (Fintype.card I) b J K e j W)
+    (ATSPCore.Cells.recoverCode (Fintype.card V) (Fintype.card I) b J K e j C)
+    (ATSPCore.Build.recoverWidth (Fintype.card V) o.items.length v)
+ATSPCore.Build.assembled_guessSearch (V I : Type) [Fintype V] [Fintype I] [ATSPCore.Emit.Enum V] [ATSPCore.Emit.Enum I]
+  [DecidableEq V] [DecidableEq I] (b a : ℕ) (o : ATSPCore.Emit.Order V) (m : ℕ) :
+  ATSPCore.Build.Assembles (ATSPCore.Cells.guessSearchCmd V I b a o m)
+    (ATSPCore.Build.guessRoomBound (Fintype.card V) (Fintype.card I) a b
+      (ATSPCore.Cells.guessGates (Fintype.card V) a b) (min m (Fintype.card V)))
+    (ATSPCore.Cells.guessCmdCode (Fintype.card V) (ATSPCore.Cells.guessGates (Fintype.card V) a b) a)
+    (Fintype.card V * Fintype.card V + 1)
+ATSPCore.Build.assembled_smallSearch (V I : Type) [Fintype V] [Fintype I] [ATSPCore.Emit.Enum V] [ATSPCore.Emit.Enum I]
+  [DecidableEq V] [DecidableEq I] (b k a : ℕ) :
+  ATSPCore.Build.Assembles (ATSPCore.Cells.smallSearchCmd V I b k a)
+    (ATSPCore.Build.smallRoomBound (Fintype.card V) (Fintype.card I) k a b)
+    (ATSPCore.Cells.smallCode (Fintype.card V) k a b) (max (Fintype.card V) a)
 'ATSPCore.Cells.Cmd.top_each' depends on axioms: [propext]
 'ATSPCore.Cells.Cmd.top_each_gate' depends on axioms: [propext]
 'ATSPCore.Cells.Cmd.top_tape' does not depend on any axioms
@@ -3472,6 +4142,115 @@ ATSPCore.Build.LaidOut.time {A : Type} [DecidableEq A] {p : ATSPCore.Cells.Cmd A
 'ATSPCore.Build.laidOut_guessSearch' depends on axioms: [propext, Classical.choice, Quot.sound]
 'ATSPCore.Build.laidOut_smallSearch' depends on axioms: [propext, Classical.choice, Quot.sound]
 'ATSPCore.Build.LaidOut.time' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Cells.listTime_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Cells.sourceTime_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Cells.listBlock_run' depends on axioms: [propext, Quot.sound]
+'ATSPCore.Cells.sourceBlock_run' depends on axioms: [propext, Quot.sound]
+'ATSPCore.Cells.writeFrom_run' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Cells.uses_listBlock' depends on axioms: [propext, Quot.sound]
+'ATSPCore.Cells.uses_sourceBlock' depends on axioms: [propext, Quot.sound]
+'ATSPCore.Cells.writeFrom_uses' depends on axioms: [propext, Quot.sound]
+'ATSPCore.Cells.size_listBlock' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Cells.size_sourceBlock' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Cells.writeFrom_size' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Build.pinCell_time' depends on axioms: [propext]
+'ATSPCore.Build.pinCell_cells' depends on axioms: [propext]
+'ATSPCore.Build.pinCell_bits' depends on axioms: [propext]
+'ATSPCore.Build.count_pinCells' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Build.putPin_run' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Build.slotCell_time' depends on axioms: [propext]
+'ATSPCore.Build.slotCell_cells' depends on axioms: [propext]
+'ATSPCore.Build.slotCell_bits' depends on axioms: [propext]
+'ATSPCore.Build.count_slotCells' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Build.putSlot_run' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Build.netCell_time' depends on axioms: [propext]
+'ATSPCore.Build.netCell_cells' depends on axioms: [propext]
+'ATSPCore.Build.netCell_bits' depends on axioms: [propext]
+'ATSPCore.Build.count_bp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Build.emitCmd_size' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Build.writeNet_uses' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Build.writeNet_size' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Build.writeNet_run' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Build.count_numbers' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Build.numbersCmd_run' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Build.assembleCmd_run' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Build.cell_assemble' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Build.assembler_cells' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Build.assembler_size' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Build.linear_le_pow5' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Build.buildTime_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Build.assembled_of_size' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Build.Assembled.sixth' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Build.Assembled.unique' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Build.Assembled.cells' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Build.assembled_cand' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Build.assembled_typed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Build.assembled_oracle' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Build.assembled_detect' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Build.assembled_wiring' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Build.assembled_match' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Build.assembled_guard' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Build.assembled_plus' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Build.assembled_least' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Build.assembled_arithmetic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Build.assembled_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Build.assembled_guess' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Build.exists_of_map_inl' depends on axioms: [propext]
+'ATSPCore.Build.nodeCell_number' depends on axioms: [propext]
+'ATSPCore.Build.nodeCell_none' depends on axioms: [propext]
+'ATSPCore.Build.nodeCell_time' depends on axioms: [propext]
+'ATSPCore.Build.nodeCell_cells' depends on axioms: [propext]
+'ATSPCore.Build.nodeCell_bits' depends on axioms: [propext, Quot.sound]
+'ATSPCore.Build.treeCell_slot' depends on axioms: [propext]
+'ATSPCore.Build.treeCell_free' depends on axioms: [propext]
+'ATSPCore.Build.treeCell_time' depends on axioms: [propext]
+'ATSPCore.Build.treeCell_cells' depends on axioms: [propext]
+'ATSPCore.Build.treeCell_bits' depends on axioms: [propext, Quot.sound]
+'ATSPCore.Build.count_tbp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Build.writeTree_uses' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Build.writeTree_size' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Build.writeTree_run' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Build.count_lineNumbers' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Build.lineNumbersCmd_run' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Build.lineNumbersCmd_size' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Build.treeBuildTime_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Build.treeAssembleCmd_run' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Build.cell_treeAssemble' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Build.treeAssembler_cells' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Build.treeAssembler_size' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Build.roomNumber_line' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Build.treeAssembled_of_size' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Build.TreeAssembled.sixth' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Build.TreeAssembled.unique' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Build.LaidOut.assemble' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Build.LaidOut.assembles' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Build.Assembles.run' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Build.descCell_time' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Build.descCell_cells' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Build.descCell_bits' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Build.slotDescCell_time' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Build.slotDescCell_cells' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Build.slotDescCell_bits' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Build.descSource_time' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Build.descSource_cells' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Build.descSource_bits' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Build.writeDesc_uses' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Build.writeDesc_size' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Build.writeDesc_run' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Build.cell_descAssemble' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Build.descAssembler_cells' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Build.described_of_size' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Build.cube_le_pow5' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Build.descTime_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Build.Described.sixth' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Build.Described.unique' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Build.assembled_search' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Build.assembled_front' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Build.assembled_eval' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Build.assembled_fall' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Build.assembled_recover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Build.assembled_guessSearch' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Build.assembled_smallSearch' depends on axioms: [propext, Classical.choice, Quot.sound]
 ATSPCore.Cells.smallOuts_length {V : Type} [Fintype V] [ATSPCore.Emit.Enum V] :
   (ATSPCore.Cells.smallOuts V).length = Fintype.card V + 2
 ATSPCore.Cells.smallBody_size {V I : Type} [Fintype V] [Fintype I] [ATSPCore.Emit.Enum V] [ATSPCore.Emit.Enum I]
@@ -5813,9 +6592,14 @@ MathProofs.ATSPCore.CellEmit 210
 MathProofs.ATSPCore.CellEmitPrograms 59
 MathProofs.ATSPCore.CellTree 350
 MathProofs.ATSPCore.CellTreePrograms 383
+MathProofs.ATSPCore.CellWrite 129
+MathProofs.ATSPCore.CellWritePrograms 47
+MathProofs.ATSPCore.CellWriteTree 107
+MathProofs.ATSPCore.CellWriteDesc 125
+MathProofs.ATSPCore.CellWriteTreePrograms 7
 MathProofs.ATSPCore 0
-MODULES=176 DECLARATIONS=8510 THEOREMS=5136
-COMPILED=21 [ATSPCore.Circuit.arithmetic, ATSPCore.Guard.guardNet, ATSPCore.Chip.matchNet, ATSPCore.Circuit.oracleNet, ATSPCore.Meter.generatedBank, ATSPCore.Meter.detectNet, ATSPCore.Emit.wiring, ATSPCore.Meter.Pick.stepProgram, ATSPCore.Meter.kit, ATSPCore.Cells.searchCmd, ATSPCore.Cells.frontCmd, ATSPCore.Cells.evalCmd, ATSPCore.Cells.fallCmd, ATSPCore.Cells.recoverCmd, ATSPCore.Circuit.typedNet, ATSPCore.Circuit.guessNet, ATSPCore.Cells.guessSearchCmd, ATSPCore.Circuit.candNet, ATSPCore.Cells.smallSearchCmd, ATSPCore.Build.emitter, ATSPCore.Build.treeEmitter]
+MODULES=181 DECLARATIONS=8925 THEOREMS=5443
+COMPILED=31 [ATSPCore.Circuit.arithmetic, ATSPCore.Guard.guardNet, ATSPCore.Chip.matchNet, ATSPCore.Circuit.oracleNet, ATSPCore.Meter.generatedBank, ATSPCore.Meter.detectNet, ATSPCore.Emit.wiring, ATSPCore.Meter.Pick.stepProgram, ATSPCore.Meter.kit, ATSPCore.Cells.searchCmd, ATSPCore.Cells.frontCmd, ATSPCore.Cells.evalCmd, ATSPCore.Cells.fallCmd, ATSPCore.Cells.recoverCmd, ATSPCore.Circuit.typedNet, ATSPCore.Circuit.guessNet, ATSPCore.Cells.guessSearchCmd, ATSPCore.Circuit.candNet, ATSPCore.Cells.smallSearchCmd, ATSPCore.Build.emitter, ATSPCore.Build.treeEmitter, ATSPCore.Build.putPin, ATSPCore.Build.putSlot, ATSPCore.Build.writeNet, ATSPCore.Build.numbersCmd, ATSPCore.Build.assembler, ATSPCore.Build.writeTree, ATSPCore.Build.lineNumbersCmd, ATSPCore.Build.treeAssembler, ATSPCore.Build.writeDesc, ATSPCore.Build.descAssembler]
 AXIOMS=3 [Quot.sound, Classical.choice, propext] NONSTANDARD=0
 ```
 
@@ -6036,8 +6820,13 @@ replaying MathProofs.ATSPCore.CellEmit
 replaying MathProofs.ATSPCore.CellEmitPrograms
 replaying MathProofs.ATSPCore.CellTree
 replaying MathProofs.ATSPCore.CellTreePrograms
+replaying MathProofs.ATSPCore.CellWrite
+replaying MathProofs.ATSPCore.CellWritePrograms
+replaying MathProofs.ATSPCore.CellWriteTree
+replaying MathProofs.ATSPCore.CellWriteDesc
+replaying MathProofs.ATSPCore.CellWriteTreePrograms
 replaying MathProofs.ATSPCore
-REPLAYED=176
+REPLAYED=181
 ```
 
 ## Original kernel replay
