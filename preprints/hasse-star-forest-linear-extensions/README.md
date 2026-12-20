@@ -1,8 +1,8 @@
 # Counting linear extensions near Hasse star forests
 
-[Paper (6 pages)](paper.pdf) · [TeX](paper.tex) · [Lean](../../lean/MathProofs/HasseStarForest/OracleResidue.lean) · [Volume](../../lean/MathProofs/HasseStarForest/OraclePolytope.lean) · [Proof map](../../lean/docs/hasse-star-forest-linear-extensions.md) · [Verification](../../VERIFY-194.md)
+[Paper (6 pages)](paper.pdf) · [TeX](paper.tex) · [Lean](../../lean/MathProofs/HasseStarForest/OracleResidue.lean) · [Volume](../../lean/MathProofs/HasseStarForest/OraclePolytope.lean) · [Stanley](../../lean/MathProofs/HasseStarForest/StanleyIdentity.lean) · [Proof map](../../lean/docs/hasse-star-forest-linear-extensions.md) · [Verification](../../VERIFY-194.md)
 
-A [research record](../../research/reports/2026-11-29-hasse-star-forest-hardness/README.md) writes a reduction making the exact counting of linear extensions **#W[1]-hard** under FPT Turing reductions even when a supplied set of $O(k^2)$ anchors deletes the undirected Hasse graph down to a disjoint union of stars. The written proof is not a Lean theorem. This paper records what is checked: its **analytic step**, including the volume of the order polytope.
+A [research record](../../research/reports/2026-11-29-hasse-star-forest-hardness/README.md) writes a reduction making the exact counting of linear extensions **#W[1]-hard** under FPT Turing reductions even when a supplied set of $O(k^2)$ anchors deletes the undirected Hasse graph down to a disjoint union of stars. The written proof is not a Lean theorem. This paper records what is checked: its **analytic step**, including the volume of the order polytope and Stanley's identity, without hypotheses.
 
 Items are arcs between anchors with positive sizes; the query poset has an anchor chain, one root per item with private predecessors, and padded private labels below each anchor. Fixing the anchors, the order polytope's volume times the product of the item sizes is one polynomial $F$ integrated over the ordered anchor simplex. The kernel checks, for every finite item set:
 
@@ -11,11 +11,12 @@ Items are arcs between anchors with positive sizes; the query poset has an ancho
 * **Theorem C.** The poset has $n=Kp-T+S$ labels, $v_p(n!)=K$ and $n!=p^K u$ with $u$ a unit.
 * **Theorem D.** $K!\,n!$ times the ordered moment reduces to $u$ times the signed count.
 * **Theorem F.** The order polytope of the query poset is compact and its volume $V$ satisfies $V\prod d=F$'s ordered moment: the padding labels, the private predecessors and the roots are integrated out by Fubini's theorem, and the anchors carry the ordered-simplex integral.
-* **Theorem E, conditional.** Given Stanley's identity $e(P)=n!\,V$ for that volume, $K!\,(\prod d)\,e(P)$ reduces to $u$ times the signed count, and $e(P)\equiv(K!\prod d)^{-1}u\,\mathrm{signedCount}\pmod p$.
+* **Theorem S (Stanley).** For every finite poset the volume of the order polytope is $e(P)/n!$: the order polytope is the union of the chambers of its linear extensions, each the ordered simplex in other coordinates, of volume $1/n!$, and two chambers meet only in a hyperplane, of volume zero.
+* **Theorem E.** $K!\,(\prod d)\,e(P)$ reduces to $u$ times the signed count, and $e(P)\equiv(K!\prod d)^{-1}u\,\mathrm{signedCount}\pmod p$.
 
-Stanley's identity is the one **hypothesis** of Theorem E. The combinatorial half of the reduction (conserving subsets against multicolored cliques), its parameter bounds and reconstruction, the completeness of the normal form and the #W[P] upper bound are written only; Lean checks their local lemmas.
+Every analytic step is checked without hypotheses. The combinatorial half of the reduction (conserving subsets against multicolored cliques), its parameter bounds and reconstruction, the completeness of the normal form and the #W[P] upper bound are written only; Lean checks their local lemmas.
 
-The first version of this note (17 December 2026) stated Theorem E with $\sum d$ in the place of $\prod d$, in the paper and in the Lean definition `VolumeIdentity`; each item's root integral contributes $1/d_e$, so the factor is the product. The smallest fixture has one unit item and does not distinguish the two. The correction is recorded in the verification.
+The first version of this note (17 December 2026) stated Theorem E with $\sum d$ in the place of $\prod d$ and under two hypotheses, in the paper and in the Lean definition `VolumeIdentity`; each item's root integral contributes $1/d_e$, so the factor is the product. The smallest fixture has one unit item and does not distinguish the two. The correction is recorded in the verification.
 
 Eiben, Ganian, Kangas and Ordyniak (ESA 2016; Algorithmica 81, 2019) showed that counting linear extensions has no FPT algorithm by cover-graph treewidth unless W[1] = FPT, by a Turing reduction from the *decision* problem Equitable Coloring, and posed the sharpening to #W[1]-hardness and the status of larger parameters as questions. The record's reduction addresses those two questions; it is not refereed.
 
@@ -61,25 +62,29 @@ example {K : ℕ} {E : Type*} [DecidableEq E] [Fintype E] (src : E → Fin K)
   HasseStarForest.OracleResidue.normalizedMoment_reduces src dst d T p hpT hKp hK hp hd hfwd hlo hhi
 ```
 
-The conditional Theorem E is `OracleResidue.extensionCount_residue_of_stanley` and `OracleResidue.extensionCount_zmod_of_stanley`, with `OracleResidue.StanleyIdentity` for `OracleResidue.oracleVolume` as the hypothesis; `OracleResidue.VolumeIdentity` is proved as `OracleResidue.volumeIdentity` from `OracleResidue.volume_oraclePolytope`.
+Stanley's identity is `StanleyIdentity.volume_orderPolytope_eq` and, for the oracle poset, `StanleyIdentity.oracle_stanleyIdentity`; Theorem E is `StanleyIdentity.oracleResidue` and `StanleyIdentity.oracleResidue_zmod`. `OracleResidue.VolumeIdentity` is proved as `OracleResidue.volumeIdentity` from `OracleResidue.volume_oraclePolytope`, and `OracleResidue.StanleyIdentity` by `oracle_stanleyIdentity`.
 
 ```lean
+example {X : Type*} [DecidableEq X] [Fintype X] [PartialOrder X] :
+    (volume (HasseStarForest.OrderPolytope.orderPolytope (X := X) (· ≤ ·))).toReal
+      = ((Nat.card (HasseStarForest.OracleResidue.LinearExtensions X (· ≤ ·)) : ℕ) : ℝ)
+        / ((Fintype.card X).factorial : ℝ) :=
+  HasseStarForest.StanleyIdentity.volume_orderPolytope_eq
+
 example {K : ℕ} {E : Type*} [DecidableEq E] [Fintype E] (src : E → Fin K)
     (dst : E → Option (Fin K)) (d : E → ℕ) (T : ℤ) (p : ℕ) [Fact p.Prime]
     (hpT : 0 ≤ T) (hKp : K < p) (hK : 0 < K)
     (hp : T + 1 + ∑ e ∈ Finset.univ, ((d e : ℕ) : ℤ) < (p : ℤ)) (hd : ∀ e, 0 < d e)
     (hfwd : HasseStarForest.Cut.Forward src dst)
     (hlo : T ≤ IntervalStarOracleSize.sinkMass dst d)
-    (hhi : IntervalStarOracleSize.sinkMass dst d < T + (p : ℤ))
-    (hstanley : HasseStarForest.OracleResidue.StanleyIdentity src dst d T p
-      (HasseStarForest.OracleResidue.oracleVolume src dst d T p)) :
+    (hhi : IntervalStarOracleSize.sinkMass dst d < T + (p : ℤ)) :
     ∃ u : ℕ, (Fintype.card (IntervalStarOracleSize.Oracle p T dst d)).factorial = p ^ K * u ∧
       ((u : ℕ) : ZMod p) ≠ 0 ∧
       ((HasseStarForest.OracleResidue.extensionCount src dst d T p : ℕ) : ZMod p) =
         (((K.factorial * (∏ e, d e) : ℕ) : ZMod p))⁻¹ * ((u : ℕ) : ZMod p) *
           (HasseStarForest.SignedFilter.signedCount src dst d T : ZMod p) :=
-  HasseStarForest.OracleResidue.extensionCount_zmod_of_stanley src dst d T p hpT hKp hK hp hd hfwd
-    hlo hhi hstanley
+  HasseStarForest.StanleyIdentity.oracleResidue_zmod src dst d T p hpT hKp hK hp hd hfwd
+    hlo hhi
 ```
 
 ## Rebuilding the paper
@@ -110,8 +115,8 @@ exec 9<&-
 
 | File | SHA-256 |
 |---|---|
-| [paper.tex](paper.tex) | `57a5d336e48048ea30930490ccc00753aa525895b4b14a2c91ea54a126d08d7c` |
-| [paper.pdf](paper.pdf) | `2800e4822419e6d69dc3d9fd88ec6d13311b7db93b5ca70afb6c1057f8ff2422` |
+| [paper.tex](paper.tex) | `f83b20c98037a653c7aec6e34ed66d21c88a44d62123ea03e4ff52d462f879bd` |
+| [paper.pdf](paper.pdf) | `aef10a170ffe161d26f7e33cfa1be516b2faa662d8e35e93fa7b0b5452d5ae92` |
 
 ## Citation
 
@@ -120,7 +125,7 @@ exec 9<&-
   author = {{Math Proofs project}},
   title = {Counting Linear Extensions near Hasse Star Forests: the Volume Step},
   year = {2026},
-  note = {Preprint, 18 December 2026, math-proofs PR \#194},
+  note = {Preprint, 19 December 2026, math-proofs PR \#194},
   url = {https://github.com/derekblair/math-proofs/pull/194}
 }
 ```
