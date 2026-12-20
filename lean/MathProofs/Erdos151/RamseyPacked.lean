@@ -29,7 +29,18 @@ def Cnt.packL (b : ℕ) : List (ℕ × ℕ) → ℕ
 theorem Cnt.dig_zero (b k : ℕ) : Cnt.dig b 0 k = 0 := by
   simp [Cnt.dig]
 
-/-- The digit of a packed digit. -/
+/-- The binary digit of a number is its bit: the kernel shifts and masks. -/
+theorem Cnt.dig2_eq_testBit (m a : ℕ) : Nat.testBit m a = decide (Cnt.dig 2 m a = 1) := by
+  have h : ∀ x : ℕ, 1 &&& x = x % 2 := by
+    intro x
+    simp
+  unfold Cnt.dig Nat.testBit
+  rw [Nat.shiftRight_eq_div_pow, h]
+  by_cases hh : m / 2 ^ a % 2 = 1
+  · simp [hh]
+  · have : m / 2 ^ a % 2 = 0 := by omega
+    simp [this]
+
 theorem Cnt.dig_mul_pow (b u k : ℕ) (hb : 0 < b) : Cnt.dig b (u * b ^ k) k = u % b := by
   unfold Cnt.dig
   rw [Nat.mul_comm, Nat.mul_div_cancel_left _ (Nat.pow_pos (n := k) hb)]
