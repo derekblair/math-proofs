@@ -220,5 +220,13 @@ import MathProofs.HasseStarForest.ItemPolynomial
 import MathProofs.HasseStarForest.OraclePolytope
 import MathProofs.HasseStarForest.OracleResidue
 import MathProofs.HasseStarForest.StanleyIdentity
+-- The combinatorial half (PR #194): k-partite graphs and multicolored cliques, the injector network
+-- of the reduction with its tags, payloads and anchors, conserving subsets against multicolored
+-- cliques (each of 4m + k + 1 items), the signed count as (-1)^(4m + k + 1) times the number of
+-- cliques, and Theorem E for every network.
+import MathProofs.HasseStarForest.PartiteClique
+import MathProofs.HasseStarForest.CliqueNetwork
+import MathProofs.HasseStarForest.CliqueNetworkBijection
+import MathProofs.HasseStarForest.CliqueNetworkResidue
 -- Hasse-treedepth reduction for counting linear extensions (PR #191).
 import MathProofs.HasseTreedepth

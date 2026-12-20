@@ -22,7 +22,7 @@
 \def\black{\special{color pop}}
 \makeatletter
 \def\@oddhead{\teal\smallhead COMPLEXITY\quad /\quad COUNTING\hfil
-  \normalfont\noteformat LINEAR EXTENSIONS\quad 19 DECEMBER 2026\black}
+  \normalfont\noteformat LINEAR EXTENSIONS\quad 20 DECEMBER 2026\black}
 \def\@oddfoot{\ink\noteformat Counting linear extensions near Hasse star forests\hfil\normalfont\foliofont\thepage\black}
 \makeatother
 \begin{document}
@@ -56,8 +56,12 @@ the order-polytope volume is evaluated by Fubini's theorem as one iterated
 integral, which expands into the oracle polynomial, and the signed prime
 filter turns that volume into a residue modulo~$p$. Stanley's identity,
 which connects the volume to the number of linear extensions, is proved
-too, so that no analytic step rests on a hypothesis; the combinatorial half
-of the reduction is written, not checked.}
+too, so that no analytic step rests on a hypothesis. The combinatorial
+half is checked as well: the network of the reduction is defined in Lean,
+its conserving subsets are exactly the subsets of the multicolored cliques,
+all of them with $4m+k+1$ items, and the number of linear extensions of a
+query poset is, modulo a prime, a unit times the number of cliques. The parameter bounds, the prime search
+and the reconstruction are written, not checked.}
 
 \sub{1\quad The query posets}
 Counting the linear extensions of a finite poset is \#P-complete
@@ -222,7 +226,81 @@ Theorem~S and the volume $\tfrac1{20}$ rather than by enumeration. The audit eva
 instantiates Theorem~D with $n!=120=5\cdot24$: $K!\,n!\,\tfrac1{20}=6$ and
 $24\,(-1)\equiv6\equiv1\pmod 5$.
 
-\section{3}{The record as written, and what is checked}
+\section{3}{The combinatorial half}
+Everything in this section is checked in Lean for every $k$-partite graph
+with $k\ge2$.
+
+\sub{The network}
+A {\it $k$-partite graph} $G$ has finite color classes $V_i$, $i<k$, each
+vertex carrying a positive code, distinct on its class and at most $N$, and
+an edge set between every two classes ({\code PartiteGraph}). A {\it
+multicolored clique} picks $v_i\in V_i$ with $(v_i,v_j)$ an edge for $i<j$
+({\code IsMClique}). There are $m=\binom k2$ injectors, one per pair of
+colors. The items are the source item, one per real edge of each pair, one
+carry per injector for each label $q\in[0,U]$, one candidate per endpoint
+color of each pair and one selector per vertex. Their anchors are the
+source, the injectors, the pair nodes and the color nodes, so $K=1+2m+k$;
+every item points forward ({\code CliqueNetwork.forward}). The size of an
+item is $W\cdot\mathrm{tag}+\mathrm{payload}$ with the tags and payloads of
+the record, $T=W(H+2m)+U$, and the radices satisfy $kN^2<B$,
+$k\,\mathrm{Amax}<C$, $m(1+C)\,\mathrm{Amax}\le U$, $2m+2<H$,
+$2\,\#{\rm edges}+2<H$ and $\sum\mathrm{payload}<W$ for
+$\mathrm{Amax}=BN+N^2$ ({\code Network}). A subset $S$ of the items {\it
+conserves} when its load is $T$ on every one of the $K$ cuts ({\code
+Conserves}); by {\code Cut.exact\_load\_iff} it then supplies $T$ at the
+source and conserves size at every internal node.
+
+{\bf Theorem G.} {\it For every network, the conserving subsets are exactly
+the subsets ${\rm subsetOf}(v)$ of the multicolored cliques $v$, and each
+has $4m+k+1$ items: the source item; for every injector, its real edge
+$(v_i,v_j)$, its carry of label $U$ minus the payloads of the edges chosen
+at the injectors before it, and the two candidates of that pair; and the
+$k$ selectors.}\enspace
+At an injector the tag balance, with $H>2m+2$, forces one real edge and
+one carry, the residual of the record ({\code injector\_nf}, from {\code
+injector\_normal\_form} and {\code residual\_exists\_unique}). At a pair
+node the radix $C>2\,\mathrm{Amax}$ separates the two endpoint codes and
+forces the two candidates ({\code pair\_nf}, from {\code
+pair\_role\_one\_of\_pointwise}). At a color node the selector is unique
+and carries the code of every endpoint the node receives, so it is their
+common vertex, codes being injective on a class ({\code color\_nf}, from
+{\code color\_selector\_one} and {\code color\_roles\_extract}). The chosen
+edges make $v$ a multicolored clique. Conversely the subset of a clique
+conserves, and two cliques give two subsets ({\code
+conserves\_eq\_subsetOf}, {\code subsetOf\_conserves}, {\code
+subsetOf\_injective}, {\code conserves\_iff}, {\code card\_conserves}).
+\taglinekeep{Lean\quad /\quad {\code CliqueNetwork}, {\code CliqueNetworkBijection}}
+
+\sub{The count}
+{\bf Theorem H.} {\it For every network the signed count is
+\[ {\rm signedCount}\ =\ (-1)^{4m+k+1}\,\#\{\text{multicolored cliques of }G\}.\]}
+Every conserving subset has $4m+k+1$ items, so the sign is constant and the
+signed sum runs once over the multicolored cliques ({\code signedCount\_eq}).
+The record counts $k!\,$times the number of $k$-cliques; that is this count
+for a $k$-partite graph whose multicolored cliques are the $k$-cliques with
+their vertices ordered by color, a passage that is written, not formalized.
+\taglinekeep{Lean\quad /\quad {\code CliqueNetwork.signedCount\_eq}}
+
+{\bf Theorem I.} {\it For every network with $1\le U$ and every prime $p$
+with $K<p$ and $T+1+\sum d<p$, there is a $u$ with $n!=p^Ku$, $u$ a unit,
+and
+$e(P)\equiv(K!\prod d)^{-1}u\,(-1)^{4m+k+1}\,\#\{\text{multicolored
+cliques}\}\pmod p$.}\enspace
+The items point forward and have positive sizes, and the sink mass, at
+least that of the last injector's carries, $(U+1)WH+\binom{U+1}{2}$, lies
+in $[T,T+p)$ ({\code CliqueNetworkResidue}: {\code d\_pos}, {\code
+T\_le\_sinkMass}, {\code sinkMass\_lt}). So Theorem~E holds for every
+network, and Theorem~H gives the count ({\code extensionCount\_residue\_zmod}).
+\taglinekeep{Lean\quad /\quad {\code CliqueNetworkResidue}}
+
+\sub{The smallest network}
+For two colors with one vertex each, joined by one edge, the smallest
+network of the record has $47$ items ($B=3$, $C=9$, $U=40$, $H=5$,
+$W=1000$). The audit decides its inequalities, derives that its signed
+count is $-1$ from Theorem~G rather than by enumerating its $2^{47}$
+subsets, and instantiates Theorem~I for $p=1000003$.
+
+\section{4}{The record as written, and what is checked}
 The record [8] proves three things on paper. None is a Lean theorem.
 
 {\bf Hardness.}\enspace A deterministic FPT Turing reduction from exact multicolored
@@ -234,15 +312,15 @@ subset and conversely; every conserving subset has $4m+k+1$ items, so the
 signs agree; $k$ primes and the Chinese remainder theorem recover the exact
 count. Consequently counting is \#W[1]-hard by the size of a supplied
 Hasse-graph modulator to a star forest, by the Hasse feedback vertex number,
-by the Hasse treedepth and by the Hasse treewidth. Lean checks the local
-lemmas of the encoding: the injector normal form with its unique carry
+by the Hasse treedepth and by the Hasse treewidth. Lean checks the network
+of the encoding and the combinatorial step (Section~3, Theorems G, H and
+I), with the local lemmas: the injector normal form with its unique carry
 ({\code SerialFlowConservation.injector\_normal\_form}, {\code
 residual\_exists\_unique}), the pair and color selections ({\code
 pair\_role\_one\_of\_pointwise}, {\code color\_selector\_one}, {\code
 color\_roles\_extract}) and the moment identity forcing equal endpoint codes
-({\code SelectableFlowMoments.encoded\_moments\_constant}). The bijection
-between conserving subsets and cliques, the parameter bounds and the
-reconstruction are not assembled.
+({\code SelectableFlowMoments.encoded\_moments\_constant}). The parameter
+bounds, the prime search and the reconstruction are not formalized.
 {\bf Completeness of the promised normal form.}\enspace The query family is
 \#W[1]-complete under FPT Turing reductions, by a reverse reduction to
 weighted multicolored clique counting modulo $p$. Lean checks the counting
@@ -255,14 +333,14 @@ polynomials ({\code FiniteFieldQuadrature}).
 
 Checked in Lean, unconditionally, are the star-forest deletion, the cut-load
 identity, Theorems A, B, C and~D, the partial order of the oracle poset,
-the volume of the order polytope (Theorem~F), Stanley's identity (Theorem~S)
-and Theorem~E. The record's replays are exact
+the volume of the order polytope (Theorem~F), Stanley's identity (Theorem~S),
+Theorem~E, and the combinatorial half (Theorems G, H and~I). The record's replays are exact
 rational arithmetic in Python: all 4\,096 two-vertex-per-color tripartite
 graphs, 120 exact grouped counts with 60 independently literal ones, seven
 further fixtures, 96 interval-factor and 100 forest-quadrature comparisons.
 They are computation, not certified by the kernel, and supply no premise.
 
-\section{4}{Prior work}
+\section{5}{Prior work}
 Brightwell and Winkler proved \#LE \#P-complete [1]; Dittmer and Pak
 extended this to posets of height two, of dimension two and to incidence
 posets [3]. Kangas, Hankala, Niinim\"aki and Koivisto gave an
@@ -287,9 +365,10 @@ sense of fixed-parameter intractability; what it leaves open is the
 reduction, from the \#W[1]-complete clique counting problem [5], is
 addressed to exactly those two questions.
 
-\section{5}{The Lean verification}
+\section{6}{The Lean verification}
 The entry modules, under {\code MathProofs.HasseStarForest}, are
-\par\noindent\hbox{\small\code ItemPolynomial,\enspace OraclePolytope,\enspace OracleResidue\enspace and\enspace StanleyIdentity.\hfil}\par\noindent
+\par\noindent\hbox{\small\code ItemPolynomial,\enspace OraclePolytope,\enspace OracleResidue\enspace and\enspace StanleyIdentity\hfil}\par\noindent
+\hbox{\small\code for the combinatorial half, CliqueNetworkBijection\enspace and\enspace CliqueNetworkResidue.\hfil}\par\noindent
 With {\code Reduces p q z} the reduction defined above, Theorem~D is
 \par\vskip2pt\noindent{\small\code\raggedright
 theorem orderedMoment\_reduces (src : E $\to$ Fin K) (dst : E $\to$ Option (Fin K))\par
@@ -315,10 +394,23 @@ theorem oracleResidue\_zmod (src dst d T p) [Fact p.Prime] $\ldots$ (hd : $\fora
 \noindent\hskip4.5em ((u : $\mathbb{N}$) : ZMod p) $\ne$ 0 $\land$ ((extensionCount src dst d T p : $\mathbb{N}$) : ZMod p) =\par
 \noindent\hskip6em (((K.factorial * ($\prod$ e, d e) : $\mathbb{N}$) : ZMod p)) \^{} (-1) *\par
 \noindent\hskip7.5em ((u : $\mathbb{N}$) : ZMod p) * (signedCount src dst d T : ZMod p)\par}\vskip4pt\noindent
+For a network {\code net} of a $k$-partite graph $G$, with {\code mcliqueCount G}
+the number of multicolored cliques, Theorems H and I are
+\par\vskip2pt\noindent{\small\code\raggedright
+theorem signedCount\_eq :\par
+\noindent\hskip3em signedCount net.src net.dst net.d net.T = (-1 : $\mathbb{Z}$) \^{} (4 * net.m + k + 1) * (mcliqueCount G : $\mathbb{Z}$)\par
+\noindent
+theorem extensionCount\_residue\_zmod (net) (p) [Fact p.Prime] (hU : 1 $\le$ net.U) (hKp : 1 + 2 * net.m + k $<$ p)\par
+\noindent\hskip3em (hp : net.T + 1 + $\sum$ e $\in$ univ, ((net.d e : $\mathbb{N}$) : $\mathbb{Z}$) $<$ p) :\par
+\noindent\hskip3em $\exists$ u : $\mathbb{N}$, (Fintype.card (Oracle p net.T net.dst net.d)).factorial = p \^{} (1 + 2 * net.m + k) * u $\land$\par
+\noindent\hskip4.5em ((u : $\mathbb{N}$) : ZMod p) $\ne$ 0 $\land$ ((extensionCount net.src net.dst net.d net.T p : $\mathbb{N}$) : ZMod p) =\par
+\noindent\hskip6em (((Nat.factorial (1 + 2 * net.m + k) * ($\prod$ e, net.d e) : $\mathbb{N}$) : ZMod p)) \^{} (-1) *\par
+\noindent\hskip7.5em ((u : $\mathbb{N}$) : ZMod p) * ((((-1 : $\mathbb{Z}$) \^{} (4 * net.m + k + 1) * (mcliqueCount G : $\mathbb{Z}$) : $\mathbb{Z}$) : ZMod p)\par}\vskip4pt\noindent
 The audit instantiates the theorems on the smallest fixture, including the
-volume $1/20$ of its order polytope and its six linear extensions, prints
-the axioms of the eighty-three key statements and inspects every
-declaration of the eighteen imported project modules: 545 declarations, 406
+volume $1/20$ of its order polytope and its six linear extensions, and the
+combinatorial half on the smallest network, prints
+the axioms of the hundred and ten key statements and inspects every
+declaration of the twenty-two imported project modules: 1213 declarations, 917
 of them theorems, depending only on
 {\code propext}, {\code Classical.choice} and {\code Quot.sound}. The fresh
 build compiles with warnings as errors and the kernel replay rechecks every
@@ -348,25 +440,32 @@ SelectableFlowMoments&4&4&endpoint moment identity\cr
 SerialFlowConservation&39&39&injector, pair and color selections\cr
 IntervalFactorClique&22&15&weighted compatibility counts\cr
 FiniteFieldQuadrature&17&14&univariate and tensor quadrature over $\mathbb{Z}/p$\cr
+PartiteClique&35&10&$k$-partite graphs, multicolored cliques, their count\cr
+CliqueNetwork&406&296&the network: items, tags, payloads, anchors, sums over item families\cr
+CliqueNetworkBijection&200&178&conserving subsets against multicolored cliques, Theorems G and H\cr
+CliqueNetworkResidue&27&27&Theorem E for every network, Theorem I\cr
 \noalign{\vskip2pt}
-{\bf Total}&{\bf 545}&{\bf 406}&eighteen modules, three standard axioms\cr}
+{\bf Total}&{\bf 1213}&{\bf 917}&twenty-two modules, three standard axioms\cr}
 \par\vskip2pt
-All eighteen are imported by the audit. Nine mirror the record's own Lean
+All twenty-two are imported by the audit. Nine mirror the record's own Lean
 files, differing only in import lines, in the removed axiom-printing lines
-and in trailing blank lines; the other nine, from {\code Cut} to {\code
-StanleyIdentity}, are new.
+and in trailing blank lines; the other thirteen, from {\code Cut} to {\code
+CliqueNetworkResidue}, are new.
 
 \sub{Scope}
-Every analytic step is checked; no theorem of this note is conditional. The
-combinatorial half of the hardness reduction, its parameter bounds and its
-reconstruction, the completeness of the normal form and the \#W[P] upper
-bound are written.
+Every analytic step and the combinatorial half are checked; no theorem of
+this note is conditional. The parameter bounds of the hardness reduction,
+its prime search and reconstruction, the passage from $k$-cliques to
+multicolored cliques, the completeness of the normal form and the \#W[P]
+upper bound are written.
 Google was queried first through a live browser on 17 December 2026, with
 the arXiv record and OpenAlex swept afterwards. No document was found that
 states a \#W[1]-hardness of counting linear extensions or a hardness by the
 Hasse feedback vertex number or treedepth; [4] poses both as questions. No
-priority is claimed: the reduction is not refereed, and the formalization
-of its combinatorial half is not done.
+priority is claimed: the reduction is not refereed, and its parameter
+bounds and reconstruction are not formalized. No new search was run for
+this version, which adds a bijection and an identity already in the
+record.
 \sub{References}
 {\noteformat\raggedright
 [1] G. Brightwell, P. Winkler. Counting linear extensions. Order 8 (1991) 225--242.\par
@@ -378,6 +477,7 @@ of its combinatorial half is not done.
 [7] R. Stanley. Two poset polytopes. Discrete Comput. Geom. 1 (1986) 9--23.\par
 [8] Math Proofs project. Counting linear extensions is \#W[1]-hard even near disjoint stars. Research record, PR~\#194: README, INTERVAL-STAR-MEMBERSHIP, HASSE-FOREST-UPPER; VERIFY-194.\par}
 \taglinekeep{Math Proofs\quad /\quad \#194 (Hasse star forests): the analytic step,
-Fubini's theorem and Stanley's identity, checked without hypotheses.}
+Fubini's theorem, Stanley's identity and the combinatorial half, checked
+without hypotheses.}
 
 \end{document}
