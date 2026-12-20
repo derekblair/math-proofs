@@ -1243,20 +1243,26 @@ example : DyadicRank.Sparse.gramBill (fun i : Bool => if i then {true} else {fal
 sum of the Gram entries of the plans at the column price of a count, the trie
 lookups of their membership bits and the plans in words; the shared reduction
 `Hier.sharedColumns` reduces the stored strips to the words of the chosen
-primes once for the whole run; one residue `Hier.residueColumns` is the words
-of the stored strips formed from the shared reduction when there are paths,
-the path construction and the tallied traversal, `Hier.residueBudget` bounds
-it, and the signed run `Hier.runColumns`, the plan once, the shared reduction
-once and every residue of the chosen primes, stays within the plan, the shared
-reduction and the prime count bound times the residue budget, and, for at
-least two primes, within their number times the abstract budget at the
-schoolbook exponent times any rate above the word rate of the plan, the
-residue cube rate at the magnitude of the stored entries, and twice the rank
-bound over the row rate times the columns of one shared remainder tree. The
-prime count bound at n = 3, W = 5 and two roles is 12, and it is never below
-two. A composite modulus costs nothing: on the two-vertex order without
-lists, the residue at the modulus 4 is 0; without paths the stored strips are
-not converted. -/
+primes once for the whole run, per stored entry by the cheaper of a
+remainder tree and the direct reduction on words; one residue
+`Hier.residueColumns` is the words of the stored strips formed from the
+shared reduction when there are paths, the path construction and the tallied
+traversal, `Hier.residueBudget` bounds it, and the signed run
+`Hier.runColumns`, the plan once, the shared reduction once and every residue
+of the chosen primes, stays within the plan, the shared reduction and the
+prime count bound times the residue budget. For at least two primes the run
+stays within their number times the abstract budget at the schoolbook
+exponent times any rate above the word rate of the plan and the residue cube
+rate at the magnitude of the stored entries: the direct reduction is one
+cube of the word rate per stored entry and per prime, so the shared
+reduction is at most a quarter of the row rate for every prime
+(`Hier.sharedColumns_direct_le`); with the remainder tree alone the same
+bound needs a third rate, twice the rank bound times `treeCube` over the row
+rate (`Hier.sharedColumns_le`, `Hier.runColumns_le_budget_tree`). The prime
+count bound at n = 3, W = 5 and two roles is 12, and it is never below two. A
+composite modulus costs nothing: on the two-vertex order without lists, the
+residue at the modulus 4 is 0; without paths the stored strips are not
+converted. -/
 example : DyadicRank.Hier.primeCountBound 3 5 2 = 12 := by decide
 example : DyadicRank.Hier.primeCountBound 0 0 0 = 2 := by decide
 example : DyadicRank.Hier.residueColumns 4 ⟨[false, true], by decide, by decide⟩
@@ -1274,15 +1280,19 @@ example : DyadicRank.Hier.conversionBudget 4 ⟨[false, true], by decide, by dec
 #check DyadicRank.Hier.residueColumns_le
 #check DyadicRank.Hier.residueColumns_sum_le
 #check DyadicRank.Hier.sharedColumns
+#check DyadicRank.Hier.sharedColumns_cube_le
 #check DyadicRank.Hier.sharedColumns_le
+#check DyadicRank.Hier.sharedColumns_direct_le
 #check DyadicRank.Hier.rowRate_pos
 #check DyadicRank.Hier.runColumns
 #check DyadicRank.Hier.runColumns_le
 #check DyadicRank.Hier.conversionBudget_le
 #check DyadicRank.Hier.runColumns_le_budget
+#check DyadicRank.Hier.runColumns_le_budget_tree
 #check DyadicRank.Hier.primeCountBound_pos
 #check DyadicRank.Hier.signed_schedule_words
 #check DyadicRank.Hier.signed_schedule_words_budget
+#check DyadicRank.Hier.signed_schedule_words_budget_tree
 #print axioms DyadicRank.Hier.planColumnsOf
 #print axioms DyadicRank.Hier.planColumnsOf_le
 #print axioms DyadicRank.Hier.conversionBudget
@@ -1294,15 +1304,19 @@ example : DyadicRank.Hier.conversionBudget 4 ⟨[false, true], by decide, by dec
 #print axioms DyadicRank.Hier.residueColumns_le
 #print axioms DyadicRank.Hier.residueColumns_sum_le
 #print axioms DyadicRank.Hier.sharedColumns
+#print axioms DyadicRank.Hier.sharedColumns_cube_le
 #print axioms DyadicRank.Hier.sharedColumns_le
+#print axioms DyadicRank.Hier.sharedColumns_direct_le
 #print axioms DyadicRank.Hier.rowRate_pos
 #print axioms DyadicRank.Hier.runColumns
 #print axioms DyadicRank.Hier.runColumns_le
 #print axioms DyadicRank.Hier.conversionBudget_le
 #print axioms DyadicRank.Hier.runColumns_le_budget
+#print axioms DyadicRank.Hier.runColumns_le_budget_tree
 #print axioms DyadicRank.Hier.primeCountBound_pos
 #print axioms DyadicRank.Hier.signed_schedule_words
 #print axioms DyadicRank.Hier.signed_schedule_words_budget
+#print axioms DyadicRank.Hier.signed_schedule_words_budget_tree
 
 /- An implemented determinant on residue words. The sign of the exponent 3 at
 the prime 7 is the word 6, and of the exponent 4 the word 1. The zero test of
@@ -1673,12 +1687,17 @@ word of the stored entry −3 formed from its residue 3 at that prime and the
 reciprocal 3 of the determinant 2 is the word 1 in 96 columns, two products;
 the reciprocal word of the determinant 2 at two magnitude bits is the word 3
 in 320 columns. The words of the strips of a hierarchy at depth 0 cost
-nothing, and the stored entries of a hierarchy at depth 0 number 0. Over the
-primes 5 and 7, the shared reduction of an entry of magnitude 3 has the words
-[3, 3]; it is run by the framed recursions and is not evaluated here. One
-remainder tree over 12 moduli of 4 bits and an entry of 6 magnitude bits
+nothing, and the stored entries of a hierarchy at depth 0 number 0. The
+direct reduction on words of 3 bits of the entry −3 of 6 magnitude bits at
+the primes 5 and 7 has the words [3, 3] of its magnitude, the sign true, in
+2 times 96 columns, one pass of 4(b+1) = 16 columns over the 6 magnitude
+bits per prime, and 96 is within one cube of the word rate at that magnitude.
+One remainder tree over 12 moduli of 4 bits and an entry of 6 magnitude bits
 costs, at most, the framed rate at 55 plus twelve times the framed rate at
-110. -/
+110, above the 12 cubes of the direct reduction; so the cheaper cube of 12
+primes is 12 times 96, and the shared reduction of the entry 3 at the primes
+5 and 7 takes the direct route. The remainder tree itself is run by the
+framed recursions and is not evaluated here. -/
 example : DyadicRank.Sparse.entryBits Bool 2 = 6 := by decide
 set_option maxRecDepth 8000 in
 example : DyadicRank.Sparse.inverseWord 3 2 5 (by decide) 2 = (3, 32 + 288) := by decide
@@ -1691,6 +1710,16 @@ example : DyadicRank.Sparse.stripColumns 3 2 (fun _ : Bool => [true]) 0 [false, 
 example : DyadicRank.Sparse.treeCube 3 6 12 =
     DyadicRank.Newton.framedRate DyadicRank.Fermat.framedRate (6 + (12 * 4 + 1)) +
       12 * DyadicRank.Newton.framedRate DyadicRank.Fermat.framedRate (2 * (12 * 4 + 1)) := by
+  decide
+set_option maxRecDepth 8000 in
+example : DyadicRank.Sparse.directWord 3 6 5 (-3) = 3 := by decide
+set_option maxRecDepth 8000 in
+example : DyadicRank.Sparse.entryDirect 3 6 [5, 7] (-3) = ([3, 3], true, 192) := by decide
+example : DyadicRank.Sparse.reduceCube 3 6 = 96 := by decide
+example : DyadicRank.Sparse.sharedCube 3 6 12 = 12 * 96 := by decide
+set_option maxRecDepth 8000 in
+example : DyadicRank.Sparse.entryShared 3 6 [5, 7] 3 = ([3, 3], false, 192) := by decide
+example : DyadicRank.Sparse.sharedColumnsOf 3 6 [5] (fun _ : Bool => [true]) 0 [false, true] = 0 := by
   decide
 #check DyadicRank.Sparse.entryBits
 #check DyadicRank.Sparse.radius_mono
@@ -1708,11 +1737,29 @@ example : DyadicRank.Sparse.treeCube 3 6 12 =
 #check DyadicRank.Sparse.entryResidues_words
 #check DyadicRank.Sparse.entryResidues_sign
 #check DyadicRank.Sparse.entryResidues_columns
-#check DyadicRank.Sparse.residueAt
-#check DyadicRank.Sparse.residueAt_eq
 #check DyadicRank.Sparse.treeCube
 #check DyadicRank.Sparse.treeCube_pos
+#check DyadicRank.Sparse.treeCube_mono
 #check DyadicRank.Sparse.entryResidues_le
+#check DyadicRank.Sparse.reduceCube
+#check DyadicRank.Sparse.reduceCube_le_perCube
+#check DyadicRank.Sparse.directWord
+#check DyadicRank.Sparse.directWord_eq
+#check DyadicRank.Sparse.entryDirect
+#check DyadicRank.Sparse.entryDirect_words
+#check DyadicRank.Sparse.entryDirect_sign
+#check DyadicRank.Sparse.entryDirect_columns
+#check DyadicRank.Sparse.sharedCube
+#check DyadicRank.Sparse.sharedCube_le_tree
+#check DyadicRank.Sparse.sharedCube_le_direct
+#check DyadicRank.Sparse.sharedCube_le_cube
+#check DyadicRank.Sparse.sharedCube_mono
+#check DyadicRank.Sparse.entryShared
+#check DyadicRank.Sparse.entryShared_words
+#check DyadicRank.Sparse.entryShared_sign
+#check DyadicRank.Sparse.entryShared_le
+#check DyadicRank.Sparse.residueAt
+#check DyadicRank.Sparse.residueAt_eq
 #check DyadicRank.Sparse.entryWordAt
 #check DyadicRank.Sparse.entryWordAt_columns
 #check DyadicRank.Sparse.asStrip_entry
@@ -1721,10 +1768,12 @@ example : DyadicRank.Sparse.treeCube 3 6 12 =
 #check DyadicRank.Sparse.stripEntries
 #check DyadicRank.Sparse.stripEntries_le
 #check DyadicRank.Sparse.cutResidues
-#check DyadicRank.Sparse.cutTreeColumns
-#check DyadicRank.Sparse.cutTreeColumns_le
-#check DyadicRank.Sparse.treeColumns
-#check DyadicRank.Sparse.treeColumns_le
+#check DyadicRank.Sparse.cutSharedColumns
+#check DyadicRank.Sparse.cutSharedColumns_le
+#check DyadicRank.Sparse.sharedColumnsOf
+#check DyadicRank.Sparse.sharedColumnsOf_le
+#check DyadicRank.Sparse.sharedColumnsOf_le_tree
+#check DyadicRank.Sparse.sharedColumnsOf_le_cube
 #check DyadicRank.Sparse.cutStripColumns
 #check DyadicRank.Sparse.cutStripColumns_le
 #check DyadicRank.Sparse.stripColumns
@@ -1745,11 +1794,29 @@ example : DyadicRank.Sparse.treeCube 3 6 12 =
 #print axioms DyadicRank.Sparse.entryResidues_words
 #print axioms DyadicRank.Sparse.entryResidues_sign
 #print axioms DyadicRank.Sparse.entryResidues_columns
-#print axioms DyadicRank.Sparse.residueAt
-#print axioms DyadicRank.Sparse.residueAt_eq
 #print axioms DyadicRank.Sparse.treeCube
 #print axioms DyadicRank.Sparse.treeCube_pos
+#print axioms DyadicRank.Sparse.treeCube_mono
 #print axioms DyadicRank.Sparse.entryResidues_le
+#print axioms DyadicRank.Sparse.reduceCube
+#print axioms DyadicRank.Sparse.reduceCube_le_perCube
+#print axioms DyadicRank.Sparse.directWord
+#print axioms DyadicRank.Sparse.directWord_eq
+#print axioms DyadicRank.Sparse.entryDirect
+#print axioms DyadicRank.Sparse.entryDirect_words
+#print axioms DyadicRank.Sparse.entryDirect_sign
+#print axioms DyadicRank.Sparse.entryDirect_columns
+#print axioms DyadicRank.Sparse.sharedCube
+#print axioms DyadicRank.Sparse.sharedCube_le_tree
+#print axioms DyadicRank.Sparse.sharedCube_le_direct
+#print axioms DyadicRank.Sparse.sharedCube_le_cube
+#print axioms DyadicRank.Sparse.sharedCube_mono
+#print axioms DyadicRank.Sparse.entryShared
+#print axioms DyadicRank.Sparse.entryShared_words
+#print axioms DyadicRank.Sparse.entryShared_sign
+#print axioms DyadicRank.Sparse.entryShared_le
+#print axioms DyadicRank.Sparse.residueAt
+#print axioms DyadicRank.Sparse.residueAt_eq
 #print axioms DyadicRank.Sparse.entryWordAt
 #print axioms DyadicRank.Sparse.entryWordAt_columns
 #print axioms DyadicRank.Sparse.asStrip_entry
@@ -1758,10 +1825,12 @@ example : DyadicRank.Sparse.treeCube 3 6 12 =
 #print axioms DyadicRank.Sparse.stripEntries
 #print axioms DyadicRank.Sparse.stripEntries_le
 #print axioms DyadicRank.Sparse.cutResidues
-#print axioms DyadicRank.Sparse.cutTreeColumns
-#print axioms DyadicRank.Sparse.cutTreeColumns_le
-#print axioms DyadicRank.Sparse.treeColumns
-#print axioms DyadicRank.Sparse.treeColumns_le
+#print axioms DyadicRank.Sparse.cutSharedColumns
+#print axioms DyadicRank.Sparse.cutSharedColumns_le
+#print axioms DyadicRank.Sparse.sharedColumnsOf
+#print axioms DyadicRank.Sparse.sharedColumnsOf_le
+#print axioms DyadicRank.Sparse.sharedColumnsOf_le_tree
+#print axioms DyadicRank.Sparse.sharedColumnsOf_le_cube
 #print axioms DyadicRank.Sparse.cutStripColumns
 #print axioms DyadicRank.Sparse.cutStripColumns_le
 #print axioms DyadicRank.Sparse.stripColumns

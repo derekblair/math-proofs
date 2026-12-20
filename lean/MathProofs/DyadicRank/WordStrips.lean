@@ -7,25 +7,28 @@ projection, one integer per vertex of the source shore and element of the
 basis, and the determinant of the Gram matrix of the basis (`asStrip` reads
 them in FromLists, and the boards of Section 19 store them).
 
-The stored entries are reduced once for the whole signed run: per entry, one
-remainder tree of Section 26 over the magnitude of the entry, run by the
-framed recursions, reduces it to the words of every prime of the chosen list
-(`Batch.remaindersRun`): one reduction per entry at the total length of the
-list. At each prime the words of a residue are then formed by one negation of
-a negative entry and one product by the reciprocal of the determinant word,
-the determinant being reduced and inverted once per directed cut: at most one
-cube of the word rate per stored entry. The binary columns are read from the
-host by identifier and are not stored.
+The stored entries are reduced once for the whole signed run, per entry by
+the cheaper of two routes. One remainder tree of Section 26 over the
+magnitude of the entry, run by the framed recursions, reduces it to the
+words of every prime of the chosen list (`Batch.remaindersRun`): one
+reduction per entry at the total length of the list, the better route when
+the primes are many and wide and the entry narrow. Otherwise the magnitude
+is reduced directly at every prime on words (`Bits.reduce`), one pass over
+the magnitude bits per prime: `4(b+1)k` columns per prime, so one cube of
+the word rate per prime. At each prime the words of a residue are then
+formed by one negation of a negative entry and one product by the reciprocal
+of the determinant word, the determinant being reduced and inverted once per
+directed cut: at most one cube of the word rate per stored entry.
 
 At rank bound `r` the stored entries of a hierarchy number at most `r` times
 the vertices times the depth, the bound of the boards of Section 19, and
 every entry fits the magnitude bits of the radius at `r`. So the words of all
 residues cost at most one cube of the word rate per stored entry, and the
-shared reduction at most that many times the columns `treeCube` of one
-remainder tree over the list. At a prime of the list coprime to the
-determinant, the converted words are the first column of the stored strip:
-the entry of the strip is the sum over the basis of the converted words times
-the binary column. -/
+shared reduction at most that many times the cheaper of the `treeCube` of one
+remainder tree over the list and one cube of the word rate per prime of the
+list. At a prime of the list coprime to the determinant, the converted words
+are the first column of the stored strip: the entry of the strip is the sum
+over the basis of the converted words times the binary column. -/
 
 noncomputable section
 namespace DyadicRank.Sparse
@@ -202,20 +205,6 @@ theorem entryResidues_columns (ps : List ℕ) (h : ∀ q ∈ ps, 0 < q) (z : ℤ
           Newton.framedRate Fermat.framedRate (2 * ((ps.map Batch.bits).sum + 1)) :=
   (Batch.remainders_framed ps h z.natAbs).2
 
-/-- The word of the magnitude of a stored entry at the `j`-th place of a list:
-the `j`-th word of the shared reduction. -/
-def residueAt (ps : List ℕ) (z : ℤ) (j : ℕ) : ℕ := ((entryResidues ps z).1)[j]!
-
-/-- The word of the shared reduction at the `j`-th prime of a list of positive
-moduli is the residue of the magnitude at that prime. -/
-theorem residueAt_eq (ps : List ℕ) (h : ∀ q ∈ ps, 0 < q) (z : ℤ) (j : ℕ) (hj : j < ps.length) :
-    residueAt ps z j = z.natAbs % ps.get ⟨j, hj⟩ := by
-  have e : (entryResidues ps z).1 = ps.map (z.natAbs % ·) := entryResidues_words ps h z
-  show ((entryResidues ps z).1)[j]! = _
-  rw [e]
-  simp only [hj, List.length_map, getElem!_pos, List.getElem_map]
-  rfl
-
 /-- The columns of one remainder tree over a list of at most `T` moduli of at
 most `2^b` bits, reducing an integer of at most `k` magnitude bits: the bound
 of `Batch.remainders_framed`, the root reduction at the total length and the
@@ -277,6 +266,158 @@ theorem entryResidues_le (ps : List ℕ) (h : ∀ q ∈ ps, 0 < q) (hp : ∀ q �
     Nat.mul_le_mul (Nat.mul_le_mul_left _ h3) e2
   omega
 
+/-! ### The direct reduction on words -/
+
+/-- The columns of one direct reduction of an integer of at most `k` magnitude
+bits at a prime of at most `2^b` bits: `Bits.reduce`, one pass over the
+magnitude bits on words. -/
+def reduceCube (b k : ℕ) : ℕ := 4*(b+1)*k
+
+/-- One cube of the word rate pays for one direct reduction. -/
+theorem reduceCube_le_perCube (b k : ℕ) : reduceCube b k ≤ Bits.perCube b k := by
+  unfold Bits.perCube Bits.cellCost reduceCube
+  omega
+
+/-- One direct reduction of the magnitude of a stored entry at a prime: the
+word of the magnitude, and nothing at a composite modulus. -/
+def directWord (b k p : ℕ) (z : ℤ) : ℕ :=
+  if _h : p.Prime then (Bits.reduce b p k (z.natAbs : ℤ)).1 else 0
+
+/-- At a prime of at most `2^b` bits the direct reduction is the residue of the
+magnitude. -/
+theorem directWord_eq (b k p : ℕ) (z : ℤ) (hpr : p.Prime) (hb : p ≤ 2^b)
+    (hz : z.natAbs < 2^k) : directWord b k p z = z.natAbs % p := by
+  rw [directWord, dite_eq_left hpr]
+  have h2 := @Bits.reduce_spec p ⟨hpr⟩ b hb k (z.natAbs : ℤ) hz
+  simp only [h2, Int.cast_natCast, ZMod.val_natCast]
+
+/-- A stored entry at the primes of a list directly: the word of the magnitude
+of the entry at every prime of the list by `Bits.reduce` on words, with the
+sign of the entry and the columns of the reductions, one per prime of the
+list. -/
+def entryDirect (b k : ℕ) (ps : List ℕ) (z : ℤ) : List ℕ × Bool × ℕ :=
+  (ps.map (fun p => directWord b k p z), decide (z < 0), ps.length * reduceCube b k)
+
+/-- The direct reduction returns the residues of the magnitude at the primes
+of the list. -/
+theorem entryDirect_words (b k : ℕ) (ps : List ℕ) (z : ℤ) (hpr : ∀ q ∈ ps, q.Prime)
+    (hb : ∀ q ∈ ps, q ≤ 2^b) (hz : z.natAbs < 2^k) :
+    (entryDirect b k ps z).1 = ps.map (z.natAbs % ·) := by
+  rw [entryDirect]
+  exact List.map_congr_left fun p hp => directWord_eq b k p z (hpr p hp) (hb p hp) hz
+
+/-- The sign kept by the direct reduction is the sign of the entry. -/
+theorem entryDirect_sign (b k : ℕ) (ps : List ℕ) (z : ℤ) :
+    (entryDirect b k ps z).2.1 = decide (z < 0) := rfl
+
+/-- The direct reduction costs one pass over the magnitude bits per prime of
+the list. -/
+theorem entryDirect_columns (b k : ℕ) (ps : List ℕ) (z : ℤ) :
+    (entryDirect b k ps z).2.2 = ps.length * reduceCube b k := rfl
+
+/-! ### The shared reduction by the cheaper route -/
+
+/-- The columns of the shared reduction of one stored entry of at most `k`
+magnitude bits at at most `T` primes of at most `2^b` bits: the cheaper of
+one remainder tree over the whole list and the direct reduction at every
+prime. -/
+def sharedCube (b k T : ℕ) : ℕ := min (treeCube b k T) (T * reduceCube b k)
+
+theorem sharedCube_le_tree (b k T : ℕ) : sharedCube b k T ≤ treeCube b k T :=
+  Nat.min_le_left _ _
+
+theorem sharedCube_le_direct (b k T : ℕ) : sharedCube b k T ≤ T * reduceCube b k :=
+  Nat.min_le_right _ _
+
+/-- The shared reduction of one entry is at most one cube of the word rate per
+prime of the list: the direct route is within the residue cube rate. -/
+theorem sharedCube_le_cube (b k T : ℕ) : sharedCube b k T ≤ T * Bits.perCube b k :=
+  (sharedCube_le_direct b k T).trans (Nat.mul_le_mul_left _ (reduceCube_le_perCube b k))
+
+theorem treeCube_mono (b k : ℕ) {T T' : ℕ} (h : T ≤ T') : treeCube b k T ≤ treeCube b k T' := by
+  have hM : Batch.Rate (Newton.framedRate Fermat.framedRate) :=
+    Newton.framedRate_spec Fermat.framedRate_spec
+  have m1 : T * (b+1) ≤ T' * (b+1) := Nat.mul_le_mul_right _ h
+  unfold treeCube
+  have e1 : Newton.framedRate Fermat.framedRate (k + (T * (b+1) + 1)) ≤
+      Newton.framedRate Fermat.framedRate (k + (T' * (b+1) + 1)) := hM.mono (by omega)
+  have e2 : Newton.framedRate Fermat.framedRate (2 * (T * (b+1) + 1)) ≤
+      Newton.framedRate Fermat.framedRate (2 * (T' * (b+1) + 1)) := hM.mono (by omega)
+  have e3 : 3 * Nat.clog 2 T *
+      Newton.framedRate Fermat.framedRate (2 * (T * (b+1) + 1)) ≤
+      3 * Nat.clog 2 T' * Newton.framedRate Fermat.framedRate (2 * (T' * (b+1) + 1)) :=
+    Nat.mul_le_mul (Nat.mul_le_mul_left _ (Nat.clog_mono_right 2 h)) e2
+  omega
+
+theorem sharedCube_mono (b k : ℕ) {T T' : ℕ} (h : T ≤ T') : sharedCube b k T ≤ sharedCube b k T' :=
+  min_le_min (treeCube_mono b k h) (Nat.mul_le_mul_right _ h)
+
+/-- The shared reduction of one stored entry at the primes of a list: the
+remainder tree over the whole list when its columns are at most those of the
+direct reduction at every prime, and otherwise the direct reduction; with the
+words of the magnitude, the sign and the columns of the route taken. The two
+bounds depend on the widths alone, so the choice compares them. -/
+def entryShared (b k : ℕ) (ps : List ℕ) (z : ℤ) : List ℕ × Bool × ℕ :=
+  if treeCube b k ps.length ≤ ps.length * reduceCube b k then entryResidues ps z
+    else entryDirect b k ps z
+
+/-- Both routes return the residues of the magnitude at the primes of the
+list. -/
+theorem entryShared_words (b k : ℕ) (ps : List ℕ) (z : ℤ) (h : ∀ q ∈ ps, 0 < q)
+    (hpr : ∀ q ∈ ps, q.Prime) (hb : ∀ q ∈ ps, q ≤ 2^b) (hz : z.natAbs < 2^k) :
+    (entryShared b k ps z).1 = ps.map (z.natAbs % ·) := by
+  rw [entryShared]
+  split
+  · exact entryResidues_words ps h z
+  · exact entryDirect_words b k ps z hpr hb hz
+
+/-- The sign kept by the shared reduction is the sign of the entry. -/
+theorem entryShared_sign (b k : ℕ) (ps : List ℕ) (z : ℤ) :
+    (entryShared b k ps z).2.1 = decide (z < 0) := by
+  rw [entryShared]
+  split
+  · exact entryResidues_sign ps z
+  · rfl
+
+/-- The columns of the shared reduction of one entry of at most `k` magnitude
+bits are within the cheaper cube, for a list of positive moduli of at most
+`2^b` bits. -/
+theorem entryShared_le (b k : ℕ) (ps : List ℕ) (z : ℤ) (h : ∀ q ∈ ps, 0 < q)
+    (hp : ∀ q ∈ ps, q ≤ 2^b) (hz : z.natAbs < 2^k) :
+    (entryShared b k ps z).2.2 ≤ sharedCube b k ps.length := by
+  rw [entryShared]
+  unfold sharedCube
+  split
+  · next ht =>
+    rw [min_eq_left ht]
+    exact entryResidues_le ps h hp le_rfl hz
+  · next hd =>
+    rw [min_eq_right (le_of_lt (Nat.not_le.mp hd))]
+    exact (entryDirect_columns b k ps z).le
+
+/-- The word of the magnitude of a stored entry at the `j`-th place of a list:
+the `j`-th word of the shared reduction. -/
+def residueAt (b k : ℕ) (ps : List ℕ) (z : ℤ) (j : ℕ) : ℕ := ((entryShared b k ps z).1)[j]!
+
+/-- The word of the shared reduction at the `j`-th prime of a list of positive
+moduli is the residue of the magnitude at that prime, that prime being at
+most `2^b` bits. -/
+theorem residueAt_eq (b k : ℕ) (ps : List ℕ) (h : ∀ q ∈ ps, 0 < q) (z : ℤ) (j : ℕ)
+    (hj : j < ps.length) (hpr : (ps.get ⟨j, hj⟩).Prime) (hb : ps.get ⟨j, hj⟩ ≤ 2^b)
+    (hz : z.natAbs < 2^k) : residueAt b k ps z j = z.natAbs % ps.get ⟨j, hj⟩ := by
+  show ((entryShared b k ps z).1)[j]! = _
+  rw [entryShared]
+  split
+  · next ht =>
+    have e : (entryResidues ps z).1 = ps.map (z.natAbs % ·) := entryResidues_words ps h z
+    rw [e]
+    simp only [hj, List.length_map, getElem!_pos, List.getElem_map]
+    rfl
+  · next hd =>
+    show (ps.map (fun p => directWord b k p z))[j]! = _
+    simp only [hj, List.length_map, getElem!_pos, List.getElem_map]
+    exact directWord_eq b k _ z hpr hb hz
+
 /-! ### A stored entry as a word at a prime of the list -/
 
 /-- A stored entry as a word at the `j`-th prime of a list: its residue of the
@@ -284,7 +425,7 @@ shared reduction at that prime, negated for a negative entry, times the
 reciprocal of the determinant word; with the columns of the products. -/
 def entryWordAt (b k : ℕ) (ps : List ℕ) (det z : ℤ) (j : ℕ) (hj : j < ps.length)
     (hpr : (ps.get ⟨j, hj⟩).Prime) : ℕ × ℕ :=
-  entryWordOf b (ps.get ⟨j, hj⟩) hpr z (residueAt ps z j)
+  entryWordOf b (ps.get ⟨j, hj⟩) hpr z (residueAt b k ps z j)
     (inverseWord b k (ps.get ⟨j, hj⟩) hpr det).1
 
 /-- The columns of a word formed at a prime of the list are at most two
@@ -345,91 +486,114 @@ theorem stripEntries_le (N : V → List V) (r : ℕ) (d : ℕ) (vs : List V)
 /-! ### The shared reduction of the strips of the hierarchy -/
 
 /-- The stored entries of a directed cut at the primes of a list, reduced by
-the shared remainder trees. -/
-def cutResidues (ps : List ℕ) (N : V → List V) (l r : List V) :
+the shared reduction, on words of `b` bits for entries of at most `k`
+magnitude bits. -/
+def cutResidues (b k : ℕ) (ps : List ℕ) (N : V → List V) (l r : List V) :
     ∀ (_x : l.toFinset) (_i : (plan (support N l.toFinset r.toFinset) (listing l.toFinset)).ids),
       List ℕ × Bool × ℕ :=
-  fun x i => entryResidues ps
+  fun x i => entryShared b k ps
     (numerator (support N l.toFinset r.toFinset)
       (plan (support N l.toFinset r.toFinset) (listing l.toFinset)).ids x i)
 
-/-- The columns of the remainder trees of the stored entries of a directed
+/-- The columns of the shared reduction of the stored entries of a directed
 cut. -/
-def cutTreeColumns (ps : List ℕ) (N : V → List V) (l r : List V) : ℕ :=
+def cutSharedColumns (b k : ℕ) (ps : List ℕ) (N : V → List V) (l r : List V) : ℕ :=
   ∑ x : l.toFinset, ∑ i : (plan (support N l.toFinset r.toFinset) (listing l.toFinset)).ids,
-    (cutResidues ps N l r x i).2.2
+    (cutResidues b k ps N l r x i).2.2
 
-/-- The shared reduction of the strips of a directed cut costs at most one
-`treeCube` per stored entry. -/
-theorem cutTreeColumns_le (ps : List ℕ) (N : V → List V) (l r : List V) (b k T : ℕ)
+/-- The shared reduction of the strips of a directed cut costs at most the
+cheaper cube per stored entry, for at most `T` primes. -/
+theorem cutSharedColumns_le (b k : ℕ) (ps : List ℕ) (N : V → List V) (l r : List V) (T : ℕ)
     (h : ∀ q ∈ ps, 0 < q) (hp : ∀ q ∈ ps, q ≤ 2^b) (hlt : ps.length ≤ T) {r' : ℕ}
     (hr : ((plan (support N l.toFinset r.toFinset) (listing l.toFinset)).ids).card ≤ r')
     (hk : entryBits V r' ≤ k) :
-    cutTreeColumns ps N l r ≤
+    cutSharedColumns b k ps N l r ≤
       l.toFinset.card * ((plan (support N l.toFinset r.toFinset) (listing l.toFinset)).ids).card *
-        treeCube b k T := by
+        sharedCube b k T := by
   have hle : ∀ x : l.toFinset,
       ∀ i : (plan (support N l.toFinset r.toFinset) (listing l.toFinset)).ids,
-      (cutResidues ps N l r x i).2.2 ≤ treeCube b k T := by
+      (cutResidues b k ps N l r x i).2.2 ≤ sharedCube b k T := by
     intro x i
     have hz := numerator_lt_entryBits (support N l.toFinset r.toFinset)
       (plan (support N l.toFinset r.toFinset) (listing l.toFinset)).ids hr x i
-    exact entryResidues_le ps h hp hlt (hz.trans_le (Nat.pow_le_pow_right (by decide) hk))
-  unfold cutTreeColumns
+    exact (entryShared_le b k ps _ h hp
+      (hz.trans_le (Nat.pow_le_pow_right (by decide) hk))).trans (sharedCube_mono b k hlt)
+  unfold cutSharedColumns
   calc ∑ x : l.toFinset, ∑ i : (plan (support N l.toFinset r.toFinset) (listing l.toFinset)).ids,
-        (cutResidues ps N l r x i).2.2
+        (cutResidues b k ps N l r x i).2.2
       ≤ ∑ x : l.toFinset, ∑ i : (plan (support N l.toFinset r.toFinset) (listing l.toFinset)).ids,
-        treeCube b k T :=
+        sharedCube b k T :=
         Finset.sum_le_sum fun x _ => Finset.sum_le_sum fun i _ => hle x i
     _ = l.toFinset.card *
           ((plan (support N l.toFinset r.toFinset) (listing l.toFinset)).ids).card *
-          treeCube b k T := by
+          sharedCube b k T := by
         simp only [Finset.sum_const, Finset.card_univ, nsmul_eq_mul, Fintype.card_coe,
           Nat.cast_id]
         ring
 
 /-- The columns of the shared reduction of the strips of the hierarchy of a
 host to the words of the primes of a list. -/
-def treeColumns (ps : List ℕ) (N : V → List V) : ℕ → List V → ℕ
+def sharedColumnsOf (b k : ℕ) (ps : List ℕ) (N : V → List V) : ℕ → List V → ℕ
   | 0, _ => 0
   | d+1, vs =>
     let l := left vs
     let r := right vs
-    treeColumns ps N d l + treeColumns ps N d r +
-      cutTreeColumns ps N l r + cutTreeColumns ps N r l
+    sharedColumnsOf b k ps N d l + sharedColumnsOf b k ps N d r +
+      cutSharedColumns b k ps N l r + cutSharedColumns b k ps N r l
 
 /-- At rank bound `r`, the shared reduction of the strips of a hierarchy on a
 list of vertices at depth `d` costs at most `r` times the length of the list
-times the depth `treeCube`s. -/
-theorem treeColumns_le (ps : List ℕ) (N : V → List V) (b k T : ℕ) (h : ∀ q ∈ ps, 0 < q)
-    (hp : ∀ q ∈ ps, q ≤ 2^b) (hlt : ps.length ≤ T) (r : ℕ) (hk : entryBits V r ≤ k) (d : ℕ)
-    (vs : List V) (hb : bounded (host N) r d vs) :
-    treeColumns ps N d vs ≤ (r * vs.length * d) * treeCube b k T := by
+times the depth times the cheaper cube, for a list of at most `T` primes. -/
+theorem sharedColumnsOf_le (b k : ℕ) (ps : List ℕ) (N : V → List V) (T : ℕ)
+    (h : ∀ q ∈ ps, 0 < q) (hp : ∀ q ∈ ps, q ≤ 2^b) (hlt : ps.length ≤ T) (r : ℕ)
+    (hk : entryBits V r ≤ k) (d : ℕ) (vs : List V) (hb : bounded (host N) r d vs) :
+    sharedColumnsOf b k ps N d vs ≤ (r * vs.length * d) * sharedCube b k T := by
   induction d generalizing vs with
-  | zero => simp [treeColumns]
+  | zero => simp [sharedColumnsOf]
   | succ d ih =>
     obtain ⟨hx, hy, hl, hr⟩ := split_bounds hb
     have hlen : (left vs).length + (right vs).length = vs.length := by
       rw [← List.length_append, join]
     have hcut (a c : List V) (hc : (cut (host N) a.toFinset c.toFinset).rank ≤ r) :
-        cutTreeColumns ps N a c ≤ (r * a.length) * treeCube b k T := by
-      refine (cutTreeColumns_le ps N a c b k T h hp hlt (cut_basis_le N _ _ hc) hk).trans ?_
+        cutSharedColumns b k ps N a c ≤ (r * a.length) * sharedCube b k T := by
+      refine (cutSharedColumns_le b k ps N a c T h hp hlt (cut_basis_le N _ _ hc) hk).trans ?_
       have hcard : a.toFinset.card ≤ a.length := a.toFinset_card_le
       have hmul : a.toFinset.card *
           ((plan (support N a.toFinset c.toFinset) (listing a.toFinset)).ids).card ≤
           a.toFinset.card * r :=
         Nat.mul_le_mul_left _ (cut_basis_le N _ _ hc)
       rw [Nat.mul_comm r a.length]
-      exact (Nat.mul_le_mul_right (treeCube b k T) hmul).trans
-        (Nat.mul_le_mul_right (treeCube b k T) (Nat.mul_le_mul_right r hcard))
-    simp only [treeColumns]
-    calc treeColumns ps N d (left vs) + treeColumns ps N d (right vs) +
-          cutTreeColumns ps N (left vs) (right vs) + cutTreeColumns ps N (right vs) (left vs)
-      ≤ (r * (left vs).length * d) * treeCube b k T + (r * (right vs).length * d) * treeCube b k T +
-          (r * (left vs).length) * treeCube b k T + (r * (right vs).length) * treeCube b k T :=
+      exact (Nat.mul_le_mul_right (sharedCube b k T) hmul).trans
+        (Nat.mul_le_mul_right (sharedCube b k T) (Nat.mul_le_mul_right r hcard))
+    simp only [sharedColumnsOf]
+    calc sharedColumnsOf b k ps N d (left vs) + sharedColumnsOf b k ps N d (right vs) +
+          cutSharedColumns b k ps N (left vs) (right vs) +
+          cutSharedColumns b k ps N (right vs) (left vs)
+      ≤ (r * (left vs).length * d) * sharedCube b k T +
+          (r * (right vs).length * d) * sharedCube b k T +
+          (r * (left vs).length) * sharedCube b k T +
+          (r * (right vs).length) * sharedCube b k T :=
         add_le_add (add_le_add (add_le_add (ih (left vs) hl) (ih (right vs) hr))
           (hcut _ _ hx)) (hcut _ _ hy)
-      _ = (r * vs.length * (d+1)) * treeCube b k T := by rw [← hlen]; ring
+      _ = (r * vs.length * (d+1)) * sharedCube b k T := by rw [← hlen]; ring
+
+/-- By the remainder tree alone the shared reduction costs at most `r` times
+the length of the list times the depth `treeCube`s. -/
+theorem sharedColumnsOf_le_tree (b k : ℕ) (ps : List ℕ) (N : V → List V) (T : ℕ)
+    (h : ∀ q ∈ ps, 0 < q) (hp : ∀ q ∈ ps, q ≤ 2^b) (hlt : ps.length ≤ T) (r : ℕ)
+    (hk : entryBits V r ≤ k) (d : ℕ) (vs : List V) (hb : bounded (host N) r d vs) :
+    sharedColumnsOf b k ps N d vs ≤ (r * vs.length * d) * treeCube b k T :=
+  (sharedColumnsOf_le b k ps N T h hp hlt r hk d vs hb).trans
+    (Nat.mul_le_mul_left (r * vs.length * d) (sharedCube_le_tree b k T))
+
+/-- By the direct reduction the shared reduction costs at most one cube of the
+word rate per stored entry and per prime of the list. -/
+theorem sharedColumnsOf_le_cube (b k : ℕ) (ps : List ℕ) (N : V → List V) (T : ℕ)
+    (h : ∀ q ∈ ps, 0 < q) (hp : ∀ q ∈ ps, q ≤ 2^b) (hlt : ps.length ≤ T) (r : ℕ)
+    (hk : entryBits V r ≤ k) (d : ℕ) (vs : List V) (hb : bounded (host N) r d vs) :
+    sharedColumnsOf b k ps N d vs ≤ (r * vs.length * d) * (T * Bits.perCube b k) :=
+  (sharedColumnsOf_le b k ps N T h hp hlt r hk d vs hb).trans
+    (Nat.mul_le_mul_left (r * vs.length * d) (sharedCube_le_cube b k T))
 
 /-! ### The words of each residue from the shared reduction -/
 
@@ -480,10 +644,10 @@ theorem asStrip_entry_words (b k : ℕ) (ps : List ℕ) (h : ∀ q ∈ ps, 0 < q
     have hv := entryWordOf_spec b hb
       (numerator (support N s t) (plan (support N s t) (listing s)).ids ⟨x, hx⟩ i)
       ((gram (support N s t) (plan (support N s t) (listing s)).ids).det)
-      (residueAt ps _ j)
+      (residueAt b k ps _ j)
       ((inverseWord b k _ Fact.out
         ((gram (support N s t) (plan (support N s t) (listing s)).ids).det)).1)
-      (by rw [residueAt_eq ps h _ j hj, ZMod.val_natCast])
+      (by rw [residueAt_eq b k ps h _ j hj Fact.out hb (hz i), ZMod.val_natCast])
       (congrArg Prod.fst (inverseWord_spec b k _ hb _ hd hn))
     simp only [entryWordAt]
     rw [hv, ZMod.natCast_zmod_val]
