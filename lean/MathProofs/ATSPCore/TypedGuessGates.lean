@@ -379,6 +379,65 @@ inductive GuessSlot (V : Type) (a : ℕ)
   | second (v : V)
   | reps (i : Fin a) (t : Option (V × V))
 
+namespace GuessSlot
+
+/-- The index of a guess cell: the anchor column, the second label, or the
+pair of representatives of a type. -/
+def toSum : GuessSlot V a → V ⊕ V ⊕ Fin a × Option (V × V)
+  | .anchor v => .inl v
+  | .second v => .inr (.inl v)
+  | .reps i t => .inr (.inr (i, t))
+
+/-- The guess cell of an index. -/
+def ofSum : V ⊕ V ⊕ Fin a × Option (V × V) → GuessSlot V a
+  | .inl v => .anchor v
+  | .inr (.inl v) => .second v
+  | .inr (.inr (i, t)) => .reps i t
+
+@[simp] lemma ofSum_toSum (x : GuessSlot V a) : ofSum (toSum x) = x := by
+  cases x <;> rfl
+
+/-- A guess cell is its index, so two guess cells are equal exactly when
+their indices are. The three instances below are scoped: they serve the
+construction model, which needs the guess cells as a finite indexed type,
+without changing the decidability instances of the statements about guess
+cells elsewhere in the library. -/
+def equiv : GuessSlot V a ≃ V ⊕ V ⊕ Fin a × Option (V × V) where
+  toFun := toSum
+  invFun := ofSum
+  left_inv := ofSum_toSum
+  right_inv x := by
+    cases x with
+    | inl v => rfl
+    | inr x =>
+      cases x with
+      | inl v => rfl
+      | inr x => cases x; rfl
+
+/-- A guess cell is finite: it is its index. -/
+scoped instance [Fintype V] : Fintype (GuessSlot V a) := Fintype.ofEquiv _ equiv.symm
+
+/-- Guess cells are equal exactly when their indices are. -/
+scoped instance [DecidableEq V] : DecidableEq (GuessSlot V a) := fun x y =>
+  decidable_of_iff _ (show toSum x = toSum y ↔ x = y from equiv.injective.eq_iff)
+
+/-- The number of guess cells: two per label and one per type and option. -/
+lemma card [Fintype V] :
+    Fintype.card (GuessSlot V a) = 2 * Fintype.card V + a * (Fintype.card V * Fintype.card V + 1) := by
+  rw [Fintype.card_congr equiv]
+  simp only [Fintype.card_sum, Fintype.card_prod, Fintype.card_option, Fintype.card_fin]
+  omega
+
+/-- Guess cells are visited in the order of their indices. -/
+scoped instance [Fintype V] [Enum V] : Enum (GuessSlot V a) :=
+  ⟨⟨(Enum.items (V ⊕ V ⊕ Fin a × Option (V × V))).map ofSum, fun x =>
+    List.mem_map.mpr ⟨toSum x, Enum.full _, ofSum_toSum x⟩, by
+    rw [List.length_map, Enum.count, card]
+    simp only [Fintype.card_sum, Fintype.card_prod, Fintype.card_option, Fintype.card_fin]
+    omega⟩⟩
+
+end GuessSlot
+
 open scoped Classical in
 /-- The bits of a guess on its cells. -/
 noncomputable def guessBits (g : Typed.Guess V a) : GuessSlot V a → Bool

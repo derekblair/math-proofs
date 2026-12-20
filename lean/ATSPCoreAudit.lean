@@ -515,6 +515,30 @@ import MathProofs.ATSPCore
 #print axioms ATSPCore.Build.constructed_wiring
 #print axioms ATSPCore.Build.constructed_match
 #print axioms ATSPCore.Build.constructed_guard
+#check ATSPCore.Circuit.GuessSlot.card
+#check ATSPCore.Build.Constructed.fifth
+#check ATSPCore.Build.plus_size
+#check ATSPCore.Build.least_size
+#check ATSPCore.Build.constructed_plus
+#check ATSPCore.Build.constructed_least
+#check ATSPCore.Build.constructed_arithmetic
+#check ATSPCore.Build.card_port
+#check ATSPCore.Build.card_out
+#check ATSPCore.Build.constructed_step
+#check ATSPCore.Build.constructed_guess
+#check ATSPCore.Build.card_guessPin
+#print axioms ATSPCore.Circuit.GuessSlot.card
+#print axioms ATSPCore.Build.Constructed.fifth
+#print axioms ATSPCore.Build.plus_size
+#print axioms ATSPCore.Build.least_size
+#print axioms ATSPCore.Build.constructed_plus
+#print axioms ATSPCore.Build.constructed_least
+#print axioms ATSPCore.Build.constructed_arithmetic
+#print axioms ATSPCore.Build.card_port
+#print axioms ATSPCore.Build.card_out
+#print axioms ATSPCore.Build.constructed_step
+#print axioms ATSPCore.Build.constructed_guess
+#print axioms ATSPCore.Build.card_guessPin
 #check ATSPCore.Cells.smallOuts_length
 #check ATSPCore.Cells.smallBody_size
 #check ATSPCore.Cells.smallLevels_size
@@ -2036,6 +2060,30 @@ import MathProofs.ATSPCore
 #print axioms ATSPCore.Circuit.guess_recognition
 #print axioms ATSPCore.Circuit.guess_agrees
 #print axioms ATSPCore.Circuit.cell_guess
+#print axioms ATSPCore.Circuit.GuessSlot.card
+#print axioms ATSPCore.Build.Constructed.fifth
+#print axioms ATSPCore.Build.plus_size
+#print axioms ATSPCore.Build.least_size
+#print axioms ATSPCore.Build.constructed_plus
+#print axioms ATSPCore.Build.constructed_least
+#print axioms ATSPCore.Build.constructed_arithmetic
+#print axioms ATSPCore.Build.card_port
+#print axioms ATSPCore.Build.card_out
+#print axioms ATSPCore.Build.constructed_step
+#print axioms ATSPCore.Build.constructed_guess
+#print axioms ATSPCore.Build.card_guessPin
+#print axioms ATSPCore.Circuit.GuessSlot.card
+#print axioms ATSPCore.Build.Constructed.fifth
+#print axioms ATSPCore.Build.plus_size
+#print axioms ATSPCore.Build.least_size
+#print axioms ATSPCore.Build.constructed_plus
+#print axioms ATSPCore.Build.constructed_least
+#print axioms ATSPCore.Build.constructed_arithmetic
+#print axioms ATSPCore.Build.card_port
+#print axioms ATSPCore.Build.card_out
+#print axioms ATSPCore.Build.constructed_step
+#print axioms ATSPCore.Build.constructed_guess
+#print axioms ATSPCore.Build.card_guessPin
 
 open Lean
 

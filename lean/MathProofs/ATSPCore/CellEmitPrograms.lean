@@ -1,4 +1,6 @@
 import MathProofs.ATSPCore.CellEmit
+import MathProofs.ATSPCore.SelectBits
+import MathProofs.ATSPCore.TypedGuessGates
 import MathProofs.ATSPCore.TypedSmallSearch
 import MathProofs.ATSPCore.OverlayBits
 import MathProofs.ATSPCore.Rewire
@@ -107,6 +109,18 @@ theorem constructed_unique [DecidableEq I] [DecidableEq O] [Fintype I] [Fintype 
   obtain ⟨s', t, _, _, val, _⟩ := h s hs
   refine ⟨s', val, fun d hd hval => loaded_unique hk hd val fun y => (congrFun hval y).symm⟩
 
+/-- The construction time in closed form: the fifth power of the largest of
+the two dimensions and the instruction bound, plus two. -/
+theorem Constructed.fifth [DecidableEq I] [DecidableEq O] [Fintype I] [Fintype O] [Emit.Enum I]
+    [Emit.Enum O] {c : Net I O} {k : ℕ} (h : Constructed c k)
+    (s : Store (Room I O k (Nat.clog 2 (Fintype.card I)) (Nat.clog 2 k)))
+    (hs : ∀ x, s (.inl x) = blueprint index c k (Nat.clog 2 (Fintype.card I)) (Nat.clog 2 k) x) :
+    ∃ s' t, Runs (emitter index k (Nat.clog 2 (Fintype.card I)) (Nat.clog 2 k)) s s' t ∧
+      t ≤ (max (Fintype.card I) (max (Fintype.card O) k) + 2) ^ 5 ∧
+      (∀ y, s' (.inr y) = image k c y) ∧ ∀ z, (∀ y, z ≠ Sum.inr y) → s' z = s z := by
+  obtain ⟨s', t, run, ht, val, keep⟩ := h s hs
+  exact ⟨s', t, run, ht.trans (emitTime_le _ _ _), val, keep⟩
+
 section Engines
 variable [Fintype V] [Fintype I] [Emit.Enum V] [Emit.Enum I] [DecidableEq V] [DecidableEq I]
 
@@ -182,5 +196,99 @@ theorem constructed_guard (L : ℕ) :
   constructed_of_size _ _ le_rfl
 
 end Engines
+
+section Programs
+variable [Fintype V] [Fintype I] [Emit.Enum V] [Emit.Enum I] [DecidableEq V] [DecidableEq I]
+
+section Units
+set_option synthInstance.maxSize 4096
+
+/-- The instruction bound of the sum program at width `b`: the sum program of
+one lane for each of the `b+2` lanes. -/
+def sumSize (b : ℕ) : ℕ := (b + 2) * sumCost b
+
+/-- The instruction bound of the minimum program at width `b`. -/
+def minSize (b : ℕ) : ℕ := (b + 2) * minCost b
+
+/-- The instruction bound of the selection step on `n` labels: the zero test
+and the decremented demand, the supply test and the inclusion mask, one per
+label, and three joining gates. -/
+def stepSize (n : ℕ) : ℕ := 4 * n + 3
+
+lemma card_lane (b : ℕ) : Fintype.card (Lane b) = b + 2 := by simp [Lane, Fintype.card_option]
+
+/-- The sum program keeps its instruction bound. -/
+lemma plus_size (b : ℕ) : (plusNet b).ops.length ≤ sumSize b :=
+  (make (I := Lane b) _ (sum_output (leftBits b) (rightBits b))).size.trans (by
+    rw [card_lane]; exact le_rfl)
+
+/-- The minimum program keeps its instruction bound. -/
+lemma least_size (b : ℕ) : (leastNet b).ops.length ≤ minSize b :=
+  (make (I := Lane b) _ (min_bit (leftBits b) (rightBits b))).size.trans (by
+    rw [card_lane]; exact le_rfl)
+
+/-- The sum program is constructed within the time of its instruction bound. -/
+theorem constructed_plus (b : ℕ) : Constructed (plusNet b) (sumSize b) :=
+  constructed_of_size _ _ (plus_size b)
+
+/-- The minimum program is constructed within the time of its instruction bound. -/
+theorem constructed_least (b : ℕ) : Constructed (leastNet b) (minSize b) :=
+  constructed_of_size _ _ (least_size b)
+
+/-- Both arithmetic programs of any arithmetic pair at width `b`, the three
+pairs of a kit included, are constructed within the time of their common
+bound `scalarGates b`. -/
+theorem constructed_arithmetic (b : ℕ) (c : Arithmetic b) :
+    Constructed c.plus (scalarGates b) ∧ Constructed c.least (scalarGates b) :=
+  ⟨constructed_of_size _ _ c.addSize, constructed_of_size _ _ c.minSize⟩
+
+omit [Emit.Enum V] [DecidableEq V] in
+/-- The inputs of the selection step: two masks, the demand and the supply. -/
+lemma card_port : Fintype.card (Pick.Port V) = 4 * Fintype.card V + 1 := by
+  simp only [Pick.Port, Fintype.card_sum, Fintype.card_fin]
+  omega
+
+omit [Emit.Enum V] [DecidableEq V] in
+/-- The outputs of the selection step: two flags, the inclusion mask and the
+decremented demand. -/
+lemma card_out : Fintype.card (Pick.Out V) = 2 * Fintype.card V + 2 := by
+  simp only [Pick.Out, Fintype.card_sum, Fintype.card_fin, Fintype.card_bool]
+  omega
+
+/-- The selection step is constructed within the time of its instruction bound. -/
+theorem constructed_step :
+    Constructed (Pick.stepProgram V).net (stepSize (Fintype.card V)) :=
+  constructed_of_size _ _ (Pick.stepProgram V).size
+
+end Units
+
+section Guess
+set_option synthInstance.maxSize 4096
+
+-- The guess cells are a finite indexed type for the construction model.
+open scoped Circuit.GuessSlot
+
+/-- The equality decision of the inputs of the guess engine: the data, the
+guess cells and the retained set. -/
+scoped instance (b a : ℕ) : DecidableEq ((Address V I b ⊕ GuessSlot V a) ⊕ V) := by
+  infer_instance
+
+/-- The guess engine is constructed within the time of its gate bound. -/
+theorem constructed_guess (b a : ℕ) :
+    Constructed (guessNet V I b a) (gOracleCost (Fintype.card V) (guessCost (Fintype.card V) a b)) :=
+  constructed_of_size _ _ (guess_size V I b a)
+
+omit [Emit.Enum V] [Emit.Enum I] [DecidableEq V] [DecidableEq I] in
+/-- The inputs of the guess engine: the data, the `2n + a(n²+1)` guess cells
+and the `n` cells of the retained set. -/
+lemma card_guessPin (b a : ℕ) :
+    Fintype.card ((Address V I b ⊕ GuessSlot V a) ⊕ V) =
+      inputBits (Fintype.card V) (Fintype.card I) b +
+        (2 * Fintype.card V + a * (Fintype.card V * Fintype.card V + 1)) + Fintype.card V := by
+  rw [Fintype.card_sum, Fintype.card_sum, GuessSlot.card, fields_count]
+
+end Guess
+
+end Programs
 
 end ATSPCore.Build
