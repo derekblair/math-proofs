@@ -539,6 +539,135 @@ import MathProofs.ATSPCore
 #print axioms ATSPCore.Build.constructed_step
 #print axioms ATSPCore.Build.constructed_guess
 #print axioms ATSPCore.Build.card_guessPin
+#check ATSPCore.Cells.Cmd.top
+#check ATSPCore.Build.nodes
+#check ATSPCore.Build.rebuild
+#check ATSPCore.Build.treeImage
+#check ATSPCore.Build.treeBlueprint
+#check ATSPCore.Build.treeEmitter
+#check ATSPCore.Build.treeTime
+#check ATSPCore.Build.TreeConstructed
+#check ATSPCore.Build.LaidOut
+#check ATSPCore.Build.searchCode
+#check ATSPCore.Build.evalCode
+#check ATSPCore.Build.Node.cellAt_nop
+#check ATSPCore.Build.Node.cellAt_seqN
+#check ATSPCore.Build.Node.cellAt_gate_first
+#check ATSPCore.Build.Node.cellAt_gate_second
+#check ATSPCore.Build.Node.cellAt_gate_third
+#check ATSPCore.Build.Node.cellAt_testN_first
+#check ATSPCore.Build.Node.cellAt_testN_other
+#check ATSPCore.Build.Node.cellAt_loopN_first
+#check ATSPCore.Build.Node.cellAt_loopN_other
+#check ATSPCore.Build.nodes_length
+#check ATSPCore.Build.nodes_top
+#check ATSPCore.Build.nodes_cells
+#check ATSPCore.Build.rebuild_nodes
+#check ATSPCore.Build.nodes_inj
+#check ATSPCore.Build.nodeBits_code
+#check ATSPCore.Build.line_set
+#check ATSPCore.Build.line_eq
+#check ATSPCore.Build.nodeBits_inj
+#check ATSPCore.Build.treeImage_slot
+#check ATSPCore.Build.treeBlueprint_slot
+#check ATSPCore.Build.treeImage_free
+#check ATSPCore.Build.treeBlueprint_free
+#check ATSPCore.Build.image_unique
+#check ATSPCore.Build.cellNumber_some
+#check ATSPCore.Build.cellNumber_none
+#check ATSPCore.Build.idxValue_bits
+#check ATSPCore.Build.idxValue_congr
+#check ATSPCore.Build.idxLine_run
+#check ATSPCore.Build.treeAtomValue_congr
+#check ATSPCore.Build.treeAtom_run
+#check ATSPCore.Build.treeAtom_block
+#check ATSPCore.Build.size_treeAtomCmd
+#check ATSPCore.Build.uses_treeAtomCmd
+#check ATSPCore.Build.treeAtomValue_node
+#check ATSPCore.Build.treeAtomValue_free
+#check ATSPCore.Build.treeEmitCmd_run
+#check ATSPCore.Build.cell_tree
+#check ATSPCore.Build.treeEmitter_cells
+#check ATSPCore.Build.tree_count
+#check ATSPCore.Build.treeEmitter_code
+#check ATSPCore.Build.treeTime_le
+#check ATSPCore.Build.lineCell_mem
+#check ATSPCore.Build.lineCell_surj
+#check ATSPCore.Build.lineCell_injective
+#check ATSPCore.Build.cellIndex_pos
+#check ATSPCore.Build.cellIndex_lt
+#check ATSPCore.Build.cellIndex_injective
+#check ATSPCore.Build.tree_constructed_of_size
+#check ATSPCore.Build.tree_constructed_unique
+#check ATSPCore.Build.TreeConstructed.fifth
+#check ATSPCore.Build.search_size
+#check ATSPCore.Build.laidOut_search
+#check ATSPCore.Build.laidOut_front
+#check ATSPCore.Build.eval_size
+#check ATSPCore.Build.laidOut_eval
+#check ATSPCore.Build.laidOut_fall
+#check ATSPCore.Build.laidOut_recover
+#check ATSPCore.Build.laidOut_guessSearch
+#check ATSPCore.Build.laidOut_smallSearch
+#print axioms ATSPCore.Build.Node.cellAt_nop
+#print axioms ATSPCore.Build.Node.cellAt_seqN
+#print axioms ATSPCore.Build.Node.cellAt_gate_first
+#print axioms ATSPCore.Build.Node.cellAt_gate_second
+#print axioms ATSPCore.Build.Node.cellAt_gate_third
+#print axioms ATSPCore.Build.Node.cellAt_testN_first
+#print axioms ATSPCore.Build.Node.cellAt_testN_other
+#print axioms ATSPCore.Build.Node.cellAt_loopN_first
+#print axioms ATSPCore.Build.Node.cellAt_loopN_other
+#print axioms ATSPCore.Build.nodes_length
+#print axioms ATSPCore.Build.nodes_top
+#print axioms ATSPCore.Build.nodes_cells
+#print axioms ATSPCore.Build.rebuild_nodes
+#print axioms ATSPCore.Build.nodes_inj
+#print axioms ATSPCore.Build.nodeBits_code
+#print axioms ATSPCore.Build.line_set
+#print axioms ATSPCore.Build.line_eq
+#print axioms ATSPCore.Build.nodeBits_inj
+#print axioms ATSPCore.Build.treeImage_slot
+#print axioms ATSPCore.Build.treeBlueprint_slot
+#print axioms ATSPCore.Build.treeImage_free
+#print axioms ATSPCore.Build.treeBlueprint_free
+#print axioms ATSPCore.Build.image_unique
+#print axioms ATSPCore.Build.cellNumber_some
+#print axioms ATSPCore.Build.cellNumber_none
+#print axioms ATSPCore.Build.idxValue_bits
+#print axioms ATSPCore.Build.idxValue_congr
+#print axioms ATSPCore.Build.idxLine_run
+#print axioms ATSPCore.Build.treeAtomValue_congr
+#print axioms ATSPCore.Build.treeAtom_run
+#print axioms ATSPCore.Build.treeAtom_block
+#print axioms ATSPCore.Build.size_treeAtomCmd
+#print axioms ATSPCore.Build.uses_treeAtomCmd
+#print axioms ATSPCore.Build.treeAtomValue_node
+#print axioms ATSPCore.Build.treeAtomValue_free
+#print axioms ATSPCore.Build.treeEmitCmd_run
+#print axioms ATSPCore.Build.cell_tree
+#print axioms ATSPCore.Build.treeEmitter_cells
+#print axioms ATSPCore.Build.tree_count
+#print axioms ATSPCore.Build.treeEmitter_code
+#print axioms ATSPCore.Build.treeTime_le
+#print axioms ATSPCore.Build.lineCell_mem
+#print axioms ATSPCore.Build.lineCell_surj
+#print axioms ATSPCore.Build.lineCell_injective
+#print axioms ATSPCore.Build.cellIndex_pos
+#print axioms ATSPCore.Build.cellIndex_lt
+#print axioms ATSPCore.Build.cellIndex_injective
+#print axioms ATSPCore.Build.tree_constructed_of_size
+#print axioms ATSPCore.Build.tree_constructed_unique
+#print axioms ATSPCore.Build.TreeConstructed.fifth
+#print axioms ATSPCore.Build.search_size
+#print axioms ATSPCore.Build.laidOut_search
+#print axioms ATSPCore.Build.laidOut_front
+#print axioms ATSPCore.Build.eval_size
+#print axioms ATSPCore.Build.laidOut_eval
+#print axioms ATSPCore.Build.laidOut_fall
+#print axioms ATSPCore.Build.laidOut_recover
+#print axioms ATSPCore.Build.laidOut_guessSearch
+#print axioms ATSPCore.Build.laidOut_smallSearch
 #check ATSPCore.Cells.smallOuts_length
 #check ATSPCore.Cells.smallBody_size
 #check ATSPCore.Cells.smallLevels_size
@@ -2084,6 +2213,65 @@ import MathProofs.ATSPCore
 #print axioms ATSPCore.Build.constructed_step
 #print axioms ATSPCore.Build.constructed_guess
 #print axioms ATSPCore.Build.card_guessPin
+#print axioms ATSPCore.Build.Node.cellAt_nop
+#print axioms ATSPCore.Build.Node.cellAt_seqN
+#print axioms ATSPCore.Build.Node.cellAt_gate_first
+#print axioms ATSPCore.Build.Node.cellAt_gate_second
+#print axioms ATSPCore.Build.Node.cellAt_gate_third
+#print axioms ATSPCore.Build.Node.cellAt_testN_first
+#print axioms ATSPCore.Build.Node.cellAt_testN_other
+#print axioms ATSPCore.Build.Node.cellAt_loopN_first
+#print axioms ATSPCore.Build.Node.cellAt_loopN_other
+#print axioms ATSPCore.Build.nodes_length
+#print axioms ATSPCore.Build.nodes_top
+#print axioms ATSPCore.Build.nodes_cells
+#print axioms ATSPCore.Build.rebuild_nodes
+#print axioms ATSPCore.Build.nodes_inj
+#print axioms ATSPCore.Build.nodeBits_code
+#print axioms ATSPCore.Build.line_set
+#print axioms ATSPCore.Build.line_eq
+#print axioms ATSPCore.Build.nodeBits_inj
+#print axioms ATSPCore.Build.treeImage_slot
+#print axioms ATSPCore.Build.treeBlueprint_slot
+#print axioms ATSPCore.Build.treeImage_free
+#print axioms ATSPCore.Build.treeBlueprint_free
+#print axioms ATSPCore.Build.image_unique
+#print axioms ATSPCore.Build.cellNumber_some
+#print axioms ATSPCore.Build.cellNumber_none
+#print axioms ATSPCore.Build.idxValue_bits
+#print axioms ATSPCore.Build.idxValue_congr
+#print axioms ATSPCore.Build.idxLine_run
+#print axioms ATSPCore.Build.treeAtomValue_congr
+#print axioms ATSPCore.Build.treeAtom_run
+#print axioms ATSPCore.Build.treeAtom_block
+#print axioms ATSPCore.Build.size_treeAtomCmd
+#print axioms ATSPCore.Build.uses_treeAtomCmd
+#print axioms ATSPCore.Build.treeAtomValue_node
+#print axioms ATSPCore.Build.treeAtomValue_free
+#print axioms ATSPCore.Build.treeEmitCmd_run
+#print axioms ATSPCore.Build.cell_tree
+#print axioms ATSPCore.Build.treeEmitter_cells
+#print axioms ATSPCore.Build.tree_count
+#print axioms ATSPCore.Build.treeEmitter_code
+#print axioms ATSPCore.Build.treeTime_le
+#print axioms ATSPCore.Build.lineCell_mem
+#print axioms ATSPCore.Build.lineCell_surj
+#print axioms ATSPCore.Build.lineCell_injective
+#print axioms ATSPCore.Build.cellIndex_pos
+#print axioms ATSPCore.Build.cellIndex_lt
+#print axioms ATSPCore.Build.cellIndex_injective
+#print axioms ATSPCore.Build.tree_constructed_of_size
+#print axioms ATSPCore.Build.tree_constructed_unique
+#print axioms ATSPCore.Build.TreeConstructed.fifth
+#print axioms ATSPCore.Build.search_size
+#print axioms ATSPCore.Build.laidOut_search
+#print axioms ATSPCore.Build.laidOut_front
+#print axioms ATSPCore.Build.eval_size
+#print axioms ATSPCore.Build.laidOut_eval
+#print axioms ATSPCore.Build.laidOut_fall
+#print axioms ATSPCore.Build.laidOut_recover
+#print axioms ATSPCore.Build.laidOut_guessSearch
+#print axioms ATSPCore.Build.laidOut_smallSearch
 
 open Lean
 
@@ -2095,7 +2283,8 @@ def generatedPrograms : List Name :=
     ``ATSPCore.Cells.searchCmd, ``ATSPCore.Cells.frontCmd,
     ``ATSPCore.Cells.evalCmd, ``ATSPCore.Cells.fallCmd, ``ATSPCore.Cells.recoverCmd,
     ``ATSPCore.Circuit.typedNet, ``ATSPCore.Circuit.guessNet, ``ATSPCore.Cells.guessSearchCmd,
-    ``ATSPCore.Circuit.candNet, ``ATSPCore.Cells.smallSearchCmd, ``ATSPCore.Build.emitter]
+    ``ATSPCore.Circuit.candNet, ``ATSPCore.Cells.smallSearchCmd, ``ATSPCore.Build.emitter,
+    ``ATSPCore.Build.treeEmitter]
 
 /-- Inspect all imported declarations of the library, including auxiliary names. -/
 def auditATSPCore : CoreM Unit := do
@@ -2115,7 +2304,7 @@ def auditATSPCore : CoreM Unit := do
           unless used.contains ax do used := ax :: used
         checked := checked + 1
       IO.println s!"{name} {data.constNames.size}"
-  if modules != 174 || checked == 0 then throwError "Unexpected scope {modules} / {checked}"
+  if modules != 176 || checked == 0 then throwError "Unexpected scope {modules} / {checked}"
   for n in generatedPrograms do
     if isNoncomputable env n || (IR.findEnvDecl env n).isNone then
       throwError "{n} has no compiled code"
