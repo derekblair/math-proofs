@@ -6,10 +6,15 @@ import MathProofs.DyadicRank.WordAdjugate
 /-! The sparse plan of one factor in residue words. The basis comes from the
 word eliminations of WordPlan. For the projection, the integer overlaps are
 reduced to words at every reconstruction characteristic and multiplied by the
-adjugate of the reduced Gram matrix with accumulation. The adjugate is built
-on words at each characteristic coprime to the determinant of the Gram matrix
-(WordAdjugate), and the reconstruction list avoids that determinant. The Gram
-entries of the plan are charged by WordProbes.
+adjugate of the reduced Gram matrix built on words (WordAdjugate); the
+reconstruction list avoids that determinant. The projection returns, with its
+columns, the pairs of each characteristic and the words fed at it. The fed
+words are the residues of the integer numerator, and the signed CRT of these
+residues over the reconstruction characteristics is the stored integer table
+of the plan: the word-level analogue of `table_eq`. The columns split into the
+tile products and the adjugates, and the adjugates are charged once per
+factor, at the adjugate price. The Gram entries of the plan are charged by
+WordProbes.
 
 One factor costs at most its probe-free price at the schoolbook exponent, the
 adjugates included, times the word rate `gramRate` of WordBasis at the width
@@ -730,15 +735,16 @@ theorem factorWords_columns (R : I → Finset J) (o : Order I) :
   ring
 
 /-- The tile products of the projection of one factor stay within the abstract
-projection price, and the adjugates of its basis, once per factor, within the
-adjugate price, both at the schoolbook exponent times `gramRate` of the plan
-of `|I|+1`. -/
+projection price at the schoolbook exponent times `gramRate` of the plan of
+`|I|+1`. -/
 theorem factorWords_feeds_le (R : I → Finset J) (o : Order I) :
     ((projectWords R (plan R o).ids).feedColumns : ℝ) ≤
       projectionPrice J (Fintype.card I) (plan R o).ids.card 3 *
         gramRate (planWidth (Fintype.card I + 1)) (limit J) :=
   projectWords_feeds_le R _
 
+/-- The adjugates of the basis of one factor, once per factor, stay within the
+adjugate price times `gramRate` of the plan of `|I|+1`. -/
 theorem factorWords_adjugates_le (R : I → Finset J) (o : Order I) :
     ((projectWords R (plan R o).ids).adjugateColumns : ℝ) ≤
       adjugatePrice J (plan R o).ids.card *
