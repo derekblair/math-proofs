@@ -32,7 +32,7 @@ import UnimodularVertex
 import VertexCoverGap
 import WilsonLift
 import HasseLoops
-import HassePoints
+import HasseEvaluation
 
 /-! Run against fresh copies of the two standalone report trees.
 Only declarations owned by the listed modules enter the totals. -/
@@ -91,8 +91,9 @@ open Lean
     `HasseOrderTerm, `HasseTableFlow, `HasseDeterminant,
     `HasseMinorBuild, `HasseMinorSweep, `HasseMinorRounds,
     `HasseGridFilter, `HasseGridTables, `HasseGridLayout,
-    `HasseGridSize, `HasseController, `HasseStage,
-    `HasseConsumer, `HassePoints]
+    `HasseGridSize, `HassePairs, `HasseController,
+    `HasseStage, `HasseConsumer, `HassePoints,
+    `HasseLagrange, `HasseLagrangeTime, `HasseEvaluation]
   let mut seen : Std.HashSet Name := {}
   let mut used : Std.HashSet Name := {}
   let mut entries := 0
@@ -113,7 +114,7 @@ open Lean
         used := used.insert a
   IO.println s!"{seen.size} modules, {entries} stored entries, {checked} declarations, {theorems} theorem entries"
   IO.println s!"Axiom union {used.toList.mergeSort (fun a b => a.toString < b.toString)}"
-  unless seen.size == names.length && theorems ≥ 1419 do throwError "incomplete audit"
+  unless seen.size == names.length && theorems ≥ 1591 do throwError "incomplete audit"
 
 #print axioms HasseVertexCoverFPT.count_at_most_factorial
 #print axioms HasseVertexCoverFPT.hasseCover_at_most_n
@@ -979,6 +980,48 @@ open Lean
 #print axioms HasseCounting.Stack.Layout.sizes_runs
 #print axioms HasseCounting.Stack.Layout.start_of_sizes
 #print axioms HasseCounting.Stack.Layout.gridOf_fixed
+#print axioms HasseCounting.Stack.Arith.nodup_head
+#print axioms HasseCounting.Stack.Arith.nodup_tail
+#print axioms HasseCounting.Stack.Arith.nodup_mid
+#print axioms HasseCounting.Stack.Arith.nodup_tail_mem
+#print axioms HasseCounting.Stack.Arith.not_mem_append
+#print axioms HasseCounting.Stack.Arith.not_mem_cons_of
+#print axioms HasseCounting.Stack.Arith.Wiring.map_ne'
+#print axioms HasseCounting.Stack.Arith.Wiring.map_mem
+#print axioms HasseCounting.Stack.Arith.Wiring.out_ne_rhs
+#print axioms HasseCounting.Stack.Arith.Wiring.out_ne_lhs
+#print axioms HasseCounting.Stack.Arith.Wiring.other_ne
+#print axioms HasseCounting.Stack.Arith.Wiring.Clear.upd
+#print axioms HasseCounting.Stack.Arith.Wiring.Ready.clear
+#print axioms HasseCounting.Stack.Arith.Wiring.ReadyL.clear
+#print axioms HasseCounting.Stack.Arith.binInto_runs
+#print axioms HasseCounting.Stack.Arith.addInto_runs
+#print axioms HasseCounting.Stack.Arith.subInto_runs
+#print axioms HasseCounting.Stack.Arith.mulInto_runs
+#print axioms HasseCounting.Stack.Arith.unInto_runs
+#print axioms HasseCounting.Stack.Arith.negInto_runs
+#print axioms HasseCounting.Stack.Arith.subFlow_avoids
+#print axioms HasseCounting.Stack.Arith.negFlow_avoids
+#print axioms HasseCounting.Stack.Arith.binInto_avoids
+#print axioms HasseCounting.Stack.Arith.addInto_avoids
+#print axioms HasseCounting.Stack.Arith.subInto_avoids
+#print axioms HasseCounting.Stack.Arith.mulInto_avoids
+#print axioms HasseCounting.Stack.Arith.unInto_avoids
+#print axioms HasseCounting.Stack.Arith.negInto_avoids
+#print axioms HasseCounting.Stack.Arith.Pair.Clear_eq
+#print axioms HasseCounting.Stack.Arith.Pair.Clear_of
+#print axioms HasseCounting.Stack.Arith.pairMove_runs
+#print axioms HasseCounting.Stack.Arith.pairMove_avoids
+#print axioms HasseCounting.Stack.Arith.pairCopy_runs
+#print axioms HasseCounting.Stack.Arith.pairCopy_avoids
+#print axioms HasseCounting.Stack.Arith.pairMul_runs
+#print axioms HasseCounting.Stack.Arith.pairMul_avoids
+#print axioms HasseCounting.Stack.Arith.pairAdd_runs
+#print axioms HasseCounting.Stack.Arith.pairAdd_avoids
+#print axioms HasseCounting.Stack.Arith.pairNeg_runs
+#print axioms HasseCounting.Stack.Arith.pairNeg_avoids
+#print axioms HasseCounting.Stack.Arith.pairScale_runs
+#print axioms HasseCounting.Stack.Arith.pairScale_avoids
 #print axioms HasseCounting.Stack.Ctrl.interCost_le
 #print axioms HasseCounting.Stack.Ctrl.readCost_le
 #print axioms HasseCounting.Stack.Ctrl.pairCost_le
@@ -1181,3 +1224,133 @@ open Lean
 #print axioms HasseCounting.Stack.Points.two_pow_le
 #print axioms HasseCounting.Stack.Points.interpCost_bound
 #print axioms HasseCounting.Stack.Points.headline_of_points
+#print axioms HasseCounting.Stack.Lagrange.mem_others
+#print axioms HasseCounting.Stack.Lagrange.others_succ
+#print axioms HasseCounting.Stack.Lagrange.lagDen_ne_zero
+#print axioms HasseCounting.Stack.Lagrange.erase_image_eq
+#print axioms HasseCounting.Stack.Lagrange.weight_eq
+#print axioms HasseCounting.Stack.Lagrange.lagrange_recover
+#print axioms HasseCounting.Stack.Lagrange.lagAcc_value
+#print axioms HasseCounting.Stack.Lagrange.card_others_le
+#print axioms HasseCounting.Stack.Lagrange.abs_sub_le_abs_add
+#print axioms HasseCounting.Stack.Lagrange.cast_pow_nat
+#print axioms HasseCounting.Stack.Lagrange.abs_lagNum_le
+#print axioms HasseCounting.Stack.Lagrange.abs_lagDen_le
+#print axioms HasseCounting.Stack.Lagrange.abs_lagAcc_le
+#print axioms HasseCounting.Stack.Lagrange.lagAcc_le_two_pow
+#print axioms HasseCounting.Stack.Lagrange.bits_take
+#print axioms HasseCounting.Stack.Lagrange.enc_take
+#print axioms HasseCounting.Stack.Lagrange.others_range
+#print axioms HasseCounting.Stack.Lagrange.innerN_zero
+#print axioms HasseCounting.Stack.Lagrange.innerD_zero
+#print axioms HasseCounting.Stack.Lagrange.innerN_succ
+#print axioms HasseCounting.Stack.Lagrange.innerD_succ
+#print axioms HasseCounting.Stack.Lagrange.innerN_self
+#print axioms HasseCounting.Stack.Lagrange.innerD_self
+#print axioms HasseCounting.Stack.Lagrange.innerN_end
+#print axioms HasseCounting.Stack.Lagrange.innerD_end
+#print axioms HasseCounting.Stack.Lagrange.innerN_step
+#print axioms HasseCounting.Stack.Lagrange.innerD_step
+#print axioms HasseCounting.Stack.Lagrange.lagRecords_card
+#print axioms HasseCounting.Stack.Lagrange.lagRecords_length
+#print axioms HasseCounting.Stack.Lagrange.lagRecords_width
+#print axioms HasseCounting.Stack.Lagrange.lagRecords_flat
+#print axioms HasseCounting.Stack.Lagrange.readCost_mono
+#print axioms HasseCounting.Stack.Lagrange.Reg.unit_nodup
+#print axioms HasseCounting.Stack.Lagrange.Reg.table_nodup
+#print axioms HasseCounting.Stack.Lagrange.Reg.all_nodup
+#print axioms HasseCounting.Stack.Lagrange.Reg.mem_all
+#print axioms HasseCounting.Stack.Lagrange.Reg.not_mem_input_of_mem_unit
+#print axioms HasseCounting.Stack.Lagrange.Reg.not_mem_input_tcnt
+#print axioms HasseCounting.Stack.Lagrange.Reg.not_mem_input_buf
+#print axioms HasseCounting.Stack.Lagrange.Reg.not_mem_input_tmp
+#print axioms HasseCounting.Stack.Lagrange.Reg.unit_disj_k
+#print axioms HasseCounting.Stack.Lagrange.Reg.unit_disj_c
+#print axioms HasseCounting.Stack.Lagrange.Reg.tcnt_disj_k
+#print axioms HasseCounting.Stack.Lagrange.Reg.tcnt_disj_c
+#print axioms HasseCounting.Stack.Lagrange.Lag.list_u
+#print axioms HasseCounting.Stack.Lagrange.Lag.list_tb
+#print axioms HasseCounting.Stack.Lagrange.Lag.stacks_nodup
+#print axioms HasseCounting.Stack.Lagrange.Lag.u_nodup
+#print axioms HasseCounting.Stack.Lagrange.Lag.tb_nodup
+#print axioms HasseCounting.Stack.Lagrange.Lag.mem_stacks
+#print axioms HasseCounting.Stack.Lagrange.Lag.ne
+#print axioms HasseCounting.Stack.Lagrange.Lag.ne'
+#print axioms HasseCounting.Stack.Lagrange.Lag.update_of_ne
+#print axioms HasseCounting.Stack.Lagrange.Lag.ne_all
+#print axioms HasseCounting.Stack.Lagrange.Lag.update_ne'
+#print axioms HasseCounting.Stack.Lagrange.Lag.mem_unit
+#print axioms HasseCounting.Stack.Lagrange.Lag.mem_table
+#print axioms HasseCounting.Stack.Lagrange.Lag.Clear.upd
+#print axioms HasseCounting.Stack.Lagrange.Lag.wt_num
+#print axioms HasseCounting.Stack.Lagrange.Lag.wt_den
+#print axioms HasseCounting.Stack.Lagrange.Lag.out_num
+#print axioms HasseCounting.Stack.Lagrange.Lag.out_den
+#print axioms HasseCounting.Stack.Lagrange.Lag.factor_num
+#print axioms HasseCounting.Stack.Lagrange.Lag.factor_den
+#print axioms HasseCounting.Stack.Lagrange.Lag.acc_num
+#print axioms HasseCounting.Stack.Lagrange.Lag.acc_den
+#print axioms HasseCounting.Stack.Lagrange.Lag.left_num
+#print axioms HasseCounting.Stack.Lagrange.Lag.left_den
+#print axioms HasseCounting.Stack.Lagrange.Lag.tb_tab
+#print axioms HasseCounting.Stack.Lagrange.Lag.tb_idx
+#print axioms HasseCounting.Stack.Lagrange.Lag.tb_wid
+#print axioms HasseCounting.Stack.Lagrange.Lag.tb_cnt
+#print axioms HasseCounting.Stack.Lagrange.Lag.tb_buf
+#print axioms HasseCounting.Stack.Lagrange.Lag.tb_tmp
+#print axioms HasseCounting.Stack.Lagrange.Lag.tb_io
+#print axioms HasseCounting.Stack.Lagrange.Lag.u_lhs
+#print axioms HasseCounting.Stack.Lagrange.Lag.u_rhs
+#print axioms HasseCounting.Stack.Lagrange.Lag.u_out
+#print axioms HasseCounting.Stack.Lagrange.Lag.Clear.ext
+#print axioms HasseCounting.Stack.Lagrange.Lag.TClear.upd
+#print axioms HasseCounting.Stack.Lagrange.Lag.TClear.ext
+#print axioms HasseCounting.Stack.Lagrange.upd_ext
+#print axioms HasseCounting.Stack.Lagrange.Lag.move_runs
+#print axioms HasseCounting.Stack.Lagrange.Lag.copy_runs
+#print axioms HasseCounting.Stack.Lagrange.Lag.dropWord_runs
+#print axioms HasseCounting.Stack.Lagrange.Lag.copyU_runs
+#print axioms HasseCounting.Stack.Lagrange.Lag.setIndex_runs
+#print axioms HasseCounting.Stack.Lagrange.Lag.readPoint_runs
+#print axioms HasseCounting.Stack.Lagrange.Lag.mulWeight_runs
+#print axioms HasseCounting.Stack.Lagrange.Lag.innerStep_runs
+#print axioms HasseCounting.Stack.Lagrange.Lag.innerStore_ne
+#print axioms HasseCounting.Stack.Lagrange.Lag.inner_runs
+#print axioms HasseCounting.Stack.Lagrange.Lag.readRecord_runs
+#print axioms HasseCounting.Stack.Lagrange.Lag.oneWeight_runs
+#print axioms HasseCounting.Stack.Lagrange.Lag.addTerm_runs
+#print axioms HasseCounting.Stack.Lagrange.Lag.outerStep_runs
+#print axioms HasseCounting.Stack.Lagrange.Lag.outerStore_ne
+#print axioms HasseCounting.Stack.Lagrange.Lag.outer_runs
+#print axioms HasseCounting.Stack.Lagrange.Lag.setup_runs
+#print axioms HasseCounting.Stack.Lagrange.Lag.cleanup_runs
+#print axioms HasseCounting.Stack.Lagrange.Lag.divUnit
+#print axioms HasseCounting.Stack.Lagrange.lagDivCost_le
+#print axioms HasseCounting.Stack.Lagrange.Lag.finish_runs
+#print axioms HasseCounting.Stack.Lagrange.lagrangeFlow_runs
+#print axioms HasseCounting.Stack.Lagrange.mulCost_eq
+#print axioms HasseCounting.Stack.Lagrange.pairMulCost_eq
+#print axioms HasseCounting.Stack.Lagrange.pairAddCost_eq
+#print axioms HasseCounting.Stack.Lagrange.readCost_eq
+#print axioms HasseCounting.Stack.Lagrange.dblCost_eq
+#print axioms HasseCounting.Stack.Lagrange.divTicks_eq
+#print axioms HasseCounting.Stack.Lagrange.readPointCost_bound
+#print axioms HasseCounting.Stack.Lagrange.mulWeightCost_bound
+#print axioms HasseCounting.Stack.Lagrange.lagInnerLoopCost_bound
+#print axioms HasseCounting.Stack.Lagrange.oneWeightCost_eq
+#print axioms HasseCounting.Stack.Lagrange.lagOuterLoopCost_bound
+#print axioms HasseCounting.Stack.Lagrange.lagSetupCost_bound
+#print axioms HasseCounting.Stack.Lagrange.lagFinishCost_bound
+#print axioms HasseCounting.Stack.Lagrange.lagrangeCost_bound
+#print axioms HasseCounting.Stack.Points.lagrangeFlow_runs_of
+#print axioms HasseCounting.Stack.Points.gridRegs_not_loop
+#print axioms HasseCounting.Stack.Points.gridRegs_mem
+#print axioms HasseCounting.Stack.Points.gridded_other
+#print axioms HasseCounting.Stack.Points.staged_wd
+#print axioms HasseCounting.Stack.Points.interpNat_le_count
+#print axioms HasseCounting.Stack.Points.EvalStage.out_ne_scratch
+#print axioms HasseCounting.Stack.Points.EvalStage.wd_ne_scratch
+#print axioms HasseCounting.Stack.Points.EvalStage.lag_ne
+#print axioms HasseCounting.Stack.Points.EvalStage.staged_scratch
+#print axioms HasseCounting.Stack.Points.pointsOf_runs
+#print axioms HasseCounting.Stack.Points.headline_of_eval

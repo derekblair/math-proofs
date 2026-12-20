@@ -15,6 +15,7 @@ import HasseController
 import HasseConsumer
 import HassePoints
 import HassePairs
+import HasseLagrange
 
 /-! Executable regression checks for the two standalone report trees.
 Run after building the modules listed in VERIFY-187.md. -/
@@ -668,6 +669,28 @@ def testPairs (w : ℕ) (x y z v k : ℤ) : Bool :=
     out (Arith.pairMove a o 14) (4*w+4) sa x y [] &&
     out (Arith.pairCopy a o 14 15) (6*w+6) sa x y [7,8]
 
+/-- The Lagrange stage on `k` pairs `(t i, a i)` over the common denominator `c` at pair
+width `Wp`, with the output at width `w`: the number of pairs on `cnt`, the records on `tab`,
+the word of the denominator on `den`, the width on `pw` and the bit length on a stack of its
+own, every other stack empty. The stage must stay within its cost bound (the division's cost
+depends on the signs of the accumulated pair), leave the word of the value on `out`, keep the
+bit length and empty every other stack. -/
+def testLagrange (k Wp w : ℕ) (t : ℕ → ℕ) (a : ℕ → ℤ) (c v : ℤ) : Bool :=
+  let l : Lagrange.Lag ℕ := fun x => Lagrange.Reg.all.idxOf x
+  let wd : ℕ := Lagrange.Reg.all.length
+  let out : ℕ := Lagrange.Reg.all.length + 1
+  let ks : List ℕ := List.range (out + 1)
+  let F : Flow ℕ := Lagrange.lagrangeFlow l wd out
+  let start : Store ℕ := storeOf
+    [(l Lagrange.Reg.cnt, unary k), (l Lagrange.Reg.tab, (Lagrange.lagRecords Wp t a k).flatten),
+     (l Lagrange.Reg.den, enc Wp c), (l Lagrange.Reg.pw, unary Wp), (wd, unary w)]
+  let cost : ℕ := Lagrange.lagrangeCost k Wp w
+  match simulateC ks 32 (flowProg F) (cost / 32 + 2) 0
+      (some (F.entry some none),(ks.map start).toArray) with
+  | some (s, m) => m ≤ cost && s out == enc w v &&
+      ks.all fun i => i == out || (if i == wd then s i == unary w else s i == [])
+  | none => false
+
 /-- Order words on `m` core positions: increasing, decreasing, rotated, and odd
 positions before even ones. On two chains the words give different censuses. -/
 def censusWords (m : ℕ) : List (List ℕ) :=
@@ -765,5 +788,9 @@ def censusWords (m : ℕ) : List (List ℕ) :=
   unless pairCases.all (fun c => testPairs 8 c.1 c.2.1 c.2.2.1 c.2.2.2.1 c.2.2.2.2) do
     throw <| IO.userError "pairs layer"
   IO.println "Passed the unreduced pairs layer: multiply, add, negate, scale, move and copy at their exact costs."
+  unless testLagrange 2 24 8 (fun i => [1,2][i]!) (fun i => ([3,5][i]! : ℤ)) 1 1 &&
+      testLagrange 3 44 8 (fun i => [1,2,3][i]!) (fun i => ([3,-5,2][i]! : ℤ)) 2 13 do
+    throw <| IO.userError "Lagrange stage"
+  IO.println "Passed the Lagrange stage: two and three pairs to the word of the value, within the cost bound."
 
 end HasseCoverChecks
