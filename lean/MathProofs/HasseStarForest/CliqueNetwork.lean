@@ -47,7 +47,7 @@ structure Shape (k : ℕ) (G : PartiteGraph k) where
 
 theorem m_pos (sh : Shape k G) : 1 ≤ sh.m := by
   have h : 0 < Fintype.card (Pair k) :=
-    Fintype.card_pos_iff.mpr ⟨⟨(⟨0, by omega⟩, ⟨1, by omega⟩), by simp⟩⟩
+    Fintype.card_pos_iff.mpr ⟨⟨(⟨0, by have := sh.hk; omega⟩, ⟨1, by have := sh.hk; omega⟩), by simp⟩⟩
   calc
     1 ≤ Fintype.card (Pair k) := h
     _ = Fintype.card (Fin sh.m) := (Fintype.card_congr sh.ord).symm
@@ -103,7 +103,8 @@ theorem left_injective (sh : Shape k G) (a : Fin sh.m) : Function.Injective (Ite
 theorem right_injective (sh : Shape k G) (a : Fin sh.m) : Function.Injective (Item.right a) :=
   fun _ _ h => by injection h
 
-theorem sel_injective (sh : Shape k G) (i : Fin k) : Function.Injective (Item.sel i) :=
+theorem sel_injective (sh : Shape k G) (i : Fin k) :
+    Function.Injective (Item.sel (k := k) (G := G) (sh := sh) i) :=
   fun _ _ h => by injection h
 
 /-- The number of pairs in which `i` is the left color. -/
@@ -113,93 +114,100 @@ def dL (sh : Shape k G) (i : Fin k) : ℕ := Fintype.card {a : Fin sh.m // leftC
 def dR (sh : Shape k G) (i : Fin k) : ℕ := Fintype.card {a : Fin sh.m // rightC sh a = i}
 
 instance (sh : Shape k G) (i : Fin k) : Fintype {a : Fin sh.m // leftC sh a = i} :=
-  Subtype.fintype fun _ => inferInstance
+  inferInstanceAs (Fintype {a : Fin sh.m // leftC sh a = i})
 
 instance (sh : Shape k G) (i : Fin k) : Fintype {a : Fin sh.m // rightC sh a = i} :=
-  Subtype.fintype fun _ => inferInstance
+  inferInstanceAs (Fintype {a : Fin sh.m // rightC sh a = i})
 
 theorem lefts_card (sh : Shape k G) (i : Fin k) :
-    #{a : Fin sh.m | leftC sh a = i} = #{p : Fin k × Fin k | p.1 < p.2 ∧ p.1 = i} := by
+    (Finset.univ.filter (fun a : Fin sh.m => leftC sh a = i)).card
+      = (Finset.univ.filter (fun p : Fin k × Fin k => p.1 < p.2 ∧ p.1 = i)).card := by
   classical
-  rw [← Fintype.card_subtype]
-  refine Finset.card_bij (fun a _ => ((sh.ord a : Pair k) : Fin k × Fin k)) ?_ ?_ ?_
+  refine Finset.card_bij (fun a _ => (sh.ord a : {p : Fin k × Fin k // p.1 < p.2}).val) ?_ ?_ ?_
   · intro a ha
-    exact Finset.mem_filter.2 ⟨Finset.mem_univ _, (sh.ord a).2, (Finset.mem_filter.1 ha).2⟩
+    exact Finset.mem_filter.2 ⟨Finset.mem_univ _, ⟨(sh.ord a).2, (Finset.mem_filter.1 ha).2⟩⟩
   · intro a _ b _ h
     exact sh.ord.injective (Subtype.ext h)
   · intro p hp
-    refine ⟨sh.ord.symm ⟨p, (Finset.mem_filter.1 hp).2.1⟩, ?_, ?_⟩
+    refine ⟨sh.ord.symm (⟨p, (Finset.mem_filter.1 hp).2.1⟩ : Pair k), ?_, ?_⟩
     · refine Finset.mem_filter.2 ⟨Finset.mem_univ _, ?_⟩
+      show ((sh.ord (sh.ord.symm ⟨p, (Finset.mem_filter.1 hp).2.1⟩) :
+        {p : Fin k × Fin k // p.1 < p.2}).1.1) = i
       rw [sh.ord.apply_symm_apply]
       exact (Finset.mem_filter.1 hp).2.2
     · rw [sh.ord.apply_symm_apply]
 
 theorem rights_card (sh : Shape k G) (i : Fin k) :
-    #{a : Fin sh.m | rightC sh a = i} = #{p : Fin k × Fin k | p.1 < p.2 ∧ p.2 = i} := by
+    (Finset.univ.filter (fun a : Fin sh.m => rightC sh a = i)).card
+      = (Finset.univ.filter (fun p : Fin k × Fin k => p.1 < p.2 ∧ p.2 = i)).card := by
   classical
-  rw [← Fintype.card_subtype]
-  refine Finset.card_bij (fun a _ => ((sh.ord a : Pair k) : Fin k × Fin k)) ?_ ?_ ?_
+  refine Finset.card_bij (fun a _ => (sh.ord a : {p : Fin k × Fin k // p.1 < p.2}).val) ?_ ?_ ?_
   · intro a ha
-    exact Finset.mem_filter.2 ⟨Finset.mem_univ _, (sh.ord a).2, (Finset.mem_filter.1 ha).2⟩
+    exact Finset.mem_filter.2 ⟨Finset.mem_univ _, ⟨(sh.ord a).2, (Finset.mem_filter.1 ha).2⟩⟩
   · intro a _ b _ h
     exact sh.ord.injective (Subtype.ext h)
   · intro p hp
-    refine ⟨sh.ord.symm ⟨p, (Finset.mem_filter.1 hp).2.1⟩, ?_, ?_⟩
+    refine ⟨sh.ord.symm (⟨p, (Finset.mem_filter.1 hp).2.1⟩ : Pair k), ?_, ?_⟩
     · refine Finset.mem_filter.2 ⟨Finset.mem_univ _, ?_⟩
+      show ((sh.ord (sh.ord.symm ⟨p, (Finset.mem_filter.1 hp).2.1⟩) :
+        {p : Fin k × Fin k // p.1 < p.2}).1.2) = i
       rw [sh.ord.apply_symm_apply]
       exact (Finset.mem_filter.1 hp).2.2
     · rw [sh.ord.apply_symm_apply]
 
 theorem card_pairs_left (i : Fin k) :
-    #{p : Fin k × Fin k | p.1 < p.2 ∧ p.1 = i} = #{j : Fin k | i < j} := by
-  classical
+    (Finset.univ.filter (fun p : Fin k × Fin k => p.1 < p.2 ∧ p.1 = i)).card
+      = (Finset.univ.filter (fun j : Fin k => (i : ℕ) < (j : ℕ))).card := by
   refine Finset.card_bij (fun p _ => p.2) ?_ ?_ ?_
   · intro p hp
-    obtain ⟨hlt, rfl⟩ := (Finset.mem_filter.1 hp).2
-    exact Finset.mem_filter.2 ⟨Finset.mem_univ _, hlt⟩
+    obtain ⟨hlt, hp1⟩ := (Finset.mem_filter.1 hp).2
+    exact Finset.mem_filter.2 ⟨Finset.mem_univ _, Fin.lt_def.mp (hp1 ▸ hlt)⟩
   · intro p hp q hq h
-    obtain ⟨hlt, rfl⟩ := (Finset.mem_filter.1 hp).2
-    obtain ⟨hlt', rfl⟩ := (Finset.mem_filter.1 hq).2
-    rfl
+    obtain ⟨_, hp1⟩ := (Finset.mem_filter.1 hp).2
+    obtain ⟨_, hq1⟩ := (Finset.mem_filter.1 hq).2
+    exact Prod.ext (hp1.trans hq1.symm) h
   · intro j hj
-    refine ⟨(i, j), Finset.mem_filter.2 ⟨Finset.mem_univ _, (Finset.mem_filter.1 hj).2, rfl⟩, ?_⟩
-    obtain ⟨hlt, rfl⟩ := (Finset.mem_filter.1 hj).2
-    rfl
+    exact ⟨(i, j), Finset.mem_filter.2 ⟨Finset.mem_univ _, Fin.lt_def.mpr (Finset.mem_filter.1 hj).2, rfl⟩, rfl⟩
 
 theorem card_pairs_right (i : Fin k) :
-    #{p : Fin k × Fin k | p.1 < p.2 ∧ p.2 = i} = #{j : Fin k | j < i} := by
-  classical
+    (Finset.univ.filter (fun p : Fin k × Fin k => p.1 < p.2 ∧ p.2 = i)).card
+      = (Finset.univ.filter (fun j : Fin k => (j : ℕ) < (i : ℕ))).card := by
   refine Finset.card_bij (fun p _ => p.1) ?_ ?_ ?_
   · intro p hp
-    obtain ⟨hlt, rfl⟩ := (Finset.mem_filter.1 hp).2
-    exact Finset.mem_filter.2 ⟨Finset.mem_univ _, hlt⟩
+    obtain ⟨hlt, hp2⟩ := (Finset.mem_filter.1 hp).2
+    exact Finset.mem_filter.2 ⟨Finset.mem_univ _, Fin.lt_def.mp (hp2 ▸ hlt)⟩
   · intro p hp q hq h
-    obtain ⟨hlt, rfl⟩ := (Finset.mem_filter.1 hp).2
-    obtain ⟨hlt', rfl⟩ := (Finset.mem_filter.1 hq).2
-    rfl
+    obtain ⟨_, hp2⟩ := (Finset.mem_filter.1 hp).2
+    obtain ⟨_, hq2⟩ := (Finset.mem_filter.1 hq).2
+    exact Prod.ext h (hp2.trans hq2.symm)
   · intro j hj
-    refine ⟨(j, i), Finset.mem_filter.2 ⟨Finset.mem_univ _, (Finset.mem_filter.1 hj).2, rfl⟩, ?_⟩
-    obtain ⟨hlt, rfl⟩ := (Finset.mem_filter.1 hj).2
-    rfl
+    exact ⟨(j, i), Finset.mem_filter.2 ⟨Finset.mem_univ _, Fin.lt_def.mpr (Finset.mem_filter.1 hj).2, rfl⟩, rfl⟩
 
-theorem card_lt_add (i : Fin k) : #{j : Fin k | i < j} + #{j : Fin k | j < i} = k - 1 := by
+theorem card_lt_add (i : Fin k) :
+    (Finset.univ.filter (fun j : Fin k => (i : ℕ) < (j : ℕ))).card
+      + (Finset.univ.filter (fun j : Fin k => (j : ℕ) < (i : ℕ))).card = k - 1 := by
   classical
-  have h := Finset.card_filter_add_card_filter_not (Finset.univ : Finset (Fin k))
-    (fun j => i < j)
-  have h2 : #{j : Fin k | ¬ i < j} = #{j : Fin k | (j : ℕ) < (i : ℕ) + 1} := by
-    rw [← Fintype.card_subtype, ← Fintype.card_subtype]
-    exact Fintype.card_congr (Equiv.subtypeEquivRight fun j => by
-      rw [Fin.not_lt, Fin.le_def, Nat.lt_succ_iff])
-  rw [h2, Fin.card_filter_val_lt] at h
   have hi := i.isLt
-  simp only [min_eq_right (by omega)] at h
+  have h := Finset.card_filter_add_card_filter_not (s := (Finset.univ : Finset (Fin k)))
+    (fun j => (i : ℕ) < (j : ℕ))
+  have h2 : (Finset.univ.filter (fun j : Fin k => ¬ (i : ℕ) < (j : ℕ))).card = (i : ℕ) + 1 := by
+    rw [← Fintype.card_subtype]
+    rw [Fintype.card_congr (Equiv.subtypeEquivRight
+      (q := fun j : Fin k => (j : ℕ) < (i : ℕ) + 1) fun j => by
+      rw [Nat.not_lt, Nat.lt_succ_iff])]
+    rw [Fintype.card_subtype, Fin.card_filter_val_lt, min_eq_right (by omega)]
+  have h3 : (Finset.univ.filter (fun j : Fin k => (j : ℕ) < (i : ℕ))).card = (i : ℕ) := by
+    rw [Fin.card_filter_val_lt, min_eq_right hi.le]
+  rw [h2] at h
+  rw [h3]
   simp only [Finset.card_univ, Fintype.card_fin] at h
   omega
 
 /-- Every color lies in exactly `k - 1` pairs. -/
 theorem dL_add_dR (sh : Shape k G) (i : Fin k) : dL sh i + dR sh i = k - 1 := by
   unfold dL dR
-  rw [lefts_card, rights_card, card_pairs_left, card_pairs_right, card_lt_add]
+  rw [Fintype.card_subtype, Fintype.card_subtype, lefts_card, rights_card, card_pairs_left,
+    card_pairs_right, card_lt_add]
 
 theorem dL_le (sh : Shape k G) (i : Fin k) : dL sh i ≤ k := by
   have := dL_add_dR sh i
@@ -220,10 +228,14 @@ theorem mem_rights {sh : Shape k G} {i : Fin k} {a : Fin sh.m} : a ∈ rights sh
   simp [rights]
 
 theorem card_lefts (sh : Shape k G) (i : Fin k) : (lefts sh i).card = dL sh i := by
-  simp [lefts, dL, Fintype.card_subtype]
+  unfold dL
+  rw [Fintype.card_subtype]
+  rfl
 
 theorem card_rights (sh : Shape k G) (i : Fin k) : (rights sh i).card = dR sh i := by
-  simp [rights, dR, Fintype.card_subtype]
+  unfold dR
+  rw [Fintype.card_subtype]
+  rfl
 
 /-- The code of a vertex, `A (x) = B · code x + (code x)²`. -/
 def codeOf (G : PartiteGraph k) (B : ℕ) {i : Fin k} (x : G.V i) : ℕ :=
@@ -234,7 +246,8 @@ abbrev Amax (G : PartiteGraph k) (B : ℕ) : ℕ := B * G.N + G.N ^ 2
 
 theorem codeOf_pos (G : PartiteGraph k) (B : ℕ) {i : Fin k} (x : G.V i) : 0 < codeOf G B x := by
   unfold codeOf
-  have := G.code_pos i x
+  have h1 := G.code_pos i x
+  have h2 : 0 < (G.code i x) ^ 2 := pow_pos h1 2
   omega
 
 theorem codeOf_le (G : PartiteGraph k) (B : ℕ) {i : Fin k} (x : G.V i) :
@@ -365,14 +378,11 @@ theorem forward (sh : Shape k G) : Forward (src sh) (dst sh) := by
   intro e
   cases e with
   | source => simp
-  | edge a xy => have := a.isLt; simp; omega
-  | carry a q =>
-    have := a.isLt
-    simp only [src_val_carry, dstNode_val_carry]
-    split_ifs <;> omega
-  | left a x => have := a.isLt; have := (leftC sh a).isLt; simp; omega
-  | right a y => have := a.isLt; have := (rightC sh a).isLt; simp; omega
-  | sel i x => have := i.isLt; simp; omega
+  | edge a xy => simp only [src_val_edge, dstNode_val_edge]; omega
+  | carry a q => simp only [src_val_carry, dstNode_val_carry]; split_ifs <;> omega
+  | left a x => simp only [src_val_left, dstNode_val_left]; omega
+  | right a y => simp only [src_val_right, dstNode_val_right]; omega
+  | sel i x => simp only [src_val_sel, dstNode_val_sel]; omega
 
 end Shape
 
@@ -410,6 +420,38 @@ variable {k : ℕ} {G : PartiteGraph k} (net : Network k G)
 
 @[simp] theorem ord_toShape : net.toShape.ord = net.ord := rfl
 
+/-- The items of the network. -/
+abbrev Item (net : Network k G) := CliqueNetwork.Item k G net.toShape
+
+/-- The tag of an item. -/
+abbrev tag (net : Network k G) := CliqueNetwork.tag net.toShape net.H
+
+/-- The payload of an item. -/
+abbrev payload (net : Network k G) := CliqueNetwork.payload net.toShape net.B net.C
+
+/-- The size of an item: `W * tag + payload`. -/
+abbrev d (net : Network k G) : Item net → ℕ := fun e => net.W * tag net e + payload net e
+
+/-- The prescribed supply, carried by the source item. -/
+abbrev T (net : Network k G) : ℤ := ((net.W * (net.H + 2 * net.m) + net.U : ℕ) : ℤ)
+
+/-- The anchor an item leaves. -/
+abbrev src (net : Network k G) := CliqueNetwork.src net.toShape
+
+/-- The anchor an item enters; `none` is the sink. -/
+abbrev dst (net : Network k G) := CliqueNetwork.dst net.toShape
+
+theorem tag_apply (net : Network k G) (e : Item net) :
+    tag net e = CliqueNetwork.tag net.toShape net.H e := rfl
+
+theorem payload_apply (net : Network k G) (e : Item net) :
+    payload net e = CliqueNetwork.payload net.toShape net.B net.C e := rfl
+
+@[simp] theorem d_apply (net : Network k G) (e : Item net) :
+    d net e = net.W * tag net e + payload net e := rfl
+
+@[simp] theorem T_coe (net : Network k G) : T net = ((net.W * (net.H + 2 * net.m) + net.U : ℕ) : ℤ) := rfl
+
 end Network
 
 end Network
@@ -420,31 +462,58 @@ section Sums
 
 variable {α M : Type*} [DecidableEq α] [AddCommMonoid M]
 
-/-- A finset covered by one family sums over the family. -/
+omit [DecidableEq α] in
+/-- An injective family is injective on the preimage of a finset. -/
+theorem injOn_pre {ι : Type*} {c : ι → α} (h : Function.Injective c) {s : Finset α} :
+    Set.InjOn c (c ⁻¹' (s : Set α)) := fun _ _ _ _ h' => h h'
+
+omit [DecidableEq α] in
+/-- An injective family sums over the family. -/
 theorem sum_eq_family {ι : Type*} (S : Finset α) (g : α → M) (c : ι → α)
     (hc : Function.Injective c) (hS : ∀ e ∈ S, ∃ i, c i = e) :
-    ∑ e ∈ S, g e = ∑ i ∈ S.preimage c hc.injOn, g (c i) :=
-  (Finset.sum_preimage c S hc.injOn g fun e he hr => absurd (hS e he) hr).symm
+    ∑ e ∈ S, g e = ∑ i ∈ S.preimage c (injOn_pre hc), g (c i) :=
+  (Finset.sum_preimage c S (injOn_pre hc) g fun e he hr => absurd (hS e he) hr).symm
 
+omit [DecidableEq α] in
+/-- The preimage under a family that satisfies the filter everywhere ignores the filter. -/
+theorem preimage_filter_of_forall {p : α → Prop} [DecidablePred p] {S : Finset α} {c : ι → α}
+    (hc : Function.Injective c) (h : ∀ i, p (c i)) :
+    (S.filter p).preimage c (injOn_pre hc) = S.preimage c (injOn_pre hc) := by
+  ext i
+  simp [Finset.mem_filter, h i]
+
+omit [DecidableEq α] in
 /-- A finset covered by two disjoint families sums over both. -/
 theorem sum_eq_two_families {ι κ : Type*} (S : Finset α) (g : α → M) (c₁ : ι → α) (c₂ : κ → α)
     (h₁ : Function.Injective c₁) (h₂ : Function.Injective c₂) (hd : ∀ i j, c₁ i ≠ c₂ j)
     (hS : ∀ e ∈ S, (∃ i, c₁ i = e) ∨ (∃ j, c₂ j = e)) :
-    ∑ e ∈ S, g e = (∑ i ∈ S.preimage c₁ h₁.injOn, g (c₁ i)) + ∑ j ∈ S.preimage c₂ h₂.injOn, g (c₂ j) := by
+    ∑ e ∈ S, g e = (∑ i ∈ S.preimage c₁ (injOn_pre h₁), g (c₁ i)) + ∑ j ∈ S.preimage c₂ (injOn_pre h₂), g (c₂ j) := by
   classical
   have h₁' : ∑ e ∈ S.filter (fun e => e ∈ Set.range c₁), g e
-      = ∑ i ∈ (S.filter (fun e => e ∈ Set.range c₁)).preimage c₁ h₁.injOn, g (c₁ i) :=
-    (Finset.sum_preimage c₁ _ h₁.injOn g fun e he hr => absurd (Finset.mem_filter.1 he).2 hr).symm
-  have h₂' : ∑ e ∈ S.filter (fun e => e ∉ Set.range c₁), g e
-      = ∑ j ∈ (S.filter (fun e => e ∉ Set.range c₁)).preimage c₂ h₂.injOn, g (c₂ j) := by
-    refine (Finset.sum_preimage c₂ _ h₂.injOn g ?_).symm
+      = ∑ i ∈ S.preimage c₁ (injOn_pre h₁), g (c₁ i) := by
+    calc
+      _ = ∑ i ∈ (S.filter (fun e => e ∈ Set.range c₁)).preimage c₁ (injOn_pre h₁), g (c₁ i) :=
+        (Finset.sum_preimage c₁ _ (injOn_pre h₁) g
+          (fun e he hr => absurd (Finset.mem_filter.1 he).2 hr)).symm
+      _ = _ := by
+        rw [preimage_filter_of_forall (p := fun e => e ∈ Set.range c₁) h₁
+          (fun i => Set.mem_range_self i)]
+  have hg₂ : ∀ e ∈ S.filter (fun e => e ∉ Set.range c₁), e ∉ Set.range c₂ → g e = 0 := by
     intro e he hr
     obtain ⟨i, rfl⟩ | ⟨j, rfl⟩ := hS e (Finset.mem_filter.1 he).1
-    · exact absurd (Finset.mem_filter.1 he).2 (Set.mem_range_self i)
-    · exact absurd hr (Set.mem_range_self j)
+    · exact absurd (Set.mem_range_self i) (Finset.mem_filter.1 he).2
+    · exact absurd (Set.mem_range_self j) hr
+  have h₂' : ∑ e ∈ S.filter (fun e => e ∉ Set.range c₁), g e
+      = ∑ j ∈ S.preimage c₂ (injOn_pre h₂), g (c₂ j) := by
+    calc
+      _ = ∑ j ∈ (S.filter (fun e => e ∉ Set.range c₁)).preimage c₂ (injOn_pre h₂), g (c₂ j) :=
+        (Finset.sum_preimage c₂ _ (injOn_pre h₂) g hg₂).symm
+      _ = _ := by
+        rw [preimage_filter_of_forall (p := fun e => e ∉ Set.range c₁) h₂
+          (fun j hfun => let ⟨i, hi⟩ := Set.mem_range.1 hfun; hd i j hi)]
   rw [← Finset.sum_filter_add_sum_filter_not S (fun e => e ∈ Set.range c₁) g, h₁', h₂']
 
-/-- The family indexed by `Σ a, ι a` of families `c a` indexed by `a : Fin n`. -/
+/-- The family indexed by `Σ a, ι a` of the families `c a` indexed by `a : Fin n`. -/
 def sigmaFam {n : ℕ} {ι : Fin n → Type} {α : Type*} (c : (a : Fin n) → ι a → α) :
     (Σ a : Fin n, ι a) → α := fun p => c p.1 p.2
 
@@ -455,48 +524,57 @@ theorem sigmaFam_injective {n : ℕ} {ι : Fin n → Type} {α : Type*} (c : (a 
   have haa : a = a' := by
     by_contra hne
     exact hdisj a a' i i' hne h
-  cases haa
-  exact Sigma.ext rfl (hc a h)
+  subst haa
+  cases hc a h
+  rfl
 
-theorem sum_preimage_fin {n : ℕ} {ι : Fin n → Type} [Fintype ι] (S : Finset α) (g : α → M)
+omit [DecidableEq α] in
+theorem sum_preimage_fin {n : ℕ} {ι : Fin n → Type} [∀ a, Fintype (ι a)] (S : Finset α) (g : α → M)
     (c : (a : Fin n) → ι a → α) (hc : ∀ a, Function.Injective (c a))
     (hdisj : ∀ a a' i i', a ≠ a' → c a i ≠ c a' i') :
-    ∑ p ∈ S.preimage (sigmaFam c) (sigmaFam_injective c hc hdisj), g (sigmaFam c p)
-      = ∑ a : Fin n, ∑ i ∈ S.preimage (c a) (hc a).injOn, g (c a i) := by
-  have hset : S.preimage (sigmaFam c) (sigmaFam_injective c hc hdisj)
-      = Finset.univ.sigma (fun a => S.preimage (c a) (hc a).injOn) := by
+    ∑ p ∈ S.preimage (sigmaFam c) (injOn_pre (sigmaFam_injective c hc hdisj)), g (sigmaFam c p)
+      = ∑ a : Fin n, ∑ i ∈ S.preimage (c a) (injOn_pre (hc a)), g (c a i) := by
+  have hset : S.preimage (sigmaFam c) (injOn_pre (sigmaFam_injective c hc hdisj))
+      = Finset.univ.sigma (fun a => S.preimage (c a) (injOn_pre (hc a))) := by
     ext ⟨a, i⟩
     simp [sigmaFam, Finset.mem_preimage, Finset.mem_sigma]
   rw [hset, Finset.sum_sigma]
   rfl
 
+omit [DecidableEq α] in
 /-- A finset covered by two families indexed by `Fin n` sums over the families. -/
-theorem sum_eq_two_families_fin {n : ℕ} {ι₁ ι₂ : Fin n → Type} [Fintype ι₁] [Fintype ι₂]
+theorem sum_eq_two_families_fin {n : ℕ} {ι₁ ι₂ : Fin n → Type} [∀ a, Fintype (ι₁ a)]
+    [∀ a, Fintype (ι₂ a)]
     (S : Finset α) (g : α → M) (c₁ : (a : Fin n) → ι₁ a → α) (c₂ : (a : Fin n) → ι₂ a → α)
     (h₁ : ∀ a, Function.Injective (c₁ a)) (h₂ : ∀ a, Function.Injective (c₂ a))
     (hd : ∀ a a' i j, c₁ a i ≠ c₂ a' j)
     (hd₁ : ∀ a a' i i', a ≠ a' → c₁ a i ≠ c₁ a' i')
     (hd₂ : ∀ a a' j j', a ≠ a' → c₂ a j ≠ c₂ a' j')
     (hS : ∀ e ∈ S, (∃ a i, c₁ a i = e) ∨ (∃ a j, c₂ a j = e)) :
-    ∑ e ∈ S, g e = (∑ a : Fin n, ∑ i ∈ S.preimage (c₁ a) (h₁ a).injOn, g (c₁ a i))
-      + ∑ a : Fin n, ∑ j ∈ S.preimage (c₂ a) (h₂ a).injOn, g (c₂ a j) := by
+    ∑ e ∈ S, g e = (∑ a : Fin n, ∑ i ∈ S.preimage (c₁ a) (injOn_pre (h₁ a)), g (c₁ a i))
+      + ∑ a : Fin n, ∑ j ∈ S.preimage (c₂ a) (injOn_pre (h₂ a)), g (c₂ a j) := by
   classical
   rw [sum_eq_two_families S g (sigmaFam c₁) (sigmaFam c₂) (sigmaFam_injective c₁ h₁ hd₁)
-    (sigmaFam_injective c₂ h₂ hd₂) (fun p q h => ?_)
+    (sigmaFam_injective c₂ h₂ hd₂)
+    (fun ⟨a, i⟩ ⟨a', j⟩ h => hd a a' i j h)
     (fun e he => by
       obtain ⟨a, i, rfl⟩ | ⟨a, j, rfl⟩ := hS e he
       · exact Or.inl ⟨⟨a, i⟩, rfl⟩
-      · exact Or.inr ⟨⟨a, j⟩, rfl⟩)]
-  · obtain ⟨a, i⟩ := p
-    obtain ⟨a', j⟩ := q
-    exact hd a a' i j h
-  · rw [sum_preimage_fin S g c₁ h₁ hd₁, sum_preimage_fin S g c₂ h₂ hd₂]
+      · exact Or.inr ⟨⟨a, j⟩, rfl⟩),
+    sum_preimage_fin S g c₁ h₁ hd₁, sum_preimage_fin S g c₂ h₂ hd₂]
+
+/-- Summing over `L` or over nothing, as a conditional. -/
+theorem sum_if_empty {ι : Type*} [DecidableEq ι] (p : Prop) [Decidable p] (L : Finset ι) (f : ι → M) :
+    (∑ x ∈ if p then L else ∅, f x) = if p then ∑ x ∈ L, f x else 0 := by
+  by_cases h : p
+  · simp only [h, ite_true]
+  · simp only [h, ite_false, Finset.sum_empty]
 
 /-- A finset all of whose elements equal `a`. -/
 theorem sum_subset_singleton (S : Finset α) (a : α) (h : ∀ e ∈ S, e = a) (g : α → M) :
     ∑ e ∈ S, g e = if a ∈ S then g a else 0 := by
   by_cases hm : a ∈ S
-  · rw [if_pos hm]
+  · simp only [hm, ite_true]
     have hS : S = {a} := by
       ext e
       constructor
@@ -504,11 +582,9 @@ theorem sum_subset_singleton (S : Finset α) (a : α) (h : ∀ e ∈ S, e = a) (
       · intro he; rw [Finset.mem_singleton.mp he]; exact hm
     rw [hS]
     simp
-  · rw [if_neg hm]
+  · simp only [hm, ite_false]
     have hS : S = ∅ := by
-      ext e
-      simp only [Finset.mem_empty, false_iff, not_not]
-      intro he
+      refine Finset.eq_empty_iff_forall_notMem.mpr fun e he => ?_
       rw [h e he] at he
       exact hm he
     rw [hS]
@@ -521,24 +597,24 @@ section Flows
 variable {k : ℕ} {G : PartiteGraph k} {sh : Shape k G} {M : Type*} [AddCommMonoid M]
 
 /-- The selected edges at injector `a`. -/
-def edgeSel (S : Finset (Item k G sh)) (a : Fin sh.m) : Finset (Edge sh a) :=
-  S.preimage (Item.edge a) (edge_injective sh a)
+noncomputable def edgeSel (S : Finset (Item k G sh)) (a : Fin sh.m) : Finset (Edge sh a) :=
+  S.preimage (Item.edge a) (injOn_pre (edge_injective sh a))
 
 /-- The selected carries out of injector `a`. -/
-def carries (S : Finset (Item k G sh)) (a : Fin sh.m) : Finset (Fin (sh.U + 1)) :=
-  S.preimage (Item.carry a) (carry_injective sh a)
+noncomputable def carries (S : Finset (Item k G sh)) (a : Fin sh.m) : Finset (Fin (sh.U + 1)) :=
+  S.preimage (Item.carry a) (injOn_pre (carry_injective sh a))
 
 /-- The selected candidates of the left color of the pair of `a`. -/
-def leftSel (S : Finset (Item k G sh)) (a : Fin sh.m) : Finset (G.V (leftC sh a)) :=
-  S.preimage (Item.left a) (left_injective sh a)
+noncomputable def leftSel (S : Finset (Item k G sh)) (a : Fin sh.m) : Finset (G.V (leftC sh a)) :=
+  S.preimage (Item.left a) (injOn_pre (left_injective sh a))
 
 /-- The selected candidates of the right color of the pair of `a`. -/
-def rightSel (S : Finset (Item k G sh)) (a : Fin sh.m) : Finset (G.V (rightC sh a)) :=
-  S.preimage (Item.right a) (right_injective sh a)
+noncomputable def rightSel (S : Finset (Item k G sh)) (a : Fin sh.m) : Finset (G.V (rightC sh a)) :=
+  S.preimage (Item.right a) (injOn_pre (right_injective sh a))
 
 /-- The selected candidates of color `i`. -/
-def selSel (S : Finset (Item k G sh)) (i : Fin k) : Finset (G.V i) :=
-  S.preimage (Item.sel i) (sel_injective sh i)
+noncomputable def selSel (S : Finset (Item k G sh)) (i : Fin k) : Finset (G.V i) :=
+  S.preimage (Item.sel i) (injOn_pre (sel_injective sh i))
 
 theorem mem_edgeSel {S : Finset (Item k G sh)} {a : Fin sh.m} {xy : Edge sh a} :
     xy ∈ edgeSel S a ↔ Item.edge a xy ∈ S := Finset.mem_preimage
@@ -603,7 +679,7 @@ theorem leave_inj_cover {S : Finset (Item k G sh)} {a : Fin sh.m} {e : Item k G 
     (∃ xy : Edge sh a, Item.edge a xy = e) ∨ (∃ q : Fin (sh.U + 1), Item.carry a q = e) := by
   have h := (mem_leave.1 he).2
   cases e with
-  | source => simp at h
+  | source => simp only [src_val_source] at h; omega
   | edge a' xy =>
     have := a'.isLt
     simp only [src_val_edge] at h
@@ -645,7 +721,7 @@ theorem leave_pair_cover {S : Finset (Item k G sh)} {a : Fin sh.m} {e : Item k G
     (∃ x : G.V (leftC sh a), Item.left a x = e) ∨ (∃ y : G.V (rightC sh a), Item.right a y = e) := by
   have h := (mem_leave.1 he).2
   cases e with
-  | source => simp at h
+  | source => simp only [src_val_source] at h; omega
   | edge a' xy => have := a'.isLt; simp only [src_val_edge] at h; omega
   | carry a' q => have := a'.isLt; simp only [src_val_carry] at h; omega
   | left a' x =>
@@ -689,7 +765,7 @@ theorem leave_col_cover {S : Finset (Item k G sh)} {i : Fin k} {e : Item k G sh}
   have h := (mem_leave.1 he).2
   have hi := i.isLt
   cases e with
-  | source => simp at h
+  | source => simp only [src_val_source] at h; omega
   | edge a xy => have := a.isLt; simp only [src_val_edge] at h; omega
   | carry a q => have := a.isLt; simp only [src_val_carry] at h; omega
   | left a x => have := a.isLt; simp only [src_val_left] at h; omega
@@ -721,101 +797,109 @@ theorem enter_col_cover {S : Finset (Item k G sh)} {i : Fin k} {e : Item k G sh}
 /-! **The preimages of the item families under the node filters.** -/
 
 theorem preimage_leave_edge (S : Finset (Item k G sh)) (a : Fin sh.m) :
-    (leave S (1 + a.val)).preimage (Item.edge a) (edge_injective sh a) = edgeSel S a := by
+    (leave S (1 + a.val)).preimage (Item.edge a) (injOn_pre (edge_injective sh a)) = edgeSel S a := by
   ext xy
   simp [edgeSel, Finset.mem_preimage, leave]
 
 theorem preimage_leave_carry (S : Finset (Item k G sh)) (a : Fin sh.m) :
-    (leave S (1 + a.val)).preimage (Item.carry a) (carry_injective sh a) = carries S a := by
+    (leave S (1 + a.val)).preimage (Item.carry a) (injOn_pre (carry_injective sh a)) = carries S a := by
   ext q
   simp [carries, Finset.mem_preimage, leave]
 
-theorem preimage_enter_carry (S : Finset (Item k G sh)) (a : Fin sh.m) :
-    (enter S (2 + a.val)).preimage (Item.carry a) (carry_injective sh a) = carries S a := by
+theorem preimage_enter_carry (S : Finset (Item k G sh)) (a : Fin sh.m) (ha : a.val + 1 < sh.m) :
+    (enter S (2 + a.val)).preimage (Item.carry a) (injOn_pre (carry_injective sh a)) = carries S a := by
   ext q
-  simp [carries, Finset.mem_preimage, enter]
+  simp [carries, Finset.mem_preimage, enter, ha]
 
 theorem preimage_leave_left (S : Finset (Item k G sh)) (a : Fin sh.m) :
-    (leave S (1 + sh.m + a.val)).preimage (Item.left a) (left_injective sh a) = leftSel S a := by
+    (leave S (1 + sh.m + a.val)).preimage (Item.left a) (injOn_pre (left_injective sh a)) = leftSel S a := by
   ext x
   simp [leftSel, Finset.mem_preimage, leave]
 
 theorem preimage_leave_right (S : Finset (Item k G sh)) (a : Fin sh.m) :
-    (leave S (1 + sh.m + a.val)).preimage (Item.right a) (right_injective sh a) = rightSel S a := by
+    (leave S (1 + sh.m + a.val)).preimage (Item.right a) (injOn_pre (right_injective sh a)) = rightSel S a := by
   ext y
   simp [rightSel, Finset.mem_preimage, leave]
 
 theorem preimage_enter_edge (S : Finset (Item k G sh)) (a : Fin sh.m) :
-    (enter S (1 + sh.m + a.val)).preimage (Item.edge a) (edge_injective sh a) = edgeSel S a := by
+    (enter S (1 + sh.m + a.val)).preimage (Item.edge a) (injOn_pre (edge_injective sh a)) = edgeSel S a := by
   ext xy
   simp [edgeSel, Finset.mem_preimage, enter]
 
 theorem preimage_leave_sel (S : Finset (Item k G sh)) (i : Fin k) :
-    (leave S (1 + 2 * sh.m + i.val)).preimage (Item.sel i) (sel_injective sh i) = selSel S i := by
+    (leave S (1 + 2 * sh.m + i.val)).preimage (Item.sel i) (injOn_pre (sel_injective sh i)) = selSel S i := by
   ext x
   simp [selSel, Finset.mem_preimage, leave]
 
 theorem preimage_enter_left (S : Finset (Item k G sh)) (i : Fin k) (a : Fin sh.m) :
-    (enter S (1 + 2 * sh.m + i.val)).preimage (Item.left a) (left_injective sh a)
+    (enter S (1 + 2 * sh.m + i.val)).preimage (Item.left a) (injOn_pre (left_injective sh a))
       = if leftC sh a = i then leftSel S a else ∅ := by
   by_cases h : leftC sh a = i
-  · rw [if_pos h]
+  · simp only [h, ite_true]
     ext x
-    simp [leftSel, Finset.mem_preimage, enter, h, Fin.val_eq_val]
-  · rw [if_neg h]
+    simp [leftSel, Finset.mem_preimage, enter, h]
+  · simp only [h, ite_false]
     ext x
-    simp [leftSel, Finset.mem_preimage, enter, h, Fin.val_eq_val]
+    simp [Finset.mem_preimage, enter, h, Fin.val_eq_val]
 
 theorem preimage_enter_right (S : Finset (Item k G sh)) (i : Fin k) (a : Fin sh.m) :
-    (enter S (1 + 2 * sh.m + i.val)).preimage (Item.right a) (right_injective sh a)
+    (enter S (1 + 2 * sh.m + i.val)).preimage (Item.right a) (injOn_pre (right_injective sh a))
       = if rightC sh a = i then rightSel S a else ∅ := by
   by_cases h : rightC sh a = i
-  · rw [if_pos h]
+  · simp only [h, ite_true]
     ext y
-    simp [rightSel, Finset.mem_preimage, enter, h, Fin.val_eq_val]
-  · rw [if_neg h]
+    simp [rightSel, Finset.mem_preimage, enter, h]
+  · simp only [h, ite_false]
     ext y
-    simp [rightSel, Finset.mem_preimage, enter, h, Fin.val_eq_val]
+    simp [Finset.mem_preimage, enter, h, Fin.val_eq_val]
 
 /-! **The flow through each node, by item family.** -/
 
 variable (S : Finset (Item k G sh)) (g : Item k G sh → M)
 
 theorem sum_leave_zero : ∑ e ∈ leave S 0, g e = if Item.source ∈ S then g Item.source else 0 := by
-  rw [sum_subset_singleton _ _ (leave_zero_cover (S := S) (sh := sh)) g]
-  simp [leave]
+  rw [sum_subset_singleton _ _ (fun e he => leave_zero_cover (S := S) (sh := sh) he) g]
+  by_cases hs : Item.source ∈ S
+  · have h : Item.source ∈ leave S 0 := mem_leave.2 ⟨hs, rfl⟩
+    simp only [h, hs, ite_true]
+  · have h : Item.source ∉ leave S 0 := fun hmem => hs (mem_leave.1 hmem).1
+    simp only [h, hs, ite_false]
 
 theorem sum_enter_one : ∑ e ∈ enter S 1, g e = if Item.source ∈ S then g Item.source else 0 := by
-  rw [sum_subset_singleton _ _ (enter_one_cover (S := S) (sh := sh)) g]
-  simp [enter]
+  rw [sum_subset_singleton _ _ (fun e he => enter_one_cover (S := S) (sh := sh) he) g]
+  by_cases hs : Item.source ∈ S
+  · have h : Item.source ∈ enter S 1 := mem_enter.2 ⟨hs, rfl⟩
+    simp only [h, hs, ite_true]
+  · have h : Item.source ∉ enter S 1 := fun hmem => hs (mem_enter.1 hmem).1
+    simp only [h, hs, ite_false]
 
 theorem sum_leave_inj (a : Fin sh.m) :
     ∑ e ∈ leave S (1 + a.val), g e =
       (∑ xy ∈ edgeSel S a, g (Item.edge a xy)) + ∑ q ∈ carries S a, g (Item.carry a q) := by
   rw [sum_eq_two_families _ g (Item.edge a) (Item.carry a) (edge_injective sh a)
-    (carry_injective sh a) (fun _ _ h => nomatch h) (leave_inj_cover (S := S) (sh := sh)),
+    (carry_injective sh a) (fun _ _ h => nomatch h) (fun e he => leave_inj_cover (S := S) (sh := sh) (a := a) he),
     preimage_leave_edge S a, preimage_leave_carry S a]
 
 theorem sum_enter_succ (a : Fin sh.m) (ha : a.val + 1 < sh.m) :
     ∑ e ∈ enter S (2 + a.val), g e = ∑ q ∈ carries S a, g (Item.carry a q) := by
-  rw [sum_eq_family _ g (Item.carry a) (carry_injective sh a) (enter_succ_cover (S := S) ha),
-    preimage_enter_carry S a]
+  rw [sum_eq_family _ g (Item.carry a) (carry_injective sh a) (fun e he => enter_succ_cover (S := S) ha he),
+    preimage_enter_carry S a ha]
 
 theorem sum_leave_pair (a : Fin sh.m) :
     ∑ e ∈ leave S (1 + sh.m + a.val), g e =
       (∑ x ∈ leftSel S a, g (Item.left a x)) + ∑ y ∈ rightSel S a, g (Item.right a y) := by
   rw [sum_eq_two_families _ g (Item.left a) (Item.right a) (left_injective sh a)
-    (right_injective sh a) (fun _ _ h => nomatch h) (leave_pair_cover (S := S) (sh := sh)),
+    (right_injective sh a) (fun _ _ h => nomatch h) (fun e he => leave_pair_cover (S := S) (sh := sh) (a := a) he),
     preimage_leave_left S a, preimage_leave_right S a]
 
 theorem sum_enter_pair (a : Fin sh.m) :
     ∑ e ∈ enter S (1 + sh.m + a.val), g e = ∑ xy ∈ edgeSel S a, g (Item.edge a xy) := by
-  rw [sum_eq_family _ g (Item.edge a) (edge_injective sh a) (enter_pair_cover (S := S) (sh := sh)),
+  rw [sum_eq_family _ g (Item.edge a) (edge_injective sh a) (fun e he => enter_pair_cover (S := S) (sh := sh) (a := a) he),
     preimage_enter_edge S a]
 
 theorem sum_leave_col (i : Fin k) :
     ∑ e ∈ leave S (1 + 2 * sh.m + i.val), g e = ∑ x ∈ selSel S i, g (Item.sel i x) := by
-  rw [sum_eq_family _ g (Item.sel i) (sel_injective sh i) (leave_col_cover (S := S) (sh := sh)),
+  rw [sum_eq_family _ g (Item.sel i) (sel_injective sh i) (fun e he => leave_col_cover (S := S) (sh := sh) (i := i) he),
     preimage_leave_sel S i]
 
 theorem sum_enter_col (i : Fin k) :
@@ -833,15 +917,12 @@ theorem sum_enter_col (i : Fin k) :
     (fun a a' _ _ hne h => by
       injection h with h1 _
       exact hne h1)
-    (enter_col_cover (S := S) (sh := sh))]
-  rw [Finset.sum_congr rfl (fun a _ => preimage_enter_left S i a),
-    Finset.sum_congr rfl (fun a _ => preimage_enter_right S i a)]
-  simp only [Finset.sum_ite, Finset.sum_empty]
+    (fun e he => enter_col_cover (S := S) (sh := sh) (i := i) he)]
+  simp only [preimage_enter_left (S := S) (i := i), preimage_enter_right (S := S) (i := i)]
+  rw [Finset.sum_congr rfl (fun a _ => sum_if_empty _ _ _),
+    Finset.sum_congr rfl (fun a _ => sum_if_empty _ _ _)]
   unfold lefts rights
-  rw [← Finset.sum_filter (Finset.univ : Finset (Fin sh.m))
-      (fun a => leftC sh a = i) (fun a => ∑ x ∈ leftSel S a, g (Item.left a x)),
-    ← Finset.sum_filter (Finset.univ : Finset (Fin sh.m))
-      (fun a => rightC sh a = i) (fun a => ∑ y ∈ rightSel S a, g (Item.right a y))]
+  rw [Finset.sum_filter, Finset.sum_filter]
 
 /-- The cut flow of `Cut` is the sum over the items of `S` leaving the node. -/
 theorem outflow_eq (w : Item k G sh → ℕ) (t : ℕ) :

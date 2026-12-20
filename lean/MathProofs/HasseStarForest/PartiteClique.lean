@@ -13,17 +13,13 @@ multicolored cliques and `mcliqueCount G` its cardinal.  `Pair k` is the type of
 namespace HasseStarForest.PartiteClique
 
 /-- The color pairs `(i, j)` with `i < j`. -/
-def Pair (k : ℕ) := {p : Fin k × Fin k // p.1 < p.2}
-
-instance {k : ℕ} : DecidableEq (Pair k) :=
-  inferInstanceAs (DecidableEq {p : Fin k × Fin k // p.1 < p.2})
-
-instance {k : ℕ} : Fintype (Pair k) :=
-  inferInstanceAs (Fintype {p : Fin k × Fin k // p.1 < p.2})
+abbrev Pair (k : ℕ) := {p : Fin k × Fin k // p.1 < p.2}
 
 theorem card_pair (k : ℕ) : Fintype.card (Pair k) = k.choose 2 := by
-  rw [Pair, Fintype.card_subtype]
-  exact Fintype.card_product_filter_lt
+  rw [Fintype.card_subtype]
+  have h := Finset.card_product_filter_lt (s := (Finset.univ : Finset (Fin k)))
+  simp only [Finset.univ_product_univ, Finset.card_univ, Fintype.card_fin] at h
+  exact h
 
 /-- A `k`-partite graph: color classes `V i` of vertices, each with distinct positive codes at
 most `N`, and an edge set from every class to every other class. -/
@@ -42,21 +38,27 @@ structure PartiteGraph (k : ℕ) where
   /-- The edges from color `i` to color `j`.  Only `edgeSet i j` with `i < j` is used. -/
   edgeSet : (i j : Fin k) → Finset (V i × V j)
 
+instance {k : ℕ} (G : PartiteGraph k) (i : Fin k) : Fintype (G.V i) := G.Vfin i
+
+instance {k : ℕ} (G : PartiteGraph k) (i : Fin k) : DecidableEq (G.V i) := G.Vdec i
+
+instance {k : ℕ} (G : PartiteGraph k) : ∀ i, Fintype (G.V i) := G.Vfin
+
 /-- A multicolored clique: one vertex of every color, adjacent across every pair of colors. -/
 def IsMClique {k : ℕ} (G : PartiteGraph k) (f : ∀ i, G.V i) : Prop :=
   ∀ i j : Fin k, i < j → (f i, f j) ∈ G.edgeSet i j
 
-instance {k : ℕ} (G : PartiteGraph k) (f : ∀ i, G.V i) : Decidable (IsMClique G f) :=
-  inferInstanceAs (Decidable (∀ i j : Fin k, i < j → (f i, f j) ∈ G.edgeSet i j))
-
+open Classical in
 /-- The multicolored cliques of `G`. -/
-def mcliques {k : ℕ} (G : PartiteGraph k) : Finset (∀ i, G.V i) :=
+noncomputable def mcliques {k : ℕ} (G : PartiteGraph k) : Finset (∀ i, G.V i) :=
   Finset.univ.filter fun f => ∀ i j : Fin k, i < j → (f i, f j) ∈ G.edgeSet i j
 
 /-- The number of multicolored cliques of `G`. -/
-def mcliqueCount {k : ℕ} (G : PartiteGraph k) : ℕ := (mcliques G).card
+noncomputable def mcliqueCount {k : ℕ} (G : PartiteGraph k) : ℕ := (mcliques G).card
 
 theorem mem_mcliques {k : ℕ} {G : PartiteGraph k} {f : ∀ i, G.V i} :
-    f ∈ mcliques G ↔ IsMClique G f := Iff.rfl
+    f ∈ mcliques G ↔ IsMClique G f := by
+  classical
+  simp [mcliques, IsMClique]
 
 end HasseStarForest.PartiteClique
