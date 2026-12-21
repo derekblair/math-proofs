@@ -1,5 +1,6 @@
 import MathProofs.Erdos151.RamseySilentClasses
 import Mathlib.Tactic.IntervalCases
+import MathProofs.Erdos151.RamseyProfiles
 
 /-! The labels of a labeling with thirty-six incidences. Every row has six
 entries when every row has at least six. With `t` blanks and `p` singletons,
@@ -401,5 +402,93 @@ theorem Frozen.card_row_split (L : Fin 34 → Finset (Fin 6)) (h3 : ∀ x, (L x)
     Finset.sum_nbij (f := Frozen.mult L a) (g := fun c : Finset (Fin 6) => (cls L c).card)
       (fun b : Fin 6 => ({a, b} : Finset (Fin 6))) hinto
       (fun b₁ hb₁ b₂ hb₂ h => hinj b₁ hb₁ b₂ hb₂ h) (fun c hc => hsurj c hc) (fun b hb => hfeq b hb)]
+
+/-! ### Sorting the marks -/
+
+/-- Selection: the marks of a list without repetitions, largest first. -/
+theorem Frozen.sorted_marks (g : Fin 6 → ℕ) : ∀ (n : ℕ) (l : List (Fin 6)), l.length = n → l.Nodup →
+    ∃ m : List (Fin 6), m.Nodup ∧ m.length = l.length ∧ (∀ a ∈ l, a ∈ m) ∧ (∀ a ∈ m, a ∈ l) ∧
+      List.Pairwise (fun a b => g b ≤ g a) m := by
+  intro n
+  induction n with
+  | zero =>
+      intro l hl _
+      cases l with
+      | nil => exact ⟨[], by simp, rfl, by simp, by simp, by simp⟩
+      | cons a t => simp at hl
+  | succ n ih =>
+      intro l hl hnd
+      have hne : l ≠ [] := by
+        cases l with
+        | nil => simp at hl
+        | cons a t => simp
+      obtain ⟨x, hx⟩ : ∃ x, l.argmax g = some x := by
+        cases h : l.argmax g with
+        | none => exact absurd (List.argmax_eq_none.mp h) hne
+        | some x => exact ⟨x, rfl⟩
+      have hxm : x ∈ l := List.argmax_mem (f := g) (by simp [hx])
+      have hxmax : ∀ b ∈ l, g b ≤ g x := fun b hb => List.le_of_mem_argmax hb (by simp [hx])
+      have hlen : (l.erase x).length = n := by
+        rw [List.length_erase_of_mem hxm, hl]
+        simp
+      obtain ⟨m, hm1, hm2, hm3, hm4, hm5⟩ := ih (l.erase x) hlen (hnd.erase x)
+      refine ⟨x :: m, List.nodup_cons.mpr ⟨?_, hm1⟩, by simp [List.length_cons, hm2,
+        List.length_erase_of_mem hxm, hl], ?_, ?_, List.pairwise_cons.mpr ⟨?_, hm5⟩⟩
+      · intro h
+        exact (hnd.mem_erase_iff.mp (hm4 x h)).1 rfl
+      · intro a ha
+        by_cases hax : a = x
+        · exact hax ▸ List.mem_cons_self ..
+        · exact List.mem_cons_of_mem _ (hm3 a (hnd.mem_erase_iff.mpr ⟨hax, ha⟩))
+      · intro a ha
+        rcases List.mem_cons.mp ha with rfl | ha
+        · exact hxm
+        · exact List.mem_of_mem_erase (hm4 a ha)
+      · intro b hb
+        exact hxmax b (List.mem_of_mem_erase (hm4 b hb))
+
+/-- The marks can be renamed so that the sizes of the private groups do not
+increase; the sorted sizes form one of the sorted lists of that sum. -/
+theorem Frozen.sorted_groups (g : Fin 6 → ℕ) (hcap : ∀ a, g a ≤ 4) :
+    ∃ (σ : Fin 6 ≃ Fin 6) (v : List ℕ), v ∈ Vec.sorted (∑ a, g a) ∧
+      ∀ a : Fin 6, g (σ a) = Vec.get v a := by
+  classical
+  obtain ⟨m, hm1, hm2, hm3, hm4, hm5⟩ :=
+    Frozen.sorted_marks g 6 (List.finRange 6) List.length_finRange (List.nodup_finRange 6)
+  have hb : Function.Bijective (fun i : Fin m.length => m.get i) :=
+    (List.Nodup.getBijectionOfForallMemList m hm1 (fun a => hm3 a (List.mem_finRange a))).property
+  let e : Fin m.length ≃ Fin 6 := Equiv.ofBijective (fun i : Fin m.length => m.get i) hb
+  let σ : Fin 6 ≃ Fin 6 := (finCongr hm2.symm).trans e
+  have hcast : ∀ i : Fin 6, Fin.cast hm2.symm i = ⟨(i : ℕ), by rw [hm2]; exact i.isLt⟩ := fun i => rfl
+  have hσ : ∀ i : Fin 6, g (σ i) = g (m.get ⟨(i : ℕ), by rw [hm2]; exact i.isLt⟩) := by
+    intro i
+    have : σ i = m.get (Fin.cast hm2.symm i) := rfl
+    rw [this, hcast]
+  refine ⟨σ, List.ofFn (fun i : Fin 6 => g (σ i)), ?_, ?_⟩
+  · refine Vec.mem_sorted (s := ∑ a, g a) List.length_ofFn ?_ ?_ ?_
+    · rw [List.sum_ofFn]
+      exact Equiv.sum_comp σ g
+    · intro x hx
+      obtain ⟨i, rfl⟩ := List.mem_ofFn.mp hx
+      exact hcap (σ i)
+    · rw [List.pairwise_iff_get]
+      intro i j hij
+      have hlen : ∀ k : Fin (List.ofFn (fun i : Fin 6 => g (σ i))).length,
+          (k : ℕ) < (List.ofFn (fun i : Fin 6 => g (σ i))).length := fun k => k.isLt
+      have hi := List.pairwise_iff_get.mp hm5 ⟨(i : ℕ), by rw [hm2]; exact i.isLt⟩
+        ⟨(j : ℕ), by rw [hm2]; exact j.isLt⟩ (by simpa using hij)
+      rw [List.get_eq_getElem, List.get_eq_getElem, List.getElem_ofFn (hlen i), List.getElem_ofFn (hlen j),
+        hσ, hσ]
+      exact hi
+  · intro a
+    have hlen : (a : ℕ) < (List.ofFn (fun i : Fin 6 => g (σ i))).length := by
+      rw [List.length_ofFn]
+      exact a.isLt
+    have hget : (List.ofFn (fun i : Fin 6 => g (σ i)))[(a : ℕ)] =
+        (List.ofFn (fun i : Fin 6 => g (σ i))).getD (a : ℕ) 0 :=
+      List.getElem_eq_getD (l := List.ofFn (fun i : Fin 6 => g (σ i))) (i := (a : ℕ)) (h := hlen) (fallback := 0)
+    unfold Vec.get
+    rw [← hget, List.getElem_ofFn hlen]
+
 
 end Erdos151
