@@ -6,8 +6,10 @@ minimum-jump extensions and the parameterized problem by `rfl` and `Iff.rfl`; re
 parsimonious lift, the known optimum, the unique optimal bump set, the treedepth and height
 bounds of the lift, its polynomial-time construction and the corollary with the definitions
 written out; restate the objective of the preorder dynamic programme (labelable selections),
-the gluing of two labelings along a bag, and the states and tables of the programme, the four steps preserving the invariant of the tables; run the
-computable constructions on small inputs, the programme on a small schedule among them; then
+the gluing of two labelings along a bag, and the states and tables of the programme, the four steps preserving the invariant of the tables, the
+invariant along a schedule of an elimination forest and the value of the programme (the greatest
+number of bumps); run the computable constructions on small inputs, the programme on a small
+schedule among them; then
 inspect every declaration of the imported project modules, including private ones. -/
 
 open HasseJump HasseTreedepth Param Finset

@@ -14,7 +14,18 @@ Every finite strict order has a two-level lift: a poset of height two on a lower
 
 Since treewidth is bounded by treedepth, the same hardness holds with the treewidth of the Hasse diagram as the parameter; that one-line step is not in Lean.
 
-A second tranche begins the algorithmic side of the note. Lean proves the objective of the note's preorder dynamic programme: the bump arcs of a dense position map are a feasible selection (a selection inside the covers with degrees at most one and a labeling equal on the selected arcs and strictly increasing on the others, `selOf_feasible`); every feasible selection is below the bumps of a linear extension (`feasible_realized`); so the greatest size of a feasible selection is the greatest number of bumps (`exists_feasible_of_maxBumps`, `cardRel_le_maxBumps`). This is the path-block lemma in its labeling form. Two labelings with the same levels on a bag glue (`exists_glue`): the join step of the recurrence. The states of the programme (`State`, `allStates`), its recurrence (`init`, `forgetTab`, `join`, `arcStep`, `nodeTab`, `store`, `run`) and the bridge between its positions and the elements (`cnt_codeL`, `stateOf_mem_allStates`, `codeL_mono`) are in Lean; the invariant of the tables is stated (`Correct`) and the audit runs the programme on six small schedules. Not proved: that the four steps preserve the invariant, that `run` computes the optimum on an elimination forest, the bound `b^b 4^b` on the number of states, and the running time in a cost model. The signed counting of feasible required-bump sets, the clique-width extensions and both ETH lower bounds are written only; see Sections 8 and 9 of the paper. The five Lean files of the note are verified by a fresh trust-zero build and a kernel replay; their content is re-proved in the library with the library's definitions. No firstness is claimed; the bipartite ETH bound is Philip and Vågset's. Prior art: Dittmer and Pak proved that counting linear extensions of posets of height two is \#P-complete; Eiben, Ganian, Kangas and Ordyniak proved that counting linear extensions is not fixed-parameter tractable in the treewidth of the cover graph.
+A second tranche began the algorithmic side of the note. Lean proves the objective of the note's preorder dynamic programme: the bump arcs of a dense position map are a feasible selection (a selection inside the covers with degrees at most one and a labeling equal on the selected arcs and strictly increasing on the others, `selOf_feasible`); every feasible selection is below the bumps of a linear extension (`feasible_realized`); so the greatest size of a feasible selection is the greatest number of bumps (`exists_feasible_of_maxBumps`, `cardRel_le_maxBumps`). This is the path-block lemma in its labeling form. Two labelings with the same levels on a bag glue (`exists_glue`): the join step of the recurrence. The states of the programme (`State`, `allStates`), its recurrence (`init`, `forgetTab`, `join`, `arcStep`, `nodeTab`, `store`, `run`) and the bridge between its positions and the elements (`cnt_codeL`, `stateOf_mem_allStates`, `codeL_mono`) are in Lean, and the invariant of the tables is stated (`Correct`).
+
+A third tranche proves the programme correct as a procedure. The four steps of the recurrence preserve the invariant of the tables (`init_correct`, `forgetTab_correct`, `arcStep_correct`, `join_correct`); the table at every position of a schedule of an elimination forest is correct for the arcs introduced in its tree (`store_correct`); and the programme's value on a schedule of an elimination forest of the covers of a finite strict order is the greatest number of bumps of a linear extension:
+
+```lean
+theorem HasseJump.run_eq_maxBumps {lt : V → V → Prop} [DecidableRel lt] [IsStrictOrder V lt]
+    (hcomp : ∀ x y, coversB lt x y = true → Anc parent x y ∨ Anc parent y x)
+    (hS : IsSched parent S) (v0 : V) :
+    run allStates (coversB lt) v0 S = maxBumps (R := lt) univ
+```
+
+The audit restates the three theorems and runs the programme on six small schedules. Not proved: the bound `b^b 4^b` on the number of states, the running time in a cost model, the variant with nonnegative binary bump weights, and the contraction form of the path-block lemma; the programme runs on a schedule of an elimination forest, and the library has no tree decomposition. The signed counting of feasible required-bump sets, the clique-width extensions and both ETH lower bounds are written only; see Sections 7, 8 and 9 of the paper. The five Lean files of the note are verified by a fresh trust-zero build and a kernel replay; their content is re-proved in the library with the library's definitions. No firstness is claimed; the bipartite ETH bound is Philip and Vågset's. Prior art: Dittmer and Pak proved that counting linear extensions of posets of height two is \#P-complete; Eiben, Ganian, Kangas and Ordyniak proved that counting linear extensions is not fixed-parameter tractable in the treewidth of the cover graph.
 
 ## Lean statement
 
@@ -31,7 +42,7 @@ example (M : CostModel)
 
 ## Rebuilding the paper
 
-The source is LaTeX for Tectonic and uses only packages in its cached bundle. Two fresh builds with Tectonic 0.17.0 and a fixed timestamp produced identical PDFs (7 pages). From this directory, let `S` be a fresh absolute scratch directory on the project volume.
+The source is LaTeX for Tectonic and uses only packages in its cached bundle. Two fresh builds with Tectonic 0.17.0 and a fixed timestamp produced identical PDFs (8 pages). From this directory, let `S` be a fresh absolute scratch directory on the project volume.
 
 ```bash
 set -euo pipefail
@@ -52,8 +63,8 @@ sha256sum "$src/paper.tex" "$src/paper.pdf"
 
 | File | SHA-256 |
 |---|---|
-| [paper.tex](paper.tex) | `2c3458278c7fb07169d3d2788200d4c7d265faca87df35077cf971bb2e281227` |
-| [paper.pdf](paper.pdf) | `88fdeedff3acf0c9fed5a686041c632769cc6e479462c85b2cd0195d60d64939` |
+| [paper.tex](paper.tex) | `a4e987b942270605dd9e01df15764267fd8fc85670c49fab6d127517a1c78ec9` |
+| [paper.pdf](paper.pdf) | `038e4f19fd102a163c099390f844569e2ee0fb31232d96a974c3e4c1a0d6819d` |
 
 ## Citation
 

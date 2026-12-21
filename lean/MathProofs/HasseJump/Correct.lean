@@ -306,8 +306,10 @@ def Real (E S : V → V → Bool) (lam : V → ℕ) : Prop :=
 
 /-- A table is correct for the arcs `E` on the bag `B` when every entry is realized by a
 selection with a labeling of that state, and every realized selection is covered by an entry
-of its state with a value at least its size. This is the invariant of the programme's tables;
-that `init`, `forgetTab`, `join` and `arcStep` preserve it is not yet proved. -/
+of its state with a value at least its size. This is the invariant of the programme's tables.
+That `init`, `forgetTab`, `join` and `arcStep` preserve it is proved in
+`MathProofs.HasseJump.Steps`; that the programme computes the greatest number of bumps on a
+schedule of an elimination forest is proved in `MathProofs.HasseJump.Run`. -/
 structure Correct (E : V → V → Bool) (B : List V) (T : Table) : Prop where
   real : ∀ e ∈ T, ∃ S lam, Real E S lam ∧ e.2 ≤ cardRel S ∧ e.1 = stateOf S B lam
   cover : ∀ S lam, Real E S lam → ∃ w, (stateOf S B lam, w) ∈ T ∧ cardRel S ≤ w
