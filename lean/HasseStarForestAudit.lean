@@ -10,13 +10,24 @@ import MathProofs.HasseStarForest.PartiteClique
 import MathProofs.HasseStarForest.CliqueNetwork
 import MathProofs.HasseStarForest.CliqueNetworkBijection
 import MathProofs.HasseStarForest.CliqueNetworkResidue
+import MathProofs.HasseStarForest.PrimeSearch
+import MathProofs.HasseStarForest.ChineseRemainder
+import MathProofs.HasseStarForest.PartiteCard
+import MathProofs.HasseStarForest.McliqueReconstruction
+import MathProofs.HasseStarForest.CliqueNetworkReconstruction
+import MathProofs.HasseStarForest.CliqueNetworkFamilies
+import MathProofs.HasseStarForest.CliqueNetworkRadix
+import MathProofs.HasseStarForest.CliqueNetworkScale
+import MathProofs.HasseStarForest.McliqueOfCliques
+import MathProofs.HasseStarForest.CliqueCountReduction
 
 /-! Check the assembled analytic step of PR #194 with every predicate expanded, instantiate it on
 the smallest fixture of the dossier's replay (including the volume of its order polytope and the
 number of its linear extensions), instantiate the combinatorial half (conserving subsets of an
 injector network versus multicolored cliques, and the signed count) on the smallest network of
-the record, then inspect every declaration of every imported project module, including private
-ones. -/
+the record, instantiate the reconstruction (the prime search, the Chinese remainder lift, the
+decoder and the explicit network with its parameter bounds) on the same fixtures, then inspect
+every declaration of every imported project module, including private ones. -/
 
 open scoped BigOperators ENNReal
 open HasseStarForest
@@ -26,7 +37,7 @@ namespace HasseStarForestAudit
 
 open Cut IntervalStarConstruction IntervalPrimeFilter IntervalStarHasse IntervalStarOracleSize
   SignedFilter OrderedIntegral ItemPolynomial OracleResidue StanleyIdentity
-open PartiteClique CliqueNetwork
+open PartiteClique CliqueNetwork PrimeSearch ChineseRemainder McliqueReconstruction
 
 /-! ### The assembled statements, instantiated on the smallest fixture of the replay -/
 
@@ -242,6 +253,129 @@ example : ∃ u : ℕ,
   exact @extensionCount_residue_zmod 2 fxG fxNet 1000003 ⟨fixture_prime⟩ (by decide)
     (by rw [fixture_network_K]; norm_num) (by rw [fixture_network_sizes]; norm_num)
 
+/-! ### The prime search, the reconstruction and the explicit network on the fixtures -/
+
+/-- Bertrand's search from `100` returns `101`, the least prime above `100`: `101` is a prime
+in the doubling interval, so the least one is at most `101`, and it is above `100`. -/
+theorem fixture_bertrandPrime : bertrandPrime 100 = 101 := by
+  unfold bertrandPrime
+  refine Nat.le_antisymm (Nat.find_min' (exists_double 100) ?_) ?_
+  · refine ⟨by norm_num, by norm_num, ?_⟩
+    norm_num [Nat.max_eq_right (by decide : 1 ≤ 100)]
+  · have h := (bertrandPrime_spec 100).2.1
+    omega
+
+/-- The prime search above `100`: two distinct primes, each at most `2 ^ 2` times the
+threshold. -/
+example : ∃ p : Fin 2 → ℕ, (∀ i, (p i).Prime) ∧ Function.Injective p ∧ (∀ i, 100 < p i) ∧
+    (∀ i, p i ≤ 2 ^ 2 * 100) :=
+  exists_primes 100 (by norm_num) 2
+
+/-- The Chinese remainder lift of the residues `2` and `1` modulo the primes `3` and `5` is
+`11`, the only number below `15` with these residues. -/
+example : crtLift ![3, 5] ![2, 1] (by decide) (by decide) = 11 :=
+  (eq_crtLift ![3, 5] ![2, 1] (by decide) (by decide) (by simp) (by decide)).symm
+
+/-- A color class of the fixture has at most `N = 1` vertices, and there is at most one
+multicolored clique. -/
+example : Fintype.card (fxG.V 0) ≤ fxG.N ∧ mcliqueCount fxG ≤ fxG.N ^ 2 :=
+  ⟨card_V_le fxG 0, mcliqueCount_le fxG⟩
+
+/-- The explicit radices for the fixture graph: `B = 3` and `C = 9` as in `fxNet`; `U = 161`,
+`H = 19`, `Q = 663`, `P = 241`, `W = 159784`. -/
+example : radixB 2 fxG.N = 3 := rfl
+example : radixC 2 fxG.N = 9 := rfl
+example : radixU 2 fxG.N = 161 := rfl
+example : radixH 2 fxG.N = 19 := rfl
+example : radixQ 2 fxG.N = 663 := rfl
+example : radixP 2 fxG.N = 241 := rfl
+example : radixW 2 fxG.N = 159784 := rfl
+
+/-- The explicit network of the fixture is a network of the record: every inequality holds by
+the general construction, not by deciding. -/
+example : Network 2 fxG := mkNetwork fxG (by decide)
+
+/-- Its `168` items: the source item, one edge, `162` carries, two endpoints and two
+selectors. -/
+example : Fintype.card (mkNetwork fxG (by decide)).Item = 168 := by decide
+example : Fintype.card (mkNetwork fxG (by decide)).Item ≤ radixQ 2 fxG.N :=
+  mkNetwork_card_le fxG (by decide)
+
+/-- **The parameter bounds on the fixture**, instances of the general bounds: `168` items and
+sizes below `2 ^ 38 · 3 ^ 38 · 2 ^ 76`. -/
+example : Fintype.card (mkNetwork fxG (by decide)).Item ≤ 2 ^ 16 * (2 + 1) ^ 16 * (fxG.N + 1) ^ 32 :=
+  mkNetwork_card_le_poly fxG (by decide)
+example (e : (mkNetwork fxG (by decide)).Item) :
+    (mkNetwork fxG (by decide)).d e ≤ 2 ^ 38 * (2 + 1) ^ 38 * (fxG.N + 1) ^ 76 :=
+  mkNetwork_d_le_poly fxG (by decide) e
+example : (∑ e : (mkNetwork fxG (by decide)).Item, (mkNetwork fxG (by decide)).d e) ≤
+    2 ^ 54 * (2 + 1) ^ 54 * (fxG.N + 1) ^ 108 :=
+  mkNetwork_sum_d_le_poly fxG (by decide)
+
+/-- The prime bound of the smallest network of the record, decided. -/
+example : primeBound fxNet = 226029 := by decide
+
+/-- **Reading the oracle on the smallest network.**  The residue of the number of multicolored
+cliques read off the number of linear extensions of its query poset at `p = 1000003` is `1`,
+with `u = n! / p ^ K` the unit of Theorem I. -/
+theorem fixture_decoder :
+    decoder fxNet 1000003
+      (OracleResidue.extensionCount fxNet.src fxNet.dst fxNet.d fxNet.T 1000003) = 1 := by
+  rw [show decoder fxNet 1000003
+      (OracleResidue.extensionCount fxNet.src fxNet.dst fxNet.d fxNet.T 1000003) =
+      mcliqueCount fxG % 1000003 from
+    @decoder_eq 2 fxG fxNet (by decide) 1000003 ⟨fixture_prime⟩
+      (by rw [fixture_network_K]; norm_num) (by rw [fixture_network_sizes]; norm_num),
+    fixture_mcliqueCount]
+  norm_num
+
+/-- **The reduction on the fixture**: two distinct primes above the prime bound of its explicit
+network, each at most four times it, determine the number of multicolored cliques from the
+numbers of linear extensions of the two query posets. -/
+theorem fixture_reduction :
+    ∃ (p : Fin 2 → ℕ) (hp : ∀ i, (p i).Prime) (hinj : Function.Injective p),
+      (∀ i, p i ≤ 2 ^ 2 * primeBound (mkNetwork fxG (by decide))) ∧
+      crtLift p (fun i => @decoder 2 fxG (mkNetwork fxG (by decide)) (p i) ⟨hp i⟩
+        (OracleResidue.extensionCount (mkNetwork fxG (by decide)).src
+          (mkNetwork fxG (by decide)).dst (mkNetwork fxG (by decide)).d
+          (mkNetwork fxG (by decide)).T (p i))) hp hinj = mcliqueCount fxG :=
+  CliqueNetwork.mcliqueCount_eq_crtLift fxG (by decide)
+
+/-! ### The passage from `k`-cliques, on a two-vertex graph -/
+
+/-- The one-edge graph on two vertices. -/
+def fxH : SimpleGraph (Fin 1 ⊕ Fin 1) where
+  Adj a b := a ≠ b
+  symm := ⟨fun _ _ h => h.symm⟩
+  loopless := ⟨fun _ h => h rfl⟩
+
+/-- It has one `2`-clique, decided, and its `2`-partite graph has `2 = 2!` multicolored
+cliques, the edge ordered both ways: the passage from the record, not an enumeration. -/
+theorem fixture_cliqueFinset : (fxH.cliqueFinset 2).card = 1 := by
+  decide
+
+theorem fixture_kcliqueCount : fxH.kcliqueCount 2 = 1 := by
+  rw [fxH.kcliqueCount_eq 2]
+  exact fixture_cliqueFinset
+
+theorem fixture_mcliqueCount_ofSimpleGraph : mcliqueCount (ofSimpleGraph fxH 2) = 2 := by
+  rw [mcliqueCount_ofSimpleGraph fxH 2, fixture_kcliqueCount]
+  norm_num
+
+/-- **The reduction from `2`-cliques on the fixture**: two distinct primes above the prime
+bound of the explicit network of the `2`-partite graph determine `2` times the number of
+`2`-cliques from the numbers of linear extensions of the two query posets. -/
+theorem fixture_cliqueCount_eq_of_oracle :
+    ∃ (p : Fin 2 → ℕ) (hp : ∀ i, (p i).Prime) (hinj : Function.Injective p),
+      (∀ i, p i ≤ 2 ^ 2 * primeBound (mkNetwork (ofSimpleGraph fxH 2) (by decide))) ∧
+      2.factorial * fxH.kcliqueCount 2 =
+        crtLift p (fun i => @decoder 2 (ofSimpleGraph fxH 2) (mkNetwork (ofSimpleGraph fxH 2) (by decide)) (p i) ⟨hp i⟩
+          (OracleResidue.extensionCount (mkNetwork (ofSimpleGraph fxH 2) (by decide)).src
+            (mkNetwork (ofSimpleGraph fxH 2) (by decide)).dst
+            (mkNetwork (ofSimpleGraph fxH 2) (by decide)).d
+            (mkNetwork (ofSimpleGraph fxH 2) (by decide)).T (p i))) hp hinj :=
+  cliqueCount_eq_of_oracle fxH (by decide)
+
 /-! ### The statements printed in the preprint README and the proof map, verbatim -/
 
 
@@ -325,6 +459,56 @@ example {k : ℕ} {G : PartiteGraph k} (net : Network k G) {p : ℕ} [Fact p.Pri
             ((u : ℕ) : ZMod p) *
             ((((-1 : ℤ) ^ (4 * net.m + k + 1) * (mcliqueCount G : ℤ) : ℤ) : ZMod p)) :=
   HasseStarForest.CliqueNetwork.extensionCount_residue_zmod net hU hKp hp
+/-! The statements printed in the preprint README for the reconstruction, verbatim (without
+its import line). -/
+example {k : ℕ} (t : ℕ) (ht : 1 ≤ t) :
+    ∃ p : Fin k → ℕ, (∀ i, (p i).Prime) ∧ Function.Injective p ∧ (∀ i, t < p i) ∧
+      (∀ i, p i ≤ 2 ^ k * t) :=
+  HasseStarForest.PrimeSearch.exists_primes t ht k
+
+example {k : ℕ} (G : HasseStarForest.PartiteClique.PartiteGraph k) (hk : 0 < k)
+    (p : Fin k → ℕ) (hp : ∀ i, (p i).Prime) (hinj : Function.Injective p)
+    (hN : ∀ i, G.N < p i) :
+    HasseStarForest.ChineseRemainder.crtLift p
+      (fun i => HasseStarForest.PartiteClique.mcliqueCount G % p i) hp hinj =
+      HasseStarForest.PartiteClique.mcliqueCount G :=
+  HasseStarForest.McliqueReconstruction.mcliqueCount_eq_crtLift G hk p hp hinj hN
+
+example {k : ℕ} {G : HasseStarForest.PartiteClique.PartiteGraph k}
+    (net : HasseStarForest.CliqueNetwork.Network k G) (hk : 0 < k) (hU : 1 ≤ net.U)
+    (p : Fin k → ℕ) (hp : ∀ i, (p i).Prime) (hinj : Function.Injective p)
+    (hb : ∀ i, HasseStarForest.CliqueNetwork.primeBound net < p i) :
+    HasseStarForest.ChineseRemainder.crtLift p (fun i =>
+      @HasseStarForest.CliqueNetwork.decoder k G net (p i) ⟨hp i⟩
+        (HasseStarForest.OracleResidue.extensionCount net.src net.dst net.d net.T (p i)))
+      hp hinj = HasseStarForest.PartiteClique.mcliqueCount G :=
+  HasseStarForest.CliqueNetwork.mcliqueCount_eq_crtLift_of_decoder net hk hU p hp hinj hb
+
+example {V : Type} [Fintype V] [DecidableEq V] (H : SimpleGraph V) (hk : 2 ≤ k) :
+    ∃ (p : Fin k → ℕ) (hp : ∀ i, (p i).Prime) (hinj : Function.Injective p),
+      (∀ i, p i ≤ 2 ^ k * HasseStarForest.CliqueNetwork.primeBound
+        (HasseStarForest.CliqueNetwork.mkNetwork
+          (HasseStarForest.PartiteClique.ofSimpleGraph H k) hk)) ∧
+      k.factorial * HasseStarForest.PartiteClique.kcliqueCount H k =
+        HasseStarForest.ChineseRemainder.crtLift p (fun i =>
+          @HasseStarForest.CliqueNetwork.decoder k (HasseStarForest.PartiteClique.ofSimpleGraph H k)
+            (HasseStarForest.CliqueNetwork.mkNetwork
+              (HasseStarForest.PartiteClique.ofSimpleGraph H k) hk) (p i) ⟨hp i⟩
+            (HasseStarForest.OracleResidue.extensionCount
+              (HasseStarForest.CliqueNetwork.mkNetwork
+                (HasseStarForest.PartiteClique.ofSimpleGraph H k) hk).src
+              (HasseStarForest.CliqueNetwork.mkNetwork
+                (HasseStarForest.PartiteClique.ofSimpleGraph H k) hk).dst
+              (HasseStarForest.CliqueNetwork.mkNetwork
+                (HasseStarForest.PartiteClique.ofSimpleGraph H k) hk).d
+              (HasseStarForest.CliqueNetwork.mkNetwork
+                (HasseStarForest.PartiteClique.ofSimpleGraph H k) hk).T (p i))) hp hinj :=
+  HasseStarForest.CliqueNetwork.cliqueCount_eq_of_oracle H hk
+
+example {k : ℕ} (G : HasseStarForest.PartiteClique.PartiteGraph k) (hk : 2 ≤ k) :
+    Fintype.card (HasseStarForest.CliqueNetwork.mkNetwork G hk).Item ≤
+      2 ^ 16 * (k + 1) ^ 16 * (G.N + 1) ^ 32 :=
+  HasseStarForest.CliqueNetwork.mkNetwork_card_le_poly G hk
 
 /-! ### Axioms of the assembled statements -/
 
@@ -353,6 +537,69 @@ example {k : ℕ} {G : PartiteGraph k} (net : Network k G) {p : ℕ} [Fact p.Pri
 #print axioms CliqueNetwork.sinkMass_lt
 #print axioms CliqueNetwork.extensionCount_residue
 #print axioms CliqueNetwork.extensionCount_residue_zmod
+#print axioms PrimeSearch.exists_primes
+#print axioms ChineseRemainder.crtLift_mod
+#print axioms ChineseRemainder.crtLift_lt
+#print axioms ChineseRemainder.eq_of_modEq_of_lt_prod
+#print axioms ChineseRemainder.eq_crtLift
+#print axioms PartiteClique.card_V_le
+#print axioms PartiteClique.mcliqueCount_le
+#print axioms McliqueReconstruction.mcliqueCount_lt_prod
+#print axioms McliqueReconstruction.mcliqueCount_eq_of_mod
+#print axioms McliqueReconstruction.mcliqueCount_eq_crtLift
+#print axioms McliqueReconstruction.exists_primes_eq_crtLift
+#print axioms CliqueNetwork.factorial_ne_zero
+#print axioms CliqueNetwork.prod_d_ne_zero
+#print axioms CliqueNetwork.decode_of_eq
+#print axioms CliqueNetwork.oracleUnit_spec
+#print axioms CliqueNetwork.decoder_eq
+#print axioms CliqueNetwork.lt_of_primeBound_lt
+#print axioms CliqueNetwork.mcliqueCount_eq_crtLift_of_decoder
+#print axioms CliqueNetwork.exists_primes_eq_crtLift
+#print axioms CliqueNetwork.sum_item
+#print axioms CliqueNetwork.card_item
+#print axioms CliqueNetwork.m_le_sq
+#print axioms CliqueNetwork.card_le
+#print axioms CliqueNetwork.payload_le
+#print axioms CliqueNetwork.sum_payload_le
+#print axioms CliqueNetwork.d_le
+#print axioms CliqueNetwork.sum_d_le
+#print axioms CliqueNetwork.Amax_radix
+#print axioms CliqueNetwork.mkNetwork_U_pos
+#print axioms CliqueNetwork.mkNetwork_card_le
+#print axioms CliqueNetwork.mkNetwork_d_le
+#print axioms CliqueNetwork.mkNetwork_sum_d_le
+#print axioms CliqueNetwork.mcliqueCount_eq_crtLift
+#print axioms CliqueNetwork.radixB_le
+#print axioms CliqueNetwork.radixA_le
+#print axioms CliqueNetwork.radixC_le
+#print axioms CliqueNetwork.radixU_le
+#print axioms CliqueNetwork.radixP_le
+#print axioms CliqueNetwork.radixQ_le
+#print axioms CliqueNetwork.radixW_le
+#print axioms CliqueNetwork.radixH_le
+#print axioms CliqueNetwork.radixH_add_le
+#print axioms CliqueNetwork.mkNetwork_card_le_scale
+#print axioms CliqueNetwork.mkNetwork_sizeBound_le
+#print axioms CliqueNetwork.mkNetwork_d_le_scale
+#print axioms CliqueNetwork.mkNetwork_sum_d_le_scale
+#print axioms CliqueNetwork.mkNetwork_card_le_poly
+#print axioms CliqueNetwork.mkNetwork_d_le_poly
+#print axioms CliqueNetwork.mkNetwork_sum_d_le_poly
+#print axioms fixture_bertrandPrime
+#print axioms fixture_decoder
+#print axioms fixture_reduction
+#print axioms PartiteClique.isMClique_ofSimpleGraph_iff
+#print axioms PartiteClique.isNClique_image
+#print axioms PartiteClique.fiberEquiv
+#print axioms PartiteClique.card_fiber
+#print axioms PartiteClique.mcliqueCount_ofSimpleGraph
+#print axioms PartiteClique.kcliqueCount_eq
+#print axioms CliqueNetwork.cliqueCount_eq_of_oracle
+#print axioms fixture_cliqueFinset
+#print axioms fixture_kcliqueCount
+#print axioms fixture_mcliqueCount_ofSimpleGraph
+#print axioms fixture_cliqueCount_eq_of_oracle
 #print axioms fixture_network_signedCount
 #print axioms fixture_mcliqueCount
 #print axioms Cut.exact_load_iff
@@ -460,5 +707,5 @@ open Lean
             throwError "Nonstandard dependency {a} from {n}"
           unless seen.contains a do seen := seen.push a
       IO.println s!"checked {name} {data.constNames.size} {thms - before}"
-  if mods != 22 || decls == 0 then throwError "Expected 22 project modules, found {mods}"
+  if mods != 32 || decls == 0 then throwError "Expected 32 project modules, found {mods}"
   IO.println s!"modules={mods} declarations={decls} theorems={thms} axioms={seen}"

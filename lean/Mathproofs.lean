@@ -228,5 +228,20 @@ import MathProofs.HasseStarForest.PartiteClique
 import MathProofs.HasseStarForest.CliqueNetwork
 import MathProofs.HasseStarForest.CliqueNetworkBijection
 import MathProofs.HasseStarForest.CliqueNetworkResidue
+-- The reconstruction (PR #194): k primes above a threshold by Bertrand's postulate, the Chinese
+-- remainder lift, the count of multicolored cliques determined by k residues, the decoder reading
+-- it off the oracle's answer, the item families with their bounds, the explicit radices and the
+-- network of every k-partite graph, the bounds as f(k) poly(N), the passage from k-cliques (k! per
+-- clique), and the reduction assembled.
+import MathProofs.HasseStarForest.PrimeSearch
+import MathProofs.HasseStarForest.ChineseRemainder
+import MathProofs.HasseStarForest.PartiteCard
+import MathProofs.HasseStarForest.McliqueOfCliques
+import MathProofs.HasseStarForest.McliqueReconstruction
+import MathProofs.HasseStarForest.CliqueNetworkReconstruction
+import MathProofs.HasseStarForest.CliqueNetworkFamilies
+import MathProofs.HasseStarForest.CliqueNetworkRadix
+import MathProofs.HasseStarForest.CliqueNetworkScale
+import MathProofs.HasseStarForest.CliqueCountReduction
 -- Hasse-treedepth reduction for counting linear extensions (PR #191).
 import MathProofs.HasseTreedepth
