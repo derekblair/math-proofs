@@ -64,7 +64,7 @@ The [clique-width extension](DIRECTED-CLIQUE-WIDTH-JUMP.md) optimizes and counts
 
 The [explicit extrema algorithm](FAST-JUMP-CLIQUE-WIDTH.md) gives the sharp 2^O(k log k) dependence on a supplied undirected or directed Hasse expression, with matching ETH lower even for linear expressions and height two. It includes exact required-subset histograms, not counts of realizing orders.
 
-## 8. Verified status (verification tranches 1, 2 and 3, 20 December 2026)
+## 8. Verified status (verification tranches 1 and 2 on 20 December 2026, tranche 3 on 21 December 2026, UTC)
 
 The five Lean files of this note build from scratch with `--trust=0 -DwarningAsError=true`, each as a module under this directory as root, and replay into an empty kernel through the audit `Jump196Audit.lean`; their axioms are `propext`, `Classical.choice` and `Quot.sound`. One linter warning in `JumpCountingLift.lean` (`packedPos`) was silenced by replacing a `<;>` with `;`; no proof changed.
 
@@ -75,7 +75,7 @@ The counting direction is re-proved in the project library, with the library's d
 * the Hasse diagram of the lift has treedepth at most twice that of the order, and the lift of a coded poset is computed in polynomial time in every cost model;
 * hence, in every cost model, counting minimum-jump extensions of height-two posets in FPT time in the Hasse treedepth makes every problem of W[1] FPT (`HasseJump.fpt_of_w1_of_minJump`). Treewidth is at most treedepth, so the treewidth formulation of Section 3 follows; that step is not in Lean.
 
-The algorithm half (verification tranches 2 and 3, 20 December 2026):
+The algorithm half (verification tranche 2 on 20 December 2026 and tranche 3 on 21 December 2026, UTC):
 
 * the objective of the preorder dynamic programme is proved: the bump arcs of a dense position map are a feasible selection (`HasseJump.selOf_feasible`), every feasible selection is below the bumps of a linear extension (`HasseJump.feasible_realized`), and the greatest size of a feasible selection is the greatest number of bumps (`HasseJump.exists_feasible_of_maxBumps`, `cardRel_le_maxBumps`): the path-block lemma in its labeling form;
 * two labelings with the same levels on a bag glue (`HasseJump.exists_glue`), which is the join step of the recurrence;

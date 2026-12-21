@@ -25,7 +25,7 @@ theorem HasseJump.run_eq_maxBumps {lt : V → V → Prop} [DecidableRel lt] [IsS
     run allStates (coversB lt) v0 S = maxBumps (R := lt) univ
 ```
 
-The audit restates the three theorems and runs the programme on six small schedules. Not proved: the bound `b^b 4^b` on the number of states, the running time in a cost model, the variant with nonnegative binary bump weights, and the contraction form of the path-block lemma; the programme runs on a schedule of an elimination forest, and the library has no tree decomposition. The signed counting of feasible required-bump sets, the clique-width extensions and both ETH lower bounds are written only; see Sections 7, 8 and 9 of the paper. The five Lean files of the note are verified by a fresh trust-zero build and a kernel replay; their content is re-proved in the library with the library's definitions. No firstness is claimed; the bipartite ETH bound is Philip and Vågset's. Prior art: Dittmer and Pak proved that counting linear extensions of posets of height two is \#P-complete; Eiben, Ganian, Kangas and Ordyniak proved that counting linear extensions is not fixed-parameter tractable in the treewidth of the cover graph.
+The audit restates `store_correct`, `run_eq_maxSel` and `run_eq_maxBumps`, and proves the hypotheses of the last on six small schedules, so that the values the programme computes there (2, 0, 1, 1, 2, 3) are the greatest numbers of bumps of the three-chain, the antichain, the V, the three-star, the diamond and the four-chain. Not proved: the bound `b^b 4^b` on the number of states, the running time in a cost model, the variant with nonnegative binary bump weights, and the contraction form of the path-block lemma; the programme runs on a schedule of an elimination forest, and the library has no tree decomposition. The signed counting of feasible required-bump sets, the clique-width extensions and both ETH lower bounds are written only; see Sections 7, 8 and 9 of the paper. The five Lean files of the note are verified by a fresh trust-zero build and a kernel replay; their content is re-proved in the library with the library's definitions. No firstness is claimed; the bipartite ETH bound is Philip and Vågset's. Prior art: Dittmer and Pak proved that counting linear extensions of posets of height two is \#P-complete; Eiben, Ganian, Kangas and Ordyniak proved that counting linear extensions is not fixed-parameter tractable in the treewidth of the cover graph.
 
 ## Lean statement
 
@@ -63,8 +63,8 @@ sha256sum "$src/paper.tex" "$src/paper.pdf"
 
 | File | SHA-256 |
 |---|---|
-| [paper.tex](paper.tex) | `a4e987b942270605dd9e01df15764267fd8fc85670c49fab6d127517a1c78ec9` |
-| [paper.pdf](paper.pdf) | `038e4f19fd102a163c099390f844569e2ee0fb31232d96a974c3e4c1a0d6819d` |
+| [paper.tex](paper.tex) | `2bce6d884efdf2784c048d4d3ef6e7536cc2bbf25819c5b97cd0699c6749315e` |
+| [paper.pdf](paper.pdf) | `096153e4750bdc77bf49ae01dac69dacd54a62192cd61846cded796e0c72fb29` |
 
 ## Citation
 

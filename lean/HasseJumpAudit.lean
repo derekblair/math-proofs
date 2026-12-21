@@ -8,8 +8,9 @@ bounds of the lift, its polynomial-time construction and the corollary with the 
 written out; restate the objective of the preorder dynamic programme (labelable selections),
 the gluing of two labelings along a bag, and the states and tables of the programme, the four steps preserving the invariant of the tables, the
 invariant along a schedule of an elimination forest and the value of the programme (the greatest
-number of bumps); run the computable constructions on small inputs, the programme on a small
-schedule among them; then
+number of bumps), and check that its hypotheses hold on six small schedules, so that the values
+the programme computes there are the greatest numbers of bumps; run the computable constructions
+on small inputs, the programme on a small schedule among them; then
 inspect every declaration of the imported project modules, including private ones. -/
 
 open HasseJump HasseTreedepth Param Finset
@@ -291,6 +292,258 @@ example {X : Type u} [DecidableEq X] [Fintype X] {lt : X → X → Prop} [Decida
     run allStates (coversB lt) v0 S = maxBumps (R := lt) univ :=
   run_eq_maxBumps hcomp hS v0
 
+/-! ### The hypotheses of the main theorem hold on the schedules of the computable checks -/
+
+-- The computable checks below run the programme on six schedules. Each of them is a schedule
+-- (`IsSched`) of a forest in which the two ends of every cover of the check's order are ancestor
+-- and descendant, so the theorem applies to each: its value is the greatest number of bumps.
+
+/-- `y` is `x` or an ancestor of `x` when `y` is the parent of `x`. -/
+private theorem anc_of_parent {V : Type*} {parent : V → Option V} {x y : V} (h : parent x = some y) :
+    Anc parent x y := Relation.ReflTransGen.single h
+
+/-- The relations of arcs of the computable check, on the vertices `0`, `1`, `2`, `3`: the
+three-chain, the antichain, the V, the three-star and the diamond. -/
+private def chainC : ℕ → ℕ → Bool := fun a b => decide (a + 1 = b)
+private def anti : ℕ → ℕ → Bool := fun _ _ => false
+private def vsh : ℕ → ℕ → Bool := fun a b => decide (a = 0 ∧ (b = 1 ∨ b = 2))
+private def star3 : ℕ → ℕ → Bool := fun a b => decide (a = 0 ∧ 1 ≤ b ∧ b ≤ 3)
+private def diam : ℕ → ℕ → Bool := fun a b =>
+  decide ((a = 0 ∧ (b = 1 ∨ b = 2)) ∨ (a = 1 ∧ b = 3) ∨ (a = 2 ∧ b = 3))
+
+/-- The path `0 → 1 → 2` on `Fin 3`: each vertex points to its parent, the root is `2`. -/
+private def pathParent3 (v : Fin 3) : Option (Fin 3) :=
+  if v = 0 then some 1 else if v = 1 then some 2 else none
+
+/-- The schedule of the path on `Fin 3`. -/
+private def pathSched3 : Schedule (Fin 3) := [(0, [2, 1]), (1, [2]), (2, [])]
+
+/-- The schedule of the path is a schedule. -/
+private theorem isSched_path3 : IsSched pathParent3 pathSched3 := by
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · decide
+  · intro p hp
+    rcases List.mem_cons.1 hp with rfl | hp
+    · exact Chain.cons 1 0 [2] (by decide) (Chain.cons 2 1 [] (by decide) (Chain.root 2 (by decide)))
+    rcases List.mem_cons.1 hp with rfl | hp
+    · exact Chain.cons 2 1 [] (by decide) (Chain.root 2 (by decide))
+    rcases List.mem_singleton.1 hp with rfl
+    · exact Chain.root 2 (by decide)
+  · decide
+  · decide
+
+private theorem covers_chain3 : ∀ x y : Fin 3, coversB (· < ·) x y = true ↔ (x = 0 ∧ y = 1 ∨ x = 1 ∧ y = 2) := by
+  decide
+
+/-- The ends of every cover of `0 < 1 < 2` are ancestor and descendant in the path. -/
+private theorem hcomp_chain3 : ∀ x y, coversB (· < ·) x y = true → Anc pathParent3 x y ∨ Anc pathParent3 y x := by
+  intro x y hxy
+  rcases (covers_chain3 x y).1 hxy with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
+  · exact Or.inl (anc_of_parent (by decide))
+  · exact Or.inl (anc_of_parent (by decide))
+
+/-- The antichain on `Fin 3`. -/
+private abbrev antiLt : Fin 3 → Fin 3 → Prop := fun _ _ => False
+
+private instance : IsStrictOrder (Fin 3) antiLt where
+  irrefl := by decide
+  trans := by decide
+
+private theorem covers_anti : ∀ x y : Fin 3, coversB antiLt x y = false := by decide
+
+private theorem hcomp_anti : ∀ x y, coversB antiLt x y = true → Anc pathParent3 x y ∨ Anc pathParent3 y x := by
+  intro x y hxy
+  rw [covers_anti] at hxy
+  exact absurd hxy (by decide)
+
+/-- **Instance of the main theorem: the antichain.** -/
+private theorem antichain : run allStates (coversB antiLt) 0 pathSched3 = maxBumps (R := antiLt) Finset.univ :=
+  run_eq_maxBumps hcomp_anti isSched_path3 0
+
+/-- The root `0` with the leaves `1`, `2` on `Fin 3`. -/
+private def rootParent3 (v : Fin 3) : Option (Fin 3) := if v = 0 then none else some 0
+
+private def rootSched3 : Schedule (Fin 3) := [(1, [0]), (2, [0]), (0, [])]
+
+private theorem isSched_root3 : IsSched rootParent3 rootSched3 := by
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · decide
+  · intro p hp
+    rcases List.mem_cons.1 hp with rfl | hp
+    · exact Chain.cons 0 1 [] (by decide) (Chain.root 0 (by decide))
+    rcases List.mem_cons.1 hp with rfl | hp
+    · exact Chain.cons 0 2 [] (by decide) (Chain.root 0 (by decide))
+    rcases List.mem_singleton.1 hp with rfl
+    · exact Chain.root 0 (by decide)
+  · decide
+  · decide
+
+/-- The V: `0` below `1` and `2`. -/
+private abbrev vLt : Fin 3 → Fin 3 → Prop := fun x y => x = 0 ∧ (y = 1 ∨ y = 2)
+
+private instance : IsStrictOrder (Fin 3) vLt where
+  irrefl := by decide
+  trans := by decide
+
+private theorem covers_vLt : ∀ x y : Fin 3, coversB vLt x y = true ↔ (x = 0 ∧ y = 1) ∨ (x = 0 ∧ y = 2) := by
+  decide
+
+private theorem hcomp_vLt : ∀ x y, coversB vLt x y = true → Anc rootParent3 x y ∨ Anc rootParent3 y x := by
+  intro x y hxy
+  rcases (covers_vLt x y).1 hxy with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
+  · exact Or.inr (anc_of_parent (by decide))
+  · exact Or.inr (anc_of_parent (by decide))
+
+/-- **Instance of the main theorem: the V.** -/
+private theorem theV : run allStates (coversB vLt) 0 rootSched3 = maxBumps (R := vLt) Finset.univ :=
+  run_eq_maxBumps hcomp_vLt isSched_root3 0
+
+/-- The root `0` with the leaves `1`, `2`, `3` on `Fin 4`. -/
+private def rootParent4 (v : Fin 4) : Option (Fin 4) := if v = 0 then none else some 0
+
+private def rootSched4 : Schedule (Fin 4) := [(1, [0]), (2, [0]), (3, [0]), (0, [])]
+
+private theorem isSched_root4 : IsSched rootParent4 rootSched4 := by
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · decide
+  · intro p hp
+    rcases List.mem_cons.1 hp with rfl | hp
+    · exact Chain.cons 0 1 [] (by decide) (Chain.root 0 (by decide))
+    rcases List.mem_cons.1 hp with rfl | hp
+    · exact Chain.cons 0 2 [] (by decide) (Chain.root 0 (by decide))
+    rcases List.mem_cons.1 hp with rfl | hp
+    · exact Chain.cons 0 3 [] (by decide) (Chain.root 0 (by decide))
+    rcases List.mem_singleton.1 hp with rfl
+    · exact Chain.root 0 (by decide)
+  · decide
+  · decide
+
+/-- The three-star: `0` below `1`, `2`, `3`. -/
+private abbrev starLt : Fin 4 → Fin 4 → Prop := fun x y => x = 0 ∧ y ≠ 0
+
+private instance : IsStrictOrder (Fin 4) starLt where
+  irrefl := by decide
+  trans := by decide
+
+private theorem covers_starLt : ∀ x y : Fin 4, coversB starLt x y = true ↔
+    (x = 0 ∧ y = 1) ∨ (x = 0 ∧ y = 2) ∨ (x = 0 ∧ y = 3) := by decide
+
+private theorem hcomp_starLt : ∀ x y, coversB starLt x y = true → Anc rootParent4 x y ∨ Anc rootParent4 y x := by
+  intro x y hxy
+  rcases (covers_starLt x y).1 hxy with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
+  · exact Or.inr (anc_of_parent (by decide))
+  · exact Or.inr (anc_of_parent (by decide))
+  · exact Or.inr (anc_of_parent (by decide))
+
+/-- **Instance of the main theorem: the three-star.** -/
+private theorem theStar : run allStates (coversB starLt) 0 rootSched4 = maxBumps (R := starLt) Finset.univ :=
+  run_eq_maxBumps hcomp_starLt isSched_root4 0
+
+/-- The path `2 → 3 → 1 → 0` on `Fin 4`. -/
+private def diamParent (v : Fin 4) : Option (Fin 4) :=
+  if v = 2 then some 3 else if v = 3 then some 1 else if v = 1 then some 0 else none
+
+/-- The schedule of the path `2 → 3 → 1 → 0`: each vertex with its chain from the root. -/
+private def diamSched : Schedule (Fin 4) := [(2, [0, 1, 3]), (3, [0, 1]), (1, [0]), (0, [])]
+
+private theorem isSched_diam : IsSched diamParent diamSched := by
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · decide
+  · intro p hp
+    rcases List.mem_cons.1 hp with rfl | hp
+    · exact Chain.cons 3 2 [0, 1] (by decide)
+        (Chain.cons 1 3 [0] (by decide) (Chain.cons 0 1 [] (by decide) (Chain.root 0 (by decide))))
+    rcases List.mem_cons.1 hp with rfl | hp
+    · exact Chain.cons 1 3 [0] (by decide) (Chain.cons 0 1 [] (by decide) (Chain.root 0 (by decide)))
+    rcases List.mem_cons.1 hp with rfl | hp
+    · exact Chain.cons 0 1 [] (by decide) (Chain.root 0 (by decide))
+    rcases List.mem_singleton.1 hp with rfl
+    · exact Chain.root 0 (by decide)
+  · decide
+  · decide
+
+/-- The diamond: `0` below `1` and `2`, both below `3`, and `0` below `3`. -/
+private abbrev diamLt : Fin 4 → Fin 4 → Prop := fun x y =>
+  (x = 0 ∧ y ≠ 0) ∨ ((x = 1 ∨ x = 2) ∧ y = 3)
+
+private instance : IsStrictOrder (Fin 4) diamLt where
+  irrefl := by decide
+  trans := by decide
+
+private theorem covers_diamLt : ∀ x y : Fin 4, coversB diamLt x y = true ↔
+    (x = 0 ∧ (y = 1 ∨ y = 2)) ∨ ((x = 1 ∨ x = 2) ∧ y = 3) := by decide
+
+private theorem hcomp_diamLt : ∀ x y, coversB diamLt x y = true → Anc diamParent x y ∨ Anc diamParent y x := by
+  intro x y hxy
+  rcases (covers_diamLt x y).1 hxy with ⟨rfl, rfl | rfl⟩ | ⟨rfl | rfl, rfl⟩
+  · exact Or.inr (anc_of_parent (by decide))
+  · exact Or.inr (show Anc diamParent 2 0 from
+      Relation.ReflTransGen.trans (anc_of_parent (show diamParent 2 = some 3 by decide))
+        (Relation.ReflTransGen.trans (anc_of_parent (show diamParent 3 = some 1 by decide))
+          (anc_of_parent (show diamParent 1 = some 0 by decide))))
+  · exact Or.inr (anc_of_parent (by decide))
+  · exact Or.inl (anc_of_parent (by decide))
+
+/-- **Instance of the main theorem: the diamond.** -/
+private theorem diamond : run allStates (coversB diamLt) 0 diamSched = maxBumps (R := diamLt) Finset.univ :=
+  run_eq_maxBumps hcomp_diamLt isSched_diam 0
+
+/-- The chain `3 → 2 → 1 → 0` on `Fin 4`: each vertex points to its parent, the root is `0`. -/
+private def pathParent4 (v : Fin 4) : Option (Fin 4) := if v = 0 then none else some (v - 1)
+
+private def pathSched4 : Schedule (Fin 4) := [(3, [0, 1, 2]), (2, [0, 1]), (1, [0]), (0, [])]
+
+private theorem isSched_path4 : IsSched pathParent4 pathSched4 := by
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · decide
+  · intro p hp
+    rcases List.mem_cons.1 hp with rfl | hp
+    · exact Chain.cons 2 3 [0, 1] (by decide)
+        (Chain.cons 1 2 [0] (by decide) (Chain.cons 0 1 [] (by decide) (Chain.root 0 (by decide))))
+    rcases List.mem_cons.1 hp with rfl | hp
+    · exact Chain.cons 1 2 [0] (by decide) (Chain.cons 0 1 [] (by decide) (Chain.root 0 (by decide)))
+    rcases List.mem_cons.1 hp with rfl | hp
+    · exact Chain.cons 0 1 [] (by decide) (Chain.root 0 (by decide))
+    rcases List.mem_singleton.1 hp with rfl
+    · exact Chain.root 0 (by decide)
+  · decide
+  · decide
+
+private theorem covers_chain4 : ∀ x y : Fin 4, coversB (· < ·) x y = true ↔
+    (x = 0 ∧ y = 1) ∨ (x = 1 ∧ y = 2) ∨ (x = 2 ∧ y = 3) := by decide
+
+private theorem hcomp_chain4 : ∀ x y, coversB (· < ·) x y = true → Anc pathParent4 x y ∨ Anc pathParent4 y x := by
+  intro x y hxy
+  rcases (covers_chain4 x y).1 hxy with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
+  · exact Or.inr (anc_of_parent (by decide))
+  · exact Or.inr (anc_of_parent (by decide))
+  · exact Or.inr (anc_of_parent (by decide))
+
+/-- **Instance of the main theorem: the four-chain.** -/
+private theorem fourChain : run allStates (coversB (· < ·)) 0 pathSched4 =
+    maxBumps (R := ((· < ·) : Fin 4 → Fin 4 → Prop)) Finset.univ :=
+  run_eq_maxBumps hcomp_chain4 isSched_path4 0
+
+/-- The covers of the six orders, decided from the orders, are the relations of arcs of the
+computable check. -/
+private theorem covers_chain3' : ∀ x y : Fin 3, coversB (· < ·) x y = chainC x.val y.val := by decide
+private theorem covers_anti' : ∀ x y : Fin 3, coversB antiLt x y = anti x.val y.val := by decide
+private theorem covers_v' : ∀ x y : Fin 3, coversB vLt x y = vsh x.val y.val := by decide
+private theorem covers_star' : ∀ x y : Fin 4, coversB starLt x y = star3 x.val y.val := by decide
+private theorem covers_diam' : ∀ x y : Fin 4, coversB diamLt x y = diam x.val y.val := by decide
+private theorem covers_chain4' : ∀ x y : Fin 4, coversB (· < ·) x y = chainC x.val y.val := by decide
+
+-- the six instances of the theorem, evaluated on their schedules: the values are the greatest
+-- numbers of bumps of the three-chain, the antichain, the V, the three-star, the diamond and
+-- the four-chain
+#eval show IO Unit from do
+  let vals : List ℕ :=
+    [run allStates (coversB (· < ·)) 0 pathSched3, run allStates (coversB antiLt) 0 pathSched3,
+     run allStates (coversB vLt) 0 rootSched3, run allStates (coversB starLt) 0 rootSched4,
+     run allStates (coversB diamLt) 0 diamSched, run allStates (coversB (· < ·)) 0 pathSched4]
+  unless vals = [2, 0, 1, 1, 2, 3] do throw (IO.userError s!"theorem on six schedules: {vals}")
+  IO.println s!"theorem on six schedules (values = greatest numbers of bumps): three-chain {vals.getD 0 0}, antichain {vals.getD 1 0}, V {vals.getD 2 0}, star {vals.getD 3 0}, diamond {vals.getD 4 0}, four-chain {vals.getD 5 0}"
+
 /-! ### Computable checks -/
 
 -- The bump count of a list, its jumps, its successors, the built rows of a lift, and the
@@ -319,12 +572,6 @@ example {X : Type u} [DecidableEq X] [Fintype X] {lt : X → X → Prop} [Decida
   -- the programme on elimination-forest schedules (children before parents; every vertex
   -- with its ancestor chain from the root): the three-chain forces two bumps, the antichain
   -- none, the V and the three-star one, the four-cycle diamond two, the four-chain three
-  let anti : ℕ → ℕ → Bool := fun _ _ => false
-  let chainC : ℕ → ℕ → Bool := fun a b => decide (a + 1 = b)
-  let vsh : ℕ → ℕ → Bool := fun a b => decide (a = 0 ∧ (b = 1 ∨ b = 2))
-  let star3 : ℕ → ℕ → Bool := fun a b => decide (a = 0 ∧ 1 ≤ b ∧ b ≤ 3)
-  let diam : ℕ → ℕ → Bool := fun a b =>
-    decide ((a = 0 ∧ (b = 1 ∨ b = 2)) ∨ (a = 1 ∧ b = 3) ∨ (a = 2 ∧ b = 3))
   let U : ℕ → List State := allStates
   unless run U chainC 0 [(0, [2, 1]), (1, [2]), (2, [])] = 2 do
     throw (IO.userError "programme on the three-chain")
