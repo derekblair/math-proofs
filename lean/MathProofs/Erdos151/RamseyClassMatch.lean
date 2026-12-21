@@ -17,12 +17,12 @@ variable {X : Fin 34 → Finset (Fin 34)} {L : Fin 34 → Finset (Fin 6)}
   {A : SimpleGraph (Fin 34)}
 
 /-- A configuration whose private groups may be empty: the blank and the labels
-of at least two marks have positive sizes, and a singleton that is listed may
-have size zero. -/
+of at least two marks have positive sizes, and a singleton is not listed or
+has any size. The size of the class of a label that is not listed is zero. -/
 @[reducible] def Config.plainE (cfg : Config) : Prop :=
   cfg.labels.Nodup ∧ cfg.labels.length = cfg.sizes.length ∧
     (∀ c ∈ cfg.labels, c = ∅ ∨ (∃ a : Fin 6, c = {a}) ∨ 2 ≤ c.card) ∧
-    (∅ ∈ cfg.labels) ∧ (∀ a : Fin 6, {a} ∈ cfg.labels) ∧
+    (∅ ∈ cfg.labels) ∧
     ∀ k : Fin cfg.n, (cfg.lab k).card = 1 ∨ 0 < cfg.size k
 
 /-- The default entry of a list is a member when the position is in range. -/
@@ -34,7 +34,7 @@ theorem List.getD_mem_of_lt {α : Type*} : ∀ (l : List α) (d : α) (k : ℕ),
 
 /-- Every configuration in `plain` is in `plainE`. -/
 theorem Config.plainE_of_plain {cfg : Config} (h : cfg.plain) : cfg.plainE := by
-  refine ⟨h.1, h.2.1, h.2.2.1, h.2.2.2.1, h.2.2.2.2.1, ?_⟩
+  refine ⟨h.1, h.2.1, h.2.2.1, h.2.2.2.1, ?_⟩
   intro k
   by_cases hcard : (cfg.lab k).card = 1
   · exact Or.inl hcard

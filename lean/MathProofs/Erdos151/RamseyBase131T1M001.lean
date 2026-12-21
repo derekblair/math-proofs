@@ -11,7 +11,7 @@ open Erdos151
 namespace Erdos151
 
 /-- The labels, the sizes of their classes and the ordered edge total of
-representative 20. A private group may be empty. -/
+representative 20. A private group that is empty is not listed. -/
 def base1_0020 : Config :=
   ⟨[(∅ : Finset (Fin 6)), {0}, {1}, {2}, {3}, {4}, {5}, {0, 1}, {0, 2}, {1, 3}, {2, 3}, {4, 5}, {2, 3, 5}],
    [8, 3, 3, 3, 3, 3, 2, 2, 1, 1, 1, 3, 1], 262⟩
@@ -45,9 +45,10 @@ def base1_0020_leafM : List (List ℕ) :=
 theorem base1_0020_leafM_ok : base1_0020_leafM = base1_0020_leaf.map (fun e => e.1.kind.masksN) := by
   decide +kernel
 
-/-- The configuration lists the blank and the six singletons, lists no label
-twice, lists only the blank, singletons and labels of at least two marks, and
-gives a positive size to every class but the private groups, which may be empty. -/
+/-- The configuration lists the blank and the singletons of its private
+groups that are not empty, lists no label twice, lists only the blank,
+singletons and labels of at least two marks, and gives a positive size to
+every class. -/
 theorem base1_0020_plainE : base1_0020.plainE := by
   decide +kernel
 
@@ -95,7 +96,7 @@ theorem base1_0020_checked : Leaf.check base1_0020 [] base1_0020_leaf = true := 
     exact base1_0020_chunk3
 
 /-- The labels, the sizes of their classes and the ordered edge total of
-representative 21. A private group may be empty. -/
+representative 21. A private group that is empty is not listed. -/
 def base1_0021 : Config :=
   ⟨[(∅ : Finset (Fin 6)), {0}, {1}, {2}, {3}, {4}, {5}, {0, 1}, {0, 2}, {1, 3}, {2, 3}, {3, 5}, {4, 5}, {2, 4, 5}],
    [8, 3, 3, 3, 3, 3, 2, 2, 1, 1, 1, 1, 2, 1], 262⟩
@@ -127,9 +128,10 @@ def base1_0021_leafM : List (List ℕ) :=
 theorem base1_0021_leafM_ok : base1_0021_leafM = base1_0021_leaf.map (fun e => e.1.kind.masksN) := by
   decide +kernel
 
-/-- The configuration lists the blank and the six singletons, lists no label
-twice, lists only the blank, singletons and labels of at least two marks, and
-gives a positive size to every class but the private groups, which may be empty. -/
+/-- The configuration lists the blank and the singletons of its private
+groups that are not empty, lists no label twice, lists only the blank,
+singletons and labels of at least two marks, and gives a positive size to
+every class. -/
 theorem base1_0021_plainE : base1_0021.plainE := by
   decide +kernel
 
@@ -183,7 +185,7 @@ theorem base1_0021_checked : Leaf.check base1_0021 [] base1_0021_leaf = true := 
     exact base1_0021_chunk4
 
 /-- The labels, the sizes of their classes and the ordered edge total of
-representative 22. A private group may be empty. -/
+representative 22. A private group that is empty is not listed. -/
 def base1_0022 : Config :=
   ⟨[(∅ : Finset (Fin 6)), {0}, {1}, {2}, {3}, {4}, {5}, {0, 1}, {0, 2}, {1, 3}, {2, 5}, {3, 5}, {4, 5}, {2, 3, 4}],
    [8, 3, 3, 3, 3, 3, 2, 2, 1, 1, 1, 1, 2, 1], 262⟩
@@ -219,9 +221,10 @@ def base1_0022_leafM : List (List ℕ) :=
 theorem base1_0022_leafM_ok : base1_0022_leafM = base1_0022_leaf.map (fun e => e.1.kind.masksN) := by
   decide +kernel
 
-/-- The configuration lists the blank and the six singletons, lists no label
-twice, lists only the blank, singletons and labels of at least two marks, and
-gives a positive size to every class but the private groups, which may be empty. -/
+/-- The configuration lists the blank and the singletons of its private
+groups that are not empty, lists no label twice, lists only the blank,
+singletons and labels of at least two marks, and gives a positive size to
+every class. -/
 theorem base1_0022_plainE : base1_0022.plainE := by
   decide +kernel
 
@@ -275,7 +278,7 @@ theorem base1_0022_checked : Leaf.check base1_0022 [] base1_0022_leaf = true := 
     exact base1_0022_chunk4
 
 /-- The labels, the sizes of their classes and the ordered edge total of
-representative 23. A private group may be empty. -/
+representative 23. A private group that is empty is not listed. -/
 def base1_0023 : Config :=
   ⟨[(∅ : Finset (Fin 6)), {0}, {1}, {2}, {3}, {4}, {5}, {0, 1}, {0, 2}, {1, 3}, {2, 4}, {3, 5}, {4, 5}, {2, 3, 5}],
    [8, 3, 3, 3, 3, 3, 2, 2, 1, 1, 1, 1, 2, 1], 262⟩
@@ -313,9 +316,10 @@ def base1_0023_leafM : List (List ℕ) :=
 theorem base1_0023_leafM_ok : base1_0023_leafM = base1_0023_leaf.map (fun e => e.1.kind.masksN) := by
   decide +kernel
 
-/-- The configuration lists the blank and the six singletons, lists no label
-twice, lists only the blank, singletons and labels of at least two marks, and
-gives a positive size to every class but the private groups, which may be empty. -/
+/-- The configuration lists the blank and the singletons of its private
+groups that are not empty, lists no label twice, lists only the blank,
+singletons and labels of at least two marks, and gives a positive size to
+every class. -/
 theorem base1_0023_plainE : base1_0023.plainE := by
   decide +kernel
 
@@ -369,7 +373,7 @@ theorem base1_0023_checked : Leaf.check base1_0023 [] base1_0023_leaf = true := 
     exact base1_0023_chunk4
 
 /-- The labels, the sizes of their classes and the ordered edge total of
-representative 24. A private group may be empty. -/
+representative 24. A private group that is empty is not listed. -/
 def base1_0024 : Config :=
   ⟨[(∅ : Finset (Fin 6)), {0}, {1}, {2}, {3}, {4}, {5}, {0, 1}, {0, 2}, {1, 3}, {2, 4}, {3, 5}, {4, 5}, {2, 4, 5}],
    [8, 3, 3, 3, 3, 3, 2, 2, 1, 1, 1, 2, 1, 1], 262⟩
@@ -405,9 +409,10 @@ def base1_0024_leafM : List (List ℕ) :=
 theorem base1_0024_leafM_ok : base1_0024_leafM = base1_0024_leaf.map (fun e => e.1.kind.masksN) := by
   decide +kernel
 
-/-- The configuration lists the blank and the six singletons, lists no label
-twice, lists only the blank, singletons and labels of at least two marks, and
-gives a positive size to every class but the private groups, which may be empty. -/
+/-- The configuration lists the blank and the singletons of its private
+groups that are not empty, lists no label twice, lists only the blank,
+singletons and labels of at least two marks, and gives a positive size to
+every class. -/
 theorem base1_0024_plainE : base1_0024.plainE := by
   decide +kernel
 
@@ -461,7 +466,7 @@ theorem base1_0024_checked : Leaf.check base1_0024 [] base1_0024_leaf = true := 
     exact base1_0024_chunk4
 
 /-- The labels, the sizes of their classes and the ordered edge total of
-representative 25. A private group may be empty. -/
+representative 25. A private group that is empty is not listed. -/
 def base1_0025 : Config :=
   ⟨[(∅ : Finset (Fin 6)), {0}, {1}, {2}, {3}, {4}, {5}, {0, 1}, {0, 2}, {1, 3}, {2, 4}, {2, 5}, {3, 5}, {4, 5}, {3, 4, 5}],
    [8, 3, 3, 3, 3, 3, 2, 2, 1, 1, 1, 1, 1, 1, 1], 262⟩
@@ -496,9 +501,10 @@ def base1_0025_leafM : List (List ℕ) :=
 theorem base1_0025_leafM_ok : base1_0025_leafM = base1_0025_leaf.map (fun e => e.1.kind.masksN) := by
   decide +kernel
 
-/-- The configuration lists the blank and the six singletons, lists no label
-twice, lists only the blank, singletons and labels of at least two marks, and
-gives a positive size to every class but the private groups, which may be empty. -/
+/-- The configuration lists the blank and the singletons of its private
+groups that are not empty, lists no label twice, lists only the blank,
+singletons and labels of at least two marks, and gives a positive size to
+every class. -/
 theorem base1_0025_plainE : base1_0025.plainE := by
   decide +kernel
 
@@ -552,7 +558,7 @@ theorem base1_0025_checked : Leaf.check base1_0025 [] base1_0025_leaf = true := 
     exact base1_0025_chunk4
 
 /-- The labels, the sizes of their classes and the ordered edge total of
-representative 26. A private group may be empty. -/
+representative 26. A private group that is empty is not listed. -/
 def base1_0026 : Config :=
   ⟨[(∅ : Finset (Fin 6)), {0}, {1}, {2}, {3}, {4}, {5}, {0, 1}, {0, 2}, {2, 3}, {2, 5}, {3, 5}, {4, 5}, {1, 3, 4}],
    [8, 3, 3, 3, 3, 3, 2, 2, 1, 1, 1, 1, 2, 1], 262⟩
@@ -593,9 +599,10 @@ def base1_0026_leafM : List (List ℕ) :=
 theorem base1_0026_leafM_ok : base1_0026_leafM = base1_0026_leaf.map (fun e => e.1.kind.masksN) := by
   decide +kernel
 
-/-- The configuration lists the blank and the six singletons, lists no label
-twice, lists only the blank, singletons and labels of at least two marks, and
-gives a positive size to every class but the private groups, which may be empty. -/
+/-- The configuration lists the blank and the singletons of its private
+groups that are not empty, lists no label twice, lists only the blank,
+singletons and labels of at least two marks, and gives a positive size to
+every class. -/
 theorem base1_0026_plainE : base1_0026.plainE := by
   decide +kernel
 
@@ -649,7 +656,7 @@ theorem base1_0026_checked : Leaf.check base1_0026 [] base1_0026_leaf = true := 
     exact base1_0026_chunk4
 
 /-- The labels, the sizes of their classes and the ordered edge total of
-representative 27. A private group may be empty. -/
+representative 27. A private group that is empty is not listed. -/
 def base1_0027 : Config :=
   ⟨[(∅ : Finset (Fin 6)), {0}, {1}, {2}, {3}, {4}, {5}, {0, 1}, {0, 2}, {2, 5}, {3, 4}, {3, 5}, {4, 5}, {1, 3, 4}],
    [8, 3, 3, 3, 3, 3, 2, 2, 1, 2, 1, 1, 1, 1], 262⟩
@@ -683,9 +690,10 @@ def base1_0027_leafM : List (List ℕ) :=
 theorem base1_0027_leafM_ok : base1_0027_leafM = base1_0027_leaf.map (fun e => e.1.kind.masksN) := by
   decide +kernel
 
-/-- The configuration lists the blank and the six singletons, lists no label
-twice, lists only the blank, singletons and labels of at least two marks, and
-gives a positive size to every class but the private groups, which may be empty. -/
+/-- The configuration lists the blank and the singletons of its private
+groups that are not empty, lists no label twice, lists only the blank,
+singletons and labels of at least two marks, and gives a positive size to
+every class. -/
 theorem base1_0027_plainE : base1_0027.plainE := by
   decide +kernel
 
@@ -739,7 +747,7 @@ theorem base1_0027_checked : Leaf.check base1_0027 [] base1_0027_leaf = true := 
     exact base1_0027_chunk4
 
 /-- The labels, the sizes of their classes and the ordered edge total of
-representative 28. A private group may be empty. -/
+representative 28. A private group that is empty is not listed. -/
 def base1_0028 : Config :=
   ⟨[(∅ : Finset (Fin 6)), {0}, {1}, {2}, {3}, {4}, {5}, {0, 1}, {0, 2}, {2, 3}, {4, 5}, {1, 3, 5}],
    [8, 3, 3, 3, 3, 3, 2, 2, 1, 2, 3, 1], 262⟩
@@ -775,9 +783,10 @@ def base1_0028_leafM : List (List ℕ) :=
 theorem base1_0028_leafM_ok : base1_0028_leafM = base1_0028_leaf.map (fun e => e.1.kind.masksN) := by
   decide +kernel
 
-/-- The configuration lists the blank and the six singletons, lists no label
-twice, lists only the blank, singletons and labels of at least two marks, and
-gives a positive size to every class but the private groups, which may be empty. -/
+/-- The configuration lists the blank and the singletons of its private
+groups that are not empty, lists no label twice, lists only the blank,
+singletons and labels of at least two marks, and gives a positive size to
+every class. -/
 theorem base1_0028_plainE : base1_0028.plainE := by
   decide +kernel
 
@@ -825,7 +834,7 @@ theorem base1_0028_checked : Leaf.check base1_0028 [] base1_0028_leaf = true := 
     exact base1_0028_chunk3
 
 /-- The labels, the sizes of their classes and the ordered edge total of
-representative 29. A private group may be empty. -/
+representative 29. A private group that is empty is not listed. -/
 def base1_0029 : Config :=
   ⟨[(∅ : Finset (Fin 6)), {0}, {1}, {2}, {3}, {4}, {5}, {0, 1}, {0, 2}, {2, 3}, {2, 4}, {3, 5}, {4, 5}, {1, 3, 5}],
    [8, 3, 3, 3, 3, 3, 2, 2, 1, 1, 1, 1, 2, 1], 262⟩
@@ -865,9 +874,10 @@ def base1_0029_leafM : List (List ℕ) :=
 theorem base1_0029_leafM_ok : base1_0029_leafM = base1_0029_leaf.map (fun e => e.1.kind.masksN) := by
   decide +kernel
 
-/-- The configuration lists the blank and the six singletons, lists no label
-twice, lists only the blank, singletons and labels of at least two marks, and
-gives a positive size to every class but the private groups, which may be empty. -/
+/-- The configuration lists the blank and the singletons of its private
+groups that are not empty, lists no label twice, lists only the blank,
+singletons and labels of at least two marks, and gives a positive size to
+every class. -/
 theorem base1_0029_plainE : base1_0029.plainE := by
   decide +kernel
 
@@ -921,7 +931,7 @@ theorem base1_0029_checked : Leaf.check base1_0029 [] base1_0029_leaf = true := 
     exact base1_0029_chunk4
 
 /-- The labels, the sizes of their classes and the ordered edge total of
-representative 30. A private group may be empty. -/
+representative 30. A private group that is empty is not listed. -/
 def base1_0030 : Config :=
   ⟨[(∅ : Finset (Fin 6)), {0}, {1}, {2}, {3}, {4}, {5}, {0, 1}, {0, 2}, {2, 3}, {2, 5}, {3, 4}, {4, 5}, {1, 3, 5}],
    [8, 3, 3, 3, 3, 3, 2, 2, 1, 1, 1, 1, 2, 1], 262⟩
@@ -957,9 +967,10 @@ def base1_0030_leafM : List (List ℕ) :=
 theorem base1_0030_leafM_ok : base1_0030_leafM = base1_0030_leaf.map (fun e => e.1.kind.masksN) := by
   decide +kernel
 
-/-- The configuration lists the blank and the six singletons, lists no label
-twice, lists only the blank, singletons and labels of at least two marks, and
-gives a positive size to every class but the private groups, which may be empty. -/
+/-- The configuration lists the blank and the singletons of its private
+groups that are not empty, lists no label twice, lists only the blank,
+singletons and labels of at least two marks, and gives a positive size to
+every class. -/
 theorem base1_0030_plainE : base1_0030.plainE := by
   decide +kernel
 
@@ -1013,7 +1024,7 @@ theorem base1_0030_checked : Leaf.check base1_0030 [] base1_0030_leaf = true := 
     exact base1_0030_chunk4
 
 /-- The labels, the sizes of their classes and the ordered edge total of
-representative 31. A private group may be empty. -/
+representative 31. A private group that is empty is not listed. -/
 def base1_0031 : Config :=
   ⟨[(∅ : Finset (Fin 6)), {0}, {1}, {2}, {3}, {4}, {5}, {0, 1}, {0, 2}, {2, 4}, {3, 5}, {4, 5}, {1, 3, 5}],
    [8, 3, 3, 3, 3, 3, 2, 2, 1, 2, 2, 1, 1], 262⟩
@@ -1046,9 +1057,10 @@ def base1_0031_leafM : List (List ℕ) :=
 theorem base1_0031_leafM_ok : base1_0031_leafM = base1_0031_leaf.map (fun e => e.1.kind.masksN) := by
   decide +kernel
 
-/-- The configuration lists the blank and the six singletons, lists no label
-twice, lists only the blank, singletons and labels of at least two marks, and
-gives a positive size to every class but the private groups, which may be empty. -/
+/-- The configuration lists the blank and the singletons of its private
+groups that are not empty, lists no label twice, lists only the blank,
+singletons and labels of at least two marks, and gives a positive size to
+every class. -/
 theorem base1_0031_plainE : base1_0031.plainE := by
   decide +kernel
 
@@ -1096,7 +1108,7 @@ theorem base1_0031_checked : Leaf.check base1_0031 [] base1_0031_leaf = true := 
     exact base1_0031_chunk3
 
 /-- The labels, the sizes of their classes and the ordered edge total of
-representative 32. A private group may be empty. -/
+representative 32. A private group that is empty is not listed. -/
 def base1_0032 : Config :=
   ⟨[(∅ : Finset (Fin 6)), {0}, {1}, {2}, {3}, {4}, {5}, {0, 1}, {0, 2}, {2, 4}, {2, 5}, {3, 4}, {3, 5}, {4, 5}, {1, 3, 5}],
    [8, 3, 3, 3, 3, 3, 2, 2, 1, 1, 1, 1, 1, 1, 1], 262⟩
@@ -1135,9 +1147,10 @@ def base1_0032_leafM : List (List ℕ) :=
 theorem base1_0032_leafM_ok : base1_0032_leafM = base1_0032_leaf.map (fun e => e.1.kind.masksN) := by
   decide +kernel
 
-/-- The configuration lists the blank and the six singletons, lists no label
-twice, lists only the blank, singletons and labels of at least two marks, and
-gives a positive size to every class but the private groups, which may be empty. -/
+/-- The configuration lists the blank and the singletons of its private
+groups that are not empty, lists no label twice, lists only the blank,
+singletons and labels of at least two marks, and gives a positive size to
+every class. -/
 theorem base1_0032_plainE : base1_0032.plainE := by
   decide +kernel
 
@@ -1191,7 +1204,7 @@ theorem base1_0032_checked : Leaf.check base1_0032 [] base1_0032_leaf = true := 
     exact base1_0032_chunk4
 
 /-- The labels, the sizes of their classes and the ordered edge total of
-representative 33. A private group may be empty. -/
+representative 33. A private group that is empty is not listed. -/
 def base1_0033 : Config :=
   ⟨[(∅ : Finset (Fin 6)), {0}, {1}, {2}, {3}, {4}, {5}, {0, 1}, {0, 2}, {2, 5}, {3, 4}, {4, 5}, {1, 3, 5}],
    [8, 3, 3, 3, 3, 3, 2, 2, 1, 2, 2, 1, 1], 262⟩
@@ -1227,9 +1240,10 @@ def base1_0033_leafM : List (List ℕ) :=
 theorem base1_0033_leafM_ok : base1_0033_leafM = base1_0033_leaf.map (fun e => e.1.kind.masksN) := by
   decide +kernel
 
-/-- The configuration lists the blank and the six singletons, lists no label
-twice, lists only the blank, singletons and labels of at least two marks, and
-gives a positive size to every class but the private groups, which may be empty. -/
+/-- The configuration lists the blank and the singletons of its private
+groups that are not empty, lists no label twice, lists only the blank,
+singletons and labels of at least two marks, and gives a positive size to
+every class. -/
 theorem base1_0033_plainE : base1_0033.plainE := by
   decide +kernel
 
@@ -1277,7 +1291,7 @@ theorem base1_0033_checked : Leaf.check base1_0033 [] base1_0033_leaf = true := 
     exact base1_0033_chunk3
 
 /-- The labels, the sizes of their classes and the ordered edge total of
-representative 34. A private group may be empty. -/
+representative 34. A private group that is empty is not listed. -/
 def base1_0034 : Config :=
   ⟨[(∅ : Finset (Fin 6)), {0}, {1}, {2}, {3}, {4}, {5}, {0, 1}, {0, 2}, {1, 5}, {2, 3}, {3, 5}, {4, 5}, {2, 3, 4}],
    [8, 3, 3, 3, 3, 3, 2, 2, 1, 1, 1, 1, 2, 1], 262⟩
@@ -1311,9 +1325,10 @@ def base1_0034_leafM : List (List ℕ) :=
 theorem base1_0034_leafM_ok : base1_0034_leafM = base1_0034_leaf.map (fun e => e.1.kind.masksN) := by
   decide +kernel
 
-/-- The configuration lists the blank and the six singletons, lists no label
-twice, lists only the blank, singletons and labels of at least two marks, and
-gives a positive size to every class but the private groups, which may be empty. -/
+/-- The configuration lists the blank and the singletons of its private
+groups that are not empty, lists no label twice, lists only the blank,
+singletons and labels of at least two marks, and gives a positive size to
+every class. -/
 theorem base1_0034_plainE : base1_0034.plainE := by
   decide +kernel
 
@@ -1367,7 +1382,7 @@ theorem base1_0034_checked : Leaf.check base1_0034 [] base1_0034_leaf = true := 
     exact base1_0034_chunk4
 
 /-- The labels, the sizes of their classes and the ordered edge total of
-representative 35. A private group may be empty. -/
+representative 35. A private group that is empty is not listed. -/
 def base1_0035 : Config :=
   ⟨[(∅ : Finset (Fin 6)), {0}, {1}, {2}, {3}, {4}, {5}, {0, 1}, {0, 2}, {1, 5}, {2, 3}, {3, 4}, {4, 5}, {2, 3, 5}],
    [8, 3, 3, 3, 3, 3, 2, 2, 1, 1, 1, 1, 2, 1], 262⟩
@@ -1401,9 +1416,10 @@ def base1_0035_leafM : List (List ℕ) :=
 theorem base1_0035_leafM_ok : base1_0035_leafM = base1_0035_leaf.map (fun e => e.1.kind.masksN) := by
   decide +kernel
 
-/-- The configuration lists the blank and the six singletons, lists no label
-twice, lists only the blank, singletons and labels of at least two marks, and
-gives a positive size to every class but the private groups, which may be empty. -/
+/-- The configuration lists the blank and the singletons of its private
+groups that are not empty, lists no label twice, lists only the blank,
+singletons and labels of at least two marks, and gives a positive size to
+every class. -/
 theorem base1_0035_plainE : base1_0035.plainE := by
   decide +kernel
 
@@ -1457,7 +1473,7 @@ theorem base1_0035_checked : Leaf.check base1_0035 [] base1_0035_leaf = true := 
     exact base1_0035_chunk4
 
 /-- The labels, the sizes of their classes and the ordered edge total of
-representative 36. A private group may be empty. -/
+representative 36. A private group that is empty is not listed. -/
 def base1_0036 : Config :=
   ⟨[(∅ : Finset (Fin 6)), {0}, {1}, {2}, {3}, {4}, {5}, {0, 1}, {0, 2}, {1, 5}, {2, 3}, {2, 4}, {3, 5}, {4, 5}, {3, 4, 5}],
    [8, 3, 3, 3, 3, 3, 2, 2, 1, 1, 1, 1, 1, 1, 1], 262⟩
@@ -1493,9 +1509,10 @@ def base1_0036_leafM : List (List ℕ) :=
 theorem base1_0036_leafM_ok : base1_0036_leafM = base1_0036_leaf.map (fun e => e.1.kind.masksN) := by
   decide +kernel
 
-/-- The configuration lists the blank and the six singletons, lists no label
-twice, lists only the blank, singletons and labels of at least two marks, and
-gives a positive size to every class but the private groups, which may be empty. -/
+/-- The configuration lists the blank and the singletons of its private
+groups that are not empty, lists no label twice, lists only the blank,
+singletons and labels of at least two marks, and gives a positive size to
+every class. -/
 theorem base1_0036_plainE : base1_0036.plainE := by
   decide +kernel
 
@@ -1549,7 +1566,7 @@ theorem base1_0036_checked : Leaf.check base1_0036 [] base1_0036_leaf = true := 
     exact base1_0036_chunk4
 
 /-- The labels, the sizes of their classes and the ordered edge total of
-representative 37. A private group may be empty. -/
+representative 37. A private group that is empty is not listed. -/
 def base1_0037 : Config :=
   ⟨[(∅ : Finset (Fin 6)), {0}, {1}, {2}, {3}, {4}, {5}, {0, 1}, {0, 2}, {1, 5}, {2, 3}, {3, 4}, {3, 5}, {4, 5}, {2, 4, 5}],
    [8, 3, 3, 3, 3, 3, 2, 2, 1, 1, 1, 1, 1, 1, 1], 262⟩
@@ -1589,9 +1606,10 @@ def base1_0037_leafM : List (List ℕ) :=
 theorem base1_0037_leafM_ok : base1_0037_leafM = base1_0037_leaf.map (fun e => e.1.kind.masksN) := by
   decide +kernel
 
-/-- The configuration lists the blank and the six singletons, lists no label
-twice, lists only the blank, singletons and labels of at least two marks, and
-gives a positive size to every class but the private groups, which may be empty. -/
+/-- The configuration lists the blank and the singletons of its private
+groups that are not empty, lists no label twice, lists only the blank,
+singletons and labels of at least two marks, and gives a positive size to
+every class. -/
 theorem base1_0037_plainE : base1_0037.plainE := by
   decide +kernel
 
@@ -1645,7 +1663,7 @@ theorem base1_0037_checked : Leaf.check base1_0037 [] base1_0037_leaf = true := 
     exact base1_0037_chunk4
 
 /-- The labels, the sizes of their classes and the ordered edge total of
-representative 38. A private group may be empty. -/
+representative 38. A private group that is empty is not listed. -/
 def base1_0038 : Config :=
   ⟨[(∅ : Finset (Fin 6)), {0}, {1}, {2}, {3}, {4}, {5}, {0, 1}, {0, 2}, {1, 5}, {2, 3}, {2, 5}, {3, 4}, {4, 5}, {3, 4, 5}],
    [8, 3, 3, 3, 3, 3, 2, 2, 1, 1, 1, 1, 1, 1, 1], 262⟩
@@ -1679,9 +1697,10 @@ def base1_0038_leafM : List (List ℕ) :=
 theorem base1_0038_leafM_ok : base1_0038_leafM = base1_0038_leaf.map (fun e => e.1.kind.masksN) := by
   decide +kernel
 
-/-- The configuration lists the blank and the six singletons, lists no label
-twice, lists only the blank, singletons and labels of at least two marks, and
-gives a positive size to every class but the private groups, which may be empty. -/
+/-- The configuration lists the blank and the singletons of its private
+groups that are not empty, lists no label twice, lists only the blank,
+singletons and labels of at least two marks, and gives a positive size to
+every class. -/
 theorem base1_0038_plainE : base1_0038.plainE := by
   decide +kernel
 
@@ -1735,7 +1754,7 @@ theorem base1_0038_checked : Leaf.check base1_0038 [] base1_0038_leaf = true := 
     exact base1_0038_chunk4
 
 /-- The labels, the sizes of their classes and the ordered edge total of
-representative 39. A private group may be empty. -/
+representative 39. A private group that is empty is not listed. -/
 def base1_0039 : Config :=
   ⟨[(∅ : Finset (Fin 6)), {0}, {1}, {2}, {3}, {4}, {5}, {0, 1}, {0, 2}, {1, 5}, {2, 5}, {3, 4}, {3, 5}, {4, 5}, {2, 3, 4}],
    [8, 3, 3, 3, 3, 3, 2, 2, 1, 1, 1, 1, 1, 1, 1], 262⟩
@@ -1776,9 +1795,10 @@ def base1_0039_leafM : List (List ℕ) :=
 theorem base1_0039_leafM_ok : base1_0039_leafM = base1_0039_leaf.map (fun e => e.1.kind.masksN) := by
   decide +kernel
 
-/-- The configuration lists the blank and the six singletons, lists no label
-twice, lists only the blank, singletons and labels of at least two marks, and
-gives a positive size to every class but the private groups, which may be empty. -/
+/-- The configuration lists the blank and the singletons of its private
+groups that are not empty, lists no label twice, lists only the blank,
+singletons and labels of at least two marks, and gives a positive size to
+every class. -/
 theorem base1_0039_plainE : base1_0039.plainE := by
   decide +kernel
 
