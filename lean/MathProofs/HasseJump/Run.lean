@@ -1142,4 +1142,226 @@ theorem store_nth (U : ℕ → List State) (cov : V → V → Bool) (v0 : V) (S 
 
 end Store
 
+
+/-! ### The table at every position is correct -/
+
+section Correct
+
+variable {V : Type*} [DecidableEq V] [Fintype V]
+
+variable {parent : V → Option V} {S : Schedule V} {v0 : V}
+
+/-- A union of relations apart from `E'` is apart from `E'`. -/
+theorem apart_foldl_unionR (B : List V) :
+    ∀ (l : List (V → V → Bool)) (E₀ E' : V → V → Bool), Apart B E₀ E' →
+      (∀ E ∈ l, Apart B E E') → Apart B (l.foldl (fun T E => unionR T E) E₀) E'
+  | [], _, _, h0, _ => h0
+  | E :: l, E₀, E', h0, h => by
+      rw [List.foldl_cons]
+      exact apart_foldl_unionR B l (unionR E₀ E) E'
+        (apart_union_left B E₀ E E' h0 (h E List.mem_cons_self))
+        fun E'' hE'' => h E'' (List.mem_cons_of_mem _ hE'')
+
+omit [DecidableEq V] [Fintype V] in
+/-- The union of a list of relations holds of a pair when one of them does. -/
+theorem foldl_unionR_true (E₀ : V → V → Bool) (l : List (V → V → Bool)) (x y : V) :
+    (l.foldl (fun T E => unionR T E) E₀) x y = true ↔
+      E₀ x y = true ∨ ∃ E ∈ l, E x y = true := by
+  induction l generalizing E₀ with
+  | nil => simp
+  | cons E l ih =>
+      rw [List.foldl_cons, ih (unionR E₀ E), unionR_true]
+      constructor
+      · rintro ((h | h) | ⟨E', hE', hx⟩)
+        · exact Or.inl h
+        · exact Or.inr ⟨E, List.mem_cons_self, h⟩
+        · exact Or.inr ⟨E', List.mem_cons_of_mem _ hE', hx⟩
+      · rintro (h | ⟨E', hE', hx⟩)
+        · exact Or.inl (Or.inl h)
+        · rcases List.mem_cons.1 hE' with heq | hE'
+          · exact Or.inl (Or.inr (by rw [← heq]; exact hx))
+          · exact Or.inr ⟨E', hE', hx⟩
+
+/-- **A fold of joins of tables correct for pairwise apart relations is correct for their
+union.** Each table is correct for its relation on the bag extended by its own vertex; the
+vertices are distinct, and the relations are pairwise apart. -/
+theorem joinFold_correct (B : List V) (hb : B.Nodup) {U : List State}
+    (hU : ∀ s, s ∈ U ↔ s ∈ allStates B.length) :
+    ∀ (l : List (V × (V → V → Bool) × Table)) (E₀ : V → V → Bool) {T₀ : Table},
+      (l.map Prod.fst).Nodup →
+      Correct E₀ B T₀ → (∀ p ∈ l, Apart B E₀ p.2.1) →
+      (∀ p ∈ l, (B ++ [p.1]).Nodup ∧ Correct p.2.1 (B ++ [p.1]) p.2.2) →
+      (∀ p ∈ l, ∀ q ∈ l, p.1 ≠ q.1 → Apart B p.2.1 q.2.1) →
+      Correct (l.foldl (fun T p => unionR T p.2.1) E₀) B
+        (l.foldl (fun T p => join U T (forgetTab p.2.2)) T₀)
+  | [], _, _, _, hT₀, _, _, _ => hT₀
+  | p :: l, E₀, T₀, hnd, hT₀, hE, hC, hA => by
+      obtain ⟨hndp, hcorrp⟩ := hC p List.mem_cons_self
+      have h1 : Correct (unionR E₀ p.2.1) B (join U T₀ (forgetTab p.2.2)) :=
+        join_correct B hb E₀ p.2.1 (hE p List.mem_cons_self) hU hT₀
+          (forgetTab_correct B p.1 p.2.1 hcorrp hndp)
+      have h2 := joinFold_correct B hb hU l (unionR E₀ p.2.1) (List.nodup_cons.1 hnd).2 h1
+        (fun q hq => apart_union_left B E₀ p.2.1 q.2.1 (hE q (List.mem_cons_of_mem _ hq))
+          (hA p List.mem_cons_self q (List.mem_cons_of_mem _ hq)
+            (fun h => (List.nodup_cons.1 hnd).1 (by rw [h]; exact List.mem_map_of_mem hq))))
+        (fun q hq => hC q (List.mem_cons_of_mem _ hq))
+        (fun q hq q' hq' h => hA q (List.mem_cons_of_mem _ hq) q' (List.mem_cons_of_mem _ hq') h)
+      exact h2
+
+
+omit [Fintype V] in
+/-- The full step of `arcsTo` on the chain of ancestors of a position is `arcsAt`. -/
+theorem arcsTo_eq_arcsAt (cov : V → V → Bool) (i : ℕ) :
+    arcsTo cov (anc v0 S i) (vtx v0 S i) (anc v0 S i).length = arcsAt v0 S cov i := by
+  funext x y
+  rw [arcsTo_full]
+  simp [arcsAt]
+
+omit [Fintype V] in
+/-- The arcs of the tree of `i` are the arcs at `i` and the arcs of the trees of its children,
+pair by pair. -/
+theorem arcsTree_true (hS : IsSched parent S) {i : ℕ} (hi : i < S.length) (cov : V → V → Bool)
+    (x y : V) :
+    arcsTree v0 S cov i x y = true ↔
+      (arcsAt v0 S cov i x y = true ∨ ∃ c ∈ kids v0 S i, arcsTree v0 S cov c x y = true) := by
+  rw [arcsTree_eq hS hi cov, unionR_true, bigOr_true]
+  constructor
+  · rintro (h | ⟨E, hE, hxy⟩)
+    · exact Or.inl h
+    · obtain ⟨l, hl, rfl⟩ := List.mem_map.1 hE
+      obtain ⟨c, hc, hl⟩ := List.mem_flatMap.1 hl
+      exact Or.inr ⟨c, hc, (bigOr_true _ x y).2 ⟨_, List.mem_map.2 ⟨l, hl, rfl⟩, hxy⟩⟩
+  · rintro (h | ⟨c, hc, hxy⟩)
+    · exact Or.inl h
+    · obtain ⟨E, hE, hxy⟩ := (bigOr_true _ x y).1 hxy
+      obtain ⟨j, hj, rfl⟩ := List.mem_map.1 hE
+      exact Or.inr ⟨arcsAt v0 S cov j,
+        List.mem_map.2 ⟨j, List.mem_flatMap.2 ⟨c, hc, hj⟩, rfl⟩, hxy⟩
+
+/-- **The table at every position of the schedule is correct for the arcs introduced in its
+tree.** -/
+theorem store_correct (U : ℕ → List State) (hU : ∀ b s, s ∈ U b ↔ s ∈ allStates b)
+    (cov : V → V → Bool) (hasym : ∀ x y, cov x y = true → cov y x = false)
+    (hS : IsSched parent S) :
+    ∀ i, i < S.length → Correct (arcsTree v0 S cov i) (bagp v0 S i)
+      ((store U cov v0 S).getD i []) := by
+  intro i
+  induction i using Nat.strong_induction_on with
+  | h i ih =>
+    intro hi
+    have hentry : (vtx v0 S i, anc v0 S i) ∈ S := sched_entry_at hi
+    have hbag : (anc v0 S i ++ [vtx v0 S i]).Nodup := bag_nodup_of_sched hS hentry
+    have hxa : vtx v0 S i ∉ anc v0 S i := not_mem_chain_of_sched hS hentry
+    have hbp : bagp v0 S i = anc v0 S i ++ [vtx v0 S i] := bagp_eq _ _ _
+    rw [hbp]
+    -- the children's tables
+    have hC : ∀ c ∈ kids v0 S i,
+        ((anc v0 S i ++ [vtx v0 S i] ++ [vtx v0 S c]).Nodup ∧
+          Correct (arcsTree v0 S cov c) (anc v0 S i ++ [vtx v0 S i] ++ [vtx v0 S c])
+            ((store U cov v0 S).getD c [])) := by
+      intro c hc
+      have hc' : c < S.length := kids_pos hi hc
+      have hb : anc v0 S i ++ [vtx v0 S i] ++ [vtx v0 S c] = bagp v0 S c := by
+        rw [kids_bag hc, bagp_eq]
+      refine ⟨by rw [hb]; exact bag_nodup_of_sched hS (sched_entry_at hc'), ?_⟩
+      rw [hb]
+      exact ih c (mem_kids.1 hc).1 hc'
+    have hA : ∀ c ∈ kids v0 S i, ∀ c' ∈ kids v0 S i, vtx v0 S c ≠ vtx v0 S c' →
+        Apart (anc v0 S i ++ [vtx v0 S i]) (arcsTree v0 S cov c) (arcsTree v0 S cov c') := by
+      intro c hc c' hc' hne
+      exact apart_arcsTree_kids hS hi hc hc' (fun h => hne (by rw [h])) cov
+    -- the list of the children
+    have hnd : (((kids v0 S i).map fun c => (vtx v0 S c, arcsTree v0 S cov c,
+        (store U cov v0 S).getD c [])).map Prod.fst).Nodup := by
+      simp only [List.map_map]
+      exact (kids_nodup v0 S i).map_on (f := fun c => vtx v0 S c)
+        fun c hc c' hc' h => vtx_inj hS (kids_pos hi hc) (kids_pos hi hc') h
+    have hmem : ∀ p ∈ (kids v0 S i).map (fun c => (vtx v0 S c, arcsTree v0 S cov c,
+        (store U cov v0 S).getD c [])), ∃ c ∈ kids v0 S i, (vtx v0 S c, arcsTree v0 S cov c,
+          (store U cov v0 S).getD c []) = p := fun p hp => List.mem_map.1 hp
+    -- the fold of joins over the children's tables
+    have hfold := joinFold_correct (anc v0 S i ++ [vtx v0 S i]) hbag
+      (U := U ((anc v0 S i).length + 1)) (by simpa using hU ((anc v0 S i).length + 1))
+      ((kids v0 S i).map fun c => (vtx v0 S c, arcsTree v0 S cov c, (store U cov v0 S).getD c []))
+      noArcs hnd (init_correct _ hbag (hU _)) (fun p _ => apart_noArcs _ _)
+      (fun p hp => by
+        obtain ⟨c, hc, rfl⟩ := hmem p hp
+        exact hC c hc)
+      (fun p hp q hq hne => by
+        obtain ⟨c, hc, rfl⟩ := hmem p hp
+        obtain ⟨c', hc', rfl⟩ := hmem q hq
+        exact hA c hc c' hc' hne)
+    -- the relation of the arcs of the children, and the vertex of i has no such arc
+    have hlen : (anc v0 S i ++ [vtx v0 S i]).length = (anc v0 S i).length + 1 := by simp
+    rw [hlen] at hfold
+    set l : List (V × (V → V → Bool) × Table) :=
+      (kids v0 S i).map fun c => (vtx v0 S c, arcsTree v0 S cov c, (store U cov v0 S).getD c []) with hl
+    set E : V → V → Bool := l.foldl (fun T p => unionR T p.2.1) noArcs with hEdef
+    have htrue : ∀ p q : V, E p q = true ↔ ∃ c ∈ kids v0 S i, arcsTree v0 S cov c p q = true := by
+      intro p q
+      have h1 : E p q = true ↔ noArcs p q = true ∨ ∃ E' ∈ l.map fun p => p.2.1, E' p q = true := by
+        rw [hEdef, ← List.foldl_map]
+        exact foldl_unionR_true _ _ p q
+      rw [h1]
+      constructor
+      · rintro (h | ⟨E', hE', hpq⟩)
+        · exact absurd h (by unfold noArcs; simp)
+        · rw [hl] at hE'
+          simp only [List.map_map] at hE'
+          obtain ⟨c, hc, rfl⟩ := List.mem_map.1 hE'
+          exact ⟨c, hc, hpq⟩
+      · rintro ⟨c, hc, hpq⟩
+        refine Or.inr ⟨_, ?_, hpq⟩
+        rw [hl]
+        simp only [List.map_map]
+        exact List.mem_map.2 ⟨c, hc, rfl⟩
+    have hnot : ∀ c ∈ kids v0 S i, ∀ j ∈ tree v0 S c, vtx v0 S j ∉ anc v0 S i ++ [vtx v0 S i] :=
+      fun c hc j hj => not_mem_bag_of_tree_kid hS hi hc hj
+    have hnew : ∀ z ∈ anc v0 S i, E (vtx v0 S i) z = false ∧ E z (vtx v0 S i) = false := by
+      have hgen : ∀ p q : V, E p q = true → p ∈ anc v0 S i ++ [vtx v0 S i] →
+          q ∈ anc v0 S i ++ [vtx v0 S i] → False := by
+        intro p q hp hpB hqB
+        obtain ⟨c, hc, hArcs⟩ := (htrue p q).1 hp
+        have hArcs' : bigOr ((tree v0 S c).map (arcsAt v0 S cov)) p q = true := hArcs
+        obtain ⟨E', hE', hjpq⟩ := (bigOr_true _ p q).1 hArcs'
+        obtain ⟨j, hj, rfl⟩ := List.mem_map.1 hE'
+        rcases arcsAt_mem hjpq with ⟨hpj, hq⟩ | ⟨hqj, hp⟩
+        · rw [hpj] at hpB
+          exact hnot c hc j hj hpB
+        · rw [hqj] at hqB
+          exact hnot c hc j hj hqB
+      intro z hz
+      refine ⟨Bool.eq_false_iff.2 fun h => hgen _ _ h (by simp) (by simp [hz]),
+        Bool.eq_false_iff.2 fun h => hgen _ _ h (by simp [hz]) (by simp)⟩
+    -- the fold that introduces the arcs between the vertex of i and its ancestors
+    have hchain : (anc v0 S i).Nodup := chain_nodup_of_sched hS (hS.chain _ hentry)
+    have htab : l.foldl (fun T p => join (U ((anc v0 S i).length + 1)) T (forgetTab p.2.2))
+        (init (U ((anc v0 S i).length + 1))) =
+        ((kids v0 S i).map fun j => (store U cov v0 S).getD j []).foldl
+          (fun T Tc => join (U ((anc v0 S i).length + 1)) T (forgetTab Tc))
+          (init (U ((anc v0 S i).length + 1))) := by
+      rw [hl]
+      simp only [List.foldl_map]
+    rw [htab] at hfold
+    have hfold' := arcsFold_correct U cov hchain hxa hasym E hnew hfold
+      (by simpa using hU ((anc v0 S i).length + 1))
+    rw [arcsTo_eq_arcsAt] at hfold'
+    -- the relation is the relation of the tree of i
+    have hrel : unionR E (arcsAt v0 S cov i) = arcsTree v0 S cov i := by
+      refine rel_eq_of_true_iff fun p q => ?_
+      rw [unionR_true, htrue, arcsTree_true hS hi cov]
+      constructor
+      · rintro (⟨c, hc, h⟩ | h)
+        · exact Or.inr ⟨c, hc, h⟩
+        · exact Or.inl h
+      · rintro (h | ⟨c, hc, h⟩)
+        · exact Or.inr h
+        · exact Or.inl ⟨c, hc, h⟩
+    rw [hrel] at hfold'
+    -- the table is the table of the position
+    rw [store_nth U cov v0 S i hi]
+    exact hfold'
+
+end Correct
+
 end HasseJump
