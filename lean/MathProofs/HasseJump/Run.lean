@@ -1552,6 +1552,15 @@ theorem piece_true {S E : V → V → Bool} {x y : V} :
     piece S E x y = true ↔ S x y = true ∧ E x y = true := by
   simp [piece]
 
+omit [DecidableEq V] [Fintype V] in
+/-- A piece that fails on an arc of the relation fails on the selection. -/
+theorem piece_false {S E : V → V → Bool} {x y : V} (hE : E x y = true) (h : piece S E x y = false) :
+    S x y = false := by
+  rcases Bool.and_eq_false_iff.1 h with h1 | h2
+  · exact h1
+  · rw [hE] at h2
+    exact Bool.noConfusion h2
+
 /-- The arcs of the trees of the roots of a list. -/
 def arcsRoots (v0 : V) (S : Schedule V) (cov : V → V → Bool) (rs : List ℕ) : V → V → Bool :=
   bigOr (rs.map (arcsTree v0 S cov))
@@ -1645,5 +1654,286 @@ theorem cardRel_split_roots (hS : IsSched parent S) (cov : V → V → Bool)
     (fun x y hs => arcsTree_cov hS cov hasym hcomp (hsub x y hs))
 
 end Opt
+
+/-! ### The two bounds -/
+
+section Bounds
+
+variable {V : Type*} [DecidableEq V] [Fintype V]
+
+variable {parent : V → Option V} {S : Schedule V} {v0 : V}
+
+/-- **Every realized selection is below the programme.** Its piece in the tree of each root is
+realized for the tree's arcs, and the table of the root covers it. -/
+theorem cardRel_le_run (hS : IsSched parent S) (cov : V → V → Bool)
+    (hasym : ∀ x y, cov x y = true → cov y x = false)
+    (hcomp : ∀ x y, cov x y = true → Anc parent x y ∨ Anc parent y x)
+    (U : ℕ → List State) (hU : ∀ b s, s ∈ U b ↔ s ∈ allStates b)
+    {R : V → V → Bool} {lam : V → ℕ} (h : Real cov R lam) :
+    cardRel R ≤ run U cov v0 S := by
+  rw [run_eq]
+  have hroot : ∀ i ∈ roots v0 S,
+      cardRel (piece R (arcsTree v0 S cov i)) ≤
+        maxList (((store U cov v0 S).getD i []).map Prod.snd) := by
+    intro i hi
+    have hsub : ∀ x y, arcsTree v0 S cov i x y = true → cov x y = true :=
+      fun x y ha => (arcsTree_ends hS hi cov ha).2.2
+    have hreal : Real (arcsTree v0 S cov i) (piece R (arcsTree v0 S cov i)) lam :=
+      ⟨fun x y ha => (piece_true.1 ha).2,
+        fun x y z hy hz => h.2.1 x y z ((piece_true.1 hy).1) ((piece_true.1 hz).1),
+        fun x y z hy hz => h.2.2.1 x y z ((piece_true.1 hy).1) ((piece_true.1 hz).1),
+        fun x y ha => ⟨fun hs => (h.2.2.2 x y (hsub x y ha)).1 ((piece_true.1 hs).1),
+          fun hs => (h.2.2.2 x y (hsub x y ha)).2 (piece_false ha hs)⟩⟩
+    obtain ⟨w, hw, hle⟩ := (store_correct U hU cov hasym hS i (roots_pos hi)).cover _ _ hreal
+    exact le_trans hle (le_maxList_of_mem ((List.mem_map).2 ⟨_, hw, rfl⟩))
+  rw [cardRel_split_roots hS cov hasym hcomp R h.1]
+  exact List.sum_le_sum hroot
+
+/-- A sum over a list of indices with at most one nonzero term. -/
+theorem list_sum_unique : ∀ (l : List ℕ) (f : ℕ → ℕ) (i : ℕ), l.Nodup → i ∈ l →
+    (∀ j ∈ l, j ≠ i → f j = 0) → (l.map f).sum = f i
+  | [], _, _, _, hi, _ => absurd hi List.not_mem_nil
+  | a :: l, f, i, hnd, hi, h0 => by
+      have hz : ∀ (l' : List ℕ), (∀ j ∈ l', f j = 0) → (l'.map f).sum = 0 := by
+        intro l'
+        induction l' with
+        | nil => intro _; rfl
+        | cons a l' ih =>
+            intro h
+            rw [List.map_cons, List.sum_cons, h a List.mem_cons_self, zero_add]
+            exact ih fun j hj => h j (List.mem_cons_of_mem _ hj)
+      rw [List.map_cons, List.sum_cons]
+      rcases List.mem_cons.1 hi with rfl | hi
+      · rw [hz l (fun j hj => h0 j (List.mem_cons_of_mem _ hj) (fun h =>
+            (List.nodup_cons.1 hnd).1 (h ▸ hj))), add_zero]
+      · have hai : a ≠ i := fun h => (List.nodup_cons.1 hnd).1 (h ▸ hi)
+        rw [h0 a List.mem_cons_self hai, zero_add]
+        exact list_sum_unique l f i (List.nodup_cons.1 hnd).2 hi
+          (fun j hj hne => h0 j (List.mem_cons_of_mem _ hj) hne)
+
+/-- **The programme is below the greatest size of a realized selection**, when the relation
+has a labeling strictly increasing on all its arcs. The selections that attain the maxima of
+the roots' tables are united, and each vertex is labeled by the labeling of its own tree. -/
+theorem run_le_maxSel (hS : IsSched parent S) (cov : V → V → Bool)
+    (hasym : ∀ x y, cov x y = true → cov y x = false)
+    (hcomp : ∀ x y, cov x y = true → Anc parent x y ∨ Anc parent y x)
+    (l0 : V → ℕ) (hl0 : ∀ x y, cov x y = true → l0 x < l0 y)
+    (U : ℕ → List State) (hU : ∀ b s, s ∈ U b ↔ s ∈ allStates b) :
+    run U cov v0 S ≤ maxSel cov := by
+  classical
+  rw [run_eq]
+  -- the empty selection is realized for the arcs of every tree: no table is empty
+  have hempty : ∀ i ∈ roots v0 S, Real (arcsTree v0 S cov i) (fun _ _ => false) l0 := by
+    intro i hi
+    have hsub : ∀ x y, arcsTree v0 S cov i x y = true → cov x y = true :=
+      fun x y ha => (arcsTree_ends hS hi cov ha).2.2
+    exact ⟨fun _ _ ha => Bool.noConfusion ha, fun _ _ _ ha _ => Bool.noConfusion ha,
+      fun _ _ _ ha _ => Bool.noConfusion ha,
+      fun x y ha => ⟨fun hs => Bool.noConfusion hs, fun _ => hl0 x y (hsub x y ha)⟩⟩
+  have hne : ∀ i ∈ roots v0 S, ((store U cov v0 S).getD i []).map Prod.snd ≠ [] := by
+    intro i hi hnil
+    obtain ⟨w, hw, -⟩ := (store_correct U hU cov hasym hS i (roots_pos hi)).cover _ _ (hempty i hi)
+    have hmem : w ∈ ((store U cov v0 S).getD i []).map Prod.snd :=
+      (List.mem_map).2 ⟨_, hw, rfl⟩
+    rw [hnil] at hmem
+    exact absurd hmem List.not_mem_nil
+  have hex : ∀ i : ℕ, ∃ R' lam', i ∈ roots v0 S →
+      Real (arcsTree v0 S cov i) R' lam' ∧
+        maxList (((store U cov v0 S).getD i []).map Prod.snd) ≤ cardRel R' := by
+    intro i
+    by_cases hi : i ∈ roots v0 S
+    · have hw := maxList_mem (hne i hi)
+      obtain ⟨e, he, heq⟩ := List.mem_map.1 hw
+      obtain ⟨R', lam', hreal, hle, -⟩ :=
+        (store_correct U hU cov hasym hS i (roots_pos hi)).real e he
+      refine ⟨R', lam', fun _ => ⟨hreal, ?_⟩⟩
+      rw [← heq]
+      exact hle
+    · exact ⟨fun _ _ => false, l0, fun h => absurd h hi⟩
+  choose R' lam' hR' hle using hex
+  -- the union of the selections, and the labeling of the tree of each vertex
+  set Ru : V → V → Bool := fun x y => decide (∃ i ∈ roots v0 S, R' i x y = true) with hRu
+  set lu : V → ℕ := fun x =>
+    ((roots v0 S).map fun i => if x ∈ (tree v0 S i).map (vtx v0 S) then lam' i x else 0).sum with hlu
+  have hvert : ∀ (i : ℕ) (hi : i ∈ roots v0 S) {k : ℕ} (hk : k ∈ tree v0 S i) (i' : ℕ)
+      (hi' : i' ∈ roots v0 S), vtx v0 S k ∈ (tree v0 S i').map (vtx v0 S) → i = i' := by
+    intro i hi k hk i' hi' hmem
+    obtain ⟨k', hk', hkx⟩ := List.mem_map.1 hmem
+    have hkk' : k = k' := vtx_inj hS (mem_tree.1 hk).1 (mem_tree.1 hk').1 hkx.symm
+    exact tree_roots_disjoint hS hi hi' hk (hkk' ▸ hk')
+  have hlu' : ∀ (i : ℕ) (hi : i ∈ roots v0 S) {k : ℕ} (hk : k ∈ tree v0 S i),
+      lu (vtx v0 S k) = lam' i (vtx v0 S k) := by
+    intro i hi k hk
+    have hmemk : vtx v0 S k ∈ (tree v0 S i).map (vtx v0 S) := List.mem_map.2 ⟨k, hk, rfl⟩
+    have hsingle : ((roots v0 S).map fun i =>
+        if vtx v0 S k ∈ (tree v0 S i).map (vtx v0 S) then lam' i (vtx v0 S k) else 0).sum =
+        lam' i (vtx v0 S k) := by
+      refine (list_sum_unique _ _ i (roots_nodup v0 S) hi ?_).trans ?_
+      · intro b hb hne
+        split
+        · rename_i hmem
+          exact absurd (hvert i hi hk b hb hmem).symm hne
+        · rfl
+      · split
+        · rfl
+        · rename_i hmem
+          exact absurd hmemk hmem
+    exact hsingle
+  -- the arcs of the relation lie each in a single tree
+  have hkey : ∀ x y, cov x y = true → ∃ i ∈ roots v0 S, arcsTree v0 S cov i x y = true ∧
+      Ru x y = R' i x y ∧ lu x = lam' i x ∧ lu y = lam' i y := by
+    intro x y hxy
+    obtain ⟨i, hi, harcs⟩ := arcsTree_cov hS cov hasym hcomp hxy
+    obtain ⟨⟨k, hk, hkx⟩, ⟨k', hk', hky⟩, -⟩ := arcsTree_ends hS hi cov harcs
+    have huniq : ∀ i' ∈ roots v0 S, R' i' x y = true → i' = i := fun i' hi' h' =>
+      arcsTree_inj_root hS hi' hi cov ((hR' i' hi').1 x y h') harcs
+    refine ⟨i, hi, harcs, ?_, ?_, ?_⟩
+    · show decide (∃ i' ∈ roots v0 S, R' i' x y = true) = R' i x y
+      by_cases hs : R' i x y = true
+      · rw [hs]
+        exact decide_eq_true ⟨i, hi, hs⟩
+      · rw [Bool.eq_false_iff.2 hs]
+        refine decide_eq_false fun h => ?_
+        obtain ⟨i', hi', hsi⟩ := h
+        rw [huniq i' hi' hsi] at hsi
+        exact hs hsi
+    · rw [← hkx]
+      exact hlu' i hi hk
+    · rw [← hky]
+      exact hlu' i hi hk'
+  have hsub : ∀ x y, Ru x y = true → cov x y = true := by
+    intro x y h
+    rw [hRu] at h
+    obtain ⟨i, hi, hsi⟩ := decide_eq_true_iff.1 h
+    exact (arcsTree_ends hS hi cov ((hR' i hi).1 x y hsi)).2.2
+  have hmem' : ∀ x y, Ru x y = true → ∃ i ∈ roots v0 S, R' i x y = true := by
+    intro x y h
+    rw [hRu] at h
+    simp only [decide_eq_true_eq] at h
+    exact h
+  have hreal : Real cov Ru lu := by
+    refine ⟨hsub, ?_, ?_, ?_⟩
+    · intro x y z hy hz
+      obtain ⟨i, hi, hsi⟩ := hmem' x y hy
+      obtain ⟨i', hi', hsi'⟩ := hmem' x z hz
+      obtain ⟨⟨k, hk, hkx⟩, -, -⟩ := arcsTree_ends hS hi cov ((hR' i hi).1 x y hsi)
+      obtain ⟨⟨k', hk', hkx'⟩, -, -⟩ := arcsTree_ends hS hi' cov ((hR' i' hi').1 x z hsi')
+      have hkk' : k = k' :=
+        vtx_inj hS (mem_tree.1 hk).1 (mem_tree.1 hk').1 (hkx.trans hkx'.symm)
+      have hii' : i = i' := tree_roots_disjoint hS hi hi' hk (hkk' ▸ hk')
+      rw [← hii'] at hi' hsi'
+      exact (hR' i hi').2.1 x y z hsi hsi'
+    · intro x y z hy hz
+      obtain ⟨i, hi, hsi⟩ := hmem' y x hy
+      obtain ⟨i', hi', hsi'⟩ := hmem' z x hz
+      obtain ⟨-, ⟨k, hk, hky⟩, -⟩ := arcsTree_ends hS hi cov ((hR' i hi).1 y x hsi)
+      obtain ⟨-, ⟨k', hk', hkz⟩, -⟩ := arcsTree_ends hS hi' cov ((hR' i' hi').1 z x hsi')
+      have hkk' : k = k' :=
+        vtx_inj hS (mem_tree.1 hk).1 (mem_tree.1 hk').1 (hky.trans hkz.symm)
+      have hii' : i = i' := tree_roots_disjoint hS hi hi' hk (hkk' ▸ hk')
+      rw [← hii'] at hi' hsi'
+      exact (hR' i hi').2.2.1 x y z hsi hsi'
+    · intro x y hxy
+      obtain ⟨i, hi, harcs, hRuxy, hlx, hly⟩ := hkey x y hxy
+      rw [hRuxy, hlx, hly]
+      exact (hR' i hi).2.2.2 x y harcs
+  -- the pieces of the union are the selections of the trees
+  have hpiece : ∀ i ∈ roots v0 S,
+      cardRel (piece Ru (arcsTree v0 S cov i)) = cardRel (R' i) := by
+    intro i hi
+    congr 1
+    refine rel_eq_of_true_iff fun x y => ?_
+    simp only [piece_true]
+    constructor
+    · rintro ⟨h1, h2⟩
+      obtain ⟨i', hi', hsi⟩ := hmem' x y h1
+      have hii' : i' = i :=
+        arcsTree_inj_root hS hi' hi cov ((hR' i' hi').1 x y hsi) h2
+      rw [hii'] at hsi
+      exact hsi
+    · intro h
+      exact ⟨decide_eq_true ⟨i, hi, h⟩, (hR' i hi).1 x y h⟩
+  have hcard : ((roots v0 S).map fun i => cardRel (R' i)).sum = cardRel Ru := by
+    rw [cardRel_split_roots hS cov hasym hcomp Ru hsub]
+    exact congrArg List.sum (List.map_congr_left fun i hi => (hpiece i hi).symm)
+  exact le_trans (List.sum_le_sum hle) (le_trans (le_of_eq hcard) (le_maxSel hreal))
+
+/-- **The programme computes the greatest size of a realized selection.** -/
+theorem run_eq_maxSel (hS : IsSched parent S) (cov : V → V → Bool)
+    (hasym : ∀ x y, cov x y = true → cov y x = false)
+    (hcomp : ∀ x y, cov x y = true → Anc parent x y ∨ Anc parent y x)
+    (l0 : V → ℕ) (hl0 : ∀ x y, cov x y = true → l0 x < l0 y)
+    (U : ℕ → List State) (hU : ∀ b s, s ∈ U b ↔ s ∈ allStates b) (v0 : V) :
+    run U cov v0 S = maxSel cov :=
+  le_antisymm (run_le_maxSel hS cov hasym hcomp l0 hl0 U hU)
+    (maxSel_le fun _ _ h => cardRel_le_run hS cov hasym hcomp U hU h)
+
+end Bounds
+
+/-! ### The covers of a strict order -/
+
+section Covers
+
+variable {V : Type*} [DecidableEq V] [Fintype V]
+
+omit [DecidableEq V] in
+theorem coversB_asym {lt : V → V → Prop} [DecidableRel lt] [IsStrictOrder V lt] :
+    ∀ x y, coversB lt x y = true → coversB lt y x = false := by
+  intro x y hxy
+  cases hyx : coversB lt y x with
+  | false => rfl
+  | true =>
+      obtain ⟨h1, -⟩ := (coversB_eq_true lt).1 hxy
+      obtain ⟨h2, -⟩ := (coversB_eq_true lt).1 hyx
+      exact absurd (trans_of lt h1 h2) (irrefl_of lt x)
+
+/-- The positions in a linear extension label the covers of a strict order strictly. -/
+theorem coversB_labelable {lt : V → V → Prop} [DecidableRel lt] [IsStrictOrder V lt] :
+    ∃ l0 : V → ℕ, ∀ x y, coversB lt x y = true → l0 x < l0 y := by
+  obtain ⟨w, hw⟩ := exts_nonempty (lt := lt)
+  refine ⟨fun x => w.idxOf x, fun x y hxy => ?_⟩
+  obtain ⟨hxy', -⟩ := (coversB_eq_true lt).1 hxy
+  have hpw := (mem_exts.1 hw).2.2
+  have hmem : ∀ x : V, x ∈ w := fun x => ((mem_exts.1 hw).2.1 x).2 (mem_univ x)
+  have hget : ∀ x : V, w[w.idxOf x]'(idxOf_lt_length (hmem x)) = x := fun x =>
+    List.idxOf_get (idxOf_lt_length (hmem x))
+  by_contra hcon
+  have hne : w.idxOf x ≠ w.idxOf y := fun h => by
+    have hxx := (List.idxOf_inj (hmem x)).1 h
+    rw [hxx] at hxy'
+    exact absurd hxy' (irrefl_of lt y)
+  have hlt' : w.idxOf y < w.idxOf x :=
+    Nat.lt_of_le_of_ne (Nat.le_of_not_gt hcon) (Ne.symm hne)
+  have hp := (List.pairwise_iff_getElem.1 hpw) (w.idxOf y) (w.idxOf x)
+    (idxOf_lt_length (hmem y)) (idxOf_lt_length (hmem x)) hlt'
+  rw [hget x, hget y] at hp
+  exact hp hxy'
+
+/-- The greatest size of a selection realized for the covers of a strict order is the
+greatest number of bumps of a linear extension. -/
+theorem maxSel_coversB {lt : V → V → Prop} [DecidableRel lt] [IsStrictOrder V lt] :
+    maxSel (coversB lt) = maxBumps (R := lt) univ := by
+  refine le_antisymm (maxSel_le fun R lam h =>
+    cardRel_le_maxBumps ⟨h.1, h.2.1, h.2.2.1, lam, h.2.2.2⟩) ?_
+  obtain ⟨R, hF, hcard⟩ := exists_feasible_of_maxBumps (lt := lt)
+  obtain ⟨lam, hlab⟩ := hF.2.2.2
+  exact le_trans (le_of_eq hcard.symm) (le_maxSel ⟨hF.1, hF.2.1, hF.2.2.1, hlab⟩)
+
+variable {parent : V → Option V} {S : Schedule V}
+
+/-- **The programme computes the greatest number of bumps.** On a schedule of an elimination
+forest of the covers of a strict order (the two ends of every cover are ancestor and
+descendant), the programme's value is the greatest number of bumps of a linear extension. -/
+theorem run_eq_maxBumps {lt : V → V → Prop} [DecidableRel lt] [IsStrictOrder V lt]
+    (hcomp : ∀ x y, coversB lt x y = true → Anc parent x y ∨ Anc parent y x)
+    (hS : IsSched parent S) (v0 : V) :
+    run allStates (coversB lt) v0 S = maxBumps (R := lt) univ := by
+  obtain ⟨l0, hl0⟩ := coversB_labelable (lt := lt)
+  have h1 : run allStates (coversB lt) v0 S = maxSel (coversB lt) :=
+    run_eq_maxSel hS _ coversB_asym hcomp l0 hl0 allStates (fun _ _ => Iff.rfl) v0
+  rw [h1]
+  exact maxSel_coversB
+
+end Covers
 
 end HasseJump

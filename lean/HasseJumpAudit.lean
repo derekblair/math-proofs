@@ -257,6 +257,38 @@ example {X : Type u} [DecidableEq X] [Fintype X] (B : List X) (hb : B.Nodup) (E�
     Correct (unionR E₁ E₂) B (join U T₁ T₂) :=
   join_correct B hb E₁ E₂ hA hU h₁ h₂
 
+/-! ### The invariant along the schedule, and the value of the programme -/
+
+/-- **The table at every position of a schedule of an elimination forest is correct for the
+arcs introduced in its tree.** -/
+example {X : Type u} [DecidableEq X] [Fintype X] {parent : X → Option X} {S : Schedule X}
+    (U : ℕ → List State) (hU : ∀ b s, s ∈ U b ↔ s ∈ allStates b) (cov : X → X → Bool)
+    (hasym : ∀ x y, cov x y = true → cov y x = false) (hS : IsSched parent S) (v0 : X) :
+    ∀ i, i < S.length → Correct (arcsTree v0 S cov i) (bagp v0 S i)
+      ((store U cov v0 S).getD i []) :=
+  store_correct U hU cov hasym hS
+
+/-- **The programme computes the greatest size of a realized selection**, for a relation of arcs
+with a labeling strictly increasing on all its arcs. -/
+example {X : Type u} [DecidableEq X] [Fintype X] {parent : X → Option X} {S : Schedule X}
+    (hS : IsSched parent S) (cov : X → X → Bool)
+    (hasym : ∀ x y, cov x y = true → cov y x = false)
+    (hcomp : ∀ x y, cov x y = true → Anc parent x y ∨ Anc parent y x)
+    (l0 : X → ℕ) (hl0 : ∀ x y, cov x y = true → l0 x < l0 y)
+    (U : ℕ → List State) (hU : ∀ b s, s ∈ U b ↔ s ∈ allStates b) (v0 : X) :
+    run U cov v0 S = maxSel cov :=
+  run_eq_maxSel hS cov hasym hcomp l0 hl0 U hU v0
+
+/-- **The programme computes the greatest number of bumps.** On a schedule of an elimination
+forest of the covers of a strict order, the programme's value is the greatest number of bumps
+of a linear extension. -/
+example {X : Type u} [DecidableEq X] [Fintype X] {lt : X → X → Prop} [DecidableRel lt]
+    [IsStrictOrder X lt] {parent : X → Option X} {S : Schedule X}
+    (hcomp : ∀ x y, coversB lt x y = true → Anc parent x y ∨ Anc parent y x)
+    (hS : IsSched parent S) (v0 : X) :
+    run allStates (coversB lt) v0 S = maxBumps (R := lt) univ :=
+  run_eq_maxBumps hcomp hS v0
+
 /-! ### Computable checks -/
 
 -- The bump count of a list, its jumps, its successors, the built rows of a lift, and the
