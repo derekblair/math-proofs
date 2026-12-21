@@ -926,4 +926,220 @@ theorem arcsFold_correct (U : ℕ → List State) (cov : V → V → Bool) {a : 
 
 end Fold
 
+
+/-! ### The tables of the schedule -/
+
+section Store
+
+variable {V : Type*} [DecidableEq V] [Fintype V]
+
+variable {parent : V → Option V} {S : Schedule V} {v0 : V}
+
+omit [Fintype V] in
+/-- Equal lists of vertices, compared position by position. -/
+theorem eqV_iff (v0 : V) (l l' : List V) : eqV v0 l l' = true ↔ l = l' := by
+  induction l generalizing l' with
+  | nil => cases l' <;> simp [eqV]
+  | cons x l ih =>
+    cases l' with
+    | nil => simp [eqV]
+    | cons y l' =>
+      have h1 : decide ((x :: l).length = (y :: l').length) = decide (l.length = l'.length) := by
+        simp only [List.length_cons, decide_eq_decide]
+        exact Nat.add_left_inj
+      have h2 : ((List.range (x :: l).length).all fun k =>
+            decide ((x :: l).getD k v0 = (y :: l').getD k v0)) =
+          (decide (x = y) && (List.range l.length).all fun k => decide (l.getD k v0 = l'.getD k v0)) := by
+        rw [List.length_cons, all_range_succ]
+        simp only [List.getD_cons_zero, List.getD_cons_succ]
+      unfold eqV
+      rw [h1, h2, Bool.and_left_comm]
+      simp only [Bool.and_eq_true, List.all_eq_true, decide_eq_true_eq]
+      constructor
+      · rintro ⟨rfl, hlen, hall⟩
+        exact congrArg _ (ext_getD v0 hlen fun k hk => hall k (List.mem_range.2 hk))
+      · intro h
+        obtain ⟨rfl, rfl⟩ := List.cons.inj h
+        exact ⟨rfl, rfl, fun k _ => rfl⟩
+
+omit [Fintype V] in
+/-- A position is a child of another when its chain of ancestors is the bag of the other. -/
+theorem isChild_iff {j i : ℕ} : isChild v0 S j i = true ↔ anc v0 S j = bagp v0 S i := by
+  simp only [isChild, Bool.and_eq_true, decide_eq_true_eq, eqV_iff, anc, bagp, vtx]
+  constructor
+  · rintro ⟨-, h⟩
+    exact h
+  · intro h
+    refine ⟨?_, h⟩
+    have hn := congrArg List.length h
+    simp only [List.length_append, List.length_singleton] at hn
+    omega
+
+omit [Fintype V] in
+theorem isChild_eq (v0 : V) (S : Schedule V) (i : ℕ) :
+    (List.range i).filter (fun j => isChild v0 S j i) = kids v0 S i := by
+  unfold kids
+  refine List.filter_congr fun j _ => ?_
+  cases h : isChild v0 S j i with
+  | true => rw [isChild_iff.1 h]; simp
+  | false =>
+      exact (decide_eq_false (fun h' => absurd (isChild_iff.2 h') (by rw [h]; simp))).symm
+
+omit [DecidableEq V] [Fintype V] in
+/-- Reading a prefix at a position of the prefix. -/
+theorem getD_take {α : Type*} (d : α) {l : List α} {i j : ℕ} (hj : j < i) :
+    (l.take i).getD j d = l.getD j d := by
+  rw [List.getD_eq_getElem?_getD, List.getD_eq_getElem?_getD, List.getElem?_take_of_lt hj]
+
+omit [DecidableEq V] [Fintype V] in
+/-- Reading an extended list at a position of the list. -/
+theorem getD_append_left {α : Type*} (d : α) {l l' : List α} {j : ℕ}
+    (hj : j < l.length) : (l ++ l').getD j d = l.getD j d := by
+  rw [List.getD_eq_getElem?_getD, List.getD_eq_getElem?_getD]
+  have h1 : j < (l ++ l').length := by simp; omega
+  rw [List.getElem?_eq_getElem h1, List.getElem_append_left hj]
+  have h2 : j < l.length := hj
+  rw [List.getElem?_eq_getElem h2]
+
+omit [DecidableEq V] [Fintype V] in
+/-- The entry at a position of a list written as a list with one more entry. -/
+theorem getD_append_right {α : Type*} (S : List α) (p : α) (d : α) :
+    (S ++ [p]).getD S.length d = p := by
+  rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by simp),
+    List.getElem_append_right (by simp), List.getElem_singleton (by simp), Option.getD_some]
+
+omit [Fintype V] in
+/-- One more entry in the schedule gives one more table, computed from the tables before. -/
+theorem store_append_one (U : ℕ → List State) (cov : V → V → Bool) (v0 : V) (S : Schedule V)
+    (p : V × List V) :
+    store U cov v0 (S ++ [p]) = store U cov v0 S ++ [nodeTab U cov p.2 p.1
+      (((List.range S.length).filter fun j => isChild v0 (S ++ [p]) j S.length).map fun j =>
+        (store U cov v0 S).getD j [])] := by
+  unfold store
+  have hl : (S ++ [p]).length = S.length + 1 := by simp
+  rw [hl, List.range_succ, List.foldl_append]
+  simp only [List.foldl_cons, List.foldl_nil]
+  -- the steps before the last one read the entries of S only
+  have hsteps : ∀ (st : List Table) (i : ℕ), i < S.length →
+      st ++ [nodeTab U cov ((S ++ [p]).getD i (v0, [])).2 ((S ++ [p]).getD i (v0, [])).1
+        (((List.range i).filter fun j => isChild v0 (S ++ [p]) j i).map fun j => st.getD j [])] =
+      st ++ [nodeTab U cov (S.getD i (v0, [])).2 (S.getD i (v0, [])).1
+        (((List.range i).filter fun j => isChild v0 S j i).map fun j => st.getD j [])] := by
+    intro st i hi
+    have hchild : ∀ j (hj : j < i), isChild v0 (S ++ [p]) j i = isChild v0 S j i := by
+      intro j hj
+      unfold isChild
+      rw [getD_append_left _ (by omega), getD_append_left _ hi]
+    rw [getD_append_left _ hi]
+    refine congrArg _ ?_
+    rw [← List.filter_congr (fun j hj => hchild j (List.mem_range.1 hj))]
+  rw [List.foldl_ext _ _ _ (fun st i hi => hsteps st i (List.mem_range.1 hi)), getD_append_right]
+
+omit [Fintype V] in
+/-- A schedule has one table per entry. -/
+theorem store_length (U : ℕ → List State) (cov : V → V → Bool) (v0 : V) (S : Schedule V) :
+    (store U cov v0 S).length = S.length := by
+  induction S using List.reverseRecOn with
+  | nil => rfl
+  | append_singleton S p ih =>
+      rw [store_append_one, List.length_append, List.length_singleton, ih]
+      simp
+
+omit [Fintype V] in
+/-- The tables of a schedule start with the tables of a prefix of it. -/
+theorem store_take_append (U : ℕ → List State) (cov : V → V → Bool) (v0 : V) :
+    ∀ (S₂ S₁ : Schedule V), (store U cov v0 (S₁ ++ S₂)).take S₁.length = store U cov v0 S₁ := by
+  intro S₂
+  induction S₂ with
+  | nil =>
+      intro S₁
+      rw [List.append_nil]
+      exact List.take_of_length_le (by rw [store_length])
+  | cons p S₂ ih =>
+      intro S₁
+      have h1 : S₁ ++ p :: S₂ = (S₁ ++ [p]) ++ S₂ := by simp
+      have h2 := ih (S₁ ++ [p])
+      have hlen : List.length (S₁ ++ [p]) = List.length S₁ + 1 := by simp
+      rw [hlen] at h2
+      calc (store U cov v0 (S₁ ++ p :: S₂)).take S₁.length
+          = (store U cov v0 ((S₁ ++ [p]) ++ S₂)).take S₁.length := by rw [← h1]
+        _ = ((store U cov v0 ((S₁ ++ [p]) ++ S₂)).take (List.length S₁ + 1)).take S₁.length := by
+            rw [List.take_take]
+            simp
+        _ = (store U cov v0 (S₁ ++ [p])).take S₁.length := by rw [h2]
+        _ = store U cov v0 S₁ := by
+            rw [store_append_one, List.take_append, store_length,
+              List.take_of_length_le (by rw [store_length]), Nat.sub_self, List.take_zero,
+              List.append_nil]
+
+omit [Fintype V] in
+/-- The last table of a schedule ending with `p` is the table of `p`. -/
+theorem store_last (U : ℕ → List State) (cov : V → V → Bool) (v0 : V) (S : Schedule V)
+    (p : V × List V) :
+    (store U cov v0 (S ++ [p])).getD S.length [] = nodeTab U cov p.2 p.1
+      (((List.range S.length).filter fun j => isChild v0 (S ++ [p]) j S.length).map fun j =>
+        (store U cov v0 S).getD j []) := by
+  rw [store_append_one, ← store_length, getD_append_right]
+
+omit [Fintype V] in
+/-- The table at a position is computed from the tables of the positions before it. -/
+theorem store_nth (U : ℕ → List State) (cov : V → V → Bool) (v0 : V) (S : Schedule V) (i : ℕ)
+    (hi : i < S.length) :
+    (store U cov v0 S).getD i [] = nodeTab U cov (anc v0 S i) (vtx v0 S i)
+      ((kids v0 S i).map fun j => (store U cov v0 S).getD j []) := by
+  have hsplit : S = (S.take i ++ [S[i]'hi]) ++ S.drop (i + 1) := by
+    rw [List.append_assoc, List.singleton_append, ← List.drop_eq_getElem_cons hi]
+    exact (List.take_append_drop i S).symm
+  have htake : (store U cov v0 S).take (i + 1) = store U cov v0 (S.take i ++ [S[i]'hi]) := by
+    have h1 := store_take_append U cov v0 (S.drop (i + 1)) (S.take i ++ [S[i]'hi])
+    have hlen : (S.take i ++ [S[i]'hi]).length = i + 1 := by simp; omega
+    rw [hlen] at h1
+    conv_lhs => rw [hsplit]
+    exact h1
+  -- the table at i is the last table of the schedule cut after i
+  have hgetD : (store U cov v0 S).getD i [] =
+      (store U cov v0 (S.take i ++ [S[i]'hi])).getD i [] := by
+    calc (store U cov v0 S).getD i [] = ((store U cov v0 S).take (i + 1)).getD i [] :=
+          (getD_take ([] : Table) (Nat.lt_succ_self i)).symm
+      _ = _ := by rw [htake]
+  have hlen' : (S.take i).length = i := by rw [List.length_take]; omega
+  have hlast := store_last U cov v0 (S.take i) (S[i]'hi)
+  rw [hlen'] at hlast
+  -- the entries of the cut schedule agree with those of the schedule before i, and at i
+  have hentry : ∀ j (hj : j < i),
+      (S.take i ++ [S[i]'hi]).getD j (v0, []) = S.getD j (v0, []) := fun j hj =>
+    (getD_append_left _ (by rw [hlen']; exact hj)).trans (getD_take _ hj)
+  have hself : (S.take i ++ [S[i]'hi]).getD i (v0, []) = S.getD i (v0, []) := by
+    have h1 := getD_append_right (S.take i) (S[i]'hi) (v0, [])
+    rw [hlen'] at h1
+    rw [h1, List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hi, Option.getD_some]
+  have hchild : ∀ j (hj : j < i),
+      isChild v0 (S.take i ++ [S[i]'hi]) j i = isChild v0 S j i := by
+    intro j hj
+    unfold isChild
+    rw [hentry j hj, hself]
+  have hk : (List.range i).filter (fun j => isChild v0 (S.take i ++ [S[i]'hi]) j i) = kids v0 S i := by
+    rw [← isChild_eq]
+    refine List.filter_congr fun j hj => ?_
+    exact hchild j (List.mem_range.1 hj)
+  rw [hk] at hlast
+  -- the tables of the cut schedule before i are the tables of the schedule
+  have htab : ∀ j (hj : j < i),
+      (store U cov v0 (S.take i)).getD j [] = (store U cov v0 S).getD j [] := by
+    intro j hj
+    have h1 := store_take_append U cov v0 (S.drop i) (S.take i)
+    rw [hlen', List.take_append_drop] at h1
+    calc (store U cov v0 (S.take i)).getD j [] = ((store U cov v0 S).take i).getD j [] := by rw [h1]
+      _ = (store U cov v0 S).getD j [] := getD_take ([] : Table) hj
+  have hsi : (S[i]'hi : V × List V) = (vtx v0 S i, anc v0 S i) := by
+    unfold vtx anc
+    rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hi, Option.getD_some]
+  rw [hgetD, hlast, hsi]
+  have hmap : (kids v0 S i).map (fun j => (store U cov v0 (S.take i)).getD j []) =
+      (kids v0 S i).map (fun j => (store U cov v0 S).getD j []) :=
+    List.map_congr_left fun j hj => htab j ((List.mem_range.1 (List.mem_filter.1 hj).1))
+  exact congrArg _ hmap
+
+end Store
+
 end HasseJump
