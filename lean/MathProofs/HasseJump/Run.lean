@@ -1498,4 +1498,152 @@ theorem arcsTree_cov (hS : IsSched parent S) (cov : V → V → Bool)
 
 end Roots
 
+
+
+/-! ### The programme computes the optimum -/
+
+section Opt
+
+variable {V : Type*} [DecidableEq V] [Fintype V]
+
+variable {parent : V → Option V} {S : Schedule V} {v0 : V}
+
+/-- The size of a selection when it is realized for `cov`, and zero otherwise. -/
+noncomputable def sizeIf (cov S : V → V → Bool) : ℕ :=
+  @ite _ (∃ lam, Real cov S lam) (Classical.propDecidable _) (cardRel S) 0
+
+/-- The greatest size of a selection realized for a relation of arcs. -/
+noncomputable def maxSel (cov : V → V → Bool) : ℕ := Finset.sup Finset.univ (sizeIf cov)
+
+theorem le_maxSel {cov : V → V → Bool} {S : V → V → Bool} {lam : V → ℕ} (h : Real cov S lam) :
+    cardRel S ≤ maxSel cov := by
+  refine le_trans (le_of_eq (ite_eq_left (c := ∃ lam, Real cov S lam) (t := cardRel S) (e := 0)
+    (h := Classical.propDecidable _) ⟨lam, h⟩).symm) ?_
+  exact Finset.le_sup (f := sizeIf cov) (b := S) (Finset.mem_univ _)
+
+theorem maxSel_le {cov : V → V → Bool} {m : ℕ} (h : ∀ S lam, Real cov S lam → cardRel S ≤ m) :
+    maxSel cov ≤ m := by
+  refine Finset.sup_le ?_
+  intro S _
+  show sizeIf cov S ≤ m
+  unfold sizeIf
+  split
+  · rename_i hreal
+    obtain ⟨lam, hreal⟩ := hreal
+    exact h S lam hreal
+  · exact Nat.zero_le _
+
+omit [Fintype V] in
+/-- An arc is introduced in one tree only: two trees of roots sharing an arc are the same
+tree. -/
+theorem arcsTree_inj_root (hS : IsSched parent S) {i i' : ℕ} (hi : i ∈ roots v0 S)
+    (hi' : i' ∈ roots v0 S) (cov : V → V → Bool) {x y : V}
+    (h : arcsTree v0 S cov i x y = true) (h' : arcsTree v0 S cov i' x y = true) : i = i' := by
+  obtain ⟨⟨k, hk, hkx⟩, -, -⟩ := arcsTree_ends hS hi cov h
+  obtain ⟨⟨k', hk', hkx'⟩, -, -⟩ := arcsTree_ends hS hi' cov h'
+  have hkk' : k = k' := vtx_inj hS (mem_tree.1 hk).1 (mem_tree.1 hk').1 (hkx.trans hkx'.symm)
+  exact tree_roots_disjoint hS hi hi' hk (hkk' ▸ hk')
+
+/-- A selection cut along a relation of arcs. -/
+def piece (S E : V → V → Bool) : V → V → Bool := fun x y => S x y && E x y
+
+omit [DecidableEq V] [Fintype V] in
+theorem piece_true {S E : V → V → Bool} {x y : V} :
+    piece S E x y = true ↔ S x y = true ∧ E x y = true := by
+  simp [piece]
+
+/-- The arcs of the trees of the roots of a list. -/
+def arcsRoots (v0 : V) (S : Schedule V) (cov : V → V → Bool) (rs : List ℕ) : V → V → Bool :=
+  bigOr (rs.map (arcsTree v0 S cov))
+
+omit [Fintype V] in
+theorem arcsRoots_true (v0 : V) (S : Schedule V) (cov : V → V → Bool) (rs : List ℕ) (x y : V) :
+    arcsRoots v0 S cov rs x y = true ↔ ∃ i ∈ rs, arcsTree v0 S cov i x y = true := by
+  unfold arcsRoots
+  rw [bigOr_true]
+  constructor
+  · rintro ⟨E, hE, h⟩
+    obtain ⟨i, hi, rfl⟩ := List.mem_map.1 hE
+    exact ⟨i, hi, h⟩
+  · rintro ⟨i, hi, h⟩
+    exact ⟨_, List.mem_map.2 ⟨i, hi, rfl⟩, h⟩
+
+omit [DecidableEq V] [Fintype V] in
+theorem roots_nodup (v0 : V) (S : Schedule V) : (roots v0 S).Nodup := (List.nodup_range).filter _
+
+/-- **A selection covered by the trees of a list of distinct roots is the disjoint union of
+its pieces.** -/
+theorem cardRel_split (hS : IsSched parent S) (cov : V → V → Bool) (rs : List ℕ) :
+    rs.Nodup → (∀ i ∈ rs, i ∈ roots v0 S) → ∀ R : V → V → Bool,
+      (∀ x y, R x y = true → ∃ i ∈ rs, arcsTree v0 S cov i x y = true) →
+      cardRel R = (rs.map fun i => cardRel (piece R (arcsTree v0 S cov i))).sum := by
+  induction rs with
+  | nil =>
+      intro _ _ R hcov
+      have h0 : cardRel R = 0 := by
+        refine cardRel_eq_zero fun x y => Bool.eq_false_iff.2 fun hs => ?_
+        obtain ⟨i, hi, -⟩ := hcov x y hs
+        exact absurd hi List.not_mem_nil
+      simp [h0]
+  | cons i rs ih =>
+      intro hnd hroots R hcov
+      have hni : i ∉ rs := (List.nodup_cons.1 hnd).1
+      have hdisj : ∀ x y, arcsTree v0 S cov i x y = true → arcsRoots v0 S cov rs x y = false := by
+        intro x y h1
+        refine Bool.eq_false_iff.2 fun h2 => ?_
+        obtain ⟨i', hi', h1'⟩ := (arcsRoots_true _ _ _ _ _ _).1 h2
+        have hinj := arcsTree_inj_root hS (hroots i List.mem_cons_self)
+          (hroots i' (List.mem_cons_of_mem _ hi')) cov h1 h1'
+        exact hni (hinj ▸ hi')
+      have hsplit : cardRel R = cardRel (piece R (arcsTree v0 S cov i)) +
+          cardRel (piece R (arcsRoots v0 S cov rs)) := by
+        refine cardRel_eq_cardRel_add_cardRel (fun x y => ?_) ?_
+        · constructor
+          · intro hs
+            obtain ⟨j, hj, hjxy⟩ := hcov x y hs
+            rcases List.mem_cons.1 hj with rfl | hj
+            · exact Or.inl (piece_true.2 ⟨hs, hjxy⟩)
+            · exact Or.inr (piece_true.2 ⟨hs, (arcsRoots_true _ _ _ _ _ _).2 ⟨j, hj, hjxy⟩⟩)
+          · rintro (h1 | h2)
+            · exact (piece_true.1 h1).1
+            · exact (piece_true.1 h2).1
+        · intro x y h1
+          rw [piece_true] at h1
+          rw [piece, hdisj x y h1.2, Bool.and_false]
+      have hih : cardRel (piece R (arcsRoots v0 S cov rs)) =
+          (rs.map fun j =>
+            cardRel (piece (piece R (arcsRoots v0 S cov rs)) (arcsTree v0 S cov j))).sum := by
+        refine ih (List.nodup_cons.1 hnd).2 (fun j hj => hroots j (List.mem_cons_of_mem _ hj)) _ ?_
+        intro x y hs
+        obtain ⟨h, ha⟩ := piece_true.1 hs
+        obtain ⟨j, hj, ha⟩ := (arcsRoots_true _ _ _ _ _ _).1 ha
+        exact ⟨j, hj, ha⟩
+      have hpcard : ∀ j ∈ rs,
+          cardRel (piece (piece R (arcsRoots v0 S cov rs)) (arcsTree v0 S cov j)) =
+            cardRel (piece R (arcsTree v0 S cov j)) := by
+        intro j hj
+        congr 1
+        funext x y
+        refine bool_eq_of_iff ?_
+        simp only [piece_true]
+        constructor
+        · rintro ⟨⟨h1, h2⟩, h3⟩
+          exact ⟨h1, h3⟩
+        · rintro ⟨h1, h3⟩
+          exact ⟨⟨h1, (arcsRoots_true _ _ _ _ _ _).2 ⟨j, hj, h3⟩⟩, h3⟩
+      rw [hsplit, List.map_cons, List.sum_cons, hih,
+        List.map_congr_left (fun j hj => hpcard j hj)]
+
+/-- **Every selection inside the relation is the disjoint union of its pieces along the trees
+of the roots.** -/
+theorem cardRel_split_roots (hS : IsSched parent S) (cov : V → V → Bool)
+    (hasym : ∀ x y, cov x y = true → cov y x = false)
+    (hcomp : ∀ x y, cov x y = true → Anc parent x y ∨ Anc parent y x)
+    (R : V → V → Bool) (hsub : ∀ x y, R x y = true → cov x y = true) :
+    cardRel R = ((roots v0 S).map fun i => cardRel (piece R (arcsTree v0 S cov i))).sum :=
+  cardRel_split hS cov (roots v0 S) (roots_nodup v0 S) (fun _ hi => hi) R
+    (fun x y hs => arcsTree_cov hS cov hasym hcomp (hsub x y hs))
+
+end Opt
+
 end HasseJump
