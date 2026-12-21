@@ -685,4 +685,245 @@ theorem arcsTree_eq (hS : IsSched parent S) {i : ℕ} (hi : i < S.length) (cov :
 
 end Tree
 
+
+/-! ### Introducing the arcs between a vertex and its ancestors -/
+
+section Fold
+
+variable {V : Type*} [DecidableEq V] [Fintype V]
+
+/-- The arcs between `v` and the first `m` vertices of `a`. -/
+def arcsTo (cov : V → V → Bool) (a : List V) (v : V) (m : ℕ) : V → V → Bool :=
+  fun x y => cov x y && (decide (x = v ∧ y ∈ a.take m) || decide (y = v ∧ x ∈ a.take m))
+
+omit [Fintype V] in
+theorem arcsTo_true {cov : V → V → Bool} {a : List V} {v : V} {m : ℕ} {x y : V} :
+    arcsTo cov a v m x y = true ↔
+      cov x y = true ∧ ((x = v ∧ y ∈ a.take m) ∨ (y = v ∧ x ∈ a.take m)) := by
+  simp only [arcsTo, Bool.and_eq_true, Bool.or_eq_true_iff, decide_eq_true_eq]
+
+omit [DecidableEq V] [Fintype V] in
+/-- Two Booleans that hold of the same conditions are equal. -/
+theorem bool_eq_of_iff {a b : Bool} (h : a = true ↔ b = true) : a = b := by
+  cases a <;> cases b <;> simp_all
+
+omit [Fintype V] in
+theorem arcsTo_zero (cov : V → V → Bool) (a : List V) (v : V) : arcsTo cov a v 0 = noArcs := by
+  funext x y
+  simp [arcsTo, noArcs]
+
+omit [Fintype V] in
+theorem arcsTo_full (cov : V → V → Bool) (a : List V) (v : V) :
+    arcsTo cov a v a.length =
+      fun x y => cov x y && (decide (x = v ∧ y ∈ a) || decide (y = v ∧ x ∈ a)) := by
+  funext x y
+  rw [arcsTo]
+  exact congrArg _ (by rw [List.take_length])
+
+omit [Fintype V] in
+/-- The `m`-th step adds the arcs between `v` and `a[m]`. -/
+theorem arcsTo_succ (cov : V → V → Bool) (a : List V) (v : V) {m : ℕ} (hm : m < a.length)
+    (x y : V) :
+    arcsTo cov a v (m + 1) x y = (arcsTo cov a v m x y ||
+      (cov x y && decide (x = v ∧ y = a[m])) || (cov x y && decide (y = v ∧ x = a[m]))) := by
+  have ht : a.take (m + 1) = a.take m ++ [a[m]] := by
+    rw [List.take_add_one, List.getElem?_eq_getElem hm]
+    rfl
+  simp only [arcsTo, ht, List.mem_append, List.mem_singleton]
+  by_cases hc : cov x y = true
+  · rw [hc]
+    refine bool_eq_of_iff ?_
+    simp only [Bool.or_eq_true_iff, Bool.and_eq_true, decide_eq_true_eq]
+    tauto
+  · rw [Bool.eq_false_iff.2 hc]
+    simp only [Bool.false_and, Bool.or_false]
+
+omit [Fintype V] in
+/-- The element at position `m` is not among the first `m` elements. -/
+theorem not_mem_take_self {a : List V} {m : ℕ} (ha : a.Nodup) (hm : m < a.length) :
+    a[m] ∉ a.take m := by
+  rw [List.mem_take_iff_idxOf_lt (List.getElem_mem hm)]
+  have h := List.get_idxOf ha ⟨m, hm⟩
+  rw [List.get_eq_getElem] at h
+  rw [h]
+  exact Nat.lt_irrefl m
+
+omit [Fintype V] in
+/-- The arcs of the first `m` steps do not contain the arc from `v` to `a[m]`, nor the other
+one. -/
+theorem arcsTo_new (cov : V → V → Bool) (a : List V) (v : V) {m : ℕ} (ha : a.Nodup)
+    (hm : m < a.length) (hv : v ∉ a) (x y : V)
+    (hxy : (x = v ∧ y = a[m]) ∨ (y = v ∧ x = a[m])) :
+    arcsTo cov a v m x y = false := by
+  have h1 : decide (v = v ∧ a[m] ∈ a.take m) = false :=
+    decide_eq_false (fun h => not_mem_take_self ha hm h.2)
+  have h2 : decide (a[m] = v ∧ v ∈ a.take m) = false :=
+    decide_eq_false (fun h => hv (h.1 ▸ List.getElem_mem hm))
+  rw [arcsTo]
+  rcases hxy with hxy | hxy
+  · rw [hxy.1, hxy.2, h1, h2]
+    simp
+  · rw [hxy.1, hxy.2, h1, h2]
+    simp
+
+omit [Fintype V] in
+/-- Selecting the arc from `v` to `a[m]`. -/
+theorem arcsTo_succ_fst (cov : V → V → Bool) (a : List V) (v : V) {m : ℕ} (ha : a.Nodup)
+    (hm : m < a.length) (hv : v ∉ a) (h1 : cov v a[m] = true) (h2 : cov a[m] v = false) :
+    arcsTo cov a v (m + 1) = addArc (arcsTo cov a v m) v a[m] := by
+  funext x y
+  rw [arcsTo_succ cov a v hm x y]
+  unfold addArc
+  have ham : a[m] ≠ v := fun h => hv (h ▸ List.getElem_mem hm)
+  by_cases hxy : x = v ∧ y = a[m]
+  · rw [hxy.1, hxy.2, arcsTo_new cov a v ha hm hv v a[m] (Or.inl ⟨rfl, rfl⟩), h1,
+      decide_eq_true (⟨rfl, rfl⟩ : v = v ∧ a[m] = a[m]),
+      decide_eq_false (fun h : a[m] = v ∧ v = a[m] => ham h.1)]
+    rfl
+  · rw [decide_eq_false hxy]
+    by_cases hyx : y = v ∧ x = a[m]
+    · rw [hyx.1, hyx.2, h2]
+      simp
+    · rw [decide_eq_false hyx]
+      simp only [Bool.and_false, Bool.or_false]
+
+omit [Fintype V] in
+/-- Selecting the arc from `a[m]` to `v`. -/
+theorem arcsTo_succ_snd (cov : V → V → Bool) (a : List V) (v : V) {m : ℕ} (ha : a.Nodup)
+    (hm : m < a.length) (hv : v ∉ a) (h1 : cov v a[m] = false) (h2 : cov a[m] v = true) :
+    arcsTo cov a v (m + 1) = addArc (arcsTo cov a v m) a[m] v := by
+  funext x y
+  rw [arcsTo_succ cov a v hm x y]
+  unfold addArc
+  have ham : a[m] ≠ v := fun h => hv (h ▸ List.getElem_mem hm)
+  by_cases hxy : y = v ∧ x = a[m]
+  · rw [hxy.1, hxy.2, arcsTo_new cov a v ha hm hv a[m] v (Or.inr ⟨rfl, rfl⟩), h2,
+      decide_eq_true (⟨rfl, rfl⟩ : v = v ∧ a[m] = a[m]),
+      decide_eq_false (fun h : a[m] = v ∧ v = a[m] => ham h.1),
+      decide_eq_true (⟨rfl, rfl⟩ : a[m] = a[m] ∧ v = v)]
+    rfl
+  · rw [decide_eq_false hxy, decide_eq_false (fun h : x = a[m] ∧ y = v => hxy ⟨h.2, h.1⟩)]
+    by_cases hyx : x = v ∧ y = a[m]
+    · rw [hyx.1, hyx.2, h1]
+      simp
+    · rw [decide_eq_false hyx]
+      simp only [Bool.and_false, Bool.or_false]
+
+omit [Fintype V] in
+/-- Neither arc is selected. -/
+theorem arcsTo_succ_none (cov : V → V → Bool) (a : List V) (v : V) {m : ℕ} (ha : a.Nodup)
+    (hm : m < a.length) (hv : v ∉ a) (h1 : cov v a[m] = false) (h2 : cov a[m] v = false) :
+    arcsTo cov a v (m + 1) = arcsTo cov a v m := by
+  funext x y
+  rw [arcsTo_succ cov a v hm x y]
+  by_cases hxy : (x = v ∧ y = a[m]) ∨ (y = v ∧ x = a[m])
+  · obtain hxy | hxy := hxy
+    · rw [hxy.1, hxy.2, arcsTo_new cov a v ha hm hv v a[m] (Or.inl ⟨rfl, rfl⟩), h1]
+      simp only [Bool.false_and, Bool.or_false]
+    · rw [hxy.1, hxy.2, arcsTo_new cov a v ha hm hv a[m] v (Or.inr ⟨rfl, rfl⟩), h2]
+      simp only [Bool.false_and, Bool.or_false]
+  · rw [decide_eq_false (fun h => hxy (Or.inl h)), decide_eq_false (fun h => hxy (Or.inr h))]
+    simp only [Bool.and_false, Bool.or_false]
+
+omit [DecidableEq V] [Fintype V] in
+/-- The fold of `arcsFold` on the bag `a ++ [v]`. -/
+theorem arcsFold_eq (U : ℕ → List State) (cov : V → V → Bool) (a : List V) (v : V) (T : Table) :
+    arcsFold (U (a.length + 1)) cov (a ++ [v]) v T = (List.range a.length).foldl
+      (fun T k => bif cov v (a.getD k v) then arcStep (U (a.length + 1)) a.length k T
+        else bif cov (a.getD k v) v then arcStep (U (a.length + 1)) k a.length T else T) T := by
+  unfold arcsFold
+  have hl : (a ++ [v]).length - 1 = a.length := by simp
+  rw [hl]
+  refine List.foldl_ext _ _ _ ?_
+  intro T k hk
+  have hk' : k < a.length := by simpa using hk
+  have hlen : (a ++ [v]).length = a.length + 1 := by simp
+  rw [List.getD_eq_getElem?_getD, List.getD_eq_getElem?_getD,
+    List.getElem?_eq_getElem (l := a ++ [v]) (by rw [hlen]; exact Nat.lt_succ_of_lt hk'),
+    List.getElem?_eq_getElem (l := a) hk', Option.getD_some, Option.getD_some,
+    List.getElem_append_left hk']
+
+/-- **The fold that introduces the arcs between `v` and the vertices of `a` keeps the table
+correct.** The relation `E` of the arcs introduced before has no arc between `v` and `a`, and
+`cov` is asymmetric. -/
+theorem arcsFold_correct (U : ℕ → List State) (cov : V → V → Bool) {a : List V} {v : V}
+    (ha : a.Nodup) (hv : v ∉ a) (hasym : ∀ x y, cov x y = true → cov y x = false)
+    (E : V → V → Bool) (hE : ∀ z ∈ a, E v z = false ∧ E z v = false) {T : Table}
+    (hT : Correct E (a ++ [v]) T) (hU : ∀ s, s ∈ U (a.length + 1) ↔ s ∈ allStates (a.length + 1)) :
+    Correct (unionR E (arcsTo cov a v a.length)) (a ++ [v])
+      (arcsFold (U (a.length + 1)) cov (a ++ [v]) v T) := by
+  have hb : (a ++ [v]).Nodup := List.nodup_append.2 ⟨ha, List.nodup_singleton v,
+    fun x hx y hy h => hv (show v ∈ a by rw [← List.mem_singleton.1 hy, ← h]; exact hx)⟩
+  have hget : ∀ k (hk : k < a.length), (a ++ [v])[k]'(by simp; omega) = a[k]'hk := fun k hk =>
+    List.getElem_append_left hk
+  have hlast : (a ++ [v])[a.length] = v := List.getElem_concat_length rfl (by simp)
+  have hU' : ∀ s, s ∈ U (a ++ [v]).length ↔ s ∈ allStates (a ++ [v]).length := by
+    simpa using hU
+  have hl2 : (a ++ [v]).length = a.length + 1 := by simp
+  have key : ∀ m, m ≤ a.length → Correct (unionR E (arcsTo cov a v m)) (a ++ [v])
+      ((List.range m).foldl
+        (fun T k => bif cov v (a.getD k v) then arcStep (U (a.length + 1)) a.length k T
+          else bif cov (a.getD k v) v then arcStep (U (a.length + 1)) k a.length T else T) T) := by
+    intro m
+    induction m with
+    | zero =>
+        have he : unionR E (arcsTo cov a v 0) = E := by
+          rw [arcsTo_zero]
+          funext x y
+          simp [unionR, noArcs]
+        simpa [he] using hT
+    | succ m ih =>
+        intro hm
+        have hm' : m < a.length := Nat.lt_of_succ_le hm
+        have h1 := ih (Nat.le_of_lt hm')
+        simp only [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil,
+          List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hm', Option.getD_some]
+        cases h1m : cov v a[m] with
+        | true =>
+            -- the arc from v to a[m]
+            have h2m : cov a[m] v = false := hasym v a[m] h1m
+            simp only [Bool.cond_true]
+            have hnew : unionR E (arcsTo cov a v m) v a[m] = false := by
+              rw [unionR, (hE a[m] (List.getElem_mem hm')).1, Bool.false_or]
+              exact arcsTo_new cov a v ha hm' hv v a[m] (Or.inl ⟨rfl, rfl⟩)
+            have hfold := arcStep_correct (a ++ [v]) hb (unionR E (arcsTo cov a v m)) v a[m]
+              a.length m (by simp) (by simp; omega) hlast (hget m hm') hnew hU' h1
+            have heq : addArc (unionR E (arcsTo cov a v m)) v a[m] =
+                unionR E (arcsTo cov a v (m + 1)) := by
+              funext x y
+              simp only [arcsTo_succ_fst cov a v ha hm' hv h1m h2m, unionR, addArc, Bool.or_assoc]
+            rw [heq] at hfold
+            rw [hl2] at hfold
+            exact hfold
+        | false =>
+            simp only [Bool.cond_false]
+            cases h2m : cov a[m] v with
+            | true =>
+                -- the arc from a[m] to v
+                simp only [Bool.cond_true]
+                have hnew : unionR E (arcsTo cov a v m) a[m] v = false := by
+                  rw [unionR, (hE a[m] (List.getElem_mem hm')).2, Bool.false_or]
+                  exact arcsTo_new cov a v ha hm' hv a[m] v (Or.inr ⟨rfl, rfl⟩)
+                have hfold := arcStep_correct (a ++ [v]) hb (unionR E (arcsTo cov a v m)) a[m] v
+                  m a.length (by simp; omega) (by simp) (hget m hm') hlast hnew hU' h1
+                have heq : addArc (unionR E (arcsTo cov a v m)) a[m] v =
+                    unionR E (arcsTo cov a v (m + 1)) := by
+                  funext x y
+                  simp only [arcsTo_succ_snd cov a v ha hm' hv h1m h2m, unionR, addArc, Bool.or_assoc]
+                rw [heq] at hfold
+                rw [hl2] at hfold
+                exact hfold
+            | false =>
+                -- nothing
+                simp only [Bool.cond_false]
+                have heq : unionR E (arcsTo cov a v m) = unionR E (arcsTo cov a v (m + 1)) := by
+                  rw [arcsTo_succ_none cov a v ha hm' hv h1m h2m]
+                rw [heq] at h1
+                exact h1
+  have hf := key a.length le_rfl
+  rw [arcsFold_eq]
+  exact hf
+
+end Fold
+
 end HasseJump
