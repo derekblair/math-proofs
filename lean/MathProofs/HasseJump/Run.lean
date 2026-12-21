@@ -1364,4 +1364,138 @@ theorem store_correct (U : ℕ → List State) (hU : ∀ b s, s ∈ U b ↔ s �
 
 end Correct
 
+
+/-! ### The roots of the schedule -/
+
+section Roots
+
+variable {V : Type*} [DecidableEq V] [Fintype V]
+
+variable {parent : V → Option V} {S : Schedule V} {v0 : V}
+
+/-- The roots of the schedule: the positions without ancestors. -/
+def roots (v0 : V) (S : Schedule V) : List ℕ :=
+  (List.range S.length).filter fun i => (S.getD i (v0, [])).2.length == 0
+
+omit [DecidableEq V] [Fintype V] in
+theorem mem_roots {i : ℕ} : i ∈ roots v0 S ↔ i < S.length ∧ anc v0 S i = [] := by
+  simp only [roots, List.mem_filter, List.mem_range, anc, beq_iff_eq, List.length_eq_zero_iff]
+
+omit [DecidableEq V] [Fintype V] in
+theorem roots_pos {i : ℕ} (hi : i ∈ roots v0 S) : i < S.length := (mem_roots.1 hi).1
+
+omit [Fintype V] in
+/-- The programme is the sum over the roots of the maxima of their tables. -/
+theorem run_eq (U : ℕ → List State) (cov : V → V → Bool) (v0 : V) (S : Schedule V) :
+    run U cov v0 S =
+      ((roots v0 S).map fun i => maxList (((store U cov v0 S).getD i []).map Prod.snd)).sum := rfl
+
+omit [DecidableEq V] [Fintype V] in
+/-- The bag of a root is the root alone. -/
+theorem bagp_root {i : ℕ} (hroot : anc v0 S i = []) : bagp v0 S i = [vtx v0 S i] := by
+  rw [bagp_eq, hroot, List.nil_append]
+
+omit [Fintype V] in
+/-- A vertex scheduled without ancestors is at a root. -/
+theorem root_of_entry (hS : IsSched parent S) {r : V} (hr : (r, []) ∈ S) :
+    ∃ i, i ∈ roots v0 S ∧ vtx v0 S i = r ∧ anc v0 S i = [] := by
+  obtain ⟨i, hi, hv, ha⟩ := idx_of_entry hS hr
+  exact ⟨i, (mem_roots (v0 := v0)).2 ⟨hi, ha⟩, hv, ha⟩
+
+omit [Fintype V] in
+/-- A root is in its own tree, and its bag is a prefix of the bag of every position of its
+tree. -/
+theorem self_mem_tree {i : ℕ} (hi : i < S.length) (hroot : anc v0 S i = []) :
+    i ∈ tree v0 S i := (mem_tree (v0 := v0)).2 ⟨hi, by rw [bagp_root hroot]⟩
+
+omit [Fintype V] in
+/-- **Every position is in the tree of a root.** -/
+theorem mem_tree_roots (hS : IsSched parent S) {j : ℕ} (hj : j < S.length) :
+    ∃ i ∈ roots v0 S, j ∈ tree v0 S i := by
+  have hmem : (vtx v0 S j, anc v0 S j) ∈ S := sched_entry_at hj
+  rcases han : anc v0 S j with _ | ⟨r, a⟩
+  · exact ⟨j, (mem_roots (v0 := v0)).2 ⟨hj, han⟩, self_mem_tree hj han⟩
+  · rw [han] at hmem
+    obtain ⟨i, hi, hv, har⟩ := root_of_entry hS (chain_head_root hS hmem).2
+    refine ⟨i, hi, (mem_tree (v0 := v0)).2 ⟨hj, ?_⟩⟩
+    show bagp v0 S i <+: bagp v0 S j
+    rw [bagp_root har, bagp_eq, han, ← hv]
+    exact ⟨a ++ [vtx v0 S j], rfl⟩
+
+omit [Fintype V] in
+/-- **The trees of two roots are disjoint.** -/
+theorem tree_roots_disjoint (hS : IsSched parent S) {i i' k : ℕ} (hi : i ∈ roots v0 S)
+    (hi' : i' ∈ roots v0 S) (hk : k ∈ tree v0 S i) (hk' : k ∈ tree v0 S i') : i = i' := by
+  have h1 := (mem_tree (v0 := v0)).1 hk
+  have h2 := (mem_tree (v0 := v0)).1 hk'
+  rw [bagp_root (mem_roots.1 hi).2] at h1
+  rw [bagp_root (mem_roots.1 hi').2] at h2
+  have h3 : [vtx v0 S i] = [vtx v0 S i'] := by
+    rcases List.prefix_or_prefix_of_prefix h1.2 h2.2 with hp | hp
+    · exact List.IsPrefix.eq_of_length hp rfl
+    · exact (List.IsPrefix.eq_of_length hp rfl).symm
+  have h4 : vtx v0 S i = vtx v0 S i' := List.singleton_inj.1 h3
+  exact vtx_inj hS (roots_pos hi) (roots_pos hi') h4
+
+omit [Fintype V] in
+/-- The ends of an arc of the tree of a root are vertices of the tree, and the arc is an arc
+of the relation. -/
+theorem arcsTree_ends (hS : IsSched parent S) {i : ℕ} (hi : i ∈ roots v0 S) (cov : V → V → Bool)
+    {x y : V} (hxy : arcsTree v0 S cov i x y = true) :
+    (∃ k ∈ tree v0 S i, vtx v0 S k = x) ∧ (∃ k ∈ tree v0 S i, vtx v0 S k = y) ∧ cov x y = true := by
+  obtain ⟨E, hE, hjxy⟩ := (bigOr_true _ x y).1 hxy
+  obtain ⟨j, hj, rfl⟩ := List.mem_map.1 hE
+  have hcov : cov x y = true := by
+    simp only [arcsAt, Bool.and_eq_true] at hjxy
+    exact hjxy.1
+  have hend : ∀ z ∈ anc v0 S j, ∃ k ∈ tree v0 S i, vtx v0 S k = z := by
+    intro z hz
+    rcases mem_bag_or_tree hS hj hz with h | ⟨k, hk, hkv⟩
+    · rw [bagp_root (mem_roots.1 hi).2, List.mem_singleton] at h
+      exact ⟨i, self_mem_tree (roots_pos hi) (mem_roots.1 hi).2, h.symm⟩
+    · exact ⟨k, hk, hkv⟩
+  obtain ⟨hx, hy⟩ | ⟨hy, hx⟩ := arcsAt_mem hjxy
+  · exact ⟨⟨j, hj, hx.symm⟩, hend y hy, hcov⟩
+  · exact ⟨hend x hx, ⟨j, hj, hy.symm⟩, hcov⟩
+
+omit [Fintype V] in
+/-- **Every arc of the relation is introduced in the tree of a root**: the two ends of an arc
+are ancestor and descendant. -/
+theorem arcsTree_cov (hS : IsSched parent S) (cov : V → V → Bool)
+    (hasym : ∀ x y, cov x y = true → cov y x = false)
+    (hcomp : ∀ x y, cov x y = true → Anc parent x y ∨ Anc parent y x) {x y : V}
+    (hxy : cov x y = true) :
+    ∃ i ∈ roots v0 S, arcsTree v0 S cov i x y = true := by
+  have hne : x ≠ y := fun h => by
+    rw [h] at hxy
+    rw [hasym y y hxy] at hxy
+    exact Bool.noConfusion hxy
+  rcases hcomp x y hxy with hanc | hanc
+  · -- y is an ancestor of x: the arc is introduced at the position of x
+    obtain ⟨a, hmem⟩ := sched_entry_of_mem (hS.total x)
+    have hy : y ∈ a := by
+      rcases chain_of_anc (hS.chain _ hmem) hanc with h | h
+      · exact absurd h (Ne.symm hne)
+      · exact h
+    obtain ⟨j, hj, hv, ha⟩ := idx_of_entry (v0 := v0) hS hmem
+    have harc : arcsAt v0 S cov j x y = true := by
+      simp only [arcsAt, Bool.and_eq_true, Bool.or_eq_true_iff, Bool.and_eq_true,
+        decide_eq_true_eq, hv, ha, hy, hxy, and_true, true_or]
+    obtain ⟨i, hi, hjt⟩ := mem_tree_roots hS hj
+    exact ⟨i, hi, (bigOr_true _ x y).2 ⟨_, List.mem_map.2 ⟨j, hjt, rfl⟩, harc⟩⟩
+  · -- x is an ancestor of y: the arc is introduced at the position of y
+    obtain ⟨b, hmemy⟩ := sched_entry_of_mem (hS.total y)
+    have hx : x ∈ b := by
+      rcases chain_of_anc (hS.chain _ hmemy) hanc with h | h
+      · exact absurd h hne
+      · exact h
+    obtain ⟨j, hj, hv, hb⟩ := idx_of_entry (v0 := v0) hS hmemy
+    have harc : arcsAt v0 S cov j x y = true := by
+      simp only [arcsAt, Bool.and_eq_true, Bool.or_eq_true_iff, Bool.and_eq_true,
+        decide_eq_true_eq, hv, hb, hx, hxy, and_true, or_true]
+    obtain ⟨i, hi, hjt⟩ := mem_tree_roots hS hj
+    exact ⟨i, hi, (bigOr_true _ x y).2 ⟨_, List.mem_map.2 ⟨j, hjt, rfl⟩, harc⟩⟩
+
+end Roots
+
 end HasseJump
