@@ -8,6 +8,7 @@ import MathProofs.URMTreewidth.NiceTD
 import MathProofs.URMTreewidth.State
 import MathProofs.URMTreewidth.Realize
 import MathProofs.URMTreewidth.DP
+import MathProofs.URMTreewidth.Recover
 import MathProofs.URMTreewidth.Reduction
 import MathProofs.URMTreewidth.Counting
 import MathProofs.URMTreewidth.CountDP

@@ -23,6 +23,18 @@ def recoverSigned (w : Sym2 V → ℤ) (td : NiceTD V) (es : List (Sym2 V)) :=
   let A := es.toFinset
   pruneChoices (signedOptimizer w td) (signedOptimizer w td A) es A
 
+/-- Transition evaluations for the initial solve and the deletion probes.
+This counts a table once per call, with no charge for list or set operations. -/
+def recoveryWork (td : NiceTD V) : List (Sym2 V) → ℕ
+  | [] => dpWork td
+  | _ :: es => recoveryWork td es + dpWork td
+
+theorem recoveryWork_eq (td : NiceTD V) (es : List (Sym2 V)) :
+    recoveryWork td es = (es.length + 1) * dpWork td := by
+  induction es with
+  | nil => simp [recoveryWork]
+  | cons e es ih => simp only [recoveryWork, ih, List.length_cons, Nat.add_mul, one_mul]
+
 variable [Fintype V] {G : SimpleGraph V} {t : ℕ} {td : NiceTD V}
 
 private theorem prune_spec (h : NiceTD.RootValid G t td) (w : Sym2 V → ℤ)
@@ -84,9 +96,10 @@ theorem recoverSigned_optimal (h : NiceTD.RootValid G t td) (w : Sym2 V → ℤ)
     (es : List (Sym2 V)) (hall : es.toFinset = td.introEdges) :
     IsUniquelyRestricted G (recoverSigned w td es) ∧
     (∀ N, IsUniquelyRestricted G N → signedWeight w N ≤ signedWeight w (recoverSigned w td es)) ∧
-    dpWork td ≤ td.nodeCount * dpStepBound t := by
+    recoveryWork td es ≤ (es.length + 1) * (td.nodeCount * dpStepBound t) := by
   obtain ⟨_, hu, _, hmax⟩ := recoverSigned_spec h w es
-  refine ⟨hu, fun N hn => hmax N ?_ hn, dpWork_le h.1⟩
+  rw [recoveryWork_eq]
+  refine ⟨hu, fun N hn => hmax N ?_ hn, Nat.mul_le_mul_left _ (dpWork_le h.1)⟩
   rw [hall]
   intro e he
   have hm := hn.1.1 e he
