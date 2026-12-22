@@ -216,7 +216,8 @@ def quadruples(target):
             else:
                 source, offset = data, first
             reps = [(i, labs, leaf) for i, (g, labs, leaf) in enumerate(source, offset)
-                    if tuple(g) == v and any(len(u) == 4 and signature(v, u) == sig for u in labs)]
+                    if tuple(g) == v and (source is not data or
+                        any(len(u) == 4 and signature(v, u) == sig for u in labs))]
             cases = [([6 + (a == i) for a in cover.MARKS], [t]) for i in cover.MARKS]
             text, n = cover.module(3, j, v, reps, cases=cases, counts=counts, suffix=f"_four{m}")
             name = f"RamseyCover131T3V{j:02d}Four{m}"
