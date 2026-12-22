@@ -40,7 +40,7 @@ theorem halves_spec (s : Finset (Fin (2^(m+1)))) (h : s.card = 2^m) :
   dsimp only
   rw [collect_spec,collect_spec]
   constructor
-  · simp only [← left,first,Finset.coe_orderIsoOfFin_apply,Finset.listMap_orderEmbOfFin_finRange]
+  · simp only [show ∀ i, halves m (.inl i) = left m i from fun _ => rfl,first,Finset.coe_orderIsoOfFin_apply,Finset.listMap_orderEmbOfFin_finRange]
   · simp only [hr,Finset.listMap_orderEmbOfFin_finRange]
 
 /-- Count index equalities and parity updates. Sweep the whole image table
@@ -63,10 +63,11 @@ theorem parity_spec (l : List (Fin n)) (f : Perm (Fin n))
     have h (x) (hx : (swap i (f i) * f) x ≠ x) : x ∈ l := by
       obtain ⟨a,b⟩ := ne_and_ne_of_swap_mul_apply_ne_self hx
       exact List.mem_of_ne_of_mem b (hf x a)
-    rw [parity,ih _ h,sign_mul,List.length_cons,Nat.succ_mul,Nat.add_comm (2*n+2)]
+    rw [parity,ih _ h,Perm.sign_mul,List.length_cons,Nat.succ_mul l.length,Nat.add_comm (2*n+2)]
+    dsimp only
     by_cases he : i = f i
-    · rw [if_pos he,← he,swap_self,sign_one,one_mul]
-    · rw [if_neg he,sign_swap he,neg_one_mul,neg_neg]
+    · rw [ite_eq_left he,← he,swap_self,← Perm.one_def,Perm.sign_one,one_mul]
+    · rw [ite_eq_right he,sign_swap he,neg_one_mul,neg_neg]
 
 theorem shuffle_sign (s : Finset (Fin (2^(m+1)))) (h : s.card = 2^m) :
     parity (List.finRange _) (shuffle s h) =
@@ -84,12 +85,12 @@ theorem indexCost_le (m : ℕ) : indexCost m ≤ 8*(2^m)^2 := by
   | zero => simp [indexCost]
   | succ m ih =>
     rw [indexCost,pow_succ]
-    have h : 1 ≤ (2:ℕ)^m := Nat.one_le_pow _ _ (by decide)
+    have h : 1 ≤ (2:ℕ)^m := Nat.succ_le_of_lt (by positivity)
     nlinarith [Nat.mul_le_mul_left (2^m) h]
 
 theorem combined_le (b m : ℕ) :
     allCost b m + 2*indexCost m ≤
-      (76*b+1332000)*48^(m/2)*Rank48.price b + 16*(2^m)^2 := by
+      (76*b+1332000)*48^(m/2)*SevenWords.price b + 16*(2^m)^2 := by
   have := allCost_le b m
   have := indexCost_le m
   omega
