@@ -532,29 +532,26 @@ theorem place_eq {pos : X → ℕ} {n : ℕ} (hsurj : ∀ t < n, ∃ a, pos a = 
   rfl
 
 omit [DecidableEq X] in
-/-- **The bump arcs of a dense position map form a feasible selection.** The labeling counts,
+/-- **Any subset of the bump arcs of a dense position map forms a feasible selection.** The labeling counts,
 for every element, the selected arcs that end at or before its position, and subtracts this
 count from the position: a bump arc ties its ends, and along an unselected cover the positions
 increase by more than the number of bump arcs in between, since otherwise the cover would
 contain an intermediate element, or would itself be a bump. -/
-theorem selOf_feasible [DecidableRel lt] {pos : X → ℕ} {n : ℕ} (hinj : Function.Injective pos)
+theorem subset_selOf_feasible [DecidableRel lt] {pos : X → ℕ} {n : ℕ} (hinj : Function.Injective pos)
     (hsurj : ∀ t < n, ∃ a, pos a = t) (hbnd : ∀ a, pos a < n)
-    (hres : ∀ a b, lt a b → pos a < pos b) :
-    Feasible (coversB lt) (selOf lt pos) := by
+    (hres : ∀ a b, lt a b → pos a < pos b)
+    {S : X → X → Bool} (hsucc : ∀ x y, S x y = true → pos x + 1 = pos y ∧ lt x y) :
+    Feasible (coversB lt) S := by
   classical
-  have hsucc : ∀ x y, selOf lt pos x y = true → pos x + 1 = pos y ∧ lt x y :=
-    fun x y h => (selOf_eq_true lt).1 h
-  have hsel : ∀ x y, pos x + 1 = pos y → lt x y → selOf lt pos x y = true :=
-    fun x y h1 h2 => (selOf_eq_true lt).2 ⟨h1, h2⟩
-  have hout : OutOk (selOf lt pos) := fun x y z hy hz => hinj (by
+  have hout : OutOk S := fun x y z hy hz => hinj (by
     have h1 := (hsucc x y hy).1
     have h2 := (hsucc x z hz).1
     omega)
-  have hin : InOk (selOf lt pos) := fun x y z hy hz => hinj (by
+  have hin : InOk S := fun x y z hy hz => hinj (by
     have h1 := (hsucc y x hy).1
     have h2 := (hsucc z x hz).1
     omega)
-  have hsub : ∀ x y, selOf lt pos x y = true → coversB lt x y = true := by
+  have hsub : ∀ x y, S x y = true → coversB lt x y = true := by
     intro x y hy
     obtain ⟨h1, h2⟩ := hsucc x y hy
     refine (coversB_eq_true lt).2 ⟨h2, fun z hz1 hz2 => ?_⟩
@@ -562,24 +559,24 @@ theorem selOf_feasible [DecidableRel lt] {pos : X → ℕ} {n : ℕ} (hinj : Fun
     have p2 := hres z y hz2
     omega
   refine ⟨hsub, hout, hin, ?_⟩
-  set c : ℕ → ℕ := fun t => ((arcsOf (selOf lt pos)).filter fun q => pos q.2 ≤ t).card with hc
+  set c : ℕ → ℕ := fun t => ((arcsOf S).filter fun q => pos q.2 ≤ t).card with hc
   have hinj' : ∀ t : ℕ, Set.InjOn (fun q : X × X => pos q.1)
-      ↑((arcsOf (selOf lt pos)).filter fun q => pos q.2 ≤ t) := fun t p hp q hq he => by
+      ↑((arcsOf S).filter fun q => pos q.2 ≤ t) := fun t p hp q hq he => by
     rw [Finset.mem_coe] at hp hq
     have hp1 := mem_arcsOf.1 (Finset.mem_filter.1 hp).1
     have hq1 := mem_arcsOf.1 (Finset.mem_filter.1 hq).1
     have h1 : p.1 = q.1 := hinj he
     exact Prod.ext h1 (hout p.1 p.2 q.2 hp1 (h1 ▸ hq1))
-  have hctails : ∀ t : ℕ, ((arcsOf (selOf lt pos)).filter fun q => pos q.2 ≤ t).card =
+  have hctails : ∀ t : ℕ, ((arcsOf S).filter fun q => pos q.2 ≤ t).card =
       (Finset.image (fun q : X × X => pos q.1)
-        ((arcsOf (selOf lt pos)).filter fun q => pos q.2 ≤ t)).card :=
+        ((arcsOf S).filter fun q => pos q.2 ≤ t)).card :=
     fun t => (Finset.card_image_of_injOn (hinj' t)).symm
   have hcbound : ∀ t : ℕ, c t ≤ t := by
     intro t
-    show ((arcsOf (selOf lt pos)).filter fun q => pos q.2 ≤ t).card ≤ t
+    show ((arcsOf S).filter fun q => pos q.2 ≤ t).card ≤ t
     rw [hctails]
     calc (Finset.image (fun q : X × X => pos q.1)
-          ((arcsOf (selOf lt pos)).filter fun q => pos q.2 ≤ t)).card
+          ((arcsOf S).filter fun q => pos q.2 ≤ t)).card
         ≤ (Finset.range t).card := Finset.card_le_card (fun i hi => by
           obtain ⟨q, hq, rfl⟩ := Finset.mem_image.1 hi
           rw [Finset.mem_range]
@@ -591,20 +588,20 @@ theorem selOf_feasible [DecidableRel lt] {pos : X → ℕ} {n : ℕ} (hinj : Fun
     (Finset.subset_iff.2 fun q hq => Finset.mem_filter.2 ⟨(Finset.mem_filter.1 hq).1, by
       have := (Finset.mem_filter.1 hq).2; omega⟩)
   have hcsplit : ∀ t t' : ℕ, t ≤ t' → c t' = c t +
-      ((arcsOf (selOf lt pos)).filter fun q => t < pos q.2 ∧ pos q.2 ≤ t').card := by
+      ((arcsOf S).filter fun q => t < pos q.2 ∧ pos q.2 ≤ t').card := by
     intro t t' h
     have hcard := Finset.card_filter_add_card_filter_not
-      (s := (arcsOf (selOf lt pos)).filter fun q => pos q.2 ≤ t') (fun q : X × X => pos q.2 ≤ t)
+      (s := (arcsOf S).filter fun q => pos q.2 ≤ t') (fun q : X × X => pos q.2 ≤ t)
     simp only [hc]
-    have e1 : ((arcsOf (selOf lt pos)).filter fun q => pos q.2 ≤ t').filter
-        (fun q => pos q.2 ≤ t) = (arcsOf (selOf lt pos)).filter fun q => pos q.2 ≤ t := by
+    have e1 : ((arcsOf S).filter fun q => pos q.2 ≤ t').filter
+        (fun q => pos q.2 ≤ t) = (arcsOf S).filter fun q => pos q.2 ≤ t := by
       ext q
       simp only [Finset.mem_filter]
       constructor
       · rintro ⟨⟨h1, h2⟩, h3⟩; exact ⟨h1, h3⟩
       · rintro ⟨h1, h2⟩; exact ⟨⟨h1, by omega⟩, h2⟩
-    have e2 : {q ∈ (arcsOf (selOf lt pos)).filter fun q => pos q.2 ≤ t' | ¬pos q.2 ≤ t} =
-        (arcsOf (selOf lt pos)).filter fun q => t < pos q.2 ∧ pos q.2 ≤ t' := by
+    have e2 : {q ∈ (arcsOf S).filter fun q => pos q.2 ≤ t' | ¬pos q.2 ≤ t} =
+        (arcsOf S).filter fun q => t < pos q.2 ∧ pos q.2 ≤ t' := by
       ext q
       simp only [Finset.mem_filter]
       constructor
@@ -617,9 +614,9 @@ theorem selOf_feasible [DecidableRel lt] {pos : X → ℕ} {n : ℕ} (hinj : Fun
   simp only [hlam]
   have hxy : Covers lt x y := (coversB_eq_true lt).1 hcov
   have hpxy : pos x < pos y := hres x y hxy.1
-  by_cases hselxy : selOf lt pos x y = true
+  by_cases hselxy : S x y = true
   · have h1 : pos x + 1 = pos y := (hsucc x y hselxy).1
-    have hsingle : ((arcsOf (selOf lt pos)).filter fun q => pos x < pos q.2 ∧ pos q.2 ≤ pos x + 1) =
+    have hsingle : ((arcsOf S).filter fun q => pos x < pos q.2 ∧ pos q.2 ≤ pos x + 1) =
         {(x, y)} := by
       ext q
       rw [Finset.mem_singleton, Finset.mem_filter]
@@ -646,12 +643,12 @@ theorem selOf_feasible [DecidableRel lt] {pos : X → ℕ} {n : ℕ} (hinj : Fun
       · exact pos_place hsurj _
       · exact absurd ht (by assumption)
     have hpleq : ∀ a (ha : pos a < n), pl (pos a) = a := fun a ha => hinj (hplpos _ ha)
-    have hAcard : ((arcsOf (selOf lt pos)).filter fun q => pos x ≤ pos q.1 ∧ pos q.1 < pos x + d).card
+    have hAcard : ((arcsOf S).filter fun q => pos x ≤ pos q.1 ∧ pos q.1 < pos x + d).card
         < d := by
       by_contra hcon
-      have hdA : d ≤ ((arcsOf (selOf lt pos)).filter fun q => pos x ≤ pos q.1 ∧
+      have hdA : d ≤ ((arcsOf S).filter fun q => pos x ≤ pos q.1 ∧
           pos q.1 < pos x + d).card := le_of_not_gt hcon
-      set A := (arcsOf (selOf lt pos)).filter fun q => pos x ≤ pos q.1 ∧ pos q.1 < pos x + d with hA
+      set A := (arcsOf S).filter fun q => pos x ≤ pos q.1 ∧ pos q.1 < pos x + d with hA
       have hIcard : (Finset.image (fun q : X × X => pos q.1) A).card = A.card :=
         Finset.card_image_of_injOn (fun p hp q hq he => by
           rw [Finset.mem_coe] at hp hq
@@ -669,7 +666,7 @@ theorem selOf_feasible [DecidableRel lt] {pos : X → ℕ} {n : ℕ} (hinj : Fun
         omega
       have hIeq : Finset.image (fun q : X × X => pos q.1) A = Finset.Icc (pos x) (pos x + d - 1) :=
         Finset.eq_of_subset_of_card_le hIsub (le_trans (le_of_eq (Nat.card_Icc _ _)) (by omega))
-      have hstep : ∀ i (hi : i < d), selOf lt pos (pl (pos x + i)) (pl (pos x + i + 1)) = true := by
+      have hstep : ∀ i (hi : i < d), S (pl (pos x + i)) (pl (pos x + i + 1)) = true := by
         intro i hi
         have hmem : pos x + i ∈ Finset.image (fun q : X × X => pos q.1) A := by
           rw [hIeq, Finset.mem_Icc]
@@ -728,8 +725,8 @@ theorem selOf_feasible [DecidableRel lt] {pos : X → ℕ} {n : ℕ} (hinj : Fun
         exact (hxy.2 _ hz1 hz2).elim
 
     have hcdiff := hcsplit (pos x) (pos x + d) (by omega)
-    have hAeq : ((arcsOf (selOf lt pos)).filter fun q => pos x < pos q.2 ∧ pos q.2 ≤ pos x + d) =
-        (arcsOf (selOf lt pos)).filter fun q => pos x ≤ pos q.1 ∧ pos q.1 < pos x + d := by
+    have hAeq : ((arcsOf S).filter fun q => pos x < pos q.2 ∧ pos q.2 ≤ pos x + d) =
+        (arcsOf S).filter fun q => pos x ≤ pos q.1 ∧ pos q.1 < pos x + d := by
       ext q
       simp only [Finset.mem_filter]
       constructor
@@ -744,12 +741,20 @@ theorem selOf_feasible [DecidableRel lt] {pos : X → ℕ} {n : ℕ} (hinj : Fun
     rw [← hPy]
     omega
 
+omit [DecidableEq X] in
+theorem selOf_feasible [DecidableRel lt] {pos : X → ℕ} {n : ℕ} (hinj : Function.Injective pos)
+    (hsurj : ∀ t < n, ∃ a, pos a = t) (hbnd : ∀ a, pos a < n)
+    (hres : ∀ a b, lt a b → pos a < pos b) :
+    Feasible (coversB lt) (selOf lt pos) := by
+  exact subset_selOf_feasible hinj hsurj hbnd hres (fun _ _ h => (selOf_eq_true lt).1 h)
+
 /-! ### Every feasible selection is realized -/
 
 /-- **Every feasible selection is below the bumps of a linear extension.** The extension lists
 the levels of a labeling in increasing order, each level by `chainList`. -/
-theorem feasible_realized [DecidableRel lt] {S : X → X → Bool} (hF : Feasible (coversB lt) S) :
-    ∃ w, w ∈ exts lt univ ∧ cardRel S ≤ bumps lt w := by
+theorem feasible_witness [DecidableRel lt] {S : X → X → Bool} (hF : Feasible (coversB lt) S) :
+    ∃ w, w ∈ exts lt univ ∧ (∀ x y, S x y = true → selOf lt (posUnder w) x y = true) ∧
+      cardRel S ≤ bumps lt w := by
   classical
   obtain ⟨hsub, hout, hin, ⟨lam, hlab⟩⟩ := hF
   have hlt : ∀ x y, S x y = true → lt x y := fun x y h =>
@@ -763,7 +768,7 @@ theorem feasible_realized [DecidableRel lt] {S : X → X → Bool} (hF : Feasibl
       ⟨List.nodup_nil, h2, List.Pairwise.nil⟩
     have hcard : cardRel S = 0 := by
       rw [cardRel, arcsOf, h0]; simp
-    exact ⟨[], mem_exts.2 hext, by rw [hcard]; simp⟩
+    exact ⟨[], mem_exts.2 hext, fun x => False.elim (List.not_mem_nil ((h2 x).2 (mem_univ x))), by rw [hcard]; simp⟩
   · have himgne : (univ.image lam).Nonempty := Finset.image_nonempty.2 hne
     obtain ⟨m, hle⟩ : ∃ m, ∀ x : X, lam x ≤ m :=
       ⟨(univ.image lam).max' himgne, fun x => Finset.le_max' _ _ (Finset.mem_image.2 ⟨x, mem_univ x, rfl⟩)⟩
@@ -850,21 +855,29 @@ theorem feasible_realized [DecidableRel lt] {S : X → X → Bool} (hF : Feasibl
       omega
     have hwext : w ∈ exts lt univ :=
       mem_exts.2 ⟨hndw, fun x => by simp [hwmem x], (pairwise_covers_iff hndw hwmem).1 hpw⟩
-    refine ⟨w, hwext, ?_⟩
-    have hsbump : tailsOf S ⊆ bumpStarts lt w := by
-      intro x hx
-      obtain ⟨y, hy⟩ := mem_tailsOf.1 hx
+    have hadj : ∀ x y, S x y = true → w.idxOf x + 1 = w.idxOf y := by
+      intro x y hy
       have hlam : lam x = lam y := (hlab x y (hsub x y hy)).1 hy
       have hcons := (hu (lam x)).2.2 x y hy rfl
       have hx' : x ∈ u (lam x) := (hmemu _ x).2 rfl
       have hy' : y ∈ u (lam x) := by rw [hlam]; exact (hmemu _ y).2 rfl
       have hx'' := hidxF (lam x) x (hle x) hx'
       have hy'' := hidxF (lam x) y (hle x) hy'
+      omega
+    refine ⟨w, hwext, fun x y hy => (selOf_eq_true lt).2 ⟨hadj x y hy, hlt x y hy⟩, ?_⟩
+    have hsbump : tailsOf S ⊆ bumpStarts lt w := by
+      intro x hx
+      obtain ⟨y, hy⟩ := mem_tailsOf.1 hx
       rw [bumpStarts, Finset.mem_filter, List.mem_toFinset]
-      exact ⟨hwmem x, y, ((nextOf_eq_some_iff hndw).2 ⟨hwmem x, hwmem y, by omega⟩), hlt x y hy⟩
+      exact ⟨hwmem x, y, ((nextOf_eq_some_iff hndw).2 ⟨hwmem x, hwmem y, hadj x y hy⟩), hlt x y hy⟩
     calc cardRel S = (tailsOf S).card := cardRel_eq_card_tailsOf S hout
       _ ≤ (bumpStarts lt w).card := Finset.card_le_card hsbump
       _ = bumps lt w := (bumps_eq_card_filter hndw).symm
+
+theorem feasible_realized [DecidableRel lt] {S : X → X → Bool} (hF : Feasible (coversB lt) S) :
+    ∃ w, w ∈ exts lt univ ∧ cardRel S ≤ bumps lt w := by
+  obtain ⟨w, hw, _, h⟩ := feasible_witness hF
+  exact ⟨w, hw, h⟩
 
 /-- **Some feasible selection has the greatest number of bumps**: the bump arcs of an optimal
 extension. -/
