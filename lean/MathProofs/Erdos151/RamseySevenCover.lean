@@ -22,6 +22,8 @@ import MathProofs.Erdos151.RamseyCover131T3V00Shifted
 import MathProofs.Erdos151.RamseyCover131T3V01Anchor
 import MathProofs.Erdos151.RamseyCover131T3V01Disjoint
 import MathProofs.Erdos151.RamseyCover131T3V01Distinct
+import MathProofs.Erdos151.RamseyCover131T3V01Ends
+import MathProofs.Erdos151.RamseyCover131T3V01First
 import MathProofs.Erdos151.RamseyCover131T3V01Last
 import MathProofs.Erdos151.RamseyCover131T3V01Middle
 import MathProofs.Erdos151.RamseyCover131T3V01Outer
@@ -32,10 +34,12 @@ import MathProofs.Erdos151.RamseyCover131T3V01Reuse11
 import MathProofs.Erdos151.RamseyCover131T3V01Reuse25
 import MathProofs.Erdos151.RamseyCover131T3V01Reuse41
 import MathProofs.Erdos151.RamseyCover131T3V01Sixth
+import MathProofs.Erdos151.RamseyCover131T3V01Twins
 import MathProofs.Erdos151.RamseyCover131T3V02
 import MathProofs.Erdos151.RamseyCover131T3V02Anchor
 import MathProofs.Erdos151.RamseyCover131T3V02Disjoint
 import MathProofs.Erdos151.RamseyCover131T3V02Distinct
+import MathProofs.Erdos151.RamseyCover131T3V02Ends
 import MathProofs.Erdos151.RamseyCover131T3V02EqualQuad
 import MathProofs.Erdos151.RamseyCover131T3V02Last
 import MathProofs.Erdos151.RamseyCover131T3V02Other
@@ -44,8 +48,10 @@ import MathProofs.Erdos151.RamseyCover131T3V02Reuse11
 import MathProofs.Erdos151.RamseyCover131T3V02Reuse25
 import MathProofs.Erdos151.RamseyCover131T3V02Reuse35
 import MathProofs.Erdos151.RamseyCover131T3V02Sixth
+import MathProofs.Erdos151.RamseyCover131T3V02Twins
 import MathProofs.Erdos151.RamseyCover131T3V03Disjoint
 import MathProofs.Erdos151.RamseyCover131T3V03Distinct
+import MathProofs.Erdos151.RamseyCover131T3V03Ends
 import MathProofs.Erdos151.RamseyCover131T3V03EqualQuad
 import MathProofs.Erdos151.RamseyCover131T3V03Last
 import MathProofs.Erdos151.RamseyCover131T3V03Other
@@ -56,10 +62,13 @@ import MathProofs.Erdos151.RamseyCover131T3V03Reuse25
 import MathProofs.Erdos151.RamseyCover131T3V03Reuse35
 import MathProofs.Erdos151.RamseyCover131T3V03Reuse41
 import MathProofs.Erdos151.RamseyCover131T3V03Sixth
+import MathProofs.Erdos151.RamseyCover131T3V03Twins
 import MathProofs.Erdos151.RamseyCover131T3V04Anchor
 import MathProofs.Erdos151.RamseyCover131T3V04Disjoint
 import MathProofs.Erdos151.RamseyCover131T3V04Distinct
+import MathProofs.Erdos151.RamseyCover131T3V04Ends
 import MathProofs.Erdos151.RamseyCover131T3V04EqualQuad
+import MathProofs.Erdos151.RamseyCover131T3V04First
 import MathProofs.Erdos151.RamseyCover131T3V04Last
 import MathProofs.Erdos151.RamseyCover131T3V04Other
 import MathProofs.Erdos151.RamseyCover131T3V04Outer
@@ -69,10 +78,13 @@ import MathProofs.Erdos151.RamseyCover131T3V04Reuse25
 import MathProofs.Erdos151.RamseyCover131T3V04Reuse35
 import MathProofs.Erdos151.RamseyCover131T3V04Reuse41
 import MathProofs.Erdos151.RamseyCover131T3V04Sixth
+import MathProofs.Erdos151.RamseyCover131T3V04Twins
 import MathProofs.Erdos151.RamseyCover131T3V05
 import MathProofs.Erdos151.RamseyCover131T3V05Anchor
 import MathProofs.Erdos151.RamseyCover131T3V05Disjoint
 import MathProofs.Erdos151.RamseyCover131T3V05Distinct
+import MathProofs.Erdos151.RamseyCover131T3V05Ends
+import MathProofs.Erdos151.RamseyCover131T3V05First
 import MathProofs.Erdos151.RamseyCover131T3V05Last
 import MathProofs.Erdos151.RamseyCover131T3V05Other
 import MathProofs.Erdos151.RamseyCover131T3V05Outer
@@ -82,8 +94,9 @@ import MathProofs.Erdos151.RamseyCover131T3V05Reuse25
 import MathProofs.Erdos151.RamseyCover131T3V05Reuse35
 import MathProofs.Erdos151.RamseyCover131T3V05Reuse41
 import MathProofs.Erdos151.RamseyCover131T3V05Sixth
+import MathProofs.Erdos151.RamseyCover131T3V05Twins
 
-/-! Subtract 1380 ordered groups from the coverage obligation. -/
+/-! Subtract 1890 ordered groups from the coverage obligation. -/
 namespace Erdos151
 
 /-- The five sorted vectors for which we check both orders of all distinct pairs containing mask 7. -/
@@ -110,10 +123,10 @@ def Cnt.Distinct37 (ts : List ℕ) : Prop :=
   ts = [7,50] ∨ ts = [50,7] ∨ ts = [7,52] ∨ ts = [52,7] ∨
   ts = [7,56] ∨ ts = [56,7]
 
-/-- After sorting, the exceptional vector allows every placement of a repeated triple. -/
+/-- All six vectors allow every placement of a repeated triple. -/
 def Cnt.Checked37 (v ts : List ℕ) : Prop :=
   (v = [4,3,3,3,3,3] ∧ Cnt.Repeated37 ts) ∨
-  (Cnt.DistinctSizes37 v ∧ (ts = [7,7] ∨ ts = [35,35] ∨ ts = [56,56] ∨ ts = [15] ∨ Cnt.Distinct37 ts))
+  (Cnt.DistinctSizes37 v ∧ (Cnt.Repeated37 ts ∨ ts = [15] ∨ Cnt.Distinct37 ts))
 
 theorem Cnt.Repeated37.group {ts : List ℕ} (ht : Cnt.Repeated37 ts) (i : Fin 6) :
     Cnt.Group 262 7 (Cnt.seven i) [4,3,3,3,3,3] ts := by
@@ -259,9 +272,9 @@ theorem Cnt.Repeated37.group {ts : List ℕ} (ht : Cnt.Repeated37 ts) (i : Fin 6
     · exact cover3_00_repeat56_4_56_56
     · exact cover3_00_repeat56_5_56_56
 
-theorem group37_443332 {ts : List ℕ} (ht : ts = [7,7] ∨ ts = [35,35] ∨ ts = [56,56] ∨ ts = [15] ∨ Cnt.Distinct37 ts)
+theorem group37_443332 {ts : List ℕ} (ht : Cnt.Repeated37 ts ∨ ts = [15] ∨ Cnt.Distinct37 ts)
     (i : Fin 6) : Cnt.Group 262 7 (Cnt.seven i) [4,4,3,3,3,2] ts := by
-  rcases ht with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  rcases ht with (rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl) | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
   · fin_cases i
     · exact cover3_01_repeated_0_7_7
     · exact cover3_01_repeated_1_7_7
@@ -270,12 +283,131 @@ theorem group37_443332 {ts : List ℕ} (ht : ts = [7,7] ∨ ts = [35,35] ∨ ts 
     · exact cover3_01_repeated_4_7_7
     · exact cover3_01_repeated_5_7_7
   · fin_cases i
+    · exact cover3_01_first_0_11_11
+    · exact cover3_01_first_1_11_11
+    · exact cover3_01_first_2_11_11
+    · exact cover3_01_first_3_11_11
+    · exact cover3_01_first_4_11_11
+    · exact cover3_01_first_5_11_11
+  · fin_cases i
+    · exact cover3_01_twins_0_13_13
+    · exact cover3_01_twins_1_13_13
+    · exact cover3_01_twins_2_13_13
+    · exact cover3_01_twins_3_13_13
+    · exact cover3_01_twins_4_13_13
+    · exact cover3_01_twins_5_13_13
+  · fin_cases i
+    · exact cover3_01_twins_0_14_14
+    · exact cover3_01_twins_1_14_14
+    · exact cover3_01_twins_2_14_14
+    · exact cover3_01_twins_3_14_14
+    · exact cover3_01_twins_4_14_14
+    · exact cover3_01_twins_5_14_14
+  · fin_cases i
+    · exact cover3_01_first_0_19_19
+    · exact cover3_01_first_1_19_19
+    · exact cover3_01_first_2_19_19
+    · exact cover3_01_first_3_19_19
+    · exact cover3_01_first_4_19_19
+    · exact cover3_01_first_5_19_19
+  · fin_cases i
+    · exact cover3_01_twins_0_21_21
+    · exact cover3_01_twins_1_21_21
+    · exact cover3_01_twins_2_21_21
+    · exact cover3_01_twins_3_21_21
+    · exact cover3_01_twins_4_21_21
+    · exact cover3_01_twins_5_21_21
+  · fin_cases i
+    · exact cover3_01_twins_0_22_22
+    · exact cover3_01_twins_1_22_22
+    · exact cover3_01_twins_2_22_22
+    · exact cover3_01_twins_3_22_22
+    · exact cover3_01_twins_4_22_22
+    · exact cover3_01_twins_5_22_22
+  · fin_cases i
+    · exact cover3_01_twins_0_25_25
+    · exact cover3_01_twins_1_25_25
+    · exact cover3_01_twins_2_25_25
+    · exact cover3_01_twins_3_25_25
+    · exact cover3_01_twins_4_25_25
+    · exact cover3_01_twins_5_25_25
+  · fin_cases i
+    · exact cover3_01_twins_0_26_26
+    · exact cover3_01_twins_1_26_26
+    · exact cover3_01_twins_2_26_26
+    · exact cover3_01_twins_3_26_26
+    · exact cover3_01_twins_4_26_26
+    · exact cover3_01_twins_5_26_26
+  · fin_cases i
+    · exact cover3_01_twins_0_28_28
+    · exact cover3_01_twins_1_28_28
+    · exact cover3_01_twins_2_28_28
+    · exact cover3_01_twins_3_28_28
+    · exact cover3_01_twins_4_28_28
+    · exact cover3_01_twins_5_28_28
+  · fin_cases i
     · exact cover3_01_sixth_0_35_35
     · exact cover3_01_sixth_1_35_35
     · exact cover3_01_sixth_2_35_35
     · exact cover3_01_sixth_3_35_35
     · exact cover3_01_sixth_4_35_35
     · exact cover3_01_sixth_5_35_35
+  · fin_cases i
+    · exact cover3_01_twins_0_37_37
+    · exact cover3_01_twins_1_37_37
+    · exact cover3_01_twins_2_37_37
+    · exact cover3_01_twins_3_37_37
+    · exact cover3_01_twins_4_37_37
+    · exact cover3_01_twins_5_37_37
+  · fin_cases i
+    · exact cover3_01_twins_0_38_38
+    · exact cover3_01_twins_1_38_38
+    · exact cover3_01_twins_2_38_38
+    · exact cover3_01_twins_3_38_38
+    · exact cover3_01_twins_4_38_38
+    · exact cover3_01_twins_5_38_38
+  · fin_cases i
+    · exact cover3_01_twins_0_41_41
+    · exact cover3_01_twins_1_41_41
+    · exact cover3_01_twins_2_41_41
+    · exact cover3_01_twins_3_41_41
+    · exact cover3_01_twins_4_41_41
+    · exact cover3_01_twins_5_41_41
+  · fin_cases i
+    · exact cover3_01_twins_0_42_42
+    · exact cover3_01_twins_1_42_42
+    · exact cover3_01_twins_2_42_42
+    · exact cover3_01_twins_3_42_42
+    · exact cover3_01_twins_4_42_42
+    · exact cover3_01_twins_5_42_42
+  · fin_cases i
+    · exact cover3_01_ends_0_44_44
+    · exact cover3_01_ends_1_44_44
+    · exact cover3_01_ends_2_44_44
+    · exact cover3_01_ends_3_44_44
+    · exact cover3_01_ends_4_44_44
+    · exact cover3_01_ends_5_44_44
+  · fin_cases i
+    · exact cover3_01_twins_0_49_49
+    · exact cover3_01_twins_1_49_49
+    · exact cover3_01_twins_2_49_49
+    · exact cover3_01_twins_3_49_49
+    · exact cover3_01_twins_4_49_49
+    · exact cover3_01_twins_5_49_49
+  · fin_cases i
+    · exact cover3_01_twins_0_50_50
+    · exact cover3_01_twins_1_50_50
+    · exact cover3_01_twins_2_50_50
+    · exact cover3_01_twins_3_50_50
+    · exact cover3_01_twins_4_50_50
+    · exact cover3_01_twins_5_50_50
+  · fin_cases i
+    · exact cover3_01_ends_0_52_52
+    · exact cover3_01_ends_1_52_52
+    · exact cover3_01_ends_2_52_52
+    · exact cover3_01_ends_3_52_52
+    · exact cover3_01_ends_4_52_52
+    · exact cover3_01_ends_5_52_52
   · fin_cases i
     · exact cover3_01_sixth_0_56_56
     · exact cover3_01_sixth_1_56_56
@@ -557,9 +689,9 @@ theorem group37_443332 {ts : List ℕ} (ht : ts = [7,7] ∨ ts = [35,35] ∨ ts 
     · exact cover3_01_disjoint_4_56_7
     · exact cover3_01_disjoint_5_56_7
 
-theorem group37_444322 {ts : List ℕ} (ht : ts = [7,7] ∨ ts = [35,35] ∨ ts = [56,56] ∨ ts = [15] ∨ Cnt.Distinct37 ts)
+theorem group37_444322 {ts : List ℕ} (ht : Cnt.Repeated37 ts ∨ ts = [15] ∨ Cnt.Distinct37 ts)
     (i : Fin 6) : Cnt.Group 262 7 (Cnt.seven i) [4,4,4,3,2,2] ts := by
-  rcases ht with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  rcases ht with (rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl) | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
   · fin_cases i
     · exact cover3_02_0_7_7
     · exact cover3_02_1_7_7
@@ -568,12 +700,131 @@ theorem group37_444322 {ts : List ℕ} (ht : ts = [7,7] ∨ ts = [35,35] ∨ ts 
     · exact cover3_02_4_7_7
     · exact cover3_02_5_7_7
   · fin_cases i
+    · exact cover3_02_twins_0_11_11
+    · exact cover3_02_twins_1_11_11
+    · exact cover3_02_twins_2_11_11
+    · exact cover3_02_twins_3_11_11
+    · exact cover3_02_twins_4_11_11
+    · exact cover3_02_twins_5_11_11
+  · fin_cases i
+    · exact cover3_02_twins_0_13_13
+    · exact cover3_02_twins_1_13_13
+    · exact cover3_02_twins_2_13_13
+    · exact cover3_02_twins_3_13_13
+    · exact cover3_02_twins_4_13_13
+    · exact cover3_02_twins_5_13_13
+  · fin_cases i
+    · exact cover3_02_twins_0_14_14
+    · exact cover3_02_twins_1_14_14
+    · exact cover3_02_twins_2_14_14
+    · exact cover3_02_twins_3_14_14
+    · exact cover3_02_twins_4_14_14
+    · exact cover3_02_twins_5_14_14
+  · fin_cases i
+    · exact cover3_02_ends_0_19_19
+    · exact cover3_02_ends_1_19_19
+    · exact cover3_02_ends_2_19_19
+    · exact cover3_02_ends_3_19_19
+    · exact cover3_02_ends_4_19_19
+    · exact cover3_02_ends_5_19_19
+  · fin_cases i
+    · exact cover3_02_ends_0_21_21
+    · exact cover3_02_ends_1_21_21
+    · exact cover3_02_ends_2_21_21
+    · exact cover3_02_ends_3_21_21
+    · exact cover3_02_ends_4_21_21
+    · exact cover3_02_ends_5_21_21
+  · fin_cases i
+    · exact cover3_02_ends_0_22_22
+    · exact cover3_02_ends_1_22_22
+    · exact cover3_02_ends_2_22_22
+    · exact cover3_02_ends_3_22_22
+    · exact cover3_02_ends_4_22_22
+    · exact cover3_02_ends_5_22_22
+  · fin_cases i
+    · exact cover3_02_twins_0_25_25
+    · exact cover3_02_twins_1_25_25
+    · exact cover3_02_twins_2_25_25
+    · exact cover3_02_twins_3_25_25
+    · exact cover3_02_twins_4_25_25
+    · exact cover3_02_twins_5_25_25
+  · fin_cases i
+    · exact cover3_02_twins_0_26_26
+    · exact cover3_02_twins_1_26_26
+    · exact cover3_02_twins_2_26_26
+    · exact cover3_02_twins_3_26_26
+    · exact cover3_02_twins_4_26_26
+    · exact cover3_02_twins_5_26_26
+  · fin_cases i
+    · exact cover3_02_twins_0_28_28
+    · exact cover3_02_twins_1_28_28
+    · exact cover3_02_twins_2_28_28
+    · exact cover3_02_twins_3_28_28
+    · exact cover3_02_twins_4_28_28
+    · exact cover3_02_twins_5_28_28
+  · fin_cases i
     · exact cover3_02_sixth_0_35_35
     · exact cover3_02_sixth_1_35_35
     · exact cover3_02_sixth_2_35_35
     · exact cover3_02_sixth_3_35_35
     · exact cover3_02_sixth_4_35_35
     · exact cover3_02_sixth_5_35_35
+  · fin_cases i
+    · exact cover3_02_ends_0_37_37
+    · exact cover3_02_ends_1_37_37
+    · exact cover3_02_ends_2_37_37
+    · exact cover3_02_ends_3_37_37
+    · exact cover3_02_ends_4_37_37
+    · exact cover3_02_ends_5_37_37
+  · fin_cases i
+    · exact cover3_02_ends_0_38_38
+    · exact cover3_02_ends_1_38_38
+    · exact cover3_02_ends_2_38_38
+    · exact cover3_02_ends_3_38_38
+    · exact cover3_02_ends_4_38_38
+    · exact cover3_02_ends_5_38_38
+  · fin_cases i
+    · exact cover3_02_twins_0_41_41
+    · exact cover3_02_twins_1_41_41
+    · exact cover3_02_twins_2_41_41
+    · exact cover3_02_twins_3_41_41
+    · exact cover3_02_twins_4_41_41
+    · exact cover3_02_twins_5_41_41
+  · fin_cases i
+    · exact cover3_02_twins_0_42_42
+    · exact cover3_02_twins_1_42_42
+    · exact cover3_02_twins_2_42_42
+    · exact cover3_02_twins_3_42_42
+    · exact cover3_02_twins_4_42_42
+    · exact cover3_02_twins_5_42_42
+  · fin_cases i
+    · exact cover3_02_twins_0_44_44
+    · exact cover3_02_twins_1_44_44
+    · exact cover3_02_twins_2_44_44
+    · exact cover3_02_twins_3_44_44
+    · exact cover3_02_twins_4_44_44
+    · exact cover3_02_twins_5_44_44
+  · fin_cases i
+    · exact cover3_02_twins_0_49_49
+    · exact cover3_02_twins_1_49_49
+    · exact cover3_02_twins_2_49_49
+    · exact cover3_02_twins_3_49_49
+    · exact cover3_02_twins_4_49_49
+    · exact cover3_02_twins_5_49_49
+  · fin_cases i
+    · exact cover3_02_twins_0_50_50
+    · exact cover3_02_twins_1_50_50
+    · exact cover3_02_twins_2_50_50
+    · exact cover3_02_twins_3_50_50
+    · exact cover3_02_twins_4_50_50
+    · exact cover3_02_twins_5_50_50
+  · fin_cases i
+    · exact cover3_02_twins_0_52_52
+    · exact cover3_02_twins_1_52_52
+    · exact cover3_02_twins_2_52_52
+    · exact cover3_02_twins_3_52_52
+    · exact cover3_02_twins_4_52_52
+    · exact cover3_02_twins_5_52_52
   · fin_cases i
     · exact cover3_02_sixth_0_56_56
     · exact cover3_02_sixth_1_56_56
@@ -855,9 +1106,9 @@ theorem group37_444322 {ts : List ℕ} (ht : ts = [7,7] ∨ ts = [35,35] ∨ ts 
     · exact cover3_02_disjoint_4_56_7
     · exact cover3_02_disjoint_5_56_7
 
-theorem group37_444331 {ts : List ℕ} (ht : ts = [7,7] ∨ ts = [35,35] ∨ ts = [56,56] ∨ ts = [15] ∨ Cnt.Distinct37 ts)
+theorem group37_444331 {ts : List ℕ} (ht : Cnt.Repeated37 ts ∨ ts = [15] ∨ Cnt.Distinct37 ts)
     (i : Fin 6) : Cnt.Group 262 7 (Cnt.seven i) [4,4,4,3,3,1] ts := by
-  rcases ht with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  rcases ht with (rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl) | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
   · fin_cases i
     · exact cover3_03_equalquad_0_7_7
     · exact cover3_03_equalquad_1_7_7
@@ -866,12 +1117,131 @@ theorem group37_444331 {ts : List ℕ} (ht : ts = [7,7] ∨ ts = [35,35] ∨ ts 
     · exact cover3_03_equalquad_4_7_7
     · exact cover3_03_equalquad_5_7_7
   · fin_cases i
+    · exact cover3_03_twins_0_11_11
+    · exact cover3_03_twins_1_11_11
+    · exact cover3_03_twins_2_11_11
+    · exact cover3_03_twins_3_11_11
+    · exact cover3_03_twins_4_11_11
+    · exact cover3_03_twins_5_11_11
+  · fin_cases i
+    · exact cover3_03_twins_0_13_13
+    · exact cover3_03_twins_1_13_13
+    · exact cover3_03_twins_2_13_13
+    · exact cover3_03_twins_3_13_13
+    · exact cover3_03_twins_4_13_13
+    · exact cover3_03_twins_5_13_13
+  · fin_cases i
+    · exact cover3_03_twins_0_14_14
+    · exact cover3_03_twins_1_14_14
+    · exact cover3_03_twins_2_14_14
+    · exact cover3_03_twins_3_14_14
+    · exact cover3_03_twins_4_14_14
+    · exact cover3_03_twins_5_14_14
+  · fin_cases i
+    · exact cover3_03_twins_0_19_19
+    · exact cover3_03_twins_1_19_19
+    · exact cover3_03_twins_2_19_19
+    · exact cover3_03_twins_3_19_19
+    · exact cover3_03_twins_4_19_19
+    · exact cover3_03_twins_5_19_19
+  · fin_cases i
+    · exact cover3_03_twins_0_21_21
+    · exact cover3_03_twins_1_21_21
+    · exact cover3_03_twins_2_21_21
+    · exact cover3_03_twins_3_21_21
+    · exact cover3_03_twins_4_21_21
+    · exact cover3_03_twins_5_21_21
+  · fin_cases i
+    · exact cover3_03_twins_0_22_22
+    · exact cover3_03_twins_1_22_22
+    · exact cover3_03_twins_2_22_22
+    · exact cover3_03_twins_3_22_22
+    · exact cover3_03_twins_4_22_22
+    · exact cover3_03_twins_5_22_22
+  · fin_cases i
+    · exact cover3_03_twins_0_25_25
+    · exact cover3_03_twins_1_25_25
+    · exact cover3_03_twins_2_25_25
+    · exact cover3_03_twins_3_25_25
+    · exact cover3_03_twins_4_25_25
+    · exact cover3_03_twins_5_25_25
+  · fin_cases i
+    · exact cover3_03_twins_0_26_26
+    · exact cover3_03_twins_1_26_26
+    · exact cover3_03_twins_2_26_26
+    · exact cover3_03_twins_3_26_26
+    · exact cover3_03_twins_4_26_26
+    · exact cover3_03_twins_5_26_26
+  · fin_cases i
+    · exact cover3_03_twins_0_28_28
+    · exact cover3_03_twins_1_28_28
+    · exact cover3_03_twins_2_28_28
+    · exact cover3_03_twins_3_28_28
+    · exact cover3_03_twins_4_28_28
+    · exact cover3_03_twins_5_28_28
+  · fin_cases i
     · exact cover3_03_sixth_0_35_35
     · exact cover3_03_sixth_1_35_35
     · exact cover3_03_sixth_2_35_35
     · exact cover3_03_sixth_3_35_35
     · exact cover3_03_sixth_4_35_35
     · exact cover3_03_sixth_5_35_35
+  · fin_cases i
+    · exact cover3_03_ends_0_37_37
+    · exact cover3_03_ends_1_37_37
+    · exact cover3_03_ends_2_37_37
+    · exact cover3_03_ends_3_37_37
+    · exact cover3_03_ends_4_37_37
+    · exact cover3_03_ends_5_37_37
+  · fin_cases i
+    · exact cover3_03_ends_0_38_38
+    · exact cover3_03_ends_1_38_38
+    · exact cover3_03_ends_2_38_38
+    · exact cover3_03_ends_3_38_38
+    · exact cover3_03_ends_4_38_38
+    · exact cover3_03_ends_5_38_38
+  · fin_cases i
+    · exact cover3_03_twins_0_41_41
+    · exact cover3_03_twins_1_41_41
+    · exact cover3_03_twins_2_41_41
+    · exact cover3_03_twins_3_41_41
+    · exact cover3_03_twins_4_41_41
+    · exact cover3_03_twins_5_41_41
+  · fin_cases i
+    · exact cover3_03_twins_0_42_42
+    · exact cover3_03_twins_1_42_42
+    · exact cover3_03_twins_2_42_42
+    · exact cover3_03_twins_3_42_42
+    · exact cover3_03_twins_4_42_42
+    · exact cover3_03_twins_5_42_42
+  · fin_cases i
+    · exact cover3_03_twins_0_44_44
+    · exact cover3_03_twins_1_44_44
+    · exact cover3_03_twins_2_44_44
+    · exact cover3_03_twins_3_44_44
+    · exact cover3_03_twins_4_44_44
+    · exact cover3_03_twins_5_44_44
+  · fin_cases i
+    · exact cover3_03_twins_0_49_49
+    · exact cover3_03_twins_1_49_49
+    · exact cover3_03_twins_2_49_49
+    · exact cover3_03_twins_3_49_49
+    · exact cover3_03_twins_4_49_49
+    · exact cover3_03_twins_5_49_49
+  · fin_cases i
+    · exact cover3_03_twins_0_50_50
+    · exact cover3_03_twins_1_50_50
+    · exact cover3_03_twins_2_50_50
+    · exact cover3_03_twins_3_50_50
+    · exact cover3_03_twins_4_50_50
+    · exact cover3_03_twins_5_50_50
+  · fin_cases i
+    · exact cover3_03_twins_0_52_52
+    · exact cover3_03_twins_1_52_52
+    · exact cover3_03_twins_2_52_52
+    · exact cover3_03_twins_3_52_52
+    · exact cover3_03_twins_4_52_52
+    · exact cover3_03_twins_5_52_52
   · fin_cases i
     · exact cover3_03_sixth_0_56_56
     · exact cover3_03_sixth_1_56_56
@@ -1153,9 +1523,9 @@ theorem group37_444331 {ts : List ℕ} (ht : ts = [7,7] ∨ ts = [35,35] ∨ ts 
     · exact cover3_03_disjoint_4_56_7
     · exact cover3_03_disjoint_5_56_7
 
-theorem group37_444421 {ts : List ℕ} (ht : ts = [7,7] ∨ ts = [35,35] ∨ ts = [56,56] ∨ ts = [15] ∨ Cnt.Distinct37 ts)
+theorem group37_444421 {ts : List ℕ} (ht : Cnt.Repeated37 ts ∨ ts = [15] ∨ Cnt.Distinct37 ts)
     (i : Fin 6) : Cnt.Group 262 7 (Cnt.seven i) [4,4,4,4,2,1] ts := by
-  rcases ht with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  rcases ht with (rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl) | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
   · fin_cases i
     · exact cover3_04_equalquad_0_7_7
     · exact cover3_04_equalquad_1_7_7
@@ -1164,12 +1534,131 @@ theorem group37_444421 {ts : List ℕ} (ht : ts = [7,7] ∨ ts = [35,35] ∨ ts 
     · exact cover3_04_equalquad_4_7_7
     · exact cover3_04_equalquad_5_7_7
   · fin_cases i
+    · exact cover3_04_first_0_11_11
+    · exact cover3_04_first_1_11_11
+    · exact cover3_04_first_2_11_11
+    · exact cover3_04_first_3_11_11
+    · exact cover3_04_first_4_11_11
+    · exact cover3_04_first_5_11_11
+  · fin_cases i
+    · exact cover3_04_first_0_13_13
+    · exact cover3_04_first_1_13_13
+    · exact cover3_04_first_2_13_13
+    · exact cover3_04_first_3_13_13
+    · exact cover3_04_first_4_13_13
+    · exact cover3_04_first_5_13_13
+  · fin_cases i
+    · exact cover3_04_first_0_14_14
+    · exact cover3_04_first_1_14_14
+    · exact cover3_04_first_2_14_14
+    · exact cover3_04_first_3_14_14
+    · exact cover3_04_first_4_14_14
+    · exact cover3_04_first_5_14_14
+  · fin_cases i
+    · exact cover3_04_twins_0_19_19
+    · exact cover3_04_twins_1_19_19
+    · exact cover3_04_twins_2_19_19
+    · exact cover3_04_twins_3_19_19
+    · exact cover3_04_twins_4_19_19
+    · exact cover3_04_twins_5_19_19
+  · fin_cases i
+    · exact cover3_04_twins_0_21_21
+    · exact cover3_04_twins_1_21_21
+    · exact cover3_04_twins_2_21_21
+    · exact cover3_04_twins_3_21_21
+    · exact cover3_04_twins_4_21_21
+    · exact cover3_04_twins_5_21_21
+  · fin_cases i
+    · exact cover3_04_twins_0_22_22
+    · exact cover3_04_twins_1_22_22
+    · exact cover3_04_twins_2_22_22
+    · exact cover3_04_twins_3_22_22
+    · exact cover3_04_twins_4_22_22
+    · exact cover3_04_twins_5_22_22
+  · fin_cases i
+    · exact cover3_04_twins_0_25_25
+    · exact cover3_04_twins_1_25_25
+    · exact cover3_04_twins_2_25_25
+    · exact cover3_04_twins_3_25_25
+    · exact cover3_04_twins_4_25_25
+    · exact cover3_04_twins_5_25_25
+  · fin_cases i
+    · exact cover3_04_twins_0_26_26
+    · exact cover3_04_twins_1_26_26
+    · exact cover3_04_twins_2_26_26
+    · exact cover3_04_twins_3_26_26
+    · exact cover3_04_twins_4_26_26
+    · exact cover3_04_twins_5_26_26
+  · fin_cases i
+    · exact cover3_04_twins_0_28_28
+    · exact cover3_04_twins_1_28_28
+    · exact cover3_04_twins_2_28_28
+    · exact cover3_04_twins_3_28_28
+    · exact cover3_04_twins_4_28_28
+    · exact cover3_04_twins_5_28_28
+  · fin_cases i
     · exact cover3_04_sixth_0_35_35
     · exact cover3_04_sixth_1_35_35
     · exact cover3_04_sixth_2_35_35
     · exact cover3_04_sixth_3_35_35
     · exact cover3_04_sixth_4_35_35
     · exact cover3_04_sixth_5_35_35
+  · fin_cases i
+    · exact cover3_04_ends_0_37_37
+    · exact cover3_04_ends_1_37_37
+    · exact cover3_04_ends_2_37_37
+    · exact cover3_04_ends_3_37_37
+    · exact cover3_04_ends_4_37_37
+    · exact cover3_04_ends_5_37_37
+  · fin_cases i
+    · exact cover3_04_ends_0_38_38
+    · exact cover3_04_ends_1_38_38
+    · exact cover3_04_ends_2_38_38
+    · exact cover3_04_ends_3_38_38
+    · exact cover3_04_ends_4_38_38
+    · exact cover3_04_ends_5_38_38
+  · fin_cases i
+    · exact cover3_04_ends_0_41_41
+    · exact cover3_04_ends_1_41_41
+    · exact cover3_04_ends_2_41_41
+    · exact cover3_04_ends_3_41_41
+    · exact cover3_04_ends_4_41_41
+    · exact cover3_04_ends_5_41_41
+  · fin_cases i
+    · exact cover3_04_ends_0_42_42
+    · exact cover3_04_ends_1_42_42
+    · exact cover3_04_ends_2_42_42
+    · exact cover3_04_ends_3_42_42
+    · exact cover3_04_ends_4_42_42
+    · exact cover3_04_ends_5_42_42
+  · fin_cases i
+    · exact cover3_04_ends_0_44_44
+    · exact cover3_04_ends_1_44_44
+    · exact cover3_04_ends_2_44_44
+    · exact cover3_04_ends_3_44_44
+    · exact cover3_04_ends_4_44_44
+    · exact cover3_04_ends_5_44_44
+  · fin_cases i
+    · exact cover3_04_ends_0_49_49
+    · exact cover3_04_ends_1_49_49
+    · exact cover3_04_ends_2_49_49
+    · exact cover3_04_ends_3_49_49
+    · exact cover3_04_ends_4_49_49
+    · exact cover3_04_ends_5_49_49
+  · fin_cases i
+    · exact cover3_04_ends_0_50_50
+    · exact cover3_04_ends_1_50_50
+    · exact cover3_04_ends_2_50_50
+    · exact cover3_04_ends_3_50_50
+    · exact cover3_04_ends_4_50_50
+    · exact cover3_04_ends_5_50_50
+  · fin_cases i
+    · exact cover3_04_ends_0_52_52
+    · exact cover3_04_ends_1_52_52
+    · exact cover3_04_ends_2_52_52
+    · exact cover3_04_ends_3_52_52
+    · exact cover3_04_ends_4_52_52
+    · exact cover3_04_ends_5_52_52
   · fin_cases i
     · exact cover3_04_sixth_0_56_56
     · exact cover3_04_sixth_1_56_56
@@ -1451,9 +1940,9 @@ theorem group37_444421 {ts : List ℕ} (ht : ts = [7,7] ∨ ts = [35,35] ∨ ts 
     · exact cover3_04_disjoint_4_56_7
     · exact cover3_04_disjoint_5_56_7
 
-theorem group37_444430 {ts : List ℕ} (ht : ts = [7,7] ∨ ts = [35,35] ∨ ts = [56,56] ∨ ts = [15] ∨ Cnt.Distinct37 ts)
+theorem group37_444430 {ts : List ℕ} (ht : Cnt.Repeated37 ts ∨ ts = [15] ∨ Cnt.Distinct37 ts)
     (i : Fin 6) : Cnt.Group 262 7 (Cnt.seven i) [4,4,4,4,3,0] ts := by
-  rcases ht with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  rcases ht with (rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl) | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
   · fin_cases i
     · exact cover3_05_0_7_7
     · exact cover3_05_1_7_7
@@ -1462,12 +1951,131 @@ theorem group37_444430 {ts : List ℕ} (ht : ts = [7,7] ∨ ts = [35,35] ∨ ts 
     · exact cover3_05_4_7_7
     · exact cover3_05_5_7_7
   · fin_cases i
+    · exact cover3_05_first_0_11_11
+    · exact cover3_05_first_1_11_11
+    · exact cover3_05_first_2_11_11
+    · exact cover3_05_first_3_11_11
+    · exact cover3_05_first_4_11_11
+    · exact cover3_05_first_5_11_11
+  · fin_cases i
+    · exact cover3_05_first_0_13_13
+    · exact cover3_05_first_1_13_13
+    · exact cover3_05_first_2_13_13
+    · exact cover3_05_first_3_13_13
+    · exact cover3_05_first_4_13_13
+    · exact cover3_05_first_5_13_13
+  · fin_cases i
+    · exact cover3_05_first_0_14_14
+    · exact cover3_05_first_1_14_14
+    · exact cover3_05_first_2_14_14
+    · exact cover3_05_first_3_14_14
+    · exact cover3_05_first_4_14_14
+    · exact cover3_05_first_5_14_14
+  · fin_cases i
+    · exact cover3_05_twins_0_19_19
+    · exact cover3_05_twins_1_19_19
+    · exact cover3_05_twins_2_19_19
+    · exact cover3_05_twins_3_19_19
+    · exact cover3_05_twins_4_19_19
+    · exact cover3_05_twins_5_19_19
+  · fin_cases i
+    · exact cover3_05_twins_0_21_21
+    · exact cover3_05_twins_1_21_21
+    · exact cover3_05_twins_2_21_21
+    · exact cover3_05_twins_3_21_21
+    · exact cover3_05_twins_4_21_21
+    · exact cover3_05_twins_5_21_21
+  · fin_cases i
+    · exact cover3_05_twins_0_22_22
+    · exact cover3_05_twins_1_22_22
+    · exact cover3_05_twins_2_22_22
+    · exact cover3_05_twins_3_22_22
+    · exact cover3_05_twins_4_22_22
+    · exact cover3_05_twins_5_22_22
+  · fin_cases i
+    · exact cover3_05_twins_0_25_25
+    · exact cover3_05_twins_1_25_25
+    · exact cover3_05_twins_2_25_25
+    · exact cover3_05_twins_3_25_25
+    · exact cover3_05_twins_4_25_25
+    · exact cover3_05_twins_5_25_25
+  · fin_cases i
+    · exact cover3_05_twins_0_26_26
+    · exact cover3_05_twins_1_26_26
+    · exact cover3_05_twins_2_26_26
+    · exact cover3_05_twins_3_26_26
+    · exact cover3_05_twins_4_26_26
+    · exact cover3_05_twins_5_26_26
+  · fin_cases i
+    · exact cover3_05_twins_0_28_28
+    · exact cover3_05_twins_1_28_28
+    · exact cover3_05_twins_2_28_28
+    · exact cover3_05_twins_3_28_28
+    · exact cover3_05_twins_4_28_28
+    · exact cover3_05_twins_5_28_28
+  · fin_cases i
     · exact cover3_05_sixth_0_35_35
     · exact cover3_05_sixth_1_35_35
     · exact cover3_05_sixth_2_35_35
     · exact cover3_05_sixth_3_35_35
     · exact cover3_05_sixth_4_35_35
     · exact cover3_05_sixth_5_35_35
+  · fin_cases i
+    · exact cover3_05_ends_0_37_37
+    · exact cover3_05_ends_1_37_37
+    · exact cover3_05_ends_2_37_37
+    · exact cover3_05_ends_3_37_37
+    · exact cover3_05_ends_4_37_37
+    · exact cover3_05_ends_5_37_37
+  · fin_cases i
+    · exact cover3_05_ends_0_38_38
+    · exact cover3_05_ends_1_38_38
+    · exact cover3_05_ends_2_38_38
+    · exact cover3_05_ends_3_38_38
+    · exact cover3_05_ends_4_38_38
+    · exact cover3_05_ends_5_38_38
+  · fin_cases i
+    · exact cover3_05_ends_0_41_41
+    · exact cover3_05_ends_1_41_41
+    · exact cover3_05_ends_2_41_41
+    · exact cover3_05_ends_3_41_41
+    · exact cover3_05_ends_4_41_41
+    · exact cover3_05_ends_5_41_41
+  · fin_cases i
+    · exact cover3_05_ends_0_42_42
+    · exact cover3_05_ends_1_42_42
+    · exact cover3_05_ends_2_42_42
+    · exact cover3_05_ends_3_42_42
+    · exact cover3_05_ends_4_42_42
+    · exact cover3_05_ends_5_42_42
+  · fin_cases i
+    · exact cover3_05_ends_0_44_44
+    · exact cover3_05_ends_1_44_44
+    · exact cover3_05_ends_2_44_44
+    · exact cover3_05_ends_3_44_44
+    · exact cover3_05_ends_4_44_44
+    · exact cover3_05_ends_5_44_44
+  · fin_cases i
+    · exact cover3_05_ends_0_49_49
+    · exact cover3_05_ends_1_49_49
+    · exact cover3_05_ends_2_49_49
+    · exact cover3_05_ends_3_49_49
+    · exact cover3_05_ends_4_49_49
+    · exact cover3_05_ends_5_49_49
+  · fin_cases i
+    · exact cover3_05_ends_0_50_50
+    · exact cover3_05_ends_1_50_50
+    · exact cover3_05_ends_2_50_50
+    · exact cover3_05_ends_3_50_50
+    · exact cover3_05_ends_4_50_50
+    · exact cover3_05_ends_5_50_50
+  · fin_cases i
+    · exact cover3_05_ends_0_52_52
+    · exact cover3_05_ends_1_52_52
+    · exact cover3_05_ends_2_52_52
+    · exact cover3_05_ends_3_52_52
+    · exact cover3_05_ends_4_52_52
+    · exact cover3_05_ends_5_52_52
   · fin_cases i
     · exact cover3_05_sixth_0_56_56
     · exact cover3_05_sixth_1_56_56
