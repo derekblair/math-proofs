@@ -184,4 +184,45 @@ theorem slotBoard_spec (t : Index h p (panel N xs ys).1) :
   ext i j
   exact bias_ok _ _ (num_lt R _ i j)
 
+
+omit [Fintype I] in
+theorem key_count (v : Array I) (hv : v.toList.Nodup) :
+    (keys v).card = v.size := by simp [keys,List.toFinset_card_of_nodup hv]
+
+omit [Fintype I] in
+theorem merge_tests (l r : Selected I) :
+    (mergeIds l.ids r.ids).2 ≤ 2 * (keys (mergeIds l.ids r.ids).1).card ^ 2 := by
+  obtain ⟨_,he,hc⟩ := merge_spec l.ids r.ids
+  have hl := card_le_card (subset_union_left (s₁ := keys l.ids) (s₂ := keys r.ids))
+  have hr := card_le_card (subset_union_right (s₁ := keys l.ids) (s₂ := keys r.ids))
+  rw [key_count _ l.nodup] at hl
+  rw [key_count _ r.nodup] at hr
+  rw [he]
+  have hs := Nat.pow_le_pow_left (show l.ids.size + r.ids.size ≤
+    2*(keys l.ids ∪ keys r.ids).card by omega) 2
+  nlinarith
+
+theorem batch_reads (ha : Valid W a) (ps : List ℕ) (v : Array I) (hv : v.toList.Nodup) :
+    (keys v).card^2 ≤ (selectBatch ps W a v hv).reads := by
+  let m := fun i j : keys v => a i.val j.val
+  simp only [selectBatch,pack_total,pow_two]
+  rw [← total_eq m,show fetch m = square a (keys v) from rfl,square_total]
+  exact box_ge ha _ _
+
+theorem tree_tests (ha : Valid W a) (ps : List ℕ) (d : ℕ) (vs : List I) (hv : vs.Nodup) :
+    let t := selectTree ps W a d vs
+    t.tests ≤ 2*t.reads := by
+  induction d generalizing vs with
+  | zero =>
+    have h := batch_reads ha ps (uniqueIds vs).1.toArray (by simpa using (unique_spec vs).1)
+    rw [show keys (uniqueIds vs).1.toArray = vs.toFinset by
+      simp [keys,(unique_spec vs).2.1],List.toFinset_card_of_nodup hv] at h
+    simp only [selectTree]
+    have hc := (unique_spec vs).2.2.2
+    omega
+  | succ d ih =>
+    simp only [selectTree,Nat.mul_add]
+    refine Nat.add_le_add ((merge_tests _ _).trans (Nat.mul_le_mul_left _ (batch_reads ha ps _ _)))
+      (Nat.add_le_add (ih (left vs) hv.take) (ih (right vs) hv.drop))
+
 end DyadicRank.Cache

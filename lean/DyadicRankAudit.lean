@@ -12,6 +12,7 @@ open scoped Classical
 #print axioms DyadicRank.Cache.retain
 #print axioms DyadicRank.Cache.batch_spec
 #print axioms DyadicRank.Cache.tree_spec
+#print axioms DyadicRank.Cache.tree_tests
 #print axioms DyadicRank.Cache.panel_result
 #print axioms DyadicRank.Cache.slotBoard_spec
 #print axioms DyadicRank.SevenWords.scalar
