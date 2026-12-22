@@ -146,4 +146,45 @@ theorem terminalCut_good [Fintype V] {r : V → V → Bool} {t : ℕ}
       ⟨_,List.mem_product.mpr ⟨m A,m ((D \ Z) \ A)⟩,rfl⟩)
       (terminalTrial_good xs G tot nd _ D W Z A wd sz au cl sa sb)
 
+
+theorem network_length (k : ℕ) (D : Finset V) :
+    (network xs G k D).length ≤ xs.length + (k+1) * (xs.length * xs.length) := by
+  have rep (n : ℕ) : (List.replicate n (links xs G D)).flatten.length =
+      n * (links xs G D).length := by
+    induction n with
+    | zero => simp
+    | succ n ih => simp [List.replicate_succ,ih,Nat.succ_mul,Nat.add_comm]
+  rw [network,List.length_append,List.length_map,rep]
+  refine Nat.add_le_add (List.length_filter_le _ _) ?_
+  apply Nat.mul_le_mul_left
+  rw [links,List.length_map,← List.length_product]
+  exact List.length_filter_le _ _
+
+open HasseTreedepth Schedule
+variable [Fintype V] {t : ℕ}
+
+
+/-- Only the width bound and listing are supplied alongside the graph. -/
+def terminalSchedule (t : ℕ) := buildWith xs (terminalCut xs G) (t+1) xs.length xs.toFinset ∅
+
+include tot nd in
+theorem terminalSchedule_recovery (lt : V → V → Prop) [DecidableRel lt] [IsStrictOrder V lt]
+    (hw : TreewidthLE (Covers lt) t) :
+    let s := terminalSchedule xs (Covers lt) t
+    (∃ n ≤ xs.length, s.Fits (5*(t+1)+1) n) ∧
+    ∀ w, recover lt s xs w ∈ exts lt univ ∧
+      ∀ v ∈ exts lt univ, bumpWeight lt w v ≤ bumpWeight lt w (recover lt s xs w) := by
+  obtain ⟨D⟩ := hw
+  obtain ⟨r,h⟩ := complete (Covers lt) t D
+  have eq : xs.toFinset = univ := by ext x; simp [tot]
+  unfold terminalSchedule
+  rw [eq]
+  have size : (univ \ (∅ : Finset V)).card = xs.length := by
+    rw [sdiff_empty,← eq,List.toFinset_card_of_nodup nd]
+  obtain ⟨n,hn,fit,_,_,ok⟩ := buildWith_spec xs tot nd (Covers lt)
+    (t := t) (terminalCut xs (Covers lt))
+    (fun D W wd _ => terminalCut_good xs (Covers lt) tot nd h D W wd) xs.length univ ∅
+    (empty_subset _) (by simp) size.le
+  exact ⟨⟨n,hn.trans size.le,fit⟩,recover_of_optimal lt (optimal_of_correct ok) xs nd tot⟩
+
 end HasseJump.Frontier

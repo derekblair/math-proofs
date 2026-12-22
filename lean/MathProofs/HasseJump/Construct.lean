@@ -125,23 +125,28 @@ theorem chooseCut_good (h : Valid G r t) (D W : Finset V) (big : t+1 ≤ D.card)
       by change 4*((U \ F) ∩ W).card ≤ _; rw [eq']; exact sb⟩
 
 
-def build (k : ℕ) : ℕ → Finset V → Finset V → Schedule V
+def buildWith (pick : ℕ → Finset V → Finset V → Finset V × Finset V) (k : ℕ) : ℕ → Finset V → Finset V → Schedule V
   | 0, D, _ => tip (listing xs D)
   | fuel+1, D, B =>
     if D.card ≤ 5*k+1 then tip (listing xs D) else
     let W := marks xs k D B
-    let q := chooseCut xs G k D W
+    let q := pick k D W
     let T := D ∩ q.1
     let X := W ∪ T
     let L := q.2 ∪ T
     let R := ((D \ q.1) \ q.2) ∪ T
     fork (listing xs X) (listing xs L)
-      (build k fuel L (L ∩ X)) (build k fuel R (R ∩ X))
+      (buildWith pick k fuel L (L ∩ X)) (buildWith pick k fuel R (R ∩ X))
+
+def build := buildWith xs (chooseCut xs G)
 
 include tot nd in
-theorem build_spec (h : Valid G r t) (fuel : ℕ) (D B : Finset V) (bd : B ⊆ D)
+theorem buildWith_spec (pick : ℕ → Finset V → Finset V → Finset V × Finset V)
+    (ok : ∀ D W, W ⊆ D → 5*(t+1)+1 < D.card →
+      good G (t+1) D W (pick (t+1) D W) = true)
+    (fuel : ℕ) (D B : Finset V) (bd : B ⊆ D)
     (small : B.card ≤ 4*(t+1)) (enough : (D \ B).card ≤ fuel) :
-    let s := build xs G (t+1) fuel D B
+    let s := buildWith xs pick (t+1) fuel D B
     ∃ n ≤ (D \ B).card, s.Fits (5*(t+1)+1) n ∧ s.root.Nodup ∧
       (∀ x ∈ B, x ∈ s.root) ∧ ∀ wt E, Supported G D E → Correct wt E s.root (s.eval wt E) := by
   induction fuel generalizing D B with
@@ -152,7 +157,7 @@ theorem build_spec (h : Valid G r t) (fuel : ℕ) (D B : Finset V) (bd : B ⊆ D
     exact tip_correct wt _ (nd.filter _) E fun x y e =>
       ⟨(listed xs tot D x).mpr (he x y e).1,(listed xs tot D y).mpr (he x y e).2.1⟩
   | succ fuel ih =>
-    rw [build]
+    rw [buildWith]
     split
     · refine ⟨0, Nat.zero_le _, ⟨by rwa [list_size xs tot nd],rfl⟩,nd.filter _,
         fun x hx => (listed xs tot D x).mpr (bd hx), fun wt E he => ?_⟩
@@ -160,9 +165,9 @@ theorem build_spec (h : Valid G r t) (fuel : ℕ) (D B : Finset V) (bd : B ⊆ D
         ⟨(listed xs tot D x).mpr (he x y e).1,(listed xs tot D y).mpr (he x y e).2.1⟩
     let W := marks xs (t+1) D B
     obtain ⟨bw,wd,w⟩ := marks_spec xs tot nd (t+1) D B bd small (by omega)
-    let S := (chooseCut xs G (t+1) D W).1
-    let A := (chooseCut xs G (t+1) D W).2
-    have cut := chooseCut_good xs tot nd G h D W (by omega)
+    let S := (pick (t+1) D W).1
+    let A := (pick (t+1) D W).2
+    have cut := ok D W wd (by omega)
     simp only [good,decide_eq_true_eq] at cut
     obtain ⟨sz,ad,cl,sa,sb⟩ := cut
     change S.card ≤ t+1 at sz
@@ -184,6 +189,15 @@ theorem build_spec (h : Valid G r t) (fuel : ℕ) (D B : Finset V) (bd : B ⊆ D
     · exact (list_size xs tot nd X).le.trans size
     exact fork_correct nb (listed xs tot X) (listed xs tot L)
       meet edge nl bl hl nr br hr
+
+include tot nd in
+theorem build_spec (h : Valid G r t) (fuel : ℕ) (D B : Finset V) (bd : B ⊆ D)
+    (small : B.card ≤ 4*(t+1)) (enough : (D \ B).card ≤ fuel) :
+    let s := build xs G (t+1) fuel D B
+    ∃ n ≤ (D \ B).card, s.Fits (5*(t+1)+1) n ∧ s.root.Nodup ∧
+      (∀ x ∈ B, x ∈ s.root) ∧ ∀ wt E, Supported G D E → Correct wt E s.root (s.eval wt E) := by
+  exact buildWith_spec xs tot nd G (chooseCut xs G)
+    (fun D W _ big => chooseCut_good xs tot nd G h D W (by omega)) fuel D B bd small enough
 
 open HasseTreedepth
 

@@ -2,6 +2,20 @@ import Lean.Util.CollectAxioms
 import MathProofs.HasseJump
 
 #eval show IO Unit from do
+  let xs := List.finRange 12
+  let path := fun x y : Fin 12 => x.val + 1 = y.val
+  let D := xs.toFinset
+  let W := (xs.take 9).toFinset
+  let q := HasseJump.Frontier.terminalTrial xs path 2 D W (xs.take 4,(xs.drop 5).take 4)
+  unless HasseJump.Frontier.good path 2 D W q && q.1 == {4} do
+    throw (IO.userError "invalid split of the twelve-vertex path")
+  let E : HasseJump.Frontier.Residual.Network Nat :=
+    [(0,2),(2,4),(1,2),(0,3),(3,5)]
+  let C := HasseJump.Frontier.Residual.cut [0,1] {4,5} 3 E
+  unless HasseJump.Frontier.Residual.cap E C == 2 do
+    throw (IO.userError "residual cut failed")
+
+#eval show IO Unit from do
   let xs := List.finRange 7
   let s := HasseJump.Frontier.construct xs (fun _ _ => False) 0
   match s with
@@ -820,5 +834,5 @@ open Lean
           unless seen.contains a do seen := seen.push a
       if (`MathProofs.HasseJump).isPrefixOf name then
         IO.println s!"checked {name} {data.constNames.size} {thms - before}"
-  if mods != 99 || decls == 0 then throwError "Expected 99 project modules, found {mods}"
+  if mods != 101 || decls == 0 then throwError "Expected 101 project modules, found {mods}"
   IO.println s!"modules={mods} declarations={decls} theorems={thms} axioms={seen}"
