@@ -20,6 +20,19 @@ def Side (M : V → V → Prop) (A B : Set V) (a b : V → L) :=
   Ports M A a ∧ (∀ x ∈ A, ∀ y ∈ B, M x y → Free M A x) ∧
     Partial (Record M A B a b)
 
+/-- A fork can reconstruct each crossing bit using just child interiors
+and the label record. No search over candidate crossing edges is needed. -/
+theorem cross_iff (h : Side M A B a b) (k : Side M B A b a)
+    (sym : ∀ ⦃x y⦄, M x y → M y x) {x y} (hx : x ∈ A) (hy : y ∈ B) :
+    M x y ↔ Free M A x ∧ Free M B y ∧ Record M A B a b (a x) (b y) := by
+  constructor
+  · intro e
+    exact ⟨h.2.1 x hx y hy e, k.2.1 y hy x hx (sym e), x,hx,y,hy,e,rfl,rfl⟩
+  · rintro ⟨fx,fy,u,hu,v,hv,e,i,j⟩
+    have ex : u = x := h.1 (h.2.1 u hu v hv e) fx i
+    have ey : v = y := k.1 (k.2.1 v hv u hu (sym e)) fy j
+    exact ex ▸ ey ▸ e
+
 def Functional (M : V → V → Prop) (A : Set V) :=
   ∀ x ∈ A, ∀ y ∈ A, ∀ z ∈ A, M x y → M x z → y = z
 
@@ -66,7 +79,8 @@ def Graph (p : V → V) (x y : V) := p x = y
 
 theorem free_graph (p : V → V) (A : Set V) (x : V) :
     Free (Graph p) A x ↔ OpenAt p A x := by
-  simp [Free, Graph, OpenAt]
+  exact and_congr_right fun _ => ⟨fun h i => h _ i rfl,
+    fun h y i e => h ((show p x = y from e).symm ▸ i)⟩
 
 theorem side_graph (hp : Bounded G L D p) (ca : D A a) (cb : D B b)
     (d : Disjoint A B) : Side (Graph p) A B a b := by
@@ -102,20 +116,26 @@ structure Complete (G M : V → V → Prop) : Prop where
   total : ∀ x, ∃ y, M x y
   edge : ∀ ⦃x y⦄, M x y → G x y
 
-theorem realize (t : Parse G L D Set.univ) (h : Run M t c) (full : Complete G M) :
-    ∃ p, IsMatching G p ∧ M = Graph p ∧ c = encode p t := by
+theorem Complete.toMate (full : Complete G M) (f : Functional M Set.univ) :
+    ∃ p, IsMatching G p ∧ M = Graph p := by
   choose p hp using full.total
-  have f := run_functional full.sym t h
   have eq : M = Graph p := by
     funext x y
     apply propext
     exact ⟨fun e => f x trivial _ trivial y trivial (hp x) e,
       fun e => (show p x = y from e) ▸ hp x⟩
-  refine ⟨p, ⟨?_, ?_, fun x => full.edge (hp x)⟩, eq, run_record t (eq ▸ h)⟩
+  refine ⟨p, ⟨?_, ?_, fun x => full.edge (hp x)⟩, eq⟩
   · intro x
     exact f _ trivial _ trivial _ trivial (hp (p x)) (full.sym (hp x))
   · intro x e
-    exact full.loopless x (e ▸ hp x : M x x)
+    have k := hp x
+    rw [e] at k
+    exact full.loopless x k
+
+theorem realize (t : Parse G L D Set.univ) (h : Run M t c) (full : Complete G M) :
+    ∃ p, IsMatching G p ∧ M = Graph p ∧ c = encode p t := by
+  obtain ⟨p,hp,rfl⟩ := full.toMate (run_functional full.sym t h)
+  exact ⟨p,hp,rfl,run_record t h⟩
 
 theorem complete_graph (hp : IsMatching G p) : Complete G (Graph p) := by
   refine ⟨?_, hp.ne, fun x => ⟨p x,rfl⟩, ?_⟩
@@ -151,15 +171,17 @@ theorem accepted_iff [DecidableEq V] (sym : ∀ ⦃x y⦄, G x y → G y x)
     refine ⟨Graph p, run_encode (unique_bounded sym hp (fun _ _ e => e) uniq) t,
       complete_graph hp, ?_⟩
     intro N hn f
-    choose q hq using hn.total
-    have eq : N = Graph q := by
-      funext x y
-      apply propext
-      exact ⟨fun e => f x trivial _ trivial y trivial (hq x) e,
-        fun e => (show q x = y from e) ▸ hq x⟩
-    have m : IsMatching G q :=
-      ⟨fun x => f _ trivial _ trivial _ trivial (hq (q x)) (hn.sym (hq x)),
-        fun x e => hn.loopless x (e ▸ hq x : N x x), fun x => hn.edge (hq x)⟩
-    rw [eq, uniq q m]
+    obtain ⟨q,m,rfl⟩ := hn.toMate f
+    rw [uniq q m]
+
+theorem accepted_bijective [DecidableEq V] (sym : ∀ ⦃x y⦄, G x y → G y x)
+    (t : Parse G L (Cut G) Set.univ) :
+    Set.BijOn (fun p => encode p t) (UniqueMate G) (Accepted t) := by
+  refine ⟨fun p hp => (accepted_iff sym t).mpr ⟨p,hp,rfl⟩, ?_, ?_⟩
+  · intro p hp q hq _
+    exact (hp.2 q hq.1).symm
+  · intro c hc
+    obtain ⟨p,hp,e⟩ := (accepted_iff sym t).mp hc
+    exact ⟨p,hp,e.symm⟩
 
 end URMPortEncoding
