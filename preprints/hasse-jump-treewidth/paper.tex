@@ -418,8 +418,25 @@ Give each $x\in D$ an input and an output joined by one forward arc. For every o
 
 Take the pattern given by the marks on the two sides $A,B$ of a balanced split from the preceding proof, leaving deleted marks in neither subset. The inputs of $D\setminus B$ together with the outputs of $A$ form a separating cut of capacity at most $k$. No adjacency arc leaves it. Hence none leaves the computed minimum cut either. Delete vertices with only their input in the cut, at most $k$ by \lean{capacity}. Put vertices with both copies in the cut on the left and the other survivors on the right. An edge from left to right would force the right input into the cut. Left marks belong to $L$ by the sink constraint, and right marks to $R$ by the source constraint. Both balance bounds follow (\lean{terminalTrial\_good}).
 
-Thus at least one pattern passes the split test. Stop at the first success. The common schedule induction \lean{buildWith\_spec} now gives \lean{terminalSchedule\_recovery}. These pattern and network sizes leave the coded running time open.
+Thus at least one pattern passes the split test. Stop at the first success. The common schedule induction \lean{buildWith\_spec} now gives \lean{terminalSchedule\_recovery}. The next result costs individual parts of this search.
 \end{proof}
+
+\begin{theorem}[costs of terminal search operations]
+Let $l$ list $m$ marks. Given $l$ and a unary integer $N\ge 3^m$, generating the patterns and discarding those with an oversized side takes polynomial time in the coded input in every cost model. This screening preserves the first successful trial when $m=|W|$.
+
+For natural vertex indices, a Boolean adjacency matrix, vertex and region lists and unary $k$, constructing the network takes polynomial time. Given lists of reached vertices, sinks and arcs, finding the first reached sink and the first crossing arc also takes polynomial time, as does erasing one copy of a specified arc.
+\end{theorem}
+\begin{proof}
+Write $s$ for code size. Each assignment is a pair of lists of total pair code size at most $s(l)+2$. Each new mark contributes to at most one list. Including the outer list gives
+\[
+ s(\lean{assignments}(l))\le 3^m(s(l)+3)+1.
+\]
+Fold over the reversed marks. Every intermediate list satisfies the same bound since it comes from a suffix. Thus the bounded fold rule applies with the supplied padding. A filter tests both lengths (\lean{pts\_trials}). Every removed trial would return no result at its first guard (\lean{tryPattern\_filter}).
+
+Filter ordered pairs by region membership and adjacency in either direction, then repeat the resulting list $k+1$ times after the private arcs (\lean{pts\_network}). For each search, filter in list order and return a presence bit and the first match, with a default for the empty list (\lean{pts\_sink}, \lean{pts\_crossing}). For erasure, scan with a bit recording whether a match has already been skipped. Reverse the accumulated list to restore order (\lean{pts\_eraseArc}).
+\end{proof}
+
+Removing a crossing arc and prepending its head to the reached list strictly decreases the sum of the two list code sizes (\lean{descent\_size}). Unwinding restores each arc, possibly reversed. Swapping endpoints preserves pair size, so a successful augmentation preserves the exact network code size (\lean{grow\_size}). These bounds do not yet cost the full recursion, the split test or the construction of the schedule.
 
 \begin{theorem}[source batches]
 For a finite family of required arc sets, discard sets failing containment in the covers or either degree bound. For each remaining set form its block digraph. Repeatedly remove a nonempty subset $A$ of the current sources, multiplying by $(-1)^{|A|+1}$. Sum over branches that exhaust the digraph, giving the empty digraph value one. The total over the family equals its number of feasible selections (\lean{signed\_count}).
