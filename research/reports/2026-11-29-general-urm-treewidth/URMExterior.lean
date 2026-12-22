@@ -394,3 +394,66 @@ theorem optionGreedy {a : I → Prop} {i : I} (hi : a i)
 end URMForestLift.Reduction
 #print axioms URMForestLift.Reduction.renameGreedy
 #print axioms URMForestLift.Reduction.optionGreedy
+
+namespace URMForestLift.Reduction
+variable {E V W : Type} [LinearOrder E] [LinearOrder V] [LinearOrder W]
+    {g r r' : Tree E V} {b : Finset V} {w : E → W} {l l' : List (V × Option E)}
+
+/-- Fixed orders determine the entire record, including isolated vertices. -/
+theorem Trace.unique (tr : Trace w b g l r) (other : Trace w b g l' r') :
+    l = l' ∧ r = r' := by
+  induction tr generalizing l' r' with
+  | stop no =>
+    cases other with
+    | stop => exact ⟨rfl,rfl⟩
+    | alone h | step h => exact (no h).elim
+  | @alone t x l r hc hx h tail ih =>
+    cases other with
+    | stop no => exact (no hc).elim
+    | @alone _ z _ _ _ hz _ next =>
+      have e : z = x := hz.trans hx.symm
+      subst z
+      obtain ⟨rfl,rfl⟩ := ih next
+      exact ⟨rfl,rfl⟩
+    | @step _ z _ _ _ _ _ hz inc =>
+      have e : z = x := hz.trans hx.symm
+      exact (h (e ▸ inc)).elim
+  | @step t x y i l r hc hx h pick hi ends tail ih =>
+    cases other with
+    | stop no => exact (no hc).elim
+    | @alone _ z _ _ _ hz empty =>
+      have e : z = x := hz.trans hx.symm
+      exact (empty (e.symm ▸ h)).elim
+    | @step _ z u j _ _ _ hz _ chosen _ ends' next =>
+      have e : z = x := hz.trans hx.symm
+      subst z
+      have e : j = i := chosen.trans pick.symm
+      subst j
+      have e : u = y := by grind
+      subst u
+      obtain ⟨rfl,rfl⟩ := ih next
+      exact ⟨rfl,rfl⟩
+
+/-- Strictly increasing changes of score scale preserve the ID tie rule. -/
+theorem strongest_map {U : Type} [LinearOrder U] (f : W → U) (mono : StrictMono f)
+    (x : V) (h : (incident g x).Nonempty) :
+    strongest g (f ∘ w) x h = strongest g w x h := by
+  have a := strongest_spec g w x h
+  have c := strongest_spec g (f ∘ w) x h
+  have left := a.2 _ c.1
+  have right := c.2 _ a.1
+  have eq := le_antisymm left.1 (mono.le_iff_le.mp right.1)
+  exact le_antisymm (left.2 eq) (right.2 (congrArg f eq.symm))
+
+theorem Trace.mapScores {U : Type} [LinearOrder U] (tr : Trace w b g l r)
+    (f : W → U) (mono : StrictMono f) : Trace (f ∘ w) b g l r := by
+  induction tr with
+  | stop no => exact .stop no
+  | alone hc hx h _ ih => exact .alone hc hx h ih
+  | step hc hx h pick hi ends _ ih =>
+    exact .step hc hx h (pick.trans (strongest_map f mono _ h).symm) hi ends ih
+
+end URMForestLift.Reduction
+#print axioms URMForestLift.Reduction.Trace.unique
+#print axioms URMForestLift.Reduction.strongest_map
+#print axioms URMForestLift.Reduction.Trace.mapScores
