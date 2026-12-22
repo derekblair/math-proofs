@@ -148,3 +148,44 @@ theorem separator (h : Valid G r t) {x p : V} (hp : r x p)
   exact propagate G r t h hp (next y ((mem _ _ _ _).mp m).1 ne) m
 
 end HasseJump.Frontier
+
+namespace HasseJump.Frontier
+
+variable {V : Type} [DecidableEq V] [Fintype V]
+
+/-- Reindex a state onto an arbitrary ordered subbag. Recompute ranks since
+discarding positions can change the sizes of all lower sets. -/
+def project (B A : List V) (s : State) : State :=
+  ⟨codeL A (fun x => s.g.getD (B.idxOf x) 0),
+   A.map (fun x => s.ib.getD (B.idxOf x) false),
+   A.map (fun x => s.ob.getD (B.idxOf x) false)⟩
+
+theorem project_state (B A : List V) (nd : B.Nodup) (sub : A ⊆ B)
+    (S : V → V → Bool) (lam : V → ℕ) :
+    project B A (stateOf S B lam) = stateOf S A lam := by
+  unfold project stateOf
+  rw [State.mk.injEq]
+  refine ⟨List.map_congr_left ?_,List.map_congr_left ?_,List.map_congr_left ?_⟩
+  · intro x hx
+    refine congrArg List.length (List.filter_congr fun y hy => ?_)
+    rw [decide_eq_decide]
+    exact (codeL_mono B lam nd (sub hy) (sub hx)).1
+  · exact fun _ hx => inBits_getD S B (sub hx)
+  · exact fun _ hx => outBits_getD S B (sub hx)
+
+def restrictTable (B A : List V) (T : Table) : Table :=
+  T.map fun e => (project B A e.1,e.2)
+
+theorem restrict_correct {B A : List V} (nd : B.Nodup) (sub : A ⊆ B)
+    {wt : V × V → ℕ} {E : V → V → Bool} {T : Table} (h : Correct wt E B T) :
+    Correct wt E A (restrictTable B A T) := by
+  constructor
+  · intro e he
+    obtain ⟨d,hd,rfl⟩ := List.mem_map.mp he
+    obtain ⟨S,l,hr,hw,hs⟩ := h.real d hd
+    exact ⟨S,l,hr,hw,by rw [hs,project_state B A nd sub]⟩
+  · intro S l hr
+    obtain ⟨w,hw,le⟩ := h.cover S l hr
+    exact ⟨w,List.mem_map.mpr ⟨_,hw,by rw [project_state B A nd sub]⟩,le⟩
+
+end HasseJump.Frontier
