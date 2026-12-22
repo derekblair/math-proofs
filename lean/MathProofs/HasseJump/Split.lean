@@ -126,3 +126,75 @@ termination_by (D \ B).card
 decreasing_by all_goals simp only [L,R,X,T,C] at total; omega
 
 end HasseJump.Frontier
+
+namespace HasseJump.Frontier
+open Finset
+variable {V : Type} [DecidableEq V]
+
+/-- The routing list at a fork is the entire left region, separate from the bag. -/
+inductive Schedule (V : Type)
+  | tip (bag : List V)
+  | fork (bag leftRegion : List V) (left right : Schedule V)
+
+namespace Schedule
+
+def root : Schedule V → List V
+  | tip B | fork B _ _ _ => B
+
+def Fits (b : ℕ) : Schedule V → ℕ → Prop
+  | tip B, n => B.length ≤ b ∧ n = 0
+  | fork B _ l r, n => B.length ≤ b ∧ ∃ i j, n = i+j+1 ∧ Fits b l i ∧ Fits b r j
+
+def localTable (wt : V × V → ℕ) (B : List V) (es : List (V × V)) : Table :=
+  let U := allStates B.length
+  es.foldr (fun e => weightedArcStep (wt e) U (B.idxOf e.1) (B.idxOf e.2)) (init U)
+
+def route (L : List V) (x y : V) : Bool := decide (x ∈ L ∧ y ∈ L)
+
+def eval (wt : V × V → ℕ) : Schedule V → (V → V → Bool) → Table
+  | tip B, E => localTable wt B ((B ×ˢ B).filter fun e => E e.1 e.2)
+  | fork B L l r, E =>
+    let P := absorb B l.root (init (allStates B.length))
+      (eval wt l (fun x y => E x y && route L x y))
+    absorb B r.root P (eval wt r (fun x y => E x y && !route L x y))
+
+variable [Fintype V]
+
+theorem local_correct (wt : V × V → ℕ) (B : List V) (nb : B.Nodup)
+    (es : List (V × V)) (ne : es.Nodup) (inside : ∀ e ∈ es, e.1 ∈ B ∧ e.2 ∈ B) :
+    Correct wt (fun x y => decide ((x,y) ∈ es)) B (localTable wt B es) := by
+  induction es with
+  | nil =>
+    have eq : (fun x y : V => decide ((x,y) ∈ ([] : List (V × V)))) = noArcs := by
+      funext x y; simp [noArcs]
+    rw [eq]
+    exact init_correct wt B nb (fun _ => Iff.rfl)
+  | cons e es ih =>
+    obtain ⟨x,y⟩ := e
+    obtain ⟨hx,hy⟩ := inside (x,y) (by simp)
+    obtain ⟨fresh,nd⟩ := List.nodup_cons.mp ne
+    let F := fun x y => decide ((x,y) ∈ es)
+    have eq : (fun a b => decide ((a,b) ∈ (x,y)::es)) = addArc F x y := by
+      funext a b; simp [F,addArc,Bool.or_comm]
+    rw [eq]
+    exact arcStep_correct wt B nb F x y _ _ (idxOf_lt_length hx) (idxOf_lt_length hy)
+      (List.idxOf_get _) (List.idxOf_get _) (decide_eq_false fresh) (fun _ => Iff.rfl)
+      (ih nd fun p hp => inside p (List.mem_cons_of_mem _ hp))
+
+theorem tip_correct (wt : V × V → ℕ) (B : List V) (nb : B.Nodup)
+    (E : V → V → Bool) (inside : ∀ x y, E x y → x ∈ B ∧ y ∈ B) :
+    Correct wt E B (eval wt (tip B) E) := by
+  let es := (B ×ˢ B).filter fun e => E e.1 e.2
+  have eq : (fun x y => decide ((x,y) ∈ es)) = E := by
+    funext x y
+    apply Bool.eq_iff_iff.mpr
+    simp only [decide_eq_true_eq,es,List.mem_filter,List.mem_product]
+    exact ⟨And.right,fun h => ⟨inside x y h,h⟩⟩
+  unfold eval
+  have hc := local_correct wt B nb es ((nb.product nb).filter _)
+    (fun _ h => List.mem_product.mp (List.mem_filter.mp h).1)
+  rw [eq] at hc
+  exact hc
+
+end Schedule
+end HasseJump.Frontier
