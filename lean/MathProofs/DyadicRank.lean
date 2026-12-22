@@ -42,6 +42,7 @@ import MathProofs.DyadicRank.SevenProduct
 import MathProofs.DyadicRank.CandidateIndex
 import MathProofs.DyadicRank.SlotSelection
 import MathProofs.DyadicRank.SevenWords
+import MathProofs.DyadicRank.Rank48
 import MathProofs.DyadicRank.SchurWords
 import MathProofs.DyadicRank.UniformTable
 
