@@ -145,4 +145,58 @@ theorem unitWriter_run (add : Bool) (s : Store FamilyRoom) (b : ℕ)
   · rintro rfl
     rfl
 
+theorem unit_cap (add : Bool) (j : ℕ) (hj : j ≤ k) :
+    (unitBits add j).length ≤ unitLength k := by
+  rw [unitBits_length]
+  unfold unitLength netSize scalarGates minCost sumCost lessCost addCost
+  gcongr
+
+theorem unitWriter_size (add : Bool) :
+    (unitWriter k w add).size ≤ 2*k+1 + w*(4*k+2) + (k+1)*(2*unitLength k+2) + 1 :=
+  family_size _ k w _ (unit_cap k add)
+
+section Commands
+variable {A : Type} {r : ℕ}
+
+def treeBits (v : ℕ) (p : Cmd (Fin r)) :=
+  (Emit.Enum.items (TCode k v r)).map (treeImage k v id p)
+
+theorem treeBits_length (v : ℕ) (p : Cmd (Fin r)) :
+    (treeBits k v p).length = treeCount r k v := by
+  rw [treeBits,List.length_map,Emit.Enum.count,tree_count]
+
+theorem treeBits_unique (v : ℕ) {p q : Cmd (Fin r)} (hp : p.size ≤ k) (hq : q.size ≤ k)
+    (ht : p.top ≤ 2^v) (hu : q.top ≤ 2^v) (eq : treeBits k v p = treeBits k v q) :
+    p = q :=
+  image_unique (lay := id) (fun _ _ _ a _ => ⟨a,rfl⟩)
+    (fun _ _ _ a _ => ⟨a,rfl⟩) hp hq ht hu
+    (funext fun x => List.map_inj_left.mp eq x (Emit.Enum.full _))
+
+variable (room slots width : ℕ → ℕ) (shape : ℕ → Cmd A)
+  (loc : (j : ℕ) → A → Fin (room j)) (dim : ℕ → ℕ → ℕ)
+
+def commandBits (j : ℕ) :=
+  treeBits (slots j) (width j) (instantiateCmd (loc j) (dim j) (shape j))
+
+theorem command_run (s : Store FamilyRoom) (n : ℕ)
+    (hn : number ((addrWord w).map s) = n) (fit : n ≤ k)
+    (hs : (shape n).size ≤ slots n) (hd : ∀ i < (shape n).top, dim n i < 2^(width n)) :
+    ∃ t u, Runs (family (commandBits room slots width shape loc dim) k w) s t u ∧
+      u ≤ k + w*(2*k) + treeCount (room n) (slots n) (width n) + (k+1) ∧
+      ∀ q : Cmd (Fin (room n)), q.size ≤ slots n → q.top ≤ 2^(width n) →
+        ((List.range (treeCount (room n) (slots n) (width n))).map (fun i => t (output i)) =
+          treeBits (slots n) (width n) q ↔ q = instantiateCmd (loc n) (dim n) (shape n)) := by
+  obtain ⟨t,u,run,time,bits,_⟩ := family_run (commandBits room slots width shape loc dim)
+    k w s n hn fit
+  unfold commandBits at time bits
+  rw [treeBits_length] at time bits
+  refine ⟨t,u,run,time,fun q hq ht => ?_⟩
+  rw [bits]
+  refine ⟨fun h => treeBits_unique _ _ hq ?_ ht (template_top _ _ _ hd) h.symm,?_⟩
+  · rw [← nodes_length,template_nodes,List.length_map,nodes_length]
+    exact hs
+  · rintro rfl
+    rfl
+end Commands
+
 end ATSPCore.Build
