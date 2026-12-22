@@ -39,4 +39,29 @@ noncomputable def Solver.programs (s : Solver) : Programs where
 theorem headline_of_solver (s : Solver) : HasseCoverCountingFPT :=
   headline s.programs
 
+
+/-- The old two-slot recurrence yields a factorial-scaled integer. The new
+sample bank uses its exact quotient, including when there are no labels. -/
+theorem empty_numerator (I : Input) (j t : ℕ) (h : Points.order I j = List.nil)
+    (ht : t ∈ Reader.retained I) :
+    PointEval.Two.numerator (PointEval.Two.entries t) I.n =
+      numerator I j t * (I.n.factorial : ℤ) := by
+  obtain ⟨i,hi,rfl⟩ := List.mem_iff_getElem.mp ht
+  have hk : hasCoverAtMost I (Exec.core I).length := by
+    refine ⟨selected I,selected_cover I,?_⟩
+    rw [(Exec.core_perm I).length_eq,Finset.length_toList,chosen,Finset.card_map]
+  have hv := (Reader.sample_pair I j i hi hk).1
+  rw [div_one] at hv
+  have he := hv.trans (PointEval.Two.round_value I j (Reader.sample I i) h)
+  have hf : (I.n.factorial : ℚ) ≠ 0 := by positivity
+  have eq := ((eq_div_iff hf).mp he).symm
+  have result : PointEval.Two.numerator (PointEval.Two.entries (Reader.sample I i)) I.n =
+      numerator I j (Reader.sample I i) * (I.n.factorial : ℤ) := by
+    change _ = (Reader.value I j i).num * _
+    exact_mod_cast eq
+  have hs : Reader.sample I i = (Reader.retained I)[i] := by
+    simp [Reader.sample, List.getD, hi]
+  rw [hs] at result
+  exact result
+
 end HasseCounting.Stack.SampleSweep
