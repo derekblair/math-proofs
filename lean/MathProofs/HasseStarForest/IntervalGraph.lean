@@ -1,5 +1,5 @@
 import MathProofs.HasseStarForest.IntervalSchedule
-import MathProofs.HasseStarForest.FactorGraph
+import MathProofs.HasseStarForest.ChainCode
 
 namespace HasseStarForest.IntervalGrouping
 open ChainFactors IntervalFactorClique PartiteClique Finset OrderedIntegral
@@ -17,8 +17,8 @@ def unary : Var (Slot K) (K * width K) → Fin (n+1) → ZMod p
   | .inr j, a => ∏ t : Fin K, if j = blockEnd t then (a.val : ZMod p)⁻¹ else 1
 
 def queryGraph (n p : ℕ) [Fact p.Prime] : PartiteGraph (5*K^2 + 3*K + 1) :=
-  graph (Dom (Slot K) (K * width K) n) (scope lookup)
-    (copies _ _ (weight lookup (cost src dst d D) (unary (p := p) src dst d)))
+  coded (n := n) lookup
+    (weight lookup (cost src dst d D) (unary (p := p) src dst d))
     (factorIndex K)
 
 set_option maxHeartbeats 1600000 in
@@ -26,7 +26,7 @@ theorem graph_residue (hn : K + ((∑ t, D t) + ∑ e, d e) ≤ n) :
     (mcliqueCount (queryGraph src dst d D n p) : ZMod p) = residue src dst d D p := by
   let legal (x : Slot K → Fin (n+1)) := ∀ i, (x i).val ≤ mass src dst d i
   let e := (Equiv.sumArrowEquivProdArrow (Slot K) (Fin (K * width K+1)) (Fin (n+1))).symm
-  rw [queryGraph, ← graph_count, residue_count _ _ _ (covers lookup), ← Equiv.sum_comp e,
+  rw [queryGraph, ← coded_count, residue_count _ _ _ (covers lookup), ← Equiv.sum_comp e,
     Fintype.sum_prod_type]
   change (∑ x : Slot K → Fin (n+1), ∑ q : Fin (K * width K+1) → Fin (n+1),
     ∏ f, weight lookup (cost src dst d D) (unary (p := p) src dst d) f
