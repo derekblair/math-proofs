@@ -81,7 +81,7 @@ theorem expand {s : E → Prop} {r : Option E → Prop}
   have a := direct (p := splitEdge p i) (s := r) (some e) (hs e he)
   by_cases hi : e = i
   · subst e
-    simp only [splitEdge, if_pos] at a
+    simp only [splitEdge, ite_eq_left rfl] at a
     exact a.trans (direct (p := splitEdge p i) (s := r) none (hb he))
   · simpa [splitEdge,hi] using a
 
@@ -97,21 +97,15 @@ theorem splitGreedy {w : E → W} {s : E → Prop} (g : Greedy p w s)
         · exact (he.2 rfl).elim
         · by_cases eq : e = i
           · subst e
-            simp only [splitEdge, if_pos]
+            simp only [splitEdge, ite_eq_left rfl]
             exact .refl
-          · simp only [splitEdge, if_neg eq]
+          · simp only [splitEdge, ite_eq_right eq]
             exact direct e ⟨he.1,eq⟩
-      · have hn : (splitEdge p i none).2 = (none : Option V) := by
-          generalize hx : (splitEdge p i none).2 = x at h ⊢
-          induction h with
-          | refl => rfl
-          | tail _ edge ih =>
-            obtain ⟨_|e,he,ends⟩ := edge
-            · exact (he.2 rfl).elim
-            · have ne : e ≠ i := fun eq => hi (eq ▸ (show s e from he.1))
-              simp [splitEdge,ne] at ends
-              grind [splitEdge]
-        cases hn
+      · rcases h.cases_head with eq | ⟨z,⟨_|e,he,ends⟩,_⟩
+        · cases eq
+        · exact he.2 rfl
+        · have ne : e ≠ i := fun eq => hi (eq ▸ (show s e from he.1))
+          simp [splitEdge,ne] at ends
     · apply g.bridge j hj
       have a := contract p i (s := fun e => s e ∧ e ≠ j)
         (fun e he => ⟨he.1,fun eq => he.2 (congrArg some eq)⟩) h
@@ -124,11 +118,35 @@ theorem splitGreedy {w : E → W} {s : E → Prop} (g : Greedy p w s)
         (fun _ he => he) (fun he => ⟨trivial, he.2.trans hb⟩) (g.span j)
       by_cases eq : j = i
       · subst j
-        simp only [splitEdge, if_pos, score]
+        simp only [splitEdge, ite_eq_left rfl, score]
         exact a.trans (reversePath (direct (p := splitEdge p i)
           (s := fun e => extend s e ∧ w i ≤ score w b e) none ⟨trivial,hb⟩))
       · simpa [splitEdge,eq,score] using a
 
+/-- Recompressing after the lift preserves every threshold on surviving
+vertices, even if the weak half is missing. -/
+theorem recompress (s : E → Prop) (w : E → W) {b : W} (hb : w i ≤ b)
+    (t : W) (x y : V) :
+    Path (splitEdge p i) (fun e => extend s e ∧ t ≤ score w b e) (some x) (some y) ↔
+      Path p (fun e => s e ∧ t ≤ w e) x y := by
+  constructor
+  · intro h
+    exact contract p i (s := fun e => s e ∧ t ≤ w e) (fun _ he => he) h
+  · exact expand p i (fun _ he => he) (fun he => ⟨trivial,he.2.trans hb⟩)
+
+/-- A selected-type loss is detected exactly by the compressed test. -/
+theorem lost_iff (s : E → Prop) (w : E → W) (b : W) (selected : W → Prop) :
+    (∃ e, ¬ extend s e ∧ selected (score w b e)) ↔
+      ∃ e, ¬ s e ∧ selected (w e) := by
+  constructor
+  · rintro ⟨_|e,h,hsel⟩
+    · exact (h trivial).elim
+    · exact ⟨e,h,hsel⟩
+  · rintro ⟨e,h,hsel⟩
+    exact ⟨some e,h,hsel⟩
+
 end URMForestLift
+#print axioms URMForestLift.recompress
+#print axioms URMForestLift.lost_iff
 #print axioms URMForestLift.splitGreedy
 #print axioms URMForestLift.Greedy.threshold

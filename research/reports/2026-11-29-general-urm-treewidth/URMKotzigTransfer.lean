@@ -56,7 +56,7 @@ theorem kotzig_of_unique (hm : Function.Involutive m) (he : ∀ u, G.Adj u (m u)
         obtain ⟨u,_,rfl⟩ := Finset.mem_image.mp h
         exact mem u
   intro s hs hc
-  have sub : pairs s ⊆ pairs Finset.univ := Finset.image_mono (Finset.subset_univ s)
+  have sub : pairs s ⊆ pairs Finset.univ := Finset.image_mono (fun x => s(x,m x)) (Finset.subset_univ s)
   have us := urm.subset sub
   have eq := sat s hc
   obtain ⟨e,hes,hb⟩ := kotzig_bridge (G := G) (M := pairs s) ⟨us.1,eq⟩
