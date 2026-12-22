@@ -201,4 +201,51 @@ theorem singularW_spec (b k : ℕ) (hb : p ≤ 2^b) (A : Matrix I I (ZMod p)) (h
   rw [Nat.mul_assoc 19]
   omega
 
+/-- Uniform dispatch on the determinant word. The zero test is charged
+even in dimension zero. -/
+def uniformAdjW (b p : ℕ) (W : Matrix I I ℕ) : Matrix I I ℕ × ℕ :=
+  let e := (Fintype.equivFin I).symm
+  let d := detW b p (Fintype.card I) (W.submatrix e e)
+  let z := zeroTest b d.1
+  let t := if z.1 then singularW b p W else
+    let r := invert b p W
+    let s := scaleWords b p d.1 r.1
+    (s.1, r.2 + s.2)
+  (t.1, d.2 + z.2 + t.2)
+
+theorem uniformAdjW_spec (b k : ℕ) (hb : p ≤ 2^b) (A : Matrix I I (ZMod p)) :
+    (uniformAdjW b p (words A)).1 = words A.adjugate ∧
+    (uniformAdjW b p (words A)).2 ≤ b + 22 * (Fintype.card I)^3 * perCube b k := by
+  let e := (Fintype.equivFin I).symm
+  have hd := detW_spec b hb _ (A.submatrix e e)
+  rw [show words (A.submatrix e e) = (words A).submatrix e e from rfl,
+    Matrix.det_submatrix_equiv_self e] at hd
+  dsimp [e] at hd
+  have hc := hd.2.trans (detCost_le b k _)
+  have hz := zeroTest_spec b ((ZMod.val_lt A.det).trans_le hb)
+  simp only [uniformAdjW, hd.1, hz, ZMod.val_eq_zero, decide_eq_true_eq]
+  rw [Nat.mul_assoc 3] at hc
+  rw [Nat.mul_assoc 22]
+  by_cases ha : A.det = 0
+  · rw [ite_eq_left ha]
+    obtain ⟨he, ht⟩ := singularW_spec b k hb A ha
+    rw [Nat.mul_assoc 19] at ht
+    exact ⟨he, by omega⟩
+  · rw [ite_eq_right ha]
+    have hi := invert_val b hb A ha
+    have ht := (invert_cost b p (words A)).trans (invertCost_le b k _)
+    rw [Nat.mul_assoc 4] at ht
+    obtain ⟨hs, hm⟩ := scaleWords_spec b hp.out hb A.det A⁻¹
+    simp only [hi, hs, hm, ← adjugate_eq_det_smul_inv A ha]
+    have hpow : Fintype.card I * Fintype.card I ≤ (Fintype.card I)^3 := by
+      rw [← pow_two]
+      rcases Nat.eq_zero_or_pos (Fintype.card I) with h | h
+      · simp [h]
+      exact Nat.pow_le_pow_right h (by decide)
+    have hm' := Nat.mul_le_mul hpow (productCost_le_perCube b k)
+    rw [Nat.mul_assoc] at hm'
+    constructor
+    · trivial
+    omega
+
 end DyadicRank.Bits
