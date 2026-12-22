@@ -3,20 +3,6 @@ import MathProofs.Erdos151.RamseySevenCover
 /-! Remove the second ordering of each distinct pair from the remaining tests. -/
 namespace Erdos151
 
-/-- A permutation preserves both the residual pair degrees and the initial packed key. -/
-theorem Cnt.Group.perm {m t : ℕ} {r v ts us : List ℕ}
-    (h : Cnt.Group m t r v ts) (p : ts.Perm us) : Cnt.Group m t r v us := by
-  have through : Cnt.through ts = Cnt.through us :=
-    funext fun a => (p.filter (fun b => Prof.hasBit b a)).length_eq
-  have deg : Cnt.degs r v ts = Cnt.degs r v us := by
-    unfold Cnt.degs
-    rw [through]
-  have base : Cnt.base t v ts = Cnt.base t v us := by
-    unfold Cnt.base
-    rw [(p.map (fun b => (256 : ℕ) ^ b)).sum_eq]
-  unfold Cnt.Group at *
-  rwa [← deg, ← base]
-
 /-- Check a pair only in nondecreasing mask order. -/
 def Cnt.OrderedRemaining37 : Prop :=
   ∀ v ∈ Vec.sorted 19, ∀ i ts, Cnt.ExcessTwo ts → ts.Pairwise (· ≤ ·) →

@@ -83,7 +83,7 @@ import MathProofs.Erdos151.RamseyCover131T3V05Four54
 import MathProofs.Erdos151.RamseyCover131T3V05Four57
 import MathProofs.Erdos151.RamseyCover131T3V05Four58
 import MathProofs.Erdos151.RamseyCover131T3V05Four60
-import MathProofs.Erdos151.RamseySevenMatch
+import MathProofs.Erdos151.RamseySevenMoves
 import MathProofs.Erdos151.RamseyCover131T3V00Repeat11
 import MathProofs.Erdos151.RamseyCover131T3V00Repeat13
 import MathProofs.Erdos151.RamseyCover131T3V00Repeat19
@@ -3054,11 +3054,14 @@ theorem Cnt.Quad37.group {v ts : List ℕ} (hv : v = [4,3,3,3,3,3] ∨ Cnt.Disti
       · exact cover3_05_four60_5_60
 
 def Cnt.Checked37 (v ts : List ℕ) : Prop :=
-  (v = [4,3,3,3,3,3] ∨ Cnt.DistinctSizes37 v) ∧
-    (Cnt.Quad37 ts ∨ Cnt.Repeated37 ts ∨ (Cnt.DistinctSizes37 v ∧ Cnt.Distinct37 ts))
+  Cnt.Moved37 v ts ∨
+    ((v = [4,3,3,3,3,3] ∨ Cnt.DistinctSizes37 v) ∧
+    (Cnt.Quad37 ts ∨ Cnt.Repeated37 ts ∨ (Cnt.DistinctSizes37 v ∧ Cnt.Distinct37 ts)))
 
 theorem Cnt.Checked37.group {v ts : List ℕ} (h : Cnt.Checked37 v ts) (i : Fin 6) :
     Cnt.Group 262 7 (Cnt.seven i) v ts := by
+  rcases h with hm | h
+  · exact hm.group i
   obtain ⟨hv, ht | ht⟩ := h
   · exact ht.group hv i
   rcases hv with rfl | hs
