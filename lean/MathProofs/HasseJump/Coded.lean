@@ -67,7 +67,8 @@ theorem nodeTab_map {cov : V → V → Bool} {cov' : W → W → Bool}
 theorem store_map (hφ : Function.Injective φ) {cov : V → V → Bool} {cov' : W → W → Bool}
     (hcov : ∀ x y, cov' (φ x) (φ y) = cov x y) (U : ℕ → List State) (v0 : V) (S : Schedule V) :
     store U cov' (φ v0) (mapS φ S) = store U cov v0 S := by
-  unfold store
+  unfold store weightedStore
+  simp only [← nodeTab.eq_1]
   rw [show (mapS φ S).length = S.length from List.length_map _]
   congr 1
   funext st i
@@ -78,7 +79,8 @@ omit [DecidableEq W] in
 theorem store_congrU {U U' : ℕ → List State} (cov : V → V → Bool) (v0 : V) (S : Schedule V)
     (hU : ∀ p ∈ S, U (p.2.length + 1) = U' (p.2.length + 1)) :
     store U cov v0 S = store U' cov v0 S := by
-  unfold store
+  unfold store weightedStore
+  simp only [← nodeTab.eq_1]
   refine List.foldl_ext _ _ _ fun st i hi => ?_
   have hi' : i < S.length := List.mem_range.1 hi
   have hp : S.getD i (v0, []) ∈ S := by
@@ -108,10 +110,11 @@ theorem store_values_le {parent : V → Option V} {S : Schedule V} (U : ℕ → 
     ∀ T ∈ store U cov v0 S, ∀ e ∈ T, e.2 ≤ Fintype.card V := by
   intro T hT e he
   obtain ⟨i, hi, rfl⟩ := List.getElem_of_mem hT
-  have hi' : i < S.length := by rwa [store_length] at hi
-  have hc := store_correct (v0 := v0) U hU cov hasym hS i hi'
-  rw [getD_of_lt _ hi] at hc
+  have hi' : i < S.length := by rwa [store, store_length] at hi
+  have hc := store_correct (fun _ => 1) (v0 := v0) U hU cov hasym hS i hi'
+  rw [← store.eq_1, getD_of_lt _ hi] at hc
   obtain ⟨Ssel, lam, hr, hle, -⟩ := hc.real e he
+  simp only [selectionWeight, Finset.sum_const, smul_eq_mul, mul_one] at hle
   exact hle.trans (cardRel_le_card hr.2.1)
 
 end Values
@@ -202,10 +205,10 @@ theorem storeIn_values_le {q : RunIn} (hq : ValidIn q) :
 theorem mem_storeIn {q : RunIn} {T : Table} (hT : T ∈ storeIn q) :
     ∃ p ∈ q.2.2, ∃ cs, T = nodeTab (fun b => q.1.getD b []) (entry q.2.1) p.2 p.1 cs := by
   obtain ⟨i, hi, rfl⟩ := List.getElem_of_mem hT
-  have hi' : i < q.2.2.length := by rwa [storeIn, store_length] at hi
+  have hi' : i < q.2.2.length := by rwa [storeIn, store, store_length] at hi
   refine ⟨q.2.2.getD i (0, []), by rw [getD_of_lt _ hi']; exact List.getElem_mem hi',
     (kids 0 q.2.2 i).map fun j => (storeIn q).getD j [], ?_⟩
-  rw [← getD_of_lt [] hi, storeIn, store_nth _ _ _ _ _ hi']
+  rw [← getD_of_lt [] hi, storeIn, store, store_nth _ _ _ _ _ _ hi']
   rfl
 
 theorem csize_getD_nil {β : Type} [Code β] (l : List (List β)) (b : ℕ) :
@@ -245,14 +248,16 @@ theorem run_map {V W : Type*} [DecidableEq V] [DecidableEq W] {φ : V → W}
     (hφ : Function.Injective φ) {cov : V → V → Bool} {cov' : W → W → Bool}
     (hcov : ∀ x y, cov' (φ x) (φ y) = cov x y) (U : ℕ → List State) (v0 : V) (S : Schedule V) :
     run U cov' (φ v0) (mapS φ S) = run U cov v0 S := by
-  unfold run
+  unfold run weightedRun
+  simp only [← store.eq_1]
   rw [store_map hφ hcov, show (mapS φ S).length = S.length from List.length_map _]
   simp only [getD_mapS, List.length_map]
 
 theorem run_congrU {V : Type*} [DecidableEq V] {U U' : ℕ → List State} (cov : V → V → Bool)
     (v0 : V) (S : Schedule V) (hU : ∀ p ∈ S, U (p.2.length + 1) = U' (p.2.length + 1)) :
     run U cov v0 S = run U' cov v0 S := by
-  unfold run
+  unfold run weightedRun
+  simp only [← store.eq_1]
   rw [store_congrU cov v0 S hU]
 
 /-- **The programme on coded inputs computes the greatest number of bumps**: on a schedule of
@@ -300,7 +305,7 @@ theorem csize_storeIn_prefix {q : RunIn} (hq : ValidIn q) (k : ℕ) :
       rw [storeIn, store_eq, ← List.take_append_drop k (List.range q.2.2.length), List.foldl_append]
       exact prefix_foldl_storeStep _ _ _ _ _
     have h2 := h1.length_le
-    rw [storeIn, store_length] at h2
+    rw [storeIn, store, store_length] at h2
     exact h2.trans ((length_le_csize _).trans ((csize_snd_le _).trans (csize_snd_le q)))
   rw [csize_list]
   have := sum_map_le_of_mem hT
@@ -328,7 +333,7 @@ theorem run_eq_storeIn (q : RunIn) :
     runIn q = (((List.range q.2.2.length).filter fun i =>
       decide ((q.2.2.getD i (0, [])).2.length = 0)).map
       fun i => maxList (((storeIn q).getD i []).map Prod.snd)).sum := by
-  simp only [runIn, run, storeIn, beq_nat_eq_decide]
+  simp only [runIn, run, weightedRun, store, storeIn, beq_nat_eq_decide]
 
 /-- **The programme in polynomial time on valid inputs**, in every cost model: the input
 includes the universes of states, so the time is polynomial in the number of vertices, the

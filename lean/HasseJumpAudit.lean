@@ -169,14 +169,14 @@ example {X : Type u} [DecidableEq X] [Fintype X] {cov S : X → X → Bool} {lam
 example {X : Type u} [DecidableEq X] [Fintype X] (S : X → X → Bool) (B : List X) (lam : X → ℕ) :
     stateOf S B lam = ⟨codeL B lam, inBits S B, outBits S B⟩ := rfl
 
-example {X : Type u} [DecidableEq X] [Fintype X] {cov : X → X → Bool} {B : List X} {T : Table}
-    (h : Correct cov B T) :
-    (∀ e ∈ T, ∃ S lam, Real cov S lam ∧ e.2 ≤ cardRel S ∧ e.1 = stateOf S B lam) ∧
-      (∀ S lam, Real cov S lam → ∃ w, (stateOf S B lam, w) ∈ T ∧ cardRel S ≤ w) :=
+example {X : Type u} [DecidableEq X] [Fintype X] (wt : X × X → ℕ) {cov : X → X → Bool} {B : List X} {T : Table}
+    (h : Correct wt cov B T) :
+    (∀ e ∈ T, ∃ S lam, Real cov S lam ∧ e.2 ≤ selectionWeight wt S ∧ e.1 = stateOf S B lam) ∧
+      (∀ S lam, Real cov S lam → ∃ w, (stateOf S B lam, w) ∈ T ∧ selectionWeight wt S ≤ w) :=
   ⟨h.1, h.2⟩
 
-example {X : Type u} [DecidableEq X] [Fintype X] {cov : X → X → Bool} {B : List X} {T : Table} :
-    Correct cov B T → (∀ e ∈ T, ∃ S lam, Real cov S lam ∧ e.2 ≤ cardRel S ∧ e.1 = stateOf S B lam) :=
+example {X : Type u} [DecidableEq X] [Fintype X] (wt : X × X → ℕ) {cov : X → X → Bool} {B : List X} {T : Table} :
+    Correct wt cov B T → (∀ e ∈ T, ∃ S lam, Real cov S lam ∧ e.2 ≤ selectionWeight wt S ∧ e.1 = stateOf S B lam) :=
   fun h => h.1
 
 /-- **The objective.** For the covers of a strict order, the feasible selections are exactly the
@@ -238,53 +238,53 @@ example {s s' : State} (h : compat s s' = true) : s.g = s'.g := compat_eqN h
 /-! ### The steps of the programme -/
 
 /-- **The empty table is correct for the relation with no arcs.** -/
-example {X : Type u} [DecidableEq X] [Fintype X] (B : List X) (hb : B.Nodup) {U : List State}
+example {X : Type u} [DecidableEq X] [Fintype X] (wt : X × X → ℕ) (B : List X) (hb : B.Nodup) {U : List State}
     (hU : ∀ s, s ∈ U ↔ s ∈ allStates B.length) :
-    Correct noArcs B (init U) :=
-  init_correct B hb hU
+    Correct wt noArcs B (init U) :=
+  init_correct wt B hb hU
 
 /-- **Forgetting the last position keeps the table correct.** -/
-example {X : Type u} [DecidableEq X] [Fintype X] (B : List X) (c : X) (E : X → X → Bool) {T : Table}
-    (hT : Correct E (B ++ [c]) T) (hb : (B ++ [c]).Nodup) : Correct E B (forgetTab T) :=
-  forgetTab_correct B c E hT hb
+example {X : Type u} [DecidableEq X] [Fintype X] (wt : X × X → ℕ) (B : List X) (c : X) (E : X → X → Bool) {T : Table}
+    (hT : Correct wt E (B ++ [c]) T) (hb : (B ++ [c]).Nodup) : Correct wt E B (forgetTab T) :=
+  forgetTab_correct wt B c E hT hb
 
 /-- **Introducing an arc keeps the table correct.** -/
-example {X : Type u} [DecidableEq X] [Fintype X] (B : List X) (hb : B.Nodup) (E : X → X → Bool)
+example {X : Type u} [DecidableEq X] [Fintype X] (wt : X × X → ℕ) (B : List X) (hb : B.Nodup) (E : X → X → Bool)
     (u v : X) (pa pb : ℕ) (hpa : pa < B.length) (hpb : pb < B.length) (hu : B[pa] = u)
     (hv : B[pb] = v) (hE : E u v = false) {U : List State}
-    (hU : ∀ s, s ∈ U ↔ s ∈ allStates B.length) {T : Table} (hT : Correct E B T) :
-    Correct (addArc E u v) B (arcStep U pa pb T) :=
-  arcStep_correct B hb E u v pa pb hpa hpb hu hv hE hU hT
+    (hU : ∀ s, s ∈ U ↔ s ∈ allStates B.length) {T : Table} (hT : Correct wt E B T) :
+    Correct wt (addArc E u v) B (weightedArcStep (wt (u, v)) U pa pb T) :=
+  arcStep_correct wt B hb E u v pa pb hpa hpb hu hv hE hU hT
 
 /-- **The join of two tables is correct for the union of two relations of arcs that are apart
 with respect to the bag.** -/
-example {X : Type u} [DecidableEq X] [Fintype X] (B : List X) (hb : B.Nodup) (E₁ E₂ : X → X → Bool)
+example {X : Type u} [DecidableEq X] [Fintype X] (wt : X × X → ℕ) (B : List X) (hb : B.Nodup) (E₁ E₂ : X → X → Bool)
     (hA : Apart B E₁ E₂) {U : List State} (hU : ∀ s, s ∈ U ↔ s ∈ allStates B.length)
-    {T₁ T₂ : Table} (h₁ : Correct E₁ B T₁) (h₂ : Correct E₂ B T₂) :
-    Correct (unionR E₁ E₂) B (join U T₁ T₂) :=
-  join_correct B hb E₁ E₂ hA hU h₁ h₂
+    {T₁ T₂ : Table} (h₁ : Correct wt E₁ B T₁) (h₂ : Correct wt E₂ B T₂) :
+    Correct wt (unionR E₁ E₂) B (join U T₁ T₂) :=
+  join_correct wt B hb E₁ E₂ hA hU h₁ h₂
 
 /-! ### The invariant along the schedule, and the value of the programme -/
 
 /-- **The table at every position of a schedule of an elimination forest is correct for the
 arcs introduced in its tree.** -/
-example {X : Type u} [DecidableEq X] [Fintype X] {parent : X → Option X} {S : Schedule X}
+example {X : Type u} [DecidableEq X] [Fintype X] (wt : X × X → ℕ) {parent : X → Option X} {S : Schedule X}
     (U : ℕ → List State) (hU : ∀ b s, s ∈ U b ↔ s ∈ allStates b) (cov : X → X → Bool)
     (hasym : ∀ x y, cov x y = true → cov y x = false) (hS : IsSched parent S) (v0 : X) :
-    ∀ i, i < S.length → Correct (arcsTree v0 S cov i) (bagp v0 S i)
-      ((store U cov v0 S).getD i []) :=
-  store_correct U hU cov hasym hS
+    ∀ i, i < S.length → Correct wt (arcsTree v0 S cov i) (bagp v0 S i)
+      ((weightedStore wt U cov v0 S).getD i []) :=
+  store_correct wt U hU cov hasym hS
 
-/-- **The programme computes the greatest size of a realized selection**, for a relation of arcs
+/-- **The programme computes the greatest weight of a realized selection**, for a relation of arcs
 with a labeling strictly increasing on all its arcs. -/
-example {X : Type u} [DecidableEq X] [Fintype X] {parent : X → Option X} {S : Schedule X}
+example {X : Type u} [DecidableEq X] [Fintype X] (wt : X × X → ℕ) {parent : X → Option X} {S : Schedule X}
     (hS : IsSched parent S) (cov : X → X → Bool)
     (hasym : ∀ x y, cov x y = true → cov y x = false)
     (hcomp : ∀ x y, cov x y = true → Anc parent x y ∨ Anc parent y x)
     (l0 : X → ℕ) (hl0 : ∀ x y, cov x y = true → l0 x < l0 y)
     (U : ℕ → List State) (hU : ∀ b s, s ∈ U b ↔ s ∈ allStates b) (v0 : X) :
-    run U cov v0 S = maxSel cov :=
-  run_eq_maxSel hS cov hasym hcomp l0 hl0 U hU v0
+    weightedRun wt U cov v0 S = maxSel wt cov :=
+  run_eq_maxSel wt hS cov hasym hcomp l0 hl0 U hU v0
 
 /-- **The programme computes the greatest number of bumps.** On a schedule of an elimination
 forest of the covers of a strict order, the programme's value is the greatest number of bumps
@@ -650,6 +650,9 @@ private def emptyOrderIn : OrderIn :=
   let w := fun e : Fin 3 × Fin 3 => if e.1 = 0 then 13 else 5
   let u := weightedWitness lt w [2, 1, 0]
   unless u = [0, 1, 2] ∧ bumpWeight lt w u = 18 do throw (IO.userError "weighted chain")
+  unless weightedRun w allStates (coversB lt) 0 pathSched3 = 18 do throw (IO.userError "weighted DP")
+  let fork := fun e : Fin 3 × Fin 3 => if e.2 = 2 then 23 else 0
+  unless weightedRun fork allStates (coversB vLt) 0 rootSched3 = 23 do throw (IO.userError "weighted fork")
   unless runAutomatic chainOrder = 3 do throw (IO.userError "automatic chain")
   unless validate pathParent4 pathSched4 (coversB ((· < ·) : Fin 4 → Fin 4 → Prop)) do
     throw (IO.userError "rejected valid schedule")
