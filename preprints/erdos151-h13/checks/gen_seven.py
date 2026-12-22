@@ -366,3 +366,4 @@ if __name__ == "__main__":
     pair_orbits(Path(sys.argv[1]), 4, "one", 285)
     pair_orbits(Path(sys.argv[1]), 1, "three", 325, {(13, 14), (13, 21), (28, 35)})
     long_orbits(Path(sys.argv[1]))
+    pair_orbits(Path(sys.argv[1]), 3, "tail", 345)
