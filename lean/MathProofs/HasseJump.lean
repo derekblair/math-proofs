@@ -15,6 +15,7 @@ import MathProofs.HasseJump.Coded
 import MathProofs.HasseJump.Binary
 import MathProofs.HasseJump.BinaryCost
 import MathProofs.HasseJump.BinaryTable
+import MathProofs.HasseJump.BinaryRun
 import MathProofs.HasseJump.Universe
 import MathProofs.HasseJump.PairLift
 import MathProofs.HasseJump.Covers
