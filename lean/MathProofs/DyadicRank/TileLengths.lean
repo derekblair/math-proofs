@@ -93,4 +93,37 @@ theorem build_spec (b R p : ℕ) (w : ℝ) (d : ℕ) (xs : List V)
     rw [eq, Nat.add_mul, Nat.add_mul, one_mul]
     omega
 
+/-- One list count, two shared powers and a size-only recursion. -/
+def compile (R p d : ℕ) (xs : List V) : Plan × ℕ :=
+  let a := measure xs
+  let b := width a.1 R p
+  let u := power b R (p/2)
+  let t := power b R (p-p/2)
+  let z := build b R u.1 t.1 d a.1
+  (z.1, a.2 + (u.2 + t.2) + z.2)
+
+theorem compile_spec (R p d : ℕ) (xs : List V) (w : ℝ)
+    (hr : 1 ≤ R) (hp : 2 ≤ p) :
+    let n := xs.length
+    let b := width n R p
+    let z := compile R p d xs
+    z.1.cost w = treeTiles R p w d xs ∧
+    z.2 ≤ n*n.size + p*(2*b*b) + (b + (n-1)*(5*b)) := by
+  let b := width xs.length R p
+  obtain ⟨hn,ht⟩ := width_spec xs.length R p hp
+  have hu := lt_of_le_of_lt (Nat.pow_le_pow_right hr (show p/2 ≤ p-p/2 by omega)) ht
+  have hb : R < 2^b := lt_of_le_of_lt (by
+    simpa using Nat.pow_le_pow_right hr (show 1 ≤ p/2 by omega)) hu
+  obtain ⟨he,hc⟩ := build_spec b R p w d xs hr hb hu hn
+  obtain ⟨em,cm⟩ := measure_spec xs
+  simp only [compile, em, power_spec _ R _ hr hu, power_spec _ R _ hr ht,
+    ← Nat.add_mul, show p/2 + (p-p/2) = p by omega]
+  exact ⟨he, Nat.add_le_add (Nat.add_le_add_right cm _) hc⟩
+
+theorem compile_cost_le (R p d : ℕ) (xs : List V) (w : ℝ)
+    (hr : 1 ≤ R) (hp : 2 ≤ p) (hw : 2 ≤ w) :
+    (compile R p d xs).1.cost w ≤ 4 * (d * (xs.length : ℝ) * (R : ℝ) ^ exponent p w) := by
+  rw [(compile_spec R p d xs w hr hp).1]
+  exact treeTiles_le R p w (by exact_mod_cast hr) hp hw d xs
+
 end DyadicRank.TileController

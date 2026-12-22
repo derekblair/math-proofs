@@ -4,6 +4,7 @@ import MathProofs.DyadicRank.Copies
 import MathProofs.DyadicRank.Cycles
 import MathProofs.DyadicRank.Tiles
 import MathProofs.DyadicRank.TileController
+import MathProofs.DyadicRank.TileLengths
 import MathProofs.DyadicRank.Apply
 import MathProofs.DyadicRank.Bits
 import MathProofs.DyadicRank.Orbits

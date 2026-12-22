@@ -70,6 +70,12 @@ example (o : Order Bool) (R : ℕ) :
 #check DyadicRank.TileController.select_spec
 #check DyadicRank.TileController.schedule_spec
 #check DyadicRank.TileController.run_spec
+#check DyadicRank.TileController.measure_spec
+#check DyadicRank.TileController.width_spec
+#check DyadicRank.TileController.halves_spec
+#check DyadicRank.TileController.build_spec
+#check DyadicRank.TileController.compile_spec
+#check DyadicRank.TileController.compile_cost_le
 #check DyadicRank.path_width
 #check DyadicRank.cycles_literal
 #check DyadicRank.biclique_literal
@@ -103,6 +109,12 @@ example (o : Order Bool) (R : ℕ) :
 #print axioms DyadicRank.TileController.select_spec
 #print axioms DyadicRank.TileController.schedule_spec
 #print axioms DyadicRank.TileController.run_spec
+#print axioms DyadicRank.TileController.measure_spec
+#print axioms DyadicRank.TileController.width_spec
+#print axioms DyadicRank.TileController.halves_spec
+#print axioms DyadicRank.TileController.build_spec
+#print axioms DyadicRank.TileController.compile_spec
+#print axioms DyadicRank.TileController.compile_cost_le
 #print axioms DyadicRank.enough_primes
 #print axioms DyadicRank.primes_spec
 #print axioms DyadicRank.prime_bound
@@ -2087,7 +2099,7 @@ open Lean
           used := used.insert ax
         checked := checked + 1
       IO.println s!"{m} {data.constNames.size}"
-  unless modules == 142 && checked > 0 do
+  unless modules == 143 && checked > 0 do
     throwError "Unexpected scope: {modules} modules with {checked} declarations"
   IO.println s!"MODULES={modules} DECLARATIONS={checked} THEOREMS={theorems}"
   IO.println s!"AXIOMS={used.size} NONSTANDARD=0"
