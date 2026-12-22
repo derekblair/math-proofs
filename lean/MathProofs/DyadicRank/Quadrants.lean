@@ -1,4 +1,5 @@
 import MathProofs.DyadicRank.FastSchur
+import Mathlib.LinearAlgebra.Trace
 
 /-! Unrestricted inner inversion. A pivot can have any rank, including zero. -/
 namespace DyadicRank.Quadrants
@@ -58,5 +59,25 @@ theorem solve_ok (m : ℕ) (A : Sq K (2^m)) : A * solve m A * A = A := by
     rw [← submatrix_mul_equiv _ _ _ (halves m).symm, ← submatrix_mul_equiv _ _ _ (halves m).symm] at h
     simpa only [solve,submatrix_submatrix,Equiv.self_comp_symm,
       submatrix_id_id] using h
+
+theorem projector_trace (A G : Sq K n) (h : A*G*A = A) :
+    (A*G).trace = (A.rank : K) := by
+  have hp : LinearMap.IsProj A.mulVecLin.range (A*G).toLin' := by
+    constructor
+    · intro x
+      exact ⟨G *ᵥ x, mulVec_mulVec x A G⟩
+    · rintro _ ⟨x,rfl⟩
+      change (A*G) *ᵥ A *ᵥ x = A *ᵥ x
+      rw [mulVec_mulVec,h]
+  have ht := hp.trace
+  rw [LinearMap.trace_eq_matrix_trace K (Pi.basisFun K (Fin n))] at ht
+  simpa [-Matrix.toLin'_mul,rank] using ht
+
+theorem inverse (m : ℕ) (A : Sq K (2^m)) (h : A.det ≠ 0) :
+    solve m A = A⁻¹ := by
+  have e := congrArg (fun X => A⁻¹ * X) (solve_ok m A)
+  simp only [← Matrix.mul_assoc,nonsing_inv_mul _ (isUnit_iff_ne_zero.mpr h),
+    Matrix.one_mul] at e
+  exact (inv_eq_left_inv e).symm
 
 end DyadicRank.Quadrants
