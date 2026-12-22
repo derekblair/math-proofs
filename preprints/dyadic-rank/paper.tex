@@ -1726,7 +1726,7 @@ within the cube (\code{Bits.productCost\_le\_perCube}).
 adjugate is the determinant times the inverse. The next section
 implements the inverse on words, builds the adjugates at these
 characteristics and restricts the reconstruction list of Section 11 to
-them. The singular characteristics keep the adjugates unbuilt.
+them. Row replacement also works at singular characteristics.
 \page{The inverse and the adjugates on words}
 
 \head{Gauss--Jordan on a field.} Let $A$ be square of order $d$ over a
@@ -1837,14 +1837,16 @@ $9d^3\le9|I|\,r^3$ each), the row rate of Section 11 gains
 $18\,L(n+1)\,r^3$ at the schoolbook exponent, and the chain of Section 29
 from the factors to the signed run holds with these constants.
 
-\head{What remains.} The adjugates at the singular characteristics are
-not built: a singular Gram matrix has no reconstruction characteristics,
-and a uniform construction at the stipulated exponent for every matrix,
-including the singular ones, is still missing. The width parameter of the
-plan doubles, which costs about one bit. The pivots are searched in the
-order of the rows and of the pending columns, by zero tests of the adder,
-with no sparse or blocked schedule; the characteristics are charged for
-every factor of every split afresh. No end-to-end bit-time theorem follows.
+\head{All characteristics.} For entry $(i,j)$ of $\operatorname{adj}(A)$,
+replace row $j$ by the unit row $e_i$ and take the determinant
+(\code{Bits.cofactorW\_spec}). Expansion along that row gives the signed
+minor even when $A$ is singular. The $d^2$ calls cost at most
+$d^2\,\code{detCost}\,b\,d$ columns. Including one reduction of the Gram
+matrix gives at most $4d^5$ cubes of the word rate
+(\code{Bits.gramCofactorWords\_spec}). Feeding these words gives the
+numerator modulo every prime that fits (\code{Bits.feed\_gramCofactorWords}).
+The plan still uses the cubic route on good primes. A uniform bound at
+the stipulated exponent and an end-to-end bit-time theorem remain open.
 \page{The stored tables and strips as words}
 
 \head{The stored tables.} The stored table of a plan is reconstructed
