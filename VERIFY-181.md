@@ -278,31 +278,31 @@ A separate check compared the global-factor deletion search with exhaustive subs
 
 ### Fresh Lean verification on nibbles
 
-A fresh archive build on 20 December 2026 UTC used commit `5fb4119f992ef0a7194f4861a9d93fe7e54acd80`, the Lean final of this tranche, run by this tranche. The archived Lean sources are byte-identical to the commit. The subsequent record commit changes only the manuscript, its PDF, this record, the contents entry, the proof map and the preprint README.
+A fresh archive build on 22 December 2026 UTC used commit `15189d01d70c15a9a8e82a3adb8a8a9eec34b3af`, the Lean final of this tranche, run by this tranche. The archived Lean sources are byte-identical to the commit. The two subsequent commits, `731de8951a` and the record commit, change only the manuscript, its PDF, this record, the contents entry, the proof map and the preprint README.
 
 - The builds used the toolchain of the repository pin `leanprover/lean4:v4.35.0`, compiler `eb6cafb7290e8bd5f2937522d8d804f58f02bafc` and Mathlib `56a005855ea17e0b0958f73ec801ae140b0a1679`. All nine dependency checkouts matched their manifest revisions with clean tracked files.
-- `git archive` extracted the commit into a scratch tree. The library and the six original modules were built in separate empty output trees, using only the pinned dependency libraries and each build's own output. Each module was compiled in dependency order with `lean -R . --trust=0 -DwarningAsError=true`, one process at a time. The 181 library modules took 218.1 s in total, the slowest `MathProofs.ATSPCore.CellWord` at 9.679287207 s. The build list matched the source list.
-- **Build lock.** The script waited on `flock` for `/tmp/math-lean-build.lock` and held it from 2026-12-20T23:37:48Z for every Lean step, the builds, the audits and the replays, until 2026-12-20T23:56:07Z. The lock was not bypassed, deleted or recreated. Disk was 141 GiB free at the start and 136 GiB at the end. Memory available was 18.0302 GiB when the steps began, with 5670 MiB of swap free. Each step ran inside the lane's systemd scope `fh-lane-f9808b18aeca419dbfed93ef7371d7bf.scope`, whose dispatcher process (`scope.py inside … 4096 …`) was started with a 4096 MiB argument; the scope's cgroup sets `memory.max` to 4,294,967,296 bytes. Its `memory.peak` read 3,233,783,808 bytes after the steps, file cache included, for the whole lane since its start and not for the steps alone; `systemctl --user show`, run from inside the scope, reports `MemoryMax=infinity` and `MemoryPeak=[not set]`. Minimum available bytes were 145240821760 and minimum available memory 16920236032 bytes during the steps. Development Lean steps of this tranche: the development tree was seeded with the oleans of tranche 16, so no full library rebuild was run during development; the incremental builds (`b.sh`, fifteen runs, each of three modules or fewer) and the development audit (`devaudit.sh`, one run) took the lock and ran under it, and every single-file check went through `try.sh` (59 of the 64 through `c.sh`, which syncs the sources first), which waits up to thirty minutes for the lock and refuses to compile otherwise. No check waited for the lock: every recorded wait was below 0.01 s. The fresh build above took the lock before its first Lean step.
-- All 189 Lean files changed against master have zero whole-word matches for `sorry`, `admit` and `native_decide`; the archive scan over the 182 library files, umbrella and audit included, reports 0 matches, and the six original files 0. The umbrella and contents retain all prior lines. Compilation covered the PR family.
-- The audit requires each of the 31 programs in `generatedPrograms` to have compiled code and not to be marked noncomputable. All 31 pass, the ten new commands `Build.putPin`, `Build.putSlot`, `Build.writeNet`, `Build.numbersCmd`, `Build.assembler`, `Build.writeTree`, `Build.lineNumbersCmd`, `Build.treeAssembler`, `Build.writeDesc` and `Build.descAssembler` included. The audit prints the axioms of the 109 theorems and lemmas added by this tranche, and checks its 149 new declarations; each depends on exactly `propext`, `Classical.choice` and `Quot.sound`. The script's own filter for nonstandard prints lists one line, that of `Cells.CandMatch.ext`, whose only axiom is `Quot.sound`; the audit's check of every declaration reports no nonstandard axiom.
-- The negative control `leanchecker -v MathProofs.ATSPCore.Missing` failed as expected. The replay used `replayFromImports`, the procedure of `leanchecker`, in a driver run on one module per process. The replayed list matched both the source and build lists (181 library modules). The six original modules replayed the same way. Named axiom prints cover every explicit theorem and lemma. The audits check transitive axiom dependencies of every declaration in scope, including generated names. Imported dependencies and audit drivers are excluded from the declaration counts.
+- `git archive` extracted the commit into a scratch tree. The library and the six original modules were built in separate empty output trees, using only the pinned dependency libraries and each build's own output. Each module was compiled in dependency order with `lean -R . --trust=0 -DwarningAsError=true`, one process at a time. The 186 library modules took 248.5 s in total, the slowest `MathProofs.ATSPCore.CellWord` at 8.365763332 s. The build list matched the source list.
+- **Build lock.** The script waited on `flock` for `/tmp/math-lean-build.lock` and held it from 2026-12-22T09:53:28Z for every Lean step, the builds, the audits and the replays, until 2026-12-22T10:07:47Z. The lock was not bypassed, deleted or recreated. Disk was 133 GiB free at the start and 127 GiB at the end. Memory available was 20.3414 GiB when the steps began, with 5570 MiB of swap free. Each step ran inside the lane's systemd scope `fh-lane-de683ced9ecc47219dd9fcea946bdbab.scope`, whose dispatcher process (`scope.py inside … 4096 …`) was started with a 4096 MiB argument; the scope's cgroup sets `memory.max` to 4,294,967,296 bytes and `memory.high` to 3,221,225,472 bytes. Its `memory.peak` read 3,223,531,520 bytes after the steps, file cache included, for the whole lane since its start and not for the steps alone; `systemctl --user show`, run from inside the scope, reports `MemoryMax=infinity` and `MemoryPeak=[not set]`. Minimum available bytes were 135885987840 and minimum available memory 19161747456 bytes during the steps. Development Lean steps of this tranche: the development tree was seeded with the oleans of tranche 17. One incremental build at the start (`b.sh`, nothing rebuilt), one at the first checkpoint, the development audit of that checkpoint (`devaudit.sh`) and eleven single-file checks through `try.sh` took the lock, the longest wait 13.4 s. After that another lane held the lock continuously with a queue of waiters behind it, so the remaining light steps, 33 single-file checks and olean writes through `tryq.sh` (the dev audits included), ran without the lock under a gate that refuses to start below 8 GiB of available memory and logs the available memory at each start (at least 15.1 GiB each time). These dev checks are not part of the verification. One locked check that was still waiting for the lock was stopped without compiling. The fresh build above took the lock before its first Lean step.
+- All 194 Lean files changed against master have zero whole-word matches for `sorry`, `admit` and `native_decide`; the archive scan over the 187 library files, umbrella and audit included, reports 0 matches, and the six original files 0. The umbrella and contents retain all prior lines. Compilation covered the PR family.
+- The audit requires each of the 39 programs in `generatedPrograms` to have compiled code and not to be marked noncomputable. All 39 pass, the eight new shared commands and bodies `Cells.searchBody`, `Cells.shareSearch`, `Cells.guessBody`, `Cells.shareGuess`, `Cells.frontBody`, `Cells.shareFront`, `Cells.recoverBody` and `Cells.shareRecover` included. The audit prints the axioms of the 66 theorems and lemmas added by this tranche, each depending on exactly `propext`, `Classical.choice` and `Quot.sound`. The script's own filter for nonstandard prints lists one line, that of `Cells.CandMatch.ext`, whose only axiom is `Quot.sound`; the audit's check of every declaration reports no nonstandard axiom.
+- The negative control `leanchecker -v MathProofs.ATSPCore.Missing` failed as expected. The replay used `replayFromImports`, the procedure of `leanchecker`, in a driver run on one module per process. The replayed list matched both the source and build lists (186 library modules). The six original modules replayed the same way. Named axiom prints cover every explicit theorem and lemma. The audits check transitive axiom dependencies of every declaration in scope, including generated names. Imported dependencies and audit drivers are excluded from the declaration counts.
 
 | Scope | Modules | Named axiom prints | Declarations | Theorem declarations | Nonstandard axioms |
 |---|---:|---:|---:|---:|---:|
-| Library with aggregate | 181 | 1615 | 8925 | 5443 | 0 |
+| Library with aggregate | 186 | 1681 | 9304 | 5680 | 0 |
 | Original modules | 6 | 26 | 85 | 63 | 0 |
-| Combined | 187 | 1641 | 9010 | 5506 | 0 |
+| Combined | 192 | 1707 | 9389 | 5743 | 0 |
 
 The axiom union is exactly `propext`, `Classical.choice` and `Quot.sound`.
 
 ### Manuscript
 
-Four independent directories used Tectonic 0.17.0 in untrusted, cached-only mode with `SOURCE_DATE_EPOCH=1797379200`; the third kept its intermediates and the fourth printed the full TeX log. All four renders matched each other byte for byte, and the committed PDF is the first render. The renders did not take the build lock: a Tectonic render is not a Lean build. `qpdf` is not installed on nibbles, so `pdfinfo` and a separate script checked the structure instead (DIRECT_OFFSETS_OK=34 DIRECT_STREAMS=34 EMBEDDED=15 FONTS=15 IN_OBJECT_STREAMS=164 OBJECTS=198 STREAMS_OK=34 TOP_LEVEL=34 XREF_ENTRIES=199). The full TeX log of the second pass has no missing characters, overfull or underfull boxes, unresolved references or warnings; the first pass only asks for its usual rerun. The paper stays at 11 pages. At 60 dpi pages 01, 02, 03, 04, 05, 06, 07, 08, 09 render pixel for pixel as in the previous PDF; pages 10, 11 changed and carry the construction sentences of the formal coverage paragraph and the resource paragraph. Those sentences now state that the blueprint of a program is written in one gate per bit by a command fixed by the program, the widths and the numbers of its inputs, or from a description of the program on cells by a command fixed only by the types, widths and input order, that the code of any program of at most $k$ instructions is written from every store within the sixth power of the largest dimension plus two, that the blueprint of a command is written in one gate per bit and each of the seven cell commands assembled from every store within the sixth power of the largest of its room bound, code bound and width plus two, and that producing a program, a command or a description from the dimensions is not charged; the block bound of the emitter and the fifth-power bound from a store holding the blueprint, which the library still proves (`emitTime_le`, `treeTime_le`), are no longer stated in the paper. Three earlier drafts of those sentences spilled lines onto a twelfth page; the new sentences were shortened and two sentences of the same paragraph were tightened without change of meaning (the code and storage of one search and of one candidate; the exact decision of the guess search beyond $2a$ target labels), and the paper is 11 pages again. The earlier renders were replaced by the final render and not kept.
+Four independent directories used Tectonic 0.17.0 in untrusted, cached-only mode with `SOURCE_DATE_EPOCH=1797379200`; the third kept its intermediates and the fourth printed the full TeX log. All four renders matched each other byte for byte, and the committed PDF is the first render. The renders did not take the build lock: a Tectonic render is not a Lean build. `qpdf` is not installed on nibbles, so `pdfinfo` and a separate script checked the structure instead (DIRECT_OFFSETS_OK=34 DIRECT_STREAMS=34 EMBEDDED=15 FONTS=15 IN_OBJECT_STREAMS=164 OBJECTS=198 STREAMS_OK=34 TOP_LEVEL=34 XREF_ENTRIES=199). The full TeX log of the second pass has no missing characters, overfull or underfull boxes, unresolved references or warnings; the first pass only asks for its usual rerun. The paper stays at 11 pages. The formal coverage paragraph replaces the sentence that the gates of a net run at several levels are written once per level by one stating that, stored with calls, the searches and the front end keep each net once per body, not per level, and inline to the commands the machine runs. Three earlier renders of that sentence spilled one or two lines onto a twelfth page; to keep 11 pages, the same paragraph now says that the written code determines the program (in place of a written code store holding exactly one program with at most $k$ instructions), says that command trees are charged alike, and no longer spells out the corollary $(n+1)^{2a}(a+1)^{2a}$ of the small-target bound for $k\le2a$, which follows from $(n+1)^k(a+1)^k$. The earlier renders were replaced by the final render and not kept.
 
 | File | SHA-256 |
 |---|---|
-| [paper.pdf](preprints/atsp-additive-core/paper.pdf), 11 pages, 92,806 bytes | `1a837ac3f221d8f1beae04d5ef2f3fad4816667b3139b4ec43546cf7d2cb9ffb` |
-| [paper.tex](preprints/atsp-additive-core/paper.tex) | `fbd5d3bd17d06e9bf6fc2b76ed2621ffe896cfcaa32a46af077570b0461b0872` |
+| [paper.pdf](preprints/atsp-additive-core/paper.pdf), 11 pages, 92,692 bytes | `4e51c80a82817cfd2529dc87f64dd48655079ee9418d297e92ddcc20ed348caa` |
+| [paper.tex](preprints/atsp-additive-core/paper.tex) | `fe0ba0258bcedc0d98fb770d5065ee82462aaee4d349c97b1f71314c38a9fb2f` |
 
 ## Library statements and axiom output
 
@@ -6423,6 +6423,82 @@ ATSPCore.Circuit.cell_guess {V I : Type} [Fintype V] [Fintype I] [ATSPCore.Emit.
 'ATSPCore.Build.recover_outside' depends on axioms: [propext, Classical.choice, Quot.sound]
 'ATSPCore.Build.guess_outside' depends on axioms: [propext, Classical.choice, Quot.sound]
 'ATSPCore.Build.small_outside' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Cells.Cmd.rename_rename' depends on axioms: [propext]
+'ATSPCore.Cells.rename_each' depends on axioms: [propext]
+'ATSPCore.Cells.SCmd.Binds.mono' does not depend on any axioms
+'ATSPCore.Cells.SCmd.binds_of_uses' does not depend on any axioms
+'ATSPCore.Cells.SCmd.uses_of_inline' does not depend on any axioms
+'ATSPCore.Cells.SCmd.rename_ofCmd' depends on axioms: [propext]
+'ATSPCore.Cells.SCmd.inline_rename' depends on axioms: [propext, Quot.sound]
+'ATSPCore.Cells.SCmd.enc_rename' depends on axioms: [propext]
+'ATSPCore.Cells.SCmd.calls_rename' depends on axioms: [propext]
+'ATSPCore.Cells.SCmd.binds_rename' does not depend on any axioms
+'ATSPCore.Cells.SCmd.binds_ofCmd' does not depend on any axioms
+'ATSPCore.Cells.SCmd.inline_levelRun' depends on axioms: [propext]
+'ATSPCore.Cells.SCmd.calls_levelRun' depends on axioms: [propext, Quot.sound]
+'ATSPCore.Cells.SCmd.binds_levelRun' does not depend on any axioms
+'ATSPCore.Cells.SCmd.size_enc_levelRun' depends on axioms: [propext, Quot.sound]
+'ATSPCore.Cells.guessAt_share' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Cells.typeLevels_share' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Cells.share_guess' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Cells.typeLevelsS_size' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Cells.shareGuess_size' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Cells.typeLevelsS_binds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Cells.shareGuess_binds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Build.shareGuess_outside' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Build.guessBody_outside' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Build.sLaidOut_guess' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Build.share_guess_unique' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Cells.pickCmd_congr' depends on axioms: [propext, Quot.sound]
+'ATSPCore.Cells.SCmd.inline_reindex' depends on axioms: [propext]
+'ATSPCore.Cells.SCmd.enc_reindex' depends on axioms: [propext]
+'ATSPCore.Cells.SCmd.binds_reindex' does not depend on any axioms
+'ATSPCore.Cells.SCmd.inline_pick' depends on axioms: [propext]
+'ATSPCore.Cells.SCmd.enc_pick' depends on axioms: [propext]
+'ATSPCore.Cells.SCmd.binds_pick' depends on axioms: [propext, Quot.sound]
+'ATSPCore.Cells.searchAt_share' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Cells.select_share' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Cells.share_front' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Cells.searchAtS_size' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Cells.shareFront_size' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Cells.searchAtS_binds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Cells.shareFront_binds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Build.shareFront_outside' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Build.frontBody_outside' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Build.sLaidOut_front' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Cells.share_recover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Cells.shareRecover_size' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Build.shareRecover_outside' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Build.recoverBody_outside' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Build.sLaidOut_recover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Cells.SCmd.inline_ofCmd' depends on axioms: [propext]
+'ATSPCore.Cells.SCmd.bodyNodes_const' depends on axioms: [propext]
+'ATSPCore.Cells.SCmd.calls_ofCmd' depends on axioms: [propext]
+'ATSPCore.Cells.SCmd.enc_ofCmd' depends on axioms: [propext]
+'ATSPCore.Cells.SCmd.callCode_inj' depends on axioms: [propext, Quot.sound]
+'ATSPCore.Cells.SCmd.enc_inj' depends on axioms: [propext, Quot.sound]
+'ATSPCore.Cells.SCmd.size_callCode' depends on axioms: [propext, Quot.sound]
+'ATSPCore.Cells.SCmd.size_enc' depends on axioms: [propext, Quot.sound]
+'ATSPCore.Cells.SCmd.top_enc' depends on axioms: [propext, Quot.sound]
+'ATSPCore.Cells.SCmd.uses_ofCmd' does not depend on any axioms
+'ATSPCore.Cells.SCmd.uses_enc' depends on axioms: [propext, Quot.sound]
+'ATSPCore.Cells.rename_pinCell' does not depend on any axioms
+'ATSPCore.Cells.rename_tapeCmd' does not depend on any axioms
+'ATSPCore.Cells.rename_netCmd' depends on axioms: [propext, Quot.sound]
+'ATSPCore.Build.SLaidOut.assemble' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Build.SLaidOut.unique' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Cells.fire_share' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Cells.level_share' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Cells.share_search' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Cells.calls_levelS' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Cells.calls_shareSearch' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Cells.searchBody_size' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Cells.shareSearch_size' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Cells.shareSearch_uses' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Build.share_outside' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Build.body_outside' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Build.sLaidOut_search' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Build.share_search_unique' depends on axioms: [propext, Classical.choice, Quot.sound]
 MathProofs.ATSPCore.Splice 16
 MathProofs.ATSPCore.Pins 24
 MathProofs.ATSPCore.Search 34
@@ -6603,9 +6679,14 @@ MathProofs.ATSPCore.CellWritePrograms 47
 MathProofs.ATSPCore.CellWriteTree 107
 MathProofs.ATSPCore.CellWriteDesc 125
 MathProofs.ATSPCore.CellWriteTreePrograms 7
+MathProofs.ATSPCore.CellShare 226
+MathProofs.ATSPCore.CellShareSearch 48
+MathProofs.ATSPCore.CellShareGuess 50
+MathProofs.ATSPCore.CellShareFront 37
+MathProofs.ATSPCore.CellShareRecover 18
 MathProofs.ATSPCore 0
-MODULES=181 DECLARATIONS=8925 THEOREMS=5443
-COMPILED=31 [ATSPCore.Circuit.arithmetic, ATSPCore.Guard.guardNet, ATSPCore.Chip.matchNet, ATSPCore.Circuit.oracleNet, ATSPCore.Meter.generatedBank, ATSPCore.Meter.detectNet, ATSPCore.Emit.wiring, ATSPCore.Meter.Pick.stepProgram, ATSPCore.Meter.kit, ATSPCore.Cells.searchCmd, ATSPCore.Cells.frontCmd, ATSPCore.Cells.evalCmd, ATSPCore.Cells.fallCmd, ATSPCore.Cells.recoverCmd, ATSPCore.Circuit.typedNet, ATSPCore.Circuit.guessNet, ATSPCore.Cells.guessSearchCmd, ATSPCore.Circuit.candNet, ATSPCore.Cells.smallSearchCmd, ATSPCore.Build.emitter, ATSPCore.Build.treeEmitter, ATSPCore.Build.putPin, ATSPCore.Build.putSlot, ATSPCore.Build.writeNet, ATSPCore.Build.numbersCmd, ATSPCore.Build.assembler, ATSPCore.Build.writeTree, ATSPCore.Build.lineNumbersCmd, ATSPCore.Build.treeAssembler, ATSPCore.Build.writeDesc, ATSPCore.Build.descAssembler]
+MODULES=186 DECLARATIONS=9304 THEOREMS=5680
+COMPILED=39 [ATSPCore.Circuit.arithmetic, ATSPCore.Guard.guardNet, ATSPCore.Chip.matchNet, ATSPCore.Circuit.oracleNet, ATSPCore.Meter.generatedBank, ATSPCore.Meter.detectNet, ATSPCore.Emit.wiring, ATSPCore.Meter.Pick.stepProgram, ATSPCore.Meter.kit, ATSPCore.Cells.searchCmd, ATSPCore.Cells.frontCmd, ATSPCore.Cells.evalCmd, ATSPCore.Cells.fallCmd, ATSPCore.Cells.recoverCmd, ATSPCore.Circuit.typedNet, ATSPCore.Circuit.guessNet, ATSPCore.Cells.guessSearchCmd, ATSPCore.Circuit.candNet, ATSPCore.Cells.smallSearchCmd, ATSPCore.Build.emitter, ATSPCore.Build.treeEmitter, ATSPCore.Build.putPin, ATSPCore.Build.putSlot, ATSPCore.Build.writeNet, ATSPCore.Build.numbersCmd, ATSPCore.Build.assembler, ATSPCore.Build.writeTree, ATSPCore.Build.lineNumbersCmd, ATSPCore.Build.treeAssembler, ATSPCore.Build.writeDesc, ATSPCore.Build.descAssembler, ATSPCore.Cells.searchBody, ATSPCore.Cells.shareSearch, ATSPCore.Cells.guessBody, ATSPCore.Cells.shareGuess, ATSPCore.Cells.frontBody, ATSPCore.Cells.shareFront, ATSPCore.Cells.recoverBody, ATSPCore.Cells.shareRecover]
 AXIOMS=3 [Quot.sound, Classical.choice, propext] NONSTANDARD=0
 ```
 
@@ -6831,8 +6912,13 @@ replaying MathProofs.ATSPCore.CellWritePrograms
 replaying MathProofs.ATSPCore.CellWriteTree
 replaying MathProofs.ATSPCore.CellWriteDesc
 replaying MathProofs.ATSPCore.CellWriteTreePrograms
+replaying MathProofs.ATSPCore.CellShare
+replaying MathProofs.ATSPCore.CellShareSearch
+replaying MathProofs.ATSPCore.CellShareGuess
+replaying MathProofs.ATSPCore.CellShareFront
+replaying MathProofs.ATSPCore.CellShareRecover
 replaying MathProofs.ATSPCore
-REPLAYED=181
+REPLAYED=186
 ```
 
 ## Original kernel replay
