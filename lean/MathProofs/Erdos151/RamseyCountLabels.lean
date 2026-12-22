@@ -257,9 +257,9 @@ theorem Frozen.rows_six (L : Fin 34 → Finset (Fin 6)) (h6 : ∀ a, 6 ≤ (row 
 def Frozen.labelsWith (a : Fin 6) : Finset (Finset (Fin 6)) :=
   univ.filter fun c => 2 ≤ c.card ∧ a ∈ c
 
-/-- The labels with three marks that contain a mark. -/
-def Frozen.triplesWith (a : Fin 6) : Finset (Finset (Fin 6)) :=
-  univ.filter fun c => c.card = 3 ∧ a ∈ c
+/-- The labels with at least three marks that contain a mark. -/
+def Frozen.largeWith (a : Fin 6) : Finset (Finset (Fin 6)) :=
+  univ.filter fun c => 3 ≤ c.card ∧ a ∈ c
 
 /-- No vertex carries a label of four marks or more, when every label has at
 most three. -/
@@ -316,9 +316,9 @@ theorem Frozen.row_split_three (L : Fin 34 → Finset (Fin 6)) (a : Fin 6) :
     · exact h
 
 /-- A row is its private group and the classes of the labels containing the mark. -/
-theorem Frozen.card_row_split (L : Fin 34 → Finset (Fin 6)) (h3 : ∀ x, (L x).card ≤ 3) (a : Fin 6) :
+theorem Frozen.card_row_split (L : Fin 34 → Finset (Fin 6)) (a : Fin 6) :
     (row L a).card = (group L a).card + ∑ b, Frozen.mult L a b +
-      ∑ c ∈ Frozen.triplesWith a, (cls L c).card := by
+      ∑ c ∈ Frozen.largeWith a, (cls L c).card := by
   classical
   have hd : Disjoint (group L a) ((Frozen.labelsWith a).biUnion (cls L)) := by
     rw [Finset.disjoint_left]
@@ -349,26 +349,11 @@ theorem Frozen.card_row_split (L : Fin 34 → Finset (Fin 6)) (h3 : ∀ x, (L x)
       exact ⟨h2, hmem⟩
     · rintro ⟨h2, hmem⟩
       exact ⟨⟨by omega, hmem⟩, h2⟩
-  have hsplit2 := Finset.sum_filter_add_sum_filter_not
-    (s := (Frozen.labelsWith a).filter (fun c => ¬ c.card = 2)) (f := fun c => (cls L c).card)
-    (p := fun c => c.card = 3)
-  have h3f : ((Frozen.labelsWith a).filter (fun c => ¬ c.card = 2)).filter (fun c => c.card = 3) =
-      Frozen.triplesWith a := by
+  have hlarge : (Frozen.labelsWith a).filter (fun c => ¬ c.card = 2) = Frozen.largeWith a := by
     ext c
-    simp only [Frozen.labelsWith, Frozen.triplesWith, mem_filter, mem_univ, true_and]
-    constructor
-    · rintro ⟨⟨⟨h2, hmem⟩, hne⟩, h3⟩
-      exact ⟨h3, hmem⟩
-    · rintro ⟨h3, hmem⟩
-      exact ⟨⟨⟨by omega, hmem⟩, by omega⟩, h3⟩
-  have hzero : ∀ c ∈ (Frozen.labelsWith a).filter (fun c => ¬ c.card = 2) |>.filter (fun c => ¬ c.card = 3),
-      (cls L c).card = 0 := by
-    intro c hc
-    rw [Finset.card_eq_zero]
-    refine Frozen.cls_big L h3 ?_
-    simp only [Frozen.labelsWith, mem_filter, mem_univ, true_and] at hc
-    omega
-  rw [← hsplit, h2, ← hsplit2, h3f, Finset.sum_eq_zero hzero, add_zero, add_right_cancel_iff]
+    simp only [Frozen.labelsWith, Frozen.largeWith, mem_filter, mem_univ, true_and]
+    grind
+  rw [← hsplit, h2, hlarge, add_right_cancel_iff]
   -- the labels with two marks: one class per other mark
   have hne : ∀ b ∈ univ.erase a, b ≠ a := fun b hb => (mem_erase.mp hb).1
   have hinto : ∀ b ∈ univ.erase a, ({a, b} : Finset (Fin 6)) ∈ (univ : Finset (Finset (Fin 6))).filter (fun c => c.card = 2 ∧ a ∈ c) := by

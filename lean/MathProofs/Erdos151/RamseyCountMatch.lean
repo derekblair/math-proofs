@@ -13,7 +13,7 @@ refuted (`Cnt.Dead.image`). The enumeration with
 fixed degrees therefore needs one representative and one renaming per profile
 (`Cnt.matchAll`), not the list of all images of the representatives. When every
 profile of the enumeration is matched, no labeling with these sizes of the
-private groups and these labels of three marks passes (`Cnt.Group.no_labeling`). -/
+private groups and these labels of at least three marks passes (`Cnt.Group.no_labeling`). -/
 noncomputable section
 open Finset
 open scoped Classical
@@ -378,13 +378,22 @@ theorem Cnt.matchAll_spec {m : ℕ} {R : List (List (ℕ × ℕ))} (hR : ∀ S �
 
 /-! ### The key of a labeling -/
 
-/-- The labels of at most three marks. -/
-def Cnt.small : List (Finset (Fin 6)) :=
-  (∅ :: (List.finRange 6).map fun a => ({a} : Finset (Fin 6))) ++ Prof.labs
+/-- The labels of at least three marks. -/
+def Cnt.large : List (Finset (Fin 6)) :=
+  let t := Prof.labs.drop 15
+  let q := Prof.extend t
+  let f := Prof.extend q
+  t ++ q ++ f ++ Prof.extend f
 
-theorem Cnt.small_nodup : Cnt.small.Nodup := by decide +kernel
+def Cnt.allLabels : List (Finset (Fin 6)) :=
+  (∅ :: (List.finRange 6).map fun a => ({a} : Finset (Fin 6))) ++
+    ((Multi.pairs.map fun p => ({p.1, p.2} : Finset (Fin 6))) ++ Cnt.large)
 
-theorem Cnt.mem_small : ∀ c : Finset (Fin 6), c.card ≤ 3 → c ∈ Cnt.small := by decide +kernel
+theorem Cnt.allLabels_nodup : Cnt.allLabels.Nodup := by decide +kernel
+theorem Cnt.mem_allLabels : ∀ c : Finset (Fin 6), c ∈ Cnt.allLabels := by decide +kernel
+theorem Cnt.large_card : ∀ c ∈ Cnt.large, 3 ≤ c.card := by decide +kernel
+theorem Cnt.large_nodup : Cnt.large.Nodup := by decide +kernel
+theorem Cnt.mem_large : ∀ c : Finset (Fin 6), 3 ≤ c.card → c ∈ Cnt.large := by decide +kernel
 
 /-- The labels of three marks. -/
 theorem Cnt.triples_card : ∀ c ∈ Prof.labs.drop 15, c.card = 3 := by decide +kernel
@@ -395,32 +404,23 @@ theorem Cnt.mem_triples : ∀ c : Finset (Fin 6), c.card = 3 → c ∈ Prof.labs
 
 /-- The key of a labeling: the sizes of the classes of the labels of at most three marks. -/
 def Cnt.key (L : Fin 34 → Finset (Fin 6)) : ℕ :=
-  Cnt.packL 256 (Cnt.small.map fun c => (Finset.mask c, (cls L c).card))
+  Cnt.packL 256 (Cnt.allLabels.map fun c => (Finset.mask c, (cls L c).card))
 
-/-- With at most three marks at every vertex, the digits of the key are the sizes of all classes. -/
-theorem Cnt.dig_key (h3 : ∀ x, (L x).card ≤ 3) (c : Finset (Fin 6)) :
+/-- The digits of the key are the sizes of all classes. -/
+theorem Cnt.dig_key (L : Fin 34 → Finset (Fin 6)) (c : Finset (Fin 6)) :
     (cls L c).card = Cnt.dig 256 (Cnt.key L) (Finset.mask c) := by
-  have hk : Cnt.keys (Cnt.small.map fun c => (Finset.mask c, (cls L c).card)) = Cnt.small.map Finset.mask := by
+  have hk : Cnt.keys (Cnt.allLabels.map fun c => (Finset.mask c, (cls L c).card)) = Cnt.allLabels.map Finset.mask := by
     simp [Cnt.keys]
-  have hnd : (Cnt.keys (Cnt.small.map fun c => (Finset.mask c, (cls L c).card))).Nodup := by
+  have hnd : (Cnt.keys (Cnt.allLabels.map fun c => (Finset.mask c, (cls L c).card))).Nodup := by
     rw [hk]
-    exact Cnt.small_nodup.map fun _ _ h => Finset.mask_inj h
-  have hd : Cnt.digitsBelow 256 (Cnt.small.map fun c => (Finset.mask c, (cls L c).card)) := by
+    exact Cnt.allLabels_nodup.map fun _ _ h => Finset.mask_inj h
+  have hd : Cnt.digitsBelow 256 (Cnt.allLabels.map fun c => (Finset.mask c, (cls L c).card)) := by
     intro p hp
     obtain ⟨d, _, rfl⟩ := List.mem_map.mp hp
     exact Cnt.card_lt (cls L d)
   unfold Cnt.key
-  by_cases hc : c.card ≤ 3
-  · exact (Cnt.dig_packL_mem 256 (by norm_num) _ hnd hd (Finset.mask c, (cls L c).card)
-      (List.mem_map.mpr ⟨c, Cnt.mem_small c hc, rfl⟩)).symm
-  · rw [Frozen.cls_big L h3 (by omega), card_empty, Cnt.dig_packL_not 256 (by norm_num) _ hnd hd]
-    rw [hk]
-    intro hm
-    obtain ⟨d, hdm, e⟩ := List.mem_map.mp hm
-    have hdc := Finset.mask_inj e
-    subst hdc
-    have : ∀ d ∈ Cnt.small, d.card ≤ 3 := by decide +kernel
-    exact hc (this d hdm)
+  exact (Cnt.dig_packL_mem 256 (by norm_num) _ hnd hd (Finset.mask c, (cls L c).card)
+      (List.mem_map.mpr ⟨c, Cnt.mem_allLabels c, rfl⟩)).symm
 
 /-- The packed blank, private groups and labels of three marks. -/
 def Cnt.base (t : ℕ) (v : List ℕ) (ts : List ℕ) : ℕ :=
@@ -433,6 +433,10 @@ def Cnt.through (ts : List ℕ) (a : Fin 6) : ℕ := (ts.filter fun b => Prof.ha
 /-- The labels of three marks of a labeling are those of the list of masks. -/
 def Cnt.Triples (L : Fin 34 → Finset (Fin 6)) (ts : List ℕ) : Prop :=
   ∀ c : Finset (Fin 6), c.card = 3 → (cls L c).card = ts.count (Finset.mask c)
+
+/-- Multiplicities of every label of at least three marks. -/
+def Cnt.LargeCounts (L : Fin 34 → Finset (Fin 6)) (ts : List ℕ) : Prop :=
+  ∀ c : Finset (Fin 6), 3 ≤ c.card → (cls L c).card = ts.count (Finset.mask c)
 
 /-- The sum over a list of labels of the numbers of times that `ts` lists their masks. -/
 theorem Cnt.sum_count (l : List (Finset (Fin 6))) (hnd : l.Nodup) : ∀ ts : List ℕ,
@@ -482,12 +486,12 @@ theorem Cnt.sum_count (l : List (Finset (Fin 6))) (hnd : l.Nodup) : ∀ ts : Lis
           simp only [List.map_cons, List.sum_cons] at ihl ⊢
           omega
 
-/-- The packed sizes of the labels of three marks. -/
-theorem Cnt.triples_pack {ts : List ℕ} (hts : ∀ b ∈ ts, ∃ c : Finset (Fin 6), c.card = 3 ∧ Finset.mask c = b)
-    (h : Cnt.Triples L ts) :
-    Cnt.packL 256 ((Prof.labs.drop 15).map fun c => (Finset.mask c, (cls L c).card)) =
+/-- The packed sizes of the labels of at least three marks. -/
+theorem Cnt.large_pack {ts : List ℕ} (hts : ∀ b ∈ ts, ∃ c : Finset (Fin 6), 3 ≤ c.card ∧ Finset.mask c = b)
+    (h : Cnt.LargeCounts L ts) :
+    Cnt.packL 256 (Cnt.large.map fun c => (Finset.mask c, (cls L c).card)) =
       (ts.map fun b => 256 ^ b).sum := by
-  have e : ∀ l : List (Finset (Fin 6)), (∀ c ∈ l, c.card = 3) →
+  have e : ∀ l : List (Finset (Fin 6)), (∀ c ∈ l, 3 ≤ c.card) →
       Cnt.packL 256 (l.map fun c => (Finset.mask c, (cls L c).card)) =
         (l.map fun c => ts.count (Finset.mask c) * 256 ^ Finset.mask c).sum := by
     intro l
@@ -497,25 +501,29 @@ theorem Cnt.triples_pack {ts : List ℕ} (hts : ∀ b ∈ ts, ∃ c : Finset (Fi
         intro hl
         simp only [List.map_cons, Cnt.packL, List.sum_cons]
         rw [ih fun d hd => hl d (List.mem_cons_of_mem _ hd), h c (hl c (List.mem_cons_self ..))]
-  rw [e _ Cnt.triples_card]
-  refine Cnt.sum_count _ Cnt.triples_nodup ts fun b hb => ?_
+  rw [e _ Cnt.large_card]
+  refine Cnt.sum_count _ Cnt.large_nodup ts fun b hb => ?_
   obtain ⟨c, hc, hm⟩ := hts b hb
-  exact ⟨c, Cnt.mem_triples c hc, hm⟩
+  exact ⟨c, Cnt.mem_large c hc, hm⟩
 
-/-- The key of a labeling is the packed blank, private groups and labels of three
+/-- The key of a labeling is the packed blank, private groups and labels of at least three
 marks, and the packed multiplicities of the pairs. -/
 theorem Cnt.key_eq {t : ℕ} {v ts : List ℕ} (hb : (blank L).card = t)
     (hg : ∀ a, (group L a).card = Vec.get v a)
-    (hts : ∀ b ∈ ts, ∃ c : Finset (Fin 6), c.card = 3 ∧ Finset.mask c = b) (h : Cnt.Triples L ts) :
+    (hts : ∀ b ∈ ts, ∃ c : Finset (Fin 6), 3 ≤ c.card ∧ Finset.mask c = b) (h : Cnt.LargeCounts L ts) :
     Cnt.key L = Cnt.base t v ts + Cnt.packPairs (Frozen.mult L) Multi.pairs := by
   have hp : Cnt.packPairs (fun a b => (cls L {a, b}).card) Multi.pairs =
       Cnt.packPairs (Frozen.mult L) Multi.pairs := by
     refine Cnt.packL_map_congr 256 fun p hp => ?_
     rw [Frozen.mult, ite_eq_right (Multi.pairs_ne p hp)]
-  have hsplit := Cnt.packCls_split L
-  unfold Cnt.packCls at hsplit
-  unfold Cnt.key Cnt.small
-  rw [List.map_append, Cnt.packL_append, hsplit, hp, Cnt.triples_pack hts h]
+  have hsplit : Cnt.packL 256 ((Multi.pairs.map fun p => ({p.1, p.2} : Finset (Fin 6))).map
+      fun c => (Finset.mask c, (cls L c).card)) = Cnt.packPairs (Frozen.mult L) Multi.pairs := by
+    rw [← hp, List.map_map]
+    refine Cnt.packL_map_congr 256 ?_
+    intro p hp
+    exact Prod.ext (Finset.mask_pair (Multi.pairs_ne p hp)) rfl
+  unfold Cnt.key Cnt.allLabels
+  rw [List.map_append, Cnt.packL_append, List.map_append, Cnt.packL_append, hsplit, Cnt.large_pack hts h]
   have hgr : ∀ a, (cls L {a}).card = v.getD (a : ℕ) 0 := fun a => by
     rw [← Frozen.group_cls]; exact hg a
   have h0 : (cls L ∅).card = t := by rw [← Frozen.blank_cls]; exact hb
@@ -530,13 +538,13 @@ theorem Cnt.key_eq {t : ℕ} {v ts : List ℕ} (hb : (blank L).card = t)
 /-! ### A group of profiles -/
 
 /-- The packed degrees of the pairs: the rows have the lengths `r`, less the private
-groups and the labels of three marks. -/
+groups and the labels of at least three marks. -/
 def Cnt.degs (r v ts : List ℕ) : ℕ :=
   Cnt.packL 16 ((List.finRange 6).map fun a : Fin 6 =>
     ((a : ℕ), r.getD (a : ℕ) 0 - v.getD (a : ℕ) 0 - Cnt.through ts a))
 
 /-- Every profile with `t` blanks, private groups of the sizes `v`, labels of
-three marks with the masks `ts` and rows of the lengths `r` is refuted: the list
+at least three marks with the masks `ts` and rows of the lengths `r` is refuted: the list
 `o` holds the profiles of the enumeration. -/
 def Cnt.Group (m t : ℕ) (r v ts : List ℕ) : Prop :=
   ∃ o : List ℕ, Cnt.enum (Cnt.degs r v ts) Multi.pairs 0 (Cnt.cntsOf Multi.pairs) (Cnt.base t v ts) o = true ∧
@@ -591,12 +599,12 @@ theorem Multi.rest_pairs {ν : Fin 6 → Fin 6 → ℕ} (h : Multi ν) (a : Fin 
   · rw [h.loop a]; simp
   · rw [ite_eq_left (Or.inr (Multi.mem_pairs hab))]
 
-/-- The labels of three marks through a mark, counted by the list of masks. -/
-theorem Cnt.sum_triples {ts : List ℕ} (hts : ∀ b ∈ ts, ∃ c : Finset (Fin 6), c.card = 3 ∧ Finset.mask c = b)
-    (h : Cnt.Triples L ts) (a : Fin 6) :
-    ∑ c ∈ Frozen.triplesWith a, (cls L c).card = Cnt.through ts a := by
-  have e : ∑ c ∈ Frozen.triplesWith a, (cls L c).card =
-      ∑ c ∈ Frozen.triplesWith a, ts.count (Finset.mask c) :=
+/-- The labels of at least three marks through a mark, counted by the list of masks. -/
+theorem Cnt.sum_large {ts : List ℕ} (hts : ∀ b ∈ ts, ∃ c : Finset (Fin 6), 3 ≤ c.card ∧ Finset.mask c = b)
+    (h : Cnt.LargeCounts L ts) (a : Fin 6) :
+    ∑ c ∈ Frozen.largeWith a, (cls L c).card = Cnt.through ts a := by
+  have e : ∑ c ∈ Frozen.largeWith a, (cls L c).card =
+      ∑ c ∈ Frozen.largeWith a, ts.count (Finset.mask c) :=
     Finset.sum_congr rfl fun c hc => h c (mem_filter.mp hc).2.1
   rw [e]
   clear e h
@@ -617,18 +625,18 @@ theorem Cnt.sum_triples {ts : List ℕ} (hts : ∀ b ∈ ts, ∃ c : Finset (Fin
       unfold Cnt.through
       rw [List.filter_cons, Prof.hasBit_mask]
       by_cases had : a ∈ d
-      · have hm : d ∈ Frozen.triplesWith a := mem_filter.mpr ⟨mem_univ _, hd, had⟩
+      · have hm : d ∈ Frozen.largeWith a := mem_filter.mpr ⟨mem_univ _, hd, had⟩
         simp only [hm, had, decide_true, ite_true, List.length_cons]
         omega
-      · have hm : d ∉ Frozen.triplesWith a := fun hm => had (mem_filter.mp hm).2.2
+      · have hm : d ∉ Frozen.largeWith a := fun hm => had (mem_filter.mp hm).2.2
         simp only [hm, had, decide_false, ite_false, Bool.false_eq_true, zero_add]
 
 /-- No labeling of a refuted group passes the frozen test. -/
 theorem Cnt.Group.no_labeling_seven {m t : ℕ} {r v ts : List ℕ} (h : Cnt.Group m t r v ts)
     (ok : layerTest 9 6 30 118 134 X L false = true) (hm : (∑ i, (X i).card) ≤ m)
-    (h3 : ∀ x, (L x).card ≤ 3) (hb : (blank L).card = t) (hg : ∀ a, (group L a).card = Vec.get v a)
+    (hb : (blank L).card = t) (hg : ∀ a, (group L a).card = Vec.get v a)
     (hr : ∀ a, (row L a).card = Vec.get r a)
-    (hts : ∀ b ∈ ts, ∃ c : Finset (Fin 6), c.card = 3 ∧ Finset.mask c = b) (ht : Cnt.Triples L ts)
+    (hts : ∀ b ∈ ts, ∃ c : Finset (Fin 6), 3 ≤ c.card ∧ Finset.mask c = b) (ht : Cnt.LargeCounts L ts)
     (h7 : ∀ a : Fin 6, r.getD (a : ℕ) 0 - v.getD (a : ℕ) 0 - Cnt.through ts a ≤ 7)
     (hp : ∀ a b : Fin 6, a ≠ b → r.getD a.val 0 ≤ 6 ∨ r.getD b.val 0 ≤ 6) : False := by
   obtain ⟨o, he, ho⟩ := h
@@ -646,8 +654,8 @@ theorem Cnt.Group.no_labeling_seven {m t : ℕ} {r v ts : List ℕ} (h : Cnt.Gro
         obtain ⟨b, _, rfl⟩ := List.mem_map.mp hq
         exact lt_of_le_of_lt (h7 b) (by norm_num)
       · exact List.mem_map_of_mem (List.mem_finRange a)
-    have e2 := Frozen.card_row_split L h3 a
-    rw [hr a, hg a, Cnt.sum_triples hts ht a] at e2
+    have e2 := Frozen.card_row_split L a
+    rw [hr a, hg a, Cnt.sum_large hts ht a] at e2
     unfold Vec.get at e2
     rw [e1]
     omega
@@ -655,7 +663,7 @@ theorem Cnt.Group.no_labeling_seven {m t : ℕ} {r v ts : List ℕ} (h : Cnt.Gro
   have atEnd (a b : Fin 6) : Frozen.mult L a b ≤ r.getD a.val 0 := by
     have hsub := Finset.single_le_sum (f := fun b => Frozen.mult L a b)
       (fun _ _ => Nat.zero_le _) (mem_univ b)
-    have e2 := Frozen.card_row_split L h3 a
+    have e2 := Frozen.card_row_split L a
     rw [hr a] at e2
     unfold Vec.get at e2
     omega
@@ -672,15 +680,15 @@ theorem Cnt.Group.no_labeling_seven {m t : ℕ} {r v ts : List ℕ} (h : Cnt.Gro
     hmul.symm hmul.loop (fun a => by rw [Cnt.dig_zero, zero_add, Multi.rest_pairs hmul a, hdeg a])
     Multi.pairs_nodup Multi.pairs_ne Multi.pairs_mirror
     (fun a => (hdeg a).trans_le ((by
-      have e2 := Frozen.card_row_split L h3 a
-      rw [hr a, hg a, Cnt.sum_triples hts ht a] at e2
+      have e2 := Frozen.card_row_split L a
+      rw [hr a, hg a, Cnt.sum_large hts ht a] at e2
       unfold Vec.get at e2
       have := h7 a
       omega)))
   refine ho K hK X L ok hm ?_
   intro c
   rw [← e, ← Cnt.key_eq hb hg hts ht]
-  exact Cnt.dig_key h3 c
+  exact Cnt.dig_key L c
 
 /-- The case where every row has at most six entries. -/
 theorem Cnt.Group.no_labeling {m t : ℕ} {r v ts : List ℕ} (h : Cnt.Group m t r v ts)
@@ -689,8 +697,19 @@ theorem Cnt.Group.no_labeling {m t : ℕ} {r v ts : List ℕ} (h : Cnt.Group m t
     (hr : ∀ a, (row L a).card = Vec.get r a)
     (hts : ∀ b ∈ ts, ∃ c : Finset (Fin 6), c.card = 3 ∧ Finset.mask c = b) (ht : Cnt.Triples L ts)
     (h6 : ∀ a : Fin 6, r.getD (a : ℕ) 0 ≤ 6) : False := by
-  exact h.no_labeling_seven ok hm h3 hb hg hr hts ht
+  refine h.no_labeling_seven ok hm hb hg hr ?_ ?_
     (fun a => by have := h6 a; omega) (fun a _ _ => Or.inl (h6 a))
+  · intro b hmem
+    obtain ⟨c, hc, he⟩ := hts b hmem
+    exact ⟨c, hc.ge, he⟩
+  · intro c hc
+    rcases hc.eq_or_lt with he | hl
+    · exact ht c he.symm
+    rw [Frozen.cls_big L h3 hl, card_empty, List.count_eq_zero_of_not_mem]
+    intro hmem
+    obtain ⟨d, hd, he⟩ := hts _ hmem
+    rw [Finset.mask_inj he] at hd
+    omega
 
 /-! ### The count triples with 36 incidences -/
 
