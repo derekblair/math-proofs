@@ -210,7 +210,7 @@ and role identities. Uniqueness also passes to a closed subset.
 Extend a competing mate map by the original map outside it.
 The complement is closed by involutivity, so this extension is a
 perfect matching and must agree everywhere. The existence of a
-matching bridge in a nonempty uniquely matched graph remains open
+matching bridge for general nonempty uniquely matched graphs remains open
 in this formalization. The relational test above quantifies over binary
 relations. It supplies neither an MSO$_1$ compiler nor a runtime bound.
 We make no complexity or priority claim here.
@@ -228,4 +228,56 @@ We make no complexity or priority claim here.
 \texttt{URMExpressionWeights.lean} & Prescribed roles
 \end{tabular}
 \end{center}
+\newpage
+\section{Executable port checks}
+\paragraph{Port states.}
+A finite set $S$ tracks a cut if its elements are exactly the labels
+of open vertices and those labels distinguish the open vertices.
+A failed transition has a separate value, distinct from $\varnothing$.
+For a relabeling $f$ return $f[S]$ when $|f[S]|=|S|$, and fail
+otherwise. Since the open vertices do not change, injectivity on
+$S$ is necessary and sufficient for the new labels to distinguish them.
+
+\begin{theorem}
+Suppose $S,T$ track disjoint children of a union for an involution
+$p$, using a common label map on their union. Let $R$ be the exact
+finite crossing record. Check that $R\subseteq S\times T$ is a partial
+bijection. Form $U=S\setminus\pi_1R$ and $W=T\setminus\pi_2R$.
+Return $U\cup W$ if the checks pass and $U\cap W=\varnothing$,
+and fail otherwise. For every $Z$, this returns $Z$ if and only if
+$Z$ tracks the parent.
+\end{theorem}
+\begin{proof}
+A crossing uses two open vertices. Equality at one end of two
+record entries forces equality of the vertices there, hence of their
+mates and the opposite labels. This proves the record checks.
+An open vertex on the left loses its label precisely when its mate
+belongs to the right child, since only that vertex could contribute
+the label to the first projection. The second projection works in
+reverse by involutivity. Thus the residual sets list exactly the
+parent's open labels from each child. Injectivity holds within each
+list and across lists exactly when the lists are disjoint.
+\end{proof}
+
+\paragraph{Example.}
+Let $S=\{1,2\}$ and $T=\{1,3\}$. The empty record leaves two
+vertices labeled $1$ open and fails the union check. The record
+$\{(1,3)\}$ leaves $\{2\}$ on the left and $\{1\}$ on the right,
+so the resulting state is $\{1,2\}$. A subsequent relabeling
+$2\mapsto 1$ fails. The record $\{(1,3),(2,1)\}$ instead produces
+the successful empty state. These examples concern the port checks
+alone. Whether the recorded pairs become graph edges depends on
+the remaining operations.
+
+\paragraph{Scope of the implementation.}
+In \texttt{URMTransitions.lean}, \texttt{rename\_spec} and
+\texttt{fork\_spec} characterize each successful output.
+The finite record check compares both coordinates of every two
+entries, requiring equality in one coordinate exactly when there
+is equality in the other. It also checks membership in the two
+child states. The theorem about the fork assumes that the record
+describes the crossing pairs of the given involution. It does not
+derive this premise from the finite sets. Connecting these operations
+to a complete run on a raw term and implementing the global verifier
+remain separate tasks.
 \end{document}

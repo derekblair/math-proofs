@@ -1,6 +1,6 @@
 # PR #198 · Uniquely restricted matchings on clique expressions
 
-**PARTIAL.** The paper proves recovery, a finite count identity and a relational acceptance theorem. The draft's parameterized algorithms and lower bounds remain outside the kernel results. The successor tranche starts at clean `94de0ee0f57a`, already containing current master at fetch. The predecessor review starts at clean `a2ad0c1be590` and merges master `0129199622de`. It checks the mathematical scope of the statements, without assessing priority.
+**PARTIAL.** The paper proves recovery, a finite count identity and a relational acceptance theorem. The second formalization tranche starts at clean `f3516b3dadfd` with current master already included. It adds executable checks for individual relabelings and unions. The draft's parameterized algorithms and lower bounds remain outside the kernel results. The successor tranche starts at clean `94de0ee0f57a`, already containing current master at fetch. The predecessor review starts at clean `a2ad0c1be590` and merges master `0129199622de`. It checks the mathematical scope of the statements, without assessing priority.
 
 [Paper](preprints/urm-clique-width/paper.pdf) · [TeX](preprints/urm-clique-width/paper.tex) · [Report and sources](research/reports/2026-11-29-urm-clique-width/) · [Axiom audit](research/reports/2026-11-29-urm-clique-width/Audit.lean)
 
@@ -20,8 +20,16 @@
 
 * [URMTerm](research/reports/2026-11-29-urm-clique-width/URMTerm.lean) defines raw vertex, union, rename and join syntax. Validity checks disjoint supports. `Term.extract` noncomputably constructs child contexts for a restriction along an embedding. `Term.tree` specializes to any covered subset of the support, including the empty set. Joins allow arbitrary label relations. The port theorem assumes symmetry of the resulting graph.
 * [URMRun](research/reports/2026-11-29-urm-clique-width/URMRun.lean) checks a relation witness on the unary-suppressed skeleton. Each fork checks free endpoints, port injectivity, partial bijectivity and exact record equality. `cross_iff` recovers the crossing bits. `run_functional` derives single-valuedness, and `realize` constructs the perfect mate map from a symmetric loopless total run contained in the final graph. `run_encode` supplies the reverse direction for bounded matchings.
-* `accepted_iff` and `accepted_bijective` use a global test over binary relations (`Only`). This establishes a semantic bijection for each covered set. The formalization omits intermediate unary collision checks and does not implement the draft's finite-state port machine or replace the global test by the MSO₁ bridge formula.
+* `accepted_iff` and `accepted_bijective` use a global test over binary relations (`Only`). This establishes a semantic bijection for each covered set. The relational skeleton still suppresses unary nodes. The separate finite transitions below have not been composed into a verified raw-term evaluator. The global test has not been replaced by the MSO₁ bridge formula.
 * [URMRestriction](research/reports/2026-11-29-urm-clique-width/URMRestriction.lean) proves closed-subset uniqueness and specializes the earlier hereditary soundness result to the mate-map interface.
+
+## Executable transitions
+
+[URMTransitions](research/reports/2026-11-29-urm-clique-width/URMTransitions.lean) represents occupied labels by a finite set. Failure is distinct from successful empty output. The code needs decidable equality of labels. The specification `Tracks` requires both exact coverage and injectivity on open vertices.
+
+* `rename_spec` equates success at each output with tracking after relabeling. The cardinality test detects exactly the collisions on occupied labels.
+* `legal_spec` checks both projections against the child states and enforces a partial bijection. `residual` identifies the surviving labels on one side.
+* `fork_spec` assumes disjoint supports, a common label map, tracked children, an involution and its exact crossing record. It proves success at each output iff that output tracks the union. Neither record correctness nor final graph adjacency follows from the local tests.
 
 ## Local evidence
 
@@ -37,7 +45,13 @@ All 11 Python and 3 JavaScript programs passed again in this tranche. These fini
 
 ## Build and replay
 
-Lean 4.35.0 compiled all nine proof modules and the audit into an empty output directory with `--trust=0 -DwarningAsError=true -j2`. The predecessor checked nine cached dependency revisions against the manifest. The local run used their compiled libraries directly. [check.sh](research/reports/2026-11-29-urm-clique-width/check.sh) gives the corresponding Lake environment procedure for a populated checkout.
+Lean 4.35.0 compiled all ten proof modules into an initially empty output directory with `--trust=0 -DwarningAsError=true -j2`. The predecessor checked nine cached dependency revisions against the manifest. The local run used their compiled libraries directly. [check.sh](research/reports/2026-11-29-urm-clique-width/check.sh) gives the corresponding Lake environment procedure for a populated checkout.
+
+The current tranche added four named theorems in URMTransitions. The expanded audit and replay did not run. Free space fell rapidly toward the build floor. When the lock became available again, the precautionary 110 GB guard exited before the audit with 109.27 GB free. No updated declaration total or axiom union is claimed. The eleven Lean sources passed a scoped scan for proof placeholders, native decision shortcuts, unsafe declarations and new axioms. Run the updated check script to complete the audit and replay when disk headroom permits.
+
+### Historical evidence at f3516b3dadfd
+
+The following counts and replay cover only the nine predecessor modules.
 
 | Module | Declarations | Theorem declarations including generated results |
 |---|---:|---:|
@@ -52,6 +66,6 @@ Lean 4.35.0 compiled all nine proof modules and the audit into an empty output d
 | URMRestriction | 5 | 3 |
 | Total | 337 | 158 |
 
-The audit traversed all 337 declarations. The axiom union was exactly `propext`, `Classical.choice` and `Quot.sound`. The ten Lean sources contain no `sorry`, `admit`, `native_decide`, unsafe declarations or new axioms. Kernel replay with `leanchecker -v` passed individually on each fresh module and the audit against their imports. The predecessor’s separate attempt to replay the entire dependency closure with `leanchecker --fresh -v Audit` timed out after 900 seconds. No full dependency replay is claimed.
+The predecessor audit traversed all 337 declarations. The axiom union was exactly `propext`, `Classical.choice` and `Quot.sound`. The ten Lean sources contain no `sorry`, `admit`, `native_decide`, unsafe declarations or new axioms. Kernel replay with `leanchecker -v` passed individually on each fresh module and the audit against their imports. The predecessor’s separate attempt to replay the entire dependency closure with `leanchecker --fresh -v Audit` timed out after 900 seconds. No full dependency replay is claimed.
 
-Paper PDF · 4 pages · SHA-256 `528a99557707cb30eaa51d44d0166849ec8f9c99c5429f45b6193c9def3a58ed`
+Paper PDF · 5 pages · SHA-256 `96199181b383ac8f27627db90a3f818d62af0dbfaedb3858c9e656b58dc50584`

@@ -6,11 +6,11 @@ out=$(mktemp -d "${TMPDIR:-/tmp}/urm.XXXXXXXX")
 echo "Fresh Lean outputs in $out"
 (cd "$repo" && lake env bash -eu -c '
   export LEAN_PATH="$2:$LEAN_PATH"
-  for m in URMCliquePorts URMPortEncoding URMBridgeVerifier URMWeightedSelector URMHubThreshold URMExpressionWeights URMTerm URMRun URMRestriction Audit; do
+  for m in URMCliquePorts URMPortEncoding URMBridgeVerifier URMWeightedSelector URMHubThreshold URMExpressionWeights URMTerm URMRun URMRestriction URMTransitions Audit; do
     lean --trust=0 -DwarningAsError=true -j2 -R "$1" -o "$2/$m.olean" "$1/$m.lean"
   done
   export LEAN_PATH="$(lean --print-prefix)/lib/lean:$LEAN_PATH"
-  for m in URMCliquePorts URMPortEncoding URMBridgeVerifier URMWeightedSelector URMHubThreshold URMExpressionWeights URMTerm URMRun URMRestriction Audit; do
+  for m in URMCliquePorts URMPortEncoding URMBridgeVerifier URMWeightedSelector URMHubThreshold URMExpressionWeights URMTerm URMRun URMRestriction URMTransitions Audit; do
     leanchecker -v "$m"
   done
 ' bash "$dir" "$out")
