@@ -321,12 +321,13 @@ For outer dimensions $a,b'$ and side $d$ the tile count is
 $\lceil a/d\rceil\lceil b'/d\rceil\le4ab'/d^2$ since both ratios
 are at least one.
 
-\head{Choosing the dimensions.} For integer $R$ and $p\ge2$, take
-$2^b>\max(n,R^t)$. Two loops form $R^s,R^t$ once in $2pb^2$
-adder columns. At each split two carry tests compare $S$ with $R,R^s$
-in $2b$ columns. Thus \code{TileController.run\_spec} recovers the
-rounded schedule within $2pb^2+2b\max(n-1,0)$ selection columns,
-excluding wiring, lengths and tile execution.
+\head{Choosing the dimensions.} For integers $R\ge1,p\ge2$, count the list
+and set $b=\max(\ell(n),t\ell(R))$ with $\ell$ the binary length ($\ell(0)=0$).
+Form $R^s,R^t$ once. Test $1<S$ at each visit of positive depth.
+At splits compare $S$ with $R,R^s$ and add its low bit to $\lfloor S/2\rfloor$
+for the right length. Thus \code{TileController.compile\_spec} recovers the
+schedule in at most $n\ell(n)+2pb^2+b+5b\max(n-1,0)$ adder columns,
+excluding width arithmetic, wiring, storage and tile execution.
 
 Each displayed charge is at most $SR^e$. In the first case use
 $R\le R^t$ and $S\le R^s$. In the second use $S\le R^t$ and $R\le R^s$.
