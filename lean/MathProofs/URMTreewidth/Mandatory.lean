@@ -55,7 +55,7 @@ theorem recoverRequired_spec (h : NiceTD.RootValid G t td) (w : Sym2 V → ℤ)
   obtain ⟨hm,hu,_,best⟩ := recoverSigned_spec h (forceWeight w es.toFinset R) es
   unfold recoverRequired
   dsimp only
-  split
+  split_ifs
   next yes =>
     exact ⟨hm,hu,yes,fun N hn hN hr => (forced_comparison w hm hn hr (best N hn hN)).2⟩
   next no =>
