@@ -147,6 +147,41 @@ def anchor_placements(target):
     batch(target, "seven_anchor.json", 65, "Anchor", fresh.__getitem__)
 
 
+def twin_placements(target):
+    """Complete repeated triples by the multiset of private sizes on their marks."""
+    from itertools import combinations
+
+    def signature(v, t):
+        return sorted(v[a] for a in t)
+
+    fresh = {}
+    for j, v in enumerate(cover.sorted_vectors(19)):
+        if not j:
+            continue
+        pending = [t for t in combinations(cover.MARKS, 3) if cover.mask(t) not in (7, 35, 56)]
+        # The leaves for 7 lie in different batches at different vectors.
+        source = {1: ("repeated", 19), 2: ("groups", 0), 3: ("equal_quad", 5),
+                  4: ("equal_quad", 5), 5: ("groups", 0)}
+        for tag, (label, first), masks in [("First", source[j], (7,)), ("Ends", ("sixth", 87), (35, 56))]:
+            signatures = [signature(v, t) for t in combinations(cover.MARKS, 3) if cover.mask(t) in masks]
+            triples = [t for t in pending if signature(v, t) in signatures]
+            pending = [t for t in pending if t not in triples]
+            if not triples:
+                continue
+            data = json.loads((HERE / f"seven_{label}.json").read_text())
+            reps = [(i, labs, leaf) for i, (g, labs, leaf) in enumerate(data, first * cover.PER)
+                    if tuple(g) == v]
+            cases = [([6 + (a == i) for a in cover.MARKS], [t, t])
+                     for t in triples for i in cover.MARKS]
+            text, n = cover.module(3, j, v, reps, cases=cases, counts=(7, 19, 37),
+                                   suffix="_" + tag.lower())
+            name = f"RamseyCover131T3V{j:02d}{tag}"
+            (target / f"{name}.lean").write_text(text)
+            print(name, len(cases), "groups,", n, "ordered profiles")
+        fresh[j] = [[t, t] for t in pending]
+    batch(target, "seven_twins.json", 109, "Twins", fresh.__getitem__)
+
+
 if __name__ == "__main__":
     main(Path(sys.argv[1]))
     labels = [(0, 1, 2), (0, 1, 3)]
@@ -177,3 +212,4 @@ if __name__ == "__main__":
     anchor_placements(Path(sys.argv[1]))
     batch(Path(sys.argv[1]), "seven_sixth.json", 87, "Sixth",
           lambda j: [[t, t] for t in [(0, 1, 5), (3, 4, 5)]])
+    twin_placements(Path(sys.argv[1]))
