@@ -179,4 +179,50 @@ theorem bump_outer (A : Sq (ZMod p) n) (i j : Fin n) (ha : A.det = 0)
   convert e using 1
   ring
 
+def corner : (m : ℕ) → Fin (2^m)
+  | 0 => 0
+  | m+1 => halves m (.inr (corner m))
+
+theorem repair_ok (m : ℕ) (W : Sq (ZMod p) (2^m)) (h : admissible m W)
+    (hz : W.det = 0) :
+    admissible m (bump W (corner m) (corner m)) ∧
+      (bump W (corner m) (corner m)).det ≠ 0 := by
+  induction m with
+  | zero =>
+    rw [det_fin_one] at hz
+    refine ⟨trivial, ?_⟩
+    rw [det_fin_one]
+    simp [bump,corner,vecMulVec_apply,hz]
+  | succ m ih =>
+    let e := halves m
+    let X := W.submatrix e e
+    let A := X.toBlocks₁₁
+    let B := X.toBlocks₁₂
+    let C := X.toBlocks₂₁
+    let D := X.toBlocks₂₂
+    let S := D - C * A⁻¹ * B
+    let j := corner m
+    change A.det ≠ 0 ∧ admissible m A ∧ admissible m S at h
+    obtain ⟨ha,hu,hv⟩ := h
+    let := invertibleOfIsUnitDet A (isUnit_iff_ne_zero.mpr ha)
+    have hd := det_fromBlocks₁₁ A B C D
+    have hx : fromBlocks A B C D = W.submatrix e e := fromBlocks_toBlocks X
+    rw [invOf_eq_nonsing_inv,hx,det_submatrix_equiv_self,hz] at hd
+    obtain ⟨hr,hn⟩ := ih S hv ((mul_eq_zero.mp hd.symm).resolve_left ha)
+    have he : (bump W (corner (m+1)) (corner (m+1))).submatrix e e =
+        fromBlocks A B C (bump D j j) := by
+      ext (x|x) (y|y) <;>
+        simp [bump,corner,vecMulVec_apply,Pi.single_apply,e,A,B,C,D,X,j,
+          toBlocks₁₁,toBlocks₁₂,toBlocks₂₁,toBlocks₂₂]
+    have hs : bump D j j - C * A⁻¹ * B = bump S j j := by
+      unfold bump S
+      abel
+    constructor
+    · rw [admissible]
+      simp only [show halves m = e from rfl,he,toBlocks_fromBlocks₁₁,toBlocks_fromBlocks₁₂,
+        toBlocks_fromBlocks₂₁,toBlocks_fromBlocks₂₂,hs]
+      exact ⟨ha,hu,hr⟩
+    · rw [← det_submatrix_equiv_self e,he,det_fromBlocks₁₁,invOf_eq_nonsing_inv,hs]
+      exact mul_ne_zero ha hn
+
 end DyadicRank.SevenWords
