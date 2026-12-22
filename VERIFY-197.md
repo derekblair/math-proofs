@@ -10,6 +10,37 @@ and [source](preprints/general-urm-treewidth/paper.tex) cover the
 [forest dossier](research/reports/2026-11-29-general-urm-treewidth/README.md)
 and its counting companion, with the canonical reduction in Section 7.
 
+## Successor from 883b398f061c
+
+**PARTIAL.** Master `0129199622` was already included.
+[URMVertexLift](research/reports/2026-11-29-general-urm-treewidth/URMVertexLift.lean)
+adds ten theorems, bringing the dossier total to 97.
+
+* `old_same`, `untouched`, `cut` and `identify` relate a single loopless
+  contraction to the actual subdivision or pendant lift. The vertex
+  equivalence decodes the new slot to the removed vertex. Surviving
+  incidences are oriented before contraction. The proof identifies
+  endpoints up to reversal and both retention maps on all predicates.
+* `mappedEdge`, `mappedTest` and `mappedScan` transport the scan along
+  an injective vertex map with arbitrary endpoint flips and a mapped
+  occurrence list. This assumes a supplied renaming.
+* `lostClass` proves persistence of a missing score class under injective
+  occurrence maps, arbitrary vertex maps preserving unordered incidence
+  and strictly increasing score maps. `tieLoss` gives independence of
+  tie decisions for loss predicates on scores. `Trace.tieLoss` compares
+  independent full and compressed greedy runs with a common exterior.
+  It does not assert equality of retained sets.
+
+Lean 4.35.0 compiled the new module fresh at trust zero with unchanged
+imports and replayed it with leanchecker. Ten axiom queries used only
+subsets of `propext`, `Classical.choice`, `Quot.sound`. The scoped scan
+found no placeholders, native decisions or axiom declarations. The
+updated driver passed bash syntax checking. Python was unchanged and
+was not rerun. Two cached Tectonic renders agreed with
+`SOURCE_DATE_EPOCH=1797897600`.
+The 11-page PDF has SHA-256
+`5d03b63e584cb97c532461c300d6498a3a0fb203d3ebb91f81f3a1e6f68af779`.
+
 ## Successor from 00084b890d2b
 
 **PARTIAL.** Master `0129199622` was already included. The new
@@ -165,12 +196,13 @@ custom axiom declarations. Two cached Tectonic renders produced the same
 
 ## Remaining scope
 
-The exterior lift handles Option occurrences with fixed vertex IDs.
-It remains to identify its vertex maps and orientations with the
-composed Option-vertex subdivision and pendant lifts, prove canonical
-state relabelling and compatibility of tie choices across transitions,
-and prove full witness correspondence for introduce vertex,
-introduce edge, forget and join.
+The one-step Option vertex identifications still need to be composed
+along whole traces, including isolated deletions and exterior names.
+The scan transports a supplied renaming. Canonical state construction
+and invariance under arbitrary anonymous relabelling remain open.
+Score-class loss is independent of ties across a trace. Compatibility
+of the full transition states and witness correspondence for introduce
+vertex, introduce edge, forget and join remain open.
 The canonical DP uses different boundary tables.
 
 The signed cell decomposition, projection and cancellation for the

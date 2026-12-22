@@ -389,10 +389,34 @@ the active occurrence set is in bijection with the surviving set
 augmented by a single \texttt{Option} slot. The greedy certificate,
 scores and retention decisions transport to that representation.
 Fixed orders determine a unique trace and strictly increasing
-score changes preserve it. Identifying the vertex maps with the
-oriented subdivision implementation, canonical state relabelling,
-tie compatibility across transitions, the four witness
-correspondences and the full bit bound remain open in Lean.
+score changes preserve it.
+
+For one contraction of a loopless active graph, Lean now identifies
+the actual pendant or subdivision lift up to endpoint reversal.
+The old vertex type omits the removed vertex $x$, and the new
+empty slot decodes to $x$. Orient an incident surviving edge with
+$x$ second before contracting. Its second endpoint becomes the
+neighbour on the strong edge. Subdivision restores that endpoint
+to $x$ and inserts the strong edge. Without such an incidence
+the pendant lift suffices. This checks the vertex map and both
+directions on retained sets.
+
+Lean also transports the scan under injective vertex renaming
+and endpoint reversal when the list order is transported.
+For independent tie orders the invariant is loss of a score class.
+If an omitted edge had its entire class retained in a larger graph,
+map its spanning path into that graph. Edges at the same score are
+retained and distinct from the omitted occurrence. Replace higher
+edges by strictly higher spanning paths. This contradicts the bridge
+test for the image of the omitted edge. Thus loss persists under
+occurrence embeddings with strictly increasing score changes.
+Applied in both directions on one graph and combined with the
+exterior lift, this proves equality of selected loss across a trace
+for independent greedy certificates whenever selection depends on score.
+
+Composition of the oriented vertex identifications along a trace,
+canonical state relabelling, the four witness correspondences
+and the full bit bound remain open in Lean.
 No priority assertion:
 indexed searches were repeated, but live Google results were not
 inspectable in the research environment.
