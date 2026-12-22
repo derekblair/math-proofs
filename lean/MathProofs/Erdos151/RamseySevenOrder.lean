@@ -4,6 +4,8 @@ import MathProofs.Erdos151.RamseySevenCover
 namespace Erdos151
 
 section
+set_option synthInstance.maxSize 4096
+set_option maxRecDepth 4096
 
 local instance Cnt.decRepeated37 (ts : List ℕ) : Decidable (Cnt.Repeated37 ts) := by
   unfold Cnt.Repeated37
