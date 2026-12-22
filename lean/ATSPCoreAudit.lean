@@ -2842,6 +2842,20 @@ import MathProofs.ATSPCore
 #print axioms ATSPCore.Build.shareFront_outside
 #print axioms ATSPCore.Build.frontBody_outside
 #print axioms ATSPCore.Build.sLaidOut_front
+#print axioms ATSPCore.Cells.Cmd.rename_self
+#print axioms ATSPCore.Cells.compact_inline
+#print axioms ATSPCore.Cells.compactCont_size
+#print axioms ATSPCore.Cells.compact_size
+#print axioms ATSPCore.Build.layout_of_nodes
+#print axioms ATSPCore.Build.sLaidOut_compact
+#print axioms ATSPCore.Cells.inline_unit
+#print axioms ATSPCore.Cells.share_eval
+#print axioms ATSPCore.Cells.SCmd.bodyNodes_ofCmd
+#print axioms ATSPCore.Cells.eval_sites
+#print axioms ATSPCore.Cells.mem_unitParams
+#print axioms ATSPCore.Cells.unitParams_length
+#print axioms ATSPCore.Cells.shareEval_size
+#print axioms ATSPCore.Build.sLaidOut_eval
 #print axioms ATSPCore.Cells.fallFirst_size
 #print axioms ATSPCore.Cells.fallback_optimizes
 #print axioms ATSPCore.Cells.Cmd.card_cells_le_size_mul
@@ -2900,7 +2914,9 @@ def generatedPrograms : List Name :=
     ``ATSPCore.Cells.guessBody, ``ATSPCore.Cells.shareGuess,
     ``ATSPCore.Cells.frontBody, ``ATSPCore.Cells.shareFront,
     ``ATSPCore.Cells.recoverBody, ``ATSPCore.Cells.shareRecover,
-    ``ATSPCore.Cells.fallFirst]
+    ``ATSPCore.Cells.fallFirst,
+    ``ATSPCore.Cells.compactBody, ``ATSPCore.Cells.compactRecover,
+    ``ATSPCore.Cells.unitBody, ``ATSPCore.Cells.shareEval]
 
 /-- Inspect all imported declarations of the library, including auxiliary names. -/
 def auditATSPCore : CoreM Unit := do
@@ -2920,7 +2936,7 @@ def auditATSPCore : CoreM Unit := do
           unless used.contains ax do used := ax :: used
         checked := checked + 1
       IO.println s!"{name} {data.constNames.size}"
-  if modules != 188 || checked == 0 then throwError "Unexpected scope {modules} / {checked}"
+  if modules != 190 || checked == 0 then throwError "Unexpected scope {modules} / {checked}"
   for n in generatedPrograms do
     if isNoncomputable env n || (IR.findEnvDecl env n).isNone then
       throwError "{n} has no compiled code"
