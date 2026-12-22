@@ -58,10 +58,10 @@ theorem port [DecidableEq V] (sym : ∀ ⦃x y⦄, G x y → G y x) {p : V → V
 
 /-- Binary skeleton after suppressing unary nodes. Each child supplies its
 actual cut and its palette immediately before the union. -/
-inductive Parse (G : V → V → Prop) (L : Type*) : Set V → Type _ where
-  | leaf {A} (small : Set.Subsingleton A) : Parse G L A
-  | fork {A B} (a b : V → L) (ca : Cut G A a) (cb : Cut G B b)
-      (d : Disjoint A B) (l : Parse G L A) (r : Parse G L B) : Parse G L (A ∪ B)
+inductive Parse (G : V → V → Prop) (L : Type*) (D : Set V → (V → L) → Prop) : Set V → Type _ where
+  | leaf {A} (small : Set.Subsingleton A) : Parse G L D A
+  | fork {A B} (a b : V → L) (ca : D A a) (cb : D B b)
+      (d : Disjoint A B) (l : Parse G L D A) (r : Parse G L D B) : Parse G L D (A ∪ B)
 
 inductive Code (L : Type*) where
   | leaf
@@ -70,13 +70,15 @@ inductive Code (L : Type*) where
 def Pairs (p : V → V) (A B : Set V) (a b : V → L) (i j : L) :=
   ∃ x ∈ A, ∃ y ∈ B, p x = y ∧ a x = i ∧ b y = j
 
-def encode (p : V → V) : {A : Set V} → Parse G L A → Code L
+variable {D : Set V → (V → L) → Prop}
+
+def encode (p : V → V) : {A : Set V} → Parse G L D A → Code L
   | _, .leaf _ => .leaf
-  | _, @Parse.fork _ _ _ A B a b _ _ _ l r =>
+  | _, @Parse.fork _ _ _ _ A B a b _ _ _ l r =>
     .fork (Pairs p A B a b) (encode p l) (encode p r)
 
-def Bounded (G : V → V → Prop) (L : Type*) (p : V → V) :=
-  IsMatching G p ∧ ∀ (A : Set V) (a : V → L), Cut G A a →
+def Bounded (G : V → V → Prop) (L : Type*) (D : Set V → (V → L) → Prop) (p : V → V) :=
+  IsMatching G p ∧ ∀ (A : Set V) (a : V → L), D A a →
     Set.InjOn a {x | OpenAt p A x}
 
 def Agree (p q : V → V) (A : Set V) :=
@@ -88,8 +90,8 @@ theorem stillOpen (h : Agree p q A) {x : V} (hx : x ∈ A) (out : p x ∉ A) :
     OpenAt q A x :=
   ⟨hx, fun hin => out (((h x hx _ hin).mpr rfl).symm ▸ hin)⟩
 
-theorem recover (hp : Bounded G L p) (hq : Bounded G L q)
-    (ca : Cut G A a) (cb : Cut G B b) (d : Disjoint A B)
+theorem recover (hp : Bounded G L D p) (hq : Bounded G L D q)
+    (ca : D A a) (cb : D B b) (d : Disjoint A B)
     (ha : Agree p q A) (hb : Agree p q B)
     (e : Pairs p A B a b = Pairs q A B a b)
     {x y} (hx : x ∈ A) (hy : y ∈ B) (h : p x = y) : q x = y := by
@@ -104,8 +106,8 @@ theorem recover (hp : Bounded G L p) (hq : Bounded G L q)
     (stillOpen hb hy (by rw [← h, hp.1.inv]; exact Set.disjoint_left.mp d hx)) ev
   exact ux ▸ vy ▸ huv
 
-theorem decode (hp : Bounded G L p) (hq : Bounded G L q)
-    (t : Parse G L A) (eq : encode p t = encode q t) : Agree p q A := by
+theorem decode (hp : Bounded G L D p) (hq : Bounded G L D q)
+    (t : Parse G L D A) (eq : encode p t = encode q t) : Agree p q A := by
   induction t with
   | leaf small =>
     intro x hx y hy
@@ -130,24 +132,25 @@ theorem decode (hp : Bounded G L p) (hq : Bounded G L q)
       exact (flip p hp.1.inv).trans ((cross y hy x hx).trans (flip q hq.1.inv).symm)
     · exact hb x hx y hy
 
-theorem encode_injective (t : Parse G L Set.univ) :
-    Set.InjOn (fun p => encode p t) {p | Bounded G L p} := by
+theorem encode_injective (t : Parse G L D Set.univ) :
+    Set.InjOn (fun p => encode p t) {p | Bounded G L D p} := by
   intro p hp q hq e
   funext x
   exact ((decode hp hq t e x (Set.mem_univ _) (p x) (Set.mem_univ _)).mp rfl).symm
 
-theorem count_codes [DecidableEq (Code L)] (t : Parse G L Set.univ)
-    (pool : Finset (V → V)) (ok : ∀ p ∈ pool, Bounded G L p) :
+theorem count_codes [DecidableEq (Code L)] (t : Parse G L D Set.univ)
+    (pool : Finset (V → V)) (ok : ∀ p ∈ pool, Bounded G L D p) :
     (pool.image (fun p => encode p t)).card = pool.card := by
   exact Finset.card_image_of_injOn (fun _ i _ j => encode_injective t (ok _ i) (ok _ j))
 
 
 theorem unique_bounded [DecidableEq V] (sym : ∀ ⦃x y⦄, G x y → G y x) (hp : IsMatching G p)
-    (uniq : ∀ q, IsMatching G q → q = p) : Bounded G L p :=
-  ⟨hp, fun _ _ c => port sym hp uniq c⟩
+    (valid : ∀ A a, D A a → Cut G A a)
+    (uniq : ∀ q, IsMatching G q → q = p) : Bounded G L D p :=
+  ⟨hp, fun _ _ c => port sym hp uniq (valid _ _ c)⟩
 
 /-- No label is consumed twice on either side of a fork. -/
-theorem partial_pairing (hp : Bounded G L p) (ca : Cut G A a) (cb : Cut G B b)
+theorem partial_pairing (hp : Bounded G L D p) (ca : D A a) (cb : D B b)
     (d : Disjoint A B) {i j k l : L} (h : Pairs p A B a b i j)
     (g : Pairs p A B a b k l) : i = k ↔ j = l := by
   obtain ⟨x,hx,y,hy,e,rfl,rfl⟩ := h
@@ -163,5 +166,22 @@ theorem partial_pairing (hp : Bounded G L p) (ca : Cut G A a) (cb : Cut G B b)
       ⟨hy, by rw [← e, hp.1.inv]; exact Set.disjoint_left.mp d hx⟩
       ⟨hv, by rw [← f, hp.1.inv]; exact Set.disjoint_left.mp d hu⟩ he
     exact congrArg a (hp.1.inv.injective (e.trans (yv.trans f.symm)))
+
+/-- Tag each code by its active set. Different fibers may have different
+restricted trees and palettes, with a common label type. -/
+theorem count_active [DecidableEq (Set V × Code L)]
+    (cuts : ∀ S : Set V, Set S → (S → L) → Prop)
+    (trees : ∀ S : Set V, Parse (fun x y : S => G x y) L (cuts S) Set.univ)
+    (pool : Finset (Σ S : Set V, S → S))
+    (ok : ∀ z ∈ pool, Bounded (fun x y : z.1 => G x y) L (cuts z.1) z.2) :
+    (pool.image (fun z => (z.1, encode z.2 (trees z.1)))).card = pool.card := by
+  apply Finset.card_image_of_injOn
+  rintro ⟨S,m⟩ hm ⟨T,n⟩ hn eq
+  obtain ⟨e,c⟩ := Prod.mk.inj eq
+  change S = T at e
+  subst T
+  have h : m = n := encode_injective (trees S) (ok ⟨S,m⟩ hm) (ok ⟨S,n⟩ hn) c
+  subst n
+  rfl
 
 end URMPortEncoding
