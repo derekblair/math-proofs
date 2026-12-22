@@ -2451,4 +2451,58 @@ This covers every nullity (\code{Quadrants.bitAll\_ok}). The binary
 lifting costs are separate. At odd primes the analogous singular
 reduction still needs a determinant algorithm at the target exponent.
 \endgroup
+\page{Recovering original pivot indices}
+\begingroup\small
+\head{Rectangles.}
+Let $A$ have $a$ rows and $c$ columns. Write $m=\lceil\log_2
+\max(1,a,c)\rceil$. Extend $A$ by zeros to order $2^m$, run Section 39
+and keep the first $c$ rows and $a$ columns of its answer. Call the
+result $G$. The extension preserves rank, since it factors through
+$A$ by coordinate inclusions, and restriction gives the reverse
+inequality. In both inverse identities all terms using a padded
+coordinate vanish. Hence $AGA=A$, $GAG=G$ and the two ranks agree
+(\code{Original.back\_ok}, \code{rectangle\_ok}). This includes a
+rectangle with either dimension zero.
+
+\head{Why the support suffices.}
+A reflexive inverse need not identify pivots. The particular inverse
+above has at most $r=\operatorname{rank} A$ nonzero rows and at most
+$r$ nonzero columns. At a scalar this follows from inversion of zero.
+For the inductive step expand the return expression as
+\[
+ X+Y-XHY-YHX+XHYHX.
+\]
+Each nonzero row belongs to the row support of $X$ or $Y$, and the
+same argument at the right end applies to columns. Embedding each
+child in its transposed block preserves both bounds. The sum of
+the four child ranks is the parent rank by Section 39. Cropping
+can only decrease support (\code{thin\_solve}, \code{thin\_back}).
+
+Let $R$ index the nonzero columns of $G$ and $C$ its nonzero rows.
+Deleting vanishing summands gives
+\[
+ G=GAG=G_{*,R}\,A_{R,C}\,G_{C,*}.
+\]
+Thus $A_{R,C}$ has rank at least $r$ and both sizes are at most $r$.
+It is a nonsingular minor of order $r$. The two sets index the
+original input, even when the recursion used padded coordinates
+(\code{Original.discover\_ok}).
+
+\head{Counting and binary outputs.}
+On canonical $b$-bit words, allow two complete support scans, one
+in each direction. Their zero tests take $2acb$ adder columns.
+Use the inverse-only recursion and accumulate the $a$ row flags by
+carry inputs at width $w=\lceil\log_2(a+1)\rceil$. Each partial sum
+fits, giving $aw$ additional columns (\code{counted\_ok}).
+This charge excludes flag reduction, indexing and storage.
+For a binary square, compare the count with the original order.
+Form the two projectors by padded products and crop before applying
+the singular correction of Section 39. The patched determinant
+uses the same count on the original dimensions (\code{binaryAll\_ok}).
+The two searches admit adder scans of at most $n^2$ columns each
+at order $n$ (\code{search\_ok}). The scan bounds are separate from
+the cost of forming and routing the projectors. The odd-prime
+determinant at the target exponent and integration into the
+archive remain open.
+\endgroup
 \end{document}
