@@ -540,3 +540,11 @@ On nibbles, 22 December 2026 UTC, the fresh build requested the shared lock at 2
 **Remaining gaps.** G1 needs coded generation and testing of patterns, network construction and residual search, recursive schedule construction and routing, binary bag transfer, scoring and recovery costs, and the combined treewidth running time. The separate height-dependent solver still assumes valid highest bags. G4 needs signed bag transitions and costs, implicit conditioned counting, efficient ranking and unranking, clique-width algorithms and orientation, and both ETH reductions. The separate forest-modulator hardness reduction remains open.
 
 [Paper](preprints/hasse-jump-treewidth/paper.pdf), Theorem 11.12, 18 pages. Two cached Tectonic renders agreed byte for byte. SHA-256 `fdfd3f34cb04d4e95015b820f7418c158acb831f4efe64ef541d78874677b97f`. The existing underfull box at line 104 remains.
+
+### Tranche 16 verification
+
+On nibbles, 22 December 2026 UTC, the bounded fresh build held the shared lock from 22:04:32 to 22:13:19. The script kept its initial head label b144a438fc. At 22:07:11 the staged Terminal and HasseJumpAudit sources and manifest were refreshed to Lean checkpoint `72badcd902` before their compilation at 22:07:53 and 22:07:56. All 103 manifest hashes independently matched Git at that checkpoint, and the final inputs matched the worktree. Disk remained above 100 GB.
+
+Lean 4.35.0 built 101 project modules plus HasseJumpAudit with empty project output, existing dependency libraries and `--trust=0 -DwarningAsError=true`. Library logs were empty. Build and standalone audits agreed byte for byte on 7,428 declarations and 5,349 theorems (+124 and +83), with only propext, Classical.choice and Quot.sound. Residual contributes 58/35 and Terminal 65/48. Fresh kernel replay (`leanchecker --fresh -v HasseJumpAudit`) exited 0 in 250.26 seconds. The five Lean files changed since 46599ea76387 contain no sorry, admit, native_decide or unsafe.
+
+An early scratch evaluation of the twelve-vertex path reached the 100-second timeout with eager evaluation of all pairs of subsets. The final audit passes the full path schedule, a prescribed middle deletion and a network requiring a reversed arc on the second augmentation. The separate research note and Python replays retain earlier verification.
