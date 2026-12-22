@@ -76,24 +76,24 @@ def twoWire : Rename Two.Reg Reg where
       | 25 => some .samples
       | _ => none
     | _ => none
-  inv_map := by intro x; cases x <;> rfl
+  inv_map := by intro reg; cases reg <;> rfl
   map_inv := by
-    intro x y h
+    intro x reg h
     cases x with
     | work i =>
       dsimp only at h
       split at h <;> simp only [Option.some.injEq, reduceCtorEq] at h
-      all_goals subst y; congr 1; apply Fin.ext; exact Eq.symm (by assumption)
-    | _ => first | contradiction | simp at h; subst y; rfl
+      all_goals subst reg; dsimp only; apply congrArg work; apply Fin.ext; symm; assumption
+    | _ => first | contradiction | simp at h; subst reg; rfl
 
 def buildTwo : Flow Reg :=
   Two.invoke Two.assemble (Sum.inl (Sum.inl ())) twoWire
 
 theorem buildTwo_runs (w n t : ℕ) (v : Store Reg)
-    (hp : v pw = unary (w+1)) (hn : v size = unary n) (ha : v a = []) (hb : v b = [])
-    (hs : ∀ i, v (work i) = []) :
+    (hp : v pw = unary (w+1)) (hn : v size = unary n) (ha : v a = List.nil) (hb : v b = List.nil)
+    (hs : ∀ i, v (work i) = List.nil) :
     RunsLE buildTwo (v[point ↦ unary t])
-      (v[point ↦ []][a ↦ enc (w+1) (Two.numerator (Two.entries t) n)]
+      (v[point ↦ List.nil][a ↦ enc (w+1) (Two.numerator (Two.entries t) n)]
         [b ↦ enc (w+1) n.factorial]) (Two.assembleCost w n t) := by
   have r := Two.invoke_runs Two.assemble (Sum.inl (Sum.inl ())) rfl twoWire v
     ((Two.assemble_runs w n t).le le_rfl)
@@ -101,10 +101,9 @@ theorem buildTwo_runs (w n t : ℕ) (v : Store Reg)
   all_goals
     funext x
     cases hx : twoWire.inv x with
-    | some y =>
+    | some reg =>
       rw [← twoWire.map_inv hx, Rename.embed_map]
-      cases y <;> first | rfl | exact hp.symm | exact hn.symm | exact ha.symm |
-        exact hb.symm | exact (hs _).symm
+      cases reg <;> first | rfl | exact hp.symm | exact hn.symm | exact ha.symm | exact hb.symm | exact (hs _).symm
     | none =>
       rw [twoWire.embed_out _ _ hx]
       cases x <;> first | rfl | contradiction
@@ -128,10 +127,10 @@ theorem emptySolve_runs (I : Input) (j t : ℕ) (h : Points.order I j = List.nil
   have s := empty_divide I j t h ht w hw u rfl rfl rfl rfl rfl rfl rfl
   have m := moveWord_runs (A := c) (B := total) (T := tmp) (by decide)
     (enc (w+1) (numerator I j t))
-    (s := u[a ↦ []][b ↦ []][c ↦ enc (w+1) (numerator I j t)]) rfl rfl
+    (s := u[a ↦ List.nil][b ↦ List.nil][c ↦ enc (w+1) (numerator I j t)]) rfl rfl
   refine (r.seq (s.seq (m.le le_rfl))).congr ?_ ?_ (by rw [enc_length]; exact le_rfl)
   · funext x; cases x <;> rfl
-  · rw [show (u[a ↦ []][b ↦ []][c ↦ enc (w+1) (numerator I j t)]) total = [] from rfl,
+  · rw [show (u[a ↦ List.nil][b ↦ List.nil][c ↦ enc (w+1) (numerator I j t)]) total = List.nil from rfl,
       List.append_nil]
     funext x; cases x <;> rfl
 
