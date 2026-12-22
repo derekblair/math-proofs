@@ -64,7 +64,7 @@ The [clique-width extension](DIRECTED-CLIQUE-WIDTH-JUMP.md) optimizes and counts
 
 The [explicit extrema algorithm](FAST-JUMP-CLIQUE-WIDTH.md) gives the sharp 2^O(k log k) dependence on a supplied undirected or directed Hasse expression, with matching ETH lower even for linear expressions and height two. It includes exact required-subset histograms, not counts of realizing orders.
 
-## 8. Verified status (verification tranches 1 and 2 on 20 December 2026, tranche 3 on 21 December 2026, tranche 4 on 22 December 2026, UTC)
+## 8. Verified status (verification tranches 1 and 2 on 20 December 2026, tranche 3 on 21 December 2026, tranches 4 and 5 on 22 December 2026, UTC)
 
 The five Lean files of this note build from scratch with `--trust=0 -DwarningAsError=true`, each as a module under this directory as root, and replay into an empty kernel through the audit `Jump196Audit.lean`; their axioms are `propext`, `Classical.choice` and `Quot.sound`. One linter warning in `JumpCountingLift.lean` (`packedPos`) was silenced by replacing a `<;>` with `;`; no proof changed.
 
@@ -73,9 +73,9 @@ The counting direction is re-proved in the project library, with the library's d
 * the two-level lift of the cover relation of a strict order is a strict order of height two whose covers are its steps;
 * its minimum-jump extensions are in exact bijection with the linear extensions of the order (`HasseJump.minJumpCount_lift`); the lift has the known optimum of one jump fewer than elements, and every minimum-jump extension bumps exactly the private pairs;
 * the Hasse diagram of the lift has treedepth at most twice that of the order, and the lift of a coded poset is computed in polynomial time in every cost model;
-* hence, in every cost model, counting minimum-jump extensions of height-two posets in FPT time in the Hasse treedepth makes every problem of W[1] FPT (`HasseJump.fpt_of_w1_of_minJump`). Treewidth is at most treedepth, so the treewidth formulation of Section 3 follows; that step is not in Lean.
+* hence, in every cost model, counting minimum-jump extensions of height-two posets in FPT time in the Hasse treedepth makes every problem of W[1] FPT (`HasseJump.fpt_of_w1_of_minJump`). Treewidth is at most treedepth, so the treewidth formulation of Section 3 follows in Lean (`HasseJump.fpt_of_w1_of_minJump_tw`).
 
-The algorithm half (verification tranche 2 on 20 December 2026, tranche 3 on 21 December 2026 and tranche 4 on 22 December 2026, UTC):
+The algorithm half (verification tranche 2 on 20 December 2026, tranche 3 on 21 December 2026 and tranches 4 and 5 on 22 December 2026, UTC):
 
 * the objective of the preorder dynamic programme is proved: the bump arcs of a dense position map are a feasible selection (`HasseJump.selOf_feasible`), every feasible selection is below the bumps of a linear extension (`HasseJump.feasible_realized`), and the greatest size of a feasible selection is the greatest number of bumps (`HasseJump.exists_feasible_of_maxBumps`, `cardRel_le_maxBumps`): the path-block lemma in its labeling form;
 * two labelings with the same levels on a bag glue (`HasseJump.exists_glue`), which is the join step of the recurrence;
@@ -84,4 +84,6 @@ The algorithm half (verification tranche 2 on 20 December 2026, tranche 3 on 21 
 * a bag of `b` positions has at most `b^b 4^b` states (`HasseJump.length_allStates_le`), and every table on a schedule whose vertices have at most `d` ancestors has at most `(d+1)^(d+1) 4^(d+1)` entries (`length_store_le`);
 * on a coded input (the rows of the covers and a schedule of an elimination forest, as numbers), the programme with its universes of states computed is the greatest number of bumps (`HasseJump.runSched_eq_maxBumps`) and in every cost model runs in at most `C ((d+6)^(2d+8) + 1)^E (s+1)^E` steps, with `d` the depth of the schedule and `s` the size of the input (`runSched_time`); it is FPT in that depth (`fpt_runSched`). The parameter is the depth of the supplied schedule, not the treewidth of Section 2.
 
-Still written only: the running time `2^{O(t log t)} poly(n)` in the treewidth `t`, the variant with nonnegative binary bump weights, the contraction form of the path-block lemma, the passage from a tree decomposition to a schedule of an elimination forest, the width `2t+1` and the forest-modulator structure, the signed counting of Section 6, the clique-width extensions of Section 7, and both ETH lower bounds. See [VERIFY-196.md](../../../VERIFY-196.md).
+Tranche 5 proves that a rooted decomposition of width at most `t` and height at most `h` gives a schedule with at most `h(t+1)` positions per bag. The execution bound on the resulting input still depends on height and excludes preprocessing (`run_of_decomposition`). Doubling bags proves the direct lift bound `2t+1` (`tw_liftCode`).
+
+Still written only: the running time `2^{O(t log t)} poly(n)` in the treewidth `t`, the variant with nonnegative binary bump weights, the contraction form of the path-block lemma, the forest-modulator structure, the signed counting of Section 6, the clique-width extensions of Section 7, and both ETH lower bounds. See [VERIFY-196.md](../../../VERIFY-196.md).
