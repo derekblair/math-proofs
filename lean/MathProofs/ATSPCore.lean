@@ -38,6 +38,7 @@ import MathProofs.ATSPCore.CellShare
 import MathProofs.ATSPCore.CellShareSearch
 import MathProofs.ATSPCore.CellShareGuess
 import MathProofs.ATSPCore.CellShareFront
+import MathProofs.ATSPCore.CellShareRecover
 
 /-! Exact structured-core tour solver and component bounds.
 See the preprint and verification record for resource assumptions. -/

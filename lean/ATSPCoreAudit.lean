@@ -2842,6 +2842,11 @@ import MathProofs.ATSPCore
 #print axioms ATSPCore.Build.shareFront_outside
 #print axioms ATSPCore.Build.frontBody_outside
 #print axioms ATSPCore.Build.sLaidOut_front
+#print axioms ATSPCore.Cells.share_recover
+#print axioms ATSPCore.Cells.shareRecover_size
+#print axioms ATSPCore.Build.shareRecover_outside
+#print axioms ATSPCore.Build.recoverBody_outside
+#print axioms ATSPCore.Build.sLaidOut_recover
 #print axioms ATSPCore.Cells.SCmd.inline_ofCmd
 #print axioms ATSPCore.Cells.SCmd.bodyNodes_const
 #print axioms ATSPCore.Cells.SCmd.calls_ofCmd
@@ -2888,7 +2893,8 @@ def generatedPrograms : List Name :=
     ``ATSPCore.Build.writeDesc, ``ATSPCore.Build.descAssembler,
     ``ATSPCore.Cells.searchBody, ``ATSPCore.Cells.shareSearch,
     ``ATSPCore.Cells.guessBody, ``ATSPCore.Cells.shareGuess,
-    ``ATSPCore.Cells.frontBody, ``ATSPCore.Cells.shareFront]
+    ``ATSPCore.Cells.frontBody, ``ATSPCore.Cells.shareFront,
+    ``ATSPCore.Cells.recoverBody, ``ATSPCore.Cells.shareRecover]
 
 /-- Inspect all imported declarations of the library, including auxiliary names. -/
 def auditATSPCore : CoreM Unit := do
@@ -2908,7 +2914,7 @@ def auditATSPCore : CoreM Unit := do
           unless used.contains ax do used := ax :: used
         checked := checked + 1
       IO.println s!"{name} {data.constNames.size}"
-  if modules != 185 || checked == 0 then throwError "Unexpected scope {modules} / {checked}"
+  if modules != 186 || checked == 0 then throwError "Unexpected scope {modules} / {checked}"
   for n in generatedPrograms do
     if isNoncomputable env n || (IR.findEnvDecl env n).isNone then
       throwError "{n} has no compiled code"
