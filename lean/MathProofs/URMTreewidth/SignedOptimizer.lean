@@ -1,4 +1,5 @@
 import MathProofs.URMTreewidth.DP
+import Mathlib.Algebra.BigOperators.Ring.Finset
 
 /-!
 # Signed URM optimization with a selectable edge set
