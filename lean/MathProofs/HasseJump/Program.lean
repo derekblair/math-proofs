@@ -331,29 +331,39 @@ def join (U : List State) (T T' : Table) : Table :=
 /-- Introduce the arc from position `pa` to position `pb`. Unselected: the code of `pa` is
 below the code of `pb`. Selected: equal codes, and the slots of `pa` (outgoing) and `pb`
 (incoming) are the selected ones of the result. -/
-def arcStep (U : List State) (pa pb : ℕ) (T : Table) : Table :=
+def weightedArcStep (wt : ℕ) (U : List State) (pa pb : ℕ) (T : Table) : Table :=
   U.flatMap fun s =>
     let l1 := (T.filter fun e =>
       stateEq e.1 s && decide (s.g.getD pa 0 < s.g.getD pb 0)).map Prod.snd
     let l2 := (T.filter fun e =>
       stateEq e.1 ⟨s.g, clearBit s.ib pb, clearBit s.ob pa⟩ && s.ib.getD pb false &&
-        s.ob.getD pa false && (e.1.g.getD pa 0 == e.1.g.getD pb 0)).map fun e => e.2 + 1
+        s.ob.getD pa false && (e.1.g.getD pa 0 == e.1.g.getD pb 0)).map fun e => e.2 + wt
     let l := l1 ++ l2
     bif 0 < l.length then [(s, maxList l)] else []
 
+def arcStep (U : List State) (pa pb : ℕ) (T : Table) : Table :=
+  weightedArcStep 1 U pa pb T
+
 /-- Introduce the arcs between the last position of the bag and the earlier ones. -/
-def arcsFold (U : List State) (cov : V → V → Bool) (B : List V) (v : V) (T : Table) : Table :=
+def weightedArcsFold (wt : V × V → ℕ) (U : List State) (cov : V → V → Bool) (B : List V) (v : V) (T : Table) : Table :=
   (List.range (B.length - 1)).foldl
     (fun T k =>
-      bif cov v (B.getD k v) then arcStep U (B.length - 1) k T
-      else bif cov (B.getD k v) v then arcStep U k (B.length - 1) T else T) T
+      bif cov v (B.getD k v) then weightedArcStep (wt (v, B.getD k v)) U (B.length - 1) k T
+      else bif cov (B.getD k v) v then weightedArcStep (wt (B.getD k v, v)) U k (B.length - 1) T else T) T
+
+def arcsFold (U : List State) (cov : V → V → Bool) (B : List V) (v : V) (T : Table) : Table :=
+  weightedArcsFold (fun _ => 1) U cov B v T
 
 /-- The table of a vertex with bag `B = a ++ [v]`: the joins with its children's tables, then
 its arcs to its ancestors. -/
+def weightedNodeTab (wt : V × V → ℕ) (U : ℕ → List State) (cov : V → V → Bool) (a : List V) (v : V) (childTabs : List Table) :
+    Table :=
+  weightedArcsFold wt (U (a.length + 1)) cov (a ++ [v]) v
+    (childTabs.foldl (fun T Tc => join (U (a.length + 1)) T (forgetTab Tc)) (init (U (a.length + 1))))
+
 def nodeTab (U : ℕ → List State) (cov : V → V → Bool) (a : List V) (v : V) (childTabs : List Table) :
     Table :=
-  arcsFold (U (a.length + 1)) cov (a ++ [v]) v
-    (childTabs.foldl (fun T Tc => join (U (a.length + 1)) T (forgetTab Tc)) (init (U (a.length + 1))))
+  weightedNodeTab (fun _ => 1) U cov a v childTabs
 
 /-- Equal lists, compared position by position with a default. -/
 def eqV (v0 : V) (l l' : List V) : Bool :=
@@ -365,18 +375,24 @@ def isChild (v0 : V) (S : Schedule V) (j i : ℕ) : Bool :=
     eqV v0 (S.getD j (v0, [])).2 ((S.getD i (v0, [])).2 ++ [(S.getD i (v0, [])).1])
 
 /-- The tables of all vertices, in the order of the schedule. -/
-def store (U : ℕ → List State) (cov : V → V → Bool) (v0 : V) (S : Schedule V) : List Table :=
+def weightedStore (wt : V × V → ℕ) (U : ℕ → List State) (cov : V → V → Bool) (v0 : V) (S : Schedule V) : List Table :=
   (List.range S.length).foldl
     (fun st i =>
       let p := S.getD i (v0, [])
       let kids := (List.range i).filter fun j => isChild v0 S j i
-      st ++ [nodeTab U cov p.2 p.1 (kids.map fun j => st.getD j [])]) []
+      st ++ [weightedNodeTab wt U cov p.2 p.1 (kids.map fun j => st.getD j [])]) []
+
+def store (U : ℕ → List State) (cov : V → V → Bool) (v0 : V) (S : Schedule V) : List Table :=
+  weightedStore (fun _ => 1) U cov v0 S
 
 /-- The programme: the sum over the roots of the maxima of their tables. -/
-def run (U : ℕ → List State) (cov : V → V → Bool) (v0 : V) (S : Schedule V) : ℕ :=
-  let st := store U cov v0 S
+def weightedRun (wt : V × V → ℕ) (U : ℕ → List State) (cov : V → V → Bool) (v0 : V) (S : Schedule V) : ℕ :=
+  let st := weightedStore wt U cov v0 S
   ((List.range S.length).filter fun i => (S.getD i (v0, [])).2.length == 0).map
     (fun i => maxList ((st.getD i []).map Prod.snd)) |>.sum
+
+def run (U : ℕ → List State) (cov : V → V → Bool) (v0 : V) (S : Schedule V) : ℕ :=
+  weightedRun (fun _ => 1) U cov v0 S
 
 end Program
 

@@ -21,6 +21,7 @@ open Finset
 section Steps
 
 variable {V : Type*} [DecidableEq V] [Fintype V]
+variable (wt : V × V → ℕ)
 
 /-! ### Relations of arcs -/
 
@@ -112,10 +113,10 @@ theorem apart_symm {B : List V} {E E' : V → V → Bool} (h : Apart B E E') : A
 
 /-- A selection whose arcs are those of `S₁` or of `S₂`, with no arc in both, has the sum of
 their sizes. -/
-theorem cardRel_eq_cardRel_add_cardRel {S S₁ S₂ : V → V → Bool}
+theorem weight_union {S S₁ S₂ : V → V → Bool}
     (h : ∀ x y, S x y = true ↔ S₁ x y = true ∨ S₂ x y = true)
     (hd : ∀ x y, S₁ x y = true → S₂ x y = false) :
-    cardRel S = cardRel S₁ + cardRel S₂ := by
+    selectionWeight wt S = selectionWeight wt S₁ + selectionWeight wt S₂ := by
   have harcs : arcsOf S = arcsOf S₁ ∪ arcsOf S₂ := by
     ext ⟨a, b⟩
     simp only [Finset.mem_union, mem_arcsOf]
@@ -127,29 +128,30 @@ theorem cardRel_eq_cardRel_add_cardRel {S S₁ S₂ : V → V → Bool}
     have h3 : S₂ a b = true := mem_arcsOf.1 hq'
     rw [h2] at h3
     exact Bool.noConfusion h3
-  unfold cardRel
-  rw [harcs, Finset.card_union_of_disjoint hdisj]
+  unfold selectionWeight
+  rw [harcs, Finset.sum_union hdisj]
 
-theorem cardRel_addArc {S : V → V → Bool} {u v : V} (h : S u v = false) :
-    cardRel (addArc S u v) = cardRel S + 1 := by
+theorem weight_addArc {S : V → V → Bool} {u v : V} (h : S u v = false) :
+    selectionWeight wt (addArc S u v) = selectionWeight wt S + wt (u, v) := by
   have harcs : arcsOf (addArc S u v) = insert (u, v) (arcsOf S) := by
     ext ⟨a, b⟩
     simp only [Finset.mem_insert, mem_arcsOf, addArc_true, Prod.ext_iff]
     exact Or.comm
-  unfold cardRel
-  rw [harcs, Finset.card_insert_of_notMem (by simp [mem_arcsOf, h])]
+  unfold selectionWeight
+  rw [harcs, Finset.sum_insert (by simp [mem_arcsOf, h]), Nat.add_comm]
 
 omit [DecidableEq V] in
-theorem cardRel_eq_zero {S : V → V → Bool} (h : ∀ x y, S x y = false) : cardRel S = 0 := by
-  unfold cardRel
-  refine Finset.card_eq_zero.mpr (Finset.eq_empty_of_forall_notMem fun q hq => ?_)
+theorem weight_eq_zero {S : V → V → Bool} (h : ∀ x y, S x y = false) : selectionWeight wt S = 0 := by
+  unfold selectionWeight
+  suffices h0 : arcsOf S = ∅ by simp [h0]
+  refine Finset.eq_empty_of_forall_notMem fun q hq => ?_
   have h3 := mem_arcsOf.1 hq
   rw [h q.1 q.2] at h3
   exact Bool.noConfusion h3
 
 omit [DecidableEq V] in
-theorem cardRel_noArcs : cardRel (noArcs : V → V → Bool) = 0 :=
-  cardRel_eq_zero fun _ _ => rfl
+theorem weight_noArcs : selectionWeight wt (noArcs : V → V → Bool) = 0 :=
+  weight_eq_zero wt fun _ _ => rfl
 
 /-! ### The lengths of the programme's states -/
 
@@ -309,7 +311,7 @@ theorem real_noArcs (lam : V → ℕ) : Real noArcs (noArcs : V → V → Bool) 
 /-- **The empty table is correct for the relation with no arcs.** -/
 theorem init_correct (B : List V) (hb : B.Nodup) {U : List State}
     (hU : ∀ s, s ∈ U ↔ s ∈ allStates B.length) :
-    Correct noArcs B (init U) := by
+    Correct wt noArcs B (init U) := by
   refine ⟨?_, ?_⟩
   · intro e he
     obtain ⟨s, w⟩ := e
@@ -318,7 +320,7 @@ theorem init_correct (B : List V) (hb : B.Nodup) {U : List State}
     obtain ⟨hg, hib, hob⟩ := (mem_allStates B.length s).1 ((hU s).1 hs)
     obtain ⟨lam, hlam⟩ := exists_codeL B hb hg
     have hlen := allStates_lengths ((mem_allStates B.length s).2 ⟨hg, hib, hob⟩)
-    refine ⟨noArcs, lam, real_noArcs lam, by rw [cardRel_noArcs], ?_⟩
+    refine ⟨noArcs, lam, real_noArcs lam, by rw [weight_noArcs wt], ?_⟩
     show s = stateOf noArcs B lam
     have hibl : s.ib.length = B.length := hlen.2.1
     have hobl : s.ob.length = B.length := hlen.2.2
@@ -340,7 +342,7 @@ theorem init_correct (B : List V) (hb : B.Nodup) {U : List State}
     refine ⟨0, ?_, ?_⟩
     · exact (mem_init_iff).2 ⟨(hU _).2 (stateOf_mem_allStates S B lam hb),
         inBits_all_not B (fun x y => hS y x), outBits_all_not B (fun x y => hS x y), rfl⟩
-    · rw [cardRel_eq_zero hS]
+    · rw [weight_eq_zero wt hS]
 
 /-! ### Forgetting the last position -/
 
@@ -374,7 +376,7 @@ theorem forget_stateOf (B : List V) (c : V) (S : V → V → Bool) (lam : V → 
 
 /-- **Forgetting the last position keeps the table correct.** -/
 theorem forgetTab_correct (B : List V) (c : V) (E : V → V → Bool) {T : Table}
-    (hT : Correct E (B ++ [c]) T) (hb : (B ++ [c]).Nodup) : Correct E B (forgetTab T) := by
+    (hT : Correct wt E (B ++ [c]) T) (hb : (B ++ [c]).Nodup) : Correct wt E B (forgetTab T) := by
   constructor
   · intro e he
     obtain ⟨e', he', rfl⟩ := List.mem_map.1 he
@@ -422,15 +424,15 @@ def arcValsU (pa pb : ℕ) (T : Table) (s : State) : List ℕ :=
 
 /-- The values, one more, of the entries of `T` whose state is that of `s` with the two slots of
 the arc cleared, and whose code ties the two positions. -/
-def arcValsS (pa pb : ℕ) (T : Table) (s : State) : List ℕ :=
+def arcValsS (gain : ℕ) (pa pb : ℕ) (T : Table) (s : State) : List ℕ :=
   (T.filter fun e =>
     stateEq e.1 ⟨s.g, clearBit s.ib pb, clearBit s.ob pa⟩ && s.ib.getD pb false &&
-      s.ob.getD pa false && (e.1.g.getD pa 0 == e.1.g.getD pb 0)).map fun e => e.2 + 1
+      s.ob.getD pa false && (e.1.g.getD pa 0 == e.1.g.getD pb 0)).map fun e => e.2 + gain
 
-theorem arcStep_eq (U : List State) (pa pb : ℕ) (T : Table) :
-    arcStep U pa pb T = U.flatMap fun s =>
-      bif 0 < (arcValsU pa pb T s ++ arcValsS pa pb T s).length then
-        [(s, maxList (arcValsU pa pb T s ++ arcValsS pa pb T s))] else [] :=
+theorem arcStep_eq (gain : ℕ) (U : List State) (pa pb : ℕ) (T : Table) :
+    weightedArcStep gain U pa pb T = U.flatMap fun s =>
+      bif 0 < (arcValsU pa pb T s ++ arcValsS gain pa pb T s).length then
+        [(s, maxList (arcValsU pa pb T s ++ arcValsS gain pa pb T s))] else [] :=
   rfl
 
 theorem mem_arcValsU {pa pb : ℕ} {T : Table} {s : State} {w : ℕ} :
@@ -444,11 +446,11 @@ theorem mem_arcValsU {pa pb : ℕ} {T : Table} {s : State} {w : ℕ} :
   · rintro ⟨e, he, h1, h2, rfl⟩
     exact ⟨e, he, h1, h2, rfl⟩
 
-theorem mem_arcValsS {pa pb : ℕ} {T : Table} {s : State} {w : ℕ} :
-    w ∈ arcValsS pa pb T s ↔
+theorem mem_arcValsS {gain : ℕ} {pa pb : ℕ} {T : Table} {s : State} {w : ℕ} :
+    w ∈ arcValsS gain pa pb T s ↔
       ∃ e ∈ T, stateEq e.1 ⟨s.g, clearBit s.ib pb, clearBit s.ob pa⟩ = true ∧
         s.ib.getD pb false = true ∧ s.ob.getD pa false = true ∧ e.1.g.getD pa 0 = e.1.g.getD pb 0 ∧
-        w = e.2 + 1 := by
+        w = e.2 + gain := by
   simp only [arcValsS, List.mem_map, List.mem_filter, Bool.and_eq_true, and_assoc]
   simp only [beq_iff_eq]
   constructor
@@ -625,8 +627,8 @@ it is new: it is not an arc of `E`. -/
 theorem arcStep_correct (B : List V) (hb : B.Nodup) (E : V → V → Bool) (u v : V) (pa pb : ℕ)
     (hpa : pa < B.length) (hpb : pb < B.length) (hu : B[pa] = u) (hv : B[pb] = v)
     (hE : E u v = false) {U : List State} (hU : ∀ s, s ∈ U ↔ s ∈ allStates B.length)
-    {T : Table} (hT : Correct E B T) :
-    Correct (addArc E u v) B (arcStep U pa pb T) := by
+    {T : Table} (hT : Correct wt E B T) :
+    Correct wt (addArc E u v) B (weightedArcStep (wt (u, v)) U pa pb T) := by
   have hmemu : u ∈ B := by rw [← hu]; exact List.getElem_mem hpa
   have hmemv : v ∈ B := by rw [← hv]; exact List.getElem_mem hpb
   have hidxu : B.idxOf u = pa := by rw [← hu]; exact List.get_idxOf hb ⟨pa, hpa⟩
@@ -645,8 +647,8 @@ theorem arcStep_correct (B : List V) (hb : B.Nodup) (E : V → V → Bool) (u v 
   · intro e he
     obtain ⟨s, w⟩ := e
     obtain ⟨hsU, hv'⟩ := flatMax_mem_vals (s := s) (w := w)
-      (f := fun s => arcValsU pa pb T s ++ arcValsS pa pb T s)
-      (arcStep_eq U pa pb T ▸ he)
+      (f := fun s => arcValsU pa pb T s ++ arcValsS (wt (u, v)) pa pb T s)
+      (arcStep_eq (wt (u, v)) U pa pb T ▸ he)
     obtain ⟨v', hv', rfl⟩ := hv'
     rw [List.mem_append] at hv'
     rcases hv' with h1 | h2
@@ -704,9 +706,9 @@ theorem arcStep_correct (B : List V) (hb : B.Nodup) (E : V → V → Bool) (u v 
       have hcode' : s.g.getD pa 0 = s.g.getD pb 0 := by rw [heqg] at hcode; exact hcode
       have hlam : lam u = lam v := ((hmono lam s.g hg).2).1 hcode'
       refine ⟨addArc S u v, lam, real_addArc E lam hreal hE hSno hSno' hlam, ?_, ?_⟩
-      · show e.2 + 1 ≤ cardRel (addArc S u v)
-        rw [cardRel_addArc (hSno v)]
-        exact Nat.succ_le_succ hle
+      · show e.2 + wt (u, v) ≤ selectionWeight wt (addArc S u v)
+        rw [weight_addArc wt (hSno v)]
+        exact Nat.add_le_add_right hle (wt (u, v))
       · have hst : stateOf (addArc S u v) B lam = s := by
           show ⟨codeL B lam, inBits (addArc S u v) B, outBits (addArc S u v) B⟩ = s
           rw [inBits_addArc S B hb hmemv, outBits_addArc S B hb hmemu, hib', hob', hidxv, hidxu,
@@ -762,16 +764,16 @@ theorem arcStep_correct (B : List V) (hb : B.Nodup) (E : V → V → Bool) (u v 
         rw [← hidxu]
         exact outBits_true hmemu hsuv
       obtain ⟨hwT, hval⟩ := mem_flatMax
-        (f := fun s => arcValsU pa pb T s ++ arcValsS pa pb T s)
+        (f := fun s => arcValsU pa pb T s ++ arcValsS (wt (u, v)) pa pb T s)
         ((hU _).2 (stateOf_mem_allStates S' B lam hb))
         (List.mem_append.2 (Or.inr (mem_arcValsS.2
           ⟨(stateOf S B lam, w), hw, (stateEq_iff _ _).2 hst, hb1, hb2, hcode, rfl⟩)))
-      have hc : cardRel S' = cardRel S + 1 := by rw [← hSeq]; exact cardRel_addArc hSuv
+      have hc : selectionWeight wt S' = selectionWeight wt S + wt (u, v) := by rw [← hSeq]; exact weight_addArc wt hSuv
       refine ⟨_, hwT, ?_⟩
       rw [hc]
-      have hval' : w + 1 ≤ maxList (arcValsU pa pb T (stateOf S' B lam) ++ arcValsS pa pb T (stateOf S' B lam)) :=
+      have hval' : w + wt (u, v) ≤ maxList (arcValsU pa pb T (stateOf S' B lam) ++ arcValsS (wt (u, v)) pa pb T (stateOf S' B lam)) :=
         hval
-      exact (Nat.succ_le_succ hle).trans hval'
+      exact (Nat.add_le_add_right hle (wt (u, v))).trans hval'
     · have hreal : Real E S' lam :=
         ⟨fun x y h => by
             rcases addArc_true.1 (hreal'.1 x y h) with h' | ⟨hxu, hyv⟩
@@ -789,7 +791,7 @@ theorem arcStep_correct (B : List V) (hb : B.Nodup) (E : V → V → Bool) (u v 
         have h3 := (hm.2).1 heq
         exact absurd (h3 ▸ hlt) (Nat.lt_irrefl _)
       obtain ⟨hwT, hval⟩ := mem_flatMax
-        (f := fun s => arcValsU pa pb T s ++ arcValsS pa pb T s)
+        (f := fun s => arcValsU pa pb T s ++ arcValsS (wt (u, v)) pa pb T s)
         ((hU _).2 (stateOf_mem_allStates S' B lam hb))
         (List.mem_append.2 (Or.inl (mem_arcValsU.2
           ⟨(stateOf S' B lam, w), hw, (stateEq_iff _ _).2 rfl, hltc, rfl⟩)))
@@ -1059,8 +1061,8 @@ theorem mem_joinVals {T T' : Table} {s : State} {w : ℕ} :
 with respect to the bag.** -/
 theorem join_correct (B : List V) (hb : B.Nodup) (E₁ E₂ : V → V → Bool) (hA : Apart B E₁ E₂)
     {U : List State} (hU : ∀ s, s ∈ U ↔ s ∈ allStates B.length) {T₁ T₂ : Table}
-    (h₁ : Correct E₁ B T₁) (h₂ : Correct E₂ B T₂) :
-    Correct (unionR E₁ E₂) B (join U T₁ T₂) := by
+    (h₁ : Correct wt E₁ B T₁) (h₂ : Correct wt E₂ B T₂) :
+    Correct wt (unionR E₁ E₂) B (join U T₁ T₂) := by
   refine ⟨?_, ?_⟩
   · intro e he
     obtain ⟨s, w⟩ := e
@@ -1074,7 +1076,7 @@ theorem join_correct (B : List V) (hb : B.Nodup) (E₁ E₂ : V → V → Bool) 
       rw [← hst₁, ← hst₂]; exact hc
     obtain ⟨lam, hr, hlam⟩ := exists_glue_real B hb E₁ E₂ hA hr₁ hr₂ hcomp
     refine ⟨unionR S₁ S₂, lam, hr, ?_, ?_⟩
-    · rw [cardRel_eq_cardRel_add_cardRel (S := unionR S₁ S₂) (S₁ := S₁) (S₂ := S₂)
+    · rw [weight_union wt (S := unionR S₁ S₂) (S₁ := S₁) (S₂ := S₂)
       (fun x y => unionR_true) (fun x y h => Bool.eq_false_iff.2 fun hs => by
         have h2 := hr₂.1 x y hs
         rw [hA.1 x y (hr₁.1 x y h)] at h2
@@ -1217,8 +1219,8 @@ theorem join_correct (B : List V) (hb : B.Nodup) (E₁ E₂ : V → V → Bool) 
                   rw [hy, h]
                   rfl))⟩), rfl⟩)
     refine ⟨_, hwT, ?_⟩
-    have hcard : cardRel S = cardRel (fun x y => S x y && E₁ x y) + cardRel (fun x y => S x y && E₂ x y) := by
-      refine cardRel_eq_cardRel_add_cardRel (fun x y => ?_) ?_
+    have hcard : selectionWeight wt S = selectionWeight wt (fun x y => S x y && E₁ x y) + selectionWeight wt (fun x y => S x y && E₂ x y) := by
+      refine weight_union wt (fun x y => ?_) ?_
       · constructor
         · intro hs
           rcases unionR_true.1 (hr.1 x y hs) with h | h

@@ -1,3 +1,4 @@
+import MathProofs.HasseJump.Contraction
 import MathProofs.HasseJump.Glue
 import MathProofs.HasseJump.Program
 
@@ -9,7 +10,7 @@ labeling (`Real`). The *state* of a selection with a labeling on a bag `B` is it
 number of bag elements weakly below each bag element), and its selected bits (`stateOf`). A
 table is *correct* for `E` on `B` if every entry is realized by a selection and a labeling whose
 state is the entry's state (`Correct.real`), and every realized selection is covered by an entry
-with its state and a value at least its size (`Correct.cover`).
+with its state and a value at least its weight (`Correct.cover`).
 
 The bridge between the programme's positions and the elements: on a bag without repetitions the
 code of a labeling counts itself (`cnt_codeL`), so it is one of the programme's codes
@@ -306,13 +307,13 @@ def Real (E S : V → V → Bool) (lam : V → ℕ) : Prop :=
 
 /-- A table is correct for the arcs `E` on the bag `B` when every entry is realized by a
 selection with a labeling of that state, and every realized selection is covered by an entry
-of its state with a value at least its size. This is the invariant of the programme's tables.
+of its state with a value at least its weight. This is the invariant of the programme's tables.
 That `init`, `forgetTab`, `join` and `arcStep` preserve it is proved in
 `MathProofs.HasseJump.Steps`; that the programme computes the greatest number of bumps on a
 schedule of an elimination forest is proved in `MathProofs.HasseJump.Run`. -/
-structure Correct (E : V → V → Bool) (B : List V) (T : Table) : Prop where
-  real : ∀ e ∈ T, ∃ S lam, Real E S lam ∧ e.2 ≤ cardRel S ∧ e.1 = stateOf S B lam
-  cover : ∀ S lam, Real E S lam → ∃ w, (stateOf S B lam, w) ∈ T ∧ cardRel S ≤ w
+structure Correct (wt : V × V → ℕ) (E : V → V → Bool) (B : List V) (T : Table) : Prop where
+  real : ∀ e ∈ T, ∃ S lam, Real E S lam ∧ e.2 ≤ selectionWeight wt S ∧ e.1 = stateOf S B lam
+  cover : ∀ S lam, Real E S lam → ∃ w, (stateOf S B lam, w) ∈ T ∧ selectionWeight wt S ≤ w
 
 /-- A bag element with a selected arc leaving it has its outgoing bit. -/
 theorem outBits_true {S : V → V → Bool} {B : List V} {x y : V} (hx : x ∈ B) (hxy : S x y = true) :
