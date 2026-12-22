@@ -77,4 +77,54 @@ theorem path_block (sub : ∀ x y, S x y = true → coversB lt x y = true) :
   rw [← feasible_iff_realized, Feasible, ← labels_iff_block_dag sub]
   exact ⟨And.right, fun h => ⟨sub, h⟩⟩
 
+omit [DecidableEq X] [Fintype X] in
+/-- Each component is linearly ordered by directed reachability under the two degree bounds. -/
+theorem block_comparable (ho : OutOk S) (hi : InOk S) {x y : X}
+    (eq : blockOf S x = blockOf S y) :
+    ReflTransGen (fun a b => S a b = true) x y ∨ ReflTransGen (fun a b => S a b = true) y x := by
+  let R := fun a b => S a b = true
+  let P := fun z => ReflTransGen R x z ∨ ReflTransGen R z x
+  have step : ∀ a b, R a b → P a = P b := by
+    intro a b e
+    apply propext
+    constructor
+    · rintro (p | p)
+      · exact Or.inl (p.tail e)
+      · rcases p.cases_head with rfl | ⟨c, h, q⟩
+        · exact Or.inl (.single e)
+        · exact Or.inr (ho _ _ _ e h ▸ q)
+    · rintro (p | p)
+      · rcases p.cases_tail with rfl | ⟨c, q, h⟩
+        · exact Or.inr (.single e)
+        · exact Or.inl (hi _ _ _ e h ▸ q)
+      · exact Or.inr (.head e p)
+  have hp : P x = P y := congrArg (Quot.lift P step) eq
+  exact Eq.mp hp (show P x from Or.inl .refl)
+
+omit [DecidableEq X] in
+theorem blockEdge_irrefl (sub : ∀ x y, S x y = true → coversB lt x y = true)
+    (ho : OutOk S) (hi : InOk S) (a : Block S) : ¬ blockEdge (coversB lt) S a a := by
+  rintro ⟨x, y, rfl, eq, h, e⟩
+  have cov := (coversB_eq_true lt).1 h
+  have strict : ∀ u v, S u v = true → lt u v :=
+    fun u v s => ((coversB_eq_true lt).1 (sub u v s)).1
+  have mono : ∀ {u v}, ReflTransGen (fun i j => S i j = true) u v → u = v ∨ lt u v := by
+    intro u v p
+    induction p with
+    | refl => exact Or.inl rfl
+    | tail _ s ih =>
+      right
+      rcases ih with rfl | l
+      · exact strict _ _ s
+      · exact trans_of lt l (strict _ _ s)
+  rcases block_comparable ho hi eq.symm with p | p
+  · rcases p.cases_head with rfl | ⟨z, s, q⟩
+    · exact irrefl _ cov.1
+    rcases mono q with rfl | l
+    · exact Bool.noConfusion (e.symm.trans s)
+    · exact cov.2 z (strict _ _ s) l
+  · rcases mono p with rfl | l
+    · exact irrefl _ cov.1
+    · exact asymm_of lt cov.1 l
+
 end HasseJump
