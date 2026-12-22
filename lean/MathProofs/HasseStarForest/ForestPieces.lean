@@ -32,7 +32,7 @@ theorem mul_good {m n : ℕ} {a b : Term K} (ha : Good m a) (hb : Good n b) :
   obtain ⟨ha,da,ea,sa⟩ := ha
   obtain ⟨hb,db,eb,sb⟩ := hb
   simp only [Good, mul, List.length_append, List.mem_append, Int.natAbs_mul, sa, sb]
-  refine ⟨by omega, by omega, ?_, rfl⟩
+  refine ⟨by omega, by omega, ?_, trivial⟩
   intro d h
   rcases h with h | h
   · obtain ⟨_,_⟩ := ea d h
@@ -109,8 +109,8 @@ theorem expand_good (a : Expr K) (h) : ∀ t ∈ expand a h, Good (size a) t := 
     intro t ht
     rw [expand] at ht
     obtain ⟨x,hx,hy⟩ := List.mem_flatMap.mp ht
-    obtain ⟨y,hy,rfl⟩ := List.mem_map.mp hy
-    exact mul_good (ha h _ hx) (hb h _ hy)
+    obtain ⟨y,hym,rfl⟩ := List.mem_map.mp hy
+    exact mul_good (ha h _ hx) (hb h _ hym)
   | vertex ok dir a ih => exact integrate_good ih ok (some dir) h
   | root ok a ih => exact integrate_good ih ok none h
 
@@ -118,7 +118,7 @@ theorem coefficient {p : ℕ} [Fact p.Prime] (a : Expr K) (hp : size a < p)
     (h) (t : Term K) (ht : t ∈ expand a h) :
     Reduces p ((t.sign : ℚ) / t.divisors.prod) ((t.sign : ZMod p) / t.divisors.prod) := by
   have hd := (expand_good a h t ht).2.2.1
-  refine ⟨t.sign, t.divisors.prod, ?_, by simp, by simp⟩
+  refine ⟨t.sign, t.divisors.prod, ?_, by rw [Int.cast_natCast], by rw [Int.cast_natCast]⟩
   rw [Int.cast_natCast, Nat.cast_list_prod, ne_eq, List.prod_eq_zero_iff]
   intro hz
   obtain ⟨d,hm,he⟩ := List.mem_map.mp hz
