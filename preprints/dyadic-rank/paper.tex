@@ -2607,4 +2607,57 @@ starts at an indexed integer square. Transport to the archive
 slots, allocation, flag reads, selection metadata, prime traffic
 and a combined bit bound remain open.
 \endgroup
+\page{Ordering the panel and storing the winners}
+\begingroup\small
+\head{Permutation.}
+For a split of side $D=2^{m+1}$, scan the $D$ membership flags
+in increasing order, once for each bit value. The two lists are
+exactly the images of the two halves in Section 41
+(\code{PanelDet.halves\_spec}). Indeed, each list is increasing,
+has no repetitions and has the prescribed set of entries.
+The scans charge $2D$ flag tests.
+
+To recover the sign, visit the positions $i$ in order. For the
+current permutation $f$, exchange the values $i$ and $f(i)$
+throughout the image table. Toggle the sign bit if the two
+values differ. The exchange fixes $i$ and preserves every
+previously fixed point by injectivity. Thus the final permutation
+is the identity. Multiplicativity of the sign gives the returned
+parity (\code{shuffle\_sign}). Allow two index equality tests
+per table entry and one equality test and one bit update per
+position, even for a trivial exchange. These are index operations,
+with no conversion to bit costs.
+
+The full recursion reserves $I(0)=0$ and
+$I(m+1)=2I(m)+2D+D(2D+2)$. Consequently
+$I(m)\le 8(2^m)^2$. For the two determinants in Section 41
+the additional allowance is at most $16(2^m)^2$
+(\code{combined\_le}). This counts the schedule even when
+a deficient panel permits early termination.
+
+\head{A batch.}
+For $q$ prime trials on a square of order $d$, the combined
+reduction, flag and comparison charge is
+\[
+ q\{d^2[4(b+1)k+b+1]+(2d+1)\lceil\log_2(d+1)\rceil\}.
+\]
+Here $k$ bounds the magnitude length and $b$ is the prime width.
+The counted ballot agrees with Section 42 (\code{PanelVote.run\_ok}).
+The charge excludes the inverse computations.
+
+\head{Original identifiers.}
+Pack the overlaps in candidate order and use a prefix of the
+shared prime bank. The position map is bijective, so simultaneous
+reindexing preserves the Gram rank. If $U$ is the candidate
+matrix, the winning rows of $UU^\top$ factor through the
+corresponding rows of $U$. Their rank is already the rank of
+$U$. Thus the identifiers retained in input order give a basis.
+At a merge, the union of the two child bases spans the union of
+their inputs. Induction proves the basis property at every node
+(\code{panelTree\_basis}). The signed board for this selection
+reads back the Gram determinant and the integer projection table
+(\code{Slots.store\_spec}). This board uses the mathematical
+adjugate. Substitution in the uniform traversal, including the
+exclusion product for the new bases, remains open.
+\endgroup
 \end{document}

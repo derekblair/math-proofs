@@ -216,6 +216,9 @@ Import `MathProofs.DyadicRank`. All results except the four-cycle block lemmas a
 | [CountPivots](../MathProofs/DyadicRank/CountPivots.lean) | Original.counted_ok, search_ok, binaryAll_ok | Charge support tests and the rank tally, bound projector searches and recover binary determinants and adjugates at arbitrary orders. |
 | [PanelDet](../MathProofs/DyadicRank/PanelDet.lean) | PanelDet.compute_ok, odd_ok, allCost_le | Pivot on the left panel, correct the determinant sign and compute unrestricted odd-prime adjugates with a rank-48 arithmetic schedule. |
 | [PanelVote](../MathProofs/DyadicRank/PanelVote.lean) | PanelVote.rational, flags_cost, compareRows_ok | Choose a rational row basis by comparing prime trials on an indexed integer square. |
+| [PanelOrder](../MathProofs/DyadicRank/PanelOrder.lean) | PanelDet.halves_spec, shuffle_sign, combined_le | Recover the ordered halves and count permutation sign operations. |
+| [PanelLedger](../MathProofs/DyadicRank/PanelLedger.lean) | PanelVote.run_ok | Charge reductions, support flags and carry comparisons across the prime list. |
+| [PanelSlots](../MathProofs/DyadicRank/PanelSlots.lean) | Cache.panelTree_basis, Cache.Slots.store_spec | Transport positional winners through recursive merges and read back their signed board. |
 | [RankCertificate](../MathProofs/DyadicRank/RankCertificate.lean) | RankCertificate.complete, check_iff, inspect_ok | Check both rank inequalities, settle large deficits and fall back to general elimination. |
 | [RankSetup](../MathProofs/DyadicRank/RankSetup.lean) | Rank48.generate_eq, auxiliary_spec, binaryProduct_ok | Generate coefficient words and the auxiliary prime for binary products. |
 | [PivotGuard](../MathProofs/DyadicRank/PivotGuard.lean) | SevenWords.accepts_iff, adaptive_ok, Rank48.guardedCost_le | Test the leading pivots recursively and bound the accepted branch. |
