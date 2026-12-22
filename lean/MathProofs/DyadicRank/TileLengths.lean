@@ -45,4 +45,52 @@ theorem halves_spec (b S : ℕ) (hs : S < 2^b) :
   congr 2
   omega
 
+/-- Materialize the selected triples without traversing sublists. -/
+inductive Plan where
+  | leaf
+  | split (dims : ℕ × ℕ × ℕ) (l r : Plan)
+
+noncomputable def Plan.cost (w : ℝ) : Plan → ℝ
+  | .leaf => 0
+  | .split z l r => price w z + l.cost w + r.cost w
+
+def build (b R U T : ℕ) : ℕ → ℕ → Plan × ℕ
+  | 0, _ => (.leaf, 0)
+  | d+1, S =>
+    let g := below b 1 S
+    if g.1 then
+      let z := select b S R U T
+      let a := halves b S
+      let l := build b R U T d a.1.1
+      let r := build b R U T d a.1.2
+      (.split z.1 l.1 r.1, g.2 + z.2 + a.2 + l.2 + r.2)
+    else (.leaf,g.2)
+
+theorem build_spec (b R p : ℕ) (w : ℝ) (d : ℕ) (xs : List V)
+    (hr : 1 ≤ R) (hb : R < 2^b) (hu : R^(p/2) < 2^b) (hn : xs.length < 2^b) :
+    let z := build b R (R^(p/2)) (R^(p-p/2)) d xs.length
+    z.1.cost w = treeTiles R p w d xs ∧ z.2 ≤ b + (xs.length-1)*(5*b) := by
+  induction d generalizing xs with
+  | zero => simp [build, Plan.cost, treeTiles]
+  | succ d ih =>
+    dsimp only
+    rw [build, treeTiles]
+    simp only [below_spec b 1 _ (hr.trans_lt hb) hn, decide_eq_true_eq]
+    by_cases h : xs.length ≤ 1
+    · simp [h, Nat.not_lt.mpr h, Plan.cost]
+    have hl : (left xs).length = xs.length / 2 := by
+      simp [left, Nat.min_eq_left (Nat.div_le_self _ _)]
+    have hh : (right xs).length = xs.length - xs.length / 2 := by simp [right]
+    obtain ⟨el,cl⟩ := ih (left xs) (by omega)
+    obtain ⟨er,cr⟩ := ih (right xs) (by omega)
+    obtain ⟨ez,cz⟩ := Prod.mk.inj (select_spec b xs.length R p w hn hb hu)
+    simp only [ite_eq_left (Nat.lt_of_not_ge h), ite_eq_right h, halves_spec b _ hn, ← hl,
+      Plan.cost, ez, cz, el]
+    rw [hl, ← hh, er]
+    refine ⟨rfl, ?_⟩
+    rw [hl] at cl
+    have eq : xs.length-1 = (xs.length/2-1) + ((right xs).length-1) + 1 := by omega
+    rw [eq, Nat.add_mul, Nat.add_mul, one_mul]
+    omega
+
 end DyadicRank.TileController
