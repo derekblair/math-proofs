@@ -132,7 +132,8 @@ Producing a program, a command or a description of a program from the dimensions
 - [CellShareFront](../MathProofs/ATSPCore/CellShareFront.lean) stores one engine per capped depth (`frontBody`, `capIdx`) and calls it from every level and budget of that depth: `share_front` inlines `shareFront` to `frontCmd`, `shareFront_size` bounds its main command by `shareFrontCode`, and `sLaidOut_front` lays out the main command and the bodies.
 - [CellShareRecover](../MathProofs/ATSPCore/CellShareRecover.lean) runs the shared front end before the continuation: `share_recover` inlines `shareRecover` to `recoverCmd`, and `shareRecover_size` and `sLaidOut_recover` lay it out under the hypotheses on the kits of `laidOut_recover`.
 - [CellCompact](../MathProofs/ATSPCore/CellCompact.lean) adds one fallback body to the depth-indexed front end. `compact_inline` identifies its expansion with fallback recovery. `sLaidOut_compact` gives separate rooms for main and bodies.
-- [CellShareWord](../MathProofs/ATSPCore/CellShareWord.lean) shares the two arithmetic nets in the separate midpoint evaluator. `share_eval` proves exact inlining, `shareEval_size` counts replaced nodes and parameter bindings, and `sLaidOut_eval` lays out the main and both bodies. The fallback body itself still uses the original evaluator.
+- [CellShareWord](../MathProofs/ATSPCore/CellShareWord.lean) shares the two arithmetic nets in the separate midpoint evaluator. `share_eval` proves exact inlining, `shareEval_size` counts replaced nodes and parameter bindings, and `sLaidOut_eval` lays out the main and both bodies.
+- [CellShareFall](../MathProofs/ATSPCore/CellShareFall.lean) uses the same two bodies for all predecessor guesses, including closing the path. `nested_recovery` expands arithmetic calls before recovery calls. `sLaidOut_first` gives the inner layout.
 
 ## Recursion and counting
 
