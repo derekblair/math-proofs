@@ -1,7 +1,9 @@
 import HasseSlotFrames
 
 namespace HasseCounting.Stack.SampleSweep
-open HasseVertexCoverFPT Reg Arith Routines
+open HasseVertexCoverFPT Reg Arith Routines Odometer
+set_option maxRecDepth 4096
+set_option maxHeartbeats 1000000
 local notation:max v "[" k " ↦ " t "]" => Function.update v k t
 
 def initSlots : Flow Reg :=
