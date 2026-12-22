@@ -48,7 +48,7 @@ def adj : V → V → Prop := HasseAdj (Relation.TransGen (Generator src dst))
 def forest : ElimForest V (adj src dst) (K+2) where
   parent := parent
   depth := level
-  depth_le x := by cases x <;> simp [level] <;> omega
+  depth_le x := by cases x <;> simp [level]; omega
   depth_root x := by
     have aux (j : ℕ) (hj : j ≤ K) (h : (prev j hj : Option V) = none) : j = 0 := by
       cases j <;> simp_all [prev]

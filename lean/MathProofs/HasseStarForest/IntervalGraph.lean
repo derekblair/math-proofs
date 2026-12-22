@@ -8,13 +8,13 @@ noncomputable section
 variable {K n p : ℕ} [Fact p.Prime] {E : Type} [Fintype E]
   (src : E → Fin K) (dst : E → Option (Fin K)) (d : E → ℕ) (D : Fin K → ℕ)
 
-def endpoint (t : Fin K) : Fin (K * width K + 1) :=
+def blockEnd (t : Fin K) : Fin (K * width K + 1) :=
   ⟨width K * (t.val + 1), Nat.lt_succ_of_le
     ((Nat.mul_le_mul_left _ t.isLt).trans_eq (Nat.mul_comm _ _))⟩
 
 def unary : Var (Slot K) (K * width K) → Fin (n+1) → ZMod p
-  | .inl i, a => if a.val ≤ mass src dst d i then row src dst d i a.val else 0
-  | .inr j, a => ∏ t : Fin K, if j = endpoint t then (a.val : ZMod p)⁻¹ else 1
+  | .inl i, a => if a.val ≤ mass src dst d i then (row src dst d i a.val : ZMod p) else 0
+  | .inr j, a => ∏ t : Fin K, if j = blockEnd t then (a.val : ZMod p)⁻¹ else 1
 
 def queryGraph (n p : ℕ) [Fact p.Prime] : PartiteGraph (5*K^2 + 3*K + 1) :=
   graph (Dom (Slot K) (K * width K) n) (scope lookup)
@@ -52,11 +52,12 @@ theorem graph_residue (hn : K + ((∑ t, D t) + ∑ e, d e) ≤ n) :
       have ok := (mem_filter.mp hx).2
       obtain ⟨q, hq, uniq⟩ := registers src dst d D x ok hn
       rw [sum_eq_single q, ite_eq_left hq, Fintype.prod_sum_type]
-      · simp only [Sum.elim_inl, Sum.elim_inr, unary, if_pos (ok _)]
+      · simp only [Sum.elim_inl, Sum.elim_inr, unary]
         rw [prod_comm, monoDen]
         congr 1
+        · exact prod_congr rfl fun i _ => ite_eq_left (ok i)
         refine prod_congr rfl fun t _ => ?_
-        rw [prod_ite_eq', if_pos (mem_univ _)]
+        rw [prod_ite_eq', ite_eq_left (mem_univ _)]
         exact congrArg (fun a : ℕ => (a : ZMod p)⁻¹) (register_value src dst d D x q hq t)
       · exact fun y _ ne => ite_eq_right fun hy => ne (uniq y hy)
       · simp
