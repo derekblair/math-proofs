@@ -2966,6 +2966,21 @@ import MathProofs.ATSPCore
 #print axioms ATSPCore.Build.packedTest_uses
 #print axioms ATSPCore.Build.packedTest_run
 #print axioms ATSPCore.Build.packedTest_unique
+#print axioms ATSPCore.Build.slide_size
+#print axioms ATSPCore.Build.slide_uses
+#print axioms ATSPCore.Build.slide_run
+#print axioms ATSPCore.Build.barrel_size
+#print axioms ATSPCore.Build.barrel_uses
+#print axioms ATSPCore.Build.barrel_run
+#print axioms ATSPCore.Build.attach_size
+#print axioms ATSPCore.Build.attach_uses
+#print axioms ATSPCore.Build.attach_run
+#print axioms ATSPCore.Build.attach_net
+#print axioms ATSPCore.Build.test_records
+#print axioms ATSPCore.Build.test_room
+#print axioms ATSPCore.Build.slideTest_size
+#print axioms ATSPCore.Build.slideTest_uses
+#print axioms ATSPCore.Build.slideTest_run
 
 open Lean
 
@@ -2994,7 +3009,8 @@ def generatedPrograms : List Name :=
     ``ATSPCore.Build.foldGen, ``ATSPCore.Build.templateGen, ``ATSPCore.Build.fetchAll,
     ``ATSPCore.Build.family, ``ATSPCore.Build.unitWriter, ``ATSPCore.Build.commandBits,
     ``ATSPCore.Build.testWriter, ``ATSPCore.Build.prefixWriter,
-    ``ATSPCore.Build.packWriter, ``ATSPCore.Build.packedTest]
+    ``ATSPCore.Build.packWriter, ``ATSPCore.Build.packedTest,
+    ``ATSPCore.Build.slide, ``ATSPCore.Build.barrel, ``ATSPCore.Build.attach, ``ATSPCore.Build.slideTest]
 
 /-- Inspect all imported declarations of the library, including auxiliary names. -/
 def auditATSPCore : CoreM Unit := do

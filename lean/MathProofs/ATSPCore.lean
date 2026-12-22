@@ -49,6 +49,7 @@ import MathProofs.ATSPCore.CellTemplate
 import MathProofs.ATSPCore.CellFetch
 import MathProofs.ATSPCore.CellFamily
 import MathProofs.ATSPCore.CellRanks
+import MathProofs.ATSPCore.CellSlide
 
 /-! Exact structured-core tour solver and component bounds.
 See the preprint and verification record for resource assumptions. -/
