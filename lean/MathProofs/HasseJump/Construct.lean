@@ -185,4 +185,27 @@ theorem build_spec (h : Valid G r t) (fuel : ℕ) (D B : Finset V) (bd : B ⊆ D
     exact fork_correct nb (listed xs tot X) (listed xs tot L)
       meet edge nl bl hl nr br hr
 
+open HasseTreedepth
+
+/-- Only the width bound and listing are supplied alongside the graph. -/
+def construct (t : ℕ) := build xs G (t+1) xs.length xs.toFinset ∅
+
+include tot nd in
+theorem construct_recovery (lt : V → V → Prop) [DecidableRel lt] [IsStrictOrder V lt]
+    (hw : TreewidthLE (Covers lt) t) :
+    let s := construct xs (Covers lt) t
+    (∃ n ≤ xs.length, s.Fits (5*(t+1)+1) n) ∧
+    ∀ w, recover lt s xs w ∈ exts lt univ ∧
+      ∀ v ∈ exts lt univ, bumpWeight lt w v ≤ bumpWeight lt w (recover lt s xs w) := by
+  obtain ⟨D⟩ := hw
+  obtain ⟨r,h⟩ := complete (Covers lt) t D
+  have eq : xs.toFinset = univ := by ext x; simp [tot]
+  unfold construct
+  rw [eq]
+  have size : (univ \ (∅ : Finset V)).card = xs.length := by
+    rw [sdiff_empty,← eq,List.toFinset_card_of_nodup nd]
+  obtain ⟨n,hn,fit,_,_,ok⟩ := build_spec xs tot nd (Covers lt) h xs.length univ ∅
+    (empty_subset _) (by simp) size.le
+  exact ⟨⟨n,hn.trans size.le,fit⟩,recover_of_optimal lt (optimal_of_correct ok) xs nd tot⟩
+
 end HasseJump.Frontier

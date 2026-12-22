@@ -2,6 +2,19 @@ import Lean.Util.CollectAxioms
 import MathProofs.HasseJump
 
 #eval show IO Unit from do
+  let xs := List.finRange 7
+  let s := HasseJump.Frontier.construct xs (fun _ _ => False) 0
+  match s with
+  | .fork b _ (.tip l) (.tip r) =>
+    unless b.length ≤ 6 && l.length ≤ 6 && r.length ≤ 6 do
+      throw (IO.userError "oversized bag on seven isolated vertices")
+  | _ => throw (IO.userError "expected a split on seven isolated vertices")
+  let ys := List.finRange 3
+  let c := HasseJump.Frontier.construct ys (HasseTreedepth.Covers (· < ·)) 1
+  unless HasseJump.Frontier.recover (· < ·) c ys (fun _ => 1) = ys do
+    throw (IO.userError "constructed schedule on three-chain")
+
+#eval show IO Unit from do
   let path := fun x y : Fin 3 => x.val + 1 = y.val
   let xs := List.finRange 3
   unless (HasseJump.Frontier.parentSearch path 0 xs).isNone &&
@@ -807,5 +820,5 @@ open Lean
           unless seen.contains a do seen := seen.push a
       if (`MathProofs.HasseJump).isPrefixOf name then
         IO.println s!"checked {name} {data.constNames.size} {thms - before}"
-  if mods != 98 || decls == 0 then throwError "Expected 98 project modules, found {mods}"
+  if mods != 99 || decls == 0 then throwError "Expected 99 project modules, found {mods}"
   IO.println s!"modules={mods} declarations={decls} theorems={thms} axioms={seen}"

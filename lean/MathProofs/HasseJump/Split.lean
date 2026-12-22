@@ -320,6 +320,23 @@ theorem score_eq {wt : V × V → ℕ} {E : V → V → Bool} {B : List V} {T : 
     exact le.trans (Finset.le_sup (f := id) (List.mem_toFinset.mpr (List.mem_map.mpr
       ⟨_,hw,rfl⟩)))
 
+theorem optimal_of_correct {lt : V → V → Prop} [DecidableRel lt] [IsStrictOrder V lt]
+    {s : Schedule V}
+    (ok : ∀ wt E, Supported (Covers lt) univ E → Correct wt E s.root (s.eval wt E)) :
+      ∀ wt, ∃ u ∈ exts lt univ,
+        score (s.eval wt (coversB lt)) = selectionWeight wt (selOf lt (posUnder u)) ∧
+        ∀ v ∈ exts lt univ, selectionWeight wt (selOf lt (posUnder v)) ≤
+          score (s.eval wt (coversB lt)) := by
+  intro wt
+  rw [score_eq (ok wt (coversB lt) (fun x y e =>
+    ⟨mem_univ _,mem_univ _,of_decide_eq_true e⟩))]
+  obtain ⟨u,hu,hf,best,bound⟩ := weighted_optimum lt wt
+  obtain ⟨lam,hl⟩ := hf.2.2.2
+  have eq : maxSel wt (coversB lt) = selectionWeight wt (selOf lt (posUnder u)) :=
+    le_antisymm (maxSel_le wt fun R f a => bound R ⟨a.1,a.2.1,a.2.2.1,f,a.2.2.2⟩)
+      (le_maxSel wt (lam := lam) ⟨hf.1,hf.2.1,hf.2.2.1,hl⟩)
+  exact ⟨u,hu,eq,fun v hv => (best v hv).trans_eq eq.symm⟩
+
 /-- A single width-bounded schedule works for all weights, including zero. -/
 theorem width_optimal {lt : V → V → Prop} [DecidableRel lt] [IsStrictOrder V lt]
     {t : ℕ} (D : Decomposition (Covers lt) t) :
@@ -331,15 +348,7 @@ theorem width_optimal {lt : V → V → Prop} [DecidableRel lt] [IsStrictOrder V
   obtain ⟨r,h⟩ := complete (Covers lt) t D
   obtain ⟨n,hn,p⟩ := plan_exists (Covers lt) h univ ∅ (empty_subset _) (by simp)
   obtain ⟨s,fit,_,_,ok⟩ := compile_plan p
-  refine ⟨s,⟨n,by simpa using hn,fit⟩,fun wt => ?_⟩
-  rw [score_eq (ok wt (coversB lt) (fun x y e =>
-    ⟨mem_univ _,mem_univ _,of_decide_eq_true e⟩))]
-  obtain ⟨u,hu,hf,best,bound⟩ := weighted_optimum lt wt
-  obtain ⟨lam,hl⟩ := hf.2.2.2
-  have eq : maxSel wt (coversB lt) = selectionWeight wt (selOf lt (posUnder u)) :=
-    le_antisymm (maxSel_le wt fun R f a => bound R ⟨a.1,a.2.1,a.2.2.1,f,a.2.2.2⟩)
-      (le_maxSel wt (lam := lam) ⟨hf.1,hf.2.1,hf.2.2.1,hl⟩)
-  exact ⟨u,hu,eq,fun v hv => (best v hv).trans_eq eq.symm⟩
+  exact ⟨s,⟨n,by simpa using hn,fit⟩,optimal_of_correct ok⟩
 
 end HasseJump.Frontier
 
@@ -353,14 +362,16 @@ def recover [Fintype V] (s : Schedule V) (xs : List V) (w : V × V → ℕ) : Li
   Refinement.realize xs (fun x y => decide (lt x y)) (coversB lt)
     (fun x y => readDecision pairs value (x,y))
 
-theorem width_recovery [Fintype V] [IsStrictOrder V lt] {t : ℕ}
-    (D : Decomposition (Covers lt) t) :
-    ∃ s : Schedule V, (∃ n ≤ Fintype.card V, s.Fits (5*(t+1)+1) n) ∧
+theorem recover_of_optimal [Fintype V] [IsStrictOrder V lt] {s : Schedule V}
+    (opt :
+      ∀ wt, ∃ u ∈ exts lt univ,
+        score (s.eval wt (coversB lt)) = selectionWeight wt (selOf lt (posUnder u)) ∧
+        ∀ v ∈ exts lt univ, selectionWeight wt (selOf lt (posUnder v)) ≤
+          score (s.eval wt (coversB lt))) :
       ∀ xs : List V, xs.Nodup → (∀ x, x ∈ xs) → ∀ w,
         recover lt s xs w ∈ exts lt univ ∧
         ∀ v ∈ exts lt univ, bumpWeight lt w v ≤ bumpWeight lt w (recover lt s xs w) := by
-  obtain ⟨s,fit,opt⟩ := width_optimal D
-  refine ⟨s,fit,fun xs nd tot w => ?_⟩
+  intro xs nd tot w
   let pairs := xs.product xs
   obtain ⟨u,hu,eq,best⟩ := opt (refineWeights w pairs)
   have h := pos_of_mem_exts hu
@@ -375,5 +386,14 @@ theorem width_recovery [Fintype V] [IsStrictOrder V lt] {t : ℕ}
   refine ⟨hw,fun z hz => (weight_priority w pairs _ _ ((best z hz).trans_eq eq)).trans ?_⟩
   exact sum_le_sum_of_subset_of_nonneg
     (fun e he => mem_arcsOf.mpr (adj _ _ (mem_arcsOf.mp he))) (fun _ _ _ => Nat.zero_le _)
+
+theorem width_recovery [Fintype V] [IsStrictOrder V lt] {t : ℕ}
+    (D : Decomposition (Covers lt) t) :
+    ∃ s : Schedule V, (∃ n ≤ Fintype.card V, s.Fits (5*(t+1)+1) n) ∧
+      ∀ xs : List V, xs.Nodup → (∀ x, x ∈ xs) → ∀ w,
+        recover lt s xs w ∈ exts lt univ ∧
+        ∀ v ∈ exts lt univ, bumpWeight lt w v ≤ bumpWeight lt w (recover lt s xs w) := by
+  obtain ⟨s,fit,opt⟩ := width_optimal D
+  exact ⟨s,fit,recover_of_optimal lt opt⟩
 
 end HasseJump.Frontier

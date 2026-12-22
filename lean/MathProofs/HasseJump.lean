@@ -45,3 +45,4 @@ import MathProofs.HasseJump.Frontier
 import MathProofs.HasseJump.ParentSearch
 import MathProofs.HasseJump.WidthCheck
 import MathProofs.HasseJump.Split
+import MathProofs.HasseJump.Construct
