@@ -20,6 +20,12 @@ import MathProofs.HasseStarForest.BucketOrder
 import MathProofs.HasseStarForest.GapPartition
 import MathProofs.HasseStarForest.GapOracle
 import MathProofs.HasseStarForest.TrialSearch
+import MathProofs.HasseStarForest.BlockShuffle
+import MathProofs.HasseStarForest.FactorEnumeration
+import MathProofs.HasseStarForest.ScanLift
+import MathProofs.HasseStarForest.ScanRecovery
+import MathProofs.HasseStarForest.RatioRecovery
+import MathProofs.HasseStarForest.ForestPieces
 import MathProofs.HasseStarForest.GridWitness
 import Lean.Util.CollectAxioms
 import MathProofs.HasseStarForest.OracleResidue
@@ -820,6 +826,23 @@ example : ∃ (p : Fin 2 → ℕ) (hp : ∀ i, (p i).Prime) (hinj : Function.Inj
 #print axioms HasseStarForest.PrimeSearch.scan_spec
 #print axioms HasseStarForest.PrimeSearch.search_spec
 #print axioms HasseStarForest.PrimeSearch.selected_spec
+#print axioms HasseStarForest.BlockShuffle.shuffle
+#print axioms HasseStarForest.BlockShuffle.count
+#print axioms IntervalFactorClique.matches_iff
+#print axioms IntervalFactorClique.edges_eq
+#print axioms IntervalFactorClique.candidate_pairs
+#print axioms HasseStarForest.PrimeSearch.lift_eq
+#print axioms HasseStarForest.PrimeSearch.lift_bits
+#print axioms HasseStarForest.IntervalGrouping.bounded_recovery
+#print axioms HasseStarForest.IntervalGrouping.recover_scan
+#print axioms HasseStarForest.CliqueNetwork.clique_scan
+#print axioms HasseStarForest.CliqueNetwork.scan_bounds
+#print axioms HasseStarForest.OrderedIntegral.ticket_count
+#print axioms HasseStarForest.OrderedIntegral.bits_card
+#print axioms HasseStarForest.OrderedIntegral.bits_inj
+#print axioms HasseStarForest.OrderedIntegral.recover_tickets
+#print axioms HasseStarForest.ForestPieces.expand_good
+#print axioms HasseStarForest.ForestPieces.coefficient
 
 open Lean
 #eval show CoreM Unit from do
@@ -842,5 +865,5 @@ open Lean
             throwError "Nonstandard dependency {a} from {n}"
           unless seen.contains a do seen := seen.push a
       IO.println s!"checked {name} {data.constNames.size} {thms - before}"
-  if mods != 56 || decls == 0 then throwError "Expected 56 project modules, found {mods}"
+  if mods != 62 || decls == 0 then throwError "Expected 62 project modules, found {mods}"
   IO.println s!"modules={mods} declarations={decls} theorems={thms} axioms={seen}"
