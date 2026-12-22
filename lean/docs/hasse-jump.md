@@ -185,3 +185,9 @@ In Frontier, `top_connected` finds a vertex above every member of a nonempty con
 [Construct](../MathProofs/HasseJump/Construct.lean) implements `Frontier.construct xs G t`. The graph, vertex listing and width bound determine the schedule. Given a complete listing without duplicates and Hasse treewidth at most t, `construct_recovery` proves optimality of the vertex list returned by `recover` with this schedule for all nonnegative integer weights.
 
 For k = t+1, `marks_spec` pads each interface to 4k+1 marks at a fork. The search tries k-element separator sets and subsets of the marks. Flooding from the marked subset recovers enough components to preserve both mark counts (`side_spec`, `chooseCut_good`). The shared `split_bounds` and `fork_correct` lemmas give the fuel and table invariants in `build_spec`. The list length in `guesses_size` is choose(n,k) times 2^(4k+1) at a fork. A search with width-independent polynomial exponent and a coded runtime for these schedules remain open.
+
+## Terminal cuts (tranche 16)
+
+[Residual](../MathProofs/HasseJump/Residual.lean) represents capacities by arc multiplicity. In `grow_spec`, a search either finds a closed set avoiding the sinks or reverses a path. In the latter case every separating cut loses one unit of capacity. With fuel k+1, `cut_spec` finds a minimum cut whenever a cut of capacity at most k exists.
+
+[Terminal](../MathProofs/HasseJump/Terminal.lean) gives `Frontier.terminalSchedule xs G t`. For k = t+1, each fork uses two sublists of 4k+1 marks, hence 4^(4k+1) patterns. The unit arc through a vertex pays for deleting it. Each adjacency has k+1 parallel arcs in each direction between outputs and inputs. The source and sink conditions bound surviving marks on each side (`terminalTrial_good`). The shared `buildWith_spec` yields `terminalSchedule_recovery` under the same promise as `construct_recovery`. The proof counts patterns and bounds network size. Coded running time remains open.
