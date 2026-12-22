@@ -188,12 +188,12 @@ theorem pts_init {U : α → List State} (hU : PTS M U) : PTS M fun a => init (U
     (PTS.snd.pair (PTS.const 0))).of_eq fun _ => rfl
 
 /-- The values of the compatible pairs of entries of two tables whose merge is `s`. -/
-def joinVals (T T' : Table) (s : State) : List ℕ :=
+def joinCands (T T' : Table) (s : State) : List ℕ :=
   T.flatMap fun e =>
     (T'.filter fun e' => compat e.1 e'.1 && stateEq (merge e.1 e'.1) s).map fun e' => e.2 + e'.2
 
-theorem pts_joinVals {T T' : α → Table} {f : α → State} (hT : PTS M T) (hT' : PTS M T')
-    (hf : PTS M f) : PTS M fun a => joinVals (T a) (T' a) (f a) := by
+theorem pts_joinCands {T T' : α → Table} {f : α → State} (hT : PTS M T) (hT' : PTS M T')
+    (hf : PTS M f) : PTS M fun a => joinCands (T a) (T' a) (f a) := by
   have hP : PTS M fun q : (α × (State × ℕ)) × (State × ℕ) =>
       compat q.1.2.1 q.2.1 && stateEq (merge q.1.2.1 q.2.1) (f q.1.1) :=
     (pts_compat PTS.fst.snd'.fst' PTS.snd.fst').and'
@@ -213,13 +213,13 @@ theorem pts_bestEntry {f : α → State} {L : α → List ℕ} (hf : PTS M f) (h
   PTS.cond' (PTS.of_bool (PTS.lt' (PTS.const 0) (PTS.length' hL)).1)
     (PTS.cons' (hf.pair (pts_maxList hL)) (PTS.const [])) (PTS.const [])
 
-theorem join_eq (U : List State) (T T' : Table) :
-    join U T T' = U.flatMap fun s => bestEntry s (joinVals T T' s) := rfl
+theorem join_eq_flatMap (U : List State) (T T' : Table) :
+    join U T T' = U.flatMap fun s => bestEntry s (joinCands T T' s) := rfl
 
 theorem pts_join {U : α → List State} {T T' : α → Table} (hU : PTS M U) (hT : PTS M T)
     (hT' : PTS M T') : PTS M fun a => join (U a) (T a) (T' a) :=
   (PTS.flatMap₂ hU (pts_bestEntry PTS.snd
-    (pts_joinVals (pts_up hT) (pts_up hT') PTS.snd))).of_eq fun _ => join_eq _ _ _
+    (pts_joinCands (pts_up hT) (pts_up hT') PTS.snd))).of_eq fun _ => join_eq_flatMap _ _ _
 
 /-- The candidate values of `arcStep` for the state `s`. -/
 def arcVals (pa pb : ℕ) (T : Table) (s : State) : List ℕ :=
@@ -231,7 +231,7 @@ def arcVals (pa pb : ℕ) (T : Table) (s : State) : List ℕ :=
 theorem beq_nat_eq_decide (x y : ℕ) : (x == y) = decide (x = y) := by
   cases h : decide (x = y) <;> simp_all
 
-theorem arcStep_eq (U : List State) (pa pb : ℕ) (T : Table) :
+theorem arcStep_eq_flatMap (U : List State) (pa pb : ℕ) (T : Table) :
     arcStep U pa pb T = U.flatMap fun s => bestEntry s (arcVals pa pb T s) := by
   simp only [arcStep, arcVals, bestEntry, beq_nat_eq_decide]
   rfl
@@ -263,7 +263,7 @@ theorem pts_arcStep {U : α → List State} {PA PB : α → ℕ} {T : α → Tab
     (hPA : PTS M PA) (hPB : PTS M PB) (hT : PTS M T) :
     PTS M fun a => arcStep (U a) (PA a) (PB a) (T a) :=
   (PTS.flatMap₂ hU (pts_bestEntry PTS.snd
-    (pts_arcVals (pts_up hPA) (pts_up hPB) (pts_up hT) PTS.snd))).of_eq fun _ => arcStep_eq _ _ _ _
+    (pts_arcVals (pts_up hPA) (pts_up hPB) (pts_up hT) PTS.snd))).of_eq fun _ => arcStep_eq_flatMap _ _ _ _
 
 /-! ### Folds, bounded along the actual accumulators -/
 
@@ -334,10 +334,10 @@ theorem pts_foldl_acc {β γ δ : Type} [Code β] [Code γ] [Code δ] {f : γ ×
 
 /-- Every entry of `T` has a state of `U` and a value at most `m`, and `T` has at most one entry
 per state of `U`. -/
-def Good (U : List State) (m : ℕ) (T : Table) : Prop :=
+def TabGood (U : List State) (m : ℕ) (T : Table) : Prop :=
   (∀ e ∈ T, e.1 ∈ U ∧ e.2 ≤ m) ∧ T.length ≤ U.length
 
-theorem csize_good {U : List State} {m : ℕ} {T : Table} (h : Good U m T) :
+theorem csize_good {U : List State} {m : ℕ} {T : Table} (h : TabGood U m T) :
     csize T ≤ csize U * (csize U + m + 3) + 1 := by
   have he : ∀ e ∈ T, csize e ≤ csize U + m + 2 := by
     intro e he
@@ -351,8 +351,8 @@ theorem csize_good {U : List State} {m : ℕ} {T : Table} (h : Good U m T) :
   have : T.length * (csize U + m + 2) ≤ csize U * (csize U + m + 2) := Nat.mul_le_mul_right _ hlen
   nlinarith
 
-theorem good_mono {U : List State} {m m' : ℕ} {T : Table} (h : Good U m T) (hm : m ≤ m') :
-    Good U m' T :=
+theorem good_mono {U : List State} {m m' : ℕ} {T : Table} (h : TabGood U m T) (hm : m ≤ m') :
+    TabGood U m' T :=
   ⟨fun e he => ⟨(h.1 e he).1, (h.1 e he).2.trans hm⟩, h.2⟩
 
 theorem mem_bestEntry {s : State} {l : List ℕ} {e : State × ℕ} (h : e ∈ bestEntry s l) :
@@ -369,16 +369,16 @@ theorem value_le_csize {T : Table} {e : State × ℕ} (h : e ∈ T) : e.2 ≤ cs
   rw [show csize e = csize e.1 + csize e.2 + 1 from rfl, csize_nat] at this
   omega
 
-theorem good_init (U : List State) : Good U 0 (init U) := by
+theorem good_init (U : List State) : TabGood U 0 (init U) := by
   refine ⟨fun e he => ?_, length_init_le U⟩
   rw [init, List.mem_map] at he
   obtain ⟨s, hs, rfl⟩ := he
   exact ⟨(List.mem_filter.1 hs).1, le_refl _⟩
 
 theorem good_arcStep {U : List State} {pa pb m : ℕ} {T : Table} (hT : ∀ e ∈ T, e.2 ≤ m) :
-    Good U (m + 1) (arcStep U pa pb T) := by
+    TabGood U (m + 1) (arcStep U pa pb T) := by
   refine ⟨fun e he => ?_, length_arcStep_le U pa pb T⟩
-  rw [arcStep_eq, List.mem_flatMap] at he
+  rw [arcStep_eq_flatMap, List.mem_flatMap] at he
   obtain ⟨s, hs, he⟩ := he
   obtain ⟨h1, h2⟩ := mem_bestEntry he
   refine ⟨h1 ▸ hs, h2 ▸ maxList_le fun x hx => ?_⟩
@@ -388,13 +388,13 @@ theorem good_arcStep {U : List State} {pa pb m : ℕ} {T : Table} (hT : ∀ e �
   · exact Nat.succ_le_succ (hT e' (List.mem_filter.1 he').1)
 
 theorem good_join {U : List State} {m m' : ℕ} {T T' : Table} (hT : ∀ e ∈ T, e.2 ≤ m)
-    (hT' : ∀ e ∈ T', e.2 ≤ m') : Good U (m + m') (join U T T') := by
+    (hT' : ∀ e ∈ T', e.2 ≤ m') : TabGood U (m + m') (join U T T') := by
   refine ⟨fun e he => ?_, length_join_le U T T'⟩
-  rw [join_eq, List.mem_flatMap] at he
+  rw [join_eq_flatMap, List.mem_flatMap] at he
   obtain ⟨s, hs, he⟩ := he
   obtain ⟨h1, h2⟩ := mem_bestEntry he
   refine ⟨h1 ▸ hs, h2 ▸ maxList_le fun x hx => ?_⟩
-  rw [joinVals, List.mem_flatMap] at hx
+  rw [joinCands, List.mem_flatMap] at hx
   obtain ⟨a, ha, hx⟩ := hx
   rw [List.mem_map] at hx
   obtain ⟨b, hb, rfl⟩ := hx
@@ -408,7 +408,7 @@ def arcsStep {V : Type*} (U : List State) (cov : V → V → Bool) (B : List V) 
   bif cov v (B.getD k v) then arcStep U (B.length - 1) k T
   else bif cov (B.getD k v) v then arcStep U k (B.length - 1) T else T
 
-theorem arcsFold_eq {V : Type*} (U : List State) (cov : V → V → Bool) (B : List V) (v : V)
+theorem arcsFold_eq_foldl {V : Type*} (U : List State) (cov : V → V → Bool) (B : List V) (v : V)
     (T : Table) :
     arcsFold U cov B v T = (List.range (B.length - 1)).foldl (arcsStep U cov B v) T := rfl
 
@@ -427,11 +427,11 @@ most one per step. -/
 theorem arcsFold_prefix {V : Type*} (U : List State) (cov : V → V → Bool) (B : List V) (v : V) :
     ∀ (l : List ℕ) (T : Table) (m : ℕ), (∀ e ∈ T, e.2 ≤ m) →
       (∀ e ∈ l.foldl (arcsStep U cov B v) T, e.2 ≤ m + l.length) ∧
-      (l.foldl (arcsStep U cov B v) T = T ∨ Good U (m + l.length) (l.foldl (arcsStep U cov B v) T))
+      (l.foldl (arcsStep U cov B v) T = T ∨ TabGood U (m + l.length) (l.foldl (arcsStep U cov B v) T))
   | [], T, m, hT => ⟨hT, Or.inl rfl⟩
   | k :: l, T, m, hT => by
     have hstep : (∀ e ∈ arcsStep U cov B v T k, e.2 ≤ m + 1) ∧
-        (arcsStep U cov B v T k = T ∨ Good U (m + 1) (arcsStep U cov B v T k)) := by
+        (arcsStep U cov B v T k = T ∨ TabGood U (m + 1) (arcsStep U cov B v T k)) := by
       rcases arcsStep_cases U cov B v T k with h | ⟨pa, pb, h⟩
       · rw [h]; exact ⟨fun e he => (hT e he).trans (Nat.le_succ m), Or.inl rfl⟩
       · rw [h]
@@ -512,7 +512,7 @@ theorem pts_arcsFold {U : α → List State} {R : α → List (List Bool)} {B : 
   have hin : PTS M fun a => ((U a, R a, B a, v a), T a, List.range ((B a).length - 1)) :=
     (hU.pair (hR.pair (hB.pair hv))).pair (hT.pair (PTS.range' ((PTS.length' hB).sub
       (PTS.const 1))))
-  exact (hin.comp hfold).of_eq fun _ => arcsFold_eq _ _ _ _ _
+  exact (hin.comp hfold).of_eq fun _ => arcsFold_eq_foldl _ _ _ _ _
 
 /-! ### The table of a vertex -/
 
@@ -522,7 +522,7 @@ def joinStep (U : List State) (T Tc : Table) : Table := join U T (forgetTab Tc)
 theorem joinsFold_good (U : List State) :
     ∀ (l : List Table) (T : Table) (m : ℕ), (∀ e ∈ T, e.2 ≤ m) →
       (∀ e ∈ l.foldl (joinStep U) T, e.2 ≤ m + csize l) ∧
-      (l.foldl (joinStep U) T = T ∨ Good U (m + csize l) (l.foldl (joinStep U) T))
+      (l.foldl (joinStep U) T = T ∨ TabGood U (m + csize l) (l.foldl (joinStep U) T))
   | [], T, m, hT => ⟨fun e he => (hT e he).trans (Nat.le_add_right _ _), Or.inl rfl⟩
   | Tc :: l, T, m, hT => by
     have hf : ∀ e ∈ forgetTab Tc, e.2 ≤ csize Tc := by
@@ -530,7 +530,7 @@ theorem joinsFold_good (U : List State) :
       rw [forgetTab, List.mem_map] at he
       obtain ⟨e', he', rfl⟩ := he
       exact value_le_csize (e := e') he'
-    have h1 : Good U (m + csize Tc) (joinStep U T Tc) := good_join (U := U) hT hf
+    have h1 : TabGood U (m + csize Tc) (joinStep U T Tc) := good_join (U := U) hT hf
     obtain ⟨h2, h3⟩ := joinsFold_good U l _ _ fun e he => (h1.1 e he).2
     rw [List.foldl_cons, csize_cons]
     refine ⟨fun e he => (h2 e he).trans (by omega), Or.inr ?_⟩
