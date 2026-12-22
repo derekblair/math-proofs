@@ -1864,6 +1864,20 @@ stays within the CRT price of Section 29, $23\ell^2+25\ell+1$ cubes per
 entry ((\code{Bits.projectWords\_tables\_le})), charged once per factor,
 at most $143\,|I|\,L(n+1)^2\,r^3$ for a basis of size $|I|$ at most $r$.
 
+\head{The layout of the reconstruction.} The accesses of the reconstruction
+are charged as in Section 24: per characteristic the read of the fed word, of
+$b$ bits, and the read and the write of the partial residue, of $b\ell+1$
+bits, then the write of the entry (\code{Bits.tableLog}). Charging each
+access its bits, an address of $\alpha$ bits and one control step gives the
+laid entry (\code{Bits.tableEntryLaid}), at most twice the columns of its
+steps and its decode plus an address and a control step per access, since one
+step's fee covers the bits that step moves
+(\code{Bits.tableEntryLaid\_le}). So the laid reconstruction of a stored
+table (\code{Bits.tableWordsLaid}, the same table) stays within twice the CRT
+price times the plan's rate and the addresses and control of its accesses,
+$|I|\,d\,(\alpha+1)(3\ell+1)$ (\code{Bits.crtAddressPrice},
+\code{Bits.projectWords\_tables\_laid\_le}).
+
 \head{Stored entries.} For every directed cut at every split, the archive
 stores the numerator of its projection of Section 11, one integer per vertex
 of the source shore and element of the basis, and the determinant of the
@@ -1937,6 +1951,21 @@ two cubes of the word rate and twice the address width plus two per prime
 (\code{Sparse.entryLaid\_le}); over a host at most $r\,n\,d$ times that
 (\code{Sparse.laidColumnsOf\_le}, \code{Hier.laidColumns\_le}).
 
+\head{The layout of the tree route and the choice.} The tree route is laid
+out the same way: per entry the read of the magnitude, of $k$ bits, and per
+modulus the read of the modulus, of $b+1$ bits, and the write of its residue
+word, of $b$ bits (\code{Sparse.treeLog}). Its laid cube is
+$\mathrm{treeCube}$ plus $k+T(2b+1)$ bits and $2T+1$ accesses
+(\code{Sparse.treeLaidCube}, \code{Sparse.entryTreeLaid\_le}), against
+$T(4(b+1)k+k+b+2(a+1))$ for the laid direct route
+(\code{Sparse.directLaidCube}). The laid shared reduction takes the route
+with the smaller laid bound (\code{Sparse.entrySharedLaid}), returning the
+residues of the magnitude with the sign of the entry within the cheaper laid
+cube (\code{Sparse.laidCube}, \code{Sparse.entrySharedLaid\_le}), at most two
+cubes of the word rate and twice the address width plus two per modulus
+(\code{Sparse.laidCube\_le\_cube}); over a host at most $r\,n\,d$ of those
+(\code{Sparse.laidSharedColumnsOf\_le}, \code{Hier.laidSharedColumns}).
+
 \head{The residue and the run.} Section 29 charges the words of the strips
 in \code{Hier.residueColumns} when a path is to be evaluated; without a path
 the strips are not read (\code{Hier.conversionBudget}). One cube of the
@@ -1980,16 +2009,30 @@ times any rate above the word rate of the plan and that price
 (\code{Hier.runDirectColumns\_le\_budget},
 \code{Hier.signed\_schedule\_direct\_budget}), with the exact signed total.
 
+\head{The run with the layout.} The host can be charged the laid shared
+reduction of its stored strips instead (\code{Hier.laidSharedColumns}); by
+the laid direct route that stays within a quarter of the row rate over the
+host for every prime of the list at any rate above two cubes of the word rate
+and twice the address width plus two
+(\code{Hier.laidSharedColumns\_direct\_le}). The run with that layout, the
+plan once, the laid shared reduction once and the residues of the list
+(\code{Hier.runLaidColumns}), stays for at least two primes within $T$ times
+the abstract budget at exponent three times any rate above the word rate of
+the plan and that price (\code{Hier.runLaidColumns\_le\_budget}), and over
+the chosen primes within the prime count bound times the budget times the
+larger of the two. This is the two-rate bound of the run, now with the
+traffic, the addresses and the control of whichever route the shared
+reduction takes.
+
 \head{What remains.} The remainder tree at the framed rate $\rho$, whose
 constant is large against a cube of the word rate, is the dearer route on
 every grid of widths and hosts that the independent check of the verification
-record tried; its bound is kept for wide lists, and the layout of its arrays
-and of the words formed from its residues is not charged, nor is the choice
-between the two routes. The pivots of Section 31 are searched in the order of
-the rows and of the pending columns, with no sparse or blocked schedule. The
-memory, addresses and control of the plan and of the reconstruction, of the
-words of the residues and of the traversal, regime selection and the encoding
-and normalization of Section 17 are not charged, and no end-to-end bit-time
-theorem follows.
+record tried, laid out or not; its bound is kept for wide lists, and the
+choice between the two routes is made by the laid bounds. The pivots of
+Section 31 are searched in the order of the rows and of the pending columns,
+with no sparse or blocked schedule. The memory, addresses and control of the
+plan, of the words formed from the residues and of the traversal, the other
+regime selections and the encoding and normalization of Section 17 are not
+charged, and no end-to-end bit-time theorem follows.
 \end{document}
 \end{document}
