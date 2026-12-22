@@ -1,4 +1,6 @@
 import MathProofs.HasseJump.Frontier
+import MathProofs.HasseJump.Realization
+import MathProofs.HasseJump.Recovery
 
 /-! # Two-sided terminal separators for recursive decomposition -/
 namespace HasseJump.Frontier
@@ -300,5 +302,40 @@ theorem width_optimal {lt : V → V → Prop} [DecidableRel lt] [IsStrictOrder V
     le_antisymm (maxSel_le wt fun R f a => bound R ⟨a.1,a.2.1,a.2.2.1,f,a.2.2.2⟩)
       (le_maxSel wt (lam := lam) ⟨hf.1,hf.2.1,hf.2.2.1,hl⟩)
   exact ⟨u,hu,eq,fun v hv => (best v hv).trans_eq eq.symm⟩
+
+end HasseJump.Frontier
+
+namespace HasseJump.Frontier
+open Finset HasseTreedepth
+variable {V : Type} [DecidableEq V] (lt : V → V → Prop) [DecidableRel lt]
+
+def recover [Fintype V] (s : Schedule V) (xs : List V) (w : V × V → ℕ) : List V :=
+  let pairs := xs.product xs
+  let value := score (s.eval (refineWeights w pairs) (coversB lt))
+  Refinement.realize xs (fun x y => decide (lt x y)) (coversB lt)
+    (fun x y => readDecision pairs value (x,y))
+
+theorem width_recovery [Fintype V] [IsStrictOrder V lt] {t : ℕ}
+    (D : Decomposition (Covers lt) t) :
+    ∃ s : Schedule V, (∃ n ≤ Fintype.card V, s.Fits (5*(t+1)+1) n) ∧
+      ∀ xs : List V, xs.Nodup → (∀ x, x ∈ xs) → ∀ w,
+        recover lt s xs w ∈ exts lt univ ∧
+        ∀ v ∈ exts lt univ, bumpWeight lt w v ≤ bumpWeight lt w (recover lt s xs w) := by
+  obtain ⟨s,fit,opt⟩ := width_optimal D
+  refine ⟨s,fit,fun xs nd tot w => ?_⟩
+  let pairs := xs.product xs
+  obtain ⟨u,hu,eq,best⟩ := opt (refineWeights w pairs)
+  have h := pos_of_mem_exts hu
+  have hf := selOf_feasible h.1.1 h.1.2.1 h.1.2.2 h.2
+  have bits : (fun x y => readDecision pairs
+      (score (s.eval (refineWeights w pairs) (coversB lt))) (x,y)) = selOf lt (posUnder u) := by
+    funext x y
+    rw [eq]
+    exact readDecision_weight w pairs _ (x,y) (List.mem_product.mpr ⟨tot x,tot y⟩)
+  simp only [recover,← show pairs = xs.product xs from rfl,bits]
+  obtain ⟨hw,adj⟩ := Refinement.realize_correct xs nd tot hf
+  refine ⟨hw,fun z hz => (weight_priority w pairs _ _ ((best z hz).trans_eq eq)).trans ?_⟩
+  exact sum_le_sum_of_subset_of_nonneg
+    (fun e he => mem_arcsOf.mpr (adj _ _ (mem_arcsOf.mp he))) (fun _ _ _ => Nat.zero_le _)
 
 end HasseJump.Frontier
