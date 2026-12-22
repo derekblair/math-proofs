@@ -1,3 +1,5 @@
+import MathProofs.ATSPCore.CellFoldGen
+import MathProofs.ATSPCore.CellTemplate
 import MathProofs.ATSPCore.CellFetch
 import MathProofs.ATSPCore.Unit
 
@@ -79,5 +81,68 @@ theorem family_run (s : Store FamilyRoom) (n : ℕ)
       have := List.mem_range.mp hj
       simp [output,dest,show j ≠ i by omega])]
     exact keep _ (fun _ _ => by simp [addrRow,output,dest]) (by simp [carry,output,dest])
+
+section Nets
+variable {I O : Type} [DecidableEq I] [Fintype I] [Fintype O] [Emit.Enum I] [Emit.Enum O]
+
+def executableBit (c : Net I O) : Code I O k → Bool
+  | .inl (j,x) => match c.ops[j.val]? with
+    | none => false
+    | some op => gateBit op x
+  | .inr (o,x) => addrOf (c.read o) x
+
+def netBits (c : Net I O) :=
+  (Emit.Enum.items (Atom I O k)).map fun a => executableBit k c (codeOf a)
+
+theorem netBits_length (c : Net I O) :
+    (netBits k c).length = netSize (Fintype.card I) (Fintype.card O) k := by
+  rw [netBits,List.length_map,Emit.Enum.count,atom_count]
+
+theorem netBits_unique {c d : Net I O} (hc : c.ops.length ≤ k) (hd : d.ops.length ≤ k)
+    (eq : netBits k c = netBits k d) : c = d := by
+  have ok (p : Net I O) (x : Code I O k) : executableBit k p x = image k p x := by
+    rcases x with ⟨j,x⟩ | ⟨o,x⟩
+    · simp only [executableBit,image]
+      cases p.ops[j.val]? with
+      | none => rfl
+      | some op => exact gateBit_eq op x
+    · exact (image_output p k o x).symm
+  apply Meter.image_unique hc hd
+  funext x
+  have h := List.map_inj_left.mp eq (atomOf x) (Emit.Enum.full _)
+  rwa [codeOf_atomOf,ok,ok] at h
+
+end Nets
+
+def unitChoice (add : Bool) (b : ℕ) : UnitNet b :=
+  if add then plusNet b else leastNet b
+
+def unitBits (add : Bool) (b : ℕ) := netBits (scalarGates b) (unitChoice add b)
+
+def unitLength (b : ℕ) := netSize ((b+2)+(b+2)) (b+2) (scalarGates b)
+
+theorem unitBits_length (add : Bool) (b : ℕ) : (unitBits add b).length = unitLength b := by
+  simp [unitBits,netBits_length,unitLength,Circuit.Lane,Fintype.card_option]
+
+def unitWriter (add : Bool) := family (unitBits add) k w
+
+theorem unitWriter_run (add : Bool) (s : Store FamilyRoom) (b : ℕ)
+    (hn : number ((addrWord w).map s) = b) (fit : b ≤ k) :
+    ∃ t u, Runs (unitWriter k w add) s t u ∧ u ≤ k + w*(2*k) + unitLength b + (k+1) ∧
+      ∀ c : UnitNet b, c.ops.length ≤ scalarGates b →
+        ((List.range (unitLength b)).map (fun i => t (output i)) = netBits (scalarGates b) c ↔
+          c = unitChoice add b) := by
+  obtain ⟨t,u,run,time,bits,_⟩ := family_run (unitBits add) k w s b hn fit
+  rw [unitBits_length] at time bits
+  refine ⟨t,u,run,time,fun c hc => ?_⟩
+  rw [bits]
+  constructor
+  · intro h
+    apply netBits_unique _ hc _ h.symm
+    cases add
+    · exact (arithmetic b).minSize
+    · exact (arithmetic b).addSize
+  · rintro rfl
+    rfl
 
 end ATSPCore.Build
