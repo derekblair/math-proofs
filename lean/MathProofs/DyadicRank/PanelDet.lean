@@ -178,4 +178,48 @@ theorem odd_ok (hp : p ≤ 2^b) (hn : (16 : ZMod p) ≠ 0) (A : Sq (ZMod p) n) :
   rw [Rank48.generate_eq hp hn]
   exact analyze_ok _ (fun _ => Rank48.square_ok hp hn) hp A
 
+open Rank48 Quadrants
+
+/-- Static modular charge. The panel uses a full parent inverse. Allow one
+parent layer for support tests and the sign correction, and one child
+layer for the complement and the determinant product. -/
+def detCost (b : ℕ) : ℕ → ℕ
+  | 0 => 0
+  | m+1 => 2*detCost b m + work b (m+1) + layer b (m+1) + work b m + layer b m
+
+theorem layer_mono (b m : ℕ) : layer b m ≤ layer b (m+1) := by
+  have hm : Monotone (budget b) := by
+    apply monotone_nat_of_le_succ
+    intro k
+    conv_rhs => rw [budget]
+    omega
+  unfold layer
+  have h : (2:ℕ)^m ≤ 2^(m+1) := by rw [pow_succ]; omega
+  have hl := hm (Nat.clog_mono_right 4 h)
+  gcongr
+
+theorem cost_le (b m : ℕ) : detCost b m ≤ 4*work b m := by
+  induction m with
+  | zero => simp [detCost]
+  | succ m ih =>
+    rw [detCost]
+    have e : work b (m+1) = _ := work.eq_2 b m
+    rw [e]
+    have := layer_mono b m
+    omega
+
+/-- Two determinants, the reflexive inverse, two layers for the projectors,
+tests and outer product, and two scalar inversions. Excludes index work
+and the natural counter. -/
+def allCost (b m : ℕ) :=
+  2*detCost b m + work b m + 2*layer b m + 4*b*price b
+
+theorem allCost_le (b m : ℕ) :
+    allCost b m ≤ (76*b+1332000)*48^(m/2)*price b := by
+  have h : 4*b*price b ≤ 4*b*48^(m/2)*price b := by
+    apply Nat.mul_le_mul_right
+    exact Nat.le_mul_of_pos_right _ (by positivity)
+  unfold allCost
+  linarith only [h,cost_le b m,total_work b m,Nat.zero_le (layer b m)]
+
 end DyadicRank.PanelDet
