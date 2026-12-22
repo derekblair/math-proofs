@@ -56,6 +56,11 @@ import HasseSlotFrames
 import HasseSeededSolver
 import HasseShiftSweep
 import HasseRootCount
+import HasseActiveFrames
+import HasseSlotLoop
+import HasseChildSchedule
+import HasseRootReturn
+import HasseSuspendedSolver
 
 /-! Run against fresh copies of the two standalone report trees.
 Only declarations owned by the listed modules enter the totals. -/
@@ -117,7 +122,7 @@ open Lean
     `HasseGridSize, `HassePairs, `HasseController,
     `HasseStage, `HasseConsumer, `HassePoints,
     `HasseLagrange, `HasseLagrangeTime, `HasseEvaluation,
-    `HassePointReader, `HassePointEvaluation, `HassePointStack, `HasseEmptyWidth, `HasseEmptyMount, `HasseEmptyBounds, `HasseChildFrame, `HasseFrameSolve, `HasseFrameSamples, `HasseFrameWidth, `HasseSampleSweep, `HasseSampleRound, `HasseSweepBound, `HasseSweepMount, `HasseSweepStage, `HasseWidthBuilder, `HasseUnaryPower, `HasseScale, `HassePointSolver, `HasseEmptyOperands, `HasseEmptyKernel, `HasseEmptyTime, `HasseActiveCensus, `HassePointDispatch, `HasseSignedOffsets, `HasseSlotFrames, `HasseSeededSolver, `HasseBankSweep, `HasseTupleFrames, `HasseShiftSweep, `HasseRootCount]
+    `HassePointReader, `HassePointEvaluation, `HassePointStack, `HasseEmptyWidth, `HasseEmptyMount, `HasseEmptyBounds, `HasseChildFrame, `HasseFrameSolve, `HasseFrameSamples, `HasseFrameWidth, `HasseSampleSweep, `HasseSampleRound, `HasseSweepBound, `HasseSweepMount, `HasseSweepStage, `HasseWidthBuilder, `HasseUnaryPower, `HasseScale, `HassePointSolver, `HasseEmptyOperands, `HasseEmptyKernel, `HasseEmptyTime, `HasseActiveCensus, `HassePointDispatch, `HasseSignedOffsets, `HasseSlotFrames, `HasseSeededSolver, `HasseBankSweep, `HasseTupleFrames, `HasseShiftSweep, `HasseRootCount, `HasseActiveFrames, `HasseSlotLoop, `HasseChildSchedule, `HasseRootReturn, `HasseSuspendedSolver]
   let mut seen : Std.HashSet Name := {}
   let mut used : Std.HashSet Name := {}
   let mut entries := 0
@@ -1566,3 +1571,15 @@ open Lean
 #print axioms HasseCounting.Stack.SampleSweep.shiftSweep_runs
 #print axioms HasseCounting.Stack.SampleSweep.rootCount_runs
 #print axioms HasseCounting.Stack.SampleSweep.counted_ready
+#print axioms HasseCounting.Stack.SampleSweep.withActive_runs
+#print axioms HasseCounting.Stack.SampleSweep.suspended_ready
+#print axioms HasseCounting.Stack.SampleSweep.descend_runs
+#print axioms HasseCounting.Stack.SampleSweep.slotLoop_runs
+#print axioms HasseCounting.Stack.SampleSweep.cellBase_parent
+#print axioms HasseCounting.Stack.SampleSweep.schedule_runs
+#print axioms HasseCounting.Stack.SampleSweep.rootDim
+#print axioms HasseCounting.Stack.SampleSweep.rootPacked
+#print axioms HasseCounting.Stack.SampleSweep.rootReady
+#print axioms HasseCounting.Stack.SampleSweep.release_runs
+#print axioms HasseCounting.Stack.SampleSweep.rootOverhead
+#print axioms HasseCounting.Stack.SampleSweep.headline_of_suspended
