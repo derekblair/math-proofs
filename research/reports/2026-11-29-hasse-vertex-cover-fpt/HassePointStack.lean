@@ -525,4 +525,143 @@ theorem fromMask_bound (w n G : ℕ) (f : ℕ → Bool) :
   unfold maskCost cost sweepCost
   omega
 
+
+/-! ### Calling the evaluator from the round controller -/
+
+section Mount
+variable {K : Type} [DecidableEq K]
+
+/-- Compile a flow with one return label and rename its stacks. -/
+def asRoutine (p : Flow Reg) : Routine Reg p.Lbl Unit := p.code Sum.inl (.inr ())
+
+def invoke (p : Flow Reg) (start : p.Lbl) (σ : Rename Reg K) : Flow K :=
+  .call ((asRoutine p).onto σ.map) start (fun _ => .nop)
+
+theorem invoke_runs (p : Flow Reg) (start : p.Lbl)
+    (head : p.entry Sum.inl (Sum.inr ()) = Sum.inl start)
+    (σ : Rename Reg K) (rest : Store K) {v u : Store Reg} {m : ℕ} (h : RunsLE p v u m) :
+    RunsLE (invoke p start σ) (σ.embed rest v) (σ.embed rest u) m := by
+  obtain ⟨n,hn,run⟩ := h
+  have tr := run.trace (P := (asRoutine p).prog) (ι := Sum.inl) (n := .inr ()) (fun _ => rfl)
+  rw [head] at tr
+  exact ⟨n,hn,Runs.call (Routine.onto_trace σ (asRoutine p) rest tr) Runs.nop⟩
+
+/-- The five other grid stacks are discarded before reading the mask.
+Their contents are immaterial, but their lengths are charged. -/
+def clean : Flow Reg :=
+  .seq (dropAll z) <| .seq (dropAll q) <| .seq (dropAll left) <|
+  .seq (dropAll right) (dropAll base)
+
+def loaded (W n G : ℕ) (f : ℕ → Bool) (v : Store Reg) :=
+  (masked W n G f)[z ↦ v z][q ↦ v q][left ↦ v left][right ↦ v right][base ↦ v base]
+
+def cleanCost (v : Store Reg) :=
+  (v z).length + (v q).length + (v left).length + (v right).length + (v base).length + 5
+
+theorem clean_runs (W n G : ℕ) (f : ℕ → Bool) (v : Store Reg) :
+    Runs clean (loaded W n G f v) (masked W n G f) (cleanCost v) := by
+  let s := loaded W n G f v
+  have h1 := dropAll_eq (A := z) (v z) (s := s) rfl
+  have h2 := dropAll_eq (A := q) (v q) (s := s[z ↦ List.nil]) rfl
+  have h3 := dropAll_eq (A := left) (v left) (s := s[z ↦ List.nil][q ↦ List.nil]) rfl
+  let s' := s[z ↦ List.nil][q ↦ List.nil][left ↦ List.nil]
+  have h4 := dropAll_eq (A := right) (v right) (s := s') rfl
+  have h5 := dropAll_eq (A := base) (v base) (s := s'[right ↦ List.nil]) rfl
+  refine (h1.seq (h2.seq (h3.seq (h4.seq h5)))).congr ?_ (by unfold cleanCost; omega)
+  funext A
+  cases A <;> rfl
+
+def mounted (σ : Rename Reg K) : Flow K :=
+  invoke (.seq clean fromMask) (Sum.inl (Sum.inl (Sum.inl ()))) σ
+
+theorem mounted_runs (σ : Rename Reg K) (rest : Store K) (w n G : ℕ) (f : ℕ → Bool)
+    (v : Store Reg) :
+    RunsLE (mounted σ) (σ.embed rest (loaded (w+1) n G f v))
+      (σ.embed rest (output (w+1) n (Reader.kept f G))) (cleanCost v + maskCost w n G) :=
+  invoke_runs (.seq clean fromMask) (Sum.inl (Sum.inl (Sum.inl ()))) rfl σ rest
+    (((clean_runs (w+1) n G f v).le le_rfl).seq (fromMask_bound w n G f))
+
+/-- A caller supplies a unary pair width and mounts the four Lagrange inputs.
+The baseline is the caller's store with private scratch and grid stacks cleared. -/
+def baseline (σ : Rename Reg K) (rest : Store K) (n : ℕ) :=
+  σ.embed rest (bank 0 n List.nil List.nil List.nil 0)
+
+omit [DecidableEq K] in
+theorem unchanged (σ : Rename Reg K) (rest : Store K) (n W : ℕ) (ts : List ℕ)
+    (A : K) (h : A ∉ [σ.map idx,σ.map tab,σ.map den,σ.map pairWidth]) :
+    σ.embed rest (output W n ts) A = baseline σ rest n A := by
+  cases he : σ.inv A with
+  | none => exact (σ.embed_out _ _ he).trans (σ.embed_out _ _ he).symm
+  | some B =>
+    rw [← σ.map_inv he] at h ⊢
+    unfold baseline
+    rw [Rename.embed_map,Rename.embed_map]
+    cases B <;> first | rfl | simp at h
+
+variable (σ : Rename Reg K) (r : Loop.Reg → K) (ρ : Layout.Reg → K) (l : Lagrange.Lag K)
+    (I : Input) (j : ℕ) (Wd Out : K) (b rest : Store K)
+
+structure Frame : Prop where
+  cnt : l .cnt = σ.map idx
+  table : l .tab = σ.map tab
+  denominator : l .den = σ.map den
+  pw : l .pw = σ.map pairWidth
+  inj : Function.Injective l
+  disj : ∀ a u, l a ≠ ρ u
+  ports : ∀ a, l a ≠ Wd ∧ l a ≠ Out
+  lag : ∀ a, a ∉ Lagrange.Reg.input → baseline σ rest I.n (l a) = List.nil
+  grid : ∀ a, a ∉ [Layout.Reg.H, .Nv] → baseline σ rest I.n (ρ a) = List.nil
+  wd : baseline σ rest I.n Wd = unary (Points.interpWidth I.n)
+  out : baseline σ rest I.n Out = List.nil
+  other : ∀ A, (∀ a, l a ≠ A) → (∀ u, u ∉ [Layout.Reg.H, .Nv] → ρ u ≠ A) →
+    A ≠ Wd → A ≠ Out →
+    baseline σ rest I.n A = Points.gridded r ρ I j Wd (Points.interpWidth I.n) b A
+
+theorem evaluated (H : Frame σ r ρ l I j Wd Out b rest) (W : ℕ) (ts : List ℕ) :
+    Points.Evaluated r ρ l I j Wd Out (Points.interpWidth I.n) b (fun i => ts.getD i 0)
+      (fun i => numerator (entries (ts.getD i 0)) I.n)
+      (if ts = List.nil then 1 else I.n.factorial) ts.length W
+      (σ.embed rest (output W I.n ts)) := by
+  have keep (A : K) (h : ∀ a ∈ Lagrange.Reg.input, l a ≠ A) :
+      σ.embed rest (output W I.n ts) A = baseline σ rest I.n A := by
+    apply unchanged
+    rw [← H.cnt,← H.table,← H.denominator,← H.pw]
+    simp only [List.mem_cons,List.not_mem_nil,or_false,not_or]
+    exact ⟨(h .cnt (by decide)).symm,(h .tab (by decide)).symm,
+      (h .den (by decide)).symm,(h .pw (by decide)).symm⟩
+  constructor
+  · rw [H.cnt,Rename.embed_map]; rfl
+  · rw [H.table,Rename.embed_map]; rfl
+  · rw [H.denominator,Rename.embed_map]; rfl
+  · rw [H.pw,Rename.embed_map]; rfl
+  · intro a ha
+    exact (keep _ fun u hu e => ha (H.inj e ▸ hu)).trans (H.lag a ha)
+  · intro a ha
+    exact (keep _ fun u _ => H.disj u a).trans (H.grid a ha)
+  · exact (keep _ fun u _ => (H.ports u).1).trans H.wd
+  · exact (keep _ fun u _ => (H.ports u).2).trans H.out
+  · intro A h h' h1 h2
+    exact (keep A fun u _ => h u).trans (H.other A h h' h1 h2)
+
+/-- This is the run field of the restricted stage, conditional on preparation
+of the width and wiring. The samples and their values use the round's own order. -/
+theorem prepared_round (H : Frame σ r ρ l I j Wd Out b rest)
+    (w m : ℕ) (v : Store Reg) (prep : Flow K)
+    (hp : RunsLE prep (Points.gridded r ρ I j Wd (Points.interpWidth I.n) b)
+      (σ.embed rest (loaded (w+1) I.n
+        (Layout.points (Points.order I j).length (Fintype.card (Vertex I)))
+        (Reader.gridBit (Points.order I j) (Fintype.card (Vertex I))) v)) m) :
+    ∃ s, Points.Evaluated r ρ l I j Wd Out (Points.interpWidth I.n) b
+      (fun i => (Reader.retained I).getD i 0)
+      (fun i => numerator (entries ((Reader.retained I).getD i 0)) I.n)
+      (if Reader.retained I = List.nil then 1 else I.n.factorial)
+      (Reader.retained I).length (w+1) s ∧
+      RunsLE (.seq prep (mounted σ)) (Points.gridded r ρ I j Wd (Points.interpWidth I.n) b)
+        s (m + (cleanCost v + maskCost w I.n
+          (Layout.points (Points.order I j).length (Fintype.card (Vertex I))))) := by
+  have run := hp.seq (mounted_runs σ rest w I.n _ _ v)
+  rw [Reader.retained_round] at run
+  exact ⟨_,evaluated σ r ρ l I j Wd Out b rest H (w+1) (Reader.retained I),run⟩
+
+end Mount
 end HasseCounting.Stack.PointEval.Two

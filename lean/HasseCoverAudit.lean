@@ -1412,3 +1412,9 @@ open Lean
 #print axioms HasseCounting.Stack.PointEval.Two.fromMask_runs
 #print axioms HasseCounting.Stack.PointEval.Two.map_sum_bound
 #print axioms HasseCounting.Stack.PointEval.Two.fromMask_bound
+#print axioms HasseCounting.Stack.PointEval.Two.invoke_runs
+#print axioms HasseCounting.Stack.PointEval.Two.clean_runs
+#print axioms HasseCounting.Stack.PointEval.Two.mounted_runs
+#print axioms HasseCounting.Stack.PointEval.Two.unchanged
+#print axioms HasseCounting.Stack.PointEval.Two.evaluated
+#print axioms HasseCounting.Stack.PointEval.Two.prepared_round
