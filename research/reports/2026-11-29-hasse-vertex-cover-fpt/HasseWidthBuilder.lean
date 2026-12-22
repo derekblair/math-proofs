@@ -61,4 +61,30 @@ theorem finish_runs (u : Context) (G : ℕ) (test : ℕ → Bool) (m : ℕ) :
   funext i
   cases i <;> rfl
 
+
+theorem finish_bound (m n : ℕ) (hm : 1 ≤ m) :
+    finishCost m n ≤ 12 * (8 * (m * (n+1))^3) := by
+  let x := m * (n+1)
+  have eq : finishCost m n = 37*x^3 + 7*x^2 + 10*x + 5*m + 3*n + 32 := by
+    unfold finishCost mulUCost dblCost x
+    ring
+  have h₁ : m ≤ x := Nat.le_mul_of_pos_right _ (by omega)
+  have h₂ : n+1 ≤ x := Nat.le_mul_of_pos_left _ hm
+  have h₃ : x ≤ x^2 := by simpa only [pow_one] using
+    (Nat.pow_le_pow_right (show 0 < x by omega) (show 1 ≤ 2 by decide))
+  have h₄ : x^2 ≤ x^3 := Nat.pow_le_pow_right (by omega) (by decide)
+  rw [eq]
+  change _ ≤ 12 * (8 * x^3)
+  omega
+
+open HasseVertexCoverFPT
+
+theorem prepare_runs (p : Flow Reg) (I : Input) (j t : ℕ)
+    (h : RunsLE p (masked (context I j) 0 (limit I) (bit I j))
+      (scaled (context I j) (limit I) (bit I j) (Reader.scale (Exec.core I).length)) t) :
+    RunsLE (.seq p finishWidth) (masked (context I j) 0 (limit I) (bit I j))
+      (masked (context I j) (width I) (limit I) (bit I j)) (t + 12 * width I) := by
+  exact (h.seq (finish_runs _ _ _ _)).mono
+    (Nat.add_le_add_left (finish_bound _ _ (by unfold Reader.scale; omega)) _)
+
 end HasseCounting.Stack.SampleSweep
