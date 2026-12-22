@@ -86,9 +86,13 @@ The algorithm half (verification tranche 2 on 20 December 2026, tranche 3 on 21 
 
 Tranche 5 proves that a rooted decomposition of width at most `t` and height at most `h` gives a schedule with at most `h(t+1)` positions per bag. The execution bound on the resulting input still depends on height and excludes preprocessing (`run_of_decomposition`). Doubling bags proves the direct lift bound `2t+1` (`tw_liftCode`).
 
-Still written only: the running time `2^{O(t log t)} poly(n)` in the treewidth `t`, the weighted implementation and witness reconstruction, the forest-modulator structure, the signed counting of Section 6, the clique-width extensions of Section 7, and both ETH lower bounds. See [VERIFY-196.md](../../../VERIFY-196.md).
+At tranche 5 the following were still written only: the running time `2^{O(t log t)} poly(n)` in the treewidth `t`, the weighted implementation and witness reconstruction, the forest-modulator structure, the signed counting of Section 6, the clique-width extensions of Section 7, and both ETH lower bounds. See [VERIFY-196.md](../../../VERIFY-196.md).
 
 
 ## Path blocks and weights (tranche 6)
 
-For a subset of covers, `path_block` in `MathProofs.HasseJump.Contraction` characterizes simultaneous realization by the degree bounds and acyclicity of the contracted digraph. The blocks include isolated vertices. `feasible_iff_realized` permits extra bumps, and `labels_iff_rat` relates natural and rational levels. For natural weights, `weighted_optimum` gives an extension whose bump set maximizes both objectives. The programme and its cost bound still concern the unweighted value.
+For a subset of covers, `path_block` in `MathProofs.HasseJump.Contraction` characterizes simultaneous realization by the degree bounds and acyclicity of the contracted digraph. The blocks include isolated vertices. `feasible_iff_realized` permits extra bumps, and `labels_iff_rat` relates natural and rational levels. For natural weights, `weighted_optimum` gives an extension whose bump set maximizes both objectives. At tranche 6 the programme and its cost bound concerned the unweighted value.
+
+## Status through tranche 11
+
+The binary programme now outputs an optimal vertex list on a supplied schedule. The formal cost includes construction of a forest and schedule from supplied highest bags and bag parents with depth bounded by max(h(t+1)−1,0). Schedule validation has a separate polynomial bound. The width-only algorithm, efficient signed bag counts and ranking, clique-width algorithms and ETH bounds remain open in Lean. See [VERIFY-196.md](../../../VERIFY-196.md).

@@ -118,11 +118,11 @@ The homes above any vertex form a chain. Break ties by vertex index, then choose
 
 ## Written only
 
-The remaining claims include time in treewidth alone, the full weighted runtime, efficient reconstruction of the vertex order, signed counting on bags, the clique-width algorithms and orientation lemma, and both ETH reductions. The note's five Lean files check the join step's gluing, the bump bound and the packed-order reading of the note's own definitions, the two-profile property and the extrema tests; see [VERIFY-196.md](../../VERIFY-196.md).
+The remaining claims include time in treewidth alone, construction of a suitable decomposition, signed counting on bags, the clique-width algorithms and orientation lemma, and both ETH reductions. The note's five Lean files check the join step's gluing, the bump bound and the packed-order reading of the note's own definitions, the two-profile property and the extrema tests; see [VERIFY-196.md](../../VERIFY-196.md).
 
 ## Scope of the family
 
-Every declaration of the forty modules is inside `namespace HasseJump`, so the family adds no name to a namespace of Mathlib and no root-level name. `Selection` and `Glue` are imported before `PairLift` in the umbrella; `Steps` imports `Correct`, `Run` imports `Steps` and `Treedepth`, `Bound` imports `Run`, `Cost` imports `Bound` and `Codes`, `Coded` imports `Cost`, `Universe` imports `Coded`, `Treewidth` imports `Hardness` and `Universe`, and `Preprocess` imports `Treewidth`. The modules use the three standard axioms only ([HasseJumpAudit.lean](../HasseJumpAudit.lean)).
+Every declaration of the fifty modules is inside `namespace HasseJump`, so the family adds no name to a namespace of Mathlib and no root-level name. `Selection` and `Glue` are imported before `PairLift` in the umbrella; `Steps` imports `Correct`, `Run` imports `Steps` and `Treedepth`, `Bound` imports `Run`, `Cost` imports `Bound` and `Codes`, `Coded` imports `Cost`, `Universe` imports `Coded`, `Treewidth` imports `Hardness` and `Universe`, and `Preprocess` imports `Treewidth`. The modules use the three standard axioms only ([HasseJumpAudit.lean](../HasseJumpAudit.lean)).
 
 
 ## Path blocks and weights (tranche 6)
@@ -144,7 +144,7 @@ For n vertices, `csize_schedule` bounds the schedule by 4(n+1)³ and `csize_orde
 
 ## Weighted tables and recovery (tranche 9)
 
-`weightedRun_optimal` proves that the scheduled recurrence maximizes natural bump weight. Unit weights give the original programme. `recoverBumps_correct` reads the exact bump set of an optimal extension from one run with refined weights. `weightedStore_bits` bounds stored scores and `runs_bestSum_bits` costs addition and maximization on filtered pairs. Efficient vertex-list reconstruction, schedule validation cost and the full binary runtime remain open.
+`weightedRun_optimal` proves that the scheduled recurrence maximizes natural bump weight. Unit weights give the original programme. `recoverBumps_correct` reads the exact bump set of an optimal extension from one run with refined weights. `weightedStore_bits` bounds stored scores and `runs_bestSum_bits` costs addition and maximization on filtered pairs. At tranche 9 the binary runtime, vertex recovery and validation cost were open.
 
 `meetsAll_iff` recognizes feasible requests by maximizing intersection. `optimalTest_iff`, `signed_optimal` and `rank_optimal` connect the weighted optimum to membership, signed counts and ranking for supplied families. `coded_modulator` transfers the deletion theorem to the coded lift, and `pts_liftWithDeletion` costs the matrix and doubled list together.
 
@@ -153,4 +153,11 @@ For n vertices, `csize_schedule` bounds the schedule by 4(n+1)³ and `csize_orde
 
 In namespace `HasseJump.Binary`, `answer_correct` and `answer_time` concern the same executable function. Given a coded order, a valid schedule and a binary matrix, `answer` returns the row-major bump vector of a maximum-weight extension in time at most C ((Q(d+2)+1)(s+1))^E. Here d counts strict ancestors and s includes the weights. Scores are Boolean lists in increasing order of significance. Missing matrix cells default to zero.
 
-`Binary` and `BinaryCost` implement and cost the simultaneous comparison and addition scan. `BinaryTable`, `BinaryRun` and `BinaryRecovery` transfer the four operations, schedule and priority bits to this representation. `BinaryBounds`, `BinaryNode` and `BinarySchedule` control padding and bound the complete machine on explicit universes. `BinaryOrder` includes input preparation and universe generation. `BinaryCorrect` transfers the result back to finite vertices, including the empty order. Validation, efficient vertex-list realization and a width-only bound remain open.
+`Binary` and `BinaryCost` implement and cost the simultaneous comparison and addition scan. `BinaryTable`, `BinaryRun` and `BinaryRecovery` transfer the four operations, schedule and priority bits to this representation. `BinaryBounds`, `BinaryNode` and `BinarySchedule` control padding and bound the complete machine on explicit universes. `BinaryOrder` includes input preparation and universe generation. `BinaryCorrect` transfers the result back to finite vertices, including the empty order. At tranche 10 validation cost, efficient vertex-list realization and a width-only bound were open.
+
+
+## Vertex lists and supplied decompositions (tranche 11)
+
+`Binary.vertices_correct` and `vertices_time` extend binary recovery to an optimal vertex list. `Refinement`, `Realization`, `RealizationCost` and `VertexOrder` implement and prove the two stable partition passes. The first orders strict predecessors. The second makes the selected chains contiguous using reverse arcs and reachability. `Certificate.test_eq` and `pts_test` separately prove validation and its polynomial cost for encoded schedules and parent maps.
+
+`ForestSchedule`, `BuildSchedule`, `ScheduleCost` and `FromBags` construct the forest and schedule from supplied highest bags, bag identifiers and the bag parent matrix. `ForestSchedule.solve_correct` and `solve_time` include construction and vertex recovery with depth bounded by max(h(t+1)−1,0). Finding the decomposition and eliminating height from the time bound remain open.
