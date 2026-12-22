@@ -42,8 +42,10 @@ theorem pts_padded :
   exact pts_takeB (PTS.length' (n.comp pts_decisions))
     ((((n.pair x.snd').comp pts_tagged).pair ((PTS.fst.comp pts_univP).pair r)).comp pts_execute)
 
-theorem answer_time (M : CostModel) :
-    ∃ (t : Job → ℕ) (C E : ℕ), M.Runs answer t ∧
+theorem post_time (M : CostModel) {A : Type} [Code A] (post : Job → List Bool → A)
+    (hp : PTS M fun q : StIn × Job =>
+      post q.2 (solve q.2 ((List.range q.1.1.1).map allStates))) :
+    ∃ (t : Job → ℕ) (C E : ℕ), M.Runs (fun x => post x (answer x)) t ∧
       ∀ x, t x ≤ C * ((Q (orderDepth x.1 + 2) + 1) * (csize x + 1)) ^ E := by
   have r : PTS M fun x : Job => (prepareOrder x.1).val :=
     (PTS.fst.comp pts_prepareOrder).recode fun _ => rfl
@@ -56,7 +58,7 @@ theorem answer_time (M : CostModel) :
   obtain ⟨tA, hrA, CA, eA, hCA⟩ := hA.1
   obtain ⟨v, hv⟩ := M.ident (α := Job)
   obtain ⟨tp, g, ⟨Cg, eg, hCg⟩, hrp, hbp⟩ := runs_powF (M := M)
-  obtain ⟨tU, hrU, CU, eU, hCU⟩ := (pts_padded (M := M)).1
+  obtain ⟨tU, hrU, CU, eU, hCU⟩ := hp.1
   let d (x : Job) := orderDepth x.1 + 2
   let y (x : Job) : StIn := ⟨(d x, powF (d x + 4) (2*d x+4)), (powF_eq _ _).symm.le⟩
   have hy := M.recode (M.pair hr1 (M.comp hrA hrp)) (g := y) fun _ => rfl
@@ -94,5 +96,10 @@ theorem answer_time (M : CostModel) :
     (C1 + CA + Cg * 4 ^ eg + v + CU * 6 ^ eU) * W^E
   simp only [Nat.add_mul]
   omega
+
+theorem answer_time (M : CostModel) :
+    ∃ (t : Job → ℕ) (C E : ℕ), M.Runs answer t ∧
+      ∀ x, t x ≤ C * ((Q (orderDepth x.1 + 2) + 1) * (csize x + 1)) ^ E :=
+  post_time M (fun _ r => r) pts_padded
 
 end HasseJump.Binary
