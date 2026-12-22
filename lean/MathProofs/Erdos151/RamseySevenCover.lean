@@ -6,8 +6,11 @@ import MathProofs.Erdos151.RamseyCover131T3V02Distinct
 import MathProofs.Erdos151.RamseyCover131T3V03Distinct
 import MathProofs.Erdos151.RamseyCover131T3V04Distinct
 import MathProofs.Erdos151.RamseyCover131T3V05Distinct
+import MathProofs.Erdos151.RamseyCover131T3V02EqualQuad
+import MathProofs.Erdos151.RamseyCover131T3V03EqualQuad
+import MathProofs.Erdos151.RamseyCover131T3V04EqualQuad
 
-/-! Subtract the first 78 ordered groups from the coverage obligation. -/
+/-! Subtract the first 108 ordered groups from the coverage obligation. -/
 namespace Erdos151
 
 /-- The five sorted vectors for which we check both orders of 7 and 11. -/
@@ -17,34 +20,70 @@ def Cnt.DistinctSizes37 (v : List ℕ) : Prop :=
 
 /-- Masks 7 and 11 share the first two marks. Mask 15 is the first four marks. -/
 def Cnt.Checked37 (v ts : List ℕ) : Prop :=
-  (v = [4,4,4,3,2,2] ∧ ts = [7,7]) ∨
-  (v = [4,4,4,4,3,0] ∧ (ts = [7,7] ∨ ts = [15])) ∨
+  ((v = [4,4,4,3,2,2] ∨ v = [4,4,4,3,3,1] ∨ v = [4,4,4,4,2,1] ∨ v = [4,4,4,4,3,0]) ∧
+    (ts = [7,7] ∨ ts = [15])) ∨
   (Cnt.DistinctSizes37 v ∧ (ts = [7,11] ∨ ts = [11,7]))
 
 theorem Cnt.Checked37.group {v ts : List ℕ} (h : Cnt.Checked37 v ts) (i : Fin 6) :
     Cnt.Group 262 7 (Cnt.seven i) v ts := by
-  rcases h with ⟨rfl, rfl⟩ | ⟨rfl, rfl | rfl⟩ | ⟨hv, ht⟩
-  · fin_cases i
-    · exact cover3_02_0_7_7
-    · exact cover3_02_1_7_7
-    · exact cover3_02_2_7_7
-    · exact cover3_02_3_7_7
-    · exact cover3_02_4_7_7
-    · exact cover3_02_5_7_7
-  · fin_cases i
-    · exact cover3_05_0_7_7
-    · exact cover3_05_1_7_7
-    · exact cover3_05_2_7_7
-    · exact cover3_05_3_7_7
-    · exact cover3_05_4_7_7
-    · exact cover3_05_5_7_7
-  · fin_cases i
-    · exact cover3_05_0_15
-    · exact cover3_05_1_15
-    · exact cover3_05_2_15
-    · exact cover3_05_3_15
-    · exact cover3_05_4_15
-    · exact cover3_05_5_15
+  rcases h with ⟨hv, ht⟩ | ⟨hv, ht⟩
+  · rcases hv with rfl | rfl | rfl | rfl <;> rcases ht with rfl | rfl
+    · fin_cases i
+      · exact cover3_02_0_7_7
+      · exact cover3_02_1_7_7
+      · exact cover3_02_2_7_7
+      · exact cover3_02_3_7_7
+      · exact cover3_02_4_7_7
+      · exact cover3_02_5_7_7
+    · fin_cases i
+      · exact cover3_02_equalquad_0_15
+      · exact cover3_02_equalquad_1_15
+      · exact cover3_02_equalquad_2_15
+      · exact cover3_02_equalquad_3_15
+      · exact cover3_02_equalquad_4_15
+      · exact cover3_02_equalquad_5_15
+    · fin_cases i
+      · exact cover3_03_equalquad_0_7_7
+      · exact cover3_03_equalquad_1_7_7
+      · exact cover3_03_equalquad_2_7_7
+      · exact cover3_03_equalquad_3_7_7
+      · exact cover3_03_equalquad_4_7_7
+      · exact cover3_03_equalquad_5_7_7
+    · fin_cases i
+      · exact cover3_03_equalquad_0_15
+      · exact cover3_03_equalquad_1_15
+      · exact cover3_03_equalquad_2_15
+      · exact cover3_03_equalquad_3_15
+      · exact cover3_03_equalquad_4_15
+      · exact cover3_03_equalquad_5_15
+    · fin_cases i
+      · exact cover3_04_equalquad_0_7_7
+      · exact cover3_04_equalquad_1_7_7
+      · exact cover3_04_equalquad_2_7_7
+      · exact cover3_04_equalquad_3_7_7
+      · exact cover3_04_equalquad_4_7_7
+      · exact cover3_04_equalquad_5_7_7
+    · fin_cases i
+      · exact cover3_04_equalquad_0_15
+      · exact cover3_04_equalquad_1_15
+      · exact cover3_04_equalquad_2_15
+      · exact cover3_04_equalquad_3_15
+      · exact cover3_04_equalquad_4_15
+      · exact cover3_04_equalquad_5_15
+    · fin_cases i
+      · exact cover3_05_0_7_7
+      · exact cover3_05_1_7_7
+      · exact cover3_05_2_7_7
+      · exact cover3_05_3_7_7
+      · exact cover3_05_4_7_7
+      · exact cover3_05_5_7_7
+    · fin_cases i
+      · exact cover3_05_0_15
+      · exact cover3_05_1_15
+      · exact cover3_05_2_15
+      · exact cover3_05_3_15
+      · exact cover3_05_4_15
+      · exact cover3_05_5_15
   · rcases hv with rfl | rfl | rfl | rfl | rfl <;> rcases ht with rfl | rfl
     · fin_cases i
       · exact cover3_01_distinct_0_7_11
