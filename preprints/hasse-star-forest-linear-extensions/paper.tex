@@ -362,10 +362,10 @@ color\_roles\_extract}) and the moment identity forcing equal endpoint codes
 ({\code SelectableFlowMoments.encoded\_moments\_constant}). The explicit
 radices, the bounds on the items, sizes and queries, the prime search, the
 Chinese remainder reconstruction and the passage from $k$-cliques are
-checked too (Theorems J and K). Not formalized are the running time of the
-construction, of the search and of the lift, and the treedepth and
-treewidth of the query posets; so the hardness statement itself remains
-written.
+checked too (Theorems J and K). Lean checks a depth-$K+2$ elimination
+forest and connected bags of size at most $K+2$. The running time of
+construction, search and lifting remains open in Lean, as does the
+hardness statement.
 {\bf Completeness of the promised normal form.}\enspace The query family is
 \#W[1]-complete under FPT Turing reductions, by a reverse reduction to
 weighted multicolored clique counting modulo $p$. For supplied endpoint
@@ -486,10 +486,10 @@ theorem cliqueCount\_reduction (H : SimpleGraph V) (hk : 2 $\le$ k) :\par
 The audit instantiates the theorems on the smallest fixture, including the
 volume $1/20$ of its order polytope and its six linear extensions, and the
 combinatorial half on the smallest network and the reconstruction on
-the one-edge graph, prints the axioms of 221 key statements and inspects
-every declaration of the forty-six imported project modules: 1786
-declarations, 1367 of them theorems, depending only on
-{\code propext}, {\code Classical.choice} and {\code Quot.sound}. Earlier runs checked 40 modules. A fresh trust-zero
+the one-edge graph, prints the axioms of 233 key statements and inspects
+every declaration of the fifty-two imported project modules: 1881
+declarations, 1429 of them theorems, depending only on
+{\code propext}, {\code Classical.choice} and {\code Quot.sound}. Earlier runs checked 46 modules. A fresh trust-zero
 build and kernel replay cover the six new modules.
 
 \sub{Module map}
@@ -553,8 +553,14 @@ FactorGraph&10&6&partite graph and clique count\cr
 IntervalResidue&9&6&denominator bound and table residue\cr
 IntervalRecovery&11&3&extension count for arbitrary padding\cr
 IntervalSchedule&49&38&quadratic schedule and prefix sums\cr
+IntervalGraph&15&10&legal traces and clique residue\cr
+PrimeWindow&4&4&quadratic prime bound\cr
+IntervalCRT&18&5&exact count from clique queries\cr
+QueryDepth&41&29&elimination forest for the queries\cr
+QueryBags&9&7&connected bags and width bound\cr
+RatioGrid&8&7&ordered moments on a grid\cr
 \noalign{\vskip2pt}
-{\bf Total}&{\bf 1786}&{\bf 1367}&forty-six modules\cr}
+{\bf Total}&{\bf 1881}&{\bf 1429}&fifty-two modules\cr}
 \par\vskip2pt
 \sub{Scope}
 {\bf Residual edges.}\enspace
@@ -578,41 +584,60 @@ the number of labels and divide by $\prod_e d_e$ to recover the
 extension count modulo $p$. Lean checks this identity by Stanley and
 Fubini without requiring the special padding of the hardness construction.
 
-{\bf Factor graph.}\enspace
-Give every variable a unary factor. A running sum starts at zero and
-each step checks the old sum, one input and the new sum. Given a valid
-trace for every input, summing over the registers leaves precisely the
-product of unary weights on the unique trace for each input. For any
-covering system use the least residue of each local weight as its
-number of copies. Give each factor a colour and join copies across
-colours when their assignments agree on the overlap. Lean identifies
-the resulting multicoloured clique count with the compatible choice
-count. For $r$ factors of arity at most three on domains of size at most
-$n+1$, there are at most $r(n+1)^3(p-1)$ vertices.
+{\bf The graph.}\enspace
+Use $K$ blocks of $2K+1$ additions. At anchor $t$ add the $K+1$
+outgoing selected masses, charging $1+D_t$ on the cap slot, and the
+$K$ incoming unselected masses. Start the register at zero. Each step
+tests the old register, one slot and the new register. Give each
+variable a unary factor. There are $K(K+1)$ slots and one more
+register than additions, giving $r=5K^2+3K+1$ factors in total.
 
-{\bf The schedule.}\enspace
-Use $K$ blocks of $2K+1$ additions each. At anchor $t$ read the $K+1$
-outgoing slots, adding their selected masses and charging $1+D_t$ on
-the cap slot. Then read the $K$ incoming slots, adding their unselected
-masses. Empty slots contribute zero mass. The block total is $1+E_t$.
-For legal inputs the unique bounded trace therefore reads $Q_t$ at the
-end of this block. There are $K(K+1)$ slot variables, one more register
-than additions and one ternary test per addition. Including all unary
-factors gives $5K^2+3K+1$ colours.
+Give a slot its signed row entry for a legal value and zero otherwise.
+An illegal assignment contributes zero for every register assignment,
+even if the sum would overflow. A legal assignment has a unique trace
+on $[0,n]$, with register $Q_t$ at the end of block $t$. Weight this
+register by its reciprocal and all other registers by one, subject to
+the initial zero test. For each factor make one colour class, with as
+many copies of a local tuple as the least residue of its weight.
+Join copies of different colours when they agree on their overlap.
+The resulting multicoloured clique count modulo $p$ is exactly the
+table sum. The copy bound gives at most $r(n+1)^3(p-1)$ vertices.
 
 \nextpage
-\sub{Remaining steps}
-The schedule proves existence for legal inputs. The general factor sum
-uses a common domain and assumes a trace for every input. Connecting
-them still requires handling out-of-range choices and assigning the
-coefficient and reciprocal weights so that the clique count gives the
-table sum. Prime selection, reconstruction and bit costs for this
-reverse reduction remain to be checked.
+\sub{Recovery and graph bounds}
+Write $N$ for the cardinality of the node type. Chebyshev's bounds
+on $\psi$ give $\pi((8m)^2)\ge m$ for $m\ge1$. Indeed, put $q=(8m)^2$.
+If $\pi(q)+1\le m$, then
+\[
+q\log 2\le \psi(q)+\log(q+1)\le m\log q+1\le m(16m-2)+1,
+\]
+contradicting $\log 2>1/2$. Take $m=b+k+1$. Discarding integers
+through $b$ leaves $k$ distinct primes above $b$ and at most
+$64(b+k+1)^2$. Take $b=n+N+1$ and $k=N+1$. Their product exceeds
+$N!$, even for $N=0$. Thus the Chinese remainder lift of the scaled
+clique counts gives the exact number of extensions.
 
-The running time, treedepth and treewidth bounds and thus the hardness
-claim remain written. Neither the promised family's completeness nor the
-general \#W[P] upper bound is formalized in full. The regrouping assumes
-supplied intervals. The grid proof assumes a polynomial and degree bounds.
+For the hardness queries, put the anchors on a single path, attach
+all roots and padding labels below its last vertex, and attach each
+private predecessor below its root. With no anchors, roots start new
+trees. Every Hasse edge has comparable ends in this forest of depth
+at most $K+2$. A vertex's bag consists of itself and its ancestors.
+Each occurrence of a vertex connects to its own bag through bags
+containing it. The bags cover all edges and have size at most $K+2$,
+giving width at most $K+1$.
+
+{\bf Ordered grid.}\enspace
+Over the prime field put $X_i=\prod_{t\ge i}u_t$. Including
+$\prod_t u_t^t$, the exponent of $u_t$ for a monomial $X^a$ is
+$t+\sum_{i\le t}a_i$. If $K+\sum_i a_i\le n<p$, this is below $n$.
+Tensor quadrature therefore gives the ordered moment directly from
+grid evaluations. This argument assumes the polynomial and degree bound.
+
+\sub{Remaining steps}
+The feedback-only conversion for arbitrary residual forests remains
+open. The forest recurrence, its degree bound, Boolean compilation
+and general recovery are outstanding. Enumeration, bit costs and FPT
+running times remain open in Lean in the respective reductions.
 The search of 17 December 2026 has not been repeated. No priority is claimed.
 \sub{References}
 {\noteformat\raggedright\parskip=2pt

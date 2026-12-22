@@ -1,6 +1,8 @@
 # Counting linear extensions near Hasse star forests
 
-[Paper (9 pages)](paper.pdf) · [TeX](paper.tex) · [Lean](../../lean/MathProofs/HasseStarForest/OracleResidue.lean) · [Volume](../../lean/MathProofs/HasseStarForest/OraclePolytope.lean) · [Stanley](../../lean/MathProofs/HasseStarForest/StanleyIdentity.lean) · [Network](../../lean/MathProofs/HasseStarForest/CliqueNetworkBijection.lean) · [Residue](../../lean/MathProofs/HasseStarForest/CliqueNetworkResidue.lean) · [Reconstruction](../../lean/MathProofs/HasseStarForest/CliqueNetworkQuerySize.lean) · [Proof map](../../lean/docs/hasse-star-forest-linear-extensions.md) · [Verification](../../VERIFY-194.md)
+[Paper (11 pages)](paper.pdf) · [TeX](paper.tex) · [Lean](../../lean/MathProofs/HasseStarForest/OracleResidue.lean) · [Volume](../../lean/MathProofs/HasseStarForest/OraclePolytope.lean) · [Stanley](../../lean/MathProofs/HasseStarForest/StanleyIdentity.lean) · [Network](../../lean/MathProofs/HasseStarForest/CliqueNetworkBijection.lean) · [Residue](../../lean/MathProofs/HasseStarForest/CliqueNetworkResidue.lean) · [Reconstruction](../../lean/MathProofs/HasseStarForest/CliqueNetworkQuerySize.lean) · [Proof map](../../lean/docs/hasse-star-forest-linear-extensions.md) · [Verification](../../VERIFY-194.md)
+
+**Tranche 9.** For supplied positive forward intervals, `graph_residue` and `recover` recover the extension count from multicoloured clique counts using `PrimeSearch.window`. Here the two interval modules use the namespace `HasseStarForest.IntervalGrouping`. The query Hasse graphs have elimination forests of depth at most $K+2$ and connected bags of width at most $K+1$ (`QueryDepth.depth`, `QueryDepth.query_bags`). `OrderedIntegral.ratio_grid` handles a supplied polynomial with the required degree bound. The general forest recurrence and running-time proofs remain open. See the tranche 9 verification section for the current scope and counts.
 
 A [research record](../../research/reports/2026-11-29-hasse-star-forest-hardness/README.md) writes a reduction making the exact counting of linear extensions **#W[1]-hard** under FPT Turing reductions even when a supplied set of $O(k^2)$ anchors deletes the undirected Hasse graph down to a disjoint union of stars. The written proof is not a Lean theorem. This paper records what is checked: its **analytic step**, including the volume of the order polytope and Stanley's identity, its **combinatorial half**, the network of the reduction and the bijection between its conserving subsets and the multicolored cliques, and its **reconstruction**, the explicit network of every graph with its size bounds, the prime search and the Chinese remainder lift that recovers $k!$ times the number of $k$-cliques, without hypotheses.
 
@@ -19,7 +21,7 @@ Items are arcs between anchors with positive sizes; the query poset has an ancho
 * **Theorem J.** For a simple graph $H$ on $n$ vertices, the $k$-partite graph of $k$ labeled copies of its vertices, with the pairs of distinct adjacent vertices between any two copies, has exactly $k!$ times as many multicolored cliques as $H$ has $k$-cliques.
 * **Theorem K.** With $S=2(k+1)(N+1)^2$ and $k\ge2$, explicit radices give a network of every $k$-partite graph with code bound $N$: at most $S^{16}$ items, every size at most $S^{38}$, total size at most $S^{54}$, $K=k^2+1$ anchors. For every simple graph on $n$ vertices there are $k$ distinct primes above the prime bound and at most $2^kS^{56}$ ($N=n$) whose query posets have fewer than $2^kS^{59}$ labels and whose numbers of linear extensions, decoded by Theorem I, determine $k!$ times the number of $k$-cliques by the Chinese remainder lift.
 
-Every analytic step, the combinatorial half and the reconstruction are checked without hypotheses. Written only are the running time of the reduction (building the queries, finding the primes and computing the lift in FPT time), the treedepth and treewidth of the query posets, hence the #W[1]-hardness statement itself, the completeness of the normal form and the #W[P] upper bound.
+Every analytic step, the combinatorial half and the reconstruction are checked without hypotheses. Written only are the running time of the reduction (building the queries, finding the primes and computing the lift in FPT time), hence the #W[1]-hardness statement itself, the completeness of the normal form and the #W[P] upper bound.
 
 The first version of this note (17 December 2026) stated Theorem E with $\sum d$ in the place of $\prod d$ and under two hypotheses, in the paper and in the Lean definition `VolumeIdentity`; each item's root integral contributes $1/d_e$, so the factor is the product. The smallest fixture has one unit item and does not distinguish the two. The correction is recorded in the verification. The version of 20 December 2026 adds Theorems G, H and I and their four modules; the version of 22 December 2026 adds Theorems J and K and their eleven modules.
 
@@ -160,7 +162,7 @@ example {V : Type} [Fintype V] [DecidableEq V] (H : SimpleGraph V) {k : ℕ} (hk
 
 ## Rebuilding the paper
 
-The diagram is drawn with raw PDF operators inside the TeX source. The paper is LaTeX with Latin Modern fonts, built here with Tectonic 0.17.0 in untrusted mode from a local copy of its file bundle. Two fresh builds with a fixed timestamp produced identical nine-page PDFs, also identical to the committed file. From this directory, let `S` be a fresh absolute scratch directory on the project volume, `T` the Tectonic executable and `C` a cached bundle directory for `TECTONIC_CACHE_DIR`.
+The diagram is drawn with raw PDF operators inside the TeX source. The paper is LaTeX with Latin Modern fonts, built here with Tectonic 0.17.0 in untrusted mode from a local copy of its file bundle. Two fresh builds with a fixed timestamp produced identical eleven-page PDFs, also identical to the committed file. From this directory, let `S` be a fresh absolute scratch directory on the project volume, `T` the Tectonic executable and `C` a cached bundle directory for `TECTONIC_CACHE_DIR`.
 
 ```bash
 set -euo pipefail
@@ -186,8 +188,8 @@ exec 9<&-
 
 | File | SHA-256 |
 |---|---|
-| [paper.tex](paper.tex) | `d128ac4dc93b3bbfffc614a0dc3128481c2a2920bef2d2295bcd3f0eb50004a0` |
-| [paper.pdf](paper.pdf) | `351473ba9d6f01bdd7ac29a0c1b204bc9eab1bf6068497e615ecced15b40f560` |
+| [paper.tex](paper.tex) | `313b87a0e0944aecf141e25aa181ac856bc591abe329f7075d63a8c9262bfaed` |
+| [paper.pdf](paper.pdf) | `72ece0cf3bc379059cf8831f5f8beae08eaad6b90e73a669be91c8eb183c6903` |
 
 ## Citation
 
