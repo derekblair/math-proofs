@@ -131,4 +131,48 @@ theorem leaf_zero (r : leaf f B (ι := ι) i ρ s z t c) : c = 0 := by
   have e := Exec.bound (k := 0) (fun j => nomatch j) r
   simpa [SCmd.calls_ofCmd] using e
 
+def UniqueCalls (H : Handler A D ι P) :=
+  ∀ i ρ s z z' t t' c c', H i ρ s z t c → H i ρ s z' t' c' → z = z' ∧ t = t' ∧ c = c'
+
+theorem Exec.det (h : UniqueCalls H) {s₂ : Store D} {t₂ c₂ : ℕ}
+    (h₁ : Exec f H p s z t c) (h₂ : Exec f H p s s₂ t₂ c₂) :
+    z = s₂ ∧ t = t₂ ∧ c = c₂ := by
+  induction h₁ generalizing s₂ t₂ c₂ with
+  | nop => cases h₂; exact ⟨rfl,rfl,rfl⟩
+  | gate => cases h₂; exact ⟨rfl,rfl,rfl⟩
+  | seq _ _ ih₁ ih₂ =>
+    cases h₂ with
+    | seq a b =>
+      obtain ⟨rfl,rfl,rfl⟩ := ih₁ a
+      obtain ⟨rfl,rfl,rfl⟩ := ih₂ b
+      exact ⟨rfl,rfl,rfl⟩
+  | yes ha _ ih =>
+    cases h₂ with
+    | yes _ b => obtain ⟨rfl,rfl,rfl⟩ := ih b; exact ⟨rfl,rfl,rfl⟩
+    | no hb _ => rw [ha] at hb; contradiction
+  | no ha _ ih =>
+    cases h₂ with
+    | yes hb _ => rw [ha] at hb; contradiction
+    | no _ b => obtain ⟨rfl,rfl,rfl⟩ := ih b; exact ⟨rfl,rfl,rfl⟩
+  | exit ha =>
+    cases h₂ with
+    | exit => exact ⟨rfl,rfl,rfl⟩
+    | step hb _ _ => rw [ha] at hb; contradiction
+  | step ha _ _ ih₁ ih₂ =>
+    cases h₂ with
+    | exit hb => rw [ha] at hb; contradiction
+    | step _ a b =>
+      obtain ⟨rfl,rfl,rfl⟩ := ih₁ a
+      obtain ⟨rfl,rfl,rfl⟩ := ih₂ b
+      exact ⟨rfl,rfl,rfl⟩
+  | call a =>
+    cases h₂ with
+    | call b =>
+      obtain ⟨rfl,rfl,rfl⟩ := h _ _ _ _ _ _ _ _ _ a b
+      exact ⟨rfl,rfl,rfl⟩
+
+theorem leaf_unique (f : A → D) (B : ι → Cmd (P ⊕ A)) : UniqueCalls (leaf f B) := by
+  intro i ρ s z z' t t' c c' a b
+  exact Exec.det (fun j => nomatch j) a b
+
 end ATSPCore.Cells

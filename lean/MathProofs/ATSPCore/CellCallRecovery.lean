@@ -82,4 +82,11 @@ theorem cell_direct_fallback (o : Emit.Order V) (J K : ℕ) :
     ((recovery_calls o J K _ j run).trans
       (Nat.mul_le_mul_right _ (Nat.add_le_add_right cost 1)))⟩
 
+theorem recovery_unique (o : Emit.Order V) (c : Arithmetic e) (j : ℕ) :
+    UniqueCalls (recoveryHandler I b o c j) := by
+  intro i ρ s z z' t t' d d' a a'
+  cases i with
+  | none => exact Exec.det (leaf_unique id (firstBody I c)) a a'
+  | some i => exact leaf_unique id (recoverBody V I b e o) i ρ _ _ _ _ _ _ _ a a'
+
 end ATSPCore.Cells

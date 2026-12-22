@@ -43,6 +43,7 @@ import MathProofs.ATSPCore.CellShareFallbackKit
 import MathProofs.ATSPCore.CellCompact
 import MathProofs.ATSPCore.CellShareWord
 import MathProofs.ATSPCore.CellShareFall
+import MathProofs.ATSPCore.CellCallRecovery
 
 /-! Exact structured-core tour solver and component bounds.
 See the preprint and verification record for resource assumptions. -/
