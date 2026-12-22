@@ -115,4 +115,40 @@ theorem tryPattern_filter [DecidableEq V] (xs : List V) (G : V → V → Prop)
     · simp [List.filter,smallSides,h,List.findSome?,tryPattern] at ih ⊢
       exact ih
 
+theorem pts_inList {D : α → List ℕ} {X : α → ℕ} (d : PTS M D) (x : PTS M X) :
+    PTS M fun a => decide (X a ∈ (D a).toFinset) := by
+  refine (pts_anyB d (PTS.eq' PTS.snd (pts_up x))).of_eq fun a => ?_
+  apply Bool.eq_iff_iff.mpr
+  simp
+
+theorem pts_listing {L D : α → List ℕ} (l : PTS M L) (d : PTS M D) :
+    PTS M fun a => listing (L a) (D a).toFinset :=
+  PTS.filter₂ l (pts_inList (pts_up d) PTS.snd)
+
+theorem pts_links {L D : α → List ℕ} {G : α → List (List Bool)}
+    (l : PTS M L) (d : PTS M D) (g : PTS M G) :
+    PTS M fun a => links (L a) (fun x y => entry (G a) x y) (D a).toFinset := by
+  have r := pts_up (β := ℕ × ℕ) g
+  have pred := (pts_inList (pts_up (β := ℕ × ℕ) d) PTS.snd.fst').and'
+    ((pts_inList (pts_up d) PTS.snd.snd').and'
+      ((pts_entry r PTS.snd.fst' PTS.snd.snd').or' (pts_entry r PTS.snd.snd' PTS.snd.fst')))
+  have edges := PTS.filter₂ (P := fun a (e : ℕ × ℕ) =>
+    decide (e.1 ∈ (D a).toFinset) && (decide (e.2 ∈ (D a).toFinset) &&
+    (entry (G a) e.1 e.2 || entry (G a) e.2 e.1))) (PTS.product' l l) pred
+  refine (PTS.map₂ (F := fun _ e => ((e.1,true),(e.2,false))) edges
+    ((PTS.snd.fst'.pair (PTS.const true)).pair (PTS.snd.snd'.pair (PTS.const false)))).of_eq
+      fun a => ?_
+  simp [links]
+
+theorem pts_network {L D : α → List ℕ} {G : α → List (List Bool)} {K : α → ℕ}
+    (l : PTS M L) (d : PTS M D) (g : PTS M G) (k : PTS M K) :
+    PTS M fun a => network (L a) (fun x y => entry (G a) x y) (K a) (D a).toFinset := by
+  have base := PTS.map₂ (F := fun _ (x : ℕ) => ((x,false),(x,true))) (pts_listing l d)
+    ((PTS.snd.pair (PTS.const false)).pair (PTS.snd.pair (PTS.const true)))
+  have copies := PTS.flatMap₂ (F := fun a _ =>
+    links (L a) (fun x y => entry (G a) x y) (D a).toFinset)
+    (PTS.range' (k.add (PTS.const 1))) (pts_up (pts_links l d g))
+  refine (PTS.append' base copies).of_eq fun a => ?_
+  simp [network,List.flatMap_def,List.map_const']
+
 end HasseJump.Frontier
