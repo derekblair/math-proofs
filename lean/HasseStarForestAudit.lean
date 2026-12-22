@@ -20,6 +20,7 @@ import MathProofs.HasseStarForest.CliqueNetworkRadix
 import MathProofs.HasseStarForest.CliqueNetworkScale
 import MathProofs.HasseStarForest.McliqueOfCliques
 import MathProofs.HasseStarForest.CliqueCountReduction
+import MathProofs.HasseStarForest.CliqueNetworkQuerySize
 
 /-! Check the assembled analytic step of PR #194 with every predicate expanded, instantiate it on
 the smallest fixture of the dossier's replay (including the volume of its order polytope and the
@@ -503,7 +504,58 @@ example {k : ℕ} (G : HasseStarForest.PartiteClique.PartiteGraph k) (hk : 2 ≤
       2 ^ 16 * (k + 1) ^ 16 * (G.N + 1) ^ 32 :=
   HasseStarForest.CliqueNetwork.mkNetwork_card_le_poly G hk
 
+/-- **The reduction with the sizes of its queries**, as printed in the preprint README. -/
+example {V : Type} [Fintype V] [DecidableEq V] (H : SimpleGraph V) {k : ℕ} (hk : 2 ≤ k) :
+    ∃ (p : Fin k → ℕ) (hp : ∀ i, (p i).Prime) (hinj : Function.Injective p),
+      (∀ i, HasseStarForest.CliqueNetwork.primeBound
+        (HasseStarForest.CliqueNetwork.mkNetwork
+          (HasseStarForest.PartiteClique.ofSimpleGraph H k) hk) < p i) ∧
+      (∀ i, p i ≤ 2 ^ k * (HasseStarForest.CliqueNetwork.scale k (Fintype.card V)) ^ 56) ∧
+      1 + 2 * (HasseStarForest.CliqueNetwork.mkNetwork
+        (HasseStarForest.PartiteClique.ofSimpleGraph H k) hk).m + k = k ^ 2 + 1 ∧
+      (∀ i, HasseStarForest.CliqueNetwork.oracleSize
+        (HasseStarForest.CliqueNetwork.mkNetwork
+          (HasseStarForest.PartiteClique.ofSimpleGraph H k) hk) (p i) <
+        2 ^ k * (HasseStarForest.CliqueNetwork.scale k (Fintype.card V)) ^ 59) ∧
+      k.factorial * HasseStarForest.PartiteClique.kcliqueCount H k =
+        HasseStarForest.ChineseRemainder.crtLift p (fun i =>
+          @HasseStarForest.CliqueNetwork.decoder k (HasseStarForest.PartiteClique.ofSimpleGraph H k)
+            (HasseStarForest.CliqueNetwork.mkNetwork
+              (HasseStarForest.PartiteClique.ofSimpleGraph H k) hk) (p i) ⟨hp i⟩
+            (HasseStarForest.OracleResidue.extensionCount
+              (HasseStarForest.CliqueNetwork.mkNetwork
+                (HasseStarForest.PartiteClique.ofSimpleGraph H k) hk).src
+              (HasseStarForest.CliqueNetwork.mkNetwork
+                (HasseStarForest.PartiteClique.ofSimpleGraph H k) hk).dst
+              (HasseStarForest.CliqueNetwork.mkNetwork
+                (HasseStarForest.PartiteClique.ofSimpleGraph H k) hk).d
+              (HasseStarForest.CliqueNetwork.mkNetwork
+                (HasseStarForest.PartiteClique.ofSimpleGraph H k) hk).T (p i))) hp hinj :=
+  HasseStarForest.CliqueNetwork.cliqueCount_reduction H hk
+
+/-- The reduction instantiated on the one-edge graph: two queries with `5` anchors each. -/
+example : ∃ (p : Fin 2 → ℕ) (hp : ∀ i, (p i).Prime) (hinj : Function.Injective p),
+      (∀ i, primeBound (mkNetwork (ofSimpleGraph fxH 2) (by decide)) < p i) ∧
+      (∀ i, p i ≤ 2 ^ 2 * (scale 2 2) ^ 56) ∧
+      1 + 2 * (mkNetwork (ofSimpleGraph fxH 2) (by decide)).m + 2 = 2 ^ 2 + 1 ∧
+      (∀ i, oracleSize (mkNetwork (ofSimpleGraph fxH 2) (by decide)) (p i) <
+        2 ^ 2 * (scale 2 2) ^ 59) ∧
+      Nat.factorial 2 * kcliqueCount fxH 2 =
+        crtLift p (fun i => @decoder 2 (ofSimpleGraph fxH 2)
+          (mkNetwork (ofSimpleGraph fxH 2) (by decide)) (p i) ⟨hp i⟩
+          (OracleResidue.extensionCount (mkNetwork (ofSimpleGraph fxH 2) (by decide)).src
+            (mkNetwork (ofSimpleGraph fxH 2) (by decide)).dst
+            (mkNetwork (ofSimpleGraph fxH 2) (by decide)).d
+            (mkNetwork (ofSimpleGraph fxH 2) (by decide)).T (p i))) hp hinj :=
+  cliqueCount_reduction fxH (by decide)
+
 /-! ### Axioms of the assembled statements -/
+
+#print axioms CliqueNetwork.oracleSize_lt
+#print axioms CliqueNetwork.anchorCount_mkNetwork
+#print axioms CliqueNetwork.primeBound_mkNetwork_le
+#print axioms CliqueNetwork.oracleSize_mkNetwork_lt
+#print axioms CliqueNetwork.cliqueCount_reduction
 
 #print axioms PartiteClique.card_pair
 #print axioms PartiteClique.mcliqueCount_card
@@ -700,5 +752,5 @@ open Lean
             throwError "Nonstandard dependency {a} from {n}"
           unless seen.contains a do seen := seen.push a
       IO.println s!"checked {name} {data.constNames.size} {thms - before}"
-  if mods != 32 || decls == 0 then throwError "Expected 32 project modules, found {mods}"
+  if mods != 33 || decls == 0 then throwError "Expected 33 project modules, found {mods}"
   IO.println s!"modules={mods} declarations={decls} theorems={thms} axioms={seen}"

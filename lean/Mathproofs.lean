@@ -243,5 +243,6 @@ import MathProofs.HasseStarForest.CliqueNetworkFamilies
 import MathProofs.HasseStarForest.CliqueNetworkRadix
 import MathProofs.HasseStarForest.CliqueNetworkScale
 import MathProofs.HasseStarForest.CliqueCountReduction
+import MathProofs.HasseStarForest.CliqueNetworkQuerySize
 -- Hasse-treedepth reduction for counting linear extensions (PR #191).
 import MathProofs.HasseTreedepth
