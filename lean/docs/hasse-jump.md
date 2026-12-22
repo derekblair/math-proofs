@@ -173,3 +173,9 @@ In namespace `HasseJump.Binary`, `answer_correct` and `answer_time` concern the 
 [WidthCheck](../MathProofs/HasseJump/WidthCheck.lean) proves `exists_checkWidth` and `exists_checkParentsWidth` on coded graphs. The corresponding `pts_checkWidth` and `pts_checkParentsWidth` bound one verification in every cost model, including closure for the latter. Acceptance concerns the decoded relation. The checker permits redundant entries and self pointers. Neither enumeration has the target width dependence.
 
 In Frontier, `top_connected` finds a vertex above every member of a nonempty connected set. Theorem `balanced_bag` uses this to prove that a smallest subtree holding more than half the marks supplies a balanced separator. The empty separator suffices if no subtree is heavy.
+
+## Binary schedules and recovery (tranche 14)
+
+[Split](../MathProofs/HasseJump/Split.lean) groups components into two sides with a three-quarter terminal bound. Theorem `plan_exists` uses at most |D ∖ B| forks for region D with required interface B. It bounds bag size by 5(t+1)+1. The separate routing list at a fork records its left region.
+
+`Schedule.eval` routes arcs to leaves, introduces them using weighted arc steps and absorbs child tables at each fork. The induction in `compile_plan` proves the endpoint conditions. Theorems `width_optimal` and `width_recovery` give one schedule valid for every weight function, including on the empty order. The latter returns a vertex list by score refinement and realization. Schedule existence uses a width witness. Efficient construction and the binary runtime on these schedules remain open.
