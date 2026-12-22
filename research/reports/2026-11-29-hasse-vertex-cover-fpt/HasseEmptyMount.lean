@@ -129,13 +129,13 @@ theorem frame (h : Points.order I j = []) (hc : Clear B) :
     apply separated
     unfold layout
     split_ifs <;> simp
-  · intro u; cases u <;> exact ⟨by intro h; cases h,by intro h; cases h⟩
+  · intro u; cases u <;> decide
   · intro u hu
     cases u <;> first | exact hc.lag _ | exact False.elim (hu (by decide))
   · intro u hu
     simp only [List.mem_cons,List.not_mem_nil,or_false,not_or] at hu
     unfold layout
-    rw [if_neg hu.1,if_neg hu.2]
+    rw [ite_eq_right hu.1,ite_eq_right hu.2]
     split_ifs <;> first | rfl | exact hc.grid _
   · rfl
   · exact hc.out
