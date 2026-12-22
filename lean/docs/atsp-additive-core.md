@@ -137,6 +137,8 @@ Producing a program, a command or a description of a program from the dimensions
 - [CellCall](../MathProofs/ATSPCore/CellCall.lean) extends the machine with direct calls. `exec_iff` transfers runs in both directions, `Exec.det` proves determinism under deterministic handlers and `Exec.bound` counts dynamic calls.
 - [CellCallRecovery](../MathProofs/ATSPCore/CellCallRecovery.lean) executes search and fallback calls, with arithmetic calls inside the fallback. `cell_direct_fallback` gives the packed answer and charges one extra step per invocation.
 
+- [CellRanks](../MathProofs/ATSPCore/CellRanks.lean) proves that the serialized enumeration ranks depend only on cardinality and word width. `packedTest_run` writes the exact `testBits` image using one maximal rank table and the selected relocated gate writer. `packedTest_unique`, `packedTest_size` and `packedTest_uses` give identification, code and workspace bounds.
+
 ## Recursion and counting
 
 - [Word](../MathProofs/ATSPCore/Word.lean) and [Midpoint](../MathProofs/ATSPCore/Midpoint.lean) abstract a word as a permutation and a run of a weighted finite-state machine. `Word.correct` compares the computed answer to literal runs when the word size is at most $2^k$. `Word.calls_bound` gives $4^q(1+4R)^k$ for the branching recurrence on $q$ letters and $R$ states. The packed-path encoding uses this result. The streaming version uses the same recurrence.

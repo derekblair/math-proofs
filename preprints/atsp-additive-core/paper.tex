@@ -572,6 +572,16 @@ input port numbers by position count, and command trees whose
 shapes and relocations may vary with the index. Constructing the
 alternatives themselves remains uncharged.
 
+For the candidate test, the port table can be shared too. With
+$q$ bits per port and $c_j$ inputs, the table lists the binary
+ranks $0,\ldots,c_j-1$ in enumeration order. Since $c_j$ is
+nondecreasing, one table of $qc_k$ bits suffices. Each bit is
+written conditionally on a threshold of the decoded index, leaving
+the unused suffix intact. The same decoder selects a gate image
+of length $G_j$ relocated by $qc_j$ cells. This gives the original
+packed image in at most $2(k+1)(w+1)+qc_k+G_j$ steps. The writer
+still contains the gate alternatives and their offsets.
+
 Stored calls share search nets across levels, one fallback across
 recovery branches and two arithmetic bodies across midpoint nodes
 and fallback guesses. An extension of the cell machine executes calls
