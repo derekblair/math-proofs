@@ -239,6 +239,41 @@ theorem mem_storeIn_of_prefix (q : RunIn) (k : ℕ) {T : Table}
   rw [storeIn, store_eq, ← List.take_append_drop k (List.range q.2.2.length), List.foldl_append]
   exact (prefix_foldl_storeStep _ _ _ _ _).subset hT
 
+/-! ### The value on valid inputs -/
+
+theorem run_map {V W : Type*} [DecidableEq V] [DecidableEq W] {φ : V → W}
+    (hφ : Function.Injective φ) {cov : V → V → Bool} {cov' : W → W → Bool}
+    (hcov : ∀ x y, cov' (φ x) (φ y) = cov x y) (U : ℕ → List State) (v0 : V) (S : Schedule V) :
+    run U cov' (φ v0) (mapS φ S) = run U cov v0 S := by
+  unfold run
+  rw [store_map hφ hcov, show (mapS φ S).length = S.length from List.length_map _]
+  simp only [getD_mapS, List.length_map]
+
+theorem run_congrU {V : Type*} [DecidableEq V] {U U' : ℕ → List State} (cov : V → V → Bool)
+    (v0 : V) (S : Schedule V) (hU : ∀ p ∈ S, U (p.2.length + 1) = U' (p.2.length + 1)) :
+    run U cov v0 S = run U' cov v0 S := by
+  unfold run
+  rw [store_congrU cov v0 S hU]
+
+/-- **The programme on coded inputs computes the greatest number of bumps**: on a schedule of
+an elimination forest of the covers of a strict order on `Fin n`, read as numbers, with the
+covers read from rows and the universes of states beyond every bag. -/
+theorem runIn_eq_maxBumps {n : ℕ} (hn : 0 < n) {lt : Fin n → Fin n → Prop} [DecidableRel lt]
+    [IsStrictOrder (Fin n) lt] {parent : Fin n → Option (Fin n)} {S' : Schedule (Fin n)}
+    (hcomp : ∀ x y, coversB lt x y = true → Anc parent x y ∨ Anc parent y x)
+    (hS : IsSched parent S') {q : RunIn} (hSq : q.2.2 = mapS Fin.val S')
+    (hR : ∀ x y : Fin n, entry q.2.1 x y = coversB lt x y)
+    (hlen : ∀ p ∈ S', p.2.length + 1 < q.1.length)
+    (hU : q.1 = (List.range q.1.length).map allStates) :
+    runIn q = maxBumps (R := lt) Finset.univ := by
+  rw [runIn, hSq]
+  refine Eq.trans (run_map (φ := Fin.val) Fin.val_injective (cov := coversB lt) (fun x y => hR x y)
+    _ ⟨0, hn⟩ S') ?_
+  rw [run_congrU (U' := allStates) _ _ _ fun p hp => by
+    rw [hU, getD_of_lt _ (by rw [List.length_map, List.length_range]; exact hlen p hp),
+      List.getElem_map, List.getElem_range]]
+  exact run_eq_maxBumps hcomp hS _
+
 /-! ### The running time on valid inputs -/
 
 /-- The valid inputs, coded as inputs. -/
@@ -311,5 +346,88 @@ theorem pts_runIn : PTS M fun x : ValidRunIn => runIn x.1 := by
   exact (PTS.sum' (PTS.map₂ hroots hmax)).of_eq fun x => run_eq_storeIn x.1
 
 end Time
+
+/-! ### The size of the universes and the time bound -/
+
+theorem csize_le_of_entries {l : List ℕ} {m : ℕ} (h : ∀ x ∈ l, x < m) :
+    csize l ≤ l.length * m + l.length + 1 := by
+  rw [csize_list]
+  have := sum_map_le_of_mem (l := l) (v := csize) (B := m) fun x hx => by
+    rw [csize_nat]; exact h x hx
+  omega
+
+theorem csize_bools (l : List Bool) : csize l ≤ 3 * l.length + 1 := by
+  rw [csize_list]
+  have := sum_map_le_of_mem (l := l) (v := csize) (B := 2) fun x _ => csize_bool_le x
+  omega
+
+theorem csize_mem_allStates {b : ℕ} {s : State} (h : s ∈ allStates b) : csize s ≤ (b + 4) ^ 2 := by
+  obtain ⟨hg, hi, ho⟩ := (mem_allStates b s).1 h
+  obtain ⟨hgl, hgx⟩ := (mem_vecs _ _ _).1 ((mem_allCodes _ _).1 hg).1
+  have h1 := csize_le_of_entries hgx
+  have h2 := csize_bools s.ib
+  have h3 := csize_bools s.ob
+  rw [(mem_bitVecs _ _).1 hi] at h2
+  rw [(mem_bitVecs _ _).1 ho] at h3
+  rw [hgl] at h1
+  rw [csize_state]
+  nlinarith
+
+theorem csize_allStates (b : ℕ) : csize (allStates b) ≤ b ^ b * 4 ^ b * ((b + 4) ^ 2 + 1) + 1 := by
+  rw [csize_list]
+  have h1 := sum_map_le_of_mem (l := allStates b) (v := csize) fun s hs => csize_mem_allStates hs
+  have h2 := length_allStates_le b
+  have h3 : (allStates b).length * (b + 4) ^ 2 ≤ b ^ b * 4 ^ b * (b + 4) ^ 2 :=
+    Nat.mul_le_mul_right _ h2
+  nlinarith
+
+/-- The bound on the size of the universes of states for the bags of fewer than `D` positions:
+`2^{O(D log D)}`. -/
+def univBound (D : ℕ) : ℕ := D * (D ^ D * 4 ^ D * ((D + 4) ^ 2 + 1) + 1) + D + 1
+
+theorem csize_univ (D : ℕ) : csize ((List.range D).map allStates) ≤ univBound D := by
+  rw [csize_list, List.map_map, List.length_map, List.length_range]
+  have h : ∀ b ∈ List.range D, (csize ∘ allStates) b ≤ D ^ D * 4 ^ D * ((D + 4) ^ 2 + 1) + 1 := by
+    intro b hb
+    have hb' : b ≤ D := le_of_lt (List.mem_range.1 hb)
+    refine (csize_allStates b).trans (Nat.succ_le_succ (Nat.mul_le_mul (bound_mono hb') ?_))
+    exact Nat.succ_le_succ (Nat.pow_le_pow_left (by omega) 2)
+  have := sum_map_le_of_mem h
+  rw [List.length_range] at this
+  unfold univBound
+  omega
+
+/-- **The running time of the programme**, in every cost model: on a valid input whose universes
+are those of the bags of fewer than `D` positions, the time is at most
+`C · (univBound D + 2)^e · (s + 1)^e`, where `s` is the size of the code of the relation of arcs and
+the schedule, and `univBound D = 2^{O(D log D)}`. -/
+theorem runIn_time (M : CostModel) :
+    ∃ (t : ValidRunIn → ℕ) (C e : ℕ), M.Runs (fun x : ValidRunIn => runIn x.1) t ∧
+      ∀ x : ValidRunIn, t x ≤ C * (univBound x.1.1.length + 2) ^ e * (csize x.1.2 + 1) ^ e := by
+  obtain ⟨t, ht, C, e, hC⟩ := (pts_runIn (M := M)).1
+  refine ⟨t, C, e, ht, fun x => (hC x).trans ?_⟩
+  obtain ⟨n, parent, S', hS, hSq, hasym, hlen, hU⟩ := x.2
+  have hK : csize x.1.1 ≤ univBound x.1.1.length := by
+    rw [hU]; exact (csize_univ _).trans (by rw [List.length_map, List.length_range])
+  have hx : csize x = csize x.1.1 + csize x.1.2 + 1 := rfl
+  rw [Nat.mul_assoc, ← mul_pow]
+  refine Nat.mul_le_mul_left _ (Nat.pow_le_pow_left ?_ e)
+  rw [hx]
+  nlinarith
+
+/-- The programme as a parameterized computation: the instances are the valid inputs, the
+parameter is the number of universes (more than the largest bag), and the size is the size of
+the code of the relation of arcs and the schedule. -/
+def runProblem : Parameterized where
+  I := ValidRunIn
+  size x := csize x.1.2
+  param x := x.1.1.length
+
+/-- **The programme is FPT** in every cost model, with the universes of states for the bags as
+part of the input (they depend on the parameter only, and their size is at most
+`univBound D`). -/
+theorem fpt_runIn (M : CostModel) : FPTComputable M runProblem fun x : ValidRunIn => runIn x.1 := by
+  obtain ⟨t, C, e, ht, hb⟩ := runIn_time M
+  exact ⟨t, ht, fun D => C * (univBound D + 2) ^ e, e, hb⟩
 
 end HasseJump
