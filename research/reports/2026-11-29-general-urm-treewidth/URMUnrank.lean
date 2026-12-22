@@ -28,7 +28,7 @@ theorem partition (S : Finset (Finset E)) (R A : Finset E) (e : E) :
     simp only [fiber,mem_filter,insert_subset_iff]
     tauto
   rw [h₀,h₁,add_comm]
-  exact card_filter_add_card_filter_not _ _
+  exact card_filter_add_card_filter_not _
 
 variable {S : Finset (Finset E)} {count : Finset E → Finset E → ℕ}
 
@@ -83,7 +83,7 @@ theorem bijection (hc : ∀ R A, count R A = (fiber S R A).card)
   have inj := card_image_iff.mp (show ((range (count R A)).image
     (unrank count es R A)).card = (range (count R A)).card by rw [img,card_range,hc])
   rw [← img,coe_image]
-  exact ⟨Set.mapsTo_image _ _,inj,Set.surjOn_image⟩
+  exact ⟨Set.mapsTo_image _ _,inj,Set.surjOn_image _ _⟩
 
 end URMUnrank
 #print axioms URMUnrank.partition

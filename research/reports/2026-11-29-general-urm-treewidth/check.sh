@@ -2,7 +2,7 @@
 set -euo pipefail
 dir="$(cd "$(dirname "$0")" && pwd)"
 repo="$(cd "$1" && pwd)"
-(cd "$repo" && lake env lean "$dir/URMThresholdCompression.lean" && lake env lean "$dir/URMRankRefinement.lean" && lake env lean "$dir/URMSignedRank.lean")
+(cd "$repo" && lake build MathProofs.URMTreewidth.Mandatory && lake env lean "$dir/URMRankRefinement.lean" && lake env lean "$dir/URMSignedRank.lean")
 olean_dir="$(mktemp -d)"
 trap 'rm -rf "$olean_dir"' EXIT
 (
@@ -10,10 +10,11 @@ trap 'rm -rf "$olean_dir"' EXIT
   lake env bash -c '
     set -euo pipefail
     export LEAN_PATH="$1:$LEAN_PATH"
-    for file in URMCohort URMBridgeVerifier URMRankCertificate; do
-      lean --root="$2" -o "$1/$file.olean" "$2/$file.lean"
+    for file in URMCohort URMBridgeVerifier URMRankCertificate URMRankExistence \
+        URMKotzigTransfer URMThresholdCompression URMForestLift URMRecompression \
+        URMOptimumFilter URMUnrank; do
+      lean --trust=0 --root="$2" -o "$1/$file.olean" "$2/$file.lean"
     done
-    lean --root="$2" "$2/URMRankExistence.lean"
   ' _ "$olean_dir" "$dir"
 )
 export PYTHONDONTWRITEBYTECODE=1
