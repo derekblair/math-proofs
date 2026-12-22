@@ -56,7 +56,15 @@ bytecode writes disabled. All comparisons passed.
 | Signed Euler | 4,241 endpoint graphs, 250 path-order histograms |
 | Signed join | 120 two-child histograms, 3,913 compatible merged orders |
 
-The five public theorem axiom queries and 20 dossier queries use only
+All 17 canonical project modules including the umbrella and all seven
+dossier modules compiled at trust zero. Both
+`leanchecker --fresh MathProofs.URMTreewidth.Recover` and
+`leanchecker --fresh MathProofs.URMTreewidth` exited successfully.
+The latter replayed the complete import closure after a parallel
+per-module attempt failed reading a standard-library file. Each dossier
+module passed individual kernel replay from its imports.
+
+The five new public theorem axiom queries and 20 dossier queries use only
 subsets of `propext`, `Classical.choice`, `Quot.sound`. The nine proof
 files have zero occurrences of `sorry`, `admit`, `native_decide` or
 custom axiom declarations. Two cached Tectonic renders produced the same
