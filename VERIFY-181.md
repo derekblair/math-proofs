@@ -336,6 +336,34 @@ replaying MathProofs.ATSPCore
 REPLAYED=1
 ```
 
+### Tranche 20 verification and manuscript
+
+The starting local head was `f4343ca3cf`. The remote branch initially advertised `a83e874287` and fast-forwarded to the local head before the new checkpoints. Master `0129199622` was already an ancestor. Lean final `679cc1a626` includes compact recovery, midpoint sharing and nested fallback expansion. The PR remains partial.
+
+On 22 December 2026 the first locked attempt stopped during replay of CellCompact at the additional Lean memory limit. The successful fresh run held `/tmp/math-lean-build.lock` from 13:00:28 through 13:00:50 UTC with 125 GiB free at entry, the lane's 4 GiB cgroup limit and a 300-second timeout. Development checks were separate and unlocked. Lean 4.35.0 rebuilt the three new modules and the aggregate sequentially in a new output directory with `--trust=0 -DwarningAsError=true`, using unchanged dependency objects from tranche 19 and its tranche 18 base. The kernel replay driver checked each in a separate process. Earlier replays stand for unchanged modules and originals.
+
+The fresh library audit checked 191 modules, 9,434 declarations, 5,763 theorem declarations, 1,706 named axiom prints and 48 compiled programs. Only `propext`, `Classical.choice` and `Quot.sound` occur. All 199 Lean files changed against master had zero whole-word matches for `sorry`, `admit` or `native_decide`.
+
+Two independent cached-only untrusted Tectonic 0.17.0 renders with the tranche 18 epoch matched byte for byte. The paper distinguishes stored calls from execution of the inlined commands.
+
+| File | SHA-256 |
+|---|---|
+| [paper.pdf](preprints/atsp-additive-core/paper.pdf), 11 pages, 92,614 bytes | `2cdd812c2dceb1fe3c8574f31fcd365315a7bc61290b7db27248a76b63fc2bcf` |
+| [paper.tex](preprints/atsp-additive-core/paper.tex) | `e7ac847da25855929f392ff5c2ea12b10d38b160a581519d2073e9f25bad3ddc` |
+
+## Tranche 20 kernel replay
+
+```text
+replaying MathProofs.ATSPCore.CellCompact
+REPLAYED=1
+replaying MathProofs.ATSPCore.CellShareWord
+REPLAYED=1
+replaying MathProofs.ATSPCore.CellShareFall
+REPLAYED=1
+replaying MathProofs.ATSPCore
+REPLAYED=1
+```
+
 ## Library statements and axiom output
 
 ```text
@@ -6498,6 +6526,26 @@ ATSPCore.Circuit.cell_guess {V I : Type} [Fintype V] [Fintype I] [ATSPCore.Emit.
 'ATSPCore.Build.shareFront_outside' depends on axioms: [propext, Classical.choice, Quot.sound]
 'ATSPCore.Build.frontBody_outside' depends on axioms: [propext, Classical.choice, Quot.sound]
 'ATSPCore.Build.sLaidOut_front' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Cells.Cmd.rename_self' depends on axioms: [propext]
+'ATSPCore.Cells.compact_inline' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Cells.compactCont_size' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Cells.compact_size' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Build.layout_of_nodes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Build.sLaidOut_compact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Cells.inline_unit' depends on axioms: [propext, Quot.sound]
+'ATSPCore.Cells.share_eval' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Cells.SCmd.bodyNodes_ofCmd' depends on axioms: [propext]
+'ATSPCore.Cells.eval_sites' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Cells.mem_unitParams' depends on axioms: [propext, Quot.sound]
+'ATSPCore.Cells.unitParams_length' depends on axioms: [propext, Quot.sound]
+'ATSPCore.Cells.shareEval_size' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Build.sLaidOut_eval' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Cells.inline_fallOp' depends on axioms: [propext, Quot.sound]
+'ATSPCore.Cells.share_fall' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Cells.share_first' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Cells.nested_recovery' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Cells.SCmd.calls_le_inline' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ATSPCore.Build.sLaidOut_first' depends on axioms: [propext, Classical.choice, Quot.sound]
 'ATSPCore.Cells.fallFirst_size' depends on axioms: [propext, Classical.choice, Quot.sound]
 'ATSPCore.Cells.fallback_optimizes' depends on axioms: [propext, Classical.choice, Quot.sound]
 'ATSPCore.Cells.Cmd.card_cells_le_size_mul' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -6723,9 +6771,12 @@ MathProofs.ATSPCore.CellShareFront 37
 MathProofs.ATSPCore.CellShareRecover 18
 MathProofs.ATSPCore.CellFallbackKit 16
 MathProofs.ATSPCore.CellShareFallbackKit 1
+MathProofs.ATSPCore.CellCompact 33
+MathProofs.ATSPCore.CellShareWord 50
+MathProofs.ATSPCore.CellShareFall 30
 MathProofs.ATSPCore 0
-MODULES=188 DECLARATIONS=9321 THEOREMS=5693
-COMPILED=40 [ATSPCore.Circuit.arithmetic, ATSPCore.Guard.guardNet, ATSPCore.Chip.matchNet, ATSPCore.Circuit.oracleNet, ATSPCore.Meter.generatedBank, ATSPCore.Meter.detectNet, ATSPCore.Emit.wiring, ATSPCore.Meter.Pick.stepProgram, ATSPCore.Meter.kit, ATSPCore.Cells.searchCmd, ATSPCore.Cells.frontCmd, ATSPCore.Cells.evalCmd, ATSPCore.Cells.fallCmd, ATSPCore.Cells.recoverCmd, ATSPCore.Circuit.typedNet, ATSPCore.Circuit.guessNet, ATSPCore.Cells.guessSearchCmd, ATSPCore.Circuit.candNet, ATSPCore.Cells.smallSearchCmd, ATSPCore.Build.emitter, ATSPCore.Build.treeEmitter, ATSPCore.Build.putPin, ATSPCore.Build.putSlot, ATSPCore.Build.writeNet, ATSPCore.Build.numbersCmd, ATSPCore.Build.assembler, ATSPCore.Build.writeTree, ATSPCore.Build.lineNumbersCmd, ATSPCore.Build.treeAssembler, ATSPCore.Build.writeDesc, ATSPCore.Build.descAssembler, ATSPCore.Cells.searchBody, ATSPCore.Cells.shareSearch, ATSPCore.Cells.guessBody, ATSPCore.Cells.shareGuess, ATSPCore.Cells.frontBody, ATSPCore.Cells.shareFront, ATSPCore.Cells.recoverBody, ATSPCore.Cells.shareRecover, ATSPCore.Cells.fallFirst]
+MODULES=191 DECLARATIONS=9434 THEOREMS=5763
+COMPILED=48 [ATSPCore.Circuit.arithmetic, ATSPCore.Guard.guardNet, ATSPCore.Chip.matchNet, ATSPCore.Circuit.oracleNet, ATSPCore.Meter.generatedBank, ATSPCore.Meter.detectNet, ATSPCore.Emit.wiring, ATSPCore.Meter.Pick.stepProgram, ATSPCore.Meter.kit, ATSPCore.Cells.searchCmd, ATSPCore.Cells.frontCmd, ATSPCore.Cells.evalCmd, ATSPCore.Cells.fallCmd, ATSPCore.Cells.recoverCmd, ATSPCore.Circuit.typedNet, ATSPCore.Circuit.guessNet, ATSPCore.Cells.guessSearchCmd, ATSPCore.Circuit.candNet, ATSPCore.Cells.smallSearchCmd, ATSPCore.Build.emitter, ATSPCore.Build.treeEmitter, ATSPCore.Build.putPin, ATSPCore.Build.putSlot, ATSPCore.Build.writeNet, ATSPCore.Build.numbersCmd, ATSPCore.Build.assembler, ATSPCore.Build.writeTree, ATSPCore.Build.lineNumbersCmd, ATSPCore.Build.treeAssembler, ATSPCore.Build.writeDesc, ATSPCore.Build.descAssembler, ATSPCore.Cells.searchBody, ATSPCore.Cells.shareSearch, ATSPCore.Cells.guessBody, ATSPCore.Cells.shareGuess, ATSPCore.Cells.frontBody, ATSPCore.Cells.shareFront, ATSPCore.Cells.recoverBody, ATSPCore.Cells.shareRecover, ATSPCore.Cells.fallFirst, ATSPCore.Cells.compactBody, ATSPCore.Cells.compactRecover, ATSPCore.Cells.unitBody, ATSPCore.Cells.shareEval, ATSPCore.Cells.fallBody, ATSPCore.Cells.shareFall, ATSPCore.Cells.firstBody, ATSPCore.Cells.shareFirst]
 AXIOMS=3 [Quot.sound, Classical.choice, propext] NONSTANDARD=0
 ```
 
