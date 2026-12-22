@@ -55,4 +55,65 @@ theorem pivot (T : Kernel) (ht : Correct T p) (hp : p ≤ 2^b)
   obtain ⟨hs,_,hm,_⟩ := discover_ok T ht hp A
   rw [hx,hm,← hs] at hr
   exact Pivot.full_det B (le_antisymm (rank_le_card_height _) (by rw [Fintype.card_fin]; exact h.ge.trans hr))
+
+def signed (b p : ℕ) (u : ℤˣ) (x : ℕ) :=
+  if u = 1 then x else (Bits.times b p (p-1) b x).1
+
+theorem signed_ok (hp : p ≤ 2^b) (u : ℤˣ) (x : ZMod p) :
+    signed b p u ((u.val : ZMod p)*x).val = x.val := by
+  rcases Int.units_eq_one_or u with rfl|rfl
+  · simp [signed]
+  · simp [signed,← Bits.neg_one_word (p := p),Bits.times_spec b hp]
+
+def compute (T : Kernel) (b p : ℕ) : (m : ℕ) → Sq ℕ (2^m) → ℕ
+  | 0,W => W 0 0
+  | m+1,W =>
+    let s := panelRows T b p m W
+    if h : s.card = 2^m then
+      let σ := shuffle s h
+      let X := (W.submatrix σ id).submatrix (halves m) (halves m)
+      let E := Quadrants.run T b p m X.toBlocks₁₁
+      let S := complement T b p m E X.toBlocks₁₂ X.toBlocks₂₁ X.toBlocks₂₂
+      signed b p (Equiv.Perm.sign σ)
+        (Bits.times b p (compute T b p m X.toBlocks₁₁) b (compute T b p m S)).1
+    else 0
+
+theorem compute_ok (T : Kernel) (ht : Correct T p) (hp : p ≤ 2^b)
+    (m : ℕ) (W : Sq (ZMod p) (2^m)) : compute T b p m (words W) = W.det.val := by
+  induction m with
+  | zero => rw [compute,det_fin_one]; rfl
+  | succ m ih =>
+    rw [compute]
+    dsimp only
+    split
+    next h =>
+      let σ := shuffle _ h
+      let X := (W.submatrix σ id).submatrix (halves m) (halves m)
+      let A := X.toBlocks₁₁
+      let B := X.toBlocks₁₂
+      let C := X.toBlocks₂₁
+      let D := X.toBlocks₂₂
+      have ha : A.det ≠ 0 := pivot T ht hp W h
+      have hu := isUnit_iff_ne_zero.mpr ha
+      let := invertibleOfIsUnitDet A hu
+      have hd := det_fromBlocks₁₁ A B C D
+      have hx : fromBlocks A B C D = (W.submatrix σ id).submatrix (halves m) (halves m) :=
+        fromBlocks_toBlocks X
+      rw [invOf_eq_nonsing_inv,hx,det_submatrix_equiv_self,det_permute] at hd
+      have e := congrArg (fun Y => A⁻¹ * Y) (Quadrants.solve_ok m A)
+      simp only [← Matrix.mul_assoc,nonsing_inv_mul _ hu,Matrix.one_mul] at e
+      have hi : Quadrants.solve m A = A⁻¹ := (inv_eq_left_inv e).symm
+      change signed b p (Equiv.Perm.sign σ)
+        (Bits.times b p (compute T b p m (words A)) b (compute T b p m
+          (complement T b p m (Quadrants.run T b p m (words A))
+            (words B) (words C) (words D)))).1 = _
+      rw [Quadrants.run_ok T ht hp,hi,complement_ok T ht hp,ih,ih,Bits.times_spec b hp]
+      dsimp only
+      rw [← hd,signed_ok hp]
+    next h =>
+      have hz : W.det = 0 := by
+        by_contra hn
+        exact h (full T ht hp W hn)
+      simp [hz]
+
 end DyadicRank.PanelDet
