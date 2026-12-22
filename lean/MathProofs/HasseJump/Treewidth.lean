@@ -187,4 +187,80 @@ theorem runSched_time_of_decomposition (M : CostModel) :
   exact (ht q).trans (Nat.mul_le_mul_left _ (Nat.pow_le_pow_left
     (Nat.mul_le_mul_right _ (Nat.add_le_add_right (Q_mono (Nat.add_le_add_right hd 2)) 1)) E))
 
+/-- Realize a reflexive forest order by parent pointers. The parent has the
+largest predecessor set among strict ancestors. -/
+theorem forest_of_order (R : V → V → Prop) (re : ∀ x, R x x)
+    (tr : ∀ {x y z}, R x y → R y z → R x z)
+    (anti : ∀ {x y}, R x y → R y x → x = y)
+    (linear : ∀ {x y z}, R x y → R x z → R y z ∨ R z y)
+    (edges : ∀ x y, G x y → R x y ∨ R y x)
+    (bound : ∀ x (s : Finset V), (∀ y ∈ s, R x y) → s.card ≤ d) :
+    ∃ F : ElimForest V G d, ∀ x y, Anc F.parent x y ↔ R x y := by
+  classical
+  let A := fun x => univ.filter (R x)
+  have mem (x y) : y ∈ A x ↔ R x y := by simp [A]
+  have self (x) := (mem x x).mpr (re x)
+  have sub {x y} (h : R x y) (ne : y ≠ x) : A y ⊆ (A x).erase x := by
+    intro z hz
+    have hy := (mem y z).mp hz
+    refine mem_erase.mpr ⟨?_, (mem _ _).mpr (tr h hy)⟩
+    rintro rfl
+    exact ne (anti hy h)
+  have step (x) : ∃ p : Option V, match p with
+      | none => (A x).erase x = ∅
+      | some y => (A x).erase x = A y := by
+    by_cases hn : ((A x).erase x).Nonempty
+    · obtain ⟨y, hy, hmax⟩ := exists_max_image _ (fun z => (A z).card) hn
+      obtain ⟨hne, hxy⟩ := mem_erase.mp hy
+      have hr := (mem _ _).mp hxy
+      refine ⟨some y, Subset.antisymm ?_ (sub hr hne)⟩
+      intro z hz
+      have hxz := (mem _ _).mp (mem_erase.mp hz).2
+      rcases linear hr hxz with h | h
+      · exact (mem _ _).mpr h
+      by_cases he : y = z
+      · exact he ▸ self y
+      have := card_le_card (sub h he)
+      have := card_erase_add_one (self z)
+      have := hmax z hz
+      omega
+    · exact ⟨none, not_nonempty_iff_eq_empty.mp hn⟩
+  choose p hp using step
+  have eq {x y} (h : p x = some y) : (A x).erase x = A y := by
+    have := hp x
+    rwa [h] at this
+  have dec {x y} (h : p x = some y) : (A x).card = (A y).card + 1 := by
+    rw [← eq h, card_erase_add_one (self x)]
+  have iffR (x y) : Anc p x y ↔ R x y := by
+    constructor
+    · intro h
+      induction h with
+      | refl => exact re _
+      | tail _ h ih =>
+        apply tr ih
+        exact (mem _ _).mp (mem_of_mem_erase ((eq h).symm ▸ self _))
+    · induction n : (A x).card using Nat.strong_induction_on generalizing x with
+      | h n ih =>
+        intro h
+        by_cases he : y = x
+        · subst y; exact .refl
+        have hy := mem_erase.mpr ⟨he, (mem x y).mpr h⟩
+        cases hpx : p x with
+        | none =>
+          have := hp x
+          rw [hpx] at this
+          change (A x).erase x = ∅ at this
+          simp [this] at hy
+        | some z =>
+          rw [eq hpx] at hy
+          exact .head hpx (ih _ (by have := dec hpx; omega) z rfl ((mem _ _).mp hy))
+  refine ⟨⟨p, fun x => (A x).card, ?_, fun _ _ => dec,
+    fun x => bound x _ fun y hy => (mem _ _).mp hy,
+    fun x y h => (edges x y h).imp (iffR _ _).mpr (iffR _ _).mpr⟩, iffR⟩
+  intro x hx
+  have := hp x
+  rw [hx] at this
+  change (A x).erase x = ∅ at this
+  rw [← card_erase_add_one (self x), this, card_empty]
+
 end HasseJump
