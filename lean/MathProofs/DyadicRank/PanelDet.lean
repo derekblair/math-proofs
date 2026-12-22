@@ -116,4 +116,66 @@ theorem compute_ok (T : Kernel) (ht : Correct T p) (hp : p ≤ 2^b)
         exact h (full T ht hp W hn)
       simp [hz]
 
+variable {n : ℕ}
+
+abbrev side (n : ℕ) := 2^Nat.clog 2 n
+
+def extend {R : Type} [Zero R] [One R] (A : Sq R n) : Sq R (side n) :=
+  let e := finSumFinEquiv.trans (finCongr (Nat.add_sub_of_le
+    (show n ≤ side n from Nat.le_pow_clog (by decide) n)))
+  (fromBlocks A 0 0 (1 : Sq R (side n - n))).submatrix e.symm e.symm
+
+theorem extend_det (A : Sq (ZMod p) n) : (extend A).det = A.det := by
+  rw [extend,det_submatrix_equiv_self,det_fromBlocks_zero₂₁,det_one,mul_one]
+
+theorem extend_words (A : Sq (ZMod p) n) : extend (words A) = words (extend A) := by
+  have h : (fromBlocks (words A) 0 0 (1 : Sq ℕ (side n - n))) =
+      words (fromBlocks A 0 0 (1 : Sq (ZMod p) (side n - n))) := by
+    ext (i|i) (j|j) <;> simp [words,Matrix.one_apply,apply_ite ZMod.val,ZMod.val_one'' (Fact.out : p.Prime).ne_one]
+  unfold extend
+  rw [h]
+  rfl
+
+def detW (T : Kernel) (b p : ℕ) (W : Sq ℕ n) :=
+  compute T b p (Nat.clog 2 n) (extend W)
+
+theorem detW_ok (T : Kernel) (ht : Correct T p) (hp : p ≤ 2^b) (A : Sq (ZMod p) n) :
+    detW T b p (words A) = A.det.val := by
+  rw [detW,extend_words,compute_ok T ht hp,extend_det]
+
+def analyze (T : Kernel) (b p : ℕ) (W : Sq ℕ n) :=
+  let d := detW T b p W
+  let r := counted T b p W
+  if (Bits.zeroTest b d).1 then
+    let U := SevenWords.sub b p 1 (productW T r.1 W)
+    let V := SevenWords.sub b p 1 (productW T W r.1)
+    (d,r.2.1,Quadrants.outer b p W U V (detW T b p))
+  else (d,r.2.1,of fun i j => (Bits.times b p d b (r.1 i j)).1)
+
+theorem analyze_ok (T : Kernel) (ht : Correct T p) (hp : p ≤ 2^b) (A : Sq (ZMod p) n) :
+    analyze T b p (words A) = (A.det.val,A.rank,words A.adjugate) := by
+  simp only [analyze,detW_ok T ht hp,counted_ok T ht hp,
+    Bits.zeroTest_spec b (A.det.val_lt.trans_le hp),ZMod.val_eq_zero,decide_eq_true_eq]
+  split
+  next h =>
+    have ho : (1 : Sq ℕ n) = words (1 : Sq (ZMod p) n) := by
+      ext i j
+      simp [words,Matrix.one_apply,apply_ite ZMod.val,ZMod.val_one'' (Fact.out : p.Prime).ne_one]
+    rw [productW_ok _ ht,productW_ok _ ht,ho,sub_ok hp,sub_ok hp,
+      Quadrants.outer_ok hp A _ h (back_ok A).1 _ (detW_ok T ht hp)]
+  next h =>
+    have e := congrArg (fun X => A⁻¹ * X) (back_ok A).1
+    simp only [← Matrix.mul_assoc,nonsing_inv_mul _ (isUnit_iff_ne_zero.mpr h),
+      Matrix.one_mul] at e
+    rw [show back A = A⁻¹ from (inv_eq_left_inv e).symm,Bits.adjugate_eq_det_smul_inv A h]
+    refine Prod.ext rfl (Prod.ext rfl ?_)
+    ext i j
+    exact congrArg Prod.fst (Bits.times_spec b hp A.det (A⁻¹ i j))
+
+theorem odd_ok (hp : p ≤ 2^b) (hn : (16 : ZMod p) ≠ 0) (A : Sq (ZMod p) n) :
+    analyze (Rank48.kernel b p (Rank48.generate b p)) b p (words A) =
+      (A.det.val,A.rank,words A.adjugate) := by
+  rw [Rank48.generate_eq hp hn]
+  exact analyze_ok _ (fun _ => Rank48.square_ok hp hn) hp A
+
 end DyadicRank.PanelDet
