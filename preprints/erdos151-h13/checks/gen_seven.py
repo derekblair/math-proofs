@@ -265,8 +265,8 @@ def equivalent_pairs(target):
         assert not pending
 
 
-def four_equal_pairs(target, j, label, start):
-    """Finish the distinct pairs at 444430 and 444421, grouped by the action on the four equal marks."""
+def pair_orbits(target, j, label, start, selected=None):
+    """Group increasing pairs by permutations preserving the private sizes."""
     from itertools import combinations
 
     counts = (7, 19, 37)
@@ -274,7 +274,7 @@ def four_equal_pairs(target, j, label, start):
     first = start * cover.PER
     emit_leaves(target, data, first, counts)
     v = cover.sorted_vectors(19)[j]
-    perms = [f for f in cover.PERMS if f[4:] == (4, 5)]
+    perms = [f for f in cover.PERMS if tuple(v[a] for a in f) == v]
 
     def orbit(pair):
         return min(tuple(sorted(cover.mask([f[a] for a in t]) for t in pair)) for f in perms)
@@ -283,7 +283,7 @@ def four_equal_pairs(target, j, label, start):
     groups = {}
     for pair in combinations(triples, 2):
         key = orbit(pair)
-        if key[0] != 7:
+        if key[0] != 7 and (selected is None or key in selected):
             groups.setdefault(key, []).append(pair)
     for (x, y), pairs in groups.items():
         reps = [(i, labs, leaf) for i, (g, labs, leaf) in enumerate(data, first)
@@ -329,5 +329,6 @@ if __name__ == "__main__":
     twin_placements(Path(sys.argv[1]))
     quadruples(Path(sys.argv[1]))
     equivalent_pairs(Path(sys.argv[1]))
-    four_equal_pairs(Path(sys.argv[1]), 5, "zero", 263)
-    four_equal_pairs(Path(sys.argv[1]), 4, "one", 285)
+    pair_orbits(Path(sys.argv[1]), 5, "zero", 263)
+    pair_orbits(Path(sys.argv[1]), 4, "one", 285)
+    pair_orbits(Path(sys.argv[1]), 1, "three", 325, {(13, 14), (13, 21), (28, 35)})
