@@ -117,5 +117,39 @@ theorem moment_tickets (a : Expr K) (ha : Closed a) {n : ℕ}
   · simp [b]
   · simp [b]
 
+def integral (a : Expr K) : ℝ :=
+  iterIntegral K (fun x => MvPolynomial.eval x
+    (MvPolynomial.map (algebraMap ℚ ℝ) (rationalPoly a))) 1
+
+variable (n N : ℕ)
+local notation "q" => (selected (n+N+1) (N+1))
+local instance selectedPrime (i : Fin (N+1)) : Fact (q i).Prime :=
+  ⟨(selected_spec (n+N+1) (N+1)).1 i⟩
+
+/-- A single real identity suffices for all scanned primes, even when the
+expressions differ across the finite family of anchor orders. -/
+theorem recover_integrals {I : Type} [Fintype I] (a : I → Expr K)
+    (ha : ∀ j, Closed (a j)) (hn : ∀ j, K + size (a j) ≤ n)
+    (c : ℕ) (hc : c ≤ N.factorial)
+    (vol : (c : ℝ) = N.factorial * ∑ j, integral (a j)) :
+    c = PrimeSearch.lift (n+N+1) (N+1) (fun i =>
+      N.factorial * ∑ j, Nat.card (Ticket n (fieldPoly (p := q i) (a j)))) := by
+  simp only [integral, iterIntegral_eval_cast] at vol
+  have rat : (c : ℚ) = N.factorial * ∑ j, orderedMoment (rationalPoly (a j)) := by
+    exact_mod_cast vol
+  apply IntervalGrouping.bounded_recovery _ _ _ hc
+  intro i
+  have hp : n < q i := lt_trans (by omega : n < n+N+1)
+    ((selected_spec (n+N+1) (N+1)).2.2.1 i)
+  have nat (v : ℕ) : Reduces (q i) (v : ℚ) (v : ZMod (q i)) := by
+    simpa using (reducesInt (p := q i) (v : ℤ))
+  have lhs := nat c
+  rw [rat] at lhs
+  have rhs := reducesMul (nat N.factorial)
+    (reducesSum Finset.univ _ _ (fun j _ => moment_tickets (a j) (ha j) (hn j) hp))
+  have e := reducesUnique lhs rhs
+  rw [← Nat.cast_sum, ← Nat.cast_mul] at e
+  simpa only [ZMod.val_natCast] using congrArg ZMod.val e
+
 end
 end HasseStarForest.ForestPieces

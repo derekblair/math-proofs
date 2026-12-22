@@ -275,6 +275,7 @@ import MathProofs.HasseStarForest.ScanRecovery
 import MathProofs.HasseStarForest.RatioRecovery
 import MathProofs.HasseStarForest.ForestPieces
 import MathProofs.HasseStarForest.ForestField
+import MathProofs.HasseStarForest.ForestMoment
 import MathProofs.HasseStarForest.GridWitness
 -- Hasse-treedepth reduction for counting linear extensions (PR #191).
 import MathProofs.HasseTreedepth
