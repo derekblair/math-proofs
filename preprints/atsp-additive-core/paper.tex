@@ -534,8 +534,7 @@ at most $2a$ target labels, where this enumeration is the recognizer
 with $k$ the number of labels outside the core, it returns a typed
 core of exactly $k$ labels or proves that none exists, in at most
 $(n+1)^k(a+1)^k$ times the steps of one candidate plus one overhead
-per position, hence for $k\le2a$ in at most $(n+1)^{2a}(a+1)^{2a}$
-times that much, with the code and storage of one candidate plus a
+per position, with the code and storage of one candidate plus a
 linear term per position, one pending cell per candidate cell and two
 flags per level. The composition with the optimization on cells is not
 charged. The construction of a program is charged from its blueprint. A
@@ -546,14 +545,13 @@ widths and the numbers of its inputs, or from a description on cells
 by one fixed only by the types, widths and input order. A cell command
 fixed by $k$ and the two widths
 then writes the dense code of the program from any store holding the
-blueprint, one block per bit of its image and no other cell, so a
-written code store holds exactly one program with at most $k$
-instructions: from every store, blueprint included, within the sixth
+blueprint, one block per bit of its image and no other cell, so the
+written code determines the program: from every store, blueprint included, within the sixth
 power of the largest dimension plus two, the candidate test, both
 engines, the walk oracle, the detector, the interface circuit, the
 matcher, the guard, both arithmetic programs and the selection step
-within the time of their instruction bounds. The construction of a
-command tree is charged in the same way: a cell command fixed by a bound
+within the time of their instruction bounds. Command trees are charged
+alike: a cell command fixed by a bound
 on the nodes, two widths and a room of cells writes the image of a
 command, one slot per node in preorder, from its blueprint in one block
 per bit and no other cell; the written cells determine the command among
@@ -562,9 +560,9 @@ the room. Its blueprint is likewise written in one gate per bit, so
 each of the seven cell commands, in a room bounded in its dimensions,
 is assembled from every store within the sixth power of the largest of
 the room bound, code bound and width plus two. Producing a program, a
-command or a description from the dimensions is not charged, and the
-gates of a net that a command runs at several levels are written once
-per level. For the three restrictive tables of Section 8 Lean proves the
+command or a description from the dimensions is not charged; stored
+with calls, the searches and the front end keep each net once per body,
+not per level, and inline to the commands the machine runs. For the three restrictive tables of Section 8 Lean proves the
 common estimate, the three pre-overhead bases at $90\%$ core, the
 $(n+1)^{ab}$ profile count, and the after-slack bases $1.85,1.875,1.995$
 for the leading sum times the profile count and recursion overhead;
