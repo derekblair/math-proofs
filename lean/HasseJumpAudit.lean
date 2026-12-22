@@ -646,6 +646,10 @@ private def emptyOrderIn : OrderIn :=
     ⟨by simp, by simp, fun x => Fin.elim0 x, by simp⟩, rfl, fun x => Fin.elim0 x⟩
 
 #eval show IO Unit from do
+  let data : ForestSchedule.Data := ([0,0,0,0], [[false]], [0])
+  let made := ForestSchedule.build data
+  unless made.1 = [0,1,2,3] ∧ Certificate.test (chainOrder.code,made) do
+    throw (IO.userError "single bag schedule")
   unless Binary.vertices (emptyOrderIn, []) = [] do throw (IO.userError "empty list")
   unless Binary.vertices (chainOrderIn, []) = [0,1,2,3] do throw (IO.userError "chain list")
   let cert := Certificate.encode pathParent4
@@ -777,5 +781,5 @@ open Lean
           unless seen.contains a do seen := seen.push a
       if (`MathProofs.HasseJump).isPrefixOf name then
         IO.println s!"checked {name} {data.constNames.size} {thms - before}"
-  if mods != 90 || decls == 0 then throwError "Expected 90 project modules, found {mods}"
+  if mods != 94 || decls == 0 then throwError "Expected 94 project modules, found {mods}"
   IO.println s!"modules={mods} declarations={decls} theorems={thms} axioms={seen}"

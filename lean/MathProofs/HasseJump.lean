@@ -40,3 +40,4 @@ import MathProofs.HasseJump.StarLift
 import MathProofs.HasseJump.Modulator
 import MathProofs.HasseJump.VertexOrder
 import MathProofs.HasseJump.CertificateCost
+import MathProofs.HasseJump.FromBags
