@@ -62,7 +62,9 @@ def pendant (p : E → V × V) (w : E → W) (u : V) (b : W) :
   reach s t x y := by
     constructor
     · exact prune p u (fun _ h => h)
-    · exact transport some (fun e h => direct (some e) h)
+    · intro path
+      apply transport some _ path
+      exact fun e h => direct (p := leaf p u) (s := fun f => extend s f ∧ t ≤ score w b f) (some e) h
   greedy s g := by
     constructor
     · rintro (_|j) hj h
