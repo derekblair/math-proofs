@@ -80,4 +80,125 @@ theorem gj_stops {A : Matrix I I K} (ha : A.det = 0) :
         List.getElem?_cons_succ]
       exact hw
 
+variable {p : ℕ} [hp : Fact p.Prime]
+
+/-- Read the dependence from the right half and locate a nonzero coordinate. -/
+def dependencyW (b p : ℕ) (W : Matrix I I ℕ) : Option (I × (I → ℕ)) × ℕ :=
+  let l := (univ : Finset I).toList
+  let r := gjW b p l l (augWords W) id
+  match l[l.length - r.1.2.2.length]? with
+  | none => (none, r.2)
+  | some i =>
+    let v := fun w => r.1.1 i (.inr w)
+    let s := pivotScan b l v
+    (s.1.map (fun j => (j, v)), r.2 + s.2)
+
+theorem dependencyW_spec (b : ℕ) (hb : p ≤ 2^b) (A : Matrix I I (ZMod p)) (ha : A.det = 0) :
+    ∃ j v, (dependencyW b p (words A)).1 = some (j, fun w => (v w : ZMod p).val) ∧
+      v ᵥ* A = 0 ∧ v j ≠ 0 := by
+  let l := (univ : Finset I).toList
+  have he : augWords (words A) = words (augment A) := by
+    ext x y
+    cases y with
+    | inl => rfl
+    | inr z =>
+      by_cases h : x = z <;>
+        simp [augWords, words, augment, h, ZMod.val_one'' hp.out.ne_one]
+  obtain ⟨_, i, hi, hv, w, hw⟩ := gj_stops ha l l _ _ (augment_inv A)
+  let v := fun z => (gj l l (augment A) id).1 i (.inr z)
+  obtain ⟨j, hj⟩ : ∃ j, (pivotScan b l (fun z => (v z).val)).1 = some j := by
+    rw [pivotScan_value b l _ (fun z _ => (ZMod.val_lt _).trans_le hb)]
+    cases e : l.find? (fun z => decide ((v z).val ≠ 0)) with
+    | some j => exact ⟨j, rfl⟩
+    | none =>
+      have h := List.find?_eq_none.mp e w (mem_toList.mpr (mem_univ w))
+      simp [ZMod.val_eq_zero] at h
+      exact (hw h).elim
+  refine ⟨j, v, ?_, hv, ?_⟩
+  · unfold dependencyW
+    simp only [he, gjW_spec b hb, hi, words_apply, hj, Option.map_some, v, l]
+  · rw [pivotScan_value b l _ (fun z _ => (ZMod.val_lt _).trans_le hb)] at hj
+    simpa [ZMod.val_eq_zero] using List.find?_some hj
+
+theorem dependencyW_cost (b p : ℕ) (W : Matrix I I ℕ) :
+    (dependencyW b p W).2 ≤ invertCost b (Fintype.card I) + b * Fintype.card I := by
+  let l := (univ : Finset I).toList
+  have h := gjW_cost b p l l (augWords W) id rfl
+  rw [Nat.add_comm, show l.length = Fintype.card I by simp [l]] at h
+  unfold dependencyW
+  dsimp only
+  split
+  · exact h.trans (Nat.le_add_right _ _)
+  · apply Nat.add_le_add h
+    rename_i i _
+    simpa [l] using pivotScan_cost_le b l (fun w => (gjW b p l l (augWords W) id).1.1 i (.inr w))
+
+/-- Two shared reciprocals, one cofactor, then two products per output. -/
+def outerW (b p : ℕ) (W : Matrix I I ℕ) (i j : I) (u v : I → ℕ) : Matrix I I ℕ × ℕ :=
+  let c := cofactorW b p W i j
+  let r := reciprocal b p (u i)
+  let s := reciprocal b p (v j)
+  let a := times b p c.1 b r.1
+  let t := times b p a.1 b s.1
+  let entry := fun x y =>
+    let m := times b p t.1 b (u x)
+    let n := times b p m.1 b (v y)
+    (n.1, m.2 + n.2)
+  (Matrix.of fun x y => (entry x y).1,
+    c.2 + r.2 + s.2 + a.2 + t.2 + ∑ x, ∑ y, (entry x y).2)
+
+def singularW (b p : ℕ) (W : Matrix I I ℕ) : Matrix I I ℕ × ℕ :=
+  let r := dependencyW b p Wᵀ
+  let s := dependencyW b p W
+  let t := match r.1, s.1 with
+    | some (i,u), some (j,v) => outerW b p W i j u v
+    | _, _ => (0, 0)
+  (t.1, r.2 + s.2 + t.2)
+
+def outerCost (b d : ℕ) : ℕ :=
+  detCost b d + 2*b*productCost b + 2*b*productCost b + productCost b + productCost b +
+    d * (d * (productCost b + productCost b))
+
+theorem outerW_spec (b : ℕ) (hb : p ≤ 2^b) (A : Matrix I I (ZMod p)) (i j : I)
+    (u v : I → ZMod p) (hu : u ᵥ* Aᵀ = 0) (hv : v ᵥ* A = 0) (hi : u i ≠ 0) (hj : v j ≠ 0) :
+    let t := outerW b p (words A) i j (fun w => (u w).val) (fun w => (v w).val)
+    t.1 = words A.adjugate ∧ t.2 ≤ outerCost b (Fintype.card I) := by
+  obtain ⟨hc, hcost⟩ := cofactorW_spec b hp.out hb A i j
+  simp only [outerW, hc, reciprocal_spec b hb _ hi, reciprocal_spec b hb _ hj,
+    times_spec b hb, Finset.sum_const, card_univ, smul_eq_mul]
+  constructor
+  · ext x y
+    exact congrArg ZMod.val (singular_outer A u v hu hv i j hi hj x y)
+  · unfold outerCost productCost
+    gcongr
+
+theorem singularW_spec (b k : ℕ) (hb : p ≤ 2^b) (A : Matrix I I (ZMod p)) (ha : A.det = 0) :
+    (singularW b p (words A)).1 = words A.adjugate ∧
+    (singularW b p (words A)).2 ≤ 19 * (Fintype.card I)^3 * perCube b k := by
+  obtain ⟨i,u,hr,hu,hi⟩ := dependencyW_spec b hb Aᵀ ((det_transpose A).trans ha)
+  obtain ⟨j,v,hs,hv,hj⟩ := dependencyW_spec b hb A ha
+  simp only [singularW, show (words A)ᵀ = words Aᵀ from rfl, hr, hs]
+  have ht := outerW_spec b hb A i j u v hu hv hi hj
+  refine ⟨ht.1, (Nat.add_le_add (Nat.add_le_add (dependencyW_cost b p (words Aᵀ))
+    (dependencyW_cost b p (words A))) ht.2).trans ?_⟩
+  generalize hd : Fintype.card I = d
+  have h1 : 1 ≤ d := hd ▸ Fintype.card_pos_iff.mpr ⟨i⟩
+  have h2 : d ≤ d^3 := Nat.le_self_pow (by decide) _
+  have h3 : d*d ≤ d^3 := by rw [← pow_two]; exact Nat.pow_le_pow_right h1 (by decide)
+  have h4 : 1 ≤ d^3 := h1.trans h2
+  have h5 : b*d ≤ d^3 * perCube b k := by
+    rw [mul_comm]; exact Nat.mul_le_mul h2 (by unfold perCube; omega)
+  have h6 : (2*b+1)*productCost b ≤ d^3 * perCube b k :=
+    le_trans (by unfold perCube; omega : (2*b+1)*productCost b ≤ perCube b k)
+      (Nat.le_mul_of_pos_left _ h4)
+  have h7 := Nat.mul_le_mul h3 (productCost_le_perCube b k)
+  unfold outerCost
+  have h8 := invertCost_le b k d
+  have h9 := detCost_le b k d
+  simp only [Nat.add_mul, Nat.one_mul, Nat.mul_add, ← Nat.mul_assoc] at h6 ⊢
+  rw [Nat.mul_assoc 4] at h8
+  rw [Nat.mul_assoc 3] at h9
+  rw [Nat.mul_assoc 19]
+  omega
+
 end DyadicRank.Bits

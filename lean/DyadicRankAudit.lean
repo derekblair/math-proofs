@@ -1664,6 +1664,13 @@ example : DyadicRank.Bits.scaleWords 3 5 3
 #print axioms DyadicRank.Bits.feed_columns
 #print axioms DyadicRank.Bits.feed_adjugateWords
 #print axioms DyadicRank.Bits.cofactorW_spec
+#print axioms DyadicRank.Bits.adj_relation
+#print axioms DyadicRank.Bits.singular_outer
+#print axioms DyadicRank.Bits.gj_stops
+#print axioms DyadicRank.Bits.dependencyW_spec
+#print axioms DyadicRank.Bits.dependencyW_cost
+#print axioms DyadicRank.Bits.outerW_spec
+#print axioms DyadicRank.Bits.singularW_spec
 #print axioms DyadicRank.Bits.cofactorWords_spec
 #print axioms DyadicRank.Bits.gramCofactorWords_spec
 #print axioms DyadicRank.Bits.feed_gramCofactorWords
@@ -2117,7 +2124,7 @@ open Lean
           used := used.insert ax
         checked := checked + 1
       IO.println s!"{m} {data.constNames.size}"
-  unless modules == 144 && checked > 0 do
+  unless modules == 145 && checked > 0 do
     throwError "Unexpected scope: {modules} modules with {checked} declarations"
   IO.println s!"MODULES={modules} DECLARATIONS={checked} THEOREMS={theorems}"
   IO.println s!"AXIOMS={used.size} NONSTANDARD=0"
