@@ -1,6 +1,17 @@
 import Lean.Util.CollectAxioms
 import MathProofs.HasseJump
 
+#eval show IO Unit from do
+  let path := fun x y : Fin 3 => x.val + 1 = y.val
+  let xs := List.finRange 3
+  unless (HasseJump.Frontier.search path 0 xs).isNone do
+    throw (IO.userError "path accepted at width zero")
+  unless (HasseJump.Frontier.search path 1 xs).isSome do
+    throw (IO.userError "path rejected at width one")
+  unless (HasseJump.Frontier.search (fun _ _ : Fin 0 => False) 0 []).isSome do
+    throw (IO.userError "empty graph rejected")
+  IO.println "frontier search: empty width zero, three-vertex path width one"
+
 /-! Check the definitions of bumps, jumps, dense position maps, the lift, packed orders, the
 minimum-jump extensions and the parameterized problem by `rfl` and `Iff.rfl`; restate the
 parsimonious lift, the known optimum, the unique optimal bump set, the treedepth and height
@@ -781,5 +792,5 @@ open Lean
           unless seen.contains a do seen := seen.push a
       if (`MathProofs.HasseJump).isPrefixOf name then
         IO.println s!"checked {name} {data.constNames.size} {thms - before}"
-  if mods != 94 || decls == 0 then throwError "Expected 94 project modules, found {mods}"
+  if mods != 95 || decls == 0 then throwError "Expected 95 project modules, found {mods}"
   IO.println s!"modules={mods} declarations={decls} theorems={thms} axioms={seen}"

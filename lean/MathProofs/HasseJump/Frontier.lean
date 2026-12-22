@@ -85,4 +85,66 @@ theorem complete (D : Decomposition G t) : ∃ a, Valid G a t := by
     obtain ⟨i,u,v⟩ := both
     exact D.connected _ _ _ v ((D.above _ _ u).trans (up hz)) (up h)
 
+/-- Enumerate assignments to ordered pairs, defaulting to false elsewhere. -/
+def matrices : List (V × V) → List (V → V → Bool)
+  | [] => [fun _ _ => false]
+  | p :: ps => [false,true].flatMap fun b =>
+      (matrices ps).map fun a x y => if (x,y) = p then b else a x y
+
+omit [Fintype V] in
+theorem matrices_cover (ps : List (V × V)) :
+    ∃ a ∈ matrices ps, ∀ x y, (x,y) ∈ ps → a x y = r x y := by
+  induction ps with
+  | nil => exact ⟨_,List.mem_singleton_self _,by simp⟩
+  | cons p ps ih =>
+    obtain ⟨a,ha,h⟩ := ih
+    refine ⟨_,List.mem_flatMap.mpr ⟨r p.1 p.2,by simp, List.mem_map.mpr ⟨a,ha,rfl⟩⟩,?_⟩
+    intro x y hxy
+    split
+    · next e => subst p; rfl
+    · next ne => exact h _ _ ((List.mem_cons.mp hxy).resolve_left ne)
+
+omit [Fintype V] in
+theorem matrices_length (ps : List (V × V)) : (matrices ps).length = 2 ^ ps.length := by
+  induction ps with
+  | nil => rfl
+  | cons p ps ih => simp [matrices, ih, pow_succ, Nat.mul_two]
+
+def search (xs : List V) :=
+  (matrices (xs.flatMap fun x => xs.map fun y => (x,y))).find? fun a => decide (Valid G a t)
+
+theorem search_some {xs : List V} (h : search G t xs = some r) : Valid G r t :=
+  of_decide_eq_true (List.find?_some (p := fun a => decide (Valid G a t)) h)
+
+theorem search_none (xs : List V) (all : ∀ x, x ∈ xs) :
+    search G t xs = none ↔ ¬TreewidthLE G t := by
+  rw [search, List.find?_eq_none]
+  constructor
+  · rintro reject ⟨D⟩
+    obtain ⟨a,ha⟩ := complete G t D
+    obtain ⟨b,hb,eq⟩ := matrices_cover a (xs.flatMap fun x => xs.map fun y => (x,y))
+    have e : b = a := funext fun x => funext fun y =>
+      eq x y (List.mem_flatMap.mpr ⟨x,all x,List.mem_map.mpr ⟨y,all y,rfl⟩⟩)
+    subst b
+    exact reject _ hb (decide_eq_true ha)
+  · intro no a _ h
+    obtain ⟨D,_⟩ := sound G a t (of_decide_eq_true h)
+    exact no ⟨D⟩
+
+/-- No strict ancestor on the child boundary is lost before the parent.
+In fact any intervening ancestor can serve as the parent here. -/
+theorem propagate (h : Valid G r t) {x p y : V} (hp : r x p) (hy : r p y)
+    (m : y ∈ bag G r x) : y ∈ bag G r p := by
+  refine (mem _ _ _ _).mpr ⟨hy,?_⟩
+  rcases ((mem _ _ _ _).mp m).2 with rfl | ⟨z,hz,he⟩
+  · exact .inl (h.2.2.1 _ _ hy hp)
+  · exact .inr ⟨z,h.2.1 _ _ _ hz hp,he⟩
+
+theorem separator (h : Valid G r t) {x p : V} (hp : r x p)
+    (next : ∀ y, r x y → y ≠ x → r p y) :
+    (bag G r x).erase x ⊆ bag G r p := by
+  intro y hy
+  obtain ⟨ne,m⟩ := mem_erase.mp hy
+  exact propagate G r t h hp (next y ((mem _ _ _ _).mp m).1 ne) m
+
 end HasseJump.Frontier
