@@ -125,15 +125,40 @@ noncomputable def doubleBags {W : Type} (D : Decomposition G t) (e : W ≃ V × 
       exact ⟨_, D.occurs _, D.occurs _⟩
     · exact D.edge _ _ hg
 
-theorem tw_liftCode (P : PosetCode) :
-    treewidth (HasseAdj (liftCode P).rel) ≤ 2 * treewidth (HasseAdj P.rel) + 1 := by
-  obtain ⟨D⟩ := treewidth_attained (HasseAdj P.rel)
-  refine Nat.sInf_le (s := {t | TreewidthLE (HasseAdj (liftCode P).rel) t})
-    ⟨doubleBags D (copyE P).symm (HasseAdj (liftCode P).rel) ?_⟩
+/-- Doubling preserves the underlying forest of bags. -/
+noncomputable def liftBags (P : PosetCode) (D : Decomposition (HasseAdj P.rel) t) :
+    Decomposition (HasseAdj (liftCode P).rel) (2 * t + 1) := by
+  refine doubleBags D (copyE P).symm _ ?_
   intro x y h
   rcases h with h | h
   · exact ((rel_liftCode P x y).mp h.1).2.2.imp_right Or.inl
   · exact ((rel_liftCode P y x).mp h.1).2.2.imp Eq.symm Or.inr
+
+theorem tw_liftCode (P : PosetCode) :
+    treewidth (HasseAdj (liftCode P).rel) ≤ 2 * treewidth (HasseAdj P.rel) + 1 := by
+  obtain ⟨D⟩ := treewidth_attained (HasseAdj P.rel)
+  exact Nat.sInf_le (s := {t | TreewidthLE (HasseAdj (liftCode P).rel) t}) ⟨liftBags P D⟩
+
+/-- Path decompositions have all bag nodes on a single chain. -/
+def PathwidthLE (G : V → V → Prop) (t : ℕ) :=
+  ∃ D : Decomposition G t, ∀ i j, Anc D.forest.parent i j ∨ Anc D.forest.parent j i
+
+noncomputable def pathwidth (G : V → V → Prop) := sInf {t | PathwidthLE G t}
+
+theorem pathwidth_attained (G : V → V → Prop) : PathwidthLE G (pathwidth G) := by
+  let F : ElimForest Unit (fun _ _ => False) 1 :=
+    ⟨fun _ => none, fun _ => 1, by simp, by simp, by simp, by simp⟩
+  let D : Decomposition G (Fintype.card V) :=
+    ⟨Unit, inferInstance, 1, F, fun _ => univ, by simp, fun _ => (),
+     fun _ => mem_univ _, fun _ _ _ => .refl, fun _ _ _ _ _ _ => mem_univ _,
+     fun _ _ _ => ⟨(), mem_univ _, mem_univ _⟩⟩
+  exact csInf_mem (s := {t | PathwidthLE G t}) ⟨_, D, fun _ _ => Or.inl .refl⟩
+
+theorem pw_liftCode (P : PosetCode) :
+    pathwidth (HasseAdj (liftCode P).rel) ≤ 2 * pathwidth (HasseAdj P.rel) + 1 := by
+  obtain ⟨D, h⟩ := pathwidth_attained (HasseAdj P.rel)
+  exact Nat.sInf_le (s := {t | PathwidthLE (HasseAdj (liftCode P).rel) t})
+    ⟨liftBags P D, h⟩
 
 /-- A compatible schedule may order vertices with the same home arbitrarily.
 Every scheduled ancestor must have its home on the path to the root. -/
