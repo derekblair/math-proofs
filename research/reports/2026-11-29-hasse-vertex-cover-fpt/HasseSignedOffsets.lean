@@ -2,6 +2,8 @@ import HassePointDispatch
 
 /-! Prepare both shifts from the same offset, leaving the odometer untouched. -/
 namespace HasseCounting.Stack.SampleSweep
+set_option maxRecDepth 4096
+set_option maxHeartbeats 1200000
 open CoMoMRecursiveEvaluator Arith Routines Reg
 local notation:max v "[" k " ↦ " t "]" => Function.update v k t
 
@@ -10,7 +12,7 @@ def offsetState (v : Store Reg) (W : ℕ) (xs : List ℕ) (pos neg : List Bool) 
   | .source => ulist xs
   | .work i => if i = 1 then pos else if i = 2 then neg else v (.work i)
   | .base | .den | .save | .one | .total | .tmp | .aux
-  | .a | .b | .c | .d | .e | .f | .g => []
+  | .a | .b | .c | .d | .e | .f | .g => List.nil
   | x => v x
 
 def signedDigit : Flow Reg :=
@@ -29,7 +31,7 @@ def signedCost (w : ℕ) (xs : List ℕ) :=
 
 theorem signedScan_runs (v : Store Reg) (w : ℕ) (xs : List ℕ) (pos neg : List Bool) :
     Runs (.loop (peekCode source) signedDigit) (offsetState v (w+1) xs pos neg)
-      (offsetState v (w+1) [] (signedWords (w+1) Nat.cast xs ++ pos)
+      (offsetState v (w+1) List.nil (signedWords (w+1) Nat.cast xs ++ pos)
         (signedWords (w+1) (fun n => -(n : ℤ)) xs ++ neg)) (signedCost w xs) := by
   induction xs generalizing pos neg with
   | nil =>
@@ -102,22 +104,22 @@ def signedOffsets : Flow Reg :=
 
 theorem signedOffsets_runs (v : Store Reg) (w r : ℕ) (a : Alphabet r → ℕ)
     (h : v (work 3) = ulist (digitsOf a)) :
-    Runs signedOffsets (offsetState v (w+1) [] [] [])
-      (offsetState v (w+1) [] (Child.packed (w+1) r (fun i => a i))
+    Runs signedOffsets (offsetState v (w+1) List.nil List.nil List.nil)
+      (offsetState v (w+1) List.nil (Child.packed (w+1) r (fun i => a i))
         (Child.packed (w+1) r (fun i => -(a i : ℤ))))
       (3*(CoMoMContraction.deg a + r)+3 +
         (CoMoMContraction.deg a * (9*(w+1)+13) + r*(16*w+37) + 1)) := by
-  let s := offsetState v (w+1) [] [] []
+  let s := offsetState v (w+1) List.nil List.nil List.nil
   have cp := copyWord_runs (A := work 3) (B := source) (T := tmp) (T' := aux)
     (by decide) (s := s) rfl rfl
-  have eq : s[source ↦ ulist (digitsOf a)] = offsetState v (w+1) (digitsOf a) [] [] := by
+  have eq : s[source ↦ ulist (digitsOf a)] = offsetState v (w+1) (digitsOf a) List.nil List.nil := by
     funext x; cases x <;> rfl
   rw [show s (work 3) = v (work 3) from rfl,h,show s source = List.nil from rfl,
     List.append_nil,eq] at cp
   have hs : (digitsOf a).sum = CoMoMContraction.deg a := by
     rw [digitsOf,List.sum_ofFn]
     exact Equiv.sum_comp (Exec.number r).symm a
-  refine (cp.seq (signedScan_runs v w (digitsOf a) [] [])).congr ?_ ?_
+  refine (cp.seq (signedScan_runs v w (digitsOf a) List.nil List.nil)).congr ?_ ?_
   · simp only [List.append_nil,signedWords_eq]
   · simp only [length_ulist,signedCost,hs,show (digitsOf a).length = r by simp [digitsOf]]
 
@@ -145,13 +147,13 @@ def shiftCost (w r M : ℕ) :=
 theorem offsetShift_runs (v : Store Reg) (w r : ℕ) (p : Alphabet r → ℤ)
     (a : Alphabet r → ℕ) (down : Bool) (h : v (work 3) = ulist (digitsOf a))
     (hp : v (work 0) = Child.packed (w+1) r p) :
-    let s := offsetState v (w+1) [] [] []
+    let s := offsetState v (w+1) List.nil List.nil List.nil
     Runs (offsetShift down) s
       (s[work 0 ↦ Child.packed (w+1) r
         (fun i => p i + if down then -(a i : ℤ) else (a i : ℤ))]) (shiftCost w r (deg a)) := by
   let pos := Child.packed (w+1) r (fun i => (a i : ℤ))
   let neg := Child.packed (w+1) r (fun i => -(a i : ℤ))
-  let s := offsetState v (w+1) [] pos neg
+  let s := offsetState v (w+1) List.nil pos neg
   let q := fun i => if down then -(a i : ℤ) else (a i : ℤ)
   let out := Child.packed (w+1) r (fun i => p i + q i)
   have a1 := signedOffsets_runs v w r a h
@@ -186,13 +188,13 @@ theorem withOffset_runs (v u : Store Reg) (w r : ℕ) (p : Alphabet r → ℤ)
     (hp : v (work 0) = Child.packed (w+1) r p)
     {body : Flow Reg} {cost : ℕ}
     (child : RunsLE body
-      ((offsetState v (w+1) [] [] [])[work 0 ↦ Child.packed (w+1) r
+      ((offsetState v (w+1) List.nil List.nil List.nil)[work 0 ↦ Child.packed (w+1) r
         (CoMoMActualLoop.inactiveTarget p a)])
-      ((offsetState u (w+1) [] [] [])[work 0 ↦ Child.packed (w+1) r
+      ((offsetState u (w+1) List.nil List.nil List.nil)[work 0 ↦ Child.packed (w+1) r
         (CoMoMActualLoop.inactiveTarget p a)]) cost) :
     RunsLE (.seq (offsetShift true) (.seq body (offsetShift false)))
-      (offsetState v (w+1) [] [] [])
-      ((offsetState u (w+1) [] [] [])[work 0 ↦ Child.packed (w+1) r p])
+      (offsetState v (w+1) List.nil List.nil List.nil)
+      ((offsetState u (w+1) List.nil List.nil List.nil)[work 0 ↦ Child.packed (w+1) r p])
       (2*shiftCost w r (deg a)+cost) := by
   let q := (CoMoMActualLoop.inactiveTarget p a : Alphabet r → ℤ)
   have d := offsetShift_runs v w r p a true h hp
@@ -203,8 +205,8 @@ theorem withOffset_runs (v u : Store Reg) (w r : ℕ) (p : Alphabet r → ℤ)
   have b := offsetShift_runs t w r q a false hu (by simp [t])
   have ep : (fun i => q i + if false then -(a i : ℤ) else (a i : ℤ)) = p := by
     funext i; simp [q]
-  have et : offsetState t (w+1) [] [] [] =
-      (offsetState u (w+1) [] [] [])[work 0 ↦ Child.packed (w+1) r q] := by
+  have et : offsetState t (w+1) List.nil List.nil List.nil =
+      (offsetState u (w+1) List.nil List.nil List.nil)[work 0 ↦ Child.packed (w+1) r q] := by
     funext x
     cases x with
     | work i =>
@@ -212,7 +214,7 @@ theorem withOffset_runs (v u : Store Reg) (w r : ℕ) (p : Alphabet r → ℤ)
       · subst i; rfl
       simp [offsetState,t,hi]
     | _ => rfl
-  rw [ep,et,Function.update_idem] at b
+  simp only [ep,et,Function.update_idem] at b
   exact ((d.le le_rfl).seq (child.seq (b.le le_rfl))).mono (by omega)
 
 end HasseCounting.Stack.SampleSweep
