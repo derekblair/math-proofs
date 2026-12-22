@@ -276,4 +276,54 @@ theorem budget_exact (b m : ℕ) :
       pow_succ (16:ℕ),pow_succ (48:ℕ)]
     linear_combination 48*ih
 
+def square (b p : ℕ) (T : Tables) (A B : Sq ℕ n) :=
+  let m := Nat.clog 4 n
+  let i := Fin.castLE (Nat.le_pow_clog (show 1 < 4 by decide) n)
+  (run b p T m (padded (4^m) A) (padded (4^m) B)).submatrix i i
+
+theorem square_ok (hp : p ≤ 2^b) (hn : (16:ZMod p) ≠ 0) (A B : Sq (ZMod p) n) :
+    square b p (tables p) (words A) (words B) = words (A*B) := by
+  simp only [square,padded_ok,run_ok hp hn]
+  exact congrArg words (crop_mul (Nat.le_pow_clog (by decide) n) A B)
+
+open TileGrid
+variable {a c d : ℕ}
+
+theorem read (ha : 0 < a) (hc : 0 < c) (A : Matrix (Fin a) (Fin d) (ZMod p))
+    (B : Matrix (Fin d) (Fin c) (ZMod p)) (C : Matrix (Fin a) (Fin c) (ZMod p))
+    (hp : p ≤ 2^b) (hn : (16:ZMod p) ≠ 0) (hd : 0 < d) (i : Fin a) (j : Fin c) :
+    tile ha hc b p (square b p (tables p)) (words A) (words B) (words C)
+      (block hd i) (block hd j) (lane hd i) (lane hd j) = ((A*B+C) i j).val :=
+  read_tile ha hc A B C hp hd _ (square_ok hp hn) i j
+
+theorem grid_le {w : ℝ} (hw : 0 ≤ w) (h48 : 48 ≤ (4:ℝ)^w) (hd : 0 < d) :
+    (gridColumns a c d b (budget b (Nat.clog 4 d)) : ℝ) ≤
+      TileController.price w (a,c,d)*(73*4^w*price b) := by
+  apply grid_bound hd
+  let m := Nat.clog 4 d
+  have hs : d^2 ≤ 16^m := by
+    calc
+      _ ≤ (4^m)^2 := Nat.pow_le_pow_left (Nat.le_pow_clog (by decide) d) _
+      _ = _ := by rw [← pow_mul, mul_comm m, pow_mul, show (4:ℕ)^2 = 16 by decide]
+  have hu : (4:ℝ)^m ≤ 4*d := by
+    suffices (4:ℕ)^m ≤ 4*d by exact_mod_cast this
+    unfold m
+    rcases Nat.eq_or_lt_of_le (show 1 ≤ d from hd) with rfl | h
+    · simp
+    · have h₁ := Nat.pow_pred_clog_lt_self (by decide : 1 < 4) h
+      have h₂ := Nat.clog_pos (by decide : 1 < 4) h
+      rw [← Nat.succ_pred_eq_of_pos h₂,pow_succ]
+      omega
+  have hc : budget b m + d^2*(2*(b+1)) ≤ 48^m*(73*price b) := by
+    have ht := Nat.mul_le_mul hs (show 2*(b+1) ≤ price b by unfold price; omega)
+    have hv := Nat.mul_le_mul_left (48^m) (show Bits.productCost b ≤ price b by unfold price; omega)
+    nlinarith [budget_exact b m]
+  calc
+    _ ≤ (48:ℝ)^m*(73*price b) := by exact_mod_cast hc
+    _ ≤ ((4:ℝ)^w)^m*(73*price b) := by gcongr
+    _ = ((4:ℝ)^m)^w*(73*price b) := by
+      rw [← Real.rpow_mul_natCast (by norm_num), mul_comm w, Real.rpow_natCast_mul (by norm_num)]
+    _ ≤ (4*(d:ℝ))^w*(73*price b) := by gcongr
+    _ = _ := by rw [Real.mul_rpow (by norm_num) (by positivity)]; ring
+
 end DyadicRank.Rank48
