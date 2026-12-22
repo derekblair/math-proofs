@@ -651,6 +651,13 @@ private def emptyOrderIn : OrderIn :=
   let u := weightedWitness lt w [2, 1, 0]
   unless u = [0, 1, 2] ∧ bumpWeight lt w u = 18 do throw (IO.userError "weighted chain")
   unless weightedRun w allStates (coversB lt) 0 pathSched3 = 18 do throw (IO.userError "weighted DP")
+  let bits := fun e : Fin 3 × Fin 3 => if e.2 = 2 then [true,true,true,false,true] else []
+  let vs : List (Fin 3) := [0,1,2]
+  unless Binary.recover bits vLt (vs.product vs) 0 rootSched3 =
+      [false,false,true,false,false,false,false,false,false] do
+    throw (IO.userError "binary fork incidence vector")
+  unless Binary.value (Binary.add [true,true,true] [true]) = 8 do
+    throw (IO.userError "binary carry")
   let fork := fun e : Fin 3 × Fin 3 => if e.2 = 2 then 23 else 0
   unless weightedRun fork allStates (coversB vLt) 0 rootSched3 = 23 do throw (IO.userError "weighted fork")
   let R := recoverBumps fork vLt [0, 1, 2] 0 rootSched3
@@ -760,5 +767,5 @@ open Lean
           unless seen.contains a do seen := seen.push a
       if (`MathProofs.HasseJump).isPrefixOf name then
         IO.println s!"checked {name} {data.constNames.size} {thms - before}"
-  if mods != 74 || decls == 0 then throwError "Expected 74 project modules, found {mods}"
+  if mods != 79 || decls == 0 then throwError "Expected 79 project modules, found {mods}"
   IO.println s!"modules={mods} declarations={decls} theorems={thms} axioms={seen}"
