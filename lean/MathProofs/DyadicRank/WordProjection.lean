@@ -442,6 +442,103 @@ theorem tableWords_cost (b : ℕ) (R : I → Finset J) (s : Finset I) (l : List 
     Nat.cast_id, Fintype.card_coe]
   ring
 
+/-! ### The layout of the reconstruction -/
+
+/-- The accesses of the mixed-radix reconstruction of one entry over a list of
+`ℓ` characteristics, at word width `b` and state width `k`: per step the read
+of the fed word, of `b` bits, and the read and the write of the partial
+residue, of `k` bits each, and then the write of the reconstructed entry. -/
+def tableLog (b k ℓ : ℕ) : List ℕ := (List.range ℓ).flatMap (fun _ => [b, k, k]) ++ [k]
+
+/-- The bits read or written by the reconstruction: per characteristic the fed
+word and the partial residue twice, and the entry once. -/
+theorem tableLog_sum (b k ℓ : ℕ) : (tableLog b k ℓ).sum = ℓ * (b + 2 * k) + k := by
+  induction ℓ with
+  | zero => simp [tableLog]
+  | succ ℓ ih =>
+    simp only [tableLog, List.range_succ, List.flatMap_append] at ih ⊢
+    simp only [List.sum_append, List.flatMap_cons, List.flatMap_nil, List.append_nil,
+      List.sum_cons, List.sum_nil] at ih ⊢
+    have e : (ℓ + 1) * (b + 2 * k) = ℓ * (b + 2 * k) + (b + 2 * k) := by ring
+    omega
+
+/-- The reconstruction makes three accesses per characteristic and one write of
+the entry. -/
+theorem tableLog_length (b k ℓ : ℕ) : (tableLog b k ℓ).length = 3 * ℓ + 1 := by
+  induction ℓ with
+  | zero => simp [tableLog]
+  | succ ℓ ih =>
+    simp only [tableLog, List.range_succ, List.flatMap_append] at ih ⊢
+    simp only [List.length_append, List.flatMap_cons, List.flatMap_nil, List.append_nil,
+      List.length_cons, List.length_nil] at ih ⊢
+    omega
+
+/-- One reconstructed entry with its layout: the mixed-radix steps and the
+decode at the width `b·ℓ+1`, the bits read or written, an address of `α` bits
+and one control step per access, as in Section 24. -/
+def tableEntryLaid (b ℓ α : ℕ) : ℕ :=
+  tableEntryColumns b ℓ + (tableLog b (b * ℓ + 1) ℓ).sum +
+    (α + 1) * (tableLog b (b * ℓ + 1) ℓ).length
+
+/-- The columns of one laid entry of the reconstruction. -/
+theorem tableEntryLaid_eq (b ℓ α : ℕ) :
+    tableEntryLaid b ℓ α = ℓ * Radix.fee b (b * ℓ + 1) + (b * ℓ + 1) +
+      (ℓ * (b + 2 * (b * ℓ + 1)) + (b * ℓ + 1)) + (α + 1) * (3 * ℓ + 1) := by
+  simp only [tableEntryLaid, tableEntryColumns, tableLog_sum, tableLog_length]
+
+/-- With its layout one reconstructed entry costs at most twice the columns of
+its steps and its decode, and an address of `α` bits and a control step per
+access. -/
+theorem tableEntryLaid_le (b ℓ α : ℕ) :
+    tableEntryLaid b ℓ α ≤ 2 * tableEntryColumns b ℓ + (α + 1) * (3 * ℓ + 1) := by
+  have hfee : b + 2 * (b * ℓ + 1) ≤ Radix.fee b (b * ℓ + 1) := by
+    have hb : b ≤ 12 * (b + 1) * (b * ℓ + 1) := by
+      calc b ≤ 12 * (b + 1) * 1 := by omega
+        _ ≤ 12 * (b + 1) * (b * ℓ + 1) := Nat.mul_le_mul_left _ (by omega)
+    have e : Radix.fee b (b * ℓ + 1) = 12 * (b + 1) * (b * ℓ + 1) + 4 * (b + 1) +
+        (2 * b + 2) * productCost b + 4 * (b * ℓ + 1) * b + 3 * (b * ℓ + 1) := by
+      simp only [Radix.fee, Radix.digitCost, WordSieve.addCost]
+      ring
+    omega
+  have hstep : ℓ * (b + 2 * (b * ℓ + 1)) ≤ ℓ * Radix.fee b (b * ℓ + 1) :=
+    Nat.mul_le_mul_left _ hfee
+  rw [tableEntryLaid_eq]
+  unfold tableEntryColumns
+  omega
+
+/-- The stored table of a basis reconstructed from the fed words with the
+layout of its accesses: the same table, and for columns the laid entries. -/
+def tableWordsLaid (b α : ℕ) (R : I → Finset J) (s : Finset I)
+    (l : List (ℕ × Matrix I s ℕ)) : Matrix I s ℤ × ℕ :=
+  ((tableWords b R s l).1,
+    Fintype.card I * s.card *
+      tableEntryLaid b (moduli (gram R s).det.natAbs (radius J s.card)).length α)
+
+/-- The laid reconstruction returns the reconstructed table. -/
+theorem tableWordsLaid_table (b α : ℕ) (R : I → Finset J) (s : Finset I)
+    (l : List (ℕ × Matrix I s ℕ)) :
+    (tableWordsLaid b α R s l).1 = (tableWords b R s l).1 := rfl
+
+/-- The laid reconstruction of the stored table costs at most twice the columns
+of the reconstruction and, per entry, an address of `α` bits and a control step
+per access. -/
+theorem tableWordsLaid_le (b α : ℕ) (R : I → Finset J) (s : Finset I)
+    (l : List (ℕ × Matrix I s ℕ)) :
+    (tableWordsLaid b α R s l).2 ≤ 2 * (tableWords b R s l).2 +
+      Fintype.card I * s.card *
+        ((α + 1) * (3 * (moduli (gram R s).det.natAbs (radius J s.card)).length + 1)) := by
+  have h := tableEntryLaid_le b (moduli (gram R s).det.natAbs (radius J s.card)).length α
+  calc (tableWordsLaid b α R s l).2
+      ≤ Fintype.card I * s.card *
+        (2 * tableEntryColumns b (moduli (gram R s).det.natAbs (radius J s.card)).length +
+          (α + 1) * (3 * (moduli (gram R s).det.natAbs (radius J s.card)).length + 1)) :=
+        Nat.mul_le_mul_left _ h
+    _ = 2 * (tableWords b R s l).2 +
+        Fintype.card I * s.card *
+          ((α + 1) * (3 * (moduli (gram R s).det.natAbs (radius J s.card)).length + 1)) := by
+        rw [tableWords_cost]
+        ring
+
 omit [Fintype K] [DecidableEq K] in
 /-- The projection of a basis in words: for every reconstruction
 characteristic, the pair of the prime and the fed words (the tile products of
@@ -774,6 +871,59 @@ theorem projectWords_tables_le (R : I → Finset J) (s : Finset I) :
   unfold crtPrice gramRate
   push_cast
   ring
+
+/-- The addresses and the control of the reconstruction of the stored table of
+a basis of size `d` with `a` rows: per entry, three accesses per
+characteristic of the reconstruction list and the write of the entry, each at
+an address of `α` bits and one control step. -/
+def crtAddressPrice (J : Type) [Fintype J] (a d α : ℕ) : ℝ :=
+  ((a * d * ((α + 1) * (3 * (moduli 1 (radius J d)).length + 1)) : ℕ) : ℝ)
+
+theorem crtAddressPrice_nonneg (J : Type) [Fintype J] (a d α : ℕ) :
+    0 ≤ crtAddressPrice J a d α := Nat.cast_nonneg _
+
+/-- With the layout of its accesses the reconstruction of the stored table of a
+basis from the fed words, once per basis, stays within twice the CRT price
+times the word rate of the plan of `|I|+1` and the addresses and control of its
+accesses. -/
+theorem projectWords_tables_laid_le (α : ℕ) (R : I → Finset J) (s : Finset I) :
+    ((tableWordsLaid (wordWidth (planWidth (Fintype.card I + 1)) (limit J)) α R s
+        (projectWords R s).residues).2 : ℝ) ≤
+      2 * (crtPrice J (Fintype.card I) s.card *
+          gramRate (planWidth (Fintype.card I + 1)) (limit J)) +
+        crtAddressPrice J (Fintype.card I) s.card α := by
+  have hmono : (moduli (gram R s).det.natAbs (radius J s.card)).length ≤
+      (moduli 1 (radius J s.card)).length := by
+    rcases Nat.eq_zero_or_pos (gram R s).det.natAbs with h0 | hpos
+    · rw [h0, moduli_zero]
+      simp
+    · rw [(moduli_spec _ (radius J s.card) hpos).1, (moduli_spec 1 _ Nat.one_pos).1]
+  have hle := tableWordsLaid_le (wordWidth (planWidth (Fintype.card I + 1)) (limit J)) α R s
+    (projectWords R s).residues
+  have haddr : Fintype.card I * s.card *
+      ((α + 1) * (3 * (moduli (gram R s).det.natAbs (radius J s.card)).length + 1)) ≤
+      Fintype.card I * s.card *
+        ((α + 1) * (3 * (moduli 1 (radius J s.card)).length + 1)) :=
+    Nat.mul_le_mul_left _ (Nat.mul_le_mul_left _ (by omega))
+  have htab : ((tableWords (wordWidth (planWidth (Fintype.card I + 1)) (limit J)) R s
+      (projectWords R s).residues).2 : ℝ) ≤
+      crtPrice J (Fintype.card I) s.card *
+        gramRate (planWidth (Fintype.card I + 1)) (limit J) := by
+    have h := projectWords_tables_le (J := J) R s
+    simpa only [projectWords] using h
+  calc ((tableWordsLaid (wordWidth (planWidth (Fintype.card I + 1)) (limit J)) α R s
+          (projectWords R s).residues).2 : ℝ)
+      ≤ ((2 * (tableWords (wordWidth (planWidth (Fintype.card I + 1)) (limit J)) R s
+            (projectWords R s).residues).2 +
+          Fintype.card I * s.card *
+            ((α + 1) * (3 * (moduli 1 (radius J s.card)).length + 1)) : ℕ) : ℝ) :=
+        Nat.cast_le.mpr (hle.trans (Nat.add_le_add_left haddr _))
+    _ ≤ 2 * (crtPrice J (Fintype.card I) s.card *
+          gramRate (planWidth (Fintype.card I + 1)) (limit J)) +
+        crtAddressPrice J (Fintype.card I) s.card α := by
+        unfold crtAddressPrice
+        push_cast
+        exact add_le_add (by linarith [htab]) le_rfl
 
 omit [Fintype K] [DecidableEq K] in
 /-- The tile products of the projection at every reconstruction characteristic
