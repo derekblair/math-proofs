@@ -366,3 +366,16 @@ Each call has the same transition count bound as the natural optimizer.
 This gives polynomial overhead and does not establish the linear dependence
 discussed for backtracking in Section 3. Erasing zero-weight choices can
 change multiplicities, so this argument does not justify counting optima.
+
+The Lean files `SignedOptimizer.lean` and `Recover.lean` prove this reduction
+for finite linearly ordered vertex types. The theorem `recoverSigned_spec`
+covers arbitrary lists of selectable edges. The theorem
+`recoverSigned_optimal` specializes to a list containing exactly the
+introduced edges of a valid width-$t$ nice decomposition. For a list of
+length $q$ and a decomposition of $L$ nodes, it proves optimality of the
+returned matching and bounds the aggregate table transition count by
+$$
+(q+1)L\,2^{(t+2)(18\lfloor\log_2(t+2)\rfloor+72)}.
+$$
+This count assumes tabulation and excludes bit costs, list processing,
+and decomposition construction.

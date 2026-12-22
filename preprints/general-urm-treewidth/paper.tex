@@ -382,7 +382,20 @@ Each call has the same transition count bound as the natural optimizer.
 This gives polynomial overhead and does not establish the linear dependence
 discussed for backtracking in Section 3. Erasing zero-weight choices can
 change multiplicities, so this argument does not justify counting optima.
-\clearpage\appendix\section*{Counting and sampling}
+
+The Lean files \texttt{SignedOptimizer.lean} and \texttt{Recover.lean} prove this reduction
+for finite linearly ordered vertex types. The theorem \texttt{recoverSigned\_spec}
+covers arbitrary lists of selectable edges. The theorem
+\texttt{recoverSigned\_optimal} specializes to a list containing exactly the
+introduced edges of a valid width-$t$ nice decomposition. For a list of
+length $q$ and a decomposition of $L$ nodes, it proves optimality of the
+returned matching and bounds the aggregate table transition count by
+$$
+(q+1)L\,2^{(t+2)(18\lfloor\log_2(t+2)\rfloor+72)}.
+$$
+This count assumes tabulation and excludes bit costs, list processing,
+and decomposition construction.
+\appendix\section*{Counting and sampling}
 The optimization algorithm extends to computing the entire cardinality histogram of uniquely restricted matchings in $2^{O(t\log(t+2))}\operatorname{poly}(N)$ bit time on general graphs. This includes the number of maximum-cardinality such matchings, exact lexicographic ranking and unranking, and uniform sampling at any given cardinality. The crucial point is to cancel rank witnesses rather than count a matching separately for every rank order. The same time also counts maximum signed binary-weight URMs by an optimum filter. This is not a count for an arbitrary binary weight target.
 
 \section{Tied cohorts are simultaneous bridges}
