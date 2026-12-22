@@ -182,6 +182,48 @@ def twin_placements(target):
     batch(target, "seven_twins.json", 109, "Twins", fresh.__getitem__)
 
 
+def quadruples(target):
+    """One certificate per orbit, with a separate match for each placement."""
+    from itertools import combinations
+
+    counts = (7, 19, 37)
+    data = json.loads((HERE / "seven_fours.json").read_text())
+    first = 132 * cover.PER
+    for offset in range(0, len(data), cover.PER):
+        start = first + offset
+        part = [leaves.build(e, counts) for e in data[offset:offset + cover.PER]]
+        rows = [row for _, _, es in part for leaf in (es[1:] if isinstance(es, tuple) else [es])
+                for row in leaf]
+        assert not any(k == ("total",) and not neg for k, neg, _ in rows)
+        name = f"RamseyBase131T3M{start // cover.PER:03d}"
+        leaves.emit_module(target / f"{name}.lean", name, 3, start, part, f" {counts}")
+        print(name, len(part), "representatives,", len(rows), "rows")
+
+    def signature(v, t):
+        return sorted(v[i] for i in t)
+
+    for j, v in enumerate(cover.sorted_vectors(19)):
+        for t in combinations(cover.MARKS, 4):
+            m = cover.mask(t)
+            if j and m == 15:
+                continue
+            sig = signature(v, t)
+            if j and sig == signature(v, range(4)):
+                # Reuse the representatives of mask 15.
+                label, base = ("quad", 41) if j == 1 else ("equal_quad", 5)
+                source = json.loads((HERE / f"seven_{label}.json").read_text())
+                offset = base * cover.PER
+            else:
+                source, offset = data, first
+            reps = [(i, labs, leaf) for i, (g, labs, leaf) in enumerate(source, offset)
+                    if tuple(g) == v and any(len(u) == 4 and signature(v, u) == sig for u in labs)]
+            cases = [([6 + (a == i) for a in cover.MARKS], [t]) for i in cover.MARKS]
+            text, n = cover.module(3, j, v, reps, cases=cases, counts=counts, suffix=f"_four{m}")
+            name = f"RamseyCover131T3V{j:02d}Four{m}"
+            (target / f"{name}.lean").write_text(text)
+            print(name, len(cases), "groups,", n, "ordered profiles")
+
+
 if __name__ == "__main__":
     main(Path(sys.argv[1]))
     labels = [(0, 1, 2), (0, 1, 3)]
@@ -213,3 +255,4 @@ if __name__ == "__main__":
     batch(Path(sys.argv[1]), "seven_sixth.json", 87, "Sixth",
           lambda j: [[t, t] for t in [(0, 1, 5), (3, 4, 5)]])
     twin_placements(Path(sys.argv[1]))
+    quadruples(Path(sys.argv[1]))
