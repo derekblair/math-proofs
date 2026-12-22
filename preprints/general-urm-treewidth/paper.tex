@@ -369,9 +369,30 @@ both forests, terminal connectivity agrees at every threshold.
 Separately, the descending Kruskal scan on any complete nonincreasing
 list of occurrences satisfies the greedy certificate.
 
-Transport from the finite trace to the subdivision lift in an exterior
-graph, canonical state relabelling, the four transition correspondences
-and the full bit bound remain open in Lean.
+For exterior gluing, tag the two families of occurrences separately.
+Exterior endpoints may be terminals or fresh vertices. Restore every
+contracted occurrence, retaining the decisions on all surviving names.
+The inverse restricts to those names, so the omitted occurrences,
+including any selected losses, agree exactly. To check the restored
+bridge, a path avoiding it would have to leave the removed vertex by
+the only other incidence. Deleting that incidence separates the
+vertex completely. Projecting the remaining part of the path through
+contraction would contradict the bridge test for that incidence.
+For threshold spanning, each traversal through the contracted vertex
+can use the restored edge since it is at least as strong as the other
+incidence. Splitting walks at exterior steps also gives threshold
+equivalence between terminals or fresh vertices under common
+deletions of surviving occurrences.
+
+Lean proves these claims with fixed vertex names. At each restoration
+the active occurrence set is in bijection with the surviving set
+augmented by a single \texttt{Option} slot. The greedy certificate,
+scores and retention decisions transport to that representation.
+Fixed orders determine a unique trace and strictly increasing
+score changes preserve it. Identifying the vertex maps with the
+oriented subdivision implementation, canonical state relabelling,
+tie compatibility across transitions, the four witness
+correspondences and the full bit bound remain open in Lean.
 No priority assertion:
 indexed searches were repeated, but live Google results were not
 inspectable in the research environment.

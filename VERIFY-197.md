@@ -10,6 +10,38 @@ and [source](preprints/general-urm-treewidth/paper.tex) cover the
 [forest dossier](research/reports/2026-11-29-general-urm-treewidth/README.md)
 and its counting companion, with the canonical reduction in Section 7.
 
+## Successor from 00084b890d2b
+
+**PARTIAL.** Master `0129199622` was already included. The new
+[URMExterior](research/reports/2026-11-29-general-urm-treewidth/URMExterior.lean)
+adds 20 theorems (87 in the dossier).
+
+* `Trace.liftOn` lifts any greedy certificate for the reduced forest
+  glued to an arbitrary exterior whose edges avoid private vertices.
+  The disjoint sum tags preserve parallel edges. The proof restores
+  contracted edges, keeps surviving decisions, and uses the unique
+  other incidence at a degree-two vertex to prove the strong bridge.
+  `Trace.recover` and `Trace.loss` give restriction and loss equivalence.
+* `on_iff` passes from active names to a subtype. `slot_bijective`,
+  `slot_score`, `slot_extend` and `optionGreedy` identify the restored
+  occurrence with the new Option slot and transport the certificate.
+  Vertex IDs and endpoint orientations stay fixed.
+* `Trace.gluedPaths` preserves terminal and fresh-vertex threshold
+  paths under common deletions supported on surviving interior edges
+  and any common exterior filter. `glueWalk` handles repeated crossings.
+* `Trace.unique` and `Trace.mapScores` give determinism for fixed orders
+  and invariance under strictly increasing score changes.
+
+Lean 4.35.0 compiled URMExterior fresh at trust zero using the
+unchanged imports from the preceding checks. Kernel replay from
+imports passed. All 20 axiom queries used only subsets of
+`propext`, `Classical.choice`, `Quot.sound`. No placeholders,
+native decisions or custom axioms appeared in the new file.
+The updated driver passed bash syntax checking. Python was unchanged
+and was not rerun. Two cached Tectonic renders with
+`SOURCE_DATE_EPOCH=1797897600` agreed on the 11-page PDF, SHA-256
+`e5f09cfb5b9ad4fa4211be0c0a4bce6de3292a644c6ce27da952d28353efc450`.
+
 ## Successor from 0a487f417f7c
 
 **PARTIAL.** Master `0129199622` was already included. Two new dossier
@@ -133,10 +165,12 @@ custom axiom declarations. Two cached Tectonic renders produced the same
 
 ## Remaining scope
 
-The finite trace uses fixed IDs. Transport it to the Option-based
-lift under exterior gluing, prove canonical state relabelling and
-compatibility of tie choices across transitions, and prove full witness
-correspondence for introduce vertex, introduce edge, forget and join.
+The exterior lift handles Option occurrences with fixed vertex IDs.
+It remains to identify its vertex maps and orientations with the
+composed Option-vertex subdivision and pendant lifts, prove canonical
+state relabelling and compatibility of tie choices across transitions,
+and prove full witness correspondence for introduce vertex,
+introduce edge, forget and join.
 The canonical DP uses different boundary tables.
 
 The signed cell decomposition, projection and cancellation for the
