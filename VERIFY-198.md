@@ -27,3 +27,21 @@ All 11 Python and 3 JavaScript programs passed. These finite experiments exercis
 | Weighted, fallback, strict, independent support, linear expression | 126 inputs with 72,015 matchings, 4,128 target cases, 4,152 fallback cases, 132 strict histograms, 4,096 supports, 255 expressions |
 | Gaussian and roles | 216 positive and 89 corrupted fixtures, 175 tagged instances |
 | Private highs and strict three-color | 4,096 graphs, 277,016 high selections, 103,663 low extensions including 39,573 repeated coordinates, 86 brute checks, 1,010 strict cases and 14 fallback cases |
+
+## Build and replay
+
+Lean 4.35.0 compiled all five original modules, the new port encoding and the audit into an empty output directory with `--trust=0 -DwarningAsError=true -j2`. All nine cached dependency checkouts matched the manifest revisions with clean tracked files. The local run used their compiled libraries directly. [check.sh](research/reports/2026-11-29-urm-clique-width/check.sh) gives the corresponding Lake environment procedure for a populated checkout.
+
+| Module | Declarations | Theorem declarations including generated results |
+|---|---:|---:|
+| URMCliquePorts | 15 | 8 |
+| URMPortEncoding | 93 | 28 |
+| URMBridgeVerifier | 11 | 9 |
+| URMWeightedSelector | 54 | 21 |
+| URMExpressionWeights | 3 | 3 |
+| URMHubThreshold | 8 | 7 |
+| Total | 184 | 76 |
+
+The audit traversed all 184 declarations. The axiom union was exactly `propext`, `Classical.choice` and `Quot.sound`. The seven Lean sources contain no `sorry`, `admit`, `native_decide`, unsafe declarations or new axioms. Kernel replay with `leanchecker -v` passed individually on each fresh module and the audit against their imports. A separate attempt to replay the entire dependency closure with `leanchecker --fresh -v Audit` timed out after 900 seconds. No full dependency replay is claimed.
+
+Paper PDF · 3 pages · SHA-256 `dfbed6d6010e75518cf2bf3ff5ab4e78ee71110967eff2af87e9e47559a05e00`

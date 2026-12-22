@@ -7,9 +7,12 @@ echo "Fresh Lean outputs in $out"
 (cd "$repo" && lake env bash -eu -c '
   export LEAN_PATH="$2:$LEAN_PATH"
   for m in URMCliquePorts URMPortEncoding URMBridgeVerifier URMWeightedSelector URMHubThreshold URMExpressionWeights Audit; do
-    lean --trust=0 -j2 -R "$1" -o "$2/$m.olean" "$1/$m.lean"
+    lean --trust=0 -DwarningAsError=true -j2 -R "$1" -o "$2/$m.olean" "$1/$m.lean"
   done
-  LEAN_PATH="$(lean --print-prefix)/lib/lean:$LEAN_PATH" leanchecker --fresh -v Audit
+  export LEAN_PATH="$(lean --print-prefix)/lib/lean:$LEAN_PATH"
+  for m in URMCliquePorts URMPortEncoding URMBridgeVerifier URMWeightedSelector URMHubThreshold URMExpressionWeights Audit; do
+    leanchecker -v "$m"
+  done
 ' bash "$dir" "$out")
 export PYTHONDONTWRITEBYTECODE=1
 for file in hub-compressed-forest-reference.py port-grammar-replay.py urm-clique-width-replay.py weighted-urm-clique-replay.py weighted-urm-clique-fallback-replay.py weighted-urm-strict-weight-check.py weighted_urm_clique_width_replay.py weighted-linear-expression-replay.py urm-rank-hub-sparsifier-audit.py urm-hub-euler-fixed-matching.py urm-role-gaussian-audit.py; do
