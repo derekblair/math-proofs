@@ -23,10 +23,10 @@ def graph : PartiteGraph k where
   Vdec _ := inferInstance
   code i a := (Fintype.equivFin (Pick A scope w (e.symm i)) a).val + 1
   code_pos _ _ := Nat.succ_pos _
-  code_inj i := fun _ _ h => (Fintype.equivFin _).injective (Fin.ext (Nat.succ.inj h))
+  code_inj _ := fun _ _ h => (Fintype.equivFin _).injective (Fin.ext (Nat.succ.inj h))
   N := ∑ i, Fintype.card (Pick A scope w i)
   code_le i a := le_trans (Fintype.equivFin (Pick A scope w (e.symm i)) a).isLt
-    (Finset.single_le_sum (fun _ _ => Nat.zero_le _) (Finset.mem_univ (e.symm i)))
+    (Finset.single_le_sum (f := fun j => Fintype.card (Pick A scope w j)) (fun _ _ => Nat.zero_le _) (Finset.mem_univ (e.symm i)))
   edgeSet i j := Finset.univ.filter fun ab => agree A scope w (e.symm i) (e.symm j) ab.1 ab.2
 
 theorem graph_count :

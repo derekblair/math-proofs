@@ -6,7 +6,7 @@ open IntervalStarOracleSize IntervalStarHasse OracleResidue OraclePolytope
 open MeasureTheory OrderPolytope ItemPolynomial OrderedIntegral IntervalPrimeFilter
 open scoped Classical ENNReal
 noncomputable section
-variable {K : ℕ} {E : Type} [DecidableEq E] [Fintype E] (src : E → Fin K)
+variable {K : ℕ} {E : Type} [Fintype E] (src : E → Fin K)
   (dst : E → Option (Fin K)) (d : E → ℕ) (P : Fin K → Type)
   [∀ i, Fintype (P i)] [Fintype (Node K E (starLeaves d) P)]
 
@@ -52,7 +52,7 @@ theorem count_residue (hd : ∀ e, 0 < d e) (hfwd : Cut.Forward src dst)
   have nz : (∏ e, (d e : ZMod p)) ≠ 0 := by
     apply Finset.prod_ne_zero_iff.mpr
     intro e _
-    have he : d e ≤ ∑ i, d i := Finset.single_le_sum (fun _ _ => Nat.zero_le _) (Finset.mem_univ e)
+    have he : d e ≤ ∑ i, d i := Finset.single_le_sum (f := d) (fun _ _ => Nat.zero_le _) (Finset.mem_univ e)
     intro eq
     have hz := congrArg ZMod.val eq
     rw [ZMod.val_natCast_of_lt (by omega : d e < p), ZMod.val_zero] at hz
