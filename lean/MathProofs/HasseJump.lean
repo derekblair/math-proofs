@@ -1,5 +1,6 @@
 import MathProofs.HasseJump.Basic
 import MathProofs.HasseJump.Selection
+import MathProofs.HasseJump.Contraction
 import MathProofs.HasseJump.Glue
 import MathProofs.HasseJump.Program
 import MathProofs.HasseJump.Correct

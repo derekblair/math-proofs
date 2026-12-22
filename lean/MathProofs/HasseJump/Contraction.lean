@@ -127,4 +127,45 @@ theorem blockEdge_irrefl (sub : ∀ x y, S x y = true → coversB lt x y = true)
     · exact irrefl _ cov.1
     · exact asymm_of lt cov.1 l
 
+omit [DecidableEq X] in
+/-- Rational levels in the note and natural levels in the programme are interchangeable. -/
+theorem labels_iff_rat {cov : X → X → Bool} :
+    (∃ f, LabelOk cov S f) ↔ ∃ g : X → Rat, ∀ x y, cov x y = true →
+      (S x y = true → g x = g y) ∧ (S x y = false → g x < g y) := by
+  classical
+  constructor
+  · rintro ⟨f, hf⟩
+    exact ⟨fun x => ↑(f x), fun x y h =>
+      ⟨fun e => congrArg Nat.cast ((hf x y h).1 e),
+        fun e => Rat.natCast_lt_natCast.2 ((hf x y h).2 e)⟩⟩
+  · rintro ⟨g, hg⟩
+    let below := fun t => univ.filter fun x => g x < t
+    refine ⟨fun x => (below (g x)).card, fun x y h =>
+      ⟨fun e => congrArg (fun t => (below t).card) ((hg x y h).1 e), fun e => ?_⟩⟩
+    have l := (hg x y h).2 e
+    apply card_lt_card
+    refine ⟨fun z hz => mem_filter.2 ⟨mem_univ _, lt_trans (mem_filter.1 hz).2 l⟩, ?_⟩
+    exact fun hs => lt_irrefl (g x) (mem_filter.1 (hs (mem_filter.2 ⟨mem_univ x, l⟩))).2
+
+/-- Total weight of a selection, with zero weights allowed. -/
+def selectionWeight (w : X × X → ℕ) (T : X → X → Bool) : ℕ := ∑ e ∈ arcsOf T, w e
+
+/-- One extension simultaneously maximizes actual bump weight and achieves the
+greatest feasible selection weight with its own bump set. -/
+theorem weighted_optimum (lt : X → X → Prop) [IsStrictOrder X lt] [DecidableRel lt]
+    (w : X × X → ℕ) :
+    ∃ u, u ∈ exts lt univ ∧ Feasible (coversB lt) (selOf lt (posUnder u)) ∧
+      (∀ v ∈ exts lt univ, selectionWeight w (selOf lt (posUnder v)) ≤
+        selectionWeight w (selOf lt (posUnder u))) ∧
+      ∀ T, Feasible (coversB lt) T → selectionWeight w T ≤
+        selectionWeight w (selOf lt (posUnder u)) := by
+  obtain ⟨u, hu, best⟩ := exists_max_image (exts lt univ)
+    (fun v => selectionWeight w (selOf lt (posUnder v))) (exts_nonempty (lt := lt))
+  refine ⟨u, hu, feasible_iff_realized.2 ⟨u, hu, fun _ _ h => h⟩, best, ?_⟩
+  intro T hT
+  obtain ⟨v, hv, adj⟩ := feasible_iff_realized.1 hT
+  apply le_trans _ (best v hv)
+  exact sum_le_sum_of_subset_of_nonneg
+    (fun e he => mem_arcsOf.2 (adj e.1 e.2 (mem_arcsOf.1 he))) (fun _ _ _ => Nat.zero_le _)
+
 end HasseJump
