@@ -127,8 +127,6 @@ The padding labels, the private predecessors and the roots are integrated out
 by Fubini's theorem, each over its interval, and the anchors carry the
 ordered-simplex integral; the valuation of the nodes is read by kind of node
 through a map that preserves Lebesgue measure.
-\taglinekeep{Math Proofs project\quad / \quad Preprint 194\hfill
-Construction\quad {\code IntervalStarHasse}, {\code ItemPolynomial.oraclePoly}}
 
 \section{2}{The signed volume step}
 Everything in this section is checked in Lean for every finite item set.
@@ -370,13 +368,18 @@ treewidth of the query posets; so the hardness statement itself remains
 written.
 {\bf Completeness of the promised normal form.}\enspace The query family is
 \#W[1]-complete under FPT Turing reductions, by a reverse reduction to
-weighted multicolored clique counting modulo $p$. Lean checks the counting
-identity behind the weight copies ({\code IntervalFactorClique.weighted\_count}).
+weighted multicolored clique counting modulo $p$. For supplied endpoint
+pairs $i$, Lean groups the moment by the selected size $h_i$ on each pair.
+The signed coefficient sums $(-1)^{|S|}$ over local subsets of size sum
+$h_i$. Each pair contributes $h_i$ at its start and its remaining mass
+at its real end, if any. Lean also checks the weight-copy identity.
 {\bf An upper bound.}\enspace With a supplied Hasse feedback set of size $K$,
 counting is FPT Turing reducible to weighted circuit satisfiability, hence
 in \#W[P] in that sense, by a forest recurrence and tensor quadrature over a
 finite field. Lean checks the univariate and tensor quadrature rules for
-polynomials ({\code FiniteFieldQuadrature}).
+polynomials. For a cube polynomial of individual degrees below $n<p$,
+Lean counts one witness per copy of the weighted grid value modulo $p$.
+The one-hot encoding is injective and has weight $K+1$.
 
 Checked in Lean, unconditionally, are the star-forest deletion, the cut-load
 identity, Theorems A, B, C and~D, the partial order of the oracle poset,
@@ -468,12 +471,11 @@ theorem cliqueCount\_reduction (H : SimpleGraph V) (hk : 2 $\le$ k) :\par
 The audit instantiates the theorems on the smallest fixture, including the
 volume $1/20$ of its order polytope and its six linear extensions, and the
 combinatorial half on the smallest network and the reconstruction on
-the one-edge graph, prints the axioms of 178 key statements and inspects
-every declaration of the thirty-three imported project modules: 1519
-declarations, 1190 of them theorems, depending only on
-{\code propext}, {\code Classical.choice} and {\code Quot.sound}. The fresh
-build compiles with warnings as errors and the kernel replay rechecks every
-constant.
+the one-edge graph, prints the axioms of 182 key statements and inspects
+every declaration of the thirty-five imported project modules: 1544
+declarations, 1203 of them theorems, depending only on
+{\code propext}, {\code Classical.choice} and {\code Quot.sound}. The previous replay covered the first 33 modules. A fresh trust-zero
+build and kernel replay cover the two new modules.
 
 \sub{Module map}
 {\noteformat
@@ -514,27 +516,19 @@ CliqueNetworkScale&69&68&the bounds as powers of $S$, $f(k)\,\mathrm{poly}(N)$\c
 McliqueOfCliques&31&26&$k$-cliques to multicolored cliques, Theorem J\cr
 CliqueCountReduction&1&1&the count of $k$-cliques from the oracle\cr
 CliqueNetworkQuerySize&22&22&anchors, prime bound, query sizes, Theorem K\cr
+IntervalGrouping&16&9&grouped polynomial and ordered moment\cr
+GridWitness&9&4&grid multiplicities and one-hot encoding\cr
 \noalign{\vskip2pt}
-{\bf Total}&{\bf 1519}&{\bf 1190}&thirty-three modules, three standard axioms\cr}
+{\bf Total}&{\bf 1544}&{\bf 1203}&thirty-five modules, three standard axioms\cr}
 \par\vskip2pt
-All thirty-three are imported by the audit. Nine mirror the record's own
-Lean files, differing only in import lines, in the removed axiom-printing
-lines and in trailing blank lines; the other twenty-four, from {\code Cut}
-to {\code CliqueNetworkQuerySize}, are new.
+Nine modules mirror the record. The audit imports all thirty-five.
 
 \sub{Scope}
-Every analytic step, the combinatorial half and the reconstruction are
-checked; no theorem of this note is conditional. Written, not checked, are
-the running time of the reduction (the construction, the prime search and
-the lift in FPT time), the treedepth and treewidth of the query posets, and
-hence the \#W[1]-hardness statement itself; the completeness of the normal
-form and the \#W[P] upper bound are written as well.
-Google was queried first through a live browser on 17 December 2026, with
-the arXiv record and OpenAlex swept afterwards. No document was found that
-states a \#W[1]-hardness of counting linear extensions or a hardness by the
-Hasse feedback vertex number or treedepth; [4] poses both as questions. No
-priority is claimed: the reduction is not refereed. No new search was run
-for this version.
+The running time, treedepth and treewidth bounds and thus the hardness
+claim remain written. Neither the promised family's completeness nor the
+general \#W[P] upper bound is formalized in full. The regrouping assumes
+supplied intervals. The grid proof assumes a polynomial and degree bounds.
+The search of 17 December 2026 has not been repeated. No priority is claimed.
 \sub{References}
 {\noteformat\raggedright
 [1] G. Brightwell, P. Winkler. Counting linear extensions. Order 8 (1991) 225--242.\par
@@ -545,7 +539,5 @@ for this version.
 [6] K. Kangas, T. Hankala, T. Niinim\"aki, M. Koivisto. Counting linear extensions of sparse posets. IJCAI 2016, pp. 603--609.\par
 [7] R. Stanley. Two poset polytopes. Discrete Comput. Geom. 1 (1986) 9--23.\par
 [8] Math Proofs project. Counting linear extensions is \#W[1]-hard even near disjoint stars. Research record, PR~\#194: README, INTERVAL-STAR-MEMBERSHIP, HASSE-FOREST-UPPER; VERIFY-194.\par}
-\taglinekeep{Math Proofs\quad /\quad \#194: the analytic step,
-the combinatorial half and the reconstruction, checked.}
 
 \end{document}
