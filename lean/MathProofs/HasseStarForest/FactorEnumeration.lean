@@ -13,6 +13,7 @@ def vertices (i : F) : Finset (Pick A scope w i) := univ
 def overlapTest (i j : F) (a : Pick A scope w i) (b : Pick A scope w j) : Bool :=
   decide (∀ v : ↥(scope i), ∀ h : v.val ∈ scope j, a.1 v = b.1 ⟨v.val,h⟩)
 
+omit [∀ v, Fintype (A v)] in
 theorem matches_iff (i j : F) (a : Pick A scope w i) (b : Pick A scope w j) :
     overlapTest A scope w i j a b = true ↔ agree A scope w i j a b := by
   rw [overlapTest, decide_eq_true_eq]

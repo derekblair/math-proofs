@@ -71,7 +71,7 @@ local notation "q" => (selected b₀ k)
 theorem clique_scan :
     k.factorial * kcliqueCount H k = PrimeSearch.lift b₀ k
       (fun i => @decoder k G net (q i) ⟨(selected_spec b₀ k).1 i⟩
-        (extensionCount net.src net.dst net.d net.T (q i))) := by
+        (extensionCount (net).src (net).dst (net).d (net).T (q i))) := by
   rw [lift_eq, mcliqueCount_eq_crtLift_of_decoder net (by omega) (mkNetwork_U_pos G hk)
     q _ _ (selected_spec b₀ k).2.2.1]
   exact (mcliqueCount_ofSimpleGraph H k).symm
