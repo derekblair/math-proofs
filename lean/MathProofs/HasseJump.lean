@@ -19,3 +19,4 @@ import MathProofs.HasseJump.Codes
 import MathProofs.HasseJump.Hardness
 import MathProofs.HasseJump.Treewidth
 import MathProofs.HasseJump.Preprocess
+import MathProofs.HasseJump.Automatic
