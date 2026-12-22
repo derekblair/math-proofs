@@ -1,4 +1,5 @@
-import MathProofs.HasseJump.Frontier
+import MathProofs.HasseJump.ParentSearch
+import MathProofs.HasseJump.RealizationCost
 import MathProofs.HasseJump.CertificateCost
 
 /-! # Polynomial verification of a width witness on coded graphs
@@ -108,5 +109,79 @@ theorem exists_checkWidth (n t : ℕ) (g : Matrix) :
   · rintro ⟨D⟩
     obtain ⟨r,h⟩ := complete _ _ D
     exact ⟨writeRel r,(checkWidth_iff _ _ _ _).mpr (by rw [read_write]; exact h)⟩
+
+
+open Refinement Certificate
+
+def pointerStep (p : List ℕ) (x y : ℕ) :=
+  decide (x = y) || decide (p.getD x 0 = y + 1)
+
+def expandPointers (n : ℕ) (p : List ℕ) : Matrix :=
+  (List.range n).map fun x => (List.range n).map fun y =>
+    (flood (pointerStep p) (List.range n) y).any fun z => decide (z = x)
+
+theorem expandPointers_encode {n : ℕ} (p : Fin n → Option (Fin n)) :
+    expandPointers n (encode p) = writeRel (closure (List.finRange n) p) := by
+  have step (a b : Fin n) : pointerStep (encode p) a b =
+      decide (a = b ∨ p a = some b) := by
+    have rd : (encode p).getD a 0 = ptr p a := by
+      rw [encode,getD_of_lt _ (by simp)]
+      simp
+    unfold pointerStep
+    rw [rd]
+    cases h : p a <;> simp [ptr,h,Fin.ext_iff]
+  have m (y : Fin n) : flood (pointerStep (encode p)) (List.range n) y.val =
+      (flood (fun a b => decide (a = b ∨ p a = some b)) (List.finRange n) y).map Fin.val := by
+    rw [range_eq,flood,flood,List.foldl_map,show [y.val] = [y].map Fin.val from rfl]
+    apply List.foldl_hom (List.map Fin.val)
+    intro w _
+    simp only [grow,List.filter_map,List.any_map,Function.comp_def,step]
+  unfold expandPointers writeRel
+  rw [range_eq,List.map_map]
+  apply List.map_congr_left
+  intro x _
+  simp only [Function.comp_apply,List.map_map]
+  apply List.map_congr_left
+  intro y _
+  apply Bool.eq_iff_iff.mpr
+  simp [Function.comp_def,m,closure,Fin.val_inj]
+
+abbrev PointerInput := ℕ × ℕ × Matrix × List ℕ
+
+def checkParentsWidth (q : PointerInput) :=
+  checkWidth (q.1,q.2.1,q.2.2.1,expandPointers q.1 q.2.2.2)
+
+theorem checkParentsWidth_iff (n t : ℕ) (g : Matrix) (p : Fin n → Option (Fin n)) :
+    checkParentsWidth (n,t,g,encode p) ↔
+      Valid (graph n g) (closure (List.finRange n) p) t := by
+  rw [checkParentsWidth,checkWidth_iff,expandPointers_encode,read_write]
+
+theorem pts_expandPointers {n : A → ℕ} {p : A → List ℕ} (hn : PTS M n) (hp : PTS M p) :
+    PTS M fun a => expandPointers (n a) (p a) := by
+  have l := PTS.range' hn
+  have step : PTS M fun q : Args ((A × ℕ) × ℕ) =>
+      pointerStep (p q.1.1.1) q.2.1 q.2.2 :=
+    (PTS.eq' PTS.snd.fst' PTS.snd.snd').or'
+      (PTS.eq' (PTS.getD' (PTS.fst.fst'.fst'.comp hp) PTS.snd.fst' 0)
+        (PTS.snd.snd'.add (PTS.const 1)))
+  have f := pts_flood (p := fun q : (A × ℕ) × ℕ => pointerStep (p q.1.1))
+    step (pts_up (pts_up l)) PTS.snd
+  exact PTS.map₂ l (PTS.map₂ (pts_up l) (pts_anyB f (PTS.eq' PTS.snd PTS.fst.fst'.snd')))
+
+theorem pts_checkParentsWidth : PTS M checkParentsWidth :=
+  (PTS.fst.pair (PTS.snd.fst'.pair (PTS.snd.snd'.fst'.pair
+    (pts_expandPointers PTS.fst PTS.snd.snd'.snd')))).comp pts_checkWidth
+
+theorem exists_checkParentsWidth (n t : ℕ) (g : Matrix) :
+    (∃ p, checkParentsWidth (n,t,g,p)) ↔ TreewidthLE (graph n g) t := by
+  constructor
+  · rintro ⟨p,h⟩
+    exact (exists_checkWidth n t g).mp ⟨expandPointers n p,h⟩
+  · intro h
+    have hs := (parentSearch_none (graph n g) t (List.finRange n) List.mem_finRange).not.mpr
+      (not_not.mpr h)
+    obtain ⟨r,hr⟩ := Option.ne_none_iff_exists'.mp hs
+    obtain ⟨p,_,rfl⟩ := List.mem_map.mp (List.mem_of_find?_eq_some hr)
+    exact ⟨encode p,(checkParentsWidth_iff n t g p).mpr (parentSearch_some _ _ hr)⟩
 
 end HasseJump.Frontier

@@ -10,6 +10,9 @@ import MathProofs.HasseJump
     throw (IO.userError "parent search mismatch")
   let g := [[false,true],[false,false,true]]
   let r := [[true],[true,true],[true,true,true]]
+  unless HasseJump.Frontier.checkParentsWidth (3,1,g,[0,1,2]) &&
+      !HasseJump.Frontier.checkParentsWidth (3,1,g,[2,1,2]) do
+    throw (IO.userError "coded parent validation mismatch")
   unless HasseJump.Frontier.checkWidth (3,1,g,r) &&
       !HasseJump.Frontier.checkWidth (3,0,g,r) &&
       !HasseJump.Frontier.checkWidth (3,1,g,[]) &&
