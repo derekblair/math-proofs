@@ -38,3 +38,5 @@ import MathProofs.HasseJump.Ranking
 import MathProofs.HasseJump.OptimalFamily
 import MathProofs.HasseJump.StarLift
 import MathProofs.HasseJump.Modulator
+import MathProofs.HasseJump.VertexOrder
+import MathProofs.HasseJump.CertificateCost

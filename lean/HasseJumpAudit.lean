@@ -646,6 +646,16 @@ private def emptyOrderIn : OrderIn :=
     ⟨by simp, by simp, fun x => Fin.elim0 x, by simp⟩, rfl, fun x => Fin.elim0 x⟩
 
 #eval show IO Unit from do
+  unless Binary.vertices (emptyOrderIn, []) = [] do throw (IO.userError "empty list")
+  unless Binary.vertices (chainOrderIn, []) = [0,1,2,3] do throw (IO.userError "chain list")
+  let cert := Certificate.encode pathParent4
+  unless Certificate.test (chainOrder.code, cert, chainOrderIn.val.2) do
+    throw (IO.userError "coded validation")
+  if Certificate.test (chainOrder.code, cert, chainOrderIn.val.2.reverse) then
+    throw (IO.userError "reversed certificate")
+  let forkCode : PosetCode := ⟨3, fun i j => decide (vLt i j)⟩
+  unless Refinement.finish forkCode [false,false,true] = [0,2,1] do
+    throw (IO.userError "fork list")
   let lt := fun i j : Fin 3 => i < j
   let w := fun e : Fin 3 × Fin 3 => if e.1 = 0 then 13 else 5
   let u := weightedWitness lt w [2, 1, 0]
@@ -767,5 +777,5 @@ open Lean
           unless seen.contains a do seen := seen.push a
       if (`MathProofs.HasseJump).isPrefixOf name then
         IO.println s!"checked {name} {data.constNames.size} {thms - before}"
-  if mods != 84 || decls == 0 then throwError "Expected 84 project modules, found {mods}"
+  if mods != 90 || decls == 0 then throwError "Expected 90 project modules, found {mods}"
   IO.println s!"modules={mods} declarations={decls} theorems={thms} axioms={seen}"
