@@ -248,6 +248,8 @@ import MathProofs.HasseStarForest.IntervalGrouping
 import MathProofs.HasseStarForest.CoefficientTable
 import MathProofs.HasseStarForest.AnchorPartition
 import MathProofs.HasseStarForest.WindowOracle
+import MathProofs.HasseStarForest.FactorResidues
+import MathProofs.HasseStarForest.BoundedChain
 import MathProofs.HasseStarForest.GridWitness
 -- Hasse-treedepth reduction for counting linear extensions (PR #191).
 import MathProofs.HasseTreedepth
