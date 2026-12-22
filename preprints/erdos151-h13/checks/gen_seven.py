@@ -80,3 +80,9 @@ if __name__ == "__main__":
           lambda j: [[(1, 2, 3), (1, 2, 3)]])
     batch(Path(sys.argv[1]), "seven_disjoint.json", 29, "Disjoint",
           lambda j: [[(0, 1, 2), (3, 4, 5)], [(3, 4, 5), (0, 1, 2)]])
+    batch(Path(sys.argv[1]), "seven_quad.json", 41, "Quad",
+          lambda j: [[(0, 1, 2, 3)]])
+    batch(Path(sys.argv[1]), "seven_outer.json", 48, "Outer",
+          lambda j: [[(0, 1, 2), (0, 3, 5)], [(0, 3, 5), (0, 1, 2)]])
+    batch(Path(sys.argv[1]), "seven_middle.json", 62, "Middle",
+          lambda j: [[(0, 1, 2), (2, 3, 4)], [(2, 3, 4), (0, 1, 2)]])
