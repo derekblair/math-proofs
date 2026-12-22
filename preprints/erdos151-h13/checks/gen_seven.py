@@ -296,6 +296,39 @@ def pair_orbits(target, j, label, start, selected=None):
         print(name, len(cases), "groups,", n, "profiles")
 
 
+def long_orbits(target):
+    """At 433333 transport the long mark together with the two triples."""
+    from itertools import combinations
+
+    counts = (7, 19, 37)
+    data = json.loads((HERE / "seven_long.json").read_text())
+    first = 333 * cover.PER
+    emit_leaves(target, data, first, counts)
+    v = cover.sorted_vectors(19)[0]
+    triples = {cover.mask(t): t for t in combinations(cover.MARKS, 3)}
+    perms = [f for f in cover.PERMS if f[0] == 0]
+    used = set()
+    for i, x, y in [(2, 7, 11), (4, 7, 11), (0, 7, 14), (3, 7, 14), (4, 7, 14),
+                    (3, 7, 26), (5, 7, 26), (0, 14, 22), (3, 14, 22), (5, 14, 22)]:
+        orbit = {(f[i], *sorted(cover.mask(f[a] for a in triples[m]) for m in (x, y)))
+                 for f in perms}
+        assert not used.intersection(orbit)
+        used.update(orbit)
+        reps = []
+        for k, (g, labs, leaf) in enumerate(data, first):
+            assert tuple(g) == v
+            long = next(a for a in cover.MARKS if v[a] + sum(a in t for t in labs) == 7)
+            if (long, *sorted(cover.mask(t) for t in labs if len(t) == 3)) in orbit:
+                reps.append((k, labs, leaf))
+        cases = [([6 + (a == j) for a in cover.MARKS], [triples[b], triples[c]])
+                 for j, b, c in sorted(orbit)]
+        text, n = cover.module(3, 0, v, reps, cases=cases, counts=counts,
+                               suffix=f"_long{i}_{x}_{y}")
+        name = f"RamseyCover131T3V00Long{i}Pair{x}And{y}"
+        (target / f"{name}.lean").write_text(text)
+        print(name, len(cases), "groups,", n, "profiles")
+
+
 if __name__ == "__main__":
     main(Path(sys.argv[1]))
     labels = [(0, 1, 2), (0, 1, 3)]
@@ -332,3 +365,4 @@ if __name__ == "__main__":
     pair_orbits(Path(sys.argv[1]), 5, "zero", 263)
     pair_orbits(Path(sys.argv[1]), 4, "one", 285)
     pair_orbits(Path(sys.argv[1]), 1, "three", 325, {(13, 14), (13, 21), (28, 35)})
+    long_orbits(Path(sys.argv[1]))
