@@ -113,4 +113,20 @@ theorem restoreSlots_runs (s : Store Reg) {M : ℕ} (m : Fin M → ℕ) (k : Fin
   · subst x; rfl
   simp [l,u,v,slotState,h,h',h'',h8,h10]
 
+theorem withSlot_runs (s t : Store Reg) {M : ℕ} (m : Fin M → ℕ) (k : Fin M)
+    (hist : List Bool) {body : Flow Reg} {cost : ℕ}
+    (child : RunsLE body
+      (slotState s M (List.ofFn (VertexCoverMoments.bump m k)) (ulist (List.ofFn m) ++ hist) 0)
+      (slotState t M (List.ofFn (VertexCoverMoments.bump m k)) (ulist (List.ofFn m) ++ hist) 0)
+      cost) :
+    let xs := List.ofFn m
+    RunsLE (.seq saveSlots (.seq body restoreSlots)) (slotState s M xs hist k.val)
+      (slotState t M xs hist 0)
+      (cost + 4*(M*(2*xs.sum+4)+M+2) + 4*(xs.sum+M) + M + 7) := by
+  have h := Nat.mul_le_mul_right (2*(List.ofFn m).sum+4) k.isLt.le
+  refine ((saveSlots_runs s m k hist).seq
+    (child.seq (restoreSlots_runs t m k hist))).mono ?_
+  simp only [Nat.add_assoc] at *
+  omega
+
 end HasseCounting.Stack.SampleSweep

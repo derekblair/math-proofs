@@ -121,4 +121,98 @@ theorem signedOffsets_runs (v : Store Reg) (w r : ℕ) (a : Alphabet r → ℕ)
   · simp only [List.append_nil,signedWords_eq]
   · simp only [length_ulist,signedCost,hs,show (digitsOf a).length = r by simp [digitsOf]]
 
+open Grid CoMoMContraction
+
+theorem packed_length (w r : ℕ) (p : Alphabet r → ℤ) :
+    (Child.packed w r p).length = r*w := by
+  induction r with
+  | zero => simp [Child.packed,Child.rows]
+  | succ r ih =>
+    change (enc w (p (CoMoMActualStep.active (Alphabet r))) ++ Child.packed w r (fun i => p (.inl i))).length = _
+    rw [List.length_append,enc_length,ih,Nat.succ_mul,Nat.add_comm]
+
+/-- Rebuild the shift on return so the recursive call owns both buffers. -/
+def offsetShift (down : Bool) : Flow Reg :=
+  .seq signedOffsets <|
+  .seq (addTable pw base (work 0) (if down then work 2 else work 1)
+    source den save tmp aux alu) <|
+  .seq (dropAll (work 1)) (dropAll (work 2))
+
+def shiftCost (w r M : ℕ) :=
+  3*(M+r)+3 + (M*(9*(w+1)+13)+r*(16*w+37)+1) +
+    (r*(25*(w+1)+23)+2 + (r*(w+1)+1 + (r*(w+1)+1)))
+
+theorem offsetShift_runs (v : Store Reg) (w r : ℕ) (p : Alphabet r → ℤ)
+    (a : Alphabet r → ℕ) (down : Bool) (h : v (work 3) = ulist (digitsOf a))
+    (hp : v (work 0) = Child.packed (w+1) r p) :
+    let s := offsetState v (w+1) [] [] []
+    Runs (offsetShift down) s
+      (s[work 0 ↦ Child.packed (w+1) r
+        (fun i => p i + if down then -(a i : ℤ) else (a i : ℤ))]) (shiftCost w r (deg a)) := by
+  let pos := Child.packed (w+1) r (fun i => (a i : ℤ))
+  let neg := Child.packed (w+1) r (fun i => -(a i : ℤ))
+  let s := offsetState v (w+1) [] pos neg
+  let q := fun i => if down then -(a i : ℤ) else (a i : ℤ)
+  let out := Child.packed (w+1) r (fun i => p i + q i)
+  have a1 := signedOffsets_runs v w r a h
+  have a2 := Child.shift (I := pw) (J := base) (P := work 0)
+    (B := if down then work 2 else work 1) (O := source) (C := den) (X := save)
+    (T := tmp) (U := aux) (u := alu) (by cases down <;> decide) (Nat.succ_pos w) r p q
+    (s := s) hp (by cases down <;> rfl) rfl rfl rfl rfl rfl rfl rfl (by
+      intro A hA
+      simp [Wiring.list,alu] at hA
+      rcases hA with h|h|h|h|h|h|h <;> subst A <;> rfl)
+  have a3 := dropAll_eq (A := work 1) pos (s := s[work 0 ↦ out]) rfl
+  have a4 := dropAll_eq (A := work 2) neg (s := s[work 0 ↦ out][work 1 ↦ List.nil]) rfl
+  refine (a1.seq (a2.seq (a3.seq a4))).congr ?_ ?_
+  · funext x
+    cases x with
+    | work i =>
+      by_cases h0 : i = 0
+      · subst i; rfl
+      by_cases h1 : i = 1
+      · subst i; rfl
+      by_cases h2 : i = 2
+      · subst i; rfl
+      simp [s,offsetState,h0,h1,h2]
+    | _ => rfl
+  · simp only [shiftCost,pos,neg,packed_length]
+
+/-- A child body may change the result store, including its parent history.
+It returns the shifted target and restores the current tuple for ascent. -/
+theorem withOffset_runs (v u : Store Reg) (w r : ℕ) (p : Alphabet r → ℤ)
+    (a : Alphabet r → ℕ) (h : v (work 3) = ulist (digitsOf a))
+    (hu : u (work 3) = ulist (digitsOf a))
+    (hp : v (work 0) = Child.packed (w+1) r p)
+    {body : Flow Reg} {cost : ℕ}
+    (child : RunsLE body
+      ((offsetState v (w+1) [] [] [])[work 0 ↦ Child.packed (w+1) r
+        (CoMoMActualLoop.inactiveTarget p a)])
+      ((offsetState u (w+1) [] [] [])[work 0 ↦ Child.packed (w+1) r
+        (CoMoMActualLoop.inactiveTarget p a)]) cost) :
+    RunsLE (.seq (offsetShift true) (.seq body (offsetShift false)))
+      (offsetState v (w+1) [] [] [])
+      ((offsetState u (w+1) [] [] [])[work 0 ↦ Child.packed (w+1) r p])
+      (2*shiftCost w r (deg a)+cost) := by
+  let q := (CoMoMActualLoop.inactiveTarget p a : Alphabet r → ℤ)
+  have d := offsetShift_runs v w r p a true h hp
+  have eq : (fun i => p i + if true then -(a i : ℤ) else (a i : ℤ)) = q := by
+    funext i; simp [q,sub_eq_add_neg]
+  rw [eq] at d
+  let t := u[work 0 ↦ Child.packed (w+1) r q]
+  have b := offsetShift_runs t w r q a false hu (by simp [t])
+  have ep : (fun i => q i + if false then -(a i : ℤ) else (a i : ℤ)) = p := by
+    funext i; simp [q]
+  have et : offsetState t (w+1) [] [] [] =
+      (offsetState u (w+1) [] [] [])[work 0 ↦ Child.packed (w+1) r q] := by
+    funext x
+    cases x with
+    | work i =>
+      by_cases hi : i = 0
+      · subst i; rfl
+      simp [offsetState,t,hi]
+    | _ => rfl
+  rw [ep,et,Function.update_idem] at b
+  exact ((d.le le_rfl).seq (child.seq (b.le le_rfl))).mono (by omega)
+
 end HasseCounting.Stack.SampleSweep

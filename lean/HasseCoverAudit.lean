@@ -52,6 +52,7 @@ import HasseEmptyKernel
 import HasseEmptyTime
 import HasseActiveCensus
 import HassePointDispatch
+import HasseSlotFrames
 
 /-! Run against fresh copies of the two standalone report trees.
 Only declarations owned by the listed modules enter the totals. -/
@@ -113,7 +114,7 @@ open Lean
     `HasseGridSize, `HassePairs, `HasseController,
     `HasseStage, `HasseConsumer, `HassePoints,
     `HasseLagrange, `HasseLagrangeTime, `HasseEvaluation,
-    `HassePointReader, `HassePointEvaluation, `HassePointStack, `HasseEmptyWidth, `HasseEmptyMount, `HasseEmptyBounds, `HasseChildFrame, `HasseFrameSolve, `HasseFrameSamples, `HasseFrameWidth, `HasseSampleSweep, `HasseSampleRound, `HasseSweepBound, `HasseSweepMount, `HasseSweepStage, `HasseWidthBuilder, `HasseUnaryPower, `HasseScale, `HassePointSolver, `HasseEmptyOperands, `HasseEmptyKernel, `HasseEmptyTime, `HasseActiveCensus, `HassePointDispatch]
+    `HassePointReader, `HassePointEvaluation, `HassePointStack, `HasseEmptyWidth, `HasseEmptyMount, `HasseEmptyBounds, `HasseChildFrame, `HasseFrameSolve, `HasseFrameSamples, `HasseFrameWidth, `HasseSampleSweep, `HasseSampleRound, `HasseSweepBound, `HasseSweepMount, `HasseSweepStage, `HasseWidthBuilder, `HasseUnaryPower, `HasseScale, `HassePointSolver, `HasseEmptyOperands, `HasseEmptyKernel, `HasseEmptyTime, `HasseActiveCensus, `HassePointDispatch, `HasseSignedOffsets, `HasseSlotFrames]
   let mut seen : Std.HashSet Name := {}
   let mut used : Std.HashSet Name := {}
   let mut entries := 0
@@ -1542,3 +1543,13 @@ open Lean
 #print axioms HasseCounting.Stack.SampleSweep.pack_budget
 #print axioms HasseCounting.Stack.SampleSweep.dispatch_runs
 #print axioms HasseCounting.Stack.SampleSweep.headline_of_nonempty
+#print axioms HasseCounting.Stack.SampleSweep.signedScan_runs
+#print axioms HasseCounting.Stack.SampleSweep.signedWords_eq
+#print axioms HasseCounting.Stack.SampleSweep.signedOffsets_runs
+#print axioms HasseCounting.Stack.SampleSweep.packed_length
+#print axioms HasseCounting.Stack.SampleSweep.offsetShift_runs
+#print axioms HasseCounting.Stack.SampleSweep.seedSlots_runs
+#print axioms HasseCounting.Stack.SampleSweep.saveSlots_runs
+#print axioms HasseCounting.Stack.SampleSweep.restoreSlots_runs
+#print axioms HasseCounting.Stack.SampleSweep.withOffset_runs
+#print axioms HasseCounting.Stack.SampleSweep.withSlot_runs
