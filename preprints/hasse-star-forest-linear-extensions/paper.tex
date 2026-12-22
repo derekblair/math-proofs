@@ -486,9 +486,9 @@ theorem cliqueCount\_reduction (H : SimpleGraph V) (hk : 2 $\le$ k) :\par
 The audit instantiates the theorems on the smallest fixture, including the
 volume $1/20$ of its order polytope and its six linear extensions, and the
 combinatorial half on the smallest network and the reconstruction on
-the one-edge graph, prints the axioms of 265 key statements and inspects
-every declaration of the sixty-three imported project modules: 2207
-declarations, 1604 of them theorems, depending only on
+the one-edge graph, prints the axioms of 275 key statements and inspects
+every declaration of the sixty-six imported project modules: 2283
+declarations, 1656 of them theorems, depending only on
 {\code propext}, {\code Classical.choice} and {\code Quot.sound}. Earlier runs checked 56 modules. A fresh trust-zero
 build and kernel replay cover the seven new modules.
 
@@ -552,8 +552,8 @@ ChainFactors&31&21&weighted sums with register constraints\cr
 FactorGraph&10&6&partite graph and clique count\cr
 IntervalResidue&9&6&denominator bound and table residue\cr
 IntervalRecovery&11&3&extension count for arbitrary padding\cr
-IntervalSchedule&49&38&quadratic schedule and prefix sums\cr
-IntervalGraph&15&10&legal traces and clique residue\cr
+IntervalSchedule&54&40&quadratic schedule and prefix sums\cr
+IntervalGraph&16&11&legal traces and clique residue\cr
 PrimeWindow&4&4&quadratic prime bound\cr
 IntervalCRT&18&5&exact count from clique queries\cr
 QueryDepth&41&29&elimination forest for the queries\cr
@@ -570,8 +570,11 @@ ScanRecovery&32&8&both reductions with scanned primes\cr
 RatioRecovery&17&9&fixed weight and conditional recovery\cr
 ForestPieces&111&50&expanded terms and divisor bounds\cr
 ForestField&30&18&field degree and ticket count\cr
+AnchorSkeleton&25&17&blocks from anchor comparisons\cr
+ChainCode&22&15&packed local assignments and copies\cr
+ForestMoment&23&17&real integrals and modular recovery\cr
 \noalign{\vskip2pt}
-{\bf Total}&{\bf 2207}&{\bf 1604}&sixty-three modules\cr}
+{\bf Total}&{\bf 2283}&{\bf 1656}&sixty-six modules\cr}
 \par\vskip2pt
 \sub{Scope}
 {\bf Residual edges.}\enspace
@@ -748,10 +751,65 @@ moment. Each copy maps injectively to a set of $K+1$ bits in $K+1$
 blocks of width $n+p$. If $c\le N!$ and $c$ agrees with $N!$ times the moment
 modulo each scanned prime, the list lift of the scaled counts gives $c$.
 
+\sub{Constructing the blocks from the anchors}
+For a supplied anchor set $A$, give each label $x$ the signature
+\[
+ (\{a\in A:a\le x\},\{a\in A:x\le a\}).
+\]
+Use only signatures that occur. Define $x\le_0 y$ by equality or
+the existence of an anchor $a$ with $x\le a\le y$. This is a partial
+order. Every strict comparison has an anchor witness, which must be
+an endpoint if the comparison is a cover. Replacing either label by
+one with the same signature preserves the witness. The comparison
+stays strict since equality would force both original labels to equal
+the witness. Thus the base order satisfies the uniform block hypothesis.
+
+Suppose every original cover outside $A$ has endpoints of equal
+signature. Restoring the original order inside each block then restores
+all covers, hence all extension constraints. The uniform block formula
+applies with the original $K=|A|$. The local counts are still required.
+For $A$ empty there is just one block on any nonempty input. Even a
+single residual edge can fail the hypothesis, as in $a<y$ and $x<y$
+with $x$ incomparable to the sole anchor $a$.
+
+\sub{Coding the interval graph}
+Number optional endpoints with the cap first. Use product indices for
+slots, then successive ranges for the slot tests, register tests and
+additions. In a unary test record its value and two zeros. In an addition
+record the old register, input and new register in that order. The three
+digits determine the entire local assignment. Packing them with the
+copy index gives distinct positive codes within each colour bounded by
+$(n+1)^3p$, with the same compatibility tests and clique count.
+
+\nextpage
+\sub{From real integrals to tickets}
+For a finite family of closed expressions $a_j$, let $Q_j$ be the
+rational polynomial obtained by multiplying each signed fraction by
+its endpoint monomial and summing. The endpoint products are defined
+over the integers, so their coefficients map to both fields. At every
+prime $p>n\ge K+\max_j s_j$, where $s_j$ is the expression size,
+each rational coefficient reduces to the corresponding field coefficient.
+A zero rational coefficient must reduce to zero. Thus we may sum over
+the rational support even if terms disappear modulo $p$. All moment
+denominators are positive and at most $n$ by the rational degree bound.
+The ordered moment of $Q_j$ therefore reduces to its ticket count.
+
+Write $I_j$ for the iterated integral of $Q_j$ over the ordered unit
+simplex. Suppose $c\le N!$ and
+\[
+ c=N!\sum_j I_j.
+\]
+The polynomial integral theorem turns this single real equality into
+a rational equality. Reduction at the scanned primes now gives all
+residues needed for the list lift, using $N!$ times the sum of ticket
+counts at each prime. This permits different expressions for different
+anchor orders. It leaves the displayed identity to prove for the input
+poset.
+
 \sub{Remaining steps}
 An efficient feedback-only conversion for arbitrary forests remains
-open. The expression bounds still need a proof of the volume recurrence
-for actual forests and its reduction modulo $p$. Boolean compilation,
+open. Construction of expressions from actual forests and the proof of
+their conditional volumes remain to be done. Boolean compilation,
 circuit size, unconditional forest recovery, full graph and query
 construction, bit costs and FPT running times remain open in Lean.
 The search of 17 December 2026 has not been repeated. No priority is claimed.

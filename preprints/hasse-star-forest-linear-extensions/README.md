@@ -166,7 +166,7 @@ example {V : Type} [Fintype V] [DecidableEq V] (H : SimpleGraph V) {k : ℕ} (hk
 
 ## Rebuilding the paper
 
-The diagram is drawn with raw PDF operators inside the TeX source. The paper is LaTeX with Latin Modern fonts, built here with Tectonic 0.17.0 in untrusted mode from a local copy of its file bundle. Two fresh builds with a fixed timestamp produced identical thirteen-page PDFs, also identical to the committed file. From this directory, let `S` be a fresh absolute scratch directory on the project volume, `T` the Tectonic executable and `C` a cached bundle directory for `TECTONIC_CACHE_DIR`.
+The diagram is drawn with raw PDF operators inside the TeX source. The paper is LaTeX with Latin Modern fonts, built here with Tectonic 0.17.0 in untrusted mode from a local copy of its file bundle. Two fresh builds with a fixed timestamp produced identical fourteen-page PDFs, also identical to the committed file. From this directory, let `S` be a fresh absolute scratch directory on the project volume, `T` the Tectonic executable and `C` a cached bundle directory for `TECTONIC_CACHE_DIR`.
 
 ```bash
 set -euo pipefail
@@ -192,8 +192,8 @@ exec 9<&-
 
 | File | SHA-256 |
 |---|---|
-| [paper.tex](paper.tex) | `b19da24c902021c1ab550a35c0712fcd1d6f74365d98efc178544c9775e9cac8` |
-| [paper.pdf](paper.pdf) | `ed4a7636cfe171188a55e19c676e36eee3d8b3aa51036eff0abe65c3d231f3e7` |
+| [paper.tex](paper.tex) | `b648e4f6addb1602c85124192813cc5e8219f634cd2b381134ca8571432280a0` |
+| [paper.pdf](paper.pdf) | `99730517e2a76255cf9a7a1952841ec6645daf0981164f890267960221b475a2` |
 
 ## Citation
 

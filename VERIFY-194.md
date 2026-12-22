@@ -4,6 +4,33 @@
 
 [Paper](preprints/hasse-star-forest-linear-extensions/paper.pdf) · [TeX](preprints/hasse-star-forest-linear-extensions/paper.tex) · [Lean proof map](lean/docs/hasse-star-forest-linear-extensions.md) · [Entry modules](lean/MathProofs/HasseStarForest/StanleyIdentity.lean), [OracleResidue.lean](lean/MathProofs/HasseStarForest/OracleResidue.lean), [CliqueNetworkBijection.lean](lean/MathProofs/HasseStarForest/CliqueNetworkBijection.lean), [CliqueNetworkResidue.lean](lean/MathProofs/HasseStarForest/CliqueNetworkResidue.lean) · [Audit](lean/HasseStarForestAudit.lean) · [Original record](research/reports/2026-11-29-hasse-star-forest-hardness/README.md)
 
+## Tranche 12 update, 22 December 2026
+
+**PARTIAL** at Lean snapshot `0cfc09b6f4`. This section supersedes earlier totals and gap lists.
+
+* `AnchorSkeleton.count` derives the base order and blocks from the original poset and supplied anchors. Keep equality and comparisons witnessed by an intervening anchor, allowing either endpoint as witness. Group by the sets of anchors weakly below and above. There are at most as many groups as labels. The base has an anchor cover and uniform strict comparisons. If every residual cover stays within one group, the block shuffle gives the original extension count from at most $K!$ interval queries with $K+1$ anchors and the local counts. Acyclicity alone does not imply this hypothesis. With covers $a<y$ and $x<y$ only and anchor $a$, the residual edge has unequal signatures.
+* `IntervalSchedule` indexes columns, slots and factors with sums and products of finite ranges. `ChainCode.encode_inj` packs three local values (two zeros for unary tests) and the copy index. Positive vertex codes are bounded by $(n+1)^3p$ per colour. `IntervalGraph.queryGraph` now uses these codes and indices. Its residue and both recovery theorems compile with this graph. The graph is still a mathematical definition. In particular, the row construction uses a finset converted to a list without an explicit ordering.
+* `moment_tickets` (namespace `HasseStarForest.ForestPieces`) proves that the rational ordered moment of every supplied closed expression reduces to its ticket count for $K+s\le n<p$. Integer endpoint products give coefficient compatibility. The field support is contained in the rational support, so cancellations are harmless. `recover_integrals` recovers $c\le N!$ from the scanned primes given just $c=N!\sum_j I_j$ over the reals, where each $I_j$ integrates the expanded polynomial of a supplied closed expression over the ordered unit simplex. The finite index set may enumerate anchor orders. This discharges the previous prime-by-prime identities under that single geometric hypothesis.
+
+**Remaining.** Efficient conversion for arbitrary residual forests with a bound in the feedback set size alone, including local counting. End-to-end executable interval graph construction and enumeration, decoding, arithmetic bit costs and FPT time. Construction of rooted expressions from the residual Hasse forest and proof of conditional volumes and the summed real identity for actual posets. Efficient forest evaluation, Boolean compilation, circuit size and unconditional recovery. Hardness still needs FPT bit-time proofs for building queries, prime search, decoding and CRT. The headline remains open.
+
+**Reproduction.** From a git archive of the snapshot, use the tranche 11 objects for unchanged prerequisites and Treedepth. Rebuild the following nine modules in table order with the shared lock, trust zero and warnings as errors, then run the audit and `leanchecker -v MathProofs.HasseStarForest.<module>` on each. All passed. The 275 named checks and full declaration sweep used only `propext`, `Classical.choice` and `Quot.sound`. The changed Lean scan against master and whitespace check were clean.
+
+| Scope | Declarations | Theorems |
+|---|---:|---:|
+| AnchorSkeleton | 25 | 17 |
+| ChainCode | 22 | 15 |
+| IntervalSchedule | 54 | 40 |
+| IntervalGraph | 16 | 11 |
+| IntervalCRT | 18 | 5 |
+| ScanRecovery | 32 | 8 |
+| RatioRecovery | 17 | 9 |
+| ForestField | 30 | 18 |
+| ForestMoment | 23 | 17 |
+| All 66 modules | 2283 | 1656 |
+
+Two offline builds produced identical 14-page PDFs accepted by Ghostscript. SHA-256 is `99730517e2a76255cf9a7a1952841ec6645daf0981164f890267960221b475a2` for the PDF and `b648e4f6addb1602c85124192813cc5e8219f634cd2b381134ca8571432280a0` for the TeX.
+
 ## Tranche 11 update, 22 December 2026
 
 **PARTIAL** at Lean snapshot `94d264e292`. This update supersedes the earlier totals.
