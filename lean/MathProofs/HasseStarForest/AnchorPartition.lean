@@ -110,19 +110,31 @@ theorem branch_iff (g : Label A) (f : Label X) :
       have hi : i ∈ s := Finset.mem_filter.mpr ⟨Finset.mem_univ _, hxy⟩
       have h : s.Nonempty := ⟨i, hi⟩
       exact (hc _ _ ((s.exists_max_image g h).choose_spec.2 i hi)).trans
-        (hl y _ (by unfold lastBelow; dsimp only; split <;> first | rfl | contradiction))
+        (hl y _ (by
+                 unfold lastBelow
+                 dsimp only
+                 split
+                 · rfl
+                 · contradiction))
     by_cases hy : y ∈ Set.range a
     · obtain ⟨i, rfl⟩ := hy
       let s := Finset.univ.filter fun j => x ⋖ a j
       have hi : i ∈ s := Finset.mem_filter.mpr ⟨Finset.mem_univ _, hxy⟩
       have h : s.Nonempty := ⟨i, hi⟩
-      exact (hu x _ (by unfold firstAbove; dsimp only; split <;> first | rfl | contradiction)).trans
+      exact (hu x _ (by
+                 unfold firstAbove
+                 dsimp only
+                 split
+                 · rfl
+                 · contradiction)).trans
         (hc _ _ ((s.exists_min_image g h).choose_spec.2 i hi))
     exact hr x y ⟨hxy, hx, hy⟩
 
+def windowSum : ℕ := ∑ g : Label A, Nat.card {f : Label X // windows a g f}
+
 theorem count_windows (h : ∀ x y, x ⋖ y → x ∈ Set.range a ∨ y ∈ Set.range a) :
-    Nat.card (LinearExtensions X (· ≤ ·)) =
-      ∑ g : Label A, Nat.card {f : Label X // windows a g f} := by
+    Nat.card (LinearExtensions X (· ≤ ·)) = windowSum a := by
+  unfold windowSum
   rw [count_split _ a]
   refine Finset.sum_congr rfl fun g _ => Nat.card_congr (Equiv.subtypeEquivRight fun f => ?_)
   rw [branch_iff]
@@ -146,8 +158,7 @@ set_option maxHeartbeats 1200000 in
 /-- A smaller colour class covers the forest. This can cost linearly many anchors. -/
 theorem feedback_windows (s : Finset X) (h : (remainder s).IsAcyclic) :
     ∃ t : Finset X, s ⊆ t ∧ t.card ≤ s.card + (Fintype.card X - s.card) / 2 ∧
-      Nat.card (LinearExtensions X (· ≤ ·)) =
-        ∑ g : Label ↥t, Nat.card {f : Label X // windows (inclusion t) g f} := by
+      Nat.card (LinearExtensions X (· ≤ ·)) = windowSum (inclusion t) := by
   obtain ⟨c⟩ := h.colorable_two
   let u := Finset.univ \ s
   let p := fun x => c x = 0
