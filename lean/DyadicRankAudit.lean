@@ -20,6 +20,7 @@ open scoped Classical
 #print axioms DyadicRank.RankCertificate.complete
 #print axioms DyadicRank.RankCertificate.check_iff
 #print axioms DyadicRank.RankCertificate.inspect_ok
+#print axioms DyadicRank.Cache.Slots.saveRun_spec
 #print axioms DyadicRank.Cache.Slots.from_lists
 #print axioms DyadicRank.Cache.Slots.copies_spec
 #print axioms DyadicRank.Bits.uniformTable_spec

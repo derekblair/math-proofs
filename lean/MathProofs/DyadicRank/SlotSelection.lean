@@ -160,6 +160,16 @@ def slotBoard (h : Heap n) (p : ℕ) (xs : List (Fin n)) (z : Selected xs.toFins
 def readBoard (xs : List (Fin n)) (z : Selected xs.toFinset) {b : ℕ} (u : Words (b+1)) :=
   (unpack (rowOrder xs) (winnerOrder z) (bias b 0) u).map readInt
 
+theorem rectangleWords_eq (t : Index h p (panel N xs ys).1) (z : Selected xs.toFinset) :
+    decode (rowOrder xs) (winnerOrder z) (rectangleWords h p xs z) =
+      Sparse.cross (support N xs.toFinset ys.toFinset) (keys z.ids) := by
+  unfold rectangleWords
+  rw [decode_pack (rowOrder xs) (winnerOrder z) (fun i j => field h p xs i j.val)
+    (bits (limit (Fin n))) (fun i j => (Nat.lt_succ_of_le
+      ((field_valid t).small i j.val)).trans_le (Nat.le_pow_clog (by decide) _))]
+  ext i j
+  exact (field_overlap t i j.val).1
+
 theorem slotBoard_spec (t : Index h p (panel N xs ys).1) :
     let z := panelSelection h p xs
     let u := slotBoard h p xs z
@@ -171,15 +181,8 @@ theorem slotBoard_spec (t : Index h p (panel N xs ys).1) :
     ((directed_spec t).1.trans (selectPanel_spec N xs ys).1),?_⟩
   generalize panelSelection h p xs = z
   let R := support N xs.toFinset ys.toFinset
-  have hm : decode (rowOrder xs) (winnerOrder z) (rectangleWords h p xs z) =
-      Sparse.cross R (keys z.ids) := by
-    unfold rectangleWords
-    rw [decode_pack (rowOrder xs) (winnerOrder z) (fun i j => field h p xs i j.val) (bits (limit (Fin n))) (fun i j => (Nat.lt_succ_of_le
-      ((field_valid t).small i j.val)).trans_le (Nat.le_pow_clog (by decide) _))]
-    ext i j
-    exact (field_overlap t i j.val).1
-  have he : restrictRows (keys z.ids) (Sparse.cross R (keys z.ids)) = gram R (keys z.ids) := rfl
-  simp only [slotBoard,hm,he,readBoard,unpack_pack,table_eq]
+  have hm := rectangleWords_eq t z
+  simp only [slotBoard,hm,readBoard,unpack_pack,table_eq]
   refine ⟨bias_ok _ _ (det_lt R _),?_⟩
   ext i j
   exact bias_ok _ _ (num_lt R _ i j)

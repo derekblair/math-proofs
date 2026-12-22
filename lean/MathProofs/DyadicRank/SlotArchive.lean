@@ -1,3 +1,4 @@
+import MathProofs.DyadicRank.UniformTable
 import MathProofs.DyadicRank.GridMoments
 import MathProofs.DyadicRank.SlotSelection
 import MathProofs.DyadicRank.ArchivedPaths
@@ -14,10 +15,53 @@ structure Panel (xs : List (Fin n)) where
   divisor : Word (spanBits n (keys z.ids).card + 1)
   coeffs : Words (spanBits n (keys z.ids).card + 1)
 
-def save (h : Heap n) (p : ℕ) (xs : List (Fin n)) : Panel xs :=
+/-- Reconstruct supports by reading the trie of each slot row. This
+dense scan is separate from the arithmetic of the uniform table. -/
+def supports (h : Heap n) (p : ℕ) (xs : List (Fin n)) (i : xs.toFinset) :=
+  Finset.univ.filter fun y => indicator h p xs i y = 1
+
+theorem supports_eq (t : Index h p (panel N xs ys).1) :
+    supports h p xs = support N xs.toFinset ys.toFinset := by
+  funext i
+  ext y
+  simp [supports,indicator_eq t,Sparse.binary]
+
+def saveRun (α : ℕ) (h : Heap n) (p : ℕ) (xs : List (Fin n)) : Panel xs × ℕ :=
   let z := panelSelection h p xs
-  let u := slotBoard h p xs z
-  ⟨z,u.divisor,u.coeffs⟩
+  let s := keys z.ids
+  let m := decode (rowOrder xs) (winnerOrder z) (rectangleWords h p xs z)
+  let g := restrictRows s m
+  let b := spanBits n s.card
+  let u := Bits.uniformTable α (supports h p xs) s
+  (⟨z,bias b g.det,pack (rowOrder xs) (winnerOrder z) (fun i j => bias b (u.1 i j))⟩,u.2)
+
+theorem saveRun_spec (α : ℕ) (t : Index h p (panel N xs ys).1) :
+    let z := panelSelection h p xs
+    let s := keys z.ids
+    let u := slotBoard h p xs z
+    let b := Bits.wordWidth (s.card+1) (limit (Fin n))
+    let k := Nat.clog 2 (limit (Fin n)+1)
+    let qs := moduli 1 (radius (Fin n) s.card)
+    (saveRun α h p xs).1 = (⟨z,u.divisor,u.coeffs⟩ : Panel xs) ∧
+    (saveRun α h p xs).2 ≤ Bits.uniformBudget xs.toFinset.card s.card b k qs.length α := by
+  simp only [saveRun,supports_eq t]
+  generalize panelSelection h p xs = z
+  let R := support N xs.toFinset ys.toFinset
+  have hm := rectangleWords_eq t z
+  obtain ⟨he,hc⟩ := Bits.uniformTable_spec α R (keys z.ids)
+  refine ⟨?_,by simpa only [Fintype.card_coe] using hc⟩
+  unfold R at he
+  simp only [slotBoard,he,hm]
+  rfl
+
+def save (h : Heap n) (p : ℕ) (xs : List (Fin n)) : Panel xs :=
+  (saveRun (Nat.clog 2 (n+1)) h p xs).1
+
+theorem save_eq (t : Index h p (panel N xs ys).1) :
+    let z := panelSelection h p xs
+    let u := slotBoard h p xs z
+    save h p xs = (⟨z,u.divisor,u.coeffs⟩ : Panel xs) :=
+  (saveRun_spec _ t).1
 
 def reopen (K : Type) [Field K] (h : Heap n) (p : ℕ) (xs : List (Fin n)) (u : Panel xs) :=
   render K xs.toFinset (keys u.z.ids) (readBoard xs u.z u.coeffs)
@@ -26,14 +70,16 @@ def reopen (K : Type) [Field K] (h : Heap n) (p : ℕ) (xs : List (Fin n)) (u : 
 theorem reopen_eq (K : Type) [Field K] (t : Index h p (panel N xs ys).1) :
     reopen K h p xs (save h p xs) = asStrip K N xs.toFinset ys.toFinset := by
   obtain ⟨hs,hd,hm⟩ := slotBoard_spec t
-  dsimp only [reopen,save]
+  rw [save_eq t]
+  dsimp only [reopen]
   erw [hm,hd,hs,indicator_eq t]
   rfl
 
 theorem det_eq (t : Index h p (panel N xs ys).1) :
     readInt (save h p xs).divisor = denominator N xs.toFinset ys.toFinset := by
   obtain ⟨hs,hd,_⟩ := slotBoard_spec t
-  dsimp only [save]
+  rw [save_eq t]
+  dsimp only
   erw [hd,hs]
   rfl
 
