@@ -270,4 +270,26 @@ theorem extend_correct {A B : List V} (na : A.Nodup) (nb : B.Nodup) (sub : A ⊆
       ⟨_,codeL_mem_allCodes B l nb,?_⟩⟩,le⟩
     simp only [expand_state sep hr l,project_state B A nb sub,ite_true,List.mem_singleton]
 
+/-- Merge one child on C into a partial parent table on B. -/
+def absorb (B C : List V) (P T : Table) : Table :=
+  let A := B.filter (· ∈ C)
+  join (allStates B.length) P (extendTable A B (restrictTable C A T))
+
+theorem absorb_correct {B C : List V} (nb : B.Nodup) (nc : C.Nodup)
+    {wt : V × V → ℕ} {E F : V → V → Bool} {P T : Table}
+    (apart : Apart B E F) (boundary : ∀ x ∈ endsOf F, x ∈ B → x ∈ C)
+    (hp : Correct wt E B P) (ht : Correct wt F C T) :
+    Correct wt (unionR E F) B (absorb B C P T) := by
+  let A := B.filter (· ∈ C)
+  have ac : A ⊆ C := fun _ h => of_decide_eq_true (List.mem_filter.mp h).2
+  have ab : A ⊆ B := fun _ h => (List.mem_filter.mp h).1
+  apply join_correct wt B nb E F apart (fun _ => Iff.rfl) hp
+  exact extend_correct (nb.filter _) nb ab (fun x hx h => List.mem_filter.mpr
+    ⟨h,decide_eq_true (boundary x hx h)⟩) (restrict_correct nc ac ht)
+
+omit [Fintype V] in
+theorem absorb_length (B C : List V) (P T : Table) :
+    (absorb B C P T).length ≤ B.length ^ B.length * 4 ^ B.length :=
+  (length_join_le _ _ _).trans (length_allStates_le _)
+
 end HasseJump.Frontier
