@@ -13,6 +13,7 @@ import MathProofs.HasseJump.Cost
 import MathProofs.HasseJump.ScoreCost
 import MathProofs.HasseJump.Coded
 import MathProofs.HasseJump.Binary
+import MathProofs.HasseJump.BinaryCost
 import MathProofs.HasseJump.Universe
 import MathProofs.HasseJump.PairLift
 import MathProofs.HasseJump.Covers
