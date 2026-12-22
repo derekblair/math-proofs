@@ -71,3 +71,5 @@ if __name__ == "__main__":
     overlap = [(0, 1, 2), (0, 3, 4)]
     batch(Path(sys.argv[1]), "seven_overlap.json", 11, "Overlap",
           lambda j: [overlap, overlap[::-1]])
+    batch(Path(sys.argv[1]), "seven_repeated.json", 19, "Repeated",
+          lambda j: [[(0, 1, 2)] * 2])

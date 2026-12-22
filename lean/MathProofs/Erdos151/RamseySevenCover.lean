@@ -9,24 +9,33 @@ import MathProofs.Erdos151.RamseyCover131T3V05Distinct
 import MathProofs.Erdos151.RamseyCover131T3V02EqualQuad
 import MathProofs.Erdos151.RamseyCover131T3V03EqualQuad
 import MathProofs.Erdos151.RamseyCover131T3V04EqualQuad
+import MathProofs.Erdos151.RamseyCover131T3V00Repeated
+import MathProofs.Erdos151.RamseyCover131T3V01Overlap
+import MathProofs.Erdos151.RamseyCover131T3V01Repeated
+import MathProofs.Erdos151.RamseyCover131T3V02Overlap
+import MathProofs.Erdos151.RamseyCover131T3V03Overlap
+import MathProofs.Erdos151.RamseyCover131T3V04Overlap
+import MathProofs.Erdos151.RamseyCover131T3V05Overlap
 
-/-! Subtract the first 108 ordered groups from the coverage obligation. -/
+/-! Subtract the first 180 ordered groups from the coverage obligation. -/
 namespace Erdos151
 
-/-- The five sorted vectors for which we check both orders of 7 and 11. -/
+/-- The five sorted vectors for which we check both orders of 7 with either 11 or 25. -/
 def Cnt.DistinctSizes37 (v : List ℕ) : Prop :=
   v = [4,4,3,3,3,2] ∨ v = [4,4,4,3,2,2] ∨ v = [4,4,4,3,3,1] ∨
   v = [4,4,4,4,2,1] ∨ v = [4,4,4,4,3,0]
 
-/-- Masks 7 and 11 share the first two marks. Mask 15 is the first four marks. -/
+/-- Masks 7 and 11 share the first two marks. Masks 7 and 25 share only the first. Mask 15 is the first four marks. -/
 def Cnt.Checked37 (v ts : List ℕ) : Prop :=
   ((v = [4,4,4,3,2,2] ∨ v = [4,4,4,3,3,1] ∨ v = [4,4,4,4,2,1] ∨ v = [4,4,4,4,3,0]) ∧
     (ts = [7,7] ∨ ts = [15])) ∨
-  (Cnt.DistinctSizes37 v ∧ (ts = [7,11] ∨ ts = [11,7]))
+  (Cnt.DistinctSizes37 v ∧ (ts = [7,11] ∨ ts = [11,7])) ∨
+  (Cnt.DistinctSizes37 v ∧ (ts = [7,25] ∨ ts = [25,7])) ∨
+  ((v = [4,3,3,3,3,3] ∨ v = [4,4,3,3,3,2]) ∧ ts = [7,7])
 
 theorem Cnt.Checked37.group {v ts : List ℕ} (h : Cnt.Checked37 v ts) (i : Fin 6) :
     Cnt.Group 262 7 (Cnt.seven i) v ts := by
-  rcases h with ⟨hv, ht⟩ | ⟨hv, ht⟩
+  rcases h with ⟨hv, ht⟩ | ⟨hv, ht⟩ | ⟨hv, ht⟩ | ⟨hv, rfl⟩
   · rcases hv with rfl | rfl | rfl | rfl <;> rcases ht with rfl | rfl
     · fin_cases i
       · exact cover3_02_0_7_7
@@ -155,6 +164,94 @@ theorem Cnt.Checked37.group {v ts : List ℕ} (h : Cnt.Checked37 v ts) (i : Fin 
       · exact cover3_05_distinct_3_11_7
       · exact cover3_05_distinct_4_11_7
       · exact cover3_05_distinct_5_11_7
+
+  · rcases hv with rfl | rfl | rfl | rfl | rfl <;> rcases ht with rfl | rfl
+    · fin_cases i
+      · exact cover3_01_overlap_0_7_25
+      · exact cover3_01_overlap_1_7_25
+      · exact cover3_01_overlap_2_7_25
+      · exact cover3_01_overlap_3_7_25
+      · exact cover3_01_overlap_4_7_25
+      · exact cover3_01_overlap_5_7_25
+    · fin_cases i
+      · exact cover3_01_overlap_0_25_7
+      · exact cover3_01_overlap_1_25_7
+      · exact cover3_01_overlap_2_25_7
+      · exact cover3_01_overlap_3_25_7
+      · exact cover3_01_overlap_4_25_7
+      · exact cover3_01_overlap_5_25_7
+    · fin_cases i
+      · exact cover3_02_overlap_0_7_25
+      · exact cover3_02_overlap_1_7_25
+      · exact cover3_02_overlap_2_7_25
+      · exact cover3_02_overlap_3_7_25
+      · exact cover3_02_overlap_4_7_25
+      · exact cover3_02_overlap_5_7_25
+    · fin_cases i
+      · exact cover3_02_overlap_0_25_7
+      · exact cover3_02_overlap_1_25_7
+      · exact cover3_02_overlap_2_25_7
+      · exact cover3_02_overlap_3_25_7
+      · exact cover3_02_overlap_4_25_7
+      · exact cover3_02_overlap_5_25_7
+    · fin_cases i
+      · exact cover3_03_overlap_0_7_25
+      · exact cover3_03_overlap_1_7_25
+      · exact cover3_03_overlap_2_7_25
+      · exact cover3_03_overlap_3_7_25
+      · exact cover3_03_overlap_4_7_25
+      · exact cover3_03_overlap_5_7_25
+    · fin_cases i
+      · exact cover3_03_overlap_0_25_7
+      · exact cover3_03_overlap_1_25_7
+      · exact cover3_03_overlap_2_25_7
+      · exact cover3_03_overlap_3_25_7
+      · exact cover3_03_overlap_4_25_7
+      · exact cover3_03_overlap_5_25_7
+    · fin_cases i
+      · exact cover3_04_overlap_0_7_25
+      · exact cover3_04_overlap_1_7_25
+      · exact cover3_04_overlap_2_7_25
+      · exact cover3_04_overlap_3_7_25
+      · exact cover3_04_overlap_4_7_25
+      · exact cover3_04_overlap_5_7_25
+    · fin_cases i
+      · exact cover3_04_overlap_0_25_7
+      · exact cover3_04_overlap_1_25_7
+      · exact cover3_04_overlap_2_25_7
+      · exact cover3_04_overlap_3_25_7
+      · exact cover3_04_overlap_4_25_7
+      · exact cover3_04_overlap_5_25_7
+    · fin_cases i
+      · exact cover3_05_overlap_0_7_25
+      · exact cover3_05_overlap_1_7_25
+      · exact cover3_05_overlap_2_7_25
+      · exact cover3_05_overlap_3_7_25
+      · exact cover3_05_overlap_4_7_25
+      · exact cover3_05_overlap_5_7_25
+    · fin_cases i
+      · exact cover3_05_overlap_0_25_7
+      · exact cover3_05_overlap_1_25_7
+      · exact cover3_05_overlap_2_25_7
+      · exact cover3_05_overlap_3_25_7
+      · exact cover3_05_overlap_4_25_7
+      · exact cover3_05_overlap_5_25_7
+
+  · rcases hv with rfl | rfl
+    · fin_cases i
+      · exact cover3_00_repeated_0_7_7
+      · exact cover3_00_repeated_1_7_7
+      · exact cover3_00_repeated_2_7_7
+      · exact cover3_00_repeated_3_7_7
+      · exact cover3_00_repeated_4_7_7
+      · exact cover3_00_repeated_5_7_7
+    · fin_cases i
+      · exact cover3_01_repeated_0_7_7
+      · exact cover3_01_repeated_1_7_7
+      · exact cover3_01_repeated_2_7_7
+      · exact cover3_01_repeated_3_7_7
+      · exact cover3_01_repeated_4_7_7
+      · exact cover3_01_repeated_5_7_7
 
 /-- The groups still required by this route. -/
 def Cnt.Remaining37 : Prop :=
