@@ -741,6 +741,265 @@ theorem laidColumnsOf_le (b k a : ℕ) (ps : List ℕ) (N : V → List V) (T : �
           (hcut _ _ hx)) (hcut _ _ hy)
       _ = (r * vs.length * (d+1)) * (T * (2 * Bits.perCube b k + 2 * a + 2)) := by rw [← hlen]; ring
 
+/-! ### The layout of the remainder-tree route -/
+
+/-- The accesses of the remainder-tree route of one stored entry of at most
+`k` magnitude bits over a list of `T` moduli of at most `2^b` bits: the read
+of the magnitude, and per modulus the read of the modulus, of `b+1` bits, and
+the write of its residue word, of `b` bits. -/
+def treeLog (b k T : ℕ) : List ℕ := k :: (List.range T).flatMap (fun _ => [b + 1, b])
+
+/-- The bits read or written by the tree route: the magnitude once, and per
+modulus the modulus and its residue word. -/
+theorem treeLog_sum (b k T : ℕ) : (treeLog b k T).sum = k + T * (2 * b + 1) := by
+  induction T with
+  | zero => simp [treeLog]
+  | succ T ih =>
+    simp only [treeLog, List.range_succ, List.flatMap_append] at ih ⊢
+    simp only [List.sum_cons, List.sum_append, List.flatMap_cons, List.flatMap_nil,
+      List.append_nil, List.sum_nil] at ih ⊢
+    have e : (T + 1) * (2 * b + 1) = T * (2 * b + 1) + (2 * b + 1) := by ring
+    omega
+
+/-- The tree route makes two accesses per modulus and one read of the
+magnitude. -/
+theorem treeLog_length (b k T : ℕ) : (treeLog b k T).length = 2 * T + 1 := by
+  induction T with
+  | zero => simp [treeLog]
+  | succ T ih =>
+    simp only [treeLog, List.range_succ, List.flatMap_append] at ih ⊢
+    simp only [List.length_cons, List.length_append, List.flatMap_cons, List.flatMap_nil,
+      List.append_nil, List.length_nil] at ih ⊢
+    omega
+
+/-- The columns of the remainder-tree route of one entry with its layout: the
+tree, the bits read or written, an address of `a` bits and one control step
+per access. -/
+def treeLaidCube (b k a T : ℕ) : ℕ :=
+  treeCube b k T + (k + T * (2 * b + 1)) + (a + 1) * (2 * T + 1)
+
+/-- The columns of the direct route of one entry with its layout, the bound of
+`entryLaid`. -/
+def directLaidCube (b k a T : ℕ) : ℕ := T * (4 * (b + 1) * k + (k + b) + (a + 1) * 2)
+
+/-- The cheaper of the two laid routes of the shared reduction of one entry. -/
+def laidCube (b k a T : ℕ) : ℕ := min (treeLaidCube b k a T) (directLaidCube b k a T)
+
+theorem laidCube_le_tree (b k a T : ℕ) : laidCube b k a T ≤ treeLaidCube b k a T :=
+  min_le_left _ _
+
+theorem laidCube_le_direct (b k a T : ℕ) : laidCube b k a T ≤ directLaidCube b k a T :=
+  min_le_right _ _
+
+/-- With its layout the cheaper route costs at most two cubes of the word rate
+and twice the address width plus two per modulus of the list. -/
+theorem laidCube_le_cube (b k a T : ℕ) :
+    laidCube b k a T ≤ T * (2 * Bits.perCube b k + 2 * a + 2) := by
+  refine (laidCube_le_direct b k a T).trans ?_
+  have hk : k ≤ 4 * (b + 1) * k := Nat.le_mul_of_pos_left k (by omega)
+  unfold directLaidCube
+  refine Nat.mul_le_mul_left _ ?_
+  unfold Bits.perCube Bits.cellCost
+  omega
+
+theorem treeLaidCube_mono (b k a : ℕ) {S T : ℕ} (h : S ≤ T) :
+    treeLaidCube b k a S ≤ treeLaidCube b k a T := by
+  unfold treeLaidCube
+  exact Nat.add_le_add (Nat.add_le_add (treeCube_mono b k h)
+    (Nat.add_le_add_left (Nat.mul_le_mul_right _ h) k))
+    (Nat.mul_le_mul_left _ (by omega))
+
+theorem directLaidCube_mono (b k a : ℕ) {S T : ℕ} (h : S ≤ T) :
+    directLaidCube b k a S ≤ directLaidCube b k a T :=
+  Nat.mul_le_mul_right _ h
+
+theorem laidCube_mono (b k a : ℕ) {S T : ℕ} (h : S ≤ T) :
+    laidCube b k a S ≤ laidCube b k a T :=
+  min_le_min (treeLaidCube_mono b k a h) (directLaidCube_mono b k a h)
+
+/-- The remainder-tree route with its layout: the words and the sign of the
+entry, and for columns the tree, the bits read or written, an address of `a`
+bits and one control step per access. -/
+def entryTreeLaid (b k a : ℕ) (ps : List ℕ) (z : ℤ) : List ℕ × Bool × ℕ :=
+  let t := entryResidues ps z
+  (t.1, t.2.1, t.2.2 + (treeLog b k ps.length).sum + (a + 1) * (treeLog b k ps.length).length)
+
+/-- The laid tree route returns the residues of the magnitude at the primes of
+the list. -/
+theorem entryTreeLaid_words (b k a : ℕ) (ps : List ℕ) (h : ∀ q ∈ ps, 0 < q) (z : ℤ) :
+    (entryTreeLaid b k a ps z).1 = ps.map (z.natAbs % ·) :=
+  entryResidues_words ps h z
+
+/-- The sign kept by the laid tree route is the sign of the entry. -/
+theorem entryTreeLaid_sign (b k a : ℕ) (ps : List ℕ) (z : ℤ) :
+    (entryTreeLaid b k a ps z).2.1 = decide (z < 0) := rfl
+
+/-- With its layout the tree route of one entry of at most `k` magnitude bits
+over at most `T` moduli of at most `2^b` bits is within `treeLaidCube`. -/
+theorem entryTreeLaid_le (b k a : ℕ) (ps : List ℕ) (h : ∀ q ∈ ps, 0 < q)
+    (hp : ∀ q ∈ ps, q ≤ 2^b) (T : ℕ) (hlt : ps.length ≤ T) {z : ℤ} (hz : z.natAbs < 2^k) :
+    (entryTreeLaid b k a ps z).2.2 ≤ treeLaidCube b k a T := by
+  have h1 : (entryResidues ps z).2.2 ≤ treeCube b k T := entryResidues_le ps h hp hlt hz
+  have h2 : (treeLog b k ps.length).sum ≤ k + T * (2 * b + 1) := by
+    rw [treeLog_sum]
+    exact Nat.add_le_add_left (Nat.mul_le_mul_right _ hlt) k
+  have h3 : (a + 1) * (treeLog b k ps.length).length ≤ (a + 1) * (2 * T + 1) := by
+    rw [treeLog_length]
+    exact Nat.mul_le_mul_left _ (by omega)
+  show (entryResidues ps z).2.2 + (treeLog b k ps.length).sum +
+    (a + 1) * (treeLog b k ps.length).length ≤ treeLaidCube b k a T
+  unfold treeLaidCube
+  omega
+
+/-- The shared reduction of one entry with the layout of both routes: the
+route with the smaller laid bound, the two bounds depending on the widths and
+the count of moduli alone. -/
+def entrySharedLaid (b k a : ℕ) (ps : List ℕ) (z : ℤ) : List ℕ × Bool × ℕ :=
+  if treeLaidCube b k a ps.length ≤ directLaidCube b k a ps.length then entryTreeLaid b k a ps z
+    else entryLaid b k a ps z
+
+/-- Both laid routes return the residues of the magnitude at the primes of the
+list. -/
+theorem entrySharedLaid_words (b k a : ℕ) (ps : List ℕ) (z : ℤ) (h : ∀ q ∈ ps, 0 < q)
+    (hpr : ∀ q ∈ ps, q.Prime) (hb : ∀ q ∈ ps, q ≤ 2^b) (hz : z.natAbs < 2^k) :
+    (entrySharedLaid b k a ps z).1 = ps.map (z.natAbs % ·) := by
+  rw [entrySharedLaid]
+  split
+  · exact entryTreeLaid_words b k a ps h z
+  · exact entryLaid_words b k a ps z hpr hb hz
+
+/-- The sign kept by the laid shared reduction is the sign of the entry. -/
+theorem entrySharedLaid_sign (b k a : ℕ) (ps : List ℕ) (z : ℤ) :
+    (entrySharedLaid b k a ps z).2.1 = decide (z < 0) := by
+  rw [entrySharedLaid]
+  split
+  · exact entryTreeLaid_sign b k a ps z
+  · exact entryLaid_sign b k a ps z
+
+/-- The columns of the laid shared reduction of one entry are within the
+cheaper laid cube of its list. -/
+theorem entrySharedLaid_le (b k a : ℕ) (ps : List ℕ) (z : ℤ) (h : ∀ q ∈ ps, 0 < q)
+    (hp : ∀ q ∈ ps, q ≤ 2^b) (hz : z.natAbs < 2^k) :
+    (entrySharedLaid b k a ps z).2.2 ≤ laidCube b k a ps.length := by
+  rw [entrySharedLaid]
+  unfold laidCube
+  split
+  · next ht =>
+    rw [min_eq_left ht]
+    exact entryTreeLaid_le b k a ps h hp ps.length le_rfl hz
+  · next hd =>
+    rw [min_eq_right (le_of_lt (Nat.not_le.mp hd))]
+    exact (entryLaid_columns b k a ps z).le
+
+/-- The columns of the laid shared reduction of the stored entries of a
+directed cut. -/
+def cutLaidSharedColumns (b k a : ℕ) (ps : List ℕ) (N : V → List V) (l r : List V) : ℕ :=
+  ∑ x : l.toFinset, ∑ i : (plan (support N l.toFinset r.toFinset) (listing l.toFinset)).ids,
+    (entrySharedLaid b k a ps
+      (numerator (support N l.toFinset r.toFinset)
+        (plan (support N l.toFinset r.toFinset) (listing l.toFinset)).ids x i)).2.2
+
+/-- The laid shared reduction of the strips of a directed cut costs at most the
+cheaper laid cube per stored entry, for at most `T` primes. -/
+theorem cutLaidSharedColumns_le (b k a : ℕ) (ps : List ℕ) (N : V → List V) (l r : List V) (T : ℕ)
+    (h : ∀ q ∈ ps, 0 < q) (hp : ∀ q ∈ ps, q ≤ 2^b) (hlt : ps.length ≤ T) {r' : ℕ}
+    (hr : ((plan (support N l.toFinset r.toFinset) (listing l.toFinset)).ids).card ≤ r')
+    (hk : entryBits V r' ≤ k) :
+    cutLaidSharedColumns b k a ps N l r ≤
+      l.toFinset.card * ((plan (support N l.toFinset r.toFinset) (listing l.toFinset)).ids).card *
+        laidCube b k a T := by
+  have hle : ∀ x : l.toFinset,
+      ∀ i : (plan (support N l.toFinset r.toFinset) (listing l.toFinset)).ids,
+      (entrySharedLaid b k a ps
+        (numerator (support N l.toFinset r.toFinset)
+          (plan (support N l.toFinset r.toFinset) (listing l.toFinset)).ids x i)).2.2 ≤
+        laidCube b k a T := by
+    intro x i
+    have hz := numerator_lt_entryBits (support N l.toFinset r.toFinset)
+      (plan (support N l.toFinset r.toFinset) (listing l.toFinset)).ids hr x i
+    exact (entrySharedLaid_le b k a ps _ h hp
+      (hz.trans_le (Nat.pow_le_pow_right (by decide) hk))).trans (laidCube_mono b k a hlt)
+  unfold cutLaidSharedColumns
+  calc ∑ x : l.toFinset, ∑ i : (plan (support N l.toFinset r.toFinset) (listing l.toFinset)).ids,
+        (entrySharedLaid b k a ps
+          (numerator (support N l.toFinset r.toFinset)
+            (plan (support N l.toFinset r.toFinset) (listing l.toFinset)).ids x i)).2.2
+      ≤ ∑ x : l.toFinset, ∑ i : (plan (support N l.toFinset r.toFinset) (listing l.toFinset)).ids,
+        laidCube b k a T :=
+        Finset.sum_le_sum fun x _ => Finset.sum_le_sum fun i _ => hle x i
+    _ = l.toFinset.card *
+          ((plan (support N l.toFinset r.toFinset) (listing l.toFinset)).ids).card *
+          laidCube b k a T := by
+        simp only [Finset.sum_const, Finset.card_univ, nsmul_eq_mul, Fintype.card_coe,
+          Nat.cast_id]
+        ring
+
+/-- The columns of the laid shared reduction of the strips of the hierarchy of
+a host to the words of the primes of a list. -/
+def laidSharedColumnsOf (b k a : ℕ) (ps : List ℕ) (N : V → List V) : ℕ → List V → ℕ
+  | 0, _ => 0
+  | d+1, vs =>
+    let l := left vs
+    let r := right vs
+    laidSharedColumnsOf b k a ps N d l + laidSharedColumnsOf b k a ps N d r +
+      cutLaidSharedColumns b k a ps N l r + cutLaidSharedColumns b k a ps N r l
+
+/-- At rank bound `r` the laid shared reduction of the strips of a hierarchy on
+a list of vertices at depth `d` costs at most `r` times the length of the list
+times the depth cheaper laid cubes. -/
+theorem laidSharedColumnsOf_le (b k a : ℕ) (ps : List ℕ) (N : V → List V) (T : ℕ)
+    (h : ∀ q ∈ ps, 0 < q) (hp : ∀ q ∈ ps, q ≤ 2^b) (hlt : ps.length ≤ T) (r : ℕ)
+    (hk : entryBits V r ≤ k) (d : ℕ) (vs : List V) (hb : bounded (host N) r d vs) :
+    laidSharedColumnsOf b k a ps N d vs ≤ (r * vs.length * d) * laidCube b k a T := by
+  induction d generalizing vs with
+  | zero => simp [laidSharedColumnsOf]
+  | succ d ih =>
+    obtain ⟨hx, hy, hl, hr⟩ := split_bounds hb
+    have hlen : (left vs).length + (right vs).length = vs.length := by
+      rw [← List.length_append, join]
+    have hcut (c e : List V) (hc : (cut (host N) c.toFinset e.toFinset).rank ≤ r) :
+        cutLaidSharedColumns b k a ps N c e ≤ (r * c.length) * laidCube b k a T := by
+      refine (cutLaidSharedColumns_le b k a ps N c e T h hp hlt (cut_basis_le N _ _ hc) hk).trans ?_
+      have hcard : c.toFinset.card ≤ c.length := c.toFinset_card_le
+      have hmul : c.toFinset.card *
+          ((plan (support N c.toFinset e.toFinset) (listing c.toFinset)).ids).card ≤
+          c.toFinset.card * r :=
+        Nat.mul_le_mul_left _ (cut_basis_le N _ _ hc)
+      rw [Nat.mul_comm r c.length]
+      exact (Nat.mul_le_mul_right (laidCube b k a T) hmul).trans
+        (Nat.mul_le_mul_right (laidCube b k a T) (Nat.mul_le_mul_right r hcard))
+    simp only [laidSharedColumnsOf]
+    calc laidSharedColumnsOf b k a ps N d (left vs) + laidSharedColumnsOf b k a ps N d (right vs) +
+          cutLaidSharedColumns b k a ps N (left vs) (right vs) +
+          cutLaidSharedColumns b k a ps N (right vs) (left vs)
+      ≤ (r * (left vs).length * d) * laidCube b k a T +
+          (r * (right vs).length * d) * laidCube b k a T +
+          (r * (left vs).length) * laidCube b k a T +
+          (r * (right vs).length) * laidCube b k a T :=
+        add_le_add (add_le_add (add_le_add (ih (left vs) hl) (ih (right vs) hr))
+          (hcut _ _ hx)) (hcut _ _ hy)
+      _ = (r * vs.length * (d+1)) * laidCube b k a T := by rw [← hlen]; ring
+
+/-- By the laid direct route the laid shared reduction costs at most two cubes
+of the word rate and twice the address width plus two per stored entry and per
+prime of the list. -/
+theorem laidSharedColumnsOf_le_cube (b k a : ℕ) (ps : List ℕ) (N : V → List V) (T : ℕ)
+    (h : ∀ q ∈ ps, 0 < q) (hp : ∀ q ∈ ps, q ≤ 2^b) (hlt : ps.length ≤ T) (r : ℕ)
+    (hk : entryBits V r ≤ k) (d : ℕ) (vs : List V) (hb : bounded (host N) r d vs) :
+    laidSharedColumnsOf b k a ps N d vs ≤
+      (r * vs.length * d) * (T * (2 * Bits.perCube b k + 2 * a + 2)) :=
+  (laidSharedColumnsOf_le b k a ps N T h hp hlt r hk d vs hb).trans
+    (Nat.mul_le_mul_left (r * vs.length * d) (laidCube_le_cube b k a T))
+
+/-- By the laid tree route alone the laid shared reduction costs at most `r`
+times the length of the list times the depth laid tree cubes. -/
+theorem laidSharedColumnsOf_le_tree (b k a : ℕ) (ps : List ℕ) (N : V → List V) (T : ℕ)
+    (h : ∀ q ∈ ps, 0 < q) (hp : ∀ q ∈ ps, q ≤ 2^b) (hlt : ps.length ≤ T) (r : ℕ)
+    (hk : entryBits V r ≤ k) (d : ℕ) (vs : List V) (hb : bounded (host N) r d vs) :
+    laidSharedColumnsOf b k a ps N d vs ≤ (r * vs.length * d) * treeLaidCube b k a T :=
+  (laidSharedColumnsOf_le b k a ps N T h hp hlt r hk d vs hb).trans
+    (Nat.mul_le_mul_left (r * vs.length * d) (laidCube_le_tree b k a T))
+
 /-! ### The words of each residue from the shared reduction -/
 
 /-- The entry of the stored strip of a directed cut at a vertex of the source
