@@ -107,15 +107,15 @@ For example, on a four-cycle, make the two bipartition classes
 the children and give each child two distinct labels. Both perfect
 matchings satisfy the child port condition and their two records
 differ. Neither matching is unique. This illustrates why recovery
-uses the port condition directly. The Lean version quantifies over
-all admissible ancestor contexts for the final graph, a stronger
-condition than checking just the supplied tree. The example concerns
-the tree-local statement.
+uses the port condition directly. The family of cuts may
+be chosen to include just the two labeled children at each fork.
 
-For varying covered sets, retain the active leaf bits. Distinct sets
-then have different records, and the theorem applies within each set.
-This last partition argument is mathematical. The formal count takes
-a supplied finite family on a fixed active universe.
+For varying covered sets $S$, retain the active leaf bits. Choose a
+restricted tree for each $S$. If $(S,\code_S(p))=(T,\code_T(q))$,
+then $S=T$. Transport to that common vertex set and apply the theorem
+to obtain $p=q$. Hence tagging by $S$ preserves the cardinality of
+any supplied finite family of bounded matchings across active sets.
+This includes the empty matching.
 
 \newpage
 \section{Testing uniqueness and accounting for weights}
