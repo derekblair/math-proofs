@@ -28,7 +28,9 @@ theorem graph_residue (hn : K + ((∑ t, D t) + ∑ e, d e) ≤ n) :
   let e := (Equiv.sumArrowEquivProdArrow (Slot K) (Fin (K * width K+1)) (Fin (n+1))).symm
   rw [queryGraph, ← graph_count, residue_count _ _ _ (covers lookup), ← Equiv.sum_comp e,
     Fintype.sum_prod_type]
-  dsimp only [Equiv.symm_apply_apply, Equiv.sumArrowEquivProdArrow, Equiv.coe_fn_symm_mk]
+  change (∑ x : Slot K → Fin (n+1), ∑ q : Fin (K * width K+1) → Fin (n+1),
+    ∏ f, weight lookup (cost src dst d D) (unary (p := p) src dst d) f
+      (restrict (Dom (Slot K) (K * width K) n) (scope lookup) (Sum.elim x q) f)) = _
   simp_rw [ChainFactors.product]
   rw [← sum_subset (filter_subset legal univ)]
   · unfold residue

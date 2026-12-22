@@ -22,7 +22,7 @@ theorem many_primes (m : ℕ) (hm : 1 ≤ m) :
         linarith [log_two_lt_d9]
   change m ≤ Nat.primeCounting n
   by_contra! bad
-  have hb : (Nat.primeCounting n : ℝ) + 1 ≤ m := by exact_mod_cast bad
+  have hb : (Nat.primeCounting n : ℝ) + 1 ≤ m := by exact_mod_cast Nat.succ_le_of_lt bad
   have hc := (Chebyshev.psi_ge n).trans (Chebyshev.psi_le_primeCounting_mul_log n)
   have u := mul_le_mul_of_nonneg_right hb (log_nonneg hn1)
   have v := mul_le_mul_of_nonneg_left hl (Nat.cast_nonneg m)
@@ -40,11 +40,11 @@ theorem window (b k : ℕ) :
     rw [Nat.primesLE_card_eq_primeCounting]
     exact many_primes _ (by omega)
   have ht : k ≤ t.card := by
-    have a := card_le_card_sdiff_add_card s (range (b+1))
+    have a := le_card_sdiff (range (b+1)) s
     rw [card_range] at a
     unfold t
     omega
-  obtain ⟨u, hu, hk⟩ := exists_subset_cardinality ht
+  obtain ⟨u, hu, hk⟩ := exists_subset_card_eq ht
   let e := (Fintype.equivFinOfCardEq (show Fintype.card u = k by simpa using hk)).symm
   have spec (i : Fin k) := mem_sdiff.mp (hu (e i).property)
   exact ⟨fun i => (e i).val, fun i => (Nat.mem_primesLE.mp (spec i).1).2,
