@@ -962,33 +962,30 @@ theorem base0_0030_unknowns : base0_0030.unknownList = base0_0030_U := by
 /-- The rows and integer multipliers of the leaf. -/
 def base0_0030_leaf : List (Row 16 × ℤ) :=
   [
-    (.pos (.total), 1), (.pos (.cap 0), 17), (.pos (.cap 1), 5),
-    (.pos (.cap 2), 6), (.pos (.cap 3), 6), (.pos (.cap 4), 5),
-    (.pos (.cap 5), 5), (.pos (.cap 6), 5), (.pos (.cap 10), 1),
-    (.pos (.cap 11), 1), (.pos (.cap 12), 1), (.pos (.cap 13), 1),
-    (.pos (.cap 14), 1), (.pos (.cap 15), 1), (.pos (.paircap 7 13), 2),
-    (.pos (.paircap 8 14), 3), (.pos (.paircap 9 11), 2), (.pos (.paircap 9 12), 3),
-    (.pos (.paircap 10 13), 1), (.pos (.floor {0, 1} [0, 1, 2, 7]), 1), (.pos (.floor {0, 2} [0, 1, 3, 8]), 1),
-    (.pos (.floor {0, 3} [0, 1, 4, 9]), 1), (.pos (.floor {1, 4} [0, 2, 5, 11]), 2), (.pos (.floor {2, 5} [0, 3, 6, 12]), 1),
-    (.pos (.floor {0, 1, 2} [0, 1, 2, 3, 7, 8, 10]), 5), (.pos (.floor {0, 1, 3} [0, 1, 2, 4, 7, 9]), 2), (.pos (.floor {0, 2, 3} [0, 1, 3, 4, 8, 9]), 1),
+    (.pos (.cap 0), 24), (.pos (.cap 1), 7), (.pos (.cap 2), 7),
+    (.pos (.cap 3), 7), (.pos (.cap 4), 6), (.pos (.cap 5), 6),
+    (.pos (.cap 6), 6), (.pos (.paircap 7 13), 2), (.pos (.paircap 8 14), 5),
+    (.pos (.paircap 9 11), 2), (.pos (.paircap 9 12), 5), (.pos (.paircap 10 13), 4),
+    (.pos (.floor {0, 1} [0, 1, 2, 7]), 1), (.pos (.floor {0, 2} [0, 1, 3, 8]), 1), (.pos (.floor {0, 3} [0, 1, 4, 9]), 1),
+    (.pos (.floor {1, 2} [0, 2, 3, 10]), 1), (.pos (.floor {1, 4} [0, 2, 5, 11]), 5), (.pos (.floor {2, 5} [0, 3, 6, 12]), 1),
+    (.pos (.floor {0, 1, 2} [0, 1, 2, 3, 7, 8, 10]), 7), (.pos (.floor {0, 1, 3} [0, 1, 2, 4, 7, 9]), 4), (.pos (.floor {0, 2, 3} [0, 1, 3, 4, 8, 9]), 1),
     (.pos (.floor {1, 2, 4} [0, 2, 3, 5, 10, 11]), 1), (.pos (.floor {1, 2, 5} [0, 2, 3, 6, 10, 12]), 1), (.pos (.floor {1, 4, 5} [0, 2, 5, 6, 11, 15]), 1),
-    (.pos (.floor {2, 4, 5} [0, 3, 5, 6, 12, 15]), 2), (.pos (.floor {3, 4, 5} [0, 4, 5, 6, 13, 14, 15]), 3), (.pos (.floor {0, 1, 3, 4} [0, 1, 2, 4, 5, 7, 9, 11, 13]), 2),
-    (.pos (.floor {0, 2, 3, 5} [0, 1, 3, 4, 6, 8, 9, 12, 14]), 3), (.pos (.floor {1, 2, 3, 4} [0, 2, 3, 4, 5, 10, 11, 13]), 2), (.pos (.floor {1, 2, 3, 5} [0, 2, 3, 4, 6, 10, 12, 14]), 1),
-    (.pos (.floor {1, 2, 4, 5} [0, 2, 3, 5, 6, 10, 11, 12, 15]), 1), (.pos (.floor {1, 3, 4, 5} [0, 2, 4, 5, 6, 11, 13, 14, 15]), 1), (.pos (.floor {2, 3, 4, 5} [0, 3, 4, 5, 6, 12, 13, 14, 15]), 1),
-    (.pos (.contact 0 1), 5), (.pos (.contact 0 2), 2), (.pos (.contact 0 5), 1),
-    (.pos (.contact 0 6), 2), (.pos (.nosilent 0 7 1 2), 6), (.pos (.nosilent 0 8 1 3), 4),
-    (.pos (.nosilent 0 9 1 4), 3), (.pos (.pair 1 5 (none : Option (Fin 16))), 2), (.pos (.nosilent 0 10 2 3), 4),
-    (.pos (.pair 2 4 (none : Option (Fin 16))), 1), (.pos (.pair 3 4 (none : Option (Fin 16))), 1), (.pos (.sees 0 2 [3, 8, 10, 12]), 2),
-    (.pos (.sees 0 3 [4, 9, 13, 14]), 4), (.pos (.sees 0 4 [5, 11, 13, 15]), 4), (.pos (.sees 0 5 [6, 12, 14, 15]), 4),
-    (.pos (.sees 1 4 [5, 11, 13, 15]), 3), (.pos (.sees 1 5 [6, 12, 14, 15]), 2), (.pos (.sees 2 3 [4, 9, 13, 14]), 1),
-    (.pos (.sees 2 5 [6, 12, 14, 15]), 3), (.pos (.sees 3 3 [4, 9, 13, 14]), 1), (.pos (.sees 3 4 [5, 11, 13, 15]), 2),
-    (.pos (.sees 5 0 [1, 7, 8, 9]), 2), (.pos (.sees 5 2 [3, 8, 10, 12]), 1), (.pos (.sees 6 0 [1, 7, 8, 9]), 1),
-    (.pos (.sees 6 1 [2, 7, 10, 11]), 2)
+    (.pos (.floor {2, 3, 5} [0, 3, 4, 6, 12, 14]), 1), (.pos (.floor {2, 4, 5} [0, 3, 5, 6, 12, 15]), 5), (.pos (.floor {3, 4, 5} [0, 4, 5, 6, 13, 14, 15]), 6),
+    (.pos (.floor {0, 1, 3, 4} [0, 1, 2, 4, 5, 7, 9, 11, 13]), 2), (.pos (.floor {0, 2, 3, 5} [0, 1, 3, 4, 6, 8, 9, 12, 14]), 5), (.pos (.floor {1, 2, 3, 4} [0, 2, 3, 4, 5, 10, 11, 13]), 4),
+    (.pos (.contact 0 1), 9), (.pos (.contact 0 3), 3), (.pos (.contact 0 6), 4),
+    (.pos (.nosilent 0 7 1 2), 6), (.pos (.nosilent 0 8 1 3), 10), (.pos (.nosilent 0 9 1 4), 5),
+    (.pos (.pair 1 5 (none : Option (Fin 16))), 2), (.pos (.pair 1 6 (none : Option (Fin 16))), 5), (.pos (.nosilent 0 10 2 3), 6),
+    (.pos (.pair 2 4 (none : Option (Fin 16))), 2), (.pos (.pair 3 4 (none : Option (Fin 16))), 1), (.pos (.sees 0 1 [2, 7, 10, 11]), 4),
+    (.pos (.sees 0 3 [4, 9, 13, 14]), 6), (.pos (.sees 0 4 [5, 11, 13, 15]), 6), (.pos (.sees 0 5 [6, 12, 14, 15]), 6),
+    (.pos (.sees 1 4 [5, 11, 13, 15]), 5), (.pos (.sees 1 5 [6, 12, 14, 15]), 2), (.pos (.sees 2 3 [4, 9, 13, 14]), 1),
+    (.pos (.sees 2 5 [6, 12, 14, 15]), 6), (.pos (.sees 3 3 [4, 9, 13, 14]), 1), (.pos (.sees 3 4 [5, 11, 13, 15]), 2),
+    (.pos (.sees 5 0 [1, 7, 8, 9]), 4), (.pos (.sees 5 2 [3, 8, 10, 12]), 1), (.pos (.sees 6 0 [1, 7, 8, 9]), 1),
+    (.pos (.sees 6 1 [2, 7, 10, 11]), 5)
   ]
 
 /-- The bit masks of the lists of positions of the entries of the leaf. -/
 def base0_0030_leafM : List (List ℕ) :=
-  [[], [], [], [], [], [], [], [], [], [], [], [], [], [], [], [], [], [], [], [135], [267], [531], [2085], [4169], [1423], [663], [795], [3117], [5197], [34917], [36969], [57457], [10935], [21339], [11325], [21597], [40045], [59509], [61561], [], [], [], [], [], [], [], [], [], [], [], [5384], [25104], [43040], [53312], [43040], [53312], [25104], [53312], [25104], [43040], [898], [5384], [898], [3204]]
+  [[], [], [], [], [], [], [], [], [], [], [], [], [135], [267], [531], [1037], [2085], [4169], [1423], [663], [795], [3117], [5197], [34917], [20569], [36969], [57457], [10935], [21339], [11325], [], [], [], [], [], [], [], [], [], [], [], [3204], [25104], [43040], [53312], [43040], [53312], [25104], [53312], [25104], [43040], [898], [5384], [898], [3204]]
 
 /-- The masks are those of the entries. -/
 theorem base0_0030_leafM_ok : base0_0030_leafM = base0_0030_leaf.map (fun e => e.1.kind.masksN) := by
@@ -1471,43 +1468,46 @@ def base0_0035 : Config :=
 /-- The numerals of the statements below refer to this order. -/
 instance base0_0035_nz : NeZero base0_0035.n := ⟨by decide⟩
 
-/-- The unknowns: the pairs of positions with disjoint labels. -/
-def base0_0035_U : List (Fin base0_0035.n × Fin base0_0035.n) :=
-  [((0 : Fin 16), (0 : Fin 16)), ((0 : Fin 16), (1 : Fin 16)), ((0 : Fin 16), (2 : Fin 16)), ((0 : Fin 16), (3 : Fin 16)), ((0 : Fin 16), (4 : Fin 16)), ((0 : Fin 16), (5 : Fin 16)), ((0 : Fin 16), (6 : Fin 16)), ((0 : Fin 16), (7 : Fin 16)), ((0 : Fin 16), (8 : Fin 16)), ((0 : Fin 16), (9 : Fin 16)), ((0 : Fin 16), (10 : Fin 16)), ((0 : Fin 16), (11 : Fin 16)), ((0 : Fin 16), (12 : Fin 16)), ((0 : Fin 16), (13 : Fin 16)), ((0 : Fin 16), (14 : Fin 16)), ((0 : Fin 16), (15 : Fin 16)), ((1 : Fin 16), (0 : Fin 16)), ((1 : Fin 16), (2 : Fin 16)), ((1 : Fin 16), (3 : Fin 16)), ((1 : Fin 16), (4 : Fin 16)), ((1 : Fin 16), (5 : Fin 16)), ((1 : Fin 16), (6 : Fin 16)), ((1 : Fin 16), (10 : Fin 16)), ((1 : Fin 16), (11 : Fin 16)), ((1 : Fin 16), (12 : Fin 16)), ((1 : Fin 16), (13 : Fin 16)), ((1 : Fin 16), (14 : Fin 16)), ((1 : Fin 16), (15 : Fin 16)), ((2 : Fin 16), (0 : Fin 16)), ((2 : Fin 16), (1 : Fin 16)), ((2 : Fin 16), (3 : Fin 16)), ((2 : Fin 16), (4 : Fin 16)), ((2 : Fin 16), (5 : Fin 16)), ((2 : Fin 16), (6 : Fin 16)), ((2 : Fin 16), (8 : Fin 16)), ((2 : Fin 16), (9 : Fin 16)), ((2 : Fin 16), (12 : Fin 16)), ((2 : Fin 16), (13 : Fin 16)), ((2 : Fin 16), (14 : Fin 16)), ((2 : Fin 16), (15 : Fin 16)), ((3 : Fin 16), (0 : Fin 16)), ((3 : Fin 16), (1 : Fin 16)), ((3 : Fin 16), (2 : Fin 16)), ((3 : Fin 16), (4 : Fin 16)), ((3 : Fin 16), (5 : Fin 16)), ((3 : Fin 16), (6 : Fin 16)), ((3 : Fin 16), (7 : Fin 16)), ((3 : Fin 16), (9 : Fin 16)), ((3 : Fin 16), (10 : Fin 16)), ((3 : Fin 16), (11 : Fin 16)), ((3 : Fin 16), (14 : Fin 16)), ((3 : Fin 16), (15 : Fin 16)), ((4 : Fin 16), (0 : Fin 16)), ((4 : Fin 16), (1 : Fin 16)), ((4 : Fin 16), (2 : Fin 16)), ((4 : Fin 16), (3 : Fin 16)), ((4 : Fin 16), (5 : Fin 16)), ((4 : Fin 16), (6 : Fin 16)), ((4 : Fin 16), (7 : Fin 16)), ((4 : Fin 16), (8 : Fin 16)), ((4 : Fin 16), (9 : Fin 16)), ((4 : Fin 16), (11 : Fin 16)), ((4 : Fin 16), (13 : Fin 16)), ((4 : Fin 16), (15 : Fin 16)), ((5 : Fin 16), (0 : Fin 16)), ((5 : Fin 16), (1 : Fin 16)), ((5 : Fin 16), (2 : Fin 16)), ((5 : Fin 16), (3 : Fin 16)), ((5 : Fin 16), (4 : Fin 16)), ((5 : Fin 16), (6 : Fin 16)), ((5 : Fin 16), (7 : Fin 16)), ((5 : Fin 16), (8 : Fin 16)), ((5 : Fin 16), (10 : Fin 16)), ((5 : Fin 16), (12 : Fin 16)), ((5 : Fin 16), (13 : Fin 16)), ((5 : Fin 16), (14 : Fin 16)), ((6 : Fin 16), (0 : Fin 16)), ((6 : Fin 16), (1 : Fin 16)), ((6 : Fin 16), (2 : Fin 16)), ((6 : Fin 16), (3 : Fin 16)), ((6 : Fin 16), (4 : Fin 16)), ((6 : Fin 16), (5 : Fin 16)), ((6 : Fin 16), (7 : Fin 16)), ((6 : Fin 16), (8 : Fin 16)), ((6 : Fin 16), (9 : Fin 16)), ((6 : Fin 16), (10 : Fin 16)), ((6 : Fin 16), (11 : Fin 16)), ((6 : Fin 16), (12 : Fin 16)), ((7 : Fin 16), (0 : Fin 16)), ((7 : Fin 16), (3 : Fin 16)), ((7 : Fin 16), (4 : Fin 16)), ((7 : Fin 16), (5 : Fin 16)), ((7 : Fin 16), (6 : Fin 16)), ((7 : Fin 16), (12 : Fin 16)), ((7 : Fin 16), (13 : Fin 16)), ((7 : Fin 16), (14 : Fin 16)), ((7 : Fin 16), (15 : Fin 16)), ((8 : Fin 16), (0 : Fin 16)), ((8 : Fin 16), (2 : Fin 16)), ((8 : Fin 16), (4 : Fin 16)), ((8 : Fin 16), (5 : Fin 16)), ((8 : Fin 16), (6 : Fin 16)), ((8 : Fin 16), (10 : Fin 16)), ((8 : Fin 16), (11 : Fin 16)), ((8 : Fin 16), (14 : Fin 16)), ((8 : Fin 16), (15 : Fin 16)), ((9 : Fin 16), (0 : Fin 16)), ((9 : Fin 16), (2 : Fin 16)), ((9 : Fin 16), (3 : Fin 16)), ((9 : Fin 16), (4 : Fin 16)), ((9 : Fin 16), (6 : Fin 16)), ((9 : Fin 16), (10 : Fin 16)), ((9 : Fin 16), (12 : Fin 16)), ((9 : Fin 16), (13 : Fin 16)), ((9 : Fin 16), (14 : Fin 16)), ((10 : Fin 16), (0 : Fin 16)), ((10 : Fin 16), (1 : Fin 16)), ((10 : Fin 16), (3 : Fin 16)), ((10 : Fin 16), (5 : Fin 16)), ((10 : Fin 16), (6 : Fin 16)), ((10 : Fin 16), (8 : Fin 16)), ((10 : Fin 16), (9 : Fin 16)), ((10 : Fin 16), (13 : Fin 16)), ((10 : Fin 16), (15 : Fin 16)), ((11 : Fin 16), (0 : Fin 16)), ((11 : Fin 16), (1 : Fin 16)), ((11 : Fin 16), (3 : Fin 16)), ((11 : Fin 16), (4 : Fin 16)), ((11 : Fin 16), (6 : Fin 16)), ((11 : Fin 16), (8 : Fin 16)), ((11 : Fin 16), (12 : Fin 16)), ((11 : Fin 16), (13 : Fin 16)), ((11 : Fin 16), (14 : Fin 16)), ((12 : Fin 16), (0 : Fin 16)), ((12 : Fin 16), (1 : Fin 16)), ((12 : Fin 16), (2 : Fin 16)), ((12 : Fin 16), (5 : Fin 16)), ((12 : Fin 16), (6 : Fin 16)), ((12 : Fin 16), (7 : Fin 16)), ((12 : Fin 16), (9 : Fin 16)), ((12 : Fin 16), (11 : Fin 16)), ((12 : Fin 16), (15 : Fin 16)), ((13 : Fin 16), (0 : Fin 16)), ((13 : Fin 16), (1 : Fin 16)), ((13 : Fin 16), (2 : Fin 16)), ((13 : Fin 16), (4 : Fin 16)), ((13 : Fin 16), (5 : Fin 16)), ((13 : Fin 16), (7 : Fin 16)), ((13 : Fin 16), (9 : Fin 16)), ((13 : Fin 16), (10 : Fin 16)), ((13 : Fin 16), (11 : Fin 16)), ((14 : Fin 16), (0 : Fin 16)), ((14 : Fin 16), (1 : Fin 16)), ((14 : Fin 16), (2 : Fin 16)), ((14 : Fin 16), (3 : Fin 16)), ((14 : Fin 16), (5 : Fin 16)), ((14 : Fin 16), (7 : Fin 16)), ((14 : Fin 16), (8 : Fin 16)), ((14 : Fin 16), (9 : Fin 16)), ((14 : Fin 16), (11 : Fin 16)), ((15 : Fin 16), (0 : Fin 16)), ((15 : Fin 16), (1 : Fin 16)), ((15 : Fin 16), (2 : Fin 16)), ((15 : Fin 16), (3 : Fin 16)), ((15 : Fin 16), (4 : Fin 16)), ((15 : Fin 16), (7 : Fin 16)), ((15 : Fin 16), (8 : Fin 16)), ((15 : Fin 16), (10 : Fin 16)), ((15 : Fin 16), (12 : Fin 16))]
-
-theorem base0_0035_unknowns : base0_0035.unknownList = base0_0035_U := by
-  decide +kernel
-
-/-- The rows and integer multipliers of the leaf. -/
-def base0_0035_leaf : List (Row 16 × ℤ) :=
+/-- The rows and integer multipliers of the leaf in which every vertex of the double has a blank neighbor. -/
+def base0_0035_hit : List (Row 16 × ℤ) :=
   [
-    (.pos (.total), 1), (.pos (.cap 0), 9), (.pos (.cap 1), 3),
-    (.pos (.cap 2), 3), (.pos (.cap 3), 3), (.pos (.cap 4), 3),
-    (.pos (.cap 5), 3), (.pos (.cap 6), 3), (.pos (.cap 9), 1),
-    (.pos (.cap 11), 1), (.pos (.cap 13), 1), (.pos (.cap 14), 1),
-    (.pos (.cap 15), 2), (.pos (.paircap 5 7), 1), (.pos (.paircap 6 12), 1),
-    (.pos (.paircap 7 12), 1), (.pos (.paircap 8 10), 1), (.pos (.floor {0, 2} [0, 1, 3, 8]), 1),
-    (.pos (.floor {1, 3} [0, 2, 4, 10]), 1), (.pos (.floor {0, 1, 2} [0, 1, 2, 3, 7, 8]), 1), (.pos (.floor {0, 1, 3} [0, 1, 2, 4, 7, 10]), 1),
-    (.pos (.floor {0, 1, 4} [0, 1, 2, 5, 7, 9, 11]), 2), (.pos (.floor {0, 2, 3} [0, 1, 3, 4, 8, 12]), 1), (.pos (.floor {0, 2, 4} [0, 1, 3, 5, 8, 9]), 1),
-    (.pos (.floor {1, 2, 3} [0, 2, 3, 4, 10, 12]), 1), (.pos (.floor {1, 3, 5} [0, 2, 4, 6, 10, 14]), 1), (.pos (.floor {2, 3, 5} [0, 3, 4, 6, 12, 13, 14]), 2),
-    (.pos (.floor {0, 1, 4, 5} [0, 1, 2, 5, 6, 7, 9, 11, 15]), 1), (.pos (.floor {0, 2, 4, 5} [0, 1, 3, 5, 6, 8, 9, 13, 15]), 1), (.pos (.floor {1, 2, 4, 5} [0, 2, 3, 5, 6, 11, 13, 15]), 1),
-    (.pos (.floor {1, 3, 4, 5} [0, 2, 4, 5, 6, 10, 11, 14, 15]), 1), (.pos (.floor {2, 3, 4, 5} [0, 3, 4, 5, 6, 12, 13, 14, 15]), 1), (.pos (.contact 0 1), 1),
-    (.pos (.contact 0 6), 1), (.pos (.nosilent 0 7 1 2), 1), (.pos (.nosilent 0 8 1 3), 1),
-    (.pos (.pair 1 4 (none : Option (Fin 16))), 1), (.pos (.sees 0 0 [1, 7, 8, 9]), 1), (.pos (.sees 0 1 [2, 7, 10, 11]), 1),
-    (.pos (.sees 0 2 [3, 8, 12, 13]), 1), (.pos (.sees 0 3 [4, 10, 12, 14]), 2), (.pos (.sees 0 4 [5, 9, 11, 15]), 3),
-    (.pos (.sees 0 5 [6, 13, 14, 15]), 2), (.pos (.sees 1 3 [4, 10, 12, 14]), 1), (.pos (.sees 1 5 [6, 13, 14, 15]), 2),
-    (.pos (.sees 2 2 [3, 8, 12, 13]), 1), (.pos (.sees 2 5 [6, 13, 14, 15]), 1), (.pos (.sees 3 1 [2, 7, 10, 11]), 1),
-    (.pos (.sees 3 4 [5, 9, 11, 15]), 1), (.pos (.sees 4 0 [1, 7, 8, 9]), 1), (.pos (.sees 4 4 [5, 9, 11, 15]), 2),
-    (.pos (.sees 5 3 [4, 10, 12, 14]), 1), (.pos (.sees 6 0 [1, 7, 8, 9]), 1)
+    (.pos (.cap 0), 21), (.pos (.cap 1), 5), (.pos (.cap 2), 6),
+    (.pos (.cap 3), 7), (.pos (.cap 4), 7), (.pos (.cap 5), 4),
+    (.pos (.cap 6), 4), (.pos (.paircap 5 7), 1), (.pos (.paircap 6 12), 3),
+    (.pos (.paircap 8 15), 2), (.pos (.paircap 9 10), 1), (.pos (.paircap 9 13), 2),
+    (.pos (.paircap 10 15), 2), (.pos (.paircap 11 14), 2), (.pos (.floor {0, 2} [0, 1, 3, 8]), 2),
+    (.pos (.floor {1, 3} [0, 2, 4, 10]), 2), (.pos (.floor {0, 1, 2} [0, 1, 2, 3, 7, 8]), 3), (.pos (.floor {0, 1, 3} [0, 1, 2, 4, 7, 10]), 3),
+    (.pos (.floor {0, 1, 4} [0, 1, 2, 5, 7, 9, 11]), 5), (.pos (.floor {0, 2, 3} [0, 1, 3, 4, 8, 12]), 3), (.pos (.floor {0, 2, 4} [0, 1, 3, 5, 8, 9]), 2),
+    (.pos (.floor {1, 2, 3} [0, 2, 3, 4, 10, 12]), 4), (.pos (.floor {1, 2, 4} [0, 2, 3, 5, 11]), 1), (.pos (.floor {1, 3, 4} [0, 2, 4, 5, 10, 11]), 2),
+    (.pos (.floor {2, 3, 5} [0, 3, 4, 6, 12, 13, 14]), 7), (.pos (.floor {2, 4, 5} [0, 3, 5, 6, 13, 15]), 2), (.pos (.floor {3, 4, 5} [0, 4, 5, 6, 14, 15]), 2),
+    (.pos (.floor {0, 2, 4, 5} [0, 1, 3, 5, 6, 8, 9, 13, 15]), 2), (.pos (.floor {1, 3, 4, 5} [0, 2, 4, 5, 6, 10, 11, 14, 15]), 2), (.pos (.contact 0 1), 6),
+    (.pos (.contact 0 2), 5), (.pos (.contact 0 3), 2), (.pos (.contact 0 4), 3),
+    (.pos (.contact 0 5), 4), (.pos (.nosilent 0 7 1 2), 10), (.pos (.nosilent 0 8 1 3), 9),
+    (.pos (.nosilent 0 10 2 4), 8), (.pos (.pair 2 6 (none : Option (Fin 16))), 2), (.pos (.nosilent 0 12 3 4), 7),
+    (.pos (.pair 3 5 (none : Option (Fin 16))), 1), (.pos (.pair 4 5 (none : Option (Fin 16))), 2), (.pos (.sees 0 4 [5, 9, 11, 15]), 3),
+    (.pos (.sees 0 5 [6, 13, 14, 15]), 10), (.pos (.sees 1 3 [4, 10, 12, 14]), 2), (.pos (.sees 1 5 [6, 13, 14, 15]), 3),
+    (.pos (.sees 2 2 [3, 8, 12, 13]), 2), (.pos (.sees 2 5 [6, 13, 14, 15]), 4), (.pos (.sees 3 1 [2, 7, 10, 11]), 3),
+    (.pos (.sees 3 4 [5, 9, 11, 15]), 3), (.pos (.sees 4 0 [1, 7, 8, 9]), 4), (.pos (.sees 4 4 [5, 9, 11, 15]), 3),
+    (.pos (.sees 6 0 [1, 7, 8, 9]), 2), (.pos (.sees 6 1 [2, 7, 10, 11]), 2), (.pos (.sees 9 1 [2, 7, 10, 11]), 1),
+    (.pos (.hit 0 9), 9)
   ]
 
-/-- The bit masks of the lists of positions of the entries of the leaf. -/
-def base0_0035_leafM : List (List ℕ) :=
-  [[], [], [], [], [], [], [], [], [], [], [], [], [], [], [], [], [], [267], [1045], [399], [1175], [2727], [4379], [811], [5149], [17493], [28761], [35559], [41835], [43117], [52341], [61561], [], [], [], [], [], [898], [3204], [12552], [21520], [35360], [57408], [21520], [57408], [12552], [57408], [3204], [35360], [898], [35360], [21520], [898]]
-
-/-- The masks are those of the entries. -/
-theorem base0_0035_leafM_ok : base0_0035_leafM = base0_0035_leaf.map (fun e => e.1.kind.masksN) := by
-  decide +kernel
+/-- The rows and integer multipliers of the leaf in which some vertex of the double has none. -/
+def base0_0035_silent : List (Row 16 × ℤ) :=
+  [
+    (.pos (.cap 0), 11), (.pos (.cap 1), 4), (.pos (.cap 2), 2),
+    (.pos (.cap 3), 2), (.pos (.cap 4), 4), (.pos (.cap 5), 2),
+    (.pos (.paircap 6 12), 2), (.pos (.floor {0, 2} [0, 1, 3, 8]), 2), (.pos (.floor {0, 1, 2} [0, 1, 2, 3, 7, 8]), 2),
+    (.pos (.floor {0, 1, 3} [0, 1, 2, 4, 7, 10]), 2), (.pos (.floor {0, 1, 4} [0, 1, 2, 5, 7, 9, 11]), 2), (.pos (.floor {0, 2, 3} [0, 1, 3, 4, 8, 12]), 2),
+    (.pos (.floor {1, 2, 3} [0, 2, 3, 4, 10, 12]), 2), (.pos (.floor {1, 3, 4} [0, 2, 4, 5, 10, 11]), 2), (.pos (.floor {2, 3, 5} [0, 3, 4, 6, 12, 13, 14]), 2),
+    (.pos (.floor {3, 4, 5} [0, 4, 5, 6, 14, 15]), 2), (.pos (.contact 0 1), 1), (.pos (.contact 0 4), 3),
+    (.pos (.contact 0 6), 1), (.pos (.nosilent 0 7 1 2), 2), (.pos (.nosilent 0 8 1 3), 2),
+    (.pos (.pair 1 4 (none : Option (Fin 16))), 2), (.pos (.nosilent 0 10 2 4), 2), (.pos (.nosilent 0 12 3 4), 2),
+    (.pos (.sees 0 1 [2, 7, 10, 11]), 3), (.pos (.sees 0 2 [3, 8, 12, 13]), 3), (.pos (.sees 0 4 [5, 9, 11, 15]), 3),
+    (.pos (.sees 0 5 [6, 13, 14, 15]), 6), (.pos (.sees 1 5 [6, 13, 14, 15]), 4), (.pos (.sees 2 5 [6, 13, 14, 15]), 2),
+    (.pos (.sees 3 4 [5, 9, 11, 15]), 2), (.pos (.sees 4 0 [1, 7, 8, 9]), 2), (.pos (.sees 4 4 [5, 9, 11, 15]), 2),
+    (.pos (.sees 5 2 [3, 8, 12, 13]), 2), (.pos (.silent 0 9 [0, 1, 5, 9]), 4)
+  ]
 
 /-- The configuration lists the blank and the singletons of its private
 groups that are not empty, lists no label twice, lists only the blank,
@@ -1516,60 +1516,18 @@ every class. -/
 theorem base0_0035_plainE : base0_0035.plainE := by
   decide +kernel
 
-/-- The labels of the configuration are distinct. -/
-theorem base0_0035_inj : Function.Injective base0_0035.lab := by
+/-- The alternative at the double {0, 4}. -/
+def base0_0035_tree : Tree base0_0035.n :=
+  .alt 0 (9 : Fin 16) ([0, 1, 5, 9] : List (Fin 16)) (.leaf base0_0035_hit) (.leaf base0_0035_silent)
+
+/-- The alternative names the blank and a double. -/
+theorem base0_0035_well : base0_0035_tree.wellFormed base0_0035 = true := by
   decide +kernel
 
-/-- The entries of the leaf are well formed. -/
-theorem base0_0035_ok : Leaf.okPart base0_0035 [] base0_0035_leaf = true := by
-  decide +kernel
-
-/-- The multipliers give nonpositive combined coefficients on chunk 0. -/
-theorem base0_0035_chunk0 : Leaf.unkPartM base0_0035_leaf base0_0035_leafM (List.take 32 base0_0035_U) = true := by
-  decide +kernel
-
-/-- The multipliers give nonpositive combined coefficients on chunk 1. -/
-theorem base0_0035_chunk1 : Leaf.unkPartM base0_0035_leaf base0_0035_leafM (List.take 32 (List.drop 32 base0_0035_U)) = true := by
-  decide +kernel
-
-/-- The multipliers give nonpositive combined coefficients on chunk 2. -/
-theorem base0_0035_chunk2 : Leaf.unkPartM base0_0035_leaf base0_0035_leafM (List.take 32 (List.drop 64 base0_0035_U)) = true := by
-  decide +kernel
-
-/-- The multipliers give nonpositive combined coefficients on chunk 3. -/
-theorem base0_0035_chunk3 : Leaf.unkPartM base0_0035_leaf base0_0035_leafM (List.take 32 (List.drop 96 base0_0035_U)) = true := by
-  decide +kernel
-
-/-- The multipliers give nonpositive combined coefficients on chunk 4. -/
-theorem base0_0035_chunk4 : Leaf.unkPartM base0_0035_leaf base0_0035_leafM (List.take 32 (List.drop 128 base0_0035_U)) = true := by
-  decide +kernel
-
-/-- The multipliers give nonpositive combined coefficients on chunk 5. -/
-theorem base0_0035_chunk5 : Leaf.unkPartM base0_0035_leaf base0_0035_leafM (List.take 32 (List.drop 160 base0_0035_U)) = true := by
-  decide +kernel
-
-/-- The multipliers are nonnegative and the combined bound is positive. -/
-theorem base0_0035_rest : Leaf.restPart base0_0035 base0_0035_leaf = true := by
-  decide +kernel
-
-/-- The kernel has checked the certificate of the leaf. -/
-theorem base0_0035_checked : Leaf.check base0_0035 [] base0_0035_leaf = true := by
-  refine Leaf.check_ofM (cfg := base0_0035) (ok := base0_0035_leaf) (chunks := [(List.take 32 base0_0035_U), (List.take 32 (List.drop 32 base0_0035_U)), (List.take 32 (List.drop 64 base0_0035_U)), (List.take 32 (List.drop 96 base0_0035_U)), (List.take 32 (List.drop 128 base0_0035_U)), (List.take 32 (List.drop 160 base0_0035_U))]) base0_0035_ok rfl ?_ base0_0035_leafM_ok ?_ base0_0035_rest
-  · rw [base0_0035_unknowns]
-    decide
-  · intro c hc
-    rcases List.mem_cons.mp hc with rfl | hc
-    · exact base0_0035_chunk0
-    rcases List.mem_cons.mp hc with rfl | hc
-    · exact base0_0035_chunk1
-    rcases List.mem_cons.mp hc with rfl | hc
-    · exact base0_0035_chunk2
-    rcases List.mem_cons.mp hc with rfl | hc
-    · exact base0_0035_chunk3
-    rcases List.mem_cons.mp hc with rfl | hc
-    · exact base0_0035_chunk4
-    rcases List.mem_singleton.mp hc with rfl
-    exact base0_0035_chunk5
+/-- The kernel has checked the certificates of both leaves. -/
+theorem base0_0035_checked : ∀ l ∈ base0_0035_tree.leaves base0_0035 [], Leaf.check base0_0035 l.1 l.2 = true :=
+  List.all_eq_true.mp (by decide +kernel :
+    ((base0_0035_tree.leaves base0_0035 []).all fun l => Leaf.check base0_0035 l.1 l.2) = true)
 
 /-- The labels, the sizes of their classes and the ordered edge total of
 representative 36. A private group that is empty is not listed. -/

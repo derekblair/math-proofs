@@ -1026,22 +1026,22 @@ theorem base0_0251_unknowns : base0_0251.unknownList = base0_0251_U := by
 /-- The rows and integer multipliers of the leaf. -/
 def base0_0251_leaf : List (Row 15 × ℤ) :=
   [
-    (.pos (.total), 1), (.pos (.cap 0), 4), (.pos (.cap 1), 1),
-    (.pos (.cap 2), 1), (.pos (.cap 3), 3), (.pos (.cap 4), 1),
-    (.pos (.cap 5), 1), (.pos (.cap 11), 1), (.pos (.cap 12), 1),
-    (.pos (.paircap 6 7), 1), (.pos (.paircap 6 9), 1), (.pos (.paircap 7 13), 1),
-    (.pos (.paircap 7 14), 1), (.pos (.paircap 8 9), 1), (.pos (.paircap 9 13), 1),
-    (.pos (.floor {1} [0, 2]), 1), (.pos (.impossibleFloor {0, 1} [0, 1, 2, 7]), 4), (.pos (.impossibleFloor {2, 3} [0, 3, 4, 11]), 4),
-    (.pos (.floor {2, 4} [0, 3, 5, 12]), 1), (.pos (.floor {0, 1, 2} [0, 1, 2, 3, 7]), 1), (.pos (.floor {0, 2, 3} [0, 1, 3, 4, 11]), 1),
-    (.pos (.floor {1, 2, 3} [0, 2, 3, 4, 11]), 1), (.pos (.floor {1, 2, 4} [0, 2, 3, 5, 9, 12]), 1), (.pos (.floor {2, 3, 4} [0, 3, 4, 5, 11, 12]), 1),
-    (.pos (.contact 0 1), 2), (.pos (.contact 0 4), 1), (.pos (.contact 0 5), 1),
-    (.pos (.nosilent 0 7 1 2), 2), (.pos (.pair 1 3 (none : Option (Fin 15))), 1), (.pos (.pair 1 5 (none : Option (Fin 15))), 1),
-    (.pos (.nosilent 0 11 3 4), 1), (.pos (.sees 0 5 [6, 8, 10, 13, 14]), 3), (.pos (.sees 3 5 [6, 8, 10, 13, 14]), 2)
+    (.pos (.cap 0), 9), (.pos (.cap 1), 2), (.pos (.cap 2), 2),
+    (.pos (.cap 3), 4), (.pos (.cap 4), 2), (.pos (.cap 5), 2),
+    (.pos (.cap 6), 2), (.pos (.paircap 9 13), 2), (.pos (.impossibleFloor {0, 1} [0, 1, 2, 7]), 9),
+    (.pos (.impossibleFloor {2, 3} [0, 3, 4, 11]), 9), (.pos (.floor {2, 4} [0, 3, 5, 12]), 2), (.pos (.floor {0, 1, 2} [0, 1, 2, 3, 7]), 2),
+    (.pos (.floor {0, 1, 5} [0, 1, 2, 6, 7, 8, 10]), 2), (.pos (.floor {0, 2, 3} [0, 1, 3, 4, 11]), 2), (.pos (.floor {0, 3, 5} [0, 1, 4, 6, 8, 13]), 2),
+    (.pos (.floor {1, 2, 3} [0, 2, 3, 4, 11]), 2), (.pos (.floor {1, 2, 4} [0, 2, 3, 5, 9, 12]), 2), (.pos (.floor {2, 3, 4} [0, 3, 4, 5, 11, 12]), 2),
+    (.pos (.floor {1, 3, 4, 5} [0, 2, 4, 5, 6, 9, 10, 13, 14]), 2), (.pos (.contact 0 1), 3), (.pos (.contact 0 2), 1),
+    (.pos (.contact 0 4), 1), (.pos (.contact 0 5), 1), (.pos (.nosilent 0 7 1 2), 5),
+    (.pos (.pair 1 3 (none : Option (Fin 15))), 2), (.pos (.nosilent 0 11 3 4), 2), (.pos (.sees 0 2 [3, 11, 12]), 1),
+    (.pos (.sees 0 4 [5, 9, 12, 14]), 2), (.pos (.sees 0 5 [6, 8, 10, 13, 14]), 5), (.pos (.sees 1 4 [5, 9, 12, 14]), 2),
+    (.pos (.sees 3 5 [6, 8, 10, 13, 14]), 4), (.pos (.sees 5 0 [1, 7, 8]), 2), (.pos (.sees 6 2 [3, 11, 12]), 2)
   ]
 
 /-- The bit masks of the lists of positions of the entries of the leaf. -/
 def base0_0251_leafM : List (List ℕ) :=
-  [[], [], [], [], [], [], [], [], [], [], [], [], [], [], [], [5], [], [], [4137], [143], [2075], [2077], [4653], [6201], [], [], [], [], [], [], [], [25920], [25920]]
+  [[], [], [], [], [], [], [], [], [], [], [4137], [143], [1479], [2075], [8531], [2077], [4653], [6201], [26229], [], [], [], [], [], [], [], [6152], [21024], [25920], [21024], [25920], [386], [6152]]
 
 /-- The masks are those of the entries. -/
 theorem base0_0251_leafM_ok : base0_0251_leafM = base0_0251_leaf.map (fun e => e.1.kind.masksN) := by

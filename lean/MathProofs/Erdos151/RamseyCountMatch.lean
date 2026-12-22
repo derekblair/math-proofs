@@ -5,9 +5,11 @@ import MathProofs.Erdos151.RamseyCountLabels
 
 The key of a labeling packs the sizes of the classes of all labels, by the mask
 of the label in base 256. `Cnt.Refuted m K` says that no labeling with the key
-`K` passes the frozen test at `m` ordered edges. A representative with a checked
-leaf refutes its own key (`Rep.refuted`), and the image of a refuted key under a
-renaming of the marks is refuted (`Cnt.Refuted.image`). The enumeration with
+`K` passes the frozen test with at most `m` ordered edges. A representative
+refutes its own key when the kernel has checked its tree of cases and no leaf
+uses the lower bound on the edge total (`Rep.dead`): every other row holds at
+each smaller total. The image of a refuted key under a renaming of the marks is
+refuted (`Cnt.Dead.image`). The enumeration with
 fixed degrees therefore needs one representative and one renaming per profile
 (`Cnt.matchAll`), not the list of all images of the representatives. When every
 profile of the enumeration is matched, no labeling with these sizes of the
@@ -20,13 +22,108 @@ open Frozen
 
 variable {X : Fin 34 → Finset (Fin 34)} {L : Fin 34 → Finset (Fin 6)}
 
+/-! ### Leaves at a smaller edge total -/
+
+/-- A row other than the lower bound on the edge total. -/
+def Row.upper {n : ℕ} : Row n → Bool
+  | .pos .total => false
+  | _ => true
+
+/-- The configuration with another ordered edge total. -/
+def Config.at (cfg : Config) (m : ℕ) : Config := ⟨cfg.labels, cfg.sizes, m⟩
+
+/-- The coefficients of a row do not depend on the edge total. -/
+theorem Row.coeff_at (cfg : Config) (m : ℕ) (e : Row cfg.n) :
+    (Row.row (cfg.at m) e).coeff = (Row.row cfg e).coeff := by
+  cases e <;> rfl
+
+/-- The bound of a row other than the lower total does not decrease when the total decreases. -/
+theorem Row.bound_at {cfg : Config} {m : ℕ} (h : m ≤ cfg.total) (e : Row cfg.n) (hu : e.upper = true) :
+    (Row.row cfg e).bound ≤ (Row.row (cfg.at m) e).bound := by
+  cases e with
+  | pos k =>
+    cases k <;> first
+      | exact le_refl _
+      | exact Bool.noConfusion hu
+  | neg k =>
+    cases k <;> first
+      | exact le_refl _
+      | exact neg_le_neg (Int.ofNat_le.mpr h)
+
+/-- A certificate stays valid when the coefficients stay and no bound decreases. -/
+theorem Farkas.check_mono {ι α : Type*} (U : List ι) (l : List α) (f g : α → FRow ι) (q : α → ℤ)
+    (hc : ∀ a ∈ l, (g a).coeff = (f a).coeff) (hb : ∀ a ∈ l, (f a).bound ≤ (g a).bound)
+    (h : Farkas.check U (l.map fun a => (f a, q a)) = true) :
+    Farkas.check U (l.map fun a => (g a, q a)) = true := by
+  simp only [Farkas.check, Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true, List.forall_mem_map] at h ⊢
+  obtain ⟨⟨hmul, hcomb⟩, hpos⟩ := h
+  refine ⟨⟨hmul, ?_⟩, ?_⟩
+  · intro p hp
+    refine le_of_eq_of_le ?_ (hcomb p hp)
+    unfold Farkas.combinedAt
+    rw [List.map_map, List.map_map]
+    refine congrArg List.sum (List.map_congr_left fun a ha => ?_)
+    exact congrArg (fun c => q a * c p) (hc a ha)
+  · refine lt_of_lt_of_le hpos ?_
+    unfold Farkas.bounds
+    rw [List.map_map, List.map_map]
+    exact List.sum_le_sum fun a ha => mul_le_mul_of_nonneg_left (hb a ha) (hmul a ha)
+
+/-- The well-formedness of a kind does not depend on the edge total. -/
+theorem Kind.ok_at (cfg : Config) (m : ℕ) (k : Kind cfg.n) : Kind.ok (cfg.at m) k = Kind.ok cfg k := by
+  cases k with
+  | pair i j d => cases d <;> rfl
+  | _ => rfl
+
+/-- A checked leaf without the lower total is checked at every smaller edge total. -/
+theorem Leaf.check_at {cfg : Config} {m : ℕ} (h : m ≤ cfg.total) {path : List (Row cfg.n)}
+    {entries : List (Row cfg.n × ℤ)} (hu : (entries.all fun e => e.1.upper) = true)
+    (hc : Leaf.check cfg path entries = true) :
+    Leaf.check (cfg.at m) path entries = true := by
+  obtain ⟨hok, hf⟩ := Bool.and_eq_true _ _ |>.mp hc
+  rw [List.all_eq_true] at hu
+  have hok' : Leaf.okPart (cfg.at m) path entries = Leaf.okPart cfg path entries :=
+    congrArg (List.all entries) (funext fun e =>
+      congrArg (fun b => e.1.plain && b && (e.1.kind.base || path.any fun r => r = .pos e.1.kind))
+        (Kind.ok_at cfg m e.1.kind))
+  exact Bool.and_eq_true _ _ |>.mpr ⟨hok'.trans hok,
+    Farkas.check_mono cfg.unknownList entries (fun e => Row.row cfg e.1)
+      (fun e => Row.row (cfg.at m) e.1) (fun e => e.2) (fun e _ => Row.coeff_at cfg m e.1)
+      (fun e he => Row.bound_at h e.1 (hu e he)) hf⟩
+
+/-- The leaves of a tree do not depend on the edge total. -/
+theorem Tree.leaves_at (cfg : Config) (m : ℕ) (t : Tree cfg.n) :
+    ∀ path : List (Row cfg.n), Tree.leaves (cfg.at m) path t = Tree.leaves cfg path t := by
+  induction t with
+  | leaf entries => intro path; rfl
+  | alt b i T touched quiet ih1 ih2 =>
+    intro path
+    exact congrArg₂ (· ++ ·) (ih1 _) (ih2 _)
+  | split i j k below above ih1 ih2 =>
+    intro path
+    exact congrArg₂ (· ++ ·) (ih1 _) (ih2 _)
+
+/-- The well-formedness of a tree does not depend on the edge total. -/
+theorem Tree.wellFormed_at (cfg : Config) (m : ℕ) (t : Tree cfg.n) :
+    Tree.wellFormed (cfg.at m) t = Tree.wellFormed cfg t := by
+  induction t with
+  | leaf entries => rfl
+  | alt b i T touched quiet ih1 ih2 =>
+    exact congrArg₂ (fun x y => decide (cfg.lab b = ∅ ∧ (cfg.lab i).card = 2 ∧
+      T = cfg.insideList (cfg.lab i)) && x && y) ih1 ih2
+  | split i j k below above ih1 ih2 => exact congrArg₂ (· && ·) ih1 ih2
+
+/-- The classes match a configuration at every edge total. -/
+theorem ClassMatch.at {cfg : Config} (h : ClassMatch L cfg) (m : ℕ) : ClassMatch L (cfg.at m) :=
+  ⟨h.1, h.2, h.3⟩
+
 /-! ### Refuted keys -/
 
 /-- No labeling whose class of every label has the size that the digit of `K` at
-the mask of the label gives passes the frozen test at `m` ordered edges. -/
+the mask of the label gives passes the frozen test with at most `m` ordered edges. -/
 def Cnt.Refuted (m K : ℕ) : Prop :=
   ∀ (X : Fin 34 → Finset (Fin 34)) (L : Fin 34 → Finset (Fin 6)),
-    layerTest 9 6 30 118 134 X L false = true → (∑ i, (X i).card) = m →
+    layerTest 9 6 30 118 134 X L false = true → (∑ i, (X i).card) ≤ m →
     (∀ c : Finset (Fin 6), (cls L c).card = Cnt.dig 256 K (Finset.mask c)) → False
 
 /-- A list of masks with sizes: distinct masks of sets of marks, and sizes below the base. -/
@@ -56,9 +153,11 @@ theorem Config.sizesOf_eq_dig : ∀ (l s : List ℕ), l.length = s.length → l.
   · rw [Config.sizesOf_zero l s c (fun x hx e => hc (e ▸ hx)),
       Cnt.dig_packL_not 256 (by norm_num) _ (hk.symm ▸ hnd) hd c (hk.symm ▸ hc)]
 
-/-- A representative with a checked leaf refutes its key. -/
-theorem Rep.dead {cfg : Config} {leaf : List (Row cfg.n × ℤ)} (plain : cfg.plainE)
-    (checked : Leaf.check cfg [] leaf = true) {ms ss : List ℕ} (hms : cfg.labels.map Finset.mask = ms)
+/-- A representative with a checked tree refutes its key when no leaf uses the lower total. -/
+theorem Rep.dead_tree {cfg : Config} (t : Tree cfg.n) (plain : cfg.plainE)
+    (well : t.wellFormed cfg = true)
+    (checked : ∀ l ∈ t.leaves cfg [], Leaf.check cfg l.1 l.2 = true)
+    (upper : ∀ l ∈ t.leaves cfg [], (l.2.all fun e => e.1.upper) = true) {ms ss : List ℕ} (hms : cfg.labels.map Finset.mask = ms)
     (hss : cfg.sizes = ss) (hb : (ss.all fun x => Nat.blt x 256) = true) :
     Cnt.Dead cfg.total (ms.zip ss) := by
   subst hms hss
@@ -88,8 +187,24 @@ theorem Rep.dead {cfg : Config} {leaf : List (Row cfg.n × ℤ)} (plain : cfg.pl
     have fits : ClassMatch L cfg :=
       ⟨by rw [Frozen.blank_cls]; exact hcount ∅, fun a => by rw [Frozen.group_cls]; exact hcount {a},
         fun c _ => hcount c⟩
-    exact Rep.refutes ⟨cfg, leaf, plain, checked⟩
-      (fits.ctx plain (of_layer r ok) (covers_blanks ok) seen (by rw [r.mass_eq]; exact hm)) ok r rfl
+    have mass := r.mass_eq
+    generalize (∑ i, (X i).card) = k at hm mass
+    refine Tree.sound (cfg := cfg.at k)
+      ((fits.at k).ctx plain (of_layer r ok) (covers_blanks ok) seen mass) ok r rfl t []
+      ((Tree.wellFormed_at cfg _ t).trans well) ?_ (fun _ h => absurd h List.not_mem_nil)
+    intro l hl
+    have hl' : l ∈ t.leaves cfg [] := (Tree.leaves_at cfg _ t []) ▸ hl
+    exact Leaf.check_at hm (upper l hl') (checked l hl')
+
+/-- A representative with one checked leaf refutes its key when the leaf does not use the lower total. -/
+theorem Rep.dead {cfg : Config} {leaf : List (Row cfg.n × ℤ)} (plain : cfg.plainE)
+    (checked : Leaf.check cfg [] leaf = true) (upper : (leaf.all fun e => e.1.upper) = true)
+    {ms ss : List ℕ} (hms : cfg.labels.map Finset.mask = ms)
+    (hss : cfg.sizes = ss) (hb : (ss.all fun x => Nat.blt x 256) = true) :
+    Cnt.Dead cfg.total (ms.zip ss) :=
+  Rep.dead_tree (.leaf leaf) plain rfl
+    (fun l hl => by rw [List.mem_singleton.mp hl]; exact checked)
+    (fun l hl => by rw [List.mem_singleton.mp hl]; exact upper) hms hss hb
 
 /-! ### Renamings -/
 
@@ -459,9 +574,6 @@ theorem Cnt.enum_split {d : ℕ} {p : Fin 6 × Fin 6} {ps : List (Fin 6 × Fin 6
       · simp only [hc, ite_false]
   · simp only [hf, Bool.false_eq_true, ite_false]
 
-/-- The pairs after the first one. -/
-theorem Multi.pairs_cons : Multi.pairs = (0, 1) :: Multi.pairs.drop 1 := by decide
-
 /-- A group from its enumeration and its matches. -/
 theorem Cnt.Group.of {m t : ℕ} {r v ts : List ℕ} {R : List (List (ℕ × ℕ))} (hR : ∀ S ∈ R, Cnt.Dead m S)
     (d z : ℕ) (cs o : List ℕ) (ws : List (ℕ × ℕ)) (hd : Cnt.degs r v ts = d) (hz : Cnt.base t v ts = z)
@@ -513,7 +625,7 @@ theorem Cnt.sum_triples {ts : List ℕ} (hts : ∀ b ∈ ts, ∃ c : Finset (Fin
 
 /-- No labeling of a refuted group passes the frozen test. -/
 theorem Cnt.Group.no_labeling {m t : ℕ} {r v ts : List ℕ} (h : Cnt.Group m t r v ts)
-    (ok : layerTest 9 6 30 118 134 X L false = true) (hm : (∑ i, (X i).card) = m)
+    (ok : layerTest 9 6 30 118 134 X L false = true) (hm : (∑ i, (X i).card) ≤ m)
     (h3 : ∀ x, (L x).card ≤ 3) (hb : (blank L).card = t) (hg : ∀ a, (group L a).card = Vec.get v a)
     (hr : ∀ a, (row L a).card = Vec.get r a)
     (hts : ∀ b ∈ ts, ∃ c : Finset (Fin 6), c.card = 3 ∧ Finset.mask c = b) (ht : Cnt.Triples L ts)
@@ -567,7 +679,8 @@ theorem Cnt.Group.no_labeling {m t : ℕ} {r v ts : List ℕ} (h : Cnt.Group m t
 
 /-! ### The count triples with 36 incidences -/
 
-/-- Every profile with `t` blanks, `p` singletons and 36 incidences at 131 edges is refuted, for
+/-- Every profile with `t` blanks, `p` singletons and 36 incidences is refuted at 131 edges and
+below, for
 private groups that do not increase: without a label of three marks, or with any one such label. -/
 def Cnt.Covered (t p : ℕ) : Prop :=
   ∀ v ∈ Vec.sorted p,
@@ -575,10 +688,10 @@ def Cnt.Covered (t p : ℕ) : Prop :=
     (36 - p = 2 * (34 - t - p) + 1 →
       ∀ T ∈ Prof.labs.drop 15, Cnt.Group 262 t [6, 6, 6, 6, 6, 6] v [Finset.mask T])
 
-/-- No labeling with 36 incidences and covered counts passes the frozen test at 131 edges. -/
+/-- No labeling with 36 incidences and covered counts passes the frozen test with at most 131 edges. -/
 theorem Cnt.Covered.no_labeling {t p : ℕ} (h : Cnt.Covered t p) (hp : p ≤ 36) (htp : t + p ≤ 34)
     (hE : 36 - p = 2 * (34 - t - p) ∨ 36 - p = 2 * (34 - t - p) + 1)
-    (ok : layerTest 9 6 30 118 134 X L false = true) (hm : (∑ i, (X i).card) = 262)
+    (ok : layerTest 9 6 30 118 134 X L false = true) (hm : (∑ i, (X i).card) ≤ 262)
     (long : ∀ a, 6 ≤ (row L a).card) (hb : (blank L).card = t) (ho : (once L).card = p)
     (hs : (∑ x, (L x).card) = 36) : False := by
   have r := residual_of_layer ok

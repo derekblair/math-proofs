@@ -5,7 +5,8 @@ renamings of (8, 16, 36), (8, 17, 36) and (7, 19, 36)), in the order of the file
 For every class the module holds the configuration (the blank, the singletons of
 the private groups that are not empty, and the distinct labels of two or three
 marks, with the sizes of their classes), the ordered edge total 262, the unknowns
-and the rows and integer multipliers of the leaf.  The kernel checks every leaf in parts.  Every
+and the rows and integer multipliers of the leaf.  The kernel checks every leaf in parts.  An
+entry with one alternative gives a tree with two leaves, checked whole.  Every
 Python row is converted to the Lean conventions of RamseyClassRows and converted
 back, and the conversion is compared with the Python row, as gen_trees.py does for
 the 21 trees at 132 edges.
@@ -23,7 +24,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import gen_trees as G  # noqa: E402
 from label_classes import MARKS, floor, key, system  # noqa: E402
-from silent_classes import unknowns, refuted  # noqa: E402
+from silent_classes import alternative, unknowns  # noqa: E402
 size = G.size  # noqa: E402
 import base_refutations as B  # noqa: E402
 
@@ -121,6 +122,10 @@ def index_kind(k, labels, index, n):
         c, i = k[1], k[2]
         R = [x for x, lab in enumerate(labels) if i in lab]
         return f".sees {idx(c)} {i} {flist(R)}"
+    if t == "hit":
+        return f".hit {idx(())} {idx(k[1:])}"
+    if t == "silent":
+        return f".silent {idx(())} {idx(k[1:])} {flist(T_of(k[1:]))}"
     raise ValueError(k)
 
 
@@ -159,15 +164,29 @@ def convert(kind, classes):
 
 
 def build(entry, triple):
-    """Return the Lean description of one representative: labels, sizes, entries, checks data."""
+    """Return the Lean description of one representative: labels, sizes, and the entries of its
+    leaf, or for one alternative the double and the entries of both leaves."""
     groups, labels, leaf = entry
-    if isinstance(leaf, dict):  # the file of the check: {'farkas': [...]}
-        leaf = leaf['farkas']
+    if "double" in leaf:
+        double = tuple(leaf["double"])
+        labels_list, sizes, hit = build_leaf(groups, labels, leaf["hit"]["farkas"], triple, ("hit",) + double)
+        _, _, silent = build_leaf(groups, labels, leaf["silent"]["farkas"], triple, ("silent",) + double)
+        return labels_list, sizes, (double, hit, silent)
+    return build_leaf(groups, labels, leaf["farkas"], triple, None)
+
+
+def build_leaf(groups, labels, leaf, triple, path):
+    """The labels, sizes and entries of one leaf; `path` is the row of an alternative above it."""
     t = triple[0]
     multi = sorted(set(tuple(lab) for lab in labels), key=lambda lab: (len(lab), lab))
     classes = B.classes_of(t, groups, sorted((tuple(lab) for lab in labels), key=lambda lab: (len(lab), lab)))
     base = system(classes, EDGES)
     kinds = classify_all(classes)
+    if path is not None:
+        row = alternative(classes, path[1:], path[0] == "silent")
+        assert row[0], "the silent case is possible"
+        base = base + [row]
+        kinds = kinds + [(path, row[1])]
     ms = [Fraction(m) for _, m in leaf]
     den = 1
     for m in ms:
@@ -235,6 +254,62 @@ def masks_of(kind, labels):
     return []
 
 
+def entry_lines(entries, labels):
+    """The rows and multipliers of a leaf, three on a line."""
+    n = len(labels)
+    index = {c: x for x, c in enumerate(labels)}
+    out = []
+    for start in range(0, len(entries), 3):
+        txt = ", ".join(f"(.{'neg' if neg else 'pos'} ({index_kind(kind, labels, index, n)}), {q})"
+                        for kind, neg, q in entries[start:start + 3])
+        out.append("    " + txt + ("," if start + 3 < len(entries) else ""))
+    return out
+
+
+def config_lines(cg, i, labels, sizes):
+    """The configuration of a representative."""
+    return [f"/-- The labels, the sizes of their classes and the ordered edge total of",
+            f"representative {i}. A private group that is empty is not listed. -/",
+            f"def {cg} : Config :=",
+            "  ⟨[" + ", ".join(lean_label(c) for c in labels) + "],",
+            "   [" + ", ".join(str(x) for x in sizes) + f"], {TOTAL}⟩", "",
+            "/-- The numerals of the statements below refer to this order. -/",
+            f"instance {cg}_nz : NeZero {cg}.n := ⟨by decide⟩", ""]
+
+
+def plain_lines(cg):
+    return ["/-- The configuration lists the blank and the singletons of its private",
+            "groups that are not empty, lists no label twice, lists only the blank,",
+            "singletons and labels of at least two marks, and gives a positive size to",
+            "every class. -/",
+            f"theorem {cg}_plainE : {cg}.plainE := by",
+            "  decide +kernel", ""]
+
+
+def tree_lines(cg, i, labels, sizes, entries):
+    """A representative with one alternative: a tree with two leaves, checked whole."""
+    double, hit, silent = entries
+    n = len(labels)
+    index = {c: x for x, c in enumerate(labels)}
+    inside = ", ".join(str(x) for x, c in enumerate(labels) if set(c) <= set(double))
+    lines = config_lines(cg, i, labels, sizes)
+    for name, what, leaf in (("hit", "every vertex of the double has a blank neighbor", hit),
+                             ("silent", "some vertex of the double has none", silent)):
+        lines += [f"/-- The rows and integer multipliers of the leaf in which {what}. -/",
+                  f"def {cg}_{name} : List (Row {n} × ℤ) :=", "  ["] + entry_lines(leaf, labels) + ["  ]", ""]
+    return lines + plain_lines(cg) + [
+        f"/-- The alternative at the double {{{double[0]}, {double[1]}}}. -/",
+        f"def {cg}_tree : Tree {cg}.n :=",
+        f"  .alt 0 ({index[double]} : Fin {n}) ([{inside}] : List (Fin {n})) (.leaf {cg}_hit) (.leaf {cg}_silent)", "",
+        "/-- The alternative names the blank and a double. -/",
+        f"theorem {cg}_well : {cg}_tree.wellFormed {cg} = true := by",
+        "  decide +kernel", "",
+        "/-- The kernel has checked the certificates of both leaves. -/",
+        f"theorem {cg}_checked : ∀ l ∈ {cg}_tree.leaves {cg} [], Leaf.check {cg} l.1 l.2 = true :=",
+        f"  List.all_eq_true.mp (by decide +kernel :",
+        f"    (({cg}_tree.leaves {cg} []).all fun l => Leaf.check {cg} l.1 l.2) = true)", ""]
+
+
 def emit_module(path, name, triple_idx, start, items, docs):
     """One module with the representatives `start` .. of one triple."""
     lines = ["import MathProofs.Erdos151.RamseyClassFast", "",
@@ -248,19 +323,16 @@ def emit_module(path, name, triple_idx, start, items, docs):
         i = start + off
         cg = f"base{triple_idx}_{i:04d}"
         n = len(labels)
+        if isinstance(entries, tuple):
+            lines += tree_lines(cg, i, labels, sizes, entries)
+            continue
         index = {c: x for x, c in enumerate(labels)}
         unk = [(a, b) for a in range(n) for b in range(n) if not (set(labels[a]) & set(labels[b]))]
         flit = lambda p: f"(({p[0]} : Fin {n}), ({p[1]} : Fin {n}))"  # noqa: E731
         chunks = [unk[c0:c0 + CH] for c0 in range(0, len(unk), CH)]
         cuts = [f"(List.take {CH} {cg}_U)" if j == 0 else f"(List.take {CH} (List.drop {j * CH} {cg}_U))" for j in range(len(chunks))]
-        lines += [f"/-- The labels, the sizes of their classes and the ordered edge total of",
-                  f"representative {i}. A private group that is empty is not listed. -/",
-                  f"def {cg} : Config :=",
-                  "  ⟨[" + ", ".join(lean_label(c) for c in labels) + "],",
-                  "   [" + ", ".join(str(x) for x in sizes) + f"], {TOTAL}⟩", "",
-                  "/-- The numerals of the statements below refer to this order. -/",
-                  f"instance {cg}_nz : NeZero {cg}.n := ⟨by decide⟩", "",
-                  "/-- The unknowns: the pairs of positions with disjoint labels. -/",
+        lines += config_lines(cg, i, labels, sizes)
+        lines += ["/-- The unknowns: the pairs of positions with disjoint labels. -/",
                   f"def {cg}_U : List (Fin {cg}.n × Fin {cg}.n) :=",
                   "  [" + ", ".join(flit(p) for p in unk) + "]", "",
                   f"theorem {cg}_unknowns : {cg}.unknownList = {cg}_U := by",
@@ -268,10 +340,7 @@ def emit_module(path, name, triple_idx, start, items, docs):
                   "/-- The rows and integer multipliers of the leaf. -/",
                   f"def {cg}_leaf : List (Row {n} × ℤ) :=",
                   "  ["]
-        for chunk in range(0, len(entries), 3):
-            piece = entries[chunk:chunk + 3]
-            txt = ", ".join(f"(.{'neg' if neg else 'pos'} ({index_kind(kind, labels, index, n)}), {q})" for kind, neg, q in piece)
-            lines.append("    " + txt + ("," if chunk + 3 < len(entries) else ""))
+        lines += entry_lines(entries, labels)
         lines += ["  ]", "",
                   "/-- The bit masks of the lists of positions of the entries of the leaf. -/",
                   f"def {cg}_leafM : List (List ℕ) :=",
@@ -279,12 +348,7 @@ def emit_module(path, name, triple_idx, start, items, docs):
                   "/-- The masks are those of the entries. -/",
                   f"theorem {cg}_leafM_ok : {cg}_leafM = {cg}_leaf.map (fun e => e.1.kind.masksN) := by",
                   "  decide +kernel", "",
-                  "/-- The configuration lists the blank and the singletons of its private",
-                  "groups that are not empty, lists no label twice, lists only the blank,",
-                  "singletons and labels of at least two marks, and gives a positive size to",
-                  "every class. -/",
-                  f"theorem {cg}_plainE : {cg}.plainE := by",
-                  "  decide +kernel", "",
+                  *plain_lines(cg),
                   "/-- The labels of the configuration are distinct. -/",
                   f"theorem {cg}_inj : Function.Injective {cg}.lab := by",
                   "  decide +kernel", "",
@@ -327,15 +391,15 @@ def main():
         entries = certs[str(T)]
         items = [build(e, T) for e in entries]
         kinds = {}
-        for _, _, es in items:
+        every = [leaf for _, _, es in items for leaf in (es[1:] if isinstance(es, tuple) else [es])]
+        assert not any(k == ("total",) and not neg for es in every for k, neg, _ in es), "lower total"
+        for es in every:
             for k, neg, _ in es:
                 kinds[k[0] + ('-' if neg else '+')] = kinds.get(k[0] + ('-' if neg else '+'), 0) + 1
-        print(T, len(items), 'entries', sum(len(e) for _, _, e in items), kinds, flush=True)
+        print(T, len(items), 'entries', sum(map(len, every)), kinds, flush=True)
         for start in range(0, len(items), per):
             mod = f"RamseyBase131T{q}M{start // per:03d}"
             emit_module(dest / f"{mod}.lean", mod, q, start, items[start:start + per], f" {T}")
-        json.dump([[labels, sizes, [[list(k), neg, q] for k, neg, q in es]] for labels, sizes, es in items],
-                  open(dest / f"reps{q}.json", "w"))
     print("done")
 
 

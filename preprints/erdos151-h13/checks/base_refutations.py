@@ -1,4 +1,4 @@
-"""Every configuration of three count triples at 131 edges is refuted by the rows on the classes.
+"""Every configuration of three count triples with at most 131 edges is refuted by the rows on the classes.
 
 count_triples.py lists 62 count triples at 131 edges. This check takes the
 three of them with the most blanks: (8, 16, 36), (8, 17, 36) and (7, 19, 36).
@@ -16,22 +16,27 @@ For every configuration the file `base_refutations.json` lists rational
 multipliers for rows of `label_classes.system` at 131 edges. The multipliers
 are nonnegative on lower bounds and nonpositive on upper bounds, their
 combination has coefficients at most zero on every unknown, and their
-combined bound is positive. So no nonnegative counts of edges between the
-classes satisfy the rows: the edge total, the degree caps, the caps between
+combined bound is positive. No certificate
+uses the lower bound on the edge total, and no other row depends on the total,
+so each certificate refutes its configuration at every total of at most 131.
+So no nonnegative counts of edges between the
+classes satisfy the rows: the upper edge total, the degree caps, the caps between
 and inside classes, Lean's cutoffs and edge floors inside the 64 sets of
 marks, the blank contacts, the edges between private groups, a blank
 neighbor for a double with fourteen vertices in its graph, and a neighbor in
-every other row. No alternative and no split is needed. The check verifies
+every other row. One configuration, number 35 of (8, 16, 36), needs one
+alternative of silent_classes.py, at the double (0, 4); its entry is a tree
+with two leaves. The check verifies
 every certificate in exact arithmetic and confirms that the representatives
 are exactly the classes of renamings.
 
 These are the rows whose counterparts Lean proves sound for configurations
 with any class sizes and edge total (`RamseyClassSound`); the earlier
-revision fixed them to the sizes of (6, 20, 36). Lean does not yet prove
-these refutations: it needs the 4497 leaves and a proof that the classes of
-renamings cover all labelings. Nothing here describes a graph.
+revision fixed them to the sizes of (6, 20, 36). Lean checks the certificates
+(`RamseyBase131T*`, from gen_leaves.py) and proves that the configurations
+cover all labelings of the three triples (`RamseyCover131T*`, from
+gen_cover.py). Nothing here describes a graph.
 """
-from fractions import Fraction
 from itertools import combinations, permutations, product
 from pathlib import Path
 import json
@@ -39,7 +44,7 @@ import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from label_classes import MARKS, system
-from silent_classes import refuted
+from silent_classes import leaves
 
 HERE = Path(__file__).resolve().parent
 EDGES = 131
@@ -133,22 +138,27 @@ def main():
         assert len(orbits) == TRIPLES[triple], (triple, len(orbits))
         assert len(entries) == len(orbits)
         seen = set()
+        tally = {"leaves": 0, "alternatives": 0, "splits": 0}
         for groups, labels, leaf in entries:
             # The file lists the least member of each class, with the certificate
             # of that member.
             key = canonical(groups, [tuple(lab) for lab in labels])
             assert key in orbits and key not in seen, (triple, key)
             seen.add(key)
-            assert set(leaf) == {"farkas"}
             # the rows of `system` follow the order of the classes: the labels of
             # two marks first, then those of three, and so on
             multi = sorted((tuple(lab) for lab in labels), key=lambda lab: (len(lab), lab))
             classes = classes_of(triple[0], groups, multi)
-            multipliers = [(int(i), Fraction(m)) for i, m in leaf["farkas"]]
-            assert refuted(system(classes, EDGES), multipliers), (triple, key)
+            rows = system(classes, EDGES)
+            # only the upper bound of the edge total may be used
+            assert rows[0][1:] == ("=", EDGES)
+            rows[0] = (rows[0][0], "<=", EDGES)
+            leaves(classes, rows, leaf, tally)
         assert seen == set(orbits)
         total += len(entries)
-        print(f"{triple}: {len(entries)} configurations, each refuted by one certificate")
+        assert tally == {"leaves": len(entries) + (triple == (8, 16, 36)),
+                         "alternatives": int(triple == (8, 16, 36)), "splits": 0}, (triple, tally)
+        print(f"{triple}: {len(entries)} configurations, refuted by {tally['leaves']} certificates")
     assert total == 4497
 
 

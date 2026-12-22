@@ -4,7 +4,7 @@ import MathProofs.Erdos151.RamseyBase131T0M038
 import MathProofs.Erdos151.RamseyBase131T0M039
 import MathProofs.Erdos151.RamseyBase131T0M040
 
-/-! The labelings with the counts (8, 16, 36) at 131 edges whose private groups have the sizes
+/-! The labelings with the counts (8, 16, 36) and at most 131 edges whose private groups have the sizes
 4, 4, 4, 2, 1, 1. Representatives 754 to 804 of the triple refute their keys. For
 the profiles without a label of three marks, the kernel enumerates the multigraphs of the pairs
 with the degrees that the rows leave, and checks for each a representative and a renaming of the
@@ -37,64 +37,64 @@ def cover0_09_reps00 : List (List (ℕ × ℕ)) :=
 theorem cover0_09_reps00_dead : ∀ S ∈ cover0_09_reps00, Cnt.Dead 262 S := by
   intro S h
   rcases List.mem_cons.mp h with rfl | h
-  · exact Rep.dead base0_0754_plainE base0_0754_checked (ms := [0, 1, 2, 4, 8, 16, 32, 3, 12, 24, 40, 48])
+  · exact Rep.dead base0_0754_plainE base0_0754_checked (by decide +kernel) (ms := [0, 1, 2, 4, 8, 16, 32, 3, 12, 24, 40, 48])
       (ss := [8, 4, 4, 4, 2, 1, 1, 2, 2, 1, 1, 4]) (by decide +kernel) rfl rfl
   rcases List.mem_cons.mp h with rfl | h
-  · exact Rep.dead base0_0755_plainE base0_0755_checked (ms := [0, 1, 2, 4, 8, 16, 32, 3, 12, 20, 24, 40, 48])
+  · exact Rep.dead base0_0755_plainE base0_0755_checked (by decide +kernel) (ms := [0, 1, 2, 4, 8, 16, 32, 3, 12, 20, 24, 40, 48])
       (ss := [8, 4, 4, 4, 2, 1, 1, 2, 1, 1, 1, 2, 3]) (by decide +kernel) rfl rfl
   rcases List.mem_cons.mp h with rfl | h
-  · exact Rep.dead base0_0756_plainE base0_0756_checked (ms := [0, 1, 2, 4, 8, 16, 32, 3, 20, 24, 40, 48])
+  · exact Rep.dead base0_0756_plainE base0_0756_checked (by decide +kernel) (ms := [0, 1, 2, 4, 8, 16, 32, 3, 20, 24, 40, 48])
       (ss := [8, 4, 4, 4, 2, 1, 1, 2, 2, 1, 3, 2]) (by decide +kernel) rfl rfl
   rcases List.mem_cons.mp h with rfl | h
-  · exact Rep.dead base0_0757_plainE base0_0757_checked (ms := [0, 1, 2, 4, 8, 16, 32, 3, 20, 36, 24, 40, 48])
+  · exact Rep.dead base0_0757_plainE base0_0757_checked (by decide +kernel) (ms := [0, 1, 2, 4, 8, 16, 32, 3, 20, 36, 24, 40, 48])
       (ss := [8, 4, 4, 4, 2, 1, 1, 2, 1, 1, 2, 2, 2]) (by decide +kernel) rfl rfl
   rcases List.mem_cons.mp h with rfl | h
-  · exact Rep.dead base0_0758_plainE base0_0758_checked (ms := [0, 1, 2, 4, 8, 16, 32, 3, 5, 6, 24, 40, 48])
+  · exact Rep.dead base0_0758_plainE base0_0758_checked (by decide +kernel) (ms := [0, 1, 2, 4, 8, 16, 32, 3, 5, 6, 24, 40, 48])
       (ss := [8, 4, 4, 4, 2, 1, 1, 1, 1, 1, 2, 2, 3]) (by decide +kernel) rfl rfl
   rcases List.mem_cons.mp h with rfl | h
-  · exact Rep.dead base0_0759_plainE base0_0759_checked (ms := [0, 1, 2, 4, 8, 16, 32, 3, 5, 10, 12, 24, 40, 48])
+  · exact Rep.dead base0_0759_plainE base0_0759_checked (by decide +kernel) (ms := [0, 1, 2, 4, 8, 16, 32, 3, 5, 10, 12, 24, 40, 48])
       (ss := [8, 4, 4, 4, 2, 1, 1, 1, 1, 1, 1, 1, 1, 4]) (by decide +kernel) rfl rfl
   rcases List.mem_cons.mp h with rfl | h
-  · exact Rep.dead base0_0760_plainE base0_0760_checked (ms := [0, 1, 2, 4, 8, 16, 32, 3, 5, 10, 20, 24, 40, 48])
+  · exact Rep.dead base0_0760_plainE base0_0760_checked (by decide +kernel) (ms := [0, 1, 2, 4, 8, 16, 32, 3, 5, 10, 20, 24, 40, 48])
       (ss := [8, 4, 4, 4, 2, 1, 1, 1, 1, 1, 1, 1, 2, 3]) (by decide +kernel) rfl rfl
   rcases List.mem_cons.mp h with rfl | h
-  · exact Rep.dead base0_0761_plainE base0_0761_checked (ms := [0, 1, 2, 4, 8, 16, 32, 3, 5, 18, 20, 24, 40, 48])
+  · exact Rep.dead base0_0761_plainE base0_0761_checked (by decide +kernel) (ms := [0, 1, 2, 4, 8, 16, 32, 3, 5, 18, 20, 24, 40, 48])
       (ss := [8, 4, 4, 4, 2, 1, 1, 1, 1, 1, 1, 1, 3, 2]) (by decide +kernel) rfl rfl
   rcases List.mem_cons.mp h with rfl | h
-  · exact Rep.dead base0_0762_plainE base0_0762_checked (ms := [0, 1, 2, 4, 8, 16, 32, 3, 5, 18, 36, 24, 40, 48])
+  · exact Rep.dead base0_0762_plainE base0_0762_checked (by decide +kernel) (ms := [0, 1, 2, 4, 8, 16, 32, 3, 5, 18, 36, 24, 40, 48])
       (ss := [8, 4, 4, 4, 2, 1, 1, 1, 1, 1, 1, 2, 2, 2]) (by decide +kernel) rfl rfl
   rcases List.mem_cons.mp h with rfl | h
-  · exact Rep.dead base0_0763_plainE base0_0763_checked (ms := [0, 1, 2, 4, 8, 16, 32, 3, 9, 10, 12, 48])
+  · exact Rep.dead base0_0763_plainE base0_0763_checked (by decide +kernel) (ms := [0, 1, 2, 4, 8, 16, 32, 3, 9, 10, 12, 48])
       (ss := [8, 4, 4, 4, 2, 1, 1, 1, 1, 1, 2, 5]) (by decide +kernel) rfl rfl
   rcases List.mem_cons.mp h with rfl | h
-  · exact Rep.dead base0_0764_plainE base0_0764_checked (ms := [0, 1, 2, 4, 8, 16, 32, 3, 9, 10, 12, 20, 40, 48])
+  · exact Rep.dead base0_0764_plainE base0_0764_checked (by decide +kernel) (ms := [0, 1, 2, 4, 8, 16, 32, 3, 9, 10, 12, 20, 40, 48])
       (ss := [8, 4, 4, 4, 2, 1, 1, 1, 1, 1, 1, 1, 1, 4]) (by decide +kernel) rfl rfl
   rcases List.mem_cons.mp h with rfl | h
-  · exact Rep.dead base0_0765_plainE base0_0765_checked (ms := [0, 1, 2, 4, 8, 16, 32, 3, 9, 10, 20, 40, 48])
+  · exact Rep.dead base0_0765_plainE base0_0765_checked (by decide +kernel) (ms := [0, 1, 2, 4, 8, 16, 32, 3, 9, 10, 20, 40, 48])
       (ss := [8, 4, 4, 4, 2, 1, 1, 1, 1, 1, 2, 2, 3]) (by decide +kernel) rfl rfl
   rcases List.mem_cons.mp h with rfl | h
-  · exact Rep.dead base0_0766_plainE base0_0766_checked (ms := [0, 1, 2, 4, 8, 16, 32, 3, 9, 10, 20, 36, 24, 40, 48])
+  · exact Rep.dead base0_0766_plainE base0_0766_checked (by decide +kernel) (ms := [0, 1, 2, 4, 8, 16, 32, 3, 9, 10, 20, 36, 24, 40, 48])
       (ss := [8, 4, 4, 4, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 3]) (by decide +kernel) rfl rfl
   rcases List.mem_cons.mp h with rfl | h
-  · exact Rep.dead base0_0767_plainE base0_0767_checked (ms := [0, 1, 2, 4, 8, 16, 32, 3, 9, 18, 12, 40, 48])
+  · exact Rep.dead base0_0767_plainE base0_0767_checked (by decide +kernel) (ms := [0, 1, 2, 4, 8, 16, 32, 3, 9, 18, 12, 40, 48])
       (ss := [8, 4, 4, 4, 2, 1, 1, 1, 1, 1, 2, 1, 4]) (by decide +kernel) rfl rfl
   rcases List.mem_cons.mp h with rfl | h
-  · exact Rep.dead base0_0768_plainE base0_0768_checked (ms := [0, 1, 2, 4, 8, 16, 32, 3, 9, 18, 12, 20, 40, 48])
+  · exact Rep.dead base0_0768_plainE base0_0768_checked (by decide +kernel) (ms := [0, 1, 2, 4, 8, 16, 32, 3, 9, 18, 12, 20, 40, 48])
       (ss := [8, 4, 4, 4, 2, 1, 1, 1, 1, 1, 1, 1, 2, 3]) (by decide +kernel) rfl rfl
   rcases List.mem_cons.mp h with rfl | h
-  · exact Rep.dead base0_0769_plainE base0_0769_checked (ms := [0, 1, 2, 4, 8, 16, 32, 3, 9, 18, 12, 36, 24, 40, 48])
+  · exact Rep.dead base0_0769_plainE base0_0769_checked (by decide +kernel) (ms := [0, 1, 2, 4, 8, 16, 32, 3, 9, 18, 12, 36, 24, 40, 48])
       (ss := [8, 4, 4, 4, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 3]) (by decide +kernel) rfl rfl
   rcases List.mem_cons.mp h with rfl | h
-  · exact Rep.dead base0_0770_plainE base0_0770_checked (ms := [0, 1, 2, 4, 8, 16, 32, 3, 9, 18, 20, 40, 48])
+  · exact Rep.dead base0_0770_plainE base0_0770_checked (by decide +kernel) (ms := [0, 1, 2, 4, 8, 16, 32, 3, 9, 18, 20, 40, 48])
       (ss := [8, 4, 4, 4, 2, 1, 1, 1, 1, 1, 2, 3, 2]) (by decide +kernel) rfl rfl
   rcases List.mem_cons.mp h with rfl | h
-  · exact Rep.dead base0_0771_plainE base0_0771_checked (ms := [0, 1, 2, 4, 8, 16, 32, 3, 9, 18, 20, 36, 24, 40, 48])
+  · exact Rep.dead base0_0771_plainE base0_0771_checked (by decide +kernel) (ms := [0, 1, 2, 4, 8, 16, 32, 3, 9, 18, 20, 36, 24, 40, 48])
       (ss := [8, 4, 4, 4, 2, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2]) (by decide +kernel) rfl rfl
   rcases List.mem_cons.mp h with rfl | h
-  · exact Rep.dead base0_0772_plainE base0_0772_checked (ms := [0, 1, 2, 4, 8, 16, 32, 3, 9, 18, 36, 24, 40, 48])
+  · exact Rep.dead base0_0772_plainE base0_0772_checked (by decide +kernel) (ms := [0, 1, 2, 4, 8, 16, 32, 3, 9, 18, 36, 24, 40, 48])
       (ss := [8, 4, 4, 4, 2, 1, 1, 1, 1, 1, 2, 2, 1, 2]) (by decide +kernel) rfl rfl
   rcases List.mem_singleton.mp h with rfl
-  exact Rep.dead base0_0773_plainE base0_0773_checked (ms := [0, 1, 2, 4, 8, 16, 32, 3, 17, 18, 12, 40, 48])
+  exact Rep.dead base0_0773_plainE base0_0773_checked (by decide +kernel) (ms := [0, 1, 2, 4, 8, 16, 32, 3, 17, 18, 12, 40, 48])
       (ss := [8, 4, 4, 4, 2, 1, 1, 1, 1, 1, 2, 2, 3]) (by decide +kernel) rfl rfl
 
 /-- The masks and sizes of representatives 774 to 793. -/
@@ -123,64 +123,64 @@ def cover0_09_reps01 : List (List (ℕ × ℕ)) :=
 theorem cover0_09_reps01_dead : ∀ S ∈ cover0_09_reps01, Cnt.Dead 262 S := by
   intro S h
   rcases List.mem_cons.mp h with rfl | h
-  · exact Rep.dead base0_0774_plainE base0_0774_checked (ms := [0, 1, 2, 4, 8, 16, 32, 3, 17, 18, 12, 20, 40, 48])
+  · exact Rep.dead base0_0774_plainE base0_0774_checked (by decide +kernel) (ms := [0, 1, 2, 4, 8, 16, 32, 3, 17, 18, 12, 20, 40, 48])
       (ss := [8, 4, 4, 4, 2, 1, 1, 1, 1, 1, 1, 1, 3, 2]) (by decide +kernel) rfl rfl
   rcases List.mem_cons.mp h with rfl | h
-  · exact Rep.dead base0_0775_plainE base0_0775_checked (ms := [0, 1, 2, 4, 8, 16, 32, 3, 17, 18, 12, 36, 24, 40, 48])
+  · exact Rep.dead base0_0775_plainE base0_0775_checked (by decide +kernel) (ms := [0, 1, 2, 4, 8, 16, 32, 3, 17, 18, 12, 36, 24, 40, 48])
       (ss := [8, 4, 4, 4, 2, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2]) (by decide +kernel) rfl rfl
   rcases List.mem_cons.mp h with rfl | h
-  · exact Rep.dead base0_0776_plainE base0_0776_checked (ms := [0, 1, 2, 4, 8, 16, 32, 3, 17, 18, 20, 40, 48])
+  · exact Rep.dead base0_0776_plainE base0_0776_checked (by decide +kernel) (ms := [0, 1, 2, 4, 8, 16, 32, 3, 17, 18, 20, 40, 48])
       (ss := [8, 4, 4, 4, 2, 1, 1, 1, 1, 1, 2, 4, 1]) (by decide +kernel) rfl rfl
   rcases List.mem_cons.mp h with rfl | h
-  · exact Rep.dead base0_0777_plainE base0_0777_checked (ms := [0, 1, 2, 4, 8, 16, 32, 3, 17, 18, 20, 36, 24, 40, 48])
+  · exact Rep.dead base0_0777_plainE base0_0777_checked (by decide +kernel) (ms := [0, 1, 2, 4, 8, 16, 32, 3, 17, 18, 20, 36, 24, 40, 48])
       (ss := [8, 4, 4, 4, 2, 1, 1, 1, 1, 1, 1, 1, 1, 3, 1]) (by decide +kernel) rfl rfl
   rcases List.mem_cons.mp h with rfl | h
-  · exact Rep.dead base0_0778_plainE base0_0778_checked (ms := [0, 1, 2, 4, 8, 16, 32, 3, 17, 18, 36, 24, 40, 48])
+  · exact Rep.dead base0_0778_plainE base0_0778_checked (by decide +kernel) (ms := [0, 1, 2, 4, 8, 16, 32, 3, 17, 18, 36, 24, 40, 48])
       (ss := [8, 4, 4, 4, 2, 1, 1, 1, 1, 1, 2, 2, 2, 1]) (by decide +kernel) rfl rfl
   rcases List.mem_cons.mp h with rfl | h
-  · exact Rep.dead base0_0779_plainE base0_0779_checked (ms := [0, 1, 2, 4, 8, 16, 32, 3, 17, 34, 12, 24, 40, 48])
+  · exact Rep.dead base0_0779_plainE base0_0779_checked (by decide +kernel) (ms := [0, 1, 2, 4, 8, 16, 32, 3, 17, 34, 12, 24, 40, 48])
       (ss := [8, 4, 4, 4, 2, 1, 1, 1, 1, 1, 2, 1, 1, 3]) (by decide +kernel) rfl rfl
   rcases List.mem_cons.mp h with rfl | h
-  · exact Rep.dead base0_0780_plainE base0_0780_checked (ms := [0, 1, 2, 4, 8, 16, 32, 3, 17, 34, 12, 20, 24, 40, 48])
+  · exact Rep.dead base0_0780_plainE base0_0780_checked (by decide +kernel) (ms := [0, 1, 2, 4, 8, 16, 32, 3, 17, 34, 12, 20, 24, 40, 48])
       (ss := [8, 4, 4, 4, 2, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2]) (by decide +kernel) rfl rfl
   rcases List.mem_cons.mp h with rfl | h
-  · exact Rep.dead base0_0781_plainE base0_0781_checked (ms := [0, 1, 2, 4, 8, 16, 32, 3, 17, 34, 20, 24, 40, 48])
+  · exact Rep.dead base0_0781_plainE base0_0781_checked (by decide +kernel) (ms := [0, 1, 2, 4, 8, 16, 32, 3, 17, 34, 20, 24, 40, 48])
       (ss := [8, 4, 4, 4, 2, 1, 1, 1, 1, 1, 2, 1, 3, 1]) (by decide +kernel) rfl rfl
   rcases List.mem_cons.mp h with rfl | h
-  · exact Rep.dead base0_0782_plainE base0_0782_checked (ms := [0, 1, 2, 4, 8, 16, 32, 3, 17, 34, 20, 36, 24, 40, 48])
+  · exact Rep.dead base0_0782_plainE base0_0782_checked (by decide +kernel) (ms := [0, 1, 2, 4, 8, 16, 32, 3, 17, 34, 20, 36, 24, 40, 48])
       (ss := [8, 4, 4, 4, 2, 1, 1, 1, 1, 1, 1, 1, 2, 2, 1]) (by decide +kernel) rfl rfl
   rcases List.mem_cons.mp h with rfl | h
-  · exact Rep.dead base0_0783_plainE base0_0783_checked (ms := [0, 1, 2, 4, 8, 16, 32, 9, 10, 20, 36, 48])
+  · exact Rep.dead base0_0783_plainE base0_0783_checked (by decide +kernel) (ms := [0, 1, 2, 4, 8, 16, 32, 9, 10, 20, 36, 48])
       (ss := [8, 4, 4, 4, 2, 1, 1, 2, 2, 1, 1, 4]) (by decide +kernel) rfl rfl
   rcases List.mem_cons.mp h with rfl | h
-  · exact Rep.dead base0_0784_plainE base0_0784_checked (ms := [0, 1, 2, 4, 8, 16, 32, 9, 10, 18, 12, 36, 48])
+  · exact Rep.dead base0_0784_plainE base0_0784_checked (by decide +kernel) (ms := [0, 1, 2, 4, 8, 16, 32, 9, 10, 18, 12, 36, 48])
       (ss := [8, 4, 4, 4, 2, 1, 1, 2, 1, 1, 1, 1, 4]) (by decide +kernel) rfl rfl
   rcases List.mem_cons.mp h with rfl | h
-  · exact Rep.dead base0_0785_plainE base0_0785_checked (ms := [0, 1, 2, 4, 8, 16, 32, 9, 10, 18, 20, 36, 40, 48])
+  · exact Rep.dead base0_0785_plainE base0_0785_checked (by decide +kernel) (ms := [0, 1, 2, 4, 8, 16, 32, 9, 10, 18, 20, 36, 40, 48])
       (ss := [8, 4, 4, 4, 2, 1, 1, 2, 1, 1, 1, 1, 1, 3]) (by decide +kernel) rfl rfl
   rcases List.mem_cons.mp h with rfl | h
-  · exact Rep.dead base0_0786_plainE base0_0786_checked (ms := [0, 1, 2, 4, 8, 16, 32, 9, 10, 18, 36, 24, 48])
+  · exact Rep.dead base0_0786_plainE base0_0786_checked (by decide +kernel) (ms := [0, 1, 2, 4, 8, 16, 32, 9, 10, 18, 36, 24, 48])
       (ss := [8, 4, 4, 4, 2, 1, 1, 2, 1, 1, 2, 1, 3]) (by decide +kernel) rfl rfl
   rcases List.mem_cons.mp h with rfl | h
-  · exact Rep.dead base0_0787_plainE base0_0787_checked (ms := [0, 1, 2, 4, 8, 16, 32, 9, 18, 20, 36, 40, 48])
+  · exact Rep.dead base0_0787_plainE base0_0787_checked (by decide +kernel) (ms := [0, 1, 2, 4, 8, 16, 32, 9, 18, 20, 36, 40, 48])
       (ss := [8, 4, 4, 4, 2, 1, 1, 2, 2, 1, 1, 2, 2]) (by decide +kernel) rfl rfl
   rcases List.mem_cons.mp h with rfl | h
-  · exact Rep.dead base0_0788_plainE base0_0788_checked (ms := [0, 1, 2, 4, 8, 16, 32, 9, 18, 36, 24, 40, 48])
+  · exact Rep.dead base0_0788_plainE base0_0788_checked (by decide +kernel) (ms := [0, 1, 2, 4, 8, 16, 32, 9, 18, 36, 24, 40, 48])
       (ss := [8, 4, 4, 4, 2, 1, 1, 2, 2, 2, 1, 1, 2]) (by decide +kernel) rfl rfl
   rcases List.mem_cons.mp h with rfl | h
-  · exact Rep.dead base0_0789_plainE base0_0789_checked (ms := [0, 1, 2, 4, 8, 16, 32, 9, 18, 34, 20, 36, 24, 40, 48])
+  · exact Rep.dead base0_0789_plainE base0_0789_checked (by decide +kernel) (ms := [0, 1, 2, 4, 8, 16, 32, 9, 18, 34, 20, 36, 24, 40, 48])
       (ss := [8, 4, 4, 4, 2, 1, 1, 2, 1, 1, 1, 1, 1, 1, 2]) (by decide +kernel) rfl rfl
   rcases List.mem_cons.mp h with rfl | h
-  · exact Rep.dead base0_0790_plainE base0_0790_checked (ms := [0, 1, 2, 4, 8, 16, 32, 9, 17, 10, 18, 12, 36, 40, 48])
+  · exact Rep.dead base0_0790_plainE base0_0790_checked (by decide +kernel) (ms := [0, 1, 2, 4, 8, 16, 32, 9, 17, 10, 18, 12, 36, 40, 48])
       (ss := [8, 4, 4, 4, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 3]) (by decide +kernel) rfl rfl
   rcases List.mem_cons.mp h with rfl | h
-  · exact Rep.dead base0_0791_plainE base0_0791_checked (ms := [0, 1, 2, 4, 8, 16, 32, 9, 17, 10, 18, 20, 36, 40, 48])
+  · exact Rep.dead base0_0791_plainE base0_0791_checked (by decide +kernel) (ms := [0, 1, 2, 4, 8, 16, 32, 9, 17, 10, 18, 20, 36, 40, 48])
       (ss := [8, 4, 4, 4, 2, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2]) (by decide +kernel) rfl rfl
   rcases List.mem_cons.mp h with rfl | h
-  · exact Rep.dead base0_0792_plainE base0_0792_checked (ms := [0, 1, 2, 4, 8, 16, 32, 9, 17, 10, 18, 36, 24, 40, 48])
+  · exact Rep.dead base0_0792_plainE base0_0792_checked (by decide +kernel) (ms := [0, 1, 2, 4, 8, 16, 32, 9, 17, 10, 18, 36, 24, 40, 48])
       (ss := [8, 4, 4, 4, 2, 1, 1, 1, 1, 1, 1, 2, 1, 1, 2]) (by decide +kernel) rfl rfl
   rcases List.mem_singleton.mp h with rfl
-  exact Rep.dead base0_0793_plainE base0_0793_checked (ms := [0, 1, 2, 4, 8, 16, 32, 9, 17, 10, 34, 20, 40, 48])
+  exact Rep.dead base0_0793_plainE base0_0793_checked (by decide +kernel) (ms := [0, 1, 2, 4, 8, 16, 32, 9, 17, 10, 34, 20, 40, 48])
       (ss := [8, 4, 4, 4, 2, 1, 1, 1, 1, 1, 1, 2, 2, 2]) (by decide +kernel) rfl rfl
 
 /-- The masks and sizes of representatives 794 to 804. -/
@@ -200,37 +200,37 @@ def cover0_09_reps02 : List (List (ℕ × ℕ)) :=
 theorem cover0_09_reps02_dead : ∀ S ∈ cover0_09_reps02, Cnt.Dead 262 S := by
   intro S h
   rcases List.mem_cons.mp h with rfl | h
-  · exact Rep.dead base0_0794_plainE base0_0794_checked (ms := [0, 1, 2, 4, 8, 16, 32, 9, 17, 10, 34, 20, 36, 24, 40, 48])
+  · exact Rep.dead base0_0794_plainE base0_0794_checked (by decide +kernel) (ms := [0, 1, 2, 4, 8, 16, 32, 9, 17, 10, 34, 20, 36, 24, 40, 48])
       (ss := [8, 4, 4, 4, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2]) (by decide +kernel) rfl rfl
   rcases List.mem_cons.mp h with rfl | h
-  · exact Rep.dead base0_0795_plainE base0_0795_checked (ms := [0, 1, 2, 4, 8, 16, 32, 9, 17, 18, 20, 36, 40, 48])
+  · exact Rep.dead base0_0795_plainE base0_0795_checked (by decide +kernel) (ms := [0, 1, 2, 4, 8, 16, 32, 9, 17, 18, 20, 36, 40, 48])
       (ss := [8, 4, 4, 4, 2, 1, 1, 1, 1, 2, 1, 1, 3, 1]) (by decide +kernel) rfl rfl
   rcases List.mem_cons.mp h with rfl | h
-  · exact Rep.dead base0_0796_plainE base0_0796_checked (ms := [0, 1, 2, 4, 8, 16, 32, 9, 17, 18, 36, 24, 40, 48])
+  · exact Rep.dead base0_0796_plainE base0_0796_checked (by decide +kernel) (ms := [0, 1, 2, 4, 8, 16, 32, 9, 17, 18, 36, 24, 40, 48])
       (ss := [8, 4, 4, 4, 2, 1, 1, 1, 1, 2, 2, 1, 2, 1]) (by decide +kernel) rfl rfl
   rcases List.mem_cons.mp h with rfl | h
-  · exact Rep.dead base0_0797_plainE base0_0797_checked (ms := [0, 1, 2, 4, 8, 16, 32, 9, 17, 18, 34, 20, 36, 24, 40, 48])
+  · exact Rep.dead base0_0797_plainE base0_0797_checked (by decide +kernel) (ms := [0, 1, 2, 4, 8, 16, 32, 9, 17, 18, 34, 20, 36, 24, 40, 48])
       (ss := [8, 4, 4, 4, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 1]) (by decide +kernel) rfl rfl
   rcases List.mem_cons.mp h with rfl | h
-  · exact Rep.dead base0_0798_plainE base0_0798_checked (ms := [0, 1, 2, 4, 8, 16, 32, 9, 17, 18, 34, 36, 24, 40, 48])
+  · exact Rep.dead base0_0798_plainE base0_0798_checked (by decide +kernel) (ms := [0, 1, 2, 4, 8, 16, 32, 9, 17, 18, 34, 36, 24, 40, 48])
       (ss := [8, 4, 4, 4, 2, 1, 1, 1, 1, 1, 1, 2, 2, 1, 1]) (by decide +kernel) rfl rfl
   rcases List.mem_cons.mp h with rfl | h
-  · exact Rep.dead base0_0799_plainE base0_0799_checked (ms := [0, 1, 2, 4, 8, 16, 32, 9, 17, 34, 36, 24, 48])
+  · exact Rep.dead base0_0799_plainE base0_0799_checked (by decide +kernel) (ms := [0, 1, 2, 4, 8, 16, 32, 9, 17, 34, 36, 24, 48])
       (ss := [8, 4, 4, 4, 2, 1, 1, 1, 1, 2, 2, 3, 1]) (by decide +kernel) rfl rfl
   rcases List.mem_cons.mp h with rfl | h
-  · exact Rep.dead base0_0800_plainE base0_0800_checked (ms := [0, 1, 2, 4, 8, 16, 32, 17, 18, 20, 36, 40])
+  · exact Rep.dead base0_0800_plainE base0_0800_checked (by decide +kernel) (ms := [0, 1, 2, 4, 8, 16, 32, 17, 18, 20, 36, 40])
       (ss := [8, 4, 4, 4, 2, 1, 1, 2, 2, 1, 1, 4]) (by decide +kernel) rfl rfl
   rcases List.mem_cons.mp h with rfl | h
-  · exact Rep.dead base0_0801_plainE base0_0801_checked (ms := [0, 1, 2, 4, 8, 16, 32, 17, 18, 36, 24, 40])
+  · exact Rep.dead base0_0801_plainE base0_0801_checked (by decide +kernel) (ms := [0, 1, 2, 4, 8, 16, 32, 17, 18, 36, 24, 40])
       (ss := [8, 4, 4, 4, 2, 1, 1, 2, 2, 2, 1, 3]) (by decide +kernel) rfl rfl
   rcases List.mem_cons.mp h with rfl | h
-  · exact Rep.dead base0_0802_plainE base0_0802_checked (ms := [0, 1, 2, 4, 8, 16, 32, 17, 18, 34, 20, 36, 24, 40])
+  · exact Rep.dead base0_0802_plainE base0_0802_checked (by decide +kernel) (ms := [0, 1, 2, 4, 8, 16, 32, 17, 18, 34, 20, 36, 24, 40])
       (ss := [8, 4, 4, 4, 2, 1, 1, 2, 1, 1, 1, 1, 1, 3]) (by decide +kernel) rfl rfl
   rcases List.mem_cons.mp h with rfl | h
-  · exact Rep.dead base0_0803_plainE base0_0803_checked (ms := [0, 1, 2, 4, 8, 16, 32, 17, 18, 34, 36, 24, 40])
+  · exact Rep.dead base0_0803_plainE base0_0803_checked (by decide +kernel) (ms := [0, 1, 2, 4, 8, 16, 32, 17, 18, 34, 36, 24, 40])
       (ss := [8, 4, 4, 4, 2, 1, 1, 2, 1, 1, 2, 2, 2]) (by decide +kernel) rfl rfl
   rcases List.mem_singleton.mp h with rfl
-  exact Rep.dead base0_0804_plainE base0_0804_checked (ms := [0, 1, 2, 4, 8, 16, 32, 17, 33, 18, 34, 20, 36, 24, 40])
+  exact Rep.dead base0_0804_plainE base0_0804_checked (by decide +kernel) (ms := [0, 1, 2, 4, 8, 16, 32, 17, 33, 18, 34, 20, 36, 24, 40])
       (ss := [8, 4, 4, 4, 2, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2]) (by decide +kernel) rfl rfl
 
 /-- The representatives with these private groups. -/

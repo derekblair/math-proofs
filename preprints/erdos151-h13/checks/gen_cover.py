@@ -1,4 +1,4 @@
-"""The passage from a labeling to a representative at 131 edges, as Lean modules.
+"""The passage from a labeling to a representative with at most 131 edges, as Lean modules.
 
 Input: base_refutations.json of this directory, the 4497 classes of renamings of the
 count triples (8, 16, 36), (8, 17, 36) and (7, 19, 36), in the order of the file.  With
@@ -8,7 +8,8 @@ For every vector of private groups that does not increase, and every label of th
 marks, this program enumerates the multigraphs with these degrees in the order of
 `Cnt.enum` and finds for each a representative of the file and a renaming of the marks
 that carries the representative to it.  A module holds, for one vector of private
-groups, the keys of its representatives, refuted by their leaves, and for every label of
+groups, the keys of its representatives, refuted by their leaves at every edge total of
+at most 131 since no leaf uses the lower total, and for every label of
 three marks the list of profiles and the list of matches; the kernel repeats the
 enumeration and checks every match.  The last module lists the vectors.
 
@@ -155,19 +156,19 @@ def module(k, j, v, reps):
     t, p, s = TRIPLES[k]
     triples = [()] if s - p == 2 * (34 - t - p) else list(itertools.combinations(MARKS, 3))
     name = f"cover{k}_{j:02d}"
-    entries = [sparse(t, v, labels) for _, labels in reps]
+    entries = [sparse(t, v, labels) for _, labels, _ in reps]
     where = {}
     for x, e in enumerate(entries):
         for f in PERMS:
             if all(v[f[a]] == v[a] for a in MARKS):
                 where.setdefault(packed({rename(m, f): c for m, c in e.items()}), (x, code(f)))
     first, last = reps[0][0], reps[-1][0]
-    assert [i for i, _ in reps] == list(range(first, last + 1))
+    assert [i for i, _, _ in reps] == list(range(first, last + 1))
     vec = "[" + ", ".join(map(str, v)) + "]"
     out = ["import MathProofs.Erdos151.RamseyCountMatch"]
     out += [f"import MathProofs.Erdos151.RamseyBase131T{k}M{i:03d}" for i in range(first // PER, last // PER + 1)]
     out.append(f"""
-/-! The labelings with the counts {TRIPLES[k]} at 131 edges whose private groups have the sizes
+/-! The labelings with the counts {TRIPLES[k]} and at most 131 edges whose private groups have the sizes
 {', '.join(map(str, v))}. Representatives {first} to {last} of the triple refute their keys. For
 {'the profiles without a label of three marks' if triples == [()] else 'every label of three marks'}, the kernel enumerates the multigraphs of the pairs
 with the degrees that the rows leave, and checks for each a representative and a renaming of the
@@ -186,7 +187,9 @@ namespace Erdos151
         out.append("  intro S h")
         for x in part:
             e, r = entries[x], f"base{k}_{first + x:04d}"
-            term = (f"Rep.dead {r}_plainE {r}_checked (ms := [{', '.join(map(str, e))}])\n      "
+            head = (f"Rep.dead_tree {r}_tree {r}_plainE {r}_well {r}_checked" if "double" in reps[x][2]
+                    else f"Rep.dead {r}_plainE {r}_checked")
+            term = (f"{head} (by decide +kernel) (ms := [{', '.join(map(str, e))}])\n      "
                     f"(ss := [{', '.join(map(str, e.values()))}]) (by decide +kernel) rfl rfl")
             if x != part[-1]:
                 out.append(f"  rcases List.mem_cons.mp h with rfl | h\n  · exact {term}")
@@ -241,14 +244,14 @@ def main():
     data = json.loads((HERE / "base_refutations.json").read_text())
     total = 0
     for k, triple in enumerate(TRIPLES):
-        reps = list(enumerate((tuple(r[0]), r[1]) for r in data[str(triple)]))
+        reps = list(enumerate(data[str(triple)]))
         vectors = sorted_vectors(triple[1])
-        assert {g for _, (g, _) in reps} == set(vectors)
+        assert {tuple(g) for _, (g, _, _) in reps} == set(vectors)
         for j, v in enumerate(vectors):
             name = f"RamseyCover131T{k}V{j:02d}"
             if only and name not in only:
                 continue
-            text, count = module(k, j, v, [(i, labels) for i, (g, labels) in reps if g == v])
+            text, count = module(k, j, v, [(i, labels, leaf) for i, (g, labels, leaf) in reps if tuple(g) == v])
             (target / f"{name}.lean").write_text(text)
             total += count
             print(name, v, count, len(text), flush=True)
