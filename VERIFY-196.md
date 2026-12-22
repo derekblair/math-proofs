@@ -302,6 +302,12 @@ For the algorithm, `forest_of_order` realizes a finite forest order by parent po
 
 For a nonempty strict order with cover rows supplied, `run_of_decomposition` gives a scheduled input with those rows, the correct maximum bump count, and execution time at most `C ((Q (B+1) + 1)(s+1))^E` in every cost model. The constants are existential. The input size s includes the schedule. The theorem proves existence and excludes computing the decomposition, forest, schedule and cover rows. It gives no height-independent bound or witness reconstruction algorithm.
 
+### Tranche 5 verification
+
+On nibbles, 22 December 2026 UTC, the fresh run on Lean inputs at `fe65f69389` acquired `/tmp/math-lean-build.lock` at 11:31:50 and released it at 11:39:15. The build used Lean 4.35.0, the existing tranche-4 dependency libraries and an empty project output tree. All 62 library modules compiled with `--trust=0 -DwarningAsError=true` and empty logs. The audit compiled, then passed again standalone. It counted 6,367 declarations and 4,628 theorems, including 70 declarations and 46 theorems in the new 425-line module. Its axiom sweep reported only `propext`, `Classical.choice` and `Quot.sound`. The HasseJump sources and audit have zero matches for `sorry`, `admit`, `native_decide` or `unsafe`. Fresh kernel replay with `leanchecker --fresh -v HasseJumpAudit` exited 0 in 259.3 seconds. All 64 copied sources matched the worktree byte for byte, including the unused HasseTreedepth umbrella. The separate note files and Python replays retain their earlier checks.
+
+The updated 10-page paper adds Section 10 and revises the treewidth remark and remaining claims. Two cached Tectonic 0.17.0 builds gave identical PDFs. The underfull box at line 104 remains. PDF SHA-256 `bf4a4f7605bb66204de9fd7290873250ba93652d96a30b15199c5118e5cf344a`.
+
 ## Replays
 
 Run once, 20 December 2026 UTC, 07:28–07:31, from the note's directory with Python 3.12.3, each under `timeout 1200`, all with exit 0:
