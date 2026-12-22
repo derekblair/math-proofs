@@ -19,6 +19,7 @@ import MathProofs.Erdos151.RamseyCover131T3V00Repeat52
 import MathProofs.Erdos151.RamseyCover131T3V00Repeat56
 import MathProofs.Erdos151.RamseyCover131T3V00Repeated
 import MathProofs.Erdos151.RamseyCover131T3V00Shifted
+import MathProofs.Erdos151.RamseyCover131T3V01Anchor
 import MathProofs.Erdos151.RamseyCover131T3V01Disjoint
 import MathProofs.Erdos151.RamseyCover131T3V01Distinct
 import MathProofs.Erdos151.RamseyCover131T3V01Last
@@ -27,13 +28,20 @@ import MathProofs.Erdos151.RamseyCover131T3V01Outer
 import MathProofs.Erdos151.RamseyCover131T3V01Overlap
 import MathProofs.Erdos151.RamseyCover131T3V01Quad
 import MathProofs.Erdos151.RamseyCover131T3V01Repeated
+import MathProofs.Erdos151.RamseyCover131T3V01Reuse11
+import MathProofs.Erdos151.RamseyCover131T3V01Reuse25
+import MathProofs.Erdos151.RamseyCover131T3V01Reuse41
 import MathProofs.Erdos151.RamseyCover131T3V02
+import MathProofs.Erdos151.RamseyCover131T3V02Anchor
 import MathProofs.Erdos151.RamseyCover131T3V02Disjoint
 import MathProofs.Erdos151.RamseyCover131T3V02Distinct
 import MathProofs.Erdos151.RamseyCover131T3V02EqualQuad
 import MathProofs.Erdos151.RamseyCover131T3V02Last
 import MathProofs.Erdos151.RamseyCover131T3V02Other
 import MathProofs.Erdos151.RamseyCover131T3V02Overlap
+import MathProofs.Erdos151.RamseyCover131T3V02Reuse11
+import MathProofs.Erdos151.RamseyCover131T3V02Reuse25
+import MathProofs.Erdos151.RamseyCover131T3V02Reuse35
 import MathProofs.Erdos151.RamseyCover131T3V03Disjoint
 import MathProofs.Erdos151.RamseyCover131T3V03Distinct
 import MathProofs.Erdos151.RamseyCover131T3V03EqualQuad
@@ -41,6 +49,11 @@ import MathProofs.Erdos151.RamseyCover131T3V03Last
 import MathProofs.Erdos151.RamseyCover131T3V03Other
 import MathProofs.Erdos151.RamseyCover131T3V03Outer
 import MathProofs.Erdos151.RamseyCover131T3V03Overlap
+import MathProofs.Erdos151.RamseyCover131T3V03Reuse11
+import MathProofs.Erdos151.RamseyCover131T3V03Reuse25
+import MathProofs.Erdos151.RamseyCover131T3V03Reuse35
+import MathProofs.Erdos151.RamseyCover131T3V03Reuse41
+import MathProofs.Erdos151.RamseyCover131T3V04Anchor
 import MathProofs.Erdos151.RamseyCover131T3V04Disjoint
 import MathProofs.Erdos151.RamseyCover131T3V04Distinct
 import MathProofs.Erdos151.RamseyCover131T3V04EqualQuad
@@ -48,18 +61,27 @@ import MathProofs.Erdos151.RamseyCover131T3V04Last
 import MathProofs.Erdos151.RamseyCover131T3V04Other
 import MathProofs.Erdos151.RamseyCover131T3V04Outer
 import MathProofs.Erdos151.RamseyCover131T3V04Overlap
+import MathProofs.Erdos151.RamseyCover131T3V04Reuse11
+import MathProofs.Erdos151.RamseyCover131T3V04Reuse25
+import MathProofs.Erdos151.RamseyCover131T3V04Reuse35
+import MathProofs.Erdos151.RamseyCover131T3V04Reuse41
 import MathProofs.Erdos151.RamseyCover131T3V05
+import MathProofs.Erdos151.RamseyCover131T3V05Anchor
 import MathProofs.Erdos151.RamseyCover131T3V05Disjoint
 import MathProofs.Erdos151.RamseyCover131T3V05Distinct
 import MathProofs.Erdos151.RamseyCover131T3V05Last
 import MathProofs.Erdos151.RamseyCover131T3V05Other
 import MathProofs.Erdos151.RamseyCover131T3V05Outer
 import MathProofs.Erdos151.RamseyCover131T3V05Overlap
+import MathProofs.Erdos151.RamseyCover131T3V05Reuse11
+import MathProofs.Erdos151.RamseyCover131T3V05Reuse25
+import MathProofs.Erdos151.RamseyCover131T3V05Reuse35
+import MathProofs.Erdos151.RamseyCover131T3V05Reuse41
 
-/-! Subtract 540 ordered groups from the coverage obligation. -/
+/-! Subtract 1,320 ordered groups from the coverage obligation. -/
 namespace Erdos151
 
-/-- The five sorted vectors for which we check both orders of six pairs of distinct triples. -/
+/-- The five sorted vectors for which we check both orders of all distinct pairs containing mask 7. -/
 def Cnt.DistinctSizes37 (v : List ℕ) : Prop :=
   v = [4,4,3,3,3,2] ∨ v = [4,4,4,3,2,2] ∨ v = [4,4,4,3,3,1] ∨
   v = [4,4,4,4,2,1] ∨ v = [4,4,4,4,3,0]
@@ -72,9 +94,16 @@ def Cnt.Repeated37 (ts : List ℕ) : Prop :=
   ts = [49,49] ∨ ts = [50,50] ∨ ts = [52,52] ∨ ts = [56,56]
 
 def Cnt.Distinct37 (ts : List ℕ) : Prop :=
-  ts = [7,11] ∨ ts = [11,7] ∨ ts = [7,25] ∨ ts = [25,7] ∨
+  ts = [7,11] ∨ ts = [11,7] ∨ ts = [7,13] ∨ ts = [13,7] ∨
+  ts = [7,14] ∨ ts = [14,7] ∨ ts = [7,19] ∨ ts = [19,7] ∨
+  ts = [7,21] ∨ ts = [21,7] ∨ ts = [7,22] ∨ ts = [22,7] ∨
+  ts = [7,25] ∨ ts = [25,7] ∨ ts = [7,26] ∨ ts = [26,7] ∨
   ts = [7,28] ∨ ts = [28,7] ∨ ts = [7,35] ∨ ts = [35,7] ∨
-  ts = [7,41] ∨ ts = [41,7] ∨ ts = [7,56] ∨ ts = [56,7]
+  ts = [7,37] ∨ ts = [37,7] ∨ ts = [7,38] ∨ ts = [38,7] ∨
+  ts = [7,41] ∨ ts = [41,7] ∨ ts = [7,42] ∨ ts = [42,7] ∨
+  ts = [7,44] ∨ ts = [44,7] ∨ ts = [7,49] ∨ ts = [49,7] ∨
+  ts = [7,50] ∨ ts = [50,7] ∨ ts = [7,52] ∨ ts = [52,7] ∨
+  ts = [7,56] ∨ ts = [56,7]
 
 /-- After sorting, the exceptional vector allows every placement of a repeated triple. -/
 def Cnt.Checked37 (v ts : List ℕ) : Prop :=
@@ -227,7 +256,7 @@ theorem Cnt.Repeated37.group {ts : List ℕ} (ht : Cnt.Repeated37 ts) (i : Fin 6
 
 theorem group37_443332 {ts : List ℕ} (ht : ts = [7,7] ∨ ts = [15] ∨ Cnt.Distinct37 ts)
     (i : Fin 6) : Cnt.Group 262 7 (Cnt.seven i) [4,4,3,3,3,2] ts := by
-  rcases ht with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  rcases ht with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
   · fin_cases i
     · exact cover3_01_repeated_0_7_7
     · exact cover3_01_repeated_1_7_7
@@ -257,6 +286,76 @@ theorem group37_443332 {ts : List ℕ} (ht : ts = [7,7] ∨ ts = [15] ∨ Cnt.Di
     · exact cover3_01_distinct_4_11_7
     · exact cover3_01_distinct_5_11_7
   · fin_cases i
+    · exact cover3_01_anchor_0_7_13
+    · exact cover3_01_anchor_1_7_13
+    · exact cover3_01_anchor_2_7_13
+    · exact cover3_01_anchor_3_7_13
+    · exact cover3_01_anchor_4_7_13
+    · exact cover3_01_anchor_5_7_13
+  · fin_cases i
+    · exact cover3_01_anchor_0_13_7
+    · exact cover3_01_anchor_1_13_7
+    · exact cover3_01_anchor_2_13_7
+    · exact cover3_01_anchor_3_13_7
+    · exact cover3_01_anchor_4_13_7
+    · exact cover3_01_anchor_5_13_7
+  · fin_cases i
+    · exact cover3_01_anchor_0_7_14
+    · exact cover3_01_anchor_1_7_14
+    · exact cover3_01_anchor_2_7_14
+    · exact cover3_01_anchor_3_7_14
+    · exact cover3_01_anchor_4_7_14
+    · exact cover3_01_anchor_5_7_14
+  · fin_cases i
+    · exact cover3_01_anchor_0_14_7
+    · exact cover3_01_anchor_1_14_7
+    · exact cover3_01_anchor_2_14_7
+    · exact cover3_01_anchor_3_14_7
+    · exact cover3_01_anchor_4_14_7
+    · exact cover3_01_anchor_5_14_7
+  · fin_cases i
+    · exact cover3_01_reuse11_0_7_19
+    · exact cover3_01_reuse11_1_7_19
+    · exact cover3_01_reuse11_2_7_19
+    · exact cover3_01_reuse11_3_7_19
+    · exact cover3_01_reuse11_4_7_19
+    · exact cover3_01_reuse11_5_7_19
+  · fin_cases i
+    · exact cover3_01_reuse11_0_19_7
+    · exact cover3_01_reuse11_1_19_7
+    · exact cover3_01_reuse11_2_19_7
+    · exact cover3_01_reuse11_3_19_7
+    · exact cover3_01_reuse11_4_19_7
+    · exact cover3_01_reuse11_5_19_7
+  · fin_cases i
+    · exact cover3_01_anchor_0_7_21
+    · exact cover3_01_anchor_1_7_21
+    · exact cover3_01_anchor_2_7_21
+    · exact cover3_01_anchor_3_7_21
+    · exact cover3_01_anchor_4_7_21
+    · exact cover3_01_anchor_5_7_21
+  · fin_cases i
+    · exact cover3_01_anchor_0_21_7
+    · exact cover3_01_anchor_1_21_7
+    · exact cover3_01_anchor_2_21_7
+    · exact cover3_01_anchor_3_21_7
+    · exact cover3_01_anchor_4_21_7
+    · exact cover3_01_anchor_5_21_7
+  · fin_cases i
+    · exact cover3_01_anchor_0_7_22
+    · exact cover3_01_anchor_1_7_22
+    · exact cover3_01_anchor_2_7_22
+    · exact cover3_01_anchor_3_7_22
+    · exact cover3_01_anchor_4_7_22
+    · exact cover3_01_anchor_5_7_22
+  · fin_cases i
+    · exact cover3_01_anchor_0_22_7
+    · exact cover3_01_anchor_1_22_7
+    · exact cover3_01_anchor_2_22_7
+    · exact cover3_01_anchor_3_22_7
+    · exact cover3_01_anchor_4_22_7
+    · exact cover3_01_anchor_5_22_7
+  · fin_cases i
     · exact cover3_01_overlap_0_7_25
     · exact cover3_01_overlap_1_7_25
     · exact cover3_01_overlap_2_7_25
@@ -270,6 +369,20 @@ theorem group37_443332 {ts : List ℕ} (ht : ts = [7,7] ∨ ts = [15] ∨ Cnt.Di
     · exact cover3_01_overlap_3_25_7
     · exact cover3_01_overlap_4_25_7
     · exact cover3_01_overlap_5_25_7
+  · fin_cases i
+    · exact cover3_01_reuse25_0_7_26
+    · exact cover3_01_reuse25_1_7_26
+    · exact cover3_01_reuse25_2_7_26
+    · exact cover3_01_reuse25_3_7_26
+    · exact cover3_01_reuse25_4_7_26
+    · exact cover3_01_reuse25_5_7_26
+  · fin_cases i
+    · exact cover3_01_reuse25_0_26_7
+    · exact cover3_01_reuse25_1_26_7
+    · exact cover3_01_reuse25_2_26_7
+    · exact cover3_01_reuse25_3_26_7
+    · exact cover3_01_reuse25_4_26_7
+    · exact cover3_01_reuse25_5_26_7
   · fin_cases i
     · exact cover3_01_middle_0_7_28
     · exact cover3_01_middle_1_7_28
@@ -299,6 +412,34 @@ theorem group37_443332 {ts : List ℕ} (ht : ts = [7,7] ∨ ts = [15] ∨ Cnt.Di
     · exact cover3_01_last_4_35_7
     · exact cover3_01_last_5_35_7
   · fin_cases i
+    · exact cover3_01_anchor_0_7_37
+    · exact cover3_01_anchor_1_7_37
+    · exact cover3_01_anchor_2_7_37
+    · exact cover3_01_anchor_3_7_37
+    · exact cover3_01_anchor_4_7_37
+    · exact cover3_01_anchor_5_7_37
+  · fin_cases i
+    · exact cover3_01_anchor_0_37_7
+    · exact cover3_01_anchor_1_37_7
+    · exact cover3_01_anchor_2_37_7
+    · exact cover3_01_anchor_3_37_7
+    · exact cover3_01_anchor_4_37_7
+    · exact cover3_01_anchor_5_37_7
+  · fin_cases i
+    · exact cover3_01_anchor_0_7_38
+    · exact cover3_01_anchor_1_7_38
+    · exact cover3_01_anchor_2_7_38
+    · exact cover3_01_anchor_3_7_38
+    · exact cover3_01_anchor_4_7_38
+    · exact cover3_01_anchor_5_7_38
+  · fin_cases i
+    · exact cover3_01_anchor_0_38_7
+    · exact cover3_01_anchor_1_38_7
+    · exact cover3_01_anchor_2_38_7
+    · exact cover3_01_anchor_3_38_7
+    · exact cover3_01_anchor_4_38_7
+    · exact cover3_01_anchor_5_38_7
+  · fin_cases i
     · exact cover3_01_outer_0_7_41
     · exact cover3_01_outer_1_7_41
     · exact cover3_01_outer_2_7_41
@@ -312,6 +453,76 @@ theorem group37_443332 {ts : List ℕ} (ht : ts = [7,7] ∨ ts = [15] ∨ Cnt.Di
     · exact cover3_01_outer_3_41_7
     · exact cover3_01_outer_4_41_7
     · exact cover3_01_outer_5_41_7
+  · fin_cases i
+    · exact cover3_01_reuse41_0_7_42
+    · exact cover3_01_reuse41_1_7_42
+    · exact cover3_01_reuse41_2_7_42
+    · exact cover3_01_reuse41_3_7_42
+    · exact cover3_01_reuse41_4_7_42
+    · exact cover3_01_reuse41_5_7_42
+  · fin_cases i
+    · exact cover3_01_reuse41_0_42_7
+    · exact cover3_01_reuse41_1_42_7
+    · exact cover3_01_reuse41_2_42_7
+    · exact cover3_01_reuse41_3_42_7
+    · exact cover3_01_reuse41_4_42_7
+    · exact cover3_01_reuse41_5_42_7
+  · fin_cases i
+    · exact cover3_01_anchor_0_7_44
+    · exact cover3_01_anchor_1_7_44
+    · exact cover3_01_anchor_2_7_44
+    · exact cover3_01_anchor_3_7_44
+    · exact cover3_01_anchor_4_7_44
+    · exact cover3_01_anchor_5_7_44
+  · fin_cases i
+    · exact cover3_01_anchor_0_44_7
+    · exact cover3_01_anchor_1_44_7
+    · exact cover3_01_anchor_2_44_7
+    · exact cover3_01_anchor_3_44_7
+    · exact cover3_01_anchor_4_44_7
+    · exact cover3_01_anchor_5_44_7
+  · fin_cases i
+    · exact cover3_01_reuse41_0_7_49
+    · exact cover3_01_reuse41_1_7_49
+    · exact cover3_01_reuse41_2_7_49
+    · exact cover3_01_reuse41_3_7_49
+    · exact cover3_01_reuse41_4_7_49
+    · exact cover3_01_reuse41_5_7_49
+  · fin_cases i
+    · exact cover3_01_reuse41_0_49_7
+    · exact cover3_01_reuse41_1_49_7
+    · exact cover3_01_reuse41_2_49_7
+    · exact cover3_01_reuse41_3_49_7
+    · exact cover3_01_reuse41_4_49_7
+    · exact cover3_01_reuse41_5_49_7
+  · fin_cases i
+    · exact cover3_01_reuse41_0_7_50
+    · exact cover3_01_reuse41_1_7_50
+    · exact cover3_01_reuse41_2_7_50
+    · exact cover3_01_reuse41_3_7_50
+    · exact cover3_01_reuse41_4_7_50
+    · exact cover3_01_reuse41_5_7_50
+  · fin_cases i
+    · exact cover3_01_reuse41_0_50_7
+    · exact cover3_01_reuse41_1_50_7
+    · exact cover3_01_reuse41_2_50_7
+    · exact cover3_01_reuse41_3_50_7
+    · exact cover3_01_reuse41_4_50_7
+    · exact cover3_01_reuse41_5_50_7
+  · fin_cases i
+    · exact cover3_01_anchor_0_7_52
+    · exact cover3_01_anchor_1_7_52
+    · exact cover3_01_anchor_2_7_52
+    · exact cover3_01_anchor_3_7_52
+    · exact cover3_01_anchor_4_7_52
+    · exact cover3_01_anchor_5_7_52
+  · fin_cases i
+    · exact cover3_01_anchor_0_52_7
+    · exact cover3_01_anchor_1_52_7
+    · exact cover3_01_anchor_2_52_7
+    · exact cover3_01_anchor_3_52_7
+    · exact cover3_01_anchor_4_52_7
+    · exact cover3_01_anchor_5_52_7
   · fin_cases i
     · exact cover3_01_disjoint_0_7_56
     · exact cover3_01_disjoint_1_7_56
@@ -329,7 +540,7 @@ theorem group37_443332 {ts : List ℕ} (ht : ts = [7,7] ∨ ts = [15] ∨ Cnt.Di
 
 theorem group37_444322 {ts : List ℕ} (ht : ts = [7,7] ∨ ts = [15] ∨ Cnt.Distinct37 ts)
     (i : Fin 6) : Cnt.Group 262 7 (Cnt.seven i) [4,4,4,3,2,2] ts := by
-  rcases ht with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  rcases ht with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
   · fin_cases i
     · exact cover3_02_0_7_7
     · exact cover3_02_1_7_7
@@ -359,6 +570,76 @@ theorem group37_444322 {ts : List ℕ} (ht : ts = [7,7] ∨ ts = [15] ∨ Cnt.Di
     · exact cover3_02_distinct_4_11_7
     · exact cover3_02_distinct_5_11_7
   · fin_cases i
+    · exact cover3_02_reuse11_0_7_13
+    · exact cover3_02_reuse11_1_7_13
+    · exact cover3_02_reuse11_2_7_13
+    · exact cover3_02_reuse11_3_7_13
+    · exact cover3_02_reuse11_4_7_13
+    · exact cover3_02_reuse11_5_7_13
+  · fin_cases i
+    · exact cover3_02_reuse11_0_13_7
+    · exact cover3_02_reuse11_1_13_7
+    · exact cover3_02_reuse11_2_13_7
+    · exact cover3_02_reuse11_3_13_7
+    · exact cover3_02_reuse11_4_13_7
+    · exact cover3_02_reuse11_5_13_7
+  · fin_cases i
+    · exact cover3_02_reuse11_0_7_14
+    · exact cover3_02_reuse11_1_7_14
+    · exact cover3_02_reuse11_2_7_14
+    · exact cover3_02_reuse11_3_7_14
+    · exact cover3_02_reuse11_4_7_14
+    · exact cover3_02_reuse11_5_7_14
+  · fin_cases i
+    · exact cover3_02_reuse11_0_14_7
+    · exact cover3_02_reuse11_1_14_7
+    · exact cover3_02_reuse11_2_14_7
+    · exact cover3_02_reuse11_3_14_7
+    · exact cover3_02_reuse11_4_14_7
+    · exact cover3_02_reuse11_5_14_7
+  · fin_cases i
+    · exact cover3_02_reuse35_0_7_19
+    · exact cover3_02_reuse35_1_7_19
+    · exact cover3_02_reuse35_2_7_19
+    · exact cover3_02_reuse35_3_7_19
+    · exact cover3_02_reuse35_4_7_19
+    · exact cover3_02_reuse35_5_7_19
+  · fin_cases i
+    · exact cover3_02_reuse35_0_19_7
+    · exact cover3_02_reuse35_1_19_7
+    · exact cover3_02_reuse35_2_19_7
+    · exact cover3_02_reuse35_3_19_7
+    · exact cover3_02_reuse35_4_19_7
+    · exact cover3_02_reuse35_5_19_7
+  · fin_cases i
+    · exact cover3_02_reuse35_0_7_21
+    · exact cover3_02_reuse35_1_7_21
+    · exact cover3_02_reuse35_2_7_21
+    · exact cover3_02_reuse35_3_7_21
+    · exact cover3_02_reuse35_4_7_21
+    · exact cover3_02_reuse35_5_7_21
+  · fin_cases i
+    · exact cover3_02_reuse35_0_21_7
+    · exact cover3_02_reuse35_1_21_7
+    · exact cover3_02_reuse35_2_21_7
+    · exact cover3_02_reuse35_3_21_7
+    · exact cover3_02_reuse35_4_21_7
+    · exact cover3_02_reuse35_5_21_7
+  · fin_cases i
+    · exact cover3_02_reuse35_0_7_22
+    · exact cover3_02_reuse35_1_7_22
+    · exact cover3_02_reuse35_2_7_22
+    · exact cover3_02_reuse35_3_7_22
+    · exact cover3_02_reuse35_4_7_22
+    · exact cover3_02_reuse35_5_7_22
+  · fin_cases i
+    · exact cover3_02_reuse35_0_22_7
+    · exact cover3_02_reuse35_1_22_7
+    · exact cover3_02_reuse35_2_22_7
+    · exact cover3_02_reuse35_3_22_7
+    · exact cover3_02_reuse35_4_22_7
+    · exact cover3_02_reuse35_5_22_7
+  · fin_cases i
     · exact cover3_02_overlap_0_7_25
     · exact cover3_02_overlap_1_7_25
     · exact cover3_02_overlap_2_7_25
@@ -372,6 +653,20 @@ theorem group37_444322 {ts : List ℕ} (ht : ts = [7,7] ∨ ts = [15] ∨ Cnt.Di
     · exact cover3_02_overlap_3_25_7
     · exact cover3_02_overlap_4_25_7
     · exact cover3_02_overlap_5_25_7
+  · fin_cases i
+    · exact cover3_02_reuse25_0_7_26
+    · exact cover3_02_reuse25_1_7_26
+    · exact cover3_02_reuse25_2_7_26
+    · exact cover3_02_reuse25_3_7_26
+    · exact cover3_02_reuse25_4_7_26
+    · exact cover3_02_reuse25_5_7_26
+  · fin_cases i
+    · exact cover3_02_reuse25_0_26_7
+    · exact cover3_02_reuse25_1_26_7
+    · exact cover3_02_reuse25_2_26_7
+    · exact cover3_02_reuse25_3_26_7
+    · exact cover3_02_reuse25_4_26_7
+    · exact cover3_02_reuse25_5_26_7
   · fin_cases i
     · exact cover3_02_other_0_7_28
     · exact cover3_02_other_1_7_28
@@ -401,6 +696,34 @@ theorem group37_444322 {ts : List ℕ} (ht : ts = [7,7] ∨ ts = [15] ∨ Cnt.Di
     · exact cover3_02_last_4_35_7
     · exact cover3_02_last_5_35_7
   · fin_cases i
+    · exact cover3_02_reuse35_0_7_37
+    · exact cover3_02_reuse35_1_7_37
+    · exact cover3_02_reuse35_2_7_37
+    · exact cover3_02_reuse35_3_7_37
+    · exact cover3_02_reuse35_4_7_37
+    · exact cover3_02_reuse35_5_7_37
+  · fin_cases i
+    · exact cover3_02_reuse35_0_37_7
+    · exact cover3_02_reuse35_1_37_7
+    · exact cover3_02_reuse35_2_37_7
+    · exact cover3_02_reuse35_3_37_7
+    · exact cover3_02_reuse35_4_37_7
+    · exact cover3_02_reuse35_5_37_7
+  · fin_cases i
+    · exact cover3_02_reuse35_0_7_38
+    · exact cover3_02_reuse35_1_7_38
+    · exact cover3_02_reuse35_2_7_38
+    · exact cover3_02_reuse35_3_7_38
+    · exact cover3_02_reuse35_4_7_38
+    · exact cover3_02_reuse35_5_7_38
+  · fin_cases i
+    · exact cover3_02_reuse35_0_38_7
+    · exact cover3_02_reuse35_1_38_7
+    · exact cover3_02_reuse35_2_38_7
+    · exact cover3_02_reuse35_3_38_7
+    · exact cover3_02_reuse35_4_38_7
+    · exact cover3_02_reuse35_5_38_7
+  · fin_cases i
     · exact cover3_02_other_0_7_41
     · exact cover3_02_other_1_7_41
     · exact cover3_02_other_2_7_41
@@ -414,6 +737,76 @@ theorem group37_444322 {ts : List ℕ} (ht : ts = [7,7] ∨ ts = [15] ∨ Cnt.Di
     · exact cover3_02_other_3_41_7
     · exact cover3_02_other_4_41_7
     · exact cover3_02_other_5_41_7
+  · fin_cases i
+    · exact cover3_02_reuse25_0_7_42
+    · exact cover3_02_reuse25_1_7_42
+    · exact cover3_02_reuse25_2_7_42
+    · exact cover3_02_reuse25_3_7_42
+    · exact cover3_02_reuse25_4_7_42
+    · exact cover3_02_reuse25_5_7_42
+  · fin_cases i
+    · exact cover3_02_reuse25_0_42_7
+    · exact cover3_02_reuse25_1_42_7
+    · exact cover3_02_reuse25_2_42_7
+    · exact cover3_02_reuse25_3_42_7
+    · exact cover3_02_reuse25_4_42_7
+    · exact cover3_02_reuse25_5_42_7
+  · fin_cases i
+    · exact cover3_02_reuse25_0_7_44
+    · exact cover3_02_reuse25_1_7_44
+    · exact cover3_02_reuse25_2_7_44
+    · exact cover3_02_reuse25_3_7_44
+    · exact cover3_02_reuse25_4_7_44
+    · exact cover3_02_reuse25_5_7_44
+  · fin_cases i
+    · exact cover3_02_reuse25_0_44_7
+    · exact cover3_02_reuse25_1_44_7
+    · exact cover3_02_reuse25_2_44_7
+    · exact cover3_02_reuse25_3_44_7
+    · exact cover3_02_reuse25_4_44_7
+    · exact cover3_02_reuse25_5_44_7
+  · fin_cases i
+    · exact cover3_02_anchor_0_7_49
+    · exact cover3_02_anchor_1_7_49
+    · exact cover3_02_anchor_2_7_49
+    · exact cover3_02_anchor_3_7_49
+    · exact cover3_02_anchor_4_7_49
+    · exact cover3_02_anchor_5_7_49
+  · fin_cases i
+    · exact cover3_02_anchor_0_49_7
+    · exact cover3_02_anchor_1_49_7
+    · exact cover3_02_anchor_2_49_7
+    · exact cover3_02_anchor_3_49_7
+    · exact cover3_02_anchor_4_49_7
+    · exact cover3_02_anchor_5_49_7
+  · fin_cases i
+    · exact cover3_02_anchor_0_7_50
+    · exact cover3_02_anchor_1_7_50
+    · exact cover3_02_anchor_2_7_50
+    · exact cover3_02_anchor_3_7_50
+    · exact cover3_02_anchor_4_7_50
+    · exact cover3_02_anchor_5_7_50
+  · fin_cases i
+    · exact cover3_02_anchor_0_50_7
+    · exact cover3_02_anchor_1_50_7
+    · exact cover3_02_anchor_2_50_7
+    · exact cover3_02_anchor_3_50_7
+    · exact cover3_02_anchor_4_50_7
+    · exact cover3_02_anchor_5_50_7
+  · fin_cases i
+    · exact cover3_02_anchor_0_7_52
+    · exact cover3_02_anchor_1_7_52
+    · exact cover3_02_anchor_2_7_52
+    · exact cover3_02_anchor_3_7_52
+    · exact cover3_02_anchor_4_7_52
+    · exact cover3_02_anchor_5_7_52
+  · fin_cases i
+    · exact cover3_02_anchor_0_52_7
+    · exact cover3_02_anchor_1_52_7
+    · exact cover3_02_anchor_2_52_7
+    · exact cover3_02_anchor_3_52_7
+    · exact cover3_02_anchor_4_52_7
+    · exact cover3_02_anchor_5_52_7
   · fin_cases i
     · exact cover3_02_disjoint_0_7_56
     · exact cover3_02_disjoint_1_7_56
@@ -431,7 +824,7 @@ theorem group37_444322 {ts : List ℕ} (ht : ts = [7,7] ∨ ts = [15] ∨ Cnt.Di
 
 theorem group37_444331 {ts : List ℕ} (ht : ts = [7,7] ∨ ts = [15] ∨ Cnt.Distinct37 ts)
     (i : Fin 6) : Cnt.Group 262 7 (Cnt.seven i) [4,4,4,3,3,1] ts := by
-  rcases ht with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  rcases ht with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
   · fin_cases i
     · exact cover3_03_equalquad_0_7_7
     · exact cover3_03_equalquad_1_7_7
@@ -461,6 +854,76 @@ theorem group37_444331 {ts : List ℕ} (ht : ts = [7,7] ∨ ts = [15] ∨ Cnt.Di
     · exact cover3_03_distinct_4_11_7
     · exact cover3_03_distinct_5_11_7
   · fin_cases i
+    · exact cover3_03_reuse11_0_7_13
+    · exact cover3_03_reuse11_1_7_13
+    · exact cover3_03_reuse11_2_7_13
+    · exact cover3_03_reuse11_3_7_13
+    · exact cover3_03_reuse11_4_7_13
+    · exact cover3_03_reuse11_5_7_13
+  · fin_cases i
+    · exact cover3_03_reuse11_0_13_7
+    · exact cover3_03_reuse11_1_13_7
+    · exact cover3_03_reuse11_2_13_7
+    · exact cover3_03_reuse11_3_13_7
+    · exact cover3_03_reuse11_4_13_7
+    · exact cover3_03_reuse11_5_13_7
+  · fin_cases i
+    · exact cover3_03_reuse11_0_7_14
+    · exact cover3_03_reuse11_1_7_14
+    · exact cover3_03_reuse11_2_7_14
+    · exact cover3_03_reuse11_3_7_14
+    · exact cover3_03_reuse11_4_7_14
+    · exact cover3_03_reuse11_5_7_14
+  · fin_cases i
+    · exact cover3_03_reuse11_0_14_7
+    · exact cover3_03_reuse11_1_14_7
+    · exact cover3_03_reuse11_2_14_7
+    · exact cover3_03_reuse11_3_14_7
+    · exact cover3_03_reuse11_4_14_7
+    · exact cover3_03_reuse11_5_14_7
+  · fin_cases i
+    · exact cover3_03_reuse11_0_7_19
+    · exact cover3_03_reuse11_1_7_19
+    · exact cover3_03_reuse11_2_7_19
+    · exact cover3_03_reuse11_3_7_19
+    · exact cover3_03_reuse11_4_7_19
+    · exact cover3_03_reuse11_5_7_19
+  · fin_cases i
+    · exact cover3_03_reuse11_0_19_7
+    · exact cover3_03_reuse11_1_19_7
+    · exact cover3_03_reuse11_2_19_7
+    · exact cover3_03_reuse11_3_19_7
+    · exact cover3_03_reuse11_4_19_7
+    · exact cover3_03_reuse11_5_19_7
+  · fin_cases i
+    · exact cover3_03_reuse11_0_7_21
+    · exact cover3_03_reuse11_1_7_21
+    · exact cover3_03_reuse11_2_7_21
+    · exact cover3_03_reuse11_3_7_21
+    · exact cover3_03_reuse11_4_7_21
+    · exact cover3_03_reuse11_5_7_21
+  · fin_cases i
+    · exact cover3_03_reuse11_0_21_7
+    · exact cover3_03_reuse11_1_21_7
+    · exact cover3_03_reuse11_2_21_7
+    · exact cover3_03_reuse11_3_21_7
+    · exact cover3_03_reuse11_4_21_7
+    · exact cover3_03_reuse11_5_21_7
+  · fin_cases i
+    · exact cover3_03_reuse11_0_7_22
+    · exact cover3_03_reuse11_1_7_22
+    · exact cover3_03_reuse11_2_7_22
+    · exact cover3_03_reuse11_3_7_22
+    · exact cover3_03_reuse11_4_7_22
+    · exact cover3_03_reuse11_5_7_22
+  · fin_cases i
+    · exact cover3_03_reuse11_0_22_7
+    · exact cover3_03_reuse11_1_22_7
+    · exact cover3_03_reuse11_2_22_7
+    · exact cover3_03_reuse11_3_22_7
+    · exact cover3_03_reuse11_4_22_7
+    · exact cover3_03_reuse11_5_22_7
+  · fin_cases i
     · exact cover3_03_overlap_0_7_25
     · exact cover3_03_overlap_1_7_25
     · exact cover3_03_overlap_2_7_25
@@ -474,6 +937,20 @@ theorem group37_444331 {ts : List ℕ} (ht : ts = [7,7] ∨ ts = [15] ∨ Cnt.Di
     · exact cover3_03_overlap_3_25_7
     · exact cover3_03_overlap_4_25_7
     · exact cover3_03_overlap_5_25_7
+  · fin_cases i
+    · exact cover3_03_reuse25_0_7_26
+    · exact cover3_03_reuse25_1_7_26
+    · exact cover3_03_reuse25_2_7_26
+    · exact cover3_03_reuse25_3_7_26
+    · exact cover3_03_reuse25_4_7_26
+    · exact cover3_03_reuse25_5_7_26
+  · fin_cases i
+    · exact cover3_03_reuse25_0_26_7
+    · exact cover3_03_reuse25_1_26_7
+    · exact cover3_03_reuse25_2_26_7
+    · exact cover3_03_reuse25_3_26_7
+    · exact cover3_03_reuse25_4_26_7
+    · exact cover3_03_reuse25_5_26_7
   · fin_cases i
     · exact cover3_03_other_0_7_28
     · exact cover3_03_other_1_7_28
@@ -503,6 +980,34 @@ theorem group37_444331 {ts : List ℕ} (ht : ts = [7,7] ∨ ts = [15] ∨ Cnt.Di
     · exact cover3_03_last_4_35_7
     · exact cover3_03_last_5_35_7
   · fin_cases i
+    · exact cover3_03_reuse35_0_7_37
+    · exact cover3_03_reuse35_1_7_37
+    · exact cover3_03_reuse35_2_7_37
+    · exact cover3_03_reuse35_3_7_37
+    · exact cover3_03_reuse35_4_7_37
+    · exact cover3_03_reuse35_5_7_37
+  · fin_cases i
+    · exact cover3_03_reuse35_0_37_7
+    · exact cover3_03_reuse35_1_37_7
+    · exact cover3_03_reuse35_2_37_7
+    · exact cover3_03_reuse35_3_37_7
+    · exact cover3_03_reuse35_4_37_7
+    · exact cover3_03_reuse35_5_37_7
+  · fin_cases i
+    · exact cover3_03_reuse35_0_7_38
+    · exact cover3_03_reuse35_1_7_38
+    · exact cover3_03_reuse35_2_7_38
+    · exact cover3_03_reuse35_3_7_38
+    · exact cover3_03_reuse35_4_7_38
+    · exact cover3_03_reuse35_5_7_38
+  · fin_cases i
+    · exact cover3_03_reuse35_0_38_7
+    · exact cover3_03_reuse35_1_38_7
+    · exact cover3_03_reuse35_2_38_7
+    · exact cover3_03_reuse35_3_38_7
+    · exact cover3_03_reuse35_4_38_7
+    · exact cover3_03_reuse35_5_38_7
+  · fin_cases i
     · exact cover3_03_outer_0_7_41
     · exact cover3_03_outer_1_7_41
     · exact cover3_03_outer_2_7_41
@@ -516,6 +1021,76 @@ theorem group37_444331 {ts : List ℕ} (ht : ts = [7,7] ∨ ts = [15] ∨ Cnt.Di
     · exact cover3_03_outer_3_41_7
     · exact cover3_03_outer_4_41_7
     · exact cover3_03_outer_5_41_7
+  · fin_cases i
+    · exact cover3_03_reuse41_0_7_42
+    · exact cover3_03_reuse41_1_7_42
+    · exact cover3_03_reuse41_2_7_42
+    · exact cover3_03_reuse41_3_7_42
+    · exact cover3_03_reuse41_4_7_42
+    · exact cover3_03_reuse41_5_7_42
+  · fin_cases i
+    · exact cover3_03_reuse41_0_42_7
+    · exact cover3_03_reuse41_1_42_7
+    · exact cover3_03_reuse41_2_42_7
+    · exact cover3_03_reuse41_3_42_7
+    · exact cover3_03_reuse41_4_42_7
+    · exact cover3_03_reuse41_5_42_7
+  · fin_cases i
+    · exact cover3_03_reuse41_0_7_44
+    · exact cover3_03_reuse41_1_7_44
+    · exact cover3_03_reuse41_2_7_44
+    · exact cover3_03_reuse41_3_7_44
+    · exact cover3_03_reuse41_4_7_44
+    · exact cover3_03_reuse41_5_7_44
+  · fin_cases i
+    · exact cover3_03_reuse41_0_44_7
+    · exact cover3_03_reuse41_1_44_7
+    · exact cover3_03_reuse41_2_44_7
+    · exact cover3_03_reuse41_3_44_7
+    · exact cover3_03_reuse41_4_44_7
+    · exact cover3_03_reuse41_5_44_7
+  · fin_cases i
+    · exact cover3_03_reuse41_0_7_49
+    · exact cover3_03_reuse41_1_7_49
+    · exact cover3_03_reuse41_2_7_49
+    · exact cover3_03_reuse41_3_7_49
+    · exact cover3_03_reuse41_4_7_49
+    · exact cover3_03_reuse41_5_7_49
+  · fin_cases i
+    · exact cover3_03_reuse41_0_49_7
+    · exact cover3_03_reuse41_1_49_7
+    · exact cover3_03_reuse41_2_49_7
+    · exact cover3_03_reuse41_3_49_7
+    · exact cover3_03_reuse41_4_49_7
+    · exact cover3_03_reuse41_5_49_7
+  · fin_cases i
+    · exact cover3_03_reuse41_0_7_50
+    · exact cover3_03_reuse41_1_7_50
+    · exact cover3_03_reuse41_2_7_50
+    · exact cover3_03_reuse41_3_7_50
+    · exact cover3_03_reuse41_4_7_50
+    · exact cover3_03_reuse41_5_7_50
+  · fin_cases i
+    · exact cover3_03_reuse41_0_50_7
+    · exact cover3_03_reuse41_1_50_7
+    · exact cover3_03_reuse41_2_50_7
+    · exact cover3_03_reuse41_3_50_7
+    · exact cover3_03_reuse41_4_50_7
+    · exact cover3_03_reuse41_5_50_7
+  · fin_cases i
+    · exact cover3_03_reuse41_0_7_52
+    · exact cover3_03_reuse41_1_7_52
+    · exact cover3_03_reuse41_2_7_52
+    · exact cover3_03_reuse41_3_7_52
+    · exact cover3_03_reuse41_4_7_52
+    · exact cover3_03_reuse41_5_7_52
+  · fin_cases i
+    · exact cover3_03_reuse41_0_52_7
+    · exact cover3_03_reuse41_1_52_7
+    · exact cover3_03_reuse41_2_52_7
+    · exact cover3_03_reuse41_3_52_7
+    · exact cover3_03_reuse41_4_52_7
+    · exact cover3_03_reuse41_5_52_7
   · fin_cases i
     · exact cover3_03_disjoint_0_7_56
     · exact cover3_03_disjoint_1_7_56
@@ -533,7 +1108,7 @@ theorem group37_444331 {ts : List ℕ} (ht : ts = [7,7] ∨ ts = [15] ∨ Cnt.Di
 
 theorem group37_444421 {ts : List ℕ} (ht : ts = [7,7] ∨ ts = [15] ∨ Cnt.Distinct37 ts)
     (i : Fin 6) : Cnt.Group 262 7 (Cnt.seven i) [4,4,4,4,2,1] ts := by
-  rcases ht with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  rcases ht with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
   · fin_cases i
     · exact cover3_04_equalquad_0_7_7
     · exact cover3_04_equalquad_1_7_7
@@ -563,6 +1138,76 @@ theorem group37_444421 {ts : List ℕ} (ht : ts = [7,7] ∨ ts = [15] ∨ Cnt.Di
     · exact cover3_04_distinct_4_11_7
     · exact cover3_04_distinct_5_11_7
   · fin_cases i
+    · exact cover3_04_reuse11_0_7_13
+    · exact cover3_04_reuse11_1_7_13
+    · exact cover3_04_reuse11_2_7_13
+    · exact cover3_04_reuse11_3_7_13
+    · exact cover3_04_reuse11_4_7_13
+    · exact cover3_04_reuse11_5_7_13
+  · fin_cases i
+    · exact cover3_04_reuse11_0_13_7
+    · exact cover3_04_reuse11_1_13_7
+    · exact cover3_04_reuse11_2_13_7
+    · exact cover3_04_reuse11_3_13_7
+    · exact cover3_04_reuse11_4_13_7
+    · exact cover3_04_reuse11_5_13_7
+  · fin_cases i
+    · exact cover3_04_reuse11_0_7_14
+    · exact cover3_04_reuse11_1_7_14
+    · exact cover3_04_reuse11_2_7_14
+    · exact cover3_04_reuse11_3_7_14
+    · exact cover3_04_reuse11_4_7_14
+    · exact cover3_04_reuse11_5_7_14
+  · fin_cases i
+    · exact cover3_04_reuse11_0_14_7
+    · exact cover3_04_reuse11_1_14_7
+    · exact cover3_04_reuse11_2_14_7
+    · exact cover3_04_reuse11_3_14_7
+    · exact cover3_04_reuse11_4_14_7
+    · exact cover3_04_reuse11_5_14_7
+  · fin_cases i
+    · exact cover3_04_anchor_0_7_19
+    · exact cover3_04_anchor_1_7_19
+    · exact cover3_04_anchor_2_7_19
+    · exact cover3_04_anchor_3_7_19
+    · exact cover3_04_anchor_4_7_19
+    · exact cover3_04_anchor_5_7_19
+  · fin_cases i
+    · exact cover3_04_anchor_0_19_7
+    · exact cover3_04_anchor_1_19_7
+    · exact cover3_04_anchor_2_19_7
+    · exact cover3_04_anchor_3_19_7
+    · exact cover3_04_anchor_4_19_7
+    · exact cover3_04_anchor_5_19_7
+  · fin_cases i
+    · exact cover3_04_anchor_0_7_21
+    · exact cover3_04_anchor_1_7_21
+    · exact cover3_04_anchor_2_7_21
+    · exact cover3_04_anchor_3_7_21
+    · exact cover3_04_anchor_4_7_21
+    · exact cover3_04_anchor_5_7_21
+  · fin_cases i
+    · exact cover3_04_anchor_0_21_7
+    · exact cover3_04_anchor_1_21_7
+    · exact cover3_04_anchor_2_21_7
+    · exact cover3_04_anchor_3_21_7
+    · exact cover3_04_anchor_4_21_7
+    · exact cover3_04_anchor_5_21_7
+  · fin_cases i
+    · exact cover3_04_anchor_0_7_22
+    · exact cover3_04_anchor_1_7_22
+    · exact cover3_04_anchor_2_7_22
+    · exact cover3_04_anchor_3_7_22
+    · exact cover3_04_anchor_4_7_22
+    · exact cover3_04_anchor_5_7_22
+  · fin_cases i
+    · exact cover3_04_anchor_0_22_7
+    · exact cover3_04_anchor_1_22_7
+    · exact cover3_04_anchor_2_22_7
+    · exact cover3_04_anchor_3_22_7
+    · exact cover3_04_anchor_4_22_7
+    · exact cover3_04_anchor_5_22_7
+  · fin_cases i
     · exact cover3_04_overlap_0_7_25
     · exact cover3_04_overlap_1_7_25
     · exact cover3_04_overlap_2_7_25
@@ -576,6 +1221,20 @@ theorem group37_444421 {ts : List ℕ} (ht : ts = [7,7] ∨ ts = [15] ∨ Cnt.Di
     · exact cover3_04_overlap_3_25_7
     · exact cover3_04_overlap_4_25_7
     · exact cover3_04_overlap_5_25_7
+  · fin_cases i
+    · exact cover3_04_reuse25_0_7_26
+    · exact cover3_04_reuse25_1_7_26
+    · exact cover3_04_reuse25_2_7_26
+    · exact cover3_04_reuse25_3_7_26
+    · exact cover3_04_reuse25_4_7_26
+    · exact cover3_04_reuse25_5_7_26
+  · fin_cases i
+    · exact cover3_04_reuse25_0_26_7
+    · exact cover3_04_reuse25_1_26_7
+    · exact cover3_04_reuse25_2_26_7
+    · exact cover3_04_reuse25_3_26_7
+    · exact cover3_04_reuse25_4_26_7
+    · exact cover3_04_reuse25_5_26_7
   · fin_cases i
     · exact cover3_04_other_0_7_28
     · exact cover3_04_other_1_7_28
@@ -605,6 +1264,34 @@ theorem group37_444421 {ts : List ℕ} (ht : ts = [7,7] ∨ ts = [15] ∨ Cnt.Di
     · exact cover3_04_last_4_35_7
     · exact cover3_04_last_5_35_7
   · fin_cases i
+    · exact cover3_04_reuse35_0_7_37
+    · exact cover3_04_reuse35_1_7_37
+    · exact cover3_04_reuse35_2_7_37
+    · exact cover3_04_reuse35_3_7_37
+    · exact cover3_04_reuse35_4_7_37
+    · exact cover3_04_reuse35_5_7_37
+  · fin_cases i
+    · exact cover3_04_reuse35_0_37_7
+    · exact cover3_04_reuse35_1_37_7
+    · exact cover3_04_reuse35_2_37_7
+    · exact cover3_04_reuse35_3_37_7
+    · exact cover3_04_reuse35_4_37_7
+    · exact cover3_04_reuse35_5_37_7
+  · fin_cases i
+    · exact cover3_04_reuse35_0_7_38
+    · exact cover3_04_reuse35_1_7_38
+    · exact cover3_04_reuse35_2_7_38
+    · exact cover3_04_reuse35_3_7_38
+    · exact cover3_04_reuse35_4_7_38
+    · exact cover3_04_reuse35_5_7_38
+  · fin_cases i
+    · exact cover3_04_reuse35_0_38_7
+    · exact cover3_04_reuse35_1_38_7
+    · exact cover3_04_reuse35_2_38_7
+    · exact cover3_04_reuse35_3_38_7
+    · exact cover3_04_reuse35_4_38_7
+    · exact cover3_04_reuse35_5_38_7
+  · fin_cases i
     · exact cover3_04_outer_0_7_41
     · exact cover3_04_outer_1_7_41
     · exact cover3_04_outer_2_7_41
@@ -618,6 +1305,76 @@ theorem group37_444421 {ts : List ℕ} (ht : ts = [7,7] ∨ ts = [15] ∨ Cnt.Di
     · exact cover3_04_outer_3_41_7
     · exact cover3_04_outer_4_41_7
     · exact cover3_04_outer_5_41_7
+  · fin_cases i
+    · exact cover3_04_reuse41_0_7_42
+    · exact cover3_04_reuse41_1_7_42
+    · exact cover3_04_reuse41_2_7_42
+    · exact cover3_04_reuse41_3_7_42
+    · exact cover3_04_reuse41_4_7_42
+    · exact cover3_04_reuse41_5_7_42
+  · fin_cases i
+    · exact cover3_04_reuse41_0_42_7
+    · exact cover3_04_reuse41_1_42_7
+    · exact cover3_04_reuse41_2_42_7
+    · exact cover3_04_reuse41_3_42_7
+    · exact cover3_04_reuse41_4_42_7
+    · exact cover3_04_reuse41_5_42_7
+  · fin_cases i
+    · exact cover3_04_reuse41_0_7_44
+    · exact cover3_04_reuse41_1_7_44
+    · exact cover3_04_reuse41_2_7_44
+    · exact cover3_04_reuse41_3_7_44
+    · exact cover3_04_reuse41_4_7_44
+    · exact cover3_04_reuse41_5_7_44
+  · fin_cases i
+    · exact cover3_04_reuse41_0_44_7
+    · exact cover3_04_reuse41_1_44_7
+    · exact cover3_04_reuse41_2_44_7
+    · exact cover3_04_reuse41_3_44_7
+    · exact cover3_04_reuse41_4_44_7
+    · exact cover3_04_reuse41_5_44_7
+  · fin_cases i
+    · exact cover3_04_anchor_0_7_49
+    · exact cover3_04_anchor_1_7_49
+    · exact cover3_04_anchor_2_7_49
+    · exact cover3_04_anchor_3_7_49
+    · exact cover3_04_anchor_4_7_49
+    · exact cover3_04_anchor_5_7_49
+  · fin_cases i
+    · exact cover3_04_anchor_0_49_7
+    · exact cover3_04_anchor_1_49_7
+    · exact cover3_04_anchor_2_49_7
+    · exact cover3_04_anchor_3_49_7
+    · exact cover3_04_anchor_4_49_7
+    · exact cover3_04_anchor_5_49_7
+  · fin_cases i
+    · exact cover3_04_anchor_0_7_50
+    · exact cover3_04_anchor_1_7_50
+    · exact cover3_04_anchor_2_7_50
+    · exact cover3_04_anchor_3_7_50
+    · exact cover3_04_anchor_4_7_50
+    · exact cover3_04_anchor_5_7_50
+  · fin_cases i
+    · exact cover3_04_anchor_0_50_7
+    · exact cover3_04_anchor_1_50_7
+    · exact cover3_04_anchor_2_50_7
+    · exact cover3_04_anchor_3_50_7
+    · exact cover3_04_anchor_4_50_7
+    · exact cover3_04_anchor_5_50_7
+  · fin_cases i
+    · exact cover3_04_anchor_0_7_52
+    · exact cover3_04_anchor_1_7_52
+    · exact cover3_04_anchor_2_7_52
+    · exact cover3_04_anchor_3_7_52
+    · exact cover3_04_anchor_4_7_52
+    · exact cover3_04_anchor_5_7_52
+  · fin_cases i
+    · exact cover3_04_anchor_0_52_7
+    · exact cover3_04_anchor_1_52_7
+    · exact cover3_04_anchor_2_52_7
+    · exact cover3_04_anchor_3_52_7
+    · exact cover3_04_anchor_4_52_7
+    · exact cover3_04_anchor_5_52_7
   · fin_cases i
     · exact cover3_04_disjoint_0_7_56
     · exact cover3_04_disjoint_1_7_56
@@ -635,7 +1392,7 @@ theorem group37_444421 {ts : List ℕ} (ht : ts = [7,7] ∨ ts = [15] ∨ Cnt.Di
 
 theorem group37_444430 {ts : List ℕ} (ht : ts = [7,7] ∨ ts = [15] ∨ Cnt.Distinct37 ts)
     (i : Fin 6) : Cnt.Group 262 7 (Cnt.seven i) [4,4,4,4,3,0] ts := by
-  rcases ht with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  rcases ht with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
   · fin_cases i
     · exact cover3_05_0_7_7
     · exact cover3_05_1_7_7
@@ -665,6 +1422,76 @@ theorem group37_444430 {ts : List ℕ} (ht : ts = [7,7] ∨ ts = [15] ∨ Cnt.Di
     · exact cover3_05_distinct_4_11_7
     · exact cover3_05_distinct_5_11_7
   · fin_cases i
+    · exact cover3_05_reuse11_0_7_13
+    · exact cover3_05_reuse11_1_7_13
+    · exact cover3_05_reuse11_2_7_13
+    · exact cover3_05_reuse11_3_7_13
+    · exact cover3_05_reuse11_4_7_13
+    · exact cover3_05_reuse11_5_7_13
+  · fin_cases i
+    · exact cover3_05_reuse11_0_13_7
+    · exact cover3_05_reuse11_1_13_7
+    · exact cover3_05_reuse11_2_13_7
+    · exact cover3_05_reuse11_3_13_7
+    · exact cover3_05_reuse11_4_13_7
+    · exact cover3_05_reuse11_5_13_7
+  · fin_cases i
+    · exact cover3_05_reuse11_0_7_14
+    · exact cover3_05_reuse11_1_7_14
+    · exact cover3_05_reuse11_2_7_14
+    · exact cover3_05_reuse11_3_7_14
+    · exact cover3_05_reuse11_4_7_14
+    · exact cover3_05_reuse11_5_7_14
+  · fin_cases i
+    · exact cover3_05_reuse11_0_14_7
+    · exact cover3_05_reuse11_1_14_7
+    · exact cover3_05_reuse11_2_14_7
+    · exact cover3_05_reuse11_3_14_7
+    · exact cover3_05_reuse11_4_14_7
+    · exact cover3_05_reuse11_5_14_7
+  · fin_cases i
+    · exact cover3_05_anchor_0_7_19
+    · exact cover3_05_anchor_1_7_19
+    · exact cover3_05_anchor_2_7_19
+    · exact cover3_05_anchor_3_7_19
+    · exact cover3_05_anchor_4_7_19
+    · exact cover3_05_anchor_5_7_19
+  · fin_cases i
+    · exact cover3_05_anchor_0_19_7
+    · exact cover3_05_anchor_1_19_7
+    · exact cover3_05_anchor_2_19_7
+    · exact cover3_05_anchor_3_19_7
+    · exact cover3_05_anchor_4_19_7
+    · exact cover3_05_anchor_5_19_7
+  · fin_cases i
+    · exact cover3_05_anchor_0_7_21
+    · exact cover3_05_anchor_1_7_21
+    · exact cover3_05_anchor_2_7_21
+    · exact cover3_05_anchor_3_7_21
+    · exact cover3_05_anchor_4_7_21
+    · exact cover3_05_anchor_5_7_21
+  · fin_cases i
+    · exact cover3_05_anchor_0_21_7
+    · exact cover3_05_anchor_1_21_7
+    · exact cover3_05_anchor_2_21_7
+    · exact cover3_05_anchor_3_21_7
+    · exact cover3_05_anchor_4_21_7
+    · exact cover3_05_anchor_5_21_7
+  · fin_cases i
+    · exact cover3_05_anchor_0_7_22
+    · exact cover3_05_anchor_1_7_22
+    · exact cover3_05_anchor_2_7_22
+    · exact cover3_05_anchor_3_7_22
+    · exact cover3_05_anchor_4_7_22
+    · exact cover3_05_anchor_5_7_22
+  · fin_cases i
+    · exact cover3_05_anchor_0_22_7
+    · exact cover3_05_anchor_1_22_7
+    · exact cover3_05_anchor_2_22_7
+    · exact cover3_05_anchor_3_22_7
+    · exact cover3_05_anchor_4_22_7
+    · exact cover3_05_anchor_5_22_7
+  · fin_cases i
     · exact cover3_05_overlap_0_7_25
     · exact cover3_05_overlap_1_7_25
     · exact cover3_05_overlap_2_7_25
@@ -678,6 +1505,20 @@ theorem group37_444430 {ts : List ℕ} (ht : ts = [7,7] ∨ ts = [15] ∨ Cnt.Di
     · exact cover3_05_overlap_3_25_7
     · exact cover3_05_overlap_4_25_7
     · exact cover3_05_overlap_5_25_7
+  · fin_cases i
+    · exact cover3_05_reuse25_0_7_26
+    · exact cover3_05_reuse25_1_7_26
+    · exact cover3_05_reuse25_2_7_26
+    · exact cover3_05_reuse25_3_7_26
+    · exact cover3_05_reuse25_4_7_26
+    · exact cover3_05_reuse25_5_7_26
+  · fin_cases i
+    · exact cover3_05_reuse25_0_26_7
+    · exact cover3_05_reuse25_1_26_7
+    · exact cover3_05_reuse25_2_26_7
+    · exact cover3_05_reuse25_3_26_7
+    · exact cover3_05_reuse25_4_26_7
+    · exact cover3_05_reuse25_5_26_7
   · fin_cases i
     · exact cover3_05_other_0_7_28
     · exact cover3_05_other_1_7_28
@@ -707,6 +1548,34 @@ theorem group37_444430 {ts : List ℕ} (ht : ts = [7,7] ∨ ts = [15] ∨ Cnt.Di
     · exact cover3_05_last_4_35_7
     · exact cover3_05_last_5_35_7
   · fin_cases i
+    · exact cover3_05_reuse35_0_7_37
+    · exact cover3_05_reuse35_1_7_37
+    · exact cover3_05_reuse35_2_7_37
+    · exact cover3_05_reuse35_3_7_37
+    · exact cover3_05_reuse35_4_7_37
+    · exact cover3_05_reuse35_5_7_37
+  · fin_cases i
+    · exact cover3_05_reuse35_0_37_7
+    · exact cover3_05_reuse35_1_37_7
+    · exact cover3_05_reuse35_2_37_7
+    · exact cover3_05_reuse35_3_37_7
+    · exact cover3_05_reuse35_4_37_7
+    · exact cover3_05_reuse35_5_37_7
+  · fin_cases i
+    · exact cover3_05_reuse35_0_7_38
+    · exact cover3_05_reuse35_1_7_38
+    · exact cover3_05_reuse35_2_7_38
+    · exact cover3_05_reuse35_3_7_38
+    · exact cover3_05_reuse35_4_7_38
+    · exact cover3_05_reuse35_5_7_38
+  · fin_cases i
+    · exact cover3_05_reuse35_0_38_7
+    · exact cover3_05_reuse35_1_38_7
+    · exact cover3_05_reuse35_2_38_7
+    · exact cover3_05_reuse35_3_38_7
+    · exact cover3_05_reuse35_4_38_7
+    · exact cover3_05_reuse35_5_38_7
+  · fin_cases i
     · exact cover3_05_outer_0_7_41
     · exact cover3_05_outer_1_7_41
     · exact cover3_05_outer_2_7_41
@@ -720,6 +1589,76 @@ theorem group37_444430 {ts : List ℕ} (ht : ts = [7,7] ∨ ts = [15] ∨ Cnt.Di
     · exact cover3_05_outer_3_41_7
     · exact cover3_05_outer_4_41_7
     · exact cover3_05_outer_5_41_7
+  · fin_cases i
+    · exact cover3_05_reuse41_0_7_42
+    · exact cover3_05_reuse41_1_7_42
+    · exact cover3_05_reuse41_2_7_42
+    · exact cover3_05_reuse41_3_7_42
+    · exact cover3_05_reuse41_4_7_42
+    · exact cover3_05_reuse41_5_7_42
+  · fin_cases i
+    · exact cover3_05_reuse41_0_42_7
+    · exact cover3_05_reuse41_1_42_7
+    · exact cover3_05_reuse41_2_42_7
+    · exact cover3_05_reuse41_3_42_7
+    · exact cover3_05_reuse41_4_42_7
+    · exact cover3_05_reuse41_5_42_7
+  · fin_cases i
+    · exact cover3_05_reuse41_0_7_44
+    · exact cover3_05_reuse41_1_7_44
+    · exact cover3_05_reuse41_2_7_44
+    · exact cover3_05_reuse41_3_7_44
+    · exact cover3_05_reuse41_4_7_44
+    · exact cover3_05_reuse41_5_7_44
+  · fin_cases i
+    · exact cover3_05_reuse41_0_44_7
+    · exact cover3_05_reuse41_1_44_7
+    · exact cover3_05_reuse41_2_44_7
+    · exact cover3_05_reuse41_3_44_7
+    · exact cover3_05_reuse41_4_44_7
+    · exact cover3_05_reuse41_5_44_7
+  · fin_cases i
+    · exact cover3_05_anchor_0_7_49
+    · exact cover3_05_anchor_1_7_49
+    · exact cover3_05_anchor_2_7_49
+    · exact cover3_05_anchor_3_7_49
+    · exact cover3_05_anchor_4_7_49
+    · exact cover3_05_anchor_5_7_49
+  · fin_cases i
+    · exact cover3_05_anchor_0_49_7
+    · exact cover3_05_anchor_1_49_7
+    · exact cover3_05_anchor_2_49_7
+    · exact cover3_05_anchor_3_49_7
+    · exact cover3_05_anchor_4_49_7
+    · exact cover3_05_anchor_5_49_7
+  · fin_cases i
+    · exact cover3_05_anchor_0_7_50
+    · exact cover3_05_anchor_1_7_50
+    · exact cover3_05_anchor_2_7_50
+    · exact cover3_05_anchor_3_7_50
+    · exact cover3_05_anchor_4_7_50
+    · exact cover3_05_anchor_5_7_50
+  · fin_cases i
+    · exact cover3_05_anchor_0_50_7
+    · exact cover3_05_anchor_1_50_7
+    · exact cover3_05_anchor_2_50_7
+    · exact cover3_05_anchor_3_50_7
+    · exact cover3_05_anchor_4_50_7
+    · exact cover3_05_anchor_5_50_7
+  · fin_cases i
+    · exact cover3_05_anchor_0_7_52
+    · exact cover3_05_anchor_1_7_52
+    · exact cover3_05_anchor_2_7_52
+    · exact cover3_05_anchor_3_7_52
+    · exact cover3_05_anchor_4_7_52
+    · exact cover3_05_anchor_5_7_52
+  · fin_cases i
+    · exact cover3_05_anchor_0_52_7
+    · exact cover3_05_anchor_1_52_7
+    · exact cover3_05_anchor_2_52_7
+    · exact cover3_05_anchor_3_52_7
+    · exact cover3_05_anchor_4_52_7
+    · exact cover3_05_anchor_5_52_7
   · fin_cases i
     · exact cover3_05_disjoint_0_7_56
     · exact cover3_05_disjoint_1_7_56

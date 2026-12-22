@@ -102,6 +102,51 @@ def other_intersections(target):
         print(name, len(cases), "groups,", n, "ordered profiles")
 
 
+def anchor_placements(target):
+    """Complete the pairs containing mask 7 at the five vectors starting with 44."""
+    from itertools import combinations
+
+    anchor = (0, 1, 2)
+
+    def orders(seconds):
+        return [pair for t in combinations(cover.MARKS, 3) if cover.mask(t) in seconds
+                for pair in ([anchor, t], [t, anchor])]
+
+    # Equal private sizes allow a permutation to carry some pairs to older leaves.
+    sources = {11: ("distinct", 1), 25: ("overlap", 11),
+               35: ("last", 21), 41: ("outer", 48)}
+    fresh = {}
+    for j, v in enumerate(cover.sorted_vectors(19)):
+        if not j:
+            continue
+        pending = set(map(cover.mask, combinations(cover.MARKS, 3))) - {7, 11, 25, 28, 35, 41, 56}
+        for m, (label, first) in sources.items():
+            other = tuple(a for a in cover.MARKS if m & (1 << a))
+            seconds = set()
+            for f in cover.PERMS:
+                if tuple(v[a] for a in f) == v:
+                    x, y = (cover.mask(f[a] for a in t) for t in (anchor, other))
+                    if 7 in (x, y):
+                        seconds.add(y if x == 7 else x)
+            seconds &= pending
+            if not seconds:
+                continue
+            pending -= seconds
+            data = json.loads((HERE / f"seven_{label}.json").read_text())
+            reps = [(i, labs, leaf) for i, (g, labs, leaf) in enumerate(data, first * cover.PER)
+                    if tuple(g) == v]
+            cases = [([6 + (a == i) for a in cover.MARKS], ts)
+                     for ts in orders(seconds) for i in cover.MARKS]
+            tag = f"Reuse{m}"
+            text, n = cover.module(3, j, v, reps, cases=cases, counts=(7, 19, 37),
+                                   suffix="_" + tag.lower())
+            name = f"RamseyCover131T3V{j:02d}{tag}"
+            (target / f"{name}.lean").write_text(text)
+            print(name, len(cases), "groups,", n, "ordered profiles")
+        fresh[j] = orders(pending)
+    batch(target, "seven_anchor.json", 65, "Anchor", fresh.__getitem__)
+
+
 if __name__ == "__main__":
     main(Path(sys.argv[1]))
     labels = [(0, 1, 2), (0, 1, 3)]
@@ -129,3 +174,4 @@ if __name__ == "__main__":
           lambda j: [[(0, 1, 2), (2, 3, 4)], [(2, 3, 4), (0, 1, 2)]])
     repeated_placements(Path(sys.argv[1]))
     other_intersections(Path(sys.argv[1]))
+    anchor_placements(Path(sys.argv[1]))
