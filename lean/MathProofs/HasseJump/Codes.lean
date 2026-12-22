@@ -376,8 +376,9 @@ theorem posetCodeOfRows_toData {m : ℕ} {rows : List (List Bool)} (h1 : rows.le
   show (m, rowsOf fun i j => (rows.getD (i : ℕ) []).getD (j : ℕ) false) = (m, rows)
   exact congrArg _ (rowsOf_getD rows h1 h2)
 
-/-- The rows of the lift are computed in polynomial time. -/
-theorem pts_liftRows : PTS M liftRows := by
+/-- Test a cover directly in the order matrix. -/
+theorem pts_isCoverB : PTS M fun q : PosetCode × ℕ × ℕ =>
+    isCoverB (rowsOf q.1.lt) q.1.N q.2.1 q.2.2 := by
   -- the code, with two indices
   have hrowsQ : PTS M (fun q : PosetCode × ℕ × ℕ => rowsOf q.1.lt) := PTS.fst.comp pts_rowsOf
   have hNQ : PTS M (fun q : PosetCode × ℕ × ℕ => q.1.N) := PTS.fst.comp pts_N
@@ -392,14 +393,16 @@ theorem pts_liftRows : PTS M liftRows := by
   have hany : PTS M fun q : PosetCode × ℕ × ℕ =>
       (List.range q.1.N).any fun z => entry (rowsOf q.1.lt) q.2.1 z && entry (rowsOf q.1.lt) z q.2.2 :=
     pts_anyB (hNQ.comp PTS.range) hF
-  have hisCover : PTS M fun q : PosetCode × ℕ × ℕ => isCoverB (rowsOf q.1.lt) q.1.N q.2.1 q.2.2 :=
-    hentryQ.and' (PTS.not' hany)
+  exact hentryQ.and' (PTS.not' hany)
+
+/-- The rows of the lift are computed in polynomial time. -/
+theorem pts_liftRows : PTS M liftRows := by
   have hi2 : PTS M (fun q : (PosetCode × ℕ) × ℕ => q.1.2 / 2) :=
     (PTS.fst.comp PTS.snd).div (PTS.const 2)
   have hj2 : PTS M (fun q : (PosetCode × ℕ) × ℕ => q.2 / 2) := PTS.snd.div (PTS.const 2)
   have hisCover2 : PTS M fun q : (PosetCode × ℕ) × ℕ =>
       isCoverB (rowsOf q.1.1.lt) q.1.1.N (q.1.2 / 2) (q.2 / 2) :=
-    (((PTS.fst.comp PTS.fst).pair (hi2.pair hj2)).comp hisCover).of_eq fun _ => rfl
+    (((PTS.fst.comp PTS.fst).pair (hi2.pair hj2)).comp pts_isCoverB).of_eq fun _ => rfl
   have hbody : PTS M fun q : (PosetCode × ℕ) × ℕ =>
       decide (q.1.2 % 2 = 0) && decide (q.2 % 2 = 1) &&
         (decide (q.1.2 / 2 = q.2 / 2) || isCoverB (rowsOf q.1.1.lt) q.1.1.N (q.1.2 / 2) (q.2 / 2)) :=
