@@ -97,3 +97,53 @@ theorem compact_size (o : Emit.Order V) (J K : ℕ) :
   omega
 
 end ATSPCore.Cells
+
+namespace ATSPCore.Build
+open Circuit ATSPCore.Cells
+open scoped Classical
+set_option synthInstance.maxSize 256
+
+lemma layout_of_nodes {A : Type} [DecidableEq A] {p : Cmd A} {k v : ℕ}
+    (h : p.size ≤ k) (t : p.top ≤ 2 ^ v) : LaidOut p (3*k) k v :=
+  ⟨p.cells, p.card_cells_le_size_mul.trans (Nat.mul_le_mul_left 3 h), h, t,
+    tree_constructed_of_size _ _ (Finset.Subset.refl _) _ _⟩
+
+variable (V I : Type) [Fintype V] [Fintype I] [Emit.Enum V] [Emit.Enum I]
+  [DecidableEq V] [DecidableEq I] (b e : ℕ)
+local notation "n₀" => Fintype.card V
+
+/-- The main command and each stored body have separate rooms. Only the
+extra body needs the fallback code bound. -/
+theorem sLaidOut_compact (o : Emit.Order V) (J K : ℕ) (c : Arithmetic e) (j : ℕ) :
+    let M := compactCode n₀ (Fintype.card I) b J K e
+    let B := max (fallCode n₀ e n₀ j + 2)
+      (2 * obstructionGates n₀ (Fintype.card I) b n₀ + 2 * n₀ + 3)
+    let v := recoverWidth n₀ o.items.length (evalWidth o.items.length n₀)
+    SLaidOut (Emit.Order.sum o o).items (compactRecover o J K) (compactBody I b o c j)
+      (3*M) M v (3*B) B v := by
+  intro M B v
+  let p : Cmd (RunCell V I b e) := fallFirst I o c j
+  have h := fallFirst_size (b := b) (I := I) o c j
+  have ht : p.top ≤ 2 ^ evalWidth o.items.length n₀ :=
+    fallFirst_top V I b e o c j fun a =>
+      (fall_top o c n₀ j a).trans ((eval_top o o c n₀ j).trans (eval_top_le _ _))
+  refine ⟨layout_of_nodes (compact_size o J K) ?_, fun i => ?_⟩
+  · obtain ⟨-, -, -, t, -⟩ := laidOut_recover V I b e o J K c j (fun _ => p) p.cells
+      (fun _ => h) (fun _ => ht) (fun _ => Finset.Subset.refl _) le_rfl
+    apply (SCmd.top_enc _ (compactBody I b o c j) _).trans
+    rw [compact_inline]
+    exact max_le Nat.one_le_two_pow t
+  · cases i with
+    | none =>
+      rw [compactBody]
+      apply layout_of_nodes
+      · rw [size_rename]
+        exact h.trans (le_max_left _ _)
+      · rw [Cmd.top_rename]
+        exact ht.trans (Nat.pow_le_pow_right (by decide)
+          ((le_max_right _ _).trans (le_max_right _ _)))
+    | some i =>
+      obtain ⟨-, -, hs, ht', -⟩ := (sLaidOut_recover_fallback V I b e o J K c j).2 i
+      exact layout_of_nodes (hs.trans (le_max_right _ _)) ht'
+
+end ATSPCore.Build
