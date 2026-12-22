@@ -2,6 +2,7 @@ import MathProofs.DyadicRank.WordProduct
 import MathProofs.DyadicRank.WordRoute
 import MathProofs.DyadicRank.ProjectionCost
 import MathProofs.DyadicRank.WordAdjugate
+import MathProofs.DyadicRank.Singular
 import MathProofs.DyadicRank.Radix
 
 /-! The sparse plan of one factor in residue words. The basis comes from the
@@ -1285,3 +1286,72 @@ theorem pricesWords_le (N : V → List V) (d : ℕ) (vs : List V) :
     ring
 
 end DyadicRank.Sparse
+
+/-! Numerator reconstruction with a determinant-independent prime list. -/
+namespace DyadicRank.Bits
+open Sparse Finset
+variable {I J : Type} [Fintype I] [Fintype J] [DecidableEq I] [DecidableEq J]
+
+def uniformFeed (b k p : ℕ) (R : I → Finset J) (s : Finset I) : Matrix I s ℕ × ℕ :=
+  if hp : p.Prime then
+    let g := gramWords b k p hp R s
+    let a := uniformAdjW b p g.1
+    let u := feed b k p R s a.1
+    (u.1,g.2+a.2+u.2)
+  else (0,0)
+
+theorem uniformFeed_spec (b p : ℕ) (hp : p.Prime) (hb : p ≤ 2^b)
+    (R : I → Finset J) (s : Finset I) :
+    let k := Nat.clog 2 (limit J+1)
+    let u := uniformFeed b k p R s
+    (∀ x y, (u.1 x y : ZMod p) = (numerator R s x y : ZMod p)) ∧
+    u.2 ≤ s.card*s.card*(4*(b+1)*k) + (b+22*s.card^3*perCube b k) +
+      Fintype.card I * (s.card*(4*(b+1)*k) + s.card*(s.card*macCost b)) := by
+  let k := Nat.clog 2 (limit J+1)
+  let : Fact p.Prime := ⟨hp⟩
+  obtain ⟨hg,hc⟩ := gramWords_spec b k hp hb R s (gram_lt R s)
+  obtain ⟨ha,hd⟩ := uniformAdjW_spec b k hb (Gram.reduce p (gram R s))
+  rw [Fintype.card_coe] at hd
+  unfold k at hg hc hd
+  simp only [uniformFeed,dite_eq_left hp,hg,hc,ha,feed_columns]
+  exact ⟨feed_numerator b k p hp hb R s (cross_lt R s),
+    Nat.add_le_add (Nat.add_le_add le_rfl hd) le_rfl⟩
+
+def allFeeds (b : ℕ) (R : I → Finset J) (s : Finset I) :=
+  (moduli 1 (radius J s.card)).map fun p =>
+    (p,(uniformFeed b (Nat.clog 2 (limit J+1)) p R s).1)
+
+def recoverAny (b : ℕ) (B : ℕ) {s : Finset I} (l : List (ℕ × Matrix I s ℕ))
+    (x : I) (y : s) :=
+  let qs := moduli 1 B
+  Radix.recover b (b*qs.length+1) B (fun p => (entryResidue x y l p).val) qs
+
+theorem recoverAny_spec (R : I → Finset J) (s : Finset I) (x : I) (y : s) :
+    let b := wordWidth (s.card+1) (limit J)
+    let B := radius J s.card
+    recoverAny b B (allFeeds b R s) x y =
+      (numerator R s x y,tableEntryColumns b (moduli 1 B).length) := by
+  let b := wordWidth (s.card+1) (limit J)
+  let B := radius J s.card
+  let qs := moduli 1 B
+  obtain ⟨_,co,hp,hs⟩ := moduli_spec 1 B Nat.one_pos
+  have hb (p : ℕ) (h : p ∈ qs) : p ≤ 2^b :=
+    prime_fits_of _ _ _ _ (radius_le J s.card) h
+  let u := entryResidue x y (allFeeds b R s)
+  have hu (p : ℕ) (h : p ∈ qs) : u p = (numerator R s x y : ZMod p) := by
+    apply entryResidue_eq
+    · exact ⟨_, List.mem_map.mpr ⟨p,h,rfl⟩⟩
+    · intro q hq he
+      obtain ⟨j,hj,rfl⟩ := List.mem_map.mp hq
+      change j = p at he
+      subst j
+      exact (uniformFeed_spec b p (hp p h).1 (hb p h) R s).1 x y
+  have hk := (Radix.product_fits b qs hb).trans_lt
+    (Nat.pow_lt_pow_right (by decide : 1 < 2) (Nat.lt_succ_self _))
+  have hr := Radix.recover_spec b _ B u (fun p => (u p).val) qs co
+    (fun p h => ⟨(hp p h).1,hb p h,rfl⟩) hs hk
+  rw [signedCRT_exact qs co (fun p h => (hp p h).1.ne_zero) B hs u _
+    (numerator_bound R s x y) hu] at hr
+  exact hr
+
+end DyadicRank.Bits

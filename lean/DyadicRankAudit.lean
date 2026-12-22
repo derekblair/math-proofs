@@ -4,6 +4,8 @@ import MathProofs.DyadicRank
 /-! Statement checks on neighbor-set inputs and an exhaustive declaration audit. -/
 open DyadicRank
 open scoped Classical
+#print axioms DyadicRank.Bits.uniformFeed_spec
+#print axioms DyadicRank.Bits.recoverAny_spec
 #print axioms DyadicRank.Cache.unpack_pack
 #print axioms DyadicRank.Cache.pack_total
 #print axioms DyadicRank.Cache.decode_pack
