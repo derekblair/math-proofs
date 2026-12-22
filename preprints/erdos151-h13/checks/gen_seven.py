@@ -83,6 +83,25 @@ def repeated_placements(target):
             print(name, len(cases), "groups,", n, "ordered profiles")
 
 
+def other_intersections(target):
+    """Reuse the overlap leaves when the new masks are equivalent under equal sizes."""
+    data = json.loads((HERE / "seven_overlap.json").read_text())
+    for j, v in enumerate(cover.sorted_vectors(19)):
+        if j < 2:
+            continue
+        reps = [(i, labs, leaf) for i, (g, labs, leaf) in enumerate(data, 11 * cover.PER)
+                if tuple(g) == v]
+        seconds = [(2, 3, 4)]
+        if j == 2:
+            seconds.append((0, 3, 5))
+        cases = [([6 + (a == i) for a in cover.MARKS], ts)
+                 for t in seconds for ts in [[(0, 1, 2), t], [t, (0, 1, 2)]] for i in cover.MARKS]
+        text, n = cover.module(3, j, v, reps, cases=cases, counts=(7, 19, 37), suffix="_other")
+        name = f"RamseyCover131T3V{j:02d}Other"
+        (target / f"{name}.lean").write_text(text)
+        print(name, len(cases), "groups,", n, "ordered profiles")
+
+
 if __name__ == "__main__":
     main(Path(sys.argv[1]))
     labels = [(0, 1, 2), (0, 1, 3)]
@@ -109,3 +128,4 @@ if __name__ == "__main__":
     batch(Path(sys.argv[1]), "seven_middle.json", 62, "Middle",
           lambda j: [[(0, 1, 2), (2, 3, 4)], [(2, 3, 4), (0, 1, 2)]])
     repeated_placements(Path(sys.argv[1]))
+    other_intersections(Path(sys.argv[1]))
