@@ -138,4 +138,142 @@ theorem tensor (a b c : Ix) : coeff a b c = target a b c := by
   apply sum_congr rfl; intro v _
   exact sum_comm
 
+variable {p b : ℕ} [Fact p.Prime]
+
+theorem contract (hp : (16:ZMod p) ≠ 0) (x y : Ix → ZMod p) (i j : Fin 4) :
+    (∑ r ∈ range 48, ((post r (i,j) : ZMod p) / 16) *
+      ((∑ a, (left r a : ZMod p) * x a) * (∑ d, (right r d : ZMod p) * y d))) =
+      ∑ k, x (i,k) * y (k,j) := by
+  have h (r : ℕ) :
+      ((post r (i,j) : ZMod p) / 16) *
+      ((∑ a, (left r a : ZMod p) * x a) * (∑ d, (right r d : ZMod p) * y d)) =
+      ∑ a, ∑ d, ((left r a * right r d * post r (i,j) : ℤ) : ZMod p) * (x a * y d / 16) := by
+    rw [sum_mul,mul_sum]
+    apply sum_congr rfl; intro a _
+    rw [mul_sum,mul_sum]
+    apply sum_congr rfl; intro d _
+    push_cast
+    ring
+  simp_rw [h]
+  rw [sum_comm]
+  have ht (a : Ix) :
+      (∑ r ∈ range 48, ∑ d, ((left r a * right r d * post r (i,j) : ℤ) : ZMod p) *
+        (x a * y d / 16)) =
+      ∑ d, if a.1 = i ∧ a.2 = d.1 ∧ d.2 = j then x a * y d else 0 := by
+    rw [sum_comm]
+    apply sum_congr rfl; intro d _
+    rw [← sum_mul,← Int.cast_sum,← coeff,tensor,target]
+    split <;> simp
+    field_simp
+  simp_rw [ht]
+  simp [Fintype.sum_prod_type,ite_and,sum_ite_irrel]
+
+open SevenProduct SevenWords Matrix
+
+def dot {α : Type} (b p : ℕ) (c v : α → ℕ) : List α → ℕ
+  | [] => 0
+  | a::l => (Bits.plus b p (Bits.times b p (c a) b (v a)).1 (dot b p c v l)).1
+
+theorem dot_ok {α : Type} (hp : p ≤ 2^b) (c v : α → ZMod p) (l : List α) :
+    dot b p (fun a => (c a).val) (fun a => (v a).val) l =
+      (l.map fun a => c a * v a).sum.val := by
+  induction l with
+  | nil => simp [dot]
+  | cons a l ih => simp only [dot,ih,Bits.times_spec b hp,Bits.plus_spec b hp,List.map_cons,List.sum_cons]
+
+def keys := (List.finRange 4).product (List.finRange 4)
+
+theorem keys_sum (f : Ix → ZMod p) : (keys.map f).sum = ∑ a, f a := by
+  rw [Fintype.sum_prod_type]
+  simp [keys,List.product,Fin.sum_univ_succ,List.finRange_succ,add_assoc]
+
+structure Tables where
+  L : ℕ → Ix → ℕ
+  R : ℕ → Ix → ℕ
+  P : ℕ → Ix → ℕ
+
+noncomputable def tables (p : ℕ) [Fact p.Prime] : Tables where
+  L r a := (left r a : ZMod p).val
+  R r a := (right r a : ZMod p).val
+  P r c := ((post r c : ZMod p) / 16).val
+
+abbrev Grid (K : Type) (n : ℕ) := Matrix (Fin 4 × Fin n) (Fin 4 × Fin n) K
+variable {n : ℕ}
+
+def mix (b p : ℕ) (c : Ix → ℕ) (W : Grid ℕ n) : Sq ℕ n :=
+  of fun u v => dot b p c (fun a => W (a.1,u) (a.2,v)) keys
+
+noncomputable def linear (c : Ix → ℤ) (W : Grid (ZMod p) n) : Sq (ZMod p) n :=
+  of fun u v => ∑ a, (c a : ZMod p) * W (a.1,u) (a.2,v)
+
+theorem mix_ok (hp : p ≤ 2^b) (c : Ix → ℤ) (W : Grid (ZMod p) n) :
+    mix b p (fun a => (c a : ZMod p).val) (words W) = words (linear c W) := by
+  ext u v
+  exact (dot_ok hp (fun a => (c a : ZMod p)) (fun a => W (a.1,u) (a.2,v)) keys).trans
+    (congrArg ZMod.val (keys_sum _))
+
+def step (b p : ℕ) (T : Tables) (f : Sq ℕ n → Sq ℕ n → Sq ℕ n)
+    (A B : Grid ℕ n) : Grid ℕ n :=
+  let prods := fun r => f (mix b p (T.L r) A) (mix b p (T.R r) B)
+  of fun i j => dot b p (fun r => T.P r (i.1,j.1)) (fun r => prods r i.2 j.2) (List.range 48)
+
+set_option maxHeartbeats 800000 in
+theorem step_ok (hp : p ≤ 2^b) (hn : (16:ZMod p) ≠ 0)
+    (f : Sq ℕ n → Sq ℕ n → Sq ℕ n)
+    (hf : ∀ A B : Sq (ZMod p) n, f (words A) (words B) = words (A*B))
+    (A B : Grid (ZMod p) n) :
+    step b p (tables p) f (words A) (words B) = words (A*B) := by
+  ext ⟨i,u⟩ ⟨j,v⟩
+  simp only [step,tables,of_apply,mix_ok hp,hf]
+  let z := fun r => (linear (left r) A * linear (right r) B) u v
+  refine (dot_ok hp (fun r => (post r (i,j) : ZMod p) / 16) z (List.range 48)).trans ?_
+  apply congrArg ZMod.val
+  rw [← List.sum_toFinset _ List.nodup_range,List.toFinset_range,Matrix.mul_apply,
+    Fintype.sum_prod_type]
+  simp only [z,Matrix.mul_apply,mul_sum]
+  simp only [linear,of_apply]
+  rw [sum_comm,sum_comm (s := (univ : Finset (Fin 4)))]
+  apply sum_congr rfl; intro w _
+  exact contract hn (fun a => A (a.1,u) (a.2,w)) (fun d => B (d.1,w) (d.2,v)) i j
+
+def splitIndex (m : ℕ) : Fin 4 × Fin (4^m) ≃ Fin (4^(m+1)) :=
+  finProdFinEquiv.trans (finCongr (pow_succ' 4 m).symm)
+
+def run (b p : ℕ) (T : Tables) : (m : ℕ) → Sq ℕ (4^m) → Sq ℕ (4^m) → Sq ℕ (4^m)
+  | 0, A, B => of fun _ _ => (Bits.times b p (A 0 0) b (B 0 0)).1
+  | m+1, A, B =>
+    let e := splitIndex m
+    (step b p T (run b p T m) (A.submatrix e e) (B.submatrix e e)).submatrix e.symm e.symm
+
+theorem run_ok (hp : p ≤ 2^b) (hn : (16:ZMod p) ≠ 0) (m : ℕ)
+    (A B : Sq (ZMod p) (4^m)) :
+    run b p (tables p) m (words A) (words B) = words (A*B) := by
+  induction m with
+  | zero =>
+    ext i j
+    fin_cases i; fin_cases j
+    simp [run,words,Bits.times_spec b hp,Matrix.mul_apply]
+  | succ m ih =>
+    let e := splitIndex m
+    rw [run]
+    change (step b p _ _ (words (A.submatrix e e)) (words (B.submatrix e e))).submatrix
+      e.symm e.symm = _
+    rw [step_ok hp hn _ ih,submatrix_mul_equiv]
+    ext i j
+    simp [words]
+
+/-- Static columns with all 48 child results shared and coefficient words supplied. -/
+def budget (b : ℕ) : ℕ → ℕ
+  | 0 => Bits.productCost b
+  | m+1 => 48*budget b m + (2*48*16+16*48)*(4^m)^2*price b
+
+theorem budget_exact (b m : ℕ) :
+    budget b m + 72*16^m*price b = 48^m*(Bits.productCost b + 72*price b) := by
+  induction m with
+  | zero => simp [budget]
+  | succ m ih =>
+    rw [budget,← pow_mul,mul_comm m 2,pow_mul,show (4:ℕ)^2 = 16 by decide,
+      pow_succ (16:ℕ),pow_succ (48:ℕ)]
+    linear_combination 48*ih
+
 end DyadicRank.Rank48
