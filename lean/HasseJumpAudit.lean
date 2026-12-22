@@ -646,6 +646,21 @@ private def emptyOrderIn : OrderIn :=
     ⟨by simp, by simp, fun x => Fin.elim0 x, by simp⟩, rfl, fun x => Fin.elim0 x⟩
 
 #eval show IO Unit from do
+  let lt := fun i j : Fin 3 => i < j
+  let w := fun e : Fin 3 × Fin 3 => if e.1 = 0 then 13 else 5
+  let u := weightedWitness lt w [2, 1, 0]
+  unless u = [0, 1, 2] ∧ bumpWeight lt w u = 18 do throw (IO.userError "weighted chain")
+  unless runAutomatic chainOrder = 3 do throw (IO.userError "automatic chain")
+  unless validate pathParent4 pathSched4 (coversB chainOrder.code.rel) do
+    throw (IO.userError "rejected valid schedule")
+  if validate pathParent4 pathSched4.reverse (coversB chainOrder.code.rel) then
+    throw (IO.userError "accepted reversed schedule")
+  let tests := [fun x : Bool => x]
+  unless decisionRank tests univ true = 1 ∧ decisionUnrank tests univ 0 = {false} do
+    throw (IO.userError "conditioned decisions")
+  IO.println "weighted chain 18, automatic chain 3, valid accepted, reversed rejected, ranks 0/1"
+
+#eval show IO Unit from do
   unless coverRows chainOrder.code = rows4 do throw (IO.userError "computed cover rows")
   unless runOrder chainOrderIn = 3 do throw (IO.userError "order matrix of four-chain")
   unless runOrder emptyOrderIn = 0 do throw (IO.userError "empty order")
