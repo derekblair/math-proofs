@@ -158,3 +158,82 @@ end URMForestLift.Reduction
 #print axioms URMForestLift.Reduction.mappedEdge
 #print axioms URMForestLift.Reduction.mappedTest
 #print axioms URMForestLift.Reduction.mappedScan
+
+namespace URMForestLift.Reduction
+variable {E F V U W Z : Type} [LinearOrder W] [LinearOrder Z]
+    {p : E → V × V} {q : F → U × U} {w : E → W} {v : F → Z}
+    {s : E → Prop} {r : F → Prop} {f : E → F} {g : V → U}
+
+/-- A lost score class stays lost after adding edges or identifying
+vertices. The two greedy certificates need not share a tie order. -/
+theorem lostClass (a : Greedy p w s) (b : Greedy q v r)
+    (ends : ∀ i, Same ((p i).map g g) (q (f i))) (inj : Function.Injective f)
+    {m : W → Z} (mono : StrictMono m) (scores : ∀ i, v (f i) = m (w i))
+    (i : E) (lost : ¬ s i) : ∃ j, ¬ r j ∧ v j = m (w i) := by
+  by_contra! allKept
+  have keep : ∀ j, v j = m (w i) → r j := fun j eq => by
+    by_contra h
+    exact allKept j h eq
+  apply b.bridge (f i) (keep _ (scores i))
+  let t := fun j => r j ∧ j ≠ f i
+  have path : Path q t (g (p i).1) (g (p i).2) := by
+    apply transport g _ (a.span i)
+    intro j hj
+    have edge : Path q t (q (f j)).1 (q (f j)).2 := by
+      rcases hj.2.eq_or_lt with eq|lt
+      · exact direct _ ⟨keep _ (by rw [scores,eq]), fun e => lost (by rw [← inj e]; exact hj.1)⟩
+      · apply transport id _ (b.span (f j))
+        intro k hk
+        refine direct k ⟨hk.1,?_⟩
+        intro eq
+        have h := hk.2
+        rw [eq,scores,scores] at h
+        exact (mono lt).not_ge h
+    change Path q t ((p j).map g g).1 ((p j).map g g).2
+    rcases ends j with e|e <;> rw [e]
+    · exact edge
+    · exact reversePath edge
+  change Path q t ((p i).map g g).1 ((p i).map g g).2 at path
+  rcases ends i with e|e <;> rw [e] at path
+  · exact path
+  · exact reversePath path
+
+theorem tieLoss (a : Greedy p w s) {u : E → Prop} (b : Greedy p w u) (sel : W → Prop) :
+    (∃ i, ¬ s i ∧ sel (w i)) ↔ ∃ i, ¬ u i ∧ sel (w i) := by
+  have step : ∀ {s u : E → Prop}, Greedy p w s → Greedy p w u →
+      (∃ i, ¬ s i ∧ sel (w i)) → ∃ i, ¬ u i ∧ sel (w i) := by
+    rintro s u c d ⟨i,hi,h⟩
+    obtain ⟨j,hj,eq⟩ := lostClass c d (g := id) (f := id) (fun _ => .inl rfl)
+      Function.injective_id strictMono_id (fun _ => rfl) i hi
+    change w j = w i at eq
+    exact ⟨j,hj,by rw [eq]; exact h⟩
+  exact ⟨step a b,step b a⟩
+
+end URMForestLift.Reduction
+#print axioms URMForestLift.Reduction.lostClass
+#print axioms URMForestLift.Reduction.tieLoss
+
+namespace URMForestLift.Reduction
+variable {E F V W : Type} [LinearOrder E] [LinearOrder V] [LinearOrder W]
+    {g r : Tree E V} {b : Finset V} {w : E → W} {l : List (V × Option E)}
+    {q : F → V × V} {v : F → W} {s u : E ⊕ F → Prop}
+
+/-- Compare independent greedy runs on either side of an entire trace. -/
+theorem Trace.tieLoss (tr : Trace w b g l r) (out : Exterior g b q)
+    (full : On (Sum.elim g.ends q) (Sum.elim w v) (active g) u)
+    (small : On (Sum.elim r.ends q) (Sum.elim w v) (active r) s) (sel : W → Prop) :
+    (∃ j, active g j ∧ ¬ u j ∧ sel (Sum.elim w v j)) ↔
+    (∃ j, active r j ∧ ¬ s j ∧ sel (Sum.elim w v j)) := by
+  have lifted := tr.liftOn out small
+  have eq := Reduction.tieLoss ((on_iff full.sub).mp full) ((on_iff lifted.sub).mp lifted) sel
+  rw [← tr.loss (s := s) (v := v) sel]
+  constructor
+  · rintro ⟨i,hi,h,c⟩
+    obtain ⟨j,hj,k⟩ := eq.mp ⟨⟨i,hi⟩,h,c⟩
+    exact ⟨j.val,j.property,hj,k⟩
+  · rintro ⟨i,hi,h,c⟩
+    obtain ⟨j,hj,k⟩ := eq.mpr ⟨⟨i,hi⟩,h,c⟩
+    exact ⟨j.val,j.property,hj,k⟩
+
+end URMForestLift.Reduction
+#print axioms URMForestLift.Reduction.Trace.tieLoss
