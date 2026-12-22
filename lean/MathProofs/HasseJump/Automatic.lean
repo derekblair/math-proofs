@@ -91,4 +91,24 @@ theorem automaticDepth (P : Poset) : orderDepth (automaticInput P) ≤ P.code.N 
   obtain ⟨j, _, rfl⟩ := List.mem_map.mp hq
   simp
 
+/-- End-to-end time including schedule generation. -/
+theorem runAutomatic_time (M : CostModel) :
+    ∃ time, M.Runs runAutomatic time ∧
+      PolyIn time (fun P : Poset => (Q (P.code.N - 1 + 2) + 1) * (P.code.N + 1)) := by
+  obtain ⟨⟨ta, ra, ha⟩, _⟩ := pts_automaticInput (M := M)
+  obtain ⟨tr, C, E, rr, hr⟩ := runOrder_time M
+  let s := fun P : Poset => (Q (P.code.N - 1 + 2) + 1) * (P.code.N + 1)
+  have hsize : PolyIn (fun P : Poset => csize P) s := by
+    refine ⟨6, 2, fun P => ?_⟩
+    have h : P.code.N + 1 ≤ s P := Nat.le_mul_of_pos_left _ (Nat.succ_pos _)
+    change csize P.code ≤ _
+    exact (PosetCode.csize_le P.code).trans (by nlinarith)
+  have run := M.comp ra rr
+  refine ⟨_, run, (PolyIn.comp (f := id) ha hsize).add ⟨C, E, fun P => ?_⟩⟩
+  apply (hr (automaticInput P)).trans
+  apply Nat.mul_le_mul_left
+  apply Nat.pow_le_pow_left
+  exact Nat.le_succ_of_le (Nat.mul_le_mul_right _ (Nat.add_le_add_right
+    (Q_mono (Nat.add_le_add_right (automaticDepth P) 2)) 1))
+
 end HasseJump
