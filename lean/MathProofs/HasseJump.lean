@@ -7,6 +7,7 @@ import MathProofs.HasseJump.Program
 import MathProofs.HasseJump.Correct
 import MathProofs.HasseJump.Steps
 import MathProofs.HasseJump.Run
+import MathProofs.HasseJump.Recovery
 import MathProofs.HasseJump.Bound
 import MathProofs.HasseJump.Cost
 import MathProofs.HasseJump.Coded

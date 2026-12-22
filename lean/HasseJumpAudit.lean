@@ -653,6 +653,8 @@ private def emptyOrderIn : OrderIn :=
   unless weightedRun w allStates (coversB lt) 0 pathSched3 = 18 do throw (IO.userError "weighted DP")
   let fork := fun e : Fin 3 × Fin 3 => if e.2 = 2 then 23 else 0
   unless weightedRun fork allStates (coversB vLt) 0 rootSched3 = 23 do throw (IO.userError "weighted fork")
+  let R := recoverBumps fork vLt [0, 1, 2] 0 rootSched3
+  unless R 0 2 && !R 0 1 do throw (IO.userError "decoded fork")
   unless runAutomatic chainOrder = 3 do throw (IO.userError "automatic chain")
   unless validate pathParent4 pathSched4 (coversB ((· < ·) : Fin 4 → Fin 4 → Prop)) do
     throw (IO.userError "rejected valid schedule")
@@ -661,7 +663,7 @@ private def emptyOrderIn : OrderIn :=
   let tests := [fun x : Bool => x]
   unless decisionRank tests univ true = 1 ∧ decisionUnrank tests univ 0 = {false} do
     throw (IO.userError "conditioned decisions")
-  IO.println "weighted chain 18, automatic chain 3, valid accepted, reversed rejected, ranks 0/1"
+  IO.println "weighted chain 18, fork 23 decoded, automatic chain 3, valid accepted, reversed rejected, ranks 0/1"
 
 #eval show IO Unit from do
   unless coverRows chainOrder.code = rows4 do throw (IO.userError "computed cover rows")
