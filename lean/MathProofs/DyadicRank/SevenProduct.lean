@@ -1,4 +1,5 @@
 import MathProofs.DyadicRank.TileGrid
+import MathProofs.DyadicRank.FermatRec
 
 /-! Seven recursive products on explicitly split finite indices.
 The tally counts scalar ring operations with each named product shared. -/
@@ -90,4 +91,47 @@ theorem product_spec (A B : Sq R n) :
     (product A B).1 = A*B ∧ (product A B).2 + 6*4^(Nat.clog 2 n) =
       7*7^(Nat.clog 2 n) := by
   simp only [product, run_spec, crop_mul, cost_exact, and_self]
+
+theorem rate {w : ℝ} (hw : 0 ≤ w) (h7 : 7 ≤ (2:ℝ)^w) (hn : 0 < n) :
+    ((cost (Nat.clog 2 n) + n^2 : ℕ) : ℝ) ≤ 7 * 2^w * (n:ℝ)^w := by
+  let m := Nat.clog 2 n
+  have hs : n^2 ≤ 4^m := by
+    calc
+      _ ≤ (2^m)^2 := Nat.pow_le_pow_left (Nat.le_pow_clog (by decide) n) _
+      _ = _ := by rw [← pow_mul, mul_comm m, pow_mul, show (2:ℕ)^2 = 4 by decide]
+  have hu : (2:ℝ)^m ≤ 2*n := by exact_mod_cast (Fermat.two_pow_clog_lt hn).le
+  have hc : cost m + n^2 ≤ 7*7^m := by have := cost_exact m; omega
+  calc
+    _ ≤ (7:ℝ)*7^m := by exact_mod_cast hc
+    _ ≤ 7*((2:ℝ)^w)^m := by gcongr
+    _ = 7*((2:ℝ)^m)^w := by
+      rw [← Real.rpow_mul_natCast (by norm_num), mul_comm w, Real.rpow_natCast_mul (by norm_num)]
+    _ ≤ 7*(2*(n:ℝ))^w := by gcongr
+    _ = _ := by rw [Real.mul_rpow (by norm_num) (by positivity), mul_assoc]
+
+open TileGrid
+variable {a c d : ℕ} (ha : 0 < a) (hc : 0 < c)
+    (A : Matrix (Fin a) (Fin d) R) (B : Matrix (Fin d) (Fin c) R)
+    (C : Matrix (Fin a) (Fin c) R)
+
+def grid (q : Fin (count a d)) (s : Fin (count c d)) : Sq R d × ℕ :=
+  let r := product (A.submatrix (index ha q) id) (B.submatrix id (index hc s))
+  (r.1 + C.submatrix (index ha q) (index hc s), r.2 + d^2)
+
+theorem read_grid (hd : 0 < d) (i : Fin a) (j : Fin c) :
+    (grid ha hc A B C (block hd i) (block hd j)).1 (lane hd i) (lane hd j) =
+      (A*B+C) i j := by
+  simp only [grid, product, run_spec, crop_mul, ← Matrix.submatrix_mul A B _ id _
+    Function.bijective_id, Matrix.add_apply, submatrix_apply, index_block]
+
+theorem grid_rate {w : ℝ} (hw : 0 ≤ w) (h7 : 7 ≤ (2:ℝ)^w) (hd : 0 < d) :
+    ((∑ q, ∑ s, (grid ha hc A B C q s).2 : ℕ) : ℝ) ≤
+      TileController.price w (a,c,d) * (7*2^w) := by
+  simp only [grid, product, run_spec, Finset.sum_const, Finset.card_univ,
+    Fintype.card_fin, smul_eq_mul, count_eq a hd, count_eq c hd]
+  unfold TileController.price tiled blocks
+  rw [← Nat.mul_assoc, Nat.cast_mul, mul_assoc, mul_comm ((d:ℝ)^w)]
+  apply mul_le_mul_of_nonneg_left (rate hw h7 hd)
+  positivity
+
 end DyadicRank.SevenProduct
