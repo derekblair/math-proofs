@@ -81,3 +81,110 @@ theorem inverse (m : ℕ) (A : Sq K (2^m)) (h : A.det ≠ 0) :
   exact (inv_eq_left_inv e).symm
 
 end DyadicRank.Quadrants
+
+namespace DyadicRank.Quadrants
+open Matrix SevenProduct SevenWords
+variable {p b m : ℕ} [Fact p.Prime]
+
+def liftOp (m : ℕ) (f : Sq ℕ (2^(m+1)) → Sq ℕ (2^(m+1)) → Sq ℕ (2^(m+1)))
+    (A B : Block ℕ (2^m)) :=
+  let e := halves m
+  (f (A.submatrix e.symm e.symm) (B.submatrix e.symm e.symm)).submatrix e e
+
+variable (T : Kernel)
+
+theorem mul_ok (ht : Correct T p) (A B : Block (ZMod p) (2^m)) :
+    liftOp m (T (m+1)) (words A) (words B) = words (A*B) := by
+  let e := halves m
+  change (T _ (words (A.submatrix e.symm e.symm))
+    (words (B.submatrix e.symm e.symm))).submatrix e e = _
+  rw [ht,submatrix_mul_equiv]
+  ext i j
+  simp [words]
+
+def diff (b p m : ℕ) := liftOp m (SevenWords.sub b p)
+def plus (b p m : ℕ) := liftOp m (SevenWords.add b p)
+
+theorem diff_ok (hp : p ≤ 2^b) (A B : Block (ZMod p) (2^m)) :
+    diff b p m (words A) (words B) = words (A-B) := by
+  let e := halves m
+  change (SevenWords.sub b p (words (A.submatrix e.symm e.symm))
+    (words (B.submatrix e.symm e.symm))).submatrix e e = _
+  rw [sub_ok hp]
+  ext i j
+  simp [words]
+
+theorem plus_ok (hp : p ≤ 2^b) (A B : Block (ZMod p) (2^m)) :
+    plus b p m (words A) (words B) = words (A+B) := by
+  let e := halves m
+  change (SevenWords.add b p (words (A.submatrix e.symm e.symm))
+    (words (B.submatrix e.symm e.symm))).submatrix e e = _
+  rw [add_ok hp]
+  ext i j
+  simp [words]
+
+def resW (b p m : ℕ) (A X : Block ℕ (2^m)) :=
+  let t := liftOp m (T (m+1))
+  diff b p m A (t (t A X) A)
+
+def joinW (b p m : ℕ) (A X Y : Block ℕ (2^m)) :=
+  let t := liftOp m (T (m+1))
+  plus b p m X (t (t (diff b p m 1 (t X A)) Y) (diff b p m 1 (t A X)))
+
+theorem res_ok (ht : Correct T p) (hp : p ≤ 2^b) (A X : Block (ZMod p) (2^m)) :
+    resW T b p m (words A) (words X) = words (residual A X) := by
+  simp only [resW,mul_ok T ht,diff_ok hp,residual]
+
+theorem join_ok (ht : Correct T p) (hp : p ≤ 2^b) (A X Y : Block (ZMod p) (2^m)) :
+    joinW T b p m (words A) (words X) (words Y) = words (combine A X Y) := by
+  have ho : (1 : Block ℕ (2^m)) = words (1 : Block (ZMod p) (2^m)) := by
+    ext i j
+    simp [words,Matrix.one_apply,apply_ite ZMod.val,ZMod.val_one'' (Fact.out : p.Prime).ne_one]
+  unfold joinW
+  rw [ho]
+  simp only [mul_ok T ht,diff_ok hp,plus_ok hp,combine]
+
+def run (b p : ℕ) : (m : ℕ) → Sq ℕ (2^m) → Sq ℕ (2^m)
+  | 0, A =>
+    let a := A 0 0
+    of fun _ _ => if a = 0 then 0 else (Bits.reciprocal b p a).1
+  | m+1, A =>
+    let e := halves m
+    let H := A.submatrix e e
+    let f := run b p m
+    let X := fromBlocks (f H.toBlocks₁₁) 0 0 0
+    let B := resW T b p m H X
+    let Y := fromBlocks 0 0 (f B.toBlocks₁₂) 0
+    let C := resW T b p m B Y
+    let Z := fromBlocks 0 (f C.toBlocks₂₁) 0 0
+    let D := resW T b p m C Z
+    let W := fromBlocks 0 0 0 (f D.toBlocks₂₂)
+    let j := joinW T b p m
+    (j H X (j B Y (j C Z W))).submatrix e.symm e.symm
+
+omit [Fact p.Prime] in
+theorem pack {n : ℕ} (A B C D : Sq (ZMod p) n) :
+    fromBlocks (words A) (words B) (words C) (words D) = words (fromBlocks A B C D) := by
+  ext (i|i) (j|j) <;> rfl
+
+theorem run_ok (ht : Correct T p) (hp : p ≤ 2^b) (m : ℕ) (A : Sq (ZMod p) (2^m)) :
+    run T b p m (words A) = words (Quadrants.solve m A) := by
+  induction m with
+  | zero =>
+    rw [run,Quadrants.solve]
+    ext i j
+    fin_cases i; fin_cases j
+    by_cases h : A 0 0 = 0
+    · simp [words,h]
+    · simp [words,h,Bits.reciprocal_spec b hp _ h]
+  | succ m ih =>
+    have hz : (0 : Sq ℕ (2^m)) = words (0 : Sq (ZMod p) (2^m)) := by ext; simp [words]
+    have he : (words A).submatrix (halves m) (halves m) =
+        words (A.submatrix (halves m) (halves m)) := rfl
+    have h₁ (B : Block (ZMod p) (2^m)) : (words B).toBlocks₁₁ = words B.toBlocks₁₁ := rfl
+    have h₂ (B : Block (ZMod p) (2^m)) : (words B).toBlocks₁₂ = words B.toBlocks₁₂ := rfl
+    have h₃ (B : Block (ZMod p) (2^m)) : (words B).toBlocks₂₁ = words B.toBlocks₂₁ := rfl
+    have h₄ (B : Block (ZMod p) (2^m)) : (words B).toBlocks₂₂ = words B.toBlocks₂₂ := rfl
+    simp only [run,he,hz,h₁,h₂,h₃,h₄,ih,pack,res_ok T ht hp,join_ok T ht hp]
+    rfl
+end DyadicRank.Quadrants
