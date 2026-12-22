@@ -3,6 +3,42 @@ import MathProofs.Erdos151.RamseySevenCover
 /-! Remove the second ordering of each distinct pair from the remaining tests. -/
 namespace Erdos151
 
+set_option maxHeartbeats 4000000 in
+set_option maxRecDepth 4096 in
+/-- The pair tables exhaust the unordered choices at the two vectors with four fours. -/
+theorem Cnt.four_pairs_complete :
+    ∀ a ∈ Prof.masks.drop 15, ∀ b ∈ Prof.masks.drop 15, a ≤ b →
+      Cnt.Repeated37 [a,b] ∨ Cnt.Distinct37 [a,b] ∨ Cnt.FourPairs [a,b] := by
+  unfold Cnt.Repeated37 Cnt.Distinct37 Cnt.FourPairs Cnt.TopPairs
+    Cnt.LowerPairs0 Cnt.LowerPairs1 Cnt.LowerPairs2
+  decide +kernel
+
+/-- No coverage input is needed at 444421 or 444430. -/
+theorem Cnt.four_equal_group {v ts : List ℕ}
+    (hv : v = [4,4,4,4,2,1] ∨ v = [4,4,4,4,3,0])
+    (he : Cnt.ExcessTwo ts) (i : Fin 6) : Cnt.Group 262 7 (Cnt.seven i) v ts := by
+  have hs : Cnt.DistinctSizes37 v := .inr (.inr (.inr hv))
+  rcases he with ⟨c, hc, rfl⟩ | ⟨c, d, hc, hd, rfl⟩
+  · have quad : ∀ u : Finset (Fin 6), u.card = 4 → Cnt.Quad37 [Finset.mask u] := by
+      unfold Cnt.Quad37
+      decide +kernel
+    exact (quad c hc).group (.inr hs) i
+  have mem : ∀ u : Finset (Fin 6), u.card = 3 → Finset.mask u ∈ Prof.masks.drop 15 := by
+    intro u hu
+    rw [Prof.masks_eq, ← List.map_drop]
+    exact List.mem_map_of_mem (Cnt.mem_triples u hu)
+  have ordered : ∀ a ∈ Prof.masks.drop 15, ∀ b ∈ Prof.masks.drop 15, a ≤ b →
+      Cnt.Group 262 7 (Cnt.seven i) v [a,b] := by
+    intro a ha b hb hab
+    apply Cnt.Checked37.group
+    rcases Cnt.four_pairs_complete a ha b hb hab with h | h | h
+    · exact .inr ⟨.inr hs, .inr (.inl h)⟩
+    · exact .inr ⟨.inr hs, .inr (.inr ⟨hs, h⟩)⟩
+    · exact .inl ⟨[a,b], .refl _, .inr ⟨hv, h⟩⟩
+  rcases le_total (Finset.mask c) (Finset.mask d) with h | h
+  · exact ordered _ (mem c hc) _ (mem d hd) h
+  · exact (ordered _ (mem d hd) _ (mem c hc) h).perm (List.Perm.swap _ _ [])
+
 /-- Check a pair only in nondecreasing mask order. -/
 def Cnt.OrderedRemaining37 : Prop :=
   ∀ v ∈ Vec.sorted 19, ∀ i ts, Cnt.ExcessTwo ts → ts.Pairwise (· ≤ ·) →
