@@ -2,7 +2,7 @@ import HasseSampleRound
 
 namespace HasseCounting.Stack.SampleSweep
 local notation:max v "[" k " ↦ " t "]" => Function.update v k t
-open HasseVertexCoverFPT CoMoMGenericMinors
+open HasseVertexCoverFPT CoMoMGenericMinors Arith
 
 noncomputable def context (I : Input) (j : ℕ) : Context :=
   ⟨(Exec.core I).length,I.n,Loop.roundCensus I j⟩
@@ -22,7 +22,7 @@ theorem round_runs (I : Input) (j B : ℕ) (p : Flow Reg)
       (Reader.retained I) (numerator I j) B) :
     RunsLE (fromMask p) (masked (context I j) (width I) (limit I)
       (Reader.gridBit (Points.order I j) (Fintype.card (Vertex I))))
-      ((bank (context I j) (width I) (Reader.retained I).length []
+      ((bank (context I j) (width I) (Reader.retained I).length List.nil
         (Lagrange.lagRecords (width I) (Reader.sample I)
           (fun i => (Reader.value I j i).num) (Reader.retained I).length).flatten)
           [Reg.den ↦ enc (width I) 1]) (roundCost I B) := by

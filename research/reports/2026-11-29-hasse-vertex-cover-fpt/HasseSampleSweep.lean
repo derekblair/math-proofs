@@ -29,7 +29,7 @@ def bank (u : Context) (W k : ℕ) (ts : List ℕ) (out : List Bool) : Store Reg
   | .samples => ulist ts
   | .tab => out
   | .idx => unary k
-  | _ => []
+  | _ => List.nil
 
 def Kernel (p : Flow Reg) (u : Context) (W k : ℕ) (ts : List ℕ) (num : ℕ → ℤ)
     (B : ℕ) : Prop :=
@@ -64,7 +64,7 @@ theorem emit_runs (H : Kernel p u (w+1) k ts num B) {t : ℕ} (ht : t ∈ ts)
       (v[point ↦ unary t]) (t+1) := by
     refine (moveRun_runs (A := samples) (B := point) (by decide)
       (s := bank u (w+1) k (t::rest) out) (a := t) (r := ulist rest) rfl).congr ?_ rfl
-    rw [show bank u (w+1) k (t::rest) out point = [] from rfl,List.append_nil]
+    rw [show bank u (w+1) k (t::rest) out point = List.nil from rfl,List.append_nil]
     funext A
     cases A <;> rfl
   have h2 := natWordFlow_runs alu (W := pw) (W' := base) (N := point) (N' := save)
@@ -74,7 +74,7 @@ theorem emit_runs (H : Kernel p u (w+1) k ts num B) {t : ℕ} (ht : t ∈ ts)
   have h4 := moveWord_runs (A := total) (B := tab) (T := tmp) (by decide)
     (enc (w+1) (num t)) (s := v3) rfl rfl
   have h5 := moveWord_runs (A := z) (B := tab) (T := tmp) (by decide)
-    (enc (w+1) t) (s := v3[total ↦ []][tab ↦ enc (w+1) (num t) ++ out]) rfl rfl
+    (enc (w+1) t) (s := v3[total ↦ List.nil][tab ↦ enc (w+1) (num t) ++ out]) rfl rfl
   refine ((h1.le le_rfl).seq ((h2.le le_rfl).seq ((H t ht rest out).seq
     ((h4.seq h5).le le_rfl)))).congr rfl ?_ (by simp only [overhead,enc_length]; omega)
   unfold record
@@ -87,13 +87,16 @@ def sweep (p : Flow Reg) : Flow Reg := .loop (peekCode samples) (emit p)
 theorem sweep_runs (H : Kernel p u (w+1) k ts num B) (G : ℕ) (out : List Bool)
     (hg : ∀ t ∈ ts, t ≤ G) :
     RunsLE (sweep p) (bank u (w+1) k ts out)
-      (bank u (w+1) k [] ((ts.reverse.map (record (w+1) num)).flatten ++ out))
+      (bank u (w+1) k List.nil ((ts.reverse.map (record (w+1) num)).flatten ++ out))
       (ts.length * (overhead w G + B + 1) + 1) := by
   induction ts generalizing out with
   | nil =>
     simp only [List.length_nil,zero_mul,zero_add,List.reverse_nil,List.map_nil,
       List.flatten_nil,List.nil_append]
-    exact (Runs.exit (by rfl)).le le_rfl
+    refine (Runs.exit ?_).le le_rfl
+    refine Prod.ext rfl ?_
+    funext A
+    cases A <;> rfl
   | cons t ts ih =>
     have h := ih (fun a ha => H a (List.mem_cons_of_mem _ ha))
       (record (w+1) num t ++ out) (fun a ha => hg a (List.mem_cons_of_mem _ ha))
@@ -102,7 +105,7 @@ theorem sweep_runs (H : Kernel p u (w+1) k ts num B) (G : ℕ) (out : List Bool)
       have := hg t List.mem_cons_self
       unfold overhead
       gcongr
-    refine (RunsLE.again (Census.peek_ulist_cons samples t ts rfl) e h).congr rfl ?_ ?_
+    refine (RunsLE.again (Census.peek_ulist_cons samples t ts (s := bank u (w+1) k (t::ts) out) rfl) e h).congr rfl ?_ ?_
     · simp [List.append_assoc]
     · rw [List.length_cons,Nat.succ_mul]
       omega
