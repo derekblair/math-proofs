@@ -655,6 +655,9 @@ private def emptyOrderIn : OrderIn :=
   unless weightedRun fork allStates (coversB vLt) 0 rootSched3 = 23 do throw (IO.userError "weighted fork")
   let R := recoverBumps fork vLt [0, 1, 2] 0 rootSched3
   unless R 0 2 && !R 0 1 do throw (IO.userError "decoded fork")
+  unless optimalTest vLt fork 0 rootSched3 R do throw (IO.userError "optimal membership")
+  if meetsAll vLt 0 rootSched3 (coversB vLt) then throw (IO.userError "incompatible fork")
+  unless doubleList [0, 3] = [0, 1, 6, 7] do throw (IO.userError "deletion list")
   unless runAutomatic chainOrder = 3 do throw (IO.userError "automatic chain")
   unless validate pathParent4 pathSched4 (coversB ((· < ·) : Fin 4 → Fin 4 → Prop)) do
     throw (IO.userError "rejected valid schedule")
@@ -757,5 +760,5 @@ open Lean
           unless seen.contains a do seen := seen.push a
       if (`MathProofs.HasseJump).isPrefixOf name then
         IO.println s!"checked {name} {data.constNames.size} {thms - before}"
-  if mods != 70 || decls == 0 then throwError "Expected 70 project modules, found {mods}"
+  if mods != 74 || decls == 0 then throwError "Expected 74 project modules, found {mods}"
   IO.println s!"modules={mods} declarations={decls} theorems={thms} axioms={seen}"

@@ -25,5 +25,6 @@ import MathProofs.HasseJump.Automatic
 import MathProofs.HasseJump.Validation
 import MathProofs.HasseJump.Cancellation
 import MathProofs.HasseJump.Ranking
+import MathProofs.HasseJump.OptimalFamily
 import MathProofs.HasseJump.StarLift
 import MathProofs.HasseJump.Modulator
