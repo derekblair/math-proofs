@@ -42,6 +42,8 @@ import MathProofs.DyadicRank.SevenProduct
 import MathProofs.DyadicRank.CandidateIndex
 import MathProofs.DyadicRank.SlotSelection
 import MathProofs.DyadicRank.SevenWords
+import MathProofs.DyadicRank.SchurWords
+import MathProofs.DyadicRank.UniformTable
 
 /-! Dyadic cut identities, stored counts and partial bit costs for PR #182.
 See docs/dyadic-rank.md for the remaining implementation obligations. -/
