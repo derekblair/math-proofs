@@ -33,7 +33,7 @@ import VertexCoverGap
 import WilsonLift
 import HasseLoops
 import HassePointEvaluation
-import HassePointStack
+import HasseEmptyBounds
 
 /-! Run against fresh copies of the two standalone report trees.
 Only declarations owned by the listed modules enter the totals. -/
@@ -95,7 +95,7 @@ open Lean
     `HasseGridSize, `HassePairs, `HasseController,
     `HasseStage, `HasseConsumer, `HassePoints,
     `HasseLagrange, `HasseLagrangeTime, `HasseEvaluation,
-    `HassePointReader, `HassePointEvaluation, `HassePointStack]
+    `HassePointReader, `HassePointEvaluation, `HassePointStack, `HasseEmptyWidth, `HasseEmptyMount, `HasseEmptyBounds]
   let mut seen : Std.HashSet Name := {}
   let mut used : Std.HashSet Name := {}
   let mut entries := 0
@@ -1418,3 +1418,23 @@ open Lean
 #print axioms HasseCounting.Stack.PointEval.Two.unchanged
 #print axioms HasseCounting.Stack.PointEval.Two.evaluated
 #print axioms HasseCounting.Stack.PointEval.Two.prepared_round
+#print axioms HasseCounting.Stack.PointEval.Two.grid_span
+#print axioms HasseCounting.Stack.PointEval.Two.entries_le
+#print axioms HasseCounting.Stack.PointEval.Two.power_le
+#print axioms HasseCounting.Stack.PointEval.Two.cells_le
+#print axioms HasseCounting.Stack.PointEval.Two.read_le
+#print axioms HasseCounting.Stack.PointEval.Two.factorial_le
+#print axioms HasseCounting.Stack.PointEval.Two.width_le
+#print axioms HasseCounting.Stack.PointEval.Two.lag_le
+#print axioms HasseCounting.Stack.PointEval.Two.expand_runs
+#print axioms HasseCounting.Stack.PointEval.Two.Empty.initial
+#print axioms HasseCounting.Stack.PointEval.Two.Empty.frame
+#print axioms HasseCounting.Stack.PointEval.Two.Empty.run
+#print axioms HasseCounting.Stack.PointEval.Two.Empty.round_bound
+#print axioms HasseCounting.Stack.PointEval.Two.Empty.retained_eq
+#print axioms HasseCounting.Stack.PointEval.Two.Empty.magnitudes
+#print axioms HasseCounting.Stack.PointEval.Two.Empty.uniform
+#print axioms HasseCounting.Stack.PointEval.Two.Empty.scratch_mem
+#print axioms HasseCounting.Stack.PointEval.Two.Empty.clear_of
+#print axioms HasseCounting.Stack.PointEval.Two.Empty.mount
+#print axioms HasseCounting.Stack.PointEval.Two.Empty.lag_mem
