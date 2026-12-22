@@ -172,6 +172,20 @@ theorem schedule_bag_bound [DecidableEq V] (D : Decomposition G t)
       · exact .refl
       · exact hf _ hp y h)
 
+theorem depth_of_decomposition (q : SchedIn) {n t : ℕ} {G : Fin n → Fin n → Prop}
+    (D : Decomposition G t) {parent : Fin n → Option (Fin n)} {S : Schedule (Fin n)}
+    (hs : IsSched parent S) (hf : FollowsHomes D S) (he : q.1.2 = mapS Fin.val S) :
+    depth q.1 ≤ D.height * (t + 1) - 1 := by
+  unfold depth
+  rw [he]
+  apply maxList_le
+  intro k hk
+  obtain ⟨p, hp, rfl⟩ := List.mem_map.mp hk
+  obtain ⟨⟨x,a⟩, ha, rfl⟩ := List.mem_map.mp hp
+  simp only [List.length_map]
+  have := schedule_bag_bound D hs hf ha
+  omega
+
 theorem runSched_time_of_decomposition (M : CostModel) :
     ∃ (time : SchedIn → ℕ) (C E : ℕ), M.Runs runSched time ∧
       ∀ (q : SchedIn) {n t : ℕ} {G : Fin n → Fin n → Prop} (D : Decomposition G t)
@@ -181,16 +195,7 @@ theorem runSched_time_of_decomposition (M : CostModel) :
   obtain ⟨time, C, E, hr, ht⟩ := runSched_time M
   refine ⟨time, C, E, hr, ?_⟩
   intro q n t G D parent S hs hf he
-  have hd : depth q.1 ≤ D.height * (t + 1) - 1 := by
-    unfold depth
-    rw [he]
-    apply maxList_le
-    intro k hk
-    obtain ⟨p, hp, rfl⟩ := List.mem_map.mp hk
-    obtain ⟨⟨x,a⟩, ha, rfl⟩ := List.mem_map.mp hp
-    simp only [List.length_map]
-    have := schedule_bag_bound D hs hf ha
-    omega
+  have hd := depth_of_decomposition q D hs hf he
   exact (ht q).trans (Nat.mul_le_mul_left _ (Nat.pow_le_pow_left
     (Nat.mul_le_mul_right _ (Nat.add_le_add_right (Q_mono (Nat.add_le_add_right hd 2)) 1)) E))
 

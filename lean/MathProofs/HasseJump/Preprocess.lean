@@ -140,4 +140,33 @@ theorem runOrder_time (M : CostModel) :
     _ = C * B ^ e * w ^ ((b + 1) * e) := by rw [mul_pow, pow_mul, mul_assoc]
     _ ≤ _ := Nat.mul_le_mul_left _ (Nat.pow_le_pow_right hw (Nat.le_add_left _ _))
 
+def orderProblem : Parameterized where
+  I := OrderIn
+  size x := x.val.1.code.N
+  param := orderDepth
+
+theorem fpt_runOrder (M : CostModel) : FPTComputable M orderProblem runOrder := by
+  obtain ⟨time, C, E, hr, ht⟩ := runOrder_time M
+  refine ⟨time, hr, fun d => C * (Q (d + 2) + 1) ^ E, E, fun x => ?_⟩
+  have h := ht x
+  rw [mul_pow, ← mul_assoc] at h
+  exact h
+
+/-- Existence of a suitable schedule. The cost starts with the order and that schedule. -/
+theorem runOrder_of_decomposition (M : CostModel) :
+    ∃ (time : OrderIn → ℕ) (C E : ℕ), M.Runs runOrder time ∧
+      ∀ (P : Poset) {t : ℕ} (D : Decomposition (HasseAdj P.code.rel) t),
+        ∃ x : OrderIn, x.val.1 = P ∧ runOrder x = maxBumps (R := P.code.rel) univ ∧
+          time x ≤ C * ((Q (D.height * (t + 1) - 1 + 2) + 1) * (P.code.N + 1)) ^ E := by
+  obtain ⟨time, C, E, hr, ht⟩ := runOrder_time M
+  refine ⟨time, C, E, hr, ?_⟩
+  intro P t D
+  obtain ⟨p, S, hs, hf, hc⟩ := schedule_of_decomposition D
+  let x : OrderIn := ⟨(P, mapS Fin.val S), p, S, hs, rfl,
+    fun a b h => hc a b (Or.inl ((coversB_eq_true P.code.rel).mp h))⟩
+  have hd : orderDepth x ≤ D.height * (t + 1) - 1 :=
+    depth_of_decomposition (prepareOrder x) D hs hf rfl
+  exact ⟨x, rfl, runOrder_correct x, (ht x).trans (Nat.mul_le_mul_left _ (Nat.pow_le_pow_left
+    (Nat.mul_le_mul_right _ (Nat.add_le_add_right (Q_mono (Nat.add_le_add_right hd 2)) 1)) E))⟩
+
 end HasseJump
