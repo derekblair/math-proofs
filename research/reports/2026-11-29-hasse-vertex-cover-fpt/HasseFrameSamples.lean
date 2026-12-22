@@ -7,7 +7,7 @@ namespace HasseCounting.Stack.Reader
 open HasseVertexCoverFPT Points CoMoMGenericMinors CoMoMRecursiveEvaluator
 open CoMoMRecursiveGeneric CoMoMParameterDegree CoMoMCoefficientGrowth
 
-def sample (I : Input) (i : ℕ) := (retained I).getD i 0
+noncomputable def sample (I : Input) (i : ℕ) := (retained I).getD i 0
 
 theorem sample_ready (I : Input) (j i : ℕ) (hi : i < (retained I).length)
     {k : ℕ} (hk : hasCoverAtMost I k) :
