@@ -10,7 +10,39 @@ and [source](preprints/general-urm-treewidth/paper.tex) cover the
 [forest dossier](research/reports/2026-11-29-general-urm-treewidth/README.md)
 and its counting companion, with the canonical reduction in Section 7.
 
-## What the proof establishes
+## Successor from dd51c217a724
+
+**PARTIAL.** Master `0129199622` was already included. The successor adds
+22 theorems in six files, including 19 in the dossier (54 total there).
+
+| Module | Verified result |
+|---|---|
+| `URMForestLift` | An occurrence-indexed forest has a bridge test for each retained edge and spans each input edge at its own threshold. Splitting an edge with the weaker half first preserves this certificate, all old threshold connections and the selected loss test. |
+| `URMRecompression` | Recorded subdivisions and pendant restorations compose with a left inverse. On a shared vertex type, parent bridge tests and spanning of the retained child edges suffice for the full join. |
+| `URMKotzigTransfer` | For a finite simple graph and adjacent involution, canonical cohort feasibility is equivalent to uniqueness among adjacent involutions. The proof derives the dossier Kotzig premise from canonical hereditary uniqueness and Kotzig. |
+| `MathProofs.URMTreewidth.Mandatory` | `recoverRequired_spec` verifies an optimal signed witness or infeasibility for required edges within a selectable list. The bonus exceeds twice the sum of absolute selectable weights. |
+| `URMOptimumFilter` | Equal-best product rule for a Cartesian join with an upper bound and attained child maxima, plus root filtering given cancellation within each matching fiber. |
+| `URMUnrank` | Exact counts under required and allowed sets give a bijection between valid indices and members of the conditioned family. Uniform indices therefore suffice for uniform sampling. |
+
+With Lean 4.35.0 the successor used the predecessor's unchanged import
+artifacts and freshly compiled all six files at trust zero. Each passed
+individual kernel replay from imports. All 22 theorem axiom queries
+used only subsets of `propext`, `Classical.choice`, `Quot.sound`.
+The six files contain no proof placeholders, native decision calls or
+custom axioms. All six unchanged Python comparisons passed again with
+the observations below. They test the Python algorithms independently.
+Two cached Tectonic renders agreed on the 10-page PDF, SHA-256
+`c95ae262eba4dd19d22cac9f0a33f98e33f6c1d5a5f14f88979a72b8d5474e80`.
+
+For reproduction, build `MathProofs.URMTreewidth.Mandatory` in the
+Lean project. The updated dossier driver lists the module order.
+For trust-zero checking use `lean --trust=0 -R ROOT -o OUT/NAME.olean ROOT/NAME.lean`
+with OUT first on the project Lean path, followed by `leanchecker NAME`
+with the toolchain library on that path. Use the dossier as ROOT for
+the five standalone modules and the Lean project for Mandatory with
+its qualified module path. The successor checks used direct commands.
+
+## Predecessor results at dd51c217a724
 
 For a finite linearly ordered vertex type, simple graph, valid nice
 decomposition and integer weights, the mask limits selectable edges while
@@ -38,7 +70,7 @@ Kotzig internally. Prefix connectivity, one degree-two suppression,
 order refinement, batch cancellation and signed interleaving in the
 dossier are local results.
 
-## Reproduction and checks
+## Predecessor reproduction and checks
 
 Lean 4.35.0, fresh project outputs with the pinned dependency cache.
 Use the Lean project in `lean/` and build `MathProofs.URMTreewidth.Recover`
@@ -73,12 +105,17 @@ custom axiom declarations. Two cached Tectonic renders produced the same
 
 ## Remaining scope
 
-The explicit compressed-forest lift, deterministic recompression and
-correspondence of the four forest transitions to full witnesses remain
-written arguments. The canonical DP uses different boundary tables.
-No Lean theorem here implements the signed optimum counting filter,
-conditioned unranking or sampling. The mask cannot enforce mandatory
-edges. Decomposition construction, bit costs, the linear-time backpointer
-version and the ETH lower bound remain outside this proof. The external
+The lift assumes a recorded sequence. Constructing that sequence from
+arbitrary terminal forests, treating isolated components, proving the
+size bound and deterministic canonical tie handling, connecting the
+certificate to the chosen Kruskal execution, and proving full witness
+correspondence for introduce vertex, introduce edge, forget and join
+remain open. The canonical DP uses different boundary tables.
+
+The signed cell decomposition, projection and cancellation for the
+whole DP, transition compatibility and the exact conditioned count
+oracle remain unverified. The bijection does not generate random bits.
+Decomposition construction, end-to-end bit costs, linear backtracking
+and ETH transfer also remain outside this proof. The external
 lower bound and general-graph question are in
 [Philip and Vågset, Table 1 and Section 5](https://arxiv.org/html/2603.05406v2#S5).

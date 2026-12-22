@@ -322,13 +322,25 @@ and is not presented as the fixed-parameter implementation.
 Lean verifies the earlier-prefix Kruskal connectivity invariant,
 threshold connectivity under degree-two minimum-capacity suppression,
 and preservation of matching-edge survival under the tied-rank refinement.
-The four-file rank bundle now ties these ideas to the actual survivor-graph certificate:
-canonical incremental cohorts are equivalent to exclusive survivor bridges,
-and their success implies uniqueness of the given perfect matching. The
-reverse derivation of ranks is proved from the explicit premise that each
-nonempty matching-closed induced subgraph has an exposed matching bridge.
-The dossier files do not prove Kotzig’s theorem, general forest
-lifting, or the entire dynamic program and bit bound. No priority assertion:
+For a finite simple graph with a given matching involution, the
+cohort certificate is now equivalent to uniqueness. The reverse direction
+translates the involution into an edge set, uses hereditary uniqueness on
+each closed subset, and applies the canonical Kotzig theorem.
+
+For the lift, Lean uses distinct edge identities and a certificate consisting
+of a bridge test for every retained edge and threshold spanning for every
+input edge. Subdivision keeps the stronger half and transfers the old
+decision to the weaker half, with the orientation fixed in a tie.
+Restoring a pendant edge always keeps it. These operations compose,
+preserve the certificate, reflect selected losses exactly and preserve
+threshold paths on the original vertices. At a join on a common vertex
+set, a parent forest passing the bridge test and spanning the retained
+child edges at their scores also spans every original child edge at
+its score. The inverse recovers the original
+decisions given the reduction history. This leaves the construction of
+that history from a terminal forest and its use in the four transitions
+outside the proof. The full bit bound also remains open in Lean.
+No priority assertion:
 indexed searches were repeated, but live Google results were not
 inspectable in the research environment.
 
@@ -379,3 +391,11 @@ $$
 $$
 This count assumes tabulation and excludes bit costs, list processing,
 and decomposition construction.
+
+For a required set $R$ and selectable set $A$, add
+$1+2\sum_{e\in A}|w(e)|$ to the weight of each required edge.
+Any feasible solution containing $R$ beats every solution missing a
+required edge, since the bonus exceeds the entire objective range.
+Among solutions containing $R$ it is a constant shift.
+In `Mandatory.lean`, `recoverRequired` returns an optimum
+or reports infeasibility if the recovered matching misses a requirement.
