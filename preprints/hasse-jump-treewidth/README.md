@@ -46,7 +46,7 @@ example (M : CostModel)
 
 ## Rebuilding the paper
 
-The source is LaTeX for Tectonic and uses only packages in its cached bundle. Two fresh builds with Tectonic 0.17.0 and a fixed timestamp produced identical PDFs (10 pages). From this directory, let `S` be a fresh absolute scratch directory on the project volume.
+The source is LaTeX for Tectonic and uses only packages in its cached bundle. Two fresh builds with Tectonic 0.17.0 and a fixed timestamp produced identical PDFs (11 pages). From this directory, let `S` be a fresh absolute scratch directory on the project volume.
 
 ```bash
 set -euo pipefail
@@ -67,8 +67,8 @@ sha256sum "$src/paper.tex" "$src/paper.pdf"
 
 | File | SHA-256 |
 |---|---|
-| [paper.tex](paper.tex) | `44b860d6cb9fb10656ab507f9254340ae7e096b01914e12052e5985382e2578a` |
-| [paper.pdf](paper.pdf) | `bf4a4f7605bb66204de9fd7290873250ba93652d96a30b15199c5118e5cf344a` |
+| [paper.tex](paper.tex) | `998cfb5f2b1e8ea5e6af9c60fec889e2a369a6d24aafc51a494153737204bbe9` |
+| [paper.pdf](paper.pdf) | `9a394a902346be6ef7b5bd6577c6178b510f9167b2c2398b7cf17a0b2885248e` |
 
 ## Citation
 
@@ -86,3 +86,7 @@ sha256sum "$src/paper.tex" "$src/paper.pdf"
 ## Path blocks and weights (tranche 6)
 
 For a subset of covers, `path_block` in `MathProofs.HasseJump.Contraction` characterizes simultaneous realization by the degree bounds and acyclicity of the contracted digraph. The blocks include isolated vertices. `feasible_iff_realized` permits extra bumps, and `labels_iff_rat` relates natural and rational levels. For natural weights, `weighted_optimum` gives an extension whose bump set maximizes both objectives. The programme and its cost bound still concern the unweighted value.
+
+## Computing the covers (tranche 7)
+
+Given the order matrix and a valid schedule of depth d, `runOrder` computes the greatest number of bumps, including on the empty order. Its time bound in every cost model is `C ((Q(d+2)+1)(n+1))^E` for n vertices. This includes cover extraction and state generation. Constructing the schedule remains outside the bound.
