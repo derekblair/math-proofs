@@ -263,4 +263,77 @@ theorem forest_of_order (R : V → V → Prop) (re : ∀ x, R x x)
   change (A x).erase x = ∅ at this
   rw [← card_erase_add_one (self x), this, card_empty]
 
+omit [Fintype V] in
+theorem common_path {p : V → Option V} {x y z : V}
+    (h : Anc p x y) (k : Anc p x z) : Anc p y z ∨ Anc p z y := by
+  induction h using Relation.ReflTransGen.head_induction_on with
+  | refl => exact Or.inl k
+  | head h a ih =>
+    rcases k.cases_head with rfl | ⟨w, hw, hwz⟩
+    · exact Or.inr (.head h a)
+    · obtain rfl := Option.some.inj (h.symm.trans hw)
+      exact ih hwz
+
+omit [Fintype V] in
+theorem ancestor_depth (F : ElimForest V G d) {x y : V} (h : Anc F.parent x y) :
+    x = y ∨ F.depth y < F.depth x := by
+  induction h with
+  | refl => exact Or.inl rfl
+  | tail _ h ih =>
+    right
+    have := F.depth_parent _ _ h
+    rcases ih with rfl | h <;> omega
+
+/-- Replace each node by a chain of the vertices whose highest bag is that node.
+The index of a vertex breaks ties within one node. -/
+theorem forest_of_decomposition (D : Decomposition G t) :
+    ∃ F : ElimForest V G (D.height * (t + 1)), ∀ x y,
+      Anc F.parent x y → Anc D.forest.parent (D.home x) (D.home y) := by
+  classical
+  let idx := Fintype.equivFin V
+  let R := fun x y => Anc D.forest.parent (D.home x) (D.home y) ∧
+    (D.home x = D.home y → idx y ≤ idx x)
+  have cmp {i x y} (hx : Anc D.forest.parent i (D.home x))
+      (hy : Anc D.forest.parent i (D.home y)) : R x y ∨ R y x := by
+    by_cases he : D.home x = D.home y
+    · rcases le_total (idx y) (idx x) with h | h
+      · exact Or.inl ⟨by rw [he]; exact .refl, fun _ => h⟩
+      · exact Or.inr ⟨by rw [he]; exact .refl, fun _ => h⟩
+    exact (common_path hx hy).imp (fun h => ⟨h, fun e => (he e).elim⟩)
+      (fun h => ⟨h, fun e => (he e.symm).elim⟩)
+  have antisymm {i j} (h : Anc D.forest.parent i j) (k : Anc D.forest.parent j i) : i = j := by
+    rcases ancestor_depth D.forest h with e | a
+    · exact e
+    rcases ancestor_depth D.forest k with e | b
+    · exact e.symm
+    omega
+  have tr : ∀ {x y z}, R x y → R y z → R x z := by
+    intro x y z a b
+    refine ⟨a.1.trans b.1, fun e => ?_⟩
+    have h := antisymm a.1 (show Anc D.forest.parent (D.home y) (D.home x) by rw [e]; exact b.1)
+    exact (b.2 (h.symm.trans e)).trans (a.2 h)
+  have anti : ∀ {x y}, R x y → R y x → x = y := by
+    intro x y a b
+    have e := antisymm a.1 b.1
+    exact idx.injective (le_antisymm (b.2 e.symm) (a.2 e))
+  have edge : ∀ x y, G x y → R x y ∨ R y x := by
+    intro x y h
+    obtain ⟨i, hx, hy⟩ := D.edge x y h
+    exact cmp (D.above i x hx) (D.above i y hy)
+  have bound (x) (s : Finset V) (hs : ∀ y ∈ s, R x y) : s.card ≤ D.height * (t + 1) := by
+    let := D.finite
+    let := Fintype.ofFinite D.Node
+    let A := ancestorBag D.forest (D.home x)
+    have sub : s ⊆ A.biUnion D.bag := fun y hy =>
+      mem_biUnion.mpr ⟨D.home y, (mem_ancestorBag _ _ _).mpr (hs y hy).1, D.occurs _⟩
+    calc
+      s.card ≤ (A.biUnion D.bag).card := card_le_card sub
+      _ ≤ ∑ i ∈ A, (D.bag i).card := card_biUnion_le
+      _ ≤ ∑ _i ∈ A, (t + 1) := sum_le_sum fun i _ => D.small i
+      _ = A.card * (t + 1) := by simp
+      _ ≤ _ := Nat.mul_le_mul_right _ ((card_ancestorBag _ _).trans (D.forest.depth_le _))
+  obtain ⟨F, hF⟩ := forest_of_order R (fun _ => ⟨.refl, fun _ => le_rfl⟩) tr anti
+    (fun a b => cmp a.1 b.1) edge bound
+  exact ⟨F, fun x y h => ((hF x y).mp h).1⟩
+
 end HasseJump
