@@ -1682,7 +1682,7 @@ residue budget (\code{Hier.signed\_schedule\_words}); Section 32 bounds it
 by that bound times the abstract budget at exponent three, at two rates.
 
 \head{What remains.} A uniform adjugate at the stipulated exponent,
-including singular matrices, is not formalized (Section 31). Regime
+below three remains open (Section 33). Regime
 selection, memory, addresses, control, the row conversions and the encoding and normalization of Section 17 are not
 charged; no end-to-end bit-time theorem follows.
 \page{An implemented determinant on residue words}
@@ -1853,8 +1853,8 @@ $d^2\,\code{detCost}\,b\,d$ columns. Including one reduction of the Gram
 matrix gives at most $4d^5$ cubes of the word rate
 (\code{Bits.gramCofactorWords\_spec}). Feeding these words gives the
 numerator modulo every prime that fits (\code{Bits.feed\_gramCofactorWords}).
-The plan still uses the cubic route on good primes. A uniform bound at
-the stipulated exponent and an end-to-end bit-time theorem remain open.
+The plan keeps the good-prime route. Section 33 gives a cubic bound
+on residue words for all primes, including singular reductions.
 \page{The stored tables and strips as words}
 
 \head{The stored tables.} The stored table of a plan is reconstructed
@@ -2019,30 +2019,74 @@ times any rate above the word rate of the plan and that price
 (\code{Hier.runDirectColumns\_le\_budget},
 \code{Hier.signed\_schedule\_direct\_budget}), with the exact signed total.
 
-\head{The run with the layout.} The host can be charged the laid shared
-reduction of its stored strips instead (\code{Hier.laidSharedColumns}); by
-the laid direct route that stays within a quarter of the row rate over the
-host for every prime of the list at any rate above two cubes of the word rate
-and twice the address width plus two
-(\code{Hier.laidSharedColumns\_direct\_le}). The run with that layout, the
-plan once, the laid shared reduction once and the residues of the list
-(\code{Hier.runLaidColumns}), stays for at least two primes within $T$ times
-the abstract budget at exponent three times any rate above the word rate of
-the plan and that price (\code{Hier.runLaidColumns\_le\_budget}), and over
-the chosen primes within the prime count bound times the budget times the
-larger of the two. This is the two-rate bound of the run, now with the
-traffic, the addresses and the control of whichever route the shared
-reduction takes.
+\head{The run with the layout.} Let $g$ cover the plan rate and the
+laid price $2\,\mathrm{perCube}(b,k)+2a+2$. Per prime, the direct route
+bounds the shared reduction by a quarter of the row allowance at $g$
+(\code{Hier.laidSharedColumns\_direct\_le}). For $T\ge2$ and at most
+$T$ primes, \code{Hier.runLaidColumns} charges the plan and reduction
+once, including the traffic, addresses and control of the selected route.
+The run fits $T$ times the schoolbook budget times $g$
+(\code{Hier.runLaidColumns\_le\_budget}).
 
-\head{What remains.} The remainder tree at the framed rate $\rho$, whose
-constant is large against a cube of the word rate, is the dearer route on
-every grid of widths and hosts that the independent check of the verification
-record tried, laid out or not; its bound is kept for wide lists, and the
-choice between the two routes is made by the laid bounds. The pivots of
-Section 31 are searched in the order of the rows and of the pending columns,
-with no sparse or blocked schedule. The memory, addresses and control of the
-plan, of the words formed from the residues and of the traversal, the other
-regime selections and the encoding and normalization of Section 17 are not
-charged, and no end-to-end bit-time theorem follows.
-\end{document}
+\head{One residue.} For a single positive modulus at most $2^b$, take
+$g$ at least twice the plan rate and at least the same laid price.
+Charge the plan at $g/2$. Half the row allowance remains, a quarter
+for the laid reduction and a quarter for conversion inside the residue.
+The path and traversal part uses $g$. This gives one budget times $g$
+(\code{Hier.singletonLaidColumns\_le\_budget}). This charge alone does
+not guarantee enough moduli for signed reconstruction.
+
+\head{What remains.} The direct bound won on every grid checked.
+The tree remains an option for wide lists. Plan and traversal memory,
+addressing and control, residue conversion traffic, other regime choices
+and output encoding and normalization still lack a joint bit bound.
+
+\page{A cubic adjugate at every prime}
+
+Let $A$ have order $d$ over $\mathbb F_p$, with $p\le 2^b$ prime. Write
+$C=\operatorname{adj}(A)$ and $P=\mathrm{perCube}(b,k)$ for the column
+rate of Section 15. Given the residue words of $A$, the procedure
+\code{Bits.uniformAdjW} returns the words of $C$ within $b+22d^3P$
+columns (\code{Bits.uniformAdjW\_spec}). It computes the determinant
+once and tests its word for zero. A nonzero answer uses the inverse and
+scaling of Section 31. This includes order zero, where the test still
+costs $b$ columns.
+
+\head{Reading a dependence.} Suppose $\det A=0$. The augmented run of
+Section 31 must stop on a row without a pivot. Otherwise the right block
+in pivot order would be a left inverse. If $q$ columns remain, the failed
+row has index $d-q$ in the original zero-based row order, since each
+successful step consumes one row and one column. On this row the pending
+columns vanish by the failed search and the completed columns vanish
+because their units occupy processed rows. The right block is invertible.
+Its corresponding row $v$ is therefore nonzero and satisfies $vA=0$
+(\code{Bits.gj\_stops}). A scan finds $j$ with $v_j\ne0$.
+Repeat on $A^\top$ to obtain $uA^\top=0$ and $u_i\ne0$
+(\code{Bits.dependencyW\_spec}).
+
+\head{One cofactor suffices.} Replace row $j$ of the identity by $v$ to
+obtain $T$. Expansion gives $\det T=v_j$. Row $j$ of $TA$ vanishes,
+so only column $j$ of its adjugate can survive. That column agrees with
+column $j$ of $C$ because its minors omit the changed row. Consequently
+\[
+  C_{xj}v_y=(\operatorname{adj}(TA)T)_{xy}
+  =(C\operatorname{adj}(T)T)_{xy}=v_j C_{xy}.
+\]
+Apply the same identity to $A^\top$ to get $C_{ij}u_x=u_i C_{xj}$.
+Thus the full output is
+\[
+   C_{xy}=(C_{ij}u_i^{-1}v_j^{-1})u_xv_y
+   \qquad(\code{Bits.singular\_outer}).
+\]
+Only the two selected coordinates are inverted. If the cofactor vanishes,
+the formula returns the zero matrix without a rank test.
+
+\head{Columns.} Each stopped run costs at most $4d^3P$ plus $bd$ for
+the coordinate scan. One row replacement costs at most $3d^3P$.
+The two reciprocals with their scaling products cost at most $2P$,
+and the entries cost at most $2d^2P$. Since $d\ge1$ in this branch,
+these charges fit $19d^3P$ (\code{Bits.singularW\_spec}). The initial
+determinant and test add $3d^3P+b$. This counts arithmetic on supplied
+words. Indexing, transposition traffic and storage remain outside the
+charge. The reconstruction plan still avoids singular primes.
 \end{document}
