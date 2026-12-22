@@ -3,34 +3,45 @@ import MathProofs.Erdos151.RamseySevenCover
 /-! Remove the second ordering of each distinct pair from the remaining tests. -/
 namespace Erdos151
 
+section
+
+local instance Cnt.decRepeated37 (ts : List ℕ) : Decidable (Cnt.Repeated37 ts) := by
+  unfold Cnt.Repeated37
+  infer_instance
+
+local instance Cnt.decDistinct37 (ts : List ℕ) : Decidable (Cnt.Distinct37 ts) := by
+  unfold Cnt.Distinct37
+  infer_instance
+
+local instance Cnt.decTopPairs (ts : List ℕ) : Decidable (Cnt.TopPairs ts) := by
+  unfold Cnt.TopPairs
+  infer_instance
+
+local instance Cnt.decLowerPairs0 (ts : List ℕ) : Decidable (Cnt.LowerPairs0 ts) := by
+  unfold Cnt.LowerPairs0
+  infer_instance
+
+local instance Cnt.decLowerPairs1 (ts : List ℕ) : Decidable (Cnt.LowerPairs1 ts) := by
+  unfold Cnt.LowerPairs1
+  infer_instance
+
+local instance Cnt.decLowerPairs2 (ts : List ℕ) : Decidable (Cnt.LowerPairs2 ts) := by
+  unfold Cnt.LowerPairs2
+  infer_instance
+
+local instance Cnt.decFourPairs (ts : List ℕ) : Decidable (Cnt.FourPairs ts) := by
+  unfold Cnt.FourPairs
+  infer_instance
+
 set_option maxHeartbeats 4000000 in
 set_option maxRecDepth 4096 in
 /-- The pair tables exhaust the unordered choices at the two vectors with four fours. -/
 theorem Cnt.four_pairs_complete :
     ∀ a ∈ Prof.masks.drop 15, ∀ b ∈ Prof.masks.drop 15, a ≤ b →
       Cnt.Repeated37 [a,b] ∨ Cnt.Distinct37 [a,b] ∨ Cnt.FourPairs [a,b] := by
-  letI (ts : List ℕ) : Decidable (Cnt.Repeated37 ts) := by
-    unfold Cnt.Repeated37
-    infer_instance
-  letI (ts : List ℕ) : Decidable (Cnt.Distinct37 ts) := by
-    unfold Cnt.Distinct37
-    infer_instance
-  letI (ts : List ℕ) : Decidable (Cnt.TopPairs ts) := by
-    unfold Cnt.TopPairs
-    infer_instance
-  letI (ts : List ℕ) : Decidable (Cnt.LowerPairs0 ts) := by
-    unfold Cnt.LowerPairs0
-    infer_instance
-  letI (ts : List ℕ) : Decidable (Cnt.LowerPairs1 ts) := by
-    unfold Cnt.LowerPairs1
-    infer_instance
-  letI (ts : List ℕ) : Decidable (Cnt.LowerPairs2 ts) := by
-    unfold Cnt.LowerPairs2
-    infer_instance
-  letI (ts : List ℕ) : Decidable (Cnt.FourPairs ts) := by
-    unfold Cnt.FourPairs
-    infer_instance
   decide +kernel
+
+end
 
 /-- No coverage input is needed at 444421 or 444430. -/
 theorem Cnt.four_equal_group {v ts : List ℕ}
