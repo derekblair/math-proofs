@@ -44,6 +44,8 @@ import MathProofs.ATSPCore.CellCompact
 import MathProofs.ATSPCore.CellShareWord
 import MathProofs.ATSPCore.CellShareFall
 import MathProofs.ATSPCore.CellCallRecovery
+import MathProofs.ATSPCore.CellFoldGen
+import MathProofs.ATSPCore.CellTemplate
 
 /-! Exact structured-core tour solver and component bounds.
 See the preprint and verification record for resource assumptions. -/

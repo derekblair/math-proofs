@@ -99,4 +99,29 @@ theorem templateGen_run [DecidableEq A] (p : Cmd A) (s : Store (TemplateRoom A k
   unfold templateGate templateRead
   cases templateSource p x <;> simp [hs]
 
+lemma template_top (p : Cmd A) (h : ∀ j < p.top, dim j < 2^v) :
+    (instantiateCmd loc dim p).top ≤ 2^v := by
+  induction p with
+  | nop | gate => exact Nat.zero_le _
+  | seq a b ha hb | test _ a b ha hb =>
+    simp only [Cmd.top] at h
+    exact max_le (ha fun j hj => h j (by omega)) (hb fun j hj => h j (by omega))
+  | loop j a p ih =>
+    simp only [Cmd.top] at h
+    exact max_le (h j (by omega)) (ih fun i hi => h i (by omega))
+
+theorem template_exact [DecidableEq A] (p : Cmd A) (s : Store (TemplateRoom A k v r))
+    (hs : ∀ a, s (.inl a) = paramBit loc dim a) (hk : p.size ≤ k)
+    (hd : ∀ j < p.top, dim j < 2^v) :
+    ∃ t, Runs (templateGen k v r p) s t (treeCount r k v) ∧
+      ∀ q : Cmd (Fin r), q.size ≤ k → q.top ≤ 2^v →
+        ((∀ x, t (.inr x) = treeImage k v id q x) ↔ q = instantiateCmd loc dim p) := by
+  obtain ⟨t,run,out,_⟩ := templateGen_run loc dim p s hs
+  refine ⟨t,run,fun q hq ht => ⟨fun e => ?_,fun h => h.symm ▸ out⟩⟩
+  refine image_unique (lay := id) (fun _ _ _ a _ => ⟨a,rfl⟩)
+    (fun _ _ _ a _ => ⟨a,rfl⟩) hq ?_ ht (template_top loc dim p hd)
+    (funext fun x => (e x).symm.trans (out x))
+  rw [← nodes_length, template_nodes, List.length_map, nodes_length]
+  exact hk
+
 end ATSPCore.Build

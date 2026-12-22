@@ -2869,6 +2869,17 @@ import MathProofs.ATSPCore
 #print axioms ATSPCore.Cells.recovery_implements
 #print axioms ATSPCore.Cells.direct_recovery
 #print axioms ATSPCore.Cells.recovery_calls
+#print axioms ATSPCore.Build.fold_value
+#print axioms ATSPCore.Build.fold_slot
+#print axioms ATSPCore.Build.foldBit_eq
+#print axioms ATSPCore.Build.foldGen_size
+#print axioms ATSPCore.Build.foldGen_run
+#print axioms ATSPCore.Build.template_nodes
+#print axioms ATSPCore.Build.templateSource_ok
+#print axioms ATSPCore.Build.templateGen_size
+#print axioms ATSPCore.Build.templateGen_run
+#print axioms ATSPCore.Build.template_top
+#print axioms ATSPCore.Build.template_exact
 #print axioms ATSPCore.Cells.cell_direct_fallback
 #print axioms ATSPCore.Cells.recovery_unique
 #print axioms ATSPCore.Cells.nested_recovery
@@ -2936,7 +2947,8 @@ def generatedPrograms : List Name :=
     ``ATSPCore.Cells.compactBody, ``ATSPCore.Cells.compactRecover,
     ``ATSPCore.Cells.unitBody, ``ATSPCore.Cells.shareEval,
     ``ATSPCore.Cells.fallBody, ``ATSPCore.Cells.shareFall,
-    ``ATSPCore.Cells.firstBody, ``ATSPCore.Cells.shareFirst]
+    ``ATSPCore.Cells.firstBody, ``ATSPCore.Cells.shareFirst,
+    ``ATSPCore.Build.foldGen, ``ATSPCore.Build.templateGen]
 
 /-- Inspect all imported declarations of the library, including auxiliary names. -/
 def auditATSPCore : CoreM Unit := do
@@ -2956,7 +2968,7 @@ def auditATSPCore : CoreM Unit := do
           unless used.contains ax do used := ax :: used
         checked := checked + 1
       IO.println s!"{name} {data.constNames.size}"
-  if modules != 193 || checked == 0 then throwError "Unexpected scope {modules} / {checked}"
+  if modules != 195 || checked == 0 then throwError "Unexpected scope {modules} / {checked}"
   for n in generatedPrograms do
     if isNoncomputable env n || (IR.findEnvDecl env n).isNone then
       throwError "{n} has no compiled code"
