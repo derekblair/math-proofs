@@ -737,5 +737,5 @@ open Lean
           unless seen.contains a do seen := seen.push a
       if (`MathProofs.HasseJump).isPrefixOf name then
         IO.println s!"checked {name} {data.constNames.size} {thms - before}"
-  if mods != 64 || decls == 0 then throwError "Expected 64 project modules, found {mods}"
+  if mods != 65 || decls == 0 then throwError "Expected 65 project modules, found {mods}"
   IO.println s!"modules={mods} declarations={decls} theorems={thms} axioms={seen}"
