@@ -82,3 +82,40 @@ end URMForestLift
 #print axioms URMForestLift.pendant
 #print axioms URMForestLift.subdivision
 #print axioms URMForestLift.Lift.thenLift
+
+namespace URMForestLift
+variable {E F V W : Type*} [LinearOrder W]
+
+/-- Substitute threshold paths for the edges of a child. The parent
+may contain additional occurrences from another child or a new edge. -/
+theorem substitute {p : E → V × V} {w : E → W} {s : E → Prop}
+    (g : Greedy p w s) {q : F → V × V} {v : F → W} {r : F → Prop}
+    (h : ∀ e, s e → Path q (fun f => r f ∧ w e ≤ v f) (p e).1 (p e).2)
+    (i : E) : Path q (fun f => r f ∧ w i ≤ v f) (p i).1 (p i).2 := by
+  apply transport id _ (g.span i)
+  intro j hj
+  apply transport id _ (h j hj.1)
+  exact fun f hf => direct f ⟨hf.1,hj.2.trans hf.2⟩
+
+/-- On the common vertex universe after gluing, the parent bridge test
+and spanning tests for just the retained child occurrences suffice for
+the full union. The sum tags keep parallel occurrences distinct. -/
+theorem joinGreedy {p : E → V × V} {w : E → W} {s : E → Prop}
+    {q : F → V × V} {v : F → W} {r : F → Prop}
+    (a : Greedy p w s) (b : Greedy q v r) (k : E ⊕ F → Prop)
+    (bridge : ∀ i, k i → ¬ Path (Sum.elim p q) (fun e => k e ∧ e ≠ i)
+      (Sum.elim p q i).1 (Sum.elim p q i).2)
+    (span : ∀ i, Sum.elim s r i →
+      Path (Sum.elim p q) (fun e => k e ∧ Sum.elim w v i ≤ Sum.elim w v e)
+        (Sum.elim p q i).1 (Sum.elim p q i).2) :
+    Greedy (Sum.elim p q) (Sum.elim w v) k := by
+  refine ⟨bridge,?_⟩
+  rintro (i|j)
+  · exact substitute a (q := Sum.elim p q) (v := Sum.elim w v) (r := k)
+      (fun e => span (.inl e)) i
+  · exact substitute b (q := Sum.elim p q) (v := Sum.elim w v) (r := k)
+      (fun e => span (.inr e)) j
+
+end URMForestLift
+#print axioms URMForestLift.substitute
+#print axioms URMForestLift.joinGreedy
