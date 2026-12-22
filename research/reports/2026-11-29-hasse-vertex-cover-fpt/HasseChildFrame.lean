@@ -53,4 +53,67 @@ theorem shift (h : (I :: J :: P :: B :: O :: C :: X :: T :: U :: u.list).Nodup)
   simpa only [rows_add, rows_length, packed] using
     addTable_runs h hw (rows r p) (rows r q) (by simp [rows_length]) hp hb hi hj ho hc hx ht hu clear
 
+open CoMoMSquareSystem
+
+/-- Local frame invariant. Negative coordinates can lose at most one
+slot count per level, even on branches that later return zero. -/
+def Range (R M n r : ℕ) (p : Alphabet r → ℤ) : Prop :=
+  ∀ i, -(((R-r)*M : ℕ) : ℤ) ≤ p i ∧ p i ≤ n
+
+theorem range_root (R M n : ℕ) (p : Alphabet R → ℕ) (h : ∀ i, p i ≤ n) :
+    Range R M n R (fun i => p i) := by
+  intro i
+  simp [h i]
+
+theorem range_child {R M n r : ℕ} {p : Alphabet (r+1) → ℤ}
+    (h : Range R M n (r+1) p) (hr : r+1 ≤ R) (a : OffsetLE (Alphabet r) M) :
+    Range R M n r (inactiveTarget (fun i => p (.inl i)) a.val) := by
+  intro i
+  have hu : a.val i ≤ M :=
+    (Finset.single_le_sum (f := a.val) (fun _ _ => Nat.zero_le _) (Finset.mem_univ i)).trans a.prop
+  have hb := h (.inl i)
+  rw [inactiveTarget_apply, show R-r = R-(r+1)+1 by omega, Nat.add_mul, Nat.one_mul]
+  omega
+
+theorem descend (h : (I :: J :: P :: B :: O :: C :: X :: T :: U :: u.list).Nodup)
+    {w r : ℕ} (hw : 0 < w) (p : Alphabet (r+1) → ℤ) (a : Alphabet r → ℕ)
+    {s : Store K} (hp : s P = packed w r (fun i => p (.inl i)))
+    (hb : s B = packed w r (fun i => -(a i : ℤ)))
+    (hi : s I = unary w) (hj : s J = []) (ho : s O = []) (hc : s C = [])
+    (hx : s X = []) (ht : s T = []) (hu : s U = []) (clear : u.Clear s) :
+    Runs (addTable I J P B O C X T U u) s
+      (s[P ↦ packed w r (inactiveTarget (fun i => p (.inl i)) a)]) (r*(25*w+23)+2) := by
+  have eq : ⇑(inactiveTarget (fun i => p (.inl i)) a) =
+      (fun i => p (.inl i) + -(a i : ℤ)) := by funext i; simp [sub_eq_add_neg]
+  rw [eq]
+  exact shift h hw r _ _ hp hb hi hj ho hc hx ht hu clear
+
+theorem ascend (h : (I :: J :: P :: B :: O :: C :: X :: T :: U :: u.list).Nodup)
+    {w r : ℕ} (hw : 0 < w) (p : Alphabet (r+1) → ℤ) (a : Alphabet r → ℕ)
+    {s : Store K} (hp : s P = packed w r (inactiveTarget (fun i => p (.inl i)) a))
+    (hb : s B = packed w r (fun i => (a i : ℤ)))
+    (hi : s I = unary w) (hj : s J = []) (ho : s O = []) (hc : s C = [])
+    (hx : s X = []) (ht : s T = []) (hu : s U = []) (clear : u.Clear s) :
+    Runs (addTable I J P B O C X T U u) s
+      (s[P ↦ packed w r (fun i => p (.inl i))]) (r*(25*w+23)+2) := by
+  simpa only [inactiveTarget_apply, sub_add_cancel] using
+    shift h hw r (inactiveTarget (fun i => p (.inl i)) a) (fun i => (a i : ℤ))
+      hp hb hi hj ho hc hx ht hu clear
+
+/-- Multiplicities in slot order, independent of the alphabet depth. -/
+theorem bump_slots {M : ℕ} (m : Fin M → ℕ) (k : Fin M) :
+    bump (List.ofFn m) k.val = List.ofFn (VertexCoverMoments.bump m k) := by
+  apply List.ext_getElem
+  · simp [length_bump]
+  intro j hj hj'
+  rw [getElem_bump]
+  simp only [List.getElem_ofFn, VertexCoverMoments.bump]
+  split
+  · rename_i he
+    subst j
+    simp
+  · rename_i he
+    rw [Function.update_of_ne (by intro eq; exact he (congrArg Fin.val eq.symm))]
+    simp
+
 end HasseCounting.Stack.Child

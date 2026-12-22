@@ -87,4 +87,43 @@ theorem exact_step (h : Ready R M n (r+1) D m p) (hk : Fintype.card K ≤ M)
   simp only [den, Int.cast_mul, Int.cast_add, Int.cast_one, Int.cast_natCast, ca]
   ring
 
+theorem point_nat {E : K → Alphabet r → ℚ} {q : Alphabet r →₀ ℤ}
+    (h : Ready R M n r E m q) :
+    ∃ y : ℕ, y < 2^bitBudget R M n ∧ Exec.point r E m q = y := by
+  rw [Exec.point_eq _ _ h.generic _ h.positive, ← batch_exact]
+  exact h.value
+
+theorem run_cells (h : Ready R M n (r+1) D m p) (s : ℕ) :
+    Exec.read (Exec.run (J := Alphabet r) D m (fun j => p (.inl j))
+      (Exec.point r (inactiveD D)) s) = cells D m p s := by
+  have g := h.generic
+  rw [Admissible] at g
+  induction s with
+  | zero =>
+    simp only [Exec.run, Exec.read_freeze, cells, update]
+    funext i
+    have eq := Exec.point_eq r (inactiveD D) g.2 _ (h.cell i).positive
+      (inactiveTarget (fun j => p (.inl j)) i.2.val)
+    rw [← batch_exact] at eq
+    exact eq
+  | succ s ih =>
+    simp only [Exec.run, Exec.advance, Exec.read_freeze, ih, Exec.rhs_eq]
+    exact Exec.stepSolve_eq _ _ _ (fun k => by exact_mod_cast h.positive k) g.1
+
+theorem integer_operands (h : Ready R M n (r+1) D m p) (s : ℕ) (hs : s ≤ n) :
+    ∃ (d : K → Alphabet r → ℤ) (z : K → ℤ) (x : Unknown (Alphabet r) K → ℤ),
+      (∀ k j, D k (.inl j) = d k j ∧ |d k j| ≤ entrySize R M n) ∧
+      (∀ k, D k (active (Alphabet r)) = z k ∧ |z k| ≤ entrySize R M n) ∧
+      (∀ i, cells D m p s i = x i ∧ |x i| < (2 : ℤ)^bitBudget R M n) := by
+  choose a ha ea using h.entries
+  have hc : ∀ i, ∃ y : ℕ, y < 2^bitBudget R M n ∧ cells D m p s i = y :=
+    h.stored s hs
+  choose y hy ey using hc
+  refine ⟨fun k j => a k (.inl j), fun k => a k (active (Alphabet r)), fun i => y i,
+    fun k j => ?_, fun k => ?_, fun i => ?_⟩
+  · simpa using And.intro (ea k (.inl j)) (ha k (.inl j))
+  · simpa using And.intro (ea k (active (Alphabet r))) (ha k (active (Alphabet r)))
+  · simp only [Int.cast_natCast, abs_of_nonneg (Int.natCast_nonneg _)]
+    exact ⟨ey i, by exact_mod_cast hy i⟩
+
 end HasseCounting.FrameSolve
