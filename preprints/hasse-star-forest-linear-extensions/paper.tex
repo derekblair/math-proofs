@@ -385,6 +385,13 @@ its last lower anchor neighbour and before its first upper one, when present.
 Only covers outside the anchors remain to test. Adding the smaller colour
 class of the remaining forest eliminates those tests but may add up to
 $\lfloor(n-K)/2\rfloor$ anchors. This gives no FPT bound.
+
+For a supplied Hasse vertex cover of size $K$, Lean reduces each of the
+$K!$ orders to zero or one interval query on $n+1$ labels. Insert a bottom
+anchor before the $K$ anchors. Each other label is a unit root, using the
+bottom for a missing lower endpoint and the cap for a missing upper one.
+Reject orders violating anchor windows or forwardness. The bottom is
+forced first, so deleting it recovers the original extension uniquely.
 Lean checks polynomial quadrature. For a cube polynomial of individual degrees below $n<p$,
 Lean counts one witness per copy of the weighted grid value modulo $p$.
 The one-hot encoding is injective and has weight $K+1$.
@@ -479,11 +486,11 @@ theorem cliqueCount\_reduction (H : SimpleGraph V) (hk : 2 $\le$ k) :\par
 The audit instantiates the theorems on the smallest fixture, including the
 volume $1/20$ of its order polytope and its six linear extensions, and the
 combinatorial half on the smallest network and the reconstruction on
-the one-edge graph, prints the axioms of 192 key statements and inspects
-every declaration of the thirty-seven imported project modules: 1610
-declarations, 1250 of them theorems, depending only on
-{\code propext}, {\code Classical.choice} and {\code Quot.sound}. Earlier runs checked 36 modules. A fresh trust-zero
-build and kernel replay cover the anchor partition.
+the one-edge graph, prints the axioms of 201 key statements and inspects
+every declaration of the forty imported project modules: 1667
+declarations, 1287 of them theorems, depending only on
+{\code propext}, {\code Classical.choice} and {\code Quot.sound}. Earlier runs checked 37 modules. A fresh trust-zero
+build and kernel replay cover the three new modules.
 
 \sub{Module map}
 {\noteformat
@@ -527,13 +534,30 @@ CliqueNetworkQuerySize&22&22&anchors, prime bound, query sizes, Theorem K\cr
 IntervalGrouping&16&9&grouped polynomial and ordered moment\cr
 CoefficientTable&33&25&integer rows, cell count and magnitude bound\cr
 AnchorPartition&33&22&anchor orders and interval constraints\cr
+WindowOracle&45&29&vertex cover conversion with one extra anchor\cr
+BoundedChain&6&4&bounded ternary sums and unique witnesses\cr
+FactorResidues&6&4&modular factor counts and vertex bound\cr
 GridWitness&9&4&grid multiplicities and one-hot encoding\cr
 \noalign{\vskip2pt}
-{\bf Total}&{\bf 1610}&{\bf 1250}&thirty-seven modules, three standard axioms\cr}
+{\bf Total}&{\bf 1667}&{\bf 1287}&forty modules, three standard axioms\cr}
 \par\vskip2pt
 
 
+\nextpage
 \sub{Scope}
+Two further steps of the promised reduction are checked separately.
+For a fixed input sequence $x$, initialize $q_0=b$ and impose
+$q_{i+1}=q_i+c_i(x_i)$ with nonnegative integer costs.
+These ternary tests have a unique solution in $[0,n]$ exactly when
+$b+\sum_i c_i(x_i)\le n$. This applies to costs $h$, $D-h$ for $h\le D$,
+and $1+h$. For supplied factors covering the variables, copying each
+local tuple by its least weight residue gives the factor sum modulo $p$
+as the count of compatible colorful choices modulo $p$. With $r$ factors
+of arity at most three and domains of size at most $n+1$, there are at
+most $r(n+1)^3(p-1)$ copied vertices. Assembling the chains into the
+interval factors and recovering the extension count remain open in Lean.
+
+
 The running time, treedepth and treewidth bounds and thus the hardness
 claim remain written. Neither the promised family's completeness nor the
 general \#W[P] upper bound is formalized in full. The regrouping assumes

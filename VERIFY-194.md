@@ -4,6 +4,29 @@
 
 [Paper](preprints/hasse-star-forest-linear-extensions/paper.pdf) · [TeX](preprints/hasse-star-forest-linear-extensions/paper.tex) · [Lean proof map](lean/docs/hasse-star-forest-linear-extensions.md) · [Entry modules](lean/MathProofs/HasseStarForest/StanleyIdentity.lean), [OracleResidue.lean](lean/MathProofs/HasseStarForest/OracleResidue.lean), [CliqueNetworkBijection.lean](lean/MathProofs/HasseStarForest/CliqueNetworkBijection.lean), [CliqueNetworkResidue.lean](lean/MathProofs/HasseStarForest/CliqueNetworkResidue.lean) · [Audit](lean/HasseStarForestAudit.lean) · [Original record](research/reports/2026-11-29-hasse-star-forest-hardness/README.md)
 
+## Tranche 7 update, 22 December 2026
+
+**PARTIAL** at Lean snapshot `aec1feece7`. [WindowOracle](lean/MathProofs/HasseStarForest/WindowOracle.lean) proves a bounded conversion for a supplied **Hasse vertex cover**. For $K$ supplied anchors on $n$ labels, `count_oracles` sums over the $K!$ orders. Each accepted order contributes the extension count of the reflexive-transitive closure of `IntervalStarHasse.Generator` with $K+1$ anchors, $n+1$ labels, unit items and no padding. Rejected orders contribute zero.
+
+* Insert a new anchor at index zero and shift the chosen order up one. Each nonanchor becomes a root. Use its last lower anchor as source, defaulting to zero, and its first upper anchor as destination, defaulting to the cap. This handles a label with neither neighbour as well as one-sided windows.
+* Check the windows on the anchors themselves and require all items to point forward. By `valid_of_windows` a failed check precludes any extension. By `respects` the lifted labelling respects the oracle precisely as required for an accepted order.
+* The new anchor precedes all other labels, including every root through its source. Thus its position is forced. Deleting it and shifting back inverts the lift, without a multiplicity factor (`bottom`, `lift_range`, `lift_inj`, `count_branch`).
+
+[BoundedChain](lean/MathProofs/HasseStarForest/BoundedChain.lean) proves that one initialization and $m$ ternary additions with nonnegative unary costs have a unique witness in $[0,n]$ exactly when the final sum is at most $n$. This handles an empty chain too. [FactorResidues](lean/MathProofs/HasseStarForest/FactorResidues.lean) takes a supplied covering factor system over a nonzero modulus $p$. The count of compatible local choices with least-residue multiplicities reduces to the sum of products of weights. For $r$ factors of arity at most three and domains of size at most $n+1$, the total number of copied vertices is at most $r(n+1)^3(p-1)$.
+
+For a feedback set the tranche 6 enlargement still depends on $n$. The proof does not encode general residual forests or even arbitrary residual stars with a parameter bound in the original $K$. Promised membership still needs assembly of the bounded chains into a covering system with $O(K^2)$ factors, proof of the interval-specific bounds, passage to a graph and modular recovery of the extension count, prime and CRT complexity, enumeration and bit costs. General #W[P] still needs the forest recurrence, ratio substitution, degree bounds, Boolean compilation, circuit size and recovery. Hardness still needs FPT running time and the treedepth and treewidth proofs.
+
+Append `WindowOracle`, `FactorResidues` and `BoundedChain` after `AnchorPartition` for reproduction. The changed modules were built from an archive with the previous 37 objects as prerequisites under the shared lock with trust zero and warnings as errors. The audit checks 201 named statements and all declarations. Replay with `leanchecker -v MathProofs.HasseStarForest.WindowOracle` and similarly for the other two modules. Only `propext`, `Classical.choice` and `Quot.sound` occurred.
+
+| Scope | Declarations | Theorems |
+|---|---:|---:|
+| WindowOracle | 45 | 29 |
+| FactorResidues | 6 | 4 |
+| BoundedChain | 6 | 4 |
+| All 40 modules | 1667 | 1287 |
+
+Two offline builds produced identical ten-page PDFs. SHA-256 is `90f3e075b9c8aa14b15995238808eb59a738214ece5a7ecbbe865c5ca5c0f33e` for the PDF and `ab1634151a4c4093326b99127e2c4fb7f8e37550f9744745560ff584e3d45904` for the TeX.
+
 ## Tranche 6 update, 22 December 2026
 
 **PARTIAL** at Lean snapshot `c0a1da804c`. [AnchorPartition](lean/MathProofs/HasseStarForest/AnchorPartition.lean) splits the extension count of any finite relation over all orders of any embedded set of anchors. The equivalence `split` compresses the anchor positions of a labelling to consecutive ranks. By `compress_eq` exactly one order accepts each extension. The inverse forgets the ranks. The sum in `count_split` includes incompatible orders with count zero.
@@ -163,7 +186,7 @@ Abbreviated as Lean, with implicit arguments dropped. The statements of Theorems
 These are the exact gaps between the record and a single Lean theorem "counting linear extensions is #W[1]-hard for the star-modulus parameter".
 
 1. **The parameterized complexity**: that the queries are built, the primes found and the lift computed in FPT time — the sizes are bounded in Lean by $f(k)\,\mathrm{poly}(n)$, but no machine model or running-time statement is formalized — and the treedepth $K+2$ and treewidth of the query posets; hence the resulting hardness by Hasse feedback vertex number, treedepth and treewidth. The deletion of the $K=k^2+1$ anchors to a star forest is in Lean (`deletedHasse_exact`); the graph parameters themselves are not defined there.
-2. **The completeness of the promised interval-star normal form** and **the #W[P] upper bound** with a supplied Hasse feedback set: see the tranche 6 update for the checked pieces and remaining gaps.
+2. **The completeness of the promised interval-star normal form** and **the #W[P] upper bound** with a supplied Hasse feedback set: see the tranche 7 update for the checked pieces and remaining gaps.
 
 The parameter bounds, the prime search, the Chinese remainder reconstruction and the passage from $k$-cliques to multicolored cliques were closed in the fourth pass (Theorems J and K). The combinatorial half of the first pass's list is closed in the third pass, for the network as `CliqueNetwork.Network` defines it; the two analytic gaps were closed in the second pass: the Fubini evaluation of the volume of the constructed polytope as the ordered moment of the oracle polynomial over $\prod d$ (`OracleResidue.volumeIdentity`) and Stanley's identity (`StanleyIdentity.volume_orderPolytope_eq`, `oracle_stanleyIdentity`). No theorem of the paper is conditional. The record was read end to end against the Lean that exists in the first pass; no error was found in it on paper. Checked by hand in that pass: the tag balance at the injectors (`H > 2`·cap forces one carry and one edge), the radix separations at the pair nodes ($2\,\mathrm{Amax}<C$) and the color nodes ($(k-1)\,\mathrm{Amax}<C$, with $C>k\,\mathrm{Amax}$), the variance identity forcing equal endpoint codes, the bound $S\ge 2WH>T$ from the two carries of payloads 0 and 1, the treedepth $K+2$ and height $2K+2$ of the query posets, and the bound $N^k$ on the multicolored clique count. The third pass checks in Lean the first five of these for the network as defined (`injector_nf`, `pair_nf`, `color_nf`, `T_le_sinkMass`; the equal endpoint codes through the record's local lemmas, which rest on `SelectableFlowMoments.encoded_moments_constant`, and the sink bound `T ≤ sinkMass` through all `U + 1` carries of the last injector, which include those of payloads 0 and 1); the treedepth and height of the query posets and the bound $N^k$ on the clique count remain hand-checked. The membership and upper-bound notes were read, not checked line by line.
 
