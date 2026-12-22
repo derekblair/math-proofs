@@ -115,37 +115,74 @@ theorem terminalTrial_good (k : ℕ) (D W Z A : Finset V) (wd : W ⊆ D)
   · simp only [kept,deleted,subset_iff,mem_filter,mem_inter,P,B,mem_sdiff] at src ⊢
     grind
 
-def patterns (W : Finset V) :=
-  (listing xs W).sublists ×ˢ (listing xs W).sublists
+/-- Assign each mark to the left, the right or the separator. -/
+def assignments : List V → List (List V × List V)
+  | [] => [([],[])]
+  | x :: l =>
+    let ps := assignments l
+    ps.map (fun p => (x :: p.1,p.2)) ++ ps.map (fun p => (p.1,x :: p.2)) ++ ps
+
+omit [DecidableEq V] in
+theorem assignments_length (l : List V) : (assignments l).length = 3^l.length := by
+  induction l with
+  | nil => simp [assignments]
+  | cons x l ih =>
+    simp only [assignments,List.length_append,List.length_map,ih,List.length_cons,pow_succ]
+    omega
+
+theorem assignments_mem (l : List V) (A B : Finset V) (d : Disjoint A B) :
+    (listing l A,listing l B) ∈ assignments l := by
+  induction l with
+  | nil => simp [assignments,listing]
+  | cons x l ih =>
+    rw [assignments]
+    simp only [List.mem_append]
+    by_cases a : x ∈ A
+    · have b := disjoint_left.mp d a
+      exact .inl (.inl (List.mem_map.mpr ⟨_,ih,by simp [listing,a,b]⟩))
+    by_cases b : x ∈ B
+    · exact .inl (.inr (List.mem_map.mpr ⟨_,ih,by simp [listing,a,b]⟩))
+    exact .inr (by simpa [listing,a,b] using ih)
+
+def patterns (W : Finset V) := assignments (listing xs W)
 
 include tot nd in
 theorem patterns_length (W : Finset V) :
-    (patterns xs W).length = 4^W.card := by
-  simp [patterns,List.length_product,list_size xs tot nd,← mul_pow]
+    (patterns xs W).length = 3^W.card := by
+  rw [patterns,assignments_length,list_size xs tot nd]
+
+def tryPattern (k : ℕ) (D W : Finset V) (p : List V × List V) :=
+  if 4*p.1.length ≤ 3*W.card ∧ 4*p.2.length ≤ 3*W.card then
+    let q := terminalTrial xs G k D W p
+    if good G k D W q then some q else none
+  else none
 
 def terminalCut (k : ℕ) (D W : Finset V) :=
-  (((patterns xs W).map (terminalTrial xs G k D W)).find? (good G k D W)).getD (∅,∅)
+  ((patterns xs W).findSome? (tryPattern xs G k D W)).getD (∅,∅)
 
 include tot nd in
 theorem terminalCut_good [Fintype V] {r : V → V → Bool} {t : ℕ}
     (h : Valid G r t) (D W : Finset V) (wd : W ⊆ D) :
     good G (t+1) D W (terminalCut xs G (t+1) D W) = true := by
   unfold terminalCut
-  cases e : List.find? _ _ with
-  | some q => exact List.find?_some e
+  cases e : List.findSome? _ _ with
+  | some q =>
+    obtain ⟨p,_,hp⟩ := List.exists_of_findSome?_eq_some e
+    simp only [tryPattern] at hp
+    split at hp <;> try contradiction
+    split at hp <;> try contradiction
+    cases hp
+    assumption
   | none =>
     obtain ⟨Z,sz,bal,_⟩ := balanced_bag G r h W
     obtain ⟨A,au,cl,sa,sb⟩ := group_components G W Z (D \ Z) bal sdiff_disjoint
-    have m (T : Finset V) : listing xs (T ∩ W) ∈ (listing xs W).sublists := by
-      have eq : listing xs (T ∩ W) = (listing xs W).filter fun x => decide (x ∈ T) := by
-        simp [listing,List.filter_filter]
-      rw [eq]
-      exact List.mem_sublists.mpr List.filter_sublist
-    exfalso
-    exact List.find?_eq_none.mp e _ (List.mem_map.mpr
-      ⟨_,List.mem_product.mpr ⟨m A,m ((D \ Z) \ A)⟩,rfl⟩)
-      (terminalTrial_good xs G tot nd _ D W Z A wd sz au cl sa sb)
-
+    have eq (T : Finset V) : listing (listing xs W) T = listing xs (T ∩ W) := by
+      simp [listing,List.filter_filter]
+    have m := assignments_mem (listing xs W) A ((D \ Z) \ A) sdiff_disjoint.symm
+    rw [eq,eq] at m
+    have bad := List.findSome?_eq_none_iff.mp e _ m
+    simp [tryPattern,list_size xs tot nd,sa,sb,
+      terminalTrial_good xs G tot nd _ D W Z A wd sz au cl sa sb] at bad
 
 theorem network_length (k : ℕ) (D : Finset V) :
     (network xs G k D).length ≤ xs.length + (k+1) * (xs.length * xs.length) := by

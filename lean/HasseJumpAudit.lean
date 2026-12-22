@@ -14,6 +14,12 @@ import MathProofs.HasseJump
   let C := HasseJump.Frontier.Residual.cut [0,1] {4,5} 3 E
   unless HasseJump.Frontier.Residual.cap E C == 2 do
     throw (IO.userError "residual cut failed")
+  match HasseJump.Frontier.terminalSchedule xs path 1 with
+  | .fork b _ (.tip l) (.tip r) =>
+    unless b.length ≤ 11 && l.length ≤ 11 && r.length ≤ 11 &&
+        l.length + r.length > 12 do
+      throw (IO.userError "invalid split of the twelve-vertex path")
+  | _ => throw (IO.userError "expected a path split")
 
 #eval show IO Unit from do
   let xs := List.finRange 7
