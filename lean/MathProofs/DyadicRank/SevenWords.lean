@@ -88,4 +88,85 @@ theorem mul_ok (hp : p ≤ 2^b) (m : ℕ) (A B : Sq (ZMod p) (2^m)) :
     simp only [X,Y,submatrix_mul_equiv] at t
     exact t.trans (by ext i j; simp [words])
 
+def padded (d : ℕ) (A : Sq ℕ n) : Sq ℕ d :=
+  of fun i j => if hi : i.val < n then
+    if hj : j.val < n then A ⟨i, hi⟩ ⟨j, hj⟩ else 0 else 0
+
+theorem padded_ok (d : ℕ) (A : Sq (ZMod p) n) :
+    padded d (words A) = words (pad d A) := by
+  ext i j
+  simp only [padded,words,pad,map_apply,of_apply]
+  split_ifs <;> simp
+
+def square (b p : ℕ) (A B : Sq ℕ n) :=
+  let m := Nat.clog 2 n
+  let i := Fin.castLE (Nat.le_pow_clog (show 1 < 2 by decide) n)
+  (mul b p m (padded (2^m) A) (padded (2^m) B)).submatrix i i
+
+theorem square_ok (hp : p ≤ 2^b) (A B : Sq (ZMod p) n) :
+    square b p (words A) (words B) = words (A*B) := by
+  simp only [square,padded_ok,mul_ok hp]
+  exact congrArg words (crop_mul (Nat.le_pow_clog (by decide) n) A B)
+
+def columns (b : ℕ) : ℕ → ℕ
+  | 0 => productCost b
+  | m+1 => 7*columns b m + (12*(2*(b+1))+6*price b)*(2^m)^2
+
+theorem columns_le (b m : ℕ) : columns b m ≤ cost m * price b := by
+  induction m with
+  | zero => simp [columns,cost,price]
+  | succ m ih =>
+    rw [columns,cost,add_mul (7*cost m),mul_assoc 7,mul_right_comm 18]
+    exact Nat.add_le_add (Nat.mul_le_mul_left _ ih)
+      (Nat.mul_le_mul_right _ (by unfold price; omega))
+
+open TileGrid
+variable {a c d : ℕ} (ha : 0 < a) (hc : 0 < c)
+    (A : Matrix (Fin a) (Fin d) (ZMod p)) (B : Matrix (Fin d) (Fin c) (ZMod p))
+    (C : Matrix (Fin a) (Fin c) (ZMod p))
+
+def tile (b p : ℕ) (f : Sq ℕ d → Sq ℕ d → Sq ℕ d)
+    (X : Matrix (Fin a) (Fin d) ℕ) (Y : Matrix (Fin d) (Fin c) ℕ)
+    (Z : Matrix (Fin a) (Fin c) ℕ) (q : Fin (count a d)) (s : Fin (count c d)) :=
+  add b p (f (X.submatrix (index ha q) id) (Y.submatrix id (index hc s)))
+    (Z.submatrix (index ha q) (index hc s))
+
+theorem read_tile (hp : p ≤ 2^b) (hd : 0 < d) (f : Sq ℕ d → Sq ℕ d → Sq ℕ d)
+    (hf : ∀ X Y : Sq (ZMod p) d, f (words X) (words Y) = words (X*Y))
+    (i : Fin a) (j : Fin c) :
+    tile ha hc b p f (words A) (words B) (words C) (block hd i) (block hd j)
+      (lane hd i) (lane hd j) = ((A*B+C) i j).val := by
+  let u := index ha (block hd i)
+  let v := index hc (block hd j)
+  change add b p (f (words (A.submatrix u id)) (words (B.submatrix id v)))
+    (words (C.submatrix u v)) _ _ = _
+  rw [hf,add_ok hp,← Matrix.submatrix_mul A B _ id _ Function.bijective_id]
+  simp [words,u,v,index_block]
+
+theorem read_seven (hp : p ≤ 2^b) (hd : 0 < d) (i : Fin a) (j : Fin c) :
+    tile ha hc b p (square b p) (words A) (words B) (words C) (block hd i) (block hd j)
+      (lane hd i) (lane hd j) = ((A*B+C) i j).val :=
+  read_tile ha hc A B C hp hd _ (square_ok hp) i j
+
+def gridColumns (a c d b work : ℕ) :=
+  count a d * count c d * (work + d^2*(2*(b+1)))
+
+theorem grid_bound {w K : ℝ} {work : ℕ} (hd : 0 < d)
+    (h : ((work + d^2*(2*(b+1)) : ℕ) : ℝ) ≤ K*(d:ℝ)^w) :
+    (gridColumns a c d b work : ℝ) ≤ TileController.price w (a,c,d)*K := by
+  unfold gridColumns TileController.price tiled blocks
+  rw [count_eq a hd,count_eq c hd,Nat.cast_mul,mul_assoc,mul_comm ((d:ℝ)^w)]
+  exact mul_le_mul_of_nonneg_left h (by positivity)
+
+theorem seven_bound {w : ℝ} (hw : 0 ≤ w) (h7 : 7 ≤ (2:ℝ)^w) (hd : 0 < d) :
+    (gridColumns a c d b (columns b (Nat.clog 2 d)) : ℝ) ≤
+      TileController.price w (a,c,d)*(7*2^w*price b) := by
+  apply grid_bound hd
+  have ht := Nat.add_le_add (columns_le b (Nat.clog 2 d))
+    (Nat.mul_le_mul_left (d^2) (show 2*(b+1) ≤ price b by unfold price; omega))
+  rw [← add_mul] at ht
+  apply (Nat.cast_le.mpr ht).trans
+  rw [Nat.cast_mul,mul_right_comm (7*2^w)]
+  exact mul_le_mul_of_nonneg_right (rate hw h7 hd) (by positivity)
+
 end DyadicRank.SevenWords

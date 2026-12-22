@@ -4,6 +4,26 @@ import MathProofs.DyadicRank
 /-! Statement checks on neighbor-set inputs and an exhaustive declaration audit. -/
 open DyadicRank
 open scoped Classical
+#print axioms DyadicRank.Cache.unpack_pack
+#print axioms DyadicRank.Cache.pack_total
+#print axioms DyadicRank.Cache.decode_pack
+#print axioms DyadicRank.Cache.retain
+#print axioms DyadicRank.Cache.batch_spec
+#print axioms DyadicRank.Cache.tree_spec
+#print axioms DyadicRank.Cache.panel_result
+#print axioms DyadicRank.Cache.slotBoard_spec
+#print axioms DyadicRank.SevenWords.scalar
+#print axioms DyadicRank.SevenWords.add_ok
+#print axioms DyadicRank.SevenWords.sub_ok
+#print axioms DyadicRank.SevenWords.step_ok
+#print axioms DyadicRank.SevenWords.mul_ok
+#print axioms DyadicRank.SevenWords.padded_ok
+#print axioms DyadicRank.SevenWords.square_ok
+#print axioms DyadicRank.SevenWords.columns_le
+#print axioms DyadicRank.SevenWords.read_tile
+#print axioms DyadicRank.SevenWords.read_seven
+#print axioms DyadicRank.SevenWords.grid_bound
+#print axioms DyadicRank.SevenWords.seven_bound
 #print axioms DyadicRank.SevenProduct.stage_spec
 #print axioms DyadicRank.SevenProduct.run_spec
 #print axioms DyadicRank.SevenProduct.product_spec
@@ -2135,7 +2155,7 @@ open Lean
           used := used.insert ax
         checked := checked + 1
       IO.println s!"{m} {data.constNames.size}"
-  unless modules == 147 && checked > 0 do
+  unless modules == 149 && checked > 0 do
     throwError "Unexpected scope: {modules} modules with {checked} declarations"
   IO.println s!"MODULES={modules} DECLARATIONS={checked} THEOREMS={theorems}"
   IO.println s!"AXIOMS={used.size} NONSTANDARD=0"
