@@ -37,31 +37,34 @@ def main(target):
         print(name, len(cases), "groups,", n, "profiles")
 
 
-def distinct(target):
-    """The two orders of masks 7 and 11 share a table of representatives."""
+def batch(target, filename, first_module, tag, patterns):
+    """Share representatives among all requested patterns at each vector."""
     counts = (7, 19, 37)
-    data = json.loads((HERE / "seven_distinct.json").read_text())
+    data = json.loads((HERE / filename).read_text())
     items = [leaves.build(entry, counts) for entry in data]
     assert not any(k == ("total",) and not neg for _, _, es in items for k, neg, _ in es)
     # Keep the original slice in module zero.
     for offset in range(0, len(items), cover.PER):
-        start = cover.PER + offset
+        start = first_module * cover.PER + offset
         name = f"RamseyBase131T3M{start // cover.PER:03d}"
         part = items[offset:offset + cover.PER]
         leaves.emit_module(target / f"{name}.lean", name, 3, start, part, f" {counts}")
         print(name, len(part), "representatives,", sum(len(es) for _, _, es in part), "rows")
-    labels = [(0, 1, 2), (0, 1, 3)]
-    cases = [([6 + (a == i) for a in cover.MARKS], ts)
-             for ts in (labels, labels[::-1]) for i in cover.MARKS]
     for j, v in enumerate(cover.sorted_vectors(19)):
-        reps = [(i, labs, leaf) for i, (g, labs, leaf) in enumerate(data, cover.PER) if tuple(g) == v]
+        reps = [(i, labs, leaf) for i, (g, labs, leaf) in enumerate(data, first_module * cover.PER) if tuple(g) == v]
         if reps:
-            text, n = cover.module(3, j, v, reps, cases=cases, counts=counts, suffix="_distinct")
-            name = f"RamseyCover131T3V{j:02d}Distinct"
+            cases = [([6 + (a == i) for a in cover.MARKS], ts)
+                     for ts in patterns(j) for i in cover.MARKS]
+            text, n = cover.module(3, j, v, reps, cases=cases, counts=counts, suffix="_" + tag.lower())
+            name = f"RamseyCover131T3V{j:02d}{tag}"
             (target / f"{name}.lean").write_text(text)
             print(name, len(cases), "groups,", n, "ordered profiles")
 
 
 if __name__ == "__main__":
     main(Path(sys.argv[1]))
-    distinct(Path(sys.argv[1]))
+    labels = [(0, 1, 2), (0, 1, 3)]
+    batch(Path(sys.argv[1]), "seven_distinct.json", 1, "Distinct", lambda j: [labels, labels[::-1]])
+    quad = [(0, 1, 2, 3)]
+    batch(Path(sys.argv[1]), "seven_equal_quad.json", 5, "EqualQuad",
+          lambda j: [quad] if j == 2 else [quad, [(0, 1, 2)] * 2])
