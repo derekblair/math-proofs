@@ -1426,6 +1426,8 @@ open Lean
 #print axioms HasseCounting.Stack.PointEval.Two.factorial_le
 #print axioms HasseCounting.Stack.PointEval.Two.width_le
 #print axioms HasseCounting.Stack.PointEval.Two.lag_le
+#print axioms HasseCounting.Stack.PointEval.Two.products_le
+#print axioms HasseCounting.Stack.PointEval.Two.budget_fits
 #print axioms HasseCounting.Stack.PointEval.Two.expand_runs
 #print axioms HasseCounting.Stack.PointEval.Two.Empty.initial
 #print axioms HasseCounting.Stack.PointEval.Two.Empty.frame
@@ -1438,3 +1440,4 @@ open Lean
 #print axioms HasseCounting.Stack.PointEval.Two.Empty.clear_of
 #print axioms HasseCounting.Stack.PointEval.Two.Empty.mount
 #print axioms HasseCounting.Stack.PointEval.Two.Empty.lag_mem
+#print axioms HasseCounting.Stack.PointEval.Two.Empty.empty_round

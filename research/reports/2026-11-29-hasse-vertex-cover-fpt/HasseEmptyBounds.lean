@@ -99,4 +99,38 @@ theorem mount : Points.Mount loop layout .wd .out scratch := by
 theorem lag_mem (u : Lagrange.Reg) : lag u ∈ scratch := by
   cases u <;> simp [lag,scratch_mem]
 
+/-- The bounded evaluation contract on an empty order. The unrestricted
+EvalStage requires the same flow to work for every order. -/
+theorem empty_round (h : Points.order I j = []) (B : Store Port)
+    (hb : ∀ p ∈ scratch, B p = []) (ho : B .out = []) :
+    let ts := Reader.retained I
+    let t := fun i => ts.getD i 0
+    let a := fun i => numerator (entries (t i)) I.n
+    let d : ℤ := if ts = [] then 1 else I.n.factorial
+    d ≠ 0 ∧
+    (∀ i < ts.length, 0 < t i ∧ (a i : ℚ) / d =
+      Exec.point (types (Points.order I j).length)
+        (CoMoMGenericMinors.perturb (Points.roundD I j) (Points.roundB I j) (t i))
+        (fun _ => 1) (Points.roundP I j)) ∧
+    (∀ i i', i < ts.length → i' < ts.length → t i = t i' → i = i') ∧
+    ts.length + pairBits I.n + roundCost I.n ≤ 2^80 * ((encodeInput I).length+1)^10 ∧
+    ∃ s, Points.Evaluated loop layout lag I j .wd .out (Points.interpWidth I.n) B
+      t a d ts.length (pairBits I.n) s ∧
+      RunsLE (.seq prep (mounted wire))
+        (Points.gridded loop layout I j .wd (Points.interpWidth I.n) B) s (roundCost I.n) := by
+  intro ts t a d
+  refine ⟨?_, ?_, ?_, uniform I j h, run I j B h (clear_of B hb ho)⟩
+  · unfold d
+    split
+    · decide
+    · exact_mod_cast Nat.factorial_ne_zero I.n
+  · intro i hi
+    have hn : ts ≠ [] := by intro e; rw [e] at hi; exact Nat.not_lt_zero _ hi
+    refine ⟨Reader.point_pos hi, ?_⟩
+    rw [round_value I j _ h]
+    unfold d
+    rw [if_neg hn, Int.cast_natCast]
+  · intro i i' hi hi' he
+    exact Reader.point_inj hi hi' he
+
 end HasseCounting.Stack.PointEval.Two.Empty

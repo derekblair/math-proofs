@@ -65,4 +65,38 @@ theorem lag_le {n k : ℕ} (hk : k ≤ span n) :
   unfold Lagrange.lagBits budget pairBits span
   poly_le
 
+/-- A bound before addition, so neither dot products nor cell products
+require cancellation to fit. Dropping the positive level factor also
+bounds the first multiplication of each cell. -/
+theorem products_le {n t s : ℕ} (ht : t ≤ span n) (hs : s < n) (i : Fin 2) :
+    |dot unitMass (entries t) (nums unitMass (entries t) s)| +
+      |nums unitMass (entries t) s i * entries t i * (s+1 : ℤ)| ≤
+      (↑(2 ^ budget n : ℕ) : ℤ) := by
+  let P := (factor n : ℤ)^s
+  let Z := (↑(2 * span n + 1 : ℕ) : ℤ)
+  have hx : ∀ k, |nums unitMass (entries t) s k| ≤ P := cells_le ht hs.le
+  have hz : ∀ k, |entries t k| ≤ Z := entries_le ht
+  have hd := dot_bound unitMass (entries t) (nums unitMass (entries t) s) Z P hz hx
+  have hp : |nums unitMass (entries t) s i * entries t i * (s+1 : ℤ)| ≤ P * Z * n := by
+    rw [abs_mul, abs_mul]
+    have he : |(s : ℤ)+1| ≤ n := by rw [abs_of_nonneg (by positivity)]; omega
+    exact mul_le_mul (mul_le_mul (hx i) (hz i) (abs_nonneg _) ((abs_nonneg _).trans (hx i)))
+      he (abs_nonneg _) (mul_nonneg ((abs_nonneg _).trans (hx i)) ((abs_nonneg _).trans (hz i)))
+  refine (add_le_add hd hp).trans ?_
+  have hf : 0 < factor n := by unfold factor; positivity
+  have hl := (Nat.pow_le_pow_right hf hs).trans (power_le n)
+  refine le_trans ?_ (Int.ofNat_le.mpr hl)
+  rw [Nat.cast_pow, pow_succ]
+  have hm : (∑ k, (unitMass k : ℤ)) = 2 := by simp [unitMass]
+  rw [hm]
+  change _ ≤ P * (factor n : ℤ)
+  unfold Z factor
+  push_cast
+  apply le_of_eq
+  ring
+
+theorem budget_fits (n : ℕ) : budget n + 2 ≤ pairBits n := by
+  unfold budget pairBits span
+  poly_le
+
 end HasseCounting.Stack.PointEval.Two

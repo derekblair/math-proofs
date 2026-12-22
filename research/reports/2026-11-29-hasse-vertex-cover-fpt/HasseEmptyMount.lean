@@ -95,12 +95,11 @@ noncomputable def bit := Reader.gridBit (Points.order I j) (Fintype.card (Vertex
 theorem initial (h : Points.order I j = []) (hc : Clear B) :
     Points.gridded loop layout I j .wd (Points.interpWidth I.n) B =
       wire.embed (rest I j B) (loaded 0 I.n (span I.n) (bit I j) (residual I.n)) := by
-  have hl : (Points.order I j).length = 0 := by rw [h]; rfl
-  unfold Points.gridded Points.gridOn
-  unfold Points.order at hl
-  rw [hl, vertex_card, grid_span]
-  unfold bit
-  rw [vertex_card]
+  unfold Points.gridded bit
+  unfold Points.order at h ⊢
+  rw [h, vertex_card]
+  unfold Points.gridOn
+  simp only [List.length_nil, grid_span]
   funext u
   cases u with
   | work v => cases v <;> first | rfl | exact hc.work _ (by decide)
@@ -122,12 +121,12 @@ theorem frame (h : Points.order I j = []) (hc : Clear B) :
       | _ => .cnt
     exact Function.LeftInverse.injective (g := back) (by intro u; cases u <;> rfl)
   · intro u v
-    have aux : ∀ p : Port, p ∈ [loop .size, loop .width, .work y, .work x,
+    have separated : ∀ p : Port, p ∈ [loop .size, loop .width, .work y, .work x,
         .work z, .work q, .work left, .work right, .work base, .grid v] → lag u ≠ p := by
       intro p hp
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hp
       rcases hp with rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl <;> cases u <;> intro e <;> cases e
-    apply aux
+    apply separated
     unfold layout
     split_ifs <;> simp
   · intro u; cases u <;> exact ⟨by intro h; cases h,by intro h; cases h⟩
