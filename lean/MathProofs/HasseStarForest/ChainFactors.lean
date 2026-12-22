@@ -51,6 +51,7 @@ theorem size :
 def input (x : S → Fin (n+1)) (i : ℕ) : ℕ :=
   if h : i < m then (x (read ⟨i,h⟩)).val else 0
 
+omit [NeZero p] in
 theorem product (x : S → Fin (n+1)) (q : Fin (m+1) → Fin (n+1)) :
     (∏ f, weight read cost w f (restrict (Dom S m n) (scope read) (Sum.elim x q) f)) =
       if BoundedChain.Tests 0 cost (input read x) q then
@@ -58,18 +59,20 @@ theorem product (x : S → Fin (n+1)) (q : Fin (m+1) → Fin (n+1)) :
   rw [Fintype.prod_sum_type, Fintype.prod_sum_type]
   have test (i : Fin m) : input read x i.val = (x (read i)).val := by simp [input]
   simp only [weight, restrict, Sum.elim_inl, Sum.elim_inr, reduceCtorEq, false_implies,
-    if_true, Sum.inr.injEq, BoundedChain.Tests, test]
+    ite_true, Sum.inr.injEq, BoundedChain.Tests, test]
   split
   next h =>
-    have hz (i : Fin (m+1)) : i = 0 → (q i).val = 0 := by rintro rfl; exact h.1
-    simp [hz, h.2, Fintype.prod_sum_type]
+    have hz (i : Fin (m+1)) : i = 0 → q i = 0 := by rintro rfl; exact Fin.ext h.1
+    simp [h.2, Fintype.prod_sum_type]
+    congr 1
+    exact Finset.prod_congr rfl fun i _ => ite_eq_left (hz i)
   next h =>
     by_cases hz : (q 0).val = 0
     · obtain ⟨i, hi⟩ := not_forall.mp (fun ht => h ⟨hz, ht⟩)
-      exact mul_eq_zero_of_right _ (Finset.prod_eq_zero (Finset.mem_univ i) (if_neg hi))
+      exact mul_eq_zero_of_right _ (Finset.prod_eq_zero (Finset.mem_univ i) (ite_eq_right hi))
     · apply mul_eq_zero_of_left
       apply mul_eq_zero_of_right
-      exact Finset.prod_eq_zero (Finset.mem_univ 0) (if_neg (fun he => hz (he rfl)))
+      exact Finset.prod_eq_zero (Finset.mem_univ 0) (ite_eq_right (fun he => hz (he rfl)))
 
 /-- After reducing the copied-choice count, only the original slot sum remains. -/
 theorem evaluate (q : (S → Fin (n+1)) → Fin (m+1) → Fin (n+1))
@@ -84,9 +87,9 @@ theorem evaluate (q : (S → Fin (n+1)) → Fin (m+1) → Fin (n+1))
   change (∑ y : Fin (m+1) → Fin (n+1), ∏ f, weight read cost w f
     (restrict (Dom S m n) (scope read) (Sum.elim x y) f)) = _
   simp_rw [product read cost w]
-  rw [Finset.sum_eq_single (q x), if_pos (ok x)]
+  rw [Finset.sum_eq_single (q x), ite_eq_left (ok x)]
   · intro y _ ne
-    apply if_neg
+    apply ite_eq_right
     intro hy
     apply ne
     exact funext fun j => Fin.ext (((BoundedChain.spec _ _ _ _).mp hy j).trans

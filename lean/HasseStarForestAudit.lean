@@ -4,6 +4,11 @@ import MathProofs.HasseStarForest.AnchorPartition
 import MathProofs.HasseStarForest.WindowOracle
 import MathProofs.HasseStarForest.FactorResidues
 import MathProofs.HasseStarForest.BoundedChain
+import MathProofs.HasseStarForest.ResidualMatching
+import MathProofs.HasseStarForest.IntervalResidue
+import MathProofs.HasseStarForest.IntervalRecovery
+import MathProofs.HasseStarForest.ChainFactors
+import MathProofs.HasseStarForest.FactorGraph
 import MathProofs.HasseStarForest.GridWitness
 import Lean.Util.CollectAxioms
 import MathProofs.HasseStarForest.OracleResidue
@@ -762,6 +767,21 @@ example : ∃ (p : Fin 2 → ℕ) (hp : ∀ i, (p i).Prime) (hinj : Function.Inj
 #print axioms HasseStarForest.BoundedChain.spec
 #print axioms HasseStarForest.BoundedChain.unique_iff
 
+#print axioms HasseStarForest.WindowOracle.matching_cover
+#print axioms HasseStarForest.WindowOracle.matching_oracles
+#print axioms HasseStarForest.IntervalGrouping.total_mass
+#print axioms HasseStarForest.IntervalGrouping.exponent_bound
+#print axioms HasseStarForest.IntervalGrouping.denominator_bound
+#print axioms HasseStarForest.IntervalGrouping.moment_residue
+#print axioms HasseStarForest.IntervalGrouping.count_moment
+#print axioms HasseStarForest.IntervalGrouping.count_residue
+#print axioms HasseStarForest.ChainFactors.covers
+#print axioms HasseStarForest.ChainFactors.arity
+#print axioms HasseStarForest.ChainFactors.size
+#print axioms HasseStarForest.ChainFactors.product
+#print axioms HasseStarForest.ChainFactors.evaluate
+#print axioms IntervalFactorClique.graph_count
+
 open Lean
 #eval show CoreM Unit from do
   let env ← getEnv
@@ -783,5 +803,5 @@ open Lean
             throwError "Nonstandard dependency {a} from {n}"
           unless seen.contains a do seen := seen.push a
       IO.println s!"checked {name} {data.constNames.size} {thms - before}"
-  if mods != 40 || decls == 0 then throwError "Expected 40 project modules, found {mods}"
+  if mods != 45 || decls == 0 then throwError "Expected 45 project modules, found {mods}"
   IO.println s!"modules={mods} declarations={decls} theorems={thms} axioms={seen}"
