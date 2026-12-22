@@ -262,6 +262,10 @@ import MathProofs.HasseStarForest.IntervalCRT
 import MathProofs.HasseStarForest.QueryDepth
 import MathProofs.HasseStarForest.QueryBags
 import MathProofs.HasseStarForest.RatioGrid
+import MathProofs.HasseStarForest.BucketOrder
+import MathProofs.HasseStarForest.GapPartition
+import MathProofs.HasseStarForest.GapOracle
+import MathProofs.HasseStarForest.TrialSearch
 import MathProofs.HasseStarForest.GridWitness
 -- Hasse-treedepth reduction for counting linear extensions (PR #191).
 import MathProofs.HasseTreedepth

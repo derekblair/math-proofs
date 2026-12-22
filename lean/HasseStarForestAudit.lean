@@ -16,6 +16,10 @@ import MathProofs.HasseStarForest.IntervalCRT
 import MathProofs.HasseStarForest.QueryDepth
 import MathProofs.HasseStarForest.QueryBags
 import MathProofs.HasseStarForest.RatioGrid
+import MathProofs.HasseStarForest.BucketOrder
+import MathProofs.HasseStarForest.GapPartition
+import MathProofs.HasseStarForest.GapOracle
+import MathProofs.HasseStarForest.TrialSearch
 import MathProofs.HasseStarForest.GridWitness
 import Lean.Util.CollectAxioms
 import MathProofs.HasseStarForest.OracleResidue
@@ -806,6 +810,16 @@ example : ∃ (p : Fin 2 → ℕ) (hp : ∀ i, (p i).Prime) (hinj : Function.Inj
 #print axioms HasseStarForest.OrderedIntegral.ratio_product
 #print axioms HasseStarForest.OrderedIntegral.ratio_degree
 #print axioms HasseStarForest.OrderedIntegral.ratio_grid
+#print axioms HasseStarForest.BucketOrder.count
+#print axioms HasseStarForest.GapPartition.profile_eq
+#print axioms HasseStarForest.GapPartition.count
+#print axioms HasseStarForest.GapPartition.covered
+#print axioms HasseStarForest.GapPartition.normalization
+#print axioms HasseStarForest.GapPartition.weighted
+#print axioms HasseStarForest.PrimeSearch.trial_spec
+#print axioms HasseStarForest.PrimeSearch.scan_spec
+#print axioms HasseStarForest.PrimeSearch.search_spec
+#print axioms HasseStarForest.PrimeSearch.selected_spec
 
 open Lean
 #eval show CoreM Unit from do
@@ -828,5 +842,5 @@ open Lean
             throwError "Nonstandard dependency {a} from {n}"
           unless seen.contains a do seen := seen.push a
       IO.println s!"checked {name} {data.constNames.size} {thms - before}"
-  if mods != 52 || decls == 0 then throwError "Expected 52 project modules, found {mods}"
+  if mods != 56 || decls == 0 then throwError "Expected 56 project modules, found {mods}"
   IO.println s!"modules={mods} declarations={decls} theorems={thms} axioms={seen}"

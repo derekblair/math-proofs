@@ -10,7 +10,7 @@ variable {X A : Type} [Fintype X] [Fintype A] (a : A ↪ X)
 local notation "I" => Fin (Fintype.card A + Fintype.card A + 1)
 
 /-- Forget all comparisons internal to a gap. -/
-def skeleton (b : X → I) : PartialOrder X where
+@[instance_reducible] def skeleton (b : X → I) : PartialOrder X where
   le x y := x = y ∨ b x < b y
   le_refl _ := .inl rfl
   le_trans x y z h k := by
@@ -44,7 +44,7 @@ theorem between (f : Label X) (x y : X) (hx : x ∉ Set.range a) (hy : y ∉ Set
 theorem covered (f : Label X) :
     letI := skeleton (profile a f)
     ∀ x y, x ⋖ y → x ∈ Set.range a ∨ y ∈ Set.range a := by
-  letI := skeleton (profile a f)
+  let := skeleton (profile a f)
   have lt (x y : X) : x < y ↔ profile a f x < profile a f y := by
     rw [lt_iff_le_not_ge]
     change ((x = y ∨ profile a f x < profile a f y) ∧ ¬ (y = x ∨ profile a f y < profile a f x)) ↔ _
@@ -68,7 +68,7 @@ def queries (b : X → I) :=
 
 theorem queries_eq (f : Label X) :
     queries a (profile a f) = Nat.card (Global (profile a f) (fun _ _ => False)) := by
-  letI := skeleton (profile a f)
+  let := skeleton (profile a f)
   -- The empty relation gives unconstrained permutations inside each block.
   unfold queries
   rw [← count_oracles a (covered a f)]
@@ -113,11 +113,12 @@ theorem weighted :
     intro f
     exact ⟨fun h x y e => h x y e.le, fun h _ _ e => (monotone_iff_forall_covBy f).mpr h e⟩
   rw [hc, count a (· ⋖ ·)]
-  apply sum_congr rfl
+  refine sum_congr ?_ ?_
+  · exact congrArg (@Finset.univ _) (Subsingleton.elim _ _)
   intro b _
   rw [normalization a b.val b.property.1, Nat.mul_div_cancel_left _ (prod_pos fun i _ =>
     Nat.factorial_pos _)]
-  apply prod_congr rfl
+  refine prod_congr rfl ?_
   intro i _
   apply Nat.card_congr
   apply Equiv.subtypeEquivRight
