@@ -373,6 +373,10 @@ pairs $i$, Lean groups the moment by the selected size $h_i$ on each pair.
 The signed coefficient sums $(-1)^{|S|}$ over local subsets of size sum
 $h_i$. Each pair contributes $h_i$ at its start and its remaining mass
 at its real end, if any. Lean also checks the weight-copy identity.
+For $r$ items of mass $M$ in total, Lean replaces the subset sums by integer rows.
+Start at $c(h)=[h=0]$ and update by $c(h)-c(h-w)$ for size $w$, with zero
+below degree zero. Entries after $j$ items have magnitude at most $2^j$.
+The rows cost $(r+1)(M+1)$ cell writes including initialization.
 {\bf An upper bound.}\enspace With a supplied Hasse feedback set of size $K$,
 counting is FPT Turing reducible to weighted circuit satisfiability, hence
 in \#W[P] in that sense, by a forest recurrence and tensor quadrature over a
@@ -471,11 +475,11 @@ theorem cliqueCount\_reduction (H : SimpleGraph V) (hk : 2 $\le$ k) :\par
 The audit instantiates the theorems on the smallest fixture, including the
 volume $1/20$ of its order polytope and its six linear extensions, and the
 combinatorial half on the smallest network and the reconstruction on
-the one-edge graph, prints the axioms of 182 key statements and inspects
-every declaration of the thirty-five imported project modules: 1544
-declarations, 1203 of them theorems, depending only on
-{\code propext}, {\code Classical.choice} and {\code Quot.sound}. The previous replay covered the first 33 modules. A fresh trust-zero
-build and kernel replay cover the two new modules.
+the one-edge graph, prints the axioms of 187 key statements and inspects
+every declaration of the thirty-six imported project modules: 1577
+declarations, 1228 of them theorems, depending only on
+{\code propext}, {\code Classical.choice} and {\code Quot.sound}. Earlier runs checked 35 modules. A fresh trust-zero
+build and kernel replay cover the coefficient table.
 
 \sub{Module map}
 {\noteformat
@@ -517,11 +521,12 @@ McliqueOfCliques&31&26&$k$-cliques to multicolored cliques, Theorem J\cr
 CliqueCountReduction&1&1&the count of $k$-cliques from the oracle\cr
 CliqueNetworkQuerySize&22&22&anchors, prime bound, query sizes, Theorem K\cr
 IntervalGrouping&16&9&grouped polynomial and ordered moment\cr
+CoefficientTable&33&25&integer rows, cell count and magnitude bound\cr
 GridWitness&9&4&grid multiplicities and one-hot encoding\cr
 \noalign{\vskip2pt}
-{\bf Total}&{\bf 1544}&{\bf 1203}&thirty-five modules, three standard axioms\cr}
+{\bf Total}&{\bf 1577}&{\bf 1228}&thirty-six modules, three standard axioms\cr}
 \par\vskip2pt
-Nine modules mirror the record. The audit imports all thirty-five.
+
 
 \sub{Scope}
 The running time, treedepth and treewidth bounds and thus the hardness
@@ -530,7 +535,7 @@ general \#W[P] upper bound is formalized in full. The regrouping assumes
 supplied intervals. The grid proof assumes a polynomial and degree bounds.
 The search of 17 December 2026 has not been repeated. No priority is claimed.
 \sub{References}
-{\noteformat\raggedright
+{\noteformat\raggedright\parskip=2pt
 [1] G. Brightwell, P. Winkler. Counting linear extensions. Order 8 (1991) 225--242.\par
 [2] S.~H. Chan, I. Pak. Linear extensions of finite posets. EMS Surveys in the Mathematical Sciences (2025); arXiv:2311.02743v2. \S12.1, (2.10).\par
 [3] S. Dittmer, I. Pak. Counting linear extensions of restricted posets. Electron. J. Combin. (2020), doi:10.37236/8552.\par

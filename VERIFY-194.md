@@ -4,6 +4,25 @@
 
 [Paper](preprints/hasse-star-forest-linear-extensions/paper.pdf) · [TeX](preprints/hasse-star-forest-linear-extensions/paper.tex) · [Lean proof map](lean/docs/hasse-star-forest-linear-extensions.md) · [Entry modules](lean/MathProofs/HasseStarForest/StanleyIdentity.lean), [OracleResidue.lean](lean/MathProofs/HasseStarForest/OracleResidue.lean), [CliqueNetworkBijection.lean](lean/MathProofs/HasseStarForest/CliqueNetworkBijection.lean), [CliqueNetworkResidue.lean](lean/MathProofs/HasseStarForest/CliqueNetworkResidue.lean) · [Audit](lean/HasseStarForestAudit.lean) · [Original record](research/reports/2026-11-29-hasse-star-forest-hardness/README.md)
 
+## Tranche 5 update, 22 December 2026
+
+**PARTIAL** at Lean snapshot `0577766917`. [CoefficientTable](lean/MathProofs/HasseStarForest/CoefficientTable.lean) computes all signed coefficients of a supplied interval block in one integer vector. Start with the unit vector at degree zero. Each size $w$ updates every entry by $c'(h)=c(h)-c(h-w)$, with negative indices read as zero. The vector can be truncated to any length since the update never reads a larger index.
+
+* `signedCoeff_insert` splits the powerset into subsets omitting and containing the new item. `table_spec` proves agreement after casting to rationals for every duplicate-free list of item **identities**. Sizes may repeat or vanish.
+* `table_bound` gives magnitude at most $2^j$ for a row built from $j$ items. For $r$ items of mass $M$, `writes` gives $(r+1)(M+1)$ charged cell writes at width $M+1$, including initialization. The cost model charges one write per output entry of each vector. It does not model machine time, memory allocation or bit-operation costs.
+* `tableMoment` substitutes those rows into `groupedMoment` for arbitrary padding. Its proof shows every lookup is in bounds. The table builder is executable given a list of sizes. Slot enumeration and the rational moment remain mathematical definitions, and the sum over all slot choices can still be large.
+
+The input still supplies the intervals. No count-preserving conversion from general feedback sets is proved. Promised membership still needs the bounded ternary relations with unique auxiliaries and size bounds, modular clique decoding, prime selection and CRT complexity, and an end-to-end running-time proof. The general #W[P] argument still needs the anchor partition, forest recurrence, ratio substitution, degree bounds, Boolean compilation, circuit size and reconstruction. The hardness reduction's FPT running time and the treedepth and treewidth arguments remain open in Lean.
+
+For reproduction append `IntervalGrouping`, `GridWitness`, then `CoefficientTable` under `MathProofs.HasseStarForest` to the historical 33-module list below. The changed-scope run used an archive of the Lean snapshot, the 35 prior objects as prerequisites, the shared lock, trust zero and warnings as errors. Run the updated audit and `leanchecker -v MathProofs.HasseStarForest.CoefficientTable` on the new object. The audit checked 187 named statements and swept all declarations. Only `propext`, `Classical.choice` and `Quot.sound` occurred.
+
+| Scope | Declarations | Theorems |
+|---|---:|---:|
+| CoefficientTable | 33 | 25 |
+| All 36 modules | 1577 | 1228 |
+
+Two offline builds produced identical nine-page PDFs accepted by Ghostscript. SHA-256 is `351473ba9d6f01bdd7ac29a0c1b204bc9eab1bf6068497e615ecced15b40f560` for the PDF and `d128ac4dc93b3bbfffc614a0dc3128481c2a2920bef2d2295bcd3f0eb50004a0` for the TeX. Earlier snapshots below retain their historical counts and hashes.
+
 ## Tranche 4 update, 22 December 2026
 
 **PARTIAL** at Lean snapshot `ddafafcbb3`. The earlier four verification passes below are historical. Their counts, hashes and 33-module reproduction apply to `cf0bea1932`.
@@ -124,7 +143,7 @@ Abbreviated as Lean, with implicit arguments dropped. The statements of Theorems
 These are the exact gaps between the record and a single Lean theorem "counting linear extensions is #W[1]-hard for the star-modulus parameter".
 
 1. **The parameterized complexity**: that the queries are built, the primes found and the lift computed in FPT time — the sizes are bounded in Lean by $f(k)\,\mathrm{poly}(n)$, but no machine model or running-time statement is formalized — and the treedepth $K+2$ and treewidth of the query posets; hence the resulting hardness by Hasse feedback vertex number, treedepth and treewidth. The deletion of the $K=k^2+1$ anchors to a star forest is in Lean (`deletedHasse_exact`); the graph parameters themselves are not defined there.
-2. **The completeness of the promised interval-star normal form** and **the #W[P] upper bound** with a supplied Hasse feedback set: see the tranche 4 update for the checked pieces and remaining gaps.
+2. **The completeness of the promised interval-star normal form** and **the #W[P] upper bound** with a supplied Hasse feedback set: see the tranche 5 update for the checked pieces and remaining gaps.
 
 The parameter bounds, the prime search, the Chinese remainder reconstruction and the passage from $k$-cliques to multicolored cliques were closed in the fourth pass (Theorems J and K). The combinatorial half of the first pass's list is closed in the third pass, for the network as `CliqueNetwork.Network` defines it; the two analytic gaps were closed in the second pass: the Fubini evaluation of the volume of the constructed polytope as the ordered moment of the oracle polynomial over $\prod d$ (`OracleResidue.volumeIdentity`) and Stanley's identity (`StanleyIdentity.volume_orderPolytope_eq`, `oracle_stanleyIdentity`). No theorem of the paper is conditional. The record was read end to end against the Lean that exists in the first pass; no error was found in it on paper. Checked by hand in that pass: the tag balance at the injectors (`H > 2`·cap forces one carry and one edge), the radix separations at the pair nodes ($2\,\mathrm{Amax}<C$) and the color nodes ($(k-1)\,\mathrm{Amax}<C$, with $C>k\,\mathrm{Amax}$), the variance identity forcing equal endpoint codes, the bound $S\ge 2WH>T$ from the two carries of payloads 0 and 1, the treedepth $K+2$ and height $2K+2$ of the query posets, and the bound $N^k$ on the multicolored clique count. The third pass checks in Lean the first five of these for the network as defined (`injector_nf`, `pair_nf`, `color_nf`, `T_le_sinkMass`; the equal endpoint codes through the record's local lemmas, which rest on `SelectableFlowMoments.encoded_moments_constant`, and the sink bound `T ≤ sinkMass` through all `U + 1` carries of the last injector, which include those of payloads 0 and 1); the treedepth and height of the query posets and the bound $N^k$ on the clique count remain hand-checked. The membership and upper-bound notes were read, not checked line by line.
 
