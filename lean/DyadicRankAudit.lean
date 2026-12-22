@@ -1591,6 +1591,10 @@ example : DyadicRank.Bits.scaleWords 3 5 3
 #check DyadicRank.Bits.adjugateCost_le
 #check DyadicRank.Bits.feed_columns
 #check DyadicRank.Bits.feed_adjugateWords
+#check DyadicRank.Bits.cofactorW_spec
+#check DyadicRank.Bits.cofactorWords_spec
+#check DyadicRank.Bits.gramCofactorWords_spec
+#check DyadicRank.Bits.feed_gramCofactorWords
 #check DyadicRank.Bits.characteristic_le
 #check DyadicRank.Bits.projectWords_le
 #check DyadicRank.Sparse.reconstruction_count
@@ -1619,6 +1623,10 @@ example : DyadicRank.Bits.scaleWords 3 5 3
 #print axioms DyadicRank.Bits.adjugateCost_le
 #print axioms DyadicRank.Bits.feed_columns
 #print axioms DyadicRank.Bits.feed_adjugateWords
+#print axioms DyadicRank.Bits.cofactorW_spec
+#print axioms DyadicRank.Bits.cofactorWords_spec
+#print axioms DyadicRank.Bits.gramCofactorWords_spec
+#print axioms DyadicRank.Bits.feed_gramCofactorWords
 #print axioms DyadicRank.Bits.characteristic_le
 #print axioms DyadicRank.Bits.projectWords_le
 #print axioms DyadicRank.Sparse.reconstruction_count
@@ -1948,6 +1956,8 @@ example : DyadicRank.Sparse.sharedColumnsOf 3 6 [5] (fun _ : Bool => [true]) 0 [
 #check DyadicRank.Sparse.cutStripColumns_le
 #check DyadicRank.Sparse.stripColumns
 #check DyadicRank.Sparse.stripColumns_le
+#check DyadicRank.Sparse.cutEntriesColumns_le
+#check DyadicRank.Sparse.entriesColumnsOf_le
 #print axioms DyadicRank.Sparse.entryBits
 #print axioms DyadicRank.Sparse.radius_mono
 #print axioms DyadicRank.Sparse.entryBits_mono
@@ -2043,6 +2053,8 @@ example : DyadicRank.Sparse.sharedColumnsOf 3 6 [5] (fun _ : Bool => [true]) 0 [
 #print axioms DyadicRank.Sparse.cutStripColumns_le
 #print axioms DyadicRank.Sparse.stripColumns
 #print axioms DyadicRank.Sparse.stripColumns_le
+#print axioms DyadicRank.Sparse.cutEntriesColumns_le
+#print axioms DyadicRank.Sparse.entriesColumnsOf_le
 
 open Lean
 

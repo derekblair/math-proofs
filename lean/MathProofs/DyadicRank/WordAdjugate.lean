@@ -5,7 +5,9 @@ The Gram entries are reduced to words, their determinant is the determinant
 on words, the inverse is the Gauss–Jordan inverse, and the adjugate is the
 determinant times the inverse. This closes the adjugates at every
 characteristic coprime to the determinant of the Gram matrix, and the primes
-of such a reconstruction list fit the word width of twice the size. -/
+of such a reconstruction list fit the word width of twice the size.
+A separate row-replacement construction handles every prime, including
+singular reductions, with a fifth-degree bound. -/
 noncomputable section
 namespace DyadicRank.Bits
 open Matrix Finset
@@ -256,5 +258,67 @@ theorem adjugateCost_le (b k d : ℕ) : adjugateCost b k d ≤ 9 * d^3 * perCube
         ≤ d^3 * perCube b k + (3 * d^3 * perCube b k) + (4 * d^3 * perCube b k) +
           d^3 * perCube b k := by omega
       _ = 9 * d^3 * perCube b k := by ring
+
+/-- Entry (i,j) via the determinant after replacing row j by the i-th unit row. -/
+def cofactorW (b p : ℕ) (W : Matrix I I ℕ) (i j : I) : ℕ × ℕ :=
+  let e := (Fintype.equivFin I).symm
+  detW b p (Fintype.card I) ((W.updateRow j (Pi.single i 1)).submatrix e e)
+
+theorem cofactorW_spec (b : ℕ) (hp : p.Prime) (hb : p ≤ 2^b) (A : Matrix I I (ZMod p))
+    (i j : I) :
+    (cofactorW b p (words A) i j).1 = (A.adjugate i j).val ∧
+    (cofactorW b p (words A) i j).2 ≤ detCost b (Fintype.card I) := by
+  have : Fact p.Prime := ⟨hp⟩
+  let e := (Fintype.equivFin I).symm
+  let B := A.updateRow j (Pi.single i 1)
+  have hw : words B = (words A).updateRow j (Pi.single i 1) := by
+    ext x y
+    by_cases h : x = j <;> by_cases g : y = i <;>
+      simp [B, words_apply, Matrix.updateRow_apply, ZMod.val_one'' hp.ne_one, h, g]
+  have ht := detW_spec b hb _ (B.submatrix e e)
+  rw [show words (B.submatrix e e) = (words B).submatrix e e from rfl,
+    hw, Matrix.det_submatrix_equiv_self e] at ht
+  rw [Matrix.adjugate_apply]
+  exact ht
+
+/-- All entries, with the sum of the actual determinant charges. -/
+def cofactorWords (b p : ℕ) (W : Matrix I I ℕ) : Matrix I I ℕ × ℕ :=
+  (Matrix.of fun i j => (cofactorW b p W i j).1, ∑ i, ∑ j, (cofactorW b p W i j).2)
+
+theorem cofactorWords_spec (b : ℕ) (hp : p.Prime) (hb : p ≤ 2^b) (A : Matrix I I (ZMod p)) :
+    (cofactorWords b p (words A)).1 = words A.adjugate ∧
+    (cofactorWords b p (words A)).2 ≤ (Fintype.card I)^2 * detCost b (Fintype.card I) := by
+  constructor
+  · ext i j
+    exact (cofactorW_spec b hp hb A i j).1
+  · refine (Finset.sum_le_sum fun i _ => Finset.sum_le_sum fun j _ =>
+      (cofactorW_spec b hp hb A i j).2).trans ?_
+    simp [pow_two, mul_assoc]
+
+/-- Reduce the Gram matrix once. No determinant exclusion is needed. -/
+def gramCofactorWords (b k p : ℕ) (hp : p.Prime) (R : I → Finset J) (s : Finset I) :
+    Matrix s s ℕ × ℕ :=
+  let g := gramWords b k p hp R s
+  let c := cofactorWords b p g.1
+  (c.1, g.2 + c.2)
+
+omit [Fintype I] [Fintype J] in
+theorem gramCofactorWords_spec (b k : ℕ) (hp : p.Prime) (hb : p ≤ 2^b)
+    (R : I → Finset J) (s : Finset I)
+    (hk : ∀ x y : s, (Sparse.gram R s x y).natAbs < 2^k) :
+    (gramCofactorWords b k p hp R s).1 = words (Gram.reduce p (Sparse.gram R s)).adjugate ∧
+    (gramCofactorWords b k p hp R s).2 ≤ 4 * s.card^5 * perCube b k := by
+  obtain ⟨hv, hc⟩ := gramWords_spec b k hp hb R s hk
+  obtain ⟨ha, ht⟩ := cofactorWords_spec b hp hb (Gram.reduce p (Sparse.gram R s))
+  simp only [gramCofactorWords, hv, hc, ha, true_and]
+  rw [Fintype.card_coe] at ht
+  have hd : s.card * s.card ≤ s.card^5 := by
+    cases s.card with
+    | zero => simp
+    | succ d => rw [← pow_two]; exact Nat.pow_le_pow_right (Nat.succ_pos d) (by decide)
+  have hr : 4*(b+1)*k ≤ perCube b k := by unfold perCube; omega
+  refine (Nat.add_le_add (Nat.mul_le_mul hd hr)
+    (ht.trans (Nat.mul_le_mul_left _ (detCost_le b k s.card)))).trans ?_
+  exact le_of_eq (by ring)
 
 end DyadicRank.Bits

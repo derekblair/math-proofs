@@ -251,6 +251,16 @@ theorem feed_adjugateWords (b k p : ℕ) (hp : p.Prime) (hb : p ≤ 2^b) (R : I 
   rw [(adjugateWords_spec b k hp hb R s hg hD).1]
   exact feed_numerator b k p hp hb R s hx x y
 
+/-- Projection at any prime, including those dividing the Gram determinant. -/
+theorem feed_gramCofactorWords (b k p : ℕ) (hp : p.Prime) (hb : p ≤ 2^b) (R : I → Finset J)
+    (s : Finset I) (hk : Nat.clog 2 (limit J+1) ≤ k) (x : I) (y : s) :
+    ((feed b k p R s (gramCofactorWords b k p hp R s).1).1 x y : ZMod p) =
+      (numerator R s x y : ZMod p) := by
+  have hpow := Nat.pow_le_pow_right (by decide : 0 < 2) hk
+  rw [(gramCofactorWords_spec b k hp hb R s
+    (fun i j => (gram_lt R s i j).trans_le hpow)).1]
+  exact feed_numerator b k p hp hb R s (fun i j => (cross_lt R s i j).trans_le hpow) x y
+
 /-! ### The projection in words, its value and its three charges -/
 
 /-- One reconstruction characteristic of a basis on words: the prime, the
