@@ -310,7 +310,7 @@ The [signed counting extension](SIGNED-COUNTING.md) retains the same exponent wh
 
 ## 6. Verification and reproduction
 
-Run `bash check.sh /path/to/math-proofs` with the repository's Lean toolchain. The full canonical,
+Run `bash check.sh /path/to/math-proofs/lean` with the repository's Lean toolchain. The full canonical,
 join-capable Python implementation checks 137 optimum weights against
 literal enumeration, including signed 91-bit weights and a nonbipartite
 two-triangles bridge example. The independent audit checks 4,113 induced
@@ -327,7 +327,42 @@ canonical incremental cohorts are equivalent to exclusive survivor bridges,
 and their success implies uniqueness of the given perfect matching. The
 reverse derivation of ranks is proved from the explicit premise that each
 nonempty matching-closed induced subgraph has an exposed matching bridge.
-The classical Kotzig theorem supplying that premise, general forest
-lifting, and the entire dynamic program/bit bound are not formalized. No priority assertion:
+The dossier files do not prove Kotzig’s theorem, general forest
+lifting, or the entire dynamic program and bit bound. No priority assertion:
 indexed searches were repeated, but live Google results were not
 inspectable in the research environment.
+
+## 7. Signed optimization via a canonical table
+
+The repository also contains a different implementation in Lean. Its canonical
+states use threshold connectivity tables for the inside and outside of the
+bag. Its proof includes Kotzig's theorem, the rank certificate, and exact
+natural-weight optimization on valid nice decompositions. We use that
+optimizer as a value oracle. This section does not identify its states with
+the compressed forests in Section 3.
+
+Let $A$ be any set of selectable edges, and let the objective $w$ take
+integer values. Run the natural-weight optimizer on the original graph with
+weight $\max(w(e),0)$ on $A$ and zero elsewhere. Write $v(A)$ for the result.
+Every uniquely restricted matching contained in $A$ has signed weight at
+most $v(A)$. For the reverse inequality take an optimizer for the modified
+weights and keep just its positive edges in $A$. The remaining matching is
+uniquely restricted, since any alternative on its endpoints could be
+extended by all the removed pairs. Its signed weight is exactly $v(A)$.
+The mask only changes the objective. Removing an unselectable edge from
+the graph itself could destroy an alternating cycle and invalidate the test.
+
+To recover a witness, start with the set of entries of an edge list and fix
+$k=v(A)$. For each entry $e$, discard it from the current set $R$ if
+$v(R\setminus\{e\})=k$. At every step $v(R)=k$. After a failed deletion,
+every weight-$k$ solution in the remaining set contains $e$, since otherwise
+it was already a solution when deletion was tested. This persists under
+further restrictions. At termination an optimum in $R$ exists and contains
+every surviving edge, so $R$ itself is an optimum. Repetitions are harmless.
+
+With all introduced edges listed this returns a signed optimum for the
+graph. The reduction uses one initial call and one call per list entry.
+Each call has the same transition count bound as the natural optimizer.
+This gives polynomial overhead and does not establish the linear dependence
+discussed for backtracking in Section 3. Erasing zero-weight choices can
+change multiplicities, so this argument does not justify counting optima.
