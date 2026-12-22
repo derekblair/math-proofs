@@ -44,6 +44,8 @@ import HasseSweepBound
 import HasseSweepMount
 import HasseSweepStage
 import HasseWidthBuilder
+import HasseUnaryPower
+import HasseScale
 
 /-! Run against fresh copies of the two standalone report trees.
 Only declarations owned by the listed modules enter the totals. -/
@@ -105,7 +107,7 @@ open Lean
     `HasseGridSize, `HassePairs, `HasseController,
     `HasseStage, `HasseConsumer, `HassePoints,
     `HasseLagrange, `HasseLagrangeTime, `HasseEvaluation,
-    `HassePointReader, `HassePointEvaluation, `HassePointStack, `HasseEmptyWidth, `HasseEmptyMount, `HasseEmptyBounds, `HasseChildFrame, `HasseFrameSolve, `HasseFrameSamples, `HasseFrameWidth, `HasseSampleSweep, `HasseSampleRound, `HasseSweepBound, `HasseSweepMount, `HasseSweepStage, `HasseWidthBuilder]
+    `HassePointReader, `HassePointEvaluation, `HassePointStack, `HasseEmptyWidth, `HasseEmptyMount, `HasseEmptyBounds, `HasseChildFrame, `HasseFrameSolve, `HasseFrameSamples, `HasseFrameWidth, `HasseSampleSweep, `HasseSampleRound, `HasseSweepBound, `HasseSweepMount, `HasseSweepStage, `HasseWidthBuilder, `HasseUnaryPower, `HasseScale]
   let mut seen : Std.HashSet Name := {}
   let mut used : Std.HashSet Name := {}
   let mut entries := 0
@@ -1507,3 +1509,11 @@ open Lean
 #print axioms HasseCounting.Stack.SampleSweep.finish_runs
 #print axioms HasseCounting.Stack.SampleSweep.finish_bound
 #print axioms HasseCounting.Stack.SampleSweep.prepare_runs
+#print axioms HasseCounting.Stack.Layout.advance_runs
+#print axioms HasseCounting.Stack.Layout.powerU_runs
+#print axioms HasseCounting.Stack.SampleSweep.buildScale_runs
+#print axioms HasseCounting.Stack.SampleSweep.prepare_correct
+#print axioms HasseCounting.Stack.SampleSweep.scaleCost_prim
+#print axioms HasseCounting.Stack.SampleSweep.scaleCost_mono
+#print axioms HasseCounting.Stack.SampleSweep.prepFactor_prim
+#print axioms HasseCounting.Stack.SampleSweep.prep_bound
