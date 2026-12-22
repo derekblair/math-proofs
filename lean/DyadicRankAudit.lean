@@ -65,6 +65,11 @@ example (o : Order Bool) (R : ℕ) :
 #check DyadicRank.Raw.residue_count
 #check DyadicRank.Tape.conditioned
 #check DyadicRank.treeTiles_le
+#check DyadicRank.TileController.power_spec
+#check DyadicRank.TileController.below_spec
+#check DyadicRank.TileController.select_spec
+#check DyadicRank.TileController.schedule_spec
+#check DyadicRank.TileController.run_spec
 #check DyadicRank.path_width
 #check DyadicRank.cycles_literal
 #check DyadicRank.biclique_literal
@@ -93,6 +98,11 @@ example (o : Order Bool) (R : ℕ) :
 #print axioms DyadicRank.Patch.path_apply
 #print axioms DyadicRank.Raw.mem_maps
 #print axioms DyadicRank.treeTiles_le
+#print axioms DyadicRank.TileController.power_spec
+#print axioms DyadicRank.TileController.below_spec
+#print axioms DyadicRank.TileController.select_spec
+#print axioms DyadicRank.TileController.schedule_spec
+#print axioms DyadicRank.TileController.run_spec
 #print axioms DyadicRank.enough_primes
 #print axioms DyadicRank.primes_spec
 #print axioms DyadicRank.prime_bound
