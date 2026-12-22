@@ -224,10 +224,6 @@ sequential scans of the polynomial-length records give the claimed
 fixed-parameter time bound.
 
 \boxnote{{\bf Formal scope.} Lean checks the exact count and bounds the
-algebraic stages. It also checks Boolean stack code with proved
-transition bounds for the core orders, the type census, word arithmetic,
-determinants and the grid filter, with its tables, grid size and width
-laid down from the core length and the number of labels. One controller
-runs the order stage and readout. Its time bound assumes a bounded flow adding each order's term. Lean verifies grid selection, signed target shifts and interpolation on stacks. It verifies exact Cramer division and constructs the sample width from the core length and label count. The sample loop solves empty cores and packs the active-first census. A bounded stack solver for nonempty cores remains open. The recurrence follows G. Casale's
+algebraic stages. It checks stack code and transition bounds for core orders, the census, arithmetic, determinants, grid construction and filtering, interpolation and exact Cramer division. The controller time bound assumes a bounded term stage. Lean verifies sample width construction, the empty-core solver and census packing. Separate flows build signed offsets and save and restore slot multiplicities. A bounded recursive stack solver for nonempty cores remains open. The recurrence follows G. Casale's
 class-oriented method of moments.}
 \end{document}
