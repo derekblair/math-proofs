@@ -493,3 +493,79 @@ theorem binary_joint (m : ℕ) (A : Sq (ZMod 2) (2^m)) :
   joint_ok _ (fun _ => Rank48.binaryProduct_ok) (by decide) m A
 
 end DyadicRank.Quadrants
+
+namespace DyadicRank.Quadrants
+open SevenWords SevenProduct Matrix
+variable {p b n : ℕ} [Fact p.Prime]
+
+def locate (A : Sq ℕ n) :=
+  ((List.finRange n) ×ˢ (List.finRange n)).find? fun t => decide (A t.1 t.2 ≠ 0)
+
+theorem located (A : Sq (ZMod p) n) (h : A ≠ 0) :
+    ∃ i j, locate (words A) = some (i,j) ∧ A i j ≠ 0 := by
+  cases he : locate (words A) with
+  | none =>
+    apply False.elim
+    apply h
+    ext i j
+    have e := List.find?_eq_none.mp he (i,j) (by simp)
+    simpa [words] using e
+  | some t =>
+    exact ⟨t.1,t.2,rfl,by simpa [words] using List.find?_some he⟩
+
+def patch (b p : ℕ) (W : Sq ℕ n) (i j : Fin n) : Sq ℕ n :=
+  of fun x y => if x = j ∧ y = i then (Bits.plus b p (W x y) 1).1 else W x y
+
+theorem patch_words (hp : p ≤ 2^b) (W : Sq (ZMod p) n) (i j : Fin n) :
+    patch b p (words W) i j = words (bump W i j) := by
+  ext x y
+  by_cases hx : x = j <;> by_cases hy : y = i <;>
+    simp [patch,words,bump,vecMulVec_apply,hx,hy]
+  simpa [ZMod.val_one'' (Fact.out : Nat.Prime p).ne_one] using congrArg Prod.fst (Bits.plus_spec b hp (W j i) 1)
+
+def outer (b p : ℕ) (A U V : Sq ℕ n) (detW : Sq ℕ n → ℕ) : Sq ℕ n :=
+  match locate U,locate V with
+  | some (i,k),some (l,j) =>
+    let t := fun x y => (Bits.times b p x b y).1
+    let inv := fun x => (Bits.reciprocal b p x).1
+    let c := t (t (detW (patch b p A i j)) (inv (U i k))) (inv (V l j))
+    of fun x y => t (t c (U x k)) (V l y)
+  | _,_ => 0
+
+theorem outer_ok (hp : p ≤ 2^b) (A G : Sq (ZMod p) n) (ha : A.det = 0)
+    (hg : A*G*A = A) (detW : Sq ℕ n → ℕ)
+    (hd : ∀ B : Sq (ZMod p) n, detW (words B) = B.det.val) :
+    outer b p (words A) (words (1-G*A)) (words (1-A*G)) detW = words A.adjugate := by
+  let U := 1-G*A
+  let V := 1-A*G
+  have hu : U ≠ 0 := by
+    intro h
+    have e := congrArg Matrix.det (sub_eq_zero.mp h)
+    simp [det_mul,ha] at e
+  have hv : V ≠ 0 := by
+    intro h
+    have e := congrArg Matrix.det (sub_eq_zero.mp h)
+    simp [det_mul,ha] at e
+  obtain ⟨i,k,hi,hu'⟩ := located U hu
+  obtain ⟨l,j,hj,hv'⟩ := located V hv
+  have h₁ : (fun x => U x k) ᵥ* Aᵀ = 0 := by
+    rw [vecMul_transpose]
+    funext x
+    change (A*U) x k = 0
+    rw [show A*U = 0 by unfold U; rw [Matrix.mul_sub,Matrix.mul_one,← Matrix.mul_assoc,hg,sub_self]]
+    rfl
+  have h₂ : V l ᵥ* A = 0 := by
+    funext y
+    change (V*A) l y = 0
+    rw [show V*A = 0 by unfold V; rw [Matrix.sub_mul,Matrix.one_mul,hg,sub_self]]
+    rfl
+  have hc : (bump A i j).det = A.adjugate i j := by
+    rw [bump_row,det_updateRow_add,updateRow_eq_self,ha,zero_add,← adjugate_apply]
+  rw [outer,hi,hj]
+  ext x y
+  simp only [patch_words hp,hd,hc]
+  simp only [of_apply,words,Matrix.map_apply,
+    Bits.reciprocal_spec b hp ((1-G*A) i k) hu',Bits.reciprocal_spec b hp ((1-A*G) l j) hv',
+    Bits.times_spec b hp]
+  exact congrArg ZMod.val (Bits.singular_outer A _ _ h₁ h₂ i j hu' hv' x y)
+end DyadicRank.Quadrants
