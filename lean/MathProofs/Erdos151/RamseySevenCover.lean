@@ -31,6 +31,7 @@ import MathProofs.Erdos151.RamseyCover131T3V01Repeated
 import MathProofs.Erdos151.RamseyCover131T3V01Reuse11
 import MathProofs.Erdos151.RamseyCover131T3V01Reuse25
 import MathProofs.Erdos151.RamseyCover131T3V01Reuse41
+import MathProofs.Erdos151.RamseyCover131T3V01Sixth
 import MathProofs.Erdos151.RamseyCover131T3V02
 import MathProofs.Erdos151.RamseyCover131T3V02Anchor
 import MathProofs.Erdos151.RamseyCover131T3V02Disjoint
@@ -42,6 +43,7 @@ import MathProofs.Erdos151.RamseyCover131T3V02Overlap
 import MathProofs.Erdos151.RamseyCover131T3V02Reuse11
 import MathProofs.Erdos151.RamseyCover131T3V02Reuse25
 import MathProofs.Erdos151.RamseyCover131T3V02Reuse35
+import MathProofs.Erdos151.RamseyCover131T3V02Sixth
 import MathProofs.Erdos151.RamseyCover131T3V03Disjoint
 import MathProofs.Erdos151.RamseyCover131T3V03Distinct
 import MathProofs.Erdos151.RamseyCover131T3V03EqualQuad
@@ -53,6 +55,7 @@ import MathProofs.Erdos151.RamseyCover131T3V03Reuse11
 import MathProofs.Erdos151.RamseyCover131T3V03Reuse25
 import MathProofs.Erdos151.RamseyCover131T3V03Reuse35
 import MathProofs.Erdos151.RamseyCover131T3V03Reuse41
+import MathProofs.Erdos151.RamseyCover131T3V03Sixth
 import MathProofs.Erdos151.RamseyCover131T3V04Anchor
 import MathProofs.Erdos151.RamseyCover131T3V04Disjoint
 import MathProofs.Erdos151.RamseyCover131T3V04Distinct
@@ -65,6 +68,7 @@ import MathProofs.Erdos151.RamseyCover131T3V04Reuse11
 import MathProofs.Erdos151.RamseyCover131T3V04Reuse25
 import MathProofs.Erdos151.RamseyCover131T3V04Reuse35
 import MathProofs.Erdos151.RamseyCover131T3V04Reuse41
+import MathProofs.Erdos151.RamseyCover131T3V04Sixth
 import MathProofs.Erdos151.RamseyCover131T3V05
 import MathProofs.Erdos151.RamseyCover131T3V05Anchor
 import MathProofs.Erdos151.RamseyCover131T3V05Disjoint
@@ -77,8 +81,9 @@ import MathProofs.Erdos151.RamseyCover131T3V05Reuse11
 import MathProofs.Erdos151.RamseyCover131T3V05Reuse25
 import MathProofs.Erdos151.RamseyCover131T3V05Reuse35
 import MathProofs.Erdos151.RamseyCover131T3V05Reuse41
+import MathProofs.Erdos151.RamseyCover131T3V05Sixth
 
-/-! Subtract 1,320 ordered groups from the coverage obligation. -/
+/-! Subtract 1380 ordered groups from the coverage obligation. -/
 namespace Erdos151
 
 /-- The five sorted vectors for which we check both orders of all distinct pairs containing mask 7. -/
@@ -108,7 +113,7 @@ def Cnt.Distinct37 (ts : List ℕ) : Prop :=
 /-- After sorting, the exceptional vector allows every placement of a repeated triple. -/
 def Cnt.Checked37 (v ts : List ℕ) : Prop :=
   (v = [4,3,3,3,3,3] ∧ Cnt.Repeated37 ts) ∨
-  (Cnt.DistinctSizes37 v ∧ (ts = [7,7] ∨ ts = [15] ∨ Cnt.Distinct37 ts))
+  (Cnt.DistinctSizes37 v ∧ (ts = [7,7] ∨ ts = [35,35] ∨ ts = [56,56] ∨ ts = [15] ∨ Cnt.Distinct37 ts))
 
 theorem Cnt.Repeated37.group {ts : List ℕ} (ht : Cnt.Repeated37 ts) (i : Fin 6) :
     Cnt.Group 262 7 (Cnt.seven i) [4,3,3,3,3,3] ts := by
@@ -254,9 +259,9 @@ theorem Cnt.Repeated37.group {ts : List ℕ} (ht : Cnt.Repeated37 ts) (i : Fin 6
     · exact cover3_00_repeat56_4_56_56
     · exact cover3_00_repeat56_5_56_56
 
-theorem group37_443332 {ts : List ℕ} (ht : ts = [7,7] ∨ ts = [15] ∨ Cnt.Distinct37 ts)
+theorem group37_443332 {ts : List ℕ} (ht : ts = [7,7] ∨ ts = [35,35] ∨ ts = [56,56] ∨ ts = [15] ∨ Cnt.Distinct37 ts)
     (i : Fin 6) : Cnt.Group 262 7 (Cnt.seven i) [4,4,3,3,3,2] ts := by
-  rcases ht with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  rcases ht with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
   · fin_cases i
     · exact cover3_01_repeated_0_7_7
     · exact cover3_01_repeated_1_7_7
@@ -264,6 +269,20 @@ theorem group37_443332 {ts : List ℕ} (ht : ts = [7,7] ∨ ts = [15] ∨ Cnt.Di
     · exact cover3_01_repeated_3_7_7
     · exact cover3_01_repeated_4_7_7
     · exact cover3_01_repeated_5_7_7
+  · fin_cases i
+    · exact cover3_01_sixth_0_35_35
+    · exact cover3_01_sixth_1_35_35
+    · exact cover3_01_sixth_2_35_35
+    · exact cover3_01_sixth_3_35_35
+    · exact cover3_01_sixth_4_35_35
+    · exact cover3_01_sixth_5_35_35
+  · fin_cases i
+    · exact cover3_01_sixth_0_56_56
+    · exact cover3_01_sixth_1_56_56
+    · exact cover3_01_sixth_2_56_56
+    · exact cover3_01_sixth_3_56_56
+    · exact cover3_01_sixth_4_56_56
+    · exact cover3_01_sixth_5_56_56
   · fin_cases i
     · exact cover3_01_quad_0_15
     · exact cover3_01_quad_1_15
@@ -538,9 +557,9 @@ theorem group37_443332 {ts : List ℕ} (ht : ts = [7,7] ∨ ts = [15] ∨ Cnt.Di
     · exact cover3_01_disjoint_4_56_7
     · exact cover3_01_disjoint_5_56_7
 
-theorem group37_444322 {ts : List ℕ} (ht : ts = [7,7] ∨ ts = [15] ∨ Cnt.Distinct37 ts)
+theorem group37_444322 {ts : List ℕ} (ht : ts = [7,7] ∨ ts = [35,35] ∨ ts = [56,56] ∨ ts = [15] ∨ Cnt.Distinct37 ts)
     (i : Fin 6) : Cnt.Group 262 7 (Cnt.seven i) [4,4,4,3,2,2] ts := by
-  rcases ht with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  rcases ht with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
   · fin_cases i
     · exact cover3_02_0_7_7
     · exact cover3_02_1_7_7
@@ -548,6 +567,20 @@ theorem group37_444322 {ts : List ℕ} (ht : ts = [7,7] ∨ ts = [15] ∨ Cnt.Di
     · exact cover3_02_3_7_7
     · exact cover3_02_4_7_7
     · exact cover3_02_5_7_7
+  · fin_cases i
+    · exact cover3_02_sixth_0_35_35
+    · exact cover3_02_sixth_1_35_35
+    · exact cover3_02_sixth_2_35_35
+    · exact cover3_02_sixth_3_35_35
+    · exact cover3_02_sixth_4_35_35
+    · exact cover3_02_sixth_5_35_35
+  · fin_cases i
+    · exact cover3_02_sixth_0_56_56
+    · exact cover3_02_sixth_1_56_56
+    · exact cover3_02_sixth_2_56_56
+    · exact cover3_02_sixth_3_56_56
+    · exact cover3_02_sixth_4_56_56
+    · exact cover3_02_sixth_5_56_56
   · fin_cases i
     · exact cover3_02_equalquad_0_15
     · exact cover3_02_equalquad_1_15
@@ -822,9 +855,9 @@ theorem group37_444322 {ts : List ℕ} (ht : ts = [7,7] ∨ ts = [15] ∨ Cnt.Di
     · exact cover3_02_disjoint_4_56_7
     · exact cover3_02_disjoint_5_56_7
 
-theorem group37_444331 {ts : List ℕ} (ht : ts = [7,7] ∨ ts = [15] ∨ Cnt.Distinct37 ts)
+theorem group37_444331 {ts : List ℕ} (ht : ts = [7,7] ∨ ts = [35,35] ∨ ts = [56,56] ∨ ts = [15] ∨ Cnt.Distinct37 ts)
     (i : Fin 6) : Cnt.Group 262 7 (Cnt.seven i) [4,4,4,3,3,1] ts := by
-  rcases ht with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  rcases ht with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
   · fin_cases i
     · exact cover3_03_equalquad_0_7_7
     · exact cover3_03_equalquad_1_7_7
@@ -832,6 +865,20 @@ theorem group37_444331 {ts : List ℕ} (ht : ts = [7,7] ∨ ts = [15] ∨ Cnt.Di
     · exact cover3_03_equalquad_3_7_7
     · exact cover3_03_equalquad_4_7_7
     · exact cover3_03_equalquad_5_7_7
+  · fin_cases i
+    · exact cover3_03_sixth_0_35_35
+    · exact cover3_03_sixth_1_35_35
+    · exact cover3_03_sixth_2_35_35
+    · exact cover3_03_sixth_3_35_35
+    · exact cover3_03_sixth_4_35_35
+    · exact cover3_03_sixth_5_35_35
+  · fin_cases i
+    · exact cover3_03_sixth_0_56_56
+    · exact cover3_03_sixth_1_56_56
+    · exact cover3_03_sixth_2_56_56
+    · exact cover3_03_sixth_3_56_56
+    · exact cover3_03_sixth_4_56_56
+    · exact cover3_03_sixth_5_56_56
   · fin_cases i
     · exact cover3_03_equalquad_0_15
     · exact cover3_03_equalquad_1_15
@@ -1106,9 +1153,9 @@ theorem group37_444331 {ts : List ℕ} (ht : ts = [7,7] ∨ ts = [15] ∨ Cnt.Di
     · exact cover3_03_disjoint_4_56_7
     · exact cover3_03_disjoint_5_56_7
 
-theorem group37_444421 {ts : List ℕ} (ht : ts = [7,7] ∨ ts = [15] ∨ Cnt.Distinct37 ts)
+theorem group37_444421 {ts : List ℕ} (ht : ts = [7,7] ∨ ts = [35,35] ∨ ts = [56,56] ∨ ts = [15] ∨ Cnt.Distinct37 ts)
     (i : Fin 6) : Cnt.Group 262 7 (Cnt.seven i) [4,4,4,4,2,1] ts := by
-  rcases ht with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  rcases ht with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
   · fin_cases i
     · exact cover3_04_equalquad_0_7_7
     · exact cover3_04_equalquad_1_7_7
@@ -1116,6 +1163,20 @@ theorem group37_444421 {ts : List ℕ} (ht : ts = [7,7] ∨ ts = [15] ∨ Cnt.Di
     · exact cover3_04_equalquad_3_7_7
     · exact cover3_04_equalquad_4_7_7
     · exact cover3_04_equalquad_5_7_7
+  · fin_cases i
+    · exact cover3_04_sixth_0_35_35
+    · exact cover3_04_sixth_1_35_35
+    · exact cover3_04_sixth_2_35_35
+    · exact cover3_04_sixth_3_35_35
+    · exact cover3_04_sixth_4_35_35
+    · exact cover3_04_sixth_5_35_35
+  · fin_cases i
+    · exact cover3_04_sixth_0_56_56
+    · exact cover3_04_sixth_1_56_56
+    · exact cover3_04_sixth_2_56_56
+    · exact cover3_04_sixth_3_56_56
+    · exact cover3_04_sixth_4_56_56
+    · exact cover3_04_sixth_5_56_56
   · fin_cases i
     · exact cover3_04_equalquad_0_15
     · exact cover3_04_equalquad_1_15
@@ -1390,9 +1451,9 @@ theorem group37_444421 {ts : List ℕ} (ht : ts = [7,7] ∨ ts = [15] ∨ Cnt.Di
     · exact cover3_04_disjoint_4_56_7
     · exact cover3_04_disjoint_5_56_7
 
-theorem group37_444430 {ts : List ℕ} (ht : ts = [7,7] ∨ ts = [15] ∨ Cnt.Distinct37 ts)
+theorem group37_444430 {ts : List ℕ} (ht : ts = [7,7] ∨ ts = [35,35] ∨ ts = [56,56] ∨ ts = [15] ∨ Cnt.Distinct37 ts)
     (i : Fin 6) : Cnt.Group 262 7 (Cnt.seven i) [4,4,4,4,3,0] ts := by
-  rcases ht with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  rcases ht with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
   · fin_cases i
     · exact cover3_05_0_7_7
     · exact cover3_05_1_7_7
@@ -1400,6 +1461,20 @@ theorem group37_444430 {ts : List ℕ} (ht : ts = [7,7] ∨ ts = [15] ∨ Cnt.Di
     · exact cover3_05_3_7_7
     · exact cover3_05_4_7_7
     · exact cover3_05_5_7_7
+  · fin_cases i
+    · exact cover3_05_sixth_0_35_35
+    · exact cover3_05_sixth_1_35_35
+    · exact cover3_05_sixth_2_35_35
+    · exact cover3_05_sixth_3_35_35
+    · exact cover3_05_sixth_4_35_35
+    · exact cover3_05_sixth_5_35_35
+  · fin_cases i
+    · exact cover3_05_sixth_0_56_56
+    · exact cover3_05_sixth_1_56_56
+    · exact cover3_05_sixth_2_56_56
+    · exact cover3_05_sixth_3_56_56
+    · exact cover3_05_sixth_4_56_56
+    · exact cover3_05_sixth_5_56_56
   · fin_cases i
     · exact cover3_05_0_15
     · exact cover3_05_1_15
