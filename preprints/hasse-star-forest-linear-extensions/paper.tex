@@ -486,11 +486,11 @@ theorem cliqueCount\_reduction (H : SimpleGraph V) (hk : 2 $\le$ k) :\par
 The audit instantiates the theorems on the smallest fixture, including the
 volume $1/20$ of its order polytope and its six linear extensions, and the
 combinatorial half on the smallest network and the reconstruction on
-the one-edge graph, prints the axioms of 233 key statements and inspects
-every declaration of the fifty-two imported project modules: 1881
-declarations, 1429 of them theorems, depending only on
-{\code propext}, {\code Classical.choice} and {\code Quot.sound}. Earlier runs checked 46 modules. A fresh trust-zero
-build and kernel replay cover the six new modules.
+the one-edge graph, prints the axioms of 243 key statements and inspects
+every declaration of the fifty-six imported project modules: 1973
+declarations, 1487 of them theorems, depending only on
+{\code propext}, {\code Classical.choice} and {\code Quot.sound}. Earlier runs checked 52 modules. A fresh trust-zero
+build and kernel replay cover the four new modules.
 
 \sub{Module map}
 {\noteformat
@@ -559,8 +559,12 @@ IntervalCRT&18&5&exact count from clique queries\cr
 QueryDepth&41&29&elimination forest for the queries\cr
 QueryBags&9&7&connected bags and width bound\cr
 RatioGrid&8&7&ordered moments on a grid\cr
+BucketOrder&16&9&restriction and ordered concatenation\cr
+GapPartition&26&18&partition by anchor comparisons\cr
+GapOracle&15&10&weighted counts within gaps\cr
+TrialSearch&35&21&trial division and scan cost\cr
 \noalign{\vskip2pt}
-{\bf Total}&{\bf 1881}&{\bf 1429}&fifty-two modules\cr}
+{\bf Total}&{\bf 1973}&{\bf 1487}&fifty-six modules\cr}
 \par\vskip2pt
 \sub{Scope}
 {\bf Residual edges.}\enspace
@@ -633,8 +637,46 @@ $t+\sum_{i\le t}a_i$. If $K+\sum_i a_i\le n<p$, this is below $n$.
 Tensor quadrature therefore gives the ordered moment directly from
 grid evaluations. This argument assumes the polynomial and degree bound.
 
+\sub{Trial division}
+For $M=64(b+k+1)^2$, scan $0,\ldots,M$. At $n$ test every $d<n$,
+rejecting $n$ if $n<2$ or any $d\ge2$ divides $n$. Keep only primes
+above $b$. Charging one visit per candidate and one per trial gives
+at most $(M+1)^2$ visits. The first $k$ entries exist and are distinct.
+This charge excludes the bit cost of divisibility and list indexing.
+
+\nextpage
+\sub{Decomposition by anchor gaps}
+For a labelling $f$, define $b(x)$ by adding the number of anchors
+strictly before $x$ to the number at or before $x$. The odd blocks
+are single anchors. The even blocks are the gaps, including the two
+outer gaps. Consider the distinct maps $b$ attained by labellings,
+retaining those weakly increasing on every original cover.
+
+Fix such a map. A labelling has profile $b$ exactly when it places
+every earlier block before every later one. Indeed this ordering
+fixes both comparisons with each anchor, hence both counts. Restrict
+a labelling to each block and compress the ranks. Conversely order
+the labels lexicographically by block and local rank. These operations
+are inverse. With $n_i$ labels in block $i$, let $E_i$ count orders
+respecting the original covers internal to that block with neither
+endpoint anchored. Cross-block covers hold automatically, so the
+contribution is $\prod_i E_i$.
+
+If we forget the internal tests, the resulting order compares all
+pairs in different blocks. Every cover touches an anchor since two
+distinct nonempty gaps have an anchor between them. The vertex cover
+construction thus gives an interval query sum $Q_b$ with $K+1$ anchors
+per query and $Q_b=\prod_i n_i!$. The exact weighted identity is
+\[
+ e(P)=\sum_b Q_b\,\frac{\prod_i E_i}{\prod_i n_i!}.
+\]
+The query supplies only the normalization. At $K=0$ the unique gap
+still requires the original count. Even with one isolated anchor and
+$n$ other isolated labels there are $2^n$ profiles. This decomposition
+therefore gives no FPT reduction.
+
 \sub{Remaining steps}
-The feedback-only conversion for arbitrary residual forests remains
+An efficient feedback-only conversion for arbitrary residual forests remains
 open. The forest recurrence, its degree bound, Boolean compilation
 and general recovery are outstanding. Enumeration, bit costs and FPT
 running times remain open in Lean in the respective reductions.

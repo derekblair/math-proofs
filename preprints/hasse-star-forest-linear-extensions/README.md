@@ -1,8 +1,10 @@
 # Counting linear extensions near Hasse star forests
 
-[Paper (11 pages)](paper.pdf) · [TeX](paper.tex) · [Lean](../../lean/MathProofs/HasseStarForest/OracleResidue.lean) · [Volume](../../lean/MathProofs/HasseStarForest/OraclePolytope.lean) · [Stanley](../../lean/MathProofs/HasseStarForest/StanleyIdentity.lean) · [Network](../../lean/MathProofs/HasseStarForest/CliqueNetworkBijection.lean) · [Residue](../../lean/MathProofs/HasseStarForest/CliqueNetworkResidue.lean) · [Reconstruction](../../lean/MathProofs/HasseStarForest/CliqueNetworkQuerySize.lean) · [Proof map](../../lean/docs/hasse-star-forest-linear-extensions.md) · [Verification](../../VERIFY-194.md)
+[Paper (12 pages)](paper.pdf) · [TeX](paper.tex) · [Lean](../../lean/MathProofs/HasseStarForest/OracleResidue.lean) · [Volume](../../lean/MathProofs/HasseStarForest/OraclePolytope.lean) · [Stanley](../../lean/MathProofs/HasseStarForest/StanleyIdentity.lean) · [Network](../../lean/MathProofs/HasseStarForest/CliqueNetworkBijection.lean) · [Residue](../../lean/MathProofs/HasseStarForest/CliqueNetworkResidue.lean) · [Reconstruction](../../lean/MathProofs/HasseStarForest/CliqueNetworkQuerySize.lean) · [Proof map](../../lean/docs/hasse-star-forest-linear-extensions.md) · [Verification](../../VERIFY-194.md)
 
-**Tranche 9.** For supplied positive forward intervals, `graph_residue` and `recover` recover the extension count from multicoloured clique counts using `PrimeSearch.window`. Here the two interval modules use the namespace `HasseStarForest.IntervalGrouping`. The query Hasse graphs have elimination forests of depth at most $K+2$ and connected bags of width at most $K+1$ (`QueryDepth.depth`, `QueryDepth.query_bags`). `OrderedIntegral.ratio_grid` handles a supplied polynomial with the required degree bound. The general forest recurrence and running-time proofs remain open. See the tranche 9 verification section for the current scope and counts.
+**Tranche 10.** The gap formula uses $K+1$ query anchors but still requires internal residual counts and potentially exponentially many profiles. The executable prime scan bounds candidate and divisor visits. Bit costs remain open.
+
+**Tranche 9.** For supplied positive forward intervals, `graph_residue` and `recover` recover the extension count from multicoloured clique counts using `PrimeSearch.window`. Here the two interval modules use the namespace `HasseStarForest.IntervalGrouping`. The query Hasse graphs have elimination forests of depth at most $K+2$ and connected bags of width at most $K+1$ (`QueryDepth.depth`, `QueryDepth.query_bags`). `OrderedIntegral.ratio_grid` handles a supplied polynomial with the required degree bound. The general forest recurrence and running-time proofs remain open. See tranche 10 for current counts.
 
 A [research record](../../research/reports/2026-11-29-hasse-star-forest-hardness/README.md) writes a reduction making the exact counting of linear extensions **#W[1]-hard** under FPT Turing reductions even when a supplied set of $O(k^2)$ anchors deletes the undirected Hasse graph down to a disjoint union of stars. The written proof is not a Lean theorem. This paper records what is checked: its **analytic step**, including the volume of the order polytope and Stanley's identity, its **combinatorial half**, the network of the reduction and the bijection between its conserving subsets and the multicolored cliques, and its **reconstruction**, the explicit network of every graph with its size bounds, the prime search and the Chinese remainder lift that recovers $k!$ times the number of $k$-cliques, without hypotheses.
 
@@ -162,7 +164,7 @@ example {V : Type} [Fintype V] [DecidableEq V] (H : SimpleGraph V) {k : ℕ} (hk
 
 ## Rebuilding the paper
 
-The diagram is drawn with raw PDF operators inside the TeX source. The paper is LaTeX with Latin Modern fonts, built here with Tectonic 0.17.0 in untrusted mode from a local copy of its file bundle. Two fresh builds with a fixed timestamp produced identical eleven-page PDFs, also identical to the committed file. From this directory, let `S` be a fresh absolute scratch directory on the project volume, `T` the Tectonic executable and `C` a cached bundle directory for `TECTONIC_CACHE_DIR`.
+The diagram is drawn with raw PDF operators inside the TeX source. The paper is LaTeX with Latin Modern fonts, built here with Tectonic 0.17.0 in untrusted mode from a local copy of its file bundle. Two fresh builds with a fixed timestamp produced identical twelve-page PDFs, also identical to the committed file. From this directory, let `S` be a fresh absolute scratch directory on the project volume, `T` the Tectonic executable and `C` a cached bundle directory for `TECTONIC_CACHE_DIR`.
 
 ```bash
 set -euo pipefail
@@ -188,8 +190,8 @@ exec 9<&-
 
 | File | SHA-256 |
 |---|---|
-| [paper.tex](paper.tex) | `313b87a0e0944aecf141e25aa181ac856bc591abe329f7075d63a8c9262bfaed` |
-| [paper.pdf](paper.pdf) | `72ece0cf3bc379059cf8831f5f8beae08eaad6b90e73a669be91c8eb183c6903` |
+| [paper.tex](paper.tex) | `e6f8cd14d6e18646766f9366d7effec285c7ac1b35a39177733ed8745b0da43d` |
+| [paper.pdf](paper.pdf) | `18870f25fc4d06b420d8c77520981be71472502c191607b0af779e13addf392d` |
 
 ## Citation
 

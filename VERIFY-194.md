@@ -4,6 +4,29 @@
 
 [Paper](preprints/hasse-star-forest-linear-extensions/paper.pdf) · [TeX](preprints/hasse-star-forest-linear-extensions/paper.tex) · [Lean proof map](lean/docs/hasse-star-forest-linear-extensions.md) · [Entry modules](lean/MathProofs/HasseStarForest/StanleyIdentity.lean), [OracleResidue.lean](lean/MathProofs/HasseStarForest/OracleResidue.lean), [CliqueNetworkBijection.lean](lean/MathProofs/HasseStarForest/CliqueNetworkBijection.lean), [CliqueNetworkResidue.lean](lean/MathProofs/HasseStarForest/CliqueNetworkResidue.lean) · [Audit](lean/HasseStarForestAudit.lean) · [Original record](research/reports/2026-11-29-hasse-star-forest-hardness/README.md)
 
+## Tranche 10 update, 22 December 2026
+
+**PARTIAL** at Lean snapshot `7c8a2547fc`. This section supersedes earlier scope and totals.
+
+* [BucketOrder](lean/MathProofs/HasseStarForest/BucketOrder.lean) proves that for any relation increasing weakly across ordered blocks, labellings respecting both the relation and the strict block order are in bijection with independent local extensions. Restriction compresses ranks. Ordering by block and local rank recovers the global order.
+* [GapPartition](lean/MathProofs/HasseStarForest/GapPartition.lean) assigns each label the sum of the numbers of anchors strictly and weakly before it. `profile_eq` characterizes equality of profiles by strict block order. `count` sums products over distinct realizable profiles weakly increasing along the relation. Realizability uses arbitrary labellings.
+* [GapOracle](lean/MathProofs/HasseStarForest/GapOracle.lean) proves `weighted` for every finite poset and supplied anchors. In the order comparing all distinct blocks every cover touches an anchor. The interval queries of `WindowOracle` therefore have $K+1$ anchors and $n+1$ labels. Their sum for profile $b$ is exactly the product of block factorials. Multiply by the product of counts respecting internal residual covers and divide by the product of factorials. Summing gives the original count. The oracle factor cancels, the internal counts can include the original problem at $K=0$, and even one isolated anchor with $n$ isolated outside labels gives $2^n$ profiles. An efficient feedback-only reduction remains open.
+* [TrialSearch](lean/MathProofs/HasseStarForest/TrialSearch.lean) implements a scan through $M=64(b+k+1)^2$ using trial division. `search_spec` bounds visits to candidate and divisor list cells by $(M+1)^2$. `selected_spec` supplies a computable family of $k$ distinct primes above $b$ within this window. The visit count excludes list construction, indexing and arithmetic bit costs. The previous recovery statements still use their original prime choices.
+
+**Remaining.** Besides the feedback-only reduction, the reverse graph still needs efficient enumeration, integration of prime selection, decoding and bit costs, and an end-to-end FPT running time. The general forest argument needs the recurrence, degree and coefficient bounds, connection to the field identity, Boolean compilation, circuit size and recovery. Hardness still requires FPT time for query construction, prime search and CRT.
+
+**Reproduction.** Append the four modules below in order to tranche 9. The changed scope was compiled from a git archive against the 52 previous objects and the Treedepth prerequisite under the shared lock with trust zero and warnings as errors. Run the audit and replay each added module using `leanchecker -v MathProofs.HasseStarForest.<module>`. The audit checked 243 named statements and swept every declaration in all 56 modules. Only `propext`, `Classical.choice` and `Quot.sound` occurred. The scoped proof scan and whitespace check were clean.
+
+| Scope | Declarations | Theorems |
+|---|---:|---:|
+| BucketOrder | 16 | 9 |
+| GapPartition | 26 | 18 |
+| GapOracle | 15 | 10 |
+| TrialSearch | 35 | 21 |
+| All 56 modules | 1973 | 1487 |
+
+Two offline builds produced identical 12-page PDFs accepted by Ghostscript. SHA-256 is `18870f25fc4d06b420d8c77520981be71472502c191607b0af779e13addf392d` for the PDF and `e6f8cd14d6e18646766f9366d7effec285c7ac1b35a39177733ed8745b0da43d` for the TeX.
+
 ## Tranche 9 update, 22 December 2026
 
 **PARTIAL** at Lean snapshot `801554eae1`. This section supersedes the scope and totals in the historical reports below.
