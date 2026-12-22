@@ -87,4 +87,48 @@ theorem exec_iff (h : Implements f H B) :
     obtain ⟨_, a⟩ := (h _ _ _ _ _).mp r
     exact ⟨_, .call a⟩
 
+/-- Loop checks pay for repeated visits, even to a body with no gates. -/
+theorem Exec.bound {k : ℕ}
+    (h : ∀ i ρ s z t c, H i ρ s z t c → c ≤ (t+1)*k)
+    (r : Exec f H p s z t c) : c ≤ (t+1)*(p.calls*(k+1)) := by
+  induction r with
+  | nop | gate | exit => exact Nat.zero_le _
+  | call r =>
+    rw [SCmd.calls, one_mul, Nat.mul_succ]
+    have := h _ _ _ _ _ _ r
+    omega
+  | @seq p q _ _ _ _ _ _ _ _ _ x y =>
+    rw [SCmd.calls, Nat.add_mul p.calls q.calls, Nat.mul_add]
+    apply Nat.add_le_add (x.trans _) (y.trans _)
+    all_goals apply Nat.mul_le_mul_right; omega
+  | yes _ _ x =>
+    rw [SCmd.calls]
+    exact x.trans (Nat.mul_le_mul (by omega) (Nat.mul_le_mul_right _ (by omega)))
+  | no _ _ x =>
+    rw [SCmd.calls]
+    exact x.trans (Nat.mul_le_mul (by omega) (Nat.mul_le_mul_right _ (by omega)))
+  | step _ _ _ x y =>
+    simp only [SCmd.calls] at y ⊢
+    have e := Nat.add_le_add x y
+    rw [← Nat.add_mul] at e
+    exact e.trans (Nat.mul_le_mul_right _ (by omega))
+
+def closed : Handler A D Empty Empty := fun i => nomatch i
+
+/-- A leaf runs directly with the actual parameter map, even if arguments alias. -/
+def leaf (f : A → D) (B : ι → Cmd (P ⊕ A)) : Handler A D ι P :=
+  fun i ρ => Exec (f ∘ SCmd.bind ρ) closed (.ofCmd (B i))
+
+theorem leaf_implements (f : A → D) (B : ι → Cmd (P ⊕ A)) :
+    Implements f (leaf f B) B := by
+  intro i ρ s z t
+  have h : Implements (f ∘ SCmd.bind ρ) closed (fun j => nomatch j) :=
+    fun j => nomatch j
+  simpa only [SCmd.inline_ofCmd, leaf] using
+    (exec_iff (p := .ofCmd (B i)) (s := s) (z := z) (t := t) h)
+
+theorem leaf_zero (r : leaf f B (ι := ι) i ρ s z t c) : c = 0 := by
+  have e := Exec.bound (k := 0) (fun j => nomatch j) r
+  simpa [SCmd.calls_ofCmd] using e
+
 end ATSPCore.Cells
