@@ -54,7 +54,7 @@ theorem annotation_exists (M : Finset E) (left right : E → V)
   have n : ¬ ∃ i ∈ M, left i = right e := fun h =>
     Finset.disjoint_left.mp hd (Finset.mem_image.mpr h) (Finset.mem_image.mpr r)
   dsimp only [f]
-  rw [dif_pos l, dif_neg n, dif_pos r]
+  rw [dite_eq_left l, dite_eq_right n, dite_eq_left r]
   exact ⟨congrArg a (hl l.choose_spec.1 he l.choose_spec.2),
     congrArg b (hr r.choose_spec.1 he r.choose_spec.2)⟩
 
