@@ -1,3 +1,5 @@
+import MathProofs.ATSPCore.TypedSmallGates
+import MathProofs.ATSPCore.Pivot
 import MathProofs.ATSPCore.CellFoldGen
 import MathProofs.ATSPCore.CellTemplate
 import MathProofs.ATSPCore.CellFetch
@@ -198,5 +200,87 @@ theorem command_run (s : Store FamilyRoom) (n : ℕ)
   · rintro rfl
     rfl
 end Commands
+
+section Ports
+variable {I O : Type} [DecidableEq I] [Fintype I] [Fintype O] [Emit.Enum I] [Emit.Enum O]
+
+def portBits (q : ℕ) (enc : I → ℕ) :=
+  (Emit.Enum.items (I × Fin q)).map fun x => bit x.2.val (enc x.1)
+
+omit [DecidableEq I] in
+theorem portBits_length (q : ℕ) (enc : I → ℕ) :
+    (portBits q enc).length = Fintype.card I * q := by
+  simp [portBits,Emit.Enum.count]
+
+theorem rank_injection : Function.Injective (rank (J := I)) :=
+  fun i _ h => (List.idxOf_inj (Emit.Enum.full i)).mp h
+
+def numberedBits (q : ℕ) (enc : I → ℕ) (c : Net I O) := portBits q enc ++ netBits k c
+
+theorem numbered_unique (q : ℕ) (enc : I → ℕ) {c d : Net I O}
+    (bound : Fintype.card I ≤ 2^q) (he : ∀ i, enc i < 2^q)
+    (hc : c.ops.length ≤ k) (hd : d.ops.length ≤ k)
+    (h : numberedBits k q enc c = numberedBits k q rank d) :
+    enc = rank ∧ c = d := by
+  have len : (portBits q enc).length = (portBits q (rank (J := I))).length := by
+    rw [portBits_length,portBits_length]
+  have e := List.append_inj_left h len
+  refine ⟨funext fun i => ?_,netBits_unique k hc hd (List.append_inj_right h len)⟩
+  have hi := List.idxOf_lt_length_of_mem (Emit.Enum.full i)
+  rw [Emit.Enum.count] at hi
+  apply eq_of_bits (he i) (hi.trans_le bound)
+  intro b hb
+  exact List.map_inj_left.mp e (i,⟨b,hb⟩) (Emit.Enum.full _)
+
+end Ports
+
+abbrev TestInput (n p b j a : ℕ) := CandPin (Fin n) (Fin p) b j a
+
+def testBits (n p b a q j : ℕ) :=
+  numberedBits (candCost n j a b) q rank (candNet (Fin n) (Fin p) b j a)
+
+def testLength (n p b a q j : ℕ) :=
+  let inputs := Fintype.card (TestInput n p b j a)
+  inputs*q + netSize inputs (Fintype.card (CandOut (Fin n))) (candCost n j a b)
+
+theorem testBits_length (n p b a q j : ℕ) :
+    (testBits n p b a q j).length = testLength n p b a q j := by
+  rw [testBits,numberedBits,List.length_append,portBits_length,netBits_length]
+  rfl
+
+def testWriter (n p b a q : ℕ) := family (testBits n p b a q) k w
+
+theorem test_cap (n p b a q j : ℕ) (hj : j ≤ k) :
+    (testBits n p b a q j).length ≤ testLength n p b a q k := by
+  rw [testBits_length]
+  simp only [testLength,TestInput,CandPin,Fintype.card_sum,Fintype.card_prod,Fintype.card_fin]
+  unfold netSize candCost candBaseCost candSetCost candTypeCost distinctCost
+  gcongr
+
+theorem testWriter_size (n p b a q : ℕ) :
+    (testWriter k w n p b a q).size ≤
+      2*k+1 + w*(4*k+2) + (k+1)*(2*testLength n p b a q k+2) + 1 :=
+  family_size _ k w _ (test_cap k n p b a q)
+
+theorem testWriter_run (n p b a q j : ℕ) (s : Store FamilyRoom)
+    (hn : number ((addrWord w).map s) = j) (fit : j ≤ k)
+    (bound : Fintype.card (TestInput n p b j a) ≤ 2^q) :
+    ∃ t u, Runs (testWriter k w n p b a q) s t u ∧
+      u ≤ k + w*(2*k) + testLength n p b a q j + (k+1) ∧
+      ∀ (enc : TestInput n p b j a → ℕ) (c : Net (TestInput n p b j a) (CandOut (Fin n))),
+        (∀ i, enc i < 2^q) → c.ops.length ≤ candCost n j a b →
+        ((List.range (testLength n p b a q j)).map (fun i => t (output i)) =
+          numberedBits (candCost n j a b) q enc c ↔
+          enc = rank ∧ c = candNet (Fin n) (Fin p) b j a) := by
+  obtain ⟨t,u,run,time,bits,_⟩ := family_run (testBits n p b a q) k w s j hn fit
+  rw [testBits_length] at time bits
+  refine ⟨t,u,run,time,fun enc c he hc => ?_⟩
+  rw [bits]
+  constructor
+  · intro h
+    apply numbered_unique _ _ _ bound he hc _ h.symm
+    simpa only [Fintype.card_fin] using cand_size (Fin n) (Fin p) b j a
+  · rintro ⟨rfl,rfl⟩
+    rfl
 
 end ATSPCore.Build

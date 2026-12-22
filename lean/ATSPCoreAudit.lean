@@ -2872,6 +2872,25 @@ import MathProofs.ATSPCore
 #print axioms ATSPCore.Build.fold_value
 #print axioms ATSPCore.Build.fold_slot
 #print axioms ATSPCore.Build.foldBit_eq
+#print axioms ATSPCore.Build.family_size
+#print axioms ATSPCore.Build.family_uses
+#print axioms ATSPCore.Build.family_run
+#print axioms ATSPCore.Build.netBits_length
+#print axioms ATSPCore.Build.netBits_unique
+#print axioms ATSPCore.Build.unitBits_length
+#print axioms ATSPCore.Build.unitWriter_run
+#print axioms ATSPCore.Build.unit_cap
+#print axioms ATSPCore.Build.unitWriter_size
+#print axioms ATSPCore.Build.treeBits_length
+#print axioms ATSPCore.Build.treeBits_unique
+#print axioms ATSPCore.Build.command_run
+#print axioms ATSPCore.Build.portBits_length
+#print axioms ATSPCore.Build.rank_injection
+#print axioms ATSPCore.Build.numbered_unique
+#print axioms ATSPCore.Build.testBits_length
+#print axioms ATSPCore.Build.test_cap
+#print axioms ATSPCore.Build.testWriter_size
+#print axioms ATSPCore.Build.testWriter_run
 #print axioms ATSPCore.Build.foldGen_size
 #print axioms ATSPCore.Build.foldGen_run
 #print axioms ATSPCore.Build.template_nodes
@@ -2955,7 +2974,9 @@ def generatedPrograms : List Name :=
     ``ATSPCore.Cells.unitBody, ``ATSPCore.Cells.shareEval,
     ``ATSPCore.Cells.fallBody, ``ATSPCore.Cells.shareFall,
     ``ATSPCore.Cells.firstBody, ``ATSPCore.Cells.shareFirst,
-    ``ATSPCore.Build.foldGen, ``ATSPCore.Build.templateGen, ``ATSPCore.Build.fetchAll]
+    ``ATSPCore.Build.foldGen, ``ATSPCore.Build.templateGen, ``ATSPCore.Build.fetchAll,
+    ``ATSPCore.Build.family, ``ATSPCore.Build.unitWriter, ``ATSPCore.Build.commandBits,
+    ``ATSPCore.Build.testWriter]
 
 /-- Inspect all imported declarations of the library, including auxiliary names. -/
 def auditATSPCore : CoreM Unit := do
@@ -2975,7 +2996,7 @@ def auditATSPCore : CoreM Unit := do
           unless used.contains ax do used := ax :: used
         checked := checked + 1
       IO.println s!"{name} {data.constNames.size}"
-  if modules != 196 || checked == 0 then throwError "Unexpected scope {modules} / {checked}"
+  if modules != 197 || checked == 0 then throwError "Unexpected scope {modules} / {checked}"
   for n in generatedPrograms do
     if isNoncomputable env n || (IR.findEnvDecl env n).isNone then
       throwError "{n} has no compiled code"
