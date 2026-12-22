@@ -12,8 +12,8 @@ theorem scale_primitive : Nat.Primrec scale :=
   plus (plus (Nat.Primrec.const 1) countFactor_primitive) bit_factor_primitive
 
 theorem width_primitive : Nat.Primrec (fun k => 8 * (scale (2*k))^3) :=
-  times (Nat.Primrec.const 8)
-    (power (scale_primitive.comp (times (Nat.Primrec.const 2) Nat.Primrec.id)) (Nat.Primrec.const 3))
+  HasseCounting.times (Nat.Primrec.const 8)
+    (power (scale_primitive.comp (HasseCounting.times (Nat.Primrec.const 2) Nat.Primrec.id)) (Nat.Primrec.const 3))
 
 theorem width_bound (I : Input) {k : ℕ} (hk : hasCoverAtMost I k) :
     pairWidth (Exec.core I).length I.n ≤
@@ -23,7 +23,7 @@ theorem width_bound (I : Input) {k : ℕ} (hk : hasCoverAtMost I k) :
     exact chosen_le hk
   have hs : scale (Exec.core I).length ≤ scale (2*k) := by
     unfold scale countFactor bitFactor entryFactor gridFactor degreeBound types
-    gcongr
+    gcongr; omega
   have hl : I.n + 1 ≤ (encodeInput I).length + 1 := by rw [input_length]; omega
   rw [pairWidth, mul_pow, ← mul_assoc]
   gcongr
@@ -49,8 +49,8 @@ theorem magnitudes (I : Input) (j : ℕ) :
   let t := scale h * (I.n+1)
   let b := bitBudget (types (2*h)) (4*h+2) I.n
   have hk : hasCoverAtMost I h := by
-    refine ⟨chosen I, chosen_cover I, ?_⟩
-    rw [show h = _ from (Exec.core_perm I).length_eq, Finset.length_toList]
+    refine ⟨selected I, selected_cover I, ?_⟩
+    rw [show h = _ from (Exec.core_perm I).length_eq, Finset.length_toList, chosen, Finset.card_map]
   have ht : 1 ≤ t := Nat.mul_pos (by unfold scale; omega) (by omega)
   have hg : Layout.points h (Fintype.card (Vertex I)) ≤ t := by
     rw [vertex_card]
@@ -73,7 +73,7 @@ theorem magnitudes (I : Input) (j : ℕ) :
       rw [List.getD_eq_getElem _ _ hi]
       obtain ⟨u,hu,_,he⟩ := mem_kept.mp (List.getElem_mem hi)
       rw [he]
-      exact Int.ofNat_le.mpr (hu.trans_le hg).le
+      exact Int.ofNat_le.mpr (hu.trans_le hg)
   · rw [abs_one]
     exact_mod_cast (show 1 ≤ 2^b from Nat.one_le_two_pow)
 

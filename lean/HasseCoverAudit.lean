@@ -37,6 +37,7 @@ import HasseEmptyBounds
 import HasseChildFrame
 import HasseFrameSolve
 import HasseFrameSamples
+import HasseFrameWidth
 
 /-! Run against fresh copies of the two standalone report trees.
 Only declarations owned by the listed modules enter the totals. -/
@@ -98,7 +99,7 @@ open Lean
     `HasseGridSize, `HassePairs, `HasseController,
     `HasseStage, `HasseConsumer, `HassePoints,
     `HasseLagrange, `HasseLagrangeTime, `HasseEvaluation,
-    `HassePointReader, `HassePointEvaluation, `HassePointStack, `HasseEmptyWidth, `HasseEmptyMount, `HasseEmptyBounds, `HasseChildFrame, `HasseFrameSolve, `HasseFrameSamples]
+    `HassePointReader, `HassePointEvaluation, `HassePointStack, `HasseEmptyWidth, `HasseEmptyMount, `HasseEmptyBounds, `HasseChildFrame, `HasseFrameSolve, `HasseFrameSamples, `HasseFrameWidth]
   let mut seen : Std.HashSet Name := {}
   let mut used : Std.HashSet Name := {}
   let mut entries := 0
@@ -1467,3 +1468,9 @@ open Lean
 #print axioms HasseCounting.FrameSolve.multiplier_primitive
 #print axioms HasseCounting.Stack.Reader.sample_ready
 #print axioms HasseCounting.Stack.Reader.sample_pair
+#print axioms HasseCounting.Stack.Reader.scale_primitive
+#print axioms HasseCounting.Stack.Reader.width_primitive
+#print axioms HasseCounting.Stack.Reader.width_bound
+#print axioms HasseCounting.Stack.Reader.width_output
+#print axioms HasseCounting.Stack.Reader.width_lag
+#print axioms HasseCounting.Stack.Reader.magnitudes
