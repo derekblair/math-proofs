@@ -86,4 +86,52 @@ theorem factors_eq (K : Type) [Field K] (e : Ready o N v)
       reopen_eq K t.2.2.2.1,reopen_eq K t.2.2.2.2]
     rfl
 
+def oracle (o : Order (Fin n)) (v : Image n) (f : Tree (depth o) o.vertices)
+    (diag : Bool) (ks : List (Weights (Fin n))) (u z : Fin n → ℤ) : Radix.Oracle :=
+  fun q hp =>
+    let : Fact q.Prime := ⟨hp⟩
+    let a := stored o (factors (ZMod q) v (depth o) o.vertices v.root f)
+    let l := ks.map (liftPath (ZMod q))
+    let x := fun i => (u i : ZMod q)
+    let y := fun i => (z i : ZMod q)
+    let r := if (16 : ZMod q) = 0 then
+        Hier.count 0 diag l x y (depth o) o.vertices a
+      else GridMoments.visit (Nat.clog 2 q) diag l x y (depth o) o.vertices a
+    (r.val,0)
+
+theorem oracle_eq (e : Ready o N v)
+    (diag : Bool) (ks : List (Weights (Fin n))) (u z : Fin n → ℤ) :
+    oracle o v (record v.mem (depth o) o.vertices v.root) diag ks u z =
+    pathOracle (freeze o v) diag 0 ks u z := by
+  funext q hp
+  let : Fact q.Prime := ⟨hp⟩
+  have he : fieldStore (freeze o v) (ZMod q) = buildOver (ZMod q) N (depth o) o.vertices :=
+    openTree_eq _ e e.tree
+  simp only [oracle,pathOracle,he,factors_eq _ e e.tree]
+  split
+  · rfl
+  next hn => rw [GridMoments.visit_eq (Nat.le_pow_clog (by decide) _) hn]
+
+def paths (σ : PrimeTable.Screening) (o : Order (Fin n)) (v : Image n)
+    (diag : Bool) (M : ℕ) (ks : List (Weights (Fin n))) (u z : Fin n → ℤ) :=
+  let f := record v.mem (depth o) o.vertices v.root
+  let D := divisors (depth o) o.vertices f
+  let p := (ks.map List.length).sum
+  Radix.generate σ (max 1 D) (Nat.lt_of_succ_le (le_max_left _ _))
+    (WordSieve.bits n M p) (WordSieve.wide n M p) (WordSieve.bound n M p)
+    (oracle o v f diag ks u z)
+
+theorem paths_eq (σ : PrimeTable.Screening) (e : Ready o N v)
+    (diag : Bool) (M : ℕ) (ks : List (Weights (Fin n))) (u z : Fin n → ℤ) :
+    paths σ o v diag M ks u z = Cache.paths σ (freeze o v) diag 0 M ks u z := by
+  simp only [paths,Cache.paths,oracle_eq e,divisor,freeze,divisors_eq e.tree,product_eq e.tree]
+
+theorem parallel (σ : PrimeTable.Screening) (o : Order (Fin n)) (N : Input n) (M : ℕ)
+    (ks : List (Weights (Fin n))) (u z : Fin n → ℤ)
+    (hu : ∀ i, |u i| ≤ (M:ℤ)) (hz : ∀ i, |z i| ≤ (M:ℤ))
+    (hk : ∀ ws ∈ ks, ∀ f ∈ ws, ∀ i, |f i| ≤ (M:ℤ)) :
+    (paths σ o (restore n (Arena.compile o N)) true M ks u z).1 = Hier.total N ks u z := by
+  rw [paths_eq σ (compiled o N).1]
+  exact Cache.parallel σ o N 0 M ks u z hu hz hk
+
 end DyadicRank.Cache.Slots
