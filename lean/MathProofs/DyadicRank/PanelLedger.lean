@@ -26,7 +26,8 @@ theorem assess_ok [Fact p.Prime] (hp : p ≤ 2^b) (A : Sq ℤ n)
     (ZMod.val_lt _).trans_le hp
   apply Prod.ext
   · exact flags_eq _ _
-  · simp only [assess,e,Original.rectangle_ok _ (engine_ok hp) hp,flags_cost _ h,
+  · simp only [assess,e,Original.rectangle_ok _ (engine_ok hp) hp,flags_cost _ h]
+    simp only [
       Bits.reduce_spec _ hp _ _ (ha _ _),overhead,Finset.sum_const,Finset.card_univ,
       Fintype.card_fin,smul_eq_mul]
 
