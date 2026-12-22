@@ -323,11 +323,11 @@ theorem ancestor_depth (F : ElimForest V G d) {x y : V} (h : Anc F.parent x y) :
 
 /-- Replace each node by a chain of the vertices whose highest bag is that node.
 The index of a vertex breaks ties within one node. -/
-theorem forest_of_decomposition (D : Decomposition G t) :
+theorem forest_of_index (D : Decomposition G t) {n : ℕ} (idx : V ↪ Fin n) :
     ∃ F : ElimForest V G (D.height * (t + 1)), ∀ x y,
-      Anc F.parent x y → Anc D.forest.parent (D.home x) (D.home y) := by
+      Anc F.parent x y ↔ Anc D.forest.parent (D.home x) (D.home y) ∧
+        (D.home x = D.home y → idx y ≤ idx x) := by
   classical
-  let idx := Fintype.equivFin V
   let R := fun x y => Anc D.forest.parent (D.home x) (D.home y) ∧
     (D.home x = D.home y → idx y ≤ idx x)
   have cmp {i x y} (hx : Anc D.forest.parent i (D.home x))
@@ -361,6 +361,12 @@ theorem forest_of_decomposition (D : Decomposition G t) :
     exact home_path_bound D x s fun y hy => (hs y hy).1
   obtain ⟨F, hF⟩ := forest_of_order R (fun _ => ⟨.refl, fun _ => le_rfl⟩) tr anti
     (fun a b => cmp a.1 b.1) edge bound
+  exact ⟨F, hF⟩
+
+theorem forest_of_decomposition (D : Decomposition G t) :
+    ∃ F : ElimForest V G (D.height * (t + 1)), ∀ x y,
+      Anc F.parent x y → Anc D.forest.parent (D.home x) (D.home y) := by
+  obtain ⟨F,hF⟩ := forest_of_index D (Fintype.equivFin V).toEmbedding
   exact ⟨F, fun x y h => ((hF x y).mp h).1⟩
 
 omit [Fintype V] in
