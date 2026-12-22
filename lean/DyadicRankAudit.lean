@@ -76,6 +76,11 @@ example (o : Order Bool) (R : ℕ) :
 #check DyadicRank.TileController.build_spec
 #check DyadicRank.TileController.compile_spec
 #check DyadicRank.TileController.compile_cost_le
+#check DyadicRank.TileGrid.count_eq
+#check DyadicRank.TileGrid.index_block
+#check DyadicRank.TileGrid.read_run
+#check DyadicRank.TileGrid.columns_run
+#check DyadicRank.TileGrid.price_run
 #check DyadicRank.path_width
 #check DyadicRank.cycles_literal
 #check DyadicRank.biclique_literal
@@ -115,6 +120,11 @@ example (o : Order Bool) (R : ℕ) :
 #print axioms DyadicRank.TileController.build_spec
 #print axioms DyadicRank.TileController.compile_spec
 #print axioms DyadicRank.TileController.compile_cost_le
+#print axioms DyadicRank.TileGrid.count_eq
+#print axioms DyadicRank.TileGrid.index_block
+#print axioms DyadicRank.TileGrid.read_run
+#print axioms DyadicRank.TileGrid.columns_run
+#print axioms DyadicRank.TileGrid.price_run
 #print axioms DyadicRank.enough_primes
 #print axioms DyadicRank.primes_spec
 #print axioms DyadicRank.prime_bound

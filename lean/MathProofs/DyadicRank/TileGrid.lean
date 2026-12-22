@@ -1,0 +1,105 @@
+import MathProofs.DyadicRank.WordProduct
+import MathProofs.DyadicRank.TileController
+
+/-! A rectangular multiply-add with one full inner dimension. Unused
+lanes repeat the last valid row or column. Only arithmetic is charged. -/
+noncomputable section
+namespace DyadicRank.TileGrid
+open Bits Matrix
+
+variable {a c d p : ℕ}
+
+def count (n d : ℕ) := (n + d - 1) / d
+
+theorem count_eq (n : ℕ) (hd : 0 < d) :
+    count n d = ⌈(n : ℝ) / d⌉₊ := by
+  have h (k : ℕ) : count n d ≤ k ↔ ⌈(n : ℝ) / d⌉₊ ≤ k := by
+    rw [count, ← Nat.lt_succ_iff, Nat.div_lt_iff_lt_mul hd, Nat.succ_mul,
+      Nat.ceil_le, div_le_iff₀ (by positivity : (0:ℝ) < d)]
+    norm_cast
+    omega
+  exact le_antisymm ((h _).mpr le_rfl) ((h _).mp le_rfl)
+
+def block (hd : 0 < d) (i : Fin a) : Fin (count a d) :=
+  ⟨i.val / d, by
+    have h : a ≤ count a d * d := by
+      have t := (Nat.div_lt_iff_lt_mul hd).mp (Nat.lt_succ_self ((a+d-1)/d))
+      rw [Nat.succ_mul] at t
+      unfold count
+      omega
+    exact (Nat.div_lt_iff_lt_mul hd).mpr (i.isLt.trans_le h)⟩
+
+def lane (hd : 0 < d) (i : Fin a) : Fin d := ⟨i.val % d, Nat.mod_lt _ hd⟩
+
+def index (ha : 0 < a) (q : Fin (count a d)) (r : Fin d) : Fin a :=
+  ⟨min (d*q.val + r.val) (a-1), by omega⟩
+
+theorem index_block (ha : 0 < a) (hd : 0 < d) (i : Fin a) :
+    index ha (block hd i) (lane hd i) = i := by
+  apply Fin.ext
+  simp only [index, block, lane, Nat.div_add_mod]
+  omega
+
+abbrev Grid := Array (Array (Array (Array ℕ) × ℕ))
+
+def pack (M : Matrix (Fin d) (Fin d) ℕ × ℕ) :=
+  (Array.ofFn fun i => Array.ofFn (M.1 i), M.2)
+
+def run (b p : ℕ) (ha : 0 < a) (hc : 0 < c)
+    (A : Matrix (Fin a) (Fin d) ℕ) (B : Matrix (Fin d) (Fin c) ℕ)
+    (C : Matrix (Fin a) (Fin c) ℕ) : Grid :=
+  Array.ofFn fun q : Fin (count a d) => Array.ofFn fun s : Fin (count c d) =>
+    pack (multiplyAdd b p (A.submatrix (index ha q) id)
+      (B.submatrix id (index hc s)) (C.submatrix (index ha q) (index hc s)))
+
+def columns (g : Grid) := (g.map fun row => (row.map Prod.snd).sum).sum
+
+def read (hd : 0 < d) (g : Grid) (i : Fin a) (j : Fin c) : ℕ :=
+  (((g[(block hd i).val]!)[(block hd j).val]!).1[(lane hd i).val]!)[(lane hd j).val]!
+
+private theorem sum_const (n k : ℕ) :
+    (Array.ofFn fun _ : Fin n => k).sum = n*k := by
+  have e : (Array.ofFn fun _ : Fin n => k) = Array.replicate n k := by
+    ext <;> simp
+  rw [e, Array.sum_replicate_nat]
+
+variable [Fact p.Prime] (b : ℕ) (hp : p ≤ 2^b) (ha : 0 < a) (hc : 0 < c)
+    (A : Matrix (Fin a) (Fin d) (ZMod p)) (B : Matrix (Fin d) (Fin c) (ZMod p))
+    (C : Matrix (Fin a) (Fin c) (ZMod p))
+include hp
+
+private theorem panel (q : Fin (count a d)) (s : Fin (count c d)) :
+    multiplyAdd b p ((words A).submatrix (index ha q) id)
+      ((words B).submatrix id (index hc s)) ((words C).submatrix (index ha q) (index hc s)) =
+      (words ((A*B+C).submatrix (index ha q) (index hc s)), d^3 * macCost b) := by
+  rw [Matrix.submatrix_add, Pi.add_apply, Pi.add_apply, Matrix.submatrix_mul A B _ id _ Function.bijective_id]
+  have h := multiplyAdd_spec b hp (A.submatrix (index ha q) id)
+    (B.submatrix id (index hc s)) (C.submatrix (index ha q) (index hc s))
+  rw [Fintype.card_fin, show d*(d*(d*macCost b)) = d^3 * macCost b by ring] at h
+  exact h
+
+omit hp in
+private theorem fetch {α : Type} [Inhabited α] {n : ℕ} (f : Fin n → α) (i : Fin n) :
+    (Array.ofFn f)[i.val]! = f i := by
+  rw [getElem!_pos _ _ (by simp)]
+  simp
+
+theorem read_run (hd : 0 < d) (i : Fin a) (j : Fin c) :
+    read hd (run b p ha hc (words A) (words B) (words C)) i j =
+      words (A*B+C) i j := by
+  simp only [read, run, fetch, panel b hp ha hc A B C, pack]
+  simp only [words, Matrix.map_apply, Matrix.submatrix_apply, index_block]
+
+theorem columns_run :
+    columns (run b p ha hc (words A) (words B) (words C)) =
+      count a d * count c d * (d^3 * macCost b) := by
+  simp only [columns, run, Array.map_ofFn, Function.comp_def, panel b hp ha hc A B C,
+    pack, sum_const, Nat.mul_assoc]
+
+theorem price_run (hd : 0 < d) :
+    (columns (run b p ha hc (words A) (words B) (words C)) : ℝ) =
+      TileController.price 3 (a,c,d) * macCost b := by
+  rw [columns_run b hp ha hc A B C, count_eq a hd, count_eq c hd]
+  simp [TileController.price, tiled, blocks, Nat.cast_mul, mul_assoc]
+
+end DyadicRank.TileGrid
