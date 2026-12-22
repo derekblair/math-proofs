@@ -2981,6 +2981,11 @@ import MathProofs.ATSPCore
 #print axioms ATSPCore.Build.slideTest_size
 #print axioms ATSPCore.Build.slideTest_uses
 #print axioms ATSPCore.Build.slideTest_run
+#print axioms ATSPCore.Build.dimensions_bound
+#print axioms ATSPCore.Build.dimensions_run
+#print axioms ATSPCore.Build.candidateWriter_bound
+#print axioms ATSPCore.Build.candidateWriter_run
+#print axioms ATSPCore.Build.paired_run
 
 open Lean
 
@@ -3010,7 +3015,8 @@ def generatedPrograms : List Name :=
     ``ATSPCore.Build.family, ``ATSPCore.Build.unitWriter, ``ATSPCore.Build.commandBits,
     ``ATSPCore.Build.testWriter, ``ATSPCore.Build.prefixWriter,
     ``ATSPCore.Build.packWriter, ``ATSPCore.Build.packedTest,
-    ``ATSPCore.Build.slide, ``ATSPCore.Build.barrel, ``ATSPCore.Build.attach, ``ATSPCore.Build.slideTest]
+    ``ATSPCore.Build.slide, ``ATSPCore.Build.barrel, ``ATSPCore.Build.attach, ``ATSPCore.Build.slideTest,
+    ``ATSPCore.Build.dimensions, ``ATSPCore.Build.candidateWriter, ``ATSPCore.Build.pairedTable]
 
 /-- Inspect all imported declarations of the library, including auxiliary names. -/
 def auditATSPCore : CoreM Unit := do
@@ -3030,7 +3036,7 @@ def auditATSPCore : CoreM Unit := do
           unless used.contains ax do used := ax :: used
         checked := checked + 1
       IO.println s!"{name} {data.constNames.size}"
-  if modules != 199 || checked == 0 then throwError "Unexpected scope {modules} / {checked}"
+  if modules != 200 || checked == 0 then throwError "Unexpected scope {modules} / {checked}"
   for n in generatedPrograms do
     if isNoncomputable env n || (IR.findEnvDecl env n).isNone then
       throwError "{n} has no compiled code"
