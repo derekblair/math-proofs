@@ -62,4 +62,40 @@ theorem runOrder_eq_maxBumps (x : OrderIn) (hn : 0 < x.val.1.code.N) :
   obtain ⟨p, S, hs, he, hc⟩ := x.property
   exact runSched_eq_maxBumps hn hc hs (prepareOrder x) he (entry_coverRows _)
 
+private theorem short_list {n : ℕ} {l : List (Fin n)} (h : l.Nodup) : l.length ≤ n := by
+  simpa [List.toFinset_card_of_nodup h] using card_le_univ l.toFinset
+
+theorem csize_schedule {n : ℕ} {p : Fin n → Option (Fin n)} {S : Schedule (Fin n)}
+    (hs : IsSched p S) : csize (mapS Fin.val S) ≤ 4 * (n + 1) ^ 3 := by
+  have hl : (mapS Fin.val S).length ≤ n := by
+    simpa [mapS] using short_list hs.nodup
+  have hb : ∀ q ∈ mapS Fin.val S, csize q ≤ 3 * (n + 1) ^ 2 := by
+    intro q hq
+    obtain ⟨⟨v,a⟩, ha, rfl⟩ := List.mem_map.mp hq
+    have hlen : a.length ≤ n := short_list (chain_nodup_of_sched hs (hs.chain _ ha))
+    have h := csize_le_of_entries (l := a.map Fin.val) (m := n) (by
+      intro i hi
+      obtain ⟨j, _, rfl⟩ := List.mem_map.mp hi
+      exact j.isLt)
+    rw [List.length_map] at h
+    change csize (v.val, a.map Fin.val) ≤ _
+    rw [csize_prod, csize_nat]
+    nlinarith [v.isLt]
+  rw [csize_list]
+  have h := sum_map_le_of_mem hb
+  nlinarith [Nat.mul_le_mul_right (3 * (n + 1) ^ 2) hl]
+
+theorem runOrder_correct (x : OrderIn) :
+    runOrder x = maxBumps (R := x.val.1.code.rel) univ := by
+  by_cases hn : 0 < x.val.1.code.N
+  · exact runOrder_eq_maxBumps x hn
+  obtain ⟨_, S, hs, he, _⟩ := x.property
+  have hl : S.length ≤ x.val.1.code.N := by simpa using short_list hs.nodup
+  have hz : S = [] := List.length_eq_zero_iff.mp (by omega)
+  have hb := maxBumps_le_card_sub (R := x.val.1.code.rel) univ
+  rw [card_univ, Fintype.card_fin] at hb
+  have hr : runOrder x = 0 := by
+    simp [runOrder, runSched, runIn, run, prepareOrder, he, hz, mapS]
+  omega
+
 end HasseJump
