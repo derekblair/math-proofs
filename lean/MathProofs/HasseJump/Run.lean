@@ -825,13 +825,15 @@ theorem arcsTo_succ_none (cov : V → V → Bool) (a : List V) (v : V) {m : ℕ}
   · rw [decide_eq_false (fun h => hxy (Or.inl h)), decide_eq_false (fun h => hxy (Or.inr h))]
     simp only [Bool.and_false, Bool.or_false]
 
+variable (wt : V × V → ℕ)
+
 omit [DecidableEq V] [Fintype V] in
 /-- The fold of `arcsFold` on the bag `a ++ [v]`. -/
 theorem arcsFold_eq (U : ℕ → List State) (cov : V → V → Bool) (a : List V) (v : V) (T : Table) :
-    arcsFold (U (a.length + 1)) cov (a ++ [v]) v T = (List.range a.length).foldl
-      (fun T k => bif cov v (a.getD k v) then arcStep (U (a.length + 1)) a.length k T
-        else bif cov (a.getD k v) v then arcStep (U (a.length + 1)) k a.length T else T) T := by
-  unfold arcsFold
+    weightedArcsFold wt (U (a.length + 1)) cov (a ++ [v]) v T = (List.range a.length).foldl
+      (fun T k => bif cov v (a.getD k v) then weightedArcStep (wt (v, a.getD k v)) (U (a.length + 1)) a.length k T
+        else bif cov (a.getD k v) v then weightedArcStep (wt (a.getD k v, v)) (U (a.length + 1)) k a.length T else T) T := by
+  unfold weightedArcsFold
   have hl : (a ++ [v]).length - 1 = a.length := by simp
   rw [hl]
   refine List.foldl_ext _ _ _ ?_
@@ -849,9 +851,9 @@ correct.** The relation `E` of the arcs introduced before has no arc between `v`
 theorem arcsFold_correct (U : ℕ → List State) (cov : V → V → Bool) {a : List V} {v : V}
     (ha : a.Nodup) (hv : v ∉ a) (hasym : ∀ x y, cov x y = true → cov y x = false)
     (E : V → V → Bool) (hE : ∀ z ∈ a, E v z = false ∧ E z v = false) {T : Table}
-    (hT : Correct E (a ++ [v]) T) (hU : ∀ s, s ∈ U (a.length + 1) ↔ s ∈ allStates (a.length + 1)) :
-    Correct (unionR E (arcsTo cov a v a.length)) (a ++ [v])
-      (arcsFold (U (a.length + 1)) cov (a ++ [v]) v T) := by
+    (hT : Correct wt E (a ++ [v]) T) (hU : ∀ s, s ∈ U (a.length + 1) ↔ s ∈ allStates (a.length + 1)) :
+    Correct wt (unionR E (arcsTo cov a v a.length)) (a ++ [v])
+      (weightedArcsFold wt (U (a.length + 1)) cov (a ++ [v]) v T) := by
   have hb : (a ++ [v]).Nodup := List.nodup_append.2 ⟨ha, List.nodup_singleton v,
     fun x hx y hy h => hv (show v ∈ a by rw [← List.mem_singleton.1 hy, ← h]; exact hx)⟩
   have hget : ∀ k (hk : k < a.length), (a ++ [v])[k]'(by simp; omega) = a[k]'hk := fun k hk =>
@@ -860,10 +862,10 @@ theorem arcsFold_correct (U : ℕ → List State) (cov : V → V → Bool) {a : 
   have hU' : ∀ s, s ∈ U (a ++ [v]).length ↔ s ∈ allStates (a ++ [v]).length := by
     simpa using hU
   have hl2 : (a ++ [v]).length = a.length + 1 := by simp
-  have key : ∀ m, m ≤ a.length → Correct (unionR E (arcsTo cov a v m)) (a ++ [v])
+  have key : ∀ m, m ≤ a.length → Correct wt (unionR E (arcsTo cov a v m)) (a ++ [v])
       ((List.range m).foldl
-        (fun T k => bif cov v (a.getD k v) then arcStep (U (a.length + 1)) a.length k T
-          else bif cov (a.getD k v) v then arcStep (U (a.length + 1)) k a.length T else T) T) := by
+        (fun T k => bif cov v (a.getD k v) then weightedArcStep (wt (v, a.getD k v)) (U (a.length + 1)) a.length k T
+          else bif cov (a.getD k v) v then weightedArcStep (wt (a.getD k v, v)) (U (a.length + 1)) k a.length T else T) T) := by
     intro m
     induction m with
     | zero =>
@@ -886,7 +888,7 @@ theorem arcsFold_correct (U : ℕ → List State) (cov : V → V → Bool) {a : 
             have hnew : unionR E (arcsTo cov a v m) v a[m] = false := by
               rw [unionR, (hE a[m] (List.getElem_mem hm')).1, Bool.false_or]
               exact arcsTo_new cov a v ha hm' hv v a[m] (Or.inl ⟨rfl, rfl⟩)
-            have hfold := arcStep_correct (a ++ [v]) hb (unionR E (arcsTo cov a v m)) v a[m]
+            have hfold := arcStep_correct wt (a ++ [v]) hb (unionR E (arcsTo cov a v m)) v a[m]
               a.length m (by simp) (by simp; omega) hlast (hget m hm') hnew hU' h1
             have heq : addArc (unionR E (arcsTo cov a v m)) v a[m] =
                 unionR E (arcsTo cov a v (m + 1)) := by
@@ -904,7 +906,7 @@ theorem arcsFold_correct (U : ℕ → List State) (cov : V → V → Bool) {a : 
                 have hnew : unionR E (arcsTo cov a v m) a[m] v = false := by
                   rw [unionR, (hE a[m] (List.getElem_mem hm')).2, Bool.false_or]
                   exact arcsTo_new cov a v ha hm' hv a[m] v (Or.inr ⟨rfl, rfl⟩)
-                have hfold := arcStep_correct (a ++ [v]) hb (unionR E (arcsTo cov a v m)) a[m] v
+                have hfold := arcStep_correct wt (a ++ [v]) hb (unionR E (arcsTo cov a v m)) a[m] v
                   m a.length (by simp; omega) (by simp) (hget m hm') hlast hnew hU' h1
                 have heq : addArc (unionR E (arcsTo cov a v m)) a[m] v =
                     unionR E (arcsTo cov a v (m + 1)) := by
@@ -932,6 +934,7 @@ end Fold
 section Store
 
 variable {V : Type*} [DecidableEq V] [Fintype V]
+variable (wt : V × V → ℕ)
 
 variable {parent : V → Option V} {S : Schedule V} {v0 : V}
 
@@ -1012,18 +1015,18 @@ omit [Fintype V] in
 /-- One more entry in the schedule gives one more table, computed from the tables before. -/
 theorem store_append_one (U : ℕ → List State) (cov : V → V → Bool) (v0 : V) (S : Schedule V)
     (p : V × List V) :
-    store U cov v0 (S ++ [p]) = store U cov v0 S ++ [nodeTab U cov p.2 p.1
+    weightedStore wt U cov v0 (S ++ [p]) = weightedStore wt U cov v0 S ++ [weightedNodeTab wt U cov p.2 p.1
       (((List.range S.length).filter fun j => isChild v0 (S ++ [p]) j S.length).map fun j =>
-        (store U cov v0 S).getD j [])] := by
-  unfold store
+        (weightedStore wt U cov v0 S).getD j [])] := by
+  unfold weightedStore
   have hl : (S ++ [p]).length = S.length + 1 := by simp
   rw [hl, List.range_succ, List.foldl_append]
   simp only [List.foldl_cons, List.foldl_nil]
   -- the steps before the last one read the entries of S only
   have hsteps : ∀ (st : List Table) (i : ℕ), i < S.length →
-      st ++ [nodeTab U cov ((S ++ [p]).getD i (v0, [])).2 ((S ++ [p]).getD i (v0, [])).1
+      st ++ [weightedNodeTab wt U cov ((S ++ [p]).getD i (v0, [])).2 ((S ++ [p]).getD i (v0, [])).1
         (((List.range i).filter fun j => isChild v0 (S ++ [p]) j i).map fun j => st.getD j [])] =
-      st ++ [nodeTab U cov (S.getD i (v0, [])).2 (S.getD i (v0, [])).1
+      st ++ [weightedNodeTab wt U cov (S.getD i (v0, [])).2 (S.getD i (v0, [])).1
         (((List.range i).filter fun j => isChild v0 S j i).map fun j => st.getD j [])] := by
     intro st i hi
     have hchild : ∀ j (hj : j < i), isChild v0 (S ++ [p]) j i = isChild v0 S j i := by
@@ -1038,7 +1041,7 @@ theorem store_append_one (U : ℕ → List State) (cov : V → V → Bool) (v0 :
 omit [Fintype V] in
 /-- A schedule has one table per entry. -/
 theorem store_length (U : ℕ → List State) (cov : V → V → Bool) (v0 : V) (S : Schedule V) :
-    (store U cov v0 S).length = S.length := by
+    (weightedStore wt U cov v0 S).length = S.length := by
   induction S using List.reverseRecOn with
   | nil => rfl
   | append_singleton S p ih =>
@@ -1048,7 +1051,7 @@ theorem store_length (U : ℕ → List State) (cov : V → V → Bool) (v0 : V) 
 omit [Fintype V] in
 /-- The tables of a schedule start with the tables of a prefix of it. -/
 theorem store_take_append (U : ℕ → List State) (cov : V → V → Bool) (v0 : V) :
-    ∀ (S₂ S₁ : Schedule V), (store U cov v0 (S₁ ++ S₂)).take S₁.length = store U cov v0 S₁ := by
+    ∀ (S₂ S₁ : Schedule V), (weightedStore wt U cov v0 (S₁ ++ S₂)).take S₁.length = weightedStore wt U cov v0 S₁ := by
   intro S₂
   induction S₂ with
   | nil =>
@@ -1061,13 +1064,13 @@ theorem store_take_append (U : ℕ → List State) (cov : V → V → Bool) (v0 
       have h2 := ih (S₁ ++ [p])
       have hlen : List.length (S₁ ++ [p]) = List.length S₁ + 1 := by simp
       rw [hlen] at h2
-      calc (store U cov v0 (S₁ ++ p :: S₂)).take S₁.length
-          = (store U cov v0 ((S₁ ++ [p]) ++ S₂)).take S₁.length := by rw [← h1]
-        _ = ((store U cov v0 ((S₁ ++ [p]) ++ S₂)).take (List.length S₁ + 1)).take S₁.length := by
+      calc (weightedStore wt U cov v0 (S₁ ++ p :: S₂)).take S₁.length
+          = (weightedStore wt U cov v0 ((S₁ ++ [p]) ++ S₂)).take S₁.length := by rw [← h1]
+        _ = ((weightedStore wt U cov v0 ((S₁ ++ [p]) ++ S₂)).take (List.length S₁ + 1)).take S₁.length := by
             rw [List.take_take]
             simp
-        _ = (store U cov v0 (S₁ ++ [p])).take S₁.length := by rw [h2]
-        _ = store U cov v0 S₁ := by
+        _ = (weightedStore wt U cov v0 (S₁ ++ [p])).take S₁.length := by rw [h2]
+        _ = weightedStore wt U cov v0 S₁ := by
             rw [store_append_one, List.take_append, store_length,
               List.take_of_length_le (by rw [store_length]), Nat.sub_self, List.take_zero,
               List.append_nil]
@@ -1076,34 +1079,34 @@ omit [Fintype V] in
 /-- The last table of a schedule ending with `p` is the table of `p`. -/
 theorem store_last (U : ℕ → List State) (cov : V → V → Bool) (v0 : V) (S : Schedule V)
     (p : V × List V) :
-    (store U cov v0 (S ++ [p])).getD S.length [] = nodeTab U cov p.2 p.1
+    (weightedStore wt U cov v0 (S ++ [p])).getD S.length [] = weightedNodeTab wt U cov p.2 p.1
       (((List.range S.length).filter fun j => isChild v0 (S ++ [p]) j S.length).map fun j =>
-        (store U cov v0 S).getD j []) := by
+        (weightedStore wt U cov v0 S).getD j []) := by
   rw [store_append_one, ← store_length, getD_append_right]
 
 omit [Fintype V] in
 /-- The table at a position is computed from the tables of the positions before it. -/
 theorem store_nth (U : ℕ → List State) (cov : V → V → Bool) (v0 : V) (S : Schedule V) (i : ℕ)
     (hi : i < S.length) :
-    (store U cov v0 S).getD i [] = nodeTab U cov (anc v0 S i) (vtx v0 S i)
-      ((kids v0 S i).map fun j => (store U cov v0 S).getD j []) := by
+    (weightedStore wt U cov v0 S).getD i [] = weightedNodeTab wt U cov (anc v0 S i) (vtx v0 S i)
+      ((kids v0 S i).map fun j => (weightedStore wt U cov v0 S).getD j []) := by
   have hsplit : S = (S.take i ++ [S[i]'hi]) ++ S.drop (i + 1) := by
     rw [List.append_assoc, List.singleton_append, ← List.drop_eq_getElem_cons hi]
     exact (List.take_append_drop i S).symm
-  have htake : (store U cov v0 S).take (i + 1) = store U cov v0 (S.take i ++ [S[i]'hi]) := by
-    have h1 := store_take_append U cov v0 (S.drop (i + 1)) (S.take i ++ [S[i]'hi])
+  have htake : (weightedStore wt U cov v0 S).take (i + 1) = weightedStore wt U cov v0 (S.take i ++ [S[i]'hi]) := by
+    have h1 := store_take_append wt U cov v0 (S.drop (i + 1)) (S.take i ++ [S[i]'hi])
     have hlen : (S.take i ++ [S[i]'hi]).length = i + 1 := by simp; omega
     rw [hlen] at h1
     conv_lhs => rw [hsplit]
     exact h1
   -- the table at i is the last table of the schedule cut after i
-  have hgetD : (store U cov v0 S).getD i [] =
-      (store U cov v0 (S.take i ++ [S[i]'hi])).getD i [] := by
-    calc (store U cov v0 S).getD i [] = ((store U cov v0 S).take (i + 1)).getD i [] :=
+  have hgetD : (weightedStore wt U cov v0 S).getD i [] =
+      (weightedStore wt U cov v0 (S.take i ++ [S[i]'hi])).getD i [] := by
+    calc (weightedStore wt U cov v0 S).getD i [] = ((weightedStore wt U cov v0 S).take (i + 1)).getD i [] :=
           (getD_take ([] : Table) (Nat.lt_succ_self i)).symm
       _ = _ := by rw [htake]
   have hlen' : (S.take i).length = i := by rw [List.length_take]; omega
-  have hlast := store_last U cov v0 (S.take i) (S[i]'hi)
+  have hlast := store_last wt U cov v0 (S.take i) (S[i]'hi)
   rw [hlen'] at hlast
   -- the entries of the cut schedule agree with those of the schedule before i, and at i
   have hentry : ∀ j (hj : j < i),
@@ -1125,18 +1128,18 @@ theorem store_nth (U : ℕ → List State) (cov : V → V → Bool) (v0 : V) (S 
   rw [hk] at hlast
   -- the tables of the cut schedule before i are the tables of the schedule
   have htab : ∀ j (hj : j < i),
-      (store U cov v0 (S.take i)).getD j [] = (store U cov v0 S).getD j [] := by
+      (weightedStore wt U cov v0 (S.take i)).getD j [] = (weightedStore wt U cov v0 S).getD j [] := by
     intro j hj
-    have h1 := store_take_append U cov v0 (S.drop i) (S.take i)
+    have h1 := store_take_append wt U cov v0 (S.drop i) (S.take i)
     rw [hlen', List.take_append_drop] at h1
-    calc (store U cov v0 (S.take i)).getD j [] = ((store U cov v0 S).take i).getD j [] := by rw [h1]
-      _ = (store U cov v0 S).getD j [] := getD_take ([] : Table) hj
+    calc (weightedStore wt U cov v0 (S.take i)).getD j [] = ((weightedStore wt U cov v0 S).take i).getD j [] := by rw [h1]
+      _ = (weightedStore wt U cov v0 S).getD j [] := getD_take ([] : Table) hj
   have hsi : (S[i]'hi : V × List V) = (vtx v0 S i, anc v0 S i) := by
     unfold vtx anc
     rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hi, Option.getD_some]
   rw [hgetD, hlast, hsi]
-  have hmap : (kids v0 S i).map (fun j => (store U cov v0 (S.take i)).getD j []) =
-      (kids v0 S i).map (fun j => (store U cov v0 S).getD j []) :=
+  have hmap : (kids v0 S i).map (fun j => (weightedStore wt U cov v0 (S.take i)).getD j []) =
+      (kids v0 S i).map (fun j => (weightedStore wt U cov v0 S).getD j []) :=
     List.map_congr_left fun j hj => htab j ((List.mem_range.1 (List.mem_filter.1 hj).1))
   exact congrArg _ hmap
 
@@ -1148,6 +1151,7 @@ end Store
 section Correct
 
 variable {V : Type*} [DecidableEq V] [Fintype V]
+variable (wt : V × V → ℕ)
 
 variable {parent : V → Option V} {S : Schedule V} {v0 : V}
 
@@ -1189,17 +1193,17 @@ theorem joinFold_correct (B : List V) (hb : B.Nodup) {U : List State}
     (hU : ∀ s, s ∈ U ↔ s ∈ allStates B.length) :
     ∀ (l : List (V × (V → V → Bool) × Table)) (E₀ : V → V → Bool) {T₀ : Table},
       (l.map Prod.fst).Nodup →
-      Correct E₀ B T₀ → (∀ p ∈ l, Apart B E₀ p.2.1) →
-      (∀ p ∈ l, (B ++ [p.1]).Nodup ∧ Correct p.2.1 (B ++ [p.1]) p.2.2) →
+      Correct wt E₀ B T₀ → (∀ p ∈ l, Apart B E₀ p.2.1) →
+      (∀ p ∈ l, (B ++ [p.1]).Nodup ∧ Correct wt p.2.1 (B ++ [p.1]) p.2.2) →
       (∀ p ∈ l, ∀ q ∈ l, p.1 ≠ q.1 → Apart B p.2.1 q.2.1) →
-      Correct (l.foldl (fun T p => unionR T p.2.1) E₀) B
+      Correct wt (l.foldl (fun T p => unionR T p.2.1) E₀) B
         (l.foldl (fun T p => join U T (forgetTab p.2.2)) T₀)
   | [], _, _, _, hT₀, _, _, _ => hT₀
   | p :: l, E₀, T₀, hnd, hT₀, hE, hC, hA => by
       obtain ⟨hndp, hcorrp⟩ := hC p List.mem_cons_self
-      have h1 : Correct (unionR E₀ p.2.1) B (join U T₀ (forgetTab p.2.2)) :=
-        join_correct B hb E₀ p.2.1 (hE p List.mem_cons_self) hU hT₀
-          (forgetTab_correct B p.1 p.2.1 hcorrp hndp)
+      have h1 : Correct wt (unionR E₀ p.2.1) B (join U T₀ (forgetTab p.2.2)) :=
+        join_correct wt B hb E₀ p.2.1 (hE p List.mem_cons_self) hU hT₀
+          (forgetTab_correct wt B p.1 p.2.1 hcorrp hndp)
       have h2 := joinFold_correct B hb hU l (unionR E₀ p.2.1) (List.nodup_cons.1 hnd).2 h1
         (fun q hq => apart_union_left B E₀ p.2.1 q.2.1 (hE q (List.mem_cons_of_mem _ hq))
           (hA p List.mem_cons_self q (List.mem_cons_of_mem _ hq)
@@ -1243,8 +1247,8 @@ tree.** -/
 theorem store_correct (U : ℕ → List State) (hU : ∀ b s, s ∈ U b ↔ s ∈ allStates b)
     (cov : V → V → Bool) (hasym : ∀ x y, cov x y = true → cov y x = false)
     (hS : IsSched parent S) :
-    ∀ i, i < S.length → Correct (arcsTree v0 S cov i) (bagp v0 S i)
-      ((store U cov v0 S).getD i []) := by
+    ∀ i, i < S.length → Correct wt (arcsTree v0 S cov i) (bagp v0 S i)
+      ((weightedStore wt U cov v0 S).getD i []) := by
   intro i
   induction i using Nat.strong_induction_on with
   | h i ih =>
@@ -1257,8 +1261,8 @@ theorem store_correct (U : ℕ → List State) (hU : ∀ b s, s ∈ U b ↔ s �
     -- the children's tables
     have hC : ∀ c ∈ kids v0 S i,
         ((anc v0 S i ++ [vtx v0 S i] ++ [vtx v0 S c]).Nodup ∧
-          Correct (arcsTree v0 S cov c) (anc v0 S i ++ [vtx v0 S i] ++ [vtx v0 S c])
-            ((store U cov v0 S).getD c [])) := by
+          Correct wt (arcsTree v0 S cov c) (anc v0 S i ++ [vtx v0 S i] ++ [vtx v0 S c])
+            ((weightedStore wt U cov v0 S).getD c [])) := by
       intro c hc
       have hc' : c < S.length := kids_pos hi hc
       have hb : anc v0 S i ++ [vtx v0 S i] ++ [vtx v0 S c] = bagp v0 S c := by
@@ -1272,18 +1276,18 @@ theorem store_correct (U : ℕ → List State) (hU : ∀ b s, s ∈ U b ↔ s �
       exact apart_arcsTree_kids hS hi hc hc' (fun h => hne (by rw [h])) cov
     -- the list of the children
     have hnd : (((kids v0 S i).map fun c => (vtx v0 S c, arcsTree v0 S cov c,
-        (store U cov v0 S).getD c [])).map Prod.fst).Nodup := by
+        (weightedStore wt U cov v0 S).getD c [])).map Prod.fst).Nodup := by
       simp only [List.map_map]
       exact (kids_nodup v0 S i).map_on (f := fun c => vtx v0 S c)
         fun c hc c' hc' h => vtx_inj hS (kids_pos hi hc) (kids_pos hi hc') h
     have hmem : ∀ p ∈ (kids v0 S i).map (fun c => (vtx v0 S c, arcsTree v0 S cov c,
-        (store U cov v0 S).getD c [])), ∃ c ∈ kids v0 S i, (vtx v0 S c, arcsTree v0 S cov c,
-          (store U cov v0 S).getD c []) = p := fun p hp => List.mem_map.1 hp
+        (weightedStore wt U cov v0 S).getD c [])), ∃ c ∈ kids v0 S i, (vtx v0 S c, arcsTree v0 S cov c,
+          (weightedStore wt U cov v0 S).getD c []) = p := fun p hp => List.mem_map.1 hp
     -- the fold of joins over the children's tables
-    have hfold := joinFold_correct (anc v0 S i ++ [vtx v0 S i]) hbag
+    have hfold := joinFold_correct wt (anc v0 S i ++ [vtx v0 S i]) hbag
       (U := U ((anc v0 S i).length + 1)) (by simpa using hU ((anc v0 S i).length + 1))
-      ((kids v0 S i).map fun c => (vtx v0 S c, arcsTree v0 S cov c, (store U cov v0 S).getD c []))
-      noArcs hnd (init_correct _ hbag (hU _)) (fun p _ => apart_noArcs _ _)
+      ((kids v0 S i).map fun c => (vtx v0 S c, arcsTree v0 S cov c, (weightedStore wt U cov v0 S).getD c []))
+      noArcs hnd (init_correct wt _ hbag (hU _)) (fun p _ => apart_noArcs _ _)
       (fun p hp => by
         obtain ⟨c, hc, rfl⟩ := hmem p hp
         exact hC c hc)
@@ -1295,7 +1299,7 @@ theorem store_correct (U : ℕ → List State) (hU : ∀ b s, s ∈ U b ↔ s �
     have hlen : (anc v0 S i ++ [vtx v0 S i]).length = (anc v0 S i).length + 1 := by simp
     rw [hlen] at hfold
     set l : List (V × (V → V → Bool) × Table) :=
-      (kids v0 S i).map fun c => (vtx v0 S c, arcsTree v0 S cov c, (store U cov v0 S).getD c []) with hl
+      (kids v0 S i).map fun c => (vtx v0 S c, arcsTree v0 S cov c, (weightedStore wt U cov v0 S).getD c []) with hl
     set E : V → V → Bool := l.foldl (fun T p => unionR T p.2.1) noArcs with hEdef
     have htrue : ∀ p q : V, E p q = true ↔ ∃ c ∈ kids v0 S i, arcsTree v0 S cov c p q = true := by
       intro p q
@@ -1337,13 +1341,13 @@ theorem store_correct (U : ℕ → List State) (hU : ∀ b s, s ∈ U b ↔ s �
     have hchain : (anc v0 S i).Nodup := chain_nodup_of_sched hS (hS.chain _ hentry)
     have htab : l.foldl (fun T p => join (U ((anc v0 S i).length + 1)) T (forgetTab p.2.2))
         (init (U ((anc v0 S i).length + 1))) =
-        ((kids v0 S i).map fun j => (store U cov v0 S).getD j []).foldl
+        ((kids v0 S i).map fun j => (weightedStore wt U cov v0 S).getD j []).foldl
           (fun T Tc => join (U ((anc v0 S i).length + 1)) T (forgetTab Tc))
           (init (U ((anc v0 S i).length + 1))) := by
       rw [hl]
       simp only [List.foldl_map]
     rw [htab] at hfold
-    have hfold' := arcsFold_correct U cov hchain hxa hasym E hnew hfold
+    have hfold' := arcsFold_correct wt U cov hchain hxa hasym E hnew hfold
       (by simpa using hU ((anc v0 S i).length + 1))
     rw [arcsTo_eq_arcsAt] at hfold'
     -- the relation is the relation of the tree of i
@@ -1359,7 +1363,7 @@ theorem store_correct (U : ℕ → List State) (hU : ∀ b s, s ∈ U b ↔ s �
         · exact Or.inl ⟨c, hc, h⟩
     rw [hrel] at hfold'
     -- the table is the table of the position
-    rw [store_nth U cov v0 S i hi]
+    rw [store_nth wt U cov v0 S i hi]
     exact hfold'
 
 end Correct
@@ -1370,6 +1374,7 @@ end Correct
 section Roots
 
 variable {V : Type*} [DecidableEq V] [Fintype V]
+variable (wt : V × V → ℕ)
 
 variable {parent : V → Option V} {S : Schedule V} {v0 : V}
 
@@ -1387,8 +1392,8 @@ theorem roots_pos {i : ℕ} (hi : i ∈ roots v0 S) : i < S.length := (mem_roots
 omit [Fintype V] in
 /-- The programme is the sum over the roots of the maxima of their tables. -/
 theorem run_eq (U : ℕ → List State) (cov : V → V → Bool) (v0 : V) (S : Schedule V) :
-    run U cov v0 S =
-      ((roots v0 S).map fun i => maxList (((store U cov v0 S).getD i []).map Prod.snd)).sum := rfl
+    weightedRun wt U cov v0 S =
+      ((roots v0 S).map fun i => maxList (((weightedStore wt U cov v0 S).getD i []).map Prod.snd)).sum := rfl
 
 omit [DecidableEq V] [Fintype V] in
 /-- The bag of a root is the root alone. -/
@@ -1505,28 +1510,29 @@ end Roots
 section Opt
 
 variable {V : Type*} [DecidableEq V] [Fintype V]
+variable (wt : V × V → ℕ)
 
 variable {parent : V → Option V} {S : Schedule V} {v0 : V}
 
-/-- The size of a selection when it is realized for `cov`, and zero otherwise. -/
-noncomputable def sizeIf (cov S : V → V → Bool) : ℕ :=
-  @ite _ (∃ lam, Real cov S lam) (Classical.propDecidable _) (cardRel S) 0
+/-- The weight of a selection when it is realized for `cov`, and zero otherwise. -/
+noncomputable def weightIf (cov S : V → V → Bool) : ℕ :=
+  @ite _ (∃ lam, Real cov S lam) (Classical.propDecidable _) (selectionWeight wt S) 0
 
-/-- The greatest size of a selection realized for a relation of arcs. -/
-noncomputable def maxSel (cov : V → V → Bool) : ℕ := Finset.sup Finset.univ (sizeIf cov)
+/-- The greatest weight of a selection realized for a relation of arcs. -/
+noncomputable def maxSel (cov : V → V → Bool) : ℕ := Finset.sup Finset.univ (weightIf wt cov)
 
 theorem le_maxSel {cov : V → V → Bool} {S : V → V → Bool} {lam : V → ℕ} (h : Real cov S lam) :
-    cardRel S ≤ maxSel cov := by
-  refine le_trans (le_of_eq (ite_eq_left (c := ∃ lam, Real cov S lam) (t := cardRel S) (e := 0)
+    selectionWeight wt S ≤ maxSel wt cov := by
+  refine le_trans (le_of_eq (ite_eq_left (c := ∃ lam, Real cov S lam) (t := selectionWeight wt S) (e := 0)
     (h := Classical.propDecidable _) ⟨lam, h⟩).symm) ?_
-  exact Finset.le_sup (f := sizeIf cov) (b := S) (Finset.mem_univ _)
+  exact Finset.le_sup (f := weightIf wt cov) (b := S) (Finset.mem_univ _)
 
-theorem maxSel_le {cov : V → V → Bool} {m : ℕ} (h : ∀ S lam, Real cov S lam → cardRel S ≤ m) :
-    maxSel cov ≤ m := by
+theorem maxSel_le {cov : V → V → Bool} {m : ℕ} (h : ∀ S lam, Real cov S lam → selectionWeight wt S ≤ m) :
+    maxSel wt cov ≤ m := by
   refine Finset.sup_le ?_
   intro S _
-  show sizeIf cov S ≤ m
-  unfold sizeIf
+  show weightIf wt cov S ≤ m
+  unfold weightIf
   split
   · rename_i hreal
     obtain ⟨lam, hreal⟩ := hreal
@@ -1582,15 +1588,15 @@ theorem roots_nodup (v0 : V) (S : Schedule V) : (roots v0 S).Nodup := (List.nodu
 
 /-- **A selection covered by the trees of a list of distinct roots is the disjoint union of
 its pieces.** -/
-theorem cardRel_split (hS : IsSched parent S) (cov : V → V → Bool) (rs : List ℕ) :
+theorem weight_split (hS : IsSched parent S) (cov : V → V → Bool) (rs : List ℕ) :
     rs.Nodup → (∀ i ∈ rs, i ∈ roots v0 S) → ∀ R : V → V → Bool,
       (∀ x y, R x y = true → ∃ i ∈ rs, arcsTree v0 S cov i x y = true) →
-      cardRel R = (rs.map fun i => cardRel (piece R (arcsTree v0 S cov i))).sum := by
+      selectionWeight wt R = (rs.map fun i => selectionWeight wt (piece R (arcsTree v0 S cov i))).sum := by
   induction rs with
   | nil =>
       intro _ _ R hcov
-      have h0 : cardRel R = 0 := by
-        refine cardRel_eq_zero fun x y => Bool.eq_false_iff.2 fun hs => ?_
+      have h0 : selectionWeight wt R = 0 := by
+        refine weight_eq_zero wt fun x y => Bool.eq_false_iff.2 fun hs => ?_
         obtain ⟨i, hi, -⟩ := hcov x y hs
         exact absurd hi List.not_mem_nil
       simp [h0]
@@ -1604,9 +1610,9 @@ theorem cardRel_split (hS : IsSched parent S) (cov : V → V → Bool) (rs : Lis
         have hinj := arcsTree_inj_root hS (hroots i List.mem_cons_self)
           (hroots i' (List.mem_cons_of_mem _ hi')) cov h1 h1'
         exact hni (hinj ▸ hi')
-      have hsplit : cardRel R = cardRel (piece R (arcsTree v0 S cov i)) +
-          cardRel (piece R (arcsRoots v0 S cov rs)) := by
-        refine cardRel_eq_cardRel_add_cardRel (fun x y => ?_) ?_
+      have hsplit : selectionWeight wt R = selectionWeight wt (piece R (arcsTree v0 S cov i)) +
+          selectionWeight wt (piece R (arcsRoots v0 S cov rs)) := by
+        refine weight_union wt (fun x y => ?_) ?_
         · constructor
           · intro hs
             obtain ⟨j, hj, hjxy⟩ := hcov x y hs
@@ -1619,17 +1625,17 @@ theorem cardRel_split (hS : IsSched parent S) (cov : V → V → Bool) (rs : Lis
         · intro x y h1
           rw [piece_true] at h1
           rw [piece, hdisj x y h1.2, Bool.and_false]
-      have hih : cardRel (piece R (arcsRoots v0 S cov rs)) =
+      have hih : selectionWeight wt (piece R (arcsRoots v0 S cov rs)) =
           (rs.map fun j =>
-            cardRel (piece (piece R (arcsRoots v0 S cov rs)) (arcsTree v0 S cov j))).sum := by
+            selectionWeight wt (piece (piece R (arcsRoots v0 S cov rs)) (arcsTree v0 S cov j))).sum := by
         refine ih (List.nodup_cons.1 hnd).2 (fun j hj => hroots j (List.mem_cons_of_mem _ hj)) _ ?_
         intro x y hs
         obtain ⟨h, ha⟩ := piece_true.1 hs
         obtain ⟨j, hj, ha⟩ := (arcsRoots_true _ _ _ _ _ _).1 ha
         exact ⟨j, hj, ha⟩
       have hpcard : ∀ j ∈ rs,
-          cardRel (piece (piece R (arcsRoots v0 S cov rs)) (arcsTree v0 S cov j)) =
-            cardRel (piece R (arcsTree v0 S cov j)) := by
+          selectionWeight wt (piece (piece R (arcsRoots v0 S cov rs)) (arcsTree v0 S cov j)) =
+            selectionWeight wt (piece R (arcsTree v0 S cov j)) := by
         intro j hj
         congr 1
         funext x y
@@ -1645,12 +1651,12 @@ theorem cardRel_split (hS : IsSched parent S) (cov : V → V → Bool) (rs : Lis
 
 /-- **Every selection inside the relation is the disjoint union of its pieces along the trees
 of the roots.** -/
-theorem cardRel_split_roots (hS : IsSched parent S) (cov : V → V → Bool)
+theorem weight_split_roots (hS : IsSched parent S) (cov : V → V → Bool)
     (hasym : ∀ x y, cov x y = true → cov y x = false)
     (hcomp : ∀ x y, cov x y = true → Anc parent x y ∨ Anc parent y x)
     (R : V → V → Bool) (hsub : ∀ x y, R x y = true → cov x y = true) :
-    cardRel R = ((roots v0 S).map fun i => cardRel (piece R (arcsTree v0 S cov i))).sum :=
-  cardRel_split hS cov (roots v0 S) (roots_nodup v0 S) (fun _ hi => hi) R
+    selectionWeight wt R = ((roots v0 S).map fun i => selectionWeight wt (piece R (arcsTree v0 S cov i))).sum :=
+  weight_split wt hS cov (roots v0 S) (roots_nodup v0 S) (fun _ hi => hi) R
     (fun x y hs => arcsTree_cov hS cov hasym hcomp (hsub x y hs))
 
 end Opt
@@ -1660,21 +1666,22 @@ end Opt
 section Bounds
 
 variable {V : Type*} [DecidableEq V] [Fintype V]
+variable (wt : V × V → ℕ)
 
 variable {parent : V → Option V} {S : Schedule V} {v0 : V}
 
 /-- **Every realized selection is below the programme.** Its piece in the tree of each root is
 realized for the tree's arcs, and the table of the root covers it. -/
-theorem cardRel_le_run (hS : IsSched parent S) (cov : V → V → Bool)
+theorem weight_le_run (hS : IsSched parent S) (cov : V → V → Bool)
     (hasym : ∀ x y, cov x y = true → cov y x = false)
     (hcomp : ∀ x y, cov x y = true → Anc parent x y ∨ Anc parent y x)
     (U : ℕ → List State) (hU : ∀ b s, s ∈ U b ↔ s ∈ allStates b)
     {R : V → V → Bool} {lam : V → ℕ} (h : Real cov R lam) :
-    cardRel R ≤ run U cov v0 S := by
+    selectionWeight wt R ≤ weightedRun wt U cov v0 S := by
   rw [run_eq]
   have hroot : ∀ i ∈ roots v0 S,
-      cardRel (piece R (arcsTree v0 S cov i)) ≤
-        maxList (((store U cov v0 S).getD i []).map Prod.snd) := by
+      selectionWeight wt (piece R (arcsTree v0 S cov i)) ≤
+        maxList (((weightedStore wt U cov v0 S).getD i []).map Prod.snd) := by
     intro i hi
     have hsub : ∀ x y, arcsTree v0 S cov i x y = true → cov x y = true :=
       fun x y ha => (arcsTree_ends hS hi cov ha).2.2
@@ -1684,9 +1691,9 @@ theorem cardRel_le_run (hS : IsSched parent S) (cov : V → V → Bool)
         fun x y z hy hz => h.2.2.1 x y z ((piece_true.1 hy).1) ((piece_true.1 hz).1),
         fun x y ha => ⟨fun hs => (h.2.2.2 x y (hsub x y ha)).1 ((piece_true.1 hs).1),
           fun hs => (h.2.2.2 x y (hsub x y ha)).2 (piece_false ha hs)⟩⟩
-    obtain ⟨w, hw, hle⟩ := (store_correct U hU cov hasym hS i (roots_pos hi)).cover _ _ hreal
+    obtain ⟨w, hw, hle⟩ := (store_correct wt U hU cov hasym hS i (roots_pos hi)).cover _ _ hreal
     exact le_trans hle (le_maxList_of_mem ((List.mem_map).2 ⟨_, hw, rfl⟩))
-  rw [cardRel_split_roots hS cov hasym hcomp R h.1]
+  rw [weight_split_roots wt hS cov hasym hcomp R h.1]
   exact List.sum_le_sum hroot
 
 /-- A sum over a list of indices with at most one nonzero term. -/
@@ -1711,7 +1718,7 @@ theorem list_sum_unique : ∀ (l : List ℕ) (f : ℕ → ℕ) (i : ℕ), l.Nodu
         exact list_sum_unique l f i (List.nodup_cons.1 hnd).2 hi
           (fun j hj hne => h0 j (List.mem_cons_of_mem _ hj) hne)
 
-/-- **The programme is below the greatest size of a realized selection**, when the relation
+/-- **The programme is below the greatest weight of a realized selection**, when the relation
 has a labeling strictly increasing on all its arcs. The selections that attain the maxima of
 the roots' tables are united, and each vertex is labeled by the labeling of its own tree. -/
 theorem run_le_maxSel (hS : IsSched parent S) (cov : V → V → Bool)
@@ -1719,7 +1726,7 @@ theorem run_le_maxSel (hS : IsSched parent S) (cov : V → V → Bool)
     (hcomp : ∀ x y, cov x y = true → Anc parent x y ∨ Anc parent y x)
     (l0 : V → ℕ) (hl0 : ∀ x y, cov x y = true → l0 x < l0 y)
     (U : ℕ → List State) (hU : ∀ b s, s ∈ U b ↔ s ∈ allStates b) :
-    run U cov v0 S ≤ maxSel cov := by
+    weightedRun wt U cov v0 S ≤ maxSel wt cov := by
   classical
   rw [run_eq]
   -- the empty selection is realized for the arcs of every tree: no table is empty
@@ -1730,22 +1737,22 @@ theorem run_le_maxSel (hS : IsSched parent S) (cov : V → V → Bool)
     exact ⟨fun _ _ ha => Bool.noConfusion ha, fun _ _ _ ha _ => Bool.noConfusion ha,
       fun _ _ _ ha _ => Bool.noConfusion ha,
       fun x y ha => ⟨fun hs => Bool.noConfusion hs, fun _ => hl0 x y (hsub x y ha)⟩⟩
-  have hne : ∀ i ∈ roots v0 S, ((store U cov v0 S).getD i []).map Prod.snd ≠ [] := by
+  have hne : ∀ i ∈ roots v0 S, ((weightedStore wt U cov v0 S).getD i []).map Prod.snd ≠ [] := by
     intro i hi hnil
-    obtain ⟨w, hw, -⟩ := (store_correct U hU cov hasym hS i (roots_pos hi)).cover _ _ (hempty i hi)
-    have hmem : w ∈ ((store U cov v0 S).getD i []).map Prod.snd :=
+    obtain ⟨w, hw, -⟩ := (store_correct wt U hU cov hasym hS i (roots_pos hi)).cover _ _ (hempty i hi)
+    have hmem : w ∈ ((weightedStore wt U cov v0 S).getD i []).map Prod.snd :=
       (List.mem_map).2 ⟨_, hw, rfl⟩
     rw [hnil] at hmem
     exact absurd hmem List.not_mem_nil
   have hex : ∀ i : ℕ, ∃ R' lam', i ∈ roots v0 S →
       Real (arcsTree v0 S cov i) R' lam' ∧
-        maxList (((store U cov v0 S).getD i []).map Prod.snd) ≤ cardRel R' := by
+        maxList (((weightedStore wt U cov v0 S).getD i []).map Prod.snd) ≤ selectionWeight wt R' := by
     intro i
     by_cases hi : i ∈ roots v0 S
     · have hw := maxList_mem (hne i hi)
       obtain ⟨e, he, heq⟩ := List.mem_map.1 hw
       obtain ⟨R', lam', hreal, hle, -⟩ :=
-        (store_correct U hU cov hasym hS i (roots_pos hi)).real e he
+        (store_correct wt U hU cov hasym hS i (roots_pos hi)).real e he
       refine ⟨R', lam', fun _ => ⟨hreal, ?_⟩⟩
       rw [← heq]
       exact hle
@@ -1839,7 +1846,7 @@ theorem run_le_maxSel (hS : IsSched parent S) (cov : V → V → Bool)
       exact (hR' i hi).2.2.2 x y harcs
   -- the pieces of the union are the selections of the trees
   have hpiece : ∀ i ∈ roots v0 S,
-      cardRel (piece Ru (arcsTree v0 S cov i)) = cardRel (R' i) := by
+      selectionWeight wt (piece Ru (arcsTree v0 S cov i)) = selectionWeight wt (R' i) := by
     intro i hi
     congr 1
     refine rel_eq_of_true_iff fun x y => ?_
@@ -1853,20 +1860,20 @@ theorem run_le_maxSel (hS : IsSched parent S) (cov : V → V → Bool)
       exact hsi
     · intro h
       exact ⟨decide_eq_true ⟨i, hi, h⟩, (hR' i hi).1 x y h⟩
-  have hcard : ((roots v0 S).map fun i => cardRel (R' i)).sum = cardRel Ru := by
-    rw [cardRel_split_roots hS cov hasym hcomp Ru hsub]
+  have hcard : ((roots v0 S).map fun i => selectionWeight wt (R' i)).sum = selectionWeight wt Ru := by
+    rw [weight_split_roots wt hS cov hasym hcomp Ru hsub]
     exact congrArg List.sum (List.map_congr_left fun i hi => (hpiece i hi).symm)
-  exact le_trans (List.sum_le_sum hle) (le_trans (le_of_eq hcard) (le_maxSel hreal))
+  exact le_trans (List.sum_le_sum hle) (le_trans (le_of_eq hcard) (le_maxSel wt hreal))
 
-/-- **The programme computes the greatest size of a realized selection.** -/
+/-- **The programme computes the greatest weight of a realized selection.** -/
 theorem run_eq_maxSel (hS : IsSched parent S) (cov : V → V → Bool)
     (hasym : ∀ x y, cov x y = true → cov y x = false)
     (hcomp : ∀ x y, cov x y = true → Anc parent x y ∨ Anc parent y x)
     (l0 : V → ℕ) (hl0 : ∀ x y, cov x y = true → l0 x < l0 y)
     (U : ℕ → List State) (hU : ∀ b s, s ∈ U b ↔ s ∈ allStates b) (v0 : V) :
-    run U cov v0 S = maxSel cov :=
-  le_antisymm (run_le_maxSel hS cov hasym hcomp l0 hl0 U hU)
-    (maxSel_le fun _ _ h => cardRel_le_run hS cov hasym hcomp U hU h)
+    weightedRun wt U cov v0 S = maxSel wt cov :=
+  le_antisymm (run_le_maxSel wt hS cov hasym hcomp l0 hl0 U hU)
+    (maxSel_le wt fun _ _ h => weight_le_run wt hS cov hasym hcomp U hU h)
 
 end Bounds
 
@@ -1912,12 +1919,16 @@ theorem coversB_labelable {lt : V → V → Prop} [DecidableRel lt] [IsStrictOrd
 /-- The greatest size of a selection realized for the covers of a strict order is the
 greatest number of bumps of a linear extension. -/
 theorem maxSel_coversB {lt : V → V → Prop} [DecidableRel lt] [IsStrictOrder V lt] :
-    maxSel (coversB lt) = maxBumps (R := lt) univ := by
-  refine le_antisymm (maxSel_le fun R lam h =>
-    cardRel_le_maxBumps ⟨h.1, h.2.1, h.2.2.1, lam, h.2.2.2⟩) ?_
+    maxSel (fun _ => 1) (coversB lt) = maxBumps (R := lt) univ := by
+  refine le_antisymm (maxSel_le _ fun R lam h => by
+    simpa [selectionWeight, cardRel] using
+     (
+    cardRel_le_maxBumps (lt := lt) (S := R) ⟨h.1, h.2.1, h.2.2.1, lam, h.2.2.2⟩)) ?_
   obtain ⟨R, hF, hcard⟩ := exists_feasible_of_maxBumps (lt := lt)
   obtain ⟨lam, hlab⟩ := hF.2.2.2
-  exact le_trans (le_of_eq hcard.symm) (le_maxSel ⟨hF.1, hF.2.1, hF.2.2.1, hlab⟩)
+  rw [← hcard]
+  simpa [selectionWeight, cardRel] using le_maxSel (fun _ => 1) (S := R) (lam := lam)
+    (cov := coversB lt) ⟨hF.1, hF.2.1, hF.2.2.1, hlab⟩
 
 variable {parent : V → Option V} {S : Schedule V}
 
@@ -1929,10 +1940,29 @@ theorem run_eq_maxBumps {lt : V → V → Prop} [DecidableRel lt] [IsStrictOrder
     (hS : IsSched parent S) (v0 : V) :
     run allStates (coversB lt) v0 S = maxBumps (R := lt) univ := by
   obtain ⟨l0, hl0⟩ := coversB_labelable (lt := lt)
-  have h1 : run allStates (coversB lt) v0 S = maxSel (coversB lt) :=
-    run_eq_maxSel hS _ coversB_asym hcomp l0 hl0 allStates (fun _ _ => Iff.rfl) v0
+  have h1 : run allStates (coversB lt) v0 S = maxSel (fun _ => 1) (coversB lt) :=
+    run_eq_maxSel (fun _ => 1) hS _ coversB_asym hcomp l0 hl0 allStates (fun _ _ => Iff.rfl) v0
   rw [h1]
   exact maxSel_coversB
+
+/-- The scheduled programme attains the greatest actual bump weight, even when
+some arcs carry zero weight. The extension here is existential. -/
+theorem weightedRun_optimal {lt : V → V → Prop} [DecidableRel lt] [IsStrictOrder V lt]
+    (wt : V × V → ℕ)
+    (hcomp : ∀ x y, coversB lt x y = true → Anc parent x y ∨ Anc parent y x)
+    (hS : IsSched parent S) (v0 : V) :
+    ∃ u, u ∈ exts lt univ ∧
+      weightedRun wt allStates (coversB lt) v0 S = selectionWeight wt (selOf lt (posUnder u)) ∧
+      ∀ v ∈ exts lt univ, selectionWeight wt (selOf lt (posUnder v)) ≤
+        weightedRun wt allStates (coversB lt) v0 S := by
+  obtain ⟨l0, hl0⟩ := coversB_labelable (lt := lt)
+  rw [run_eq_maxSel wt hS _ coversB_asym hcomp l0 hl0 allStates (fun _ _ => Iff.rfl) v0]
+  obtain ⟨u, hu, hf, best, bound⟩ := weighted_optimum lt wt
+  obtain ⟨lam, hl⟩ := hf.2.2.2
+  have eq : maxSel wt (coversB lt) = selectionWeight wt (selOf lt (posUnder u)) :=
+    le_antisymm (maxSel_le wt fun R f h => bound R ⟨h.1, h.2.1, h.2.2.1, f, h.2.2.2⟩)
+      (le_maxSel wt (lam := lam) ⟨hf.1, hf.2.1, hf.2.2.1, hl⟩)
+  exact ⟨u, hu, eq, fun v hv => (best v hv).trans_eq eq.symm⟩
 
 end Covers
 

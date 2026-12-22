@@ -233,7 +233,7 @@ theorem beq_nat_eq_decide (x y : ℕ) : (x == y) = decide (x = y) := by
 
 theorem arcStep_eq_flatMap (U : List State) (pa pb : ℕ) (T : Table) :
     arcStep U pa pb T = U.flatMap fun s => bestEntry s (arcVals pa pb T s) := by
-  simp only [arcStep, arcVals, bestEntry, beq_nat_eq_decide]
+  simp only [arcStep, weightedArcStep, arcVals, bestEntry, beq_nat_eq_decide]
   rfl
 
 theorem pts_arcVals {PA PB : α → ℕ} {T : α → Table} {f : α → State} (hPA : PTS M PA)
