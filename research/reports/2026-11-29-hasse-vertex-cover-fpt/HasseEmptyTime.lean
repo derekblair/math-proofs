@@ -2,6 +2,7 @@ import HasseEmptyKernel
 
 namespace HasseCounting.Stack.SampleSweep
 open HasseVertexCoverFPT Arith Routines PointEval
+set_option maxHeartbeats 1100000
 
 theorem emptyCost_le {w n t W : ℕ} (hw : w < W) (hn : n ≤ W) (ht : t ≤ W) :
     emptyCost w n t ≤ 4096 * W^3 := by
@@ -9,7 +10,7 @@ theorem emptyCost_le {w n t W : ℕ} (hw : w < W) (hn : n ≤ W) (ht : t ≤ W) 
     _ ≤ emptyCost W W W := by
       unfold emptyCost Two.assembleCost Two.prepCost Two.stepCost Two.dotCost
         cellCost mulCost Mul.ticks Div.ticks
-      gcongr <;> omega
+      gcongr
     _ ≤ _ := by
       unfold emptyCost Two.assembleCost Two.prepCost Two.stepCost Two.dotCost
         cellCost mulCost Mul.ticks Div.ticks
