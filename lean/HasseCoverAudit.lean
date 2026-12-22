@@ -38,6 +38,11 @@ import HasseChildFrame
 import HasseFrameSolve
 import HasseFrameSamples
 import HasseFrameWidth
+import HasseSampleSweep
+import HasseSampleRound
+import HasseSweepBound
+import HasseSweepMount
+import HasseSweepStage
 
 /-! Run against fresh copies of the two standalone report trees.
 Only declarations owned by the listed modules enter the totals. -/
@@ -99,7 +104,7 @@ open Lean
     `HasseGridSize, `HassePairs, `HasseController,
     `HasseStage, `HasseConsumer, `HassePoints,
     `HasseLagrange, `HasseLagrangeTime, `HasseEvaluation,
-    `HassePointReader, `HassePointEvaluation, `HassePointStack, `HasseEmptyWidth, `HasseEmptyMount, `HasseEmptyBounds, `HasseChildFrame, `HasseFrameSolve, `HasseFrameSamples, `HasseFrameWidth]
+    `HassePointReader, `HassePointEvaluation, `HassePointStack, `HasseEmptyWidth, `HasseEmptyMount, `HasseEmptyBounds, `HasseChildFrame, `HasseFrameSolve, `HasseFrameSamples, `HasseFrameWidth, `HasseSampleSweep, `HasseSampleRound, `HasseSweepBound, `HasseSweepMount, `HasseSweepStage]
   let mut seen : Std.HashSet Name := {}
   let mut used : Std.HashSet Name := {}
   let mut entries := 0
@@ -1474,3 +1479,27 @@ open Lean
 #print axioms HasseCounting.Stack.Reader.width_output
 #print axioms HasseCounting.Stack.Reader.width_lag
 #print axioms HasseCounting.Stack.Reader.magnitudes
+#print axioms HasseCounting.Stack.SampleSweep.emit_runs
+#print axioms HasseCounting.Stack.SampleSweep.sweep_runs
+#print axioms HasseCounting.Stack.SampleSweep.records_eq
+#print axioms HasseCounting.Stack.SampleSweep.evaluate_runs
+#print axioms HasseCounting.Stack.SampleSweep.fromMask_runs
+#print axioms HasseCounting.Stack.SampleSweep.round_runs
+#print axioms HasseCounting.Stack.SampleSweep.bound
+#print axioms HasseCounting.Stack.SampleSweep.limit_bound
+#print axioms HasseCounting.Stack.SampleSweep.factor_primitive
+#print axioms HasseCounting.Stack.SampleSweep.round_bound
+#print axioms HasseCounting.Stack.SampleSweep.clean_runs
+#print axioms HasseCounting.Stack.SampleSweep.scratch_mem
+#print axioms HasseCounting.Stack.SampleSweep.mount
+#print axioms HasseCounting.Stack.SampleSweep.lag_mem
+#print axioms HasseCounting.Stack.SampleSweep.invoke_runs
+#print axioms HasseCounting.Stack.SampleSweep.initial
+#print axioms HasseCounting.Stack.SampleSweep.evaluated
+#print axioms HasseCounting.Stack.SampleSweep.cleanup_prim
+#print axioms HasseCounting.Stack.SampleSweep.cleanup_bound
+#print axioms HasseCounting.Stack.SampleSweep.raise
+#print axioms HasseCounting.Stack.SampleSweep.loop_inj
+#print axioms HasseCounting.Stack.SampleSweep.stage
+#print axioms HasseCounting.Stack.SampleSweep.bounded
+#print axioms HasseCounting.Stack.SampleSweep.headline

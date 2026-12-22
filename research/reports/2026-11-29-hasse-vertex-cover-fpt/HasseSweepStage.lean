@@ -24,7 +24,7 @@ structure Programs where
 noncomputable def totalCost (P : Programs) (I : Input) :=
   cleanCost (Exec.core I).length I.n + (P.prepTime I + roundCost I (P.solveTime I))
 
-noncomputable def stage (P : Programs) : Points.EvalStage Port loop layout lag .wd .out where
+noncomputable def stage (P : Programs) : Points.EvalStage Bus loop layout lag (.work .wd) (.work .out) where
   points := Reader.sample
   nums := fun I j i => (Reader.value I j i).num
   den := fun _ _ => 1
@@ -42,12 +42,12 @@ noncomputable def stage (P : Programs) : Points.EvalStage Port loop layout lag .
     unfold layout
     split_ifs <;> cases x <;> intro h <;> cases h
   lag_inj := by
-    let back : Port → Lagrange.Reg
-      | .work .idx => .cnt
-      | .work .tab => .tab
-      | .work .den => .den
-      | .work .pw => .pw
-      | .lag u => u
+    let back : Bus → Lagrange.Reg
+      | .work (.reg .idx) => .cnt
+      | .work (.reg .tab) => .tab
+      | .work (.reg .den) => .den
+      | .work (.reg .pw) => .pw
+      | .work (.lag u) => u
       | _ => .cnt
     exact Function.LeftInverse.injective (g := back) (by intro u; cases u <;> rfl)
   hinj := fun _ _ _ hi hj he => Reader.point_inj hi hj he
@@ -65,9 +65,9 @@ noncomputable def stage (P : Programs) : Points.EvalStage Port loop layout lag .
   magnitudes := Reader.magnitudes
   runs := by
     intro I j hj hv B hb ho
-    refine ⟨_,evaluated I j B hb ho,?_⟩
+    refine ⟨_,evaluated I j B hb ho (width I) (Reader.retained I) (numerator I j),?_⟩
     rw [initial I j B hb]
-    exact invoke_runs _ (Sum.inl (Sum.inl (Sum.inl ()))) rfl wire (rest I j B)
+    exact invoke_runs (.seq clean (.seq P.prepare (fromMask P.solve))) (Sum.inl (Sum.inl (Sum.inl ()))) rfl wire (rest I j B)
       (((clean_runs (context I j) (limit I) (bit I j)).le le_rfl).seq
         ((P.prep I j).seq (round_runs I j _ _ (P.point I j hj hv))))
 
@@ -108,7 +108,7 @@ theorem cleanup_bound (I : Input) {k : ℕ} (hk : hasCoverAtMost I k) :
 theorem raise {x a L d D : ℕ} (h : x ≤ a*L^d) (hl : 1 ≤ L) (hd : d ≤ D) :
     x ≤ a*L^D := h.trans (Nat.mul_le_mul_left _ (Nat.pow_le_pow_right hl hd))
 
-noncomputable def bounded (P : Programs) : Points.EvalStageBounded Port loop layout lag .wd .out where
+noncomputable def bounded (P : Programs) : Points.EvalStageBounded Bus loop layout lag (.work .wd) (.work .out) where
   stage := stage P
   bcount := Reader.countFactor
   bpwidth := fun k => 8 * Reader.scale (2*k)^3
@@ -136,5 +136,44 @@ noncomputable def bounded (P : Programs) : Points.EvalStageBounded Port loop lay
     exact Nat.add_le_add (raise (cleanup_bound I hk) (by omega) (by omega))
       (Nat.add_le_add (raise ((Nat.le_add_right _ _).trans h) (by omega) (by omega))
         (round_bound I hk P.multiplier P.degree _ ((Nat.le_add_left _ _).trans h)))
+
+open Reg
+
+def unit : Arith.Wiring Bus :=
+  ⟨slot a, slot b, slot c, slot d, slot e, slot f, slot g⟩
+
+theorem loop_inj : Function.Injective loop := by
+  let back : Bus → Loop.Reg
+    | .size => .width
+    | .source => .table
+    | .work (.reg .core) => .size
+    | .work (.reg .counts) => .census
+    | .work (.loop u) => u
+    | _ => .width
+  exact Function.LeftInverse.injective (g := back) (by intro u; cases u <;> rfl)
+
+/-- The port obligations are discharged on this fixed bank. -/
+theorem headline (P : Programs) : HasseCoverCountingFPT := by
+  refine Points.headline_of_eval (bounded P) unit (slot z) (slot tmp) (slot aux) (slot save)
+    (slot one) (slot point) (slot base) (slot total) (by decide) ?_
+    (.work .spare) (.work .acc) (slot tmp) loop_inj rfl rfl ?_ ?_ (by decide) ?_ ?_
+  · intro x hx
+    change x ∈ scratch
+    simp only [unit,Arith.Wiring.list,List.mem_cons,List.not_mem_nil,or_false] at hx
+    rcases hx with rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl <;>
+      simp [scratch_mem,slot]
+  · intro x hx
+    change x ∈ [Port.work Private.wd,.work .out,.work .spare,.work .acc] ++ scratch at hx
+    cases x <;> simp [scratch_mem,slot] at hx ⊢
+  · intro x hx y he
+    subst x
+    change loop y ∈ [Port.work Private.wd,.work .out,.work .spare,.work .acc] ++ scratch at hx
+    cases y <;> simp [scratch_mem,slot,loop] at hx
+  · change Port.work Private.acc ∉ Port.work Private.wd :: .work .out :: scratch
+    simp [scratch_mem,slot]
+  · intro x hx
+    change x ∈ scratch
+    simp only [unit,Arith.Wiring.list,List.mem_cons,List.not_mem_nil,or_false] at hx
+    rcases hx with rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl <;> simp [scratch_mem,slot]
 
 end HasseCounting.Stack.SampleSweep
