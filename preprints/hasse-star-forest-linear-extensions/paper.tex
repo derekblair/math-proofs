@@ -486,11 +486,11 @@ theorem cliqueCount\_reduction (H : SimpleGraph V) (hk : 2 $\le$ k) :\par
 The audit instantiates the theorems on the smallest fixture, including the
 volume $1/20$ of its order polytope and its six linear extensions, and the
 combinatorial half on the smallest network and the reconstruction on
-the one-edge graph, prints the axioms of 201 key statements and inspects
-every declaration of the forty imported project modules: 1667
-declarations, 1287 of them theorems, depending only on
-{\code propext}, {\code Classical.choice} and {\code Quot.sound}. Earlier runs checked 37 modules. A fresh trust-zero
-build and kernel replay cover the three new modules.
+the one-edge graph, prints the axioms of 221 key statements and inspects
+every declaration of the forty-six imported project modules: 1786
+declarations, 1367 of them theorems, depending only on
+{\code propext}, {\code Classical.choice} and {\code Quot.sound}. Earlier runs checked 40 modules. A fresh trust-zero
+build and kernel replay cover the six new modules.
 
 \sub{Module map}
 {\noteformat
@@ -539,24 +539,75 @@ BoundedChain&6&4&bounded ternary sums and unique witnesses\cr
 FactorResidues&6&4&modular factor counts and vertex bound\cr
 GridWitness&9&4&grid multiplicities and one-hot encoding\cr
 \noalign{\vskip2pt}
-{\bf Total}&{\bf 1667}&{\bf 1287}&forty modules, three standard axioms\cr}
+{\bf Subtotal}&{\bf 1667}&{\bf 1287}&first forty modules\cr}
+\nextpage
+\sub{Module map continued}
+{\noteformat
+\vskip-3pt\halign{\hbox to 126bp{#\hfil}\quad&\hbox to 46bp{\hfil#}\quad&\hbox to 40bp{\hfil#}\quad&
+  \vtop{\hsize=204bp\raggedright\strut#}\cr
+{\bf Module}&{\bf decl.}&{\bf thm.}&{\bf Content}\cr
+\noalign{\vskip2pt}
+ResidualMatching&9&6&matching bound for residual covers\cr
+ChainFactors&31&21&weighted sums with register constraints\cr
+FactorGraph&10&6&partite graph and clique count\cr
+IntervalResidue&9&6&denominator bound and table residue\cr
+IntervalRecovery&11&3&extension count for arbitrary padding\cr
+IntervalSchedule&49&38&quadratic schedule and prefix sums\cr
+\noalign{\vskip2pt}
+{\bf Total}&{\bf 1786}&{\bf 1367}&forty-six modules\cr}
 \par\vskip2pt
+\sub{Scope}
+{\bf Residual edges.}\enspace
+Suppose every matching of covers outside the $K$ supplied anchors has
+size at most $b$. Take a largest matching and adjoin both endpoints of
+each of its edges. Any uncovered edge could be added to the matching,
+contradicting maximality. The vertex cover conversion therefore uses at
+most $(K+2b)!$ orders and $K+2b+1$ query anchors. This is a bound in two
+parameters. A disjoint union of edges already has feedback number zero
+and unbounded matching number.
 
+{\bf Interval residues.}\enspace
+Write $n=K+\sum_t D_t+\sum_e d_e$ for arbitrary padding $D_t$ and
+positive forward items. For a slot of mass $M$, a legal selection $h$
+contributes $h$ at its start and $M-h$ at a real end. A cap discards the
+second contribution. The sum of the exponents $E_t$, including padding,
+is at most $n-K$. Hence $Q_t=t+1+\sum_{i\le t}E_i$ lies in $[1,n]$,
+with indices starting at zero. For a prime $p>n$, the table formula
+reduces termwise. Multiply its value in the field by the factorial of
+the number of labels and divide by $\prod_e d_e$ to recover the
+extension count modulo $p$. Lean checks this identity by Stanley and
+Fubini without requiring the special padding of the hardness construction.
+
+{\bf Factor graph.}\enspace
+Give every variable a unary factor. A running sum starts at zero and
+each step checks the old sum, one input and the new sum. Given a valid
+trace for every input, summing over the registers leaves precisely the
+product of unary weights on the unique trace for each input. For any
+covering system use the least residue of each local weight as its
+number of copies. Give each factor a colour and join copies across
+colours when their assignments agree on the overlap. Lean identifies
+the resulting multicoloured clique count with the compatible choice
+count. For $r$ factors of arity at most three on domains of size at most
+$n+1$, there are at most $r(n+1)^3(p-1)$ vertices.
+
+{\bf The schedule.}\enspace
+Use $K$ blocks of $2K+1$ additions each. At anchor $t$ read the $K+1$
+outgoing slots, adding their selected masses and charging $1+D_t$ on
+the cap slot. Then read the $K$ incoming slots, adding their unselected
+masses. Empty slots contribute zero mass. The block total is $1+E_t$.
+For legal inputs the unique bounded trace therefore reads $Q_t$ at the
+end of this block. There are $K(K+1)$ slot variables, one more register
+than additions and one ternary test per addition. Including all unary
+factors gives $5K^2+3K+1$ colours.
 
 \nextpage
-\sub{Scope}
-Two further steps of the promised reduction are checked separately.
-For a fixed input sequence $x$, initialize $q_0=b$ and impose
-$q_{i+1}=q_i+c_i(x_i)$ with nonnegative integer costs.
-These ternary tests have a unique solution in $[0,n]$ exactly when
-$b+\sum_i c_i(x_i)\le n$. This applies to costs $h$, $D-h$ for $h\le D$,
-and $1+h$. For supplied factors covering the variables, copying each
-local tuple by its least weight residue gives the factor sum modulo $p$
-as the count of compatible colorful choices modulo $p$. With $r$ factors
-of arity at most three and domains of size at most $n+1$, there are at
-most $r(n+1)^3(p-1)$ copied vertices. Assembling the chains into the
-interval factors and recovering the extension count remain open in Lean.
-
+\sub{Remaining steps}
+The schedule proves existence for legal inputs. The general factor sum
+uses a common domain and assumes a trace for every input. Connecting
+them still requires handling out-of-range choices and assigning the
+coefficient and reciprocal weights so that the clique count gives the
+table sum. Prime selection, reconstruction and bit costs for this
+reverse reduction remain to be checked.
 
 The running time, treedepth and treewidth bounds and thus the hardness
 claim remain written. Neither the promised family's completeness nor the
