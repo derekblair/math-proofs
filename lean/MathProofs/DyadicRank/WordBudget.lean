@@ -993,4 +993,159 @@ theorem signed_schedule_direct_budget (b a : ℕ) (o : Order V) (N : V → List 
   exact runDirectColumns_le_budget b a o N ks u v R r _ hr hR (primeCountBound_two _ _ _) h hf _
     (chosen_le _ _ _ _) _ (le_max_left _ _) (le_max_right _ _)
 
+/-! ### The shared reduction and the run with the layout of both routes -/
+
+/-- The charge of the laid shared reduction of the stored strips of the host:
+per stored entry the cheaper of the two laid routes, each charged its bits
+read or written, an address of `a` bits and one control step per access. -/
+def laidSharedColumns (b k a : ℕ) (ps : List ℕ) (o : Order V) (N : V → List V) : ℕ :=
+  laidSharedColumnsOf b k a ps N (depth o) o.vertices
+
+/-- The laid shared reduction of the stored strips of the host, at rank bound
+`r`, is at most `r` times the vertices times the depth times the cheaper laid
+cube, for at most `T` primes. -/
+theorem laidSharedColumns_cube_le (ps : List ℕ) (o : Order V) (N : V → List V) (b k a T : ℕ)
+    (h : ∀ q ∈ ps, 0 < q) (hp : ∀ q ∈ ps, q ≤ 2^b) (hlt : ps.length ≤ T) (r : ℕ)
+    (hb : bounded (host N) r (depth o) o.vertices) (hk : entryBits V r ≤ k) :
+    laidSharedColumns b k a ps o N ≤ (r * Fintype.card V * depth o) * laidCube b k a T := by
+  have he : o.vertices.length = Fintype.card V := by
+    rw [← List.toFinset_card_of_nodup o.nodup, o.covers, card_univ]
+  have hc := laidSharedColumnsOf_le b k a ps N T h hp hlt r hk (depth o) o.vertices hb
+  rw [he] at hc
+  simpa only [laidSharedColumns] using hc
+
+/-- The laid shared reduction of the stored strips of the host, by the laid
+direct route at most two cubes of the word rate and twice the address width
+plus two per stored entry and per prime, is at most a quarter of the row rate
+over the host for every prime of the list, at any rate `g` above that
+price. -/
+theorem laidSharedColumns_direct_le (ps : List ℕ) (o : Order V) (N : V → List V) (b a T : ℕ)
+    (h : ∀ q ∈ ps, 0 < q) (hp : ∀ q ∈ ps, q ≤ 2^b) (hlt : ps.length ≤ T) (r : ℕ)
+    (hr : 1 ≤ r) (hb : bounded (host N) r (depth o) o.vertices) (g : ℝ)
+    (hg : ((2 * Bits.perCube b (entryBits V r) + 2 * a + 2 : ℕ) : ℝ) ≤ g) :
+    ((laidSharedColumns b (entryBits V r) a ps o N : ℕ) : ℝ) ≤
+      (T : ℝ) * (rowRate V (Fintype.card V) r 3 * Fintype.card V * depth o * g / 4) := by
+  have hg0 : (0:ℝ) ≤ g := (Nat.cast_nonneg _).trans hg
+  have he : o.vertices.length = Fintype.card V := by
+    rw [← List.toFinset_card_of_nodup o.nodup, o.covers, card_univ]
+  have hc := laidSharedColumnsOf_le_cube b (entryBits V r) a ps N T h hp hlt r le_rfl
+    (depth o) o.vertices hb
+  rw [he] at hc
+  have hcast : ((laidSharedColumns b (entryBits V r) a ps o N : ℕ) : ℝ) ≤
+      ((r * Fintype.card V * depth o : ℕ) : ℝ) *
+        ((T : ℝ) * ((2 * Bits.perCube b (entryBits V r) + 2 * a + 2 : ℕ) : ℝ)) := by
+    have h1 : ((laidSharedColumns b (entryBits V r) a ps o N : ℕ) : ℝ) ≤
+        ((r * Fintype.card V * depth o *
+          (T * (2 * Bits.perCube b (entryBits V r) + 2 * a + 2)) : ℕ) : ℝ) :=
+      Nat.cast_le.mpr (by simpa only [laidSharedColumns] using hc)
+    push_cast at h1 ⊢
+    nlinarith
+  have hrow := rowRate_four_le V r hr
+  have h1 : ((r:ℝ)) ≤ rowRate V (Fintype.card V) r 3 / 4 := by
+    rw [div_eq_mul_inv]
+    nlinarith
+  have hnd : (0:ℝ) ≤ ((Fintype.card V : ℕ) : ℝ) * ((depth o : ℕ) : ℝ) := by positivity
+  have hT0 : (0:ℝ) ≤ (T:ℝ) := Nat.cast_nonneg _
+  calc ((laidSharedColumns b (entryBits V r) a ps o N : ℕ) : ℝ)
+      ≤ ((r * Fintype.card V * depth o : ℕ) : ℝ) *
+          ((T : ℝ) * ((2 * Bits.perCube b (entryBits V r) + 2 * a + 2 : ℕ) : ℝ)) := hcast
+    _ ≤ ((r * Fintype.card V * depth o : ℕ) : ℝ) * ((T : ℝ) * g) :=
+        mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hg hT0) (Nat.cast_nonneg _)
+    _ = (T : ℝ) * (((r:ℝ)) * ((((Fintype.card V : ℕ) : ℝ) * ((depth o : ℕ) : ℝ)) * g)) := by
+        push_cast
+        ring
+    _ ≤ (T : ℝ) * ((rowRate V (Fintype.card V) r 3 / 4) *
+          ((((Fintype.card V : ℕ) : ℝ) * ((depth o : ℕ) : ℝ)) * g)) :=
+        mul_le_mul_of_nonneg_left
+          (mul_le_mul_of_nonneg_right h1 (mul_nonneg hnd hg0)) hT0
+    _ = (T : ℝ) * (rowRate V (Fintype.card V) r 3 * Fintype.card V * depth o * g / 4) := by
+        rw [div_eq_mul_inv]
+        ring
+
+/-- The columns of the signed run on words of `b` bits with the layout of the
+shared reduction: the plan of the host once, the laid shared reduction of its
+stored strips to the words of the primes of the list once, and the words of
+every residue of the list. -/
+def runLaidColumns (b a : ℕ) (o : Order V) (N : V → List V) (ks : List (Weights V)) (r R : ℕ)
+    (ps : List ℕ) (u v : V → ℤ) : ℕ :=
+  planColumnsOf o N + laidSharedColumns b (entryBits V r) a ps o N +
+    (ps.map (fun p => residueColumns b o N ks r R p u v)).sum
+
+/-- The signed run with the laid shared reduction stays within the plan once,
+the laid shared reduction once and the number of primes times the residue
+budget. -/
+theorem runLaidColumns_le (b a : ℕ) (o : Order V) (N : V → List V) (ks : List (Weights V))
+    (u v : V → ℤ) (R r T : ℕ) (hR : 1 ≤ R)
+    (h : bounded (host N) r (depth o) o.vertices)
+    (hf : ∀ ws ∈ ks, width (depth o) r ws.length ≤ R) (ps : List ℕ) (hps : ps.length ≤ T) :
+    ((runLaidColumns b a o N ks r R ps u v : ℕ) : ℝ) ≤
+      (planColumnsOf o N : ℝ) + (laidSharedColumns b (entryBits V r) a ps o N : ℝ) +
+        (T : ℝ) * residueBudget b o N ks r R := by
+  unfold runLaidColumns
+  rw [Nat.cast_add, Nat.cast_add]
+  refine add_le_add (add_le_add le_rfl le_rfl) ?_
+  exact (residueColumns_sum_le b o N ks u v r R hR h hf ps).trans
+    (mul_le_mul_of_nonneg_right (Nat.cast_le.mpr hps) (residueBudget_nonneg b o N ks r R))
+
+/-- The signed run with the layout of both routes of the shared reduction, the
+plan once, the laid shared reduction once and the residues of at most `T ≥ 2`
+primes, stays within `T` times the abstract budget at the schoolbook exponent
+times any rate `g` above the word rate of the plan and above two cubes of the
+word rate plus twice the address width and two, the laid price of the direct
+route per stored entry and per prime. -/
+theorem runLaidColumns_le_budget (b a : ℕ) (o : Order V) (N : V → List V) (ks : List (Weights V))
+    (u v : V → ℤ) (R r T : ℕ) (hr : 1 ≤ r) (hR : 1 ≤ R) (hT : 2 ≤ T)
+    (h : bounded (host N) r (depth o) o.vertices)
+    (hf : ∀ ws ∈ ks, width (depth o) r ws.length ≤ R) (ps : List ℕ)
+    (hpos : ∀ q ∈ ps, 0 < q) (hfit : ∀ q ∈ ps, q ≤ 2^b) (hps : ps.length ≤ T)
+    (g : ℝ) (hg : Bits.gramRate (Bits.planWidth (Fintype.card V + 1)) (limit V) ≤ g)
+    (hc : ((2 * Bits.perCube b (entryBits V r) + 2 * a + 2 : ℕ) : ℝ) ≤ g) :
+    ((runLaidColumns b a o N ks r R ps u v : ℕ) : ℝ) ≤ (T : ℝ) * budget o N ks r R 3 * g := by
+  have hcube : ((Bits.perCube b (entryBits V r) : ℕ) : ℝ) ≤ g := by
+    refine le_trans ?_ hc
+    exact Nat.cast_le.mpr (by omega)
+  have hr1 := runLaidColumns_le b a o N ks u v R r T hR h hf ps hps
+  obtain ⟨hplan, hres, hb⟩ := run_parts b o N ks R r hr h g hg hcube
+  have hsh := laidSharedColumns_direct_le ps o N b a T hpos hfit hps r hr h g hc
+  have hg0 : (0:ℝ) ≤ g := (Nat.cast_nonneg _).trans hcube
+  have hP0 : (0:ℝ) ≤ probeRate (Fintype.card V) r * ((∑ i, (N i).length : ℕ) : ℝ) := by
+    unfold probeRate
+    positivity
+  have hQ0 : (0:ℝ) ≤ rowRate V (Fintype.card V) r 3 * Fintype.card V * depth o := by
+    unfold rowRate
+    positivity
+  have hT' : (2:ℝ) ≤ (T:ℝ) := by exact_mod_cast hT
+  have hc' : ((T:ℝ)/4) ≤ (T:ℝ) - 1 - (T:ℝ) / 4 := by linarith
+  have e : (T:ℝ) * (rowRate V (Fintype.card V) r 3 * Fintype.card V * depth o * g / 4) =
+      ((T:ℝ)/4) * ((rowRate V (Fintype.card V) r 3 * Fintype.card V * depth o) * g) := by ring
+  rw [e] at hsh
+  rw [hb]
+  exact run_algebra hr1 hplan hsh hres rfl hP0 hQ0 hg0 hT' hc'
+
+/-- The signed run over the chosen primes of at most `b` bits with the layout
+of both routes of the shared reduction stays within the prime count bound
+times the abstract budget at the schoolbook exponent times the larger of two
+rates: the word rate of the plan, and two cubes of the word rate at the
+magnitude of the stored entries plus twice the address width and two. -/
+theorem signed_schedule_words_budget_laid (b a : ℕ) (o : Order V) (N : V → List V)
+    (ks : List (Weights V)) (u v : V → ℤ) (W r : ℕ) (hr : 1 ≤ r)
+    (h : bounded (host N) r (depth o) o.vertices)
+    (hfit : ∀ q ∈ chosen o N ks W, q ≤ 2^b) :
+    let R := width (depth o) r (internal ks)
+    ((runLaidColumns b a o N ks r R (chosen o N ks W) u v : ℕ) : ℝ) ≤
+      (primeCountBound (Fintype.card V) W (roles ks) : ℝ) * budget o N ks r R 3 *
+        max (Bits.gramRate (Bits.planWidth (Fintype.card V + 1)) (limit V) : ℝ)
+          ((2 * Bits.perCube b (entryBits V r) + 2 * a + 2 : ℕ) : ℝ) := by
+  let R := width (depth o) r (internal ks)
+  let T := primeCountBound (Fintype.card V) W (roles ks)
+  have hR : 1 ≤ R := hr.trans (Nat.le_add_right _ _)
+  have hf : ∀ ws ∈ ks, width (depth o) r ws.length ≤ R := fun ws hw =>
+    Nat.add_le_add_left (Nat.mul_le_mul_right _ (len_le ks ws hw)) _
+  have hch : ∀ q ∈ chosen o N ks W, q.Prime := by
+    intro q hq
+    unfold chosen at hq
+    exact Bits.moduli_prime _ _ q hq
+  exact runLaidColumns_le_budget b a o N ks u v R r T hr hR (primeCountBound_two _ _ _) h hf _
+    (fun q hq => (hch q hq).pos) hfit (chosen_le _ _ _ _) _ (le_max_left _ _) (le_max_right _ _)
+
 end DyadicRank.Hier
