@@ -2856,6 +2856,12 @@ import MathProofs.ATSPCore
 #print axioms ATSPCore.Cells.unitParams_length
 #print axioms ATSPCore.Cells.shareEval_size
 #print axioms ATSPCore.Build.sLaidOut_eval
+#print axioms ATSPCore.Cells.inline_fallOp
+#print axioms ATSPCore.Cells.share_fall
+#print axioms ATSPCore.Cells.share_first
+#print axioms ATSPCore.Cells.nested_recovery
+#print axioms ATSPCore.Cells.SCmd.calls_le_inline
+#print axioms ATSPCore.Build.sLaidOut_first
 #print axioms ATSPCore.Cells.fallFirst_size
 #print axioms ATSPCore.Cells.fallback_optimizes
 #print axioms ATSPCore.Cells.Cmd.card_cells_le_size_mul
@@ -2916,7 +2922,9 @@ def generatedPrograms : List Name :=
     ``ATSPCore.Cells.recoverBody, ``ATSPCore.Cells.shareRecover,
     ``ATSPCore.Cells.fallFirst,
     ``ATSPCore.Cells.compactBody, ``ATSPCore.Cells.compactRecover,
-    ``ATSPCore.Cells.unitBody, ``ATSPCore.Cells.shareEval]
+    ``ATSPCore.Cells.unitBody, ``ATSPCore.Cells.shareEval,
+    ``ATSPCore.Cells.fallBody, ``ATSPCore.Cells.shareFall,
+    ``ATSPCore.Cells.firstBody, ``ATSPCore.Cells.shareFirst]
 
 /-- Inspect all imported declarations of the library, including auxiliary names. -/
 def auditATSPCore : CoreM Unit := do
@@ -2936,7 +2944,7 @@ def auditATSPCore : CoreM Unit := do
           unless used.contains ax do used := ax :: used
         checked := checked + 1
       IO.println s!"{name} {data.constNames.size}"
-  if modules != 190 || checked == 0 then throwError "Unexpected scope {modules} / {checked}"
+  if modules != 191 || checked == 0 then throwError "Unexpected scope {modules} / {checked}"
   for n in generatedPrograms do
     if isNoncomputable env n || (IR.findEnvDecl env n).isNone then
       throwError "{n} has no compiled code"
