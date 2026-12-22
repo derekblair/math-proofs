@@ -1,4 +1,4 @@
-import MathProofs.ATSPCore.CellShareFallbackKit
+import MathProofs.ATSPCore.CellCompact
 
 /-! The midpoint evaluator with two stored arithmetic bodies. Calls pass
 three blocks of lanes. The zero cell and the register file remain global. -/
@@ -160,3 +160,37 @@ theorem shareEval_size (c : Arithmetic b) (j : ℕ) :
   omega
 
 end ATSPCore.Cells
+
+namespace ATSPCore.Build
+open Circuit ATSPCore.Cells
+
+def sharedEvalCode (m r b n j : ℕ) :=
+  evalCode m r b n j + (2^j * (m + 2) - 2) * (2*(3*(b+2))+2)
+
+/-- Conservative main bound before crediting the removed arithmetic nodes.
+The two bodies have fixed size bounds independent of depth. -/
+theorem sLaidOut_eval {V Q : Type} [Fintype V] [Fintype Q] [DecidableEq V] [DecidableEq Q] {b : ℕ}
+    (ov : Emit.Order V) (oq : Emit.Order Q) (c : Arithmetic b) (n j : ℕ) :
+    let M := sharedEvalCode ov.items.length oq.items.length b n j
+    let U := 2 * scalarGates b + 2*(b+2) + 3
+    let v := evalWidth oq.items.length n
+    SLaidOut (unitParams b) (shareEval ov oq n j) (unitBody c) (3*M) M v (3*U) U v := by
+  intro M U v
+  obtain ⟨-, -, hs, ht, -⟩ := laidOut_eval ov oq c n j
+  refine ⟨layout_of_nodes ?_ ?_, fun i => layout_of_nodes ?_ ?_⟩
+  · have eq := shareEval_size ov oq n c j
+    unfold M sharedEvalCode
+    omega
+  · apply (SCmd.top_enc _ (unitBody c) _).trans
+    rw [share_eval]
+    exact max_le Nat.one_le_two_pow ht
+  · rw [unitBody, size_unit]
+    have h := c.addSize
+    have k := c.minSize
+    unfold U
+    split <;> omega
+  · have z : (unitBody (V := V) (Q := Q) c i).top = 0 := Cmd.top_net _ _ _ _ _ _ _ _
+    rw [z]
+    exact Nat.zero_le _
+
+end ATSPCore.Build
