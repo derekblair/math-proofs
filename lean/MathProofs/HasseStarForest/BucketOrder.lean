@@ -18,7 +18,7 @@ abbrev LocalOrders := ∀ i, LinearExtensions (Block b i) (fun x y => r x.val y.
 abbrev Global := {f : Label X // Sorted b f ∧ ∀ x y, r x y → f x ≤ f y}
 
 def restrict (f : Global b r) : LocalOrders b r :=
-  fun i => ⟨compress (inc b i) f.val, fun x y h =>
+  fun i => ⟨compress (inc b i) f.val, fun _ _ h =>
     (compress_le _ _ _ _).mpr (f.property.2 _ _ h)⟩
 
 theorem unique_order (f g : Label X) (h : ∀ x y, f x ≤ f y → g x ≤ g y) : g = f := by
@@ -64,7 +64,7 @@ theorem key_injective (t : LocalOrders b r) : Function.Injective (key b r t) := 
 theorem restrict_surjective (hr : ∀ x y, r x y → b x ≤ b y) :
     Function.Surjective (restrict b r) := by
   intro t
-  letI := LinearOrder.lift' (key b r t) (key_injective b r t)
+  let := LinearOrder.lift' (key b r t) (key_injective b r t)
   let f : Label X := (Fintype.orderIsoFinOfCardEq (α := X) rfl).symm.toEquiv
   have cmp (x y : X) : f x ≤ f y ↔ key b r t x ≤ key b r t y :=
     (Fintype.orderIsoFinOfCardEq (α := X) rfl).symm.le_iff_le
