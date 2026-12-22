@@ -95,7 +95,7 @@ theorem runOrder_correct (x : OrderIn) :
   have hb := maxBumps_le_card_sub (R := x.val.1.code.rel) univ
   rw [card_univ, Fintype.card_fin] at hb
   have hr : runOrder x = 0 := by
-    simp [runOrder, runSched, runIn, run, prepareOrder, he, hz, mapS]
+    simp [runOrder, runSched, runIn, run, weightedRun, prepareOrder, he, hz, mapS]
   omega
 
 theorem csize_orderIn (x : OrderIn) : csize x ≤ 12 * (x.val.1.code.N + 1) ^ 3 := by
