@@ -35,7 +35,7 @@ private theorem lengths (W : ℕ) (l : List ℤ) : ∀ x ∈ l.map (enc W), x.le
 
 theorem CellAddress.read (h : CellAddress other s W i xs older) (hi : i < xs.length) :
     Runs (readFlow (cellsOn other)) s
-      (s[work 27 ↦ []][total ↦ enc W xs[i] ++ s total]) (readCost i W) := by
+      (s[work 27 ↦ []][total ↦ enc W (xs.get ⟨i,hi⟩) ++ s total]) (readCost i W) := by
   have lt : i < ((xs ++ older).map (enc W)).length := by
     rw [List.length_map,List.length_append]; omega
   have run := readFlow_runs (cellsOn other) (by cases other <;> decide) W _

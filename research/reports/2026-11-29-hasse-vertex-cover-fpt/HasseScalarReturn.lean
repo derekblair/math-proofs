@@ -20,7 +20,7 @@ variable {w r B n : ℕ} {s t u : Store Reg} {m : K → ℕ}
 theorem deposit_runs (h : CallReady s w p) (cell : Bool) (y : ℤ) :
     RunsLE (deposit cell) (answerWord s w y) (stored s cell w y) (4*w+7) := by
   have run := popWord_runs (I := pw) (I' := tmp) (A := total) (B := recordStack cell)
-    (T := aux) (by cases cell <;> decide) (enc (w+1) y) [] (s := answerWord s w y)
+    (T := aux) (by cases cell <;> decide) (enc (w+1) y) List.nil (s := answerWord s w y)
     (by rw [List.append_nil]; rfl) (by rw [enc_length]; exact h.width) h.temp h.scratch
   rw [enc_length] at run
   refine (run.le le_rfl).congr rfl ?_ (by omega)
