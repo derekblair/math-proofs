@@ -1,3 +1,4 @@
+import HasseTableFlow
 import HasseCramer
 import HasseExecutablePoint
 
@@ -27,12 +28,12 @@ theorem scaled_eq (D : K → Coord J → ℚ) (m : K → ℕ) (z : K → ℤ)
   have hn : (s+1 : ℚ) ≠ 0 := by positivity
   rcases i with ⟨k,a⟩|⟨j,a⟩ <;>
     simp only [scaled, dot, Exec.rhs, Exec.base, hz, hx, Int.cast_sum, Int.cast_mul,
-      Int.cast_add, Int.cast_natCast, Int.cast_one] <;> field_simp <;> ring
+      Int.cast_add, Int.cast_natCast, Int.cast_one] <;> field_simp
 
 def entry (d : K → J → ℤ) (m : K → ℕ) (i : Unknown J K) : Row J K → ℤ
-  | .inl (k,a) => Pi.single i (1 : ℤ) (k,liftBelow a) -
-      ∑ j, d k j * Pi.single i (1 : ℤ) (k,liftStep a j)
-  | .inr (j,a) => ∑ k, (m k : ℤ) * d k j * Pi.single i (1 : ℤ) (k,liftStep a j)
+  | .inl (k,a) => (Pi.single i 1 : Unknown J K → ℤ) (k,liftBelow a) -
+      ∑ j, d k j * (Pi.single i 1 : Unknown J K → ℤ) (k,liftStep a j)
+  | .inr (j,a) => ∑ k, (m k : ℤ) * d k j * (Pi.single i 1 : Unknown J K → ℤ) (k,liftStep a j)
 
 theorem entry_eq (D : K → J → ℚ) (d : K → J → ℤ) (m : K → ℕ)
     (hd : ∀ k j, D k j = d k j) (i : Unknown J K) (l : Row J K) :
@@ -82,7 +83,7 @@ theorem exact_step (h : Ready R M n (r+1) D m p) (hk : Fintype.card K ≤ M)
   rw [ey, div_eq_iff nz] at eq
   have na : A.det ≠ 0 := fun ha => nz (by rw [← ca, ha, Int.cast_zero])
   refine ⟨mul_ne_zero (by positivity) na, y, hy, ey, ?_⟩
-  apply Int.cast_injective (R := ℚ)
+  apply Int.cast_injective (α := ℚ)
   rw [cb, Matrix.det_updateCol_smul, eq]
   simp only [den, Int.cast_mul, Int.cast_add, Int.cast_one, Int.cast_natCast, ca]
   ring
@@ -107,7 +108,7 @@ theorem run_cells (h : Ready R M n (r+1) D m p) (s : ℕ) :
     rw [← batch_exact] at eq
     exact eq
   | succ s ih =>
-    simp only [Exec.run, Exec.advance, Exec.read_freeze, ih, Exec.rhs_eq]
+    simp only [Exec.run, Exec.advance, Exec.read_freeze, ih]
     exact Exec.stepSolve_eq _ _ _ (fun k => by exact_mod_cast h.positive k) g.1
 
 theorem integer_operands (h : Ready R M n (r+1) D m p) (s : ℕ) (hs : s ≤ n) :
@@ -125,5 +126,40 @@ theorem integer_operands (h : Ready R M n (r+1) D m p) (s : ℕ) (hs : s ≤ n) 
   · simpa using And.intro (ea k (active (Alphabet r))) (ha k (active (Alphabet r)))
   · simp only [Int.cast_natCast, abs_of_nonneg (Int.natCast_nonneg _)]
     exact ⟨ey i, by exact_mod_cast hy i⟩
+
+open Stack Stack.Arith Stack.Routines
+local notation:max v "[" k " ↦ " a "]" => Function.update v k a
+
+/-- A bound on the shared divisor suffices for every replaced determinant.
+Input words can be computed modulo the working width. -/
+theorem divide_step (h : Ready R M n (r+1) D m p) (hk : Fintype.card K ≤ M)
+    (s : ℕ) (hs : s+1 ≤ n) (i : Unknown (Alphabet r) K)
+    (d : K → Alphabet r → ℤ) (z : K → ℤ) (x : Unknown (Alphabet r) K → ℤ)
+    (hd : ∀ k j, D k (.inl j) = d k j) (hz : ∀ k, D k (active (Alphabet r)) = z k)
+    (hx : ∀ u, cells D m p s u = x u)
+    {L : Type} [DecidableEq L] (u : Wiring L) (hu : u.list.Nodup) (w : ℕ) (v : Store L) :
+    let e := squareIndexEquiv (Alphabet r) K
+    let A : Matrix _ _ ℤ := Matrix.of fun l j => entry d m j (e l)
+    let b := scaled m z (fun j => p (.inl j)) s x ∘ e
+    let den := (s+1 : ℤ) * A.det
+    let num := (A.updateCol i b).det
+    (2 : ℤ)^bitBudget R M n * |den| < 2^w →
+    v u.lhs = enc (w+1) num → v u.rhs = enc (w+1) den → v u.out = [] →
+    v u.factor = [] → v u.saved = [] → v u.result = [] → v u.quo = [] →
+    ∃ y : ℕ, cells D m p (s+1) i = y ∧
+      RunsLE (divFlow u) v (v[u.lhs ↦ []][u.rhs ↦ []][u.out ↦ enc (w+1) y])
+        (15*(w+2) + Div.ticks (w+1) (w+1)) := by
+  intro e A b den num hw hl hr ho hf hv ht hq
+  obtain ⟨nz, y, hy, eq, ey⟩ := exact_step h hk s hs i d z x hd hz hx
+  change num = (y : ℤ) * den at ey
+  have hn : |num| < 2^w := by
+    rw [ey, abs_mul, abs_of_nonneg (Int.natCast_nonneg _)]
+    exact lt_of_le_of_lt (mul_le_mul_of_nonneg_right (by exact_mod_cast hy.le) (abs_nonneg _)) hw
+  have hd' : |den| < 2^w := by
+    have one : (1 : ℤ) ≤ 2^bitBudget R M n := one_le_pow₀ (by decide)
+    exact lt_of_le_of_lt (le_mul_of_one_le_left (abs_nonneg _) one) hw
+  exact ⟨y, eq, (divFlow_runs u hu w num den y ey nz (abs_lt.mp hn).1.le
+    (abs_lt.mp hn).2 (abs_lt.mp hd').1.le (abs_lt.mp hd').2 hl hr ho hf hv ht hq).le
+    (divCost_le _ _ _)⟩
 
 end HasseCounting.FrameSolve
