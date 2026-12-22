@@ -2799,6 +2799,32 @@ import MathProofs.ATSPCore
 #print axioms ATSPCore.Build.guess_outside
 #print axioms ATSPCore.Build.small_outside
 
+#print axioms ATSPCore.Cells.Cmd.rename_rename
+#print axioms ATSPCore.Cells.rename_each
+#print axioms ATSPCore.Cells.SCmd.Binds.mono
+#print axioms ATSPCore.Cells.SCmd.binds_of_uses
+#print axioms ATSPCore.Cells.SCmd.uses_of_inline
+#print axioms ATSPCore.Cells.SCmd.rename_ofCmd
+#print axioms ATSPCore.Cells.SCmd.inline_rename
+#print axioms ATSPCore.Cells.SCmd.enc_rename
+#print axioms ATSPCore.Cells.SCmd.calls_rename
+#print axioms ATSPCore.Cells.SCmd.binds_rename
+#print axioms ATSPCore.Cells.SCmd.binds_ofCmd
+#print axioms ATSPCore.Cells.SCmd.inline_levelRun
+#print axioms ATSPCore.Cells.SCmd.calls_levelRun
+#print axioms ATSPCore.Cells.SCmd.binds_levelRun
+#print axioms ATSPCore.Cells.SCmd.size_enc_levelRun
+#print axioms ATSPCore.Cells.guessAt_share
+#print axioms ATSPCore.Cells.typeLevels_share
+#print axioms ATSPCore.Cells.share_guess
+#print axioms ATSPCore.Cells.typeLevelsS_size
+#print axioms ATSPCore.Cells.shareGuess_size
+#print axioms ATSPCore.Cells.typeLevelsS_binds
+#print axioms ATSPCore.Cells.shareGuess_binds
+#print axioms ATSPCore.Build.shareGuess_outside
+#print axioms ATSPCore.Build.guessBody_outside
+#print axioms ATSPCore.Build.sLaidOut_guess
+#print axioms ATSPCore.Build.share_guess_unique
 #print axioms ATSPCore.Cells.SCmd.inline_ofCmd
 #print axioms ATSPCore.Cells.SCmd.bodyNodes_const
 #print axioms ATSPCore.Cells.SCmd.calls_ofCmd
@@ -2812,7 +2838,6 @@ import MathProofs.ATSPCore
 #print axioms ATSPCore.Cells.SCmd.uses_enc
 #print axioms ATSPCore.Cells.rename_pinCell
 #print axioms ATSPCore.Cells.rename_tapeCmd
-#print axioms ATSPCore.Cells.rename_each
 #print axioms ATSPCore.Cells.rename_netCmd
 #print axioms ATSPCore.Build.SLaidOut.assemble
 #print axioms ATSPCore.Build.SLaidOut.unique
@@ -2844,7 +2869,8 @@ def generatedPrograms : List Name :=
     ``ATSPCore.Build.writeNet, ``ATSPCore.Build.numbersCmd, ``ATSPCore.Build.assembler,
     ``ATSPCore.Build.writeTree, ``ATSPCore.Build.lineNumbersCmd, ``ATSPCore.Build.treeAssembler,
     ``ATSPCore.Build.writeDesc, ``ATSPCore.Build.descAssembler,
-    ``ATSPCore.Cells.searchBody, ``ATSPCore.Cells.shareSearch]
+    ``ATSPCore.Cells.searchBody, ``ATSPCore.Cells.shareSearch,
+    ``ATSPCore.Cells.guessBody, ``ATSPCore.Cells.shareGuess]
 
 /-- Inspect all imported declarations of the library, including auxiliary names. -/
 def auditATSPCore : CoreM Unit := do
@@ -2864,7 +2890,7 @@ def auditATSPCore : CoreM Unit := do
           unless used.contains ax do used := ax :: used
         checked := checked + 1
       IO.println s!"{name} {data.constNames.size}"
-  if modules != 183 || checked == 0 then throwError "Unexpected scope {modules} / {checked}"
+  if modules != 184 || checked == 0 then throwError "Unexpected scope {modules} / {checked}"
   for n in generatedPrograms do
     if isNoncomputable env n || (IR.findEnvDecl env n).isNone then
       throwError "{n} has no compiled code"

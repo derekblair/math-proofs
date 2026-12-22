@@ -29,6 +29,21 @@ inductive SCmd (A ι P : Type)
 
 variable {A ι P : Type}
 
+lemma Cmd.rename_rename {B C : Type} (f : A → B) (g : B → C) (p : Cmd A) :
+    (p.rename f).rename g = p.rename (g ∘ f) := by
+  induction p with
+  | nop => rfl
+  | gate => rfl
+  | seq p q ihp ihq => simp only [Cmd.rename, ihp, ihq]
+  | test a p q ihp ihq => simp only [Cmd.rename, ihp, ihq]; rfl
+  | loop k a p ih => simp only [Cmd.rename, ih]; rfl
+
+lemma rename_each {B α : Type} (f : A → B) (l : List α) (g : α → Cmd A) :
+    (each l g).rename f = each l fun x => (g x).rename f := by
+  induction l with
+  | nil => rfl
+  | cons x l ih => simp only [each_cons, Cmd.rename, ih]
+
 namespace SCmd
 
 /-- A command without calls. -/
@@ -239,6 +254,149 @@ lemma uses_enc {Q : A → Prop} (ps : List P) {m : SCmd A ι P} (h : m.Uses Q) :
       refine ⟨trivial, uses_each.mpr fun x _ => ?_⟩
       exact ⟨h x, h x, trivial⟩
 
+/-- Every call binds its parameters to cells satisfying `Q`. -/
+def Binds (Q : A → Prop) : SCmd A ι P → Prop
+  | .nop => True
+  | .gate .. => True
+  | .seq p q => p.Binds Q ∧ q.Binds Q
+  | .test _ p q => p.Binds Q ∧ q.Binds Q
+  | .loop _ _ p => p.Binds Q
+  | .call _ ρ => ∀ x, Q (ρ x)
+
+lemma Binds.mono {Q R : A → Prop} {m : SCmd A ι P} (h : m.Binds Q) (hr : ∀ z, Q z → R z) :
+    m.Binds R := by
+  induction m with
+  | nop => trivial
+  | gate => trivial
+  | seq p q ihp ihq => exact ⟨ihp h.1, ihq h.2⟩
+  | test a p q ihp ihq => exact ⟨ihp h.1, ihq h.2⟩
+  | loop k a p ih => exact ih h
+  | call i ρ => exact fun x => hr _ (h x)
+
+lemma binds_of_uses {Q : A → Prop} {m : SCmd A ι P} (h : m.Uses Q) : m.Binds Q := by
+  induction m with
+  | nop => trivial
+  | gate => trivial
+  | seq p q ihp ihq => exact ⟨ihp h.1, ihq h.2⟩
+  | test a p q ihp ihq => exact ⟨ihp h.2.1, ihq h.2.2⟩
+  | loop k a p ih => exact ih h.2
+  | call i ρ => exact h
+
+/-- A shared command names the cells its inlining names and those its calls bind. -/
+lemma uses_of_inline {Q : A → Prop} {body : ι → Cmd (P ⊕ A)} {m : SCmd A ι P}
+    (h : (m.inline body).Uses Q) (hb : m.Binds Q) : m.Uses Q := by
+  induction m with
+  | nop => trivial
+  | gate => exact h
+  | seq p q ihp ihq => exact ⟨ihp h.1 hb.1, ihq h.2 hb.2⟩
+  | test a p q ihp ihq => exact ⟨h.1, ihp h.2.1 hb.1, ihq h.2.2 hb.2⟩
+  | loop k a p ih => exact ⟨h.1, ih h.2 hb⟩
+  | call i ρ => exact hb
+
+/-- Rename the cells of a shared command and of the bindings of its calls. -/
+def rename {B : Type} (f : A → B) : SCmd A ι P → SCmd B ι P
+  | .nop => .nop
+  | .gate g a b c => .gate g (f a) (f b) (f c)
+  | .seq p q => .seq (p.rename f) (q.rename f)
+  | .test a p q => .test (f a) (p.rename f) (q.rename f)
+  | .loop k a p => .loop k (f a) (p.rename f)
+  | .call i ρ => .call i (f ∘ ρ)
+
+lemma rename_ofCmd {B : Type} (f : A → B) (p : Cmd A) :
+    (ofCmd p : SCmd A ι P).rename f = ofCmd (p.rename f) := by
+  induction p with
+  | nop => rfl
+  | gate => rfl
+  | seq p q ihp ihq => simp only [ofCmd, rename, Cmd.rename, ihp, ihq]
+  | test a p q ihp ihq => simp only [ofCmd, rename, Cmd.rename, ihp, ihq]
+  | loop k a p ih => simp only [ofCmd, rename, Cmd.rename, ih]
+
+/-- Inlining commutes with renaming, the bodies renamed on their own cells. -/
+theorem inline_rename {B : Type} (f : A → B) (body : ι → Cmd (P ⊕ A)) (m : SCmd A ι P) :
+    (m.rename f).inline (fun i => (body i).rename (Sum.map id f)) = (m.inline body).rename f := by
+  induction m with
+  | nop => rfl
+  | gate => rfl
+  | seq p q ihp ihq => simp only [rename, inline, Cmd.rename, ihp, ihq]
+  | test a p q ihp ihq => simp only [rename, inline, Cmd.rename, ihp, ihq]
+  | loop k a p ih => simp only [rename, inline, Cmd.rename, ih]
+  | call i ρ =>
+      simp only [rename, inline, Cmd.rename_rename]
+      congr 1
+      funext x
+      cases x <;> rfl
+
+/-- The stored form of a renamed shared command is the renamed stored form. -/
+theorem enc_rename {B : Type} (f : A → B) (ps : List P) (m : SCmd A ι P) :
+    (m.rename f).enc ps = (m.enc ps).rename (Sum.map f id) := by
+  induction m with
+  | nop => rfl
+  | gate => rfl
+  | seq p q ihp ihq => simp only [rename, enc, Cmd.rename, ihp, ihq]
+  | test a p q ihp ihq => simp only [rename, enc, Cmd.rename, ihp, ihq]; rfl
+  | loop k a p ih => simp only [rename, enc, Cmd.rename, ih]; rfl
+  | call i ρ =>
+      simp only [rename, enc, callCode, Cmd.rename, rename_each, copy]
+      rfl
+
+lemma calls_rename {B : Type} (f : A → B) (m : SCmd A ι P) : (m.rename f).calls = m.calls := by
+  induction m with
+  | nop => rfl
+  | gate => rfl
+  | seq p q ihp ihq => simp only [rename, calls, ihp, ihq]
+  | test a p q ihp ihq => simp only [rename, calls, ihp, ihq]
+  | loop k a p ih => simp only [rename, calls, ih]
+  | call i ρ => rfl
+
+lemma binds_rename {B : Type} {f : A → B} {Q : B → Prop} {m : SCmd A ι P}
+    (h : m.Binds fun a => Q (f a)) : (m.rename f).Binds Q := by
+  induction m with
+  | nop => trivial
+  | gate => trivial
+  | seq p q ihp ihq => exact ⟨ihp h.1, ihq h.2⟩
+  | test a p q ihp ihq => exact ⟨ihp h.1, ihq h.2⟩
+  | loop k a p ih => exact ih h
+  | call i ρ => exact h
+
+lemma binds_ofCmd {Q : A → Prop} (p : Cmd A) : (ofCmd p : SCmd A ι P).Binds Q := by
+  induction p with
+  | nop => trivial
+  | gate => trivial
+  | seq p q ihp ihq => exact ⟨ihp, ihq⟩
+  | test a p q ihp ihq => exact ⟨ihp, ihq⟩
+  | loop k a p ih => exact ih
+
+/-- An enumeration level of `CellEnumerate` around a shared body. -/
+def levelRun {α : Type} (L : Level A α) (k : ℕ) (l : List α) (hit : A) (body : SCmd A ι P) :
+    SCmd A ι P :=
+  .seq (ofCmd (each l fun x => put true (L.wait x)))
+    (.seq (ofCmd (put false L.seen)) (.seq (ofCmd (L.again l hit))
+      (.loop k L.go (.seq (ofCmd (L.pick l)) (.seq body
+        (.seq (ofCmd (L.retire l)) (ofCmd (L.again l hit))))))))
+
+theorem inline_levelRun {α : Type} (L : Level A α) (k : ℕ) (l : List α) (hit : A)
+    (body : ι → Cmd (P ⊕ A)) (m : SCmd A ι P) :
+    (levelRun L k l hit m).inline body = L.run k l hit (m.inline body) := by
+  simp only [levelRun, inline, inline_ofCmd, Level.run, Level.scan, Level.step]
+
+lemma calls_levelRun {α : Type} (L : Level A α) (k : ℕ) (l : List α) (hit : A) (m : SCmd A ι P) :
+    (levelRun L k l hit m).calls = m.calls := by
+  simp only [levelRun, calls, calls_ofCmd]
+  omega
+
+lemma binds_levelRun {α : Type} {Q : A → Prop} (L : Level A α) (k : ℕ) (l : List α) (hit : A)
+    {m : SCmd A ι P} (h : m.Binds Q) : (levelRun L k l hit m).Binds Q :=
+  ⟨binds_ofCmd _, binds_ofCmd _, binds_ofCmd _, binds_ofCmd _, h, binds_ofCmd _, binds_ofCmd _⟩
+
+/-- The stored form of a level has the level's own nodes and those of its body. -/
+theorem size_enc_levelRun {α : Type} (ps : List P) (L : Level A α) (k : ℕ) (l : List α) (hit : A)
+    (m : SCmd A ι P) :
+    ((levelRun L k l hit m).enc ps).size = (m.enc ps).size + 12 * l.length + 23 := by
+  have e := Level.run_size L k l hit .nop
+  simp only [Level.run, Level.scan, Level.step, Cmd.size] at e
+  simp only [levelRun, enc, enc_ofCmd, Cmd.size, size_rename]
+  omega
+
 end SCmd
 
 /-! ### Renaming a net -/
@@ -262,12 +420,6 @@ lemma rename_tapeCmd (f : A → B) (zero : A) (inp : I → A) (reg : ℕ → A) 
   | cons i l ih =>
       simp only [tapeCmd, Cmd.rename, ih, rename_pinCell]
       rfl
-
-lemma rename_each {α : Type} (f : A → B) (l : List α) (g : α → Cmd A) :
-    (each l g).rename f = each l fun x => (g x).rename f := by
-  induction l with
-  | nil => rfl
-  | cons x l ih => simp only [each_cons, Cmd.rename, ih]
 
 /-- Renaming a net's cells renames its zero, input, register and output cells. -/
 theorem rename_netCmd (f : A → B) (zero : A) (inp : I → A) (reg : ℕ → A) (c : Net I O)
