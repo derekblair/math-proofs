@@ -1,4 +1,5 @@
 import MathProofs.ATSPCore.CellWriteTree
+import MathProofs.ATSPCore.CellDecode
 
 /-! Sharing bodies between the calls of a command. A shared command is a
 command whose nodes may also be calls of one of a family of bodies. A call
@@ -43,6 +44,14 @@ lemma rename_each {B α : Type} (f : A → B) (l : List α) (g : α → Cmd A) :
   induction l with
   | nil => rfl
   | cons x l ih => simp only [each_cons, Cmd.rename, ih]
+
+/-- `pickCmd` reads its bodies only on its range. -/
+lemma pickCmd_congr (row : ℕ → A) {f g : ℕ → Cmd A} :
+    ∀ k i, (∀ j, i ≤ j → j ≤ i + k → f j = g j) → pickCmd row f i k = pickCmd row g i k
+  | 0, i, h => h i le_rfl (by omega)
+  | k+1, i, h => by
+      simp only [pickCmd]
+      rw [pickCmd_congr row k (i+1) fun j h₁ h₂ => h j (by omega) (by omega), h i le_rfl (by omega)]
 
 namespace SCmd
 
@@ -396,6 +405,68 @@ theorem size_enc_levelRun {α : Type} (ps : List P) (L : Level A α) (k : ℕ) (
   simp only [Level.run, Level.scan, Level.step, Cmd.size] at e
   simp only [levelRun, enc, enc_ofCmd, Cmd.size, size_rename]
   omega
+
+/-- Call body `f i` wherever body `i` was called. -/
+def reindex {κ : Type} (f : ι → κ) : SCmd A ι P → SCmd A κ P
+  | .nop => .nop
+  | .gate g a b c => .gate g a b c
+  | .seq p q => .seq (p.reindex f) (q.reindex f)
+  | .test a p q => .test a (p.reindex f) (q.reindex f)
+  | .loop k a p => .loop k a (p.reindex f)
+  | .call i ρ => .call (f i) ρ
+
+theorem inline_reindex {κ : Type} (f : ι → κ) (body : κ → Cmd (P ⊕ A)) (m : SCmd A ι P) :
+    (m.reindex f).inline body = m.inline (body ∘ f) := by
+  induction m with
+  | nop => rfl
+  | gate => rfl
+  | seq p q ihp ihq => simp only [reindex, inline, ihp, ihq]
+  | test a p q ihp ihq => simp only [reindex, inline, ihp, ihq]
+  | loop k a p ih => simp only [reindex, inline, ih]
+  | call i ρ => rfl
+
+theorem enc_reindex {κ : Type} (f : ι → κ) (ps : List P) (m : SCmd A ι P) :
+    (m.reindex f).enc ps = (m.enc ps).rename (Sum.map id (Sum.map f id)) := by
+  induction m with
+  | nop => rfl
+  | gate => rfl
+  | seq p q ihp ihq => simp only [reindex, enc, Cmd.rename, ihp, ihq]
+  | test a p q ihp ihq => simp only [reindex, enc, Cmd.rename, ihp, ihq]; rfl
+  | loop k a p ih => simp only [reindex, enc, Cmd.rename, ih]; rfl
+  | call i ρ =>
+      simp only [reindex, enc, callCode, Cmd.rename, rename_each, copy]
+      rfl
+
+lemma binds_reindex {κ : Type} (f : ι → κ) {Q : A → Prop} {m : SCmd A ι P} (h : m.Binds Q) :
+    (m.reindex f).Binds Q := by
+  induction m with
+  | nop => trivial
+  | gate => trivial
+  | seq p q ihp ihq => exact ⟨ihp h.1, ihq h.2⟩
+  | test a p q ihp ihq => exact ⟨ihp h.1, ihq h.2⟩
+  | loop k a p ih => exact ih h
+  | call i ρ => exact h
+
+/-- Chains of tests on a row selecting a shared command, as `pickCmd`. -/
+def pick (row : ℕ → A) (body : ℕ → SCmd A ι P) : ℕ → ℕ → SCmd A ι P
+  | i, 0 => body i
+  | i, k+1 => .test (row i) (pick row body (i+1) k) (body i)
+
+theorem inline_pick (row : ℕ → A) (body : ℕ → SCmd A ι P) (B : ι → Cmd (P ⊕ A)) :
+    ∀ k i, (pick row body i k).inline B = pickCmd row (fun j => (body j).inline B) i k
+  | 0, i => rfl
+  | k+1, i => by simp only [pick, pickCmd, inline, inline_pick row body B k (i+1)]
+
+theorem enc_pick (row : ℕ → A) (body : ℕ → SCmd A ι P) (ps : List P) :
+    ∀ k i, (pick row body i k).enc ps = pickCmd (fun j => .inl (row j)) (fun j => (body j).enc ps) i k
+  | 0, i => rfl
+  | k+1, i => by simp only [pick, pickCmd, enc, enc_pick row body ps k (i+1)]
+
+lemma binds_pick (row : ℕ → A) (body : ℕ → SCmd A ι P) {Q : A → Prop} :
+    ∀ k i, (∀ j, i ≤ j → j ≤ i + k → (body j).Binds Q) → (pick row body i k).Binds Q
+  | 0, i, h => h i le_rfl (by omega)
+  | k+1, i, h => ⟨binds_pick row body k (i+1) fun j h₁ h₂ => h j (by omega) (by omega),
+      h i le_rfl (by omega)⟩
 
 end SCmd
 

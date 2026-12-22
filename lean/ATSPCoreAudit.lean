@@ -2825,6 +2825,23 @@ import MathProofs.ATSPCore
 #print axioms ATSPCore.Build.guessBody_outside
 #print axioms ATSPCore.Build.sLaidOut_guess
 #print axioms ATSPCore.Build.share_guess_unique
+#print axioms ATSPCore.Cells.pickCmd_congr
+#print axioms ATSPCore.Cells.SCmd.inline_reindex
+#print axioms ATSPCore.Cells.SCmd.enc_reindex
+#print axioms ATSPCore.Cells.SCmd.binds_reindex
+#print axioms ATSPCore.Cells.SCmd.inline_pick
+#print axioms ATSPCore.Cells.SCmd.enc_pick
+#print axioms ATSPCore.Cells.SCmd.binds_pick
+#print axioms ATSPCore.Cells.searchAt_share
+#print axioms ATSPCore.Cells.select_share
+#print axioms ATSPCore.Cells.share_front
+#print axioms ATSPCore.Cells.searchAtS_size
+#print axioms ATSPCore.Cells.shareFront_size
+#print axioms ATSPCore.Cells.searchAtS_binds
+#print axioms ATSPCore.Cells.shareFront_binds
+#print axioms ATSPCore.Build.shareFront_outside
+#print axioms ATSPCore.Build.frontBody_outside
+#print axioms ATSPCore.Build.sLaidOut_front
 #print axioms ATSPCore.Cells.SCmd.inline_ofCmd
 #print axioms ATSPCore.Cells.SCmd.bodyNodes_const
 #print axioms ATSPCore.Cells.SCmd.calls_ofCmd
@@ -2870,7 +2887,8 @@ def generatedPrograms : List Name :=
     ``ATSPCore.Build.writeTree, ``ATSPCore.Build.lineNumbersCmd, ``ATSPCore.Build.treeAssembler,
     ``ATSPCore.Build.writeDesc, ``ATSPCore.Build.descAssembler,
     ``ATSPCore.Cells.searchBody, ``ATSPCore.Cells.shareSearch,
-    ``ATSPCore.Cells.guessBody, ``ATSPCore.Cells.shareGuess]
+    ``ATSPCore.Cells.guessBody, ``ATSPCore.Cells.shareGuess,
+    ``ATSPCore.Cells.frontBody, ``ATSPCore.Cells.shareFront]
 
 /-- Inspect all imported declarations of the library, including auxiliary names. -/
 def auditATSPCore : CoreM Unit := do
@@ -2890,7 +2908,7 @@ def auditATSPCore : CoreM Unit := do
           unless used.contains ax do used := ax :: used
         checked := checked + 1
       IO.println s!"{name} {data.constNames.size}"
-  if modules != 184 || checked == 0 then throwError "Unexpected scope {modules} / {checked}"
+  if modules != 185 || checked == 0 then throwError "Unexpected scope {modules} / {checked}"
   for n in generatedPrograms do
     if isNoncomputable env n || (IR.findEnvDecl env n).isNone then
       throwError "{n} has no compiled code"
