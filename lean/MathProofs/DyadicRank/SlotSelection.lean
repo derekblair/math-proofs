@@ -144,21 +144,21 @@ def rowOrder (xs : List (Fin n)) :=
     (Equiv.cast (congrArg (fun s : Set (Fin n) => ↥s) (show (keys v : Set (Fin n)) = ↑xs.toFinset by
       simp [v,keys,(unique_spec xs).2.1])))
 
-def columns (z : Selected I) := positions z.ids z.nodup
+def winnerOrder (z : Selected I) := positions z.ids z.nodup
 
 def rectangleWords (h : Heap n) (p : ℕ) (xs : List (Fin n)) (z : Selected xs.toFinset) :=
-  encode (bits (limit (Fin n))) (pack (rowOrder xs) (columns z)
+  encode (bits (limit (Fin n))) (pack (rowOrder xs) (winnerOrder z)
     (fun i j => field h p xs i j.val))
 
 def slotBoard (h : Heap n) (p : ℕ) (xs : List (Fin n)) (z : Selected xs.toFinset) :
     Board n xs.toFinset :=
-  let m := decode (rowOrder xs) (columns z) (rectangleWords h p xs z)
+  let m := decode (rowOrder xs) (winnerOrder z) (rectangleWords h p xs z)
   let g := restrictRows (keys z.ids) m
   let b := spanBits n (keys z.ids).card
-  ⟨z.ids,bias b g.det,pack (rowOrder xs) (columns z) (fun i j => bias b ((m*g.adjugate) i j))⟩
+  ⟨z.ids,bias b g.det,pack (rowOrder xs) (winnerOrder z) (fun i j => bias b ((m*g.adjugate) i j))⟩
 
 def readBoard (xs : List (Fin n)) (z : Selected xs.toFinset) {b : ℕ} (u : Words (b+1)) :=
-  (unpack (rowOrder xs) (columns z) (bias b 0) u).map readInt
+  (unpack (rowOrder xs) (winnerOrder z) (bias b 0) u).map readInt
 
 theorem slotBoard_spec (t : Index h p (panel N xs ys).1) :
     let z := panelSelection h p xs
@@ -171,10 +171,10 @@ theorem slotBoard_spec (t : Index h p (panel N xs ys).1) :
     ((directed_spec t).1.trans (selectPanel_spec N xs ys).1),?_⟩
   generalize panelSelection h p xs = z
   let R := support N xs.toFinset ys.toFinset
-  have hm : decode (rowOrder xs) (columns z) (rectangleWords h p xs z) =
+  have hm : decode (rowOrder xs) (winnerOrder z) (rectangleWords h p xs z) =
       Sparse.cross R (keys z.ids) := by
     unfold rectangleWords
-    rw [decode_pack (rowOrder xs) (columns z) (fun i j => field h p xs i j.val) (bits (limit (Fin n))) (fun i j => (Nat.lt_succ_of_le
+    rw [decode_pack (rowOrder xs) (winnerOrder z) (fun i j => field h p xs i j.val) (bits (limit (Fin n))) (fun i j => (Nat.lt_succ_of_le
       ((field_valid t).small i j.val)).trans_le (Nat.le_pow_clog (by decide) _))]
     ext i j
     exact (field_overlap t i j.val).1
