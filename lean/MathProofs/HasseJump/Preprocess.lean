@@ -1,0 +1,65 @@
+import MathProofs.HasseJump.Treewidth
+
+/-! # Computing the covers before running the scheduled programme -/
+
+namespace HasseJump
+
+open Finset HasseTreedepth Param
+
+variable {M : CostModel}
+
+/-- Form the whole cover matrix from the order matrix. -/
+def coverRows (P : PosetCode) : List (List Bool) :=
+  (List.range P.N).map fun i => (List.range P.N).map (isCoverB (rowsOf P.lt) P.N i)
+
+theorem coverRows_eq (P : PosetCode) : coverRows P = rowsOf (coversB P.rel) := by
+  exact (rowsOf_eq_range _ (isCoverB (rowsOf P.lt) P.N)
+    (fun i j => (isCoverB_eq P i.isLt j.isLt).symm)).symm
+
+theorem entry_coverRows (P : PosetCode) (i j : Fin P.N) :
+    entry (coverRows P) i j = coversB P.rel i j := by
+  rw [coverRows_eq]
+  exact getD_rowsOf _ i j
+
+theorem pts_coverRows : PTS M coverRows := by
+  have cell : PTS M fun q : (PosetCode × ℕ) × ℕ =>
+      isCoverB (rowsOf q.1.1.lt) q.1.1.N q.1.2 q.2 :=
+    (PTS.fst.fst'.pair (PTS.fst.snd'.pair PTS.snd)).comp pts_isCoverB
+  have row : PTS M fun q : PosetCode × ℕ =>
+      (List.range q.1.N).map (isCoverB (rowsOf q.1.lt) q.1.N q.2) :=
+    PTS.map₂ ((PTS.fst.comp pts_N).comp PTS.range) cell
+  exact PTS.map₂ (pts_N.comp PTS.range) row
+
+/-- The schedule is supplied. Only order comparisons are supplied for the graph. -/
+def ScheduledOrder (q : Poset × Schedule ℕ) : Prop :=
+  ∃ (parent : Fin q.1.code.N → Option (Fin q.1.code.N)) (S : Schedule (Fin q.1.code.N)),
+    IsSched parent S ∧ q.2 = mapS Fin.val S ∧
+    ∀ x y, coversB q.1.code.rel x y = true → Anc parent x y ∨ Anc parent y x
+
+abbrev OrderIn := {q : Poset × Schedule ℕ // ScheduledOrder q}
+
+instance : Code OrderIn := Code.via Subtype.val Subtype.val_injective
+
+def prepareOrder (x : OrderIn) : SchedIn :=
+  ⟨(coverRows x.val.1.code, x.val.2), by
+    obtain ⟨p, S, hs, he, _⟩ := x.property
+    have : IsStrictOrder _ x.val.1.code.rel := x.val.1.isPoset
+    refine ⟨_, p, S, hs, he, ?_⟩
+    intro a b
+    simp only [entry_coverRows]
+    exact coversB_asym a b⟩
+
+theorem pts_prepareOrder : PTS M prepareOrder := by
+  have hv : PTS M fun x : OrderIn => x.val :=
+    PTS.ident.recode (g := fun x : OrderIn => x.val) fun _ => rfl
+  exact (((hv.fst'.comp pts_posetCode).comp pts_coverRows).pair hv.snd').recode fun _ => rfl
+
+def runOrder (x : OrderIn) := runSched (prepareOrder x)
+
+theorem runOrder_eq_maxBumps (x : OrderIn) (hn : 0 < x.val.1.code.N) :
+    runOrder x = maxBumps (R := x.val.1.code.rel) univ := by
+  have : IsStrictOrder _ x.val.1.code.rel := x.val.1.isPoset
+  obtain ⟨p, S, hs, he, hc⟩ := x.property
+  exact runSched_eq_maxBumps hn hc hs (prepareOrder x) he (entry_coverRows _)
+
+end HasseJump
