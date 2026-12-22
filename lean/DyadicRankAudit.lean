@@ -4,6 +4,9 @@ import MathProofs.DyadicRank
 /-! Statement checks on neighbor-set inputs and an exhaustive declaration audit. -/
 open DyadicRank
 open scoped Classical
+#print axioms DyadicRank.Quadrants.joint_ok
+#print axioms DyadicRank.Quadrants.odd_joint
+#print axioms DyadicRank.Quadrants.binary_joint
 #print axioms DyadicRank.Quadrants.solve_ok
 #print axioms DyadicRank.Quadrants.inverse
 #print axioms DyadicRank.Quadrants.run_ok

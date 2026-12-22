@@ -1,6 +1,8 @@
+import MathProofs.DyadicRank.RankSetup
 import MathProofs.DyadicRank.FastSchur
 import Mathlib.LinearAlgebra.Trace
 import MathProofs.DyadicRank.WordSum
+import Mathlib.Data.Matrix.ColumnRowPartitioned
 
 /-! Unrestricted inner inversion. A pivot can have any rank, including zero. -/
 namespace DyadicRank.Quadrants
@@ -244,5 +246,250 @@ theorem total_work (b m : ℕ) :
     rw [pow_succ] at k
     rw [h,work]
     linarith [even_work b j,Nat.zero_le (48^j*price b)]
+
+end DyadicRank.Quadrants
+
+namespace DyadicRank.Quadrants
+open Matrix SevenProduct
+variable {K : Type} [Field K] {n : ℕ}
+
+theorem split_rank (A X : Block K n) (h : X*A*X = X) :
+    A.rank = X.rank + (residual A X).rank := by
+  let U := (A*X).mulVecLin.range
+  let V := (residual A X).mulVecLin.range
+  have hu : (A*X).rank = X.rank := by
+    refine le_antisymm (rank_mul_le_right _ _) ?_
+    have hh := rank_mul_le_right X (A*X)
+    rwa [← Matrix.mul_assoc,h] at hh
+  have hs : U ⊔ V = A.mulVecLin.range := by
+    apply le_antisymm
+    · apply sup_le
+      · rintro _ ⟨x,rfl⟩
+        exact ⟨X *ᵥ x,mulVec_mulVec x A X⟩
+      · rintro _ ⟨x,rfl⟩
+        refine ⟨x - X *ᵥ A *ᵥ x,?_⟩
+        simp only [mulVecLin_apply,residual,sub_mulVec,mulVec_sub,mulVec_mulVec,Matrix.mul_assoc]
+    · rintro _ ⟨x,rfl⟩
+      apply Submodule.mem_sup.mpr
+      refine ⟨_,⟨A *ᵥ x,rfl⟩,_,⟨x,rfl⟩,?_⟩
+      simp only [mulVecLin_apply,residual,sub_mulVec,mulVec_mulVec,add_sub_cancel]
+  have hi : U ⊓ V = ⊥ := by
+    apply eq_bot_iff.mpr
+    intro y hy
+    obtain ⟨⟨x,hx⟩,⟨z,hz⟩⟩ := hy
+    have e : (A*X) *ᵥ y = y := by
+      rw [← hx,mulVecLin_apply,mulVec_mulVec,← Matrix.mul_assoc,
+        Matrix.mul_assoc A X A,Matrix.mul_assoc A (X*A),h]
+    have f : A*X*residual A X = 0 := by
+      rw [residual,Matrix.mul_sub,← Matrix.mul_assoc,← Matrix.mul_assoc,
+        Matrix.mul_assoc A X A,Matrix.mul_assoc A (X*A),h,Matrix.mul_assoc,sub_self]
+    change y = 0
+    nth_rw 1 [← e]
+    rw [← hz,mulVecLin_apply,mulVec_mulVec,f,zero_mulVec]
+  have he := Submodule.finrank_sup_add_finrank_inf_eq U V
+  rw [hs,hi,finrank_bot,add_zero] at he
+  rw [← hu]
+  exact he
+
+theorem reflexive (A X Y : Block K n) (hx : X*A*X = X)
+    (hy : Y*residual A X*Y = Y) : combine A X Y*A*combine A X Y = combine A X Y := by
+  let L := 1-X*A
+  let R := 1-A*X
+  have hl : X*A*L = 0 := by
+    change X*A*(1-X*A) = 0
+    rw [Matrix.mul_sub,Matrix.mul_one,← Matrix.mul_assoc,hx,sub_self]
+  have hr : R*A*X = 0 := by
+    change (1-A*X)*A*X = 0
+    rw [Matrix.sub_mul,Matrix.one_mul,Matrix.sub_mul,Matrix.mul_assoc A X A,
+      Matrix.mul_assoc A (X*A),hx,sub_self]
+  have he : R*A*L = residual A X := by
+    unfold L R residual
+    rw [Matrix.sub_mul,Matrix.one_mul,Matrix.sub_mul,Matrix.mul_assoc A X A,Matrix.mul_assoc A (X*A),hl,
+      Matrix.mul_zero,sub_zero,Matrix.mul_sub,Matrix.mul_one,← Matrix.mul_assoc]
+  change (X+L*Y*R)*A*(X+L*Y*R) = X+L*Y*R
+  calc
+    _ = X*A*X + X*A*L*Y*R + L*Y*(R*A*X) + L*(Y*(R*A*L)*Y)*R := by noncomm_ring
+    _ = _ := by rw [hx,hl,hr,he,hy]; simp
+
+theorem stage_ref (f : Sq K n → Sq K n) (hf : ∀ x, f x * x * f x = f x)
+    (A : Block K n) : stage f A * A * stage f A = stage f A := by
+  rw [← fromBlocks_toBlocks A]
+  unfold stage
+  apply reflexive
+  case hx => simp [fromBlocks_multiply,hf]
+  apply reflexive
+  case hx => simp [residual,sub_eq_add_neg,fromBlocks_multiply,fromBlocks_neg,fromBlocks_add,hf]
+  apply reflexive <;>
+    simp [residual,sub_eq_add_neg,fromBlocks_multiply,fromBlocks_neg,fromBlocks_add,hf]
+
+theorem solve_ref (m : ℕ) (A : Sq K (2^m)) :
+    solve m A * A * solve m A = solve m A := by
+  induction m with
+  | zero =>
+    ext i j
+    fin_cases i; fin_cases j
+    simp [solve,Matrix.mul_apply]
+    by_cases h : A 0 0 = 0 <;> simp [h]
+  | succ m ih =>
+    have h := congrArg (fun X : Block K (2^m) =>
+      X.submatrix (halves m).symm (halves m).symm)
+      (stage_ref _ ih (A.submatrix (halves m) (halves m)))
+    rw [← submatrix_mul_equiv _ _ _ (halves m).symm,
+      ← submatrix_mul_equiv _ _ _ (halves m).symm] at h
+    simpa only [solve,submatrix_submatrix,Equiv.self_comp_symm,submatrix_id_id] using h
+
+theorem solve_rank (m : ℕ) (A : Sq K (2^m)) : (solve m A).rank = A.rank := by
+  have bound (X Y : Sq K (2^m)) (h : X * Y * X = X) : X.rank ≤ Y.rank := by
+    have k := (rank_mul_le_left (X*Y) X).trans (rank_mul_le_right X Y)
+    rwa [h] at k
+  exact le_antisymm (bound _ _ (solve_ref m A)) (bound _ _ (solve_ok m A))
+
+theorem pad_rank (A : Sq K n) (i j : Bool) :
+    let L : Matrix (Fin n ⊕ Fin n) (Fin n) K := if i then fromRows 1 0 else fromRows 0 1
+    let R : Matrix (Fin n) (Fin n ⊕ Fin n) K := if j then fromCols 1 0 else fromCols 0 1
+    (L*A*R).rank ≤ A.rank :=
+  (rank_mul_le_left _ _).trans (rank_mul_le_right _ _)
+
+theorem pivot₁₁ (m : ℕ) (A : Block K (2^m)) :
+    A.rank = A.toBlocks₁₁.rank + (residual A (fromBlocks (solve m A.toBlocks₁₁) 0 0 0)).rank := by
+  have h : (fromBlocks (solve m A.toBlocks₁₁) 0 0 0 : Block K (2^m)).rank = A.toBlocks₁₁.rank := by
+    rw [← solve_rank m A.toBlocks₁₁]
+    apply le_antisymm
+    · have u := pad_rank (solve m A.toBlocks₁₁) true true
+      simp only [↓reduceIte] at u
+      rw [fromRows_mul,fromRows_mul_fromCols] at u
+      simpa using u
+    · exact rank_submatrix_le (fromBlocks (solve m A.toBlocks₁₁) 0 0 0 : Block K (2^m))
+        Sum.inl Sum.inl
+  rw [← h]
+  apply split_rank
+  rw [← fromBlocks_toBlocks A]
+  simp [fromBlocks_multiply,solve_ref]
+
+theorem pivot₁₂ (m : ℕ) (A : Block K (2^m)) :
+    A.rank = A.toBlocks₁₂.rank + (residual A (fromBlocks 0 0 (solve m A.toBlocks₁₂) 0)).rank := by
+  have h : (fromBlocks 0 0 (solve m A.toBlocks₁₂) 0 : Block K (2^m)).rank = A.toBlocks₁₂.rank := by
+    rw [← solve_rank m A.toBlocks₁₂]
+    apply le_antisymm
+    · have u := pad_rank (solve m A.toBlocks₁₂) false true
+      simp only [↓reduceIte,Bool.false_eq_true] at u
+      rw [fromRows_mul,fromRows_mul_fromCols] at u
+      simpa using u
+    · exact rank_submatrix_le (fromBlocks 0 0 (solve m A.toBlocks₁₂) 0 : Block K (2^m))
+        Sum.inr Sum.inl
+  rw [← h]
+  apply split_rank
+  rw [← fromBlocks_toBlocks A]
+  simp [fromBlocks_multiply,solve_ref]
+
+theorem pivot₂₁ (m : ℕ) (A : Block K (2^m)) :
+    A.rank = A.toBlocks₂₁.rank + (residual A (fromBlocks 0 (solve m A.toBlocks₂₁) 0 0)).rank := by
+  have h : (fromBlocks 0 (solve m A.toBlocks₂₁) 0 0 : Block K (2^m)).rank = A.toBlocks₂₁.rank := by
+    rw [← solve_rank m A.toBlocks₂₁]
+    apply le_antisymm
+    · have u := pad_rank (solve m A.toBlocks₂₁) true false
+      simp only [↓reduceIte,Bool.false_eq_true] at u
+      rw [fromRows_mul,fromRows_mul_fromCols] at u
+      simpa using u
+    · exact rank_submatrix_le (fromBlocks 0 (solve m A.toBlocks₂₁) 0 0 : Block K (2^m))
+        Sum.inl Sum.inr
+  rw [← h]
+  apply split_rank
+  rw [← fromBlocks_toBlocks A]
+  simp [fromBlocks_multiply,solve_ref]
+
+theorem pivot₂₂ (m : ℕ) (A : Block K (2^m)) :
+    A.rank = A.toBlocks₂₂.rank + (residual A (fromBlocks 0 0 0 (solve m A.toBlocks₂₂))).rank := by
+  have h : (fromBlocks 0 0 0 (solve m A.toBlocks₂₂) : Block K (2^m)).rank = A.toBlocks₂₂.rank := by
+    rw [← solve_rank m A.toBlocks₂₂]
+    apply le_antisymm
+    · have u := pad_rank (solve m A.toBlocks₂₂) false false
+      simp only [↓reduceIte,Bool.false_eq_true] at u
+      rw [fromRows_mul,fromRows_mul_fromCols] at u
+      simpa using u
+    · exact rank_submatrix_le (fromBlocks 0 0 0 (solve m A.toBlocks₂₂) : Block K (2^m))
+        Sum.inr Sum.inr
+  rw [← h]
+  apply split_rank
+  rw [← fromBlocks_toBlocks A]
+  simp [fromBlocks_multiply,solve_ref]
+
+theorem stage_rank (m : ℕ) (H : Block K (2^m)) :
+    let X := fromBlocks (solve m H.toBlocks₁₁) 0 0 0
+    let B := residual H X
+    let Y := fromBlocks 0 0 (solve m B.toBlocks₁₂) 0
+    let C := residual B Y
+    let Z := fromBlocks 0 (solve m C.toBlocks₂₁) 0 0
+    let D := residual C Z
+    H.rank = H.toBlocks₁₁.rank + (B.toBlocks₁₂.rank +
+      (C.toBlocks₂₁.rank + D.toBlocks₂₂.rank)) := by
+  intro X B Y C Z D
+  rw [pivot₁₁ m H,pivot₁₂ m B,pivot₂₁ m C,pivot₂₂ m D]
+  have h : residual D (fromBlocks 0 0 0 (solve m D.toBlocks₂₂)) = 0 := by
+    unfold D Z C Y B X
+    rw [← fromBlocks_toBlocks H]
+    simp only [residual,sub_eq_add_neg,fromBlocks_multiply,fromBlocks_neg,fromBlocks_add,
+      toBlocks_fromBlocks₁₁,toBlocks_fromBlocks₁₂,toBlocks_fromBlocks₂₁,toBlocks_fromBlocks₂₂,
+      Matrix.mul_zero,Matrix.zero_mul,zero_add,add_zero,solve_ok,add_neg_cancel,neg_zero,
+      fromBlocks_zero]
+  rw [h,rank_zero,add_zero]
+
+open SevenWords
+def joint (T : Kernel) (b p : ℕ) : (m : ℕ) → Sq ℕ (2^m) → Sq ℕ (2^m) × ℕ
+  | 0, A => (run T b p 0 A, if A 0 0 = 0 then 0 else 1)
+  | m+1, A =>
+    let e := halves m
+    let H := A.submatrix e e
+    let f := joint T b p m
+    let x := f H.toBlocks₁₁
+    let X := fromBlocks x.1 0 0 0
+    let B := resW T b p m H X
+    let y := f B.toBlocks₁₂
+    let Y := fromBlocks 0 0 y.1 0
+    let C := resW T b p m B Y
+    let z := f C.toBlocks₂₁
+    let Z := fromBlocks 0 z.1 0 0
+    let D := resW T b p m C Z
+    let w := f D.toBlocks₂₂
+    let W := fromBlocks 0 0 0 w.1
+    let j := joinW T b p m
+    ((j H X (j B Y (j C Z W))).submatrix e.symm e.symm,x.2+(y.2+(z.2+w.2)))
+
+variable {p b : ℕ} [Fact p.Prime]
+theorem joint_ok (T : Kernel) (ht : Correct T p) (hp : p ≤ 2^b)
+    (m : ℕ) (A : Sq (ZMod p) (2^m)) :
+    joint T b p m (words A) = (words (Quadrants.solve m A),A.rank) := by
+  induction m with
+  | zero =>
+    rw [joint,run_ok T ht hp]
+    by_cases h : A 0 0 = 0
+    · have ha : A = 0 := by ext i j; fin_cases i; fin_cases j; exact h
+      simp [ha,words]
+    · have ha : A.det ≠ 0 := by rwa [det_fin_one]
+      simp [words,h,rank_of_det_ne_zero ha]
+  | succ m ih =>
+    have hz : (0 : Sq ℕ (2^m)) = words (0 : Sq (ZMod p) (2^m)) := by ext; simp [words]
+    have he : (words A).submatrix (halves m) (halves m) =
+        words (A.submatrix (halves m) (halves m)) := rfl
+    have h₁ (B : Block (ZMod p) (2^m)) : (words B).toBlocks₁₁ = words B.toBlocks₁₁ := rfl
+    have h₂ (B : Block (ZMod p) (2^m)) : (words B).toBlocks₁₂ = words B.toBlocks₁₂ := rfl
+    have h₃ (B : Block (ZMod p) (2^m)) : (words B).toBlocks₂₁ = words B.toBlocks₂₁ := rfl
+    have h₄ (B : Block (ZMod p) (2^m)) : (words B).toBlocks₂₂ = words B.toBlocks₂₂ := rfl
+    simp only [joint,he,hz,h₁,h₂,h₃,h₄,ih,pack,res_ok T ht hp,join_ok T ht hp]
+    congr 1
+    · exact ((stage_rank m (A.submatrix (halves m) (halves m))).symm.trans
+        (rank_submatrix A (halves m) (halves m)))
+
+theorem odd_joint (hp : p ≤ 2^b) (hn : (16 : ZMod p) ≠ 0)
+    (m : ℕ) (A : Sq (ZMod p) (2^m)) :
+    joint (Rank48.kernel b p (Rank48.generate b p)) b p m (words A) =
+      (words (Quadrants.solve m A),A.rank) := by
+  rw [Rank48.generate_eq hp hn]
+  exact joint_ok _ (fun _ => Rank48.square_ok hp hn) hp m A
+
+theorem binary_joint (m : ℕ) (A : Sq (ZMod 2) (2^m)) :
+    joint (fun _ => Rank48.binaryProduct) 1 2 m (words A) =
+      (words (Quadrants.solve m A),A.rank) :=
+  joint_ok _ (fun _ => Rank48.binaryProduct_ok) (by decide) m A
 
 end DyadicRank.Quadrants
