@@ -293,3 +293,90 @@ theorem absorb_length (B C : List V) (P T : Table) :
   (length_join_le _ _ _).trans (length_allStates_le _)
 
 end HasseJump.Frontier
+
+namespace HasseJump.Frontier
+open Finset
+variable {V : Type} [Fintype V] [DecidableEq V] (G : V → V → Prop) [DecidableRel G]
+  (r : V → V → Bool) {t : ℕ}
+
+/-- Every nonempty subset of C closed under internal edges is all of C. -/
+def ConnectedSet (C : Finset V) : Prop :=
+  ∀ P : V → Prop, (∃ x ∈ C, P x) →
+    (∀ x ∈ C, ∀ y ∈ C, P x → G x y ∨ G y x → P y) → ∀ x ∈ C, P x
+
+def below (x : V) := univ.filter fun y => r y x
+
+theorem below_strict (h : Valid G r t) {x y : V} (a : r x y) (ne : x ≠ y) :
+    (below r x).card < (below r y).card := by
+  apply card_lt_card
+  simp only [Finset.ssubset_def,Finset.subset_iff,below,mem_filter,mem_univ,true_and]
+  exact ⟨fun z hz => h.2.1 _ _ _ hz a, fun sub => ne (h.2.2.1 _ _ a (sub (h.1 y)))⟩
+
+theorem top_connected (h : Valid G r t) {C : Finset V} (hc : ConnectedSet G C)
+    (hn : C.Nonempty) : ∃ x ∈ C, C ⊆ below r x := by
+  obtain ⟨x,hx,m⟩ := exists_max_image C (fun y => (below r y).card) hn
+  refine ⟨x,hx,?_⟩
+  have a : ∀ y ∈ C, r y x := by
+    apply hc (fun y => r y x) ⟨x,hx,h.1 x⟩
+    intro u _ v hv hu edge
+    have cmp : r u v ∨ r v u := edge.elim (h.2.2.2.2.1 _ _) (fun e => (h.2.2.2.2.1 _ _ e).symm)
+    rcases cmp with uv | vu
+    · rcases h.2.2.2.1 _ _ _ hu uv with xv | vx
+      · by_cases e : x = v
+        · exact e ▸ h.1 x
+        exact False.elim ((m v hv).not_gt (below_strict G r h xv e))
+      · exact vx
+    · exact h.2.1 _ _ _ vu hu
+  exact fun y hy => mem_filter.mpr ⟨mem_univ _,a y hy⟩
+
+def Balanced (W S : Finset V) : Prop :=
+  ∀ C, ConnectedSet G C → Disjoint C S → 2 * (C ∩ W).card ≤ W.card
+
+/-- A smallest heavy subtree supplies a balanced bag for any terminal set. -/
+theorem balanced_bag (h : Valid G r t) (W : Finset V) :
+    ∃ S : Finset V, S.card ≤ t + 1 ∧ Balanced G W S ∧ (S = ∅ ∨ ∃ x, S = bag G r x) := by
+  let heavy := univ.filter fun x => W.card < 2 * (below r x ∩ W).card
+  have top (C : Finset V) (hc : ConnectedSet G C) (big : W.card < 2 * (C ∩ W).card) :
+      ∃ x ∈ C, x ∈ heavy := by
+    have pos : 0 < (C ∩ W).card := by omega
+    obtain ⟨a,ha⟩ := card_pos.mp pos
+    obtain ⟨x,hx,sub⟩ := top_connected G r h hc ⟨a,(mem_inter.mp ha).1⟩
+    exact ⟨x,hx,mem_filter.mpr ⟨mem_univ _,big.trans_le
+      (Nat.mul_le_mul_left _ (card_le_card (inter_subset_inter_right sub)))⟩⟩
+  by_cases hn : heavy.Nonempty
+  · obtain ⟨u,hu,m⟩ := exists_min_image heavy (fun y => (below r y).card) hn
+    refine ⟨bag G r u,h.2.2.2.2.2 u,?_,.inr ⟨u,rfl⟩⟩
+    intro C hc dis
+    by_contra! big
+    have meet : ∃ x ∈ C, r x u := by
+      by_contra! no
+      have d : Disjoint (C ∩ W) (below r u ∩ W) := by
+        exact disjoint_left.mpr fun x hx hy =>
+          no x (mem_inter.mp hx).1 (mem_filter.mp (mem_inter.mp hy).1).2
+      have size := card_le_card (show (C ∩ W) ∪ (below r u ∩ W) ⊆ W from
+        union_subset inter_subset_right inter_subset_right)
+      rw [card_union_of_disjoint d] at size
+      have := (mem_filter.mp hu).2
+      omega
+    have sub : ∀ y ∈ C, r y u := by
+      apply hc (fun y => r y u) meet
+      intro x _ y hy hx e
+      have cmp : r x y ∨ r y x := e.elim (h.2.2.2.2.1 _ _) (fun a => (h.2.2.2.2.1 _ _ a).symm)
+      rcases cmp with xy | yx
+      · rcases h.2.2.2.1 _ _ _ hx xy with uy | yu
+        · exact False.elim (disjoint_left.mp dis hy ((mem _ _ _ _).mpr
+            ⟨uy,.inr ⟨x,hx,e⟩⟩))
+        · exact yu
+      · exact h.2.1 _ _ _ yx hx
+    obtain ⟨v,hv,hheavy⟩ := top C hc big
+    have ne : v ≠ u := by
+      rintro rfl
+      exact disjoint_left.mp dis hv ((mem _ _ _ _).mpr ⟨h.1 _,.inl rfl⟩)
+    exact (m v hheavy).not_gt (below_strict G r h (sub v hv) ne)
+  · refine ⟨∅,by simp,?_,.inl rfl⟩
+    intro C hc _
+    by_contra! big
+    obtain ⟨v,_,hv⟩ := top C hc big
+    exact hn ⟨v,hv⟩
+
+end HasseJump.Frontier
