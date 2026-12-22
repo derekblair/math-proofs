@@ -76,3 +76,7 @@ if __name__ == "__main__":
     last = [(0, 1, 2), (0, 1, 5)]
     batch(Path(sys.argv[1]), "seven_last.json", 21, "Last",
           lambda j: [last, last[::-1]])
+    batch(Path(sys.argv[1]), "seven_shifted.json", 27, "Shifted",
+          lambda j: [[(1, 2, 3), (1, 2, 3)]])
+    batch(Path(sys.argv[1]), "seven_disjoint.json", 29, "Disjoint",
+          lambda j: [[(0, 1, 2), (3, 4, 5)], [(3, 4, 5), (0, 1, 2)]])
