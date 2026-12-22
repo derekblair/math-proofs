@@ -33,8 +33,8 @@ theorem advance_eq (hm : ∀ k, m k ≠ 0) (k : K) :
     Exec.read (Exec.advance (J := J) D m N s old) (k, origin) =
       Exec.base (J := J) D m s (Exec.read old) origin +
         D k (active J) * Exec.read old (k, origin) := by
-  letI : Nonempty K := ⟨k⟩
-  letI : IsEmpty J := inferInstanceAs (IsEmpty Empty)
+  let : Nonempty K := ⟨k⟩
+  let : IsEmpty J := inferInstanceAs (IsEmpty Empty)
   let a : OffsetBelow J (Fintype.card K) := ⟨0, by
     simpa [CoMoMContraction.deg] using Fintype.card_pos (α := K)⟩
   have hp : ∀ i, (m i : ℚ) ≠ 0 := fun i => by exact_mod_cast hm i
@@ -74,11 +74,13 @@ theorem run_pair (hm : ∀ k, m k ≠ 0) (hz : ∀ k, D k (active J) = z k) (k :
   induction s generalizing k with
   | zero => simp [Exec.run, Exec.initial, Exec.point, nums]
   | succ s ih =>
-    rw [Exec.run, nums, Nat.factorial_succ, mul_comm]
+    simp only [Exec.run, nums, Nat.factorial_succ, mul_comm (s+1) s.factorial]
     push_cast
-    simpa only [Int.cast_natCast] using advance_pair D m N z (nums m z s)
+    have e := advance_pair D m N z (nums m z s)
       (s.factorial : ℤ) s (Exec.run (J := J) D m N (Exec.point 0 (inactiveD (I := J) D)) s)
       hm hz (fun i => by simpa only [Int.cast_natCast] using ih i) k
+    rw [Int.cast_natCast] at e
+    exact e
 
 /-- A point at a positive target uses the last dot product, with no final solve. -/
 theorem point_pair (hm : ∀ k, m k ≠ 0) (hz : ∀ k, D k (active J) = z k)
@@ -89,13 +91,44 @@ theorem point_pair (hm : ∀ k, m k ≠ 0) (hz : ∀ k, D k (active J) = z k)
   have hn : 0 ≤ p (active J) := by omega
   rw [Exec.point]
   simp only [J] at hn ht
-  simp only [if_pos hn, ht]
+  simp only [hn, ite_true, ht]
   have e := base_eq D m z (nums m z s) (s.factorial : ℤ) s
     (Exec.run (J := J) D m n (Exec.point 0 (inactiveD (I := J) D)) s)
     hz (fun i => by simpa only [Int.cast_natCast] using run_pair D m n z s hm hz i)
   rw [Nat.factorial_succ, mul_comm]
   push_cast
-  simpa only [Int.cast_natCast] using e
+  rw [Int.cast_natCast] at e
+  exact e
+
+omit [DecidableEq K] in
+theorem dot_bound (Z X : ℤ) (hz : ∀ k, |z k| ≤ Z) (hx : ∀ k, |x k| ≤ X) :
+    |dot m z x| ≤ (∑ k, (m k : ℤ)) * Z * X := by
+  unfold dot
+  rw [Finset.sum_mul, Finset.sum_mul]
+  refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun k _ => ?_)
+  rw [abs_mul, abs_mul, abs_of_nonneg (Int.natCast_nonneg (m k))]
+  exact mul_le_mul (mul_le_mul_of_nonneg_left (hz k) (by positivity)) (hx k)
+    (abs_nonneg _) (mul_nonneg (by positivity) ((abs_nonneg _).trans (hz k)))
+
+omit [DecidableEq K] in
+/-- For a target at most n, one fixed factor per level suffices. -/
+theorem nums_bound (Z : ℤ) (hz : ∀ k, |z k| ≤ Z) (n : ℕ) (hs : s ≤ n) (k : K) :
+    |nums m z s k| ≤ (((∑ i, (m i : ℤ)) + n) * Z) ^ s := by
+  have hZ := (abs_nonneg _).trans (hz k)
+  induction s generalizing k with
+  | zero => simp [nums]
+  | succ s ih =>
+    let P := (((∑ i, (m i : ℤ)) + n) * Z) ^ s
+    have h : ∀ i, |nums m z s i| ≤ P := ih (by omega)
+    have he : |(s : ℤ)+1| ≤ (n : ℤ) := by rw [abs_of_nonneg (by positivity)]; omega
+    rw [nums, nextNum, pow_succ]
+    refine (abs_add_le _ _).trans ?_
+    have h1 := dot_bound m z (nums m z s) Z P hz h
+    have h2 : |nums m z s k * z k * (s+1 : ℤ)| ≤ P * Z * n := by
+      rw [abs_mul, abs_mul]
+      exact mul_le_mul (mul_le_mul (h k) (hz k) (abs_nonneg _) ((abs_nonneg _).trans (h k)))
+        he (abs_nonneg _) (mul_nonneg ((abs_nonneg _).trans (h k)) hZ)
+    exact (add_le_add h1 h2).trans_eq (by unfold P; ring)
 section Cell
 
 variable {R : Type} [DecidableEq R]
@@ -142,6 +175,25 @@ theorem cell_runs (u : Wiring R) (X B Z L C O T U : R)
   rw [Function.update_idem] at r2
   exact (r1.seq (r2.seq (r3.seq r4))).congr
     (by funext i; chain_at i [X,B,C,O]) (by unfold cellCost; ring)
+
+
+/-- The output words of the cell flow represent the actual successor entry.
+Like the arithmetic unit, the word statement is modular at every width. -/
+theorem cell_advance (u : Wiring R) (X B Z L C O T U : R)
+    (h : (X :: B :: Z :: L :: C :: O :: T :: U :: u.list).Nodup)
+    (hm : ∀ k, m k ≠ 0) (hz : ∀ k, D k (active J) = z k)
+    (hd : d ≠ 0) (hold : ∀ i, Exec.read old (i, origin) = (x i : ℚ) / d)
+    (k : K) (w : ℕ) {v : Store R} (hx : v X = enc w (x k)) (hb : v B = enc w (dot m z x))
+    (he : v Z = enc w (z k)) (hl : v L = enc w (s+1 : ℤ)) (hc : v C = enc w d)
+    (hu : u.Clear v) (ht : v T = []) (ht' : v U = []) :
+    ∃ a c : ℤ, c ≠ 0 ∧
+      (a : ℚ) / c = Exec.read (Exec.advance (J := J) D m N s old) (k, origin) ∧
+      Runs (cell u X B Z L C O T U) v
+        (v[C ↦ enc w c][B ↦ []][X ↦ []][O ↦ enc w a ++ v O]) (cellCost w) := by
+  refine ⟨nextNum m z x s k, d * (s+1 : ℤ), mul_ne_zero hd (by omega), ?_, ?_⟩
+  · rw [advance_pair D m N z x d s old hm hz hold]
+    norm_cast
+  · exact cell_runs u X B Z L C O T U h w _ _ _ _ _ hx hb he hl hc hu ht ht'
 
 end Cell
 end HasseCounting.Stack.PointEval
