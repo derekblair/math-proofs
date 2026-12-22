@@ -2,7 +2,7 @@
 
 **Draft theorem.** Given a $k$-expression for a simple undirected graph, a maximum-cardinality uniquely restricted matching can be found in deterministic $2^{O(k\log(k+2))}\operatorname{poly}(N)$ time, where $N$ includes the expression. The same bound allows signed binary weights on **vertices** (charge each covered vertex once), computes the full cardinality histogram, counts vertex-weight optima, and ranks, unranks and uniformly samples by the expression's annotation order. It does not optimize arbitrary edge weights. The reduction below replaces the general MSO type dependence with a direct graph algorithm. A clique expression found through rank-width preserves the qualitative FPT statement, not the same numerical exponent in the unsupplied width.
 
-The construction combines [the one-port-per-label property](README.md) with the [ranked Kruskal certificate and bottleneck-forest DP](https://github.com/derekblair/math-proofs/pull/197). Its novel step here is to represent complete cross relations with **ranked hubs that turn on only when a real outside witness is live**.
+The construction combines [the one-port-per-label property](README.md) with the [ranked Kruskal certificate and bottleneck-forest DP](https://github.com/derekblair/math-proofs/pull/197). It represents complete cross relations with **ranked hubs that turn on only when a real outside witness is live**.
 
 ## 1. Candidate port program and exact extrema
 

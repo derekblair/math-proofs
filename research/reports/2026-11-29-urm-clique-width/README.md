@@ -1,5 +1,7 @@
 # Uniquely restricted matching is fixed-parameter tractable by clique-width
 
+[Verification and formal scope](../../../VERIFY-198.md) · [Recovery paper](../../../preprints/urm-clique-width/paper.pdf)
+
 **Draft.** Maximum uniquely restricted matching is fixed-parameter tractable in the clique-width or rank-width of a general graph, and exact counting is FPT as well. A supplied clique expression defines a canonical order for exact ranking, unranking and uniform sampling, including of maximum-cardinality matchings. The proof uses one exposed matching endpoint per current label and a fixed MSO$_1$ bridge verifier. This treats the clique-width direction raised in [Chaudhary, Sau and Zehavi, §1.3](https://arxiv.org/html/2508.12004v1#S1.SS3). The finite automaton result is a written argument, not an end-to-end Lean theorem or verified firstness claim.
 
 ## 1. Only one exposed endpoint per label
