@@ -2089,4 +2089,59 @@ these charges fit $19d^3P$ (\code{Bits.singularW\_spec}). The initial
 determinant and test add $3d^3P+b$. This counts arithmetic on supplied
 words. Indexing, transposition traffic and storage remain outside the
 charge. The reconstruction plan still avoids singular primes.
+
+\page{Seven products and candidate indices}
+\head{A ring operation bound.}
+We give a second implementation of the rectangular grid of Section 6,
+this time over any ring. Its inputs are the three matrices of one
+multiply-add. For inner dimension $d>0$, let $m=\lceil\log_2 d\rceil$.
+Pad each square multiplicand with zeros to side $2^m$. Cropping the
+product gives the original square product since all additional inner
+summands vanish (\code{SevenProduct.crop\_mul}).
+
+Split a side of length $2^{j+1}$ into consecutive halves of length $2^j$
+by the finite sum equivalence. Write the blocks of the two inputs as
+$\left(\begin{smallmatrix}a&b\\c&d'\end{smallmatrix}\right)$ and
+$\left(\begin{smallmatrix}e&g\\h&k\end{smallmatrix}\right)$.
+Strassen's seven products are
+\[
+\begin{aligned}
+ x&=(a+d')(e+k),& y&=(c+d')e,& z&=a(g-k),\\
+ u&=d'(h-e),& v&=(a+b)k,& w'&=(c-a)(e+g),\\
+ t&=(b-d')(h+k).
+\end{aligned}
+\]
+Return the blocks $x+u-v+t,z+v,y+u,x-y+z+w'$ in row order.
+Expansion preserves the order of the factors. Counting each named
+product once gives ten input and eight output block additions or
+subtractions. With a scalar multiplication at depth zero,
+\[
+ T(0)=1,\qquad T(j+1)=7T(j)+18\cdot4^j,\qquad
+ T(m)+6\cdot4^m=7\cdot7^m .
+\]
+After cropping, adding the accumulator takes $d^2$ further operations.
+For $w\ge0$ with $7\le2^w$, the total per tile is at most
+$7\cdot7^m\le7(2^m)^w\le7\cdot2^w d^w$.
+The grid repeats the last valid row or column on partial tiles.
+Quotient and remainder recover every entry of $AB+C$.
+For positive outer dimensions $a_0,c_0$, the total is at most
+\[
+ 7\cdot2^w\lceil a_0/d\rceil\lceil c_0/d\rceil d^w
+ \qquad(\code{SevenProduct.grid\_rate}).
+\]
+This covers $w=\log_2 7<3$. It counts ring operations with sharing.
+Word implementation, operand construction, movement and control for
+this recursion remain open.
+
+\head{Merging identifiers.}
+Concatenate the two candidate arrays and process the list from right
+to left. Prepend an identifier only if a linear search of the retained
+suffix misses it. This keeps each last occurrence, so the result has
+distinct entries and represents the union. For input length $L$, the
+searches use at most $L(L-1)/2$ equality comparisons since the retained
+suffix never exceeds the suffix scanned so far (\code{Cache.merge\_spec}).
+Array lookup and first position in the list are inverse on these keys
+(\code{Cache.positions}). This gives a concrete order for a merge.
+Connecting it to the ballot and its board layout still requires a proof
+that the selected rows use consistent indices.
 \end{document}
