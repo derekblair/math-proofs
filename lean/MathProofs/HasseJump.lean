@@ -5,6 +5,7 @@ import MathProofs.HasseJump.Program
 import MathProofs.HasseJump.Correct
 import MathProofs.HasseJump.Steps
 import MathProofs.HasseJump.Run
+import MathProofs.HasseJump.Bound
 import MathProofs.HasseJump.PairLift
 import MathProofs.HasseJump.Covers
 import MathProofs.HasseJump.Counting
