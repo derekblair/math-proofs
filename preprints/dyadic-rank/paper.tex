@@ -317,12 +317,16 @@ R^s\le S & \text{Form moments with tiles of side }R^s
  & S R^t (R^s)^{w-2}.
 \end{array}
 \]
-In the last case there are at most a constant times
-$(S/R^s)(R^t/R^s)$ square products per moment. Each costs $O(R^{sw})$
-field operations. In the other cases the corresponding tile counts
-are $O(R/S)$ and $O((S/R)^2)$. The ratios being rounded are at least
-one. Since $\lceil a\rceil\le2a$ for $a\ge1$, rounding both dimensions
-multiplies the displayed estimates by at most four.
+For outer dimensions $a,b'$ and side $d$ the tile count is
+$\lceil a/d\rceil\lceil b'/d\rceil\le4ab'/d^2$ since both ratios
+are at least one.
+
+\head{Choosing the dimensions.} For integer $R$ and $p\ge2$, take
+$2^b>\max(n,R^t)$. Two loops form $R^s,R^t$ once in $2pb^2$
+adder columns. At each split two carry tests compare $S$ with $R,R^s$
+in $2b$ columns. Thus \code{TileController.run\_spec} recovers the
+rounded schedule within $2pb^2+2b\max(n-1,0)$ selection columns,
+excluding wiring, lengths and tile execution.
 
 Each displayed charge is at most $SR^e$. In the first case use
 $R\le R^t$ and $S\le R^s$. In the second use $S\le R^t$ and $R\le R^s$.

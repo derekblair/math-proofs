@@ -32,8 +32,8 @@ sha256sum paper.tex paper.pdf
 
 | File | SHA-256 |
 |---|---|
-| [paper.tex](paper.tex) | `87d9e9206647351a272eccbe577d7eff1e282c22dcc9a638354dafd339e8cf00` |
-| [paper.pdf](paper.pdf) | `b37d541195892d53fc43adfd468d463a40151d9d352d42d2ab4eb8339d2a32c7` |
+| [paper.tex](paper.tex) | `9831e6032bffb0557b2e3fe360c212000b5b672cb88fc9339c87be5554344590` |
+| [paper.pdf](paper.pdf) | `438400e9317348c0f627e9c93ca464b6681c1ab2f7df3dcb8e034cc1c5423368` |
 
 ## Citation
 
