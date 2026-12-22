@@ -69,4 +69,82 @@ theorem residual (h : Tracks p A a s) (d : Disjoint A B) (used : Finset L)
     rintro ⟨y,hy,k,e⟩
     have eq : y = x := h.1 ⟨hy,Set.disjoint_right.mp d k⟩ ox e
     exact o.2 (Or.inr (eq ▸ k))
+
+theorem fork_spec (h : Tracks p A a s) (k : Tracks p B a t) (d : Disjoint A B)
+    (inv : Function.Involutive p) (r : Finset (L × L))
+    (rec : ∀ i j, (i,j) ∈ r ↔ Pairs p A B a a i j) (w : Finset L) :
+    fork s t r = some w ↔ Tracks p (A ∪ B) a w := by
+  have ends {i j} (e : (i,j) ∈ r) :
+      ∃ x, OpenAt p A x ∧ OpenAt p B (p x) ∧ a x = i ∧ a (p x) = j := by
+    obtain ⟨x,hx,_,hy,rfl,ei,ej⟩ := (rec i j).mp e
+    exact ⟨x,⟨hx,Set.disjoint_right.mp d hy⟩,⟨hy,by rw [inv x]; exact Set.disjoint_left.mp d hx⟩,ei,ej⟩
+  have ok : legal s t r = true := by
+    apply (legal_spec r).mpr
+    constructor
+    · rintro ⟨i,j⟩ e
+      obtain ⟨x,hx,hy,ei,ej⟩ := ends e
+      exact ⟨(h.2 _).mpr ⟨x,hx,ei⟩,(k.2 _).mpr ⟨_,hy,ej⟩⟩
+    · intro i j m n e f
+      obtain ⟨x,hx,hy,rfl,rfl⟩ := ends e
+      obtain ⟨z,hz,hw,rfl,rfl⟩ := ends f
+      exact ⟨fun eq => congrArg (a ∘ p) (h.1 hx hz eq),
+        fun eq => congrArg a (inv.injective (k.1 hy hw eq))⟩
+  let u := s \ r.image Prod.fst
+  let v := t \ r.image Prod.snd
+  have left : ∀ i, i ∈ u ↔ ∃ x ∈ A, OpenAt p (A ∪ B) x ∧ a x = i := by
+    apply residual h d
+    intro i
+    rw [Finset.mem_image]
+    constructor
+    · rintro ⟨⟨m,n⟩,e,rfl⟩
+      obtain ⟨x,hx,hy,ei,_⟩ := ends e
+      exact ⟨x,hx.1,hy.1,ei⟩
+    · rintro ⟨x,hx,hy,rfl⟩
+      exact ⟨(_,a (p x)),(rec _ _).mpr ⟨x,hx,_,hy,rfl,rfl,rfl⟩,rfl⟩
+  have right : ∀ i, i ∈ v ↔ ∃ x ∈ B, OpenAt p (A ∪ B) x ∧ a x = i := by
+    rw [Set.union_comm]
+    apply residual k d.symm
+    intro i
+    rw [Finset.mem_image]
+    constructor
+    · rintro ⟨⟨m,n⟩,e,rfl⟩
+      obtain ⟨x,hx,hy,_,ej⟩ := ends e
+      exact ⟨_,hy.1,by rw [inv x]; exact hx.1,ej⟩
+    · rintro ⟨x,hx,hy,rfl⟩
+      exact ⟨(a (p x),_),(rec _ _).mpr ⟨_,hy,x,hx,inv x,rfl,rfl⟩,rfl⟩
+  have cover (i) : i ∈ u ∪ v ↔ ∃ x, OpenAt p (A ∪ B) x ∧ a x = i := by
+    rw [Finset.mem_union, left, right]
+    constructor
+    · rintro (⟨x,_,o,e⟩ | ⟨x,_,o,e⟩) <;> exact ⟨x,o,e⟩
+    · rintro ⟨x,o,e⟩
+      exact o.1.imp (fun hx => ⟨x,hx,o,e⟩) (fun hx => ⟨x,hx,o,e⟩)
+  change (if legal s t r ∧ Disjoint u v then some (u ∪ v) else none) = _ ↔ _
+  constructor
+  · intro e
+    split at e
+    · rename_i hd
+      cases e
+      refine ⟨?_,cover⟩
+      intro x hx y hy eq
+      change OpenAt p (A ∪ B) x at hx
+      change OpenAt p (A ∪ B) y at hy
+      rcases hx.1 with i | i <;> rcases hy.1 with j | j
+      · exact h.1 ⟨i,fun z => hx.2 (Or.inl z)⟩ ⟨j,fun z => hy.2 (Or.inl z)⟩ eq
+      · exact (Finset.disjoint_left.mp hd.2 ((left _).mpr ⟨x,i,hx,eq⟩)
+          ((right _).mpr ⟨y,j,hy,rfl⟩)).elim
+      · exact (Finset.disjoint_left.mp hd.2 ((left _).mpr ⟨y,j,hy,rfl⟩)
+          ((right _).mpr ⟨x,i,hx,eq⟩)).elim
+      · exact k.1 ⟨i,fun z => hx.2 (Or.inr z)⟩ ⟨j,fun z => hy.2 (Or.inr z)⟩ eq
+    · contradiction
+  · intro out
+    have dis : Disjoint u v := by
+      apply Finset.disjoint_left.mpr
+      intro i hi hj
+      obtain ⟨x,hx,ox,ex⟩ := (left i).mp hi
+      obtain ⟨y,hy,oy,ey⟩ := (right i).mp hj
+      have eq : x = y := out.1 ox oy (ex.trans ey.symm)
+      exact Set.disjoint_left.mp d hx (eq.symm ▸ hy)
+    rw [ite_eq_left (And.intro ok dis), show u ∪ v = w from
+      Finset.ext fun i => (cover i).trans (out.2 i).symm]
+
 end URMPortEncoding.Machine
