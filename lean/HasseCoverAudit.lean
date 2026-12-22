@@ -1520,3 +1520,4 @@ open Lean
 #print axioms HasseCounting.Stack.SampleSweep.prep_bound
 #print axioms HasseCounting.Stack.SampleSweep.headline_of_solver
 #print axioms HasseCounting.Stack.SampleSweep.empty_numerator
+#print axioms HasseCounting.Stack.SampleSweep.empty_divide
