@@ -335,4 +335,33 @@ theorem readerCost_bound (I : Input) {k : ℕ} (hk : hasCoverAtMost I k) :
         Nat.mul_le_mul_left _ (Nat.pow_le_pow_left hG 2)
     _ = 12 * countFactor k ^ 2 * ((encodeInput I).length + 1)^2 := by ring
 
+/-! ### The reader in a round -/
+
+/-- In a round, the reader runs on the grid store of the round's core order: from the grid's
+membership bits and its number of points it leaves the retained points of the round's grid
+and their number on two stacks of its own, and empties the bits and the number of points. -/
+theorem reader_round {r : Loop.Reg → K} {ρ : Layout.Reg → K} (hρ : Function.Injective ρ)
+    (I : Input) (j : ℕ) (Wd : K) (w : ℕ) (b : Store K) {F P C T : K}
+    (hnd : [ρ (.grid .Mask), ρ (.grid .G), F, P, C, T].Nodup)
+    (hF : Points.gridded r ρ I j Wd w b F = []) (hT : Points.gridded r ρ I j Wd w b T = []) :
+    RunsLE (reader (ρ (.grid .Mask)) (ρ (.grid .G)) F P C T) (Points.gridded r ρ I j Wd w b)
+      ((Points.gridded r ρ I j Wd w b)[ρ (.grid .Mask) ↦ []][ρ (.grid .G) ↦ []]
+        [P ↦ ulist (kept (gridBit (Points.order I j) (Fintype.card (Vertex I)))
+          (Layout.points (Points.order I j).length (Fintype.card (Vertex I)))) ++
+            Points.gridded r ρ I j Wd w b P]
+        [C ↦ unary (kept (gridBit (Points.order I j) (Fintype.card (Vertex I)))
+          (Layout.points (Points.order I j).length (Fintype.card (Vertex I)))).length ++
+            Points.gridded r ρ I j Wd w b C])
+      (readerCost (Layout.points (Points.order I j).length (Fintype.card (Vertex I)))) := by
+  have ne : ∀ {x y : Layout.Reg}, x ≠ y → ρ x ≠ ρ y := fun h e => h (hρ e)
+  refine reader_runs hnd _ _ _ ?_ ?_ hF hT
+  · simp only [Points.gridded, Points.gridOn, Function.update_self]
+    exact mask_bits _ _
+  · simp only [Points.gridded, Points.gridOn, Function.update_apply,
+      ne (show Layout.Reg.grid .G ≠ .grid .Mask by decide),
+      ne (show Layout.Reg.grid .G ≠ .Bt by decide), ne (show Layout.Reg.grid .G ≠ .Dt by decide),
+      ne (show Layout.Reg.grid .G ≠ .Pc by decide), ne (show Layout.Reg.grid .G ≠ .Qc by decide),
+      ne (show Layout.Reg.grid .G ≠ .Wd by decide), ite_false, ite_true]
+    rfl
+
 end HasseCounting.Stack.Reader
