@@ -555,6 +555,13 @@ Including one gate per blueprint bit, assembly of each of the seven
 commands from any store takes at most $(2+\max\{R,K,w\})^6$ steps
 for room bound $R$, node bound $K$ and width $w$.
 
+For a right fold of bounded binary arity, adjacent threshold bits
+select a gate, seed or padding in each slot. After decoding, the
+writer spends one step per image bit. A fixed command template
+achieves the same cost from binary bounds and one-hot addresses.
+Fetching a $B$-bit gate or node from $k+1$ slots at a valid $w$-bit
+address takes at most $2k+2kw+B+1$ steps.
+
 Stored calls share search nets across levels, one fallback across
 recovery branches and two arithmetic bodies across midpoint nodes
 and fallback guesses. An extension of the cell machine executes calls
@@ -563,7 +570,8 @@ inlining on the final store and ordinary steps. If recovery takes at
 most $T$ ordinary steps and the main and fallback commands have $M$
 and $Q$ call sites respectively, charging one step per invocation gives
 at most $T+(T+1)M(Q+1)$ steps. This still uses the fallback rate and
-does not charge instruction fetch or address resolution in bits.
+does not integrate the reader or charge call frames and address
+resolution in bits.
 
 For the three restrictive tables of Section 8 Lean proves the
 common estimate, the three pre-overhead bases at $90\%$ core, the
@@ -571,27 +579,22 @@ $(n+1)^{ab}$ profile count, and the after-slack bases $1.85,1.875,1.995$
 for the leading sum times the profile count and recursion overhead;
 the specializations themselves are not formalized.
 
-Lean measures the streamed schedule from a bit string with
-variable-length signed entries. Every stored program, the signed
-matcher included, is an executable definition generated from a
-single set of gate constructions for given label and port orders.
-The recognition search also runs as one explicit command of a
-Boolean cell machine, with at most $7n+7$ machine steps per charged
-operation and one frame of cells per search depth. A single command
-on the same machine decodes the binary depth and budget, runs the
-capped search and passes the found mask through the detector and the
-interface circuit, with polynomial storage and code linear in the
-lengths of the two words. Another command evaluates the midpoint
-recursion of Section 4 at every depth from a packed table of
-transition prices, within a polynomial multiple of the
-$4^q(1+4R_0)^k$ calls and with storage linear in the depth beside
-the table. After a successful search the one-path fallback fills
-every depth slot and returns the optimum at fallback cost.
+Lean measures the schedule from variable-length signed entries.
+All stored programs, including the matcher, have executable gate
+constructions for given label and port orders. Recognition takes at
+most $7n+7$ cell steps per charged operation and one frame per depth.
+One command decodes depth and budget, runs the capped search and
+passes the mask through the detector and interface circuit with
+polynomial storage and code linear in the word lengths. Another
+evaluates Section 4's midpoint recursion from packed prices within a
+polynomial multiple of $4^q(1+4R_0)^k$ steps, using storage linear in
+depth beside the table. After success the fallback fills every depth
+slot and returns the optimum at fallback cost.
 The faster structured schedule is still incomplete on cells.
 The five bases in Section 5 apply to operation counts up to
 polynomial factors. Other mask and control operations have assigned
 charges; constructing a program or a command tree, blueprint included,
-is charged; producing them from the dimensions is not measured.
+is charged. Generation from dimensions for the full solver remains open.
 Uniform bit complexity, coloring and the remaining restricted
 algorithms remain open in Lean. The verification record details these
 limits.
