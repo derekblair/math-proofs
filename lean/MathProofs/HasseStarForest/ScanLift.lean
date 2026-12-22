@@ -29,7 +29,7 @@ theorem lift_eq (r : Fin k → ℕ) :
 
 theorem lift_bits (r : Fin k → ℕ) :
     lift b k r < 2 ^ (k * (bound b k).size) := by
-  rw [lift_eq, Nat.mul_comm, pow_mul]
+  rw [lift_eq, Nat.mul_comm k (bound b k).size, pow_mul 2 (bound b k).size k]
   apply (crtLift_lt _ _ _ _).trans_le
   rw [← show (∏ _ : Fin k, 2 ^ (bound b k).size) = (2 ^ (bound b k).size)^k by simp]
   exact Finset.prod_le_prod fun i _ =>

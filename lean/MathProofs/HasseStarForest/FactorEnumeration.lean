@@ -10,17 +10,17 @@ local instance (i : F) : Fintype (Local A scope i) := by unfold Local; infer_ins
 /-- Enumerate tuples on just this scope and all their copy indices. -/
 def vertices (i : F) : Finset (Pick A scope w i) := univ
 
-def matches (i j : F) (a : Pick A scope w i) (b : Pick A scope w j) : Bool :=
+def overlapTest (i j : F) (a : Pick A scope w i) (b : Pick A scope w j) : Bool :=
   decide (∀ v : ↥(scope i), ∀ h : v.val ∈ scope j, a.1 v = b.1 ⟨v.val,h⟩)
 
 theorem matches_iff (i j : F) (a : Pick A scope w i) (b : Pick A scope w j) :
-    matches A scope w i j a b = true ↔ agree A scope w i j a b := by
-  rw [matches, decide_eq_true_eq]
+    overlapTest A scope w i j a b = true ↔ agree A scope w i j a b := by
+  rw [overlapTest, decide_eq_true_eq]
   exact ⟨fun h v hi => h ⟨v,hi⟩, fun h v => h _ v.property⟩
 
 def edges (i j : F) : Finset (Pick A scope w i × Pick A scope w j) :=
   ((vertices A scope w i) ×ˢ (vertices A scope w j)).filter
-    fun ab => matches A scope w i j ab.1 ab.2
+    fun ab => overlapTest A scope w i j ab.1 ab.2
 
 omit [∀ v, DecidableEq (A v)] in
 theorem vertices_all (i : F) (a : Pick A scope w i) : a ∈ vertices A scope w i :=
@@ -28,10 +28,10 @@ theorem vertices_all (i : F) (a : Pick A scope w i) : a ∈ vertices A scope w i
 
 theorem edges_eq [Fintype F] {k : ℕ} (e : F ≃ Fin k) (i j : Fin k) :
     edges A scope w (e.symm i) (e.symm j) = (graph A scope w e).edgeSet i j := by
+  classical
   ext ab
   simp only [edges, mem_filter, mem_product, vertices_all, true_and, matches_iff]
-  change _ ↔ ab ∈ Finset.filter _ _
-  rw [mem_filter, and_iff_right (mem_univ _)]
+  simp only [graph, mem_filter, mem_univ, true_and]
 
 omit [∀ v, DecidableEq (A v)] in
 theorem candidate_pairs [Fintype F] {n p : ℕ} [NeZero p]
