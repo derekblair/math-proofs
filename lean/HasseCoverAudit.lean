@@ -66,6 +66,7 @@ import HasseContinuation
 import HasseRecursiveCall
 import HasseScalarReturn
 import HasseReturnInduction
+import HasseCellBank
 import HassePositiveSolver
 
 /-! Run against fresh copies of the two standalone report trees.
@@ -128,7 +129,7 @@ open Lean
     `HasseGridSize, `HassePairs, `HasseController,
     `HasseStage, `HasseConsumer, `HassePoints,
     `HasseLagrange, `HasseLagrangeTime, `HasseEvaluation,
-    `HassePointReader, `HassePointEvaluation, `HassePointStack, `HasseEmptyWidth, `HasseEmptyMount, `HasseEmptyBounds, `HasseChildFrame, `HasseFrameSolve, `HasseFrameSamples, `HasseFrameWidth, `HasseSampleSweep, `HasseSampleRound, `HasseSweepBound, `HasseSweepMount, `HasseSweepStage, `HasseWidthBuilder, `HasseUnaryPower, `HasseScale, `HassePointSolver, `HasseEmptyOperands, `HasseEmptyKernel, `HasseEmptyTime, `HasseActiveCensus, `HassePointDispatch, `HasseSignedOffsets, `HasseSlotFrames, `HasseSeededSolver, `HasseBankSweep, `HasseTupleFrames, `HasseShiftSweep, `HasseRootCount, `HasseActiveFrames, `HasseSlotLoop, `HasseChildSchedule, `HasseRootReturn, `HasseSuspendedSolver, `HasseActiveRoute, `HasseDimensionRoute, `HasseZeroChain, `HasseContinuation, `HasseRecursiveCall, `HasseScalarReturn, `HasseReturnInduction, `HassePositiveSolver]
+    `HassePointReader, `HassePointEvaluation, `HassePointStack, `HasseEmptyWidth, `HasseEmptyMount, `HasseEmptyBounds, `HasseChildFrame, `HasseFrameSolve, `HasseFrameSamples, `HasseFrameWidth, `HasseSampleSweep, `HasseSampleRound, `HasseSweepBound, `HasseSweepMount, `HasseSweepStage, `HasseWidthBuilder, `HasseUnaryPower, `HasseScale, `HassePointSolver, `HasseEmptyOperands, `HasseEmptyKernel, `HasseEmptyTime, `HasseActiveCensus, `HassePointDispatch, `HasseSignedOffsets, `HasseSlotFrames, `HasseSeededSolver, `HasseBankSweep, `HasseTupleFrames, `HasseShiftSweep, `HasseRootCount, `HasseActiveFrames, `HasseSlotLoop, `HasseChildSchedule, `HasseRootReturn, `HasseSuspendedSolver, `HasseActiveRoute, `HasseDimensionRoute, `HasseZeroChain, `HasseContinuation, `HasseRecursiveCall, `HasseScalarReturn, `HasseReturnInduction, `HasseCellBank, `HassePositiveSolver]
   let mut seen : Std.HashSet Name := {}
   let mut used : Std.HashSet Name := {}
   let mut entries := 0
@@ -1615,3 +1616,6 @@ open Lean
 #print axioms HasseCounting.Stack.SampleSweep.ReturnLaw.calls
 #print axioms HasseCounting.Stack.SampleSweep.ResumeTrace.root
 #print axioms HasseCounting.Stack.SampleSweep.positiveOfReturns
+#print axioms HasseCounting.Stack.SampleSweep.stored_cells
+#print axioms HasseCounting.Stack.SampleSweep.CellAddress.read
+#print axioms HasseCounting.Stack.SampleSweep.CellAddress.write
