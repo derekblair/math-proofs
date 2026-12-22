@@ -42,3 +42,4 @@ import MathProofs.HasseJump.VertexOrder
 import MathProofs.HasseJump.CertificateCost
 import MathProofs.HasseJump.FromBags
 import MathProofs.HasseJump.Frontier
+import MathProofs.HasseJump.ParentSearch
