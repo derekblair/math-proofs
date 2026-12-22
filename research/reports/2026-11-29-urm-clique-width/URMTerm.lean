@@ -38,7 +38,7 @@ def edge : Term W L → W → W → Prop
 
 variable {G : V → V → Prop} {b : V → L}
 
-def extract (ι : V ↪ W) (t : Term W L) (ok : t.Valid)
+noncomputable def extract (ι : V ↪ W) (t : Term W L) (ok : t.Valid)
     (up : ∀ S a, Context S a (ι ⁻¹' t.support) (t.label ∘ ι)
       (fun x y => t.edge (ι x) (ι y)) → Cut G S a) :
     Parse G L (Cut G) (ι ⁻¹' t.support) := by
@@ -74,7 +74,7 @@ def extract (ι : V ↪ W) (t : Term W L) (ok : t.Valid)
     exact .fork _ _ (left _ _ (.start _)) (right _ _ (.start _)) d
       (il ok.2.1 left) (ir ok.2.2 right)
 
-def tree (t : Term W L) (ok : t.Valid) (S : Set W) (hs : S ⊆ t.support) :
+noncomputable def tree (t : Term W L) (ok : t.Valid) (S : Set W) (hs : S ⊆ t.support) :
     Parse (fun x y : S => t.edge x y) L (Cut (fun x y : S => t.edge x y)) Set.univ := by
   let ι : S ↪ W := Function.Embedding.subtype _
   have e : ι ⁻¹' t.support = Set.univ := Set.eq_univ_of_forall fun x => hs x.property
