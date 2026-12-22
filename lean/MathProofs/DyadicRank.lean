@@ -44,6 +44,7 @@ import MathProofs.DyadicRank.CandidateIndex
 import MathProofs.DyadicRank.SlotSelection
 import MathProofs.DyadicRank.SevenWords
 import MathProofs.DyadicRank.Rank48
+import MathProofs.DyadicRank.RankSetup
 import MathProofs.DyadicRank.GridMoments
 import MathProofs.DyadicRank.SlotArchive
 import MathProofs.DyadicRank.SchurWords

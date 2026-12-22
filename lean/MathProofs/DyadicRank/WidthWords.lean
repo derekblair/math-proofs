@@ -53,4 +53,61 @@ theorem compileWords_spec {V : Type} (R p d : ℕ) (xs : List V) (w : ℝ)
   refine ⟨h.1,Nat.add_le_add h.2 ?_⟩
   rw [(measure_spec xs).1]
 
+/-- Count a canonical little-endian bit list, using the same ripple
+increments as for the original vertex list. -/
+def lengthRun (x : ℕ) := measure x.bits
+
+theorem lengthRun_spec (x : ℕ) :
+    (lengthRun x).1 = x.size ∧ (lengthRun x).2 ≤ x.size*x.size.size := by
+  simpa only [lengthRun,Nat.size_eq_bits_len] using measure_spec x.bits
+
+def readWidths (n R p : ℕ) :=
+  let a := lengthRun n
+  let c := lengthRun R
+  let f := lengthRun p
+  let x := lengthRun a.1
+  let y := lengthRun c.1
+  let k := x.1 + (y.1 + f.1)
+  let t := halves k p
+  let z := Wide.multiply k c.1 f.1 t.1.2
+  let g := below k a.1 z.1
+  (((if g.1 then z.1 else a.1),t.1.1,t.1.2,t.2+z.2+g.2),
+    a.2+c.2+f.2+x.2+y.2)
+
+def lengthPrice (x : ℕ) := x.size*x.size.size
+
+def extraction (n R p : ℕ) :=
+  lengthPrice n + lengthPrice R + lengthPrice p + lengthPrice n.size + lengthPrice R.size
+
+theorem readWidths_spec (n R p : ℕ) :
+    (readWidths n R p).1 = reserve n R p ∧ (readWidths n R p).2 ≤ extraction n R p := by
+  simp only [readWidths,(lengthRun_spec _).1]
+  refine ⟨rfl,?_⟩
+  unfold extraction lengthPrice
+  gcongr <;> exact (lengthRun_spec _).2
+
+def compileBits {V : Type} (R p d : ℕ) (xs : List V) : Plan × ℕ :=
+  let a := measure xs
+  let s := readWidths a.1 R p
+  let r := s.1
+  let u := power r.1 R r.2.1
+  let t := power r.1 R r.2.2.1
+  let z := build r.1 R u.1 t.1 d a.1
+  (z.1,a.2 + (u.2 + t.2) + z.2 + r.2.2.2 + s.2)
+
+theorem compileBits_spec {V : Type} (R p d : ℕ) (xs : List V) (w : ℝ)
+    (hr : 1 ≤ R) (hp : 2 ≤ p) :
+    let n := xs.length
+    let b := width n R p
+    let k := header n R p
+    let z := compileBits R p d xs
+    z.1.cost w = treeTiles R p w d xs ∧
+    z.2 ≤ n*n.size + p*(2*b*b) + (b + (n-1)*(5*b)) + (k+2*k*p.size+k) +
+      extraction n R p := by
+  have h := compileWords_spec R p d xs w hr hp
+  simp only [compileBits,(readWidths_spec _ _ _).1]
+  refine ⟨h.1,Nat.add_le_add h.2 ?_⟩
+  rw [(measure_spec xs).1]
+  exact (readWidths_spec _ _ _).2
+
 end DyadicRank.TileController

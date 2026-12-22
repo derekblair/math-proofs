@@ -5,6 +5,10 @@ import MathProofs.DyadicRank
 open DyadicRank
 open scoped Classical
 #print axioms DyadicRank.TileController.compileWords_spec
+#print axioms DyadicRank.TileController.compileBits_spec
+#print axioms DyadicRank.Rank48.generate_eq
+#print axioms DyadicRank.Rank48.auxiliary_spec
+#print axioms DyadicRank.Rank48.binaryProduct_ok
 #print axioms DyadicRank.Cache.Slots.parallel
 #print axioms DyadicRank.Cache.Slots.paths_eq
 #print axioms DyadicRank.GridMoments.paths
@@ -2178,7 +2182,7 @@ open Lean
           used := used.insert ax
         checked := checked + 1
       IO.println s!"{m} {data.constNames.size}"
-  unless modules == 158 && checked > 0 do
+  unless modules == 159 && checked > 0 do
     throwError "Unexpected scope: {modules} modules with {checked} declarations"
   IO.println s!"MODULES={modules} DECLARATIONS={checked} THEOREMS={theorems}"
   IO.println s!"AXIOMS={used.size} NONSTANDARD=0"
