@@ -1,3 +1,5 @@
+import MathProofs.DyadicRank.Singular
+import MathProofs.DyadicRank.RowScan
 import MathProofs.DyadicRank.SevenWords
 import Mathlib.LinearAlgebra.Matrix.SchurComplement
 
@@ -99,5 +101,82 @@ theorem solve_ok (hp : p ≤ 2^b) (m : ℕ) (W : Sq (ZMod p) (2^m))
     rw [h4 hs,assemble_ok hp m A B C D ha hs,hx,inv_submatrix_equiv]
     ext i j
     simp [words]
+
+/-- Static charge with a fresh C E in assembly. -/
+def solveCost (b : ℕ) : ℕ → ℕ
+  | 0 => 2*b*productCost b
+  | m+1 => 2*solveCost b m + 7*columns b m + (4*(2^m)^2+1)*price b
+
+theorem solveCost_le (b m : ℕ) :
+    solveCost b m ≤ (2*b+11)*7^m*price b := by
+  induction m with
+  | zero =>
+    simp only [solveCost,pow_zero,mul_one]
+    unfold price
+    gcongr <;> omega
+  | succ m ih =>
+    rw [solveCost]
+    have h := Nat.add_le_add (Nat.add_le_add (Nat.mul_le_mul_left 2 ih)
+      (Nat.mul_le_mul_left 7 (columns_le b m))) (le_refl ((4*(2^m)^2+1)*price b))
+    apply h.trans
+    simp only [← mul_assoc, ← add_mul]
+    apply Nat.mul_le_mul_right
+    have ht := cost_exact m
+    rw [← pow_mul, mul_comm m 2, pow_mul, show (2:ℕ)^2 = 4 by decide,pow_succ]
+    have hpos : 0 < (7:ℕ)^m := by positivity
+    ring_nf at ht ⊢
+    omega
+
+def bump (A : Sq (ZMod p) n) (i j : Fin n) :=
+  A + vecMulVec (Pi.single j 1) (Pi.single i 1)
+
+theorem bump_row (A : Sq (ZMod p) n) (i j : Fin n) :
+    bump A i j = A.updateRow j (A j + Pi.single i 1) := by
+  ext x y
+  by_cases h : x = j <;> simp [bump,vecMulVec_apply,updateRow_apply,h,Pi.single_apply]
+
+theorem bump_col (A : Sq (ZMod p) n) (i j x : Fin n) :
+    (bump A i j).adjugate x j = A.adjugate x j := by
+  rw [bump_row,adjugate_apply,updateRow_idem,← adjugate_apply]
+
+theorem bump_rank (A : Sq (ZMod p) n) (i j : Fin n) (ha : A.det = 0)
+    (hb : (bump A i j).det ≠ 0) : A.rank + 1 = n := by
+  have hl := rank_of_det_ne_zero hb
+  have hu := rank_le_card_height A
+  have hn : A.rank ≠ Fintype.card (Fin n) := fun h => Pivot.full_det A h ha
+  let T : Sq (ZMod p) n := vecMulVec (Pi.single j 1) (Pi.single i 1)
+  have ht : T.rank ≤ 1 := rank_vecMulVec_le _ _
+  have hs : (A + T).rank ≤ A.rank + T.rank := by
+    rw [Matrix.rank, Matrix.rank, Matrix.rank, Matrix.mulVecLin_add]
+    exact (Submodule.finrank_mono (LinearMap.range_add_le _ _)).trans
+      (Submodule.finrank_add_le_finrank_add_finrank _ _)
+  change (A + T).rank = _ at hl
+  rw [Fintype.card_fin] at hu hn hl
+  omega
+
+theorem bump_outer (A : Sq (ZMod p) n) (i j : Fin n) (ha : A.det = 0)
+    (hb : (bump A i j).det ≠ 0) (x y : Fin n) :
+    let B := bump A i j
+    B.det * B⁻¹ x j * B⁻¹ i y = A.adjugate x y := by
+  have hd : (bump A i j).det = A.adjugate i j := by
+    rw [bump_row,det_updateRow_add,updateRow_eq_self,ha,zero_add,← adjugate_apply]
+  have hv : A.adjugate i ᵥ* A = 0 := by
+    funext k
+    change (A.adjugate * A) i k = _
+    rw [adjugate_mul,ha,zero_smul]
+    rfl
+  have hr : (bump A i j).adjugate i y = A.adjugate i y := by
+    have ht : (bump A i j)ᵀ = bump Aᵀ j i := by
+      ext a c
+      simp [bump,vecMulVec_apply,mul_comm]
+    change ((bump A i j).adjugate)ᵀ y i = _
+    rw [adjugate_transpose,ht,bump_col,← adjugate_transpose,transpose_apply]
+  have e := Bits.adj_relation A (A.adjugate i) hv j x y
+  change A.adjugate x j * A.adjugate i y = A.adjugate i j * A.adjugate x y at e
+  rw [← hd,← hr,← bump_col A i j x,Bits.adjugate_eq_det_smul_inv _ hb,
+    Matrix.smul_apply,Matrix.smul_apply,smul_eq_mul,smul_eq_mul] at e
+  apply mul_left_cancel₀ hb
+  convert e using 1
+  ring
 
 end DyadicRank.SevenWords
