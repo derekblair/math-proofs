@@ -246,4 +246,174 @@ theorem pts_univP : PTS M fun x : StIn => (List.range x.1.1).map allStates := by
 
 end Padded
 
+/-! ### The programme with the universes computed -/
+
+/-- A valid input without universes: the rows of an asymmetric relation of arcs on `Fin n` and a
+schedule of a forest on `Fin n`, read as numbers. -/
+def ValidS (q : List (List Bool) × Schedule ℕ) : Prop :=
+  ∃ (n : ℕ) (parent : Fin n → Option (Fin n)) (S' : Schedule (Fin n)),
+    IsSched parent S' ∧ q.2 = mapS Fin.val S' ∧
+    (∀ x y : Fin n, entry q.1 x y = true → entry q.1 y x = false)
+
+/-- The valid inputs without universes. -/
+abbrev SchedIn := {q : List (List Bool) × Schedule ℕ // ValidS q}
+
+instance : Code SchedIn := Code.via Subtype.val Subtype.val_injective
+
+/-- The largest number of ancestors of a vertex of the schedule. -/
+def depth (q : List (List Bool) × Schedule ℕ) : ℕ := maxList (q.2.map fun p => p.2.length)
+
+/-- The universes for the bags of the schedule: those of fewer than `depth + 2` positions. -/
+def univOf (q : List (List Bool) × Schedule ℕ) : List (List State) :=
+  (List.range (depth q + 2)).map allStates
+
+theorem validIn_univOf {q : List (List Bool) × Schedule ℕ} (hq : ValidS q) :
+    ValidIn (univOf q, q.1, q.2) := by
+  obtain ⟨n, parent, S', hS, hSq, hasym⟩ := hq
+  refine ⟨n, parent, S', hS, hSq, hasym, fun p hp => ?_, ?_⟩
+  · have hmem : (p.1.val, p.2.map Fin.val) ∈ q.2 := by
+      rw [hSq, mapS]; exact List.mem_map_of_mem hp
+    have := le_maxList_of_mem (List.mem_map_of_mem (f := fun p : ℕ × List ℕ => p.2.length) hmem)
+    simp only [List.length_map] at this
+    show p.2.length + 1 < ((List.range (depth q + 2)).map allStates).length
+    rw [List.length_map, List.length_range]
+    unfold depth
+    omega
+  · show univOf q = (List.range (univOf q).length).map allStates
+    rw [univOf, List.length_map, List.length_range]
+
+/-- **The programme on a valid input, the universes computed.** -/
+def runSched (x : SchedIn) : ℕ := runIn (univOf x.1, x.1.1, x.1.2)
+
+theorem univBound_le_Q (D : ℕ) : univBound D ≤ Q D := by
+  have h1 : D ^ D * 4 ^ D ≤ (D + 4) ^ (2 * D) := by
+    rw [two_mul, pow_add]
+    exact Nat.mul_le_mul (Nat.pow_le_pow_left (by omega) _) (Nat.pow_le_pow_left (by omega) _)
+  have h2 : 1 ≤ (D + 4) ^ (2 * D) := Nat.one_le_pow _ _ (by omega)
+  have h3 : Q D = (D + 4) ^ (2 * D) * (D + 4) ^ 4 := by rw [Q, pow_add]
+  have h4 : D * ((D + 4) ^ 2 + 1) + D + D + 1 ≤ (D + 4) ^ 4 := by
+    have hy : D + 4 ≤ (D + 4) ^ 2 := by nlinarith
+    have h44 : (D + 4) ^ 4 = (D + 4) ^ 2 * (D + 4) ^ 2 := by ring
+    have := Nat.mul_le_mul_right ((D + 4) ^ 2) hy
+    nlinarith
+  unfold univBound
+  rw [h3]
+  have h5 := Nat.mul_le_mul_right ((D + 4) ^ 2 + 1) h1
+  nlinarith
+
+theorem le_Q (D : ℕ) : D + 4 ≤ Q D := by
+  have : (D + 4) ^ 1 ≤ (D + 4) ^ (2 * D + 4) := Nat.pow_le_pow_right (by omega) (by omega)
+  simpa [Q] using this
+
+section Final
+
+variable {M : CostModel}
+
+theorem le_mul_pow {W a c e E : ℕ} (hW : 1 ≤ W) (ha : a ≤ W) (he : e ≤ E) :
+    c * a ^ e ≤ c * W ^ E :=
+  Nat.mul_le_mul_left _ ((Nat.pow_le_pow_left ha e).trans (Nat.pow_le_pow_right hW he))
+
+/-- **The running time of the programme, the universes computed in the cost model**: on a valid
+input, in every cost model, at most `C · ((Q (d + 2) + 1) (s + 1))^E` steps, where `d` is the
+largest number of ancestors of a vertex in the schedule, `s` the size of the code of the input,
+and `Q (d + 2) = (d + 6)^(2d + 8)`, which is `2^{O(d log d)}`. -/
+theorem runSched_time (M : CostModel) :
+    ∃ (t : SchedIn → ℕ) (C E : ℕ), M.Runs runSched t ∧
+      ∀ x : SchedIn, t x ≤ C * ((Q (depth x.1 + 2) + 1) * (csize x.1 + 1)) ^ E := by
+  have hval : PTS M fun x : SchedIn => x.1 :=
+    (PTS.ident (M := M)).recode (g := fun x : SchedIn => x.1) fun _ => rfl
+  have hD : PTS M fun x : SchedIn => depth x.1 + 2 :=
+    (pts_maxList (PTS.map₂ (F := fun _ p => p.2.length) hval.snd'
+      (PTS.length' PTS.snd.snd'))).add (PTS.const 2) |>.of_eq fun _ => rfl
+  have hA : PTS M fun x : SchedIn => (depth x.1 + 2 + 4, 2 * (depth x.1 + 2) + 4) :=
+    (hD.add (PTS.const 4)).pair (((PTS.const 2).mul hD).add (PTS.const 4))
+  obtain ⟨t1, hr1, C1, e1, hC1⟩ := hD.1
+  obtain ⟨tA, hrA, CA, eA, hCA⟩ := hA.1
+  obtain ⟨tv, hrv, Cv, ev, hCv⟩ := hval.1
+  obtain ⟨tp, g, ⟨Cg, eg, hCg⟩, hrp, hbp⟩ := runs_powF (M := M)
+  obtain ⟨tU, hrU, CU, eU, hCU⟩ := (pts_univP (M := M)).1
+  obtain ⟨tr, Cr, er, hrr, hbr⟩ := runIn_time M
+  have hN := M.comp hrA hrp
+  have hDN := M.pair hr1 hN
+  have hy := M.recode hDN (g := fun x : SchedIn => (⟨(depth x.1 + 2,
+      powF (depth x.1 + 2 + 4) (2 * (depth x.1 + 2) + 4)),
+      (le_of_eq (powF_eq _ _).symm : Q _ ≤ _)⟩ : StIn))
+    fun _ => rfl
+  have hUx := M.comp hy hrU
+  have hpair := M.pair hUx hrv
+  have hy' := M.recode hpair (g := fun x : SchedIn =>
+      (⟨(univOf x.1, x.1.1, x.1.2), validIn_univOf x.2⟩ : ValidRunIn)) fun _ => rfl
+  have hfin := M.comp hy' hrr
+  refine ⟨_, Cg * 4 ^ eg + C1 + CA + CU * 4 ^ eU + Cv + Cr * 2 ^ er,
+    e1 + eA + eg + eU + ev + er, hfin, fun x => ?_⟩
+  set d := depth x.1 + 2
+  set P := Q d
+  set z := csize x.1
+  set W := (P + 1) * (z + 1)
+  set E := e1 + eA + eg + eU + ev + er
+  have hP4 : d + 4 ≤ P := le_Q d
+  have hW1 : 1 ≤ W := Nat.one_le_iff_ne_zero.2 (Nat.mul_ne_zero (by omega) (by omega))
+  have hzW : z + 1 ≤ W := Nat.le_mul_of_pos_left _ (by omega)
+  have hPW : P + 1 ≤ W := Nat.le_mul_of_pos_right _ (by omega)
+  have hcx : csize x = z := rfl
+  -- the six terms
+  have b1 : t1 x ≤ C1 * W ^ E := (hC1 x).trans (le_mul_pow hW1 (by rw [hcx]; exact hzW) (by omega))
+  have bA : tA x ≤ CA * W ^ E := (hCA x).trans (le_mul_pow hW1 (by rw [hcx]; exact hzW) (by omega))
+  have bv : tv x ≤ Cv * W ^ E := (hCv x).trans (le_mul_pow hW1 (by rw [hcx]; exact hzW) (by omega))
+  have bp : tp (d + 4, 2 * d + 4) ≤ Cg * 4 ^ eg * W ^ E := by
+    refine (hbp _).trans ((hCg _).trans ?_)
+    have hpw : (d + 4) ^ (2 * d + 4) = P := rfl
+    simp only [hpw]
+    have : P + (d + 4) + (2 * d + 4) + 1 ≤ 4 * W := by omega
+    calc Cg * (P + (d + 4) + (2 * d + 4) + 1) ^ eg ≤ Cg * (4 * W) ^ eg :=
+          Nat.mul_le_mul_left _ (Nat.pow_le_pow_left this _)
+      _ = Cg * 4 ^ eg * W ^ eg := by rw [mul_pow]; ring
+      _ ≤ Cg * 4 ^ eg * W ^ E := Nat.mul_le_mul_left _ (Nat.pow_le_pow_right hW1 (by omega))
+  have bU : ∀ y : StIn, y.1.1 = d → y.1.2 = P → tU y ≤ CU * 4 ^ eU * W ^ E := by
+    intro y h1 h2
+    refine (hCU y).trans ?_
+    have hcy : csize y = d + 1 + (P + 1) + 1 := by
+      show csize y.1 = _
+      rw [show y.1 = (y.1.1, y.1.2) from rfl, csize_prod, csize_nat, csize_nat, h1, h2]
+    rw [hcy]
+    calc CU * (d + 1 + (P + 1) + 1 + 1) ^ eU ≤ CU * (4 * W) ^ eU :=
+          Nat.mul_le_mul_left _ (Nat.pow_le_pow_left (by omega) _)
+      _ = CU * 4 ^ eU * W ^ eU := by rw [mul_pow]; ring
+      _ ≤ CU * 4 ^ eU * W ^ E := Nat.mul_le_mul_left _ (Nat.pow_le_pow_right hW1 (by omega))
+  have br : ∀ y : ValidRunIn, y.1.1.length = d → y.1.2 = x.1 → tr y ≤ Cr * 2 ^ er * W ^ E := by
+    intro y h1 h2
+    refine (hbr y).trans ?_
+    rw [h1, h2]
+    have hu := univBound_le_Q d
+    calc Cr * (univBound d + 2) ^ er * (z + 1) ^ er ≤ Cr * (2 * (P + 1)) ^ er * (z + 1) ^ er :=
+          Nat.mul_le_mul_right _ (Nat.mul_le_mul_left _ (Nat.pow_le_pow_left (by omega) _))
+      _ = Cr * 2 ^ er * ((P + 1) * (z + 1)) ^ er := by rw [mul_pow, mul_pow]; ring
+      _ ≤ Cr * 2 ^ er * W ^ E := Nat.mul_le_mul_left _ (Nat.pow_le_pow_right hW1 (by omega))
+  have hU' := bU ⟨(d, powF (d + 4) (2 * d + 4)), (le_of_eq (powF_eq _ _).symm : Q _ ≤ _)⟩ rfl
+    (powF_eq _ _)
+  have hr' := br ⟨(univOf x.1, x.1.1, x.1.2), validIn_univOf x.2⟩
+    (by simp [univOf, d]) rfl
+  have : (Cg * 4 ^ eg + C1 + CA + CU * 4 ^ eU + Cv + Cr * 2 ^ er) * W ^ E =
+      Cg * 4 ^ eg * W ^ E + C1 * W ^ E + CA * W ^ E + CU * 4 ^ eU * W ^ E + Cv * W ^ E +
+        Cr * 2 ^ er * W ^ E := by ring
+  omega
+
+/-- The programme as a parameterized computation, the universes computed: the parameter is the
+largest number of ancestors of a vertex in the schedule. -/
+def schedProblem : Parameterized where
+  I := SchedIn
+  size x := csize x.1
+  param x := depth x.1
+
+/-- **The programme is FPT in every cost model**, with the bound `C · (Q (d + 2) + 1)^E` on the
+parameter part, `Q (d + 2) = (d + 6)^(2d + 8)`. -/
+theorem fpt_runSched (M : CostModel) : FPTComputable M schedProblem runSched := by
+  obtain ⟨t, C, E, ht, hb⟩ := runSched_time M
+  exact ⟨t, ht, fun d => C * (Q (d + 2) + 1) ^ E, E, fun x => (hb x).trans (le_of_eq (by
+    show C * ((Q (depth x.1 + 2) + 1) * (csize x.1 + 1)) ^ E =
+      C * (Q (depth x.1 + 2) + 1) ^ E * (csize x.1 + 1) ^ E
+    rw [mul_pow, Nat.mul_assoc]))⟩
+
+end Final
+
 end HasseJump
