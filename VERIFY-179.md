@@ -4,6 +4,21 @@
 
 [Paper](preprints/erdos151-h13/paper.pdf) · [Manuscript](preprints/erdos151-h13/paper.md) · [Proof map](lean/docs/erdos151-h13.md) · [Independent finite checks](preprints/erdos151-h13/checks/README.md)
 
+## Tranche 20 (2026-12-22)
+
+**Partial.** Starting at `2b249224ce` with master included, [RamseySevenCover](lean/MathProofs/Erdos151/RamseySevenCover.lean) now removes 108 ordered groups from `Cnt.Remaining37`. The count triple (7,19,37) remains open. The sorted vectors below abbreviate six private sizes. Each mask uses the bit of the mark in its fixed position after sorting. Each pattern covers all six choices for the long row.
+
+| Batch | Vectors | Masks | Groups | Ordered profiles | Representatives | Certificate rows |
+|---|---|---|---:|---:|---:|---:|
+| Previous | 444322, 444430 | [7,7], also [15] at 444430 | 18 | 68 | 14 | 182 |
+| Distinct | 443332, 444322, 444331, 444421, 444430 | [7,11] and [11,7] | 60 | 270 | 65 | 739 |
+| Equal or quadruple | 444322, 444331, 444421 | [15], also [7,7] at the last two | 30 | 601 | 108 | 1,327 |
+| Total | | | 108 | 939 | 187 | 2,248 |
+
+The two orders share representatives. Counting each unordered profile once gives 68 + 135 + 601 = 804. Canonicalizing the certificates under permutations preserving the private sizes gives 187 distinct classes. The unfiltered count below leaves 15,460 classes without checked representatives. This subtraction counts classes, not the number of groups left in Lean. Other mask placements still require a proof even when a permutation would identify their classes. In particular no group at 433333 is covered here.
+
+The proof revision `1ec0d59d5d04d73ef05f1324e7a6388624a4f67c` adds ten leaf modules M001–M010 and eight cover modules (Distinct V01–V05 and EqualQuad V02–V04), and changes RamseySevenCover. All 19 compiled afresh under Lean 4.35.0 with `-t0 -DwarningAsError=true -DElab.async=false` and passed individual `leanchecker -v` replay. The audit imported RamseySevenCover, selected these 19 modules and checked all 5,656 entries and 3,077 named declarations with only propext, Classical.choice and Quot.sound allowed. The unchanged 489 family modules used prior outputs. The scan of 508 family sources for sorry, admit and native_decide found no matches. Running `python3 -IB gen_seven.py OUTPUT_DIRECTORY` reproduced all 21 generated seven-row modules byte for byte. Two clean renders of §83 and the rest of the manuscript gave identical PDFs.
+
 ## Tranche 19 (2026-12-22)
 
 **Partial.** The length-seven match is proved. The fourth triple (7,19,37) remains open. [RamseySevenMatch](lean/MathProofs/Erdos151/RamseySevenMatch.lean) proves `Cnt.Covered37.no_labeling`. Given coverage, no labeling of these counts with rows of length at least six passes at any ordered total up to 262. The sum of the six lengths forces one seven. Every pair has an endpoint of length six, so its multiplicity stays at most six even when a degree reaches seven. Eight labels carry 18 incidences after removing the singletons. The two excess incidences give one quadruple or two triples, with repetition allowed. The key now represents every one of the 64 labels.
@@ -780,12 +795,12 @@ The named declarations comprise 54176 theorems, 18557 definitions, 42 structures
 
 ## Paper
 
-The [paper](preprints/erdos151-h13/paper.pdf) presents the proof for n ≥ 65 and the conditional arguments at 63 and 64. Its [source and reproduction instructions](preprints/erdos151-h13/README.md) are in the same directory. The revision before this one adds a part on pages 35–37 with §§75–79: the multigraphs of double labels, the trees of cases and their rows, the passage from a labeling to a checked tree, and the conclusion with eleven triples. The references moved from page 34 to page 37. The present revision adds pages 38–40 with §§80–82: the 62 count triples at 131 edges, the three triples whose 2033 configurations the exact check refutes, and the refinement of the alternative with its witnesses. That revision changed page 39 (§81): the three triples have 932, 2834 and 731 classes, all 4497 refuted, and the text states what Lean proves about configurations and what it does not. Tranche 17 changed page 39 again: Lean contained the 4497 leaves, each certificate checked by the kernel in 226 modules of at most twenty, and did not prove the passage from a labeling to a representative. Tranche 18 changes page 39 once more: the three triples are excluded in Lean up to 131 edges. Tranche 19 adds §83 on page 40, covering the match and the first 18 groups. Two clean renders from only the manuscript and renderer gave identical 40-page PDFs with embedded fonts.
+The [paper](preprints/erdos151-h13/paper.pdf) presents the proof for n ≥ 65 and the conditional arguments at 63 and 64. Its [source and reproduction instructions](preprints/erdos151-h13/README.md) are in the same directory. The revision before this one adds a part on pages 35–37 with §§75–79: the multigraphs of double labels, the trees of cases and their rows, the passage from a labeling to a checked tree, and the conclusion with eleven triples. The references moved from page 34 to page 37. The present revision adds pages 38–40 with §§80–82: the 62 count triples at 131 edges, the three triples whose 2033 configurations the exact check refutes, and the refinement of the alternative with its witnesses. That revision changed page 39 (§81): the three triples have 932, 2834 and 731 classes, all 4497 refuted, and the text states what Lean proves about configurations and what it does not. Tranche 17 changed page 39 again: Lean contained the 4497 leaves, each certificate checked by the kernel in 226 modules of at most twenty, and did not prove the passage from a labeling to a representative. Tranche 18 changes page 39 once more: the three triples are excluded in Lean up to 131 edges. Tranche 19 added §83 on page 40. Tranche 20 extends it to 108 ordered groups. Two clean renders from only the manuscript and renderer gave identical 40-page PDFs with embedded fonts.
 
 | File | SHA-256 |
 | --- | --- |
-| `paper.pdf` (40 pages, 255,552 bytes) | `c010fe6fe5b8f49754750489570ba6ef154b2b3c61e0f03ab691944435881f1a` |
-| `paper.md` | `04fe91cfc838d327bc577770d5722d7bef51be417c4baa913aa37936a48c8307` |
+| `paper.pdf` (40 pages, 255,620 bytes) | `9ffb754bf58d1737452d905a3f864f4cab973f11bcd7d84989cb44252086a633` |
+| `paper.md` | `c882dcd87d3dfbf69062f57391e3052ad183f907f1bbca4f6e0dca3e163bac92` |
 | `render.py` | `10161309983d76057d26245eed5a832d05534d30a46d7d6034a0774918168d03` |
 | `checks/frozen_extensions.py` | `e4537c7834b0a29b98813ec461b8352b38527126738ecfe59285044a677c658b` |
 | `checks/base_coverage.py` | `b571ed578acce69187a9e4bc2221963398d07cfb4551402fe62368dad2b4df77` |
@@ -806,10 +821,12 @@ The [paper](preprints/erdos151-h13/paper.pdf) presents the proof for n ≥ 65 an
 | `checks/base_refutations.py` | `3527ff74bc6ffd3f643786cd57af6650d5232a20e9a8c0fc81f52a58765bdde4` |
 | `checks/base_refutations.json` | `fa970d659776a11b55ac29bac6e75268a73846eefa58b9a54054e3b73d798b03` |
 | `checks/gen_leaves.py` | `5202e9ed7849e5d5c9b83ad8187b1df5716be99b872ca31a64201a44aa467045` |
-| `checks/gen_cover.py` | `1c34a081fdb87ed92ca74e3d4c3911b28c2650bfe67711bf351a54051f560fef` |
+| `checks/gen_cover.py` | `623f91bca2986c7bc92318b1d21b6b2a20d3af4fa4154a611e5344d6957496f6` |
 | `checks/count_seven.py` | `7c333232bd2f9774092d663776d547261ff5c7a1aff3b7394a0733228b6c8e05` |
-| `checks/gen_seven.py` | `b1197f7015cdc747d7ac7e7f4be176a73cf15c8a852d16e7cc6c287dbc863b35` |
+| `checks/gen_seven.py` | `461325b5bdddf275380a87c354237745dc6232e5e4aa6ed8c5ebc1109890327e` |
 | `checks/seven_groups.json` | `90f025226510567c24359d8c6be0716ac569fde26b5c5e11e57e68494fd8a7e7` |
+| `checks/seven_distinct.json` | `ab7c90cb540ec081ba4ccc49d30bc50895f21806cc16d0f173d32c345daa4262` |
+| `checks/seven_equal_quad.json` | `bc76e7e7499e92a8c8b9ea59f696815d587471cacb7cc4353b01d51b3ffa7563` |
 
 The four generators write the 89 modules of the trees, the 8 modules of the 352 multigraphs, the 226 modules of the 4497 representatives and the 29 modules of the match byte for byte as committed, from the mirrored checks directory.
 
