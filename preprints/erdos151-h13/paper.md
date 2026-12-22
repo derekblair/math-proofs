@@ -920,6 +920,12 @@ The check hit_floor.py adds this row to the rows of §77 and the alternative of 
 
 A further exclusion at 132 edges needs a condition beyond the classes and their blank edges, or a search over graphs.
 
+### 83   One row of length seven
+
+At (7, 19, 37) the six rows have 37 entries, at least six in each row. Thus one row has length seven and every pair of marks still meets a row of length six. A pair can occur at most six times. After the 19 singletons, eight labels carry 18 incidences. The two incidences above the minimum give either two triples, possibly equal, or one quadruple.
+
+Lean packs all 64 class sizes by mask. Fix the sorted private sizes, the long mark and the labels of size at least three. Subtract their contributions from the rows to obtain the degrees for the pair enumeration of §81. The match now allows degree seven. For private sizes (4,4,4,3,2,2) and (4,4,4,4,3,0) the kernel excludes two copies of the triple on the first three marks. For the latter sizes it also excludes a quadruple on the first four marks. Each check covers all six positions of the long mark. These 18 groups give 68 profiles and 14 representatives. The other groups remain open.
+
 [1] V. Angeltveit, R(3,10) ≤ 41, arXiv 2401.00392.
 [2] B. McKay and K. M. Zhang, The value of the Ramsey number r(3,8), 1992.
 [3] Palomar project, Proofs/BikovAndSeymour.lean at 71e8ad9a, and the PR #179 dossier.
