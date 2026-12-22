@@ -1,0 +1,6 @@
+group inverse A 1 ACD 170599156 anchored 78349345 post 92249811 full 92249531 dense 276 strict 4 unresolved 0
+group inverse A 570 ACD 170599156 anchored 79792660 post 90806496 full 90806183 dense 309 strict 4 unresolved 0
+group inverse A 293 ACD 158105476 anchored 80838967 post 77266509 full 77266296 dense 211 strict 2 unresolved 0
+group inverse A 1993 ACD 154455184 anchored 79744579 post 74710605 full 74708055 dense 2538 strict 12 unresolved 0
+group inverse A 234 ACD 158105476 anchored 83214217 post 74891259 full 74888179 dense 3066 strict 14 unresolved 0
+shared C,D right outputs 128752939 emitted outer pairs 238347210 literal controls 163840

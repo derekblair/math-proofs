@@ -1,0 +1,16 @@
+Cold replay reread exact note sources; set -e -o pipefail, exit 0.
+exhaustive intersecting bad-graph supports: 295
+all four-receiver partition/budget tuples and admissible cases: (46509, 30204)
+shared columns 3 optimal (bytes, track count) at b=0..4: [(9152, 1), (31744, 2), (47616, 3), (63488, 4), (69632, 1)]
+shared columns 2 optimal (bytes, track count) at b=0..4: [(29312, 1), (67584, 2), (69632, 1), (69632, 1), (69632, 1)]
+shared columns 1 optimal (bytes, track count) at b=0..4: [(49472, 1), (69632, 1), (69632, 1), (69632, 1), (69632, 1)]
+shared columns 0 optimal (bytes, track count) at b=0..4: [(69632, 1), (69632, 1), (69632, 1), (69632, 1), (69632, 1)]
+PASS exact all-track wire frontier
+Lean (version 4.33.1, x86_64-unknown-linux-gnu, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release)
+'projectionCheck_sound' depends on axioms: [propext, Quot.sound]
+'privatePairCheck_sound' depends on axioms: [propext, Quot.sound]
+'projection_bounds' does not depend on any axioms
+'private_pair_bounds' does not depend on any axioms
+'incumbents' does not depend on any axioms
+'excluding_remaining' does not depend on any axioms
+Graph, affine carrier and cryptographic proof not Lean mechanized.

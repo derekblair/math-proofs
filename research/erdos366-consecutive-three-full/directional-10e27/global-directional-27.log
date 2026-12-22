@@ -1,0 +1,6 @@
+starting 9395155 jobs, 4626664451 canonical values, threads=8
+ceiling_on_3full=1000000000000000000000000000 B=251189 kernels=9380000 tested=4626664450 wheel=1345050485 hits=0
+
+real	11m36.796s
+user	80m41.606s
+sys	0m4.717s

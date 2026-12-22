@@ -1,0 +1,401 @@
+\documentclass[12pt]{article}
+\usepackage[letterpaper,margin=1in,headheight=14pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,array}
+\usepackage[hyphens]{url}
+\IfFileExists{lmodern.sty}{\usepackage[T1]{fontenc}\usepackage{lmodern}}{}
+\IfFileExists{etoolbox.sty}{%
+  \usepackage[hidelinks]{hyperref}%
+  \hypersetup{pdftitle={Matchings in strong cliques and even cycles}}%
+}{%
+  \ifdefined\pdfinfo\pdfinfo{/Title (Matchings in strong cliques and even cycles)}\fi
+}
+\pagestyle{myheadings}
+\markright{\normalfont\small\textsc{Matchings in strong cliques}\hspace{1em}$\cdot$\hspace{1em}Lemma 4.3}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\mc}[1]{\textnormal{\texttt{#1}}}
+\newcommand{\head}[1]{\par\medskip\noindent\textbf{#1}\quad\ignorespaces}
+\newcommand{\tablegap}{\renewcommand{\arraystretch}{1.18}}
+\setlength{\emergencystretch}{3em}
+\setlength{\parindent}{1.15em}
+\setlength{\parskip}{2.5pt}
+\raggedbottom
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+{\LARGE\bfseries Matchings in strong cliques and even cycles\par}
+\vspace{6pt}
+{\large A corrected proof of Cho--Choi--Kim--Park, Lemma 4.3\par}
+\vspace{5pt}
+{\small Math Proofs project \enspace$\cdot$\enspace 13 December 2026}
+\end{center}
+\begin{abstract}
+A matching of $2k$ edges contained in a strong clique forces a cycle of
+length $2k$ for every $k\ge3$. We prove the local independence statements
+for every admissible choice of neighbors and handle the exceptional short
+paths explicitly. The resulting bound $2k-1$ is sharp, and the restriction
+$k\ge3$ is necessary. Lean verifies the theorem, the sharp bound and
+the counterexample at $k=2$.
+\end{abstract}
+
+\section{The statement and the two local properties}
+In a simple graph $G$, a \emph{strong clique} is a set of edges at pairwise
+distance at most two in the line graph $L(G)$. Two disjoint edges satisfy
+this condition exactly when an edge of $G$ joins their endpoints. We call
+any such joining edge a \emph{cross edge}. It need
+not belong to the strong clique. A matching consists of pairwise disjoint
+edges. A cycle is simple and may have chords.
+
+\begin{theorem}\label{thm:main}
+Let $k\ge3$. If a strong clique of $G$ contains a matching of size at
+least $2k$, then $G$ contains a $C_{2k}$. Equivalently, every matching
+inside a strong clique of a $C_{2k}$-free graph has at most $2k-1$ edges.
+\end{theorem}
+
+Choose exactly $n=2k$ matching edges and call this set $M$. All cross edges
+needed in the proof survive in $G[V(M)]$, the graph induced by their
+endpoints. This reduction also works for infinite graphs. Write $u'$ for
+the mate of $u$ and $e_u=uu'$ for its edge. A submatching inherits all
+cross edges between its edges.
+
+An \emph{$x$-transversal} $W$ consists of neighbors of $x$ in
+$V(M\setminus\{e_x\})$, at most one on each edge. Put
+$W'=\{u':u\in W\}$. In particular $x'$ is excluded. If $G$ has no $C_n$, we will show
+\[
+\begin{array}{ll}
+\text{(I)} & W\text{ is independent for every }x\text{-transversal }W,\\
+\text{(II)} & W'\text{ is independent whenever } |W|\ge3.
+\end{array}
+\]
+These statements concern all choices of $W$. An illustration of why
+this matters appears in Section~\ref{sec:choice}. The plan is to close
+paths on a smaller matching through any violation of (I) or (II).
+Once both properties hold, an ordering of just $k$ representatives
+will produce the cycle directly.
+
+\newpage
+\section{Paths with a free last mate}\label{sec:paths}
+Let $N\subseteq M$ have $m$ edges. Work in $G[V(N)]$. A neighbor of
+$v$ outside $e_v$ is an \emph{external neighbor}. An \emph{eligible path}
+from $v$ is a simple path of positive length starting at $v$ such that
+any two mates it uses are consecutive and its last edge is outside $N$.
+If the path ends at $r$, then $r'$ is unused, so $e_r\ne e_v$.
+
+Call $N$ \emph{$v$-special} if $v'$ has only neighbor $v$ and we can
+label the other edges $a_i a_i'$ ($2\le i\le m$) so that $v$ sees just
+$a_i$ on each, each $a_i$ has only neighbors $v,a_i'$, and the $a_i'$
+form a clique.
+
+\begin{lemma}\label{lem:path}
+For $m\ge3$ and $1\le L\le m-1$, failure to find an eligible path of
+length $L$ from $v$ implies one of the following.
+\[
+\begin{array}{lll}
+L=1 &\text{and}& v\text{ has no external neighbor},\\
+L=2 &\text{and}& N\text{ is }v\text{-special},\\
+L=3 &\text{and}& N\text{ is }v'\text{-special}.
+\end{array}
+\]
+\end{lemma}
+\begin{proof}
+If length two fails, $v'$ has no external neighbor, since otherwise
+$vv'u$ works. Every other edge must therefore meet a neighbor $a$ of $v$.
+Such an $a$ has no neighbor outside $\{v,a'\}$, since $vau$ would work.
+If $v$ saw both ends of an edge, neither end could be adjacent to a vertex of a
+third edge. This proves uniqueness, and the cross edges between the remaining
+edges now force the clique on the mates. Conversely the special structure
+blocks length two. It gives length one via $v a_2$ and all lengths $3\le L\le m$
+via $v a_2 a_2' a_3'\cdots a_L'$.
+
+Suppose $v$ has an external neighbor $y$ and $N$ is not $v$-special.
+We prove existence for every $L$ in range by strong induction on $L$,
+simultaneously for all such $N,v$. The first two lengths are settled.
+For $L\ge3$ delete $e_v$ to get $T$. Then $|T|=m-1\ge L\ge3$. Prepend $v$ to a path of length
+$L-1$ from $y$ in $T$ if one exists. Otherwise induction and the special
+case above imply that either $T$ is $y$-special with $L=3$, or $y$ has no
+external neighbor in $T$.
+
+In the latter case $y'$ sees every other edge of $T$. A path from $y'$
+of length $L-2$ avoids $y$, since $y$ is a leaf and the last edge must
+be outside $T$. Prepending $v,y$ now works. The only new pair of mates on the path is $y,y'$, and these are consecutive. If this path also fails,
+induction and the special case imply that $T$ is $y'$-special with $L=4$.
+Both exceptional constructions appear on the next page.
+
+\newpage
+For $L=3$ take two external neighbors $z,w$ of $y$ in $T$.
+For $L=4$ take three external neighbors $z',w',t'$ of $y'$ in $T$,
+which exist since $|T|\ge4$. Read the column of any cross edge from $e_v$ to
+$e_z$. In the first row $z'w'$ is an edge, and in the second $z,w,t$
+form a clique.
+\[
+\tablegap\begin{array}{c|cccc}
+&vz&vz'&v'z&v'z'\\ \hline
+L=3 & v z z' w' & v z' z y & v v' z y & v v' z' w'\\
+L=4 & v z w w' y' & v z' z w t & v v' z w t & v v' z' z w
+\end{array}
+\]
+Each entry uses any two mates consecutively and ends by crossing to a
+different edge. This finishes the induction.
+
+Finally, if $v$ has no external neighbor and $L\ge2$, its mate sees every
+other edge. Prepend $v$ to a path of length $L-1$ from $v'$, which as
+above cannot use the leaf $v$. Failure requires $N$ to be $v'$-special
+and $L-1=2$.
+\end{proof}
+
+\section{Independence on the chosen side}\label{sec:first}
+Assume henceforth that $G$ has no $C_n$. For any path below, a
+\emph{tail} lists the additional vertices between its end $r$ and its
+start. A tail of $d$ vertices contributes $d+1$ edges when we close the
+cycle. Its vertices are on deleted edges, except possibly the unused
+$r'$. The tails have distinct entries, so all closures are simple. A list marked as a cycle
+is read cyclically.
+
+\head{A fan with a two-edge path.}
+Let $x,y,z,w$ be on four distinct edges of $M$ with $xy,xz,xw$ present.
+We call this a fan. Suppose $yz,zw$ are also present. Delete
+$e_x,e_y,e_z$ and seek an eligible path from $w$ of length $n-4$, one
+less than the number of remaining edges. A cross edge to $e_x$ gives a
+cycle of length $n$ using the indicated tail.
+\[
+\tablegap\begin{array}{c|cccc}
+\text{cross edge}&rx&rx'&r'x&r'x'\\\hline
+\text{tail}&x y z&x' x z&r' x z&r' x' x
+\end{array}
+\]
+If the path fails, Lemma~\ref{lem:path} and parity force $n=6$ and the
+three remaining edges to be $w$-special. Label the two external neighbors
+of $w$ there $a,b$. The cross edge from $e_x$ to $e_a$ gives a six-cycle.
+\[
+\tablegap\begin{array}{c|cccc}
+\text{cross edge}&xa&xa'&x'a&x'a'\\\hline
+\text{cycle}&x a a' b' b w&x a' b' b w z&x x' a w z y&x x' a' b' b w
+\end{array}
+\]
+Thus no fan has a two-edge path on its three outer vertices.
+
+\newpage
+\head{A triangle on three matching edges.}
+Suppose $x,y,z$ on three distinct edges form a triangle. Delete
+$e_x,e_y$ and seek an eligible path of length $n-4$ from $z$.
+Failure again forces $n=6$, now with four remaining edges forming a
+$z$-special matching. Its three external neighbors $a,b,c$ of $z$
+give the cycle $z a a' b' c' c$.
+
+Given the path, take $(a,b)$ to be either $(x,y)$ or $(y,x)$.
+For the cross edge between $e_r$ and $e_a$, three possibilities close a
+cycle immediately.
+\[
+\tablegap\begin{array}{c|ccc}
+\text{cross edge}&ra'&r'a&r'a'\\\hline
+\text{tail}&a' a b&r' a b&r' a' a
+\end{array}
+\]
+Hence $ra$ must be present for both choices of $a$. The vertex $x$ now
+has a fan with outer vertices $r,y,z$ and edges $ry,yz$.
+Here $e_r\ne e_z$ by eligibility and $e_r$ avoids both deleted edges.
+This contradicts the preceding argument. Every adjacent pair in a
+transversal would form such a triangle with its center, proving (I).
+
+\section{Independence on the mate side}\label{sec:second}
+Return to a fan $x,y,z,w$ with center $x$. Its outer vertices are now
+known to be independent.
+
+\head{Two edges among the mates.}
+Suppose $y'z'$ and $z'w'$ are present. When $n=6$ we already have the
+cycle $x y y' z' w' w$. For $n\ge8$, neither $yw$ nor $y'w'$ can be
+present, the latter because $y',z',w'$ would form a triangle on three
+matching edges. A cross edge between $e_y$ and $e_w$ therefore gives $yw'$
+after possibly exchanging $y,w$.
+
+Delete $e_x,e_y,e_z$ and seek a path from $w'$ of length $n-5$.
+There are $n-3$ edges left. If the path exists, use the following tails.
+\[
+\tablegap\begin{array}{c|cccc}
+\text{cross edge}&rx&rx'&r'x&r'x'\\\hline
+\text{tail}&x y y' z'&x' x z z'&r' x z z'&r' x' x y
+\end{array}
+\]
+The last tail closes via $yw'$. Otherwise $n-5$ is odd and at least
+three, so Lemma~\ref{lem:path} forces $n=8$ and the remaining five
+edges to be $w$-special. The mates of any three external neighbors of
+$w$ there form a forbidden triangle. Hence two adjacent edges among
+the mates of a fan are impossible.
+
+\newpage
+\head{One edge among the mates.}
+Suppose $y'z'$ is present. Neither $w'y'$ nor $w'z'$ is present by
+the preceding argument. Also $w$ cannot see both $y'$ and $z'$, since
+this would create a triangle on three matching edges. Exchange $y,z$
+if needed so $wy'$ is absent. The only possible cross edge from $e_y$
+to $e_w$ is then $yw'$. From $e_z$ to $e_w$ we have at least one of
+\[
+\text{(A)}\quad wz' \qquad\qquad \text{(B)}\quad w'z .
+\]
+Delete $e_y,e_z,e_w$ and seek an eligible path from $x$ of length $n-5$.
+If it exists, the following tails finish the proof in both cases.
+\[
+\tablegap\begin{array}{c|cccc}
+\text{cross edge}&rz&rz'&r'z&r'z'\\\hline
+\text{(A)}&z z' y' y&z' w w' y&r' z z' w&r' z' y' y\\
+\text{(B)}&z z' y' y&z' z w' w&r' z w' w&r' z' y' y
+\end{array}
+\]
+For instance, the second column in (A) uses $rz'$, $z'w$, $ww'$,
+$w'y$ and $yx$, adding exactly five edges. If the path fails for
+$n\ge8$, we again have $n=8$, now with an $x'$-special matching of
+size five, giving a forbidden triangle.
+
+\head{The remaining six-cycle case.}
+For $n=6$ there are only three edges left. Case (A) gives
+$x y w' w z' z$ directly. In case (B), failure at length one means $x$
+has no external neighbor on those three edges. On each of the other two
+edges choose a neighbor of $x'$ and call these $a',b'$. If $y$ sees
+both $a,b$, use the cycle $y a a' x' b' b$. Otherwise take
+$c\in\{a,b\}$ with $yc$ absent. The cross edge from $e_c$ to $e_y$ gives
+one of the following cycles.
+\[
+\tablegap\begin{array}{c|ccc}
+\text{cross edge}&c'y&c'y'&cy'\\\hline
+\text{cycle}&x x' c' y w' w&x x' c' y' z' z&x x' c' c y' y
+\end{array}
+\]
+All possibilities contradict the absence of $C_n$. If a transversal of
+size at least three had two adjacent mates, take the corresponding two
+representatives and any third one. Their fan gives precisely the
+contradiction just proved. This proves (II).
+
+\head{Where the size matters.}
+Deleting three edges leaves $2k-3$, which is at least five only for
+$k\ge4$. The length-one case uses the two other edges of the remaining
+matching separately. No estimate for a larger matching was used there.
+
+\newpage
+\section{Closing the cycle and proving sharpness}
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Start with any edge $xx'$ of $M$. Each of the other $2k-1$ edges sends
+a cross edge to $x$ or to $x'$. Thus one of these vertices, say $x$, sees
+at least $k$ distinct other edges. Pick one neighbor on each of $k$ such
+edges. This gives a transversal $W$ of size $k$. Under our assumption of
+no $C_n$, both $W$ and $W'$ are independent by (I) and (II).
+
+For $u,v\in W$ write $u\to v$ if $u'v$ is an edge. For each pair of
+distinct representatives at least one of $u\to v$ and $v\to u$ holds,
+since the two same-side cross edges are excluded. Order $W$ as a directed
+path by insertion. Given the order of the earlier vertices, insert a new
+vertex before the first one it points to, or at the end if it points to
+none. Its predecessor, if any, must point to it.
+
+With the resulting order $u_1,\ldots,u_k$, take
+\[
+ x\,u_1\,u_1'\,u_2\,u_2'\,\cdots\,u_{k-1}\,u_{k-1}'\,u_k\,x .
+\]
+All $1+2(k-1)+1=2k$ vertices before the final $x$ are distinct. The
+arrows give the transitions from a mate to the next representative, and
+$x$ sees both ends. This is the required contradiction.
+\end{proof}
+
+\head{Attainment for every $k\ge3$.}
+Attach one private leaf to each vertex of $K_{2k-1}$. The pendant edges
+are disjoint and their core endpoints are pairwise adjacent. Every cycle
+avoids all leaves, so it has length at most $2k-1$. This realizes the
+bound on $4k-2$ vertices.
+
+\head{Why $k=2$ fails.}
+Take the $x$-special graph on four matching edges shown below. The four heavy edges are $xx'$, $aa'$, $bb'$ and $cc'$. They form a matching in a strong clique. The three arms connect to
+$x$, and the far ends form a triangle.
+
+\begin{center}
+\begin{minipage}[c]{.53\linewidth}
+\centering
+\setlength{\unitlength}{1pt}
+\begin{picture}(222,107)(-2,-16)
+\thinlines
+\put(46,36){\line(3,2){54}}
+\put(46,36){\line(1,0){54}}
+\put(46,36){\line(3,-2){54}}
+\put(154,36){\line(1,1){36}}
+\put(154,36){\line(1,-1){36}}
+\put(190,0){\line(0,1){72}}
+\linethickness{1.6pt}
+\put(10,36){\line(1,0){36}}
+\put(100,72){\line(1,0){90}}
+\put(100,36){\line(1,0){54}}
+\put(100,0){\line(1,0){90}}
+\put(10,36){\circle*{5}}\put(46,36){\circle*{5}}
+\put(100,72){\circle*{5}}\put(100,36){\circle*{5}}\put(100,0){\circle*{5}}
+\put(190,72){\circle*{5}}\put(154,36){\circle*{5}}\put(190,0){\circle*{5}}
+\put(10,48){\makebox(0,0){$x'$}}\put(46,48){\makebox(0,0){$x$}}
+\put(100,83){\makebox(0,0){$a$}}\put(100,46){\makebox(0,0){$b$}}
+\put(100,-10){\makebox(0,0){$c$}}
+\put(199,78){\makebox(0,0){$a'$}}\put(151,49){\makebox(0,0){$b'$}}
+\put(199,-6){\makebox(0,0){$c'$}}
+\end{picture}
+\end{minipage}\hfill
+\begin{minipage}[c]{.45\linewidth}
+A cycle avoiding $x$ lies in the triangle after the leaves are discarded.
+A cycle through $x$ must traverse two different arms of length two and
+at least one edge between their ends. Its length is at least five.
+Thus the graph has no $C_4$.
+\end{minipage}
+\end{center}
+
+\newpage
+\section{Why the choice of representatives matters}\label{sec:choice}
+The starting point is Lemma~4.3 of Cho, Choi, Kim and Park~\cite{cckp}.
+Our $k$ is their $m$. The restriction to one endpoint on each edge
+other than $xx'$ leaves $x'$ itself unrestricted if one begins with
+all neighbors in $V(M)$. We remove $e_x$ before taking neighbors.
+Even with that repair, a maximum transversal need not select a
+particular neighbor that appears later in the argument.
+
+\head{A twelve-vertex example.}
+Use vertices $0,\ldots,11$ and take the six consecutive pairs
+$\{2i,2i+1\}$, $0\le i<6$, as $M$. Besides these edges, include
+\[
+\begin{gathered}
+02,\ 04,\ 06,\ 19,\ \{1,11\},\ 35,\ 57,\ 37,\ 34,\ \{9,11\},\\
+\text{and all six edges between }\{2,4,6\}\text{ and }\{9,11\}.
+\end{gathered}
+\]
+Here $ij$ joins single-digit vertices. Each pair other than $01$ meets a
+neighbor of $0$ or $1$. The triangle on $3,5,7$ links $23,45,67$ to one
+another. The six cross edges link these three pairs to the last two. The edge $\{9,11\}$ connects those last pairs. Thus $M$ is a
+strong clique.
+
+At $0$ the unique maximum transversal is $\{2,4,6\}$, whose mates
+form the triangle. At $3$ the external neighbors are $4,5,7$. Since
+$4$ and $5$ are mates, the full list of maximum choices is
+\[
+\tablegap\begin{array}{c|c|l}
+W& |W| & G[W]\\\hline
+\{4,7\}&2&\text{two isolated vertices}\\
+\{5,7\}&2&\text{one edge}
+\end{array}
+\]
+The triangle therefore does not force an edge inside a preselected
+maximum transversal at $3$. The graph contains the six-cycle
+$0{-}2{-}3{-}5{-}7{-}6{-}0$. The issue is the choice step in Claim~4.5.
+
+That step is used for $k\ge4$. To reach this range, add $2k-6$ disjoint
+new matching edges. Select one end of each, make the selected ends a
+clique and join each to $1,2,4,6,9,11$. This supplies all required cross
+edges and leaves the neighborhoods of $0$ and $3$ unchanged.
+
+\head{Formalization.}
+The Lean library \mc{MathProofs.StrongCliqueMatching} proves
+Theorem~\ref{thm:main} as \mc{CCKP43.cckp\_lemma43\_cycle}, using
+line-graph distance and a Mathlib cycle of exactly the specified length.
+The proof follows the corrected argument in the project dossier for
+PR~153 and adapts the standalone development from PR~188.
+The result concerns matchings within strong cliques. A bound on the
+total size of a strong clique in terms of maximum degree requires further
+arguments.
+
+\begin{thebibliography}{1}
+\bibitem{cckp} E.-K. Cho, I. Choi, R. Kim and B. Park.
+\emph{The strong clique number of graphs with forbidden cycles}.
+arXiv:2003.10139v1, Section 4, pp.~10--13.
+\url{https://arxiv.org/pdf/2003.10139v1}
+\end{thebibliography}
+\end{document}

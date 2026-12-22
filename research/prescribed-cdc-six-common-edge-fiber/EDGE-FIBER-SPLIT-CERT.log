@@ -1,0 +1,15 @@
+universal fixed splits (0,3,2) (1,2,3)
+minimum menu 1 masks 1 2 from 6 inclusion minima
+DONE 3 5 gate 832216 sum-pass 832216 sum-fail 0 fail-with-all-caps 0
+universal fixed splits (0,2,3) (9,3,2)
+minimum menu 1 masks 1 512 from 6 inclusion minima
+DONE 3 12 gate 3670512 sum-pass 3670512 sum-fail 0 fail-with-all-caps 0
+universal fixed splits
+minimum menu 1 masks 512 16384 from 5 inclusion minima
+DONE 3 13 gate 1311352 sum-pass 1311352 sum-fail 0 fail-with-all-caps 0
+universal fixed splits (0,1,4) (0,2,3)
+minimum menu 1 masks 1 2 32 4096 8192 16384 from 1 inclusion minima
+DONE 3 7 gate 1468608 sum-pass 1468608 sum-fail 0 fail-with-all-caps 0
+universal fixed splits
+minimum menu 1 masks 1 16384 from 8 inclusion minima
+DONE 7 11 gate 289733 sum-pass 289733 sum-fail 0 fail-with-all-caps 0

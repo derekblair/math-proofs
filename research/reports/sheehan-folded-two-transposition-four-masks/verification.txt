@@ -1,0 +1,5 @@
+219905 exact masks surveyed; all four usable masks at 23 unequal/equal cases, and balanced explicit covers through m=250
+all 252 general sparse two-swap placements through length20
+'MaskArithmetic.one_toggle_bound' depends on axioms: [propext, Quot.sound]
+'MaskArithmetic.two_toggle_bound' depends on axioms: [propext, Quot.sound]
+'MaskArithmetic.crossed_witness' depends on axioms: [propext, Quot.sound]

@@ -1,0 +1,6 @@
+{"degree":5,"baseDegree":1,"relativeDegree":5,"pairs":15,"witness":{"y":2,"m":2,"n":9,"left":12,"right":25}}
+{"degree":6,"baseDegree":2,"relativeDegree":3,"pairs":15,"witness":{"y":3,"m":3,"n":13,"left":43,"right":29}}
+{"degree":9,"baseDegree":1,"relativeDegree":9,"pairs":255,"witness":{"y":2,"m":2,"n":4,"left":185,"right":140}}
+{"degree":9,"baseDegree":3,"relativeDegree":3,"pairs":63,"witness":{"y":12,"m":12,"n":144,"left":88,"right":279}}
+{"degree":10,"baseDegree":2,"relativeDegree":5,"pairs":255,"witness":{"y":3,"m":3,"n":13,"left":177,"right":645}}
+{"degree":12,"baseDegree":4,"relativeDegree":3,"pairs":255,"witness":{"y":2,"m":2,"n":16,"left":2829,"right":332}}

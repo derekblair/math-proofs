@@ -1,0 +1,2 @@
+'UpwardProfiles.terminal_of_minimal' does not depend on any axioms
+'TwoHeavyClosure.two_heavy_any_depth' depends on axioms: [propext, Quot.sound]

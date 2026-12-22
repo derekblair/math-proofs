@@ -1,0 +1,4 @@
+exact hereditary K-free rooted states 118 accepted fork transitions 252
+states by actual support size [(1, 3), (2, 9), (3, 106)]
+largest minimal representative by support size [(1, 1), (2, 5), (3, 19)]
+minimum relaxation rounds 2 full support three largest literal representative ((((((2, 0), 1), ((1, 0), 2)), (2, 1)), 0), 0)

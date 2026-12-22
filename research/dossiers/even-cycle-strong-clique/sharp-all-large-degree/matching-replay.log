@@ -1,0 +1,33 @@
+Lean 4.34.1, Mathlib d13f23b723b8a846827a245b89c10fc7d3f11612; exit 0.
+Combined stdin SHA256 2ea0db50c11bdbdccc215f3ed58829f9e9adfd6d09aadfb66427f828069c8797.
+'StrongCliqueWeighted.exists_even_path' depends on axioms: [propext, Classical.choice, Quot.sound]
+'StrongCliqueWeighted.exists_even_path_fintype' depends on axioms: [propext, Classical.choice, Quot.sound]
+'StrongCliqueWeighted.red_extend' depends on axioms: [propext, Classical.choice, Quot.sound]
+'StrongCliqueWeighted.adjacent_change_or_constant' depends on axioms: [propext, Classical.choice, Quot.sound]
+'StrongCliqueWeighted.cycle_of_long_red' depends on axioms: [propext, Classical.choice, Quot.sound]
+'StrongCliqueWeighted.cycle_of_maximal_short_red' depends on axioms: [propext, Classical.choice, Quot.sound]
+'StrongCliqueWeighted.exists_weighted_cycle' depends on axioms: [propext, Classical.choice, Quot.sound]
+<stdin>:581:30: warning: `if_true` has been deprecated: Use `ite_true` instead
+<stdin>:580:25: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+<stdin>:592:19: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+<stdin>:594:19: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+'StrongCliqueWeighted.red_path_forces_cycle' depends on axioms: [propext, Classical.choice, Quot.sound]
+'StrongCliqueWeighted.weight_as_length_plus_doubled' depends on axioms: [propext, Classical.choice, Quot.sound]
+'StrongCliqueWeighted.twice_doubled_le_weight' depends on axioms: [propext, Quot.sound]
+<stdin>:680:32: warning: `if_true` has been deprecated: Use `ite_true` instead
+<stdin>:692:23: warning: `if_true` has been deprecated: Use `ite_true` instead
+'StrongCliqueWeighted.lift_weighted_walk' depends on axioms: [propext, Quot.sound]
+'StrongCliqueWeighted.cycle_lift' depends on axioms: [propext, Classical.choice, Quot.sound]
+'StrongCliqueWeighted.complete_core_of_no_cycle' depends on axioms: [propext, Classical.choice, Quot.sound]
+'StrongCliqueWeighted.ambient_complete_core_of_no_cycle' depends on axioms: [propext, Classical.choice, Quot.sound]
+'StrongCliqueWeighted.linear_cutoff_arithmetic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'StrongCliqueWeighted.zigzag_to_hub' depends on axioms: [propext, Classical.choice, Quot.sound]
+'StrongCliqueWeighted.cycle_of_two_star_cross' depends on axioms: [propext, Classical.choice, Quot.sound]
+'StrongCliqueWeighted.common_neighbors_of_two_heavy' depends on axioms: [propext, Classical.choice, Quot.sound]
+'StrongCliqueWeighted.heavy_core_is_complete' depends on axioms: [propext, Classical.choice, Quot.sound]
+'StrongCliqueWeighted.replace_maximum_matching' depends on axioms: [propext, Classical.choice, Quot.sound]
+'StrongCliqueWeighted.free_not_selected' depends on axioms: [propext, Classical.choice, Quot.sound]
+'StrongCliqueWeighted.no_three_augment' depends on axioms: [propext, Classical.choice, Quot.sound]
+'StrongCliqueWeighted.no_five_augment' depends on axioms: [propext, Classical.choice, Quot.sound]
