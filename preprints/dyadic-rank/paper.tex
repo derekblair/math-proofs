@@ -2321,8 +2321,8 @@ the numerator matrix with charge at most
 \]
 The first term counts the uniform cubic feeds once per prime.
 The second includes the laid CRT accesses per entry. This is a separate
-table construction from supplied supports. Using these feeds in the
-archive and proving the full bit-time bound remain open.
+table construction from supplied supports. Section 38 uses these feeds in
+the archive. The full bit-time bound remains open.
 
 \head{Controller width.}
 Let $\ell$ denote bit length and $k=\ell(\ell(n))+\ell(\ell(R))+\ell(p)$.
@@ -2331,5 +2331,67 @@ Multiply the larger by $\ell(R)$ and compare with $\ell(n)$ by carry.
 The product fits by the sum of the operand lengths. This adds
 $2k+2k\ell(p)$ columns to Section 6 (\code{TileController.compileWords\_spec}).
 Lengths and concatenation of fields are wiring.
+\endgroup
+
+\page{Rank checks and signed injection from slots}
+\begingroup\small
+\head{Changing the multiplier.}
+The proof of Section 37 uses a square kernel only through its value on
+canonical words. For $16\ne0$ use Section 36 with zero padding at
+each multiplication. Write $V$ for its square cost and $c_j=\lceil
+\log_4(2^j)\rceil$. On the same admissible inputs the result is still
+the determinant, rank and adjugate (\code{Rank48.analyze48\_ok}).
+With $P,M$ as before, the new solve cost satisfies
+\[
+ T_0=2bM,\qquad T_{j+1}=2T_j+7V(c_j)+(4\cdot4^j+1)P.
+\]
+For $j\le 2i$ the last two terms together cost at most $516\cdot48^iP$.
+Pairing successive levels gives $T_{2i}\le(2b+600)48^iP$.
+Including repair, both solves and output, the bound is
+$(8b+3442)48^{\lfloor m/2\rfloor}P$ (\code{Rank48.analysisCost\_le}).
+Since $48\le4^{14/5}$, the dimension exponent is at most $14/5$.
+A recursive guard checks both children and tests each leading
+determinant on words. Allow a whole solve per node for its local work.
+Including the guard, the accepted branch costs at most
+$(28b+12022)48^{\lfloor m/2\rfloor}P$ (\code{Rank48.guardedCost\_le}).
+
+\head{Arbitrary nullity.}
+For a square $A$ of order $d$, let $D$ have ones at diagonal positions
+in $S$ and zeros elsewhere. Check four supplied matrices by testing
+$LAR=D$ and $UDV=A$. Each product bounds the rank of its result by
+the rank of its middle factor. Hence $\rk A=|S|$. Rank normal form
+and its inverse give such witnesses for every $A$.
+If $|S|+1<d$, both determinant and adjugate vanish. Indeed a nonzero
+cofactor would make a single entry increment invertible, increasing rank
+by at most one. The word check uses four square products and two matrix
+comparisons. For $16\ne0$, \code{RankCertificate.inspect\_ok} handles
+failed checks and smaller deficits by the general word algorithms.
+The guard routes rejected inputs here (\code{SevenWords.adaptive\_ok}).
+Unrestricted pivoting at the smaller exponent remains open.
+
+\head{Setup.}
+Reduce the signed digits of Section 36 and the constant 16 with five
+magnitude bits. Multiply the output digits by the reciprocal of 16.
+For binary squares of order $d$, scan the marked table through
+$\code{searchLimit}(d+18)$ for the first prime above $d+16$. There
+are at least $d+18$ primes in the table and only $d+17$ natural numbers
+below the threshold $d+17$. The resulting lifted product is exact
+(\code{Rank48.binaryProduct\_ok}). These setup costs are separate from
+$V$. For Section 37, count the canonical bit lists of $n,R,p$ and
+then those of the first two lengths. Each count on $x$ adds at most
+$\ell(x)\ell(\ell(x))$ columns (\code{TileController.compileBits\_spec}).
+This assumes delimited lists and leaves wiring free.
+
+\head{Injection.}
+Scan the panel tries for supports, form the uniform table of Section 37
+and pack its signed entries in winner order. The resulting panel agrees
+with Section 36 (\code{Cache.Slots.saveRun\_spec}). Run the injection
+sieve on these stores with the diagonal excluded. Each leaf uses grid moments
+at odd primes and the original count at two.
+The result is the signed injection sum on loopless lists. For symmetric
+lists and unit weights, division by $2p!$ gives the distinct edge sets
+for $p\ge3$ (\code{Cache.Slots.copies\_spec}). The sieve counter excludes
+leaf contractions. The panel bound covers uniform feeds and recovery.
+It excludes the dense support scan, selection, determinant and storage.
 \endgroup
 \end{document}
