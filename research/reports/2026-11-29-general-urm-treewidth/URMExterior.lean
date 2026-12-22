@@ -247,3 +247,115 @@ theorem Trace.liftOn (tr : Trace w b g l r) (out : Exterior g b q)
 end URMForestLift.Reduction
 #print axioms URMForestLift.Reduction.onlyOther
 #print axioms URMForestLift.Reduction.Trace.liftOn
+
+namespace URMForestLift.Reduction
+variable {E F V W : Type} [LinearOrder E] [LinearOrder V] [LinearOrder W]
+    {g r : Tree E V} {b : Finset V} {w : E → W} {l : List (V × Option E)}
+    {q : F → V × V} {v : F → W} {s : E ⊕ F → Prop}
+
+theorem Trace.activeSub (tr : Trace w b g l r) :
+    ∀ j : E ⊕ F, active r j → active g j := by
+  rintro (e|f) h
+  · exact (Trace.paths g w b tr).1 h
+  · trivial
+
+theorem Trace.recover (tr : Trace w b g l r) (sub : ∀ e, s e → active r e) :
+    (fun j => active r j ∧ reopen g r s j) = s := by
+  funext j
+  have := sub j
+  simp only [reopen]
+  tauto
+
+theorem Trace.loss (tr : Trace w b g l r) (sel : W → Prop) :
+    (∃ j, active g j ∧ ¬ reopen g r s j ∧ sel (Sum.elim w v j)) ↔
+    (∃ j, active r j ∧ ¬ s j ∧ sel (Sum.elim w v j)) := by
+  constructor
+  · rintro ⟨j,h,n,c⟩
+    exact ⟨j,by by_contra a; exact n (.inr ⟨h,a⟩),fun a => n (.inl a),c⟩
+  · rintro ⟨j,h,n,c⟩
+    exact ⟨j,tr.activeSub j h,by unfold reopen; tauto,c⟩
+
+end URMForestLift.Reduction
+#print axioms URMForestLift.Reduction.Trace.activeSub
+#print axioms URMForestLift.Reduction.Trace.recover
+#print axioms URMForestLift.Reduction.Trace.loss
+
+namespace URMForestLift.Reduction
+variable {E F V W : Type} {p p' : E → V × V} {q : F → V × V}
+    {s s' : E → Prop} {k : F → Prop}
+
+/-- Split a glued walk at each exterior step. The last interior run
+is kept open until its other endpoint is known to be on the boundary. -/
+theorem glueWalk (B : V → Prop) (out : ∀ f, B (q f).1 ∧ B (q f).2)
+    (inside : ∀ x, B x → ∀ y, B y → Path p s x y → Path p' s' x y)
+    {x y : V} (hx : B x) (hy : B y)
+    (path : Path (Sum.elim p q) (Sum.elim s k) x y) :
+    Path (Sum.elim p' q) (Sum.elim s' k) x y := by
+  let R := Path (Sum.elim p' q) (Sum.elim s' k)
+  have finish : ∀ u z, B u → B z → R x u → Path p s u z → R x z := by
+    intro u z hu hz pre run
+    exact pre.trans (transport id (fun e he => direct (.inl e) he) (inside u hu z hz run))
+  suffices ∃ u, B u ∧ R x u ∧ Path p s u y by
+    obtain ⟨u,hu,pre,run⟩ := this
+    exact finish u y hu hy pre run
+  clear hy
+  induction path with
+  | refl => exact ⟨x,hx,.refl,.refl⟩
+  | @tail z y _ step ih =>
+    obtain ⟨u,hu,pre,run⟩ := ih
+    obtain ⟨e,he,ends⟩ := step
+    cases e with
+    | inl e => exact ⟨u,hu,pre,run.tail ⟨e,he,ends⟩⟩
+    | inr f =>
+      have both : B z ∧ B y := by
+        rcases ends with ⟨rfl,rfl⟩|⟨rfl,rfl⟩
+        · exact out f
+        · exact (out f).symm
+      exact ⟨y,both.2,(finish u z hu both.1 pre run).tail ⟨.inr f,he,ends⟩,.refl⟩
+
+variable [LinearOrder E] [LinearOrder V] [LinearOrder W]
+    {g r : Tree E V} {b : Finset V} {w : E → W} {l : List (V × Option E)}
+
+theorem Trace.gluedPaths (tr : Trace w b g l r) (out : Exterior g b q)
+    (drop : E → Prop) (hd : ∀ i, drop i → i ∈ r.edges)
+    (t : W) (keep : F → Prop) {x y : V}
+    (hx : x ∈ g.vertices → x ∈ b) (hy : y ∈ g.vertices → y ∈ b) :
+    Path (Sum.elim g.ends q) (Sum.elim (live g w drop t) keep) x y ↔
+    Path (Sum.elim r.ends q) (Sum.elim (live r w drop t) keep) x y := by
+  let B := fun z => z ∈ g.vertices → z ∈ b
+  have outside : ∀ f, B (q f).1 ∧ B (q f).2 := by
+    intro f
+    constructor <;> intro h <;> by_contra n
+    · exact (out _ h n f).1 rfl
+    · exact (out _ h n f).2 rfl
+  have sub : r.vertices ⊆ g.vertices := by
+    clear hx hy out outside B hd
+    induction tr with
+    | stop => exact Finset.Subset.refl _
+    | alone _ _ _ _ ih => exact ih.trans (Finset.erase_subset _ _)
+    | step _ _ _ _ _ _ _ ih => exact ih.trans (Finset.erase_subset _ _)
+  have stay : ∀ (a : Tree E V), a.vertices ⊆ g.vertices → ∀ u z, u ∉ g.vertices →
+      Path a.ends (live a w drop t) u z → u = z := by
+    intro a inc u z hu
+    apply stuck
+    intro e he
+    have h := a.inside e he.1
+    exact ⟨fun eq => hu (eq ▸ inc h.1),fun eq => hu (eq ▸ inc h.2)⟩
+  have same : ∀ u, B u → ∀ z, B z → Path g.ends (live g w drop t) u z ↔
+      Path r.ends (live r w drop t) u z := by
+    intro u hu z hz
+    by_cases a : u ∈ g.vertices
+    · by_cases c : z ∈ g.vertices
+      · exact (Trace.paths g w b tr).2 drop hd t u (hu a) z (hz c)
+      · constructor <;> intro path
+        · rw [stay g (Finset.Subset.refl _) z u c (reversePath path)]
+        · rw [stay r sub z u c (reversePath path)]
+    · constructor <;> intro path
+      · rw [stay g (Finset.Subset.refl _) u z a path]
+      · rw [stay r sub u z a path]
+  exact ⟨glueWalk B outside (fun u h z h' => (same u h z h').mp) hx hy,
+    glueWalk B outside (fun u h z h' => (same u h z h').mpr) hx hy⟩
+
+end URMForestLift.Reduction
+#print axioms URMForestLift.Reduction.glueWalk
+#print axioms URMForestLift.Reduction.Trace.gluedPaths
