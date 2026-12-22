@@ -39,6 +39,7 @@ import MathProofs.DyadicRank.LeafTally
 import MathProofs.DyadicRank.WordStrips
 import MathProofs.DyadicRank.WordBudget
 import MathProofs.DyadicRank.SevenProduct
+import MathProofs.DyadicRank.CandidateIndex
 
 /-! Dyadic cut identities, stored counts and partial bit costs for PR #182.
 See docs/dyadic-rank.md for the remaining implementation obligations. -/

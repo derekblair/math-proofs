@@ -10,6 +10,9 @@ open scoped Classical
 #print axioms DyadicRank.SevenProduct.rate
 #print axioms DyadicRank.SevenProduct.read_grid
 #print axioms DyadicRank.SevenProduct.grid_rate
+#print axioms DyadicRank.Cache.unique_spec
+#print axioms DyadicRank.Cache.merge_spec
+#print axioms DyadicRank.Cache.positions
 
 section
 variable {V : Type} [Fintype V] [DecidableEq V]
@@ -2132,7 +2135,7 @@ open Lean
           used := used.insert ax
         checked := checked + 1
       IO.println s!"{m} {data.constNames.size}"
-  unless modules == 146 && checked > 0 do
+  unless modules == 147 && checked > 0 do
     throwError "Unexpected scope: {modules} modules with {checked} declarations"
   IO.println s!"MODULES={modules} DECLARATIONS={checked} THEOREMS={theorems}"
   IO.println s!"AXIOMS={used.size} NONSTANDARD=0"
