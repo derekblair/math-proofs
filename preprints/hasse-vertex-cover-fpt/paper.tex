@@ -228,8 +228,6 @@ algebraic stages. It also checks Boolean stack code with proved
 transition bounds for the core orders, the type census, word arithmetic,
 determinants and the grid filter, with its tables, grid size and width
 laid down from the core length and the number of labels. One controller
-runs the order stage and the big-endian readout; its proved uniform bound
-reduces the headline to a consumer that adds each core order's term, a
-natural number. Lean verifies grid selection, signed target shifts and interpolation on stacks. It checks polynomial-time record construction for empty cores and exact Cramer division in general. Recursive solves on stacks remain open. The recurrence follows G. Casale's
+runs the order stage and readout. Its time bound assumes a bounded flow adding each order's term. Lean verifies grid selection, signed target shifts and interpolation on stacks. It verifies exact Cramer division and the sample loop given a width and a point solver. For general cores, constructing that width and running recursive solves on stacks remain open. The recurrence follows G. Casale's
 class-oriented method of moments.}
 \end{document}
