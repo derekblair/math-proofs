@@ -81,4 +81,38 @@ theorem pts_assignments {L : α → List V} (h : PTS M L)
         (reverse_size _).le) _)) _
   · rw [fold_extend,List.reverse_reverse]
 
+/-- Unary padding pays for the number of trials, independently of vertex codes. -/
+abbrev Trials (V : Type) := {q : List V × ℕ // 3^q.1.length ≤ q.2}
+
+instance : Code (Trials V) := Code.via Subtype.val Subtype.val_injective
+
+def smallSides (m : ℕ) (p : Pattern V) :=
+  decide (4*p.1.length ≤ 3*m ∧ 4*p.2.length ≤ 3*m)
+
+theorem pts_trials : PTS M fun q : Trials V =>
+    (assignments q.val.1).filter (smallSides q.val.1.length) := by
+  have v : PTS M fun q : Trials V => q.val :=
+    (PTS.ident (M := M)).recode (g := fun q : Trials V => q.val) fun _ => rfl
+  have p := pts_assignments v.fst' (v.snd'.2.mono fun q => q.property.trans
+    (by rw [csize_nat]; exact Nat.le_succ _))
+  have b := (PTS.const 3).mul (PTS.length' (pts_up (β := Pattern V) v.fst'))
+  refine (PTS.filter₂ (P := fun (a : Trials V) (p : Pattern V) => decide (4*p.1.length ≤ 3*a.val.1.length) && decide (4*p.2.length ≤ 3*a.val.1.length)) p ((PTS.le' ((PTS.const 4).mul (PTS.length' PTS.snd.fst')) b).and'
+    (PTS.le' ((PTS.const 4).mul (PTS.length' PTS.snd.snd')) b))).of_eq fun q => ?_
+  unfold smallSides
+  congr 1
+
+omit [Code V] in
+theorem tryPattern_filter [DecidableEq V] (xs : List V) (G : V → V → Prop)
+    [DecidableRel G] (k : ℕ) (D W : Finset V) (ps : List (Pattern V)) :
+    (ps.filter (smallSides W.card)).findSome? (tryPattern xs G k D W) =
+      ps.findSome? (tryPattern xs G k D W) := by
+  induction ps with
+  | nil => rfl
+  | cons p ps ih =>
+    by_cases h : 4*p.1.length ≤ 3*W.card ∧ 4*p.2.length ≤ 3*W.card
+    · simp [List.filter,smallSides,h,List.findSome?] at ih ⊢
+      rw [ih]
+    · simp [List.filter,smallSides,h,List.findSome?,tryPattern] at ih ⊢
+      exact ih
+
 end HasseJump.Frontier
