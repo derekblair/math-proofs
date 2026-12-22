@@ -47,3 +47,4 @@ import MathProofs.HasseJump.WidthCheck
 import MathProofs.HasseJump.Split
 import MathProofs.HasseJump.Construct
 import MathProofs.HasseJump.Terminal
+import MathProofs.HasseJump.PatternCost

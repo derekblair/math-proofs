@@ -1,6 +1,17 @@
 import Lean.Util.CollectAxioms
 import MathProofs.HasseJump
 
+open HasseJump.Frontier in
+#eval show IO Unit from do
+  let ps := assignments [0,1,2,3]
+  unless ps.length == 81 && (ps.filter (smallSides 4)).length == 79 do
+    throw (IO.userError "incorrect ternary screening")
+  let g := [[false,true],[]]
+  let E := network [0,1] (fun i j => HasseJump.entry g i j) 1 {0,1}
+  unless E.length == 6 && E.drop 2 ==
+      [((0,true),(1,false)),((1,true),(0,false)),((0,true),(1,false)),((1,true),(0,false))] do
+    throw (IO.userError "incorrect adjacency copies")
+
 #eval show IO Unit from do
   let xs := List.finRange 12
   let path := fun x y : Fin 12 => x.val + 1 = y.val
@@ -840,5 +851,5 @@ open Lean
           unless seen.contains a do seen := seen.push a
       if (`MathProofs.HasseJump).isPrefixOf name then
         IO.println s!"checked {name} {data.constNames.size} {thms - before}"
-  if mods != 101 || decls == 0 then throwError "Expected 101 project modules, found {mods}"
+  if mods != 102 || decls == 0 then throwError "Expected 102 project modules, found {mods}"
   IO.println s!"modules={mods} declarations={decls} theorems={thms} axioms={seen}"

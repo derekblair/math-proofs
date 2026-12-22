@@ -198,5 +198,48 @@ theorem grow_size (Q : Finset V) (n : ℕ) (E : Network V) (R : List V)
           obtain ⟨a,b⟩ := e
           simp [add_comm]
 
+abbrev Port := ℕ × Bool
+
+private theorem pts_portEq {X Y : α → Port} (x : PTS M X) (y : PTS M Y) :
+    PTS M fun a => decide (X a = Y a) := by
+  refine ((PTS.eq' x.fst' y.fst').and' (PTS.cond' x.snd' y.snd' y.snd'.not')).of_eq
+    fun a => ?_
+  simp only [Prod.ext_iff]
+  cases (X a).2 <;> cases (Y a).2 <;> simp
+
+theorem pts_portMem {L : α → List Port} {X : α → Port} (l : PTS M L) (x : PTS M X) :
+    PTS M fun a => decide (X a ∈ (L a).toFinset) := by
+  refine (pts_anyB l (pts_portEq PTS.snd (pts_up x))).of_eq fun a => ?_
+  apply Bool.eq_iff_iff.mpr
+  simp
+
+omit [DecidableEq V] in
+theorem pts_first {L : α → List V} {P : α → V → Bool}
+    (l : PTS M L) (p : PTS M fun q : α × V => P q.1 q.2) (d : V) :
+    PTS M fun a => (((L a).find? (P a)).isSome, ((L a).find? (P a)).getD d) := by
+  refine ((pts_anyB l (F := fun q => P q.1 q.2) p).pair
+    (PTS.getD' (PTS.filter₂ l p) (PTS.const 0) d)).of_eq fun a => ?_
+  induction L a with
+  | nil => rfl
+  | cons x xs ih =>
+    cases h : P a x <;> simp [List.find?,List.filter,h,List.any] at ih ⊢
+    exact ih
+
+theorem pts_sink {R Q : α → List Port} (r : PTS M R) (q : PTS M Q) :
+    PTS M fun a =>
+      let x := (R a).find? fun v => decide (v ∈ (Q a).toFinset)
+      (x.isSome,x.getD (0,false)) :=
+  pts_first r (pts_portMem (pts_up q) PTS.snd) _
+
+theorem pts_crossing {R : α → List Port} {E : α → Network Port}
+    (r : PTS M R) (e : PTS M E) :
+    PTS M fun a =>
+      let x := (E a).find? (crosses (R a).toFinset)
+      (x.isSome,x.getD ((0,false),(0,false))) := by
+  refine pts_first e ?_ _
+  refine ((pts_portMem (pts_up r) PTS.snd.fst').and'
+    (pts_portMem (pts_up r) PTS.snd.snd').not').of_eq fun a => ?_
+  simp [crosses]
+
 end Residual
 end HasseJump.Frontier
