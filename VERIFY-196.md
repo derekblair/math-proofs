@@ -1,6 +1,6 @@
 # PR #196 · Finding versus counting minimum-jump extensions at bounded Hasse treewidth
 
-**PARTIAL, tranche 8 (22 December 2026 UTC, Lean inputs at `99036fb877`).** [Tranche 8](#tranche-8) adds weighted exhaustive witness search, a binary accumulator bound, a costed automatic chain schedule, a certificate validator, source-batch cancellation, conditioned ranking and the pathwidth bound. The headline algorithm remains open.
+**PARTIAL, tranche 8 (22 December 2026 UTC, Lean inputs at `e848b28ce4`).** [Tranche 8](#tranche-8) adds weighted exhaustive witness search, a binary accumulator bound, a costed automatic chain schedule, a certificate validator, source-batch cancellation, conditioned ranking the pathwidth bound and the star-modulator construction. The headline algorithm remains open.
 
 **Tranche 7 (22 December 2026 UTC, Lean inputs at `1f00963fc7`).** [Tranche 7](#tranche-7) includes cover construction in the time bound from the order matrix and replaces coded input size by vertex count. The result includes empty orders. The unweighted programme still requires a valid schedule.
 
@@ -29,7 +29,7 @@
 | Two-level split is parsimonious | **Proved.** `minJumpCount (LiftRel (Covers lt)) univ = extCount lt univ`; on codes `minJumpCountCode (liftCode P) = P.count`. | `minJumpCount_lift`, `minJumpCountCode_lift`, `minJumpCount_map` |
 | Preserves bounded Hasse treedepth | **Proved**: at most twice. | `treedepthLE_lift`, `td_liftCode` |
 | Preserves bounded Hasse treewidth | **Proved** for the coded lift, at most `2t+1`. | `tw_liftCode` |
-| Preserves bounded pathwidth and forest modulators | **Pathwidth proved**, at most `2t+1`. The modulator remains open. | `pw_liftCode` |
+| Preserves bounded pathwidth and forest modulators | **Proved** for pathwidth and deletion to stars. The lift has pathwidth at most `2t+1` and deleting both copies leaves trees of diameter at most five. | `pw_liftCode`, `star_modulator_lift` |
 | Bipartite ETH lower bound attributed to Philip–Vågset; separate six-cycle derivation | **Written only.** The attribution is in the note and was kept; no firstness is claimed. | Replay `jump_has_tw_eth_c6_replay.py`: 70 digraphs — passes. |
 | Lean checks rational join gluing | **Verified.** | `JumpPreorderGlue.lean`, 4 theorem queries, standard axioms |
 | Full exact height-two optimal-order bijection | **Verified.** `JumpPairLift.orderEquiv` is a bijection between dense position maps respecting `P` and dense maximum-bump orders of the lift. It speaks about position maps; new in the library: position maps and list extensions are inverse readings of the same extensions (`extPosEquiv`, `card_extPos`, `bumpPosEquiv`). | `JumpPairLift.lean`, `JumpPairLift.Dense` |
@@ -71,7 +71,7 @@ The [audit](lean/HasseJumpAudit.lean) restates the definitions by `rfl` and `Iff
 
 **G1 (open, reduced). The algorithm.** Proved in tranches 2 to 4: the path-block lemma in its labeling form (the objective), gluing along a bag (the join step), the states and the recurrence as definitions, the bridge between the programme's positions and the elements, the preservation of the invariant `Correct` by `init`, `forgetTab`, `join` and `arcStep`, `run = maxBumps` on a schedule of an elimination forest of the cover graph, without weights; the bound `b^b 4^b` on the number of states (`length_allStates_le`) and on the tables (`length_store_le`); and, in every cost model, the time `C ((d+6)^(2d+8) + 1)^E (s+1)^E` of the programme on coded inputs with its universes computed, FPT in the depth `d` of the supplied schedule (`runSched_time`, `fpt_runSched`), with its value the greatest number of bumps (`runSched_eq_maxBumps`). Still open: the running time $2^{O(t\log t)}\operatorname{poly}(n)$ in the treewidth `t` of the Hasse diagram (the depth bound does not imply it: treedepth can exceed treewidth by a factor `log n`; the schedule from a decomposition of height h has bag size bounded by h(t+1)), costing a width-controlled decomposition, forest and schedule, costing certificate validation, recovering witnesses from the tables and implementing and costing the weighted programme. Tranche 6 proves contraction and the weighted objective. Tranche 7 includes cover preprocessing and bounds the input size by 12(n+1)³.
 
-**G2 (partly proved).** The lift has Hasse treewidth at most `2t+1` by doubling bags. The same bound holds for pathwidth. The modulator of size `2K` to forests of diameter at most five remains written only.
+**G2 (structural bounds proved).** The lift has Hasse treewidth at most `2t+1` by doubling bags. The same bound holds for pathwidth. A supplied deletion set of size K leaving designated stars gives a deletion set of size 2K leaving forests of component diameter at most five. This is a structural result on the abstract lift. The separate hardness reduction from #194 and the cost of producing a coded modulator remain outside this result.
 
 **G3 (closed).** `tw_le_td` and `fpt_of_w1_of_minJump_tw` give the treewidth implication for counting in every cost model.
 
@@ -381,4 +381,6 @@ On nibbles on 22 December 2026 UTC the run requested the global build lock at 13
 
 [Treewidth](lean/MathProofs/HasseJump/Treewidth.lean) shares the doubled bags between treewidth and pathwidth. A single bag gives existence and a chain of bag nodes stays a chain (`pw_liftCode`).
 
-The [paper](preprints/hasse-jump-treewidth/paper.pdf) has 12 pages. Two cached Tectonic runs gave identical PDFs, SHA-256 `c55fb0a56ee4ef30b72fbf4922739763643745742fcb610a2c094cc813772686`. The existing underfull box at line 104 remains.
+[StarLift](lean/MathProofs/HasseJump/StarLift.lean) uses a supplied centre map for the residual stars. In a nonempty induced subset of minimum degree two, every copy would need a nonprivate neighbour. A leaf has only one copy incident to its lifted spoke, so its other copy cannot belong to the subset. The first then has degree at most one, a contradiction. This proves the leaf characterization of forests. Two connected survivors have the same projected centre and each is at most two steps from one of its copies. The private centre pair supplies the fifth step (`star_modulator_lift`).
+
+The [paper](preprints/hasse-jump-treewidth/paper.pdf) has 12 pages. Two cached Tectonic runs gave identical PDFs, SHA-256 `45907a7ec338adc7b013a6762c6de882fa02b63cba8cbd505476c47477430b9d`. The existing underfull box at line 104 remains.

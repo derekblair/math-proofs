@@ -236,6 +236,15 @@ The coded two-level lift of an order of Hasse treewidth $t$ has Hasse treewidth 
 Put both copies of every bag member in that bag. Each copy inherits the original occurrences. Private pairs occur together at their home, and each lifted cover has a bag witnessing the original cover. The new bags have size at most $2(t+1)$. If the bag nodes form a single chain, doubling preserves that chain. A single bag containing all vertices ensures a path decomposition exists.
 \end{proof}
 
+\begin{theorem}[star deletion]
+Suppose deleting $K$ vertices from the cover graph leaves stars with designated centres, allowing isolated vertices. In the two-level lift, deleting both copies of those vertices removes $2K$ vertices and leaves a forest with component diameters at most five (\lean{star\_modulator\_lift}).
+\end{theorem}
+\begin{proof}
+Each surviving copy reaches a copy of its centre in at most two steps, using its private edge if needed to reach the end of the lifted spoke. Adjacent copies have the same designated centre after projection, hence so do connected copies. At most one private edge joins their two centre copies, giving a walk of length at most five.
+
+For the forest claim, take a nonempty subset of survivors and suppose every member has two distinct neighbours in the subset. Each member then has a nonprivate neighbour, so the subset contains a copy of a leaf distinct from its centre. Only one copy of this leaf can have a nonprivate neighbour, since the spoke has just one orientation. The other copy must therefore be absent. The remaining copy has at most one neighbour in the subset, a contradiction. Thus every nonempty induced subgraph has a vertex of degree at most one, the leaf characterization of a forest.
+\end{proof}
+
 \begin{theorem}
 A decomposition of width at most $t$ and height at most $h$ gives an elimination forest of depth at most $B=h(t+1)$ and a schedule with at most $B$ positions per bag. For a coded strict order on $n$ elements there exists such a schedule on which \lean{runOrder} computes the greatest number of bumps from the order matrix within
 \[
@@ -298,7 +307,6 @@ Cover bits separate the members (\lean{cover\_separates}). At each test split th
 The following claims of the note are not in Lean and are not claimed here.
 \begin{enumerate}
 \item \textbf{The running time of the programme, its weighted variant, and its formulation on a tree decomposition.} Proved: the four steps preserve the invariant (Theorem~\ref{thm:steps}), \lean{run} computes the greatest number of bumps on a schedule of an elimination forest (Theorem~\ref{thm:run}), the bound $b^b4^b$ on the number of states (Theorem~\ref{thm:states}), and the running time in a cost model in the depth of a supplied schedule (Theorem~\ref{thm:time}). Not proved: the running time $2^{O(t\log t)}\operatorname{poly}(n)$ in the treewidth $t$, the implementation and cost of the weighted recurrence, and reconstruction of an optimal extension from the tables. The construction in Section~\ref{sec:bags} retains the height factor.
-\item \textbf{The forest modulator.} The claim that a supplied star-forest modulator of size $K$ gives a modulator of size $2K$ to forests of diameter at most five remains open in Lean.
 \item \textbf{The signed preorder dynamic programme.} Its transitions, binary costs and treewidth bounds for counting, ranking and unranking remain open.
 \item \textbf{The clique-width extensions} and the orientation lemma converting an undirected expression into a directed one with $4k$ labels; Lean has the two-profile property and the port obstruction only.
 \item \textbf{Both ETH lower bounds}: the six-cycle reduction from directed feedback vertex set, and the reduction from thin Hitting Set with a supplied linear expression. The note's identity $\operatorname{jump}(P(D))=n+2m-1+\dfvs(D)$ is written; the replay \lean{jump\_has\_tw\_eth\_c6\_replay.py} checks it on small digraphs.
