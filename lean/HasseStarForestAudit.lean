@@ -10,6 +10,12 @@ import MathProofs.HasseStarForest.IntervalRecovery
 import MathProofs.HasseStarForest.ChainFactors
 import MathProofs.HasseStarForest.FactorGraph
 import MathProofs.HasseStarForest.IntervalSchedule
+import MathProofs.HasseStarForest.IntervalGraph
+import MathProofs.HasseStarForest.PrimeWindow
+import MathProofs.HasseStarForest.IntervalCRT
+import MathProofs.HasseStarForest.QueryDepth
+import MathProofs.HasseStarForest.QueryBags
+import MathProofs.HasseStarForest.RatioGrid
 import MathProofs.HasseStarForest.GridWitness
 import Lean.Util.CollectAxioms
 import MathProofs.HasseStarForest.OracleResidue
@@ -788,6 +794,18 @@ example : ∃ (p : Fin 2 → ℕ) (hp : ∀ i, (p i).Prime) (hinj : Function.Inj
 #print axioms HasseStarForest.IntervalGrouping.prefix_blocks
 #print axioms HasseStarForest.IntervalGrouping.registers
 #print axioms HasseStarForest.IntervalGrouping.register_value
+#print axioms HasseStarForest.IntervalGrouping.graph_residue
+#print axioms HasseStarForest.PrimeSearch.many_primes
+#print axioms HasseStarForest.PrimeSearch.window
+#print axioms HasseStarForest.IntervalGrouping.extension_bound
+#print axioms HasseStarForest.IntervalGrouping.recover
+#print axioms HasseStarForest.QueryDepth.depth
+#print axioms HasseStarForest.QueryDepth.bag_size
+#print axioms HasseStarForest.QueryDepth.decomposition
+#print axioms HasseStarForest.QueryDepth.query_bags
+#print axioms HasseStarForest.OrderedIntegral.ratio_product
+#print axioms HasseStarForest.OrderedIntegral.ratio_degree
+#print axioms HasseStarForest.OrderedIntegral.ratio_grid
 
 open Lean
 #eval show CoreM Unit from do
@@ -810,5 +828,5 @@ open Lean
             throwError "Nonstandard dependency {a} from {n}"
           unless seen.contains a do seen := seen.push a
       IO.println s!"checked {name} {data.constNames.size} {thms - before}"
-  if mods != 46 || decls == 0 then throwError "Expected 46 project modules, found {mods}"
+  if mods != 52 || decls == 0 then throwError "Expected 52 project modules, found {mods}"
   IO.println s!"modules={mods} declarations={decls} theorems={thms} axioms={seen}"

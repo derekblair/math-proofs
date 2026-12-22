@@ -256,6 +256,12 @@ import MathProofs.HasseStarForest.IntervalRecovery
 import MathProofs.HasseStarForest.ChainFactors
 import MathProofs.HasseStarForest.FactorGraph
 import MathProofs.HasseStarForest.IntervalSchedule
+import MathProofs.HasseStarForest.IntervalGraph
+import MathProofs.HasseStarForest.PrimeWindow
+import MathProofs.HasseStarForest.IntervalCRT
+import MathProofs.HasseStarForest.QueryDepth
+import MathProofs.HasseStarForest.QueryBags
+import MathProofs.HasseStarForest.RatioGrid
 import MathProofs.HasseStarForest.GridWitness
 -- Hasse-treedepth reduction for counting linear extensions (PR #191).
 import MathProofs.HasseTreedepth
