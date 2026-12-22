@@ -225,4 +225,63 @@ theorem repair_ok (m : ℕ) (W : Sq (ZMod p) (2^m)) (h : admissible m W)
     · rw [← det_submatrix_equiv_self e,he,det_fromBlocks₁₁,invOf_eq_nonsing_inv,hs]
       exact mul_ne_zero ha hn
 
+def repair (b p : ℕ) (W : Sq ℕ n) (j : Fin n) : Sq ℕ n :=
+  of fun x y => if x = j ∧ y = j then (plus b p (W x y) 1).1 else W x y
+
+theorem repair_words (hp : p ≤ 2^b) (W : Sq (ZMod p) n) (j : Fin n) :
+    repair b p (words W) j = words (bump W j j) := by
+  ext x y
+  by_cases hx : x = j <;> by_cases hy : y = j <;>
+    simp [repair,words,bump,vecMulVec_apply,hx,hy]
+  simpa [ZMod.val_one'' (Fact.out : Nat.Prime p).ne_one] using congrArg Prod.fst (plus_spec b hp (W j j) 1)
+
+def analyze (b p m : ℕ) (W : Sq ℕ (2^m)) : ℕ × ℕ × Sq ℕ (2^m) :=
+  let u := solve b p m W
+  let t := fun x y => (times b p x b y).1
+  if (zeroTest b u.1).1 then
+    let j := corner m
+    let v := solve b p m (repair b p W j)
+    (u.1,2^m-1,of fun x y => t (t v.1 (v.2 x j)) (v.2 j y))
+  else (u.1,2^m,of fun x y => t u.1 (u.2 x y))
+
+theorem analyze_ok (hp : p ≤ 2^b) (m : ℕ) (W : Sq (ZMod p) (2^m))
+    (h : admissible m W) :
+    analyze b p m (words W) = (W.det.val,W.rank,words W.adjugate) := by
+  obtain ⟨hd,hi⟩ := solve_ok hp m W h
+  simp only [analyze,hd,zeroTest_spec b (W.det.val_lt.trans_le hp),ZMod.val_eq_zero,
+    decide_eq_true_eq]
+  split
+  next hz =>
+    obtain ⟨hr,hn⟩ := repair_ok m W h hz
+    obtain ⟨hv,hw⟩ := solve_ok hp m _ hr
+    rw [repair_words hp,hv,hw hn]
+    have hk := bump_rank W _ _ hz hn
+    refine Prod.ext rfl (Prod.ext (by dsimp; omega) ?_)
+    ext x y
+    simp only [of_apply,times_spec b hp,words,map_apply]
+    exact congrArg ZMod.val (bump_outer W _ _ hz hn x y)
+  next hz =>
+    rw [hi hz,rank_of_det_ne_zero hz,Fintype.card_fin,Bits.adjugate_eq_det_smul_inv W hz]
+    refine Prod.ext rfl (Prod.ext rfl ?_)
+    ext x y
+    exact congrArg Prod.fst (times_spec b hp W.det (W⁻¹ x y))
+
+def analyzeCost (b m : ℕ) :=
+  2*solveCost b m + b + 2*(b+1) + 2*(2^m)^2*productCost b
+
+theorem analyzeCost_le (b m : ℕ) :
+    analyzeCost b m ≤ (4*b+26)*7^m*price b := by
+  have h : (2^m)^2 ≤ (7:ℕ)^m := by
+    rw [← pow_mul,mul_comm m,pow_mul]
+    exact Nat.pow_le_pow_left (by decide) _
+  have hp : productCost b ≤ price b := by unfold price; omega
+  have hq : b + 2*(b+1) ≤ 2*7^m*price b := by
+    have ht : 1 ≤ (7:ℕ)^m := by exact Nat.succ_le_of_lt (by positivity)
+    exact le_trans (show b+2*(b+1) ≤ 2*1*price b by unfold price; omega)
+      (by gcongr)
+  unfold analyzeCost
+  have hs := Nat.mul_le_mul_left 2 (solveCost_le b m)
+  have hu := Nat.mul_le_mul (Nat.mul_le_mul_left 2 h) hp
+  linarith
+
 end DyadicRank.SevenWords
