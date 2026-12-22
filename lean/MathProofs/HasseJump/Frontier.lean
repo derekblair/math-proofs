@@ -189,3 +189,85 @@ theorem restrict_correct {B A : List V} (nd : B.Nodup) (sub : A ⊆ B)
     exact ⟨w,List.mem_map.mpr ⟨_,hw,by rw [project_state B A nd sub]⟩,le⟩
 
 end HasseJump.Frontier
+
+namespace HasseJump.Frontier
+open Finset
+variable {V : Type} [DecidableEq V] [Fintype V]
+
+def expand (A B : List V) (s : State) (g : List ℕ) : State :=
+  ⟨g,B.map fun x => if x ∈ A then s.ib.getD (A.idxOf x) false else false,
+     B.map fun x => if x ∈ A then s.ob.getD (A.idxOf x) false else false⟩
+
+theorem expand_state {A B : List V} {S E : V → V → Bool} {l : V → ℕ}
+    (sep : ∀ x ∈ endsOf E, x ∈ B → x ∈ A) (hr : Real E S l) (m : V → ℕ) :
+    expand A B (stateOf S A l) (codeL B m) = stateOf S B m := by
+  unfold expand stateOf
+  rw [State.mk.injEq]
+  refine ⟨rfl,List.map_congr_left ?_,List.map_congr_left ?_⟩
+  · intro x hx
+    split
+    · next h => exact inBits_getD S A h
+    · next h =>
+      exact (decide_eq_false fun ⟨y,hy⟩ => h (sep x (arcsOf_true (hr.1 y x hy)).2 hx)).symm
+  · intro x hx
+    split
+    · next h => exact outBits_getD S A h
+    · next h =>
+      exact (decide_eq_false fun ⟨y,hy⟩ => h (sep x (arcsOf_true (hr.1 x y hy)).1 hx)).symm
+
+theorem relabel {A B : List V} (na : A.Nodup) (sub : A ⊆ B)
+    {S E : V → V → Bool} {l m : V → ℕ}
+    (sep : ∀ x ∈ endsOf E, x ∈ B → x ∈ A) (hr : Real E S l)
+    (eq : codeL A m = codeL A l) :
+    ∃ k, Real E S k ∧ codeL B m = codeL B k := by
+  have agree : ∀ x ∈ A.toFinset, lvl A.toFinset m (m x) = lvl A.toFinset l (l x) := by
+    intro x hx
+    have h := idxOf_lt_length (List.mem_toFinset.mp hx)
+    have u := codeL_getD_lvl A m na h
+    have v := codeL_getD_lvl A l na h
+    rw [List.getElem_idxOf h] at u v
+    rw [← u,← v,eq]
+  obtain ⟨k,_,left,right⟩ := exists_glue A.toFinset B.toFinset (A.toFinset ∪ endsOf E)
+    m l (fun _ h => List.mem_toFinset.mpr (sub (List.mem_toFinset.mp h)))
+    subset_union_left (fun x hx h => (mem_union.mp h).elim id fun e =>
+      List.mem_toFinset.mpr (sep x e (List.mem_toFinset.mp hx))) agree
+  refine ⟨k,⟨hr.1,hr.2.1,hr.2.2.1,?_⟩,?_⟩
+  · intro x y h
+    obtain ⟨a,b⟩ := arcsOf_true h
+    have e := right x (mem_union_right _ a) y (mem_union_right _ b)
+    have q := hr.2.2.2 x y h
+    exact ⟨fun p => e.2.mpr (q.1 p),fun p =>
+      lt_of_le_of_ne (e.1.mpr (q.2 p).le) (fun t => (q.2 p).ne (e.2.mp t))⟩
+  · refine List.map_congr_left fun x hx => congrArg List.length (List.filter_congr fun y hy => ?_)
+    rw [decide_eq_decide]
+    exact (left y (List.mem_toFinset.mpr hy) x (List.mem_toFinset.mpr hx)).1.symm
+
+def extendTable (A B : List V) (T : Table) : Table :=
+  T.flatMap fun e => (allCodes B.length).flatMap fun g =>
+    let s := expand A B e.1 g
+    if project B A s = e.1 then [(s,e.2)] else []
+
+theorem extend_correct {A B : List V} (na : A.Nodup) (nb : B.Nodup) (sub : A ⊆ B)
+    {wt : V × V → ℕ} {E : V → V → Bool} {T : Table}
+    (sep : ∀ x ∈ endsOf E, x ∈ B → x ∈ A) (h : Correct wt E A T) :
+    Correct wt E B (extendTable A B T) := by
+  constructor
+  · intro e he
+    obtain ⟨d,hd,hg⟩ := List.mem_flatMap.mp he
+    obtain ⟨g,memg,he⟩ := List.mem_flatMap.mp hg
+    obtain ⟨S,l,hr,hw,hs⟩ := h.real d hd
+    obtain ⟨m,rfl⟩ := exists_codeL B nb memg
+    simp only [hs,expand_state sep hr m,project_state B A nb sub] at he
+    split at he
+    · next eq =>
+      obtain rfl := List.mem_singleton.mp he
+      obtain ⟨k,hk,ec⟩ := relabel na sub sep hr (m := m) (congrArg State.g eq)
+      exact ⟨S,k,hk,hw,by simp only [stateOf,ec]⟩
+    · contradiction
+  · intro S l hr
+    obtain ⟨w,hw,le⟩ := h.cover S l hr
+    refine ⟨w,List.mem_flatMap.mpr ⟨_,hw,List.mem_flatMap.mpr
+      ⟨_,codeL_mem_allCodes B l nb,?_⟩⟩,le⟩
+    simp only [expand_state sep hr l,project_state B A nb sub,ite_true,List.mem_singleton]
+
+end HasseJump.Frontier
