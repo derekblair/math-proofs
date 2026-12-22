@@ -151,4 +151,52 @@ theorem pts_network {L D : α → List ℕ} {G : α → List (List Bool)} {K : �
   refine (PTS.append' base copies).of_eq fun a => ?_
   simp [network,List.flatMap_def,List.map_const']
 
+namespace Residual
+variable [DecidableEq V]
+
+/-- Charging a reached vertex to its removed arc bounds every descent. -/
+theorem descent_size (E : Network V) (R : List V) (e : V × V) (m : e ∈ E) :
+    csize (E.erase e) + csize (e.2 :: R) < csize E + csize R := by
+  have h : csize E = csize (e :: E.erase e) := by
+    rw [csize_list,csize_list, (List.perm_cons_erase m).length_eq,
+      ((List.perm_cons_erase m).map csize).sum_eq]
+  rw [h,csize_cons,csize_cons]
+  have := csize_snd_le e
+  obtain ⟨a,b⟩ := e
+  simp only [csize_prod] at *
+  omega
+
+/-- Augmentations conserve the exact code size, even with parallel arcs. -/
+theorem grow_size (Q : Finset V) (n : ℕ) (E : Network V) (R : List V)
+    (x : V) (F : Network V) (h : grow Q n E R = .inr (x,F)) :
+    csize F = csize E := by
+  induction n generalizing E R x F with
+  | zero => simp [grow] at h
+  | succ n ih =>
+    rw [grow] at h
+    cases hs : R.find? (fun y => decide (y ∈ Q)) with
+    | some y => simp [hs] at h; rw [h.2]
+    | none =>
+      simp only [hs] at h
+      cases he : E.find? (crosses R.toFinset) with
+      | none => simp [he] at h
+      | some e =>
+        have m := List.mem_of_find?_eq_some he
+        have eq : csize E = csize (e :: E.erase e) := by
+          rw [csize_list,csize_list, (List.perm_cons_erase m).length_eq,
+            ((List.perm_cons_erase m).map csize).sum_eq]
+        simp only [he] at h
+        cases g : grow Q n (E.erase e) (e.2 :: R) with
+        | inl C => simp [g] at h
+        | inr p =>
+          obtain ⟨y,B⟩ := p
+          have i := ih _ _ _ _ g
+          simp only [g] at h
+          rw [eq,csize_cons]
+          split at h <;> simp only [Sum.inr.injEq,Prod.mk.injEq] at h <;>
+            rw [← h.2,csize_cons,i]
+          obtain ⟨a,b⟩ := e
+          simp [add_comm]
+
+end Residual
 end HasseJump.Frontier
