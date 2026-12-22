@@ -336,6 +336,30 @@ Compute ancestry by the preceding reachability scan. Order vertices by ancestry 
 
 Separately, \lean{Certificate.test} runs in polynomial time on coded lists (\lean{pts\_test}). It encodes a root by zero and any parent by its index plus one. A forward scan compares each parent with the preceding vertex on the chain. Occurrence counts, first positions and ancestor membership check the remaining conditions. On encodings of typed schedules and parent maps this agrees with \lean{validate} even on rejection (\lean{test\_eq}). The decomposition theorem assumes correct highest-bag data. This check does not certify a decomposition.
 
+\begin{theorem}[width certificates]
+Let $G$ be a finite graph on $V$. A Boolean matrix $R$ on $V$ passes the following test for some choice of its entries if and only if $G$ has treewidth at most $t$. Require a reflexive, antisymmetric, transitive relation whose rows are chains, with comparable endpoints on every edge. Write $xRy$ when $y$ is an ancestor of $x$, allowing equality. Require $|B_x|\le t+1$ for every $x$, where
+\[
+ B_x=\{x\}\cup\{y:xRy,\ \exists z\ (zRx\text{ and }z\text{ is adjacent to }y)\}.
+\]
+For directed input, adjacency here allows either direction.
+\end{theorem}
+\begin{proof}
+Realize the forest order by parent pointers (\lean{forest\_of\_order}). Give $x$ home $x$. An edge occurs at its lower endpoint. If $y$ is in $B_x$ and $xRpRy$, the same descendant witnessing membership at $x$ works at $p$. When $x=y$, antisymmetry gives $p=y$. This proves running intersection (\lean{Frontier.sound}). In particular $B_x\setminus\{x\}\subseteq B_p$ for a parent $p$ (\lean{separator}).
+
+Conversely, order vertices by their highest bags, breaking ties by index as in \lean{forest\_of\_index}. Each $B_x$ lies inside the original highest bag of $x$. Indeed, a bag covering the edge $zy$ lies below the home of $z$, which lies below the home of $x$, itself below the home of $y$, allowing equality throughout. Running intersection puts $y$ in the home of $x$ (\lean{Frontier.complete}). Thus the width bound is independent of height.
+\end{proof}
+
+Given a complete vertex listing, \lean{Frontier.search} returns a passing matrix or reports failure exactly when no such decomposition exists (\lean{search\_some}, \lean{search\_none}). For a listing of $n$ vertices it enumerates $2^{n^2}$ candidates (\lean{matrices\_length}). The search is exhaustive. The scheduled optimization tables above still use full ancestor chains.
+
+\begin{theorem}[joining across different bags]
+Let $P,T$ be correct weighted tables on lists $B,C$ without repetitions for arc sets $E,F$, respectively. Assume the arc sets are disjoint, their common endpoints lie in $B$, and every endpoint of $F$ in $B$ lies in $C$. Then \lean{Frontier.absorb} gives a correct table on $B$ for $E\cup F$, with at most $b^b4^b$ entries for $b=|B|$.
+\end{theorem}
+\begin{proof}
+List $A=B\cap C$ in the order of $B$. Project $T$ onto $A$ by looking up the two bits of each retained vertex and counting retained positions weakly below it in the old code. The old code compares labels exactly, so the projected state is the state of the same realization on $A$ (\lean{restrict\_correct}).
+
+For each projected entry try every preorder code on $B$. Copy the bits on $A$ and set all other bits to zero. Keep the result exactly when projection gives back the entry's state. Any realization on the child side has zero bits on $B\setminus A$ by the endpoint hypothesis, and its code on $B$ passes this test. Conversely, realize the proposed code by labels on $B$. Their order on $A$ agrees with the child labels. Glue on $A$ using the two regions $B$ and $A$ together with all endpoints of $F$ (\lean{relabel}). The glued labels preserve every constraint of $F$ and realize the proposed parent state with the same selection and score (\lean{extend\_correct}). The ordinary join now applies (\lean{absorb\_correct}). It outputs at most one entry per parent state (\lean{absorb\_length}). This bound concerns the output of one join. It does not bound execution time.
+\end{proof}
+
 \begin{theorem}[source batches]
 For a finite family of required arc sets, discard sets failing containment in the covers or either degree bound. For each remaining set form its block digraph. Repeatedly remove a nonempty subset $A$ of the current sources, multiplying by $(-1)^{|A|+1}$. Sum over branches that exhaust the digraph, giving the empty digraph value one. The total over the family equals its number of feasible selections (\lean{signed\_count}).
 \end{theorem}
