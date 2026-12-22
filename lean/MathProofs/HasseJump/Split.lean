@@ -198,3 +198,64 @@ theorem tip_correct (wt : V × V → ℕ) (B : List V) (nb : B.Nodup)
 
 end Schedule
 end HasseJump.Frontier
+
+namespace HasseJump.Frontier
+open Finset Schedule
+variable {V : Type} [DecidableEq V] [Fintype V] {G : V → V → Prop}
+
+def Supported (G : V → V → Prop) (D : Finset V) (E : V → V → Bool) : Prop :=
+  ∀ x y, E x y → x ∈ D ∧ y ∈ D ∧ G x y
+
+theorem Supported.ends {D : Finset V} {E : V → V → Bool} (h : Supported G D E) :
+    endsOf E ⊆ D := by
+  intro x hx
+  rcases mem_endsOf.mp hx with ⟨y,e⟩ | ⟨y,e⟩
+  · exact (h x y e).1
+  · exact (h y x e).2.1
+
+theorem compile_plan {b n : ℕ} {D B : Finset V} (p : Plan G b D B n) :
+    ∃ s : Schedule V, s.Fits b n ∧ s.root.Nodup ∧ (∀ x ∈ B, x ∈ s.root) ∧
+      ∀ wt E, Supported G D E → Correct wt E s.root (s.eval wt E) := by
+  induction p with
+  | @leaf D B sub sm =>
+    refine ⟨tip D.toList,⟨by simpa using sm,rfl⟩,nodup_toList _,
+      fun _ h => mem_toList.mpr (sub h),fun wt E h => ?_⟩
+    exact tip_correct wt _ (nodup_toList _) E fun x y e =>
+      ⟨mem_toList.mpr (h x y e).1,mem_toList.mpr (h x y e).2.1⟩
+  | @branch D B X L R i j bx _ sm _ meet edge _ _ il ir =>
+    obtain ⟨l,fl,nl,bl,hl⟩ := il
+    obtain ⟨r,fr,nr,br,hr⟩ := ir
+    refine ⟨fork X.toList L.toList l r,⟨by simpa using sm,i,j,rfl,fl,fr⟩,nodup_toList _,
+      fun _ h => mem_toList.mpr (bx h),fun wt E h => ?_⟩
+    let A := fun x y => E x y && route L.toList x y
+    let C := fun x y => E x y && !route L.toList x y
+    have a : Supported G L A := by
+      intro x y e
+      simp [A,route] at e
+      exact ⟨e.2.1,e.2.2,(h x y e.1).2.2⟩
+    have c : Supported G R C := by
+      intro x y e
+      simp [C,route] at e
+      obtain ⟨dx,dy,g⟩ := h x y e.1
+      rcases edge x dx y dy g with u | u
+      · exact False.elim (e.2.elim (· u.1) (· u.2))
+      exact ⟨u.1,u.2,g⟩
+    have apart : Apart X.toList A C := by
+      refine ⟨?_,fun x u v => mem_toList.mpr (meet (mem_inter.mpr ⟨a.ends u,c.ends v⟩))⟩
+      intro x y e
+      simp [C,(Bool.and_eq_true _ _).mp e |>.2]
+    have left := absorb_correct (nodup_toList X) nl (apart_noArcs _ A)
+      (fun x hx u => bl x (mem_inter.mpr ⟨a.ends hx,mem_toList.mp u⟩))
+      (init_correct wt _ (nodup_toList _) (fun _ => Iff.rfl)) (hl wt A a)
+    have empty : unionR noArcs A = A := by funext x y; simp [unionR,noArcs]
+    rw [empty] at left
+    have both := absorb_correct (nodup_toList X) nr apart
+      (fun x hx u => br x (mem_inter.mpr ⟨c.ends hx,mem_toList.mp u⟩)) left (hr wt C c)
+    have eq : unionR A C = E := by
+      funext x y
+      unfold unionR A C
+      cases route L.toList x y <;> simp
+    rw [eq] at both
+    exact both
+
+end HasseJump.Frontier
