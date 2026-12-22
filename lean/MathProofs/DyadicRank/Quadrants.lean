@@ -569,3 +569,55 @@ theorem outer_ok (hp : p ≤ 2^b) (A G : Sq (ZMod p) n) (ha : A.det = 0)
     Bits.times_spec b hp]
   exact congrArg ZMod.val (Bits.singular_outer A _ _ h₁ h₂ i j hu' hv' x y)
 end DyadicRank.Quadrants
+
+namespace DyadicRank.Quadrants
+open SevenWords SevenProduct Matrix
+
+def binary (m : ℕ) := joint (fun _ => Rank48.binaryProduct) 1 2 m
+
+def bitDet (m : ℕ) (A : Sq ℕ (2^m)) :=
+  if (binary m A).2 = 2^m then 1 else 0
+
+theorem bitDet_ok (m : ℕ) (A : Sq (ZMod 2) (2^m)) : bitDet m (words A) = A.det.val := by
+  simp only [bitDet,binary,binary_joint]
+  split
+  next h =>
+    have hn := Pivot.full_det A (by simpa using h)
+    have he : A.det.val ≠ 0 := by simpa using hn
+    have hl := A.det.val_lt
+    omega
+  next h =>
+    have he : A.det = 0 := by
+      by_contra hn
+      exact h (by simpa using rank_of_det_ne_zero hn)
+    simp [he]
+
+def bitAll (m : ℕ) (A : Sq ℕ (2^m)) :=
+  let r := binary m A
+  if r.2 = 2^m then (1,r.2,r.1)
+  else
+    let U := SevenWords.sub 1 2 1 (Rank48.binaryProduct r.1 A)
+    let V := SevenWords.sub 1 2 1 (Rank48.binaryProduct A r.1)
+    (0,r.2,outer 1 2 A U V (bitDet m))
+
+theorem bitAll_ok (m : ℕ) (A : Sq (ZMod 2) (2^m)) :
+    bitAll m (words A) = (A.det.val,A.rank,words A.adjugate) := by
+  have hd := bitDet_ok m A
+  simp only [bitDet,binary,binary_joint] at hd
+  simp only [bitAll,binary,binary_joint]
+  split
+  next h =>
+    have hn := Pivot.full_det A (by simpa using h)
+    have he : A.det = 1 := ZMod.val_injective 2 (by simpa [h,ZMod.val_one'' (by decide : 2 ≠ 1)] using hd.symm)
+    rw [inverse m A hn,Bits.adjugate_eq_det_smul_inv A hn,he,one_smul]
+    rfl
+  next h =>
+    have he : A.det = 0 := by simpa [h] using hd.symm
+    have ho : (1 : Sq ℕ (2^m)) = words (1 : Sq (ZMod 2) (2^m)) := by
+      ext i j
+      simp [words,Matrix.one_apply,apply_ite ZMod.val,ZMod.val_one'' (by decide : 2 ≠ 1)]
+    rw [Rank48.binaryProduct_ok,Rank48.binaryProduct_ok,ho,sub_ok (by decide : 2 ≤ 2^1),
+      sub_ok (by decide : 2 ≤ 2^1),outer_ok (by decide) A _ he (solve_ok m A) _ (bitDet_ok m),he]
+    rfl
+
+end DyadicRank.Quadrants
