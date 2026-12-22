@@ -98,4 +98,46 @@ theorem runOrder_correct (x : OrderIn) :
     simp [runOrder, runSched, runIn, run, prepareOrder, he, hz, mapS]
   omega
 
+theorem csize_orderIn (x : OrderIn) : csize x ≤ 12 * (x.val.1.code.N + 1) ^ 3 := by
+  obtain ⟨_, S, hs, he, _⟩ := x.property
+  change csize (x.val.1, x.val.2) ≤ _
+  rw [csize_prod, he]
+  have hp : csize x.val.1 ≤ _ := PosetCode.csize_le x.val.1.code
+  nlinarith [csize_schedule hs]
+
+def orderDepth (x : OrderIn) := depth (prepareOrder x).val
+
+/-- Cost from the order matrix, including construction of all cover rows. -/
+theorem runOrder_time (M : CostModel) :
+    ∃ (time : OrderIn → ℕ) (C E : ℕ), M.Runs runOrder time ∧
+      ∀ x, time x ≤ C * ((Q (orderDepth x + 2) + 1) * (x.val.1.code.N + 1)) ^ E := by
+  obtain ⟨⟨tp, hrp, hp⟩, hsize⟩ := pts_prepareOrder (M := M)
+  obtain ⟨tr, C, e, hrr, hr⟩ := runSched_time M
+  have hx : PolyIn (fun x : OrderIn => csize x) (fun x => x.val.1.code.N) :=
+    ⟨12, 3, csize_orderIn⟩
+  obtain ⟨A, a, ha⟩ := PolyIn.comp (f := id) hp hx
+  obtain ⟨B, b, hb⟩ := (PolyIn.comp (f := id) hsize hx).add (PolyIn.const 1)
+  have hrun := M.comp hrp hrr
+  refine ⟨_, A + C * B ^ e, a + (b + 1) * e, hrun, fun x => ?_⟩
+  let n := x.val.1.code.N + 1
+  let q := Q (orderDepth x + 2) + 1
+  let w := q * n
+  have hn : n ≤ w := Nat.le_mul_of_pos_left _ (Nat.succ_pos _)
+  have hq : q ≤ w := Nat.le_mul_of_pos_right _ (Nat.succ_pos _)
+  have hw : 1 ≤ w := Nat.le_trans (Nat.succ_pos _) hn
+  have h1 : tp x ≤ A * w ^ (a + (b + 1) * e) :=
+    (ha x).trans (Nat.mul_le_mul_left _ ((Nat.pow_le_pow_left hn a).trans
+      (Nat.pow_le_pow_right hw (by omega))))
+  have h2 : q * (csize (prepareOrder x).val + 1) ≤ B * w ^ (b + 1) := by
+    calc
+      _ ≤ w * (B * w ^ b) := Nat.mul_le_mul hq ((hb x).trans
+        (Nat.mul_le_mul_left _ (Nat.pow_le_pow_left hn b)))
+      _ = _ := by ring
+  rw [add_mul]
+  refine Nat.add_le_add h1 ((hr _).trans ?_)
+  calc
+    _ ≤ C * (B * w ^ (b + 1)) ^ e := Nat.mul_le_mul_left _ (Nat.pow_le_pow_left h2 _)
+    _ = C * B ^ e * w ^ ((b + 1) * e) := by rw [mul_pow, pow_mul, mul_assoc]
+    _ ≤ _ := Nat.mul_le_mul_left _ (Nat.pow_le_pow_right hw (Nat.le_add_left _ _))
+
 end HasseJump
