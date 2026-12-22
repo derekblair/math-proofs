@@ -152,3 +152,32 @@ inductive Trace (w : E → W) (b : Finset V) :
       (hi : i ∈ t.edges) (ends : t.ends i = (x,y) ∨ t.ends i = (y,x))
       (tail : Trace w b (contract t i hi x y ends) l r) :
       Trace w b t ((x,some i)::l) r
+
+theorem reduce (hb : b ⊆ g.vertices) :
+    ∃ l r, Trace w b g l r ∧ b ⊆ r.vertices ∧
+      (¬ (candidates r b).Nonempty) ∧ r.vertices.card ≤ 3 * b.card ∧
+      r.edges.card ≤ 3 * b.card := by
+  by_cases hc : (candidates g b).Nonempty
+  · let x := (candidates g b).min' hc
+    have hx : x ∈ candidates g b := Finset.min'_mem _ hc
+    obtain ⟨hv,hn⟩ := Finset.mem_sdiff.mp (Finset.mem_filter.mp hx).1
+    have sub : b ⊆ g.vertices.erase x := by
+      intro z hz
+      exact Finset.mem_erase.mpr ⟨by rintro rfl; exact hn hz,hb hz⟩
+    by_cases h : (incident g x).Nonempty
+    · let i := strongest g w x h
+      have hi : i ∈ incident g x := (strongest_spec g w x h).1
+      obtain ⟨he,inc⟩ := Finset.mem_filter.mp hi
+      obtain ⟨y,hy⟩ : ∃ y, g.ends i = (x,y) ∨ g.ends i = (y,x) := by
+        rcases inc with a|a
+        · exact ⟨(g.ends i).2,.inl (Prod.ext a rfl)⟩
+        · exact ⟨(g.ends i).1,.inr (Prod.ext rfl a)⟩
+      obtain ⟨l,r,ht,rest⟩ := reduce (contract g i he x y hy) w b sub
+      exact ⟨_,r,.step hc rfl h rfl he hy ht,rest⟩
+    · obtain ⟨l,r,ht,rest⟩ := reduce (isolate g x h) w b sub
+      exact ⟨_,r,.alone hc rfl h ht,rest⟩
+  · exact ⟨[],g,.stop hc,hb,hc,small g b hc⟩
+termination_by g.vertices.card
+decreasing_by all_goals exact Finset.card_erase_lt_of_mem hv
+
+end URMForestLift.Reduction
