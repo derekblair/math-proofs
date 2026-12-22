@@ -4,6 +4,18 @@ import MathProofs.HasseJump
 #eval show IO Unit from do
   let path := fun x y : Fin 3 => x.val + 1 = y.val
   let xs := List.finRange 3
+  unless (HasseJump.Frontier.parentSearch path 0 xs).isNone &&
+      (HasseJump.Frontier.parentSearch path 1 xs).isSome &&
+      (HasseJump.Frontier.parentSearch (fun _ _ : Fin 0 => False) 0 []).isSome do
+    throw (IO.userError "parent search mismatch")
+  let g := [[false,true],[false,false,true]]
+  let r := [[true],[true,true],[true,true,true]]
+  unless HasseJump.Frontier.checkWidth (3,1,g,r) &&
+      !HasseJump.Frontier.checkWidth (3,0,g,r) &&
+      !HasseJump.Frontier.checkWidth (3,1,g,[]) &&
+      !HasseJump.Frontier.checkWidth (3,2,g,[[true],[true,true],[false,true,true]]) do
+    throw (IO.userError "coded width validation mismatch")
+  IO.println "parent search and coded width checks passed"
   unless (HasseJump.Frontier.search path 0 xs).isNone do
     throw (IO.userError "path accepted at width zero")
   unless (HasseJump.Frontier.search path 1 xs).isSome do
