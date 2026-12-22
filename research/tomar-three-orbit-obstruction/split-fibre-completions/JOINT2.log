@@ -1,0 +1,76 @@
+packets all fibres 33570 point search nodes 134984
+cross base 0 {'aligned': 36, 'nonempty': 84, 'nodes': 1611, 'covers': 168, 'structural': 60} live bases 6 cumulative systems 2
+cross base 1 {'aligned': 44, 'nonempty': 84, 'nodes': 1532, 'covers': 166, 'structural': 58} live bases 6 cumulative systems 2
+cross base 2 {'nonempty': 84, 'nodes': 5100, 'covers': 720, 'structural': 288} live bases 0 cumulative systems 2
+cross base 3 {'aligned': 36, 'nonempty': 84, 'nodes': 1625, 'covers': 168, 'structural': 60} live bases 6 cumulative systems 2
+cross base 4 {'nonempty': 84, 'nodes': 1256, 'covers': 108, 'structural': 36} live bases 0 cumulative systems 2
+cross base 5 {'nonempty': 84, 'nodes': 1264, 'covers': 108, 'structural': 36} live bases 0 cumulative systems 2
+cross base 6 {'nonempty': 84, 'nodes': 1291, 'covers': 108, 'structural': 36} live bases 0 cumulative systems 2
+cross base 7 {'aligned': 44, 'nonempty': 84, 'nodes': 1522, 'covers': 166, 'structural': 58} live bases 6 cumulative systems 2
+cross base 8 {'aligned': 24, 'nonempty': 84, 'nodes': 2902, 'covers': 336, 'structural': 228} live bases 6 cumulative systems 2
+cross base 9 {'nonempty': 84, 'nodes': 756, 'covers': 54, 'structural': 18} live bases 0 cumulative systems 2
+cross base 10 {'nonempty': 84, 'nodes': 731, 'covers': 54, 'structural': 18} live bases 0 cumulative systems 2
+cross base 11 {'nonempty': 84, 'nodes': 747, 'covers': 54, 'structural': 18} live bases 0 cumulative systems 2
+cross base 12 {'nonempty': 84, 'nodes': 760, 'covers': 54, 'structural': 18} live bases 0 cumulative systems 2
+cross base 13 {'nonempty': 33, 'nodes': 117} live bases 0 cumulative systems 2
+cross base 14 {'nonempty': 84, 'nodes': 755, 'covers': 54, 'structural': 18} live bases 0 cumulative systems 2
+cross base 15 {'nonempty': 33, 'nodes': 121} live bases 0 cumulative systems 2
+cross base 16 {'nonempty': 84, 'nodes': 740, 'covers': 54, 'structural': 18} live bases 0 cumulative systems 2
+cross base 17 {'aligned': 36, 'nonempty': 84, 'nodes': 1624, 'covers': 168, 'structural': 60} live bases 6 cumulative systems 2
+cross base 18 {'aligned': 44, 'nonempty': 84, 'nodes': 1513, 'covers': 166, 'structural': 58} live bases 6 cumulative systems 2
+cross base 19 {'nonempty': 84, 'nodes': 676, 'covers': 54, 'structural': 18} live bases 0 cumulative systems 2
+cross base 20 {'nonempty': 84, 'nodes': 641, 'covers': 54, 'structural': 18} live bases 0 cumulative systems 2
+cross base 21 {'nonempty': 84, 'nodes': 962, 'covers': 66, 'structural': 18} live bases 0 cumulative systems 2
+cross base 22 {'nonempty': 84, 'nodes': 948, 'covers': 66, 'structural': 18} live bases 0 cumulative systems 2
+cross base 23 {'nonempty': 84, 'nodes': 968, 'covers': 66, 'structural': 18} live bases 0 cumulative systems 2
+cross base 24 {'nonempty': 84, 'nodes': 752, 'covers': 54, 'structural': 18} live bases 0 cumulative systems 2
+cross base 25 {'nonempty': 84, 'nodes': 737, 'covers': 54, 'structural': 18} live bases 0 cumulative systems 2
+cross base 26 {'nonempty': 33, 'nodes': 106} live bases 0 cumulative systems 2
+cross base 27 {'nonempty': 84, 'nodes': 765, 'covers': 54, 'structural': 18} live bases 0 cumulative systems 2
+cross base 28 {'nonempty': 84, 'nodes': 1604, 'covers': 162, 'structural': 144} live bases 0 cumulative systems 2
+cross base 29 {'nonempty': 84, 'nodes': 871, 'covers': 54, 'structural': 18} live bases 0 cumulative systems 2
+cross base 30 {'nonempty': 33, 'nodes': 119} live bases 0 cumulative systems 2
+cross base 31 {'nonempty': 84, 'nodes': 899, 'covers': 54, 'structural': 18} live bases 0 cumulative systems 2
+cross base 32 {'nonempty': 84, 'nodes': 780, 'covers': 54, 'structural': 18} live bases 0 cumulative systems 2
+cross base 33 {'nonempty': 84, 'nodes': 671, 'covers': 54, 'structural': 18} live bases 0 cumulative systems 2
+cross base 34 {'nonempty': 84, 'nodes': 705, 'covers': 54, 'structural': 18} live bases 0 cumulative systems 2
+cross base 35 {'nonempty': 84, 'nodes': 642, 'covers': 54, 'structural': 18} live bases 0 cumulative systems 2
+cross base 36 {'nonempty': 84, 'nodes': 753, 'covers': 54, 'structural': 18} live bases 0 cumulative systems 2
+cross base 37 {'nonempty': 84, 'nodes': 886, 'covers': 54, 'structural': 18} live bases 0 cumulative systems 2
+cross base 38 {'nonempty': 84, 'nodes': 722, 'covers': 54, 'structural': 18} live bases 0 cumulative systems 2
+cross base 39 {'nonempty': 33, 'nodes': 115} live bases 0 cumulative systems 2
+cross base 40 {'nonempty': 84, 'nodes': 720, 'covers': 54, 'structural': 18} live bases 0 cumulative systems 2
+cross base 41 {'nonempty': 33, 'nodes': 127} live bases 0 cumulative systems 2
+cross base 42 {'nonempty': 84, 'nodes': 863, 'covers': 54, 'structural': 18} live bases 0 cumulative systems 2
+cross base 43 {'nonempty': 84, 'nodes': 782, 'covers': 54, 'structural': 18} live bases 0 cumulative systems 2
+cross base 44 {'nonempty': 84, 'nodes': 725, 'covers': 54, 'structural': 18} live bases 0 cumulative systems 2
+cross base 45 {'nonempty': 84, 'nodes': 785, 'covers': 54, 'structural': 18} live bases 0 cumulative systems 2
+cross base 46 {'nonempty': 84, 'nodes': 1489, 'covers': 144, 'structural': 144} live bases 0 cumulative systems 2
+cross base 47 {'nonempty': 84, 'nodes': 757, 'covers': 54, 'structural': 18} live bases 0 cumulative systems 2
+cross base 48 {'nonempty': 84, 'nodes': 688, 'covers': 54, 'structural': 18} live bases 0 cumulative systems 2
+cross base 49 {'nonempty': 84, 'nodes': 1265, 'covers': 108, 'structural': 36} live bases 0 cumulative systems 2
+cross base 50 {'nonempty': 84, 'nodes': 1285, 'covers': 108, 'structural': 36} live bases 0 cumulative systems 2
+cross base 51 {'nonempty': 84, 'nodes': 895, 'covers': 54, 'structural': 18} live bases 0 cumulative systems 2
+cross base 52 {'nonempty': 84, 'nodes': 1288, 'covers': 108, 'structural': 36} live bases 0 cumulative systems 2
+cross base 53 {'nonempty': 84, 'nodes': 948, 'covers': 66, 'structural': 18} live bases 0 cumulative systems 2
+cross base 54 {'nonempty': 84, 'nodes': 2798, 'covers': 342, 'structural': 216} live bases 0 cumulative systems 2
+cross base 55 {'nonempty': 84, 'nodes': 969, 'covers': 66, 'structural': 18} live bases 0 cumulative systems 2
+cross base 56 {'nonempty': 84, 'nodes': 948, 'covers': 66, 'structural': 18} live bases 0 cumulative systems 2
+cross base 57 {'nonempty': 84, 'nodes': 772, 'covers': 54, 'structural': 18} live bases 0 cumulative systems 2
+cross base 58 {'nonempty': 84, 'nodes': 894, 'covers': 54, 'structural': 18} live bases 0 cumulative systems 2
+cross base 59 {'nonempty': 84, 'nodes': 672, 'covers': 54, 'structural': 18} live bases 0 cumulative systems 2
+cross base 60 {'nonempty': 84, 'nodes': 653, 'covers': 54, 'structural': 18} live bases 0 cumulative systems 2
+cross base 61 {'nonempty': 84, 'nodes': 644, 'covers': 54, 'structural': 18} live bases 0 cumulative systems 2
+cross base 62 {'aligned': 36, 'nonempty': 84, 'nodes': 2237, 'covers': 270, 'structural': 90} live bases 6 cumulative systems 2
+cross base 63 {'aligned': 36, 'nonempty': 84, 'nodes': 2243, 'covers': 270, 'structural': 90} live bases 6 cumulative systems 2
+cross base 64 {'aligned': 36, 'nonempty': 84, 'nodes': 2236, 'covers': 270, 'structural': 90} live bases 6 cumulative systems 2
+cross base 65 {'aligned': 216, 'nonempty': 84, 'nodes': 5604, 'covers': 954, 'structural': 504} live bases 12 cumulative systems 4
+cross base 66 {'nonempty': 84, 'nodes': 705, 'covers': 54, 'structural': 18} live bases 0 cumulative systems 4
+cross base 67 {'nonempty': 84, 'nodes': 643, 'covers': 54, 'structural': 18} live bases 0 cumulative systems 4
+cross base 68 {'nonempty': 84, 'nodes': 639, 'covers': 54, 'structural': 18} live bases 0 cumulative systems 4
+cross base 69 {'aligned': 216, 'nonempty': 84, 'nodes': 5595, 'covers': 936, 'structural': 504} live bases 12 cumulative systems 4
+cross base 70 {'aligned': 36, 'nonempty': 84, 'nodes': 2258, 'covers': 270, 'structural': 90} live bases 6 cumulative systems 4
+cross base 71 {'aligned': 36, 'nonempty': 84, 'nodes': 2246, 'covers': 270, 'structural': 90} live bases 6 cumulative systems 4
+cross base 72 {'aligned': 36, 'nonempty': 84, 'nodes': 2248, 'covers': 270, 'structural': 90} live bases 6 cumulative systems 4
+TOTAL {'aligned': 912, 'nonempty': 5826, 'nodes': 88910, 'covers': 9204, 'structural': 3894} live systems 4 live bases 102 new lines 912 pairs 12
+systems count 4

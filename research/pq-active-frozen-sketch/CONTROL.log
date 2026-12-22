@@ -1,0 +1,7 @@
+Python stdout:
+Exact field/seed sketch configurations: [((1, 1, 1), 6), ((1, 4, 1), 496), ((2, 3, 1), 496), ((2, 3, 2), 4836), ((3, 2, 1), 496), ((3, 2, 2), 4836), ((3, 3, 2), 2016), ((4, 1, 1), 496)]
+Intersection-bound rational identities: 605
+Exact honest-vector ambiguity fixtures: 4
+
+Lean 4.27.0:
+'BoundSketch.fixture' does not depend on any axioms

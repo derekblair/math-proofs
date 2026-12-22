@@ -1,0 +1,9 @@
+'CorridorPumping.unchanged_mono' depends on axioms: [propext, Quot.sound]
+'CorridorPumping.pure_of_diagonal' depends on axioms: [propext, Quot.sound]
+'CorridorPumping.r_tau_difference' depends on axioms: [propext, Quot.sound]
+'CorridorPumping.numeric_core' does not depend on any axioms
+'CorridorPumping.numeric_factor' does not depend on any axioms
+'CorridorPumping.translated_tau_period' depends on axioms: [propext, Quot.sound]
+'CorridorPumping.distinct_mono_periods' depends on axioms: [propext, Quot.sound]
+'CorridorPumping.monotone_cap' does not depend on any axioms
+'CorridorPumping.mono_stable' does not depend on any axioms

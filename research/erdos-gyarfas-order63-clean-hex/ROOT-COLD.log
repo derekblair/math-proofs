@@ -1,0 +1,8 @@
+order-63 exact matching shards: 908 no-ear and 304 one-ear
+Independent literal residual checks: positive 15 negative 23 (includes pooled untouched labels)
+No-ear order63 groups 112 receipts 908 totals [15035, 5027, 7334803, 400680681] missing by e {0: 0, 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0} pending 0
+ear: 558 normalized seeds; 304 complete searches and 254 strict static transfers
+t 0 seeds, nodes, path checks, dynamic transfers [130, 240958, 14247259, 0]
+t 1 seeds, nodes, path checks, dynamic transfers [128, 138567, 8261974, 3268]
+t 2 seeds, nodes, path checks, dynamic transfers [33, 70290, 3252023, 1903]
+t 3 seeds, nodes, path checks, dynamic transfers [13, 23677, 957668, 1042]

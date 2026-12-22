@@ -1,0 +1,23 @@
+((0, 5), (1, 4), (2, 7), (3, 6), (8, 11), (9, 10)) induced stabilizer 24 label orbits 6
+((0, 5), (1, 4), (2, 7), (3, 8), (6, 11), (9, 10)) induced stabilizer 4 label orbits 9
+((0, 5), (1, 4), (2, 9), (3, 8), (6, 11), (7, 10)) induced stabilizer 4 label orbits 12
+((0, 5), (1, 4), (2, 9), (3, 10), (6, 11), (7, 8)) induced stabilizer 8 label orbits 5
+((0, 5), (1, 6), (2, 7), (3, 8), (4, 11), (9, 10)) induced stabilizer 6 label orbits 10
+((0, 5), (1, 6), (2, 9), (3, 4), (7, 10), (8, 11)) induced stabilizer 2 label orbits 18
+((0, 5), (1, 6), (2, 9), (3, 8), (4, 11), (7, 10)) induced stabilizer 2 label orbits 15
+((0, 5), (1, 6), (2, 9), (3, 10), (4, 11), (7, 8)) induced stabilizer 2 label orbits 18
+((0, 6), (1, 7), (2, 9), (3, 10), (4, 11), (5, 8)) induced stabilizer 2 label orbits 15
+((0, 6), (1, 8), (2, 9), (3, 5), (4, 11), (7, 10)) induced stabilizer 6 label orbits 7
+raw pairings 137 unlabelled orbits 10 labelled assignment orbits 115
+partition orbit 0 labelled 6 fan seeds 704
+partition orbit 1 labelled 9 fan seeds 224
+partition orbit 2 labelled 12 fan seeds 1024
+partition orbit 3 labelled 5 fan seeds 120
+partition orbit 4 labelled 10 fan seeds 128
+partition orbit 5 labelled 18 fan seeds 200
+partition orbit 6 labelled 15 fan seeds 304
+partition orbit 7 labelled 18 fan seeds 200
+partition orbit 8 labelled 15 fan seeds 176
+partition orbit 9 labelled 7 fan seeds 80
+exact seeds by orbit [(6, 704), (9, 224), (12, 1024), (5, 120), (10, 128), (18, 200), (15, 304), (18, 200), (15, 176), (7, 80)] total 3160
+fan seeds by 16-shard assignment (200, 164, 168, 132, 332, 396, 120, 116, 160, 324, 328, 88, 92, 192, 192, 156)

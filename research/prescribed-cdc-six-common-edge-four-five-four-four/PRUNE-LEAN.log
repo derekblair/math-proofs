@@ -1,0 +1,3 @@
+'StencilPruning.mandatory_point_prunes' does not depend on any axioms
+'StencilPruning.child_partition_complete' depends on axioms: [propext]
+'StencilPruning.transported_inclusion' does not depend on any axioms

@@ -1,0 +1,36 @@
+coverage.cpp: OK
+helpers.cpp: OK
+inverse.cpp: OK
+owners.cpp: OK
+packed.cpp: OK
+DenseInverse.lean: OK
+InverseSixteenControl.lean: OK
+OppositeArmPair.lean: OK
+replay.sh: OK
+row_control.py: OK
+RESULT.txt: OK
+ROWS.txt: OK
+README.md: OK
+FROZEN.sha256: OK
+/tmp/peter-five-closure/profiles.txt: OK
+residual.txt: OK
+profiles.txt: OK
+owners.txt: OK
+literal bad edges 14364072 bad+affine-isolation 5025612
+cardinality 31, reps 76, empty 0, exact ACD 256808312, full 256695951, >240 111824, tau/card 537, physical controls 156928
+/tmp/tmp.vVhLD89Gqz/rows.txt: OK
+DenseInverse.lean:24:48: warning: This simp argument is unused:
+  hp
+
+Hint: Omit it from the simp argument list.
+  simp [hp̵,̵h̵q]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+DenseInverse.lean:24:51: warning: This simp argument is unused:
+  hq
+
+Hint: Omit it from the simp argument list.
+  simp [hp,̵h̵q̵]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+'DenseInverse.physical_256' depends on axioms: [propext, Quot.sound]

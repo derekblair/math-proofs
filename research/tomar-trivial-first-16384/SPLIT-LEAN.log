@@ -1,0 +1,4 @@
+'TomarSplitLocal.exactlyRemaining' does not depend on any axioms
+'TomarSplitLocal.normalizedOneTwo' depends on axioms: [propext]
+'TomarSplitLocal.maskLaws' does not depend on any axioms
+'TomarSplitLocal.substitution' does not depend on any axioms

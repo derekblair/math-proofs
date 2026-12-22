@@ -1,0 +1,4 @@
+PASS t=5, sheets=17, n=289, cubic=204; U girth>10, triangle-only short, all vertex deletions peel
+PASS t=6, sheets=19, n=380, cubic=266; U girth>10, triangle-only short, all vertex deletions peel
+PASS t=7, sheets=23, n=529, cubic=368; U girth>10, triangle-only short, all vertex deletions peel
+PASS t=8, sheets=29, n=754, cubic=522; U girth>10, triangle-only short, all vertex deletions peel

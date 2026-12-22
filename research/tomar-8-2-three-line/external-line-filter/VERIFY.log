@@ -1,0 +1,112 @@
+{
+  "sizes": [
+    [
+      "001",
+      324,
+      2295
+    ],
+    [
+      "010",
+      162,
+      72
+    ],
+    [
+      "011",
+      135,
+      375
+    ],
+    [
+      "012",
+      162,
+      171
+    ]
+  ],
+  "triples": [
+    {
+      "lines": [
+        "001",
+        "010",
+        "011"
+      ],
+      "counts": [
+        153,
+        189,
+        54
+      ],
+      "compatible": 54,
+      "minimumUnsupported": 9,
+      "allEdgesSupported": 0,
+      "decomposable": 0
+    },
+    {
+      "lines": [
+        "001",
+        "010",
+        "012"
+      ],
+      "counts": [
+        153,
+        711,
+        81
+      ],
+      "compatible": 0,
+      "minimumUnsupported": null,
+      "allEdgesSupported": 0,
+      "decomposable": 0
+    },
+    {
+      "lines": [
+        "001",
+        "011",
+        "012"
+      ],
+      "counts": [
+        189,
+        711,
+        135
+      ],
+      "compatible": 54,
+      "minimumUnsupported": 9,
+      "allEdgesSupported": 0,
+      "decomposable": 0
+    },
+    {
+      "lines": [
+        "010",
+        "011",
+        "012"
+      ],
+      "counts": [
+        54,
+        81,
+        135
+      ],
+      "compatible": 0,
+      "minimumUnsupported": null,
+      "allEdgesSupported": 0,
+      "decomposable": 0
+    }
+  ],
+  "components": [
+    [
+      9,
+      9,
+      9
+    ],
+    [
+      9,
+      9,
+      9
+    ],
+    [
+      9,
+      9,
+      9
+    ],
+    [
+      9,
+      9,
+      9
+    ]
+  ]
+}
