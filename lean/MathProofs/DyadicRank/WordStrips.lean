@@ -505,11 +505,31 @@ def cutResidues (b k : ℕ) (ps : List ℕ) (N : V → List V) (l r : List V) :
     (numerator (support N l.toFinset r.toFinset)
       (plan (support N l.toFinset r.toFinset) (listing l.toFinset)).ids x i)
 
+/-- Sum a charge on signed numerators over the stored rectangle of one cut. -/
+def cutEntriesColumns (charge : ℤ → ℕ) (N : V → List V) (l t : List V) : ℕ :=
+  let R := support N l.toFinset t.toFinset
+  let s := (plan R (listing l.toFinset)).ids
+  ∑ x : l.toFinset, ∑ i : s, charge (numerator R s x i)
+
+theorem cutEntriesColumns_le (charge : ℤ → ℕ) (N : V → List V) (l t : List V) (r C : ℕ)
+    (hr : ((plan (support N l.toFinset t.toFinset) (listing l.toFinset)).ids).card ≤ r)
+    (hc : ∀ z : ℤ, z.natAbs < 2 ^ entryBits V r → charge z ≤ C) :
+    cutEntriesColumns charge N l t ≤ l.toFinset.card *
+      ((plan (support N l.toFinset t.toFinset) (listing l.toFinset)).ids).card * C := by
+  let R := support N l.toFinset t.toFinset
+  let s := (plan R (listing l.toFinset)).ids
+  calc cutEntriesColumns charge N l t
+    _ ≤ ∑ _x : l.toFinset, ∑ _i : s, C :=
+      Finset.sum_le_sum fun x _ => Finset.sum_le_sum fun i _ =>
+        hc _ (numerator_lt_entryBits R s hr x i)
+    _ = l.toFinset.card * s.card * C := by
+      simp only [Finset.sum_const, Finset.card_univ, nsmul_eq_mul, Fintype.card_coe,
+        Nat.cast_id, Nat.mul_assoc]
+
 /-- The columns of the shared reduction of the stored entries of a directed
 cut. -/
 def cutSharedColumns (b k : ℕ) (ps : List ℕ) (N : V → List V) (l r : List V) : ℕ :=
-  ∑ x : l.toFinset, ∑ i : (plan (support N l.toFinset r.toFinset) (listing l.toFinset)).ids,
-    (cutResidues b k ps N l r x i).2.2
+  cutEntriesColumns (fun z => (entryShared b k ps z).2.2) N l r
 
 /-- The shared reduction of the strips of a directed cut costs at most the
 cheaper cube per stored entry, for at most `T` primes. -/
@@ -520,36 +540,48 @@ theorem cutSharedColumns_le (b k : ℕ) (ps : List ℕ) (N : V → List V) (l r 
     cutSharedColumns b k ps N l r ≤
       l.toFinset.card * ((plan (support N l.toFinset r.toFinset) (listing l.toFinset)).ids).card *
         sharedCube b k T := by
-  have hle : ∀ x : l.toFinset,
-      ∀ i : (plan (support N l.toFinset r.toFinset) (listing l.toFinset)).ids,
-      (cutResidues b k ps N l r x i).2.2 ≤ sharedCube b k T := by
-    intro x i
-    have hz := numerator_lt_entryBits (support N l.toFinset r.toFinset)
-      (plan (support N l.toFinset r.toFinset) (listing l.toFinset)).ids hr x i
-    exact (entryShared_le b k ps _ h hp
-      (hz.trans_le (Nat.pow_le_pow_right (by decide) hk))).trans (sharedCube_mono b k hlt)
-  unfold cutSharedColumns
-  calc ∑ x : l.toFinset, ∑ i : (plan (support N l.toFinset r.toFinset) (listing l.toFinset)).ids,
-        (cutResidues b k ps N l r x i).2.2
-      ≤ ∑ x : l.toFinset, ∑ i : (plan (support N l.toFinset r.toFinset) (listing l.toFinset)).ids,
-        sharedCube b k T :=
-        Finset.sum_le_sum fun x _ => Finset.sum_le_sum fun i _ => hle x i
-    _ = l.toFinset.card *
-          ((plan (support N l.toFinset r.toFinset) (listing l.toFinset)).ids).card *
-          sharedCube b k T := by
-        simp only [Finset.sum_const, Finset.card_univ, nsmul_eq_mul, Fintype.card_coe,
-          Nat.cast_id]
-        ring
+  refine cutEntriesColumns_le (fun z => (entryShared b k ps z).2.2) N l r _ _ hr ?_
+  intro z hz
+  exact (entryShared_le b k ps z h hp
+    (hz.trans_le (Nat.pow_le_pow_right (by decide) hk))).trans (sharedCube_mono b k hlt)
 
-/-- The columns of the shared reduction of the strips of the hierarchy of a
-host to the words of the primes of a list. -/
-def sharedColumnsOf (b k : ℕ) (ps : List ℕ) (N : V → List V) : ℕ → List V → ℕ
+/-- Fold a directed-cut charge over both orientations of each split.
+A cut may share setup work (such as one reciprocal) across its entries. -/
+def entriesColumnsOf (charge : List V → List V → ℕ) : ℕ → List V → ℕ
   | 0, _ => 0
   | d+1, vs =>
     let l := left vs
     let r := right vs
-    sharedColumnsOf b k ps N d l + sharedColumnsOf b k ps N d r +
-      cutSharedColumns b k ps N l r + cutSharedColumns b k ps N r l
+    entriesColumnsOf charge d l + entriesColumnsOf charge d r + charge l r + charge r l
+
+/-- A uniform amortized bound per entry lifts to the whole hierarchy. -/
+theorem entriesColumnsOf_le (charge : List V → List V → ℕ) (N : V → List V) (r C : ℕ)
+    (hcharge : ∀ l t : List V, (cut (host N) l.toFinset t.toFinset).rank ≤ r →
+      charge l t ≤ l.length *
+        ((plan (support N l.toFinset t.toFinset) (listing l.toFinset)).ids).card * C)
+    (d : ℕ) (vs : List V) (hb : bounded (host N) r d vs) :
+    entriesColumnsOf charge d vs ≤ (r * vs.length * d) * C := by
+  induction d generalizing vs with
+  | zero => simp [entriesColumnsOf]
+  | succ d ih =>
+    obtain ⟨hx, hy, hl, hr⟩ := split_bounds hb
+    have hlen : (left vs).length + (right vs).length = vs.length := by
+      rw [← List.length_append, join]
+    have hcut (a c : List V) (hc : (cut (host N) a.toFinset c.toFinset).rank ≤ r) :
+        charge a c ≤ (r * a.length) * C := by
+      rw [Nat.mul_comm r]
+      exact (hcharge a c hc).trans
+        (Nat.mul_le_mul_right C (Nat.mul_le_mul_left _ (cut_basis_le N _ _ hc)))
+    simp only [entriesColumnsOf]
+    refine (add_le_add (add_le_add (add_le_add (ih _ hl) (ih _ hr))
+      (hcut _ _ hx)) (hcut _ _ hy)).trans ?_
+    rw [← hlen]
+    exact le_of_eq (by ring)
+
+/-- The columns of the shared reduction of the strips of the hierarchy of a
+host to the words of the primes of a list. -/
+def sharedColumnsOf (b k : ℕ) (ps : List ℕ) (N : V → List V) : ℕ → List V → ℕ :=
+  entriesColumnsOf (cutSharedColumns b k ps N)
 
 /-- At rank bound `r`, the shared reduction of the strips of a hierarchy on a
 list of vertices at depth `d` costs at most `r` times the length of the list
@@ -558,34 +590,10 @@ theorem sharedColumnsOf_le (b k : ℕ) (ps : List ℕ) (N : V → List V) (T : �
     (h : ∀ q ∈ ps, 0 < q) (hp : ∀ q ∈ ps, q ≤ 2^b) (hlt : ps.length ≤ T) (r : ℕ)
     (hk : entryBits V r ≤ k) (d : ℕ) (vs : List V) (hb : bounded (host N) r d vs) :
     sharedColumnsOf b k ps N d vs ≤ (r * vs.length * d) * sharedCube b k T := by
-  induction d generalizing vs with
-  | zero => simp [sharedColumnsOf]
-  | succ d ih =>
-    obtain ⟨hx, hy, hl, hr⟩ := split_bounds hb
-    have hlen : (left vs).length + (right vs).length = vs.length := by
-      rw [← List.length_append, join]
-    have hcut (a c : List V) (hc : (cut (host N) a.toFinset c.toFinset).rank ≤ r) :
-        cutSharedColumns b k ps N a c ≤ (r * a.length) * sharedCube b k T := by
-      refine (cutSharedColumns_le b k ps N a c T h hp hlt (cut_basis_le N _ _ hc) hk).trans ?_
-      have hcard : a.toFinset.card ≤ a.length := a.toFinset_card_le
-      have hmul : a.toFinset.card *
-          ((plan (support N a.toFinset c.toFinset) (listing a.toFinset)).ids).card ≤
-          a.toFinset.card * r :=
-        Nat.mul_le_mul_left _ (cut_basis_le N _ _ hc)
-      rw [Nat.mul_comm r a.length]
-      exact (Nat.mul_le_mul_right (sharedCube b k T) hmul).trans
-        (Nat.mul_le_mul_right (sharedCube b k T) (Nat.mul_le_mul_right r hcard))
-    simp only [sharedColumnsOf]
-    calc sharedColumnsOf b k ps N d (left vs) + sharedColumnsOf b k ps N d (right vs) +
-          cutSharedColumns b k ps N (left vs) (right vs) +
-          cutSharedColumns b k ps N (right vs) (left vs)
-      ≤ (r * (left vs).length * d) * sharedCube b k T +
-          (r * (right vs).length * d) * sharedCube b k T +
-          (r * (left vs).length) * sharedCube b k T +
-          (r * (right vs).length) * sharedCube b k T :=
-        add_le_add (add_le_add (add_le_add (ih (left vs) hl) (ih (right vs) hr))
-          (hcut _ _ hx)) (hcut _ _ hy)
-      _ = (r * vs.length * (d+1)) * sharedCube b k T := by rw [← hlen]; ring
+  refine entriesColumnsOf_le (cutSharedColumns b k ps N) N r _ ?_ d vs hb
+  intro l t hc
+  exact (cutSharedColumns_le b k ps N l t T h hp hlt (cut_basis_le N _ _ hc) hk).trans
+    (Nat.mul_le_mul_right _ (Nat.mul_le_mul_right _ l.toFinset_card_le))
 
 /-- By the remainder tree alone the shared reduction costs at most `r` times
 the length of the list times the depth `treeCube`s. -/
@@ -670,10 +678,7 @@ theorem entryLaid_le (b k a : ℕ) (ps : List ℕ) (z : ℤ) :
 /-- The columns of the laid direct reduction of the stored entries of a
 directed cut. -/
 def cutLaidColumns (b k a : ℕ) (ps : List ℕ) (N : V → List V) (l r : List V) : ℕ :=
-  ∑ x : l.toFinset, ∑ i : (plan (support N l.toFinset r.toFinset) (listing l.toFinset)).ids,
-    (entryLaid b k a ps
-      (numerator (support N l.toFinset r.toFinset)
-        (plan (support N l.toFinset r.toFinset) (listing l.toFinset)).ids x i)).2.2
+  cutEntriesColumns (fun z => (entryLaid b k a ps z).2.2) N l r
 
 /-- The laid direct reduction of the strips of a directed cut costs at most two
 cubes of the word rate and twice the address width plus two per stored entry
@@ -683,37 +688,14 @@ theorem cutLaidColumns_le (b k a : ℕ) (ps : List ℕ) (N : V → List V) (l r 
     cutLaidColumns b k a ps N l r ≤
       l.toFinset.card * ((plan (support N l.toFinset r.toFinset) (listing l.toFinset)).ids).card *
         (T * (2 * Bits.perCube b k + 2 * a + 2)) := by
-  have hle : ∀ x : l.toFinset,
-      ∀ i : (plan (support N l.toFinset r.toFinset) (listing l.toFinset)).ids,
-      (entryLaid b k a ps
-        (numerator (support N l.toFinset r.toFinset)
-          (plan (support N l.toFinset r.toFinset) (listing l.toFinset)).ids x i)).2.2 ≤
-        T * (2 * Bits.perCube b k + 2 * a + 2) := fun x i =>
-    (entryLaid_le b k a ps _).trans (Nat.mul_le_mul_right _ hlt)
-  unfold cutLaidColumns
-  calc ∑ x : l.toFinset, ∑ i : (plan (support N l.toFinset r.toFinset) (listing l.toFinset)).ids,
-        (entryLaid b k a ps
-          (numerator (support N l.toFinset r.toFinset)
-            (plan (support N l.toFinset r.toFinset) (listing l.toFinset)).ids x i)).2.2
-      ≤ ∑ x : l.toFinset, ∑ i : (plan (support N l.toFinset r.toFinset) (listing l.toFinset)).ids,
-        T * (2 * Bits.perCube b k + 2 * a + 2) :=
-        Finset.sum_le_sum fun x _ => Finset.sum_le_sum fun i _ => hle x i
-    _ = l.toFinset.card *
-          ((plan (support N l.toFinset r.toFinset) (listing l.toFinset)).ids).card *
-          (T * (2 * Bits.perCube b k + 2 * a + 2)) := by
-        simp only [Finset.sum_const, Finset.card_univ, nsmul_eq_mul, Fintype.card_coe,
-          Nat.cast_id]
-        ring
+  refine cutEntriesColumns_le (fun z => (entryLaid b k a ps z).2.2) N l r _ _ le_rfl ?_
+  intro z _
+  exact (entryLaid_le b k a ps z).trans (Nat.mul_le_mul_right _ hlt)
 
 /-- The columns of the laid direct reduction of the strips of the hierarchy of
 a host at the primes of a list. -/
-def laidColumnsOf (b k a : ℕ) (ps : List ℕ) (N : V → List V) : ℕ → List V → ℕ
-  | 0, _ => 0
-  | d+1, vs =>
-    let l := left vs
-    let r := right vs
-    laidColumnsOf b k a ps N d l + laidColumnsOf b k a ps N d r +
-      cutLaidColumns b k a ps N l r + cutLaidColumns b k a ps N r l
+def laidColumnsOf (b k a : ℕ) (ps : List ℕ) (N : V → List V) : ℕ → List V → ℕ :=
+  entriesColumnsOf (cutLaidColumns b k a ps N)
 
 /-- At rank bound `r`, the laid direct reduction of the strips of a hierarchy
 on a list of vertices at depth `d` costs at most `r` times the length of the
@@ -722,34 +704,10 @@ the address width plus two, for at most `T` primes. -/
 theorem laidColumnsOf_le (b k a : ℕ) (ps : List ℕ) (N : V → List V) (T : ℕ)
     (hlt : ps.length ≤ T) (r : ℕ) (d : ℕ) (vs : List V) (hb : bounded (host N) r d vs) :
     laidColumnsOf b k a ps N d vs ≤ (r * vs.length * d) * (T * (2 * Bits.perCube b k + 2 * a + 2)) := by
-  induction d generalizing vs with
-  | zero => simp [laidColumnsOf]
-  | succ d ih =>
-    obtain ⟨hx, hy, hl, hr⟩ := split_bounds hb
-    have hlen : (left vs).length + (right vs).length = vs.length := by
-      rw [← List.length_append, join]
-    have hcut (c : List V) (hc' : List V) (hc : (cut (host N) c.toFinset hc'.toFinset).rank ≤ r) :
-        cutLaidColumns b k a ps N c hc' ≤ (r * c.length) * (T * (2 * Bits.perCube b k + 2 * a + 2)) := by
-      refine (cutLaidColumns_le b k a ps N c hc' T hlt).trans ?_
-      have hcard : c.toFinset.card ≤ c.length := c.toFinset_card_le
-      have hmul : c.toFinset.card *
-          ((plan (support N c.toFinset hc'.toFinset) (listing c.toFinset)).ids).card ≤
-          c.toFinset.card * r :=
-        Nat.mul_le_mul_left _ (cut_basis_le N _ _ hc)
-      rw [Nat.mul_comm r c.length]
-      exact (Nat.mul_le_mul_right _ hmul).trans
-        (Nat.mul_le_mul_right _ (Nat.mul_le_mul_right r hcard))
-    simp only [laidColumnsOf]
-    calc laidColumnsOf b k a ps N d (left vs) + laidColumnsOf b k a ps N d (right vs) +
-          cutLaidColumns b k a ps N (left vs) (right vs) +
-          cutLaidColumns b k a ps N (right vs) (left vs)
-      ≤ (r * (left vs).length * d) * (T * (2 * Bits.perCube b k + 2 * a + 2)) +
-          (r * (right vs).length * d) * (T * (2 * Bits.perCube b k + 2 * a + 2)) +
-          (r * (left vs).length) * (T * (2 * Bits.perCube b k + 2 * a + 2)) +
-          (r * (right vs).length) * (T * (2 * Bits.perCube b k + 2 * a + 2)) :=
-        add_le_add (add_le_add (add_le_add (ih (left vs) hl) (ih (right vs) hr))
-          (hcut _ _ hx)) (hcut _ _ hy)
-      _ = (r * vs.length * (d+1)) * (T * (2 * Bits.perCube b k + 2 * a + 2)) := by rw [← hlen]; ring
+  refine entriesColumnsOf_le (cutLaidColumns b k a ps N) N r _ ?_ d vs hb
+  intro l t hc
+  exact (cutLaidColumns_le b k a ps N l t T hlt).trans
+    (Nat.mul_le_mul_right _ (Nat.mul_le_mul_right _ l.toFinset_card_le))
 
 /-! ### The layout of the remainder-tree route -/
 
@@ -904,10 +862,7 @@ theorem entrySharedLaid_le (b k a : ℕ) (ps : List ℕ) (z : ℤ) (h : ∀ q �
 /-- The columns of the laid shared reduction of the stored entries of a
 directed cut. -/
 def cutLaidSharedColumns (b k a : ℕ) (ps : List ℕ) (N : V → List V) (l r : List V) : ℕ :=
-  ∑ x : l.toFinset, ∑ i : (plan (support N l.toFinset r.toFinset) (listing l.toFinset)).ids,
-    (entrySharedLaid b k a ps
-      (numerator (support N l.toFinset r.toFinset)
-        (plan (support N l.toFinset r.toFinset) (listing l.toFinset)).ids x i)).2.2
+  cutEntriesColumns (fun z => (entrySharedLaid b k a ps z).2.2) N l r
 
 /-- The laid shared reduction of the strips of a directed cut costs at most the
 cheaper laid cube per stored entry, for at most `T` primes. -/
@@ -918,41 +873,15 @@ theorem cutLaidSharedColumns_le (b k a : ℕ) (ps : List ℕ) (N : V → List V)
     cutLaidSharedColumns b k a ps N l r ≤
       l.toFinset.card * ((plan (support N l.toFinset r.toFinset) (listing l.toFinset)).ids).card *
         laidCube b k a T := by
-  have hle : ∀ x : l.toFinset,
-      ∀ i : (plan (support N l.toFinset r.toFinset) (listing l.toFinset)).ids,
-      (entrySharedLaid b k a ps
-        (numerator (support N l.toFinset r.toFinset)
-          (plan (support N l.toFinset r.toFinset) (listing l.toFinset)).ids x i)).2.2 ≤
-        laidCube b k a T := by
-    intro x i
-    have hz := numerator_lt_entryBits (support N l.toFinset r.toFinset)
-      (plan (support N l.toFinset r.toFinset) (listing l.toFinset)).ids hr x i
-    exact (entrySharedLaid_le b k a ps _ h hp
-      (hz.trans_le (Nat.pow_le_pow_right (by decide) hk))).trans (laidCube_mono b k a hlt)
-  unfold cutLaidSharedColumns
-  calc ∑ x : l.toFinset, ∑ i : (plan (support N l.toFinset r.toFinset) (listing l.toFinset)).ids,
-        (entrySharedLaid b k a ps
-          (numerator (support N l.toFinset r.toFinset)
-            (plan (support N l.toFinset r.toFinset) (listing l.toFinset)).ids x i)).2.2
-      ≤ ∑ x : l.toFinset, ∑ i : (plan (support N l.toFinset r.toFinset) (listing l.toFinset)).ids,
-        laidCube b k a T :=
-        Finset.sum_le_sum fun x _ => Finset.sum_le_sum fun i _ => hle x i
-    _ = l.toFinset.card *
-          ((plan (support N l.toFinset r.toFinset) (listing l.toFinset)).ids).card *
-          laidCube b k a T := by
-        simp only [Finset.sum_const, Finset.card_univ, nsmul_eq_mul, Fintype.card_coe,
-          Nat.cast_id]
-        ring
+  refine cutEntriesColumns_le (fun z => (entrySharedLaid b k a ps z).2.2) N l r _ _ hr ?_
+  intro z hz
+  exact (entrySharedLaid_le b k a ps z h hp
+    (hz.trans_le (Nat.pow_le_pow_right (by decide) hk))).trans (laidCube_mono b k a hlt)
 
 /-- The columns of the laid shared reduction of the strips of the hierarchy of
 a host to the words of the primes of a list. -/
-def laidSharedColumnsOf (b k a : ℕ) (ps : List ℕ) (N : V → List V) : ℕ → List V → ℕ
-  | 0, _ => 0
-  | d+1, vs =>
-    let l := left vs
-    let r := right vs
-    laidSharedColumnsOf b k a ps N d l + laidSharedColumnsOf b k a ps N d r +
-      cutLaidSharedColumns b k a ps N l r + cutLaidSharedColumns b k a ps N r l
+def laidSharedColumnsOf (b k a : ℕ) (ps : List ℕ) (N : V → List V) : ℕ → List V → ℕ :=
+  entriesColumnsOf (cutLaidSharedColumns b k a ps N)
 
 /-- At rank bound `r` the laid shared reduction of the strips of a hierarchy on
 a list of vertices at depth `d` costs at most `r` times the length of the list
@@ -961,34 +890,10 @@ theorem laidSharedColumnsOf_le (b k a : ℕ) (ps : List ℕ) (N : V → List V) 
     (h : ∀ q ∈ ps, 0 < q) (hp : ∀ q ∈ ps, q ≤ 2^b) (hlt : ps.length ≤ T) (r : ℕ)
     (hk : entryBits V r ≤ k) (d : ℕ) (vs : List V) (hb : bounded (host N) r d vs) :
     laidSharedColumnsOf b k a ps N d vs ≤ (r * vs.length * d) * laidCube b k a T := by
-  induction d generalizing vs with
-  | zero => simp [laidSharedColumnsOf]
-  | succ d ih =>
-    obtain ⟨hx, hy, hl, hr⟩ := split_bounds hb
-    have hlen : (left vs).length + (right vs).length = vs.length := by
-      rw [← List.length_append, join]
-    have hcut (c e : List V) (hc : (cut (host N) c.toFinset e.toFinset).rank ≤ r) :
-        cutLaidSharedColumns b k a ps N c e ≤ (r * c.length) * laidCube b k a T := by
-      refine (cutLaidSharedColumns_le b k a ps N c e T h hp hlt (cut_basis_le N _ _ hc) hk).trans ?_
-      have hcard : c.toFinset.card ≤ c.length := c.toFinset_card_le
-      have hmul : c.toFinset.card *
-          ((plan (support N c.toFinset e.toFinset) (listing c.toFinset)).ids).card ≤
-          c.toFinset.card * r :=
-        Nat.mul_le_mul_left _ (cut_basis_le N _ _ hc)
-      rw [Nat.mul_comm r c.length]
-      exact (Nat.mul_le_mul_right (laidCube b k a T) hmul).trans
-        (Nat.mul_le_mul_right (laidCube b k a T) (Nat.mul_le_mul_right r hcard))
-    simp only [laidSharedColumnsOf]
-    calc laidSharedColumnsOf b k a ps N d (left vs) + laidSharedColumnsOf b k a ps N d (right vs) +
-          cutLaidSharedColumns b k a ps N (left vs) (right vs) +
-          cutLaidSharedColumns b k a ps N (right vs) (left vs)
-      ≤ (r * (left vs).length * d) * laidCube b k a T +
-          (r * (right vs).length * d) * laidCube b k a T +
-          (r * (left vs).length) * laidCube b k a T +
-          (r * (right vs).length) * laidCube b k a T :=
-        add_le_add (add_le_add (add_le_add (ih (left vs) hl) (ih (right vs) hr))
-          (hcut _ _ hx)) (hcut _ _ hy)
-      _ = (r * vs.length * (d+1)) * laidCube b k a T := by rw [← hlen]; ring
+  refine entriesColumnsOf_le (cutLaidSharedColumns b k a ps N) N r _ ?_ d vs hb
+  intro l t hc
+  exact (cutLaidSharedColumns_le b k a ps N l t T h hp hlt (cut_basis_le N _ _ hc) hk).trans
+    (Nat.mul_le_mul_right _ (Nat.mul_le_mul_right _ l.toFinset_card_le))
 
 /-- By the laid direct route the laid shared reduction costs at most two cubes
 of the word rate and twice the address width plus two per stored entry and per
@@ -1115,11 +1020,8 @@ theorem cutStripColumns_le (b k : ℕ) (N : V → List V) (l r : List V) :
 
 /-- The columns of the words of the strips of the hierarchy of a host at a
 prime of the list. -/
-def stripColumns (b k : ℕ) (N : V → List V) : ℕ → List V → ℕ
-  | 0, _ => 0
-  | d+1, vs =>
-    stripColumns b k N d (left vs) + stripColumns b k N d (right vs) +
-      cutStripColumns b k N (left vs) (right vs) + cutStripColumns b k N (right vs) (left vs)
+def stripColumns (b k : ℕ) (N : V → List V) : ℕ → List V → ℕ :=
+  entriesColumnsOf (cutStripColumns b k N)
 
 /-- At rank bound `r`, the words of the strips of a hierarchy on a list of
 vertices at depth `d` cost at most one cube of the word rate per stored entry,
@@ -1127,34 +1029,8 @@ vertices at depth `d` cost at most one cube of the word rate per stored entry,
 theorem stripColumns_le (b k : ℕ) (N : V → List V) (r : ℕ) (d : ℕ) (vs : List V)
     (h : bounded (host N) r d vs) :
     stripColumns b k N d vs ≤ Bits.perCube b k * (r * vs.length * d) := by
-  induction d generalizing vs with
-  | zero => simp [stripColumns]
-  | succ d ih =>
-    obtain ⟨hx, hy, hl, hr⟩ := split_bounds h
-    have hlen : (left vs).length + (right vs).length = vs.length := by
-      rw [← List.length_append, join]
-    have hcut (a c : List V) (hc : (cut (host N) a.toFinset c.toFinset).rank ≤ r) :
-        cutStripColumns b k N a c ≤ Bits.perCube b k * (r * a.length) := by
-      calc cutStripColumns b k N a c
-          ≤ (a.length *
-            ((plan (support N a.toFinset c.toFinset) (listing a.toFinset)).ids).card) *
-            Bits.perCube b k := cutStripColumns_le b k N a c
-        _ = Bits.perCube b k *
-            (a.length * ((plan (support N a.toFinset c.toFinset) (listing a.toFinset)).ids).card) := by
-          ring
-        _ ≤ Bits.perCube b k * (r * a.length) := by
-          refine Nat.mul_le_mul_left _ ?_
-          rw [Nat.mul_comm]
-          exact Nat.mul_le_mul_right _ (cut_basis_le N _ _ hc)
-    simp only [stripColumns]
-    calc stripColumns b k N d (left vs) + stripColumns b k N d (right vs) +
-          cutStripColumns b k N (left vs) (right vs) + cutStripColumns b k N (right vs) (left vs)
-      ≤ Bits.perCube b k * (r * (left vs).length * d) +
-          Bits.perCube b k * (r * (right vs).length * d) +
-          Bits.perCube b k * (r * (left vs).length) +
-          Bits.perCube b k * (r * (right vs).length) :=
-          add_le_add (add_le_add (add_le_add (ih (left vs) hl) (ih (right vs) hr))
-            (hcut _ _ hx)) (hcut _ _ hy)
-      _ = Bits.perCube b k * (r * vs.length * (d+1)) := by rw [← hlen]; ring
+  rw [Nat.mul_comm]
+  exact entriesColumnsOf_le (cutStripColumns b k N) N r _ (fun l t _ =>
+    cutStripColumns_le b k N l t) d vs h
 
 end DyadicRank.Sparse
