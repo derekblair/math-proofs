@@ -122,4 +122,66 @@ theorem tree_spec (ha : Valid W a) (hn : Fintype.card I ≤ n) (d : ℕ) (vs : L
     simp only [result,← (merge_spec _ _).2.1]
     rw [← ht _ (merge_spec _ _).1]
 
+
+open Route
+variable {h : Heap n} {p : ℕ} {N : Input n} {xs ys : List (Fin n)}
+
+def panelSelection (h : Heap n) (p : ℕ) (xs : List (Fin n)) :=
+  let o := listing xs.toFinset
+  selectTree (shared n) (limit (Fin n)) (field h p xs) (depth o) o.vertices
+
+theorem panel_result (t : Index h p (panel N xs ys).1) :
+    extend (field h p xs) (result (panelSelection h p xs)) = directed h p xs := by
+  have hn : Fintype.card xs.toFinset ≤ n := by
+    rw [Fintype.card_coe]
+    simpa using card_le_univ xs.toFinset
+  simp only [panelSelection,shared,tree_spec (field_valid t) hn]
+  rfl
+
+def rowOrder (xs : List (Fin n)) :=
+  let v := (uniqueIds xs).1.toArray
+  (positions v (by simpa [v] using (unique_spec xs).1)).trans
+    (Equiv.cast (congrArg (fun s : Set (Fin n) => ↥s) (show (keys v : Set (Fin n)) = ↑xs.toFinset by
+      simp [v,keys,(unique_spec xs).2.1])))
+
+def columns (z : Selected I) := positions z.ids z.nodup
+
+def rectangleWords (h : Heap n) (p : ℕ) (xs : List (Fin n)) (z : Selected xs.toFinset) :=
+  encode (bits (limit (Fin n))) (pack (rowOrder xs) (columns z)
+    (fun i j => field h p xs i j.val))
+
+def slotBoard (h : Heap n) (p : ℕ) (xs : List (Fin n)) (z : Selected xs.toFinset) :
+    Board n xs.toFinset :=
+  let m := decode (rowOrder xs) (columns z) (rectangleWords h p xs z)
+  let g := restrictRows (keys z.ids) m
+  let b := spanBits n (keys z.ids).card
+  ⟨z.ids,bias b g.det,pack (rowOrder xs) (columns z) (fun i j => bias b ((m*g.adjugate) i j))⟩
+
+def readBoard (xs : List (Fin n)) (z : Selected xs.toFinset) {b : ℕ} (u : Words (b+1)) :=
+  (unpack (rowOrder xs) (columns z) (bias b 0) u).map readInt
+
+theorem slotBoard_spec (t : Index h p (panel N xs ys).1) :
+    let z := panelSelection h p xs
+    let u := slotBoard h p xs z
+    let R := support N xs.toFinset ys.toFinset
+    keys z.ids = (plan R (listing xs.toFinset)).ids ∧
+    readInt u.divisor = (gram R (keys z.ids)).det ∧
+    readBoard xs z u.coeffs = table R (keys z.ids) := by
+  refine ⟨(congrArg Run.ids (panel_result t)).trans
+    ((directed_spec t).1.trans (selectPanel_spec N xs ys).1),?_⟩
+  generalize panelSelection h p xs = z
+  let R := support N xs.toFinset ys.toFinset
+  have hm : decode (rowOrder xs) (columns z) (rectangleWords h p xs z) =
+      Sparse.cross R (keys z.ids) := by
+    unfold rectangleWords
+    rw [decode_pack (rowOrder xs) (columns z) (fun i j => field h p xs i j.val) (bits (limit (Fin n))) (fun i j => (Nat.lt_succ_of_le
+      ((field_valid t).small i j.val)).trans_le (Nat.le_pow_clog (by decide) _))]
+    ext i j
+    exact (field_overlap t i j.val).1
+  have he : restrictRows (keys z.ids) (Sparse.cross R (keys z.ids)) = gram R (keys z.ids) := rfl
+  simp only [slotBoard,hm,he,readBoard,unpack_pack,table_eq]
+  refine ⟨bias_ok _ _ (det_lt R _),?_⟩
+  ext i j
+  exact bias_ok _ _ (num_lt R _ i j)
+
 end DyadicRank.Cache
