@@ -188,7 +188,8 @@ theorem divide_step (h : Ready R M n (r+1) D m p) (hk : Fintype.card K ≤ M)
     have lt : (s+1 : ℤ) < 2^n := by exact_mod_cast hs.trans_lt Nat.lt_two_pow_self
     have pos : 0 < |A.det| := abs_pos.mpr (right_ne_zero_of_mul nz)
     refine lt_of_lt_of_le ?_ (pow_le_pow_right₀ (by decide : (1 : ℤ) ≤ 2) hw0)
-    rw [den, bits, pow_add, pow_add, mul_assoc, abs_mul, abs_of_nonneg (by positivity : (0 : ℤ) ≤ s+1)]
+    unfold den
+    rw [bits, pow_add, pow_add, mul_assoc, abs_mul, abs_of_nonneg (by positivity : (0 : ℤ) ≤ s+1)]
     exact mul_lt_mul_of_pos_left ((mul_lt_mul_of_pos_right lt pos).trans_le
       (mul_le_mul_of_nonneg_left (integer_bound fa) (by positivity))) (by positivity)
   have hn : |num| < 2^w := by
