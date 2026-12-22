@@ -182,13 +182,7 @@ def twin_placements(target):
     batch(target, "seven_twins.json", 109, "Twins", fresh.__getitem__)
 
 
-def quadruples(target):
-    """One certificate per orbit, with a separate match for each placement."""
-    from itertools import combinations
-
-    counts = (7, 19, 37)
-    data = json.loads((HERE / "seven_fours.json").read_text())
-    first = 132 * cover.PER
+def emit_leaves(target, data, first, counts):
     for offset in range(0, len(data), cover.PER):
         start = first + offset
         part = [leaves.build(e, counts) for e in data[offset:offset + cover.PER]]
@@ -198,6 +192,16 @@ def quadruples(target):
         name = f"RamseyBase131T3M{start // cover.PER:03d}"
         leaves.emit_module(target / f"{name}.lean", name, 3, start, part, f" {counts}")
         print(name, len(part), "representatives,", len(rows), "rows")
+
+
+def quadruples(target):
+    """One certificate per orbit, with a separate match for each placement."""
+    from itertools import combinations
+
+    counts = (7, 19, 37)
+    data = json.loads((HERE / "seven_fours.json").read_text())
+    first = 132 * cover.PER
+    emit_leaves(target, data, first, counts)
 
     def signature(v, t):
         return sorted(v[i] for i in t)
@@ -261,6 +265,37 @@ def equivalent_pairs(target):
         assert not pending
 
 
+def zero_pairs(target):
+    """Finish the distinct pairs at 444430, grouped by the action on the four equal marks."""
+    from itertools import combinations
+
+    counts = (7, 19, 37)
+    data = json.loads((HERE / "seven_zero.json").read_text())
+    first = 263 * cover.PER
+    emit_leaves(target, data, first, counts)
+    v = cover.sorted_vectors(19)[5]
+    perms = [f for f in cover.PERMS if f[4:] == (4, 5)]
+
+    def orbit(pair):
+        return min(tuple(sorted(cover.mask([f[a] for a in t]) for t in pair)) for f in perms)
+
+    triples = sorted(combinations(cover.MARKS, 3), key=cover.mask)
+    groups = {}
+    for pair in combinations(triples, 2):
+        key = orbit(pair)
+        if key[0] != 7:
+            groups.setdefault(key, []).append(pair)
+    for (x, y), pairs in groups.items():
+        reps = [(i, labs, leaf) for i, (g, labs, leaf) in enumerate(data, first)
+                if tuple(g) == v and orbit([t for t in labs if len(t) == 3]) == (x, y)]
+        cases = [([6 + (a == i) for a in cover.MARKS], pair)
+                 for pair in pairs for i in cover.MARKS]
+        text, n = cover.module(3, 5, v, reps, cases=cases, counts=counts, suffix=f"_zero{x}_{y}")
+        name = f"RamseyCover131T3V05Zero{x}And{y}"
+        (target / f"{name}.lean").write_text(text)
+        print(name, len(cases), "groups,", n, "profiles")
+
+
 if __name__ == "__main__":
     main(Path(sys.argv[1]))
     labels = [(0, 1, 2), (0, 1, 3)]
@@ -294,3 +329,4 @@ if __name__ == "__main__":
     twin_placements(Path(sys.argv[1]))
     quadruples(Path(sys.argv[1]))
     equivalent_pairs(Path(sys.argv[1]))
+    zero_pairs(Path(sys.argv[1]))
