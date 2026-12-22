@@ -25,7 +25,9 @@ theorem HasseJump.run_eq_maxBumps {lt : V → V → Prop} [DecidableRel lt] [IsS
     run allStates (coversB lt) v0 S = maxBumps (R := lt) univ
 ```
 
-The audit restates `store_correct`, `run_eq_maxSel` and `run_eq_maxBumps`, and proves the hypotheses of the last on six small schedules, so that the values the programme computes there (2, 0, 1, 1, 2, 3) are the greatest numbers of bumps of the three-chain, the antichain, the V, the three-star, the diamond and the four-chain. Not proved: the bound `b^b 4^b` on the number of states, the running time in a cost model, the variant with nonnegative binary bump weights, and the contraction form of the path-block lemma; the programme runs on a schedule of an elimination forest, and the library has no tree decomposition. The signed counting of feasible required-bump sets, the clique-width extensions and both ETH lower bounds are written only; see Sections 7, 8 and 9 of the paper. The five Lean files of the note are verified by a fresh trust-zero build and a kernel replay; their content is re-proved in the library with the library's definitions. No firstness is claimed; the bipartite ETH bound is Philip and Vågset's. Prior art: Dittmer and Pak proved that counting linear extensions of posets of height two is \#P-complete; Eiben, Ganian, Kangas and Ordyniak proved that counting linear extensions is not fixed-parameter tractable in the treewidth of the cover graph.
+The audit restates `store_correct`, `run_eq_maxSel` and `run_eq_maxBumps`, and proves the hypotheses of the last on six small schedules, so that the values the programme computes there (2, 0, 1, 1, 2, 3) are the greatest numbers of bumps of the three-chain, the antichain, the V, the three-star, the diamond and the four-chain. A fourth tranche bounds the number of states and the running time. A bag of `b` positions has at most `b^b 4^b` states (`length_allStates_le`), and every table on a schedule whose vertices have at most `d` ancestors has at most `(d+1)^(d+1) 4^(d+1)` entries (`length_store_le`). The programme on a coded input (the rows of the covers and a schedule of an elimination forest, as numbers), with its universes of states computed, is the greatest number of bumps (`runSched_eq_maxBumps`) and in every cost model runs in at most `C ((Q (d+2) + 1)(s+1))^E` steps, `Q (d+2) = (d+6)^(2d+8)`, where `d` is the depth of the schedule and `s` the size of the input (`runSched_time`); it is FPT in that depth (`fpt_runSched`). The audit evaluates it on the coded four-chain (value 3) and proves that instance of the theorem.
+
+Not proved: the running time `2^{O(t log t)} poly(n)` in the treewidth `t` (the parameter above is the depth of a supplied schedule, which can exceed the treewidth by a factor `log n`; the library has no tree decomposition), the variant with nonnegative binary bump weights, and the contraction form of the path-block lemma. The signed counting of feasible required-bump sets, the clique-width extensions and both ETH lower bounds are written only; see Sections 7 to 10 of the paper. The five Lean files of the note are verified by a fresh trust-zero build and a kernel replay; their content is re-proved in the library with the library's definitions. No firstness is claimed; the bipartite ETH bound is Philip and Vågset's. Prior art: Dittmer and Pak proved that counting linear extensions of posets of height two is \#P-complete; Eiben, Ganian, Kangas and Ordyniak proved that counting linear extensions is not fixed-parameter tractable in the treewidth of the cover graph.
 
 ## Lean statement
 
@@ -42,7 +44,7 @@ example (M : CostModel)
 
 ## Rebuilding the paper
 
-The source is LaTeX for Tectonic and uses only packages in its cached bundle. Two fresh builds with Tectonic 0.17.0 and a fixed timestamp produced identical PDFs (8 pages). From this directory, let `S` be a fresh absolute scratch directory on the project volume.
+The source is LaTeX for Tectonic and uses only packages in its cached bundle. Two fresh builds with Tectonic 0.17.0 and a fixed timestamp produced identical PDFs (9 pages). From this directory, let `S` be a fresh absolute scratch directory on the project volume.
 
 ```bash
 set -euo pipefail
@@ -63,8 +65,8 @@ sha256sum "$src/paper.tex" "$src/paper.pdf"
 
 | File | SHA-256 |
 |---|---|
-| [paper.tex](paper.tex) | `2bce6d884efdf2784c048d4d3ef6e7536cc2bbf25819c5b97cd0699c6749315e` |
-| [paper.pdf](paper.pdf) | `096153e4750bdc77bf49ae01dac69dacd54a62192cd61846cded796e0c72fb29` |
+| [paper.tex](paper.tex) | `39186579fe29b139fa5f9357b4c65253d5f2c90c31251e25a9f3b4cbad545945` |
+| [paper.pdf](paper.pdf) | `fe757209a889ea1f1352c740ca639e3f6a664de0778ca97c1427c1e3fbf55b79` |
 
 ## Citation
 
