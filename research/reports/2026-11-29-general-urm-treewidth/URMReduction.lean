@@ -14,14 +14,15 @@ variable (g : Tree E V)
 
 def incident (x : V) := g.edges.filter fun e => (g.ends e).1 = x ∨ (g.ends e).2 = x
 
+omit [LinearOrder E] [LinearOrder V] in
 theorem distinct (i : E) (hi : i ∈ g.edges) : (g.ends i).1 ≠ (g.ends i).2 := by
   intro h
   apply g.bridge i hi
   rw [h]
-  exact .refl
 
 def squash (x y z : V) := if z = x then y else z
 
+omit [LinearOrder E] in
 theorem pull (i : E) (x y : V) (h : g.ends i = (x,y) ∨ g.ends i = (y,x))
     (s : E → Prop) (hi : s i) (z : V) : Path g.ends s z (squash x y z) := by
   unfold squash
@@ -60,7 +61,7 @@ def contract (i : E) (hi : i ∈ g.edges) (x y : V)
     intro e he
     exact (reversePath (a _)).trans ((direct e ⟨(Finset.mem_erase.mp he.1).2,he.2⟩).trans (a _))
 
-theorem edgeBound : g.edges.card ≤ g.vertices.card := by
+theorem edgeBound (g : Tree E V) : g.edges.card ≤ g.vertices.card := by
   by_cases h : g.edges.Nonempty
   · obtain ⟨i,hi⟩ := h
     have ih := edgeBound (contract g i hi _ _ (Or.inl (Prod.eta (g.ends i)).symm))
@@ -98,7 +99,7 @@ theorem small (b : Finset V) (h : ¬ (candidates g b).Nonempty) :
   have a : 3 * (g.vertices \ b).card ≤ 2 * g.edges.card := by
     rw [← degreeSum, mul_comm, ← smul_eq_mul, ← Finset.sum_const]
     refine le_trans (Finset.sum_le_sum ?_) (Finset.sum_le_sum_of_subset
-      (Finset.sdiff_subset (s₁ := g.vertices) (s₂ := b)) (f := fun x => (incident g x).card))
+      (Finset.sdiff_subset (s := g.vertices) (t := b)) (f := fun x => (incident g x).card))
     intro x hx
     exact Nat.le_of_not_lt (fun ht => h ⟨x,Finset.mem_filter.mpr ⟨hx,by omega⟩⟩)
   have := Finset.le_card_sdiff b g.vertices
@@ -153,7 +154,7 @@ inductive Trace (w : E → W) (b : Finset V) :
       (tail : Trace w b (contract t i hi x y ends) l r) :
       Trace w b t ((x,some i)::l) r
 
-theorem reduce (hb : b ⊆ g.vertices) :
+theorem reduce (g : Tree E V) (hb : b ⊆ g.vertices) :
     ∃ l r, Trace w b g l r ∧ b ⊆ r.vertices ∧
       (¬ (candidates r b).Nonempty) ∧ r.vertices.card ≤ 3 * b.card ∧
       r.edges.card ≤ 3 * b.card := by
@@ -172,12 +173,83 @@ theorem reduce (hb : b ⊆ g.vertices) :
         rcases inc with a|a
         · exact ⟨(g.ends i).2,.inl (Prod.ext a rfl)⟩
         · exact ⟨(g.ends i).1,.inr (Prod.ext rfl a)⟩
-      obtain ⟨l,r,ht,rest⟩ := reduce (contract g i he x y hy) w b sub
+      obtain ⟨l,r,ht,rest⟩ := reduce (contract g i he x y hy) sub
       exact ⟨_,r,.step hc rfl h rfl he hy ht,rest⟩
-    · obtain ⟨l,r,ht,rest⟩ := reduce (isolate g x h) w b sub
+    · obtain ⟨l,r,ht,rest⟩ := reduce (isolate g x h) sub
       exact ⟨_,r,.alone hc rfl h ht,rest⟩
   · exact ⟨[],g,.stop hc,hb,hc,small g b hc⟩
 termination_by g.vertices.card
 decreasing_by all_goals exact Finset.card_erase_lt_of_mem hv
 
+
+/-- Reopen only occurrences still present in the summary. -/
+def live (drop : E → Prop) (t : W) (e : E) :=
+  e ∈ g.edges ∧ ¬ drop e ∧ t ≤ w e
+
+theorem contractPath {i : E} (hi : i ∈ g.edges) {x y : V}
+    (h : g.ends i = (x,y) ∨ g.ends i = (y,x))
+    (best : ∀ j ∈ incident g x, w j ≤ w i)
+    (drop : E → Prop) (keep : ¬ drop i) (t : W)
+    {u v : V} (hu : u ≠ x) (hv : v ≠ x) :
+    Path g.ends (live g w drop t) u v ↔
+    Path (contract g i hi x y h).ends (live (contract g i hi x y h) w drop t) u v := by
+  let r := contract g i hi x y h
+  have fixu : squash x y u = u := if_neg hu
+  have fixv : squash x y v = v := if_neg hv
+  constructor
+  · intro path
+    have map : ∀ j, live g w drop t j → Path r.ends (live r w drop t)
+        (squash x y (g.ends j).1) (squash x y (g.ends j).2) := by
+      intro j hj
+      by_cases eq : j = i
+      · subst j
+        have eq : squash x y (g.ends i).1 = squash x y (g.ends i).2 := by
+          rcases h with a|a <;> simp [a,squash]
+        rw [eq]
+      · exact direct (p := r.ends) (s := live r w drop t) j
+          ⟨Finset.mem_erase.mpr ⟨eq,hj.1⟩,hj.2⟩
+    simpa only [fixu,fixv] using transport (squash x y) map path
+  · intro path
+    apply transport id _ path
+    intro j hj
+    have hj' := (Finset.mem_erase.mp hj.1).2
+    have d := direct (p := g.ends) (s := live g w drop t) j ⟨hj',hj.2⟩
+    change Path _ _ (squash x y (g.ends j).1) (squash x y (g.ends j).2)
+    by_cases inc : (g.ends j).1 = x ∨ (g.ends j).2 = x
+    · have a := pull g i x y h (live g w drop t)
+        ⟨hi,keep,hj.2.2.trans (best j (Finset.mem_filter.mpr ⟨hj',inc⟩))⟩
+      exact (reversePath (a _)).trans (d.trans (a _))
+    · have inc := not_or.mp inc
+      simp only [squash,if_neg inc.1,if_neg inc.2]
+      exact d
+
+theorem Trace.paths {l r} (tr : Trace w b g l r) :
+    r.edges ⊆ g.edges ∧ ∀ drop : E → Prop, (∀ i, drop i → i ∈ r.edges) →
+    ∀ t u, u ∈ b → ∀ v ∈ b, Path g.ends (live g w drop t) u v ↔
+      Path r.ends (live r w drop t) u v := by
+  induction tr with
+  | stop => exact ⟨Finset.Subset.refl _,fun _ _ _ _ _ _ _ => Iff.rfl⟩
+  | alone _ _ _ _ ih => exact ih
+  | @step a x y i l r hc hx h pick hi ends _ ih =>
+    have sub : r.edges ⊆ a.edges.erase i := ih.1
+    refine ⟨sub.trans (Finset.erase_subset _ _),?_⟩
+    intro drop hd t u hu v hv
+    have hn := (Finset.mem_sdiff.mp (Finset.mem_filter.mp
+      (show x ∈ candidates a b from hx.symm ▸ Finset.min'_mem _ hc)).1).2
+    have best : ∀ j ∈ incident a x, w j ≤ w i := by
+      intro j hj
+      rw [pick]
+      exact ((strongest_spec a w x h).2 j hj).1
+    exact (contractPath a w hi ends best drop
+      (fun d => (Finset.mem_erase.mp (sub (hd i d))).1 rfl) t
+      (show u ≠ x by grind) (show v ≠ x by grind)).trans (ih.2 drop hd t u hu v hv)
 end URMForestLift.Reduction
+#print axioms URMForestLift.Reduction.distinct
+#print axioms URMForestLift.Reduction.pull
+#print axioms URMForestLift.Reduction.edgeBound
+#print axioms URMForestLift.Reduction.degreeSum
+#print axioms URMForestLift.Reduction.small
+#print axioms URMForestLift.Reduction.strongest_spec
+#print axioms URMForestLift.Reduction.reduce
+#print axioms URMForestLift.Reduction.contractPath
+#print axioms URMForestLift.Reduction.Trace.paths

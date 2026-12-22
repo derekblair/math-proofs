@@ -99,3 +99,7 @@ theorem kruskal (l : List E) (allEdges : ∀ i, i ∈ l)
   exact ⟨a,fun i => h i (allEdges i)⟩
 
 end URMForestLift
+#print axioms URMForestLift.oneMore
+#print axioms URMForestLift.addBridge
+#print axioms URMForestLift.scan_spec
+#print axioms URMForestLift.kruskal
