@@ -11,8 +11,9 @@ def ends (m : Finset (X × X)) := m.image Prod.fst ∪ m.image Prod.snd
 /-- Oriented residual covers with pairwise disjoint endpoints. -/
 def Matching (s : Finset X) (m : Finset (X × X)) : Prop :=
   (∀ e ∈ m, e.1 ⋖ e.2 ∧ e.1 ∉ s ∧ e.2 ∉ s) ∧
-  m.toSet.Pairwise fun e f => Disjoint ({e.1, e.2} : Finset X) {f.1, f.2}
+  (m : Set (X × X)).Pairwise fun e f => Disjoint ({e.1, e.2} : Finset X) {f.1, f.2}
 
+set_option maxHeartbeats 1400000 in
 theorem matching_oracles (s : Finset X) (b : ℕ)
     (bound : ∀ m, Matching s m → m.card ≤ b) :
     ∃ t : Finset X, s ⊆ t ∧ t.card ≤ s.card + 2 * b ∧
