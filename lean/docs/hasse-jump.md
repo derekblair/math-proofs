@@ -179,3 +179,9 @@ In Frontier, `top_connected` finds a vertex above every member of a nonempty con
 [Split](../MathProofs/HasseJump/Split.lean) groups components into two sides with a three-quarter terminal bound. Theorem `plan_exists` uses at most |D ∖ B| forks for region D with required interface B. It bounds bag size by 5(t+1)+1. The separate routing list at a fork records its left region.
 
 `Schedule.eval` routes arcs to leaves, introduces them using weighted arc steps and absorbs child tables at each fork. The induction in `compile_plan` proves the endpoint conditions. Theorems `width_optimal` and `width_recovery` give one schedule valid for every weight function, including on the empty order. The latter returns a vertex list by score refinement and realization. Schedule existence uses a width witness. Efficient construction and the binary runtime on these schedules remain open.
+
+## Constructing binary schedules (tranche 15)
+
+[Construct](../MathProofs/HasseJump/Construct.lean) implements `Frontier.construct xs G t`. The graph, vertex listing and width bound determine the schedule. Given a complete listing without duplicates and Hasse treewidth at most t, `construct_recovery` proves optimality of the vertex list returned by `recover` with this schedule for all nonnegative integer weights.
+
+For k = t+1, `marks_spec` pads each interface to 4k+1 marks at a fork. The search tries k-element separator sets and subsets of the marks. Flooding from the marked subset recovers enough components to preserve both mark counts (`side_spec`, `chooseCut_good`). The shared `split_bounds` and `fork_correct` lemmas give the fuel and table invariants in `build_spec`. The list length in `guesses_size` is choose(n,k) times 2^(4k+1) at a fork. A search with width-independent polynomial exponent and a coded runtime for these schedules remain open.

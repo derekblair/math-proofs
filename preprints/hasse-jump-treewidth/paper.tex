@@ -393,7 +393,18 @@ At a fork send an arc left if both endpoints lie in the left region, and right o
 The maximum table score equals the greatest feasible selection weight by the two directions of table correctness (\lean{score\_eq}). Apply the weighted objective identity, refine weights by all ordered pairs, read the decision bits and realize the selected arcs as in the earlier recovery proof. Additional bumps cannot decrease the weight.
 \end{proof}
 
-The schedule is obtained existentially. A fork also stores its left region for routing, which can be larger than its bag. The proof gives neither a search within the target time nor a bit-cost bound for this evaluator.
+\begin{theorem}[constructing the schedule]
+Given a complete listing without repetitions and a bound $t$ on Hasse treewidth, \lean{Frontier.construct} computes a schedule with the preceding size and weighted recovery guarantees. With $k=t+1$, each fork generates a list of $\binom{n}{k}2^{4k+1}$ candidate pairs.
+\end{theorem}
+\begin{proof}
+Pad the interface with the first available vertices of the listing to obtain $4k+1$ marks $W$ (\lean{marks\_spec}). Enumerate all length-$k$ sublists of the full listing and all sublists of the marks, giving the stated product (\lean{guesses\_size}). For each pair $S,P$, flood from the seeds in $P$ within $D\setminus S$, following edges in either direction. Test the reached side and its complement there for separation and both mark bounds.
+
+To see that a pair passes, enlarge a balanced separator to size $k$. There are enough vertices at a fork, and enlarging preserves balance. Group the surviving components as above, with left side $A$. Take $P=A\cap W$. The reached side is closed under adjacency, contains $P$ and stays inside $A$ (\lean{side\_spec}). Thus its marks are exactly those of $A$, even if whole unmarked components change sides. This proves \lean{chooseCut\_good}.
+
+Use the first passing split. The preceding interior bound gives sufficient recursion fuel starting at $n$, and the same join argument proves table correctness (\lean{build\_spec}). Hence \lean{construct\_recovery} gives the weighted vertex list. The width witness enters only the proof.
+\end{proof}
+
+The binomial factor still depends on $n$ with a width-dependent exponent. The candidate count gives no bit-cost bound for construction or evaluation. A fork stores its entire left region for routing in addition to its bag.
 
 \begin{theorem}[source batches]
 For a finite family of required arc sets, discard sets failing containment in the covers or either degree bound. For each remaining set form its block digraph. Repeatedly remove a nonempty subset $A$ of the current sources, multiplying by $(-1)^{|A|+1}$. Sum over branches that exhaust the digraph, giving the empty digraph value one. The total over the family equals its number of feasible selections (\lean{signed\_count}).
