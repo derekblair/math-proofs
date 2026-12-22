@@ -2885,6 +2885,8 @@ import MathProofs.ATSPCore
 #print axioms ATSPCore.Build.fetch_image
 #print axioms ATSPCore.Build.fetch_node
 #print axioms ATSPCore.Build.fetch_gate
+#print axioms ATSPCore.Build.foldGen_uses
+#print axioms ATSPCore.Build.fetch_uses
 #print axioms ATSPCore.Cells.cell_direct_fallback
 #print axioms ATSPCore.Cells.recovery_unique
 #print axioms ATSPCore.Cells.nested_recovery

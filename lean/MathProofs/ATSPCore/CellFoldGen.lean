@@ -157,4 +157,20 @@ theorem foldGen_run (k w : ℕ) (s : Store (FoldRoom I k))
     exact keep _ (fun j _ => by simp [threshold]; omega) (by simp [carry])
   · simpa [foldNet, foldOps] using fit
 
+theorem foldGen_uses (k w : ℕ) {Q : FoldRoom I k → Prop}
+    (row : ∀ i < k+1, Q (threshold i)) (carry : Q (.inl (.inr ())))
+    (word : ∀ i < w, Q (.inl (.inl (2*i+1)))) (code : ∀ x, Q (.inr x)) :
+    (foldGen port f z k w).Uses Q := by
+  refine ⟨uses_binary row carry _ ?_, uses_each.mpr ?_⟩
+  · intro a ha
+    obtain ⟨i,hi,rfl⟩ := List.mem_map.mp ha
+    exact word i (List.mem_range.mp hi)
+  · intro a _
+    have bound (x : Code I Unit (k+1)) : slotIndex x < k+1 := by
+      rcases x with ⟨j,_⟩ | _
+      · exact j.isLt
+      · exact Nat.zero_lt_succ _
+    exact ⟨row _ (bound (codeOf a)), row _ (Nat.lt_of_le_of_lt
+      (Nat.sub_le _ _) (bound (codeOf a))), code _⟩
+
 end ATSPCore.Build

@@ -120,4 +120,16 @@ theorem fetch_gate {I O : Type} [Fintype I] [DecidableEq I] [Emit.Enum I]
   rcases b with _ | ⟨a,d⟩ | x | x <;>
     simp [codeOf, image, hop, Meter.slotBits, Meter.line, address_eq]
 
+theorem fetch_uses (k w : ℕ) (bits : List B) {Q : FetchRoom B k → Prop}
+    (row : ∀ i < k, Q (addrRow i)) (carry : Q (.inl (.inr ())))
+    (word : ∀ i < w, Q (.inr (.inl i))) (input : ∀ j b, Q (bank j b))
+    (output : ∀ b, Q (dest b)) :
+    (fetch k w bits).Uses Q := by
+  refine ⟨uses_binary row carry _ ?_, uses_pick _ _ ?_ ?_⟩
+  · intro a ha
+    obtain ⟨i,hi,rfl⟩ := List.mem_map.mp ha
+    exact word i (List.mem_range.mp hi)
+  · exact fun i _ hi => row i (by omega)
+  · exact fun _ _ _ => uses_each.mpr fun _ _ => ⟨input _ _,input _ _,output _⟩
+
 end ATSPCore.Build
