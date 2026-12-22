@@ -32,7 +32,7 @@ import UnimodularVertex
 import VertexCoverGap
 import WilsonLift
 import HasseLoops
-import HassePointReader
+import HassePointEvaluation
 
 /-! Run against fresh copies of the two standalone report trees.
 Only declarations owned by the listed modules enter the totals. -/
@@ -94,7 +94,7 @@ open Lean
     `HasseGridSize, `HassePairs, `HasseController,
     `HasseStage, `HasseConsumer, `HassePoints,
     `HasseLagrange, `HasseLagrangeTime, `HasseEvaluation,
-    `HassePointReader]
+    `HassePointReader, `HassePointEvaluation]
   let mut seen : Std.HashSet Name := {}
   let mut used : Std.HashSet Name := {}
   let mut entries := 0
@@ -115,7 +115,7 @@ open Lean
         used := used.insert a
   IO.println s!"{seen.size} modules, {entries} stored entries, {checked} declarations, {theorems} theorem entries"
   IO.println s!"Axiom union {used.toList.mergeSort (fun a b => a.toString < b.toString)}"
-  unless seen.size == names.length && theorems ≥ 1613 do throwError "incomplete audit"
+  unless seen.size == names.length && theorems ≥ 1626 do throwError "incomplete audit"
 
 #print axioms HasseVertexCoverFPT.count_at_most_factorial
 #print axioms HasseVertexCoverFPT.hasseCover_at_most_n
@@ -1377,3 +1377,16 @@ open Lean
 #print axioms HasseCounting.Stack.Reader.readerCost_le
 #print axioms HasseCounting.Stack.Reader.readerCost_bound
 #print axioms HasseCounting.Stack.Reader.reader_round
+#print axioms HasseCounting.Stack.PointEval.base_eq
+#print axioms HasseCounting.Stack.PointEval.advance_eq
+#print axioms HasseCounting.Stack.PointEval.advance_pair
+#print axioms HasseCounting.Stack.PointEval.run_pair
+#print axioms HasseCounting.Stack.PointEval.point_pair
+#print axioms HasseCounting.Stack.PointEval.dot_bound
+#print axioms HasseCounting.Stack.PointEval.nums_bound
+#print axioms HasseCounting.Stack.PointEval.cell_runs
+#print axioms HasseCounting.Stack.PointEval.cell_advance
+#print axioms HasseCounting.Stack.Reader.kept_of_bits
+#print axioms HasseCounting.Stack.Reader.kept_length_eq
+#print axioms HasseCounting.Stack.Reader.retained_round
+#print axioms HasseCounting.Stack.Reader.retained_grid
