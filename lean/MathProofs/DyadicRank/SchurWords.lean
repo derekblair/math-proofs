@@ -9,23 +9,30 @@ namespace DyadicRank.SevenWords
 open Matrix SevenProduct Bits
 variable {p b n : ℕ} [Fact p.Prime]
 
+/-- One square multiplier for each dyadic side. -/
+abbrev Kernel := (m : ℕ) → Sq ℕ (2^m) → Sq ℕ (2^m) → Sq ℕ (2^m)
+
+variable (K : Kernel)
+def Correct (p : ℕ) : Prop :=
+  ∀ m (A B : Sq (ZMod p) (2^m)), K m (words A) (words B) = words (A*B)
+
 def complement (b p m : ℕ) (E B C D : Sq ℕ (2^m)) :=
-  sub b p D (mul b p m (mul b p m C E) B)
+  sub b p D (K m (K m C E) B)
 
 def assemble (b p m : ℕ) (E B C F : Sq ℕ (2^m)) :=
-  let t := mul b p m
+  let t := K m
   let X := t (t E B) F
   let Y := t C E
   fromBlocks (add b p E (t X Y)) (sub b p 0 X) (sub b p 0 (t F Y)) F
 
-theorem complement_ok (hp : p ≤ 2^b) (m : ℕ) (E B C D : Sq (ZMod p) (2^m)) :
-    complement b p m (words E) (words B) (words C) (words D) =
+theorem complement_ok (hk : Correct K p) (hp : p ≤ 2^b) (m : ℕ) (E B C D : Sq (ZMod p) (2^m)) :
+    complement K b p m (words E) (words B) (words C) (words D) =
       words (D - C * E * B) := by
-  simp only [complement,mul_ok hp,sub_ok hp]
+  simp only [complement,show ∀ m (A B : Sq (ZMod p) (2^m)), K m (words A) (words B) = words (A*B) from hk,sub_ok hp]
 
-theorem assemble_ok (hp : p ≤ 2^b) (m : ℕ) (A B C D : Sq (ZMod p) (2^m))
+theorem assemble_ok (hk : Correct K p) (hp : p ≤ 2^b) (m : ℕ) (A B C D : Sq (ZMod p) (2^m))
     (ha : A.det ≠ 0) (hs : (D - C * A⁻¹ * B).det ≠ 0) :
-    assemble b p m (words A⁻¹) (words B) (words C) (words (D - C * A⁻¹ * B)⁻¹) =
+    assemble K b p m (words A⁻¹) (words B) (words C) (words (D - C * A⁻¹ * B)⁻¹) =
       words (fromBlocks A B C D)⁻¹ := by
   let := invertibleOfIsUnitDet A (isUnit_iff_ne_zero.mpr ha)
   rw [← invOf_eq_nonsing_inv A] at hs
@@ -34,7 +41,7 @@ theorem assemble_ok (hp : p ≤ 2^b) (m : ℕ) (A B C D : Sq (ZMod p) (2^m))
   have h := invOf_fromBlocks₁₁_eq A B C D
   simp only [invOf_eq_nonsing_inv] at h
   have hz : (0 : Sq ℕ (2^m)) = words (0 : Sq (ZMod p) (2^m)) := by ext; simp [words]
-  simp only [h,assemble,hz,mul_ok hp,add_ok hp,sub_ok hp,zero_sub,Matrix.mul_assoc]
+  simp only [h,assemble,hz,show ∀ m (A B : Sq (ZMod p) (2^m)), K m (words A) (words B) = words (A*B) from hk,add_ok hp,sub_ok hp,zero_sub,Matrix.mul_assoc]
   ext (i|i) (j|j) <;> rfl
 
 def solve (b p : ℕ) : (m : ℕ) → Sq ℕ (2^m) → ℕ × Sq ℕ (2^m)
@@ -43,8 +50,8 @@ def solve (b p : ℕ) : (m : ℕ) → Sq ℕ (2^m) → ℕ × Sq ℕ (2^m)
     let e := halves m
     let X := W.submatrix e e
     let u := solve b p m X.toBlocks₁₁
-    let v := solve b p m (complement b p m u.2 X.toBlocks₁₂ X.toBlocks₂₁ X.toBlocks₂₂)
-    let Y := assemble b p m u.2 X.toBlocks₁₂ X.toBlocks₂₁ v.2
+    let v := solve b p m (complement K b p m u.2 X.toBlocks₁₂ X.toBlocks₂₁ X.toBlocks₂₂)
+    let Y := assemble K b p m u.2 X.toBlocks₁₂ X.toBlocks₂₁ v.2
     ((times b p u.1 b v.1).1, Y.submatrix e.symm e.symm)
 
 def admissible : (m : ℕ) → Sq (ZMod p) (2^m) → Prop
@@ -54,10 +61,10 @@ def admissible : (m : ℕ) → Sq (ZMod p) (2^m) → Prop
     X.toBlocks₁₁.det ≠ 0 ∧ admissible m X.toBlocks₁₁ ∧
       admissible m (X.toBlocks₂₂ - X.toBlocks₂₁ * X.toBlocks₁₁⁻¹ * X.toBlocks₁₂)
 
-theorem solve_ok (hp : p ≤ 2^b) (m : ℕ) (W : Sq (ZMod p) (2^m))
+theorem solve_ok (hk : Correct K p) (hp : p ≤ 2^b) (m : ℕ) (W : Sq (ZMod p) (2^m))
     (h : admissible m W) :
-    (solve b p m (words W)).1 = W.det.val ∧
-      (W.det ≠ 0 → (solve b p m (words W)).2 = words W⁻¹) := by
+    (solve K b p m (words W)).1 = W.det.val ∧
+      (W.det ≠ 0 → (solve K b p m (words W)).2 = words W⁻¹) := by
   induction m with
   | zero =>
     rw [solve,det_fin_one]
@@ -88,17 +95,17 @@ theorem solve_ok (hp : p ≤ 2^b) (m : ℕ) (W : Sq (ZMod p) (2^m))
     have hx : fromBlocks A B C D = W.submatrix e e := fromBlocks_toBlocks X
     rw [hx,det_submatrix_equiv_self] at hd
     rw [solve]
-    change (times b p (solve b p m (words A)).1 b
-      (solve b p m (complement b p m (solve b p m (words A)).2
+    change (times b p (solve K b p m (words A)).1 b
+      (solve K b p m (complement K b p m (solve K b p m (words A)).2
       (words B) (words C) (words D))).1).1 = _ ∧
-      (W.det ≠ 0 → (assemble b p m (solve b p m (words A)).2 (words B) (words C)
-      (solve b p m (complement b p m (solve b p m (words A)).2
+      (W.det ≠ 0 → (assemble K b p m (solve K b p m (words A)).2 (words B) (words C)
+      (solve K b p m (complement K b p m (solve K b p m (words A)).2
       (words B) (words C) (words D))).2).submatrix e.symm e.symm = _)
     unfold S at h3 h4
-    rw [h1,h2 ha,complement_ok hp,h3,times_spec b hp,hd]
+    rw [h1,h2 ha,complement_ok K hk hp,h3,times_spec b hp,hd]
     refine ⟨rfl, fun hn => ?_⟩
     have hs := (mul_ne_zero_iff.mp hn).2
-    rw [h4 hs,assemble_ok hp m A B C D ha hs,hx,inv_submatrix_equiv]
+    rw [h4 hs,assemble_ok K hk hp m A B C D ha hs,hx,inv_submatrix_equiv]
     ext i j
     simp [words]
 
@@ -235,25 +242,25 @@ theorem repair_words (hp : p ≤ 2^b) (W : Sq (ZMod p) n) (j : Fin n) :
     simp [repair,words,bump,vecMulVec_apply,hx,hy]
   simpa [ZMod.val_one'' (Fact.out : Nat.Prime p).ne_one] using congrArg Prod.fst (plus_spec b hp (W j j) 1)
 
-def analyze (b p m : ℕ) (W : Sq ℕ (2^m)) : ℕ × ℕ × Sq ℕ (2^m) :=
-  let u := solve b p m W
+def analyzeWith (b p m : ℕ) (W : Sq ℕ (2^m)) : ℕ × ℕ × Sq ℕ (2^m) :=
+  let u := solve K b p m W
   let t := fun x y => (times b p x b y).1
   if (zeroTest b u.1).1 then
     let j := corner m
-    let v := solve b p m (repair b p W j)
+    let v := solve K b p m (repair b p W j)
     (u.1,2^m-1,of fun x y => t (t v.1 (v.2 x j)) (v.2 j y))
   else (u.1,2^m,of fun x y => t u.1 (u.2 x y))
 
-theorem analyze_ok (hp : p ≤ 2^b) (m : ℕ) (W : Sq (ZMod p) (2^m))
+theorem analyzeWith_ok (hk : Correct K p) (hp : p ≤ 2^b) (m : ℕ) (W : Sq (ZMod p) (2^m))
     (h : admissible m W) :
-    analyze b p m (words W) = (W.det.val,W.rank,words W.adjugate) := by
-  obtain ⟨hd,hi⟩ := solve_ok hp m W h
-  simp only [analyze,hd,zeroTest_spec b (W.det.val_lt.trans_le hp),ZMod.val_eq_zero,
+    analyzeWith K b p m (words W) = (W.det.val,W.rank,words W.adjugate) := by
+  obtain ⟨hd,hi⟩ := solve_ok K hk hp m W h
+  simp only [analyzeWith,hd,zeroTest_spec b (W.det.val_lt.trans_le hp),ZMod.val_eq_zero,
     decide_eq_true_eq]
   split
   next hz =>
     obtain ⟨hr,hn⟩ := repair_ok m W h hz
-    obtain ⟨hv,hw⟩ := solve_ok hp m _ hr
+    obtain ⟨hv,hw⟩ := solve_ok K hk hp m _ hr
     rw [repair_words hp,hv,hw hn]
     have hk := bump_rank W _ _ hz hn
     refine Prod.ext rfl (Prod.ext (by dsimp; omega) ?_)
@@ -265,6 +272,13 @@ theorem analyze_ok (hp : p ≤ 2^b) (m : ℕ) (W : Sq (ZMod p) (2^m))
     refine Prod.ext rfl (Prod.ext rfl ?_)
     ext x y
     exact congrArg Prod.fst (times_spec b hp W.det (W⁻¹ x y))
+
+def analyze (b p m : ℕ) := analyzeWith (mul b p) b p m
+
+theorem analyze_ok (hp : p ≤ 2^b) (m : ℕ) (W : Sq (ZMod p) (2^m))
+    (h : admissible m W) :
+    analyze b p m (words W) = (W.det.val,W.rank,words W.adjugate) :=
+  analyzeWith_ok (mul b p) (mul_ok hp) hp m W h
 
 def analyzeCost (b m : ℕ) :=
   2*solveCost b m + b + 2*(b+1) + 2*(2^m)^2*productCost b
