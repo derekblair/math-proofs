@@ -9,6 +9,7 @@ import MathProofs.HasseStarForest.IntervalResidue
 import MathProofs.HasseStarForest.IntervalRecovery
 import MathProofs.HasseStarForest.ChainFactors
 import MathProofs.HasseStarForest.FactorGraph
+import MathProofs.HasseStarForest.IntervalSchedule
 import MathProofs.HasseStarForest.GridWitness
 import Lean.Util.CollectAxioms
 import MathProofs.HasseStarForest.OracleResidue
@@ -781,6 +782,12 @@ example : ∃ (p : Fin 2 → ℕ) (hp : ∀ i, (p i).Prime) (hinj : Function.Inj
 #print axioms HasseStarForest.ChainFactors.product
 #print axioms HasseStarForest.ChainFactors.evaluate
 #print axioms IntervalFactorClique.graph_count
+#print axioms HasseStarForest.IntervalGrouping.row_sum
+#print axioms HasseStarForest.IntervalGrouping.factor_count
+#print axioms HasseStarForest.IntervalGrouping.block_sum
+#print axioms HasseStarForest.IntervalGrouping.prefix_blocks
+#print axioms HasseStarForest.IntervalGrouping.registers
+#print axioms HasseStarForest.IntervalGrouping.register_value
 
 open Lean
 #eval show CoreM Unit from do
@@ -803,5 +810,5 @@ open Lean
             throwError "Nonstandard dependency {a} from {n}"
           unless seen.contains a do seen := seen.push a
       IO.println s!"checked {name} {data.constNames.size} {thms - before}"
-  if mods != 45 || decls == 0 then throwError "Expected 45 project modules, found {mods}"
+  if mods != 46 || decls == 0 then throwError "Expected 46 project modules, found {mods}"
   IO.println s!"modules={mods} declarations={decls} theorems={thms} axioms={seen}"
