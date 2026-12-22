@@ -1270,7 +1270,15 @@ reduction (`Hier.runDirectColumns`) is within `T` times the abstract budget
 at any rate above the word rate of the plan and three cubes of the word rate
 plus twice the address width and two (`Hier.runDirectColumns_le_budget`),
 since that conversion is within a quarter of the row rate
-(`Hier.directConversionBudget_le`); its residue at the modulus 4 is 0 too. -/
+(`Hier.directConversionBudget_le`); its residue at the modulus 4 is 0 too.
+With the layout of both routes the shared reduction of the stored strips is
+charged per stored entry at the cheaper laid cube (`Hier.laidSharedColumns`,
+`Hier.laidSharedColumns_cube_le`), within a quarter of the row rate per prime
+at any rate above two cubes of the word rate and twice the address width plus
+two (`Hier.laidSharedColumns_direct_le`), and the run with that layout
+(`Hier.runLaidColumns`, `Hier.runLaidColumns_le`) stays within `T` times the
+abstract budget at the larger of that price and the plan's word rate
+(`Hier.runLaidColumns_le_budget`, `Hier.signed_schedule_words_budget_laid`). -/
 example : DyadicRank.Hier.primeCountBound 3 5 2 = 12 := by decide
 example : DyadicRank.Hier.primeCountBound 0 0 0 = 2 := by decide
 example : DyadicRank.Hier.residueColumns 4 ⟨[false, true], by decide, by decide⟩
@@ -1321,6 +1329,13 @@ example : DyadicRank.Hier.directConversionBudget 4 3 ⟨[false, true], by decide
 #check DyadicRank.Hier.directConversionBudget_le
 #check DyadicRank.Hier.runDirectColumns_le_budget
 #check DyadicRank.Hier.signed_schedule_direct_budget
+#check DyadicRank.Hier.laidSharedColumns
+#check DyadicRank.Hier.laidSharedColumns_cube_le
+#check DyadicRank.Hier.laidSharedColumns_direct_le
+#check DyadicRank.Hier.runLaidColumns
+#check DyadicRank.Hier.runLaidColumns_le
+#check DyadicRank.Hier.runLaidColumns_le_budget
+#check DyadicRank.Hier.signed_schedule_words_budget_laid
 #print axioms DyadicRank.Hier.planColumnsOf
 #print axioms DyadicRank.Hier.planColumnsOf_le
 #print axioms DyadicRank.Hier.conversionBudget
@@ -1360,6 +1375,13 @@ example : DyadicRank.Hier.directConversionBudget 4 3 ⟨[false, true], by decide
 #print axioms DyadicRank.Hier.directConversionBudget_le
 #print axioms DyadicRank.Hier.runDirectColumns_le_budget
 #print axioms DyadicRank.Hier.signed_schedule_direct_budget
+#print axioms DyadicRank.Hier.laidSharedColumns
+#print axioms DyadicRank.Hier.laidSharedColumns_cube_le
+#print axioms DyadicRank.Hier.laidSharedColumns_direct_le
+#print axioms DyadicRank.Hier.runLaidColumns
+#print axioms DyadicRank.Hier.runLaidColumns_le
+#print axioms DyadicRank.Hier.runLaidColumns_le_budget
+#print axioms DyadicRank.Hier.signed_schedule_words_budget_laid
 
 /- An implemented determinant on residue words. The sign of the exponent 3 at
 the prime 7 is the word 6, and of the exponent 4 the word 1. The zero test of
@@ -1629,10 +1651,23 @@ the CRT price (`Bits.projectWords_tables_le`); over two characteristics on
 words of 3 bits at the width 7, one step costs 12·4·7 + 4·4 + 8·48 + 2·7·3 +
 7 + 2·7·4 = 841 columns and one entry 2·841 + 7 = 1689. On an explicit
 list of pairs, the residue at the prime of a pair is the word of the first
-pair at that prime, and zero at a prime without a pair. -/
+pair at that prime, and zero at a prime without a pair. The accesses of the
+reconstruction are charged as in Section 24: per characteristic the read of
+the fed word and the read and the write of the partial residue, then the
+write of the entry (`Bits.tableLog`, `Bits.tableLog_sum`,
+`Bits.tableLog_length`), so that one laid entry over two characteristics on
+words of 3 bits costs 1689 + 41 + 35 = 1765 columns at an address width of 4
+(`Bits.tableEntryLaid`), at most twice the columns of its steps and decode
+plus an address and a control step per access (`Bits.tableEntryLaid_le`), and
+the laid reconstruction of a stored table stays within twice the CRT price
+times the word rate of the plan plus the addresses and the control of its
+accesses (`Bits.tableWordsLaid`, `Bits.crtAddressPrice`,
+`Bits.projectWords_tables_laid_le`). -/
 example : DyadicRank.Radix.fee 3 7 = 12 * 4 * 7 + 4 * 4 + 8 * 48 + 2 * 7 * 3 + 7 + 2 * 7 * 4 := by
   decide
 example : DyadicRank.Bits.tableEntryColumns 3 2 = 2 * 841 + 7 := by decide
+example : DyadicRank.Bits.tableLog 3 7 2 = [3, 7, 7, 3, 7, 7, 7] := by decide
+example : DyadicRank.Bits.tableEntryLaid 3 2 4 = 1689 + 41 + 35 := by decide
 example : DyadicRank.Bits.entryResidue (s := (Finset.univ : Finset (Fin 1))) 0 ⟨0, by decide⟩
     [(5, Matrix.of fun (_x : Fin 1) (_y : ↥(Finset.univ : Finset (Fin 1))) => 3),
       (7, Matrix.of fun _ _ => 2)] 5 = ((3 : ℕ) : ZMod 5) := by decide
@@ -1667,6 +1702,18 @@ example : DyadicRank.Bits.entryResidue (s := (Finset.univ : Finset (Fin 1))) 0 �
 #check DyadicRank.Bits.tableWords
 #check DyadicRank.Bits.tableWords_cost
 #check DyadicRank.Bits.tableWords_val
+#check DyadicRank.Bits.tableLog
+#check DyadicRank.Bits.tableLog_sum
+#check DyadicRank.Bits.tableLog_length
+#check DyadicRank.Bits.tableEntryLaid
+#check DyadicRank.Bits.tableEntryLaid_eq
+#check DyadicRank.Bits.tableEntryLaid_le
+#check DyadicRank.Bits.tableWordsLaid
+#check DyadicRank.Bits.tableWordsLaid_table
+#check DyadicRank.Bits.tableWordsLaid_le
+#check DyadicRank.Bits.crtAddressPrice
+#check DyadicRank.Bits.crtAddressPrice_nonneg
+#check DyadicRank.Bits.projectWords_tables_laid_le
 #check DyadicRank.Sparse.crtPrice
 #check DyadicRank.Sparse.crtPrice_le
 #check DyadicRank.Sparse.cutTableWords
@@ -1707,6 +1754,18 @@ example : DyadicRank.Bits.entryResidue (s := (Finset.univ : Finset (Fin 1))) 0 �
 #print axioms DyadicRank.Bits.tableWords
 #print axioms DyadicRank.Bits.tableWords_cost
 #print axioms DyadicRank.Bits.tableWords_val
+#print axioms DyadicRank.Bits.tableLog
+#print axioms DyadicRank.Bits.tableLog_sum
+#print axioms DyadicRank.Bits.tableLog_length
+#print axioms DyadicRank.Bits.tableEntryLaid
+#print axioms DyadicRank.Bits.tableEntryLaid_eq
+#print axioms DyadicRank.Bits.tableEntryLaid_le
+#print axioms DyadicRank.Bits.tableWordsLaid
+#print axioms DyadicRank.Bits.tableWordsLaid_table
+#print axioms DyadicRank.Bits.tableWordsLaid_le
+#print axioms DyadicRank.Bits.crtAddressPrice
+#print axioms DyadicRank.Bits.crtAddressPrice_nonneg
+#print axioms DyadicRank.Bits.projectWords_tables_laid_le
 #print axioms DyadicRank.Sparse.crtPrice
 #print axioms DyadicRank.Sparse.crtPrice_le
 #print axioms DyadicRank.Sparse.cutTableWords
@@ -1744,7 +1803,18 @@ framed recursions and is not evaluated here. The layout of the direct
 reduction reads the magnitude of 6 bits and writes the word of 3 bits per
 prime, so the entry −3 at the primes 5 and 7 is laid out in 192 columns plus
 18 bits of traffic plus two addresses of 4 bits and two control steps per
-prime, 230 in all, and the laid reduction of a hierarchy at depth 0 is 0. -/
+prime, 230 in all, and the laid reduction of a hierarchy at depth 0 is 0. The
+tree route is laid out too: per entry the read of the magnitude of 6 bits
+and, per modulus, the read of the modulus of 4 bits and the write of its
+residue word of 3 bits (`Sparse.treeLog`, `Sparse.treeLog_sum`,
+`Sparse.treeLog_length`), so that over two moduli its laid cube is the tree
+plus 20 bits of traffic and five accesses, 1860229236 + 20 + 25
+(`Sparse.treeLaidCube`), against 230 for the laid direct route
+(`Sparse.directLaidCube`); the cheaper laid cube is therefore 230
+(`Sparse.laidCube`) and the laid shared reduction of the entry −3 at the
+primes 5 and 7 takes the direct route (`Sparse.entrySharedLaid`), with the
+laid reduction of a hierarchy at depth 0 again 0
+(`Sparse.laidSharedColumnsOf`). -/
 example : DyadicRank.Sparse.entryBits Bool 2 = 6 := by decide
 set_option maxRecDepth 8000 in
 example : DyadicRank.Sparse.inverseWord 3 2 5 (by decide) 2 = (3, 32 + 288) := by decide
@@ -1772,6 +1842,15 @@ example : DyadicRank.Sparse.entryLaid 3 6 4 [5, 7] (-3) = ([3, 3], true, 192 + 1
   decide
 example : DyadicRank.Sparse.laidColumnsOf 3 6 4 [5] (fun _ : Bool => [true]) 0 [false, true] = 0 := by
   decide
+example : DyadicRank.Sparse.treeLog 3 6 2 = [6, 4, 3, 4, 3] := by decide
+example : DyadicRank.Sparse.directLaidCube 3 6 4 2 = 230 := by decide
+example : DyadicRank.Sparse.treeLaidCube 3 6 4 2 = DyadicRank.Sparse.treeCube 3 6 2 + 20 + 25 := by
+  decide
+example : DyadicRank.Sparse.laidCube 3 6 4 2 = 230 := by decide
+set_option maxRecDepth 8000 in
+example : DyadicRank.Sparse.entrySharedLaid 3 6 4 [5, 7] (-3) = ([3, 3], true, 230) := by decide
+example : DyadicRank.Sparse.laidSharedColumnsOf 3 6 4 [5] (fun _ : Bool => [true]) 0
+    [false, true] = 0 := by decide
 example : DyadicRank.Sparse.sharedColumnsOf 3 6 [5] (fun _ : Bool => [true]) 0 [false, true] = 0 := by
   decide
 #check DyadicRank.Sparse.entryBits
@@ -1829,6 +1908,32 @@ example : DyadicRank.Sparse.sharedColumnsOf 3 6 [5] (fun _ : Bool => [true]) 0 [
 #check DyadicRank.Sparse.cutLaidColumns_le
 #check DyadicRank.Sparse.laidColumnsOf
 #check DyadicRank.Sparse.laidColumnsOf_le
+#check DyadicRank.Sparse.treeLog
+#check DyadicRank.Sparse.treeLog_sum
+#check DyadicRank.Sparse.treeLog_length
+#check DyadicRank.Sparse.treeLaidCube
+#check DyadicRank.Sparse.directLaidCube
+#check DyadicRank.Sparse.laidCube
+#check DyadicRank.Sparse.laidCube_le_tree
+#check DyadicRank.Sparse.laidCube_le_direct
+#check DyadicRank.Sparse.laidCube_le_cube
+#check DyadicRank.Sparse.treeLaidCube_mono
+#check DyadicRank.Sparse.directLaidCube_mono
+#check DyadicRank.Sparse.laidCube_mono
+#check DyadicRank.Sparse.entryTreeLaid
+#check DyadicRank.Sparse.entryTreeLaid_words
+#check DyadicRank.Sparse.entryTreeLaid_sign
+#check DyadicRank.Sparse.entryTreeLaid_le
+#check DyadicRank.Sparse.entrySharedLaid
+#check DyadicRank.Sparse.entrySharedLaid_words
+#check DyadicRank.Sparse.entrySharedLaid_sign
+#check DyadicRank.Sparse.entrySharedLaid_le
+#check DyadicRank.Sparse.cutLaidSharedColumns
+#check DyadicRank.Sparse.cutLaidSharedColumns_le
+#check DyadicRank.Sparse.laidSharedColumnsOf
+#check DyadicRank.Sparse.laidSharedColumnsOf_le
+#check DyadicRank.Sparse.laidSharedColumnsOf_le_cube
+#check DyadicRank.Sparse.laidSharedColumnsOf_le_tree
 #check DyadicRank.Sparse.cut_basis_le
 #check DyadicRank.Sparse.stripEntries
 #check DyadicRank.Sparse.stripEntries_le
@@ -1898,6 +2003,32 @@ example : DyadicRank.Sparse.sharedColumnsOf 3 6 [5] (fun _ : Bool => [true]) 0 [
 #print axioms DyadicRank.Sparse.cutLaidColumns_le
 #print axioms DyadicRank.Sparse.laidColumnsOf
 #print axioms DyadicRank.Sparse.laidColumnsOf_le
+#print axioms DyadicRank.Sparse.treeLog
+#print axioms DyadicRank.Sparse.treeLog_sum
+#print axioms DyadicRank.Sparse.treeLog_length
+#print axioms DyadicRank.Sparse.treeLaidCube
+#print axioms DyadicRank.Sparse.directLaidCube
+#print axioms DyadicRank.Sparse.laidCube
+#print axioms DyadicRank.Sparse.laidCube_le_tree
+#print axioms DyadicRank.Sparse.laidCube_le_direct
+#print axioms DyadicRank.Sparse.laidCube_le_cube
+#print axioms DyadicRank.Sparse.treeLaidCube_mono
+#print axioms DyadicRank.Sparse.directLaidCube_mono
+#print axioms DyadicRank.Sparse.laidCube_mono
+#print axioms DyadicRank.Sparse.entryTreeLaid
+#print axioms DyadicRank.Sparse.entryTreeLaid_words
+#print axioms DyadicRank.Sparse.entryTreeLaid_sign
+#print axioms DyadicRank.Sparse.entryTreeLaid_le
+#print axioms DyadicRank.Sparse.entrySharedLaid
+#print axioms DyadicRank.Sparse.entrySharedLaid_words
+#print axioms DyadicRank.Sparse.entrySharedLaid_sign
+#print axioms DyadicRank.Sparse.entrySharedLaid_le
+#print axioms DyadicRank.Sparse.cutLaidSharedColumns
+#print axioms DyadicRank.Sparse.cutLaidSharedColumns_le
+#print axioms DyadicRank.Sparse.laidSharedColumnsOf
+#print axioms DyadicRank.Sparse.laidSharedColumnsOf_le
+#print axioms DyadicRank.Sparse.laidSharedColumnsOf_le_cube
+#print axioms DyadicRank.Sparse.laidSharedColumnsOf_le_tree
 #print axioms DyadicRank.Sparse.cut_basis_le
 #print axioms DyadicRank.Sparse.stripEntries
 #print axioms DyadicRank.Sparse.stripEntries_le
