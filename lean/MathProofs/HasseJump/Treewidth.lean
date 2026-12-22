@@ -76,4 +76,62 @@ theorem treewidthLE_of_treedepth (h : TreedepthLE G d) : TreewidthLE G (d - 1) :
   · exact ⟨x, (mem_ancestorBag _ _ _).mpr .refl, (mem_ancestorBag _ _ _).mpr h⟩
   · exact ⟨y, (mem_ancestorBag _ _ _).mpr h, (mem_ancestorBag _ _ _).mpr .refl⟩
 
+theorem treewidth_attained (G : V → V → Prop) : TreewidthLE G (treewidth G) :=
+  csInf_mem (s := {t : ℕ | TreewidthLE G t})
+    ⟨_, treewidthLE_of_treedepth (treedepthLE_card G)⟩
+
+theorem tw_le_td (P : PosetCode) : treewidth (HasseAdj P.rel) ≤ P.td := by
+  have h : TreedepthLE (HasseAdj P.rel) P.td :=
+    csInf_mem (s := {d : ℕ | TreedepthLE (HasseAdj P.rel) d})
+      ⟨_, treedepthLE_card _⟩
+  exact (Nat.sInf_le (s := {t | TreewidthLE (HasseAdj P.rel) t})
+    (treewidthLE_of_treedepth h)).trans (Nat.sub_le _ _)
+
+noncomputable def heightTwoTw : Parameterized :=
+  heightTwoTd.withParam fun q => treewidth (HasseAdj q.1.code.rel)
+
+theorem fpt_of_w1_of_minJump_tw (M : CostModel)
+    (hmin : FPTComputable M heightTwoTw fun q : {Q : Poset // Q.code.height ≤ 2} =>
+      minJumpCountCode q.1.code) : ∀ P, W1 M P → FPT M P :=
+  fpt_of_w1 M (fpt_of_w1_of_minJump M
+    (hmin.withParam (P := heightTwoTw) (κ := heightTwoTd.param) (g := id) (fun q => tw_le_td q.1.code)))
+
+/-- Pull bags back along the projection from the two copies. -/
+noncomputable def doubleBags {W : Type} (D : Decomposition G t) (e : W ≃ V × Bool)
+    (H : W → W → Prop) (h : ∀ x y, H x y → (e x).1 = (e y).1 ∨ G (e x).1 (e y).1) :
+    Decomposition H (2 * t + 1) := by
+  classical
+  let B := fun i => ((D.bag i) ×ˢ (univ : Finset Bool)).map e.symm.toEmbedding
+  have mem (i) (x : W) : x ∈ B i ↔ (e x).1 ∈ D.bag i := by
+    rw [show B i = _ from rfl, mem_map]
+    constructor
+    · rintro ⟨a, ha, rfl⟩
+      simpa using (mem_product.mp ha).1
+    · intro hx
+      exact ⟨e x, mem_product.mpr ⟨hx, mem_univ _⟩, e.symm_apply_apply _⟩
+  refine ⟨D.Node, D.finite, D.height, D.forest, B, ?_, fun x => D.home (e x).1,
+    fun x => (mem _ _).mpr (D.occurs _),
+    fun i x hx => D.above _ _ ((mem _ _).mp hx),
+    fun i j x hx hij hj => (mem _ _).mpr (D.connected _ _ _ ((mem _ _).mp hx) hij hj), ?_⟩
+  · intro i
+    simp only [B, card_map, card_product, card_univ, Fintype.card_bool]
+    have := D.small i
+    omega
+  · intro x y hxy
+    simp only [mem]
+    rcases h x y hxy with he | hg
+    · rw [he]
+      exact ⟨_, D.occurs _, D.occurs _⟩
+    · exact D.edge _ _ hg
+
+theorem tw_liftCode (P : PosetCode) :
+    treewidth (HasseAdj (liftCode P).rel) ≤ 2 * treewidth (HasseAdj P.rel) + 1 := by
+  obtain ⟨D⟩ := treewidth_attained (HasseAdj P.rel)
+  refine Nat.sInf_le (s := {t | TreewidthLE (HasseAdj (liftCode P).rel) t})
+    ⟨doubleBags D (copyE P).symm (HasseAdj (liftCode P).rel) ?_⟩
+  intro x y h
+  rcases h with h | h
+  · exact ((rel_liftCode P x y).mp h.1).2.2.imp_right Or.inl
+  · exact ((rel_liftCode P y x).mp h.1).2.2.imp Eq.symm Or.inr
+
 end HasseJump

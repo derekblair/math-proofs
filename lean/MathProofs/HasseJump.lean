@@ -15,3 +15,4 @@ import MathProofs.HasseJump.Counting
 import MathProofs.HasseJump.Treedepth
 import MathProofs.HasseJump.Codes
 import MathProofs.HasseJump.Hardness
+import MathProofs.HasseJump.Treewidth
