@@ -52,4 +52,34 @@ theorem recovery_calls (o : Emit.Order V) (J K : ℕ) (c : Arithmetic e) (j : �
       rw [leaf_zero x]; exact Nat.zero_le _) a
     simpa using h
 
+/-- Recovery billed at one extra step per dynamic invocation. -/
+theorem cell_direct_fallback (o : Emit.Order V) (J K : ℕ) :
+    let e := recoverWidth n₀ b
+    let j := recoverDepth n₀
+    let m := (compactRecover (I := I) (b := b) (e := e) o J K).calls
+    let q := (shareFirst (b := b) (e := e) o j I).calls
+    ∀ (a : Instance V I b) (s : Store (RunCell V I b e)), Loaded V I b a (fun z => s (.inl z)) →
+      let depth := (depthWord V I b J).map fun z => s (.inl z)
+      let budget := (budgetWord V I b K).map fun z => s (.inl z)
+      let t := cap V (Meter.number depth)
+      let d := min (Meter.number budget) n₀
+      let g := obstructionGates n₀ (Fintype.card I) b t
+      let r := (searchBits o (oracleNet V I b t) (fields a) (Meter.number budget)).value
+      ∃ s' u d', Exec id (recoveryHandler I b o (arithmetic e) j) (compactRecover o J K) s s' u d' ∧
+        (∀ l, s' (answerAt l) = packed e (optimizeAfter a (Meter.number depth) r) l) ∧
+        (if ∃ S, Fits (a.N.Admits a.w (Meter.number depth)) univ (Meter.number budget) S then
+          Answer a.w (optimizeAfter a (Meter.number depth) r)
+        else optimizeAfter a (Meter.number depth) r = none) ∧
+        let T := frontFee n₀ (Fintype.card I) b J K + (7*n₀+7) * time n₀ g t d + contFee n₀ e j +
+          (1 + fallTime n₀ e j)
+        u + d' ≤ T + (T+1)*(m*(q+1)) := by
+  intro e j m q a s loaded
+  obtain ⟨z, u, r, out, ans, cost⟩ :=
+    (cell_recover_fallback I b o J K).2.2 a s loaded
+  obtain ⟨d, run⟩ := (direct_recovery o J K (arithmetic e) j s z u).mp
+     (by convert r using 1)
+  exact ⟨z, u, d, run, out, ans, Nat.add_le_add cost
+    ((recovery_calls o J K _ j run).trans
+      (Nat.mul_le_mul_right _ (Nat.add_le_add_right cost 1)))⟩
+
 end ATSPCore.Cells
