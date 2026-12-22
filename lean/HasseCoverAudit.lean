@@ -34,6 +34,8 @@ import WilsonLift
 import HasseLoops
 import HassePointEvaluation
 import HasseEmptyBounds
+import HasseChildFrame
+import HasseFrameSolve
 
 /-! Run against fresh copies of the two standalone report trees.
 Only declarations owned by the listed modules enter the totals. -/
@@ -95,7 +97,7 @@ open Lean
     `HasseGridSize, `HassePairs, `HasseController,
     `HasseStage, `HasseConsumer, `HassePoints,
     `HasseLagrange, `HasseLagrangeTime, `HasseEvaluation,
-    `HassePointReader, `HassePointEvaluation, `HassePointStack, `HasseEmptyWidth, `HasseEmptyMount, `HasseEmptyBounds]
+    `HassePointReader, `HassePointEvaluation, `HassePointStack, `HasseEmptyWidth, `HasseEmptyMount, `HasseEmptyBounds, `HasseChildFrame, `HasseFrameSolve]
   let mut seen : Std.HashSet Name := {}
   let mut used : Std.HashSet Name := {}
   let mut entries := 0
@@ -1441,3 +1443,24 @@ open Lean
 #print axioms HasseCounting.Stack.PointEval.Two.Empty.mount
 #print axioms HasseCounting.Stack.PointEval.Two.Empty.lag_mem
 #print axioms HasseCounting.Stack.PointEval.Two.Empty.empty_round
+#print axioms HasseCounting.Stack.Child.rows_length
+#print axioms HasseCounting.Stack.Child.rows_add
+#print axioms HasseCounting.Stack.Child.suspend
+#print axioms HasseCounting.Stack.Child.resume
+#print axioms HasseCounting.Stack.Child.shift
+#print axioms HasseCounting.Stack.Child.range_root
+#print axioms HasseCounting.Stack.Child.range_child
+#print axioms HasseCounting.Stack.Child.descend
+#print axioms HasseCounting.Stack.Child.ascend
+#print axioms HasseCounting.Stack.Child.bump_slots
+#print axioms HasseCounting.FrameSolve.scaled_eq
+#print axioms HasseCounting.FrameSolve.entry_eq
+#print axioms HasseCounting.FrameSolve.det_cast
+#print axioms HasseCounting.FrameSolve.exact_step
+#print axioms HasseCounting.FrameSolve.point_nat
+#print axioms HasseCounting.FrameSolve.run_cells
+#print axioms HasseCounting.FrameSolve.integer_operands
+#print axioms HasseCounting.FrameSolve.divide_step
+#print axioms HasseCounting.FrameSolve.integer_bound
+#print axioms HasseCounting.FrameSolve.bits_le
+#print axioms HasseCounting.FrameSolve.multiplier_primitive

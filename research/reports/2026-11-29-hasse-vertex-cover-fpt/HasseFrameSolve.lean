@@ -1,5 +1,5 @@
 import HasseTableFlow
-import HasseCramer
+import HasseSolveBudget
 import HasseExecutablePoint
 
 /-! Integer CE/PC rows. Normalize each cell immediately, so recursive
@@ -127,6 +127,33 @@ theorem integer_operands (h : Ready R M n (r+1) D m p) (s : ℕ) (hs : s ≤ n) 
   · simp only [Int.cast_natCast, abs_of_nonneg (Int.natCast_nonneg _)]
     exact ⟨ey i, by exact_mod_cast hy i⟩
 
+theorem integer_bound {a : ℤ} {l : ℕ} (h : Fraction (a : ℚ) l) : |a| ≤ (2 : ℤ)^l := by
+  obtain ⟨u,v,nv,bu,_,eq⟩ := h
+  have e : a*v = u := by
+    exact_mod_cast (eq_div_iff (show (v : ℚ) ≠ 0 by exact_mod_cast nv)).mp eq
+  rw [← e, abs_mul] at bu
+  exact (le_mul_of_one_le_right (abs_nonneg a) (show 1 ≤ |v| by
+    have := abs_pos.mpr nv
+    omega)).trans bu
+
+def bits (R M n : ℕ) := bitBudget R M n + n + solveBudget R M n
+
+theorem bits_le (R M n : ℕ) :
+    bits R M n + 1 ≤ (bitFactor R M + 1 + solveFactor R M) * (n+1)^2 := by
+  have h := bit_budget R M n
+  have g := solve_bound R M n
+  have hn : n+1 ≤ (n+1)^2 := by
+    rw [sq]
+    exact Nat.le_mul_of_pos_right _ (by omega)
+  unfold bits
+  rw [Nat.add_mul, Nat.add_mul, Nat.one_mul]
+  omega
+
+theorem multiplier_primitive :
+    Nat.Primrec fun k => bitFactor (types (2*k)) (4*k+2) + 1 +
+      solveFactor (types (2*k)) (4*k+2) :=
+  plus (plus bit_factor_primitive (Nat.Primrec.const 1)) solve_factor_primitive
+
 open Stack Stack.Arith Stack.Routines
 local notation:max v "[" k " ↦ " a "]" => Function.update v k a
 
@@ -143,15 +170,27 @@ theorem divide_step (h : Ready R M n (r+1) D m p) (hk : Fintype.card K ≤ M)
     let b := scaled m z (fun j => p (.inl j)) s x ∘ e
     let den := (s+1 : ℤ) * A.det
     let num := (A.updateCol i b).det
-    (2 : ℤ)^bitBudget R M n * |den| < 2^w →
+    bits R M n ≤ w →
     v u.lhs = enc (w+1) num → v u.rhs = enc (w+1) den → v u.out = [] →
     v u.factor = [] → v u.saved = [] → v u.result = [] → v u.quo = [] →
     ∃ y : ℕ, cells D m p (s+1) i = y ∧
       RunsLE (divFlow u) v (v[u.lhs ↦ []][u.rhs ↦ []][u.out ↦ enc (w+1) y])
         (15*(w+2) + Div.ticks (w+1) (w+1)) := by
-  intro e A b den num hw hl hr ho hf hv ht hq
+  intro e A b den num hw0 hl hr ho hf hv ht hq
   obtain ⟨nz, y, hy, eq, ey⟩ := exact_step h hk s hs i d z x hd hz hx
   change num = (y : ℤ) * den at ey
+  have fa : Fraction (A.det : ℚ) (solveBudget R M n) := by
+    let B := squareSystemMatrix (inactiveD (I := Alphabet r) D) (fun k => (m k : ℚ))
+    have ca : (A.det : ℚ) = B.det := det_cast A B fun l j => entry_eq _ d m hd j (e l)
+    rw [ca]
+    exact (h.cramer hk s hs i).2.1
+  have hw : (2 : ℤ)^bitBudget R M n * |den| < 2^w := by
+    have lt : (s+1 : ℤ) < 2^n := by exact_mod_cast hs.trans_lt Nat.lt_two_pow_self
+    have pos : 0 < |A.det| := abs_pos.mpr (right_ne_zero_of_mul nz)
+    refine lt_of_lt_of_le ?_ (pow_le_pow_right₀ (by decide : (1 : ℤ) ≤ 2) hw0)
+    rw [den, bits, pow_add, pow_add, mul_assoc, abs_mul, abs_of_nonneg (by positivity : (0 : ℤ) ≤ s+1)]
+    exact mul_lt_mul_of_pos_left ((mul_lt_mul_of_pos_right lt pos).trans_le
+      (mul_le_mul_of_nonneg_left (integer_bound fa) (by positivity))) (by positivity)
   have hn : |num| < 2^w := by
     rw [ey, abs_mul, abs_of_nonneg (Int.natCast_nonneg _)]
     exact lt_of_le_of_lt (mul_le_mul_of_nonneg_right (by exact_mod_cast hy.le) (abs_nonneg _)) hw
