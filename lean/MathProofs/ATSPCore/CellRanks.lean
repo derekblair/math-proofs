@@ -100,7 +100,8 @@ theorem prefixWriter_run (mono : Monotone len) (size : data.length = len k)
     ∃ t u, Runs (prefixWriter len k w data) s t u ∧ u ≤ k+1+w*(2*(k+1))+len k ∧
       (List.range (len j)).map (fun i => t (output i)) = data.take (len j) ∧
       (∀ i, t (.inr (.inl i)) = s (.inr (.inl i))) ∧
-      ∀ i ≥ len j, t (output i) = s (output i) := by
+      (∀ i ≥ len j, t (output i) = s (output i)) ∧
+      ∀ i ≤ k, t (addrRow i) = decide (i < j) := by
   let carry : FamilyRoom := .inl (.inr ())
   have inj : ∀ i j, addrRow (B := ℕ) (k := 0) i = addrRow j → i = j := by simp [addrRow]
   have lanes : ∀ a ∈ addrWord w, Lane addrRow carry a := by
@@ -118,7 +119,7 @@ theorem prefixWriter_run (mono : Monotone len) (size : data.length = len k)
       t (output i) = if i < len j then data[i]?.getD false else r (output i) := by
     rw [out i (List.mem_range.mpr hi),prefixGate,val _ (Nat.lt_succ_of_le (cutAt_le len k i))]
     simp only [decide_eq_true_eq,cutAt_spec len k mono i j fit hi]
-  refine ⟨t,_,run.seq load,by rw [List.length_range]; omega,?_,fun i => ?_,fun i hi => ?_⟩
+  refine ⟨t,_,run.seq load,by rw [List.length_range]; omega,?_,fun i => ?_,fun i hi => ?_,fun i hi => ?_⟩
   · apply List.ext_getElem (by simp [size,min_eq_left bound])
     intro i h _
     simp only [List.length_map,List.length_range] at h
@@ -132,3 +133,67 @@ theorem prefixWriter_run (mono : Monotone len) (size : data.length = len k)
       have := List.mem_range.mp ha
       simp [output,dest,show a ≠ i by omega])]
     exact eq
+  · rw [far _ (fun _ _ => by simp [output,dest,addrRow])]
+    exact val i (by omega)
+
+/-- Move a net past its variable-length table, keeping the decoder fixed. -/
+def shiftOut (n : ℕ) : FamilyRoom → FamilyRoom
+  | .inr (.inr (.inr i)) => output (n+i)
+  | x => x
+
+lemma shiftOut_inj (n : ℕ) : Function.Injective (shiftOut n) := by
+  rintro (x|x|x|x) (y|y|y|y) <;> simp [shiftOut,output,dest]
+
+variable (count : ℕ → ℕ) (q : ℕ) (nets : ℕ → List Bool)
+
+def packWriter : Cmd FamilyRoom :=
+  .seq (prefixWriter (fun j => count j*q) k w (ranks (count k) q))
+    (pickCmd addrRow (fun j => (putBits (nets j)).rename (shiftOut (count j*q))) 0 k)
+
+theorem packWriter_size (m : ℕ) (cap : ∀ j ≤ k, (nets j).length ≤ m) :
+    (packWriter k w count q nets).size ≤
+      2*(k+1)+1+w*(4*(k+1)+2)+2*(count k*q)+2+(k+1)*(2*m+2)+1 := by
+  have g := size_pick (A := FamilyRoom) addrRow
+    (fun j => (putBits (nets j)).rename (shiftOut (count j*q))) (B := 2*m+1)
+    k 0 (fun j _ hj => by
+      simp only [size_rename,putBits,size_each_gate,List.length_range]
+      have := cap j (by omega)
+      omega)
+  rw [Nat.add_assoc (2*m) 1 1, show (1:ℕ)+1 = 2 by rfl] at g
+  exact Nat.add_le_add (Nat.add_le_add (prefixWriter_size ..) g) (le_refl 1)
+
+theorem packWriter_run (mono : Monotone count) (s : Store FamilyRoom) (j : ℕ)
+    (hn : number ((addrWord w).map s) = j) (fit : j ≤ k) :
+    ∃ t u, Runs (packWriter k w count q nets) s t u ∧
+      u ≤ k+1+w*(2*(k+1))+count k*q+(nets j).length+(k+1) ∧
+      (List.range (count j*q+(nets j).length)).map (fun i => t (output i)) =
+        ranks (count j) q ++ nets j := by
+  obtain ⟨r,u,run,time,headBits,_,_,row⟩ := prefixWriter_run (fun a => count a*q) k w
+    (ranks (count k) q) (fun _ _ h => Nat.mul_le_mul_right q (mono h))
+    (ranks_length ..) s j hn fit
+  rw [ranks_take q (mono fit)] at headBits
+  let n := count j*q
+  obtain ⟨v,load,out,_⟩ := each_gates (List.range (nets j).length)
+    (fun i _ _ => (nets j)[i]?.getD false) output output output List.nodup_range
+    (fun i _ a _ ne => by simp [output,dest,ne]) (r ∘ shiftOut n)
+  rw [List.length_range] at load
+  obtain ⟨t,wr,get,far⟩ := load.rename (shiftOut_inj n) r (fun _ => rfl)
+  obtain ⟨d,hd,pick⟩ := pick_run addrRow
+    (fun a => (putBits (nets a)).rename (shiftOut (count a*q))) j k 0 r t (nets j).length
+    (Nat.zero_le _) (fun a _ ha => row a (by omega)) (by
+      rw [Nat.zero_add k,min_eq_left fit]
+      exact wr)
+  refine ⟨t,_,run.seq pick,by omega,?_⟩
+  rw [List.range_add,List.map_append,List.map_map]
+  congr 1
+  · rw [← headBits]
+    apply List.map_congr_left
+    intro i hi
+    have lt : i < n := List.mem_range.mp hi
+    apply far
+    rintro (x|x|x|x) <;> simp [shiftOut,output,dest]
+    omega
+  · apply List.ext_getElem (by simp)
+    intro i _ hi
+    have h : t (output (count j*q+i)) = v (output i) := get (output i)
+    simp [h,out i (List.mem_range.mpr hi),List.getElem?_eq_getElem hi]
