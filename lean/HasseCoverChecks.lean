@@ -16,6 +16,7 @@ import HasseConsumer
 import HassePoints
 import HassePairs
 import HasseLagrange
+import HassePointReader
 
 /-! Executable regression checks for the two standalone report trees.
 Run after building the modules listed in VERIFY-187.md. -/
@@ -691,6 +692,24 @@ def testLagrange (k Wp w : ℕ) (t : ℕ → ℕ) (a : ℕ → ℤ) (c v : ℤ) 
       ks.all fun i => i == out || (if i == wd then s i == unary w else s i == [])
   | none => false
 
+/-- The point reader on the bits `f` of the grid points `1, …, G`, the last on top, with the
+current point `G` in unary and a list of points and a count already holding entries. It must
+stay within `readerCost G`, prepend the retained points in increasing order as a unary list
+and add their number to the count, and empty the bits, the current point, the flag and the
+scratch stack. -/
+def testReader (G : ℕ) (f : ℕ → Bool) : Bool :=
+  let ks : List ℕ := List.range 6
+  let F : Flow ℕ := Reader.reader 0 1 2 3 4 5
+  let start : Store ℕ := storeOf
+    [(0, Reader.bits f G), (1, unary G), (3, ulist [9]), (4, unary 2)]
+  let cost : ℕ := Reader.readerCost G
+  match simulateC ks 32 (flowProg F) (cost / 32 + 2) 0
+      (some (F.entry some none),(ks.map start).toArray) with
+  | some (s, m) => m ≤ cost && s 0 == [] && s 1 == [] && s 2 == [] && s 5 == [] &&
+      s 3 == ulist (Reader.kept f G) ++ ulist [9] &&
+      s 4 == unary (Reader.kept f G).length ++ unary 2
+  | none => false
+
 /-- Order words on `m` core positions: increasing, decreasing, rotated, and odd
 positions before even ones. On two chains the words give different censuses. -/
 def censusWords (m : ℕ) : List (List ℕ) :=
@@ -792,5 +811,9 @@ def censusWords (m : ℕ) : List (List ℕ) :=
       testLagrange 3 44 8 (fun i => [1,2,3][i]!) (fun i => ([3,-5,2][i]! : ℤ)) 2 13 do
     throw <| IO.userError "Lagrange stage"
   IO.println "Passed the Lagrange stage: two and three pairs to the word of the value, within the cost bound."
+  unless (List.range 7).all (fun G => (List.range (2^G)).all fun x =>
+      testReader G (fun j => x.testBit j)) do
+    throw <| IO.userError "point reader"
+  IO.println "Passed the point reader on every bit pattern of up to six grid points."
 
 end HasseCoverChecks

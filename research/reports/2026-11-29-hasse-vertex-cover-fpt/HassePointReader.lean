@@ -103,6 +103,12 @@ theorem kept_image {f : ℕ → Bool} {G : ℕ} {S : Finset ℚ}
     push_cast
     rfl
 
+/-- There are at most `G` retained points. -/
+theorem kept_length_le (f : ℕ → Bool) (G : ℕ) : (kept f G).length ≤ G := by
+  unfold kept
+  rw [List.length_map]
+  exact (List.length_filter_le _ _).trans_eq List.length_range
+
 /-! ### The grid of a core order -/
 
 section Grid
@@ -146,6 +152,38 @@ theorem kept_grid (c : List V) (N : ℕ) :
   kept_image (grid_sub c N) (fun _ _ => rfl)
 
 end Grid
+
+/-! ### The number of retained points -/
+
+/-- The factor of the cover bound in the bound on the number of retained points. -/
+def countFactor (k : ℕ) : ℕ := 2^(2^4*(2*k+1)^2)
+
+theorem countFactor_primitive : Nat.Primrec countFactor :=
+  HasseCounting.power (Nat.Primrec.const 2)
+    (HasseCounting.times (Nat.Primrec.const (2^4))
+      (HasseCounting.power (HasseCounting.plus (HasseCounting.times (Nat.Primrec.const 2)
+        Nat.Primrec.id) (Nat.Primrec.const 1)) (Nat.Primrec.const 2)))
+
+/-- For a core of at most `2k` entries, the number of retained grid points is at most
+`countFactor k` times the input length and one. -/
+theorem kept_bound (I : Input) {k : ℕ} (hk : hasCoverAtMost I k) (f : ℕ → Bool) :
+    (kept f (Layout.points (Exec.core I).length I.n)).length ≤
+      countFactor k * ((encodeInput I).length + 1) := by
+  have hl : (Exec.core I).length = (chosen I).card := by
+    rw [(Exec.core_perm I).length_eq, Finset.length_toList]
+  have hh : (Exec.core I).length ≤ 2*k := hl ▸ chosen_le hk
+  set h := (Exec.core I).length with hhdef
+  have he : Points.pointsExp h ≤ 2^4*(2*k+1)^2 := by
+    unfold Points.pointsExp types
+    nlinarith
+  have hL : I.n + 1 ≤ (encodeInput I).length + 1 := by
+    rw [HasseVertexCoverFPT.input_length]
+    omega
+  calc (kept f (Layout.points h I.n)).length
+      ≤ Layout.points h I.n + 1 := (kept_length_le _ _).trans (Nat.le_succ _)
+    _ ≤ 2^(Points.pointsExp h) * (I.n+1) := Points.points_two_pow h I.n
+    _ ≤ countFactor k * ((encodeInput I).length + 1) :=
+        Nat.mul_le_mul (Nat.pow_le_pow_right (by decide) he) hL
 
 /-! ### The reader on stacks -/
 
@@ -268,5 +306,33 @@ theorem reader_runs {Mask G F P C T : K} (h : [Mask, G, F, P, C, T].Nodup) (f : 
         by_cases hf : f m <;> simp_all [unary_add, ulist, List.append_assoc]
     · unfold readerCost
       nlinarith
+
+/-- The reader's bound within the square of the number of points and one. -/
+theorem readerCost_le (G : ℕ) : readerCost G ≤ 12 * (G+1)^2 := by
+  unfold readerCost
+  nlinarith
+
+/-- For a core of at most `2k` entries, the reader on the grid's bits costs at most
+`12 countFactor k²` times the square of the input length and one. -/
+theorem readerCost_bound (I : Input) {k : ℕ} (hk : hasCoverAtMost I k) :
+    readerCost (Layout.points (Exec.core I).length I.n) ≤
+      12 * countFactor k ^ 2 * ((encodeInput I).length + 1)^2 := by
+  have hl : (Exec.core I).length = (chosen I).card := by
+    rw [(Exec.core_perm I).length_eq, Finset.length_toList]
+  have hh : (Exec.core I).length ≤ 2*k := hl ▸ chosen_le hk
+  set h := (Exec.core I).length with hhdef
+  have he : Points.pointsExp h ≤ 2^4*(2*k+1)^2 := by
+    unfold Points.pointsExp types
+    nlinarith
+  have hL : I.n + 1 ≤ (encodeInput I).length + 1 := by
+    rw [HasseVertexCoverFPT.input_length]
+    omega
+  have hG : Layout.points h I.n + 1 ≤ countFactor k * ((encodeInput I).length + 1) :=
+    (Points.points_two_pow h I.n).trans
+      (Nat.mul_le_mul (Nat.pow_le_pow_right (by decide) he) hL)
+  calc readerCost (Layout.points h I.n) ≤ 12 * (Layout.points h I.n + 1)^2 := readerCost_le _
+    _ ≤ 12 * (countFactor k * ((encodeInput I).length + 1))^2 :=
+        Nat.mul_le_mul_left _ (Nat.pow_le_pow_left hG 2)
+    _ = 12 * countFactor k ^ 2 * ((encodeInput I).length + 1)^2 := by ring
 
 end HasseCounting.Stack.Reader
