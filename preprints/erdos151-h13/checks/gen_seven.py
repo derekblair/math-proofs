@@ -73,3 +73,6 @@ if __name__ == "__main__":
           lambda j: [overlap, overlap[::-1]])
     batch(Path(sys.argv[1]), "seven_repeated.json", 19, "Repeated",
           lambda j: [[(0, 1, 2)] * 2])
+    last = [(0, 1, 2), (0, 1, 5)]
+    batch(Path(sys.argv[1]), "seven_last.json", 21, "Last",
+          lambda j: [last, last[::-1]])
