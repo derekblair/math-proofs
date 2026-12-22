@@ -122,7 +122,7 @@ The running time of the programme in the treewidth and its weighted variant are 
 
 ## Scope of the family
 
-Every declaration of the twenty modules is inside `namespace HasseJump`, so the family adds no name to a namespace of Mathlib and no root-level name. `Selection` and `Glue` are imported before `PairLift` in the umbrella; `Steps` imports `Correct`, `Run` imports `Steps` and `Treedepth`, `Bound` imports `Run`, `Cost` imports `Bound` and `Codes`, `Coded` imports `Cost`, `Universe` imports `Coded`, `Treewidth` imports `Hardness` and `Universe`, and `Preprocess` imports `Treewidth`. The modules use the three standard axioms only ([HasseJumpAudit.lean](../HasseJumpAudit.lean)).
+Every declaration of the twenty-five modules is inside `namespace HasseJump`, so the family adds no name to a namespace of Mathlib and no root-level name. `Selection` and `Glue` are imported before `PairLift` in the umbrella; `Steps` imports `Correct`, `Run` imports `Steps` and `Treedepth`, `Bound` imports `Run`, `Cost` imports `Bound` and `Codes`, `Coded` imports `Cost`, `Universe` imports `Coded`, `Treewidth` imports `Hardness` and `Universe`, and `Preprocess` imports `Treewidth`. The modules use the three standard axioms only ([HasseJumpAudit.lean](../HasseJumpAudit.lean)).
 
 
 ## Path blocks and weights (tranche 6)
@@ -134,3 +134,9 @@ For a subset of covers, `path_block` in `MathProofs.HasseJump.Contraction` chara
 [Preprocess.lean](../MathProofs/HasseJump/Preprocess.lean) uses the shared cover test from Codes. Two maps compute all entries (`pts_coverRows`, `entry_coverRows`). The input `OrderIn` promises a valid schedule with comparable ends for each cover. Its proof is erased. `pts_prepareOrder` constructs the input for `runSched`. The theorem `runOrder_correct` includes the empty order.
 
 For n vertices, `csize_schedule` bounds the schedule by 4(n+1)³ and `csize_orderIn` bounds the whole input by 12(n+1)³. The bound `runOrder_time` is `C ((Q(d+2)+1)(n+1))^E`, where d counts strict ancestors at a deepest vertex. Thus `fpt_runOrder` uses vertex count as size. The theorem `runOrder_of_decomposition` substitutes the depth bound max(h(t+1)−1,0) for some schedule. It does not pay for finding a decomposition, forest or schedule.
+
+## Tranche 8
+
+`HasseJump.runAutomatic` (in namespace `HasseJump`, file `Automatic.lean`) computes the maximum bump count from the order alone. The polynomial-time chain schedule can have depth n−1. `Validation.lean` checks arbitrary supplied parent maps and schedules. `Witness.lean` finds a weighted optimal extension by permutation search and bounds accumulator size. These results leave the weighted table algorithm, table reconstruction and width-only runtime open.
+
+`Cancellation.lean` proves the signed source-batch identity and `signed_count` on finite families. `Ranking.lean` proves `decision_inverse` and `cover_separates` for ranking by conditional counts. The signed treewidth algorithm remains open. `Treewidth.lean` adds `pw_liftCode` with bound 2t+1.

@@ -27,7 +27,7 @@
 
 \title{Counting minimum-jump extensions is W[1]-hard already at height two}
 \author{Math Proofs project}
-\date{Preprint, 22 December 2026 \quad (math-proofs PR \#196, verification tranches 1--5)}
+\date{Preprint, 22 December 2026 \quad (math-proofs PR \#196, verification tranches 1--8)}
 \hypersetup{pdftitle={Counting minimum-jump extensions is W[1]-hard already at height two},
   pdfauthor={Math Proofs project}}
 
@@ -35,7 +35,7 @@
 \maketitle
 
 \begin{abstract}
-The \emph{jump number} of a poset is the least number of jumps, incomparable consecutive pairs, in a linear extension. The research note of PR~\#196 separates finding from counting: an algorithm finds a minimum-jump extension at bounded Hasse treewidth, while counting the minimum-jump extensions is hard. This paper records what is proved in Lean~4 with Mathlib for the counting side. Every poset $Q$ has a \emph{two-level lift}: a poset $L(Q)$ of height two on a lower and an upper copy of each element, whose covers are the private pairs and the lifted covers of $Q$. The minimum-jump extensions of $L(Q)$ are in exact bijection with the linear extensions of $Q$; the lift has the known optimum (one jump less than its number of elements) and every minimum-jump extension bumps exactly the private pairs. The Hasse diagram of $L(Q)$ has treedepth at most twice that of $Q$, and $L(Q)$ is computed in polynomial time. Consequently, in every cost model, if the number of minimum-jump extensions of a height-two poset is computable in time $f(t)\cdot(|P|+1)^c$ with $t$ the treedepth of its Hasse diagram, then counting the linear extensions of every poset is fixed-parameter tractable in the Hasse treedepth plus the height, and so every problem of W[1] is FPT. Since treewidth is bounded by treedepth, the same holds with the treewidth of the Hasse diagram as parameter. A second tranche proves the objective of the note's preorder dynamic programme, the path-block lemma in its labeling form, and the gluing of two labelings along a bag (the join step of the recurrence), and defines the states and the recurrence. A third tranche proves that the four steps of the recurrence preserve the invariant of the tables and that the programme computes the greatest number of bumps on every schedule of an elimination forest of the cover graph: the programme is a correct procedure for the jump number at bounded Hasse treedepth. A fourth tranche bounds the number of states on a bag of $b$ positions by $b^b4^b$ and proves, in every cost model, that the programme on a coded input, with its universes of states computed, runs in time $C\,((d+6)^{2d+8}+1)^E(s+1)^E$, where $d$ is the depth of an elimination-forest schedule given with the input and $s$ the size of the input: it is fixed-parameter tractable in that depth. The same depth dependence holds starting with the order matrix, including cover construction, with $s$ replaced by the number of vertices. We also prove the contraction criterion for required bumps and equality of the two objectives for nonnegative integer weights. The running time in the treewidth, the weighted programme, the signed counting, the clique-width extensions and the ETH lower bounds are written only. This paper does not claim them.
+The \emph{jump number} of a poset is the least number of jumps, incomparable consecutive pairs, in a linear extension. The research note of PR~\#196 separates finding from counting: an algorithm finds a minimum-jump extension at bounded Hasse treewidth, while counting the minimum-jump extensions is hard. This paper records what is proved in Lean~4 with Mathlib for the counting side. Every poset $Q$ has a \emph{two-level lift}: a poset $L(Q)$ of height two on a lower and an upper copy of each element, whose covers are the private pairs and the lifted covers of $Q$. The minimum-jump extensions of $L(Q)$ are in exact bijection with the linear extensions of $Q$; the lift has the known optimum (one jump less than its number of elements) and every minimum-jump extension bumps exactly the private pairs. The Hasse diagram of $L(Q)$ has treedepth at most twice that of $Q$, and $L(Q)$ is computed in polynomial time. Consequently, in every cost model, if the number of minimum-jump extensions of a height-two poset is computable in time $f(t)\cdot(|P|+1)^c$ with $t$ the treedepth of its Hasse diagram, then counting the linear extensions of every poset is fixed-parameter tractable in the Hasse treedepth plus the height, and so every problem of W[1] is FPT. Since treewidth is bounded by treedepth, the same holds with the treewidth of the Hasse diagram as parameter. A second tranche proves the objective of the note's preorder dynamic programme, the path-block lemma in its labeling form, and the gluing of two labelings along a bag (the join step of the recurrence), and defines the states and the recurrence. A third tranche proves that the four steps of the recurrence preserve the invariant of the tables and that the programme computes the greatest number of bumps on every schedule of an elimination forest of the cover graph: the programme is a correct procedure for the jump number at bounded Hasse treedepth. A fourth tranche bounds the number of states on a bag of $b$ positions by $b^b4^b$ and proves, in every cost model, that the programme on a coded input, with its universes of states computed, runs in time $C\,((d+6)^{2d+8}+1)^E(s+1)^E$, where $d$ is the depth of an elimination-forest schedule given with the input and $s$ the size of the input: it is fixed-parameter tractable in that depth. The same depth dependence holds starting with the order matrix, including cover construction, with $s$ replaced by the number of vertices. We also prove the contraction criterion for required bumps and equality of the two objectives for nonnegative integer weights. The running time in the treewidth, the weighted dynamic programme, the efficient signed counting algorithm, the clique-width extensions and the ETH lower bounds are written only. This paper does not claim them.
 \end{abstract}
 
 \section{Introduction}
@@ -230,10 +230,10 @@ The parameter of Theorem~\ref{thm:time} is the depth of a schedule given with th
 A decomposition in \lean{Treewidth.lean} consists of a finite rooted forest of bags. Adding an empty common root would join its components. Every vertex has a highest bag, its \emph{home}, and occurs all the way from any bag containing it up to its home. Every edge has both ends in some bag. Width at most $t$ means that each bag has at most $t+1$ vertices. Height $h$ counts nodes on a longest root path, or may be any upper bound on that count.
 
 \begin{theorem}
-The coded two-level lift of an order of Hasse treewidth $t$ has Hasse treewidth at most $2t+1$ (\lean{tw\_liftCode}).
+The coded two-level lift of an order of Hasse treewidth $t$ has Hasse treewidth at most $2t+1$ (\lean{tw\_liftCode}). The same bound holds for pathwidth (\lean{pw\_liftCode}).
 \end{theorem}
 \begin{proof}
-Put both copies of every bag member in that bag. Each copy inherits the original occurrences. Private pairs occur together at their home, and each lifted cover has a bag witnessing the original cover. The new bags have size at most $2(t+1)$.
+Put both copies of every bag member in that bag. Each copy inherits the original occurrences. Private pairs occur together at their home, and each lifted cover has a bag witnessing the original cover. The new bags have size at most $2(t+1)$. If the bag nodes form a single chain, doubling preserves that chain. A single bag containing all vertices ensures a path decomposition exists.
 \end{proof}
 
 \begin{theorem}
@@ -255,13 +255,51 @@ Each vertex occurs once as a scheduled vertex and its ancestor list has no repet
 
 The schedule is a promise on the input. The bound excludes constructing the decomposition, forest and schedule. The audit checks the computed cover matrix of the four-chain and evaluates the programme on that chain and the empty order, obtaining $3$ and $0$.
 
+\begin{theorem}[automatic schedule]
+From the coded order alone, \lean{runAutomatic} returns the greatest number of bumps in time polynomial in
+$(Q(\max\{n-1,0\}+2)+1)(n+1)$ in every cost model.
+\end{theorem}
+\begin{proof}
+Link each positive index to its predecessor. Visit indices $i$ in decreasing order, listing $0,\ldots,i-1$ as the ancestors of $i$. These lists follow the parent pointers by induction and every two vertices are comparable in this forest. To compute row $j$, set $i=n-1-j$ and generate the range of length $i$. This takes polynomial time for the entire schedule (\lean{pts\_automaticInput}). Its depth is at most $\max\{n-1,0\}$. Compose with the preceding order-matrix bound (\lean{runAutomatic\_correct}, \lean{runAutomatic\_time}).
+\end{proof}
+
+The chain can have linear depth even for an antichain. For a supplied parent map and schedule, \lean{validate\_iff} gives an alternative check. Read each ancestor list backwards, checking every parent up to the root. Check uniqueness, coverage and order, then look up the endpoints of each cover in the ancestor lists. For a nonempty order \lean{checkedRun} returns the optimum on valid certificates and rejects invalid ones. The time bound above concerns the automatic construction.
+
+\section{Weighted search and signed selection counts}
+
+\begin{theorem}
+Given a repetition-free listing of all vertices, \lean{weightedWitness} returns a linear extension whose bump weight dominates every feasible selection for natural weights. If every weight is below $2^b$ and $n<2^k$, every selection of outdegree at most one has weight below $2^{k+b}$.
+\end{theorem}
+\begin{proof}
+Filter the permutations of the listing by the order constraints. The surviving words are exactly the extensions. Take the first maximizer of the sum over its bump arcs and apply the weighted objective theorem (\lean{weightedWitness\_correct}). Projection to tails is injective on selected arcs under the degree condition, so the sum is at most $n2^b$ (\lean{selectionWeight\_bits}). This search enumerates permutations. The bit bound alone gives no cost for binary arithmetic.
+\end{proof}
+
+\begin{theorem}[source batches]
+For a finite family of required arc sets, discard sets failing containment in the covers or either degree bound. For each remaining set form its block digraph. Repeatedly remove a nonempty subset $A$ of the current sources, multiplying by $(-1)^{|A|+1}$. Sum over branches that exhaust the digraph, giving the empty digraph value one. The total over the family equals its number of feasible selections (\lean{signed\_count}).
+\end{theorem}
+\begin{proof}
+Removing a source batch preserves existence of strictly increasing natural ranks in both directions. To extend ranks, increase them by one and assign zero to the removed sources. Induct on a bound on the remaining vertex count. If ranks do not exist, every branch contributes zero. Otherwise a minimum rank gives a source whenever vertices remain. For the nonempty source set $B$, the induction hypothesis gives one after each possible removal. The sum is
+\[
+ \sum_{\varnothing\ne A\subseteq B}(-1)^{|A|+1}
+ =1-\prod_{x\in B}(1-1)=1 .
+\]
+This proves \lean{signedBatches\_eq}. The contraction criterion identifies the resulting indicator with feasibility. Each family member therefore counts at most once, regardless of its number of witnessing extensions.
+\end{proof}
+
+\begin{corollary}[conditioned decisions]
+For any finite family of feasible selections, testing every cover in a fixed order gives mutually inverse ranking and unranking on indices from zero through the family size minus one.
+\end{corollary}
+\begin{proof}
+Cover bits separate the members (\lean{cover\_separates}). At each test split the family by its bit. Add the size of the zero part to ranks in the one part. To unrank, compare with that size and subtract it on taking the one branch. The two index intervals are disjoint and exhaust the parent interval. Induction ends with at most one member because the tests separate the family (\lean{decision\_inverse}). This applies also to an explicitly supplied family of optimal selections. The proof uses cardinalities of filtered families and gives no efficient procedure for generating them.
+\end{proof}
+
 \section{What is written only}\label{sec:open}
 
 The following claims of the note are not in Lean and are not claimed here.
 \begin{enumerate}
 \item \textbf{The running time of the programme, its weighted variant, and its formulation on a tree decomposition.} Proved: the four steps preserve the invariant (Theorem~\ref{thm:steps}), \lean{run} computes the greatest number of bumps on a schedule of an elimination forest (Theorem~\ref{thm:run}), the bound $b^b4^b$ on the number of states (Theorem~\ref{thm:states}), and the running time in a cost model in the depth of a supplied schedule (Theorem~\ref{thm:time}). Not proved: the running time $2^{O(t\log t)}\operatorname{poly}(n)$ in the treewidth $t$, the implementation and cost of the weighted recurrence, and reconstruction of an optimal extension from the tables. The construction in Section~\ref{sec:bags} retains the height factor.
 \item \textbf{The forest modulator.} The claim that a supplied star-forest modulator of size $K$ gives a modulator of size $2K$ to forests of diameter at most five remains open in Lean.
-\item \textbf{The counting algorithm for feasible required-bump sets} (the signed preorder extension), its cancellation identity, and its rank and unrank variants.
+\item \textbf{The signed preorder dynamic programme.} Its transitions, binary costs and treewidth bounds for counting, ranking and unranking remain open.
 \item \textbf{The clique-width extensions} and the orientation lemma converting an undirected expression into a directed one with $4k$ labels; Lean has the two-profile property and the port obstruction only.
 \item \textbf{Both ETH lower bounds}: the six-cycle reduction from directed feedback vertex set, and the reduction from thin Hitting Set with a supplied linear expression. The note's identity $\operatorname{jump}(P(D))=n+2m-1+\dfvs(D)$ is written; the replay \lean{jump\_has\_tw\_eth\_c6\_replay.py} checks it on small digraphs.
 \item \textbf{Attribution and prior art.} Philip and V\r{a}gset (SoCG 2026, \S5 and Table~1) give the tight $2^{\Theta(w\log w)}$ dependence for bipartite alternating-cycle-free (uniquely restricted) matching, with a lower bound already at maximum degree four. The note's six-cycle reduction is a separate, shorter proof of that lower bound and no priority is claimed. No firstness is claimed for the two-level lift either. Two earlier results bound what the present corollary can mean: Dittmer and Pak proved that counting the linear extensions of posets of height two is \#P-complete, resolving the conjecture of Brightwell and Winkler (\href{https://arxiv.org/abs/1802.06312}{arXiv:1802.06312}, Electron.\ J.\ Combin.\ 27 (2020)), and Eiben, Ganian, Kangas and Ordyniak proved that counting linear extensions is not fixed-parameter tractable in the treewidth of the cover graph (\href{https://doi.org/10.4230/LIPIcs.ESA.2016.39}{ESA 2016}). The corollary transfers the second intractability from the extensions of a poset to the minimum-jump extensions of a poset of height two; it does not sharpen either result. Kratsch and Kratsch (IPEC 2013) give parameterized algorithms for the jump number in the poset width, a different parameter.

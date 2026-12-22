@@ -90,3 +90,9 @@ For a subset of covers, `path_block` in `MathProofs.HasseJump.Contraction` chara
 ## Computing the covers (tranche 7)
 
 Given the order matrix and a valid schedule of depth d, `runOrder` computes the greatest number of bumps, including on the empty order. Its time bound in every cost model is `C ((Q(d+2)+1)(n+1))^E` for n vertices. This includes cover extraction and state generation. Constructing the schedule remains outside the bound.
+
+## Tranche 8
+
+`HasseJump.runAutomatic` (in namespace `HasseJump`, file `Automatic.lean`) computes the maximum bump count from the order alone. The polynomial-time chain schedule can have depth n−1. `Validation.lean` checks arbitrary supplied parent maps and schedules. `Witness.lean` finds a weighted optimal extension by permutation search and bounds accumulator size. These results leave the weighted table algorithm, table reconstruction and width-only runtime open.
+
+`Cancellation.lean` proves the signed source-batch identity and `signed_count` on finite families. `Ranking.lean` proves `decision_inverse` and `cover_separates` for ranking by conditional counts. The signed treewidth algorithm remains open. `Treewidth.lean` adds `pw_liftCode` with bound 2t+1.
