@@ -25,7 +25,7 @@ local notation "B" => (K + ((∑ t, Fintype.card (P t)) + ∑ e, d e))
 local notation "N" => (Fintype.card L)
 
 def decodeGraph (p : ℕ) [Fact p.Prime] : ℕ :=
-  ((N.factorial : ZMod p) * ((∏ e, (d e : ZMod p))⁻¹ *
+  ((Nat.factorial N : ZMod p) * ((∏ e, (d e : ZMod p))⁻¹ *
     (mcliqueCount (queryGraph src dst d D B p) : ZMod p))).val
 
 theorem recover (hd : ∀ e, 0 < d e) (hfwd : Cut.Forward src dst) :
@@ -45,9 +45,9 @@ theorem recover (hd : ∀ e, 0 < d e) (hfwd : Cut.Forward src dst) :
         (by nlinarith [show 0 < (N+2)^N by positivity])
     apply h.trans_le
     rw [← show (∏ _ : Fin (N+1), (N+2)) = (N+2)^(N+1) by simp]
-    exact Finset.prod_le_prod _ fun i _ => by have := lo i; omega
+    exact Finset.prod_le_prod fun i _ => by have := lo i; omega
   · intro i
-    letI : Fact (p i).Prime := ⟨hp i⟩
+    let hpFact : Fact (p i).Prime := ⟨hp i⟩
     have h := congrArg ZMod.val (count_residue src dst d P hd hfwd (big i))
     rw [ZMod.val_natCast, ← graph_residue src dst d D (n := B) le_rfl] at h
     change _ = decodeGraph src dst d P (p i) % p i
