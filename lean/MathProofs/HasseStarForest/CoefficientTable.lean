@@ -49,7 +49,7 @@ theorem signedCoeff_insert [DecidableEq E] (s : Finset E) (d : E → ℕ)
     split_ifs <;> first | omega | simp
   · rw [neg_zero]
     refine sum_eq_zero fun u hu => ?_
-    rw [sum_insert (miss u hu), if_neg (by omega)]
+    rw [sum_insert (miss u hu), ite_eq_right (by omega)]
 
 
 theorem table_spec [DecidableEq E] (d : E → ℕ) (l : List E) (hl : l.Nodup)
@@ -57,7 +57,7 @@ theorem table_spec [DecidableEq E] (d : E → ℕ) (l : List E) (hl : l.Nodup)
     ((table N (l.map d))[h.val] : ℚ) = signedCoeff l.toFinset d h.val := by
   induction l generalizing h with
   | nil =>
-    simp [table, build, signedCoeff, eq_comm]
+    simp [table, build, signedCoeff, sum_filter, eq_comm]
   | cons e l ih =>
     obtain ⟨he, hn⟩ := List.nodup_cons.mp hl
     rw [List.toFinset_cons, signedCoeff_insert _ _ _ (by simpa using he)]
@@ -76,7 +76,7 @@ theorem table_bound (ws : List ℕ) (h : Fin N) :
     simp only [table, build, advance, Vector.getElem_ofFn, List.length_cons, pow_succ]
     have h₁ := abs_le.mp (ih h)
     have h₂ := abs_le.mp (ih ⟨h.val - w, by omega⟩)
-    dsimp only at h₂
+    dsimp only [table] at h₁ h₂
     rw [abs_le]
     split <;> constructor <;> omega
 
@@ -99,5 +99,5 @@ theorem tableMoment {K : ℕ} [Fintype E] (src : E → Fin K) (dst : E → Optio
   have hi : h i < mass src dst d i + 1 :=
     mem_range.mp (Fintype.mem_piFinset.mp hh i)
   have ht := table_spec d _ (items src dst i).nodup_toList ⟨h i, hi⟩
-  simpa [getElem?_pos _ _ hi] using ht.symm
+  simpa [hi] using ht.symm
 end HasseStarForest.IntervalGrouping

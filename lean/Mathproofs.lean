@@ -245,6 +245,7 @@ import MathProofs.HasseStarForest.CliqueNetworkScale
 import MathProofs.HasseStarForest.CliqueCountReduction
 import MathProofs.HasseStarForest.CliqueNetworkQuerySize
 import MathProofs.HasseStarForest.IntervalGrouping
+import MathProofs.HasseStarForest.CoefficientTable
 import MathProofs.HasseStarForest.GridWitness
 -- Hasse-treedepth reduction for counting linear extensions (PR #191).
 import MathProofs.HasseTreedepth

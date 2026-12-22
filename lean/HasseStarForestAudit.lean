@@ -1,4 +1,5 @@
 import MathProofs.HasseStarForest.IntervalGrouping
+import MathProofs.HasseStarForest.CoefficientTable
 import MathProofs.HasseStarForest.GridWitness
 import Lean.Util.CollectAxioms
 import MathProofs.HasseStarForest.OracleResidue
@@ -734,6 +735,11 @@ example : ∃ (p : Fin 2 → ℕ) (hp : ∀ i, (p i).Prime) (hinj : Function.Inj
 #print axioms FiniteFieldQuadrature.mvPolynomialQuadrature
 
 #print axioms HasseStarForest.IntervalGrouping.groupedMoment
+#print axioms HasseStarForest.IntervalGrouping.signedCoeff_insert
+#print axioms HasseStarForest.IntervalGrouping.table_spec
+#print axioms HasseStarForest.IntervalGrouping.table_bound
+#print axioms HasseStarForest.IntervalGrouping.writes
+#print axioms HasseStarForest.IntervalGrouping.tableMoment
 #print axioms FiniteFieldQuadrature.witness_count
 #print axioms FiniteFieldQuadrature.hamming
 #print axioms FiniteFieldQuadrature.bits_injective
@@ -759,5 +765,5 @@ open Lean
             throwError "Nonstandard dependency {a} from {n}"
           unless seen.contains a do seen := seen.push a
       IO.println s!"checked {name} {data.constNames.size} {thms - before}"
-  if mods != 35 || decls == 0 then throwError "Expected 35 project modules, found {mods}"
+  if mods != 36 || decls == 0 then throwError "Expected 36 project modules, found {mods}"
   IO.println s!"modules={mods} declarations={decls} theorems={thms} axioms={seen}"
