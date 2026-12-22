@@ -151,11 +151,11 @@ def nats(xs, width=100):
     return "\n    ".join(lines)
 
 
-def module(k, j, v, reps, *, cases=None, counts=None):
+def module(k, j, v, reps, *, cases=None, counts=None, suffix=""):
     """The module of the vector `v` of the triple number `k`; `reps` are its representatives by their numbers."""
     t, p, s = counts or TRIPLES[k]
     triples = [()] if s - p == 2 * (34 - t - p) else list(itertools.combinations(MARKS, 3))
-    name = f"cover{k}_{j:02d}"
+    name = f"cover{k}_{j:02d}{suffix}"
     entries = [sparse(t, v, labels) for _, labels, _ in reps]
     where = {}
     for x, e in enumerate(entries):
