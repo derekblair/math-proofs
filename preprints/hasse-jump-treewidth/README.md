@@ -29,7 +29,7 @@ The audit restates `store_correct`, `run_eq_maxSel` and `run_eq_maxBumps`, and p
 
 Tranche 5 proves that a rooted decomposition of width at most `t` and height at most `h` gives a schedule with at most `h(t+1)` positions per bag. The execution bound on the resulting input still depends on height and excludes preprocessing (`run_of_decomposition`). Doubling bags proves the direct lift bound `2t+1` (`tw_liftCode`).
 
-Not proved: the running time `2^{O(t log t)} poly(n)` in the treewidth `t` (the parameter above is the depth of a supplied schedule, which can exceed the treewidth by a factor `log n`), the weighted implementation and witness reconstruction. The signed counting of feasible required-bump sets, the clique-width extensions and both ETH lower bounds are written only; see Sections 7 to 11 of the paper. The five Lean files of the note are verified by a fresh trust-zero build and a kernel replay; their content is re-proved in the library with the library's definitions. No firstness is claimed; the bipartite ETH bound is Philip and Vågset's. Prior art: Dittmer and Pak proved that counting linear extensions of posets of height two is \#P-complete; Eiben, Ganian, Kangas and Ordyniak proved that counting linear extensions is not fixed-parameter tractable in the treewidth of the cover graph.
+Not proved: the running time `2^{O(t log t)} poly(n)` in the treewidth `t` (the parameter above is the depth of a supplied schedule, which can exceed the treewidth by a factor `log n`), the full weighted runtime and reconstruction of a vertex order from the tables. Signed bag counting, the clique-width extensions and both ETH lower bounds are written only; see Sections 7 to 11 of the paper. The five Lean files of the note are verified by a fresh trust-zero build and a kernel replay; their content is re-proved in the library with the library's definitions. No firstness is claimed; the bipartite ETH bound is Philip and Vågset's. Prior art: Dittmer and Pak proved that counting linear extensions of posets of height two is \#P-complete; Eiben, Ganian, Kangas and Ordyniak proved that counting linear extensions is not fixed-parameter tractable in the treewidth of the cover graph.
 
 ## Lean statement
 
@@ -85,7 +85,7 @@ sha256sum "$src/paper.tex" "$src/paper.pdf"
 
 ## Path blocks and weights (tranche 6)
 
-For a subset of covers, `path_block` in `MathProofs.HasseJump.Contraction` characterizes simultaneous realization by the degree bounds and acyclicity of the contracted digraph. The blocks include isolated vertices. `feasible_iff_realized` permits extra bumps, and `labels_iff_rat` relates natural and rational levels. For natural weights, `weighted_optimum` gives an extension whose bump set maximizes both objectives. The programme and its cost bound still concern the unweighted value.
+For a subset of covers, `path_block` in `MathProofs.HasseJump.Contraction` characterizes simultaneous realization by the degree bounds and acyclicity of the contracted digraph. The blocks include isolated vertices. `feasible_iff_realized` permits extra bumps, and `labels_iff_rat` relates natural and rational levels. For natural weights, `weighted_optimum` gives an extension whose bump set maximizes both objectives. At tranche 6 the programme and its cost bound concerned the unweighted value.
 
 ## Computing the covers (tranche 7)
 
@@ -93,6 +93,13 @@ Given the order matrix and a valid schedule of depth d, `runOrder` computes the 
 
 ## Tranche 8
 
-`HasseJump.runAutomatic` (in namespace `HasseJump`, file `Automatic.lean`) computes the maximum bump count from the order alone. The polynomial-time chain schedule can have depth n−1. `Validation.lean` checks arbitrary supplied parent maps and schedules. `Witness.lean` finds a weighted optimal extension by permutation search and bounds accumulator size. These results leave the weighted table algorithm, table reconstruction and width-only runtime open.
+`HasseJump.runAutomatic` (in namespace `HasseJump`, file `Automatic.lean`) computes the maximum bump count from the order alone. The polynomial-time chain schedule can have depth n−1. `Validation.lean` checks arbitrary supplied parent maps and schedules. `Witness.lean` finds a weighted optimal extension by permutation search and bounds accumulator size. At tranche 8 the weighted table algorithm, table reconstruction and width-only runtime were open.
 
 `Cancellation.lean` proves the signed source-batch identity and `signed_count` on finite families. `Ranking.lean` proves `decision_inverse` and `cover_separates` for ranking by conditional counts. The signed treewidth algorithm remains open. `Treewidth.lean` adds `pw_liftCode` with bound 2t+1. In `StarLift.lean`, `star_modulator_lift` doubles a supplied deletion set to stars, leaving a forest of component diameter at most five.
+
+
+## Weighted tables and recovery (tranche 9)
+
+`weightedRun_optimal` proves that the scheduled recurrence maximizes natural bump weight. Unit weights give the original programme. `recoverBumps_correct` reads the exact bump set of an optimal extension from one run with refined weights. `weightedStore_bits` bounds stored scores and `runs_bestSum_bits` costs addition and maximization on filtered pairs. Efficient vertex-list reconstruction, schedule validation cost and the full binary runtime remain open.
+
+`meetsAll_iff` recognizes feasible requests by maximizing intersection. `optimalTest_iff`, `signed_optimal` and `rank_optimal` connect the weighted optimum to membership, signed counts and ranking for supplied families. `coded_modulator` transfers the deletion theorem to the coded lift, and `pts_liftWithDeletion` costs the matrix and doubled list together.

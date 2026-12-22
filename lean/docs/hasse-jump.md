@@ -118,16 +118,16 @@ The homes above any vertex form a chain. Break ties by vertex index, then choose
 
 ## Written only
 
-The running time of the programme in the treewidth and its weighted variant are not proved (the bound `b^b 4^b`, the invariant, `run = maxBumps` and the running time in the depth of a supplied elimination-forest schedule are proved); the forest-modulator structure of the lift; the signed counting of feasible required-bump sets with its cancellation identity; the clique-width extensions and the orientation lemma; the six-cycle reduction from directed feedback vertex set and the thin-Hitting-Set reduction. The note's five Lean files check the join step's gluing, the bump bound and the packed-order reading of the note's own definitions, the two-profile property and the extrema tests; see [VERIFY-196.md](../../VERIFY-196.md).
+The remaining claims include time in treewidth alone, the full weighted runtime, efficient reconstruction of the vertex order, signed counting on bags, the clique-width algorithms and orientation lemma, and both ETH reductions. The note's five Lean files check the join step's gluing, the bump bound and the packed-order reading of the note's own definitions, the two-profile property and the extrema tests; see [VERIFY-196.md](../../VERIFY-196.md).
 
 ## Scope of the family
 
-Every declaration of the twenty-six modules is inside `namespace HasseJump`, so the family adds no name to a namespace of Mathlib and no root-level name. `Selection` and `Glue` are imported before `PairLift` in the umbrella; `Steps` imports `Correct`, `Run` imports `Steps` and `Treedepth`, `Bound` imports `Run`, `Cost` imports `Bound` and `Codes`, `Coded` imports `Cost`, `Universe` imports `Coded`, `Treewidth` imports `Hardness` and `Universe`, and `Preprocess` imports `Treewidth`. The modules use the three standard axioms only ([HasseJumpAudit.lean](../HasseJumpAudit.lean)).
+Every declaration of the thirty modules is inside `namespace HasseJump`, so the family adds no name to a namespace of Mathlib and no root-level name. `Selection` and `Glue` are imported before `PairLift` in the umbrella; `Steps` imports `Correct`, `Run` imports `Steps` and `Treedepth`, `Bound` imports `Run`, `Cost` imports `Bound` and `Codes`, `Coded` imports `Cost`, `Universe` imports `Coded`, `Treewidth` imports `Hardness` and `Universe`, and `Preprocess` imports `Treewidth`. The modules use the three standard axioms only ([HasseJumpAudit.lean](../HasseJumpAudit.lean)).
 
 
 ## Path blocks and weights (tranche 6)
 
-For a subset of covers, `path_block` in `MathProofs.HasseJump.Contraction` characterizes simultaneous realization by the degree bounds and acyclicity of the contracted digraph. The blocks include isolated vertices. `feasible_iff_realized` permits extra bumps, and `labels_iff_rat` relates natural and rational levels. For natural weights, `weighted_optimum` gives an extension whose bump set maximizes both objectives. The programme and its cost bound still concern the unweighted value.
+For a subset of covers, `path_block` in `MathProofs.HasseJump.Contraction` characterizes simultaneous realization by the degree bounds and acyclicity of the contracted digraph. The blocks include isolated vertices. `feasible_iff_realized` permits extra bumps, and `labels_iff_rat` relates natural and rational levels. For natural weights, `weighted_optimum` gives an extension whose bump set maximizes both objectives. At tranche 6 the programme and its cost bound concerned the unweighted value.
 
 ## From the order matrix (tranche 7)
 
@@ -137,6 +137,13 @@ For n vertices, `csize_schedule` bounds the schedule by 4(n+1)³ and `csize_orde
 
 ## Tranche 8
 
-`HasseJump.runAutomatic` (in namespace `HasseJump`, file `Automatic.lean`) computes the maximum bump count from the order alone. The polynomial-time chain schedule can have depth n−1. `Validation.lean` checks arbitrary supplied parent maps and schedules. `Witness.lean` finds a weighted optimal extension by permutation search and bounds accumulator size. These results leave the weighted table algorithm, table reconstruction and width-only runtime open.
+`HasseJump.runAutomatic` (in namespace `HasseJump`, file `Automatic.lean`) computes the maximum bump count from the order alone. The polynomial-time chain schedule can have depth n−1. `Validation.lean` checks arbitrary supplied parent maps and schedules. `Witness.lean` finds a weighted optimal extension by permutation search and bounds accumulator size. At tranche 8 the weighted table algorithm, table reconstruction and width-only runtime were open.
 
 `Cancellation.lean` proves the signed source-batch identity and `signed_count` on finite families. `Ranking.lean` proves `decision_inverse` and `cover_separates` for ranking by conditional counts. The signed treewidth algorithm remains open. `Treewidth.lean` adds `pw_liftCode` with bound 2t+1. In `StarLift.lean`, `star_modulator_lift` doubles a supplied deletion set to stars, leaving a forest of component diameter at most five.
+
+
+## Weighted tables and recovery (tranche 9)
+
+`weightedRun_optimal` proves that the scheduled recurrence maximizes natural bump weight. Unit weights give the original programme. `recoverBumps_correct` reads the exact bump set of an optimal extension from one run with refined weights. `weightedStore_bits` bounds stored scores and `runs_bestSum_bits` costs addition and maximization on filtered pairs. Efficient vertex-list reconstruction, schedule validation cost and the full binary runtime remain open.
+
+`meetsAll_iff` recognizes feasible requests by maximizing intersection. `optimalTest_iff`, `signed_optimal` and `rank_optimal` connect the weighted optimum to membership, signed counts and ranking for supplied families. `coded_modulator` transfers the deletion theorem to the coded lift, and `pts_liftWithDeletion` costs the matrix and doubled list together.
