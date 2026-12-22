@@ -68,3 +68,6 @@ if __name__ == "__main__":
     quad = [(0, 1, 2, 3)]
     batch(Path(sys.argv[1]), "seven_equal_quad.json", 5, "EqualQuad",
           lambda j: [quad] if j == 2 else [quad, [(0, 1, 2)] * 2])
+    overlap = [(0, 1, 2), (0, 3, 4)]
+    batch(Path(sys.argv[1]), "seven_overlap.json", 11, "Overlap",
+          lambda j: [overlap, overlap[::-1]])
