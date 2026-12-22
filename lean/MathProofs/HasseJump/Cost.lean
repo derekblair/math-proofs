@@ -277,56 +277,58 @@ theorem mem_foldAccs {β γ : Type} {f : β → γ → β} :
     · obtain ⟨k, hk, h1, h2⟩ := mem_foldAccs h
       exact ⟨k + 1, by simpa using hk, by simpa using h1, List.mem_cons_of_mem _ h2⟩
 
-/-- **A fold in polynomial time**, when the actual accumulators of the fold and its result have
-sizes bounded by a polynomial `S` of the input, and the step is `PTS`. The bound is required
-only along the fold that is computed, not for every accumulator. -/
+/-- **A fold in polynomial time.** The step is `PTS`, and the actual accumulators of the fold
+on every input `x` (its prefixes, including the result) have sizes bounded by a polynomial `S`
+of the input. The bound is required only along the fold that is computed, and only for the
+inputs of the type `ι` (which may be a subtype of valid inputs). -/
+theorem pts_foldl_gen {ι β γ δ : Type} [Code ι] [Code β] [Code γ] [Code δ]
+    {f : γ × β × δ → β} (hf : PTS M f) {E : ι → γ} {I : ι → β} {L : ι → List δ}
+    (hE : PTS M E) (hI : PTS M I) (hL : PTS M L) {S : ι → ℕ} (hS : PolyIn S csize)
+    (hacc : ∀ x, ∀ k ≤ (L x).length,
+      csize (((L x).take k).foldl (fun acc a => f (E x, acc, a)) (I x)) ≤ S x) :
+    PTS M fun x => (L x).foldl (fun acc a => f (E x, acc, a)) (I x) := by
+  obtain ⟨t, ht, C, e, hC⟩ := hf.1
+  obtain ⟨tin, hrin, hpin⟩ := (hE.pair (hI.pair hL)).1
+  have hrun := M.comp hrin (M.foldl ht)
+  set Z : ι → ℕ := fun x => csize (E x) + S x + csize (L x) + 2
+  set B : ι → ℕ := fun x => C * (Z x + 1) ^ e
+  have hb : ∀ x, ∀ p ∈ foldAccs (fun acc a => f (E x, acc, a)) (I x) (L x),
+      t (E x, p.1, p.2) ≤ B x := by
+    intro x p hp
+    obtain ⟨k, hk, h1, h2⟩ := mem_foldAccs hp
+    refine (hC _).trans (Nat.mul_le_mul_left _ (Nat.pow_le_pow_left ?_ _))
+    have ha := hacc x k (le_of_lt hk)
+    rw [← h1] at ha
+    have hc2 : csize p.2 ≤ csize (L x) := csize_le_of_mem h2
+    simp only [csize_prod, Z]
+    omega
+  have hZ : PolyIn Z csize :=
+    ((hE.2.add hS).add hL.2).add (PolyIn.const 2)
+  have hB : PolyIn B csize := by
+    have hs : PolyIn (fun z : ℕ => C * (z + 1) ^ e) (fun z => z) := ⟨C, e, fun _ => le_refl _⟩
+    exact PolyIn.comp (f := Z) hs hZ
+  have hlen : PolyIn (fun x => (L x).length) csize := hL.2.mono fun x => length_le_csize _
+  refine ⟨⟨_, M.mono hrun (t' := fun x => tin x + ((L x).length * B x + (L x).length + 1))
+    fun x => ?_, hpin.add ((hlen.mul hB |>.add hlen).add (PolyIn.const 1))⟩, ?_⟩
+  · have hsum : ((foldAccs (fun acc a => f (E x, acc, a)) (I x) (L x)).map
+        fun p => t (E x, p.1, p.2)).sum ≤
+        ((foldAccs (fun acc a => f (E x, acc, a)) (I x) (L x)).map fun _ => B x).sum :=
+      List.sum_le_sum fun p hp => hb x p hp
+    rw [sum_map_const', foldAccs_length] at hsum
+    dsimp only
+    omega
+  · refine hS.mono fun x => ?_
+    have := hacc x (L x).length (le_refl _)
+    rwa [List.take_length] at this
+
+/-- The special case of `pts_foldl_gen` where the input is the environment, the initial
+accumulator and the list. -/
 theorem pts_foldl_acc {β γ δ : Type} [Code β] [Code γ] [Code δ] {f : γ × β × δ → β}
     (hf : PTS M f) {S : γ × β × List δ → ℕ} (hS : PolyIn S csize)
     (hacc : ∀ q : γ × β × List δ, ∀ k ≤ q.2.2.length,
       csize ((q.2.2.take k).foldl (fun acc a => f (q.1, acc, a)) q.2.1) ≤ S q) :
-    PTS M fun q : γ × β × List δ => q.2.2.foldl (fun acc a => f (q.1, acc, a)) q.2.1 := by
-  obtain ⟨t, ht, C, e, hC⟩ := hf.1
-  have hrun := M.foldl ht
-  set B : γ × β × List δ → ℕ := fun q => C * (2 * csize q + S q + 3) ^ e
-  have hb : ∀ q : γ × β × List δ, ∀ p ∈ foldAccs (fun acc a => f (q.1, acc, a)) q.2.1 q.2.2,
-      t (q.1, p.1, p.2) ≤ B q := by
-    intro q p hp
-    obtain ⟨k, hk, h1, h2⟩ := mem_foldAccs hp
-    refine (hC _).trans (Nat.mul_le_mul_left _ (Nat.pow_le_pow_left ?_ _))
-    have ha := hacc q k (le_of_lt hk)
-    rw [← h1] at ha
-    have hc2 : csize p.2 ≤ csize q.2.2 := csize_le_of_mem h2
-    have hq1 := csize_fst_le q
-    have hq2 := csize_snd_le q
-    have hq22 := csize_snd_le q.2
-    simp only [csize_prod]
-    omega
-  have hB : PolyIn B csize := by
-        obtain ⟨D, d, hD⟩ := hS
-        refine ⟨C * (D + 5) ^ e, d * e + e, fun q => ?_⟩
-        have h1 : 2 * csize q + S q + 3 ≤ (D + 5) * (csize q + 1) ^ (d + 1) := by
-          have hp := one_le_succ_pow (csize q) d
-          have hq := hD q
-          have : (csize q + 1) ^ (d + 1) = (csize q + 1) ^ d * (csize q + 1) := pow_succ _ _
-          nlinarith
-        calc B q = C * (2 * csize q + S q + 3) ^ e := rfl
-          _ ≤ C * ((D + 5) * (csize q + 1) ^ (d + 1)) ^ e :=
-              Nat.mul_le_mul_left _ (Nat.pow_le_pow_left h1 e)
-          _ = C * (D + 5) ^ e * (csize q + 1) ^ (d * e + e) := by
-              rw [mul_pow, ← pow_mul]; ring
-  refine ⟨⟨_, M.mono hrun (t' := fun q => q.2.2.length * B q + q.2.2.length + 1) fun q => ?_,
-    ((PolyIn.self.mono fun q => (length_le_csize _).trans ((csize_snd_le _).trans
-      (csize_snd_le q))).mul hB |>.add (PolyIn.self.mono fun q => (length_le_csize _).trans
-        ((csize_snd_le _).trans (csize_snd_le q)))).add (PolyIn.const 1)⟩, ?_⟩
-  · have hsum : ((foldAccs (fun acc a => f (q.1, acc, a)) q.2.1 q.2.2).map
-        fun p => t (q.1, p.1, p.2)).sum ≤
-        ((foldAccs (fun acc a => f (q.1, acc, a)) q.2.1 q.2.2).map fun _ => B q).sum :=
-      List.sum_le_sum fun p hp => hb q p hp
-    rw [sum_map_const', foldAccs_length] at hsum
-    omega
-  · refine hS.mono fun q => ?_
-    have := hacc q q.2.2.length (le_refl _)
-    rwa [List.take_length] at this
+    PTS M fun q : γ × β × List δ => q.2.2.foldl (fun acc a => f (q.1, acc, a)) q.2.1 :=
+  pts_foldl_gen hf PTS.fst PTS.snd.fst' PTS.snd.snd' hS hacc
 
 /-! ### Entries of the steps -/
 
@@ -511,6 +513,128 @@ theorem pts_arcsFold {U : α → List State} {R : α → List (List Bool)} {B : 
     (hU.pair (hR.pair (hB.pair hv))).pair (hT.pair (PTS.range' ((PTS.length' hB).sub
       (PTS.const 1))))
   exact (hin.comp hfold).of_eq fun _ => arcsFold_eq _ _ _ _ _
+
+/-! ### The table of a vertex -/
+
+/-- One step of the fold of joins of `nodeTab`. -/
+def joinStep (U : List State) (T Tc : Table) : Table := join U T (forgetTab Tc)
+
+theorem joinsFold_good (U : List State) :
+    ∀ (l : List Table) (T : Table) (m : ℕ), (∀ e ∈ T, e.2 ≤ m) →
+      (∀ e ∈ l.foldl (joinStep U) T, e.2 ≤ m + csize l) ∧
+      (l.foldl (joinStep U) T = T ∨ Good U (m + csize l) (l.foldl (joinStep U) T))
+  | [], T, m, hT => ⟨fun e he => (hT e he).trans (Nat.le_add_right _ _), Or.inl rfl⟩
+  | Tc :: l, T, m, hT => by
+    have hf : ∀ e ∈ forgetTab Tc, e.2 ≤ csize Tc := by
+      intro e he
+      rw [forgetTab, List.mem_map] at he
+      obtain ⟨e', he', rfl⟩ := he
+      exact value_le_csize (e := e') he'
+    have h1 : Good U (m + csize Tc) (joinStep U T Tc) := good_join (U := U) hT hf
+    obtain ⟨h2, h3⟩ := joinsFold_good U l _ _ fun e he => (h1.1 e he).2
+    rw [List.foldl_cons, csize_cons]
+    refine ⟨fun e he => (h2 e he).trans (by omega), Or.inr ?_⟩
+    rcases h3 with h | h
+    · rw [h]; exact good_mono h1 (by omega)
+    · exact good_mono h (by omega)
+
+theorem csize_joinsFold (U : List State) (l : List Table) (T : Table) :
+    csize (l.foldl (joinStep U) T) ≤ csize T + csize U * (csize U + csize T + csize l + 3) + 1 := by
+  obtain ⟨-, h⟩ := joinsFold_good U l T (csize T) fun e he => value_le_csize he
+  rcases h with h | h
+  · rw [h]; omega
+  · refine (csize_good h).trans ?_
+    rw [show csize U + (csize T + csize l) + 3 = csize U + csize T + csize l + 3 by omega]
+    omega
+
+theorem nodeTab_eq {V : Type*} (U : ℕ → List State) (cov : V → V → Bool) (a : List V) (v : V)
+    (cs : List Table) :
+    nodeTab U cov a v cs = arcsFold (U (a.length + 1)) cov (a ++ [v]) v
+      (cs.foldl (joinStep (U (a.length + 1))) (init (U (a.length + 1)))) := rfl
+
+/-- The fold of joins of `nodeTab` in polynomial time. -/
+theorem pts_joinsFold {U : α → List State} {L : α → List Table} (hU : PTS M U) (hL : PTS M L) :
+    PTS M fun a => (L a).foldl (joinStep (U a)) (init (U a)) := by
+  have hstep : PTS M fun q : List State × Table × Table => joinStep q.1 q.2.1 q.2.2 :=
+    pts_join PTS.fst PTS.snd.fst' (pts_forgetTab PTS.snd.snd')
+  have hfold := pts_foldl_acc hstep (S := fun q => csize q + csize q * (3 * csize q + 3) + 1)
+    (PolyIn.of_poly (g := fun s => s + s * (3 * s + 3) + 1)
+      ((PolyBounded.id.add (PolyBounded.id.mul (((PolyBounded.const 3).mul PolyBounded.id).add
+        (PolyBounded.const 3)))).add (PolyBounded.const 1)) fun _ => le_refl _)
+    (fun q k _ => by
+      have h := csize_joinsFold q.1 (q.2.2.take k) q.2.1
+      have h1 : csize q.1 ≤ csize q := csize_fst_le q
+      have h2 : csize q.2.1 ≤ csize q := (csize_fst_le _).trans (csize_snd_le q)
+      have h3 : csize (q.2.2.take k) ≤ csize q := by
+        refine le_trans ?_ ((csize_snd_le _).trans (csize_snd_le q))
+        have := csize_append (q.2.2.take k) (q.2.2.drop k)
+        rw [List.take_append_drop] at this
+        have := one_le_csize (q.2.2.drop k)
+        omega
+      refine h.trans ?_
+      have : csize q.1 * (csize q.1 + csize q.2.1 + csize (q.2.2.take k) + 3) ≤
+          csize q * (3 * csize q + 3) := Nat.mul_le_mul h1 (by omega)
+      omega)
+  exact (((hU.pair ((pts_init hU).pair hL))).comp hfold).of_eq fun _ => rfl
+
+/-- The table of a vertex, with the universes of states given as a list, in polynomial time. -/
+theorem pts_nodeTab {Ul : α → List (List State)} {R : α → List (List Bool)} {A : α → List ℕ}
+    {v : α → ℕ} {L : α → List Table} (hUl : PTS M Ul) (hR : PTS M R) (hA : PTS M A)
+    (hv : PTS M v) (hL : PTS M L) :
+    PTS M fun a => nodeTab (fun b => (Ul a).getD b []) (entry (R a)) (A a) (v a) (L a) := by
+  have hU : PTS M fun a => (Ul a).getD ((A a).length + 1) [] :=
+    PTS.getD' hUl ((PTS.length' hA).add (PTS.const 1)) []
+  exact (pts_arcsFold hU hR (PTS.append' hA (PTS.cons' hv (PTS.const []))) hv
+    (pts_joinsFold hU hL)).of_eq fun _ => nodeTab_eq _ _ _ _ _
+
+/-! ### The schedule -/
+
+theorem pts_eqV {L L' : α → List ℕ} (hL : PTS M L) (hL' : PTS M L') :
+    PTS M fun a => eqV 0 (L a) (L' a) :=
+  ((PTS.eq' (PTS.length' hL) (PTS.length' hL')).and'
+    (pts_allB (PTS.range' (PTS.length' hL))
+      (PTS.eq' (PTS.getD' (pts_up hL) PTS.snd 0) (PTS.getD' (pts_up hL') PTS.snd 0)))).of_eq
+    fun _ => rfl
+
+theorem pts_isChild {S : α → Schedule ℕ} {J I : α → ℕ} (hS : PTS M S) (hJ : PTS M J)
+    (hI : PTS M I) : PTS M fun a => isChild 0 (S a) (J a) (I a) := by
+  have hpj : PTS M fun a => (S a).getD (J a) (0, []) := PTS.getD' hS hJ _
+  have hpi : PTS M fun a => (S a).getD (I a) (0, []) := PTS.getD' hS hI _
+  exact ((PTS.eq' (PTS.length' hpj.snd') ((PTS.length' hpi.snd').add (PTS.const 1))).and'
+    (pts_eqV hpj.snd' (PTS.append' hpi.snd' (PTS.cons' hpi.fst' (PTS.const []))))).of_eq
+    fun _ => rfl
+
+/-- One step of `store` on vertices that are numbers, with the universes of states given as a
+list and the arcs read from rows. -/
+def storeStep (Ul : List (List State)) (R : List (List Bool)) (S : Schedule ℕ) (st : List Table)
+    (i : ℕ) : List Table :=
+  st ++ [nodeTab (fun b => Ul.getD b []) (entry R) (S.getD i (0, [])).2 (S.getD i (0, [])).1
+    (((List.range i).filter fun j => isChild 0 S j i).map fun j => st.getD j [])]
+
+theorem store_eq (Ul : List (List State)) (R : List (List Bool)) (S : Schedule ℕ) :
+    store (fun b => Ul.getD b []) (entry R) 0 S = (List.range S.length).foldl (storeStep Ul R S) [] :=
+  rfl
+
+theorem pts_storeStep :
+    PTS M fun q : (List (List State) × List (List Bool) × Schedule ℕ) × List Table × ℕ =>
+      storeStep q.1.1 q.1.2.1 q.1.2.2 q.2.1 q.2.2 := by
+  have hUl : PTS M fun q : (List (List State) × List (List Bool) × Schedule ℕ) × List Table × ℕ =>
+    q.1.1 := PTS.fst.fst'
+  have hR : PTS M fun q : (List (List State) × List (List Bool) × Schedule ℕ) × List Table × ℕ =>
+    q.1.2.1 := PTS.fst.snd'.fst'
+  have hS : PTS M fun q : (List (List State) × List (List Bool) × Schedule ℕ) × List Table × ℕ =>
+    q.1.2.2 := PTS.fst.snd'.snd'
+  have hst : PTS M fun q : (List (List State) × List (List Bool) × Schedule ℕ) × List Table × ℕ =>
+    q.2.1 := PTS.snd.fst'
+  have hi : PTS M fun q : (List (List State) × List (List Bool) × Schedule ℕ) × List Table × ℕ =>
+    q.2.2 := PTS.snd.snd'
+  have hp := PTS.getD' hS hi (0, [])
+  have hkids : PTS M fun q : (List (List State) × List (List Bool) × Schedule ℕ) × List Table × ℕ =>
+      (((List.range q.2.2).filter fun j => isChild 0 q.1.2.2 j q.2.2).map fun j => q.2.1.getD j []) :=
+    PTS.map₂ (F := fun q j => q.2.1.getD j []) (PTS.filter₂ (PTS.range' hi)
+      (pts_isChild (pts_up hS) PTS.snd (pts_up hi))) (PTS.getD' (pts_up hst) PTS.snd [])
+  exact (PTS.append' hst (PTS.cons' (pts_nodeTab hUl hR hp.snd' hp.fst' hkids)
+    (PTS.const []))).of_eq fun _ => rfl
 
 end Ops
 
