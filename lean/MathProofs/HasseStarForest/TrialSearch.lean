@@ -43,6 +43,7 @@ theorem scan_spec (b M : ℕ) (ns : List ℕ) (h : ∀ n ∈ ns, n ≤ M) :
     obtain ⟨e, c⟩ := ih h.2
     constructor
     · simp only [scan, List.filter_cons, e, keep]
+      split <;> simp_all
     · simp only [scan, (trial_spec _ _).2, List.length_range, List.length_cons, Nat.succ_mul]
       omega
 
@@ -81,6 +82,7 @@ theorem selected_spec (b k : ℕ) :
   have h (i : Fin k) := (search_spec b k).2.2.1 (selected b k i) (List.get_mem _ _)
   refine ⟨fun i => (h i).1, ?_, fun i => (h i).2.1, fun i => (h i).2.2⟩
   intro i j e
-  exact Fin.ext (congrArg Fin.val (List.nodup_iff_injective_get.mp (search_spec b k).1 e))
+  have he := List.nodup_iff_injective_get.mp (search_spec b k).1 e
+  exact Fin.ext (congrArg (fun z : Fin (search b k).1.length => z.val) he)
 
 end HasseStarForest.PrimeSearch
