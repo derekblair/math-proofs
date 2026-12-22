@@ -43,8 +43,8 @@ theorem strongBridge (d : x ≠ y)
   apply f j hj
   rcases oneMore p (s := r) j (fun e he => by unfold r; tauto) path with h|⟨h,k⟩|⟨h,k⟩
   · exact (d (fix _ h)).elim
-  · simpa only [shrink, ← fix _ h, squash, if_pos, if_neg d.symm] using reversePath (project _ k)
-  · simpa only [shrink, ← fix _ h, squash, if_pos, if_neg d.symm] using project _ k
+  · simpa only [shrink, ← fix _ h, squash, ite_eq_left, ite_eq_right d.symm] using reversePath (project _ k)
+  · simpa only [shrink, ← fix _ h, squash, ite_eq_left, ite_eq_right d.symm] using project _ k
 
 theorem restore (d : x ≠ y) (hi : a i)
     (ends : p i = (x,y) ∨ p i = (y,x))
@@ -113,7 +113,7 @@ theorem slot_bijective (hi : a i) : Function.Bijective (slot hi) := by
     · rfl
     · exact (k.property.2 (congrArg Subtype.val eq).symm).elim
     · exact (j.property.2 (congrArg Subtype.val eq)).elim
-    · exact congrArg some (Subtype.ext (congrArg Subtype.val eq))
+    · exact congrArg some (Subtype.ext (congrArg (fun e : Subtype a => e.val) eq))
   · rintro ⟨j,hj⟩
     by_cases e : j = i
     · subst j
@@ -128,6 +128,7 @@ theorem slot_extend (hi : a i) (s : I → Prop)
   | none => simp [slot,extend]
   | some j => simp [slot,extend,j.property.2]
 
+omit [LinearOrder W] in
 theorem slot_score (hi : a i) (w : I → W)
     (e : Option {j : I // a j ∧ j ≠ i}) :
     w (slot hi e).val = score (fun j : {j : I // a j ∧ j ≠ i} => w j.val) (w i) e := by
@@ -139,7 +140,7 @@ theorem restrictPath (sub : ∀ e, s e → a e) {x y : V} :
     Path (fun j : Subtype a => p j.val) (fun j => s j.val) x y ↔ Path p s x y := by
   constructor
   · exact transport id (fun e h => direct e.val h)
-  · exact transport id (fun e h => direct ⟨e,sub e h⟩ h)
+  · exact transport id (fun e h => direct (p := fun j : Subtype a => p j.val) (s := fun j => s j.val) ⟨e,sub e h⟩ h)
 
 theorem on_iff (sub : ∀ e, s e → a e) :
     On p w a s ↔ Greedy (fun j : Subtype a => p j.val) (fun j => w j.val) (fun j => s j.val) := by
@@ -155,7 +156,7 @@ theorem on_iff (sub : ∀ e, s e → a e) :
     refine ⟨sub,?_,?_⟩
     · intro j hj path
       apply g.bridge ⟨j,sub j hj⟩ hj
-      exact transport id (fun e he => direct ⟨e,sub e he.1⟩
+      exact transport id (fun e he => direct (p := fun j : Subtype a => p j.val) (s := fun j' => s j'.val ∧ j' ≠ ⟨j,sub j hj⟩) ⟨e,sub e he.1⟩
         ⟨he.1,fun eq => he.2 (congrArg Subtype.val eq)⟩) path
     · intro j hj
       exact (restrictPath (a := a) (fun e h => sub e h.1)).mp (g.span ⟨j,hj⟩)
@@ -183,7 +184,7 @@ theorem onlyOther {t : Finset E} (size : t.card ≤ 2)
     {i j k : E} (hi : i ∈ t) (hj : j ∈ t) (ji : j ≠ i)
     (hk : k ∈ t) (ki : k ≠ i) : k = j := by
   by_contra ne
-  have sub : ({k,j,i} : Finset E) ⊆ t := by simp [hi,hj,hk]
+  have sub : ({k,j,i} : Finset E) ⊆ t := by intro z hz; simp at hz; grind
   have := Finset.card_le_card sub
   simp [ne,ki,ji] at this
   omega
@@ -229,7 +230,7 @@ theorem Trace.liftOn (tr : Trace w b g l r) (out : Exterior g b q)
     have small := ih (fun z hz => out z (Finset.mem_erase.mp hz).2) cert
     rw [eq,act] at small
     rw [up]
-    apply restore d (i := .inl i) hi ends _ _ small
+    refine restore (p := Sum.elim t.ends q) (a := active t) (w := Sum.elim w v) (i := Sum.inl i) d hi ends ?_ ?_ small
     · rintro (j|f) hj inc
       · change w j ≤ w i
         rw [pick]
@@ -263,6 +264,7 @@ theorem Trace.recover (tr : Trace w b g l r) (sub : ∀ e, s e → active r e) :
     (fun j => active r j ∧ reopen g r s j) = s := by
   funext j
   have := sub j
+  apply propext
   simp only [reopen]
   tauto
 
@@ -294,7 +296,7 @@ theorem glueWalk (B : V → Prop) (out : ∀ f, B (q f).1 ∧ B (q f).2)
   let R := Path (Sum.elim p' q) (Sum.elim s' k)
   have finish : ∀ u z, B u → B z → R x u → Path p s u z → R x z := by
     intro u z hu hz pre run
-    exact pre.trans (transport id (fun e he => direct (.inl e) he) (inside u hu z hz run))
+    exact pre.trans (transport id (fun e he => direct (p := Sum.elim p' q) (s := Sum.elim s' k) (Sum.inl e) he) (inside u hu z hz run))
   suffices ∃ u, B u ∧ R x u ∧ Path p s u y by
     obtain ⟨u,hu,pre,run⟩ := this
     exact finish u y hu hy pre run
@@ -341,8 +343,8 @@ theorem Trace.gluedPaths (tr : Trace w b g l r) (out : Exterior g b q)
     intro e he
     have h := a.inside e he.1
     exact ⟨fun eq => hu (eq ▸ inc h.1),fun eq => hu (eq ▸ inc h.2)⟩
-  have same : ∀ u, B u → ∀ z, B z → Path g.ends (live g w drop t) u z ↔
-      Path r.ends (live r w drop t) u z := by
+  have same : ∀ u, B u → ∀ z, B z → (Path g.ends (live g w drop t) u z ↔
+      Path r.ends (live r w drop t) u z) := by
     intro u hu z hz
     by_cases a : u ∈ g.vertices
     · by_cases c : z ∈ g.vertices
@@ -359,3 +361,36 @@ theorem Trace.gluedPaths (tr : Trace w b g l r) (out : Exterior g b q)
 end URMForestLift.Reduction
 #print axioms URMForestLift.Reduction.glueWalk
 #print axioms URMForestLift.Reduction.Trace.gluedPaths
+
+namespace URMForestLift.Reduction
+variable {I J V W : Type} [LinearOrder W] {p : I → V × V} {w : I → W} {s : I → Prop}
+
+theorem renameGreedy {f : J → I} (hf : Function.Bijective f) (g : Greedy p w s) :
+    Greedy (p ∘ f) (w ∘ f) (s ∘ f) := by
+  constructor
+  · intro j hj path
+    apply g.bridge (f j) hj
+    exact transport id (fun e h => direct (f e) ⟨h.1,fun eq => h.2 (hf.1 eq)⟩) path
+  · intro j
+    apply transport id _ (g.span (f j))
+    intro e he
+    obtain ⟨k,rfl⟩ := hf.2 e
+    exact direct k he
+
+/-- Interpret the restored certificate directly on the Option occurrence
+type. Endpoints keep their original orientation and vertex names. -/
+theorem optionGreedy {a : I → Prop} {i : I} (hi : a i)
+    (g : On p w a (fun e => s e ∨ e = i)) :
+    Greedy (fun e => p (slot hi e).val)
+      (score (fun j : {j : I // a j ∧ j ≠ i} => w j.val) (w i))
+      (extend (fun j : {j : I // a j ∧ j ≠ i} => s j.val)) := by
+  have h := renameGreedy (slot_bijective hi) ((on_iff g.sub).mp g)
+  have ws := funext (slot_score hi w)
+  have ss := funext (fun e => propext (slot_extend hi s e))
+  simp only [Function.comp_def] at h
+  rw [ws,ss] at h
+  exact h
+
+end URMForestLift.Reduction
+#print axioms URMForestLift.Reduction.renameGreedy
+#print axioms URMForestLift.Reduction.optionGreedy
