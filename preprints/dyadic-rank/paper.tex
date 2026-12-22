@@ -2448,8 +2448,8 @@ $u_i,v_j\ne0$. Adding one at $(j,i)$ gives determinant
 $\operatorname{adj}(A)_{ij}$ by row expansion. Apply the outer
 formula of Section 33 with this scalar, obtained by another rank call.
 This covers every nullity (\code{Quadrants.bitAll\_ok}). The binary
-lifting costs are separate. At odd primes the analogous singular
-reduction still needs a determinant algorithm at the target exponent.
+lifting costs are separate. Section 41 supplies the determinant for the analogous
+reduction at odd primes.
 \endgroup
 \page{Recovering original pivot indices}
 \begingroup\small
@@ -2501,8 +2501,110 @@ the singular correction of Section 39. The patched determinant
 uses the same count on the original dimensions (\code{binaryAll\_ok}).
 The two searches admit adder scans of at most $n^2$ columns each
 at order $n$ (\code{search\_ok}). The scan bounds are separate from
-the cost of forming and routing the projectors. The odd-prime
-determinant at the target exponent and integration into the
-archive remain open.
+the cost of forming and routing the projectors. Section 41 treats odd primes. Integration into the
+archive remains open.
+\endgroup
+\page{Determinants by pivoting on a whole panel}
+\begingroup\small
+\head{Choosing the rows.}
+For order $2d=2^{m+1}$ take all rows of the first $d$ columns.
+If the square is invertible, these columns have a left inverse
+given by the first $d$ rows of the inverse. Thus if Section 40
+returns fewer than $d$ rows on this panel, return zero.
+Otherwise its minor uses all $d$ columns. Move the selected rows
+to the front, listing them and their complement in increasing
+order. For the resulting square write
+\[
+ PW=\begin{pmatrix}A&B\\C&D\end{pmatrix}.
+\]
+Restriction to the selected minor shows that $A$ has rank $d$
+even when $W$ is singular (\code{PanelDet.pivot}).
+
+\head{Recursion on words.}
+The reflexive inverse of $A$ from Section 39 is now $A^{-1}$.
+Form $S=D-CA^{-1}B$ with two square products. Recurse on $A$
+and $S$, choosing rows afresh in each call. Multiply the two
+answers and change the sign for an odd permutation. This gives
+$\det W$ by the block determinant identity and $(\det P)^2=1$.
+At order one return the sole entry (\code{compute\_ok}).
+For order $n$ take $m=\lceil\log_2\max(1,n)\rceil$ and append
+an identity block of order $2^m-n$. This preserves the determinant,
+including at $n=0$ (\code{detW\_ok}).
+
+\head{Adjugates.}
+Compute rank and the reflexive inverse on the original dimensions.
+For nonzero determinant scale the inverse by the determinant.
+Otherwise apply the two projectors and the single patched determinant
+of Section 39 at the original order. With the generated tables this
+returns the determinant, rank and adjugate over each prime field
+where $16\ne0$ (\code{odd\_ok}). No leading-minor hypothesis remains.
+
+\head{Static arithmetic charge.}
+Write $Q_j=W_j$ for the inverse work of Section 39 and keep its $L_j$.
+Reserve a parent inverse for the panel and a child inverse for $A$.
+Allow a parent layer for support tests and sign correction and a
+child layer for the complement and scalar product. Then
+\[
+ D_0=0,\qquad D_{j+1}=2D_j+Q_{j+1}+L_{j+1}+Q_j+L_j.
+\]
+Since $L_j\le L_{j+1}$ and $Q_{j+1}=4Q_j+3L_{j+1}$,
+induction gives $D_j\le4Q_j$. With two determinants, another
+inverse, two layers for projectors, tests and output, and two
+scalar inversions, \code{allCost\_le} gives
+\[
+ 2D_m+Q_m+2L_m+4bP\le(76b+1332000)48^{\lfloor m/2\rfloor}P.
+\]
+This bounds a schedule with shared products. It excludes coefficient
+setup, flag reductions, counters, sorting, permutation signs,
+indexing, storage and control.
+\endgroup
+\page{A ballot on the recovered row indices}
+\begingroup\small
+\head{Trial.}
+Take a square integer table $H$ of order $n$ in slot order,
+$|H_{ij}|\le W$, $W\ge1$, with magnitudes below $2^k$.
+For each prime on the list of Section 11, reduce the entries to
+canonical words, using the prime width of Section 29. At two
+use the lifted kernel of Section 39. At all other primes generate
+the coefficients of Section 38. Return the row indices from
+Section 40 (\code{PanelVote.trial\_ok}).
+
+Write $s_p$ for this set and $H_p$ for the reduction. The minor
+certificate gives
+\[
+ |s_p|=\operatorname{rank} H_p
+ \le \operatorname{rank} H_p[s_p,:]
+ \le \operatorname{rank}_{\mathbb Q} H[s_p,:].
+\]
+The first inequality drops the column restriction. The second
+lifts a nonzero minor from the prime field. Thus every contestant
+is independent over the rationals, including trials that lose
+rank in the reduction.
+
+\head{Winner.}
+Compare each trial with the winner of the suffix, starting with
+the empty set and favoring the earlier prime on equality. The
+winning size dominates every trial size. Some prime in the list
+detects the rational rank by the minor bound and signed
+reconstruction. Hence the returned indices give a rational row
+basis (\code{PanelVote.rational}). This argument requires no
+agreement of equal-size bases with the elimination order used
+by the stored archive.
+
+\head{Flags and comparisons.}
+For each column of the inverse, start with a false flag and OR
+in each nonzero bit. The resulting row set agrees with the
+existential scan. For $n$ columns of $n$ entries each, the
+charge is $n^2(b+1)$ for $b$ adder columns and one Boolean OR
+per entry (\code{flags\_eq}, \code{flags\_cost}).
+Let $w=\lceil\log_2(n+1)\rceil$. Tally both sets with carry
+inputs and compare by the carry test of Section 6. This realizes
+the choice with $(2n+1)w$ columns per comparison, recomputing
+both sizes (\code{compareRows\_ok}).
+
+These are separate refinements of the set operations. The ballot
+starts at an indexed integer square. Transport to the archive
+slots, allocation, flag reads, selection metadata, prime traffic
+and a combined bit bound remain open.
 \endgroup
 \end{document}
