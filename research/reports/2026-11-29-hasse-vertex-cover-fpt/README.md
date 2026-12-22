@@ -372,8 +372,14 @@ interpolation value, by one exact division, within its cost, which
 [HasseLagrangeTime](HasseLagrangeTime.lean) bounds by `2^12 (k+1)^3 (Wp+1)^2`.
 [HasseEvaluation](HasseEvaluation.lean) reduces the points stage to an
 evaluation stage, the flow from the grid store to those pairs, and a bounded
-evaluation stage gives the headline. That stage's point evaluation with its
-array solves on stacks remains open.
+evaluation stage gives the headline. Its count, pair width and cost are bounded by
+a primitive-recursive factor of the cover bound times a power of the input length
+and one; a bound by the cover bound alone is impossible, because the pair width
+grows with the number of labels (`pwidth_unbounded`). [HassePointReader](HassePointReader.lean)
+reads the grid's membership bits in a round and leaves the retained grid points and
+their number on stacks; they are distinct, positive and enumerate the evaluator's
+grid, and their number and the reader's cost are bounded. The point evaluation with
+its array solves on stacks remains open.
 [HasseUniform](HasseUniform.lean)
 supplies input and output handling. [HasseBitAddress](HasseBitAddress.lean)
 states the remaining obligation `Stack.Computes` and proves it suffices
