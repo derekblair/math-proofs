@@ -1,5 +1,6 @@
 import MathProofs.DyadicRank.FastSchur
 import Mathlib.LinearAlgebra.Trace
+import MathProofs.DyadicRank.WordSum
 
 /-! Unrestricted inner inversion. A pivot can have any rank, including zero. -/
 namespace DyadicRank.Quadrants
@@ -187,4 +188,61 @@ theorem run_ok (ht : Correct T p) (hp : p ≤ 2^b) (m : ℕ) (A : Sq (ZMod p) (2
     have h₄ (B : Block (ZMod p) (2^m)) : (words B).toBlocks₂₂ = words B.toBlocks₂₂ := rfl
     simp only [run,he,hz,h₁,h₂,h₃,h₄,ih,pack,res_ok T ht hp,join_ok T ht hp]
     rfl
+
+def measure (b p m : ℕ) (A : Sq ℕ (2^m)) :=
+  let P := T m A (run T b p m A)
+  WordSieve.collect b p ((List.finRange (2^m)).map fun i => (P i i,0))
+
+theorem measure_ok (ht : Correct T p) (hp : p ≤ 2^b) (m : ℕ) (A : Sq (ZMod p) (2^m)) :
+    measure T b p m (words A) = (A.rank % p,2^m * WordSieve.addCost b) := by
+  rw [measure,run_ok T ht hp,ht]
+  let P := A * Quadrants.solve m A
+  have h := WordSieve.collect_spec b hp (fun i => P i i) 0
+    (fun i => ((P i i).val,0)) (fun _ => rfl) (List.finRange (2^m))
+  have hs : ((List.finRange (2^m)).map fun i => P i i).sum = P.trace := by
+    simp [List.finRange,Matrix.trace,Fin.sum_ofFn]
+  rw [hs,show P.trace = _ from projector_trace _ _ (solve_ok m A),ZMod.val_natCast,
+    List.length_finRange,zero_add] at h
+  exact h
+
+theorem exact_rank (ht : Correct T p) (hp : p ≤ 2^b) (m : ℕ) (A : Sq (ZMod p) (2^m))
+    (hn : 2^m < p) : (measure T b p m (words A)).1 = A.rank := by
+  have h := A.rank_le_card_width
+  rw [Fintype.card_fin] at h
+  rw [measure_ok T ht hp,Nat.mod_eq_of_lt (h.trans_lt hn)]
+
+open Rank48
+/-- Three residuals and three joins. Each pair fits one seven-product layer
+at the parent dimension. The scalar leaf reserves a zero test and inverse. -/
+def work (b : ℕ) : ℕ → ℕ
+  | 0 => (2*b+1)*price b
+  | m+1 => 4*work b m + 3*layer b (m+1)
+
+theorem even_work (b j : ℕ) :
+    work b (2*j) ≤ (2*b+12000)*48^j*price b := by
+  induction j with
+  | zero =>
+    simp only [work,pow_zero,mul_one]
+    gcongr
+    omega
+  | succ j ih =>
+    have h := layer_le b (2*j+1) (j+1) (by omega)
+    have k := layer_le b (2*j+2) (j+1) (by omega)
+    rw [show 2*(j+1) = 2*j+2 by omega,work,work,pow_succ]
+    rw [pow_succ] at h k
+    linarith [Nat.zero_le (b*48^j*price b),Nat.zero_le (48^j*price b)]
+
+theorem total_work (b m : ℕ) :
+    work b m + layer b m ≤ (8*b+148000)*48^(m/2)*price b := by
+  let j := m/2
+  change _ ≤ (8*b+148000)*48^j*price b
+  rcases show m = 2*j ∨ m = 2*j+1 by unfold j; omega with h|h
+  · rw [h]
+    linarith [even_work b j,layer_le b (2*j) j le_rfl,Nat.zero_le (b*48^j*price b),
+      Nat.zero_le (48^j*price b)]
+  · have k := layer_le b (2*j+1) (j+1) (by omega)
+    rw [pow_succ] at k
+    rw [h,work]
+    linarith [even_work b j,Nat.zero_le (48^j*price b)]
+
 end DyadicRank.Quadrants
