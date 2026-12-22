@@ -10,6 +10,34 @@ and [source](preprints/general-urm-treewidth/paper.tex) cover the
 [forest dossier](research/reports/2026-11-29-general-urm-treewidth/README.md)
 and its counting companion, with the canonical reduction in Section 7.
 
+## Successor from 0a487f417f7c
+
+**PARTIAL.** Master `0129199622` was already included. Two new dossier
+modules add 13 theorems (67 total). The older counts and PDF hashes below
+refer to earlier revisions.
+
+* `URMReduction.reduce` proves existence of a finite trace on a forest
+  with labelled vertices and occurrences and any subset of terminals.
+  It deletes isolated nonterminals and contracts the strongest incidence
+  at the least eligible nonterminal of degree one or two. Equal scores
+  use the greatest edge ID. The terminal subset survives and each of the
+  final vertex and edge counts is at most three times its size.
+  `Trace.paths` proves equality of threshold connectivity on terminals
+  for every common deletion set supported on surviving occurrences.
+* `URMKruskal` proves that scanning a complete descending list from
+  empty gives the occurrence bridge and threshold spanning certificate.
+  Ties can have any order. The scan uses a classical path test.
+
+Lean 4.35.0 compiled both files fresh with trust zero and replayed
+each with leanchecker from unchanged imports, using the direct procedure
+below with the dossier as ROOT. All 13 axiom queries use only subsets of
+the standard three. Neither module contains proof placeholders, native
+decision calls or axiom declarations. Reduction emitted unused instance
+and deprecated if_neg warnings. The driver passed bash syntax checking.
+Python was unchanged and was not rerun in this tranche. Two cached
+Tectonic renders agreed on the 10-page PDF with SHA-256
+`9d0ef14c24075f8e235e5da36e18f8b1be3781e54f70d8bd7a3eaca5aa8ea374`.
+
 ## Successor from dd51c217a724
 
 **PARTIAL.** Master `0129199622` was already included. The successor adds
@@ -105,12 +133,11 @@ custom axiom declarations. Two cached Tectonic renders produced the same
 
 ## Remaining scope
 
-The lift assumes a recorded sequence. Constructing that sequence from
-arbitrary terminal forests, treating isolated components, proving the
-size bound and deterministic canonical tie handling, connecting the
-certificate to the chosen Kruskal execution, and proving full witness
-correspondence for introduce vertex, introduce edge, forget and join
-remain open. The canonical DP uses different boundary tables.
+The finite trace uses fixed IDs. Transport it to the Option-based
+lift under exterior gluing, prove canonical state relabelling and
+compatibility of tie choices across transitions, and prove full witness
+correspondence for introduce vertex, introduce edge, forget and join.
+The canonical DP uses different boundary tables.
 
 The signed cell decomposition, projection and cancellation for the
 whole DP, transition compatibility and the exact conditioned count

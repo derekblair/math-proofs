@@ -353,9 +353,25 @@ threshold paths on the original vertices. At a join on a common vertex
 set, a parent forest passing the bridge test and spanning the retained
 child edges at their scores also spans every original child edge at
 its score. The inverse recovers the original
-decisions given the reduction history. This leaves the construction of
-that history from a terminal forest and its use in the four transitions
-outside the proof. The full bit bound also remains open in Lean.
+decisions given the reduction history.
+
+In a separate finite-set representation, Lean constructs a trace for
+any finite forest with a specified subset of terminals. Choose the
+least eligible nonterminal in a fixed vertex order. Delete it if
+isolated, otherwise contract its highest-scoring incident edge,
+breaking ties by largest occurrence identifier. At degree two this
+leaves the weaker score on the surviving edge. The trace records the
+vertex and optional contracted edge. Contraction preserves the bridge
+tests. At termination the degree sum gives
+$3(|V'|-|B|)\le 2|E'|\le 2|V'|$, hence at most $3|B|$ vertices
+and as many edges. For any set of surviving occurrences opened in
+both forests, terminal connectivity agrees at every threshold.
+Separately, the descending Kruskal scan on any complete nonincreasing
+list of occurrences satisfies the greedy certificate.
+
+Transport from the finite trace to the subdivision lift in an exterior
+graph, canonical state relabelling, the four transition correspondences
+and the full bit bound remain open in Lean.
 No priority assertion:
 indexed searches were repeated, but live Google results were not
 inspectable in the research environment.
@@ -469,5 +485,10 @@ For any complete maximum-weight matching and any of its successful rank certific
 
 The companion Python replay implements the signed merge and projection on the same canonical, join-capable tree-decomposition states as the optimizer. It directly compares cardinality histograms, rank/unrank branches, and nonbipartite witnesses against literal induced-perfect-matching enumeration. The independent signed audit checks the tied-cohort equivalence and cancellation separately. The canonical replay verifies 137 cardinality histograms and 113 cardinality unrank queries, plus 32 binary-weight optimal histograms and 62 weighted-optimum unrank queries. The independent signed replay checks 4,241 endpoint graphs and 250 path-order histograms; a separate glue replay checks 120 two-child histograms and 3,913 compatible merged weak orders.
 
-Lean file URMSignedRank.lean verifies the signed Delannoy identity and the available-bridge nonempty-subset identity. Lean also verifies the equal-best product rule for a Cartesian join under a destination upper bound, and the root filter given per-matching cancellation. For a fixed finite solution family, exact counts under required and allowed edge sets give a bijection from valid indices by branching on exclusion first. Thus a uniform index samples the family uniformly. These results assume the counts and do not implement a random source. The full signed dynamic program and reduction to compactly supported fibers are written/computational, not verified end to end in Lean. No literature priority or arbitrary binary-weight exact counting claim.
+Lean verifies signed Delannoy and nonempty bridge-subset cancellation,
+the equal-best Cartesian join under a destination bound, and root filtering
+given per-matching cancellation. Exact conditioned counts give an
+exclusion-first unranking bijection, hence uniform sampling from uniform
+indices. The signed DP, fiber reduction and random source remain unverified.
+We make no priority or arbitrary binary-weight exact counting claim.
 \end{document}
