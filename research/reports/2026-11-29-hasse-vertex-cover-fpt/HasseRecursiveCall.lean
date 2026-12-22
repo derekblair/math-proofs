@@ -24,7 +24,7 @@ private theorem returning {b n : ℕ} {y : ℤ} {cell : Bool} (live : s (work 23
     (back : RunsLE rewind (answerWord s w y) (tagged t cell) b)
     (step : RunsLE (k cell) t u n) :
     Segment k (answerWord s w y) u (b+n+3) := by
-  apply dispatch_return cell live _ back step
+  refine dispatch_return (s := answerWord s w y) cell live ?_ back step
   intro he
   have bad := congrArg List.length he
   simp [answerWord,enc_length] at bad
@@ -43,10 +43,10 @@ theorem descent_segment (h : CallReady s w p) (live : s (work 23) ≠ [])
       (by decide) w h.width h.temp h.result
     have test := Layout.emptyCode_unary h.count
     simp only [decide_true] at test
-    have body : RunsLE (nextCoordinate (invoke false)) s (answerWord s w 1) (3*w+7+1) :=
+    have body : RunsLE (nextCoordinate (tagCall false)) s (answerWord s w 1) (3*w+7+1) :=
       RunsLE.yes test (one.le le_rfl)
     simp only [Exec.point,Rat.num_one] at ret
-    exact ((dispatch_down live h.result body).trans (returning live ret step)).mono
+    exact ((dispatch_down (k := k) live h.result body).trans (returning live ret step)).mono
       (by unfold descentCost; omega)
   | succ r ih =>
     let x := p (active (Alphabet r))
@@ -63,10 +63,10 @@ theorem descent_segment (h : CallReady s w p) (live : s (work 23) ≠ [])
         simp [show p (active (Alphabet r)) = 0 from hz]
       rw [eq] at back
       have go := ih h.downReady vl (fun i => range (.inl i)) (hp.2 hz) back
-      have body := next_step h (positive := invoke false) hx.1 hx.2 (t := v) (n := 0) (by
+      have body := next_step h (positive := tagCall false) hx.1 hx.2 (t := v) (n := 0) (by
         simp only [show p (active (Alphabet r)) = 0 from hz,lt_self_iff_false,↓reduceIte]
         exact Runs.nop.le le_rfl)
-      refine ((dispatch_down live h.result body).trans go).mono ?_
+      refine ((dispatch_down (k := k) live h.result body).trans go).mono ?_
       unfold descentCost
       rw [Nat.succ_mul r (25*w+56)]
       omega
@@ -80,17 +80,17 @@ theorem descent_segment (h : CallReady s w p) (live : s (work 23) ≠ [])
         have zrun := zeroWord_runs (W := pw) (W' := tmp) (A := total) (by decide)
           (w+1) (s := v) h.width h.temp
         rw [show v total = [] from h.result,List.append_nil,← enc_zero] at zrun
-        have body := next_step h (positive := invoke false) hx.1 hx.2
+        have body := next_step h (positive := tagCall false) hx.1 hx.2
           (t := answerWord v w 0) (n := 3*w+5) (by
-            rw [if_pos (show p (active (Alphabet r)) < 0 from hn)]
+            rw [ite_eq_left (show p (active (Alphabet r)) < 0 from hn)]
             exact zrun.le (by omega))
-        exact (dispatch_down live h.result body).mono (by omega)
-      have body := next_step h (positive := invoke false) hx.1 hx.2
+        exact (dispatch_down (k := k) live h.result body).mono (by omega)
+      have body := next_step h (positive := tagCall false) hx.1 hx.2
         (t := marked (tagged v false)) (n := 2) (by
-          rw [if_neg (show ¬ p (active (Alphabet r)) < 0 from hn),
-            if_neg (show p (active (Alphabet r)) ≠ 0 from hz)]
-          exact invoke_runs v false)
-      exact ((dispatch_down live h.result body).trans (hp.1 (show 0 < x by omega))).mono
+          rw [ite_eq_right (show ¬ p (active (Alphabet r)) < 0 from hn),
+            ite_eq_right (show p (active (Alphabet r)) ≠ 0 from hz)]
+          exact tagCall_runs v false)
+      exact ((dispatch_down (k := k) live h.result body).trans (hp.1 (show 0 < x by omega))).mono
         (by omega)
     refine (go.trans (returning vl back step)).mono ?_
     unfold descentCost

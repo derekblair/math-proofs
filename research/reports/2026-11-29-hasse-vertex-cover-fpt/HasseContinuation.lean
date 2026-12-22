@@ -6,26 +6,26 @@ local notation:max v "[" k " ↦ " t "]" => Function.update v k t
 
 /-- A false bit selects the scalar return, true a cell return. Each call
 also delimits its own run of suspended coordinates on stack 22. -/
-def invoke (cell : Bool) : Flow Reg :=
+def tagCall (cell : Bool) : Flow Reg :=
   .seq (put (work 23) cell) (put (work 22) false)
 
 def tagged (s : Store Reg) (cell : Bool) := s[work 23 ↦ cell :: s (work 23)]
 
-theorem invoke_runs (s : Store Reg) (cell : Bool) :
-    RunsLE (invoke cell) s (marked (tagged s cell)) 2 :=
+theorem tagCall_runs (s : Store Reg) (cell : Bool) :
+    RunsLE (tagCall cell) s (marked (tagged s cell)) 2 :=
   ((put_runs _ _ _).seq (put_runs _ _ _)).le le_rfl
 
 /-- Both handlers may issue another call or leave a word for the caller.
 Only the stack of return bits grows with recursion depth. -/
-def dispatch (k : Bool → Flow Reg) : Flow Reg :=
-  .loop (peekCode (work 23)) <| .test (emptyCode total) (nextCoordinate (invoke false))
+def returnLoop (k : Bool → Flow Reg) : Flow Reg :=
+  .loop (peekCode (work 23)) <| .test (emptyCode total) (nextCoordinate (tagCall false))
     (.seq rewind (.test (dropRunCode (work 23)) (k true) (k false)))
 
-def recursive (k : Bool → Flow Reg) : Flow Reg := .seq (invoke false) (dispatch k)
+def recursive (k : Bool → Flow Reg) : Flow Reg := .seq (tagCall false) (returnLoop k)
 
 /-- A prefix of the loop, independent of the final destination. -/
 def Segment (k : Bool → Flow Reg) (s t : Store Reg) (b : ℕ) : Prop :=
-  ∀ {u n}, RunsLE (dispatch k) t u n → RunsLE (dispatch k) s u (b+n)
+  ∀ u n, RunsLE (returnLoop k) t u n → RunsLE (returnLoop k) s u (b+n)
 
 variable {k : Bool → Flow Reg} {s t u : Store Reg} {b n : ℕ}
 
@@ -33,10 +33,10 @@ theorem Segment.trans (h : Segment k s t b) (g : Segment k t u n) :
     Segment k s u (b+n) := by
   intro v a rest
   rw [Nat.add_assoc]
-  exact h (g rest)
+  exact h _ _ (g _ _ rest)
 
 theorem Segment.mono (h : Segment k s t b) (le : b ≤ n) : Segment k s t n :=
-  fun rest => (h rest).mono (Nat.add_le_add_right le _)
+  fun _ _ rest => (h _ _ rest).mono (Nat.add_le_add_right le _)
 
 private theorem pending (h : s (work 23) ≠ []) :
     execute (peekCode (work 23)) s = (some true,s) := by
@@ -48,10 +48,10 @@ private theorem pending (h : s (work 23) ≠ []) :
     rw [← e,Function.update_eq_self]
 
 theorem dispatch_down (h : s (work 23) ≠ []) (e : s total = [])
-    (step : RunsLE (nextCoordinate (invoke false)) s t b) : Segment k s t (b+2) := by
+    (step : RunsLE (nextCoordinate (tagCall false)) s t b) : Segment k s t (b+2) := by
   intro v a rest
   have test : execute (emptyCode total) s = (some true,s) := by simp [emptyCode,execute,e]
-  unfold dispatch at *
+  unfold returnLoop at *
   exact (RunsLE.again (pending h) (RunsLE.yes test step) rest).mono (by omega)
 
 theorem dispatch_return (cell : Bool) (h : s (work 23) ≠ []) (e : s total ≠ [])
@@ -65,16 +65,16 @@ theorem dispatch_return (cell : Bool) (h : s (work 23) ≠ []) (e : s total ≠ 
     cases cell
     · exact RunsLE.no test step
     · exact RunsLE.yes test step
-  unfold dispatch at *
+  unfold returnLoop at *
   exact (RunsLE.again (pending h) (RunsLE.no (Minor.emptyCode_ne e) (back.seq cont))
     rest).mono (by omega)
 
 theorem recursive_runs (h : t (work 23) = [])
     (body : Segment k (marked (tagged s false)) t b) :
     RunsLE (recursive k) s t (b+3) := by
-  have stop : RunsLE (dispatch k) t t 1 := by
+  have stop : RunsLE (returnLoop k) t t 1 := by
     apply RunsLE.exit
     simp [peekCode,execute,h]
-  exact ((invoke_runs s false).seq (body stop)).mono (by omega)
+  exact ((tagCall_runs s false).seq (body _ _ stop)).mono (by omega)
 
 end HasseCounting.Stack.SampleSweep

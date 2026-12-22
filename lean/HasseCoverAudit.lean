@@ -1602,7 +1602,7 @@ open Lean
 #print axioms HasseCounting.Stack.SampleSweep.routeBudget
 #print axioms HasseCounting.Stack.SampleSweep.PositiveSolver.complete
 #print axioms HasseCounting.Stack.SampleSweep.headline_of_positive
-#print axioms HasseCounting.Stack.SampleSweep.invoke_runs
+#print axioms HasseCounting.Stack.SampleSweep.tagCall_runs
 #print axioms HasseCounting.Stack.SampleSweep.Segment.trans
 #print axioms HasseCounting.Stack.SampleSweep.Segment.mono
 #print axioms HasseCounting.Stack.SampleSweep.dispatch_down
