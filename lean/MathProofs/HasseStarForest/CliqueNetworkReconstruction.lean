@@ -75,7 +75,7 @@ theorem d_lt_of_prime_bound {p : ℕ}
 /-! ### The unit of the query -/
 
 /-- The number of labels of the query poset for the prime `p`. -/
-abbrev oracleSize (net : Network k G) (p : ℕ) : ℕ :=
+noncomputable abbrev oracleSize (net : Network k G) (p : ℕ) : ℕ :=
   Fintype.card (Oracle p net.T net.dst net.d)
 
 /-- The unit of Theorem I for the prime `p`: `n! / p ^ K`, where `n` is the number of labels of
@@ -95,7 +95,7 @@ theorem oracleUnit_spec {p : ℕ} [Fact p.Prime] (hU : 1 ≤ net.U) (hKp : 1 + 2
   have hdvd : p ^ (1 + 2 * net.m + k) ∣ (oracleSize net p).factorial := ⟨u, hu⟩
   have heq : oracleUnit net p = u := by
     unfold oracleUnit
-    refine (Nat.div_eq_iff_eq_mul_left hpos hdvd).mp ?_
+    refine (Nat.div_eq_iff_eq_mul_left hpos hdvd).mpr ?_
     rw [hu]
     ring
   rw [heq, hu]
@@ -105,11 +105,11 @@ theorem oracleUnit_spec {p : ℕ} [Fact p.Prime] (hU : 1 ≤ net.U) (hKp : 1 + 2
 
 /-- The residue of the number of multicolored cliques read off the oracle's answer `e` at the
 prime `p`: `e` times the units `(K! ∏ d)⁻¹` and `u⁻¹`, times the fixed sign. -/
-noncomputable def decoder (net : Network k G) (p : ℕ) [Fact p.Prime] (e : ℕ) : ℕ :
+noncomputable def decoder (net : Network k G) (p : ℕ) [Fact p.Prime] (e : ℕ) : ℕ :=
   (((((-1 : ℤ) ^ (4 * net.m + k + 1) : ℤ) : ZMod p) *
     (((oracleUnit net p : ℕ) : ZMod p)⁻¹ *
       (((Nat.factorial (1 + 2 * net.m + k) * (∏ e, net.d e : ℕ) : ℕ) : ZMod p) *
-        ((e : ℕ) : ZMod p))).val
+        ((e : ℕ) : ZMod p))))).val
 
 theorem decoder_lt (net : Network k G) (p : ℕ) [Fact p.Prime] (e : ℕ) : decoder net p e < p :=
   ZMod.val_lt _

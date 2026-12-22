@@ -57,20 +57,20 @@ theorem sum_item {M : Type*} [AddCommMonoid M] (g : Item k G sh → M) :
       + ((∑ a, ∑ y : G.V (rightC sh a), g (Item.right a y))
       + (∑ i, ∑ x : G.V i, g (Item.sel i x)))))) := by
   classical
-  rw [sum_eq_two_families (Finset.univ : Finset (Item k G sh)) g (fun _ : PUnit => Item.source)
+  rw [sum_eq_two_families (Finset.univ : Finset (Item k G sh)) g (fun _ : Unit => Item.source)
     (restItem (k := k) (G := G) (sh := sh)) (fun _ _ _ => PUnit.ext _ _) (restItem_injective sh)
     (by
       rintro _ (⟨a, xy⟩ | ⟨a, q⟩ | ⟨a, x⟩ | ⟨a, y⟩ | ⟨i, x⟩) <;> simp [restItem])
     (by
       rintro (_ | ⟨a, xy⟩ | ⟨a, q⟩ | ⟨a, x⟩ | ⟨a, y⟩ | ⟨i, x⟩) _
-      · exact Or.inl ⟨PUnit.unit, rfl⟩
+      · exact Or.inl ⟨(), rfl⟩
       · exact Or.inr ⟨.inl ⟨a, xy⟩, rfl⟩
       · exact Or.inr ⟨.inr (.inl ⟨a, q⟩), rfl⟩
       · exact Or.inr ⟨.inr (.inr (.inl ⟨a, x⟩)), rfl⟩
       · exact Or.inr ⟨.inr (.inr (.inr (.inl ⟨a, y⟩))), rfl⟩
       · exact Or.inr ⟨.inr (.inr (.inr (.inr ⟨i, x⟩))), rfl⟩)]
   simp only [Finset.preimage_univ, Fintype.sum_sum_type, Fintype.sum_sigma, restItem,
-    Finset.univ_punit, Finset.sum_singleton]
+    Fintype.sum_unique]
 
 /-- The number of items is one plus the sizes of the other families. -/
 theorem card_item :

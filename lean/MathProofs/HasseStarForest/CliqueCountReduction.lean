@@ -36,6 +36,6 @@ theorem cliqueCount_eq_of_oracle {V : Type} [Fintype V] [DecidableEq V] (H : Sim
             (mkNetwork (ofSimpleGraph H k) hk).dst (mkNetwork (ofSimpleGraph H k) hk).d
             (mkNetwork (ofSimpleGraph H k) hk).T (p i))) hp hinj := by
   obtain ⟨p, hp, hinj, hle, hlift⟩ := mcliqueCount_eq_crtLift (ofSimpleGraph H k) hk
-  exact ⟨p, hp, hinj, hle, by rw [← hlift]; exact PartiteClique.mcliqueCount_ofSimpleGraph H k⟩
+  exact ⟨p, hp, hinj, hle, by rw [hlift]; exact (PartiteClique.mcliqueCount_ofSimpleGraph H k).symm⟩
 
 end HasseStarForest.CliqueNetwork

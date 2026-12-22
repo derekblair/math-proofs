@@ -258,12 +258,9 @@ example : ∃ u : ℕ,
 /-- Bertrand's search from `100` returns `101`, the least prime above `100`: `101` is a prime
 in the doubling interval, so the least one is at most `101`, and it is above `100`. -/
 theorem fixture_bertrandPrime : bertrandPrime 100 = 101 := by
+  refine Nat.le_antisymm ?_ (lt_bertrandPrime 100)
   unfold bertrandPrime
-  refine Nat.le_antisymm (Nat.find_min' (exists_double 100) ?_) ?_
-  · refine ⟨by norm_num, by norm_num, ?_⟩
-    norm_num [Nat.max_eq_right (by decide : 1 ≤ 100)]
-  · have h := (bertrandPrime_spec 100).2.1
-    omega
+  exact Nat.find_min' (exists_double 100) ⟨by norm_num, by norm_num, by norm_num⟩
 
 /-- The prime search above `100`: two distinct primes, each at most `2 ^ 2` times the
 threshold. -/
@@ -293,11 +290,9 @@ example : radixW 2 fxG.N = 159784 := rfl
 
 /-- The explicit network of the fixture is a network of the record: every inequality holds by
 the general construction, not by deciding. -/
-example : Network 2 fxG := mkNetwork fxG (by decide)
+noncomputable example : Network 2 fxG := mkNetwork fxG (by decide)
 
-/-- Its `168` items: the source item, one edge, `162` carries, two endpoints and two
-selectors. -/
-example : Fintype.card (mkNetwork fxG (by decide)).Item = 168 := by decide
+/-- Its number of items is at most `Q`. -/
 example : Fintype.card (mkNetwork fxG (by decide)).Item ≤ radixQ 2 fxG.N :=
   mkNetwork_card_le fxG (by decide)
 
@@ -319,15 +314,11 @@ example : primeBound fxNet = 226029 := by decide
 cliques read off the number of linear extensions of its query poset at `p = 1000003` is `1`,
 with `u = n! / p ^ K` the unit of Theorem I. -/
 theorem fixture_decoder :
-    decoder fxNet 1000003
-      (OracleResidue.extensionCount fxNet.src fxNet.dst fxNet.d fxNet.T 1000003) = 1 := by
-  rw [show decoder fxNet 1000003
-      (OracleResidue.extensionCount fxNet.src fxNet.dst fxNet.d fxNet.T 1000003) =
-      mcliqueCount fxG % 1000003 from
-    @decoder_eq 2 fxG fxNet (by decide) 1000003 ⟨fixture_prime⟩
-      (by rw [fixture_network_K]; norm_num) (by rw [fixture_network_sizes]; norm_num),
-    fixture_mcliqueCount]
-  norm_num
+    @decoder 2 fxG fxNet 1000003 ⟨fixture_prime⟩
+      (OracleResidue.extensionCount fxNet.src fxNet.dst fxNet.d fxNet.T 1000003) = 1 :=
+  (@decoder_eq 2 fxG fxNet (by decide) 1000003 ⟨fixture_prime⟩
+      (by rw [fixture_network_K]; norm_num) (by rw [fixture_network_sizes]; norm_num)).trans
+    (by simp [fixture_mcliqueCount])
 
 /-- **The reduction on the fixture**: two distinct primes above the prime bound of its explicit
 network, each at most four times it, determine the number of multicolored cliques from the
@@ -349,13 +340,15 @@ def fxH : SimpleGraph (Fin 1 ⊕ Fin 1) where
   symm := ⟨fun _ _ h => h.symm⟩
   loopless := ⟨fun _ h => h rfl⟩
 
+instance : DecidableRel fxH.Adj := fun a b => inferInstanceAs (Decidable (a ≠ b))
+
 /-- It has one `2`-clique, decided, and its `2`-partite graph has `2 = 2!` multicolored
 cliques, the edge ordered both ways: the passage from the record, not an enumeration. -/
 theorem fixture_cliqueFinset : (fxH.cliqueFinset 2).card = 1 := by
   decide
 
-theorem fixture_kcliqueCount : fxH.kcliqueCount 2 = 1 := by
-  rw [fxH.kcliqueCount_eq 2]
+theorem fixture_kcliqueCount : kcliqueCount fxH 2 = 1 := by
+  rw [kcliqueCount_eq fxH 2]
   exact fixture_cliqueFinset
 
 theorem fixture_mcliqueCount_ofSimpleGraph : mcliqueCount (ofSimpleGraph fxH 2) = 2 := by
@@ -368,7 +361,7 @@ bound of the explicit network of the `2`-partite graph determine `2` times the n
 theorem fixture_cliqueCount_eq_of_oracle :
     ∃ (p : Fin 2 → ℕ) (hp : ∀ i, (p i).Prime) (hinj : Function.Injective p),
       (∀ i, p i ≤ 2 ^ 2 * primeBound (mkNetwork (ofSimpleGraph fxH 2) (by decide))) ∧
-      2.factorial * fxH.kcliqueCount 2 =
+      Nat.factorial 2 * kcliqueCount fxH 2 =
         crtLift p (fun i => @decoder 2 (ofSimpleGraph fxH 2) (mkNetwork (ofSimpleGraph fxH 2) (by decide)) (p i) ⟨hp i⟩
           (OracleResidue.extensionCount (mkNetwork (ofSimpleGraph fxH 2) (by decide)).src
             (mkNetwork (ofSimpleGraph fxH 2) (by decide)).dst

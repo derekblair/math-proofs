@@ -58,14 +58,11 @@ noncomputable def kcliqueCount (H : SimpleGraph V) (k : ℕ) : ℕ :=
 theorem mem_edgeSet_iff (H : SimpleGraph V) (k : ℕ) {i j : Fin k} {u v : V} :
     (u, v) ∈ (ofSimpleGraph H k).edgeSet i j ↔ u ≠ v ∧ H.Adj u v := by
   classical
-  have h : (ofSimpleGraph H k).edgeSet i j =
-      Finset.univ.filter fun p : V × V => p.1 ≠ p.2 ∧ H.Adj p.1 p.2 := rfl
-  rw [h]
-  simp
+  exact ⟨fun h => (Finset.mem_filter.1 h).2, fun h => Finset.mem_filter.2 ⟨Finset.mem_univ _, h⟩⟩
 
 /-- A multicolored clique of `ofSimpleGraph H k` is an injective tuple of pairwise adjacent
 vertices, and conversely. -/
-theorem isMClique_ofSimpleGraph_iff (H : SimpleGraph V) (k : ℕ) {f : ∀ i : Fin k, V} :
+theorem isMClique_ofSimpleGraph_iff (H : SimpleGraph V) (k : ℕ) {f : Fin k → V} :
     IsMClique (ofSimpleGraph H k) f ↔
       Function.Injective f ∧ ∀ ⦃i j : Fin k⦄, i ≠ j → H.Adj (f i) (f j) := by
   constructor
@@ -73,27 +70,18 @@ theorem isMClique_ofSimpleGraph_iff (H : SimpleGraph V) (k : ℕ) {f : ∀ i : F
     refine ⟨fun i j hij => ?_, fun i j hij => ?_⟩
     · by_contra hne
       rcases lt_trichotomy i j with hlt | heq | hlt
-      · first
-        | exact ((mem_edgeSet_iff H k).1 (h i j hlt)).1 hij
-        | exact ((mem_edgeSet_iff H k).1 (h j i hlt)).1.symm hij
+      · exact ((mem_edgeSet_iff H k).1 (h i j hlt)).1 hij
       · exact hne heq
-      · first
-        | exact ((mem_edgeSet_iff H k).1 (h i j hlt)).1 hij
-        | exact ((mem_edgeSet_iff H k).1 (h j i hlt)).1.symm hij
-    · intro i j hij
-      rcases lt_trichotomy i j with hlt | heq | hlt
-      · first
-        | exact ((mem_edgeSet_iff H k).1 (h i j hlt)).2
-        | exact ((mem_edgeSet_iff H k).1 (h j i hlt)).2.symm
+      · exact ((mem_edgeSet_iff H k).1 (h j i hlt)).1 hij.symm
+    · rcases lt_trichotomy i j with hlt | heq | hlt
+      · exact ((mem_edgeSet_iff H k).1 (h i j hlt)).2
       · exact absurd heq hij
-      · first
-        | exact ((mem_edgeSet_iff H k).1 (h i j hlt)).2
-        | exact ((mem_edgeSet_iff H k).1 (h j i hlt)).2.symm
+      · exact ((mem_edgeSet_iff H k).1 (h j i hlt)).2.symm
   · rintro ⟨hinj, hadj⟩ i j hij
     refine (mem_edgeSet_iff H k).2 ⟨fun he => Fin.ne_of_lt hij (hinj he), hadj (Fin.ne_of_lt hij)⟩
 
 /-- The image of a multicolored clique is a $k$-clique. -/
-theorem isNClique_image (H : SimpleGraph V) (k : ℕ) {f : ∀ i : Fin k, V}
+theorem isNClique_image (H : SimpleGraph V) (k : ℕ) {f : Fin k → V}
     (h : IsMClique (ofSimpleGraph H k) f) : H.IsNClique k (Finset.univ.image f) := by
   obtain ⟨hinj, hadj⟩ := (isMClique_ofSimpleGraph_iff H k).1 h
   refine ⟨?_, ?_⟩
@@ -108,7 +96,7 @@ theorem isNClique_image (H : SimpleGraph V) (k : ℕ) {f : ∀ i : Fin k, V}
     simp
 
 /-- The colors enumerate the image of a multicolored clique. -/
-noncomputable def enumInto (H : SimpleGraph V) (k : ℕ) {f : ∀ i : Fin k, V}
+noncomputable def enumInto (H : SimpleGraph V) (k : ℕ) {f : Fin k → V}
     (h : IsMClique (ofSimpleGraph H k) f) {s : Finset V} (hs : Finset.univ.image f = s) :
     Fin k ≃ {x // x ∈ s} :=
   Equiv.ofBijective
@@ -123,7 +111,7 @@ noncomputable def enumInto (H : SimpleGraph V) (k : ℕ) {f : ∀ i : Fin k, V}
       exact ⟨i, Subtype.ext hi⟩⟩
 
 /-- The tuple that an enumeration of a set picks. -/
-noncomputable def ofEnum (s : Finset V) (e : Fin k ≃ {x // x ∈ s}) : ∀ i : Fin k, V :=
+noncomputable def ofEnum (s : Finset V) (e : Fin k ≃ {x // x ∈ s}) : Fin k → V :=
   fun i => (e i : V)
 
 /-- The tuple of an enumeration of a $k$-clique is a multicolored clique. -/
@@ -135,6 +123,7 @@ theorem isMClique_ofEnum (H : SimpleGraph V) (k : ℕ) {s : Finset V} (hs : H.Is
   refine ⟨fun i j hij => e.injective (Subtype.ext hij), fun i j hij => ?_⟩
   exact hcl (e i).2 (e j).2 fun heq => hij (e.injective (Subtype.ext heq))
 
+omit [Fintype V] in
 theorem image_ofEnum (k : ℕ) (s : Finset V) (e : Fin k ≃ {x // x ∈ s}) :
     Finset.univ.image (ofEnum (V := V) s e) = s := by
   ext x
@@ -149,7 +138,7 @@ theorem image_ofEnum (k : ℕ) (s : Finset V) (e : Fin k ≃ {x // x ∈ s}) :
 /-- The multicolored cliques whose image is the $k$-clique `s` are the enumerations of `s` by
 the colors. -/
 noncomputable def fiberEquiv (H : SimpleGraph V) (k : ℕ) (s : Finset V) (hs : H.IsNClique k s) :
-    {f : ∀ i : Fin k, V // IsMClique (ofSimpleGraph H k) f ∧ Finset.univ.image f = s} ≃
+    {f : Fin k → V // IsMClique (ofSimpleGraph H k) f ∧ Finset.univ.image f = s} ≃
       (Fin k ≃ {x // x ∈ s}) where
   toFun f := enumInto H k f.2.1 f.2.2
   invFun e := ⟨ofEnum s e, isMClique_ofEnum H k hs e, image_ofEnum k s e⟩
@@ -158,7 +147,7 @@ noncomputable def fiberEquiv (H : SimpleGraph V) (k : ℕ) (s : Finset V) (hs : 
 
 /-- There are $k!$ multicolored cliques above a $k$-clique. -/
 theorem card_fiber (H : SimpleGraph V) (k : ℕ) {s : Finset V} (hs : H.IsNClique k s) :
-    Nat.card {f : ∀ i : Fin k, V // IsMClique (ofSimpleGraph H k) f ∧ Finset.univ.image f = s} =
+    Nat.card {f : Fin k → V // IsMClique (ofSimpleGraph H k) f ∧ Finset.univ.image f = s} =
       k.factorial := by
   classical
   rw [Nat.card_congr (fiberEquiv H k s hs)]
@@ -199,7 +188,7 @@ theorem mcliqueCount_ofSimpleGraph (H : SimpleGraph V) (k : ℕ) :
         Finset.card ((mcliques (ofSimpleGraph H k)).filter fun a => Finset.univ.image a = s) =
             Nat.card {x // x ∈ (mcliques (ofSimpleGraph H k)).filter
               fun a => Finset.univ.image a = s} :=
-          (Nat.card_eq_fintype_card).symm.trans (by rw [Fintype.card_coe])
+          (Nat.card_eq_finsetCard _).symm
         _ = Nat.card {f : Fin k → V //
               IsMClique (ofSimpleGraph H k) f ∧ Finset.univ.image f = s} :=
           Nat.card_congr (Equiv.subtypeEquivRight

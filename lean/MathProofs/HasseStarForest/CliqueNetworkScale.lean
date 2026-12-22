@@ -24,35 +24,28 @@ open PartiteClique HasseStarForest.Cut
 
 section Powers
 
-/-- A product of two numbers below powers of `s` is below the sum of the powers. -/
+/-- A product of two numbers below powers of `s` is below the power of the sum. -/
 theorem mul_le_pow_of_le_pow {s x y : ℕ} {a b c : ℕ} (h : a + b = c) (hx : x ≤ s ^ a)
     (hy : y ≤ s ^ b) : x * y ≤ s ^ c :=
-  le_trans (Nat.mul_le_mul hx hy) (le_of_eq (by rw [pow_add, h]))
+  le_trans (Nat.mul_le_mul hx hy) (le_of_eq (by rw [← pow_add, h]))
+
+/-- A number below `c` times `s ^ a`, with `c ≤ s`, is below `s ^ (a + 1)`. -/
+theorem le_pow_succ_of_le_mul {s x c a : ℕ} (hc : c ≤ s) (hx : x ≤ c * s ^ a) :
+    x ≤ s ^ (a + 1) :=
+  le_trans hx (le_trans (Nat.mul_le_mul_right _ hc) (le_of_eq (pow_succ' s a).symm))
 
 /-- The sum of two numbers below `s ^ a` is below `s ^ (a + 1)` when `s ≥ 2`. -/
 theorem add_le_pow_of_le_pow {s x y : ℕ} (hs : 2 ≤ s) {a : ℕ} (hx : x ≤ s ^ a)
-    (hy : y ≤ s ^ a) : x + y ≤ s ^ (a + 1) := by
-  have h1 := Nat.mul_le_mul_left (s ^ a) hs
-  rw [← pow_succ]
-  omega
+    (hy : y ≤ s ^ a) : x + y ≤ s ^ (a + 1) :=
+  le_pow_succ_of_le_mul hs (by omega)
 
-/-- `1` is below every positive power. -/
+/-- `1` is below every power of a positive number. -/
 theorem one_le_pow_of_two_le {s : ℕ} (hs : 2 ≤ s) (a : ℕ) : 1 ≤ s ^ a :=
-  Nat.one_le_pow (by omega) a
+  Nat.one_le_pow a s (by omega)
 
-/-- The sum of at most `s` numbers below `s ^ a` is below `s ^ (a + 1)`. -/
-theorem sum_le_pow_of_le_pow {s : ℕ} {ι : Type*} (t : Finset ι) {x : ι → ℕ} {a : ℕ}
-    (hst : t.card ≤ s) (hx : ∀ i ∈ t, x i ≤ s ^ a) : ∑ i ∈ t, x i ≤ s ^ (a + 1) := by
-  calc
-    ∑ i ∈ t, x i ≤ ∑ _i ∈ t, s ^ a := Finset.sum_le_sum hx
-    _ = t.card * s ^ a := by simp
-    _ ≤ s * s ^ a := Nat.mul_le_mul_right _ hst
-    _ = s ^ (a + 1) := (pow_succ s a).symm
-
-/-- `k ^ 2` times a number below `s ^ a` is below `s ^ (a + 2)` when `k ≤ s`. -/
-theorem mul_sq_le_pow_of_le_pow {s k x : ℕ} (hk : k ≤ s) {a : ℕ} (hx : x ≤ s ^ a) :
-    k ^ 2 * x ≤ s ^ (a + 2) :=
-  mul_le_pow_of_le_pow (by omega) (Nat.pow_le_pow_left hk 2) hx
+/-- Powers of a number `s ≥ 2` are ordered. -/
+theorem pow_le_pow_of_le {s : ℕ} (hs : 2 ≤ s) {a b : ℕ} (h : a ≤ b) : s ^ a ≤ s ^ b :=
+  Nat.pow_le_pow_right (by omega) h
 
 end Powers
 
@@ -68,65 +61,77 @@ def scale (k N : ℕ) : ℕ := 2 * (k + 1) * (N + 1) ^ 2
 theorem scale_pow (k N a : ℕ) :
     (scale k N) ^ a = 2 ^ a * (k + 1) ^ a * (N + 1) ^ (2 * a) := by
   unfold scale
-  rw [mul_pow, mul_pow, pow_mul]
+  rw [mul_pow, mul_pow, ← pow_mul]
+
+theorem one_le_sq : 1 ≤ (N + 1) ^ 2 := Nat.one_le_pow _ _ (by omega)
+
+/-- `(k + 1) (N + 1)²` is at least `k + 1` and at least `(N + 1)²`. -/
+theorem le_core : k + 1 ≤ (k + 1) * (N + 1) ^ 2 ∧ (N + 1) ^ 2 ≤ (k + 1) * (N + 1) ^ 2 :=
+  ⟨Nat.le_mul_of_pos_right _ (one_le_sq N), Nat.le_mul_of_pos_left _ (by omega)⟩
+
+theorem scale_eq : scale k N = 2 * ((k + 1) * (N + 1) ^ 2) := by
+  unfold scale
+  ring
 
 theorem two_le_scale : 2 ≤ scale k N := by
-  unfold scale
-  have h2 : 1 ≤ (N + 1) ^ 2 := Nat.one_le_pow (by omega) 2
-  have h := Nat.mul_le_mul_left (2 * (k + 1)) h2
-  simp only [mul_one] at h
+  have := (le_core k N).1
+  rw [scale_eq]
   omega
 
 theorem sq_le_scale : (N + 1) ^ 2 ≤ scale k N := by
-  unfold scale
-  have h1 : (N + 1) * 1 ≤ (N + 1) * (N + 1) ^ 2 :=
-    Nat.mul_le_mul_left _ (Nat.one_le_pow (by omega) 2)
-  simp only [mul_one] at h1
-  have h3 : 2 * (k + 1) * (N + 1) ^ 2 = (k + 1) * (N + 1) ^ 2 + (k + 1) * (N + 1) ^ 2 := by ring
-  rw [h3]
-  exact le_trans h1 (Nat.le_add_right _ _)
+  have := (le_core k N).2
+  rw [scale_eq]
+  omega
 
 theorem k_le_scale : k ≤ scale k N := by
-  refine le_trans (show k ≤ k + 1 by omega) ?_
-  refine le_trans (show k + 1 ≤ (k + 1) * (N + 1) ^ 2 by
-    have h2 : 1 ≤ (N + 1) ^ 2 := Nat.one_le_pow (by omega) 2
-    simpa using Nat.mul_le_mul_left (k + 1) h2) ?_
-  unfold scale
-  rw [show 2 * (k + 1) * (N + 1) ^ 2 = (k + 1) * (N + 1) ^ 2 + (k + 1) * (N + 1) ^ 2 by ring]
-  exact Nat.le_add_right _ _
-
-theorem N_le_scale : N ≤ scale k N :=
-  le_trans (by omega)
-    (le_trans (show N + 1 ≤ (N + 1) ^ 2 from
-      Nat.le_mul_of_pos_right (N + 1) (n := N + 1) (by omega)) (sq_le_scale k N))
+  have := (le_core k N).1
+  rw [scale_eq]
+  omega
 
 theorem N_sq_le_scale : N ^ 2 ≤ scale k N :=
   le_trans (Nat.pow_le_pow_left (by omega) 2) (sq_le_scale k N)
 
-/-- Powers of the scale are ordered. -/
-theorem scale_pow_le_pow (a b : ℕ) (h : a ≤ b) : (scale k N) ^ a ≤ (scale k N) ^ b :=
-  Nat.pow_le_pow_right (by have := two_le_scale k N; omega) h
+theorem N_le_scale : N ≤ scale k N :=
+  le_trans (le_trans (Nat.le_succ N) (Nat.le_self_pow (by norm_num) (N + 1))) (sq_le_scale k N)
+
+/-- For `k ≥ 2` the scale is at least `6`. -/
+theorem six_le_scale (hk : 2 ≤ k) : 6 ≤ scale k N := by
+  have := (le_core k N).1
+  rw [scale_eq]
+  omega
+
+theorem k_le_scale_pow1 : k ≤ (scale k N) ^ 1 := by rw [pow_one]; exact k_le_scale k N
+
+theorem N_le_scale_pow1 : N ≤ (scale k N) ^ 1 := by rw [pow_one]; exact N_le_scale k N
+
+theorem k_sq_le_scale_sq : k ^ 2 ≤ (scale k N) ^ 2 := Nat.pow_le_pow_left (k_le_scale k N) 2
+
+theorem N_sq_le_scale_sq : N ^ 2 ≤ (scale k N) ^ 2 := Nat.pow_le_pow_left (N_le_scale k N) 2
+
+theorem two_le_scale_pow1 : 2 ≤ (scale k N) ^ 1 := by rw [pow_one]; exact two_le_scale k N
+
+/-- Raising the exponent of a bound. -/
+theorem scale_lift {x a : ℕ} (b : ℕ) (hx : x ≤ (scale k N) ^ a) (h : a ≤ b) : x ≤ (scale k N) ^ b :=
+  le_trans hx (pow_le_pow_of_le (two_le_scale k N) h)
 
 theorem radixB_le : radixB k N ≤ (scale k N) ^ 1 := by
   have h1 : k * N ^ 2 ≤ k * (N + 1) ^ 2 :=
     Nat.mul_le_mul_left _ (Nat.pow_le_pow_left (by omega) 2)
-  have h2 : 1 ≤ (N + 1) ^ 2 := Nat.one_le_pow (by omega) 2
-  unfold radixB scale
-  have h3 : 2 * (k + 1) * (N + 1) ^ 2 = k * (N + 1) ^ 2 + (N + 1) ^ 2 := by ring
-  rw [h3]
-  exact add_le_add h1 h2
+  have h2 := one_le_sq N
+  have h3 : (k + 1) * (N + 1) ^ 2 = k * (N + 1) ^ 2 + (N + 1) ^ 2 := by ring
+  rw [pow_one, scale_eq]
+  unfold radixB
+  omega
 
 theorem radixA_le : radixA k N ≤ (scale k N) ^ 3 := by
   have h1 : radixB k N * N ≤ (scale k N) ^ 2 :=
-    mul_le_pow_of_le_pow (a := 1) (b := 1) rfl (radixB_le k N) (N_le_scale k N)
-  have h2 : N ^ 2 ≤ (scale k N) ^ 2 :=
-    le_trans (N_sq_le_scale k N) (scale_pow_le_pow k N 1 2 (by omega))
+    mul_le_pow_of_le_pow rfl (radixB_le k N) (N_le_scale_pow1 k N)
   unfold radixA
-  exact add_le_pow_of_le_pow (two_le_scale k N) h1 h2
+  exact add_le_pow_of_le_pow (two_le_scale k N) h1 (N_sq_le_scale_sq k N)
 
 theorem radixC_le : radixC k N ≤ (scale k N) ^ 5 := by
   have h1 : k * radixA k N ≤ (scale k N) ^ 4 :=
-    mul_le_pow_of_le_pow (a := 1) (b := 3) rfl (k_le_scale k N) (radixA_le k N)
+    mul_le_pow_of_le_pow rfl (k_le_scale_pow1 k N) (radixA_le k N)
   unfold radixC
   exact add_le_pow_of_le_pow (two_le_scale k N) h1 (one_le_pow_of_two_le (two_le_scale k N) 4)
 
@@ -135,12 +140,13 @@ theorem one_add_radixC_le : 1 + radixC k N ≤ (scale k N) ^ 6 :=
     (radixC_le k N)
 
 theorem one_add_radixC_mul_radixA_le : (1 + radixC k N) * radixA k N ≤ (scale k N) ^ 9 :=
-  mul_le_pow_of_le_pow (a := 6) (b := 3) rfl (one_add_radixC_le k N) (radixA_le k N)
+  mul_le_pow_of_le_pow rfl (one_add_radixC_le k N) (radixA_le k N)
 
 theorem radixU_le : radixU k N ≤ (scale k N) ^ 12 := by
   have h1 : k ^ 2 * ((1 + radixC k N) * radixA k N) ≤ (scale k N) ^ 11 :=
-    mul_sq_le_pow_of_le_pow (k_le_scale k N) (one_add_radixC_mul_radixA_le k N)
+    mul_le_pow_of_le_pow rfl (k_sq_le_scale_sq k N) (one_add_radixC_mul_radixA_le k N)
   unfold radixU
+  rw [mul_assoc]
   exact add_le_pow_of_le_pow (two_le_scale k N) h1 (one_le_pow_of_two_le (two_le_scale k N) 11)
 
 theorem radixU_add_one_le : radixU k N + 1 ≤ (scale k N) ^ 13 :=
@@ -149,110 +155,48 @@ theorem radixU_add_one_le : radixU k N + 1 ≤ (scale k N) ^ 13 :=
 
 theorem radixP_le : radixP k N ≤ (scale k N) ^ 13 := by
   have h1 : k * ((1 + radixC k N) * radixA k N) ≤ (scale k N) ^ 12 :=
-    le_trans (mul_le_pow_of_le_pow (a := 1) (b := 9) rfl (k_le_scale k N)
-      (one_add_radixC_mul_radixA_le k N))
-      (scale_pow_le_pow k N 10 12 (by omega))
+    scale_lift k N 12 (mul_le_pow_of_le_pow rfl (k_le_scale_pow1 k N) (one_add_radixC_mul_radixA_le k N)) (by omega)
   unfold radixP
+  rw [mul_assoc]
   exact add_le_pow_of_le_pow (two_le_scale k N) (radixU_le k N) h1
 
-/-- For `k ≥ 2` the scale is at least `6`, so it bounds the number of summands below. -/
-theorem six_le_scale (hk : 2 ≤ k) : 6 ≤ scale k N := by
-  unfold scale
-  have h1 : 3 ≤ k + 1 := by omega
-  have h2 : 1 ≤ (N + 1) ^ 2 := Nat.one_le_pow (by omega) 2
-  have h := Nat.mul_le_mul (Nat.mul_le_mul_left 2 h1) h2
-  simp only [mul_one] at h
-  omega
-
 theorem radixQ_le (hk : 2 ≤ k) : radixQ k N ≤ (scale k N) ^ 16 := by
-  have hs := two_le_scale k N
-  have h01 : 2 ≤ (scale k N) ^ 1 := by simpa using hs
-  have h0 : 1 ≤ (scale k N) ^ 15 := one_le_pow_of_two_le hs 15
+  have h0 : 1 ≤ (scale k N) ^ 15 := one_le_pow_of_two_le (two_le_scale k N) 15
   have h1 : k ^ 2 * N ^ 2 ≤ (scale k N) ^ 15 :=
-    le_trans (mul_le_pow_of_le_pow (a := 2) (b := 2) rfl (Nat.pow_le_pow_left (k_le_scale k N) 2)
-      (Nat.pow_le_pow_left (N_le_scale k N) 2)) (scale_pow_le_pow k N 4 15 (by omega))
+    scale_lift k N 15 (mul_le_pow_of_le_pow rfl (k_sq_le_scale_sq k N) (N_sq_le_scale_sq k N)) (by omega)
   have h2 : k ^ 2 * (radixU k N + 1) ≤ (scale k N) ^ 15 :=
-    le_trans (mul_sq_le_pow_of_le_pow (k_le_scale k N) (radixU_add_one_le k N))
-      (scale_pow_le_pow k N (13 + 2) 15 (by omega))
-  have hk2 : 2 * k ^ 2 ≤ (scale k N) ^ 3 :=
-    mul_le_pow_of_le_pow (a := 1) (b := 2) rfl h01 (Nat.pow_le_pow_left (k_le_scale k N) 2)
+    mul_le_pow_of_le_pow rfl (k_sq_le_scale_sq k N) (radixU_add_one_le k N)
   have h3 : 2 * k ^ 2 * N ≤ (scale k N) ^ 15 :=
-    le_trans (mul_le_pow_of_le_pow (a := 3) (b := 1) rfl hk2 (N_le_scale k N))
-      (scale_pow_le_pow k N 4 15 (by omega))
+    scale_lift k N 15 (mul_le_pow_of_le_pow rfl (mul_le_pow_of_le_pow rfl (two_le_scale_pow1 k N) (k_sq_le_scale_sq k N))
+      (N_le_scale_pow1 k N)) (by omega)
   have h4 : k * N ≤ (scale k N) ^ 15 :=
-    le_trans (mul_le_pow_of_le_pow (a := 1) (b := 1) rfl (k_le_scale k N) (N_le_scale k N))
-      (scale_pow_le_pow k N 2 15 (by omega))
-  have hsum : radixQ k N = ∑ i : Fin 5,
-      (![1, k ^ 2 * N ^ 2, k ^ 2 * (radixU k N + 1), 2 * k ^ 2 * N, k * N] : Fin 5 → ℕ) i := by
-    unfold radixQ
-    simp [Fin.sum_univ_succ, Fin.sum_univ_eq_sum_range] <;> omega
-  rw [hsum]
-  refine le_trans (sum_le_pow_of_le_pow (s := scale k N) (a := 15) _ ?_)
-    (scale_pow_le_pow k N _ _ (by omega))
-  · simp only [Finset.card_univ, Fintype.card_fin]
-    have := six_le_scale k N hk
-    omega
-  intro i _
-  fin_cases i
-  · simpa using h0
-  · simpa using h1
-  · simpa using h2
-  · simpa using h3
-  · simpa using h4
+    scale_lift k N 15 (mul_le_pow_of_le_pow rfl (k_le_scale_pow1 k N) (N_le_scale_pow1 k N)) (by omega)
+  have h6 := six_le_scale k N hk
+  unfold radixQ
+  exact le_pow_succ_of_le_mul (c := 5) (by omega) (by omega)
 
 theorem radixW_le (hk : 2 ≤ k) : radixW k N ≤ (scale k N) ^ 30 := by
   have h1 : radixQ k N * radixP k N ≤ (scale k N) ^ 29 :=
-    mul_le_pow_of_le_pow (a := 16) (b := 13) rfl (radixQ_le k N hk) (radixP_le k N)
+    mul_le_pow_of_le_pow rfl (radixQ_le k N hk) (radixP_le k N)
   unfold radixW
   exact add_le_pow_of_le_pow (two_le_scale k N) h1 (one_le_pow_of_two_le (two_le_scale k N) 29)
 
 theorem radixH_le (hk : 2 ≤ k) : radixH k N ≤ (scale k N) ^ 6 := by
-  have hs := two_le_scale k N
-  have h01 : 2 ≤ (scale k N) ^ 1 := by simpa using hs
-  have hk2 : 2 * k ^ 2 ≤ (scale k N) ^ 3 :=
-    mul_le_pow_of_le_pow (a := 1) (b := 2) rfl h01 (Nat.pow_le_pow_left (k_le_scale k N) 2)
-  have h1 : 2 * k ^ 2 * N ^ 2 ≤ (scale k N) ^ 5 :=
-    le_trans (mul_le_pow_of_le_pow (a := 3) (b := 2) rfl hk2 (Nat.pow_le_pow_left (N_le_scale k N) 2))
-      (scale_pow_le_pow k N 5 5 (by omega))
-  have h2 : 2 * k ^ 2 ≤ (scale k N) ^ 5 := le_trans hk2 (scale_pow_le_pow k N 3 5 (by omega))
-  have h3 : 3 ≤ (scale k N) ^ 5 :=
-    le_trans (le_trans (by omega) (six_le_scale k N hk)) (scale_pow_le_pow k N 1 5 (by omega))
-  have hsum : radixH k N =
-      ∑ i : Fin 3, (![2 * k ^ 2 * N ^ 2, 2 * k ^ 2, 3] : Fin 3 → ℕ) i := by
-    unfold radixH
-    simp [Fin.sum_univ_succ, Fin.sum_univ_eq_sum_range] <;> omega
-  rw [hsum]
-  refine le_trans (sum_le_pow_of_le_pow (s := scale k N) (a := 5) _ ?_)
-    (scale_pow_le_pow k N _ _ (by omega))
-  · simp only [Finset.card_univ, Fintype.card_fin]
-    have := six_le_scale k N hk
-    omega
-  intro i _
-  fin_cases i
-  · simpa using h1
-  · simpa using h2
-  · simpa using h3
+  have hk2 : 2 * k ^ 2 ≤ (scale k N) ^ 3 := mul_le_pow_of_le_pow rfl (two_le_scale_pow1 k N) (k_sq_le_scale_sq k N)
+  have h1 : 2 * k ^ 2 * N ^ 2 ≤ (scale k N) ^ 5 := mul_le_pow_of_le_pow rfl hk2 (N_sq_le_scale_sq k N)
+  have h2 : 2 * k ^ 2 ≤ (scale k N) ^ 5 := scale_lift k N 5 hk2 (by omega)
+  have h6 := six_le_scale k N hk
+  have h3 : 3 ≤ (scale k N) ^ 5 := scale_lift k N 5 (a := 1) (by rw [pow_one]; omega) (by omega)
+  unfold radixH
+  exact le_pow_succ_of_le_mul (c := 3) (by omega) (by omega)
 
 theorem radixH_add_le (hk : 2 ≤ k) : radixH k N + 2 * k ^ 2 + k ≤ (scale k N) ^ 7 := by
-  have hs := two_le_scale k N
-  have h01 : 2 ≤ (scale k N) ^ 1 := by simpa using hs
+  have h1 := radixH_le k N hk
   have h2 : 2 * k ^ 2 ≤ (scale k N) ^ 6 :=
-    le_trans (mul_le_pow_of_le_pow (a := 1) (b := 2) rfl h01 (Nat.pow_le_pow_left (k_le_scale k N) 2))
-      (scale_pow_le_pow k N 3 6 (by omega))
-  have hsum : radixH k N + 2 * k ^ 2 + k =
-      ∑ i : Fin 3, (![radixH k N, 2 * k ^ 2, k] : Fin 3 → ℕ) i := by
-    simp [Fin.sum_univ_succ, Fin.sum_univ_eq_sum_range] <;> omega
-  rw [hsum]
-  refine le_trans (sum_le_pow_of_le_pow (s := scale k N) (a := 6) _ ?_)
-    (scale_pow_le_pow k N _ _ (by omega))
-  · simp only [Finset.card_univ, Fintype.card_fin]
-    have := six_le_scale k N hk
-    omega
-  intro i _
-  fin_cases i
-  · simpa using radixH_le k N hk
-  · simpa using h2
-  · simpa using le_trans (k_le_scale k N) (scale_pow_le_pow k N 1 6 (by omega))
+    scale_lift k N 6 (mul_le_pow_of_le_pow rfl (two_le_scale_pow1 k N) (k_sq_le_scale_sq k N)) (by omega)
+  have h3 : k ≤ (scale k N) ^ 6 := scale_lift k N 6 (k_le_scale_pow1 k N) (by omega)
+  have h6 := six_le_scale k N hk
+  exact le_pow_succ_of_le_mul (c := 3) (by omega) (by omega)
 
 end Scale
 
@@ -274,12 +218,10 @@ theorem mkNetwork_sizeBound_le (hk : 2 ≤ k) :
   have hm : (mkNetwork G hk).m ≤ k ^ 2 := mkShape_m_le G hk
   have hH := radixH_add_le k G.N hk
   have h1 : radixH k G.N + 2 * (mkNetwork G hk).m + k ≤ (scale k G.N) ^ 7 :=
-    le_trans (Nat.add_le_add_right (Nat.add_le_add_left hm (radixH k G.N)) k)
-      (by have := hH; omega)
+    by omega
   have h2 : radixW k G.N * (radixH k G.N + 2 * (mkNetwork G hk).m + k) ≤ (scale k G.N) ^ 37 :=
     mul_le_pow_of_le_pow (a := 30) (b := 7) rfl (radixW_le k G.N hk) h1
-  have h3 : radixP k G.N ≤ (scale k G.N) ^ 38 :=
-    le_trans (radixP_le k G.N) (scale_pow_le_pow k G.N 13 38 (by omega))
+  have h3 : radixP k G.N ≤ (scale k G.N) ^ 37 := scale_lift k G.N 37 (radixP_le k G.N) (by omega)
   exact add_le_pow_of_le_pow (two_le_scale k G.N) h2 h3
 
 /-- **Every size**: at most `scale ^ 38`. -/
@@ -291,7 +233,7 @@ theorem mkNetwork_d_le_scale (hk : 2 ≤ k) (e : (mkNetwork G hk).Item) :
 theorem mkNetwork_sum_d_le_scale (hk : 2 ≤ k) :
     (∑ e : (mkNetwork G hk).Item, (mkNetwork G hk).d e) ≤ (scale k G.N) ^ 54 :=
   le_trans (mkNetwork_sum_d_le G hk)
-    (mul_le_pow_of_le_pow (a := 16) (b := 38) rfl (mkNetwork_card_le_scale G hk)
+    (mul_le_pow_of_le_pow (a := 16) (b := 38) rfl (radixQ_le k G.N hk)
       (mkNetwork_sizeBound_le G hk))
 
 /-! ### The bounds as `f (k) · poly (N)` -/

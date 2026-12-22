@@ -61,9 +61,9 @@ variable {k : ℕ} (G : PartiteGraph k)
 
 /-- The shape of the network of `G`: all color pairs, enumerated as the injectors, and the
 carry range. -/
-def mkShape (hk : 2 ≤ k) : Shape k G where
+noncomputable def mkShape (hk : 2 ≤ k) : Shape k G where
   m := Fintype.card (Pair k)
-  ord := Fintype.equivFin (Pair k)
+  ord := (Fintype.equivFin (Pair k)).symm
   U := radixU k G.N
   hk := hk
 
@@ -72,13 +72,13 @@ theorem mkShape_card (hk : 2 ≤ k) : (mkShape G hk).m = Fintype.card (Pair k) :
 theorem mkShape_U (hk : 2 ≤ k) : (mkShape G hk).U = radixU k G.N := rfl
 
 theorem mkShape_m_le (hk : 2 ≤ k) : (mkShape G hk).m ≤ k ^ 2 :=
-  m_le_sq _ hk (mkShape_card G hk)
+  m_le_sq _ (mkShape_card G hk)
 
 theorem Amax_radix : Amax G (radixB k G.N) = radixA k G.N := rfl
 
 /-- **The network of the record exists for every `k`-partite graph with `k ≥ 2`**, with the
 explicit radices. -/
-def mkNetwork (hk : 2 ≤ k) : Network k G where
+noncomputable def mkNetwork (hk : 2 ≤ k) : Network k G where
   toShape := mkShape G hk
   B := radixB k G.N
   C := radixC k G.N
@@ -108,6 +108,7 @@ def mkNetwork (hk : 2 ≤ k) : Network k G where
     show 2 * (∑ a : Fin (mkShape G hk).m, Fintype.card (Edge (G := G) (mkShape G hk) a)) + 2 <
       radixH k G.N
     have h := sum_card_Edge_le (mkShape G hk) (mkShape_m_le G hk)
+    have h2 : 2 * k ^ 2 * G.N ^ 2 = 2 * (k ^ 2 * G.N ^ 2) := by ring
     unfold radixH
     omega
   hW := by
@@ -117,8 +118,8 @@ def mkNetwork (hk : 2 ≤ k) : Network k G where
       (mkShape_m_le G hk)
     rw [Amax_radix, mkShape_U G hk] at h
     refine lt_of_le_of_lt h ?_
-    unfold radixQ radixP radixW
-    omega
+    unfold radixW radixQ radixP
+    exact Nat.lt_succ_self _
 
 theorem mkNetwork_U (hk : 2 ≤ k) : (mkNetwork G hk).U = radixU k G.N := rfl
 
@@ -172,9 +173,9 @@ theorem mcliqueCount_eq_crtLift (hk : 2 ≤ k) :
     ∃ (p : Fin k → ℕ) (hp : ∀ i, (p i).Prime) (hinj : Function.Injective p),
       (∀ i, p i ≤ 2 ^ k * primeBound (mkNetwork G hk)) ∧
       crtLift p (fun i => @decoder k G (mkNetwork G hk) (p i) ⟨hp i⟩
-        (extensionCount (mkNetwork G hk).src (mkNetwork G hk).dst (mkNetwork G hk).d
+        (OracleResidue.extensionCount (mkNetwork G hk).src (mkNetwork G hk).dst (mkNetwork G hk).d
           (mkNetwork G hk).T (p i))) hp hinj = mcliqueCount G :=
-  exists_primes_eq_crtLift _ hk (mkNetwork_U_pos G hk)
+  exists_primes_eq_crtLift _ (by omega) (mkNetwork_U_pos G hk)
 
 end Network
 
