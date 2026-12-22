@@ -81,7 +81,7 @@ theorem expand {s : E → Prop} {r : Option E → Prop}
   have a := direct (p := splitEdge p i) (s := r) (some e) (hs e he)
   by_cases hi : e = i
   · subst e
-    simp only [splitEdge, ite_eq_left rfl] at a
+    simp only [splitEdge] at a
     exact a.trans (direct (p := splitEdge p i) (s := r) none (hb he))
   · simpa [splitEdge,hi] using a
 
@@ -97,7 +97,7 @@ theorem splitGreedy {w : E → W} {s : E → Prop} (g : Greedy p w s)
         · exact (he.2 rfl).elim
         · by_cases eq : e = i
           · subst e
-            simp only [splitEdge, ite_eq_left rfl]
+            simp only [splitEdge]
             exact .refl
           · simp only [splitEdge, ite_eq_right eq]
             exact direct e ⟨he.1,eq⟩
@@ -118,7 +118,7 @@ theorem splitGreedy {w : E → W} {s : E → Prop} (g : Greedy p w s)
         (fun _ he => he) (fun he => ⟨trivial, he.2.trans hb⟩) (g.span j)
       by_cases eq : j = i
       · subst j
-        simp only [splitEdge, ite_eq_left rfl, score]
+        simp only [splitEdge, score]
         exact a.trans (reversePath (direct (p := splitEdge p i)
           (s := fun e => extend s e ∧ w i ≤ score w b e) none ⟨trivial,hb⟩))
       · simpa [splitEdge,eq,score] using a
@@ -132,8 +132,9 @@ theorem recompress (s : E → Prop) (w : E → W) {b : W} (hb : w i ≤ b)
   constructor
   · intro h
     exact contract p i (s := fun e => s e ∧ t ≤ w e) (fun _ he => he) h
-  · exact expand p i (fun _ he => he) (fun he => ⟨trivial,he.2.trans hb⟩)
+  · exact expand p i (s := fun e => s e ∧ t ≤ w e) (r := fun e => extend s e ∧ t ≤ score w b e) (fun _ he => he) (fun he => ⟨trivial,he.2.trans hb⟩)
 
+omit [LinearOrder W] [DecidableEq E] in
 /-- A selected-type loss is detected exactly by the compressed test. -/
 theorem lost_iff (s : E → Prop) (w : E → W) (b : W) (selected : W → Prop) :
     (∃ e, ¬ extend s e ∧ selected (score w b e)) ↔
