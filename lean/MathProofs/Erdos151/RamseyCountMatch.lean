@@ -13,7 +13,7 @@ refuted (`Cnt.Dead.image`). The enumeration with
 fixed degrees therefore needs one representative and one renaming per profile
 (`Cnt.matchAll`), not the list of all images of the representatives. When every
 profile of the enumeration is matched, no labeling with these sizes of the
-private groups and these labels of at least three marks passes (`Cnt.Group.no_labeling`). -/
+private groups and these labels of at least three marks passes (`Cnt.Group.no_labeling_seven`). -/
 noncomputable section
 open Finset
 open scoped Classical
@@ -402,7 +402,7 @@ theorem Cnt.triples_nodup : (Prof.labs.drop 15).Nodup := Prof.labs_nodup.sublist
 
 theorem Cnt.mem_triples : ∀ c : Finset (Fin 6), c.card = 3 → c ∈ Prof.labs.drop 15 := by decide +kernel
 
-/-- The key of a labeling: the sizes of the classes of the labels of at most three marks. -/
+/-- The key of a labeling: the sizes of all 64 label classes. -/
 def Cnt.key (L : Fin 34 → Finset (Fin 6)) : ℕ :=
   Cnt.packL 256 (Cnt.allLabels.map fun c => (Finset.mask c, (cls L c).card))
 
@@ -422,7 +422,7 @@ theorem Cnt.dig_key (L : Fin 34 → Finset (Fin 6)) (c : Finset (Fin 6)) :
   exact (Cnt.dig_packL_mem 256 (by norm_num) _ hnd hd (Finset.mask c, (cls L c).card)
       (List.mem_map.mpr ⟨c, Cnt.mem_allLabels c, rfl⟩)).symm
 
-/-- The packed blank, private groups and labels of three marks. -/
+/-- The packed blank, private groups and labels of at least three marks. -/
 def Cnt.base (t : ℕ) (v : List ℕ) (ts : List ℕ) : ℕ :=
   t + (v.getD 0 0 * 256 + v.getD 1 0 * 256 ^ 2 + v.getD 2 0 * 256 ^ 4 + v.getD 3 0 * 256 ^ 8 +
     v.getD 4 0 * 256 ^ 16 + v.getD 5 0 * 256 ^ 32) + (ts.map fun b => 256 ^ b).sum
