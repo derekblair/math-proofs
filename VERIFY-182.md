@@ -339,7 +339,9 @@ In an earlier separate Lean evaluation, duplicate neighbor lists on a three-vert
 
 ## Reproduction and evidence
 
-Tranche 23 verified the Lean sources of `613eb948eb1275249108c02b5dec897e8bd27bdb` on nibbles on 2026-12-22. All 152 archived inputs matched. The fresh build used two workers with asynchronous elaboration disabled. SevenProduct and CandidateIndex contributed 48 and 37 declarations respectively. The results table below reports tranche 23.
+Tranche 24 verified the Lean inputs of `100f1b3ad10ca7e0536d4750922771416aa579b0` on nibbles on 2026-12-22. The fresh archive started at `0f9330a258`. The aggregate caught a name collision between SlotSelection and ArchivedSieve. After renaming the new helper to winnerOrder, I replaced and rebuilt only SlotSelection before compiling the aggregate and audit and replaying the full family. All 154 inputs matched the corrected commit. Both stages held the shared build lock, with two workers and asynchronous elaboration disabled for compilation. SlotSelection contributed 78 declarations and SevenWords 52. The table reports tranche 24.
+
+Tranche 23 verified the Lean sources of `613eb948eb1275249108c02b5dec897e8bd27bdb` on nibbles on 2026-12-22. All 152 archived inputs matched. The fresh build used two workers with asynchronous elaboration disabled. SevenProduct and CandidateIndex contributed 48 and 37 declarations respectively.
 
 Tranche 22 verified the Lean inputs of `6e7c6b9db405c61e4567263841c5b22c86fca0b2` on nibbles on 2026-12-22. The fresh archive began at `11965e1121`. Before the affected files compiled, Singular and the audit were updated from `ad6e1214cf`, then WordBudget and the audit from `6e7c6b9db4`. All 150 inputs matched that last commit byte for byte. The family tree is `84fd810dc9d941be760cdee1d569501745dcd9f5` and the audit blob is `83c52d3eee9399316881c7e8c923c15daa23876f`. The build used two workers with asynchronous elaboration disabled. Singular contributes 34 declarations and WordBudget adds one theorem.
 
@@ -374,13 +376,13 @@ I compiled the Git archive of `5814485b2c8e12aa5257a8360fbfd56277ad0f93` on nibb
 | Check | Result |
 |---|---|
 | Pins | Elan Lean 4.35.0, commit `eb6cafb7290e8bd5f2937522d8d804f58f02bafc`. Mathlib `56a005855ea17e0b0958f73ec801ae140b0a1679`. All nine read-only package checkouts matched the manifest and had no tracked differences. Their compiled libraries were read in place from the package checkouts of another worktree. |
-| Source scan | All 150 Lean files in the PR diff against master `0129199622de0fe1223425348c5cbc4f51086f3b`, including the audit, umbrella and preserved research proof. No proof placeholders or native decision shortcuts found. A scan of those files for `sorry`, `admit`, `native_decide`, `implemented_by`, `extern`, `@[csimp]`, `unsafe` and `axiom` outside the axiom-printing commands had no hits. |
-| Fresh compilation | The research source, 146 family modules, aggregate and audit passed in a fresh output directory with `--trust=0 -DwarningAsError=true`. |
-| Dependency audit | 1,101 explicit axiom reports, plus one in the research source. Of the 1,101, 978 use all three standard axioms, 69 use `propext` and `Quot.sound`, 43 use only `propext` and 11 use none. The traversal found 147 modules, 6,346 declarations and 4,014 theorems. The only axioms were `propext`, `Classical.choice` and `Quot.sound`. |
-| Kernel replay | The missing-module negative control failed as expected. `leanchecker -v MathProofs.DyadicRank` exited 0 in 271 seconds on one core with 5,126,396 kB maximum RSS. Its replay list matched all 147 expected names exactly. |
-| Paper | 38 letter pages, 221,227 bytes. Both clean renders under the lock matched the committed PDF byte for byte. All three passed libqpdf checks. All 19 fonts are embedded. No overfull or underfull boxes. Pages 1 through 37 were unchanged at 40 dpi. Page 38 was visually checked. |
-| Paper SHA-256 | `fe88c6854d8dbf2d3385dd155829696c34eff09e04c80744899f6c4f2ee44dd9` |
-| LaTeX SHA-256 | `f5330ee7d55c5420b20b105b1ff15c2f9a53076d7b08fe759607e0baa1af2969` |
+| Source scan | All 152 Lean files in the PR diff against master `0129199622de0fe1223425348c5cbc4f51086f3b`, including the audit, umbrella and preserved research proof. No proof placeholders or native decision shortcuts found. A scan of those files for `sorry`, `admit`, `native_decide`, `implemented_by`, `extern`, `@[csimp]`, `unsafe` and `axiom` outside the axiom-printing commands had no hits. |
+| Fresh compilation | The research source, 148 family modules, aggregate and audit passed in a fresh output directory with `--trust=0 -DwarningAsError=true`. |
+| Dependency audit | 1,124 explicit axiom reports, plus one in the research source. Of the 1,124, 1,001 use all three standard axioms, 69 use `propext` and `Quot.sound`, 43 use only `propext` and 11 use none. The traversal found 149 modules, 6,482 declarations and 4,090 theorems. The only axioms were `propext`, `Classical.choice` and `Quot.sound`. |
+| Kernel replay | The missing-module negative control failed as expected. `leanchecker -v MathProofs.DyadicRank` exited 0 in 290 seconds on one core with 4,702,676 kB maximum RSS. Its replay list matched all 149 expected names exactly. |
+| Paper | 39 letter pages, 225,623 bytes. Both clean renders under the lock matched the committed PDF byte for byte. All three passed libqpdf checks. All 19 fonts are embedded. No overfull or underfull boxes. Pages 1 through 37 were unchanged at 40 dpi. Pages 38 and 39 were visually checked. |
+| Paper SHA-256 | `20cd969b2b6253f4e37cb78b77e91cece8b32b16aa869e3ec2baab27b3f88175` |
+| LaTeX SHA-256 | `d2e6796b45f2e1cb9eb7bcb556d0c0a0bebd9bf9f9f680539d4e96dfeb5f7aba` |
 
 The [paper instructions](preprints/dyadic-rank/README.md) reproduce the PDF. Builds used the shared exclusive lock and a 100 GiB free-space floor. To reproduce the family check, let `S` be an empty absolute scratch directory and `PKGS` a directory holding the nine verified package checkouts at the pinned revisions, with their compiled libraries. Run from the repository root.
 
