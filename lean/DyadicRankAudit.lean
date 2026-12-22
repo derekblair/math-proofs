@@ -2191,6 +2191,12 @@ example : DyadicRank.Sparse.sharedColumnsOf 3 6 [5] (fun _ : Bool => [true]) 0 [
 #print axioms DyadicRank.PanelDet.odd_ok
 #print axioms DyadicRank.PanelDet.allCost_le
 
+#print axioms DyadicRank.PanelVote.trial_ok
+#print axioms DyadicRank.PanelVote.rational
+#print axioms DyadicRank.PanelVote.flags_eq
+#print axioms DyadicRank.PanelVote.flags_cost
+#print axioms DyadicRank.PanelVote.compareRows_ok
+
 open Lean
 
 #eval show CoreM Unit from do
@@ -2212,7 +2218,7 @@ open Lean
           used := used.insert ax
         checked := checked + 1
       IO.println s!"{m} {data.constNames.size}"
-  unless modules == 164 && checked > 0 do
+  unless modules == 165 && checked > 0 do
     throwError "Unexpected scope: {modules} modules with {checked} declarations"
   IO.println s!"MODULES={modules} DECLARATIONS={checked} THEOREMS={theorems}"
   IO.println s!"AXIOMS={used.size} NONSTANDARD=0"
