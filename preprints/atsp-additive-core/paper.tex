@@ -582,6 +582,18 @@ of length $G_j$ relocated by $qc_j$ cells. This gives the original
 packed image in at most $2(k+1)(w+1)+qc_k+G_j$ steps. The writer
 still contains the gate alternatives and their offsets.
 
+A second writer separates relocation from gate selection. For
+$c_j=B+Sj$ and an existing payload of $g$ bits in a buffer of
+$M\ge qc_j+g$ cells, it shifts by $qS2^i$ for each set bit $i$
+of $j$, then by $qB$. Each pass copies downwards from the highest
+source address, so the source and destination may overlap. Writing
+the rank prefix afterwards gives the numbered image in at most
+$w(M+1)+M+(k+1)(1+2w)+qc_k$ steps, preserving the control word.
+For the candidate test, $B$ counts the fixed input bits and $S=n+a$.
+Selecting the unshifted gates first adds $k+2kw+G_j+k+1$ steps.
+The maximum rank table, thresholds and gate choices remain in the
+code. This removes the separate relocation for each choice.
+
 Stored calls share search nets across levels, one fallback across
 recovery branches and two arithmetic bodies across midpoint nodes
 and fallback guesses. An extension of the cell machine executes calls
