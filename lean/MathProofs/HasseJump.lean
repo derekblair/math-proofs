@@ -21,3 +21,4 @@ import MathProofs.HasseJump.Treewidth
 import MathProofs.HasseJump.Preprocess
 import MathProofs.HasseJump.Automatic
 import MathProofs.HasseJump.Validation
+import MathProofs.HasseJump.Cancellation
