@@ -60,7 +60,7 @@ def coded : PartiteGraph k where
   code i a := (encode read z (e.symm i) a).val + 1
   code_pos _ _ := Nat.succ_pos _
   code_le i a := (encode read z (e.symm i) a).isLt
-  code_inj i := fun _ _ h => encode_inj read z _ (Fin.ext (Nat.succ.inj h))
+  code_inj _ := fun _ _ h => encode_inj read z _ (Fin.ext (Nat.succ.inj h))
 
 theorem coded_count : Nat.card (ColoredClique (Dom S m n) (scope read) (copies _ _ z)) =
     mcliqueCount (coded read z e) :=
