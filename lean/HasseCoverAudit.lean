@@ -54,6 +54,8 @@ import HasseActiveCensus
 import HassePointDispatch
 import HasseSlotFrames
 import HasseSeededSolver
+import HasseShiftSweep
+import HasseRootCount
 
 /-! Run against fresh copies of the two standalone report trees.
 Only declarations owned by the listed modules enter the totals. -/
@@ -115,7 +117,7 @@ open Lean
     `HasseGridSize, `HassePairs, `HasseController,
     `HasseStage, `HasseConsumer, `HassePoints,
     `HasseLagrange, `HasseLagrangeTime, `HasseEvaluation,
-    `HassePointReader, `HassePointEvaluation, `HassePointStack, `HasseEmptyWidth, `HasseEmptyMount, `HasseEmptyBounds, `HasseChildFrame, `HasseFrameSolve, `HasseFrameSamples, `HasseFrameWidth, `HasseSampleSweep, `HasseSampleRound, `HasseSweepBound, `HasseSweepMount, `HasseSweepStage, `HasseWidthBuilder, `HasseUnaryPower, `HasseScale, `HassePointSolver, `HasseEmptyOperands, `HasseEmptyKernel, `HasseEmptyTime, `HasseActiveCensus, `HassePointDispatch, `HasseSignedOffsets, `HasseSlotFrames, `HasseSeededSolver]
+    `HassePointReader, `HassePointEvaluation, `HassePointStack, `HasseEmptyWidth, `HasseEmptyMount, `HasseEmptyBounds, `HasseChildFrame, `HasseFrameSolve, `HasseFrameSamples, `HasseFrameWidth, `HasseSampleSweep, `HasseSampleRound, `HasseSweepBound, `HasseSweepMount, `HasseSweepStage, `HasseWidthBuilder, `HasseUnaryPower, `HasseScale, `HassePointSolver, `HasseEmptyOperands, `HasseEmptyKernel, `HasseEmptyTime, `HasseActiveCensus, `HassePointDispatch, `HasseSignedOffsets, `HasseSlotFrames, `HasseSeededSolver, `HasseBankSweep, `HasseTupleFrames, `HasseShiftSweep, `HasseRootCount]
   let mut seen : Std.HashSet Name := {}
   let mut used : Std.HashSet Name := {}
   let mut entries := 0
@@ -1556,3 +1558,11 @@ open Lean
 #print axioms HasseCounting.Stack.SampleSweep.withSlot_runs
 #print axioms HasseCounting.Stack.SampleSweep.initSlots_runs
 #print axioms HasseCounting.Stack.SampleSweep.headline_of_seeded
+#print axioms HasseCounting.Stack.SampleSweep.roundDigits
+#print axioms HasseCounting.Stack.SampleSweep.roundDegree
+#print axioms HasseCounting.Stack.SampleSweep.bankSweep_runs
+#print axioms HasseCounting.Stack.SampleSweep.park_runs
+#print axioms HasseCounting.Stack.SampleSweep.recall_runs
+#print axioms HasseCounting.Stack.SampleSweep.shiftSweep_runs
+#print axioms HasseCounting.Stack.SampleSweep.rootCount_runs
+#print axioms HasseCounting.Stack.SampleSweep.counted_ready
