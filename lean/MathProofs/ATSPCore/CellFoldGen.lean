@@ -90,4 +90,71 @@ lemma foldBit_eq (n : ℕ) (x : Code I Unit k) :
       omega
   · exact (image_output (foldNet port f z n) k o x).symm
 
+variable [Fintype I] [Emit.Enum I]
+
+abbrev FoldRoom (I : Type) (k : ℕ) := (ℕ ⊕ Unit) ⊕ Code I Unit (k+1)
+
+def threshold (j : ℕ) : FoldRoom I k := .inl (.inl (2*j))
+
+def foldWriter (k : ℕ) : Cmd (FoldRoom I k) :=
+  each (Emit.Enum.items (Atom I Unit (k+1))) fun a =>
+    .gate (foldBit port f z (codeOf a)) (threshold (slotIndex (codeOf a)))
+      (threshold (slotIndex (codeOf a) - 1)) (.inr (codeOf a))
+
+/-- Input bits occupy the threshold bank at odd indices, workspace at even indices. -/
+def foldGen (k w : ℕ) : Cmd (FoldRoom I k) :=
+  .seq (binaryCmd (fun i => .inl (.inl (2*i))) (.inl (.inr ())) (k+1)
+    ((List.range w).map fun i => .inl (.inl (2*i+1)))) (foldWriter port f z k)
+
+theorem foldGen_size (k w : ℕ) :
+    (foldGen port f z k w).size ≤ 2*(k+1)+1 + w*(4*(k+1)+2) +
+      2*netSize (Fintype.card I) 1 (k+1) + 2 := by
+  unfold foldGen foldWriter
+  simp only [Cmd.size, size_each_gate, Emit.Enum.count, atom_count, Fintype.card_unit]
+  have h := size_binary (A := FoldRoom I k) (fun i => .inl (.inl (2*i))) (.inl (.inr ())) (k+1)
+    ((List.range w).map fun i => .inl (.inl (2*i+1)))
+  rw [List.length_map, List.length_range] at h
+  omega
+
+def arityBits (I : Type) (k w : ℕ) : List (FoldRoom I k) :=
+  (List.range w).map fun i => .inl (.inl (2*i+1))
+
+theorem foldGen_run (k w : ℕ) (s : Store (FoldRoom I k))
+    (n : ℕ) (hn : number ((arityBits I k w).map s) = n) (fit : n ≤ k) :
+    ∃ s' t, Runs (foldGen port f z k w) s s' t ∧
+      t ≤ k+1 + w*(2*(k+1)) + netSize (Fintype.card I) 1 (k+1) ∧
+      (∀ x, s' (.inr x) = image (k+1) (foldNet port f z n) x) ∧
+      (∀ i, s' (.inl (.inl (2*i+1))) = s (.inl (.inl (2*i+1)))) ∧
+      (foldNet port f z n).ops.length ≤ k+1 := by
+  let carry : FoldRoom I k := .inl (.inr ())
+  have inj : ∀ i j, threshold (I := I) (k := k) i = threshold j → i = j := by
+    simp [threshold]
+  have lanes : ∀ a ∈ arityBits I k w, Lane threshold carry a := by
+    intro a ha
+    obtain ⟨i,_,rfl⟩ := List.mem_map.mp ha
+    exact ⟨inj, fun _ => by simp [threshold, carry],
+      fun j => by simp [threshold]; omega, by simp [carry]⟩
+  obtain ⟨u,t,run,ht,val,keep⟩ := binary_run (k+1) inj _ lanes s
+  rw [hn] at val
+  simp only [arityBits, List.length_map, List.length_range] at ht
+  obtain ⟨v,wr,out,far⟩ := each_gates (Emit.Enum.items (Atom I Unit (k+1)))
+    (fun a => foldBit port f z (codeOf a)) (fun a => threshold (slotIndex (codeOf a)))
+    (fun a => threshold (slotIndex (codeOf a) - 1))
+    (fun a => (Sum.inr (codeOf a) : FoldRoom I k)) Emit.Enum.nodup
+    (fun _ _ _ _ ne => ⟨fun h => ne (codeOf_inj (Sum.inr.inj h)),
+      by simp [threshold], by simp [threshold]⟩) u
+  refine ⟨v,_,run.seq wr,?_,fun x => ?_,fun i => ?_,?_⟩
+  · rw [Emit.Enum.count, atom_count, Fintype.card_unit]
+    omega
+  · have h := out (atomOf x) (Emit.Enum.full _)
+    rw [codeOf_atomOf] at h
+    have hj : slotIndex x < k+1 := by
+      rcases x with ⟨j,_⟩ | _
+      · exact j.isLt
+      · exact Nat.zero_lt_succ _
+    rw [h, val _ hj, val _ (by omega), foldBit_eq]
+  · rw [far _ (fun _ _ => by simp)]
+    exact keep _ (fun j _ => by simp [threshold]; omega) (by simp [carry])
+  · simpa [foldNet, foldOps] using fit
+
 end ATSPCore.Build
