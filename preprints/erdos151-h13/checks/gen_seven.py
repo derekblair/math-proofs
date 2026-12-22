@@ -225,6 +225,42 @@ def quadruples(target):
             print(name, len(cases), "groups,", n, "ordered profiles")
 
 
+def equivalent_pairs(target):
+    """Transport the anchor certificates along permutations preserving private sizes."""
+    from itertools import combinations
+
+    sources = [("distinct", 1), ("overlap", 11), ("last", 21), ("disjoint", 29),
+               ("outer", 48), ("middle", 62), ("anchor", 65)]
+    triples = sorted(combinations(cover.MARKS, 3), key=cover.mask)
+    for j, v in enumerate(cover.sorted_vectors(19)):
+        if j not in (1, 4, 5):
+            continue
+        perms = [f for f in cover.PERMS if all(v[f[a]] == v[a] for a in cover.MARKS)]
+
+        def orbit(pair):
+            return min(tuple(sorted(cover.mask([f[a] for a in t]) for t in pair)) for f in perms)
+
+        pending = [pair for pair in combinations(triples[1:], 2) if orbit(pair)[0] == 7]
+        for label, first in sources:
+            data = json.loads((HERE / f"seven_{label}.json").read_text())
+            reps = [(i, labs, leaf) for i, (g, labs, leaf) in enumerate(data, first * cover.PER)
+                    if tuple(g) == v]
+            seen = {orbit([t for t in labs if len(t) == 3]) for _, labs, _ in reps}
+            pairs = [pair for pair in pending if orbit(pair) in seen]
+            pending = [pair for pair in pending if pair not in pairs]
+            if not pairs:
+                continue
+            tag = "Move" + label.title()
+            cases = [([6 + (a == i) for a in cover.MARKS], pair)
+                     for pair in pairs for i in cover.MARKS]
+            text, n = cover.module(3, j, v, reps, cases=cases, counts=(7, 19, 37),
+                                   suffix="_" + tag.lower())
+            name = f"RamseyCover131T3V{j:02d}{tag}"
+            (target / f"{name}.lean").write_text(text)
+            print(name, len(cases), "groups,", n, "profiles")
+        assert not pending
+
+
 if __name__ == "__main__":
     main(Path(sys.argv[1]))
     labels = [(0, 1, 2), (0, 1, 3)]
@@ -257,3 +293,4 @@ if __name__ == "__main__":
           lambda j: [[t, t] for t in [(0, 1, 5), (3, 4, 5)]])
     twin_placements(Path(sys.argv[1]))
     quadruples(Path(sys.argv[1]))
+    equivalent_pairs(Path(sys.argv[1]))
