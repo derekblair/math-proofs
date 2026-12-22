@@ -36,9 +36,24 @@ theorem row_sum (h : Slot K → ℕ) (t : Fin K) :
   simp
   omega
 
+/-- The cap occupies position zero in the optional endpoint index. -/
+def columnIndex (k : ℕ) : Column k ≃ Fin (width k) :=
+  (Equiv.sumCongr (finSuccEquiv k).symm (Equiv.refl (Fin k))).trans
+    (finSumFinEquiv.trans (finCongr (width_eq k).symm))
+
+def slotIndex (k : ℕ) : Slot k ≃ Fin (k * (k + 1)) :=
+  (Equiv.prodCongr (Equiv.refl (Fin k)) (finSuccEquiv k).symm).trans finProdFinEquiv
+
+/-- Slot tests, register tests and additions occupy successive ranges. -/
+def factorIndex (k : ℕ) : Factor (Slot k) (k * width k) ≃ Fin (5*k^2 + 3*k + 1) :=
+  let m := k * width k
+  let vars := (Equiv.sumCongr (slotIndex k) (Equiv.refl (Fin (m+1)))).trans finSumFinEquiv
+  (Equiv.sumCongr vars (Equiv.refl (Fin m))).trans
+    (finSumFinEquiv.trans (finCongr (by dsimp [m]; rw [width_eq]; ring)))
+
 def cell (i : Fin (K * width K)) : Fin K × Column K :=
   let z : Fin K × Fin (width K) := finProdFinEquiv.symm i
-  (z.1, (Fintype.equivFin (Column K)).symm z.2)
+  (z.1, (columnIndex K).symm z.2)
 
 def lookup (i : Fin (K * width K)) := slot (cell i).1 (cell i).2
 
@@ -58,7 +73,7 @@ theorem block_sum (t : Fin K) :
     (∑ j ∈ range (width K), cost src dst d D (width K * t.val + j)
       (input lookup x (width K * t.val + j))) =
       1 + exponent src dst d D (fun s => (x s).val) t := by
-  rw [← row_sum, ← Fin.sum_univ_eq_sum_range, ← Equiv.sum_comp (Fintype.equivFin (Column K)).symm]
+  rw [← row_sum, ← Fin.sum_univ_eq_sum_range, ← Equiv.sum_comp (columnIndex K).symm]
   refine sum_congr rfl fun j _ => ?_
   let i : Fin (K * width K) := finProdFinEquiv (t,j)
   have hi : i.val = width K * t.val + j.val := Nat.add_comm _ _

@@ -19,7 +19,7 @@ def unary : Var (Slot K) (K * width K) → Fin (n+1) → ZMod p
 def queryGraph (n p : ℕ) [Fact p.Prime] : PartiteGraph (5*K^2 + 3*K + 1) :=
   graph (Dom (Slot K) (K * width K) n) (scope lookup)
     (copies _ _ (weight lookup (cost src dst d D) (unary (p := p) src dst d)))
-    (Fintype.equivFinOfCardEq factor_count)
+    (factorIndex K)
 
 set_option maxHeartbeats 1600000 in
 theorem graph_residue (hn : K + ((∑ t, D t) + ∑ e, d e) ≤ n) :
