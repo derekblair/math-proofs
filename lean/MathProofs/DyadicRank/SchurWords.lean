@@ -13,7 +13,7 @@ variable {p b n : ℕ} [Fact p.Prime]
 abbrev Kernel := (m : ℕ) → Sq ℕ (2^m) → Sq ℕ (2^m) → Sq ℕ (2^m)
 
 variable (K : Kernel)
-def Correct (p : ℕ) : Prop :=
+abbrev Correct (p : ℕ) : Prop :=
   ∀ m (A B : Sq (ZMod p) (2^m)), K m (words A) (words B) = words (A*B)
 
 def complement (b p m : ℕ) (E B C D : Sq ℕ (2^m)) :=
@@ -28,7 +28,7 @@ def assemble (b p m : ℕ) (E B C F : Sq ℕ (2^m)) :=
 theorem complement_ok (hk : Correct K p) (hp : p ≤ 2^b) (m : ℕ) (E B C D : Sq (ZMod p) (2^m)) :
     complement K b p m (words E) (words B) (words C) (words D) =
       words (D - C * E * B) := by
-  simp only [complement,show ∀ m (A B : Sq (ZMod p) (2^m)), K m (words A) (words B) = words (A*B) from hk,sub_ok hp]
+  simp only [complement,hk,sub_ok hp]
 
 theorem assemble_ok (hk : Correct K p) (hp : p ≤ 2^b) (m : ℕ) (A B C D : Sq (ZMod p) (2^m))
     (ha : A.det ≠ 0) (hs : (D - C * A⁻¹ * B).det ≠ 0) :
@@ -41,7 +41,7 @@ theorem assemble_ok (hk : Correct K p) (hp : p ≤ 2^b) (m : ℕ) (A B C D : Sq 
   have h := invOf_fromBlocks₁₁_eq A B C D
   simp only [invOf_eq_nonsing_inv] at h
   have hz : (0 : Sq ℕ (2^m)) = words (0 : Sq (ZMod p) (2^m)) := by ext; simp [words]
-  simp only [h,assemble,hz,show ∀ m (A B : Sq (ZMod p) (2^m)), K m (words A) (words B) = words (A*B) from hk,add_ok hp,sub_ok hp,zero_sub,Matrix.mul_assoc]
+  simp only [h,assemble,hz,hk,add_ok hp,sub_ok hp,zero_sub,Matrix.mul_assoc]
   ext (i|i) (j|j) <;> rfl
 
 def solve (b p : ℕ) : (m : ℕ) → Sq ℕ (2^m) → ℕ × Sq ℕ (2^m)
