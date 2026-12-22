@@ -1,8 +1,8 @@
 # Counting linear extensions near Hasse star forests
 
-[Paper (8 pages)](paper.pdf) · [TeX](paper.tex) · [Lean](../../lean/MathProofs/HasseStarForest/OracleResidue.lean) · [Volume](../../lean/MathProofs/HasseStarForest/OraclePolytope.lean) · [Stanley](../../lean/MathProofs/HasseStarForest/StanleyIdentity.lean) · [Network](../../lean/MathProofs/HasseStarForest/CliqueNetworkBijection.lean) · [Residue](../../lean/MathProofs/HasseStarForest/CliqueNetworkResidue.lean) · [Proof map](../../lean/docs/hasse-star-forest-linear-extensions.md) · [Verification](../../VERIFY-194.md)
+[Paper (9 pages)](paper.pdf) · [TeX](paper.tex) · [Lean](../../lean/MathProofs/HasseStarForest/OracleResidue.lean) · [Volume](../../lean/MathProofs/HasseStarForest/OraclePolytope.lean) · [Stanley](../../lean/MathProofs/HasseStarForest/StanleyIdentity.lean) · [Network](../../lean/MathProofs/HasseStarForest/CliqueNetworkBijection.lean) · [Residue](../../lean/MathProofs/HasseStarForest/CliqueNetworkResidue.lean) · [Reconstruction](../../lean/MathProofs/HasseStarForest/CliqueNetworkQuerySize.lean) · [Proof map](../../lean/docs/hasse-star-forest-linear-extensions.md) · [Verification](../../VERIFY-194.md)
 
-A [research record](../../research/reports/2026-11-29-hasse-star-forest-hardness/README.md) writes a reduction making the exact counting of linear extensions **#W[1]-hard** under FPT Turing reductions even when a supplied set of $O(k^2)$ anchors deletes the undirected Hasse graph down to a disjoint union of stars. The written proof is not a Lean theorem. This paper records what is checked: its **analytic step**, including the volume of the order polytope and Stanley's identity, and its **combinatorial half**, the network of the reduction and the bijection between its conserving subsets and the multicolored cliques, without hypotheses.
+A [research record](../../research/reports/2026-11-29-hasse-star-forest-hardness/README.md) writes a reduction making the exact counting of linear extensions **#W[1]-hard** under FPT Turing reductions even when a supplied set of $O(k^2)$ anchors deletes the undirected Hasse graph down to a disjoint union of stars. The written proof is not a Lean theorem. This paper records what is checked: its **analytic step**, including the volume of the order polytope and Stanley's identity, its **combinatorial half**, the network of the reduction and the bijection between its conserving subsets and the multicolored cliques, and its **reconstruction**, the explicit network of every graph with its size bounds, the prime search and the Chinese remainder lift that recovers $k!$ times the number of $k$-cliques, without hypotheses.
 
 Items are arcs between anchors with positive sizes; the query poset has an anchor chain, one root per item with private predecessors, and padded private labels below each anchor. Fixing the anchors, the order polytope's volume times the product of the item sizes is one polynomial $F$ integrated over the ordered anchor simplex. The kernel checks, for every finite item set:
 
@@ -16,10 +16,12 @@ Items are arcs between anchors with positive sizes; the query poset has an ancho
 * **Theorem G.** For every network of the reduction — the serial injectors with carries, the pair nodes and the color nodes, built from a $k$-partite graph with the tags, payloads and radices of the record — a subset of items conserves if and only if it is the subset of a multicolored clique: the source item, and for every injector its real edge, its residual carry and the two candidates, and one selector per color; $4m+k+1$ items in all.
 * **Theorem H.** The signed count of a network is $(-1)^{4m+k+1}$ times the number of multicolored cliques.
 * **Theorem I.** The hypotheses of Theorems B, C and E hold for every network, so for every prime $p>K$ with $T+1+\sum d<p$ the number of linear extensions of the query poset is $(-1)^{4m+k+1}$ times the number of multicolored cliques times $(K!\prod d)^{-1}u\pmod p$, for a unit $u$ with $n!=p^Ku$.
+* **Theorem J.** For a simple graph $H$ on $n$ vertices, the $k$-partite graph of $k$ labeled copies of its vertices, with the pairs of distinct adjacent vertices between any two copies, has exactly $k!$ times as many multicolored cliques as $H$ has $k$-cliques.
+* **Theorem K.** With $S=2(k+1)(N+1)^2$ and $k\ge2$, explicit radices give a network of every $k$-partite graph with code bound $N$: at most $S^{16}$ items, every size at most $S^{38}$, total size at most $S^{54}$, $K=k^2+1$ anchors. For every simple graph on $n$ vertices there are $k$ distinct primes above the prime bound and at most $2^kS^{56}$ ($N=n$) whose query posets have fewer than $2^kS^{59}$ labels and whose numbers of linear extensions, decoded by Theorem I, determine $k!$ times the number of $k$-cliques by the Chinese remainder lift.
 
-Every analytic step and the combinatorial half are checked without hypotheses. The parameter bounds of the reduction, its prime search and reconstruction, the passage from $k$-cliques to multicolored cliques (the factor $k!$ of the record), the completeness of the normal form and the #W[P] upper bound are written only.
+Every analytic step, the combinatorial half and the reconstruction are checked without hypotheses. Written only are the running time of the reduction (building the queries, finding the primes and computing the lift in FPT time), the treedepth and treewidth of the query posets, hence the #W[1]-hardness statement itself, the completeness of the normal form and the #W[P] upper bound.
 
-The first version of this note (17 December 2026) stated Theorem E with $\sum d$ in the place of $\prod d$ and under two hypotheses, in the paper and in the Lean definition `VolumeIdentity`; each item's root integral contributes $1/d_e$, so the factor is the product. The smallest fixture has one unit item and does not distinguish the two. The correction is recorded in the verification. The version of 20 December 2026 adds Theorems G, H and I and their four modules.
+The first version of this note (17 December 2026) stated Theorem E with $\sum d$ in the place of $\prod d$ and under two hypotheses, in the paper and in the Lean definition `VolumeIdentity`; each item's root integral contributes $1/d_e$, so the factor is the product. The smallest fixture has one unit item and does not distinguish the two. The correction is recorded in the verification. The version of 20 December 2026 adds Theorems G, H and I and their four modules; the version of 22 December 2026 adds Theorems J and K and their eleven modules.
 
 Eiben, Ganian, Kangas and Ordyniak (ESA 2016; Algorithmica 81, 2019) showed that counting linear extensions has no FPT algorithm by cover-graph treewidth unless W[1] = FPT, by a Turing reduction from the *decision* problem Equitable Coloring, and posed the sharpening to #W[1]-hardness and the status of larger parameters as questions. The record's reduction addresses those two questions; it is not refereed.
 
@@ -117,9 +119,48 @@ example {k : ℕ} {G : HasseStarForest.PartiteClique.PartiteGraph k}
   HasseStarForest.CliqueNetwork.extensionCount_residue_zmod net hU hKp hp
 ```
 
+Theorem J is `PartiteClique.mcliqueCount_ofSimpleGraph` and Theorem K is `CliqueNetwork.cliqueCount_reduction`, with the size bounds `mkNetwork_card_le_poly`, `mkNetwork_d_le_poly` and `mkNetwork_sum_d_le_poly`:
+
+```lean
+import MathProofs.HasseStarForest.CliqueNetworkQuerySize
+
+example {V : Type} [Fintype V] [DecidableEq V] (H : SimpleGraph V) (k : ℕ) :
+    HasseStarForest.PartiteClique.mcliqueCount (HasseStarForest.PartiteClique.ofSimpleGraph H k)
+      = k.factorial * HasseStarForest.PartiteClique.kcliqueCount H k :=
+  HasseStarForest.PartiteClique.mcliqueCount_ofSimpleGraph H k
+
+example {V : Type} [Fintype V] [DecidableEq V] (H : SimpleGraph V) {k : ℕ} (hk : 2 ≤ k) :
+    ∃ (p : Fin k → ℕ) (hp : ∀ i, (p i).Prime) (hinj : Function.Injective p),
+      (∀ i, HasseStarForest.CliqueNetwork.primeBound
+        (HasseStarForest.CliqueNetwork.mkNetwork
+          (HasseStarForest.PartiteClique.ofSimpleGraph H k) hk) < p i) ∧
+      (∀ i, p i ≤ 2 ^ k * (HasseStarForest.CliqueNetwork.scale k (Fintype.card V)) ^ 56) ∧
+      1 + 2 * (HasseStarForest.CliqueNetwork.mkNetwork
+        (HasseStarForest.PartiteClique.ofSimpleGraph H k) hk).m + k = k ^ 2 + 1 ∧
+      (∀ i, HasseStarForest.CliqueNetwork.oracleSize
+        (HasseStarForest.CliqueNetwork.mkNetwork
+          (HasseStarForest.PartiteClique.ofSimpleGraph H k) hk) (p i) <
+        2 ^ k * (HasseStarForest.CliqueNetwork.scale k (Fintype.card V)) ^ 59) ∧
+      k.factorial * HasseStarForest.PartiteClique.kcliqueCount H k =
+        HasseStarForest.ChineseRemainder.crtLift p (fun i =>
+          @HasseStarForest.CliqueNetwork.decoder k (HasseStarForest.PartiteClique.ofSimpleGraph H k)
+            (HasseStarForest.CliqueNetwork.mkNetwork
+              (HasseStarForest.PartiteClique.ofSimpleGraph H k) hk) (p i) ⟨hp i⟩
+            (HasseStarForest.OracleResidue.extensionCount
+              (HasseStarForest.CliqueNetwork.mkNetwork
+                (HasseStarForest.PartiteClique.ofSimpleGraph H k) hk).src
+              (HasseStarForest.CliqueNetwork.mkNetwork
+                (HasseStarForest.PartiteClique.ofSimpleGraph H k) hk).dst
+              (HasseStarForest.CliqueNetwork.mkNetwork
+                (HasseStarForest.PartiteClique.ofSimpleGraph H k) hk).d
+              (HasseStarForest.CliqueNetwork.mkNetwork
+                (HasseStarForest.PartiteClique.ofSimpleGraph H k) hk).T (p i))) hp hinj :=
+  HasseStarForest.CliqueNetwork.cliqueCount_reduction H hk
+```
+
 ## Rebuilding the paper
 
-The diagram is drawn with raw PDF operators inside the TeX source. The paper is LaTeX with Latin Modern fonts, built here with Tectonic 0.17.0 in untrusted mode from a local copy of its file bundle. Two fresh builds with a fixed timestamp produced identical eight-page PDFs, also identical to the committed file. From this directory, let `S` be a fresh absolute scratch directory on the project volume, `T` the Tectonic executable and `C` a cached bundle directory for `TECTONIC_CACHE_DIR`.
+The diagram is drawn with raw PDF operators inside the TeX source. The paper is LaTeX with Latin Modern fonts, built here with Tectonic 0.17.0 in untrusted mode from a local copy of its file bundle. Two fresh builds with a fixed timestamp produced identical nine-page PDFs, also identical to the committed file. From this directory, let `S` be a fresh absolute scratch directory on the project volume, `T` the Tectonic executable and `C` a cached bundle directory for `TECTONIC_CACHE_DIR`.
 
 ```bash
 set -euo pipefail
@@ -145,17 +186,17 @@ exec 9<&-
 
 | File | SHA-256 |
 |---|---|
-| [paper.tex](paper.tex) | `2dc01bde115e7c2f070d165b170ad5e189e964b6d7e0e50524fc5b419523e8cb` |
-| [paper.pdf](paper.pdf) | `d4e9230743551f4871af4dec1d6ac184ad8103a6e137f8c09090c1245607f5fa` |
+| [paper.tex](paper.tex) | `db1087ff68e435180a93d398a1cb86acdd89c2009c9eb4acafe33054103c228d` |
+| [paper.pdf](paper.pdf) | `1b90c6507cefddf3ed67035222e21bf8281e33bbb381e6cc9a14639fe137dadd` |
 
 ## Citation
 
 ```bibtex
 @misc{mathproofs2026hassestarforest,
   author = {{Math Proofs project}},
-  title = {Counting Linear Extensions near Hasse Star Forests: the Analytic Step and the Network, Checked in Lean},
+  title = {Counting Linear Extensions near Hasse Star Forests: the Analytic Step, the Network and the Reconstruction, Checked in Lean},
   year = {2026},
-  note = {Preprint, 20 December 2026, math-proofs PR \#194},
+  note = {Preprint, 22 December 2026, math-proofs PR \#194},
   url = {https://github.com/derekblair/math-proofs/pull/194}
 }
 ```
