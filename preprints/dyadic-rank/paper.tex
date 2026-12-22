@@ -2130,8 +2130,8 @@ For positive outer dimensions $a_0,c_0$, the total is at most
  \qquad(\code{SevenProduct.grid\_rate}).
 \]
 This covers $w=\log_2 7<3$. It counts ring operations with sharing.
-Word implementation, operand construction, movement and control for
-this recursion remain open.
+Section 35 implements the arithmetic on residue words. Operand
+construction, movement and control remain open.
 
 \head{Merging identifiers.}
 Concatenate the two candidate arrays and process the list from right
@@ -2142,6 +2142,65 @@ searches use at most $L(L-1)/2$ equality comparisons since the retained
 suffix never exceeds the suffix scanned so far (\code{Cache.merge\_spec}).
 Array lookup and first position in the list are inverse on these keys
 (\code{Cache.positions}). This gives a concrete order for a merge.
-Connecting it to the ballot and its board layout still requires a proof
-that the selected rows use consistent indices.
+
+\page{Word grids, selection and reconstruction}
+\begingroup\small
+\head{Seven products on words.}
+Let $p\le 2^b$ be prime. Supply entries as representatives in
+$[0,p)$. Write $A=2(b+1)$ and $M=4(b+1)b$ for the column counts
+of modular addition and multiplication. Subtraction multiplies the
+second argument by $p-1$ before adding it, at cost $P=M+A$ even
+in characteristic two. The scalar base case multiplies two words.
+At each split the ten input combinations and eight output combinations
+of Section 34 use twelve additions and six subtractions. With shared
+products the static column budget satisfies
+\[
+ U(0)=M,\qquad U(j+1)=7U(j)+(12A+6P)4^j,\qquad U(j)\le PT(j).
+\]
+The word recursion agrees entrywise with multiplication over the field
+by induction on the split depth (\code{SevenWords.mul\_ok}).
+Padding commutes with taking representatives. Thus for $a,c,d>0$,
+the grid reads back the representatives of the rectangular multiply-add.
+With $m=\lceil\log_2 d\rceil$, the budget per tile is $U(m)+Ad^2$.
+For $w\ge0$ and $2^w\ge7$, the grid budget is at most
+\[
+ 7\cdot 2^w P\lceil a/d\rceil\lceil c/d\rceil d^w
+ \qquad (\code{SevenWords.seven\_bound}).
+\]
+The readback lemma accepts any correct square word routine. A per-tile
+bound $Kd^w$ including accumulation gives the same grid estimate with
+$K$ in place of $7\cdot 2^wP$. No such routine below $\log_2 7$
+is established here. These are arithmetic schedules on supplied words.
+
+\head{Selection in array order.}
+Use the positions of Section 34 on both axes of the overlap square.
+The row-major map is a bijection, so summing the reads or columns of
+the packed queries gives the original double sum. Decode the shared
+square for the modular trials, then filter the input array by membership
+in the winning set. Each winner is an input key. Filtering therefore
+preserves distinctness and returns precisely the voted set. Induction
+over the two children gives the original selected set and all three
+charges for reads, adder columns and algebra (\code{Cache.tree\_spec}).
+For distinct initial keys, duplicate elimination uses at most twice
+the read count in equality tests (\code{Cache.tree\_tests}). A merge
+with $u$ distinct keys receives at most $2u$ keys and reads at least
+$u^2$ times. On a resident panel use the distinct source rows and winning
+columns for both the overlap rectangle and the signed coefficients.
+Reading the board gives the Gram determinant and the integer table of
+the selected rows (\code{Cache.slotBoard\_spec}). Trial enumeration,
+membership, index searches and physical storage still need a joint cost.
+
+\head{Reconstruction at all primes.}
+For a projection of width $d$ and entry radius $B$, take the list
+$\operatorname{moduli}(1,B)$, independent of the determinant.
+At each prime reduce the Gram entries and use the uniform adjugate
+of Section 33. Multiplication by the reduced overlap rectangle gives
+the numerator modulo that prime, including when the Gram matrix is
+singular (\code{Bits.uniformFeed\_spec}). The product exceeds $2B$.
+For $\ell$ primes of at most $b$ bits at the proved word width,
+mixed-radix recovery at width $b\ell+1$ returns the signed numerator
+with the entry charge of Section 32 (\code{Bits.recoverAny\_spec}).
+This alternative concerns the numerator. Evaluating a quotient in
+a field still requires an invertible denominator.
+\endgroup
 \end{document}
