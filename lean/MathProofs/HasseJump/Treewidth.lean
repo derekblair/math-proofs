@@ -1,4 +1,5 @@
 import MathProofs.HasseJump.Hardness
+import MathProofs.HasseJump.Universe
 
 /-! # Rooted tree decompositions and Hasse treewidth
 
@@ -133,5 +134,57 @@ theorem tw_liftCode (P : PosetCode) :
   rcases h with h | h
   · exact ((rel_liftCode P x y).mp h.1).2.2.imp_right Or.inl
   · exact ((rel_liftCode P y x).mp h.1).2.2.imp Eq.symm Or.inr
+
+/-- A compatible schedule may order vertices with the same home arbitrarily.
+Every scheduled ancestor must have its home on the path to the root. -/
+def FollowsHomes (D : Decomposition G t) (S : Schedule V) : Prop :=
+  ∀ p ∈ S, ∀ y ∈ p.2, Anc D.forest.parent (D.home p.1) (D.home y)
+
+omit [Fintype V] in
+theorem schedule_bag_bound [DecidableEq V] (D : Decomposition G t)
+    {parent : V → Option V} {S : Schedule V} (hs : IsSched parent S)
+    (hf : FollowsHomes D S) {x : V} {a : List V} (hp : (x, a) ∈ S) :
+    a.length + 1 ≤ D.height * (t + 1) := by
+  classical
+  let := D.finite
+  let := Fintype.ofFinite D.Node
+  let A := ancestorBag D.forest (D.home x)
+  have sub : (x :: a).toFinset ⊆ A.biUnion D.bag := by
+    intro y hy
+    refine mem_biUnion.mpr ⟨D.home y, (mem_ancestorBag _ _ _).mpr ?_, D.occurs _⟩
+    rcases List.mem_cons.mp (List.mem_toFinset.mp hy) with rfl | h
+    · exact .refl
+    · exact hf _ hp y h
+  have nd : (x :: a).Nodup :=
+    List.nodup_cons.mpr ⟨not_mem_chain_of_sched hs hp, chain_nodup_of_sched hs (hs.chain _ hp)⟩
+  calc
+    a.length + 1 = (x :: a).toFinset.card := (List.toFinset_card_of_nodup nd).symm
+    _ ≤ (A.biUnion D.bag).card := card_le_card sub
+    _ ≤ ∑ i ∈ A, (D.bag i).card := card_biUnion_le
+    _ ≤ ∑ _i ∈ A, (t + 1) := sum_le_sum fun i _ => D.small i
+    _ = A.card * (t + 1) := by simp
+    _ ≤ _ := Nat.mul_le_mul_right _ ((card_ancestorBag _ _).trans (D.forest.depth_le _))
+
+theorem runSched_time_of_decomposition (M : CostModel) :
+    ∃ (time : SchedIn → ℕ) (C E : ℕ), M.Runs runSched time ∧
+      ∀ (q : SchedIn) {n t : ℕ} {G : Fin n → Fin n → Prop} (D : Decomposition G t)
+        {parent : Fin n → Option (Fin n)} {S : Schedule (Fin n)},
+        IsSched parent S → FollowsHomes D S → q.1.2 = mapS Fin.val S →
+        time q ≤ C * ((Q (D.height * (t + 1) - 1 + 2) + 1) * (csize q.1 + 1)) ^ E := by
+  obtain ⟨time, C, E, hr, ht⟩ := runSched_time M
+  refine ⟨time, C, E, hr, ?_⟩
+  intro q n t G D parent S hs hf he
+  have hd : depth q.1 ≤ D.height * (t + 1) - 1 := by
+    unfold depth
+    rw [he]
+    apply maxList_le
+    intro k hk
+    obtain ⟨p, hp, rfl⟩ := List.mem_map.mp hk
+    obtain ⟨⟨x,a⟩, ha, rfl⟩ := List.mem_map.mp hp
+    simp only [List.length_map]
+    have := schedule_bag_bound D hs hf ha
+    omega
+  exact (ht q).trans (Nat.mul_le_mul_left _ (Nat.pow_le_pow_left
+    (Nat.mul_le_mul_right _ (Nat.add_le_add_right (Q_mono (Nat.add_le_add_right hd 2)) 1)) E))
 
 end HasseJump
