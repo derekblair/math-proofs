@@ -329,23 +329,26 @@ for the right length. Thus \code{TileController.compile\_spec} recovers the
 schedule in at most $n\ell(n)+2pb^2+b+5b\max(n-1,0)$ adder columns,
 excluding width arithmetic, wiring, storage and tile execution.
 
-Each displayed charge is at most $SR^e$. In the first case use
-$R\le R^t$ and $S\le R^s$. In the second use $S\le R^t$ and $R\le R^s$.
-The node sizes sum to at most $n$ on each level. The resulting bound
-$HnR^e$ is \code{treeCharge\_le}. With rounded tile counts and an
-assigned cost $d^w$ per square product of side $d$, \code{treeTiles\_le}
-gives $4HnR^e$ for one schedule per split. For three paths, $e=w$.
+Each charge is at most $SR^e$ (use $S\le R^s$ in case one and
+$S\le R^t$ in case two). Sizes sum to at most $n$ per level.
+Thus \code{treeCharge\_le} gives $HnR^e$ and \code{treeTiles\_le}
+gives $4HnR^e$ after rounding at $d^w$ per square. For three paths $e=w$.
 
-\head{Conditional conclusion.} Suppose the raw ordered lists yield
-certified factors and all required modular path products, including
-diagonals, in $\soft(mr+nr^w)$ bit operations. Suppose also that the
-chosen field routines attain the tile charges up to logarithmic factors,
-and that sufficiently many good primes, signed reconstruction and
-output conversion fit that budget for fixed patterns with integer
-weights of polylogarithmic bit length. Then this accounting gives
-$\soft(mr+nr^E)$, with the same exponent for the biclique recurrence
-since $e$ is nondecreasing in $p$. These hypotheses are open in Lean.
-The following sections give partial results on these steps.
+\head{Executing the grid.} At $w=3$ supply one $AB+C$ per split with
+outer dimensions $a,b'$ and inner dimension $d$. Repeat the last row
+or column in unused lanes. Quotient and remainder by $d$ recover each
+entry from the nested arrays (\code{TileGrid.eval\_correct}). For a prime
+at most $2^u$, each square costs $d^3\,\mathrm{macCost}\,u$ adder columns,
+hence at most $4HnR^e\,\mathrm{macCost}\,u$ in all
+(\code{eval\_compile\_le}). This excludes forming operands, indexing and traffic.
+
+\head{Conditional conclusion.} Suppose raw ordered lists yield certified
+factors and modular paths including diagonals in $\soft(mr+nr^w)$ bit
+operations. Assume the tile charges up to logarithms and enough good
+primes, signed reconstruction and output conversion within budget for
+fixed patterns and polylogarithmic weight lengths. This gives
+$\soft(mr+nr^E)$, also for the biclique recurrence since $e$ is
+nondecreasing in $p$. These hypotheses remain open in Lean.
 
 \page{Discovering factors and applying a hierarchy}
 
