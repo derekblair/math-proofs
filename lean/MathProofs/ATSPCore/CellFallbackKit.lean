@@ -64,4 +64,69 @@ theorem fallback_optimizes (o : Emit.Order V) (c : Arithmetic e) {j : ℕ}
     Fallback.minimum_unique a.w (Fallback.optimum a.w a₀) valid]
   rfl
 
+/-- Each node names at most three cells, even counting the input cells. -/
+lemma Cmd.card_cells_le_size_mul {A : Type} [DecidableEq A] (p : Cmd A) :
+    p.cells.card ≤ 3 * p.size := by
+  induction p with
+  | nop => simp [cells]
+  | gate f a b c =>
+    simp only [cells,size]
+    have := card_insert_le a ({b,c} : Finset A)
+    have := card_insert_le b ({c} : Finset A)
+    simp only [card_singleton] at *
+    omega
+  | seq p q hp hq =>
+    simp only [cells,size]
+    have := card_union_le p.cells q.cells
+    omega
+  | test a p q hp hq =>
+    simp only [cells,size]
+    have := card_insert_le a (p.cells ∪ q.cells)
+    have := card_union_le p.cells q.cells
+    omega
+  | loop k a p hp =>
+    simp only [cells,size]
+    have := card_insert_le a p.cells
+    omega
+
+variable [Emit.Enum V] [Emit.Enum I] [DecidableEq I]
+
+/-- Recovery with no kit hypothesis. The charge conservatively includes both branches. -/
+theorem cell_recover_fallback (I : Type) [Fintype I] [Emit.Enum I] [DecidableEq I]
+    (b : ℕ) (o : Emit.Order V) (J K : ℕ) :
+    let e := recoverWidth n₀ b
+    let j := recoverDepth n₀
+    let opt : ℕ → Cmd (RunCell V I b e) := fun _ => fallFirst I o (arithmetic e) j
+    let C := fallCode n₀ e n₀ j + 2
+    (recoverCmd o J K (arithmetic e) j opt).size ≤
+      recoverCode n₀ (Fintype.card I) b J K e j C ∧
+    (recoverWork (recoverCmd o J K (arithmetic e) j opt)).card ≤
+      frontCells n₀ (Fintype.card I) b + fallCells n₀ e n₀ j + selCells n₀ e +
+        n₀ * (3 * C) ∧
+    ∀ (a : Instance V I b) (s : Store (RunCell V I b e)), Loaded V I b a (fun z => s (.inl z)) →
+      let depth := (depthWord V I b J).map fun z => s (.inl z)
+      let budget := (budgetWord V I b K).map fun z => s (.inl z)
+      let t := cap V (Meter.number depth)
+      let d := min (Meter.number budget) n₀
+      let g := obstructionGates n₀ (Fintype.card I) b t
+      let r := (searchBits o (oracleNet V I b t) (fields a) (Meter.number budget)).value
+      ∃ s' u, Runs (recoverCmd o J K (arithmetic e) j opt) s s' u ∧
+        (∀ l, s' (answerAt l) = packed e (optimizeAfter a (Meter.number depth) r) l) ∧
+        (if ∃ S, Fits (a.N.Admits a.w (Meter.number depth)) univ (Meter.number budget) S then
+          Answer a.w (optimizeAfter a (Meter.number depth) r)
+        else optimizeAfter a (Meter.number depth) r = none) ∧
+        u ≤ frontFee n₀ (Fintype.card I) b J K + (7*n₀+7) * time n₀ g t d + contFee n₀ e j +
+          (1 + fallTime n₀ e j) := by
+  let e := recoverWidth n₀ b
+  let j := recoverDepth n₀
+  let opt : ℕ → Cmd (RunCell V I b e) := fun _ => fallFirst I o (arithmetic e) j
+  have code : ∀ t, (opt t).size ≤ fallCode n₀ e n₀ j + 2 :=
+    fun _ => fallFirst_size o (arithmetic e) j
+  obtain ⟨hc,hr,run⟩ := cell_recover o J K opt _ code
+    (fallback_optimizes o _ (Nat.le_pow_clog (by norm_num) _) (fall_width n₀ b))
+  refine ⟨hc,hr.trans (Nat.add_le_add_left ?_ _),run⟩
+  have bound := sum_le_sum (s := range n₀) fun t _ =>
+    (opt t).card_cells_le_size_mul.trans (Nat.mul_le_mul_left 3 (code t))
+  simpa using bound
+
 end ATSPCore.Cells
