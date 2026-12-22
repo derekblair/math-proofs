@@ -33,6 +33,7 @@ import VertexCoverGap
 import WilsonLift
 import HasseLoops
 import HassePointEvaluation
+import HassePointStack
 
 /-! Run against fresh copies of the two standalone report trees.
 Only declarations owned by the listed modules enter the totals. -/
@@ -94,7 +95,7 @@ open Lean
     `HasseGridSize, `HassePairs, `HasseController,
     `HasseStage, `HasseConsumer, `HassePoints,
     `HasseLagrange, `HasseLagrangeTime, `HasseEvaluation,
-    `HassePointReader, `HassePointEvaluation]
+    `HassePointReader, `HassePointEvaluation, `HassePointStack]
   let mut seen : Std.HashSet Name := {}
   let mut used : Std.HashSet Name := {}
   let mut entries := 0
@@ -1390,3 +1391,24 @@ open Lean
 #print axioms HasseCounting.Stack.Reader.kept_length_eq
 #print axioms HasseCounting.Stack.Reader.retained_round
 #print axioms HasseCounting.Stack.Reader.retained_grid
+#print axioms HasseCounting.Stack.PointEval.Two.cloneWord
+#print axioms HasseCounting.Stack.PointEval.Two.eraseWord
+#print axioms HasseCounting.Stack.PointEval.Two.dot_runs
+#print axioms HasseCounting.Stack.PointEval.Two.writeCell
+#print axioms HasseCounting.Stack.PointEval.Two.transferWord
+#print axioms HasseCounting.Stack.PointEval.Two.step_runs
+#print axioms HasseCounting.Stack.PointEval.Two.numerator_eq
+#print axioms HasseCounting.Stack.PointEval.Two.successor
+#print axioms HasseCounting.Stack.PointEval.Two.levels_runs
+#print axioms HasseCounting.Stack.PointEval.Two.prepare_runs
+#print axioms HasseCounting.Stack.PointEval.Two.finish_runs
+#print axioms HasseCounting.Stack.PointEval.Two.emit_runs
+#print axioms HasseCounting.Stack.PointEval.Two.sweep_runs
+#print axioms HasseCounting.Stack.PointEval.Two.records_eq
+#print axioms HasseCounting.Stack.PointEval.Two.batch_runs
+#print axioms HasseCounting.Stack.PointEval.Two.evaluate_runs
+#print axioms HasseCounting.Stack.PointEval.Two.empty_point
+#print axioms HasseCounting.Stack.PointEval.Two.round_value
+#print axioms HasseCounting.Stack.PointEval.Two.fromMask_runs
+#print axioms HasseCounting.Stack.PointEval.Two.map_sum_bound
+#print axioms HasseCounting.Stack.PointEval.Two.fromMask_bound

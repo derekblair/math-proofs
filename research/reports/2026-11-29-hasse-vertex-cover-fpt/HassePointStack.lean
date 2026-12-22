@@ -4,11 +4,12 @@ import HassePointEvaluation
 namespace HasseCounting.Stack.PointEval.Two
 open Arith Routines
 
+set_option backward.isDefEq.respectTransparency false in
 inductive Reg
   | a | b | c | d | e | f | g
   | x | y | z | q | level | den | one | total | tmp | aux
   | left | right | save | base | nextX | nextY
-  | source | idx | count | width | point | tab | samples | size
+  | source | idx | count | pairWidth | point | tab | samples | size
   deriving DecidableEq, Fintype
 
 open Reg
@@ -18,13 +19,13 @@ def alu : Wiring Reg := ⟨a,b,c,d,e,f,g⟩
 local notation:max v "[" k " ↦ " t "]" => Function.update v k t
 
 theorem cloneWord (A B : Reg) (h : [A,B,tmp,aux].Nodup)
-    (w : ℕ) (i : ℤ) {v : Store Reg} (ha : v A = enc w i) (hb : v B = [])
-    (ht : v tmp = []) (hu : v aux = []) :
+    (w : ℕ) (i : ℤ) {v : Store Reg} (ha : v A = enc w i) (hb : v B = List.nil)
+    (ht : v tmp = List.nil) (hu : v aux = List.nil) :
     Runs (copyWord A B tmp aux) v (v[B ↦ enc w i]) (3*w+3) := by
   exact (copyWord_runs h ht hu).congr (by rw [ha,hb,List.append_nil]) (by rw [ha,enc_length])
 
 theorem eraseWord (A : Reg) (w : ℕ) (i : ℤ) {v : Store Reg} (ha : v A = enc w i) :
-    Runs (dropAll A) v (v[A ↦ []]) (w+1) :=
+    Runs (dropAll A) v (v[A ↦ List.nil]) (w+1) :=
   (dropAll_eq _ ha).congr rfl (by rw [enc_length])
 
 def dotFlow : Flow Reg :=
@@ -39,8 +40,8 @@ set_option maxRecDepth 4096
 
 theorem dot_runs (w : ℕ) (i j p r : ℤ) {v : Store Reg}
     (hx : v x = enc w i) (hy : v y = enc w j) (hz : v z = enc w p) (hq : v q = enc w r)
-    (hl : v left = []) (hr : v right = []) (ht : v tmp = []) (hu : v aux = [])
-    (hb : v total = []) (hc : alu.Clear v) :
+    (hl : v left = List.nil) (hr : v right = List.nil) (ht : v tmp = List.nil) (hu : v aux = List.nil)
+    (hb : v total = List.nil) (hc : alu.Clear v) :
     Runs dotFlow v (v[total ↦ enc w (i*p+j*r)]) (dotCost w) := by
   have h1 := cloneWord x left (by decide) w i hx hl ht hu
   have h2 := cloneWord y right (by decide) w j (v := v[left ↦ enc w i]) hy hr ht hu
@@ -83,28 +84,28 @@ def live (w n : ℕ) (p r i j l m t : ℤ) (v : Store Reg) : Store Reg
   | .den => enc w m
   | .total => enc w t
   | .one => enc w 1
-  | .width => unary w
+  | .pairWidth => unary w
   | .count => unary n
   | .point => v point
   | .tab => v tab
   | .samples => v samples
   | .size => v size
   | .idx => v idx
-  | _ => []
+  | _ => List.nil
 
 theorem writeCell (X Z C O : Reg) (h : (X :: save :: Z :: level :: C :: O :: tmp :: aux ::
     alu.list).Nodup) (w : ℕ) (i t p l m : ℤ) {v : Store Reg}
     (hx : v X = enc w i) (hb : v save = enc w t) (hz : v Z = enc w p)
-    (hl : v level = enc w l) (hc : v C = enc w m) (ho : v O = [])
-    (hu : alu.Clear v) (ht : v tmp = []) (ha : v aux = []) :
+    (hl : v level = enc w l) (hc : v C = enc w m) (ho : v O = List.nil)
+    (hu : alu.Clear v) (ht : v tmp = List.nil) (ha : v aux = List.nil) :
     Runs (cell alu X save Z level C O tmp aux) v
-      (v[C ↦ enc w (m*l)][save ↦ []][X ↦ []][O ↦ enc w (t+i*p*l)]) (cellCost w) :=
+      (v[C ↦ enc w (m*l)][save ↦ List.nil][X ↦ List.nil][O ↦ enc w (t+i*p*l)]) (cellCost w) :=
   (cell_runs alu X save Z level C O tmp aux h w i t p l m hx hb hz hl hc hu ht ha).congr
     (by rw [ho,List.append_nil]) rfl
 
 theorem transferWord (A B : Reg) (h : [A,B,tmp].Nodup) (w : ℕ) (i : ℤ) {v : Store Reg}
-    (ha : v A = enc w i) (hb : v B = []) (ht : v tmp = []) :
-    Runs (moveWord A B tmp) v (v[A ↦ []][B ↦ enc w i]) (2*w+2) :=
+    (ha : v A = enc w i) (hb : v B = List.nil) (ht : v tmp = List.nil) :
+    Runs (moveWord A B tmp) v (v[A ↦ List.nil][B ↦ enc w i]) (2*w+2) :=
   (moveWord_runs h _ ha ht).congr (by rw [hb,List.append_nil]) (by rw [enc_length])
 
 local macro "clear_unit" : tactic => `(tactic| (
@@ -118,16 +119,16 @@ theorem step_runs (w n : ℕ) (p r i j l m t : ℤ) (v : Store Reg) :
       (live w n p r (u+i*p*(l+1)) (u+j*r*(l+1)) (l+1) (m*(l+1)) u v) (stepCost w) := by
   let u := i*p+j*r
   let v0 := live w n p r i j l m t v
-  let v1 := v0[total ↦ []]
+  let v1 := v0[total ↦ List.nil]
   let v2 := v1[total ↦ enc w u]
   let v3 := v2[level ↦ enc w (l+1)]
   let v4 := v3[base ↦ enc w m]
   let v5 := v4[save ↦ enc w u]
-  let v6 := v5[base ↦ enc w (m*(l+1))][save ↦ []][x ↦ []][nextX ↦ enc w (u+i*p*(l+1))]
-  let v7 := v6[base ↦ []]
+  let v6 := v5[base ↦ enc w (m*(l+1))][save ↦ List.nil][x ↦ List.nil][nextX ↦ enc w (u+i*p*(l+1))]
+  let v7 := v6[base ↦ List.nil]
   let v8 := v7[save ↦ enc w u]
-  let v9 := v8[den ↦ enc w (m*(l+1))][save ↦ []][y ↦ []][nextY ↦ enc w (u+j*r*(l+1))]
-  let v10 := v9[nextX ↦ []][x ↦ enc w (u+i*p*(l+1))]
+  let v9 := v8[den ↦ enc w (m*(l+1))][save ↦ List.nil][y ↦ List.nil][nextY ↦ enc w (u+j*r*(l+1))]
+  let v10 := v9[nextX ↦ List.nil][x ↦ enc w (u+i*p*(l+1))]
   have h1 := eraseWord total w t (v := v0) rfl
   have h2 := dot_runs w i j p r (v := v1) rfl rfl rfl rfl rfl rfl rfl rfl rfl (by clear_unit)
   have h3 := incrFlow_runs alu (One := one) (C := level) (T := tmp) (T' := aux)
@@ -164,7 +165,7 @@ theorem numerator_eq (Z : Fin 2 → ℤ) (n : ℕ) (D : Fin 2 → Alphabet 1 →
     rw [Exec.point]
     simp [h, Exec.point, numerator]
   | succ s =>
-    exact point_pair D unitMass Z s (fun _ => by decide) hz P (by simpa using hp)
+    exact point_pair D unitMass Z s (fun _ => by simp [unitMass]) hz P (by simpa using hp)
 
 def atLevel (w n : ℕ) (Z : Fin 2 → ℤ) (s : ℕ) (v : Store Reg) :=
   live w n (Z 0) (Z 1) (nums unitMass Z s 0) (nums unitMass Z s 1)
@@ -218,22 +219,22 @@ theorem levels_runs (w n : ℕ) (Z : Fin 2 → ℤ) (v : Store Reg) :
 def entries (t : ℕ) : Fin 2 → ℤ := ![(t : ℤ), (t : ℤ)+t+1]
 
 def bank (W n : ℕ) (ts : List ℕ) (out old : List Bool) (k : ℕ) : Store Reg
-  | .width => unary W
+  | .pairWidth => unary W
   | .size => unary n
   | .samples => ulist ts
   | .tab => out
   | .den => old
   | .idx => unary k
-  | _ => []
+  | _ => List.nil
 
 def prepare : Flow Reg :=
   .seq (moveRun samples point) <| .seq (dropAll den) <|
-  .seq (natWordFlow alu width base point save one z tmp aux) <|
+  .seq (natWordFlow alu pairWidth base point save one z tmp aux) <|
   .seq (dropAll point) <| .seq (copyWord z left tmp aux) <| .seq (copyWord z right tmp aux) <|
-  .seq (addInto alu left right q tmp) <| .seq (oneWord width tmp one) <|
-  .seq (incrFlow alu one q tmp aux) <| .seq (oneWord width tmp x) <|
-  .seq (oneWord width tmp y) <| .seq (oneWord width tmp total) <|
-  .seq (oneWord width tmp den) <| .seq (zeroWord width tmp level) (copyWord size count tmp aux)
+  .seq (addInto alu left right q tmp) <| .seq (oneWord pairWidth tmp one) <|
+  .seq (incrFlow alu one q tmp aux) <| .seq (oneWord pairWidth tmp x) <|
+  .seq (oneWord pairWidth tmp y) <| .seq (oneWord pairWidth tmp total) <|
+  .seq (oneWord pairWidth tmp den) <| .seq (zeroWord pairWidth tmp level) (copyWord size count tmp aux)
 
 def prepCost (w n t : ℕ) :=
   2*(t+1) + (w+2) + (t*(9*(w+1)+10)+t+7*w+16) + 2*(3*(w+1)+3) +
@@ -241,16 +242,16 @@ def prepCost (w n t : ℕ) :=
 
 theorem prepare_runs (w n t k : ℕ) (ts : List ℕ) (out : List Bool) (old : ℤ) :
     Runs prepare (bank (w+1) n (t::ts) out (enc (w+1) old) k)
-      (atLevel (w+1) n (entries t) 0 (bank (w+1) n ts out [] k)) (prepCost w n t) := by
+      (atLevel (w+1) n (entries t) 0 (bank (w+1) n ts out List.nil k)) (prepCost w n t) := by
   let W := w+1
   let v := bank W n (t::ts) out (enc W old) k
   let v1 := v[samples ↦ ulist ts][point ↦ unary t]
-  let v2 := v1[den ↦ []]
+  let v2 := v1[den ↦ List.nil]
   let v3 := v2[z ↦ enc W t]
-  let v4 := v3[point ↦ []]
+  let v4 := v3[point ↦ List.nil]
   let v5 := v4[left ↦ enc W t]
   let v6 := v5[right ↦ enc W t]
-  let v7 := v6[left ↦ []][right ↦ []][q ↦ enc W ((t : ℤ)+t)]
+  let v7 := v6[left ↦ List.nil][right ↦ List.nil][q ↦ enc W ((t : ℤ)+t)]
   let v8 := v7[one ↦ enc W 1]
   let v9 := v8[q ↦ enc W ((t : ℤ)+t+1)]
   let v10 := v9[x ↦ enc W 1]
@@ -261,10 +262,10 @@ theorem prepare_runs (w n t k : ℕ) (ts : List ℕ) (out : List Bool) (old : �
   have h1 : Runs (moveRun samples point) v v1 (t+1) := by
     refine (moveRun_runs (A := samples) (B := point) (by decide) (s := v)
       (a := t) (r := ulist ts) rfl).congr ?_ rfl
-    change v[samples ↦ ulist ts][point ↦ unary t ++ []] = _
+    change v[samples ↦ ulist ts][point ↦ unary t ++ List.nil] = _
     rw [List.append_nil]
   have h2 := eraseWord den W old (v := v1) rfl
-  have h3 := natWordFlow_runs alu (W := width) (W' := base) (N := point) (N' := save)
+  have h3 := natWordFlow_runs alu (W := pairWidth) (W' := base) (N := point) (N' := save)
     (One := one) (C := z) (T := tmp) (T' := aux) (by decide) w t (s := v2)
     rfl rfl rfl rfl rfl rfl (by clear_unit) rfl rfl
   have h4 := dropAll_eq (A := point) (unary t) (s := v3) rfl
@@ -273,21 +274,21 @@ theorem prepare_runs (w n t k : ℕ) (ts : List ℕ) (out : List Bool) (old : �
   have h7 : Runs (addInto alu left right q tmp) v6 v7 (8*W+8) := by
     refine (addInto_runs alu (A := left) (B := right) (C := q) (T := tmp)
       (by decide) W t t (s := v6) rfl rfl (by clear_unit) rfl).congr ?_ rfl
-    rw [show v6 q = [] from rfl,List.append_nil]
-  have h8 := oneWord_runs (W := width) (W' := tmp) (A := one) (by decide) w (s := v7) rfl rfl rfl
+    rw [show v6 q = List.nil from rfl,List.append_nil]
+  have h8 := oneWord_runs (W := pairWidth) (W' := tmp) (A := one) (by decide) w (s := v7) rfl rfl rfl
   have h9 := incrFlow_runs alu (One := one) (C := q) (T := tmp) (T' := aux)
     (by decide) W ((t : ℤ)+t) (s := v8) rfl rfl (by clear_unit) rfl rfl
-  have h10 := oneWord_runs (W := width) (W' := tmp) (A := x) (by decide) w (s := v9) rfl rfl rfl
-  have h11 := oneWord_runs (W := width) (W' := tmp) (A := y) (by decide) w (s := v10) rfl rfl rfl
-  have h12 := oneWord_runs (W := width) (W' := tmp) (A := total) (by decide) w (s := v11) rfl rfl rfl
-  have h13 := oneWord_runs (W := width) (W' := tmp) (A := den) (by decide) w (s := v12) rfl rfl rfl
-  have h14 : Runs (zeroWord width tmp level) v13 v14 (3*W+2) := by
-    refine (zeroWord_runs (W := width) (W' := tmp) (A := level) (by decide) W (s := v13)
+  have h10 := oneWord_runs (W := pairWidth) (W' := tmp) (A := x) (by decide) w (s := v9) rfl rfl rfl
+  have h11 := oneWord_runs (W := pairWidth) (W' := tmp) (A := y) (by decide) w (s := v10) rfl rfl rfl
+  have h12 := oneWord_runs (W := pairWidth) (W' := tmp) (A := total) (by decide) w (s := v11) rfl rfl rfl
+  have h13 := oneWord_runs (W := pairWidth) (W' := tmp) (A := den) (by decide) w (s := v12) rfl rfl rfl
+  have h14 : Runs (zeroWord pairWidth tmp level) v13 v14 (3*W+2) := by
+    refine (zeroWord_runs (W := pairWidth) (W' := tmp) (A := level) (by decide) W (s := v13)
       rfl rfl).congr ?_ rfl
-    rw [show v13 level = [] from rfl,List.append_nil,← enc_zero]
+    rw [show v13 level = List.nil from rfl,List.append_nil,← enc_zero]
   have h15 := copyWord_runs (A := size) (B := count) (T := tmp) (T' := aux)
     (by decide) (s := v14) rfl rfl
-  rw [show v14 size = unary n from rfl,show v14 count = [] from rfl,List.append_nil,
+  rw [show v14 size = unary n from rfl,show v14 count = List.nil from rfl,List.append_nil,
     length_unary] at h15
   refine (h1.seq (h2.seq (h3.seq (h4.seq (h5.seq (h6.seq (h7.seq (h8.seq (h9.seq
     (h10.seq (h11.seq (h12.seq (h13.seq (h14.seq h15)))))))))))))).congr ?_ ?_
@@ -306,21 +307,21 @@ def record (W n t : ℕ) :=
   enc W t ++ enc W (numerator (entries t) n)
 
 theorem finish_runs (W n t k : ℕ) (ts : List ℕ) (out : List Bool) :
-    Runs finish (atLevel W 0 (entries t) n (bank W n ts out [] k))
+    Runs finish (atLevel W 0 (entries t) n (bank W n ts out List.nil k))
       (bank W n ts (record W n t ++ out) (enc W n.factorial) k) (9*W+9) := by
   let Z := entries t
-  let v := atLevel W 0 Z n (bank W n ts out [] k)
-  let v1 := v[total ↦ []][tab ↦ enc W (numerator Z n) ++ out]
-  let v2 := v1[z ↦ []][tab ↦ enc W t ++ (enc W (numerator Z n) ++ out)]
+  let v := atLevel W 0 Z n (bank W n ts out List.nil k)
+  let v1 := v[total ↦ List.nil][tab ↦ enc W (numerator Z n) ++ out]
+  let v2 := v1[z ↦ List.nil][tab ↦ enc W t ++ (enc W (numerator Z n) ++ out)]
   have h1 := moveWord_runs (A := total) (B := tab) (T := tmp) (by decide)
     (enc W (numerator Z n)) (s := v) rfl rfl
   have h2 := moveWord_runs (A := z) (B := tab) (T := tmp) (by decide)
     (enc W t) (s := v1) rfl rfl
   have h3 := eraseWord x W (nums unitMass Z n 0) (v := v2) rfl
-  have h4 := eraseWord y W (nums unitMass Z n 1) (v := v2[x ↦ []]) rfl
-  have h5 := eraseWord q W (Z 1) (v := v2[x ↦ []][y ↦ []]) rfl
-  have h6 := eraseWord level W n (v := v2[x ↦ []][y ↦ []][q ↦ []]) rfl
-  have h7 := eraseWord one W 1 (v := v2[x ↦ []][y ↦ []][q ↦ []][level ↦ []]) rfl
+  have h4 := eraseWord y W (nums unitMass Z n 1) (v := v2[x ↦ List.nil]) rfl
+  have h5 := eraseWord q W (Z 1) (v := v2[x ↦ List.nil][y ↦ List.nil]) rfl
+  have h6 := eraseWord level W n (v := v2[x ↦ List.nil][y ↦ List.nil][q ↦ List.nil]) rfl
+  have h7 := eraseWord one W 1 (v := v2[x ↦ List.nil][y ↦ List.nil][q ↦ List.nil][level ↦ List.nil]) rfl
   refine (h1.seq (h2.seq (h3.seq (h4.seq (h5.seq (h6.seq h7)))))).congr ?_
     (by simp only [enc_length]; ring)
   unfold record
@@ -337,7 +338,7 @@ theorem emit_runs (w n t k : ℕ) (ts : List ℕ) (out : List Bool) (old : ℤ) 
       (bank (w+1) n ts (record (w+1) n t ++ out) (enc (w+1) n.factorial) k)
       (emitCost w n t) :=
   (prepare_runs w n t k ts out old).seq
-    ((levels_runs (w+1) n (entries t) (bank (w+1) n ts out [] k)).seq
+    ((levels_runs (w+1) n (entries t) (bank (w+1) n ts out List.nil k)).seq
       (finish_runs (w+1) n t k ts out))
 
 def sweep : Flow Reg := .loop (peekCode samples) emit
@@ -348,8 +349,8 @@ def sweepCost (w n : ℕ) (ts : List ℕ) := (ts.map (fun t => emitCost w n t + 
 
 theorem sweep_runs (w n k : ℕ) (ts : List ℕ) (out : List Bool) (old : ℤ) :
     Runs sweep (bank (w+1) n ts out (enc (w+1) old) k)
-      (bank (w+1) n [] (records (w+1) n ts ++ out)
-        (enc (w+1) (if ts = [] then old else n.factorial)) k)
+      (bank (w+1) n List.nil (records (w+1) n ts ++ out)
+        (enc (w+1) (if ts = List.nil then old else n.factorial)) k)
       (sweepCost w n ts) := by
   induction ts generalizing old out with
   | nil =>
@@ -360,7 +361,7 @@ theorem sweep_runs (w n k : ℕ) (ts : List ℕ) (out : List Bool) (old : ℤ) :
   | cons t ts ih =>
     let v := bank (w+1) n (t::ts) out (enc (w+1) old) k
     have peek : execute (peekCode samples) v = (some true,v) := by
-      have ne : v samples ≠ [] := ulist_ne_nil (List.cons_ne_nil _ _)
+      have ne : v samples ≠ List.nil := ulist_ne_nil (List.cons_ne_nil _ _)
       cases he : v samples with
       | nil => contradiction
       | cons b bs =>
@@ -385,33 +386,33 @@ theorem records_eq (W n : ℕ) (ts : List ℕ) :
     have h : i < ts.reverse.length := by simpa using hi
     simp only [List.getElem_map,List.getElem_range,record,List.getD_eq_getElem _ _ h]
 
-def batch : Flow Reg := .seq (oneWord width tmp den) sweep
+def batch : Flow Reg := .seq (oneWord pairWidth tmp den) sweep
 
 theorem batch_runs (w n : ℕ) (ts : List ℕ) :
-    Runs batch (bank (w+1) n ts [] [] ts.length)
-      (bank (w+1) n [] (Lagrange.lagRecords (w+1) (fun i => ts.reverse.getD i 0)
+    Runs batch (bank (w+1) n ts List.nil List.nil ts.length)
+      (bank (w+1) n List.nil (Lagrange.lagRecords (w+1) (fun i => ts.reverse.getD i 0)
         (fun i => numerator (entries (ts.reverse.getD i 0)) n) ts.length).flatten
-        (enc (w+1) (if ts = [] then 1 else n.factorial)) ts.length)
+        (enc (w+1) (if ts = List.nil then 1 else n.factorial)) ts.length)
       (3*w+7 + sweepCost w n ts) := by
-  have h : Runs (oneWord width tmp den) (bank (w+1) n ts [] [] ts.length)
-      (bank (w+1) n ts [] (enc (w+1) 1) ts.length) (3*w+7) := by
-    refine (oneWord_runs (W := width) (W' := tmp) (A := den) (by decide) w
-      (s := bank (w+1) n ts [] [] ts.length) rfl rfl rfl).congr ?_ rfl
+  have h : Runs (oneWord pairWidth tmp den) (bank (w+1) n ts List.nil List.nil ts.length)
+      (bank (w+1) n ts List.nil (enc (w+1) 1) ts.length) (3*w+7) := by
+    refine (oneWord_runs (W := pairWidth) (W' := tmp) (A := den) (by decide) w
+      (s := bank (w+1) n ts List.nil List.nil ts.length) rfl rfl rfl).congr ?_ rfl
     funext A
     cases A <;> rfl
-  exact (h.seq (sweep_runs w n ts.length ts [] 1)).congr
+  exact (h.seq (sweep_runs w n ts.length ts List.nil 1)).congr
     (by rw [List.append_nil,records_eq]) rfl
 
 
 def evaluate : Flow Reg := .seq (transferAll source samples tmp) batch
 
 def input (W n : ℕ) (ts : List ℕ) :=
-  (bank W n [] [] [] ts.length)[source ↦ ulist ts]
+  (bank W n List.nil List.nil List.nil ts.length)[source ↦ ulist ts]
 
 def output (W n : ℕ) (ts : List ℕ) :=
-  bank W n [] (Lagrange.lagRecords W (fun i => ts.getD i 0)
+  bank W n List.nil (Lagrange.lagRecords W (fun i => ts.getD i 0)
     (fun i => numerator (entries (ts.getD i 0)) n) ts.length).flatten
-    (enc W (if ts = [] then 1 else n.factorial)) ts.length
+    (enc W (if ts = List.nil then 1 else n.factorial)) ts.length
 
 def cost (w n : ℕ) (ts : List ℕ) :=
   ((ts.map fun t => 2*t+4).sum + 1) + (3*w+7 + sweepCost w n ts.reverse)
@@ -421,10 +422,10 @@ theorem evaluate_runs (w n : ℕ) (ts : List ℕ) :
     Runs evaluate (input (w+1) n ts) (output (w+1) n ts) (cost w n ts) := by
   have h := transferAll_runs (A := source) (B := samples) (T := tmp)
     (by decide) (by decide) (by decide) ts (s := input (w+1) n ts) rfl rfl
-  have eq : (input (w+1) n ts)[source ↦ []][samples ↦
+  have eq : (input (w+1) n ts)[source ↦ List.nil][samples ↦
       ulist ts.reverse ++ input (w+1) n ts samples] =
-      bank (w+1) n ts.reverse [] [] ts.reverse.length := by
-    rw [show input (w+1) n ts samples = [] from rfl,List.append_nil,List.length_reverse]
+      bank (w+1) n ts.reverse List.nil List.nil ts.reverse.length := by
+    rw [show input (w+1) n ts samples = List.nil from rfl,List.append_nil,List.length_reverse]
     funext A
     cases A <;> rfl
   rw [eq] at h
@@ -432,13 +433,14 @@ theorem evaluate_runs (w n : ℕ) (ts : List ℕ) :
 
 open HasseVertexCoverFPT CoMoMGenericMinors CoMoMCoefficientGrowth
 
+set_option backward.isDefEq.respectTransparency false in
 theorem empty_point (I : Input) (t : ℕ) :
-    let cs : List (Vertex I) := []
+    let cs : List (Vertex I) := List.nil
     Exec.point (types cs.length) (perturb (HasseCounting.matrix (Exec.accept cs))
       (integerMatrix (fun i : Slot cs => i.val) (Exec.exponent (types cs.length))) t)
       (fun _ => 1) (fun a => (census (Exec.kind cs) a : ℤ)) =
       (numerator (entries t) I.n : ℚ) / I.n.factorial := by
-  let cs : List (Vertex I) := []
+  let cs : List (Vertex I) := List.nil
   let D := perturb (HasseCounting.matrix (Exec.accept cs))
     (integerMatrix (fun i : Slot cs => i.val) (Exec.exponent (types cs.length))) t
   have hz : ∀ k : Fin 2, D k (active J) = (entries t k : ℚ) := by
@@ -450,28 +452,77 @@ theorem empty_point (I : Input) (t : ℕ) :
       change _ < 1 at h
       omega
     rw [e]
-    fin_cases k
-    · change ((0 : ℤ) : ℚ) + t * ((1 : ℤ) : ℚ) = ((t : ℤ) : ℚ)
-      simp
-    · change ((1 : ℤ) : ℚ) + t * ((2 : ℤ) : ℚ) = (((t : ℤ)+t+1 : ℤ) : ℚ)
-      push_cast
-      ring
+    fin_cases k <;> norm_num [Grid.acceptZ, Grid.powerZ, cs, entries] <;> ring
   refine numerator_eq (entries t) I.n D hz (fun a => (census (Exec.kind cs) a : ℤ)) ?_
   have hm := census_mass (Exec.kind cs)
   unfold populationDegree at hm
-  rw [Finset.sum_eq_single (active J)] at hm
-  · simpa using congrArg (fun a : ℕ => (a : ℤ)) hm
+  rw [Finset.sum_eq_single (ι := Alphabet (types cs.length)) (active J)] at hm
+  · rw [vertex_card] at hm
+    exact congrArg (fun a : ℕ => (a : ℤ)) hm
   · intro a _ h
     exact False.elim (h ((Exec.number _).injective (Subsingleton.elim
       (α := Fin 1) _ _)))
   · simp
 
-theorem round_value (I : Input) (j t : ℕ) (h : Points.order I j = []) :
+theorem round_value (I : Input) (j t : ℕ) (h : Points.order I j = List.nil) :
     Exec.point (types (Points.order I j).length)
       (perturb (Points.roundD I j) (Points.roundB I j) t) (fun _ => 1) (Points.roundP I j) =
       (numerator (entries t) I.n : ℚ) / I.n.factorial := by
   unfold Points.roundD Points.roundB Points.roundP
   rw [h]
   exact empty_point I t
+
+/-- The mask and grid size occupy two registers reused by the level loop. -/
+def masked (W n G : ℕ) (f : ℕ → Bool) :=
+  (bank W n List.nil List.nil List.nil 0)[x ↦ Reader.bits f G][y ↦ unary G]
+
+def fromMask : Flow Reg :=
+  .seq (Reader.reader x y left source idx right) evaluate
+
+theorem fromMask_runs (w n G : ℕ) (f : ℕ → Bool) :
+    RunsLE fromMask (masked (w+1) n G f) (output (w+1) n (Reader.kept f G))
+      (Reader.readerCost G + cost w n (Reader.kept f G)) := by
+  let v := masked (w+1) n G f
+  have read := Reader.reader_runs (Mask := x) (G := y) (F := left) (P := source)
+    (C := idx) (T := right) (by decide) f G v rfl rfl rfl rfl
+  rw [show v source = List.nil from rfl,show v idx = List.nil from rfl,
+    List.append_nil,List.append_nil] at read
+  refine RunsLE.seq (read.congr rfl ?_ le_rfl) ((evaluate_runs w n (Reader.kept f G)).le le_rfl)
+  funext A
+  cases A <;> rfl
+
+def maskCost (w n G : ℕ) :=
+  Reader.readerCost G + (G*(2*G+4)+1 + (3*w+7 + (G*(emitCost w n G+1)+1)))
+
+theorem map_sum_bound (ts : List ℕ) (f : ℕ → ℕ) (b : ℕ) (h : ∀ t ∈ ts, f t ≤ b) :
+    (ts.map f).sum ≤ ts.length*b := by
+  induction ts with
+  | nil => simp
+  | cons t ts ih =>
+    rw [List.map_cons,List.sum_cons,List.length_cons,Nat.succ_mul,Nat.add_comm]
+    exact Nat.add_le_add (ih fun a ha => h a (List.mem_cons_of_mem _ ha))
+      (h t List.mem_cons_self)
+
+theorem fromMask_bound (w n G : ℕ) (f : ℕ → Bool) :
+    RunsLE fromMask (masked (w+1) n G f) (output (w+1) n (Reader.kept f G)) (maskCost w n G) := by
+  refine (fromMask_runs w n G f).mono ?_
+  have le : ∀ t ∈ Reader.kept f G, t ≤ G := by
+    intro t ht
+    obtain ⟨j,hj,_,rfl⟩ := Reader.mem_kept.mp ht
+    exact hj
+  have l := Reader.kept_length_le f G
+  have a := map_sum_bound (Reader.kept f G) (fun t => 2*t+4) (2*G+4)
+    (fun t ht => by have := le t ht; omega)
+  have b := map_sum_bound (Reader.kept f G).reverse (fun t => emitCost w n t+1)
+    (emitCost w n G+1) (by
+      intro t ht
+      have := le t (List.mem_reverse.mp ht)
+      unfold emitCost prepCost
+      gcongr)
+  rw [List.length_reverse] at b
+  have ha := a.trans (Nat.mul_le_mul_right _ l)
+  have hb := b.trans (Nat.mul_le_mul_right _ l)
+  unfold maskCost cost sweepCost
+  omega
 
 end HasseCounting.Stack.PointEval.Two
