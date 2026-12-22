@@ -241,5 +241,55 @@ theorem pts_crossing {R : α → List Port} {E : α → Network Port}
     (pts_portMem (pts_up r) PTS.snd.snd').not').of_eq fun a => ?_
   simp [crosses]
 
+abbrev Arc := Port × Port
+
+private def skipFirst (e : Arc) (q : Bool × List Arc) (a : Arc) :=
+  bif !q.1 && decide (a = e) then (true,q.2) else (q.1,a :: q.2)
+
+private theorem skip_spec (e : Arc) (l acc : List Arc) (b : Bool) :
+    (l.foldl (skipFirst e) (b,acc)).2 =
+      (if b then l else l.erase e).reverse ++ acc := by
+  induction l generalizing acc b with
+  | nil => cases b <;> simp
+  | cons a l ih =>
+    cases b <;> by_cases h : a = e <;>
+      simp [skipFirst,h,ih]
+
+private theorem erase_size (l : List Arc) (e : Arc) :
+    csize (l.erase e) ≤ csize l := by
+  by_cases h : e ∈ l
+  · have p := List.perm_cons_erase h
+    have eq : csize l = csize (e :: l.erase e) := by
+      rw [csize_list,csize_list,p.length_eq,(p.map csize).sum_eq]
+    rw [eq,csize_cons]
+    omega
+  · rw [List.erase_of_not_mem h]
+
+theorem pts_eraseArc {E : α → List Arc} {A : α → Arc} (e : PTS M E) (a : PTS M A) :
+    PTS M fun x => (E x).erase (A x) := by
+  have step : PTS M fun q : Arc × (Bool × List Arc) × Arc =>
+      skipFirst q.1 q.2.1 q.2.2 := by
+    have test : PTS M fun q : Arc × (Bool × List Arc) × Arc =>
+        decide (q.2.2 = q.1) := by
+      refine ((pts_portEq PTS.snd.snd'.fst' PTS.fst.fst').and'
+        (pts_portEq PTS.snd.snd'.snd' PTS.fst.snd')).of_eq fun q => ?_
+      apply Bool.eq_iff_iff.mpr
+      simp [Prod.ext_iff]
+    exact PTS.cond' (PTS.snd.fst'.fst'.not'.and' test)
+      ((PTS.const true).pair PTS.snd.fst'.snd')
+      (PTS.snd.fst'.fst'.pair (PTS.cons' PTS.snd.snd' PTS.snd.fst'.snd'))
+  have loop := pts_foldl_gen step a (PTS.const (false,[])) e (e.2.add (PolyIn.const 3))
+    fun x i _ => by
+      let q := ((E x).take i).foldl (skipFirst (A x)) (false,[])
+      change csize q ≤ csize (E x) + 3
+      have h : q.2 = (((E x).take i).erase (A x)).reverse := by
+        simp [q,skip_spec]
+      rw [show q = (q.1,q.2) from rfl,csize_prod,h,reverse_size]
+      have := csize_bool_le q.1
+      have := (erase_size _ (A x)).trans (take_size (E x) i)
+      omega
+  refine (pts_reverse loop.snd').of_eq fun x => ?_
+  simp [skip_spec]
+
 end Residual
 end HasseJump.Frontier
