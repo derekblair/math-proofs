@@ -211,6 +211,7 @@ Import `MathProofs.DyadicRank`. All results except the four-cycle block lemmas a
 | [UniformTable](../MathProofs/DyadicRank/UniformTable.lean) | Bits.uniformTable_spec | Bound all cubic feeds and laid mixed-radix recovery together for one numerator matrix. |
 | [WidthWords](../MathProofs/DyadicRank/WidthWords.lean) | TileController.reserve_eq, compileWords_spec, compileBits_spec | Count canonical bit lists and form the controller width. |
 | [FastSchur](../MathProofs/DyadicRank/FastSchur.lean) | Rank48.analyze48_ok, analysisCost_le | Use rank-48 multiplication in the Schur recursion and bound pairs of levels. |
+| [Quadrants](../MathProofs/DyadicRank/Quadrants.lean) | Quadrants.joint_ok, total_work, outer_ok, bitAll_ok | Compute unrestricted rank and generalized inverse on dyadic squares. Recover binary determinants and adjugates. |
 | [RankCertificate](../MathProofs/DyadicRank/RankCertificate.lean) | RankCertificate.complete, check_iff, inspect_ok | Check both rank inequalities, settle large deficits and fall back to general elimination. |
 | [RankSetup](../MathProofs/DyadicRank/RankSetup.lean) | Rank48.generate_eq, auxiliary_spec, binaryProduct_ok | Generate coefficient words and the auxiliary prime for binary products. |
 | [PivotGuard](../MathProofs/DyadicRank/PivotGuard.lean) | SevenWords.accepts_iff, adaptive_ok, Rank48.guardedCost_le | Test the leading pivots recursively and bound the accepted branch. |

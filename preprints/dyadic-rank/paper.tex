@@ -2394,4 +2394,61 @@ for $p\ge3$ (\code{Cache.Slots.copies\_spec}). The sieve counter excludes
 leaf contractions. The panel bound covers uniform feeds and recovery.
 It excludes the dense support scan, selection, determinant and storage.
 \endgroup
+
+\page{Unrestricted rank by four block pivots}
+\begingroup\small
+\head{A recursive inverse on the image.}
+For a square $A$ of order $2^m$ over a field, return $G$ with
+$AGA=A$ and $GAG=G$. At order one invert a nonzero entry and leave
+zero unchanged. Split into equal halves. Visit the four blocks in row
+order, each time using the current residual. For block $(i,j)$ insert
+its recursively computed inverse in block $(j,i)$ of a zero matrix $X$.
+Replace the current matrix $H$ by
+\[
+ B=H-HXH.
+\]
+This clears the chosen block. After the first step the upper left block
+is zero. Clearing the upper right leaves it zero. The third step leaves
+only the lower right block, and the fourth residual vanishes. These
+statements follow by block multiplication even when an entire pivot is
+zero. If $Y$ solves the remaining problem on $B$, return
+\[
+ X+(I-XH)Y(I-HX).
+\]
+Indeed, sandwiching this expression between copies of $H$ gives
+$HXH+BYB=H$. For the reverse identity use $XHX=X$,
+$(I-HX)H(I-XH)=B$ and $YBY=Y$. At the last pivot use $X$ directly.
+This proves both identities (\code{Quadrants.solve\_ok},
+\code{solve\_ref}). At full rank the result is the ordinary inverse.
+
+\head{Rank without a restriction on characteristic.}
+The image of $H$ is the direct sum of the images of $HX$ and $B$.
+Both lie in the image of $H$, and $H=HXH+B$. The operator $HX$
+fixes the first image and kills the second. Since $XHX=X$, the rank
+of $HX$ is that of $X$, hence that of the pivot block by the two
+inverse identities. Add the four recursive ranks as natural numbers.
+A separate check uses $\tr(AG)$, the trace of the projection onto
+the image. This recovers the rank modulo the characteristic.
+
+\head{Word implementation.}
+\code{Quadrants.joint\_ok} gives both outputs on canonical words.
+At odd primes use the generated tables. With $L_j=7V(c_j)+(4\cdot
+4^j+1)P$ from Section 38, reserve $W_0=(2b+1)P$ and
+$W_{j+1}=4W_j+3L_{j+1}$. Each of three residuals with its return
+step uses six parent products and four entrywise operations.
+Pairing levels gives $W_m+L_m\le(8b+148000)48^{\lfloor m/2\rfloor}P$
+(\code{total\_work}). This static arithmetic bound excludes rank
+counter additions, setup, routing, sharing and storage.
+
+\head{Binary determinant and adjugate.}
+Use the lifted binary products of Section 38. The determinant is the
+full-rank bit. At singular $A$, scan $I-GA$ for a nonzero column $u$
+and $I-AG$ for a nonzero row $v$. Neither matrix vanishes. Choose
+$u_i,v_j\ne0$. Adding one at $(j,i)$ gives determinant
+$\operatorname{adj}(A)_{ij}$ by row expansion. Apply the outer
+formula of Section 33 with this scalar, obtained by another rank call.
+This covers every nullity (\code{Quadrants.bitAll\_ok}). The binary
+lifting costs are separate. At odd primes the analogous singular
+reduction still needs a determinant algorithm at the target exponent.
+\endgroup
 \end{document}
