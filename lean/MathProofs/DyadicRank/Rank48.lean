@@ -326,4 +326,56 @@ theorem grid_le {w : ℝ} (hw : 0 ≤ w) (h48 : 48 ≤ (4:ℝ)^w) (hd : 0 < d) :
     _ ≤ (4*(d:ℝ))^w*(73*price b) := by gcongr
     _ = _ := by rw [Real.mul_rpow (by norm_num) (by positivity)]; ring
 
+/-- Binary dot products lift without wraparound at a supplied larger prime.
+Taking the low bit is wiring in the arithmetic-column model. -/
+def binary (b q : ℕ) (T : Tables) (A B : Sq ℕ n) :=
+  (square b q T A B).map fun x => x % 2
+
+theorem binary_ok (hp : p ≤ 2^b) (hn : (16:ZMod p) ≠ 0) (hl : n < p)
+    (A B : Sq (ZMod 2) n) :
+    binary b p (tables p) (words A) (words B) = words (A*B) := by
+  let lift := fun X : Sq (ZMod 2) n => (words X).map (Nat.cast : ℕ → ZMod p)
+  have he (X : Sq (ZMod 2) n) : words X = words (lift X) := by
+    ext i j
+    have h : (X i j).val < p := (X i j).val_lt.trans_le (Fact.out : Nat.Prime p).two_le
+    simp only [lift,words,map_apply,ZMod.val_natCast,Nat.mod_eq_of_lt h]
+  rw [binary,he A,he B,square_ok hp hn]
+  ext i j
+  let s := ∑ k, (A i k).val * (B k j).val
+  have hs : s < p := by
+    apply lt_of_le_of_lt _ hl
+    calc
+      _ ≤ ∑ _k : Fin n, (1:ℕ) := by
+        apply sum_le_sum
+        intro k _
+        exact Nat.mul_le_mul (Nat.le_of_lt_succ (A i k).val_lt) (Nat.le_of_lt_succ (B k j).val_lt)
+      _ = n := by simp
+  have hq : (lift A * lift B) i j = (s : ZMod p) := by
+    simp [s,lift,words,Matrix.mul_apply]
+  have ht : (A * B) i j = (s : ZMod 2) := by
+    simp [s,Matrix.mul_apply]
+  simp only [words,map_apply,hq,ht,ZMod.val_natCast,Nat.mod_eq_of_lt hs]
+
+theorem read_binary (ha : 0 < a) (hc : 0 < c) (A : Matrix (Fin a) (Fin d) (ZMod 2))
+    (B : Matrix (Fin d) (Fin c) (ZMod 2)) (C : Matrix (Fin a) (Fin c) (ZMod 2))
+    (hp : p ≤ 2^b) (hn : (16:ZMod p) ≠ 0) (hl : d < p) (hd : 0 < d)
+    (i : Fin a) (j : Fin c) :
+    tile ha hc b 2 (binary b p (tables p)) (words A) (words B) (words C)
+      (block hd i) (block hd j) (lane hd i) (lane hd j) = ((A*B+C) i j).val :=
+  read_tile ha hc A B C ((Fact.out : Nat.Prime p).two_le.trans hp) hd _ (binary_ok hp hn hl) i j
+
+theorem exponent : 48 ≤ (4:ℝ)^(14/5:ℝ) ∧ (2:ℝ)^(14/5:ℝ) < 7 := by
+  have h (x : ℝ) (hx : 0 ≤ x) : (x^(14/5:ℝ))^5 = x^14 := by
+    rw [← Real.rpow_mul_natCast hx]
+    norm_num
+  constructor
+  · by_contra! he
+    have ht := pow_lt_pow_left₀ he (by positivity) (by decide : (5:ℕ) ≠ 0)
+    rw [h 4 (by norm_num)] at ht
+    norm_num at ht
+  · by_contra! he
+    have ht := pow_le_pow_left₀ (by norm_num) he 5
+    rw [h 2 (by norm_num)] at ht
+    norm_num at ht
+
 end DyadicRank.Rank48
