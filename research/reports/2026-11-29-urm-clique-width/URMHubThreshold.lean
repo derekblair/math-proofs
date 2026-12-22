@@ -74,4 +74,24 @@ theorem routeProfiles {I : Type*} {R : V → V → Prop} {Q : I → I → Prop}
 #print axioms hubRoute
 #print axioms joinLive_iff_finite
 #print axioms routeProfiles
+
+private theorem mapPath {A B : Type*} {E : A → A → Prop} {F : B → B → Prop}
+      (f : A → B) (step : ∀ u v, E u v → ReflTransGen F (f u) (f v))
+      {u v} (path : ReflTransGen E u v) : ReflTransGen F (f u) (f v) := by
+    induction path with
+    | refl => exact .refl
+    | tail _ h ih => exact ih.trans (step _ _ h)
+
+/-- A local simulation criterion for threshold equivalence. R and Q can
+already incorporate a lexicographic cutoff and common edge deletions.
+The two edge simulations are obligations of a particular construction. -/
+theorem connectivity_iff {I : Type*} {R : V → V → Prop} {Q : I → I → Prop}
+    (inc : V → I) (rep : I → V) (back : Function.LeftInverse rep inc)
+    (lift : ∀ x y, R x y → ReflTransGen Q (inc x) (inc y))
+    (expand : ∀ i j, Q i j → ReflTransGen R (rep i) (rep j))
+    (x y : V) : ReflTransGen R x y ↔ ReflTransGen Q (inc x) (inc y) := by
+  refine ⟨mapPath inc lift, fun h => ?_⟩
+  simpa only [back x, back y] using mapPath rep expand h
+
+#print axioms connectivity_iff
 end URMHubThreshold

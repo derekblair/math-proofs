@@ -153,4 +153,27 @@ theorem unique_of_ranked_bridges [Fintype V] {G : V → V → Prop}
 #print axioms closed_disagrees
 #print axioms disagreement_replacement_path
 #print axioms unique_of_ranked_bridges
+
+/-- Direct soundness of the hereditary cut sentence on the active universe. -/
+theorem hereditary_sound [Fintype V] {G : V → V → Prop} {m n : V → V}
+    (hm : Function.Involutive m) (hn : Function.Involutive n)
+    (hmne : ∀ v, m v ≠ v) (hnne : ∀ v, n v ≠ v)
+    (hme : ∀ v, G v (m v)) (hne : ∀ v, G v (n v))
+    (test : ∀ X : Set V, X.Nonempty → (∀ x ∈ X, m x ∈ X) →
+      ∃ Y : Set V, Y ⊆ X ∧ ∃ u ∈ Y, m u ∉ Y ∧
+        ∀ x ∈ Y, ∀ y ∉ Y, y ∈ X → G x y → x = u ∧ y = m u) :
+    m = n := by
+  classical
+  funext v
+  by_contra hv
+  obtain ⟨Y, sub, u, hu, hout, lone⟩ := test {x | Disagrees m n x}
+    ⟨v, hv⟩ (fun _ hx => (closed_disagrees hm hn hx).1)
+  apply no_lone_disagreement_cut hm hn hmne hnne hme hne Y.toFinset
+    (fun _ hx => sub (Set.mem_toFinset.mp hx)) (u := u)
+    (Set.mem_toFinset.mpr hu) (fun h => hout (Set.mem_toFinset.mp h))
+  exact fun x hx y hy => lone x (Set.mem_toFinset.mp hx) y
+    (fun h => hy (Set.mem_toFinset.mpr h))
+
+#print axioms hereditary_sound
+
 end URMBridgeVerifier

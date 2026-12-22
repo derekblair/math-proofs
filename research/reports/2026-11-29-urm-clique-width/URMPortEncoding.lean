@@ -141,4 +141,27 @@ theorem count_codes [DecidableEq (Code L)] (t : Parse G L Set.univ)
     (pool.image (fun p => encode p t)).card = pool.card := by
   exact Finset.card_image_of_injOn (fun _ i _ j => encode_injective t (ok _ i) (ok _ j))
 
+
+theorem unique_bounded [DecidableEq V] (sym : Symmetric G) (hp : IsMatching G p)
+    (uniq : ∀ q, IsMatching G q → q = p) : Bounded G L p :=
+  ⟨hp, fun _ _ c => port sym hp uniq c⟩
+
+/-- No label is consumed twice on either side of a fork. -/
+theorem partial_pairing (hp : Bounded G L p) (ca : Cut G A a) (cb : Cut G B b)
+    (d : Disjoint A B) {i j k l : L} (h : Pairs p A B a b i j)
+    (g : Pairs p A B a b k l) : i = k ↔ j = l := by
+  obtain ⟨x,hx,y,hy,e,rfl,rfl⟩ := h
+  obtain ⟨u,hu,v,hv,f,rfl,rfl⟩ := g
+  constructor
+  · intro he
+    have xu : x = u := hp.2 A a ca
+      ⟨hx, by rw [e]; exact Set.disjoint_right.mp d hy⟩
+      ⟨hu, by rw [f]; exact Set.disjoint_right.mp d hv⟩ he
+    rw [← e, ← f, xu]
+  · intro he
+    have yv : y = v := hp.2 B b cb
+      ⟨hy, by rw [← e, hp.1.inv]; exact Set.disjoint_left.mp d hx⟩
+      ⟨hv, by rw [← f, hp.1.inv]; exact Set.disjoint_left.mp d hu⟩ he
+    exact congrArg a (hp.1.inv.injective (e.trans (yv.trans f.symm)))
+
 end URMPortEncoding

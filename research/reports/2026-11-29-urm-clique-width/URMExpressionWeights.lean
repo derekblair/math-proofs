@@ -36,4 +36,27 @@ theorem objective_decomposition (M : Finset E) (left right : E → V)
 
 #print axioms annotation_unique
 #print axioms objective_decomposition
+
+/-- With disjoint injective endpoint maps there is always a consistent
+extension of the prescribed roles. Uncovered vertices keep a default. -/
+theorem annotation_exists (M : Finset E) (left right : E → V)
+    (hl : Set.InjOn left (M : Set E)) (hr : Set.InjOn right (M : Set E))
+    (hd : Disjoint (M.image left) (M.image right)) (a b : E → R) (base : V → R) :
+    ∃ f : V → R, ∀ e ∈ M, f (left e) = a e ∧ f (right e) = b e := by
+  classical
+  let f := fun v =>
+    if h : ∃ e ∈ M, left e = v then a h.choose
+    else if h : ∃ e ∈ M, right e = v then b h.choose else base v
+  refine ⟨f, ?_⟩
+  intro e he
+  have l : ∃ i ∈ M, left i = left e := ⟨e,he,rfl⟩
+  have r : ∃ i ∈ M, right i = right e := ⟨e,he,rfl⟩
+  have n : ¬ ∃ i ∈ M, left i = right e := fun h =>
+    Finset.disjoint_left.mp hd (Finset.mem_image.mpr h) (Finset.mem_image.mpr r)
+  dsimp only [f]
+  rw [dif_pos l, dif_neg n, dif_pos r]
+  exact ⟨congrArg a (hl l.choose_spec.1 he l.choose_spec.2),
+    congrArg b (hr r.choose_spec.1 he r.choose_spec.2)⟩
+
+#print axioms annotation_exists
 end URMExpressionWeights
