@@ -162,6 +162,24 @@ theorem packWriter_size (m : ℕ) (cap : ∀ j ≤ k, (nets j).length ≤ m) :
   rw [Nat.add_assoc (2*m) 1 1, show (1:ℕ)+1 = 2 by rfl] at g
   exact Nat.add_le_add (Nat.add_le_add (prefixWriter_size ..) g) (le_refl 1)
 
+theorem packWriter_uses (m : ℕ) (cap : ∀ j ≤ k, count j*q+(nets j).length ≤ m)
+    {Q : FamilyRoom → Prop} (row : ∀ i ≤ k, Q (addrRow i)) (carry : Q (.inl (.inr ())))
+    (word : ∀ i < w, Q (.inr (.inl i))) (out : ∀ i < m, Q (output i)) :
+    (packWriter k w count q nets).Uses Q := by
+  refine ⟨prefixWriter_uses _ k w _ row carry word ?_,
+    uses_pick k 0 (fun j _ hj => row j (by omega)) ?_⟩
+  · intro i hi
+    have := cap k le_rfl
+    exact out i (by omega)
+  · intro j _ hj
+    apply uses_rename
+    apply uses_each.mpr
+    intro i hi
+    have := cap j (by omega)
+    have lt := List.mem_range.mp hi
+    have ok := out (count j*q+i) (by omega)
+    exact ⟨ok,ok,ok⟩
+
 theorem packWriter_run (mono : Monotone count) (s : Store FamilyRoom) (j : ℕ)
     (hn : number ((addrWord w).map s) = j) (fit : j ≤ k) :
     ∃ t u, Runs (packWriter k w count q nets) s t u ∧
@@ -197,3 +215,68 @@ theorem packWriter_run (mono : Monotone count) (s : Store FamilyRoom) (j : ℕ)
     intro i _ hi
     have h : t (output (count j*q+i)) = v (output i) := get (output i)
     simp [h,out i (List.mem_range.mpr hi),List.getElem?_eq_getElem hi]
+
+variable (n p b a : ℕ)
+
+def testCount (j : ℕ) := Fintype.card (TestInput n p b j a)
+def testGates (j : ℕ) := netBits (candCost n j a b) (candNet (Fin n) (Fin p) b j a)
+def packedTest := packWriter k w (testCount n p b a) q (testGates n p b a)
+
+theorem packedTest_size :
+    (packedTest k w q n p b a).size ≤
+      2*(k+1)+1+w*(4*(k+1)+2)+2*(testCount n p b a k*q)+2+
+      (k+1)*(2*(testGates n p b a k).length+2)+1 := by
+  apply packWriter_size
+  intro j hj
+  simp only [testGates,netBits_length,CandPin,Fintype.card_sum,Fintype.card_prod,Fintype.card_fin]
+  unfold netSize candCost candBaseCost candSetCost candTypeCost distinctCost
+  gcongr
+
+theorem packedTest_uses {Q : FamilyRoom → Prop}
+    (row : ∀ i ≤ k, Q (addrRow i)) (carry : Q (.inl (.inr ())))
+    (word : ∀ i < w, Q (.inr (.inl i))) (out : ∀ i < testLength n p b a q k, Q (output i)) :
+    (packedTest k w q n p b a).Uses Q := by
+  apply packWriter_uses _ _ _ _ _ _ _ row carry word out
+  intro j hj
+  have h := test_cap k n p b a q j hj
+  rw [testBits,numberedBits,List.length_append,portBits_length] at h
+  exact h
+
+theorem packedTest_run (s : Store FamilyRoom) (j : ℕ)
+    (hn : number ((addrWord w).map s) = j) (fit : j ≤ k) :
+    ∃ t u, Runs (packedTest k w q n p b a) s t u ∧
+      u ≤ k+1+w*(2*(k+1))+testCount n p b a k*q+(testGates n p b a j).length+(k+1) ∧
+      (List.range (testLength n p b a q j)).map (fun i => t (output i)) =
+        testBits n p b a q j := by
+  have mono : Monotone (testCount n p b a) := by
+    intro x y h
+    simp only [testCount,TestInput,CandPin,Fintype.card_sum,Fintype.card_prod,Fintype.card_fin]
+    gcongr
+  obtain ⟨t,u,r,h,e⟩ := packWriter_run k w _ q (testGates n p b a) mono s j hn fit
+  refine ⟨t,u,r,h,?_⟩
+  rw [testBits,numberedBits,portBits_rank]
+  unfold testGates at e
+  rw [netBits_length] at e
+  exact e
+
+theorem packedTest_unique (s : Store FamilyRoom) (j : ℕ)
+    (hn : number ((addrWord w).map s) = j) (fit : j ≤ k)
+    (bound : testCount n p b a j ≤ 2^q) :
+    ∃ t u, Runs (packedTest k w q n p b a) s t u ∧
+      u ≤ k+1+w*(2*(k+1))+testCount n p b a k*q+(testGates n p b a j).length+(k+1) ∧
+      ∀ (enc : TestInput n p b j a → ℕ) (c : Net (TestInput n p b j a) (CandOut (Fin n))),
+        (∀ i, enc i < 2^q) → c.ops.length ≤ candCost n j a b →
+        ((List.range (testLength n p b a q j)).map (fun i => t (output i)) =
+          numberedBits (candCost n j a b) q enc c ↔
+          enc = rank ∧ c = candNet (Fin n) (Fin p) b j a) := by
+  obtain ⟨t,u,r,h,e⟩ := packedTest_run k w q n p b a s j hn fit
+  refine ⟨t,u,r,h,fun enc c he hc => ?_⟩
+  rw [e]
+  constructor
+  · intro eq
+    apply numbered_unique _ _ _ bound he hc _ eq.symm
+    simpa only [Fintype.card_fin] using cand_size (Fin n) (Fin p) b j a
+  · rintro ⟨rfl,rfl⟩
+    rfl
+
+end ATSPCore.Build

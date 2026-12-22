@@ -2950,6 +2950,23 @@ import MathProofs.ATSPCore
 #print axioms ATSPCore.Build.sLaidOut_search
 #print axioms ATSPCore.Build.share_search_unique
 
+#print axioms ATSPCore.Build.ranks_length
+#print axioms ATSPCore.Build.ranks_take
+#print axioms ATSPCore.Build.portBits_rank
+#print axioms ATSPCore.Build.cutAt_le
+#print axioms ATSPCore.Build.cutAt_spec
+#print axioms ATSPCore.Build.prefixWriter_size
+#print axioms ATSPCore.Build.prefixWriter_uses
+#print axioms ATSPCore.Build.prefixWriter_run
+#print axioms ATSPCore.Build.shiftOut_inj
+#print axioms ATSPCore.Build.packWriter_size
+#print axioms ATSPCore.Build.packWriter_uses
+#print axioms ATSPCore.Build.packWriter_run
+#print axioms ATSPCore.Build.packedTest_size
+#print axioms ATSPCore.Build.packedTest_uses
+#print axioms ATSPCore.Build.packedTest_run
+#print axioms ATSPCore.Build.packedTest_unique
+
 open Lean
 
 /-- The generated programs. Each must have compiled code. -/
@@ -2976,7 +2993,8 @@ def generatedPrograms : List Name :=
     ``ATSPCore.Cells.firstBody, ``ATSPCore.Cells.shareFirst,
     ``ATSPCore.Build.foldGen, ``ATSPCore.Build.templateGen, ``ATSPCore.Build.fetchAll,
     ``ATSPCore.Build.family, ``ATSPCore.Build.unitWriter, ``ATSPCore.Build.commandBits,
-    ``ATSPCore.Build.testWriter]
+    ``ATSPCore.Build.testWriter, ``ATSPCore.Build.prefixWriter,
+    ``ATSPCore.Build.packWriter, ``ATSPCore.Build.packedTest]
 
 /-- Inspect all imported declarations of the library, including auxiliary names. -/
 def auditATSPCore : CoreM Unit := do
@@ -2996,7 +3014,7 @@ def auditATSPCore : CoreM Unit := do
           unless used.contains ax do used := ax :: used
         checked := checked + 1
       IO.println s!"{name} {data.constNames.size}"
-  if modules != 197 || checked == 0 then throwError "Unexpected scope {modules} / {checked}"
+  if modules != 198 || checked == 0 then throwError "Unexpected scope {modules} / {checked}"
   for n in generatedPrograms do
     if isNoncomputable env n || (IR.findEnvDecl env n).isNone then
       throwError "{n} has no compiled code"
