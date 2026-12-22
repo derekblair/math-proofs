@@ -9,8 +9,27 @@ set_option maxRecDepth 4096 in
 theorem Cnt.four_pairs_complete :
     ∀ a ∈ Prof.masks.drop 15, ∀ b ∈ Prof.masks.drop 15, a ≤ b →
       Cnt.Repeated37 [a,b] ∨ Cnt.Distinct37 [a,b] ∨ Cnt.FourPairs [a,b] := by
-  unfold Cnt.Repeated37 Cnt.Distinct37 Cnt.FourPairs Cnt.TopPairs
-    Cnt.LowerPairs0 Cnt.LowerPairs1 Cnt.LowerPairs2
+  letI (ts : List ℕ) : Decidable (Cnt.Repeated37 ts) := by
+    unfold Cnt.Repeated37
+    infer_instance
+  letI (ts : List ℕ) : Decidable (Cnt.Distinct37 ts) := by
+    unfold Cnt.Distinct37
+    infer_instance
+  letI (ts : List ℕ) : Decidable (Cnt.TopPairs ts) := by
+    unfold Cnt.TopPairs
+    infer_instance
+  letI (ts : List ℕ) : Decidable (Cnt.LowerPairs0 ts) := by
+    unfold Cnt.LowerPairs0
+    infer_instance
+  letI (ts : List ℕ) : Decidable (Cnt.LowerPairs1 ts) := by
+    unfold Cnt.LowerPairs1
+    infer_instance
+  letI (ts : List ℕ) : Decidable (Cnt.LowerPairs2 ts) := by
+    unfold Cnt.LowerPairs2
+    infer_instance
+  letI (ts : List ℕ) : Decidable (Cnt.FourPairs ts) := by
+    unfold Cnt.FourPairs
+    infer_instance
   decide +kernel
 
 /-- No coverage input is needed at 444421 or 444430. -/
