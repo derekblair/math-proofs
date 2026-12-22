@@ -1,0 +1,172 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\op}{\mathcal O}
+\newcommand{\code}{\mathcal C}
+\setlength{\emergencystretch}{3em}
+\title{Recovering matchings from label pairs\\on clique expressions}
+\author{Math Proofs Project}
+\date{December 22, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Fix the covered vertices of a matching. At each binary union record only
+the pairs of child labels joined by matching edges across that split.
+We prove that these records determine the matching whenever each child
+exposes at most one endpoint per label. We derive this condition for
+uniquely restricted matchings from the operations above each cut.
+The recovery argument applies even to families with several perfect
+matchings on the same covered set. It gives an exact cardinality identity
+for finite families. We also prove soundness of a hereditary cut test and
+account for prescribed endpoint roles. We leave the construction and cost
+of a finite-state counting algorithm open in the formal development.
+\end{abstract}
+
+\section{Which endpoint does a label identify?}
+A matching is uniquely restricted if it is the only perfect matching
+on the graph induced by its covered vertices. Restrict the expression
+to these vertices, retaining empty subterms. In the resulting universe
+$V$, a matching is an involution $p$ without fixed points such that
+$G(x,p(x))$ for every $x$, where $G$ is symmetric.
+At a cut with support $S$ and label map $a$, write
+\[
+ \op_p(S)=\{x\in S:p(x)\notin S\}.
+\]
+An ancestor context starts at the cut and repeatedly adds a disjoint
+sibling, applies a function to the labels, or adds edges according to
+a relation on label pairs. This includes ordinary bulk joins.
+
+\begin{lemma}
+Two vertices of $S$ with equal labels have the same final neighbors
+outside $S$.
+\end{lemma}
+\begin{proof}
+Maintain equality of their labels and equality of their adjacency
+rows on the current support minus $S$. Initially this difference is
+empty. A disjoint union appends zeros to both rows. A relabeling
+preserves equality and a join adds exactly the same entries to both
+rows. This proves the invariant up to the root.
+\end{proof}
+
+\begin{theorem}
+If $p$ is unique, $a$ is injective on $\op_p(S)$.
+\end{theorem}
+\begin{proof}
+Suppose distinct open $x,y$ have the same label. Their mates are
+distinct and outside. The lemma supplies both exchanged edges.
+Conjugating $p$ by the transposition of $x,y$ therefore gives another
+matching, different at $x$. This contradicts uniqueness.
+\end{proof}
+
+\newpage
+\section{Reading a matching from the bottom up}
+Suppress unary nodes, keeping each child's labels immediately before
+its union. Leaves have at most one vertex. Call a matching bounded
+when its open endpoints have distinct labels at the cuts under
+consideration. At a fork with disjoint sides $A,B$ and labels $a,b$,
+record the relation
+\[
+ P_p=\{(a(x),b(y)):x\in A,\ y\in B,\ p(x)=y\}.
+\]
+Both endpoints are open in their respective children. Two entries
+with equal first component must use the same left endpoint and hence
+the same mate. The converse follows by involutivity and right-side
+injectivity. Thus the relation is a partial bijection. Write $\code(p)$
+for the tree of these relations with a constant symbol at each leaf.
+
+\begin{theorem}
+On a fixed binary skeleton the map $p\mapsto\code(p)$ is injective
+on bounded perfect matchings. For every finite family $D$ of such
+matchings,
+\[
+ \bigl|\{\code(p):p\in D\}\bigr|=|D|.
+\]
+\end{theorem}
+\begin{proof}
+Let $p,q$ have the same code. Inductively prove agreement on all
+ordered pairs internal to a subtree. There are no internal matching
+edges at a leaf. At a fork, agreement within $A$ implies equality
+of the open sets there. Indeed an open vertex under $p$ cannot have
+an internal mate under $q$, as the same edge would be present under
+$p$. Reverse the roles for the other inclusion, and repeat on $B$.
+
+If $p(x)=y$ crosses from $A$ to $B$, the common record gives
+$u\in A,v\in B$ with $q(u)=v$, $a(u)=a(x)$ and $b(v)=b(y)$.
+Both $u,x$ are open for $q$ in $A$, forcing $u=x$. Similarly $v=y$.
+Interchange $p,q$ for the reverse implication. Involutivity handles
+the reverse orientation. At the root all pairs are internal, yielding
+$p=q$. The cardinality statement follows by restriction to $D$.
+\end{proof}
+
+For example, on a four-cycle, make the two bipartition classes
+the children and give each child two distinct labels. Both perfect
+matchings satisfy the child port condition and their two records
+differ. Neither matching is unique. This illustrates why recovery
+uses the port condition directly. The Lean version quantifies over
+all admissible ancestor contexts for the final graph, a stronger
+condition than checking just the supplied tree. The example concerns
+the tree-local statement.
+
+For varying covered sets, retain the active leaf bits. Distinct sets
+then have different records, and the theorem applies within each set.
+This last partition argument is mathematical. The formal count takes
+a supplied finite family on a fixed active universe.
+
+\newpage
+\section{Testing uniqueness and accounting for weights}
+\begin{theorem}
+Suppose every nonempty $p$-closed subset $X$ has a subset $Y$ and
+a vertex $u\in Y$ with $p(u)\in X\setminus Y$ such that the only
+edge from $Y$ to $X\setminus Y$ is $u p(u)$. Then $p$ is unique.
+\end{theorem}
+\begin{proof}
+For an alternative $q$, the nonempty disagreement set
+$X=\{x:p(x)\ne q(x)\}$ is closed under both involutions. For example,
+agreement at $p(x)$ would give $q(p(x))=x$, hence $p(x)=q(x)$.
+Take the asserted cut. No $q$-edge crosses it, since that would force
+agreement at $u$. Thus $Y$ is $q$-closed while $Y\setminus\{u\}$
+is $p$-closed. Each has even size by partition into mate pairs.
+Their sizes differ by one, a contradiction.
+\end{proof}
+
+\paragraph{Endpoint roles.}
+Orient each selected edge $e$ from its left child endpoint $l(e)$
+to its right child endpoint $r(e)$ at the first union containing both.
+Suppose the two endpoint maps are injective with disjoint images.
+Prescribe two roles per edge. Assign the corresponding role to each
+endpoint and use a default elsewhere. Injectivity makes this assignment
+well defined on each image and disjointness makes the two assignments
+compatible. Any two assignments satisfying the prescriptions agree on
+the covered set $U$. With integer potentials $c$ and offsets $d$,
+if $w(e)=c(l(e),f(l(e)))+c(r(e),f(r(e)))+d(e)$ then
+\[
+ \sum_{e\in M}w(e)=\sum_{x\in U}c(x,f(x))+\sum_{e\in M}d(e).
+\]
+This follows by reindexing the two endpoint sums separately.
+Only the restriction of $f$ to $U$ is forced.
+
+\paragraph{Formal scope.}
+The accompanying Lean files prove the ancestor invariant, swap,
+partial bijection, reconstruction, finite image count, cut soundness
+and role identities. The binary skeleton carries witnesses for child
+contexts. Extracting these witnesses from a concrete input syntax
+and generating precisely the accepted records remain separate tasks.
+The image identity alone supplies no efficient enumeration method.
+We make no complexity or priority claim here.
+
+\paragraph{Source guide.} The following files belong to the report
+\texttt{2026-11-29-urm-clique-width}.
+\begin{center}
+\begin{tabular}{ll}
+\texttt{URMPortEncoding.lean} & Context and decoding\\
+\texttt{URMCliquePorts.lean} & Partner swap\\
+\texttt{URMBridgeVerifier.lean} & Cut parity\\
+\texttt{URMExpressionWeights.lean} & Prescribed roles
+\end{tabular}
+\end{center}
+\end{document}
