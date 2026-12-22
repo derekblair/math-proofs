@@ -260,7 +260,7 @@ theorem Trace.activeSub (tr : Trace w b g l r) :
   · exact (Trace.paths g w b tr).1 h
   · trivial
 
-theorem Trace.recover (tr : Trace w b g l r) (sub : ∀ e, s e → active r e) :
+theorem Trace.recover (_tr : Trace w b g l r) (sub : ∀ e, s e → active r e) :
     (fun j => active r j ∧ reopen g r s j) = s := by
   funext j
   have := sub j
@@ -412,7 +412,7 @@ theorem Trace.unique (tr : Trace w b g l r) (other : Trace w b g l' r') :
     | stop no => exact (no hc).elim
     | @alone _ z _ _ _ hz _ next =>
       have e : z = x := hz.trans hx.symm
-      subst z
+      subst e
       obtain ⟨rfl,rfl⟩ := ih next
       exact ⟨rfl,rfl⟩
     | @step _ z _ _ _ _ _ hz inc =>
@@ -426,11 +426,11 @@ theorem Trace.unique (tr : Trace w b g l r) (other : Trace w b g l' r') :
       exact (empty (e.symm ▸ h)).elim
     | @step _ z u j _ _ _ hz _ chosen _ ends' next =>
       have e : z = x := hz.trans hx.symm
-      subst z
+      subst e
       have e : j = i := chosen.trans pick.symm
-      subst j
+      subst e
       have e : u = y := by grind
-      subst u
+      subst e
       obtain ⟨rfl,rfl⟩ := ih next
       exact ⟨rfl,rfl⟩
 
