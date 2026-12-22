@@ -265,15 +265,15 @@ def equivalent_pairs(target):
         assert not pending
 
 
-def zero_pairs(target):
-    """Finish the distinct pairs at 444430, grouped by the action on the four equal marks."""
+def four_equal_pairs(target, j, label, start):
+    """Finish the distinct pairs at 444430 and 444421, grouped by the action on the four equal marks."""
     from itertools import combinations
 
     counts = (7, 19, 37)
-    data = json.loads((HERE / "seven_zero.json").read_text())
-    first = 263 * cover.PER
+    data = json.loads((HERE / f"seven_{label}.json").read_text())
+    first = start * cover.PER
     emit_leaves(target, data, first, counts)
-    v = cover.sorted_vectors(19)[5]
+    v = cover.sorted_vectors(19)[j]
     perms = [f for f in cover.PERMS if f[4:] == (4, 5)]
 
     def orbit(pair):
@@ -290,8 +290,8 @@ def zero_pairs(target):
                 if tuple(g) == v and orbit([t for t in labs if len(t) == 3]) == (x, y)]
         cases = [([6 + (a == i) for a in cover.MARKS], pair)
                  for pair in pairs for i in cover.MARKS]
-        text, n = cover.module(3, 5, v, reps, cases=cases, counts=counts, suffix=f"_zero{x}_{y}")
-        name = f"RamseyCover131T3V05Zero{x}And{y}"
+        text, n = cover.module(3, j, v, reps, cases=cases, counts=counts, suffix=f"_{label}{x}_{y}")
+        name = f"RamseyCover131T3V{j:02d}{label.title()}{x}And{y}"
         (target / f"{name}.lean").write_text(text)
         print(name, len(cases), "groups,", n, "profiles")
 
@@ -329,4 +329,5 @@ if __name__ == "__main__":
     twin_placements(Path(sys.argv[1]))
     quadruples(Path(sys.argv[1]))
     equivalent_pairs(Path(sys.argv[1]))
-    zero_pairs(Path(sys.argv[1]))
+    four_equal_pairs(Path(sys.argv[1]), 5, "zero", 263)
+    four_equal_pairs(Path(sys.argv[1]), 4, "one", 285)

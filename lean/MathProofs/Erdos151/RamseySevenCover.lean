@@ -181,7 +181,7 @@ import MathProofs.Erdos151.RamseyCover131T3V05Reuse41
 import MathProofs.Erdos151.RamseyCover131T3V05Sixth
 import MathProofs.Erdos151.RamseyCover131T3V05Twins
 
-/-! Subtract 2400 ordered groups from the coverage obligation. -/
+/-! Subtract 6924 ordered groups from the coverage obligation. -/
 namespace Erdos151
 
 /-- The five sorted vectors for which we check both orders of all distinct pairs containing mask 7. -/

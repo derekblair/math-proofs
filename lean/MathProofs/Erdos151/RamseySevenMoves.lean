@@ -1,3 +1,15 @@
+import MathProofs.Erdos151.RamseyCover131T3V04One19And21
+import MathProofs.Erdos151.RamseyCover131T3V04One19And28
+import MathProofs.Erdos151.RamseyCover131T3V04One19And35
+import MathProofs.Erdos151.RamseyCover131T3V04One19And37
+import MathProofs.Erdos151.RamseyCover131T3V04One19And44
+import MathProofs.Erdos151.RamseyCover131T3V04One19And49
+import MathProofs.Erdos151.RamseyCover131T3V04One19And52
+import MathProofs.Erdos151.RamseyCover131T3V04One35And37
+import MathProofs.Erdos151.RamseyCover131T3V04One35And44
+import MathProofs.Erdos151.RamseyCover131T3V04One35And49
+import MathProofs.Erdos151.RamseyCover131T3V04One35And52
+import MathProofs.Erdos151.RamseyCover131T3V04One49And50
 import MathProofs.Erdos151.RamseyCover131T3V05Zero19And21
 import MathProofs.Erdos151.RamseyCover131T3V05Zero19And28
 import MathProofs.Erdos151.RamseyCover131T3V05Zero19And35
@@ -333,7 +345,7 @@ theorem Cnt.Moved443332.group {ts : List ℕ} (h : Cnt.Moved443332 ts) (i : Fin 
     · exact cover3_01_moveoverlap_4_14_19
     · exact cover3_01_moveoverlap_5_14_19
 
-def Cnt.Moved444421 (ts : List ℕ) : Prop :=
+def Cnt.TopPairs (ts : List ℕ) : Prop :=
   ts = [11,19] ∨
   ts = [11,25] ∨
   ts = [11,26] ∨
@@ -386,7 +398,7 @@ def Cnt.Moved444421 (ts : List ℕ) : Prop :=
   ts = [14,21] ∨
   ts = [14,25]
 
-theorem Cnt.Moved444421.group {ts : List ℕ} (h : Cnt.Moved444421 ts) (i : Fin 6) :
+theorem Cnt.TopPairs.group421 {ts : List ℕ} (h : Cnt.TopPairs ts) (i : Fin 6) :
     Cnt.Group 262 7 (Cnt.seven i) [4,4,4,4,2,1] ts := by
   rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
   · fin_cases i
@@ -747,60 +759,7 @@ theorem Cnt.Moved444421.group {ts : List ℕ} (h : Cnt.Moved444421 ts) (i : Fin 
     · exact cover3_04_moveoverlap_4_14_25
     · exact cover3_04_moveoverlap_5_14_25
 
-def Cnt.Moved444430 (ts : List ℕ) : Prop :=
-  ts = [11,19] ∨
-  ts = [11,25] ∨
-  ts = [11,26] ∨
-  ts = [11,49] ∨
-  ts = [11,50] ∨
-  ts = [11,56] ∨
-  ts = [13,21] ∨
-  ts = [13,25] ∨
-  ts = [13,28] ∨
-  ts = [13,49] ∨
-  ts = [13,52] ∨
-  ts = [13,56] ∨
-  ts = [14,22] ∨
-  ts = [14,26] ∨
-  ts = [14,28] ∨
-  ts = [14,50] ∨
-  ts = [14,52] ∨
-  ts = [14,56] ∨
-  ts = [11,52] ∨
-  ts = [13,50] ∨
-  ts = [14,49] ∨
-  ts = [11,13] ∨
-  ts = [11,14] ∨
-  ts = [13,14] ∨
-  ts = [11,35] ∨
-  ts = [11,41] ∨
-  ts = [11,42] ∨
-  ts = [13,37] ∨
-  ts = [13,41] ∨
-  ts = [13,44] ∨
-  ts = [14,38] ∨
-  ts = [14,42] ∨
-  ts = [14,44] ∨
-  ts = [11,37] ∨
-  ts = [11,38] ∨
-  ts = [11,44] ∨
-  ts = [13,35] ∨
-  ts = [13,38] ∨
-  ts = [13,42] ∨
-  ts = [14,35] ∨
-  ts = [14,37] ∨
-  ts = [14,41] ∨
-  ts = [11,21] ∨
-  ts = [11,22] ∨
-  ts = [11,28] ∨
-  ts = [13,19] ∨
-  ts = [13,22] ∨
-  ts = [13,26] ∨
-  ts = [14,19] ∨
-  ts = [14,21] ∨
-  ts = [14,25]
-
-theorem Cnt.Moved444430.group {ts : List ℕ} (h : Cnt.Moved444430 ts) (i : Fin 6) :
+theorem Cnt.TopPairs.group430 {ts : List ℕ} (h : Cnt.TopPairs ts) (i : Fin 6) :
     Cnt.Group 262 7 (Cnt.seven i) [4,4,4,4,3,0] ts := by
   rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
   · fin_cases i
@@ -1161,7 +1120,7 @@ theorem Cnt.Moved444430.group {ts : List ℕ} (h : Cnt.Moved444430 ts) (i : Fin 
     · exact cover3_05_moveoverlap_4_14_25
     · exact cover3_05_moveoverlap_5_14_25
 
-def Cnt.ZeroPairs0 (ts : List ℕ) : Prop :=
+def Cnt.LowerPairs0 (ts : List ℕ) : Prop :=
   ts = [19,21] ∨
   ts = [19,22] ∨
   ts = [19,25] ∨
@@ -1203,7 +1162,291 @@ def Cnt.ZeroPairs0 (ts : List ℕ) : Prop :=
   ts = [26,38] ∨
   ts = [26,41]
 
-theorem Cnt.ZeroPairs0.group {ts : List ℕ} (h : Cnt.ZeroPairs0 ts) (i : Fin 6) :
+theorem Cnt.LowerPairs0.group421 {ts : List ℕ} (h : Cnt.LowerPairs0 ts) (i : Fin 6) :
+    Cnt.Group 262 7 (Cnt.seven i) [4,4,4,4,2,1] ts := by
+  rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  · fin_cases i
+    · exact cover3_04_one19_21_0_19_21
+    · exact cover3_04_one19_21_1_19_21
+    · exact cover3_04_one19_21_2_19_21
+    · exact cover3_04_one19_21_3_19_21
+    · exact cover3_04_one19_21_4_19_21
+    · exact cover3_04_one19_21_5_19_21
+  · fin_cases i
+    · exact cover3_04_one19_21_0_19_22
+    · exact cover3_04_one19_21_1_19_22
+    · exact cover3_04_one19_21_2_19_22
+    · exact cover3_04_one19_21_3_19_22
+    · exact cover3_04_one19_21_4_19_22
+    · exact cover3_04_one19_21_5_19_22
+  · fin_cases i
+    · exact cover3_04_one19_21_0_19_25
+    · exact cover3_04_one19_21_1_19_25
+    · exact cover3_04_one19_21_2_19_25
+    · exact cover3_04_one19_21_3_19_25
+    · exact cover3_04_one19_21_4_19_25
+    · exact cover3_04_one19_21_5_19_25
+  · fin_cases i
+    · exact cover3_04_one19_21_0_19_26
+    · exact cover3_04_one19_21_1_19_26
+    · exact cover3_04_one19_21_2_19_26
+    · exact cover3_04_one19_21_3_19_26
+    · exact cover3_04_one19_21_4_19_26
+    · exact cover3_04_one19_21_5_19_26
+  · fin_cases i
+    · exact cover3_04_one19_21_0_21_22
+    · exact cover3_04_one19_21_1_21_22
+    · exact cover3_04_one19_21_2_21_22
+    · exact cover3_04_one19_21_3_21_22
+    · exact cover3_04_one19_21_4_21_22
+    · exact cover3_04_one19_21_5_21_22
+  · fin_cases i
+    · exact cover3_04_one19_21_0_21_25
+    · exact cover3_04_one19_21_1_21_25
+    · exact cover3_04_one19_21_2_21_25
+    · exact cover3_04_one19_21_3_21_25
+    · exact cover3_04_one19_21_4_21_25
+    · exact cover3_04_one19_21_5_21_25
+  · fin_cases i
+    · exact cover3_04_one19_21_0_21_28
+    · exact cover3_04_one19_21_1_21_28
+    · exact cover3_04_one19_21_2_21_28
+    · exact cover3_04_one19_21_3_21_28
+    · exact cover3_04_one19_21_4_21_28
+    · exact cover3_04_one19_21_5_21_28
+  · fin_cases i
+    · exact cover3_04_one19_21_0_22_26
+    · exact cover3_04_one19_21_1_22_26
+    · exact cover3_04_one19_21_2_22_26
+    · exact cover3_04_one19_21_3_22_26
+    · exact cover3_04_one19_21_4_22_26
+    · exact cover3_04_one19_21_5_22_26
+  · fin_cases i
+    · exact cover3_04_one19_21_0_22_28
+    · exact cover3_04_one19_21_1_22_28
+    · exact cover3_04_one19_21_2_22_28
+    · exact cover3_04_one19_21_3_22_28
+    · exact cover3_04_one19_21_4_22_28
+    · exact cover3_04_one19_21_5_22_28
+  · fin_cases i
+    · exact cover3_04_one19_21_0_25_26
+    · exact cover3_04_one19_21_1_25_26
+    · exact cover3_04_one19_21_2_25_26
+    · exact cover3_04_one19_21_3_25_26
+    · exact cover3_04_one19_21_4_25_26
+    · exact cover3_04_one19_21_5_25_26
+  · fin_cases i
+    · exact cover3_04_one19_21_0_25_28
+    · exact cover3_04_one19_21_1_25_28
+    · exact cover3_04_one19_21_2_25_28
+    · exact cover3_04_one19_21_3_25_28
+    · exact cover3_04_one19_21_4_25_28
+    · exact cover3_04_one19_21_5_25_28
+  · fin_cases i
+    · exact cover3_04_one19_21_0_26_28
+    · exact cover3_04_one19_21_1_26_28
+    · exact cover3_04_one19_21_2_26_28
+    · exact cover3_04_one19_21_3_26_28
+    · exact cover3_04_one19_21_4_26_28
+    · exact cover3_04_one19_21_5_26_28
+  · fin_cases i
+    · exact cover3_04_one19_28_0_19_28
+    · exact cover3_04_one19_28_1_19_28
+    · exact cover3_04_one19_28_2_19_28
+    · exact cover3_04_one19_28_3_19_28
+    · exact cover3_04_one19_28_4_19_28
+    · exact cover3_04_one19_28_5_19_28
+  · fin_cases i
+    · exact cover3_04_one19_28_0_21_26
+    · exact cover3_04_one19_28_1_21_26
+    · exact cover3_04_one19_28_2_21_26
+    · exact cover3_04_one19_28_3_21_26
+    · exact cover3_04_one19_28_4_21_26
+    · exact cover3_04_one19_28_5_21_26
+  · fin_cases i
+    · exact cover3_04_one19_28_0_22_25
+    · exact cover3_04_one19_28_1_22_25
+    · exact cover3_04_one19_28_2_22_25
+    · exact cover3_04_one19_28_3_22_25
+    · exact cover3_04_one19_28_4_22_25
+    · exact cover3_04_one19_28_5_22_25
+  · fin_cases i
+    · exact cover3_04_one19_35_0_19_35
+    · exact cover3_04_one19_35_1_19_35
+    · exact cover3_04_one19_35_2_19_35
+    · exact cover3_04_one19_35_3_19_35
+    · exact cover3_04_one19_35_4_19_35
+    · exact cover3_04_one19_35_5_19_35
+  · fin_cases i
+    · exact cover3_04_one19_35_0_21_37
+    · exact cover3_04_one19_35_1_21_37
+    · exact cover3_04_one19_35_2_21_37
+    · exact cover3_04_one19_35_3_21_37
+    · exact cover3_04_one19_35_4_21_37
+    · exact cover3_04_one19_35_5_21_37
+  · fin_cases i
+    · exact cover3_04_one19_35_0_22_38
+    · exact cover3_04_one19_35_1_22_38
+    · exact cover3_04_one19_35_2_22_38
+    · exact cover3_04_one19_35_3_22_38
+    · exact cover3_04_one19_35_4_22_38
+    · exact cover3_04_one19_35_5_22_38
+  · fin_cases i
+    · exact cover3_04_one19_35_0_25_41
+    · exact cover3_04_one19_35_1_25_41
+    · exact cover3_04_one19_35_2_25_41
+    · exact cover3_04_one19_35_3_25_41
+    · exact cover3_04_one19_35_4_25_41
+    · exact cover3_04_one19_35_5_25_41
+  · fin_cases i
+    · exact cover3_04_one19_35_0_26_42
+    · exact cover3_04_one19_35_1_26_42
+    · exact cover3_04_one19_35_2_26_42
+    · exact cover3_04_one19_35_3_26_42
+    · exact cover3_04_one19_35_4_26_42
+    · exact cover3_04_one19_35_5_26_42
+  · fin_cases i
+    · exact cover3_04_one19_35_0_28_44
+    · exact cover3_04_one19_35_1_28_44
+    · exact cover3_04_one19_35_2_28_44
+    · exact cover3_04_one19_35_3_28_44
+    · exact cover3_04_one19_35_4_28_44
+    · exact cover3_04_one19_35_5_28_44
+  · fin_cases i
+    · exact cover3_04_one19_37_0_19_37
+    · exact cover3_04_one19_37_1_19_37
+    · exact cover3_04_one19_37_2_19_37
+    · exact cover3_04_one19_37_3_19_37
+    · exact cover3_04_one19_37_4_19_37
+    · exact cover3_04_one19_37_5_19_37
+  · fin_cases i
+    · exact cover3_04_one19_37_0_19_38
+    · exact cover3_04_one19_37_1_19_38
+    · exact cover3_04_one19_37_2_19_38
+    · exact cover3_04_one19_37_3_19_38
+    · exact cover3_04_one19_37_4_19_38
+    · exact cover3_04_one19_37_5_19_38
+  · fin_cases i
+    · exact cover3_04_one19_37_0_19_41
+    · exact cover3_04_one19_37_1_19_41
+    · exact cover3_04_one19_37_2_19_41
+    · exact cover3_04_one19_37_3_19_41
+    · exact cover3_04_one19_37_4_19_41
+    · exact cover3_04_one19_37_5_19_41
+  · fin_cases i
+    · exact cover3_04_one19_37_0_19_42
+    · exact cover3_04_one19_37_1_19_42
+    · exact cover3_04_one19_37_2_19_42
+    · exact cover3_04_one19_37_3_19_42
+    · exact cover3_04_one19_37_4_19_42
+    · exact cover3_04_one19_37_5_19_42
+  · fin_cases i
+    · exact cover3_04_one19_37_0_21_35
+    · exact cover3_04_one19_37_1_21_35
+    · exact cover3_04_one19_37_2_21_35
+    · exact cover3_04_one19_37_3_21_35
+    · exact cover3_04_one19_37_4_21_35
+    · exact cover3_04_one19_37_5_21_35
+  · fin_cases i
+    · exact cover3_04_one19_37_0_21_38
+    · exact cover3_04_one19_37_1_21_38
+    · exact cover3_04_one19_37_2_21_38
+    · exact cover3_04_one19_37_3_21_38
+    · exact cover3_04_one19_37_4_21_38
+    · exact cover3_04_one19_37_5_21_38
+  · fin_cases i
+    · exact cover3_04_one19_37_0_21_41
+    · exact cover3_04_one19_37_1_21_41
+    · exact cover3_04_one19_37_2_21_41
+    · exact cover3_04_one19_37_3_21_41
+    · exact cover3_04_one19_37_4_21_41
+    · exact cover3_04_one19_37_5_21_41
+  · fin_cases i
+    · exact cover3_04_one19_37_0_21_44
+    · exact cover3_04_one19_37_1_21_44
+    · exact cover3_04_one19_37_2_21_44
+    · exact cover3_04_one19_37_3_21_44
+    · exact cover3_04_one19_37_4_21_44
+    · exact cover3_04_one19_37_5_21_44
+  · fin_cases i
+    · exact cover3_04_one19_37_0_22_35
+    · exact cover3_04_one19_37_1_22_35
+    · exact cover3_04_one19_37_2_22_35
+    · exact cover3_04_one19_37_3_22_35
+    · exact cover3_04_one19_37_4_22_35
+    · exact cover3_04_one19_37_5_22_35
+  · fin_cases i
+    · exact cover3_04_one19_37_0_22_37
+    · exact cover3_04_one19_37_1_22_37
+    · exact cover3_04_one19_37_2_22_37
+    · exact cover3_04_one19_37_3_22_37
+    · exact cover3_04_one19_37_4_22_37
+    · exact cover3_04_one19_37_5_22_37
+  · fin_cases i
+    · exact cover3_04_one19_37_0_22_42
+    · exact cover3_04_one19_37_1_22_42
+    · exact cover3_04_one19_37_2_22_42
+    · exact cover3_04_one19_37_3_22_42
+    · exact cover3_04_one19_37_4_22_42
+    · exact cover3_04_one19_37_5_22_42
+  · fin_cases i
+    · exact cover3_04_one19_37_0_22_44
+    · exact cover3_04_one19_37_1_22_44
+    · exact cover3_04_one19_37_2_22_44
+    · exact cover3_04_one19_37_3_22_44
+    · exact cover3_04_one19_37_4_22_44
+    · exact cover3_04_one19_37_5_22_44
+  · fin_cases i
+    · exact cover3_04_one19_37_0_25_35
+    · exact cover3_04_one19_37_1_25_35
+    · exact cover3_04_one19_37_2_25_35
+    · exact cover3_04_one19_37_3_25_35
+    · exact cover3_04_one19_37_4_25_35
+    · exact cover3_04_one19_37_5_25_35
+  · fin_cases i
+    · exact cover3_04_one19_37_0_25_37
+    · exact cover3_04_one19_37_1_25_37
+    · exact cover3_04_one19_37_2_25_37
+    · exact cover3_04_one19_37_3_25_37
+    · exact cover3_04_one19_37_4_25_37
+    · exact cover3_04_one19_37_5_25_37
+  · fin_cases i
+    · exact cover3_04_one19_37_0_25_42
+    · exact cover3_04_one19_37_1_25_42
+    · exact cover3_04_one19_37_2_25_42
+    · exact cover3_04_one19_37_3_25_42
+    · exact cover3_04_one19_37_4_25_42
+    · exact cover3_04_one19_37_5_25_42
+  · fin_cases i
+    · exact cover3_04_one19_37_0_25_44
+    · exact cover3_04_one19_37_1_25_44
+    · exact cover3_04_one19_37_2_25_44
+    · exact cover3_04_one19_37_3_25_44
+    · exact cover3_04_one19_37_4_25_44
+    · exact cover3_04_one19_37_5_25_44
+  · fin_cases i
+    · exact cover3_04_one19_37_0_26_35
+    · exact cover3_04_one19_37_1_26_35
+    · exact cover3_04_one19_37_2_26_35
+    · exact cover3_04_one19_37_3_26_35
+    · exact cover3_04_one19_37_4_26_35
+    · exact cover3_04_one19_37_5_26_35
+  · fin_cases i
+    · exact cover3_04_one19_37_0_26_38
+    · exact cover3_04_one19_37_1_26_38
+    · exact cover3_04_one19_37_2_26_38
+    · exact cover3_04_one19_37_3_26_38
+    · exact cover3_04_one19_37_4_26_38
+    · exact cover3_04_one19_37_5_26_38
+  · fin_cases i
+    · exact cover3_04_one19_37_0_26_41
+    · exact cover3_04_one19_37_1_26_41
+    · exact cover3_04_one19_37_2_26_41
+    · exact cover3_04_one19_37_3_26_41
+    · exact cover3_04_one19_37_4_26_41
+    · exact cover3_04_one19_37_5_26_41
+
+theorem Cnt.LowerPairs0.group430 {ts : List ℕ} (h : Cnt.LowerPairs0 ts) (i : Fin 6) :
     Cnt.Group 262 7 (Cnt.seven i) [4,4,4,4,3,0] ts := by
   rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
   · fin_cases i
@@ -1487,7 +1730,7 @@ theorem Cnt.ZeroPairs0.group {ts : List ℕ} (h : Cnt.ZeroPairs0 ts) (i : Fin 6)
     · exact cover3_05_zero19_37_4_26_41
     · exact cover3_05_zero19_37_5_26_41
 
-def Cnt.ZeroPairs1 (ts : List ℕ) : Prop :=
+def Cnt.LowerPairs1 (ts : List ℕ) : Prop :=
   ts = [26,44] ∨
   ts = [28,37] ∨
   ts = [28,38] ∨
@@ -1529,7 +1772,291 @@ def Cnt.ZeroPairs1 (ts : List ℕ) : Prop :=
   ts = [35,42] ∨
   ts = [37,38]
 
-theorem Cnt.ZeroPairs1.group {ts : List ℕ} (h : Cnt.ZeroPairs1 ts) (i : Fin 6) :
+theorem Cnt.LowerPairs1.group421 {ts : List ℕ} (h : Cnt.LowerPairs1 ts) (i : Fin 6) :
+    Cnt.Group 262 7 (Cnt.seven i) [4,4,4,4,2,1] ts := by
+  rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  · fin_cases i
+    · exact cover3_04_one19_37_0_26_44
+    · exact cover3_04_one19_37_1_26_44
+    · exact cover3_04_one19_37_2_26_44
+    · exact cover3_04_one19_37_3_26_44
+    · exact cover3_04_one19_37_4_26_44
+    · exact cover3_04_one19_37_5_26_44
+  · fin_cases i
+    · exact cover3_04_one19_37_0_28_37
+    · exact cover3_04_one19_37_1_28_37
+    · exact cover3_04_one19_37_2_28_37
+    · exact cover3_04_one19_37_3_28_37
+    · exact cover3_04_one19_37_4_28_37
+    · exact cover3_04_one19_37_5_28_37
+  · fin_cases i
+    · exact cover3_04_one19_37_0_28_38
+    · exact cover3_04_one19_37_1_28_38
+    · exact cover3_04_one19_37_2_28_38
+    · exact cover3_04_one19_37_3_28_38
+    · exact cover3_04_one19_37_4_28_38
+    · exact cover3_04_one19_37_5_28_38
+  · fin_cases i
+    · exact cover3_04_one19_37_0_28_41
+    · exact cover3_04_one19_37_1_28_41
+    · exact cover3_04_one19_37_2_28_41
+    · exact cover3_04_one19_37_3_28_41
+    · exact cover3_04_one19_37_4_28_41
+    · exact cover3_04_one19_37_5_28_41
+  · fin_cases i
+    · exact cover3_04_one19_37_0_28_42
+    · exact cover3_04_one19_37_1_28_42
+    · exact cover3_04_one19_37_2_28_42
+    · exact cover3_04_one19_37_3_28_42
+    · exact cover3_04_one19_37_4_28_42
+    · exact cover3_04_one19_37_5_28_42
+  · fin_cases i
+    · exact cover3_04_one19_44_0_19_44
+    · exact cover3_04_one19_44_1_19_44
+    · exact cover3_04_one19_44_2_19_44
+    · exact cover3_04_one19_44_3_19_44
+    · exact cover3_04_one19_44_4_19_44
+    · exact cover3_04_one19_44_5_19_44
+  · fin_cases i
+    · exact cover3_04_one19_44_0_21_42
+    · exact cover3_04_one19_44_1_21_42
+    · exact cover3_04_one19_44_2_21_42
+    · exact cover3_04_one19_44_3_21_42
+    · exact cover3_04_one19_44_4_21_42
+    · exact cover3_04_one19_44_5_21_42
+  · fin_cases i
+    · exact cover3_04_one19_44_0_22_41
+    · exact cover3_04_one19_44_1_22_41
+    · exact cover3_04_one19_44_2_22_41
+    · exact cover3_04_one19_44_3_22_41
+    · exact cover3_04_one19_44_4_22_41
+    · exact cover3_04_one19_44_5_22_41
+  · fin_cases i
+    · exact cover3_04_one19_44_0_25_38
+    · exact cover3_04_one19_44_1_25_38
+    · exact cover3_04_one19_44_2_25_38
+    · exact cover3_04_one19_44_3_25_38
+    · exact cover3_04_one19_44_4_25_38
+    · exact cover3_04_one19_44_5_25_38
+  · fin_cases i
+    · exact cover3_04_one19_44_0_26_37
+    · exact cover3_04_one19_44_1_26_37
+    · exact cover3_04_one19_44_2_26_37
+    · exact cover3_04_one19_44_3_26_37
+    · exact cover3_04_one19_44_4_26_37
+    · exact cover3_04_one19_44_5_26_37
+  · fin_cases i
+    · exact cover3_04_one19_44_0_28_35
+    · exact cover3_04_one19_44_1_28_35
+    · exact cover3_04_one19_44_2_28_35
+    · exact cover3_04_one19_44_3_28_35
+    · exact cover3_04_one19_44_4_28_35
+    · exact cover3_04_one19_44_5_28_35
+  · fin_cases i
+    · exact cover3_04_one19_49_0_19_49
+    · exact cover3_04_one19_49_1_19_49
+    · exact cover3_04_one19_49_2_19_49
+    · exact cover3_04_one19_49_3_19_49
+    · exact cover3_04_one19_49_4_19_49
+    · exact cover3_04_one19_49_5_19_49
+  · fin_cases i
+    · exact cover3_04_one19_49_0_19_50
+    · exact cover3_04_one19_49_1_19_50
+    · exact cover3_04_one19_49_2_19_50
+    · exact cover3_04_one19_49_3_19_50
+    · exact cover3_04_one19_49_4_19_50
+    · exact cover3_04_one19_49_5_19_50
+  · fin_cases i
+    · exact cover3_04_one19_49_0_21_49
+    · exact cover3_04_one19_49_1_21_49
+    · exact cover3_04_one19_49_2_21_49
+    · exact cover3_04_one19_49_3_21_49
+    · exact cover3_04_one19_49_4_21_49
+    · exact cover3_04_one19_49_5_21_49
+  · fin_cases i
+    · exact cover3_04_one19_49_0_21_52
+    · exact cover3_04_one19_49_1_21_52
+    · exact cover3_04_one19_49_2_21_52
+    · exact cover3_04_one19_49_3_21_52
+    · exact cover3_04_one19_49_4_21_52
+    · exact cover3_04_one19_49_5_21_52
+  · fin_cases i
+    · exact cover3_04_one19_49_0_22_50
+    · exact cover3_04_one19_49_1_22_50
+    · exact cover3_04_one19_49_2_22_50
+    · exact cover3_04_one19_49_3_22_50
+    · exact cover3_04_one19_49_4_22_50
+    · exact cover3_04_one19_49_5_22_50
+  · fin_cases i
+    · exact cover3_04_one19_49_0_22_52
+    · exact cover3_04_one19_49_1_22_52
+    · exact cover3_04_one19_49_2_22_52
+    · exact cover3_04_one19_49_3_22_52
+    · exact cover3_04_one19_49_4_22_52
+    · exact cover3_04_one19_49_5_22_52
+  · fin_cases i
+    · exact cover3_04_one19_49_0_25_49
+    · exact cover3_04_one19_49_1_25_49
+    · exact cover3_04_one19_49_2_25_49
+    · exact cover3_04_one19_49_3_25_49
+    · exact cover3_04_one19_49_4_25_49
+    · exact cover3_04_one19_49_5_25_49
+  · fin_cases i
+    · exact cover3_04_one19_49_0_25_56
+    · exact cover3_04_one19_49_1_25_56
+    · exact cover3_04_one19_49_2_25_56
+    · exact cover3_04_one19_49_3_25_56
+    · exact cover3_04_one19_49_4_25_56
+    · exact cover3_04_one19_49_5_25_56
+  · fin_cases i
+    · exact cover3_04_one19_49_0_26_50
+    · exact cover3_04_one19_49_1_26_50
+    · exact cover3_04_one19_49_2_26_50
+    · exact cover3_04_one19_49_3_26_50
+    · exact cover3_04_one19_49_4_26_50
+    · exact cover3_04_one19_49_5_26_50
+  · fin_cases i
+    · exact cover3_04_one19_49_0_26_56
+    · exact cover3_04_one19_49_1_26_56
+    · exact cover3_04_one19_49_2_26_56
+    · exact cover3_04_one19_49_3_26_56
+    · exact cover3_04_one19_49_4_26_56
+    · exact cover3_04_one19_49_5_26_56
+  · fin_cases i
+    · exact cover3_04_one19_49_0_28_52
+    · exact cover3_04_one19_49_1_28_52
+    · exact cover3_04_one19_49_2_28_52
+    · exact cover3_04_one19_49_3_28_52
+    · exact cover3_04_one19_49_4_28_52
+    · exact cover3_04_one19_49_5_28_52
+  · fin_cases i
+    · exact cover3_04_one19_49_0_28_56
+    · exact cover3_04_one19_49_1_28_56
+    · exact cover3_04_one19_49_2_28_56
+    · exact cover3_04_one19_49_3_28_56
+    · exact cover3_04_one19_49_4_28_56
+    · exact cover3_04_one19_49_5_28_56
+  · fin_cases i
+    · exact cover3_04_one19_52_0_19_52
+    · exact cover3_04_one19_52_1_19_52
+    · exact cover3_04_one19_52_2_19_52
+    · exact cover3_04_one19_52_3_19_52
+    · exact cover3_04_one19_52_4_19_52
+    · exact cover3_04_one19_52_5_19_52
+  · fin_cases i
+    · exact cover3_04_one19_52_0_19_56
+    · exact cover3_04_one19_52_1_19_56
+    · exact cover3_04_one19_52_2_19_56
+    · exact cover3_04_one19_52_3_19_56
+    · exact cover3_04_one19_52_4_19_56
+    · exact cover3_04_one19_52_5_19_56
+  · fin_cases i
+    · exact cover3_04_one19_52_0_21_50
+    · exact cover3_04_one19_52_1_21_50
+    · exact cover3_04_one19_52_2_21_50
+    · exact cover3_04_one19_52_3_21_50
+    · exact cover3_04_one19_52_4_21_50
+    · exact cover3_04_one19_52_5_21_50
+  · fin_cases i
+    · exact cover3_04_one19_52_0_21_56
+    · exact cover3_04_one19_52_1_21_56
+    · exact cover3_04_one19_52_2_21_56
+    · exact cover3_04_one19_52_3_21_56
+    · exact cover3_04_one19_52_4_21_56
+    · exact cover3_04_one19_52_5_21_56
+  · fin_cases i
+    · exact cover3_04_one19_52_0_22_49
+    · exact cover3_04_one19_52_1_22_49
+    · exact cover3_04_one19_52_2_22_49
+    · exact cover3_04_one19_52_3_22_49
+    · exact cover3_04_one19_52_4_22_49
+    · exact cover3_04_one19_52_5_22_49
+  · fin_cases i
+    · exact cover3_04_one19_52_0_22_56
+    · exact cover3_04_one19_52_1_22_56
+    · exact cover3_04_one19_52_2_22_56
+    · exact cover3_04_one19_52_3_22_56
+    · exact cover3_04_one19_52_4_22_56
+    · exact cover3_04_one19_52_5_22_56
+  · fin_cases i
+    · exact cover3_04_one19_52_0_25_50
+    · exact cover3_04_one19_52_1_25_50
+    · exact cover3_04_one19_52_2_25_50
+    · exact cover3_04_one19_52_3_25_50
+    · exact cover3_04_one19_52_4_25_50
+    · exact cover3_04_one19_52_5_25_50
+  · fin_cases i
+    · exact cover3_04_one19_52_0_25_52
+    · exact cover3_04_one19_52_1_25_52
+    · exact cover3_04_one19_52_2_25_52
+    · exact cover3_04_one19_52_3_25_52
+    · exact cover3_04_one19_52_4_25_52
+    · exact cover3_04_one19_52_5_25_52
+  · fin_cases i
+    · exact cover3_04_one19_52_0_26_49
+    · exact cover3_04_one19_52_1_26_49
+    · exact cover3_04_one19_52_2_26_49
+    · exact cover3_04_one19_52_3_26_49
+    · exact cover3_04_one19_52_4_26_49
+    · exact cover3_04_one19_52_5_26_49
+  · fin_cases i
+    · exact cover3_04_one19_52_0_26_52
+    · exact cover3_04_one19_52_1_26_52
+    · exact cover3_04_one19_52_2_26_52
+    · exact cover3_04_one19_52_3_26_52
+    · exact cover3_04_one19_52_4_26_52
+    · exact cover3_04_one19_52_5_26_52
+  · fin_cases i
+    · exact cover3_04_one19_52_0_28_49
+    · exact cover3_04_one19_52_1_28_49
+    · exact cover3_04_one19_52_2_28_49
+    · exact cover3_04_one19_52_3_28_49
+    · exact cover3_04_one19_52_4_28_49
+    · exact cover3_04_one19_52_5_28_49
+  · fin_cases i
+    · exact cover3_04_one19_52_0_28_50
+    · exact cover3_04_one19_52_1_28_50
+    · exact cover3_04_one19_52_2_28_50
+    · exact cover3_04_one19_52_3_28_50
+    · exact cover3_04_one19_52_4_28_50
+    · exact cover3_04_one19_52_5_28_50
+  · fin_cases i
+    · exact cover3_04_one35_37_0_35_37
+    · exact cover3_04_one35_37_1_35_37
+    · exact cover3_04_one35_37_2_35_37
+    · exact cover3_04_one35_37_3_35_37
+    · exact cover3_04_one35_37_4_35_37
+    · exact cover3_04_one35_37_5_35_37
+  · fin_cases i
+    · exact cover3_04_one35_37_0_35_38
+    · exact cover3_04_one35_37_1_35_38
+    · exact cover3_04_one35_37_2_35_38
+    · exact cover3_04_one35_37_3_35_38
+    · exact cover3_04_one35_37_4_35_38
+    · exact cover3_04_one35_37_5_35_38
+  · fin_cases i
+    · exact cover3_04_one35_37_0_35_41
+    · exact cover3_04_one35_37_1_35_41
+    · exact cover3_04_one35_37_2_35_41
+    · exact cover3_04_one35_37_3_35_41
+    · exact cover3_04_one35_37_4_35_41
+    · exact cover3_04_one35_37_5_35_41
+  · fin_cases i
+    · exact cover3_04_one35_37_0_35_42
+    · exact cover3_04_one35_37_1_35_42
+    · exact cover3_04_one35_37_2_35_42
+    · exact cover3_04_one35_37_3_35_42
+    · exact cover3_04_one35_37_4_35_42
+    · exact cover3_04_one35_37_5_35_42
+  · fin_cases i
+    · exact cover3_04_one35_37_0_37_38
+    · exact cover3_04_one35_37_1_37_38
+    · exact cover3_04_one35_37_2_37_38
+    · exact cover3_04_one35_37_3_37_38
+    · exact cover3_04_one35_37_4_37_38
+    · exact cover3_04_one35_37_5_37_38
+
+theorem Cnt.LowerPairs1.group430 {ts : List ℕ} (h : Cnt.LowerPairs1 ts) (i : Fin 6) :
     Cnt.Group 262 7 (Cnt.seven i) [4,4,4,4,3,0] ts := by
   rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
   · fin_cases i
@@ -1813,7 +2340,7 @@ theorem Cnt.ZeroPairs1.group {ts : List ℕ} (h : Cnt.ZeroPairs1 ts) (i : Fin 6)
     · exact cover3_05_zero35_37_4_37_38
     · exact cover3_05_zero35_37_5_37_38
 
-def Cnt.ZeroPairs2 (ts : List ℕ) : Prop :=
+def Cnt.LowerPairs2 (ts : List ℕ) : Prop :=
   ts = [37,41] ∨
   ts = [37,44] ∨
   ts = [38,42] ∨
@@ -1855,7 +2382,291 @@ def Cnt.ZeroPairs2 (ts : List ℕ) : Prop :=
   ts = [50,56] ∨
   ts = [52,56]
 
-theorem Cnt.ZeroPairs2.group {ts : List ℕ} (h : Cnt.ZeroPairs2 ts) (i : Fin 6) :
+theorem Cnt.LowerPairs2.group421 {ts : List ℕ} (h : Cnt.LowerPairs2 ts) (i : Fin 6) :
+    Cnt.Group 262 7 (Cnt.seven i) [4,4,4,4,2,1] ts := by
+  rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  · fin_cases i
+    · exact cover3_04_one35_37_0_37_41
+    · exact cover3_04_one35_37_1_37_41
+    · exact cover3_04_one35_37_2_37_41
+    · exact cover3_04_one35_37_3_37_41
+    · exact cover3_04_one35_37_4_37_41
+    · exact cover3_04_one35_37_5_37_41
+  · fin_cases i
+    · exact cover3_04_one35_37_0_37_44
+    · exact cover3_04_one35_37_1_37_44
+    · exact cover3_04_one35_37_2_37_44
+    · exact cover3_04_one35_37_3_37_44
+    · exact cover3_04_one35_37_4_37_44
+    · exact cover3_04_one35_37_5_37_44
+  · fin_cases i
+    · exact cover3_04_one35_37_0_38_42
+    · exact cover3_04_one35_37_1_38_42
+    · exact cover3_04_one35_37_2_38_42
+    · exact cover3_04_one35_37_3_38_42
+    · exact cover3_04_one35_37_4_38_42
+    · exact cover3_04_one35_37_5_38_42
+  · fin_cases i
+    · exact cover3_04_one35_37_0_38_44
+    · exact cover3_04_one35_37_1_38_44
+    · exact cover3_04_one35_37_2_38_44
+    · exact cover3_04_one35_37_3_38_44
+    · exact cover3_04_one35_37_4_38_44
+    · exact cover3_04_one35_37_5_38_44
+  · fin_cases i
+    · exact cover3_04_one35_37_0_41_42
+    · exact cover3_04_one35_37_1_41_42
+    · exact cover3_04_one35_37_2_41_42
+    · exact cover3_04_one35_37_3_41_42
+    · exact cover3_04_one35_37_4_41_42
+    · exact cover3_04_one35_37_5_41_42
+  · fin_cases i
+    · exact cover3_04_one35_37_0_41_44
+    · exact cover3_04_one35_37_1_41_44
+    · exact cover3_04_one35_37_2_41_44
+    · exact cover3_04_one35_37_3_41_44
+    · exact cover3_04_one35_37_4_41_44
+    · exact cover3_04_one35_37_5_41_44
+  · fin_cases i
+    · exact cover3_04_one35_37_0_42_44
+    · exact cover3_04_one35_37_1_42_44
+    · exact cover3_04_one35_37_2_42_44
+    · exact cover3_04_one35_37_3_42_44
+    · exact cover3_04_one35_37_4_42_44
+    · exact cover3_04_one35_37_5_42_44
+  · fin_cases i
+    · exact cover3_04_one35_44_0_35_44
+    · exact cover3_04_one35_44_1_35_44
+    · exact cover3_04_one35_44_2_35_44
+    · exact cover3_04_one35_44_3_35_44
+    · exact cover3_04_one35_44_4_35_44
+    · exact cover3_04_one35_44_5_35_44
+  · fin_cases i
+    · exact cover3_04_one35_44_0_37_42
+    · exact cover3_04_one35_44_1_37_42
+    · exact cover3_04_one35_44_2_37_42
+    · exact cover3_04_one35_44_3_37_42
+    · exact cover3_04_one35_44_4_37_42
+    · exact cover3_04_one35_44_5_37_42
+  · fin_cases i
+    · exact cover3_04_one35_44_0_38_41
+    · exact cover3_04_one35_44_1_38_41
+    · exact cover3_04_one35_44_2_38_41
+    · exact cover3_04_one35_44_3_38_41
+    · exact cover3_04_one35_44_4_38_41
+    · exact cover3_04_one35_44_5_38_41
+  · fin_cases i
+    · exact cover3_04_one35_49_0_35_49
+    · exact cover3_04_one35_49_1_35_49
+    · exact cover3_04_one35_49_2_35_49
+    · exact cover3_04_one35_49_3_35_49
+    · exact cover3_04_one35_49_4_35_49
+    · exact cover3_04_one35_49_5_35_49
+  · fin_cases i
+    · exact cover3_04_one35_49_0_35_50
+    · exact cover3_04_one35_49_1_35_50
+    · exact cover3_04_one35_49_2_35_50
+    · exact cover3_04_one35_49_3_35_50
+    · exact cover3_04_one35_49_4_35_50
+    · exact cover3_04_one35_49_5_35_50
+  · fin_cases i
+    · exact cover3_04_one35_49_0_37_49
+    · exact cover3_04_one35_49_1_37_49
+    · exact cover3_04_one35_49_2_37_49
+    · exact cover3_04_one35_49_3_37_49
+    · exact cover3_04_one35_49_4_37_49
+    · exact cover3_04_one35_49_5_37_49
+  · fin_cases i
+    · exact cover3_04_one35_49_0_37_52
+    · exact cover3_04_one35_49_1_37_52
+    · exact cover3_04_one35_49_2_37_52
+    · exact cover3_04_one35_49_3_37_52
+    · exact cover3_04_one35_49_4_37_52
+    · exact cover3_04_one35_49_5_37_52
+  · fin_cases i
+    · exact cover3_04_one35_49_0_38_50
+    · exact cover3_04_one35_49_1_38_50
+    · exact cover3_04_one35_49_2_38_50
+    · exact cover3_04_one35_49_3_38_50
+    · exact cover3_04_one35_49_4_38_50
+    · exact cover3_04_one35_49_5_38_50
+  · fin_cases i
+    · exact cover3_04_one35_49_0_38_52
+    · exact cover3_04_one35_49_1_38_52
+    · exact cover3_04_one35_49_2_38_52
+    · exact cover3_04_one35_49_3_38_52
+    · exact cover3_04_one35_49_4_38_52
+    · exact cover3_04_one35_49_5_38_52
+  · fin_cases i
+    · exact cover3_04_one35_49_0_41_49
+    · exact cover3_04_one35_49_1_41_49
+    · exact cover3_04_one35_49_2_41_49
+    · exact cover3_04_one35_49_3_41_49
+    · exact cover3_04_one35_49_4_41_49
+    · exact cover3_04_one35_49_5_41_49
+  · fin_cases i
+    · exact cover3_04_one35_49_0_41_56
+    · exact cover3_04_one35_49_1_41_56
+    · exact cover3_04_one35_49_2_41_56
+    · exact cover3_04_one35_49_3_41_56
+    · exact cover3_04_one35_49_4_41_56
+    · exact cover3_04_one35_49_5_41_56
+  · fin_cases i
+    · exact cover3_04_one35_49_0_42_50
+    · exact cover3_04_one35_49_1_42_50
+    · exact cover3_04_one35_49_2_42_50
+    · exact cover3_04_one35_49_3_42_50
+    · exact cover3_04_one35_49_4_42_50
+    · exact cover3_04_one35_49_5_42_50
+  · fin_cases i
+    · exact cover3_04_one35_49_0_42_56
+    · exact cover3_04_one35_49_1_42_56
+    · exact cover3_04_one35_49_2_42_56
+    · exact cover3_04_one35_49_3_42_56
+    · exact cover3_04_one35_49_4_42_56
+    · exact cover3_04_one35_49_5_42_56
+  · fin_cases i
+    · exact cover3_04_one35_49_0_44_52
+    · exact cover3_04_one35_49_1_44_52
+    · exact cover3_04_one35_49_2_44_52
+    · exact cover3_04_one35_49_3_44_52
+    · exact cover3_04_one35_49_4_44_52
+    · exact cover3_04_one35_49_5_44_52
+  · fin_cases i
+    · exact cover3_04_one35_49_0_44_56
+    · exact cover3_04_one35_49_1_44_56
+    · exact cover3_04_one35_49_2_44_56
+    · exact cover3_04_one35_49_3_44_56
+    · exact cover3_04_one35_49_4_44_56
+    · exact cover3_04_one35_49_5_44_56
+  · fin_cases i
+    · exact cover3_04_one35_52_0_35_52
+    · exact cover3_04_one35_52_1_35_52
+    · exact cover3_04_one35_52_2_35_52
+    · exact cover3_04_one35_52_3_35_52
+    · exact cover3_04_one35_52_4_35_52
+    · exact cover3_04_one35_52_5_35_52
+  · fin_cases i
+    · exact cover3_04_one35_52_0_35_56
+    · exact cover3_04_one35_52_1_35_56
+    · exact cover3_04_one35_52_2_35_56
+    · exact cover3_04_one35_52_3_35_56
+    · exact cover3_04_one35_52_4_35_56
+    · exact cover3_04_one35_52_5_35_56
+  · fin_cases i
+    · exact cover3_04_one35_52_0_37_50
+    · exact cover3_04_one35_52_1_37_50
+    · exact cover3_04_one35_52_2_37_50
+    · exact cover3_04_one35_52_3_37_50
+    · exact cover3_04_one35_52_4_37_50
+    · exact cover3_04_one35_52_5_37_50
+  · fin_cases i
+    · exact cover3_04_one35_52_0_37_56
+    · exact cover3_04_one35_52_1_37_56
+    · exact cover3_04_one35_52_2_37_56
+    · exact cover3_04_one35_52_3_37_56
+    · exact cover3_04_one35_52_4_37_56
+    · exact cover3_04_one35_52_5_37_56
+  · fin_cases i
+    · exact cover3_04_one35_52_0_38_49
+    · exact cover3_04_one35_52_1_38_49
+    · exact cover3_04_one35_52_2_38_49
+    · exact cover3_04_one35_52_3_38_49
+    · exact cover3_04_one35_52_4_38_49
+    · exact cover3_04_one35_52_5_38_49
+  · fin_cases i
+    · exact cover3_04_one35_52_0_38_56
+    · exact cover3_04_one35_52_1_38_56
+    · exact cover3_04_one35_52_2_38_56
+    · exact cover3_04_one35_52_3_38_56
+    · exact cover3_04_one35_52_4_38_56
+    · exact cover3_04_one35_52_5_38_56
+  · fin_cases i
+    · exact cover3_04_one35_52_0_41_50
+    · exact cover3_04_one35_52_1_41_50
+    · exact cover3_04_one35_52_2_41_50
+    · exact cover3_04_one35_52_3_41_50
+    · exact cover3_04_one35_52_4_41_50
+    · exact cover3_04_one35_52_5_41_50
+  · fin_cases i
+    · exact cover3_04_one35_52_0_41_52
+    · exact cover3_04_one35_52_1_41_52
+    · exact cover3_04_one35_52_2_41_52
+    · exact cover3_04_one35_52_3_41_52
+    · exact cover3_04_one35_52_4_41_52
+    · exact cover3_04_one35_52_5_41_52
+  · fin_cases i
+    · exact cover3_04_one35_52_0_42_49
+    · exact cover3_04_one35_52_1_42_49
+    · exact cover3_04_one35_52_2_42_49
+    · exact cover3_04_one35_52_3_42_49
+    · exact cover3_04_one35_52_4_42_49
+    · exact cover3_04_one35_52_5_42_49
+  · fin_cases i
+    · exact cover3_04_one35_52_0_42_52
+    · exact cover3_04_one35_52_1_42_52
+    · exact cover3_04_one35_52_2_42_52
+    · exact cover3_04_one35_52_3_42_52
+    · exact cover3_04_one35_52_4_42_52
+    · exact cover3_04_one35_52_5_42_52
+  · fin_cases i
+    · exact cover3_04_one35_52_0_44_49
+    · exact cover3_04_one35_52_1_44_49
+    · exact cover3_04_one35_52_2_44_49
+    · exact cover3_04_one35_52_3_44_49
+    · exact cover3_04_one35_52_4_44_49
+    · exact cover3_04_one35_52_5_44_49
+  · fin_cases i
+    · exact cover3_04_one35_52_0_44_50
+    · exact cover3_04_one35_52_1_44_50
+    · exact cover3_04_one35_52_2_44_50
+    · exact cover3_04_one35_52_3_44_50
+    · exact cover3_04_one35_52_4_44_50
+    · exact cover3_04_one35_52_5_44_50
+  · fin_cases i
+    · exact cover3_04_one49_50_0_49_50
+    · exact cover3_04_one49_50_1_49_50
+    · exact cover3_04_one49_50_2_49_50
+    · exact cover3_04_one49_50_3_49_50
+    · exact cover3_04_one49_50_4_49_50
+    · exact cover3_04_one49_50_5_49_50
+  · fin_cases i
+    · exact cover3_04_one49_50_0_49_52
+    · exact cover3_04_one49_50_1_49_52
+    · exact cover3_04_one49_50_2_49_52
+    · exact cover3_04_one49_50_3_49_52
+    · exact cover3_04_one49_50_4_49_52
+    · exact cover3_04_one49_50_5_49_52
+  · fin_cases i
+    · exact cover3_04_one49_50_0_49_56
+    · exact cover3_04_one49_50_1_49_56
+    · exact cover3_04_one49_50_2_49_56
+    · exact cover3_04_one49_50_3_49_56
+    · exact cover3_04_one49_50_4_49_56
+    · exact cover3_04_one49_50_5_49_56
+  · fin_cases i
+    · exact cover3_04_one49_50_0_50_52
+    · exact cover3_04_one49_50_1_50_52
+    · exact cover3_04_one49_50_2_50_52
+    · exact cover3_04_one49_50_3_50_52
+    · exact cover3_04_one49_50_4_50_52
+    · exact cover3_04_one49_50_5_50_52
+  · fin_cases i
+    · exact cover3_04_one49_50_0_50_56
+    · exact cover3_04_one49_50_1_50_56
+    · exact cover3_04_one49_50_2_50_56
+    · exact cover3_04_one49_50_3_50_56
+    · exact cover3_04_one49_50_4_50_56
+    · exact cover3_04_one49_50_5_50_56
+  · fin_cases i
+    · exact cover3_04_one49_50_0_52_56
+    · exact cover3_04_one49_50_1_52_56
+    · exact cover3_04_one49_50_2_52_56
+    · exact cover3_04_one49_50_3_52_56
+    · exact cover3_04_one49_50_4_52_56
+    · exact cover3_04_one49_50_5_52_56
+
+theorem Cnt.LowerPairs2.group430 {ts : List ℕ} (h : Cnt.LowerPairs2 ts) (i : Fin 6) :
     Cnt.Group 262 7 (Cnt.seven i) [4,4,4,4,3,0] ts := by
   rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
   · fin_cases i
@@ -2139,18 +2950,23 @@ theorem Cnt.ZeroPairs2.group {ts : List ℕ} (h : Cnt.ZeroPairs2 ts) (i : Fin 6)
     · exact cover3_05_zero49_50_4_52_56
     · exact cover3_05_zero49_50_5_52_56
 
-/-- Distinct pairs from the orbit of mask 7 and all remaining distinct pairs at 444430. -/
+/-- At the two vectors with four equal leading entries the same placements suffice. -/
+def Cnt.FourPairs (ts : List ℕ) : Prop :=
+  Cnt.TopPairs ts ∨ Cnt.LowerPairs0 ts ∨ Cnt.LowerPairs1 ts ∨ Cnt.LowerPairs2 ts
+
+/-- Additional distinct pairs in either order. -/
 def Cnt.Moved37 (v ts : List ℕ) : Prop :=
   ∃ us : List ℕ, us.Perm ts ∧
     ((v = [4,4,3,3,3,2] ∧ Cnt.Moved443332 us) ∨
-     (v = [4,4,4,4,2,1] ∧ Cnt.Moved444421 us) ∨
-     (v = [4,4,4,4,3,0] ∧
-       (Cnt.Moved444430 us ∨ Cnt.ZeroPairs0 us ∨ Cnt.ZeroPairs1 us ∨ Cnt.ZeroPairs2 us)))
+     ((v = [4,4,4,4,2,1] ∨ v = [4,4,4,4,3,0]) ∧ Cnt.FourPairs us))
 
 theorem Cnt.Moved37.group {v ts : List ℕ} (h : Cnt.Moved37 v ts) (i : Fin 6) :
     Cnt.Group 262 7 (Cnt.seven i) v ts := by
   obtain ⟨us, p, hm⟩ := h
   apply Cnt.Group.perm _ p
-  rcases hm with ⟨rfl, h⟩ | ⟨rfl, h⟩ | ⟨rfl, h | h | h | h⟩ <;> exact h.group i
+  rcases hm with ⟨rfl, h⟩ | ⟨rfl | rfl, h⟩
+  · exact h.group i
+  · rcases h with h | h | h | h <;> exact h.group421 i
+  · rcases h with h | h | h | h <;> exact h.group430 i
 
 end Erdos151
