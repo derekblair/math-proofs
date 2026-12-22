@@ -651,9 +651,9 @@ private def emptyOrderIn : OrderIn :=
   let u := weightedWitness lt w [2, 1, 0]
   unless u = [0, 1, 2] ∧ bumpWeight lt w u = 18 do throw (IO.userError "weighted chain")
   unless runAutomatic chainOrder = 3 do throw (IO.userError "automatic chain")
-  unless validate pathParent4 pathSched4 (coversB chainOrder.code.rel) do
+  unless validate pathParent4 pathSched4 (coversB ((· < ·) : Fin 4 → Fin 4 → Prop)) do
     throw (IO.userError "rejected valid schedule")
-  if validate pathParent4 pathSched4.reverse (coversB chainOrder.code.rel) then
+  if validate pathParent4 pathSched4.reverse (coversB ((· < ·) : Fin 4 → Fin 4 → Prop)) then
     throw (IO.userError "accepted reversed schedule")
   let tests := [fun x : Bool => x]
   unless decisionRank tests univ true = 1 ∧ decisionUnrank tests univ 0 = {false} do
