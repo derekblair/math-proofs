@@ -618,6 +618,39 @@ on the four-chain is the greatest number of bumps. -/
 private theorem fourChainCoded :
     runSched fourChainIn = maxBumps (R := ((· < ·) : Fin 4 → Fin 4 → Prop)) Finset.univ :=
   runSched_eq_maxBumps (by decide) hcomp_chain4 isSched_path4 fourChainIn rfl rows4_covers
+example (M : CostModel) : PTS M coverRows := pts_coverRows
+example (x : OrderIn) : runOrder x = maxBumps (R := x.val.1.code.rel) univ :=
+  runOrder_correct x
+example (M : CostModel) :
+    ∃ (time : OrderIn → ℕ) (C E : ℕ), M.Runs runOrder time ∧
+      ∀ x, time x ≤ C * ((Q (orderDepth x + 2) + 1) * (x.val.1.code.N + 1)) ^ E :=
+  runOrder_time M
+
+private def chainOrder : Poset :=
+  ⟨⟨4, fun i j => decide (i < j)⟩, by
+    show IsStrictOrder (Fin 4) (fun i j => decide (i < j) = true)
+    simp only [decide_eq_true_eq]
+    infer_instance⟩
+
+private def chainOrderIn : OrderIn :=
+  ⟨(chainOrder, mapS Fin.val pathSched4), pathParent4, pathSched4, isSched_path4, rfl, by
+    intro i j hij
+    apply hcomp_chain4 i j
+    apply (coversB_eq_true ((· < ·) : Fin 4 → Fin 4 → Prop)).mpr
+    rw [coversB_eq_true] at hij
+    change Covers (fun a b : Fin 4 => decide (a < b) = true) i j at hij
+    simpa only [decide_eq_true_eq] using hij⟩
+
+private def emptyOrderIn : OrderIn :=
+  ⟨(⟨PosetCode.empty, PosetCode.isPoset_empty⟩, []), fun _ => none, [],
+    ⟨by simp, by simp, fun x => Fin.elim0 x, by simp⟩, rfl, fun x => Fin.elim0 x⟩
+
+#eval show IO Unit from do
+  unless coverRows chainOrder.code = rows4 do throw (IO.userError "computed cover rows")
+  unless runOrder chainOrderIn = 3 do throw (IO.userError "order matrix of four-chain")
+  unless runOrder emptyOrderIn = 0 do throw (IO.userError "empty order")
+  IO.println "order matrices with covers computed: four-chain 3, empty 0"
+
 
 #eval show IO Unit from do
   let v := runSched fourChainIn
@@ -704,5 +737,5 @@ open Lean
           unless seen.contains a do seen := seen.push a
       if (`MathProofs.HasseJump).isPrefixOf name then
         IO.println s!"checked {name} {data.constNames.size} {thms - before}"
-  if mods != 63 || decls == 0 then throwError "Expected 63 project modules, found {mods}"
+  if mods != 64 || decls == 0 then throwError "Expected 64 project modules, found {mods}"
   IO.println s!"modules={mods} declarations={decls} theorems={thms} axioms={seen}"
