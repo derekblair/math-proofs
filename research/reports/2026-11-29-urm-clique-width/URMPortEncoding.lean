@@ -38,7 +38,7 @@ theorem outside (h : Context S a T b G) {x y : V}
   | join _ R ih =>
     refine ⟨ih.1, ih.2.1, ih.2.2.1, ?_⟩
     intro z hz hn
-    rw [ih.2.2.1, ih.2.2.2 z hz hn]
+    simp only [ih.2.2.1, ih.2.2.2 z hz hn]
 
 /-- Work on the induced active universe. Restricting a cut to this
 universe allows empty subterms. -/
@@ -47,7 +47,7 @@ def Cut (G : V → V → Prop) (S : Set V) (a : V → L) :=
 
 def OpenAt (p : V → V) (S : Set V) (x : V) := x ∈ S ∧ p x ∉ S
 
-theorem port [DecidableEq V] (sym : Symmetric G) {p : V → V}
+theorem port [DecidableEq V] (sym : ∀ ⦃x y⦄, G x y → G y x) {p : V → V}
     (hp : IsMatching G p) (uniq : ∀ q, IsMatching G q → q = p)
     (cut : Cut G S a) : Set.InjOn a {x | OpenAt p S x} := by
   obtain ⟨_,h⟩ := cut
@@ -142,7 +142,7 @@ theorem count_codes [DecidableEq (Code L)] (t : Parse G L Set.univ)
   exact Finset.card_image_of_injOn (fun _ i _ j => encode_injective t (ok _ i) (ok _ j))
 
 
-theorem unique_bounded [DecidableEq V] (sym : Symmetric G) (hp : IsMatching G p)
+theorem unique_bounded [DecidableEq V] (sym : ∀ ⦃x y⦄, G x y → G y x) (hp : IsMatching G p)
     (uniq : ∀ q, IsMatching G q → q = p) : Bounded G L p :=
   ⟨hp, fun _ _ c => port sym hp uniq c⟩
 
