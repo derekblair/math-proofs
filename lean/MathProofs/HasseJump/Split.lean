@@ -259,3 +259,46 @@ theorem compile_plan {b n : ℕ} {D B : Finset V} (p : Plan G b D B n) :
     exact both
 
 end HasseJump.Frontier
+
+namespace HasseJump.Frontier
+open Finset HasseTreedepth
+variable {V : Type} [DecidableEq V] [Fintype V]
+
+def score (T : Table) : ℕ := (T.map Prod.snd).toFinset.sup id
+
+theorem score_eq {wt : V × V → ℕ} {E : V → V → Bool} {B : List V} {T : Table}
+    (h : Correct wt E B T) : score T = maxSel wt E := by
+  apply le_antisymm
+  · apply Finset.sup_le
+    intro w hw
+    obtain ⟨e,he,rfl⟩ := List.mem_map.mp (List.mem_toFinset.mp hw)
+    obtain ⟨S,l,hr,le,_⟩ := h.real e he
+    exact le.trans (le_maxSel wt hr)
+  · apply maxSel_le
+    intro S l hr
+    obtain ⟨w,hw,le⟩ := h.cover S l hr
+    exact le.trans (Finset.le_sup (f := id) (List.mem_toFinset.mpr (List.mem_map.mpr
+      ⟨_,hw,rfl⟩)))
+
+/-- A single width-bounded schedule works for all weights, including zero. -/
+theorem width_optimal {lt : V → V → Prop} [DecidableRel lt] [IsStrictOrder V lt]
+    {t : ℕ} (D : Decomposition (Covers lt) t) :
+    ∃ s : Schedule V, (∃ n ≤ Fintype.card V, s.Fits (5*(t+1)+1) n) ∧
+      ∀ wt, ∃ u ∈ exts lt univ,
+        score (s.eval wt (coversB lt)) = selectionWeight wt (selOf lt (posUnder u)) ∧
+        ∀ v ∈ exts lt univ, selectionWeight wt (selOf lt (posUnder v)) ≤
+          score (s.eval wt (coversB lt)) := by
+  obtain ⟨r,h⟩ := complete (Covers lt) t D
+  obtain ⟨n,hn,p⟩ := plan_exists (Covers lt) h univ ∅ (empty_subset _) (by simp)
+  obtain ⟨s,fit,_,_,ok⟩ := compile_plan p
+  refine ⟨s,⟨n,by simpa using hn,fit⟩,fun wt => ?_⟩
+  rw [score_eq (ok wt (coversB lt) (fun x y e =>
+    ⟨mem_univ _,mem_univ _,of_decide_eq_true e⟩))]
+  obtain ⟨u,hu,hf,best,bound⟩ := weighted_optimum lt wt
+  obtain ⟨lam,hl⟩ := hf.2.2.2
+  have eq : maxSel wt (coversB lt) = selectionWeight wt (selOf lt (posUnder u)) :=
+    le_antisymm (maxSel_le wt fun R f a => bound R ⟨a.1,a.2.1,a.2.2.1,f,a.2.2.2⟩)
+      (le_maxSel wt (lam := lam) ⟨hf.1,hf.2.1,hf.2.2.1,hl⟩)
+  exact ⟨u,hu,eq,fun v hv => (best v hv).trans_eq eq.symm⟩
+
+end HasseJump.Frontier
