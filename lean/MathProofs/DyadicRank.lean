@@ -53,6 +53,7 @@ import MathProofs.DyadicRank.FastSchur
 import MathProofs.DyadicRank.RankCertificate
 import MathProofs.DyadicRank.PivotGuard
 import MathProofs.DyadicRank.Quadrants
+import MathProofs.DyadicRank.CountPivots
 import MathProofs.DyadicRank.SlotSieve
 
 /-! Dyadic cut identities, stored counts and partial bit costs for PR #182.
