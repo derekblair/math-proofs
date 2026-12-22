@@ -9,7 +9,7 @@ def slide (d : ℕ) : ℕ → Cmd FamilyRoom
   | m+1 => .seq (copy (output m) (output (d+m))) (slide d m)
 
 theorem slide_size (d m : ℕ) : (slide d m).size = 2*m+1 := by
-  induction m <;> simp [slide,copy,Cmd.size,*] <;> omega
+  induction m <;> simp [slide,copy,Cmd.size, *]; omega
 
 theorem slide_uses (d m : ℕ) {Q : FamilyRoom → Prop}
     (out : ∀ i < m, i+d < m → Q (output i) ∧ Q (output (d+i))) :
@@ -33,7 +33,7 @@ theorem slide_run (d m : ℕ) (s : Store FamilyRoom) :
     obtain ⟨t,r,get,far⟩ := ih (Function.update s (output (d+m)) (s (output m)))
     refine ⟨t,?_,?_,?_⟩
     · unfold slide
-      rw [show m.succ = 1+m by omega]
+      rw [Nat.add_comm m 1]
       exact Runs.seq (Runs.gate (fun x _ => x) _ _ _ _) r
     · intro i hi
       by_cases e : i = m
@@ -56,7 +56,7 @@ theorem barrel_size (m d : ℕ) (l : List FamilyRoom) :
   induction l generalizing d with
   | nil => simp [barrel,Cmd.size]
   | cons a l ih =>
-    simp only [barrel,Cmd.size,slide_size,List.length_cons,Nat.succ_mul]
+    simp only [barrel,Cmd.size,slide_size,List.length_cons,Nat.succ_mul l.length]
     have := ih (2*d)
     omega
 
@@ -81,7 +81,7 @@ theorem barrel_run (m d : ℕ) (l : List FamilyRoom)
   | cons a l ih =>
     obtain ⟨r,u,run,time,get,keep⟩ := ih (2*d) (fun x hx => ports x (by simp [hx]))
     obtain ⟨b,rfl⟩ := ports a (by simp)
-    rw [barrel,List.length_cons,Nat.succ_mul,List.map_cons,number,Nat.mul_add d,
+    rw [barrel,List.length_cons,Nat.succ_mul l.length,List.map_cons,number,Nat.mul_add d,
       ← Nat.mul_assoc d,Nat.mul_comm d 2]
     cases h : s (inputBit b) with
     | false =>
