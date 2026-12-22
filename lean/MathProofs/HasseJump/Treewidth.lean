@@ -141,29 +141,36 @@ def FollowsHomes (D : Decomposition G t) (S : Schedule V) : Prop :=
   ∀ p ∈ S, ∀ y ∈ p.2, Anc D.forest.parent (D.home p.1) (D.home y)
 
 omit [Fintype V] in
-theorem schedule_bag_bound [DecidableEq V] (D : Decomposition G t)
-    {parent : V → Option V} {S : Schedule V} (hs : IsSched parent S)
-    (hf : FollowsHomes D S) {x : V} {a : List V} (hp : (x, a) ∈ S) :
-    a.length + 1 ≤ D.height * (t + 1) := by
+theorem home_path_bound (D : Decomposition G t) (x : V) (s : Finset V)
+    (hs : ∀ y ∈ s, Anc D.forest.parent (D.home x) (D.home y)) :
+    s.card ≤ D.height * (t + 1) := by
   classical
   let := D.finite
   let := Fintype.ofFinite D.Node
   let A := ancestorBag D.forest (D.home x)
-  have sub : (x :: a).toFinset ⊆ A.biUnion D.bag := by
-    intro y hy
-    refine mem_biUnion.mpr ⟨D.home y, (mem_ancestorBag _ _ _).mpr ?_, D.occurs _⟩
-    rcases List.mem_cons.mp (List.mem_toFinset.mp hy) with rfl | h
-    · exact .refl
-    · exact hf _ hp y h
-  have nd : (x :: a).Nodup :=
-    List.nodup_cons.mpr ⟨not_mem_chain_of_sched hs hp, chain_nodup_of_sched hs (hs.chain _ hp)⟩
+  have sub : s ⊆ A.biUnion D.bag := fun y hy =>
+    mem_biUnion.mpr ⟨D.home y, (mem_ancestorBag _ _ _).mpr (hs y hy), D.occurs _⟩
   calc
-    a.length + 1 = (x :: a).toFinset.card := (List.toFinset_card_of_nodup nd).symm
-    _ ≤ (A.biUnion D.bag).card := card_le_card sub
+    s.card ≤ (A.biUnion D.bag).card := card_le_card sub
     _ ≤ ∑ i ∈ A, (D.bag i).card := card_biUnion_le
     _ ≤ ∑ _i ∈ A, (t + 1) := sum_le_sum fun i _ => D.small i
     _ = A.card * (t + 1) := by simp
     _ ≤ _ := Nat.mul_le_mul_right _ ((card_ancestorBag _ _).trans (D.forest.depth_le _))
+
+omit [Fintype V] in
+theorem schedule_bag_bound [DecidableEq V] (D : Decomposition G t)
+    {parent : V → Option V} {S : Schedule V} (hs : IsSched parent S)
+    (hf : FollowsHomes D S) {x : V} {a : List V} (hp : (x, a) ∈ S) :
+    a.length + 1 ≤ D.height * (t + 1) := by
+  have nd : (x :: a).Nodup :=
+    List.nodup_cons.mpr ⟨not_mem_chain_of_sched hs hp, chain_nodup_of_sched hs (hs.chain _ hp)⟩
+  calc
+    a.length + 1 = (x :: a).toFinset.card := (List.toFinset_card_of_nodup nd).symm
+    _ ≤ _ := home_path_bound D x _ (by
+      intro y hy
+      rcases List.mem_cons.mp (List.mem_toFinset.mp hy) with rfl | h
+      · exact .refl
+      · exact hf _ hp y h)
 
 theorem runSched_time_of_decomposition (M : CostModel) :
     ∃ (time : SchedIn → ℕ) (C E : ℕ), M.Runs runSched time ∧
@@ -321,17 +328,7 @@ theorem forest_of_decomposition (D : Decomposition G t) :
     obtain ⟨i, hx, hy⟩ := D.edge x y h
     exact cmp (D.above i x hx) (D.above i y hy)
   have bound (x) (s : Finset V) (hs : ∀ y ∈ s, R x y) : s.card ≤ D.height * (t + 1) := by
-    let := D.finite
-    let := Fintype.ofFinite D.Node
-    let A := ancestorBag D.forest (D.home x)
-    have sub : s ⊆ A.biUnion D.bag := fun y hy =>
-      mem_biUnion.mpr ⟨D.home y, (mem_ancestorBag _ _ _).mpr (hs y hy).1, D.occurs _⟩
-    calc
-      s.card ≤ (A.biUnion D.bag).card := card_le_card sub
-      _ ≤ ∑ i ∈ A, (D.bag i).card := card_biUnion_le
-      _ ≤ ∑ _i ∈ A, (t + 1) := sum_le_sum fun i _ => D.small i
-      _ = A.card * (t + 1) := by simp
-      _ ≤ _ := Nat.mul_le_mul_right _ ((card_ancestorBag _ _).trans (D.forest.depth_le _))
+    exact home_path_bound D x s fun y hy => (hs y hy).1
   obtain ⟨F, hF⟩ := forest_of_order R (fun _ => ⟨.refl, fun _ => le_rfl⟩) tr anti
     (fun a b => cmp a.1 b.1) edge bound
   exact ⟨F, fun x y h => ((hF x y).mp h).1⟩
@@ -400,5 +397,29 @@ theorem schedule_of_decomposition [DecidableEq V] (D : Decomposition G t) :
   · intro p hp y hy
     obtain ⟨x, _, rfl⟩ := List.mem_map.mp hp
     exact hF x y (hb x y hy).1
+
+/-- Existence and execution cost on the resulting coded input. The time
+bound starts after the rows and schedule have been supplied. -/
+theorem run_of_decomposition (M : CostModel) :
+    ∃ (time : SchedIn → ℕ) (C E : ℕ), M.Runs runSched time ∧
+      ∀ {n t : ℕ} (_ : 0 < n) (lt : Fin n → Fin n → Prop) [DecidableRel lt]
+        [IsStrictOrder (Fin n) lt] (D : Decomposition (HasseAdj lt) t)
+        (rows : List (List Bool)), (∀ a b : Fin n, entry rows a b = coversB lt a b) →
+        ∃ q : SchedIn, q.1.1 = rows ∧ runSched q = maxBumps (R := lt) univ ∧
+          time q ≤ C * ((Q (D.height * (t + 1) - 1 + 2) + 1) * (csize q.1 + 1)) ^ E := by
+  obtain ⟨time, C, E, hr, ht⟩ := runSched_time_of_decomposition M
+  refine ⟨time, C, E, hr, ?_⟩
+  intro n t hn lt _ _ D rows hrows
+  obtain ⟨p, S, hs, hf, hc⟩ := schedule_of_decomposition D
+  have hv : ValidS (rows, mapS Fin.val S) := by
+    refine ⟨n, p, S, hs, rfl, ?_⟩
+    intro a b
+    change entry rows a b = true → entry rows b a = false
+    rw [hrows, hrows]
+    exact coversB_asym a b
+  let q : SchedIn := ⟨_, hv⟩
+  exact ⟨q, rfl, runSched_eq_maxBumps hn
+    (fun x y h => hc x y (Or.inl ((coversB_eq_true lt).mp h))) hs q rfl hrows,
+    ht q D hs hf rfl⟩
 
 end HasseJump
