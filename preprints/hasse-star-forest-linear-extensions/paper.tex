@@ -380,8 +380,12 @@ The rows cost $(r+1)(M+1)$ cell writes including initialization.
 {\bf An upper bound.}\enspace With a supplied Hasse feedback set of size $K$,
 counting is FPT Turing reducible to weighted circuit satisfiability, hence
 in \#W[P] in that sense, by a forest recurrence and tensor quadrature over a
-finite field. Lean checks the univariate and tensor quadrature rules for
-polynomials. For a cube polynomial of individual degrees below $n<p$,
+finite field. Lean splits the count by anchor order. Each label lies after
+its last lower anchor neighbour and before its first upper one, when present.
+Only covers outside the anchors remain to test. Adding the smaller colour
+class of the remaining forest eliminates those tests but may add up to
+$\lfloor(n-K)/2\rfloor$ anchors. This gives no FPT bound.
+Lean checks polynomial quadrature. For a cube polynomial of individual degrees below $n<p$,
 Lean counts one witness per copy of the weighted grid value modulo $p$.
 The one-hot encoding is injective and has weight $K+1$.
 
@@ -475,11 +479,11 @@ theorem cliqueCount\_reduction (H : SimpleGraph V) (hk : 2 $\le$ k) :\par
 The audit instantiates the theorems on the smallest fixture, including the
 volume $1/20$ of its order polytope and its six linear extensions, and the
 combinatorial half on the smallest network and the reconstruction on
-the one-edge graph, prints the axioms of 187 key statements and inspects
-every declaration of the thirty-six imported project modules: 1577
-declarations, 1228 of them theorems, depending only on
-{\code propext}, {\code Classical.choice} and {\code Quot.sound}. Earlier runs checked 35 modules. A fresh trust-zero
-build and kernel replay cover the coefficient table.
+the one-edge graph, prints the axioms of 192 key statements and inspects
+every declaration of the thirty-seven imported project modules: 1610
+declarations, 1250 of them theorems, depending only on
+{\code propext}, {\code Classical.choice} and {\code Quot.sound}. Earlier runs checked 36 modules. A fresh trust-zero
+build and kernel replay cover the anchor partition.
 
 \sub{Module map}
 {\noteformat
@@ -522,9 +526,10 @@ CliqueCountReduction&1&1&the count of $k$-cliques from the oracle\cr
 CliqueNetworkQuerySize&22&22&anchors, prime bound, query sizes, Theorem K\cr
 IntervalGrouping&16&9&grouped polynomial and ordered moment\cr
 CoefficientTable&33&25&integer rows, cell count and magnitude bound\cr
+AnchorPartition&33&22&anchor orders and interval constraints\cr
 GridWitness&9&4&grid multiplicities and one-hot encoding\cr
 \noalign{\vskip2pt}
-{\bf Total}&{\bf 1577}&{\bf 1228}&thirty-six modules, three standard axioms\cr}
+{\bf Total}&{\bf 1610}&{\bf 1250}&thirty-seven modules, three standard axioms\cr}
 \par\vskip2pt
 
 
