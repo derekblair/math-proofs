@@ -2,9 +2,17 @@
 set -euo pipefail
 dir="$(cd "$(dirname "$0")" && pwd)"
 repo="$(cd "$1" && pwd)"
-(cd "$repo" && lake env lean "$dir/URMCliquePorts.lean" && lake env lean "$dir/URMBridgeVerifier.lean" && lake env lean "$dir/URMWeightedSelector.lean" && lake env lean "$dir/URMHubThreshold.lean" && lake env lean "$dir/URMExpressionWeights.lean")
+out=$(mktemp -d "${TMPDIR:-/tmp}/urm.XXXXXXXX")
+echo "Fresh Lean outputs in $out"
+(cd "$repo" && lake env bash -eu -c '
+  export LEAN_PATH="$2:$LEAN_PATH"
+  for m in URMCliquePorts URMPortEncoding URMBridgeVerifier URMWeightedSelector URMHubThreshold URMExpressionWeights Audit; do
+    lean --trust=0 -j2 -R "$1" -o "$2/$m.olean" "$1/$m.lean"
+  done
+  LEAN_PATH="$(lean --print-prefix)/lib/lean:$LEAN_PATH" leanchecker --fresh -v Audit
+' bash "$dir" "$out")
 export PYTHONDONTWRITEBYTECODE=1
-for file in port-grammar-replay.py urm-clique-width-replay.py weighted-urm-clique-replay.py weighted-urm-clique-fallback-replay.py weighted-urm-strict-weight-check.py weighted_urm_clique_width_replay.py weighted-linear-expression-replay.py urm-rank-hub-sparsifier-audit.py urm-hub-euler-fixed-matching.py urm-role-gaussian-audit.py; do
+for file in hub-compressed-forest-reference.py port-grammar-replay.py urm-clique-width-replay.py weighted-urm-clique-replay.py weighted-urm-clique-fallback-replay.py weighted-urm-strict-weight-check.py weighted_urm_clique_width_replay.py weighted-linear-expression-replay.py urm-rank-hub-sparsifier-audit.py urm-hub-euler-fixed-matching.py urm-role-gaussian-audit.py; do
   python3 "$dir/$file"
 done
 
