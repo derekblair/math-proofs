@@ -60,7 +60,7 @@ theorem moment_residue {p : ℕ} [Fact p.Prime]
       unfold b at eq
       omega
     refine ⟨1, b, by simpa using nz, ?_, ?_⟩
-    · simp [b, exponent]
+    · simp [b]; rfl
     · simp [b]
 
 end
