@@ -97,3 +97,153 @@ end URMForestLift.Reduction
 #print axioms URMForestLift.Reduction.stuck
 #print axioms URMForestLift.Reduction.strongBridge
 #print axioms URMForestLift.Reduction.restore
+
+namespace URMForestLift.Reduction
+
+variable {I W : Type} [LinearOrder W] {a : I → Prop} {i : I}
+
+/-- The removed name is precisely the new Option slot. -/
+def slot (hi : a i) : Option {e : I // a e ∧ e ≠ i} → Subtype a
+  | none => ⟨i,hi⟩
+  | some e => ⟨e.val,e.property.1⟩
+
+theorem slot_bijective (hi : a i) : Function.Bijective (slot hi) := by
+  constructor
+  · rintro (_|j) (_|k) eq
+    · rfl
+    · exact (k.property.2 (congrArg Subtype.val eq).symm).elim
+    · exact (j.property.2 (congrArg Subtype.val eq)).elim
+    · exact congrArg some (Subtype.ext (congrArg Subtype.val eq))
+  · rintro ⟨j,hj⟩
+    by_cases e : j = i
+    · subst j
+      exact ⟨none,rfl⟩
+    · exact ⟨some ⟨j,hj,e⟩,rfl⟩
+
+theorem slot_extend (hi : a i) (s : I → Prop)
+    (e : Option {j : I // a j ∧ j ≠ i}) :
+    (s (slot hi e).val ∨ (slot hi e).val = i) ↔
+      extend (fun j : {j : I // a j ∧ j ≠ i} => s j.val) e := by
+  cases e with
+  | none => simp [slot,extend]
+  | some j => simp [slot,extend,j.property.2]
+
+theorem slot_score (hi : a i) (w : I → W)
+    (e : Option {j : I // a j ∧ j ≠ i}) :
+    w (slot hi e).val = score (fun j : {j : I // a j ∧ j ≠ i} => w j.val) (w i) e := by
+  cases e <;> rfl
+
+variable {V : Type} {p : I → V × V} {w : I → W} {s : I → Prop}
+
+theorem restrictPath (sub : ∀ e, s e → a e) {x y : V} :
+    Path (fun j : Subtype a => p j.val) (fun j => s j.val) x y ↔ Path p s x y := by
+  constructor
+  · exact transport id (fun e h => direct e.val h)
+  · exact transport id (fun e h => direct ⟨e,sub e h⟩ h)
+
+theorem on_iff (sub : ∀ e, s e → a e) :
+    On p w a s ↔ Greedy (fun j : Subtype a => p j.val) (fun j => w j.val) (fun j => s j.val) := by
+  constructor
+  · intro g
+    constructor
+    · intro j hj path
+      apply g.forest j.val hj
+      exact transport id (fun e he => direct e.val ⟨he.1,fun eq => he.2 (Subtype.ext eq)⟩) path
+    · intro j
+      exact (restrictPath (a := a) (fun e h => sub e h.1)).mpr (g.span j.val j.property)
+  · intro g
+    refine ⟨sub,?_,?_⟩
+    · intro j hj path
+      apply g.bridge ⟨j,sub j hj⟩ hj
+      exact transport id (fun e he => direct ⟨e,sub e he.1⟩
+        ⟨he.1,fun eq => he.2 (congrArg Subtype.val eq)⟩) path
+    · intro j hj
+      exact (restrictPath (a := a) (fun e h => sub e h.1)).mp (g.span ⟨j,hj⟩)
+end URMForestLift.Reduction
+#print axioms URMForestLift.Reduction.slot_bijective
+#print axioms URMForestLift.Reduction.slot_extend
+#print axioms URMForestLift.Reduction.slot_score
+#print axioms URMForestLift.Reduction.restrictPath
+#print axioms URMForestLift.Reduction.on_iff
+
+namespace URMForestLift.Reduction
+variable {E F V W : Type} [LinearOrder E] [LinearOrder V] [LinearOrder W]
+
+def active (g : Tree E V) : E ⊕ F → Prop
+  | .inl e => e ∈ g.edges
+  | .inr _ => True
+
+def reopen (g r : Tree E V) (s : E ⊕ F → Prop) (j : E ⊕ F) :=
+  s j ∨ active g j ∧ ¬ active r j
+
+def Exterior (g : Tree E V) (b : Finset V) (q : F → V × V) :=
+  ∀ x ∈ g.vertices, x ∉ b → ∀ f, (q f).1 ≠ x ∧ (q f).2 ≠ x
+
+theorem onlyOther {t : Finset E} (size : t.card ≤ 2)
+    {i j k : E} (hi : i ∈ t) (hj : j ∈ t) (ji : j ≠ i)
+    (hk : k ∈ t) (ki : k ≠ i) : k = j := by
+  by_contra ne
+  have sub : ({k,j,i} : Finset E) ⊆ t := by simp [hi,hj,hk]
+  have := Finset.card_le_card sub
+  simp [ne,ki,ji] at this
+  omega
+
+variable {g r : Tree E V} {b : Finset V} {w : E → W} {l : List (V × Option E)}
+    {q : F → V × V} {v : F → W} {s : E ⊕ F → Prop}
+
+/-- The exterior may use fresh vertices and touch any terminals. -/
+theorem Trace.liftOn (tr : Trace w b g l r) (out : Exterior g b q)
+    (cert : On (Sum.elim r.ends q) (Sum.elim w v) (active r) s) :
+    On (Sum.elim g.ends q) (Sum.elim w v) (active g) (reopen g r s) := by
+  induction tr with
+  | @stop t _ =>
+    have eq : reopen t t s = s := by funext j; simp [reopen]
+    rwa [eq]
+  | alone _ _ _ _ ih =>
+    exact ih (fun z hz => out z (Finset.mem_erase.mp hz).2) cert
+  | @step t x y i l r hc hx h pick hi ends tail ih =>
+    let u := contract t i hi x y ends
+    have cx := Finset.mem_filter.mp (show x ∈ candidates t b from hx.symm ▸ Finset.min'_mem _ hc)
+    obtain ⟨mem,nb⟩ := Finset.mem_sdiff.mp cx.1
+    have away := out x mem nb
+    have sub : r.edges ⊆ t.edges.erase i := (Trace.paths u w b tail).1
+    have d : x ≠ y := by
+      have := distinct t i hi
+      rcases ends with e|e <;> rw [e] at this
+      · exact this
+      · exact Ne.symm this
+    have eq : Sum.elim u.ends q = shrink (Sum.elim t.ends q) x y := by
+      funext j
+      cases j with
+      | inl => rfl
+      | inr f => simp [shrink,squash,(away f).1,(away f).2]
+    have act : (active u : E ⊕ F → Prop) = fun e => active t e ∧ e ≠ .inl i := by
+      funext e
+      cases e <;> simp [active,u,contract,and_comm]
+    have up : reopen t r s = fun e => reopen u r s e ∨ e = .inl i := by
+      funext e
+      have nr : ¬ active r (Sum.inl i : E ⊕ F) := fun a => (Finset.mem_erase.mp (sub a)).1 rfl
+      have yes : active t (Sum.inl i : E ⊕ F) := hi
+      simp only [reopen,act]
+      grind
+    have small := ih (fun z hz => out z (Finset.mem_erase.mp hz).2) cert
+    rw [eq,act] at small
+    rw [up]
+    apply restore d (i := .inl i) hi ends _ _ small
+    · rintro (j|f) hj inc
+      · change w j ≤ w i
+        rw [pick]
+        exact ((strongest_spec t w x h).2 j (Finset.mem_filter.mpr ⟨hj,inc⟩)).1
+      · exact (not_or.mpr (away f) inc).elim
+    · rintro (j|f) hj ji inc
+      · rintro (k|f) hk ki inc'
+        · exact congrArg Sum.inl (onlyOther cx.2
+            (show i ∈ incident t x by rw [pick]; exact (strongest_spec t w x h).1)
+            (Finset.mem_filter.mpr ⟨hj,inc⟩) (fun e => ji (congrArg Sum.inl e))
+            (Finset.mem_filter.mpr ⟨hk,inc'⟩) (fun e => ki (congrArg Sum.inl e)))
+        · exact (not_or.mpr (away f) inc').elim
+      · exact (not_or.mpr (away f) inc).elim
+
+end URMForestLift.Reduction
+#print axioms URMForestLift.Reduction.onlyOther
+#print axioms URMForestLift.Reduction.Trace.liftOn
