@@ -1,3 +1,4 @@
+import URMRestriction
 import URMBridgeVerifier
 import URMCliquePorts
 import URMExpressionWeights
@@ -26,5 +27,5 @@ open Lean
             throwError "Nonstandard dependency {a} from {n}"
           unless seen.contains a do seen := seen.push a
       IO.println s!"checked {name} {data.constNames.size} {thms - before}"
-  if mods != 6 || decls == 0 then throwError "Expected 6 project modules, found {mods}"
+  if mods != 9 || decls == 0 then throwError "Expected 9 project modules, found {mods}"
   IO.println s!"modules={mods} declarations={decls} theorems={thms} axioms={seen}"
