@@ -277,6 +277,43 @@ theorem mem_foldAccs {β γ : Type} {f : β → γ → β} :
     · obtain ⟨k, hk, h1, h2⟩ := mem_foldAccs h
       exact ⟨k + 1, by simpa using hk, by simpa using h1, List.mem_cons_of_mem _ h2⟩
 
+/-- **The time of a fold**, bounded along the actual accumulators. The step is `PTS` and the
+environment, the initial accumulator and the list are computed by `PTS` functions of the input;
+whenever `A x` bounds the sizes of the accumulators of the fold on `x` (its prefixes, including the
+result), the fold runs within `tin x + len · C (|E x| + A x + |L x| + 3)^e + len + 1`, for a
+polynomial `tin` and constants `C`, `e` that do not depend on `A`. -/
+theorem runs_foldl_bound {ι β γ δ : Type} [Code ι] [Code β] [Code γ] [Code δ]
+    {f : γ × β × δ → β} (hf : PTS M f) {E : ι → γ} {I : ι → β} {L : ι → List δ}
+    (hE : PTS M E) (hI : PTS M I) (hL : PTS M L) :
+    ∃ (tin : ι → ℕ) (C e : ℕ), PolyIn tin csize ∧ ∀ A : ι → ℕ, (∀ x, ∀ k ≤ (L x).length,
+      csize (((L x).take k).foldl (fun acc a => f (E x, acc, a)) (I x)) ≤ A x) →
+      M.Runs (fun x => (L x).foldl (fun acc a => f (E x, acc, a)) (I x))
+        (fun x => tin x + ((L x).length * (C * (csize (E x) + A x + csize (L x) + 3) ^ e) +
+          (L x).length + 1)) := by
+  obtain ⟨t, ht, C, e, hC⟩ := hf.1
+  obtain ⟨tin, hrin, hpin⟩ := (hE.pair (hI.pair hL)).1
+  refine ⟨tin, C, e, hpin, fun A hacc => ?_⟩
+  have hrun := M.comp hrin (M.foldl ht)
+  have hb : ∀ x, ∀ p ∈ foldAccs (fun acc a => f (E x, acc, a)) (I x) (L x),
+      t (E x, p.1, p.2) ≤ C * (csize (E x) + A x + csize (L x) + 3) ^ e := by
+    intro x p hp
+    obtain ⟨k, hk, h1, h2⟩ := mem_foldAccs hp
+    refine (hC _).trans (Nat.mul_le_mul_left _ (Nat.pow_le_pow_left ?_ _))
+    have ha := hacc x k (le_of_lt hk)
+    rw [← h1] at ha
+    have hc2 : csize p.2 ≤ csize (L x) := csize_le_of_mem h2
+    simp only [csize_prod]
+    omega
+  refine M.mono hrun fun x => ?_
+  have hsum : ((foldAccs (fun acc a => f (E x, acc, a)) (I x) (L x)).map
+      fun p => t (E x, p.1, p.2)).sum ≤
+      ((foldAccs (fun acc a => f (E x, acc, a)) (I x) (L x)).map
+        fun _ => C * (csize (E x) + A x + csize (L x) + 3) ^ e).sum :=
+    List.sum_le_sum fun p hp => hb x p hp
+  rw [sum_map_const', foldAccs_length] at hsum
+  dsimp only
+  omega
+
 /-- **A fold in polynomial time.** The step is `PTS`, and the actual accumulators of the fold
 on every input `x` (its prefixes, including the result) have sizes bounded by a polynomial `S`
 of the input. The bound is required only along the fold that is computed, and only for the
@@ -287,39 +324,17 @@ theorem pts_foldl_gen {ι β γ δ : Type} [Code ι] [Code β] [Code γ] [Code �
     (hacc : ∀ x, ∀ k ≤ (L x).length,
       csize (((L x).take k).foldl (fun acc a => f (E x, acc, a)) (I x)) ≤ S x) :
     PTS M fun x => (L x).foldl (fun acc a => f (E x, acc, a)) (I x) := by
-  obtain ⟨t, ht, C, e, hC⟩ := hf.1
-  obtain ⟨tin, hrin, hpin⟩ := (hE.pair (hI.pair hL)).1
-  have hrun := M.comp hrin (M.foldl ht)
-  set Z : ι → ℕ := fun x => csize (E x) + S x + csize (L x) + 2
-  set B : ι → ℕ := fun x => C * (Z x + 1) ^ e
-  have hb : ∀ x, ∀ p ∈ foldAccs (fun acc a => f (E x, acc, a)) (I x) (L x),
-      t (E x, p.1, p.2) ≤ B x := by
-    intro x p hp
-    obtain ⟨k, hk, h1, h2⟩ := mem_foldAccs hp
-    refine (hC _).trans (Nat.mul_le_mul_left _ (Nat.pow_le_pow_left ?_ _))
-    have ha := hacc x k (le_of_lt hk)
-    rw [← h1] at ha
-    have hc2 : csize p.2 ≤ csize (L x) := csize_le_of_mem h2
-    simp only [csize_prod, Z]
-    omega
-  have hZ : PolyIn Z csize :=
+  obtain ⟨tin, C, e, hpin, hrun⟩ := runs_foldl_bound hf hE hI hL
+  have hZ : PolyIn (fun x => csize (E x) + S x + csize (L x) + 2) csize :=
     ((hE.2.add hS).add hL.2).add (PolyIn.const 2)
-  have hB : PolyIn B csize := by
+  have hB : PolyIn (fun x => C * (csize (E x) + S x + csize (L x) + 2 + 1) ^ e) csize := by
     have hs : PolyIn (fun z : ℕ => C * (z + 1) ^ e) (fun z => z) := ⟨C, e, fun _ => le_refl _⟩
-    exact PolyIn.comp (f := Z) hs hZ
+    exact PolyIn.comp (f := fun x => csize (E x) + S x + csize (L x) + 2) hs hZ
   have hlen : PolyIn (fun x => (L x).length) csize := hL.2.mono fun x => length_le_csize _
-  refine ⟨⟨_, M.mono hrun (t' := fun x => tin x + ((L x).length * B x + (L x).length + 1))
-    fun x => ?_, hpin.add ((hlen.mul hB |>.add hlen).add (PolyIn.const 1))⟩, ?_⟩
-  · have hsum : ((foldAccs (fun acc a => f (E x, acc, a)) (I x) (L x)).map
-        fun p => t (E x, p.1, p.2)).sum ≤
-        ((foldAccs (fun acc a => f (E x, acc, a)) (I x) (L x)).map fun _ => B x).sum :=
-      List.sum_le_sum fun p hp => hb x p hp
-    rw [sum_map_const', foldAccs_length] at hsum
-    dsimp only
-    omega
-  · refine hS.mono fun x => ?_
-    have := hacc x (L x).length (le_refl _)
-    rwa [List.take_length] at this
+  refine ⟨⟨_, hrun S hacc, hpin.add ((hlen.mul hB |>.add hlen).add (PolyIn.const 1))⟩, ?_⟩
+  refine hS.mono fun x => ?_
+  have := hacc x (L x).length (le_refl _)
+  rwa [List.take_length] at this
 
 /-- The special case of `pts_foldl_gen` where the input is the environment, the initial
 accumulator and the list. -/
