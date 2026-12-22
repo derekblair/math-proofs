@@ -1152,9 +1152,9 @@ theorem Cnt.Moved444430.group {ts : List ℕ} (h : Cnt.Moved444430 ts) (i : Fin 
 /-- Distinct pairs transported from mask 7 by permutations fixing the private sizes. -/
 def Cnt.Moved37 (v ts : List ℕ) : Prop :=
   ∃ us : List ℕ, us.Perm ts ∧
-    ((v = [4,4,3,3,3,2] ∧ Cnt.Moved443332 ts) ∨
-     (v = [4,4,4,4,2,1] ∧ Cnt.Moved444421 ts) ∨
-     (v = [4,4,4,4,3,0] ∧ Cnt.Moved444430 ts))
+    ((v = [4,4,3,3,3,2] ∧ Cnt.Moved443332 us) ∨
+     (v = [4,4,4,4,2,1] ∧ Cnt.Moved444421 us) ∨
+     (v = [4,4,4,4,3,0] ∧ Cnt.Moved444430 us))
 
 theorem Cnt.Moved37.group {v ts : List ℕ} (h : Cnt.Moved37 v ts) (i : Fin 6) :
     Cnt.Group 262 7 (Cnt.seven i) v ts := by
