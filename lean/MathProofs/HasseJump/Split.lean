@@ -84,15 +84,20 @@ inductive Plan (b : ℕ) : Finset V → Finset V → ℕ → Prop
 
 variable [Fintype V] [DecidableRel G] {r : V → V → Bool} {t : ℕ}
 
-theorem plan_exists (h : Valid G r t) (D B : Finset V) (bd : B ⊆ D)
-    (small : B.card ≤ 4*(t+1)) :
-    ∃ n ≤ (D \ B).card, Plan G (5*(t+1)+1) D B n := by
-  by_cases done : D.card ≤ 5*(t+1)+1
-  · exact ⟨0,Nat.zero_le _,.leaf bd done⟩
-  obtain ⟨W,bw,wd,w⟩ := exists_subsuperset_card_eq bd
-    (show B.card ≤ 4*(t+1)+1 by omega) (by omega)
-  obtain ⟨S,sz,bal,_⟩ := balanced_bag G r h W
-  obtain ⟨A,ad,cl,sa,sb⟩ := group_components G W S (D \ S) bal sdiff_disjoint
+omit [Fintype V] [DecidableRel G] in
+theorem split_bounds {D B W S A : Finset V} (bd : B ⊆ D) (small : B.card ≤ 4*(t+1))
+    (bw : B ⊆ W) (wd : W ⊆ D) (w : W.card = 4*(t+1)+1) (sz : S.card ≤ t+1)
+    (ad : A ⊆ D \ S) (cl : ClosedIn G (D \ S) A)
+    (sa : 4*(A ∩ W).card ≤ 3*W.card) (sb : 4*(((D \ S) \ A) ∩ W).card ≤ 3*W.card) :
+  let T := D ∩ S
+  let C := (D \ S) \ A
+  let X := W ∪ T
+  let L := A ∪ T
+  let R := C ∪ T
+  B ⊆ X ∧ X ⊆ D ∧ X.card ≤ 5*(t+1)+1 ∧ L ∪ R = D ∧ L ∩ R ⊆ X ∧
+  (∀ x ∈ D, ∀ y ∈ D, G x y → (x ∈ L ∧ y ∈ L) ∨ (x ∈ R ∧ y ∈ R)) ∧
+  (L ∩ X).card ≤ 4*(t+1) ∧ (R ∩ X).card ≤ 4*(t+1) ∧
+  (L \ (L ∩ X)).card + (R \ (R ∩ X)).card < (D \ B).card := by
   let T := D ∩ S
   let C := (D \ S) \ A
   let X := W ∪ T
@@ -120,9 +125,29 @@ theorem plan_exists (h : Valid G r t) (D B : Finset V) (bd : B ⊆ D)
     have eq : (L \ (L ∩ X)) ∪ (R \ (R ∩ X)) = D \ X := by grind
     rw [eq,card_sdiff_of_subset xd,card_sdiff_of_subset bd]
     have := card_le_card (show W ⊆ X from subset_union_left)
+    have := card_le_card xd
     omega
-  obtain ⟨i,hi,li⟩ := plan_exists h L (L ∩ X) inter_subset_left (bound A sa)
-  obtain ⟨j,hj,rj⟩ := plan_exists h R (R ∩ X) inter_subset_left (bound C sb)
+  exact ⟨bx,xd,size,cover,meet,edge,bound A sa,bound C sb,total⟩
+
+theorem plan_exists (h : Valid G r t) (D B : Finset V) (bd : B ⊆ D)
+    (small : B.card ≤ 4*(t+1)) :
+    ∃ n ≤ (D \ B).card, Plan G (5*(t+1)+1) D B n := by
+  by_cases done : D.card ≤ 5*(t+1)+1
+  · exact ⟨0,Nat.zero_le _,.leaf bd done⟩
+  obtain ⟨W,bw,wd,w⟩ := exists_subsuperset_card_eq bd
+    (show B.card ≤ 4*(t+1)+1 by omega) (by omega)
+  obtain ⟨S,sz,bal,_⟩ := balanced_bag G r h W
+  obtain ⟨A,ad,cl,sa,sb⟩ := group_components G W S (D \ S) bal sdiff_disjoint
+  let T := D ∩ S
+  let C := (D \ S) \ A
+  let X := W ∪ T
+  let L := A ∪ T
+  let R := C ∪ T
+  obtain ⟨bx,xd,size,cover,meet,edge,left,right,total⟩ :=
+    split_bounds G bd small bw wd w sz ad cl sa sb
+  change (L \ (L ∩ X)).card + (R \ (R ∩ X)).card < (D \ B).card at total
+  obtain ⟨i,hi,li⟩ := plan_exists h L (L ∩ X) inter_subset_left left
+  obtain ⟨j,hj,rj⟩ := plan_exists h R (R ∩ X) inter_subset_left right
   exact ⟨i+j+1,by omega,.branch bx xd size cover meet edge li rj⟩
 termination_by (D \ B).card
 decreasing_by all_goals simp only [L,R,X,T,C] at total; omega
@@ -215,6 +240,47 @@ theorem Supported.ends {D : Finset V} {E : V → V → Bool} (h : Supported G D 
   · exact (h x y e).1
   · exact (h y x e).2.1
 
+theorem fork_correct {D X L R : Finset V} {bag ls : List V} {l r : Schedule V}
+    (nb : bag.Nodup) (mb : ∀ x, x ∈ bag ↔ x ∈ X) (ml : ∀ x, x ∈ ls ↔ x ∈ L)
+    (meet : L ∩ R ⊆ X)
+    (edge : ∀ x ∈ D, ∀ y ∈ D, G x y → (x ∈ L ∧ y ∈ L) ∨ (x ∈ R ∧ y ∈ R))
+    (nl : l.root.Nodup) (bl : ∀ x ∈ L ∩ X, x ∈ l.root)
+    (hl : ∀ wt E, Supported G L E → Correct wt E l.root (l.eval wt E))
+    (nr : r.root.Nodup) (br : ∀ x ∈ R ∩ X, x ∈ r.root)
+    (hr : ∀ wt E, Supported G R E → Correct wt E r.root (r.eval wt E))
+    (wt : V × V → ℕ) (E : V → V → Bool) (h : Supported G D E) :
+    Correct wt E bag ((fork bag ls l r).eval wt E) := by
+  let A := fun x y => E x y && route ls x y
+  let C := fun x y => E x y && !route ls x y
+  have a : Supported G L A := by
+    intro x y e
+    simp [A,route,ml] at e
+    exact ⟨e.2.1,e.2.2,(h x y e.1).2.2⟩
+  have c : Supported G R C := by
+    intro x y e
+    simp [C,route,ml] at e
+    obtain ⟨dx,dy,g⟩ := h x y e.1
+    rcases edge x dx y dy g with u | u
+    · exact False.elim (e.2.elim (· u.1) (· u.2))
+    exact ⟨u.1,u.2,g⟩
+  have apart : Apart bag A C := by
+    refine ⟨?_,fun x u v => (mb x).mpr (meet (mem_inter.mpr ⟨a.ends u,c.ends v⟩))⟩
+    intro x y e
+    simp [C,(Bool.and_eq_true _ _).mp e |>.2]
+  have left := absorb_correct (nb) nl (apart_noArcs _ A)
+    (fun x hx u => bl x (mem_inter.mpr ⟨a.ends hx,(mb x).mp u⟩))
+    (init_correct wt _ nb (fun _ => Iff.rfl)) (hl wt A a)
+  have empty : unionR noArcs A = A := by funext x y; simp [unionR,noArcs]
+  rw [empty] at left
+  have both := absorb_correct (nb) nr apart
+    (fun x hx u => br x (mem_inter.mpr ⟨c.ends hx,(mb x).mp u⟩)) left (hr wt C c)
+  have eq : unionR A C = E := by
+    funext x y
+    unfold unionR A C
+    cases route ls x y <;> simp
+  rw [eq] at both
+  exact both
+
 theorem compile_plan {b n : ℕ} {D B : Finset V} (p : Plan G b D B n) :
     ∃ s : Schedule V, s.Fits b n ∧ s.root.Nodup ∧ (∀ x ∈ B, x ∈ s.root) ∧
       ∀ wt E, Supported G D E → Correct wt E s.root (s.eval wt E) := by
@@ -229,36 +295,8 @@ theorem compile_plan {b n : ℕ} {D B : Finset V} (p : Plan G b D B n) :
     obtain ⟨r,fr,nr,br,hr⟩ := ir
     refine ⟨fork X.toList L.toList l r,⟨by simpa using sm,i,j,rfl,fl,fr⟩,nodup_toList _,
       fun _ h => mem_toList.mpr (bx h),fun wt E h => ?_⟩
-    let A := fun x y => E x y && route L.toList x y
-    let C := fun x y => E x y && !route L.toList x y
-    have a : Supported G L A := by
-      intro x y e
-      simp [A,route] at e
-      exact ⟨e.2.1,e.2.2,(h x y e.1).2.2⟩
-    have c : Supported G R C := by
-      intro x y e
-      simp [C,route] at e
-      obtain ⟨dx,dy,g⟩ := h x y e.1
-      rcases edge x dx y dy g with u | u
-      · exact False.elim (e.2.elim (· u.1) (· u.2))
-      exact ⟨u.1,u.2,g⟩
-    have apart : Apart X.toList A C := by
-      refine ⟨?_,fun x u v => mem_toList.mpr (meet (mem_inter.mpr ⟨a.ends u,c.ends v⟩))⟩
-      intro x y e
-      simp [C,(Bool.and_eq_true _ _).mp e |>.2]
-    have left := absorb_correct (nodup_toList X) nl (apart_noArcs _ A)
-      (fun x hx u => bl x (mem_inter.mpr ⟨a.ends hx,mem_toList.mp u⟩))
-      (init_correct wt _ (nodup_toList _) (fun _ => Iff.rfl)) (hl wt A a)
-    have empty : unionR noArcs A = A := by funext x y; simp [unionR,noArcs]
-    rw [empty] at left
-    have both := absorb_correct (nodup_toList X) nr apart
-      (fun x hx u => br x (mem_inter.mpr ⟨c.ends hx,mem_toList.mp u⟩)) left (hr wt C c)
-    have eq : unionR A C = E := by
-      funext x y
-      unfold unionR A C
-      cases route L.toList x y <;> simp
-    rw [eq] at both
-    exact both
+    exact fork_correct (nodup_toList _) (fun _ => mem_toList) (fun _ => mem_toList)
+      meet edge nl bl hl nr br hr wt E h
 
 end HasseJump.Frontier
 

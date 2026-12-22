@@ -124,4 +124,65 @@ theorem chooseCut_good (h : Valid G r t) (D W : Finset V) (big : t+1 ≤ D.card)
     exact ⟨cs.le,fa.trans au,cf,by rw [show side xs G (D \ S) P = F from rfl,eq]; exact sa,
       by change 4*((U \ F) ∩ W).card ≤ _; rw [eq']; exact sb⟩
 
+
+def build (k : ℕ) : ℕ → Finset V → Finset V → Schedule V
+  | 0, D, _ => tip (listing xs D)
+  | fuel+1, D, B =>
+    if D.card ≤ 5*k+1 then tip (listing xs D) else
+    let W := marks xs k D B
+    let q := chooseCut xs G k D W
+    let T := D ∩ q.1
+    let X := W ∪ T
+    let L := q.2 ∪ T
+    let R := ((D \ q.1) \ q.2) ∪ T
+    fork (listing xs X) (listing xs L)
+      (build k fuel L (L ∩ X)) (build k fuel R (R ∩ X))
+
+include tot nd in
+theorem build_spec (h : Valid G r t) (fuel : ℕ) (D B : Finset V) (bd : B ⊆ D)
+    (small : B.card ≤ 4*(t+1)) (enough : (D \ B).card ≤ fuel) :
+    let s := build xs G (t+1) fuel D B
+    ∃ n ≤ (D \ B).card, s.Fits (5*(t+1)+1) n ∧ s.root.Nodup ∧
+      (∀ x ∈ B, x ∈ s.root) ∧ ∀ wt E, Supported G D E → Correct wt E s.root (s.eval wt E) := by
+  induction fuel generalizing D B with
+  | zero =>
+    rw [card_sdiff_of_subset bd] at enough
+    refine ⟨0, Nat.zero_le _, ⟨by rw [list_size xs tot nd]; omega,rfl⟩,nd.filter _,
+      fun x hx => (listed xs tot D x).mpr (bd hx), fun wt E he => ?_⟩
+    exact tip_correct wt _ (nd.filter _) E fun x y e =>
+      ⟨(listed xs tot D x).mpr (he x y e).1,(listed xs tot D y).mpr (he x y e).2.1⟩
+  | succ fuel ih =>
+    rw [build]
+    split
+    · refine ⟨0, Nat.zero_le _, ⟨by rwa [list_size xs tot nd],rfl⟩,nd.filter _,
+        fun x hx => (listed xs tot D x).mpr (bd hx), fun wt E he => ?_⟩
+      exact tip_correct wt _ (nd.filter _) E fun x y e =>
+        ⟨(listed xs tot D x).mpr (he x y e).1,(listed xs tot D y).mpr (he x y e).2.1⟩
+    let W := marks xs (t+1) D B
+    obtain ⟨bw,wd,w⟩ := marks_spec xs tot nd (t+1) D B bd small (by omega)
+    let S := (chooseCut xs G (t+1) D W).1
+    let A := (chooseCut xs G (t+1) D W).2
+    have cut := chooseCut_good xs tot nd G h D W (by omega)
+    simp only [good,decide_eq_true_eq] at cut
+    obtain ⟨sz,ad,cl,sa,sb⟩ := cut
+    change S.card ≤ t+1 at sz
+    change ClosedIn G (D \ S) A at cl
+    change W.card = _ at w
+    let T := D ∩ S
+    let C := (D \ S) \ A
+    let X := W ∪ T
+    let L := A ∪ T
+    let R := C ∪ T
+    obtain ⟨bx,_,size,_,meet,edge,left,right,total⟩ :=
+      split_bounds G bd small bw wd w sz ad cl sa sb
+    change (L \ (L ∩ X)).card + (R \ (R ∩ X)).card < (D \ B).card at total
+    obtain ⟨i,hi,fl,nl,bl,hl⟩ := ih L (L ∩ X) inter_subset_left left (by omega)
+    obtain ⟨j,hj,fr,nr,br,hr⟩ := ih R (R ∩ X) inter_subset_left right (by omega)
+    have nb : (listing xs X).Nodup := nd.filter _
+    refine ⟨i+j+1,by omega,⟨?_,i,j,rfl,fl,fr⟩,nb,
+      fun x hx => (listed xs tot X x).mpr (bx hx),?_⟩
+    · exact (list_size xs tot nd X).le.trans size
+    exact fork_correct nb (listed xs tot X) (listed xs tot L)
+      meet edge nl bl hl nr br hr
+
 end HasseJump.Frontier
