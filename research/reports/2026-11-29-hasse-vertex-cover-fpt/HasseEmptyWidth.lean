@@ -14,7 +14,7 @@ theorem grid_span (n : ℕ) : Layout.points 0 n = span n := by
 
 theorem entries_le {n t : ℕ} (ht : t ≤ span n) (i : Fin 2) :
     |entries t i| ≤ (↑(2*span n+1 : ℕ) : ℤ) := by
-  fin_cases i <;> norm_num [entries] <;> omega
+  fin_cases i <;> norm_num [entries, abs_le] <;> omega
 
 def factor (n : ℕ) := (n+2)*(2*span n+1)
 
@@ -43,7 +43,7 @@ theorem read_le {n t : ℕ} (ht : t ≤ span n) :
     unfold factor
     push_cast
     apply mul_le_mul_of_nonneg_right _ (by positivity)
-    simp [Fin.sum_univ_two, unitMass]
+    simp [unitMass]
     <;> omega
 
 theorem factorial_le (n : ℕ) : n.factorial ≤ 2 ^ budget n := by
