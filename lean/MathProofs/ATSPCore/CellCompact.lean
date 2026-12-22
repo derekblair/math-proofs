@@ -51,4 +51,49 @@ theorem compact_inline (o : Emit.Order V) (J K : ℕ) (c : Arithmetic e) (j : �
   unfold compactCont continueCmd
   split <;> simp only [SCmd.inline, SCmd.inline_pick, SCmd.inline_ofCmd, call]
 
+def compactContCode (n e : ℕ) :=
+  (2*n + n*(4*n+2) + 3) + n*((n+1)*2+1) + n*(2*(n+n)+2+1) + 2*(n+n)+2 + 2*(e+2)+4
+
+omit [DecidableEq V] [Emit.Enum V] [Emit.Enum I] [DecidableEq I] in
+lemma compactCont_size (o : Emit.Order V) :
+    ((compactCont (I := I) (b := b) (e := e) o).enc (Emit.Order.sum o o).items).size ≤
+      compactContCode n₀ e := by
+  unfold compactCont compactContCode
+  split
+  next hn =>
+    have tally := size_count (countAt (V := V) (I := I) (b := b) (e := e)) tickAt n₀ o.items
+      resultAt
+    rw [o.count] at tally
+    have inner (t : ℕ) : (pickCmd (countAt (V := V) (I := I) (b := b) (e := e))
+        (fun p => put (decide ((t+1)*(n₀-p) < p)) bigAt) 0 n₀).size ≤ (n₀+1)*2 :=
+      (size_pick _ _ (B := 1) n₀ 0 fun _ _ _ => le_rfl).trans (by omega)
+    have flag := size_pick (depthAt (V := V) (I := I) (b := b) (e := e))
+      (fun t => pickCmd countAt (fun p => put (decide ((t+1)*(n₀-p) < p)) bigAt) 0 n₀)
+      (n₀-1) 0 fun t _ _ => inner t
+    have hc : ((fallCall (V := V) (I := I) (b := b) (e := e)).enc
+        (Emit.Order.sum o o).items).size = 2*(n₀+n₀)+2 := by
+      rw [fallCall, SCmd.enc, SCmd.size_callCode, (Emit.Order.sum o o).count, Fintype.card_sum]
+    have kits := size_pick (fun i => Sum.inl (depthAt i))
+      (fun _ => ((fallCall (V := V) (I := I) (b := b) (e := e)).enc
+        (Emit.Order.sum o o).items)) (n₀-1) 0 fun _ _ _ => hc.le
+    have eq : n₀ - 1 + 1 = n₀ := by omega
+    rw [eq] at flag kits
+    simp only [SCmd.enc, SCmd.enc_ofCmd, SCmd.enc_pick, Cmd.size, size_rename, tallyCmd, flagCmd]
+    omega
+  next =>
+    simp only [SCmd.enc_ofCmd, size_rename, put, size_each_gate, lanes_length]
+    omega
+
+def compactCode (n a b J K e : ℕ) :=
+  shareFrontCode n a b J K + compactContCode n e + 2*(e+2)+3
+
+theorem compact_size (o : Emit.Order V) (J K : ℕ) :
+    ((compactRecover (I := I) (b := b) (e := e) o J K).enc (Emit.Order.sum o o).items).size ≤
+      compactCode n₀ (Fintype.card I) b J K e := by
+  have f := shareFront_size (I := I) (b := b) o J K
+  have g := compactCont_size (I := I) (b := b) (e := e) o
+  simp only [compactRecover, SCmd.enc, SCmd.enc_reindex, SCmd.enc_rename, SCmd.enc_ofCmd,
+    Cmd.size, size_rename, size_clearScalar, compactCode]
+  omega
+
 end ATSPCore.Cells
