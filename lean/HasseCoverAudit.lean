@@ -61,6 +61,8 @@ import HasseSlotLoop
 import HasseChildSchedule
 import HasseRootReturn
 import HasseSuspendedSolver
+import HasseZeroChain
+import HassePositiveSolver
 
 /-! Run against fresh copies of the two standalone report trees.
 Only declarations owned by the listed modules enter the totals. -/
@@ -122,7 +124,7 @@ open Lean
     `HasseGridSize, `HassePairs, `HasseController,
     `HasseStage, `HasseConsumer, `HassePoints,
     `HasseLagrange, `HasseLagrangeTime, `HasseEvaluation,
-    `HassePointReader, `HassePointEvaluation, `HassePointStack, `HasseEmptyWidth, `HasseEmptyMount, `HasseEmptyBounds, `HasseChildFrame, `HasseFrameSolve, `HasseFrameSamples, `HasseFrameWidth, `HasseSampleSweep, `HasseSampleRound, `HasseSweepBound, `HasseSweepMount, `HasseSweepStage, `HasseWidthBuilder, `HasseUnaryPower, `HasseScale, `HassePointSolver, `HasseEmptyOperands, `HasseEmptyKernel, `HasseEmptyTime, `HasseActiveCensus, `HassePointDispatch, `HasseSignedOffsets, `HasseSlotFrames, `HasseSeededSolver, `HasseBankSweep, `HasseTupleFrames, `HasseShiftSweep, `HasseRootCount, `HasseActiveFrames, `HasseSlotLoop, `HasseChildSchedule, `HasseRootReturn, `HasseSuspendedSolver]
+    `HassePointReader, `HassePointEvaluation, `HassePointStack, `HasseEmptyWidth, `HasseEmptyMount, `HasseEmptyBounds, `HasseChildFrame, `HasseFrameSolve, `HasseFrameSamples, `HasseFrameWidth, `HasseSampleSweep, `HasseSampleRound, `HasseSweepBound, `HasseSweepMount, `HasseSweepStage, `HasseWidthBuilder, `HasseUnaryPower, `HasseScale, `HassePointSolver, `HasseEmptyOperands, `HasseEmptyKernel, `HasseEmptyTime, `HasseActiveCensus, `HassePointDispatch, `HasseSignedOffsets, `HasseSlotFrames, `HasseSeededSolver, `HasseBankSweep, `HasseTupleFrames, `HasseShiftSweep, `HasseRootCount, `HasseActiveFrames, `HasseSlotLoop, `HasseChildSchedule, `HasseRootReturn, `HasseSuspendedSolver, `HasseActiveRoute, `HasseDimensionRoute, `HasseZeroChain, `HassePositiveSolver]
   let mut seen : Std.HashSet Name := {}
   let mut used : Std.HashSet Name := {}
   let mut entries := 0
@@ -1583,3 +1585,15 @@ open Lean
 #print axioms HasseCounting.Stack.SampleSweep.release_runs
 #print axioms HasseCounting.Stack.SampleSweep.rootOverhead
 #print axioms HasseCounting.Stack.SampleSweep.headline_of_suspended
+#print axioms HasseCounting.Stack.SampleSweep.activeRoute_runs
+#print axioms HasseCounting.Stack.SampleSweep.CallReady.downReady
+#print axioms HasseCounting.Stack.SampleSweep.rewind_step
+#print axioms HasseCounting.Stack.SampleSweep.next_step
+#print axioms HasseCounting.Stack.SampleSweep.chain_runs
+#print axioms HasseCounting.Stack.SampleSweep.childRoute_runs
+#print axioms HasseCounting.Stack.SampleSweep.routed_runs
+#print axioms HasseCounting.Stack.SampleSweep.signedRange
+#print axioms HasseCounting.Stack.SampleSweep.rootRange
+#print axioms HasseCounting.Stack.SampleSweep.routeBudget
+#print axioms HasseCounting.Stack.SampleSweep.PositiveSolver.complete
+#print axioms HasseCounting.Stack.SampleSweep.headline_of_positive
