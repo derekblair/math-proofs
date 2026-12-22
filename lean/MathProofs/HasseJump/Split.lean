@@ -66,3 +66,63 @@ theorem group_components (W S D : Finset V) (bal : Balanced G W S) (ds : Disjoin
     (m _ f) : A = A ∪ C).symm ▸ (show x ∈ A ∪ C from mem_union_right _ hx))
 
 end HasseJump.Frontier
+
+namespace HasseJump.Frontier
+open Finset
+variable {V : Type} [DecidableEq V] (G : V → V → Prop)
+
+/-- A binary decomposition of D with B required in the root bag.
+The last index counts internal nodes. Child interfaces are exact. -/
+inductive Plan (b : ℕ) : Finset V → Finset V → ℕ → Prop
+  | leaf {D B} : B ⊆ D → D.card ≤ b → Plan b D B 0
+  | branch {D B X L R i j} :
+    B ⊆ X → X ⊆ D → X.card ≤ b → L ∪ R = D → L ∩ R ⊆ X →
+    (∀ x ∈ D, ∀ y ∈ D, G x y → (x ∈ L ∧ y ∈ L) ∨ (x ∈ R ∧ y ∈ R)) →
+    Plan b L (L ∩ X) i → Plan b R (R ∩ X) j → Plan b D B (i+j+1)
+
+variable [Fintype V] [DecidableRel G] {r : V → V → Bool} {t : ℕ}
+
+theorem plan_exists (h : Valid G r t) (D B : Finset V) (bd : B ⊆ D)
+    (small : B.card ≤ 4*(t+1)) :
+    ∃ n ≤ (D \ B).card, Plan G (5*(t+1)+1) D B n := by
+  by_cases done : D.card ≤ 5*(t+1)+1
+  · exact ⟨0,Nat.zero_le _,.leaf bd done⟩
+  obtain ⟨W,bw,wd,w⟩ := exists_subsuperset_card_eq bd
+    (show B.card ≤ 4*(t+1)+1 by omega) (by omega)
+  obtain ⟨S,sz,bal,_⟩ := balanced_bag G r h W
+  obtain ⟨A,ad,cl,sa,sb⟩ := group_components G W S (D \ S) bal sdiff_disjoint
+  let T := D ∩ S
+  let C := (D \ S) \ A
+  let X := W ∪ T
+  let L := A ∪ T
+  let R := C ∪ T
+  have ts : T.card ≤ t+1 := (card_le_card inter_subset_right).trans sz
+  have xd : X ⊆ D := union_subset wd inter_subset_left
+  have bx : B ⊆ X := bw.trans subset_union_left
+  have size : X.card ≤ 5*(t+1)+1 := (card_union_le W T).trans (by omega)
+  have bound (U : Finset V) (hu : 4*(U ∩ W).card ≤ 3*W.card) :
+      ((U ∪ T) ∩ X).card ≤ 4*(t+1) := by
+    have sub : (U ∪ T) ∩ X ⊆ (U ∩ W) ∪ T := by unfold X; grind
+    exact (card_le_card sub).trans ((card_union_le _ _).trans (by omega))
+  have cover : L ∪ R = D := by unfold L R C T; grind
+  have meet : L ∩ R ⊆ X := by unfold L R C X; grind
+  have edge : ∀ x ∈ D, ∀ y ∈ D, G x y → (x ∈ L ∧ y ∈ L) ∨ (x ∈ R ∧ y ∈ R) := by
+    intro x hx y hy e
+    have f := fun (a : x ∈ A) (b : y ∈ D \ S) => cl x a y b (.inl e)
+    have g := fun (a : y ∈ A) (b : x ∈ D \ S) => cl y a x b (.inr e)
+    unfold L R C T
+    grind
+  have total : (L \ (L ∩ X)).card + (R \ (R ∩ X)).card < (D \ B).card := by
+    have dis : Disjoint (L \ (L ∩ X)) (R \ (R ∩ X)) := disjoint_left.mpr (by grind)
+    rw [← card_union_of_disjoint dis]
+    have eq : (L \ (L ∩ X)) ∪ (R \ (R ∩ X)) = D \ X := by grind
+    rw [eq,card_sdiff_of_subset xd,card_sdiff_of_subset bd]
+    have := card_le_card (show W ⊆ X from subset_union_left)
+    omega
+  obtain ⟨i,hi,li⟩ := plan_exists h L (L ∩ X) inter_subset_left (bound A sa)
+  obtain ⟨j,hj,rj⟩ := plan_exists h R (R ∩ X) inter_subset_left (bound C sb)
+  exact ⟨i+j+1,by omega,.branch bx xd size cover meet edge li rj⟩
+termination_by (D \ B).card
+decreasing_by all_goals simp only [L,R,X,T,C] at total; omega
+
+end HasseJump.Frontier
