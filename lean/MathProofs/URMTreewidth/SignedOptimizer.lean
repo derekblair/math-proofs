@@ -37,7 +37,7 @@ theorem signedWeight_le_optimizer (h : NiceTD.RootValid G t td)
   rw [Nat.cast_sum]
   apply sum_le_sum
   intro e he
-  simp only [maskedWeight, if_pos (ha he)]
+  simp only [maskedWeight, ha he, ite_true]
   omega
 
 theorem signedOptimizer_attained (h : NiceTD.RootValid G t td)
@@ -54,7 +54,7 @@ theorem signedOptimizer_attained (h : NiceTD.RootValid G t td)
   intro e _
   unfold maskedWeight
   by_cases ha : e ∈ A
-  · simp only [ha, true_and, if_true]
+  · simp only [ha, true_and, ite_true]
     split <;> omega
   · simp [ha]
 
