@@ -9,7 +9,11 @@ written out; restate the objective of the preorder dynamic programme (labelable 
 the gluing of two labelings along a bag, and the states and tables of the programme, the four steps preserving the invariant of the tables, the
 invariant along a schedule of an elimination forest and the value of the programme (the greatest
 number of bumps), and check that its hypotheses hold on six small schedules, so that the values
-the programme computes there are the greatest numbers of bumps; run the computable constructions
+the programme computes there are the greatest numbers of bumps; restate the bound `b^b 4^b` on the
+number of states and on the tables, the programme on coded inputs (the greatest number of bumps),
+its polynomial time on valid inputs with the universes of states as input, and its time with the
+universes computed in the cost model (`C ((Q (d + 2) + 1)(s + 1))^E`, FPT in the depth of the
+schedule), with an instance on the coded four-chain; run the computable constructions
 on small inputs, the programme on a small schedule among them; then
 inspect every declaration of the imported project modules, including private ones. -/
 
@@ -544,6 +548,86 @@ private theorem covers_chain4' : ∀ x y : Fin 4, coversB (· < ·) x y = chainC
   unless vals = [2, 0, 1, 1, 2, 3] do throw (IO.userError s!"theorem on six schedules: {vals}")
   IO.println s!"theorem on six schedules (values = greatest numbers of bumps): three-chain {vals.getD 0 0}, antichain {vals.getD 1 0}, V {vals.getD 2 0}, star {vals.getD 3 0}, diamond {vals.getD 4 0}, four-chain {vals.getD 5 0}"
 
+/-! ### The number of states and the running time (tranche 4) -/
+
+example (b : ℕ) : (allCodes b).length ≤ b ^ b := length_allCodes_le b
+
+example (b : ℕ) : (allStates b).length ≤ b ^ b * 4 ^ b := length_allStates_le b
+
+example {X : Type u} [DecidableEq X] (cov : X → X → Bool) (v0 : X) (S : Schedule X) (d : ℕ)
+    (hd : ∀ p ∈ S, p.2.length ≤ d) :
+    ∀ T ∈ store allStates cov v0 S, T.length ≤ (d + 1) ^ (d + 1) * 4 ^ (d + 1) :=
+  length_store_le cov v0 S d hd
+
+example (b : ℕ) : Q b = (b + 4) ^ (2 * b + 4) := rfl
+
+example (D : ℕ) : univBound D = D * (D ^ D * 4 ^ D * ((D + 4) ^ 2 + 1) + 1) + D + 1 := rfl
+
+example (q : List (List Bool) × Schedule ℕ) : depth q = maxList (q.2.map fun p => p.2.length) := rfl
+
+example (q : List (List Bool) × Schedule ℕ) : univOf q = (List.range (depth q + 2)).map allStates :=
+  rfl
+
+example (q : RunIn) : runIn q = run (fun b => q.1.getD b []) (entry q.2.1) 0 q.2.2 := rfl
+
+example (x : SchedIn) : runSched x = runIn (univOf x.1, x.1.1, x.1.2) := rfl
+
+example (q : List (List Bool) × Schedule ℕ) : ValidS q ↔
+    ∃ (n : ℕ) (parent : Fin n → Option (Fin n)) (S' : Schedule (Fin n)),
+      IsSched parent S' ∧ q.2 = S'.map (fun p => (p.1.val, p.2.map Fin.val)) ∧
+      (∀ x y : Fin n, entry q.1 x y = true → entry q.1 y x = false) := Iff.rfl
+
+example (x : SchedIn) : schedProblem.size x = csize x.1 ∧ schedProblem.param x = depth x.1 :=
+  ⟨rfl, rfl⟩
+
+example (M : CostModel) : PTS M fun x : ValidRunIn => runIn x.1 := pts_runIn
+
+example (M : CostModel) :
+    ∃ (t : ValidRunIn → ℕ) (C e : ℕ), M.Runs (fun x : ValidRunIn => runIn x.1) t ∧
+      ∀ x : ValidRunIn, t x ≤ C * (univBound x.1.1.length + 2) ^ e * (csize x.1.2 + 1) ^ e :=
+  runIn_time M
+
+example (M : CostModel) :
+    ∃ (t : SchedIn → ℕ) (C E : ℕ), M.Runs runSched t ∧
+      ∀ x : SchedIn, t x ≤ C * ((Q (depth x.1 + 2) + 1) * (csize x.1 + 1)) ^ E :=
+  runSched_time M
+
+example (M : CostModel) : FPTComputable M schedProblem runSched := fpt_runSched M
+
+example {n : ℕ} (hn : 0 < n) {lt : Fin n → Fin n → Prop} [DecidableRel lt]
+    [IsStrictOrder (Fin n) lt] {parent : Fin n → Option (Fin n)} {S' : Schedule (Fin n)}
+    (hcomp : ∀ x y, coversB lt x y = true → Anc parent x y ∨ Anc parent y x)
+    (hS : IsSched parent S') (x : SchedIn) (hSq : x.1.2 = mapS Fin.val S')
+    (hR : ∀ a b : Fin n, entry x.1.1 a b = coversB lt a b) :
+    runSched x = maxBumps (R := lt) Finset.univ :=
+  runSched_eq_maxBumps hn hcomp hS x hSq hR
+
+/-- The rows of the covers of the four-chain `0 < 1 < 2 < 3`. -/
+private def rows4 : List (List Bool) :=
+  [[false, true, false, false], [false, false, true, false], [false, false, false, true],
+    [false, false, false, false]]
+
+private theorem rows4_covers : ∀ a b : Fin 4, entry rows4 a b = coversB (· < ·) a b := by decide
+
+/-- The four-chain as a valid coded input: its schedule read as numbers and its cover rows. -/
+private def fourChainIn : SchedIn :=
+  ⟨(rows4, mapS Fin.val pathSched4), 4, pathParent4, pathSched4, isSched_path4, rfl, by decide⟩
+
+/-- **Instance of the end-to-end theorem**: the coded programme, with its universes computed,
+on the four-chain is the greatest number of bumps. -/
+private theorem fourChainCoded :
+    runSched fourChainIn = maxBumps (R := ((· < ·) : Fin 4 → Fin 4 → Prop)) Finset.univ :=
+  runSched_eq_maxBumps (by decide) hcomp_chain4 isSched_path4 fourChainIn rfl rows4_covers
+
+#eval show IO Unit from do
+  let v := runSched fourChainIn
+  unless v = 3 do throw (IO.userError s!"coded programme on the four-chain: {v}")
+  unless depth fourChainIn.1 = 3 do throw (IO.userError "depth of the four-chain schedule")
+  unless powF 3 4 = 81 do throw (IO.userError "powF 3 4")
+  unless (allStates 3).length = 832 do throw (IO.userError "states on three positions")
+  unless (allStates 3).length ≤ 3 ^ 3 * 4 ^ 3 do throw (IO.userError "state bound on three positions")
+  IO.println s!"coded programme, universes computed, on the four-chain: {v} (depth {depth fourChainIn.1}); states 3: {(allStates 3).length} ≤ {3 ^ 3 * 4 ^ 3}; powF 3 4 = {powF 3 4}"
+
 /-! ### Computable checks -/
 
 -- The bump count of a list, its jumps, its successors, the built rows of a lift, and the
@@ -620,5 +704,5 @@ open Lean
           unless seen.contains a do seen := seen.push a
       if (`MathProofs.HasseJump).isPrefixOf name then
         IO.println s!"checked {name} {data.constNames.size} {thms - before}"
-  if mods != 57 || decls == 0 then throwError "Expected 57 project modules, found {mods}"
+  if mods != 61 || decls == 0 then throwError "Expected 61 project modules, found {mods}"
   IO.println s!"modules={mods} declarations={decls} theorems={thms} axioms={seen}"

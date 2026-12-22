@@ -416,4 +416,25 @@ theorem fpt_runSched (M : CostModel) : FPTComputable M schedProblem runSched := 
 
 end Final
 
+/-- **The programme with the universes computed is the greatest number of bumps**, on a
+schedule of an elimination forest of the covers of a strict order on `Fin n`, read as numbers,
+with the covers read from rows. -/
+theorem runSched_eq_maxBumps {n : ℕ} (hn : 0 < n) {lt : Fin n → Fin n → Prop} [DecidableRel lt]
+    [IsStrictOrder (Fin n) lt] {parent : Fin n → Option (Fin n)} {S' : Schedule (Fin n)}
+    (hcomp : ∀ x y, coversB lt x y = true → Anc parent x y ∨ Anc parent y x)
+    (hS : IsSched parent S') (x : SchedIn) (hSq : x.1.2 = mapS Fin.val S')
+    (hR : ∀ a b : Fin n, entry x.1.1 a b = coversB lt a b) :
+    runSched x = maxBumps (R := lt) Finset.univ := by
+  have hlen : ∀ p ∈ S', p.2.length + 1 < (univOf x.1).length := by
+    intro p hp
+    have hmem : (p.1.val, p.2.map Fin.val) ∈ x.1.2 := by
+      rw [hSq, mapS]; exact List.mem_map_of_mem hp
+    have := le_maxList_of_mem (List.mem_map_of_mem (f := fun p : ℕ × List ℕ => p.2.length) hmem)
+    simp only [List.length_map] at this
+    rw [univOf, List.length_map, List.length_range]
+    unfold depth
+    omega
+  exact runIn_eq_maxBumps (q := (univOf x.1, x.1.1, x.1.2)) hn hcomp hS hSq hR hlen
+    (by show univOf x.1 = _; rw [univOf, List.length_map, List.length_range])
+
 end HasseJump
