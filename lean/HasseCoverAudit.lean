@@ -32,7 +32,7 @@ import UnimodularVertex
 import VertexCoverGap
 import WilsonLift
 import HasseLoops
-import HasseEvaluation
+import HassePointReader
 
 /-! Run against fresh copies of the two standalone report trees.
 Only declarations owned by the listed modules enter the totals. -/
@@ -93,7 +93,8 @@ open Lean
     `HasseGridFilter, `HasseGridTables, `HasseGridLayout,
     `HasseGridSize, `HassePairs, `HasseController,
     `HasseStage, `HasseConsumer, `HassePoints,
-    `HasseLagrange, `HasseLagrangeTime, `HasseEvaluation]
+    `HasseLagrange, `HasseLagrangeTime, `HasseEvaluation,
+    `HassePointReader]
   let mut seen : Std.HashSet Name := {}
   let mut used : Std.HashSet Name := {}
   let mut entries := 0
@@ -114,7 +115,7 @@ open Lean
         used := used.insert a
   IO.println s!"{seen.size} modules, {entries} stored entries, {checked} declarations, {theorems} theorem entries"
   IO.println s!"Axiom union {used.toList.mergeSort (fun a b => a.toString < b.toString)}"
-  unless seen.size == names.length && theorems ≥ 1591 do throwError "incomplete audit"
+  unless seen.size == names.length && theorems ≥ 1613 do throwError "incomplete audit"
 
 #print axioms HasseVertexCoverFPT.count_at_most_factorial
 #print axioms HasseVertexCoverFPT.hasseCover_at_most_n
@@ -1353,4 +1354,26 @@ open Lean
 #print axioms HasseCounting.Stack.Points.EvalStage.lag_ne
 #print axioms HasseCounting.Stack.Points.EvalStage.staged_scratch
 #print axioms HasseCounting.Stack.Points.pointsOf_runs
+#print axioms HasseCounting.Stack.Points.antichain_cover
+#print axioms HasseCounting.Stack.Points.EvalStage.pwidth_unbounded
+#print axioms HasseCounting.Stack.Points.EvalStageBounded.lagrange_le
 #print axioms HasseCounting.Stack.Points.headline_of_eval
+#print axioms HasseCounting.Stack.Reader.kept_zero
+#print axioms HasseCounting.Stack.Reader.kept_succ
+#print axioms HasseCounting.Stack.Reader.bits_succ
+#print axioms HasseCounting.Stack.Reader.mem_kept
+#print axioms HasseCounting.Stack.Reader.kept_pos
+#print axioms HasseCounting.Stack.Reader.kept_nodup
+#print axioms HasseCounting.Stack.Reader.point_inj
+#print axioms HasseCounting.Stack.Reader.point_pos
+#print axioms HasseCounting.Stack.Reader.kept_image
+#print axioms HasseCounting.Stack.Reader.kept_length_le
+#print axioms HasseCounting.Stack.Reader.mask_bits
+#print axioms HasseCounting.Stack.Reader.grid_sub
+#print axioms HasseCounting.Stack.Reader.kept_grid
+#print axioms HasseCounting.Stack.Reader.countFactor_primitive
+#print axioms HasseCounting.Stack.Reader.kept_bound
+#print axioms HasseCounting.Stack.Reader.reader_runs
+#print axioms HasseCounting.Stack.Reader.readerCost_le
+#print axioms HasseCounting.Stack.Reader.readerCost_bound
+#print axioms HasseCounting.Stack.Reader.reader_round
