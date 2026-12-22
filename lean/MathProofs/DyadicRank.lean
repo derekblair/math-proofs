@@ -5,6 +5,7 @@ import MathProofs.DyadicRank.Cycles
 import MathProofs.DyadicRank.Tiles
 import MathProofs.DyadicRank.TileController
 import MathProofs.DyadicRank.TileLengths
+import MathProofs.DyadicRank.WidthWords
 import MathProofs.DyadicRank.TileGrid
 import MathProofs.DyadicRank.Apply
 import MathProofs.DyadicRank.Bits
