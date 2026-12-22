@@ -1,6 +1,6 @@
 # PR #198 · Uniquely restricted matchings on clique expressions
 
-**PARTIAL.** The paper proves a recovery theorem and a finite count identity. The draft's parameterized algorithms and lower bounds remain outside the kernel results. This review starts at clean `a2ad0c1be590` and merges master `0129199622de`. It checks the mathematical scope of the statements, without assessing priority.
+**PARTIAL.** The paper proves recovery, a finite count identity and a relational acceptance theorem. The draft's parameterized algorithms and lower bounds remain outside the kernel results. The successor tranche starts at clean `94de0ee0f57a`, already containing current master at fetch. The predecessor review starts at clean `a2ad0c1be590` and merges master `0129199622de`. It checks the mathematical scope of the statements, without assessing priority.
 
 [Paper](preprints/urm-clique-width/paper.pdf) · [TeX](preprints/urm-clique-width/paper.tex) · [Report and sources](research/reports/2026-11-29-urm-clique-width/) · [Axiom audit](research/reports/2026-11-29-urm-clique-width/Audit.lean)
 
@@ -9,16 +9,23 @@
 | Draft claim | Kernel statement and remaining obligations |
 |---|---|
 | [README](research/reports/2026-11-29-urm-clique-width/README.md) §§1–2, one open port per label | `URMCliquePorts.twin_ports` swaps mates under a twin hypothesis. `ports_card_le` bounds a supplied finite crossing set. New `URMPortEncoding.outside` derives the twin premise by induction on a context of sibling unions, renamings and joins. `port` and `unique_bounded` specialize to a unique perfect matching on the active universe. |
-| Canonical annotation and exact counting | New `partial_pairing` gives a partial bijection of child labels. `decode` proves agreement of internal edges from equal records. `encode_injective` and `count_codes` preserve the cardinality of a supplied finite family. The binary skeleton carries membership proofs for a supplied family of labeled cuts. For unique matchings, each such cut needs a valid ancestor context. `count_active` tags codes by the covered set, preserving the count across sets given restricted trees. Extraction from raw syntax, a local transition language with a converse and a counting recurrence remain open. |
-| §3, fixed bridge verifier | `no_lone_disagreement_cut` excludes a lone crossing on the disagreement set. New `hereditary_sound` proves the closed-set test implies uniqueness directly. `unique_of_ranked_bridges` separately suffices under the ranked path exclusion hypothesis. Neither supplies Kotzig's converse or an MSO compiler. |
+| Canonical annotation and exact counting | New `partial_pairing` gives a partial bijection of child labels. `decode` proves agreement of internal edges from equal records. `encode_injective` and `count_codes` preserve the cardinality of a supplied finite family. The binary skeleton carries membership proofs for a supplied family of labeled cuts. For unique matchings, each such cut needs a valid ancestor context. `count_active` tags codes by the covered set, preserving the count across sets given restricted trees. The successor derives the restricted trees from raw terms and proves a relational converse below. The counting recurrence remains open. |
+| §3, fixed bridge verifier | `no_lone_disagreement_cut` excludes a lone crossing on the disagreement set. New `hereditary_sound` proves the closed-set test implies uniqueness directly. `unique_of_ranked_bridges` separately suffices under the ranked path exclusion hypothesis. `UniqueMate.restrict` extends competitors by the original matching off a closed set. Kotzig bridge existence and the MSO compiler remain open. |
 | §4, FPT by clique-width or rank-width | No type construction, decomposition algorithm, optimization, histogram, prefix counting, rank/unrank, uniform sampling or bit-time theorem. Vertex charging alone does not establish these claims. |
 | §5 and [weighted report](research/reports/2026-11-29-urm-clique-width/WEIGHTED-URM-CLIQUE-WIDTH.md) | `URMWeightedSelector.acyclic_iff_sync` and `assignmentEquivClique` handle eligible assignments and their abstract block arcs. Missing are the bipartite matching correspondence, linear expression size, ceiling and purity, known-optimum fallback, strict weights, poset variants and W[1]/#W[1] transfers. |
 | §6 and [fast algorithm](research/reports/2026-11-29-urm-clique-width/FAST-CLIQUE-WIDTH.md) | `URMHubThreshold.hubRoute`, `joinLive_iff_finite` and `routeProfiles` cover common witnesses, nonempty complete joins and path expansion. New `connectivity_iff` requires both local edge simulations and a retraction. It does not construct them for membership chains, lexicographic thresholds or selected deletions. The extrema recurrences, Kruskal compression, signed rank cancellation, optimizer, explicit exponent and ETH lower bound remain written arguments. |
 | §7 and [weight boundary](research/reports/2026-11-29-urm-clique-width/URM-EXPRESSION-WEIGHT-BOUNDARY.md) | New `URMExpressionWeights.annotation_exists` uses disjoint injective endpoint maps and a default. `annotation_unique` gives agreement only on covered vertices. `objective_decomposition` reindexes integer sums assuming the weight split. Missing are disjoint-high hardness, Gaussian recognition, rectangle construction, role-aware optimization and its runtime. |
 
+## Successor proof boundary
+
+* [URMTerm](research/reports/2026-11-29-urm-clique-width/URMTerm.lean) defines raw vertex, union, rename and join syntax. Validity checks disjoint supports. `Term.extract` noncomputably constructs child contexts for a restriction along an embedding. `Term.tree` specializes to any covered subset of the support, including the empty set. Joins allow arbitrary label relations. The port theorem assumes symmetry of the resulting graph.
+* [URMRun](research/reports/2026-11-29-urm-clique-width/URMRun.lean) checks a relation witness on the unary-suppressed skeleton. Each fork checks free endpoints, port injectivity, partial bijectivity and exact record equality. `cross_iff` recovers the crossing bits. `run_functional` derives single-valuedness, and `realize` constructs the perfect mate map from a symmetric loopless total run contained in the final graph. `run_encode` supplies the reverse direction for bounded matchings.
+* `accepted_iff` and `accepted_bijective` use a global test over binary relations (`Only`). This establishes a semantic bijection for each covered set. The formalization omits intermediate unary collision checks and does not implement the draft's finite-state port machine or replace the global test by the MSO₁ bridge formula.
+* [URMRestriction](research/reports/2026-11-29-urm-clique-width/URMRestriction.lean) proves closed-subset uniqueness and specializes the earlier hereditary soundness result to the mate-map interface.
+
 ## Local evidence
 
-All 11 Python and 3 JavaScript programs passed. These finite experiments exercise the constructions, without proving the asymptotic claims.
+All 11 Python and 3 JavaScript programs passed again in this tranche. These finite experiments exercise the constructions, without proving the asymptotic claims.
 
 | Fixtures | Observed results |
 |---|---|
@@ -30,7 +37,7 @@ All 11 Python and 3 JavaScript programs passed. These finite experiments exercis
 
 ## Build and replay
 
-Lean 4.35.0 compiled all five original modules, the new port encoding and the audit into an empty output directory with `--trust=0 -DwarningAsError=true -j2`. All nine cached dependency checkouts matched the manifest revisions with clean tracked files. The local run used their compiled libraries directly. [check.sh](research/reports/2026-11-29-urm-clique-width/check.sh) gives the corresponding Lake environment procedure for a populated checkout.
+Lean 4.35.0 compiled all nine proof modules and the audit into an empty output directory with `--trust=0 -DwarningAsError=true -j2`. The predecessor checked nine cached dependency revisions against the manifest. The local run used their compiled libraries directly. [check.sh](research/reports/2026-11-29-urm-clique-width/check.sh) gives the corresponding Lake environment procedure for a populated checkout.
 
 | Module | Declarations | Theorem declarations including generated results |
 |---|---:|---:|
@@ -40,8 +47,11 @@ Lean 4.35.0 compiled all five original modules, the new port encoding and the au
 | URMWeightedSelector | 54 | 21 |
 | URMExpressionWeights | 3 | 3 |
 | URMHubThreshold | 8 | 7 |
-| Total | 184 | 76 |
+| URMTerm | 96 | 51 |
+| URMRun | 52 | 28 |
+| URMRestriction | 5 | 3 |
+| Total | 337 | 158 |
 
-The audit traversed all 184 declarations. The axiom union was exactly `propext`, `Classical.choice` and `Quot.sound`. The seven Lean sources contain no `sorry`, `admit`, `native_decide`, unsafe declarations or new axioms. Kernel replay with `leanchecker -v` passed individually on each fresh module and the audit against their imports. A separate attempt to replay the entire dependency closure with `leanchecker --fresh -v Audit` timed out after 900 seconds. No full dependency replay is claimed.
+The audit traversed all 337 declarations. The axiom union was exactly `propext`, `Classical.choice` and `Quot.sound`. The ten Lean sources contain no `sorry`, `admit`, `native_decide`, unsafe declarations or new axioms. Kernel replay with `leanchecker -v` passed individually on each fresh module and the audit against their imports. The predecessor’s separate attempt to replay the entire dependency closure with `leanchecker --fresh -v Audit` timed out after 900 seconds. No full dependency replay is claimed.
 
-Paper PDF · 3 pages · SHA-256 `dfbed6d6010e75518cf2bf3ff5ab4e78ee71110967eff2af87e9e47559a05e00`
+Paper PDF · 4 pages · SHA-256 `528a99557707cb30eaa51d44d0166849ec8f9c99c5429f45b6193c9def3a58ed`

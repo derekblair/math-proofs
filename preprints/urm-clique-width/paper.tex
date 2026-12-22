@@ -118,6 +118,59 @@ any supplied finite family of bounded matchings across active sets.
 This includes the empty matching.
 
 \newpage
+\section{From terms to accepted records}
+A term creates a named vertex with a label, combines two terms with
+disjoint supports, changes labels by a function, or adds edges specified
+by a relation on labels. Assume symmetry of the final graph. For any
+subset $S$ of the support, pull each support back along the inclusion
+of $S$ and restrict the labels and edge relation along the same map.
+
+\begin{lemma}
+Every such restriction yields a binary skeleton with a valid ancestor
+context for each labeled child cut.
+\end{lemma}
+\begin{proof}
+Descend from the root carrying a rule that extends any context
+ending at the current term to the final graph. At a unary operation,
+append the operation before applying the rule. At a union,
+append the opposite child as a disjoint sibling. For the right child,
+commutativity of union and disjunction puts the resulting support and
+edge relation in the required order. Apply each child rule to
+its starting context to obtain its cut witness. At a leaf the inclusion
+is injective, so a restricted leaf has at most one vertex.
+\end{proof}
+
+\paragraph{Relational runs.}
+Guess a symmetric loopless relation $M$ on the restricted universe.
+At a fork use only its restriction to the square of the fork's support.
+Call $x$ free in a child if it belongs there and has no neighbor under
+$M$ there. Require distinct labels on free vertices in each child.
+Require every crossing pair to connect free vertices, the recorded
+relation to equal the label image of the crossing pairs, and that image
+to be a partial bijection. Leaves carry the constant symbol. At the
+root require $M\subseteq G$ and a neighbor at each vertex.
+
+\begin{theorem}
+Every such run realizes a perfect matching and its record is the
+canonical encoding of that matching. With the additional root test
+that every symmetric loopless total functional subrelation of $G$
+equals $M$, the accepted records correspond bijectively to unique
+perfect matchings on the restricted universe.
+\end{theorem}
+\begin{proof}
+Induct on the skeleton to prove functionality. A vertex with an
+internal neighbor cannot also cross. Two crossing neighbors have
+the same label by the partial bijection and coincide by freeness
+and label injectivity. Internal neighbors are unique by induction.
+Totality now supplies a mate, symmetry gives involutivity, and the
+record equality at each fork forces the encoding. The additional
+test excludes every competing mate relation. Conversely, for a unique
+matching freeness is exactly openness, so the port and partial
+bijection results give a run. Every relation quantified over in the
+test itself defines a perfect matching and hence equals this one.
+\end{proof}
+
+\newpage
 \section{Testing uniqueness and accounting for weights}
 \begin{theorem}
 Suppose every nonempty $p$-closed subset $X$ has a subset $Y$ and
@@ -153,10 +206,13 @@ Only the restriction of $f$ to $U$ is forced.
 \paragraph{Formal scope.}
 The accompanying Lean files prove the ancestor invariant, swap,
 partial bijection, reconstruction, finite image count, cut soundness
-and role identities. The binary skeleton carries witnesses for child
-contexts. Extracting these witnesses from a concrete input syntax
-and generating precisely the accepted records remain separate tasks.
-The image identity alone supplies no efficient enumeration method.
+and role identities. Uniqueness also passes to a closed subset.
+Extend a competing mate map by the original map outside it.
+The complement is closed by involutivity, so this extension is a
+perfect matching and must agree everywhere. The existence of a
+matching bridge in a nonempty uniquely matched graph remains open
+in this formalization. The relational test above quantifies over binary
+relations. It supplies neither an MSO$_1$ compiler nor a runtime bound.
 We make no complexity or priority claim here.
 
 \paragraph{Source guide.} The following files belong to the report
@@ -164,6 +220,9 @@ We make no complexity or priority claim here.
 \begin{center}
 \begin{tabular}{ll}
 \texttt{URMPortEncoding.lean} & Context and decoding\\
+\texttt{URMTerm.lean} & Restricted skeleton extraction\\
+\texttt{URMRun.lean} & Acceptance and realization\\
+\texttt{URMRestriction.lean} & Closed subsets\\
 \texttt{URMCliquePorts.lean} & Partner swap\\
 \texttt{URMBridgeVerifier.lean} & Cut parity\\
 \texttt{URMExpressionWeights.lean} & Prescribed roles
