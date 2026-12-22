@@ -202,7 +202,7 @@ theorem Cnt.enum_mono (d : ℕ) :
 
 /-- The enumeration is complete. When a state comes from a symmetric profile
 `ν` with multiplicities at most six whose degrees are the digits of `d` (at
-most six each), the leaf of the profile below the state is accepted, so its
+most seven each), the leaf of the profile below the state is accepted, so its
 profile is a member of `o`. -/
 theorem Cnt.enum_spec (d : ℕ) :
     ∀ (ps : List (Fin 6 × Fin 6)) (done : ℕ) (cs : List ℕ) (acc : ℕ) (o : List ℕ),
@@ -211,7 +211,7 @@ theorem Cnt.enum_spec (d : ℕ) :
       ∀ ν : Fin 6 → Fin 6 → ℕ, (∀ a b, ν a b ≤ 6) → (∀ a b, ν a b = ν b a) → (∀ a, ν a a = 0) →
         (∀ a : Fin 6, Cnt.dig 16 done (a : ℕ) + Multi.rest ps ν a = Cnt.dig 16 d (a : ℕ)) →
         ps.Nodup → (∀ q ∈ ps, q.1 ≠ q.2) → (∀ q ∈ ps, (q.2, q.1) ∉ ps) →
-        (∀ a : Fin 6, Cnt.dig 16 d (a : ℕ) ≤ 6) →
+        (∀ a : Fin 6, Cnt.dig 16 d (a : ℕ) ≤ 7) →
         ∃ c' ∈ o, acc + Cnt.packPairs ν ps = c' := by
   intro ps
   induction ps with
@@ -231,7 +231,7 @@ theorem Cnt.enum_spec (d : ℕ) :
       simp only [hsame, ite_true, List.contains_iff_mem] at h
       exact ⟨acc, h, by simp [Cnt.packPairs, Cnt.packL]⟩
   | cons p ps ih =>
-      intro done cs acc o hlen hcs h ν h6 hsym hloop hd hnd hne hmir hd6
+      intro done cs acc o hlen hcs h ν h6 hsym hloop hd hnd hne hmir hd7
       have hct : Cnt.tl cs = Cnt.cntsOf ps := by rw [hcs]; rfl
       have hch : Cnt.hd cs = Cnt.cntP (p :: ps) := by rw [hcs]; rfl
       have hl : ps.length + 1 < 16 := by
@@ -246,12 +246,12 @@ theorem Cnt.enum_spec (d : ℕ) :
         fun q hq hm => hmir q (List.mem_cons_of_mem _ hq) (List.mem_cons.mpr (Or.inr hm))
       have hne' : ∀ q ∈ ps, q.1 ≠ q.2 := fun q hq => hne q (List.mem_cons_of_mem _ hq)
       have hmulti : Multi ν := ⟨hsym, hloop⟩
-      have hdig : ∀ a : Fin 6, Cnt.dig 16 done (a : ℕ) ≤ 6 := by
+      have hdig : ∀ a : Fin 6, Cnt.dig 16 done (a : ℕ) ≤ 7 := by
         intro a
         calc Cnt.dig 16 done (a : ℕ) ≤ Cnt.dig 16 done (a : ℕ) + Multi.rest (p :: ps) ν a :=
               Nat.le_add_right _ _
           _ = Cnt.dig 16 d (a : ℕ) := hd a
-          _ ≤ 6 := hd6 a
+          _ ≤ 7 := hd7 a
       have hrest : ∀ a : Fin 6, Cnt.dig 16 d (a : ℕ) - Cnt.dig 16 done (a : ℕ) =
           Multi.rest (p :: ps) ν a := by
         intro a
@@ -291,7 +291,7 @@ theorem Cnt.enum_spec (d : ℕ) :
           · simp only [ha, ite_false] at hda
             exact hda
         obtain ⟨c', hc', hacc⟩ :=
-          ih done (Cnt.tl cs) acc o hlen' hct h0 ν h6 hsym hloop hd0 h2 hne' hmir' hd6
+          ih done (Cnt.tl cs) acc o hlen' hct h0 ν h6 hsym hloop hd0 h2 hne' hmir' hd7
         refine ⟨c', hc', ?_⟩
         rw [Cnt.packPairs_cons, hm0, zero_mul, zero_add]
         exact hacc
@@ -306,7 +306,7 @@ theorem Cnt.enum_spec (d : ℕ) :
           intro a
           have hb : ∀ b : Fin 6, Cnt.dig 16 done (b : ℕ) + ν p.1 p.2 < 16 := by
             intro b
-            calc Cnt.dig 16 done (b : ℕ) + ν p.1 p.2 ≤ 6 + 6 := Nat.add_le_add (hdig b) (h6 p.1 p.2)
+            calc Cnt.dig 16 done (b : ℕ) + ν p.1 p.2 ≤ 7 + 6 := Nat.add_le_add (hdig b) (h6 p.1 p.2)
               _ < 16 := by decide
           have hdig' : Cnt.dig 16 (done + ν p.1 p.2 * (16 ^ (p.1 : ℕ) + 16 ^ (p.2 : ℕ))) (a : ℕ) =
               Cnt.dig 16 done (a : ℕ) +
@@ -333,7 +333,7 @@ theorem Cnt.enum_spec (d : ℕ) :
               simp only [ha', ha2', ha, ha2, false_or, ite_false, add_zero] at hda ⊢
               exact hda
         obtain ⟨c', hc', hacc⟩ :=
-          ih _ (Cnt.tl cs) _ o hlen' hct hstep ν h6 hsym hloop hdx h2 hne' hmir' hd6
+          ih _ (Cnt.tl cs) _ o hlen' hct hstep ν h6 hsym hloop hdx h2 hne' hmir' hd7
         refine ⟨c', hc', ?_⟩
         rw [Cnt.packPairs_cons]
         exact (Nat.add_assoc acc _ _).symm.trans hacc

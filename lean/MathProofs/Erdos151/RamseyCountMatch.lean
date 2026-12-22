@@ -624,12 +624,13 @@ theorem Cnt.sum_triples {ts : List ℕ} (hts : ∀ b ∈ ts, ∃ c : Finset (Fin
         simp only [hm, had, decide_false, ite_false, Bool.false_eq_true, zero_add]
 
 /-- No labeling of a refuted group passes the frozen test. -/
-theorem Cnt.Group.no_labeling {m t : ℕ} {r v ts : List ℕ} (h : Cnt.Group m t r v ts)
+theorem Cnt.Group.no_labeling_seven {m t : ℕ} {r v ts : List ℕ} (h : Cnt.Group m t r v ts)
     (ok : layerTest 9 6 30 118 134 X L false = true) (hm : (∑ i, (X i).card) ≤ m)
     (h3 : ∀ x, (L x).card ≤ 3) (hb : (blank L).card = t) (hg : ∀ a, (group L a).card = Vec.get v a)
     (hr : ∀ a, (row L a).card = Vec.get r a)
     (hts : ∀ b ∈ ts, ∃ c : Finset (Fin 6), c.card = 3 ∧ Finset.mask c = b) (ht : Cnt.Triples L ts)
-    (h6 : ∀ a : Fin 6, r.getD (a : ℕ) 0 - v.getD (a : ℕ) 0 - Cnt.through ts a ≤ 6) : False := by
+    (h7 : ∀ a : Fin 6, r.getD (a : ℕ) 0 - v.getD (a : ℕ) 0 - Cnt.through ts a ≤ 7)
+    (hp : ∀ a b : Fin 6, a ≠ b → r.getD a.val 0 ≤ 6 ∨ r.getD b.val 0 ≤ 6) : False := by
   obtain ⟨o, he, ho⟩ := h
   have hdeg : ∀ a : Fin 6, Cnt.dig 16 (Cnt.degs r v ts) (a : ℕ) = ∑ b, Frozen.mult L a b := by
     intro a
@@ -643,7 +644,7 @@ theorem Cnt.Group.no_labeling {m t : ℕ} {r v ts : List ℕ} (h : Cnt.Group m t
         exact (List.nodup_finRange 6).map fun b c hbc => Fin.val_injective hbc
       · intro q hq
         obtain ⟨b, _, rfl⟩ := List.mem_map.mp hq
-        exact lt_of_le_of_lt (h6 b) (by norm_num)
+        exact lt_of_le_of_lt (h7 b) (by norm_num)
       · exact List.mem_map_of_mem (List.mem_finRange a)
     have e2 := Frozen.card_row_split L h3 a
     rw [hr a, hg a, Cnt.sum_triples hts ht a] at e2
@@ -651,18 +652,22 @@ theorem Cnt.Group.no_labeling {m t : ℕ} {r v ts : List ℕ} (h : Cnt.Group m t
     rw [e1]
     omega
   have hmul := Frozen.mult_multi L
+  have atEnd (a b : Fin 6) : Frozen.mult L a b ≤ r.getD a.val 0 := by
+    have hsub := Finset.single_le_sum (f := fun b => Frozen.mult L a b)
+      (fun _ _ => Nat.zero_le _) (mem_univ b)
+    have e2 := Frozen.card_row_split L h3 a
+    rw [hr a] at e2
+    unfold Vec.get at e2
+    omega
   have hle : ∀ a b, Frozen.mult L a b ≤ 6 := by
     intro a b
-    calc Frozen.mult L a b ≤ ∑ b, Frozen.mult L a b :=
-          Finset.single_le_sum (f := fun b => Frozen.mult L a b) (fun _ _ => Nat.zero_le _) (mem_univ b)
-      _ = Cnt.dig 16 (Cnt.degs r v ts) (a : ℕ) := (hdeg a).symm
-      _ ≤ 6 := by
-          rw [hdeg a]
-          have e2 := Frozen.card_row_split L h3 a
-          rw [hr a, hg a, Cnt.sum_triples hts ht a] at e2
-          unfold Vec.get at e2
-          have := h6 a
-          omega
+    by_cases e : a = b
+    · rw [e, hmul.loop]
+      decide
+    rcases hp a b e with ha | hb
+    · exact (atEnd a b).trans ha
+    · rw [hmul.symm a b]
+      exact (atEnd b a).trans hb
   obtain ⟨K, hK, e⟩ := Cnt.enum_spec _ Multi.pairs 0 _ _ o (by decide) rfl he (Frozen.mult L) hle
     hmul.symm hmul.loop (fun a => by rw [Cnt.dig_zero, zero_add, Multi.rest_pairs hmul a, hdeg a])
     Multi.pairs_nodup Multi.pairs_ne Multi.pairs_mirror
@@ -670,12 +675,22 @@ theorem Cnt.Group.no_labeling {m t : ℕ} {r v ts : List ℕ} (h : Cnt.Group m t
       have e2 := Frozen.card_row_split L h3 a
       rw [hr a, hg a, Cnt.sum_triples hts ht a] at e2
       unfold Vec.get at e2
-      have := h6 a
+      have := h7 a
       omega)))
   refine ho K hK X L ok hm ?_
   intro c
   rw [← e, ← Cnt.key_eq hb hg hts ht]
   exact Cnt.dig_key h3 c
+
+/-- The case where every row has at most six entries. -/
+theorem Cnt.Group.no_labeling {m t : ℕ} {r v ts : List ℕ} (h : Cnt.Group m t r v ts)
+    (ok : layerTest 9 6 30 118 134 X L false = true) (hm : (∑ i, (X i).card) ≤ m)
+    (h3 : ∀ x, (L x).card ≤ 3) (hb : (blank L).card = t) (hg : ∀ a, (group L a).card = Vec.get v a)
+    (hr : ∀ a, (row L a).card = Vec.get r a)
+    (hts : ∀ b ∈ ts, ∃ c : Finset (Fin 6), c.card = 3 ∧ Finset.mask c = b) (ht : Cnt.Triples L ts)
+    (h6 : ∀ a : Fin 6, r.getD (a : ℕ) 0 ≤ 6) : False := by
+  exact h.no_labeling_seven ok hm h3 hb hg hr hts ht
+    (fun a => by have := h6 a; omega) (fun a _ _ => Or.inl (h6 a))
 
 /-! ### The count triples with 36 incidences -/
 
@@ -714,11 +729,7 @@ theorem Cnt.Covered.no_labeling {t p : ℕ} (h : Cnt.Covered t p) (hp : p ≤ 36
       ext x
       rw [mem_triple, mem_triple, card_relabel]
     rw [e, hT, hb, ho]
-  have six : ∀ (ts : List ℕ) (a : Fin 6),
-      ([6, 6, 6, 6, 6, 6] : List ℕ).getD (a : ℕ) 0 - v.getD (a : ℕ) 0 - Cnt.through ts a ≤ 6 := by
-    intro ts a
-    have : ([6, 6, 6, 6, 6, 6] : List ℕ).getD (a : ℕ) 0 = 6 := by fin_cases a <;> rfl
-    omega
+  have six : ∀ a : Fin 6, ([6, 6, 6, 6, 6, 6] : List ℕ).getD a.val 0 ≤ 6 := by decide
   generalize relabel L σ.symm = M at *
   rcases hE with hE | hE
   · have none : ∀ c : Finset (Fin 6), c.card = 3 → (cls M c).card = 0 := by
@@ -729,7 +740,7 @@ theorem Cnt.Covered.no_labeling {t p : ℕ} (h : Cnt.Covered t p) (hp : p ≤ 36
       have hx3 : x ∈ triple M := mem_triple.mpr (by rw [mem_cls.mp hx]; exact hc)
       rw [h0] at hx3
       exact absurd hx3 (notMem_empty x)
-    exact ((h v hv).1 hE).no_labeling ok' hm h3' hb' hg' hr' (by simp) (fun c hc => by simpa using none c hc) (six [])
+    exact ((h v hv).1 hE).no_labeling ok' hm h3' hb' hg' hr' (by simp) (fun c hc => by simpa using none c hc) six
   · obtain ⟨x, hx⟩ := Finset.card_eq_one.mp (show (triple M).card = 1 by omega)
     have hx3 : (M x).card = 3 := mem_triple.mp (by rw [hx]; exact mem_singleton_self x)
     have only : Cnt.Triples M [Finset.mask (M x)] := by
@@ -755,7 +766,7 @@ theorem Cnt.Covered.no_labeling {t p : ℕ} (h : Cnt.Covered t p) (hp : p ≤ 36
         rw [hx] at hy3
         rw [mem_singleton.mp hy3] at hy
         exact hcx (mem_cls.mp hy).symm
-    refine ((h v hv).2 hE _ (Cnt.mem_triples _ hx3)).no_labeling ok' hm h3' hb' hg' hr' ?_ only (six _)
+    refine ((h v hv).2 hE _ (Cnt.mem_triples _ hx3)).no_labeling ok' hm h3' hb' hg' hr' ?_ only six
     intro b hbm
     rw [List.mem_singleton] at hbm
     exact ⟨M x, hx3, hbm.symm⟩
