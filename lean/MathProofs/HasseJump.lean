@@ -26,6 +26,11 @@ import MathProofs.HasseJump.Codes
 import MathProofs.HasseJump.Hardness
 import MathProofs.HasseJump.Treewidth
 import MathProofs.HasseJump.Preprocess
+import MathProofs.HasseJump.BinaryBounds
+import MathProofs.HasseJump.BinaryNode
+import MathProofs.HasseJump.BinarySchedule
+import MathProofs.HasseJump.BinaryOrder
+import MathProofs.HasseJump.BinaryCorrect
 import MathProofs.HasseJump.Automatic
 import MathProofs.HasseJump.Validation
 import MathProofs.HasseJump.Cancellation
