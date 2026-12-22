@@ -29,7 +29,7 @@ The audit restates `store_correct`, `run_eq_maxSel` and `run_eq_maxBumps`, and p
 
 Tranche 5 proves that a rooted decomposition of width at most `t` and height at most `h` gives a schedule with at most `h(t+1)` positions per bag. The execution bound on the resulting input still depends on height and excludes preprocessing (`run_of_decomposition`). Doubling bags proves the direct lift bound `2t+1` (`tw_liftCode`).
 
-Not proved: the running time `2^{O(t log t)} poly(n)` in the treewidth `t` (the parameter above is the depth of a supplied schedule, which can exceed the treewidth by a factor `log n`), the variant with nonnegative binary bump weights, and the contraction form of the path-block lemma. The signed counting of feasible required-bump sets, the clique-width extensions and both ETH lower bounds are written only; see Sections 7 to 11 of the paper. The five Lean files of the note are verified by a fresh trust-zero build and a kernel replay; their content is re-proved in the library with the library's definitions. No firstness is claimed; the bipartite ETH bound is Philip and Vågset's. Prior art: Dittmer and Pak proved that counting linear extensions of posets of height two is \#P-complete; Eiben, Ganian, Kangas and Ordyniak proved that counting linear extensions is not fixed-parameter tractable in the treewidth of the cover graph.
+Not proved: the running time `2^{O(t log t)} poly(n)` in the treewidth `t` (the parameter above is the depth of a supplied schedule, which can exceed the treewidth by a factor `log n`), the weighted implementation and witness reconstruction. The signed counting of feasible required-bump sets, the clique-width extensions and both ETH lower bounds are written only; see Sections 7 to 11 of the paper. The five Lean files of the note are verified by a fresh trust-zero build and a kernel replay; their content is re-proved in the library with the library's definitions. No firstness is claimed; the bipartite ETH bound is Philip and Vågset's. Prior art: Dittmer and Pak proved that counting linear extensions of posets of height two is \#P-complete; Eiben, Ganian, Kangas and Ordyniak proved that counting linear extensions is not fixed-parameter tractable in the treewidth of the cover graph.
 
 ## Lean statement
 
@@ -81,3 +81,8 @@ sha256sum "$src/paper.tex" "$src/paper.pdf"
   url = {https://github.com/derekblair/math-proofs/pull/196}
 }
 ```
+
+
+## Path blocks and weights (tranche 6)
+
+For a subset of covers, `path_block` in `MathProofs.HasseJump.Contraction` characterizes simultaneous realization by the degree bounds and acyclicity of the contracted digraph. The blocks include isolated vertices. `feasible_iff_realized` permits extra bumps, and `labels_iff_rat` relates natural and rational levels. For natural weights, `weighted_optimum` gives an extension whose bump set maximizes both objectives. The programme and its cost bound still concern the unweighted value.

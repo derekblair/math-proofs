@@ -86,4 +86,9 @@ The algorithm half (verification tranche 2 on 20 December 2026, tranche 3 on 21 
 
 Tranche 5 proves that a rooted decomposition of width at most `t` and height at most `h` gives a schedule with at most `h(t+1)` positions per bag. The execution bound on the resulting input still depends on height and excludes preprocessing (`run_of_decomposition`). Doubling bags proves the direct lift bound `2t+1` (`tw_liftCode`).
 
-Still written only: the running time `2^{O(t log t)} poly(n)` in the treewidth `t`, the variant with nonnegative binary bump weights, the contraction form of the path-block lemma, the forest-modulator structure, the signed counting of Section 6, the clique-width extensions of Section 7, and both ETH lower bounds. See [VERIFY-196.md](../../../VERIFY-196.md).
+Still written only: the running time `2^{O(t log t)} poly(n)` in the treewidth `t`, the weighted implementation and witness reconstruction, the forest-modulator structure, the signed counting of Section 6, the clique-width extensions of Section 7, and both ETH lower bounds. See [VERIFY-196.md](../../../VERIFY-196.md).
+
+
+## Path blocks and weights (tranche 6)
+
+For a subset of covers, `path_block` in `MathProofs.HasseJump.Contraction` characterizes simultaneous realization by the degree bounds and acyclicity of the contracted digraph. The blocks include isolated vertices. `feasible_iff_realized` permits extra bumps, and `labels_iff_rat` relates natural and rational levels. For natural weights, `weighted_optimum` gives an extension whose bump set maximizes both objectives. The programme and its cost bound still concern the unweighted value.

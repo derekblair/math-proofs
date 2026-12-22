@@ -108,7 +108,7 @@ The audit restates these theorems with the definitions written out (`Q`, `univBo
 
 **Scope of the time bound.** The parameter is the depth of the elimination-forest schedule given with the input, not the treewidth of the Hasse diagram: the note's `2^{O(t log t)} poly(n)` in the treewidth `t` is not proved, and since treedepth can exceed treewidth by a factor `log n`, the depth bound does not imply it. The schedule and the rows of the covers are part of the input; neither the elimination forest nor the covers are computed from the order in this time bound.
 
-**Not yet proved:** the nonnegative-weight variant, the contraction form of the path-block lemma, the running time in the treewidth (from a tree decomposition of the Hasse diagram), and computing an elimination forest or the covers inside the time bound.
+**Not yet proved:** the weighted implementation, the running time in the treewidth (from a tree decomposition of the Hasse diagram), and computing an elimination forest or the covers inside the time bound.
 
 ## Decompositions and schedules (tranche 5)
 
@@ -118,8 +118,13 @@ The homes above any vertex form a chain. Break ties by vertex index, then choose
 
 ## Written only
 
-The running time of the programme in the treewidth and its weighted variant are not proved (the bound `b^b 4^b`, the invariant, `run = maxBumps` and the running time in the depth of a supplied elimination-forest schedule are proved); the path-block lemma is proved in its labeling form, its contraction form (acyclic block digraph) is written only; the forest-modulator structure of the lift; the signed counting of feasible required-bump sets with its cancellation identity; the clique-width extensions and the orientation lemma; the six-cycle reduction from directed feedback vertex set and the thin-Hitting-Set reduction. The note's five Lean files check the join step's gluing, the bump bound and the packed-order reading of the note's own definitions, the two-profile property and the extrema tests; see [VERIFY-196.md](../../VERIFY-196.md).
+The running time of the programme in the treewidth and its weighted variant are not proved (the bound `b^b 4^b`, the invariant, `run = maxBumps` and the running time in the depth of a supplied elimination-forest schedule are proved); the forest-modulator structure of the lift; the signed counting of feasible required-bump sets with its cancellation identity; the clique-width extensions and the orientation lemma; the six-cycle reduction from directed feedback vertex set and the thin-Hitting-Set reduction. The note's five Lean files check the join step's gluing, the bump bound and the packed-order reading of the note's own definitions, the two-profile property and the extrema tests; see [VERIFY-196.md](../../VERIFY-196.md).
 
 ## Scope of the family
 
 Every declaration of the eighteen modules is inside `namespace HasseJump`, so the family adds no name to a namespace of Mathlib and no root-level name. `Selection` and `Glue` are imported before `PairLift` in the umbrella; `Steps` imports `Correct`, `Run` imports `Steps` and `Treedepth`, `Bound` imports `Run`, `Cost` imports `Bound` and `Codes`, `Coded` imports `Cost`, `Universe` imports `Coded`, and `Treewidth` imports `Hardness` and `Universe`. The modules use the three standard axioms only ([HasseJumpAudit.lean](../HasseJumpAudit.lean)).
+
+
+## Path blocks and weights (tranche 6)
+
+For a subset of covers, `path_block` in `MathProofs.HasseJump.Contraction` characterizes simultaneous realization by the degree bounds and acyclicity of the contracted digraph. The blocks include isolated vertices. `feasible_iff_realized` permits extra bumps, and `labels_iff_rat` relates natural and rational levels. For natural weights, `weighted_optimum` gives an extension whose bump set maximizes both objectives. The programme and its cost bound still concern the unweighted value.
