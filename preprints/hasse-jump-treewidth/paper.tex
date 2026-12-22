@@ -349,7 +349,25 @@ Realize the forest order by parent pointers (\lean{forest\_of\_order}). Give $x$
 Conversely, order vertices by their highest bags, breaking ties by index as in \lean{forest\_of\_index}. Each $B_x$ lies inside the original highest bag of $x$. Indeed, a bag covering the edge $zy$ lies below the home of $z$, which lies below the home of $x$, itself below the home of $y$, allowing equality throughout. Running intersection puts $y$ in the home of $x$ (\lean{Frontier.complete}). Thus the width bound is independent of height.
 \end{proof}
 
-Given a complete vertex listing, \lean{Frontier.search} returns a passing matrix or reports failure exactly when no such decomposition exists (\lean{search\_some}, \lean{search\_none}). For a listing of $n$ vertices it enumerates $2^{n^2}$ candidates (\lean{matrices\_length}). The search is exhaustive. The scheduled optimization tables above still use full ancestor chains.
+\begin{theorem}[search by parent choices and verification]
+On a complete listing of length $n$, \lean{Frontier.parentSearch} finds a passing matrix exactly when the graph has treewidth at most $t$. Its candidate list has length $(n+1)^n$. On vertices $0,\ldots,n-1$, either a matrix or a parent list suffices as a certificate. Each checker takes polynomial time in the coded input size in every cost model.
+\end{theorem}
+\begin{proof}
+At each position choose a listed vertex or no parent. Each step multiplies the number of assignments by $n+1$, starting with one empty assignment (\lean{candidates\_length}). Every parent map occurs, even with repeated vertices, by choosing consistently. For each target vertex, start with that vertex and repeatedly add vertices whose parent has been reached. After $n$ rounds this gives exactly the vertices reaching the target (\lean{closure\_iff}). Test this reflexive transitive closure as above. Every passing relation is the ancestry relation of some forest by \lean{forest\_of\_order}, so this search covers every witness (\lean{parentSearch\_none}). Its returned relation passes the test (\lean{parentSearch\_some}).
+
+Read missing matrix bits as false. Nested scans check the order and edge conditions. Filtering the vertex list counts each bag exactly once per member (\lean{keep\_length}). For a parent list, zero encodes absence and $j+1$ encodes parent $j$. The coded reachability scans on these encodings compute the same matrix (\lean{expandPointers\_encode}). The polynomial scan, filter and reachability bounds compose to give \lean{pts\_checkWidth} and \lean{pts\_checkParentsWidth}. Acceptance certifies the resulting relation, so even a noncanonical input cannot certify an impossible width.
+\end{proof}
+
+The original \lean{Frontier.search} lists $2^{n^2}$ matrices. Both searches remain exhaustive. The polynomial bound covers checking one certificate. The scheduled optimization tables still use full ancestor chains.
+
+\begin{corollary}[balanced separators]
+For any set $W$ of marked vertices and a passing matrix, there is a set $S$ of size at most $t+1$ such that every connected set disjoint from $S$ contains at most half the marks (\lean{balanced\_bag}).
+\end{corollary}
+\begin{proof}
+Call a subtree heavy if it contains more than half the marks. Every connected set containing more than half the marks has a vertex with a heavy subtree. Indeed, choose a vertex in the set with largest subtree. All vertices of the set descend from it, since the first edge leaving its subtree would lead to a strict ancestor with a larger subtree.
+
+If no subtree is heavy, take $S=\varnothing$. Otherwise choose a smallest heavy subtree rooted at $u$ and take $S=B_u$. A connected set with more than half the marks meets this subtree by counting marks. Any edge leaving the subtree has its outside endpoint in $B_u$ by comparability and the bag definition. Thus if the set avoids $B_u$, it lies entirely among strict descendants of $u$. Its vertex with a heavy subtree contradicts minimality.
+\end{proof}
 
 \begin{theorem}[joining across different bags]
 Let $P,T$ be correct weighted tables on lists $B,C$ without repetitions for arc sets $E,F$, respectively. Assume the arc sets are disjoint, their common endpoints lie in $B$, and every endpoint of $F$ in $B$ lies in $C$. Then \lean{Frontier.absorb} gives a correct table on $B$ for $E\cup F$, with at most $b^b4^b$ entries for $b=|B|$.

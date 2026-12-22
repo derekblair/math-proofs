@@ -165,3 +165,11 @@ In namespace `HasseJump.Binary`, `answer_correct` and `answer_time` concern the 
 ## Width certificates and weighted bag transfer (tranche 12)
 
 [Frontier](../MathProofs/HasseJump/Frontier.lean) checks a Boolean ancestor matrix. The bag of x retains x and the ancestors adjacent to its subtree. `sound` realizes an accepted matrix as a decomposition, and `complete` converts any width witness into an accepted matrix. `search_some` and `search_none` verify exhaustive search given a complete listing. `separator` gives child boundary containment. `restrict_correct` and `extend_correct` transport weighted tables across an ordered intersection. `absorb_correct` and `absorb_length` prove the local join and its output bound. The full scheduled run still uses ancestor chains.
+
+## Parent search and coded verification (tranche 13)
+
+[ParentSearch](../MathProofs/HasseJump/ParentSearch.lean) replaces independent matrix bits with one optional parent per listed vertex. The candidate list has length (n+1)^n. Theorems `closure_iff`, `parentSearch_some` and `parentSearch_none` connect the reachability scan and the search to treewidth.
+
+[WidthCheck](../MathProofs/HasseJump/WidthCheck.lean) proves `exists_checkWidth` and `exists_checkParentsWidth` on coded graphs. The corresponding `pts_checkWidth` and `pts_checkParentsWidth` bound one verification in every cost model, including closure for the latter. Acceptance concerns the decoded relation. The checker permits redundant entries and self pointers. Neither enumeration has the target width dependence.
+
+In Frontier, `top_connected` finds a vertex above every member of a nonempty connected set. Theorem `balanced_bag` uses this to prove that a smallest subtree holding more than half the marks supplies a balanced separator. The empty separator suffices if no subtree is heavy.
