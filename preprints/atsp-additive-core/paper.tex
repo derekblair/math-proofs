@@ -537,33 +537,35 @@ $(n+1)^k(a+1)^k$ times the steps of one candidate plus one overhead
 per position, with the code and storage of one candidate plus a
 linear term per position, one pending cell per candidate cell and two
 flags per level. The composition with the optimization on cells is not
-charged. The construction of a program is charged from its blueprint. A
-blueprint names each operand of a program with at most $k$ instructions
-by two tags and a binary index of an input or of a register. Its bits
-are written in one gate per bit by a command fixed by the program, the
-widths and the numbers of its inputs, or from a description on cells
-by one fixed only by the types, widths and input order. A cell command
-fixed by $k$ and the two widths
-then writes the dense code of the program from any store holding the
-blueprint, one block per bit of its image and no other cell, so the
-written code determines the program: from every store, blueprint included, within the sixth
-power of the largest dimension plus two, the candidate test, both
-engines, the walk oracle, the detector, the interface circuit, the
-matcher, the guard, both arithmetic programs and the selection step
-within the time of their instruction bounds. Command trees are charged
-alike: a cell command fixed by a bound
-on the nodes, two widths and a room of cells writes the image of a
-command, one slot per node in preorder, from its blueprint in one block
-per bit and no other cell; the written cells determine the command among
-those of at most that many nodes, loop bounds below $2^v$ and cells in
-the room. Its blueprint is likewise written in one gate per bit, so
-each of the seven cell commands, in a room bounded in its dimensions,
-is assembled from every store within the sixth power of the largest of
-the room bound, code bound and width plus two. Producing a program, a
-command or a description from the dimensions remains uncharged.
+charged. A program blueprint identifies each operand by two tags and
+a binary input or register index. A writer fixed by the program,
+widths and input numbering uses one gate per bit. A generic writer
+uses a description on cells instead. Given the instruction bound
+and two widths, the emitter writes uniquely decodable dense code
+in one block per bit without extra cells. Including blueprint
+construction from any store, the sixth power of the largest dimension
+plus two bounds assembly for the candidate test, both engines, walk
+oracle, detector, interface circuit, matcher, guard, both arithmetic
+programs and selection step.
+For command trees the emitter takes a node bound, two widths and a
+room of cells. It uses one block per bit without extra cells, with
+one slot per node in preorder. The image determines the command
+within the node bound and room for loop bounds below $2^v$.
+Including one gate per blueprint bit, assembly of each of the seven
+commands from any store takes at most $(2+\max\{R,K,w\})^6$ steps
+for room bound $R$, node bound $K$ and width $w$.
+
 Stored calls share search nets across levels, one fallback across
 recovery branches and two arithmetic bodies across midpoint nodes
-and fallback guesses. The machine runs the inlined commands. For the three restrictive tables of Section 8 Lean proves the
+and fallback guesses. An extension of the cell machine executes calls
+directly, resolving parameters on the same store. It agrees with
+inlining on the final store and ordinary steps. If recovery takes at
+most $T$ ordinary steps and the main and fallback commands have $M$
+and $Q$ call sites respectively, charging one step per invocation gives
+at most $T+(T+1)M(Q+1)$ steps. This still uses the fallback rate and
+does not charge instruction fetch or address resolution in bits.
+
+For the three restrictive tables of Section 8 Lean proves the
 common estimate, the three pre-overhead bases at $90\%$ core, the
 $(n+1)^{ab}$ profile count, and the after-slack bases $1.85,1.875,1.995$
 for the leading sum times the profile count and recursion overhead;
