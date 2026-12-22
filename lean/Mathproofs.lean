@@ -267,6 +267,8 @@ import MathProofs.HasseStarForest.GapPartition
 import MathProofs.HasseStarForest.GapOracle
 import MathProofs.HasseStarForest.TrialSearch
 import MathProofs.HasseStarForest.BlockShuffle
+import MathProofs.HasseStarForest.AnchorSkeleton
+import MathProofs.HasseStarForest.ChainCode
 import MathProofs.HasseStarForest.FactorEnumeration
 import MathProofs.HasseStarForest.ScanLift
 import MathProofs.HasseStarForest.ScanRecovery

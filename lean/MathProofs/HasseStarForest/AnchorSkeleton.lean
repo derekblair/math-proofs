@@ -1,4 +1,5 @@
 import MathProofs.HasseStarForest.BlockShuffle
+import MathProofs.HasseStarForest.ResidualMatching
 
 namespace HasseStarForest.AnchorSkeleton
 open AnchorPartition BucketOrder OracleResidue WindowOracle BlockShuffle
@@ -9,12 +10,14 @@ variable {X : Type} [Fintype X] [PartialOrder X] (s : Finset X)
 
 def via (x y : X) : Prop := x = y ∨ ∃ a ∈ s, x ≤ a ∧ a ≤ y
 
+omit [Fintype X] in
 theorem sound {x y : X} : via s x y → x ≤ y
   | .inl e => e.le
   | .inr ⟨_, _, h, k⟩ => h.trans k
 
-def skeleton : PartialOrder X where
+@[instance_reducible] def skeleton : PartialOrder X where
   le := via s
+  lt x y := via s x y ∧ ¬ via s y x
   le_refl _ := .inl rfl
   le_antisymm _ _ h k := le_antisymm (sound s h) (sound s k)
   le_trans := by
@@ -48,34 +51,34 @@ theorem same (x y : X) : block s x = block s y ↔
     · simp [ha, (h a ha).2]
     · simp [ha]
 
+omit [Fintype X] in
 theorem covered :
     letI := skeleton s
     ∀ x y : X, x ⋖ y → x ∈ Set.range (inclusion s) ∨ y ∈ Set.range (inclusion s) := by
-  introI
   intro x y h
-  have v : via s x y := h.lt.le
+  have v : via s x y := h.1.1
   rcases v with e | ⟨a, ha, l, u⟩
-  · exact (h.lt.ne e).elim
+  · exact (h.1.2 (.inl e.symm)).elim
   by_cases e : x = a
   · exact .inl ⟨⟨a,ha⟩,e.symm⟩
   by_cases f : y = a
   · exact .inr ⟨⟨a,ha⟩,f.symm⟩
   have xa : via s x a := .inr ⟨a,ha,l,le_rfl⟩
   have ay : via s a y := .inr ⟨a,ha,le_rfl,u⟩
-  exact (h.2 (lt_of_le_of_ne xa e) (lt_of_le_of_ne ay f.symm)).elim
+  exact (h.2 ⟨xa,fun k => e (le_antisymm l (sound s k))⟩
+    ⟨ay,fun k => f (le_antisymm (sound s k) u)⟩).elim
 
 theorem uniform : let b := block s; letI := skeleton s; Uniform b := by
-  intro b
-  introI
-  intro x y u v h hu hv
-  have w : via s x y := h.le
+  intro b x y u v h hu hv
+  have w : via s x y := h.1
   rcases w with e | ⟨a, ha, l, r⟩
-  · exact (h.ne e).elim
+  · exact (h.2 (.inl e.symm)).elim
   have p := (same s u x).mp hu a ha
   have q := (same s v y).mp hv a ha
-  refine lt_of_le_of_ne (show via s u v from .inr ⟨a,ha,p.2.mpr l,q.1.mpr r⟩) ?_
-  rintro rfl
-  exact h.not_ge (show via s y x from
+  refine ⟨.inr ⟨a,ha,p.2.mpr l,q.1.mpr r⟩, fun back => ?_⟩
+  have eq := le_antisymm ((p.2.mpr l).trans (q.1.mpr r)) (sound s back)
+  subst v
+  exact h.2 (show via s y x from
     .inr ⟨a,ha,q.2.mp (p.2.mpr l),p.1.mp (q.1.mpr r)⟩)
 
 def retained (x y : X) := via s x y ∨ (block s x = block s y ∧ x ≤ y)
@@ -91,6 +94,7 @@ theorem extensions (ok : Aligned s) :
   constructor
   · intro h
     suffices Monotone f from fun _ _ l => this l
+    let : LocallyFiniteOrder X := LocallyFiniteOrder.ofFiniteIcc fun _ _ => Set.toFinite _
     apply (monotone_iff_forall_covBy f).mpr
     intro x y e
     apply h
@@ -102,12 +106,11 @@ theorem extensions (ok : Aligned s) :
   · intro h x y l
     exact h x y (l.elim (sound s) And.right)
 
+set_option maxHeartbeats 400000 in
 theorem count (ok : Aligned s) :
     Nat.card (LinearExtensions X (· ≤ ·)) *
       (∏ i, (Fintype.card (Block (block s) i)).factorial) =
-      (letI := skeleton s
-       ∑ g : Label ↥s, if valid (inclusion s) g then
-         Nat.card (LinearExtensions (Query (inclusion s)) (rel (inclusion s) g)) else 0) *
+      (letI := skeleton s; answers (inclusion s)) *
       ∏ i, Nat.card (LinearExtensions (Block (block s) i) (fun x y => x.val ≤ y.val)) := by
   rw [← extensions s ok]
   exact @BlockShuffle.count X _ _ (block s) (skeleton s) (· ≤ ·) _ _ (inclusion s)

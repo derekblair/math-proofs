@@ -21,6 +21,8 @@ import MathProofs.HasseStarForest.GapPartition
 import MathProofs.HasseStarForest.GapOracle
 import MathProofs.HasseStarForest.TrialSearch
 import MathProofs.HasseStarForest.BlockShuffle
+import MathProofs.HasseStarForest.AnchorSkeleton
+import MathProofs.HasseStarForest.ChainCode
 import MathProofs.HasseStarForest.FactorEnumeration
 import MathProofs.HasseStarForest.ScanLift
 import MathProofs.HasseStarForest.ScanRecovery
@@ -829,6 +831,12 @@ example : ∃ (p : Fin 2 → ℕ) (hp : ∀ i, (p i).Prime) (hinj : Function.Inj
 #print axioms HasseStarForest.PrimeSearch.selected_spec
 #print axioms HasseStarForest.BlockShuffle.shuffle
 #print axioms HasseStarForest.BlockShuffle.count
+#print axioms HasseStarForest.AnchorSkeleton.classes_le
+#print axioms HasseStarForest.AnchorSkeleton.covered
+#print axioms HasseStarForest.AnchorSkeleton.uniform
+#print axioms HasseStarForest.AnchorSkeleton.count
+#print axioms HasseStarForest.ChainFactors.encode_inj
+#print axioms HasseStarForest.ChainFactors.coded_count
 #print axioms IntervalFactorClique.matches_iff
 #print axioms IntervalFactorClique.edges_eq
 #print axioms IntervalFactorClique.candidate_pairs
@@ -871,5 +879,5 @@ open Lean
             throwError "Nonstandard dependency {a} from {n}"
           unless seen.contains a do seen := seen.push a
       IO.println s!"checked {name} {data.constNames.size} {thms - before}"
-  if mods != 63 || decls == 0 then throwError "Expected 63 project modules, found {mods}"
+  if mods != 65 || decls == 0 then throwError "Expected 65 project modules, found {mods}"
   IO.println s!"modules={mods} declarations={decls} theorems={thms} axioms={seen}"
