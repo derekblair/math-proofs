@@ -43,11 +43,15 @@ theorem uniform (h : Points.order I j = []) :
   refine (Nat.add_le_add_right (Nat.add_le_add_right (Reader.kept_length_le _ _) _) _).trans
     ((round_bound _).trans ?_)
   gcongr
-  <;> omega
+  omega
 
 /-! Exactly the private banks, excluding the shared label counter. -/
 set_option backward.isDefEq.respectTransparency false
-deriving instance Fintype for Det.Reg, Minor.Reg, Grid.Reg, Layout.Reg, Lagrange.Reg
+deriving instance Fintype for Det.Reg
+deriving instance Fintype for Minor.Reg
+deriving instance Fintype for Grid.Reg
+deriving instance Fintype for Layout.Reg
+deriving instance Fintype for Lagrange.Reg
 
 noncomputable def scratch : List Port :=
   (((Finset.univ.erase Reg.size).image Port.work ∪ Finset.univ.image Port.grid) ∪
@@ -55,7 +59,7 @@ noncomputable def scratch : List Port :=
 
 theorem scratch_mem (p : Port) : p ∈ scratch ↔
     (∃ u, u ≠ Reg.size ∧ Port.work u = p) ∨ (∃ u, Port.grid u = p) ∨ (∃ u, Port.lag u = p) := by
-  simp [scratch, or_assoc]
+  simp [scratch]
 
 theorem clear_of (B : Store Port) (hb : ∀ p ∈ scratch, B p = []) (ho : B .out = []) :
     Clear B := by
@@ -88,7 +92,7 @@ theorem mount : Points.Mount loop layout .wd .out scratch := by
   · intro u hu
     simp only [List.mem_cons,List.not_mem_nil,or_false,not_or] at hu
     unfold layout
-    rw [if_neg hu.1, if_neg hu.2]
+    rw [ite_eq_right hu.1, ite_eq_right hu.2]
     split_ifs <;> simp [scratch_mem]
   · have hn : scratch.Nodup := Finset.nodup_toList _
     simp [hn,scratch_mem]
@@ -129,7 +133,7 @@ theorem empty_round (h : Points.order I j = []) (B : Store Port)
     refine ⟨Reader.point_pos hi, ?_⟩
     rw [round_value I j _ h]
     unfold d
-    rw [if_neg hn, Int.cast_natCast]
+    rw [ite_eq_right hn, Int.cast_natCast]
   · intro i i' hi hi' he
     exact Reader.point_inj hi hi' he
 
