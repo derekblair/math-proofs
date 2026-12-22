@@ -44,7 +44,7 @@ theorem read_le {n t : ℕ} (ht : t ≤ span n) :
     push_cast
     apply mul_le_mul_of_nonneg_right _ (by positivity)
     simp [unitMass]
-    <;> omega
+    omega
 
 theorem factorial_le (n : ℕ) : n.factorial ≤ 2 ^ budget n := by
   refine (Nat.factorial_le_pow n).trans ((Nat.pow_le_pow_left ?_ n).trans (power_le n))
