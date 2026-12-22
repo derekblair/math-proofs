@@ -93,3 +93,68 @@ end URMForestLift.Reduction
 #print axioms URMForestLift.Reduction.untouched
 #print axioms URMForestLift.Reduction.cut
 #print axioms URMForestLift.Reduction.identify
+
+namespace URMForestLift.Reduction
+variable {E F V U : Type} {p : E → V × V} {q : F → U × U}
+    {f : E → F} {g : V → U}
+
+/-- Endpoint reversal has no effect on the path test. -/
+theorem mappedEdge (ends : ∀ i, Same ((p i).map g g) (q (f i)))
+    {r : F → Prop} (i : E) (h : r (f i)) :
+    Path q r (g (p i).1) (g (p i).2) := by
+  change Path q r ((p i).map g g).1 ((p i).map g g).2
+  rcases ends i with e|e <;> rw [e]
+  · exact direct _ h
+  · exact reversePath (direct _ h)
+
+theorem mappedTest (ends : ∀ i, Same ((p i).map g g) (q (f i)))
+    (inj : Function.Injective g) {s : E → Prop} {r : F → Prop}
+    (image : ∀ j, r j ↔ ∃ i, s i ∧ f i = j) (k : E) :
+    Path p s (p k).1 (p k).2 ↔ Path q r (q (f k)).1 (q (f k)).2 := by
+  have inv : ∃ b : U → V, Function.LeftInverse b g :=
+    haveI : Nonempty V := ⟨(p k).1⟩
+    ⟨_, Function.leftInverse_invFun inj⟩
+  obtain ⟨b,hb⟩ := inv
+  have back : ∀ i, Path q r (g (p i).1) (g (p i).2) ↔ Path q r (q (f i)).1 (q (f i)).2 := by
+    intro i
+    change Path q r ((p i).map g g).1 ((p i).map g g).2 ↔ _
+    rcases ends i with e|e <;> rw [e]
+    · exact ⟨reversePath,reversePath⟩
+  rw [← back]
+  constructor
+  · exact transport g (fun i h => mappedEdge ends i ((image _).mpr ⟨i,h,rfl⟩))
+  · intro h
+    have step : ∀ j, r j → Path p s (b (q j).1) (b (q j).2) := by
+      intro j hj
+      obtain ⟨i,hi,rfl⟩ := (image j).mp hj
+      have a := direct (p := p) i hi
+      rcases ends i with e|e
+      · rw [← e]
+        simpa [hb _] using a
+      · rw [show q (f i) = ((p i).map g g).swap by rw [e]; rfl]
+        simpa [hb _] using reversePath a
+    simpa only [hb _] using transport b step h
+
+/-- Naturality of the actual scan, including ties, when the list order
+is transported and the target may have unused names. -/
+theorem mappedScan (ends : ∀ i, Same ((p i).map g g) (q (f i)))
+    (inj : Function.Injective g) (l : List E) {s : E → Prop} {r : F → Prop}
+    (image : ∀ j, r j ↔ ∃ i, s i ∧ f i = j) :
+    ∀ j, scan q r (l.map f) j ↔ ∃ i, scan p s l i ∧ f i = j := by
+  classical
+  induction l generalizing s r with
+  | nil => exact image
+  | cons k l ih =>
+    rw [List.map_cons,scan]
+    simp only [scan,mappedTest ends inj image k]
+    apply ih
+    intro j
+    split
+    · exact image j
+    · simp only [image]
+      grind
+
+end URMForestLift.Reduction
+#print axioms URMForestLift.Reduction.mappedEdge
+#print axioms URMForestLift.Reduction.mappedTest
+#print axioms URMForestLift.Reduction.mappedScan
