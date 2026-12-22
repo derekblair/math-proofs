@@ -61,6 +61,28 @@ def batch(target, filename, first_module, tag, patterns):
             print(name, len(cases), "groups,", n, "ordered profiles")
 
 
+def repeated_placements(target):
+    """At 433333 the size-four mark either lies in the repeated triple or outside it."""
+    from itertools import combinations
+
+    v = next(iter(cover.sorted_vectors(19)))
+    for filename, first, inside in [("seven_repeated.json", 19, True),
+                                    ("seven_shifted.json", 27, False)]:
+        data = json.loads((HERE / filename).read_text())
+        reps = [(i, labs, leaf) for i, (g, labs, leaf) in enumerate(data, first * cover.PER)
+                if tuple(g) == v]
+        for triple in combinations(cover.MARKS, 3):
+            if (0 in triple) != inside or triple in [(0, 1, 2), (1, 2, 3)]:
+                continue
+            tag = f"Repeat{cover.mask(triple):02d}"
+            cases = [([6 + (a == i) for a in cover.MARKS], [triple] * 2) for i in cover.MARKS]
+            text, n = cover.module(3, 0, v, reps, cases=cases, counts=(7, 19, 37),
+                                   suffix="_" + tag.lower())
+            name = "RamseyCover131T3V00" + tag
+            (target / f"{name}.lean").write_text(text)
+            print(name, len(cases), "groups,", n, "ordered profiles")
+
+
 if __name__ == "__main__":
     main(Path(sys.argv[1]))
     labels = [(0, 1, 2), (0, 1, 3)]
@@ -86,3 +108,4 @@ if __name__ == "__main__":
           lambda j: [[(0, 1, 2), (0, 3, 5)], [(0, 3, 5), (0, 1, 2)]])
     batch(Path(sys.argv[1]), "seven_middle.json", 62, "Middle",
           lambda j: [[(0, 1, 2), (2, 3, 4)], [(2, 3, 4), (0, 1, 2)]])
+    repeated_placements(Path(sys.argv[1]))
