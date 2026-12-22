@@ -64,4 +64,60 @@ theorem fetch_run [DecidableEq B] (w : ℕ) (bits : List B) (nd : bits.Nodup)
   · rw [far _ (fun _ _ => by simp [dest])]
     exact keep _ (fun _ _ => by simp [addrRow]) (by simp [carry])
 
+def fetchAll (B : Type) [Fintype B] [Emit.Enum B] (k w : ℕ) :=
+  fetch k w (Emit.Enum.items B)
+
+theorem fetch_image [Fintype B] [Emit.Enum B] [DecidableEq B]
+    (w : ℕ) (s : Store (FetchRoom B k)) (img : Fin (k+1) → B → Bool)
+    (h : ∀ j b, s (bank j b) = img j b) (j : Fin (k+1))
+    (hj : Meter.number ((addrWord w).map s) = j.val) :
+    ∃ t u, Runs (fetchAll B k w) s t u ∧
+      u ≤ k + w*(2*k) + Fintype.card B + (k+1) ∧
+      (∀ b, t (dest b) = img j b) ∧ ∀ i b, t (bank i b) = img i b := by
+  obtain ⟨t,u,run,time,out,keep,_⟩ := fetch_run w _ Emit.Enum.nodup s
+  rw [Emit.Enum.count] at time
+  refine ⟨t,u,run,time,fun b => ?_,fun i b => (keep i b).trans (h i b)⟩
+  rw [out b (Emit.Enum.full _), hj, h]
+  have e : bounded k j.val = j := Fin.ext (min_eq_left (by omega))
+  rw [e]
+
+theorem fetch_node {v r : ℕ} (w : ℕ) (p : Cmd (Fin r))
+    (s : Store (FetchRoom (NodeBits v r) k))
+    (h : ∀ j b, s (bank j b) = treeImage (k+1) v id p (j,b))
+    (j : Fin (k+1)) (hj : Meter.number ((addrWord w).map s) = j.val)
+    (n : Node (Fin r)) (hn : (nodes p)[j.val]? = some n) :
+    ∃ t u, Runs (fetchAll (NodeBits v r) k w) s t u ∧
+      u ≤ k + w*(2*k) + (5+4+3*r+v) + (k+1) ∧
+      ∀ b, t (dest b) = nodeBits v id n b := by
+  obtain ⟨t,u,run,time,out,_⟩ := fetch_image w s
+    (fun i b => treeImage (k+1) v id p (i,b)) h j hj
+  have hp : Fintype.card Pos = 3 := by decide
+  simp only [NodeBits, Tag, Fintype.card_sum, Fintype.card_prod, Fintype.card_fin,
+    Fintype.card_bool, hp] at time
+  refine ⟨t,u,run,by omega,fun b => ?_⟩
+  rw [out, treeImage, hn]
+
+open Circuit Meter
+
+theorem fetch_gate {I O : Type} [Fintype I] [DecidableEq I] [Emit.Enum I]
+    (w : ℕ) (c : Net I O) (s : Store (FetchRoom (AtomSlot I (k+1)) k))
+    (h : ∀ j b, s (bank j b) = image (k+1) c (codeOf (.inl (j,b))))
+    (j : Fin (k+1)) (hj : number ((addrWord w).map s) = j.val)
+    (op : Instruction I) (hop : c.ops[j.val]? = some op) :
+    ∃ t u, Runs (fetchAll (AtomSlot I (k+1)) k w) s t u ∧
+      u ≤ k + w*(2*k) + (5+2*(Fintype.card I+(k+1))) + (k+1) ∧
+      ∀ b, t (dest b) = match b with
+        | .inl _ => true
+        | .inr (.inl (a,d)) => op.table a d
+        | .inr (.inr (.inl x)) => addrOf op.a x
+        | .inr (.inr (.inr x)) => addrOf op.b x := by
+  obtain ⟨t,u,run,time,out,_⟩ := fetch_image w s
+    (fun i b => image (k+1) c (codeOf (.inl (i,b)))) h j hj
+  simp only [AtomSlot, AddressBits, Fintype.card_sum, Fintype.card_prod, Fintype.card_fin,
+    Fintype.card_bool, Fintype.card_unit] at time
+  refine ⟨t,u,run,by omega,fun b => ?_⟩
+  rw [out]
+  rcases b with _ | ⟨a,d⟩ | x | x <;>
+    simp [codeOf, image, hop, Meter.slotBits, Meter.line, address_eq]
+
 end ATSPCore.Build

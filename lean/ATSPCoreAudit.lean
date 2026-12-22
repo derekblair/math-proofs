@@ -2880,6 +2880,11 @@ import MathProofs.ATSPCore
 #print axioms ATSPCore.Build.templateGen_run
 #print axioms ATSPCore.Build.template_top
 #print axioms ATSPCore.Build.template_exact
+#print axioms ATSPCore.Build.fetch_size
+#print axioms ATSPCore.Build.fetch_run
+#print axioms ATSPCore.Build.fetch_image
+#print axioms ATSPCore.Build.fetch_node
+#print axioms ATSPCore.Build.fetch_gate
 #print axioms ATSPCore.Cells.cell_direct_fallback
 #print axioms ATSPCore.Cells.recovery_unique
 #print axioms ATSPCore.Cells.nested_recovery
@@ -2948,7 +2953,7 @@ def generatedPrograms : List Name :=
     ``ATSPCore.Cells.unitBody, ``ATSPCore.Cells.shareEval,
     ``ATSPCore.Cells.fallBody, ``ATSPCore.Cells.shareFall,
     ``ATSPCore.Cells.firstBody, ``ATSPCore.Cells.shareFirst,
-    ``ATSPCore.Build.foldGen, ``ATSPCore.Build.templateGen]
+    ``ATSPCore.Build.foldGen, ``ATSPCore.Build.templateGen, ``ATSPCore.Build.fetchAll]
 
 /-- Inspect all imported declarations of the library, including auxiliary names. -/
 def auditATSPCore : CoreM Unit := do
@@ -2968,7 +2973,7 @@ def auditATSPCore : CoreM Unit := do
           unless used.contains ax do used := ax :: used
         checked := checked + 1
       IO.println s!"{name} {data.constNames.size}"
-  if modules != 195 || checked == 0 then throwError "Unexpected scope {modules} / {checked}"
+  if modules != 196 || checked == 0 then throwError "Unexpected scope {modules} / {checked}"
   for n in generatedPrograms do
     if isNoncomputable env n || (IR.findEnvDecl env n).isNone then
       throwError "{n} has no compiled code"
