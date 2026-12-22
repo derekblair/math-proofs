@@ -28,7 +28,17 @@ shared reduction at most that many times the cheaper of the `treeCube` of one
 remainder tree over the list and one cube of the word rate per prime of the
 list. At a prime of the list coprime to the determinant, the converted words
 are the first column of the stored strip: the entry of the strip is the sum
-over the basis of the converted words times the binary column. -/
+over the basis of the converted words times the binary column.
+
+Both routes are also laid out, as in Section 24: the direct route reads the
+magnitude and writes the word at every prime, and the tree route reads the
+magnitude once and, per modulus, reads the modulus and writes its residue
+word (`directLog`, `treeLog`). Charging each access its bits, an address of
+`a` bits and one control step gives the laid cube of each route
+(`directLaidCube`, `treeLaidCube`), and the laid shared reduction takes the
+route with the smaller laid bound (`entrySharedLaid`, `laidCube`): per stored
+entry at most two cubes of the word rate and twice the address width plus two
+per prime. -/
 
 noncomputable section
 namespace DyadicRank.Sparse

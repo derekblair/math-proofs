@@ -15,7 +15,10 @@ residues over the reconstruction characteristics is the stored integer table
 of the plan: the word-level analogue of `table_eq`. The stored table is then
 reconstructed from the fed words, per entry, by the mixed-radix signed CRT of
 Section 17 (`Radix.recover`), and charged once per factor within the CRT
-price. The columns split into the tile products, the adjugates and the
+price; with the layout of its accesses — per characteristic the fed word read
+and the partial residue read and written, then the entry written — it stays
+within twice that price and an address and a control step per access
+(`tableLog`, `tableEntryLaid`, `tableWordsLaid`, `crtAddressPrice`). The columns split into the tile products, the adjugates and the
 reconstruction; the adjugates are charged once per factor, at the adjugate
 price. The Gram entries of the plan are charged by WordProbes.
 

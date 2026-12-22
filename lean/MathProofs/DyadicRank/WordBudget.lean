@@ -33,7 +33,11 @@ with the traffic, the addresses and the control of the direct reduction
 charged (`residueDirectColumns`), and the run without a shared reduction is
 within `T` times the abstract budget at any rate above the word rate of the
 plan and three cubes of the word rate plus twice the address width and two
-(`runDirectColumns_le_budget`). The exact signed total over all selected
+(`runDirectColumns_le_budget`). With the layout of both routes of the shared
+reduction charged instead (`laidSharedColumns`), the run stays within `T`
+times the abstract budget at any rate above the word rate of the plan and two
+cubes of the word rate plus twice the address width and two
+(`runLaidColumns_le_budget`). The exact signed total over all selected
 primes is unchanged. -/
 noncomputable section
 namespace DyadicRank.Hier
