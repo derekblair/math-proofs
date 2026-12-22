@@ -295,7 +295,7 @@ The explicit separation families, numerical matrix-multiplication coefficients a
 
 ## Independent checks
 
-Tranche 27 independently evaluated the four-pivot recursion in Python with bit-packed rows on every binary matrix of order four. All 65,536 passed both inverse identities, the comparison with image cardinality, the determinant comparison by permutation expansion and every adjugate entry by deleted minors. The counts at ranks zero through four were 1, 225, 7,350, 37,800 and 20,160. This checks the block formulas independently of the word implementation.
+Tranche 27 independently evaluated the four-pivot recursion in Python with bit-packed rows on every binary matrix of order four. All 65,536 passed both inverse identities, the comparison with image cardinality, the determinant comparison by permutation expansion and every adjugate entry by deleted minors. The counts at ranks zero through four were 1, 225, 7,350, 37,800 and 20,160. This checks the block formulas independently of the word implementation. A second Python check (seed 18227) compared both inverse identities and ranks against Gaussian elimination for 1,500 cases at orders 2, 4 and 8 over primes 3, 5, 7, 17 and 257. All passed.
 
 For tranche 26 an independent Python check used all order-two matrices over the fields of orders 3, 5 and 7 and 1,000 random order-four matrices per field (seed 18226). Of 6,107 matrices the recursive guard rejected 2,056. The other 3,319 invertible and 732 repaired cases agreed with direct cofactor expansion and a separate rank scan. Every case with rank deficit at least two had zero determinant and adjugate. This checks small examples only.
 
@@ -372,6 +372,10 @@ A separate scratch calculation with seed 182 used six graphs at each order 1 thr
 In an earlier separate Lean evaluation, duplicate neighbor lists on a three-vertex path gave cut ranks one and zero for the full bipartite cut and empty shore, respectively. The prime selector skipped all divisors of 30 and returned 7, 11, 13, 17. Signed CRT returned −97, −1, 0, 88 and 97 at radius 97. A register trace with overwrites computing $xy^2+x$ at $(-3,4)$ returned adjoints $(17,-24,0)$ with 13 scalar operations. Modular addition and multiplication matched ordinary reduction and the stated column counts for all 961 pairs modulo 31.
 
 ## Reproduction and evidence
+
+Tranche 27 verified the Lean changes at `c11a10de970c2c0110aacadad9be207e38e26a2b` on nibbles on 2026-12-22. Master `0129199622` was already included. The changed module, aggregate and audit were freshly compiled from the Git archive with `--trust=0 -DElab.async=false -DwarningAsError=true` under the build lock. The other 159 family modules used unchanged tranche 26 build products. The exhaustive audit covered 161 modules, 7,073 declarations and 4,459 theorems, with 1,161 explicit reports and only propext, Classical.choice and Quot.sound. Kernel replay exited zero and its 161 module names matched the source list exactly. The scan of all 164 Lean files changed against master found no sorry, admit or native_decide. The reproduction script below includes Quadrants for a full rebuild.
+
+Two fresh Tectonic renders of Section 39 and the preceding paper matched byte for byte. Both and the repository copy passed libqpdf without warnings. The PDF has 43 pages and 247,883 bytes. Its SHA-256 is `ddf49b1867ce1f05ba71d4c56705aae9099e9a07983d16e5150c15eea82b40aa`. The LaTeX SHA-256 is `0c79fb19ab0da368ec47245dd8507b6452450e6091eba60864fec376e2ac3e8e`.
 
 Tranche 26 checked the Git archive of `51f8cb34373fa34d32e4effc3b5320ad903806cf` on nibbles on 2026-12-22. Master `0129199622` was already included. All 165 archived inputs matched the worktree. After waiting for the shared exclusive lock, the fresh build used two workers with asynchronous elaboration disabled. The paper was rendered twice under the same lock. The current table and build order below refer to tranche 26.
 
