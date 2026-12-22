@@ -48,6 +48,9 @@ import MathProofs.DyadicRank.GridMoments
 import MathProofs.DyadicRank.SlotArchive
 import MathProofs.DyadicRank.SchurWords
 import MathProofs.DyadicRank.UniformTable
+import MathProofs.DyadicRank.FastSchur
+import MathProofs.DyadicRank.RankCertificate
+import MathProofs.DyadicRank.SlotSieve
 
 /-! Dyadic cut identities, stored counts and partial bit costs for PR #182.
 See docs/dyadic-rank.md for the remaining implementation obligations. -/
