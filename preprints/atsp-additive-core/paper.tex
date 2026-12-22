@@ -562,6 +562,16 @@ achieves the same cost from binary bounds and one-hot addresses.
 Fetching a $B$-bit gate or node from $k+1$ slots at a valid $w$-bit
 address takes at most $2k+2kw+B+1$ steps.
 
+A bounded family can share one output buffer. For a $w$-bit
+index $j\le k$, let $B_j$ be the image length and $M$ an upper
+bound on all lengths. Decoding and selecting a constant writer
+takes at most $2k+2kw+1$ steps before the $B_j$ writes. The code
+size is at most $2k+2+w(4k+2)+(k+1)(2M+2)$. This selects sum or
+minimum programs by width (one family each), candidate tests with
+input port numbers by position count, and command trees whose
+shapes and relocations may vary with the index. Constructing the
+alternatives themselves remains uncharged.
+
 Stored calls share search nets across levels, one fallback across
 recovery branches and two arithmetic bodies across midpoint nodes
 and fallback guesses. An extension of the cell machine executes calls
