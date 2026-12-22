@@ -1672,6 +1672,7 @@ example : DyadicRank.Bits.scaleWords 3 5 3
 #print axioms DyadicRank.Bits.outerW_spec
 #print axioms DyadicRank.Bits.singularW_spec
 #print axioms DyadicRank.Bits.uniformAdjW_spec
+#print axioms DyadicRank.Hier.singletonLaidColumns_le_budget
 #print axioms DyadicRank.Bits.cofactorWords_spec
 #print axioms DyadicRank.Bits.gramCofactorWords_spec
 #print axioms DyadicRank.Bits.feed_gramCofactorWords

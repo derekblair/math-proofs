@@ -1152,4 +1152,30 @@ theorem signed_schedule_words_budget_laid (b a : ℕ) (o : Order V) (N : V → L
   exact runLaidColumns_le_budget b a o N ks u v R r T hr hR (primeCountBound_two _ _ _) h hf _
     (fun q hq => (hch q hq).pos) hfit (chosen_le _ _ _ _) _ (le_max_left _ _) (le_max_right _ _)
 
+/-- A singleton run has no second residue to absorb setup. Allow twice the
+plan rate so that the plan uses half the row allowance, leaving a quarter
+each for the laid reduction and the conversion inside the residue. -/
+theorem singletonLaidColumns_le_budget (b a : ℕ) (o : Order V) (N : V → List V)
+    (ks : List (Weights V)) (u v : V → ℤ) (R r : ℕ) (hr : 1 ≤ r) (hR : 1 ≤ R)
+    (h : bounded (host N) r (depth o) o.vertices)
+    (hf : ∀ ws ∈ ks, width (depth o) r ws.length ≤ R)
+    (p : ℕ) (hp : 0 < p) (hfit : p ≤ 2^b)
+    (g : ℝ) (hg : 2 * (Bits.gramRate (Bits.planWidth (Fintype.card V + 1)) (limit V) : ℝ) ≤ g)
+    (hc : ((2 * Bits.perCube b (entryBits V r) + 2 * a + 2 : ℕ) : ℝ) ≤ g) :
+    (runLaidColumns b a o N ks r R [p] u v : ℝ) ≤ budget o N ks r R 3 * g := by
+  have hg0 : 0 ≤ g := (Nat.cast_nonneg _).trans hc
+  have hhalf : (Bits.perCube b (entryBits V r) : ℝ) ≤ g / 2 := by
+    push_cast at hc
+    linarith [Nat.cast_nonneg (α := ℝ) a]
+  have hplan := (run_parts b o N ks R r hr h (g / 2) (by linarith) hhalf).1
+  obtain ⟨_, hres, hb⟩ := run_parts b o N ks R r hr h g (by linarith) (by linarith)
+  have hrun := runLaidColumns_le b a o N ks u v R r 1 hR h hf [p] le_rfl
+  have hsh := laidSharedColumns_direct_le [p] o N b a 1 (by simpa) (by simpa) le_rfl r hr h g hc
+  simp only [Nat.cast_one, one_mul] at hrun hsh
+  have hprobe : 0 ≤ probeRate (Fintype.card V) r * ((∑ i, (N i).length : ℕ) : ℝ) * g := by
+    unfold probeRate
+    positivity
+  rw [hb]
+  linarith only [hrun, hplan, hres, hsh, hprobe]
+
 end DyadicRank.Hier
