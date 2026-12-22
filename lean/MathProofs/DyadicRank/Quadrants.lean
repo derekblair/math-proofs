@@ -573,13 +573,42 @@ end DyadicRank.Quadrants
 namespace DyadicRank.Quadrants
 open SevenWords SevenProduct Matrix
 
-def binary (m : ℕ) := joint (fun _ => Rank48.binaryProduct) 1 2 m
+/-- One lift width for the root and every descendant. The other branch
+only totalizes the kernel on dimensions larger than the root. -/
+def liftKernel (d : ℕ) : Kernel :=
+  let q := Rank48.auxiliary d
+  let b := Nat.clog 2 q
+  let T := Rank48.generate b q
+  fun j => if 2^j ≤ d then Rank48.binary b q T else Rank48.binaryProduct
+
+theorem lift_correct (d : ℕ) : Correct (liftKernel d) 2 := by
+  obtain ⟨hq,hl,_⟩ := Rank48.auxiliary_spec d
+  let : Fact (Rank48.auxiliary d).Prime := ⟨hq⟩
+  have hp := Nat.le_pow_clog (show 1 < 2 by decide) (Rank48.auxiliary d)
+  have hn : (16 : ZMod (Rank48.auxiliary d)) ≠ 0 := by
+    have ht : ((16:ℕ) : ZMod (Rank48.auxiliary d)).val = 16 := by
+      rw [ZMod.val_natCast,Nat.mod_eq_of_lt (by omega)]
+    norm_num at ht
+    intro h
+    rw [h,ZMod.val_zero] at ht
+    contradiction
+  intro j A B
+  simp only [liftKernel,Rank48.generate_eq hp hn]
+  split
+  · exact Rank48.binary_ok hp hn (by omega) A B
+  · exact Rank48.binaryProduct_ok A B
+
+def binary (m : ℕ) := joint (liftKernel (2^m)) 1 2 m
+
+theorem binary_ok (m : ℕ) (A : Sq (ZMod 2) (2^m)) :
+    binary m (words A) = (words (Quadrants.solve m A), A.rank) :=
+  joint_ok _ (lift_correct _) (by decide) m A
 
 def bitDet (m : ℕ) (A : Sq ℕ (2^m)) :=
   if (binary m A).2 = 2^m then 1 else 0
 
 theorem bitDet_ok (m : ℕ) (A : Sq (ZMod 2) (2^m)) : bitDet m (words A) = A.det.val := by
-  simp only [bitDet,binary,binary_joint]
+  simp only [bitDet,binary_ok]
   split
   next h =>
     have hn := Pivot.full_det A (by simpa using h)
@@ -596,15 +625,15 @@ def bitAll (m : ℕ) (A : Sq ℕ (2^m)) :=
   let r := binary m A
   if r.2 = 2^m then (1,r.2,r.1)
   else
-    let U := SevenWords.sub 1 2 1 (Rank48.binaryProduct r.1 A)
-    let V := SevenWords.sub 1 2 1 (Rank48.binaryProduct A r.1)
+    let U := SevenWords.sub 1 2 1 (liftKernel (2^m) m r.1 A)
+    let V := SevenWords.sub 1 2 1 (liftKernel (2^m) m A r.1)
     (0,r.2,outer 1 2 A U V (bitDet m))
 
 theorem bitAll_ok (m : ℕ) (A : Sq (ZMod 2) (2^m)) :
     bitAll m (words A) = (A.det.val,A.rank,words A.adjugate) := by
   have hd := bitDet_ok m A
-  simp only [bitDet,binary,binary_joint] at hd
-  simp only [bitAll,binary,binary_joint]
+  simp only [bitDet,binary_ok] at hd
+  simp only [bitAll,binary_ok]
   split
   next h =>
     have hn := Pivot.full_det A (by simpa using h)
@@ -616,8 +645,22 @@ theorem bitAll_ok (m : ℕ) (A : Sq (ZMod 2) (2^m)) :
     have ho : (1 : Sq ℕ (2^m)) = words (1 : Sq (ZMod 2) (2^m)) := by
       ext i j
       simp [words,Matrix.one_apply,apply_ite ZMod.val,ZMod.val_one'' (by decide : 2 ≠ 1)]
-    rw [Rank48.binaryProduct_ok,Rank48.binaryProduct_ok,ho,sub_ok (by decide : 2 ≤ 2^1),
+    rw [lift_correct (2^m),lift_correct (2^m),ho,sub_ok (by decide : 2 ≤ 2^1),
       sub_ok (by decide : 2 ≤ 2^1),outer_ok (by decide) A _ he (solve_ok m A) _ (bitDet_ok m),he]
     rfl
+
+end DyadicRank.Quadrants
+
+namespace DyadicRank.Quadrants
+open SevenWords Rank48
+
+/-- Reserve two rank runs, the two projector products, and a further
+layer for scans and the outer product, at the common lift width. -/
+def binaryWork (b m : ℕ) := 2 * (work b m + layer b m)
+
+theorem binaryWork_le (b m : ℕ) :
+    binaryWork b m ≤ (16*b+296000)*48^(m/2)*price b := by
+  unfold binaryWork
+  linarith [total_work b m]
 
 end DyadicRank.Quadrants
