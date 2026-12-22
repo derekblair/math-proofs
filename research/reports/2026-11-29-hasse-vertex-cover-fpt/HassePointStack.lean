@@ -452,7 +452,8 @@ theorem empty_point (I : Input) (t : ℕ) :
       change _ < 1 at h
       omega
     rw [e]
-    fin_cases k <;> norm_num [Grid.acceptZ, Grid.powerZ, cs, entries] <;> ring
+    fin_cases k <;> norm_num [Grid.acceptZ, Grid.powerZ, cs, entries]
+    ring
   refine numerator_eq (entries t) I.n D hz (fun a => (census (Exec.kind cs) a : ℤ)) ?_
   have hm := census_mass (Exec.kind cs)
   unfold populationDegree at hm
@@ -544,7 +545,7 @@ theorem invoke_runs (p : Flow Reg) (start : p.Lbl)
   obtain ⟨n,hn,run⟩ := h
   have tr := run.trace (P := (asRoutine p).prog) (ι := Sum.inl) (n := .inr ()) (fun _ => rfl)
   rw [head] at tr
-  exact ⟨n,hn,Runs.call (Routine.onto_trace σ (asRoutine p) rest tr) Runs.nop⟩
+  exact ⟨n,hn,Runs.call (k := fun _ : Unit => .nop) (b := 0) (Routine.onto_trace σ (asRoutine p) rest tr) Runs.nop⟩
 
 /-- The five other grid stacks are discarded before reading the mask.
 Their contents are immaterial, but their lengths are charged. -/
@@ -635,7 +636,7 @@ theorem evaluated (H : Frame σ r ρ l I j Wd Out b rest) (W : ℕ) (ts : List �
   · rw [H.denominator,Rename.embed_map]; rfl
   · rw [H.pw,Rename.embed_map]; rfl
   · intro a ha
-    exact (keep _ fun u hu e => ha (H.inj e ▸ hu)).trans (H.lag a ha)
+    exact (keep (l a) fun u hu e => ha (H.inj e ▸ hu)).trans (H.lag a ha)
   · intro a ha
     exact (keep _ fun u _ => H.disj u a).trans (H.grid a ha)
   · exact (keep _ fun u _ => (H.ports u).1).trans H.wd
