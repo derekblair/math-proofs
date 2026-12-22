@@ -10,6 +10,7 @@ import MathProofs.HasseJump.Run
 import MathProofs.HasseJump.Recovery
 import MathProofs.HasseJump.Bound
 import MathProofs.HasseJump.Cost
+import MathProofs.HasseJump.ScoreCost
 import MathProofs.HasseJump.Coded
 import MathProofs.HasseJump.Universe
 import MathProofs.HasseJump.PairLift
