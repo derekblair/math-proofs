@@ -53,6 +53,7 @@ import HasseEmptyTime
 import HasseActiveCensus
 import HassePointDispatch
 import HasseSlotFrames
+import HasseSeededSolver
 
 /-! Run against fresh copies of the two standalone report trees.
 Only declarations owned by the listed modules enter the totals. -/
@@ -114,7 +115,7 @@ open Lean
     `HasseGridSize, `HassePairs, `HasseController,
     `HasseStage, `HasseConsumer, `HassePoints,
     `HasseLagrange, `HasseLagrangeTime, `HasseEvaluation,
-    `HassePointReader, `HassePointEvaluation, `HassePointStack, `HasseEmptyWidth, `HasseEmptyMount, `HasseEmptyBounds, `HasseChildFrame, `HasseFrameSolve, `HasseFrameSamples, `HasseFrameWidth, `HasseSampleSweep, `HasseSampleRound, `HasseSweepBound, `HasseSweepMount, `HasseSweepStage, `HasseWidthBuilder, `HasseUnaryPower, `HasseScale, `HassePointSolver, `HasseEmptyOperands, `HasseEmptyKernel, `HasseEmptyTime, `HasseActiveCensus, `HassePointDispatch, `HasseSignedOffsets, `HasseSlotFrames]
+    `HassePointReader, `HassePointEvaluation, `HassePointStack, `HasseEmptyWidth, `HasseEmptyMount, `HasseEmptyBounds, `HasseChildFrame, `HasseFrameSolve, `HasseFrameSamples, `HasseFrameWidth, `HasseSampleSweep, `HasseSampleRound, `HasseSweepBound, `HasseSweepMount, `HasseSweepStage, `HasseWidthBuilder, `HasseUnaryPower, `HasseScale, `HassePointSolver, `HasseEmptyOperands, `HasseEmptyKernel, `HasseEmptyTime, `HasseActiveCensus, `HassePointDispatch, `HasseSignedOffsets, `HasseSlotFrames, `HasseSeededSolver]
   let mut seen : Std.HashSet Name := {}
   let mut used : Std.HashSet Name := {}
   let mut entries := 0
@@ -1553,3 +1554,5 @@ open Lean
 #print axioms HasseCounting.Stack.SampleSweep.restoreSlots_runs
 #print axioms HasseCounting.Stack.SampleSweep.withOffset_runs
 #print axioms HasseCounting.Stack.SampleSweep.withSlot_runs
+#print axioms HasseCounting.Stack.SampleSweep.initSlots_runs
+#print axioms HasseCounting.Stack.SampleSweep.headline_of_seeded
