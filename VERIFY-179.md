@@ -4,6 +4,22 @@
 
 [Paper](preprints/erdos151-h13/paper.pdf) · [Manuscript](preprints/erdos151-h13/paper.md) · [Proof map](lean/docs/erdos151-h13.md) · [Independent finite checks](preprints/erdos151-h13/checks/README.md)
 
+## Tranche 21 (2026-12-22)
+
+**Partial.** Starting at `7aa49b2011` with master included, [RamseySevenCover](lean/MathProofs/Erdos151/RamseySevenCover.lean) removes 132 more ordered groups from `Cnt.Remaining37`. Each mask pattern below includes all six choices of long mark. The five vectors starting with 44 are 443332, 444322, 444331, 444421 and 444430.
+
+| Vectors | Masks | Groups | Ordered profiles | Representatives | Certificate rows |
+|---|---|---:|---:|---:|---:|
+| Through tranche 20 | See below | 108 | 939 | 187 | 2,248 |
+| Five starting with 44 | [7,25] and [25,7] | 60 | 534 | 153 | 2,164 |
+| 433333 and 443332 | [7,7] | 12 | 143 | 31 | 678 |
+| Five starting with 44 | [7,35] and [35,7] | 60 | 394 | 109 | 1,246 |
+| Total | | 240 | 2,010 | 480 | 6,336 |
+
+Ignoring the order of the triples gives 804 + 267 + 143 + 197 = 1,411 profiles. Under permutations preserving the private sizes, the six vectors in the order of the tranche 19 table have 16, 126, 133, 95, 77 and 33 checked classes. Thus 15,167 of 15,647 classes lack a checked representative. Even for a represented class, other placements still need a match. At 433333 only [7,7] is covered. The triple (7,19,37) remains among the 59 open triples at 131 edges. Orders 63 and 64 remain conditional.
+
+At `2d105ce3483148dc80554f59cfda2b34a3d34c1b` the 16 leaf modules M011–M026, 12 cover modules (Overlap and Last V01–V05, Repeated V00–V01) and RamseySevenCover compiled afresh under Lean 4.35.0 with `-t0 -DwarningAsError=true -DElab.async=false`. The other 507 modules used prior outputs. Each changed module passed individual `leanchecker -v` replay. After a thread allocation failure during individual axiom printing, the single-worker audit imported RamseySevenCover and ran `Lean.collectAxioms` over all 9,426 entries in these 29 modules and all 5,119 named declarations. Only propext, Classical.choice and Quot.sound occurred. The source scan was clean across all 536 files. The generator reproduced all 49 seven-row modules byte for byte. Two clean renders of the paper gave identical PDFs.
+
 ## Tranche 20 (2026-12-22)
 
 **Partial.** Starting at `2b249224ce` with master included, [RamseySevenCover](lean/MathProofs/Erdos151/RamseySevenCover.lean) now removes 108 ordered groups from `Cnt.Remaining37`. The count triple (7,19,37) remains open. The sorted vectors below abbreviate six private sizes. Each mask uses the bit of the mark in its fixed position after sorting. Each pattern covers all six choices for the long row.
@@ -795,12 +811,12 @@ The named declarations comprise 54176 theorems, 18557 definitions, 42 structures
 
 ## Paper
 
-The [paper](preprints/erdos151-h13/paper.pdf) presents the proof for n ≥ 65 and the conditional arguments at 63 and 64. Its [source and reproduction instructions](preprints/erdos151-h13/README.md) are in the same directory. The revision before this one adds a part on pages 35–37 with §§75–79: the multigraphs of double labels, the trees of cases and their rows, the passage from a labeling to a checked tree, and the conclusion with eleven triples. The references moved from page 34 to page 37. The present revision adds pages 38–40 with §§80–82: the 62 count triples at 131 edges, the three triples whose 2033 configurations the exact check refutes, and the refinement of the alternative with its witnesses. That revision changed page 39 (§81): the three triples have 932, 2834 and 731 classes, all 4497 refuted, and the text states what Lean proves about configurations and what it does not. Tranche 17 changed page 39 again: Lean contained the 4497 leaves, each certificate checked by the kernel in 226 modules of at most twenty, and did not prove the passage from a labeling to a representative. Tranche 18 changes page 39 once more: the three triples are excluded in Lean up to 131 edges. Tranche 19 added §83 on page 40. Tranche 20 extends it to 108 ordered groups. Two clean renders from only the manuscript and renderer gave identical 40-page PDFs with embedded fonts.
+The [paper](preprints/erdos151-h13/paper.pdf) presents the proof for n ≥ 65 and the conditional arguments at 63 and 64. Its [source and reproduction instructions](preprints/erdos151-h13/README.md) are in the same directory. The revision before this one adds a part on pages 35–37 with §§75–79: the multigraphs of double labels, the trees of cases and their rows, the passage from a labeling to a checked tree, and the conclusion with eleven triples. The references moved from page 34 to page 37. The present revision adds pages 38–40 with §§80–82: the 62 count triples at 131 edges, the three triples whose 2033 configurations the exact check refutes, and the refinement of the alternative with its witnesses. That revision changed page 39 (§81): the three triples have 932, 2834 and 731 classes, all 4497 refuted, and the text states what Lean proves about configurations and what it does not. Tranche 17 changed page 39 again: Lean contained the 4497 leaves, each certificate checked by the kernel in 226 modules of at most twenty, and did not prove the passage from a labeling to a representative. Tranche 18 changes page 39 once more: the three triples are excluded in Lean up to 131 edges. Tranche 19 added §83 on page 40. Tranche 20 extended it to 108 ordered groups and tranche 21 to 240. Two clean renders from only the manuscript and renderer gave identical 40-page PDFs with embedded fonts.
 
 | File | SHA-256 |
 | --- | --- |
-| `paper.pdf` (40 pages, 255,620 bytes) | `9ffb754bf58d1737452d905a3f864f4cab973f11bcd7d84989cb44252086a633` |
-| `paper.md` | `c882dcd87d3dfbf69062f57391e3052ad183f907f1bbca4f6e0dca3e163bac92` |
+| `paper.pdf` (40 pages, 255,668 bytes) | `44412cba8f6c4b6787ba5cdabe365bdca1241cf1fa99459371cc3f9a61d2d77f` |
+| `paper.md` | `b1726aa543f03267eabe1f2c45624ad13bdde80f53563ab7ed97266e0e7a3265` |
 | `render.py` | `10161309983d76057d26245eed5a832d05534d30a46d7d6034a0774918168d03` |
 | `checks/frozen_extensions.py` | `e4537c7834b0a29b98813ec461b8352b38527126738ecfe59285044a677c658b` |
 | `checks/base_coverage.py` | `b571ed578acce69187a9e4bc2221963398d07cfb4551402fe62368dad2b4df77` |
@@ -823,10 +839,13 @@ The [paper](preprints/erdos151-h13/paper.pdf) presents the proof for n ≥ 65 an
 | `checks/gen_leaves.py` | `5202e9ed7849e5d5c9b83ad8187b1df5716be99b872ca31a64201a44aa467045` |
 | `checks/gen_cover.py` | `623f91bca2986c7bc92318b1d21b6b2a20d3af4fa4154a611e5344d6957496f6` |
 | `checks/count_seven.py` | `7c333232bd2f9774092d663776d547261ff5c7a1aff3b7394a0733228b6c8e05` |
-| `checks/gen_seven.py` | `461325b5bdddf275380a87c354237745dc6232e5e4aa6ed8c5ebc1109890327e` |
+| `checks/gen_seven.py` | `5174b9258e0fabc3c07708b5589b7034f63cf292b6a060349de8aefe281e9a96` |
 | `checks/seven_groups.json` | `90f025226510567c24359d8c6be0716ac569fde26b5c5e11e57e68494fd8a7e7` |
 | `checks/seven_distinct.json` | `ab7c90cb540ec081ba4ccc49d30bc50895f21806cc16d0f173d32c345daa4262` |
 | `checks/seven_equal_quad.json` | `bc76e7e7499e92a8c8b9ea59f696815d587471cacb7cc4353b01d51b3ffa7563` |
+| `checks/seven_overlap.json` | `2953bad172024f4b2213f484e1d336f163813969906b16e1bd0c8865ea6fb8e2` |
+| `checks/seven_repeated.json` | `7332ce10b5864dbe110a06fadd61b87c9b22b9476c5e8bbbd5f2b4444d4b9518` |
+| `checks/seven_last.json` | `c24458a89362c3dd319dd03c8253fcfe252c7228209051d5edb8d569fe53dbca` |
 
 The four generators write the 89 modules of the trees, the 8 modules of the 352 multigraphs, the 226 modules of the 4497 representatives and the 29 modules of the match byte for byte as committed, from the mirrored checks directory.
 
