@@ -175,3 +175,5 @@ if __name__ == "__main__":
     repeated_placements(Path(sys.argv[1]))
     other_intersections(Path(sys.argv[1]))
     anchor_placements(Path(sys.argv[1]))
+    batch(Path(sys.argv[1]), "seven_sixth.json", 87, "Sixth",
+          lambda j: [[t, t] for t in [(0, 1, 5), (3, 4, 5)]])
