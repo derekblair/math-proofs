@@ -9,7 +9,7 @@ local notation:max v "[" k " ↦ " t "]" => Function.update v k t
 structure NonemptySolver where
   solve : Flow Reg
   time : Input → ℕ
-  point : ∀ I j, j < Loop.rounds I → Loop.valid I j = true → Points.order I j ≠ [] →
+  point : ∀ I j, j < Loop.rounds I → Loop.valid I j = true → Points.order I j ≠ List.nil →
     ∀ t ∈ Reader.retained I, ∀ rest out,
     let v := bank (context I j) (width I) (Reader.retained I).length rest out
     RunsLE solve (v[point ↦ unary t][z ↦ enc (width I) t]
@@ -30,7 +30,7 @@ theorem pack_budget (I : Input) (w : ℕ) (hw : width I = w+1) :
     exact Nat.mul_le_mul_left _ (Nat.pow_le_pow_left
       (Nat.le_mul_of_pos_left _ (show 0 < Reader.scale (Exec.core I).length by
         unfold Reader.scale; omega)) _)
-  have hn : I.n ≤ width I := by nlinarith
+  have hn : I.n ≤ width I := by nlinarith [Nat.le_self_pow (by decide : 3 ≠ 0) (I.n+1)]
   have ht : types (Exec.core I).length ≤ width I := by
     refine le_trans (b := types I.n) (by unfold types; gcongr) ?_
     unfold types
@@ -58,7 +58,7 @@ theorem dispatch_runs (s : NonemptySolver) (I : Input) (j : ℕ)
   have e := Layout.emptyCode_unary (A := core) (n := (Exec.core I).length)
     (s := v[point ↦ unary t][z ↦ enc (width I) t]) rfl
   rw [← show (Points.order I j).length = (Exec.core I).length from Points.pick_length I j] at e
-  by_cases h : Points.order I j = []
+  by_cases h : Points.order I j = List.nil
   · simp only [h,List.length_nil,decide_true] at e
     exact RunsLE.yes e ((emptyKernel I j h t ht rest out).mono (Nat.le_add_right _ _))
   · have hn : (Points.order I j).length ≠ 0 := by simpa using h

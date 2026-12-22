@@ -47,6 +47,11 @@ import HasseWidthBuilder
 import HasseUnaryPower
 import HasseScale
 import HassePointSolver
+import HasseEmptyOperands
+import HasseEmptyKernel
+import HasseEmptyTime
+import HasseActiveCensus
+import HassePointDispatch
 
 /-! Run against fresh copies of the two standalone report trees.
 Only declarations owned by the listed modules enter the totals. -/
@@ -108,7 +113,7 @@ open Lean
     `HasseGridSize, `HassePairs, `HasseController,
     `HasseStage, `HasseConsumer, `HassePoints,
     `HasseLagrange, `HasseLagrangeTime, `HasseEvaluation,
-    `HassePointReader, `HassePointEvaluation, `HassePointStack, `HasseEmptyWidth, `HasseEmptyMount, `HasseEmptyBounds, `HasseChildFrame, `HasseFrameSolve, `HasseFrameSamples, `HasseFrameWidth, `HasseSampleSweep, `HasseSampleRound, `HasseSweepBound, `HasseSweepMount, `HasseSweepStage, `HasseWidthBuilder, `HasseUnaryPower, `HasseScale, `HassePointSolver]
+    `HassePointReader, `HassePointEvaluation, `HassePointStack, `HasseEmptyWidth, `HasseEmptyMount, `HasseEmptyBounds, `HasseChildFrame, `HasseFrameSolve, `HasseFrameSamples, `HasseFrameWidth, `HasseSampleSweep, `HasseSampleRound, `HasseSweepBound, `HasseSweepMount, `HasseSweepStage, `HasseWidthBuilder, `HasseUnaryPower, `HasseScale, `HassePointSolver, `HasseEmptyOperands, `HasseEmptyKernel, `HasseEmptyTime, `HasseActiveCensus, `HassePointDispatch]
   let mut seen : Std.HashSet Name := {}
   let mut used : Std.HashSet Name := {}
   let mut entries := 0
@@ -1521,3 +1526,19 @@ open Lean
 #print axioms HasseCounting.Stack.SampleSweep.headline_of_solver
 #print axioms HasseCounting.Stack.SampleSweep.empty_numerator
 #print axioms HasseCounting.Stack.SampleSweep.empty_divide
+#print axioms HasseCounting.Stack.PointEval.Two.seed_runs
+#print axioms HasseCounting.Stack.PointEval.Two.strip_runs
+#print axioms HasseCounting.Stack.PointEval.Two.assemble_runs
+#print axioms HasseCounting.Stack.SampleSweep.buildTwo_runs
+#print axioms HasseCounting.Stack.SampleSweep.emptySolve_runs
+#print axioms HasseCounting.Stack.SampleSweep.emptyCost_le
+#print axioms HasseCounting.Stack.SampleSweep.emptyKernel
+#print axioms HasseCounting.Stack.SampleSweep.emptyFactor_prim
+#print axioms HasseCounting.Stack.SampleSweep.emptyTime_bound
+#print axioms HasseCounting.Stack.SampleSweep.rows_number
+#print axioms HasseCounting.Stack.SampleSweep.census_rows
+#print axioms HasseCounting.Stack.SampleSweep.scan_runs
+#print axioms HasseCounting.Stack.SampleSweep.packCensus_runs
+#print axioms HasseCounting.Stack.SampleSweep.pack_budget
+#print axioms HasseCounting.Stack.SampleSweep.dispatch_runs
+#print axioms HasseCounting.Stack.SampleSweep.headline_of_nonempty
