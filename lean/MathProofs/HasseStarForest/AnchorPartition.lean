@@ -110,13 +110,13 @@ theorem branch_iff (g : Label A) (f : Label X) :
       have hi : i ∈ s := Finset.mem_filter.mpr ⟨Finset.mem_univ _, hxy⟩
       have h : s.Nonempty := ⟨i, hi⟩
       exact (hc _ _ ((s.exists_max_image g h).choose_spec.2 i hi)).trans
-        (hl y _ (by simp only [lastBelow, dif_pos h]))
+        (hl y _ (by unfold lastBelow; dsimp only; split <;> first | rfl | contradiction))
     by_cases hy : y ∈ Set.range a
     · obtain ⟨i, rfl⟩ := hy
       let s := Finset.univ.filter fun j => x ⋖ a j
       have hi : i ∈ s := Finset.mem_filter.mpr ⟨Finset.mem_univ _, hxy⟩
       have h : s.Nonempty := ⟨i, hi⟩
-      exact (hu x _ (by simp only [firstAbove, dif_pos h])).trans
+      exact (hu x _ (by unfold firstAbove; dsimp only; split <;> first | rfl | contradiction)).trans
         (hc _ _ ((s.exists_min_image g h).choose_spec.2 i hi))
     exact hr x y ⟨hxy, hx, hy⟩
 
@@ -142,6 +142,7 @@ def remainder (s : Finset X) : SimpleGraph X where
 
 def inclusion (t : Finset X) : ↥t ↪ X := ⟨Subtype.val, Subtype.val_injective⟩
 
+set_option maxHeartbeats 1200000 in
 /-- A smaller colour class covers the forest. This can cost linearly many anchors. -/
 theorem feedback_windows (s : Finset X) (h : (remainder s).IsAcyclic) :
     ∃ t : Finset X, s ⊆ t ∧ t.card ≤ s.card + (Fintype.card X - s.card) / 2 ∧
@@ -169,8 +170,8 @@ theorem feedback_windows (s : Finset X) (h : (remainder s).IsAcyclic) :
   obtain ⟨b, hb⟩ := small
   let t := s ∪ u.filter fun x => c x = b
   have hs : s ⊆ t := Finset.subset_union_left
-  refine ⟨t, hs, (Finset.card_union_le _ _).trans (Nat.add_le_add_left hb _), ?_⟩
-  apply count_windows
+  refine ⟨t, hs, (Finset.card_union_le _ _).trans (Nat.add_le_add (le_refl _) hb), ?_⟩
+  apply count_windows (inclusion t)
   intro x y hxy
   have mem (z : X) (hz : z ∈ t) : z ∈ Set.range (inclusion t) := ⟨⟨z, hz⟩, rfl⟩
   by_cases hx : x ∈ s
