@@ -594,6 +594,14 @@ Selecting the unshifted gates first adds $k+2kw+G_j+k+1$ steps.
 The maximum rank table, thresholds and gate choices remain in the
 code. This removes the separate relocation for each choice.
 
+A separate tabulation reads $d$ binary dimensions bounded by $k$.
+Each level reuses the same $k$ threshold cells and carry. Writing
+$G$ selected bits takes at most $G+d(2k+2kw+1)$ steps and preserves
+the words and the output beyond $G$. For the candidate test the five
+words give label and port counts, price width, type count and position
+count. All $(k+1)^5$ alternatives still count towards code size.
+Construction of this table remains uncharged.
+
 Stored calls share search nets across levels, one fallback across
 recovery branches and two arithmetic bodies across midpoint nodes
 and fallback guesses. An extension of the cell machine executes calls
