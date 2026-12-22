@@ -2169,8 +2169,7 @@ For $w\ge0$ and $2^w\ge7$, the grid budget is at most
 \]
 The readback lemma accepts any correct square word routine. A per-tile
 bound $Kd^w$ including accumulation gives the same grid estimate with
-$K$ in place of $7\cdot 2^wP$. No such routine below $\log_2 7$
-is established here. These are arithmetic schedules on supplied words.
+$K$ in place of $7\cdot 2^wP$. Section 36 applies this rule to a smaller exponent. Both estimates concern arithmetic on supplied words.
 
 \head{Selection in array order.}
 Use the positions of Section 34 on both axes of the overlap square.
@@ -2202,5 +2201,135 @@ mixed-radix recovery at width $b\ell+1$ returns the signed numerator
 with the entry charge of Section 32 (\code{Bits.recoverAny\_spec}).
 This alternative concerns the numerator. Evaluating a quotient in
 a field still requires an invertible denominator.
+\endgroup
+\page{A 48-product grid and weighted moments}
+\begingroup\small
+\head{The tensor.}
+We use the rational decomposition of Dumas, Pernet and Sedoglavic,
+\emph{A non-commutative algorithm for multiplying $4\times4$ matrices
+using 48 non-complex multiplications} (arXiv:2506.13242, Section 5
+and Appendix A). From the PLinOpt matrices
+\code{4x4x4\_48\_rational\_\{L,R,P\}.sms} take $L=2L_0$, $R=R_0$
+and $H=8P_0^\top$. For block positions $a,b,c$ in row-major order,
+\[
+ \sum_{r=0}^{47} L_{ra}R_{rb}H_{rc}
+ =16[\,a_1=c_1,\ a_2=b_1,\ b_2=c_2\,].
+\]
+Here subscripts denote coordinates. The Lean check of the integer data
+uses one packed identity (\code{Rank48.packed}). Number each position
+from 0 through 15. Evaluate the three coefficient rows as polynomials
+at $B^{256},B^{16},B$ respectively with $B=16384$ and sum their products.
+On the right evaluate the 64 nonzero terms directly. Each triple has
+a distinct exponent. The difference at one exponent has absolute value
+at most $48\cdot5\cdot2\cdot23+16<B$ by the digit ranges in storage.
+A first nonzero difference would be divisible by $B$ after cancelling
+its power, a contradiction (\code{Rank48.tensor}).
+
+\head{Words and cost.}
+Supply the representatives of $L,R,H/16$ modulo a prime where $16\ne0$.
+Split each axis into four equal parts. Mix the sixteen input blocks
+on each side, recursively multiply the 48 pairs, then mix the shared
+results for each output block. Expanding at a fixed inner lane gives
+the identity above, and summing over lanes proves \code{Rank48.run\_ok}.
+With $P,M$ as in Section 35, charge a multiplication and addition for
+every coefficient including zeros. The static arithmetic budget satisfies
+\[
+ V_0=M,\quad V_{j+1}=48V_j+2304\cdot16^jP,\quad
+ V_j+72\cdot16^jP=48^j(M+72P).
+\]
+Pad to $4^{\lceil\log_4 d\rceil}$ and crop. Including accumulation,
+the grid of Section 35 has charge at most
+$73\cdot4^wP\lceil a/d\rceil\lceil c/d\rceil d^w$ for $w\ge0$ and
+$4^w\ge48$ (\code{Rank48.grid\_le}). In particular $w=14/5$ works
+and $2^{14/5}<7$. For binary data supply an odd prime larger than $d$
+at the working width. Every dot product is at most $d$, so take the
+low bit before binary accumulation (\code{Rank48.read\_binary}).
+Prime selection, coefficient generation, wiring and sharing in memory
+are outside the estimate.
+
+\head{A traversal.}
+For $16\ne0$, use the two strip groups at a split. On the first shore
+form matrices with entries $u(x)F_i(x)$ and $G_j(x)$ at $(i,x)$ and
+$(x,j)$. Read their grid with zero accumulator, returning zero for
+empty inner dimension. This gives the weighted moment. Repeat on the
+second shore and sum entrywise products. Using both orientations
+recursively gives the stored path total with the chosen diagonal rule
+(\code{GridMoments.paths}). This construction uses finite equivalences
+and always pairs the groups. Its inner length is the shore size.
+
+\head{Slot archive.}
+Store the signed boards of Section 35 in selection order. Reopening
+them gives the original field hierarchy and divisor product. Use this
+traversal at odd primes and the original count at two. Screening and
+signed recovery then return the parallel-path total from the compiled
+lists (\code{Cache.Slots.parallel}). The counter covers setup and CRT.
+The three-regime traversal cost and archive traffic remain open.
+\endgroup
+
+\page{Block elimination and the numerator budget}
+\begingroup\small
+\head{Admissible inputs.}
+Use square prime-field matrices of side $2^m$. Scalars are admissible.
+At positive depth write the matrix as $W=\left(\begin{smallmatrix}
+A&B\\C&D\end{smallmatrix}\right)$ in equal blocks. Require $A$ invertible
+and both $A$ and $S=D-CA^{-1}B$ admissible. No test for this promise
+is charged. The word recursion returns $\det A\det S$. When this is
+nonzero it also returns
+\[
+ \begin{pmatrix}E+XY&-X\\-FY&F\end{pmatrix},
+ \qquad E=A^{-1},\quad F=S^{-1},\quad X=EBF,\quad Y=CE .
+\]
+The block determinant and inverse formulas prove the induction
+(\code{SevenWords.solve\_ok}). The inverse output at determinant zero
+is ignored.
+
+\head{A singular final pivot.}
+If $\det W=0$, add one at the final diagonal position $j$ to get $T$.
+This changes only the final diagonal entry of $S$ at the next level.
+Induction from the zero scalar proves that $T$ is admissible and
+invertible. The rank of $W$ is therefore $2^m-1$. Row replacement gives
+$\det T=\operatorname{adj}(W)_{jj}$. Column $j$ of the adjugate is
+unchanged by the repair, as is row $j$ by transposition. Apply the
+dependence identity of Section 33 to row $j$ of $\operatorname{adj}(W)$
+and cancel the nonzero cofactor. The result is
+\[
+ \operatorname{adj}(W)_{xy}=\det T\,(T^{-1})_{xj}(T^{-1})_{jy}.
+\]
+Otherwise scale the inverse by the determinant. The combined routine
+returns the determinant, rank and adjugate (\code{SevenWords.analyze\_ok}).
+
+With $U,M,P$ from Section 35, charge the two solves of half size, seven
+products (forming $CE$ twice), four block additions or subtractions
+and a scalar product. Then
+\[
+ L_0=2bM,\quad L_{j+1}=2L_j+7U(j)+(4\cdot4^j+1)P,\quad
+ L_m\le(2b+11)7^mP.
+\]
+The full budget is $(4b+26)7^mP$ (\code{SevenWords.analyzeCost\_le}).
+It covers two solves, a zero test, the repair and two products per entry.
+This uses seven-product multiplication. General pivoting remains open.
+
+\head{A separate uniform budget.}
+For the determinant-independent list of Section 35 let $a$ be the row
+count, $d$ the selected width, $\ell$ the list length, $k$ the overlap
+bit bound, $Q=\code{perCube}(b,k)$, $H=4(b+1)k$ and $F=\code{macCost}(b)$.
+With address width $\alpha$, \code{Bits.uniformTable\_spec} returns
+the numerator matrix with charge at most
+\[
+ \ell[d^2H+b+22d^3Q+a(dH+d^2F)]
+ +ad[2(23\ell^2+25\ell+1)Q+(\alpha+1)(3\ell+1)] .
+\]
+The first term counts the uniform cubic feeds once per prime.
+The second includes the laid CRT accesses per entry. This is a separate
+table construction from supplied supports. Using these feeds in the
+archive and proving the full bit-time bound remain open.
+
+\head{Controller width.}
+Let $\ell$ denote bit length and $k=\ell(\ell(n))+\ell(\ell(R))+\ell(p)$.
+Form both halves of $p$ with the low bit and a $k$-column add.
+Multiply the larger by $\ell(R)$ and compare with $\ell(n)$ by carry.
+The product fits by the sum of the operand lengths. This adds
+$2k+2k\ell(p)$ columns to Section 6 (\code{TileController.compileWords\_spec}).
+Lengths and concatenation of fields are wiring.
 \endgroup
 \end{document}
