@@ -336,4 +336,69 @@ theorem forest_of_decomposition (D : Decomposition G t) :
     (fun a b => cmp a.1 b.1) edge bound
   exact ⟨F, fun x y h => ((hF x y).mp h).1⟩
 
+omit [Fintype V] in
+theorem forest_chain (F : ElimForest V G d) (x : V) :
+    ∃ a, Chain F.parent x a ∧ ∀ y ∈ a, Anc F.parent x y ∧ F.depth y < F.depth x := by
+  induction n : F.depth x using Nat.strong_induction_on generalizing x with
+  | h n ih =>
+    cases hp : F.parent x with
+    | none => exact ⟨[], .root x hp, by simp⟩
+    | some p =>
+      have hd := F.depth_parent _ _ hp
+      obtain ⟨a, ha, h⟩ := ih (F.depth p) (by omega) p rfl
+      refine ⟨a ++ [p], .cons p x a hp ha, ?_⟩
+      intro y hy
+      rcases List.mem_append.mp hy with hy | hy
+      · obtain ⟨h1,h2⟩ := h y hy
+        exact ⟨.head hp h1, by omega⟩
+      · obtain rfl := List.mem_singleton.mp hy
+        exact ⟨.single hp, by omega⟩
+
+/-- Schedule the vertices in decreasing order of depth. -/
+theorem schedule_of_decomposition [DecidableEq V] (D : Decomposition G t) :
+    ∃ (parent : V → Option V) (S : Schedule V), IsSched parent S ∧ FollowsHomes D S ∧
+      ∀ x y, G x y → Anc parent x y ∨ Anc parent y x := by
+  obtain ⟨F,hF⟩ := forest_of_decomposition D
+  choose a ha hb using forest_chain F
+  let cmp := fun x y => decide (F.depth y ≤ F.depth x)
+  let L := (univ : Finset V).toList.mergeSort cmp
+  have mem (x : V) : x ∈ L := by simp [L]
+  have sorted : L.Pairwise (fun x y => cmp x y = true) := by
+    apply List.pairwise_mergeSort
+    · simp only [cmp, decide_eq_true_eq]
+      intro x y z h k
+      exact k.trans h
+    · simp only [cmp, Bool.or_eq_true, decide_eq_true_eq]
+      exact fun x y => le_total _ _
+  let S := L.map fun x => (x, a x)
+  have he : S.map Prod.fst = L := by simp [S, Function.comp_def]
+  refine ⟨F.parent, S, ⟨?_, ?_, ?_, ?_⟩, ?_, F.comparable⟩
+  · rw [he]
+    exact (List.mergeSort_perm _ _).nodup_iff.mpr (nodup_toList _)
+  · intro p hp
+    obtain ⟨x, _, rfl⟩ := List.mem_map.mp hp
+    exact ha x
+  · rw [he]; exact mem
+  · intro p hp y hy
+    obtain ⟨x, _, rfl⟩ := List.mem_map.mp hp
+    rw [he]
+    change L.idxOf x < L.idxOf y
+    have hx := List.idxOf_lt_length_iff.mpr (mem x)
+    have hz := List.idxOf_lt_length_iff.mpr (mem y)
+    have hd := (hb x y hy).2
+    rcases lt_trichotomy (L.idxOf x) (L.idxOf y) with h | h | h
+    · exact h
+    · have heq : x = y := by
+        calc
+          x = L[L.idxOf x] := (List.getElem_idxOf hx).symm
+          _ = L[L.idxOf y] := by simp [h]
+          _ = y := List.getElem_idxOf hz
+      exact absurd (heq ▸ hd : F.depth y < F.depth y) (lt_irrefl _)
+    · have hh := List.pairwise_iff_getElem.mp sorted _ _ hz hx h
+      simp only [cmp, List.getElem_idxOf, decide_eq_true_eq] at hh
+      exact absurd hh (not_le.mpr hd)
+  · intro p hp y hy
+    obtain ⟨x, _, rfl⟩ := List.mem_map.mp hp
+    exact hF x y (hb x y hy).1
+
 end HasseJump
