@@ -97,4 +97,66 @@ theorem share_eval (c : Arithmetic b) (j : ℕ) :
       SCmd.inline_ofCmd, inline_unit, ih, evalCmd, nodeCmd, subsetStep, midLoop, midStep, minCmd]
     rfl
 
+omit [Fintype V] [Fintype Q] in
+lemma SCmd.bodyNodes_ofCmd {A ι P : Type} (body : ι → Cmd (P ⊕ A)) (p : Cmd A) :
+    (SCmd.ofCmd p).bodyNodes body = 0 := by
+  induction p <;> simp_all [SCmd.ofCmd, SCmd.bodyNodes]
+
+/-- Count code sites, independent of how often loops visit them. -/
+theorem eval_sites (B : Bool → Cmd (UnitArgs b ⊕ WordCell V Q b)) (j : ℕ) :
+    let p := shareEval (b := b) ov oq n j
+    p.calls + 2 = 2^j * (ov.items.length + 2) ∧
+    p.bodyNodes B + ((B true).size + (B false).size) =
+      2^j * (ov.items.length * (B false).size + ((B true).size + (B false).size)) := by
+  induction j with
+  | zero =>
+    have h (l : List V) : (leafCalls (b := b) oq l).calls = l.length ∧
+        (leafCalls oq l).bodyNodes B = l.length * (B false).size := by
+      induction l with
+      | nil => simp [leafCalls, SCmd.calls, SCmd.bodyNodes]
+      | cons v l ih =>
+        simp only [leafCalls, List.foldr_cons, minCall, unitCall, SCmd.calls, SCmd.bodyNodes,
+          SCmd.calls_ofCmd, SCmd.bodyNodes_ofCmd, List.length_cons, Nat.add_mul, one_mul] at *
+        constructor <;> omega
+    simp only [shareEval, sharedLeaf, SCmd.calls, SCmd.bodyNodes, SCmd.calls_ofCmd,
+      SCmd.bodyNodes_ofCmd, (h _).1, (h _).2, zero_add, pow_zero, one_mul, and_self]
+  | succ j ih =>
+    simp only [shareEval, sharedSubset, sharedLoop, sharedStep, minCall, unitCall, SCmd.calls,
+      SCmd.bodyNodes, SCmd.calls_ofCmd, SCmd.bodyNodes_ofCmd, pow_succ, Nat.mul_comm (2^j) 2,
+      Nat.mul_assoc]
+    constructor <;> omega
+
+def unitParams (b : ℕ) : List (UnitArgs b) :=
+  (lanes b).map Sum.inl ++ (lanes b).map (Sum.inr ∘ Sum.inl) ++
+    (lanes b).map (Sum.inr ∘ Sum.inr)
+
+lemma mem_unitParams (x : UnitArgs b) : x ∈ unitParams b := by
+  rcases x with x | (x | x) <;> simp [unitParams, mem_lanes]
+
+lemma unitParams_length (b : ℕ) : (unitParams b).length = 3*(b+2) := by
+  simp [unitParams]
+  omega
+
+theorem shareEval_size (c : Arithmetic b) (j : ℕ) :
+    let p := shareEval (b := b) ov oq n j
+    let B := unitBody (V := V) (Q := Q) c
+    (p.enc (unitParams b)).size + ((2^j - 1) * (B true).size +
+      (2^j * (ov.items.length + 1) - 1) * (B false).size) =
+    (evalCmd ov oq c n j).size + (2^j * (ov.items.length + 2) - 2) * (2*(3*(b+2))+2) := by
+  intro p B
+  obtain ⟨hc, hb⟩ := eval_sites ov oq n B j
+  have eq := SCmd.size_enc (unitParams b) B p
+  unfold p B at eq
+  rw [share_eval, unitParams_length] at eq
+  have hp : 1 ≤ 2^j := Nat.one_le_two_pow
+  have hq : 1 ≤ 2^j * (ov.items.length + 1) := Nat.mul_pos hp (Nat.succ_pos _)
+  rw [← hc, Nat.add_sub_cancel, Nat.sub_mul, Nat.sub_mul, one_mul, one_mul]
+  have a := Nat.mul_le_mul_right (B true).size hp
+  have d := Nat.mul_le_mul_right (B false).size hq
+  simp only [one_mul] at a d
+  rw [Nat.mul_add, Nat.mul_add, ← Nat.mul_assoc] at hb
+  rw [Nat.mul_add, Nat.mul_one, Nat.add_mul] at d ⊢
+  unfold p B at *
+  omega
+
 end ATSPCore.Cells
