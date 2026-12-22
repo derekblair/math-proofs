@@ -8,7 +8,7 @@ inductive Reg
   | a | b | c | d | e | f | g
   | x | y | z | q | level | den | one | total | tmp | aux
   | left | right | save | base | nextX | nextY
-  | idx | count | width | point | tab | samples | size
+  | source | idx | count | width | point | tab | samples | size
   deriving DecidableEq, Fintype
 
 open Reg
@@ -34,7 +34,8 @@ def dotFlow : Flow Reg :=
 
 def dotCost (w : ℕ) := 2*(3*w+3) + 2*(7*w+7+mulCost w) + (8*w+8)
 
-set_option maxHeartbeats 2000000
+set_option maxHeartbeats 5000000
+set_option maxRecDepth 4096
 
 theorem dot_runs (w : ℕ) (i j p r : ℤ) {v : Store Reg}
     (hx : v x = enc w i) (hy : v y = enc w j) (hz : v z = enc w p) (hq : v q = enc w r)
@@ -382,7 +383,7 @@ theorem records_eq (W n : ℕ) (ts : List ℕ) :
   · simp
   · intro i hi _
     have h : i < ts.reverse.length := by simpa using hi
-    simp [record,List.getD, h]
+    simp only [List.getElem_map,List.getElem_range,record,List.getD_eq_getElem _ _ h]
 
 def batch : Flow Reg := .seq (oneWord width tmp den) sweep
 
@@ -400,5 +401,77 @@ theorem batch_runs (w n : ℕ) (ts : List ℕ) :
     cases A <;> rfl
   exact (h.seq (sweep_runs w n ts.length ts [] 1)).congr
     (by rw [List.append_nil,records_eq]) rfl
+
+
+def evaluate : Flow Reg := .seq (transferAll source samples tmp) batch
+
+def input (W n : ℕ) (ts : List ℕ) :=
+  (bank W n [] [] [] ts.length)[source ↦ ulist ts]
+
+def output (W n : ℕ) (ts : List ℕ) :=
+  bank W n [] (Lagrange.lagRecords W (fun i => ts.getD i 0)
+    (fun i => numerator (entries (ts.getD i 0)) n) ts.length).flatten
+    (enc W (if ts = [] then 1 else n.factorial)) ts.length
+
+def cost (w n : ℕ) (ts : List ℕ) :=
+  ((ts.map fun t => 2*t+4).sum + 1) + (3*w+7 + sweepCost w n ts.reverse)
+
+/-- Reverse the unary list once, so pushing records preserves the reader order. -/
+theorem evaluate_runs (w n : ℕ) (ts : List ℕ) :
+    Runs evaluate (input (w+1) n ts) (output (w+1) n ts) (cost w n ts) := by
+  have h := transferAll_runs (A := source) (B := samples) (T := tmp)
+    (by decide) (by decide) (by decide) ts (s := input (w+1) n ts) rfl rfl
+  have eq : (input (w+1) n ts)[source ↦ []][samples ↦
+      ulist ts.reverse ++ input (w+1) n ts samples] =
+      bank (w+1) n ts.reverse [] [] ts.reverse.length := by
+    rw [show input (w+1) n ts samples = [] from rfl,List.append_nil,List.length_reverse]
+    funext A
+    cases A <;> rfl
+  rw [eq] at h
+  exact (h.seq (batch_runs w n ts.reverse)).congr (by simp [output]) rfl
+
+open HasseVertexCoverFPT CoMoMGenericMinors CoMoMCoefficientGrowth
+
+theorem empty_point (I : Input) (t : ℕ) :
+    let cs : List (Vertex I) := []
+    Exec.point (types cs.length) (perturb (HasseCounting.matrix (Exec.accept cs))
+      (integerMatrix (fun i : Slot cs => i.val) (Exec.exponent (types cs.length))) t)
+      (fun _ => 1) (fun a => (census (Exec.kind cs) a : ℤ)) =
+      (numerator (entries t) I.n : ℚ) / I.n.factorial := by
+  let cs : List (Vertex I) := []
+  let D := perturb (HasseCounting.matrix (Exec.accept cs))
+    (integerMatrix (fun i : Slot cs => i.val) (Exec.exponent (types cs.length))) t
+  have hz : ∀ k : Fin 2, D k (active J) = (entries t k : ℚ) := by
+    intro k
+    unfold D perturb
+    rw [Grid.matrix_accept, Grid.integer_power]
+    have e : (Exec.number (types cs.length) (active J)).val = 0 := by
+      have h := (Exec.number (types cs.length) (active J)).isLt
+      change _ < 1 at h
+      omega
+    rw [e]
+    fin_cases k
+    · change ((0 : ℤ) : ℚ) + t * ((1 : ℤ) : ℚ) = ((t : ℤ) : ℚ)
+      simp
+    · change ((1 : ℤ) : ℚ) + t * ((2 : ℤ) : ℚ) = (((t : ℤ)+t+1 : ℤ) : ℚ)
+      push_cast
+      ring
+  refine numerator_eq (entries t) I.n D hz (fun a => (census (Exec.kind cs) a : ℤ)) ?_
+  have hm := census_mass (Exec.kind cs)
+  unfold populationDegree at hm
+  rw [Finset.sum_eq_single (active J)] at hm
+  · simpa using congrArg (fun a : ℕ => (a : ℤ)) hm
+  · intro a _ h
+    exact False.elim (h ((Exec.number _).injective (Subsingleton.elim
+      (α := Fin 1) _ _)))
+  · simp
+
+theorem round_value (I : Input) (j t : ℕ) (h : Points.order I j = []) :
+    Exec.point (types (Points.order I j).length)
+      (perturb (Points.roundD I j) (Points.roundB I j) t) (fun _ => 1) (Points.roundP I j) =
+      (numerator (entries t) I.n : ℚ) / I.n.factorial := by
+  unfold Points.roundD Points.roundB Points.roundP
+  rw [h]
+  exact empty_point I t
 
 end HasseCounting.Stack.PointEval.Two
