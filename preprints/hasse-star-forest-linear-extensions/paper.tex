@@ -486,11 +486,11 @@ theorem cliqueCount\_reduction (H : SimpleGraph V) (hk : 2 $\le$ k) :\par
 The audit instantiates the theorems on the smallest fixture, including the
 volume $1/20$ of its order polytope and its six linear extensions, and the
 combinatorial half on the smallest network and the reconstruction on
-the one-edge graph, prints the axioms of 243 key statements and inspects
-every declaration of the fifty-six imported project modules: 1973
-declarations, 1487 of them theorems, depending only on
-{\code propext}, {\code Classical.choice} and {\code Quot.sound}. Earlier runs checked 52 modules. A fresh trust-zero
-build and kernel replay cover the four new modules.
+the one-edge graph, prints the axioms of 265 key statements and inspects
+every declaration of the sixty-three imported project modules: 2207
+declarations, 1604 of them theorems, depending only on
+{\code propext}, {\code Classical.choice} and {\code Quot.sound}. Earlier runs checked 56 modules. A fresh trust-zero
+build and kernel replay cover the seven new modules.
 
 \sub{Module map}
 {\noteformat
@@ -563,8 +563,15 @@ BucketOrder&16&9&restriction and ordered concatenation\cr
 GapPartition&26&18&partition by anchor comparisons\cr
 GapOracle&15&10&weighted counts within gaps\cr
 TrialSearch&35&21&trial division and scan cost\cr
+BlockShuffle&20&13&uniform blocks and local orders\cr
+FactorEnumeration&20&16&tuple and edge enumeration\cr
+ScanLift&4&3&list CRT and output width\cr
+ScanRecovery&32&8&both reductions with scanned primes\cr
+RatioRecovery&17&9&fixed weight and conditional recovery\cr
+ForestPieces&111&50&expanded terms and divisor bounds\cr
+ForestField&30&18&field degree and ticket count\cr
 \noalign{\vskip2pt}
-{\bf Total}&{\bf 1973}&{\bf 1487}&fifty-six modules\cr}
+{\bf Total}&{\bf 2207}&{\bf 1604}&sixty-three modules\cr}
 \par\vskip2pt
 \sub{Scope}
 {\bf Residual edges.}\enspace
@@ -675,11 +682,78 @@ still requires the original count. Even with one isolated anchor and
 $n$ other isolated labels there are $2^n$ profiles. This decomposition
 therefore gives no FPT reduction.
 
+\sub{Uniform blocks}
+Suppose a base order $P_0$ has a supplied Hasse vertex cover of size
+$K$. Partition the labels into blocks such that each strict comparison
+holds for all replacements of its endpoints within their blocks.
+Add arbitrary internal constraints with local extension counts $E_i$
+on the $n_i$ labels of block $i$. For the resulting relation $P$,
+\[
+ e(P)\prod_i n_i! = e(P_0)\prod_i E_i .
+\]
+Indeed, start with an extension of $P_0$ and one legal order per block.
+In each block, keep its occupied positions, save their old order and
+fill them in the new order. Uniformity preserves every strict base
+comparison. Restoring the saved orders inverts this operation.
+The base count uses at most $K!$ interval queries with $K+1$ anchors
+each. This avoids profile enumeration when the partition is supplied
+and the internal counts are known. For example, disjoint pairs with
+one internal edge each divide the base count by two per pair. Different
+external comparisons inside a block can invalidate the argument.
+
+\nextpage
+\sub{From the prime scan to the two lifts}
+Use the first $k$ primes from the scan and combine residues in list
+order. The result equals the finite-set lift by uniqueness and fits
+in $k$ times the binary length of $M$ bits. For the clique reduction
+use the network threshold. With $M_*=64(S^{56}+k+1)^2$, the scan
+visits at most $(M_*+1)^2$ cells and each query has fewer than
+$(k^2+2)M_*$ labels. This is an alternative to the prime choice in
+Theorem K. The interval reduction uses the threshold and number of
+primes above, with the same list algorithm.
+
+For supplied finite domains with decidable equality, scopes and
+multiplicities, enumerate the local tuples with their copy indices.
+Check each pair by comparing values on the first scope wherever
+the variable belongs to the second. The resulting edge sets are
+exactly those of the factor graph. For $r$ factors of arity at most
+three the number of candidate pairs across all ordered colour pairs
+is at most $[r(n+1)^3(p-1)]^2$ under the domain and residue bounds.
+
+\sub{Expanded forest messages}
+Consider expressions built from the empty product, products of
+independent subexpressions, and vertices supplied with allowed pieces
+and a direction to the parent, or marked as roots. A term records
+a sign, a list of divisors, endpoint factors and a free power $z^d$.
+Products concatenate lists and add powers. In piece $h$, a child
+below its parent uses all allowed pieces $i<h$ and the part up to $z$
+of piece $h$ if allowed. A child above uses the complementary suffix.
+A root uses all allowed pieces in full. Each upper primitive contributes
+with positive sign and each lower primitive with negative sign.
+
+For $s$ vertices, each expanded term has degree at most $s$ counting
+endpoint factors and the free power together. It has at most $s$
+divisors, each between one and $s$. Indeed integration appends $d+1$
+and raises the power by one. Substitution exchanges that power for
+as many endpoint factors. Thus each signed coefficient reduces at
+every prime above $s$. The expansion can be exponentially large.
+
+In a product of roots the free power vanishes. Interpret the outer
+endpoints as zero and one and the others as anchor variables. The
+resulting field polynomial has total degree at most $s$. Hence for
+$K+s\le n<p$ the ordered grid formula applies. At the grid,
+give each point as many copies as the least residue of its weighted
+evaluation including the Jacobian. Their count reduces to the ordered
+moment. Each copy maps injectively to a set of $K+1$ bits in $K+1$
+blocks of width $n+p$. If $c\le N!$ and $c$ agrees with $N!$ times the moment
+modulo each scanned prime, the list lift of the scaled counts gives $c$.
+
 \sub{Remaining steps}
-An efficient feedback-only conversion for arbitrary residual forests remains
-open. The forest recurrence, its degree bound, Boolean compilation
-and general recovery are outstanding. Enumeration, bit costs and FPT
-running times remain open in Lean in the respective reductions.
+An efficient feedback-only conversion for arbitrary forests remains
+open. The expression bounds still need a proof of the volume recurrence
+for actual forests and its reduction modulo $p$. Boolean compilation,
+circuit size, unconditional forest recovery, full graph and query
+construction, bit costs and FPT running times remain open in Lean.
 The search of 17 December 2026 has not been repeated. No priority is claimed.
 \sub{References}
 {\noteformat\raggedright\parskip=2pt

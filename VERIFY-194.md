@@ -4,6 +4,33 @@
 
 [Paper](preprints/hasse-star-forest-linear-extensions/paper.pdf) · [TeX](preprints/hasse-star-forest-linear-extensions/paper.tex) · [Lean proof map](lean/docs/hasse-star-forest-linear-extensions.md) · [Entry modules](lean/MathProofs/HasseStarForest/StanleyIdentity.lean), [OracleResidue.lean](lean/MathProofs/HasseStarForest/OracleResidue.lean), [CliqueNetworkBijection.lean](lean/MathProofs/HasseStarForest/CliqueNetworkBijection.lean), [CliqueNetworkResidue.lean](lean/MathProofs/HasseStarForest/CliqueNetworkResidue.lean) · [Audit](lean/HasseStarForestAudit.lean) · [Original record](research/reports/2026-11-29-hasse-star-forest-hardness/README.md)
 
+## Tranche 11 update, 22 December 2026
+
+**PARTIAL** at Lean snapshot `94d264e292`. This update supersedes the earlier totals.
+
+* `BlockShuffle.count` applies to a base order with a supplied Hasse vertex cover of size $K$ and a partition uniform for strict comparisons. Add arbitrary within-block constraints. Rearranging each block in its occupied positions proves that the new count times the product of block factorials equals the base count times the product of local counts. The base uses at most $K!$ interval queries with $K+1$ anchors each, independently of the number of blocks. Unlike gap enumeration, this can handle arbitrarily many disjoint pairs with identical external comparisons by dividing by two per pair. The theorem assumes the base, partition and uniformity. It does not supply local counts.
+* `FactorEnumeration` enumerates copied tuples and filters their Cartesian products with a bounded overlap test. `edges_eq` identifies the result with the factor graph. `candidate_pairs` bounds the number of tests for all ordered colour pairs by $[r(n+1)^3(p-1)]^2$. The domains, scopes and weights are supplied. The interval graph still uses a noncomputable factor numbering.
+* `ScanLift` implements list CRT at the scanned primes, proves agreement with the finite-set lift and bounds the result by $2^{k\,\mathrm{size}(M)}$ strictly. `ScanRecovery` uses this lift in both `recover_scan` and `clique_scan`. For the latter, with $M_*=64(S^{56}+k+1)^2$, the scan makes at most $(M_*+1)^2$ visits and each query has fewer than $(k^2+2)M_*$ labels. The charge is for one scan. It does not assert sharing between calls or count arithmetic and list indexing.
+* `ForestPieces` expands products, both directions of child messages and full root integrals over supplied allowed pieces. Each term has degree at most the expression size $s$ in vertices, sign of magnitude one and at most $s$ divisors in $[1,s]$. `ForestField` proves products of roots have zero free power. The term coefficients reduce for $p>s$. The endpoint polynomial has total degree at most $s$, so `forest_tickets` identifies its field moment with a count modulo $p$ for $K+s\le n<p$. The expansion can grow exponentially.
+* `RatioRecovery` encodes weighted ratio-grid witnesses injectively with exactly $K+1$ bits set among $(K+1)(n+p)$ positions. `recover_tickets` recovers any count at most $N!$ given the factorial-scaled field identities at the selected primes. No circuit or unconditional forest identity is assumed proved.
+
+**Remaining.** Efficient feedback-only conversion for arbitrary residual forests. End-to-end reverse graph construction from intervals including enumeration and coding, decoding, bit costs and FPT time. Construction of rooted expressions from the residual Hasse forest, proof of their conditional volume semantics and reduction of the real moment to the field formula across anchor orders, efficient evaluation, Boolean compilation, circuit size and unconditional recovery. Hardness still needs FPT time for query construction, prime search including bit costs, decoding and CRT. The headline remains open.
+
+**Reproduction.** Append the seven modules in table order to tranche 10. From a git archive of the Lean snapshot, use the previous 56 objects and Treedepth prerequisite, the shared build lock, trust zero and warnings as errors. Run the audit and replay each new module with `leanchecker -v MathProofs.HasseStarForest.<module>`. All seven passed. The audit checked 265 named statements and swept every project declaration. Only `propext`, `Classical.choice` and `Quot.sound` occurred. The scoped scan and whitespace check were clean.
+
+| Scope | Declarations | Theorems |
+|---|---:|---:|
+| BlockShuffle | 20 | 13 |
+| FactorEnumeration | 20 | 16 |
+| ScanLift | 4 | 3 |
+| ScanRecovery | 32 | 8 |
+| RatioRecovery | 17 | 9 |
+| ForestPieces | 111 | 50 |
+| ForestField | 30 | 18 |
+| All 63 modules | 2207 | 1604 |
+
+Two offline builds produced identical 13-page PDFs accepted by Ghostscript. SHA-256 is `ed4a7636cfe171188a55e19c676e36eee3d8b3aa51036eff0abe65c3d231f3e7` for the PDF and `b19da24c902021c1ab550a35c0712fcd1d6f74365d98efc178544c9775e9cac8` for the TeX.
+
 ## Tranche 10 update, 22 December 2026
 
 **PARTIAL** at Lean snapshot `7c8a2547fc`. This section supersedes earlier scope and totals.
