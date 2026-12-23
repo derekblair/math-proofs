@@ -192,7 +192,7 @@ theorem impossible (h : Floor21 G S) : False := by
       · omega
       exact t.2.le
     intro edge
-    have unique := card_le_one_iff.mp one (mem_neighbors.mpr ⟨d,edge⟩)
+    have unique {z} (p : z ∈ neighborsIn G D x) := card_le_one_iff.mp one (mem_neighbors.mpr ⟨d,edge⟩) p
     rcases mem_union.mp i with p|p
     · exact nv (unique (mem_neighbors.mpr ⟨a,(mem_neighbors.mp p).2.symm⟩))
     exact nw (unique (mem_neighbors.mpr ⟨b,(mem_neighbors.mp p).2.symm⟩))
