@@ -15,6 +15,10 @@ open HasseJump.Frontier in
   unless chooseSplit [] 1 xs w [([],[]),([1],[]),([2],[])]
       (fun p => if p.1.isEmpty then [] else (0,false) :: p.1.flatMap fun x =>
         [(x,false),(x,true)]) == ([0],[1]) do throw (IO.userError "first passing trial")
+  let answer := forkSplit xs [] 1 xs [6,2]
+  unless checkSplit [] 1 xs w answer.1 answer.2 &&
+      decodePair answer == terminalCut xs (fun _ _ => False) 1 xs.toFinset w.toFinset do
+    throw (IO.userError "coded fork")
   let ps := assignments [0,1,2,3]
   unless ps.length == 81 && (ps.filter (smallSides 4)).length == 79 do
     throw (IO.userError "incorrect ternary screening")
@@ -37,6 +41,10 @@ open HasseJump.Frontier in
   let C := HasseJump.Frontier.Residual.cut [0,1] {4,5} 3 E
   unless HasseJump.Frontier.Residual.cap E C == 2 do
     throw (IO.userError "residual cut failed")
+  let arcs := E.map fun e => ((e.1,false),(e.2,false))
+  let run := HasseJump.Frontier.Residual.cutList [(0,false),(1,false)] [(4,false),(5,false)]
+  unless run 2 arcs == [] && (run 3 arcs).toFinset == C.image (fun x => (x,false)) &&
+      run 5 arcs == run 3 arcs do throw (IO.userError "coded augmentation")
   match HasseJump.Frontier.terminalSchedule xs path 1 with
   | .fork b _ (.tip l) (.tip r) =>
     unless b.length ≤ 11 && l.length ≤ 11 && r.length ≤ 11 &&
@@ -863,5 +871,5 @@ open Lean
           unless seen.contains a do seen := seen.push a
       if (`MathProofs.HasseJump).isPrefixOf name then
         IO.println s!"checked {name} {data.constNames.size} {thms - before}"
-  if mods != 104 || decls == 0 then throwError "Expected 104 project modules, found {mods}"
+  if mods != 106 || decls == 0 then throwError "Expected 106 project modules, found {mods}"
   IO.println s!"modules={mods} declarations={decls} theorems={thms} axioms={seen}"

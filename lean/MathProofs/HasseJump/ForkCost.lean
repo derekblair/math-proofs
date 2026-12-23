@@ -46,6 +46,7 @@ theorem pts_forkSplit {L D B : α → List ℕ} {G : α → List (List Bool)} {K
       (pts_up (pts_network l d g k)))
 
 abbrev Padded (K : α → ℕ) := {q : α × ℕ // 3^(4*K q.1+1) ≤ q.2}
+instance {K : α → ℕ} : Code (Padded K) := Code.via Subtype.val Subtype.val_injective
 
 /-- Remove the padding assumption from any such polynomial-time subroutine. -/
 theorem unpad {β : Type} [Code β] {K : α → ℕ} {f : α → β}
@@ -90,5 +91,33 @@ theorem forkSplit_time {L D B : α → List ℕ} {G : α → List (List Bool)} {
   have v : PTS M fun q : Padded K => q.1 := PTS.ident.recode fun _ => rfl
   exact pts_forkSplit (v.fst'.comp l) (v.fst'.comp g) (v.fst'.comp k)
     (v.fst'.comp d) (v.fst'.comp b) (fun q => bound q.1.1) v.snd' (fun q => q.2)
+
+abbrev ForkInput := {q : ℕ × List ℕ × List (List Bool) × List ℕ × List ℕ //
+  q.2.1.Nodup ∧ q.2.2.2.2.length ≤ 4*q.1}
+
+instance : Code ForkInput := Code.via Subtype.val Subtype.val_injective
+
+theorem marks_bound (xs : List ℕ) (k : ℕ) (d b : List ℕ)
+    (nd : xs.Nodup) (small : b.length ≤ 4*k) :
+    (markList xs k d b).length ≤ 4*k+1 := by
+  let f := listing xs (d.toFinset \ b.toFinset)
+  let u := b ++ f.take (4*k+1-b.length)
+  change (listing xs u.toFinset).length ≤ _
+  rw [← List.toFinset_card_of_nodup (show (listing xs u.toFinset).Nodup from nd.filter _)]
+  have sub : (listing xs u.toFinset).toFinset ⊆ u.toFinset := fun _ h =>
+    of_decide_eq_true (List.mem_filter.mp (List.mem_toFinset.mp h)).2
+  apply ((Finset.card_le_card sub).trans (List.toFinset_card_le u)).trans
+  simp only [u,List.length_append,List.length_take]
+  omega
+
+def runFork (q : ForkInput) :=
+  forkSplit q.val.2.1 q.val.2.2.1 q.val.1 q.val.2.2.2.1 q.val.2.2.2.2
+
+theorem runFork_time (M : CostModel) :
+    ∃ t, M.Runs runFork t ∧ PolyIn t (fun q => 3^(4*q.val.1+1) + csize q) := by
+  have v : PTS M fun q : ForkInput => q.val :=
+    (PTS.ident (M := M)).recode (g := fun q : ForkInput => q.val) fun _ => rfl
+  exact forkSplit_time v.snd'.fst' v.snd'.snd'.fst' v.fst' v.snd'.snd'.snd'.fst'
+    v.snd'.snd'.snd'.snd' (fun q => marks_bound _ _ _ _ q.property.1 q.property.2)
 
 end HasseJump.Frontier

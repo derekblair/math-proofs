@@ -57,18 +57,19 @@ theorem down_mass (Q : List Port) (s : Frame) (i : ℕ) :
     simp only [mass,csize_cons] at a ⊢
     omega
 
+theorem fold_mass (Q : List Port) (xs : List ℕ) (u : Frame) : mass (xs.foldl (down Q) u) ≤ mass u := by
+  induction xs generalizing u with
+  | nil => exact le_rfl
+  | cons j xs ih => exact (ih _).trans (down_mass _ _ _)
+
 theorem pts_descend {Q : α → List Port} {S : α → Frame} {L : α → List ℕ}
     (q : PTS M Q) (s : PTS M S) (l : PTS M L) :
     PTS M fun a => (L a).foldl (down (Q a)) (S a) := by
   refine pts_foldl_gen pts_down q s l (s.2.add s.2) ?_
   intro a i _
-  have aux (xs : List ℕ) (u : Frame) : mass (xs.foldl (down (Q a)) u) ≤ mass u := by
-    induction xs generalizing u with
-    | nil => exact le_rfl
-    | cons j xs ih => exact (ih _).trans (down_mass _ _ _)
-  have h := aux ((L a).take i) (S a)
+  have h := fold_mass (Q a) ((L a).take i) (S a)
+  change csize (((L a).take i).foldl (down (Q a)) (S a)) ≤ csize (S a) + csize (S a)
   generalize ((L a).take i).foldl (down (Q a)) (S a) = v at *
-  change csize v ≤ csize (S a) + csize (S a)
   simp only [mass] at h
   rw [show v = (v.1,v.2.1,v.2.2) from rfl,show S a = ((S a).1,(S a).2.1,(S a).2.2) from rfl]
   simp only [csize_prod]
@@ -186,6 +187,12 @@ theorem pts_advance : PTS M fun q : (List Port × List Port) × Acc × ℕ =>
     (z.snd'.snd'.snd'.pair (PTS.const (true,[])))
     ((PTS.const []).pair ((PTS.const false).pair z.snd'.fst'))) a
 
+theorem frozen (P Q : List Port) (u : List ℕ) (R : List Port) :
+    u.foldl (advance P Q) ([],false,R) = ([],false,R) := by
+  induction u with
+  | nil => rfl
+  | cons j u hu => exact hu
+
 theorem loop_spec (P Q : List Port) (l : List ℕ) (E : Network Port) :
     (l.foldl (advance P Q) (E,true,[])).2.2.toFinset =
       cut P Q.toFinset l.length E := by
@@ -197,20 +204,11 @@ theorem loop_spec (P Q : List Port) (l : List ℕ) (E : Network Port) :
     cases h : (search P Q E).1 with
     | true => exact ih _
     | false =>
-      have halt (u : List ℕ) (R : List Port) :
-          u.foldl (advance P Q) ([],false,R) = ([],false,R) := by
-        induction u with
-        | nil => rfl
-        | cons j u hu => exact hu
-      simp [halt]
+      simp [frozen]
 
 theorem reached_size (P Q : List Port) (E : Network Port) :
     csize (search P Q E).2.1 ≤ 2*csize E + csize P + 1 := by
-  have aux (xs : List ℕ) (u : Frame) : mass (xs.foldl (down Q) u) ≤ mass u := by
-    induction xs generalizing u with
-    | nil => exact le_rfl
-    | cons j xs ih => exact (ih _).trans (down_mass _ _ _)
-  have h := aux (List.range E.length) (E,P,[])
+  have h := fold_mass Q (List.range E.length) (E,P,[])
   simp only [mass,csize_nil] at h
   unfold search finish
   dsimp only
@@ -234,14 +232,9 @@ theorem loop_size (P Q : List Port) (l : List ℕ) (E : Network Port) :
       have sz := grow_size Q.toFinset _ E P (search P Q E).2.2.1 (search P Q E).2.2.2 g.symm
       exact (ih _).trans (by rw [sz])
     | false =>
-      have halt (u : List ℕ) (R : List Port) :
-          u.foldl (advance P Q) ([],false,R) = ([],false,R) := by
-        induction u with
-        | nil => rfl
-        | cons j u hu => exact hu
       have := csize_bool_le false
       have := reached_size P Q E
-      simp only [cond_false,cond_true,halt,csize_prod,csize_nil]
+      simp only [cond_false,cond_true,frozen,csize_prod,csize_nil]
       omega
 
 def cutList (P Q : List Port) (n : ℕ) (E : Network Port) :=
