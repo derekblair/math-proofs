@@ -224,6 +224,6 @@ sequential scans of the polynomial-length records give the claimed
 fixed-parameter time bound.
 
 \boxnote{{\bf Formal scope.} Lean checks the exact count and bounds the
-algebraic stages. It checks stack code and transition bounds for core orders, the census, arithmetic, determinants, grid construction and filtering, interpolation and exact Cramer division. The controller time bound assumes a bounded term stage. Lean verifies sample width construction, the empty-core solver and census packing. Lean checks signed descent, scalar and cell returns, slot restoration and indexed record access. The recursive proof still assumes continuations for array construction and solves, with their time bounds. The recurrence follows G. Casale's
+algebraic stages. It checks stack code and transition bounds for core orders, the census, arithmetic, determinants, grid construction and filtering, interpolation and exact Cramer division. The controller time bound assumes a bounded term stage. Lean verifies sample width construction, the empty-core solver and census packing. Lean verifies recursive descent and initial array construction given a bounded continuation. It computes offset ranks and reads initial entries. Successor solves, final restoration and the uniform time bound remain open on stacks. The recurrence follows G. Casale's
 class-oriented method of moments.}
 \end{document}
