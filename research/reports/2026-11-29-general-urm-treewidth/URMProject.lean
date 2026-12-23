@@ -10,7 +10,7 @@ of a fresh trace, including the isolated vertices of X. -/
 theorem On.recompress (run : On p w a s) (X b : Finset V) (hb : b ⊆ X)
     (H : Finset E) (enum : ∀ i, i ∈ H ↔ s i)
     (inside : ∀ i, a i → (p i).1 ∈ X ∧ (p i).2 ∈ X) :
-    ∃ (g : Tree E V) l r, g.vertices = X ∧ g.ends = p ∧ g.edges = H ∧
+    ∃ g : Tree E V, ∃ l r, g.vertices = X ∧ g.ends = p ∧ g.edges = H ∧
       Trace w b g l r ∧ b ⊆ r.vertices ∧
       r.vertices.card ≤ 3 * b.card ∧ r.edges.card ≤ 3 * b.card ∧
       (∀ i ∈ r.edges, s i) := by
@@ -32,6 +32,7 @@ def project (z : Summary B A E) {C J : Type} (f : J → E)
   ⟨z.active,z.covered,fun i x => (p i).1 = x ∨ (p i).2 = x,
     fun i => z.selected (f i), fun i j => z.le (i.map id f) (j.map id f)⟩
 
+omit [LinearOrder E] in
 theorem project_pack (a d : B → Prop) (p : E → (B ⊕ A) × (B ⊕ A))
     (sel : E → Prop) (r : B ⊕ E → R) {C J : Type}
     (f : J → E) (q : J → (B ⊕ C) × (B ⊕ C)) :
