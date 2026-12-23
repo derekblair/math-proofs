@@ -3,6 +3,18 @@ import MathProofs.HasseJump
 
 open HasseJump.Frontier in
 #eval show IO Unit from do
+  let xs := [0,1,2,3,4,5,6]
+  let w := markList xs 1 xs [6,2]
+  unless w == [0,1,2,3,6] do throw (IO.userError "mark order")
+  let c := [(0,false),(1,false),(1,true)]
+  unless readCut xs c == ([0],[1]) && sinkList w [2,3,6] == [(0,true),(1,true)] do
+    throw (IO.userError "terminal lists")
+  unless checkSplit [] 1 xs w [0] [1] && !checkSplit [] 1 xs w [0] [0] &&
+      !checkSplit [[false,true]] 1 xs w [6] [1] do
+    throw (IO.userError "split validation")
+  unless chooseSplit [] 1 xs w [([],[]),([1],[]),([2],[])]
+      (fun p => if p.1.isEmpty then [] else (0,false) :: p.1.flatMap fun x =>
+        [(x,false),(x,true)]) == ([0],[1]) do throw (IO.userError "first passing trial")
   let ps := assignments [0,1,2,3]
   unless ps.length == 81 && (ps.filter (smallSides 4)).length == 79 do
     throw (IO.userError "incorrect ternary screening")
@@ -851,5 +863,5 @@ open Lean
           unless seen.contains a do seen := seen.push a
       if (`MathProofs.HasseJump).isPrefixOf name then
         IO.println s!"checked {name} {data.constNames.size} {thms - before}"
-  if mods != 102 || decls == 0 then throwError "Expected 102 project modules, found {mods}"
+  if mods != 104 || decls == 0 then throwError "Expected 104 project modules, found {mods}"
   IO.println s!"modules={mods} declarations={decls} theorems={thms} axioms={seen}"

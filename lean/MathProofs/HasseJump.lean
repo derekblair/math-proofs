@@ -48,3 +48,4 @@ import MathProofs.HasseJump.Split
 import MathProofs.HasseJump.Construct
 import MathProofs.HasseJump.Terminal
 import MathProofs.HasseJump.PatternCost
+import MathProofs.HasseJump.TrialCost
