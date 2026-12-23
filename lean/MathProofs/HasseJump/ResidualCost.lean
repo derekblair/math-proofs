@@ -149,3 +149,115 @@ theorem down_spec (Q : List Port) (l : List ℕ) (E : Network Port) (R : List Po
         | inr p =>
           obtain ⟨x,F⟩ := p
           by_cases hx : x = e.2 <;> simp [restore,back,hx]
+
+def search (P Q : List Port) (E : Network Port) :=
+  finish Q ((List.range E.length).foldl (down Q) (E,P,[]))
+
+theorem search_spec (P Q : List Port) (E : Network Port) :
+    interpret (search P Q E) = grow Q.toFinset (E.length+1) E P := by
+  have h := down_spec Q (List.range E.length) E P [] (by simp)
+  rw [List.length_range] at h
+  unfold search
+  rw [h]
+  cases grow Q.toFinset (E.length+1) E P <;> rfl
+
+theorem pts_search {P Q : α → List Port} {E : α → Network Port}
+    (p : PTS M P) (q : PTS M Q) (e : PTS M E) :
+    PTS M fun i => search (P i) (Q i) (E i) := by
+  have s := pts_descend q (e.pair (p.pair (PTS.const []))) (PTS.range' (PTS.length' e))
+  have x := pts_sink s.snd'.fst' q
+  exact x.fst'.pair (s.snd'.fst'.pair (pts_unwind (x.snd'.pair s.fst') s.snd'.snd'))
+
+/-- A completed cut freezes the accumulator. While searching, the answer
+list stays empty, including when the last unit of fuel buys an augmentation. -/
+abbrev Acc := Network Port × Bool × List Port
+
+def advance (P Q : List Port) (a : Acc) (_ : ℕ) : Acc :=
+  let z := search P Q a.1
+  bif a.2.1 then
+    bif z.1 then (z.2.2.2,true,[]) else ([],false,z.2.1)
+  else a
+
+theorem pts_advance : PTS M fun q : (List Port × List Port) × Acc × ℕ =>
+    advance q.1.1 q.1.2 q.2.1 q.2.2 := by
+  have a : PTS M fun q : (List Port × List Port) × Acc × ℕ => q.2.1 := PTS.snd.fst'
+  have z := pts_search PTS.fst.fst' PTS.fst.snd' a.fst'
+  exact PTS.cond' a.snd'.fst' (PTS.cond' z.fst'
+    (z.snd'.snd'.snd'.pair (PTS.const (true,[])))
+    ((PTS.const []).pair ((PTS.const false).pair z.snd'.fst'))) a
+
+theorem loop_spec (P Q : List Port) (l : List ℕ) (E : Network Port) :
+    (l.foldl (advance P Q) (E,true,[])).2.2.toFinset =
+      cut P Q.toFinset l.length E := by
+  induction l generalizing E with
+  | nil => simp [cut]
+  | cons i l ih =>
+    rw [List.length_cons,cut,← search_spec,List.foldl_cons]
+    unfold advance interpret
+    cases h : (search P Q E).1 with
+    | true => exact ih _
+    | false =>
+      have halt (u : List ℕ) (R : List Port) :
+          u.foldl (advance P Q) ([],false,R) = ([],false,R) := by
+        induction u with
+        | nil => rfl
+        | cons j u hu => exact hu
+      simp [halt]
+
+theorem reached_size (P Q : List Port) (E : Network Port) :
+    csize (search P Q E).2.1 ≤ 2*csize E + csize P + 1 := by
+  have aux (xs : List ℕ) (u : Frame) : mass (xs.foldl (down Q) u) ≤ mass u := by
+    induction xs generalizing u with
+    | nil => exact le_rfl
+    | cons j xs ih => exact (ih _).trans (down_mass _ _ _)
+  have h := aux (List.range E.length) (E,P,[])
+  simp only [mass,csize_nil] at h
+  unfold search finish
+  dsimp only
+  omega
+
+theorem loop_size (P Q : List Port) (l : List ℕ) (E : Network Port) :
+    csize (l.foldl (advance P Q) (E,true,[])) ≤ 2*csize E + csize P + 8 := by
+  induction l generalizing E with
+  | nil =>
+    have := csize_bool_le true
+    simp only [List.foldl_nil,csize_prod,csize_nil]
+    omega
+  | cons i l ih =>
+    rw [List.foldl_cons]
+    have g := search_spec P Q E
+    unfold interpret at g
+    simp only [advance]
+    cases h : (search P Q E).1 with
+    | true =>
+      rw [h] at g
+      have sz := grow_size Q.toFinset _ E P (search P Q E).2.2.1 (search P Q E).2.2.2 g.symm
+      exact (ih _).trans (by rw [sz])
+    | false =>
+      have halt (u : List ℕ) (R : List Port) :
+          u.foldl (advance P Q) ([],false,R) = ([],false,R) := by
+        induction u with
+        | nil => rfl
+        | cons j u hu => exact hu
+      have := csize_bool_le false
+      have := reached_size P Q E
+      simp only [cond_false,cond_true,halt,csize_prod,csize_nil]
+      omega
+
+def cutList (P Q : List Port) (n : ℕ) (E : Network Port) :=
+  ((List.range n).foldl (advance P Q) (E,true,[])).2.2
+
+theorem cutList_eq (P Q : List Port) (n : ℕ) (E : Network Port) :
+    (cutList P Q n E).toFinset = cut P Q.toFinset n E := by
+  rw [cutList,loop_spec,List.length_range]
+
+theorem pts_cutList {P Q : α → List Port} {E : α → Network Port} {N : α → ℕ}
+    (p : PTS M P) (q : PTS M Q) (n : PTS M N) (e : PTS M E) :
+    PTS M fun i => cutList (P i) (Q i) (N i) (E i) := by
+  have h := pts_foldl_gen pts_advance (p.pair q) (e.pair (PTS.const (true,[])))
+    (PTS.range' n) (((e.2.add e.2).add p.2).add (PolyIn.const 8)) fun i j _ => by
+      rw [← two_mul]
+      exact loop_size _ _ _ _
+  exact h.snd'.snd'
+
+end HasseJump.Frontier.Residual

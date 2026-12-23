@@ -1,0 +1,94 @@
+import MathProofs.HasseJump.ResidualCost
+import MathProofs.HasseJump.Universe
+
+/-! # One separator search, including the cost of unary padding -/
+namespace HasseJump.Frontier
+open HasseTreedepth Param Residual
+variable {α : Type} [Code α] {M : CostModel}
+
+def trialPorts (xs : List ℕ) (g : List (List Bool)) (k : ℕ) (d w : List ℕ)
+    (p : Pattern ℕ) :=
+  cutList (terminals xs (w.toFinset \ p.2.toFinset)) (sinkList w p.1) (k+1)
+    (network xs (fun x y => entry g x y) k d.toFinset)
+
+def forkSplit (xs : List ℕ) (g : List (List Bool)) (k : ℕ) (d b : List ℕ) :=
+  let w := markList xs k d b
+  chooseSplit g k d w (screened w) (trialPorts xs g k d w)
+
+theorem forkSplit_eq (xs : List ℕ) (g : List (List Bool)) (k : ℕ) (d b : List ℕ)
+    (nd : xs.Nodup) (hd : d.Nodup) (hb : b.Nodup) (sub : b ⊆ xs) :
+    decodePair (forkSplit xs g k d b) =
+      terminalCut xs (fun x y => entry g x y) k d.toFinset (marks xs k d.toFinset b.toFinset) := by
+  let W := marks xs k d.toFinset b.toFinset
+  have eq : (markList xs k d b).toFinset = W := by
+    rw [markList_eq xs k d b hb]
+    ext x
+    simp only [listing,List.mem_toFinset,List.mem_filter,decide_eq_true_eq,W]
+    refine ⟨And.right,fun h => ⟨?_,h⟩⟩
+    rcases Finset.mem_union.mp h with m|m
+    · exact sub (List.mem_toFinset.mp m)
+    · exact (List.mem_filter.mp (List.mem_of_mem_take (List.mem_toFinset.mp m))).1
+  have order : listing xs (markList xs k d b).toFinset = markList xs k d b := by
+    rw [eq,markList_eq xs k d b hb]
+  unfold forkSplit
+  rw [chooseSplit_terminalCut xs g k d _ hd (nd.filter _) order _ (fun p => cutList_eq _ _ _ _),eq]
+
+theorem pts_forkSplit {L D B : α → List ℕ} {G : α → List (List Bool)} {K N : α → ℕ}
+    (l : PTS M L) (g : PTS M G) (k : PTS M K) (d : PTS M D) (b : PTS M B)
+    (bound : ∀ a, (markList (L a) (K a) (D a) (B a)).length ≤ 4*K a+1)
+    (n : PTS M N) (pad : ∀ a, 3^(4*K a+1) ≤ N a) :
+    PTS M fun i => forkSplit (L i) (G i) (K i) (D i) (B i) := by
+  have w := pts_markList l k d b
+  exact pts_chooseSplit g k d w (pts_screenedMarks l k d b bound n pad)
+    (run := fun i => trialPorts (L i) (G i) (K i) (D i) (markList (L i) (K i) (D i) (B i)))
+    (pts_cutList (pts_terminals (pts_up l) (pts_up w) PTS.snd.snd')
+      (pts_sinkList (pts_up w) PTS.snd.fst') ((pts_up k).add (PTS.const 1))
+      (pts_up (pts_network l d g k)))
+
+abbrev Padded (K : α → ℕ) := {q : α × ℕ // 3^(4*K q.1+1) ≤ q.2}
+
+/-- Remove the padding assumption from any such polynomial-time subroutine. -/
+theorem unpad {β : Type} [Code β] {K : α → ℕ} {f : α → β}
+    (k : PTS M K) (hf : PTS M fun q : Padded K => f q.1.1) :
+    ∃ t, M.Runs f t ∧ PolyIn t (fun a => 3^(4*K a+1) + csize a) := by
+  let A := fun a => (3,4*K a+1)
+  have apts : PTS M A :=
+    (PTS.const 3).pair (((PTS.const 4).mul k).add (PTS.const 1))
+  obtain ⟨ta,ra,pa⟩ := apts.1
+  obtain ⟨tp,g,pg,rp,bp⟩ := runs_powF (M := M)
+  obtain ⟨ti,ri⟩ := M.ident (α := α)
+  obtain ⟨tf,rf,pf⟩ := hf.1
+  let pack : α → Padded K := fun a =>
+    ⟨(a,powF 3 (4*K a+1)),by simp [powF_eq]⟩
+  have r := M.recode (M.pair ri (M.comp ra rp)) (g := pack) fun _ => rfl
+  refine ⟨_,M.comp r rf,?_⟩
+  let S := fun a => 3^(4*K a+1) + csize a
+  have s : PolyIn S S := PolyIn.self
+  have c : PolyIn (fun a : α => csize a) S := s.mono fun _ => Nat.le_add_left _ _
+  have ka := PolyIn.comp (f := fun a : α => a) k.2 c
+  have arg : PolyIn (fun a => 3^(4*K a+1) + 3 + (4*K a+1)) S := by
+    refine ((s.add (PolyIn.const 4)).add ((PolyIn.const 4).mul ka)).mono fun a => ?_
+    simp only [S,csize_nat]
+    omega
+  have pow : PolyIn (fun a => tp (A a)) S :=
+    PolyIn.comp (f := fun a => 3^(4*K a+1) + 3 + (4*K a+1))
+      (s := g) (τ := id) pg arg |>.mono fun a => bp (A a)
+  have size : PolyIn (fun a => csize (pack a)) S := by
+    refine (s.add (PolyIn.const 2)).mono fun a => ?_
+    change csize (a,powF 3 (4*K a+1)) ≤ S a + 2
+    simp only [S,csize_prod,csize_nat,powF_eq]
+    omega
+  exact ((PolyIn.const ti).add ((PolyIn.comp (f := fun a : α => a) pa c).add pow)).add
+    (PolyIn.comp (f := pack) pf size)
+
+theorem forkSplit_time {L D B : α → List ℕ} {G : α → List (List Bool)} {K : α → ℕ}
+    (l : PTS M L) (g : PTS M G) (k : PTS M K) (d : PTS M D) (b : PTS M B)
+    (bound : ∀ a, (markList (L a) (K a) (D a) (B a)).length ≤ 4*K a+1) :
+    ∃ t, M.Runs (fun i => forkSplit (L i) (G i) (K i) (D i) (B i)) t ∧
+      PolyIn t (fun a => 3^(4*K a+1) + csize a) := by
+  apply unpad k
+  have v : PTS M fun q : Padded K => q.1 := PTS.ident.recode fun _ => rfl
+  exact pts_forkSplit (v.fst'.comp l) (v.fst'.comp g) (v.fst'.comp k)
+    (v.fst'.comp d) (v.fst'.comp b) (fun q => bound q.1.1) v.snd' (fun q => q.2)
+
+end HasseJump.Frontier
