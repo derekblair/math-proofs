@@ -376,6 +376,10 @@ Tranche 16 supplies the empty branch of the single-point solver on the shared ba
 
 The [research report](research/reports/2026-11-29-hasse-vertex-cover-fpt/) also discusses jump profiles, modular width and other applications. The audit includes the Lean lemmas in both report trees. This receipt concerns the Hasse vertex-cover counting headline only.
 
+## Tranche 23 verification
+
+Started clean at `228f99a81e0c`, containing current master `0129199622`. Both tranche 22 drafts compiled unchanged in a fresh directory with Lean 4.35.0, `-j2 --trust=0 -DwarningAsError=true`, reusing prior objects for unchanged imports. Single-threaded `leanchecker -v HasseCellIndex HasseSlotReturn` passed. The combined audit checked 206 modules, 10,080 stored entries, 10,059 declarations and 6,189 theorem entries using only `Classical.choice`, `Quot.sound` and `propext`.
+
 ## Tranche 22 — unverified work in progress
 
 Started clean at `0892c01d2bf2` with master `0129199622` already included. The last verified results are those of tranche 21. The following two additional modules at `d7077e1b8d` are drafts. They add 193 lines with ten public theorem statements and one private helper. The audit driver now includes both modules and requests the ten public axiom reports.
