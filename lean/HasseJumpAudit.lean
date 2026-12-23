@@ -722,6 +722,22 @@ private def chainOrder : Poset :=
     simp only [decide_eq_true_eq]
     infer_instance⟩
 
+open HasseJump.Frontier in
+#eval show IO Unit from do
+  let p : PosetCode := ⟨3, fun i j => decide (i.val = 0 ∧ j.val ≠ 0)⟩
+  let r : Binary.Matrix := [[[],[true],[false,true]]]
+  unless Transfer.run p 1 r == [0,2,1] && Transport.optimize p 1 r == [0,2,1] do
+    throw (IO.userError "weighted branching order")
+  unless Transfer.run ⟨0,fun _ _ => false⟩ 0 [] == [] do
+    throw (IO.userError "empty indexed order")
+  let s : Frontier.Schedule ℕ := .fork [0] [0,1] (.tip [1,0]) (.tip [0,2])
+  let rows := Transfer.routed r s (coverRows p)
+  unless Binary.value (Transfer.top rows) == 2 do
+    throw (IO.userError "binary join with shared endpoint")
+  match Transport.plan [6,1,2,0,4,3,5] [] 0 with
+  | .fork _ _ (.tip _) (.tip _) => pure ()
+  | _ => throw (IO.userError "indexed separator")
+
 private def chainOrderIn : OrderIn :=
   ⟨(chainOrder, mapS Fin.val pathSched4), pathParent4, pathSched4, isSched_path4, rfl, by
     intro i j hij
@@ -871,5 +887,5 @@ open Lean
           unless seen.contains a do seen := seen.push a
       if (`MathProofs.HasseJump).isPrefixOf name then
         IO.println s!"checked {name} {data.constNames.size} {thms - before}"
-  if mods != 108 || decls == 0 then throwError "Expected 108 project modules, found {mods}"
+  if mods != 110 || decls == 0 then throwError "Expected 110 project modules, found {mods}"
   IO.println s!"modules={mods} declarations={decls} theorems={thms} axioms={seen}"

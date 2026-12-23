@@ -195,4 +195,3 @@ theorem optimize_correct (p : Poset) (t : ℕ) (r : Binary.Matrix)
     rfl
 
 end HasseJump.Frontier.Transport
-

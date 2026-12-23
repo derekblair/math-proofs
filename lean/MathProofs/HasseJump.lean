@@ -51,3 +51,4 @@ import MathProofs.HasseJump.PatternCost
 import MathProofs.HasseJump.TrialCost
 import MathProofs.HasseJump.ForkCost
 import MathProofs.HasseJump.Indexed
+import MathProofs.HasseJump.Routing
