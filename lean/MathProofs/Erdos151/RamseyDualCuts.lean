@@ -2,7 +2,7 @@ import MathProofs.Erdos151.RamseyFloorLift
 import MathProofs.Erdos151.RamseyFifty
 
 /-! Two overlapping families of tight deletions at 120 edges.
-A second family at order 26 also weakens the sufficient floor at 21. -/
+The floor at 21 forces four deletions to order 20 at order 26. -/
 noncomputable section
 open Finset
 open scoped Classical

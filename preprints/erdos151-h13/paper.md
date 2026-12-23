@@ -262,11 +262,11 @@ To finish page 11, take a vertex z outside both disjoint rows. In the first row 
 
 ### 25   Selecting a root
 
-If some degree is below k, choose such a vertex whose neighbors account for at most half of the total deficit from k. An edge between deficient vertices has disjoint endpoint neighborhoods, and if no such edge exists each deficient vertex works. Then M' ≤ nk − 2dk. Otherwise the graph is regular. At order 28 a degree-five root gives B ≥ 34. The vertices of Q have total original degree at most 22·7, so M' ≤ 22·7 − 34 + 5 = 125. Parity lowers this to 124. At order 41 regular degree nine is impossible by parity. The table lists the cases after applying the lower bounds from page 11.
+If some degree is below k, choose such a vertex whose neighbors account for at most half of the total deficit from k. An edge between deficient vertices has disjoint endpoint neighborhoods, and if no such edge exists each deficient vertex works. Then M' ≤ nk − 2dk. Otherwise the graph is regular. At order 28 a degree-five root gives B ≥ 34. The vertices of Q have total original degree at most 22·7, so M' ≤ 22·7 − 34 + 5 = 125. Parity lowers this to 124. At order 41 regular degree nine is impossible by parity. The table includes the improved lower bounds of §§54 and 87.
 
 | Order | Degree | Vertices of Q | Edges in Q |
 | 28 | 5, 6, 7 | 22, 21, 20 | 57–62, 49–56, 49 |
-| 41 | 6, 7, 8 | 34, 33, 32 | 118–130, 108–121, 98–112 |
+| 41 | 6, 7, 8 | 34, 33, 32 | 119–130, 109–121, 98–112 |
 
 Only the second line is needed for bound_of_cases. For each row, deleting a second closed neighborhood in Q leaves fewer than r vertices, where r = 18 in the first row and r = 30 in the second. Thus degrees in Q are at least |Q| − r. The label and degree tests are explicit. The universal exclusions remain unproved.
 
@@ -795,7 +795,7 @@ Two edge floors that we do not prove would shorten both remaining ranges. Suppos
 
 > 26M ≥ 34 · 184, hence M ≥ 242 and at least 121 edges.
 
-The short patterns and the long rows would then need to be rejected only from 121 edges. RamseyFloorLift proves this implication in Lean. Since §§49–53 give only 43 edges on twenty vertices, the two floors remain hypotheses.
+The short patterns and the long rows would then need to be rejected only from 121 edges. RamseyFloorLift proves this implication in Lean. Since §§49–53 give only 43 edges on twenty vertices, the two floors in either pair remain hypotheses. Section 87 reduces the requirement to one.
 
 ### 74   Conditional conclusion
 
@@ -947,6 +947,32 @@ The six sorted vectors give 250,683 profiles ignoring order. The program check_s
 > Both Lean and the independent check exclude (7,19,37) through 131 edges.
 
 Lean checks all 15,761 leaves. The theorem `bound_from_four_triples` removes this fourth triple from both long-row fields through 131 edges. This leaves 58 triples of §80 at 131 edges. Orders 63 and 64 remain open.
+
+---
+
+## A single remaining floor for the two endpoints
+
+### 86   Fifty edges on 21 vertices
+
+Let G be triangle-free on 21 vertices with independence number at most six. Section 22 gives at least 49 edges. Suppose equality holds. For a vertex of degree d let E be the number of edges left after deleting its closed neighborhood. The remainder has independence number at most five and order 20 − d, so 3 ≤ d ≤ 6. In degree order the floors for E are 38, 31, 25 and 20. Thus
+
+> 2E + 2d² ≥ 6d + 70.
+
+Both sides sum to 21 · 98 by the deletion identity. Equality requires (d,E) = (4,31) or (5,25). Call the seven vertices of degree four low and the other fourteen high. The degrees of the neighbors sum to 49 − E. Thus a low vertex has two low and two high neighbors. A high vertex has one low neighbor.
+
+Take adjacent low vertices v and w. Their high neighbor sets are disjoint independent pairs. No edge joins the pairs. Indeed, suppose x adjacent to v and y adjacent to w are high and adjacent to one another. Delete x and its neighbors. Then w survives by triangle freedom but loses both v and y. This contradicts the minimum degree three at 15 vertices and 25 edges proved in §48 for independence cap five.
+
+The four high vertices therefore form an independent set and have no neighbors among the other five low vertices. Those five have just four edges, since the low vertices induce seven edges and deleting v and w costs three. They must contain an independent triple by the five-edge floor for independence cap two. This gives an independent seven, a contradiction.
+
+### 87   Two successive deletions
+
+Use the floor of §86 together with 43 edges at order 20 and 70 at order 26. The lines of §22 at cap seven for orders 27, 28 and 29 are (8,110), (12,100) and (12,114), giving 79, 88 and 98 edges. At cap eight for orders 33, 35 and 36 the lines (8,164), (12,172) and (12,190) give 109, 131 and 143 edges. At cap nine for orders 42 and 43 the lines (13,241) and (15,245) give 175 and 189 edges.
+
+At 34 vertices and 120 edges with cap eight, use (10,170) after raising the floor at order 26 from 70 to 71 for the calculation only. Each deletion leaving 26 vertices and 70 edges costs two units in the sum. There are at least (34 · 170 − 24 · 240)/2 = 10 such deletions. At 119 edges all 34 work by §54. In each remainder use (6,108) with the floor at 20 raised from 43 to 44 in the same way. At least (26 · 108 − 20 · 140)/2 = 4 deletions leave 20 vertices and 43 edges.
+
+> The 44-edge floor at order 20 alone would remove both 119 and 120.
+
+This floor remains open in Lean. The 108-edge case at order 33 is excluded unconditionally. Neither result settles orders 63 and 64.
 
 [1] V. Angeltveit, R(3,10) ≤ 41, arXiv 2401.00392.
 [2] B. McKay and K. M. Zhang, The value of the Ramsey number r(3,8), 1992.

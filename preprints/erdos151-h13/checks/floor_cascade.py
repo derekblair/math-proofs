@@ -53,12 +53,14 @@ def averaged(k, n, below, cutoff):
     return best // 2
 
 
-def lift(extra=(), cutoffs=None):
+def lift(extra=(), cutoffs=None, *, include_derived=True):
     """The 34-vertex floor averaged from Lean's tables, its other proved floors and `extra`.
 
     The target `Thin.no118` itself is not an input."""
     cut = list(CUTOFF if cutoffs is None else cutoffs)
     inputs = {key: value for key, value in PROVED.items() if key != (8, 34)}
+    if not include_derived:
+        inputs = {key: value for key, value in inputs.items() if key[0] < 7 or key == (7, 26)}
     floor = {}
     for k in range(5, 9):
         for n in range(cut[k]):
@@ -70,22 +72,41 @@ def lift(extra=(), cutoffs=None):
 
 
 assert TABLE[8][34] == 118 and PROVED[8, 34] == 119
-assert PROVED[6, 20] == 43 and PROVED[7, 26] == 70 and PROVED[7, 27] == 78
+assert PROVED[6, 20] == 43 and PROVED[7, 26] == 70 and PROVED[7, 27] == 79 and PROVED[6, 21] == 50
 assert TABLE[6][19] == 36 and TABLE[6][21] == 49
 assert lift() == 119
+# Recompute the lifted floors without using the conclusions as inputs.
+six = lambda q: {20: 43, 21: 50}.get(q, TABLE[6][q])
+seven = lambda q: {26: 70, 27: 79, 28: 88, 29: 98}.get(q, TABLE[7][q])
+eight = lambda q: {33: 109, 34: 119, 35: 131, 36: 143}.get(q, TABLE[8][q])
+for k, orders, below in [(7, (27, 28, 29), six), (8, (33, 35, 36), seven), (9, (42, 43), eight)]:
+    for n in orders:
+        result = averaged(k, n, below, CUTOFF[k - 1])
+        assert result == PROVED[k, n]
+        print("cap", k, "order", n, "floor", result)
+for k, n, e, below, targets, minimum in [
+        (7, 25, 61, six, (19,), 16), (7, 26, 70, six, (19, 20), 14),
+        (7, 26, 70, six, (20,), 4), (8, 34, 120, seven, (25, 26), 12),
+        (8, 34, 120, seven, (26,), 10)]:
+    values = {d: 2 * (below(q) + d*d + (q in targets))
+              for d in range(k + 1) if (q := n - 1 - d) < CUTOFF[k - 1]}
+    best = max(n * min(v - a*d for d, v in values.items()) - (n-a)*2*e for a in range(n))
+    assert (best + 1) // 2 == minimum
+    print(n, e, targets, "tight cuts at least", minimum)
 cases = {
+    "e(3,7,20) >= 44": [((6, 20), 44)],
     "e(3,7,19) >= 37 and e(3,7,20) >= 44": [((6, 19), 37), ((6, 20), 44)],
     "e(3,7,20) >= 44 and e(3,7,21) >= 51": [((6, 20), 44), ((6, 21), 51)],
 }
 for name, extra in cases.items():
-    assert lift(extra) == 121, name
+    assert lift(extra, include_derived=False) == 121, name
     print(f"{name}: e(3,9,34) >= {lift(extra)}")
-for single in [((6, 19), 37), ((6, 20), 44), ((6, 21), 51), ((6, 22), 60)]:
+for single in [((6, 19), 37), ((6, 21), 51), ((6, 22), 60)]:
     assert lift([single]) == 119, single
 for extra in [[((5, 16), 32), ((5, 17), 40)], [((6, 19), 37), ((6, 21), 51)]]:
     assert lift(extra) == 119, extra
 sharper = list(CUTOFF)
 sharper[6], sharper[7], sharper[8] = 23, 28, 36
 assert lift(cutoffs=sharper) == 119
-print("Lean's floors give 119. Each single improvement, the 16- and 17-vertex",
+print("Lean's floors give 119. The 20-vertex improvement alone gives 121. The other singles, the 16- and 17-vertex",
       "(3,6) floors 32 and 40, and the sharper cutoffs 23, 28 and 36 leave 119.")

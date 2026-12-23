@@ -111,7 +111,7 @@ Run `python3 -IB partners.py` to check the additional exclusion in [§§68–71]
 
 Lean proves at least 119 edges on 34 vertices, which excludes 118. This check reads the floor tables, cutoffs and separately proved floors from the Lean sources. It repeats the neighborhood-deletion averaging that `checkLine` certifies. The tables alone give 118, and the proved floors of 70 edges at 26 vertices and 78 at 27 give 119, as in `Thin.no118`.
 
-Two additional floors would raise the bound to 121 and remove 119 and 120 edges from both remaining long-row tests. Either pair suffices: e(3,7,19) ≥ 37 with e(3,7,20) ≥ 44, or e(3,7,20) ≥ 44 with e(3,7,21) ≥ 51. Lean currently proves 36, 43 and 49 at these orders. None of these improvements alone is enough. Raising e(3,6,16) to 32 and e(3,6,17) to 40 does not help, and neither does lowering the cutoffs to 23, 28 and 36. [RamseyFloorLift](../../../lean/MathProofs/Erdos151/RamseyFloorLift.lean) proves the conditional bound in Lean with explicit lines and does not use this computation.
+[RamseyFifty](../../../lean/MathProofs/Erdos151/RamseyFifty.lean) raises the 21-vertex floor to 50. The script recomputes the eight lifted bounds of §87 and five counts of tight cuts. With these bounds, the 44-edge floor on 20 vertices alone would give 121 edges on 34 vertices. The script also checks the earlier pairs of sufficient hypotheses. [RamseyCutFloors](../../../lean/MathProofs/Erdos151/RamseyCutFloors.lean) proves the single-floor implication independently of the script.
 
 ## Limits of label-class counts
 
