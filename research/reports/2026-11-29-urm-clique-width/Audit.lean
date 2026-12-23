@@ -1,3 +1,4 @@
+import URMBridgeQuery
 import URMCompiler
 import URMActive
 import URMAccept
@@ -37,5 +38,5 @@ open Lean
             throwError "Nonstandard dependency {a} from {n}"
           unless seen.contains a do seen := seen.push a
       IO.println s!"checked {name} {data.constNames.size} {thms - before}"
-  if mods != 23 || decls == 0 then throwError "Expected 23 project modules, found {mods}"
+  if mods != 24 || decls == 0 then throwError "Expected 24 project modules, found {mods}"
   IO.println s!"modules={mods} declarations={decls} theorems={thms} axioms={seen}"
