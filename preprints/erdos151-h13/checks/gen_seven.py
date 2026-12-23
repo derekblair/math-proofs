@@ -288,6 +288,9 @@ def pair_orbits(target, j, label, start, selected=None):
         key = orbit(pair)
         if key[0] != 7 and (selected is None or key in selected):
             groups.setdefault(key, []).append(pair)
+    if label == "remaining" and j == 1:
+        for key in [(13, 14), (13, 21), (28, 35)]:
+            del groups[key]
     for (x, y), pairs in groups.items():
         reps = [(i, labs, leaf) for i, (g, labs, leaf) in enumerate(data, first)
                 if tuple(g) == v and orbit([t for t in labs if len(t) == 3]) == (x, y)]
@@ -371,3 +374,4 @@ if __name__ == "__main__":
     long_orbits(Path(sys.argv[1]))
     pair_orbits(Path(sys.argv[1]), 3, "tail", 345)
     pair_orbits(Path(sys.argv[1]), 2, "remaining", 457)
+    pair_orbits(Path(sys.argv[1]), 1, "remaining", 608)
