@@ -58,7 +58,7 @@ theorem product_run (c : V → C) (t : Term V L) :
 
 variable (d : Automaton L (Bool × C))
 
-def project : Automaton L C where
+abbrev project : Automaton L C where
   State := Finset d.State
   finite := inferInstance
   eq := inferInstance

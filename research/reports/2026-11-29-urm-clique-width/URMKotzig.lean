@@ -55,7 +55,7 @@ theorem bridges_of_unique (h : UniqueMate G p) (sym : ∀ ⦃x y⦄, G x y → G
   have full := edge_unique h H (fun _ _ => Iff.rfl)
   intro X ne closed
   let M := X.toFinset.image fun x => s(x,p x)
-  have restricted : IsUniquelyRestricted H M := full.subset (image_mono (subset_univ _))
+  have restricted : IsUniquelyRestricted H M := full.subset (image_mono _ (subset_univ _))
   have sat (x) : x ∈ satVerts M ↔ x ∈ X := by
     rw [mem_satVerts]
     constructor
@@ -83,6 +83,7 @@ theorem bridges_of_unique (h : UniqueMate G p) (sym : ∀ ⦃x y⦄, G x y → G
     exact out ⟨hy,hx.2.tail ⟨(sat x).mpr hx.1,(sat y).mpr hy,⟨xy,edge⟩,diff⟩⟩
   rcases Sym2.eq_iff.mp same with ok | ⟨ex,_⟩
   · exact ok
-  · exact (cut (ex ▸ hx.2)).elim
+  · subst x
+    exact (cut hx.2).elim
 
 end URMPortEncoding
