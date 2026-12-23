@@ -376,6 +376,12 @@ Tranche 16 supplies the empty branch of the single-point solver on the shared ba
 
 The [research report](research/reports/2026-11-29-hasse-vertex-cover-fpt/) also discusses jump profiles, modular width and other applications. The audit includes the Lean lemmas in both report trees. This receipt concerns the Hasse vertex-cover counting headline only.
 
+## Tranche 25 — unverified source checkpoint
+
+Started clean at `992bfd8cdfb5` with master `0129199622` already included. The isolated [HasseSuccessorDivide](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseSuccessorDivide.lean) draft at `cb6e98facc` relates level numerators to the old integer operands and proposes a division and transfer flow from prepared determinant words on a and b to the successor numerator on total. It assumes readiness, scratch layout and sufficient width. No compilation, kernel replay or audit extension ran because available disk was below the 102 GB build cutoff at entry. Check this module after HasseSuccessorBank and HasseFrameSolve before using it. The verified counts and paper remain those of tranche 24.
+
+Still open are production of scaled CE/PC rows and both determinant words, the full successor kernel, recursive width and intermediate bounds, level iteration, the active base calculation, restoration of the suspended frame with its numerator and the uniform PositiveSolver time bound.
+
 ## Tranche 24 verification
 
 Started clean at `8ef70deae978`, already containing master `0129199622`. **PARTIAL.** All new modules live in the [counting report](research/reports/2026-11-29-hasse-vertex-cover-fpt/).
