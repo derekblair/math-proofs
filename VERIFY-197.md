@@ -10,6 +10,51 @@ and [source](preprints/general-urm-treewidth/paper.tex) cover the
 [forest dossier](research/reports/2026-11-29-general-urm-treewidth/README.md)
 and its counting companion, with the canonical reduction in Section 7.
 
+## Successor from 93ebda0c5c66
+
+**PARTIAL.** Master `0129199622` was already included. Eight modules
+add 26 theorems. The previous count convention gives 169 declarations
+including the tagged simp theorem. Counting four more declarations
+introduced by inline `omit ... in theorem` gives 173 (147 at entry).
+
+* `URMRows` enumerates finite candidates, gives the exact product count
+  and covers every packed rational record by counting smaller tokens.
+  The enumeration includes invalid records and duplicate orientations.
+* `URMCells` enumerates common weak orders on a specified token type
+  with two sets of masked comparisons. Each compatible assignment has
+  a unique code, and each code has a rational realization. The caller
+  must choose the exposed tokens and child maps.
+* `URMPins` extracts bag masks, permutations, incidence and selection
+  agreement, and one rational order embedding on all live pins from
+  equality of packed keys on common types.
+* `URMRun` executes a sorted greedy scan with an exhaustive Boolean
+  cut test. A complete occurrence list suffices for the bridge and
+  threshold certificate. This replaces a classical scan locally.
+* `URMTable` computes an optional maximum and signed sum at that
+  maximum for numbered key buckets over supplied finite witnesses.
+  The threshold and attainment results include negative weights.
+* `URMSigns` proves the one-anchor identity, the product of the
+  interleaving totals over gaps and composition of the sign for
+  distinct lost values under successive token maps.
+* `URMBatches` sums over the recursive tree of all nonempty subsets of
+  currently available matched bridges. Removing any such batch reflects
+  and preserves uniqueness. With fuel at least the matching size the sum
+  is exactly the URM indicator, including the empty matching.
+* `URMBatchCount` applies that result to all matchings satisfying a
+  predicate and required/allowed constraints. It proves exact counts
+  and the corresponding unranking bijection without a pairing premise.
+  This is a classical reference calculation independent of the forest DP.
+
+Lean 4.35.0 freshly compiled the eight modules at trust zero with
+cached imports. Each passed individual leanchecker replay. All 26
+theorem queries used only subsets of `propext`, `Classical.choice`
+and `Quot.sound`. The Lean diff against master has zero placeholders,
+native decisions or custom axiom declarations. The updated driver
+passed bash syntax checking. Unchanged Python comparisons were not
+rerun. Two cached Tectonic renders with `SOURCE_DATE_EPOCH=1797897600`
+agreed on the 13-page PDF, SHA-256
+`6aa691e8e4f5ae3512c3dda146356a4dee0c3d0eaa9b1731213007f1494827c7`.
+
 ## Successor from 5b5c5662ffc4
 
 **PARTIAL.** Master `0129199622` was already included. Seven new modules
@@ -306,19 +351,20 @@ custom axiom declarations. Two cached Tectonic renders produced the same
 
 ## Remaining scope
 
-The local results still need an executable forest transition system.
-Construct and enumerate the numbered rows and rank refinements, recover
-pins from equivalent keys, realize the supplied runs and exterior
-conditions, and propagate matching, coverage, selection and projected
-incidence data through every node. Prove that all continuations depend
-only on the key and that the resulting table attains the optimum.
-The canonical optimizer uses different boundary tables.
+Connect the candidate enumeration to valid reachable rows, build the
+actual exposed token sets and child maps, and implement the complete
+node transitions including deterministic compression, tie conventions,
+canonical naming, matching, coverage, selection and projected incidence.
+Use the executable scan to supply the specific full and intermediate
+runs, and derive the exterior conditions at each node. Prove continuation
+invariance under key equality and global optimality of the generated
+table. The canonical optimizer uses different boundary tables.
 
-For counting, construct the signed cells and their join and projection
-maps, prove fiber cancellation and identify survivors with the intended
-matchings. Show that the DP computes the conditioned sums, including
-the equal-best filter. The unranking proof does not generate random bits.
-Decomposition construction, end-to-end bit costs, linear backtracking
-and ETH transfer also remain outside this proof. The external
-lower bound and general-graph question are in
-[Philip and Vågset, Table 1 and Section 5](https://arxiv.org/html/2603.05406v2#S5).
+Construct the signed DP cells with their join and projection maps.
+Identify the generated root fibers with the recursive bridge histories
+and prove that the DP computes the conditioned sums, including equal-best
+filtering. The reference count enumerates matchings classically. The
+unranking proof does not generate random bits. Decomposition construction,
+end-to-end bit costs, linear backtracking and ETH transfer also remain
+outside this proof. The external lower bound and general-graph question
+are in [Philip and Vågset, Table 1 and Section 5](https://arxiv.org/html/2603.05406v2#S5).

@@ -20,7 +20,9 @@ theorem count_eq (R A : Finset (Sym2 V)) :
   let F := fiber (univ.filter fun M => IsMatching G M ∧ P M) R A
   have e : fiber (target G P) R A = F.filter (IsUniquelyRestricted G) := by
     ext M
-    simp only [target,F,fiber,mem_filter,IsUniquelyRestricted]
+    unfold F target fiber
+    simp only [mem_filter]
+    unfold IsUniquelyRestricted
     tauto
   have eq : (∑ M ∈ F, total G M.card M) =
       ∑ M ∈ F, if IsUniquelyRestricted G M then (1 : ℤ) else 0 := by
