@@ -69,10 +69,11 @@ theorem Realization.line (a : Realization cfg m X L) (j i : Fin cfg.n)
     unfold point at hh
     have t := of_decide_eq_true hh small
     unfold contactFloor
-    simp only [group_cls, a.count, card]
+    rw [card]
+    simp only [group_cls, a.count]
     exact t)
   have eq : pairSum a.r.graph L cfg i j = 2 * (links a.r.graph (cls L K) (blank L) : ℤ) := by
-    rw [pairSum, if_neg (Ne.symm ne)]
+    rw [pairSum, ite_eq_right (Ne.symm ne)]
     simp only [val, hj, blank_cls]
     rw [links_flip a.r.graph (cls L ∅) (cls L (cfg.lab i))]
     change _ = 2 * (links a.r.graph (cls L (cfg.lab i)) (cls L ∅) : ℤ)
@@ -80,7 +81,7 @@ theorem Realization.line (a : Realization cfg m X L) (j i : Fin cfg.n)
   have span : ∑ x, ∑ y, (Kind.innerFloor K (cfg.insideList K)).coeff (x,y) *
       val a.r.graph L cfg (x,y) = (mass a.r.graph (Frozen.inside L K) : ℤ) := by
     simp only [Kind.coeff]
-    have t := a.ctx.row_set (cfg.insideList K)
+    have t := a.ctx.row_set ((cfg.at m).insideList K)
     rw [a.ctx.inside_biUnion K] at t
     exact t
   have pair : ∑ x, ∑ y, pairCoeff i j (x,y) * val a.r.graph L cfg (x,y) =
@@ -103,9 +104,9 @@ theorem Realization.holds (a : Realization cfg m X L) {path : List (Row cfg.n)}
   | line j i T q p b => exact a.line j i T q p b valid
   | basic e =>
     obtain ⟨hu, hv⟩ := Bool.and_eq_true _ _ |>.mp valid
-    have hh := a.ctx.entry_holds a.layer a.r rfl path e (by rw [Kind.ok_at]; exact hv) hpath
+    have hh := a.ctx.entry_holds a.layer a.r rfl path e (by erw [Kind.ok_at cfg m e.kind]; exact hv) hpath
     unfold Holds at hh
-    rw [Row.coeff_at] at hh
+    erw [Row.coeff_at cfg m e] at hh
     exact (Row.bound_at a.upper e hu).trans hh
 
 def rows (cfg : Config) (es : List (Entry cfg.n × ℤ)) :=
