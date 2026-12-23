@@ -648,3 +648,9 @@ For the actual solver, `plan_size` uses b = 5(t+1)+1, f ≤ n and `tagged_size` 
 **Remaining gaps.** G1 needs costed recursive schedule construction and evaluation, including integration of the local region update, scheduling, storage of pending regions and results, temporary workspace bounds, generation of sufficient padding and the combined treewidth time bound. The older costed solver still depends on height. G4 needs signed bag transitions and costs, implicit conditioned counting, efficient ranking and unranking, clique-width algorithms and orientation, and both ETH reductions. The separate forest-modulator hardness reduction remains open.
 
 [Paper](preprints/hasse-jump-treewidth/paper.pdf), Theorem 11.17 and the preceding fork calculation, 21 pages. Two cached Tectonic renders agreed byte for byte. SHA-256 `c87ea55b6dd649bfd222b88e4df81932cecd66f3c2fee8065432a9bcd039c7de`. The existing underfull box at line 104 remains.
+
+### Tranche 21 verification
+
+On nibbles on 23 December 2026 UTC, the bounded build reused unchanged outputs and cached dependencies under the shared lock. Lean 4.35.0 rebuilt 12 library modules, the umbrella and HasseJumpAudit with `--trust=0 -DwarningAsError=true`. The final Lean inputs are at `1b0c1449f6`. All five changed Lean files are free of sorry, admit, native_decide and unsafe.
+
+The build and standalone audits agreed byte for byte on 112 modules, 7,811 declarations and 5,635 theorems. Regions adds 8 declarations including 6 theorems, Storage adds 17 including 15 theorems, and BinaryBounds adds one theorem. Only propext, Classical.choice and Quot.sound occur. Fresh kernel replay (`leanchecker --fresh -v HasseJumpAudit`) ran from 03:44:50 to 03:49:02 UTC and exited 0. All 114 input hashes matched after replay. The last pre-replay disk check showed 103,476,502,528 bytes available.
