@@ -974,6 +974,39 @@ At 34 vertices and 120 edges with cap eight, use (10,170) after raising the floo
 
 This floor remains open in Lean. The 108-edge case at order 33 is excluded unconditionally. Neither result settles orders 63 and 64.
 
+---
+
+## Long rows at the lower endpoint
+
+### 88   Delete a mark
+
+Suppose the residual has 119 edges. Write t for the number of blanks, p for the number of singletons and s for the sum of the label sizes. Each residual degree is seven, so each label has size at most two. Hence p + 2t + s = 68. Restore the root and the six marks. The resulting triangle-free graph has independence number at most nine and 125 + s edges.
+
+Consider a mark whose row has length r and contains g singletons. Its neighbors are the root, g vertices of degree eight and r − g vertices of degree nine. Deleting the mark and its neighbors therefore removes 6 + 9r − g edges. The remaining 39 − r vertices have independence number at most eight.
+
+| r | Order | Edge floor | Bound |
+| 6 | 33 | 109 | s + g ≥ 44 |
+| 7 | 32 | 98 | s + g ≥ 42 |
+| 8 | 31 | 89 | s + g ≥ 42 |
+
+> Long rows at 119 edges require at least 40 incidences.
+
+Indeed, below 42 incidences some row has length six, and g ≤ 4. At 40 incidences at least two rows have length six. Each has four singletons and every other row has at least two. Thus p ≥ 16 and t ≤ 6.
+
+### 89   Counting the profiles
+
+The independent check regular_rows.py enumerates unordered lists of six pairs (r,g). It applies the scalar restrictions of count_triples.py with the exact number of doubles, the private group bounds and the requirement that no mark belongs to more doubles than there are double labels. The table counts profiles before and after the three inequalities.
+
+| s | Before | After | Triples |
+| 37–39 | 1185 | 0 | 0 |
+| 40 | 1425 | 23 | 5 |
+| 41 | 2030 | 254 | 7 |
+| 42 | 2563 | 1338 | 8 |
+| 43 | 2477 | 1983 | 8 |
+| 44–48 | 4732 | 4732 | 45 |
+
+Of 92 count triples, 73 survive. This is a necessary test only. It neither constructs a graph nor settles 119 edges. Sections 88–89 have not been formalized in Lean.
+
 [1] V. Angeltveit, R(3,10) ≤ 41, arXiv 2401.00392.
 [2] B. McKay and K. M. Zhang, The value of the Ramsey number r(3,8), 1992.
 [3] Palomar project, Proofs/BikovAndSeymour.lean at 71e8ad9a, and the PR #179 dossier.

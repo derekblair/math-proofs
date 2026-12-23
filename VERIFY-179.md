@@ -4,6 +4,10 @@
 
 [Paper](preprints/erdos151-h13/paper.pdf) · [Manuscript](preprints/erdos151-h13/paper.md) · [Proof map](lean/docs/erdos151-h13.md) · [Independent finite checks](preprints/erdos151-h13/checks/README.md)
 
+## Tranche 33 (2026-12-22)
+
+**PARTIAL.** Paper §§88–89 prove s ≥ 40 at 119 edges for long rows. Run `python3 -B regular_rows.py` in the checks directory. The deletion inequalities reduce 92 triples to 73 and 14,412 profiles to 8,330. SHA-256 of regular_rows.py is `23d1946fad1aebe61faeb5494b0caaa1b264dc425cafdcca265efa46de20fa55`. Two clean renders matched. Free space fell below 102 GB before compilation. No Lean changes, build, replay or new audit. All formal gaps of tranche 32 remain.
+
 ## Tranche 32 (2026-12-22)
 
 **Partial.** Starting at `11350a4ea4c6` with master `0129199622` included, [RamseyFifty](lean/MathProofs/Erdos151/RamseyFifty.lean) proves `Thin.fifty_edges` on 21 vertices with independence number at most six. In the equality case at 49 edges the seven vertices of degree four induce a two-regular graph. The high neighbors of adjacent low vertices give an independent four with no edges to the remaining five low vertices. Those five induce only four edges and supply an independent triple. See §86.
@@ -1049,8 +1053,8 @@ The [paper](preprints/erdos151-h13/paper.pdf) presents the proof for n ≥ 65 an
 
 | File | SHA-256 |
 | --- | --- |
-| `paper.pdf` (42 pages, 264,893 bytes) | `61092f50b7b6bd2165eaa80e14b8666234b24d36979dd9b7d339d6743849bfa8` |
-| `paper.md` | `87edfcc97fb212a8a810c2e384bcb28e59430523a2e189c04cb07ce21fb9a9ec` |
+| `paper.pdf` (43 pages, 269,206 bytes) | `8dddae7da2c6b74640027120bf99c523cd6d7182880cc5df9553c5ef448bbb94` |
+| `paper.md` | `b8e6304732a92c949dd6e403494b71e7907ea7f83f391e3bfdeaea46163b9031` |
 | `render.py` | `10161309983d76057d26245eed5a832d05534d30a46d7d6034a0774918168d03` |
 | `checks/frozen_extensions.py` | `e4537c7834b0a29b98813ec461b8352b38527126738ecfe59285044a677c658b` |
 | `checks/base_coverage.py` | `b571ed578acce69187a9e4bc2221963398d07cfb4551402fe62368dad2b4df77` |
