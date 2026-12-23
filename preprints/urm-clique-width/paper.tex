@@ -22,8 +22,8 @@ exposes at most one endpoint per label. We derive this condition for
 uniquely restricted matchings from the operations above each cut.
 The recovery argument applies even to families with several perfect
 matchings on the same covered set. It gives an exact cardinality identity
-for finite families. We also prove soundness of a hereditary cut test and
-account for prescribed endpoint roles. We leave the construction and cost
+for finite families. We characterize uniqueness by a hereditary cut test, compile that test
+for two supplied relations and account for prescribed endpoint roles. We leave the construction and cost
 of a finite-state counting algorithm open in the formal development.
 \end{abstract}
 
@@ -209,10 +209,9 @@ partial bijection, reconstruction, finite image count, cut soundness
 and role identities. Uniqueness also passes to a closed subset.
 Extend a competing mate map by the original map outside it.
 The complement is closed by involutivity, so this extension is a
-perfect matching and must agree everywhere. The existence of a
-matching bridge for general nonempty uniquely matched graphs remains open
-in this formalization. The relational test above quantifies over binary
-relations. It supplies neither an MSO$_1$ compiler nor a runtime bound.
+perfect matching and must agree everywhere. Section 7 applies the repository's proof of Kotzig's theorem
+to obtain the converse. The relational test above quantifies over binary
+relations. Section 8 gives a separate construction using set quantifiers.
 We make no complexity or priority claim here.
 
 \paragraph{Source guide.} The following files belong to the report
@@ -277,7 +276,167 @@ entries, requiring equality in one coordinate exactly when there
 is equality in the other. It also checks membership in the two
 child states. The theorem about the fork assumes that the record
 describes the crossing pairs of the given involution. It does not
-derive this premise from the finite sets. Connecting these operations
-to a complete run on a raw term and implementing the global verifier
-remain separate tasks.
+derive this premise from the finite sets. We next compute the
+records from a candidate and prove the converse recovery property.
+
+\newpage
+\section{Postorder records on raw terms}
+Let a valid term have disjoint supports at every union. Give each
+leaf its vertex and label, concatenate the tables at unions, map the
+labels at renamings and preserve the table at joins. Induction shows
+that the resulting table lists precisely the supported vertices with
+their current labels. For an involution $p$, treat fixed points as
+inactive. At a union, scan the two tables for entries $(x,i),(y,j)$
+with $p(x)=y$. Append the set of all such $(i,j)$ after the two
+child streams, in left-to-right order.
+
+\begin{theorem}
+The evaluator succeeds exactly when every subterm admits a tracking
+state. On success its result tracks the root. For a finite universe
+equal to the root support, the active set and postorder stream of a
+successful candidate determine that candidate.
+\end{theorem}
+\begin{proof}
+A fixed leaf returns the empty state and any other leaf returns its
+singleton label. A join preserves the state. The table invariant
+supplies the exact record required by the union theorem. Applying
+the two transition equivalences inductively proves the success
+criterion, since a join changes neither support nor labels.
+
+For two successful candidates with the same data, induct on the term
+to prove agreement on all internal ordered pairs. At a leaf the
+active set settles the diagonal. Unary operations preserve agreement.
+The number of records in each child depends only on the term, so the
+two child streams and final records agree separately. Consider a pair
+$x,y$ crossing from left to right for the first candidate. Internal
+agreement leaves both endpoints open in their respective children for
+the second candidate. Its final record contains their label pair.
+Tracking forces the witnessing endpoints to be $x,y$. Interchanging
+the candidates gives the converse, and involutivity handles the
+reverse orientation. At the root every pair is internal.
+\end{proof}
+
+\paragraph{Reconstruction by finite search.}
+\texttt{reconstruct} (in the file \texttt{URMRecords.lean})
+filters all functions by involutivity, the prescribed fixed points,
+successful empty output and exact stream equality. On encoded input
+the result is a singleton, since the original candidate passes and
+the theorem excludes every other one. Full support forces the root
+state to be empty. This search makes no efficiency claim.
+
+\paragraph{Counting derivations.}
+For finite states, a choice adds histograms, a unary map pushes
+counts forward and a binary map sums products over input pairs
+with the specified output. In \texttt{URMHistogram.lean} induction
+gives equality against every natural-valued terminal payoff by
+distributing the sums. Taking the indicator of successful empty
+output counts closed derivations, which may still fail a graph test.
+
+\newpage
+\section{Necessity of the hereditary cut test}
+\begin{lemma}
+Let $p$ be the unique perfect matching of a finite symmetric graph.
+Suppose $A$ is nonempty and disjoint from $p[A]$. Some $x\in A$
+has no neighbor $p(y)$ for $y\in A\setminus\{x\}$.
+\end{lemma}
+\begin{proof}
+Otherwise choose such a $y=f(x)$ for each $x\in A$. A finite
+functional graph has a directed cycle. Along this cycle replace
+each $xp(x)$ by $xp(f(x))$. The cycle permutation preserves the set
+of partners, and disjointness separates the two sides. This gives
+a distinct perfect matching. In \texttt{URMBipartite.lean} the
+permutation acts on all periodic points of the chosen function,
+extended to map the entire universe into $A$. Conjugating $p$ by
+this permutation implements the simultaneous replacement.
+\end{proof}
+
+\begin{theorem}
+On a finite symmetric bipartite graph, a perfect matching is unique
+if and only if it passes the hereditary cut test.
+\end{theorem}
+\begin{proof}
+Only necessity remains. In each nonempty closed set $X$, let $A$
+consist of its vertices on one side. Closure ensures that both sides
+are present and the other side is exactly $p[A]$. The lemma gives
+a vertex $u$ whose only neighbor in $X$ is $p(u)$. Take $Y=\{u\}$.
+\end{proof}
+
+\paragraph{General graphs.}
+The same equivalence holds without bipartiteness. We use Kotzig's
+bridge theorem as proved in \texttt{MathProofs.URMTreewidth.Kotzig}.
+Remove loops and represent $p$ by the set of unordered pairs
+$\{x,p(x)\}$. Involutivity makes every pair incident to $x$ equal
+to this one. Conversely a competing perfect edge set defines a mate
+function by choosing the unique incident partner at each vertex.
+Uniqueness of $p$ therefore forces equality of the edge sets.
+For any closed $X$, the pairs indexed by $X$ saturate exactly $X$.
+They are uniquely restricted by heredity. If $X$ is nonempty,
+Kotzig's theorem gives a matched bridge $up(u)$ there. Take $Y$
+to be the vertices in $X$ reachable from $u$ after deleting the
+bridge. Any other edge leaving $Y$ would extend reachability. The
+deleted edge has the required orientation since $p(u)$ is unreachable.
+
+\paragraph{From records to acceptance.}
+Fix a covered subset $A$ of the support of a valid term. Extend its
+perfect matching by fixing all other vertices. Every open vertex
+belongs to $A$, so the ancestor argument on $A$ proves tracking
+throughout and the root returns the empty state. Given decidable
+symmetric final adjacency, \texttt{acceptedOn} searches functions
+on $A$, checking the matching conditions, hereditary test, empty
+output and stream equality. By the equivalence above this returns
+precisely the unique perfect matching on $A$ with the specified
+stream, if one exists. This includes $A=\varnothing$. Adjacency
+is checked at the root, allowing delayed joins.
+
+\newpage
+\section{Compiling the hereditary test}
+\paragraph{Two interfaces.}
+\texttt{URMSentence.lean} gives a sentence with separate vertex
+and set variables and a supplied mate function. Its exhaustive
+evaluator enumerates vertices and subsets. A separate finite-state
+construction uses two named relations $E$ and $M$ on the full leaf
+universe. Assume $E$ is symmetric and $M$ is the graph of a perfect
+mate function using edges of $E$. Write $R(P,Q)$ for existence of
+an ordered $R$-edge from a vertex marked by $P$ to one marked by $Q$.
+
+\begin{theorem}
+For fixed finite labels, suppose each join instruction is interpreted
+by two fixed maps giving its label relations for $E$ and $M$.
+On valid full-support terms satisfying the assumptions above, a
+deterministic finite bottom-up automaton accepts exactly when the
+supplied perfect matching is unique.
+\end{theorem}
+\begin{proof}
+For each marked-edge query keep two sets of current labels, for the
+source and target marks, and one truth value for an edge already
+present. At a leaf the value is false. Union takes label unions and
+disjunction, and renaming maps each label set forward. At a join
+also test whether the decoded relation meets the product of the
+two label sets. These rules follow by induction on the term.
+
+Conjunction takes product states and negation flips final acceptance.
+For existential set quantification, use subsets of states. At each
+leaf allow either value of the new bit. Apply unary operations by
+direct image and binary operations by the image of the Cartesian
+product. Inductively the states obtained are exactly those of all
+extensions of the marking. In the binary step the child assignments
+combine because their supports are disjoint. Accept if any resulting
+state accepts.
+
+For every $X$ with $M(X,V)$ and no $M(X,V\setminus X)$, require
+a set $Y$ such that, putting $P=X\cap Y$ and $Q=X\setminus Y$,
+we have $M(P,Q)$. Forbid a set $Z$ satisfying both $E(P\cap Z,Q)$
+and $E(P\setminus Z,Q)$. Likewise forbid a set splitting the targets.
+Two distinct crossing sources could be separated by a singleton $Z$,
+and similarly for two targets. Thus the matched crossing is the only
+crossing edge. Conversely a single crossing admits neither split.
+This is precisely the hereditary test.
+\end{proof}
+
+\paragraph{Boundary.}
+\texttt{URMLinks.lean} uses classical finite sets and propositional
+join relations. Its automaton assumes the two decoded relations.
+Producing these join instructions from port records with a bounded
+palette, composing with the counting recurrence and establishing bit
+complexity remain open in the formal development.
 \end{document}
