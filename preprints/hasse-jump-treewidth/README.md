@@ -117,3 +117,7 @@ In namespace `HasseJump.Binary`, `answer_correct` and `answer_time` concern the 
 `Binary.vertices_correct` and `vertices_time` extend binary recovery to an optimal vertex list. `Refinement`, `Realization`, `RealizationCost` and `VertexOrder` implement and prove the two stable partition passes. The first orders strict predecessors. The second makes the selected chains contiguous using reverse arcs and reachability. `Certificate.test_eq` and `pts_test` separately prove validation and its polynomial cost for encoded schedules and parent maps.
 
 `ForestSchedule`, `BuildSchedule`, `ScheduleCost` and `FromBags` construct the forest and schedule from supplied highest bags, bag identifiers and the bag parent matrix. `ForestSchedule.solve_correct` and `solve_time` include construction and vertex recovery with depth bounded by max(h(t+1)−1,0). Finding the decomposition and eliminating height from the time bound remain open.
+
+## Binary recovery from a width bound (Theorem 11.16)
+
+[Transfer.run](../../lean/MathProofs/HasseJump/Transfer.lean) takes a coded order, a width bound and a binary weight matrix. Under the width promise, it constructs a binary schedule by terminal cuts and returns an optimal vertex list. No decomposition is supplied. The paper gives separate cost bounds for one separator search, routing, padded leaf evaluation and child transfer, and vertex reconstruction. The combined time bound in Hasse treewidth remains open. See the [proof map](../../lean/docs/hasse-jump.md#from-one-cut-to-binary-vertex-recovery-tranches-1720).

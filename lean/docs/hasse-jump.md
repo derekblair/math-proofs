@@ -191,3 +191,21 @@ For k = t+1, `marks_spec` pads each interface to 4k+1 marks at a fork. The searc
 [Residual](../MathProofs/HasseJump/Residual.lean) represents capacities by arc multiplicity. In `grow_spec`, a search either finds a closed set avoiding the sinks or reverses a path. In the latter case every separating cut loses one unit of capacity. With fuel k+1, `cut_spec` finds a minimum cut whenever a cut of capacity at most k exists.
 
 [Terminal](../MathProofs/HasseJump/Terminal.lean) gives `Frontier.terminalSchedule xs G t`. For k = t+1, each fork uses two disjoint sublists of 4k+1 marks, hence 3^(4k+1) patterns. The unit arc through a vertex pays for deleting it. Each adjacency has k+1 parallel arcs in each direction between outputs and inputs. The source and sink conditions bound surviving marks on each side (`terminalTrial_good`). The shared `buildWith_spec` yields `terminalSchedule_recovery` under the same promise as `construct_recovery`. The proof counts patterns and bounds network size. Coded running time remains open.
+
+## From one cut to binary vertex recovery (tranches 17–20)
+
+The cost proof for one fork starts with [PatternCost](../MathProofs/HasseJump/PatternCost.lean) and [MarkCost](../MathProofs/HasseJump/MarkCost.lean). They restore listing order and enumerate screened assignments. [TrialCost](../MathProofs/HasseJump/TrialCost.lean) checks the split, and [ResidualCost](../MathProofs/HasseJump/ResidualCost.lean) implements the cut with bounded folds. [ForkCost](../MathProofs/HasseJump/ForkCost.lean) supplies the unary padding and proves the single-search bound in every cost model.
+
+For the binary solver start at [Transfer.run_correct](../MathProofs/HasseJump/Transfer.lean). The inputs are a coded poset, an upper bound on Hasse treewidth and binary weights. A proof that the bound holds is needed for correctness. The returned list contains the numerical indices of an optimal extension.
+
+| Step | Lean result |
+|---|---|
+| Preserve the first successful trial under injective relabeling | [Transport.terminal](../MathProofs/HasseJump/Transport.lean) |
+| Construct the same schedule on numerical indices, including left regions | [Transport.indexed_eq](../MathProofs/HasseJump/Indexed.lean) |
+| Preserve all weighted rows, including order and multiplicity | [Transport.eval_map](../MathProofs/HasseJump/Indexed.lean) |
+| Decode the binary recurrence and the maximum word | [Transfer.decode_table and value_top](../MathProofs/HasseJump/Transfer.lean) |
+| Replace the routed predicates with actual matrices | [Transfer.routed_eq](../MathProofs/HasseJump/Routing.lean) |
+| Cost matrix routing and one padded leaf | [Transfer.pts_route and pts_leaf](../MathProofs/HasseJump/Routing.lean) |
+| Cost one padded child transfer and final vertex output | [Transfer.pts_transfer and pts_output](../MathProofs/HasseJump/Transfer.lean) |
+
+The padded steps require a unary bound at least Q(b) for bag size b. They charge the tables as part of the input. A time theorem for the whole recursion must control the sizes of intermediate tables and stored regions, generate sufficient padding and account for both traversals.
