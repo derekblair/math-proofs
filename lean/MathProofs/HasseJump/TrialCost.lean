@@ -104,4 +104,62 @@ theorem pts_checkSplit (g : PTS M G) (k : PTS M K) (d : PTS M D) (w : PTS M W)
       (PTS.le' ((PTS.const 4).mul (PTS.length' (pts_listing a w))) sz)).and'
       (PTS.le' ((PTS.const 4).mul (PTS.length' (pts_listing (pts_difference u u a) w))) sz)
 
+/-- Collect the successful decoded cuts in order and read the first one.
+The empty pair agrees with the default in terminalCut. -/
+def chooseSplit (g : List (List Bool)) (k : ℕ) (d w : List ℕ)
+    (ps : List (Pattern ℕ)) (run : Pattern ℕ → List Port) :=
+  (((ps.map fun p => readCut d (run p)).filter fun q =>
+    checkSplit g k d w q.1 q.2).getD 0 ([],[]))
+
+theorem pts_chooseSplit (g : PTS M G) (k : PTS M K) (d : PTS M D) (w : PTS M W)
+    {P : α → List (Pattern ℕ)} (ps : PTS M P)
+    {run : α → Pattern ℕ → List Port} (r : PTS M fun q : α × Pattern ℕ => run q.1 q.2) :
+    PTS M fun i => chooseSplit (G i) (K i) (D i) (W i) (P i) (run i) := by
+  unfold chooseSplit
+  have cuts := PTS.map₂ (F := fun i p => readCut (D i) (run i p)) ps
+    (pts_readCut (pts_up d) r)
+  exact PTS.getD' (PTS.filter₂ (P := fun i (q : Pattern ℕ) =>
+    checkSplit (G i) (K i) (D i) (W i) q.1 q.2) cuts
+    (pts_checkSplit (pts_up g) (pts_up k) (pts_up d) (pts_up w) PTS.snd.fst' PTS.snd.snd'))
+    (PTS.const 0) ([],[])
+
+def decodePair (q : Pattern ℕ) := (q.1.toFinset,q.2.toFinset)
+
+theorem chooseSplit_spec (xs : List ℕ) (g : List (List Bool)) (k : ℕ) (d w : List ℕ)
+    (hd : d.Nodup) (hw : w.Nodup) (run : Pattern ℕ → List Port)
+    (hr : ∀ p, (run p).toFinset = cut (terminals xs (w.toFinset \ p.2.toFinset))
+      (sinkList w p.1).toFinset (k+1) (network xs (fun x y => entry g x y) k d.toFinset))
+    (ps : List (Pattern ℕ)) (hs : ∀ p ∈ ps, smallSides w.length p = true) :
+    decodePair (chooseSplit g k d w ps run) =
+      (ps.findSome? (tryPattern xs (fun x y => entry g x y) k d.toFinset w.toFinset)).getD
+        (∅,∅) := by
+  induction ps with
+  | nil => simp [chooseSplit,decodePair]
+  | cons p ps ih =>
+    have small := hs p (by simp)
+    simp only [smallSides,decide_eq_true_eq] at small
+    have ok : 4*p.1.length ≤ 3*w.toFinset.card ∧ 4*p.2.length ≤ 3*w.toFinset.card := by
+      rw [List.toFinset_card_of_nodup hw]
+      exact small
+    have eq := trial_spec xs (fun x y => entry g x y) k d w p (run p) (hr p)
+    have chk := checkSplit_spec g k d w (readCut d (run p)).1 (readCut d (run p)).2
+      hd hw (hd.filter _) (hd.filter _)
+    rw [eq] at chk
+    specialize ih (fun q h => hs q (List.mem_cons_of_mem _ h))
+    simp only [chooseSplit,List.map_cons,List.filter_cons,chk,List.findSome?,tryPattern,ok] at ih ⊢
+    split
+    · exact eq
+    · exact ih
+
+theorem chooseSplit_terminalCut (xs : List ℕ) (g : List (List Bool)) (k : ℕ) (d w : List ℕ)
+    (hd : d.Nodup) (hw : w.Nodup) (order : listing xs w.toFinset = w)
+    (run : Pattern ℕ → List Port)
+    (hr : ∀ p, (run p).toFinset = cut (terminals xs (w.toFinset \ p.2.toFinset))
+      (sinkList w p.1).toFinset (k+1) (network xs (fun x y => entry g x y) k d.toFinset)) :
+    decodePair (chooseSplit g k d w (screened w) run) =
+      terminalCut xs (fun x y => entry g x y) k d.toFinset w.toFinset := by
+  rw [chooseSplit_spec xs g k d w hd hw run hr (screened w) (fun _ h => (List.mem_filter.mp h).2)]
+  unfold terminalCut patterns screened
+  rw [order,← List.toFinset_card_of_nodup hw, tryPattern_filter]
+
 end HasseJump.Frontier
