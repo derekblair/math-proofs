@@ -317,6 +317,13 @@ The explicit separation families, numerical matrix-multiplication coefficients a
 
 ## Independent checks
 
+Tranche 31 checked a proposed refinement of Section 43 in Python. For every width $w=0,\dots,10$ and all $1,398,101$ ordered pairs in the corresponding unsigned ranges combined, both comparisons by opposite carries were false exactly on equal words. Using these tests to exchange image entries gave the identity and the inversion parity on all 46,234 permutations of orders zero through eight. Filtering the distinct keys $11i+2$ in descending index order by a positional bit mask agreed with filtering by the image set for all 131,071 masks of lengths zero through sixteen.
+
+The proposed charge counts two $w$-column comparisons and two Boolean gates per equality. For each image entry it adds three word reads, two word selections and one word write to two equalities. For side $D$, two flag scans with reserved index writes and the parity sweep then reserve
+$2D(w+1)+D[D(10w+4)+4w+3]$ units. Adding both child charges from a zero leaf gave at most $(5w+2)I(m)$ for all 2,145 pairs $0\le m\le w\le64$, with $I$ from Section 43. These finite checks leave the Lean proof, physical addressing, allocation and control open. The disk guard held compilation and replay for this tranche. The Lean and PDF evidence below remains that of tranche 30.
+
+A small example shows why the exclusion product needs a new proof. Take binary rows $110,101,011,100$. The first three have Gram determinant 4. Replacing the third by the fourth gives Gram determinant 1. Both triples span the same rational space, but only the second determinant admits the prime 2. This example concerns arbitrary basis choices and makes no assertion about which triple either ballot returns.
+
 Tranche 30 compared the successive value swaps with direct inversion parity for all 12,948 half-size subsets at sides 2, 4, 8 and 16. Every final table was the identity and every sign agreed.
 
 Tranche 28 checked all 74,963 binary matrices of shapes $0\le a,c\le4$. A separate Python implementation compared rank against the size of the row span, checked both cropped inverse identities and evaluated the selected minor by permutation expansion. It also checked 2,025 products over 3, 5, 7, 17 and 257 with seed 18228, all pairs of dimensions from zero through eight and inner sizes 0, 1, 2, 4 and 8, comparing both ranks with ordinary elimination. These checks exercise the mathematical algorithm separately from the Lean word implementation.
