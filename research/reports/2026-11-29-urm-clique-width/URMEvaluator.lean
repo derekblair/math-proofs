@@ -10,6 +10,7 @@ def table : Term V L → List (V × L)
   | .rename t f => (table t).map fun e => (e.1, f e.2)
   | .join t _ => table t
 
+omit [DecidableEq V] [DecidableEq L] in
 theorem table_spec (t : Term V L) (ok : t.Valid) (x : V) (i : L) :
     (x,i) ∈ table t ↔ x ∈ t.support ∧ t.label x = i := by
   induction t generalizing i with
@@ -64,6 +65,7 @@ def evaluate (p : V → V) : Term V L → Option (Finset L)
   | .union l r => (evaluate p l).bind fun s =>
       (evaluate p r).bind fun t => fork s t (crossing p l r)
 
+omit [DecidableEq V] [DecidableEq L] in
 theorem transport {p : V → V} {A : Set V} {a b : V → L} {s : Finset L}
     (h : Tracks p A a s) (e : ∀ x ∈ A, b x = a x) : Tracks p A b s := by
   constructor
