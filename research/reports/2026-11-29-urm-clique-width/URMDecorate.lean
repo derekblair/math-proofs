@@ -103,8 +103,7 @@ private theorem merge [DecidableEq V] [DecidableEq L] {p : V → V}
       · intro n
         exact fun k => n (Finset.mem_image.mpr
           ⟨(l.label x,r.label (p x)),(recd _ _).mpr ⟨x,h,p x,k,rfl,rfl,rfl⟩,rfl⟩)
-      · intro n
-        intro k
+      · intro n k
         obtain ⟨⟨i,j⟩,e,f⟩ := Finset.mem_image.mp k
         obtain ⟨a,ha,_,ha',rfl,g,_⟩ := (recd _ _).mp e
         exact n ((li h ha o ha' (g.trans f)).symm ▸ ha')
