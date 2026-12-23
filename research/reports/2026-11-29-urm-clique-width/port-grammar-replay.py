@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Literal replay of the unique bounded-port annotation, not a finite type compiler."""
 from collections import Counter
-from itertools import combinations, permutations
+from itertools import combinations, permutations, product
 from random import Random
 from urm_records import InvalidRecord, decode, encode, evaluate
 
@@ -158,8 +158,40 @@ def negative_cases():
     assert decode(('j',0,1,t), {0,1}, [{(0,1)}]) == {(0,1)}
 
 
+def exhaustive_streams():
+    # Every subset of the two-label square, including non-partial relations.
+    square = list(product(range(2), repeat=2))
+    alphabet = [frozenset(r) for n in range(5) for r in combinations(square,n)]
+    a, b, c, d = [('v',x,x%2) for x in range(4)]
+    terms = [
+        ('j',0,1,('u',('u',a,b),('u',c,d))),
+        ('j',0,1,('u',('r',0,1,('j',0,1,('u',a,b))),c)),
+        ('u',a,('j',0,1,('u',b,c))),
+    ]
+    tested = accepted = 0
+    for term in terms:
+        vs = leaves(term)
+        _, es, candidates = combine(term)
+        expected = Counter(m for ports,m in candidates if not ports and m <= es)
+        actual = Counter()
+        for n in range(len(vs)+1):
+            for active in combinations(vs,n):
+                for records in product(alphabet, repeat=len(vs)-1):
+                    tested += 1
+                    try:
+                        m = decode(term, set(active), records)
+                    except InvalidRecord:
+                        continue
+                    assert encode(term,m) == (set(active),records)
+                    actual[m] += 1
+                    accepted += 1
+        assert actual == expected and all(v == 1 for v in actual.values())
+    print(f'{tested} record streams with covered sets; {accepted} valid decodings')
+
+
 def main():
     negative_cases()
+    exhaustive_streams()
     rng=Random(519221)
     z=[0,0]
     exprs=0
