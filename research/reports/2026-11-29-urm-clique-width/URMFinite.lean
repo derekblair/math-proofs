@@ -22,6 +22,7 @@ def test : {n k : ℕ} → Formula n k → (Fin n → V) → (Fin k → Finset V
 
 def sets {k : ℕ} (w : Fin k → Finset V) (i : Fin k) : Set V := ↑(w i)
 
+omit [Fintype V] [DecidableEq V] in
 private theorem sets_cons {k : ℕ} (w : Fin k → Finset V) (s : Finset V) :
     sets (cons s w) = cons (↑s : Set V) (sets w) := by
   funext i
