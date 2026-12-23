@@ -26,7 +26,7 @@ abbrev agrees (s t : Bits B A E) (f : Equiv.Perm A) (g : Equiv.Perm E) :=
 theorem agrees_iff (s t : Bits B A E) (f : Equiv.Perm A) (g : Equiv.Perm E) :
     agrees s t f g ↔ s.read.pull f g = t.read := by
   simp only [Summary.ext_iff, pull, read, funext_iff, agrees]
-  simp [Bool.eq_iff_iff]
+  simp only [eq_iff_iff, ← Bool.eq_iff_iff]
 
 variable {b n m : ℕ}
 abbrev Numbered (b n m : ℕ) := Bits (Fin b) (Fin n) (Fin m)
