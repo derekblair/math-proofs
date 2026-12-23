@@ -24,7 +24,7 @@ theorem index_congr {R S : Type} [LinearOrder R] [LinearOrder S] (r : T → R) (
 omit [DecidableEq T] in
 theorem index_fits (a : T → Bool) (p : T → T → Bool) (r : T → ℚ) :
     Fits a p (indexRank r) ↔ Fits a p r := by
-  simp only [Fits, decide_eq_iff_eq_true, indexRank_le]
+  simp only [Fits, Bool.eq_iff_iff, decide_eq_true_eq, indexRank_le]
 
 theorem complete (a b : T → Bool) (p q : T → T → Bool) (r : T → ℚ) :
     indexRank r ∈ refinements a b p q ↔ Fits a p r ∧ Fits b q r := by
