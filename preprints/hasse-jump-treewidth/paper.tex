@@ -27,7 +27,7 @@
 
 \title{Counting minimum-jump extensions is W[1]-hard already at height two}
 \author{Math Proofs project}
-\date{Preprint, 22 December 2026 \quad (math-proofs PR \#196, verification tranches 1--21)}
+\date{Preprint, 22 December 2026 \quad (math-proofs PR \#196, verification tranches 1--22)}
 \hypersetup{pdftitle={Counting minimum-jump extensions is W[1]-hard already at height two},
   pdfauthor={Math Proofs project}}
 
@@ -498,7 +498,75 @@ The state universe occurs in the list of universes for lengths zero through $b$,
 For the generated schedule use $b=5(t+1)+1$ and $f\le n$. Write $L(a,x)=ax+a+1$ for the size bound on a list of at most $a$ entries of size at most $x$. For raw input weights of coded size $D$, each tagged word has at most $n^2+D+2$ bits. Thus one may replace $d$ by $L(n,L(n,3(n^2+D+2)+1))$ (\lean{tagged\_size}, \lean{plan\_size}).
 \end{proof}
 
-These bounds concern the tables returned by recursive calls. Accounting for temporary storage, scheduling and both traversals together remains necessary for the treewidth running time.
+\paragraph{A single traversal (written argument only).}
+Here is a way to schedule the two recursions without storing a tree.
+Keep the original cover matrix $G$ and tagged weights fixed. Use a work
+stack of visits $(h,D,B,H)$ and joins $X$, and a result stack of pairs
+of a root bag and its table. Here $h$ is remaining construction fuel,
+$D,B$ are ordered region and interface lists, and $H$ is the current
+matrix for evaluation. Initially visit $(n,[0,\ldots,n-1],\varnothing,G)$
+with no other work or results. Set $k=t+1$ and $b=5k+1$.
+
+\begin{enumerate}
+\item At fuel zero or $|D|\le b$, replace the visit by a result for
+the leaf $D$ evaluated on $H$.
+\item Otherwise compute $X,L,L\cap X,R,R\cap X$ as above using $G$.
+Using $H$ and $L$, form the two routed matrices $H_l,H_r$. Replace the
+visit by the following work in execution order:
+\[
+ (h-1,L,L\cap X,H_l),\quad (h-1,R,R\cap X,H_r),\quad
+ \text{join }X .
+\]
+Using $H$ for separator search could change the schedule, since routing
+can remove edges between vertices still present in a child.
+\item At a join pop the right result, then the left. Starting with the
+initial table on $X$, transfer the left result first and the right
+second, using their respective root bags. Push $X$ and the final table.
+\end{enumerate}
+
+For any work and result stacks below a visit, let $s$ be the schedule
+built by \lean{indexed} for its $h,D,B$ and let $f$ count its forks.
+After exactly $3f+1$ operations the work below is exposed and the only
+new result is the root of $s$ paired with \lean{routed} on $s,H$.
+Indeed a leaf takes one operation. For child fork counts $i,j$, apply
+the assertion first with the right visit and join pending, then with
+the left result saved. The join implements precisely the two transfers
+in the recursion and the count is $1+(3i+1)+(3j+1)+1$.
+Thus $3n+1$ iterations suffice with an idle step on empty work, including
+the single leaf when $n=0$. Apply \lean{routed\_eq} and the same output
+routine as in \lean{Transfer.run}.
+
+\paragraph{Budgets for this traversal (written argument only).}
+A fork increases the work length by two, and each other active step
+decreases it by one. Only leaves increase the result length. Hence
+$2n+1$ work records and $n+1$ results suffice. Each region, interface or
+bag is a sublist of the original listing, and masking preserves matrix
+dimensions. Every result satisfies the preceding table bound with
+$f$ replaced by $n$. The first transfer at a join also fits that bound:
+its left child has at most $n-1$ forks and the transfer adds at most
+one bit. These estimates allow copying every record in full.
+
+Use one unary allowance $u=Q(b+1)=(b+5)^{2b+6}$. It dominates both
+$3^{4k+1}$ and every $Q(a)$ for $a\le b$. Starting at one, multiply
+by $b+5$ exactly $2b+6$ times. Even repeated addition costs polynomial
+time in $u$, since no partial product exceeds $u$.
+The interface invariant of the separator construction gives at most
+$4k$ distinct interface vertices, so the ordered mark list has at most
+$4k+1$ entries. The local routines therefore receive sufficient padding.
+
+For an ordinary list implementation, put $z=1+n+D_0+u$, where $D_0$
+is the raw weight code size. The stack bounds and tagged word estimate
+give polynomial size in $z$ at every step. Temporary lists can be
+discarded at the end of each step. In particular each expansion tests
+at most $u$ parent codes per projected row, and even taking all pairs
+with the receiving table gives at most $u^3$ pairs. The separator
+routine scans at most $u$ patterns with polynomial work per pattern.
+Consequently a fixed polynomial in $z$ covers a step including scratch
+space, and multiplying by $3n+1$ still gives polynomial cost in $z$.
+Cover extraction, tagging and output also fit this budget. Since
+$\log u=O((t+1)\log(t+2))$, this calculation explains the intended
+width dependence. Formalizing the stack invariant and the bounded
+iteration in every cost model remains open.
 
 \begin{theorem}[source batches]
 For a finite family of required arc sets, discard sets failing containment in the covers or either degree bound. For each remaining set form its block digraph. Repeatedly remove a nonempty subset $A$ of the current sources, multiplying by $(-1)^{|A|+1}$. Sum over branches that exhaust the digraph, giving the empty digraph value one. The total over the family equals its number of feasible selections (\lean{signed\_count}).

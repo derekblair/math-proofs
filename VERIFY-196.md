@@ -1,6 +1,8 @@
 # PR #196 · Finding versus counting minimum-jump extensions at bounded Hasse treewidth
 
-**PARTIAL, tranche 21.** [Tranche 21](#tranche-21) costs the region and interface updates at a padded fork and bounds the tables returned by recursive evaluation. The cost of the complete traversals remains open.
+**PARTIAL, tranche 22.** [Tranche 22](#tranche-22) gives a written stack implementation and budget calculation. The Lean results are unchanged.
+
+**Tranche 21.** [Tranche 21](#tranche-21) costs the region and interface updates at a padded fork and bounds the tables returned by recursive evaluation. The cost of the complete traversals remains open.
 
 **Tranche 20.** [Tranche 20](#tranche-20) proves that the binary solver returns an optimal vertex list from a coded order, binary weights and a valid Hasse treewidth bound. It costs routing, padded leaves, padded child transfers and vertex output separately. The combined running time remains open.
 
@@ -654,3 +656,15 @@ For the actual solver, `plan_size` uses b = 5(t+1)+1, f ≤ n and `tagged_size` 
 On nibbles on 23 December 2026 UTC, the bounded build reused unchanged outputs and cached dependencies under the shared lock. Lean 4.35.0 rebuilt 12 library modules, the umbrella and HasseJumpAudit with `--trust=0 -DwarningAsError=true`. The final Lean inputs are at `1b0c1449f6`. All five changed Lean files are free of sorry, admit, native_decide and unsafe.
 
 The build and standalone audits agreed byte for byte on 112 modules, 7,811 declarations and 5,635 theorems. Regions adds 8 declarations including 6 theorems, Storage adds 17 including 15 theorems, and BinaryBounds adds one theorem. Only propext, Classical.choice and Quot.sound occur. Fresh kernel replay (`leanchecker --fresh -v HasseJumpAudit`) ran from 03:44:50 to 03:49:02 UTC and exited 0. All 114 input hashes matched after replay. The last pre-replay disk check showed 103,476,502,528 bytes available.
+
+## Tranche 22
+
+The [paper](preprints/hasse-jump-treewidth/paper.pdf) after Theorem 11.17 gives a written implementation combining schedule construction and evaluation. Search uses the original cover matrix throughout. Each pending visit carries a separately routed matrix for leaf evaluation. The join pops right before left and transfers left before right. A subtree with f forks takes 3f+1 stack operations, preserving both stack tails. The proposed fold uses 3n+1 iterations, at most 2n+1 pending records and n+1 saved results. One unary Q(b+1) suffices for both local padding requirements. This argument has no new Lean theorem.
+
+### Tranche 22 verification
+
+An independent stack check enumerated every ordered full binary tree through ten forks (23,714 shapes including the leaf). It assigned distinct paths to leaves, compared ordered pairs at the root with recursive evaluation and checked the step count and both stack bounds. This checks control flow only. Two cached renders agreed byte for byte, 22 pages, SHA-256 `61c27e9c67d1b01ce6d3b76ae6aeb8b64ffb874bcdf5e10f94bba2a05d9ea07b`. The line 104 underfull box persists.
+
+On nibbles, 23 December 2026 UTC, free space was already 100,929,576,960 bytes at entry, below the 102 GB build cutoff, and subsequently fell below 100 GB. No Lean build or fresh replay ran. All 114 inputs matched the final tranche 21 manifest. The HasseJump library, umbrella and audit scanned clean for sorry, admit, native_decide and unsafe. The previous audit remains 112 modules, 7,811 declarations and 5,635 theorems with propext, Classical.choice and Quot.sound only.
+
+**Remaining gaps.** G1 needs costed recursive schedule construction and evaluation, including integration of the local region update, scheduling, storage of pending regions and results, temporary workspace bounds, generation of sufficient padding and the combined treewidth time bound. The older costed solver still depends on height. G4 needs signed bag transitions and costs, implicit conditioned counting, efficient ranking and unranking, clique-width algorithms and orientation, and both ETH reductions. The separate forest-modulator hardness reduction remains open.
