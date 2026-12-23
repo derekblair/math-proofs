@@ -30,7 +30,7 @@ private theorem product_cell {V : Type} (l r : List V) (f : V × V → Bool)
       simp only [List.length_map, List.getElem_cons_succ]
       convert e using 1; congr 1; omega
 
-private theorem map_realize {V : Type} [DecidableEq V] (g : V → ℕ) (inj : Function.Injective g)
+theorem map_realize {V : Type} [DecidableEq V] (g : V → ℕ) (inj : Function.Injective g)
     (l : List V) (o c s : ℕ → ℕ → Bool) :
     realize (l.map g) o c s = (realize l (fun x y => o (g x) (g y))
       (fun x y => c (g x) (g y)) (fun x y => s (g x) (g y))).map g := by
