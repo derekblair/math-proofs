@@ -1,6 +1,6 @@
 # PR #198 · Uniquely restricted matchings on clique expressions
 
-**PARTIAL.** The fifth tranche starts at `dcdb9fb6b137`, including master `0129199622de`. It proves direct endpoint recovery, an eightfold palette translation on encoded streams, and exhaustive counting and optimization. Composing the grammar with finite-state recognition and proving parameterized time remain open. No priority assessment is made.
+**PARTIAL.** The sixth tranche starts at `7242ba636f75`, including master `0129199622de`. It adds direct validation on arbitrary active sets and streams, an exhaustive histogram with exact multiplicities and a finite rejection-sampling identity. Soundness of the local grammar alone and parameterized bit time remain open. No priority assessment is made.
 
 [Paper](preprints/urm-clique-width/paper.pdf) · [TeX](preprints/urm-clique-width/paper.tex) · [Report and sources](research/reports/2026-11-29-urm-clique-width/) · [Axiom audit](research/reports/2026-11-29-urm-clique-width/Audit.lean)
 
@@ -9,9 +9,9 @@
 | Draft claim | Kernel statement and remaining obligations |
 |---|---|
 | [README](research/reports/2026-11-29-urm-clique-width/README.md) §§1–2, one open port per label | `URMCliquePorts.twin_ports` swaps mates under a twin hypothesis. `ports_card_le` bounds a supplied finite crossing set. New `URMPortEncoding.outside` derives the twin premise by induction on a context of sibling unions, renamings and joins. `port` and `unique_bounded` specialize to a unique perfect matching on the active universe. |
-| Canonical annotation and exact counting | New `partial_pairing` gives a partial bijection of child labels. `decode` proves agreement of internal edges from equal records. `encode_injective` and `count_codes` preserve the cardinality of a supplied finite family. The binary skeleton carries membership proofs for a supplied family of labeled cuts. For unique matchings, each such cut needs a valid ancestor context. `count_active` tags codes by the covered set, preserving the count across sets given restricted trees. The successor derives the restricted trees from raw terms and proves a relational converse below. A generic histogram recurrence is now proved. Its instantiation for the entire URM language remains open. |
+| Canonical annotation and exact counting | New `partial_pairing` gives a partial bijection of child labels. `decode` proves agreement of internal edges from equal records. `encode_injective` and `count_codes` preserve the cardinality of a supplied finite family. The binary skeleton carries membership proofs for a supplied family of labeled cuts. For unique matchings, each such cut needs a valid ancestor context. `count_active` tags codes by the covered set, preserving the count across sets given restricted trees. The successor derives the restricted trees from raw terms and proves a relational converse below. A generic histogram recurrence is now proved. The sixth tranche instantiates it for exhaustive global validation. The bounded local grammar instance remains open. |
 | §3, fixed bridge verifier | `no_lone_disagreement_cut` excludes a lone crossing on the disagreement set. New `hereditary_sound` proves the closed-set test implies uniqueness directly. `unique_of_ranked_bridges` separately suffices under the ranked path exclusion hypothesis. `UniqueMate.restrict` extends competitors by the original matching off a closed set. `bridges_of_unique` now supplies necessity. `channels_unique` compiles a set-only version on two supplied join channels. |
-| §4, FPT by clique-width or rank-width | The bounded translation, exhaustive census and finite-state histogram are separate. Missing are a proof for arbitrary grammar derivations, a URM histogram, decomposition, efficient prefix counting and rank/unrank, random-bit sampling and the FPT bit-time theorem. Vertex charging alone does not establish these claims. |
+| §4, FPT by clique-width or rank-width | The bounded translation, exhaustive census and finite-state histogram are separate. Missing are a proof for arbitrary grammar derivations, a bounded local URM histogram, decomposition, efficient prefix counting and rank/unrank, an end-to-end random-bit sampler and the FPT bit-time theorem. Vertex charging alone does not establish these claims. |
 | §5 and [weighted report](research/reports/2026-11-29-urm-clique-width/WEIGHTED-URM-CLIQUE-WIDTH.md) | `URMWeightedSelector.acyclic_iff_sync` and `assignmentEquivClique` handle eligible assignments and their abstract block arcs. Missing are the bipartite matching correspondence, linear expression size, ceiling and purity, known-optimum fallback, strict weights, poset variants and W[1]/#W[1] transfers. |
 | §6 and [fast algorithm](research/reports/2026-11-29-urm-clique-width/FAST-CLIQUE-WIDTH.md) | `URMHubThreshold.hubRoute`, `joinLive_iff_finite` and `routeProfiles` cover common witnesses, nonempty complete joins and path expansion. New `connectivity_iff` requires both local edge simulations and a retraction. It does not construct them for membership chains, lexicographic thresholds or selected deletions. The extrema recurrences, Kruskal compression, signed rank cancellation, optimizer, explicit exponent and ETH lower bound remain written arguments. |
 | §7 and [weight boundary](research/reports/2026-11-29-urm-clique-width/URM-EXPRESSION-WEIGHT-BOUNDARY.md) | New `URMExpressionWeights.annotation_exists` uses disjoint injective endpoint maps and a default. `annotation_unique` gives agreement only on covered vertices. `objective_decomposition` reindexes integer sums assuming the weight split. Missing are disjoint-high hardness, Gaussian recognition, rectangle construction, role-aware optimization and its runtime. |
@@ -30,6 +30,13 @@
 * `rename_spec` equates success at each output with tracking after relabeling. The cardinality test detects exactly the collisions on occupied labels.
 * `legal_spec` checks both projections against the child states and enforces a partial bijection. `residual` identifies the surviving labels on one side.
 * `fork_spec` assumes disjoint supports, a common label map, tracked children, an involution and its exact crossing record. It proves success at each output iff that output tracks the union. Neither record correctness nor final graph adjacency follows from the local tests.
+
+## Sixth tranche at 7242ba636f75
+
+* [URMValidate](research/reports/2026-11-29-urm-clique-width/URMValidate.lean) proves `readMate_encode` and `validate_spec` on any subset of a valid support with decidable symmetric final graph. The validator reads one function from the endpoint table, tests involution, absence of loops, adjacency and the hereditary sentence on the subtype, then compares the complete regenerated stream. It needs no enumeration of mate functions. It still enumerates subsets for the sentence. Acceptance together with the decoded function is equivalent to unique matching and exact encoding, even on malformed inputs.
+* [URMStreamCount](research/reports/2026-11-29-urm-clique-width/URMStreamCount.lean) proves `tape_count` for valid full terms. The true bin of a Boolean choice plan over all covered sets and all fixed-length record vectors counts each URM passing any Boolean filter once. A false sentinel contributes nothing to that bin. The inverse maps read and write whole tapes. This includes arbitrary prefix filters. The plan uses an exhaustive list and global validation. No theorem identifies its derivations with local fork and rename choices.
+* [URMDraw](research/reports/2026-11-29-urm-clique-width/URMDraw.lean) proves `ticket`, `rejected` and `transcripts` for any indexing equivalence, including `indexing` for the filtered census. With n tickets fitting in b bits, each outcome has exactly (2^b − n)^r transcripts with r preceding rejected blocks. The theorem counts finite transcripts. Independence, almost-sure termination, expected bit cost and efficient expression-order indexing remain outside the result.
+* Still needed are a local derivation correspondence without re-encoding, finite-state active-set tests coupled to that grammar, their histogram multiplicities and the remaining algorithmic, weighted and hardness obligations in the claim map.
 
 ## Fifth tranche at dcdb9fb6b137
 
@@ -85,9 +92,9 @@ All 11 Python and 3 JavaScript programs passed in the fourth tranche. These fini
 
 ## Build and replay
 
-Lean 4.35.0 rebuilt the three new modules and Audit in private scratch with `--trust=0 -DwarningAsError=true -j2`, reusing the unchanged fourth-tranche imports. Individual `leanchecker -v` replay covered those four outputs. The [check script](research/reports/2026-11-29-urm-clique-width/check.sh) gives the larger report-wide procedure. No full dependency replay is claimed.
+Lean 4.35.0 rebuilt the three new modules and Audit in private scratch with `--trust=0 -DwarningAsError=true -j2`, reusing the unchanged predecessor imports. Individual `leanchecker -v` replay covered those four outputs. The [check script](research/reports/2026-11-29-urm-clique-width/check.sh) gives the larger report-wide procedure. No full dependency replay is claimed.
 
-The expanded audit covers **1,179 declarations and 711 theorem declarations** including generated results across 28 modules. The three new modules add 85 and 58 respectively. The axiom union is exactly `propext`, `Classical.choice` and `Quot.sound`. The scoped scan found no proof placeholders, native decision shortcuts, unsafe declarations or new axioms.
+The expanded audit covers **1,225 declarations and 742 theorem declarations** including generated results across 31 modules. The three new modules add 46 and 31 respectively. The axiom union is exactly `propext`, `Classical.choice` and `Quot.sound`. The scoped scan found no proof placeholders, native decision shortcuts, unsafe declarations or new axioms.
 
 | Module | Declarations | Theorem declarations |
 |---|---:|---:|
@@ -119,6 +126,9 @@ The expanded audit covers **1,179 declarations and 711 theorem declarations** in
 | URMDecorate | 30 | 16 |
 | URMEndpoints | 31 | 22 |
 | URMCensus | 24 | 20 |
-| Total | 1,179 | 711 |
+| URMValidate | 11 | 8 |
+| URMStreamCount | 19 | 9 |
+| URMDraw | 16 | 14 |
+| Total | 1,225 | 742 |
 
-Paper PDF · 9 pages · SHA-256 `dcd6caebe0aa296019213232bbe0ef250b8827708b5e5a93630d0e97e2c00db9`
+Paper PDF · 10 pages · SHA-256 `9e7966f27dd1f43e71b2daaf820fc6ca4016b320f5befb96d5f8510b1156fb31`
