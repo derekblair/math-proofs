@@ -11,7 +11,7 @@ trap 'rm -rf "$olean_dir"' EXIT
     set -euo pipefail
     export LEAN_PATH="$1:$LEAN_PATH"
     for file in URMCohort URMBridgeVerifier URMRankCertificate URMRankExistence \
-        URMKotzigTransfer URMThresholdCompression URMForestLift URMRecompression URMReduction URMKruskal URMExterior URMVertexLift URMTraceNames URMSlotLift URMStateKey URMPieceWitness URMInduced URMFiniteKey URMParent \
+        URMKotzigTransfer URMThresholdCompression URMForestLift URMRecompression URMReduction URMKruskal URMExterior URMVertexLift URMTraceNames URMSlotLift URMStateKey URMPieceWitness URMInduced URMAlignment URMFiniteKey URMParent \
         URMOptimumFilter URMUnrank; do
       lean --trust=0 --root="$2" -o "$1/$file.olean" "$2/$file.lean"
     done
