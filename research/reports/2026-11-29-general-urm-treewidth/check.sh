@@ -2,7 +2,7 @@
 set -euo pipefail
 dir="$(cd "$(dirname "$0")" && pwd)"
 repo="$(cd "$1" && pwd)"
-(cd "$repo" && lake build MathProofs.URMTreewidth.Mandatory && lake env lean "$dir/URMRankRefinement.lean" && lake env lean "$dir/URMSignedRank.lean")
+(cd "$repo" && lake build MathProofs.URMTreewidth.Mandatory && lake env lean "$dir/URMRankRefinement.lean")
 olean_dir="$(mktemp -d)"
 trap 'rm -rf "$olean_dir"' EXIT
 (
@@ -10,9 +10,10 @@ trap 'rm -rf "$olean_dir"' EXIT
   lake env bash -c '
     set -euo pipefail
     export LEAN_PATH="$1:$LEAN_PATH"
-    for file in URMCohort URMBridgeVerifier URMRankCertificate URMRankExistence \
+    for file in URMSignedRank URMCohort URMBridgeVerifier URMRankCertificate URMRankExistence \
         URMKotzigTransfer URMThresholdCompression URMForestLift URMRecompression URMReduction URMKruskal URMExterior URMVertexLift URMTraceNames URMSlotLift URMStateKey URMPieceWitness URMInduced URMAlignment URMFiniteKey URMParent URMProject URMDouble \
-        URMOptimumFilter URMUnrank URMConditioned; do
+        URMOptimumFilter URMUnrank URMConditioned \
+        URMSigns URMRows URMPins URMCells URMRun URMTable URMBatches URMBatchCount; do
       lean --trust=0 --root="$2" -o "$1/$file.olean" "$2/$file.lean"
     done
   ' _ "$olean_dir" "$dir"
