@@ -1,0 +1,222 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Count 4 /Kids [6 0 R 8 0 R 10 0 R 12 0 R] >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Times-Roman >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Times-Bold >>
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Courier >>
+endobj
+6 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 7 0 R >>
+endobj
+7 0 obj
+<< /Length 4101 >>
+stream
+0.08 0.12 0.19 rg
+BT /F2 20 Tf 1 0 0 1 58 730 Tm (A lower bound for weak saturation of complete bipartite) Tj ET
+BT /F2 20 Tf 1 0 0 1 58 705 Tm (graphs) Tj ET
+BT /F1 11.3 Tf 1 0 0 1 58 672 Tm (Technical note, version 1 - 23 December 2026. Prepared in Derek Blair's R&D programme) Tj ET
+BT /F1 11.3 Tf 1 0 0 1 58 656.5 Tm (with OpenAI Dot Peter. AI-generated research; human authorship and human peer review) Tj ET
+BT /F1 11.3 Tf 1 0 0 1 58 641 Tm (are not asserted. This is a public draft for mathematical scrutiny, not a) Tj ET
+BT /F1 11.3 Tf 1 0 0 1 58 625.5 Tm (peer-reviewed publication.) Tj ET
+BT /F2 14 Tf 1 0 0 1 58 600 Tm (Abstract) Tj ET
+BT /F1 11.3 Tf 1 0 0 1 58 578 Tm (For positive integers s,t and n >= s+t, we prove that the weak K_{s,t}-saturation) Tj ET
+BT /F1 11.3 Tf 1 0 0 1 58 562.5 Tm (number of the complete host K_n is at least binom\(s+t-1,2\). The proof uses a rational) Tj ET
+BT /F1 11.3 Tf 1 0 0 1 58 547 Tm (moment-curve family, alternating edge coordinates, and an invariant span under edge) Tj ET
+BT /F1 11.3 Tf 1 0 0 1 58 531.5 Tm (additions. This gives a counterexample to Theorem 1.3\(2\) and disproves the uniform) Tj ET
+BT /F1 11.3 Tf 1 0 0 1 58 516 Tm (weak asymptotic in Conjecture 6.1 of Akhmejanova, Vorobyev and Zhukovskii) Tj ET
+BT /F1 11.3 Tf 1 0 0 1 58 500.5 Tm (\(arXiv:2508.19435v1, 26 August 2025\). The general lower bound, the initial-freeness) Tj ET
+BT /F1 11.3 Tf 1 0 0 1 58 485 Tm (convention, the numerical contradiction and the failure of the proposed uniform error) Tj ET
+BT /F1 11.3 Tf 1 0 0 1 58 469.5 Tm (term are machine-checked in Lean 4.35.0.) Tj ET
+BT /F2 14 Tf 1 0 0 1 58 444 Tm (1. Definition and theorem) Tj ET
+BT /F1 11.3 Tf 1 0 0 1 58 422 Tm (Let F be a simple graph. A graph G on n vertices is weakly F-saturated if it is F-free) Tj ET
+BT /F1 11.3 Tf 1 0 0 1 58 406.5 Tm (and all missing edges can be added in an order in which each new edge belongs to a) Tj ET
+BT /F1 11.3 Tf 1 0 0 1 58 391 Tm (copy of F whose other edges are already present. Write wsat\(n,F\) for the minimum) Tj ET
+BT /F1 11.3 Tf 1 0 0 1 58 375.5 Tm (initial edge count. The same minimum is obtained if we omit the initial F-free) Tj ET
+BT /F1 11.3 Tf 1 0 0 1 58 360 Tm (requirement: if a minimum graph with a valid activation order already contains a copy) Tj ET
+BT /F1 11.3 Tf 1 0 0 1 58 344.5 Tm (of F, delete one edge of that copy, add it back first, and then use the original) Tj ET
+BT /F1 11.3 Tf 1 0 0 1 58 329 Tm (activation order. This contradicts minimality. For the complete bipartite pattern with) Tj ET
+BT /F1 11.3 Tf 1 0 0 1 58 313.5 Tm (positive parts, this argument applies because its edge set is nonempty.) Tj ET
+BT /F1 11.3 Tf 1 0 0 1 58 291 Tm (Theorem 1. For integers s,t >= 1 and n >= s+t,) Tj ET
+BT /F3 10 Tf 1 0 0 1 70 268.5 Tm (wsat\(n,K_{s,t}\) >= binom\(s+t-1,2\).) Tj ET
+BT /F1 11.3 Tf 1 0 0 1 58 248.5 Tm (The statement holds for unbalanced parts and independently of the number of extra host) Tj ET
+BT /F1 11.3 Tf 1 0 0 1 58 233 Tm (vertices.) Tj ET
+BT /F2 14 Tf 1 0 0 1 58 207.5 Tm (2. Proof) Tj ET
+BT /F1 11.3 Tf 1 0 0 1 58 185.5 Tm (Put d=s+t-1. Choose pairwise distinct rational labels a_i for the n vertices. Set) Tj ET
+BT /F1 11.3 Tf 1 0 0 1 58 170 Tm (v_i=\(1,a_i,...,a_i^{d-1}\) in Q^d. Every d-element subfamily is linearly independent by) Tj ET
+BT /F1 11.3 Tf 1 0 0 1 58 154.5 Tm (the Vandermonde determinant. In particular, choose d of the vertices as anchors and) Tj ET
+BT /F1 11.3 Tf 1 0 0 1 58 139 Tm (use their v_i as a basis. Let w_i be the coordinates of v_i in that basis.) Tj ET
+BT /F1 11.3 Tf 1 0 0 1 58 116.5 Tm (Let V=Q^{binom\(d,2\)}, with coordinates indexed by unordered pairs {k,l} of distinct) Tj ET
+BT /F1 11.3 Tf 1 0 0 1 58 101 Tm (anchor indices, oriented k<l. For distinct host vertices u,v define the vector) Tj ET
+BT /F3 10 Tf 1 0 0 1 70 78.5 Tm (f_{uv}\(k,l\) = \(a_v-a_u\)\(w_u\(k\)w_v\(l\)-w_u\(l\)w_v\(k\)\).) Tj ET
+0.5 0.6 0.7 RG 58 52 m 554 52 l S
+0.3 0.35 0.4 rg BT /F1 9 Tf 1 0 0 1 58 37 Tm (Weak saturation technical note - 23 December 2026) Tj ET
+BT /F1 9 Tf 1 0 0 1 525 37 Tm (1 / 4) Tj ET
+endstream
+endobj
+8 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 9 0 R >>
+endobj
+9 0 obj
+<< /Length 4248 >>
+stream
+0.08 0.12 0.19 rg
+BT /F1 11.3 Tf 1 0 0 1 58 730 Tm (This is symmetric in u,v, so is well-defined on an unordered edge. For an edge between) Tj ET
+BT /F1 11.3 Tf 1 0 0 1 58 714.5 Tm (two anchor vertices i,j, its vector is a nonzero scalar multiple of the coordinate) Tj ET
+BT /F1 11.3 Tf 1 0 0 1 58 699 Tm (basis vector indexed by {i,j}. Consequently all edge vectors span V \(including the) Tj ET
+BT /F1 11.3 Tf 1 0 0 1 58 683.5 Tm (trivial dimension-zero case\).) Tj ET
+BT /F1 11.3 Tf 1 0 0 1 58 661 Tm (Consider an activation witness with disjoint sides A and B of sizes s and t. There are) Tj ET
+BT /F1 11.3 Tf 1 0 0 1 58 645.5 Tm (d+1 moment vectors on A U B, hence a nonzero linear dependence sum _{i in A U B} c_i) Tj ET
+BT /F1 11.3 Tf 1 0 0 1 58 630 Tm (v_i=0. All coefficients are nonzero: a vanishing coefficient would give a nontrivial) Tj ET
+BT /F1 11.3 Tf 1 0 0 1 58 614.5 Tm (dependence among at most d of the vectors. Pass to the w-coordinate system and write) Tj ET
+BT /F1 11.3 Tf 1 0 0 1 58 599 Tm (X=sum _{u in A}c_u w_u, so sum _{v in B}c_v w_v=-X.) Tj ET
+BT /F1 11.3 Tf 1 0 0 1 58 576.5 Tm (For each coordinate \(k,l\), expanding the product of the two sums and antisymmetrizing) Tj ET
+BT /F1 11.3 Tf 1 0 0 1 58 561 Tm (gives) Tj ET
+BT /F3 10 Tf 1 0 0 1 70 538.5 Tm (sum _{u in A,v in B} c_u c_v) Tj ET
+BT /F3 10 Tf 1 0 0 1 70 523.5 Tm (\(w_u\(k\)w_v\(l\)-w_u\(l\)w_v\(k\)\) = 0.) Tj ET
+BT /F1 11.3 Tf 1 0 0 1 58 503.5 Tm (Indeed the left side equals X\(k\)\(-X\(l\)\)-X\(l\)\(-X\(k\)\). Therefore the cross-edge vectors) Tj ET
+BT /F1 11.3 Tf 1 0 0 1 58 488 Tm (satisfy) Tj ET
+BT /F3 10 Tf 1 0 0 1 70 465.5 Tm (sum _{u in A,v in B} [c_u c_v/\(a_v-a_u\)] f_{uv}=0.) Tj ET
+BT /F1 11.3 Tf 1 0 0 1 58 445.5 Tm (Every coefficient is nonzero because the labels are distinct and all c_i are nonzero.) Tj ET
+BT /F1 11.3 Tf 1 0 0 1 58 430 Tm (Distinct cross pairs give distinct unordered edges since A and B are disjoint. Isolate) Tj ET
+BT /F1 11.3 Tf 1 0 0 1 58 414.5 Tm (the summand for the newly added edge in this relation. Its vector lies in the linear) Tj ET
+BT /F1 11.3 Tf 1 0 0 1 58 399 Tm (span of the vectors of all the other cross edges, which were already present.) Tj ET
+BT /F1 11.3 Tf 1 0 0 1 58 376.5 Tm (Inducting on the entire activation order, the initial edge vectors span all the final) Tj ET
+BT /F1 11.3 Tf 1 0 0 1 58 361 Tm (edge vectors, and thus all of V. A vector space of dimension binom\(d,2\) cannot be) Tj ET
+BT /F1 11.3 Tf 1 0 0 1 58 345.5 Tm (spanned by fewer vectors. This proves Theorem 1.) Tj ET
+BT /F2 14 Tf 1 0 0 1 58 320 Tm (3. Consequences for the 2025 preprint) Tj ET
+BT /F1 11.3 Tf 1 0 0 1 58 298 Tm (Write h=s+t and n=h+j. The theorem is equivalent to) Tj ET
+BT /F3 10 Tf 1 0 0 1 70 275.5 Tm (wsat\(n,K_{s,t}\) >= binom\(n,2\)-\(j+1\)n+binom\(j+2,2\).) Tj ET
+BT /F1 11.3 Tf 1 0 0 1 58 255.5 Tm (Akhmejanova, Vorobyev and Zhukovskii [1, Theorem 1.3, \(2\)] state the upper bound) Tj ET
+BT /F3 10 Tf 1 0 0 1 70 233 Tm (wsat\(s+t+j,K_{s,t}\) <= binom\(s+t+j,2\)-j\(s+t-2\)-2t+3) Tj ET
+BT /F1 11.3 Tf 1 0 0 1 58 213 Tm (for 2<s<=t and 2<=j<t-2. At s=3,t=12,j=2 all these hypotheses hold. The right-hand) Tj ET
+BT /F1 11.3 Tf 1 0 0 1 58 197.5 Tm (side is 136-26-24+3=89, but Theorem 1 gives binom\(14,2\)=91. Thus \(2\) is false as) Tj ET
+BT /F1 11.3 Tf 1 0 0 1 58 182 Tm (stated in v1. More generally at j=2 the lower bound exceeds the asserted upper bound) Tj ET
+BT /F1 11.3 Tf 1 0 0 1 58 166.5 Tm (by t-s-7.) Tj ET
+BT /F1 11.3 Tf 1 0 0 1 58 144 Tm (Their Conjecture 6.1 proposes, uniformly over 2<s<=t and 2<=j<=t-3,) Tj ET
+BT /F3 10 Tf 1 0 0 1 70 121.5 Tm (wsat\(s+t+j,K_{s,t}\) = binom\(s+t+j,2\)-j\(s+t\)-2t+O\(j\).) Tj ET
+BT /F1 11.3 Tf 1 0 0 1 58 101.5 Tm (Take s=3 and j=2, with t>=5. The leading expression becomes binom\(t+5,2\)-4t-6, whereas) Tj ET
+BT /F1 11.3 Tf 1 0 0 1 58 86 Tm (Theorem 1 gives binom\(t+2,2\). Since binom\(t+5,2\)-binom\(t+2,2\)=3t+9, the actual value) Tj ET
+BT /F1 11.3 Tf 1 0 0 1 58 70.5 Tm (exceeds the proposed leading expression by at least t-3. This difference grows without) Tj ET
+0.5 0.6 0.7 RG 58 52 m 554 52 l S
+0.3 0.35 0.4 rg BT /F1 9 Tf 1 0 0 1 58 37 Tm (Weak saturation technical note - 23 December 2026) Tj ET
+BT /F1 9 Tf 1 0 0 1 525 37 Tm (2 / 4) Tj ET
+endstream
+endobj
+10 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 11 0 R >>
+endobj
+11 0 obj
+<< /Length 4760 >>
+stream
+0.08 0.12 0.19 rg
+BT /F1 11.3 Tf 1 0 0 1 58 730 Tm (bound while j=2 is fixed. Equivalently, there is no constant C such that, for every) Tj ET
+BT /F1 11.3 Tf 1 0 0 1 58 714.5 Tm (integer t>=5,) Tj ET
+BT /F3 10 Tf 1 0 0 1 70 692 Tm (|wsat\(t+5,K_{3,t}\)-binom\(t+5,2\)+4t+6| <= 2C.) Tj ET
+BT /F1 11.3 Tf 1 0 0 1 58 672 Tm (This is a disproof of the usual uniform interpretation of the stated O\(j\) term. It) Tj ET
+BT /F1 11.3 Tf 1 0 0 1 58 656.5 Tm (does not determine the exact weak saturation number for these parameters and does not) Tj ET
+BT /F1 11.3 Tf 1 0 0 1 58 641 Tm (settle the separate balanced Conjecture 6.2.) Tj ET
+BT /F2 14 Tf 1 0 0 1 58 615.5 Tm (4. Formal scope and verification) Tj ET
+BT /F1 11.3 Tf 1 0 0 1 58 593.5 Tm (The accompanying Lean file uses finite vertex types Fin n and the subtype of) Tj ET
+BT /F1 11.3 Tf 1 0 0 1 58 578 Tm (off-diagonal Sym2 edges. WeakReach starts with a finite seed edge set and adds a) Tj ET
+BT /F1 11.3 Tf 1 0 0 1 58 562.5 Tm (missing edge with a witness consisting of disjoint finite vertex sides of the) Tj ET
+BT /F1 11.3 Tf 1 0 0 1 58 547 Tm (specified cardinalities; all other cross edges are present. Reaching the universal) Tj ET
+BT /F1 11.3 Tf 1 0 0 1 58 531.5 Tm (edge set is equivalent to an activation sequence. The minimum over reachable seeds is) Tj ET
+BT /F1 11.3 Tf 1 0 0 1 58 516 Tm (defined via Nat.find; wsat_attained_copyFree proves that a minimizer is) Tj ET
+BT /F1 11.3 Tf 1 0 0 1 58 500.5 Tm (initial-pattern-free. Thus the minimum uses the original weak-saturation convention.) Tj ET
+BT /F1 11.3 Tf 1 0 0 1 58 478 Tm (The exported theorems are: - BipartiteWeakSaturation.weak_saturation_lower_bound \(all) Tj ET
+BT /F1 11.3 Tf 1 0 0 1 58 462.5 Tm (reachable seeds\); - BipartiteWeakSaturation.wsat_lower_bound \(the minimum\); -) Tj ET
+BT /F1 11.3 Tf 1 0 0 1 58 447 Tm (BipartiteWeakSaturation.theorem13_upper_false \(not wsat 17 3 12 <= 89\); -) Tj ET
+BT /F1 11.3 Tf 1 0 0 1 58 431.5 Tm (BipartiteWeakSaturation.conjecture61_false \(no uniform constant in the stated) Tj ET
+BT /F1 11.3 Tf 1 0 0 1 58 416 Tm (fixed-s,j subfamily\).) Tj ET
+BT /F1 11.3 Tf 1 0 0 1 58 393.5 Tm (A fresh stdin replay on 23 December 2026 used Lean 4.35.0 \(commit) Tj ET
+BT /F1 11.3 Tf 1 0 0 1 58 378 Tm (eb6cafb7290e8bd5f2937522d8d804f58f02bafc\), Mathlib commit) Tj ET
+BT /F1 11.3 Tf 1 0 0 1 58 362.5 Tm (56a005855ea17e0b0958f73ec801ae140b0a1679, trust level zero, warnings as errors, a 24) Tj ET
+BT /F1 11.3 Tf 1 0 0 1 58 347 Tm (GiB memory bound and one thread. Exit 0. All sixteen explicitly audited theorem) Tj ET
+BT /F1 11.3 Tf 1 0 0 1 58 331.5 Tm (declarations report only propext, Classical.choice and Quot.sound. No sorry, admit,) Tj ET
+BT /F1 11.3 Tf 1 0 0 1 58 316 Tm (native_decide or custom axioms are used. The verification receipt gives the exact) Tj ET
+BT /F1 11.3 Tf 1 0 0 1 58 300.5 Tm (replay and source hash.) Tj ET
+BT /F2 14 Tf 1 0 0 1 58 275 Tm (5. Prior work, limitations and disclosure) Tj ET
+BT /F1 11.3 Tf 1 0 0 1 58 253 Tm (Linear-algebraic methods in weak saturation have a long history \(e.g. Kalai [2] and) Tj ET
+BT /F1 11.3 Tf 1 0 0 1 58 237.5 Tm (Pikhurko [3]\). Pikhurko's Sec. 3.4 uses an exterior-matroid approach for complete) Tj ET
+BT /F1 11.3 Tf 1 0 0 1 58 222 Tm (bipartite graphs; the explicit support graph there has edges meeting a fixed set of) Tj ET
+BT /F1 11.3 Tf 1 0 0 1 58 206.5 Tm (s-1 vertices or lying within a nested set of t-1 vertices, yielding a different) Tj ET
+BT /F1 11.3 Tf 1 0 0 1 58 191 Tm (dimension bound. Kronenberg, Martins and Morrison [4] establish further results in a) Tj ET
+BT /F1 11.3 Tf 1 0 0 1 58 175.5 Tm (larger-host regime. Miralaei, Mohammadian and Tayfeh-Rezaie [5] give the exact result) Tj ET
+BT /F1 11.3 Tf 1 0 0 1 58 160 Tm (on the spanning host n=s+t, including the gcd distinction. The present note) Tj ET
+BT /F1 11.3 Tf 1 0 0 1 58 144.5 Tm (establishes the all-host inequality and its specific consequences for [1]. A dated) Tj ET
+BT /F1 11.3 Tf 1 0 0 1 58 129 Tm (scoped literature search \(23 December 2026; exact threshold statement, paper) Tj ET
+BT /F1 11.3 Tf 1 0 0 1 58 113.5 Tm (title/authors, published and arXiv antecedents, corrections and GitHub formalizations\)) Tj ET
+BT /F1 11.3 Tf 1 0 0 1 58 98 Tm (found no earlier explicit statement of this all-host inequality or correction of [1],) Tj ET
+BT /F1 11.3 Tf 1 0 0 1 58 82.5 Tm (but priority is not established; implicit derivations or unindexed work may exist. No) Tj ET
+BT /F1 11.3 Tf 1 0 0 1 58 67 Tm (claim of priority, general exact values, or peer review is made.) Tj ET
+0.5 0.6 0.7 RG 58 52 m 554 52 l S
+0.3 0.35 0.4 rg BT /F1 9 Tf 1 0 0 1 58 37 Tm (Weak saturation technical note - 23 December 2026) Tj ET
+BT /F1 9 Tf 1 0 0 1 525 37 Tm (3 / 4) Tj ET
+endstream
+endobj
+12 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 13 0 R >>
+endobj
+13 0 obj
+<< /Length 2958 >>
+stream
+0.08 0.12 0.19 rg
+BT /F1 11.3 Tf 1 0 0 1 58 730 Tm (AI and computational disclosure: OpenAI Dot Peter generated the mathematical argument,) Tj ET
+BT /F1 11.3 Tf 1 0 0 1 58 714.5 Tm (formalization, and exact arithmetic diagnostics; the host used for kernel replay was) Tj ET
+BT /F1 11.3 Tf 1 0 0 1 58 699 Tm (an authorized Linux machine with the pinned Lean and Mathlib. The particular model) Tj ET
+BT /F1 11.3 Tf 1 0 0 1 58 683.5 Tm (version is not independently available in this conversation and is not guessed. An) Tj ET
+BT /F1 11.3 Tf 1 0 0 1 58 668 Tm (independent AI background research pass checked a failure of the proposed construction) Tj ET
+BT /F1 11.3 Tf 1 0 0 1 58 652.5 Tm (in [1] by a separate exact finite erase audit; it did not constitute human peer review) Tj ET
+BT /F1 11.3 Tf 1 0 0 1 58 637 Tm (or an independent full Lean replay. The mathematical proof and its exact exported) Tj ET
+BT /F1 11.3 Tf 1 0 0 1 58 621.5 Tm (statement are given for reproducibility. Human authorship, acceptance and human) Tj ET
+BT /F1 11.3 Tf 1 0 0 1 58 606 Tm (responsibility for a journal submission are not asserted; this draft is shared under) Tj ET
+BT /F1 11.3 Tf 1 0 0 1 58 590.5 Tm (Derek's authorization in his research repository. Repository license: Apache-2.0. No) Tj ET
+BT /F1 11.3 Tf 1 0 0 1 58 575 Tm (raw private traces are distributed.) Tj ET
+BT /F2 14 Tf 1 0 0 1 58 549.5 Tm (References) Tj ET
+BT /F1 11.3 Tf 1 0 0 1 58 527.5 Tm ([1] M. Akhmejanova, I. Vorobyev, M. Zhukovskii, Weak saturation numbers of large) Tj ET
+BT /F1 11.3 Tf 1 0 0 1 58 512 Tm (complete bipartite graphs, arXiv:2508.19435v1 \(26 Aug 2025\), Theorem 1.3\(2\), Sec. 6) Tj ET
+BT /F1 11.3 Tf 1 0 0 1 58 496.5 Tm (Conjecture 6.1. https://arxiv.org/abs/2508.19435v1) Tj ET
+BT /F1 11.3 Tf 1 0 0 1 58 474 Tm ([2] G. Kalai, Hyperconnectivity of graphs, Graphs and Combinatorics 1 \(1985\), 65-79.) Tj ET
+BT /F1 11.3 Tf 1 0 0 1 58 451.5 Tm ([3] O. Pikhurko, Weakly Saturated Hypergraphs and Exterior Algebra, Combinatorics,) Tj ET
+BT /F1 11.3 Tf 1 0 0 1 58 436 Tm (Probability and Computing \(2001\), Sec. 3.4. https://doi.org/10.1017/S0963548301004746) Tj ET
+BT /F1 11.3 Tf 1 0 0 1 58 413.5 Tm ([4] G. Kronenberg, T. Martins, N. Morrison, Weak saturation numbers of complete) Tj ET
+BT /F1 11.3 Tf 1 0 0 1 58 398 Tm (bipartite graphs in the clique, Journal of Combinatorial Theory, Series A 178 \(2021\),) Tj ET
+BT /F1 11.3 Tf 1 0 0 1 58 382.5 Tm (105357. https://arxiv.org/abs/2004.01289) Tj ET
+BT /F1 11.3 Tf 1 0 0 1 58 360 Tm ([5] M. Miralaei, A. Mohammadian, B. Tayfeh-Rezaie, The weak saturation number of) Tj ET
+BT /F1 11.3 Tf 1 0 0 1 58 344.5 Tm (K_{2,t}, Discrete Applied Mathematics 325 \(2023\), 146-152.) Tj ET
+BT /F1 11.3 Tf 1 0 0 1 58 329 Tm (https://arxiv.org/abs/2211.10939) Tj ET
+0.5 0.6 0.7 RG 58 52 m 554 52 l S
+0.3 0.35 0.4 rg BT /F1 9 Tf 1 0 0 1 58 37 Tm (Weak saturation technical note - 23 December 2026) Tj ET
+BT /F1 9 Tf 1 0 0 1 525 37 Tm (4 / 4) Tj ET
+endstream
+endobj
+xref
+0 14
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000135 00000 n 
+0000000207 00000 n 
+0000000278 00000 n 
+0000000346 00000 n 
+0000000492 00000 n 
+0000004644 00000 n 
+0000004790 00000 n 
+0000009089 00000 n 
+0000009237 00000 n 
+0000014049 00000 n 
+0000014197 00000 n 
+trailer
+<< /Size 14 /Root 1 0 R >>
+startxref
+17207
+%%EOF
