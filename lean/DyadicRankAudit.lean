@@ -2217,6 +2217,9 @@ example : DyadicRank.Sparse.sharedColumnsOf 3 6 [5] (fun _ : Bool => [true]) 0 [
 #print axioms DyadicRank.Cache.panelTree_basis
 #print axioms DyadicRank.Cache.Slots.store_spec
 
+#print axioms DyadicRank.Bits.divisorRun_spec
+#print axioms DyadicRank.Cache.Slots.chosenRun_spec
+
 open Lean
 
 #eval show CoreM Unit from do

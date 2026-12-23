@@ -43,7 +43,7 @@ theorem divisorRun_spec (R : I → Finset J) (s : Finset I) :
     have pr := (hp p h).1
     obtain ⟨he,hc⟩ := gramDetWords_spec b k pr (hb p h) R s (gram_lt R s)
     have hg := (gramWords_spec b k pr (hb p h) R s (gram_lt R s)).2
-    simp only [t,divisorTrial,dif_pos pr,he,hg]
+    simp only [t,divisorTrial,dite_eq_left pr,he,hg]
     exact ⟨congrArg ZMod.val (Int.cast_det _).symm, Nat.add_le_add le_rfl
       (hc.trans (detCost_le b k _))⟩
   have hk := (Radix.product_fits b qs hb).trans_lt
