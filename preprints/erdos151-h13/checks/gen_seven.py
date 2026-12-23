@@ -335,6 +335,47 @@ def long_orbits(target):
         print(name, len(cases), "groups,", n, "profiles")
 
 
+def final_orbits(target):
+    """Keep precisely the 105 contact representatives as explicit hypotheses."""
+    from itertools import combinations
+
+    counts = (7, 19, 37)
+    v = cover.sorted_vectors(19)[0]
+    data = [e for e in json.loads((HERE / "seven_remaining.json").read_text()) if tuple(e[0]) == v]
+    plain = [e for e in data if "contacts" not in e[2]]
+    pending = [e for e in data if "contacts" in e[2]]
+    assert (len(plain), len(pending)) == (318, 105)
+    first = 773 * cover.PER
+    emit_leaves(target, plain, first, counts)
+    lines = ["import MathProofs.Erdos151.RamseyCountMatch", "", "namespace Erdos151", "",
+             "/-- Unresolved representatives at 433333, in contact-tree order. -/",
+             "structure Cnt.ContactCases : Prop where"]
+    for i, (_, labs, _) in enumerate(pending, first + len(plain)):
+        entries = cover.sparse(7, v, labs)
+        row = ", ".join(f"({m}, {c})" for m, c in entries.items())
+        lines.append(f"  case{i} : Cnt.Dead 262 [{row}]")
+    lines += ["", "end Erdos151", ""]
+    (target / "RamseySevenPending.lean").write_text("\n".join(lines))
+    triples = {cover.mask(t): t for t in combinations(cover.MARKS, 3)}
+    perms = [f for f in cover.PERMS if f[0] == 0]
+    groups = {}
+    for k, (_, labs, tree) in enumerate(plain + pending, first):
+        i = next(a for a in cover.MARKS if v[a] + sum(a in t for t in labs) == 7)
+        orbit = frozenset((f[i], *sorted(cover.mask(f[a] for a in t) for t in labs if len(t) == 3))
+                          for f in perms)
+        groups.setdefault(orbit, []).append((k, labs, tree))
+    assert len(groups) == 16 and sum(map(len, groups)) == 600
+    for orbit, reps in groups.items():
+        i, x, y = min(orbit)
+        cases = [([6 + (a == j) for a in cover.MARKS], [triples[b], triples[c]])
+                 for j, b, c in sorted(orbit)]
+        text, n = cover.module(3, 0, v, reps, cases=cases, counts=counts,
+                               suffix=f"_final{i}_{x}_{y}", conditional=True)
+        name = f"RamseyCover131T3V00Final{i}Pair{x}And{y}"
+        (target / f"{name}.lean").write_text(text)
+        print(name, len(cases), "groups,", n, "profiles")
+
+
 if __name__ == "__main__":
     main(Path(sys.argv[1]))
     labels = [(0, 1, 2), (0, 1, 3)]
@@ -375,3 +416,4 @@ if __name__ == "__main__":
     pair_orbits(Path(sys.argv[1]), 3, "tail", 345)
     pair_orbits(Path(sys.argv[1]), 2, "remaining", 457)
     pair_orbits(Path(sys.argv[1]), 1, "remaining", 608)
+    final_orbits(Path(sys.argv[1]))
