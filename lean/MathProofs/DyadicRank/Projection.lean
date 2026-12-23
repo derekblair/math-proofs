@@ -61,24 +61,20 @@ theorem table_eq (R : I → Finset J) (s : Finset I) : table R s = numerator R s
   rw [← f.map_adjugate, Matrix.map_mul]
   rfl
 
-private theorem plan_full (R : I → Finset J) (o : Order I) :
-    let s := (plan R o).ids
+omit [DecidableEq I] in
+private theorem basis_full {R : I → Finset J} {s : Finset I} (h : BasisFor R univ s) :
     s.card = (data R).rank ∧ space (data R) = space (Pivot.rows (data R) s) := by
-  have h := tree_basis R (depth o) o.vertices
-  rw [o.covers] at h
   have he : space (Pivot.rows (data R) univ) = space (data R) := by
     refine le_antisymm (Pivot.space_le _ _) (Submodule.span_le.mpr ?_)
     rintro _ ⟨i,rfl⟩
     exact Pivot.row_mem _ _ (mem_univ i)
   refine ⟨?_, he.symm.trans h.spans.symm⟩
-  dsimp [plan]
   rw [h.size, rank_eq_finrank_span_row, rank_eq_finrank_span_row]
   exact congrArg (fun Z : Submodule ℚ (J → ℚ) => Module.finrank ℚ Z) he
 
-theorem plan_det (R : I → Finset J) (o : Order I) :
-    (gram R (plan R o).ids).det ≠ 0 := by
-  let s := (plan R o).ids
-  obtain ⟨hc,he⟩ := plan_full R o
+theorem BasisFor.det_ne {R : I → Finset J} {s : Finset I} (h : BasisFor R univ s) :
+    (gram R s).det ≠ 0 := by
+  obtain ⟨hc,he⟩ := basis_full h
   have hr : (Pivot.rows (data R) s).rank = (data R).rank := by
     rw [rank_eq_finrank_span_row, rank_eq_finrank_span_row]
     exact congrArg (fun Z : Submodule ℚ (J → ℚ) => Module.finrank ℚ Z) he.symm
@@ -89,20 +85,16 @@ theorem plan_det (R : I → Finset J) (o : Order I) :
   rw [over, ← Int.cast_det] at hn
   exact fun h => hn (by rw [show (gram R s).det = 0 from h, Int.cast_zero])
 
-/-- The output table times the original binary rows is exactly the input
-scaled by its nonzero common denominator. -/
-theorem factor (R : I → Finset J) (o : Order I) :
-    let s := (plan R o).ids
+theorem BasisFor.factor {R : I → Finset J} {s : Finset I} (h : BasisFor R univ s) :
     s.card = (data R).rank ∧ (gram R s).det ≠ 0 ∧
     table R s * Pivot.rows (binary R) s = (gram R s).det • binary R := by
-  obtain ⟨hc,he⟩ := plan_full R o
-  refine ⟨hc, plan_det _ _, ?_⟩
-  let s := (plan R o).ids
+  obtain ⟨hc,he⟩ := basis_full h
+  refine ⟨hc, h.det_ne, ?_⟩
   let U := Pivot.rows (data R) s
   have hs : ∃ C : Matrix I s ℚ, data R = C * U := by
     have hr (i : I) : (data R).row i ∈ LinearMap.range U.vecMulLinear := by
       rw [range_vecMulLinear]
-      change (data R).row i ∈ space (Pivot.rows (data R) (plan R o).ids)
+      change (data R).row i ∈ space (Pivot.rows (data R) s)
       rw [← he]
       exact Submodule.subset_span ⟨i,rfl⟩
     choose c h using hr
@@ -131,5 +123,21 @@ theorem factor (R : I → Finset J) (o : Order I) :
   have hw := congrArg (fun M : Matrix I J ℚ => M i j) ht
   simp only [over, data, map_apply, Matrix.smul_apply, smul_eq_mul] at hw ⊢
   exact_mod_cast hw
+
+private theorem plan_basis (R : I → Finset J) (o : Order I) :
+    BasisFor R univ (plan R o).ids := by
+  have h := tree_basis R (depth o) o.vertices
+  rw [o.covers] at h
+  exact h
+
+theorem plan_det (R : I → Finset J) (o : Order I) :
+    (gram R (plan R o).ids).det ≠ 0 := (plan_basis R o).det_ne
+
+/-- The output table times the original binary rows is exactly the input
+scaled by its nonzero common denominator. -/
+theorem factor (R : I → Finset J) (o : Order I) :
+    let s := (plan R o).ids
+    s.card = (data R).rank ∧ (gram R s).det ≠ 0 ∧
+    table R s * Pivot.rows (binary R) s = (gram R s).det • binary R := (plan_basis R o).factor
 
 end DyadicRank.Sparse
