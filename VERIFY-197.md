@@ -10,6 +10,54 @@ and [source](preprints/general-urm-treewidth/paper.tex) cover the
 [forest dossier](research/reports/2026-11-29-general-urm-treewidth/README.md)
 and its counting companion, with the canonical reduction in Section 7.
 
+## Successor from 667ecb0fd77f
+
+**PARTIAL.** Master `0129199622` was included. The driver now covers
+119 dossier theorems and lemmas, up from 97. This supersedes the draft
+status of URMTraceNames below.
+
+* [URMTraceNames](research/reports/2026-11-29-general-urm-treewidth/URMTraceNames.lean)
+  verifies all seven inherited declarations. The nested vertex slots
+  decode bijectively onto ambient names. Occurrence slots decode
+  injectively with range the active occurrences. Exterior endpoints
+  survive and carried slots characterize retention.
+* [URMSlotLift](research/reports/2026-11-29-general-urm-treewidth/URMSlotLift.lean)
+  adds four theorems and a checked lift definition. `Trace.slotBase`
+  supplies the reduced endpoint map. `Trace.composeSlots` composes
+  isolated inclusions and oriented subdivision or pendant lifts.
+  Take the initial tree itself for the ambient boundary. Every decoded
+  pair agrees up to reversal. The lift carries old vertices, restores
+  every removed occurrence and restricts back to carried decisions.
+  Its fields include preservation of greedy certificates, loss and
+  threshold paths between carried vertices.
+* [URMStateKey](research/reports/2026-11-29-general-urm-treewidth/URMStateKey.lean)
+  adds six theorems. `pack_eq` permits endpoint reversal and changes
+  preserving all live token comparisons. Given finite enumerations,
+  `key_eq` characterizes key equality by independent private vertex
+  and occurrence bijections fixing the bag. The representative uses
+  classical choice. The theorem concerns supplied summaries.
+* [URMPieceWitness](research/reports/2026-11-29-general-urm-treewidth/URMPieceWitness.lean)
+  adds five theorems. On active-induced pieces with common ranks,
+  endpoints and scores, selection is a predicate of score. The four
+  equivalences cover isolated active introduction, fresh bag edge
+  introduction, active forget and disjoint-edge join. For edge and
+  join, given child and parent greedy certificates, parent retention
+  of all selected edges implies child retention even across ties.
+  The reverse direction requires checking parent retention as well
+  as the local matching conditions.
+
+Lean 4.35.0 freshly compiled these four modules with trust zero,
+reusing unchanged imports. Each passed individual leanchecker replay.
+All 23 explicit axiom queries (22 theorem queries and `reframe`)
+used only subsets of `propext`, `Classical.choice`, `Quot.sound`.
+The first module emitted an unused tactic warning. The changed Lean
+scope against master contained no placeholders, native decisions or
+custom axiom declarations. The driver passed bash syntax checking.
+Unchanged Python comparisons were not rerun. Two cached Tectonic
+renders with `SOURCE_DATE_EPOCH=1797897600` yielded the same 12-page
+PDF, SHA-256
+`9724827565c624bcbba7db139d7e9abc44381f8f1fca3bef2bff186a5443d2e0`.
+
 ## Successor from 3aa98b152981
 
 **PARTIAL, uncompiled checkpoint.** Master `0129199622` was already
@@ -217,14 +265,13 @@ custom axiom declarations. Two cached Tectonic renders produced the same
 
 ## Remaining scope
 
-The one-step Option vertex identifications still need to be composed
-along whole traces, including isolated deletions and exterior names.
-The scan transports a supplied renaming. Canonical state construction
-and invariance under arbitrary anonymous relabelling remain open.
-Score-class loss is independent of ties across a trace. Compatibility
-of the full transition states and witness correspondence for introduce
-vertex, introduce edge, forget and join remain open.
-The canonical DP uses different boundary tables.
+The full-piece witness rules still need to be connected to transitions
+on compressed keys. This includes deriving active-induced inputs and
+scores from original pieces, handling inactive branches, aligning
+hidden ranks, realizing the parent retention check on compressed
+unions, recompressing and projecting tokens, and proving that replacing
+representatives preserves optimality. The logical key needs a bounded
+implementation. The canonical optimizer uses different boundary tables.
 
 The signed cell decomposition, projection and cancellation for the
 whole DP, transition compatibility and the exact conditioned count

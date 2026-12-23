@@ -414,9 +414,47 @@ Applied in both directions on one graph and combined with the
 exterior lift, this proves equality of selected loss across a trace
 for independent greedy certificates whenever selection depends on score.
 
-Composition of the oriented vertex identifications along a trace,
-canonical state relabelling, the four witness correspondences
-and the full bit bound remain open in Lean.
+The vertex identifications now compose over the entire trace.
+The base vertex type contains the final vertices and every ambient
+name outside the initial tree. Exterior endpoints belong to this
+type because an exterior edge can meet the tree only at a terminal.
+Each deletion adds a fresh vertex slot and each contraction also
+adds an occurrence slot. The decoders are injective and recover
+every original vertex and active occurrence. At a contraction, orient
+the surviving pairs to agree after decoding with the pairs obtained
+by contracting the original oriented incidences. This change leaves
+paths and greedy certificates invariant. The unique other incidence,
+if present, then has the correct second endpoint for subdivision.
+An isolated deletion needs only the inclusion into the enlarged type.
+The composed lift preserves threshold reachability on the carried
+vertices for every retention predicate. It accepts each restored
+occurrence and copies the decision on each carried occurrence.
+Restriction to the carried slots recovers the input predicate.
+
+For a supplied summary, Lean records the active and covered bag
+labels, unordered incidence, selection flags and the comparison
+relation on live bag and edge tokens. Reversing endpoints or changing
+rank values while preserving those comparisons leaves the record
+unchanged. Enumerate the private vertices and occurrences separately.
+Choosing a representative from the set of all such numbered records
+gives equal keys exactly for summaries related by these two bijections
+fixing the bag. This use of classical choice gives a logical key
+without an implementation or a running time bound.
+
+Lean also characterizes witnesses on full active pieces once ranks
+and scores agree and greedy runs are supplied. Selection is a predicate
+of the score. Adding an isolated active vertex leaves it uncovered,
+and forgetting an active vertex requires coverage. Selecting a fresh
+bag edge requires equal ranks and two free endpoints. At a join the
+pieces share vertices only in the bag, have disjoint occurrences and
+cannot both cover a shared vertex. For edge introduction and join
+one must also check that the parent run retains every selected edge.
+Loss persistence proves that success of the parent implies success
+of the child runs, even for independent tie orders.
+
+It remains to connect these full-piece rules to executable transitions
+on compressed keys, including hidden rank alignment, recompression and
+representative replacement, and to prove the full bit bound in Lean.
 No priority assertion:
 indexed searches were repeated, but live Google results were not
 inspectable in the research environment.
