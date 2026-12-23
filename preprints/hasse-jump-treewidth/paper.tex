@@ -436,7 +436,7 @@ Fold over the reversed marks. Every intermediate list satisfies the same bound s
 Filter ordered pairs by region membership and adjacency in either direction, then repeat the resulting list $k+1$ times after the private arcs (\lean{pts\_network}). For each search, filter in list order and return a presence bit and the first match, with a default for the empty list (\lean{pts\_sink}, \lean{pts\_crossing}). For erasure, scan with a bit recording whether a match has already been skipped. Reverse the accumulated list to restore order (\lean{pts\_eraseArc}).
 \end{proof}
 
-Removing a crossing arc and prepending its head to the reached list strictly decreases the sum of the two list code sizes (\lean{descent\_size}). Unwinding restores each arc, possibly reversed. Swapping endpoints preserves pair size, so a successful augmentation preserves the exact network code size (\lean{grow\_size}). These bounds do not yet cost the full recursion, the split test or the construction of the schedule.
+Removing a crossing arc and prepending its head to the reached list strictly decreases the sum of the two list code sizes (\lean{descent\_size}). Unwinding restores each arc, possibly reversed. Swapping endpoints preserves pair size, so a successful augmentation preserves the exact network code size (\lean{grow\_size}). We use both size estimates below.
 
 \begin{theorem}[ordered marks and split verification]
 At a fork with a complete repetition-free vertex listing and a repetition-free interface list, the list implementation generates the same ordered marks and screened patterns as the set construction. For natural indices this takes polynomial time given unary padding $N\ge 3^{4k+1}$. Given a list representing a residual cut, decoding and testing its split take polynomial time on repetition-free region and mark lists.
@@ -447,7 +447,21 @@ Take the first $4k+1-|B|$ vertices of $D\setminus B$ in listing order. Append th
 Filter marks by the opposite guess to obtain the source and sink lists, using input and output ports respectively. In the region list retain vertices with only the input port reached for deletion, and those with both ports reached for the first side. These filters preserve absence of repetitions. Check deletion size, containment in the surviving region, closure on the product of the first side and that region, and both mark bounds by filtered lengths (\lean{checkSplit\_spec}, \lean{pts\_checkSplit}).
 \end{proof}
 
-For marks listed in vertex order, mapping a correct cut routine over screened patterns, filtering decoded splits and taking the first, with the empty pair as default, agrees with \lean{terminalCut} (\lean{chooseSplit\_terminalCut}). Induction on the screened list gives the same first success even with several acceptable splits. This implementation has polynomial cost on the padded input \emph{conditional} on polynomial cost of the cut routine (\lean{pts\_chooseSplit}). The cost of repeated augmentation remains open.
+For marks listed in vertex order, mapping a correct cut routine over screened patterns, filtering decoded splits and taking the first, with the empty pair as default, agrees with \lean{terminalCut} (\lean{chooseSplit\_terminalCut}). Induction on the screened list gives the same first success even with several acceptable splits.
+\begin{theorem}[cost of a single separator search]
+On natural indices, let the vertex list have no repetitions and the interface list have length at most $4k$. Given these lists, the region list, the Boolean adjacency matrix and unary $k$, of total code size $s$, the search takes time polynomial in $3^{4k+1}+s$ in every cost model. With a repetition-free region and a repetition-free interface drawn from the vertex list, decoding its answer gives exactly \lean{terminalCut} on the prescribed marks.
+\end{theorem}
+\begin{proof}
+Write $s(X)$ for the size of a list. During descent keep remaining arcs $E$, reached ports $R$ and a stack $A$ of removed arcs. The quantity
+\[
+  2s(E)+s(R)+s(A)
+\]
+cannot increase. One copy of the decrease in $s(E)$ pays for the stack entry and the other pays for the new port. Run one step per original arc, leaving the state fixed once a sink is reached or no crossing remains. Test for a sink also at the end. By induction on the step list, unwinding the stack returns exactly the recursive result (\lean{down\_spec}). In the path case, each popped arc is reversed precisely when its head is the current endpoint. For any stack prefix the new pair of endpoint and network has size at most its initial size plus twice the prefix size.
+
+Repeat the search $k+1$ times, freezing the answer after a closed set is found. Successful augmentations preserve network size, and the descent estimate bounds the final reached list. Exhausting the budget before finding a closed set gives the empty default. The bounded fold rule therefore applies to all three loops (\lean{pts\_cutList}). The equality \lean{cutList\_eq} holds for every budget, independently of whether a small cut exists.
+
+The marks number at most $4k+1$ since the vertex filter cannot repeat an element. Compute unary $3^{4k+1}$ by repeated multiplication using \lean{runs\_powF}. Its cost and output size are polynomial in $3^{4k+1}+s$. Compose with the padded pattern generation, network and terminal construction, cut routine and first-success test (\lean{runFork\_time}). Restoring the ordered marks and applying the preceding first-success identity gives \lean{forkSplit\_eq}.
+\end{proof}
 
 \begin{theorem}[source batches]
 For a finite family of required arc sets, discard sets failing containment in the covers or either degree bound. For each remaining set form its block digraph. Repeatedly remove a nonempty subset $A$ of the current sources, multiplying by $(-1)^{|A|+1}$. Sum over branches that exhaust the digraph, giving the empty digraph value one. The total over the family equals its number of feasible selections (\lean{signed\_count}).
