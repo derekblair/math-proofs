@@ -58,6 +58,8 @@ import MathProofs.DyadicRank.PanelDet
 import MathProofs.DyadicRank.PanelVote
 import MathProofs.DyadicRank.PanelOrder
 import MathProofs.DyadicRank.PanelSlots
+import MathProofs.DyadicRank.PanelTraffic
+import MathProofs.DyadicRank.PanelFeed
 import MathProofs.DyadicRank.SlotSieve
 
 /-! Dyadic cut identities, stored counts and partial bit costs for PR #182.
