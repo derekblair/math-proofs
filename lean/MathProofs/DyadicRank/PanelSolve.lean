@@ -1,0 +1,89 @@
+import MathProofs.DyadicRank.PanelArchive
+
+/-! Common screening and reconstruction for both panel oracles. -/
+noncomputable section
+namespace DyadicRank.Cache.Slots
+open Arena Route Hier Sieve
+variable {n p : ℕ} {N : Input n} {o : Order (Fin n)} {v : Image n}
+
+def boards (α : ℕ) (o : Order (Fin n)) (v : Image n) :=
+  capture α v.mem (depth o) o.vertices v.root
+
+def screened (σ : PrimeTable.Screening) (o : Order (Fin n)) (M p : ℕ)
+    (f : Tree (depth o) o.vertices) (u : Radix.Oracle) :=
+  Radix.generate σ (max 1 (divisors (depth o) o.vertices f))
+    (Nat.lt_of_succ_le (le_max_left _ _)) (WordSieve.bits n M p)
+    (WordSieve.wide n M p) (WordSieve.bound n M p) u
+
+open WordSieve in
+theorem screened_spec (σ : PrimeTable.Screening) (α : ℕ) (e : Ready o N v)
+    (M p : ℕ) (u : Radix.Oracle) (z : ℤ) (c : ℕ) (hz : |z| ≤ (bound n M p : ℤ))
+    (hu : ∀ q (hp : Nat.Prime q), q.Coprime (divisors (depth o) o.vertices (boards α o v)) →
+      Nat.clog 2 q ≤ WordSieve.bits n M p → u q hp = ((z : ZMod q).val,c)) :
+    let D := divisors (depth o) o.vertices (boards α o v)
+    screened σ o M p (boards α o v) u =
+      (z,Radix.requests (bound n M p)*c + setupColumns σ n D M p) := by
+  let D := divisors (depth o) o.vertices (boards α o v)
+  obtain ⟨hd,hd'⟩ := capture_bounds α e.tree
+  have hD : Nat.clog 2 D ≤ Route.height n * Sparse.perRow (Fin n) * n := by
+    simpa only [Arena.length_eq,Arena.depth_eq] using! hd'
+  let B := bound n M p
+  let b := WordSieve.bits n M p
+  let qs := moduli D B
+  obtain ⟨hl,hco,hp,hs⟩ := moduli_spec D B hd
+  have hw (q : ℕ) (hq : q ∈ qs) : Nat.clog 2 q ≤ b := by
+    have ht := Nat.succ_le_succ (Nat.add_le_add (rounds_le n M p) hD)
+    have h := prime_bound D (Nat.clog 2 (2*B+1)) q hq
+    exact Nat.clog_mono_right 2 (h.trans (Nat.mul_le_mul (Nat.mul_le_mul_left 8 ht)
+      (Nat.succ_le_succ (Nat.clog_mono_right 2 ht))))
+  have hq (q : ℕ) (h : q ∈ qs) : q ≤ 2^b :=
+    (Nat.le_pow_clog (by decide) _).trans (Nat.pow_le_pow_right (by decide) (hw q h))
+  have hk : qs.prod < 2^wide n M p := by
+    have hh : qs.length ≤ rounds n M p := hl.trans_le (rounds_le n M p)
+    have ht := (Radix.product_fits _ _ hq).trans (Nat.pow_le_pow_right (by decide : 0 < 2)
+      (Nat.mul_le_mul_left _ hh))
+    change qs.prod < 2^(b * rounds n M p + 1)
+    rw [pow_succ]
+    have : 0 < 2^(b * rounds n M p) := by positivity
+    omega
+  let y := fun q : ℕ => if h : q.Prime then u q h else (0,0)
+  have hy (q : ℕ) (h : q ∈ qs) : y q = ((z : ZMod q).val,c) := by
+    rw [show y q = u q (hp q h).1 by simp [y,(hp q h).1]]
+    exact hu q _ (hp q h).2 (hw q h)
+  have hr := Radix.recover_spec b (wide n M p) B (fun q => (z : ZMod q))
+    (fun q => (y q).1) qs hco (fun q h => ⟨(hp q h).1,hq q h,congrArg Prod.fst (hy q h)⟩) hs hk
+  rw [signedCRT_exact _ _ (fun q h => (hp q h).1.ne_zero) _ hs _ z hz (fun _ _ => rfl)] at hr
+  have hc : qs.map (fun q => (y q).2) = qs.map (fun _ => c) :=
+    List.map_congr_left fun q h => congrArg Prod.snd (hy q h)
+  have he : max 1 D = D := max_eq_right hd
+  dsimp only [qs,b,B,D] at hr hc he hl
+  change 0 < divisors (depth o) o.vertices (boards α o v) at hd
+  simp only [screened,he,Radix.generate_eq σ _ hd (WordSieve.bits n M p) (wide n M p) (bound n M p) u y
+    (fun q h => by simp [y,h]),Radix.output_eq,hr,hc,List.map_const',List.sum_replicate,
+    smul_eq_mul,hl,setupColumns,Radix.requests,Nat.add_assoc]
+
+def panelPaths (σ : PrimeTable.Screening) (α : ℕ) (o : Order (Fin n)) (v : Image n)
+    (diag : Bool) (M : ℕ) (ks : List (Weights (Fin n))) (u z : Fin n → ℤ) :=
+  let f := boards α o v
+  screened σ o M (ks.map List.length).sum f (oracle o v f diag ks u z)
+
+theorem panelPaths_spec (σ : PrimeTable.Screening) (α : ℕ) (e : Ready o N v)
+    (diag : Bool) (M : ℕ) (ks : List (Weights (Fin n))) (u z : Fin n → ℤ)
+    (hu : ∀ i, |u i| ≤ (M:ℤ)) (hz : ∀ i, |z i| ≤ (M:ℤ))
+    (hk : ∀ ws ∈ ks, ∀ f ∈ ws, ∀ i, |f i| ≤ (M:ℤ)) :
+    panelPaths σ α o v diag M ks u z =
+      (masked diag N ks u z,setupColumns σ n (divisors (depth o) o.vertices (boards α o v))
+        M (ks.map List.length).sum) := by
+  have hb := masked_bound diag N ks u z M hu hz hk
+  rw [Fintype.card_fin] at hb
+  unfold panelPaths
+  rw [screened_spec σ α e _ _ _ _ 0 hb, Nat.mul_zero, Nat.zero_add]
+  intro q hp hg _
+  let : Fact q.Prime := ⟨hp⟩
+  have ht := count_cast (ZMod q) diag o N _ (capture_holds α e e.tree hg) 0 ks u z
+  simp only [oracle,boards]
+  split
+  · rw [ht]
+  next hn => rw [GridMoments.visit_eq (Nat.le_pow_clog (by decide) _) hn,ht]
+
+end DyadicRank.Cache.Slots
