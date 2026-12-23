@@ -297,6 +297,30 @@ binary objective weights, arithmetic instead contributes polynomial bit
 cost. The reference replay is not an optimized implementation of this
 word-RAM bound. This proves the theorem.
 
+\paragraph{Normalization of a supplied tree.}
+Number the $L\ge1$ bags with each parent before its children and let
+$b$ be the maximum bag size. Check that every vertex occurs and that
+each vertex seen earlier in the traversal and present in the current
+bag also occurs in its parent. Indeed, the path to any earlier bag
+starts through the parent. Conversely, repeated parent steps from
+any occurrence must lead through occurrences to the first one.
+This proves the connectedness test. Assign each graph edge to the
+first bag containing its two ends, rejecting uncovered edges.
+
+Process bags in reverse order. On each child arc first forget the
+child-only vertices and then introduce the parent-only ones. Thus
+no intermediate bag exceeds the larger endpoint size, and every
+vertex common to both endpoints persists throughout. At a leaf
+start from the empty bag. Combine the aligned children by binary
+joins, introduce the owned edges one at a time and finally forget
+the root bag above the original root. The copies of a bag form a
+connected tree, so these operations preserve connectedness and put
+each edge at exactly one instruction. There are at most $2b(L-1)$
+changes on original arcs, $bL+b$ changes at leaves and root,
+$L$ empty leaves, $L-1$ joins and $m$ edge instructions.
+The Python normalizer uses a dictionary for pair ownership and
+materializes the bags. The word bound above uses radix sorting.
+
 \section{Prior context and tightness}
 
 Chaudhary, Sau, and Zehavi,
@@ -627,6 +651,23 @@ At the empty root no ranks are pinned. All active vertices are matched, and for 
 
 The state and transition counts remain $2^{O(t\log(t+2))}\operatorname{poly}(N)$. Every polynomial has degree at most $\lfloor n/2\rfloor$. Coefficients of intermediate tables have polynomial bit length: the underlying signed expression counts at most $2^{O(m+n\log(n+2))}$ partial discrete choices and weak orders, including all visible relative-order refinements. Straight polynomial multiplication and addition preserve the bit bound.
 
+One can also bound temporary coefficients without assuming cancellation.
+Let $D$ count nice nodes and let $C\ge2$ bound the number of local
+choices for fixed child keys, including order extensions. We can take
+$\log C=O((b+1)\log(b+2))$. A history chooses one local branch per
+node, so a subtree of $d$ nodes has at most $C^d$ histories. Each
+contributes one signed monomial. In a join product the pairs of
+child histories are distinct, and different degree splits partition
+these pairs. Partial convolution sums, partial bucket sums and any
+subset surviving best-weight filtering therefore have magnitude at
+most $C^d$. This gives $2+\lceil D\log_2 C\rceil$ signed bits even
+during accumulation. With $B$ bits per input weight, a score needs
+at most $B+\lceil\log_2(m+1)\rceil+1$ bits. Schoolbook arithmetic on
+these integers and on polynomials of degree at most $n$ costs
+polynomial time per branch for a supplied polynomial-size tree.
+For a tree of size $2^{O(t)}n$, polynomial factors in $D$ are
+absorbed in the parameter factor and polynomial graph-size bound.
+
 For ranking and unranking, impose membership or nonmembership on a sequence of input edges, by forbidding the appropriate branch at their introduce-edge node. An edge forbidden as a matching edge must remain present as an unselected edge when both of its endpoints are active. With that proviso the same histogram proof holds, since restricting edge selections does not affect the rank witnesses of any admissible matching. Use successively conditioned counts to rank a target edge indicator in lexicographic order or unrank a specified integer. Each call is within the same width bound and there are only polynomially many calls. Drawing a uniform integer of the desired range and unranking gives exact uniform sampling. At the largest nonzero degree this samples maximum-cardinality matchings without any conditioning on a weight encoded in binary.
 
 \section{Count exact binary-weight optima without interpolating weights}
@@ -638,6 +679,20 @@ For any complete maximum-weight matching and any of its successful rank certific
 \section{Checks and limits}
 
 The companion Python replay implements the signed merge and projection on the same canonical, join-capable tree-decomposition states as the optimizer. It directly compares cardinality histograms, rank/unrank branches, and nonbipartite witnesses against literal induced-perfect-matching enumeration. The independent signed audit checks the tied-cohort equivalence and cancellation separately. The canonical replay verifies 137 cardinality histograms and 113 cardinality unrank queries, plus 32 binary-weight optimal histograms and 62 weighted-optimum unrank queries. The independent signed replay checks 4,241 endpoint graphs and 250 path-order histograms; a separate glue replay checks 120 two-child histograms and 3,913 compatible merged weak orders.
+
+A further audit compares 3,982 complete node tables, including 107
+joins, against direct enumeration of 159,647 partial matching and
+weak-order cells. For each cell it checks selected-edge safety by
+deleting each selected edge in turn and testing threshold reachability
+in the full piece. It reuses the greedy and compression routines to
+name the output key, carrying concrete ranks through the trace.
+The sign is computed once from matching size and the number of
+distinct ranks absent from the output pins. This avoids using the
+local projection signs or interleaving recurrence in the reference
+sum. The comparison includes attainable keys with zero coefficient.
+All 297 root comparisons also passed direct perfect-matching enumeration.
+These finite checks share code for key construction and give no
+general proof of the recurrence.
 
 Lean verifies signed Delannoy and nonempty bridge-subset cancellation,
 the equal-best Cartesian join under a destination bound, and root filtering

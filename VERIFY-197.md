@@ -10,6 +10,40 @@ and [source](preprints/general-urm-treewidth/paper.tex) cover the
 [forest dossier](research/reports/2026-11-29-general-urm-treewidth/README.md)
 and its counting companion, with the canonical reduction in Section 7.
 
+## Successor from e00053e9bd2a
+
+**PARTIAL.** Master `0129199622` was already included. No Lean changes.
+Free space was 100,110,909,440 bytes at preflight and declined below
+the 100 GB floor. The 102 GB build cutoff prevented a fresh trust-zero
+build and replay. The 173-declaration count and axiom results below
+are inherited. The scoped Lean scan against master again found zero
+placeholders, native decisions or axiom declarations.
+
+In the forest dossier, run `python3 -B urm-nice-audit.py` with Python
+3.11. The driver also includes this audit and passed `bash -n`.
+`urm_nice.py` validates a supplied parent-first decomposition, assigns
+edges and emits width-preserving nice instructions. Five invalid inputs
+were rejected. Tests cover the empty graph, all 64 graphs on a single
+four-vertex bag, all 32 edge subsets of two triangles sharing a pair of
+vertices, a three-child join, two parallel paths with private interiors
+and a join with two private branch vertices. Cases use zero weights,
+signed weights including a 101-bit value and, for nonempty edge sets,
+conditioning on the first edge and forbidding the second when present.
+
+All 3,982 node comparisons (107 joins, 147,805 table entries) passed.
+The reference enumerated 159,647 cells, including 7,345 rejected by
+full-piece threshold tests. It computes the whole hidden-rank sign
+directly and compares the maximum and every coefficient for every
+key. It shares matching enumeration, Kruskal and compression with the
+replay. All 297 roots also matched induced perfect-matching enumeration.
+The six older standalone audits were not rerun. These tests do not
+constitute kernel verification.
+
+The paper adds the normalization argument and a temporary bit bound
+by counting implementation histories. Two cached Tectonic renders with
+`SOURCE_DATE_EPOCH=1797897600` agreed on the 14-page PDF, SHA-256
+`52c0573b2bc9e0f2174aa566973552d0c306d1762bfeb0d5bf49a18217e3dea3`.
+
 ## Successor from 93ebda0c5c66
 
 **PARTIAL.** Master `0129199622` was already included. Eight modules
@@ -351,7 +385,7 @@ custom axiom declarations. Two cached Tectonic renders produced the same
 
 ## Remaining scope
 
-Connect the candidate enumeration to valid reachable rows, build the
+In Lean, connect the candidate enumeration to valid reachable rows, build the
 actual exposed token sets and child maps, and implement the complete
 node transitions including deterministic compression, tie conventions,
 canonical naming, matching, coverage, selection and projected incidence.
@@ -364,7 +398,7 @@ Construct the signed DP cells with their join and projection maps.
 Identify the generated root fibers with the recursive bridge histories
 and prove that the DP computes the conditioned sums, including equal-best
 filtering. The reference count enumerates matchings classically. The
-unranking proof does not generate random bits. Decomposition construction,
-end-to-end bit costs, linear backtracking and ETH transfer also remain
+unranking proof does not generate random bits. Finding a decomposition from the graph,
+verifying normalization, end-to-end bit costs, linear backtracking and ETH transfer also remain
 outside this proof. The external lower bound and general-graph question
 are in [Philip and Vågset, Table 1 and Section 5](https://arxiv.org/html/2603.05406v2#S5).
