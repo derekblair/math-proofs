@@ -38,4 +38,29 @@ theorem census_opt (score : Choice V → ℕ) (k : ℕ) :
     (census G t).sup score ≤ k ↔ ∀ m, URM G m → score m ≤ k := by
   simp only [Finset.sup_le_iff,census_spec G t ok all graph sym]
 
+theorem prefix_count (A : Finset V) (rs : List (Finset (L × L))) :
+    ((census G t).filter fun m => m.1 = A ∧
+      rs <+: stream (extend m.1 m.2) t).card =
+      Nat.card {m : Choice V // URM G m ∧ m.1 = A ∧
+        rs <+: stream (extend m.1 m.2) t} := by
+  simpa only [decide_eq_true_eq] using census_count G t ok all graph sym
+    (fun m => decide (m.1 = A ∧ rs <+: stream (extend m.1 m.2) t))
+
+/-- Index the filtered census in any supplied total order. -/
+noncomputable def indexing [LinearOrder (Choice V)] (ok : t.Valid) (all : t.support = Set.univ)
+    (graph : G = t.edge) (sym : ∀ ⦃x y⦄, G x y → G y x) (keep : Choice V → Bool) :
+    Fin ((census G t).filter fun m => keep m = true).card ≃
+      {m : Choice V // URM G m ∧ keep m = true} := by
+  let s := (census G t).filter fun m => keep m = true
+  have h : ∀ m, m ∈ s ↔ URM G m ∧ keep m = true := fun m => by
+    rw [Finset.mem_filter,census_spec G t ok all graph sym]
+  exact (s.orderIsoOfFin rfl).toEquiv.trans
+    ⟨fun m => ⟨m.val,(h _).mp m.property⟩,fun m => ⟨m.val,(h _).mpr m.property⟩,
+      fun _ => rfl,fun _ => rfl⟩
+
+theorem one_ticket [LinearOrder (Choice V)] (keep : Choice V → Bool)
+    (m : {m : Choice V // URM G m ∧ keep m = true}) :
+    ∃! i, indexing G t ok all graph sym keep i = m :=
+  (indexing G t ok all graph sym keep).bijective.existsUnique m
+
 end URMPortEncoding.Machine
