@@ -67,15 +67,22 @@ private theorem fits_flat (hu : csize u ≤ n) (f : State → List Word)
     obtain ⟨_, rfl⟩ := hb
     exact ⟨(csize_le_of_mem hs).trans hu, best_length _ (h s)⟩
 
-theorem fits_combine (hu : csize u ≤ n) (ht : Fits n m t) {c : Rows} (hc : Fits n m c) :
-    Fits n (m+1) (combine u t (shrink c)) := by
+/-- Combining only needs a word bound on the right, even for an expanded table. -/
+theorem fits_combine_words (hu : csize u ≤ n) (ht : Fits n m t) {c : Rows}
+    (hc : ∀ p ∈ c, p.2.length ≤ m) : Fits n (m+1) (combine u t c) := by
   apply fits_flat hu
   intro s b hb
   obtain ⟨e,he,hb⟩ := List.mem_flatMap.mp hb
   obtain ⟨r,hr,rfl⟩ := List.mem_map.mp hb
-  obtain ⟨p,hp,rfl⟩ := List.mem_map.mp (List.mem_filter.mp hr).1
   rw [add_length]
-  exact Nat.succ_le_succ (max_le (ht.2 e he).2 (hc.2 p hp).2)
+  exact Nat.succ_le_succ (max_le (ht.2 e he).2 (hc r (List.mem_filter.mp hr).1))
+
+theorem fits_combine (hu : csize u ≤ n) (ht : Fits n m t) {c : Rows} (hc : Fits n m c) :
+    Fits n (m+1) (combine u t (shrink c)) := by
+  apply fits_combine_words hu ht
+  intro r hr
+  obtain ⟨p,hp,rfl⟩ := List.mem_map.mp hr
+  exact (hc.2 p hp).2
 
 theorem fits_introduce (hu : csize u ≤ n) (ht : Fits n m t) {w : Word}
     (hw : w.length ≤ m) (i j : ℕ) : Fits n (m+1) (introduce w u i j t) := by
