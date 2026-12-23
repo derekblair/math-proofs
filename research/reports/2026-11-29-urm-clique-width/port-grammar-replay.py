@@ -3,6 +3,7 @@
 from collections import Counter
 from itertools import combinations, permutations
 from random import Random
+from urm_records import InvalidRecord, decode, encode, evaluate
 
 
 def leaves(t):
@@ -112,10 +113,53 @@ def check(t):
     count=Counter(m for p,m in progs if not p and m<=es and hereditary_bridge(es,m))
     brute={m for m in ordinary_matchings(es) if unique(es,m)}
     assert count==Counter({m:1 for m in brute}), (t,es,count,brute)
+    for ports, matching in progs:
+        active, records = encode(t, matching)
+        state = evaluate(t, active.union(ports), records)
+        assert state.edges == es and state.pairs == matching
+        assert set(state.ports.values()) == set(ports)
+    recovered = set()
+    for matching in ordinary_matchings(es):
+        try:
+            result = decode(t, *encode(t, matching))
+        except InvalidRecord:
+            assert matching not in brute
+            continue
+        assert result == matching
+        if unique(es, result):
+            recovered.add(result)
+    assert recovered == brute
     return len(progs),len(brute)
 
 
+def negative_cases():
+    a, b, c = ('v',0,0), ('v',1,1), ('v',2,2)
+    t = ('u',a,b)
+    triple = ('u',a,('u',b,c))
+    for term, covered, records in [
+        (t, set(), []), (t, set(), [set(), set()]), (t, {3}, [set()]),
+        (t, {0}, [{(0,1)}]), (('u',a,a), set(), [set()]),
+        (('u',a,('v',1,0)), {0,1}, [set()]),
+        (('r',0,1,t), {0,1}, [set()]),
+        (triple, {0,1,2}, [set(), {(0,1),(0,2)}]),
+        (('u',('u',b,c),a), {0,1,2}, [set(), {(1,0),(2,0)}]),
+    ]:
+        try:
+            evaluate(term, covered, records)
+        except InvalidRecord:
+            continue
+        raise AssertionError((term, covered, records))
+    for records in [[set()], [{(0,1)}]]:
+        try:
+            decode(t, {0,1}, records)
+        except InvalidRecord:
+            continue
+        raise AssertionError(records)
+    assert decode(('j',0,1,t), {0,1}, [{(0,1)}]) == {(0,1)}
+
+
 def main():
+    negative_cases()
     rng=Random(519221)
     z=[0,0]
     exprs=0
