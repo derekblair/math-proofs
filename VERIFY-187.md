@@ -380,6 +380,15 @@ The [research report](research/reports/2026-11-29-hasse-vertex-cover-fpt/) also 
 
 Started clean at `228f99a81e0c`, containing current master `0129199622`. Both tranche 22 drafts compiled unchanged in a fresh directory with Lean 4.35.0, `-j2 --trust=0 -DwarningAsError=true`, reusing prior objects for unchanged imports. Single-threaded `leanchecker -v HasseCellIndex HasseSlotReturn` passed. The combined audit checked 206 modules, 10,080 stored entries, 10,059 declarations and 6,189 theorem entries using only `Classical.choice`, `Quot.sound` and `propext`.
 
+The cached sources for all 204 earlier modules matched the checkout. In [HasseSlotTraversal](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseSlotTraversal.lean), `collected` describes the already returned suffix at each slot counter. The step from $i+1$ to $i$ prepends the numerator of child $i$ to that suffix. The induction in `traverseSlots` charges each slot at most `slotCharge`, including descent, deposit, restoration and dispatch. It leaves the complete block in increasing slot order above the older records. It requires the tagged child traces, a ready call with targets in range and a continuation from the completed block. It does not construct a recursive frame invariant.
+
+The page 4 scope note records slot restoration and indexed access. Two cached, untrusted Tectonic runs with `SOURCE_DATE_EPOCH=1797897600` produced identical four-page PDFs.
+
+| File | SHA-256 |
+| --- | --- |
+| paper.tex | `3f4a92bd48ad74dc17a0b298f74630d173d4f160d99970d004fca5d8dffbed99` |
+| paper.pdf | `cfa604a46395c2d231b62913f1403fd19304db54e5d2ac849f19af1dee1fe56b` |
+
 ## Tranche 22 — unverified work in progress
 
 Started clean at `0892c01d2bf2` with master `0129199622` already included. The last verified results are those of tranche 21. The following two additional modules at `d7077e1b8d` are drafts. They add 193 lines with ten public theorem statements and one private helper. The audit driver now includes both modules and requests the ten public axiom reports.
