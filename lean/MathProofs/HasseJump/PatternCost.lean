@@ -200,7 +200,7 @@ theorem grow_size (Q : Finset V) (n : ℕ) (E : Network V) (R : List V)
 
 abbrev Port := ℕ × Bool
 
-private theorem pts_portEq {X Y : α → Port} (x : PTS M X) (y : PTS M Y) :
+theorem pts_portEq {X Y : α → Port} (x : PTS M X) (y : PTS M Y) :
     PTS M fun a => decide (X a = Y a) := by
   refine ((PTS.eq' x.fst' y.fst').and' (PTS.cond' x.snd' y.snd' y.snd'.not')).of_eq
     fun a => ?_
