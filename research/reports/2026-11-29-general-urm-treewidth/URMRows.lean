@@ -56,7 +56,7 @@ theorem rows_complete (a d : Fin b → Bool) (p : Fin m → Vertex b n × Vertex
 
 theorem rows_card (b n m : ℕ) :
     (rows b n m).card = 2^b * (2^b * (((b+n)*(b+n))^m * (2^m * (b+m+1)^(b+m)))) := by
-  simp [rows,Row,Token,Vertex,Fintype.card_fun]
+  simp [rows,Row,Token,Vertex]
 
 end URMForestLift.Reduction.Summary.Bits
 #print axioms URMForestLift.Reduction.Summary.Bits.indexRank_le
