@@ -376,6 +376,15 @@ Tranche 16 supplies the empty branch of the single-point solver on the shared ba
 
 The [research report](research/reports/2026-11-29-hasse-vertex-cover-fpt/) also discusses jump profiles, modular width and other applications. The audit includes the Lean lemmas in both report trees. This receipt concerns the Hasse vertex-cover counting headline only.
 
+## Tranche 22 — unverified work in progress
+
+Started clean at `0892c01d2bf2` with master `0129199622` already included. The last verified results are those of tranche 21. The following two additional modules at `d7077e1b8d` are drafts. They add 193 lines with ten public theorem statements and one private helper. The audit driver now includes both modules and requests the ten public axiom reports.
+
+* [HasseSlotReturn](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseSlotReturn.lean) splits the slot counter at a tagged cell call. The proposed cell handler restores multiplicities after deposit, then dispatches the next slot or consumes the delimiter and passes control to a supplied offset continuation. `slotSegment` assumes a child trace and a remaining segment.
+* [HasseCellIndex](research/reports/2026-11-29-hasse-vertex-cover-fpt/HasseCellIndex.lean) uses the unary product flow to form `a*M+k` on stack 27 before reading or writing either bank. This requires the block number on stack 31 and the slot on stack 27. Computing the rank of an accepted offset and matching the deposit order to this layout are open.
+
+Free space fell below the predecessor's 100 GiB build cutoff. No compilation, replay, combined audit or paper build ran for this tranche. The scan of 208 changed Lean files against master found only two English uses of “admit” in comments and the audit diagnostic mentioning “axiom”. The four-page manuscript and PDF retain the scope and hashes recorded below. Resume with a fresh trust-zero build and replay of `HasseCellIndex HasseSlotReturn` after tranche 21, then rerun the combined audit. The remaining obligations above still apply.
+
 ## Tranche 21 verification
 
 Started clean at `aa5e76f9e011`, already containing master `0129199622`. Proof head `ff91003cd7` adds five modules, 415 lines and 19 named theorems. Append `HasseContinuation HasseRecursiveCall HasseScalarReturn HasseReturnInduction HasseCellBank` to tranche 20 in that order. Lean 4.35.0 compiled the five in an empty directory with `-j2 --trust=0 -DwarningAsError=true` under the shared lock. Single-threaded `leanchecker -v` replayed all five. The objects matched the development build byte for byte. All 199 reused dependency sources matched the cached copies. The five sources and audit matched their fresh copies. Historical executable checks and replay of unchanged dependencies were not repeated.
