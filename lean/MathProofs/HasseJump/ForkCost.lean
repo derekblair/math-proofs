@@ -30,8 +30,8 @@ theorem forkSplit_eq (xs : List ℕ) (g : List (List Bool)) (k : ℕ) (d b : Lis
     · exact (List.mem_filter.mp (List.mem_of_mem_take (List.mem_toFinset.mp m))).1
   have order : listing xs (markList xs k d b).toFinset = markList xs k d b := by
     rw [eq,markList_eq xs k d b hb]
-  unfold forkSplit
-  rw [chooseSplit_terminalCut xs g k d _ hd (nd.filter _) order _ (fun p => cutList_eq _ _ _ _),eq]
+  simp only [forkSplit]
+  rw [chooseSplit_terminalCut xs g k d (markList xs k d b) hd (nd.filter _) order (trialPorts xs g k d (markList xs k d b)) (fun p => cutList_eq _ _ _ _),eq]
 
 theorem pts_forkSplit {L D B : α → List ℕ} {G : α → List (List Bool)} {K N : α → ℕ}
     (l : PTS M L) (g : PTS M G) (k : PTS M K) (d : PTS M D) (b : PTS M B)
@@ -62,7 +62,8 @@ theorem unpad {β : Type} [Code β] {K : α → ℕ} {f : α → β}
   let pack : α → Padded K := fun a =>
     ⟨(a,powF 3 (4*K a+1)),by simp [powF_eq]⟩
   have r := M.recode (M.pair ri (M.comp ra rp)) (g := pack) fun _ => rfl
-  refine ⟨_,M.comp r rf,?_⟩
+  have run := M.comp r rf
+  refine ⟨_,run,?_⟩
   let S := fun a => 3^(4*K a+1) + csize a
   have s : PolyIn S S := PolyIn.self
   have c : PolyIn (fun a : α => csize a) S := s.mono fun _ => Nat.le_add_left _ _

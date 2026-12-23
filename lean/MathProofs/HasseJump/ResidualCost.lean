@@ -119,7 +119,7 @@ theorem down_spec (Q : List Port) (l : List ℕ) (E : Network Port) (R : List Po
     subst E
     rw [grow]
     cases hs : R.find? (fun x => decide (x ∈ Q.toFinset)) <;>
-      simp [interpret,finish,hs,restore]
+      simp only [List.foldl_nil,interpret,finish,hs,restore] <;> rfl
   | cons i l ih =>
     rw [List.foldl_cons,List.length_cons,grow]
     cases hs : R.find? (fun x => decide (x ∈ Q.toFinset)) with
@@ -128,7 +128,7 @@ theorem down_spec (Q : List Port) (l : List ℕ) (E : Network Port) (R : List Po
         induction u with
         | nil => rfl
         | cons j u hu => rw [List.foldl_cons]; simp only [down,hs]; exact hu
-      simp [down,hs,halt,finish,interpret,restore]
+      simp only [down,hs,halt,finish,interpret,restore]; rfl
     | none =>
       cases he : E.find? (crosses R.toFinset) with
       | none =>
@@ -136,7 +136,7 @@ theorem down_spec (Q : List Port) (l : List ℕ) (E : Network Port) (R : List Po
           induction u with
           | nil => rfl
           | cons j u hu => rw [List.foldl_cons]; simp only [down,hs,he]; exact hu
-        simp [down,hs,he,halt,finish,interpret,restore]
+        simp only [down,hs,he,halt,finish,interpret,restore]; rfl
       | some e =>
         have m := List.mem_of_find?_eq_some he
         have b : (E.erase e).length ≤ l.length := by
@@ -200,7 +200,7 @@ theorem loop_spec (P Q : List Port) (l : List ℕ) (E : Network Port) :
   | nil => simp [cut]
   | cons i l ih =>
     rw [List.length_cons,cut,← search_spec,List.foldl_cons]
-    unfold advance interpret
+    simp only [advance,interpret,Bool.cond_true]
     cases h : (search P Q E).1 with
     | true => exact ih _
     | false =>
@@ -234,7 +234,7 @@ theorem loop_size (P Q : List Port) (l : List ℕ) (E : Network Port) :
     | false =>
       have := csize_bool_le false
       have := reached_size P Q E
-      simp only [cond_false,cond_true,frozen,csize_prod,csize_nil]
+      simp only [Bool.cond_false,Bool.cond_true,frozen,csize_prod,csize_nil]
       omega
 
 def cutList (P Q : List Port) (n : ℕ) (E : Network Port) :=
