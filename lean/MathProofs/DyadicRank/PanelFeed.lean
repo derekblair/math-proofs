@@ -1,7 +1,77 @@
 import MathProofs.DyadicRank.PanelSlots
 
-/-! Uniform feeds for the panel ballot, with the determinant still supplied. -/
+/-! Uniform feeds for the panel ballot, including the signed determinant. -/
 noncomputable section
+namespace DyadicRank.Bits
+open Sparse
+variable {I J : Type} [Fintype J] [DecidableEq I] [DecidableEq J]
+
+/-- One Gram reduction and elimination per supplied prime, including singular images. -/
+def divisorTrial (b k : ℕ) (R : I → Finset J) (s : Finset I) (p : ℕ) : ℕ × ℕ :=
+  if hp : p.Prime then
+    let t := gramDetWords b k p hp R s
+    (t.1,(gramWords b k p hp R s).2 + t.2)
+  else (0,0)
+
+def divisorRun (R : I → Finset J) (s : Finset I) : ℤ × ℕ :=
+  let b := wordWidth s.card (limit J)
+  let k := Nat.clog 2 (limit J+1)
+  let B := Gram.cap s.card (limit J)
+  let qs := moduli 1 B
+  let t := divisorTrial b k R s
+  let z := Radix.recover b (b*qs.length+1) B (fun p => (t p).1) qs
+  (z.1,(qs.map fun p => (t p).2).sum + z.2)
+
+def divisorBudget (J : Type) [Fintype J] (d : ℕ) :=
+  let b := wordWidth d (limit J)
+  let k := Nat.clog 2 (limit J+1)
+  let l := (moduli 1 (Gram.cap d (limit J))).length
+  l * (d*d*(4*(b+1)*k) + 3*d^3*perCube b k) + tableEntryColumns b l
+
+theorem divisorRun_spec (R : I → Finset J) (s : Finset I) :
+    (divisorRun R s).1 = (gram R s).det ∧ (divisorRun R s).2 ≤ divisorBudget J s.card := by
+  let b := wordWidth s.card (limit J)
+  let k := Nat.clog 2 (limit J+1)
+  let B := Gram.cap s.card (limit J)
+  let qs := moduli 1 B
+  let t := divisorTrial b k R s
+  let u := fun p => ((gram R s).det : ZMod p)
+  obtain ⟨_,co,hp,hs⟩ := moduli_spec 1 B Nat.one_pos
+  have hb (p : ℕ) (h : p ∈ qs) : p ≤ 2^b := prime_fits_of _ _ _ _ le_rfl h
+  have ht (p : ℕ) (h : p ∈ qs) : (t p).1 = (u p).val ∧
+      (t p).2 ≤ s.card*s.card*(4*(b+1)*k) + 3*s.card^3*perCube b k := by
+    have pr := (hp p h).1
+    obtain ⟨he,hc⟩ := gramDetWords_spec b k pr (hb p h) R s (gram_lt R s)
+    have hg := (gramWords_spec b k pr (hb p h) R s (gram_lt R s)).2
+    simp only [t,divisorTrial,dif_pos pr,he,hg]
+    exact ⟨congrArg ZMod.val (Int.cast_det _).symm, Nat.add_le_add le_rfl
+      (hc.trans (detCost_le b k _))⟩
+  have hk := (Radix.product_fits b qs hb).trans_lt
+    (Nat.pow_lt_pow_right (by decide : 1 < 2) (Nat.lt_succ_self _))
+  have hr := Radix.recover_spec b _ B u (fun p => (t p).1) qs co
+    (fun p h => ⟨(hp p h).1,hb p h,(ht p h).1⟩) hs hk
+  have hd := Gram.det_bound (gram R s) (limit J) (gram_bound R s)
+  rw [Fintype.card_coe] at hd
+  rw [signedCRT_exact qs co (fun p h => (hp p h).1.ne_zero) B hs u _ hd
+    (fun _ _ => rfl)] at hr
+  unfold divisorRun
+  dsimp only
+  rw [hr]
+  refine ⟨rfl,Nat.add_le_add ?_ le_rfl⟩
+  change (qs.map fun p => (t p).2).sum ≤ qs.length * _
+  suffices ∀ l : List ℕ, l ⊆ qs → (l.map fun p => (t p).2).sum ≤
+      l.length * (s.card*s.card*(4*(b+1)*k) + 3*s.card^3*perCube b k) from
+    this qs (List.Subset.refl _)
+  intro l hl
+  induction l with
+  | nil => simp
+  | cons p l ih =>
+    rw [List.map_cons,List.sum_cons,List.length_cons,Nat.succ_mul,add_comm]
+    exact Nat.add_le_add (ih (fun _ hm => hl (List.mem_cons_of_mem _ hm)))
+      (ht p (hl List.mem_cons_self)).2
+
+end DyadicRank.Bits
+
 namespace DyadicRank.Cache.Slots
 open Arena Route Sparse Hier
 variable {n : ℕ} {h : Heap n} {p : ℕ} {N : Input n} {xs ys : List (Fin n)}
@@ -9,11 +79,10 @@ variable {n : ℕ} {h : Heap n} {p : ℕ} {N : Input n} {xs ys : List (Fin n)}
 def chosenRun (α : ℕ) (h : Heap n) (p : ℕ) (xs : List (Fin n)) : Panel xs × ℕ :=
   let z := chosen h p xs
   let s := keys z.ids
-  let m := decode (rowOrder xs) (winnerOrder z) (rectangleWords h p xs z)
-  let g := restrictRows s m
+  let g := Bits.divisorRun (supports h p xs) s
   let b := spanBits n s.card
   let u := Bits.uniformTable α (supports h p xs) s
-  (⟨z,bias b g.det,pack (rowOrder xs) (winnerOrder z) (fun i j => bias b (u.1 i j))⟩,u.2)
+  (⟨z,bias b g.1,pack (rowOrder xs) (winnerOrder z) (fun i j => bias b (u.1 i j))⟩,u.2 + g.2)
 
 theorem chosenRun_spec (α : ℕ) (t : Index h p (panel N xs ys).1) :
     let z := chosen h p xs
@@ -22,15 +91,17 @@ theorem chosenRun_spec (α : ℕ) (t : Index h p (panel N xs ys).1) :
     let k := Nat.clog 2 (limit (Fin n)+1)
     let qs := moduli 1 (radius (Fin n) s.card)
     (chosenRun α h p xs).1 = store h p xs ∧
-    (chosenRun α h p xs).2 ≤ Bits.uniformBudget xs.toFinset.card s.card b k qs.length α := by
+    (chosenRun α h p xs).2 ≤ Bits.uniformBudget xs.toFinset.card s.card b k qs.length α +
+      Bits.divisorBudget (Fin n) s.card := by
   simp only [chosenRun,store,supports_eq t]
   generalize chosen h p xs = z
   let R := support N xs.toFinset ys.toFinset
   have hm := rectangleWords_eq t z
   obtain ⟨he,hc⟩ := Bits.uniformTable_spec α R (keys z.ids)
-  refine ⟨?_,by simpa only [Fintype.card_coe] using hc⟩
-  unfold R at he
-  simp only [slotBoard,he,hm]
+  obtain ⟨hv,hd⟩ := Bits.divisorRun_spec R (keys z.ids)
+  refine ⟨?_,by simpa only [Fintype.card_coe] using Nat.add_le_add hc hd⟩
+  unfold R at he hv
+  simp only [slotBoard,he,hm,hv]
   rfl
 
 theorem chosenRun_read (α : ℕ) (t : Index h p (panel N xs ys).1) :
