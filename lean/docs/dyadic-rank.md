@@ -219,6 +219,11 @@ Import `MathProofs.DyadicRank`. All results except the four-cycle block lemmas a
 | [PanelOrder](../MathProofs/DyadicRank/PanelOrder.lean) | PanelDet.halves_spec, shuffle_sign, combined_le | Recover the ordered halves and count permutation sign operations. |
 | [PanelLedger](../MathProofs/DyadicRank/PanelLedger.lean) | PanelVote.run_ok | Charge reductions, support flags and carry comparisons across the prime list. |
 | [PanelSlots](../MathProofs/DyadicRank/PanelSlots.lean) | Cache.panelTree_basis, Cache.Slots.store_spec | Transport positional winners through recursive merges and read back their signed board. |
+| [PanelTraffic](../MathProofs/DyadicRank/PanelTraffic.lean) | PanelDet.priced_le, Cache.gather_array | Count index movement and gather winners stably from positional flags. |
+| [PanelFeed](../MathProofs/DyadicRank/PanelFeed.lean) | Cache.Slots.chosenRun_spec | Fill signed coefficient boards by the uniform table algorithm. |
+| [PanelArchive](../MathProofs/DyadicRank/PanelArchive.lean) | Cache.Slots.capture_bounds, capture_holds | Bound the actual determinant product and reopen the selected boards at safe primes. |
+| [PanelSolve](../MathProofs/DyadicRank/PanelSolve.lean) | Cache.Slots.screened_spec, panelPaths_spec | Reconstruct the signed masked sum with the panel exclusion product. |
+| [PanelInject](../MathProofs/DyadicRank/PanelInject.lean) | Cache.Slots.panelInject_spec, panelCopies_spec | Share the selected boards across leaves and normalize the unit-weight count. |
 | [RankCertificate](../MathProofs/DyadicRank/RankCertificate.lean) | RankCertificate.complete, check_iff, inspect_ok | Check both rank inequalities, settle large deficits and fall back to general elimination. |
 | [RankSetup](../MathProofs/DyadicRank/RankSetup.lean) | Rank48.generate_eq, auxiliary_spec, binaryProduct_ok | Generate coefficient words and the auxiliary prime for binary products. |
 | [PivotGuard](../MathProofs/DyadicRank/PivotGuard.lean) | SevenWords.accepts_iff, adaptive_ok, Rank48.guardedCost_le | Test the leading pivots recursively and bound the accepted branch. |

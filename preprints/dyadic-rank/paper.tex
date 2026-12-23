@@ -2657,7 +2657,105 @@ their inputs. Induction proves the basis property at every node
 (\code{panelTree\_basis}). The signed board for this selection
 reads back the Gram determinant and the integer projection table
 (\code{Slots.store\_spec}). This board uses the mathematical
-adjugate. Substitution in the uniform traversal, including the
-exclusion product for the new bases, remains open.
+adjugate. Sections 44 and 45 give the uniform feed and use the
+resulting boards in both traversals.
+\endgroup
+\page{Index movement and uniform feeds}
+\begingroup\small
+\head{One exchange.}
+Let $n\le 2^w$ and $x,y\in\{0,\ldots,n-1\}$.
+The comparison of Section 6 applied in both orders returns
+two clear flags exactly when $x=y$. Charge $2w$ columns
+and two gates for the disjunction and its negation.
+To exchange values $i,j$ in a permutation table, compare each
+entry with both values, selecting $j$ on a match with $i$,
+then $i$ on a match with $j$, and retaining the entry otherwise.
+This also handles $i=j$. Three word reads, two selections and
+one write add $6w$ to the two tests, giving $10w+4$ units
+per entry (\code{exchange\_spec}).
+
+\head{A complete schedule.}
+For a side $D$, reserve one flag read and one index write at
+every position of each of the two scans. At each parity step
+read two indices, test equality and reserve one bit update.
+Including the full table sweep at every step gives
+\[
+  2D(w+1)+D\bigl[D(10w+4)+4w+3\bigr].
+\]
+This is at most $(5w+2)[2D+D(2D+2)]$. The two children
+use the same width, so the recursion costs at most
+$(5w+2)I(m)$ for $D=2^m$. Thus the additional allowance
+for both determinants is at most $16(5w+2)D^2$
+(\code{priced\_le}). The bound counts columns, gates and
+payload transfers together. It does not price addresses,
+allocation or loop control.
+
+\head{Stable gathering.}
+For a duplicate-free candidate array, the position map is a
+bijection onto its keys. A key belongs to the transported
+winning set exactly when its position carries a winning flag.
+Reading in position order therefore gives the same list as
+filtering by key membership. Reserving a flag read and a read
+and write of an $a$-bit key costs $d(2a+1)$ for $d$ candidates
+(\code{gather\_array}). This assumes the positional flags.
+
+\head{Uniform feeds.}
+For the winning identifiers of Section 43, evaluate the uniform
+table on the cached supports and pack it in winner order.
+The signed board agrees with the mathematical board entry for
+entry. The table counter satisfies \code{uniformBudget} at
+the selected cardinality (\code{chosenRun\_spec}).
+The determinant is still supplied by its mathematical definition.
+\endgroup
+\page{Screening the selected boards}
+\begingroup\small
+\head{Why the basis matters.}
+Consider the four binary rows $0001,0011,0101,0110$.
+The first three and the last three span the same rational
+space, but their Gram determinants are $1$ and $4$.
+A screen allowing characteristic two for the first basis
+would permit division by zero for the second.
+
+\head{Local certificate.}
+Let $A$ be a sibling block and $U$ any basis of its rows
+selected from the block. Put $G=UU^\top$, $g=\det G$ and
+$T=AU^\top\operatorname{adj}(G)$. Over the rationals $G$
+has full rank and $A=CU$ for some $C$. Consequently
+$g\ne0$ and $TU=gA$ over the integers
+(\code{BasisFor.factor}). This includes the empty basis.
+The board supplies precisely $T$ and $g$. For any prime
+coprime to $|g|$, opening the board and dividing by $g$
+therefore recovers each entry on the two shores.
+
+\head{One product.}
+At a leaf take $D=1$. At each split multiply the two child
+products by the absolute determinants of both directed boards.
+For depth $d$ and list length $S$,
+\[
+ D>0,\qquad \lceil\log_2 D\rceil\le
+ dS\bigl(\lceil\log_2 n\rceil+\lceil\log_2\max(1,n)\rceil\bigr).
+\]
+Indeed each determinant satisfies the row bound of Section 13
+using at most its source length. The lengths add to $S$.
+Coprimality descends to both children and both boards,
+so the opened hierarchy represents the host at every admitted
+prime (\code{capture\_bounds}, \code{capture\_holds}).
+
+\head{Signed outputs.}
+The bound on $D$ preserves the prime and accumulator widths.
+For radius $B=(nM)^{2+p}$ take
+$L=\lceil\log_2(2B+1)\rceil$ screened primes. The grid visit
+when $16\ne0$ in the field and the ordinary visit otherwise
+both give the masked sum modulo the prime. For paths, $p$ counts
+internal roles. For injections, $p$ counts middle vertices and
+all sieve leaves share the opened hierarchy. Mixed-radix recovery
+returns the signed answer. Its counter with screening is
+\code{setupColumns} for paths. For injections add $L$ times
+\code{WordSieve.columns} for reductions and sieve arithmetic.
+On a simple host with unit weights and $p\ge3$, division by
+$2p!$ gives the edge-set count with zero remainder
+(\code{panelCopies\_spec}). These counters exclude constructing
+the archive, forming $D$ and evaluating the leaves. The full
+bit-time bound remains open.
 \endgroup
 \end{document}
