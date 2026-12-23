@@ -205,12 +205,14 @@ variable [Fintype V] {t : ℕ}
 def terminalSchedule (t : ℕ) := buildWith xs (terminalCut xs G) (t+1) xs.length xs.toFinset ∅
 
 include tot nd in
-theorem terminalSchedule_recovery (lt : V → V → Prop) [DecidableRel lt] [IsStrictOrder V lt]
+theorem terminalSchedule_optimal (lt : V → V → Prop) [DecidableRel lt] [IsStrictOrder V lt]
     (hw : TreewidthLE (Covers lt) t) :
     let s := terminalSchedule xs (Covers lt) t
     (∃ n ≤ xs.length, s.Fits (5*(t+1)+1) n) ∧
-    ∀ w, recover lt s xs w ∈ exts lt univ ∧
-      ∀ v ∈ exts lt univ, bumpWeight lt w v ≤ bumpWeight lt w (recover lt s xs w) := by
+    ∀ wt, ∃ u ∈ exts lt univ,
+      score (s.eval wt (coversB lt)) = selectionWeight wt (selOf lt (posUnder u)) ∧
+      ∀ v ∈ exts lt univ, selectionWeight wt (selOf lt (posUnder v)) ≤
+        score (s.eval wt (coversB lt)) := by
   obtain ⟨D⟩ := hw
   obtain ⟨r,h⟩ := complete (Covers lt) t D
   have eq : xs.toFinset = univ := by ext x; simp [tot]
@@ -222,6 +224,16 @@ theorem terminalSchedule_recovery (lt : V → V → Prop) [DecidableRel lt] [IsS
     (t := t) (terminalCut xs (Covers lt))
     (fun D W wd _ => terminalCut_good xs (Covers lt) tot nd h D W wd) xs.length univ ∅
     (empty_subset _) (by simp) size.le
-  exact ⟨⟨n,hn.trans size.le,fit⟩,recover_of_optimal lt (optimal_of_correct ok) xs nd tot⟩
+  exact ⟨⟨n,hn.trans size.le,fit⟩,optimal_of_correct ok⟩
+
+include tot nd in
+theorem terminalSchedule_recovery (lt : V → V → Prop) [DecidableRel lt] [IsStrictOrder V lt]
+    (hw : TreewidthLE (Covers lt) t) :
+    let s := terminalSchedule xs (Covers lt) t
+    (∃ n ≤ xs.length, s.Fits (5*(t+1)+1) n) ∧
+    ∀ w, recover lt s xs w ∈ exts lt univ ∧
+      ∀ v ∈ exts lt univ, bumpWeight lt w v ≤ bumpWeight lt w (recover lt s xs w) := by
+  obtain ⟨fit,opt⟩ := terminalSchedule_optimal xs tot nd lt hw
+  exact ⟨fit,recover_of_optimal lt opt xs nd tot⟩
 
 end HasseJump.Frontier

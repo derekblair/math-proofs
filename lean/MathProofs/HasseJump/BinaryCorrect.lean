@@ -16,7 +16,7 @@ private theorem pairs_map (n : ℕ) : (pairs n).map indices = decisions n := by
   rw [← hv]
   simp only [List.map_map, List.product, List.map_flatMap, List.flatMap_map, Function.comp_def, indices]
 
-private theorem read_cell (r : Matrix) (i j : Fin n) :
+theorem read_cell (r : Matrix) (i j : Fin n) :
     value (weight (tagged n r) (i.val,j.val)) =
       refineWeights (scores n r) (pairs n) (i,j) := by
   unfold weight tagged

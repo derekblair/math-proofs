@@ -55,33 +55,44 @@ theorem map_realize {V : Type} [DecidableEq V] (g : V → ℕ) (inj : Function.I
 
 def vertices (x : Job) := finish x.1.val.1.code (answer x)
 
-theorem vertices_correct (x : Job) :
-    let P := x.1.val.1.code
-    ∃ w ∈ exts P.rel univ, vertices x = w.map Fin.val ∧
-      ∀ z ∈ exts P.rel univ, bumpWeight P.rel (scores P.N x.2) z ≤
-        bumpWeight P.rel (scores P.N x.2) w := by
-  let P := x.1.val.1.code
-  have : IsStrictOrder _ P.rel := x.1.val.1.isPoset
-  obtain ⟨u,hu,ans,opt⟩ := answer_correct x
+theorem finish_correct (p : Poset) (r : Matrix) (bits : List Bool)
+    (ansOpt : ∃ u ∈ exts p.code.rel univ, bits =
+      ((pairs p.code.N).map fun e => selOf p.code.rel (posUnder u) e.1 e.2) ∧
+      ∀ z ∈ exts p.code.rel univ, bumpWeight p.code.rel (scores p.code.N r) z ≤
+        bumpWeight p.code.rel (scores p.code.N r) u) :
+    let P := p.code
+    ∃ w ∈ exts P.rel univ, finish P bits = w.map Fin.val ∧
+      ∀ z ∈ exts P.rel univ, bumpWeight P.rel (scores P.N r) z ≤
+        bumpWeight P.rel (scores P.N r) w := by
+  let P := p.code
+  have : IsStrictOrder _ P.rel := p.isPoset
+  obtain ⟨u,hu,ans,opt⟩ := ansOpt
   have h := pos_of_mem_exts hu
   have hf := selOf_feasible h.1.1 h.1.2.1 h.1.2.2 h.2
   obtain ⟨hw,adj⟩ := realize_correct (List.finRange P.N) (List.nodup_finRange _) (by simp) hf
   refine ⟨_,hw,?_,fun z hz => (opt z hz).trans (sum_le_sum_of_subset_of_nonneg
     (fun e he => mem_arcsOf.mpr (adj _ _ (mem_arcsOf.mp he))) (fun _ _ _ => Nat.zero_le _))⟩
-  have cell (i j : Fin P.N) : (answer x).getD (i.val * P.N + j.val) false =
+  have cell (i j : Fin P.N) : bits.getD (i.val * P.N + j.val) false =
       selOf P.rel (posUnder u) i j := by
     rw [ans]
     simpa [pairs] using! product_cell (List.finRange P.N) (List.finRange P.N)
       (fun e => selOf P.rel (posUnder u) e.1 e.2) i.val j.val (by simp) (by simp)
   have hv : (List.finRange P.N).map Fin.val = List.range P.N := by
     apply List.ext_getElem <;> simp
-  change finish P (answer x) = _
+  change finish P bits = _
   rw [finish, ← hv, map_realize Fin.val Fin.val_injective]
   have ord (i j : Fin P.N) : entry (rowsOf P.lt) i j = decide (P.rel i j) := by
     rw [entry_rowsOf P i.isLt j.isLt]
     exact Bool.eq_iff_iff.mpr decide_eq_true_iff.symm
   simp only [ord, entry_coverRows, cell]
   rfl
+
+theorem vertices_correct (x : Job) :
+    let P := x.1.val.1.code
+    ∃ w ∈ exts P.rel univ, vertices x = w.map Fin.val ∧
+      ∀ z ∈ exts P.rel univ, bumpWeight P.rel (scores P.N x.2) z ≤
+        bumpWeight P.rel (scores P.N x.2) w := by
+  exact finish_correct x.1.val.1 x.2 (answer x) (answer_correct x)
 
 theorem vertices_time (M : CostModel) :
     ∃ (t : Job → ℕ) (C E : ℕ), M.Runs vertices t ∧

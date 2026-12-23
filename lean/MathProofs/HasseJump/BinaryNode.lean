@@ -46,7 +46,7 @@ theorem fits_arcs (hu : csize u ≤ n) (ht : Fits n m t) (hw : csize W + 2 ≤ m
     · exact fits_introduce hu ht ((h _).trans hw) _ _
 
 variable {M : CostModel}
-private theorem fold_cost {A D : Type} [Code A] [Code D] {step : A → Rows → D → Rows}
+theorem fold_cost {A D : Type} [Code A] [Code D] {step : A → Rows → D → Rows}
     (hs : PTS M fun q : A × Rows × D => step q.1 q.2.1 q.2.2)
     (h : ∀ q : A × Rows × List D, ∀ k ≤ q.2.2.length,
       Fits (csize q) (2*csize q+2) ((q.2.2.take k).foldl (step q.1) q.2.1)) :
