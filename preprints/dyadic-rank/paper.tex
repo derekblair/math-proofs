@@ -2705,7 +2705,7 @@ table on the cached supports and pack it in winner order.
 The signed board agrees with the mathematical board entry for
 entry. The table counter satisfies \code{uniformBudget} at
 the selected cardinality (\code{chosenRun\_spec}).
-The determinant is still supplied by its mathematical definition.
+Section 46 computes the determinant separately.
 \endgroup
 \page{Screening the selected boards}
 \begingroup\small
@@ -2757,5 +2757,61 @@ $2p!$ gives the edge-set count with zero remainder
 (\code{panelCopies\_spec}). These counters exclude constructing
 the archive, forming $D$ and evaluating the leaves. The full
 bit-time bound remains open.
+\endgroup
+\page{Computing the divisors and their product}
+\begingroup\small
+\head{A separate reconstruction.}
+Let $s$ be the number of winning rows, $L=\max(1,n)$ and
+$B=s!L^s$. The Gram entries lie in $[0,L]$, so expansion
+over permutations gives $|\det G|\le B$. This choice matters
+at $s=0$. The numerator table then has no columns and its
+radius is zero, whereas the empty determinant is one.
+
+Use the reconstruction list for $B$ with exclusion integer one.
+Write $\ell$ for its length, $b=\code{wordWidth}(s,L)$,
+$k=\lceil\log_2(L+1)\rceil$ and $K=b\ell+1$.
+At each prime reduce the Gram entries and apply the elimination
+of Section 30. The returned word represents $\det G$ even
+when the image is singular, since reduction commutes with
+the determinant. The prime product lies strictly between $2B$
+and $2^K$. Recover the shifted integer and subtract $B$.
+With $P=\code{perCube}(b,k)$, the additional column count is at most
+\[
+ \ell\bigl(4s^2(b+1)k+3s^3P\bigr)
+      +\ell\,\code{fee}(b,K)+K .
+\]
+The first term includes a fresh Gram reduction. The second and
+third pay for mixed-radix recovery and its final subtraction.
+The board packs this result alongside the uniform table
+(\code{divisorRun\_spec}, \code{chosenRun\_spec}).
+
+\head{Applying the product tree.}
+Forget the selection metadata, retaining the identifiers,
+divisor and coefficient words of each board. This view has
+exactly the product of Section 45 by induction on depth.
+Let $S$ be the list length, $d$ the depth and
+$u=\lceil\log_2 n\rceil+\lceil\log_2 L\rceil$.
+Count one bit per empty product and the actual bit lengths
+of the absolute divisors. Their total is at most
+\[
+ W=duS+3\cdot 2^d-2 .
+\]
+Indeed, each split contributes at most $u$ times its length
+plus two bits. There are $2^d-1$ splits and $2^d$ leaves.
+
+With address width $A$ and framed rate $\mu$ of Section 27,
+the three multiplications per split and the Section 24 layout
+together cost at most
+\[
+ 3d\mu(W)+(4d+1)W+10A\,2^d+2\cdot2^d .
+\]
+This charge is added once to screening and recovery for an
+oracle satisfying Section 45's residue and cost hypotheses
+(\code{formAndScreen\_spec}). The view is logical. Its use
+does not pay for materializing a second archive. The bound
+also excludes constructing the boards, supplying prime lists
+for their divisors and implementing the oracle. The determinant
+schedule above is cubic per prime and leaves the stipulated
+exponent open.
 \endgroup
 \end{document}
