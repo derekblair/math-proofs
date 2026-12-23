@@ -38,13 +38,14 @@ theorem childSafe (sub : a ⊆ c) (child : On d.ends d.weight a s)
   intro i hi sel
   by_contra lost
   let f : a → c := fun j => ⟨j.val,sub j.property⟩
-  have inj : Function.Injective f := fun _ _ h => Subtype.ext (congrArg Subtype.val h)
+  have inj : Function.Injective f := fun _ _ h => Subtype.ext (congrArg (fun z : c => z.val) h)
   obtain ⟨j,hj,eq⟩ := lostClass ((on_iff child.sub).mp child)
     ((on_iff parent.sub).mp parent) (f := f) (g := id) (fun _ => .inl rfl) inj
     strictMono_id (fun _ => rfl) ⟨i,hi⟩ lost
   change d.weight j.val = d.weight i at eq
   exact hj (safe j.val j.property (eq.symm ▸ sel))
 
+omit [LinearOrder W] in
 theorem introduceVertex (x : V) (fresh : x ∉ X) (inside : Inside d a X) :
     Witness d a (insert x X) (insert x B) s ↔ Witness d a X B s ∧ ¬ Uses d a x := by
   have free : ¬ Uses d a x := by
@@ -62,6 +63,7 @@ theorem introduceVertex (x : V) (fresh : x ∉ X) (inside : Inside d a X) :
     simp only [Set.mem_insert_iff] at hy nb
     exact m.cover y (by grind) (by grind)
 
+omit [LinearOrder W] in
 theorem forget (x : V) (hx : x ∈ X) :
     Witness d a X (B \ {x}) s ↔ Witness d a X B s ∧ Uses d a x := by
   constructor
