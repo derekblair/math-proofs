@@ -904,7 +904,7 @@ Lean proves that no labeling with these counts and rows of at least six passes t
 
 With 36 incidences every row has six entries, no label has more than three marks, and at most one vertex carries three marks. Rename the marks so that the private groups do not increase. The groups and the label of three marks then fix the degrees of the multigraph of doubles. The kernel enumerates the multigraphs with these degrees, 45,905 profiles in all, and checks for each a representative and a renaming of the marks that carries the representative to the profile.
 
-`BaseTests34` drops these triples from the long-row fields at 119–130 and at 131 edges, and `bound_from_base` proves the target for n ≥ 63 from the four fields that result. Lean leaves 59 other triples of §80 at 131 edges, and the other count triples at 119–130 edges were not listed.
+`BaseTests34` drops these triples from the long-row fields at 119–130 and at 131 edges, and `bound_from_base` proves the target for n ≥ 63 from the four fields that result. Of the 59 other triples at 131 edges, §§83–85 exclude one more.
 
 ---
 
@@ -924,7 +924,7 @@ A further exclusion at 132 edges needs a condition beyond the classes and their 
 
 At (7, 19, 37) the six rows have 37 entries, at least six in each row. Thus one row has length seven and every pair of marks still meets a row of length six. A pair can occur at most six times. After the 19 singletons, eight labels carry 18 incidences. The two incidences above the minimum give either two triples, possibly equal, or one quadruple.
 
-Lean packs all 64 class sizes by mask. Subtract private sizes and large labels from row lengths to obtain the pair degrees of §81. Write 444322 for the sorted private sizes (4,4,4,3,2,2). The kernel excludes every quadruple and every repeated triple. It excludes all pairs at 444331, 444421 and 444430. At 443332 and 444322 it excludes pairs containing a triple of the three largest private sizes, allowing ties. Swapping triples preserves the degrees and packed key. At 433333, permuting the five equal positions together with the long mark covers 540 increasing groups. Three further pair orbits at 443332 give 60. In all, Lean checks 10,176 ordered groups, 227,127 profiles (140,994 ignoring order) and 8938 representatives. Another 2382 increasing groups remain in Lean.
+Lean packs all 64 class sizes by mask. Subtract private sizes and large labels from row lengths to obtain the pair degrees of §81. Write 444322 for the sorted private sizes (4,4,4,3,2,2). Each of six vectors gives six choices of long mark and 15 quadruples or 20 × 20 ordered pairs of triples. Swapping triples preserves the degrees and packed key. At 433333 the five equal positions can be permuted together with the long mark. Lean matches all 14,940 ordered groups and 446,505 profiles (250,683 ignoring order) to 15,647 representatives. For 105 of these, all at 433333, the proof uses §84.
 
 ---
 
@@ -944,9 +944,9 @@ For a slope r take b to be the minimum of f(d) − rd over allowed d. Sum E ≥ 
 
 The six sorted vectors give 250,683 profiles ignoring order. The program check_seven.py expands each representative by permutations preserving the private sizes. The orbits are disjoint and their sizes sum to the enumerated count at each vector. For each of the 15,647 representatives the program verifies rational multipliers as in §81. It adds §84 at 105 representatives. A split on v takes every integer from zero through 3|C|. Other integer splits take both sides of a threshold. Every branch ends in a contradiction using only the upper bound on the edge total.
 
-> The independent check excludes (7,19,37) through 131 edges.
+> Both Lean and the independent check exclude (7,19,37) through 131 edges.
 
-This leaves 58 triples at 131 edges in the independent calculation. Lean still needs the 2382 groups of §83 and the passage to the full exclusion. Orders 63 and 64 remain open.
+Lean checks all 15,761 leaves. The theorem `bound_from_four_triples` removes this fourth triple from both long-row fields through 131 edges. This leaves 58 triples of §80 at 131 edges. Orders 63 and 64 remain open.
 
 [1] V. Angeltveit, R(3,10) ≤ 41, arXiv 2401.00392.
 [2] B. McKay and K. M. Zhang, The value of the Ramsey number r(3,8), 1992.
