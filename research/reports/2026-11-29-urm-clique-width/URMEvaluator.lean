@@ -48,8 +48,8 @@ theorem crossing_spec (p : V → V) (l r : Term V L) (ok : (l.union r).Valid)
   · rintro ⟨⟨x,a⟩,hx,⟨y,b⟩,⟨hy,e⟩,eq⟩
     change (a,b) = (i,j) at eq
     cases eq
-    obtain ⟨u,v⟩ := (table_spec l ok.2.1 x a).mp hx
-    obtain ⟨w,z⟩ := (table_spec r ok.2.2 y b).mp hy
+    obtain ⟨u,v⟩ := (table_spec l ok.2.1 x i).mp hx
+    obtain ⟨w,z⟩ := (table_spec r ok.2.2 y j).mp hy
     exact ⟨x,u,y,w,e,by simp [Term.label,u,v],
       by simp [Term.label,Set.disjoint_right.mp ok.1 w,z]⟩
   · rintro ⟨x,hx,y,hy,e,rfl,rfl⟩
@@ -86,7 +86,9 @@ theorem evaluate_sound (p : V → V) (inv : Function.Involutive p) (t : Term V L
     · intro y hy z hz _
       exact (show y = x from hy.1).trans (show z = x from hz.1).symm
     · intro j
-      by_cases h : p x = x <;> simp [Term.support, Term.label, OpenAt, h, eq_comm]
+      by_cases h : p x = x
+      · simp [Term.support, Term.label, OpenAt, h]
+      · simp [Term.support, Term.label, OpenAt, h, Ne.symm h, eq_comm]
   | join t R ih =>
     simpa only [Term.support, Term.label] using ih ok w (by simpa only [evaluate] using out)
   | rename t f ih =>
