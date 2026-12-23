@@ -154,25 +154,38 @@ theorem Frozen.contact_point (r : ResidualGraph 118 134 X)
     dsimp only at loss
     omega
 
+/-- Both degree bounds for the blank-to-class edge count. -/
+theorem Frozen.contact_range (r : ResidualGraph 118 134 X)
+    (ok : layerTest 9 6 30 118 134 X L false = true)
+    (seven : (blank L).card = 7) (hk : 2 ≤ K.card)
+    (low : ℕ) (lower : ∀ d, allowedDegree L K d → low ≤ d) :
+    (cls L K).card * low ≤ links r.graph (cls L K) (blank L) ∧
+    links r.graph (cls L K) (blank L) ≤ (cls L K).card * 3 := by
+  have l := sum_le_sum (s := cls L K) fun x hx =>
+    lower _ (contact_point r ok seven hk hx).1
+  have u := sum_le_sum (s := cls L K) fun x hx =>
+    (contact_point r ok seven hk hx).1.1
+  rw [sum_const, smul_eq_mul] at l u
+  exact ⟨l,u⟩
+
 /-- Integer coefficients allow rational slopes after clearing denominators. -/
 theorem Frozen.contact_line (r : ResidualGraph 118 134 X)
     (ok : layerTest 9 6 30 118 134 X L false = true)
     (seven : (blank L).card = 7) (hk : 2 ≤ K.card)
     (p b : ℤ) (q : ℕ)
     (line : ∀ d, allowedDegree L K d → b + p * d ≤ (q : ℤ) * contactFloor L K d) :
-    (cls L K).card * b + p * (links r.graph (cls L K) (blank L) : ℤ) ≤
-      (cls L K).card * ((q : ℤ) * (mass r.graph (Frozen.inside L K) : ℤ) / 2) := by
+    2 * ((cls L K).card * b + p * (links r.graph (cls L K) (blank L) : ℤ)) ≤
+      (cls L K).card * ((q : ℤ) * (mass r.graph (Frozen.inside L K) : ℤ)) := by
   have each (x) (hx : x ∈ cls L K) :
-      b + p * (neighborsIn r.graph (blank L) x).card ≤
-        (q : ℤ) * (mass r.graph (Frozen.inside L K) : ℤ) / 2 := by
+      2 * (b + p * (neighborsIn r.graph (blank L) x).card) ≤
+        (q : ℤ) * (mass r.graph (Frozen.inside L K) : ℤ) := by
     obtain ⟨ha, hf⟩ := contact_point r ok seven hk hx
-    apply le_trans (line _ ha)
-    apply (Int.le_ediv_iff_mul_le (by decide : (0 : ℤ) < 2)).mpr
-    rw [mul_assoc]
+    apply le_trans (mul_le_mul_of_nonneg_left (line _ ha) (by decide : (0 : ℤ) ≤ 2))
+    rw [mul_left_comm]
     apply mul_le_mul_of_nonneg_left _ (by positivity)
     omega
   have total := sum_le_sum each
-  rw [sum_add_distrib, sum_const, sum_const, ← mul_sum, nsmul_eq_mul, nsmul_eq_mul] at total
+  rw [← mul_sum, sum_add_distrib, sum_const, sum_const, ← mul_sum, nsmul_eq_mul, nsmul_eq_mul] at total
   unfold links
   rw [Nat.cast_sum]
   exact total
