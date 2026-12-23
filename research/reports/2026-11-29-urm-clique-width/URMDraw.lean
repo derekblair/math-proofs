@@ -23,7 +23,7 @@ theorem ticket (fits : n ≤ 2^b) (a : α) :
     · rename_i k
       have eq : (⟨u.val,k⟩ : Fin n) = e.symm a :=
         e.injective ((Option.some.inj h).trans (e.apply_symm_apply a).symm)
-      exact Fin.ext (congrArg Fin.val eq)
+      exact Fin.ext (congrArg (fun i : Fin n => i.val) eq)
     · contradiction
 
 def rejected : {u : Fin (2^b) // draw e u = none} ≃ Fin (2^b - n) where

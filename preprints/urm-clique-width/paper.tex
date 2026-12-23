@@ -496,4 +496,58 @@ filtered set bijectively with the initial interval of its size, giving
 one index per outcome. This enumeration gives no parameterized time
 bound. Composing the local grammar with recognition on arbitrary
 covered sets and proving bit costs remain open.
+\clearpage
+\section{Checking arbitrary streams and counting their preimages}
+
+Let $t$ be valid with full support and decidable symmetric adjacency.
+Given any covered set $A$ and any list $s$ of records, run the endpoint
+decoder of Section 9. For each $x\in A$ take its unique partner in $A$
+from the directed table if one exists. In every other case return $x$.
+Write $q$ for the resulting function on $A$. Check that $q$ is a
+fixed-point-free involution, that every pair is adjacent in the final
+graph and that the hereditary test holds on $A$. Finally extend $q$
+by the identity outside $A$ and compare the entire regenerated list
+with $s$, including its length.
+
+\begin{theorem}
+The validator accepts and returns $p$ if and only if $p$ is the unique
+perfect matching on $A$ and its extension encodes to $s$.
+\end{theorem}
+\begin{proof}
+On acceptance the first checks give a perfect matching. Hereditary
+soundness gives uniqueness, and the last comparison gives the record
+identity. Conversely uniqueness gives injectivity of the open labels
+throughout the expression by the active-set port argument. The endpoint
+theorem therefore gives exactly the pairs of the extended involution
+at the root. Every active vertex has exactly its prescribed partner
+in the table, so $q=p$. Necessity of the hereditary test supplies the
+remaining check. This also works for $A=\varnothing$.
+\end{proof}
+
+\paragraph{Multiplicity.}
+Let $m$ be the length of the identity stream. Every function gives
+the same length by structural induction. Enumerate without repetition
+all pairs of a subset and an $m$-tuple of relations on the labels.
+Build a binary choice plan with one Boolean leaf per pair, true exactly
+on validation and passage of a supplied filter on the decoded matching.
+An extra false leaf terminates the list. The histogram at true counts
+filtered uniquely restricted matchings exactly. Indeed, summing choices
+counts passing entries by induction, and the theorem makes reading
+and writing inverse on the passing and filtered families. The Lean
+results are \texttt{validate\_spec} and \texttt{tape\_count}.
+This exhaustive plan performs global checks at its leaves. It gives
+no bound on the number of states needed to perform these checks
+incrementally at expression nodes.
+
+\paragraph{Sampling tickets.}
+Given an indexing bijection with $n$ tickets and $n\le 2^b$, interpret
+a block of $b$ bits as an integer in $[0,2^b)$. Reject values at least
+$n$ and use the others as indices. For each specified outcome exactly
+one block succeeds. Subtraction of $n$ identifies rejected blocks with
+$[0,2^b-n)$. Thus for each outcome the number of ordered transcripts
+with exactly $r$ rejections followed by that outcome is
+$(2^b-n)^r$ (\texttt{Draw.transcripts}). This finite identity gives
+equal multiplicities at each stopping length. It assumes the index
+bijection and supplies neither a source of independent bits nor a
+running-time bound.
 \end{document}
