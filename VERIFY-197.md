@@ -10,6 +10,27 @@ and [source](preprints/general-urm-treewidth/paper.tex) cover the
 [forest dossier](research/reports/2026-11-29-general-urm-treewidth/README.md)
 and its counting companion, with the canonical reduction in Section 7.
 
+## Successor from 3aa98b152981
+
+**PARTIAL, uncompiled checkpoint.** Master `0129199622` was already
+included. The verified dossier count remains 97. The seven additional
+declarations in [URMTraceNames](research/reports/2026-11-29-general-urm-treewidth/URMTraceNames.lean)
+are drafts. They are excluded from the verified driver and paper claims.
+Free space on nibbles fell below the previous build scripts' 100 GiB
+cutoff before compilation. No compilation, replay or axiom checks ran
+for this module. The paper source and PDF are unchanged.
+
+The proposed construction keeps the final vertices and every ambient
+name outside the original tree as the base type. Each deletion adds an
+Option layer, with the first deleted vertex outermost. For occurrences
+only contractions add layers, and all exterior occurrences stay in the
+base. The intended retention rule requires the original decision on a
+carried slot and accepts every reinserted slot. The next check is to
+compile the module after URMVertexLift, replay it, and inspect its seven
+axiom queries before adding it to the driver. Even if those checks pass,
+the endpoint orientations of successive local lifts still need to be
+related through the slot maps.
+
 ## Successor from 883b398f061c
 
 **PARTIAL.** Master `0129199622` was already included.
