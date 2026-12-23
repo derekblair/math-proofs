@@ -33,7 +33,7 @@ theorem Thin.cut_floor {k : ℕ} (h : Thin G S k) (hi : k ≤ 9) :
 
 theorem Thin.count_cuts {k n m r : ℕ} (h : Thin G S (k + 1))
     (size : S.card = n) (total : mass G S = m) (a b : ℕ) (hi : k ≤ 9)
-    {orders : List ℕ} (score : (n - a) * m + 2 * r ≤ n * b)
+    {orders : List ℕ} (score : (n - a) * m + 2 * r ≤ n * b + 1)
     (line : ∀ d ≤ k + 1, n - (d + 1) < cutoff k →
       a * d + b ≤ 2 * cutFloor k (n - (d + 1)) + 2 * (d * d) +
         if n - (d + 1) ∈ orders then 2 else 0) :
@@ -78,7 +78,7 @@ theorem Thin.cuts25 (h : Thin G S 7) (n : S.card = 25) (m : mass G S = 122) :
 
 theorem Thin.cuts120 (h : Thin G S 8) (n : S.card = 34) (m : mass G S = 240) :
     12 ≤ (cutsAt G S 7 [25,26]).card ∧ 10 ≤ (cutsAt G S 7 [26,27]).card :=
-  ⟨h.count_cuts n m 12 158 (by decide) (by decide) (by decide +kernel),
+  ⟨h.count_cuts n m 12 156 (by decide) (by decide) (by decide +kernel),
    h.count_cuts n m 10 170 (by decide) (by decide) (by decide +kernel)⟩
 
 end Erdos151
