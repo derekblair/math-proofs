@@ -23,7 +23,7 @@ uniquely restricted matchings from the operations above each cut.
 The recovery argument applies even to families with several perfect
 matchings on the same covered set. It gives an exact cardinality identity
 for finite families. We characterize uniqueness by a hereditary cut test, compile that test
-for two supplied relations and account for prescribed endpoint roles. We leave the construction and cost
+for two relations, construct their instructions from encoded records and account for prescribed endpoint roles. We leave the construction and cost
 of a finite-state counting algorithm open in the formal development.
 \end{abstract}
 
@@ -433,10 +433,67 @@ crossing edge. Conversely a single crossing admits neither split.
 This is precisely the hereditary test.
 \end{proof}
 
-\paragraph{Boundary.}
-\texttt{URMLinks.lean} uses classical finite sets and propositional
-join relations. Its automaton assumes the two decoded relations.
-Producing these join instructions from port records with a bounded
-palette, composing with the counting recurrence and establishing bit
-complexity remain open in the formal development.
+
+\newpage
+\section{Two decoders for one record stream}
+
+\begin{theorem}
+Let $p$ be a tracked involution on a valid term, with fixed points
+precisely outside $A$. Feed the encoded stream followed by any suffix
+to either decoder. Each consumes exactly the encoded stream.
+The endpoint decoder returns all directed pairs $(x,p(x))$ internal
+to the support. The second decoder produces a valid term on at most
+$8k$ labels with the original support. On that support its graph
+channel equals the original adjacency and its mate channel contains
+exactly the nonloop internal pairs.
+\end{theorem}
+
+\begin{proof}
+At an inactive leaf the first decoder inserts a loop. At a union
+remove from each child table those vertices already present as first
+coordinates. Join the remaining tables on the recorded label pairs,
+adding each resulting pair in both directions. Every recorded entry
+has two open witnesses. Injectivity on the open vertices identifies
+each witness uniquely, so this adds precisely the crossing pairs.
+Unary operations preserve internal pairs. Induction with an arbitrary
+suffix permits the right stream and the parent record to follow the
+left stream without a separate length calculation.
+
+For the second decoder append three bits to each original label.
+They record openness, child side and a channel selector. The last
+bit stays zero on vertices. To read a join, set it on the first
+argument to zero for graph adjacency and one for mating.
+Original joins act on base labels in the graph channel alone.
+Original renamings preserve the bits. A leaf is open exactly on $A$.
+
+At a union give the children opposite side bits. In the mate channel
+join open labels on opposite sides precisely when the left and right
+base labels, in that order, occur in the record. The same injectivity
+argument proves exactness. Clear the open bit on the used projections
+of the record on each side, then set the side bit for the next parent.
+Indeed, for an open vertex its label occurs in its side's projection
+if and only if its mate lies in the other child. This restores the
+invariant for the next instruction.
+\end{proof}
+
+The proofs are \texttt{endpoints\_spec} and \texttt{translate\_spec}.
+For a tracked perfect matching on the full universe,
+\texttt{decorated\_test} now applies the bridge automaton directly
+to the translated term. The theorem presupposes a matching and an
+encoded stream. It leaves soundness on arbitrary local choices open.
+
+\paragraph{An exhaustive baseline.}
+On a valid full term with decidable symmetric adjacency, enumerate
+pairs $(A,p)$ with $p:A\to A$ and apply \texttt{acceptedOn} to
+their own streams. Its specification reduces membership exactly to
+unique perfect matching on $A$. Each matching determines both
+coordinates. Thus the cardinality after any Boolean filter counts
+the corresponding matchings, including those with a prescribed
+covered set and stream prefix. The maximum natural score is bounded
+by $k$ exactly when every such unfiltered matching scores at most $k$.
+Use $|A|/2$ for cardinality. A supplied total order identifies the
+filtered set bijectively with the initial interval of its size, giving
+one index per outcome. This enumeration gives no parameterized time
+bound. Composing the local grammar with recognition on arbitrary
+covered sets and proving bit costs remain open.
 \end{document}
