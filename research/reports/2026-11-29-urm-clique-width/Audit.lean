@@ -1,3 +1,4 @@
+import URMSentence
 import URMGraph
 import URMRecords
 import URMHistogram
@@ -32,5 +33,5 @@ open Lean
             throwError "Nonstandard dependency {a} from {n}"
           unless seen.contains a do seen := seen.push a
       IO.println s!"checked {name} {data.constNames.size} {thms - before}"
-  if mods != 15 || decls == 0 then throwError "Expected 15 project modules, found {mods}"
+  if mods != 16 || decls == 0 then throwError "Expected 16 project modules, found {mods}"
   IO.println s!"modules={mods} declarations={decls} theorems={thms} axioms={seen}"
