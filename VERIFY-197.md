@@ -20,7 +20,7 @@ are inherited. The scoped Lean scan against master again found zero
 placeholders, native decisions or axiom declarations.
 
 In the forest dossier, run `python3 -B urm-nice-audit.py` with Python
-3.11. The driver also includes this audit and passed `bash -n`.
+3.12.3. The driver also includes this audit and passed `bash -n`.
 `urm_nice.py` validates a supplied parent-first decomposition, assigns
 edges and emits width-preserving nice instructions. Five invalid inputs
 were rejected. Tests cover the empty graph, all 64 graphs on a single
