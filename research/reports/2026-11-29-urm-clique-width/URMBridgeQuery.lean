@@ -96,7 +96,7 @@ theorem bridge_spec (e : Reads t E G) (m : Reads t M (fun x y => p x = y))
       by_contra bad
       obtain ⟨u,hu⟩ := ne
       apply no
-      refine ⟨b,⟨u,p u,decide_eq_true hu,rfl,rfl⟩,?_,bad⟩
+      refine ⟨b,⟨u,p u,decide_eq_true hu,trivial,rfl⟩,?_,bad⟩
       rintro ⟨x,_,hx,hy,rfl⟩
       exact Bool.false_ne_true (hy.symm.trans (cl x hx))
     have k := (cut b cl).mp witness

@@ -65,7 +65,7 @@ range over this subtype, while the port evaluator sees the original term. -/
 def acceptedOn (A : Finset V) (G : V → V → Prop) [DecidableRel G]
     (t : Term V L) (rs : List (Finset (L × L))) : Finset (A → A) :=
   Finset.univ.filter fun q => (∀ x, q (q x) = x) ∧ (∀ x, q x ≠ x) ∧
-    (∀ x, G x (q x)) ∧
+    (∀ x : A, G x (q x)) ∧
     Monadic.test (fun x y : A => G x y) q Monadic.sentence Fin.elim0 Fin.elim0 = true ∧
     evaluate (extend A q) t = some ∅ ∧ stream (extend A q) t = rs
 
