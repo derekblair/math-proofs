@@ -10,7 +10,6 @@ variable {V : Type} [LinearOrder V] [Fintype V] {G : SimpleGraph V}
 noncomputable def available (G : SimpleGraph V) (M : Finset (Sym2 V)) :=
   M.filter (IsBridgeIn G (satVerts M))
 
-omit [Fintype V] in
 theorem remainder (h : IsMatching G M) (sub : S ⊆ M) :
     satVerts (M \ S) = satVerts M \ satVerts S := by
   have d := h.disjoint_satVerts_sdiff sub
@@ -49,7 +48,7 @@ theorem cancellation (h : IsMatching G M) (k : ℕ) (fuel : M.card ≤ k) :
   | succ k ih =>
     by_cases em : M = ∅
     · simp [em,total,IsUniquelyRestricted.empty]
-    rw [total,if_neg em]
+    rw [total,ite_eq_right em]
     have step (S) (hs : S ∈ (available G M).powerset.erase ∅) :
         total G k (M \ S) = if IsUniquelyRestricted G M then 1 else 0 := by
       obtain ⟨ne,hs'⟩ := mem_erase.mp hs

@@ -24,7 +24,9 @@ theorem index_congr {R S : Type} [LinearOrder R] [LinearOrder S] (r : T → R) (
 omit [DecidableEq T] in
 theorem index_fits (a : T → Bool) (p : T → T → Bool) (r : T → ℚ) :
     Fits a p (indexRank r) ↔ Fits a p r := by
-  simp only [Fits, Bool.eq_iff_iff, decide_eq_true_eq, indexRank_le]
+  have e (i j : T) : decide (indexRank r i ≤ indexRank r j) = decide (r i ≤ r j) :=
+    decide_eq_decide.mpr (indexRank_le r i j)
+  simp only [Fits,e]
 
 theorem complete (a b : T → Bool) (p q : T → T → Bool) (r : T → ℚ) :
     indexRank r ∈ refinements a b p q ↔ Fits a p r ∧ Fits b q r := by
@@ -45,7 +47,7 @@ theorem realize (a b : T → Bool) (p q : T → T → Bool)
   have e : indexRank r = c := by
     refine (index_congr r c ?_).trans (Finset.mem_filter.mp hc).2.1
     intro i j
-    simp [r,Fin.le_def]
+    simp only [r, Nat.cast_le, Fin.le_def]
   exact ⟨r,((complete a b p q r).mp (e.symm ▸ hc)).1,
     ((complete a b p q r).mp (e.symm ▸ hc)).2,e⟩
 
