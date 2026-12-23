@@ -100,6 +100,6 @@ theorem formAndScreen_spec (σ : PrimeTable.Screening) (A α : ℕ) (e : Ready o
   have hs := screened_spec σ α e M p u z c hz hu
   unfold screened boards at hs
   simp only [formAndScreen,boards,hv,hs]
-  exact ⟨rfl,Nat.add_le_add_right hc _⟩
+  exact ⟨trivial,Nat.add_le_add_right hc _⟩
 
 end DyadicRank.Cache.Slots
