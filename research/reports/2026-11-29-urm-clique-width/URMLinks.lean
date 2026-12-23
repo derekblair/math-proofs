@@ -24,7 +24,7 @@ private theorem palette_union {l r : Term V L} (ok : (l.union r).Valid) (a : V �
     palette (l.union r) a = palette l a ∪ palette r a := by
   rw [Term.Valid] at ok
   ext i
-  simp only [palette,Set.mem_setOf_eq,Term.support,Set.mem_union,Term.label]
+  simp only [palette,Set.mem_ofPred_eq,Term.support,Set.mem_union,Term.label]
   constructor
   · rintro ⟨x,hx | hx,h,e⟩
     · exact Or.inl ⟨x,hx,h,by simpa [hx] using e⟩
@@ -36,7 +36,7 @@ private theorem palette_union {l r : Term V L} (ok : (l.union r).Valid) (a : V �
 private theorem palette_rename (t : Term V L) (a : V → Bool) (f : L → L) :
     palette (t.rename f) a = f '' palette t a := by
   ext i
-  simp only [palette,Set.mem_setOf_eq,Term.support,Term.label,Function.comp_apply,Set.mem_image]
+  simp only [palette,Set.mem_ofPred_eq,Term.support,Term.label,Function.comp_apply,Set.mem_image]
   constructor
   · rintro ⟨x,hx,h,e⟩
     exact ⟨_,⟨x,hx,h,rfl⟩,e⟩
@@ -59,7 +59,7 @@ private theorem hit_union (F : Channel L) (l r : Term V L) (a b : V → Bool) :
 
 private theorem hit_join (F : Channel L) (t : Term V L) (R : L → L → Prop) (a b : V → Bool) :
     hit F (t.join R) a b ↔ hit F t a b ∨ ∃ i ∈ palette t a, ∃ j ∈ palette t b, F R i j := by
-  simp only [hit,Term.support,relation,palette,Set.mem_setOf_eq]
+  simp only [hit,Term.support,relation,palette,Set.mem_ofPred_eq]
   constructor
   · rintro ⟨x,i,y,j,hx,hy,g | g⟩
     · exact Or.inl ⟨x,i,y,j,hx,hy,g⟩
@@ -71,7 +71,7 @@ private theorem hit_join (F : Channel L) (t : Term V L) (R : L → L → Prop) (
 
 variable [Fintype L]
 
-noncomputable def links (F : Channel L) : Link L := fun {C} f g => {
+noncomputable def links (F : Channel L) : Link L := fun {_C} f g => {
   State := Set L × Set L × Prop
   finite := inferInstance
   eq := inferInstance
@@ -114,7 +114,7 @@ theorem channels_unique [Fintype V] [DecidableEq V] (E M : Channel L)
     (h : URMCliquePorts.IsMatching (relation E t) p) :
     let a := (bridgeQuery (links E) (links M)).compile
     a.final (a.run (fun _ => ()) t) = true ↔ UniqueMate (relation E t) p := by
-  have m := reads_links M t ok all
+  have m : Reads t (links M) (relation M t) := reads_links M t ok all
   rw [mates] at m
   exact compiled_unique ok (reads_links E t ok all) m sym h
 
