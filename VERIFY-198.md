@@ -31,6 +31,29 @@
 * `legal_spec` checks both projections against the child states and enforces a partial bijection. `residual` identifies the surviving labels on one side.
 * `fork_spec` assumes disjoint supports, a common label map, tracked children, an involution and its exact crossing record. It proves success at each output iff that output tracks the union. Neither record correctness nor final graph adjacency follows from the local tests.
 
+## Third tranche at 94e47400e118
+
+Master 0129199622de was already included. The [paper supplement](research/reports/2026-11-29-urm-clique-width/RECORDS.md)
+gives the invariant and round-trip argument for a [Python reference decoder](research/reports/2026-11-29-urm-clique-width/urm_records.py).
+It reads the covered set and one label relation per union in postorder.
+It stores explicit vertices, checks the final edges at the root and leaves
+uniqueness to a separate test. The published TeX and PDF are unchanged.
+The Lean evaluator and proof of record correctness remain open.
+
+The [extended replay](research/reports/2026-11-29-urm-clique-width/port-grammar-replay.py)
+checks reconstruction on all 16,976 generated states, including open ones,
+and compares the uniqueness-filtered output against ordinary matchings
+on all 183 expressions. Independently, all 69,632 combinations of covered
+sets and two-label relation streams on three fixed terms gave 13 successful
+decodings before uniqueness filtering. Each re-encoded exactly and the
+multiplicities agreed with the endpoint generator. Eleven invalid inputs
+were rejected and a delayed join succeeded.
+
+No Lean build, expanded audit or kernel replay ran in the third tranche.
+At the first disk check 104,232,424 KiB were available, below the predecessor's
+100 GiB stop threshold (104,857,600 KiB). No Lean files changed. The build
+results below refer to earlier revisions.
+
 ## Local evidence
 
 All 11 Python and 3 JavaScript programs passed again in this tranche. These finite experiments exercise the constructions, without proving the asymptotic claims.
@@ -47,7 +70,7 @@ All 11 Python and 3 JavaScript programs passed again in this tranche. These fini
 
 Lean 4.35.0 compiled all ten proof modules into an initially empty output directory with `--trust=0 -DwarningAsError=true -j2`. The predecessor checked nine cached dependency revisions against the manifest. The local run used their compiled libraries directly. [check.sh](research/reports/2026-11-29-urm-clique-width/check.sh) gives the corresponding Lake environment procedure for a populated checkout.
 
-The current tranche added four named theorems in URMTransitions. The expanded audit and replay did not run. Free space fell rapidly toward the build floor. When the lock became available again, the precautionary 110 GB guard exited before the audit with 109.27 GB free. No updated declaration total or axiom union is claimed. The eleven Lean sources passed a scoped scan for proof placeholders, native decision shortcuts, unsafe declarations and new axioms. Run the updated check script to complete the audit and replay when disk headroom permits.
+The preceding tranche added four named theorems in URMTransitions. The expanded audit and replay did not run. Free space fell rapidly toward the build floor. When the lock became available again, the precautionary 110 GB guard exited before the audit with 109.27 GB free. No updated declaration total or axiom union is claimed. The eleven Lean sources passed a scoped scan for proof placeholders, native decision shortcuts, unsafe declarations and new axioms. Run the updated check script to complete the audit and replay when disk headroom permits.
 
 ### Historical evidence at f3516b3dadfd
 
