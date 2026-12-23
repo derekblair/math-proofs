@@ -10,6 +10,47 @@ and [source](preprints/general-urm-treewidth/paper.tex) cover the
 [forest dossier](research/reports/2026-11-29-general-urm-treewidth/README.md)
 and its counting companion, with the canonical reduction in Section 7.
 
+## Successor from 5b5c5662ffc4
+
+**PARTIAL.** Master `0129199622` was already included. Seven new modules
+add 24 theorems, bringing the dossier to 143 theorems and lemmas.
+
+* `URMInduced` derives active occurrences, lexicographic scores and the
+  selection predicate from original endpoints, activity, ranks and matching
+  bits. It proves inactive introduction, forget and edge rules, active
+  edge insertion, distribution over union and endpoint containment.
+* `URMAlignment` extends a finite weak-order agreement on visible rational
+  tokens to an order embedding of all rational values. Its action on
+  lexicographic scores is strictly increasing and commutes with scoring.
+* `URMParent` and `URMDouble` prove safety equivalence for a full union
+  and the union after both children have been replaced by greedy forests
+  and compressed. This assumes child safety, traces, exterior separation
+  and greedy certificates for the full, intermediate and final inputs.
+  The intermediate presentations use opposite sum tags and may resolve
+  ties independently. No equality of the chosen forests is assumed.
+* `URMProject` turns a parent certificate with enumerated retained edges
+  and containing vertex set into a trace with both three-times-bag bounds.
+  Restricting comparisons agrees with packing projected ranks given new
+  incidences and a token map. Keeping a dominating row per key preserves
+  attainable thresholds for key-dependent continuations.
+* `URMFiniteKey` decides logical key equality on numbered Boolean tables.
+  The candidate space has size n! m! for n private vertices and m edges.
+  This checks equivalence without computing the classical representative.
+* `URMConditioned` sums integer signs under a supplied involution with
+  pair sum two at a distinguished cell and zero elsewhere. The conditioned
+  count and unranking bijection target exactly the candidates with that
+  cell present. The theorem does not construct a pairing for the forest DP.
+
+Lean 4.35.0 compiled the seven modules fresh with trust zero using cached
+imports. All seven passed individual leanchecker replay. All 24 theorem
+queries used only subsets of `propext`, `Classical.choice`, `Quot.sound`.
+URMInduced emitted deprecated set lemma warnings. The changed Lean scope
+against master contained no placeholders, native decisions or custom
+axiom declarations. The driver passed bash syntax checking. Unchanged
+Python comparisons were not rerun. Two cached Tectonic renders with
+`SOURCE_DATE_EPOCH=1797897600` agreed on the 12-page PDF, SHA-256
+`0b84787495e1056e1fa1fb8c75a45212071acb0275c8f892c0323b87d7088923`.
+
 ## Successor from 667ecb0fd77f
 
 **PARTIAL.** Master `0129199622` was included. The driver now covers
@@ -265,17 +306,18 @@ custom axiom declarations. Two cached Tectonic renders produced the same
 
 ## Remaining scope
 
-The full-piece witness rules still need to be connected to transitions
-on compressed keys. This includes deriving active-induced inputs and
-scores from original pieces, handling inactive branches, aligning
-hidden ranks, realizing the parent retention check on compressed
-unions, recompressing and projecting tokens, and proving that replacing
-representatives preserves optimality. The logical key needs a bounded
-implementation. The canonical optimizer uses different boundary tables.
+The local results still need an executable forest transition system.
+Construct and enumerate the numbered rows and rank refinements, recover
+pins from equivalent keys, realize the supplied runs and exterior
+conditions, and propagate matching, coverage, selection and projected
+incidence data through every node. Prove that all continuations depend
+only on the key and that the resulting table attains the optimum.
+The canonical optimizer uses different boundary tables.
 
-The signed cell decomposition, projection and cancellation for the
-whole DP, transition compatibility and the exact conditioned count
-oracle remain unverified. The bijection does not generate random bits.
+For counting, construct the signed cells and their join and projection
+maps, prove fiber cancellation and identify survivors with the intended
+matchings. Show that the DP computes the conditioned sums, including
+the equal-best filter. The unranking proof does not generate random bits.
 Decomposition construction, end-to-end bit costs, linear backtracking
 and ETH transfer also remain outside this proof. The external
 lower bound and general-graph question are in

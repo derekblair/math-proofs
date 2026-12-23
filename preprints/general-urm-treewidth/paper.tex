@@ -452,9 +452,35 @@ one must also check that the parent run retains every selected edge.
 Loss persistence proves that success of the parent implies success
 of the child runs, even for independent tie orders.
 
-It remains to connect these full-piece rules to executable transitions
-on compressed keys, including hidden rank alignment, recompression and
-representative replacement, and to prove the full bit bound in Lean.
+For original occurrences Lean now filters by activity at both endpoints
+and forms the lexicographic score from the smaller rank and the negated
+matching bit. An inactive introduction or forget leaves validity
+unchanged. An edge with an inactive endpoint must be unselected.
+A finite list of visible rational ranks can be moved to any prescribed
+values with the same comparisons. Extending the finite correspondence
+to an order embedding of the rationals transports all hidden ranks
+and induces a strictly increasing map of scores.
+
+For the parent test, substitute a child forest containing all selected
+child edges. Its threshold paths extend a greedy certificate on the
+substituted union to the full input. Lifting a compressed run and using
+tie independence therefore gives the same safety verdict. For two
+children the intermediate union admits two numberings, according to
+which child supplies the exterior. Swapping the sum tags and restricting
+to live names identifies the occurrences. The result assumes both
+exterior conditions and supplied greedy runs, including the intermediate
+runs. Given a finite enumeration of the accepted parent occurrences,
+recompression yields the same three-times-bag bounds. With the new
+incidences supplied, restriction of token comparisons agrees with
+packing the surviving ranks anew.
+
+For numbered Boolean tables with $n$ private vertices and $m$ occurrences,
+a decision procedure tests logical key equality over $n!\,m!$ candidate
+pairs of permutations. For any continuation whose feasibility and
+additive offset depend only on the key, retaining a dominating row of
+each key preserves every attainable lower bound. Proving this dependence
+for the entire forest program, constructing its transitions on numbered
+tables and establishing the full bit bound remain open in Lean.
 No priority assertion:
 indexed searches were repeated, but live Google results were not
 inspectable in the research environment.
@@ -572,6 +598,13 @@ Lean verifies signed Delannoy and nonempty bridge-subset cancellation,
 the equal-best Cartesian join under a destination bound, and root filtering
 given per-matching cancellation. Exact conditioned counts give an
 exclusion-first unranking bijection, hence uniform sampling from uniform
-indices. The signed DP, fiber reduction and random source remain unverified.
+indices. Lean also derives those counts for supplied finite certificate
+families under a pairing hypothesis. Within each matching the involution
+pairs signs to zero except at a distinguished cell where the pair sum
+is two. Summing twice gives one exactly when that cell is present.
+Required and allowed edge filters restrict whole matching fibers, so
+the same identity applies to every unranking query. Constructing the
+cells and pairings for this DP, identifying the surviving matchings
+and generating random bits remain unverified.
 We make no priority or arbitrary binary-weight exact counting claim.
 \end{document}
