@@ -46,11 +46,8 @@ theorem dispatchSlot_more (finish : Flow Reg) (k : Fin M) :
   let v := waitingSlot s m hist old k.val
   have test : execute (dropRunCode (work 21)) (waitingSlot s m hist old (k.val+1)) =
       (some true,v) := by
-    have e : waitingSlot s m hist old (k.val+1) (work 21) =
-        unary (k.val+1) ++ false :: old := rfl
-    simp only [dropRunCode,execute,e,unary_succ,List.cons_append,List.head?_cons,
-      List.tail_cons,setCounter]
-    <;> rfl
+    change (some true, (waitingSlot s m hist old (k.val+1))[work 21 ↦ unary k.val ++ false :: old]) = _
+    exact congrArg (fun q => (some true,q)) (setCounter s m hist old (k.val+1) _)
   have p := peekRun_runs (C := work 21) (X := work 7) (T := work 6)
     (by decide) (by decide) (by decide) (s := v) (a := k.val) (r := old) rfl rfl
   rw [show v (work 7) = List.nil from rfl,List.append_nil] at p
@@ -70,8 +67,8 @@ theorem dispatchSlot_done
     (run : RunsLE finish (slotState (s[work 21 ↦ old]) M (List.ofFn m) hist 0) u n) :
     RunsLE (dispatchSlot finish) (waitingSlot s m hist old 0) u (n+1) := by
   refine RunsLE.no ?_ run
-  have e : waitingSlot s m hist old 0 (work 21) = false :: old := rfl
-  simp only [dropRunCode,execute,e,List.head?_cons,List.tail_cons,setCounter]
+  change (some false, (waitingSlot s m hist old 0)[work 21 ↦ old]) = _
+  rw [setCounter]
 
 theorem startSlots_runs (run : RunsLE (dispatchSlot finish) (waitingSlot s m hist old M) u n) :
     RunsLE (startSlots finish) (slotState (s[work 21 ↦ old]) M (List.ofFn m) hist 0)
@@ -97,5 +94,41 @@ theorem afterCell_runs (k : Fin M)
     RunsLE (afterCell finish) (calledSlot s m hist old k) u
       (S+1+M+1 + 2*(M*(2*S+3+1)+M+2) + n) :=
   (restoreSlots_runs (counter s k.val old) m k hist).seq run
+
+/-- The returned word belongs to the current block even after restoration. -/
+theorem afterDeposit_runs (k : Fin M) (w : ℕ) (y : ℤ)
+    (run : RunsLE (dispatchSlot finish) (waitingSlot (stored s true w y) m hist old k.val) u n) :
+    let S := (List.ofFn m).sum
+    RunsLE (afterCell finish) (stored (calledSlot s m hist old k) true w y) u
+      (S+1+M+1 + 2*(M*(2*S+3+1)+M+2) + n) := by
+  have eq : stored (calledSlot s m hist old k) true w y =
+      calledSlot (stored s true w y) m hist old k := by
+    funext x
+    by_cases h : x = work 25
+    · subst x; rfl
+    simp [stored,recordStack,calledSlot,slotState,counter,Function.update_apply,h]
+  rw [eq]
+  exact afterCell_runs _ m hist old k run
+
+open CoMoMRecursiveEvaluator CoMoMActualStep
+
+/-- One recursive call followed by the concrete restore-and-dispatch path.
+The remaining segment starts after the next tag or offset transition. -/
+theorem slotSegment {next : Bool → Flow Reg} (code : next true = afterCell finish)
+    {r w B b : ℕ} {D : Fin M → Alphabet r → ℚ} {p : Alphabet r → ℤ}
+    (k : Fin M) (ready : CallReady (calledSlot s m hist old k) w p)
+    (range : ∀ i, -2^w ≤ p i ∧ p i < 2^w)
+    (child : ResumeTrace (handlers next) w B (VertexCoverMoments.bump m k) r D p
+      (marked (tagged (calledSlot s m hist old k) true)))
+    (run : RunsLE (dispatchSlot finish)
+      (waitingSlot (stored s true w (Exec.point r D (VertexCoverMoments.bump m k) p).num)
+        m hist old k.val) u n)
+    {t : Store Reg} (rest : Segment (handlers next) u t b) :
+    let S := (List.ofFn m).sum
+    Segment (handlers next) (marked (tagged (calledSlot s m hist old k) true)) t
+      (descentCost w B r + 4*w+8 + (S+1+M+1 + 2*(M*(2*S+3+1)+M+2) + n + b)) := by
+  have step := afterDeposit_runs s m hist old k w _ run
+  rw [← code] at step
+  exact stored_child true ready range child ⟨u,_,b,le_rfl,step,rest⟩
 
 end HasseCounting.Stack.SampleSweep
