@@ -20,14 +20,14 @@ def reframe {p : I → U × U} {q : I → V × V} (w : I → W)
       fun i => (test _ i).mp (a.span i)⟩
   reach s t x y := by
     let r := fun e => s e ∧ t ≤ w e
-    haveI : Nonempty U := ⟨x⟩
+    have : Nonempty U := ⟨x⟩
     let b := Function.invFun f
     have hb : Function.LeftInverse b f := Function.leftInverse_invFun inj
     have back (i : I) : Same ((q i).map b b) (p i) := by
       rcases h i with e|e
-      · rw [← e]; left; simp [hb _]
+      · rw [← e]; left; exact Prod.ext (hb _) (hb _)
       · rw [show q i = ((p i).map f f).swap by rw [e]; rfl]
-        right; simp [Prod.map,hb _]
+        right; exact Prod.ext (hb _) (hb _)
     constructor
     · intro a
       simpa only [hb _] using transport b
@@ -74,11 +74,11 @@ theorem restoreSlots {x y : V} (d : x ≠ y) (f : U → V) (hy : ∃ u, f u = y)
     intro k
     by_cases same : k = j
     · subst k
-      simp only [splitEdge,if_true]
+      simp only [splitEdge,ite_true]
       change Same (f (u j).1,x) _
       rw [show f (u j).1 = (old d (a j)).1.val from congrArg Prod.fst (eq j)]
       exact c
-    · simp only [splitEdge,if_neg same]
+    · simp only [splitEdge,same,ite_false]
       exact off k (fun hk => same (one k hk))
   · obtain ⟨v,hv⟩ := hy
     exact ⟨_,A.thenLift (pendant u w v b),rfl,rfl,rfl,Prod.ext rfl hv,
@@ -123,7 +123,7 @@ theorem Trace.composeSlots (tr : Trace w b g l r) (initial : Tree E V)
     obtain ⟨p,L,hv,he,hu,hd⟩ := ih ((Finset.erase_subset x t.vertices).trans sub)
       (fun z hz => out z (Finset.mem_erase.mp hz).2) base hb
     let u := fun i => (p i).map some some
-    refine ⟨u,L.thenLift (reframe (p := p) (q := u) _ (Option.some_injective _) (fun _ => .inl rfl)),?_,he,hu,hd⟩
+    refine ⟨u,L.thenLift (reframe (p := p) (q := u) _ (f := some) (fun _ _ eq => Option.some.inj eq) (fun _ => .inl rfl)),?_,he,hu,hd⟩
     exact congrArg (fun f => some ∘ f) hv
   | @step t x y i l r hc hx h pick hi ends tail ih =>
     let u := contract t i hi x y ends
@@ -147,7 +147,7 @@ theorem Trace.composeSlots (tr : Trace w b g l r) (initial : Tree E V)
         unfold a
         cases e j with
         | inl => rfl
-        | inr k => simp [squash,(away k).1,(away k).2]
+        | inr k => ext <;> simp [squash,(away k).1,(away k).2]
       rw [← eq]
       exact he j
     have spec := (tail.edgePeels (F := F)).spec
@@ -179,8 +179,9 @@ theorem Trace.composeSlots (tr : Trace w b g l r) (initial : Tree E V)
     have weights : (fun j => Sum.elim w v
         (readSlot (active r) (removed F ((x,some i)::l)) j)) =
         score (fun j => Sum.elim w v (e j)) (w i) := by
-      change (fun j : Option (Slots (Subtype (active r)) (removed F l)) => _) = _
-      funext j
+      apply funext
+      intro j
+      change Option (Slots (Subtype (active r)) (removed F l)) at j
       cases j <;> rfl
     intro ev ee
     unfold ee
@@ -196,14 +197,35 @@ theorem Trace.composeSlots (tr : Trace w b g l r) (initial : Tree E V)
     · intro s j
       change M.up (L.up s) j ↔ _
       rw [mu]
+      change Option (Slots (Subtype (active r)) (removed F l)) at j
       cases j with
-      | none => exact ⟨fun _ _ h => nomatch h,fun _ => trivial⟩
+      | none => exact ⟨fun _ _ h => (by cases h),fun _ => trivial⟩
       | some j =>
         change L.up s j ↔ ∀ a, some j = some (carrySlot _ _ a) → s a
-        simp only [Option.some.injEq,hu]
+        simp only [Option.some_inj,hu]
     · intro s z
       change L.down (M.down s) z = _
       rw [hd,md]; rfl
 
 end URMForestLift.Reduction
 #print axioms URMForestLift.Reduction.Trace.composeSlots
+
+namespace URMForestLift.Reduction
+
+variable {E F V W : Type} [LinearOrder E] [LinearOrder V] [LinearOrder W]
+    {g r : Tree E V} {b : Finset V} {w : E → W} {l : List (V × Option E)}
+
+/-- Retain the original order of each pair at the base of the stack. -/
+theorem Trace.slotBase (tr : Trace w b g l r) (q : F → V × V) (out : Exterior g b q) :
+    ∃ base : Subtype (active r : E ⊕ F → Prop) →
+        Subtype (names g r) × Subtype (names g r),
+      ∀ i, (base i).map Subtype.val Subtype.val = Sum.elim r.ends q i.val := by
+  have inside (i : Subtype (active r : E ⊕ F → Prop)) :
+      names g r (Sum.elim r.ends q i.val).1 ∧ names g r (Sum.elim r.ends q i.val).2 := by
+    rcases i with ⟨j|k,h⟩
+    · exact ⟨.inl (r.inside j h).1,.inl (r.inside j h).2⟩
+    · exact tr.exteriorNames out k
+  exact ⟨fun i => (⟨_,(inside i).1⟩,⟨_,(inside i).2⟩),fun _ => rfl⟩
+
+end URMForestLift.Reduction
+#print axioms URMForestLift.Reduction.Trace.slotBase
