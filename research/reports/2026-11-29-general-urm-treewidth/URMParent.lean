@@ -45,7 +45,7 @@ theorem compressedSafe (tr : Trace w b g l r) (out : Exterior g b q)
     Safe (glued g q w v sel rank) (inputs a) u ↔
       Safe (glued r q w v sel rank) (active r) k := by
   let D := glued g q w v sel rank
-  have sub : (active g : Set (E ⊕ F)) ⊆ inputs a := by
+  have sub : ∀ ⦃j : E ⊕ F⦄, active g j → inputs a j := by
     rintro (i|j) hi
     · exact child.sub i hi
     · trivial
@@ -57,9 +57,9 @@ theorem compressedSafe (tr : Trace w b g l r) (out : Exterior g b q)
       Path D.ends (fun e => active g e ∧ D.weight i ≤ D.weight e)
         (D.ends i).1 (D.ends i).2 := by
     rintro (i|j) hi
-    · exact transport id (fun e he => direct (.inl e) he) (child.span i hi)
-    · exact direct (.inr j) ⟨trivial,le_rfl⟩
-  rw [safeSubstitution D sub kept (tr.liftOn out small) full span]
+    · exact transport id (fun e he => direct (p := D.ends) (Sum.inl e) he) (child.span i hi)
+    · exact direct (p := D.ends) (Sum.inr j) ⟨trivial,le_rfl⟩
+  rw [safeSubstitution D (a := active g) (c := inputs a) sub kept (tr.liftOn out small) full span]
   constructor
   · intro h i hi si
     have z := h i (tr.activeSub i hi) si
