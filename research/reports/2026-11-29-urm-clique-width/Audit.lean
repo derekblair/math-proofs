@@ -22,7 +22,7 @@ open Lean
   let mut thms := 0
   let mut mods := 0
   for name in env.header.moduleNames, data in env.header.moduleData do
-    if name.toString.startsWith "URM" then
+    if name.toString.startsWith "URM" || name.toString.startsWith "MathProofs.URMTreewidth." then
       mods := mods + 1
       let before := thms
       for n in data.constNames do
@@ -35,5 +35,5 @@ open Lean
             throwError "Nonstandard dependency {a} from {n}"
           unless seen.contains a do seen := seen.push a
       IO.println s!"checked {name} {data.constNames.size} {thms - before}"
-  if mods != 18 || decls == 0 then throwError "Expected 18 project modules, found {mods}"
+  if mods != 21 || decls == 0 then throwError "Expected 21 project modules, found {mods}"
   IO.println s!"modules={mods} declarations={decls} theorems={thms} axioms={seen}"

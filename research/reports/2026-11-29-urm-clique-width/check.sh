@@ -6,11 +6,17 @@ out=$(mktemp -d "${TMPDIR:-/tmp}/urm.XXXXXXXX")
 echo "Fresh Lean outputs in $out"
 (cd "$repo" && lake env bash -eu -c '
   export LEAN_PATH="$2:$LEAN_PATH"
-  for m in URMCliquePorts URMPortEncoding URMBridgeVerifier URMWeightedSelector URMHubThreshold URMExpressionWeights URMTerm URMRun URMRestriction URMTransitions URMEvaluator URMBipartite URMHistogram URMGraph URMRecords URMSentence URMFinite URMAccept Audit; do
+  mkdir -p "$2/MathProofs/URMTreewidth"
+  for m in Basic Kotzig; do
+    path="MathProofs/URMTreewidth/$m"
+    lean --trust=0 -DwarningAsError=true -j2 -R . -o "$2/$path.olean" "$path.lean"
+  done
+  for m in URMCliquePorts URMPortEncoding URMBridgeVerifier URMWeightedSelector URMHubThreshold URMExpressionWeights URMTerm URMRun URMRestriction URMTransitions URMEvaluator URMBipartite URMHistogram URMGraph URMRecords URMSentence URMFinite URMKotzig URMAccept Audit; do
     lean --trust=0 -DwarningAsError=true -j2 -R "$1" -o "$2/$m.olean" "$1/$m.lean"
   done
   export LEAN_PATH="$(lean --print-prefix)/lib/lean:$LEAN_PATH"
-  for m in URMCliquePorts URMPortEncoding URMBridgeVerifier URMWeightedSelector URMHubThreshold URMExpressionWeights URMTerm URMRun URMRestriction URMTransitions URMEvaluator URMBipartite URMHistogram URMGraph URMRecords URMSentence URMFinite URMAccept Audit; do
+  for m in Basic Kotzig; do leanchecker -v "MathProofs.URMTreewidth.$m"; done
+  for m in URMCliquePorts URMPortEncoding URMBridgeVerifier URMWeightedSelector URMHubThreshold URMExpressionWeights URMTerm URMRun URMRestriction URMTransitions URMEvaluator URMBipartite URMHistogram URMGraph URMRecords URMSentence URMFinite URMKotzig URMAccept Audit; do
     leanchecker -v "$m"
   done
 ' bash "$dir" "$out")

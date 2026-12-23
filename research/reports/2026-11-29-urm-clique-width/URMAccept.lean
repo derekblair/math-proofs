@@ -1,3 +1,4 @@
+import URMKotzig
 import URMFinite
 import URMGraph
 import URMRecords
@@ -16,7 +17,6 @@ def accept (G : V → V → Prop) [DecidableRel G] (t : Term V L)
 theorem accept_spec (G : V → V → Prop) [DecidableRel G] (t : Term V L)
     (ok : t.Valid) (all : t.support = Set.univ) (graph : G = t.edge)
     (sym : ∀ ⦃x y⦄, G x y → G y x)
-    (side : V → Prop) (cross : ∀ ⦃x y⦄, G x y → (side x ↔ ¬ side y))
     (rs : List (Finset (L × L))) (p : V → V) :
     p ∈ accept G t rs ↔ UniqueMate G p ∧ stream p t = rs := by
   subst G
@@ -27,6 +27,6 @@ theorem accept_spec (G : V → V → Prop) [DecidableRel G] (t : Term V L)
     exact ⟨unique_of_bridges ⟨inv,ne,adj⟩ b,eq⟩
   · rintro ⟨h,eq⟩
     exact ⟨⟨h.1.inv,h.1.ne,evaluate_closed t ok all sym h,eq⟩,h.1.edge,
-      bridges_of_bipartite h sym side cross⟩
+      bridges_of_unique h sym⟩
 
 end URMPortEncoding.Machine
