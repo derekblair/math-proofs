@@ -271,6 +271,9 @@ def pair_orbits(target, j, label, start, selected=None):
 
     counts = (7, 19, 37)
     data = json.loads((HERE / f"seven_{label}.json").read_text())
+    if label == "remaining":
+        vector = cover.sorted_vectors(19)[j]
+        data = [entry for entry in data if tuple(entry[0]) == vector]
     first = start * cover.PER
     emit_leaves(target, data, first, counts)
     v = cover.sorted_vectors(19)[j]
@@ -367,3 +370,4 @@ if __name__ == "__main__":
     pair_orbits(Path(sys.argv[1]), 1, "three", 325, {(13, 14), (13, 21), (28, 35)})
     long_orbits(Path(sys.argv[1]))
     pair_orbits(Path(sys.argv[1]), 3, "tail", 345)
+    pair_orbits(Path(sys.argv[1]), 2, "remaining", 457)
