@@ -207,5 +207,7 @@ For the binary solver start at [Transfer.run_correct](../MathProofs/HasseJump/Tr
 | Replace the routed predicates with actual matrices | [Transfer.routed_eq](../MathProofs/HasseJump/Routing.lean) |
 | Cost matrix routing and one padded leaf | [Transfer.pts_route and pts_leaf](../MathProofs/HasseJump/Routing.lean) |
 | Cost one padded child transfer and final vertex output | [Transfer.pts_transfer and pts_output](../MathProofs/HasseJump/Transfer.lean) |
+| Compute a padded split, bag, child regions and interfaces | [Transport.pts_regions](../MathProofs/HasseJump/Regions.lean) |
+| Bound retained rows, state sizes and word lengths | [Transfer.fits_routed and plan_size](../MathProofs/HasseJump/Storage.lean) |
 
-The padded steps require a unary bound at least Q(b) for bag size b. They charge the tables as part of the input. A time theorem for the whole recursion must control the sizes of intermediate tables and stored regions, generate sufficient padding and account for both traversals.
+The leaf and transfer steps require a unary bound at least Q(b) for bag size b. They charge the tables as part of the input. A time theorem for the whole recursion must control the sizes of temporary workspaces and stored regions, generate sufficient padding and account for both traversals.
