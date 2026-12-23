@@ -71,6 +71,16 @@ import HasseCellIndex
 import HasseSlotReturn
 import HasseSlotTraversal
 import HasseRankedCells
+import HasseResumeOffsets
+import HasseOffsetTraversal
+import HasseResumeShift
+import HasseInitialBank
+import HasseBankOrder
+import HasseBankFrame
+import HasseBankReturn
+import HasseBankRoot
+import HasseOffsetRank
+import HasseOffsetRead
 import HassePositiveSolver
 
 /-! Run against fresh copies of the two standalone report trees.
@@ -133,7 +143,7 @@ open Lean
     `HasseGridSize, `HassePairs, `HasseController,
     `HasseStage, `HasseConsumer, `HassePoints,
     `HasseLagrange, `HasseLagrangeTime, `HasseEvaluation,
-    `HassePointReader, `HassePointEvaluation, `HassePointStack, `HasseEmptyWidth, `HasseEmptyMount, `HasseEmptyBounds, `HasseChildFrame, `HasseFrameSolve, `HasseFrameSamples, `HasseFrameWidth, `HasseSampleSweep, `HasseSampleRound, `HasseSweepBound, `HasseSweepMount, `HasseSweepStage, `HasseWidthBuilder, `HasseUnaryPower, `HasseScale, `HassePointSolver, `HasseEmptyOperands, `HasseEmptyKernel, `HasseEmptyTime, `HasseActiveCensus, `HassePointDispatch, `HasseSignedOffsets, `HasseSlotFrames, `HasseSeededSolver, `HasseBankSweep, `HasseTupleFrames, `HasseShiftSweep, `HasseRootCount, `HasseActiveFrames, `HasseSlotLoop, `HasseChildSchedule, `HasseRootReturn, `HasseSuspendedSolver, `HasseActiveRoute, `HasseDimensionRoute, `HasseZeroChain, `HasseContinuation, `HasseRecursiveCall, `HasseScalarReturn, `HasseReturnInduction, `HasseCellBank, `HasseCellIndex, `HasseSlotReturn, `HasseSlotTraversal, `HasseRankedCells, `HassePositiveSolver]
+    `HassePointReader, `HassePointEvaluation, `HassePointStack, `HasseEmptyWidth, `HasseEmptyMount, `HasseEmptyBounds, `HasseChildFrame, `HasseFrameSolve, `HasseFrameSamples, `HasseFrameWidth, `HasseSampleSweep, `HasseSampleRound, `HasseSweepBound, `HasseSweepMount, `HasseSweepStage, `HasseWidthBuilder, `HasseUnaryPower, `HasseScale, `HassePointSolver, `HasseEmptyOperands, `HasseEmptyKernel, `HasseEmptyTime, `HasseActiveCensus, `HassePointDispatch, `HasseSignedOffsets, `HasseSlotFrames, `HasseSeededSolver, `HasseBankSweep, `HasseTupleFrames, `HasseShiftSweep, `HasseRootCount, `HasseActiveFrames, `HasseSlotLoop, `HasseChildSchedule, `HasseRootReturn, `HasseSuspendedSolver, `HasseActiveRoute, `HasseDimensionRoute, `HasseZeroChain, `HasseContinuation, `HasseRecursiveCall, `HasseScalarReturn, `HasseReturnInduction, `HasseCellBank, `HasseCellIndex, `HasseSlotReturn, `HasseSlotTraversal, `HasseRankedCells, `HasseResumeOffsets, `HasseOffsetTraversal, `HasseResumeShift, `HasseInitialBank, `HasseBankOrder, `HasseBankFrame, `HasseBankReturn, `HasseBankRoot, `HasseOffsetRank, `HasseOffsetRead, `HassePositiveSolver]
   let mut seen : Std.HashSet Name := {}
   let mut used : Std.HashSet Name := {}
   let mut entries := 0
@@ -1638,3 +1648,27 @@ open Lean
 #print axioms HasseCounting.Stack.SampleSweep.bankSize
 #print axioms HasseCounting.Stack.SampleSweep.bankEntry
 #print axioms HasseCounting.Stack.SampleSweep.readRanked
+#print axioms HasseCounting.Stack.SampleSweep.traverseSlotsFrom
+#print axioms HasseCounting.Stack.SampleSweep.advance_runs
+#print axioms HasseCounting.Stack.SampleSweep.check_runs
+#print axioms HasseCounting.Stack.SampleSweep.seek_runs
+#print axioms HasseCounting.Stack.SampleSweep.traverseOffsets
+#print axioms HasseCounting.Stack.SampleSweep.traverseShifted
+#print axioms HasseCounting.Stack.SampleSweep.filled_step
+#print axioms HasseCounting.Stack.SampleSweep.buildBank
+#print axioms HasseCounting.Stack.SampleSweep.bankPrefix
+#print axioms HasseCounting.Stack.SampleSweep.bankUnique
+#print axioms HasseCounting.Stack.SampleSweep.bankComplete
+#print axioms HasseCounting.Stack.SampleSweep.readInitial
+#print axioms HasseCounting.Stack.SampleSweep.BankFrame.descend
+#print axioms HasseCounting.Stack.SampleSweep.BankFrame.block
+#print axioms HasseCounting.Stack.SampleSweep.BankFrame.cell
+#print axioms HasseCounting.Stack.SampleSweep.BankReach.layout
+#print axioms HasseCounting.Stack.SampleSweep.bankReturnLaw
+#print axioms HasseCounting.Stack.SampleSweep.rootBankFrame
+#print axioms HasseCounting.Stack.SampleSweep.positiveOfBanks
+#print axioms HasseCounting.Stack.SampleSweep.rankStep
+#print axioms HasseCounting.Stack.SampleSweep.countDigit_runs
+#print axioms HasseCounting.Stack.SampleSweep.rankRound
+#print axioms HasseCounting.Stack.SampleSweep.offsetRank_runs
+#print axioms HasseCounting.Stack.SampleSweep.fetchInitial_runs
