@@ -438,6 +438,17 @@ Filter ordered pairs by region membership and adjacency in either direction, the
 
 Removing a crossing arc and prepending its head to the reached list strictly decreases the sum of the two list code sizes (\lean{descent\_size}). Unwinding restores each arc, possibly reversed. Swapping endpoints preserves pair size, so a successful augmentation preserves the exact network code size (\lean{grow\_size}). These bounds do not yet cost the full recursion, the split test or the construction of the schedule.
 
+\begin{theorem}[ordered marks and split verification]
+At a fork with a complete repetition-free vertex listing and a repetition-free interface list, the list implementation generates the same ordered marks and screened patterns as the set construction. For natural indices this takes polynomial time given unary padding $N\ge 3^{4k+1}$. Given a list representing a residual cut, decoding and testing its split take polynomial time on repetition-free region and mark lists.
+\end{theorem}
+\begin{proof}
+Take the first $4k+1-|B|$ vertices of $D\setminus B$ in listing order. Append them to the interface list and filter the original vertex listing by membership in this union. This last pass restores the prescribed order even when the interface arrived in a different order (\lean{markList\_eq}). The fork hypotheses give exactly $4k+1$ marks. A prefix uses indexed reads up to the smaller of the requested and available lengths. The preceding theorem now applies (\lean{pts\_screenedMarks}).
+
+Filter marks by the opposite guess to obtain the source and sink lists, using input and output ports respectively. In the region list retain vertices with only the input port reached for deletion, and those with both ports reached for the first side. These filters preserve absence of repetitions. Check deletion size, containment in the surviving region, closure on the product of the first side and that region, and both mark bounds by filtered lengths (\lean{checkSplit\_spec}, \lean{pts\_checkSplit}).
+\end{proof}
+
+For marks listed in vertex order, mapping a correct cut routine over screened patterns, filtering decoded splits and taking the first, with the empty pair as default, agrees with \lean{terminalCut} (\lean{chooseSplit\_terminalCut}). Induction on the screened list gives the same first success even with several acceptable splits. This implementation has polynomial cost on the padded input \emph{conditional} on polynomial cost of the cut routine (\lean{pts\_chooseSplit}). The cost of repeated augmentation remains open.
+
 \begin{theorem}[source batches]
 For a finite family of required arc sets, discard sets failing containment in the covers or either degree bound. For each remaining set form its block digraph. Repeatedly remove a nonempty subset $A$ of the current sources, multiplying by $(-1)^{|A|+1}$. Sum over branches that exhaust the digraph, giving the empty digraph value one. The total over the family equals its number of feasible selections (\lean{signed\_count}).
 \end{theorem}
