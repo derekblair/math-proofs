@@ -34,34 +34,37 @@ def ThenLoop (next : Bool → Flow Reg) (f : Flow Reg) (v t : Store Reg) (cost :
 
 variable {next : Bool → Flow Reg} {finish : Flow Reg} {t : Store Reg} {n : ℕ}
 
-theorem traverseSlots (code : next true = afterCell finish) (ready : CallReady s w p)
+theorem traverseSlotsFrom {entry : Flow Reg} (emptyCase : M = 0 → entry = finish) (code : next true = afterCell finish) (ready : CallReady s w p)
     (range : ∀ i, -2^w ≤ p i ∧ p i < 2^w)
     (child : ∀ k : Fin M, ResumeTrace (handlers next) w B (VertexCoverMoments.bump m k) r D p
       (marked (tagged (calledSlot (collected s m D p w (k.val+1)) m hist old k) true)))
     (done : ThenLoop next finish
       (slotState ((collected s m D p w 0)[work 21 ↦ old]) M (List.ofFn m) hist 0) t n) :
-    ThenLoop next (startSlots finish)
+    ThenLoop next (startSlots entry)
       (slotState (s[work 21 ↦ old]) M (List.ofFn m) hist 0) t
       (1+(2*M+2+(M*slotCharge M (List.ofFn m).sum w B r + n+1))) := by
   let S := (List.ofFn m).sum
   let C := slotCharge M S w B r
-  have loop : ∀ i ≤ M, ThenLoop next (dispatchSlot finish)
+  have loop : ∀ i ≤ M, ∀ f, (i = 0 → f = finish) → ThenLoop next (dispatchSlot f)
       (waitingSlot (collected s m D p w i) m hist old i) t (i*C+n+1) := by
     intro i hi
     induction i with
     | zero =>
+      intro f hf
+      rw [hf rfl]
       obtain ⟨u,a,b,le,run,rest⟩ := done
       exact ⟨u,a+1,b,by omega,dispatchSlot_done _ m hist old run,rest⟩
     | succ i ih =>
+      intro f _
       let k : Fin M := ⟨i,hi⟩
       let v := collected s m D p w (i+1)
-      obtain ⟨u,a,b,le,run,rest⟩ := ih (by omega)
+      obtain ⟨u,a,b,le,run,rest⟩ := ih (by omega) finish (fun _ => rfl)
       rw [← collected_step s m D p k] at run
       have h : CallReady (calledSlot v m hist old k) w p :=
         ⟨ready.target,ready.count,ready.width,ready.temp,ready.scratch,ready.left,
          ready.out,ready.saved,ready.result⟩
       have seg := slotSegment v m hist old code k h range (child k) run rest
-      refine ⟨_,_,_,?_,dispatchSlot_more v m hist old finish k,seg⟩
+      refine ⟨_,_,_,?_,dispatchSlot_more v m hist old f k,seg⟩
       have bound : issueCost M S k.val ≤ issueCost M S M := by
         unfold issueCost
         have hk : k.val ≤ M := k.isLt.le
@@ -70,12 +73,23 @@ theorem traverseSlots (code : next true = afterCell finish) (ready : CallReady s
       unfold C slotCharge at le ⊢
       dsimp [S] at *
       omega
-  obtain ⟨u,a,b,le,run,rest⟩ := loop M le_rfl
+  obtain ⟨u,a,b,le,run,rest⟩ := loop M le_rfl entry emptyCase
   have empty : collected s m D p w M = s := by
     have h : (slotValues m D p).length ≤ M := by simp [slotValues]
     simp only [collected,List.drop_eq_nil_of_le h]
     simp [cellWords]
   rw [empty] at run
   exact ⟨_,_,_,by dsimp [C,S] at le; omega,startSlots_runs s m hist old run,rest⟩
+
+theorem traverseSlots (code : next true = afterCell finish) (ready : CallReady s w p)
+    (range : ∀ i, -2^w ≤ p i ∧ p i < 2^w)
+    (child : ∀ k : Fin M, ResumeTrace (handlers next) w B (VertexCoverMoments.bump m k) r D p
+      (marked (tagged (calledSlot (collected s m D p w (k.val+1)) m hist old k) true)))
+    (done : ThenLoop next finish
+      (slotState ((collected s m D p w 0)[work 21 ↦ old]) M (List.ofFn m) hist 0) t n) :
+    ThenLoop next (startSlots finish)
+      (slotState (s[work 21 ↦ old]) M (List.ofFn m) hist 0) t
+      (1+(2*M+2+(M*slotCharge M (List.ofFn m).sum w B r + n+1))) :=
+  traverseSlotsFrom s m hist old D p (fun _ => rfl) code ready range child done
 
 end HasseCounting.Stack.SampleSweep
