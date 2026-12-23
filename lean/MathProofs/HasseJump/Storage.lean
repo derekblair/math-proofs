@@ -14,6 +14,7 @@ theorem fits_transfer {n m : ℕ} {u : List State} {p t : Rows}
   obtain ⟨r,hr,he⟩ := List.mem_flatMap.mp he
   obtain ⟨x,hx,rfl⟩ := List.mem_map.mp hr
   obtain ⟨g,_,he⟩ := List.mem_flatMap.mp he
+  dsimp only at he
   split at he
   · obtain rfl := List.mem_singleton.mp he
     exact (ht.2 x hx).2
@@ -76,8 +77,10 @@ theorem tagged_size (n : ℕ) (r : Matrix) :
   have hw : (weight r (i,j)).length ≤ csize r + 2 :=
     (length_le_csize _).trans ((csize_getD_nil _ _).trans (Nat.succ_le_succ (csize_getD_nil _ _)))
   apply (csize_bools _).trans
-  simp only [tag, List.length_append, List.length_map, decisions, List.length_product,
-    List.length_range]
+  have hd : (decisions n).length = n*n := by
+    change (List.range n ×ˢ List.range n).length = _
+    simp [List.length_product]
+  simp only [tag, List.length_append, List.length_map, hd]
   omega
 
 theorem plan_size (p : Poset) (k : ℕ) (r : Matrix)
