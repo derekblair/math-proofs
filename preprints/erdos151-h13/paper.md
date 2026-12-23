@@ -904,7 +904,7 @@ Lean proves that no labeling with these counts and rows of at least six passes t
 
 With 36 incidences every row has six entries, no label has more than three marks, and at most one vertex carries three marks. Rename the marks so that the private groups do not increase. The groups and the label of three marks then fix the degrees of the multigraph of doubles. The kernel enumerates the multigraphs with these degrees, 45,905 profiles in all, and checks for each a representative and a renaming of the marks that carries the representative to the profile.
 
-`BaseTests34` drops these triples from the long-row fields at 119–130 and at 131 edges, and `bound_from_base` proves the target for n ≥ 63 from the four fields that result. The 59 other triples of §80 remain at 131 edges, and the other count triples at 119–130 edges were not listed.
+`BaseTests34` drops these triples from the long-row fields at 119–130 and at 131 edges, and `bound_from_base` proves the target for n ≥ 63 from the four fields that result. Lean leaves 59 other triples of §80 at 131 edges, and the other count triples at 119–130 edges were not listed.
 
 ---
 
@@ -924,7 +924,29 @@ A further exclusion at 132 edges needs a condition beyond the classes and their 
 
 At (7, 19, 37) the six rows have 37 entries, at least six in each row. Thus one row has length seven and every pair of marks still meets a row of length six. A pair can occur at most six times. After the 19 singletons, eight labels carry 18 incidences. The two incidences above the minimum give either two triples, possibly equal, or one quadruple.
 
-Lean packs all 64 class sizes by mask. Subtract private sizes and large labels from row lengths to obtain the pair degrees of §81. Write 444322 for the sorted private sizes (4,4,4,3,2,2). The kernel excludes every quadruple and every repeated triple. It excludes all pairs at 444331, 444421 and 444430. At 443332 and 444322 it excludes pairs containing a triple of the three largest private sizes, allowing ties. Swapping triples preserves the degrees and packed key. At 433333, permuting the five equal positions together with the long mark covers 540 increasing groups. Three further pair orbits at 443332 give 60. In all, Lean checks 10,176 ordered groups, 227,127 profiles (140,994 ignoring order) and 8938 representatives. Another 2382 increasing groups remain.
+Lean packs all 64 class sizes by mask. Subtract private sizes and large labels from row lengths to obtain the pair degrees of §81. Write 444322 for the sorted private sizes (4,4,4,3,2,2). The kernel excludes every quadruple and every repeated triple. It excludes all pairs at 444331, 444421 and 444430. At 443332 and 444322 it excludes pairs containing a triple of the three largest private sizes, allowing ties. Swapping triples preserves the degrees and packed key. At 433333, permuting the five equal positions together with the long mark covers 540 increasing groups. Three further pair orbits at 443332 give 60. In all, Lean checks 10,176 ordered groups, 227,127 profiles (140,994 ignoring order) and 8938 representatives. Another 2382 increasing groups remain in Lean.
+
+---
+
+## Seven blanks and a row of length seven
+
+### 84   Edges lost on deleting blank neighbors
+
+Consider a class C with label A of at least two marks. Let S consist of the n vertices with labels contained in A, including all seven blanks. Write E for the edges in S. A member z of C has only blank neighbors in S. These d neighbors are independent, so d ≤ 3. Removing them and z leaves independence number at most k = 2 + |A|, since z can be added to any independent set left over. Discard d if n − 1 − d reaches the cutoff for k. Write F(k,m) for the edge floor at order m.
+
+Every blank has a blank neighbor. Otherwise the other six blanks have independence number at most two, impossible by R(3,3) ≤ 6. Thus the d neighbors cost d edges to z and at least d distinct edges among the blanks. For each i in A, the d neighbors and the g(i) private vertices of i form two independent sets whose union has independence number at most four. Deleting one endpoint per edge leaves an independent set, so at least d + g(i) − 4 edges join them. These costs are disjoint. Hence
+
+> E ≥ f(d) = F(k,n − 1 − d) + 2d + Σ over i in A of max(0,d + g(i) − 4).
+
+For a slope r take b to be the minimum of f(d) − rd over allowed d. Sum E ≥ b + rd over z in C. With v edges from C to the blanks this gives |C|E ≥ |C|b + rv. The check uses slope zero and the slopes between pairs of allowed points. It also bounds v between |C| times the smallest allowed d and 3|C|. With no allowed d the class is impossible.
+
+### 85   The independent check
+
+The six sorted vectors give 250,683 profiles ignoring order. The program check_seven.py expands each representative by permutations preserving the private sizes. The orbits are disjoint and their sizes sum to the enumerated count at each vector. For each of the 15,647 representatives the program verifies rational multipliers as in §81. It adds §84 at 105 representatives. A split on v takes every integer from zero through 3|C|. Other integer splits take both sides of a threshold. Every branch ends in a contradiction using only the upper bound on the edge total.
+
+> The independent check excludes (7,19,37) through 131 edges.
+
+This leaves 58 triples at 131 edges in the independent calculation. Lean still needs the 2382 groups of §83 and the passage to the full exclusion. Orders 63 and 64 remain open.
 
 [1] V. Angeltveit, R(3,10) ≤ 41, arXiv 2401.00392.
 [2] B. McKay and K. M. Zhang, The value of the Ramsey number r(3,8), 1992.

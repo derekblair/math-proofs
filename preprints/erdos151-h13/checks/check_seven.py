@@ -1,11 +1,12 @@
-"""Check the full (7,19,37) cover at 131 edges in rational arithmetic.
+"""Check the full (7,19,37) cover through 131 edges in rational arithmetic.
 
 Each orbit consists of profiles with one row of seven and five of six.
 The private sizes determine the allowed permutations. No inventory filter
-is needed. A positive multiplier on the edge total uses its lower bound.
+is needed. Only the upper bound on the edge total is used.
 """
 from collections import Counter
 from fractions import Fraction
+from itertools import combinations
 from pathlib import Path
 import json
 import sys
@@ -14,46 +15,71 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 from base_refutations import classes_of, system
 from count_seven import MARKS, PERMS, count, mask, sorted_vectors
-from hit_floor import hit_floor, mass_row, key
-from silent_classes import alternative, refuted
+from hit_floor import inside, mass_row
+from label_classes import CUTOFF, floor, key
+from silent_classes import alternative, refuted, unknowns
+
+
+def contact_rows(c):
+    """Lower supporting lines for the edge floor after removing blank neighbors."""
+    for a in c:
+        if len(a) < 2:
+            continue
+        n = sum(c[b] for b in inside(c, a))
+        cap = 2 + len(a)
+        # The neighbors of a member are independent, so at most three are blank.
+        # Each removed blank sees the chosen member and another blank
+        # (an isolated blank leaves six vertices with independence at most two).
+        # Together with group i the d blanks require at least d+g_i-4 edges.
+        points = [(d, floor(cap, n-1-d) + 2*d + sum(max(0, d+c.get((i,), 0)-4) for i in a))
+                  for d in range(4) if n-1-d < CUTOFF[cap]]
+        if not points:
+            yield {}, ">=", 1
+            continue
+        edge = key((), a)
+        yield {edge: 1}, ">=", c[a] * points[0][0]
+        yield {edge: 1}, "<=", 3 * c[a]
+        slopes = {Fraction(0)} | {Fraction(y-x, j-i) for (i, x), (j, y) in combinations(points, 2)}
+        for slope in sorted(slopes):
+            bound = min(y - slope*d for d, y in points)
+            p, q = slope.numerator, slope.denominator
+            row = {k: q*c[a] for k in mass_row(c, a)}
+            row[edge] -= p
+            assert (bound*q).denominator == 1
+            yield row, ">=", int(bound*q)*c[a]
 
 
 def check_tree(c, rows, tree, stats):
-    """Return whether any leaf uses the lower bound on the edge total."""
+    """Verify every branch with the rows inherited from its ancestors."""
     if "farkas" in tree:
         terms = tree["farkas"]
         assert all(type(i) is int and 0 <= i < len(rows) for i, _ in terms)
         assert refuted(rows, terms)
         stats["leaves"] += 1
         stats["terms"] += len(terms)
-        return any(i == 0 and Fraction(q) > 0 for i, q in terms)
+        return
     if "double" in tree:
         a = tuple(tree["double"])
         assert len(a) == 2 and a in c
         cases = [(tree[name], [alternative(c, a, silent)])
                  for name, silent in (("hit", False), ("silent", True))]
         stats["binary"] += 1
-    else:
-        a = tuple(tree["class"])
+    elif "split" in tree:
+        a = tuple(tree["split"])
         assert len(a) >= 2 and a in c
         branches = tree["branches"]
-        assert [k for k, _ in branches] == ["silent", *range(1, c[()] * c[a] + 1)]
-        cases = [(branches[0][1], [alternative(c, a, True)])]
-        for v, child in branches[1:]:
-            assert type(v) is int
-            extra = [({key((), a): 1}, "=", v)]
-            floor = hit_floor(c, a, v // c[a])
-            # Omitting an impossible cutoff only weakens the system.
-            if floor is not None:
-                extra.append((mass_row(c, a), ">=", floor))
-                if v < c[a]:
-                    extra.append(alternative(c, a, True))
-            cases.append((child, extra))
-        stats["refined"] += 1
-    lower = False
+        assert [k for k, _ in branches] == list(range(3*c[a] + 1))
+        cases = [(child, [({key((), a): 1}, "=", v)]) for v, child in branches]
+        stats["contacts_split"] += 1
+    else:
+        pair = tuple(map(tuple, tree["var"]))
+        k = tree["at"]
+        assert pair in unknowns(c) and type(k) is int
+        cases = [(tree["low"], [({pair: 1}, "<=", k)]),
+                 (tree["high"], [({pair: 1}, ">=", k+1)])]
+        stats["integer"] += 1
     for child, extra in cases:
-        lower |= check_tree(c, rows + extra, child, stats)
-    return lower
+        check_tree(c, rows + extra, child, stats)
 
 
 def main():
@@ -79,9 +105,14 @@ def main():
             stats["profiles"] += len(orbit)
             stats["classes"] += 1
             c = classes_of(7, v, labs)
-            if check_tree(c, system(c, 131), tree, stats):
-                stats["lower"] += 1
-                stats["lower_profiles"] += len(orbit)
+            rows = system(c, 131)
+            assert rows[0][1:] == ("=", 131)
+            rows[0] = (rows[0][0], "<=", 131)
+            if "contacts" in tree:
+                rows.extend(contact_rows(c))
+                tree = tree["contacts"]
+                stats["contacts"] += 1
+            check_tree(c, rows, tree, stats)
         print(path.name, stats, flush=True)
     # Each validated profile belongs to the universe counted independently.
     for v in vectors:
