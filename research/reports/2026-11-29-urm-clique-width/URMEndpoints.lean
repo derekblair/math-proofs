@@ -75,7 +75,7 @@ def endpoints (A : Finset V) : Term V L → List (Finset (L × L)) →
     (u.1 ∪ v.1 ∪ e ∪ e.image Prod.swap,v.2.tail)
 
 private theorem combine (a b c d e : Prop) :
-    (((a ∧ c ∧ e) ∨ (b ∧ d ∧ e)) ∨ (a ∧ d ∧ e)) ∨ (b ∧ c ∧ e) ↔
+    (((a ∧ c ∧ e) ∨ (b ∧ d ∧ e)) ∨ (a ∧ d ∧ e)) ∨ (c ∧ b ∧ e) ↔
     (a ∨ b) ∧ (c ∨ d) ∧ e := by tauto
 
 theorem endpoints_spec (A : Finset V) (inv : Function.Involutive p)
