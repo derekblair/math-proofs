@@ -102,4 +102,76 @@ theorem formAndScreen_spec (σ : PrimeTable.Screening) (A α : ℕ) (e : Ready o
   simp only [formAndScreen,boards,hv,hs]
   exact ⟨trivial,Nat.add_le_add_right hc _⟩
 
+/-- Keep the column counts of both boards at every split. -/
+def buildPanels (α : ℕ) (h : Heap n) :
+    (d : ℕ) → (vs : List (Fin n)) → ℕ → Tree d vs × ℕ
+  | 0, _, _ => ((),0)
+  | d+1, vs, p =>
+    let a := h.read (p-1)
+    let b := h.read p
+    let l := buildPanels α h d (left vs) a.1
+    let r := buildPanels α h d (right vs) a.2
+    let x := chosenRun α h b.1 (left vs)
+    let y := chosenRun α h b.2 (right vs)
+    ((l.1,r.1,x.1,y.1),l.2+r.2+x.2+y.2)
+
+theorem buildPanels_eq (α : ℕ) (h : Heap n) (d : ℕ) (vs : List (Fin n)) (p : ℕ) :
+    (buildPanels α h d vs p).1 = capture α h d vs p := by
+  induction d generalizing vs p with
+  | zero => rfl
+  | succ d ih => simp only [buildPanels,capture,ih]
+
+/-- One fixed charge per board and a marginal charge per source row. -/
+def boardRates (n α s : ℕ) : ℕ × ℕ :=
+  let b := Bits.wordWidth (s+1) (limit (Fin n))
+  let k := Nat.clog 2 (limit (Fin n)+1)
+  let l := (moduli 1 (radius (Fin n) s)).length
+  (Bits.uniformBudget 0 s b k l α + Bits.divisorBudget (Fin n) s,
+   l*(s*(4*(b+1)*k)+s*(s*Bits.macCost b)) +
+     s*(2*((23*l*l+25*l+1)*Bits.perCube b k)+(α+1)*(3*l+1)))
+
+def fixedRate (n α : ℕ) :=
+  (Finset.range (n+1)).sup fun s => (boardRates n α s).1
+
+def rowRate (n α : ℕ) :=
+  (Finset.range (n+1)).sup fun s => (boardRates n α s).2
+
+theorem chosenRun_affine (α : ℕ) (t : Index h p (panel N xs ys).1) :
+    (chosenRun α h p xs).2 ≤ fixedRate n α + xs.length * rowRate n α := by
+  let s := (keys (chosen h p xs).ids).card
+  have hs : s ≤ xs.toFinset.card := by
+    simpa only [Fintype.card_coe] using Finset.card_le_univ (keys (chosen h p xs).ids)
+  have hn : xs.toFinset.card ≤ n := by simpa using Finset.card_le_univ xs.toFinset
+  have hm := Finset.mem_range.mpr (Nat.lt_succ_of_le (hs.trans hn))
+  have hf : (boardRates n α s).1 ≤ fixedRate n α :=
+    Finset.le_sup (f := fun i => (boardRates n α i).1) hm
+  have hr : (boardRates n α s).2 ≤ rowRate n α :=
+    Finset.le_sup (f := fun i => (boardRates n α i).2) hm
+  refine (chosenRun_spec α t).2.trans (le_trans (le_of_eq ?_)
+    (Nat.add_le_add hf (Nat.mul_le_mul xs.toFinset_card_le hr)))
+  simp only [boardRates,Bits.uniformBudget,s]
+  ring
+
+def panelColumns (n α d S : ℕ) :=
+  (2^d-1)*(2*fixedRate n α) + d*S*rowRate n α
+
+theorem buildPanels_le (α : ℕ) (t : Represents h d p (route N d vs).1) :
+    (buildPanels α h d vs p).2 ≤ panelColumns n α d vs.length := by
+  induction d generalizing vs p with
+  | zero => simp [buildPanels,panelColumns]
+  | succ d ih =>
+    simp only [Arena.Represents,Route.route] at t
+    simp only [buildPanels]
+    refine (Nat.add_le_add (Nat.add_le_add (Nat.add_le_add (ih t.2.1) (ih t.2.2.1))
+      (chosenRun_affine α t.2.2.2.1)) (chosenRun_affine α t.2.2.2.2)).trans (le_of_eq ?_)
+    have len : vs.length = (left vs).length + (right vs).length := by
+      rw [← List.length_append,join]
+    have pow : 2^(d+1)-1 = (2^d-1)*2+1 := by
+      rw [pow_succ]
+      have : 0 < 2^d := by positivity
+      omega
+    unfold panelColumns
+    rw [len,pow]
+    ring
+
 end DyadicRank.Cache.Slots
