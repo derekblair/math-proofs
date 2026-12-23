@@ -11,12 +11,12 @@ echo "Fresh Lean outputs in $out"
     path="MathProofs/URMTreewidth/$m"
     lean --trust=0 -DwarningAsError=true -j2 -R . -o "$2/$path.olean" "$path.lean"
   done
-  for m in URMCliquePorts URMPortEncoding URMBridgeVerifier URMWeightedSelector URMHubThreshold URMExpressionWeights URMTerm URMRun URMRestriction URMTransitions URMEvaluator URMBipartite URMHistogram URMGraph URMRecords URMSentence URMFinite URMKotzig URMAccept URMActive URMCompiler URMBridgeQuery URMLinks Audit; do
+  for m in URMCliquePorts URMPortEncoding URMBridgeVerifier URMWeightedSelector URMHubThreshold URMExpressionWeights URMTerm URMRun URMRestriction URMTransitions URMEvaluator URMBipartite URMHistogram URMGraph URMRecords URMSentence URMFinite URMKotzig URMAccept URMActive URMCompiler URMBridgeQuery URMLinks URMEndpoints URMCensus URMDecorate Audit; do
     lean --trust=0 -DwarningAsError=true -j2 -R "$1" -o "$2/$m.olean" "$1/$m.lean"
   done
   export LEAN_PATH="$(lean --print-prefix)/lib/lean:$LEAN_PATH"
   for m in Basic Kotzig; do leanchecker -v "MathProofs.URMTreewidth.$m"; done
-  for m in URMCliquePorts URMPortEncoding URMBridgeVerifier URMWeightedSelector URMHubThreshold URMExpressionWeights URMTerm URMRun URMRestriction URMTransitions URMEvaluator URMBipartite URMHistogram URMGraph URMRecords URMSentence URMFinite URMKotzig URMAccept URMActive URMCompiler URMBridgeQuery URMLinks Audit; do
+  for m in URMCliquePorts URMPortEncoding URMBridgeVerifier URMWeightedSelector URMHubThreshold URMExpressionWeights URMTerm URMRun URMRestriction URMTransitions URMEvaluator URMBipartite URMHistogram URMGraph URMRecords URMSentence URMFinite URMKotzig URMAccept URMActive URMCompiler URMBridgeQuery URMLinks URMEndpoints URMCensus URMDecorate Audit; do
     leanchecker -v "$m"
   done
 ' bash "$dir" "$out")
