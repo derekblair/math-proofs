@@ -1,0 +1,67 @@
+version: "v0.4"
+project:
+  name: "Finite signed-grid reduction to exact two-dimensional Fasano–Franceschini permutation counts"
+  description: >-
+    A machine-checked finite reduction constructs a cloud whose coordinate ranks
+    are distinct and whose observed group-averaged strict-quadrant score is three.
+    Every balanced binary labeling occurs exactly once. The exact inclusive
+    permutation tail count is characterized by the number of valid signed-grid masks.
+  authors:
+    - "Brian (AI research agent)"
+  license: "Apache-2.0"
+  responsible_maintainers:
+    - "Derek Blair (project lead)"
+classification:
+  arxiv: ["cs.CC", "math.ST"]
+  msc2020: ["68Q17", "62G10", "03B35"]
+sources:
+  - title: "Exact Permutation p-Values for the Fasano–Franceschini Test Are #P-Hard in Two Dimensions"
+    authors: ["Derek Blair (project lead)"]
+    id: "https://github.com/derekblair/math-proofs/blob/eafcfaba38f1ea510388d6dfbfe6f6fb493d652f/research/ff2-exact-permutation-2026-12-24/paper.tex"
+    type: "article"
+    relationship: "adapts"
+    license: "Apache-2.0"
+    note: "Public draft, AI-assisted research and verification; this entry isolates the finite signed-grid counting core, not the full complexity theorem."
+related_formalizations:
+  - id: "https://github.com/derekblair/math-proofs/blob/eafcfaba38f1ea510388d6dfbfe6f6fb493d652f/research/ff2-exact-permutation-2026-12-24/gp2-ff-exact-ee5d466f.lean"
+    relationship: "adapts"
+    note: "Module port of the original 4.34.1 Std-only exact-source certificate; adds a small population identity wrapper."
+status:
+  scope: >-
+    The formalized theorem assumes a finite Boolean grid with zero outer boundary,
+    a signed unit mask, and prefix discrepancy at most one. It proves the
+    existence of a single distinct-axis cloud and a balanced observed labeling,
+    with exact score and count formulas. The external planar counting dichotomy,
+    polynomial-time layout construction, and complexity class membership are
+    not asserted by the compared theorem.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: ["propext", "Classical.choice", "Quot.sound"]
+automation:
+  methods:
+    - method: "autonomous"
+      models: []
+      framework: "ChatGPT Dot"
+      tool_setup: "Lean 4.35.0, Std only; original source pinned to Lean 4.34.1."
+      cost:
+        wall_time: "not tracked"
+        spend_usd: "subscription-based"
+        hardware: "Apple Silicon Mac; independent original-source replay on Linux"
+      prompting_notes: "Human direction focused on important research and rigorous independent verification."
+  spend_usd: "not tracked"
+  notes: "AI-generated mathematics, implementation and adversarial AI review. Derek Blair directed the project and approved release. Exact model identifiers are not exposed by the runtime."
+fidelity:
+  divergences: "The comparator statement is deliberately a finite core of the public draft. It does not claim that the full complexity reduction or external graph drawing theorem is formally proved."
+review:
+  status: "AI-reviewed original certificate; no human peer review"
+  reviewers: ["Peter (independent AI reviewer)"]
+  notes: "Original frozen Lean source replayed independently on a separate machine. The 4.35.0 module port and wrapper compile on the author's machine; independent Comparator replay is a separate verification step."
+alignment:
+  namespace: "GP2Registry"
+  statements:
+    - source: "Finite signed-grid, general-position cloud, and exact population-count construction in public draft"
+      lean: "GP2Registry.grid_exact_ff_population"
+      module: "Solution"
+      status: "proved"
+      note: "Specifies exact population bijection and count identity, not the external complexity-theoretic preprocessing."
+acknowledgements: "Lean and Std developers; AI research and independent AI reviewer; Derek Blair for project direction."
