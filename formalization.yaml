@@ -7,18 +7,18 @@ project:
     Every balanced binary labeling occurs exactly once. The exact inclusive
     permutation tail count is characterized by the number of valid signed-grid masks.
   authors:
-    - "Brian (AI research agent)"
+    - "Derek Blair"
   license: "Apache-2.0"
   responsible_maintainers:
-    - "Derek Blair (project lead)"
+    - "Derek Blair"
 classification:
   arxiv: ["cs.CC", "math.ST"]
   msc2020: ["68Q17", "62G10", "03B35"]
 sources:
   - title: "Exact Permutation p-Values for the Fasano–Franceschini Test Are #P-Hard in Two Dimensions"
-    authors: ["Derek Blair (project lead)"]
+    authors: ["Derek Blair"]
     id: "https://github.com/derekblair/math-proofs/blob/eafcfaba38f1ea510388d6dfbfe6f6fb493d652f/research/ff2-exact-permutation-2026-12-24/paper.tex"
-    type: "article"
+    type: "paper"
     relationship: "adapts"
     license: "Apache-2.0"
     note: "Public draft, AI-assisted research and verification; this entry isolates the finite signed-grid counting core, not the full complexity theorem."
@@ -49,7 +49,7 @@ automation:
         hardware: "Apple Silicon Mac; independent original-source replay on Linux"
       prompting_notes: "Human direction focused on important research and rigorous independent verification."
   spend_usd: "not tracked"
-  notes: "AI-generated mathematics, implementation and adversarial AI review. Derek Blair directed the project and approved release. Exact model identifiers are not exposed by the runtime."
+  notes: "Derek Blair is the human project lead and public manuscript author of record; he directed the project and approved release. Brian (AI research agent) generated the mathematics and implementation; Peter (independent AI reviewer) performed adversarial AI review and separate-machine replay. This attribution does not claim human mathematical proof authorship or human peer review. Exact model identifiers are not exposed by the runtime."
 fidelity:
   divergences: "The comparator statement is deliberately a finite core of the public draft. It does not claim that the full complexity reduction or external graph drawing theorem is formally proved."
 review:
