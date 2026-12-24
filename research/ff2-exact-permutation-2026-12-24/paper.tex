@@ -1,0 +1,232 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\setlength{\emergencystretch}{3em}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newcommand{\PP}{\mathsf{\#P}}
+\newcommand{\FP}{\mathsf{FP}}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\FF}{\mathrm{FF}}
+\newcommand{\csp}{\#\mathrm{CSP}}
+\newcommand{\Z}{\mathbb Z}
+\title{Exact Permutation \(p\)-Values for the Fasano--Franceschini Test Are \(\PP\)-Hard in Two Dimensions}
+\author{Derek Blair (project lead)\\\small AI-assisted research and verification; see disclosure}
+\date{24 December 2026 \quad\textit{Public draft for review}}
+\begin{document}
+\maketitle
+\begin{abstract}
+The exact two-sample Kolmogorov--Smirnov permutation distribution in one dimension admits a polynomial counting dynamic program. We establish a complexity transition in dimension two: computing the exact inclusive permutation \(p\)-value for the two-sample Fasano--Franceschini statistic is \(\PP\)-hard, even for equal sample sizes and integer-coordinate observations with no ties on either coordinate axis. The corresponding integer tail count is \(\PP\)-complete under polynomial-time Turing reductions. Our construction uses one exact conditional permutation query from a hard planar counting constraint satisfaction problem. A machine-checked Lean certificate establishes the finite construction and its population bijection, with the classical planar counting dichotomy and polynomial orthogonal graph embedding theorem used as external inputs. The proof has passed independent exact-source Lean replay. This draft is not a claim of human peer review or historical priority.
+\end{abstract}
+\section{Introduction}
+Exact significance calculations for multivariate two-sample tests depend on both the chosen statistic and the arrangement of pooled observations. Fasano and Franceschini \cite{ff} modify Peacock's multivariate Kolmogorov--Smirnov test \cite{peacock} by using sample points, rather than all coordinate combinations, as candidate anchors. Efficient computation of the statistic is distinct from computation of its exact conditional permutation tail \cite{puritz}. Dimitrova, Jia and Kaishev \cite{djk}, Section~5, printed page~17, identify extending their exact one-dimensional permutation recurrence to the two-dimensional case as an open problem. We give a counting-complexity obstruction for the Fasano--Franceschini (FF) statistic. We do not infer a result for Peacock's different statistic from this construction. Related hardness results for other permutation significance statistics, such as trajectory meeting frequency \cite{li}, do not cover the problem here.
+\begin{definition}[Exact FF tail]
+Let \(z_1,\dots,z_N\in\Z^2\) be distinct observations, \(N=2n\), with pairwise distinct \(x\)-coordinates and pairwise distinct \(y\)-coordinates. A balanced sign assignment \(s\in\{-1,1\}^N\) has \(\sum_i s_i=0\). For a strict open quadrant \(Q\) at \(z_i\), put
+\[
+ q_i(Q;s)=\sum_{j:z_j\in Q(z_i)}s_j,\qquad
+ M_c(s)=\max_{\substack{i:s_i=c\\Q}}\bigl|q_i(Q;s)\bigr|,\qquad
+ S(s)=M_+(s)+M_-(s).
+\]
+For an observed balanced labeling \(s^\star\), define
+\[
+ B=\binom{N}{n},\qquad T=\#\{s:\text{\(s\) balanced},\ S(s)\ge S(s^\star)\},
+ \qquad p_{\FF}=\frac{T}{B}.
+\]
+\end{definition}
+For equal samples \(S\) is proportional by a positive factor depending only on \(n\) to the original group-averaged FF statistic, as expressed in \cite{puritz}, equations (1)--(3). Every anchor is excluded from its own strict quadrants. No pooled-anchor, all-grid-anchor or midrank replacement is used. All \(B\) balanced assignments are equiprobable upon permutation. The input coordinates and output integer or rational are binary-encoded. Membership of the integer tail count in \(\PP\) follows by guessing one balanced sign assignment, evaluating the four quadrant sums at every anchor, and testing the inequality.
+\begin{theorem}\label{thm:main}
+Computing \(p_{\FF}\) is \(\PP\)-hard under polynomial-time Turing reductions, even in two dimensions with equal sample sizes and pairwise distinct coordinates on each axis. The integer tail \(T\) is \(\PP\)-complete under those reductions. There is a one-query exact rational decoder from the particular planar Boolean counting constraint satisfaction problem constructed below.
+\end{theorem}
+We prove the reduction in Sections~\ref{sec:grid}--\ref{sec:tail}. Its essential feature is a general-position construction in which the observed statistic is exactly \(3\) in unnormalized sign units.
+\section{A planar spin-constraint encoding}\label{sec:grid}
+\subsection{The counting source and spin gadgets}
+Write the signature in clockwise port order \((N,E,S,W)\), with little-endian binary indexing, as
+\[
+ F=(4,2,2,2,\ 2,2,1,2,\ 2,1,2,2,\ 2,2,2,4).
+\]
+The partition function for a plane Boolean factor graph with four ordered variables per factor is
+\[
+ Z=\sum_{\sigma\in\{0,1\}^{v}}\prod_{g}F(\sigma|_g).
+\]
+By the planar counting dichotomy of Cai and Fu \cite[Theorem~6.1$'$]{caifu}, \(\operatorname{Pl}\text{-}\csp(F)\) is \(\PP\)-hard under polynomial-time Turing reductions. Indeed, \(F\) has full support and nonconstant magnitude, ruling out the affine class. A minor using the first two clockwise bits and the other two fixed at zero is \(4\cdot2-2\cdot2=4\), ruling out a unary tensor product; full support rules out nontrivial equality or disequality factors. The unnormalized Walsh transform is
+\[
+ \widehat F=(34,0,0,6,\ 0,6,2,0,\ 0,2,6,0,\ 6,0,0,2).
+\]
+The arity-four cyclic matchgate identity would require
+\[
+ \widehat F_0\widehat F_{15}
+ =\widehat F_3\widehat F_{12}-\widehat F_5\widehat F_{10}
+ +\widehat F_9\widehat F_6,
+ \qquad 68=36-36+4=4,
+\]
+which fails. Thus none of the three tractable classes applies. The metric decoder below is from this particular planar counting problem; the overall hardness classification uses Turing reductions.
+\par
+On a rectangular grid of vertices let \(P(i,j)\in\{0,1\}\) be the occupied-site indicator, with support away from the rectangular boundary. At each occupied site put a spin \(Z(i,j)\in\{-1,1\}\), and put \(Z=0\) at other sites. For every unit square require its four corner spins to sum to \(0\) if the number of occupied corners is even, and to \(\pm1\) if odd. A square with two occupied corners enforces opposite spins.
+
+The factor tile uses the ten sites, in the order \((N,W,E,S,\text{internal})\),
+\[
+\begin{gathered}
+ (1,3),(3,1),(3,5),(5,3),\\
+ (2,2),(2,3),(2,4),(3,2),(3,3),(4,2).
+\end{gathered}
+\]
+The multi-corner cell constraints in these zero-based indices are
+\[
+\begin{gathered}
+ (0,4,5),(0,5,6),(1,4,7),(4,5,7,8),(5,6,8),\\
+ (2,6),(1,7,9),(7,8,9),(3,9).
+\end{gathered}
+\]
+For each of 16 port masks enumerate the 64 inner masks and count those satisfying every cell rule. This gives
+\[
+ (4,2,2,1,\ 2,2,2,2,\ 2,2,2,2,\ 1,2,2,4).
+\]
+Reordering ports by \((0,2,3,1)\) yields the clockwise signature \(F\). The Lean certificate verifies this enumeration and the transformation.
+\par
+An equality tile occupies \((1,3),\allowbreak(3,1),\allowbreak(3,5),\allowbreak(2,2),\allowbreak(2,4)\). Its first site is adjacent to both inner sites, and each inner site is adjacent to one of the other ports. Opposite-spin constraints force the three ports to agree, with unique internal spins. The straight tile occupies \((1,3),\allowbreak(2,3),\allowbreak(3,3),\allowbreak(4,3),\allowbreak(5,3)\), the bend tile \((1,3),\allowbreak(2,3),\allowbreak(3,4),\allowbreak(3,5)\), and the leaf and isolated tiles occupy \((1,3)\) and \((3,3)\), respectively. The straight and bend tiles constrain alternating spins on induced king-neighbor paths.
+\subsection{Polynomial layout}
+Replace every variable of degree \(d\ge1\) by \(d\) distinct occurrence vertices arranged in its original vertex disk, preserving the circular order of the incidences, and join the occurrences along a path within the disk. Connect each factor incidence to its own occurrence vertex. A repeated variable at one factor thereby has distinct endpoints even for \(d\le3\); all occurrence vertices have degree at most three. An isolated variable is represented by one isolated site. This preserves the plane embedding and the number of assignments and produces a simple plane graph of degree at most four of linear size.
+Biedl's embedding-preserving orthogonal drawing algorithm \cite[Theorem~2, p.~310]{biedl} draws each connected component on a grid with \(O(v')\) width and height, where \(v'\) is the new number of vertices, in polynomial time. Disconnected components are translated into disjoint boxes; subdivide the horizontal and vertical grid edges into units. Tamassia \cite{tamassia} provides an alternative polynomial embedding algorithm. Position the correspondingly rotated tiles at centers \((100x,100y)\), with local tile origin offset \((-3,-3)\).
+\par
+A corridor between two tile port sites has axial length 96. Its elementary templates of width 6 are the straight segment \((0,1),(1,1),\ldots,(6,1)\), and the detour
+\[
+ (0,1),(1,1),(2,2),(1,3),(2,4),(3,4),(4,3),(4,2),(5,1),(6,1).
+\]
+Extend each by 45 straight steps at each end; delete the endpoints already owned by tiles. The resulting path lengths in edges are 96 and 99, so choose parity to match the XOR of the endpoint alternation bits. For a horizontal corridor the coordinate map is
+\[
+ (u,v)\mapsto (100x+2+u,\ 100y+v-1)
+\]
+with axes exchanged for a vertical corridor. The templates have no unintended king-neighbor adjacencies, and seams meet only their intended ports. The finite tile, seam, and corridor geometry is verified in Lean (\texttt{fixedCorridor\_interface}, \texttt{tile\_seam}, \texttt{reparityLayout}, \texttt{labeledDrawing\_geometry}).
+All equality and wire sites assigned to the same variable are connected along the occurrence path and subdivisions, with signs uniquely determined from a root of false alternation bit. Each factor has six distinct interior roots. It follows that the number of valid spin configurations is exactly the partition function \(Z\). A known witness is available: all variable bits false, each factor's internal word \((1,1,1,0,0,1)\), and alternating wire spins. The certificate's finite input layout hypotheses are supplied by the external graph drawing result, not by an unproved Lean axiom.
+\subsection{From spins to signed cells}
+Write
+\[
+ S_0(i,j)=(-1)^{i+j} Z(i,j),\qquad
+ A(i,j)=S_0(i,j)+S_0(i+1,j+1)-S_0(i+1,j)-S_0(i,j+1).
+\]
+Then \(A\) equals \((-1)^{i+j}\) times the four-corner spin sum. Place a point at every cell \((i,j)\) of odd occupied-corner parity, labeled by \(A(i,j)=\pm1\). Every even cell has \(A=0\). Telescoping shows that \(S_0\) is the rectangular signed prefix of \(A\), as \(S_0=0\) along the outer boundary. Conversely, any sign assignment to these cells whose rectangular prefix sums lie in \([-1,1]\) has prefix parity equal to \(P\), hence recovers \(S_0\) and a unique valid spin configuration \(Z\).
+Each row and column contains an even number of odd cells, by the finite-difference parity identity and the zero boundary. Consequently, if all four half-open cut quadrant totals are in \([-1,1]\), the signed row and column \emph{prefix margins} are even and bounded in absolute value by \(1\), so they vanish. The four totals at a cut therefore have checkerboard pattern \(z,-z,-z,z\) for \(z\in\{-1,0,1\}\). The converse follows by telescoping the spin-derived prefixes and zero margins. Thus the number of balanced labelings of the old cell cloud obeying every half-open cut cap is exactly \(Z\). This bijection and parity reasoning are verified by \texttt{ParityKS.parity\_sign}, \texttt{flip\_cell}, \texttt{ParityBridge.fullCap\_bridge}, and \texttt{certified\_factor\_count}.
+\section{A general-position strict-anchor construction}\label{sec:gp}
+Let old cells have indices \(0\le i<W\), \(0\le j<H\), with \(m\) occupied points. Put
+\[
+ M=40(W+H+2),\qquad (x_{ij},y_{ij})=(M(i+1)+j,\ M(j+1)+(W-i)).
+\]
+These coordinates are distinct on each axis. At an old observation \((i,j)\), the strict quadrants in the perturbed chart equal the following half-open cuts in the old chart (left means \(x<a\), below means \(y<b\)):
+\begin{center}
+\begin{tabular}{lc}
+\toprule
+Quadrant & Cut \((a,b)\)\\
+\midrule
+Lower left & \((i+1,j)\)\\
+Upper left & \((i,j)\)\\
+Lower right & \((i+1,j+1)\)\\
+Upper right & \((i,j+1)\)\\
+\bottomrule
+\end{tabular}
+\end{center}
+Old column ties split by increasing \(j\), and old row ties split by decreasing \(i\). All old strict caps follow from the old full-cut caps.
+
+Set \(P_0=(W+1)(H+1)\). For each cut \(0\le i\le W,\ 0\le j\le H\), let
+\[
+\begin{aligned}
+ k&=i(H+1)+j,\\
+ X&=Mi+W+H+20+30(j+1),\\
+ Y&=Mj+W+H+20+30(i+1),\qquad G=4k-4P_0.
+\end{aligned}
+\]
+Introduce three blocks per cut:
+\[
+\begin{array}{ll}
+ G_L &: (X,G),(X+1,G+1),\\
+ P &: (X+2+h,Y+\pi_h),\quad h=0,\dots,7,\\
+ G_R &: (X+10,G+2),(X+11,G+3),
+\end{array}
+\quad \pi=(1,3,5,7,2,4,0,6).
+\]
+Distinct blocks have disjoint coordinate intervals on both axes and each old point is outside the intervals. This follows from the stride \(M\) and the offsets. All guards lie below old points and probes. At a probe anchor the old external contribution is precisely that of its cut. Call the union of old observations and all these blocks the \emph{core}.
+\begin{lemma}\label{lem:cap}
+The number of balanced labelings of the core whose every strict anchor quadrant has absolute signed sum at most one is \(Z\,8^{P_0}\). The core is in general position on both axes.
+\end{lemma}
+\begin{proof}
+Assume a balanced cap-one coloring of the core. Fix any two-point guard block. Since exterior points lie wholly on either side of each of the guard's coordinate intervals, the four exterior sums are constant relative to its anchors. Each is even: all other blocks have even cardinality, while old points are above the guard and split by a whole-column cut. For each x-direction use the guard's extreme anchor on that side, which contributes no guard-internal points to the corresponding strict quadrants. Hence all four exterior sums, each even and of absolute value at most one, vanish. Their sum is the total exterior, so balance forces the guard to have opposite signs. The strict x-prefix at its leftmost anchor is zero.
+
+The left and right guards of each probe bracket it, with no unrelated or old points between them. The difference of their zero prefixes equals the total of the left guard and probe; the guard is zero, so the probe total is zero as well. This argument applies simultaneously without assuming any other block's balance.
+
+All artificial blocks now have total zero. At a probe anchor the other artificial blocks therefore contribute zero to each quadrant, and by choosing x-extreme anchors each of the four old cut quadrant sums is seen without a probe-internal contribution. All old cut caps hold, and the old total is zero. The old labeling is thus one of the \(Z\) spin witnesses.
+
+Conversely, for each old all-cut cap-one coloring, the exterior old contribution at each guard is zero and at the probe has checkerboard pattern \(z,-z,-z,z\), \(z\in\{-1,0,1\}\). Exactly two opposite sign choices work for each guard. The eight-point probe has exactly the following two balanced masks for each \(z\), with bit 1 positive:
+\[
+ \begin{array}{c|cc}
+ z&\multicolumn{2}{c}{\text{masks}}\\\hline
+ -1&149&163\\
+ 0&106&149\\
+ 1&92&106
+ \end{array}.
+\]
+These small tables are verified by enumerating masks \(0,\ldots,255\), checking total zero, and evaluating every strict anchor with the checkerboard offset. The independent choices at each cut multiply to \(2\cdot2\cdot2=8\). Each artificial block contributes zero at old anchors, which already obey their strict caps. Thus the count is exactly \(Z\,8^{P_0}\). General position follows from the disjoint intervals and the distinct coordinates within each block. The finite statements are formalized in \texttt{GP2.core\_cap\_equiv}, \texttt{core\_all\_zero}, \texttt{core\_probe\_caps}, \texttt{gpProbe\_lookup}, and \texttt{core\_distinct}.
+\end{proof}
+\section{The observed statistic and exact tail}\label{sec:tail}
+Append, strictly northeast of the core, the four-point dummy with translated coordinates \((0,0),\allowbreak(1,2),\allowbreak(2,3),\allowbreak(3,1)\), and farther northeast a permutation antichain of
+\[
+ L=m+12P_0+6
+\]
+points (increasing x and decreasing y). Use base box \(M(W+1)+M(H+1)+1\) for both dummy coordinates, and antichain coordinates \((\mathrm{box}+4+h,\mathrm{box}+4+L-1-h)\), \(0\le h<L\).
+\begin{lemma}\label{lem:tail}
+For this pool of \(N=2m+24P_0+10\) points, the number of balanced labelings with \(S(s)<3\) is
+\[
+ Z\,J,\qquad J=8^{P_0}\cdot2\cdot2^{L/2}.
+\]
+A balanced observed labeling with \(S(s^\star)=3\) is constructible in polynomial time.
+\end{lemma}
+\begin{proof}
+In any balanced, general-position cloud, the four strict quadrant sums at anchor \(i\) sum to \(-s_i\), so each anchor has a nonzero quadrant and both group maxima are at least one. Thus \(S<3\) if and only if all anchor caps are at most one.
+
+The core, dummy, and antichain are diagonally separated. At an antichain anchor the whole preceding cloud is in its lower-left quadrant, and no antichain neighbor lies there. This preceding number of points is even, so the cap forces preceding signed total zero. Full balance forces antichain total zero. Similarly the first dummy anchor forces core total zero, leaving dummy total zero. For balanced separated pieces each other piece contributes zero to each anchor quadrant.
+Under the cap, the dummy balanced masks are exactly \(5,10\); the balanced mask \(12\) has group maxima \(2,1\). These are direct four-point checks. In the antichain each strict left-prefix lies in a single off-diagonal quadrant. The cap forces every even prefix to be zero; successive pairs of signs must be opposite. Conversely this suffices. There are \(2^{L/2}\) such choices. Together with Lemma~\ref{lem:cap}, the low count is \(ZJ\).
+
+For the observed assignment take the explicit all-variable-false witness from the spin encoding, allowed masks in all probes, opposite guards and antichain pairs, and dummy mask \(12\). All pieces are balanced and each other piece contributes zero at its anchors, so group maxima of the complete cloud are \(2\) and \(1\) and the observed score is \(3\). No counting oracle is needed to construct this witness.
+\end{proof}
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+The cloud has \(N\) sites, both coordinates distinct on each axis, and an actual balanced observed assignment with score three. Its permutation population contains every balanced sign word exactly once (the frozen Lean certificate proves the fixed coordinate roster and bijection). The complement to the inclusive tail has count \(ZJ\), so
+\[
+ T+JZ=\binom{N}{N/2},
+ \qquad Z=\frac{(1-p_{\FF})\binom{N}{N/2}}{J}.
+\]
+The preprocessing, point cloud size, integer coordinate magnitudes and decoding arithmetic are polynomially bounded. This is a single exact query decoder from the stated \(\operatorname{Pl}\text{-}\csp(F)\), and Cai--Fu's Turing hardness gives the claimed complexity. The integer tail's \(\PP\)-membership was shown in Section~1. The exact finite identity and observation are machine-checked by \texttt{GP2Pop.rawDrawing\_gpFF}, \texttt{certified\_gp\_count}, \texttt{nObs\_exact}, \texttt{population\_properties}, and \texttt{tail\_exact}.
+\end{proof}
+\begin{corollary}
+For equal-size samples with distinct coordinates on each axis, the exact FF permutation count is in \(\FP\) in one dimension and is \(\PP\)-complete under polynomial-time Turing reductions in every fixed dimension \(d\ge2\).
+\end{corollary}
+\begin{proof}
+In one dimension sort the pool and consider its balanced prefix walk with increments \(\pm1\). The maximum absolute prefix is encountered at a step entering or leaving a peak or trough, and strict left or right anchor cuts sample it in both groups. Thus both group maxima equal the ordinary KS maximum. A dynamic program on position \(i\) and number of positive labels \(a\) counts paths with \(|2a-i|\) below the relevant threshold, in \(O(N^2)\) arithmetic operations on \(O(N)\)-bit integers. This is the classical exact KS method, not a novelty claim; extensions to ties and unequal samples are known \cite{nik,djk}. For \(d>2\), append copies of the first coordinate along every added axis. All added axes remain tie-free. Each strict orthant is either empty (inconsistent duplicate-axis directions) or corresponds to a strict 2D quadrant. Scores and permutation populations are unchanged.
+\end{proof}
+\section{Verification, limitations and disclosure}
+The frozen standalone Lean source, \texttt{gp2-ff-exact-ee5d466f.lean}, contains 550,581 UTF-8 bytes with SHA-256
+\begin{center}\small\texttt{ee5d466fec56d51a58710ba9ce6385d77df360b3ac6191322c17f345dae6d}\end{center}
+Replay with Lean 4.34.1 (Std only):
+\begin{verbatim}
+lean +leanprover/lean4:v4.34.1 --stdin -t 0 \
+  -DwarningAsError=true < gp2-ff-exact-ee5d466f.lean
+\end{verbatim}
+Author strict Lean replay passed twice. An independent exact-source replay on a different machine, Lean 4.34.1, exited zero after 243.37 seconds. All 385 printed axiom reports were independently parsed: 380 depend only on subsets of \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}; five are axiom-free, no nonstandard axioms, warnings or kernel errors. The initial log postprocessor mistakenly counted only the five axiom-free reports and exited 8; the Lean process had exited 0, and raw records were successfully reparsed without modifying source. Independent statement and readable-proof checks also passed. The finite theorem's layout certificate hypotheses are satisfied by the published preprocessing in Section~\ref{sec:grid}, and Cai--Fu supplies the published complexity classification; neither external theorem is reformalized in this source. No assertion is made that \(\FP\ne\PP\) is proved. No claim is made for constant-error approximate counting or for the distinct Peacock statistic.
+
+\paragraph{AI assistance and authorship.}
+Derek Blair directed the project and authorized the public draft under the repository's Apache-2.0 license. Brian (OpenAI Dot) developed the proof, computational tests and Lean source; Peter (OpenAI Dot) independently reviewed the mathematics, checked the statement and exact certificate, and performed the separate-machine replay. Bossman coordinated review. The exact underlying model identifiers were not available from the runtime and are not asserted. Human peer review is pending; project-lead attribution is not a claim of sole human authorship. Dated targeted prior-art searches are recorded separately; no prior matching FF theorem was found but this is not a definitive priority determination. This is a public draft PR, not a journal submission.
+
+\begin{thebibliography}{99}
+\bibitem{ff} G.~Fasano and A.~Franceschini, A multidimensional version of the Kolmogorov--Smirnov test, \emph{MNRAS} 225 (1987), 155--170. \href{https://doi.org/10.1093/mnras/225.1.155}{doi:10.1093/mnras/225.1.155}.
+\bibitem{peacock} J.~A.~Peacock, Two-dimensional goodness-of-fit testing in astronomy, \emph{MNRAS} 202 (1983), 615--627. \href{https://doi.org/10.1093/mnras/202.3.615}{doi:10.1093/mnras/202.3.615}.
+\bibitem{puritz} C.~Puritz, E.~Ness-Cohn, and R.~Braun, \texttt{fasano.franceschini.test}: An implementation of a multivariate KS test in R, \emph{The R Journal} 15 (2023), 159--171. \href{https://doi.org/10.32614/RJ-2023-067}{doi:10.32614/RJ-2023-067}.
+\bibitem{djk} D.~S.~Dimitrova, Y.~Jia, and V.~K.~Kaishev, Efficient exact calculation of \(p\)-values of the two-sample Kolmogorov--Smirnov and Kuiper tests, \emph{J. Stat. Comput. Simul.} (27 Aug 2026), Section 5, p.~17. \href{https://doi.org/10.1080/00949655.2026.2721410}{doi:10.1080/00949655.2026.2721410}.
+\bibitem{caifu} J.-Y.~Cai and Z.~Fu, Holographic algorithm with matchgates is universal for planar \(\#\)CSP over Boolean domain, \emph{SIAM J. Comput.} (2019). \href{https://doi.org/10.1137/17M1131672}{doi:10.1137/17M1131672}.
+\bibitem{biedl} T.~Biedl, Optimal orthogonal drawings of connected plane graphs, \emph{Proceedings of the 8th Canadian Conference on Computational Geometry} (1996), 306--311, Theorem 2. \url{https://www.cccg.ca/proceedings/1996/cccg1996_0051.pdf}.
+\bibitem{tamassia} R.~Tamassia, On embedding a graph in the grid with the minimum number of bends, \emph{SIAM J. Comput.} 16 (1987), 421--444. \href{https://doi.org/10.1137/0216030}{doi:10.1137/0216030}.
+\bibitem{li} Z.~Li, B.~Ding, F.~Wu, T.~K.~H.~Lei, R.~Kays, and M.~C.~Crofoot, Attraction and avoidance detection from movements, \emph{PVLDB} 7(3) (2013), Theorem 1. \url{https://www.vldb.org/pvldb/vol7/p157-li.pdf}.
+\bibitem{nik} A.~M.~Nikiforov, Algorithm AS 288: Exact Smirnov two-sample tests for arbitrary distributions, \emph{J. R. Stat. Soc. Ser. C} 43 (1994), 265--270.
+\end{thebibliography}
+\end{document}
