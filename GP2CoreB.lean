@@ -1758,15 +1758,7 @@ theorem rawDrawing_equalCount (D:GridUnitLayout) (v:Nat) (ports:List (List Nat))
 end ParityBridge
 
 namespace StrictGuard2
-structure Event where
-  x:Int
-  y:Int
-  w:Int
-  deriving DecidableEq, Repr
-def fs (l:List Event) (p:Event→Bool):Int:=((l.filter p).map Event.w).sum
-def side (x a:Int) (b:Bool):Bool:=if b then decide (x<a) else decide (a<x)
 def xs (l:List Event) (a:Int) (b:Bool):Int:=fs l (fun e=>side e.x a b)
-def quad (l:List Event) (a b:Int) (L B:Bool):Int:=fs l (fun e=>side e.x a L&&side e.y b B)
 def cap (z:Int):Prop:=-1≤z∧z≤1
 def anchorCap (l:List Event):Prop:=∀ e∈l,∀ L B,cap (quad l e.x e.y L B)
 theorem fs_append (l r:List Event) (p:Event→Bool):fs (l++r) p=fs l p+fs r p:=by simp [fs,List.filter_append,List.map_append,List.sum_append]
@@ -2052,7 +2044,6 @@ def oldY (r:Nat):Nat:=2*(r+1)
 def probeX (H k:Nat):Nat:=2*k+2*(k/(H+1))+2
 def probeY (H k:Nat):Nat:=2*(k%(H+1))+1
 def guardX (H k:Nat):Nat:=probeX H (k/2)+k%2
-def probeN (W H:Nat):Nat:=(W+1)*(H+1)
 theorem probe_coord (H i j:Nat) (hj:j≤H):
     probeX H (i*(H+1)+j)=scale H*i+2*j+2∧probeY H (i*(H+1)+j)=2*j+1:=by
   have hd:(i*(H+1)+j)/(H+1)=i:=by rw [Nat.mul_comm i,Nat.mul_add_div (by omega),Nat.div_eq_of_lt (by omega),Nat.add_zero]
@@ -2387,12 +2378,6 @@ theorem literal_to_weighted_cap (old:List Event) (l:List (Event×Pair)):
     · obtain ⟨f,hf,hx,hy⟩:=h1 e he
       have h:=hc f (List.mem_append.mpr (Or.inr hf)) L B
       rw [quad_append,←quad_expandAll,←quad_append,←hx,←hy] at h; exact h
-def sides:List Bool:=[false,true]
-def absScore (l:List Event) (e:Event):Nat:=
-  ((sides.flatMap (fun L=>sides.map (fun B=>(quad l e.x e.y L B).natAbs))).max?).getD 0
-def groupMax (l:List Event) (c:Int):Nat:=
-  (((l.filter (fun e=>decide (e.w=c))).map (absScore l)).max?).getD 0
-def groupScore (l:List Event):Nat:=groupMax l 1+groupMax l (-1)
 def dummy (a b c d:Bool):List Event:=
   [⟨0,0,sign a⟩,⟨1,2,sign b⟩,⟨2,3,sign c⟩,⟨3,1,sign d⟩]
 def dummyMask (a b c d:Bool):Nat:=a.toNat+2*b.toNat+4*c.toNat+8*d.toNat
@@ -4671,8 +4656,6 @@ end GP2Grid
 
 namespace GP2
 open StrictGuard2
-def axes (a b:Event):Prop:=a.x≠b.x∧a.y≠b.y
-def distinct (l:List Event):Prop:=l.Pairwise axes
 theorem apart_axes (a b:List Event) (h:apart a b):∀ e∈a,∀ f∈b,axes e f:=by
   intro e he f hf
   constructor
@@ -4962,7 +4945,6 @@ theorem dummy_access (l:List Bool) (h:l.length=4):
 end StrictPopulation
 namespace StrictPopulation
 open StrictGuard2 ParityKS
-def bits (l:List StrictGuard2.Event):List Bool:=l.map (fun e=>decide (e.w=1))
 theorem bit_of_sign (b:Bool):decide (sign b=1)=b:=by cases b <;> decide
 theorem bits_total (l:List StrictGuard2.Event) (hs:∀ e∈l,e.w=1∨e.w= -1):
     StrictGuard2.total l=2*((bits l).count true:Int)-l.length:=by
@@ -5302,7 +5284,6 @@ open GP2 StrictGuard2 ParityKS
 open PairPad (flattenBits flattenBits_length allBalanced allBalanced_count)
 open StrictPopulation
 def nPad (X Y:Nat):Nat:=6*probeN X Y
-def nFill (P:Nat→Nat→Bool) (X Y:Nat):Nat:=((points P X Y).length+12*probeN X Y+6)/2
 def zAt (P:Nat→Nat→Bool) (A:Grid) (X Y k:Nat):Int:=halfQuad (oldRaw (GP2Grid.cells P A X Y)) (Int.ofNat (k/(Y+1))) (Int.ofNat (k%(Y+1))) true true
 def padOptions (P:Nat→Nat→Bool) (A:Grid) (X Y:Nat):List (List PairPad.Pair):=seq (fun k=>options (zAt P A X Y k)) (probeN X Y)
 theorem padOptions_mem (P:Nat→Nat→Bool) (A:Grid) (X Y:Nat) (l:List PairPad.Pair) (hl:l.length=nPad X Y):
@@ -5467,7 +5448,6 @@ end GP2Pop
 namespace GP2Pop
 open GP2 StrictGuard2 ParityKS StrictPopulation
 open PairPad (flattenBits allBalanced allBalanced_count)
-def xy (e:Event):Int×Int:=(e.x,e.y)
 theorem blockAt_coords (W H:Nat) (p q r s:Nat→PairPad.Pair) (m n:Nat→Nat) (t:Nat):
     (blockAt W H p q m t).map xy=(blockAt W H r s n t).map xy:=by
   unfold blockAt

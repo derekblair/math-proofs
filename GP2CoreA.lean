@@ -2,6 +2,74 @@ module
 public import Std
 /- Module port of the public GP2 proof at eafcfaba38f1ea510388d6dfbfe6f6fb493d652f. Split and exported for Comparator. -/
 @[expose] public section
+
+/- Shared statement definitions are declared first, in the same order as Challenge. This avoids Lean matcher reuse across differing prior declaration contexts. -/
+namespace ParityKS
+abbrev Grid := Nat → Nat → Int
+abbrev XY := Nat×Nat
+def sumTo (f : Nat→Int) : Nat→Int
+  | 0 => 0
+  | n+1 => sumTo f n+f n
+def prefGrid (A : Grid) (x y : Nat) : Int := sumTo (fun i=>sumTo (A i) y) x
+def oddCell (P:Nat→Nat→Bool) (i j:Nat) : Bool :=
+  (P (i+1) (j+1) != P i (j+1)) != (P (i+1) j != P i j)
+def signedCell (P:Nat→Nat→Bool) (A:Grid) : Prop :=
+  ∀ i j, if oddCell P i j then A i j = 1 ∨ A i j = -1 else A i j=0
+def capOne (S:Grid) : Prop := ∀i j,-1≤S i j ∧ S i j≤1
+def allCells (X Y:Nat) : List XY := (List.range X).flatMap fun i=>(List.range Y).map fun j=>(i,j)
+def points (P:Nat→Nat→Bool) (X Y:Nat) : List XY := (allCells X Y).filter fun p=>oddCell P p.1 p.2
+def outerZero (P:Nat→Nat→Bool) (X Y:Nat) : Prop :=
+  ∀i j, i=0 ∨ j=0 ∨ X≤i ∨ Y≤j → P i j=false
+def maskGrid (ps:List XY) (b:List Bool) : Grid := fun i j=>
+  if (i,j)∈ps then
+    if (b[ps.idxOf (i,j)]?).getD false then 1 else -1
+  else 0
+def allStates : Nat → List (List Bool)
+  | 0 => [[]]
+  | n+1 => ((allStates n).map (List.cons false)) ++ ((allStates n).map (List.cons true))
+def fixedLabels (n k : Nat) : List (List Bool) :=
+  (allStates n).filter (fun bs => bs.count true == k)
+def pascalChoose : Nat → Nat → Nat
+  | 0,0 => 1
+  | 0,_+1 => 0
+  | n+1,0 => pascalChoose n 0
+  | n+1,k+1 => pascalChoose n (k+1) + pascalChoose n k
+noncomputable def goodMasks (P:Nat→Nat→Bool) (X Y:Nat) : List (List Bool) := by
+  classical
+  exact (allStates (points P X Y).length).filter fun b=>decide (capOne (prefGrid (maskGrid (points P X Y) b)))
+end ParityKS
+
+namespace StrictGuard2
+structure Event where
+  x:Int
+  y:Int
+  w:Int
+  deriving DecidableEq, Repr
+def fs (l:List Event) (p:Event→Bool):Int:=((l.filter p).map Event.w).sum
+def side (x a:Int) (b:Bool):Bool:=if b then decide (x<a) else decide (a<x)
+def quad (l:List Event) (a b:Int) (L B:Bool):Int:=fs l (fun e=>side e.x a L&&side e.y b B)
+def sides:List Bool:=[false,true]
+def absScore (l:List Event) (e:Event):Nat:=
+  ((sides.flatMap (fun L=>sides.map (fun B=>(quad l e.x e.y L B).natAbs))).max?).getD 0
+def groupMax (l:List Event) (c:Int):Nat:=
+  (((l.filter (fun e=>decide (e.w=c))).map (absScore l)).max?).getD 0
+def groupScore (l:List Event):Nat:=groupMax l 1+groupMax l (-1)
+def probeN (W H:Nat):Nat:=(W+1)*(H+1)
+end StrictGuard2
+namespace GP2
+open StrictGuard2
+def axes (a b:Event):Prop:=a.x≠b.x∧a.y≠b.y
+def distinct (l:List Event):Prop:=l.Pairwise axes
+end GP2
+namespace StrictPopulation
+def bits (l:List StrictGuard2.Event):List Bool:=l.map (fun e=>decide (e.w=1))
+end StrictPopulation
+namespace GP2Pop
+open ParityKS StrictGuard2
+def nFill (P:Nat→Nat→Bool) (X Y:Nat):Nat:=((points P X Y).length+12*probeN X Y+6)/2
+def xy (e:Event):Int×Int:=(e.x,e.y)
+end GP2Pop
+
 namespace PairPad
 def pref : List Int → Nat → Int
   | [], _ => 0
@@ -1501,11 +1569,6 @@ theorem actualPadded_geometry (N:Nat) (P:List Event) (t:List Pair × List Pair �
 #print axioms actualPadded_geometry
 end PairPad
 namespace ParityKS
-abbrev Grid := Nat → Nat → Int
-def sumTo (f : Nat→Int) : Nat→Int
-  | 0 => 0
-  | n+1 => sumTo f n+f n
-def prefGrid (A : Grid) (x y : Nat) : Int := sumTo (fun i=>sumTo (A i) y) x
 def delta (S : Grid) (i j:Nat) : Int :=
     S (i+1) (j+1)-S i (j+1)-S (i+1) j+S i j
 theorem sum_tel (f : Nat→Int) (n:Nat) :
@@ -1547,16 +1610,12 @@ theorem delta_prefix (A:Grid) (i j:Nat) : delta (prefGrid A) i j=A i j := by
   unfold delta prefGrid
   simp only [sumTo]
   omega
-def oddCell (P:Nat→Nat→Bool) (i j:Nat) : Bool :=
-  (P (i+1) (j+1) != P i (j+1)) != (P (i+1) j != P i j)
 def asInt (P:Nat→Nat→Bool) : Grid := fun i j=>if P i j then 1 else 0
 theorem delta_parity (P:Nat→Nat→Bool) (i j:Nat) :
     delta (asInt P) i j %2 = (if oddCell P i j then 1 else 0) := by
   unfold delta asInt oddCell
   cases P (i+1) (j+1) <;> cases P i (j+1) <;>
     cases P (i+1) j <;> cases P i j <;> decide
-def signedCell (P:Nat→Nat→Bool) (A:Grid) : Prop :=
-  ∀ i j, if oddCell P i j then A i j = 1 ∨ A i j = -1 else A i j=0
 theorem signed_mod (P:Nat→Nat→Bool) (A:Grid) (h:signedCell P A) (i j:Nat) :
     A i j%2=delta (asInt P) i j%2 := by
   rw [delta_parity]
@@ -1604,7 +1663,6 @@ theorem flip_flip (S:Grid) : flip (flip S)=S := by
   funext i j
   unfold flip
   rw [←Int.mul_assoc,sign_sq,Int.one_mul]
-def capOne (S:Grid) : Prop := ∀i j,-1≤S i j ∧ S i j≤1
 def spin (P:Nat→Nat→Bool) (Z:Grid) : Prop :=
     ∀i j, if P i j then Z i j=1∨Z i j= -1 else Z i j=0
 def localOK (P:Nat→Nat→Bool) (Z:Grid) : Prop :=
@@ -1710,7 +1768,6 @@ theorem quadrant_equiv (A:Grid) (X Y:Nat)
 #print axioms labels_from_spins
 #print axioms parity_bijection
 #print axioms quadrant_equiv
-abbrev XY := Nat×Nat
 def cellIDs (ps:List XY) (i j:Nat) : List Nat :=
   ((List.range ps.length).filter fun k=>
     let p:=ps[k]?.getD (0,0)
@@ -1868,8 +1925,6 @@ theorem parity_toggle : (straightTemplate.length-1)%2 ≠ (detourTemplate.length
 end ParityKS
 
 namespace ParityKS
-def allCells (X Y:Nat) : List XY := (List.range X).flatMap fun i=>(List.range Y).map fun j=>(i,j)
-def points (P:Nat→Nat→Bool) (X Y:Nat) : List XY := (allCells X Y).filter fun p=>oddCell P p.1 p.2
 theorem cell_mem (X Y:Nat) (p:XY) : p∈allCells X Y ↔ p.1<X ∧ p.2<Y := by
   constructor
   · intro h
@@ -1896,8 +1951,6 @@ theorem allCells_nodup (X Y:Nat) : (allCells X Y).Nodup := by
     exact h (congrArg Prod.fst e)
 theorem points_nodup (P:Nat→Nat→Bool) (X Y:Nat) : (points P X Y).Nodup :=
   (allCells_nodup X Y).filter _
-def outerZero (P:Nat→Nat→Bool) (X Y:Nat) : Prop :=
-  ∀i j, i=0 ∨ j=0 ∨ X≤i ∨ Y≤j → P i j=false
 theorem odd_outside (P:Nat→Nat→Bool) (X Y:Nat) (h:outerZero P X Y) (i j:Nat)
     (ho:X≤i∨Y≤j) : oddCell P i j=false := by
   unfold oddCell
@@ -1985,10 +2038,6 @@ theorem bits_count (P:Nat→Nat→Bool) (A:Grid) (X Y:Nat)
 end ParityKS
 
 namespace ParityKS
-def maskGrid (ps:List XY) (b:List Bool) : Grid := fun i j=>
-  if (i,j)∈ps then
-    if (b[ps.idxOf (i,j)]?).getD false then 1 else -1
-  else 0
 theorem mask_signed (P:Nat→Nat→Bool) (X Y:Nat) (b:List Bool) (hb:outerZero P X Y) :
     signedCell P (maskGrid (points P X Y) b) := by
   intro i j
@@ -2357,9 +2406,6 @@ theorem dummy_right_inverse (P:Nat→Nat→Bool) (X Y:Nat) (hb:outerZero P X Y) 
 end ParityKS
 
 namespace ParityKS
-def allStates : Nat → List (List Bool)
-  | 0 => [[]]
-  | n+1 => ((allStates n).map (List.cons false)) ++ ((allStates n).map (List.cons true))
 theorem allStates_mem (n : Nat) (bs : List Bool) :
     bs ∈ allStates n ↔ bs.length = n := by
   induction n generalizing bs with
@@ -2386,13 +2432,6 @@ theorem allStates_nodup (n : Nat) : (allStates n).Nodup := by
       obtain ⟨b',_,rfl⟩ := List.mem_map.mp hb
       simp
 
-def fixedLabels (n k : Nat) : List (List Bool) :=
-  (allStates n).filter (fun bs => bs.count true == k)
-def pascalChoose : Nat → Nat → Nat
-  | 0,0 => 1
-  | 0,_+1 => 0
-  | n+1,0 => pascalChoose n 0
-  | n+1,k+1 => pascalChoose n (k+1) + pascalChoose n k
 theorem fixedLabels_mem (n k : Nat) (bs : List Bool) :
     bs ∈ fixedLabels n k ↔ bs.length = n ∧ bs.count true = k := by
   simp [fixedLabels,allStates_mem]
@@ -2415,9 +2454,6 @@ theorem fixedLabels_count (n k : Nat) :
 
 
 
-noncomputable def goodMasks (P:Nat→Nat→Bool) (X Y:Nat) : List (List Bool) := by
-  classical
-  exact (allStates (points P X Y).length).filter fun b=>decide (capOne (prefGrid (maskGrid (points P X Y) b)))
 theorem goodMasks_mem (P:Nat→Nat→Bool) (X Y:Nat) (b:List Bool) :
     b∈goodMasks P X Y ↔ b.length=(points P X Y).length ∧ capOne (prefGrid (maskGrid (points P X Y) b)) := by
   classical
