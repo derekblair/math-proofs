@@ -2,7 +2,9 @@
 
 This is a public draft research packet approved by project lead Derek Blair; **not merged, journal-submitted or human peer-reviewed.** AI-assisted proof development and independent AI verification are disclosed in the manuscript.
 
-- [Readable manuscript](manuscript.md)
+- [Typeset LaTeX paper (PDF)](paper.pdf)
+- [LaTeX source](paper.tex) (compile twice with pdfLaTeX; no external bibliography tooling needed)
+- [Accessible Markdown manuscript](manuscript.md)
 - [Exact frozen Lean certificate](gp2-ff-exact-ee5d466f.lean)
 - [Dated novelty and statement-fidelity audit](novelty-audit.md)
 - [Replay command and audit](verify.sh)
