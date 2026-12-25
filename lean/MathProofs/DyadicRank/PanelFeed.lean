@@ -17,6 +17,16 @@ theorem divisor_radius (R : I → Finset J) (s : Finset I) :
   rw [gram_eq, Nat.cast_pow]
   simpa only [Fintype.card_coe] using Gram.det_int_gram_le U (limit J) diag
 
+/-- The determinant list pays only for the row-energy bits and the signed shift. -/
+theorem divisor_prime_count (L s : ℕ) :
+    (moduli 1 (L ^ s)).length ≤ Nat.clog 2 L * s + 2 := by
+  rw [(moduli_spec 1 _ Nat.one_pos).1]
+  apply Nat.clog_le_of_le_pow
+  have h := Nat.pow_le_pow_left (Nat.le_pow_clog (by decide : 1 < 2) L) s
+  rw [pow_add, pow_mul]
+  have : 0 < ((2 : ℕ) ^ Nat.clog 2 L) ^ s := by positivity
+  omega
+
 /-- One Gram reduction and elimination per supplied prime, including singular images. -/
 def divisorTrial (b k : ℕ) (R : I → Finset J) (s : Finset I) (p : ℕ) : ℕ × ℕ :=
   if hp : p.Prime then

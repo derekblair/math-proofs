@@ -5,6 +5,7 @@ import MathProofs.DyadicRank
 open DyadicRank
 open scoped Classical
 #print axioms DyadicRank.Gram.det_int_gram_le
+#print axioms DyadicRank.Bits.divisor_prime_count
 #print axioms DyadicRank.Bits.divisor_radius
 #print axioms DyadicRank.Cache.Slots.capture_radius
 #print axioms DyadicRank.Sparse.BasisFor.factor

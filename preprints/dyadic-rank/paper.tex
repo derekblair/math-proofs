@@ -2770,7 +2770,9 @@ product, the determinant, lies in $[0,L^s]$. At $s=0$ the
 determinant and $B$ both equal one (\code{divisor\_radius}).
 
 Use the reconstruction list for $B$ with exclusion integer one.
-Write $\ell$ for its length, $b=\code{wordWidth}(s,L)$,
+Its length $\ell=\lceil\log_2(2L^s+1)\rceil$ is at most
+$s\lceil\log_2 L\rceil+2$ (\code{divisor\_prime\_count}).
+Write $b=\code{wordWidth}(s,L)$,
 $k=\lceil\log_2(L+1)\rceil$ and $K=b\ell+1$.
 At each prime reduce the Gram entries and apply the elimination
 of Section 30. The returned word represents $\det G$ even
