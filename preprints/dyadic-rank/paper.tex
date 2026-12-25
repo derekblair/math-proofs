@@ -2733,13 +2733,14 @@ products by the absolute determinants of both directed boards.
 For depth $d$ and list length $S$,
 \[
  D>0,\qquad \lceil\log_2 D\rceil\le
- dS\bigl(\lceil\log_2 n\rceil+\lceil\log_2\max(1,n)\rceil\bigr).
+ dS\lceil\log_2\max(1,n)\rceil.
 \]
-Indeed each determinant satisfies the row bound of Section 13
-using at most its source length. The lengths add to $S$.
+Each Gram determinant is at most $\max(1,n)^s$ for $s$ selected
+rows, by the trace argument in Section 46. Each source list has at
+least $s$ entries. The lengths add to $S$.
 Coprimality descends to both children and both boards,
 so the opened hierarchy represents the host at every admitted
-prime (\code{capture\_bounds}, \code{capture\_holds}).
+prime (\code{capture\_radius}, \code{capture\_holds}).
 
 \head{Signed outputs.}
 The bound on $D$ preserves the prime and accumulator widths.
@@ -2762,10 +2763,11 @@ bit-time bound remains open.
 \begingroup\small
 \head{A separate reconstruction.}
 Let $s$ be the number of winning rows, $L=\max(1,n)$ and
-$B=s!L^s$. The Gram entries lie in $[0,L]$, so expansion
-over permutations gives $|\det G|\le B$. This choice matters
-at $s=0$. The numerator table then has no columns and its
-radius is zero, whereas the empty determinant is one.
+$B=L^s$. For $s>0$, the real Gram matrix is positive semidefinite.
+Each diagonal entry counts a row support of size at most $L$, so
+the mean of its eigenvalues is at most $L$. By AM--GM their
+product, the determinant, lies in $[0,L^s]$. At $s=0$ the
+determinant and $B$ both equal one (\code{divisor\_radius}).
 
 Use the reconstruction list for $B$ with exclusion integer one.
 Write $\ell$ for its length, $b=\code{wordWidth}(s,L)$,
@@ -2790,7 +2792,7 @@ Forget the selection metadata, retaining the identifiers,
 divisor and coefficient words of each board. This view has
 exactly the product of Section 45 by induction on depth.
 Let $S$ be the list length, $d$ the depth and
-$u=\lceil\log_2 n\rceil+\lceil\log_2 L\rceil$.
+$u=\lceil\log_2 L\rceil$.
 Count one bit per empty product and the actual bit lengths
 of the absolute divisors. Their total is at most
 \[

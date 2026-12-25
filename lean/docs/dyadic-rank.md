@@ -220,6 +220,7 @@ Import `MathProofs.DyadicRank`. All results except the four-cycle block lemmas a
 | [PanelLedger](../MathProofs/DyadicRank/PanelLedger.lean) | PanelVote.run_ok | Charge reductions, support flags and carry comparisons across the prime list. |
 | [PanelSlots](../MathProofs/DyadicRank/PanelSlots.lean) | Cache.panelTree_basis, Cache.Slots.store_spec | Transport positional winners through recursive merges and read back their signed board. |
 | [PanelTraffic](../MathProofs/DyadicRank/PanelTraffic.lean) | PanelDet.priced_le, Cache.gather_array | Count index movement and gather winners stably from positional flags. |
+| [GramRadius](../MathProofs/DyadicRank/GramRadius.lean) | Gram.det_int_gram_le | Bound an integer Gram determinant by the maximum squared row norm raised to the number of rows. |
 | [PanelFeed](../MathProofs/DyadicRank/PanelFeed.lean) | Cache.Slots.chosenRun_spec | Fill signed coefficient boards by the uniform table algorithm. |
 | [PanelArchive](../MathProofs/DyadicRank/PanelArchive.lean) | Cache.Slots.capture_bounds, capture_holds | Bound the actual determinant product and reopen the selected boards at safe primes. |
 | [PanelSolve](../MathProofs/DyadicRank/PanelSolve.lean) | Cache.Slots.screened_spec, panelPaths_spec | Reconstruct the signed masked sum with the panel exclusion product. |
