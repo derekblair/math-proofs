@@ -37,6 +37,7 @@ theorem Thin.deletion_bound (h : Thin G S (k + 1)) (hi : k ≤ 9)
 
 /-- Two adjacent vertices of degree two force the other neighbor of one
 to lose a neighbor when the closed neighborhood of the other is deleted. -/
+omit [Fintype V] in
 theorem Thin.exclude_degree_two (h : Thin G S k)
     (low : ∀ x ∈ S, 2 ≤ (neighborsIn G S x).card)
     (cap : ∀ x ∈ S, (neighborsIn G S x).card = 2 → rowsum G S x ≤ 5)
