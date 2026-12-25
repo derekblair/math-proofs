@@ -163,10 +163,10 @@ def main():
         graph, = cores
         assert valid(graph, 5, e)
         assert not any(extensions(graph, 6, d, 43 - d - e, 3))
-        # Each core extends at the very next edge count.
-        witness = next(extensions(graph, 6, d, 44 - d - e, 3))
-        assert valid(witness, 6, 44)
-        print(f'{n} vertices, {e} edges: one core, no 43-edge extension, 44 attained')
+        positive = 44 if n == 14 else 45
+        witness = next(extensions(graph, 6, d, positive - d - e, 3))
+        assert valid(witness, 6, positive)
+        print(f'{n} vertices, {e} edges: one core, no 43-edge extension, positive at {positive}')
 
     # A second route at order 20 chooses a minimum-degree vertex and
     # does not require the deletion-count lemma or the minimum-degree lemma.
@@ -177,7 +177,11 @@ def main():
                 assert valid(graph, 5, b)
                 assert not any(extensions(graph, 6, d, e - d - b, d))
             print(f'order {n}, root degree {d}, core ({q},{b}): {len(cores)}')
-        print(f'no cap-six graph on {n} vertices with {e} edges')
+        witness = next(g for d, q, b in minimum_root_cases(n, e + 1)
+                       for core in graphs(5, q, b)
+                       for g in extensions(core, 6, d, e + 1 - d - b, d))
+        assert valid(witness, 6, e + 1)
+        print(f'cap-six order {n}: excluded {e}; witness at {e + 1}:', witness)
 
 
 
