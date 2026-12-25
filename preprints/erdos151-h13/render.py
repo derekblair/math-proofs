@@ -89,6 +89,8 @@ def link(c, y):
 def table(c, y, block):
     rows = [list(map(str.strip, row.strip("|").split("|"))) for row in block.splitlines()]
     offsets = (0, 86, 140, 193, 243, 397) if len(rows[0]) == 6 else (0, 66, 130, 411)
+    if len(rows[0]) == 3:
+        offsets = (0, 80, 190)
     if rows[0][0] == "Order":
         offsets = (0, 75, 168, 298)
     for i, row in enumerate(rows):

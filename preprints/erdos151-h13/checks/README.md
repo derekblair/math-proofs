@@ -233,3 +233,9 @@ Run `python3 -IB gen_contact.py OUTPUT_DIRECTORY` to regenerate RamseyContactPro
 ### Independent cover through 131 edges
 
 Run `python3 -IB check_seven.py` here. The check reads all twenty-one batches listed above. It expands disjoint orbits of valid profiles, compares their sizes and counts with `count_seven.py`, and checks 15,761 leaves over all 15,647 classes. The total row is an upper bound throughout. The additional file supplies 6,709 classes, including 105 using §84. For those entries `contacts` adds the supporting lines in mark-label order. A `split` enumerates all counts of edges to blanks from zero to three per member in aggregate. A `var` node separates two consecutive integer values. Each leaf indexes the rows on its path starting at zero. The independent checker and both generators read the same certificates.
+
+## Three cap-six floors
+
+Run `python3 -IB floor_extensions.py` for §§90–93. It lists one core each on 14 vertices with 20 edges and 15 vertices with 25 edges. It checks all four tight extensions, repeats the full 19-, 20- and 21-vertex exclusions by minimum-degree deletion, and prints adjacency masks of positive witnesses at 37, 44 and 51 edges. The code needs the Python standard library and uses the cap-zero through cap-five floors and cutoffs of RamseyEdges.lean. Use normal assertion checking. The formal reductions and the scope of the external computation are in [VERIFY-179](../../../VERIFY-179.md#tranche-34-2026-12-25).
+
+Run `python3 -IB floor_witnesses.py` to check the strengthened floors on all subsets of marks in each of the eleven stored 132-edge witnesses. Ten witnesses violate a floor, and the witness at (3,23,39) passes. The output counts violated inequalities per stored witness. It does not enumerate all configurations or alternative edge counts of a triple.

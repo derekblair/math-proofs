@@ -1005,7 +1005,49 @@ The independent check regular_rows.py enumerates unordered lists of six pairs (r
 | 43 | 2477 | 1983 | 8 |
 | 44–48 | 4732 | 4732 | 45 |
 
-Of 92 count triples, 73 survive. This is a necessary test only. It neither constructs a graph nor settles 119 edges. Sections 88–89 have not been formalized in Lean.
+Of 92 count triples, 73 survive. This is a necessary test only. It neither constructs a graph nor settles 119 edges. RamseyMark119 now proves the three deletion inequalities and the 40-incidence threshold. The profile counts come from the separate enumeration.
+
+---
+
+## Four rooted extensions for three floors
+
+### 90   A vertex of degree two at order twenty
+
+Suppose a triangle-free graph on 20 vertices has independence number at most six and at most 43 edges. Every vertex has degree at least two, since deleting its closed neighborhood leaves at most 17 vertices. At a vertex v of degree two the 17 remaining vertices need 38 edges, so the two neighbor degrees sum to at most five. One neighbor w must have degree two. Let z be the other neighbor of w. It survives deletion at v by triangle freedom. In the 17-vertex remainder every vertex has degree at least three, since its own deletion leaves at most 13 vertices with independence number at most four. Thus z has degree at least four before deletion. The neighbors of w then have degrees summing to at least six, a contradiction.
+
+### 91   Two possible cores
+
+At orders 19, 20 and 21, consider the last edge count below the proposed floor. In the deletion sum of §22 raise the floor by one at the listed core orders for the calculation. Each deletion attaining the old floor there costs two units. The table gives the supporting line (a,b) and the minimum number of such deletions. The cores at orders 14 and 15 have 20 and 25 edges respectively and independence number at most five.
+
+| Order | Edges | Core orders | Line and count |
+| 19 | 36 | 14 | (6,50), seven deletions |
+| 20 | 43 | 14 or 15 | (8,52), four deletions |
+| 21 | 50 | 15 | (8,62), one deletion |
+
+For example, the middle row gives (20 · 52 − 12 · 86)/2 = 4. Lean proves all three counts. The theorem six_floors_of_extensions takes just four rooted exclusions, one for each combination of order and core order. These four inputs remain open in Lean.
+
+---
+
+## Enumerating the rooted extensions
+
+### 92   Exhausting the small cores
+
+To list the triangle-free graphs of order n, size e and independence cap k, choose a vertex of minimum degree d. Its independent neighbors have total degree at least d². Its closed-neighborhood deletion has n − d − 1 vertices, at most e − d² edges and cap k − 1. Recurse over every possible core size in edges, from the floor of §22 up to this upper bound. The edgeless case requires n ≤ k.
+
+Each of the d neighbors of the root sees an independent subset of the core. Try these subsets in nondecreasing order of size and then of bit mask, including repetitions. Their sizes must sum to e minus the core edges and d. For each choice of j neighbors, their union of neighborhoods must meet every independent set of k + 1 − j core vertices. This excludes exactly the independent sets of size k + 1 avoiding the root. A set containing the root uses only core vertices with it. Enforce the minimum and maximum degrees on the completion. Refining vertex partitions by neighbor counts and branching over tied vertices gives a renumbered adjacency matrix for deduplication.
+
+The program floor_extensions.py finds exactly one core up to renumbering at each of (14,20) and (15,25). For the four extensions of §91 the prescribed numbers of edges from the new neighbors to the core are 12, 18, 14 and 20 in table order. All four fail even without a minimum degree assumption. A second pass roots each full graph at a minimum-degree vertex and also finds no extension. It uses the same enumeration routine. At one more edge in each order it returns a graph. Lean independently checks its edges, triangles and independence cap, proving that 37, 44 and 51 edges are attained.
+
+### 93   Scope of the computation
+
+The finite check gives edge minima 37, 44 and 51 at orders 19, 20 and 21. Its lower-bound enumeration is outside Lean. With those three floors, the kernel-checked deletion inequalities give the following bounds in increasing order of the number of vertices.
+
+| Cap | Orders | Edge floors |
+| 7 | 25–29 | 62, 71, 80, 90, 99 |
+| 8 | 31–36 | 90, 99, 110, 121, 133, 144 |
+| 9 | 38–43 | 129, 140, 152, 163, 177, 191 |
+
+The finite computation removes 119 and 120 edges from the 34-vertex tests. Lean still requires the 44-edge floor for that step. At 132 edges the stronger floors in the induced sets of §77 invalidate ten of the eleven stored edge-count witnesses of §82. The witness at (3,23,39) passes these floors. Other counts might work at the ten affected triples, so all eleven remain open. Orders 63 and 64 remain open.
 
 [1] V. Angeltveit, R(3,10) ≤ 41, arXiv 2401.00392.
 [2] B. McKay and K. M. Zhang, The value of the Ramsey number r(3,8), 1992.
