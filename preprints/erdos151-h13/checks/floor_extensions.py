@@ -1,5 +1,4 @@
-"""Enumerate the two tight cores and their 43-edge extensions (§91)."""
-from collections import Counter
+"""Classify the tight cores at order twenty and check all three floor exceptions."""
 from functools import lru_cache
 from itertools import combinations
 
@@ -101,8 +100,7 @@ def extensions(graph, cap, degree, total, minimum):
                 break
             if size + (slots - 1) * (cap - 1) < remaining:
                 continue
-            if any(all(disjoint[j][x] & disjoint[j][m] for x in group)
-                   and common(disjoint[j], m, group)
+            if any(common(disjoint[j], m, group)
                    for j in range(3, len(chosen) + 2)
                    for group in combinations(chosen, j - 1)):
                 continue
@@ -139,15 +137,48 @@ def graphs(cap, n, edges):
     return tuple(sorted(result))
 
 
+def valid(graph, cap, edges):
+    n = len(graph)
+    return (sum(m.bit_count() for m in graph) == 2 * edges and
+            all(m < 1 << n and not m >> i & 1 for i, m in enumerate(graph)) and
+            all(bool(graph[x] >> y & 1) == bool(graph[y] >> x & 1)
+                and not (graph[x] >> y & 1 and graph[x] & graph[y])
+                for x, y in combinations(range(n), 2)) and
+            not independent_sets(graph, cap + 1)[-1])
+
+
+def minimum_root_cases(n, e):
+    for d in range(2 * e // n + 1):
+        q = n - 1 - d
+        if q >= len(FLOORS[5]):
+            continue
+        for b in range(FLOORS[5][q], e - d * d + 1):
+            yield d, q, b
+
+
 def main():
     for n, e, d in ((14, 20, 5), (15, 25, 4)):
         cores = graphs(5, n, e)
-        counts = Counter()
-        for graph in cores:
-            counts['cores'] += 1
-            counts['extensions'] += sum(1 for _ in extensions(graph, 6, d, 43 - d - e, 3))
-        print(n, e, dict(counts), flush=True)
-        assert cores and counts['extensions'] == 0
+        assert len(cores) == 1
+        graph, = cores
+        assert valid(graph, 5, e)
+        assert not any(extensions(graph, 6, d, 43 - d - e, 3))
+        # Each core extends at the very next edge count.
+        witness = next(extensions(graph, 6, d, 44 - d - e, 3))
+        assert valid(witness, 6, 44)
+        print(f'{n} vertices, {e} edges: one core, no 43-edge extension, 44 attained')
+
+    # A second route at order 20 chooses a minimum-degree vertex and
+    # does not require the deletion-count lemma or the minimum-degree lemma.
+    for n, e in ((19, 36), (20, 43), (21, 50)):
+        for d, q, b in minimum_root_cases(n, e):
+            cores = graphs(5, q, b)
+            for graph in cores:
+                assert valid(graph, 5, b)
+                assert not any(extensions(graph, 6, d, e - d - b, d))
+            print(f'order {n}, root degree {d}, core ({q},{b}): {len(cores)}')
+        print(f'no cap-six graph on {n} vertices with {e} edges')
+
 
 
 if __name__ == '__main__':
