@@ -35,7 +35,8 @@ theorem lift {W : Type} [Fintype W] {A : SimpleGraph W} {T : Finset W}
   split
   next r found =>
     have mem := List.mem_of_find?_eq_some found
-    have size := of_decide_eq_true (List.find?_some found)
+    have hit : decide (r.order = T.card) = true := List.find?_some (p := fun x => decide (x.order = T.card)) found
+    have size := of_decide_eq_true hit
     have ck := List.all_eq_true.mp ok r mem
     simp only [checks,Bool.and_eq_true,decide_eq_true_eq,List.all_eq_true,List.mem_range] at ck
     exact h.raise_floor size.symm f floor r.slope r.intercept (by omega) ck.1
