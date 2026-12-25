@@ -30,8 +30,9 @@ theorem cap_sound (E : Fin n → Fin n → Bool) {k : ℕ} {pool : List (Fin n)}
       have smaller := ih step (I := I.erase x) (by
         intro y u
         obtain ⟨ne,t⟩ := mem_erase.mp u
+        have lt : x < y := lt_of_le_of_ne (I.min'_le y t) ne.symm
         exact List.mem_filter.mpr ⟨sub y t,by
-          simp [lt_of_le_of_ne (I.min'_le y t) ne.symm,ind x m y t]⟩)
+          simp [lt,ind x m y t]⟩)
         (fun y u z v => ind y (mem_erase.mp u).2 z (mem_erase.mp v).2)
       rw [card_erase_of_mem m] at smaller
       omega
