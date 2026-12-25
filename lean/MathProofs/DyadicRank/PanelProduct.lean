@@ -26,7 +26,7 @@ theorem payload_bits (α : ℕ) (t : Index h p (panel N xs ys).1) :
     Batch.bits (readInt (payload (chosenRun α h p xs).1).divisor).natAbs ≤
       Nat.clog 2 (limit (Fin n)) * xs.length + 1 := by
   apply Batch.bits_le
-  exact (divisor_bounds α t).2.trans_lt
+  exact (divisor_radius_bound α t).2.trans_lt
     (Nat.pow_lt_pow_right (by decide : 1 < 2) (Nat.lt_succ_self _))
 
 def panelWeight (n d S : ℕ) := d * Nat.clog 2 (limit (Fin n)) * S + 3 * 2^d - 2

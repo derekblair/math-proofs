@@ -18,7 +18,7 @@ def capture (α : ℕ) (h : Heap n) : (d : ℕ) → (vs : List (Fin n)) → ℕ 
 
 variable (α : ℕ)
 
-theorem divisor_bounds (t : Index h p (panel N xs ys).1) :
+theorem divisor_radius_bound (t : Index h p (panel N xs ys).1) :
     let D := (readInt (chosenRun α h p xs).1.divisor).natAbs
     0 < D ∧ D ≤ 2^(Nat.clog 2 (limit (Fin n)) * xs.length) := by
   obtain ⟨hb,hd,_⟩ := chosenRun_read α t
@@ -35,6 +35,13 @@ theorem divisor_bounds (t : Index h p (panel N xs ys).1) :
   exact (Nat.pow_le_pow_left (Nat.le_pow_clog (by decide) _) _).trans
     (Nat.pow_le_pow_right (by positivity) (hc.trans xs.toFinset_card_le))
 
+theorem divisor_bounds (t : Index h p (panel N xs ys).1) :
+    let D := (readInt (chosenRun α h p xs).1.divisor).natAbs
+    0 < D ∧ D ≤ 2^(perRow (Fin n) * xs.length) := by
+  obtain ⟨hp,hw⟩ := divisor_radius_bound α t
+  exact ⟨hp,hw.trans (Nat.pow_le_pow_right (by decide)
+    (Nat.mul_le_mul_right _ (Nat.le_add_left _ _)))⟩
+
 theorem capture_radius (t : Represents h d p (route N d vs).1) :
     let D := divisors d vs (capture α h d vs p)
     0 < D ∧ Nat.clog 2 D ≤ d * Nat.clog 2 (limit (Fin n)) * vs.length := by
@@ -44,8 +51,8 @@ theorem capture_radius (t : Represents h d p (route N d vs).1) :
     simp only [Arena.Represents,Route.route] at t
     obtain ⟨ha,ha'⟩ := ih t.2.1
     obtain ⟨hb,hb'⟩ := ih t.2.2.1
-    obtain ⟨hx,hx'⟩ := divisor_bounds α t.2.2.2.1
-    obtain ⟨hy,hy'⟩ := divisor_bounds α t.2.2.2.2
+    obtain ⟨hx,hx'⟩ := divisor_radius_bound α t.2.2.2.1
+    obtain ⟨hy,hy'⟩ := divisor_radius_bound α t.2.2.2.2
     simp only [capture,divisors]
     refine ⟨Nat.mul_pos (Nat.mul_pos ha hb) (Nat.mul_pos hx hy),?_⟩
     apply Nat.clog_le_of_le_pow
