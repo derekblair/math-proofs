@@ -179,6 +179,9 @@ def main():
                        for core in graphs(5, q, b)
                        for g in extensions(core, 6, d, e + 1 - d - b, d))
         assert valid(witness, 6, e + 1)
+        # Verify the positive control again, without the independent-set recursion.
+        assert all(any(witness[x] >> y & 1 for x, y in combinations(seven, 2))
+                   for seven in combinations(range(n), 7))
         print(f'cap-six order {n}: excluded {e}; witness at {e + 1}:', witness)
 
 
