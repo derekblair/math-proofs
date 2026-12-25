@@ -1,10 +1,21 @@
 import MathProofs.DyadicRank.PanelSlots
+import MathProofs.DyadicRank.GramRadius
 
 /-! Uniform feeds for the panel ballot, including the signed determinant. -/
 noncomputable section
 namespace DyadicRank.Bits
 open Sparse
+open scoped BigOperators
 variable {I J : Type} [Fintype J] [DecidableEq I] [DecidableEq J]
+
+theorem divisor_radius (R : I → Finset J) (s : Finset I) :
+    |(gram R s).det| ≤ ((limit J ^ s.card : ℕ) : ℤ) := by
+  let U := Pivot.rows (binary R) s
+  have diag (i : s) : ∑ j, U i j * U i j ≤ (limit J : ℤ) := by
+    have h := (le_abs_self (gram R s i i)).trans (gram_bound R s i i)
+    simpa only [gram_eq, Matrix.mul_apply, Matrix.transpose_apply, U] using h
+  rw [gram_eq, Nat.cast_pow]
+  simpa only [Fintype.card_coe] using Gram.det_int_gram_le U (limit J) diag
 
 /-- One Gram reduction and elimination per supplied prime, including singular images. -/
 def divisorTrial (b k : ℕ) (R : I → Finset J) (s : Finset I) (p : ℕ) : ℕ × ℕ :=
@@ -16,7 +27,7 @@ def divisorTrial (b k : ℕ) (R : I → Finset J) (s : Finset I) (p : ℕ) : ℕ
 def divisorRun (R : I → Finset J) (s : Finset I) : ℤ × ℕ :=
   let b := wordWidth s.card (limit J)
   let k := Nat.clog 2 (limit J+1)
-  let B := Gram.cap s.card (limit J)
+  let B := limit J ^ s.card
   let qs := moduli 1 B
   let t := divisorTrial b k R s
   let z := Radix.recover b (b*qs.length+1) B (fun p => (t p).1) qs
@@ -25,19 +36,21 @@ def divisorRun (R : I → Finset J) (s : Finset I) : ℤ × ℕ :=
 def divisorBudget (J : Type) [Fintype J] (d : ℕ) :=
   let b := wordWidth d (limit J)
   let k := Nat.clog 2 (limit J+1)
-  let l := (moduli 1 (Gram.cap d (limit J))).length
+  let l := (moduli 1 (limit J ^ d)).length
   l * (d*d*(4*(b+1)*k) + 3*d^3*perCube b k) + tableEntryColumns b l
 
 theorem divisorRun_spec (R : I → Finset J) (s : Finset I) :
     (divisorRun R s).1 = (gram R s).det ∧ (divisorRun R s).2 ≤ divisorBudget J s.card := by
   let b := wordWidth s.card (limit J)
   let k := Nat.clog 2 (limit J+1)
-  let B := Gram.cap s.card (limit J)
+  let B := limit J ^ s.card
   let qs := moduli 1 B
   let t := divisorTrial b k R s
   let u := fun p => ((gram R s).det : ZMod p)
   obtain ⟨_,co,hp,hs⟩ := moduli_spec 1 B Nat.one_pos
-  have hb (p : ℕ) (h : p ∈ qs) : p ≤ 2^b := prime_fits_of _ _ _ _ le_rfl h
+  have hcap : B ≤ Gram.cap s.card (limit J) :=
+    Nat.le_mul_of_pos_left _ (Nat.factorial_pos _)
+  have hb (p : ℕ) (h : p ∈ qs) : p ≤ 2^b := prime_fits_of _ _ _ _ hcap h
   have ht (p : ℕ) (h : p ∈ qs) : (t p).1 = (u p).val ∧
       (t p).2 ≤ s.card*s.card*(4*(b+1)*k) + 3*s.card^3*perCube b k := by
     have pr := (hp p h).1
@@ -50,8 +63,7 @@ theorem divisorRun_spec (R : I → Finset J) (s : Finset I) :
     (Nat.pow_lt_pow_right (by decide : 1 < 2) (Nat.lt_succ_self _))
   have hr := Radix.recover_spec b _ B u (fun p => (t p).1) qs co
     (fun p h => ⟨(hp p h).1,hb p h,(ht p h).1⟩) hs hk
-  have hd := Gram.det_bound (gram R s) (limit J) (gram_bound R s)
-  rw [Fintype.card_coe] at hd
+  have hd := divisor_radius R s
   rw [signedCRT_exact qs co (fun p h => (hp p h).1.ne_zero) B hs u _ hd
     (fun _ _ => rfl)] at hr
   unfold divisorRun

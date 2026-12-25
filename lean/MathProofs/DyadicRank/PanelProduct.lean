@@ -24,12 +24,12 @@ theorem view_product (d : ℕ) (vs : List (Fin n)) (f : Tree d vs) :
 
 theorem payload_bits (α : ℕ) (t : Index h p (panel N xs ys).1) :
     Batch.bits (readInt (payload (chosenRun α h p xs).1).divisor).natAbs ≤
-      perRow (Fin n) * xs.length + 1 := by
+      Nat.clog 2 (limit (Fin n)) * xs.length + 1 := by
   apply Batch.bits_le
   exact (divisor_bounds α t).2.trans_lt
     (Nat.pow_lt_pow_right (by decide : 1 < 2) (Nat.lt_succ_self _))
 
-def panelWeight (n d S : ℕ) := d * perRow (Fin n) * S + 3 * 2^d - 2
+def panelWeight (n d S : ℕ) := d * Nat.clog 2 (limit (Fin n)) * S + 3 * 2^d - 2
 
 theorem view_weight (α : ℕ) (t : Represents h d p (route N d vs).1) :
     exclusionWeight d vs (view d vs (capture α h d vs p)) ≤ panelWeight n d vs.length := by
@@ -43,9 +43,9 @@ theorem view_weight (α : ℕ) (t : Represents h d p (route N d vs).1) :
     have hy := payload_bits α t.2.2.2.2
     simp only [capture,view,exclusionWeight]
     unfold panelWeight at hl hr ⊢
-    have eq : (d+1)*perRow (Fin n)*vs.length =
-        d*perRow (Fin n)*(left vs).length + d*perRow (Fin n)*(right vs).length +
-        (perRow (Fin n)*(left vs).length + perRow (Fin n)*(right vs).length) := by
+    have eq : (d+1)*Nat.clog 2 (limit (Fin n))*vs.length =
+        d*Nat.clog 2 (limit (Fin n))*(left vs).length + d*Nat.clog 2 (limit (Fin n))*(right vs).length +
+        (Nat.clog 2 (limit (Fin n))*(left vs).length + Nat.clog 2 (limit (Fin n))*(right vs).length) := by
       rw [← mul_add, ← mul_add, ← List.length_append, join,Nat.succ_mul,add_mul]
     rw [eq,pow_succ]
     have : 0 < 2^d := by positivity

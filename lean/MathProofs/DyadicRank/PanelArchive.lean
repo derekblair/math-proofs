@@ -20,7 +20,7 @@ variable (α : ℕ)
 
 theorem divisor_bounds (t : Index h p (panel N xs ys).1) :
     let D := (readInt (chosenRun α h p xs).1.divisor).natAbs
-    0 < D ∧ D ≤ 2^(perRow (Fin n) * xs.length) := by
+    0 < D ∧ D ≤ 2^(Nat.clog 2 (limit (Fin n)) * xs.length) := by
   obtain ⟨hb,hd,_⟩ := chosenRun_read α t
   dsimp only
   rw [hd]
@@ -28,16 +28,16 @@ theorem divisor_bounds (t : Index h p (panel N xs ys).1) :
   let R := support N xs.toFinset ys.toFinset
   let u := keys (chosenRun α h p xs).1.z.ids
   have hc : u.card ≤ xs.toFinset.card := by simpa only [Fintype.card_coe] using card_le_univ u
-  have ht := Gram.det_bound (gram R u) (limit (Fin n)) (gram_bound _ _)
-  rw [Fintype.card_coe, ← Int.natCast_natAbs] at ht
-  refine (Int.ofNat_le.mp ht).trans ((Nat.le_pow_clog (by decide : 1 < 2) _).trans
-    (Nat.pow_le_pow_right (by decide) ((Gram.cap_bits _ _).trans ?_)))
-  exact Nat.mul_le_mul (Nat.add_le_add_right
-    (Nat.clog_mono_right 2 (hc.trans (card_le_univ _))) _) (hc.trans xs.toFinset_card_le)
+  have ht := Bits.divisor_radius R u
+  rw [← Int.natCast_natAbs] at ht
+  refine (Int.ofNat_le.mp ht).trans ?_
+  rw [pow_mul]
+  exact (Nat.pow_le_pow_left (Nat.le_pow_clog (by decide) _) _).trans
+    (Nat.pow_le_pow_right (by positivity) (hc.trans xs.toFinset_card_le))
 
-theorem capture_bounds (t : Represents h d p (route N d vs).1) :
+theorem capture_radius (t : Represents h d p (route N d vs).1) :
     let D := divisors d vs (capture α h d vs p)
-    0 < D ∧ Nat.clog 2 D ≤ d * perRow (Fin n) * vs.length := by
+    0 < D ∧ Nat.clog 2 D ≤ d * Nat.clog 2 (limit (Fin n)) * vs.length := by
   induction d generalizing vs p with
   | zero => simp [divisors]
   | succ d ih =>
@@ -55,6 +55,12 @@ theorem capture_bounds (t : Represents h d p (route N d vs).1) :
       (Nat.mul_le_mul hx' hy')).trans_eq ?_
     rw [← pow_add, ← pow_add, ← pow_add, ← mul_add, ← mul_add, ← List.length_append, join,
       Nat.succ_mul, add_mul]
+
+theorem capture_bounds (t : Represents h d p (route N d vs).1) :
+    let D := divisors d vs (capture α h d vs p)
+    0 < D ∧ Nat.clog 2 D ≤ d * perRow (Fin n) * vs.length := by
+  obtain ⟨hp,hw⟩ := capture_radius α t
+  exact ⟨hp,hw.trans (Nat.mul_le_mul_right _ (Nat.mul_le_mul_left _ (Nat.le_add_left _ _)))⟩
 
 variable {q : ℕ} [hp : Fact q.Prime]
 

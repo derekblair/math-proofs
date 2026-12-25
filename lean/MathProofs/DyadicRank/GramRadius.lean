@@ -1,5 +1,6 @@
 import Mathlib.Analysis.Matrix.PosDef
 import Mathlib.Analysis.MeanInequalities
+import Mathlib.Algebra.Order.Star.Real
 
 /-! A reconstruction radius for integer Gram determinants from row energies. -/
 namespace DyadicRank.Gram
@@ -9,7 +10,7 @@ variable {I J : Type} [Fintype I] [DecidableEq I] [Fintype J]
 
 /-- A diagonal bound controls the geometric mean of the nonnegative eigenvalues. -/
 theorem det_le_diag_cap (A : Matrix I I ℝ) (hA : A.PosSemidef) (L : ℝ)
-    (hL : 0 ≤ L) (hd : ∀ i, A i i ≤ L) : A.det ≤ L ^ Fintype.card I := by
+    (hd : ∀ i, A i i ≤ L) : A.det ≤ L ^ Fintype.card I := by
   classical
   cases isEmpty_or_nonempty I with
   | inl h => simp
@@ -39,15 +40,16 @@ theorem det_le_diag_cap (A : Matrix I I ℝ) (hA : A.PosSemidef) (L : ℝ)
 theorem det_int_gram_le (U : Matrix I J ℤ) (L : ℕ)
     (hd : ∀ i, ∑ j, U i j * U i j ≤ (L : ℤ)) :
     |(U * Uᵀ).det| ≤ (L : ℤ) ^ Fintype.card I := by
-  let V := (Int.castRingHom ℝ).mapMatrix U
+  let V := U.map (Int.castRingHom ℝ)
   have hg : (Int.castRingHom ℝ).mapMatrix (U * Uᵀ) = V * Vᴴ := by
     ext i j
-    simp [V, Matrix.mul_apply, Matrix.conjTranspose_apply]
+    simp [V, Matrix.mul_apply]
   have h := posSemidef_self_mul_conjTranspose V
-  have hb := det_le_diag_cap _ h L (by positivity) (fun i => by
+  have hb := det_le_diag_cap _ h L (fun i => by
     simpa [V, Matrix.mul_apply, Matrix.conjTranspose_apply] using
       (show (∑ j, (U i j : ℝ) * (U i j : ℝ)) ≤ L by exact_mod_cast hd i))
   rw [← abs_of_nonneg h.det_nonneg, ← hg, ← RingHom.map_det] at hb
+  simp only [Int.coe_castRingHom] at hb
   exact_mod_cast hb
 
 end DyadicRank.Gram
