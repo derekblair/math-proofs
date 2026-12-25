@@ -1,0 +1,31 @@
+import HubRangeJoin
+import RG00
+import RG01
+import RG02
+import RG03
+import RG04
+import RG05
+import RG06
+import RG07
+import RG08
+import RG09
+import RG10
+import RG11
+import RG12
+import RG13
+import RG14
+import RG15
+import RG16
+import RG17
+import RG18
+import RG19
+import RG20
+import RG21
+import RG22
+import RG23
+import RG24
+import RG25
+namespace HubEndpointCheck
+theorem allRows : rows 39 999=true := (rows_join (l:=39) (m:=756) (h:=999) (by decide) (by decide) (rows_join (l:=39) (m:=532) (h:=756) (by decide) (by decide) (rows_join (l:=39) (m:=369) (h:=532) (by decide) (by decide) (rows_join (l:=39) (m:=215) (h:=369) (by decide) (by decide) rowsGroup00 (rows_join (l:=216) (m:=309) (h:=369) (by decide) (by decide) rowsGroup01 rowsGroup02)) (rows_join (l:=370) (m:=429) (h:=532) (by decide) (by decide) rowsGroup03 (rows_join (l:=430) (m:=489) (h:=532) (by decide) (by decide) rowsGroup04 rowsGroup05))) (rows_join (l:=533) (m:=652) (h:=756) (by decide) (by decide) (rows_join (l:=533) (m:=572) (h:=652) (by decide) (by decide) rowsGroup06 (rows_join (l:=573) (m:=612) (h:=652) (by decide) (by decide) rowsGroup07 rowsGroup08)) (rows_join (l:=653) (m:=716) (h:=756) (by decide) (by decide) (rows_join (l:=653) (m:=692) (h:=716) (by decide) (by decide) rowsGroup09 rowsGroup10) (rows_join (l:=717) (m:=736) (h:=756) (by decide) (by decide) rowsGroup11 rowsGroup12)))) (rows_join (l:=757) (m:=876) (h:=999) (by decide) (by decide) (rows_join (l:=757) (m:=816) (h:=876) (by decide) (by decide) (rows_join (l:=757) (m:=776) (h:=816) (by decide) (by decide) rowsGroup13 (rows_join (l:=777) (m:=796) (h:=816) (by decide) (by decide) rowsGroup14 rowsGroup15)) (rows_join (l:=817) (m:=836) (h:=876) (by decide) (by decide) rowsGroup16 (rows_join (l:=837) (m:=856) (h:=876) (by decide) (by decide) rowsGroup17 rowsGroup18))) (rows_join (l:=877) (m:=936) (h:=999) (by decide) (by decide) (rows_join (l:=877) (m:=896) (h:=936) (by decide) (by decide) rowsGroup19 (rows_join (l:=897) (m:=916) (h:=936) (by decide) (by decide) rowsGroup20 rowsGroup21)) (rows_join (l:=937) (m:=976) (h:=999) (by decide) (by decide) (rows_join (l:=937) (m:=956) (h:=976) (by decide) (by decide) rowsGroup22 rowsGroup23) (rows_join (l:=977) (m:=996) (h:=999) (by decide) (by decide) rowsGroup24 rowsGroup25)))))
+#print axioms allRows
+end HubEndpointCheck
