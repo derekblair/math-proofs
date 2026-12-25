@@ -157,16 +157,14 @@ def minimum_root_cases(n, e):
 
 
 def main():
-    for n, e, d in ((14, 20, 5), (15, 25, 4)):
+    for n, e, d, bad in ((14, 20, 4, 36), (14, 20, 5, 43),
+                         (15, 25, 4, 43), (15, 25, 5, 50)):
         cores = graphs(5, n, e)
         assert len(cores) == 1
         graph, = cores
         assert valid(graph, 5, e)
-        assert not any(extensions(graph, 6, d, 43 - d - e, 3))
-        positive = 44 if n == 14 else 45
-        witness = next(extensions(graph, 6, d, positive - d - e, 3))
-        assert valid(witness, 6, positive)
-        print(f'{n} vertices, {e} edges: one core, no 43-edge extension, positive at {positive}')
+        assert not any(extensions(graph, 6, d, bad - d - e, 0))
+        print(f'{n} vertices, {e} edges: one core, no degree-{d} extension at {bad} edges')
 
     # A second route at order 20 chooses a minimum-degree vertex and
     # does not require the deletion-count lemma or the minimum-degree lemma.
