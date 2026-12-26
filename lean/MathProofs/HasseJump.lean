@@ -57,3 +57,4 @@ import MathProofs.HasseJump.Storage
 import MathProofs.HasseJump.Traversal
 import MathProofs.HasseJump.StackStep
 import MathProofs.HasseJump.StackInvariant
+import MathProofs.HasseJump.StackSize

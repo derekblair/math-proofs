@@ -57,7 +57,7 @@ theorem fits_routed (w : Matrix) (s : Schedule ℕ) (g : Graph) {b n : ℕ}
 
 def listBudget (n d : ℕ) := n*d+n+1
 
-private theorem list_size {α : Type} [Code α] {xs : List α} {n d : ℕ}
+theorem listBudget_bound {α : Type} [Code α] {xs : List α} {n d : ℕ}
     (hl : xs.length ≤ n) (h : ∀ x ∈ xs, csize x ≤ d) :
     csize xs ≤ listBudget n d := by
   rw [csize_list]
@@ -68,10 +68,10 @@ def tagBudget (n d : ℕ) := listBudget n (listBudget n (3*(n*n+d+2)+1))
 
 theorem tagged_size (n : ℕ) (r : Matrix) :
     csize (tagged n r) ≤ tagBudget n (csize r) := by
-  apply list_size (by simp [tagged])
+  apply listBudget_bound (by simp [tagged])
   intro row hr
   obtain ⟨i,_,rfl⟩ := List.mem_map.mp hr
-  apply list_size (by simp)
+  apply listBudget_bound (by simp)
   intro x hx
   obtain ⟨j,_,rfl⟩ := List.mem_map.mp hx
   have hw : (weight r (i,j)).length ≤ csize r + 2 :=
