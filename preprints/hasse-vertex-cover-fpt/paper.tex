@@ -85,9 +85,9 @@ Here the rows are renumbered from 1. Each factor enumerates one ordered
 word by its letters. Across the words, labeling the occurrences of type
 $r$ bijectively gives $N_r!$ choices. Reading the slots recovers the
 extension, and splitting at the core labels recovers all slots.
-\boxnote{For an antichain $H$ can be empty. One free gap then has all $n$
-labels of one type. Its word coefficient is one and labeling gives $n!$,
-including one extension at $n=0$.}
+\boxnote{A second program skips interpolation at both extremes.
+At $h=0$ one gap has all $n$ labels of one type, giving $n!$ extensions.
+At $h=n>0$ each surviving order is itself one extension.}
 \newpage
 
 \head{1}{A bounded array of neighboring coefficients}
@@ -228,14 +228,15 @@ Factorials and the final sum fit this bound. Schoolbook arithmetic and
 sequential record scans therefore suffice for fixed-parameter bit time.
 
 \boxnote{{\bf Formal scope.} Lean checks the count and algebraic bounds.
-The stack proofs remain unverified. For $L=n^2+n+1$ bits the proposed
-bound is $C(k)(L+1)^4$, with $285xL^2$ at $h=0$ and
-$(51+238(2k)^{2k})L^3$ at $h=n>0$ after shortcuts.
-For $0<h<n$ the coefficient is positive, so both operands of the final
-division have the same sign. For $a$ integer samples the unreduced
-denominator has one negative factor per unordered pair of nodes.
-Thus all orders share one proposed reconstruction time,
-at least $4a^2W^2$ steps for width $W\ge8(2^{400}x)^3$ and $a\ge x$.
-One edge with isolated labels rules out cubic time in $L$ for both
-programs at $k=1$. A full interpolation run remains unobserved.}
+The proposed stack bound $C(k)(L+1)^4$ for $L=n^2+n+1$ bits remains
+unverified. For $0<h<n$ write the pair width as $W=8(d_hx)^3$,
+$d_h\ge2^{400}$. The $a$ passing nodes have sum $S$. Since at most
+$A$ fail, $a=x+O_k(1)$ and $2S=x^2+O_k(x)$. Converting nodes and
+packing the census cost $9W(S+na)+O_k(x^4)$ per order. Thus producing
+the records, excluding recursive calls, takes
+$108d_h^3x^5+O_k(x^4)$ steps. Each node pair contributes one minus
+sign to the denominator. Positivity fixes the numerator's sign too.
+All orders share a reconstruction time of at least $4a^2W^2$, ruling
+out cubic time in $L$ for both programs on one edge with isolated
+labels. A full interpolation run remains unobserved.}
 \end{document}

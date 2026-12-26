@@ -459,7 +459,7 @@ and [full audit procedure](check-machine.py).
 
 ### When the core determines the coefficient
 
-**Tranche 42 is PARTIAL, UNVERIFIED.** The original grid controller
+**Tranche 43 is PARTIAL, UNVERIFIED.** The original grid controller
 would allocate $8\cdot 66283^3$ unary width cells even for the one-bit
 input encoding the empty poset. The proposed [adaptiveMachine](HasseCoreDispatch.lean)
 uses the core length $h$ from the greedy scan and the label count $n$
@@ -725,10 +725,63 @@ both need exactly $J+b$ more steps. For one edge and one isolated
 label, the [Python calculation](check_lagrange.py) gives $a=60\,555\,267$
 and a 745-digit $J$. Here $b=2656$. The time $p_1$ remains unmeasured.
 
-The coordinator's tranche 41 receipt covers the default 40 modules.
-See the [verification record](../../../VERIFY-187.md#tranche-42-reconstruction-time)
-for the polynomial, local checks and pending 341-module compilation,
-axiom audit, kernel replay, executable checks and PDF rebuild.
+### Record production before reconstruction
+
+For a grid of size $G$, let $S$ be the sum of the $a$ retained
+points. The [reader](HassePointReader.lean) visits $G$ bits, copies
+the current unary point on each success and deposits one count cell.
+It takes $3G+1+2S+4a$ transitions. The [complete sweep](HasseSweepTime.lean)
+also reverses the list, converts each point, writes two words per
+record and writes the common denominator. Outside the point calls
+the proposed exact charge is
+
+$$
+B=(9W+16)S+(11W+23)a+3G+3W+7.
+$$
+
+The [point observer](HassePointClock.lean) takes retained points in
+decreasing order. It passes the remaining list and the words already
+emitted to each invocation. Each returned numerator becomes part of
+the next input. The [width clock](HasseScale.lean) sums the powers
+actually present on successive passes. Let $D$ be layout cleanup
+plus width construction plus $B$. The proposed [time for the records](HasseProductionTime.lean)
+is $p_i=g_i+D+\sum_t m_{it}$, where $g_i$ measures the original grid
+and $m_{it}$ measures the whole point call.
+
+When $h>0$, [starting with the packed target](HasseRootClock.lean)
+isolates the recursive computation, including the routing of the
+active coordinate. Let its time be $r_{it}$ and put $R=h+(h+1)^2$.
+In each point call the setup includes a fresh scan of $n$ unary cells
+and $R$ separators. Release drains that point's $t$ cells. Thus
+
+$$
+F=(9n+10R)W+20n+27R+20h+36,\qquad m_{it}=r_{it}+F+t.
+$$
+
+For $0<h<n$, put $x=n+1$ and $W=8(d_hx)^3$. The grid has size
+$x+O_k(1)$ and retains at least $x$ points. The bounds
+$a(a+1)\le2S\le G(G+1)$ give $2S=x^2+O_k(x)$.
+The [proposed growth estimates](HasseProductionGrowth.lean) are
+
+* $p_i-\sum_t m_{it}=36d_h^3x^5+O_k(x^4)$ from point conversion,
+* $p_i-\sum_t r_{it}=108d_h^3x^5+O_k(x^4)$ including census packing.
+
+Both errors are nonnegative with primitive-recursive bounds in $k$.
+The second difference exceeds $2^{1216}$ transitions. This is a
+lower bound before reconstruction. It leaves the recursive time open.
+
+For one edge and one isolated label the [Python calculation](check_production.py)
+gives $S=1\,833\,470\,271\,553\,545$ and $F=137W+433$.
+The grid budget has 44 digits. Adding anything from zero through
+that budget to $D+aF+S$ leaves 336 common leading digits out of 381.
+The [width](check_width.py), [sweep](check_production.py) and
+[root](check_root.py) checks exercise the arithmetic on small stacks.
+The latter two supply return words where a solve would run.
+
+The coordinator's **VERIFIED PARTIAL** tranche 42 receipt covers the
+default 40 modules. See the [verification record](../../../VERIFY-187.md#tranche-43-record-production)
+for the pending 348-module compilation, axiom audit, kernel replay,
+executable checks and PDF rebuild.
 
 ## Near-optimal jump score histograms
 
