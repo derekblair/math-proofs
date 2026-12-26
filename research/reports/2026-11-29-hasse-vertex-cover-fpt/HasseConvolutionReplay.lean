@@ -78,7 +78,8 @@ theorem sample_eq (D B : Fin m → J → ℚ) (N : J →₀ ℕ) (t : ℚ) :
   have all : copies (List.finRange m) = fun _ => 1 := by
     funext i
     simp [copies]
-  rw [sample, coeff_exact _ _ _ N (List.nodup_finRange m) (by simp), all]
+  rw [sample, coeff_exact (perturb D B t) (m + populationDegree N) (List.finRange m)
+    N (List.nodup_finRange m) (by simp), all]
 
 /-- Pointwise agreement on the entire original grid, even on samples
 that the short computation will never visit. -/
@@ -88,8 +89,10 @@ theorem sample_point {r n : ℕ} (D B : Fin m → Alphabet r → ℚ) (N : Alpha
       Exec.point r (perturb D B t) (fun _ => 1) (signed N) := by
   rw [Exec.grid_eq] at ht
   have good := (recursiveGoodSample_properties _ _ _ _ t ht).2
-  rw [sample_eq, Exec.point_eq r _ good _ (by simp) (signed N),
-    evaluate_exact r _ good _ (by simp), signedG_at_nonneg _ _ _ (by simp [signed]), signed_nat]
+  have pos : ∀ _ : Fin m, (1 : ℕ) ≠ 0 := by simp
+  rw [sample_eq, Exec.point_eq r _ good (fun _ => 1) pos (signed N),
+    evaluate_exact r _ good (fun _ => 1) pos (signed N),
+    signedG_at_nonneg _ _ (signed N) (by simp [signed]), signed_nat]
 
 /-- Interpolate at zero on a short grid. The degree argument also
 applies when the perturbation is zero or some columns coincide. -/
