@@ -1,0 +1,11 @@
+exact tables: local rows, integral cap-two+loop atoms, aggregate equations 87 321 505
+k,delta,triangle 6 2 0 controls 21 6 30 11 100 916 351
+k,delta,triangle 6 2 1 controls 135 9 45 14 100 1272 587
+k,delta,triangle 8 1 0 controls 36 8 56 15 100 2067 255
+k,delta,triangle 8 1 1 controls 64 12 84 7 100 3132 276
+k,delta,triangle 8 2 0 controls 36 8 56 15 100 2021 386
+k,delta,triangle 8 2 1 controls 64 12 84 7 100 2949 595
+k,delta,triangle 8 3 0 controls 36 8 56 15 100 1898 574
+k,delta,triangle 8 3 1 controls 64 12 84 7 100 2796 831
+Totals: states, low edges, high edges, local types summed, literal cycles, repeated sites, dimers
+456 75 495 91 800 17051 3855
