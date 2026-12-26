@@ -26,17 +26,17 @@ set_option maxRecDepth 8192
 theorem simple : (∀ x, edge x x = false) ∧ (∀ x y, edge x y = edge y x) := by
   decide +kernel
 
-theorem clear : ∀ x y, edge x y = true → row x &&& row y = 0 := by
+theorem adjacent_disjoint : ∀ x y, edge x y = true → row x &&& row y = 0 := by
   decide +kernel
 
 def graph : SimpleGraph Point where
   Adj x y := edge x y = true
   symm := ⟨fun x y h => (simple.2 x y).symm.trans h⟩
-  loopless := ⟨fun x => by simp [simple.1 x]⟩
+  loopless := ⟨fun x h => Bool.noConfusion ((simple.1 x).symm.trans h)⟩
 
 theorem triangle_free : TriangleFreeOn graph univ := by
   intro x y z _ _ _ xy xz yz
-  have h := congrArg (fun n : ℕ => n.testBit z.val) (clear x y xy)
+  have h := congrArg (fun n : ℕ => n.testBit z.val) (adjacent_disjoint x y xy)
   change (row x).testBit z.val = true at xz
   change (row y).testBit z.val = true at yz
   simp [Nat.testBit_and,xz,yz] at h
@@ -54,8 +54,9 @@ variable {s k p : ℕ} {I : Finset Point} {x y : Point}
 theorem Avoids.skip (a : Avoids s I) (out : x ∉ I) : Avoids (s ||| bit x) I := by
   intro v i
   have ne : x.val ≠ v.val := fun eq => out ((Fin.ext eq : x = v).symm ▸ i)
-  rw [Nat.testBit_or,Bool.or_eq_true,bit,Nat.testBit_two_pow,decide_eq_true_eq]
-  exact fun e => e.elim (a v i) ne
+  intro e
+  rw [Nat.testBit_or,Bool.or_eq_true,bit,Nat.testBit_two_pow,decide_eq_true_eq] at e
+  exact e.elim (a v i) ne
 
 theorem Avoids.erase (a : Avoids s I) (x : Point) : Avoids s (I.erase x) :=
   fun _ i => a _ (mem_erase.mp i).2
@@ -142,7 +143,10 @@ theorem order_of_cap {V : Type*} [Fintype V] (cap : Cap 0 12) (h : Forces V 13) 
     61 ≤ Fintype.card V := by
   by_contra! small
   obtain ⟨f⟩ : Nonempty (V ↪ Point) :=
-    Function.Embedding.nonempty_of_card_le (by rw [Fintype.card_fin]; omega)
+    Function.Embedding.nonempty_of_card_le (by
+      change Fintype.card V ≤ Fintype.card (Fin 60)
+      rw [Fintype.card_fin]
+      omega)
   let A : SimpleGraph V := {
     Adj x y := graph.Adj (f x) (f y)
     symm := ⟨fun _ _ e => SimpleGraph.Adj.symm e⟩

@@ -48,7 +48,7 @@ theorem quiet_remote (hk : G.CliqueFree 4) (u : x ∈ R)
     (tf : TriangleFreeOn G (remote G R x)) : Quiet G R x := by
   have s : remote G R x ⊆ dual G R x := filter_subset _ _
   have start : QuietAt G R {x} := by
-    refine quiet_blocks hk tf (neighborhood_free G hk R x).1
+    refine quiet_blocks (Z := {x}) hk tf (neighborhood_free G hk R x).1
       (union_subset (singleton_subset_iff.mpr u)
         (union_subset (s.trans sdiff_subset) (filter_subset _ _))) ?_ ?_ ?_
     · intro v i j

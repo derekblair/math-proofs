@@ -38,7 +38,7 @@ theorem Locked.outside (lock : Locked G F b a c z) (core : Core G F)
   let D := (H ∪ E) ∪ insert x (insert y T)
   let B := univ \ D
   have cost : D.card ≤ 24 := by
-    have h : H.card ≤ 13 := (card_insert_le _ _).trans (Nat.add_le_add_right (bd b) 1)
+    have h : H.card ≤ 13 := (card_insert_le b (N G b)).trans (Nat.add_le_add_right (bd b) 1)
     have e : E.card ≤ 8 := (card_union_le _ _).trans
       (Nat.add_le_add (outside_four core hk bd ba.symm) (outside_four core hk bd bc.symm))
     have t : T.card ≤ 1 := lock.common core hk i cx
@@ -67,8 +67,10 @@ theorem Locked.outside (lock : Locked G F b a c z) (core : Core G F)
     intro w m u
     obtain ⟨h,_,dx,dy,_⟩ := away u
     simp only [mem_insert,mem_singleton] at m
-    exact m.elim (fun eq => h (eq.symm ▸ mem_insert_of_mem (mem_N.mpr (core.1 bz))))
-      (fun p => p.elim dx dy)
+    rcases m with rfl|p|p
+    · exact h (mem_insert_of_mem (mem_N.mpr (core.1 bz)))
+    · exact dx p
+    exact dy p
   intro v m w u
   obtain ⟨h,e,dx,dy,t⟩ := away u
   have wb : w ≠ b := fun eq => h (mem_insert.mpr (.inl eq))
@@ -123,10 +125,12 @@ theorem star39 (core : Core G F) (hk : G.CliqueFree 4) (bd : Bounded G)
     unfold J
     rw [card_insert_of_notMem out,t]
   have legal := extend_legal (h.trim (kept.trans (active_sub F U))) dis miss
-  have big : 40 ≤ (J ∪ B).card := by rw [card_union_of_disjoint sep,three]; omega
+  have big : 40 ≤ (J ∪ B).card := by
+    rw [card_union_of_disjoint (show Disjoint J B from sep),three]
+    omega
   have sub : J ⊆ active F (J ∪ B) := fun w r =>
     mem_active.mpr ⟨mem_union_left _ r,(mem_active.mp (kept r)).2⟩
   exact bad ⟨J ∪ B,legal,StarCutoffs.three_active .sharp core hk bd big
-    (three ▸ card_le_card sub)⟩
+    (three.ge.trans (card_le_card sub))⟩
 
 end Erdos151.ActiveCuts
