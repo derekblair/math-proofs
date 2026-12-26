@@ -60,7 +60,7 @@ theorem partition_histories (h : td.RootValid G t)
     (expanded a t td).Perm ((maskedFamily G a).toList.flatMap fun M =>
       expanded (fixedInput a.weight M) t td) := by
   have p := (partition_runs h req).map (Bundle.read (Polynomial.X : Poly))
-  simp only [List.map_flatMap,fixedRuns,(Bundle.expansion (Polynomial.X : Poly) _).2] at p
+  simp only [Blocks.mapped,fixedRuns,(Bundle.expansion (Polynomial.X : Poly) _).2] at p
   exact p
 
 end

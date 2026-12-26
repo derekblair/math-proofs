@@ -42,8 +42,22 @@ theorem through {xs ys zs : List A} (p : xs.Perm (ys ++ zs)) (f : A → List B) 
     (xs.flatMap f).Perm (ys.flatMap f ++ zs.flatMap f) := by
   simpa only [List.flatMap_append] using transport p f
 
+theorem mapped {C : Type} (xs : List A) (f : A → List B) (g : B → C) :
+    (xs.flatMap f).map g = xs.flatMap (fun x => (f x).map g) := by
+  induction xs with
+  | nil => rfl
+  | cons x xs ih => rw [List.flatMap_cons,List.map_append,ih,List.flatMap_cons]
+
+theorem regroup {C : Type} (xs : List A) (f : A → List B) (g : B → List C) :
+    (xs.flatMap f).flatMap g = xs.flatMap (fun x => (f x).flatMap g) := by
+  induction xs with
+  | nil => rfl
+  | cons x xs ih => rw [List.flatMap_cons,List.flatMap_append,ih,List.flatMap_cons]
+
 end URMForestLift.Reduction.Summary.Bits.Program.Blocks
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Blocks.transport
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Blocks.reindex
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Blocks.separate
 #print axioms URMForestLift.Reduction.Summary.Bits.Program.Blocks.through
+#print axioms URMForestLift.Reduction.Summary.Bits.Program.Blocks.mapped
+#print axioms URMForestLift.Reduction.Summary.Bits.Program.Blocks.regroup

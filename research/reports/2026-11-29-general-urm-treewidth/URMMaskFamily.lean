@@ -41,7 +41,7 @@ theorem masked_split (G : SimpleGraph V) (a : Input V) (e : Sym2 V) :
     · exact ⟨m,r,d⟩
 
 theorem bundle_selection (h : td.SubtreeValid G t) (f : V → Fin (t+1))
-    (fit : InjectiveOnBag td.bag f) (X : ℤ) {p : Bundle (t+1)}
+    (fit : InjectiveOnBag td.bag f) {R : Type} [CommRing R] (X : R) {p : Bundle (t+1)}
     (hp : p ∈ Bundle.expand (schedule a td f)) :
     ∃ M, Selection G a X td f (Bundle.read X p) M := by
   apply history_selection a X h f fit
@@ -52,7 +52,7 @@ theorem family_of_bundle (h : td.RootValid G t)
     (req : a.required ⊆ td.introEdges) {p : Bundle (t+1)}
     (hp : p ∈ Bundle.expand (instructions a t td)) :
     (maskedFamily G a).Nonempty := by
-  obtain ⟨M,s⟩ := bundle_selection h.1 _ (root_fits h) 0 hp
+  obtain ⟨M,s⟩ := bundle_selection h.1 _ (root_fits h) (0 : ℤ) hp
   exact ⟨M,masked_mem.mpr ⟨s.matched,fun i hi => s.required i (req hi) hi,s.allowed⟩⟩
 
 /-- Once no introduced edge is undecided, either no history survives
