@@ -37,9 +37,9 @@ theorem score_reached (h : td.RootValid G t) (balance : Balanced a t td G)
   simp
 
 theorem score_sound (h : td.RootValid G t) (req : (↑a.required : Set (Sym2 V)) ⊆ G.edgeSet)
-    (lift : Witnessed a t td G) {p} (hp : p ∈ expanded a t td) :
+    (witness : Witnessed a t td G) {p} (hp : p ∈ expanded a t td) :
     (uniqueAt G a p.2.1).Nonempty := by
-  obtain ⟨M,r,sel,eq,pass⟩ := lift p hp
+  obtain ⟨M,r,sel,eq,pass⟩ := witness p hp
   have hu := (Graph.unique_iff sel.matched).mpr ⟨r,eq,pass⟩
   refine ⟨M,mem_filter.mpr ⟨mem_filter.mpr ⟨mem_filter.mpr
     ⟨mem_univ _,sel.matched,sel.score.symm⟩,?_,sel.allowed⟩,hu⟩⟩
@@ -53,7 +53,7 @@ theorem score_sound (h : td.RootValid G t) (req : (↑a.required : Set (Sym2 V))
 a no-cancellation test inside a child nor an extra completeness hypothesis is used. -/
 theorem solve_of_cells (h : td.RootValid G t)
     (req : (↑a.required : Set (Sym2 V)) ⊆ G.edgeSet)
-    (lift : Witnessed a t td G) (balance : Balanced a t td G) :
+    (witness : Witnessed a t td G) (balance : Balanced a t td G) :
     let ans := solve (Polynomial.X : Poly) (instructions a t td)
     (ans = none ↔ ∀ w, ¬ (uniqueAt G a w).Nonempty) ∧
     ∀ v, ans = some v →
@@ -73,10 +73,10 @@ theorem solve_of_cells (h : td.RootValid G t)
       | nil => rfl
       | cons p ps =>
         have hp : p ∈ expanded a t td := by simp [eq]
-        exact (noneAt _ (score_sound h req lift hp)).elim
+        exact (noneAt _ (score_sound h req witness hp)).elim
   · intro v hv
     obtain ⟨⟨p,hp,score⟩,bound,mass⟩ := present v hv
-    refine ⟨score ▸ score_sound h req lift hp,?_,?_⟩
+    refine ⟨score ▸ score_sound h req witness hp,?_,?_⟩
     · intro w hw
       obtain ⟨q,hq,eq⟩ := score_reached h balance w hw
       exact eq ▸ bound q hq

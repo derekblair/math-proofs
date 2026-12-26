@@ -55,10 +55,10 @@ def keyTrials (u : State b) :=
 def keyLimit (b : ℕ) := (4*b+2)^(21*b)
 
 theorem key_bound (u : State b) (h : Good u) : keyTrials u ≤ keyLimit b := by
-  have split (A B C : Type) [Fintype A] [Fintype B] [Fintype C] :
+  have product_card (A B C : Type) [Fintype A] [Fintype B] [Fintype C] :
       Fintype.card (A × B × C) = Fintype.card A * (Fintype.card B * Fintype.card C) := by
     rw [Fintype.card_prod,Fintype.card_prod]
-  rw [keyTrials,split]
+  rw [keyTrials,product_card]
   have le := Nat.mul_le_mul (layer_bound h.2.1 h.2.2.1)
     (Nat.mul_le_mul (perm_bound h.2.1) (perm_bound h.2.2.1))
   rw [← pow_add _ (3*b) (3*b),← pow_add,show 15*b + (3*b+3*b) = 21*b by omega] at le
