@@ -18,7 +18,9 @@ private theorem mount_twice {S : Type} (c : Code K S) (f : S → L) (g : L → M
   | put k b c ih => exact congrArg (Code.put k b) ih
   | take k f ih => exact congrArg (Code.take k) (funext ih)
 
-theorem Flow.map_entry (p : Flow K) (ι : p.Lbl → L) (n : L) (g : L → M) :
+namespace Flow
+
+theorem map_entry (p : Flow K) (ι : p.Lbl → L) (n : L) (g : L → M) :
     g (p.entry ι n) = p.entry (fun x => g (ι x)) (g n) := by
   induction p generalizing n with
   | seq p q left right =>
@@ -27,7 +29,7 @@ theorem Flow.map_entry (p : Flow K) (ι : p.Lbl → L) (n : L) (g : L → M) :
 
 /-- Relabel both the internal addresses and the continuation. This also
 covers the dependent family of continuations of a routine call. -/
-theorem Flow.map_code (p : Flow K) (ι : p.Lbl → L) (n : L) (g : L → M) (x : p.Lbl) :
+theorem map_code (p : Flow K) (ι : p.Lbl → L) (n : L) (g : L → M) (x : p.Lbl) :
     (p.code ι n x).mount (fun k => k) g = p.code (fun y => g (ι y)) (g n) x := by
   induction p generalizing n with
   | nop => exact x.elim
@@ -70,6 +72,8 @@ theorem Flow.map_code (p : Flow K) (ι : p.Lbl → L) (n : L) (g : L → M) (x :
       | inr e => exact (k e).map_entry _ _ g
     · exact cont e (fun y => ι (.inr ⟨e,y⟩)) n j
 
+end Flow
+
 variable {P : Program K L} {p : Flow K}
 
 /-- The inner option is the flow's own exit. The outer option in a
@@ -92,7 +96,7 @@ theorem Site.lift_trace (site : Site P p) {i j : Option (Option p.Lbl)}
       have stop : (b,u) = (none,s) := e.symm
       cases stop
       obtain ⟨rfl, _, _⟩ := trace_none tail
-      exact Bool.false_ne_true live
+      exact (Bool.false_ne_true live).elim
     | some x =>
       refine .step ?_ (ih live)
       change execute (P (site.addr x)) s = _
@@ -151,7 +155,7 @@ theorem checkpoint_trace (site : Site P p) (v : Cells K) (elapsed : ℕ)
     | zero => rfl
     | succ n ih =>
       cases pc with
-      | none => exact Bool.false_ne_true h
+      | none => exact (Bool.false_ne_true h).elim
       | some i => exact ih (issue (standalone p i) s).1 (issue (standalone p i) s).2 h
   have tr := (run_trace (standalone p) elapsed (some (p.entry some none)) v).2
   rw [used elapsed (some (p.entry some none)) v live, Nat.sub_zero] at tr

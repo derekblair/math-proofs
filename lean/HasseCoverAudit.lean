@@ -192,6 +192,7 @@ import HasseReplayTimes
 import HasseFlowReplay
 import HasseCallClock
 import HasseFlowCheckpoint
+import HasseCallCheckpoint
 
 /-! Run against fresh copies of the two standalone report trees.
 Only declarations owned by the listed modules enter the totals. -/
@@ -288,7 +289,7 @@ open Lean
     `HasseSegmentUnique,
     `HasseSegmentSearch,
     `HasseSegmentValues, `HasseSegmentSeek, `HasseSearchCutoff,
-    `HasseAutomaticReplay, `HasseReplayTimes, `HasseFlowReplay, `HasseCallClock, `HasseFlowCheckpoint]
+    `HasseAutomaticReplay, `HasseReplayTimes, `HasseFlowReplay, `HasseCallClock, `HasseFlowCheckpoint, `HasseCallCheckpoint]
   let mut seen : Std.HashSet Name := {}
   let mut used : Std.HashSet Name := {}
   let mut entries := 0
@@ -2712,3 +2713,10 @@ open Lean
 #print axioms HasseCounting.Stack.Replay.checkpoint
 #print axioms HasseCounting.Stack.Replay.checkpoint_trace
 #print axioms HasseCounting.Stack.Replay.checkpoint_live
+#print axioms HasseCounting.Stack.Replay.resume
+#print axioms HasseCounting.Stack.Replay.resume_eq
+#print axioms HasseCounting.Stack.SampleSweep.Segment.entryTime
+#print axioms HasseCounting.Stack.SampleSweep.Segment.checked_entry
+#print axioms HasseCounting.Stack.SampleSweep.Segment.resumeNth
+#print axioms HasseCounting.Stack.SampleSweep.Segment.fromHeader
+#print axioms HasseCounting.Stack.SampleSweep.Segment.resume_both
