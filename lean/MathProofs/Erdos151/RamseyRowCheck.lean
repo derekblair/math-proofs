@@ -47,10 +47,10 @@ theorem common_bit {a b i : ℕ} {ts : List (ℕ × ℕ)}
     | succ i =>
       have tail (x : ℕ) (w : (signature x (t :: ts)).testBit (i+1) = true) :
           (signature x ts).testBit i = true := by
-        rw [signature,Nat.testBit_or,Nat.testBit_shiftLeft] at w
-        split at w
-        · rw [one] at w
+        by_cases hit : t.2 = 6 ∧ t.1 &&& x = 0
+        · rw [signature,if_pos hit,Nat.testBit_or,Nat.testBit_shiftLeft,one] at w
           simpa using w
+        rw [signature,if_neg hit,Nat.testBit_or,Nat.testBit_shiftLeft] at w
         simpa using w
       obtain ⟨z,m,p⟩ := ih (tail a u) (tail b v)
       exact ⟨z,List.mem_cons_of_mem _ m,p⟩
@@ -82,7 +82,7 @@ theorem excludes_sound {k : ℕ} {xs : List ℕ} {D : Finset ℕ}
   | succ k ih =>
     rw [excludes] at ok
     obtain ⟨x,m,ys,good,more⟩ := peel ok (D := D) (card_pos.mp (by omega)) sub
-    apply ih (D := D.erase x) good (by rw [card_erase_of_mem m,size,Nat.add_sub_cancel])
+    apply ih (D := D.erase x) good ((card_erase_of_mem m).trans (by omega))
     · intro y u
       obtain ⟨ne,n⟩ := mem_erase.mp u
       exact List.mem_filter.mpr ⟨more y u,by simp [apart x m y n ne.symm]⟩

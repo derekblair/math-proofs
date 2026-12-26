@@ -14,7 +14,7 @@ def walk (g : List ℕ) : ℕ → ℕ → ℕ → ℕ → List (ℕ × ℕ)
   | k+1, a, b, s =>
     walk g k a b s ++
       if b.testBit k then [] else
-        walk g k (a ||| 2^k) (b ||| 2^k ||| g.getD k 0) (s+1)
+        walk g k (a ||| 2^k) ((b ||| 2^k) ||| g.getD k 0) (s+1)
 
 def rows (g : List ℕ) := walk g g.length 0 0 0
 
@@ -51,11 +51,11 @@ theorem initial (G : SimpleGraph V) (Q : Finset V) (f : ℕ → V) (n : ℕ) :
   · simp
 
 theorem State.skip (h : State G Q f n (k+1) a b s I) : State G Q f n k a b s I :=
-  { h with fresh := fun i t => h.fresh i (by omega) }
+  ⟨h.sub,h.ind,h.size,fun i t => h.fresh i (by omega),h.bits,h.blocked⟩
 
 theorem State.take (h : State G Q f g.length (k+1) a b s I) (r : Layout G Q g f)
     (lt : k < g.length) (free : b.testBit k ≠ true) :
-    State G Q f g.length k (a ||| 2^k) (b ||| 2^k ||| g.getD k 0) (s+1) (insert (f k) I) := by
+    State G Q f g.length k (a ||| 2^k) ((b ||| 2^k) ||| g.getD k 0) (s+1) (insert (f k) I) := by
   have ne (i) (u : i < g.length) : f i = f k ↔ k = i :=
     ⟨fun e => r.inj k lt i u e.symm,by rintro rfl; rfl⟩
   refine ⟨insert_subset (r.point k lt) h.sub, h.ind.insert_of ?_,?_,?_,?_,?_⟩
