@@ -16,8 +16,13 @@ headheight=13pt,headsep=14pt,footskip=25pt]{geometry}
 \def\@oddfoot{\ink{\smalltext Fixed-parameter algorithms\hfil December 2026\quad\thepage}\black}
 \makeatother
 \begin{document}
-\special{pdf:docinfo << /Title (Counting linear extensions by Hasse vertex cover)
-  /Subject (A fixed-parameter algorithm for finite posets) >>}
+\def\paperinfo{/Title (Counting linear extensions by Hasse vertex cover)
+  /Subject (A fixed-parameter algorithm for finite posets)}
+\ifdefined\pdfinfo
+  \pdfinfo{\paperinfo}
+\else
+  \special{pdf:docinfo << \paperinfo >>}
+\fi
 \fontsize{10.5}{14}\selectfont
 \parindent=13pt \parskip=3pt
 \abovedisplayskip=6pt plus2pt minus1pt
@@ -224,11 +229,10 @@ sequential scans of the polynomial-length records give the claimed
 fixed-parameter time bound.
 
 \boxnote{{\bf Formal scope.} Lean checks the count and algebraic bounds.
-The proposed stack bounds await verification. Put $x=n+1$ and
-$L=n^2+n+1$ input bits. An empty core gives $n!$ in at most $285xL^2$
-transitions. If $h=n$, each surviving order is a complete extension.
-Charging all $n^n$ trials gives $(51+238(2k)^{2k})L^3$ since $n=h\le 2k$.
-Otherwise $C(k)x$ samples per order at $C(k)x^7$ each give $C(k)x^8$
-through halt. Since $x^8\le 4L^4$, the uniform bound is quartic in bits.
+The stack proofs and a separate check using (C) await verification.
+Put $x=n+1$ and $L=n^2+n+1$ input bits. The proposed transition bounds
+are $285xL^2$ for $h=0$, $(51+238(2k)^{2k})L^3$ for $h=n>0$ and
+$C(k)x^8$ through halt in general. The last bound is quartic in bits
+since $8(L+1)-7x^2=(n-3)^2$.
 The recurrence follows G. Casale's class-oriented method of moments.}
 \end{document}

@@ -459,7 +459,7 @@ and [full audit procedure](check-machine.py).
 
 ### When the core determines the coefficient
 
-**Tranche 35 is PARTIAL, UNVERIFIED.** The original grid controller
+**Tranche 36 is PARTIAL, UNVERIFIED.** The original grid controller
 would allocate $8\cdot 66283^3$ unary width cells even for the one-bit
 input encoding the empty poset. The proposed [adaptiveMachine](HasseCoreDispatch.lean)
 uses the core length $h$ from the greedy scan and the label count $n$
@@ -488,16 +488,39 @@ still allows $11(n+1)^2$ extra transitions per round. It gives
 `adaptiveCountingTime` at exponent four and `adaptiveCountingFPT` for the
 original target.
 
+### Checking the interpolation path
+
+For a fixed order, the [convolution evaluator](HasseConvolutionReplay.lean)
+either ends the current slot or places one letter and decrements its
+population. It needs no division by a determinant. This makes it possible
+to evaluate even the points that the recursive solver must skip. The
+proposed proofs compare both evaluators on every retained point and
+recover the same constant term from any $n+1$ of those points. The
+[stack comparison](HasseInterpolationReplay.lean) covers the sample
+numerators, their order on the record stack and the interpolation word.
+Only the production code has a proposed FPT time bound.
+
 The [Python interpreter](check_flow.py) checks all 243 labelled posets
 through four labels with the [record tests](check-system-records.py).
-It reaches halt on 5 empty cores and 102 nonempty full cores. On the 136
-remaining inputs it compares every stack with the original program at
-the first grid call. A separate coefficient calculation checks the census
-at that point. The [Lean driver](../../../lean/HasseCoverChecks.lean) specifies
-nine [complete runs](HasseControllerReplay.lean) and two grid prefixes.
-All Lean checks and a complete run through the original interpolation path
-remain pending. See the [verification record](../../../VERIFY-187.md#tranche-35-full-core-dispatch-and-clocks)
-for the size audit, predicted clocks and bakkie procedure.
+It reaches halt on 5 empty cores and 102 nonempty full cores. On the
+other 136 inputs the [algebraic model](check_interpolation.py) summarizes
+the interpolation call using the actual grid size, mask and coefficient
+polynomial. Both controllers then run through the factorials, addition,
+cleanup and halt. The answers match independent subset counts. There is
+no measured transition count for the summarized call.
+
+The [clock audit](HasseInputClock.lean) distinguishes $n$ from the header
+and $L$ from the whole word. It uses $4L-3(n+1)^2=(n-1)^2$ and
+$8(L+1)-7(n+1)^2=(n-3)^2$. The [replay cutoff](HasseReplayCutoff.lean)
+proposes a single halt time for each program on each encoded input,
+independent of the cover bound and the fuel used to observe it.
+
+The [Lean driver](../../../lean/HasseCoverChecks.lean) requests nine full
+runs on shortcut branches, two grid prefixes, ten convolution comparisons
+and a proper-core run with a shortened grid and width. Fresh verification
+and an unmodified proper-core stack run remain open. See the
+[verification record](../../../VERIFY-187.md#tranche-36-interpolation-and-input-length)
+for the size audit, examples and bakkie procedure.
 
 ## Near-optimal jump score histograms
 
