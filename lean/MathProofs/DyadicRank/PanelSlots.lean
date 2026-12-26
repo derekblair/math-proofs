@@ -153,7 +153,9 @@ theorem panelBatch_spec (t : Index h p (panel N xs ys).1)
   by_cases hz : v.size = 0
   · have hk : keys v = ∅ := card_eq_zero.mp ((key_count v hv).trans hz)
     have hb := keep_spec (support N xs.toFinset ys.toFinset) (keys v)
-    have hu := hb.subset.antisymm (by rw [hk]; exact empty_subset _)
+    have hu : keep (support N xs.toFinset ys.toFinset) (keys v) = keys v := by
+      ext i
+      exact ⟨fun hi => hb.subset hi,fun hi => by rw [hk] at hi; simp at hi⟩
     rw [hu] at hb
     simp only [panelBatch,if_pos hz]
     exact ⟨hb,rfl⟩
