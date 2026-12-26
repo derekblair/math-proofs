@@ -120,6 +120,41 @@ def output(args, lines, module):
         assert path.read_bytes() == text.encode('utf-8'), path
 
 
+def classify(lines, groups, known, counts, k, n, e, a, count, group=None):
+    b, cuts = select(k, n, e, a)
+    if group is None:
+        group = graphs(k, n, e)
+    assert len(group) == count and all(valid(g, k, e) for g in group)
+    target = groups[n, e] = define(lines, n, e, group)
+    seen = set()
+    for q, c in cuts:
+        num, images = branch(lines, groups[q, c], k, n, e, q, c, target, known[q, c])
+        counts[k] += num
+        seen.update(images)
+    assert seen == set(group)
+    lemma = known[n, e] = 'known'+tag(n, e)
+    pairs = ','.join(f'({n-q-1},{c})' for q, c in cuts)
+    lines.extend([f'theorem {lemma} {{V : Type*}} [Fintype V] : Known V {k} {n} {e} {target[0]} := by',
+                  f'  refine assemble (k := {k-1}) {a} {b} [{pairs}] (by decide) (by decide)',
+                  '    (by decide +kernel) ?_', '  intro z mem',
+                  '  simp only [List.mem_cons,List.not_mem_nil,or_false] at mem',
+                  '  rcases mem with '+'|'.join('rfl' for _ in cuts)])
+    lines.extend(f'  · exact branch{tag(n,e)}_{tag(q,c)}' for q, c in cuts)
+    lines.append('')
+
+
+def sixteen_more(args, groups, known):
+    # At order 23 the slope 13 forces a degree-six deletion with at
+    # most 33 edges. The 32-edge family was already used at order 21.
+    lines = header('CutFive')
+    extra = Counter()
+    classify(lines, groups, known, extra, 4, 12, 20, 1, 1)
+    classify(lines, groups, known, extra, 5, 16, 33, 6, 39)
+    assert extra == {4: 8, 5: 948}
+    output(args, lines, 'CutSixteen')
+    print('additional numberings at order 23', sorted(extra.items()))
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--write', type=Path, help='write Lean sources into an existing directory')
@@ -138,25 +173,7 @@ def main():
     lines = header('CutFamily')
     counts = Counter()
     for k, n, e, a, count in LINES:
-        b, cuts = select(k, n, e, a)
-        group = graphs(k, n, e)
-        assert len(group) == count and all(valid(g, k, e) for g in group)
-        target = groups[n, e] = define(lines, n, e, group)
-        seen = set()
-        for q, c in cuts:
-            num, images = branch(lines, groups[q, c], k, n, e, q, c, target, known[q, c])
-            counts[k] += num
-            seen.update(images)
-        assert seen == set(group)
-        lemma = known[n, e] = 'known'+tag(n, e)
-        pairs = ','.join(f'({n-q-1},{c})' for q, c in cuts)
-        lines.extend([f'theorem {lemma} {{V : Type*}} [Fintype V] : Known V {k} {n} {e} {target[0]} := by',
-                      f'  refine assemble (k := {k-1}) {a} {b} [{pairs}] (by decide) (by decide)',
-                      '    (by decide +kernel) ?_', '  intro z mem',
-                      '  simp only [List.mem_cons,List.not_mem_nil,or_false] at mem',
-                      '  rcases mem with '+'|'.join('rfl' for _ in cuts)])
-        lines.extend(f'  · exact branch{tag(n,e)}_{tag(q,c)}' for q, c in cuts)
-        lines.append('')
+        classify(lines, groups, known, counts, k, n, e, a, count)
         if k == 4 and n == 12:
             output(args, lines, 'CutSmall')
             lines = header('CutSmall')
@@ -179,6 +196,7 @@ def main():
         output(args, lines, f'CutTo{e}From{q}')
     assert seen == set(catalogue)
     print('numberings by cap', sorted(counts.items()), 'catalogue size', len(seen))
+    sixteen_more(args, groups, known)
 
 
 if __name__ == '__main__':

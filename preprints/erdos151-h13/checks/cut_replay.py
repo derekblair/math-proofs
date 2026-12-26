@@ -98,7 +98,7 @@ def main():
     sources = [p.read_text() for p in sorted(FAMILY.glob('Ramsey*.lean'))
                if p.stem.startswith(('RamseyCutTo', 'RamseyRowBatch')) or
                p.stem in ('RamseyTightOrders', 'RamseyTightFloors', 'RamseyTightRows',
-                          'RamseyTightImages', 'RamseyCutSmall', 'RamseyCutFive')]
+                          'RamseyTightImages', 'RamseyCutSmall', 'RamseyCutFive', 'RamseyCutSixteen')]
     text = '\n'.join(sources)
     graphs = {name: numbers(row) for name, row in re.findall(
         r'def (graph[\d_]+|core\d+|tight\d+) : List ℕ :=\s+\[([\d, ]+)\]', text)}
@@ -138,7 +138,8 @@ def main():
                 images.add(target)
         assert not found
     assert images == groups['catalogue'] and len(images) == 89
-    assert sum(counts.values()) == 23+144+1864
+    assert counts == {1: 1, 2: 4, 3: 23, 4: 139+8, 5: 369+948, 6: 1495}
+    assert len(jobs) == 73+10
     print('searches', len(jobs), 'empty', empty, 'numberings', sum(counts.values()),
           'by cap', sorted(counts.items()), 'catalogue', len(images))
 
