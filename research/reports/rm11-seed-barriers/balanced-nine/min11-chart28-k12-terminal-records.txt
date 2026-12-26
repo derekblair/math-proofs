@@ -1,0 +1,32 @@
+shard 0
+terminal 662364 4808675 1655960750 65881 65881 596 596
+terminal sym 48 rows 596 capacity 596 orbits 498
+terminal 12 0 rows 498 tests 498 live 0
+shard 1
+terminal 656734 4599936 1667002667 72525 72525 660 660
+terminal sym 48 rows 660 capacity 660 orbits 539
+terminal 12 0 rows 539 tests 539 live 0
+shard 2
+terminal 621225 4810013 1542249387 71239 71239 731 731
+terminal sym 48 rows 731 capacity 731 orbits 585
+terminal 12 0 rows 585 tests 585 live 0
+shard 3
+terminal 624995 4599401 1546335933 76043 76043 975 975
+terminal sym 48 rows 975 capacity 975 orbits 746
+terminal 12 0 rows 746 tests 746 live 0
+shard 4
+terminal 622618 4297581 1586339321 71655 71655 904 904
+terminal sym 48 rows 904 capacity 904 orbits 702
+terminal 12 0 rows 702 tests 702 live 0
+shard 5
+terminal 618194 4027682 1571534653 75244 75244 899 899
+terminal sym 48 rows 899 capacity 899 orbits 709
+terminal 12 0 rows 709 tests 709 live 0
+shard 6
+terminal 654302 4511457 1662009883 79232 79232 922 922
+terminal sym 48 rows 922 capacity 922 orbits 738
+terminal 12 0 rows 738 tests 738 live 0
+shard 7
+terminal 660254 5251711 1665993945 85079 85079 1232 1232
+terminal sym 48 rows 1232 capacity 1232 orbits 819
+terminal 12 0 rows 819 tests 819 live 0

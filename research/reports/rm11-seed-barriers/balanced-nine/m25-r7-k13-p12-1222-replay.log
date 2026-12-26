@@ -1,0 +1,39 @@
+7 0 5040 4728 266 0
+total representatives 266
+78997c479ee4dfc1bd539432e0ffbb2a9a3a90679dcd88b77d6469591fe13cf5  k13-raw.jsonl
+d7adf9b0f4d4ee5244d5591d5dfb67f4710507b16c4911817a5ca6a118e4ca71  k13-normal.jsonl
+In file included from stage-2202/package/M25OppositeMeanPilot.cpp:2:
+stage-2202/package/mean31-quotient.inc: In function ‘int OldInputDriver(int, char**)’:
+stage-2202/package/mean31-quotient.inc:1814:1: warning: control reaches end of non-void function [-Wreturn-type]
+ 1814 | }
+      | ^
+In file included from stage-2202/package/M25OppositeMeanPlain.cpp:2:
+stage-2202/package/mean31-quotient.inc: In function ‘int OldInputDriver(int, char**)’:
+stage-2202/package/mean31-quotient.inc:1814:1: warning: control reaches end of non-void function [-Wreturn-type]
+ 1814 | }
+      | ^
+fixed-1-12-0-7-1.log: OK
+seal-1-12-0-7-1-r0.log: OK
+k13-mod-1-12-0-7-1.pins: OK
+audit13-1-12-0-7-1.shards: OK
+fixed-1-12-0-67-1.log: OK
+seal-1-12-0-67-1-r0.log: OK
+k13-mod-1-12-0-67-1.pins: OK
+audit13-1-12-0-67-1.shards: OK
+fixed-2-12-1-7-1.log: OK
+seal-2-12-1-7-1-r0.log: OK
+k13-mod-2-12-1-7-1.pins: OK
+audit13-2-12-1-7-1.shards: OK
+fixed-2-12-1-67-1.log: OK
+seal-2-12-1-67-1-r0.log: OK
+k13-mod-2-12-1-67-1.pins: OK
+audit13-2-12-1-67-1.shards: OK
+fixed-3-12-2-7-1.log: OK
+seal-3-12-2-7-1-r0.log: OK
+k13-mod-3-12-2-7-1.pins: OK
+audit13-3-12-2-7-1.shards: OK
+fixed-3-12-2-67-1.log: OK
+seal-3-12-2-67-1-r0.log: OK
+k13-mod-3-12-2-67-1.pins: OK
+audit13-3-12-2-67-1.shards: OK
+COUNT13_P12_REPLAY_PASSED

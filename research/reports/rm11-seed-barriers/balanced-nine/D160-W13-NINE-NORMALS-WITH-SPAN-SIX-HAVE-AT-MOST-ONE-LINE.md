@@ -1,0 +1,7 @@
+# Nine-site normals of span at most six cannot have two lines in the endpoint
+
+In the thirteen-correction half-distance-160 case of [balanced nine-variable nonlinearity 242](https://arxiv.org/html/2610.17897v2#S4), original correction rank six permits at most one deficient nine-site line. This extends the [span-five result](D160-W13-NINE-NORMALS-WITH-SPAN-FIVE-HAVE-AT-MOST-ONE-LINE.md). The new step uses the rank-six cap of ten nine-site cuts, so it is stated for this endpoint rather than all binary spectra. It has exact replay, not Lean verification.
+
+If two lines exist, the span of their directions is a four-dimensional subspace U containing exactly six high forms. The same five quotient-mass orbits as in the span-five case apply. If the full set of high forms spans six, then its image modulo U spans two. Choose e=1 and e=2 to be two independent residual characters whose cosets contain high forms. Only e=1,2,3 can have any −9 entries in their quotient transforms, and e=1 and e=2 must each have at least one. The [rank-six cap](D160-W13-LOW-RANK-NINE-CAPS.md) leaves at most four high forms altogether outside U, so each of these rows has at most three. Treat e=3 as optional, and enforce the joint bound of four when checking the actual signed rows.
+
+Exact reconstruction of all five quotient-mass orbits gives no lift. The remaining case (normal span below six) is already excluded by the span-five result. [The replay bundle](w13-two-lines-ranksix-excluded-1502.tar.gz.b64) regenerates the five orbits and uses C++20 and Python 3.

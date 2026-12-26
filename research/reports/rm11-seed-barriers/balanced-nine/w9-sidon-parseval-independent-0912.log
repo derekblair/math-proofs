@@ -1,0 +1,4 @@
+cases/assignments 88 4175
+parseval target 2432
+independent exclusions {'cap': 4175}
+max cap / min floor / raw cap range 2112 736 2464 2688

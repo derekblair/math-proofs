@@ -1,0 +1,21 @@
+equal ordered pins 28319 semantic terminal (445550, 445550, 28319, 28319)
+nominal right leaves / pairs (12726025, 3331426683) -> (12721943, 3331425146)
+signed pivot 0
+stabilizer 96
+xor-prefix-rejections 5176137
+phase-prefix-rejections 3703207
+
+real	0m12.420s
+user	0m12.317s
+sys	0m0.101s
+terminal 733249 12726025 3331426683 445550 445550 28319 28319
+signed pivot 1
+stabilizer 96
+xor-prefix-rejections 5163459
+signed-pivot-prefix-rejections 623
+phase-prefix-rejections 3703207
+
+real	0m12.987s
+user	0m12.746s
+sys	0m0.239s
+terminal 733249 12721943 3331425146 445550 445550 28319 28319

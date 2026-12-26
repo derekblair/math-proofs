@@ -1,0 +1,5 @@
+terminal 84 blocks; rows 681486 tests 728499 live 0
+terminal 87 blocks; rows 711009 tests 761948 live 0
+terminal 84 blocks; rows 682706 tests 729871 live 0
+terminal 87 blocks; rows 708194 tests 758882 live 0
+terminal 85 blocks; rows 695619 tests 746811 live 0

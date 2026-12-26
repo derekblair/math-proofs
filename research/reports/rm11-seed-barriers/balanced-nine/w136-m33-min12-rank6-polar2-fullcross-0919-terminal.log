@@ -1,0 +1,16 @@
+origin 2 v 1 terminal histograms 32 special masses Counter({15: 32})
+special histograms [(15, (3, 0, 0, 0, 0), (0, 11, 1, 0, 0)), (15, (3, 0, 0, 0, 0), (1, 9, 2, 0, 0)), (15, (3, 0, 0, 0, 0), (2, 7, 3, 0, 0)), (15, (3, 0, 0, 0, 0), (3, 5, 4, 0, 0)), (15, (3, 0, 0, 0, 0), (4, 3, 5, 0, 0)), (15, (3, 0, 0, 0, 0), (5, 1, 6, 0, 0))]
+origin 3 v 1 terminal histograms 69 special masses Counter({15: 69})
+special histograms [(15, (2, 1, 0, 0, 0), (1, 11, 0, 0, 0)), (15, (2, 1, 0, 0, 0), (2, 9, 1, 0, 0)), (15, (2, 1, 0, 0, 0), (3, 7, 2, 0, 0)), (15, (2, 1, 0, 0, 0), (4, 5, 3, 0, 0)), (15, (2, 1, 0, 0, 0), (5, 3, 4, 0, 0)), (15, (2, 1, 0, 0, 0), (6, 1, 5, 0, 0)), (15, (3, 0, 0, 0, 0), (0, 12, 0, 0, 0)), (15, (3, 0, 0, 0, 0), (1, 10, 1, 0, 0)), (15, (3, 0, 0, 0, 0), (2, 8, 2, 0, 0)), (15, (3, 0, 0, 0, 0), (3, 6, 3, 0, 0)), (15, (3, 0, 0, 0, 0), (4, 4, 4, 0, 0)), (15, (3, 0, 0, 0, 0), (5, 2, 5, 0, 0)), (15, (3, 0, 0, 0, 0), (6, 0, 6, 0, 0))]
+origin 3 v 3 terminal histograms 38 special masses Counter({15: 38})
+special histograms [(15, (3, 0, 0, 0, 0), (0, 12, 0, 0, 0)), (15, (3, 0, 0, 0, 0), (1, 10, 1, 0, 0)), (15, (3, 0, 0, 0, 0), (2, 8, 2, 0, 0)), (15, (3, 0, 0, 0, 0), (3, 6, 3, 0, 0)), (15, (3, 0, 0, 0, 0), (4, 4, 4, 0, 0)), (15, (3, 0, 0, 0, 0), (5, 2, 5, 0, 0)), (15, (3, 0, 0, 0, 0), (6, 0, 6, 0, 0))]
+terminal 2 1 local configurations 7488432 local palette survivors 72576
+terminal 3 1 local configurations 29953728 local palette survivors 224256
+terminal 3 3 local configurations 2704156 local palette survivors 102528
+projected XOR sightings {np.int16(0): 5184, np.int16(1): 14016, np.int16(2): 14016, np.int16(3): 2496, np.int16(4): 5568, np.int16(5): 5568, np.int16(6): 5568, np.int16(7): 5568, np.int16(8): 5568, np.int16(9): 5568, np.int16(10): 5568, np.int16(11): 5568, np.int16(12): 5568, np.int16(13): 5568, np.int16(14): 5568, np.int16(15): 5568}
+terminal v3 rows 102528 parity-and-count keep 2496 {np.int64(26): 2496}
+terminal magnitude-eight obstruction 1984 excluded 512 retained
+unique ordinary bin masks 112 minimum forced zeros 12
+terminal profiles 112 labeled 512 possible 512
+terminal ordinary support translation orbits 112
+terminal special profiles 512 energy-compatible 0 join live 0 tuples 0

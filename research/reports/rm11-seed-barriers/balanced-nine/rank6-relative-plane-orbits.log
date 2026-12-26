@@ -1,0 +1,20 @@
+plane 1 2 3 size 1 intersection nonzero 3
+plane 1 4 5 size 18 intersection nonzero 1
+plane 1 6 7 size 18 intersection nonzero 1
+plane 1 28 29 size 3 intersection nonzero 1
+plane 1 30 31 size 3 intersection nonzero 1
+plane 1 32 33 size 48 intersection nonzero 1
+plane 4 8 12 size 4 intersection nonzero 0
+plane 4 9 13 size 36 intersection nonzero 0
+plane 4 24 28 size 3 intersection nonzero 0
+plane 4 25 29 size 18 intersection nonzero 0
+plane 4 32 36 size 48 intersection nonzero 0
+plane 4 40 44 size 48 intersection nonzero 0
+plane 5 10 15 size 24 intersection nonzero 0
+plane 5 25 28 size 9 intersection nonzero 0
+plane 5 26 31 size 18 intersection nonzero 0
+plane 5 32 37 size 144 intersection nonzero 0
+plane 5 40 45 size 144 intersection nonzero 0
+plane 28 32 60 size 16 intersection nonzero 0
+plane 29 32 61 size 48 intersection nonzero 0
+A geometry-and-unsigned stabilizer has 1152 linear maps, 19 plane orbits : 0:13 1:5 3:1 

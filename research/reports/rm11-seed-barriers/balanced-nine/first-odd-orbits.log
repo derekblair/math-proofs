@@ -1,0 +1,24 @@
+affine stabilizer 3840 induced actions 1920
+Burnside fixed-sum 382080
+0003033f/00000000 total supports 6293 singleton 4998 signed odd orbit count 199
+10:2 16:1 20:5 40:17 80:17 120:14 160:1 192:1 240:69 320:2 480:40 960:19 1920:11 
+affine stabilizer 1008 induced actions 1008
+Burnside fixed-sum 298368
+000f8117/00008000 total supports 6293 singleton 5488 signed odd orbit count 296
+7:4 21:20 42:12 63:14 84:2 126:71 168:9 252:79 504:60 1008:25 
+affine stabilizer 64 induced actions 64
+Burnside fixed-sum 171392
+0003035f/00020200 total supports 6293 singleton 5495 signed odd orbit count 2678
+2:32 4:254 8:615 16:290 32:559 64:928 
+affine stabilizer 64 induced actions 64
+Burnside fixed-sum 136192
+0003059f/00000080 total supports 6293 singleton 5495 signed odd orbit count 2128
+2:6 4:19 8:201 16:383 32:535 64:984 
+affine stabilizer 144 induced actions 144
+Burnside fixed-sum 170928
+00031557/00001440 total supports 6293 singleton 5488 signed odd orbit count 1187
+1:4 3:18 6:19 9:16 12:6 18:146 24:11 36:296 72:316 144:355 
+affine stabilizer 384 induced actions 384
+Burnside fixed-sum 283392
+00178117/00008000 total supports 6293 singleton 6020 signed odd orbit count 738
+4:2 8:27 12:4 16:18 24:30 32:6 48:220 64:15 96:166 192:149 384:101 

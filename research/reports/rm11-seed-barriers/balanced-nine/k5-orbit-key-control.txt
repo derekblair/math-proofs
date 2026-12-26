@@ -1,0 +1,2 @@
+de7b487c5a5393b17af1f11b957ca669203dd54555edc2fa39f9bdef70f7bcad  stage-1752/k5-packed-pins.keys
+de7b487c5a5393b17af1f11b957ca669203dd54555edc2fa39f9bdef70f7bcad  stage-1752/xor-control-k5.keys

@@ -1,0 +1,68 @@
+chart-k 84-12
+residue 0
+terminal 1 blocks; rows 169 tests 169 live 0
+residue 1
+terminal 1 blocks; rows 299 tests 299 live 0
+residue 2
+terminal 1 blocks; rows 339 tests 339 live 0
+residue 3
+terminal 1 blocks; rows 197 tests 197 live 0
+residue 4
+terminal 1 blocks; rows 298 tests 298 live 0
+residue 5
+terminal 1 blocks; rows 242 tests 242 live 0
+residue 6
+terminal 1 blocks; rows 162 tests 162 live 0
+residue 7
+terminal 1 blocks; rows 202 tests 202 live 0
+chart-k 85-10
+residue 0
+terminal 0 blocks; rows 0 tests 0 live 0
+residue 1
+terminal 0 blocks; rows 0 tests 0 live 0
+residue 2
+terminal 0 blocks; rows 0 tests 0 live 0
+residue 3
+terminal 0 blocks; rows 0 tests 0 live 0
+residue 4
+terminal 0 blocks; rows 0 tests 0 live 0
+residue 5
+terminal 0 blocks; rows 0 tests 0 live 0
+residue 6
+terminal 0 blocks; rows 0 tests 0 live 0
+residue 7
+terminal 0 blocks; rows 0 tests 0 live 0
+chart-k 85-12
+residue 0
+terminal 0 blocks; rows 0 tests 0 live 0
+residue 1
+terminal 0 blocks; rows 0 tests 0 live 0
+residue 2
+terminal 0 blocks; rows 0 tests 0 live 0
+residue 3
+terminal 0 blocks; rows 0 tests 0 live 0
+residue 4
+terminal 0 blocks; rows 0 tests 0 live 0
+residue 5
+terminal 0 blocks; rows 0 tests 0 live 0
+residue 6
+terminal 0 blocks; rows 0 tests 0 live 0
+residue 7
+terminal 0 blocks; rows 0 tests 0 live 0
+chart-k 86-11
+residue 0
+terminal 0 blocks; rows 0 tests 0 live 0
+residue 1
+terminal 0 blocks; rows 0 tests 0 live 0
+residue 2
+terminal 0 blocks; rows 0 tests 0 live 0
+residue 3
+terminal 0 blocks; rows 0 tests 0 live 0
+residue 4
+terminal 0 blocks; rows 0 tests 0 live 0
+residue 5
+terminal 0 blocks; rows 0 tests 0 live 0
+residue 6
+terminal 0 blocks; rows 0 tests 0 live 0
+residue 7
+terminal 0 blocks; rows 0 tests 0 live 0

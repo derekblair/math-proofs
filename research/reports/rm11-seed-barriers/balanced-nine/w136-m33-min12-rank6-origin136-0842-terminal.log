@@ -1,0 +1,58 @@
+polar rank 0 representatives 1
+polar rank 2 representatives 16
+polar rank 4 representatives 92
+polar rank 6 representatives 47
+terminal all 156 graphs
+graph 656 polar 6 templates 0 retained 0
+graph 657 polar 6 templates 0 retained 0
+graph 659 polar 6 templates 0 retained 0
+graph 662 polar 6 templates 0 retained 0
+graph 663 polar 6 templates 0 retained 0
+graph 671 polar 6 templates 0 retained 0
+graph 691 polar 6 templates 0 retained 0
+graph 692 polar 6 templates 0 retained 0
+graph 693 polar 6 templates 0 retained 0
+graph 694 polar 6 templates 0 retained 0
+graph 695 polar 6 templates 0 retained 0
+graph 700 polar 6 templates 0 retained 0
+graph 701 polar 6 templates 0 retained 0
+graph 703 polar 6 templates 0 retained 0
+graph 758 polar 6 templates 0 retained 0
+graph 759 polar 6 templates 0 retained 0
+graph 760 polar 6 templates 0 retained 0
+graph 761 polar 6 templates 0 retained 0
+graph 762 polar 6 templates 0 retained 0
+graph 763 polar 6 templates 0 retained 0
+graph 766 polar 6 templates 0 retained 0
+graph 767 polar 6 templates 0 retained 0
+graph 1884 polar 6 templates 0 retained 0
+graph 1885 polar 6 templates 0 retained 0
+graph 1887 polar 6 templates 0 retained 0
+graph 1916 polar 6 templates 0 retained 0
+graph 1917 polar 6 templates 0 retained 0
+graph 1919 polar 6 templates 0 retained 0
+graph 5872 polar 6 templates 0 retained 0
+graph 5873 polar 6 templates 0 retained 0
+graph 5875 polar 6 templates 0 retained 0
+graph 5879 polar 6 templates 0 retained 0
+graph 5887 polar 6 templates 0 retained 0
+graph 5907 polar 6 templates 0 retained 0
+graph 5919 polar 6 templates 0 retained 0
+graph 5943 polar 6 templates 0 retained 0
+graph 5948 polar 6 templates 0 retained 0
+graph 5949 polar 6 templates 0 retained 0
+graph 6014 polar 6 templates 0 retained 0
+graph 6015 polar 6 templates 0 retained 0
+graph 6655 polar 6 templates 0 retained 0
+graph 7071 polar 6 templates 0 retained 0
+graph 7101 polar 6 templates 0 retained 0
+graph 7167 polar 6 templates 0 retained 0
+graph 8157 polar 6 templates 0 retained 0
+graph 8191 polar 6 templates 0 retained 0
+graph 32767 polar 6 templates 0 retained 0
+terminal templates 0 retained 0
+terminal templates 376 exact certificates 180 unexcluded 196
+excluded counts [((0, 128), 13), ((0, 144), 13), ((1, 112), 34), ((1, 120), 47), ((1, 128), 47), ((1, 136), 13), ((1, 144), 13)]
+unexcluded origin-included [((1, 136, 28, 7), 34)]
+terminal pinned cases 408 [('empty', 103), ('near', 102), ('strict', 203)]
+all 102 near cases force minimum-energy fibers; zero-layer bound contradicts margin by >=372

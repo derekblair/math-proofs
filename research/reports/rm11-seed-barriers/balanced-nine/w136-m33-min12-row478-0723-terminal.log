@@ -1,0 +1,9 @@
+p 0 shards 8 orbits 229 tests 22 live 0
+p 1 shards 16 orbits 229 tests 98 live 0
+p 2 shards 8 orbits 229 tests 190 live 0
+p 3 shards 8 orbits 229 tests 229 live 0
+p 4 shards 8 orbits 229 tests 193 live 0
+p 5 shards 8 orbits 229 tests 193 live 0
+p 6 shards 8 orbits 229 tests 143 live 0
+p 7 shards 8 orbits 229 tests 143 live 0
+terminal all p thresholds, 229 distinct orbits, 1211 opposite tests, zero survivors

@@ -1,0 +1,5 @@
+# Rank-seven row 24: kernel-checked synthetic positive control
+
+The positive control uses the row-24 short set in the alternate quotient coordinates. The listed unsigned 21-point set satisfies all 127 nonzero combined Walsh cut bounds. One explicit signing attains defect 0 for the **synthetic** targets. For the original row-24 targets and recorded shifts that same signing has defect 75 (budget 12). This does not certify that the 21-point support has no other signing, and it is not a counterexample.
+
+The standalone Lean file checks all three finite statements directly with kernel-reduced `decide`. The tests are independent of the C++ projection and inverse-lift implementation, whose prior positive-control run emitted this particular witness. The row-24 eleven-fibre exhaustive exclusion is a separate result: the additional transcript records fresh replay of 909 indexed profiles and its four selected deep-join solver reruns, not a Lean proof of completeness. Twelve to fourteen fibres and five other short orbits remained open when this control was produced.

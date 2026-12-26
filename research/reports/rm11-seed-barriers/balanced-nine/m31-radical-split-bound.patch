@@ -1,0 +1,68 @@
+--- m31-right-three-planes.cpp
++++ m31-radical-split-bound.cpp
+@@ -7,6 +7,7 @@
+ #include <cstdlib>
+ #include <vector>
+ #include <numeric>
++#include <string_view>
+ using namespace std;
+ using V=array<int,128>;
+ using U=__uint128_t;
+@@ -241,6 +242,29 @@
+    rank6Table[a]=uint8_t(2*z+h);
+   }
+  }
++ array<array<unsigned,2>,128> splitMask{};
++ const char *splitPath=getenv("RADICAL_SPLIT_MASKS_EXPERIMENTAL");
++ if(splitPath){
++  FILE *mf=fopen(splitPath,"r");
++  auto badMask=[](){fputs("radical-split mask does not match chart or correction count\n",stderr);exit(2);};
++  if(!mf)badMask();
++  char kind[16];int dim1=0,k1=0;
++  if(fscanf(mf,"%15s %d %d",kind,&dim1,&k1)!=3||
++     string_view(kind)!="split-masks-v1"||dim1!=dim||k1!=k)badMask();
++  for(int a:A){
++   int b=0;
++   if(fscanf(mf,"%d",&b)!=1||a!=b)badMask();
++  }
++  for(int z=1;z<128;z++)for(int h=0;h<2;h++){
++   int z1,h1;unsigned m;
++   if(fscanf(mf,"%d %d %u",&z1,&h1,&m)!=3||z1!=z||h1!=h||(m>>(k+1)))badMask();
++   splitMask[z][h]=m;
++  }
++  char extra;
++  if(fscanf(mf," %c",&extra)!=EOF)badMask();
++  fclose(mf);
++ }
++ long long splitRejected=0;
+  auto necessaryPhase=[&](const Row& t,const X& right,int rightNeg,int leftX,uint32_t rlo,uint32_t rhi){
+   const uint32_t llo=lowCharacters[leftX]^((popcount(unsigned(t.neg))&1)?fullLow:0);
+   const uint32_t lo=llo^rlo,hi=t.hi^rhi^(llo&rlo);
+@@ -262,14 +286,17 @@
+   const unsigned lFast=axes^(q0?127u:0u);
+   const int hFast=(packed&1)^(popcount(lFast&unsigned(zFast))&1);
+   auto capOK=[&](int z,int h){
+-   int up=halfZeros[z][h^1],np=0;
++   int up=halfZeros[z][h^1],np=0,k0=0;
+    for(int i=0;i<k;i++){
+     const int x=i<l?t.x[i]:right[i-l];
+     const bool off=(chi(x,z)<0)!=h;
++    if(splitPath)k0+=(off==bool(h));
+     if(!F[x])++np;
+     else if(off)--up;
+    }
+-   return up>=threshold+4*np;
++   if(up<threshold+4*np)return false;
++   if(splitPath&&!((splitMask[z][h]>>k0)&1)){++splitRejected;return false;}
++   return true;
+   };
+   if(phaseTable&&!validatePhaseTable)return zFast&&capOK(zFast,hFast);
+   if(phaseTable)++checkedPhaseTable;
+@@ -428,6 +455,7 @@
+  right(right,cut,0,0,0,0,RCounts{});
+  if(phaseTable&&validatePhaseTable)fprintf(stderr,"phase-table-exact-comparisons %lld\n",checkedPhaseTable);
+  if(xorGate)fprintf(stderr,"xor-prefix-rejections %lld\n",xorRejected);
++ if(splitPath)fprintf(stderr,"radical-split-rejections %lld\n",splitRejected);
+  if(usePhasePrefix)fprintf(stderr,"phase-prefix-rejections %lld\n",earlyPhaseRejected);
+  printf("terminal %lld %lld %lld %lld %lld %lld %lld\n",Lcnt,Rcnt,paired,scalar,phase,pins,cap);
+ }

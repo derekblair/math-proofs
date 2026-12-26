@@ -1,0 +1,17 @@
+# A 33-point twelve-cut needs at least seven local corrections
+
+This excludes the entire six-correction branch of the 33-point, minimum-cut-twelve, weight-136, rank-eight, half-distance-158 reduction of [Lou–Xu–Wang Open Problem 1](https://arxiv.org/html/2610.17897v2#S4). Combined with the [five-correction exclusion](RANK-EIGHT-D158-THIRTY-THREE-POINTS-TWELVE-CUT-AT-LEAST-SIX-LOCAL-CORRECTIONS.md), it raises the short-side minimum to seven. The twelve-cut with higher counts and the original problem remain open.
+
+The strict local phase-pin test covers all 237 moment-admissible short-row scopes. The 236 scopes other than chart 580 have 135,456 oriented orbit rows and 312,058 opposite tests. Only chart 481 retains any relaxed means, and its [separate exact lift](RANK-EIGHT-D158-THIRTY-THREE-POINTS-TWELVE-CUT-SIX-CORRECTIONS-CHART481.md) excludes all 32. A source-only regeneration also reproduced its mean log and all 32 final rejections.
+
+## The last chart
+
+Chart 580 has 897,595 local pins and 475,924 oriented orbit representatives. Partitioning the bank by input index into 32 disjoint shards gives 1,057,996 opposite tests. Every first-pass test either rejected or explicitly returned an unfinished marker; there were 1,484 unfinished tests and no mean survivor. The second pass reran exactly those flagged chart/pin/pair-count tests. All 1,484 terminated with a rejection. No interrupted test contributes to the exclusion.
+
+The second pass strengthens the exact meet-in-the-middle index. Let the signed spatial selection have XOR `v`, selected negative-sign parity `e`, and cardinality `l`. At a frequency `y`, its character-cut count has parity `e xor (v·y) xor ((l mod 2)·outphase(y))`. Therefore one 7-bit label fixes the parity at all 64 frequencies. The join can discard labels that are incompatible with the allowed parity domains or the weighted count. It also indexes the remaining ordinary-correction quota and checks the strongest cut filters first. Every retained join still undergoes the unchanged integer leaf tests.
+
+For a folded opposite spatial row `C` with `H(C)=4D`, the coefficient of a two-variable monomial in `D mod 2` is the pairwise incidence parity of the odd spatial support. Coefficients of degree three or higher vanish. Expand each character as a product of `1−2x_i y_i`: a term of degree `d` contributes a multiple of `2^d` before division by four. Removing the known short paired blanks and accounting for the at most two still-unplaced blanks gives the corresponding quadratic mask test. [Lean 4.34.1](WalshLowDegree.lean) checks the scalar difference identities and the arbitrary-length product identity. The chart census and complete exclusion still rely on external exact computation, not an end-to-end Lean proof.
+
+## Replay
+
+Concatenate [part 0](w136-m33-k6-all-part-00.b64), [part 1](w136-m33-k6-all-part-01.b64), [part 2](w136-m33-k6-all-part-02.b64), [part 3](w136-m33-k6-all-part-03.b64), [part 4](w136-m33-k6-all-part-04.b64), then base64-decode and check gzip SHA-256 `24dbbe7c1da3d8edb6b9dec90c0ca65cf48b657585786862dd7171f0dced07fc`. The [terminal](w136-m33-k6-complete-terminal.log) records coverage. Run `python3 verify-all.py` to verify the recorded counts and the exact correspondence of all unfinished tests to terminal retries. Run `JOBS=4 bash fresh.sh` to regenerate and solve chart 580 from source. The first-pass cutoff may flag a different set on another machine; the fresh replay verifies every flag and requires no remaining unresolved test.

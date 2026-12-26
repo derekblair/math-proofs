@@ -1,0 +1,22 @@
+35 8 14 1 0
+33 8 13 6 0
+31 9 12 15 0
+29 9 11 28 75
+29 affine 20963 gauss 8687 even 7589 punctures Counter({0: 4670, 1: 2919}) short min 22 old 22
+ zero column 0 short 22 profile [22, 0, 0, 114, 119, 0] size bins min (0, 0, 0, 0, 1, 0)
+ zero column 1 short 34 profile [18, 16, 0, 94, 79, 48] size bins min (0, 0, 0, 0, 1, 12)
+W11 combined 6630 86
+W11 rank 8 puncture None short low pairs 44 zero pairs 0
+W11 rank 8 puncture 0 short low pairs 52 zero pairs 5
+W11 rank 8 puncture 1 short low pairs 44 zero pairs 0
+W11 rank 7 puncture None short low pairs 38 zero pairs 0
+W11 rank 7 puncture 0 short low pairs 46 zero pairs 5
+W11 rank 7 puncture 1 short low pairs 38 zero pairs 0
+27 affine 770 gauss 313 even 286 punctures Counter({0: 179, 1: 107}) short min 52 old 52
+ zero column 0 short 52 profile [0, 52, 119, 72, 12] size bins min (0, 20, 3, 0, 12)
+ zero column 1 short 60 profile [0, 60, 95, 96, 4] size bins min (0, 46, 3, 0, 4)
+W13 punctured short minimum 60 low-pair minimum 21
+25 affine 11 gauss 6 even 6 punctures Counter({0: 6}) short min 47 old 47
+ zero column 0 short 47 profile [47, 108, 84, 16] size bins min (47, 84, 12, 16)
+W15 prior bound intersection [[55, 100, 60, 40], [59, 96, 48, 52], [63, 92, 36, 64], [67, 88, 24, 76], [71, 84, 12, 88]]
+900 independent direct translated-code checks

@@ -1,0 +1,6 @@
+f3c36b4fb95f08b123cef9b8a00c6683c92f859302980e82e6e288627e1b17c6  k10-12/results/47-11-0-8-m31-phase-table.log
+f3c36b4fb95f08b123cef9b8a00c6683c92f859302980e82e6e288627e1b17c6  k10-12/results/47-11-0-8-m31-right-three-planes.log
+terminal 0 blocks; rows 0 tests 0 live 0
+terminal 7927362 114965443 218269423259 0 0 0 0
+terminal sym 4 rows 0 capacity 0 orbits 0
+terminal 12 0 rows 0 tests 0 live 0

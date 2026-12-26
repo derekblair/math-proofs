@@ -1,0 +1,18 @@
+35 8 14 1 0
+33 8 13 6 0
+31 9 12 15 0
+29 9 11 28 75
+residual valid-cell checks 42 dual cap 119
+bounded-shelf profiles 145 retained 29 minimum pair cost 61
+minimum-cost nine/ten/eleven bins [(7, 20, 0), (15, 8, 0)]
+short direction count 22 minimum-cost counts [(66, 1)]
+short direction count 23 minimum-cost counts [(61, 1), (69, 1)]
+short direction count 24 minimum-cost counts [(64, 1), (72, 1)]
+short direction count 25 minimum-cost counts [(71, 1), (75, 1)]
+short direction count 26 minimum-cost counts [(66, 1), (74, 1), (78, 1)]
+short direction count 27 minimum-cost counts [(61, 1), (69, 1), (73, 1), (77, 1)]
+short direction count 28 minimum-cost counts [(68, 1), (72, 1), (76, 1), (80, 1)]
+short direction count 29 minimum-cost counts [(63, 1), (71, 1), (75, 1), (79, 1), (83, 1)]
+short direction count 30 minimum-cost counts [(66, 1), (74, 1), (78, 1), (82, 1), (86, 2)]
+If at least 31 short dirs, cost >=62 without enumeration.
+For full pair budget 55, 2*zero-pair + one-pair qualifying directions >=6.

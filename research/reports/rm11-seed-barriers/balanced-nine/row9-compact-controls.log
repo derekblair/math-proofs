@@ -1,0 +1,16 @@
+physical-cache records 0 repeated 0
+LIVE 4 12 16 24 34 42 43 49 51 61 64 68 75 78 85 86 98 103 106 110 112
+phase-test 2 shared-parity 1 full 1
+q 18 w 16 16 16 18 cost 0 0 0 0 order 3120 topology 1 layouts 1 pair 1 triple 1 needed 0 four 0
+physical-cache records 0 repeated 0
+phase-test 0 shared-parity 0 full 0
+q 17 w 14 13 16 17 cost 1 2 2 7 order 0123 topology 1 layouts 0 pair 0 triple 0 needed 0 four 0
+physical-cache records 0 repeated 0
+phase-test 0 shared-parity 0 full 0
+q 18 w 15 16 18 17 cost 3 2 6 1 order 0123 topology 1 layouts 9840 pair 9840 triple 5582 needed 0 four 0
+physical-cache records 0 repeated 0
+phase-test 0 shared-parity 0 full 0
+q 19 w 18 17 19 18 cost 0 4 8 0 order 0123 topology 1 layouts 196 pair 196 triple 164 needed 0 four 0
+physical-cache records 0 repeated 0
+phase-test 63 shared-parity 0 full 0
+q 20 w 20 20 19 19 cost 4 4 2 2 order 0123 topology 1 layouts 23 pair 23 triple 23 needed 0 four 0

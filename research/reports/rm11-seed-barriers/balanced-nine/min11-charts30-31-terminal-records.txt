@@ -1,0 +1,128 @@
+chart 30 budget 10 shard 0
+terminal 841859 6711012 4031599947 23037 23037 366 366
+terminal sym 48 rows 366 capacity 366 orbits 302
+terminal 12 0 rows 302 tests 354 live 0
+chart 30 budget 10 shard 1
+terminal 836551 6781264 4031162311 20633 20633 327 327
+terminal sym 48 rows 327 capacity 327 orbits 257
+terminal 12 0 rows 257 tests 280 live 0
+chart 30 budget 10 shard 2
+terminal 785748 6646965 3730707105 21860 21860 372 372
+terminal sym 48 rows 372 capacity 372 orbits 305
+terminal 12 0 rows 305 tests 356 live 0
+chart 30 budget 10 shard 3
+terminal 789184 6649341 3704185191 22103 22103 386 386
+terminal sym 48 rows 386 capacity 386 orbits 325
+terminal 12 0 rows 325 tests 370 live 0
+chart 30 budget 10 shard 4
+terminal 794071 6754329 3867051685 23370 23370 398 398
+terminal sym 48 rows 398 capacity 398 orbits 320
+terminal 12 0 rows 320 tests 376 live 0
+chart 30 budget 10 shard 5
+terminal 791231 6682121 3862914484 23362 23362 388 388
+terminal sym 48 rows 388 capacity 388 orbits 318
+terminal 12 0 rows 318 tests 370 live 0
+chart 30 budget 10 shard 6
+terminal 842165 6777999 4111839957 22494 22494 304 304
+terminal sym 48 rows 304 capacity 304 orbits 246
+terminal 12 0 rows 246 tests 271 live 0
+chart 30 budget 10 shard 7
+terminal 846320 6770892 4131654538 24139 24139 426 426
+terminal sym 48 rows 426 capacity 426 orbits 330
+terminal 12 0 rows 330 tests 382 live 0
+chart 30 budget 12 shard 0
+terminal 894270 7896066 4591141405 130315 130315 1113 1113
+terminal sym 48 rows 1113 capacity 1113 orbits 952
+terminal 12 0 rows 952 tests 952 live 0
+chart 30 budget 12 shard 1
+terminal 893143 7897989 4599371784 132576 132576 1299 1299
+terminal sym 48 rows 1299 capacity 1299 orbits 1055
+terminal 12 0 rows 1055 tests 1055 live 0
+chart 30 budget 12 shard 2
+terminal 851018 7722213 4281109891 126064 126064 1303 1303
+terminal sym 48 rows 1303 capacity 1303 orbits 1084
+terminal 12 0 rows 1084 tests 1084 live 0
+chart 30 budget 12 shard 3
+terminal 851516 7398044 4292436554 132872 132872 1140 1140
+terminal sym 48 rows 1140 capacity 1140 orbits 960
+terminal 12 0 rows 960 tests 960 live 0
+chart 30 budget 12 shard 4
+terminal 850243 7204005 4387651200 134865 134865 1314 1314
+terminal sym 48 rows 1314 capacity 1314 orbits 1123
+terminal 12 0 rows 1123 tests 1123 live 0
+chart 30 budget 12 shard 5
+terminal 849197 7158462 4368425209 135403 135403 1278 1278
+terminal sym 48 rows 1278 capacity 1278 orbits 1055
+terminal 12 0 rows 1055 tests 1055 live 0
+chart 30 budget 12 shard 6
+terminal 890920 7733090 4604680314 135536 135536 1205 1205
+terminal sym 48 rows 1205 capacity 1205 orbits 955
+terminal 12 0 rows 955 tests 955 live 0
+chart 30 budget 12 shard 7
+terminal 891127 7676736 4572905952 132478 132478 1166 1166
+terminal sym 48 rows 1166 capacity 1166 orbits 938
+terminal 12 0 rows 938 tests 938 live 0
+chart 31 budget 10 shard 0
+terminal 733249 12726025 3331426683 445550 445550 28319 28319
+terminal sym 96 rows 28319 capacity 28319 orbits 16846
+terminal 12 0 rows 16846 tests 20172 live 0
+chart 31 budget 10 shard 1
+terminal 652034 12100719 2908879853 434520 434520 25781 25781
+terminal sym 96 rows 25781 capacity 25781 orbits 17815
+terminal 12 0 rows 17815 tests 21197 live 0
+chart 31 budget 10 shard 2
+terminal 587388 12464299 2750434823 420063 420063 23795 23795
+terminal sym 96 rows 23795 capacity 23795 orbits 18741
+terminal 12 0 rows 18741 tests 22432 live 0
+chart 31 budget 10 shard 3
+terminal 654664 12765230 3084825464 510937 510937 31405 31405
+terminal sym 96 rows 31405 capacity 31405 orbits 20236
+terminal 12 0 rows 20236 tests 24143 live 0
+chart 31 budget 10 shard 4
+terminal 646738 12072064 2948488039 439755 439755 24654 24654
+terminal sym 96 rows 24654 capacity 24654 orbits 17056
+terminal 12 0 rows 17056 tests 20394 live 0
+chart 31 budget 10 shard 5
+terminal 571618 10843628 2539872443 407936 407936 24326 24326
+terminal sym 96 rows 24326 capacity 24326 orbits 18402
+terminal 12 0 rows 18402 tests 22056 live 0
+chart 31 budget 10 shard 6
+terminal 667621 13777965 3063112036 435512 435512 25244 25244
+terminal sym 96 rows 25244 capacity 25244 orbits 18332
+terminal 12 0 rows 18332 tests 21996 live 0
+chart 31 budget 10 shard 7
+terminal 739883 12862120 3404657458 513892 513892 31005 31005
+terminal sym 96 rows 31005 capacity 31005 orbits 18767
+terminal 12 0 rows 18767 tests 22702 live 0
+chart 31 budget 12 shard 0
+terminal 357450 4062635 1170823663 538273 538273 23528 23528
+terminal sym 96 rows 23528 capacity 23528 orbits 17361
+terminal 12 0 rows 17361 tests 17361 live 0
+chart 31 budget 12 shard 1
+terminal 320855 4206241 1064716826 488663 488663 21078 21078
+terminal sym 96 rows 21078 capacity 21078 orbits 17011
+terminal 12 0 rows 17011 tests 17011 live 0
+chart 31 budget 12 shard 2
+terminal 286975 3712847 969813463 494612 494612 22008 22008
+terminal sym 96 rows 22008 capacity 22008 orbits 17917
+terminal 12 0 rows 17917 tests 17917 live 0
+chart 31 budget 12 shard 3
+terminal 322905 3795751 1072586342 515242 515242 23251 23251
+terminal sym 96 rows 23251 capacity 23251 orbits 17788
+terminal 12 0 rows 17788 tests 17788 live 0
+chart 31 budget 12 shard 4
+terminal 326177 5296872 1133510957 530645 530645 23349 23349
+terminal sym 96 rows 23349 capacity 23349 orbits 17761
+terminal 12 0 rows 17761 tests 17761 live 0
+chart 31 budget 12 shard 5
+terminal 291605 4881008 1000093605 473318 473318 21172 21172
+terminal sym 96 rows 21172 capacity 21172 orbits 17387
+terminal 12 0 rows 17387 tests 17387 live 0
+chart 31 budget 12 shard 6
+terminal 318037 4079056 1090419135 512918 512918 22814 22814
+terminal sym 96 rows 22814 capacity 22814 orbits 17996
+terminal 12 0 rows 17996 tests 17996 live 0
+chart 31 budget 12 shard 7
+terminal 356136 4308413 1179571557 523736 523736 22897 22897
+terminal sym 96 rows 22897 capacity 22897 orbits 17172
+terminal 12 0 rows 17172 tests 17172 live 0

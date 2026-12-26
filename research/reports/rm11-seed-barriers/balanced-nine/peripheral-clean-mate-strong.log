@@ -1,0 +1,10 @@
+cost 0 tested 2 clean-compatible 1 max imbalance 16
+  inside 16 outside 0 count 1
+cost 1 tested 120 clean-compatible 0 max imbalance 0
+cost 2 tested 3482 clean-compatible 0 max imbalance 8
+cost 3 tested 65080 clean-compatible 0 max imbalance 4
+cost 4 tested 880441 clean-compatible 420 max imbalance 12
+  inside 12 outside 0 count 420
+cost 5 tested 9185374 clean-compatible 0 max imbalance 8
+cost 6 tested 76881030 clean-compatible 155 max imbalance 16
+  inside 16 outside 0 count 155

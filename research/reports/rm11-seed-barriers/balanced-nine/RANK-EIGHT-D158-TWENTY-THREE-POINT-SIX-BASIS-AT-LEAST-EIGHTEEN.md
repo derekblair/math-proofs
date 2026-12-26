@@ -1,0 +1,19 @@
+# A six-point minimum cut at distance 158 needs at least 18 corrections
+
+For the 23-point, distance-158 branch of [Lou–Xu–Wang Open Problem 1](https://arxiv.org/html/2610.17897v2#S4), any minimum six-point cut needs 18 or 20 centered corrections. Every smaller affine rank was [previously excluded](RANK-EIGHT-D158-TWENTY-THREE-POINT-SIX-CUT-REQUIRES-AFFINE-BASIS.md), so only an affine-basis cut is considered here. The [previous reduction](RANK-EIGHT-D158-TWENTY-THREE-POINT-SIX-BASIS-SIXTEEN-REQUIRES-EIGHT-SUPPORT.md) at k=16 leaves the eight/eight split, which this note excludes completely. The 18- and 20-correction cases, seven-point minimum cuts, distance 156, and the original conjecture remain open. This is an exact finite result, not a Lean proof.
+
+Let e count actual zero-cell corrections on the ordinary half and q count them on both halves; total loss p satisfies e≤q≤p, p≤4. If there are eight ordinary corrections and Z zero centered cells on that half, the necessary capacity is Z−8+e≥10+4p. At a transverse radical this gives p≤1. For interior classes (z,h)=(1,0),(1,1),(7,0),(7,1),(31,0),(31,1), respectively it gives p≤2, p=0, impossible, p≤3, p≤4 and impossible. Enumerate q from zero to the appropriate bound, assigning actual signed occupancies and excluding any split that already fails capacity at p=q.
+
+## The transverse case
+
+Normalize the support half to have sixth bit zero. Each side has low XOR zero and full XOR the seventh axis. The phase pairs the two outside-hull values into the signed scalar palette {-2,6}; the support Walsh value is 2 modulo 4, and the ordinary Walsh value is 0 modulo 4, at a frequency with seventh bit set. The XOR condition shifts the residues by 2 when that bit is removed. Thus the low support row has even negative parity and the low ordinary row has odd negative parity. Enumerate the support low counts modulo the signed six-basis permutations. For each low frequency, form the exact ordinary Walsh menu from the two scalar palettes, one at the frequency and one at its transverse mate.
+
+The exact dyadic inversion enumerates the first 16 entries in coordinate order. At each completed dyadic block, its inverse must be an integer projection of the ordinary count with total absolute mass at most eight. At the size-16 block, split each fiber into its two signed counts, check zero-cell occupancy and XOR, and check all 16 remaining Walsh entries directly. At losses zero and one this gives 3,153 and 9,953 projected rows. Exact high lifts anchored on a low affine basis give no pins at loss zero and 472 at loss one; all 472 opposite-mean tests fail.
+
+## Interior radicals
+
+The low labels distinguish the two halves, and each has low and full XOR zero. Off-hull scalar pairing gives odd negative parity on support and even on the ordinary half. Enumerate actual signed support occupancies up to the signed basis stabilizer, then enumerate the 16 paired ordinary Walsh values using the radical sign relation. The low inverse must have signs consistent with the centered row. When projected zero-cell counts cancel, enumerate all ways to place the missing opposite-sign pairs within the same low cells while using genuine disjoint high positions.
+
+For high lifts, fix high zero on an affine basis of occupied low cells by shearing, and choose the high frequency basis lexicographically. The phase differences in high directions must be affine, so every nonzero high-character column is checked before the final independent scalar, rank and signed-pin transform. Across all interior loss classes, 2,630 distinct signed pins survive the direct local checks. All 3,442 exact opposite-mean tests fail.
+
+Together the interior and transverse replays reject all 3,914 necessary mean tests. Decode and unpack the [replay](w136-m23-min6-r5-k16-b8-complete-2337.tar.gz.b64), then run `bash replay.sh` with Python 3 and C++20.

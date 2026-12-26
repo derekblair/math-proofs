@@ -1,0 +1,9 @@
+# A 33-point candidate cannot have minimum cut ten
+
+This rules out minimum cut ten in the 33-point, weight-136, rank-eight distance-158 reduction of [Lou–Xu–Wang Open Problem 1](https://arxiv.org/html/2610.17897v2#S4). Cuts below ten were [already excluded](RANK-EIGHT-D158-THIRTY-THREE-POINTS-MINIMUM-AT-LEAST-TEN.md). The remaining 33-point cases have minimum cut eleven or twelve. The original problem remains open.
+
+The [previous rank restriction](RANK-EIGHT-D158-THIRTY-THREE-POINT-TEN-CUT-FULL-RANK.md) excludes every short affine rank below seven. At full rank the short side has ten sites and an even relation code of dimension two. The normalized signed census examines 28,560 charts. The scalar and joint Walsh-moment checks reduce these to 40 live signed histograms and 27 centered relation classes with 83 local correction scopes. A fresh source-only run regenerated the full canonical intake byte for byte (SHA-256 `a2c4ab9dfa10349034516e8b7c8423e1a2ce19f61e5c56d7e4b64049ec2de96c`).
+
+Enumerate each scope's exact local Walsh palette and signed pins, group them under the centered row stabilizer, and test the actual opposite geometry at ambient size 33 and minimum cut ten. Across the 83 scopes the [terminal audit](w136-m33-min10-r7-0702-terminal.log) records 470465 orbit rows and **603040 exact opposite tests, none surviving**. This is the full-rank portion, not a second count of the previously excluded deficient ranks.
+
+Decode and unpack the [source replay](w136-m33-min10-r7-0702.tar.gz.b64) (compressed SHA-256 `ee8eb87d319c4aef32b78c73c3055eaf4df192921e10c4763785626aa18949a4`). Run `bash replay.sh` for the whole calculation, or `bash replay.sh --intake-only` to reproduce the independent intake comparison. The complete opposite calculation is the recorded original run; a second full run is not claimed. This is exact integer verification, not a Lean proof or a priority claim.

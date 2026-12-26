@@ -1,0 +1,7 @@
+{'magnitude rows': 632, 'mean rows': 32} 36 distinct quadratic inconsistency witnesses
+unfinished_count 0
+odd 32 0
+even_rejected 632 factorizations 0
+lift_calls 32
+terminal 10 0 rows 32 tests 32 live 0
+4096 exact signed spectra retained; 131052 single even-digit perturbations rejected; 1 unconstrained controls

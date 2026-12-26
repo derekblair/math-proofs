@@ -1,0 +1,10 @@
+orthogonal complement q 854 core 4 allowed cross 1
+quadratic templates 854 6
+bank q 854 rows 65536 parity classes 32
+terminal 826 representative profiles
+terminal macro 202 profiles, 610 states, 598 separators, 12 parity targets
+terminal 663 0 128 parity images 2 joint options 870 usable 2 remaining 2
+terminal 802 0 128 parity images 6 joint options 2610 usable 6 remaining 6
+terminal 825 0 120 parity images 6 joint options 1680 usable 0 remaining 0
+terminal macro 202 profiles, 610 states, 598 separators, 12 parity targets
+terminal parity: 14 images in 3 profiles, 8 final separators; no full-polar rank-four restriction

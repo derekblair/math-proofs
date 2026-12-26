@@ -1,0 +1,472 @@
+7 0 5040 4728 266 0
+total representatives 266
+78997c479ee4dfc1bd539432e0ffbb2a9a3a90679dcd88b77d6469591fe13cf5  k13-raw.jsonl
+d7adf9b0f4d4ee5244d5591d5dfb67f4710507b16c4911817a5ca6a118e4ca71  k13-normal.jsonl
+In file included from stage-2202/package/M25OppositeMeanPilot.cpp:2:
+stage-2202/package/mean31-quotient.inc: In function ‘int OldInputDriver(int, char**)’:
+stage-2202/package/mean31-quotient.inc:1814:1: warning: control reaches end of non-void function [-Wreturn-type]
+ 1814 | }
+      | ^
+In file included from stage-2202/package/M25OppositeMeanPlain.cpp:2:
+stage-2202/package/mean31-quotient.inc: In function ‘int OldInputDriver(int, char**)’:
+stage-2202/package/mean31-quotient.inc:1814:1: warning: control reaches end of non-void function [-Wreturn-type]
+ 1814 | }
+      | ^
+0-10-0-31-1-r0 13 3018
+Sealed 0-10-0-31-1-r0: 13115
+0-10-0-31-1-r0 13 13115 0 0
+AUDITED 0-10-0-31-1
+0-10-0-79-1-r0 39 4668
+Sealed 0-10-0-79-1-r0: 39262
+0-10-0-79-1-r0 39 39262 0 0
+AUDITED 0-10-0-79-1
+1-10-1-31-1-r0 25 20848
+Sealed 1-10-1-31-1-r0: 25230
+1-10-1-31-1-r0 25 25230 42 42
+42 pins; 42 direct Walsh controls; [(1, 42)] opposite quota calls
+terminal 18 0 rows 42 tests 42 live 0
+terminal 18 0 rows 42 tests 42 live 0
+AUDITED 1-10-1-31-1
+1-10-1-79-1-r0 74 55931
+Sealed 1-10-1-79-1-r0: 75576
+1-10-1-79-1-r0 74 75576 136 136
+136 pins; 136 direct Walsh controls; [(1, 136)] opposite quota calls
+terminal 18 0 rows 136 tests 136 live 0
+terminal 18 0 rows 136 tests 136 live 0
+AUDITED 1-10-1-79-1
+0-10-0-67-1-r0 73 7086
+Sealed 0-10-0-67-1-r0: 74198
+0-10-0-67-1-r1 51 5915
+Sealed 0-10-0-67-1-r1: 52118
+0-10-0-67-1-r2 73 7090
+Sealed 0-10-0-67-1-r2: 74214
+0-10-0-67-1-r3 12 2982
+Sealed 0-10-0-67-1-r3: 12192
+0-10-0-67-1-r4 51 5749
+Sealed 0-10-0-67-1-r4: 52113
+0-10-0-67-1-r0 73 74198 0 0
+0-10-0-67-1-r1 51 52118 0 0
+0-10-0-67-1-r2 73 74214 0 0
+0-10-0-67-1-r3 12 12192 0 0
+0-10-0-67-1-r4 51 52113 0 0
+AUDITED 0-10-0-67-1
+0-10-0-7-1-r0 73 6786
+Sealed 0-10-0-7-1-r0: 73859
+0-10-0-7-1-r1 26 4038
+Sealed 0-10-0-7-1-r1: 26599
+0-10-0-7-1-r2 73 6827
+Sealed 0-10-0-7-1-r2: 73896
+0-10-0-7-1-r3 75 7448
+Sealed 0-10-0-7-1-r3: 76684
+0-10-0-7-1-r4 12 2787
+Sealed 0-10-0-7-1-r4: 11645
+0-10-0-7-1-r0 73 73859 0 0
+0-10-0-7-1-r1 26 26599 0 0
+0-10-0-7-1-r2 73 73896 0 0
+0-10-0-7-1-r3 75 76684 0 0
+0-10-0-7-1-r4 12 11645 0 0
+AUDITED 0-10-0-7-1
+1-10-1-67-1-r0 141 19980
+Sealed 1-10-1-67-1-r0: 143529
+1-10-1-67-1-r1 99 22228
+Sealed 1-10-1-67-1-r1: 101241
+1-10-1-67-1-r2 141 19353
+Sealed 1-10-1-67-1-r2: 143603
+1-10-1-67-1-r3 24 3200
+Sealed 1-10-1-67-1-r3: 23587
+1-10-1-67-1-r4 99 20898
+Sealed 1-10-1-67-1-r4: 101208
+1-10-1-67-1-r0 141 143529 10 10
+1-10-1-67-1-r1 99 101241 22 22
+1-10-1-67-1-r2 141 143603 8 8
+1-10-1-67-1-r3 24 23587 0 0
+1-10-1-67-1-r4 99 101208 26 26
+66 pins; 66 direct Walsh controls; [(1, 66), (2, 66)] opposite quota calls
+terminal 18 0 rows 66 tests 132 live 0
+terminal 18 0 rows 66 tests 132 live 0
+AUDITED 1-10-1-67-1
+1-10-1-7-1-r0 140 21410
+Sealed 1-10-1-7-1-r0: 142787
+1-10-1-7-1-r1 51 16610
+Sealed 1-10-1-7-1-r1: 51631
+1-10-1-7-1-r2 140 20632
+Sealed 1-10-1-7-1-r2: 142887
+1-10-1-7-1-r3 146 42187
+Sealed 1-10-1-7-1-r3: 149089
+1-10-1-7-1-r4 23 3210
+Sealed 1-10-1-7-1-r4: 22566
+1-10-1-7-1-r0 140 142787 10 10
+1-10-1-7-1-r1 51 51631 13 13
+1-10-1-7-1-r2 140 142887 8 8
+1-10-1-7-1-r3 146 149089 35 35
+1-10-1-7-1-r4 23 22566 0 0
+66 pins; 66 direct Walsh controls; [(1, 66), (2, 66)] opposite quota calls
+terminal 18 0 rows 66 tests 132 live 0
+terminal 18 0 rows 66 tests 132 live 0
+AUDITED 1-10-1-7-1
+2-10-2-67-1-r0 142 37670
+Sealed 2-10-2-67-1-r0: 145080
+2-10-2-67-1-r1 100 59983
+Sealed 2-10-2-67-1-r1: 101883
+2-10-2-67-1-r2 142 37765
+Sealed 2-10-2-67-1-r2: 145123
+1-10-0-67-1-r0 76 7127
+Sealed 1-10-0-67-1-r0: 77007
+1-10-0-67-1-r1 44 5263
+Sealed 1-10-0-67-1-r1: 44954
+1-10-0-67-1-r2 44 5355
+Sealed 1-10-0-67-1-r2: 44933
+1-10-0-67-1-r3 76 7097
+Sealed 1-10-0-67-1-r3: 77010
+1-10-0-67-1-r4 126 10537
+Sealed 1-10-0-67-1-r4: 128439
+1-10-0-67-1-r5 126 10528
+Sealed 1-10-0-67-1-r5: 128439
+1-10-0-67-1-r6 250 18925
+Sealed 1-10-0-67-1-r6: 255879
+1-10-0-67-1-r0 76 77007 0 0
+1-10-0-67-1-r1 44 44954 0 0
+1-10-0-67-1-r2 44 44933 0 0
+1-10-0-67-1-r3 76 77010 0 0
+1-10-0-67-1-r4 126 128439 0 0
+1-10-0-67-1-r5 126 128439 0 0
+1-10-0-67-1-r6 250 255879 0 0
+AUDITED 1-10-0-67-1
+1-10-0-7-1-r0 23 3653
+Sealed 1-10-0-7-1-r0: 22890
+1-10-0-7-1-r1 250 18877
+Sealed 1-10-0-7-1-r1: 255879
+1-10-0-7-1-r2 75 7482
+Sealed 1-10-0-7-1-r2: 76669
+1-10-0-7-1-r3 247 18722
+Sealed 1-10-0-7-1-r3: 252623
+1-10-0-7-1-r4 65 6734
+Sealed 1-10-0-7-1-r4: 66142
+1-10-0-7-1-r5 75 7466
+Sealed 1-10-0-7-1-r5: 76660
+1-10-0-7-1-r0 23 22890 0 0
+1-10-0-7-1-r1 250 255879 0 0
+1-10-0-7-1-r2 75 76669 0 0
+1-10-0-7-1-r3 247 252623 0 0
+1-10-0-7-1-r4 65 66142 0 0
+1-10-0-7-1-r5 75 76660 0 0
+AUDITED 1-10-0-7-1
+2-10-0-67-1-r0 27 10810
+Sealed 2-10-0-67-1-r0: 27455
+2-10-0-67-1-r1 144 35897
+Sealed 2-10-0-67-1-r1: 147099
+2-10-2-67-1-r3 24 3263
+Sealed 2-10-2-67-1-r3: 23654
+2-10-2-67-1-r4 100 61118
+Sealed 2-10-2-67-1-r4: 101867
+2-10-2-67-1-r0 142 145080 46 46
+2-10-2-67-1-r1 100 101883 118 118
+2-10-2-67-1-r2 142 145123 42 42
+2-10-2-67-1-r3 24 23654 0 0
+2-10-2-67-1-r4 100 101867 106 106
+312 pins; 256 direct Walsh controls; [(2, 312)] opposite quota calls
+terminal 18 0 rows 312 tests 312 live 0
+terminal 18 0 rows 312 tests 312 live 0
+AUDITED 2-10-2-67-1
+2-10-2-7-1-r0 141 45699
+Sealed 2-10-2-7-1-r0: 144351
+2-10-2-7-1-r1 51 34737
+Sealed 2-10-2-7-1-r1: 52004
+2-10-2-7-1-r2 142 47476
+Sealed 2-10-2-7-1-r2: 144461
+2-10-2-7-1-r3 148 97916
+Sealed 2-10-2-7-1-r3: 150571
+2-10-2-7-1-r4 23 3472
+Sealed 2-10-2-7-1-r4: 22709
+2-10-2-7-1-r0 141 144351 44 44
+2-10-2-7-1-r1 51 52004 59 59
+2-10-2-7-1-r2 142 144461 42 42
+2-10-2-7-1-r3 148 150571 165 165
+2-10-2-7-1-r4 23 22709 0 0
+310 pins; 256 direct Walsh controls; [(2, 310)] opposite quota calls
+terminal 18 0 rows 310 tests 310 live 0
+terminal 18 0 rows 310 tests 310 live 0
+AUDITED 2-10-2-7-1
+2-10-0-67-1-r2 144 35698
+Sealed 2-10-0-67-1-r2: 147097
+2-10-0-67-1-r3 143 11887
+Sealed 2-10-0-67-1-r3: 146044
+2-10-0-67-1-r4 72 7121
+Sealed 2-10-0-67-1-r4: 73232
+2-10-0-67-1-r5 72 7120
+Sealed 2-10-0-67-1-r5: 73279
+2-10-0-67-1-r0 27 27455 8 8
+2-10-0-67-1-r1 144 147099 26 26
+2-10-0-67-1-r2 144 147097 28 28
+2-10-0-67-1-r3 143 146044 0 0
+2-10-0-67-1-r4 72 73232 0 0
+2-10-0-67-1-r5 72 73279 0 0
+62 pins; 62 direct Walsh controls; [(2, 62), (3, 62)] opposite quota calls
+terminal 18 0 rows 62 tests 124 live 0
+terminal 18 0 rows 62 tests 124 live 0
+AUDITED 2-10-0-67-1
+2-10-0-7-1-r0 74 21517
+Sealed 2-10-0-7-1-r0: 74802
+2-10-0-7-1-r1 14 6655
+Sealed 2-10-0-7-1-r1: 14068
+2-10-0-7-1-r2 74 21262
+Sealed 2-10-0-7-1-r2: 74806
+2-10-0-7-1-r3 14 5971
+Sealed 2-10-0-7-1-r3: 14070
+2-10-0-7-1-r4 144 39157
+Sealed 2-10-0-7-1-r4: 146900
+2-10-0-7-1-r5 281 20424
+Sealed 2-10-0-7-1-r5: 287063
+2-10-0-7-1-r0 74 74802 14 14
+2-10-0-7-1-r1 14 14068 4 4
+2-10-0-7-1-r2 74 74806 14 14
+2-10-0-7-1-r3 14 14070 4 4
+2-10-0-7-1-r4 144 146900 28 28
+2-10-0-7-1-r5 281 287063 0 0
+64 pins; 64 direct Walsh controls; [(2, 64), (3, 64)] opposite quota calls
+terminal 18 0 rows 64 tests 128 live 0
+terminal 18 0 rows 64 tests 128 live 0
+AUDITED 2-10-0-7-1
+2-10-1-7-1-r0 42 5098
+Sealed 2-10-1-7-1-r0: 42673
+2-10-1-7-1-r1 467 59408
+Sealed 2-10-1-7-1-r1: 477750
+2-10-1-7-1-r2 145 66014
+Sealed 2-10-1-7-1-r2: 147504
+2-10-1-7-1-r3 462 57537
+Sealed 2-10-1-7-1-r3: 472421
+2-10-1-7-1-r4 121 10330
+Sealed 2-10-1-7-1-r4: 123792
+2-10-1-7-1-r5 146 70088
+Sealed 2-10-1-7-1-r5: 148590
+2-10-1-7-1-r0 42 42673 0 0
+2-10-1-7-1-r1 467 477750 16 16
+2-10-1-7-1-r2 145 147504 88 88
+2-10-1-7-1-r3 462 472421 16 16
+2-10-1-7-1-r4 121 123792 0 0
+2-10-1-7-1-r5 146 148590 90 90
+210 pins; 210 direct Walsh controls; [(2, 210)] opposite quota calls
+terminal 18 0 rows 210 tests 210 live 0
+terminal 18 0 rows 210 tests 210 live 0
+AUDITED 2-10-1-7-1
+3-10-1-67-1-r0 47 33268
+Sealed 3-10-1-67-1-r0: 47211
+3-10-1-67-1-r1 251 102410
+Sealed 3-10-1-67-1-r1: 256955
+3-10-1-67-1-r2 251 111773
+Sealed 3-10-1-67-1-r2: 257001
+3-10-1-67-1-r3 252 92553
+Sealed 3-10-1-67-1-r3: 257934
+3-10-1-67-1-r4 127 46744
+Sealed 3-10-1-67-1-r4: 129179
+3-10-1-67-1-r5 127 50899
+Sealed 3-10-1-67-1-r5: 129444
+3-10-1-67-1-r0 47 47211 116 116
+3-10-1-67-1-r1 251 256955 134 134
+3-10-1-67-1-r2 251 257001 140 140
+3-10-1-67-1-r3 252 257934 92 92
+3-10-1-67-1-r4 127 129179 46 46
+3-10-1-67-1-r5 127 129444 46 46
+574 pins; 256 direct Walsh controls; [(3, 574)] opposite quota calls
+terminal 18 0 rows 574 tests 574 live 0
+terminal 18 0 rows 574 tests 574 live 0
+AUDITED 3-10-1-67-1
+3-10-1-7-1-r0 128 59698
+Sealed 3-10-1-7-1-r0: 130646
+3-10-1-7-1-r1 24 19964
+Sealed 3-10-1-7-1-r1: 24158
+3-10-1-7-1-r2 128 60652
+Sealed 3-10-1-7-1-r2: 130505
+3-10-1-7-1-r3 24 22985
+Sealed 3-10-1-7-1-r3: 24156
+3-10-1-7-1-r4 251 117834
+Sealed 3-10-1-7-1-r4: 256041
+3-10-1-7-1-r5 496 171942
+Sealed 3-10-1-7-1-r5: 507491
+3-10-1-7-1-r0 128 130646 70 70
+3-10-1-7-1-r1 24 24158 58 58
+3-10-1-7-1-r2 128 130505 70 70
+3-10-1-7-1-r3 24 24156 58 58
+3-10-1-7-1-r4 251 256041 136 136
+3-10-1-7-1-r5 496 507491 182 182
+574 pins; 256 direct Walsh controls; [(3, 574)] opposite quota calls
+terminal 18 0 rows 574 tests 574 live 0
+terminal 18 0 rows 574 tests 574 live 0
+AUDITED 3-10-1-7-1
+2-10-1-67-1-r0 145 66082
+Sealed 2-10-1-67-1-r0: 147870
+2-10-1-67-1-r1 82 7643
+Sealed 2-10-1-67-1-r1: 83772
+2-10-1-67-1-r2 83 7787
+Sealed 2-10-1-67-1-r2: 84581
+2-10-1-67-1-r3 146 65420
+Sealed 2-10-1-67-1-r3: 149063
+2-10-1-67-1-r4 235 27673
+Sealed 2-10-1-67-1-r4: 239798
+2-10-1-67-1-r5 235 27510
+Sealed 2-10-1-67-1-r5: 239825
+2-10-1-67-1-r6 467 56224
+Sealed 2-10-1-67-1-r6: 477871
+2-10-1-67-1-r0 145 147870 88 88
+2-10-1-67-1-r1 82 83772 0 0
+2-10-1-67-1-r2 83 84581 0 0
+2-10-1-67-1-r3 146 149063 92 92
+2-10-1-67-1-r4 235 239798 8 8
+2-10-1-67-1-r5 235 239825 8 8
+2-10-1-67-1-r6 467 477871 16 16
+212 pins; 212 direct Walsh controls; [(2, 212)] opposite quota calls
+terminal 18 0 rows 212 tests 212 live 0
+terminal 18 0 rows 212 tests 212 live 0
+AUDITED 2-10-1-67-1
+fixed-0-10-0-7-1.log: OK
+fixed-0-10-0-31-1.log: OK
+fixed-0-10-0-67-1.log: OK
+fixed-0-10-0-79-1.log: OK
+fixed-0-10-0-127-1.log: OK
+fixed-1-10-0-7-1.log: OK
+fixed-1-10-0-31-1.log: OK
+fixed-1-10-0-67-1.log: OK
+fixed-1-10-0-79-1.log: OK
+fixed-1-10-1-7-1.log: OK
+fixed-1-10-1-31-1.log: OK
+fixed-1-10-1-67-1.log: OK
+fixed-1-10-1-79-1.log: OK
+fixed-1-10-1-127-1.log: OK
+fixed-2-10-0-7-1.log: OK
+fixed-2-10-0-67-1.log: OK
+fixed-2-10-1-7-1.log: OK
+fixed-2-10-1-67-1.log: OK
+fixed-2-10-2-7-1.log: OK
+fixed-2-10-2-67-1.log: OK
+fixed-2-10-2-127-1.log: OK
+fixed-3-10-0-7-1.log: OK
+fixed-3-10-0-67-1.log: OK
+fixed-3-10-0-127-1.log: OK
+fixed-3-10-1-7-1.log: OK
+fixed-3-10-1-67-1.log: OK
+fixed-3-10-3-127-1.log: OK
+fixed-4-10-1-127-1.log: OK
+fixed-4-10-4-127-1.log: OK
+fixed-5-10-2-127-1.log: OK
+fixed-5-10-5-127-1.log: OK
+seal-0-10-0-31-1-r0.log: OK
+k13-mod-0-10-0-31-1.pins: OK
+audit13-0-10-0-31-1.shards: OK
+seal-0-10-0-79-1-r0.log: OK
+k13-mod-0-10-0-79-1.pins: OK
+audit13-0-10-0-79-1.shards: OK
+seal-1-10-1-31-1-r0.log: OK
+k13-mod-1-10-1-31-1.pins: OK
+audit13-1-10-1-31-1.shards: OK
+seal-1-10-1-79-1-r0.log: OK
+k13-mod-1-10-1-79-1.pins: OK
+audit13-1-10-1-79-1.shards: OK
+seal-0-10-0-67-1-r0.log: OK
+seal-0-10-0-67-1-r1.log: OK
+seal-0-10-0-67-1-r2.log: OK
+seal-0-10-0-67-1-r3.log: OK
+seal-0-10-0-67-1-r4.log: OK
+k13-mod-0-10-0-67-1.pins: OK
+audit13-0-10-0-67-1.shards: OK
+seal-0-10-0-7-1-r0.log: OK
+seal-0-10-0-7-1-r1.log: OK
+seal-0-10-0-7-1-r2.log: OK
+seal-0-10-0-7-1-r3.log: OK
+seal-0-10-0-7-1-r4.log: OK
+k13-mod-0-10-0-7-1.pins: OK
+audit13-0-10-0-7-1.shards: OK
+seal-1-10-1-67-1-r0.log: OK
+seal-1-10-1-67-1-r1.log: OK
+seal-1-10-1-67-1-r2.log: OK
+seal-1-10-1-67-1-r3.log: OK
+seal-1-10-1-67-1-r4.log: OK
+k13-mod-1-10-1-67-1.pins: OK
+audit13-1-10-1-67-1.shards: OK
+seal-1-10-1-7-1-r0.log: OK
+seal-1-10-1-7-1-r1.log: OK
+seal-1-10-1-7-1-r2.log: OK
+seal-1-10-1-7-1-r3.log: OK
+seal-1-10-1-7-1-r4.log: OK
+k13-mod-1-10-1-7-1.pins: OK
+audit13-1-10-1-7-1.shards: OK
+seal-2-10-2-67-1-r0.log: OK
+seal-2-10-2-67-1-r1.log: OK
+seal-2-10-2-67-1-r2.log: OK
+seal-2-10-2-67-1-r3.log: OK
+seal-2-10-2-67-1-r4.log: OK
+k13-mod-2-10-2-67-1.pins: OK
+audit13-2-10-2-67-1.shards: OK
+seal-2-10-2-7-1-r0.log: OK
+seal-2-10-2-7-1-r1.log: OK
+seal-2-10-2-7-1-r2.log: OK
+seal-2-10-2-7-1-r3.log: OK
+seal-2-10-2-7-1-r4.log: OK
+k13-mod-2-10-2-7-1.pins: OK
+audit13-2-10-2-7-1.shards: OK
+seal-1-10-0-7-1-r0.log: OK
+seal-1-10-0-7-1-r1.log: OK
+seal-1-10-0-7-1-r2.log: OK
+seal-1-10-0-7-1-r3.log: OK
+seal-1-10-0-7-1-r4.log: OK
+seal-1-10-0-7-1-r5.log: OK
+k13-mod-1-10-0-7-1.pins: OK
+audit13-1-10-0-7-1.shards: OK
+seal-2-10-0-67-1-r0.log: OK
+seal-2-10-0-67-1-r1.log: OK
+seal-2-10-0-67-1-r2.log: OK
+seal-2-10-0-67-1-r3.log: OK
+seal-2-10-0-67-1-r4.log: OK
+seal-2-10-0-67-1-r5.log: OK
+k13-mod-2-10-0-67-1.pins: OK
+audit13-2-10-0-67-1.shards: OK
+seal-2-10-0-7-1-r0.log: OK
+seal-2-10-0-7-1-r1.log: OK
+seal-2-10-0-7-1-r2.log: OK
+seal-2-10-0-7-1-r3.log: OK
+seal-2-10-0-7-1-r4.log: OK
+seal-2-10-0-7-1-r5.log: OK
+k13-mod-2-10-0-7-1.pins: OK
+audit13-2-10-0-7-1.shards: OK
+seal-2-10-1-7-1-r0.log: OK
+seal-2-10-1-7-1-r1.log: OK
+seal-2-10-1-7-1-r2.log: OK
+seal-2-10-1-7-1-r3.log: OK
+seal-2-10-1-7-1-r4.log: OK
+seal-2-10-1-7-1-r5.log: OK
+k13-mod-2-10-1-7-1.pins: OK
+audit13-2-10-1-7-1.shards: OK
+seal-3-10-1-67-1-r0.log: OK
+seal-3-10-1-67-1-r1.log: OK
+seal-3-10-1-67-1-r2.log: OK
+seal-3-10-1-67-1-r3.log: OK
+seal-3-10-1-67-1-r4.log: OK
+seal-3-10-1-67-1-r5.log: OK
+k13-mod-3-10-1-67-1.pins: OK
+audit13-3-10-1-67-1.shards: OK
+seal-3-10-1-7-1-r0.log: OK
+seal-3-10-1-7-1-r1.log: OK
+seal-3-10-1-7-1-r2.log: OK
+seal-3-10-1-7-1-r3.log: OK
+seal-3-10-1-7-1-r4.log: OK
+seal-3-10-1-7-1-r5.log: OK
+k13-mod-3-10-1-7-1.pins: OK
+audit13-3-10-1-7-1.shards: OK
+seal-1-10-0-67-1-r0.log: OK
+seal-1-10-0-67-1-r1.log: OK
+seal-1-10-0-67-1-r2.log: OK
+seal-1-10-0-67-1-r3.log: OK
+seal-1-10-0-67-1-r4.log: OK
+seal-1-10-0-67-1-r5.log: OK
+seal-1-10-0-67-1-r6.log: OK
+k13-mod-1-10-0-67-1.pins: OK
+audit13-1-10-0-67-1.shards: OK
+seal-2-10-1-67-1-r0.log: OK
+seal-2-10-1-67-1-r1.log: OK
+seal-2-10-1-67-1-r2.log: OK
+seal-2-10-1-67-1-r3.log: OK
+seal-2-10-1-67-1-r4.log: OK
+seal-2-10-1-67-1-r5.log: OK
+seal-2-10-1-67-1-r6.log: OK
+k13-mod-2-10-1-67-1.pins: OK
+audit13-2-10-1-67-1.shards: OK
+COUNT13_P10_RESUMED_REPLAY_PASSED

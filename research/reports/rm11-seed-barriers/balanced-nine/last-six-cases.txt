@@ -1,0 +1,6 @@
+terminal 9 6 1 12 84 8 pairs 31932303744 scalar 583847 phase 583847 pins 0 orbit entries 0 tests 0 live 0 new
+terminal 9 6 2 12 84 8 pairs 2811396233 scalar 245960 phase 245960 pins 0 orbit entries 0 tests 0 live 0 new
+terminal 9 6 3 12 90 8 pairs 66912106657 scalar 0 phase 0 pins 0 orbit entries 0 tests 0 live 0 new
+terminal 9 6 4 12 72 8 pairs 524701509 scalar 0 phase 0 pins 0 orbit entries 0 tests 0 live 0 new
+terminal 9 6 5 12 78 8 pairs 2786229197 scalar 299354 phase 299354 pins 0 orbit entries 0 tests 0 live 0 new
+terminal 9 6 6 12 96 8 pairs 42466794290 scalar 0 phase 0 pins 0 orbit entries 0 tests 0 live 0 new

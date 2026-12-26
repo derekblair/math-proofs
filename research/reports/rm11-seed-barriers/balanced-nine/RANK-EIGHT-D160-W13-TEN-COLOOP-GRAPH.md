@@ -1,0 +1,23 @@
+# Ten-site cuts inherit forced correction pairs from a short-cut graph
+
+This is a structural reduction for the remaining thirteen-correction endpoint in [balanced nine-variable nonlinearity 242](https://arxiv.org/html/2610.17897v2#S4). It does not exclude the unpunctured case or improve the overall half-distance cap. The graph identities and projected pair bound below are paper proofs with independent arithmetic controls, not yet verified in Lean.
+
+## A graph on weight-ten directions
+
+Translate the 27 spectral points by their XOR. The even evaluation has possible nonzero weights 10, 12, 14, 16 and 18. A ten-site side is the one set of a weight-ten direction, while a nine-site side is the zero set of a weight-18 direction. Join two weight-ten directions u,v exactly when u+v has weight 18.
+
+For an edge, the two ten-site sets meet at one point, since (10+10−18)/2=1. On a ten-site side, call a point a coloop if an affine form isolates it from the other nine points. Conversely such an isolating form corresponds to one edge at the chosen ten-side direction. The two lifts of the form have the same singleton on the ten side. On the opposite 17 points one lift splits 8/9, after orienting the smaller part: any 7/10 or more lopsided split gives an ambient side of at most eight when joined to the singleton. The two ambient small sides are therefore nine and ten. The ten side spans its hyperplane, so restricting a lift to the side determines it up to that pair of lifts and complement. Consequently the neighbors of a ten direction are in bijection with that side's coloops.
+
+A ten-site side has a two-dimensional affine relation space. Its three nonzero relations have weights at least four, so the union of their supports has size at least six. A coloop is outside that union. Thus the graph has maximum degree four.
+
+An edge is labelled by its weight-18 sum d. The associated nine-site side meets each endpoint's ten-site side at the same isolated point. If the nine-site side has full affine rank, its one nonzero affine relation has size at least four, so it has at most five coloops. Each coloop determines at most one edge labelled d, since the two lifts exchange the two endpoints of that edge. If the nine-site side is deficient, the relation space instead has dimension two and there are at most three coloops. The deficiency partition has cells (0,9,9,9), with the opposite side split into two nine-site cells. For each coloop there are two forms modulo the original normal and complement; their weights on the opposite side have opposite parity, since switching between them complements exactly one of those nine-site cells. To yield two ten-site endpoint cuts, the opposite split must be 9/9, so at most one form works. Thus a fixed nine-site direction labels at most five edges even with deficient sides allowed. As a result the number of coloop-bearing ten cuts is at most ten times the number of nine cuts.
+
+## A new exact filter on the ten-site local search
+
+The [nine-site exclusion](RANK-EIGHT-D160-W13-PUNCTURED-EXCLUDED.md) says every nine-site normal in a remaining candidate carries at least two collapsed correction pairs. Each coloop of a ten-site side gives one such nine-site lift and hence two pairs separated by the same lifted direction. If the ten cut itself has at most one collapsed pair, those two pairs have **distinct** projected pairs. They cannot share an original endpoint, and if their projected pairs were identical, both projected endpoints would have to be doubled. At most one projected endpoint can be doubled.
+
+In a ten-site chart with p in {0,1} collapsed pairs and k occupied local corrections, there are 13−p distinct projected correction positions, k of which are known in the local search. For each coloop normal the known positions must already contain at least **2−(13−p−k)** unordered pairs separated by that normal. Every missing position can supply at most one additional pair. In particular, a count-thirteen unpaired ten-site candidate must already exhibit both pairs at every coloop. The optional exact filter checks this condition before the opposite-mean solver and makes no claim about charts whose replay is unfinished.
+
+## Controls
+
+On all 35,257 previously classified punctured spectra, the direct forms that isolate a ten-side point agree with the graph definition. The independent program checks 2,063,163 edges, with maximum observed ten degree four and maximum nine incidence ten. Another 1,400 test correction sets check each projected two-lift inequality and known-subset bound directly. The punctured spectra are used here as controls; the paper argument does not assume puncturing.

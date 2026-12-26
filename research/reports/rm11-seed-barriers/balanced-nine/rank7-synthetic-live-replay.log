@@ -1,0 +1,13 @@
+short [0, 1, 2, 4, 8, 16, 32, 57, 64, 71] long [0, 3, 17, 21, 27, 30, 37, 50, 55, 59, 63, 69, 77, 81, 89, 100, 102, 104, 119, 126, 127] negative labels 1001927 q 18 weights [16, 16, 16, 18] synthetic widths 18 original row24 target defect 75
+vector-lift
+LIVE 0 5 10 14 24 27 32 36 41 44 62 66 74 86 94 100 101 108 115 125 127
+phase-test 8 shared-parity 1 full 1
+q 18 w 16 16 16 18 cost 0 0 0 0 order 0123 topology 1 layouts 587520 pair 0 triple 162906 needed 0 four 0
+distance-join
+LIVE 0 5 10 14 24 27 32 36 41 44 62 66 74 86 94 100 101 108 115 125 127
+phase-test 8 shared-parity 1 full 1
+q 18 w 16 16 16 18 cost 0 0 0 0 order 0123 topology 1 layouts 120 pair 120 triple 41 needed 0 four 0
+pair-stabilizer
+LIVE 0 5 10 14 24 27 32 36 41 44 62 66 74 86 94 100 101 108 115 125 127
+phase-test 8 shared-parity 1 full 1
+q 18 w 16 16 16 18 cost 0 0 0 0 order 0123 topology 1 layouts 120 pair 120 triple 41 needed 0 four 0

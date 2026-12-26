@@ -1,0 +1,45 @@
+chart 30 k 10
+shard 0 records 302 new 302
+shard 1 records 257 new 257
+shard 2 records 305 new 305
+shard 3 records 325 new 325
+shard 4 records 320 new 320
+shard 5 records 318 new 318
+shard 6 records 246 new 246
+shard 7 records 330 new 330
+terminal physical 2403 distinct 2403 duplicates 0
+chart 30 k 12
+shard 0 records 952 new 952
+shard 1 records 1055 new 1055
+shard 2 records 1084 new 1084
+shard 3 records 960 new 960
+shard 4 records 1123 new 1123
+shard 5 records 1055 new 1055
+shard 6 records 955 new 955
+shard 7 records 938 new 938
+terminal physical 8122 distinct 8122 duplicates 0
+chart 31 k 10
+shard 0 records 16846 new 16846
+shard 1 records 17815 new 17815
+shard 2 records 18741 new 18741
+shard 3 records 20236 new 20236
+shard 4 records 17056 new 17056
+shard 5 records 18402 new 18402
+shard 6 records 18332 new 18332
+shard 7 records 18767 new 18767
+terminal physical 146195 distinct 146195 duplicates 0
+chart 31 k 12
+shard 0 records 17361 new 17361
+shard 1 records 17011 new 17011
+shard 2 records 17917 new 17917
+shard 3 records 17788 new 17788
+shard 4 records 17761 new 17761
+shard 5 records 17387 new 17387
+shard 6 records 17996 new 17996
+shard 7 records 17172 new 17172
+terminal physical 140393 distinct 140393 duplicates 0
+chart 21 residues 0,1,2 only
+shard 0 records 443253 new 443253
+shard 1 records 454240 new 454240
+shard 2 records 444328 new 444328
+terminal physical 1341821 distinct 1341821 duplicates 0

@@ -1,0 +1,17 @@
+quadratic templates 0 6485
+bank q 0 rows 1048576 parity classes 32
+quadratic templates 60 6485
+bank q 60 rows 1048576 parity classes 32
+terminal 826 representative profiles
+verified profile 46 minimum cuts 10 independent exact certificates 172
+verified profile 63 minimum cuts 10 independent exact certificates 769
+verified profile 64 minimum cuts 10 independent exact certificates 267
+verified profile 65 minimum cuts 10 independent exact certificates 324
+verified profile 87 minimum cuts 10 independent exact certificates 580
+verified profile 90 minimum cuts 10 independent exact certificates 448
+verified profile 469 minimum cuts 10 independent exact certificates 786
+verified profile 497 minimum cuts 10 independent exact certificates 1225
+verified profile 529 minimum cuts 10 independent exact certificates 1880
+verified profile 546 minimum cuts 10 independent exact certificates 1225
+verified profile 567 minimum cuts 10 independent exact certificates 774
+terminal 11 profiles; 8450 independently checked exact separators

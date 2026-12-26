@@ -1,0 +1,32 @@
+shard 0
+terminal 4755386 23421845 59341975698 0 0 0 0
+terminal sym 24 rows 0 capacity 0 orbits 0
+terminal 12 0 rows 0 tests 0 live 0
+shard 1
+terminal 4742236 26035017 59505558921 0 0 0 0
+terminal sym 24 rows 0 capacity 0 orbits 0
+terminal 12 0 rows 0 tests 0 live 0
+shard 2
+terminal 4576981 24960538 57384153810 0 0 0 0
+terminal sym 24 rows 0 capacity 0 orbits 0
+terminal 12 0 rows 0 tests 0 live 0
+shard 3
+terminal 4588823 24957479 57476615483 0 0 0 0
+terminal sym 24 rows 0 capacity 0 orbits 0
+terminal 12 0 rows 0 tests 0 live 0
+shard 4
+terminal 4575053 23175511 56283761578 0 0 0 0
+terminal sym 24 rows 0 capacity 0 orbits 0
+terminal 12 0 rows 0 tests 0 live 0
+shard 5
+terminal 4562634 22493761 56178709744 0 0 0 0
+terminal sym 24 rows 0 capacity 0 orbits 0
+terminal 12 0 rows 0 tests 0 live 0
+shard 6
+terminal 4742287 24679211 59070745157 0 0 0 0
+terminal sym 24 rows 0 capacity 0 orbits 0
+terminal 12 0 rows 0 tests 0 live 0
+shard 7
+terminal 4754423 24956380 58935960410 0 0 0 0
+terminal sym 24 rows 0 capacity 0 orbits 0
+terminal 12 0 rows 0 tests 0 live 0

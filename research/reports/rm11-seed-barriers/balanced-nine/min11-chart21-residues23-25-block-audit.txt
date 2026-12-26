@@ -1,0 +1,6 @@
+residue 23
+terminal 55 blocks; rows 448197 tests 501354 live 0
+residue 24
+terminal 55 blocks; rows 443675 tests 496048 live 0
+residue 25
+terminal 56 blocks; rows 454129 tests 509422 live 0

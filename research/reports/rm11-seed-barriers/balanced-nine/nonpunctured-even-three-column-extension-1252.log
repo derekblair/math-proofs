@@ -1,0 +1,34 @@
+cover 29110 p,q 8,163 child 158,204,249 c9 22 rank 7 flags 2
+cover 435671 p,q 239,169 child 111,215,254 c9 18 rank 7 flags 2
+cover 551232 p,q 1,193 child 10,46,228 c9 22 rank 7 flags 2
+parent codes 35323 eligible 2-to-3 split occurrences 213320543 literal controls 787161
+C9 rank 7 count 3
+C9 rank 8 count 213320540
+C9 size 14 count 1
+C9 size 15 count 23
+C9 size 16 count 380
+C9 size 17 count 3944
+C9 size 18 count 25326
+C9 size 19 count 94795
+C9 size 20 count 558005
+C9 size 21 count 1194330
+C9 size 22 count 4900228
+C9 size 23 count 8165038
+C9 size 24 count 20427372
+C9 size 25 count 26313523
+C9 size 26 count 40396300
+C9 size 27 count 35695229
+C9 size 28 count 35414483
+C9 size 29 count 19963678
+C9 size 30 count 12957064
+C9 size 31 count 4548297
+C9 size 32 count 2014347
+C9 size 33 count 447162
+C9 size 34 count 174038
+C9 size 35 count 20762
+C9 size 36 count 5699
+C9 size 37 count 506
+C9 size 38 count 11
+C9 size 39 count 2
+flags 0 count 213320540
+flags 2 count 3

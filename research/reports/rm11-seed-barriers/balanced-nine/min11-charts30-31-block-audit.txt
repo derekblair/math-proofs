@@ -1,0 +1,76 @@
+coverage 8 8 shards present [0, 1, 2, 3, 4, 5, 6, 7]
+ordered pairs, physical replay sum, live sum 31471115218 2759 0
+terminal coverage; physical replay sums may contain repeated orbits
+provenance OK: k10-12/checkpoints/30-10-0-8-m31-phase-table
+terminal 1 blocks; rows 302 tests 354 live 0
+provenance OK: k10-12/checkpoints/30-10-1-8-m31-phase-table
+terminal 1 blocks; rows 257 tests 280 live 0
+provenance OK: k10-12/checkpoints/30-10-2-8-m31-phase-table
+terminal 1 blocks; rows 305 tests 356 live 0
+provenance OK: k10-12/checkpoints/30-10-3-8-m31-phase-table
+terminal 1 blocks; rows 325 tests 370 live 0
+provenance OK: k10-12/checkpoints/30-10-4-8-m31-phase-table
+terminal 1 blocks; rows 320 tests 376 live 0
+provenance OK: k10-12/checkpoints/30-10-5-8-m31-phase-table
+terminal 1 blocks; rows 318 tests 370 live 0
+provenance OK: k10-12/checkpoints/30-10-6-8-m31-phase-table
+terminal 1 blocks; rows 246 tests 271 live 0
+provenance OK: k10-12/checkpoints/30-10-7-8-m31-phase-table
+terminal 1 blocks; rows 330 tests 382 live 0
+coverage 8 8 shards present [0, 1, 2, 3, 4, 5, 6, 7]
+ordered pairs, physical replay sum, live sum 35697722309 8122 0
+terminal coverage; physical replay sums may contain repeated orbits
+provenance OK: k10-12/checkpoints/30-12-0-8-m31-phase-table
+terminal 1 blocks; rows 952 tests 952 live 0
+provenance OK: k10-12/checkpoints/30-12-1-8-m31-phase-table
+terminal 1 blocks; rows 1055 tests 1055 live 0
+provenance OK: k10-12/checkpoints/30-12-2-8-m31-phase-table
+terminal 1 blocks; rows 1084 tests 1084 live 0
+provenance OK: k10-12/checkpoints/30-12-3-8-m31-phase-table
+terminal 1 blocks; rows 960 tests 960 live 0
+provenance OK: k10-12/checkpoints/30-12-4-8-m31-phase-table
+terminal 1 blocks; rows 1123 tests 1123 live 0
+provenance OK: k10-12/checkpoints/30-12-5-8-m31-phase-table
+terminal 1 blocks; rows 1055 tests 1055 live 0
+provenance OK: k10-12/checkpoints/30-12-6-8-m31-phase-table
+terminal 1 blocks; rows 955 tests 955 live 0
+provenance OK: k10-12/checkpoints/30-12-7-8-m31-phase-table
+terminal 1 blocks; rows 938 tests 938 live 0
+coverage 8 8 shards present [0, 1, 2, 3, 4, 5, 6, 7]
+ordered pairs, physical replay sum, live sum 24031696799 175092 0
+terminal coverage; physical replay sums may contain repeated orbits
+provenance OK: k10-12/checkpoints/31-10-0-8-m31-phase-table
+terminal 3 blocks; rows 16846 tests 20172 live 0
+provenance OK: k10-12/checkpoints/31-10-1-8-m31-phase-table
+terminal 3 blocks; rows 17815 tests 21197 live 0
+provenance OK: k10-12/checkpoints/31-10-2-8-m31-phase-table
+terminal 3 blocks; rows 18741 tests 22432 live 0
+provenance OK: k10-12/checkpoints/31-10-3-8-m31-phase-table
+terminal 3 blocks; rows 20236 tests 24143 live 0
+provenance OK: k10-12/checkpoints/31-10-4-8-m31-phase-table
+terminal 3 blocks; rows 17056 tests 20394 live 0
+provenance OK: k10-12/checkpoints/31-10-5-8-m31-phase-table
+terminal 3 blocks; rows 18402 tests 22056 live 0
+provenance OK: k10-12/checkpoints/31-10-6-8-m31-phase-table
+terminal 3 blocks; rows 18332 tests 21996 live 0
+provenance OK: k10-12/checkpoints/31-10-7-8-m31-phase-table
+terminal 3 blocks; rows 18767 tests 22702 live 0
+coverage 8 8 shards present [0, 1, 2, 3, 4, 5, 6, 7]
+ordered pairs, physical replay sum, live sum 8681535548 140393 0
+terminal coverage; physical replay sums may contain repeated orbits
+provenance OK: k10-12/checkpoints/31-12-0-8-m31-phase-table
+terminal 3 blocks; rows 17361 tests 17361 live 0
+provenance OK: k10-12/checkpoints/31-12-1-8-m31-phase-table
+terminal 3 blocks; rows 17011 tests 17011 live 0
+provenance OK: k10-12/checkpoints/31-12-2-8-m31-phase-table
+terminal 3 blocks; rows 17917 tests 17917 live 0
+provenance OK: k10-12/checkpoints/31-12-3-8-m31-phase-table
+terminal 3 blocks; rows 17788 tests 17788 live 0
+provenance OK: k10-12/checkpoints/31-12-4-8-m31-phase-table
+terminal 3 blocks; rows 17761 tests 17761 live 0
+provenance OK: k10-12/checkpoints/31-12-5-8-m31-phase-table
+terminal 3 blocks; rows 17387 tests 17387 live 0
+provenance OK: k10-12/checkpoints/31-12-6-8-m31-phase-table
+terminal 3 blocks; rows 17996 tests 17996 live 0
+provenance OK: k10-12/checkpoints/31-12-7-8-m31-phase-table
+terminal 3 blocks; rows 17172 tests 17172 live 0

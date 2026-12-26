@@ -1,0 +1,8 @@
+generic-4 weight 89 basis [1, 8, 2, 4, 16, 32, 64] targets [9, 9, 9, 12] groups 2 symmetries 36
+generic-23 weight 86 basis [6, 10, 1, 2, 16, 32, 64] targets [12, 10, 10, 10] groups 2 symmetries 24
+generic-4 number of profiles [(21, 25), (20, 22), (19, 148), (18, 326), (17, 391), (16, 498), (15, 731), (14, 660), (13, 365), (12, 209), (11, 131), (10, 23), (9, 1), (8, 0), (7, 0), (6, 0)]
+generic-23 number of profiles [(21, 7), (20, 48), (19, 77), (18, 163), (17, 507), (16, 1008), (15, 971), (14, 754), (13, 352), (12, 135), (11, 57), (10, 32), (9, 16), (8, 9), (7, 3), (6, 2)]
+phase-test 882 shared-parity 2 full 0
+q 19 w 18 19 19 19 cost 9 1 1 1 order 1230 topology 1 layouts 4408 pair 4408 triple 882 needed 0 four 0
+RECORDED orbit 4: 3530 profiles; 14105 final-phase trials
+RECORDED orbit 23: 4141 profiles; 64117 final-phase trials

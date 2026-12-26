@@ -1,0 +1,4 @@
+9 400 random exact compatible column systems accepted
+10 400 random exact compatible column systems accepted
+120 direct nine-site normalized supports match the circuit census
+direct ten-site normalized no-coloop supports 812 Counter({(6, 6, 8): 560, (4, 8, 8): 196, (4, 6, 10): 56})

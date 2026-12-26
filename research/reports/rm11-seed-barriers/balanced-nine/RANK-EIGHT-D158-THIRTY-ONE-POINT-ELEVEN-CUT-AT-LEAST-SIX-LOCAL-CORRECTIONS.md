@@ -1,0 +1,15 @@
+# A 31-point eleven-cut needs at least six local corrections
+
+This narrows the weight-136, rank-eight, distance-158 branch of [Lou–Xu–Wang Open Problem 1](https://arxiv.org/html/2610.17897v2#S4). The claim is specific to a 31-point candidate with minimum cut eleven, and to its short half. It does not exclude the full eleven-cut or the original problem.
+
+The short half has full tangent rank seven by the [unsigned rank restriction](RANK-EIGHT-D158-THIRTY-ONE-POINT-ELEVEN-CUT-PROJECTIONS.md). An independent enumeration of its even relation codes verifies 1,135 column tuples and 24 linear orbits. Signed normalization gives 111 syndrome representatives and 109 centered rows. Scalar and joint Walsh moments at total correction budget twelve reduce 396 moment representatives to 381 live local scopes, of which 45 have at most five local corrections. The recompiled standalone intake exactly reproduced the 109 centered base rows and their menus.
+
+The [terminal audit](w136-m31-min11-low-0723-terminal.log) checks all 45 low scopes: 6,568 oriented orbit rows and 24,837 actual exact opposite tests, with none surviving. The ambient geometry uses 31 points, cut eleven, and the projected occupancy filter. Decode and unpack the [standalone replay](w136-m31-min11-low-0723.tar.gz.b64) (compressed SHA-256 `19b8c3f4cba5d5d1aff43c1bf11db9f17ecb3f67b72d383c20d77363c8c817eb`) and run `bash replay.sh`. The original opposite run, not a second full run, supplies the recorded terminals. This is exact computation, not Lean verification; six or more local corrections remain.
+
+## Extension through seven local corrections
+
+The same exact search now excludes six and seven local corrections, so this cut requires **at least eight**. The new scopes comprise 36 at six local corrections and 35 at seven. Together with the earlier ones the [updated terminal audit](w136-m31-min11-low-0744-terminal.log) records 116 scopes, 608,628 orbit rows, and **1,247,522 exact opposite tests**, all negative. The [extended source](w136-m31-min11-low-0744.tar.gz.b64) (compressed SHA-256 `ea6354070194994b78f7875cb15b444aee007774a888aa97c84925012b13f9c4`) rebuilds the signed intake and adds the exact sharded seven-correction runner. No new full independent opposite replay, Lean proof, or exclusion at eight or more local corrections is claimed.
+
+## Extension through eight local corrections
+
+All 54 eight-correction scopes give **3,232,838** oriented orbit rows and **4,394,253** exact opposite tests, with zero survivors. This raises the minimum to **nine local corrections**. The cumulative k≤8 totals are 170 scopes, 3,841,466 orbit rows, and 5,641,775 tests. A fresh intake regenerated the 54 live k=8 scopes byte for byte after sorting. The original opposite run supplies the 54 exact terminals; a second complete opposite run is not claimed. See the [terminal](w136-m31-min11-k8-0848-terminal.log) and [replay source](w136-m31-min11-k8-0848.tar.gz.b64), compressed SHA-256 `a3e1a9cdbfa35177649eca35e10f872832458c065bc48e2d50c14652f2264dc0`. This narrows the signed eleven-cut branch, not a Lean proof or a resolution of all minimum-eleven candidates.

@@ -1,0 +1,9 @@
+# Distance 156: no interior radical for the minimum-five affine-basis cut at k=18
+
+In the weight-136, rank-eight residue of [Lou–Xu–Wang Open Problem 1](https://arxiv.org/html/2610.17897v2#S4), take distance 156, a 23-point spectrum, and a signed minimum cut of five points of affine rank four. If there are 18 centered corrections, the phase radical must be transverse to the affine-circuit frequency space. The transverse cases and the larger correction counts remain open. This is an exact finite exclusion, not a Lean proof.
+
+Use the centered Walsh row and mate calculation in the [distance-158 report](RANK-EIGHT-D158-TWENTY-THREE-POINT-MINIMUM-AT-LEAST-SIX.md). At k=18 the corrections all align and the opposite total budget is 23, so the capacity bound drops from 16 to 13. For an interior radical the two nonzero character types have representatives z=1 and z=7. In the phase support-half notation (z,h,B), the signed mate and capacity again leave only (1,1,10) and (7,0,10). The latter has exactly the same 22 low rows as at distance 158; the former has 26 instead of 18. The old exclusions concern the local signed phase pins before any opposite-mean check, so they transfer verbatim.
+
+The eight new low rows form two orbits under the exact order-five-basis permutation stabilizer of the radical. The replay enumerates admissible high-coordinate subsets for the two representatives, with the same independent affine-half translations, high-coordinate basis normalization and direct controls as in the distance-158 certificate. The 606,208 completed assignments yield no rank-six phase with the required signed pins. An independent variant also uses the necessary fact that a quadratic phase has affine first differences under high-coordinate translation.
+
+Decode and unpack [the exact replay](w136-m23-min5-r4-k18-d156-interior-2307.tar.gz.b64), then run `bash replay.sh` with Python 3 and a C++20 compiler.

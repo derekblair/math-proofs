@@ -1,0 +1,58 @@
+k=3 partition=0
+total=9 size=12 k=3 e1=9 e2=14 signs=1,1 weight=75 nodes=358 scalar=214 rank=128 pins=128
+circuit-prune=128 partition=0
+early-rejected=0 e3=57 e4=119
+p=0 budget=128 means=0
+upper=32 count=128
+k=3 partition=1
+total=9 size=12 k=3 e1=9 e2=14 signs=1,1 weight=75 nodes=358 scalar=214 rank=128 pins=128
+circuit-prune=128 partition=1
+early-rejected=0 e3=57 e4=119
+p=0 budget=128 means=0
+upper=32 count=128
+k=3 partition=2
+total=9 size=12 k=3 e1=9 e2=14 signs=1,1 weight=75 nodes=358 scalar=214 rank=128 pins=128
+circuit-prune=128 partition=2
+early-rejected=0 e3=57 e4=119
+p=0 budget=128 means=0
+upper=32 count=128
+k=5 partition=0
+total=9 size=12 k=5 e1=9 e2=14 signs=1,1 weight=75 nodes=12342 scalar=16499 rank=12442 pins=9892
+circuit-prune=9892 partition=0
+early-rejected=0 e3=57 e4=119
+p=0 budget=9892 means=0
+upper=20 count=1412
+upper=22 count=2032
+upper=24 count=2088
+upper=26 count=1720
+upper=28 count=1280
+upper=30 count=496
+upper=32 count=392
+upper=36 count=472
+k=5 partition=1
+total=9 size=12 k=5 e1=9 e2=14 signs=1,1 weight=75 nodes=12342 scalar=16499 rank=12442 pins=9892
+circuit-prune=9892 partition=1
+early-rejected=0 e3=57 e4=119
+p=0 budget=9892 means=0
+upper=20 count=1412
+upper=22 count=2032
+upper=24 count=2088
+upper=26 count=1720
+upper=28 count=1280
+upper=30 count=496
+upper=32 count=392
+upper=36 count=472
+k=5 partition=2
+total=9 size=12 k=5 e1=9 e2=14 signs=1,1 weight=75 nodes=12342 scalar=16499 rank=12442 pins=9892
+circuit-prune=9892 partition=2
+early-rejected=0 e3=57 e4=119
+p=0 budget=9892 means=0
+upper=20 count=1412
+upper=22 count=2032
+upper=24 count=2088
+upper=26 count=1720
+upper=28 count=1280
+upper=30 count=496
+upper=32 count=392
+upper=36 count=472
+all six exact rank-six E9 lanes terminal, means=0

@@ -1,0 +1,12 @@
+closed-search   0 12 full      pairs 673568051 tests 0 live 0
+closed-search   1 11 full      pairs 34351002422 tests 31 live 0
+closed-search   2 11 full      pairs 1641023372 tests 0 live 0
+closed-search   3 10 partition pairs 48631396138 tests 1365 live 0
+closed-search   3 12 full      pairs 31725949515 tests 310 live 0
+closed-search   4 10 full      pairs 99984525757 tests 0 live 0
+closed-search   4 12 full      pairs 127380272572 tests 0 live 0
+closed-search   5 11 full      pairs 28415622966 tests 2189 live 0
+closed-search   6 12 full      pairs 216746778290 tests 654 live 0
+band 10 total 58 terminal 2 zero 2 live 0
+band 11 total 49 terminal 3 zero 3 live 0
+band 12 total 60 terminal 4 zero 4 live 0

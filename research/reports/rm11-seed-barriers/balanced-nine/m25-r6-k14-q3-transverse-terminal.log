@@ -1,0 +1,10 @@
+p 11 a 0 eligible fixed banks 0 active nodes 0 joins 0 mass 0 signed pins 0
+terminal sym 144 rows 0 capacity 0 orbits 0
+terminal 18 0 rows 0 tests 0 live 0
+p 11 a 1 eligible fixed banks 6 active nodes 136971420 joins 107868 mass 0 signed pins 0
+terminal sym 144 rows 0 capacity 0 orbits 0
+terminal 18 0 rows 0 tests 0 live 0
+active-zero orbit representatives 46
+p 13 a 2 eligible fixed banks 1 active nodes 34783772 moment-reject 8931052 parity-reject 639284 joins 554 mass 0 signed pins 0
+terminal sym 144 rows 0 capacity 0 orbits 0
+terminal 18 0 rows 0 tests 0 live 0

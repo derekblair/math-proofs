@@ -1,0 +1,3 @@
+exact controls: 65,536 quadratic shift pairs and 32,768 coupled autocorrelation congruences
+moment controls: 10,752 cubic differences and 256 distinct wedge signatures
+decoder controls: all 256 exact syndromes and 56 isolated-bit rejections

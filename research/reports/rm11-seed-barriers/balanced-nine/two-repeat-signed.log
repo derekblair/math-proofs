@@ -1,0 +1,34 @@
+ROOT 00051140 local 4997 live 355 triples 1695 unequal 15 geom 14388355 checks 3510640000 scalar 53581 best 24 hits 0
+TOTAL 0003033f/00000000 roots 22 local-geometries 355 triples 1695 even-geometries 14388355 checks 3510640000 scalar 53581 best 24 hits 0
+TOTAL 000f8117/00008000 roots 30 local-geometries 0 triples 0 even-geometries 0 checks 0 scalar 0 best 256 hits 0
+ROOT 00031480 local 5242 live 81 triples 131 unequal 0 geom 520691 checks 48368960 scalar 739 best 33 hits 0
+ROOT 00061180 local 5242 live 42 triples 62 unequal 0 geom 231229 checks 19766528 scalar 302 best 33 hits 0
+ROOT 00111808 local 4997 live 48 triples 73 unequal 0 geom 139011 checks 12540992 scalar 192 best 33 hits 0
+ROOT 00114208 local 4990 live 28 triples 52 unequal 0 geom 23846 checks 2539776 scalar 39 best 36 hits 0
+ROOT 00114802 local 5494 live 68 triples 170 unequal 0 geom 864040 checks 136075584 scalar 2077 best 30 hits 0
+ROOT 01010860 local 5494 live 51 triples 74 unequal 0 geom 1475869 checks 114916096 scalar 1754 best 30 hits 0
+ROOT 01011088 local 5242 live 61 triples 83 unequal 0 geom 403431 checks 31273216 scalar 478 best 33 hits 0
+ROOT 04010260 local 4990 live 53 triples 76 unequal 0 geom 148597 checks 11561984 scalar 177 best 33 hits 0
+ROOT 04010830 local 4997 live 53 triples 138 unequal 0 geom 145735 checks 25521664 scalar 390 best 33 hits 0
+ROOT 04011028 local 4752 live 43 triples 67 unequal 0 geom 62432 checks 5098752 scalar 78 best 30 hits 0
+ROOT 04011082 local 5242 live 73 triples 131 unequal 0 geom 536884 checks 54768960 scalar 836 best 30 hits 0
+ROOT 10010188 local 4990 live 45 triples 77 unequal 0 geom 113601 checks 12637952 scalar 193 best 30 hits 0
+ROOT 10010428 local 4997 live 51 triples 81 unequal 0 geom 309849 checks 25986688 scalar 397 best 27 hits 0
+ROOT 10010482 local 5494 live 47 triples 134 unequal 1 geom 538925 checks 105099776 scalar 1605 best 33 hits 0
+TOTAL 0003035f/00020200 roots 247 local-geometries 744 triples 1349 even-geometries 5514140 checks 606156928 scalar 9257 best 27 hits 0
+TOTAL 0003059f/00000080 roots 188 local-geometries 0 triples 0 even-geometries 0 checks 0 scalar 0 best 256 hits 0
+ROOT 00061180 local 5487 live 66 triples 144 unequal 0 geom 1210266 checks 139137920 scalar 2124 best 30 hits 0
+ROOT 00068110 local 5235 live 84 triples 112 unequal 0 geom 851389 checks 58784576 scalar 898 best 30 hits 0
+ROOT 000c1120 local 5235 live 80 triples 129 unequal 0 geom 581579 checks 54409536 scalar 831 best 33 hits 0
+ROOT 000c2110 local 5235 live 70 triples 109 unequal 0 geom 452796 checks 37792384 scalar 577 best 33 hits 0
+ROOT 00180910 local 5235 live 72 triples 117 unequal 0 geom 470751 checks 42246656 scalar 645 best 33 hits 0
+ROOT 00188404 local 4990 live 73 triples 118 unequal 0 geom 259633 checks 23113600 scalar 353 best 33 hits 0
+ROOT 40088050 local 4752 live 76 triples 115 unequal 0 geom 142814 checks 10404224 scalar 159 best 36 hits 0
+TOTAL 00031557/00001440 roots 103 local-geometries 521 triples 844 even-geometries 3969228 checks 365888896 scalar 5587 best 30 hits 0
+ROOT 00061240 local 5494 live 82 triples 99 unequal 0 geom 668299 checks 47297216 scalar 722 best 30 hits 0
+ROOT 00062140 local 5494 live 57 triples 92 unequal 0 geom 204510 checks 18425984 scalar 282 best 33 hits 0
+ROOT 00820510 local 4990 live 79 triples 99 unequal 0 geom 264471 checks 17882560 scalar 273 best 30 hits 0
+ROOT 00820920 local 4990 live 72 triples 107 unequal 0 geom 156495 checks 11655936 scalar 178 best 33 hits 0
+ROOT 01028014 local 5487 live 41 triples 59 unequal 0 geom 118890 checks 8693376 scalar 133 best 33 hits 0
+ROOT 01028028 local 5487 live 35 triples 61 unequal 0 geom 66513 checks 5882688 scalar 90 best 27 hits 0
+TOTAL 00178117/00008000 roots 72 local-geometries 366 triples 517 even-geometries 1479178 checks 109837760 scalar 1678 best 27 hits 0

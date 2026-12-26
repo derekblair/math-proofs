@@ -1,0 +1,20 @@
+original
+terminal 239616 10667962 2187180496 461717 461717 22445 22445
+stabilizer 144
+xor-prefix-rejections 35495999
+phase-prefix-rejections 2044093
+elapsed 36.395 user 36.131 system 0.102
+packed
+terminal 239616 10667962 2187180496 461717 461717 22445 22445
+stabilizer 144
+xor-prefix-rejections 35495999
+phase-prefix-rejections 2044093
+packed-full-exact-comparisons 8510570
+elapsed 39.068 user 38.918 system 0.137
+gates
+terminal 239616 10667962 2187180496 461717 461717 22445 22445
+stabilizer 144
+left-xor-prefix-rejections 1067571
+xor-prefix-rejections 35495999
+phase-prefix-rejections 2044093
+elapsed 21.330 user 21.226 system 0.067

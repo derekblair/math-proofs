@@ -1,0 +1,64 @@
+k10-12/checkpoints/23-10-0-8-m31-phase-table
+terminal 305720 15081929 1915448242 31810 31810 429 429
+terminal sym 288 rows 429 capacity 429 orbits 251
+terminal 12 0 rows 251 tests 256 live 0
+k10-12/checkpoints/23-10-1-8-m31-phase-table
+terminal 277544 14245221 1626372987 27997 27997 297 297
+terminal sym 288 rows 297 capacity 297 orbits 178
+terminal 12 0 rows 178 tests 187 live 0
+k10-12/checkpoints/23-10-2-8-m31-phase-table
+terminal 276345 14186390 1753345665 34805 34805 475 475
+terminal sym 288 rows 475 capacity 475 orbits 274
+terminal 12 0 rows 274 tests 291 live 0
+k10-12/checkpoints/23-10-3-8-m31-phase-table
+terminal 249375 13908150 1616630069 28612 28612 345 345
+terminal sym 288 rows 345 capacity 345 orbits 215
+terminal 12 0 rows 215 tests 219 live 0
+k10-12/checkpoints/23-10-4-8-m31-phase-table
+terminal 242514 14238344 1398177901 25855 25855 399 399
+terminal sym 288 rows 399 capacity 399 orbits 232
+terminal 12 0 rows 232 tests 249 live 0
+k10-12/checkpoints/23-10-5-8-m31-phase-table
+terminal 269129 14807827 1684213377 27691 27691 338 338
+terminal sym 288 rows 338 capacity 338 orbits 216
+terminal 12 0 rows 216 tests 223 live 0
+k10-12/checkpoints/23-10-6-8-m31-phase-table
+terminal 278745 14763002 1796244978 31917 31917 327 327
+terminal sym 288 rows 327 capacity 327 orbits 223
+terminal 12 0 rows 223 tests 230 live 0
+k10-12/checkpoints/23-10-7-8-m31-phase-table
+terminal 306595 14306280 1925115586 35661 35661 407 407
+terminal sym 288 rows 407 capacity 407 orbits 238
+terminal 12 0 rows 238 tests 249 live 0
+k10-12/checkpoints/23-12-0-8-m31-phase-table
+terminal 142502 5229431 869891207 72545 72545 1085 1085
+terminal sym 288 rows 1085 capacity 1085 orbits 694
+terminal 12 0 rows 694 tests 694 live 0
+k10-12/checkpoints/23-12-1-8-m31-phase-table
+terminal 129472 5497934 812100232 69972 69972 1346 1346
+terminal sym 288 rows 1346 capacity 1346 orbits 848
+terminal 12 0 rows 848 tests 848 live 0
+k10-12/checkpoints/23-12-2-8-m31-phase-table
+terminal 135225 5252122 806237356 73793 73793 1352 1352
+terminal sym 288 rows 1352 capacity 1352 orbits 801
+terminal 12 0 rows 801 tests 801 live 0
+k10-12/checkpoints/23-12-3-8-m31-phase-table
+terminal 122560 4063838 687002222 65792 65792 1073 1073
+terminal sym 288 rows 1073 capacity 1073 orbits 722
+terminal 12 0 rows 722 tests 722 live 0
+k10-12/checkpoints/23-12-4-8-m31-phase-table
+terminal 123380 4836248 759457648 63812 63812 1181 1181
+terminal sym 288 rows 1181 capacity 1181 orbits 777
+terminal 12 0 rows 777 tests 777 live 0
+k10-12/checkpoints/23-12-5-8-m31-phase-table
+terminal 135572 4873432 833161022 74185 74185 1222 1222
+terminal sym 288 rows 1222 capacity 1222 orbits 759
+terminal 12 0 rows 759 tests 759 live 0
+k10-12/checkpoints/23-12-6-8-m31-phase-table
+terminal 129128 4802728 766529023 72312 72312 1060 1060
+terminal sym 288 rows 1060 capacity 1060 orbits 706
+terminal 12 0 rows 706 tests 706 live 0
+k10-12/checkpoints/23-12-7-8-m31-phase-table
+terminal 142218 4784304 865212975 72520 72520 1390 1390
+terminal sym 288 rows 1390 capacity 1390 orbits 794
+terminal 12 0 rows 794 tests 794 live 0

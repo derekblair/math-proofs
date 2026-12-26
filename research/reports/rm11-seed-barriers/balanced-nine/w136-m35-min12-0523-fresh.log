@@ -1,0 +1,12 @@
+ordinary 1099 orbit rows 2074550 tests 2521617
+chart 437 3 p 0 orbits 213 tests 22
+chart 437 3 p 1 orbits 213 tests 98
+chart 437 3 p 2 orbits 213 tests 190
+chart 437 3 p 3 orbits 213 tests 193
+chart 437 3 p 4 orbits 213 tests 193
+chart 437 3 p 5 orbits 213 tests 143
+chart 437 5 p 0 orbits 30931 tests 1001
+chart 437 5 p 1 orbits 30931 tests 6809
+chart 437 5 p 2 orbits 30931 tests 20227
+chart 437 5 p 3 orbits 30931 tests 28127
+terminal 1101 orbit rows 2105694 tests 2578620 survivors 0

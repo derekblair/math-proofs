@@ -1,0 +1,52 @@
+cut-8-6-3-10-0-1.log
+terminal 4249768 128252912 11427948649 167121 167121 0 0
+terminal sym 120 rows 0 capacity 0 orbits 0
+terminal 12 0 rows 0 tests 0 live 0
+cut-8-6-5-10-0-1.log
+terminal 696116 97459533 5575167917 0 0 0 0
+terminal sym 720 rows 0 capacity 0 orbits 0
+terminal 12 0 rows 0 tests 0 live 0
+cut-8-7-0-11-0-8.log
+terminal 11583 88644535 1039479123 42943 42943 870 870
+terminal sym 5040 rows 870 capacity 870 orbits 278
+terminal 12 0 rows 278 tests 281 live 0
+cut-8-7-0-11-1-8.log
+terminal 9894 87368297 848178237 35904 35904 1076 1076
+terminal sym 5040 rows 1076 capacity 1076 orbits 294
+terminal 12 0 rows 294 tests 298 live 0
+cut-8-7-0-11-2-8.log
+terminal 9248 78857024 802711628 33747 33747 659 659
+terminal sym 5040 rows 659 capacity 659 orbits 243
+terminal 12 0 rows 243 tests 246 live 0
+cut-8-7-0-11-3-8.log
+terminal 10423 86094382 974837417 50548 50548 1234 1234
+terminal sym 5040 rows 1234 capacity 1234 orbits 348
+terminal 12 0 rows 348 tests 353 live 0
+cut-8-7-0-11-4-8.log
+terminal 10220 74831196 821149622 29102 29102 552 552
+terminal sym 5040 rows 552 capacity 552 orbits 230
+terminal 12 0 rows 230 tests 234 live 0
+cut-8-7-0-11-5-8.log
+terminal 8745 66735862 688619890 33774 33774 634 634
+terminal sym 5040 rows 634 capacity 634 orbits 262
+terminal 12 0 rows 262 tests 264 live 0
+cut-8-7-0-11-6-8.log
+terminal 10619 85402255 980824888 44664 44664 817 817
+terminal sym 5040 rows 817 capacity 817 orbits 257
+terminal 12 0 rows 257 tests 259 live 0
+cut-8-7-0-11-7-8.log
+terminal 11962 88426086 1126739660 48138 48138 1196 1196
+terminal sym 5040 rows 1196 capacity 1196 orbits 320
+terminal 12 0 rows 320 tests 325 live 0
+cut-9-6-2-10-0-1.log
+terminal 674926 29754980 538019241 20988 20988 0 0
+terminal sym 144 rows 0 capacity 0 orbits 0
+terminal 12 0 rows 0 tests 0 live 0
+cut-9-6-3-10-0-1.log
+terminal 12011556 60437866 27311117077 0 0 0 0
+terminal sym 24 rows 0 capacity 0 orbits 0
+terminal 12 0 rows 0 tests 0 live 0
+cut-9-6-5-10-0-1.log
+terminal 1811696 70259647 3600519387 0 0 0 0
+terminal sym 192 rows 0 capacity 0 orbits 0
+terminal 12 0 rows 0 tests 0 live 0

@@ -1,0 +1,15 @@
+moment live [((6, 6), 1), ((6, 8), 5), ((6, 10), 17), ((7, 6), 1), ((7, 7), 1), ((7, 8), 2), ((7, 9), 2), ((7, 10), 3)]
+r7-j0-k9-opp.log terminal 10 0 rows 2 tests 3 live 0
+opp-lite-1-6.log terminal 10 0 rows 0 tests 0 live 0
+opp-lite-1-8.log terminal 10 0 rows 27 tests 38 live 0
+r7-j1-k10-opp.log terminal 10 0 rows 24 tests 24 live 0
+opp-lite-2-7.log terminal 10 0 rows 16 tests 17 live 0
+r7-j2-k9-opp.log terminal 10 0 rows 67 tests 75 live 0
+opp-lite-3-8.log terminal 10 0 rows 0 tests 0 live 0
+r7-j3-k10-opp.log terminal 10 0 rows 0 tests 0 live 0
+r7-j4-k10-opp.log terminal 10 0 rows 0 tests 0 live 0
+r6-3-opp.log terminal 10 0 rows 0 tests 0 live 0
+r6-5-opp.log terminal 10 0 rows 484 tests 484 live 0
+r6-7-opp.log terminal 10 0 rows 0 tests 0 live 0
+r6-8-opp.log terminal 10 0 rows 53 tests 53 live 0
+terminal rank6 537 537 rank7 136 157 survivors 0

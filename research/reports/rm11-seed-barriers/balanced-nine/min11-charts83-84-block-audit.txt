@@ -1,0 +1,34 @@
+chart-k 83-11
+residue 0
+terminal 29 blocks; rows 229618 tests 243343 live 0
+residue 1
+terminal 29 blocks; rows 233715 tests 247328 live 0
+residue 2
+terminal 28 blocks; rows 226390 tests 239830 live 0
+residue 3
+terminal 28 blocks; rows 224324 tests 237226 live 0
+residue 4
+terminal 30 blocks; rows 241772 tests 256445 live 0
+residue 5
+terminal 30 blocks; rows 241612 tests 256233 live 0
+residue 6
+terminal 29 blocks; rows 236372 tests 250841 live 0
+residue 7
+terminal 30 blocks; rows 238077 tests 252851 live 0
+chart-k 84-10
+residue 0
+terminal 1 blocks; rows 148 tests 152 live 0
+residue 1
+terminal 1 blocks; rows 282 tests 288 live 0
+residue 2
+terminal 1 blocks; rows 223 tests 228 live 0
+residue 3
+terminal 1 blocks; rows 127 tests 130 live 0
+residue 4
+terminal 1 blocks; rows 231 tests 241 live 0
+residue 5
+terminal 1 blocks; rows 195 tests 205 live 0
+residue 6
+terminal 1 blocks; rows 120 tests 122 live 0
+residue 7
+terminal 1 blocks; rows 182 tests 187 live 0

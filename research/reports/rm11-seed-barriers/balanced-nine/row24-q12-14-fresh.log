@@ -1,0 +1,4 @@
+generic-24 weight 83 basis [1, 2, 4, 8, 16, 32, 64] targets [9, 16, 4, 16] groups 3 symmetries 144
+generic-24 number of profiles [(21, 11), (20, 85), (19, 193), (18, 558), (17, 659), (16, 591), (15, 589), (14, 1336), (13, 1487), (12, 1462), (11, 909), (10, 527), (9, 199), (8, 126), (7, 12), (6, 0)]
+blocked 1646
+VERIFIED 4285 profiles accounted for; 24 fresh exact solver runs

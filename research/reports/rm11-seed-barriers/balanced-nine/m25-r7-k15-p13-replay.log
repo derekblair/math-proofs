@@ -1,0 +1,45 @@
+7 0 5040 1996 128 0
+total representatives 128
+In file included from stage-2202/package/M25OppositeMeanPilot.cpp:2:
+stage-2202/package/mean31-quotient.inc: In function ‘int OldInputDriver(int, char**)’:
+stage-2202/package/mean31-quotient.inc:1814:1: warning: control reaches end of non-void function [-Wreturn-type]
+ 1814 | }
+      | ^
+In file included from stage-2202/package/M25OppositeMeanPlain.cpp:2:
+stage-2202/package/mean31-quotient.inc: In function ‘int OldInputDriver(int, char**)’:
+stage-2202/package/mean31-quotient.inc:1814:1: warning: control reaches end of non-void function [-Wreturn-type]
+ 1814 | }
+      | ^
+0-13-0-31-0-r0 14 2985
+Sealed 0-13-0-31-0-r0: 13858
+0-13-0-79-0-r0 40 4956
+Sealed 0-13-0-79-0-r0: 40409
+1-13-1-31-0-r0 14 8105
+Sealed 1-13-1-31-0-r0: 14026
+1-13-1-79-0-r0 41 19774
+Sealed 1-13-1-79-0-r0: 41013
+2-13-0-1-0-r0 9 5193
+Sealed 2-13-0-1-0-r0: 8831
+2-13-0-64-0-r0 2 2166
+Sealed 2-13-0-64-0-r0: 1719
+2-13-2-31-0-r0 14 21324
+Sealed 2-13-2-31-0-r0: 14069
+2-13-2-79-0-r0 41 59941
+Sealed 2-13-2-79-0-r0: 41042
+fixed-0-13-0-31-0.log: OK
+fixed-0-13-0-79-0.log: OK
+fixed-1-13-1-31-0.log: OK
+fixed-1-13-1-79-0.log: OK
+fixed-2-13-0-1-0.log: OK
+fixed-2-13-0-64-0.log: OK
+fixed-2-13-2-31-0.log: OK
+fixed-2-13-2-79-0.log: OK
+k15-mod-0-13-0-31-0.pins: OK
+k15-mod-0-13-0-79-0.pins: OK
+k15-mod-1-13-1-31-0.pins: OK
+k15-mod-1-13-1-79-0.pins: OK
+k15-mod-2-13-0-1-0.pins: OK
+k15-mod-2-13-0-64-0.pins: OK
+k15-mod-2-13-2-31-0.pins: OK
+k15-mod-2-13-2-79-0.pins: OK
+COUNT15_P13_BLOCK_REPLAY_PASSED

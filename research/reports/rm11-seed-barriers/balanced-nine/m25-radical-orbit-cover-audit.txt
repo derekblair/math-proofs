@@ -1,0 +1,2 @@
+rank-five class 0 k=12: all 2 orbit slots closed
+rank-five class 2 k=14: all 16 orbit slots closed

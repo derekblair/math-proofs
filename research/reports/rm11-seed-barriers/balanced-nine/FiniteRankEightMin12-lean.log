@@ -1,0 +1,18 @@
+Lean 4.35.0 (arm64-apple-darwin24.6.0, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc)
+Standalone matrix file; lean --stdin --trust=0 -DwarningAsError=true; exit 0
+'RankEightMin12.firstBlock' depends on axioms: [propext]
+'RankEightMin12.selectedStats' depends on axioms: [propext]
+'RankEightMin12.matrixCertificate' depends on axioms: [propext]
+Standalone enumeration file; lean --stdin --trust=0 -DwarningAsError=true; exit 0
+'RankEightMin12.firstBlock' depends on axioms: [propext]
+'RankEightMin12.selectedStats' depends on axioms: [propext]
+'RankEightMin12.block_7' depends on axioms: [propext]
+'RankEightMin12.block_15' depends on axioms: [propext]
+'RankEightMin12.block_23' depends on axioms: [propext]
+'RankEightMin12.block_31' depends on axioms: [propext]
+'RankEightMin12.block_39' depends on axioms: [propext]
+'RankEightMin12.block_47' depends on axioms: [propext]
+'RankEightMin12.block_55' depends on axioms: [propext]
+'RankEightMin12.block_63' depends on axioms: [propext]
+'RankEightMin12.inverseFailure' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RankEightMin12.nibbleWeightChecked' depends on axioms: [propext]

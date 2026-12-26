@@ -1,0 +1,9 @@
+# An even 27-point spectrum cannot have exactly two weight-18 directions
+
+Let S be 27 distinct points in binary dimension eight, with every nonzero linear evaluation of weight in {10,12,14,16,18}. Exactly two forms of weight 18 are impossible. For the thirteen-correction half-distance-160 branch of [balanced nine-variable nonlinearity 242](https://arxiv.org/html/2610.17897v2#S4), this rules out exactly two nine-site cuts at every correction rank. Together with the earlier spectral exclusions, original correction ranks 4, 7, 8 and 9 now require exactly one nine-site cut. The conjecture is open and this result is not yet verified in Lean.
+
+Two distinct nonzero binary forms are independent. Extend them to a four-dimensional form subspace U with high forms 1 and 2, all others in {10,12,14,16}. Sum constraints and exact integer Walsh inversion give 410,824 distinct projected fiber vectors over 16,347,332 eligible normalized weight assignments. It suffices to act by the 192 invertible linear maps preserving the unordered pair {1,2}: the fiber vector uniquely determines the high directions of U, so any transformation mapping between two enumerated vectors preserves that pair. The resulting 2,849 quotient orbits cover all 410,824 vectors exactly.
+
+Outside U, every residual character has the usual 16-point quotient palette {−5,−1,3,7}. The exact row generator enumerates 19,474,904 signed entries before squaring and energy filtering, with 18 samples independently checked by direct Walsh transformation. The [simultaneous exact reconstruction](D160-W13-THREE-NINE-CUTS-EXCLUDED.md) finds no signed lift in any orbit. Three disjoint shards account for every orbit.
+
+Decode [the replay bundle](w13-two-normals-excluded-1442.tar.gz.b64), unpack, and run `bash replay.sh` with C++20 and Python 3. It reconstructs the fiber sizes, stabilizer orbits, row inventories and exact signed decisions.

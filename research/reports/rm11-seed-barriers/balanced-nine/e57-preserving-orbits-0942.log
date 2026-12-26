@@ -1,0 +1,4 @@
+classes [12] permutations 479001600
+accepted partial maps 2029
+automorphisms 192 retained 3864 orbits 27
+orbit-size histogram [(24, 1), (48, 2), (96, 9), (192, 15)]

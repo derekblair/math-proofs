@@ -1,0 +1,17 @@
+# At half-distance 160, eleven corrections allow no nine-site cut
+
+For [Lou–Xu–Wang's balanced nine-variable nonlinearity 242 problem](https://arxiv.org/html/2610.17897v2#S4), [the preceding bound](D160-W11-ORIGINAL-CORRECTION-RANK-SEVEN-EXCLUDED.md) leaves original correction affine ranks at most six in the eleven-correction case. This note excludes a nine-site cut throughout those remaining ranks. The ten-site case, the full half-distance endpoint, and the original open problem are not settled in this note. This is exact computation with a written reduction, not Lean verification.
+
+## Extracting a five-flat from a nine-site cut
+
+A nine-site cut requires at least three collapsed pairs of original corrections. Since the points in each pair have difference equal to the selected cut direction, the kernel of the map to the local seven-dimensional chart intersects the affine direction space of the original correction set in at least one dimension. Hence the projected correction set lies in an affine five-flat, even if the original correction rank is six. There are at most five collapsed pairs among eleven points, leaving at most eight distinct projected positions. Only the occupied local positions are enumerated here; some collapsed pairs may be visible only in the other chart.
+
+Let T(y) be the signed Walsh transform of the occupied local positions, of size k. If their coordinates lie in the affine five-flat c+L, then T(y+u)=(-1)^{u·c}T(y) for every u in any two-plane inside the annihilator L^⊥. Enumerate all 2,667 two-planes and their four offset characters. For each of the 32 cosets of a chosen plane, intersect the four scalar Walsh palette/parity domains with the required sign changes. If these intersections are nonempty, the squares of a choice of representative values must sum to 32k by Parseval. A finite bitset sum performs this necessary test exactly. Also require the opposite radical half to contain enough centered zeros for the proposed pair budget. No equality between the number of total and locally occupied pairs is assumed.
+
+## Exhaustive residual checks
+
+The low side has nine distinct points and thus rank at least four. The affine relation-column generator produces all 57 signed charts up to equivalence at ranks four through seven. The plane/Parseval test leaves 29,068 rows with their possible local count, parity, plane, offset and largest pair cap. No chart of rank four passes. Project the surviving rows onto their signed chart, local count and exact total pair count; there are 26 distinct groups. Discarding the plane and offset at this stage only enlarges the exact point search.
+
+Twenty-five groups terminate with zero opposite mean budgets after checking the known projected local support rank and signed point-and-phase constraints. The last group has eight occupied positions and three total pairs, so those eight positions are the whole projected correction set. Its signed extras are 15+, 51+, and its centered weight is 72. The zero-XOR quotient replay checks the only valid affine flag and all four numbers of occupied pairs at projected rank at most five. All four have zero opposite budgets. The exact replay does not use any claim that a position selected at an opposite-mean leaf must be an original correction position for its rank filters.
+
+Decode and unpack [the replay](w11-lowrank-nine-1732.tar.gz.b64), then run `bash replay.sh` with C++20 and Python 3. No timeout contributes to the exclusion.

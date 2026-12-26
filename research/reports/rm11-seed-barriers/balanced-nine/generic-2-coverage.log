@@ -1,0 +1,4 @@
+generic-2 weight 86 basis [1, 8, 2, 4, 16, 32, 64] targets [9, 11, 11, 11] groups 2 symmetries 36
+generic-2 number of profiles [(21, 14), (20, 35), (19, 168), (18, 335), (17, 487), (16, 506), (15, 292), (14, 122), (13, 31), (12, 10), (11, 6), (10, 2), (9, 0), (8, 0), (7, 0), (6, 0)]
+clean masks 192; unsigned masks 96; phase trials 384; matches 0
+RECORDED orbit 2: 2007 generic profiles; 10224 phase trials

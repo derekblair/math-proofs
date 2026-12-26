@@ -1,0 +1,2 @@
+residue 31
+terminal 56 blocks; rows 453882 tests 508985 live 0

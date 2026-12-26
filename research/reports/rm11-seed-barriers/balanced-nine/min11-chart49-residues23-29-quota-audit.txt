@@ -1,0 +1,7 @@
+k10-12/checkpoints/49-11-23-32-m31-right-three-planes/sealed/pins rows 680455 tests 727218 quota 132925 594293
+k10-12/checkpoints/49-11-24-32-m31-right-three-planes/sealed/pins rows 686605 tests 735188 quota 136564 598624
+k10-12/checkpoints/49-11-25-32-m31-right-three-planes/sealed/pins rows 679843 tests 726033 quota 125452 600581
+k10-12/checkpoints/49-11-26-32-m31-right-three-planes/sealed/pins rows 692205 tests 739815 quota 132284 607531
+k10-12/checkpoints/49-11-27-32-m31-right-three-planes/sealed/pins rows 685550 tests 734136 quota 136490 597646
+k10-12/checkpoints/49-11-28-32-m31-right-three-planes/sealed/pins rows 689237 tests 736563 quota 131823 604740
+k10-12/checkpoints/49-11-29-32-m31-right-three-planes/sealed/pins rows 684816 tests 733533 quota 136622 596911

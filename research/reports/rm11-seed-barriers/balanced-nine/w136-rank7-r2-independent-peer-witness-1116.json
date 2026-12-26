@@ -1,0 +1,51 @@
+{
+  "case": "unsigned projection only",
+  "reference_row": 203,
+  "peer_singletons": [
+    0,
+    32,
+    34,
+    36,
+    38,
+    45,
+    47,
+    49,
+    51,
+    73,
+    75,
+    84,
+    86,
+    89,
+    91,
+    92,
+    94,
+    96,
+    97,
+    98,
+    99
+  ],
+  "peer_doubletons": [
+    2,
+    3,
+    6,
+    10,
+    18,
+    28
+  ],
+  "checked_linear_map_basis_columns": [
+    2,
+    1,
+    72,
+    99,
+    86,
+    8,
+    15
+  ],
+  "walsh_count": {
+    "-7": 34,
+    "-3": 16,
+    "1": 31,
+    "5": 16,
+    "9": 30
+  }
+}

@@ -1,0 +1,32 @@
+31.points min directions 54 axes 2 3 5 8 17 32 65 128
+31.z0.points min directions 42 axes 2 3 5 8 17 32 64 128
+32.points min directions 54 axes 1 2 4 8 16 32 64 128
+32.z0.points min directions 42 axes 1 2 6 8 16 32 64 128
+37.points min directions 54 axes 1 3 5 9 16 32 72 128
+37.z0.points min directions 42 axes 2 3 5 10 16 32 65 128
+42.points min directions 54 axes 1 3 4 8 16 32 64 128
+42.z0.points min directions 42 axes 2 3 7 8 18 32 64 128
+46.points min directions 54 axes 1 3 6 8 16 32 66 128
+46.z0.points min directions 42 axes 2 3 4 8 16 32 72 128
+56.points min directions 54 axes 1 2 4 12 16 33 64 128
+56.z0.points min directions 42 axes 3 5 7 9 18 37 64 128
+72.points min directions 54 axes 1 2 7 12 16 32 64 128
+72.z0.points min directions 42 axes 1 2 12 16 27 32 64 128
+74.points min directions 54 axes 6 9 11 12 18 32 65 128
+74.z0.points min directions 42 axes 4 5 6 10 17 32 67 128
+31.points count 28 26 terminal 16777216 ten 0
+31.z0.points count 31 1 terminal 16777216 ten 0
+32.points count 25 5 terminal 16777216 ten 0
+32.z0.points count 31 1 terminal 16777216 ten 0
+37.points count 25 1 terminal 16777216 ten 0
+37.z0.points count 31 1 terminal 16777216 ten 0
+42.points count 25 3 terminal 16777216 ten 0
+42.z0.points count 31 1 terminal 16777216 ten 0
+46.points count 28 37 terminal 16777216 ten 0
+46.z0.points count 31 3 terminal 16777216 ten 0
+56.points count 25 1 terminal 16777216 ten 0
+56.z0.points count 31 3 terminal 16777216 ten 0
+72.points count 25 4 terminal 16777216 ten 0
+72.z0.points count 31 3 terminal 16777216 ten 0
+74.points count 25 4 terminal 16777216 ten 0
+74.z0.points count 31 2 terminal 16777216 ten 0

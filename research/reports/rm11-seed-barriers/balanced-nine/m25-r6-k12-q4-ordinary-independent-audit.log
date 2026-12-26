@@ -1,0 +1,2 @@
+budgets [((60, 4, 1), 10), ((60, 6, 2), 10)]
+rows 1943 calls 3476 nonnegative_even 4283 affine_parity 4283 energy 4283 ordinary 4697 scalar 20 raw_subsets 505514950

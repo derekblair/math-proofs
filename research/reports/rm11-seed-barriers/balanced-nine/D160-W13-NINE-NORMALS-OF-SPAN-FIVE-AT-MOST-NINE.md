@@ -1,0 +1,11 @@
+# Nine-site normals of span five number at most nine
+
+For 27 distinct points of binary dimension eight with nonzero linear weights in {10,12,14,16,18}, a weight-18 set of span at most five has at most nine forms. This lowers the [previous cap of ten](D160-W13-NINE-NORMALS-OF-SPAN-FIVE-AT-MOST-TEN.md) and the cap on the ten-cut case at original correction rank five for the thirteen-correction branch of [balanced nine-variable nonlinearity 242](https://arxiv.org/html/2610.17897v2#S4). This is an exact computer-assisted exclusion, not a Lean proof.
+
+Suppose there are ten high forms. Their span must be five by the four-dimensional bound. Write five independent high forms as the basis, enumerate the other five, and reject any five high forms in a three-space. There are 1,713 normalized presentations. Changing to every ordered basis chosen from the set gives a canonical label under all linear coordinate changes, leaving seven orbits.
+
+For each orbit choose a projected point z hit by as many of the high forms as possible. There are eight, nine, or ten high forms in that odd coset. The pair differences for x and x+z are obtained from the odd forms alone. Enumerate every bounded pair-sum allocation compatible with these differences, and require exact even-form weights: 18 for listed high forms, 10 to 16 for the others. Across all seven normal orbits the inversion enumerates 176,128 odd assignments and retains 1,729 mass occurrences. Two of the normal orbits have zero compatible masses.
+
+Now forget the pair differences, retaining only the pair totals in the four-dimensional quotient along z. For each of the three possible high-odd counts, reduce these masses by its invertible linear group. There are 26, 25, and 20 mass orbits for counts eight, nine, and ten. Exactly one residual character then has that number of −9 entries, and all other entries and other residual rows have the standard palette. Allow every such signed lift, even if its exceptional differences do not match the one from which the mass was discovered. This relaxation preserves every actual candidate. The exact reconstruction rejects all 71 orbits.
+
+Decode [the adjacent replay bundle](w13-spanfive-ten-excluded-1502.tar.gz.b64), unpack, and run `bash replay.sh` with C++20 and Python 3.

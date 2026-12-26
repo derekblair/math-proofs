@@ -1,0 +1,12 @@
+direct two-transform menu controls 5000
+excluded 8 6 1 10 88
+excluded 8 6 2 10 94
+excluded 8 6 4 12 58
+excluded 8 7 0 3 85
+excluded 9 6 1 10 84
+excluded 9 6 6 10 96
+excluded 9 6 7 12 78
+excluded 9 6 9 10 84
+excluded 9 6 10 8 66
+whole chart classes excluded [(8, 6, 4), (9, 6, 7)]
+terminal 60 9 2 2557 98207

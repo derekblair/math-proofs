@@ -1,0 +1,4 @@
+Lean v4.34.1 (5045d0056413266e57c625dcd7c365b10e377c52), --trust=0, warningAsError=true; exit 0
+'ZeroMassEmptyRadicalPair.incompatible' depends on axioms: [propext]
+'ZeroMassEmptyRadicalPair.pointwise_zero' depends on axioms: [propext, Quot.sound]
+'ZeroMassEmptyRadicalPair.lonePositiveAffine' depends on axioms: [propext]

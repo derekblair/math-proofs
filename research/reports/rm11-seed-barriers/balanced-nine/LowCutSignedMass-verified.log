@@ -1,0 +1,4 @@
+Lean v4.34.1 (5045d0056413266e57c625dcd7c365b10e377c52), --trust=0, warningAsError=true; exit 0
+'LowCutSignedMass.flatArithmetic' depends on axioms: [propext]
+'LowCutSignedMass.nineArithmetic' does not depend on any axioms
+'LowCutSignedMass.pin_nonnegative' depends on axioms: [propext, Quot.sound]

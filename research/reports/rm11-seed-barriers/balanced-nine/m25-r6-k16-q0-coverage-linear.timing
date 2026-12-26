@@ -1,0 +1,5 @@
+linear-map checks 22466160; quotient misses 19960039; raw quotient buckets 827580; exact shear systems 5552229
+
+real	0m13.100s
+user	0m12.666s
+sys	0m0.350s

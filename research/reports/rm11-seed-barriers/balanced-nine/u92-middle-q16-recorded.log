@@ -1,0 +1,393 @@
+solver lazy
+phase-test 0 shared-parity 0 full 0
+q 16 w 14 14 13 13 cost 1 1 2 2 order 0123 topology 6 layouts 220985856 pair 7128576 triple 61056 needed 0 four 0
+solver lazy
+phase-test 0 shared-parity 0 full 0
+q 16 w 14 14 13 13 cost 1 1 5 2 order 0132 topology 6 layouts 220985856 pair 7128576 triple 61056 needed 0 four 0
+solver lazy
+phase-test 0 shared-parity 0 full 0
+q 16 w 14 14 13 13 cost 1 1 5 5 order 0123 topology 6 layouts 220985856 pair 7128576 triple 61056 needed 0 four 0
+solver lazy
+phase-test 0 shared-parity 0 full 0
+q 16 w 14 14 13 13 cost 1 1 8 2 order 0132 topology 6 layouts 220985856 pair 7128576 triple 61056 needed 0 four 0
+solver lazy
+phase-test 0 shared-parity 0 full 0
+q 16 w 14 14 13 13 cost 4 1 2 2 order 1230 topology 6 layouts 220985856 pair 5760 triple 0 needed 0 four 0
+solver lazy
+phase-test 0 shared-parity 0 full 0
+q 16 w 14 14 13 13 cost 4 1 5 2 order 1302 topology 6 layouts 220985856 pair 5760 triple 0 needed 0 four 0
+solver affine
+phase-test 0 shared-parity 0 full 0
+q 16 w 14 14 13 13 cost 4 4 2 2 order 2301 topology 6 layouts 18744336 pair 629136 triple 12942 needed 0 four 0
+solver lazy
+phase-test 0 shared-parity 0 full 0
+q 16 w 14 14 13 13 cost 7 1 2 2 order 1230 topology 6 layouts 220985856 pair 5760 triple 0 needed 0 four 0
+solver lazy
+phase-test 0 shared-parity 0 full 0
+q 16 w 14 14 14 12 cost 1 1 1 3 order 0123 topology 3 layouts 128314368 pair 0 triple 0 needed 0 four 0
+solver lazy
+phase-test 0 shared-parity 0 full 0
+q 16 w 14 14 14 12 cost 1 1 1 6 order 0123 topology 3 layouts 128314368 pair 0 triple 0 needed 0 four 0
+solver lazy
+phase-test 0 shared-parity 0 full 0
+q 16 w 14 14 14 12 cost 1 1 1 9 order 0123 topology 3 layouts 128314368 pair 0 triple 0 needed 0 four 0
+solver lazy
+phase-test 0 shared-parity 0 full 0
+q 16 w 14 14 14 12 cost 4 1 1 3 order 1230 topology 3 layouts 128314368 pair 0 triple 0 needed 0 four 0
+solver lazy
+phase-test 0 shared-parity 0 full 0
+q 16 w 14 14 14 12 cost 4 1 1 6 order 1203 topology 3 layouts 128314368 pair 0 triple 0 needed 0 four 0
+solver lazy
+phase-test 0 shared-parity 0 full 0
+q 16 w 14 14 14 12 cost 4 4 1 3 order 2301 topology 3 layouts 128314368 pair 68544 triple 0 needed 0 four 0
+solver lazy
+phase-test 0 shared-parity 0 full 0
+q 16 w 14 14 14 12 cost 7 1 1 3 order 1230 topology 3 layouts 128314368 pair 0 triple 0 needed 0 four 0
+solver lazy
+phase-test 0 shared-parity 0 full 0
+q 16 w 15 13 13 13 cost 3 2 2 2 order 1230 topology 3 layouts 1828479744 pair 1684224 triple 9216 needed 0 four 0
+solver lazy
+phase-test 0 shared-parity 0 full 0
+q 16 w 15 13 13 13 cost 3 5 2 2 order 2301 topology 3 layouts 1828479744 pair 1684224 triple 9216 needed 0 four 0
+solver lazy
+phase-test 0 shared-parity 0 full 0
+q 16 w 15 13 13 13 cost 6 2 2 2 order 1230 topology 3 layouts 1828479744 pair 1684224 triple 9216 needed 0 four 0
+solver lazy
+phase-test 0 shared-parity 0 full 0
+q 16 w 15 14 13 12 cost 3 1 2 3 order 1203 topology 3 layouts 78414336 pair 2880 triple 0 needed 0 four 0
+solver lazy
+phase-test 0 shared-parity 0 full 0
+q 16 w 15 14 13 12 cost 3 1 2 6 order 1203 topology 3 layouts 78414336 pair 2880 triple 0 needed 0 four 0
+solver lazy
+phase-test 0 shared-parity 0 full 0
+q 16 w 15 14 13 12 cost 3 1 5 3 order 1032 topology 3 layouts 78414336 pair 3037632 triple 8448 needed 0 four 0
+solver lazy
+phase-test 0 shared-parity 0 full 0
+q 16 w 15 14 13 12 cost 3 4 2 3 order 2031 topology 3 layouts 1117404288 pair 2802240 triple 0 needed 0 four 0
+solver lazy
+phase-test 0 shared-parity 0 full 0
+q 16 w 15 14 13 12 cost 6 1 2 3 order 1230 topology 3 layouts 78414336 pair 2880 triple 0 needed 0 four 0
+solver lazy
+phase-test 0 shared-parity 0 full 0
+q 16 w 15 14 14 11 cost 3 1 1 1 order 1230 topology 1 layouts 21385728 pair 0 triple 0 needed 0 four 0
+solver lazy
+phase-test 0 shared-parity 0 full 0
+q 16 w 15 14 14 11 cost 3 1 1 4 order 1203 topology 1 layouts 21385728 pair 0 triple 0 needed 0 four 0
+solver lazy
+phase-test 0 shared-parity 0 full 0
+q 16 w 15 14 14 11 cost 3 1 1 7 order 1203 topology 1 layouts 21385728 pair 0 triple 0 needed 0 four 0
+solver lazy
+phase-test 0 shared-parity 0 full 0
+q 16 w 15 14 14 11 cost 3 4 1 1 order 2301 topology 1 layouts 21385728 pair 0 triple 0 needed 0 four 0
+solver lazy
+phase-test 0 shared-parity 0 full 0
+q 16 w 15 14 14 11 cost 3 4 1 4 order 2013 topology 1 layouts 21385728 pair 22464 triple 0 needed 0 four 0
+solver lazy
+phase-test 0 shared-parity 0 full 0
+q 16 w 15 14 14 11 cost 3 4 4 1 order 3012 topology 1 layouts 19535040 pair 97920 triple 0 needed 0 four 0
+solver lazy
+phase-test 0 shared-parity 0 full 0
+q 16 w 15 14 14 11 cost 3 7 1 1 order 2301 topology 1 layouts 21385728 pair 0 triple 0 needed 0 four 0
+solver lazy
+phase-test 0 shared-parity 0 full 0
+q 16 w 15 14 14 11 cost 6 1 1 1 order 1230 topology 1 layouts 21385728 pair 0 triple 0 needed 0 four 0
+solver lazy
+phase-test 0 shared-parity 0 full 0
+q 16 w 15 14 14 11 cost 6 1 1 4 order 1230 topology 1 layouts 21385728 pair 0 triple 0 needed 0 four 0
+solver lazy
+phase-test 0 shared-parity 0 full 0
+q 16 w 15 14 14 11 cost 6 4 1 1 order 2310 topology 1 layouts 21385728 pair 0 triple 0 needed 0 four 0
+solver lazy
+phase-test 0 shared-parity 0 full 0
+q 16 w 15 14 14 11 cost 9 1 1 1 order 1230 topology 1 layouts 21385728 pair 0 triple 0 needed 0 four 0
+solver lazy
+phase-test 0 shared-parity 0 full 0
+q 16 w 15 14 14 14 cost 3 1 1 1 order 1230 topology 16 layouts 63883008 pair 4112640 triple 8448 needed 0 four 0
+solver lazy
+phase-test 0 shared-parity 0 full 0
+q 16 w 15 14 14 14 cost 3 4 1 1 order 2301 topology 16 layouts 63883008 pair 4112640 triple 8448 needed 0 four 0
+solver lazy
+phase-test 0 shared-parity 0 full 0
+q 16 w 15 14 14 14 cost 3 4 4 1 order 3012 topology 16 layouts 63883008 pair 4102176 triple 0 needed 0 four 0
+solver lazy
+phase-test 0 shared-parity 0 full 0
+q 16 w 15 14 14 14 cost 3 7 1 1 order 2301 topology 16 layouts 63883008 pair 4112640 triple 8448 needed 0 four 0
+solver lazy
+phase-test 0 shared-parity 0 full 0
+q 16 w 15 14 14 14 cost 6 1 1 1 order 1230 topology 16 layouts 63883008 pair 4112640 triple 8448 needed 0 four 0
+solver lazy
+phase-test 0 shared-parity 0 full 0
+q 16 w 15 14 14 14 cost 6 4 1 1 order 2310 topology 16 layouts 63883008 pair 4112640 triple 8448 needed 0 four 0
+solver lazy
+phase-test 0 shared-parity 0 full 0
+q 16 w 15 14 14 14 cost 9 1 1 1 order 1230 topology 16 layouts 63883008 pair 4112640 triple 8448 needed 0 four 0
+solver affine
+phase-test 2 shared-parity 0 full 0
+q 16 w 15 15 12 12 cost 3 3 3 3 order 0123 topology 3 layouts 36130185 pair 4275089 triple 70166 needed 0 four 0
+solver lazy
+phase-test 0 shared-parity 0 full 0
+q 16 w 15 15 13 11 cost 3 3 2 1 order 3201 topology 1 layouts 13023360 pair 0 triple 0 needed 0 four 0
+solver lazy
+phase-test 0 shared-parity 0 full 0
+q 16 w 15 15 13 11 cost 3 3 2 4 order 2013 topology 1 layouts 203164416 pair 286848 triple 0 needed 0 four 0
+solver lazy
+phase-test 0 shared-parity 0 full 0
+q 16 w 15 15 13 11 cost 3 3 5 1 order 3012 topology 1 layouts 13023360 pair 65280 triple 0 needed 0 four 0
+solver lazy
+phase-test 0 shared-parity 0 full 0
+q 16 w 15 15 13 11 cost 6 3 2 1 order 3210 topology 1 layouts 13023360 pair 0 triple 0 needed 0 four 0
+solver lazy
+phase-test 0 shared-parity 0 full 0
+q 16 w 15 15 14 13 cost 3 3 1 2 order 2301 topology 9 layouts 33449472 pair 0 triple 0 needed 0 four 0
+solver lazy
+phase-test 0 shared-parity 0 full 0
+q 16 w 15 15 14 13 cost 3 3 1 5 order 2013 topology 9 layouts 33449472 pair 1626432 triple 0 needed 0 four 0
+solver lazy
+phase-test 0 shared-parity 0 full 0
+q 16 w 15 15 14 13 cost 3 3 4 2 order 3012 topology 9 layouts 476654976 pair 1771968 triple 0 needed 0 four 0
+solver lazy
+phase-test 0 shared-parity 0 full 0
+q 16 w 15 15 14 13 cost 6 3 1 2 order 2310 topology 9 layouts 33449472 pair 0 triple 0 needed 0 four 0
+solver affine
+phase-test 0 shared-parity 0 full 0
+q 16 w 15 15 15 12 cost 3 3 3 3 order 0123 topology 1 layouts 8028930 pair 65156 triple 223 needed 0 four 0
+solver affine
+phase-test 46 shared-parity 0 full 0
+q 16 w 15 15 15 15 cost 3 3 3 3 order 0123 topology 13 layouts 5734950 pair 1359250 triple 2746 needed 0 four 0
+solver affine
+phase-test 0 shared-parity 0 full 0
+q 16 w 16 13 13 12 cost 2 2 2 3 order 0123 topology 1 layouts 4586400 pair 936 triple 0 needed 0 four 0
+solver affine
+phase-test 0 shared-parity 0 full 0
+q 16 w 16 13 13 12 cost 2 2 2 6 order 0123 topology 1 layouts 4586400 pair 936 triple 0 needed 0 four 0
+solver affine
+phase-test 0 shared-parity 0 full 0
+q 16 w 16 13 13 12 cost 2 5 2 3 order 0231 topology 1 layouts 4586400 pair 936 triple 0 needed 0 four 0
+solver affine
+phase-test 0 shared-parity 0 full 0
+q 16 w 16 13 13 12 cost 5 2 2 3 order 1230 topology 1 layouts 1813968 pair 408 triple 0 needed 0 four 0
+solver affine
+phase-test 0 shared-parity 0 full 0
+q 16 w 16 14 12 12 cost 2 1 3 3 order 1023 topology 1 layouts 334152 pair 2184 triple 0 needed 0 four 0
+solver affine
+phase-test 0 shared-parity 0 full 0
+q 16 w 16 14 12 12 cost 2 1 6 3 order 1032 topology 1 layouts 334152 pair 2184 triple 0 needed 0 four 0
+solver affine
+phase-test 0 shared-parity 0 full 0
+q 16 w 16 14 12 12 cost 2 4 3 3 order 0231 topology 1 layouts 3057600 pair 1440 triple 0 needed 0 four 0
+solver affine
+phase-test 0 shared-parity 0 full 0
+q 16 w 16 14 12 12 cost 5 1 3 3 order 1230 topology 1 layouts 334152 pair 255 triple 0 needed 0 four 0
+solver affine
+phase-test 0 shared-parity 0 full 0
+q 16 w 16 14 13 11 cost 2 1 2 1 order 1302 topology 1 layouts 167076 pair 0 triple 0 needed 0 four 0
+solver affine
+phase-test 0 shared-parity 0 full 0
+q 16 w 16 14 13 11 cost 2 1 2 4 order 1023 topology 1 layouts 167076 pair 1092 triple 0 needed 0 four 0
+solver affine
+phase-test 0 shared-parity 0 full 0
+q 16 w 16 14 13 11 cost 2 1 2 7 order 1023 topology 1 layouts 167076 pair 1092 triple 0 needed 0 four 0
+solver affine
+phase-test 0 shared-parity 0 full 0
+q 16 w 16 14 13 11 cost 2 1 5 1 order 1302 topology 1 layouts 167076 pair 0 triple 0 needed 0 four 0
+solver affine
+phase-test 0 shared-parity 0 full 0
+q 16 w 16 14 13 11 cost 2 1 5 4 order 1032 topology 1 layouts 167076 pair 1092 triple 0 needed 0 four 0
+solver affine
+phase-test 0 shared-parity 0 full 0
+q 16 w 16 14 13 11 cost 2 1 8 1 order 1302 topology 1 layouts 167076 pair 0 triple 0 needed 0 four 0
+solver affine
+phase-test 0 shared-parity 0 full 0
+q 16 w 16 14 13 11 cost 2 4 2 1 order 3021 topology 1 layouts 203490 pair 180 triple 0 needed 0 four 0
+solver affine
+phase-test 0 shared-parity 0 full 0
+q 16 w 16 14 13 11 cost 2 4 2 4 order 0213 topology 1 layouts 1528800 pair 312 triple 0 needed 0 four 0
+solver affine
+phase-test 0 shared-parity 0 full 0
+q 16 w 16 14 13 11 cost 2 4 5 1 order 3012 topology 1 layouts 203490 pair 180 triple 0 needed 0 four 0
+solver affine
+phase-test 0 shared-parity 0 full 0
+q 16 w 16 14 13 11 cost 2 7 2 1 order 3021 topology 1 layouts 203490 pair 180 triple 0 needed 0 four 0
+solver affine
+phase-test 0 shared-parity 0 full 0
+q 16 w 16 14 13 11 cost 5 1 2 1 order 1320 topology 1 layouts 167076 pair 0 triple 0 needed 0 four 0
+solver affine
+phase-test 0 shared-parity 0 full 0
+q 16 w 16 14 13 11 cost 5 1 2 4 order 1230 topology 1 layouts 167076 pair 12 triple 0 needed 0 four 0
+solver affine
+phase-test 0 shared-parity 0 full 0
+q 16 w 16 14 13 11 cost 5 1 5 1 order 1302 topology 1 layouts 167076 pair 0 triple 0 needed 0 four 0
+solver affine
+phase-test 0 shared-parity 0 full 0
+q 16 w 16 14 13 11 cost 5 4 2 1 order 3210 topology 1 layouts 203490 pair 0 triple 0 needed 0 four 0
+solver affine
+phase-test 0 shared-parity 0 full 0
+q 16 w 16 14 13 11 cost 8 1 2 1 order 1320 topology 1 layouts 167076 pair 0 triple 0 needed 0 four 0
+solver affine
+phase-test 0 shared-parity 0 full 0
+q 16 w 16 14 14 13 cost 2 1 1 2 order 1203 topology 4 layouts 347004 pair 0 triple 0 needed 0 four 0
+solver affine
+phase-test 0 shared-parity 0 full 0
+q 16 w 16 14 14 13 cost 2 1 1 5 order 1203 topology 4 layouts 347004 pair 0 triple 0 needed 0 four 0
+solver affine
+phase-test 0 shared-parity 0 full 0
+q 16 w 16 14 14 13 cost 2 1 1 8 order 1203 topology 4 layouts 347004 pair 0 triple 0 needed 0 four 0
+solver affine
+phase-test 0 shared-parity 0 full 0
+q 16 w 16 14 14 13 cost 2 4 1 2 order 2031 topology 4 layouts 347004 pair 2268 triple 0 needed 0 four 0
+solver affine
+phase-test 0 shared-parity 0 full 0
+q 16 w 16 14 14 13 cost 2 4 1 5 order 2013 topology 4 layouts 347004 pair 2268 triple 0 needed 0 four 0
+solver affine
+phase-test 0 shared-parity 0 full 0
+q 16 w 16 14 14 13 cost 2 4 4 2 order 0312 topology 4 layouts 3175200 pair 648 triple 0 needed 0 four 0
+solver affine
+phase-test 0 shared-parity 0 full 0
+q 16 w 16 14 14 13 cost 2 7 1 2 order 2031 topology 4 layouts 347004 pair 2268 triple 0 needed 0 four 0
+solver affine
+phase-test 0 shared-parity 0 full 0
+q 16 w 16 14 14 13 cost 5 1 1 2 order 1230 topology 4 layouts 347004 pair 0 triple 0 needed 0 four 0
+solver affine
+phase-test 0 shared-parity 0 full 0
+q 16 w 16 14 14 13 cost 5 1 1 5 order 1203 topology 4 layouts 347004 pair 0 triple 0 needed 0 four 0
+solver affine
+phase-test 0 shared-parity 0 full 0
+q 16 w 16 14 14 13 cost 5 4 1 2 order 2310 topology 4 layouts 347004 pair 0 triple 0 needed 0 four 0
+solver affine
+phase-test 0 shared-parity 0 full 0
+q 16 w 16 14 14 13 cost 8 1 1 2 order 1230 topology 4 layouts 347004 pair 0 triple 0 needed 0 four 0
+solver affine
+phase-test 0 shared-parity 0 full 0
+q 16 w 16 15 12 11 cost 2 3 3 1 order 3012 topology 1 layouts 101745 pair 90 triple 0 needed 0 four 0
+solver affine
+phase-test 0 shared-parity 0 full 0
+q 16 w 16 15 12 11 cost 2 3 3 4 order 0123 topology 1 layouts 764400 pair 13650 triple 0 needed 0 four 0
+solver affine
+phase-test 0 shared-parity 0 full 0
+q 16 w 16 15 12 11 cost 2 3 6 1 order 3012 topology 1 layouts 101745 pair 90 triple 0 needed 0 four 0
+solver affine
+phase-test 0 shared-parity 0 full 0
+q 16 w 16 15 12 11 cost 2 6 3 1 order 3021 topology 1 layouts 101745 pair 90 triple 0 needed 0 four 0
+solver affine
+phase-test 0 shared-parity 0 full 0
+q 16 w 16 15 12 11 cost 5 3 3 1 order 3120 topology 1 layouts 101745 pair 510 triple 0 needed 0 four 0
+solver affine
+phase-test 0 shared-parity 0 full 0
+q 16 w 16 15 13 13 cost 2 3 2 2 order 0231 topology 4 layouts 1842400 pair 376 triple 0 needed 0 four 0
+solver affine
+phase-test 0 shared-parity 0 full 0
+q 16 w 16 15 13 13 cost 2 3 5 2 order 0312 topology 4 layouts 1842400 pair 376 triple 0 needed 0 four 0
+solver affine
+phase-test 0 shared-parity 0 full 0
+q 16 w 16 15 13 13 cost 2 6 2 2 order 0231 topology 4 layouts 1842400 pair 376 triple 0 needed 0 four 0
+solver affine
+phase-test 0 shared-parity 0 full 0
+q 16 w 16 15 13 13 cost 5 3 2 2 order 2310 topology 4 layouts 728688 pair 125868 triple 1196 needed 0 four 0
+solver affine
+phase-test 0 shared-parity 0 full 0
+q 16 w 16 15 14 12 cost 2 3 1 3 order 2013 topology 1 layouts 83538 pair 546 triple 0 needed 0 four 0
+solver affine
+phase-test 0 shared-parity 0 full 0
+q 16 w 16 15 14 12 cost 2 3 1 6 order 2013 topology 1 layouts 83538 pair 546 triple 0 needed 0 four 0
+solver affine
+phase-test 0 shared-parity 0 full 0
+q 16 w 16 15 14 12 cost 2 3 4 3 order 0132 topology 1 layouts 764400 pair 13650 triple 0 needed 0 four 0
+solver affine
+phase-test 0 shared-parity 0 full 0
+q 16 w 16 15 14 12 cost 2 6 1 3 order 2031 topology 1 layouts 83538 pair 546 triple 0 needed 0 four 0
+solver affine
+phase-test 0 shared-parity 0 full 0
+q 16 w 16 15 14 12 cost 5 3 1 3 order 2130 topology 1 layouts 83538 pair 117 triple 0 needed 0 four 0
+solver affine
+phase-test 0 shared-parity 0 full 0
+q 16 w 16 15 15 14 cost 2 3 3 1 order 3012 topology 5 layouts 45900 pair 300 triple 0 needed 0 four 0
+solver affine
+phase-test 0 shared-parity 0 full 0
+q 16 w 16 15 15 14 cost 2 3 3 4 order 0123 topology 5 layouts 420000 pair 7500 triple 0 needed 0 four 0
+solver affine
+phase-test 0 shared-parity 0 full 0
+q 16 w 16 15 15 14 cost 2 6 3 1 order 3021 topology 5 layouts 45900 pair 300 triple 0 needed 0 four 0
+solver affine
+phase-test 0 shared-parity 0 full 0
+q 16 w 16 15 15 14 cost 5 3 3 1 order 3120 topology 5 layouts 45900 pair 5450 triple 0 needed 0 four 0
+solver affine
+phase-test 0 shared-parity 0 full 0
+q 16 w 16 16 11 11 cost 2 2 1 1 order 2301 topology 1 layouts 20349 pair 20349 triple 792 needed 0 four 0
+solver affine
+phase-test 0 shared-parity 0 full 0
+q 16 w 16 16 11 11 cost 2 2 4 1 order 3012 topology 1 layouts 20349 pair 18 triple 0 needed 0 four 0
+solver affine
+phase-test 0 shared-parity 0 full 0
+q 16 w 16 16 11 11 cost 2 2 4 4 order 0123 topology 1 layouts 152880 pair 152880 triple 2592 needed 0 four 0
+solver affine
+phase-test 0 shared-parity 0 full 0
+q 16 w 16 16 11 11 cost 2 2 7 1 order 3012 topology 1 layouts 20349 pair 18 triple 0 needed 0 four 0
+solver affine
+phase-test 0 shared-parity 0 full 0
+q 16 w 16 16 11 11 cost 5 2 1 1 order 2310 topology 1 layouts 20349 pair 20349 triple 792 needed 0 four 0
+solver affine
+phase-test 0 shared-parity 0 full 0
+q 16 w 16 16 11 11 cost 5 2 4 1 order 3120 topology 1 layouts 20349 pair 18 triple 0 needed 0 four 0
+solver affine
+phase-test 0 shared-parity 0 full 0
+q 16 w 16 16 11 11 cost 5 5 1 1 order 2301 topology 1 layouts 20349 pair 20349 triple 792 needed 0 four 0
+solver affine
+phase-test 0 shared-parity 0 full 0
+q 16 w 16 16 11 11 cost 8 2 1 1 order 2310 topology 1 layouts 20349 pair 20349 triple 792 needed 0 four 0
+solver affine
+phase-test 0 shared-parity 0 full 0
+q 16 w 16 16 13 12 cost 2 2 2 3 order 0123 topology 1 layouts 254800 pair 254800 triple 2053 needed 0 four 0
+solver affine
+phase-test 0 shared-parity 0 full 0
+q 16 w 16 16 13 12 cost 2 2 2 6 order 0123 topology 1 layouts 254800 pair 254800 triple 2053 needed 0 four 0
+solver affine
+phase-test 0 shared-parity 0 full 0
+q 16 w 16 16 13 12 cost 2 2 5 3 order 0132 topology 1 layouts 254800 pair 254800 triple 2053 needed 0 four 0
+solver affine
+phase-test 0 shared-parity 0 full 0
+q 16 w 16 16 13 12 cost 5 2 2 3 order 1230 topology 1 layouts 254800 pair 52 triple 0 needed 0 four 0
+solver affine
+phase-test 0 shared-parity 0 full 0
+q 16 w 16 16 14 14 cost 2 2 1 1 order 2301 topology 2 layouts 19278 pair 6426 triple 4 needed 0 four 0
+solver affine
+phase-test 0 shared-parity 0 full 0
+q 16 w 16 16 14 14 cost 2 2 4 1 order 3012 topology 2 layouts 19278 pair 126 triple 0 needed 0 four 0
+solver affine
+phase-test 4 shared-parity 0 full 0
+q 16 w 16 16 14 14 cost 2 2 4 4 order 0123 topology 2 layouts 176400 pair 176400 triple 830 needed 0 four 0
+solver affine
+phase-test 0 shared-parity 0 full 0
+q 16 w 16 16 14 14 cost 2 2 7 1 order 3012 topology 2 layouts 19278 pair 126 triple 0 needed 0 four 0
+solver affine
+phase-test 0 shared-parity 0 full 0
+q 16 w 16 16 14 14 cost 5 2 1 1 order 2310 topology 2 layouts 19278 pair 6426 triple 4 needed 0 four 0
+solver affine
+phase-test 0 shared-parity 0 full 0
+q 16 w 16 16 14 14 cost 5 2 4 1 order 3120 topology 2 layouts 19278 pair 126 triple 0 needed 0 four 0
+solver affine
+phase-test 32 shared-parity 0 full 0
+q 16 w 16 16 14 14 cost 5 5 1 1 order 2301 topology 2 layouts 19278 pair 6426 triple 4 needed 0 four 0
+solver affine
+phase-test 0 shared-parity 0 full 0
+q 16 w 16 16 14 14 cost 8 2 1 1 order 2310 topology 2 layouts 19278 pair 6426 triple 4 needed 0 four 0
+solver affine
+phase-test 0 shared-parity 0 full 0
+q 16 w 16 16 15 13 cost 2 2 3 2 order 0132 topology 1 layouts 58800 pair 58800 triple 373 needed 0 four 0
+solver affine
+phase-test 0 shared-parity 0 full 0
+q 16 w 16 16 15 13 cost 2 2 3 5 order 0123 topology 1 layouts 58800 pair 58800 triple 373 needed 0 four 0
+solver affine
+phase-test 0 shared-parity 0 full 0
+q 16 w 16 16 15 13 cost 2 2 6 2 order 0132 topology 1 layouts 58800 pair 58800 triple 373 needed 0 four 0
+solver affine
+phase-test 0 shared-parity 0 full 0
+q 16 w 16 16 15 13 cost 5 2 3 2 order 1320 topology 1 layouts 58800 pair 12 triple 0 needed 0 four 0
+solver affine
+phase-test 56 shared-parity 0 full 0
+q 16 w 16 16 16 15 cost 2 2 2 3 order 0123 topology 1 layouts 8400 pair 8400 triple 28 needed 0 four 0
+solver affine
+phase-test 56 shared-parity 0 full 0
+q 16 w 16 16 16 15 cost 2 2 2 6 order 0123 topology 1 layouts 8400 pair 8400 triple 28 needed 0 four 0
+solver affine
+phase-test 0 shared-parity 0 full 0
+q 16 w 16 16 16 15 cost 5 2 2 3 order 1230 topology 1 layouts 8400 pair 8400 triple 28 needed 0 four 0

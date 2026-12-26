@@ -1,0 +1,19 @@
+coverage 8 8 shards present [0, 1, 2, 3, 4, 5, 6, 7]
+ordered pairs, physical replay sum, live sum 107129064289 435517 0
+terminal coverage; physical replay sums may contain repeated orbits
+provenance OK: k10-12/checkpoints/39-11-0-8-m31-phase-table
+terminal 7 blocks; rows 50169 tests 53785 live 0
+provenance OK: k10-12/checkpoints/39-11-1-8-m31-phase-table
+terminal 7 blocks; rows 49203 tests 52813 live 0
+provenance OK: k10-12/checkpoints/39-11-2-8-m31-phase-table
+terminal 7 blocks; rows 53076 tests 57152 live 0
+provenance OK: k10-12/checkpoints/39-11-3-8-m31-phase-table
+terminal 7 blocks; rows 51119 tests 54684 live 0
+provenance OK: k10-12/checkpoints/39-11-4-8-m31-phase-table
+terminal 7 blocks; rows 52062 tests 55854 live 0
+provenance OK: k10-12/checkpoints/39-11-5-8-m31-phase-table
+terminal 7 blocks; rows 49612 tests 53483 live 0
+provenance OK: k10-12/checkpoints/39-11-6-8-m31-phase-table
+terminal 6 blocks; rows 47312 tests 50426 live 0
+provenance OK: k10-12/checkpoints/39-11-7-8-m31-phase-table
+terminal 7 blocks; rows 53299 tests 57320 live 0

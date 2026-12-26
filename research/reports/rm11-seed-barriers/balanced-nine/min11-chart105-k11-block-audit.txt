@@ -1,0 +1,17 @@
+chart-k 105-11
+residue 0
+terminal 1 blocks; rows 1300 tests 1325 live 0
+residue 1
+terminal 1 blocks; rows 1115 tests 1134 live 0
+residue 2
+terminal 1 blocks; rows 1127 tests 1136 live 0
+residue 3
+terminal 1 blocks; rows 1116 tests 1127 live 0
+residue 4
+terminal 1 blocks; rows 1282 tests 1308 live 0
+residue 5
+terminal 1 blocks; rows 1042 tests 1061 live 0
+residue 6
+terminal 1 blocks; rows 1120 tests 1136 live 0
+residue 7
+terminal 1 blocks; rows 1042 tests 1067 live 0

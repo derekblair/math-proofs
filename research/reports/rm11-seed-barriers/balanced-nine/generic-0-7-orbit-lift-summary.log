@@ -1,0 +1,20 @@
+0 17 244 phase-test 217 shared-parity 2 full 0
+q 17 w 15 17 17 17 cost 6 2 2 2 order 1230 topology 1 layouts 16728 pair 16728 triple 217 needed 0 four 0
+0 18 261 phase-test 180 shared-parity 3 full 0
+q 18 w 18 17 17 17 cost 6 2 2 2 order 1230 topology 4 layouts 95940 pair 33550 triple 1426 needed 0 four 0
+0 19 143 phase-test 4 shared-parity 1 full 0
+q 19 w 19 19 17 17 cost 8 0 2 2 order 1230 topology 1 layouts 342 pair 6 triple 1 needed 0 four 0
+0 18 260 phase-test 704 shared-parity 5 full 0
+q 18 w 18 17 17 17 cost 3 5 2 2 order 2301 topology 4 layouts 95940 pair 33550 triple 1426 needed 0 four 0
+0 19 142 phase-test 688 shared-parity 1 full 0
+q 19 w 19 19 17 17 cost 5 3 2 2 order 2310 topology 1 layouts 12915 pair 12915 triple 1877 needed 0 four 0
+7 18 76 phase-test 348 shared-parity 1 full 0
+q 18 w 18 17 17 17 cost 6 4 1 1 order 2310 topology 4 layouts 14820 pair 5136 triple 363 needed 0 four 0
+7 18 77 phase-test 36 shared-parity 3 full 0
+q 18 w 18 17 17 17 cost 9 1 1 1 order 1230 topology 4 layouts 14820 pair 5136 triple 363 needed 0 four 0
+0 20 8 phase-test 310 shared-parity 8 full 0
+q 20 w 19 20 20 19 cost 5 2 2 3 order 1230 topology 1 layouts 7160 pair 7160 triple 2225 needed 0 four 0
+0 18 37 phase-test 298 shared-parity 2 full 0
+q 18 w 16 17 17 16 cost 5 2 2 3 order 1230 topology 3 layouts 1254600 pair 256360 triple 20419 needed 0 four 0
+0 20 26 phase-test 576 shared-parity 2 full 0
+q 20 w 20 20 19 19 cost 4 2 3 3 order 1230 topology 1 layouts 7160 pair 427 triple 126 needed 0 four 0

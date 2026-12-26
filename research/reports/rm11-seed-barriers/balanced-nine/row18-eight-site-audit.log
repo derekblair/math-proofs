@@ -1,0 +1,4 @@
+MATCH 15563ffc 8 3 7584
+MATCH 03c01291 8 4 512
+MATCH 03c01291 8 1 0
+VERIFIED 3 complete eight-site affine bank set comparisons

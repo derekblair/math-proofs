@@ -1,0 +1,4 @@
+Lean (version 4.34.1, arm64-apple-darwin24.6.0, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)
+'BalancedNine.DistanceJoin.exact_join' does not depend on any axioms
+'BalancedNine.DistanceJoin.unique_changes' depends on axioms: [propext]
+'BalancedNine.DistanceJoin.exact_join_set' depends on axioms: [Quot.sound]

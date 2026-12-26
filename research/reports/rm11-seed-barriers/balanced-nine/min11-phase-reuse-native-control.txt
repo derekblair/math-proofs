@@ -1,0 +1,7 @@
+stabilizer 144
+phase-reuse-exact-comparisons 3
+xor-prefix-rejections 4117923
+phase-prefix-rejections 264300
+terminal 150024 106460067 3137048148 205 205 3 3
+8187f7788ca4a20821223dbc2c2d27af803d3b5984fc54892d57d08e0a02164f  k10-12/diagnostics/phase-reuse-38-9-0952.out
+8187f7788ca4a20821223dbc2c2d27af803d3b5984fc54892d57d08e0a02164f  k10-12/diagnostics/right-xor-gate-38.out

@@ -1,0 +1,19 @@
+401c643379266dc511e693d1d856cf050f78ccf81df2b260d48cf1e5ebbddbc9  k10-12/diagnostics/right-ab-37-11-shard0-m31-phase-table.out
+401c643379266dc511e693d1d856cf050f78ccf81df2b260d48cf1e5ebbddbc9  k10-12/diagnostics/right-ab-37-11-shard0-m31-right-three-planes.out
+terminal 744960 126859657 28716568546 0 0 0 0
+k10-12/diagnostics/right-ab-37-11-shard0-m31-phase-table
+stabilizer 48
+xor-prefix-rejections 58018648
+phase-prefix-rejections 51725378
+
+real	1m4.727s
+user	1m4.624s
+sys	0m0.090s
+k10-12/diagnostics/right-ab-37-11-shard0-m31-right-three-planes
+stabilizer 48
+xor-prefix-rejections 58018648
+phase-prefix-rejections 51725378
+
+real	0m52.897s
+user	0m52.717s
+sys	0m0.096s

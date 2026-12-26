@@ -1,0 +1,5 @@
+terminal geometry 17411 110 mapped words 9290
+terminal r7 signed-independent geometry reps 574
+terminal 574 exact dual exclusions 574 feasible relaxations 0
+survivors []
+terminal exact duals 574 minimum gap 430

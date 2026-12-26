@@ -1,0 +1,73 @@
+7 0 5040 1996 128 0
+total representatives 128
+In file included from stage-2202/package/M25OppositeMeanPilot.cpp:2:
+stage-2202/package/mean31-quotient.inc: In function ‘int OldInputDriver(int, char**)’:
+stage-2202/package/mean31-quotient.inc:1814:1: warning: control reaches end of non-void function [-Wreturn-type]
+ 1814 | }
+      | ^
+In file included from stage-2202/package/M25OppositeMeanPlain.cpp:2:
+stage-2202/package/mean31-quotient.inc: In function ‘int OldInputDriver(int, char**)’:
+stage-2202/package/mean31-quotient.inc:1814:1: warning: control reaches end of non-void function [-Wreturn-type]
+ 1814 | }
+      | ^
+bank 0 stabilizer 5040 rows 0 reps 0 attained 0
+conditional fixed bank 0 reps 0 active rows 0
+bank 0 stabilizer 5040 rows 0 reps 0 attained 0
+conditional fixed bank 0 reps 0 active rows 0
+bank 0 stabilizer 720 rows 15 reps 1 attained 15
+conditional fixed bank 15 reps 1 active rows 64896
+bank 0 stabilizer 240 rows 15 reps 1 attained 15
+conditional fixed bank 15 reps 1 active rows 64896
+bank 0 stabilizer 240 rows 0 reps 0 attained 0
+conditional fixed bank 0 reps 0 active rows 0
+bank 0 stabilizer 720 rows 0 reps 0 attained 0
+conditional fixed bank 0 reps 0 active rows 0
+bank 0 stabilizer 144 rows 0 reps 0 attained 0
+conditional fixed bank 0 reps 0 active rows 0
+bank 0 stabilizer 144 rows 0 reps 0 attained 0
+conditional fixed bank 0 reps 0 active rows 0
+bank 0 stabilizer 720 rows 130860 reps 192 attained 130860
+conditional fixed bank 130860 reps 192 active rows 460
+bank 0 stabilizer 240 rows 130860 reps 593 attained 130860
+conditional fixed bank 130860 reps 593 active rows 1528
+bank 0 stabilizer 5040 rows 0 reps 0 attained 0
+conditional fixed bank 0 reps 0 active rows 0
+bank 0 stabilizer 240 rows 0 reps 0 attained 0
+conditional fixed bank 0 reps 0 active rows 0
+bank 0 stabilizer 720 rows 0 reps 0 attained 0
+conditional fixed bank 0 reps 0 active rows 0
+bank 0 stabilizer 144 rows 0 reps 0 attained 0
+conditional fixed bank 0 reps 0 active rows 0
+bank 0 stabilizer 144 rows 0 reps 0 attained 0
+conditional fixed bank 0 reps 0 active rows 0
+bank 0 stabilizer 240 rows 0 reps 0 attained 0
+conditional fixed bank 0 reps 0 active rows 0
+bank 0 stabilizer 720 rows 0 reps 0 attained 0
+conditional fixed bank 0 reps 0 active rows 0
+bank 0 stabilizer 144 rows 0 reps 0 attained 0
+conditional fixed bank 0 reps 0 active rows 0
+bank 0 stabilizer 144 rows 0 reps 0 attained 0
+conditional fixed bank 0 reps 0 active rows 0
+bank 0 stabilizer 5040 rows 0 reps 0 attained 0
+conditional fixed bank 0 reps 0 active rows 0
+bank 0 stabilizer 5040 rows 0 reps 0 attained 0
+conditional fixed bank 0 reps 0 active rows 0
+bank 0 stabilizer 5040 rows 0 reps 0 attained 0
+conditional fixed bank 0 reps 0 active rows 0
+1-14-0-7-1-r0 5 2380
+Sealed 1-14-0-7-1-r0: 4964
+1-14-0-67-1-r0 5 2395
+Sealed 1-14-0-67-1-r0: 5062
+2-14-1-7-1-r0 10 5834
+Sealed 2-14-1-7-1-r0: 9759
+2-14-1-67-1-r0 10 4204
+Sealed 2-14-1-67-1-r0: 9979
+fixed-1-14-0-67-1.log: OK
+fixed-1-14-0-7-1.log: OK
+fixed-2-14-1-67-1.log: OK
+fixed-2-14-1-7-1.log: OK
+k15-mod-1-14-0-67-1.pins: OK
+k15-mod-1-14-0-7-1.pins: OK
+k15-mod-2-14-1-67-1.pins: OK
+k15-mod-2-14-1-7-1.pins: OK
+COUNT15_FIRST_BLOCK_REPLAY_PASSED

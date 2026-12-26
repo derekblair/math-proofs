@@ -1,0 +1,9 @@
+# Five-dimensional nine-site normals cannot contain two lines
+
+Let S be 27 distinct binary points in dimension eight, with every nonzero form evaluating to a weight in {10,12,14,16,18}. If its weight-18 forms span at most five dimensions, there cannot be two additive lines of them. Thus the thirteen-correction case at original correction rank five in [balanced nine-variable nonlinearity 242](https://arxiv.org/html/2610.17897v2#S4) has at most one deficient nine-site line. This is an exact computer-assisted restriction, not yet verified in Lean.
+
+Each additive line of weight-18 forms induces the partition (0,9,9,9) as in the [deficient-plane calculation](RANK-EIGHT-D160-W13-DEFICIENT-LINE.md). Two distinct lines cannot intersect there. Let U be the four-space spanned by the two planes. The same calculation shows that every mixed direction has weight 18−2m with 1≤m≤4. Thus U contains precisely six high forms, in the type {1,2,3,4,8,12}. If there were no high form outside U, this would contradict the [four-dimensional bound](D160-W13-FOUR-DIMENSIONAL-NINE-NORMALS.md).
+
+Otherwise, all remaining high forms lie in the same nonzero coset of U in the five-dimensional span. By the [ten-normal cap](D160-W13-NINE-NORMALS-OF-SPAN-FIVE-AT-MOST-TEN.md) there are between one and four of them. Take that residual character as e=1. Its quotient transform has between one and four −9 entries and the standard palette at all other entries. All other residual characters have only the standard palette. The fiber calculation for the six high forms within U leaves five quotient orbits. The exact two-palette search rejects all five, allowing every exceptional count in the interval.
+
+Decode [the adjacent replay bundle](w13-two-nine-lines-excluded-1452.tar.gz.b64), unpack and run `bash replay.sh` with C++20 and Python 3.

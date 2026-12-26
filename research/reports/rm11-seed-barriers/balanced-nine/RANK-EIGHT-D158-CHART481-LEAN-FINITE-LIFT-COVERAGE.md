@@ -1,0 +1,9 @@
+# Lean checks every chart 481 magnitude row
+
+The [chart 481 modulo-four audit](RANK-EIGHT-D158-THIRTY-THREE-POINTS-CHART481-MOD-FOUR-CERTIFICATES.md) originally used The Lean kernel to verify its contradiction masks, while Python covered the link from each magnitude row to a mask. [The new standalone Lean check](Chart481FullEven.lean) covers that link as well. From each of the 32 fixed paired-mean lists, it regenerates the allowed magnitude choices, prunes only by minimum and maximum remaining square energy, checks the expected total per row, and verifies that every remaining row matches a contradiction. The 632 magnitude rows are those of the independent external replay.
+
+The inputs are in numerical frequency order, which yields a different basis of contradiction masks (142 rather than 36). Lean verifies every mask and every assignment of a mask to a magnitude row. [ParityCertificate.lean](ParityCertificate.lean) separately proves that even column sums and an odd right-hand-side sum make any putative row-wise parity solution impossible. Both inputs passed stock Lean 4.34.1 using kernel reduction and ordinary proof tactics, with only standard axioms.
+
+The construction of the 32 paired means from the original chart, the spectral reduction, and the overall chart census remain outside Lean. This is not a Lean proof of the whole chart or the original open problem.
+
+To reproduce the generated source, extract the two-part archive from the prior audit, copy [the fixture generator](w136-m33-chart481-lean-fixtures.py) and [the Lean source generator](w136-m33-chart481-lean-source.py) beside `chart481.in`, and run them in that order. Then run `lean Chart481FullEven.lean` and `lean ParityCertificate.lean` using version 4.34.1. The [kernel log](w136-m33-chart481-full-even-lean.log) reports the 32 cases and the abstract contradiction.

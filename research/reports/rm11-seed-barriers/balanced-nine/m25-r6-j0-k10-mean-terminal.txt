@@ -1,0 +1,6 @@
+terminal sym 144 rows 68575 capacity 68575 orbits 290
+terminal 18 0 rows 290 tests 675 live 0
+terminal 18 0 rows 290 tests 675 live 0
+budgets [((54, 2, 5), 4), ((55, 4, 7), 23), ((57, 3, 6), 8)]
+rows 290 calls 675 nonnegative_even 843 affine_parity 843 energy 843 ordinary 8899 scalar 35 raw_subsets 8084069
+cases 35 subsets 8084069 quota 8084069 scalar 0 weighted-mean 0

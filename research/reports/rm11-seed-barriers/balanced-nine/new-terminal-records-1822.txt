@@ -1,0 +1,160 @@
+=== cut-8-6-0-12-0-8.log ===
+terminal 470974 8870249 1532737961 739059 739059 6221 6221
+terminal sym 144 rows 6221 capacity 6221 orbits 200
+terminal 12 0 rows 200 tests 200 live 0
+=== cut-8-6-0-12-1-8.log ===
+terminal 445813 9057276 1434300673 749289 749289 6476 6476
+terminal sym 144 rows 6476 capacity 6476 orbits 200
+terminal 12 0 rows 200 tests 200 live 0
+=== cut-8-6-0-12-2-8.log ===
+terminal 337387 8869401 1092334576 616766 616766 5303 5303
+terminal sym 144 rows 5303 capacity 5303 orbits 200
+terminal 12 0 rows 200 tests 200 live 0
+=== cut-8-6-0-12-3-8.log ===
+terminal 347377 9827217 1225395836 709028 709028 6559 6559
+terminal sym 144 rows 6559 capacity 6559 orbits 200
+terminal 12 0 rows 200 tests 200 live 0
+=== cut-8-6-0-12-4-8.log ===
+terminal 471066 9630920 1554418047 763238 763238 7078 7078
+terminal sym 144 rows 7078 capacity 7078 orbits 200
+terminal 12 0 rows 200 tests 200 live 0
+=== cut-8-6-0-12-5-8.log ===
+terminal 445521 7607698 1446269816 752546 752546 7664 7664
+terminal sym 144 rows 7664 capacity 7664 orbits 200
+terminal 12 0 rows 200 tests 200 live 0
+=== cut-8-6-0-12-6-8.log ===
+terminal 337907 9057572 1099344882 624249 624249 6180 6180
+terminal sym 144 rows 6180 capacity 6180 orbits 200
+terminal 12 0 rows 200 tests 200 live 0
+=== cut-8-6-0-12-7-8.log ===
+terminal 347854 9430599 1218731431 713756 713756 7263 7263
+terminal sym 144 rows 7263 capacity 7263 orbits 200
+terminal 12 0 rows 200 tests 200 live 0
+=== cut-8-6-1-12-0-8.log ===
+terminal 1465156 13121964 4735985367 16265 16265 0 0
+terminal sym 48 rows 0 capacity 0 orbits 0
+terminal 12 0 rows 0 tests 0 live 0
+=== cut-8-6-1-12-1-8.log ===
+terminal 1414165 12688778 4559092919 15237 15237 0 0
+terminal sym 48 rows 0 capacity 0 orbits 0
+terminal 12 0 rows 0 tests 0 live 0
+=== cut-8-6-1-12-2-8.log ===
+terminal 1428761 12873009 4547707298 14351 14351 0 0
+terminal sym 48 rows 0 capacity 0 orbits 0
+terminal 12 0 rows 0 tests 0 live 0
+=== cut-8-6-1-12-3-8.log ===
+terminal 1471341 12287970 4804325687 16141 16141 0 0
+terminal sym 48 rows 0 capacity 0 orbits 0
+terminal 12 0 rows 0 tests 0 live 0
+=== cut-8-6-1-12-4-8.log ===
+terminal 1461733 13162879 4755658543 14121 14121 0 0
+terminal sym 48 rows 0 capacity 0 orbits 0
+terminal 12 0 rows 0 tests 0 live 0
+=== cut-8-6-1-12-5-8.log ===
+terminal 1409255 14453259 4491401267 16827 16827 0 0
+terminal sym 48 rows 0 capacity 0 orbits 0
+terminal 12 0 rows 0 tests 0 live 0
+=== cut-8-6-1-12-6-8.log ===
+terminal 1423239 12026537 4490128882 13549 13549 0 0
+terminal sym 48 rows 0 capacity 0 orbits 0
+terminal 12 0 rows 0 tests 0 live 0
+=== cut-8-6-1-12-7-8.log ===
+terminal 1465891 13796830 4740174270 14872 14872 0 0
+terminal sym 48 rows 0 capacity 0 orbits 0
+terminal 12 0 rows 0 tests 0 live 0
+=== cut-9-7-1-12-0-8.log ===
+terminal 95919 7361383 1214640634 150010 150010 2734 2734
+terminal sym 720 rows 2734 capacity 2734 orbits 1595
+terminal 12 0 rows 1595 tests 1595 live 0
+=== cut-9-7-1-12-1-8.log ===
+terminal 89687 7362622 1094585298 134334 134334 2850 2850
+terminal sym 720 rows 2850 capacity 2850 orbits 1622
+terminal 12 0 rows 1622 tests 1622 live 0
+=== cut-9-7-1-12-2-8.log ===
+terminal 84481 7362622 1094199335 142159 142159 3232 3232
+terminal sym 720 rows 3232 capacity 3232 orbits 1650
+terminal 12 0 rows 1650 tests 1650 live 0
+=== cut-9-7-1-12-3-8.log ===
+terminal 88939 7362622 1175732810 147566 147566 3181 3181
+terminal sym 720 rows 3181 capacity 3181 orbits 1649
+terminal 12 0 rows 1649 tests 1649 live 0
+=== cut-9-7-1-12-4-8.log ===
+terminal 95394 7401878 1212449290 148820 148820 3116 3116
+terminal sym 720 rows 3116 capacity 3116 orbits 1710
+terminal 12 0 rows 1710 tests 1710 live 0
+=== cut-9-7-1-12-5-8.log ===
+terminal 89117 7395248 1082652299 134637 134637 2816 2816
+terminal sym 720 rows 2816 capacity 2816 orbits 1616
+terminal 12 0 rows 1616 tests 1616 live 0
+=== cut-9-7-1-12-6-8.log ===
+terminal 83732 7446259 1068816910 141052 141052 3375 3375
+terminal sym 720 rows 3375 capacity 3375 orbits 1764
+terminal 12 0 rows 1764 tests 1764 live 0
+=== cut-9-7-1-12-7-8.log ===
+terminal 88270 7508337 1163985428 146860 146860 3210 3210
+terminal sym 720 rows 3210 capacity 3210 orbits 1647
+terminal 12 0 rows 1647 tests 1647 live 0
+=== cut-9-7-3-12-0-8.log ===
+terminal 110354 11257165 2231458829 0 0 0 0
+terminal sym 720 rows 0 capacity 0 orbits 0
+terminal 12 0 rows 0 tests 0 live 0
+=== cut-9-7-3-12-1-8.log ===
+terminal 105122 11250227 2110571175 0 0 0 0
+terminal sym 720 rows 0 capacity 0 orbits 0
+terminal 12 0 rows 0 tests 0 live 0
+=== cut-9-7-3-12-2-8.log ===
+terminal 96777 9952473 1955478014 0 0 0 0
+terminal sym 720 rows 0 capacity 0 orbits 0
+terminal 12 0 rows 0 tests 0 live 0
+=== cut-9-7-3-12-3-8.log ===
+terminal 100811 10006371 1999581165 0 0 0 0
+terminal sym 720 rows 0 capacity 0 orbits 0
+terminal 12 0 rows 0 tests 0 live 0
+=== cut-9-7-3-12-4-8.log ===
+terminal 103140 12105368 2281731394 0 0 0 0
+terminal sym 720 rows 0 capacity 0 orbits 0
+terminal 12 0 rows 0 tests 0 live 0
+=== cut-9-7-3-12-5-8.log ===
+terminal 98946 11177009 2136652360 0 0 0 0
+terminal sym 720 rows 0 capacity 0 orbits 0
+terminal 12 0 rows 0 tests 0 live 0
+=== cut-9-7-3-12-6-8.log ===
+terminal 105949 12178608 2332802519 0 0 0 0
+terminal sym 720 rows 0 capacity 0 orbits 0
+terminal 12 0 rows 0 tests 0 live 0
+=== cut-9-7-3-12-7-8.log ===
+terminal 110278 11838873 2343727796 0 0 0 0
+terminal sym 720 rows 0 capacity 0 orbits 0
+terminal 12 0 rows 0 tests 0 live 0
+=== cut-9-7-4-12-0-8.log ===
+terminal 4490 2427323 16357864 0 0 0 0
+terminal sym 5040 rows 0 capacity 0 orbits 0
+terminal 12 0 rows 0 tests 0 live 0
+=== cut-9-7-4-12-1-8.log ===
+terminal 3921 2355595 15080861 0 0 0 0
+terminal sym 5040 rows 0 capacity 0 orbits 0
+terminal 12 0 rows 0 tests 0 live 0
+=== cut-9-7-4-12-2-8.log ===
+terminal 2752 2033591 12915769 0 0 0 0
+terminal sym 5040 rows 0 capacity 0 orbits 0
+terminal 12 0 rows 0 tests 0 live 0
+=== cut-9-7-4-12-3-8.log ===
+terminal 3446 2275114 16357166 0 0 0 0
+terminal sym 5040 rows 0 capacity 0 orbits 0
+terminal 12 0 rows 0 tests 0 live 0
+=== cut-9-7-4-12-4-8.log ===
+terminal 3582 1391317 9368606 0 0 0 0
+terminal sym 5040 rows 0 capacity 0 orbits 0
+terminal 12 0 rows 0 tests 0 live 0
+=== cut-9-7-4-12-5-8.log ===
+terminal 3225 1040855 7868985 0 0 0 0
+terminal sym 5040 rows 0 capacity 0 orbits 0
+terminal 12 0 rows 0 tests 0 live 0
+=== cut-9-7-4-12-6-8.log ===
+terminal 3239 2051196 12644972 0 0 0 0
+terminal sym 5040 rows 0 capacity 0 orbits 0
+terminal 12 0 rows 0 tests 0 live 0
+=== cut-9-7-4-12-7-8.log ===
+terminal 4073 2428594 15980040 0 0 0 0
+terminal sym 5040 rows 0 capacity 0 orbits 0
+terminal 12 0 rows 0 tests 0 live 0

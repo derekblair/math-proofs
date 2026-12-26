@@ -1,0 +1,17 @@
+# Seven or eight full-span nine-site normals force one correction shape
+
+At original correction rank six in the thirteen-correction half-distance-160 branch of [balanced nine-variable nonlinearity 242](https://arxiv.org/html/2610.17897v2#S4), suppose there are seven or eight nine-site normals and they span six. Then the thirteen correction points are, up to affine coordinates, the union of two punctured three-flats with one common point. This is an exact necessary reduction, not a realization of the endpoint or a Lean proof.
+
+The [previous support census](D160-W13-RANK-SIX-NORMAL-MATROIDS.md) counts all rank-six thirteen-point sets after normalizing one affine basis. Whenever the directions occurring in at least three correction pairs have rank six, their number is either six or fourteen. Seven or eight full-span normals force the latter option. There are 2,800 normalized correction presentations of that type, with 210 distinct masks of triply repeated directions.
+
+For each of the 210 masks, find complementary three-dimensional linear subspaces U and V whose nonzero points partition the mask. For each correction set A with that mask, try each z in A and verify whether A has seven points in z+U and seven in z+V. All 2,800 sets pass. The two flats meet only at z and their intersection with A therefore accounts for all thirteen points. After translating z to zero, an independent change of basis in each three-space takes its one omitted nonzero point to a coordinate point. This makes the correction-set description a single affine type.
+
+Each nine-site normal then lies in exactly one of the two three-spaces. Projecting along that direction gives three doubled sites and one singleton in the image of the punctured flat from that space. Its complementary punctured three-flat projects injectively and meets that image in one point. Thus the projected correction support has ten points, with the three doubled sites in a single two-flat. This supplies an explicit pattern to use in the remaining signed local analysis.
+
+Decode [the replay bundle](w13-rank-six-dense-corrections-1512.tar.gz.b64), unpack and run `bash replay.sh` with C++20 and Python 3. It reconstructs every correction presentation and checks the two-flat decomposition.
+
+## Choose a full-rank cut with a doubled center
+
+A stronger choice is possible for the local test. Every normal lies in one of the two complementary three-spaces, and the normals span all six dimensions, so each space contains at least three independent normals. An additive line of normals cannot mix the spaces: the sum of a nonzero vector in each has both components nonzero. There is at most one deficient line overall, so one of the spaces contains none. In that space choose a normal different from its omitted nonzero point. The corresponding nine-site side has full affine rank, since a deficient side would belong to a line.
+
+After quotienting along this chosen normal, the shared center is doubled. In the two-flat image of the first punctured three-flat, the only singleton is the projected omitted point, which is nonzero. The complementary punctured three-flat projects injectively and shares just the center with this two-flat image. Thus it suffices for this dense branch to exclude the full-rank nine-cut local model for one canonical ten-site correction projection: a two-flat with three doubled positions including the center, joined at that center to a punctured three-flat. This final statement selects a compulsory cut; it does not yet exclude its signed local model.
