@@ -12,13 +12,14 @@ local notation:max s "[" k " ↦ " v "]" => Function.update s k v
 
 variable {K : Type} [DecidableEq K] {r : Reg → K} {floor extra : ℕ}
 
-/-- Put the same census before each consumer and clear it afterwards. -/
-theorem compare_body (hr : Function.Injective r) {I : Input} {j : ℕ} (hv : valid I j = true)
-    {s : Store K} (hs : Ready r I (tuple I j) s) {p q : Flow K} {Acc : K}
-    (hA : ∀ x, r x ≠ Acc) {v : List Bool}
-    (hk : Compared floor extra p q (s[r .census ↦ ulist (roundCensus I j)])
-      ((s[r .census ↦ ulist (roundCensus I j)])[Acc ↦ v]) 1) :
-    Compared floor extra (body r p) (body r q) s (s[Acc ↦ v]) 1 := by
+/-- The two runs surrounding a consumer, independent of its code. -/
+theorem census_parts (hr : Function.Injective r) {I : Input} {j : ℕ} (hv : valid I j = true)
+    {s : Store K} (hs : Ready r I (tuple I j) s) {Acc : K}
+    (hA : ∀ x, r x ≠ Acc) (v : List Bool) :
+    ∃ a b, RunsLE (Census.censusFlow (r ∘ cenReg)) s
+        (s[r .census ↦ ulist (roundCensus I j)]) a ∧
+      Runs (dropAll (r .census)) ((s[r .census ↦ ulist (roundCensus I j)])[Acc ↦ v])
+        (s[Acc ↦ v]) b := by
   have hA' : ∀ x, Acc ≠ r x := fun x => (hA x).symm
   have z : s (r .census) = [] := hs.empty _ (by decide)
   have pre := Census.censusFlow_runs (r ∘ cenReg) (hr.comp cenReg_injective) (tuple_lt I j)
@@ -32,19 +33,31 @@ theorem compare_body (hr : Function.Injective r) {I : Input} {j : ℕ} (hv : val
     funext x
     chain_at x [r .census, Acc]
   rw [back] at post
+  exact ⟨_, _, pre, post⟩
+
+/-- Put the same census before each consumer and clear it afterwards. -/
+theorem compare_body (hr : Function.Injective r) {I : Input} {j : ℕ} (hv : valid I j = true)
+    {s : Store K} (hs : Ready r I (tuple I j) s) {p q : Flow K} {Acc : K}
+    (hA : ∀ x, r x ≠ Acc) {v : List Bool}
+    (hk : Compared floor extra p q (s[r .census ↦ ulist (roundCensus I j)])
+      ((s[r .census ↦ ulist (roundCensus I j)])[Acc ↦ v]) 1) :
+    Compared floor extra (body r p) (body r q) s (s[Acc ↦ v]) 1 := by
+  obtain ⟨_, _, pre, post⟩ := census_parts hr hv hs hA v
   exact (hk.append (post.le le_rfl)).prepend pre
+
+def trialScan (r : Reg → K) : Flow K :=
+  pairs (r .word) (r .P) (r .P') (r .X) (r .Y) (r .T) (r .X') (r .Y') (r .R) (r .Bad)
+    (coreOracle (r .core) (r .X) (r .Y) (r .C') (r .I') (r .T') (r .Rf)
+      (r .width) (r .Ra) (r .Rs) (r .table) (r .R))
 
 /-- One trial before the cyclic decrement. -/
 def trial (r : Reg → K) (p : Flow K) : Flow K :=
-  ordered (r .word) (r .P) (r .P') (r .X) (r .Y) (r .T) (r .X') (r .Y') (r .R) (r .Bad)
-    (coreOracle (r .core) (r .X) (r .Y) (r .C') (r .I') (r .T') (r .Rf)
-      (r .width) (r .Ra) (r .Rs) (r .table) (r .R)) (body r p)
+  .seq (trialScan r) (.seq (.test (emptyCode (r .Bad)) (body r p) .nop) (dropAll (r .Bad)))
 
-theorem compare_trial (hr : Function.Injective r) {I : Input} {j : ℕ} {s t : Store K}
-    (hs : Ready r I (tuple I j) s) (ht : t (r .Bad) = []) {p q : Flow K}
-    (yes : valid I j = true → Compared floor extra (body r p) (body r q) s t 1)
-    (no : valid I j ≠ true → t = s) :
-    Compared floor extra (trial r p) (trial r q) s t (if valid I j then 1 else 0) := by
+theorem trialScan_runs (hr : Function.Injective r) {I : Input} {j : ℕ} {s : Store K}
+    (hs : Ready r I (tuple I j) s) :
+    ∃ n, RunsLE (trialScan r) s
+      (s[r .Bad ↦ unary (violations (lessAt (Exec.core I)) [] (tuple I j))]) n := by
   have regs : [r .word,r .P,r .P',r .X,r .Y,r .T,r .X',r .Y',r .R,r .Bad].Nodup :=
     List.Nodup.map hr (by decide : [Reg.word,.P,.P',.X,.Y,.T,.X',.Y',.R,.Bad].Nodup)
   have oracle : [r .core,r .X,r .Y,r .C',r .I',r .T',r .Rf,r .width,r .Ra,r .Rs,r .table,
@@ -61,6 +74,15 @@ theorem compare_trial (hr : Function.Injective r) {I : Input} {j : ℕ} {s t : S
     (hs.empty _ (by decide)) (hs.empty _ (by decide)) hs.oracle
   have empty : s (r .Bad) = [] := hs.empty _ (by decide)
   rw [empty, List.append_nil] at pre
+  exact ⟨_, pre⟩
+
+theorem compare_trial (hr : Function.Injective r) {I : Input} {j : ℕ} {s t : Store K}
+    (hs : Ready r I (tuple I j) s) (ht : t (r .Bad) = []) {p q : Flow K}
+    (yes : valid I j = true → Compared floor extra (body r p) (body r q) s t 1)
+    (no : valid I j ≠ true → t = s) :
+    Compared floor extra (trial r p) (trial r q) s t (if valid I j then 1 else 0) := by
+  obtain ⟨_, pre⟩ := trialScan_runs hr hs
+  have empty : s (r .Bad) = [] := hs.empty _ (by decide)
   by_cases hv : valid I j = true
   · rw [if_pos hv]
     have clean : s[r .Bad ↦ []] = s := by rw [← empty]; simp
@@ -94,6 +116,32 @@ theorem compare_trial (hr : Function.Injective r) {I : Input} {j : ℕ} {s t : S
     refine ⟨_, Nat.zero_le _, first.seq ((Runs.no (p := body r p) test Runs.nop).seq post), ?_⟩
     exact first.seq ((Runs.no (p := body r q) test Runs.nop).seq post)
 
+/-- The tests and decrements around the changing consumer. -/
+theorem stage_control (hr : Function.Injective r) {I : Input} {G : ℕ → Store K}
+    (hG : ∀ j, Ready r I (if j < rounds I then tuple I j else tuple I 0) (G j))
+    (hG' : ∀ j < rounds I, Ready r I (tuple I j) (G j)) :
+    ∃ P : ℕ → Store K, P 0 = G 0 ∧
+      (∀ i < rounds I, execute (running (r .F)) (P i) = (some true, G i)) ∧
+      (∀ i < rounds I, RunsLE (decrement (r .word) (r .E) (r .bound) (r .T) (r .F))
+        ((G (i+1))[r .word ↦ G i (r .word)]) (P (i+1))
+        ((Exec.core I).length*(2*(Exec.core I).length+6)+4)) ∧
+      execute (running (r .F)) (P (rounds I)) = (some false, G (rounds I)) := by
+  have regs : Regs (r .word) (r .E) (r .bound) (r .T) (r .F) := by
+    have nd : [r .word, r .E, r .bound, r .T, r .F].Nodup :=
+      List.Nodup.map hr (by decide : [Reg.word,.E,.bound,.T,.F].Nodup)
+    nodup_ne nd
+    constructor <;> assumption
+  exact sweep_control regs
+    (b := (Exec.core I).length) (m := (Exec.core I).length) (rounds_pos I)
+    G
+    (fun j hj => (hG' j hj).word)
+    (by
+      rw [(hG _).word,ite_eq_right (show ¬ (Exec.core I).length^(Exec.core I).length < rounds I
+        from lt_irrefl _),tuple,Nat.sub_zero]
+      rfl)
+    (fun j _ => (hG j).empty _ (by decide)) (fun j _ => (hG j).bound)
+    (fun j _ => (hG j).empty _ (by decide)) (fun j _ => (hG j).empty _ (by decide))
+
 /-- Charge a call exactly on the tuples accepted by the order test. -/
 theorem compare_loop (hr : Function.Injective r) {I : Input} {s : Store K}
     (hs : Ready r I (tuple I 0) s) {p q : Flow K} {Acc : K} (hA : ∀ x, r x ≠ Acc)
@@ -105,21 +153,7 @@ theorem compare_loop (hr : Function.Injective r) {I : Input} {s : Store K}
     Compared floor extra (loopFlow r p) (loopFlow r q) s
       (s[Acc ↦ acc I f (s Acc) (rounds I)]) (Exec.candidates I).card := by
   obtain ⟨hG, hG', hGA, hstep, h0, hN⟩ := stage_invariants hr hs hA f
-  have regs : Regs (r .word) (r .E) (r .bound) (r .T) (r .F) := by
-    have nd : [r .word, r .E, r .bound, r .T, r .F].Nodup :=
-      List.Nodup.map hr (by decide : [Reg.word,.E,.bound,.T,.F].Nodup)
-    nodup_ne nd
-    constructor <;> assumption
-  obtain ⟨P, init, go, decStep, stop⟩ := sweep_control regs
-    (b := (Exec.core I).length) (m := (Exec.core I).length) (rounds_pos I)
-    (stage r I s Acc f)
-    (fun j hj => (hG' j hj).word)
-    (by
-      rw [(hG _).word,ite_eq_right (show ¬ (Exec.core I).length^(Exec.core I).length < rounds I
-        from lt_irrefl _),tuple,Nat.sub_zero]
-      rfl)
-    (fun j _ => (hG j).empty _ (by decide)) (fun j _ => (hG j).bound)
-    (fun j _ => (hG j).empty _ (by decide)) (fun j _ => (hG j).empty _ (by decide))
+  obtain ⟨P, init, go, decStep, stop⟩ := stage_control hr hG hG'
   let decFlow := decrement (r .word) (r .E) (r .bound) (r .T) (r .F)
   have pass (j : ℕ) (hj : j < rounds I) :
       Compared floor extra (.seq (trial r p) decFlow) (.seq (trial r q) decFlow)
