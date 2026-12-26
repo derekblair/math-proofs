@@ -10,6 +10,112 @@ and [source](preprints/general-urm-treewidth/paper.tex) cover the
 [forest dossier](research/reports/2026-11-29-general-urm-treewidth/README.md)
 and its counting companion, with the canonical reduction in Section 7.
 
+## Successor from ee8637cad332 (math-formalize20-197)
+
+**PARTIAL. Lean UNVERIFIED, including tranches 11–19. Updated
+TeX, PDF pending coordinator build.** The clean xanthe worktree
+started at `65d2a9a7476fcfc620fe68dc3baa6a5e36b8f3ee` and
+fast-forwarded to the coordinator's PDF-only commit
+`ee8637cad332b447070314ed6b35e16ba890a99a` before edits. The
+checkpoints went to `research/general-urm-treewidth-ethtight`
+on [draft PR #197](https://github.com/derekblair/math-proofs/pull/197).
+No Lean command, build, installation or PDF render ran on xanthe.
+
+### Bakkie failure and first push
+
+The coordinator reported `check_rc=1` at `65d2a9a7476f` in
+`bakkie:~/projects/math/verify-20261226c/197.log`. The failure
+was unsolved goals at [URMOutput.lean](research/reports/2026-11-29-general-urm-treewidth/URMOutput.lean)
+line 137, column 76, with `sorryAx` reported for
+`URMForestLift.Reduction.Output.row_read` and `Output.emit_iff`.
+
+First push `b1b425d27` replaces the last simplification of
+`emit_iff` with the actual quantified test of the scan and both
+implications of the Boolean complement identity. It factors
+[read_indexRank](research/reports/2026-11-29-general-urm-treewidth/URMRows.lean)
+out of the row existence argument, using the supplied rank
+function for both the indexing and the comparison proof.
+`row_read` and [Introduce.read_activate](research/reports/2026-11-29-general-urm-treewidth/URMIntroduce.lean)
+instantiate that lemma. No hypothesis was added to either
+reported statement. Resolution of the compiler error and the
+axiom dependencies is **UNVERIFIED**.
+
+### Fixed programs for repeated queries
+
+* [Static.network_eval](research/reports/2026-11-29-general-urm-treewidth/URMStaticPlan.lean)
+  compares all continuations of the masked solver with one tree of
+  expressions prepared before the masks and weights arrive.
+  [Static.network_aligned](research/reports/2026-11-29-general-urm-treewidth/URMStaticShape.lean)
+  compares the ordered keys and lengths with the unrestricted run.
+  Only this latter comparison preserves the exact order. Disabled
+  rows can change where a live key ends up after collection.
+* [Static.fixed_histogram](research/reports/2026-11-29-general-urm-treewidth/URMStaticCost.lean)
+  gives feasibility, maximum weight and every size count with one
+  construction for a valid supplied nice decomposition and a weight
+  bound $2^B$. Required edges must belong to the graph. With $D$
+  nodes, $m$ introduced edges, $k=(m+1)^2$, $s=\lfloor\log_2 m\rfloor+2+B$
+  (log term zero at $m=0$), and $J,H$ as in the paper, the budget is
+  $G_*=D2^{2J+H}(22k^2+13k+41s+4)$ binary gates. Local residues
+  are constants. A presence bit separates infeasibility from a
+  zero residue. Child outputs can be used repeatedly.
+* [Static.lower](research/reports/2026-11-29-general-urm-treewidth/URMStaticCode.lean)
+  turns the construction proof into existence of indexed code.
+  With $j$ earlier results, a register operand is a `Fin j`.
+  [Static.answer_spec](research/reports/2026-11-29-general-urm-treewidth/URMStaticScan.lean)
+  compares sequential reads with direct addressing. For $r$
+  instructions there are at most $r^2$ register-cell visits
+  including the final fetch.
+* [Static.machine_exists and machine_indices](research/reports/2026-11-29-general-urm-treewidth/URMStaticSolver.lean)
+  bound $r$ by $G_*$ and compare decoded answers with `packed`.
+  A single program supplies all masked calls for both index maps
+  under the earlier feasibility and coverage hypotheses. The
+  [signed report](research/reports/2026-11-29-general-urm-treewidth/SIGNED-COUNTING.md)
+  details the construction and finite checks. **End-to-end bit
+  time remains written only.** The bounds exclude uniform program
+  assembly, generating the local branch and key lists, input and
+  address encoding, nonedge checks and index postprocessing.
+
+| Pushed checkpoints | Change |
+|---|---|
+| `b1b425d27` | Repair the reported output proofs before the new increment |
+| `39252a8fe`, `a6a6619c9`, `ff2a440ab` | Presence gates, terms, continuation comparison and score range |
+| `b61eb2d0a`, `2583b7389` | Construction with sharing, unrestricted sizes and gate bound |
+| `aefab7a71`, `cb55d56d8` | Indexed code, sequential scans and conditioned calls |
+| `2b54693e2`, `df504d848` | Stack and index replay, paper source |
+| `1252bff4c`, `167e27cd9` | Source review and both dossier reports |
+
+### Local checks and handoff
+
+* All 21 Python audits registered in [check.sh](research/reports/2026-11-29-general-urm-treewidth/check.sh)
+  passed individually under Python 3.14.4 with `-B`. The extended
+  [static audit](research/reports/2026-11-29-general-urm-treewidth/urm-static-audit.py)
+  generated 12 fixed circuits, 7,615,248 gates and 3,006 block
+  instructions. Across 924 queries, all 13,008 node tables agreed
+  by live key, including 48 live zero residues. Literal enumeration
+  agreed on 1,038 fields at 264 feasible roots and 660 absent
+  answers. The integer stack replay agreed at every output and
+  made 36,926,374 cell visits. Cached answers gave 680 index round
+  trips. The implementations share the slot and branch routines.
+* Shell syntax, `git diff --check ee8637cad332`, local Markdown
+  links and TeX delimiter and environment nesting passed. All
+  219 dossier Lean modules occur once in local import order.
+  There are 1,145 axiom queries including 83 for the 83 theorems
+  in the twelve new modules and one new query in `URMRows`.
+  No whole-word `sorry`, `sorryAx`, `admit`, `native_decide` or
+  `axiom` was found in the Lean sources. These are source checks.
+* On bakkie run a fresh `bash check.sh /path/to/math-proofs/lean`
+  from the dossier. Retain the full log with the exact revision.
+  Inspect `read_indexRank`, `Output.row_read`, `Output.emit_iff`
+  and `Introduce.read_activate` first. Complete all pending chains
+  through `URMStaticSolver`. Require exit zero, trust zero,
+  kernel replay, zero placeholders and no axiom dependencies
+  outside `propext`, `Classical.choice` and `Quot.sound`.
+* The coordinator's 31-page PDF was current at the fast-forward.
+  Its SHA-256 is
+  `0dc4ba3df7210dbbca85f3db678005f050daf5ee14bb141b6c91e50b1c0b74ab`.
+  It is unchanged here. Rebuild and inspect the new TeX on the
+  coordinator side.
+
 ## Successor from 5b6bd7644064 (math-formalize19-197)
 
 **PARTIAL. Lean UNVERIFIED for tranches 11–19. TeX updated.
@@ -1289,15 +1395,14 @@ conditioned indexing proofs. All of these still need elaboration,
 axiom inspection and kernel checks. The earlier subset oracle
 remains exponential.
 
-The fixed-lift incidence draft covers a join and active edge
-instruction with supplied child maps. A global induction constructing
-these maps remains outside the claim. Independent greedy choices can
+The global incidence induction for a chosen derivation is now
+in the pending tranche 19 source. Independent greedy choices can
 change even the terminal incidences. The numbered solver argument
 uses terminal tests and the live set from the actual scan.
 
-The modular evaluator, its arithmetic circuits and the local work
-bound need the same checks. A formal bit-level refinement of the
-whole evaluation remains open. Generating uniform random
+The modular evaluator, fixed circuits, register interpreter and
+local work bounds need the same checks. Uniform assembly and
+end-to-end bit time remain open in Lean. Generating uniform random
 bits, finding and normalizing a decomposition, linear witness recovery
 and ETH transfer also remain outside this proof. The external lower bound
 and general-graph question are in [Philip and Vågset, Table 1 and Section 5](https://arxiv.org/html/2603.05406v2#S5).
