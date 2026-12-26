@@ -46,8 +46,8 @@ theorem clock_exists (I : Input) (k : ℕ) (hk : hasCoverAtMost I k) :
     ∃ cost, Clock I cost ∧ (∀ d, callFloor I ≤ cost d) ∧ ∀ d, cost d ≤
       (Points.gridFactor k + pointFactor pairedPrograms k) * (I.n+1)^8 := by
   let bound := (Points.gridFactor k + pointFactor pairedPrograms k) * (I.n+1)^8
-  have one (d : Cut) : ∃ t, callFloor I ≤ t ∧ t ≤ bound ∧ Valid I d →
-      Runs pairedInterpolation (before I d) (afterCall I d) t := by
+  have one (d : Cut) : ∃ t, callFloor I ≤ t ∧ t ≤ bound ∧
+      (Valid I d → Runs pairedInterpolation (before I d) (afterCall I d) t) := by
     by_cases h : Valid I d
     · have clear : ∀ x ∈ scratch, parked I d x = [] := by
         intro x hx
