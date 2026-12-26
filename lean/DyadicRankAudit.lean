@@ -12,6 +12,10 @@ open scoped Classical
 #print axioms DyadicRank.Bits.panelRun_spec
 #print axioms DyadicRank.Bits.panel_prime_count
 #print axioms DyadicRank.Bits.boardDivisor_spec
+#print axioms DyadicRank.Bits.oddSearch_le
+#print axioms DyadicRank.Bits.scalarCRT_le
+#print axioms DyadicRank.Bits.boardBudget_le
+#print axioms DyadicRank.Bits.boardDivisor_exponent
 #print axioms DyadicRank.Bits.divisor_radius
 #print axioms DyadicRank.Cache.Slots.capture_radius
 #print axioms DyadicRank.Sparse.BasisFor.factor
@@ -26,6 +30,8 @@ open scoped Classical
 #print axioms DyadicRank.PanelDet.priced_le
 #print axioms DyadicRank.Rank48.prepare_spec
 #print axioms DyadicRank.PanelDet.trialCost_le
+#print axioms DyadicRank.PanelDet.side_sq_le
+#print axioms DyadicRank.PanelDet.scale_exponent
 #print axioms DyadicRank.PanelDet.trialCost_exponent
 #print axioms DyadicRank.Cache.gather_array
 #print axioms DyadicRank.Cache.Slots.chosenRun_spec
@@ -2257,7 +2263,7 @@ open Lean
           used := used.insert ax
         checked := checked + 1
       IO.println s!"{m} {data.constNames.size}"
-  unless modules == 177 && checked > 0 do
+  unless modules == 178 && checked > 0 do
     throwError "Unexpected scope: {modules} modules with {checked} declarations"
   IO.println s!"MODULES={modules} DECLARATIONS={checked} THEOREMS={theorems}"
   IO.println s!"AXIOMS={used.size} NONSTANDARD=0"

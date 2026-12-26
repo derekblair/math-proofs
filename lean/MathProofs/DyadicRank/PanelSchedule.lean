@@ -67,24 +67,30 @@ theorem trialCost_le (b k d : ℕ) :
   linarith only [Nat.mul_le_mul_right (4*(b+1)*k) hd,hc,cost_le b m,
     Quadrants.total_work b m,Nat.zero_le (Rank48.layer b m),ht]
 
-/-- The dimension exponent concerns one residue. The rate retains the
-word widths and the index width. The natural bound also covers order zero. -/
-theorem trialCost_exponent (b k d : ℕ) (hd : 0 < d) :
-    (trialCost b k d : ℝ) ≤
-      trialRate b k (Nat.clog 2 d) * (2*(d:ℝ))^(14/5:ℝ) := by
+theorem scale_exponent (d : ℕ) (hd : 0 < d) :
+    (48:ℝ)^(Nat.clog 2 d / 2) ≤ (2*(d:ℝ))^(14/5:ℝ) := by
   let m := Nat.clog 2 d
   have hu : (4:ℝ)^(m/2) ≤ 2*d := by
     suffices (4:ℕ)^(m/2) ≤ 2*d by exact_mod_cast this
     rw [show (4:ℕ) = 2^2 by decide,← pow_mul]
     exact (Nat.pow_le_pow_right (by decide : 0 < 2) (show 2*(m/2) ≤ m by omega)).trans
       (Fermat.two_pow_clog_lt hd).le
-  have h := Rank48.exponent.1
   calc
-    _ ≤ (trialRate b k m : ℝ) * (48:ℝ)^(m/2) := by exact_mod_cast trialCost_le b k d
-    _ ≤ (trialRate b k m : ℝ) * ((4:ℝ)^(14/5:ℝ))^(m/2) := by gcongr
-    _ = (trialRate b k m : ℝ) * ((4:ℝ)^(m/2))^(14/5:ℝ) := by
+    _ ≤ ((4:ℝ)^(14/5:ℝ))^(m/2) :=
+      pow_le_pow_left₀ (by norm_num) Rank48.exponent.1 _
+    _ = ((4:ℝ)^(m/2))^(14/5:ℝ) := by
       rw [← Real.rpow_mul_natCast (by norm_num),mul_comm (14/5:ℝ),
         Real.rpow_natCast_mul (by norm_num)]
-    _ ≤ _ := by gcongr
+    _ ≤ _ := Real.rpow_le_rpow (by positivity) hu (by norm_num)
+
+/-- The dimension exponent concerns one residue. The rate retains the
+word widths and the index width. The natural bound also covers order zero. -/
+theorem trialCost_exponent (b k d : ℕ) (hd : 0 < d) :
+    (trialCost b k d : ℝ) ≤
+      trialRate b k (Nat.clog 2 d) * (2*(d:ℝ))^(14/5:ℝ) := by
+  calc
+    _ ≤ (trialRate b k (Nat.clog 2 d) : ℝ) * (48:ℝ)^(Nat.clog 2 d / 2) := by
+      exact_mod_cast trialCost_le b k d
+    _ ≤ _ := mul_le_mul_of_nonneg_left (scale_exponent d hd) (Nat.cast_nonneg _)
 
 end DyadicRank.PanelDet
