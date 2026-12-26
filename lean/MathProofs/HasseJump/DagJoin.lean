@@ -92,7 +92,7 @@ theorem split_fork [IsStrictOrder V lt] (reach : ∀ x y, lt x y ↔ Relation.Tr
 
 def rectangles (xs : List V) (E : V → V → Prop) [DecidableRel E] (w : Term V (Label K)) :=
   let ks := used xs w
-  (ks.product ks).filter fun p => decide
+  (ks ×ˢ ks).filter fun p => decide
     (p.1.1 ≠ p.2.1 ∧ ∃ x ∈ w.verts, ∃ y ∈ w.verts, w.color x = p.1 ∧ w.color y = p.2 ∧ E x y)
 
 variable {xs : List V}

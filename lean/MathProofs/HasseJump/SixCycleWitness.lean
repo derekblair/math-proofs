@@ -15,7 +15,13 @@ variable {V : Type*} [DecidableEq V] [Fintype V] (D : Digraph V) {w : List (Vert
 theorem mem_kept (v : V) :
     v ∈ kept D w ↔ w.idxOf (.inl v,false) + 1 = w.idxOf (.inl v,true) := by
   have diag : rel D (.inl v,false) (.inl v,true) := ⟨rfl,rfl,Or.inl rfl⟩
-  simp only [kept,chosen,mem_filter,mem_univ,true_and,selOf_eq_true,diag,and_true,posUnder]
+  -- The product and DecidableEq implementations of Boolean equality agree.
+  have idx (a : Vertex D) : posUnder w a = w.idxOf a := by
+    unfold posUnder
+    induction w with
+    | nil => rfl
+    | cons b l ih => simp only [List.idxOf_cons,beq_iff_eq,ih]
+  simp only [kept,chosen,mem_filter,mem_univ,true_and,selOf_eq_true,diag,and_true,idx]
 
 theorem project_extension (hw : w ∈ exts (rel D) univ) :
     IsInducedDAG D (kept D w) ∧ bumps (rel D) w ≤ (kept D w).card + 2 * D.arcs.card := by

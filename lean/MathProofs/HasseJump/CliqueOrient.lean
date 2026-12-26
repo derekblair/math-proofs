@@ -13,7 +13,7 @@ open HasseTreedepth Term
 variable {V K : Type}
 
 def palette (k : ℕ) : List (Hue (Fin k)) :=
-  (List.finRange k).product ([false,true].product [false,true])
+  List.finRange k ×ˢ ([false,true] ×ˢ [false,true])
 
 theorem palette_all {k : ℕ} (q : Hue (Fin k)) : q ∈ palette k := by
   rcases q with ⟨i,a,b⟩

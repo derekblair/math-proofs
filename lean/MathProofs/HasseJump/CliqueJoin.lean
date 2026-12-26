@@ -28,7 +28,7 @@ variable [DecidableEq V] [DecidableEq K] [Fintype V]
   (D : V → V → Prop) [DecidableRel D]
 
 def crossPairs (ks : List (Hue K)) (w : Term V (Hue K)) :=
-  (ks.product ks).filter fun p => decide
+  (ks ×ˢ ks).filter fun p => decide
     (p.1.2.1 ≠ p.2.2.1 ∧ ∃ x y, x ∈ w.verts ∧ y ∈ w.verts ∧
       w.color x = p.1 ∧ w.color y = p.2 ∧ D x y)
 
@@ -85,13 +85,13 @@ theorem Ready.finish (h : Ready D t w) (all : ∀ a, a ∈ ks) (s : Bool) :
     (add.support.trans h.support)),?_,?_⟩
   · intro x hx
     rw [← h.support] at hx
-    unfold finish
+    unfold HasseJump.Clique.finish
     rw [shift.colors,lower.colors,add.colors,move,lowerBit]
     change ((w.color x).1,s,(w.color x).2.2 && remains D w (w.color x)) = _
     rw [h.base x hx,h.bit hx,h.support]
   · intro x hx y hy
     rw [← h.support] at hx hy
-    unfold finish
+    unfold HasseJump.Clique.finish
     rw [shift.arcs,lower.arcs,add.arcs,h.internal x hx y hy,h.cross all hx hy]
     by_cases eq : bank w x = bank w y <;> simp [eq]
 

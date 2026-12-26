@@ -14,7 +14,7 @@ open SignedDecisions (Selection winners mem_winners)
 
 variable {V : Type}
 
-def questions (xs : List V) := xs.product [false,true]
+def questions (xs : List V) := xs ×ˢ [false,true]
 
 theorem questions_length (xs : List V) : (questions xs).length = 2 * xs.length := by
   simp [questions,List.length_product,Nat.mul_comm]

@@ -70,7 +70,7 @@ def questions (ks : List K) : Term V K → List (Test V)
   | .leaf x i => [flag (.leaf x i) x false, flag (.leaf x i) x true]
   | .fork a b =>
     (questions ks a ++ questions ks b) ++
-      ((ks.product ks).map (paired a b) ++ (ks.product ks).map (paired b a))
+      ((ks ×ˢ ks).map (paired a b) ++ (ks ×ˢ ks).map (paired b a))
   | .paint _ _ a => questions ks a
   | .link _ _ a => questions ks a
 
@@ -102,7 +102,7 @@ variable {ks : List K} (all : ∀ a, a ∈ ks)
 include all lo hi hs ht in
 private theorem cross_eq (tl : l.Twins D) (tr : r.Twins D)
     (sep : ∀ x ∈ l.verts, x ∉ r.verts) (a : Agree l S T) (b : Agree r S T)
-    (bits : ∀ f ∈ (ks.product ks).map (paired l r), f S = f T)
+    (bits : ∀ f ∈ (ks ×ˢ ks).map (paired l r), f S = f T)
     {x y : V} (hx : x ∈ l.verts) (hy : y ∈ r.verts) : S x y = T x y := by
   have e := bits _ (List.mem_map_of_mem (a := (l.color x,r.color y))
     (List.mem_product.mpr ⟨all _,all _⟩))

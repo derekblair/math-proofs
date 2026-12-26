@@ -15,11 +15,11 @@ private theorem next_map {X Y : Type} [DecidableEq X] [DecidableEq Y]
   induction l with
   | nil => rfl
   | cons a l ih =>
-    rw [List.map_cons,nextOf_cons,nextOf_cons,e.injective.eq_iff]
+    rw [List.map_cons,nextOf_cons,nextOf_cons]
     by_cases h : a = x
-    · rw [if_pos h,if_pos h]
+    · rw [ite_eq_left (congrArg e h),ite_eq_left h]
       cases l <;> rfl
-    · rw [if_neg h,if_neg h,ih]
+    · rw [ite_eq_right (mt e.injective h),ite_eq_right h,ih]
 
 /-- An optimal list after renaming is the renaming of an optimal list. -/
 theorem minJumpExts_equiv {X Y : Type} [Fintype X] [Fintype Y] [DecidableEq X] [DecidableEq Y]
@@ -42,14 +42,18 @@ theorem jumpNumber_lift (P : Poset) : jumpNumber (liftPoset P).val = P.code.N - 
   have : Std.Irrefl P.code.rel := ⟨P.isPoset.irrefl⟩
   have : IsTrans _ P.code.rel := ⟨P.isPoset.trans⟩
   change 2 * P.code.N - 1 - maxBumps (R := (liftCode P.code).rel) univ = _
-  rw [maxBumps_equiv (copyE P.code) (liftCode_relabel P.code),maxBumps_lift,Fintype.card_fin]
+  rw [maxBumps_equiv (Y := Fin (liftCode P.code).N)
+    (R := LiftRel (Covers P.code.rel)) (S := (liftCode P.code).rel)
+    (copyE P.code) (liftCode_relabel P.code),maxBumps_lift,Fintype.card_fin]
   omega
 
 theorem knownPairs_lift (P : PosetCode) (hP : P.IsPoset) : KnownPairs (liftCode P) := by
   have : Std.Irrefl P.rel := ⟨hP.irrefl⟩
   have : IsTrans _ P.rel := ⟨hP.trans⟩
   intro w hw i hi
-  obtain ⟨l,hl,rfl⟩ := minJumpExts_equiv (copyE P) (liftCode_relabel P) hw
+  obtain ⟨l,hl,rfl⟩ := minJumpExts_equiv (Y := Fin (liftCode P).N)
+    (R := LiftRel (Covers P.rel)) (S := (liftCode P).rel)
+    (copyE P) (liftCode_relabel P) hw
   obtain ⟨⟨v,b⟩,rfl⟩ := (copyE P).surjective i
   change (2 * v.val + b.toNat) % 2 = 0 at hi
   have low : b = false := by

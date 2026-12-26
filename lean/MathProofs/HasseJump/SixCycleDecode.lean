@@ -29,7 +29,7 @@ theorem valid_deletions (n : ℕ) (w : List ℕ) :
   refine ⟨bound,?_⟩
   rw [← List.toFinset_card_of_nodup nd,← eq,card_image_of_injective _ Fin.val_injective]
 
-private theorem map_position {X Y : Type} [DecidableEq X] [DecidableEq Y]
+private theorem map_position {X Y : Type} [BEq X] [LawfulBEq X] [BEq Y] [LawfulBEq Y]
     (f : X → Y) (inj : Function.Injective f) (w : List X) (v : X) :
     (w.map f).idxOf (f v) = w.idxOf v := by
   induction w with
