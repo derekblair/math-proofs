@@ -1,12 +1,21 @@
 # Erdős #151 at H = 13
 
-[Manuscript, 62 page blocks](paper.md) · [TeX supplement](active-transfers.tex) · [45-page PDF through tranche 34](paper.pdf) · [Order-63 source](../../lean/MathProofs/Erdos151/RamseyActive63.lean) · [Main](../../lean/MathProofs/Erdos151/Main.lean) · [Proof map](../../lean/docs/erdos151-h13.md) · [Verification](../../VERIFY-179.md)
+[Manuscript, 65 page blocks](paper.md) · [TeX supplement](active-transfers.tex) · [45-page PDF through tranche 34](paper.pdf) · [Order-63 source](../../lean/MathProofs/Erdos151/RamseyActive63.lean) · [Main](../../lean/MathProofs/Erdos151/Main.lean) · [Proof map](../../lean/docs/erdos151-h13.md) · [Verification](../../VERIFY-179.md)
 
-**Tranche 37 · PARTIAL · Lean UNVERIFIED for tranches 35–37.** The last kernel-checked unconditional range begins at 65. The [new statement](../../lean/MathProofs/Erdos151/RamseyActive63.lean) is for a K₄-free graph of order n ≥ 63 under H(n) = 13. It has no further hypotheses. A fresh build, replay and axiom audit are pending on bakkie. See the [verification record](../../VERIFY-179.md#tranche-37-2026-12-26).
+**Tranche 38 · PARTIAL · Lean UNVERIFIED for tranches 35–38.** The last kernel-checked unconditional range begins at 65. The [new statement](../../lean/MathProofs/Erdos151/RamseyActive63.lean) is for a K₄-free graph of order n ≥ 63 under H(n) = 13. It has no further hypotheses. A fresh build, replay and axiom audit are pending on bakkie. See the [verification record](../../VERIFY-179.md#tranche-38-2026-12-26).
+
+The earlier bakkie build failed at `RamseyActiveBasic.lean:66:22` on head `98983856e1ab`. The [revised source](../../lean/MathProofs/Erdos151/RamseyActiveBasic.lean) isolates the membership rule for active vertices before introducing a finite enumeration. The coordinator still needs to retest it.
 
 Sections 118–125 give the written proof. At orders 34 and 41 two nonadjacent active vertices suffice. A single-edge switch eliminates triangles among vertices where the coloring would be hard to extend. Prescribing both stars then gives the two low degrees needed for a contradiction. In the pair cut, choosing the partner with the second anchor in mind preserves such a pair. In the star cut, if fewer than three active vertices survive we replace at most one of them with two vertices compatible with both leaves.
 
-The [TeX supplement](active-transfers.tex) includes this argument in Proposition 2. Both the updated PDF from Markdown and compilation of the supplement are pending a coordinator build. The checked-in PDF still covers tranche 34. The [new checks](checks/README.md#two-centers-and-blank-contacts) exercise the constructions and arithmetic only.
+The [TeX supplement](active-transfers.tex) includes this argument in Proposition 2. Both the updated PDF from Markdown and compilation of the supplement are pending a coordinator build. The checked-in PDF still covers tranche 34. The [tranche 37 checks](checks/README.md#two-centers-and-blank-contacts) exercise the constructions and arithmetic only.
+
+## Separate finite tests in tranche 38
+
+* Sections 128–129 give a [checker for both maximal-row tests](../../lean/MathProofs/Erdos151/RamseyRowCheck.lean) and [89 inputs](../../lean/MathProofs/Erdos151/RamseyRowCatalogue.lean). The external search passed on all 22,944 rows. The Lean calculations await replay. The [rooted reduction](../../lean/MathProofs/Erdos151/RamseyRowCuts.lean) still requires catalogue coverage in 15 cases involving five smaller order and edge-count pairs.
+* Sections 130–133 use a common neighbor near the weighted triangle-free maximum to improve two of the fifteen four-mark bounds. Given the earlier inputs, this excludes (5,23,38) and (6,19,38) at 131 edges. The [conditional lists](../../lean/MathProofs/Erdos151/RamseyEndpointLists.lean) contain 42 triples at 131 edges and seven at 132. The last kernel-checked counts are 58 and eleven. The remaining layer tests are open.
+
+The [three checks](checks/README.md#row-masks-rooted-cuts-and-endpoint-lists) are external computations. Both routes are separate from the direct argument.
 
 ## Earlier route in tranche 36
 

@@ -2,6 +2,27 @@
 
 [Manuscript](../../preprints/erdos151-h13/paper.md) · [PDF through tranche 34](../../preprints/erdos151-h13/paper.pdf) · [Verification](../../VERIFY-179.md) · [Formal statements](../MathProofs/Erdos151/Main.lean)
 
+## Tranche 38 · PARTIAL · Lean UNVERIFIED
+
+The [bakkie audit](../../VERIFY-179.md#tranche-38-2026-12-26) must resume at the reported failure on `98983856e1ab`. In [RamseyActiveBasic](../MathProofs/Erdos151/RamseyActiveBasic.lean), `ActiveCuts.mem_active` states the filter membership equivalence before a `Fintype` instance is in scope. This keeps the existential decision procedure in the definition. The 21 uses of the equivalence include the failing step of `ActiveCuts.budget` and membership arguments in both order-63 routes. The first target is still [Erdos151.bound_from_63](../MathProofs/Erdos151/RamseyActive63.lean) in the [direct argument](#direct-argument). The kernel-checked unconditional range starts at 65.
+
+### Row tests and rooted coverage
+
+All declarations below except the final bound are under `Erdos151.ActiveCuts.RowMasks`. They are separate from the direct proof. See §§128–129 and the [external checks](../../preprints/erdos151-h13/checks/README.md#row-masks-rooted-cuts-and-endpoint-lists).
+
+1. In [RamseyRowMasks](../MathProofs/Erdos151/RamseyRowMasks.lean), `Layout` matches the first `g.length` indices bijectively to the vertices of Q and identifies the adjacency bits. `State` tracks the selected set, its size and its closed neighborhood. `Layout.sound` gives an independent set of the advertised size for every output of `rows`. `Layout.complete` supplies an output for every maximal row by following its choices. Extra independent outputs would be harmless.
+2. In [RamseyRowCheck](../MathProofs/Erdos151/RamseyRowCheck.lean), `common_bit` extracts a disjoint output of size six. `Layout.common` decodes it. `peel` selects the earliest member of a finite set of signatures in a list, giving `excludes_sound` by induction on the target size. `Layout.tests` derives both fields of `MaxRowTests`. In a failing family the map to signatures would be injective since each signature is nonzero and any two have zero intersection.
+3. [RamseyRowBatch00](../MathProofs/Erdos151/RamseyRowBatch00.lean) through [RamseyRowBatch08](../MathProofs/Erdos151/RamseyRowBatch08.lean) request one kernel decision per adjacency list. [RamseyRowCatalogue](../MathProofs/Erdos151/RamseyRowCatalogue.lean) combines them in `catalogue_ok`. To apply `catalogue_windows` one must prove `Covers V catalogue`.
+4. [RamseyRowCuts](../MathProofs/Erdos151/RamseyRowCuts.lean) narrows this to `RootCoverage V`. A cap-five deletion of order q and size c with `edgeFloor 5 q ≤ c < stopAt n e q` requires a layout of the full graph. If a graph has no layout, `RootCoverage.covers` uses `Thin.raise_floor` in each window to contradict its edge count. This gives `RootCoverage.noSix` and `Erdos151.bound_from_rooted_rows` conditional on the fifteen rooted cases. The search for those completions is external.
+
+### The 131 and 132 edge lists
+
+Under `Erdos151.MarkSums`, the Lean weights count both orientations. The manuscript uses unordered edges.
+
+1. [RamseyHeavyRows](../MathProofs/Erdos151/RamseyHeavyRows.lean) supplies `Heavy.common` at total weight nine or ten and ordered edge weight at least 38 or 48 respectively. Splitting at a neighborhood of maximum weight forces a complete vertex in each direction. An independent set of at least three positive vertices cannot meet both sides.
+2. [RamseyFourMarks](../MathProofs/Erdos151/RamseyFourMarks.lean) retains twice the floor surplus in `sum_lines_surplus`. [RamseyMarkSums](../MathProofs/Erdos151/RamseyMarkSums.lean) adds rate nine for the degree range in `vertex_bound_flex`. Both keep the previous inequalities. [RamseyPairSurplus](../MathProofs/Erdos151/RamseyPairSurplus.lean) combines these with the directed blank cost in `pair_bound`. Given `ActiveCuts.Inputs World` and long rows, `exclude_tight131` rules out (5,23,38) and (6,19,38) at 131 edges by finding two distinct omitted pairs with positive surplus.
+3. [RamseyEndpointLists](../MathProofs/Erdos151/RamseyEndpointLists.lean) gives `at131`, `at132`, `list_sizes`, `complete131` and `complete132`. The latter two compare list membership with `Fits` throughout the scalar box. The theorem `endpoint` places any passing long layer in its list under the floor assumptions. `Erdos151.bound_from_endpoint_lists` still requires `ActiveCuts.Inputs` on both `Fin 34` and `World`, `OrientedShortFrom 125`, `MarkSums.Test 125 130` and the two `EndpointTest` obligations. The lists have 42 and seven triples. The last kernel-checked counts are 58 and eleven.
+
 ## Tranche 37 · PARTIAL · Lean UNVERIFIED
 
 The kernel-checked range still begins at 65. Tranches 35–37 await the [coordinator audit](../../VERIFY-179.md#tranche-37-2026-12-26). Import [RamseyActive63](../MathProofs/Erdos151/RamseyActive63.lean) separately for `Erdos151.bound_from_63`. Its assumptions are `[Fintype V]`, `G.CliqueFree 4`, `63 ≤ Fintype.card V` and `H13 V`. It concludes that some transversal has size at most `Fintype.card V - 13`. Sections 118–125 of the [manuscript](../../preprints/erdos151-h13/paper.md) and Proposition 2 of the [TeX supplement](../../preprints/erdos151-h13/active-transfers.tex) give the written argument. Neither PDF has been rebuilt.
