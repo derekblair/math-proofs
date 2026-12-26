@@ -184,6 +184,7 @@ import HasseSegmentHistory
 import HasseSegmentComplete
 import HasseSegmentUnique
 import HasseSegmentSearch
+import HasseSegmentValues
 
 /-! Run against fresh copies of the two standalone report trees.
 Only declarations owned by the listed modules enter the totals. -/
@@ -278,7 +279,8 @@ open Lean
     `HasseSegmentHistory,
     `HasseSegmentComplete,
     `HasseSegmentUnique,
-    `HasseSegmentSearch]
+    `HasseSegmentSearch,
+    `HasseSegmentValues]
   let mut seen : Std.HashSet Name := {}
   let mut used : Std.HashSet Name := {}
   let mut entries := 0
@@ -2645,3 +2647,7 @@ open Lean
 #print axioms HasseCounting.Stack.SampleSweep.Segment.search_checked
 #print axioms HasseCounting.Stack.SampleSweep.Segment.search_exact
 #print axioms HasseCounting.Stack.SampleSweep.Segment.search_agrees
+#print axioms HasseCounting.Stack.SampleSweep.Segment.subtotal_le
+#print axioms HasseCounting.Stack.SampleSweep.Segment.read_subtotal
+#print axioms HasseCounting.Stack.SampleSweep.Segment.shifted_before
+#print axioms HasseCounting.Stack.SampleSweep.Segment.shifted_rejected
