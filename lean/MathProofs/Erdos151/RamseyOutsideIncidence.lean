@@ -65,23 +65,31 @@ theorem Thin.internal_rowsum (h : Thin G S k) (small : k ≤ 9)
   unfold rowsum
   omega
 
-/-- A bound for any ten low-degree vertices, without a labeling. -/
-theorem Thin.ten_low (h : Thin G S 8) (n : S.card = 34)
-    (sub : U ⊆ S) (u : U.card = 10) (low : ∀ x ∈ U, (neighborsIn G S x).card ≤ 7) :
-    mass G U ≤ 40 := by
+/-- Sum the neighborhood bound before specializing the order of U. -/
+theorem Thin.low_mass (h : Thin G S 8) (n : S.card = 34)
+    (sub : U ⊆ S) (low : ∀ x ∈ U, (neighborsIn G S x).card ≤ 7) :
+    7 * mass G U ≤ U.card * (U.card + 19) := by
   have line : ∀ d ≤ 7, cutoff (8 - d) + d * 7 + 7 * d ≤ d * d + 54 := by
     decide +kernel
   have each (v) (m : v ∈ U) :
       rowsum G U v + 7 * (neighborsIn G U v).card ≤
-        (neighborsIn G U v).card * (neighborsIn G U v).card + 29 := by
+        (neighborsIn G U v).card * (neighborsIn G U v).card + (U.card + 19) := by
     have t := h.internal_rowsum (by decide) sub low m
-    rw [card_sdiff_of_subset sub,n,u] at t
+    rw [card_sdiff_of_subset sub,n] at t
     have d : (neighborsIn G U v).card ≤ 7 :=
       (card_le_card (filter_subset_filter (G.Adj v) sub)).trans (low v m)
     have := line _ d
     omega
   have t := sum_le_sum each
-  rw [sum_add_distrib,sum_add_distrib,rowsum_total,← mul_sum,sum_const,smul_eq_mul,u,← mass] at t
+  rw [sum_add_distrib,sum_add_distrib,rowsum_total,← mul_sum,sum_const,smul_eq_mul,← mass] at t
+  omega
+
+/-- A bound for any ten low-degree vertices, without a labeling. -/
+theorem Thin.ten_low (h : Thin G S 8) (n : S.card = 34)
+    (sub : U ⊆ S) (u : U.card = 10) (low : ∀ x ∈ U, (neighborsIn G S x).card ≤ 7) :
+    mass G U ≤ 40 := by
+  have t := h.low_mass n sub low
+  rw [u] at t
   obtain ⟨_,even⟩ := mass_even G U
   omega
 
