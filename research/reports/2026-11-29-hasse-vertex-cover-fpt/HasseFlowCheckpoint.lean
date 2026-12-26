@@ -38,7 +38,7 @@ theorem map_code (p : Flow K) (ι : p.Lbl → L) (n : L) (g : L → M) (x : p.Lb
     change p.Lbl ⊕ q.Lbl at x
     cases x with
     | inl i => rw [code, left, map_entry, code]
-    | inr j => exact right (fun y => ι (.inr y)) n j
+    | inr j => exact right (ι := fun y => ι (.inr y)) (n := n) (x := j)
   | test c p q left right =>
     change Unit ⊕ (p.Lbl ⊕ q.Lbl) at x
     rcases x with a | (i | j)
@@ -48,8 +48,8 @@ theorem map_code (p : Flow K) (ι : p.Lbl → L) (n : L) (g : L → M) (x : p.Lb
       cases b
       · exact q.map_entry _ _ g
       · exact p.map_entry _ _ g
-    · exact left (fun y => ι (.inr (.inl y))) n i
-    · exact right (fun y => ι (.inr (.inr y))) n j
+    · exact left (ι := fun y => ι (.inr (.inl y))) (n := n) (x := i)
+    · exact right (ι := fun y => ι (.inr (.inr y))) (n := n) (x := j)
   | loop c p body =>
     change Unit ⊕ p.Lbl at x
     cases x with
@@ -60,7 +60,7 @@ theorem map_code (p : Flow K) (ι : p.Lbl → L) (n : L) (g : L → M) (x : p.Lb
       cases b
       · rfl
       · exact p.map_entry _ _ g
-    | inr i => exact body (fun y => ι (.inr y)) (ι (.inl ())) i
+    | inr i => exact body (ι := fun y => ι (.inr y)) (n := ι (.inl ())) (x := i)
   | @call S E _ _ r s k cont =>
     change S ⊕ (Σ e : E, (k e).Lbl) at x
     rcases x with i | ⟨e,j⟩
@@ -70,7 +70,7 @@ theorem map_code (p : Flow K) (ι : p.Lbl → L) (n : L) (g : L → M) (x : p.Lb
       cases b with
       | inl => rfl
       | inr e => exact (k e).map_entry _ _ g
-    · exact cont e (fun y => ι (.inr ⟨e,y⟩)) n j
+    · exact cont e (ι := fun y => ι (.inr ⟨e,y⟩)) (n := n) (x := j)
 
 end Flow
 

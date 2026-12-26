@@ -69,9 +69,8 @@ private theorem replay_entry (prior : List Cut) (d : Cut) (rest : List Cut)
     refine ⟨good, ?_⟩
     rw [show entryTime I extra (e :: prior) d =
       entryTime I extra prior d + (literalCost I e + (e.steps+extra)) by
-        simp only [entryTime, outside, List.map_cons, List.sum_cons, List.length_cons,
-          Nat.succ_mul]
-        omega]
+        simp only [entryTime, outside, List.map_cons, List.sum_cons, List.length_cons]
+        ring]
     exact total
 
 theorem checked_entry (prior : List Cut) (d : Cut) (rest : List Cut)

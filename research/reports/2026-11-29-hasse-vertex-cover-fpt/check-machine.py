@@ -49,6 +49,8 @@ TARGETS = {"pairedFlow_runs", "pairedFinish_runs", "pairedSample_runs", "pairedS
            "Segment.check_trace", "Segment.both_traces", "Segment.both_cutoffs", "Segment.both_machines",
            "Segment.complete", "Segment.accepts_iff", "Segment.canonical_existsUnique",
            "Segment.literalCall_spec", "Segment.literalCost_clock", "Segment.literal_decomposition",
+           "Segment.checked_entry", "Segment.resumeNth", "Segment.resume_both",
+           "Segment.resume_halt", "Segment.resume_return", "Segment.last_return",
            "Segment.automatic_spec", "Segment.literal_times", "Segment.literal_delay",
            "Segment.pairedLiteral_spec", "Segment.adaptiveLiteral_spec", "Segment.seek_cutoff", "Segment.search_cutoff", "Segment.search_complete",
            "Segment.search_exact", "Segment.search_agrees", "paired_barrier", "proper_barrier",
@@ -82,6 +84,11 @@ COST_PROOFS = {"HasseVertexCoverFPT.labels_odd_le", "HasseVertexCoverFPT.Boolean
                "HasseCounting.Stack.Replay.halt_unique", "HasseCounting.Stack.Replay.cutoff",
                "HasseCounting.Stack.Replay.store_write", "HasseCounting.Stack.Replay.issue_eq",
                "HasseCounting.Stack.Replay.halt_boundary", "HasseCounting.Stack.Replay.flowTrial_cutoff",
+               "HasseCounting.Stack.Flow.map_entry", "HasseCounting.Stack.Flow.map_code",
+               "HasseCounting.Stack.Site.lift_trace", "HasseCounting.Stack.Replay.view_halt_iff",
+               "HasseCounting.Stack.Replay.view_eq", "HasseCounting.Stack.Replay.view_append",
+               "HasseCounting.Stack.Replay.checkpoint_live", "HasseCounting.Stack.Replay.checkpoint_trace",
+               "HasseCounting.Stack.Replay.resume_eq", "HasseCounting.Stack.Replay.checkpoint_return",
                "HasseCounting.Stack.Replay.run_trace", "HasseCounting.Stack.Replay.follow",
                "HasseCounting.Stack.Replay.replay_iff", "HasseCounting.Stack.Replay.replay_outputs"}
 FORBIDDEN = re.compile(r"\b(sorry|admit|native_decide|axiom|unsafe|sorryAx|implemented_by)\b")
