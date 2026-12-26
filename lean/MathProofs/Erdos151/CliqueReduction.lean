@@ -11,12 +11,13 @@ namespace Erdos151
 
 variable {V : Type*} {G H : SimpleGraph V} {C Q S : Finset V} {x y : V}
 
-/-- A pair in each four-clique determines the rest of that clique
-inside every maximal clique containing the pair. -/
+/-- A pair determines Q inside every maximal clique through the pair. -/
+def Determined (G : SimpleGraph V) (Q : Finset V) : Prop :=
+  ∃ x ∈ Q, ∃ y ∈ Q, x ≠ y ∧
+    ∀ z ∈ Q, ∀ w, G.Adj x w → G.Adj y w → z ≠ w → G.Adj z w
+
 def FourCliqueCondition (G : SimpleGraph V) : Prop :=
-  ∀ Q : Finset V, G.IsNClique 4 Q →
-    ∃ x ∈ Q, ∃ y ∈ Q, x ≠ y ∧
-      ∀ z ∈ Q, ∀ w, G.Adj x w → G.Adj y w → z ≠ w → G.Adj z w
+  ∀ Q : Finset V, G.IsNClique 4 Q → Determined G Q
 
 /-- Each nonsingleton maximal clique of G still contains a triangle
 or a lone edge in H. Maximality always refers to G. -/
