@@ -1,0 +1,44 @@
+# The stable n−13 opposite-degree cutoff from order 25
+
+**Theorem.** For every n≥25, every oriented tree of order n admitting a leaf whose parent has at least n−13 incident arcs opposite to that leaf edge embeds into every tournament of order 2n−3. There are exactly 38,316,397 such classes at each stable order, modulo oriented isomorphism and global reversal. The result uses a written embedding and transfer proof with exact finite arithmetic/certificates; it does not assert an order-24 result, a Lean proof, or the unrestricted Sumner conjecture.
+
+The [pinned #219 baseline at 3e43501e28ce88f5531a2cdf9f5158aec204d184](https://github.com/derekblair/math-proofs/tree/3e43501e28ce88f5531a2cdf9f5158aec204d184) accounts for 31,830,181 of these classes (including all 7,365,652 higher-degree classes). Remove those exact cohorts using their published condition predicates. The remaining 6,486,216 classes are counted independently in [the high-excess packet](high/PROOF.md). At order 25, normalize the distinguished center p to have twelve incoming branches and an outgoing singleton, with net inward excess e over the twelve singleton defaults. The order-25 oriented branch data, up to the already-resolved reversal normalization, characterize all stable classes. The higher net inward-excess bins e=9,10,11 are fully closed by the unrooted branch certificates in that packet, certifying 4,635,119. The pinned baseline already closes e=8 and e=1; what follows treats the remaining 1,851,097 with e≤7.
+
+## Two signed directed arms through the center
+
+An inward arm can start at the attachment root of one of p's incoming branches, follow zero or more edges opposite their direction as it proceeds away from p, and be read in reverse order, forming a directed path from its distal end into p. An outward arm can start at the root of one of p's outgoing branches and follow its arcs away from p. Either arm may instead be empty. Concatenate the two directed arms with p, giving a directed core path of h=l+r+1 vertices, where l and r are the two arm lengths measured in vertices. Since any adjacent pair within a maximum-forward tournament order is directed forward, map this core consecutively in such an order.
+
+Within each side all off-core branches attach at specified path positions. Their rootless seat bounds are obtained by the explicit recursive certified unrooted branch algorithm in [the high-excess proof](high/PROOF.md); if there is room it can be used without fixing the root because all candidate seats have the right arc to or from the attachment. For a branch of order b, seats u, and distance d to the relevant end of the central block, the directly verified feedback inequality is
+
+```
+ceil((W+d)/2) − d − (P−b) ≥ u,
+or equivalently W ≥ 2P+2(u−b)+d−1,
+```
+
+where W is the exterior width and P is the cumulative size through that job. Sorting in decreasing offset 2(u−b)+d and taking the maximum required width on each side supplies a valid certificate. If h plus both widths is at most 47, enlarge one exterior interval to fit 47 exactly. For the inward arm, depth i away from its attachment root maps to core position l−1−i; p has position l; and an outward-arm vertex at depth j maps to l+1+j. Distances for one side are distances along the block to that side. Every off-core branch at p remains a complete rooted branch except the selected arms. On the inward side the singleton defaults need not be materialized: there are twelve minus the number of inward nonsingletons, one fewer if a singleton arm was selected. A directed path through p necessarily uses at most one branch on each side; all such choices described by the rooted profiles are tried. We do not interpret failure as a host obstruction.
+
+## Exact grouped proof and literal expansion
+
+For each oriented rooted branch (up to order eleven on the outward side, eight on the inward side here), retain its full certified rootless seat bound, published centered surplus and the catalogue of possible signed arm profiles. Each arm profile consists of its length and the two multisets of depth/order/seats for its off-arm jobs, labeled by their attachment signs. Rooted branch encoding uses a prefix-free node grammar with explicit child markers, orientation bits, closing bits and a leading sentinel, as detailed in the high-excess packet. Choosing a branch for an arm tests its catalogue; leaving it off the arms uses its whole-branch seats. Equality of catalogues gives exact equality of all feasible widths and of the baseline predicate independently of which literal member is selected. It is not used as a claim of literal isomorphism.
+
+As in the pinned baseline, there is one unlabelled reserved outgoing singleton. If a profile contains c distinct rooted types and appears k times, its exact forest multiplicity is binomial(c+k−1,k), with equal types allowed. Pair inward and outward forest profiles of complementary excess. For e≤7, the pinned first two structural groups correspond exactly to inward order-two jobs or inward Hamiltonian-unavoidable paths; its third structural group only occurs at e=11. The published centered test is also identical: each side's minimum width under those prior seat bounds is at least 2N−1 (its final prefix P=N has nonnegative surplus). Thus a combined width at most 46 holds precisely when both sides meet their individual pinned bounds, since their two absolute lower bounds sum to 46. The grouped scan recovers every exact old weighted count before trying new directed arms. No inclusion of separately published/improved two-center subcounts is required; these are subsets of the present direct-arm scan.
+
+| Inward excess e | Residual before this packet | New directed arms | Literal adaptive |
+|---:|---:|---:|---:|
+| 0 | 1,377,596 | 1,376,161 | 1,435 |
+| 1 | 0 | 0 | 0 |
+| 2 | 181,388 | 181,378 | 10 |
+| 3 | 74,960 | 74,951 | 9 |
+| 4 | 89,748 | 89,748 | 0 |
+| 5 | 53,868 | 53,868 | 0 |
+| 6 | 28,561 | 28,561 | 0 |
+| 7 | 44,976 | 44,976 | 0 |
+| 8 | 0 | 0 | 0 |
+
+The count-only grouped verifier and the separate statically grouped literal-retention replay yield identical per-e receipts. For each group that failed the directed search, the latter enumerates **all** its literal member multisets (each in nondecreasing member order and with repeats allowed), reconstructs oriented rooted trees and checks the number emitted is its exact previously accumulated product weight. Thus the final roster is not a sample. The separate JavaScript verifier recomputes normalized signed rooted words and rejects duplicates; it also checks the literal eligibility and inward excess. For each residual tree it uses a center-containing connected core (the independent verifier explicitly asserts it contains p on every pattern), fixes the exterior split first, checks every admissible ordered central pattern, and independently validates each injection, omitted component and feedback deadline. Its model rosters are cross-checked by the half-split score calculation, as in the pinned stable n−12 verifier. All 1,454 literals pass with zero residue: 87 at width three, 1,345 at width four and 22 at width five, totaling 5,928 exact tree/pattern comparisons.
+
+## Stable transfer
+
+At each n≥25, a strict-deficit-13 center is unique by the tree degree sum and the inward dominant sign is strictly dominant except at the order-25 balanced star, which is equivalent to its reversal. A dominant singleton may be removed down to order 25 without changing nondefault rooted branch data: there are at most eleven inward excess vertices and at least twelve inward slots initially. Restore a dominant singleton as an additional unit job on the left. In a directed-arm certificate there are other unit jobs at exactly the same central position; for an adaptive core of width at most five at least one dominant branch lies outside the core because it meets at most four. The new unit has offset no larger than the existing same-site job's. For each pattern, put it in the left queue after the last old job whose offset is at least its own; such a predecessor always exists. Any old prefix increases by at most two positions and the new prefix is bounded by the previous prefix's width plus two. Increase the left width by two, keeping the central block, the right width, and all actual central patterns as before. This extends every certified literal and profile from host 47 to host 2n−3. It is the usual singleton transfer, not an inference from the order-25 census alone.
+
+The combined addition over the immutable baseline is 4,635,119+1,851,097=6,486,216. Every qualifying stable class is accounted for. Run `./replay.sh` for independent arithmetic and all adaptive checks, or `./replay.sh --fresh` to reconstruct the native censuses as well. Neither external services nor network access are used by the checkers.

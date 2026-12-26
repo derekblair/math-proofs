@@ -1,0 +1,9 @@
+# Median queue stable singleton insertion (Lean Std)
+
+Each Job carries a natural size b, unrooted seat requirement u≥b, and natural depth d. An already consumed count p and width W are integers. The recurrence Fits checks each consumed prefix P including the current job against the exact requirement 2P+2(u−b)+d−1≤W. Peak is the maximum including an empty-queue sentinel zero.
+
+The split in fits_insert_singleton_after_offset is literal: original list pre ++ anchor :: post, new list pre ++ anchor :: singleton d :: post, with all original relative order preserved and d≤anchor.depth. Every old suffix prefix shifts by one used slot, costing exactly two in its requirement; the inserted prefix itself is at most two above the anchor's old requirement. The theorem holds with the weaker condition d≤tail(anchor)=2(u−b)+anchor.depth. The direct peak theorem and multiple insertions with the same dominating anchor follow. Example at depth zero attains the +2 bound, whereas depth-three insertion after a depth-zero singleton takes more than +2 without the premise.
+
+The integer division lemma supply_iff_requirement checks the original ceil((W+d)/2)−d−(P−b)≥u exactly, with the ceiling represented by (W+d+1)/2 under Euclidean division by 2. Adjacent tail-order exchange is kernel checked separately. Application to a tournament still needs the actual local median feedback and unrooted branch bounds, plus the stated unchanged offsets; no end-to-end Sumner theorem is proved by this module.
+
+Only Std is imported. Replay: `lean -j1 --stdin < MedianQueue.lean`. Measured Nibbles kernel Lean 4.34.1, separately complete LEAN.log including version, SHA and EXIT=0. Source SHA-256: `131aa65598c98fe3efe4248d003926ad655405c7502cf1a3d209b730a1207655`. Standard axioms only, no sorryAx and no native evaluation.

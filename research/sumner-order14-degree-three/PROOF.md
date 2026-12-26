@@ -1,0 +1,21 @@
+# Complete order-14 strict opposite-degree-three bound at 26 hosts
+
+Every oriented tree on 14 vertices for which the maximum opposite leaf-parent degree is exactly three occurs in every 26-vertex tournament. There are 934,541 equivalence classes in this statement (oriented isomorphism modulo global arc reversal). Combining disjointly with the prior 269,381 classes of maximum eligible degree at least four gives 1,203,922 order-14 classes certified at 26. This is not a result for maximum eligible degree zero, one, or two, not a theorem for all order-14 trees, not a smaller-order Sumner premise, and not a priority or Lean claim.
+
+## Exact decomposition of the proof
+
+1. BASELINE.md gives the exhaustive census via a chosen outward leaf and three oriented incoming branches, excluding representatives with any larger eligible degree. Center-based exact tree keys account for duplicate witnesses and global reversal. Separate exact rooted branch counts are checked arithmetically.
+2. Directed-spine placement and the inherited unconditional published branch bounds (including recursive application on strictly smaller components of order at most ten) certify 922,434 classes at ≤26. Of these, 891,682 already have bound ≤25. See CORE-PROOF.md and PRIOR.md for the written placement theorem and primary sources. This is a finite branch recursion on order, not the assumption of a general smaller Sumner instance.
+3. The exact new atlas input is every class with directed-spine bound greater than 26, totaling 12,107, from the same census. Use a globally maximum-forward median order and a fixed three- through six-position consecutive block. An admissible ordered central pattern is one on which the identity order is maximum-forward. For each fixed selected split and connected core, the finite checker proves a core injection respecting arcs and the actual boundary distances in **every** such pattern. The exterior jobs follow the proven completion widths. The two independently enumerated central atlases are compared by full ordered matrix words (not counts alone); the independent checker traverses components afresh and uses literal injections and earliest-deadline resource tests. This certifies 12,105 classes, with 80,114 literal tree/model comparisons. There are just two uncovered by this restricted stage; this is not a proof of failure to embed.
+4. Each of those two already explicit literals has a fixed seven-vertex connected core in a seven-position middle block, with exterior lengths (15,4) and (18,1) respectively. The literal sidecar checks exact equality of the two residual tree keys, checks both trees against all 1,343 ordered models, and independently verifies the central roster by enumerating all vertex permutations as undirected-pair inversion masks. These two passes certify the entire remaining roster.
+
+The low six-block phase additionally protects against false negatives from orientation-free resource pruning by using only the interval-of-sites necessary condition described in PRUNING.md: delete other sites' jobs, obtain interval positions, and test distinct representatives by greedy interval matching. Successful witnesses are rechecked by a separate resource test without relying on that prune. No sampling of full host tournaments is the proof.
+
+## Replay
+
+- `node --max-old-space-size=768 core-check.js` recomputes the complete strict-d3 census, baseline and six-block stage; stdout contains two consecutive JSON objects (progress on stderr).
+- `node --max-old-space-size=768 last-two.js` checks the explicitly recorded keys and the two exact seven-block certificates.
+- `node rooted-count-check.js` checks the independent rooted generating-function coefficients.
+- `node join-check.js` cross-checks the archived stdout, their exact keys and scopes. This is an audit of the frozen records, not a substitute for recomputing the main scripts.
+
+All checked output used Node v24.22.3. Primary source details are in PRIOR.md. The earlier higher-degree proof is an independently verified dependency for the summed 1,203,922 count, not for the strict-three theorem itself. No exact optimal host sizes or additional bound of 25 for the whole degree-three family is claimed.

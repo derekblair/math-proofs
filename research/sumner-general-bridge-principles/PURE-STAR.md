@@ -1,0 +1,33 @@
+# Two pure-star extensions at the next finite boundary
+
+Let p have d−1 entering singleton leaves. An attached branch B is a pure in- or out-star with its chosen root r (center or leaf) joined by r→p. The outgoing leaves at p are distinct from B. For every integer d≥1, both of the following trees occur in every tournament on 4d+5 vertices:
+
+1. B has d+3 vertices and p has one outgoing leaf.
+2. B has d+2 vertices and p has two outgoing leaves.
+
+Both tree orders are 2d+4. These are separate written proofs, not a bound for arbitrary B, a publication-priority claim, or a Lean theorem.
+
+## One outgoing leaf and larger star
+
+Suppose first there is a nonsink p with indegree at least 2d+4. Its inbound set S contains a center having at least d+2 neighbors of the required sign by averaging. Embed the star wholly in S; all root choices work, at least d−1 unused members of S fit the remaining inbound leaves, and any out-neighbor of p supplies its outgoing leaf.
+
+If a nonsink p has indegree exactly 2d+3, let S and X be its in- and out-sets, of sizes 2d+3 and 2d+1. A nonregular S again has a center of the required degree strictly above its mean d+1. Otherwise S is regular. One cross-edge of the needed sign at the candidate star center extends its d+1 suitable neighbors in S with one leaf in X; if the root is a leaf choose a star leaf inside S. Use a different member of X as p's outgoing leaf and use unused S for its other in-leaves. If there is no relevant cross-edge:
+
+* For an out-star X dominates S. Put the star center in X and p in S. Within the regular S choose w with p→w, and if the branch is leaf-rooted choose a different r with r→p. There are 2d+1 members of S excluding p and w, at least d+2 for the star leaves; include r when required. The remaining d−1 p-in-leaves can be chosen in X outside the star center.
+* For an in-star S dominates X. Choose a directed three-vertex path s→p→w in X; a directed path through three vertices exists in every tournament of order at least three. Put the star center at s and the p-out-leaf at w. Choose d+2 star leaves and d−1 other in-leaves disjointly in S. A leaf-rooted attachment can use any of the chosen star leaves, which all dominate p; s→p covers the center-rooted attachment.
+
+Now suppose no nonsink reaches indegree 2d+3. In the absence of a sink the entire host must be regular, since its mean is 2d+2 and every indegree is at most that. Choose any p; S and X then each have 2d+2 vertices. Some s in S has at least d+1 suitable inward or outward neighbors inside S, by mean d+1/2. If this is exactly d+1, its global degree forces a cross-edge of the right sign into or out of X. For an out-star the maximum accounted outside X is d+1 inside S plus one for s→p, while global outdegree is 2d+2; for an in-star there is not even an incoming arc from p, and global indegree is the same. Thus extend using one star leaf in X if needed, and reserve a different X vertex as the p-out-leaf. A leaf root can be chosen among the leaves in S.
+
+In the remaining case there is a sink z. Delete z; the resulting tournament T0 on 4d+4 vertices has indegrees at most 2d+2 and average 2d+3/2, so choose p with indegree exactly 2d+2 there. Now S has 2d+2 vertices and X=N⁺(p) in T0 has 2d+1. For an out-star, a center with d+1 outward neighbors in S uses the sink z as its additional star leaf; choose p's distinct out-leaf in X and, if the branch root is a leaf, use a leaf in S.
+
+For an in-star it remains to handle the case that every indegree in S is at most d+1. Then at least d+1 vertices G have indegree d+1 in S: the total degree deficit from cap d+1 is d+1, so at most d+1 vertices can be below it. If a cross-edge enters G from X, use it to extend the corresponding star, and use z as p's out-leaf. Otherwise G dominates X. We claim that X contains distinct x,s,p′ with x→s→p′ and at least d−1 in-neighbors of p′ in X other than x and s. If X is not regular, take p′ with indegree at least d+1 and take an arc x→s inside its predecessors. If X is regular, take any s→p′; some out-neighbor x of p′ satisfies x→s, since otherwise s would dominate all those d out-neighbors as well as p′, violating its outdegree d. Thus x is not a predecessor of p′ and only s must be discarded from its d predecessors. This proves the claim in both cases, including d=1. Use s as star center, x together with d+1 members of G as its d+2 incoming leaves, the d−1 remaining X predecessors as in-leaves of p′, and z as its out-leaf. If the star is leaf-rooted its attachment root may be any of the selected G leaves, which also dominate p′; if center-rooted the arc s→p′ was chosen. All sets are disjoint.
+
+## Two outgoing leaves and smaller star
+
+If a vertex p has indegree at least 2d+2 and at least two out-neighbors, use a wholly S-contained star of order d+2 by averaging and take those two out-neighbors as leaves. Otherwise the nonempty set H of vertices of indegree at least 2d+2 contains only vertices with outdegree at most one. It is nonempty by the mean indegree and has at most three members by its internal edge count. Outside H every indegree is at most 2d+1. If |H|=1, the remaining tournament alone has mean indegree 2d+3/2>2d+1, impossible. If |H|=2, the remaining mean is exactly 2d+1, which forces every arc between the remaining tournament and H to point into H. If |H|=3, its three internal arcs saturate the three one-out quotas, so again every other vertex dominates H.
+
+The remaining tournament T0 therefore contains a p with indegree exactly 2d+1 (by averaging and the same cap). Let S be its in-neighbor set and X its out-neighbor set in T0; X has at least 2d vertices. If S is not regular, embed the star wholly in S and use two dedicated members of H for the outgoing leaves. If S is regular, each candidate center has d suitable neighbors in S:
+* For an out-star use one member of H as the additional star leaf; the p-out-leaves can be a different H vertex and any X vertex. A leaf-rooted attachment can use a leaf in S.
+* For an in-star, one suitable cross-edge from X to S extends the star and leaves any two H vertices available. If there is no such edge, S dominates X. Choose any arc s→p′ in X and put the star center at s. The d+1 star leaves in S and d−1 other S members serving as p′-in-leaves can be chosen disjointly. A leaf-rooted attachment can use any star leaf in S and the center-rooted one uses s→p′. Choose two H vertices as p′-out-leaves; T0 dominates H.
+
+For d=11 these cover pure order14 inward branches with one outgoing singleton and pure order13 inward branches with two outgoing singletons at order 26. They do not cover the nonpure order14-at-24 branch bottleneck.

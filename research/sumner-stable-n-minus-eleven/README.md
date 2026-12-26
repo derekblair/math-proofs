@@ -1,0 +1,10 @@
+# High opposite-degree oriented trees: cold replay packet
+
+This packet concerns the stronger host size (2n-3), for the specific families defined in the proofs. It does not claim to settle any unrestricted conjecture and these additions are not formalized in Lean. The pinned surrounding draft is [PR #219 at commit 9eb3c11294583b8e213e8186358bd165584cec68](https://github.com/derekblair/math-proofs/tree/9eb3c11294583b8e213e8186358bd165584cec68).
+
+- [Opposite degree ≥ n−10 for n≥15](sumner-stable-n-minus-ten.md): replay at tree orders 15, 16, 17, 18 and 19, then a written insertion argument.
+- [Opposite degree ≥ n−11 for n≥21](sumner-stable-n-minus-eleven.md): fresh degree-exactly-ten base at order 21, and the disjoint higher-degree family already accounted for by the n−10 proof. No assertion of the n−11 threshold at order 20.
+- [Stable class counts](sumner-stable-sector-inventory.md): exact normalized rooted-multiset product, independently checked by a Python log-derivative coefficient recurrence as well as the original BigInt product. At every n≥21, 1,146,611 exact-deficit-eleven and 276,863 higher-degree classes contribute exactly 1,423,474 classes, modulo oriented isomorphism and global reversal.
+- [One extra incoming leaf on a windmill](sumner-windmill-private-inleaf.md): independent written degree-and-Hall proof of the last width-eight residue, and a uniform result for positive demands. Host bound (2n-3) for even r≥4 and (2n-2) for odd r≥3.
+
+Run `./replay.sh quick` for integer Hall and stable counting controls, `./CHECK-WIDTH-EIGHT.sh` for an independent construction of the last literal plus all 25,096 width-eight patterns, or `./replay.sh full` for both standalone exhaustive JS base replays. Files are relative to this directory and no network is required. The finite check proves every stored inequality; the use of the inequalities as universal tournament certificates relies on the written median-order and branch-seat lemmas in the pinned draft, not on a tournament host census. The arithmetic controls supplement, rather than replace, the Hall argument.

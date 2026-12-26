@@ -1,0 +1,9 @@
+# Order-14 exact degree-four directed-spine baseline
+
+Eligibility is existence of an incident leaf whose parent has the given number of neighbors opposite the attachment direction. Raw enumeration with a chosen parent and leaf produces 220,286 constructions, then canonicalizing over every root and global reversal gives 216,807 distinct classes admitting a degree-four witness. Excluding the 1,458 classes that also have some witness of degree at least five leaves 215,349 classes whose maximum eligible degree is exactly four. Adding the separate 54,032 classes of degree at least five gives 269,381 classes of maximum eligible degree at least four.
+
+For the strict degree-four class the exact directed-spine selected upper bounds at host orders 19 through 30 have counts 39, 606, 5,129, 19,716, 59,344, 71,827, 52,232, 4,092, 1,364, 775, 156, 69. Thus 208,893 are certified at 25 and 212,985 at 26 before connected-core tests. Larger assigned upper bounds are not lower bounds or counterexamples.
+
+Every branch in the roster centered at the chosen parent has order at most nine (with four inbound branches, reserve one outward singleton). The inherited directed-path method uses the same primary branch theorems and optional recursive reduction on branches up to nine; this recursion is finite since a branch off a nonempty path has strictly fewer vertices. An independent rooted leaf-graft generator agrees with the signed child multiset generator through order nine (44,947 rooted oriented types at nine). The bound table uses canonical classes, not counts of distinct flag choices.
+
+The full inherited theorem, exact primary references and proof audit are given in the prior median-path and connected-core packets. No Mat manuscript, lower-order conjecture, or Lean verification is assumed. Source `baseline-check.js` and saved Node v24.22.3 `BASELINE.log` are exact standalone arithmetic/census tests.
