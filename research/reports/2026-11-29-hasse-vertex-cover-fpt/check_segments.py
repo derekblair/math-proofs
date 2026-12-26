@@ -70,6 +70,18 @@ def core_visits(core, edges):
     return dict(sorted(visits.items()))
 
 
+def extend_order(n, order, edges):
+    """Insert missing labels immediately before their first strict successor."""
+    extension = list(order)
+    for x in range(n):
+        if x not in extension:
+            at = next((i for i, y in enumerate(extension) if (x, y) in edges), len(extension))
+            extension.insert(at, x)
+    assert sorted(extension) == list(range(n))
+    assert tuple(x for x in extension if x in order) == order
+    assert all(extension.index(x) < extension.index(y) for x, y in edges)
+
+
 def check_visits(n, core, edges, cuts=None):
     """Compare every subtotal and tuple with the literal extension fibres."""
     visits = core_visits(core, edges)
@@ -90,8 +102,10 @@ def check_visits(n, core, edges, cuts=None):
     for j, order in accepted:
         canonical.append((j, subtotal))
         pop = census(n, edges, order)
-        term = sparse(h, pop) * prod(map(factorial, pop))
-        assert term == fibres[order]
+        extend_order(n, order, edges)
+        coefficient = sparse(h, pop)
+        term = coefficient * prod(map(factorial, pop))
+        assert 0 < coefficient <= term == fibres[order]
         subtotal += term
     assert subtotal == sum(fibres.values()) < 2**(n*n+2)
     if cuts is not None:

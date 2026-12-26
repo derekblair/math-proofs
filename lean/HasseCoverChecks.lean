@@ -26,6 +26,7 @@ import HasseInputClock
 import HasseReplayBarrier
 import HasseCallClock
 import HasseResumeHalt
+import HasseRecordResume
 
 /-! Executable regression checks for the two standalone report trees.
 Run after building the modules listed in VERIFY-187.md. -/
@@ -696,9 +697,12 @@ def testLagrangeOn (k Wp w ticks : ℕ) (cnt tab den pw : List Bool) (v : ℤ) :
   | none => false
 
 def testLagrange (k Wp w : ℕ) (t : ℕ → ℕ) (a : ℕ → ℤ) (c v : ℤ) : Bool :=
-  let ticks := Lagrange.lagrangeTicks k Wp w
-    (decide (Lagrange.lagAccN t a c k k < 0)) (decide (Lagrange.lagAccD t a c k k < 0))
-  testLagrangeOn k Wp w ticks (unary k) (Lagrange.lagRecords Wp t a k).flatten (enc Wp c) (unary Wp) v
+  let sx := decide (Lagrange.lagAccN t a c k k < 0)
+  let sy := decide (Lagrange.lagAccD t a c k k < 0)
+  let ticks := Lagrange.closedTicks k Wp w sx sy
+  ticks == Lagrange.lagrangeTicks k Wp w sx sy &&
+    (c != 1 || decide (v ≤ 0) || ticks == Lagrange.positiveTicks k Wp w) &&
+    testLagrangeOn k Wp w ticks (unary k) (Lagrange.lagRecords Wp t a k).flatten (enc Wp c) (unary Wp) v
 
 /-- The point reader on the bits `f` of the grid points `1, …, G`, the last on top, with the
 current point `G` in unary and a list of points and a count already holding entries. It must
@@ -1075,6 +1079,27 @@ def convolution (name : String) (I : Input) (answer : ℕ) : IO Unit := do
     throw <| IO.userError s!"{name} sample, coefficient or encoded answer"
   IO.println s!"Convolution {name} grid {G} width bits {W.log2+1} last {point.num} coefficient {value.num} count {answer}."
 
+/-- Check the full integer mask on the small grids. For h=2 the
+separate Python minor enumeration supplies the prediction that only
+point one fails. Print every digit of the resulting arithmetic clock. -/
+def reconstructionClocks : IO Unit := do
+  for h in [0, 2] do
+    let sizes := if h == 0 then List.range 6 else [2,3,4,5]
+    for n in sizes do
+      let G := Layout.points h n
+      let k := if h == 0 then (Reader.tableNodes h n).length else G-1
+      let W := Reader.pairWidth h n
+      let w := Points.interpWidth n
+      let ticks := Lagrange.positiveTicks k W w
+      unless decide (4*k^2*W^2 ≤ ticks ∧ ticks ≤ Lagrange.lagrangeCost k W w) do
+        throw <| IO.userError "reconstruction clock bounds"
+      if h == 0 then
+        unless k == G && ticks == reconstructionTicks h n &&
+            ticks == Lagrange.lagrangeTicks k W w (Lagrange.denominatorNegative k)
+              (Lagrange.denominatorNegative k) do
+          throw <| IO.userError "empty-core mask or reconstruction clock"
+      IO.println s!"Reconstruction h {h} n {n} retained {k} ticks {ticks}."
+
 /-- Reverse the only comparison. Its surviving tuple has index two. -/
 def reverseIsolated : Input where
   n := 3
@@ -1268,10 +1293,17 @@ def shortProper : IO Unit := do
   unless s (lag .cnt) == unary 4 && s (lag .tab) == records &&
       s (lag .den) == enc 40 1 && s (lag .pw) == unary 40 do
     throw <| IO.userError "short proper core emitted the wrong records"
-  let ticks := Lagrange.lagrangeTicks 4 40 11 false false
-  let back := Replay.run program ticks pc cells
+  let ticks := Lagrange.positiveTicks 4 40 11
+  let short := Replay.run program (ticks-1) pc cells
   let expected := Segment.afterCall I ⟨2154,1,0⟩
-  unless back.1 == 0 && decide (∀ x, Replay.store back.2.2 x = expected x) do
+  -- The last empty-stack test leaves the store unchanged. Only the
+  -- program counter distinguishes the two sides of this transition.
+  unless short.1 == 0 && (short.2.1.bind reconstruction.right.read).isSome &&
+      decide (∀ x, Replay.store short.2.2 x = expected x) do
+    throw <| IO.userError "premature reconstruction return"
+  let back := Replay.run program 1 short.2.1 short.2.2
+  unless back.1 == 0 && back.2.1.isSome && (back.2.1.bind reconstruction.right.read).isNone &&
+      decide (∀ x, Replay.store back.2.2 x = expected x) do
     throw <| IO.userError "short proper core failed the Lagrange clock or return store"
   let r := Replay.run program 2656 back.2.1 back.2.2
   let used := spent + ticks + 2656
@@ -1465,6 +1497,7 @@ def censusWords (m : ℕ) : List (List ℕ) :=
   IO.println "Passed the unreduced pairs layer: multiply, add, negate, scale, move and copy at their exact costs."
   unless testLagrange 2 24 8 (fun i => [1,2][i]!) (fun i => ([3,5][i]! : ℤ)) 1 1 &&
       testLagrange 3 44 8 (fun i => [1,2,3][i]!) (fun i => ([3,-5,2][i]! : ℤ)) 2 13 &&
+      testLagrange 3 24 8 (fun i => [5,1,3][i]!) (fun i => ([-2,2,0][i]! : ℤ)) 1 3 &&
       testLagrange 1 16 8 (fun _ => 1) (fun _ => 7) 1 7 &&
       testLagrange 2 16 8 (· + 1) (fun _ => 0) 1 0 do
     throw <| IO.userError "Lagrange stage"
@@ -1553,6 +1586,7 @@ def censusWords (m : ℕ) : List (List ℕ) :=
   Positive.convolution "chain" (chain 3) 1
   Positive.convolution "twins" Positive.twins 12
   Positive.compareSegments
+  Positive.reconstructionClocks
 
 -- Keep the long simulation separate so earlier check output survives a failure here.
 #eval Positive.shortProper

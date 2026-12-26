@@ -344,6 +344,25 @@ class ReceiptTests(TestCase):
             with self.assertRaises(ValueError):
                 check("\n".join(messages + [message]))
 
+    def test_full_width_clocks(self):
+        lag = run_path(str(Path(__file__).with_name("check_lagrange.py")))
+        with redirect_stdout(StringIO()):
+            lag["polynomial_check"]()
+            rows = list(lag["predictions"]())
+        self.assertEqual(len(rows), 10)
+        self.assertIn("h 2 n 3 retained 60555267", rows[7])
+        self.assertEqual(len(rows[7].split()[-1].rstrip(".")), 745)
+        check = driver["check_reconstructions"]
+        check("\n".join(rows), rows)
+        for bad in [rows[:-1], rows + rows[:1], rows[::-1], [],
+                    [*rows[:7], rows[7][:-2] + "0.", *rows[8:]]]:
+            if bad == rows:
+                bad[7] = rows[7][:-2] + "1."
+            with self.assertRaises(ValueError):
+                check("\n".join(bad), rows)
+        with self.assertRaises(ValueError):
+            check("", [])
+
     def test_automatic_budgets(self):
         auto = run_path(str(Path(__file__).with_name("check_segments.py")))["automatic_row"]
         for steps, level in [(0, 0), (1, 0), (2, 1), (3, 2), (4, 2), (5, 3), (4810, 13)]:

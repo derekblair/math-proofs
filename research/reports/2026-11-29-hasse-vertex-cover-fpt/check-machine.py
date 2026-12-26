@@ -321,6 +321,14 @@ def check_schedules(output, predictions):
         raise ValueError(f"unexpected controller segments: {segments!r}, expected {predictions!r}")
 
 
+def check_reconstructions(output, predictions):
+    """Compare every decimal digit, keeping calculated clocks separate from simulations."""
+    actual = [line for line in output.splitlines() if line.startswith("Reconstruction ")]
+    expected = list(predictions)
+    if len(expected) != 10 or actual != expected:
+        raise ValueError("missing or inconsistent full-width reconstruction clocks")
+
+
 def check_replays(output):
     """Require actual clocks for the complete runs before recording build success."""
     rows = re.findall(r"^Full (.+?) returned (\d+) in (\d+) of (\d+) transitions\.$", output, re.M)
@@ -355,10 +363,12 @@ def check_replays(output):
     prefix, ticks, suffix = map(int, split[0])
     lag = run_path(str(REPORT / "check_lagrange.py"))
     lag["check_source"]()
+    lag["polynomial_check"]()
+    check_reconstructions(output, lag["predictions"]())
     if (ticks != lag["positive"](4, 40, 11) or prefix <= 2154 + 11 or suffix != 2656
             or prefix + ticks + suffix != used):
         raise ValueError(f"unexpected short Lagrange clock: {split!r}, total {used}")
-    print(f"Matched {len(rows)} convolution rows and the short proper-core split clock.", flush=True)
+    print(f"Matched {len(rows)} convolution rows, ten reconstruction formulas and the short proper-core split clock.", flush=True)
 
 
 def compile_reports(order, graph, compile_one):

@@ -4,7 +4,7 @@ Only the final stage has this clock. The mask, recursive solve, controller
 and I/O are excluded. The two large integers used as widths stay integers.
 """
 from functools import lru_cache
-from itertools import product
+from itertools import permutations, product
 from pathlib import Path
 from runpy import run_path
 
@@ -32,6 +32,54 @@ def check_source():
         module = "SignedDivide" if name == "divCost" else "Lagrange"
         _, expr = reader["body"](module, name)
         assert " ".join(expr.split()) == text, name
+
+
+def polynomial_check():
+    """Read the doubled polynomial from Lean and derive it from the local
+    instruction charges, including the comparison lengths and diagonal.
+    Shift k and W to avoid truncated subtractions in the polynomial reader.
+    """
+    args, body = reader["body"]("LagrangeFormula", "closedTicks")
+    assert args == "(k W w : ℕ) (sx sy : Bool) : ℕ"
+    signs, expr = body.split("\n", 1)
+    assert signs == "let s := (if sx then 1 else 0) + (if sy then 1 else 0)"
+    assert expr.endswith(" / 2")
+    for module, name, expected in [
+        ("LagrangeSigns", "denominatorNegative", "decide (k*(k-1)/2 % 2 = 1)"),
+        ("LagrangeSigns", "positiveTicks", "closedTicks k W w (denominatorNegative k) (denominatorNegative k)"),
+        ("ReconstructionTime", "reconstructionTicks",
+         "Lagrange.positiveTicks (Reader.tableNodes h n).length (Reader.pairWidth h n) (Points.interpWidth n)"),
+        ("RecordClock", "recordFlow", ".seq (Layout.gridOf layout) (mounted prepare pairedSample)"),
+        ("RecordClock", "reconstruct", "Lagrange.lagrangeFlow lag (.work .wd) (.work .out)"),
+    ]:
+        assert " ".join(reader["body"](module, name)[1].split()) == expected, name
+    source = {**defs, "twice": (["k", "W", "w", "s"], [expr.removesuffix(" / 2")])}
+    var, constant = reader["var"], reader["polynomial"]
+    w, s = var("w"), var("s")
+    W = w + var("x") + 1
+
+    def charge(name, *args):
+        return reader["evaluate"](source, name, *args)
+
+    for k in (constant(0), var("a")+1):
+        setup = charge("lagSetupCost", k, W)
+        finish = (6*W+6 + (11+2*s)*(W+1) + charge("Div.ticks", W, W)
+                  + 6*w+5 + (W-w+1) + charge("lagCleanupCost", k, W))
+        twice = 2*(setup+finish+k+2)
+        if k:
+            # The sum of any affine read charge at 0,...,k-1 is k
+            # times the average at the endpoints. Each inner index is
+            # charged off-diagonal exactly k-1 times.
+            def twice_reads(name):
+                return k*(charge(name, constant(0), W) + charge(name, k-1, W))
+
+            twice += twice_reads("readRecordCost")
+            twice += 2*k*(charge("oneWeightCost", W)+charge("addTermCost", W)+1)
+            twice += 2*k*(k+2 + k*(k-1)+10*k)
+            twice += k*(k+1)*(2*k+1)  # six times the sum of squares
+            twice += k*(k+1)  # diagonal drops
+            twice += (k-1)*(twice_reads("readPointCost")+2*k*charge("mulWeightCost", W))
+        assert charge("twice", k, W, w, s) == twice
 
 
 @lru_cache(None)
@@ -77,10 +125,48 @@ def positive(k, W, w):
     return closed(k, W, w, negative, negative)
 
 
+def predictions():
+    """Compare full decimal clocks in the Lean execution log. On the large
+    grids Python checks the omitted point by testing all minor polynomials.
+    """
+    for h, sizes in [(0, range(6)), (2, range(2, 6))]:
+        missing = interp.rejected(h)
+        for n in sizes:
+            G, _, width = interp.dimensions(h, n)
+            assert all(1 <= t <= G for t in missing)
+            k = G-len(missing)
+            ticks = positive(k, width, n*n+2)
+            assert 4*k*k*width**2 <= ticks <= cost("lagrangeCost", k, width, n*n+2)
+            yield f"Reconstruction h {h} n {n} retained {k} ticks {ticks}."
+
+
+def check_signs():
+    """Change the order of distinct, nonconsecutive nodes. Include a
+    polynomial with negative samples and a separate zero-result control.
+    """
+    cases = 0
+    for k in range(1, 7):
+        nodes = tuple(range(1, 2*k, 2))
+        for ts in permutations(nodes):
+            for value in (0, 3):
+                points = [(t, value - (t if k > 1 else 0)) for t in ts]
+                num, den = interp.lagrange_pair(points, 256)
+                negative = bool(k*(k-1)//2 % 2)
+                assert num == value*den and (den < 0) == negative
+                assert (num < 0) == (value > 0 and negative)
+                actual = nested(k, 256, 8, num < 0, den < 0)
+                assert (actual == positive(k, 256, 8)) == (value > 0 or not negative)
+                cases += 1
+    print(f"Checked {cases} unreduced pairs with permuted nodes and positive or zero output.")
+
+
 def check():
     if not __debug__:
         raise RuntimeError("enable assertions")
     check_source()
+    polynomial_check()
+    print("Matched the Lean polynomial to the loop charges for zero and positive record counts.")
+    check_signs()
     seen = 0
     for k, W, sx, sy in product(range(13), (1, 2, 7, 24, 40, 44, 129), range(2), range(2)):
         for w in sorted({0, 1, W//2, W-1, W}):
@@ -93,6 +179,7 @@ def check():
         ticks = positive(*args)
         assert ticks == expected
         print(f"{args} positive result: {ticks} transitions, budget {cost('lagrangeCost', *args)}.")
+    assert len(list(predictions())) == 10
     G, _, width = interp.dimensions(2, 3)
     missing = interp.rejected(2)
     assert missing == {1}
