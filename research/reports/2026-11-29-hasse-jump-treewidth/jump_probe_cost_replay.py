@@ -91,6 +91,16 @@ def extra_graphs():
 
 
 def main():
+    # Put the complete bipartite component on the left and the two
+    # isolated vertices on the right. A failed left child must discard
+    # the unvisited right leaf. Compare both the answer and the step count.
+    dense = {(i, j) for i in range(3) for j in range(5, 9)}
+    edges = dense | {(j, i) for i, j in dense}
+    assert split(edges, set(range(9)), set(range(5)), 1) == (
+        set(), {0, 1, 2, 5, 6, 7, 8}, {3, 4})
+    assert attempt(9, edges, 0) == (False, 1)
+    assert probe(9, edges, 0)[:3] == (False, 2, 1)
+    print("Left child rejected in two steps including the root, right leaf discarded")
     masks = 0
     for length in range(13):
         for mask in product((False, True), repeat=length):
@@ -121,7 +131,7 @@ def main():
         graphs += 1
     assert nested and repeated
     print(f"{masks} masks, {graphs} graphs, {probes} probes, {failures} failures "
-          f"({nested} below root), {repeated} graphs with successive failures, "
+          f"({nested} below root), graphs with successive failures {repeated}, "
           f"max {active} active steps, peak code size {peak}")
 
 
