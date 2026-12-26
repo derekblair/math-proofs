@@ -4,6 +4,15 @@ import MathProofs.DyadicRank
 /-! Statement checks on neighbor-set inputs and an exhaustive declaration audit. -/
 open DyadicRank
 open scoped Classical
+#print axioms DyadicRank.Cache.Slots.Deferred.counts_size
+#print axioms DyadicRank.Cache.Slots.Deferred.payloadSize_le
+#print axioms DyadicRank.Cache.Slots.Deferred.saveBlock_eq
+#print axioms DyadicRank.Cache.Slots.Deferred.determinant_le
+#print axioms DyadicRank.Cache.Slots.Deferred.saveBlock_le
+#print axioms DyadicRank.Cache.Slots.Deferred.build_spec
+#print axioms DyadicRank.Cache.Slots.Deferred.save_spec
+#print axioms DyadicRank.Cache.Slots.Deferred.headers_spec
+#print axioms DyadicRank.Cache.Slots.Deferred.form_spec
 #print axioms DyadicRank.MomentGrid.leaf_traffic
 #print axioms DyadicRank.MomentGrid.addMoves
 #print axioms DyadicRank.MomentGrid.crossMoves_le
@@ -2378,7 +2387,7 @@ open Lean
           used := used.insert ax
         checked := checked + 1
       IO.println s!"{m} {data.constNames.size}"
-  unless modules == 198 && checked > 0 do
+  unless modules == 200 && checked > 0 do
     throwError "Unexpected scope: {modules} modules with {checked} declarations"
   IO.println s!"MODULES={modules} DECLARATIONS={checked} THEOREMS={theorems}"
   IO.println s!"AXIOMS={used.size} NONSTANDARD=0"
