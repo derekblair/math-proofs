@@ -295,9 +295,22 @@ def check_bindings():
         _, expr = body(module, name)
         if expr.split() != expected.split():
             raise ValueError(f"review size binding {module}.{name}: {expr}")
-    # The two cardinality identities and the fields joining the stages
-    # are theorem statements and structure fields, not simple definitions.
+    # Check the header and stack wiring alongside the cardinality identities.
+    # The loop calls the unary label count "width" and the core count "size".
+    # The layout reads those as Nv and H, respectively.
     fields = {
+        "Ports": ("| .header => .take .source fun | some true => .put .size true (.jump .header) "
+                  "| some false => .jump (.body entry) | none => .halt"),
+        "Stage": ("[r .size ↦ unary (Exec.core I).length]) [r .width ↦ unary I.n])"
+                  "[r .table ↦ comparisonBits I])[Wd ↦ unary w]"),
+        "SweepMount": ("def loop : Loop.Reg → Bus | .width => .size | .table => .source "
+                       "| .size => slot core | .census => slot counts | u => .work (.loop u) "
+                       "def layout (u : Layout.Reg) : Bus := "
+                       "if u = .H then loop .size else if u = .Nv then loop .width else"),
+        "GridSize": ("(.seq (dropAll (r .S2)) (.seq (copyAll (r .Nv) (r (.grid .G)) (r .T)) "
+                     "(put (r (.grid .G)) true)"),
+        "WidthBuilder": ("(copyAll size a tmp) (put a true)) (mulU base save a b tmp)) "
+                         "(copyAll b c tmp)) (mulU b save c d tmp)) (mulU d save b pw tmp))"),
         "FiniteTarget": "(encodeInput I).length = I.n + 1 + I.n * I.n := by",
         "Input": "Fintype.card (Vertex I) = I.n :=",
         "SweepStage": ("count := fun I => (Reader.retained I).length pwidth := width "
@@ -431,7 +444,8 @@ def check_dispatch(defs, n):
     budget = evaluate(defs, "emptyBudget", n)
     assert total == evaluate(defs, "adaptiveBudget", n, orders) == budget
     assert budget.degree(n=1) == 5
-    assert evaluate(defs, "pairWidth", zero, zero) == polynomial(2329680994297496)
+    assert evaluate(defs, "points", zero, n) == n+49
+    assert evaluate(defs, "pairWidth", zero, n) == 2329680994297496*N**3
     # For either branch, add at most the cost of the short branch to
     # the old round allowance. Keep the two stage factors independent.
     k, grid, point = map(var, "kgp")
