@@ -39,14 +39,26 @@ class Poly(dict):
         return result
 
     def __pow__(self, exponent):
-        # All variable exponents in the selected budgets must occur on
-        # this parameter-only box. Treat its size as an independent symbol.
+        exponent = polynomial(exponent)
+        if not exponent or exponent.keys() == {""}:
+            power = exponent.get("", 0)
+            if not 0 <= power <= 32:
+                raise ValueError(f"unexpected literal exponent {power}")
+            result = polynomial(1)
+            for _ in range(power):
+                result *= self
+            return result
+        # Keep the offset box as a symbol in the coefficient checks.
         if self == var("M")+1 and exponent == var("r"):
             return var("X")
+        # For degree checks alone, powers depending only on core length
+        # h count as parameters. Reject either a label or a width here.
+        if all(set(key) <= {"h"} for p in (self, exponent) for key in p):
+            return var("H")
         raise ValueError(f"unexpected power {self} ^ {exponent}")
 
     def degree(self, **weights):
-        return max(sum(weights[x] for x in key) for key in self)
+        return max((sum(weights[x] for x in key) for key in self), default=0)
 
 
 def var(letter):
@@ -63,11 +75,11 @@ SOURCES = {
     "TimesTrace": "Mul.ticks", "DivideTrace": "Div.ticks", "ALU": "mulCost",
     "PointEvaluation": "cellCost", "PointStack": "dotCost stepCost prepCost",
     "EmptyOperands": "Two.assembleCost", "EmptyKernel": "emptyCost",
-    "Records": "Records.readCost", "GridSize": "dblCost", "Pairs": "pairMulCost pairAddCost",
+    "Records": "Records.readCost", "Pairs": "pairMulCost pairAddCost",
     "Lagrange": ("readPointCost mulWeightCost lagInnerCost lagInnerLoopCost readRecordCost "
                  "oneWeightCost addTermCost lagOuterCost lagOuterLoopCost lagSetupCost "
                  "lagCleanupCost lagDivCost lagFinishCost lagrangeCost"),
-    "PointReader": "readerCost", "SampleSweep": "overhead", "SampleRound": "cost",
+    "PointReader": "readerCost countFactor", "SampleSweep": "overhead", "SampleRound": "cost",
     "SuccessorDivide": "finishCellCost", "SuccessorBlock": "emitCost",
     "LevelCount": "countLevelCost prepareLevelCost", "DiscardBank": "discardCost",
     "BankSweep": "sweepTime", "CloseLevel": "releaseCost", "OperandTime": "operandCap",
@@ -75,26 +87,122 @@ SOURCES = {
     "ResumeShift": "traversalCost", "SignedOffsets": "shiftCost", "ShiftSweep": "callTime",
     "SlotReturn": "issueCost", "RecursiveCall": "descentCost", "SlotTraversal": "slotCharge",
     "InitialBank": "blockTime", "BankReturn": "bankTime", "BankClock": "frameCharge",
+    "Intervals": "types", "CoMoMParameterDegree": "degreeBound",
+    "Sampling": "gridSize gridFactor", "BitBudget": "entryFactor bitFactor",
+    "FrameWidth": "scale pairWidth",
+    "GridSize": ("dblCost mulUCost points width pow2Cost typesCost slotsCost pointsCost "
+                 "widthCost sizesCost gridOfCost"),
+    "WidthBuilder": "Builder.finishCost",
+    "GridFilter": "gridRoundCost Grid.filterCost",
+    "MinorSweep": "Minor.splitCost testsCost Minor.roundCost Minor.minorsCost",
+    "MinorBuild": ("entryCost Minor.columnCost Minor.buildCost checkCost rawCost augCost "
+                   "augsCost"),
+    "SweepMount": "cleanCost", "Points": "interpWidth interpWidthCost",
+    "DotRead": "multiplicityCost originCost", "DotTerm": "productCost",
+    "DotTime": "entryCap major cap", "BlockWindow": "exposeCost",
+    "OffsetRank": "rankCost", "RowDotTime": "access", "CellOperand": "extraCost",
+    "SystemOperands": "levelWordCost positionCost finishCost",
+    "SystemDet": "clearCost", "ConvolutionWord": "levelProductCost",
+    "Determinant": "Det.stepCost Det.productCost signCost Det.termCost Det.detCost",
+    "PopulationWord": "targetCost diffCost", "RowBranch": "branchCost",
+    "ScaledTime": "sampleCap restCost", "OrdinaryTime": "ordinaryCap",
+    "OffsetMatch": "copyDigitsCost matchCost shiftMatchCost", "OrdinaryRow": "slotCost",
+    "MarkColumn": "keepCost compareCost markCost", "EmitPair": "pairCost",
+    "SystemCount": "measureCost", "RecordBuild": "populateCost",
+    "GridLayout": ("buildCost powCost divCost Layout.decodeCost Layout.slotCost checksCost "
+                   "coreCost Layout.emitCost acceptCost countsCost tablesCost gridMaskCost"),
+    "Stages": "HasseCounting.width", "SystemTime": "orderCap",
+    "BlockDecode": "splitCost decodeCost columnCost", "RowDecode": "Row.setupCost",
+    "FindBlock": "findStepCost findCost", "ReadIndices": "saveCost",
+    "IndexTime": "suspendCost indexCap indexFactor",
+    "CoverFlow": ("interCost Cover.readCost bumpCost Cover.markCost Cover.pairCost rowCost "
+                  "scanCost listCost Cover.initCost coverCost"),
+    "CensusFlow": "Census.stepCost labelCost initCost censusCost",
+    "OrderSetup": "setupCost", "OrderLoop": "sweepCost",
+}
+
+
+def body(module, local):
+    filename = module if module.startswith("CoMoM") else "Hasse" + module
+    text = Path(__file__).with_name(filename + ".lean").read_text(encoding="utf-8")
+    (args, expr), = re.findall(
+        rf"^(?:private )?def {local} (.+?) :=(.*(?:\n  .*)*)", text, re.M)
+    return args, expr.strip()
+
+
+def qualify(module, expr):
+    # Bind unqualified references to their owner when costs share names.
+    for name in SOURCES[module].split():
+        if "." in name:
+            local = name.split(".")[-1]
+            expr = re.sub(rf"(?<!\.)\b{local}\b", name, expr)
+    if module == "IndexTime":
+        expr = expr.replace("setupCost", "Row.setupCost")
+    expr = re.sub(r"\bDot\.(multiplicityCost|productCost)\b", r"\1", expr)
+    expr = re.sub(r"\bLayout\.(buildCost|mulUCost|width)\b", r"\1", expr)
+    return re.sub(r"(?<!\.)\breadCost\b", "Records.readCost", expr)
+
+
+# Projections of the controller data. Replace only these exact subexpressions.
+# Every other token must still belong to the arithmetic fragment below.
+VIEWS = {
+    "termCost": ("Stage", "n h w interp", {"d.cost I": "interp", "d.width I.n": "w"}),
+    "roundCostOf": ("Consumer", "w term", {"d.cost I": "term", "d.width I.n": "w"}),
+    "preCostOf": ("Consumer", "w wc", {"d.widthCost I.n": "wc", "d.width I.n": "w"}),
+    "postCostOf": ("Consumer", "w", {"d.width I.n": "w"}),
+    "bodyCost": ("OrderLoop", "n h S ck", {}),
+    "ordersCost": ("OrderLoop", "n h S ck", {"bodyCost I ck": "(bodyCost n h S ck)"}),
+    "controller": ("Controller", "n w pre orders post", {
+        "c.preCost I": "pre", "ordersCost I (c.roundCost I)": "orders",
+        "c.postCost I": "post", "(comparisonBits I).length": "(n*n)",
+        "(enc (c.width I.n) ((Exec.total I).num.toNat)).length": "w"}),
 }
 
 
 def definitions():
     result = {}
     for module, names in SOURCES.items():
-        text = Path(__file__).with_name(f"Hasse{module}.lean").read_text(encoding="utf-8")
         for name in names.split():
-            local = name.split(".")[-1]
-            (args, body), = re.findall(
-                rf"^def {local} \(([\w ]+) : ℕ\)(?: : ℕ)? :=(.*(?:\n  .*)*)", text, re.M)
-            # In operandCap the two let bindings and final expression are
-            # indented two spaces. Wrapped expressions are indented further.
-            result[name] = args.split(), re.split(r"\n  (?=\S)", body.strip())
+            args, expr = body(module, name.split(".")[-1])
+            params, = re.fullmatch(r"\(([\w ]+) : ℕ\)(?: : ℕ)?", args).groups()
+            if name in result:
+                raise ValueError(f"duplicate cost {name}")
+            result[name] = params.split(), re.split(r"\n  (?=\S)", qualify(module, expr))
+    for name, (module, params, replacements) in VIEWS.items():
+        _, expr = body(module, "cost" if name == "controller" else name)
+        for key, value in replacements.items():
+            if key not in expr:
+                raise ValueError(f"missing {key} in {name}")
+            expr = expr.replace(key, value)
+        expr = expr.replace("(ids (Exec.core I)).sum", "S").replace("(Exec.core I).length", "h")
+        expr = expr.replace("I.n", "n").replace("Cover.coverCost", "coverCost")
+        result[name] = params.split(), [expr.replace("Census.censusCost", "censusCost")]
     return result
 
 
 def evaluate(defs, name, *args):
     params, lines = defs[name]
     env = dict(zip(params, args, strict=True))
+    # These exceptions are used only by check_sizes and check_entries
+    # to measure degrees, never for polynomial difference certificates.
+    # The division and the length of the finite sum depend only on h.
+    if name == "divCost":
+        assert lines == ["(3*d+3) + ((x/d)*((d*(1+1)+d+2) + 1 + (3*d+3) + 1) + 1)"]
+        assert all(set(key) <= {"h"} for arg in args for key in arg)
+        return var("H")
+    if name == "testsCost":
+        assert lines == ["∑ n ∈ Finset.range (c+1), (rawCost n M c W + augsCost M n M c W)"]
+        M, c, W = args
+        assert all(set(key) <= {"h"} for arg in (M, c) for key in arg)
+        # Separate order zero from positive orders to handle m-1 in detCost.
+        def summand(m):
+            return (evaluate(defs, "rawCost", m, M, c, W)
+                    + evaluate(defs, "augsCost", M, m, M, c, W))
+        return summand(polynomial(0)) + c*summand(var("h")+1)
+    if name == "Det.detCost" and not env["m"]:
+        line, = lines
+        assert line.count("(m-1)") == 1
+        lines = [line.replace("(m-1)", "0")]
 
     def expression(line):
         tokens = re.findall(r"[\w.]+|\S", line)[::-1]
@@ -117,7 +225,7 @@ def evaluate(defs, name, *args):
             value = atom()
             while tokens and priority.get(tokens[-1], -1) >= minimum:
                 op = tokens.pop()
-                rhs = parse(priority[op] + 1)
+                rhs = parse(priority[op] + (op != "^"))
                 value = {"+": Poly.__add__, "-": Poly.__sub__, "*": Poly.__mul__,
                          "^": Poly.__pow__}[op](value, rhs)
             return value
@@ -133,6 +241,67 @@ def evaluate(defs, name, *args):
             raise ValueError(line)
         env[key[4:]] = expression(rhs)
     return expression(lines[-1])
+
+
+def check_sizes(defs, h, n):
+    # These arguments are labels and core length, never encoded bits.
+    # Check the widths before using them as weights for larger polynomials.
+    degrees = {"scale": 0, "pairWidth": 3, "points": 1, "width": 1,
+               "sizesCost": 1, "gridOfCost": 3, "cleanCost": 1,
+               "interpWidth": 2, "interpWidthCost": 2, "indexFactor": 0}
+    for name, degree in degrees.items():
+        args = {"scale": (h,), "indexFactor": (h,), "interpWidth": (n,),
+                "interpWidthCost": (n,)}.get(name, (h, n))
+        assert evaluate(defs, name, *args).degree(h=0, H=0, n=1) == degree, name
+    build = evaluate(defs, "Builder.finishCost", evaluate(defs, "scale", h), n)
+    assert build.degree(h=0, H=0, n=1) == 3
+
+
+def check_entries(defs, w, M, r):
+    # T bounds dimension, slot count and multiplicities. The index
+    # decoders depend only on h. The active population is at most n.
+    T = var("T")
+    cap = evaluate(defs, "cap", w, T)
+    dot = evaluate(defs, "major", w, T)
+    ordinary = evaluate(defs, "ordinaryCap", w, T)
+    rest = evaluate(defs, "restCost", w, T)
+    extra = evaluate(defs, "extraCost", M, r, w+1)
+    access = evaluate(defs, "access", M, r, w)
+    decoder = evaluate(defs, "indexFactor", var("h"))
+    pair = evaluate(defs, "pairCost", M, r, w+1, decoder+ordinary, decoder+dot+access+rest+extra)
+    measure = evaluate(defs, "measureCost", M, r)
+    population = evaluate(defs, "populateCost", T, pair)
+    finish = evaluate(defs, "finishCost", var("h")+1, w, var("n"))
+    for p in [dot, ordinary, rest, pair, measure+population, finish]:
+        assert p.degree(w=3, T=0, M=0, r=0, X=0, h=0, H=0, n=1) == 6
+    return [cap-dot, cap-ordinary, cap-rest,
+            evaluate(defs, "extraCost", M, r, polynomial(1))*(w+2)**2 - extra,
+            evaluate(defs, "access", M, r, polynomial(0))*(w+2)**2 - access,
+            (measure+evaluate(defs, "populateCost", T, polynomial(1)))*(var("c")+1)
+            - (measure+evaluate(defs, "populateCost", T, var("c")))]
+
+
+def check_controller(defs, h, n):
+    w = evaluate(defs, "interpWidth", n)
+    prep = evaluate(defs, "preCostOf", w, evaluate(defs, "interpWidthCost", n))
+    post = evaluate(defs, "postCostOf", w)
+    interp = var("I")
+    term = evaluate(defs, "termCost", n, h, w, interp)
+    consumer = evaluate(defs, "roundCostOf", w, term)
+    # Replace the sum of the h core label indices by n*h. Its degree
+    # must be charged even though h and the number of orders are parameters.
+    orders = evaluate(defs, "ordersCost", n, h, n*h, consumer)
+    total = evaluate(defs, "controller", n, w, prep, orders, post) + (n+1) + (w+1)
+    assert total == orders + 9*n*n + 9*n + 27
+    cover = evaluate(defs, "coverCost", n)
+    assert cover.degree(n=1) == 5 and cover["nnnnn"] == 42
+    assert (term-interp).degree(h=0, n=1) == 5
+    assert total.degree(n=1, I=8, h=0, H=0) == 8
+    assert total.degree(n=1, I=0, h=0, H=0) == 5
+    assert total.degree(n=0, I=1, h=0, H=0) == 1
+    N, L = n+1, n*n+n+1
+    return [4*(h+1)**2*82*N**5 - (term-interp), 24*N**2 - (consumer-term),
+            27*N**2 - (total-orders), 4*L**4 - N**8, 2*(L+1)**4 - N**8]
 
 
 def check():
@@ -170,10 +339,16 @@ def check():
         slack.append(2**12*(k+1)*(k+1)*(width+1)*(width+k+1) - lag)
     N, length = n+1, n*n+n+2
     slack.extend([length*length - N*N*N, 2*length - N*N, 2*N*N - length])
-    print(f"Expanded {len(defs)} source definitions. Checked {len(slack)} polynomial differences "
+    check_sizes(defs, var("h"), n)
+    slack.extend(check_entries(defs, w, M, r))
+    slack.extend(check_controller(defs, var("h"), n))
+    print(f"Analyzed {len(defs)} source definitions. Checked {len(slack)} polynomial differences "
           f"({sum(map(len, slack))} nonzero coefficients).")
-    print("Degrees in n+1: levels 7, frame 7, empty 7, sweep 8, interpolation 8. "
-          "Joint recursive degree 1. No Lean verification performed.")
+    print("Degrees in n+1: grid size 1, grid stage 3, pair width 3, output width 2, "
+          "index 0, entries 6, determinants 6, levels 7, "
+          "frame 7, empty 7, sweep 8, interpolation 8, cover 5, factorials 5, controller 8.")
+    print("Joint recursive degree 1. Outside orders: 9n² + 9n + 27. "
+          "Checked (n+1)^8 against 4L^4 and 2(L+1)^4. No Lean verification performed.")
 
 
 if __name__ == "__main__":

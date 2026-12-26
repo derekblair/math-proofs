@@ -394,6 +394,8 @@ def degree_bounds():
         assert max(8, d+1) <= 2*e
         assert (n+1)**max(8, d+1) <= 2**e*(length+1)**e
         assert (n+1)**(2*d+1) <= (length+1)**max(1, 2*d)
+        assert (n+1)**8 <= 4*length**4
+        assert (n+1)**8 <= 2*(length+1)**4
         assert (length+1)**4 <= 2**4*(n+1)**8
         assert e == 4 if d <= 7 else e > 4
         count += 1
