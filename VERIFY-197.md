@@ -10,6 +10,129 @@ and [source](preprints/general-urm-treewidth/paper.tex) cover the
 [forest dossier](research/reports/2026-11-29-general-urm-treewidth/README.md)
 and its counting companion, with the canonical reduction in Section 7.
 
+## Successor from 5b6bd7644064 (math-formalize19-197)
+
+**PARTIAL. Lean UNVERIFIED for tranches 11–19. TeX updated.
+PDF pending coordinator build.** The clean xanthe worktree and
+`research/general-urm-treewidth-ethtight` both started at
+`5b6bd76440645f754876a9e6339df527c7aee51f`. All checkpoints were
+pushed to [draft PR #197](https://github.com/derekblair/math-proofs/pull/197).
+No Lean, build, installation or PDF render ran on xanthe.
+
+### Repair first
+
+The coordinator reported `check_rc=1` for the starting head in
+`bakkie:~/projects/math/verify-20261226/197.log`. At
+[URMGraphPaths.lean](research/reports/2026-11-29-general-urm-treewidth/URMGraphPaths.lean) line 80 the rewrite
+of a whole relation failed, and `Graph.bypass_iff` depended on
+`sorryAx`. The first push, `3367b1048`, removed this rewrite.
+After substituting the selected score it transports each path
+using `Relation.ReflTransGen.mono` with the two implications of
+`step_iff`. The call follows the repository's
+[ReachAt.mono](lean/MathProofs/URMTreewidth/Certificate.lean).
+The source repair is complete by inspection. Compilation and
+removal of the reported axiom dependency remain **UNVERIFIED**.
+
+### New statements awaiting verification
+
+* [Graph.bundle_iff_linked](research/reports/2026-11-29-general-urm-treewidth/URMIncMembership.lean)
+  compares membership of a given uncollected bundle with existence
+  of a named derivation for some masked matching and one assignment
+  of rational ranks. The root must be valid and the required edges
+  must belong to the graph. Fix linear orders on vertices and
+  unordered pairs. [Graph.bundle_incidence](research/reports/2026-11-29-general-urm-treewidth/URMIncProgram.lean)
+  also gives the forced membership, signed weight, degree and rank
+  certificate. [Graph.certificate_iff_linked](research/reports/2026-11-29-general-urm-treewidth/URMIncFollow.lean)
+  gives both directions with a matching and ranks fixed in advance.
+* [Named](research/reports/2026-11-29-general-urm-treewidth/URMIncRebase.lean) includes a safe original source,
+  its trace, private and occurrence bijections, and one scale for
+  both kinds of pins. [Lineage](research/reports/2026-11-29-general-urm-treewidth/URMIncLineage.lean) links the
+  supports at all nodes and retains the scan decisions. Changes of
+  scale move earlier witnesses as well as visible pins. No child
+  maps are assumed at the root. This gives existence for the chosen
+  derivation. Equal bundle values may have multiple derivations and
+  independent greedy ties can still change incidence.
+* [Circuit.scheduled_value_gates](research/reports/2026-11-29-general-urm-treewidth/URMRadixScoreValue.lean)
+  prices the bind and collection calls, allowing a further residue
+  multiplier per emission. With $m$ introduced edges, $k=(m+1)^2$
+  and $s=\lfloor\log_2 m\rfloor+2+B$ (logarithm term zero at
+  $m=0$), the bound is $D2^{2J+H}(33k^2+7k+35s)$. The score
+  comparisons generate both tie flags. A product costs $10s+11k^2$
+  gates and a competition $15s+7k$. This replaces the residue-only
+  subtotal for those calls.
+* [Circuit.scheduled_value_result](research/reports/2026-11-29-general-urm-treewidth/URMRadixScoreTable.lean)
+  compares decoded lookup with `Radix.packed`. Local rows are loaded
+  in binary. Child values remain on wires through both join binds
+  and ordered collection. [Circuit.wire_histogram](research/reports/2026-11-29-general-urm-treewidth/URMRadixScoreFields.lean)
+  gives absence, the optimum and each count from a fixed block of
+  $m+1$ output wires on a valid root with graph-edge requirements
+  and weight magnitudes at most $2^B$. **End-to-end bit time remains
+  written only.** Branch generation, input encoding, key operations,
+  control, addressing and lookup cost are outside the value gate
+  count. Construction of a nice decomposition and random-bit
+  generation also remain outside these statements.
+
+| Pushed checkpoints | Change |
+|---|---|
+| `3367b1048` | Repair the reported path rewrite before new work |
+| `300e3d322`, `431b406fe`, `7fa99d04a` | Biased scores, value costs, isolated terminals, forget and rescaling |
+| `21c6d37e6`, `9aab7b5f6`, `074c2d04d` | Linked supports, vertex cases, edges and joins |
+| `2f3639cab` | Ordered wire tables and score audit |
+| `bc8543575`, `f399939e2`, `5e2584bd1` | Global construction, recovery of terminal tests and prescribed certificates |
+| `f84803265`, `81e8ab7d7` | Named replay and source review |
+| `5944cec90`, `da38194f5`, `52cfbcc14`, `ed24bf4cd` | Paper, reverse membership, output fields, expanded audit and reports |
+
+### Xanthe evidence
+
+* All 20 Python programs in [check.sh](research/reports/2026-11-29-general-urm-treewidth/check.sh) passed in
+  individual runs with Python 3.14.4 and `-B`. The 18 inherited
+  audits include the 155,416 local incidence readbacks and 9,612
+  modular table comparisons described below.
+* [urm-lineage-audit.py](research/reports/2026-11-29-general-urm-treewidth/urm-lineage-audit.py) covered 165
+  inputs and 852 matchings. It built witnesses for 43,673 guided
+  histories and restricted successful orders in another 26,719
+  readbacks. The 70,392 readbacks included 3,054 at joins, 18,682
+  restored occurrences, 196 opened segments, 196 extra parallel
+  occurrences and 178 changes of surviving names. In 506 restrictions
+  the full order differed from the constructed order while the row
+  and original support and maps agreed. There were 207 rejected
+  orders and 1,337 certificates. The latter covered all 1,205 root
+  histories. Existence agreed with literal uniqueness. Both passes
+  share Python branch, rank and named-path routines.
+* [urm-score-audit.py](research/reports/2026-11-29-general-urm-treewidth/urm-score-audit.py) checked 87,764
+  ordered pairs, including all pairs at widths one through eight
+  and 384 larger cases through 256 bits. It checked 65,530 sums in
+  range. On 11 inputs, 44 runs compared 396 tables with 3,150 rows
+  by key against both modular and signed polynomial arithmetic.
+  The 3,232 products and 83 competitions used 10,576,963 gates,
+  including 53 ties and ten zero tie results. There were 51 join
+  emissions. Literal enumeration matched 89 output fields across
+  35 feasible roots and nine absent results. The table comparisons
+  share Python slot and branch generation.
+* `bash -n` on the driver and `git diff --check 5b6bd7644064`
+  passed. Each of 207 local Lean modules appears once after its
+  imports. The 18 new files contain 80 theorems with axiom queries
+  and one further query on `Named.rebase`, giving 1,061 queries
+  overall. No whole-word `sorry`, `sorryAx`, `admit`, `native_decide`
+  or `axiom` occurs in the dossier's Lean files. This does not
+  establish successful elaboration or an axiom result.
+* Local links in the reports and this handoff, TeX delimiters and
+  environment nesting passed static checks. The inherited PDF is
+  unchanged at SHA-256
+  `a31cc94f873c9cdd839c86498f89487b8e381267ff891b21c910939dbb1bdce7`.
+
+### Bakkie handoff
+
+Run a fresh `bash check.sh /path/to/math-proofs/lean` from the
+dossier on bakkie at the pushed revision and retain the full log
+with its commit ID. First check `Graph.bypass_iff` and its axiom
+output. Complete tranches 11–19, including the entire `URMInc` and
+`URMRadix` chains. Require exit zero, no placeholders, `--trust=0`
+and kernel replay, and inspect all axiom outputs for only `propext`,
+`Classical.choice` and `Quot.sound`. Rebuild and inspect the paper
+PDF on the coordinator side. The Python and source checks provide
+no successful Lean build log.
+
 ## Successor from f6247de597ce (math-formalize18-197)
 
 **PARTIAL. Lean UNVERIFIED, including pending tranches 11–17.
