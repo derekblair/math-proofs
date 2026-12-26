@@ -68,9 +68,14 @@ theorem quiet_start (hk : G.CliqueFree 4)
   · exact impossible i j ab ad bd
   exact impossible j k bd ab.symm ad.symm
 
-theorem Quiet.extend (p : Quiet G S x) (hk : G.CliqueFree 4)
-    (out : w ∉ S) (u : x ∈ S) (miss : ¬ G.Adj x w)
-    (small : (liveLink G S w).card ≤ 7) : Quiet G (insert w S) x := by
+def QuietAt (G : SimpleGraph V) (S Z : Finset V) : Prop :=
+  ∃ A B, GoodOn (inside G S) univ A B ∧ ∀ x ∈ Z, ∀ y, ¬ A.Adj x y
+
+variable {Z : Finset V}
+
+theorem QuietAt.extend (p : QuietAt G S Z) (hk : G.CliqueFree 4)
+    (out : w ∉ S) (u : Z ⊆ S) (miss : ∀ x ∈ Z, ¬ G.Adj x w)
+    (small : (liveLink G S w).card ≤ 7) : QuietAt G (insert w S) Z := by
   obtain ⟨A,B,c,no⟩ := p
   have sub : liveLink G S w ⊆ neighborsIn G S w := sdiff_subset
   have tf : TriangleFreeOn G (liveLink G S w) := fun _ _ _ i j k =>
@@ -112,35 +117,45 @@ theorem Quiet.extend (p : Quiet G S x) (hk : G.CliqueFree 4)
     by_cases r : z = w
     · subst z; exact unique f.symm g.symm
     exact c.disjoint hv hz (spokes_away l r f) (spokes_away l r g)
-  intro z f
-  have ne : x ≠ w := fun h => out (h ▸ u)
-  have nz : z ≠ w := by rintro rfl; exact miss (ca f).1
-  exact no z (spokes_away ne nz f)
+  intro v i z f
+  have ne : v ≠ w := fun h => out (h ▸ u i)
+  have nz : z ≠ w := by rintro rfl; exact miss v i (ca f).1
+  exact no v i z (spokes_away ne nz f)
 
-theorem quiet_color (hk : G.CliqueFree 4) (u : x ∈ T) (s : T ⊆ R)
-    (sep : ∀ ⦃a b⦄, a ∈ T → b ∈ T → G.Adj a b → Lone G a b)
-    (low : ∀ w ∈ R, w ∉ T → (liveLink G R w).card ≤ 7) : Quiet G R x := by
-  let P := T ∪ neighborsIn G R x
-  have inc : P ⊆ R := union_subset s (filter_subset _ _)
-  have grow (U : Finset V) (i : U ⊆ R \ P) : Quiet G (U ∪ P) x := by
+theorem QuietAt.grow (hk : G.CliqueFree 4) {P : Finset V}
+    (start : QuietAt G P Z) (u : Z ⊆ P) (inc : P ⊆ R)
+    (seen : ∀ x ∈ Z, neighborsIn G R x ⊆ P)
+    (low : ∀ w ∈ R, w ∉ P → (liveLink G R w).card ≤ 7) : QuietAt G R Z := by
+  have grow (U : Finset V) (i : U ⊆ R \ P) : QuietAt G (U ∪ P) Z := by
     induction U using Finset.induction_on with
     | empty =>
       rw [empty_union]
-      exact quiet_start hk sep R x
+      exact start
     | @insert w U out ih =>
       have a := i (mem_insert_self _ _)
       obtain ⟨m,n⟩ := mem_sdiff.mp a
       have t : U ⊆ R \ P := (subset_insert _ _).trans i
-      have h := ih t
       have j : U ∪ P ⊆ R := union_subset (t.trans sdiff_subset) inc
       have nw : w ∉ U ∪ P := fun p => (mem_union.mp p).elim out n
-      have ux : x ∈ U ∪ P := mem_union_right _ (mem_union_left _ u)
-      have no : ¬ G.Adj x w := fun e => n (mem_union_right _ (mem_neighbors.mpr ⟨m,e⟩))
-      have small := low w m (fun p => n (mem_union_left _ p))
+      have no (v) (b : v ∈ Z) : ¬ G.Adj v w :=
+        fun e => n (seen v b (mem_neighbors.mpr ⟨m,e⟩))
       rw [insert_union]
-      exact h.extend hk nw ux no ((card_le_card (live_mono G w j)).trans small)
+      exact (ih t).extend hk nw (u.trans subset_union_right) no
+        ((card_le_card (live_mono G w j)).trans (low w m n))
   have eq : R \ P ∪ P = R := sdiff_union_of_subset inc
   rw [← eq]
   exact grow _ (Subset.refl _)
+
+theorem quiet_color (hk : G.CliqueFree 4) (u : x ∈ T) (s : T ⊆ R)
+    (sep : ∀ ⦃a b⦄, a ∈ T → b ∈ T → G.Adj a b → Lone G a b)
+    (low : ∀ w ∈ R, w ∉ T → (liveLink G R w).card ≤ 7) : Quiet G R x := by
+  obtain ⟨A,B,c,no⟩ := quiet_start hk sep R x
+  have start : QuietAt G (T ∪ neighborsIn G R x) {x} :=
+    ⟨A,B,c,fun v i => by rw [mem_singleton.mp i]; exact no⟩
+  obtain ⟨C,D,h,none⟩ := start.grow hk (singleton_subset_iff.mpr (mem_union_left _ u))
+    (union_subset s (filter_subset _ _))
+    (fun v i => by rw [mem_singleton.mp i]; exact subset_union_right)
+    (fun w i j => low w i fun m => j (mem_union_left _ m))
+  exact ⟨C,D,h,none x (mem_singleton_self _)⟩
 
 end Erdos151.ActiveCuts
