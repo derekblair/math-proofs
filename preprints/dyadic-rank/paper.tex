@@ -4114,9 +4114,11 @@ Even retaining all six products and four combinations for
 each residual and join pair requires only 30 more squares.
 The frame encloses four child calls interleaved with six
 products for the residuals, then twelve products for the joins.
+For these dyadic crops the padded side is at most $2d$
+(Section 89), so the crop needs only $20d^2$ words.
 Starting with $J_0=0$, induction gives
 \[
- J_{m+1}\le31d^2+\max\{128(d/2)^2,80d^2\}\le128d^2 .
+ J_{m+1}\le31d^2+\max\{51(d/2)^2,20d^2\}\le51d^2 .
 \]
 
 \head{Projection.}
@@ -4125,11 +4127,11 @@ Reserve the reduced and output rectangles, the padded inverse,
 all the tile answers and two gathered inputs. The stack above
 them serves the inverse or one crop. The total is at most
 \[
- 2xs+d^2+(a+2)s^2+\max\{128d^2,80s^2\}\le522xs .
+ 2xs+d^2+(a+2)s^2+\max\{51d^2,80s^2\}\le214xs .
 \]
 Here $d\le2s$, $as\le2x$ and $s\le x$. At $s=0$ the
 padded inverse has side one and there are no tiles.
-Thus $1+522xs$ covers every case
+Thus $1+256xs$ covers every case
 (\code{projection\_peak}). This bound describes the stated
 reservations. Connecting every array access to its assigned
 word in one machine memory remains open.
@@ -4138,7 +4140,7 @@ word in one machine memory remains open.
 \page{Pointer columns in the signed stream}
 \begingroup\small
 \head{Checking the cursor.}
-Use $\ell=c(2+522n^2)$ bits for the scratch cursor.
+Use $\ell=c(2+256n^2)$ bits for the scratch cursor.
 On entry to a frame of size $w$, add $w$ to the cursor $z$
 and check the result against capacity. On exit, add
 $(2^\ell-1-w)+1$ using the incoming carry. Check the outgoing
@@ -4169,7 +4171,7 @@ The projection rate per source row remains $\soft(r^{9/5})$
 at polylogarithmic address widths. The actual directory orders
 the frames. Their cursor columns are included in the opening.
 The retained left factors have as many entries as the count
-array. Together with scratch they fit $Hnr+1+522nr$ words
+array. Together with scratch they fit $Hnr+1+256nr$ words
 (\code{layout\_price}, \code{written\_layout}).
 The bank adds $2\,304$ coefficient words.
 
@@ -4304,8 +4306,8 @@ the writable region. This condition composes at adjacent endpoints.
 Apply it first to the two child passes and then to both local
 directions in directory order. The tape length plus the maximum
 planned scratch suffices, without knowing $r$ (\code{directory\_pass}).
-This sum is at most $Hnr+1+522nr$ words and fits in
-$c(Hn^2+2+522n^2)$ bits, by applying the same bound at $r=n$
+This sum is at most $Hnr+1+256nr$ words and fits in
+$c(Hn^2+2+256n^2)$ bits, by applying the same bound at $r=n$
 (\code{directory\_bound}). The original pass excluded inverse storage. Section 78
 uses the same bound including the inverse. At a screened prime the final array
 supplies the left factors. The original heap supplies the right
@@ -4438,7 +4440,7 @@ work above the grid slots and both gather buffers. Read the
 Gram entries from the reduced counts at $T$. The grid now reads
 both operands below its own first slot. Neither operand changes
 during gathering. At $s=0$ the inverse writes one zero and
-there is no grid. The bound $Hnr+1+522nr$ on writable matrix
+there is no grid. The bound $Hnr+1+256nr$ on writable matrix
 words now includes the inverse (\code{solve\_read},
 \code{projectOn\_spec}).
 \endgroup
@@ -4490,17 +4492,17 @@ list links and addresses have separate costs.
 \page{Signed queries from the completed pass}
 \begingroup\small
 \head{Capacity and initialization.}
-At a screened prime form the plan $P$ from the written directory.
+For the exact survey, form $P$ from the written directory.
 Section 79 checks it with capacity $h(P)$. Sections 81--82
 compute this peak during the check. Initialize $T+h(P)$ words.
 Use the following address allowance for the count writer, opening
 and initial role transfers, with $H=c(n)$,
 \[
- \alpha'=\max\{\alpha,c(Hn^2+2+522n^2)\}
-           \le\max\{\alpha,10+3H\}.
+ \alpha'=\max\{\alpha,c(Hn^2+2+256n^2)\}
+           \le\max\{\alpha,9+3H\}.
 \]
 Indeed $u=2^H$ bounds both $H$ and $n$, so the argument of
-$c$ is at most $525u^3$. Section 75 gives $T+h(P)<2^{\alpha'}$
+$c$ is at most $259u^3$. Section 75 gives $T+h(P)<2^{\alpha'}$
 even without knowing $r$ (\code{ramWidth\_fits}).
 
 \head{Which computation runs.}
@@ -4523,10 +4525,10 @@ in $\Phi$ and add $2(4\ell+8)$ to $I_B$. Replace the resulting
 opening price by
 \[
  \mathcal O_{\rm RAM}=\mathcal O_{\rm dir}+2+
-              (Hnr+1+522nr)T_{\alpha'}(B).
+              (Hnr+1+256nr)T_{\alpha'}(B).
 \]
-This prices the pass before copying the answers. Section 88
-adds the copy for all three queries. The proposed per-row projection
+Section 88 adds the copy. Section 91 switches the three signed
+queries to a reservation shared across primes. The proposed per-row projection
 rate remains $\soft(r^{9/5})$ at polylogarithmic widths.
 
 \head{Scope.}
@@ -4544,7 +4546,7 @@ end-to-end bit time remain open.
 The program in Section 79 needs a capacity before the first
 push. The signed opening can use a larger bound for the check
 and allocate exactly what the check saw. Put
-$C=1+522n^2$, $\ell=c(C+1)$ and $M=2^\ell$.
+$C=1+256n^2$, $\ell=c(C+1)$ and $M=2^\ell$.
 Start both the cursor $x$ and its running maximum $y$ at zero.
 Visit the plan directly. At a sequence visit its two children
 in order. At a frame run the push of Section 76 against $C$.
@@ -4581,7 +4583,7 @@ terminal test, the total is exactly the charge of Section 79,
 \[
            v(p)+2(\ell+1)s(p)+b(p)+1 .
 \]
-The opening uses \code{survey} to return both $h(p)$ and this
+The exact opening uses \code{survey} to return both $h(p)$ and this
 charge. It builds no separate move list and calls no separate
 peak routine. The plan itself is still an input to the survey.
 \endgroup
@@ -4657,7 +4659,7 @@ directed slices is $J=2(2^H-1)\le4(n+1)$. Define
 \[
  \begin{aligned}
  F&=U+Y_B+H T_{\alpha'}(H)+4(I_B+\tau)+2+T,\\
- L&=H(K_B+Y_B)+(H+522)T,\\
+ L&=H(K_B+Y_B)+(H+256)T,\\
  P&=4H(8B+148000)P_B\Phi .
  \end{aligned}
 \]
@@ -4818,7 +4820,7 @@ the last grid write. The second array has $t$ slots. Count
 both during copying. Their total number of matrix words is
 bounded by
 \[
-              2t+h(P)\le 2Hnr+1+522nr .
+              2t+h(P)\le 2Hnr+1+256nr .
 \]
 The arrays have separate base addresses. Each length is
 strictly below $2^{\alpha'}$ by Section 80. This assertion
@@ -4903,5 +4905,185 @@ Sections 85--88 are \textbf{PARTIAL}. Their Lean sources are
 \textbf{UNVERIFIED}. The checks give finite examples.
 The full storage and control costs, physical sharing, role
 profiles and the bit time from raw lists remain open.
+\endgroup
+
+\page{A reservation from the largest rectangle}
+\begingroup\small
+\head{Two ways to size the same pass.}
+The survey of Section 81 measures the exact scratch peak
+$h(P)$ of a directory plan. Its result is independent of the
+prime. The count writer already sees the length of every
+directed rectangle. We can use the largest length $M$ to
+reserve space before the prime loop, avoiding the construction
+and traversal of $P$ for sizing. This can leave unused space.
+The constants in Sections 71--88 use the following refinement.
+
+\head{Dyadic crops inside an inverse.}
+For $d=2^m$, take $k=\lfloor(m+1)/2\rfloor$. Then
+\[
+             d\le 4^k=2^{2k}\le 2d .
+\]
+The least power of four covering $d$ is therefore at most $2d$.
+Section 71 charges the padded destination and tensor buffers
+at most five times the padded area. Thus a dyadic crop takes
+at most $20d^2$ words (\code{dyadic\_crop\_peak}).
+At an inverse split, the child and the crop reuse the same
+space. The induction with coefficient $51$ closes since
+\[
+            31+\max\{51/4,20\}=51 .
+\]
+This uses the actual $31$ squares of Section 78. At a scalar
+the scratch peak is zero.
+
+\head{An arbitrary rectangle.}
+Let $x$ be the number of rows and $s\le x$ the number of
+winners. If $s>0$, put $d=2^{c(s)}$ and $a=\lceil x/s\rceil$.
+The grid crop may have arbitrary side $s$, so it keeps the
+bound $80s^2$. The outer frame uses at most
+\[
+  2xs+d^2+(a+2)s^2 \le (2+4+2+2)xs .
+\]
+The larger of $51d^2$ and $80s^2$ is at most $204xs$.
+The combined peak is at most $214xs$. Round the coefficient
+up to $256$ for a fixed shift. When $s=0$ the one-cell
+padded inverse still needs a destination. In all cases
+$1+256xs$ suffices (\code{projection\_peak}).
+\endgroup
+
+\page{Computing one size word}
+\begingroup\small
+\head{Fusing the measurements.}
+Take $H=c(n)$, $\lambda=c(Hn^2+1)$ and $J=2(2^H-1)$.
+Process the two children before the two directed rectangles,
+in the same order as the writer. Carry a total $i$, a maximum
+$y$ and an accounting counter. For a rectangle of length $m$,
+advance $i$ by $m$ and test the carry of
+\[
+                     y+(2^\lambda-1-m)+1 .
+\]
+Keep $y$ on a carry and select $m$ otherwise. Each update
+uses the length read once. The original sizing pass already
+pays for this read and the addition to $i$. The maximum test
+and selection add $2(\lambda+1)$.
+
+For a subtree with total length $t_0$, largest length $M_0$
+and $j$ rectangles, assume $i+t_0<2^\lambda$ and $y<2^\lambda$.
+The two returned registers and the additional charge are
+\[
+          i+t_0,\qquad \max\{y,M_0\},\qquad 2j(\lambda+1).
+\]
+The empty subtree has $M_0=0$. In the induction, every partial
+sum is bounded by the final sum and the maximum in a child is
+at most its total. This keeps every operand in range
+(\code{longest\_le}, \code{sizeCounts\_spec}).
+
+\head{The last addition.}
+Start both registers at zero. Write $t$ and $M$ for the results.
+For a rectangle the count length is exactly $xs$. By the
+sibling rank promise $M\le nr$. The peak of a sequence is
+a maximum, so induction over the directory gives
+$h(P)\le 1+256M$ (\code{longest\_spec}). Thus the length
+\[
+        Z=t+256M+1\le Hnr+1+256nr
+\]
+covers both the output interval and the scratch suffix.
+Apply the same estimate with the automatic bound $r=n$.
+Then $Z<2^{\alpha'}$ for $\alpha'$ in Section 80, even if
+the supplied $r$ is larger. Shift $M$ left by eight places
+and add to $t$ with incoming carry one in $\alpha'$ columns.
+Both inputs fit and narrowing the result is exact.
+The writer still requests exactly $t$ count slots and returns
+the same tape and guide (\code{reserveTape\_spec}).
+\endgroup
+
+\page{Sharing the reservation across primes}
+\begingroup\small
+\head{The oracle.}
+The signed solver stores $Z$ with the count tape. Each screened
+prime fetches the size and initializes $Z$ words to zero.
+The matrix pass starts its scratch region at $t$ as before.
+The signed path, injection and normalized copy computations
+now use \code{openSized} with zero survey charge. There is no
+rejection branch for an undersized continuation stack in this
+oracle. The exact survey remains available in \code{ramOpen}.
+
+\head{Why spare words are harmless.}
+For a ready host and a screened prime, take any length $z$ with
+\[
+              t+h(P)\le z\le Hnr+1+256nr .
+\]
+The proof of the directory pass takes only a lower bound on
+the array length. It supplies the canonical values throughout
+$[0,t)$, the charge of the products and agreement with the
+reference solve for every reader equal on that interval.
+The copy in Section 86 therefore yields the same edge kernel
+at width at most $r$. The charge for initialization is
+$zT_{\alpha'}(B)$, including every spare word.
+The upper bound on $z$ puts this charge inside Section 80.
+The old control allowance covers either the exact survey or
+zero (\code{openSized\_spec}).
+
+\head{Simultaneous storage.}
+Set $z=Z$ from Section 90. The original array and the compact
+answers coexist for the duration of the copy, with separate
+bases. Their combined size in logical matrix words is
+\[
+              Z+t=2t+1+256M\le 2Hnr+1+256nr .
+\]
+Each array length is below $2^{\alpha'}$. The stored size
+adds $\alpha'$ bits to the retained fields of Section 87
+(\code{reserved\_space}). The maximum register is needed
+only during sizing. The empty directory has $t=M=0$ and
+$Z=1$, even though its exact scratch peak is zero. If all
+rectangles have zero length and the directory is nonempty,
+this one slot serves every padded scalar in turn.
+\endgroup
+
+\page{Charges and checks for the shared size}
+\begingroup\small
+\head{Once per signed run.}
+Use $D=T_{\alpha'}(\alpha')=2\alpha'+1$ for transferring the
+stored size. The new charge in addition to the count writer is
+\[
+ \begin{aligned}
+ C_{\rm size}&=2J(\lambda+1)+\alpha'+D\\
+             &\le (n+1)\bigl(8(\lambda+1)+\alpha'+D\bigr).
+ \end{aligned}
+\]
+This uses $J\le4(n+1)$ from Section 83 and charges the store
+even if no prime is requested (\code{reservationFee\_le}).
+
+\head{Once per screened prime.}
+For $r\ge1$, the proposed opening fee including the size read
+and answer copy satisfies
+\[
+ \mathcal O_{\rm reserved}
+ \le (n+1)\bigl(F'+rL'+(2r)^{9/5}P\bigr)+D .
+\]
+Here $F',L',P$ use the revised widths and factor $256$ in
+Sections 80, 83 and 88. The bound keeps the earlier allowance
+for control (\code{reserved\_exponent}). In \code{solve\_spec}
+the number of requests multiplies the per-prime bound, input
+traffic and query charge. The writer and $C_{\rm size}$ occur
+outside that product.
+
+\head{Independent checks.}
+In $27$ signed runs the sizing pass made $210$ comparisons.
+The $367$ openings fetched the size once each. A separate
+survey after each projection agreed with its recorded stack
+trace. The reservations required $465\,663$ initializations
+in total, including $367\,579$ words above the exact peaks.
+The largest combined matrix size was $3\,129$ words. All
+$5\,008$ answers survived erasure of the source. Both fee
+calculations passed at two heap widths per opening.
+
+\head{Scope.}
+Sections 89--92 are \textbf{PARTIAL} and the Lean sources are
+\textbf{UNVERIFIED}. The fixed shift and index maps are wiring.
+The sizing walk over the product plan is gone from the signed
+oracle. The data pass still needs control and address accounting.
+Temporary word widths, physical sharing and allocation, selection
+and traversal workspace, role profiles and end-to-end bit time
+remain open. The finite checks give no timing guarantee.
 \endgroup
 \end{document}
