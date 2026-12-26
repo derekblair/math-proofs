@@ -1714,6 +1714,29 @@ example (p : PosetCode) (S : Fin p.N → Fin p.N → Bool) (h : Feasible (covers
 
 end SlotMachineAudit
 
+/-! ### Tranche 33. Binary prefix indexing (unverified) -/
+section BinaryIndexAudit
+
+#check BinaryIndex.seek_eq
+#check BinaryIndex.rank_eq
+#print axioms BinaryIndex.leBits_iff
+#print axioms BinaryIndex.seek_eq
+#print axioms BinaryIndex.rank_eq
+
+#eval show IO Unit from do
+  let ask := fun p : List Bool => if p.length = 1 then [false,true] else [true]
+  let w := BinaryIndex.run ask 2 true [false,true,false]
+  unless w.1 == [true,false] && Binary.value w.2 == 2 do
+    throw (IO.userError "binary index on the boundary")
+  unless Binary.value (BinaryIndex.run ask 2 false w.1).2 == 2 do
+    throw (IO.userError "binary rank")
+  unless (BinaryIndex.run (fun _ => []) 3 true []).1 == [true,true,true] do
+    throw (IO.userError "empty zero branches")
+  unless BinaryIndex.run ask 0 true [] == ([],[]) do
+    throw (IO.userError "empty key list")
+
+end BinaryIndexAudit
+
 private def chainOrderIn : OrderIn :=
   ⟨(chainOrder, mapS Fin.val pathSched4), pathParent4, pathSched4, isSched_path4, rfl, by
     intro i j hij
@@ -1863,5 +1886,5 @@ open Lean
           unless seen.contains a do seen := seen.push a
       if (`MathProofs.HasseJump).isPrefixOf name then
         IO.println s!"checked {name} {data.constNames.size} {thms - before}"
-  if mods != 216 || decls == 0 then throwError "Expected 216 project modules, found {mods}"
+  if mods != 217 || decls == 0 then throwError "Expected 217 project modules, found {mods}"
   IO.println s!"modules={mods} declarations={decls} theorems={thms} axioms={seen}"
