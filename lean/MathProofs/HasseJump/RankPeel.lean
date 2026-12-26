@@ -118,7 +118,7 @@ theorem peel (cover : C ∪ B = D) (ne : C.Nonempty)
     apply sum_eq_zero
     intro w _
     by_cases u : Same B (rank w) (rank b)
-    · by_cases k : First C N (rank w) <;> simp [u,factor _ _ u,h,k]
+    · simp [u,factor _ _ u,h]
     · simp [u]
 
 end HasseJump.Sheets
