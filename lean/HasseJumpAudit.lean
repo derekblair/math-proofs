@@ -890,6 +890,10 @@ example : FPTComputable treeModel jumpProblem minimumJumps := fpt_minimumJumps t
 
 end TraversalChecks
 
+#print axioms PrefixRank.rank_eq
+#print axioms PrefixRank.read_rank
+#print axioms PrefixRank.inverse
+
 section ModulatorChecks
 open HasseJump.Modulator
 
@@ -1103,5 +1107,5 @@ open Lean
           unless seen.contains a do seen := seen.push a
       if (`MathProofs.HasseJump).isPrefixOf name then
         IO.println s!"checked {name} {data.constNames.size} {thms - before}"
-  if mods != 142 || decls == 0 then throwError "Expected 142 project modules, found {mods}"
+  if mods != 143 || decls == 0 then throwError "Expected 143 project modules, found {mods}"
   IO.println s!"modules={mods} declarations={decls} theorems={thms} axioms={seen}"
