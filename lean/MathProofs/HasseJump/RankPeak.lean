@@ -1,4 +1,5 @@
 import MathProofs.HasseJump.RankCache
+import Mathlib.Data.List.Dedup
 
 /-! # Pruning by unconditioned numerical upper bounds
 
@@ -41,17 +42,28 @@ theorem model_peak (A : Finset V) (E : Arcs V) (b : List V) :
 def targets (T : Table) : Finset Row :=
   (T.map fun e => (e.1,(e.2 : ℤ))).toFinset
 
+/-- Keep the last copy of each numerical row in traversal order. -/
+def targetList (T : Table) : List Row :=
+  (T.map fun e => (e.1,(e.2 : ℤ))).dedup
+
+theorem mem_targetList {T : Table} {r : Row} : r ∈ targetList T ↔ r ∈ targets T := by
+  rw [targetList,List.mem_dedup,targets,List.mem_toFinset]
+
+theorem targetList_nodup (T : Table) : (targetList T).Nodup := List.nodup_dedup _
+
 def prune (T : Table) (M : SumTable) : Data :=
-  (targets T).toList.map fun r => (r,M (point r))
+  (targetList T).map fun r => (r,M (point r))
 
 theorem prune_length (T : Table) (M : SumTable) : (prune T M).length ≤ T.length := by
-  rw [prune,List.length_map,length_toList,targets]
-  exact (List.toFinset_card_le _).trans_eq (List.length_map _)
+  rw [prune,List.length_map,targetList]
+  exact (List.dedup_sublist _).length_le.trans_eq (List.length_map _)
 
 theorem read_prune (T : Table) (M : SumTable) (k : Test) :
     read (prune T M) k = ∑ r ∈ targets T, M (point r) * k r.1 r.2 := by
   simp only [read,prune,List.map_map,Function.comp_def]
-  rw [← List.sum_toFinset _ (nodup_toList (targets T)),toList_toFinset]
+  have h : (targetList T).toFinset = targets T :=
+    Finset.ext fun _ => List.mem_toFinset.trans mem_targetList
+  rw [← List.sum_toFinset _ (targetList_nodup T),h]
 
 omit [DecidableEq V] in
 /-- Any nonzero test on a stored row certifies that its point test

@@ -18,7 +18,7 @@ section Schedule
 variable {V : Type} [DecidableEq V] [Fintype V] (rule : Rule V) (w : Weight V)
 
 def layout (s : Frontier.Schedule V) (E : Arcs V) : List Row :=
-  (targets (s.eval (SignedDecisions.clip w) E)).toList
+  targetList (s.eval (SignedDecisions.clip w) E)
 
 /-- The semantic coefficient before pruning. Only the correctness proof
 uses this function. -/

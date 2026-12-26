@@ -102,7 +102,7 @@ theorem prune_row {T : Table} {M : SumTable} {r : Row} {n : ℤ}
   subst r
   have en : M (point a) = n := (Prod.mk.inj e).2
   subst n
-  have u := mem_toList.mp m
+  have u := mem_targetList.mp m
   refine ⟨u,?_⟩
   rw [read_prune,sum_eq_single_of_mem _ u]
   · simp [point]
