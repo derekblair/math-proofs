@@ -74,9 +74,10 @@ theorem free23 (core : Core G F) (hk : G.CliqueFree 4) (bd : Bounded G)
 /-- If the cost permits retaining one or two core neighbors, the
 smaller residual is still active. -/
 theorem descend (core : Core G F) (hk : G.CliqueFree 4) (bd : Bounded G)
-    (u : x ∈ R) (e : F.Adj x y) (room : 2 ≤ m) (gap : m + 6 ≤ R.card)
+    (u : x ∈ R) (e : F.Adj x y) (room : 2 ≤ m) (gap : m + 5 ≤ R.card)
     (lo : 5 ≤ (neighborsIn G R x).card)
     (hi : m + (neighborsIn G R x).card ≤ R.card + 1)
+    (tight : m + 6 ≤ R.card ∨ m + (neighborsIn G R x).card ≤ R.card)
     (step : ∀ S ⊆ R, S.card = m → ActiveIn F S → FreeIn G S k) :
     FreeIn G R (k + 1) := by
   have := active_degree core hk bd e R
@@ -101,8 +102,8 @@ theorem free29 (core : Core G F) (hk : G.CliqueFree 4) (bd : Bounded G)
     have := lower_sum (k := 6) c bad ramsey_seven u
     have := lone_four core hk bd e R
     have := degree_cap (k := 7) hk bad v
-    exact bad (descend (m := 23) core hk bd u e (by decide) (by omega) (by omega)
-      (by omega) fun _ _ size a => free23 core hk bd size a)
+    exact bad (descend (k := 7) (m := 23) core hk bd u e (by decide) (by omega) (by omega)
+      (by omega) (by omega) fun _ _ size a => free23 core hk bd size a)
   exact small_uncolored hk col (by decide)
 
 end Erdos151.ActiveCuts
