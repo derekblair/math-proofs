@@ -5,7 +5,6 @@ import MathProofs.Erdos151.RamseyIsolatedCut
 case. The other five windows keep the supporting lines in RamseyRowCuts. -/
 noncomputable section
 open Finset
-open scoped Classical
 namespace Erdos151.ActiveCuts.RowMasks
 
 def stop52 (q : ℕ) : ℕ :=
@@ -23,12 +22,31 @@ def ordinaryCuts : List (ℕ × ℕ × ℕ × ℕ) :=
    (21,51,15,25), (21,51,15,26),
    (21,52,14,20), (21,52,15,25), (21,52,15,26), (21,52,16,32)]
 
+/-- Enumerate only the nonempty parts of the half-open cut intervals.
+The focused and original stops use the same lower endpoint. -/
+def checkIntervals (stop : ℕ → ℕ) (test : ℕ → ℕ → Bool) : Bool :=
+  (List.range 18).all fun q =>
+    (List.range (stop q - cutMinimum q)).all fun i => test q (cutMinimum q + i)
+
+theorem checkIntervals_sound {stop : ℕ → ℕ} {test : ℕ → ℕ → Bool}
+    (ok : checkIntervals stop test = true) {q b : ℕ}
+    (hq : q < 18) (hi : b < stop q) (lo : cutMinimum q ≤ b) : test q b = true := by
+  simp only [checkIntervals,List.all_eq_true,List.mem_range] at ok
+  have hit := ok q hq (b - cutMinimum q) (by omega)
+  rwa [show cutMinimum q + (b - cutMinimum q) = b by omega] at hit
+
 set_option maxRecDepth 4096 in
 set_option maxHeartbeats 2000000 in
 theorem ordinary_of_bounds {n e : ℕ} (window : SixWindow n e) :
     ∀ q < 18, ∀ b < (if e = 52 then stop52 q else stopAt n e q),
       cutMinimum q ≤ b → (n,e,q,b) ∈ ordinaryCuts := by
-  rcases window with ⟨rfl,rfl⟩ | ⟨rfl,rfl|rfl⟩ | ⟨rfl,rfl|rfl|rfl⟩ <;> decide +kernel
+  have ok : checkIntervals (fun q => if e = 52 then stop52 q else stopAt n e q)
+      (fun q b => decide ((n,e,q,b) ∈ ordinaryCuts)) = true := by
+    rcases window with ⟨rfl,rfl⟩ | ⟨rfl,rfl|rfl⟩ | ⟨rfl,rfl|rfl|rfl⟩ <;> decide +kernel
+  intro q hq b hi lo
+  exact of_decide_eq_true (checkIntervals_sound ok hq hi lo)
+
+open scoped Classical
 
 /-- The special test only asks about a full graph with exactly one
 degree-six vertex and a cut containing an isolated edge. -/

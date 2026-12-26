@@ -19,13 +19,26 @@ theorem empty52b : completions tight15 5 5 22 = [] := by decide +kernel
 end CutSearch
 open CutSearch
 noncomputable section
-open scoped Classical
 
 def remainingCuts : List (ℕ × ℕ × ℕ × ℕ) :=
   [(20,44,15,26), (21,51,15,26), (21,52,15,26)]
 
 def focusedRest := remainingCuts ++ [(21,52,16,32)]
 def rootedRest := remainingCuts ++ [(21,52,15,27)]
+
+set_option maxRecDepth 4096 in
+set_option maxHeartbeats 3000000 in
+theorem split_root {n e : ℕ} (window : SixWindow n e) :
+    ∀ q < 18, ∀ b < stopAt n e q, cutMinimum q ≤ b →
+      (n,e,q,b) ∈ rootedRest ∨ ((n,e,q,b) ∈ ordinaryCuts ∧ (n,e,q,b) ∉ focusedRest) := by
+  have ok : checkIntervals (stopAt n e)
+      (fun q b => decide ((n,e,q,b) ∈ rootedRest ∨
+        ((n,e,q,b) ∈ ordinaryCuts ∧ (n,e,q,b) ∉ focusedRest))) = true := by
+    rcases window with ⟨rfl,rfl⟩ | ⟨rfl,rfl|rfl⟩ | ⟨rfl,rfl|rfl|rfl⟩ <;> decide +kernel
+  intro q hq b hi lo
+  exact of_decide_eq_true (checkIntervals_sound ok hq hi lo)
+
+open scoped Classical
 
 /-- The three shared cases and the sixteen-vertex cut, plus the
 isolated-edge condition already imposed by FocusedCoverage. -/
@@ -81,13 +94,6 @@ theorem FiveCases.focused (p : FiveCases V) : FocusedCoverage V := by
     · exact p h window m v i b sub c (.inl rest)
     exact tight_ordinary h m i c ord rest
   exact p h window m v i b sub c (.inr special)
-
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 3000000 in
-theorem split_root {n e : ℕ} (window : SixWindow n e) :
-    ∀ q < 18, ∀ b < stopAt n e q, cutMinimum q ≤ b →
-      (n,e,q,b) ∈ rootedRest ∨ ((n,e,q,b) ∈ ordinaryCuts ∧ (n,e,q,b) ∉ focusedRest) := by
-  rcases window with ⟨rfl,rfl⟩ | ⟨rfl,rfl|rfl⟩ | ⟨rfl,rfl|rfl|rfl⟩ <;> decide +kernel
 
 theorem FourCases.root (p : FourCases V) : RootCoverage V := by
   intro A T e h window m v i b sub c lo lt
