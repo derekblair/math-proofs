@@ -1,8 +1,60 @@
 # PR #179 · Erdős #151 at H = 13
 
-**PARTIAL · tranche 35 Lean UNVERIFIED.** The last kernel-checked unconditional range is n ≥ 65. The new written argument at order 64 uses six finite claims checked by external programs. Order 63 remains open. The conditional tests at 131 and 132 edges now have 45 and seven candidate count triples respectively. Without the new inputs the checked counts remain 58 and eleven.
+**PARTIAL · tranches 35 and 36 Lean UNVERIFIED.** The kernel-checked unconditional range remains n ≥ 65. Two written proofs now reach 64 without additional inputs. At 63 the new reduction has one unproved hypothesis about six independent rows. External checks support it on the 89 enumerated graphs.
 
-[Manuscript](preprints/erdos151-h13/paper.md) · [PDF through tranche 34](preprints/erdos151-h13/paper.pdf) · [Proof map](lean/docs/erdos151-h13.md) · [Checks](preprints/erdos151-h13/checks/README.md)
+[Manuscript](preprints/erdos151-h13/paper.md) · [TeX supplement](preprints/erdos151-h13/active-transfers.tex) · [PDF through tranche 34](preprints/erdos151-h13/paper.pdf) · [Proof map](lean/docs/erdos151-h13.md) · [Checks](preprints/erdos151-h13/checks/README.md)
+
+## Tranche 36 (2026-12-26)
+
+Starting head `58e1a2aa41ec`. The main [manuscript](preprints/erdos151-h13/paper.md) has 57 page blocks. Sections 106–109 give the prescribed-star argument, §§110–113 the sufficient row test, and §§114–117 the second argument from order 64. The [TeX supplement](preprints/erdos151-h13/active-transfers.tex) covers the first route and its finite input. The existing PDF still has 45 pages. Both the main PDF update from Markdown and compilation of the supplement are pending a coordinator build.
+
+### What the new source claims
+
+1. [RamseyActivePair](lean/MathProofs/Erdos151/RamseyActivePair.lean) reduces n ≥ r + 22 to the two active transfers on r and r − 7 vertices. At r = 42, [RamseyQuiet63](lean/MathProofs/Erdos151/RamseyQuiet63.lean) uses the earlier Ramsey cutoffs 30 and 37 in `Erdos151.bound_from_quiet64`. The key step is to color every spoke at one vertex blue. A second proof in [RamseyActive64](lean/MathProofs/Erdos151/RamseyActive64.lean) uses forced link counts and ordered triangles in `Erdos151.bound_from_64`. Neither needs the six hypotheses of tranche 35.
+2. At r = 41, `bound_from_quiet63` takes the cutoffs 29 and 36 on the host type. [RamseyTwoFloors](lean/MathProofs/Erdos151/RamseyTwoFloors.lean) reduces these to 81 edges at order 27 and 102 at order 29 for triangle-free graphs of independence number at most seven. The first floor is two below the corresponding tranche 35 input. The floor at 29 contradicts the degree cap. The floor at 27 gives 145 edges at order 36 under cap eight by the line 16d + 162, contradicting that cap as well. Both floors are hypotheses of `bound_from_two_floors`, and follow from the earlier `Inputs V` in `bound_from_active63`.
+3. [RamseyQuietWindows](lean/MathProofs/Erdos151/RamseyQuietWindows.lean) gives `bound_from_six_rows` from `ActiveCuts.NoSix V`. On any triangle-free graph Q of order q = 19, 20 or 21 with independence number at most six and at most 8q − 116 edges, take six independent sets indexed separately, allowing repetitions. Two of them must jointly miss an independent six-set. In a cap-seven deletion of degree at least six, the corresponding neighbors would extend this six-set to eight. Thus the deletion floors rise to 37, 45 and 53. The two lines 11d + 95 and 17d + 84 suffice at 27 and 29. At degree five on 27 vertices the proof retains the earlier 50-edge bound on 21.
+
+**Open.** There is no kernel proof here of `NoSix`, the two sufficient floors, or the full order-63 target. The new reductions bypass the oriented short test, the partner tests, `CriticalCover132`, `Census34`, `Remaining41` and R(3,10) ≤ 41. All remain open. The earlier 34-vertex counts at 131 and 132 edges remain 58 and eleven in checked work, 45 and seven under the conditions of tranche 35. The two tranches have no effect on the checked range pending verification.
+
+### External calculations
+
+The lower endpoints in the table use the earlier proved bounds. For each core, take the graph on maximal independent rows, joining a pair when their union meets every independent six-set. Every row misses at least one such set, so repetitions cannot help. The last two columns count cores by maximum clique size in this graph.
+
+| Order | Edges | Cores | Maximum four | Maximum five |
+| ---: | ---: | ---: | ---: | ---: |
+| 19 | 36 | 0 | 0 | 0 |
+| 20 | 43 | 0 | 0 | 0 |
+| 20 | 44 | 15 | 3 | 12 |
+| 21 | 50 | 0 | 0 | 0 |
+| 21 | 51 | 4 | 4 | 0 |
+| 21 | 52 | 70 | 63 | 7 |
+| Total | | 89 | 70 | 19 |
+
+[Row search](preprints/erdos151-h13/checks/six_rows.py) uses Bron–Kerbosch on the complement and a maximum clique search on the rows. [Second generator](preprints/erdos151-h13/checks/row_cores.py) uses averaged cuts throughout the recursion and direct subset generation. Its slopes at cap six in table order are 4, 5, 5, 7, 10 and 9. Both generators agree on all sorted adjacency masks. They share canonical relabeling. The [extension check](preprints/erdos151-h13/checks/two_floors.py) reuses the first catalogue and the two previous extension algorithms. Both reject all 89 cores at the maximal-row stage and independently reject the 15 at order 27 under the budget.
+
+[Small coloring check](preprints/erdos151-h13/checks/quiet_stars.py) covers all labeled K₄-free graphs at orders one through six. The graph counts are 1, 2, 8, 63, 958 and 27,626, giving 773,483 choices of center and allowed singleton or pair. The check also covers both cutoff pairs and the successive anchor budgets. This is a small-order exercise of the construction.
+
+All four checks passed with assertions enabled on xanthe using Python 3.14.4. Run `python3 -IB FILE` in [checks](preprints/erdos151-h13/checks/README.md#prescribed-stars-and-six-rows). SHA-256 covers stdout alone.
+
+| File | SHA-256 |
+| --- | --- |
+| `quiet_stars.py` | `ff27ad43711f6b3b93455031dec8a67467d8409ab8db04d9e83ea9a234a48233` |
+| `six_rows.py` | `c594df53d218787409964077ce8bc4a0a0d1136138e5b649256850baaced646d` |
+| `row_cores.py` | `6580d71f228a63fa974a295db66aac557d7d416f832a30b7d4df1b0f8f82307a` |
+| `two_floors.py` | `c01a879c5efcefd30701026db66c71f9c1dcce8cf96140ec2d38b97b31967dee` |
+
+### Pending coordinator verification on bakkie
+
+**Lean UNVERIFIED.** No Lean invocation, installation, build, replay, axiom audit or PDF build ran on xanthe. Source inspection checked imports and found no `sorry`, `admit`, `native_decide` or axiom declaration in the 20 pending modules. Tranche 36 adds twelve modules and revises two of the eight from tranche 35. Local lemmas moved to `RamseyActiveBasic`, and the call to `eleven49` in `RamseyActiveTransfer` now orients the edge from the retained vertex. All 20 modules are outside `Main`.
+
+Use the pinned Lean 4.35.0 and Mathlib `56a00585` environment and golden cache. The following is one import order within `MathProofs.Erdos151`. Compile one module at a time with `--trust=0 -j1 -t0 -M 49152 -DwarningAsError=true -DElab.async=false`.
+
+1. `RamseyActiveBasic`, `RamseyActiveSmall`, `RamseyActivePair`, `RamseyQuiet`, `RamseyQuietCuts`, `RamseyQuiet63`
+2. `RamseyActiveLinks`, `RamseyActiveThirtyFive`, `RamseyActiveFortyTwo`, `RamseyActive64`
+3. `RamseyActiveFloors`, `RamseyTwoFloors`, `RamseyQuietWindows`
+4. `RamseyActiveResidual`, `RamseyActiveTransfer`, `RamseyActiveTests`, `RamseyActiveExamples`, `RamseyMarkWeights`, `RamseyFourMarks`, `RamseyMarkSums`
+
+Record a fresh build log, `leanchecker -v` replay per module and `Lean.collectAxioms` for all entries. Run `#print axioms` on the tranche 35 targets and on `Erdos151.bound_from_quiet`, `bound_from_quiet64`, `bound_from_64`, `bound_from_quiet63`, `bound_from_two_floors`, `bound_from_active63` and `bound_from_six_rows` in namespace `Erdos151`. Allow only `propext`, `Classical.choice` and `Quot.sound`. Even a successful audit of these modules would leave the six-row input unproved.
 
 ## Tranche 35 (2026-12-26)
 

@@ -2,6 +2,20 @@
 
 [Manuscript](../../preprints/erdos151-h13/paper.md) · [PDF through tranche 34](../../preprints/erdos151-h13/paper.pdf) · [Verification](../../VERIFY-179.md) · [Formal statements](../MathProofs/Erdos151/Main.lean)
 
+## Tranche 36 · PARTIAL · Lean UNVERIFIED
+
+Both tranches 35 and 36 await coordinator verification. The kernel-checked unconditional range still starts at 65. All new modules are separate imports outside `Main`. The [verification record](../../VERIFY-179.md#tranche-36-2026-12-26) lists the build order and remaining hypotheses. The [TeX supplement](../../preprints/erdos151-h13/active-transfers.tex) details the first route.
+
+### Two written proofs at order 64
+
+* [RamseyActiveBasic](../MathProofs/Erdos151/RamseyActiveBasic.lean) factors out the local degree, link and counting facts from the earlier active-vertex argument. [RamseyActiveSmall](../MathProofs/Erdos151/RamseyActiveSmall.lean) trims a set preserving an active vertex and takes one anchor. [RamseyActivePair](../MathProofs/Erdos151/RamseyActivePair.lean) uses the second retained active vertex when the first has too few surviving neighbors. Its `ActiveCuts.Steps.finish` needs only ten free vertices on r and nine on r − 7, in each case with an active vertex, to conclude from n ≥ r + 22.
+* [RamseyQuiet](../MathProofs/Erdos151/RamseyQuiet.lean) colors the neighborhood of a prescribed center first and inserts the other vertices. [RamseyQuietCuts](../MathProofs/Erdos151/RamseyQuietCuts.lean) shows that a counterexample with a good coloring would force five incidences in each augmented color. The vertices with at least eight live neighbors can only be joined by lone edges. Prescribing a center then contradicts the degree floor. [RamseyQuiet63](../MathProofs/Erdos151/RamseyQuiet63.lean) uses r = 42 and the earlier cutoffs 30 and 37 in `bound_from_quiet64`.
+* A second route starts with `free23` and `free29` in RamseyActiveSmall. [RamseyActiveLinks](../MathProofs/Erdos151/RamseyActiveLinks.lean) forces exact core degrees and codegrees after two failed anchors. [RamseyActiveThirtyFive](../MathProofs/Erdos151/RamseyActiveThirtyFive.lean) adds the link to one augmented color after deleting its center. [RamseyActiveFortyTwo](../MathProofs/Erdos151/RamseyActiveFortyTwo.lean) counts ordered triangles to force at least twelve active vertices, incompatible with 175 edges per augmented color. [RamseyActive64](../MathProofs/Erdos151/RamseyActive64.lean) gives `bound_from_64`. Neither order-64 statement has a finite input beyond the original assumptions.
+
+### Order 63 remains conditional
+
+With r = 41, `bound_from_quiet63` takes cutoffs 29 and 36. [RamseyTwoFloors](../MathProofs/Erdos151/RamseyTwoFloors.lean) gives `bound_from_two_floors` for cap-seven floors of 81 and 102 at orders 27 and 29. The earlier `Inputs V` implies these in `bound_from_active63`. [RamseyQuietWindows](../MathProofs/Erdos151/RamseyQuietWindows.lean) derives both from `ActiveCuts.NoSix V` in `bound_from_six_rows`. This condition quantifies over cap-six triangle-free graphs of orders q = 19–21 with at most 8q − 116 edges. Among any six independent rows, two must jointly miss an independent six-set. The [Python checks](../../preprints/erdos151-h13/checks/README.md#prescribed-stars-and-six-rows) support this claim on all 89 enumerated cores. Proving it in Lean remains open.
+
 ## Tranche 35 · PARTIAL · Lean UNVERIFIED
 
 The unconditional kernel-checked target remains n ≥ 65. The new source is outside `Main`. No build, kernel replay or axiom audit ran for these eight modules. [Tranche 35 evidence and pending verification](../../VERIFY-179.md#tranche-35-2026-12-26)
