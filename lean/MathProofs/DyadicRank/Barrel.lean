@@ -74,7 +74,7 @@ def subtractWord (n x y : ℕ) :=
 theorem subtractWord_spec {x y : ℕ} (hx : x < 2^n) (hy : y ≤ x) :
     subtractWord n x y = (narrow n (x-y),n) := by
   have he : x+(2^n-1-y)+1 = x-y+2^n := by omega
-  rw [subtractWord,Bits.adc_spec n _ _ _ hx (by omega) (by decide),he]
+  rw [subtractWord,Bits.adc_spec n x (2^n-1-y) 1 hx (by omega) (by decide),he]
   exact Prod.ext (Fin.ext (Nat.add_mod_right _ _)) rfl
 
 /-- Return the low part and the high part, then selectors and columns.
@@ -106,6 +106,6 @@ theorem paste_spec (d : Word a) {x y : ℕ} (h : x + 2^d.val*y < 2^n) :
   have hh : 2^d.val*y < 2^n := by omega
   have hy : y < 2^n := (Nat.le_mul_of_pos_left _ (by positivity : 0 < 2^d.val)).trans_lt hh
   simp only [paste,up_spec,narrow_ok _ _ hy,narrow_ok _ _ hh,
-    Bits.adc_spec n x _ 0 (by omega) hh (by decide),Nat.add_zero,narrow_ok _ _ h]
+    Bits.adc_spec n x (2^d.val*y) 0 (by omega) hh (by decide),Nat.add_zero,narrow_ok _ _ h]
 
 end DyadicRank.Barrel
