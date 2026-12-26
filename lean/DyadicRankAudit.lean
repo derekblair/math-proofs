@@ -4,6 +4,10 @@ import MathProofs.DyadicRank
 /-! Statement checks on neighbor-set inputs and an exhaustive declaration audit. -/
 open DyadicRank
 open scoped Classical
+#print axioms DyadicRank.MomentGrid.leaf_traffic
+#print axioms DyadicRank.MomentGrid.addMoves
+#print axioms DyadicRank.MomentGrid.crossMoves_le
+#print axioms DyadicRank.MomentGrid.visitMoves_le
 #print axioms DyadicRank.MomentGrid.largest_spec
 #print axioms DyadicRank.MomentGrid.selectFee_mono
 #print axioms DyadicRank.MomentGrid.choose_spec

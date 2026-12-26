@@ -20,6 +20,20 @@ def leaf (B α : ℕ) (o : Order (Fin n)) (t : Store (Fin n) (ZMod q) (depth o))
   let c := controls n ks (depth o) (stored o t)
   (z.1.val,((ks.map (chainCost o t)).sum * opColumns B + z.2)*factor B α + c)
 
+omit [Fact q.Prime] in
+/-- The returned charge covers the path operations, all word transfers
+of the stated arithmetic schedule, and the padded controller pass. -/
+theorem leaf_traffic (B α : ℕ) (hb : 1 ≤ B) (t : Store (Fin n) (ZMod q) (depth o))
+    (diag : Bool) (ks : List (List (Fin n → ZMod q))) (u v : Fin n → ZMod q) :
+    let k := (ks.map (chainCost o t)).sum
+    let z := visit n B diag ks u v (depth o) o.vertices (stored o t)
+    let m := visitMoves diag ks u v (depth o) o.vertices (stored o t)
+    k*opColumns B + z.2 + (3*k+m)*(B+α+1) + controls n ks (depth o) (stored o t) ≤
+      (leaf B α o t diag ks u v).2 := by
+  intro k z m
+  have ht := visitMoves_le n hb diag ks u v (depth o) o.vertices (stored o t)
+  exact Nat.add_le_add_right (traffic_le B α _ _ (addMoves (scalarMoves_le B k) ht)) _
+
 theorem leaf_le (B α : ℕ) (t : Store (Fin n) (ZMod q) (depth o))
     (ht : Fits r (depth o) t) (hr : 1 ≤ r)
     (diag : Bool) (ks : List (List (Fin n → ZMod q))) (u v : Fin n → ZMod q)

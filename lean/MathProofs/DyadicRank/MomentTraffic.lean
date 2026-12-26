@@ -64,4 +64,81 @@ theorem scalarMoves_le (B k : ℕ) :
   have h := Nat.le_mul_of_pos_right (k*(B+1)) (show 0 < 2*B+1 by omega)
   linarith only [h,Nat.zero_le (k*(B+1))]
 
+/-- The same normalization works for every concatenation of schedules. -/
+theorem addMoves {B a b x y : ℕ} (ha : x*(B+1) ≤ 5*a) (hb : y*(B+1) ≤ 5*b) :
+    (x+y)*(B+1) ≤ 5*(a+b) := by
+  rw [add_mul,mul_add 5]
+  exact Nat.add_le_add ha hb
+
+noncomputable section
+open Hier
+variable {V I K : Type} {B q : ℕ}
+
+private theorem stripMoves_le (hb : 1 ≤ B) (d x y : ℕ) (a : Rect V K) :
+    (a.map fun z => gridMoves d x z.length y).sum * (B+1) ≤
+      5*(a.map fun z => columns B d x z.length y).sum := by
+  induction a with
+  | nil => simp
+  | cons z a ih =>
+    simp only [List.map_cons,List.sum_cons]
+    exact addMoves (gridMoves_le B d x z.length y hb) ih
+
+def crossMoves (s t : Finset V) (u v : V → ZMod q) (a : Rect V (ZMod q)) :=
+  let S := s.card+t.card
+  let R := span a
+  let k := a.length/2
+  if a.length < 2 then 3*(blockT 1 u v a s t).ops
+  else if S ≤ 1 then 0
+  else if S < R^k then
+    (a.map fun z => gridMoves (min S R) s.card z.length t.card).sum +
+      3*((a.length+3)*S*S)
+  else
+    let X := Fintype.card (Index (a.take k))
+    let Y := Fintype.card (Index (a.drop k))
+    gridMoves (R^k) X s.card Y + gridMoves (R^k) X t.card Y +
+      3*((a.length+1)*S*(X+Y)+2*X*Y)
+
+theorem crossMoves_le (n : ℕ) (hb : 1 ≤ B) (s t : Finset V) (u v : V → ZMod q)
+    (a : Rect V (ZMod q)) :
+    crossMoves s t u v a * (B+1) ≤ 5*(cross n B s t u v a).2 := by
+  have he : (a.take (a.length/2)).length + (a.drop (a.length/2)).length = a.length := by
+    rw [← List.length_append,List.take_append_drop]
+  dsimp only [crossMoves,cross]
+  split_ifs
+  · exact scalarMoves_le _ _
+  · simp
+  · exact addMoves (stripMoves_le hb _ _ _ a) (scalarMoves_le _ _)
+  · simp only [pairFee,he]
+    exact addMoves (addMoves (gridMoves_le _ _ _ _ _ hb) (gridMoves_le _ _ _ _ _ hb))
+      (scalarMoves_le _ _)
+
+variable [DecidableEq V]
+
+def visitMoves (diag : Bool) (ks : List I) (u v : V → ZMod q) :
+    (d : ℕ) → List V → (I → Store V (ZMod q) d) → ℕ
+  | 0, vs, a => 3*(leafT diag ks u v (fun i x y => a i x y) vs.toFinset).ops
+  | d+1, vs, a =>
+    if vs.length = 0 then 0 else
+    let l := left vs
+    let r := right vs
+    visitMoves diag ks u v d l (fun i => (a i).ll) +
+    visitMoves diag ks u v d r (fun i => (a i).rr) +
+    crossMoves l.toFinset r.toFinset u v (ks.map fun i => (a i).lr) +
+    crossMoves r.toFinset l.toFinset u v (ks.map fun i => (a i).rl) + 3*3
+
+theorem visitMoves_le (n : ℕ) (hb : 1 ≤ B) (diag : Bool) (ks : List I) (u v : V → ZMod q)
+    (d : ℕ) (vs : List V) (a : I → Store V (ZMod q) d) :
+    visitMoves diag ks u v d vs a * (B+1) ≤ 5*(visit n B diag ks u v d vs a).2 := by
+  induction d generalizing vs with
+  | zero => exact scalarMoves_le _ _
+  | succ d ih =>
+    rw [visitMoves,visit]
+    split_ifs
+    · simp
+    · exact addMoves (addMoves (addMoves (addMoves
+        (ih (left vs) (fun i => (a i).ll)) (ih (right vs) (fun i => (a i).rr)))
+        (crossMoves_le n hb _ _ u v (ks.map fun i => (a i).lr)))
+        (crossMoves_le n hb _ _ u v (ks.map fun i => (a i).rl))) (scalarMoves_le B 3)
+
+end
 end DyadicRank.MomentGrid
