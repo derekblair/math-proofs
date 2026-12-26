@@ -19,11 +19,31 @@ inductive CutPlan (G F : SimpleGraph V) : Prop where
       (keep : ∃ x ∈ A, ∃ z ∈ R, F.Adj x z)
       (size : Fintype.card V ≤ R.card + 22) : CutPlan G F
 
+/-- Keep the actual star, including the origin of every surviving
+neighbor of either leaf. This makes a later change of the two leaf
+sets possible without repeating the mixed-link argument. -/
+inductive DetailedPlan (G F : SimpleGraph V) : Prop where
+  | pair (u v z : V) (R : Finset V) (e : F.Adj u v) (l : Legal G {u,v} R)
+      (hz : z ∈ R) (f : F.Adj u z) (other : ∃ w ∈ R, F.Adj u w ∧ z ≠ w)
+      (size : Fintype.card V ≤ R.card + 15) : DetailedPlan G F
+  | star (b a c z : V) (R : Finset V) (ba : F.Adj b a) (bc : F.Adj b c) (ac : a ≠ c)
+      (l : Legal G {b,a,c} R) (m : z ∈ R) (bz : F.Adj b z)
+      (left : ∀ w ∈ R, G.Adj a w → F.Adj a w)
+      (right : ∀ w ∈ R, G.Adj c w → F.Adj c w)
+      (size : Fintype.card V ≤ R.card + 22) : DetailedPlan G F
+
+theorem DetailedPlan.forget (p : DetailedPlan G F) : CutPlan G F := by
+  cases p with
+  | pair u v w R e l m f other size => exact .pair u v w R e l m f other size
+  | star u v w r R uv uw vw l m f _ _ size =>
+    exact .star {u,v,w} R (triple_card uv.ne uw.ne vw) l
+      ⟨u,mem_insert_self _ _,r,m,f⟩ size
+
 structure Tight (G F : SimpleGraph V) : Prop where
   hk : G.CliqueFree 4
   bd : Bounded G
   core : Core G F
-  no : ¬ CutPlan G F
+  no : ¬ DetailedPlan G F
 
 def N (G : SimpleGraph V) (b : V) := neighborsIn G univ b
 def shared (F : SimpleGraph V) (b v : V) := N F b ∩ N F v
@@ -43,7 +63,7 @@ theorem codeg_comm (F : SimpleGraph V) (b v : V) :
 theorem cut_pair_of_pool (core : Core G F) (hk : G.CliqueFree 4) (bd : Bounded G)
     (e : F.Adj b v) {J : Finset V} (j : J ⊆ pool G F univ b v)
     (ij : Independent G J) (large : 2 ≤ J.card) (cheap : 7 ≤ J.card + codegree G b v) :
-    CutPlan G F := by
+    DetailedPlan G F := by
   have supp : ∀ ⦃u w⦄, F.Adj u w → u ∈ (univ : Finset V) := fun _ _ _ => mem_univ _
   obtain ⟨K,k,kn,ik⟩ := pool_pair core hk supp e.symm
   obtain ⟨R,_,l,n,js,_⟩ := pair_details core supp e j k ij ik
@@ -97,20 +117,25 @@ theorem wing_cost (t : Tight G F) (ba : F.Adj b a)
   rw [card_erase_of_mem nb] at size
   omega
 
+theorem wing_neighbors {K J U : Finset V}
+    (ja : a ∈ J) (ij : Independent G J) (keep : neighborsIn G U b ⊆ J)
+    (cut : ∀ z ∈ U, z ∈ wing G b a K → z = a) :
+    neighborsIn G U a ⊆ insert b K := by
+  intro z h
+  obtain ⟨m,az⟩ := mem_neighbors.mp h
+  by_cases eq : z = b
+  · exact mem_insert.mpr (.inl eq)
+  have miss : z ∉ N G b := fun q => ij ja (keep (mem_neighbors.mpr ⟨m,mem_N.mp q⟩)) az
+  exact mem_insert_of_mem (Classical.byContradiction fun n =>
+    az.ne.symm (cut z m (mem_insert_of_mem (mem_sdiff.mpr
+      ⟨mem_erase.mpr ⟨eq,mem_sdiff.mpr ⟨mem_N.mpr az,miss⟩⟩,n⟩))))
+
 theorem wing_legal (t : Tight G F) (ba : F.Adj b a)
     {K J U : Finset V} (k : K ⊆ pool G F univ a b) (ik : Independent G K)
     (ja : a ∈ J) (ij : Independent G J) (keep : neighborsIn G U b ⊆ J)
     (cut : ∀ z ∈ U, z ∈ wing G b a K → z = a) :
     (∀ z ∈ U, ¬ Lone G a z) ∧ Independent G (neighborsIn G U a) := by
-  have sub : neighborsIn G U a ⊆ insert b K := by
-    intro z h
-    obtain ⟨m,az⟩ := mem_neighbors.mp h
-    by_cases eq : z = b
-    · exact mem_insert.mpr (.inl eq)
-    have miss : z ∉ N G b := fun q => ij ja (keep (mem_neighbors.mpr ⟨m,mem_N.mp q⟩)) az
-    exact mem_insert_of_mem (Classical.byContradiction fun n =>
-      az.ne.symm (cut z m (mem_insert_of_mem (mem_sdiff.mpr
-        ⟨mem_erase.mpr ⟨eq,mem_sdiff.mpr ⟨mem_N.mpr az,miss⟩⟩,n⟩))))
+  have sub := wing_neighbors ja ij keep cut
   refine ⟨?_,(ik.insert_of (b := b) (fun _ h e =>
     (mem_sdiff.mp (mem_erase.mp (k h)).2).2 (mem_N.mpr e))).subset sub⟩
   intro z hz l
@@ -173,7 +198,19 @@ theorem Tight.star (t : Tight G F) {J K L : Finset V}
         mem_union.mpr (.inr (mem_union.mpr (.inl q)))))
     · exact wing_legal t bc l il jc ij keep (cut jc (fun _ q =>
         mem_union.mpr (.inr (mem_union.mpr (.inr q)))))
-  have saved : ∃ x ∈ A, ∃ z ∈ R, F.Adj x z := by
+  have left (w) (m : w ∈ R) (g : G.Adj a w) : F.Adj a w := by
+    have p := wing_neighbors (K := K) ja ij keep (cut (P := K) ja (fun _ q =>
+      mem_union.mpr (.inr (mem_union.mpr (.inl q)))))
+      (mem_neighbors.mpr ⟨mem_union_right _ m,g⟩)
+    have ne : w ≠ b := fun e => disjoint_left.mp legal.1 (mem_insert_self _ _) (e ▸ m)
+    exact mem_N.mp (mem_sdiff.mp (mem_erase.mp (k ((mem_insert.mp p).resolve_left ne))).2).1
+  have right (w) (m : w ∈ R) (g : G.Adj c w) : F.Adj c w := by
+    have p := wing_neighbors (K := L) jc ij keep (cut (P := L) jc (fun _ q =>
+      mem_union.mpr (.inr (mem_union.mpr (.inr q)))))
+      (mem_neighbors.mpr ⟨mem_union_right _ m,g⟩)
+    have ne : w ≠ b := fun e => disjoint_left.mp legal.1 (mem_insert_self _ _) (e ▸ m)
+    exact mem_N.mp (mem_sdiff.mp (mem_erase.mp (l ((mem_insert.mp p).resolve_left ne))).2).1
+  have saved : ∃ z ∈ R, F.Adj b z := by
     have rest : ¬ J ⊆ {a,c} := fun s => by
       have := card_le_card s
       rw [card_pair_eq_two_iff.mpr ac] at this
@@ -185,7 +222,7 @@ theorem Tight.star (t : Tight G F) {J K L : Finset V}
       intro h
       have t := (mem_erase.mp (mem_sdiff.mp ((mem_insert.mp h).resolve_left ne)).1).2
       exact ij u mem (mem_N.mp (mem_sdiff.mp t).1)
-    refine ⟨b,mem_insert_self _ _,z,mem_sdiff.mpr ⟨mem_univ _,?_⟩,bz⟩
+    refine ⟨z,mem_sdiff.mpr ⟨mem_univ _,?_⟩,bz⟩
     simp only [mem_insert,mem_singleton] at outside
     intro h
     rcases mem_union.mp h with hb|r
@@ -194,7 +231,8 @@ theorem Tight.star (t : Tight G F) {J K L : Finset V}
       (avoid jc (fun e => outside (.inr e)))
   have small : 23 ≤ D.card := by
     by_contra! bad
-    apply t.no (.star A R (triple_card ba.ne bc.ne ac) legal saved ?_)
+    obtain ⟨z,m,bz⟩ := saved
+    apply t.no (.star b a c z R ba bc ac legal m bz left right ?_)
     unfold R
     rw [card_sdiff_of_subset (subset_univ D),card_univ]
     omega

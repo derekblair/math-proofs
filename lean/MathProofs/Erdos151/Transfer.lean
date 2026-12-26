@@ -49,8 +49,12 @@ theorem eleven_of_uncolored (hk : G.CliqueFree 4) (bd : Bounded G)
     exact ⟨I,i,t.ge,j⟩
   · exact uncolored_nine_from hk (by decide : 3 ≤ 30) ramsey_eight_counting sizeU col
 
-theorem cut_plan (core : Core G F) (hk : G.CliqueFree 4) (bd : Bounded G) : CutPlan G F :=
+theorem detailed_plan (core : Core G F) (hk : G.CliqueFree 4) (bd : Bounded G) :
+    DetailedPlan G F :=
   Classical.byContradiction fun no => (Tight.mk hk bd core no).impossible
+
+theorem cut_plan (core : Core G F) (hk : G.CliqueFree 4) (bd : Bounded G) : CutPlan G F :=
+  (detailed_plan core hk bd).forget
 
 theorem finish_cut {r : ℕ} (hk : G.CliqueFree 4) (bd : Bounded G) (core : Core G F)
     (minR : 41 ≤ r) (n : r + 22 ≤ Fintype.card V)
