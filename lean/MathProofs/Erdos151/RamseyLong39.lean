@@ -17,24 +17,43 @@ theorem min_five (h : Thin A univ 8) (x : Point) : 5 ≤ (neighborsIn A univ x).
   rw [card_univ,Fintype.card_fin] at size
   omega
 
-theorem uniform_table : ∀ i ≤ 6, ∀ d ≤ 8, 5 ≤ d → d+i ≤ 9 →
-    70 + 9*zeroWt i + copies i * i + 7*d ≤ 9*copies i + d*charge i + 14*i := by
-  decide +kernel
+def surcharge (i d : ℕ) : ℕ :=
+  if i = 4 then 3 else if i = 3 ∧ d = 6 then 1 else 0
 
-theorem uniform_fee (h : Rows A L) :
-    2380 + 9*(blank L).card + (∑ x, copies (L x).card * (L x).card) + 7*mass A univ ≤
+def extraCost (A : SimpleGraph Point) (L : Point → Label) (x : Point) :=
+  surcharge (L x).card (neighborsIn A univ x).card
+
+theorem charged_table : ∀ i ≤ 6, ∀ d ≤ 8, 5 ≤ d → d+i ≤ 9 →
+    70 + 9*zeroWt i + 2*surcharge i d + copies i * i + 7*d ≤
+      9*copies i + d*charge i + 14*i := by decide +kernel
+
+theorem charged_fee (h : Rows A L) :
+    2380 + 9*(blank L).card + 2*(∑ x, extraCost A L x) +
+        (∑ x, copies (L x).card * (L x).card) + 7*mass A univ ≤
       9*(∑ x, copies (L x).card) + fees A L + 14*(∑ x, (L x).card) := by
   have each (x : Point) (_ : x ∈ univ) :
-      70 + 9*zeroWt (L x).card + copies (L x).card * (L x).card +
+      70 + 9*zeroWt (L x).card + 2*extraCost A L x + copies (L x).card * (L x).card +
           7*(neighborsIn A univ x).card ≤
         9*copies (L x).card + (neighborsIn A univ x).card * charge (L x).card +
           14*(L x).card :=
-    uniform_table _ (by simpa using card_le_univ (L x)) _ (h.thin.deg (mem_univ _))
+    charged_table _ (by simpa using card_le_univ (L x)) _ (h.thin.deg (mem_univ _))
       (min_five h.thin x) (h.degree x)
   have total := sum_le_sum each
   simp only [sum_add_distrib,← mul_sum,empty_weight,sum_const,smul_eq_mul,
     card_univ,Fintype.card_fin] at total
   unfold fees mass
+  omega
+
+theorem uniform_table : ∀ i ≤ 6, ∀ d ≤ 8, 5 ≤ d → d+i ≤ 9 →
+    70 + 9*zeroWt i + copies i * i + 7*d ≤ 9*copies i + d*charge i + 14*i := by
+  intro i hi d hd lo top
+  have := charged_table i hi d hd lo top
+  omega
+
+theorem uniform_fee (h : Rows A L) :
+    2380 + 9*(blank L).card + (∑ x, copies (L x).card * (L x).card) + 7*mass A univ ≤
+      9*(∑ x, copies (L x).card) + fees A L + 14*(∑ x, (L x).card) := by
+  have := charged_fee h
   omega
 
 theorem shortfall : ∀ t ≤ 8, 3 ≤ t → ∀ s ≤ 38,

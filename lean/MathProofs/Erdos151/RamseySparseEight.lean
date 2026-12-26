@@ -57,8 +57,8 @@ theorem long40_of_eight (long : ∀ a, 6 ≤ (row L a).card)
   have := nine_positive h c t s
   omega
 
-/-- At 126–130 edges the 39-incidence test only remains below eight blanks. -/
-def SparseAfterEight : Prop :=
+/-- Restrict the sparse test by a necessary condition on blanks and incidences. -/
+def SparseWith (keep : ℕ → ℕ → Prop) : Prop :=
   ∀ X : Point → Finset Point, ResidualGraph 126 130 X → ¬ Contains34 X →
     ∀ L : Point → Label, PartnerInventory L (∑ i, (X i).card) →
     Pass (∑ x, (X x).card) (blank L).card (once L).card (∑ x, (L x).card) →
@@ -66,17 +66,27 @@ def SparseAfterEight : Prop :=
     39 ≤ (∑ x, (L x).card) →
     ((∑ x, (L x).card) ≤ 39 →
       NinePass (∑ x, (X x).card) (blank L).card (once L).card (∑ x, (L x).card)) →
-    ((blank L).card = 8 → 40 ≤ ∑ x, (L x).card) →
+    keep (blank L).card (∑ x, (L x).card) →
     layerTest 9 6 30 118 134 X L false = false
 
 set_option synthInstance.maxSize 2048 in
-theorem SparseAfterEight.reduce (test : SparseAfterEight) : DeepSparse := by
+theorem SparseWith.reduce {keep : ℕ → ℕ → Prop} (test : SparseWith keep)
+    (necessary : ∀ {X : Point → Finset Point} {L : Point → Label},
+      (∀ a, 6 ≤ (row L a).card) → layerTest 9 6 30 118 134 X L false = true →
+      keep (blank L).card (∑ x, (L x).card)) : DeepSparse := by
   intro X r out L inv pass contacts floor nine
   cases ok : layerTest 9 6 30 118 134 X L false with
   | false => rfl
   | true =>
     have long (i) := (inv.1.1.1.1.1 i).1
-    exact ok.symm.trans (test X r out L inv pass contacts floor nine (long40_of_eight long ok))
+    exact ok.symm.trans (test X r out L inv pass contacts floor nine (necessary long ok))
+
+/-- At 126–130 edges the 39-incidence test only remains below eight blanks. -/
+def SparseAfterEight : Prop := SparseWith fun t s => t = 8 → 40 ≤ s
+
+theorem SparseAfterEight.reduce (test : SparseAfterEight) : DeepSparse :=
+  SparseWith.reduce (keep := fun t s => t = 8 → 40 ≤ s) test
+    (fun {X L} long ok => long40_of_eight long ok)
 
 end MarkSums
 open MarkSums
