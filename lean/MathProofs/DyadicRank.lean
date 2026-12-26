@@ -92,6 +92,8 @@ import MathProofs.DyadicRank.DeferredBlock
 import MathProofs.DyadicRank.DeferredTree
 import MathProofs.DyadicRank.DeferredFeed
 import MathProofs.DyadicRank.DeferredOpen
+import MathProofs.DyadicRank.DeferredLayout
+import MathProofs.DyadicRank.DeferredSpace
 import MathProofs.DyadicRank.DeferredStream
 import MathProofs.DyadicRank.DeferredQuery
 
