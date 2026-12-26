@@ -27,6 +27,7 @@ theorem ordered_asc (E : Finset (Sym2 V)) :
     letI : LinearOrder (Sym2 V) := LinearOrder.lift' edgeKey edgeKey_injective
     ordered E = asc E := by
   letI : LinearOrder (Sym2 V) := LinearOrder.lift' edgeKey edgeKey_injective
+  unfold ordered
   apply asc_eq
   · apply List.pairwise_ofFn.mpr
     intro i j h

@@ -35,7 +35,7 @@ theorem compact_at (p : α → Bool) (bits : α → Bus d) (xs : List α)
     simp only [List.map_cons,compact,selectBus_spec]
     by_cases hp : p a = true
     · rw [if_pos hp]
-      have front : (a::xs).filter p = a::xs.filter p := by simp [hp]
+      have front : (a::xs).filter p = a::xs.filter p := by rw [List.filter_cons,if_pos hp]
       rw [front] at h
       by_cases first : i.val = 0
       · rw [shiftIn,if_pos first]
@@ -46,7 +46,7 @@ theorem compact_at (p : α → Bool) (bits : α → Bus d) (xs : List α)
         rw [next,List.getElem?_cons_succ] at h
         rw [shiftIn,if_neg first]
         exact ih j h
-    · have skip : (a::xs).filter p = xs.filter p := by simp [hp]
+    · have skip : (a::xs).filter p = xs.filter p := by rw [List.filter_cons,if_neg hp]
       rw [skip] at h
       rw [if_neg hp]
       exact ih i h
@@ -55,7 +55,7 @@ theorem compact_exact (p : α → Bool) (bits : α → Bus d) (xs : List α)
     (ys : Fin k → α) (h : xs.filter p = List.ofFn ys) :
     (compact k (xs.map fun a => (p a,bits a))).value = fun i => bits (ys i) := by
   funext i
-  apply compact_at
+  refine compact_at p bits xs i (ys i) ?_
   rw [h]
   apply List.getElem?_eq_some_iff.mpr
   exact ⟨by simpa using i.isLt,by rw [List.getElem_ofFn]⟩
