@@ -65,7 +65,7 @@ theorem transition_ok (sel : W → Bool) {R : Type} (rank : V → R) :
   unfold transition
   split
   · exact iff_of_true rfl (by assumption)
-  · exact iff_of_false (by decide) (by assumption)
+  · exact iff_of_false Bool.false_ne_true (by assumption)
 
 theorem compress_map {U : Type} [LinearOrder U] (f : W → U) (mono : StrictMono f)
     (g : Tree E V) (h : b ⊆ g.vertices) :

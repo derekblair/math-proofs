@@ -66,7 +66,7 @@ theorem branch_iff (h : Acyclic s.2.2.1 (fun _ => True)) :
     apply transport id _ (run.span i (mem_univ _))
     intro e he
     exact direct e ⟨trivial,by rintro rfl; exact miss he.1⟩
-  next bad => exact iff_of_false (by decide) bad
+  next bad => exact iff_of_false Bool.false_ne_true bad
 
 theorem proper (hs : Clean s) {z} (hz : branch s x = some z) : Output.Proper z := by
   unfold branch at hz

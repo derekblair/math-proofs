@@ -10,6 +10,21 @@ and [source](preprints/general-urm-treewidth/paper.tex) cover the
 [forest dossier](research/reports/2026-11-29-general-urm-treewidth/README.md)
 and its counting companion, with the canonical reduction in Section 7.
 
+## Successor from 4b89d0303037 (math-formalize12-197)
+
+**PARTIAL. Lean UNVERIFIED. PDF pending coordinator build.** Local and
+remote heads agreed at `4b89d0303037c3fefee66927e854a092f507a16a`
+with a clean worktree. The coordinator reported a failed bakkie check
+of `2801a196ca3d` on 25 December 2026 around 18:10 PST, starting at
+`URMTransition.lean:68` (free variables in the expected type, with
+10 of 37 modules affected). The same proof was still present here.
+In the negative branch of `transition_ok`, the payload of the absent
+option depends on local parameters. Its `isSome` reduces to false.
+Use `Bool.false_ne_true` directly instead of asking `decide` to close
+the dependent goal. Applied the same repair in `Forget.branch_iff`.
+These source edits and the predecessor drafts await a fresh bakkie
+build, axiom inspection and kernel replay. No Lean or build on xanthe.
+
 ## Successor from 2801a196ca3d (math-formalize11-197)
 
 **PARTIAL. Lean UNVERIFIED. PDF pending coordinator build.** The
