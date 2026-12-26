@@ -95,7 +95,7 @@ theorem option_spec (p : Bundle b) (ok : p.Sound) (K : Finset ℕ) (delta : ℤ)
     (o : Option (Output.Entry b))
     (proj : ∀ z, o = some z → Output.Projection z (liveRanks p.state.2.2) K) :
     Tracks X (o.toList.map (shrink p K delta d))
-      (extend (read X p).2 (o.toList.map (finish delta ((-X)^d)))) := by
+      (URMChoice.extend (read X p).2 (o.toList.map (finish delta ((-X)^d)))) := by
   cases o with
   | none => exact nil X
   | some z =>
@@ -106,7 +106,7 @@ def drop (x : Fin b) (p : Bundle b) :=
   (Forget.branch p.state.2.2 x).toList.map (shrink p (Forget.remaining p.state.2.2 x) 0 0)
 
 theorem drop_spec (x : Fin b) (p : Bundle b) (ok : p.Sound) :
-    Tracks X (drop x p) (extend (read X p).2 (forget x p.state)) := by
+    Tracks X (drop x p) (URMChoice.extend (read X p).2 (forget x p.state)) := by
   simpa only [pow_zero,drop,forget] using
     option_spec X p ok (Forget.remaining p.state.2.2 x) 0 0 (Forget.branch p.state.2.2 x)
       (fun _ hz => Forget.projection _ _ hz)
@@ -120,18 +120,18 @@ def insertEdge (x y : Fin b) (req allow : Bool) (w : ℤ) (p : Bundle b) :=
     (if allow then offer x y true w 1 p else [])
 
 theorem insertEdge_spec (x y : Fin b) (req allow : Bool) (w : ℤ) (p : Bundle b) (ok : p.Sound) :
-    Tracks X (insertEdge x y req allow w p) (extend (read X p).2 (edge X x y req allow w p.state)) := by
-  simp only [insertEdge,edge,extend,List.map_append]
+    Tracks X (insertEdge x y req allow w p) (URMChoice.extend (read X p).2 (edge X x y req allow w p.state)) := by
+  simp only [insertEdge,edge,URMChoice.extend,List.map_append]
   apply append X
   · cases req with
     | true => exact nil X
     | false =>
-      simpa only [Bool.false_eq_true,if_false,pow_zero,offer,extend] using
+      simpa only [Bool.false_eq_true,if_false,pow_zero,offer,URMChoice.extend] using
         option_spec X p ok (Edge.remaining p.state.2.2 x y false) 0 0
           (Edge.branch p.state.2.2 x y false) (fun _ hz => Edge.projection _ _ _ _ hz)
   · cases allow with
     | true =>
-      simpa only [if_true,pow_one,offer,extend] using
+      simpa only [if_true,pow_one,offer,URMChoice.extend] using
         option_spec X p ok (Edge.remaining p.state.2.2 x y true) w 1
           (Edge.branch p.state.2.2 x y true) (fun _ hz => Edge.projection _ _ _ _ hz)
     | false => exact nil X

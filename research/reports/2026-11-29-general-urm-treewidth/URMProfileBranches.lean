@@ -31,13 +31,13 @@ def add (x : Fin b) (p : Bundle b) : List (Bundle b) :=
   if p.state.2.2.1 x then [] else p :: (insertCodes p.state.2.2).map (activate x p)
 
 theorem add_spec (x : Fin b) (p : Bundle b) (ok : p.Sound) :
-    Tracks X (add x p) (extend (read X p).2 (introduce x p.state)) := by
+    Tracks X (add x p) (URMChoice.extend (read X p).2 (introduce x p.state)) := by
   cases hx : p.state.2.2.1 x with
   | true =>
     simp only [add,introduce,hx,if_true]
     exact nil X
   | false =>
-    simp only [add,introduce,hx,Bool.false_eq_true,if_false,extend,List.map_cons]
+    simp only [add,introduce,hx,Bool.false_eq_true,if_false,URMChoice.extend,List.map_cons]
     refine cons X ok (by simp [read,times]) ?_
     induction insertCodes p.state.2.2 with
     | nil => exact nil X
@@ -88,8 +88,8 @@ def merge (p q : Bundle b) : List (Bundle b) :=
 
 theorem merge_specification (p q : Bundle b) (hp : p.Sound) (hq : q.Sound) :
     Tracks X (merge p q)
-      (extend (read X p).2 (extend (read X q).2 (join p.state q.state))) := by
-  unfold merge extend join
+      (URMChoice.extend (read X p).2 (URMChoice.extend (read X q).2 (join p.state q.state))) := by
+  unfold merge URMChoice.extend join
   induction joinCodes p.state.2.2 q.state.2.2 with
   | nil => exact nil X
   | cons c cs ih =>

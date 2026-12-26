@@ -34,7 +34,7 @@ theorem project_book {child : NiceTD V} {g : V → Fin (t+1)}
     refine Book.one (p := p) ?_ (fun _ hs => hs.2)
     refine ⟨⟨η,parent,?_⟩,Same.refl _ _⟩
     change mask ((Graph.ground M td).image p) (readRanks (canonical z.2.2.1) η) =
-      project x.2 (retained (liveRanks x.1.state.2.2) K)
+      URMSignedRank.Fiber.project x.2 (retained (liveRanks x.1.state.2.2) K)
     rw [same,vals,← m]
     exact (erase_mask φ rep.origin sub).symm
 

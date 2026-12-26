@@ -40,7 +40,7 @@ inductive Lineage (G : SimpleGraph V) (t : ℕ) (M : Finset (Sym2 V))
   | drop {td : NiceTD V} {f g : V → Fin (t+1)} {p : Bundle (t+1)} {u : V}
       {z : Output.Entry (t+1)} (a : Named M ρ td g p.state.2.2)
       (below : Lineage G t M w ρ td g p a.src.g.edges)
-      (slots : g = restore (td.bag.erase u) f u)
+      (slots : g = Summary.Bits.Program.restore (td.bag.erase u) f u)
       (pass : Forget.branch p.state.2.2 (g u) = some z) :
       Lineage G t M w ρ (.forgetV u td) f
         (Bundle.shrink p (Forget.remaining p.state.2.2 (g u)) 0 0 z) a.src.g.edges

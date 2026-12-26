@@ -39,7 +39,7 @@ theorem follow (cert : IsRankCert G M ρ) (w : Sym2 V → ℤ) (h : td.SubtreeVa
     rw [guided]
     exact List.mem_flatMap.mpr ⟨p,hp,List.mem_filter.mpr ⟨hq,decide_eq_true bit⟩⟩
   | forgetV u c ih =>
-    let g := restore (c.bag.erase u) f u
+    let g := Summary.Bits.Program.restore (c.bag.erase u) f u
     have child : InjectiveOnBag c.bag g := restore_fits _ u f h.1 (NiceTD.bag_card_le h.2) fit
     obtain ⟨p,hp,a,cov,φ,rep⟩ := ih h.2 (NiceTD.ctxValid_forgetV ctx) outside g child
     have loc (y) (hy : s(u,y) ∈ M) : s(u,y) ∈ c.introEdges :=

@@ -91,7 +91,7 @@ theorem named_output {s : Sym2 V → Prop} {z : Output.Entry (t+1)} {value : Fin
 
 theorem linked_drop {g : V → Fin (t+1)} {z : Output.Entry (t+1)}
     (h : (NiceTD.forgetV u td).SubtreeValid G t) (fit : InjectiveOnBag td.bag g)
-    (slots : g = restore (td.bag.erase u) f u) (ready : Cut.Ready M td g p.state.2.2)
+    (slots : g = Summary.Bits.Program.restore (td.bag.erase u) f u) (ready : Cut.Ready M td g p.state.2.2)
     (a : Named M ρ td g p.state.2.2) (below : Lineage G t M w ρ td g p a.src.g.edges)
     (pass : Forget.branch p.state.2.2 (g u) = some z)
     (after : Cut.Ready M (.forgetV u td) f (canonical z.2.2.1)) :

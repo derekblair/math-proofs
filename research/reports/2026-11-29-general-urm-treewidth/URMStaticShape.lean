@@ -32,7 +32,7 @@ theorem aligned_expand {xs : Blocks K V m} {ys : Rows K (Word m)}
       unfold expand bindRows at rest ⊢
       rw [List.flatMap_cons,List.flatMap_cons,List.map_append,List.map_append,rest]
       refine congrArg₂ List.append ?_ rfl
-      simpa [extend,Function.comp_def] using step k
+      simpa [URMChoice.extend,Function.comp_def] using step k
 
 section Keys
 variable [DecidableEq K]

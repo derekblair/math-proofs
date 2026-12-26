@@ -56,7 +56,7 @@ theorem build_join (h : (NiceTD.join l r).SubtreeValid G t) (fit : InjectiveOnBa
   rw [moved_image α sl,moved_image β sr] at shape marks
   refine ⟨s,⟨⟨⟨η,parent,?_⟩,same_move α sl⟩,same_move β sr⟩,shape⟩
   change mask ((Graph.ground M (.join l r)).image s) (readRanks (canonical z.2.2.1) η) =
-    project (bits w) (retained (L ∪ R) (RowJoin.remaining X Y c))
+    URMSignedRank.Fiber.project (bits w) (retained (L ∪ R) (RowJoin.remaining X Y c))
   rw [vals,ground_join,image_union,← marks,erase_mask θ sub (RowJoin.projection X Y c hz).subset]
 
 theorem join_book (h : (NiceTD.join l r).SubtreeValid G t) (fit : InjectiveOnBag l.bag f)

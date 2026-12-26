@@ -119,7 +119,7 @@ theorem guided_book (hm : IsMatching G M) (h : td.SubtreeValid G t)
       (startAt M u (f u)) (fun z hz => start_eq z (ready z hz) h fit) ?_
     exact fun z hz _ fr => start_book h fit (ready z.1 hz) fr
   | forgetV u c ih =>
-    let g := restore (c.bag.erase u) f u
+    let g := Summary.Bits.Program.restore (c.bag.erase u) f u
     have child : InjectiveOnBag c.bag g := restore_fits _ u f h.1 (NiceTD.bag_card_le h.2) fit
     have cv := NiceTD.ctxValid_forgetV ctx
     have loc (y) (hy : s(u,y) ∈ M) : s(u,y) ∈ c.introEdges :=

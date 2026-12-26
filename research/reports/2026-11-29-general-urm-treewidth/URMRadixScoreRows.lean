@@ -41,8 +41,8 @@ def wireBind (xs : WireRows K n m) (g : K → WireRows K n m) : WireRows K n m :
 
 theorem readExtend (x : Wires n m) (zs : WireRows K n m)
     (fit : ∀ z ∈ zs, ((readValue x).1 + (readValue z.2).1).natAbs < 2^n) :
-    (wireExtend x zs).map readRow = extend (readValue x) (zs.map readRow) := by
-  simp only [wireExtend,extend,List.map_map]
+    (wireExtend x zs).map readRow = URMChoice.extend (readValue x) (zs.map readRow) := by
+  simp only [wireExtend,URMChoice.extend,List.map_map]
   apply List.map_congr_left
   intro z hz
   exact Prod.ext rfl (productValue_spec x z.2 (fit z hz))

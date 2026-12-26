@@ -96,7 +96,7 @@ theorem mask_image (A D : Finset α) {f : α → β} (hf : StrictMono f) :
   simp only [mask,asc_image A hf,List.map_map,Function.comp_def,mem_emb D hf]
 
 theorem mask_project {A D K : Finset α} (h : D ⊆ A) (k : K ⊆ D) :
-    project (mask A D) (mask D K) = mask A K := by
+    URMSignedRank.Fiber.project (mask A D) (mask D K) = mask A K := by
   unfold mask
   rw [← asc_filter h]
   generalize asc A = xs
@@ -104,9 +104,9 @@ theorem mask_project {A D K : Finset α} (h : D ⊆ A) (k : K ⊆ D) :
   | nil => rfl
   | cons x xs ih =>
     by_cases d : x ∈ D
-    · simp [d,project,ih]
+    · simp [d,URMSignedRank.Fiber.project,ih]
     · have no : x ∉ K := fun a => d (k a)
-      simp [d,no,project,ih]
+      simp [d,no,URMSignedRank.Fiber.project,ih]
 
 theorem scale_mono (f : ℚ ↪o ℚ) : StrictMono (scale f) := by
   intro x y h
@@ -114,8 +114,8 @@ theorem scale_mono (f : ℚ ↪o ℚ) : StrictMono (scale f) := by
 
 theorem erase_mask {A : Finset ℚ} {D K : Finset ℕ} (f : ℚ ↪o ℚ)
     (sub : D.image (scale f) ⊆ A) (k : K ⊆ D) :
-    project (mask A (D.image (scale f))) (retained D K) = mask A (K.image (scale f)) := by
-  change project _ (mask D K) = _
+    URMSignedRank.Fiber.project (mask A (D.image (scale f))) (retained D K) = mask A (K.image (scale f)) := by
+  change URMSignedRank.Fiber.project _ (mask D K) = _
   rw [← mask_image D K (scale_mono f)]
   exact mask_project sub (image_subset_image k)
 

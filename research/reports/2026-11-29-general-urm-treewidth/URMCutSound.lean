@@ -93,7 +93,7 @@ theorem guided_realized (hm : IsMatching G M) (h : td.SubtreeValid G t)
         exact ⟨σ,ψ,rep⟩
   | forgetV u c ih =>
     refine ⟨guided_ready hm h ctx outside fit hp,?_⟩
-    let g := restore (c.bag.erase u) f u
+    let g := Summary.Bits.Program.restore (c.bag.erase u) f u
     have child : InjectiveOnBag c.bag g := restore_fits _ u f h.1 (NiceTD.bag_card_le h.2) fit
     rw [guided] at hp
     obtain ⟨q,hq,mem⟩ := List.mem_flatMap.mp hp

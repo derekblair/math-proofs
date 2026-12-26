@@ -32,7 +32,7 @@ theorem bind_length (xs : Rows (State b) R) (g : State b → Rows (State b) R) (
   rw [List.length_flatMap]
   calc
     _ ≤ (xs.map fun _ => c).sum := List.sum_le_sum fun x hx => by
-      simp only [extend,List.length_map]
+      simp only [URMChoice.extend,List.length_map]
       exact hg x.1 (hs x hx)
     _ = xs.length * c := by simp
 

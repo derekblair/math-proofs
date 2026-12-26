@@ -35,7 +35,7 @@ def joinEmit (p q : Bundle b) (c : ↥(RowJoin.orders p.state.2.2 q.state.2.2)) 
   let t := q.state.2.2
   let v := retained (RowJoin.leftValues s t c ∪ RowJoin.rightValues s t c)
     (RowJoin.remaining s t c)
-  (RowJoin.combine s t c).map fun z => fun l => (Bundle.combine p q c z,project l v)
+  (RowJoin.combine s t c).map fun z => fun l => (Bundle.combine p q c z,URMSignedRank.Fiber.project l v)
 
 def cross (x y : Point b) : List (Point b) :=
   (joinCodes x.1.state.2.2 y.1.state.2.2).flatMap fun c =>
@@ -101,7 +101,7 @@ theorem cross_blocks (xs ys : List (Bundle b)) :
 
 def reduce (x : Point b) (K : Finset ℕ) (v : ℤ) (d : ℕ) (o : Option (Output.Entry b)) :=
   o.toList.map fun z => (Bundle.shrink x.1 K v d z,
-    project x.2 (retained (liveRanks x.1.state.2.2) K))
+    URMSignedRank.Fiber.project x.2 (retained (liveRanks x.1.state.2.2) K))
 
 theorem reduce_eq (p : Bundle b) (K : Finset ℕ) (v : ℤ) (d : ℕ)
     (o : Option (Output.Entry b)) :
@@ -114,7 +114,7 @@ theorem reduce_eq (p : Bundle b) (K : Finset ℕ) (v : ℤ) (d : ℕ)
         (xs.flatMap fun l => [g l]) = xs.map g := by
       induction xs <;> simp_all
     change (p.levels.flatMap fun l => [(Bundle.shrink p K v d z,
-      project l (retained (liveRanks p.state.2.2) K))]) = points [Bundle.shrink p K v d z]
+      URMSignedRank.Fiber.project l (retained (liveRanks p.state.2.2) K))]) = points [Bundle.shrink p K v d z]
     rw [aux]
     simp only [points,List.flatMap_cons,List.flatMap_nil,List.append_nil,Bundle.shrink,trim,
       List.map_map,Function.comp_def]

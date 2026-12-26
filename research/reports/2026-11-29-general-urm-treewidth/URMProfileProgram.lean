@@ -16,12 +16,12 @@ def expand : Tree b → List (Bundle b)
 
 theorem extend_bind (x : Value R) (ys : Rows (State b) R)
     (g : State b → Rows (State b) R) :
-    extend x (bindRows ys g) =
-      ys.flatMap (fun y => extend x (extend y.2 (g y.1))) := by
+    URMChoice.extend x (bindRows ys g) =
+      ys.flatMap (fun y => URMChoice.extend x (URMChoice.extend y.2 (g y.1))) := by
   induction ys with
   | nil => rfl
   | cons y ys ih =>
-    unfold extend bindRows at ih ⊢
+    unfold URMChoice.extend bindRows at ih ⊢
     rw [List.flatMap_cons,List.map_append,ih,List.flatMap_cons]
 
 /-- The equality preserves order and multiplicities, prior to any
@@ -32,20 +32,20 @@ theorem expansion (t : Tree b) :
   induction t with
   | empty => exact start_spec X b
   | add x t ih =>
-    exact flatten X ih (add x) (fun p => extend p.2 (introduce x p.1)) (add_spec X x)
+    exact flatten X ih (add x) (fun p => URMChoice.extend p.2 (introduce x p.1)) (add_spec X x)
   | drop x t ih =>
-    exact flatten X ih (drop x) (fun p => extend p.2 (forget x p.1)) (drop_spec X x)
+    exact flatten X ih (drop x) (fun p => URMChoice.extend p.2 (forget x p.1)) (drop_spec X x)
   | edge x y req allow w t ih =>
     exact flatten X ih (insertEdge x y req allow w)
-      (fun p => extend p.2 (edge X x y req allow w p.1))
+      (fun p => URMChoice.extend p.2 (edge X x y req allow w p.1))
       (insertEdge_spec X x y req allow w)
   | join l r hl hr =>
     refine flatten X hl (fun p => (expand r).flatMap (merge p))
-      (fun p => extend p.2 (bindRows (histories (compile X r)) (join p.1))) ?_
+      (fun p => URMChoice.extend p.2 (bindRows (histories (compile X r)) (join p.1))) ?_
     intro p hp
     rw [extend_bind]
     exact flatten X hr (merge p)
-      (fun q => extend (read X p).2 (extend q.2 (join p.state q.1)))
+      (fun q => URMChoice.extend (read X p).2 (URMChoice.extend q.2 (join p.state q.1)))
       (fun q hq => merge_specification X p q hp hq)
 
 theorem present {p : Bundle b} (h : p.Sound) : ∃ l, l ∈ p.levels := by

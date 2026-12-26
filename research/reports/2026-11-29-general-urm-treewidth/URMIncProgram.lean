@@ -60,7 +60,7 @@ theorem guided_linked (hm : IsMatching G M) (h : td.SubtreeValid G t)
       (of_decide_eq_true bit)
   | forgetV u c ih =>
     have after := Cut.guided_ready hm h ctx outside fit hp
-    let g := restore (c.bag.erase u) f u
+    let g := Summary.Bits.Program.restore (c.bag.erase u) f u
     have child : InjectiveOnBag c.bag g := restore_fits _ u f h.1 (NiceTD.bag_card_le h.2) fit
     have cv := NiceTD.ctxValid_forgetV ctx
     rw [guided] at hp
