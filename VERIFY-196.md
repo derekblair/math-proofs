@@ -1,5 +1,7 @@
 # PR #196 · Finding versus counting minimum-jump extensions at bounded Hasse treewidth
 
+**PARTIAL, tranche 33. UNVERIFIED.** The tranche 32 build on bakkie failed. [Tranche 33](#tranche-33) proposes repairs for all eight failed targets and bounds binary indexing and vertex recovery in terms of the cost of each prefix count. [All 24 Python replays passed](#tranche-33-checks). A fresh coordinator build, axiom audit and kernel replay remain necessary. The latest completed library audit covers tranche 21. The [TeX](preprints/hasse-jump-treewidth/paper.tex) includes tranche 33. The coordinator's [PDF](preprints/hasse-jump-treewidth/paper.pdf) covers tranche 32.
+
 **PARTIAL, tranche 32. UNVERIFIED.** The coordinator's tranche 31 build failed. [Tranche 32](#tranche-32) addresses the reported sites by inspection and drafts a polynomial time bound for recovering a vertex list from a supplied slot word. [All 23 Python replays passed](#tranche-32-checks). The coordinator still needs to build and audit the new head on bakkie. The last completed library audit on record covers tranche 21. The [TeX](preprints/hasse-jump-treewidth/paper.tex) is at tranche 32. The [PDF](preprints/hasse-jump-treewidth/paper.pdf) remains at tranche 30.
 
 **PARTIAL, tranche 31. UNVERIFIED.** [Tranche 31](#tranche-31) drafts a conversion from general directed DAG expressions to exact covers, indexing of feasible subsets by size and recovery of an optimal vertex list. All 22 Python replays passed. A fresh build and kernel audit on bakkie remain pending for the six-cycle repairs and tranches 23 through 31. The last completed library audit on record covers tranche 21. The [TeX](preprints/hasse-jump-treewidth/paper.tex) is at tranche 31. The coordinator's [PDF](preprints/hasse-jump-treewidth/paper.pdf) is at tranche 30.
@@ -1100,3 +1102,55 @@ Static TeX checks found balanced braces and environments, 56 resolved references
 | [PDF](preprints/hasse-jump-treewidth/paper.pdf), coordinator tranche 30 | `d1fc236bbfeecd771d7a79ddc95690b55496ae65dd9b89306ec0db28f5e7b1b0` |
 
 **Coordinator handoff on bakkie.** Rebuild the new head with pinned Lean 4.35.0 and Mathlib `56a005855ea17e0b0958f73ec801ae140b0a1679`. The six-cycle repairs and tranches 23 through 32 still require a fresh `--trust=0 -DwarningAsError=true` build, placeholder scan, complete audit with axiom readout limited to `propext`, `Classical.choice` and `Quot.sound`, and `leanchecker --fresh -v HasseJumpAudit`. Render and inspect the tranche 32 paper on bakkie. The last completed library audit on record remains tranche 21.
+
+## Tranche 33
+
+**26 December 2026 UTC. PARTIAL and UNVERIFIED.** The clean checkout at `57b098b53768` fast-forwarded to the coordinator's PDF-only commit `11d878b4bc71` before any edits. The coordinator's bakkie log `~/projects/math/verify-20261226b/196.log` for the same Lean sources ends with `build_rc=1` for `lake build MathProofs.HasseJump`. The 49 source error labels break down into **47 location-bearing diagnostics** and two nested `Full error:` explanations in SixCycleCode. The final `error: build failed` is separate.
+
+### Proposed repairs from the bakkie log
+
+The first two checkpoints, `a681deb71` and `56e0b9194`, address all eight failed targets before adding any new modules. The full log also identifies DagBanks, GuessCheck and four more locations in ThinDecision beyond the initial handoff. Lines and counts below refer to the failed head. These are proposed source fixes by inspection. **No target has a confirmed passing rebuild at this head.**
+
+| Module | Lines | Diagnostics | Proposed change |
+|---|---|---:|---|
+| [SlotProduct](lean/MathProofs/HasseJump/SlotProduct.lean) | 25, 31–32, 40, 42, 58, 60, 71–72, 75, 79, 90–92, 106, 123, 126, 157, 182, 185, 199 | 28 | Set the result of `choices` to `Finset (Finset W)` and type the filter variable before coercing to a set for injectivity. This restores the intended membership and cardinality operations. Split the malformed erase proof into an equality of erased sets and two rewrites. Expose the summands in both bijections. |
+| [CodedPairs](lean/MathProofs/HasseJump/CodedPairs.lean) | 22, 67 | 2 | Apply injectivity to an explicit equality. Compose `next_map` with the mapped equality for the lifted pair at the specified vertex. |
+| [ExtremaGlue](lean/MathProofs/HasseJump/ExtremaGlue.lean) | 81 | 1 | Reduce the applied function before rewriting the dependent conditional. |
+| [RankIndicator](lean/MathProofs/HasseJump/RankIndicator.lean) | 77, 79 | 2 | Expose both summands before rewriting the predicates. Follow-up `07f4d878c` simplifies the vanishing products together. |
+| [SixCycleCode](lean/MathProofs/HasseJump/SixCycleCode.lean) | 100 twice, 146, 190 | 4 | Recover the slot and parity using the two bit bounds. Give `List.getElem_idxOf` its bound at the actual index. State the numbering equivalence over `Fin x.target.N` so both inverse applications use the same carrier. |
+| [ThinDecision](lean/MathProofs/HasseJump/ThinDecision.lean) | 138, 144–145, 156, 162 | 5 | Resolve equality on six-cycle indices for a general graph before specializing to the nested point type. The scoped instance uses the existing decision procedure for the lift. |
+| [DagBanks](lean/MathProofs/HasseJump/DagBanks.lean) | 62–64, 89 | 4 | Import finite option and product instances and give `List.find?_some` the exact Boolean predicate. |
+| [GuessCheck](lean/MathProofs/HasseJump/GuessCheck.lean) | 177 | 1 | Rewrite the failed split test directly through the local abbreviations, then reduce the Boolean conjunctions. |
+
+The changes also apply the injectivity fix in [SixCycleDecode](lean/MathProofs/HasseJump/SixCycleDecode.lean) and address linter feedback in SlotStar, DagProfile, RankIndicator and ThinDecision. The build log includes module-system import advisories. This tranche keeps the existing project layout. Inspection used the pinned source declarations for the finite set operations, list methods and Boolean lemmas. It cannot determine which subsequent imports will elaborate.
+
+### Binary indexing and G4
+
+* `25a215503` adds [BinaryIndex](lean/MathProofs/HasseJump/BinaryIndex.lean) and the finite replay. The lower endpoint starts at zero. At prefix p, add the number of completions of p0 to obtain the boundary. Recovery goes right on equality. Ranking goes right on a supplied one. The draft identifies the two modes with [PrefixRank](lean/MathProofs/HasseJump/PrefixRank.lean), accounting for the reversal of the decision list.
+* `7816061b5` adds [BinaryIndexCost](lean/MathProofs/HasseJump/BinaryIndexCost.lean). For m questions and replies of at most m+1 bits, the endpoint uses at most m+1+k bits after k steps. The pair of prefix and endpoint has code size at most 9m+6. Pairing the input with the reply before branching charges one evaluation per step. The claimed running time is a polynomial in the coded input size plus m times the per-call bound T, which may depend on width.
+* `64ab161ec` adds [SlotBinary](lean/MathProofs/HasseJump/SlotBinary.lean). The count specification takes the low 2n+1 digits of the interpolated query. On an exact cover expression the upper bound on the number of slot words ensures these digits suffice. At each size, the rank of a member recovers its arc matrix. At maximum size a valid binary index yields a minimum-jump vertex list. The conditional time bound includes that final decoding when the order matrix and binary index are accessible in polynomial time.
+* `fe2ed9e02` updates the [TeX](preprints/hasse-jump-treewidth/paper.tex), [proof map](lean/docs/hasse-jump.md#tranche-33-drafts) and replay notes. The tracked paper is the 39-page tranche 32 PDF from `11d878b4bc71`. It has not been regenerated for the new section.
+
+**Gaps.** No new verified closure. G1 still needs the full solver build and audit. G2 still needs the source hardness of counting extensions with a supplied deletion set to stars from #194. G3 and G5 retain their prior closed status. G4 remains partial. The new bound assumes a machine for each binary reply, including any computation of the requested cardinality. The signed separator and extrema tables, interpolation, conversion and thin reduction still need machine costs. Expression finding, the separate annotation automaton and the source implications from ETH remain open.
+
+### Tranche 33 checks
+
+**No Lean, builds, installs or paper render on xanthe.** Static import traversal from [HasseJumpAudit](lean/HasseJumpAudit.lean) reached **219 project modules** including the umbrella, comprising 167 HasseJump, 43 HasseTreedepth and 9 URMTreewidth. These modules and the audit had zero source matches for `sorry`, `sorryAx`, `admit`, `native_decide`, `unsafe` or explicit axiom declarations. The 15 new public theorem headings have 15 matching axiom queries. Six statement checks, two examples and an executable check are queued in the audit. None ran here.
+
+**All 24 Python replays exited zero** with `python3 -B` in the [research directory](research/reports/2026-11-29-hasse-jump-treewidth). The 23 predecessors include the tests of six-cycle codes, the thin reduction, split failures, directed DAG conversion, signed tables and private leaves. The [new binary replay](research/reports/2026-11-29-hasse-jump-treewidth/jump_binary_index_replay.py) produced the following counts.
+
+| Cases | Observations |
+|---|---|
+| All 408 naturally labelled orders through five vertices | 2,379 cardinality classes including 1,152 empty ones. All 2,812 valid indices round-tripped against sorted words from literal extensions using compact and padded answers. Also tested the excluded upper endpoint of each class. |
+| Small runs | 13,627 runs and 133,952 prefix calls. There were 42,090 zero answers and 4,396 unranking comparisons exactly on a boundary with a positive count. |
+| Chain of 145 vertices, choosing 72 of 144 covers | Binomial prefix counts and six independent ranks by reflecting the positions into colexicographic order. The largest answer used 141 bits. Across 24 runs and 6,960 calls the largest padded endpoint used 435 bits. |
+
+Static TeX checks found balanced braces and environments, 59 resolved references among 40 distinct labels and matching theorem headings for all nine new Lean references. The PDF title page and page count were read from the coordinator's file.
+
+| File | SHA-256 |
+|---|---|
+| `jump_binary_index_replay.py` | `ada13319a2823f2ab3b2e0296fb293f3620e96b5c9cce18aa05440fcaae4aa46` |
+| [TeX](preprints/hasse-jump-treewidth/paper.tex), tranche 33 | `ac64b059bdf033a542dad9a6d63ed3baeedc76c5de8a78513e2bce9a22502b62` |
+| [PDF](preprints/hasse-jump-treewidth/paper.pdf), coordinator tranche 32 | `50c467f4038aab8dbb5e51013b124c5a2d2d214a761be9be5e1916a7b72532cd` |
+
+**Coordinator handoff on bakkie.** The latest completed library audit on record remains tranche 21. Rebuild the PR head with pinned Lean 4.35.0 and Mathlib `56a005855ea17e0b0958f73ec801ae140b0a1679`. The eight repairs, their dependents and the three new modules need fresh evidence. Include the full `--trust=0 -DwarningAsError=true` build, placeholder scan, complete axiom audit allowing only `propext`, `Classical.choice` and `Quot.sound`, and `leanchecker --fresh -v HasseJumpAudit`. All work since the last audit remains subject to those checks.
