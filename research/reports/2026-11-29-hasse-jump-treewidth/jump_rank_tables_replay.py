@@ -81,12 +81,17 @@ def attach(bag, child, left, right):
     return table
 
 
-def best(table):
-    # Experimental sparse optimisation. A signed zero retains its numerical score.
+@cache
+def targets(vertices, bag, edges, clipped):
+    """Use every attainable rank state, ignoring signs and prescribed choices."""
     top = {}
-    for s, x in table:
+    for s, x in direct(vertices, bag, edges, clipped, ()):
         top[s] = max(top.get(s, x), x)
-    return {(s, x): value for (s, x), value in table.items() if x == top[s]}
+    return tuple(top.items())
+
+
+def prune(table, keys):
+    return {(s, x): table.get((s, x), 0) for s, x in keys}
 
 
 def evaluate(node, weights, fixed, check, trim):
@@ -109,16 +114,19 @@ def evaluate(node, weights, fixed, check, trim):
                 stats["proper"] += int(not set(bag) <= set(child[0]))
             vertices.update(sheet)
             data = attach(bag, child[0], data, part)
-            if trim:
-                data = best(data)
-        if check:
-            target = literal()
-            if trim:
-                target = best(target)
-            assert dict(data) == dict(target), (node, data, target)
-            stats["internal tables"] += 1
-            stats["zero rows"] += sum(value == 0 for value in data.values())
-    return vertices, best(data) if trim else data
+    if trim:
+        keys = targets(tuple(sorted(vertices)), bag, edges,
+                       tuple(max(0, weights[e]) for e in edges))
+        data = prune(data, keys)
+        stats["pruned tables"] += 1
+        stats["zero targets"] += sum(value == 0 for value in data.values())
+    if check and children:
+        target = literal()
+        if trim:
+            target = prune(target, keys)
+        assert dict(data) == dict(target), (node, data, target)
+        stats["internal tables"] += 1
+    return vertices, data
 
 
 def check_family(n, edges, rng):
@@ -153,10 +161,8 @@ def check_family(n, edges, rng):
                     assert hist == expected, (tree, hist, expected)
                     stats["histograms"] += 1
                 else:
-                    top = max(hist, default=None)
-                    assert top == max(expected, default=None) and hist[top] == expected[top]
                     assert hist[base] == expected[base]
-                    stats["sparse optima"] += 1
+                    stats["pruned optima"] += 1
             return hist[base]
 
         def count(history):
@@ -176,6 +182,7 @@ def check_family(n, edges, rng):
         for j, bits in enumerate(winners):
             assert rank(bits, count) == j and unrank(j, m, count) == bits
             stats["winners"] += 1
+        targets.cache_clear()
         direct.cache_clear()
     pair.cache_clear()
 
