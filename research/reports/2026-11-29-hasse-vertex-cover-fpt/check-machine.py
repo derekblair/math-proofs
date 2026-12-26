@@ -166,11 +166,13 @@ def check_replays(output):
     expected = run_path(str(REPORT / "check_flow.py"))["predictions"]()
     if actual != expected:
         raise ValueError(f"replay log differs from Python model: {actual!r}, expected {expected!r}")
-    for message in ("Rejected nine altered segment witnesses.",
+    for message in ("Matched the exact Lagrange clocks for one to three pairs, "
+                    "including zero over a negative denominator.",
+                    "Rejected nine altered segment witnesses.",
                     "Passed the proper-core prefix comparison at the eleven-transition offset.",
                     "Passed the original 49-point grid and reached the unary square of 66283."):
         if output.count(message) != 1:
-            raise ValueError(f"missing or repeated prefix comparison: {message}")
+            raise ValueError(f"missing or repeated replay check: {message}")
 
     segments = [line for line in output.splitlines() if line.startswith("Segments ")]
     predictions = list(run_path(str(REPORT / "check_segments.py"))["predictions"]())
@@ -190,7 +192,16 @@ def check_replays(output):
     result, used, limit = map(int, short[0])
     if result != 3 or not 0 < used <= limit == 500_000_000:
         raise ValueError(f"unexpected shortened proper-core run: {short!r}")
-    print(f"Matched {len(rows)} convolution rows and checked the short proper-core run.", flush=True)
+    split = re.findall(r"^Short records ready at (\d+), Lagrange (\d+), suffix (\d+)\.$", output, re.M)
+    if len(split) != 1:
+        raise ValueError("missing or repeated short Lagrange clock")
+    prefix, ticks, suffix = map(int, split[0])
+    lag = run_path(str(REPORT / "check_lagrange.py"))
+    lag["check_source"]()
+    if (ticks != lag["positive"](4, 40, 11) or prefix <= 2154 + 11 or suffix != 2656
+            or prefix + ticks + suffix != used):
+        raise ValueError(f"unexpected short Lagrange clock: {split!r}, total {used}")
+    print(f"Matched {len(rows)} convolution rows and the short proper-core split clock.", flush=True)
 
 
 def compile_reports(order, graph, compile_one):

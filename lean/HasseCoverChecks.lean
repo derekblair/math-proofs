@@ -679,7 +679,7 @@ def testPairs (w : ℕ) (x y z v k : ℤ) : Bool :=
 
 /-- Feed the four input stacks directly to interpolation. Check its time,
 output word and preserved bit length, and require every other stack empty. -/
-def testLagrangeOn (k Wp w : ℕ) (cnt tab den pw : List Bool) (v : ℤ) : Bool :=
+def testLagrangeOn (k Wp w ticks : ℕ) (cnt tab den pw : List Bool) (v : ℤ) : Bool :=
   let l : Lagrange.Lag ℕ := fun x => Lagrange.Reg.all.idxOf x
   let wd : ℕ := Lagrange.Reg.all.length
   let out : ℕ := Lagrange.Reg.all.length + 1
@@ -691,12 +691,14 @@ def testLagrangeOn (k Wp w : ℕ) (cnt tab den pw : List Bool) (v : ℤ) : Bool 
   let cost : ℕ := Lagrange.lagrangeCost k Wp w
   match simulateC ks 32 (flowProg F) (cost / 32 + 2) 0
       (some (F.entry some none),(ks.map start).toArray) with
-  | some (s, m) => m ≤ cost && s out == enc w v &&
+  | some (s, m) => m == ticks && m ≤ cost && s out == enc w v &&
       ks.all fun i => i == out || (if i == wd then s i == unary w else s i == [])
   | none => false
 
 def testLagrange (k Wp w : ℕ) (t : ℕ → ℕ) (a : ℕ → ℤ) (c v : ℤ) : Bool :=
-  testLagrangeOn k Wp w (unary k) (Lagrange.lagRecords Wp t a k).flatten (enc Wp c) (unary Wp) v
+  let ticks := Lagrange.lagrangeTicks k Wp w
+    (decide (Lagrange.lagAccN t a c k k < 0)) (decide (Lagrange.lagAccD t a c k k < 0))
+  testLagrangeOn k Wp w ticks (unary k) (Lagrange.lagRecords Wp t a k).flatten (enc Wp c) (unary Wp) v
 
 /-- The point reader on the bits `f` of the grid points `1, …, G`, the last on top, with the
 current point `G` in unary and a list of points and a count already holding entries. It must
@@ -898,7 +900,7 @@ def maskToCoefficient (u : SampleSweep.Context) (G : ℕ) (keep : ℕ → Bool)
   let s := masked u 24 G keep
   let target := Function.update (SampleSweep.bank u 24 3 [] (cellWords 24 pairs)) .den (enc 24 1)
   checkThen pairedSweep 20000000 s target fun v =>
-    testLagrangeOn 3 24 8 (v .idx) (v .tab) (v .den) (v .pw) 1
+    testLagrangeOn 3 24 8 (Lagrange.lagrangeTicks 3 24 8 true true) (v .idx) (v .tab) (v .den) (v .pw) 1
 
 def emptyCoreSweep : Bool :=
   maskToCoefficient ⟨0,2,[2]⟩ 3 (fun _ => true) [1,13,2,39,3,79]
@@ -1110,6 +1112,28 @@ def compareSegments : IO Unit := do
     throw <| IO.userError "segmented replay accepted an invalid witness"
   IO.println "Rejected nine altered segment witnesses."
 
+/-- Locate the first Lagrange test. Its first transition writes qw,
+which stays live throughout setup. Re-enter the final block one step
+at a time so the caller can inspect the records before the first copy. -/
+def seekLagrange {L : Type} (program : Program Bus L) (atEntry : Option L → Bool)
+    (fuel : ℕ) (pc : L) (cells : Replay.Cells Bus) :
+    IO (ℕ × Option L × Replay.Cells Bus) := do
+  let mut state := (some pc, cells)
+  let mut spent := 0
+  for _ in [0:fuel / 128] do
+    let r := Replay.run program 128 state.1 state.2
+    if !(Replay.store r.2.2 (lag .qw)).isEmpty then break
+    unless r.2.1.isSome do throw <| IO.userError "halt before Lagrange"
+    state := r.2
+    spent := spent + 128
+  for _ in [0:128] do
+    if atEntry state.1 then break
+    state := (Replay.run program 1 state.1 state.2).2
+    spent := spent + 1
+  unless atEntry state.1 && decide (spent ≤ fuel) do
+    throw <| IO.userError "missed the first Lagrange test"
+  return (spent, state)
+
 /-- One proper core through halt. Replace just the grid and width builders.
 The first point fails the mask. Four points remain for a cubic. Keep the
 recursive sample solver, Lagrange flow and both dispatch tests. -/
@@ -1125,10 +1149,26 @@ def shortProper : IO Unit := do
     (ifFull unitCoefficient small)
   let program := framed (controllerEntry stage) (controllerWith stage).body
   let fuel := 500000000
-  let r := Replay.run program fuel (some .header) (Replay.initial Private (encodeInput I))
-  unless Replay.accepts r (encodeCount 3) do
+  let reconstruction := (controllerSite stage).no.right.no.right.right.right
+  let entry := reconstruction.right.left.left.left
+  let (spent, pc, cells) ← seekLagrange program entry.atTest fuel .header
+    (Replay.initial Private (encodeInput I))
+  let s := Replay.store cells
+  let records := cellWords 40 [2,13427681,3,44924100,4,106020799,5,206526698]
+  unless s (lag .cnt) == unary 4 && s (lag .tab) == records &&
+      s (lag .den) == enc 40 1 && s (lag .pw) == unary 40 do
+    throw <| IO.userError "short proper core emitted the wrong records"
+  let ticks := Lagrange.lagrangeTicks 4 40 11 false false
+  let back := Replay.run program ticks pc cells
+  let expected := Segment.afterCall I ⟨2154,1,0⟩
+  unless back.1 == 0 && decide (∀ x, Replay.store back.2.2 x = expected x) do
+    throw <| IO.userError "short proper core failed the Lagrange clock or return store"
+  let r := Replay.run program 2656 back.2.1 back.2.2
+  let used := spent + ticks + 2656
+  unless r.1 == 0 && Replay.accepts r (encodeCount 3) && decide (used ≤ fuel) do
     throw <| IO.userError s!"short proper core failed within {fuel} transitions"
-  IO.println s!"Short proper returned 3 in {fuel-r.1} of {fuel} transitions."
+  IO.println s!"Short records ready at {spent}, Lagrange {ticks}, suffix 2656."
+  IO.println s!"Short proper returned 3 in {used} of {fuel} transitions."
 
 /-- A single edge and an isolated label leave three possible gaps
 for the outsider. The new tests cost 1 + (3*2+3) + 1 transitions.
@@ -1267,9 +1307,11 @@ def censusWords (m : ℕ) : List (List ℕ) :=
     throw <| IO.userError "pairs layer"
   IO.println "Passed the unreduced pairs layer: multiply, add, negate, scale, move and copy at their exact costs."
   unless testLagrange 2 24 8 (fun i => [1,2][i]!) (fun i => ([3,5][i]! : ℤ)) 1 1 &&
-      testLagrange 3 44 8 (fun i => [1,2,3][i]!) (fun i => ([3,-5,2][i]! : ℤ)) 2 13 do
+      testLagrange 3 44 8 (fun i => [1,2,3][i]!) (fun i => ([3,-5,2][i]! : ℤ)) 2 13 &&
+      testLagrange 1 16 8 (fun _ => 1) (fun _ => 7) 1 7 &&
+      testLagrange 2 16 8 (· + 1) (fun _ => 0) 1 0 do
     throw <| IO.userError "Lagrange stage"
-  IO.println "Passed the Lagrange stage: two and three pairs to the word of the value, within the cost bound."
+  IO.println "Matched the exact Lagrange clocks for one to three pairs, including zero over a negative denominator."
   unless (List.range 7).all (fun G => (List.range (2^G)).all fun x =>
       testReader G (fun j => x.testBit j)) do
     throw <| IO.userError "point reader"
