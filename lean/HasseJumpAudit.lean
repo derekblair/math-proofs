@@ -1666,7 +1666,13 @@ end DagAudit
 section SlotMachineAudit
 open HasseJump.Clique.Slots
 
+#check Machine.run_eq
+#check Machine.realize_flags
+#check Machine.vertices_index
+#check Machine.vertices_time
+
 #print axioms Binary.product_cell
+#print axioms PrefixRank.unrank_length
 #print axioms Machine.square_length
 #print axioms Machine.prefix_length
 #print axioms Machine.prefix_size
@@ -1674,9 +1680,37 @@ open HasseJump.Clique.Slots
 #print axioms Machine.pts_advance
 #print axioms Machine.pts_run
 #print axioms Machine.pts_vertices
+#print axioms Machine.vertices_time
+#print axioms Machine.relation_square
+#print axioms Machine.relation_advance
+#print axioms Machine.question_index
+#print axioms Machine.run_eq
+#print axioms Machine.run_flags
+#print axioms Machine.vertices_eq
+#print axioms Machine.realize_flags
+#print axioms Machine.word_length
+#print axioms Machine.query_bound
+#print axioms Machine.run_index
+#print axioms Machine.vertices_index
 
 example (M : CostModel) : PTS M (fun q : PosetCode × List Bool => Machine.run q) := Machine.pts_run
 example (M : CostModel) : PTS M (fun q : PosetCode × List Bool => Machine.vertices q) := Machine.pts_vertices
+
+example (p : PosetCode) (S : Fin p.N → Fin p.N → Bool) (h : Feasible (coversB p.rel) S)
+    (x y : Fin p.N) :
+    (Machine.run (p,(questions (List.finRange p.N)).map fun q => bit q S)).getD
+      (x.val * p.N + y.val) false = S x y :=
+  congrFun (congrFun (Machine.run_flags p h) x) y
+
+#eval show IO Unit from do
+  let p : PosetCode := ⟨4, fun i j => decide (i.val < 2 ∧ 2 ≤ j.val ∧ i.val + 2 ≤ j.val)⟩
+  let q := (p,[false,true,false,true,true,false,true,false])
+  let a := Machine.run q
+  unless a == [false,false,true,false, false,false,false,true,
+      false,false,false,false, false,false,false,false] do
+    throw (IO.userError "row-major reservation")
+  unless Machine.vertices q == [0,2,1,3] do throw (IO.userError "slot realization")
+  unless Machine.vertices (PosetCode.empty,[]) == [] do throw (IO.userError "empty slot word")
 
 end SlotMachineAudit
 
@@ -1829,5 +1863,5 @@ open Lean
           unless seen.contains a do seen := seen.push a
       if (`MathProofs.HasseJump).isPrefixOf name then
         IO.println s!"checked {name} {data.constNames.size} {thms - before}"
-  if mods != 215 || decls == 0 then throwError "Expected 215 project modules, found {mods}"
+  if mods != 216 || decls == 0 then throwError "Expected 216 project modules, found {mods}"
   IO.println s!"modules={mods} declarations={decls} theorems={thms} axioms={seen}"

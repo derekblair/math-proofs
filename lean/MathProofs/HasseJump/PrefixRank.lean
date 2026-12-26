@@ -26,6 +26,14 @@ def unrank (count : Decisions E → ℕ) : List E → Decisions E → ℕ → Li
     if i < z then false :: unrank count es ((e,false)::p) i
     else true :: unrank count es ((e,true)::p) (i-z)
 
+theorem unrank_length (count : Decisions E → ℕ) (es : List E) (p : Decisions E) (i : ℕ) :
+    (unrank count es p i).length = es.length := by
+  induction es generalizing p i with
+  | nil => rfl
+  | cons e es ih =>
+    rw [unrank]
+    split <;> rw [List.length_cons,List.length_cons,ih]
+
 def accepts (bit : E → A → Bool) (p : Decisions E) (x : A) : Prop :=
   ∀ q ∈ p, bit q.1 x = q.2
 

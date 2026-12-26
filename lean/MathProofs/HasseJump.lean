@@ -88,3 +88,4 @@ import MathProofs.HasseJump.RankMagnitude
 import MathProofs.HasseJump.ExtremaBounds
 import MathProofs.HasseJump.SlotWitness
 import MathProofs.HasseJump.SlotMachine
+import MathProofs.HasseJump.SlotCorrect

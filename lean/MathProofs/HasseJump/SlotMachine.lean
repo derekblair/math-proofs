@@ -44,10 +44,9 @@ theorem square_length (n : ℕ) (f : ℕ → ℕ → Bool) : (square n f).length
 theorem prefix_length (q : Input) (l : List ℕ) :
     (l.foldl (fun w _ => advance q.1.N w) (seed q)).length = q.1.N * q.1.N := by
   induction l using List.reverseRecOn with
-  | nil => exact square_length _ _
+  | nil => simp only [List.foldl_nil,seed,square_length]
   | append_singleton l i _ =>
-    rw [List.foldl_append,List.foldl_cons,List.foldl_nil]
-    exact square_length _ _
+    rw [List.foldl_append,List.foldl_cons,List.foldl_nil,advance,square_length]
 
 theorem prefix_size (q : Input) (l : List ℕ) :
     csize (l.foldl (fun w _ => advance q.1.N w) (seed q)) ≤ 3 * (q.1.N * q.1.N) + 1 := by
@@ -60,7 +59,7 @@ variable {M : CostModel} {A : Type} [Code A] {N X Y : A → ℕ} {W : A → List
 private theorem pts_square {F : A → ℕ → ℕ → Bool} (n : PTS M N)
     (f : PTS M fun q : A × ℕ × ℕ => F q.1 q.2.1 q.2.2) :
     PTS M fun i => square (N i) (F i) :=
-  PTS.map₂ (F := fun i e => F i e.1 e.2) (PTS.product' (PTS.range' n) (PTS.range' n)) f
+  PTS.map₂ (F := fun i (e : ℕ × ℕ) => F i e.1 e.2) (PTS.product' (PTS.range' n) (PTS.range' n)) f
 
 private theorem pts_cell (n : PTS M N) (w : PTS M W) (x : PTS M X) (y : PTS M Y) :
     PTS M fun i => cell (N i) (W i) (X i) (Y i) :=
@@ -104,4 +103,21 @@ theorem pts_vertices : PTS M vertices :=
   (PTS.fst.pair pts_run).comp Refinement.pts_finish
 
 end Cost
+
+/-- The time bound uses only the vertex count for words of at most two bits
+per vertex. It starts with the order matrix and the word already supplied. -/
+theorem vertices_time (M : CostModel) :
+    ∃ (τ : Input → ℕ) (C e : ℕ), M.Runs vertices τ ∧
+      ∀ q : Input, q.2.length ≤ 2*q.1.N → τ q ≤ C * (q.1.N+1)^e := by
+  obtain ⟨τ,exec,C,e,time⟩ := (pts_vertices (M := M)).1
+  refine ⟨τ,C * 12^e,2*e,exec,?_⟩
+  rintro ⟨p,b⟩ h
+  change b.length ≤ 2*p.N at h
+  have sz : csize (p,b) + 1 ≤ 12 * (p.N+1)^2 := by
+    rw [csize_prod]
+    nlinarith [PosetCode.csize_le p,csize_bools b]
+  refine (time (p,b)).trans ((Nat.mul_le_mul_left C (Nat.pow_le_pow_left sz e)).trans ?_)
+  change C * (12 * (p.N+1)^2)^e ≤ C * 12^e * (p.N+1)^(2*e)
+  rw [mul_pow,← pow_mul,Nat.mul_assoc]
+
 end HasseJump.Clique.Slots.Machine
