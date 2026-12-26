@@ -754,6 +754,19 @@ example (x : Input) :
         bumpWeight p.rel (Binary.scores p.N x.val.2.2) v :=
   solve_correct x
 
+example (M : CostModel) :
+    ∃ (time : Poset × Binary.Matrix → ℕ) (C E : ℕ),
+      M.Runs (fun x : Poset × Binary.Matrix => automatic x.1 x.2) time ∧
+      ∀ x, time x ≤ C * ((Q (5*(treewidth (HasseAdj x.1.code.rel)+1)+2) + 1) *
+        (x.1.code.N + csize x.2 + 1))^E :=
+  automatic_time M
+
+example (p : Poset) :
+    ∃ v ∈ minJumpExts (R := p.code.rel) univ, minimumJumps p = v.map Fin.val :=
+  minimumJumps_correct p
+
+example : FPTComputable treeModel jumpProblem minimumJumps := fpt_minimumJumps treeModel
+
 #print axioms Frontier.buildWith_checked
 #print axioms Frontier.accepts_of_width
 #print axioms guess_spec
@@ -769,6 +782,14 @@ example (x : Input) :
 #print axioms Probe.pts_test
 #print axioms nextGuess_time
 #print axioms guess_time
+#print axioms recovery_time
+#print axioms automatic_time
+#print axioms fpt_automatic
+#print axioms scores_units
+#print axioms units_bumps
+#print axioms minimumJumps_correct
+#print axioms minimumJumps_time
+#print axioms fpt_minimumJumps
 #print axioms visit_spec
 #print axioms tick_spec
 #print axioms prefix_size
@@ -791,6 +812,20 @@ example (x : Input) :
   let ok := Frontier.accepts (List.finRange 7) complete
   unless !ok 0 && ok 1 && seek ok 7 0 == 1 do
     throw (IO.userError "failed and successful guesses on a clique")
+  let clique := (List.range 7).map fun i => (List.range 7).map fun j => decide (i ≠ j)
+  unless !Probe.test (List.range 7) clique 0 && Probe.test (List.range 7) clique 1 &&
+      Probe.test [] [] 0 && Probe.test (List.range 7) [] 0 do
+    throw (IO.userError "bounded probes on a clique, empty graph and isolated vertices")
+  let partialGraph := (List.range 11).map fun i =>
+    (List.range 11).map fun j => decide (4 ≤ i ∧ 4 ≤ j ∧ i ≠ j)
+  let pending := Probe.advance (List.range 11) partialGraph 1 (Probe.start (List.range 11))
+  unless pending.2.length == 2 && !Probe.test (List.range 11) partialGraph 0 &&
+      Probe.test (List.range 11) partialGraph 1 do
+    throw (IO.userError "a failed descendant must reject the guess")
+  let nonmonotone := fun i : ℕ => decide (i = 2 ∨ i = 4)
+  unless (List.range 6).foldl (fun t _ => nextGuess nonmonotone t) 0 == 2 &&
+      minimumJumps ⟨PosetCode.empty,PosetCode.isPoset_empty⟩ == [] do
+    throw (IO.userError "stable first success and empty optimal extension")
   unless guess p == 0 && guess ⟨0,fun _ _ => false⟩ == 0 do
     throw (IO.userError "small regions should accept the first guess")
   let out := drive 3 g 1 (Binary.tagged 3 w)
@@ -971,5 +1006,5 @@ open Lean
           unless seen.contains a do seen := seen.push a
       if (`MathProofs.HasseJump).isPrefixOf name then
         IO.println s!"checked {name} {data.constNames.size} {thms - before}"
-  if mods != 133 || decls == 0 then throwError "Expected 133 project modules, found {mods}"
+  if mods != 134 || decls == 0 then throwError "Expected 134 project modules, found {mods}"
   IO.println s!"modules={mods} declarations={decls} theorems={thms} axioms={seen}"

@@ -66,3 +66,4 @@ import MathProofs.HasseJump.ScheduleSearch
 import MathProofs.HasseJump.SeekCost
 import MathProofs.HasseJump.GuessCheck
 import MathProofs.HasseJump.GuessCost
+import MathProofs.HasseJump.AutomaticCost
